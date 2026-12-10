@@ -19,7 +19,8 @@ namespace Cslib.Complexity.ClosestShortInner
 
 open Equiv Turing Function
 open MetaMathlibExt.BitstringEncoding MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
-open Cslib.Complexity.PermutationConsensus.ClosestSearch (permWord permWord_injective ShortLocalMove)
+open Cslib.Complexity.PermutationConsensus.ClosestSearch (permWord permWord_injective
+  ShortLocalMove)
 open Cslib.Complexity.PermutationConsensus.ClosestSearch.ShortLocalTrace
   (SearchNode innerClassify wireNode innerContext wireNode_length innerContext_length
     movesNear length_searchChoices_le disagreement fanout visitCap
@@ -36,7 +37,8 @@ def OrderedMask (m : List Bool) (ms : List (ShortLocalMove n)) : Prop :=
 
 lemma outcome_eq_typed (y : Perm (Fin n)) (m : List Bool) (ms : List (ShortLocalMove n))
     (horder : OrderedMask m ms) (a : SearchNode n) :
-    outcome y m a = DepthFirst.Typed.encodeOutcome (wireNode (innerContext y m)) (innerClassify ms y a) := by
+    outcome y m a = DepthFirst.Typed.encodeOutcome (wireNode (innerContext y m)) (innerClassify ms
+      y a) := by
   obtain ⟨r, x⟩ := a
   by_cases h : x = y
   · subst y
@@ -48,9 +50,12 @@ lemma outcome_eq_typed (y : Perm (Fin n)) (m : List Bool) (ms : List (ShortLocal
   cases r with
   | zero => simp [outcome, innerClassify, h, hb, DepthFirst.Typed.encodeOutcome]
   | succ r =>
-    simp only [outcome, innerClassify, h, hb, ite_false, Bool.false_eq_true, DepthFirst.Typed.encodeOutcome]
-    change DepthFirst.Outcome.children ((rawChildren (permWord x) m r).map (innerContext y m ++ ·)) =
-      DepthFirst.Outcome.children ((ms.map fun p => (r, x * p.perm)).map (wireNode (innerContext y m)))
+    simp only [outcome, innerClassify, h, hb, ite_false, Bool.false_eq_true,
+      DepthFirst.Typed.encodeOutcome]
+    change DepthFirst.Outcome.children ((rawChildren (permWord x) m r).map (innerContext y m ++
+      ·)) =
+      DepthFirst.Outcome.children ((ms.map fun p => (r, x * p.perm)).map (wireNode (innerContext y
+        m)))
     simp [rawChildren, ClosestShortChildren.children, horder x, List.map_map,
       ClosestShortChildren.payload, wireNode, Function.comp_def, List.append_assoc]
 
@@ -67,8 +72,10 @@ def childBound (y : Perm (Fin n)) (m : List Bool) (d b : ℕ) : ℕ :=
   b * (2 * payloadBound y m d + 1)
 
 lemma wire_visits (y : Perm (Fin n)) (m : List Bool) (d b : ℕ) (ms : List (ShortLocalMove n))
-    (horder : OrderedMask m ms) (hb : ms.length ≤ b) {pending log : List (SearchNode n)} {ans : Bool}
-    (h : DepthFirst.Typed.Visits (innerClassify ms y) pending ans log) (hgood : ∀ a ∈ pending, a.1 ≤ d) :
+    (horder : OrderedMask m ms) (hb : ms.length ≤ b) {pending log : List (SearchNode n)} {ans :
+      Bool}
+    (h : DepthFirst.Typed.Visits (innerClassify ms y) pending ans log) (hgood : ∀ a ∈ pending,
+      a.1 ≤ d) :
     DepthFirst.Visits (visit y m d) (payloadBound y m d) (childBound y m d b)
       (pending.map (wireNode (innerContext y m))) ans log.length := by
   apply h.to_wire_bounded_fanout (wireNode (innerContext y m)) (fun a => a.1 ≤ d)
@@ -93,7 +100,8 @@ lemma local_of_visit (y : Perm (Fin n)) (m : List Bool) (d : ℕ) (hm : m.length
 theorem run_typed_answer (y : Perm (Fin n)) (m : List Bool) (d b : ℕ) (ms : List (ShortLocalMove n))
     (hm : m.length = n) (horder : OrderedMask m ms) (hb : ms.length ≤ b)
     {pending log : List (SearchNode n)} {ans : Bool}
-    (h : DepthFirst.Typed.Visits (innerClassify ms y) pending ans log) (hgood : ∀ a ∈ pending, a.1 ≤ d)
+    (h : DepthFirst.Typed.Visits (innerClassify ms y) pending ans log) (hgood : ∀ a ∈ pending,
+      a.1 ≤ d)
     (v : Bool) :
     let ps := pending.map (wireNode (innerContext y m))
     let T := localTime (bitEncode (permWord y)).length n d
@@ -107,7 +115,8 @@ theorem run_typed_answer (y : Perm (Fin n)) (m : List Bool) (d b : ℕ) (ms : Li
 theorem run_typed_halt (y : Perm (Fin n)) (m : List Bool) (d b : ℕ) (ms : List (ShortLocalMove n))
     (hm : m.length = n) (horder : OrderedMask m ms) (hb : ms.length ≤ b)
     {pending log : List (SearchNode n)} {ans : Bool}
-    (h : DepthFirst.Typed.Visits (innerClassify ms y) pending ans log) (hgood : ∀ a ∈ pending, a.1 ≤ d) :
+    (h : DepthFirst.Typed.Visits (innerClassify ms y) pending ans log) (hgood : ∀ a ∈ pending,
+      a.1 ≤ d) :
     let input := DepthFirst.frames (pending.map (wireNode (innerContext y m)))
     let T := localTime (bitEncode (permWord y)).length n d
     RunLe component.machine.m (component.haltTime input.length

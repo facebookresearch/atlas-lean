@@ -67,7 +67,7 @@ private lemma classify_value (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fi
     rw [finitePatternSearch, patternSearch, ite_eq_right hc]
 
 private lemma classify_child_bound (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n)))
-    (hk : k ≤ 2*rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2*rad) (x : PatternNode n k)
+    (hk : k ≤ 2 * rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2 * rad) (x : PatternNode n k)
     (cs : List (PatternNode n k)) (h : patternClassify a rad qs x = .children cs) :
     cs.length ≤ 8*rad^2 ∧ ∀ y ∈ cs, y.1 < x.1 := by
   rcases x with ⟨f,p⟩
@@ -100,7 +100,7 @@ private lemma classify_child_bound (a : Perm (Fin k)) (rad : ℕ) (qs : List (Pe
 /- The concrete support-labeling search admits a left-to-right worklist with a checked visit
 bound. The two-radius filter supplies `hqs` before any subtree is explored. -/
 lemma pattern_visits (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n)))
-    (hk : k ≤ 2*rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2*rad) :
+    (hk : k ≤ 2 * rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2 * rad) :
     ∃ log, Visits (patternClassify a rad qs) [(k,fun _ => none)]
       (finitePatternSearch a rad qs k (fun _ => none)) log ∧
       log.length ≤ (8*rad^2+1)^k := by
@@ -115,7 +115,7 @@ lemma pattern_visits (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n)))
 
 /- Combining pattern enumeration and per-pattern visits gives a uniform bound for both modes.
 The block case has `rad=2*d`, and the swap case `rad=d`. -/
-lemma pattern_outer_bound (n d rad : ℕ) (h : rad ≤ 2*d) :
+lemma pattern_outer_bound (n d rad : ℕ) (h : rad ≤ 2 * d) :
     (slotPatterns n (2*rad)).length * (8*rad^2+1)^(2*rad) ≤ (d+2)^(44*(d+1)) := by
   have h2 : 2*rad ≤ 4*d := by omega
   have h8 : 8*rad^2+1 ≤ 32*d^2+1 := by

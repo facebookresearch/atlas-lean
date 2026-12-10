@@ -69,11 +69,13 @@ theorem run (a b : ℕ) (out : List Bool) (v : Bool) :
   | succ a ih =>
     cases b with
     | zero =>
-      have h : Run prog 1 ⟨some .loop,v,st (a+1) 0 out⟩ ⟨some .clear,false,st (a+1) 0 out⟩ := Run.single rfl
+      have h : Run prog 1 ⟨some .loop,v,st (a+1) 0 out⟩ ⟨some .clear,false,st (a+1) 0 out⟩ :=
+        Run.single rfl
       have hr := (h.le le_rfl).trans (clean_run (a+1) 0 out false)
       exact hr.mono (by omega)
     | succ b =>
-      have h : Run prog 1 ⟨some .loop,v,st (a+1) (b+1) out⟩ ⟨some .loop,true,st a b (true::out)⟩ := by
+      have h : Run prog 1 ⟨some .loop,v,st (a+1) (b+1) out⟩ ⟨some .loop,true,st a b (true::out)⟩
+        := by
         apply Run.single
         change (⟨some .loop,true,update (update (update (st (a+1) (b+1) out) .left
           (List.replicate a true)) .right (List.replicate b true)) .output (true::out)⟩ :

@@ -30,7 +30,8 @@ inductive Field | pattern | targets | marker | realSize | slotSize | ambientSize
   deriving DecidableEq
 
 /- Immutable framed fields, in their exact wire order. -/
-def contextFields : List Field := [.pattern, .targets, .marker, .realSize, .slotSize, .ambientSize, .radius]
+def contextFields : List Field := [.pattern, .targets, .marker, .realSize, .slotSize,
+  .ambientSize, .radius]
 
 /- Raw contents of a canonical context field or packed slot table. -/
 def fieldBits {n k : ℕ} (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n)))
@@ -65,17 +66,20 @@ lemma wire_eq_fields {n k : ℕ} (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm
     List.flatMap_nil, List.append_nil, fieldBits]
 
 lemma context_eq_frames {n k : ℕ} (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) :
-    context a rad qs = delimit (table a) ++ delimit (bitEncode (qs.map PermutationPaddedDistance.values)) ++
+    context a rad qs = delimit (table a) ++ delimit (bitEncode (qs.map
+      PermutationPaddedDistance.values)) ++
       delimit (bitEncode n) ++ delimit (List.replicate n true) ++ delimit (List.replicate k true) ++
       delimit (List.replicate (n+k) true) ++ delimit (List.replicate rad true) := by
   simp [context, contextFields, fieldBits, List.append_assoc]
 
 /- The graph of the slot labels is the injection used for sparse extension. -/
-def injection {n k : ℕ} (p : Partial n k) (e : Fin k ↪ Fin n) (h : Compatible p e) : Fin k ↪ Fin (n+k) :=
+def injection {n k : ℕ} (p : Partial n k) (e : Fin k ↪ Fin n) (h : Compatible p e) : Fin k ↪ Fin
+  (n+k) :=
   (labelEmbedding p e h).trans finSumFinEquiv.toEmbedding
 
 lemma injection_code {n k : ℕ} (p : Partial n k) (e : Fin k ↪ Fin n) (h : Compatible p e) :
-    bitEncode (dummyFill n 0 (packedSlots p)) = PermutationTableInverse.FindPosition.injectionTable (injection p e h) := by
+    bitEncode (dummyFill n 0 (packedSlots p)) =
+      PermutationTableInverse.FindPosition.injectionTable (injection p e h) := by
   rw [dummyFill_packedSlots p e h]
   simp [PermutationTableInverse.FindPosition.injectionTable, PermutationTableCompose.encodeRow,
     List.map_ofFn, Function.comp_def, injection]

@@ -57,7 +57,8 @@ lemma marked_mask_permWord (x y : Perm (Fin n)) (i : Fin n) :
 
 /- Transporting the raw mask's seed set to the permutation's degree gives the same set. -/
 lemma seeds_mask_permWord (x y : Perm (Fin n)) :
-    (ClosestNeighborhoodMask.seeds (rawMask x y)).map (finCongr (mask_length_permWord x y)).toEmbedding =
+    (ClosestNeighborhoodMask.seeds (rawMask x y)).map (finCongr (mask_length_permWord x
+      y)).toEmbedding =
       disagreement x y := by
   ext i
   rw [Finset.mem_map]
@@ -76,7 +77,8 @@ lemma seeds_mask_permWord (x y : Perm (Fin n)) :
 lemma disagreement_count_permWord (x y : Perm (Fin n)) :
     ClosestPositionMask.disagreements (permWord x) (permWord y) = (disagreement x y).card := by
   change (rawMask x y).count true = _
-  rw [mask_permWord, List.ofFn_eq_map, List.count_eq_length_filter, List.filter_map, List.length_map]
+  rw [mask_permWord, List.ofFn_eq_map, List.count_eq_length_filter, List.filter_map,
+    List.length_map]
   rw [← List.toFinset_card_of_nodup ((List.nodup_finRange n).filter _)]
   congr 1
   ext i
@@ -103,7 +105,8 @@ lemma dilate_mask_permWord (b : ℕ) (x y : Perm (Fin n)) :
     ClosestNeighborhoodMask.dilate (3 * b) (rawMask x y) = neighborhoodWord b x y := by
   apply List.ext_getElem (by simp [neighborhoodWord, mask_length_permWord])
   intro i hi hj
-  let j : Fin n := ⟨i, by simpa only [ClosestNeighborhoodMask.length_dilate, mask_length_permWord] using hi⟩
+  let j : Fin n := ⟨i, by simpa only [ClosestNeighborhoodMask.length_dilate, mask_length_permWord]
+    using hi⟩
   have h := dilated_mark_permWord (3 * b) x y j
   change (ClosestNeighborhoodMask.dilate (3 * b) (rawMask x y))[i]? = some true ↔
     j ∈ neighborhood (3 * b) (disagreement x y) at h
@@ -155,7 +158,8 @@ theorem run_permWord_embedded {J A : Type} [DecidableEq J] {Γ : J → Type}
     let c := (disagreement x y).card
     ∃ v' T, RunLe M (time (X.length + Y.length) n b) ⟨some (φ start), v, S⟩
       ⟨some (φ (.done (decide (c ≤ 3 * b)))), v', T⟩ ∧ Frame E S T ∧
-        Agree E (initial X Y b (if c ≤ 3 * b then neighborhoodWord b x y ++ suffix else suffix)) T := by
+        Agree E (initial X Y b (if c ≤ 3 * b then neighborhoodWord b x y ++ suffix else suffix)) T
+          := by
   obtain ⟨v', hr⟩ := run_permWord x y b suffix v
   obtain ⟨T, hT, ha, hf⟩ := runLe_embed φ hprog hr hS
   exact ⟨v', T, hT, hf, ha⟩

@@ -22,9 +22,10 @@ open Equiv Equiv.Perm Function
 -- The target fixes all dummy labels. On a filled support, adding those
 -- labels does not change the exact distance from the candidate to the target.
 lemma assignmentCost_full_real {α β : Type*} [Fintype α] [Fintype β]
-    [DecidableEq α] [DecidableEq β] (a : Perm β) (q : Perm α) (e : β ↪ α) :
+    (a : Perm β) (q : Perm α) (e : β ↪ α) :
     assignmentCost a (q.viaEmbedding Embedding.inl) (full e) e (compatible_full e) =
       moveCount ((a.viaEmbedding e)⁻¹*q) := by
+  classical
   let s : β ↪ α ⊕ β := labelEmbedding (full e) e (compatible_full e)
   let f : α ↪ α ⊕ β := Embedding.inl
   have h (i : β) : s i = f (e i) := rfl

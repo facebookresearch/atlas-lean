@@ -31,7 +31,8 @@ set_option autoImplicit false
 inductive Field | target | mask | candidate
   deriving DecidableEq
 
-instance : Fintype Field := Fintype.ofList [.target, .mask, .candidate] (by intro f; cases f <;> decide)
+instance : Fintype Field := Fintype.ofList [.target, .mask, .candidate] (by intro f; cases f <;>
+  decide)
 
 /- Setup, callable host, and the transient framing workspace. -/
 inductive K | setup (k : ClosestShortSetup.K) | inner (k : ClosestShortInner.HostK)
@@ -147,7 +148,8 @@ private lemma framed (f : Field) (v : Bool) :
   have h₂ := StackFrames.emit_word (M := prog) (a := K.payload) (b := K.acc)
     (self := .emit f) (next := after f) rfl (by decide) (st x y d m w a []) false
   change RunLe prog (w.length + 1) _
-    ⟨some (after f), false, update (update (st x y d m w a []) .payload []) .acc ((delimit w).reverse ++ a)⟩ at h₂
+    ⟨some (after f), false, update (update (st x y d m w a []) .payload []) .acc ((delimit
+      w).reverse ++ a)⟩ at h₂
   rw [set_payload, set_acc] at h₂
   exact (h₁.trans h₂).mono (by change 2 * w.length + 2 + (w.length + 1) ≤ 3 * w.length + 3; omega)
 
@@ -167,7 +169,8 @@ private lemma make_payload :
   obtain ⟨v', h⟩ := move_run (M := prog) (a := K.acc) (b := K.payload)
     (self := .makePayload) (next := .makeFrame) rfl (by decide) (st x y d m [] a []) false
   change RunLe prog (a.length + 1) _
-    ⟨some .makeFrame, v', update (update (st x y d m [] a []) .acc []) .payload (a.reverse ++ [])⟩ at h
+    ⟨some .makeFrame, v', update (update (st x y d m [] a []) .acc []) .payload (a.reverse ++
+      [])⟩ at h
   rw [List.append_nil, set_acc, set_payload] at h
   exact ⟨v', h⟩
 
@@ -177,7 +180,8 @@ private lemma make_frame (v : Bool) :
   have h := StackFrames.emit_word (M := prog) (a := K.payload) (b := K.acc)
     (self := .makeFrame) (next := .pending) rfl (by decide) (st x y d m p [] []) v
   change RunLe prog (p.length + 1) _
-    ⟨some .pending, false, update (update (st x y d m p [] []) .payload []) .acc ((delimit p).reverse ++ [])⟩ at h
+    ⟨some .pending, false, update (update (st x y d m p [] []) .payload []) .acc ((delimit
+      p).reverse ++ [])⟩ at h
   rwa [List.append_nil, set_payload, set_acc] at h
 
 private lemma move_pending :
@@ -185,11 +189,13 @@ private lemma move_pending :
       ⟨some .clearMask, v', st x y d m [] [] a.reverse⟩ := by
   obtain ⟨v', h⟩ := move_run (M := prog) (a := K.acc) (b := K.inner .pending)
     (self := .pending) (next := .clearMask) rfl (by decide) (st x y d m [] a []) false
-  have he : update (st x y d m [] [] []) (.inner .pending) a.reverse = st x y d m [] [] a.reverse := by
+  have he : update (st x y d m [] [] []) (.inner .pending) a.reverse = st x y d m [] [] a.reverse
+    := by
     funext k
     cases k with | inner j => cases j <;> rfl | _ => rfl
   change RunLe prog (a.length + 1) _
-    ⟨some .clearMask, v', update (update (st x y d m [] a []) .acc []) (.inner .pending) (a.reverse ++ [])⟩ at h
+    ⟨some .clearMask, v', update (update (st x y d m [] a []) .acc []) (.inner .pending)
+      (a.reverse ++ [])⟩ at h
   rw [List.append_nil, set_acc, he] at h
   exact ⟨v', h⟩
 
@@ -237,7 +243,8 @@ lemma root_run (v : Bool) :
   simp only [fieldWord, after, List.append_nil] at h₁ h₂ h₃
   have wall := (((((((h₁.trans h₂).trans h₃).trans h₄).trans h₅).trans h₆).trans h₇).trans h₈)
   apply wall.mono
-  simp only [List.length_reverse, length_delimit, root, rootBody, ar, ax, am, ay, List.length_append,
+  simp only [List.length_reverse, length_delimit, root, rootBody, ar, ax, am, ay,
+    List.length_append,
     List.length_replicate]
   omega
 
@@ -278,7 +285,8 @@ private lemma setup_run (p q : Perm (Fin n)) (d : ℕ) (v : Bool) :
   let Y := bitEncode (permWord q)
   let h := (disagreement p q).card ≤ 3 * d
   let m := if h then ClosestShortSetup.neighborhoodWord d p q else []
-  obtain ⟨v', T, hr, hf, ha⟩ := ClosestShortSetup.run_permWord_embedded setupEmb setupLabel embeds_setup
+  obtain ⟨v', T, hr, hf, ha⟩ := ClosestShortSetup.run_permWord_embedded setupEmb setupLabel
+    embeds_setup
     p q d [] v (initial X Y d) (by intro j; simp [initial, st, setupEmb, X, Y])
   have he : T = st X Y d m [] [] [] := by
     funext k
@@ -292,7 +300,8 @@ private lemma setup_run (p q : Perm (Fin n)) (d : ℕ) (v : Bool) :
   · exact ⟨v', by simpa only [m, h, X, Y, setupLabel, hb, decide_false, ite_false] using hr⟩
 
 open Cslib.Complexity.PermutationConsensus.ClosestSearch.ShortLocalTrace
-  (visitCap visitCap_pos fanout radiusTest_correct within_legal_iff_source innerContext_length wireNode_length)
+  (visitCap visitCap_pos fanout radiusTest_correct within_legal_iff_source innerContext_length
+    wireNode_length)
 
 private lemma inner_call (p q : Perm (Fin n)) (d : ℕ) (hc : (disagreement p q).card ≤ 3 * d) :
     let X := bitEncode (permWord p)
@@ -384,7 +393,8 @@ lemma inner_cost_le (p q : Perm (Fin n)) (d k : ℕ) (hk : k ≤ visitCap d) :
     rw [Nat.mul_add, Nat.mul_one]
     have hh := Nat.mul_le_mul (show k ≤ V from hk) hvisit
     omega
-  change ClosestShortInner.component.haltTime R.length P C T k ≤ (A * (visitPoly S + 1) + (16 * S + 3)) * V
+  change ClosestShortInner.component.haltTime R.length P C T k ≤ (A * (visitPoly S + 1) +
+    (16 * S + 3)) * V
   calc
     _ = A * (k * DepthFirst.visitTime P C T + 1) + (R.length + 2) := by
       unfold DepthFirst.Component.haltTime A
@@ -440,7 +450,8 @@ theorem run_permWord (p q : Perm (Fin n)) (d : ℕ) :
     exact Nat.add_le_add ((Nat.add_le_add h₁ h₂).trans h₄) h₃
   · simp only [hc, ite_false] at h
     have hfalse : radiusTest d p q = false := by
-      simp [Cslib.Complexity.PermutationConsensus.ClosestSearch.ShortLocalTrace.radiusTest, Nat.lt_of_not_ge hc]
+      simp [Cslib.Complexity.PermutationConsensus.ClosestSearch.ShortLocalTrace.radiusTest,
+        Nat.lt_of_not_ge hc]
     refine ⟨v, ?_⟩
     rw [hfalse]
     apply h.mono
@@ -451,7 +462,8 @@ theorem run_permWord (p q : Perm (Fin n)) (d : ℕ) :
 
 /- The complete setup/DFS agrees with the original list specification on permutation words. -/
 lemma radius_eq_source (p q : Perm (Fin n)) (d : ℕ) :
-    radiusTest d p q = PermutationConsensus.within (.moves .shortBlock) (permWord p) (permWord q) d :=
+    radiusTest d p q = PermutationConsensus.within (.moves .shortBlock) (permWord p) (permWord q)
+      d :=
   Bool.eq_iff_iff.mpr ((radiusTest_correct d p q).trans (within_legal_iff_source p q d))
 
 /- The actual machine's layout is the scanner's public call convention. -/

@@ -262,11 +262,14 @@ private lemma mask_run (r s : List ℕ) (b : ℕ) (o : List Bool) (v : Bool) (h 
 private lemma near_run (v : Bool) :
     ∃ v', RunLe prog (t * (3 * m.length + 3) + 4 * m.length + 2 * t + 7)
       ⟨some (.near .copyMask), v, st x y m o b 0 t 0 0⟩
-      ⟨some (.clearMask true), v', st x y m (ClosestNeighborhoodMask.dilate t m ++ o) b 0 t 0 0⟩ := by
+      ⟨some (.clearMask true), v', st x y m (ClosestNeighborhoodMask.dilate t m ++ o) b 0 t 0 0⟩
+        := by
   obtain ⟨v', hr⟩ := ClosestNeighborhoodMask.run_dilate m t o v
   refine ⟨v', embed_to embeds_near hr
-    (by intro k; cases k <;> simp [nearEmb, nearKey, st, ClosestNeighborhoodMask.st, ClosestPositionMask.st])
-    (by intro k; cases k <;> simp [nearEmb, nearKey, st, ClosestNeighborhoodMask.st, ClosestPositionMask.st]) ?_⟩
+    (by intro k; cases k <;> simp [nearEmb, nearKey, st, ClosestNeighborhoodMask.st,
+      ClosestPositionMask.st])
+    (by intro k; cases k <;> simp [nearEmb, nearKey, st, ClosestNeighborhoodMask.st,
+      ClosestPositionMask.st]) ?_⟩
   intro k hk
   cases k with
   | near j => cases j <;> first | rfl | exact (hk ClosestNeighborhoodMask.K.output rfl).elim
@@ -307,7 +310,8 @@ theorem run (r s : List ℕ) (b : ℕ) (o : List Bool) (v : Bool) (he : r.length
     simp only [hb, decide_true, hzero] at hp
     have hclean := clear_fuel_run x y m o b (3 * b) (3 * b - c) false
     obtain ⟨w, hn⟩ := near_run x y m o b (3 * b) false
-    have hfinal := clear_outputs_run x y m (ClosestNeighborhoodMask.dilate (3 * b) m ++ o) b (3 * b) true w
+    have hfinal := clear_outputs_run x y m (ClosestNeighborhoodMask.dilate (3 * b) m ++
+      o) b (3 * b) true w
     refine ⟨false, (((hp.trans hclean).trans hn).trans hfinal).mono ?_⟩
     rw [time, hlen]
     dsimp only [x, y]

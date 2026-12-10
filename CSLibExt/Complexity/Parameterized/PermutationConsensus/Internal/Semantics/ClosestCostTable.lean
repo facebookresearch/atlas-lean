@@ -46,7 +46,7 @@ lemma patternAt_eq {n k : ℕ} (a : Perm (Fin k)) (p : Fin k → Option (Fin n))
     rfl
 
 def relativeTableAt {n k : ℕ} (a : Perm (Fin k)) (p : Fin k → Option (Fin n))
-    (B : Perm (Fin n ⊕ Fin k)) (x : Fin (n+k)) : Fin (n+k) :=
+    (B : Perm (Fin n ⊕ Fin k)) (x : Fin (n + k)) : Fin (n+k) :=
   finSumFinEquiv (patternAt a⁻¹ p (B (finSumFinEquiv.symm x)))
 
 lemma sumCongr_refl_eq_viaEmbedding {α β : Type*} (p : Perm α) :

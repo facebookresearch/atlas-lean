@@ -29,7 +29,8 @@ open Cslib.Complexity.PermutationConsensus.ClosestSearch
 inductive K | source | rest | counter | selected | rev | output | compare (k : KeepOrder.K)
   deriving DecidableEq, Fintype
 
-inductive Lab | copyRows | restoreRows | copyCounter | restoreCounter | next | split (l : PairSplit.Lab)
+inductive Lab | copyRows | restoreRows | copyCounter | restoreCounter | next | split (l :
+  PairSplit.Lab)
   | cmp (l : KeepOrder.Lab) | clearMarker | copyMarker | restoreMarker | emit (dummy : Bool)
   | inc | incBack | clearCounter | flush | done | bad
   deriving DecidableEq, Fintype
@@ -106,7 +107,8 @@ def result (n : ℕ) (p : List ℕ) (out : List Bool) : K → List Bool :=
 private lemma cmp_run (a n : ℕ) (src rest ctr rev out : List Bool) (v : Bool) :
     ∃ w, RunLe prog (3*(a.size+n.size)+5)
       ⟨some (.cmp (.copy .a)),v,st src (encodeNat n) rest (encodeNat a) ctr [] rev out⟩
-      ⟨some (cmpLabel (.done (compare a n))),w,st src (encodeNat n) rest (encodeNat a) ctr [] rev out⟩ := by
+      ⟨some (cmpLabel (.done (compare a n))),w,st src (encodeNat n) rest (encodeNat a) ctr [] rev
+        out⟩ := by
   obtain ⟨w,hr⟩ := KeepOrder.run a n v
   have h : Agree cmpEmb (KeepOrder.st (encodeNat a) (encodeNat n) [] [])
       (st src (encodeNat n) rest (encodeNat a) ctr [] rev out) := by
@@ -136,7 +138,8 @@ private lemma read_then_compare (n a c : ℕ) (as : List ℕ) (src rev out : Lis
     | cons b bs => simp [prog,TM2.stepAux,st]
   obtain ⟨z,hr⟩ := ClosestValidityTools.split_run splitKeys splitLabel embeds_split
     (encodeNat a) (bitEncode as) S true (encode_cons a as) rfl
-  have he : update (update S splitKeys.src (bitEncode as)) splitKeys.dst (encodeNat a ++ S splitKeys.dst) =
+  have he : update (update S splitKeys.src (bitEncode as)) splitKeys.dst (encodeNat a ++
+    S splitKeys.dst) =
       st src (encodeNat n) (bitEncode as) (encodeNat a) (encodeNat c) [] rev out := by
     funext k
     cases k with
@@ -149,17 +152,20 @@ private lemma read_then_compare (n a c : ℕ) (as : List ℕ) (src rev out : Lis
   obtain ⟨w,hm⟩ := cmp_run a n src (bitEncode as) (encodeNat c) rev out z
   exact ⟨w,(((hp.le le_rfl).trans hr).trans hm).mono (by omega)⟩
 
-private lemma emit_run (source mark rest ctr rev out : List Bool) (dummy : Bool) (a : ℕ) (v : Bool) :
+private lemma emit_run (source mark rest ctr rev out : List Bool) (dummy : Bool) (a : ℕ) (v :
+  Bool) :
     RunLe prog (a.size+1)
       ⟨some (.emit dummy),v,st source mark rest (if dummy then [] else encodeNat a) ctr
         (if dummy then encodeNat a else []) rev out⟩
-      ⟨some .inc,false,st source mark rest [] ctr [] ((delimit (encodeNat a)).reverse ++ rev) out⟩ := by
+      ⟨some .inc,false,st source mark rest [] ctr [] ((delimit (encodeNat a)).reverse ++
+        rev) out⟩ := by
   let S := st source mark rest (if dummy then [] else encodeNat a) ctr
     (if dummy then encodeNat a else []) rev out
   have hkey : S (emitKey dummy) = encodeNat a := by cases dummy <;> rfl
   obtain ⟨T,hr,ha,hb,hf⟩ := emitFrame_run (M := prog) (a := emitKey dummy) (b := K.rev)
     (self := .emit dummy) (next := .inc) rfl (by cases dummy <;> decide) id (fun _ => rfl)
-    (encodeNat a) [] v S (by simp [EndsBitBlock]) (by simpa only [List.map_id,List.append_nil] using hkey)
+    (encodeNat a) [] v S (by simp [EndsBitBlock]) (by simpa only [List.map_id,List.append_nil]
+      using hkey)
   have he : T = st source mark rest [] ctr [] ((delimit (encodeNat a)).reverse ++ rev) out := by
     funext k
     by_cases h₁ : k = emitKey dummy
@@ -185,7 +191,8 @@ private lemma inc_run (source mark rest rev out : List Bool) (c : ℕ) (v : Bool
   let S := st source mark rest [] (encodeNat c) [] rev out
   obtain ⟨w,hr⟩ := ClosestBinarySucc.run_encodeNat (M := prog) (a := K.counter) (t := scratch)
     (self := .inc) (back := .incBack) (next := .next) rfl rfl (by decide) S v rfl c rfl
-  have he : update S K.counter (encodeNat (c+1)) = st source mark rest [] (encodeNat (c+1)) [] rev out := by
+  have he : update S K.counter (encodeNat (c+1)) = st source mark rest [] (encodeNat (c+1)) [] rev
+    out := by
     funext k
     cases k <;> rfl
   rw [he] at hr
@@ -208,7 +215,8 @@ private lemma copy_marker_run (source mark rest rev out : List Bool) (a c : ℕ)
       | work t => cases t <;> rfl
     | _ => rfl
   rw [ht,show S current = encodeNat a from rfl,length_encodeNat] at h
-  have hc := ClosestValidityTools.copy_run (M := prog) (a := K.counter) (b := K.selected) (t := scratch)
+  have hc := ClosestValidityTools.copy_run (M := prog) (a := K.counter) (b := K.selected) (t :=
+    scratch)
     (first := .copyMarker) (second := .restoreMarker) (next := .emit true)
     rfl rfl (by decide) (by decide) (by decide) T false rfl
   have he : update T K.selected (T K.counter ++ T K.selected) =
@@ -248,7 +256,8 @@ private lemma scan_run (B n : ℕ) (src out : List Bool) : ∀ (xs : List ℕ) (
     intro i rev v hbound _
     obtain ⟨w,hr⟩ := finish_run src (encodeNat n) rev out (n+i) v
     have hsize : (n+i).size ≤ B :=
-      Nat.size_le.mpr ((show n+i≤B by simpa only [List.length_nil,Nat.add_zero] using hbound).trans_lt
+      Nat.size_le.mpr ((show n+i≤B by simpa only [List.length_nil,Nat.add_zero] using
+        hbound).trans_lt
         Nat.lt_two_pow_self)
     refine ⟨w,?_⟩
     change RunLe prog ((0+1)*(30*B+30)+rev.length)
@@ -270,7 +279,8 @@ private lemma scan_run (B n : ℕ) (src out : List Bool) : ∀ (xs : List ℕ) (
     · subst a
       rw [show compare n n = .eq by simp] at h1
       have h2 := copy_marker_run src (encodeNat n) (bitEncode xs) rev out n (n+i) v1
-      have h3 := emit_run src (encodeNat n) (bitEncode xs) (encodeNat (n+i)) rev out true (n+i) false
+      have h3 := emit_run src (encodeNat n) (bitEncode xs) (encodeNat (n+i)) rev out true (n+i)
+        false
       let tailRev := (delimit (encodeNat (n+i))).reverse ++ rev
       obtain ⟨v4,h4⟩ := inc_run src (encodeNat n) (bitEncode xs) tailRev out (n+i) false
       have hci : n+i+1 = n+(i+1) := by omega
@@ -342,7 +352,8 @@ theorem run (n : ℕ) (xs : List ℕ) (out : List Bool) (v : Bool) :
 /- Same translation within any caller, with all unrelated stacks preserved. -/
 theorem run_embedded {J A : Type} [DecidableEq J] {Γ : J → Type}
     (E : SEmb (fun _ : K => Bool) Γ) (φ : Lab → A) {M : A → TM2.Stmt Γ A Bool}
-    (he : Embeds E φ prog M) (n : ℕ) (xs : List ℕ) (out : List Bool) (v : Bool) (S : ∀ j, List (Γ j))
+    (he : Embeds E φ prog M) (n : ℕ) (xs : List ℕ) (out : List Bool) (v : Bool) (S : ∀ j,
+      List (Γ j))
     (hS : Agree E (initial n xs out) S) :
     ∃ w T, RunLe M (time n xs) ⟨some (φ .copyRows),v,S⟩ ⟨some (φ .done),w,T⟩ ∧
       Agree E (result n xs out) T ∧ Frame E S T := by

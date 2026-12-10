@@ -45,7 +45,8 @@ def Trial.input {J A : Type} [DecidableEq J] (P : Trial J A) (ctx : List Bool) (
 inductive K (J : Type) | fuel | scratch | trial (j : J)
   deriving DecidableEq, Fintype
 
-inductive Lab (A : Type) | next | call (a : A) | advance | inc | back | clean (b : Bool) | done (b : Bool)
+inductive Lab (A : Type) | next | call (a : A) | advance | inc | back | clean (b : Bool) | done (b
+  : Bool)
   deriving DecidableEq, Fintype
 
 section Loop
@@ -93,8 +94,8 @@ def initial (ctx : List Bool) (count : ℕ) : K J → List Bool := st P ctx 0 0 
 def result (ctx : List Bool) : K J → List Bool := st P ctx 0 0 0
 
 private lemma trial_run (ctx : List Bool) (i f : ℕ) (X : ℕ) (b : Bool)
-    (hr : RunLe P.prog X ⟨some P.entry,P.initial,P.input ctx i⟩
-      ⟨some (P.exit b),false,P.input ctx i⟩) :
+    (hr : RunLe P.prog X ⟨some P.entry, P.initial, P.input ctx i⟩
+      ⟨some (P.exit b), false, P.input ctx i⟩) :
     RunLe (prog P) X ⟨some (redirect P P.entry),P.initial,st P ctx i i f⟩
       ⟨some (redirect P (P.exit b)),false,st P ctx i i f⟩ := by
   have hS : Agree emb (P.input ctx i) (st P ctx i i f) := by
@@ -102,7 +103,7 @@ private lemma trial_run (ctx : List Bool) (i f : ℕ) (X : ℕ) (b : Bool)
     exact (List.map_id _).symm
   exact ClosestValidityTools.embed_to (embeds_trial P) hr hS hS (fun _ _ => rfl)
 
-private lemma finish_run (ctx : List Bool) (i f B : ℕ) (b v : Bool) (hi : i≤B) (hf : f≤B) :
+private lemma finish_run (ctx : List Bool) (i f B : ℕ) (b v : Bool) (hi : i ≤ B) (hf : f ≤ B) :
     RunLe (prog P) (B+1) ⟨some (.clean b),v,st P ctx i i f⟩
       ⟨some (.done b),false,result P ctx⟩ := by
   let S := st P ctx i i f
@@ -112,9 +113,11 @@ private lemma finish_run (ctx : List Bool) (i f B : ℕ) (b v : Bool) (hi : i≤
     simp only [ks,List.mem_cons,List.not_mem_nil,or_false] at hk
     rcases hk with rfl | rfl | rfl
     · simpa only [S,st,List.length_replicate] using hf
-    · simp only [S,st,ite_eq_right P.cb.symm,ite_true,MetaMathlibExt.BinaryNatEncoding.length_encodeNat]
+    · simp only [S,st,ite_eq_right P.cb.symm,ite_true,
+      MetaMathlibExt.BinaryNatEncoding.length_encodeNat]
       exact (Nat.size_le.mpr Nat.lt_two_pow_self).trans hi
-    · simpa only [S,st,ite_eq_right P.cu.symm,ite_eq_right P.bu.symm,ite_true,List.length_replicate] using hi
+    · simpa only [S,st,ite_eq_right P.cu.symm,ite_eq_right P.bu.symm,ite_true,
+      List.length_replicate] using hi
   have hr := MetaMathlibExt.TM2Program.clean_run (M := prog P) (self := .clean b) (next := .done b)
     (ks := ks) rfl hKeys B v S hLen
   have he : (fun k => if k∈ks then [] else S k) = result P ctx := by
@@ -152,7 +155,8 @@ private lemma advance_run (ctx : List Bool) (i f : ℕ) (v : Bool) :
       · subst j
         simp [S,T,st,P.cu.symm,P.bu.symm,List.replicate_succ]
       · simp [S,T,st,hu]
-  obtain ⟨w,hr⟩ := ClosestBinarySucc.run_encodeNat (M := prog P) (a := K.trial P.binary) (t := K.scratch)
+  obtain ⟨w,hr⟩ := ClosestBinarySucc.run_encodeNat (M := prog P) (a := K.trial P.binary) (t :=
+    K.scratch)
     (self := .inc) (back := .back) (next := .next) rfl rfl (by intro h; cases h) T v rfl i
     (by simp [T,st,P.cb.symm])
   have he : update T (.trial P.binary) (encodeNat (i+1)) = st P ctx (i+1) (i+1) f := by
@@ -179,8 +183,8 @@ private lemma open_trial (ctx : List Bool) (i f : ℕ) (v : Bool) :
   cases k <;> rfl
 
 private lemma scan_run (ctx : List Bool) (test : ℕ → Bool) (B t : ℕ)
-    (hTrial : ∀ i < B, RunLe P.prog t ⟨some P.entry,P.initial,P.input ctx i⟩
-      ⟨some (P.exit (test i)),false,P.input ctx i⟩) :
+    (hTrial : ∀ i < B, RunLe P.prog t ⟨some P.entry, P.initial, P.input ctx i⟩
+      ⟨some (P.exit (test i)), false, P.input ctx i⟩) :
     ∀ (f i : ℕ) (v : Bool), i+f≤B →
     RunLe (prog P) (f*(t+2*B+5)+B+2)
       ⟨some .next,v,st P ctx i i f⟩
@@ -223,8 +227,8 @@ def time (count trialTime : ℕ) : ℕ := count*(trialTime+2*count+5)+count+2
 /- Test sizes `0,…,count-1` in order, stopping immediately on success. The context is preserved
 and every private stack is empty at either exit. -/
 theorem run (ctx : List Bool) (test : ℕ → Bool) (count t : ℕ) (v : Bool)
-    (hTrial : ∀ i < count, RunLe P.prog t ⟨some P.entry,P.initial,P.input ctx i⟩
-      ⟨some (P.exit (test i)),false,P.input ctx i⟩) :
+    (hTrial : ∀ i < count, RunLe P.prog t ⟨some P.entry, P.initial, P.input ctx i⟩
+      ⟨some (P.exit (test i)), false, P.input ctx i⟩) :
     RunLe (prog P) (time count t) ⟨some .next,v,initial P ctx count⟩
       ⟨some (.done ((List.range' 0 count).any test)),false,result P ctx⟩ :=
   scan_run P ctx test count t hTrial count 0 v (by omega)

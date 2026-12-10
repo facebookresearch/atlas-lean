@@ -69,12 +69,16 @@ lemma inner_children_bound {ms : List (ShortLocalMove n)} {y : Perm (Fin n)}
   cases r with
   | zero => cases he : permWord x == permWord y <;> simp [innerClassify, he] at h
   | succ r =>
-    cases he : permWord x == permWord y <;> simp [innerClassify, he] at h
-    subst cs
-    refine ⟨by simpa only [children, List.length_map] using hm, ?_⟩
-    intro z hz
-    obtain ⟨m, _, rfl⟩ := List.mem_map.mp hz
-    exact Nat.lt_succ_self r
+    cases he : permWord x == permWord y with
+    | true => simp [innerClassify, he] at h
+    | false =>
+      have h' : Outcome.children (children r x ms) = .children cs := by
+        simpa only [innerClassify, he, Bool.false_eq_true, ite_false] using h
+      obtain rfl := Outcome.children.inj h'.symm
+      refine ⟨by simpa only [children, List.length_map] using hm, ?_⟩
+      intro z hz
+      obtain ⟨m, _, rfl⟩ := List.mem_map.mp hz
+      exact Nat.lt_succ_self r
 
 /- The radius test either rejects by the disagreement cutoff without starting a DFS,
 or runs the inner classifier on one root. Counts include only inner visits. -/
@@ -102,7 +106,8 @@ lemma radius_run (d : ℕ) (x y : Perm (Fin n)) :
 
 /- The row scanner proceeds left to right and stops at its first failed radius check.
 The cost is the sum of the actual inner DFS visits over the scanned prefix. -/
-inductive RowScan (d : ℕ) (x : Perm (Fin n)) : List (Perm (Fin n)) → Option (Perm (Fin n)) → ℕ → Prop
+inductive RowScan (d : ℕ) (x : Perm (Fin n)) : List (Perm (Fin n)) → Option (Perm (Fin n)) → ℕ →
+  Prop
   | empty : RowScan d x [] none 0
   | pass {y ys answer v w} : RadiusRun d x y true v → RowScan d x ys answer w →
       RowScan d x (y :: ys) answer (v + w)
@@ -132,7 +137,8 @@ lemma row_scan (d : ℕ) (x : Perm (Fin n)) (rows : List (Perm (Fin n))) :
       · simp only [List.length_cons, Nat.succ_mul]; omega
 
 /- One visit of the outer worklist. The guard only rejects ill-budgeted external nodes. -/
-def outerClassify (rows : List (Perm (Fin n))) (d : ℕ) (a : SearchNode n) : Outcome (SearchNode n) :=
+def outerClassify (rows : List (Perm (Fin n))) (d : ℕ) (a : SearchNode n) : Outcome (SearchNode n)
+  :=
   if d < a.1 then .skip else
   match firstFailure d a.2 rows with
   | none => .yes
@@ -183,8 +189,10 @@ lemma outer_children_bound {rows : List (Perm (Fin n))} {d : ℕ} {a : SearchNod
     | some y =>
       by_cases hc : 3 * (d + (r + 1)) < (disagreement x y).card
       · simp [outerClassify, hr, he, hc] at h
-      simp [outerClassify, hr, he, hc] at h
-      subst cs
+      have h' : Outcome.children (children r x
+          (movesNear (3 * (d + (r + 1))) (disagreement x y))) = .children cs := by
+        simpa only [outerClassify, hr, he, hc, ite_false] using h
+      obtain rfl := Outcome.children.inj h'.symm
       refine ⟨?_, ?_⟩
       · simpa only [children, List.length_map] using
           local_fanout (by omega : d + (r + 1) ≤ 2 * d) (Nat.le_of_not_gt hc)
@@ -240,7 +248,9 @@ lemma short_worklist_combined (first : Perm (Fin n)) (rest : List (Perm (Fin n))
   obtain ⟨v, hinner, hvi⟩ := nested_scans d rows log
   refine ⟨log, v, hlog, hinner, ?_⟩
   calc
-    log.length + v ≤ log.length * (1 + rows.length * visitCap d) := by rw [Nat.mul_add, Nat.mul_one]; omega
+    log.length + v ≤ log.length * (1 + rows.length * visitCap d) := by
+      rw [Nat.mul_add, Nat.mul_one]
+      omega
     _ ≤ visitCap d * (1 + rows.length * visitCap d) := Nat.mul_le_mul_right _ hlo
     _ ≤ visitCap d * ((rows.length + 1) * visitCap d) := by
       apply Nat.mul_le_mul_left

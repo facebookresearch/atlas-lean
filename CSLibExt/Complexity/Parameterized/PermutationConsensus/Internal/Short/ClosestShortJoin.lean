@@ -77,7 +77,8 @@ private theorem root_embeds : Embeds (rootEmb Q) rootLab prog (jointProg Q) := b
   intro l
   cases l <;> first | exact Or.inl rfl | exact Or.inr rfl
 
-private theorem host_embeds : Embeds hostEmb JointLab.host Q.prog (jointProg Q) := fun _ => Or.inl rfl
+private theorem host_embeds : Embeds hostEmb JointLab.host Q.prog (jointProg Q) := fun _ =>
+  Or.inl rfl
 
 private theorem rootTime_le (L d : ℕ) : time L d ≤ 50*(L+d+1)^2 := by
   let u := L+d+1
@@ -121,7 +122,8 @@ private lemma joint_run (x : List ℕ) (xs : List (List ℕ)) (d : ℕ)
     ∃ v T, RunLe (jointProg Q) ((Q.coeff+51)*((bitEncode (x::xs)).length+1)^(Q.degree+2)*
         factor (Q.exponent+(Q.degree+2)) d)
       ⟨some (.root start),false,namedInput (.root .rows) (.root threshold) .degree (x::xs) d⟩
-      ⟨some (.host Q.exit),v,T⟩ ∧ T (.host Q.output) = [accepts (.moves .shortBlock) .closest none (x::xs,d)] := by
+      ⟨some (.host Q.exit),v,T⟩ ∧ T (.host Q.output) = [accepts (.moves .shortBlock) .closest none
+        (x::xs,d)] := by
   let S : JointK J → List Bool := namedInput (.root .rows) (.root threshold) .degree (x::xs) d
   have hS : Agree (rootEmb Q) (initial (x::xs) d) S := by
     intro k
@@ -142,7 +144,8 @@ private lemma joint_run (x : List ℕ) (xs : List (List ℕ)) (d : ℕ)
   have hP : T (.host Q.input) = delimit (rootPayload (x::xs) x d) := by
     change T (.host Q.input) = (delimit (rootPayload (x::xs) x d)).map id at hPending
     simpa only [List.map_id] using hPending
-  have hAgree : Agree hostEmb (update (fun _ => []) Q.input (delimit (rootPayload (x::xs) x d))) T := by
+  have hAgree : Agree hostEmb (update (fun _ => []) Q.input (delimit (rootPayload (x::xs) x d))) T
+    := by
     intro j
     change T (.host j) = (update (fun _ => []) Q.input (delimit (rootPayload (x::xs) x d)) j).map id
     rw [List.map_id]
@@ -150,11 +153,12 @@ private lemma joint_run (x : List ℕ) (xs : List (List ℕ)) (d : ℕ)
     · rw [hj,update_self,hP]
     · rw [update_of_ne hj]
       have hn (k : K) : (rootEmb Q).e k ≠ .host j := by
-        show rootKey Q k ≠ .host j
+        change rootKey Q k ≠ .host j
         by_cases hk : k = .pending <;> simp [rootKey,hk,Ne.symm hj]
       rw [hFrame (.host j) hn]
       rfl
-  have hReset : Run (jointProg Q) 1 ⟨some .startHost,v,T⟩ ⟨some (.host Q.entry),false,T⟩ := Run.single rfl
+  have hReset : Run (jointProg Q) 1 ⟨some .startHost,v,T⟩ ⟨some (.host Q.entry),false,T⟩ :=
+    Run.single rfl
   obtain ⟨w,U,hHost,hOut⟩ := Q.runs x xs d wf
   obtain ⟨V,hOther,hMap,_⟩ := runLe_embed JointLab.host (host_embeds Q) hHost hAgree
   have hB := hMap Q.output

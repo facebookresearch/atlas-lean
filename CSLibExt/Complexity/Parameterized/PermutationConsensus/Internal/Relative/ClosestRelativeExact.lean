@@ -46,7 +46,8 @@ private lemma initial_eq_named {J : Type} [DecidableEq J] (rs : List (List ℕ))
   | prep q =>
     cases q with
     | family s =>
-      simp [initial,ClosestRelativePrep.initial,absent_family_tapes,namedInput,rowsTape,thresholdTape]
+      simp [initial,ClosestRelativePrep.initial,absent_family_tapes,namedInput,rowsTape,
+        thresholdTape]
     | clock q =>
       cases q with
       | order a => cases a with
@@ -64,8 +65,9 @@ variable {b : Bool} {J A : Type} [DecidableEq J] [DecidableEq A]
 /- Plug the verified relative driver into the shared raw-input assembler. Only the exact
 block metric bridge is needed in block mode; no distance hypothesis is used in swap mode. -/
 noncomputable def namedSearch (P : SizeSolver b J A) (C e : ℕ)
-    (hCost : ∀ c r k, P.cost c r k ≤ C*(c+r+k+1)^e*(k*k+1)^k*(8*r^2+1)^k)
-    (hMetric : ∀ n d, b=true → BlockPairMetricAt n d) :
+    (hCost : ∀ c r k, P.cost c r k ≤
+      C * (c + r + k + 1) ^ e * (k * k + 1) ^ k * (8 * r ^ 2 + 1) ^ k)
+    (hMetric : ∀ n d, b = true → BlockPairMetricAt n d) :
     NamedSearch (selectedRelativeMove b) (K J) (Lab A) where
   rows := rowsTape
   threshold := thresholdTape

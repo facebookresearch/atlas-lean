@@ -119,7 +119,8 @@ theorem scanFrom_run (p v : Bool) :
     have h₃ := ih (q :: a) b q
     have h := (h₁.trans h₂).trans h₃
     have ht : 1 + 1 + (2 * bs.length + 1) = 2 * (b :: bs).length + 1 := by simp; omega
-    simpa only [passFrom, List.reverse_cons, List.append_assoc, List.singleton_append, q, ht] using h
+    simpa only [passFrom, List.reverse_cons, List.append_assoc, List.singleton_append, q,
+      ht] using h
 
 /- One complete widening pass, returning to the loop with the result in order on `scan`. -/
 theorem widen_run (v : Bool) :
@@ -150,7 +151,8 @@ private theorem finish_run (v : Bool) :
   simp only [st_scan, st_rev, List.append_nil, set_scan, set_rev] at h₁
   obtain ⟨v₂, h₂⟩ := move_run (M := prog) (a := K.rev) (b := K.output)
     (self := .finalOut) (next := .done) rfl (by decide) (st src t 0 [] r.reverse o) v₁
-  simp only [st_rev, st_output, List.length_reverse, List.reverse_reverse, set_rev, set_output] at h₂
+  simp only [st_rev, st_output, List.length_reverse, List.reverse_reverse,
+    set_rev, set_output] at h₂
   exact ⟨v₂, (((h₀.le le_rfl).trans h₁).trans h₂).mono (by omega)⟩
 
 private theorem iterate_run (v : Bool) :
@@ -180,7 +182,8 @@ theorem run_dilate (v : Bool) :
   have ht := copy_run (M := prog) (a := K.radius) (b := K.fuel) (t := K.temp)
     (first := .copyRadius) (second := .backRadius) (next := .loop) rfl rfl
     (by decide) (by decide) (by decide) (st src t 0 src [] o) false rfl
-  simp only [st_radius, st_fuel, List.replicate_zero, List.length_replicate, List.append_nil, set_fuel] at ht
+  simp only [st_radius, st_fuel, List.replicate_zero, List.length_replicate, List.append_nil,
+    set_fuel] at ht
   obtain ⟨v', hi⟩ := iterate_run src t t src o false
   exact ⟨v', ((hm.trans ht).trans hi).mono (by omega)⟩
 

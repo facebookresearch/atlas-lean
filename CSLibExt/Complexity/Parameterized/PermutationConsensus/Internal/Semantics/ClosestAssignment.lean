@@ -90,9 +90,11 @@ noncomputable abbrev assignmentCost (a : Perm β) (B : Perm (α ⊕ β))
     (p : β → Option α) (r : β ↪ α) (h : Compatible p r) : ℕ :=
   moveCount ((a.viaEmbedding (labelEmbedding p r h))⁻¹ * B)
 
+omit [DecidableEq α] in
 lemma cost_fill_le (a : Perm β) (B : Perm (α ⊕ β)) {p : β → Option α} {r : β ↪ α}
     (h : Compatible p r) {i : β} (hi : p i = none) (hfix : B (Sum.inr i) = Sum.inr i) :
     assignmentCost a B (fill p r i) r (compatible_fill h i) ≤ assignmentCost a B p r h := by
+  classical
   unfold assignmentCost
   rw [labelEmbedding_fill h hi]
   have ht : labelEmbedding p r h i = Sum.inr i := by
@@ -100,10 +102,12 @@ lemma cost_fill_le (a : Perm β) (B : Perm (α ⊕ β)) {p : β → Option α} {
     simp only [label,hi,Option.elim_none]
   exact pattern_distance_replace _ _ _ _ _ (fresh_label h hi) (by simpa only [ht] using hfix)
 
+omit [DecidableEq α] in
 lemma cost_fill_eq (a : Perm β) (B : Perm (α ⊕ β)) {p : β → Option α} {r : β ↪ α}
     (h : Compatible p r) {i : β} (hi : p i = none) (hfix : B (Sum.inr i) = Sum.inr i)
     (hr : B (Sum.inl (r i)) = Sum.inl (r i)) :
     assignmentCost a B (fill p r i) r (compatible_fill h i) = assignmentCost a B p r h := by
+  classical
   unfold assignmentCost
   rw [labelEmbedding_fill h hi]
   have ht : labelEmbedding p r h i = Sum.inr i := by
@@ -118,11 +122,13 @@ lemma compatible_full (r : β ↪ α) : Compatible (full r) r := fun _ _ h => Op
 
 -- A completion never increases the distance. It preserves the distance if
 -- every newly chosen real label is fixed by this target permutation.
+omit [DecidableEq β] [DecidableEq α] in
 lemma cost_completion (a : Perm β) (B : Perm (α ⊕ β)) (r : β ↪ α)
     (p : β → Option α) (h : Compatible p r) (hD : ∀ i, B (Sum.inr i) = Sum.inr i) :
     assignmentCost a B (full r) r (compatible_full r) ≤ assignmentCost a B p r h ∧
       ((∀ i, p i = none → B (Sum.inl (r i)) = Sum.inl (r i)) →
         assignmentCost a B (full r) r (compatible_full r) = assignmentCost a B p r h) := by
+  classical
   have aux (left : List β) (p : β → Option α) (h : Compatible p r)
       (hc : ∀ i, p i = none → i ∈ left) :
       assignmentCost a B (full r) r (compatible_full r) ≤ assignmentCost a B p r h ∧
@@ -161,6 +167,7 @@ lemma cost_completion (a : Perm β) (B : Perm (α ⊕ β)) (r : β ↪ α)
           (heq (fun j hj => hh j (hleft j hj))).trans (cost_fill_eq a B h hi (hD i) (hh i hi))⟩
   exact aux Finset.univ.toList p h (fun i _ => by simp)
 
+omit [DecidableEq β] [DecidableEq α] in
 lemma failing_target_forces_branch (a : Perm β) (B : Perm (α ⊕ β)) (r : β ↪ α)
     (p : β → Option α) (h : Compatible p r) (hD : ∀ i, B (Sum.inr i) = Sum.inr i)
     (rad : ℕ) (hfail : rad < assignmentCost a B p r h)

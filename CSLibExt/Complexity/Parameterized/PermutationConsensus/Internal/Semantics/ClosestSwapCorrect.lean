@@ -54,8 +54,9 @@ lemma accepts_closest_iff_center (m : Move) (d : ℕ) {x : List ℕ} {xs : List 
   · rintro ⟨p,hp⟩
     exact ⟨permWord p,permWord_perm p,hp⟩
 
-lemma moveCount_mul_le {α : Type*} [Fintype α] [DecidableEq α] (p q : Perm α) :
+lemma moveCount_mul_le {α : Type*} [Fintype α] (p q : Perm α) :
     moveCount (p*q) ≤ moveCount p + moveCount q := by
+  classical
   obtain ⟨ps,hp,hlp,hsp⟩ := factors_at_moveCount p
   obtain ⟨qs,hq,hlq,hsq⟩ := factors_at_moveCount q
   refine (moveCount_le_iff_swap_factors _ _).mpr ⟨ps++qs, ?_, ?_, ?_⟩
@@ -75,7 +76,7 @@ lemma swap_radius_relative (p s q : Perm (Fin n)) (d : ℕ) :
   rw [within_swap_moveCount,mul_inv_rev,mul_assoc s⁻¹,inv_mul_cancel_left]
 
 lemma pairwise_reference_bound (d : ℕ) (s : Perm (Fin n)) (qs : List (Perm (Fin n)))
-    (h0 : moveCount s ≤ d) (hs : ∀ q ∈ qs, moveCount (s⁻¹*q) ≤ d) :
+    (h0 : moveCount s ≤ d) (hs : ∀ q ∈ qs, moveCount (s⁻¹ * q) ≤ d) :
     ∀ q ∈ qs, moveCount q ≤ 2*d := by
   intro q hq
   have h := moveCount_mul_le s (s⁻¹*q)

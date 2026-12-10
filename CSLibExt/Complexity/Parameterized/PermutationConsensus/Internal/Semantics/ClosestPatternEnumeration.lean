@@ -55,7 +55,8 @@ lemma mem_permTables {n : ℕ} (p : Perm (Fin n)) : p ∈ permTables n := by
   rw [List.getElem_ofFn]
 
 lemma length_permTables (n : ℕ) : (permTables n).length = n.factorial := by
-  simp only [permTables, List.length_map,List.length_attach,List.length_permutations,List.length_finRange]
+  simp only [permTables, List.length_map,List.length_attach,List.length_permutations,
+    List.length_finRange]
 
 -- All possible slot counts are capped by the degree; even an oversized
 -- binary threshold does not create extra patterns in the alphabet.

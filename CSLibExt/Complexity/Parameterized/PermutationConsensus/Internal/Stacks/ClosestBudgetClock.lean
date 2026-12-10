@@ -100,7 +100,8 @@ private theorem advance_run (c d : ℕ) (out : List Bool) (v : Bool) :
   obtain ⟨w, hr⟩ := ClosestBinarySucc.run_encodeNat (M := prog) (a := counterStack)
     (t := scratchStack) (self := .inc) (back := .back) (next := start)
     rfl rfl (by decide) S v rfl c rfl
-  have he : update S counterStack (encodeNat (c+1)) = layout (encodeNat (c+1)) (encodeNat d) (true :: out) := by
+  have he : update S counterStack (encodeNat (c+1)) = layout (encodeNat (c+1)) (encodeNat d) (true
+    :: out) := by
     funext k
     cases k with
     | out => rfl

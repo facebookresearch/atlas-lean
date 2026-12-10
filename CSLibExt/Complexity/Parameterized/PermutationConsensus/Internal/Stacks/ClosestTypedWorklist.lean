@@ -166,8 +166,10 @@ lemma Visits.to_wire_bounded_fanout {classify : α → Outcome α} (enc : α →
     (hchildren : ∀ x cs, good x → classify x = .children cs →
       cs.length ≤ b ∧ ∀ c ∈ cs, good c)
     {xs : List α} {ans : Bool} {log : List α} (h : Visits classify xs ans log)
-    (hxs : ∀ x ∈ xs, good x) : DepthFirst.Visits visit P (b * (2 * P + 1)) (xs.map enc) ans log.length := by
-  refine h.to_wire_of_invariant enc good hvisit hP ?_ (fun x cs hx he => (hchildren x cs hx he).2) hxs
+    (hxs : ∀ x ∈ xs, good x) : DepthFirst.Visits visit P (b * (2 * P + 1)) (xs.map enc) ans
+      log.length := by
+  refine h.to_wire_of_invariant enc good hvisit hP ?_ (fun x cs hx he => (hchildren x cs hx he).2)
+    hxs
   intro x cs hx he
   obtain ⟨hlen, hgood⟩ := hchildren x cs hx he
   refine (frames_length_le (cs.map enc) P ?_).trans (by

@@ -45,7 +45,8 @@ private lemma staticBound_le (b : Bool) (target : List Bool) (n k r C e : ℕ) :
   let Q := staticPush b
   have hS : 1≤S := by dsimp [S]; omega
   have hn : 2*n+1≤c := by
-    simp only [c,ClosestSizeKRoot.sharedContext,List.length_append,length_delimit,List.length_replicate]
+    simp only [c,ClosestSizeKRoot.sharedContext,List.length_append,length_delimit,
+      List.length_replicate]
     omega
   have hLeaf : (ClosestSizeKRoot.leafContext target n k r).length = c+2*(n+k)+1 := by
     simp only [c,ClosestSizeKRoot.leafContext,ClosestSizeKRoot.sharedContext,List.length_append,
@@ -92,7 +93,8 @@ private lemma staticBound_le (b : Bool) (target : List Bool) (n k r C e : ℕ) :
     _ ≤ (Q*(22000001*3^6+C)+43*3^6)*(S^(e+6)*Y)*X+1403*(S^(e+6)*Y) :=
       Nat.add_le_add (Nat.mul_le_mul_right _ hD) hRoot
     _ ≤ (Q*(22000001*3^6+C)+43*3^6)*(S^(e+6)*Y)*X+1403*(S^(e+6)*Y)*X :=
-      Nat.add_le_add_left (by simpa only [Nat.mul_one] using Nat.mul_le_mul_left (1403*(S^(e+6)*Y)) hX) _
+      Nat.add_le_add_left (by
+        simpa only [Nat.mul_one] using Nat.mul_le_mul_left (1403 * (S ^ (e + 6) * Y)) hX) _
     _ = _ := by unfold sizeCoeff; change _ = (Q*(22000001*3^6+C)+43*3^6+1403)*S^(e+6)*X*Y; ring
 
 private lemma root_answer {n : ℕ} (b : Bool) (r k : ℕ) (qs : List (Perm (Fin n))) :

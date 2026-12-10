@@ -33,7 +33,8 @@ set_option autoImplicit false
 inductive Part | target | mask | current
   deriving DecidableEq
 
-instance : Fintype Part := Fintype.ofList [.target, .mask, .current] (by intro p; cases p <;> decide)
+instance : Fintype Part := Fintype.ofList [.target, .mask, .current] (by intro p; cases p <;>
+  decide)
 
 /- The two fields copied into the immutable context. -/
 inductive Field | target | mask
@@ -104,7 +105,8 @@ def childKey (k : ClosestShortChildren.K) : K :=
 
 private lemma childKey_injective : Function.Injective childKey := by
   intro a b h
-  by_cases ha : a = ClosestShortChildren.rowStack <;> by_cases hb : b = ClosestShortChildren.rowStack <;>
+  by_cases ha : a = ClosestShortChildren.rowStack <;> by_cases hb : b =
+    ClosestShortChildren.rowStack <;>
     by_cases ha' : a = ClosestShortChildren.budgetStack <;>
     by_cases hb' : b = ClosestShortChildren.budgetStack <;> simp_all [childKey]
 
@@ -121,12 +123,14 @@ def wrapEmb : SEmb (fun _ : ClosestShortChildrenWithContext.K => Bool) (fun _ : 
       | gen b => exact congrArg _ (childKey_injective h)
       | pre b =>
         by_cases h₁ : a = ClosestShortChildren.rowStack <;>
-          by_cases h₂ : a = ClosestShortChildren.budgetStack <;> simp [wrapKey, childKey, h₁, h₂] at h
+          by_cases h₂ : a = ClosestShortChildren.budgetStack <;> simp [wrapKey, childKey, h₁,
+            h₂] at h
     | pre a =>
       cases b with
       | gen b =>
         by_cases h₁ : b = ClosestShortChildren.rowStack <;>
-          by_cases h₂ : b = ClosestShortChildren.budgetStack <;> simp [wrapKey, childKey, h₁, h₂] at h
+          by_cases h₂ : b = ClosestShortChildren.budgetStack <;> simp [wrapKey, childKey, h₁,
+            h₂] at h
       | pre b => exact congrArg _ (K.pref.inj h)
   ι _ := Equiv.refl Bool
 
@@ -153,11 +157,13 @@ def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
   | .copy p => moveB (field p) .tmp some id (.copy p) (.back p)
   | .back p => splitB .tmp (field p) .payload some id id (.back p) (.frame p)
   | .frame p => emitFrame .payload .acc some id (.frame p) (afterFrame p)
-  | .context => moveB .acc (.pref .context) some id .context (.wrap ClosestShortChildrenWithContext.start)
+  | .context => moveB .acc (.pref .context) some id .context (.wrap
+    ClosestShortChildrenWithContext.start)
   | .clean ok => cleanS owned (.clean ok) (if ok then .children else .skip)
   | .yes | .skip | .children => .halt
 
-private lemma embeds_split (p : Part) : Embeds (splitKeys p).emb (splitLabel p) PairSplit.prog prog := by
+private lemma embeds_split (p : Part) : Embeds (splitKeys p).emb (splitLabel p) PairSplit.prog
+  prog := by
   intro l
   cases l with
   | good | bad => exact Or.inr rfl
@@ -254,7 +260,8 @@ lemma parse_run (x y m : List Bool) (r : ℕ) (v : Bool) :
   obtain ⟨v₂, h₂⟩ := parse_one .mask s₁ m (delimit x ++ tail) v₁ rfl rfl
   obtain ⟨v₃, h₃⟩ := parse_one .current s₂ x tail v₂ rfl rfl
   refine ⟨v₃, ?_⟩
-  have hr := ((h₁.trans h₂).trans h₃).mono (B' := 2 * (x.length + y.length + m.length) + 6) (by omega)
+  have hr := ((h₁.trans h₂).trans h₃).mono (B' := 2 * (x.length + y.length + m.length) +
+    6) (by omega)
   simpa only [s₀, s₂, tail, put, parsed, splitExit, List.append_assoc] using hr
 
 private lemma zero_disagreement {n : ℕ} (x y : Perm (Fin n)) :
@@ -281,8 +288,10 @@ lemma equality_run {n : ℕ} (x y : Perm (Fin n)) (m : List Bool) (r : ℕ) (v :
   let X := bitEncode (permWord x)
   let Y := bitEncode (permWord y)
   let s := parsed X Y m r
-  let o := if (disagreement x y).card ≤ 3 * 0 then ClosestShortSetup.neighborhoodWord 0 x y ++ [] else []
-  obtain ⟨v', T, hr, hf, ha⟩ := ClosestShortSetup.run_permWord_embedded prepEmb prepLabel embeds_prep
+  let o := if (disagreement x y).card ≤ 3 * 0 then ClosestShortSetup.neighborhoodWord 0 x y ++
+    [] else []
+  obtain ⟨v', T, hr, hf, ha⟩ := ClosestShortSetup.run_permWord_embedded prepEmb prepLabel
+    embeds_prep
     x y 0 [] v (st s) (by intro k; simp [prepEmb, st, s, parsed, X, Y])
   have he : T = st {s with equalityMask := o} := by
     funext k
@@ -349,14 +358,16 @@ def framing (f : Field) (s : Data) : List Bool :=
 private lemma frame_run (f : Field) (s : Data) (v : Bool) (he : s.payload = []) :
     RunLe prog (3 * (framing f s).length + 3)
       ⟨some (.copy f), v, st s⟩
-      ⟨some (afterFrame f), false, st {s with acc := (delimit (framing f s)).reverse ++ s.acc}⟩ := by
+      ⟨some (afterFrame f), false, st {s with acc := (delimit (framing f s)).reverse ++ s.acc}⟩ :=
+        by
   have h₁ := copy_run (M := prog) (a := field f) (b := K.payload) (t := K.tmp)
     (first := .copy f) (second := .back f) (next := .frame f) rfl rfl
     (by cases f <;> decide) (by cases f <;> decide) (by decide) (st s) v rfl
   have hf : st s (field f) = framing f s := by cases f <;> rfl
   have hu : update (st s) .payload (framing f s) = st {s with payload := framing f s} := by
     funext k; cases k <;> rfl
-  change RunLe prog _ _ ⟨some (.frame f), false, update (st s) .payload (st s (field f) ++ s.payload)⟩ at h₁
+  change RunLe prog _ _ ⟨some (.frame f), false, update (st s) .payload (st s (field f) ++
+    s.payload)⟩ at h₁
   rw [hf, he, List.append_nil, hu] at h₁
   let t := {s with payload := framing f s}
   have h₂ := StackFrames.emit_word (M := prog) (a := K.payload) (b := K.acc)
@@ -373,7 +384,8 @@ private lemma make_context (s : Data) (v : Bool)
     (he : s.payload = [] ∧ s.acc = [] ∧ s.context = []) :
     ∃ v', RunLe prog (5 * (s.target.length + s.mask.length) + 9)
       ⟨some (.copy .target), v, st s⟩
-      ⟨some (.wrap ClosestShortChildrenWithContext.start), v', st {s with context := delimit s.target ++ delimit s.mask}⟩ := by
+      ⟨some (.wrap ClosestShortChildrenWithContext.start), v',
+        st {s with context := delimit s.target ++ delimit s.mask}⟩ := by
   let t := {s with acc := (delimit s.target).reverse}
   let u := {s with acc := (delimit (s.target) ++ delimit (s.mask)).reverse}
   have h₁ := frame_run .target s v he.1
@@ -381,18 +393,22 @@ private lemma make_context (s : Data) (v : Bool)
   have r₁ : RunLe prog (3 * s.target.length + 3) ⟨some (.copy .target), v, st s⟩
       ⟨some (.copy .mask), false, st t⟩ := by simpa [afterFrame, framing, t, he.2.1] using h₁
   have r₂ : RunLe prog (3 * s.mask.length + 3) ⟨some (.copy .mask), false, st t⟩
-      ⟨some .context, false, st u⟩ := by simpa [afterFrame, framing, t, u, List.reverse_append] using h₂
+      ⟨some .context, false, st u⟩ := by simpa [afterFrame, framing, t, u, List.reverse_append]
+        using h₂
   obtain ⟨v', h₃⟩ := move_run (M := prog) (a := K.acc) (b := K.pref .context)
-    (self := .context) (next := .wrap ClosestShortChildrenWithContext.start) rfl (by decide) (st u) false
+    (self := .context) (next := .wrap ClosestShortChildrenWithContext.start) rfl (by decide) (st
+      u) false
   have eu : update (update (st u) .acc []) (.pref .context)
-      ((delimit s.target ++ delimit s.mask) ++ s.context) = st {s with context := delimit s.target ++ delimit s.mask} := by
+      ((delimit s.target ++ delimit s.mask) ++ s.context) =
+        st {s with context := delimit s.target ++ delimit s.mask} := by
     funext k
     cases k with
     | pref k => cases k <;> simp [st, u, he, ClosestPrefixFrames.st]
     | _ => simp [st, u, he]
   have h' : (st u .acc).length = 2 * (s.target.length + s.mask.length) + 2 := by
     simp only [st, u, List.length_reverse, List.length_append, length_delimit]; omega
-  change RunLe prog ((st u .acc).length + 1) _ ⟨some (.wrap ClosestShortChildrenWithContext.start), v',
+  change RunLe prog ((st u .acc).length + 1) _ ⟨some (.wrap
+    ClosestShortChildrenWithContext.start), v',
     update (update (st u) .acc []) (.pref .context)
       ((delimit s.target ++ delimit s.mask).reverse.reverse ++ s.context)⟩ at h₃
   rw [List.reverse_reverse, eu, h'] at h₃
@@ -400,32 +416,39 @@ private lemma make_context (s : Data) (v : Bool)
 
 private lemma wrapped_agree (s : Data) (r : ℕ) (h : s.input = List.replicate r true)
     (hu : s.unprefixed = []) :
-    Agree wrapEmb (ClosestShortChildrenWithContext.initial s.mask s.current s.context r s.output) (st s) := by
+    Agree wrapEmb (ClosestShortChildrenWithContext.initial s.mask s.current s.context r s.output)
+      (st s) := by
   intro k
   cases k with
   | pre k => simp [wrapEmb, wrapKey, st, ClosestShortChildrenWithContext.st, hu]
   | gen k =>
     cases k with
     | move j =>
-      cases j <;> simp [wrapEmb, wrapKey, childKey, st, ClosestShortChildrenWithContext.st,
-        ClosestShortChildren.st, ClosestShortSetup.st, ClosestShortMove.st, ClosestPositionMask.st]
-      case slot p => cases p <;> rfl
+      cases j with
+      | slot p => cases p <;> rfl
+      | _ => simp [wrapEmb, wrapKey, childKey, st, ClosestShortChildrenWithContext.st,
+          ClosestShortChildren.st, ClosestShortSetup.st, ClosestShortMove.st,
+          ClosestPositionMask.st]
     | frame j => cases j <;> simp [wrapEmb, wrapKey, childKey, st,
         ClosestShortChildrenWithContext.st, ClosestShortChildren.st, ClosestChildFrame.st, h]
-    | _ => simp [wrapEmb, wrapKey, childKey, st, ClosestShortChildrenWithContext.st, ClosestShortChildren.st]
+    | _ => simp [wrapEmb, wrapKey, childKey, st, ClosestShortChildrenWithContext.st,
+      ClosestShortChildren.st]
 
 private lemma wrapped_run (row : List ℕ) (y m ctx : List Bool) (r : ℕ) (v : Bool)
     (hm : m.length = row.length) :
     let x := bitEncode row
     ∃ v', RunLe prog (ClosestShortChildrenWithContext.bound x.length m.length r ctx.length)
-      ⟨some (.wrap ClosestShortChildrenWithContext.start), v, st {parsed x y m r with context := ctx}⟩
+      ⟨some (.wrap ClosestShortChildrenWithContext.start), v,
+        st {parsed x y m r with context := ctx}⟩
       ⟨some (.clean true), v', st {parsed x y m r with
         context := ctx
-        output := DepthFirst.frames (ClosestShortChildrenWithContext.contextualChildren row m ctx r)}⟩ := by
+        output := DepthFirst.frames (ClosestShortChildrenWithContext.contextualChildren row m ctx
+          r)}⟩ := by
   let x := bitEncode row
   let s := {parsed x y m r with context := ctx}
   let o := DepthFirst.frames (ClosestShortChildrenWithContext.contextualChildren row m ctx r)
-  obtain ⟨v', T, hr, hf, ha⟩ := ClosestShortChildrenWithContext.run_embedded wrapEmb wrapLabel embeds_wrap
+  obtain ⟨v', T, hr, hf, ha⟩ := ClosestShortChildrenWithContext.run_embedded wrapEmb wrapLabel
+    embeds_wrap
     m row ctx r [] v hm (st s) (wrapped_agree s r rfl rfl)
   simp only [List.append_nil] at ha
   have hq := wrapped_agree {s with output := o} r rfl rfl

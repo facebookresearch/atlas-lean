@@ -32,11 +32,12 @@ def preparedRoot (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) : Lis
   DepthFirst.frames [wireNode a rad qs (k, fun _ => none)]
 
 /- Only canonical visits with a bounded remaining rank may use the local run theorem. -/
-def visit (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) : List Bool → DepthFirst.Outcome → Prop :=
+def visit (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) : List Bool → DepthFirst.Outcome
+  → Prop :=
   fun w o => ∃ p : PatternNode n k, p.1 ≤ k ∧ w = wireNode a rad qs p ∧ o = outcome a rad qs p
 
 private lemma child_bound (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n)))
-    (hk : k ≤ 2*rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2*rad) (p : PatternNode n k)
+    (hk : k ≤ 2 * rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2 * rad) (p : PatternNode n k)
     (cs : List (PatternNode n k)) (hs : patternClassify a rad qs p = .children cs) :
     cs.length ≤ 8*rad^2 ∧ ∀ q ∈ cs, q.1 < p.1 := by
   rcases p with ⟨f, p⟩
@@ -66,11 +67,12 @@ private lemma child_bound (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n
 
 /- The exact finite typed pattern trace, with an actual encoded `DepthFirst.Visits` witness. -/
 lemma root_visits (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n)))
-    (hk : k ≤ 2*rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2*rad) :
+    (hk : k ≤ 2 * rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2 * rad) :
     let P := payloadBound (tapeBound (wireSize a rad qs))
     ∃ visits, visits ≤ (8*rad^2+1)^k ∧
       DepthFirst.Visits (visit a rad qs) P (8*rad^2*(2*P+1))
-        [wireNode a rad qs (k, fun _ => none)] (finitePatternSearch a rad qs k (fun _ => none)) visits := by
+        [wireNode a rad qs (k, fun _ => none)] (finitePatternSearch a rad qs k (fun _ =>
+          none)) visits := by
   obtain ⟨log, ht, hlen⟩ := pattern_visits a rad qs hk hqs
   refine ⟨log.length, hlen, ?_⟩
   have he := ht.to_wire_bounded_fanout (wireNode a rad qs) (fun p => p.1 ≤ k)
@@ -94,7 +96,7 @@ noncomputable def hostPoly (W : ℕ) : ℕ :=
   (push+1)*(DepthFirst.visitTime P (8*A^2*(2*P+1)) (localClock A)+1) + (2*P+3)
 
 private lemma host_time_le (W rad k visits initialLength : ℕ)
-    (hr : rad ≤ W) (hv : visits ≤ (8*rad^2+1)^k)
+    (hr : rad ≤ W) (hv : visits ≤ (8 * rad ^ 2 + 1) ^ k)
     (hN : initialLength ≤ 2 * payloadBound (tapeBound W) + 1) :
     let A := tapeBound W
     let P := payloadBound A
@@ -122,7 +124,9 @@ private lemma host_time_le (W rad k visits initialLength : ℕ)
   change component.haltTime initialLength P (8*rad^2*(2*P+1)) (localClock A) visits ≤
     ((push+1)*(T₂+1)+(2*P+3))*V
   calc
-    _ = (push+1)*(visits*T₁+1)+(initialLength+2) := by unfold DepthFirst.Component.haltTime push; ring
+    _ = (push + 1) * (visits * T₁ + 1) + (initialLength + 2) := by
+      unfold DepthFirst.Component.haltTime push
+      ring
     _ ≤ (push+1)*(V*(T₂+1)) + (2*P+3)*V :=
       Nat.add_le_add (Nat.mul_le_mul_left _ hsteps) hroot
     _ = _ := by ring
@@ -131,7 +135,7 @@ set_option maxRecDepth 2048 in
 /- From the prepared root, the actual finite DFS host computes exactly `finitePatternSearch`
 with polynomial framing/local work times the checked bounded-traversal visit cap. -/
 theorem run_prepared_root (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n)))
-    (hk : k ≤ 2*rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2*rad) :
+    (hk : k ≤ 2 * rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2 * rad) :
     RunLe component.machine.m (hostPoly (wireSize a rad qs) * (8*rad^2+1)^k)
       (initList component.machine (preparedRoot a rad qs))
       (haltList component.machine [finitePatternSearch a rad qs k (fun _ => none)]) := by
@@ -160,7 +164,7 @@ noncomputable abbrev callable := returnProg component.machine.m
 set_option maxRecDepth 2048 in
 /- Exact callable return with one answer bit and every other stack empty. -/
 theorem run_prepared_return (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n)))
-    (hk : k ≤ 2*rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2*rad) :
+    (hk : k ≤ 2 * rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2 * rad) :
     RunLe callable (hostPoly (wireSize a rad qs) * (8*rad^2+1)^k)
       (returnCfg none (initList component.machine (preparedRoot a rad qs)))
       ⟨some none, false, Function.update (fun _ => []) .output

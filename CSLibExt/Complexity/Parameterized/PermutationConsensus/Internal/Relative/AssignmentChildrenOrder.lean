@@ -31,7 +31,8 @@ def supportValues (B : Perm (Fin n ⊕ Fin k)) : List ℕ :=
 
 private lemma rowsFrom_ofFn (row vs : List ℕ) (marker i : ℕ) (f : Fin k → ℕ) :
     rowsFrom row marker vs i (List.ofFn f) =
-      (List.finRange k).flatMap (fun j => if f j = marker then atSlot row (i + j.val) vs else []) := by
+      (List.finRange k).flatMap (fun j => if f j = marker then atSlot row (i + j.val) vs else [])
+        := by
   induction k generalizing i with
   | zero => simp [rowsFrom]
   | succ k ih =>
@@ -79,7 +80,8 @@ lemma rowsFrom_packedSlots (p : Partial n k) (B : Perm (Fin n ⊕ Fin k)) :
     rowsFrom (packedSlots p) n (supportValues B) 0 (packedSlots p) =
       (realChoices p B).map (fun z => packedSlots (update p z.1 (some z.2))) := by
   conv_lhs => arg 5; unfold packedSlots
-  rw [rowsFrom_ofFn, realChoices, product_map _ _ (fun i v => packedSlots (update p i (some v))), flatMap_guard]
+  rw [rowsFrom_ofFn, realChoices, product_map _ _ (fun i v => packedSlots (update p i (some v))),
+    flatMap_guard]
   apply List.flatMap_congr
   intro i _
   cases hi : p i with
@@ -92,7 +94,8 @@ lemma rowsFrom_packedSlots (p : Partial n k) (B : Perm (Fin n ⊕ Fin k)) :
 /- The exact contextual payloads that encode the ordered typed child list. -/
 lemma children_packedSlots (p : Partial n k) (B : Perm (Fin n ⊕ Fin k)) (ctx : List Bool) (r : ℕ) :
     children (packedSlots p) n (supportValues B) ctx r =
-      (realChoices p B).map (fun z => ctx ++ delimit (bitEncode (packedSlots (update p z.1 (some z.2)))) ++
+      (realChoices p B).map (fun z => ctx ++ delimit (bitEncode (packedSlots (update p z.1 (some
+        z.2)))) ++
         List.replicate r true) := by
   simp only [children, payloads, rowsFrom_packedSlots, List.map_map, Function.comp_def,
     ClosestShortChildren.payload, List.append_assoc, MetaMathlibExt.TM2Program.cnt]
@@ -104,7 +107,8 @@ theorem run_packedSlots (p : Partial n k) (B : Perm (Fin n ⊕ Fin k))
     ∃ v', RunLe prog (clock (wireSize I) (packedSlots p).length (supportValues B).length)
       ⟨some start, v, initial I o⟩
       ⟨some .done, v', initial I (DepthFirst.frames ((realChoices p B).map (fun z =>
-          ctx ++ delimit (bitEncode (packedSlots (update p z.1 (some z.2)))) ++ List.replicate r true)) ++ o)⟩ := by
+          ctx ++ delimit (bitEncode (packedSlots (update p z.1 (some z.2)))) ++ List.replicate r
+            true)) ++ o)⟩ := by
   simpa only [children_packedSlots] using run (packedSlots p) (supportValues B) n r ctx o v
 
 /- Uniform cubic majorant in the wire size. -/

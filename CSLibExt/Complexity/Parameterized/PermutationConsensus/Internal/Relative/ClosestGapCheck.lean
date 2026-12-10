@@ -58,7 +58,8 @@ inductive Probe | range | missing | placed
 
 instance : Fintype Probe := Fintype.ofList [.range,.missing,.placed] (by intro a; cases a <;> simp)
 
-inductive Lab | copy | restore | next | split (l : PairSplit.Lab) | cmp (p : Probe) (l : KeepOrder.Lab)
+inductive Lab | copy | restore | next | split (l : PairSplit.Lab) | cmp (p : Probe) (l :
+  KeepOrder.Lab)
   | discardMarker | clearLower | reverseCurrent | installLower | inc | incBack
   | clean (ok : Bool) | done (ok : Bool)
   deriving DecidableEq, Fintype
@@ -200,13 +201,15 @@ private lemma install_run (src lim rest : List Bool) (a c : ℕ) (v : Bool) :
     funext k
     cases k <;> simp [U,T,layout]
   rw [hU,show T K.current = encodeNat a from rfl,length_encodeNat] at hrev
-  obtain ⟨vinstall,hinstall⟩ := ClosestValidityTools.move_run (M := prog) (a := K.tmp) (b := K.lower)
+  obtain ⟨vinstall,hinstall⟩ := ClosestValidityTools.move_run (M := prog) (a := K.tmp) (b :=
+    K.lower)
     (self := .installLower) (next := .inc) rfl (by decide) U vrev
   have hI : update (update U K.tmp []) K.lower ((U K.tmp).reverse ++ U K.lower) =
       layout src lim rest [] (encodeNat a) := by
     funext k
     cases k <;> simp [U,layout]
-  rw [hI,show U K.tmp = (encodeNat a).reverse from rfl,List.length_reverse,length_encodeNat] at hinstall
+  rw [hI, show U K.tmp = (encodeNat a).reverse from rfl, List.length_reverse,
+    length_encodeNat] at hinstall
   obtain ⟨w,hr⟩ := inc_run src lim rest a vinstall
   exact ⟨w,(((h.trans hrev).trans hinstall).trans hr).mono (by omega)⟩
 
@@ -218,7 +221,11 @@ private lemma finish_run (src lim rest cur lo : List Bool) (ok v : Bool) (B : �
   let ks := [K.rest,K.current,K.lower]
   have hS : ∀ k ∈ ks, (S k).length ≤ B := by
     intro k hk
-    cases k <;> simp [ks,S,layout] at hk ⊢ <;> assumption
+    simp only [ks, List.mem_cons, List.not_mem_nil, or_false] at hk
+    rcases hk with rfl | rfl | rfl
+    · exact hr
+    · exact hc
+    · exact hl
   have h := MetaMathlibExt.TM2Program.clean_run (M := prog) (self := .clean ok) (next := .done ok)
     (ks := ks) rfl (by decide) B v S hS
   have he : (fun k => if k ∈ ks then [] else S k) = layout src lim [] [] [] := by
@@ -244,8 +251,9 @@ private lemma read_run (src : List Bool) (lim lo a : ℕ) (xs : List ℕ) (v : B
     | nil => exact (hne h).elim
     | cons b bs => simp [prog,TM2.stepAux,layout]
   obtain ⟨w,hr⟩ := ClosestValidityTools.split_run splitKeys splitLabel embeds_split
-    (encodeNat a) (bitEncode xs) S true (by show bitEncode (a::xs) = _; exact encode_cons a xs) rfl
-  have he : update (update S splitKeys.src (bitEncode xs)) splitKeys.dst (encodeNat a ++ S splitKeys.dst) =
+    (encodeNat a) (bitEncode xs) S true (encode_cons a xs) rfl
+  have he : update (update S splitKeys.src (bitEncode xs)) splitKeys.dst
+      (encodeNat a ++ S splitKeys.dst) =
       layout src (encodeNat lim) (bitEncode xs) (encodeNat a) (encodeNat lo) := by
     funext k
     cases k <;> simp [splitKeys,S,layout]
@@ -261,7 +269,8 @@ private lemma scan_run (B lim : ℕ) (src : List Bool) : ∀ (xs : List ℕ) (lo
   induction xs with
   | nil =>
     intro lo v hl hlo _
-    change RunLe prog ((0+1)*(30*B+30)) ⟨some .next,v,layout src (encodeNat lim) [] [] (encodeNat lo)⟩
+    change RunLe prog ((0+1)*(30*B+30)) ⟨some .next,v,layout src (encodeNat lim) [] [] (encodeNat
+      lo)⟩
       ⟨some (.done true),false,layout src (encodeNat lim) [] [] []⟩
     have h₀ : Run prog 1 ⟨some .next,v,layout src (encodeNat lim) [] [] (encodeNat lo)⟩
         ⟨some (.clean true),false,layout src (encodeNat lim) [] [] (encodeNat lo)⟩ := Run.single rfl

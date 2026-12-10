@@ -16,7 +16,8 @@ public import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Sh
 
 namespace Cslib.Complexity.ClosestNeighborhoodMask
 
-open Cslib.Complexity.PermutationConsensus.ClosestSearch.ShortLocalTrace (Close neighborhood mem_neighborhood)
+open Cslib.Complexity.PermutationConsensus.ClosestSearch.ShortLocalTrace (Close neighborhood
+  mem_neighborhood)
 
 /- Widen a mask by one position, with an explicitly supplied bit to the left of the list. -/
 def passFrom (prev : Bool) : List Bool → List Bool
@@ -31,7 +32,8 @@ def dilate : ℕ → List Bool → List Bool
   | 0, xs => xs
   | t + 1, xs => dilate t (widen xs)
 
-@[simp] lemma length_passFrom (prev : Bool) (xs : List Bool) : (passFrom prev xs).length = xs.length := by
+@[simp] lemma length_passFrom (prev : Bool) (xs : List Bool) : (passFrom prev xs).length =
+  xs.length := by
   induction xs generalizing prev with
   | nil => rfl
   | cons b bs ih => simp [passFrom, ih]

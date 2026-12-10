@@ -20,6 +20,7 @@ open Equiv Equiv.Perm MetaMathlibExt
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [Fintype α] [DecidableEq α] in
 private lemma exists_moved {p : Perm α} (h : p ≠ 1) : ∃ a, p a ≠ a := by
   classical
   by_contra hnone
@@ -43,7 +44,8 @@ lemma factors_at_moveCount (p : Perm α) :
     intro p hp
     by_cases he : p = 1
     · subst p
-      have hz : n = 0 := by simpa only [moveCount, cycleQuotientCount_one, Nat.sub_self] using hp.symm
+      have hz : n = 0 := by simpa only [moveCount, cycleQuotientCount_one, Nat.sub_self] using
+        hp.symm
       exact ⟨[],rfl,hz.symm,fun _ h => (List.not_mem_nil h).elim⟩
     · obtain ⟨a,ha⟩ := exists_moved he
       let τ := swap a (p a)

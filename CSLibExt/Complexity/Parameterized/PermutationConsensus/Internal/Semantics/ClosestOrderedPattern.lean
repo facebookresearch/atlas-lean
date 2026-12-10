@@ -21,7 +21,7 @@ namespace Cslib.Complexity.PermutationConsensus.ClosestSearch
 open Equiv Equiv.Perm
 
 lemma moveCount_viaEmbedding {α β : Type*} [Fintype α] [Fintype β]
-    [DecidableEq α] [DecidableEq β] (p : Perm α) (e : α ↪ β) :
+    (p : Perm α) (e : α ↪ β) :
     moveCount (p.viaEmbedding e) = moveCount p := by
   classical
   simp only [moveCount_eq_cycleType, viaEmbedding, cycleType_extendDomain]
@@ -60,14 +60,16 @@ lemma ordered_support_pattern {α : Type*} [Fintype α] [LinearOrder α] (p : Pe
       change x ∈ Set.range (p.support.orderEmbOfFin (rfl : p.support.card = k))
       rw [Finset.range_orderEmbOfFin]
       exact mem_support.mpr hn
-  exact ⟨k,a,e,rfl,hn,hp,(moveCount_viaEmbedding a e.toEmbedding).symm.trans (congrArg moveCount hp)⟩
+  exact ⟨k,a,e,rfl,hn,hp,(moveCount_viaEmbedding a e.toEmbedding).symm.trans (congrArg moveCount
+    hp)⟩
 
 lemma ordered_support_pattern_of_radius {α : Type*} [Fintype α] [LinearOrder α] (p : Perm α)
     {r : ℕ} (h : moveCount p ≤ r) :
     ∃ (k : ℕ) (a : Perm (Fin k)) (e : Fin k ↪o α),
       k ≤ 2*r ∧ (∀ i, a i ≠ i) ∧ a.viaEmbedding e.toEmbedding = p ∧ moveCount a ≤ r := by
   obtain ⟨k,a,e,hk,hn,hp,hcost⟩ := ordered_support_pattern p
-  exact ⟨k,a,e,by rw [hk]; exact (support_card_le_twice_moveCount p).trans (Nat.mul_le_mul_left 2 h),
+  exact ⟨k,a,e,by rw [hk]; exact (support_card_le_twice_moveCount p).trans (Nat.mul_le_mul_left 2
+    h),
     hn,hp,by rw [hcost]; exact h⟩
 
 end Cslib.Complexity.PermutationConsensus.ClosestSearch

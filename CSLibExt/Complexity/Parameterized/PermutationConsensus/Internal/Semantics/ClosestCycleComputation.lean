@@ -70,7 +70,8 @@ lemma card_cycleHeads {n : ℕ} (p : Perm (Fin n)) :
     refine Quotient.inductionOn q ?_
     intro i
     let orbit := (orbitPrefix p i).toFinset
-    have hne : orbit.Nonempty := ⟨i, List.mem_toFinset.mpr ((mem_orbitPrefix p i i).mpr (SameCycle.refl p i))⟩
+    have hne : orbit.Nonempty := ⟨i, List.mem_toFinset.mpr ((mem_orbitPrefix p i i).mpr
+      (SameCycle.refl p i))⟩
     let j := orbit.min' hne
     have hjm : j ∈ orbit := Finset.min'_mem _ _
     have hj : p.SameCycle i j := (mem_orbitPrefix p i j).mp (List.mem_toFinset.mp hjm)

@@ -102,7 +102,8 @@ private lemma prefix_embeds : Embeds prefixEmb prefixLab ClosestPrefixFrames.pro
   intro l
   cases l <;> exact Or.inl rfl
 
-def st (F : Fields) (slots child : List Bool) (P : ClosestPrefixFrames.K → List Bool) : K → List Bool
+def st (F : Fields) (slots child : List Bool) (P : ClosestPrefixFrames.K → List Bool) : K →
+  List Bool
   | .pack j => ClosestPatternContext.initial F [] j
   | .repeat _ => []
   | .child .moved => slots
@@ -112,10 +113,12 @@ def st (F : Fields) (slots child : List Bool) (P : ClosestPrefixFrames.K → Lis
 
 def blank : Fields := ⟨[],[],[],[],[],[],[]⟩
 
-def initial (F : Fields) (suffix : List Bool) : K → List Bool := st F [] [] (ClosestPrefixFrames.initial [] [] suffix)
+def initial (F : Fields) (suffix : List Bool) : K → List Bool := st F [] []
+  (ClosestPrefixFrames.initial [] [] suffix)
 
 /- The payload without its shared context or outer worklist frame. -/
-def body (F : Fields) (k : ℕ) : List Bool := delimit (RepeatDelimited.bits F.marker k) ++ List.replicate k true
+def body (F : Fields) (k : ℕ) : List Bool := delimit (RepeatDelimited.bits F.marker k) ++
+  List.replicate k true
 
 def root (F : Fields) (k : ℕ) : List Bool := delimit (ClosestPatternContext.bits F ++ body F k)
 
@@ -126,7 +129,8 @@ def time (F : Fields) (k : ℕ) : ℕ :=
 
 /- The clock and marker are read in their given formats. The worklist is initialized by one
 flushing move, and the seven immutable context fields are consumed into its root payload. -/
-theorem run (F : Fields) (k : ℕ) (hSize : F.slots = List.replicate k true) (suffix : List Bool) (v : Bool) :
+theorem run (F : Fields) (k : ℕ) (hSize : F.slots = List.replicate k true) (suffix : List Bool) (v
+  : Bool) :
     ∃ w T, RunLe prog (time F k) ⟨some (.repeat .copyFuel),v,initial F suffix⟩
       ⟨some .done,w,T⟩ ∧ T (.prefix .output) = root F k ++ suffix := by
   let pre := ClosestPrefixFrames.initial [] [] suffix
@@ -154,16 +158,19 @@ theorem run (F : Fields) (k : ℕ) (hSize : F.slots = List.replicate k true) (su
   have R2 := ClosestValidityTools.embed_to child_embeds h2 (s := S1) (q := S2)
     (by intro j; cases j <;> simp [S1,st,childEmb,childKey,ClosestChildFrame.initial,
       ClosestChildFrame.st,ClosestPatternContext.initial,hSize,cnt])
-    (by intro j; cases j <;> simp [S2,patternRoot,body,rows,st,childEmb,childKey,ClosestChildFrame.initial,
+    (by intro j; cases j <;> simp [S2,patternRoot,body,rows,st,childEmb,childKey,
+      ClosestChildFrame.initial,
       ClosestChildFrame.st,ClosestPatternContext.initial,hSize,cnt])
     (by
       intro i hi
       cases i with
       | child j => cases j <;> first | rfl | exact (hi .moved rfl).elim | exact (hi .acc rfl).elim
       | _ => rfl)
-  obtain ⟨w3,h3⟩ := ClosestValidityTools.move_run (M := prog) (a := K.child .acc) (b := K.prefix .input)
+  obtain ⟨w3,h3⟩ := ClosestValidityTools.move_run (M := prog) (a := K.child .acc) (b :=
+    K.prefix .input)
     (self := .turn) (next := .pack .pattern) rfl (by decide) S2 w2
-  have h3' : update (update S2 (.child .acc) []) (.prefix .input) ((S2 (.child .acc)).reverse ++ S2 (.prefix .input)) = S3 := by
+  have h3' : update (update S2 (.child .acc) []) (.prefix .input) ((S2 (.child .acc)).reverse ++
+    S2 (.prefix .input)) = S3 := by
     funext j
     cases j with
     | child b => cases b <;> rfl

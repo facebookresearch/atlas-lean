@@ -21,9 +21,10 @@ open Equiv Equiv.Perm MetaMathlibExt
 -- An artificial anchor fixed by all targets need not be moved by a center:
 -- cut it from the center's cycle. For each target the same swap splits a
 -- nontrivial cycle of the relative permutation.
-lemma remove_fixed_label {α : Type*} [Fintype α] [DecidableEq α] (A : Perm α) (z : α) :
+lemma remove_fixed_label {α : Type*} [Fintype α] (A : Perm α) (z : α) :
     ∃ A' : Perm α, A' z = z ∧ moveCount A' ≤ moveCount A ∧
       ∀ B : Perm α, B z = z → moveCount (A'⁻¹*B) ≤ moveCount (A⁻¹*B) := by
+  classical
   by_cases hz : A z = z
   · exact ⟨A,hz,le_rfl,fun _ _ => le_rfl⟩
   let y := A⁻¹ z
@@ -70,7 +71,7 @@ lemma anchored_viaEmbedding {n : ℕ} (p : Perm (Fin n)) :
   · rw [anchored_succ]
     exact (viaEmbedding_apply p e j).symm
 
-lemma exists_anchored_of_fixed_zero {n : ℕ} (E : Perm (Fin (n+1))) (hE : E 0 = 0) :
+lemma exists_anchored_of_fixed_zero {n : ℕ} (E : Perm (Fin (n + 1))) (hE : E 0 = 0) :
     ∃ p : Perm (Fin n), anchored p = E := by
   have hfix (x : Fin (n+1)) : E x ≠ 0 ↔ x ≠ 0 := by
     calc

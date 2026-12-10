@@ -28,7 +28,8 @@ set_option autoImplicit false
 inductive K | row | index | value | scan | fuel | payload | acc | temp | output
   deriving DecidableEq
 
-instance : Fintype K := Fintype.ofList [.row, .index, .value, .scan, .fuel, .payload, .acc, .temp, .output]
+instance : Fintype K := Fintype.ofList [.row, .index, .value, .scan, .fuel, .payload, .acc, .temp,
+  .output]
   (by intro k; cases k <;> decide)
 
 /- The selected flag distinguishes a skipped frame from the one to replace. -/
@@ -152,7 +153,8 @@ private lemma skip_one (v : Bool) :
       ⟨some (.split false .read), true, st x w i f (delimit p ++ r) [] a o⟩ := by
     apply (Run.single ?_).le le_rfl
     have h := set_fuel x w i (f + 1) (delimit p ++ r) [] a o f
-    cases p <;> exact congrArg (fun S => (⟨some (.split false .read), true, S⟩ : TM2.Cfg _ Lab Bool)) h
+    cases p <;> exact congrArg (fun S => (⟨some (.split false .read), true, S⟩ : TM2.Cfg _ Lab
+      Bool)) h
   obtain ⟨v', h⟩ := split_one x w i f r p a o false true
   have he := emit_one x w i f r p a o false v'
   exact ((hs.trans h).trans he).mono (by rw [length_delimit]; omega)
@@ -169,7 +171,8 @@ private lemma suffix_run (v : Bool) :
   obtain ⟨v₂, ho⟩ := move_run (M := prog) (a := K.acc) (b := K.output)
     (self := .output) (next := .done true) rfl (by decide) (st x w i 0 [] [] (r.reverse ++ a) o) v₁
   change RunLe prog ((r.reverse ++ a).length + 1) _ ⟨some (.done true), v₂,
-    update (update (st x w i 0 [] [] (r.reverse ++ a) o) .acc []) .output ((r.reverse ++ a).reverse ++ o)⟩ at ho
+    update (update (st x w i 0 [] [] (r.reverse ++ a) o) .acc []) .output ((r.reverse ++
+      a).reverse ++ o)⟩ at ho
   rw [set_acc, set_out, List.reverse_append, List.reverse_reverse] at ho
   refine ⟨v₂, (hr.trans ho).mono ?_⟩
   simp only [List.length_append, List.length_reverse]
@@ -186,7 +189,8 @@ private lemma selected_run (v : Bool) :
   obtain ⟨v₁, hr⟩ := split_one x w i 0 r p a o true false
   have hc := clear_run (M := prog) (a := K.payload) (self := .clearOld) (next := .copyValue)
     rfl (st x w i 0 r p a o) v₁
-  change RunLe prog (p.length + 1) _ ⟨some .copyValue, false, update (st x w i 0 r p a o) .payload []⟩ at hc
+  change RunLe prog (p.length + 1) _ ⟨some .copyValue, false, update (st x w i 0 r p a o) .payload
+    []⟩ at hc
   rw [set_payload] at hc
   have hv := copy_run (M := prog) (a := K.value) (b := K.payload) (t := K.temp)
     (first := .copyValue) (second := .backValue) (next := .emit true) rfl rfl
@@ -215,7 +219,8 @@ private lemma no_frame (v : Bool) (B F : ℕ) (ha : a.length ≤ B) (hf : f ≤ 
   rw [he] at h₂
   exact (h₁.trans h₂).mono (by omega)
 
-private lemma code_cons (v : ℕ) (r : List ℕ) : bitEncode (v :: r) = delimit (bitEncode v) ++ bitEncode r := rfl
+private lemma code_cons (v : ℕ) (r : List ℕ) : bitEncode (v :: r) = delimit (bitEncode v) ++
+  bitEncode r := rfl
 
 /- Run the constructive replacement on a canonical tail and a reversed preserved prefix. -/
 lemma loop_run (row : List ℕ) (value : ℕ) (x a o : List Bool) (i f B F : ℕ) (v : Bool)
@@ -227,14 +232,16 @@ lemma loop_run (row : List ℕ) (value : ℕ) (x a o : List Bool) (i f B F : ℕ
         (if f < row.length then a.reverse ++ bitEncode (row.set f value) ++ o else o)⟩ := by
   induction row generalizing f a v with
   | nil =>
-    change ∃ v', RunLe prog (4 * ([] : List Bool).length + 4 * B + 6 * (bitEncode value).length + F + 14)
+    change ∃ v', RunLe prog (4 * ([] : List Bool).length + 4 * B + 6 * (bitEncode value).length +
+      F + 14)
       ⟨some .loop, v, st x (bitEncode value) i f [] [] a o⟩ _
     refine ⟨false, ?_⟩
     have h := no_frame x (bitEncode value) i f a o v B F (by omega) hf
     simpa only [List.length_nil, Nat.not_lt_zero, decide_false, ite_false] using h.mono
       (B' := 4 * ([] : List Bool).length + 4 * B + 6 * (bitEncode value).length + F + 14) (by omega)
   | cons z row ih =>
-    have hl : (bitEncode (z :: row)).length = (delimit (bitEncode z)).length + (bitEncode row).length := by
+    have hl : (bitEncode (z :: row)).length = (delimit (bitEncode z)).length + (bitEncode
+      row).length := by
       rw [code_cons, List.length_append]
     cases f with
     | zero =>
