@@ -22,6 +22,14 @@ $X \colon \Omega \to \mathbb{R}$ is a measurable map, and its law is the image o
 - [Pointwise limits of measurable functions are measurable](measurable-of-tendsto-metrizable.md): pointwise limits of sequences, with values in a metrizable space with its Borel σ-algebra, such as $[-\infty, \infty]$ or $\mathbb{C}$.
 - [Suprema of sequences of measurable functions are measurable](i-sup.md): countable suprema, with values in an ordered space such as $[0, \infty]$ or $[-\infty, \infty]$.
 - [Infima of sequences of measurable functions are measurable](i-inf.md): countable infima, likewise.
+- [Measurability of a constant indicator](constant-indicator.md)
+- [Testing measurability on open upper rays](upper-rays.md)
+- [Measurability of nondecreasing functions](monotone-measurable.md)
+- [Composition of measurable maps](composition.md)
+- [Pointwise sum of measurable maps](sum.md)
+- [Pointwise difference of measurable maps](difference.md)
+- [Pointwise product of measurable maps](product.md)
+- [Pointwise quotient of measurable maps](quotient.md)
 
 ## Background
 
