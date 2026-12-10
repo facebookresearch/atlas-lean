@@ -63,11 +63,9 @@ class FolderError(ValueError):
 
 
 def both_folders(where: str) -> FolderError:
-    """The refusal of *where*, which has both folders: a checkout may keep an old folder that holds none of its work,
-    only an editor's files (an .obsidian/, a .DS_Store), which the refusal names too."""
+    """The refusal of *where*, which has both folders."""
     return FolderError(f"{where} has both {NEW}/ and {OLD}/: the graph is in one folder, {NEW}/ since the move; move "
-                       f"everything under {OLD}/ into {NEW}/, or delete {OLD}/ if it holds none of your work, only "
-                       "files such as an editor's .obsidian/ or a .DS_Store")
+                       f"everything under {OLD}/ into {NEW}/")
 
 
 def decide(has_new: bool, has_old: bool, where: str, strict: bool = True) -> str:
@@ -127,11 +125,9 @@ def at_import(root: Path | str) -> str:
 def has_commit(root: Path | str) -> bool:
     """Whether the checkout at *root* is in a Git repository whose HEAD names a commit: False only when it is in no
     repository, or in one whose branch has no commit yet. Any other failure of git (a HEAD that names a missing
-    object, say) is raised, as subprocess.CalledProcessError. git runs in the C locale, whose messages are the ones
-    read here, whatever the runner's language."""
+    object, say) is raised, as subprocess.CalledProcessError."""
     def git(*arguments: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", "-C", str(root), *arguments], capture_output=True,
-                              env={**os.environ, "LC_ALL": "C", "LANGUAGE": ""})
+        return subprocess.run(["git", "-C", str(root), *arguments], capture_output=True)
     head = git("rev-parse", "--verify", "--quiet", "HEAD^{commit}")
     if head.returncode == 0:
         return True
