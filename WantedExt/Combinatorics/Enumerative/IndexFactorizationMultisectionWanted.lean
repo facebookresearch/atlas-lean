@@ -29,6 +29,7 @@ public import MathlibExt.Analysis.SpecialFunctions.LambertSeries
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionTprodQPochhammerShiftedTwoAdic
 public import MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionGammaQuadraticRatioEqTprodTwoAdic
+public import MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionEtaMulLSeriesIffLambert
 
 /-!
 # Multisection identities by index factorization (statements)
@@ -39,6 +40,8 @@ Index Factorization*. The theorem `tprod_qPochhammer_shifted_twoAdic` is proved 
 The theorem `gammaQuadraticRatio_eq_tprod_twoAdic` is proved, and the definition
 `gammaQuadraticRatio` is defined, in
 `MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionGammaQuadraticRatioEqTprodTwoAdic`.
+The theorem `eta_mul_LSeries_iff_lambert` is proved in
+`MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionEtaMulLSeriesIffLambert`.
 Every positive integer is written uniquely as
 `m = (2n - 1) 2^j` (more generally `m = (bn - k) b^j` with `1 ≤ k < b`), and the
 paper's identities regroup a sum or product over `m` along this factorization.
@@ -72,29 +75,6 @@ public theorem_wanted tprod_qPochhammer_threeAdic_parametric (q p : ℝ) (hq₀ 
         / (∏' k : ℕ, (1 - q ^ 3 ^ (j + 1) * (q ^ 3 ^ (j + 1)) ^ k)) ^ (p - 1)) ^ (p ^ j)
       = ∏' k : ℕ, (1 - q * q ^ k)
 
-
-/-- **Borwein's eta–Lambert correspondence.** Let $(a_n)$ and $(b_n)$ be sequences of complex
-numbers and let $C$ and $K$ be real numbers with $|a_n| \le C n^K$ and $|b_n| \le C n^K$ for every
-$n \ge 1$. Let $\eta(s) = \sum_{n \ge 1} (-1)^{n-1} n^{-s}$ be the Dirichlet eta function. Then
-$\eta(s) \sum_{n \ge 1} a_n n^{-s} = \sum_{n \ge 1} b_n n^{-s}$ for every real number
-$s > \max(K + 2, 1)$ if and only if $\sum_{n \ge 1} a_n x^n / (1 + x^n) = \sum_{n \ge 1} b_n x^n$
-for every real number $x$ with $0 < x < 1$.
-
-The source quotes the correspondence from Borwein and Borwein without growth hypotheses or
-ranges for $s$ and $x$; the growth bound and the ranges above make all the series involved converge
-absolutely.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5, Proposition 18
-(`jis-2024-24.5.5-prop-18`). -/
-public theorem_wanted eta_mul_LSeries_iff_lambert (a b : ℕ → ℂ) (C K : ℝ)
-    (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
-    (hb : ∀ n : ℕ, 1 ≤ n → ‖b n‖ ≤ C * (n : ℝ) ^ K) :
-    (∀ s : ℝ, max (K + 2) 1 < s →
-      LSeries (fun n : ℕ => (-1 : ℂ) ^ (n + 1)) s * LSeries a s = LSeries b s) ↔
-    ∀ x : ℝ, 0 < x → x < 1 →
-      ∑' n : ℕ, a (n + 1) * (x : ℂ) ^ (n + 1) / (1 + (x : ℂ) ^ (n + 1)) =
-        ∑' n : ℕ, b (n + 1) * (x : ℂ) ^ (n + 1)
 
 /-- **The Gamma quadratic ratio at $z = 0$.** Let $a$ and $b$ be complex numbers with $b \ne 0$
 and $\Gamma(a - \sqrt{a^2 - b})\, \Gamma(a + \sqrt{a^2 - b}) \ne 0$, where $\sqrt{\cdot}$ denotes

@@ -35,7 +35,7 @@ have different sizes and may overlap; shared-tip diagonal pairs contribute zero.
 real value is constrained by the defining normalized double sum.
 
 Source: C. Tsirogiannis and B. Sandel, "Fast computations for measures of phylogenetic beta
-diversity", PLoS ONE 11(4) (2016), e0151167, "The Community Distance", p. 4, Equation (1),
+diversity", PLoS ONE 11(4) (2016), e0151167, "The Community Distance", p. 4, unnumbered display,
 https://doi.org/10.1371/journal.pone.0151167. -/
 public def_wanted communityDistance {V : Type*} [Fintype V]
     (T : SimpleGraph V) (hT : T.IsTree) (root : V) (w : Sym2 V → ℝ)

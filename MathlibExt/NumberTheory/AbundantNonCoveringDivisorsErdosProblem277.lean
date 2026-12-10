@@ -48,9 +48,17 @@ formal-conjectures statement `ErdosProblems/277.lean` (equivalent, via strict co
 code imported).
 -/
 
-/-- Erdős Problem 277: for every `c` there is `n` with `σ(n) > c n` such that no covering system
-has distinct moduli that are divisors `d > 1` of `n`; equivalently, no choice of one residue class
-`a d (mod d)` for every divisor `d > 1` of `n` covers `ℤ`. -/
+/-- **Erdős Problem 277 (abundant numbers whose divisors carry no covering system).** The statement
+that for every real $c$ there is a natural number $n$ with $\sigma(n) > c\,n$ such that no choice of
+one residue class $a_d \bmod d$ for each divisor $d > 1$ of $n$ covers all of $\mathbb{Z}$: some
+integer $x$ satisfies $x \not\equiv a_d \pmod d$ for every divisor $d > 1$ of $n$. Here $\sigma(n)$
+is the sum of the divisors of $n$; equivalently, no covering system has distinct moduli all of which
+are divisors $d > 1$ of $n$.
+
+This page records the statement as a proposition. Its resolution: [Abundant numbers whose divisors
+carry no covering system](abundant-non-covering-numbers-holds.md).
+
+Source: T. F. Bloom, Erdős Problems, Problem #277, https://www.erdosproblems.com/277. -/
 def abundantNonCoveringNumbers : Prop :=
   ∀ c : ℝ, ∃ n : ℕ, c * n < (ArithmeticFunction.sigma 1 n : ℝ) ∧
     ∀ a : ℕ → ℤ, ∃ x : ℤ, ∀ d ∈ n.divisors, 1 < d → ¬ x ≡ a d [ZMOD d]
@@ -516,14 +524,25 @@ private lemma abundant_noncovering (c : ℝ) :
   rw [sigma_prod_primes s hp, Nat.cast_prod]
   exact (mul_lt_mul_of_pos_right hbound hn).trans_eq (mul_comm ..)
 
-/--
-Haight proved that `σ(n)/n` can be arbitrarily large while the divisors `d > 1` of
-`n` support no covering system; Filaseta, Ford, Konyagin, Pomerance and Yu gave a stronger form.
-Source: T. F. Bloom, Erdős Problems, Problem #277, https://www.erdosproblems.com/277; resolution:
-J. A. Haight, Covering systems of congruences, a negative result, Mathematika 26 (1979), 53–61; a
-stronger form is proved in Section 2 of Filaseta, Ford, Konyagin, Pomerance and Yu, J. Amer. Math.
-Soc. (2007), 495-517, https://www.erdosproblems.com/277.
--/
+/-- **Abundant numbers whose divisors carry no covering system.** For every real $c$ there is a
+natural number $n$ with $\sigma(n) > c\,n$ such that no choice of one residue class $a_d \bmod d$
+for each divisor $d > 1$ of $n$ covers all of $\mathbb{Z}$: some integer $x$ satisfies
+$x \not\equiv a_d \pmod d$ for every divisor $d > 1$ of $n$. Here $\sigma(n)$ is the sum of the
+divisors of $n$; equivalently, no covering system has distinct moduli all of which are divisors
+$d > 1$ of $n$.
+
+This resolves [Erdős Problem 277 (abundant numbers whose divisors carry no covering
+system)](abundant-non-covering-numbers.md), the statement recorded as a proposition, in the
+affirmative; the resolution is due to Haight (1979), cited under Sources.
+
+Source: T. F. Bloom, Erdős Problems, Problem #277, https://www.erdosproblems.com/277.
+
+Source: J. A. Haight, Covering systems of congruences, a negative result, Mathematika 26 (1979),
+53–61.
+
+Source: M. Filaseta, K. Ford, S. Konyagin, C. Pomerance and G. Yu, Sieving by large integers and
+covering systems of congruences, J. Amer. Math. Soc. 20 (2007), 495–517, §2 (Haight's theorem) and
+Theorem 1. -/
 public theorem abundantNonCoveringNumbers_holds : abundantNonCoveringNumbers := by
   intro c
   exact abundant_noncovering c

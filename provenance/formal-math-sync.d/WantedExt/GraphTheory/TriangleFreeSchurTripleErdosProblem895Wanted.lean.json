@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/TriangleFreeSchurTripleErdosProblem895Wanted.lean", "disposition": "retired", "line_fingerprint": ["009f9c92a88f", "0590037dfec5", "1b3bd7fa47fd", "21f29224bb65", "237215a8f38d", "2e618e609ca4", "38ef1f9abecf", "3b785f5e9d68", "3dff840b8298", "44a23df0f141", "50d5feddcacf", "69f9408858db", "6db1e68a575f", "73ff55d5921a", "7b97ea421339", "8611dc0dcfe4", "9453f6db87d5", "97bd104e5b93", "9fb4aa2a503f", "a202d1db3806", "a37bf3b2b4db", "a698edf18021", "a7b6d46310bf", "b8420a95ec65", "bbeba15e6376", "bd807184c46a", "c6388f9b7b74", "d98362e075ef", "e041221d4a40", "f241903cefee", "f28184b95557", "ff6fc7745e9b", "fff35486584d", "fffb81d52439"], "published_sha256": "65913e8b65ba5164038530fe9351fc6a22c51f7fe70c74acc808043c4dd59c13", "upstream_sha256": "ee9a8ccb953a19b1625c3f963c9ba100aa237b8624d5102af647fc0144681c1d"}
-  ]
-}

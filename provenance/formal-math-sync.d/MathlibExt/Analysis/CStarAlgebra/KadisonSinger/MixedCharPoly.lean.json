@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/CStarAlgebra/KadisonSinger/MixedCharPoly.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "733409db9c64f71517e4763b936a6905be523b12dad564a06b9a92fa2b810674", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "13b7b8650080df85aba77dcae7662b85e16b1a0a4c97c85f354a4bfb4cd07e63"}
-  ]
-}
