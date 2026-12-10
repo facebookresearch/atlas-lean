@@ -1,6 +1,6 @@
 # The principal logarithm of a product
 
-The product formula uses two angles: the sum of the chosen arguments of the factors and the principal argument of the product. The pages below distinguish these choices and give the corresponding conventions for logarithms and powers.
+The product formula compares the sum of the principal arguments of the two factors with the principal argument of their product. The pages below also describe arbitrary arguments, logarithm branches and principal powers.
 
 - [Modulus of a complex number](modulus-in-cartesian-coordinates.md)
 - [Argument of a complex number](argument-of-a-complex-number.md)

@@ -13,7 +13,7 @@ Let $L$ be a branch of the logarithm on a region $U\subseteq\mathbb C$. At every
 
 ## Expansion
 
-Attach the inverse differentiation rule (§2.2, Proposition 2.2.8, pp. 28–29) and the open-image and inverse conditions for $\exp$ restricted to $L(U)$ used in the proof of Proposition 3.5.4 (§3.5, p. 52).
+Attach the inverse differentiation rule (§2.2, Proposition 2.2.8, pp. 28–29), nonvanishing of the exponential (§3.4, Proposition 3.4.2(e), p. 48), openness of $L(U)$ as required in Proposition 3.5.4 (p. 52), and the restricted inverse identities (§3.6, Exercise 3.6.47, p. 58).
 
 ## Sources
 
