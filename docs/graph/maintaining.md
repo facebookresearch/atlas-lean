@@ -284,9 +284,11 @@ nor a comment: verify from a clone whose `info/attributes` has none.
 
 ### Trailing merges
 
-A batch's pull request may instead trail `main` by hand. Each trailing merge
-merges a later commit of `main`'s first-parent history into the head (the batch
-or the trailing merge before, never a refresh). Its first line is
+A batch's pull request may instead trail `main` by hand (a batch from before
+the move to graph/ is refreshed instead: a trailing merge across the move is
+refused). Each trailing merge merges a later commit of `main`'s first-parent
+history into the head (the batch or the trailing merge before, never a
+refresh). Its first line is
 `Merge main at <12 hex> into the graph-sync batch <12 hex>`, and its message
 ends with the batch commit's `Graph-sync-` trailers, byte for byte. Files git
 merges cleanly stay exactly as merged. Only folder pages, links files,
@@ -307,10 +309,11 @@ commit=$(git commit-tree "$tree" -p origin/main -p <head> -m 'Merge pull request
 python3 scripts/graph/graph_batch.py base "$commit"
 ```
 
-`git merge-tree` must exit 0 (else add a trailing merge or make a new batch),
-and `base` must print the batch. Re-run whenever `main` moves; a code owner then
-certifies the head. A batch lands with a merge commit, never squashed or
-rebased.
+`git merge-tree` must exit 0 (else add a trailing merge or make a new batch; a
+batch from before the move to graph/ is refreshed instead: a trailing merge
+across the move is refused), and `base` must print the batch. Re-run whenever
+`main` moves; a code owner then certifies the head. A batch lands with a merge
+commit, never squashed or rebased.
 
 ### Merged-PR lists
 
