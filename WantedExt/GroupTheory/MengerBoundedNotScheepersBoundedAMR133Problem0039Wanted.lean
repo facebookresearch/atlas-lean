@@ -32,7 +32,7 @@ namespace MathlibExt.GroupTheory.MengerBoundedNotScheepersBoundedAMR133Problem00
 Source: B. Tsaban, Selection principles and special sets of reals, in Open Problems in Topology II
 (E. Pearl, ed.), Elsevier 2007, 91-108; revised version arXiv:math/0609601, Problem 10.2, part (1)
 (M. Machura and B. Tsaban). UnsolvedMath record UM-00800613 (`AMR-133-0039`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `S_fin(O_nbd, O)` is Menger-boundedness and `S₁(Ω_nbd, Ω)` Scheepers-boundedness, stated as in
 Machura, Shelah and Tsaban, Definition 1 (Okunev, Kočinac): for every sequence of neighbourhoods
