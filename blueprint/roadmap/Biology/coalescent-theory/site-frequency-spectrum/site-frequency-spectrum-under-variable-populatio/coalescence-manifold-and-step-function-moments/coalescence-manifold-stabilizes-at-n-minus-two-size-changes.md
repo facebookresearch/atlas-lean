@@ -25,7 +25,10 @@ In words: every normalized expected frequency spectrum (equivalently coalescence
 
 ## Proof depends on
 
-- [Breakpoint bound for moments of nonnegative step functions](breakpoint-bound-for-moments-of-step-functions.md)
+- [Breakpoint bound for step-function moment cones](breakpoint-bound-for-step-function-moment-cones.md)
+- [Proper faces of the moment cone are simplicial](proper-faces-of-the-moment-cone-are-simplicial.md)
+- [Breakpoint bound for monotone moment cones](breakpoint-bound-for-monotone-moment-cones.md)
+- [Moment cones are projected spectrahedra](moment-cones-are-projected-spectrahedra.md)
 
 ## Expansion
 
