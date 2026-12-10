@@ -424,7 +424,7 @@ theorem sesq_eq_dotProduct (u v : EuclideanSpace ℂ (Fin N)) :
     Matrix.of_apply, Finset.mul_sum, Complex.star_def]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => by ring
 
-/-- **`q` is the quadratic form of `polarMatrix q`:** `q v = ⟨v, R v⟩`. -/
+/-- **`q` is the quadratic form of `polarMatrix q`:** `q v = ⟨v, polarMatrix q v⟩`. -/
 theorem eq_dotProduct (v : EuclideanSpace ℂ (Fin N)) :
     ((q v : ℝ) : ℂ) = star (⇑v) ⬝ᵥ (polarMatrix q *ᵥ (⇑v)) := by
   rw [← hq.sesq_self v, hq.sesq_eq_dotProduct]
