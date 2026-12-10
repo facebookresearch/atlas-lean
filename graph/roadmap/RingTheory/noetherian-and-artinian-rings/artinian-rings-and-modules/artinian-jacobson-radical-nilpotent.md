@@ -4,7 +4,6 @@ Let $R$ be a commutative ring with identity that is Artinian, and let $J$ be its
 
 ## Remarks
 
-- The source's claims beyond the statement above. In its second solution of the exercise, the source notes that for Artinian $R$ "rad(R) = nil(R)" (Exercise (19.13), solution, p. 226), where rad(R) is the Jacobson radical and nil(R) the nilradical, the set of nilpotent elements of $R$ (3.22), p. 14.
 - Mathlib proves the statement for rings that need not be commutative: [the Jacobson radical of a left Artinian ring is nilpotent](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Artinian/Ring.lean#L54 "IsArtinianRing.isNilpotent_jacobson"), where the Jacobson radical is the intersection of the maximal left ideals. For commutative Artinian rings it also proves [that the nilradical is nilpotent](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Artinian/Ring.lean#L69 "IsArtinianRing.isNilpotent_nilradical").
 
 ## Sources
