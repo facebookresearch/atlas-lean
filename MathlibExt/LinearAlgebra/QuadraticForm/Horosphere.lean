@@ -294,12 +294,13 @@ private def lorentzForm (n : ℕ) : QuadraticForm ℝ (V n) :=
     (by intro u v w; simp [B, inner_add_right]; ring)
     (by intro t v w; simp [B, real_inner_smul_right]; ring))
 
-/-- **The horosphere model of Euclidean space.** Use Witt coordinates $(x, a, b)$ in signature
-$(n+1,1)$, with $a,b$ the coefficients of the null vectors $n_0,n_\infty$ whose pairing is
+/-- **The horosphere model of Euclidean space.** Let $n\ge1$. Use Witt coordinates $(x,a,b)$ in
+signature $(n+1,1)$, with $a,b$ the coefficients of the null vectors $n_0,n_\infty$ whose pairing is
 $-1$. The map $F(x)=(x,1,\|x\|^2/2)$ is a bijection onto the null slice paired to $-1$ with
 $n_\infty$. Pairing two image vectors gives minus half their squared Euclidean distance.
 Projectivizing $F$ extends to a homeomorphism from the one-point compactification onto the
-projective null quadric, sending infinity to the line of $n_\infty$. This quadric is a sphere.
+projective null quadric, sending infinity to the line of $n_\infty$. This quadric is homeomorphic
+to the unit $n$-sphere $S^n$.
 The embedded vectors square to zero in the real Clifford algebra. For $n=3$ this algebra
 is isomorphic over $\mathbb R$ to the complex $4\times4$ matrix algebra.
 
