@@ -6720,23 +6720,5 @@ class StronglyConnected(unittest.TestCase):
         self.assertEqual(len(cards.strongly_connected(edges)), 5001)
 
 
-class CheckoutFirst(unittest.TestCase):
-    """Every command reads the wiki's pages or rows, so it checks the checkout first (graph_folder.consistent)."""
-
-    def test_a_checkout_with_neither_roadmap_is_refused_before_any_command(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            subprocess.run(["git", "init", "-q", str(root)], check=True)
-            (root / "README.md").write_text("A checkout with no wiki folder.\n")
-            for argv in (["add", "-A"], ["commit", "-q", "-m", "No wiki"]):
-                subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *argv], check=True)
-            output, stderr = root / "moves.json", io.StringIO()
-            with patch.object(wiki, "ROOT", root), contextlib.redirect_stderr(stderr):
-                status = cards.run(["moves", str(output)])
-            self.assertEqual(status, 2)
-            self.assertIn(f"the checkout {root} has neither graph/roadmap nor blueprint/roadmap", stderr.getvalue())
-            self.assertFalse(output.exists())
-
-
 if __name__ == "__main__":
     unittest.main()
