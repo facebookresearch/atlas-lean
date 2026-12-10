@@ -2,3 +2,22 @@
 
 - [Generalized Nullstellensatz](is-algebraic-quotient-and-is-jacobson-ri.md)
 - [Non-Jacobson rings have an isolated non-closed point](exists-is-prime-not-is-maximal-is-field.md)
+
+## Definitions and criteria
+
+- [Jacobson ring](jacobson-ring.md)
+- [Testing a Jacobson ring on prime ideals](prime-intersection-criterion.md)
+- [The nilradical and Jacobson radical test on quotient rings](quotients-and-the-two-radicals.md)
+- [The Jacobson condition on the prime spectrum](jacobson-prime-spectrum.md)
+
+## Examples and permanence
+
+- [Every field is a Jacobson ring](fields-are-jacobson.md)
+- [The integers and a Jacobson criterion for Noetherian domains](integers-and-noetherian-domains.md)
+- [Quotients of Jacobson rings are Jacobson](quotients-of-jacobson-rings.md)
+- [Inverting one element preserves the Jacobson property](principal-localizations.md)
+- [Maximal ideals after inverting one element of a Jacobson ring](maximal-ideals-of-a-principal-localization.md)
+- [Integral algebras over Jacobson rings are Jacobson](integral-algebras.md)
+- [Finite-type algebras over the integers are Jacobson](finite-type-over-integers.md)
+
+For a finite-type map $R\to S$ from a Jacobson ring, $S$ is Jacobson and the preimage of a maximal ideal of $S$ is maximal in $R$. These are parts (1) and (2) of the Stacks Project, revision 58aa52616ac4dd2abbe09658e4f090f126371076, [Proposition 10.35.19](https://stacks.math.columbia.edu/tag/00GB); see also Altman–Kleiman, *A Term of Commutative Algebra* (2013), [(15.26), p. 94](https://web.mit.edu/18.705/www/13Ed.pdf).
