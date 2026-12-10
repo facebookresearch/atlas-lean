@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/OverpartitionMexSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a35488855e22c46e8e8d5937a2197f0b6f74e38a35458f998cd83211ccc59a42", "rationale": "Move the shifted-count theorem from WantedExt/Combinatorics/Enumerative/Partition/OverpartitionMexWanted.lean when proving it, retaining its name and statement. Move the overpartition count and least-gap prerequisites from MathlibExt/Combinatorics/Enumerative/Partition/OverpartitionMex.lean unchanged. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/Partition/OverpartitionMexWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proof refactor — prove nonOverlinedCount at n + 1 is zero once (quality pass); no statement or docstring changes."}
+  ]
+}
