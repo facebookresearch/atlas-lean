@@ -54,8 +54,10 @@ private lemma exp_pi_mul_sqrt_ne_natCast {r : ℚ} (hr : 0 < r) (m : ℕ) :
 
 /-- **Strict logarithmic bound for the partition function.** For a positive integer $n$, let
 $p(n)$ count the integer partitions of $n$. Then $\log p(n)<\pi\sqrt{2n/3}$, where $\log$ is
-the natural logarithm. Source: P. Erdős, *On an elementary proof of some asymptotic formulas
-in the theory of partitions*, equation (4), pp. 437–438 (1942), in logarithmic form. -/
+the natural logarithm.
+
+Source: P. Erdős, *On an elementary proof of some asymptotic formulas in the theory of partitions*,
+equation (4), pp. 437–438 (1942), in logarithmic form. -/
 public theorem log_card_lt_pi_mul_sqrt {n : ℕ} (hn : 0 < n) :
     Real.log (Fintype.card (Partition n)) < Real.pi * Real.sqrt (2 * (n : ℝ) / 3) := by
   have hp : (0 : ℝ) < Fintype.card (Partition n) := by exact_mod_cast Fintype.card_pos
