@@ -8,19 +8,34 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.LinearAlgebra.Trace
 
 /-!
-# Volume conservation of replicator dynamics characterizes zero-sum games
+# Polymatrix games and replicator dynamics in cumulative-payoff space
+
+The definitions of polymatrix games with self-loops (`PolymatrixGame`), the action payoffs
+(`actionPayoff`), cumulative-payoff space (`CumulativePayoff`) and the map `f⁻¹`
+from it to the product of simplices (`normFactor`, `fromCumulative`), the conjugate vector field
+of replicator dynamics (`cumulativeVectorField`) and its divergence (`vectorDivergence`), volume
+conservation (`VolumeConservativeAt`, `IsVolumeConservative`) and diagonal games equivalent to
+zero-sum games (`EquivalentToZeroSum`). The module
+`Domains.Biology.Dynamics.ReplicatorVolumeConservation` proves that volume conservation
+characterizes the games whose diagonal games are equivalent to zero-sum games.
+
+## References
+
+* V. Boone, G. Piliouras, "From Darwin to Poincaré and von Neumann: recurrence and cycles in
+  evolutionary and algorithmic game theory", in Web and Internet Economics (WINE 2019),
+  LNCS 11920, Springer, 2019, pp. 85–99; numbering as in arXiv:1910.01334 (the version read):
+  Section 4 and Appendix A.
 -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.ReplicatorVolumeConservationWanted
+namespace Domains.Biology.Dynamics.ReplicatorVolumeConservation
 
 /-- A graphical polymatrix game with self-loops: players `i : V` with `m i + 1` actions each
 (actions are `Fin (m i + 1)`, with `0` the reference action), and a bimatrix game
@@ -82,31 +97,4 @@ def EquivalentToZeroSum {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) : Prop :=
   ∃ B : Matrix (Fin d) (Fin d) ℝ, ∃ c : Fin d → ℝ,
     (∀ a b, B a b = -B b a) ∧ ∀ a b, A a b = B a b + c b
 
-/-- **Volume conservation of replicator dynamics characterizes zero-sum games
-(Boone–Piliouras 2019, Theorem 4).** A polymatrix game with self-loops is volume
-conservative in cumulative-payoff space if and only if each of its diagonal games is
-equivalent to a zero-sum game. In particular, volume conservation on a nonempty open set
-forces volume conservation everywhere.
-
-Volume conservation (at a point) is the vanishing of the divergence of the conjugate
-vector field `v(y)_{i,k} = u_{i,k+1}(f⁻¹(y)) - u_{i,0}(f⁻¹(y))`, the infinitesimal form of
-preservation of Lebesgue volume by the conjugate flow `ψ` (Liouville's formula). Actions
-are `Fin (m i + 1)` with reference action `0` (the source's action `1`); every player has
-a self-loop block `G.payoffs i i`, and off-edge blocks may be zero.
-
-For a one-population game (Theorem 3 of the source) the conclusion reads
-`A a b = B a b + A b b` with `B` antisymmetric: antisymmetry gives `B b b = 0`, so the
-column constant satisfies `c b = A b b`.
-
-Source: V. Boone, G. Piliouras, "From Darwin to Poincaré and von Neumann: recurrence and
-cycles in evolutionary and algorithmic game theory", in Web and Internet Economics (WINE
-2019), LNCS 11920, Springer, 2019, pp. 85–99, https://doi.org/10.1007/978-3-030-35389-6_7;
-numbering as in arXiv:1910.01334, Section 4 (Theorems 2, 3, 4) and Appendix A (divergence
-formula, Lemma 7), https://doi.org/10.48550/arXiv.1910.01334. -/
-public theorem_wanted isVolumeConservative_iff_diagonal_equivZeroSum
-    {V : Type*} [Fintype V] {m : V → ℕ} (G : PolymatrixGame V m) :
-    (IsVolumeConservative G ↔ ∀ i, EquivalentToZeroSum (G.payoffs i i)) ∧
-      ((∃ U : Set (CumulativePayoff V m), IsOpen U ∧ U.Nonempty ∧
-        ∀ y ∈ U, VolumeConservativeAt G y) → IsVolumeConservative G)
-
-end WantedExt.Biology.ReplicatorVolumeConservationWanted
+end Domains.Biology.Dynamics.ReplicatorVolumeConservation
