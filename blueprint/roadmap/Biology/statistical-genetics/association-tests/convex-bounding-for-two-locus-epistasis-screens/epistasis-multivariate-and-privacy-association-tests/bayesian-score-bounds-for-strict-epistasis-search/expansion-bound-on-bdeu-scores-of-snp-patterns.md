@@ -4,24 +4,18 @@ Let a SNP pattern have disease status $X$ ($r$ states) with a parent set of SNPs
 
 $$S_{\mathrm{exp}} \le \prod_{j=1}^q \prod_{k=1}^r \frac{\Gamma\bigl(\alpha/(qv)\bigr)\,\Gamma\bigl(\alpha/(rqv) + s_{jk}\bigr)}{\Gamma\bigl(\alpha/(qv) + s_{jk}\bigr)\,\Gamma\bigl(\alpha/(rqv)\bigr)} .$$
 
-The right side depends only on the current pattern and $v$ (for biallelic coding, $v = 2, 4, 8$ when one, two or three SNPs are added; for three genotypes per SNP, $v = 3, 9, 27$). Ranking SNPs by this bound for their 1-SNP patterns, instead of by their 1-SNP scores, and expanding in that order is a heuristic search for strict epistasis, where no SNP has a marginal effect.
+The right side depends only on the current pattern and $v$.
 
-## Expansion
+## Remarks
 
-Each old instantiation $j$ splits into $v$ new cells $(j, l)$, and $s_{jlk}$ counts disease state $k$ in cell $(j, l)$, so $\sum_l s_{jlk} = s_{jk}$. Put $a = \alpha/(qv)$, $b = \alpha/(rqv) < a$ and $g(m) = \Gamma(a)\Gamma(b+m)/(\Gamma(a+m)\Gamma(b)) = \prod_{i=0}^{m-1}(b+i)/(a+i)$. Cell $(j, l)$ contributes $\frac{\Gamma(a)}{\Gamma(a+M_{jl})}\prod_k \frac{\Gamma(b+s_{jlk})}{\Gamma(b)}$ with $M_{jl} = \sum_k s_{jlk}$; since $\Gamma(a+M_{jl})/\Gamma(a) \ge \prod_k \Gamma(a+s_{jlk})/\Gamma(a)$, this is at most $\prod_k g(s_{jlk})$, with equality when the cell is [pure](purity-maximizes-the-bdeu-local-score.md). The factors $(b+i)/(a+i)$ increase with $i$, so $g(m_1+m_2) \ge g(m_1)g(m_2)$ and $g(0) = 1$; hence $\prod_l g(s_{jlk}) \le g(s_{jk})$ for each $j$ and $k$, which gives the bound. When $v \ge r$ it is reached by placing each disease state's items of old cell $j$ in a separate new cell.
+The source's claims beyond the statement above.
 
-Statement prerequisites:
-
-- [Purity maximizes the BDeu local score](purity-maximizes-the-bdeu-local-score.md)
-
-Proof prerequisites:
-
-Its proof consists of the steps listed under Expansion.
-
-## Simulation results
-
-In the source's simulations, expanding SNPs in the order of this bound reached the true 2- to 4-SNP interaction after examining a small fraction of all patterns, smallest at low minor-allele frequency.
+- The source states this bound for a disease with two states ($r = 2$), writing $t$ for $v$: "Given a SNP pattern and the score in Equation 3, an upper limit on the BDeu score of any SNP pattern obtained by adding more SNPs is as follows (t is the number of combined states of the SNPs added):" (Jiang and Neapolitan, section "SNP Patterns and a Bound for SNP Patterns", the sentence before the bound; Eq. (3) and the bound take products over $k = 1, 2$, with hyperparameters $\alpha/(2q)$ and $\alpha/(2qt)$). The source obtains the bound "Using Theorem 1" and prints no proof of it.
+- "If all variables are binary, and we are looking only for a bound on adding one SNP, $t = 2$, if it is a bound on adding two SNPs, $t = 4$, and if it is a bound on adding three SNPs, $t = 8$." (same section, after the bound)
+- "We would achieve valuable progress if we could just often heuristically locate such interactions without an exhaustive search. We conjectured that the bound might enable us to do that, and that is what is investigated here." (same section)
+- "For each of the datasets, we first sorted the SNPs by their bounds. For the 2-SNP interactions, it was the bound on adding one SNP; for the 3-SNP interactions, it was the bound on adding two SNPs; and for the 4-SNP interactions, it was the bound on adding three SNPs." (Methods, "Simulated Data Sets")
+- "These tables and figures show that the bound usually performs much better than we would expect by chance, and also performs substantially better than the score. When the MAF is small (0.05) the average fraction of patterns checked by the bound is at most around 0.008. By chance alone we would expect that average to be around 0.5. In general, the average fraction increases as the MAF increases." (Results, "Simulated Datasets", on Tables 3–5)
 
 ## Sources
 
-- X. Jiang and R. E. Neapolitan, "Mining pure, strict epistatic interactions from high-dimensional datasets: ameliorating the curse of dimensionality", PLoS ONE 7 (2012), e46771, <https://doi.org/10.1371/journal.pone.0046771>, PMCID PMC3470561. Section "SNP patterns and a bound for SNP patterns" (Eq. (3) and the bound that follows it) and Algorithm 1.
+- X. Jiang and R. E. Neapolitan, "Mining pure, strict epistatic interactions from high-dimensional datasets: ameliorating the curse of dimensionality", PLoS ONE 7 (2012), e46771, <https://doi.org/10.1371/journal.pone.0046771>, PMCID PMC3470561. Section "SNP Patterns and a Bound for SNP Patterns": Eq. (3) and the bound that follows it, both for a disease with two states ($r = 2$); the statement above, for any $r$, generalizes that bound. Methods, "Simulated Data Sets", and Results, "Simulated Datasets", for the remarks.
