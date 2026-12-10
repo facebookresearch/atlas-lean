@@ -127,8 +127,12 @@ def zielonkaSolveAux (G : EncodedParityGame n) :
   | 0, _ => (∅, ∅)
   | k + 1, U => if U = ∅ then (∅, ∅) else zielonkaStep G (zielonkaSolveAux G k) U
 
-/-- The Zielonka recursive solver: the pair of winning regions (even, odd)
-within the live arena `U`. -/
+/-- **Zielonka's recursive parity game solver.** Given an encoded finite parity game and a set of
+live positions, Zielonka's recursion partitions the live set into two finite sets, returning the
+even component first and the odd component second.
+
+Source: W. Zielonka, "Infinite games on finitely coloured graphs with applications to automata on
+infinite trees", Theoretical Computer Science 200 (1998), 135–183. -/
 def zielonkaSolve {n : ℕ} (G : EncodedParityGame n)
     (U : Finset (Fin n)) : Finset (Fin n) × Finset (Fin n) :=
   zielonkaSolveAux G U.card U
