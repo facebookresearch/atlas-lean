@@ -30071,6 +30071,7 @@
   "WantedExt/Logic/SplittingSetWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/StabbingPlanesProofSystemWanted": {"to": "Logic/proof-theory", "title": "Stabbing Planes and Semi-Algebraic Branching"},
   "WantedExt/Logic/StableModelsIncomparableWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
+  "CSLibExt/Languages/LogicProgramming/NormalProgram/StableModelInstance": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/StableModelsMinimalWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/MeasureTheory/JKOSchemeWanted": {"to": "MeasureTheory/optimal-transport", "title": "Wasserstein gradient flows and the JKO scheme"},
   "WantedExt/MeasureTheory/ScottishBook163Wanted": {"to": "MeasureTheory/measures", "title": "Measures on complete Boolean algebras"},
