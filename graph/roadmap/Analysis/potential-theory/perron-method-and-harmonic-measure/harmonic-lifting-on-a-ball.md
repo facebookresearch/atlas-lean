@@ -13,6 +13,7 @@ Then $L_Bv$ is continuous on $\overline\Omega$ and subharmonic on $\Omega$, and 
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
 
 ## Proof depends on
 
@@ -20,7 +21,7 @@ Then $L_Bv$ is continuous on $\overline\Omega$ and subharmonic on $\Omega$, and 
 
 ## Expansion
 
-Attach the spherical sub-mean notion, the sphere mean-value formula and the Dirichlet solution on a Euclidean ball (Driver, Definition 43.19 and Theorems 43.12 and 43.32).
+Attach the sphere mean-value formula and the Dirichlet solution on a Euclidean ball (Driver, Theorems 43.12 and 43.32).
 
 ## Sources
 
