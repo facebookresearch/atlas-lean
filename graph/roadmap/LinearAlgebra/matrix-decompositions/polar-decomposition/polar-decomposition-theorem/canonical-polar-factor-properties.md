@@ -24,34 +24,10 @@ thin product $\sum_{i \le k} u_i v_i^{\mathsf{T}}$. When $r = k$ the thin produc
 every choice of decomposition. When $r < k$ it does not: it is semi-orthogonal, $P(G)$ is not, and it
 depends on the choice of the $u_i$ and $v_i$ with $\sigma_i = 0$.
 
-Proof: from the compact decomposition, $(G^{\mathsf{T}} G)^{+1/2} = V_r \Sigma_r^{-1} V_r^{\mathsf{T}}$,
-so $G (G^{\mathsf{T}} G)^{+1/2} = U_r V_r^{\mathsf{T}}$, and the left side involves only $G$;
-likewise $(G G^{\mathsf{T}})^{+1/2} = U_r \Sigma_r^{-1} U_r^{\mathsf{T}}$ gives
-$(G G^{\mathsf{T}})^{+1/2} G = U_r V_r^{\mathsf{T}}$. Item 2 follows from
-$U_r V_r^{\mathsf{T}} \cdot V_r \Sigma_r V_r^{\mathsf{T}} = G$ and $V_r^{\mathsf{T}} V_r = I_r$.
-For item 3, $P(G) P(G)^{\mathsf{T}} = U_r U_r^{\mathsf{T}}$ has rank $r$, so it is $I_m$ exactly when
-$r = m$; likewise $P(G)^{\mathsf{T}} P(G) = I_n$ exactly when $r = n$; and $r \le k$. For item 5,
-$U_r (c \Sigma_r) V_r^{\mathsf{T}}$ is a compact decomposition of $c G$. Item 4 is derived here, not
-taken from the cited paper: when $r = m = n$, $G = (U V^{\mathsf{T}})(V \Sigma V^{\mathsf{T}})$ with
-$U V^{\mathsf{T}}$ orthogonal and $V \Sigma V^{\mathsf{T}}$ symmetric positive definite, so uniqueness
-of the polar decomposition of an invertible real matrix gives $O = U V^{\mathsf{T}}$.
-
 Amsel, Persson, Musco and Gower define $\operatorname{polar}(M) = U V^{\mathsf{T}}$ and call it the
 closest semi-orthogonal matrix to $M$; that description is exact only when $M$ has full rank
 $r = k$. When $r < k$, $P(G)$ is not semi-orthogonal, and the nearest semi-orthogonal matrices,
 treated in this section, are not unique.
-
-## Depends on
-
-- [Canonical polar factor of a rectangular matrix](rectangular-polar-factor.md)
-- [Real singular value decomposition](../../singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
-- [Pseudoinverse of a linear map](../../pseudoinverse/moore-penrose-pseudoinverse.md)
-- [Positive elements are the squares of positive elements](../../../../Analysis/operator-algebras/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
-- [Positive square roots are unique](../../../../Analysis/operator-algebras/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
-
-## Proof depends on
-
-- [Polar decomposition of invertible real matrices](polar-decomposition-gl-real.md)
 
 ## Sources
 
