@@ -3,6 +3,18 @@
 - [Path in a topological space](path-topological-space.md)
 - [Reverse of a path](inverse-path.md)
 
+## What stays fixed in a path homotopy?
+
+Let $I=[0,1]$ and let $\alpha,\beta:I\to B$ be paths from $x$ to $y$. Think of $t$ as position along a path and $s$ as time during a deformation. A homotopy **with endpoints fixed** is a jointly continuous square $H:I\times I\to B$ with
+
+$$H(t,0)=\alpha(t),\qquad H(t,1)=\beta(t),\qquad H(0,s)=x,\qquad H(1,s)=y.$$
+
+The first two edges are the paths before and after the deformation. The other two are constant: every intermediate path starts at $x$ and ends at $y$. The resulting path classes are the arrows $x\to y$ of the [fundamental groupoid](../fundamental-groupoid.md). When $y=x$, these are the based loop classes forming $\pi_1(B,x)$.
+
+For a covering $p:E\to B$, choose $e$ over $x$ and lift $\alpha$ from $e$. Lift the square starting with this lifted path along its bottom edge. The left edge of the lifted square stays at $e$: it is a continuous path in the discrete fibre over $x$. Thus the top edge is the unique lift of $\beta$ from $e$. The right edge is likewise constant in the fibre over $y$, so the two lifts end at the same point. Transport from $e$ therefore depends on the path class, not its representative. The [transitivity theorem](../../deck-transformation-groups/exists-monodromy-eq.md) goes further: **if $E$ is path-connected**, join two chosen points upstairs by a path and project it to obtain a class transporting the first point to the second.
+
+See Paulin, *Introduction topologique à la géométrie*, [§§1.1–1.2 (pp. 9, 11–13)](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=9) and [§§2.6–2.7 (Props. 2.13–2.14, Cor. 2.15 and Prop. 2.18, pp. 46–48)](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=46). Mathlib's [endpoint-equality theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Homotopy/Lifting.lean#L378-L384) states the representative-independence step.
+
 ## Forgetting the base point of a loop
 
 A parametrised circle has a direction of travel even when no point of the target is kept fixed. Let $X$ be path-connected and choose $x\in X$. The map that forgets the base point of a loop induces a bijection of sets
