@@ -105,6 +105,10 @@ noncomputable def lowKernel (p : ℝ) : Kernel ℕ ℕ where
     ENNReal.ofReal (2 * p - 1) • Measure.dirac k
   measurable' := measurable_of_countable _
 
+theorem measurable_apply_last (n : ℕ) :
+    Measurable (fun h : Fin (n + 1) → ℕ => h ⟨n, Nat.lt_succ_self n⟩) :=
+  measurable_pi_apply _
+
 /-- **Critical-fitness law of the iterated logarithm for the GMS model.**
 Start with no species, as assumed throughout Section 1 of the source. At each step a birth
 occurs with probability `p`, otherwise the least fit living species dies; empty populations
@@ -137,7 +141,7 @@ public theorem_wanted criticalFitness_lil (p : ℝ) (hp : 1 / 2 < p) (hp1 : p < 
       (∀ n : ℕ, HasCondDistrib (lowCount p (criticalFitness p) (n + 1))
         (fun u => fun i : Fin (n + 1) => lowCount p (criticalFitness p) i.val u)
         ((lowKernel p).comap
-          (fun h : Fin (n + 1) → ℕ => h ⟨n, Nat.lt_succ_self n⟩) (by fun_prop))
+          (fun h : Fin (n + 1) → ℕ => h ⟨n, Nat.lt_succ_self n⟩) (measurable_apply_last n))
         noiseLaw) ∧
       (∀ᵐ u ∂noiseLaw, ∀ k N : ℕ, ∃ n ≥ N, lowCount p (criticalFitness p) n u = k) ∧
       (∀ᵐ u ∂noiseLaw, ∀ i : ℕ,
