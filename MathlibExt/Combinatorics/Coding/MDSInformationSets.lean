@@ -25,7 +25,8 @@ namespace MathlibExt.Combinatorics.Coding
 open Finset
 
 /-- **Every $k$ coordinates of an MDS code are an information set.** Let $C$ be a code of length
-$n$ over a finite alphabet of size $q$, with $q^k$ words and minimum Hamming distance $n-k+1$.
+$n$ over a finite alphabet of size $q$, with $q^k$ words and minimum Hamming distance
+$\max\{n-k,0\}+1$.
 For every set $S$ of $k$ coordinates, restriction to $S$ is a bijection from $C$ to all words
 on $S$.
 
