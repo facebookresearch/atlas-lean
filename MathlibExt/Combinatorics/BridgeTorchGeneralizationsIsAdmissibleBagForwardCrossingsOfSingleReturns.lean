@@ -302,38 +302,18 @@ private theorem singleton_sup_eq_sum {A : Finset ℕ} (h : A.card = 1) :
 private theorem return_sup_eq_sum (R : List (Finset ℕ))
     (h : ∀ A ∈ R, A.card = 1) :
     (R.map fun A => A.sup id).sum = (R.map fun A => ∑ i ∈ A, i).sum := by
-  induction R with
-  | nil => simp
-  | cons A R ih =>
-      have hA : A.card = 1 := h A (List.mem_cons.mpr (Or.inl rfl))
-      have hR : ∀ B ∈ R, B.card = 1 := fun B hB => h B (List.mem_cons.mpr (Or.inr hB))
-      have ih' := ih hR
-      simp only [List.map_cons, List.sum_cons] at ih' ⊢
-      rw [singleton_sup_eq_sum hA, ih']
+  rw [List.map_congr_left fun A hA => singleton_sup_eq_sum (h A hA)]
 
 private theorem return_card_sum_eq_length (R : List (Finset ℕ))
     (h : ∀ A ∈ R, A.card = 1) : (R.map Finset.card).sum = R.length := by
-  induction R with
-  | nil => simp
-  | cons A R ih =>
-      have hA : A.card = 1 := h A (List.mem_cons.mpr (Or.inl rfl))
-      have hR : ∀ B ∈ R, B.card = 1 := fun B hB => h B (List.mem_cons.mpr (Or.inr hB))
-      have ih' := ih hR
-      simp only [List.map_cons, List.sum_cons, List.length_cons] at ih' ⊢
-      omega
+  simp [List.map_congr_left h]
 
 private theorem card_sub_one_sum_add_length (F : List (Finset ℕ))
     (h : ∀ T ∈ F, T.Nonempty) :
     (F.map fun T => T.card - 1).sum + F.length = (F.map Finset.card).sum := by
-  induction F with
-  | nil => simp
-  | cons T F ih =>
-      have hT : T.Nonempty := h T (List.mem_cons.mpr (Or.inl rfl))
-      have hF : ∀ U ∈ F, U.Nonempty := fun U hU => h U (List.mem_cons.mpr (Or.inr hU))
-      have ih' := ih hF
-      have hpos : 1 ≤ T.card := Finset.card_pos.mpr hT
-      simp only [List.map_cons, List.sum_cons, List.length_cons] at ih' ⊢
-      omega
+  have hcard : F.map (fun T => T.card - 1 + 1) = F.map Finset.card :=
+    List.map_congr_left fun T hT => Nat.sub_add_cancel (Finset.card_pos.mpr (h T hT))
+  simpa [List.sum_map_add] using congrArg List.sum hcard
 
 private theorem forward_length_eq_return_succ (n : ℕ) {σ : List (Finset ℕ)}
     (hσ : IsBridgeSchedule 3 n σ) :
@@ -366,6 +346,15 @@ private theorem no_schedule_zero {σ : List (Finset ℕ)} (hσ : IsBridgeSchedul
       obtain ⟨x, hx⟩ := hne
       have hxempty := hsub hx
       simp at hxempty
+
+/-- If $a(p) = b(p) + 1$ for every $p \in S$, then
+$\sum_{p \in S} a(p) g(p) = \sum_{p \in S} b(p) g(p) + \sum_{p \in S} g(p)$. -/
+private theorem sum_mul_eq_add_of_eq_succ {S : Finset ℕ} {a b : ℕ → ℕ} (g : ℕ → ℕ)
+    (h : ∀ p ∈ S, a p = b p + 1) :
+    ∑ p ∈ S, a p * g p = ∑ p ∈ S, b p * g p + ∑ p ∈ S, g p := by
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun p hp => ?_
+  rw [h p hp, Nat.add_mul, one_mul]
 
 /-- **Schedules with single-person returns give admissible bags.** Let $n$ be a natural number
 and let $\sigma$ be a schedule for the people $1, \dots, n$ on a bridge of capacity $3$ in which
@@ -407,12 +396,7 @@ public theorem isAdmissibleBag_forwardCrossings_of_single_returns (n : ℕ)
     have hRlen := return_card_sum_eq_length (returnCrossings σ) hret
     have hsumF : ∑ p ∈ Icc 1 n, (forwardCrossings σ).countP (fun A => decide (p ∈ A)) =
         ∑ p ∈ Icc 1 n, (returnCrossings σ).countP (fun A => decide (p ∈ A)) + n := by
-      have heq : ∀ p ∈ Icc 1 n, (forwardCrossings σ).countP (fun A => decide (p ∈ A)) =
-          (returnCrossings σ).countP (fun A => decide (p ∈ A)) + 1 :=
-        fun p hp => hbal p hp
-      rw [Finset.sum_congr rfl (fun p hp => heq p hp)]
-      rw [Finset.sum_add_distrib]
-      simp
+      simpa using sum_mul_eq_add_of_eq_succ (fun _ => 1) hbal
     have hcard_eq : ((forwardCrossings σ).map Finset.card).sum =
         (returnCrossings σ).length + n := by
       omega
@@ -442,13 +426,8 @@ public theorem isAdmissibleBag_forwardCrossings_of_single_returns (n : ℕ)
     have hsum_list_R := sum_list_sum_eq (Icc 1 n) (returnCrossings σ) (fun p => p) hRsub
     have hweight : ∑ p ∈ Icc 1 n, (forwardCrossings σ).countP (fun A => decide (p ∈ A)) * p =
         ∑ p ∈ Icc 1 n, (returnCrossings σ).countP (fun A => decide (p ∈ A)) * p +
-          ∑ i ∈ Icc 1 n, i := by
-      have heq : ∀ p ∈ Icc 1 n, (forwardCrossings σ).countP (fun A => decide (p ∈ A)) * p =
-          (returnCrossings σ).countP (fun A => decide (p ∈ A)) * p + p := by
-        intro p hp
-        rw [hbal p hp, Nat.add_mul, one_mul]
-      rw [Finset.sum_congr rfl (fun p hp => heq p hp)]
-      rw [Finset.sum_add_distrib]
+          ∑ i ∈ Icc 1 n, i :=
+      sum_mul_eq_add_of_eq_succ (fun p => p) hbal
     have hcost_nat : scheduleCost σ + ∑ i ∈ Icc 1 n, i =
         ((forwardCrossings σ).map fun T => T.sup id + ∑ i ∈ T, i).sum := by
       unfold scheduleCost

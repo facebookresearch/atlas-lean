@@ -320,18 +320,23 @@ private lemma level_fraction {b i : ℕ} (hb : 0 < b) (hi : i < b) :
   · apply (div_le_iff₀ hbR).mpr
     simp
 
+/-- For `0 < b`, `i < b`, a natural number `m` and a real `M` with `m = M + 1`, the value
+`m (b - i) / b` lies within `1` of the centring constant `(b - i) M / b`. -/
+private lemma level_centre_close {m b i : ℕ} (hb : 0 < b) (hi : i < b) {M : ℝ}
+    (hM : (m : ℝ) = M + 1) :
+    |(m : ℝ) * (((b : ℝ) - i) / b) - ((b : ℝ) - i) * M / b| ≤ 1 := by
+  have hp := level_fraction hb hi
+  have he : (m : ℝ) * (((b : ℝ) - i) / b) - ((b : ℝ) - i) * M / b = ((b : ℝ) - i) / b := by
+    rw [hM]; ring
+  rw [he, abs_of_nonneg hp.1]
+  exact hp.2
+
 private lemma count_direct {b n i : ℕ} (hb : 0 < b) (hi : i < b) {d : ℝ} (hd : 0 < d) :
     (({h : Fin (n + 1) → Fin b | d / 2 < |(lunarLevelCount i h : ℝ) -
       ((b : ℝ) - i) * n / b|} : Set (Fin (n + 1) → Fin b)).ncard : ℝ) ≤
       2 * Real.exp 2 * Real.exp (-d ^ 2 / (4 * (n + 2))) * (b : ℝ) ^ (n + 1) := by
-  have hp := level_fraction hb hi
-  have hc : |(n + 1 : ℝ) * (((b : ℝ) - i) / b) - ((b : ℝ) - i) * n / b| ≤ 1 := by
-    have he : (n + 1 : ℝ) * (((b : ℝ) - i) / b) - ((b : ℝ) - i) * n / b =
-        ((b : ℝ) - i) / b := by ring
-    rw [he, abs_of_nonneg hp.1]
-    exact hp.2
   have hbound := count_shift_tail (m := n + 1) (by omega) hb hi
-    (c := ((b : ℝ) - i) * n / b) (by simpa using hc) hd
+    (level_centre_close hb hi (M := n) (Nat.cast_succ n)) hd
   have he : -d ^ 2 / (4 * (n + 1 : ℝ)) ≤ -d ^ 2 / (4 * (n + 2)) := by
     simpa only [neg_div] using neg_le_neg
       (div_le_div_of_nonneg_left (sq_nonneg d)
@@ -373,14 +378,8 @@ private lemma count_pairs {b a c i : ℕ} (hb : 0 < b) (hi : i < b) {d : ℝ} (h
       ((b : ℝ) - i) * (a + c + 1) / b|
     rw [hsum]
     exact hfg
-  have hp := level_fraction hb hi
-  have hc : |(((a + 1) + (c + 1) : ℕ) : ℝ) * (((b : ℝ) - i) / b) -
-      ((b : ℝ) - i) * (a + c + 1) / b| ≤ 1 := by
-    have he : (((a + 1) + (c + 1) : ℕ) : ℝ) * (((b : ℝ) - i) / b) -
-        ((b : ℝ) - i) * (a + c + 1) / b = ((b : ℝ) - i) / b := by push_cast; ring
-    rw [he, abs_of_nonneg hp.1]
-    exact hp.2
-  have hbound := count_shift_tail (m := (a + 1) + (c + 1)) (by omega) hb hi hc hd
+  have hbound := count_shift_tail (m := (a + 1) + (c + 1)) (by omega) hb hi
+    (level_centre_close hb hi (M := (a + c + 1 : ℝ)) (by push_cast; ring)) hd
   have hn := Set.ncard_le_ncard hsub
   rw [Set.ncard_image_of_injective S e.injective] at hn
   have hh := (Nat.cast_le (α := ℝ).mpr hn).trans hbound
@@ -399,6 +398,15 @@ private def productDigits {b n a c : ℕ} (hb : 0 < b)
     apply (Finset.sup_lt_iff hb).mpr
     intro p _
     exact (min_le_left _ _).trans_lt (digitSeq_lt hb fg.1 p.1)⟩
+
+/-- If a set `T` in a finite type is covered by a finite indexed union `⋃ i, s i` and each
+`s i` has at most `K i` elements, then `T` has at most `∑ i, K i` elements (in `ℝ`). -/
+private lemma ncard_real_le_sum_of_subset_iUnion {α ι : Type*} [Finite α] [Fintype ι]
+    {T : Set α} (s : ι → Set α) (h : T ⊆ ⋃ i, s i) {K : ι → ℝ}
+    (hK : ∀ i, ((s i).ncard : ℝ) ≤ K i) : (T.ncard : ℝ) ≤ ∑ i, K i := by
+  have hT : (T.ncard : ℝ) ≤ ∑ i, ((s i).ncard : ℝ) := by
+    exact_mod_cast (Set.ncard_le_ncard h).trans (Set.ncard_iUnion_le_of_fintype s)
+  exact hT.trans (Finset.sum_le_sum fun i _ => hK i)
 
 private lemma count_products {b n i : ℕ} (hb : 0 < b) (hi : 1 ≤ i) (hib : i < b)
     {d : ℝ} (hd : 0 < d) :
@@ -435,23 +443,14 @@ private lemma count_products {b n i : ℕ} (hb : 0 < b) (hi : 1 ≤ i) (hib : i 
       change maxMinMul (digitSeq f') (digitSeq g') j.val = (h j : ℕ)
       rw [digitSeq_prefix hk f hf, digitSeq_prefix (Nat.sub_le n k) g hg, hprod]
       simp [digitSeq, j.isLt]
-  have hn := (Set.ncard_le_ncard hsub).trans (Set.ncard_iUnion_le_of_fintype P)
-  have himage : ∑ k : Fin (n + 1), (P k).ncard ≤ ∑ k : Fin (n + 1), (S k).ncard :=
-    Finset.sum_le_sum fun k _ => Set.ncard_image_le
-  have hnat := hn.trans himage
-  have hreal := Nat.cast_le (α := ℝ).mpr hnat
-  simp only [Nat.cast_sum] at hreal
-  refine hreal.trans ?_
-  calc ∑ k : Fin (n + 1), ((S k).ncard : ℝ)
-      ≤ ∑ _k : Fin (n + 1), 2 * Real.exp 2 * Real.exp (-d ^ 2 / (4 * (n + 2))) *
-          (b : ℝ) ^ (n + 2) := by
-        apply Finset.sum_le_sum
-        intro k _
-        have hh := count_pairs (a := k.val) (c := n - k.val) hb hib hd
-        have hsumN : k.val + (n - k.val) = n := by omega
-        have hsumR : (k.val : ℝ) + (n - k.val : ℕ) = (n : ℝ) := by exact_mod_cast hsumN
-        simpa [S, hsumN, hsumR] using hh
-    _ = _ := by simp
+  have hP (k : Fin (n + 1)) : ((P k).ncard : ℝ) ≤
+      2 * Real.exp 2 * Real.exp (-d ^ 2 / (4 * (n + 2))) * (b : ℝ) ^ (n + 2) := by
+    have hPS : ((P k).ncard : ℝ) ≤ (S k).ncard := by exact_mod_cast Set.ncard_image_le
+    have hh := count_pairs (a := k.val) (c := n - k.val) hb hib hd
+    have hsumN : k.val + (n - k.val) = n := by omega
+    have hsumR : (k.val : ℝ) + (n - k.val : ℕ) = (n : ℝ) := by exact_mod_cast hsumN
+    exact hPS.trans (by simpa [S, hsumN, hsumR] using hh)
+  simpa using ncard_real_le_sum_of_subset_iUnion P hsub hP
 
 /-- **Bound on the number of Hoeffding extremal lunar numbers with bounded factors.** Fix an
 integer $b \ge 2$. There is a constant $C > 0$ such that for every integer $n \ge 1$ and
@@ -507,11 +506,8 @@ public theorem lunarHoeffdingExtremalSet_ncard_le {b : ℕ} (hb : 2 ≤ b) :
       rw [hzero, Set.ncard_empty, Nat.cast_zero]
       dsimp [K]
       positivity
-  have hnat := (Set.ncard_le_ncard hsub).trans (Set.ncard_iUnion_le_of_fintype E)
-  have hreal := Nat.cast_le (α := ℝ).mpr hnat
-  simp only [Nat.cast_sum] at hreal
-  have hbound : ((lunarHoeffdingExtremalSet b n d).ncard : ℝ) ≤ (b : ℝ) * K :=
-    hreal.trans (by simpa using Finset.sum_le_sum (s := Finset.univ) (fun i _ => hE i))
+  have hbound : ((lunarHoeffdingExtremalSet b n d).ncard : ℝ) ≤ (b : ℝ) * K := by
+    simpa using ncard_real_le_sum_of_subset_iUnion E hsub hE
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hb23 : (b : ℝ) ^ 2 ≤ (b : ℝ) ^ 3 := by nlinarith [sq_nonneg (b : ℝ)]
   have hn2 : (n : ℝ) + 2 ≤ 3 * (n : ℝ) ^ 2 := by nlinarith
