@@ -990,11 +990,6 @@ theorem eval_mulAx (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) (add mul m : �
         rw [hP]
         exact hA
 
-theorem free_alls_ablk {φ : NFO} {L : List ℕ} (h : ∀ x ∈ φ.free, x ∈ L) (x : ℕ) :
-    x ∉ (alls L φ).free := by
-  rw [free_alls]
-  exact fun ⟨h1, h2⟩ => h2 (h x h1)
-
 @[simp] theorem free_addAx (lt add m : ℕ) : (addAx lt add m).free = ∅ := by
   ext x
   simp only [Finset.notMem_empty, iff_false]

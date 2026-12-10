@@ -5,18 +5,22 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Complexity.KeyTheorems.Fagin.NPOfESO
+public import CSLibExt.Complexity.KeyTheorems.Fagin.ESOOfNP
+
+/-!
 # Fagin's theorem: NP is existential second-order logic
+
+`fagin`: an isomorphism-closed class of finite graphs has its canonical encodings in NP iff it
+is existential second-order definable. The two directions are
+`faginEncodings_mem_NP_of_definable` and `faginESODefinable_of_mem_NP`.
 
 Source:
 R. Fagin, "Generalized first-order spectra and polynomial-time recognizable sets", in
 Complexity of Computation, SIAM-AMS Proceedings 7 (1974), 43-73.
 -/
-module
-
-public import CSLibExt.Complexity.KeyTheorems.Fagin.NPOfESO
-public import CSLibExt.Complexity.KeyTheorems.Fagin.ESOOfNP
 
 @[expose] public section
 

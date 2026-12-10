@@ -107,22 +107,30 @@ def vv (j : ℕ) : ℕ := D.vb + j
 /-- Fresh base for the formula helpers. -/
 def fr : ℕ := D.vb + 8
 
-/-- Depth names: `ι = nb 0`, `ι' = nb 1`, `μ = nb 2`, `ι₀ = nb 3`; constants `X = nb 4`
-(the length of the graph encoding), `Q = nb 5` (the last allowed certificate position),
-`Base = nb 6` (where the edge table starts); temporaries `nb 7`–`nb 15`. -/
+/-- A stack depth (block `nb 0`). Blocks `nb 7` to `nb 15` are temporaries. -/
 abbrev ι : List ℕ := D.nb 0
+/-- The next stack depth (block `nb 1`). -/
 abbrev ι' : List ℕ := D.nb 1
+/-- A shifted depth in the row update (block `nb 2`). -/
 abbrev μ : List ℕ := D.nb 2
+/-- The old depth read by the row update (block `nb 3`). -/
 abbrev ι₀ : List ℕ := D.nb 3
+/-- The constant `X`, the length of the graph encoding (block `nb 4`). -/
 abbrev X : List ℕ := D.nb 4
+/-- The constant `Q`, the last allowed certificate position (block `nb 5`). -/
 abbrev Q : List ℕ := D.nb 5
+/-- The constant `Bs`, the position where the edge table starts (block `nb 6`). -/
 abbrev Bs : List ℕ := D.nb 6
 
-/-- Vertex names: `top` (the top bit of `n`), `last` (the greatest vertex), `i`, `a`, `b`. -/
+/-- The vertex `top`, the top bit of `n`. -/
 abbrev vtop : ℕ := D.vv 0
+/-- The vertex `last`, the greatest vertex. -/
 abbrev vlast : ℕ := D.vv 1
+/-- A vertex `i`, a bit position of `n`. -/
 abbrev vi : ℕ := D.vv 2
+/-- A vertex `a`, the source of an edge. -/
 abbrev va : ℕ := D.vv 3
+/-- A vertex `b`, the target of an edge. -/
 abbrev vbb : ℕ := D.vv 4
 
 /-! ### Building blocks -/

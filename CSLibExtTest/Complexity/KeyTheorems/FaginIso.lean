@@ -10,7 +10,7 @@ module
 
 import CSLibExt.Complexity.KeyTheorems.Fagin.Iso
 
-namespace MetaMathlibExt.Complexity.KeyTheorems.FaginIsoTest
+namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.Iso
 
 open MetaMathlibExt.Complexity.KeyTheorems.Fagin
 
@@ -76,4 +76,4 @@ example (σ : Equiv.Perm (Fin 2)) :
   eval_faginBase_iso (relabelEquiv edgeGraph σ) (faginEdge_relabel edgeGraph σ) _ _
     (free_isoType edgeGraph) _ _
 
-end MetaMathlibExt.Complexity.KeyTheorems.FaginIsoTest
+end MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.Iso

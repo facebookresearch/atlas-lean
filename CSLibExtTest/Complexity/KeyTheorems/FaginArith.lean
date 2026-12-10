@@ -10,7 +10,7 @@ module
 
 import CSLibExt.Complexity.KeyTheorems.Fagin.Arith
 
-namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.Arith.Tests
+namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.Arith
 
 open MetaMathlibExt.Complexity.KeyTheorems.Fagin NFO Arith
 
@@ -96,4 +96,4 @@ example : Eval S3 (addAx 0 2 1) ρ0 := by
 example : ¬ Eval S3 (addAx 0 1 1) ρ0 := fun h =>
   (((eval_addAx hlt3 1 1 ρ0).1 h [0] [0] [0] rfl rfl rfl).2 (by decide) : False)
 
-end MetaMathlibExt.Complexity.KeyTheorems.Fagin.Arith.Tests
+end MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.Arith

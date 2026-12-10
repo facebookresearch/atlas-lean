@@ -10,7 +10,7 @@ module
 
 import CSLibExt.Complexity.KeyTheorems.Fagin.NP.Front
 
-namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.NP.FrontTests
+namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.NPFront
 
 open MetaMathlibExt.Complexity.KeyTheorems.Fagin.NP MetaMathlibExt.TM2Program
 
@@ -71,4 +71,4 @@ example : ∃ (v' : Bool) (S' : Stk 1),
   rw [hf] at h
   simpa using h
 
-end MetaMathlibExt.Complexity.KeyTheorems.Fagin.NP.FrontTests
+end MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.NPFront

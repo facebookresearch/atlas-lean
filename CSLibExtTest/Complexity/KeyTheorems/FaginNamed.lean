@@ -10,7 +10,7 @@ module
 
 import CSLibExt.Complexity.KeyTheorems.Fagin.Named
 
-namespace MetaMathlibExt.Complexity.KeyTheorems.FaginNamedTest
+namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.Named
 
 open MetaMathlibExt.Complexity.KeyTheorems.Fagin
 open NFO
@@ -72,4 +72,4 @@ example : ¬ faginESOSat emptyGraph (by decide) 0 (toFO [] (exs [0, 1] (rel 0 [0
     rw [Function.update_of_ne (by decide)]
     fin_cases a <;> fin_cases b <;> exact Bool.false_ne_true
 
-end MetaMathlibExt.Complexity.KeyTheorems.FaginNamedTest
+end MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.Named

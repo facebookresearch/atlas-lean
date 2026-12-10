@@ -82,10 +82,7 @@ theorem IsVar.ne_TA : s ≠ .TA := by rcases hs with rfl | ⟨i, rfl⟩ <;> simp
 theorem IsVar.ne_TB : s ≠ .TB := by rcases hs with rfl | ⟨i, rfl⟩ <;> simp
 theorem IsVar.ne_P : s ≠ .P := by rcases hs with rfl | ⟨i, rfl⟩ <;> simp
 theorem IsVar.ne_Q : s ≠ .Q := by rcases hs with rfl | ⟨i, rfl⟩ <;> simp
-theorem IsVar.ne_AD : s ≠ .AD := by rcases hs with rfl | ⟨i, rfl⟩ <;> simp
 theorem IsVar.ne_TT : s ≠ .TT := by rcases hs with rfl | ⟨i, rfl⟩ <;> simp
-theorem IsVar.ne_H : s ≠ .H := by rcases hs with rfl | ⟨i, rfl⟩ <;> simp
-theorem IsVar.ne_N : s ≠ .N := by rcases hs with rfl | ⟨i, rfl⟩ <;> simp
 
 end IsVar
 
