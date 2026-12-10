@@ -40857,7 +40857,7 @@
 "Cslib.Complexity.PermutationConsensus.breakpoints": "ee72bf7f19d7c84b",
 "Cslib.Complexity.PermutationConsensus.closestTriple": "1b4542bbe9a679b8",
 "Cslib.Complexity.PermutationConsensus.closest_kernel_implies_advice": "ce6718b6dcf8b615",
-"Cslib.Complexity.PermutationConsensus.closest_time": "c100f75b5ce38863",
+"Cslib.Complexity.PermutationConsensus.closest_time": "01ec8fcbec432599",
 "Cslib.Complexity.PermutationConsensus.exists_median_preserving_adjacency": "422b1c2d7c46cf42",
 "Cslib.Complexity.PermutationConsensus.fits": "9d2a8319d03f2593",
 "Cslib.Complexity.PermutationConsensus.frame": "60a0ea2291575008",
