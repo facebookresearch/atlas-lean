@@ -58,7 +58,8 @@ namespace MathlibExt.GroupTheory.OnCoherenceOfOneRelatorGroupsWanted
 
 set_option autoImplicit false
 
-/-- A group `G` is called one-relator if it has a presentation with a single relation. -/
+/-- A group `G` is called one-relator if it has a presentation with finitely many generators and a
+single relation. -/
 def Group.OneRelator.{u} (G : Type u) [Group G] : Prop :=
   ∃ n : ℕ, ∃ rel : FreeGroup (Fin n), Nonempty (PresentedGroup {rel} ≃* G)
 
