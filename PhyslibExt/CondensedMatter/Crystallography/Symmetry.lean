@@ -365,6 +365,24 @@ private lemma abs_trace_two_of_orthogonal (R : Matrix (Fin 2) (Fin 2) ℝ)
     _ ≤ 1 + 1 := by linarith [b0, b1]
     _ = 2 := by norm_num
 
+/-- A real orthogonal `2 × 2` matrix whose diagonal entries sum to `2` is the
+identity. -/
+private lemma eq_one_of_orthogonal_of_diag_sum_two (R : Matrix (Fin 2) (Fin 2) ℝ)
+    (horth : Rᵀ * R = 1) (hsum : R 0 0 + R 1 1 = 2) : R = 1 := by
+  obtain ⟨h00, h11⟩ := col_norm_two_of_orthogonal R horth
+  obtain ⟨b0, b1⟩ := diag_abs_two_of_orthogonal R horth
+  have g0 := (abs_le.mp b0).2
+  have g1 := (abs_le.mp b1).2
+  have ha : R 0 0 = 1 := by linarith [hsum]
+  have hd : R 1 1 = 1 := by linarith [hsum]
+  have hc0 : R 1 0 * R 1 0 = 0 := by rw [ha] at h00; linear_combination h00
+  have hc : R 1 0 = 0 := mul_self_eq_zero.mp hc0
+  have hb0 : R 0 1 * R 0 1 = 0 := by rw [hd] at h11; linear_combination h11
+  have hb : R 0 1 = 0 := mul_self_eq_zero.mp hb0
+  refine Matrix.ext ?_
+  simp only [split2]
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> simp [ha, hd, hb, hc]
+
 /-- Number-theoretic core of the two-dimensional crystallographic restriction:
 an orthogonal `2 × 2` matrix of determinant one, integer trace, and finite
 order `n` has `n ∈ {1, 2, 3, 4, 6}`. -/
@@ -393,21 +411,10 @@ private lemma order_two_core (R : Matrix (Fin 2) (Fin 2) ℝ)
   obtain ⟨hklo, hkhi⟩ := hkbound
   interval_cases k <;> push_cast at hk
   · -- trace -2: R = -1, so n = 2
-    obtain ⟨h00, h11⟩ := col_norm_two_of_orthogonal R horth
-    obtain ⟨b0, b1⟩ := diag_abs_two_of_orthogonal R horth
-    have hsum : R 0 0 + R 1 1 = -2 := by rw [← htr, hk]
-    have g0 := (abs_le.mp b0).1
-    have g1 := (abs_le.mp b1).1
-    have ha : R 0 0 = -1 := by linarith [hsum]
-    have hd : R 1 1 = -1 := by linarith [hsum]
-    have hc0 : R 1 0 * R 1 0 = 0 := by rw [ha] at h00; linear_combination h00
-    have hc : R 1 0 = 0 := mul_self_eq_zero.mp hc0
-    have hb0 : R 0 1 * R 0 1 = 0 := by rw [hd] at h11; linear_combination h11
-    have hb : R 0 1 = 0 := mul_self_eq_zero.mp hb0
     have hR : R = -1 := by
-      refine Matrix.ext ?_
-      simp only [split2]
-      refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> simp [ha, hd, hb, hc, Matrix.neg_apply]
+      refine neg_eq_iff_eq_neg.mp (eq_one_of_orthogonal_of_diag_sum_two (-R) ?_ ?_)
+      · rw [Matrix.transpose_neg, neg_mul_neg, horth]
+      · rw [Matrix.neg_apply, Matrix.neg_apply]; linarith [htr, hk]
     have h2pow : R ^ 2 = 1 := by rw [hR, pow_two, neg_mul_neg, one_mul]
     have hdvd : n ∣ 2 := pow_order_dvd _ _ _ _ hpos hpow hmin h2pow
     have h1n : 1 ≤ n := hpos
@@ -489,21 +496,8 @@ private lemma order_two_core (R : Matrix (Fin 2) (Fin 2) ℝ)
       norm_num at htr5
     · decide
   · -- trace 2: R = 1, so n = 1
-    obtain ⟨h00, h11⟩ := col_norm_two_of_orthogonal R horth
-    obtain ⟨b0, b1⟩ := diag_abs_two_of_orthogonal R horth
-    have hsum : R 0 0 + R 1 1 = 2 := by rw [← htr, hk]
-    have g0 := (abs_le.mp b0).2
-    have g1 := (abs_le.mp b1).2
-    have ha : R 0 0 = 1 := by linarith [hsum]
-    have hd : R 1 1 = 1 := by linarith [hsum]
-    have hc0 : R 1 0 * R 1 0 = 0 := by rw [ha] at h00; linear_combination h00
-    have hc : R 1 0 = 0 := mul_self_eq_zero.mp hc0
-    have hb0 : R 0 1 * R 0 1 = 0 := by rw [hd] at h11; linear_combination h11
-    have hb : R 0 1 = 0 := mul_self_eq_zero.mp hb0
-    have hR : R = 1 := by
-      refine Matrix.ext ?_
-      simp only [split2]
-      refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> simp [ha, hd, hb, hc]
+    have hR : R = 1 :=
+      eq_one_of_orthogonal_of_diag_sum_two R horth (by rw [← htr, hk])
     have h1pow : R ^ 1 = 1 := by rw [pow_one, hR]
     have hdvd : n ∣ 1 := pow_order_dvd _ _ _ _ hpos hpow hmin h1pow
     have hn1 : n = 1 := Nat.dvd_one.mp hdvd
@@ -1037,30 +1031,19 @@ lemma C4_order : C4 ^ 4 = 1 ∧ ∀ m : ℕ, 0 < m → m < 4 → C4 ^ m ≠ 1 :=
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [C4, pow_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply]
-  have h3v : C4 ^ 3 = !![0, 1; -1, 0] := by
-    have e3 : C4 ^ 3 = C4 ^ 2 * C4 := pow_succ C4 2
-    rw [e3, h2v]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [C4, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply]
+  have h2 : C4 ^ 2 ≠ 1 := by
+    intro h
+    have e := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
+    norm_num [h2v, Matrix.of_apply] at e
   have h4 : C4 ^ 4 = 1 := by
     have e4 : C4 ^ 4 = (C4 ^ 2) ^ 2 := pow_mul C4 2 2
     rw [e4, h2v]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [pow_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply]
-  refine ⟨h4, ?_⟩
-  intro m hmpos hmlt
-  interval_cases m
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
-    norm_num [pow_one, C4, Matrix.of_apply] at e
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
-    norm_num [h2v, Matrix.of_apply] at e
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h
-    norm_num [h3v, Matrix.of_apply] at e
+  have hord : orderOf C4 = 4 := orderOf_eq_prime_pow (p := 2) (n := 1) h2 h4
+  obtain ⟨hpow, hmin⟩ := (orderOf_eq_iff (by decide : 0 < 4)).mp hord
+  exact ⟨hpow, fun m hm hlt => hmin m hlt hm⟩
 
 /-- `C4` has trace zero. -/
 lemma C4_trace : C4.trace = 0 := by
@@ -1186,30 +1169,19 @@ lemma Rx90_order :
     fin_cases i <;> fin_cases j <;>
       simp [Rx90, pow_two, Matrix.mul_apply, Fin.sum_univ_three,
         Matrix.of_apply]
-  have h3v : Rx90 ^ 3 = !![1, 0, 0; 0, 0, 1; 0, -1, 0] := by
-    have e3 : Rx90 ^ 3 = Rx90 ^ 2 * Rx90 := pow_succ Rx90 2
-    rw [e3, h2v]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Rx90, Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply]
+  have h2 : Rx90 ^ 2 ≠ 1 := by
+    intro h
+    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 1 1) h
+    norm_num [h2v, Matrix.of_apply] at e
   have h4 : Rx90 ^ 4 = 1 := by
     have e4 : Rx90 ^ 4 = (Rx90 ^ 2) ^ 2 := pow_mul Rx90 2 2
     rw [e4, h2v]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [pow_two, Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply]
-  refine ⟨h4, ?_⟩
-  intro m hmpos hmlt
-  interval_cases m
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 1 1) h
-    norm_num [pow_one, Rx90, Matrix.of_apply] at e
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 1 1) h
-    norm_num [h2v, Matrix.of_apply] at e
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 1 2) h
-    norm_num [h3v, Matrix.of_apply] at e
+  have hord : orderOf Rx90 = 4 := orderOf_eq_prime_pow (p := 2) (n := 1) h2 h4
+  obtain ⟨hpow, hmin⟩ := (orderOf_eq_iff (by decide : 0 < 4)).mp hord
+  exact ⟨hpow, fun m hm hlt => hmin m hlt hm⟩
 
 /-- `Rx90` has trace one. -/
 lemma Rx90_trace : Rx90.trace = 1 := by
@@ -1235,30 +1207,19 @@ lemma Ry90_order :
     fin_cases i <;> fin_cases j <;>
       simp [Ry90, pow_two, Matrix.mul_apply, Fin.sum_univ_three,
         Matrix.of_apply]
-  have h3v : Ry90 ^ 3 = !![0, 0, -1; 0, 1, 0; 1, 0, 0] := by
-    have e3 : Ry90 ^ 3 = Ry90 ^ 2 * Ry90 := pow_succ Ry90 2
-    rw [e3, h2v]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Ry90, Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply]
+  have h2 : Ry90 ^ 2 ≠ 1 := by
+    intro h
+    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 0 0) h
+    norm_num [h2v, Matrix.of_apply] at e
   have h4 : Ry90 ^ 4 = 1 := by
     have e4 : Ry90 ^ 4 = (Ry90 ^ 2) ^ 2 := pow_mul Ry90 2 2
     rw [e4, h2v]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [pow_two, Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply]
-  refine ⟨h4, ?_⟩
-  intro m hmpos hmlt
-  interval_cases m
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 0 0) h
-    norm_num [pow_one, Ry90, Matrix.of_apply] at e
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 0 0) h
-    norm_num [h2v, Matrix.of_apply] at e
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 0 2) h
-    norm_num [h3v, Matrix.of_apply] at e
+  have hord : orderOf Ry90 = 4 := orderOf_eq_prime_pow (p := 2) (n := 1) h2 h4
+  obtain ⟨hpow, hmin⟩ := (orderOf_eq_iff (by decide : 0 < 4)).mp hord
+  exact ⟨hpow, fun m hm hlt => hmin m hlt hm⟩
 
 /-- `Ry90` has trace one. -/
 lemma Ry90_trace : Ry90.trace = 1 := by
@@ -1284,30 +1245,19 @@ lemma Rz90_order :
     fin_cases i <;> fin_cases j <;>
       simp [Rz90, pow_two, Matrix.mul_apply, Fin.sum_univ_three,
         Matrix.of_apply]
-  have h3v : Rz90 ^ 3 = !![0, 1, 0; -1, 0, 0; 0, 0, 1] := by
-    have e3 : Rz90 ^ 3 = Rz90 ^ 2 * Rz90 := pow_succ Rz90 2
-    rw [e3, h2v]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Rz90, Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply]
+  have h2 : Rz90 ^ 2 ≠ 1 := by
+    intro h
+    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 0 0) h
+    norm_num [h2v, Matrix.of_apply] at e
   have h4 : Rz90 ^ 4 = 1 := by
     have e4 : Rz90 ^ 4 = (Rz90 ^ 2) ^ 2 := pow_mul Rz90 2 2
     rw [e4, h2v]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [pow_two, Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply]
-  refine ⟨h4, ?_⟩
-  intro m hmpos hmlt
-  interval_cases m
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 0 0) h
-    norm_num [pow_one, Rz90, Matrix.of_apply] at e
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 0 0) h
-    norm_num [h2v, Matrix.of_apply] at e
-  · intro h
-    have e := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 0 1) h
-    norm_num [h3v, Matrix.of_apply] at e
+  have hord : orderOf Rz90 = 4 := orderOf_eq_prime_pow (p := 2) (n := 1) h2 h4
+  obtain ⟨hpow, hmin⟩ := (orderOf_eq_iff (by decide : 0 < 4)).mp hord
+  exact ⟨hpow, fun m hm hlt => hmin m hlt hm⟩
 
 /-- `Rz90` has trace one. -/
 lemma Rz90_trace : Rz90.trace = 1 := by
