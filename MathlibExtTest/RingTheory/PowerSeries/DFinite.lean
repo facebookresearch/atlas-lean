@@ -15,12 +15,12 @@ import Mathlib.Tactic
 /-!
 # Tests for D-finite power series
 
-The exponential series `exp` over `ℚ` satisfies `exp' - exp = 0`, so it is D-finite of order at
-most `1`, hence of order at most `3`, and the `ℚ(x)`-span of its derivatives in `ℚ((x))` is
+The exponential series `exp` over `ℚ` satisfies `exp' - exp = 0`, so it is D-finite of order at most
+`1`, hence of order at most `3`, and the `ℚ(x)`-span of its derivatives in `ℚ((x))` is
 finite-dimensional. It is not D-finite of order at most `0`, as it is nonzero, so that span has
-dimension `1`. The operator `0 D² + D - 1`, whose leading coefficient vanishes, also annihilates
-`exp`. The zero series is D-finite of order at most `0`, and over `ZMod 2` every power series is
-D-finite of order at most `2`.
+dimension `1`. In the expression $0D^2+D-1$, the quadratic coefficient is zero. The operator $D-1$
+has leading coefficient one and annihilates the exponential series. The zero series is D-finite of
+order at most `0`, and over `ZMod 2` every power series is D-finite of order at most `2`.
 -/
 
 @[expose] public section
