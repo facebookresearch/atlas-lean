@@ -14,64 +14,21 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Regret of explore-then-commit: tests
 
-* At the end of the exploration, `n = m k`, the commitment term of `regret_etc_le` vanishes and
-  the bound is `m ∑ Δ_i`.
-* With `m = 0`, a case the source excludes, the bound is `n ∑ Δ_i`.
-* With two arms, `regret_etc_two_le` gives `R_n ≤ n Δ` at every horizon, so `R_1 ≤ Δ`.
-* The hypotheses are satisfiable: Gaussian rewards with variance `1` are `1`-subgaussian (the
-  Gaussian fixtures of `ConcentrationTests`). For two Gaussian arms with means `0` and `1`,
-  whose second arm is optimal, and the budget `tunedBudget n 1`, the regret is at most
-  `min (n, 1 + 4 (1 + max (0, log (n / 4))))`; at the horizon `64` this is at most `17`, below
-  `n Δ = 64`.
+The tests apply both regret bounds to two Gaussian arms with means `0` and `1` and variance `1`,
+which are `1`-subgaussian (the Gaussian fixtures of `ConcentrationTests`). The second arm is
+optimal, so the gaps are `Δ_0 = 1` and `Δ_1 = 0`.
+
+* Theorem 6.1 (`regret_etc_le`) with `k = 2` arms, `m = 2` explorations of each arm and horizon
+  `n = 8`: `R_8 ≤ 2 + 4 exp (-1/2)`, which is below `6`, and below `n Δ_0 = 8`.
+* The tuned two-armed bound (`regret_etc_two_le`) with the budget `tunedBudget n 1`: the regret
+  is at most `min (n, 1 + 4 (1 + max (0, log (n / 4))))`; at the horizon `64` this is at most
+  `17`, below `n Δ = 64`.
 -/
 
 namespace CSLibExtTest.MachineLearning.ETC.Regret
 
 open MeasureTheory ProbabilityTheory Finset Real
 open Cslib.MachineLearning.Bandit Cslib.MachineLearning.ETC
-
-/-! ## The bound of Theorem 6.1 at the end of the exploration and without exploration -/
-
-section General
-
-variable {k : ℕ}
-
-/-- At the end of the exploration, `n = m k`, the bound of `regret_etc_le` is `m ∑ Δ_i`. -/
-example [NeZero k] {ν : StochasticBandit k}
-    (hν : ∀ i, HasSubgaussianMGF (fun x ↦ x - ν.mean i) 1 (ν.law i)) (m : ℕ) :
-    regret ν (etc m) (m * k) ≤ m * ∑ i, (ν.maxMean - ν.mean i) := by
-  simpa using regret_etc_le hν (le_refl (m * k))
-
-/-- With `m = 0` no round explores, and the bound of `regret_etc_le` is `n ∑ Δ_i`. -/
-example [NeZero k] {ν : StochasticBandit k}
-    (hν : ∀ i, HasSubgaussianMGF (fun x ↦ x - ν.mean i) 1 (ν.law i)) (n : ℕ) :
-    regret ν (etc 0) n ≤ n * ∑ i, (ν.maxMean - ν.mean i) := by
-  simpa using regret_etc_le hν (m := 0) (n := n) (by simp)
-
-end General
-
-/-! ## Two arms -/
-
-section TwoArms
-
-/-- With two arms, the regret of the tuned explore-then-commit is at most `n Δ` at every
-horizon. -/
-example {ν : StochasticBandit 2}
-    (hν : ∀ i, HasSubgaussianMGF (fun x ↦ x - ν.mean i) 1 (ν.law i))
-    (hΔ : 0 < |ν.mean 0 - ν.mean 1|) (n : ℕ) :
-    regret ν (etc (tunedBudget n |ν.mean 0 - ν.mean 1|)) n ≤ n * |ν.mean 0 - ν.mean 1| :=
-  (regret_etc_two_le hν hΔ n).trans (min_le_left _ _)
-
-/-- At the horizon `1`, the regret is at most the gap. -/
-example {ν : StochasticBandit 2}
-    (hν : ∀ i, HasSubgaussianMGF (fun x ↦ x - ν.mean i) 1 (ν.law i))
-    (hΔ : 0 < |ν.mean 0 - ν.mean 1|) :
-    regret ν (etc (tunedBudget 1 |ν.mean 0 - ν.mean 1|)) 1 ≤ |ν.mean 0 - ν.mean 1| := by
-  simpa using (regret_etc_two_le hν hΔ 1).trans (min_le_left _ _)
-
-end TwoArms
-
-/-! ## Two Gaussian arms -/
 
 section Gaussian
 
@@ -87,9 +44,37 @@ theorem hasSubgaussianMGF_gaussianBandit (μ : Fin k → ℝ) (i : Fin k) :
 /-- The two Gaussian arms with means `0` and `1`: the second arm is optimal. -/
 noncomputable abbrev twoArms : StochasticBandit 2 := Concentration.gaussianBandit ![0, 1]
 
+/-- Their largest mean is `1`. -/
+theorem maxMean_twoArms : twoArms.maxMean = 1 := by
+  refine le_antisymm (sup'_le _ _ fun i _ ↦ ?_) ?_
+  · fin_cases i <;> simp [Concentration.mean_gaussianBandit]
+  · simpa [Concentration.mean_gaussianBandit] using twoArms.mean_le_maxMean 1
+
 /-- Their gap is `1`. -/
 theorem gap_twoArms : |twoArms.mean 0 - twoArms.mean 1| = 1 := by
   simp [Concentration.mean_gaussianBandit]
+
+/-! ## Theorem 6.1 with two arms, `m = 2` and `n = 8` -/
+
+/-- With `m = 2` explorations of each of the two arms and the horizon `8`, Theorem 6.1 gives
+`R_8 ≤ m Δ_0 + (n - m k) Δ_0 exp (-m Δ_0² / 4) = 2 + 4 exp (-1/2)`, the optimal arm contributing
+nothing. -/
+theorem regret_twoArms_etc_two_eight_le :
+    regret twoArms (etc 2) 8 ≤ 2 + 4 * exp (-1 / 2) := by
+  have h := regret_etc_le (ν := twoArms) (hasSubgaussianMGF_gaussianBandit ![0, 1]) (m := 2)
+    (n := 8) (by norm_num)
+  refine h.trans (le_of_eq ?_)
+  simp only [maxMean_twoArms, Concentration.mean_gaussianBandit, Fin.sum_univ_two,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  norm_num
+
+/-- This bound is below `6`: the regret over `8` rounds is less than the `n Δ_0 = 8` of always
+playing the worse arm. -/
+example : regret twoArms (etc 2) 8 < 6 := by
+  have h := Real.exp_lt_one_iff.2 (by norm_num : (-1 / 2 : ℝ) < 0)
+  linarith [regret_twoArms_etc_two_eight_le]
+
+/-! ## The tuned two-armed bound -/
 
 /-- For these arms and the budget `tunedBudget n 1`, the regret of explore-then-commit over `n`
 rounds is at most `min (n, 1 + 4 (1 + max (0, log (n / 4))))`. -/

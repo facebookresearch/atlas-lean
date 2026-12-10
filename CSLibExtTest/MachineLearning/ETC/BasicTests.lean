@@ -23,9 +23,20 @@ import CSLibExt.MachineLearning.ETC.Basic
   arm `1` then arm `0` and plays arm `1` in every later round: arm `0` is played once and arm `1`
   `n - 1` times in `n ≥ 2` rounds, and the pull-count bound gives `T_0(n) ≤ 1`. With `m = 0` the
   run plays arm `0` in every round.
+* On the stacks whose first entries favour arm `0` while every later entry of arm `1` is `5`,
+  with `m = 1`, the run commits to arm `0`: the commitment reads only the first `m` entries.
 * The reward-stack law of `etc m` is the image of the law of the stacks under the run of
   `etcArm m`, and under the canonical law of `etc m` every arm is played exactly `m` times in
   expectation in the first `m k` rounds, whatever the bandit.
+
+Each public statement of `CSLibExt.MachineLearning.ETC.Basic` is instantiated on a fixed history
+or fixed stacks: `etcArm_of_lt` on `etcTwoRounds` (exploration), `etcArm_of_le` on
+`etcThreeRounds` and `etcTieRounds` (commitment), `measurable_etcArm` on the set of histories of
+two rounds after which arm `0` is chosen, `etc_kernel` on the empty history and on `etcTieRounds`,
+`pullCount_detRun_etcArm_of_le` and `pullCount_detRun_etcArm_le_of_le` on `onePays` and
+`etcArmIndex` before commitment, `pullCount_detRun_etcArm_mul`, `etcArm_detRun_of_mul_le`,
+`empMean_le_of_etcArm_detRun_eq`, `pullCount_detRun_etcArm` and both branches of
+`pullCount_detRun_etcArm_le` on `etcFirstEntries` and `onePays` after commitment.
 -/
 
 namespace CSLibExtTest.MachineLearning.ETC
@@ -57,13 +68,18 @@ example (h0 : History 3 0) (h1 : History 3 1) (h2 : History 3 2) (h3 : History 3
     etcArm_of_lt 2 h4 (by norm_num), etcArm_of_lt 2 h5 (by norm_num)]
   decide
 
-/-- The first kernel of `etc 2` with `3` arms is the point mass at arm `1`. -/
+/-- The first kernel of `etc 2` with `3` arms, at the empty history, is the point mass at arm
+`1`. -/
 example : (etc (k := 3) 2).kernel 0 default = Measure.dirac 1 := by
   rw [etc_kernel, Kernel.deterministic_apply, etcArm_of_lt 2 _ (show 0 < 2 * 3 by norm_num)]
   rfl
 
 /-- The arm chosen is a measurable function of the history. -/
 example : Measurable (etcArm 2 : History 3 7 → Fin 3) := measurable_etcArm 2 7
+
+/-- So the set of histories of two rounds after which `etcArm 1` chooses arm `0` is measurable. -/
+example : MeasurableSet ((etcArm 1 : History 2 2 → Fin 2) ⁻¹' {0}) :=
+  measurable_etcArm 1 2 (measurableSet_singleton 0)
 
 end Exploration
 
@@ -83,6 +99,12 @@ theorem pullCount_etcTwoRounds (i : Fin 2) : pullCount i etcTwoRounds = 1 := by
 
 theorem rewardSum_etcTwoRounds (i : Fin 2) : rewardSum i etcTwoRounds = if i = 1 then 5 else 0 := by
   fin_cases i <;> simp [rewardSum, Fin.sum_univ_two, etcTwoRounds]
+
+/-- After it, explore-then-commit with `m = 2` is still exploring (`2 < 2 · 2`) and plays arm
+`(2 + 1) mod 2 = 1`. -/
+example : etcArm 2 etcTwoRounds = 1 := by
+  rw [etcArm_of_lt 2 etcTwoRounds (by norm_num)]
+  decide
 
 /-- After it, explore-then-commit with `m = 1` compares the means `0` and `5` of the first two
 rounds and chooses arm `1`, although arm `0` received `100` in the third round. -/
@@ -180,6 +202,71 @@ example (n : ℕ) : pullCount 0 (detRun (fun _ h ↦ etcArm 1 h) onePays n) ≤ 
 example (x : ℕ → Fin 3 → ℝ) (i : Fin 3) :
     pullCount i (detRun (fun _ h ↦ etcArm 2 h) x 5) ≤ 2 :=
   pullCount_detRun_etcArm_le_of_le 2 x i (by norm_num)
+
+/-- With `m = 2`, the first three rounds of the run on `onePays` play the arms `1, 0, 1`: arm `1`
+twice. -/
+example : pullCount 1 (detRun (fun _ h ↦ etcArm 2 h) onePays 3) = 2 := by
+  rw [pullCount_detRun_etcArm_of_le 2 onePays 1 3 (by norm_num), Finset.sum_range_succ,
+    Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero]
+  decide
+
+/-- The stacks on which every entry of arm `j` of three arms is `j`. -/
+noncomputable def etcArmIndex : ℕ → Fin 3 → ℝ := fun _ j ↦ j
+
+/-- With `m = 2`, the first five rounds of the run on `etcArmIndex` play arm `1` at most twice. -/
+example : pullCount 1 (detRun (fun _ h ↦ etcArm 2 h) etcArmIndex 5) ≤ 2 :=
+  pullCount_detRun_etcArm_le_of_le 2 etcArmIndex 1 (by norm_num)
+
+/-- The bound is attained: those five rounds play the arms `1, 2, 0, 1, 2`. -/
+example : pullCount 1 (detRun (fun _ h ↦ etcArm 2 h) etcArmIndex 5) = 2 := by
+  rw [pullCount_detRun_etcArm_of_le 2 etcArmIndex 1 5 (by norm_num), Finset.sum_range_succ,
+    Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+    Finset.sum_range_zero]
+  decide
+
+/-- The stacks of two arms whose first entries are `1` for arm `0` and `0` for arm `1`, and whose
+later entries are `0` for arm `0` and `5` for arm `1`. -/
+noncomputable def etcFirstEntries : ℕ → Fin 2 → ℝ :=
+  fun s j ↦ if s = 0 then (if j = 0 then 1 else 0) else (if j = 1 then 5 else 0)
+
+/-- With `m = 1`, the means of the first entries are `1` for arm `0` and `0` for arm `1`: arm `0`
+is the least maximizer. -/
+theorem argmax_etcFirstEntries :
+    ((List.finRange 2).argmax fun j ↦ empMean (fun s ↦ etcFirstEntries s j) 1).getD 0 = 0 :=
+  getD_argmax_finRange_eq_of _ 0 (fun a ↦ by fin_cases a <;> simp [empMean, etcFirstEntries])
+    (fun a _ ↦ Fin.zero_le a)
+
+/-- The first two rounds of the run with `m = 1` play each arm once. -/
+example : pullCount 0 (detRun (fun _ h ↦ etcArm 1 h) etcFirstEntries (1 * 2)) = 1 :=
+  pullCount_detRun_etcArm_mul 1 etcFirstEntries 0
+
+/-- After them the run commits to arm `0`, although every later entry of arm `1` is `5`. -/
+theorem etcArm_etcFirstEntries (t : ℕ) (ht : 2 ≤ t) :
+    etcArm 1 (detRun (fun _ h ↦ etcArm 1 h) etcFirstEntries t) = 0 := by
+  rw [etcArm_detRun_of_mul_le 1 etcFirstEntries (show 1 * 2 ≤ t by omega), argmax_etcFirstEntries]
+
+/-- The committed arm `0` has the larger mean of first entries. -/
+example : empMean (fun s ↦ etcFirstEntries s 1) 1 ≤ empMean (fun s ↦ etcFirstEntries s 0) 1 :=
+  empMean_le_of_etcArm_detRun_eq (m := 1) (x := etcFirstEntries) (t := 2) (by norm_num)
+    (etcArm_etcFirstEntries 2 le_rfl) 1
+
+/-- In `10` rounds the run plays arm `0` `1 + (10 - 2) = 9` times. -/
+example : pullCount 0 (detRun (fun _ h ↦ etcArm 1 h) etcFirstEntries 10) = 9 := by
+  rw [pullCount_detRun_etcArm 1 etcFirstEntries 0 (by norm_num), argmax_etcFirstEntries]
+  decide
+
+/-- And arm `1` once. -/
+example : pullCount 1 (detRun (fun _ h ↦ etcArm 1 h) etcFirstEntries 10) = 1 := by
+  rw [pullCount_detRun_etcArm 1 etcFirstEntries 1 (by norm_num), argmax_etcFirstEntries]
+  decide
+
+/-- The pull-count bound with `i = 0` and `a = 1`, whose mean is at most that of arm `0`: at most
+`1 + (10 - 2) = 9` plays of arm `0` in `10` rounds, attained above. -/
+example : pullCount 0 (detRun (fun _ h ↦ etcArm 1 h) etcFirstEntries 10) ≤ 9 := by
+  have h := pullCount_detRun_etcArm_le 1 etcFirstEntries 10 0 1
+  have hle : empMean (fun s ↦ etcFirstEntries s 1) 1 ≤ empMean (fun s ↦ etcFirstEntries s 0) 1 := by
+    simp [empMean, etcFirstEntries]
+  simpa [hle] using h
 
 /-- On constant stacks all the means tie: with `3` arms and `m = 2`, the run commits to arm `0`,
 which it plays `2 + (10 - 6) = 6` times in `10` rounds, and each other arm twice. -/
