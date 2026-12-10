@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DisjointSubsetSumLevelsErdosProblem874Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ea6e7985c5b3e682b683a9a3d7ceb90f9a61ea5aff74ce9ce7c9a397b4cee99d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "98551337b5ebf06a30530fa7f296802bbf9a4ebb894fd86b79da546a1bb8642a"}
-  ]
-}
