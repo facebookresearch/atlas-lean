@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/BoundaryFixingHomeomorphismsOrderableKourovka17Problem20.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ac7659e6b3e9b641999cc86d7a01899cfe2ef010949fd51fd5c7234aee8a8033", "rationale": "Moved from WantedExt/GroupTheory/BoundaryFixingHomeomorphismsOrderableKourovka17Problem20Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstring of discBoundaryFixingHomeomorphismsRightOrderable_refuted a neutral bold title naming the statement."}
-  ]
-}

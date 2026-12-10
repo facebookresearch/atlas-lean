@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/RandomSimplexVolumeMonotonicityOWR15215Problem006Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "042af4aabde30aac061912bb12d1230d7955eee5bc96059e09efbb926c440701", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0af7bc49a61cc489a6a6aa359c37bc7ed5c6615ae98e8f7bf26821a33343b165"}
-  ]
-}
