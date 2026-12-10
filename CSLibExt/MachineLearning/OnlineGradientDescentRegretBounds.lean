@@ -24,14 +24,16 @@ Projected online gradient descent, with the iterates `ogdIterVarying` of
 `OnlineGradientDescentAnytime`, on a set `K` of diameter at most `D`, with subgradients of norm at
 most `G` on `K`. The projection only has to take values in `K` and to be nonexpansive towards the
 points of `K`, `‖proj y - z‖ ≤ ‖y - z‖` for `z ∈ K`, as a Pythagorean projection is; it need not be
-`1`-Lipschitz. At each round, the one-step inequality `ogd_descent_step` is applied to a
-`1`-Lipschitz map of rank one that agrees with the projection at the round's gradient step and fixes
-the comparator.
+`1`-Lipschitz. At each round, `ogd_descent_step` is applied to a nonexpansive affine map whose
+linear part has rank at most one. It agrees with the projection at the gradient step and fixes the
+comparator.
 
 ## Main results
 
-* `ogd_regret_diameter_gradient`: Zinkevich's regret bounds, `D² √T / 2 + (√T - 1/2) G²` for the
-  steps `1 / √(t + 1)` and `G D √T` for the constant step `D / (G √T)`.
+* `ogd_regret_diameter_gradient`: Zinkevich's Theorem 1 gives the inverse-square-root schedule
+  bound in its original setting. Here the same bound holds for the more general projection;
+  balancing the fixed-step estimate also gives $GD\sqrt{T}$ for $\eta=D/(G\sqrt{T})$ when
+  $D,G>0$.
 * `ogd_dynamic_regret_path_length`: the dynamic regret against comparators in `K` whose path length
   is at most `L`: for a fixed step `η`, at most `(D² + 2 D L) / (2 η) + T η G² / 2` and at most
   Zinkevich's `7 D² / (4 η) + L D / η + T η G² / 2`; for `L ≥ 1` and the step `c √(L / T)`, at
@@ -69,7 +71,7 @@ theorem ogdIterVarying_mem {K : Set E} {proj : E → E} (hprojK : ∀ y, proj y 
       exact hprojK _
 
 -- The one-step inequality for a map `proj` that is only nonexpansive towards the points of `K`:
--- `ogd_descent_step` applies to the `1`-Lipschitz map of rank one
+-- `ogd_descent_step` applies to the following nonexpansive affine map of linear rank at most one:
 -- `z ↦ u + (⟪z - u, y - u⟫ / ‖y - u‖²) • (proj y - u)`, which fixes `u` and agrees with `proj`
 -- at `y = x - η • gt`.
 theorem descent_step_of_nonexpansive {K : Set E} {proj : E → E}
@@ -250,29 +252,25 @@ theorem sum_one_div_sqrt_le {T : ℕ} (hT : 1 ≤ T) :
 
 /-! ### Regret bounds -/
 
-/-- **Zinkevich's regret bound for projected online gradient descent.** Let `K` be a set of
-diameter at most `D` in a real inner product space (`‖x - y‖ ≤ D` for `x, y ∈ K`), let `proj`
-take values in `K` with `‖proj y - z‖ ≤ ‖y - z‖` for every `y` and every `z ∈ K`, and let the
-losses `f t` and the maps `g t` satisfy `f t x + ⟪g t x, y - x⟫ ≤ f t y` and `‖g t x‖ ≤ G` for
-`x, y ∈ K`. Projected online gradient descent with steps `η t > 0` starts at `x 0 = x0 ∈ K` and
-plays `x (t + 1) = proj (x t - η t • g t (x t))` (`ogdIterVarying`). For every comparator `u ∈ K`
-and every `T ≥ 1`:
+/-- **Zinkevich's regret bound for projected online gradient descent.**
+Let $K$ be a subset of a real inner product space $E$ with diameter at most $D$.
+Let $Q:E\to K$ satisfy $\|Q(y)-z\|\le\|y-z\|$ for every $y\in E$ and $z\in K$.
+For every round $t$ and all $x,y\in K$, suppose the loss $f_t$ and map $g_t$ satisfy
+$f_t(x)+\langle g_t(x),y-x\rangle\le f_t(y)$ and $\|g_t(x)\|\le G$.
+From $x_0\in K$, use the iterates `ogdIterVarying`, given by
+$x_{t+1}=Q(x_t-\eta_t g_t(x_t))$ for $t=0,1,\ldots$.
+For any fixed $u\in K$ and integer $T\ge 1$, write $R_T(u)=\sum_{t=0}^{T-1}(f_t(x_t)-f_t(u))$.
 
-1. with the steps `η t = 1 / √(t + 1)`, the regret `∑_{t < T} (f t (x t) - f t u)` is at most
-   `D² √T / 2 + (√T - 1/2) G²`;
-2. if `D > 0` and `G > 0`, with the constant step `η t = D / (G √T)` the regret is at most
-   `G D √T`.
+1. With $\eta_t=1/\sqrt{t+1}$, one has $R_T(u)\le D^2\sqrt{T}/2+(\sqrt{T}-1/2)G^2$.
+2. If $D,G>0$, the constant step $\eta=D/(G\sqrt{T})$ gives $R_T(u)\le GD\sqrt{T}$.
 
-Rounds are numbered from `t = 0`. Neither the convexity of the losses nor that of `K` is used.
+Source's version: Theorem 1 gives the first bound in Euclidean space, with rounds starting at
+one and $\eta_t=t^{-1/2}$. It uses the Euclidean projection onto a nonempty closed bounded convex
+set and differentiable convex costs. The second bound is derived here by balancing the fixed-step
+estimate.
 
-Source's version: Theorem 1 states item 1 with the rounds numbered from `1` and the steps
-`t^(-1/2)`, for a nonempty, closed, bounded and convex feasible set in `ℝⁿ`, its Euclidean
-projection and differentiable convex costs. Item 2, the constant step that balances the two terms
-of the same analysis, is derived here.
-
-Source: M. Zinkevich, "Online Convex Programming and Generalized Infinitesimal Gradient Ascent",
-Proceedings of the Twentieth International Conference on Machine Learning (ICML), 2003, Section 2,
-Algorithm 1 and Theorem 1 (the author's copy of the proceedings paper, the version read). -/
+Source: M. Zinkevich, “Online Convex Programming and Generalized Infinitesimal Gradient Ascent”,
+ICML 2003, Section 2, Algorithm 1 and Theorem 1 (author's copy of the proceedings paper). -/
 theorem ogd_regret_diameter_gradient {K : Set E} {proj : E → E} (hprojK : ∀ y, proj y ∈ K)
     (hproj : ∀ y, ∀ z ∈ K, ‖proj y - z‖ ≤ ‖y - z‖) {D G : ℝ}
     (hD : ∀ x ∈ K, ∀ y ∈ K, ‖x - y‖ ≤ D) {f : ℕ → E → ℝ} {g : ℕ → E → E}
@@ -325,37 +323,33 @@ theorem ogd_regret_diameter_gradient {K : Set E} {proj : E → E} (hprojK : ∀ 
       ring
     linarith
 
-/-- **Dynamic regret of online gradient descent in terms of comparator path length.** In the
-setting of `ogd_regret_diameter_gradient` (`K` of diameter at most `D`, `proj` with values in `K`
-and `‖proj y - z‖ ≤ ‖y - z‖` for `z ∈ K`, `f t x + ⟪g t x, y - x⟫ ≤ f t y` and `‖g t x‖ ≤ G` for
-`x, y ∈ K`, and the iterates `x t` of projected online gradient descent from `x0 ∈ K`), let
-`u 0, u 1, …` be comparators in `K`, let `T ≥ 1`, and let the path length
-`∑_{t < T - 1} ‖u (t + 1) - u t‖` be at most `L`. The dynamic regret is
-`∑_{t < T} (f t (x t) - f t (u t))`.
+/-- **Dynamic regret of online gradient descent in terms of comparator path length.**
+Let $K$ be a subset of a real inner product space $E$ with diameter at most $D$.
+Let $Q:E\to K$ satisfy $\|Q(y)-z\|\le\|y-z\|$ for every $y\in E$ and $z\in K$.
+For each round $t$ and all $x,y\in K$, suppose the loss $f_t$ and map $g_t$ satisfy
+$f_t(x)+\langle g_t(x),y-x\rangle\le f_t(y)$ and $\|g_t(x)\|\le G$.
+Use `ogdIterVarying` from $x_0\in K$, so $x_{t+1}=Q(x_t-\eta_t g_t(x_t))$ for $t=0,1,\ldots$.
+Fix an integer $T\ge1$ and a comparator sequence $(u_t)$ in $K$.
+Suppose its path length $P_T=\sum_{0\le t<T-1}\|u_{t+1}-u_t\|$ is at most $L$.
+Write $R_T=\sum_{t=0}^{T-1}(f_t(x_t)-f_t(u_t))$ for dynamic regret with the specified steps.
 
-1. With a fixed step `η > 0`, the dynamic regret is at most `(D² + 2 D L) / (2 η) + T η G² / 2`,
-   and hence at most `7 D² / (4 η) + L D / η + T η G² / 2`.
-2. If `L ≥ 1`, then for every `c > 0` the step `η = c √(L / T)` gives a dynamic regret of at most
-   `((D² + 2 D) / (2 c) + c G² / 2) √(T L)`, a constant times `√(T L)` for fixed `D`, `G` and
-   `c`. This applies to `L = P_T + 1`, where `P_T` is the path length.
-3. If `D > 0` and `G > 0`: the constant step `η = D / (G √T)` gives at most `G (D + L) √T`, the
-   step `η = √(D² + 2 D L) / (G √T)` at most `G √(T (D² + 2 D L))`, and the steps
-   `η t = D / (G √(t + 1))` at most `(3/2 D + L) G √T`.
+1. For a constant step $\eta>0$, one has $R_T\le(D^2+2DL)/(2\eta)+T\eta G^2/2$, and hence
+   $R_T\le7D^2/(4\eta)+LD/\eta+T\eta G^2/2$.
+2. If $L\ge1$, for every $c>0$ the step $\eta=c\sqrt{L/T}$ gives
+   $R_T\le((D^2+2D)/(2c)+cG^2/2)\sqrt{TL}$. In particular one may use $L=P_T+1$.
+3. Suppose $D,G>0$. The constant step $\eta=D/(G\sqrt{T})$ gives $R_T\le G(D+L)\sqrt{T}$.
+   The constant step $\eta=\sqrt{D^2+2DL}/(G\sqrt{T})$ gives $R_T\le G\sqrt{T(D^2+2DL)}$.
+   The varying steps $\eta_t=D/(G\sqrt{t+1})$ give $R_T\le(3D/2+L)G\sqrt{T}$.
 
-Rounds are numbered from `t = 0`. Neither the convexity of the losses nor that of `K` is used.
+Source's version: Zinkevich's Theorem 2 gives the second inequality of item 1 for Euclidean
+projection onto a nonempty closed bounded convex set and differentiable convex costs. The sharper
+first inequality and the displayed constants for the tuned steps are derived here.
 
-Source's version: Theorem 2 of Zinkevich states the second bound of item 1, for a fixed step, as a
-bound on the dynamic regret against every comparator sequence of path length at most `L`, for a
-nonempty, closed, bounded and convex feasible set in `ℝⁿ`, its Euclidean projection and
-differentiable convex costs. Theorem 10.1 of Hazan states item 2 as `O(√(T P))` for a step
-`η ≈ √(P / T)`, where `P` is the path length plus one. The first bound of item 1 and the constants
-of item 3 are derived here.
+Source: M. Zinkevich, “Online Convex Programming and Generalized Infinitesimal Gradient Ascent”,
+ICML 2003, Definitions 6–7 and Theorem 2 (author's copy of the proceedings paper).
 
-Source: M. Zinkevich, "Online Convex Programming and Generalized Infinitesimal Gradient Ascent",
-Proceedings of the Twentieth International Conference on Machine Learning (ICML), 2003,
-Definitions 6 and 7 and Theorem 2 (the author's copy of the proceedings paper, the version read);
-E. Hazan, *Introduction to Online Convex Optimization*, 2nd edition, MIT Press, 2022; numbering of
-arXiv:1909.05207v3 (the version read): Section 10.1 and Theorem 10.1. -/
+Source: E. Hazan, *Introduction to Online Convex Optimization*, 2nd ed., MIT Press, 2022;
+arXiv:1909.05207v3, §10.1, Theorem 10.1, for the dynamic-regret rate in its setting. -/
 theorem ogd_dynamic_regret_path_length {K : Set E} {proj : E → E} (hprojK : ∀ y, proj y ∈ K)
     (hproj : ∀ y, ∀ z ∈ K, ‖proj y - z‖ ≤ ‖y - z‖) {D G : ℝ}
     (hD : ∀ x ∈ K, ∀ y ∈ K, ‖x - y‖ ≤ D) {f : ℕ → E → ℝ} {g : ℕ → E → E}
