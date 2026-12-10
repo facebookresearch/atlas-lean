@@ -24,25 +24,25 @@ namespace WantedExt.Physics
 
 namespace FluxoidQuantization
 
-public def square : Set (ℝ × ℝ) := Icc 0 1 ×ˢ Icc 0 1
+@[expose] public def square : Set (ℝ × ℝ) := Icc 0 1 ×ˢ Icc 0 1
 
-public def edge (j : Fin 4) (s : ℝ) : ℝ × ℝ :=
+@[expose] public def edge (j : Fin 4) (s : ℝ) : ℝ × ℝ :=
   ![(s, 0), (1, s), (1 - s, 1), (0, 1 - s)] j
 
-public noncomputable def curl (A : (Fin 3 → ℝ) → Fin 3 → ℝ)
+@[expose] public noncomputable def curl (A : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![(fderiv ℝ A x (Pi.single 1 1)) 2 - (fderiv ℝ A x (Pi.single 2 1)) 1,
     (fderiv ℝ A x (Pi.single 2 1)) 0 - (fderiv ℝ A x (Pi.single 0 1)) 2,
     (fderiv ℝ A x (Pi.single 0 1)) 1 - (fderiv ℝ A x (Pi.single 1 1)) 0]
 
-public noncomputable def surfaceFlux (A : (Fin 3 → ℝ) → Fin 3 → ℝ)
+@[expose] public noncomputable def surfaceFlux (A : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (N : ℕ) (r : Fin N → ℝ × ℝ → Fin 3 → ℝ) : ℝ :=
   ∑ i, ∫ p in square,
     curl A (r i p) ⬝ᵥ
       (fderivWithin ℝ (r i) square p (1, 0) ⨯₃
         fderivWithin ℝ (r i) square p (0, 1))
 
-public def Spans (γ : ℝ → Fin 3 → ℝ) (V : Set (Fin 3 → ℝ))
+@[expose] public def Spans (γ : ℝ → Fin 3 → ℝ) (V : Set (Fin 3 → ℝ))
     (N : ℕ) (r : Fin N → ℝ × ℝ → Fin 3 → ℝ) : Prop :=
   (∀ i, ContDiffOn ℝ 2 (r i) square ∧ MapsTo (r i) square V) ∧
   InjOn γ (Ico 0 1) ∧
