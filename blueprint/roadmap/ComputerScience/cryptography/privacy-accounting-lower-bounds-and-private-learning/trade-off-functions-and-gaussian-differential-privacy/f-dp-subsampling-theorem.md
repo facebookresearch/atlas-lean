@@ -19,7 +19,9 @@ The tempting direct argument, that each neighbouring pair of subsampled outputs 
 ## Proof depends on
 
 - [Primal–dual conversion between f-DP and families of approximate DP guarantees](f-dp-primal-dual-conversion.md)
-- [Tight privacy amplification by subsampling](../shuffle-model-and-privacy-amplification/privacy-amplification-by-subsampling.md)
+- [Privacy amplification by Poisson subsampling](../shuffle-model-and-privacy-amplification/privacy-amplification-by-poisson-subsampling.md)
+- [Amplification by sampling without replacement](../shuffle-model-and-privacy-amplification/amplification-by-sampling-without-replacement.md)
+- [Tightness of amplification by subsampling](../shuffle-model-and-privacy-amplification/tightness-of-amplification-by-subsampling.md)
 
 ## Sources
 

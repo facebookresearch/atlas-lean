@@ -19,7 +19,9 @@ Track the log moment generating function of the privacy loss, $\alpha_M(\lambda)
 ## Proof depends on
 
 - [Conversion from zCDP to approximate differential privacy](../zero-concentrated-differential-privacy/zcdp-to-approximate-dp.md)
-- [Tight privacy amplification by subsampling](../shuffle-model-and-privacy-amplification/privacy-amplification-by-subsampling.md)
+- [Privacy amplification by Poisson subsampling](../shuffle-model-and-privacy-amplification/privacy-amplification-by-poisson-subsampling.md)
+- [Amplification by sampling without replacement](../shuffle-model-and-privacy-amplification/amplification-by-sampling-without-replacement.md)
+- [Tightness of amplification by subsampling](../shuffle-model-and-privacy-amplification/tightness-of-amplification-by-subsampling.md)
 
 ## Sources
 
