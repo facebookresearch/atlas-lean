@@ -1,4 +1,4 @@
-# A zero product and a unit sum force idempotence
+# Elements with zero product and sum one are idempotent
 
 Suppose $R$ is an associative semiring with identity, not necessarily commutative. If $a,b\in R$ satisfy $ab=0$ and $a+b=1$, then $a^2=a$ and $b^2=b$. There is no separate hypothesis on $ba$.
 
