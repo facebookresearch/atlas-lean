@@ -1,3 +1,3 @@
 # Environment
 
-The correlated environmental process `E = Γᵀ B`.
+The correlated environmental process $E = \Gamma^{\top} B$.
