@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/RangeTree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "38a0617d7a68eabf1f8c920b44a3503a8af108f4737b373c4fd43bfd1ec34d30", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proof refactor — prove RangeTree build facts by functional induction (quality pass); no statement or docstring changes.", "upstream_sha256": "aad369293050688d0647a3a3af8ffe2b9428a605544f4141f91c05143a106e59"}
+  ]
+}
