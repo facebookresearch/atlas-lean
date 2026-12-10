@@ -25,7 +25,7 @@ namespace Cslib.Complexity.TQBF.Poly
 
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.StreamScan Computability
-open Cslib.Complexity.InteractiveProofs (ipDec3 ipDec3_encode isPolyTime_ipDec3)
+open Cslib.Complexity.PolynomialEncoding (isPolyTime_unframeBits)
 
 variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
 
@@ -60,9 +60,9 @@ theorem PolyRep.loopC {step : β → β} (hs : PolyRep step) (μ : β → ℕ) (
 theorem polyRep_ofBits {h : α → ℕ} {g : α → List Bool} (hg : PolyRep g)
     (he : ∀ a, g a = encodeNat (h a)) : PolyRep h := by
   obtain ⟨G, hG, eG⟩ := hg
-  refine ⟨fun s => ipDec3 (G s), hG.comp isPolyTime_ipDec3, fun a => ?_⟩
-  change ipDec3 (G (bitEncode a)) = encodeNat (h a)
-  rw [eG, ipDec3_encode, he]
+  refine ⟨fun s => unframeBits (G s), hG.comp isPolyTime_unframeBits, fun a => ?_⟩
+  change unframeBits (G (bitEncode a)) = encodeNat (h a)
+  rw [eG, unframeBits_encode, he]
 
 theorem length_encode_bool (b : Bool) : (bitEncode b).length = 1 := rfl
 

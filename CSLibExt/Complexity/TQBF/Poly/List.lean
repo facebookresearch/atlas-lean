@@ -32,7 +32,7 @@ variable {α β γ E A : Type} [BitstringEncoding α] [BitstringEncoding β] [Bi
 theorem encode_nil' : bitEncode ([] : List α) = [] := rfl
 
 theorem length_le_encode (l : List α) : l.length ≤ (bitEncode l).length :=
-  Cslib.Complexity.InteractiveProofs.length_le_encode_list l
+  Cslib.Complexity.PolynomialEncoding.length_le_encode_list l
 
 theorem length_encode_drop_le (l : List α) (i : ℕ) :
     (bitEncode (l.drop i)).length ≤ (bitEncode l).length := by

@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.TQBF.Poly.Iterate
-public import CSLibExt.Complexity.InteractiveProofs.BasicPolyTime
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.Combinators
+public import CSLibExt.Complexity.KeyTheorems.PHCollapse
 public import CSLibExt.Computability.Complexity.MapFirst
 public import Mathlib.Tactic.FunProp
 
@@ -34,10 +35,14 @@ namespace Cslib.Complexity.TQBF.Poly
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-open Cslib.Complexity.InteractiveProofs (ipDec3 ipDec3_encode isPolyTime_ipDec3)
+open Cslib.Complexity.PolynomialEncoding (isPolyTime_unframeBits)
 
 /-- Raw bit strings. -/
 abbrev Bits := List Bool
+
+theorem isPolyTime_of_eq' {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+    {f g : α → β} (hf : IsPolyTime f) (h : ∀ a, f a = g a) : IsPolyTime g := by
+  rwa [show g = f from (funext h).symm]
 
 /-- **Polynomial-time computation through raw encodings.** A map $h : \alpha \to \beta$ between
 types with canonical bitstring encodings $e$ is computed through raw encodings when there is a
@@ -100,10 +105,10 @@ theorem polyRep_snd {f : α → β × γ} (hf : PolyRep f) : PolyRep (fun a => (
 
 /-- A polynomial-time map out of raw bit strings is computed through raw encodings. -/
 theorem polyRep_of_isPolyTime_bits {g : Bits → β} (hg : IsPolyTime g) : PolyRep g :=
-  ⟨fun s => bitEncode (g (ipDec3 s)), (isPolyTime_ipDec3.comp hg).comp polyEncode,
+  ⟨fun s => bitEncode (g (unframeBits s)), (isPolyTime_unframeBits.comp hg).comp polyEncode,
     fun s => by
-      change bitEncode (g (ipDec3 (bitEncode s))) = _
-      rw [ipDec3_encode]⟩
+      change bitEncode (g (unframeBits (bitEncode s))) = _
+      rw [unframeBits_encode]⟩
 
 theorem polyRep_of_eq {f g : α → β} (hf : PolyRep f) (h : ∀ a, f a = g a) : PolyRep g := by
   rwa [show g = f from (funext h).symm]
@@ -152,10 +157,10 @@ def clampStep (F : Bits → Bits) (p : Bits × Bits) : Bits × Bits :=
 
 theorem isPolyTime_clampStep {F : Bits → Bits} (hF : IsPolyTime F) :
     IsPolyTime (clampStep F) := by
-  let fa : Bits → Bits := fun r => ipDec3 (field true false r)
-  let fb : Bits → Bits := fun r => ipDec3 (field false true r)
-  have ha : IsPolyTime fa := (polyField true false).comp isPolyTime_ipDec3
-  have hb : IsPolyTime fb := (polyField false true).comp isPolyTime_ipDec3
+  let fa : Bits → Bits := fun r => unframeBits (field true false r)
+  let fb : Bits → Bits := fun r => unframeBits (field false true r)
+  have ha : IsPolyTime fa := (polyField true false).comp isPolyTime_unframeBits
+  have hb : IsPolyTime fb := (polyField false true).comp isPolyTime_unframeBits
   let z : Bits → Bits := fun s => s.map fun _ => false
   have hz : IsPolyTime z := by
     let step (_ : Unit) (_ : Bool) : Unit × Bits := ((), [false])
@@ -169,20 +174,20 @@ theorem isPolyTime_clampStep {F : Bits → Bits} (hF : IsPolyTime F) :
         rfl
     exact e ▸ polyScan step (fun _ => []) ()
   have hn : IsPolyTime (fun r => List.replicate (fa r).length false) :=
-    Cslib.Complexity.InteractiveProofs.isPolyTime_of_eq (ha.comp hz)
+    isPolyTime_of_eq' (ha.comp hz)
       (fun r => by simp [z, List.map_const'])
   have hG : IsPolyTime (fun r => (fa r, (F (fb r)).take (fa r).length)) :=
-    Cslib.Complexity.InteractiveProofs.isPolyTime_pair ha
-      (Cslib.Complexity.InteractiveProofs.isPolyTime_take_replicate (hb.comp hF) hn)
+    Cslib.Complexity.PolynomialEncoding.isPolyTime_pair ha
+      (Cslib.Complexity.PolynomialEncoding.isPolyTime_take_replicate (hb.comp hF) hn)
   refine polyFromRaw hG (fun p => ?_)
   rcases p with ⟨a, b⟩
-  change (ipDec3 (field true false (delimit (bitEncode a) ++ bitEncode b)),
-    (F (ipDec3 (field false true (delimit (bitEncode a) ++ bitEncode b)))).take
-      (ipDec3 (field true false (delimit (bitEncode a) ++ bitEncode b))).length) = _
-  simp [field_delimit, ipDec3_encode, clampStep]
+  change (unframeBits (field true false (delimit (bitEncode a) ++ bitEncode b)),
+    (F (unframeBits (field false true (delimit (bitEncode a) ++ bitEncode b)))).take
+      (unframeBits (field true false (delimit (bitEncode a) ++ bitEncode b))).length) = _
+  simp [field_delimit, unframeBits_encode, clampStep]
 
 theorem length_encode_bits' (x : Bits) : (bitEncode x).length = 3 * x.length :=
-  Cslib.Complexity.InteractiveProofs.length_encode_bits x
+  Cslib.Complexity.PolynomialEncoding.length_encode_bits x
 
 theorem length_encode_prod (a : β) (b : γ) :
     (bitEncode (a, b)).length = 2 * (bitEncode a).length + 1 + (bitEncode b).length := by
@@ -225,8 +230,8 @@ theorem PolyRep.loop {step : β → β} (hs : PolyRep step) (μ : β → ℕ) (q
         Polynomial.eval_ofNat, Polynomial.eval_X]
       omega)
   have hR : IsPolyTime R :=
-    ((Cslib.Complexity.InteractiveProofs.isPolyTime_pair hpad isPolyTime_id').comp hit).comp
-      (Cslib.Complexity.InteractiveProofs.isPolyTime_prod_snd)
+    ((Cslib.Complexity.PolynomialEncoding.isPolyTime_pair hpad isPolyTime_id').comp hit).comp
+      (Cslib.Complexity.PolynomialEncoding.isPolyTime_prod_snd)
   refine ⟨R, hR, fun b => ?_⟩
   have hstab : ∀ n, μ b ≤ n → step^[n] b = step^[μ b] b :=
     fun n hn => iterate_stable μ hfix hdec b hn
