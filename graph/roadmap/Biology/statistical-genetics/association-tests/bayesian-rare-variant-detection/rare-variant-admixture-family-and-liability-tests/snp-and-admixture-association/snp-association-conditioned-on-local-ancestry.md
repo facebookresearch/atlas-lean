@@ -16,15 +16,21 @@ L(R, p_A, p_E) = {} & \prod_{Y} p_{A,Y}^{2RR_{AA,Y}+RV_{AA,Y}}\,(1-p_{A,Y})^{2VV
 \end{aligned}
 $$
 
-with $Y$ ranging over $\{0, 1\}$. An $AA$ or $EE$ individual contributes both of its alleles to the frequency of its single ancestry, and a heterozygote ($RV$) with local ancestry $AE$, whose phase is not known, is credited with half a reference allele and half a variant allele on each ancestry, that is, with the factor $\bigl[p_{A,Y}(1-p_{A,Y})\,p_{E,Y}(1-p_{E,Y})\bigr]^{1/2}$ rather than the phase sum $p_{A,Y}(1-p_{E,Y}) + (1-p_{A,Y})\,p_{E,Y}$. Conditioning on $X$ means the frequency used for each chromosome is the one of its own ancestry, so stratification by ancestry — both global and local — cannot create a spurious allele-frequency difference between cases and controls.
+with $Y$ ranging over $\{0, 1\}$. An $AA$ or $EE$ individual contributes both of its alleles to the frequency of its single ancestry, and a heterozygote ($RV$) with local ancestry $AE$, whose phase is not known, is credited with half a reference allele and half a variant allele on each ancestry, that is, with the factor $\bigl[p_{A,Y}(1-p_{A,Y})\,p_{E,Y}(1-p_{E,Y})\bigr]^{1/2}$ rather than the phase sum $p_{A,Y}(1-p_{E,Y}) + (1-p_{A,Y})\,p_{E,Y}$. Conditioning on $X$ means the frequency used for each chromosome is the one of its own ancestry.
 
 The statistic is the likelihood-ratio test of $R = 1$ against $R \neq 1$, with $p_A, p_E$ profiled out as nuisance parameters,
 
-$$\chi^2_{\mathrm{SNP1}} = 2 \log \frac{\max_{R, p_A, p_E} L(R, p_A, p_E)}{\max_{p_A, p_E} L(1, p_A, p_E)} \;\sim\; \chi^2_1 \text{ under } R = 1 .$$
+$$\chi^2_{\mathrm{SNP1}} = 2 \log \frac{\sup_{R > 0,\; p_A, p_E \in [0,1]} L(R, p_A, p_E)}{\sup_{p_A, p_E \in [0,1]} L(1, p_A, p_E)} .$$
 
-Three parameters are maximized; because a one-dimensional section of the log likelihood in the odds ratio can be very steep, coordinatewise optimization with a one-dimensional search, falling back on bisection, is used in practice.
+The suprema are not always attained: if there is at least one case, no case carries a variant allele and the controls do, the likelihood increases with $R$.
 
-This score is the admixed-population analogue of an association test run inside a single ancestral population: it uses only the fine-scale correlation between the candidate SNP and the causal variant, and discards the information carried by the ancestry of the surrounding chromosomal segment.
+## Remarks
+
+The source's claims beyond the statement above. The score is "A χ2(1dof) likelihood ratio test that compares the null hypothesis of case-control odds ratio R = 1 with the alternate hypothesis of R ≠1, where R is assumed to be the same across populations, while the allele frequencies are treated as nuisance parameters" (Methods, "SNP1: SNP association conditioned on local ancestry").
+
+"The number of parameters optimized in the likelihoods is 3 for the SNP1 score […] For the SNP1, MIX and HET scores, Brent's algorithm was used […] The maximization is performed in one dimension over each parameter in turn, repeating for each parameter until the algorithm converges. In rare instances, extreme variation in the slope of the log likelihood as a function of odds ratio can cause the algorithm to not converge; in this situations a simple binary search is used." (Methods, "Optimization algorithm for association statistics for case-control phenotypes")
+
+"The SNP1 score, which is conditioned on local ancestry, is analogous to disease mapping in Europeans or Africans (see Text S1)" (Results, "Simulations of case-control phenotypes"), and "The SNP1 score is analogous to disease mapping in European or African populations, because it is conditioned on local ancestry." (Text S1).
 
 ## Expansion
 
