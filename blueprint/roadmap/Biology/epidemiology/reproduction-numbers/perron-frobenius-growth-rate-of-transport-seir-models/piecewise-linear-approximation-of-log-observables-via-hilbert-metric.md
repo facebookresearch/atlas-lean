@@ -30,7 +30,9 @@ These are the main theorem and its remarks in the source's Hilbert-geometry sect
 
 ## Depends on
 
-- [Universal log-rate of epidemic observables in a transport PDE SEIR model](universal-log-rate-of-epidemic-observables-in-a-transport-seir-model.md)
+- [Unique Perron eigenpair of transport SEIR model](unique-perron-eigenpair-of-transport-seir-model.md)
+- [Comparison bound for transport SEIR semigroup](comparison-bound-for-transport-seir-semigroup.md)
+- [Universal log-rate of transport SEIR observables](universal-log-rate-of-transport-seir-observables.md)
 
 ## Sources
 
