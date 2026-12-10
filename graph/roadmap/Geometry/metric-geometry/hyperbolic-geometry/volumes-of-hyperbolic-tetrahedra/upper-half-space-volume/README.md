@@ -1,6 +1,6 @@
 # Volume in the upper half-space
 
-In the three-dimensional upper half-space, hyperbolic volume has density $z^{-3}$ with respect to Euclidean volume at height $z>0$. Rotations around the vertical axis and reflections in vertical planes preserve this measure.
+In the three-dimensional upper half-space, hyperbolic volume has density $z^{-3}$ with respect to Euclidean volume at height $z>0$. Rotations around the vertical axis and the reflection in the vertical plane $y=0$ preserve this measure.
 
 - [Hyperbolic Volume](hyperbolic-volume.md)
 - [Hyperbolic Volume apply](hyperbolic-volume-apply.md)
