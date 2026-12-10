@@ -20746,6 +20746,7 @@
   "MathlibExt/GroupTheory/QuasivarietyMaximalSubquasivarietiesKourovka14Problem25": {"to": "GroupTheory/varieties-and-equations", "title": "Quasivarieties of groups"},
   "MathlibExt/GroupTheory/QuotientGroup/Basic": {"to": "GroupTheory/abelian-groups", "title": "Quotients by subgroups containing a kernel"},
   "MathlibExt/GroupTheory/ReducedIncidenceAlgebraDomainKourovka13Problem29": {"to": "GroupTheory/permutation-groups/infinite-permutation-groups", "title": "Orbit algebras of permutation groups"},
+  "MathlibExt/GroupTheory/RelativelyFreeGroups": {"to": "GroupTheory/varieties-and-equations", "title": "Hall's verbal conjectures"},
   "MathlibExt/GroupTheory/RadicalHereditaryFormation": {"to": "GroupTheory/soluble-finite-groups/formations", "title": "Radical hereditary formations"},
   "MathlibExt/GroupTheory/RankAnalogueMaximalClassKourovka16Problem103": {"to": "GroupTheory/finite-p-groups", "title": "Coclass and rank of p-groups"},
   "MathlibExt/GroupTheory/RationalGroupSylowTwoKourovka16Problem36": {"to": "GroupTheory/characters-of-finite-groups", "title": "Rational groups"},

@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/HallVerbalFinitenessRelativelyFreeKourovka12Problem31Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5a0511f821acf64267ff1e9d0aec17c7fd623cb9d3d4f6e8dc664537f390ed51", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0c9f98bc52b1f55c92f560d0f83d66db3c71d33b570001bbafd464a6fcfb0adc"}
+    {"path": "WantedExt/GroupTheory/HallVerbalFinitenessRelativelyFreeKourovka12Problem31Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2634b930c829c1687457005ac1e0bf557b2f4ac15f6e6a0fd7c12a3fb92de07b", "rationale": "The definitions the other wanted entries use moved to MathlibExt/GroupTheory/RelativelyFreeGroups.lean, a proved library module, with the same names, statements and docstrings; this module now imports them from there.", "upstream_sha256": "0c9f98bc52b1f55c92f560d0f83d66db3c71d33b570001bbafd464a6fcfb0adc"}
   ]
 }
