@@ -31,6 +31,7 @@ and `0` but is not positive semidefinite.
 namespace MathlibExtTest.SylvesterCriterion
 
 open Matrix
+open scoped ComplexOrder
 
 /-- A symmetric `2 × 2` matrix is Hermitian. -/
 private theorem hermitian_of_symm_two {a b c : ℝ} :
@@ -160,6 +161,34 @@ example : (Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ)
       * 0).PosDef := by
     simpa using h1
   exact PosDef.fromBlocks (u := (0 : Matrix (Fin 1) (Fin 1) ℝ)) h1 isHermitian_one hS
+
+-- A genuinely complex Hermitian matrix with leading minors 1 and 1.
+example : (!![1, Complex.I; -Complex.I, 2] : Matrix (Fin 2) (Fin 2) ℂ).PosDef := by
+  have hH : (!![1, Complex.I; -Complex.I, 2] : Matrix (Fin 2) (Fin 2) ℂ).IsHermitian := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  refine hH.posDef_iff_leadingPrincipalMinors_pos.mpr fun k => ?_
+  fin_cases k
+  · rw [Matrix.det_fin_one]
+    change (0 : ℂ) < 1
+    exact zero_lt_one
+  · rw [leadingPrincipalSubmatrix_self, Matrix.det_fin_two]
+    change (0 : ℂ) < 1 * 2 - Complex.I * -Complex.I
+    simp
+
+-- With the same off-diagonal entries but a smaller second diagonal entry,
+-- the full determinant vanishes although the first leading minor is positive.
+example : ¬ (!![1, Complex.I; -Complex.I, 1] : Matrix (Fin 2) (Fin 2) ℂ).PosDef := by
+  intro h
+  have h₂ := h.isHermitian.posDef_iff_leadingPrincipalMinors_pos.mp h (Fin.last 1)
+  simp only [Fin.val_last] at h₂
+  rw [leadingPrincipalSubmatrix_self, Matrix.det_fin_two] at h₂
+  change (0 : ℂ) < 1 * 1 - Complex.I * -Complex.I at h₂
+  simp at h₂
+
+-- In dimension zero there are no leading minors of positive size.
+example (A : Matrix (Fin 0) (Fin 0) ℂ) (hA : A.IsHermitian) : A.PosDef :=
+  hA.posDef_iff_leadingPrincipalMinors_pos.mpr fun k => k.elim0
 
 #print axioms Matrix.posDef_iff_leadingPrincipalMinors_pos
 #print axioms Matrix.PosDef.fromBlocks
