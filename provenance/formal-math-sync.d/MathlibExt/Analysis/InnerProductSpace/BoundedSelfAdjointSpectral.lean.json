@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/InnerProductSpace/BoundedSelfAdjointSpectral.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a510808c23511ca9ab522150fc20feb64e4659ae57618108c65a794447837a1f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — use holderL for spectral multiplication operators (quality pass); no statement or docstring changes.", "upstream_sha256": "e3f522175e0289e793b39db5f7129646812a9cf32e5b5c136905fc95b7567dc5"}
+  ]
+}
