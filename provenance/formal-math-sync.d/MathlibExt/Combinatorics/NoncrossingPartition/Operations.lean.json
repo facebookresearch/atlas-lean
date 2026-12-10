@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/NoncrossingPartition/Operations.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "adb06730d55eb64c83b1b1e282a861bf9e6587fd38966e78041a6f2507ab835e", "rationale": "Metadata-only divergence: the attribution notice credits Tsutomu Okano (@toskua) with Meta Muse; the rest of the ported-with-permission notice is unchanged, and the body after it is byte-identical to upstream at the pin (upstream_sha256 unchanged). Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proof refactor — factor out blocks of the discrete and indiscrete partitions (quality pass); no statement or docstring changes.", "upstream_sha256": "4e3a579ee020285900a0d63d0db401673004de5b35ba842a1ea6a6eab5dc9eed"}
+  ]
+}
