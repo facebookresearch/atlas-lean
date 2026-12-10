@@ -25,7 +25,7 @@ namespace MathlibExt.GroupTheory.InfiniteBurnsideTwoPowerExponentKourovka4Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.1 (S. I.
-Adian). UnsolvedMath record UM-00700212 (`KOU-4.1`), dataset ulamai/UnsolvedMath v1.8.0.
+Adian). UnsolvedMath record UM-00700212 (`KOU-4.1`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Find" is read as existence: some `n` and some infinite finitely generated group satisfying `g^(2^n)
 = 1` for all `g`. The existing `BurnsideCounterexampleWanted` entry asserts an infinite finitely

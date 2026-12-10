@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.NoSquareSubsetSumErdosProblem587Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #587, https://www.erdosproblems.com/587 (status
-SOLVED). UnsolvedMath record UM-30006943 (`EP-587`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006943 (`EP-587`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The answer is formalized as the known order: at least `c N^{1/3}` (Erdős' construction) and at most
 `N^{1/3} (log N)^C` for all large `N` (Nguyen and Vu), so the maximum is `N^{1/3 + o(1)}`; the exact

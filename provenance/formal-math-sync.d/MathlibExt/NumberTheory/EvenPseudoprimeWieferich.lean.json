@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/EvenPseudoprimeWieferich.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "15126d004711ac6d37bf270090273d850494f8795e97d32a23897295519285b7", "rationale": "Moved from WantedExt/NumberTheory/EvenPseudoprimeWanted.lean, which keeps its other wanted statements, when its theorem_wanted evenPseudoprime_wieferich_of_sq_dvd was proved: same namespace, declaration name and statement, with a module docstring, narrow imports and the proof. The moved docstring keeps the Atlas wiki audit restatement recorded for that wanted file, still pending backport. Also: Prove the congruence, order parity, residue, and bound for odd prime divisors of even pseudoprimes (Lemma 2). Also: Preserve the original wanted signature bytes after moving the theorem. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

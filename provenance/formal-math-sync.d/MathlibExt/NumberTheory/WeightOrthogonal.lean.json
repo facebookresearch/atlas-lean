@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/WeightOrthogonal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2e227e1d9dc2f03eb3506c81041d8db54ee91e4347c547035652090437489dbd", "rationale": "Move and prove exists_weight_orthogonal from WantedExt/NumberTheory/UnitWeightedZeroSumConstantsWanted.lean, preserving its statement and cited docstring. Also: Move and prove `max_finrank_avoiding_weight` from `WantedExt/NumberTheory/UnitWeightedZeroSumConstantsWanted.lean`, preserving its statement and docstring."}
-  ]
-}

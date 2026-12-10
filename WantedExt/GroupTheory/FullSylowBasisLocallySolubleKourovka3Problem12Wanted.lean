@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.FullSylowBasisLocallySolubleKourovka3Problem12W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 3.12 (Yu. M. Gorchakov). UnsolvedMath
-record UM-00700166 (`KOU-3.12`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00700166 (`KOU-3.12`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The Notebook does not define a full Sylow basis; the accepted solution uses Golberg's definition
 (Mat. Sb. 36 (1955), Definition 1, as reproduced by Starostin and Eidinov): Sylow `p`-subgroups

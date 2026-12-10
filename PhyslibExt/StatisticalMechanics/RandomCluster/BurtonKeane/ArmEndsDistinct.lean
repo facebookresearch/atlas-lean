@@ -70,6 +70,17 @@ variable {d : ℕ}
 
 /-! ## A. Pigeonhole -/
 
+/-- For a nonempty type `β`, a family of nonempty finsets `A x : Finset β`, indexed by `x ∈ S` and
+pairwise disjoint on `S`, admits a selector `φ : α → β` with `φ x ∈ A x` for every `x ∈ S` that is
+injective on `S`. -/
+private lemma exists_mem_injOn_of_pairwiseDisjoint {α β : Type*} [Nonempty β]
+    (S : Set α) (A : α → Finset β)
+    (hne : ∀ x ∈ S, (A x).Nonempty)
+    (hdisj : S.PairwiseDisjoint A) :
+    ∃ φ : α → β, (∀ x ∈ S, φ x ∈ A x) ∧ Set.InjOn φ S := by
+  choose! φ hφ using hne
+  exact ⟨φ, hφ, fun x hx y hy hxy => hdisj.elim_finset hx hy (φ x) (hφ x hx) (hxy ▸ hφ y hy)⟩
+
 set_option linter.unusedDecidableInType false in
 lemma bk2_card_le_of_pairwiseDisjoint {α β : Type*} [DecidableEq β]
     (S : Finset α) (T : Finset β) (A : α → Finset β)
@@ -77,30 +88,12 @@ lemma bk2_card_le_of_pairwiseDisjoint {α β : Type*} [DecidableEq β]
     (hsub : ∀ x ∈ S, A x ⊆ T)
     (hdisj : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → Disjoint (A x) (A y)) :
     S.card ≤ T.card := by
-  classical
-  rcases S.eq_empty_or_nonempty with hS | hS
+  rcases S.eq_empty_or_nonempty with hS | ⟨x₀, hx₀⟩
   · simp [hS]
-  · obtain ⟨x₀, hx₀⟩ := hS
-    obtain ⟨b₀, _⟩ := hne x₀ hx₀
-    let φ : α → β := fun x => if h : (A x).Nonempty then h.choose else b₀
-    refine Finset.card_le_card_of_injOn φ ?_ ?_
-    · intro x hx
-      simp only [Finset.mem_coe] at hx ⊢
-      have h := hne x hx
-      simp only [φ, dite_eq_left h]
-      exact hsub x hx h.choose_spec
-    · intro x hx y hy hxy
-      simp only [Finset.mem_coe] at hx hy
-      by_cases hne' : x = y
-      · exact hne'
-      · exfalso
-        have hAx := hne x hx
-        have hAy := hne y hy
-        simp only [φ, dite_eq_left hAx, dite_eq_left hAy] at hxy
-        have hmem : hAx.choose ∈ A x ∩ A y :=
-          Finset.mem_inter.mpr ⟨hAx.choose_spec, hxy ▸ hAy.choose_spec⟩
-        rw [Finset.disjoint_iff_inter_eq_empty.mp (hdisj x hx y hy hne')] at hmem
-        exact absurd hmem (Finset.notMem_empty _)
+  obtain ⟨b₀, _⟩ := hne x₀ hx₀
+  have : Nonempty β := ⟨b₀⟩
+  obtain ⟨φ, hφ, hinj⟩ := exists_mem_injOn_of_pairwiseDisjoint (S : Set α) A hne hdisj
+  exact Finset.card_le_card_of_injOn φ (fun x hx => hsub x hx (hφ x hx)) hinj
 
 /-! ## B. Arm-end sets -/
 
@@ -134,31 +127,12 @@ def bk2_DisjointArmEnds (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) : Prop :=
 lemma bk2_distinctArmEnds_of_disjoint (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (hn : 1 ≤ n)
     (hdisj : bk2_DisjointArmEnds ω n) :
     tfc_DistinctArmEnds ω n := by
-  classical
-  set sel : Site d → Site d := fun x =>
-    if h : x ∈ box d n ∧ IsTrifurcation d ω x then
-      (bk2_armEndFinset_nonempty ω n hn x h.1 h.2).choose else x with hsel
-  refine ⟨sel, ?_, ?_⟩
-  · intro x hxbox htri
-    have hspec :=
-      (bk2_armEndFinset_nonempty ω n hn x hxbox htri).choose_spec
-    rw [bk2_mem_armEndFinset] at hspec
-    simp only [hsel, dite_eq_left (⟨hxbox, htri⟩ : x ∈ box d n ∧ IsTrifurcation d ω x)]
-    exact hspec
-  · intro x hxbox htri y hybox htriy hxy
-    by_contra hne
-    have hxspec :=
-      (bk2_armEndFinset_nonempty ω n hn x hxbox htri).choose_spec
-    have hyspec :=
-      (bk2_armEndFinset_nonempty ω n hn y hybox htriy).choose_spec
-    simp only [hsel, dite_eq_left (⟨hxbox, htri⟩ : x ∈ box d n ∧ IsTrifurcation d ω x),
-      dite_eq_left (⟨hybox, htriy⟩ : y ∈ box d n ∧ IsTrifurcation d ω y)] at hxy
-    have hmem : (bk2_armEndFinset_nonempty ω n hn x hxbox htri).choose
-        ∈ bk2_armEndFinset ω n x ∩ bk2_armEndFinset ω n y :=
-      Finset.mem_inter.mpr ⟨hxspec, hxy ▸ hyspec⟩
-    rw [Finset.disjoint_iff_inter_eq_empty.mp
-        (hdisj x hxbox htri y hybox htriy hne)] at hmem
-    exact absurd hmem (Finset.notMem_empty _)
+  obtain ⟨φ, hφ, hinj⟩ := exists_mem_injOn_of_pairwiseDisjoint
+    {x | x ∈ box d n ∧ IsTrifurcation d ω x} (bk2_armEndFinset ω n)
+    (fun x hx => bk2_armEndFinset_nonempty ω n hn x hx.1 hx.2)
+    (fun {x} hx {y} hy => hdisj x hx.1 hx.2 y hy.1 hy.2)
+  exact ⟨φ, fun x hxbox htri => bk2_mem_armEndFinset.mp (hφ x ⟨hxbox, htri⟩),
+    fun x hxbox htri y hybox htriy => hinj ⟨hxbox, htri⟩ ⟨hybox, htriy⟩⟩
 
 lemma bk2_Tcount_le_boundary_of_disjointArmEnds (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hn : 1 ≤ n) (hdisj : bk2_DisjointArmEnds ω n) :
