@@ -29,8 +29,8 @@ compact subsets of a Hausdorff space and let $U$ be open. If $\bigcap_{i\in I}K_
 then $\bigcap_{i\in F}K_i\subseteq U$ for some finite $F\subseteq I$. An empty intersection
 means the whole space.
 
-O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology Problem Textbook*,
-Problem 17.11, p. 94. -/
+Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology Problem Textbook*
+(authors' web version), Problem 17.11, p. 94. -/
 theorem IsOpen.exists_finset_biInter_subset_of_isCompact {ι : Type*} {K : ι → Set X} {U : Set X}
     (hU : IsOpen U) (hK : ∀ i, IsCompact (K i)) (hsub : (⋂ i, K i) ⊆ U) :
     ∃ F : Finset ι, (⋂ i ∈ F, K i) ⊆ U := by
@@ -50,8 +50,8 @@ theorem IsOpen.exists_finset_biInter_subset_of_isCompact {ι : Type*} {K : ι �
 $K_0\supseteq K_1\supseteq\cdots$ be nonempty compact connected sets. Their intersection is
 nonempty and connected.
 
-O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology Problem Textbook*,
-Problem 17.12, p. 94. -/
+Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology Problem Textbook*
+(authors' web version), Problem 17.12, p. 94. -/
 theorem isConnected_iInter_of_antitone_isCompact {K : ℕ → Set X} (hanti : Antitone K)
     (hK : ∀ n, IsCompact (K n)) (hconn : ∀ n, IsConnected (K n)) : IsConnected (⋂ n, K n) := by
   have hclosed := fun n ↦ (hK n).isClosed
