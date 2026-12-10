@@ -176,7 +176,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 ### 2023
 
 - [An integrate-and-fire approach to Ca2+ signaling. Part I: Renewal model](<https://doi.org/10.1016/j.bpj.2023.01.007>). *Biophysical Journal*.
-- [Information theoretic measures of causal influences during transient neural events](<https://doi.org/10.3389/fnetp.2023.1085347>). *Frontiers in Network Physiology*. Cited on the roadmap: [Invariance of transfer entropy and causal strength to deterministic perturbations](dynamic-causal-strength-for-transient-neural-events/invariance-of-transfer-entropy-and-causal-strength-to-deterministic-perturbations.md).
+- [Information theoretic measures of causal influences during transient neural events](<https://doi.org/10.3389/fnetp.2023.1085347>). *Frontiers in Network Physiology*. Cited on the roadmap: [Invariance of transfer entropy and causal strength to deterministic perturbations](dynamic-causal-strength-for-transient-neural-events/te-and-dcs-invariance-to-innovation-mean-shifts.md).
 - [Periodic solutions in next generation neural field models](<https://doi.org/10.1007/s00422-023-00969-6>). *Biological Cybernetics*.
 
 ### 2024
