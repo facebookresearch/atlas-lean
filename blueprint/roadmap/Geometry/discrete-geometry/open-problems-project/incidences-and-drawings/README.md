@@ -7,7 +7,7 @@
 - [TOPP 30: Fulek–Pach's linear bound for thrackle edges](fulek-pach-thrackle-edge-bound.md)
 - [TOPP 30: A thrackle has at most one triangle](thrackles-have-at-most-one-triangle.md)
 - [TOPP 30: Deleting a triangle edge from a thrackle](deleting-a-triangle-edge-from-a-thrackle.md)
-- [TOPP 30: The edge bound for triangle-free thrackles](triangle-free-thrackle-edge-bound.md)
+- [TOPP 30: The triangle-free thrackle bound: proof steps](triangle-free-thrackle-proof/README.md)
 - [TOPP 30: Generalized thrackle drawing in the plane](generalized-plane-thrackle-drawing.md)
 - [TOPP 30: Graph embeddings in the plane and projective plane](graph-embeddings-in-the-two-planes.md)
 - [TOPP 30: Parity embedding in the projective plane](projective-plane-parity-embedding.md)
