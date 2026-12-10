@@ -243,6 +243,35 @@ def plain_title(text: str) -> str:
     return " ".join(text.split()).rstrip(".:").casefold()
 
 
+# A docstring's citation key: the internal id, in a code span, under which the cited result was logged when it was
+# formalized, such as `integers-2025-A18-thm-6` (the journal Integers, 2025, article A18, Theorem 6),
+# `jis-2026-26.4.4-prop-7` (the Journal of Integer Sequences, article 26.4.4) or `fq-2024-florez11012023-cor-5.1`
+# (The Fibonacci Quarterly). It names no work a reader can find, and the citation around it names the work in words,
+# so a page leaves it out (without_citation_keys); the docstring keeps it, and so does its digest (docstring_digest).
+CITATION_KEY = r"`(?:integers|jis|fq)-\d{4}-[0-9A-Za-z.]+(?:-[0-9A-Za-z.]+)+`"
+# Keys in a row, as "`k1`, `k2`", "`k1` and `k2`", "`k1`, `k2`, and `k3`" or "`k1`; `k2`".
+KEY_SEPARATOR = r"\s*(?:[,;]\s*(?:and\s+)?|and\s+)"
+CITATION_KEYS = rf"{CITATION_KEY}(?:{KEY_SEPARATOR}{CITATION_KEY})*"
+# Parentheses that hold citation keys and nothing else, with the spaces before them and, when they open a line of a
+# paragraph, the line break: "Lemma 7 (`k`)." is "Lemma 7.". A blank line before them stays.
+ONLY_KEYS = re.compile(rf"(?:(?<=\S)[ \t]*\n[ \t]*|[ \t]*)\({CITATION_KEYS}\)")
+# Keys that parentheses hold beside other text, with their separator: "(`k`; arXiv:1)" is "(arXiv:1)", and
+# "(Theorem 2; `k`)" is "(Theorem 2)".
+KEY_FIRST = re.compile(rf"(?<=\(){CITATION_KEYS}\s*[;,]\s*")
+KEY_LAST = re.compile(rf"\s*[;,]\s*{CITATION_KEYS}(?=\))")
+
+
+def without_citation_keys(text: str) -> str:
+    """*text* without the docstring citation keys it shows (CITATION_KEY): parentheses that hold only keys go, with
+    the spaces before them, and a key that parentheses hold beside other text goes with its separator. Any other
+    parentheses, and a key outside parentheses, stay as written."""
+    while True:
+        stripped = KEY_LAST.sub("", KEY_FIRST.sub("", ONLY_KEYS.sub("", text)))
+        if stripped == text:
+            return text
+        text = stripped
+
+
 def without_title_lead(title: str, body: str) -> str:
     """*body* without the bold run it opens with when that restates *title* and ends a sentence or a label, as
     most docstrings open ("**Title.** The statement", "**Title**: the statement"), since the heading already says
@@ -1746,11 +1775,13 @@ def documented(key: str, index) -> bool | None:
 
 
 def page_text(target) -> tuple[str, dict[str, str]]:
-    """A page from a declaration's docstring, as import wrote one, and its frontmatter facts."""
+    """A page from a declaration's docstring, as import wrote one, and its frontmatter facts. Its statement and its
+    sources leave out the docstring's citation keys (without_citation_keys); its title is the docstring's."""
     target.depends, target.proof_depends = [], []
     fields, body = split_frontmatter(wiki.render_target(target, None))
     heading, _, rest = body.partition("\n\n")
-    return without_sections(f"{heading}\n\n{without_title_lead(target.title, rest)}", LEAN_SECTIONS), fields
+    rest = without_citation_keys(without_title_lead(target.title, rest))
+    return without_sections(f"{heading}\n\n{rest}", LEAN_SECTIONS), fields
 
 
 def listed_links(readme: Path) -> list[str]:
