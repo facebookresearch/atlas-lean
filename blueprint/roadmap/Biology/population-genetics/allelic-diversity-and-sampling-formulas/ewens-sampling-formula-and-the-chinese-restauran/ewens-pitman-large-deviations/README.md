@@ -1,3 +1,4 @@
 # Ewens–Pitman large deviations
 
-- [Large deviations and concentration for the number of blocks in the Ewens–Pitman model](large-deviations-and-concentration-for-the-number-of-ewens-pitman-blocks.md)
+- [Feng–Hoppe LDP for the Ewens–Pitman block count](feng-hoppe-ldp-for-the-ewens-pitman-block-count.md)
+- [Concentration inequality for Ewens–Pitman blocks](concentration-inequality-for-ewens-pitman-blocks.md)
