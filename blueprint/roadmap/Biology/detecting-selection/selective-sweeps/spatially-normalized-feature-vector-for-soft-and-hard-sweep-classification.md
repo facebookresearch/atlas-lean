@@ -15,6 +15,8 @@ Invariance is immediate: $c x_i / \sum_l c x_l = x_i / \sum_l x_l$. Using shapes
 ## Depends on
 
 - [H12 and H2/H1 haplotype homozygosity statistics for hard and soft sweeps](h12-and-h2-h1-haplotype-homozygosity-statistics.md)
+- [Tajima's $\theta_\pi$ in site frequency spectrum form](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/theta-pi.md)
+- [Fay and Wu's $\theta_H$](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/theta-h.md)
 
 ## Sources
 

@@ -73,12 +73,23 @@ $k \ge 2$ on Zeckendorf-adic points. The two leading zeros make the two adjacent
 values equal, so membership is the condition that the shift crosses the lower tower cutoff
 but stays below the upper cutoff. The Fibonacci recurrence compares these cutoffs with $r$.
 
+At order $\ell \ge 3$ for the shift $r = F_\ell$, the levels in the new-information zone
+have zeros at $\ell-1$, $\ell$ and $\ell+1$. Only digit $\ell$ is set by the addition,
+so the digit-sum variation is $1$ (`zeckNIZ_fib_variation_order`, Lemma 40, pp. 39–40).
+
+For $\ell \ge 2$, $F_\ell \le r < F_{\ell+1}$ and $k \ge \ell + 4$, the variation values
+on order $k+2$ cylinders of $\mathrm{NIZ}_{k+2}$ are those on order $k$ cylinders of
+$\mathrm{NIZ}_k$ shifted by $-1$, with the same multiplicities (`zeckNIZ_values_shift`).
+Translation by $F_{k+1}$ matches the two windows of natural-number representatives. It adds
+one summand to the input and preserves the number of summands in the output after adding $r$.
+
 ## References
 
 * Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
   An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-  (2024), Article 24.3.2, pp. 1–48, Sections 3.1, 4 and 5.1, Lemmas 10 and 32–33, and
-  Proposition 29 (p. 30) and Propositions 41–42.
+  (2024), Article 24.3.2, pp. 1–48, Sections 3.1, 4 and 5.1, Lemmas 10 and 32–33,
+  Proposition 29 (p. 30), Corollary 36 (p. 32; proof on p. 33), Lemma 40 (pp. 39–40), and
+  Propositions 41–42.
 * The stopped-carry step uses `zeckOdometer_iterate_eq_of_two_zeros` from
   `MathlibExt.NumberTheory.ZeckendorfOdometer`.
 -/
@@ -535,44 +546,45 @@ private theorem pairwise_zeckendorf (n : ℕ) :
   rw [List.pairwise_append] at h
   exact ⟨h.1, fun i hi => by simpa using h.2.2 i hi 0 (List.mem_singleton_self 0)⟩
 
-/-- The prefix value of order $k$ of the digit sequence of $n < F_{k+2}$ is $n$. -/
-private theorem prefixValue_ofNat {n k : ℕ} (hn : n < fib (k + 2)) :
-    zeckAdicPrefixValue k (zeckAdicOfNat n) = n := by
-  classical
-  obtain ⟨hp, h2⟩ := pairwise_zeckendorf n
-  have hnd : (zeckendorf n).Nodup := hp.imp fun h => by omega
-  have hsub : (zeckendorf n).toFinset ⊆ Finset.Icc 2 (k + 1) := fun i hi => by
-    rw [List.mem_toFinset] at hi
-    have hlt : i < k + 2 := lt_of_not_ge fun h =>
-      (hn.trans_le ((Nat.fib_mono h).trans (fib_le_of_mem hi))).false
-    exact Finset.mem_Icc.2 ⟨h2 i hi, by omega⟩
-  have hc : ∀ i ∈ Finset.Icc 2 (k + 1), (if zeckAdicOfNat n i = true then fib i else 0) =
-      if i ∈ (zeckendorf n).toFinset then fib i else 0 := fun i _ => by
-    simp [zeckAdicOfNat]
-  rw [zeckAdicPrefixValue, Finset.sum_congr rfl hc, Finset.sum_ite_mem,
-    Finset.inter_eq_right.2 hsub, List.sum_toFinset _ hnd, Nat.sum_zeckendorf_fib]
-
-/-- Among the indices $2, \dots, k$, the digit sequence of $n < F_{k+1}$ has as many digits $1$
-as the Zeckendorf representation of $n$ has terms. -/
-private theorem sum_toNat_ofNat {n k : ℕ} (hk : n < fib (k + 1)) :
-    ∑ i ∈ Finset.Icc 2 k, ((zeckAdicOfNat n i).toNat : ℤ) = (zeckendorf n).length := by
-  classical
+/-- For $n < F_{k+1}$ and any $f : \mathbb{N} \to M$ with $M$ an additive commutative monoid,
+summing $f(i)$ over the indices $i \in \{2, \dots, k\}$ that occur in the Zeckendorf
+representation of $n$ gives the sum of $f$ over that representation. -/
+private theorem sum_Icc_ite_mem_zeckendorf {M : Type*} [AddCommMonoid M] {n k : ℕ}
+    (hn : n < fib (k + 1)) (f : ℕ → M) :
+    ∑ i ∈ Finset.Icc 2 k, (if i ∈ (zeckendorf n).toFinset then f i else 0) =
+      ((zeckendorf n).map f).sum := by
   obtain ⟨hp, h2⟩ := pairwise_zeckendorf n
   have hnd : (zeckendorf n).Nodup := hp.imp fun h => by omega
   have hsub : (zeckendorf n).toFinset ⊆ Finset.Icc 2 k := fun i hi => by
     rw [List.mem_toFinset] at hi
     have hlt : i < k + 1 := lt_of_not_ge fun h =>
-      (hk.trans_le ((Nat.fib_mono h).trans (fib_le_of_mem hi))).false
+      (hn.trans_le ((Nat.fib_mono h).trans (fib_le_of_mem hi))).false
     exact Finset.mem_Icc.2 ⟨h2 i hi, by omega⟩
+  rw [Finset.sum_ite_mem, Finset.inter_eq_right.2 hsub, List.sum_toFinset _ hnd]
+
+/-- The prefix value of order $k$ of the digit sequence of $n < F_{k+2}$ is $n$. -/
+private theorem prefixValue_ofNat {n k : ℕ} (hn : n < fib (k + 2)) :
+    zeckAdicPrefixValue k (zeckAdicOfNat n) = n := by
+  have hc : ∀ i ∈ Finset.Icc 2 (k + 1), (if zeckAdicOfNat n i = true then fib i else 0) =
+      if i ∈ (zeckendorf n).toFinset then fib i else 0 := fun i _ => by
+    simp [zeckAdicOfNat]
+  rw [zeckAdicPrefixValue, Finset.sum_congr rfl hc, sum_Icc_ite_mem_zeckendorf hn,
+    Nat.sum_zeckendorf_fib]
+
+/-- Among the indices $2, \dots, k$, the digit sequence of $n < F_{k+1}$ has as many digits $1$
+as the Zeckendorf representation of $n$ has terms. -/
+private theorem sum_toNat_ofNat {n k : ℕ} (hk : n < fib (k + 1)) :
+    ∑ i ∈ Finset.Icc 2 k, ((zeckAdicOfNat n i).toNat : ℤ) = (zeckendorf n).length := by
   have hc : ∀ i ∈ Finset.Icc 2 k, ((zeckAdicOfNat n i).toNat : ℤ) =
       if i ∈ (zeckendorf n).toFinset then 1 else 0 := fun i _ => by
     by_cases h : i ∈ zeckendorf n <;> simp [zeckAdicOfNat, h]
-  rw [Finset.sum_congr rfl hc, Finset.sum_ite_mem, Finset.inter_eq_right.2 hsub,
-    Finset.sum_const, List.toFinset_card_of_nodup hnd, nsmul_eq_mul, mul_one]
+  rw [Finset.sum_congr rfl hc, sum_Icc_ite_mem_zeckendorf hk, List.map_const', List.sum_replicate,
+    nsmul_eq_mul, mul_one]
 
-/-- On the digit sequence of $v$, the variation $\Delta^{(r)}$ is the variation
-$s(v + r) - s(v)$ of the Zeckendorf sum of digits. -/
-private theorem variation_ofNat (r v : ℕ) :
+/-- **Digit-sum variation at a natural number.** For natural numbers $r$ and $v$, the
+variation after adding $r$ to the Zeckendorf-adic image of $v$ is the number of Fibonacci
+summands in the Zeckendorf representation of $v+r$ minus that in the representation of $v$. -/
+public theorem _root_.MetaMathlibExt.zeckAdicVariation_zeckAdicOfNat (r v : ℕ) :
     zeckAdicVariation r (zeckAdicOfNat v) =
       ((zeckendorf (v + r)).length : ℤ) - (zeckendorf v).length := by
   apply zeckAdicVariation_eq_of_eventually
@@ -684,6 +696,19 @@ private theorem diff_high {n u : ℕ} (hu : u < fib (n + 1)) :
     show 0 + u + fib n = fib n + u by omega, Nat.zero_add]
   omega
 
+/-- For a natural number $n$ and an integer $c$, the number of inputs in $[F_{n+1}, F_{n+3})$
+with digit-sum variation $c$ under addition of $F_{n+2}$ equals the number of inputs in
+$[0,F_{n+1})$ with variation $c$ under addition of $F_n$, plus $F_n$ when $c=0$. -/
+private theorem cnt_upper (n : ℕ) (c : ℤ) :
+    cnt (n + 2) (fib (n + 1)) (fib (n + 2)) c =
+      (if (0 : ℤ) = c then fib n else 0) + cnt n 0 (fib (n + 1)) c := by
+  have f2 : fib (n + 2) = fib n + fib (n + 1) := Nat.fib_add_two
+  rw [f2, cnt_add, cnt_const (d := 0) fun u hu => diff_mid hu]
+  congr 1
+  exact cnt_congr fun u hu => by
+    rw [show fib (n + 1) + fib n = fib (n + 2) by omega]
+    exact diff_high hu
+
 /-- Among the $u < F_{n+1}$, exactly $F_n$ satisfy $s(u + F_n) - s(u) = 1$, and the other
 $F_{n+1} - F_n$ satisfy $s(u + F_n) - s(u) = 0$. -/
 private theorem cnt_full : ∀ n : ℕ,
@@ -714,13 +739,7 @@ private theorem cnt_full : ∀ n : ℕ,
     have hsplit : ∀ c : ℤ, cnt (n + 2) 0 (fib (n + 3)) c =
         (if (1 : ℤ) = c then fib (n + 1) else 0) + (if (0 : ℤ) = c then fib n else 0) +
           cnt n 0 (fib (n + 1)) c := fun c => by
-      rw [show fib (n + 3) = fib (n + 1) + (fib n + fib (n + 1)) by omega, cnt_add, cnt_add,
-        cnt_const fun u hu => diff_low hu, Nat.zero_add,
-        cnt_const (d := 0) fun u hu => diff_mid hu, ← Nat.add_assoc]
-      congr 1
-      exact cnt_congr fun u hu => by
-        rw [show fib (n + 1) + fib n = fib (n + 2) by omega]
-        exact diff_high hu
+      rw [f3, cnt_add, cnt_const fun u hu => diff_low hu, Nat.zero_add, cnt_upper, Nat.add_assoc]
     change cnt (n + 2) 0 (fib (n + 3)) 1 = fib (n + 2) ∧
       cnt (n + 2) 0 (fib (n + 3)) 0 + fib (n + 2) = fib (n + 3)
     rw [hsplit, hsplit, ih1]
@@ -750,7 +769,6 @@ public theorem zeckNIZ_fib_variation_order_succ {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
       {v | v < Nat.fib (ℓ + 3) ∧ zeckAdicOfNat v ∈ zeckNIZ (Nat.fib ℓ) (ℓ + 1) ∧
         zeckAdicVariation (Nat.fib ℓ) (zeckAdicOfNat v) = 1}.ncard = Nat.fib (ℓ - 2) := by
   obtain ⟨n, rfl⟩ : ∃ n, ℓ = n + 2 := ⟨ℓ - 2, by omega⟩
-  have f2 : Nat.fib (n + 2) = Nat.fib n + Nat.fib (n + 1) := Nat.fib_add_two
   have f3 : Nat.fib (n + 3) = Nat.fib (n + 1) + Nat.fib (n + 2) := Nat.fib_add_two
   -- The levels of `NIZ_{ℓ+1}` below `F_{ℓ+3}` are the `v = F_{ℓ-1} + u` with `u < F_ℓ`, and
   -- there `Δ^{(F_ℓ)}(i(v)) = s(v + F_ℓ) - s(v)`.
@@ -773,26 +791,17 @@ public theorem zeckNIZ_fib_variation_order_succ {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
       · rintro ⟨hv, hniz, hc⟩
         obtain ⟨h1, h2⟩ := (mem_zeckNIZ_iff (n := n) hv).1 hniz
         refine ⟨v - Nat.fib (n + 1), ⟨by omega, ?_⟩, by omega⟩
-        rw [Nat.add_sub_cancel' h1, ← hc, variation_ofNat]
+        rw [Nat.add_sub_cancel' h1, ← hc, zeckAdicVariation_zeckAdicOfNat]
       · rintro ⟨u, ⟨hu, hc⟩, rfl⟩
         have hlt : Nat.fib (n + 1) + u < Nat.fib (n + 3) := by omega
         refine ⟨show Nat.fib (n + 1) + u < Nat.fib (n + 5) by omega,
           (mem_zeckNIZ_iff (by omega)).2 ⟨by omega, hlt⟩, ?_⟩
-        rw [variation_ofNat, hc]
+        rw [zeckAdicVariation_zeckAdicOfNat, hc]
     rw [hset, Set.ncard_coe_finset, Finset.card_image_of_injective _ (add_right_injective _)]
     rfl
-  -- Split `[F_{ℓ-1}, F_{ℓ+1})` at `F_ℓ`: the variation is `0` below `F_ℓ`, and above it is the
-  -- variation by `F_{ℓ-2}` of `v - F_ℓ`.
-  have htop : ∀ c : ℤ, cnt (n + 2) (Nat.fib (n + 1)) (Nat.fib (n + 2)) c =
-      (if (0 : ℤ) = c then Nat.fib n else 0) + cnt n 0 (Nat.fib (n + 1)) c := by
-    intro c
-    rw [f2, cnt_add, cnt_const (d := 0) fun u hu => diff_mid hu]
-    congr 1
-    exact cnt_congr fun u hu => by
-      rw [show Nat.fib (n + 1) + Nat.fib n = Nat.fib (n + 2) by omega]
-      exact diff_high hu
   obtain ⟨h1, h0⟩ := cnt_full n
-  rw [key, key, htop, htop, h1, show n + 2 - 1 = n + 1 by omega, show n + 2 - 2 = n by omega]
+  rw [key, key, cnt_upper, cnt_upper, h1, show n + 2 - 1 = n + 1 by omega,
+    show n + 2 - 2 = n by omega]
   simp only [ite_true, ite_false, show ((0 : ℤ) = 1) = False by decide]
   omega
 
@@ -861,5 +870,115 @@ public theorem zeckNIZ_fib_variation_order_add_two {ℓ : ℕ} (hℓ : 3 ≤ ℓ
   | succ k hk ih =>
     rw [zeckAdicTruncVariation_succ _ _ (by omega),
       zeckOdometer_iterate_high_digits hx hℓ' hr h2 h3 (k + 1) (by omega), ih, zero_add, sub_self]
+
+/-- **The variation by $F_\ell$ on $\mathrm{NIZ}_\ell$ is $1$.** Let $\ell \ge 3$, let
+$F_1 = F_2 = 1, F_3 = 2, \dots$ be the Fibonacci numbers, and let $\Delta^{(F_\ell)}$ be the
+variation of the Zeckendorf sum of digits under adding $F_\ell$ on the Zeckendorf-adic integers
+$\mathbb{X}$. Then $\Delta^{(F_\ell)}(x) = 1$ for every $x \in \mathbb{X}$ in the
+new-information zone $\mathrm{NIZ}_\ell$ of order $\ell$ for $r = F_\ell$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Lemma 40 (`jis-2024-24.3.2-lem-40`). -/
+public theorem zeckNIZ_fib_variation_order {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
+    ∀ x ∈ zeckAdic ∩ zeckNIZ (Nat.fib ℓ) ℓ, zeckAdicVariation (Nat.fib ℓ) x = 1 := by
+  rintro x ⟨hx, hniz⟩
+  have hℓ₂ : 2 ≤ ℓ := by omega
+  have hlt := Nat.fib_lt_fib_succ hℓ₂
+  have hr : 1 ≤ Nat.fib ℓ := Nat.fib_pos.2 (by omega)
+  have hv := (zeckNIZ_levels hℓ₂ le_rfl hlt hx).2.1.mp hniz
+  have hf : Nat.fib (ℓ + 1) = Nat.fib (ℓ - 1) + Nat.fib ℓ := by
+    simpa only [show ℓ - 1 + 2 = ℓ + 1 by omega, show ℓ - 1 + 1 = ℓ by omega] using
+      (Nat.fib_add_two (n := ℓ - 1))
+  have hprev : x (ℓ - 1) = false := by
+    by_contra h
+    have hp : x (ℓ - 1) = true := by
+      cases hb : x (ℓ - 1) <;> simp_all
+    obtain ⟨m, rfl⟩ : ∃ m, ℓ = m + 3 := ⟨ℓ - 3, by omega⟩
+    rw [show m + 3 - 1 = m + 2 by omega] at hp hf
+    rw [zeckAdicPrefixValue_succ (m + 2) x, zeckAdicPrefixValue_succ (m + 1) x,
+      zeckAdicPrefixValue_succ m x, hp, ite_eq_left rfl] at hv
+    omega
+  obtain ⟨hnext, hmid⟩ := zeckNIZ_leading_zeros hr hℓ₂ hx hniz
+  have hshift := zeckOdometer_iterate_fib_eq_update hx hℓ₂ hprev hmid hnext
+  apply zeckAdicVariation_eq_of_eventually
+  refine Filter.eventually_atTop.2 ⟨ℓ, fun k hk => ?_⟩
+  rw [zeckAdicTruncVariation, hshift]
+  have hd (i : ℕ) (_ : i ∈ Finset.Icc 2 k) :
+      ((Function.update x ℓ true i).toNat : ℤ) =
+        (x i).toNat + if i = ℓ then 1 else 0 := by
+    by_cases hi : i = ℓ
+    · subst i
+      simp [hmid]
+    · simp [hi]
+  rw [Finset.sum_congr rfl hd, Finset.sum_add_distrib]
+  simp [Finset.mem_Icc, hℓ₂, hk]
+
+open Nat (fib zeckendorf) in
+open zeckNIZ_fib_variation_order_succ (length_fib_add prefixValue_ofNat) in
+/-- **Values of the variation on $\mathrm{NIZ}_{k+2}$ are shifted by $-1$.** Let $\ell \ge 2$,
+let $r$ satisfy $F_\ell \le r < F_{\ell+1}$, where $F_1 = F_2 = 1, F_3 = 2, \dots$ are the
+Fibonacci numbers, and let $k \ge \ell + 4$. Write $\Delta^{(r)}$ for the variation of the
+Zeckendorf sum of digits under adding $r$ on the Zeckendorf-adic integers, $\mathrm{NIZ}_m$ for
+the new-information zone of order $m$ for $r$, and $i(v)$ for the Zeckendorf-adic integer whose
+digits are the Zeckendorf digits of $v \in \mathbb{N}$. Then for every integer $d$, the number
+of $v < F_{k+4}$ with $i(v) \in \mathrm{NIZ}_{k+2}$ and $\Delta^{(r)}(i(v)) = d - 1$ equals
+the number of $v < F_{k+2}$ with $i(v) \in \mathrm{NIZ}_k$ and $\Delta^{(r)}(i(v)) = d$.
+
+Each $v < F_{m+2}$ stands for the cylinder of order $m$ whose name is its digits, so the values
+of $\Delta^{(r)}$ on the cylinders in $\mathrm{NIZ}_{k+2}$ are those on the cylinders in
+$\mathrm{NIZ}_k$ shifted by $-1$, with multiplicity.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Corollary 36 (`jis-2024-24.3.2-cor-36`). -/
+public theorem zeckNIZ_values_shift {r ℓ k : ℕ} (hℓ : 2 ≤ ℓ) (hr : Nat.fib ℓ ≤ r)
+    (hr' : r < Nat.fib (ℓ + 1)) (hk : ℓ + 4 ≤ k) (d : ℤ) :
+    {v | v < Nat.fib (k + 4) ∧ zeckAdicOfNat v ∈ zeckNIZ r (k + 2) ∧
+        zeckAdicVariation r (zeckAdicOfNat v) = d - 1}.ncard =
+      {v | v < Nat.fib (k + 2) ∧ zeckAdicOfNat v ∈ zeckNIZ r k ∧
+        zeckAdicVariation r (zeckAdicOfNat v) = d}.ncard := by
+  have window (m v : ℕ) (hm : ℓ + 1 < m) :
+      (v < fib (m + 2) ∧ zeckAdicOfNat v ∈ zeckNIZ r m) ↔ fib m ≤ v + r ∧ v < fib m := by
+    have hlevel := (zeckNIZ_levels hℓ hr hr' (zeckAdicOfNat_mem_zeckAdic v)).2.2.2 m hm
+    refine ⟨fun ⟨hv, hz⟩ => ?_, fun hv => ?_⟩
+    · simpa only [prefixValue_ofNat hv] using hlevel.mp hz
+    · have hcut := hv.2.trans_le (Nat.fib_mono (show m ≤ m + 2 by omega))
+      exact ⟨hcut, hlevel.mpr (by simpa only [prefixValue_ofNat hcut] using hv)⟩
+  have hf : fib (k + 2) = fib k + fib (k + 1) := Nat.fib_add_two
+  have hrk : r < fib (k - 1) := hr'.trans_le (Nat.fib_mono (by omega))
+  have hrk' : r < fib k := hrk.trans_le (Nat.fib_mono (by omega))
+  have shift (v : ℕ) (hv : fib k ≤ v + r) (hv' : v < fib k) :
+      zeckAdicVariation r (zeckAdicOfNat (fib (k + 1) + v)) =
+        zeckAdicVariation r (zeckAdicOfNat v) - 1 := by
+    -- After adding r the same low word remains below the leading Fibonacci summand.
+    let w := v + r - fib k
+    have hw : w < fib (k - 1) := by dsimp [w]; omega
+    have hw' : w < fib (k + 1) := hw.trans_le (Nat.fib_mono (by omega))
+    have hbase : fib (k - 1 + 1) + w = v + r := by
+      rw [show k - 1 + 1 = k by omega]
+      exact Nat.add_sub_cancel' hv
+    have hnext : fib (k + 2) + w = (fib (k + 1) + v) + r := by dsimp [w]; omega
+    rw [zeckAdicVariation_zeckAdicOfNat, zeckAdicVariation_zeckAdicOfNat,
+      ← hnext, ← hbase, length_fib_add hw', length_fib_add hw, length_fib_add hv']
+    omega
+  symm
+  refine Set.ncard_congr (fun v _ => fib (k + 1) + v) ?_ ?_ ?_
+  · rintro v ⟨hv, hniz, hd⟩
+    obtain ⟨hlo, hhi⟩ := (window k v (by omega)).mp ⟨hv, hniz⟩
+    obtain ⟨hv', hniz'⟩ := (window (k + 2) (fib (k + 1) + v) (by omega)).mpr
+      ⟨by omega, by omega⟩
+    exact ⟨hv', hniz', (shift v hlo hhi).trans (congrArg (· - 1) hd)⟩
+  · intro a b _ _ hab
+    exact Nat.add_left_cancel hab
+  · rintro u ⟨hu, hniz, hd⟩
+    obtain ⟨hlo, hhi⟩ := (window (k + 2) u (by omega)).mp ⟨hu, hniz⟩
+    let v := u - fib (k + 1)
+    have huv : fib (k + 1) + v = u := Nat.add_sub_cancel' (by omega)
+    have hvlo : fib k ≤ v + r := by omega
+    have hvhi : v < fib k := by omega
+    obtain ⟨hv, hniz'⟩ := (window k v (by omega)).mpr ⟨hvlo, hvhi⟩
+    rw [← huv, shift v hvlo hvhi] at hd
+    exact ⟨v, ⟨hv, hniz', by omega⟩, huv⟩
 
 end MetaMathlibExt

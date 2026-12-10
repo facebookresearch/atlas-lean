@@ -419,12 +419,20 @@ private lemma Step.gauge_le_four {s : Step} (hs : s.Nondeg) {q : ℝ × ℝ × �
   max_le (weight1_le_four _ hs.hx hq.1)
     (max_le (weight1_le_four _ hs.hy hq.2.1) (weight1_le_four _ hs.hz hq.2.2))
 
+/-- The weight of each coordinate of `q` is at most the gauge of the step `s` at `q`. -/
+private lemma Step.weight_le_gauge (s : Step) (q : ℝ × ℝ × ℝ) :
+    weight1 s.kx s.box.x0 s.box.x1 q.1 ≤ s.gauge q ∧
+      weight1 s.ky s.box.y0 s.box.y1 q.2.1 ≤ s.gauge q ∧
+      weight1 s.kz s.box.z0 s.box.z1 q.2.2 ≤ s.gauge q :=
+  ⟨le_max_left _ _, le_max_of_le_right (le_max_left _ _), le_max_of_le_right (le_max_right _ _)⟩
+
 private lemma Step.two_le_gauge {s : Step} (hs : s.Nondeg) {q : ℝ × ℝ × ℝ}
     (hq : q ∈ s.box.toSet) : 2 ≤ s.gauge q := by
+  obtain ⟨h1, h2, h3⟩ := s.weight_le_gauge q
   rcases hs.hk with h | h | h
-  · exact le_max_of_le_left (two_le_weight1 h hs.hx hq.1)
-  · exact le_max_of_le_right (le_max_of_le_left (two_le_weight1 h hs.hy hq.2.1))
-  · exact le_max_of_le_right (le_max_of_le_right (two_le_weight1 h hs.hz hq.2.2))
+  · exact (two_le_weight1 h hs.hx hq.1).trans h1
+  · exact (two_le_weight1 h hs.hy hq.2.1).trans h2
+  · exact (two_le_weight1 h hs.hz hq.2.2).trans h3
 
 private lemma Step.continuousOn_retr {s : Step} (hs : s.Nondeg) :
     ContinuousOn s.retr s.box.toSet := by
@@ -446,11 +454,7 @@ private lemma Step.mapsTo_retr {s : Step} (hs : s.Nondeg) :
   intro q hq
   have hM : 0 < s.gauge q := lt_of_lt_of_le two_pos (s.two_le_gauge hs hq)
   have hM4 := s.gauge_le_four hs hq
-  have h1 : weight1 s.kx s.box.x0 s.box.x1 q.1 ≤ s.gauge q := le_max_left _ _
-  have h2 : weight1 s.ky s.box.y0 s.box.y1 q.2.1 ≤ s.gauge q :=
-    le_max_of_le_right (le_max_left _ _)
-  have h3 : weight1 s.kz s.box.z0 s.box.z1 q.2.2 ≤ s.gauge q :=
-    le_max_of_le_right (le_max_right _ _)
+  obtain ⟨h1, h2, h3⟩ := s.weight_le_gauge q
   refine ⟨⟨retr1_mem hs.hx hq.1 h1 hM4 hM, retr1_mem hs.hy hq.2.1 h2 hM4 hM,
     retr1_mem hs.hz hq.2.2 h3 hM4 hM⟩, ?_⟩
   rintro ⟨hx, hy, hz⟩
@@ -469,10 +473,11 @@ private lemma Step.retr_eq_self {s : Step} (hs : s.Nondeg) {q : ℝ × ℝ × �
   have h4 : s.gauge q = 4 := by
     refine le_antisymm (s.gauge_le_four hs hq) ?_
     simp only [Step.core, mem_prod, not_and_or] at hno
+    obtain ⟨h1, h2, h3⟩ := s.weight_le_gauge q
     rcases hno with h | h | h
-    · exact le_max_of_le_left (weight1_eq_four hs.hx hq.1 h).ge
-    · exact le_max_of_le_right (le_max_of_le_left (weight1_eq_four hs.hy hq.2.1 h).ge)
-    · exact le_max_of_le_right (le_max_of_le_right (weight1_eq_four hs.hz hq.2.2 h).ge)
+    · exact (weight1_eq_four hs.hx hq.1 h).ge.trans h1
+    · exact (weight1_eq_four hs.hy hq.2.1 h).ge.trans h2
+    · exact (weight1_eq_four hs.hz hq.2.2 h).ge.trans h3
   obtain ⟨x, y, z⟩ := q
   simp only [Step.retr, h4, div_self (four_ne_zero : (4 : ℝ) ≠ 0), retr1_one _ hs.hx,
     retr1_one _ hs.hy, retr1_one _ hs.hz]
@@ -774,6 +779,26 @@ private lemma mem_house_iff {x y z : ℝ} : (x, y, z) ∈ HouseWithTwoRooms ↔
   simp only [HouseWithTwoRooms, mem_union, mem_sdiff, mem_prod, mem_Icc, mem_Ioo, mem_insert_iff,
     mem_singleton_iff]
 
+/-- A point `(x, y, z)` of the floor `[0,4] × [0,3] × {c}` outside the hole
+`(a,b) × (1,2) × {c}` lies in the union of a list of boxes containing the four rectangles
+`[0,a] × [0,3]`, `[b,4] × [0,3]`, `[a,b] × [0,1]` and `[a,b] × [2,3]` at height `c`. -/
+private lemma mem_boxesUnion_floor {bs : List IBox} (a b c : ℕ) {x y z : ℝ} (hx0 : 0 ≤ x)
+    (hx4 : x ≤ 4) (hy0 : 0 ≤ y) (hy3 : y ≤ 3) (hz : z = c)
+    (hbs : ⟨0, a, 0, 3, c, c⟩ ∈ bs ∧ ⟨b, 4, 0, 3, c, c⟩ ∈ bs ∧ ⟨a, b, 0, 1, c, c⟩ ∈ bs ∧
+      ⟨a, b, 2, 3, c, c⟩ ∈ bs)
+    (hhole : ¬(a < x ∧ x < b ∧ 1 < y ∧ y < 2)) :
+    (x, y, z) ∈ boxesUnion bs := by
+  obtain ⟨h0a, hb4, hab1, hab2⟩ := hbs
+  subst hz
+  rcases le_or_gt x (a : ℝ) with h1 | h1
+  · refine mem_boxesUnion_of h0a ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
+  rcases le_or_gt (b : ℝ) x with h2 | h2
+  · refine mem_boxesUnion_of hb4 ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
+  rcases le_or_gt y 1 with h3 | h3
+  · refine mem_boxesUnion_of hab1 ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
+  have h4 : 2 ≤ y := not_lt.mp fun h4 => hhole ⟨h1, h2, h3, h4⟩
+  refine mem_boxesUnion_of hab2 ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
+
 private lemma house_subset : HouseWithTwoRooms ⊆ boxesUnion houseRects := by
   rintro ⟨x, y, z⟩ hq
   rw [mem_house_iff] at hq
@@ -781,49 +806,13 @@ private lemma house_subset : HouseWithTwoRooms ⊆ boxesUnion houseRects := by
       ((((⟨rfl, ⟨hy1, hy2⟩, hz1, hz2⟩ | ⟨rfl, ⟨hy1, hy2⟩, hz1, hz2⟩) |
         ⟨rfl, ⟨hy1, hy2⟩, hz1, hz2⟩) | ⟨⟨hx1, hx2⟩, hy, hz1, hz2⟩) | ⟨⟨hx1, hx2⟩, hy, hz1, hz2⟩)) |
     ⟨⟨hx1, hx2⟩, hy, hz1, hz2⟩ | ⟨hx, ⟨hy1, hy2⟩, hz1, hz2⟩
-  · rcases hz with rfl | rfl | rfl
-    · have key : ¬(2 < x ∧ x < 3 ∧ 1 < y ∧ y < 2) := fun ⟨a, b, c, d⟩ =>
-        hnh (Or.inl (Or.inl ⟨⟨a, b⟩, ⟨c, d⟩, rfl⟩))
-      rcases le_or_gt x 2 with h1 | h1
-      · refine mem_boxesUnion_of (b := ⟨0, 2, 0, 3, 0, 0⟩) (by simp [houseRects])
-          ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-      rcases le_or_gt 3 x with h2 | h2
-      · refine mem_boxesUnion_of (b := ⟨3, 4, 0, 3, 0, 0⟩) (by simp [houseRects])
-          ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-      rcases le_or_gt y 1 with h3 | h3
-      · refine mem_boxesUnion_of (b := ⟨2, 3, 0, 1, 0, 0⟩) (by simp [houseRects])
-          ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-      have h4 : 2 ≤ y := not_lt.mp fun h4 => key ⟨h1, h2, h3, h4⟩
-      refine mem_boxesUnion_of (b := ⟨2, 3, 2, 3, 0, 0⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-    · have key : ¬(1 < x ∧ x < 3 ∧ 1 < y ∧ y < 2) := fun ⟨a, b, c, d⟩ =>
-        hnh (Or.inl (Or.inr ⟨⟨a, b⟩, ⟨c, d⟩, rfl⟩))
-      rcases le_or_gt x 1 with h1 | h1
-      · refine mem_boxesUnion_of (b := ⟨0, 1, 0, 3, 1, 1⟩) (by simp [houseRects])
-          ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-      rcases le_or_gt 3 x with h2 | h2
-      · refine mem_boxesUnion_of (b := ⟨3, 4, 0, 3, 1, 1⟩) (by simp [houseRects])
-          ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-      rcases le_or_gt y 1 with h3 | h3
-      · refine mem_boxesUnion_of (b := ⟨1, 3, 0, 1, 1, 1⟩) (by simp [houseRects])
-          ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-      have h4 : 2 ≤ y := not_lt.mp fun h4 => key ⟨h1, h2, h3, h4⟩
-      refine mem_boxesUnion_of (b := ⟨1, 3, 2, 3, 1, 1⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-    · have key : ¬(1 < x ∧ x < 2 ∧ 1 < y ∧ y < 2) := fun ⟨a, b, c, d⟩ =>
-        hnh (Or.inr ⟨⟨a, b⟩, ⟨c, d⟩, rfl⟩)
-      rcases le_or_gt x 1 with h1 | h1
-      · refine mem_boxesUnion_of (b := ⟨0, 1, 0, 3, 2, 2⟩) (by simp [houseRects])
-          ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-      rcases le_or_gt 2 x with h2 | h2
-      · refine mem_boxesUnion_of (b := ⟨2, 4, 0, 3, 2, 2⟩) (by simp [houseRects])
-          ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-      rcases le_or_gt y 1 with h3 | h3
-      · refine mem_boxesUnion_of (b := ⟨1, 2, 0, 1, 2, 2⟩) (by simp [houseRects])
-          ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-      have h4 : 2 ≤ y := not_lt.mp fun h4 => key ⟨h1, h2, h3, h4⟩
-      refine mem_boxesUnion_of (b := ⟨1, 2, 2, 3, 2, 2⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
+  · rcases hz with hz | hz | hz
+    · exact mem_boxesUnion_floor 2 3 0 hx0 hx4 hy0 hy3 (by norm_num [hz]) (by simp [houseRects])
+        (by push_cast; exact fun ⟨a, b, c, d⟩ => hnh (Or.inl (Or.inl ⟨⟨a, b⟩, ⟨c, d⟩, hz⟩)))
+    · exact mem_boxesUnion_floor 1 3 1 hx0 hx4 hy0 hy3 (by norm_num [hz]) (by simp [houseRects])
+        (by push_cast; exact fun ⟨a, b, c, d⟩ => hnh (Or.inl (Or.inr ⟨⟨a, b⟩, ⟨c, d⟩, hz⟩)))
+    · exact mem_boxesUnion_floor 1 2 2 hx0 hx4 hy0 hy3 (by norm_num [hz]) (by simp [houseRects])
+        (by push_cast; exact fun ⟨a, b, c, d⟩ => hnh (Or.inr ⟨⟨a, b⟩, ⟨c, d⟩, hz⟩))
   · refine mem_boxesUnion_of (b := ⟨1, 1, 1, 2, 1, 2⟩) (by simp [houseRects])
       ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
   · refine mem_boxesUnion_of (b := ⟨2, 2, 1, 3, 0, 2⟩) (by simp [houseRects])

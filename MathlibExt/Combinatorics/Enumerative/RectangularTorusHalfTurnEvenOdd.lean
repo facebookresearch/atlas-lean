@@ -27,7 +27,8 @@ opposite parity.
   equation (32c) (p. 23). <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.pdf>
 * The cardinality argument adapts `fixedTilingCount_shiftedHalfTurn` in
   `MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEven` and the representative-count and
-  distinct-root arguments in `fixedTilingCount_torusHalfTurn` and `card_reflection_fixed` in
+  distinct-root arguments in `fixedTilingCount_torusHalfTurn` and
+  `card_reflection_shift_solutions_even` in
   `MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven`
   (<https://github.com/facebookresearch/atlas-lean/pull/13633>).
 -/

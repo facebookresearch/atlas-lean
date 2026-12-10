@@ -11,3 +11,5 @@
 - [Large-sample limits of two-population $F_{ST}$ estimators under population-specific drift](large-sample-limits-of-two-population-fst-estimators.md)
 - [Ratio of averages versus average of ratios for genome-wide $F_{ST}$](ratio-of-averages-versus-average-of-ratios-for-fst.md)
 - [X-to-autosome genetic drift](x-to-autosome-genetic-drift/README.md)
+- [Fixation index of equally weighted subpopulations](fst.md)
+- [Bound on F_ST from the frequency of the most frequent allele](fst-upper-bound.md)

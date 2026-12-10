@@ -10,21 +10,7 @@ The strain-specific basic reproductive numbers are
 
 $$R_0^{w} = \frac{\kappa (1 - \epsilon f)}{g}, \qquad R_0^{r} = \frac{\kappa (1 - c)}{g}.$$
 
-If both are below one, only the infection-free equilibrium persists. Otherwise only the strain with the larger $R_0$ persists, at total prevalence $1 - 1/R_0$, and the other goes extinct. In particular the resistant strain takes over if and only if $\epsilon f > c$: partial treatment coverage alone never allows stable coexistence in an unstructured population.
-
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Proof depends on
-
-- [A singular real 2 × 2 matrix has exactly the eigenvalues 0 and tr M](../../../../Analysis/partial-differential-equations/bifurcation-of-turing-pattern-branches/exists-eigenvector-iff-of-det-eq-zero.md)
-- [Basic reproduction number of the SIS model](../../sir-seir-and-sis-models/sis-epidemic-model/r0-eq.md)
-- [Endemic limit of every SIS solution](../../sir-seir-and-sis-models/sis-epidemic-model/tendsto-infected-endemic.md)
-
-## Proof sketch
-
-At the infection-free state the sensitive strain's next-generation matrix is $\frac{\kappa}{g}\begin{pmatrix} 1-f & (1-f)(1-\epsilon) \\ f & f(1-\epsilon) \end{pmatrix}$. It has rank one, so its spectral radius is its trace, $\kappa(1 - \epsilon f)/g$, the average transmission over treated and untreated infections. The resistant strain is unaffected by treatment, so its matrix has spectral radius $\kappa(1-c)/g$. Comparing the two gives the criterion $\epsilon f > c$. Both strains compete for a single pool of susceptibles that mixes over treatment status, so the model behaves like a one-resource competition with exclusion of the weaker strain. The model is structurally neutral: with $\epsilon = c = 0$ the two strains are identical and persist at whatever proportions they start at. The same exclusion holds if treatment instead speeds recovery, $g \to g + \tau$. Real surveillance data show long-term intermediate resistance frequencies, which this exclusion result cannot reproduce; this motivates structured-population versions of the model.
+Call a state physical when its four proportions are nonnegative, $w_u + r_u \le 1 - f$ and $w_t + r_t \le f$, and consider the solutions on $[0, \infty)$ that start at a physical state. If $R_0^w < 1$ and $R_0^r < 1$, every such solution tends to the infection-free state, which is then the only physical equilibrium. If $R_0^w > 1$, the sensitive-only state $\big((1-f)(1 - 1/R_0^w), f(1 - 1/R_0^w), 0, 0\big)$, of total prevalence $1 - 1/R_0^w$, is a physical equilibrium; if moreover $R_0^r < R_0^w$, every such solution with $w_u + w_t > 0$ at time $0$ tends to it. Symmetrically, if $R_0^r > 1$, the resistant-only state $\big(0, 0, (1-f)(1 - 1/R_0^r), f(1 - 1/R_0^r)\big)$ is a physical equilibrium; if moreover $R_0^w < R_0^r$, every such solution with $r_u + r_t > 0$ at time $0$ tends to it. Moreover $R_0^w < R_0^r$ if and only if $\epsilon f > c$, and when $R_0^r > 1$ and both strains are present at time $0$, a solution tends to the resistant-only equilibrium if and only if $\epsilon f > c$. No physical equilibrium with both strains present attracts every such solution that starts close enough to it: partial treatment coverage alone never allows stable coexistence in an unstructured population.
 
 ## Sources
 

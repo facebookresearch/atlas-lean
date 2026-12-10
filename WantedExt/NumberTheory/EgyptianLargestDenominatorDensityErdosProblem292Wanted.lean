@@ -27,7 +27,8 @@ namespace MathlibExt.NumberTheory.EgyptianLargestDenominatorDensityErdosProblem2
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #292, https://www.erdosproblems.com/292 (status
 PROVED); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980), p. 35. UnsolvedMath record UM-30006809 (`EP-292`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980), p. 35. UnsolvedMath record UM-30006809 (`EP-292`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Explore `A`" is open-ended; the density question is stated, with natural density over `[1, N]`.
 Compared with the formal-conjectures statement `ErdosProblems/292.lean` (equivalent; no code

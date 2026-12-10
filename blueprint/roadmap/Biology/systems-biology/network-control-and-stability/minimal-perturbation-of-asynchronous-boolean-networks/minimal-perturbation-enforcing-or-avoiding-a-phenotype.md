@@ -8,12 +8,12 @@ A **perturbation** $P$ is a set of operations on genes, each either an *activati
 
 $$O\bigl(2^k n^k (|V| + |E|)\bigr),$$
 
-polynomial in the size of the state graph for fixed $k$. Because $|V| = 2^n$, the state graph itself is the bottleneck; encoding each gene by a pair of complementary places in a Petri net and exploring reachable markings with a McMillan unfolding (with perturbations imposed by marking the fixed places and deleting contradicting transitions) answers the same reachability questions on a branching process that is often far smaller than $G$.
+polynomial in the size of the state graph for fixed $k$. In the Petri net that encodes each gene by a pair of complementary places, with the fixed places marked and the transitions that would produce a contradicting place removed, ordinary firing from the encoded states of $A_P$ reaches exactly the encodings of the states reachable from $A_P$ in $G_P$.
 
-## Expansion
+## Remarks
 
-Clamping genes only removes transitions that would move a clamped gene off its fixed value, so the dynamics under $P$ is the subgraph $G_P$ started from $A_P$; self-loops are irrelevant. The phenotype condition is a pure reachability property, decided by one breadth-first search in $O(|V| + |E|)$. There are $\sum_{i \leq k}\binom{n}{i}2^i = O(2^k n^k)$ candidate perturbations, and scanning them by increasing size returns a minimum one first (or all minimum ones if the scan finishes the level). In the Petri-net encoding, each regulation function becomes transitions that consume and reproduce tokens on the active place of each regulator it reads and move the token of its target between the target's active and inactive places, so each gene's place pair is invariant and markings correspond to global states. On a probabilistic glioma network model this search singled out one size-one perturbation with the strongest effect on the phenotype.
+The source's claims beyond the statement above. Results, "Algorithm": "The unfolding algorithm can produce a much smaller graph than the complete state graph."
 
 ## Sources
 
-- G. Karlebach, R. Shamir, "Minimally perturbing a gene regulatory network to avoid a disease phenotype: the glioma network as a test case", *BMC Systems Biology* 4 (2010) 15. Methods: the asynchronous GRN model and state graph (Figure 1), perturbations and the minimal-perturbation algorithm with its running time, and the Petri net encoding and unfolding (Figures 2–3); Results: glioma test case. <https://doi.org/10.1186/1752-0509-4-15>. PMCID: PMC2851584.
+- G. Karlebach, R. Shamir, "Minimally perturbing a gene regulatory network to avoid a disease phenotype: the glioma network as a test case", *BMC Systems Biology* 4 (2010) 15. Results, "Algorithm": the asynchronous GRN model and state graph (Figure 1), perturbations and the minimal-perturbation algorithm with its running time, and the Petri net encoding and unfolding (Figures 2–3); Results, "A Test Case": glioma test case. <https://doi.org/10.1186/1752-0509-4-15>. PMCID: PMC2851584.
