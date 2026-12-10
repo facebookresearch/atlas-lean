@@ -9,7 +9,8 @@ The upper bound is by induction with the morphism $\mu(\mathtt{a}) = \mathtt{ab}
 ## Depends on
 
 - [String attractors](string-attractor.md)
-- [Grammar size $g$ and bidirectional macro scheme size $b$](grammar-and-macro-measures.md)
+- [Smallest straight-line program size $g$](smallest-straight-line-program-size-g.md)
+- [Bidirectional macro scheme size $b$](bidirectional-macro-scheme-size-b.md)
 - [Thue–Morse blocks](../../../Combinatorics/combinatorics-on-words/morphic-sturmian-words/thue-morse-sequence-and-its-generalizations/thue-morse-block.md)
 
 ## Proof depends on

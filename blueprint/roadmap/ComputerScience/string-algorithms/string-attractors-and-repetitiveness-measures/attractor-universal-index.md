@@ -10,7 +10,8 @@ Build a hierarchy of blocks: at level $i$ the text is cut into blocks of length 
 
 - [String attractors](string-attractor.md)
 - [Size $z$ of the greedy LZ77 factorization](lz77-factorization-size.md)
-- [Grammar size $g$ and bidirectional macro scheme size $b$](grammar-and-macro-measures.md)
+- [Smallest straight-line program size $g$](smallest-straight-line-program-size-g.md)
+- [Bidirectional macro scheme size $b$](bidirectional-macro-scheme-size-b.md)
 - [Number $r$ of runs in the Burrows–Wheeler transform](bwt-run-count.md)
 
 ## Proof depends on
