@@ -3,7 +3,7 @@
 
     python scripts/website/mathlib_link.py GRAPH NAME...
 
-GRAPH is the `mathlib-graph` artifact (docs/mathlib-layer.md). For each NAME, an exact Lean name of a node of
+GRAPH is the `mathlib-graph` artifact (docs/graph/mathlib-layer.md). For each NAME, an exact Lean name of a node of
 that graph, this prints
 
     [NAME](https://github.com/leanprover-community/mathlib4/blob/<revision>/<Module/Path>.lean#L<line> "NAME")
