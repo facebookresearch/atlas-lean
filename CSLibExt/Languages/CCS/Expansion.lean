@@ -106,15 +106,7 @@ theorem mem_leftMoves_iff {left : List (Summand Name)} {right : StaticProcess Na
     (action, next) ∈ leftMoves left right ↔
       ∃ continuation, (action, continuation) ∈ left ∧
         next = .parallel continuation right := by
-  constructor
-  · intro h
-    simp only [leftMoves, List.mem_map] at h
-    obtain ⟨⟨branchAction, continuation⟩, hmember, hpair⟩ := h
-    simp only [Prod.mk.injEq] at hpair
-    exact ⟨continuation, hpair.1 ▸ hmember, hpair.2.symm⟩
-  · rintro ⟨continuation, hmember, rfl⟩
-    simp only [leftMoves, List.mem_map]
-    exact ⟨(action, continuation), hmember, rfl⟩
+  simp [leftMoves, eq_comm]
 
 omit [DecidableEq Name] in
 theorem mem_rightMoves_iff {left : StaticProcess Name} {right : List (Summand Name)}
@@ -122,15 +114,7 @@ theorem mem_rightMoves_iff {left : StaticProcess Name} {right : List (Summand Na
     (action, next) ∈ rightMoves left right ↔
       ∃ continuation, (action, continuation) ∈ right ∧
         next = .parallel left continuation := by
-  constructor
-  · intro h
-    simp only [rightMoves, List.mem_map] at h
-    obtain ⟨⟨branchAction, continuation⟩, hmember, hpair⟩ := h
-    simp only [Prod.mk.injEq] at hpair
-    exact ⟨continuation, hpair.1 ▸ hmember, hpair.2.symm⟩
-  · rintro ⟨continuation, hmember, rfl⟩
-    simp only [rightMoves, List.mem_map]
-    exact ⟨(action, continuation), hmember, rfl⟩
+  simp [rightMoves, eq_comm]
 
 theorem mem_synchronizationsWith_iff {left : Summand Name}
     {right : List (Summand Name)} {action : Label Name} {next : StaticProcess Name} :

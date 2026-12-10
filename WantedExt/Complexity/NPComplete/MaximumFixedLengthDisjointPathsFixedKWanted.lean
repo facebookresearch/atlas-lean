@@ -21,9 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsWanted
+public import CSLibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsFixedKDefs
 
 @[expose] public section
 
@@ -54,24 +52,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance for a fixed length: vertex count `n` (vertices `0, …, n - 1`), edge list, `s`,
-`t`, `J`. -/
-abbrev FixedLengthInstance := ℕ × List (ℕ × ℕ) × ℕ × ℕ × ℕ
-
-/-- The MAXIMUM FIXED-LENGTH DISJOINT PATHS instance given by `i` and the length `K`. -/
-abbrev withLength (i : FixedLengthInstance) (K : ℕ) : MaximumFixedLengthDisjointPathsInstance :=
-  (i.1, i.2.1, i.2.2.1, i.2.2.2.1, i.2.2.2.2, K)
-
-open Classical in
-/-- MAXIMUM FIXED-LENGTH DISJOINT PATHS with the length fixed to `K`, as a decision problem over
-bitstrings. -/
-noncomputable def fixedLengthDec (K : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FixedLengthInstance) x with
-  | some i => decide (WellFormed (withLength i K) ∧
-      MaximumFixedLengthDisjointPathsFeasible (withLength i K))
-  | none => false
 
 /-- **MAXIMUM FIXED-LENGTH DISJOINT PATHS belongs to NP for every fixed `K ≥ 4`.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/

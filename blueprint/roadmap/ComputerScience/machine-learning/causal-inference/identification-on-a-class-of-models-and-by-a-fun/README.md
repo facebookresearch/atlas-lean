@@ -8,5 +8,5 @@
 - [Identification on the whole parameter space](identified-on-univ-iff-is-identified-by.md)
 - [Identification on a class by an encoded observation](identified-on-iff-is-identified-by-subty.md)
 - [Identification from the joint weight equals identification from the joint law](identified-on-univ-joint-iff-is-identifi.md)
-- [The back-door criterion identifies the interventional probability](is-identified-by-backdoor-class.md)
-- [Front-door identification](is-identified-by-frontdoor-class.md)
+- [Back-door identification by the encoded joint law](is-identified-by-backdoor-class.md)
+- [Front-door identification by the encoded joint law](is-identified-by-frontdoor-class.md)

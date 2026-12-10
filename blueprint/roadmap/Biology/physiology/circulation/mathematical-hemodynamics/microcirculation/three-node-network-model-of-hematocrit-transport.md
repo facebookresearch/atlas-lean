@@ -19,7 +19,7 @@ transported by
 
 $$\frac{\partial H}{\partial t} + U(t) \frac{\partial H}{\partial x} = 0, \qquad U(t) = \frac{4 Q(t)}{\pi D^2}.$$
 
-Hence $H$ is constant along the characteristics $dx/dt = U(t)$, and the hematocrit leaving the vessel is the hematocrit
+The model's outlet transport rule states that the hematocrit leaving the vessel is the hematocrit
 that entered it one transit time earlier,
 
 $$H(x_L, t) = H(x_0, t - \tau(t)), \qquad \text{where } \tau(t) \text{ is defined by } \int_{t - \tau(t)}^{t} U(s) \, ds = L,$$
@@ -65,6 +65,9 @@ vessel 3 leaves.
 ## Remarks
 
 Background from the source, not part of the definition.
+
+The source obtains the outlet rule by following the characteristics $dx/dt = U(t)$ of the transport equation,
+along which $H$ is constant.
 
 The vessel-averaged
 hematocrit $\bar H(t) = L^{-1} \int_{x_0}^{x_L} H(x, t) \, dx$ then satisfies

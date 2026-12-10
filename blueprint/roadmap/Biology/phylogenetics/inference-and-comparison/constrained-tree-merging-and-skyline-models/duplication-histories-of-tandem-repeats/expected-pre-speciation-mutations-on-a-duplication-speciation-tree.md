@@ -21,7 +21,7 @@
 
 Each class contributes its number of minimal labelings, weighted by how many of them put mutations on the pre-speciation edges: a $tata$ motif has two minimal labelings, both with the single mutation above the speciation, while an $aaat$ motif has one labeling with the mutation on a leaf edge. For $N = 2$ the $acat$ motif contributes five labelings, four of them with a mutation before speciation, and $atta$ and $caat$ contribute two and one labelings with both mutations after. $N = 3$ requires $A\cap C$, $B \cap D$ and $(A\cup C)\cap(B\cup D)$ all empty, which forces singletons. Applied to the 11-residue repeats of phage tape measure proteins, a large $N_b$ indicates that most divergence between paralogous units predates the divergence of the phage lineages.
 
-## Depends on
+Statement prerequisites:
 
 - [Fitch's algorithm](../../../likelihood-and-parsimony/small-parsimony-problem/fitch.md)
 - [Fitch's algorithm computes the small-parsimony score](../../../likelihood-and-parsimony/small-parsimony-problem/fitch-score-eq.md)

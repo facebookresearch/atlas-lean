@@ -3,5 +3,7 @@
 The reduction is
 polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: ISGCI, class gc_932, reference [1506]; Garey and Johnson
-(1979), [GT20] (parent problem).
+For the underlying NP-hardness result: per ISGCI (graphclasses.org, class gc_932, locally
+connected), Independent set is NP-complete, citing its reference [1506], a communication by P.
+Irzhavski: adding a universal vertex to a connected graph gives a locally connected graph,
+"Similarly for independent set".

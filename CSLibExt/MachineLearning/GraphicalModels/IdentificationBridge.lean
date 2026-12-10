@@ -52,8 +52,10 @@ theorem identifiedOn_univ_iff_isIdentifiedBy {Θ X : Type*} [MeasurableSpace X]
   · intro h m _ m' _ hP
     exact h m m' hP
 
-/-- A class is the full parameter space of its subtype, with the observation and the
-functional restricted along the subtype coercion. -/
+/-- **Identification on a class as identification on its subtype.** A functional $Q$ is identified
+from an observation $\mathrm{obs}$ on a class $C$ if and only if, on the subtype of $C$ taken as the
+full parameter space, the restriction of $Q$ along the subtype coercion is identified from the
+restriction of $\mathrm{obs}$. -/
 theorem identifiedOn_iff_univ_subtype {M O R : Type*} (C : Set M) (obs : M → O) (Q : M → R) :
     IdentifiedOn C obs Q ↔
       IdentifiedOn (Set.univ : Set C) (fun m : C => obs m) (fun m : C => Q m) := by
@@ -74,9 +76,10 @@ theorem identifiedOn_comp_iff {M O O' R : Type*} {C : Set M} {obs : M → O} {e 
   · intro h m hm m' hm' hcomp
     exact h m hm m' hm' (he ⟨m, hm, rfl⟩ ⟨m', hm', rfl⟩ hcomp)
 
-/-- Identification on a class `C` by an observation `obs` is identification on the subtype
-`↥C` by the encoded observation `e ∘ obs`, when the encoding `e` into measures is injective
-on the observed values. -/
+/-- **Identification on a class by an encoded observation.** For a real-valued functional $Q$ on
+$M$, identification of $Q$ on a class $C$ by an observation $\mathrm{obs}$ is identification of $Q$,
+restricted to $C$, on the subtype of $C$ by the encoded observation $e \circ \mathrm{obs}$, when the
+encoding $e$ into measures is injective on the observed values of $C$. -/
 theorem identifiedOn_iff_isIdentifiedBy_subtype {M O X : Type*} [MeasurableSpace X]
     {C : Set M} {obs : M → O} {e : O → Measure X} (he : Set.InjOn e (obs '' C)) (Q : M → ℝ) :
     IdentifiedOn C obs Q ↔ IsIdentifiedBy (fun m : C => e (obs m)) (fun m : C => Q m) := by
@@ -86,28 +89,9 @@ theorem identifiedOn_iff_isIdentifiedBy_subtype {M O X : Type*} [MeasurableSpace
   · intro h m hm m' hm' hobs
     exact h ⟨m, hm⟩ ⟨m', hm'⟩ (congrArg e hobs)
 
-/-- For Bayesian networks on the full model space, identification by the joint weight is
-identification by the encoded joint law `weightLaw b.joint`. -/
-theorem BayesNet.identifiedOn_univ_joint_iff_isIdentifiedBy {α : Type*} [Fintype α]
-    [Nonempty α] [MeasurableSpace α] [MeasurableSingletonClass α] {n : ℕ}
-    (Q : BayesNet α n → ℝ) :
-    IdentifiedOn (Set.univ : Set (BayesNet α n)) (fun b => b.joint) Q ↔
-      IsIdentifiedBy (fun b : BayesNet α n => weightLaw b.joint) Q := by
-  have he : Set.InjOn weightLaw ((fun b : BayesNet α n => b.joint) '' Set.univ) := by
-    intro g hg g' hg' hgg
-    obtain ⟨b, -, rfl⟩ := hg
-    obtain ⟨b', -, rfl⟩ := hg'
-    have hb : ∀ x, 0 ≤ b.joint x := fun x => b.toChain.joint_nonneg n x
-    have hb' : ∀ x, 0 ≤ b'.joint x := fun x => b'.toChain.joint_nonneg n x
-    show b.joint = b'.joint
-    funext x
-    have h : (weightLaw b.joint).real {x} = (weightLaw b'.joint).real {x} := by rw [hgg]
-    rwa [MathlibExt.Probability.measureReal_weightLaw_singleton hb x,
-      MathlibExt.Probability.measureReal_weightLaw_singleton hb' x] at h
-  exact (identifiedOn_comp_iff he Q).symm.trans (identifiedOn_univ_iff_isIdentifiedBy _ _)
-
-/-- `weightLaw` is injective on the image of BayesNet joints, since joints are
-nonnegative. -/
+/-- **The weight law is injective on the image of the joint law.** For values in a finite nonempty
+type with measurable singletons, `weightLaw` is injective on the image of BayesNet joints, since
+joints are nonnegative. -/
 theorem weightLaw_injOn_joint_image {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
     [MeasurableSingletonClass α] {n : ℕ} (C : Set (BayesNet α n)) :
     Set.InjOn weightLaw ((fun b : BayesNet α n => b.joint) '' C) := by
@@ -117,9 +101,30 @@ theorem weightLaw_injOn_joint_image {α : Type*} [Fintype α] [Nonempty α] [Mea
   exact MathlibExt.Probability.weightLaw_injOn_nonneg (fun x => b.toChain.joint_nonneg n x)
     (fun x => b'.toChain.joint_nonneg n x) hgg
 
+/-- **Identification from the joint weight equals identification from the joint law.** For Bayesian
+networks on the full model space, with values in a finite nonempty type with measurable singletons,
+a real-valued functional `Q` is identified by the joint weight `b.joint` (any two networks with the
+same joint weights give the same value of `Q`) if and only if it is identified by the encoded joint
+law `weightLaw b.joint`, the probability measure those weights define. -/
+theorem BayesNet.identifiedOn_univ_joint_iff_isIdentifiedBy {α : Type*} [Fintype α]
+    [Nonempty α] [MeasurableSpace α] [MeasurableSingletonClass α] {n : ℕ}
+    (Q : BayesNet α n → ℝ) :
+    IdentifiedOn (Set.univ : Set (BayesNet α n)) (fun b => b.joint) Q ↔
+      IsIdentifiedBy (fun b : BayesNet α n => weightLaw b.joint) Q := by
+  have he := weightLaw_injOn_joint_image (Set.univ : Set (BayesNet α n))
+  exact (identifiedOn_comp_iff he Q).symm.trans (identifiedOn_univ_iff_isIdentifiedBy _ _)
+
 namespace BayesNet
-/-- The back-door criterion of `Identifiability.lean` as an `IsIdentifiedBy` statement on
-the back-door model class, with networks observed through the encoded joint law. -/
+/-- **Back-door identification by the encoded joint law.** Fix a DAG with parent sets $\mathrm{pa}$
+on $n$ variables with values in a finite nonempty set $\alpha$ carrying a measurable structure in
+which singletons are measurable, a treatment $k$, an outcome $y \ne k$, an adjustment set $Z$ with
+$y \notin Z$, a treatment value $a$ and an outcome value $v$. Consider the class of causal Bayesian
+networks with this graph that satisfy the back-door criterion for $(k, y, Z)$ and the positivity
+condition $P(X_k = a, Z = z) > 0$ whenever $P(Z = z) > 0$ (`backdoorClass pa k y Z a`), and observe
+each network through its joint law as the measure $\sum_x P(x)\,\delta_x$ on assignments
+(`weightLaw b.joint`). On this class, $P(X_y = v \mid \mathrm{do}(X_k = a))$ is identified by that
+measure (`IsIdentifiedBy`): two networks in the class with the same joint-law measure give the same
+value. -/
 theorem isIdentifiedBy_backdoorClass {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
     [MeasurableSpace α] [MeasurableSingletonClass α] {n : ℕ}
     (pa : (k : Fin n) → Finset (Fin k)) (k y : Fin n) (Z : Finset (Fin n)) (a v : α)
@@ -132,8 +137,16 @@ theorem isIdentifiedBy_backdoorClass {α : Type*} [Fintype α] [DecidableEq α] 
     (BayesNet.identifiedOn_backdoorClass pa k y Z a v hky hyZ)
 
 -- `(α := α)` pins the value type, which no argument of `frontdoorClass` mentions.
-/-- The front-door criterion of `Identifiability.lean` as an `IsIdentifiedBy` statement on
-the front-door model class, with networks observed through the encoded joint law. -/
+/-- **Front-door identification by the encoded joint law.** Fix a graph on $n$ ordered nodes, a
+finite nonempty value set $\alpha$ carrying a measurable structure in which singletons are
+measurable, a treatment node $k$, an outcome node $y \ne k$, a mediator set $M$ containing neither
+$k$ nor $y$, and values $a$, $v$. Consider the class of causal Bayesian networks with this graph
+that satisfy the front-door criterion for $(k, y, M)$ and the positivity condition
+$P(X_k = a', X_M = m) > 0$ for all $a'$ and $m$ (`frontdoorClass pa k y M`), and observe each
+network through its joint law as the measure $\sum_x P(x)\,\delta_x$ on assignments
+(`weightLaw b.joint`). On this class, $P(X_y = v \mid \mathrm{do}(X_k = a))$ is identified by that
+measure (`IsIdentifiedBy`): any two networks in the class with the same joint-law measure give it
+the same value. -/
 theorem isIdentifiedBy_frontdoorClass {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
     [MeasurableSpace α] [MeasurableSingletonClass α] {n : ℕ}
     (pa : (k : Fin n) → Finset (Fin k)) (k y : Fin n) (M : Finset (Fin n)) (a v : α)

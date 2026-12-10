@@ -16,6 +16,7 @@
 - [Run of Lloyd's algorithm](is-run.md)
 - [The cost never increases along a run of Lloyd's algorithm](antitone.md)
 - [Runs of Lloyd's algorithm exist](exists-run.md)
+- [The cost along every run is eventually constant](exists-cost-const.md)
 - [Responsibilities with a common variance](soft-assign.md)
 - [The Gaussian-mixture responsibilities are the common-variance responsibilities](resp-eq-soft-assign.md)
 - [Ratio of isotropic Gaussian densities with a common variance](iso-gauss-pdf-div.md)
@@ -26,3 +27,5 @@
 - [Common-variance M-step mean](soft-mean.md)
 - [The Gaussian-mixture M-step mean is the common-variance M-step mean](new-mean-eq-soft-mean.md)
 - [The M-step in the zero-variance limit](tendsto-soft-mean.md)
+- [Centroid Partition](centroid-partition.md)
+- [Kmeans Nearest](kmeans-nearest.md)

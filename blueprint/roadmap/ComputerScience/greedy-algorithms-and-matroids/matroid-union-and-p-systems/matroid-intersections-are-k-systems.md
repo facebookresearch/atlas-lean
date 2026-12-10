@@ -1,15 +1,6 @@
 # Intersections of k matroids are k-systems
 
-Every matroid is a $1$-system, and the intersection of $k \ge 1$ matroids on the same ground set is a $k$-system. More generally, an independence system is a $p$-system if and only if every independent set that is blocked (cannot be extended within $Y$) has size at least $1/p$ times every independent subset of $Y$.
-
-## Proof sketch
-
-If $A$ and $B$ are maximal in $Y$ for the intersection, each element of $A \setminus B$ is blocked from $B$ in at least one matroid; in each matroid the elements blocked by $B$ that are independent together number at most $|B \setminus A|$, so $|A \setminus B| \le k |B \setminus A|$.
-
-## Depends on
-
-- [p-systems](p-systems.md)
-- [Edmonds' matroid intersection theorem](../../../Combinatorics/matroid-theory/matroid-intersection-theorem/edmonds-matroid-intersection.md)
+Let $E$ be a finite set and let $k\ge1$ be an integer. For $k$ matroids with common ground set $E$, the subsets independent in every matroid form a $k$-system on $E$; in particular, each matroid on $E$ gives a $1$-system. For any family $\mathcal I$ of subsets of $E$ containing $\varnothing$ and closed under subsets, and any integer $p\ge1$, $\mathcal I$ is a $p$-system on $E$ if and only if the following holds: for every $Y\subseteq E$ and every $A,I\in\mathcal I$ with $A,I\subseteq Y$, if $A\cup\{e\}\notin\mathcal I$ for every $e\in Y\setminus A$, then $|I|\le p|A|$.
 
 ## Sources
 
