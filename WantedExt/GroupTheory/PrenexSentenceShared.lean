@@ -49,8 +49,7 @@ def realizePrenex {G : Type} [Group G] (φ : CNF) : List Bool → ℕ → (ℕ �
   | false :: qs, i, x => ∃ g : G, realizePrenex φ qs (i + 1) (Function.update x i g)
 
 /-- A sentence of the language of groups in prenex form with a CNF matrix: the quantifier prefix
-binds `x₀, x₁, …` in order, and variables not bound by the prefix are read as `1`. Every first-order
-sentence of the language of groups is effectively equivalent to such a code, and conversely. -/
+binds `x₀, x₁, …` in order, and variables not bound by the prefix are read as `1`. -/
 abbrev PrenexSentence := List Bool × CNF
 
 /-- The prenex sentence `s` holds in the group `G`. -/
