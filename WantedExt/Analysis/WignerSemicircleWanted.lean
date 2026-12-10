@@ -90,7 +90,10 @@ instance isProbabilityMeasure_empiricalSpectralMeasureHerm {n : ℕ} [NeZero n]
     {W : Matrix (Fin n) (Fin n) ℂ} (hW : W.IsHermitian) :
     IsProbabilityMeasure (empiricalSpectralMeasureHerm hW) := by
   constructor
-  simp [empiricalSpectralMeasureHerm, ENNReal.inv_mul_cancel, NeZero.ne]
+  have hn : (n : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
+  simp only [empiricalSpectralMeasureHerm, smul_apply, sum_apply, measure_univ, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, smul_eq_mul,
+    ENNReal.inv_mul_cancel hn (ENNReal.natCast_ne_top n)]
 
 /-- **Semicircle distribution.** The semicircle distribution is the measure $\sigma$ on
 $\mathbb{R}$ given by $\sigma(A) = \int_{A \cap [-2, 2]} \frac{\sqrt{4 - x^2}}{2\pi} \, dx$ for

@@ -1,4 +1,4 @@
-# Pazuki's upper bound for the theta norm with his constant, for `g ≥ 7`
+# Pazuki's upper bound for the theta norm with his constant, for $g \ge 7$
 
 For `g ≥ 7`,
 `τ ∈ 𝔉_g` and `z ∈ ℂ^g`, `‖θ‖²(τ, z) ≤ c(g) (det Im τ)^{1/2}` with
