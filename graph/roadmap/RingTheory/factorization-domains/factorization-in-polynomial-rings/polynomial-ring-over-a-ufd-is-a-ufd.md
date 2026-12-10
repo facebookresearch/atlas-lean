@@ -2,19 +2,6 @@
 
 Let $A$ be a unique factorization domain: an integral domain in which every nonzero element that is not a unit is a product of finitely many irreducible elements, in exactly one way up to the order of the factors and multiplication of the factors by units. Then the polynomial ring $A[X]$ is a unique factorization domain.
 
-## Depends on
-
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-
-## Proof depends on
-
-- [Irreducible elements of the polynomial ring over a unique factorization domain](irreducible-elements-of-the-polynomial-ring.md)
-- [The content of a product is the product of the contents](content-is-multiplicative.md)
-- [Every polynomial over the field of fractions is a constant times a primitive polynomial](content-decomposition.md)
-- [A primitive polynomial that divides over the field of fractions divides over the ring](primitive-divisor-over-the-fraction-field.md)
-
 ## Remarks
 
 - Mathlib proves that the polynomial ring over a commutative ring that is a unique factorization monoid, in Mathlib's sense, is again a unique factorization monoid ([Polynomial.uniqueFactorizationMonoid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniqueFactorization.lean#L90 "Polynomial.uniqueFactorizationMonoid")).
