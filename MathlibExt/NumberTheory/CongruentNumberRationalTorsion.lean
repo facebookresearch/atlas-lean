@@ -164,10 +164,11 @@ private lemma normX_double_large {n : ℚ} (hn : n ≠ 0) {P : Point (E n)} (hP 
 
 /-- **Affine rational torsion on a congruent-number curve.** For nonzero rational $n$, an
   affine nonsingular rational point $(x,y)$ on $y^2=x^3-n^2x$ has finite order if and only
-  if $y=0$ and $x$ is one of $0,n,-n$. Source: Conrad, *The congruent number problem*, §4,
-  paragraph following Remark 4.2 (the points with $y=0$) and Remark 4.10 (states the
-  only-if direction for positive rational $n$); the source does not state the converse or
-  the case $n<0$. -/
+  if $y=0$ and $x$ is one of $0,n,-n$.
+
+Source: Conrad, *The congruent number problem*, §4, paragraph following Remark 4.2 (the
+points with $y=0$) and Remark 4.10 (states the only-if direction for positive rational $n$);
+the source does not state the converse or the case $n<0$. -/
 public theorem isOfFinAddOrder_some_congruentNumberCurve_iff {n x y : ℚ} (hn : n ≠ 0)
     (h : Nonsingular (E n) x y) : IsOfFinAddOrder (Point.some x y h) ↔
       y = 0 ∧ (x = 0 ∨ x = n ∨ x = -n) := by
@@ -190,8 +191,10 @@ public theorem isOfFinAddOrder_some_congruentNumberCurve_iff {n x y : ℚ} (hn :
 
 /-- **Klein four torsion on a congruent-number curve.** For nonzero rational $n$, the rational
   torsion subgroup of $y^2=x^3-n^2x$ has order four and is isomorphic to the product of two
-  cyclic groups of order two. This is the rational-parameter form of Rolen, *Modular Forms
-  Lecture 8*, theorem on p. 1, derived here; see also Conrad, §4, Remark 4.10. -/
+  cyclic groups of order two.
+
+Source: Rolen, *Modular Forms Lecture 8*, theorem on p. 1; this is its rational-parameter
+form, derived here. See also Conrad, *The congruent number problem*, §4, Remark 4.10. -/
 public theorem rationalTorsion_congruentNumberCurve_structure (n : ℚ) (hn : n ≠ 0) :
     Nat.card (AddCommGroup.torsion (Point (E n))) = 4 ∧
       Nonempty (AddCommGroup.torsion (Point (E n)) ≃+ ZMod 2 × ZMod 2) := by
