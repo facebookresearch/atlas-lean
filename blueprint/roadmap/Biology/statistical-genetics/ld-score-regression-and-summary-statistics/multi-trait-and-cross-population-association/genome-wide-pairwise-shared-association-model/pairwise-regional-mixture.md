@@ -1,6 +1,6 @@
-# Pairwise regional Bayes-factor mixture
+# Likelihood, posterior and shared-fraction identities of the pairwise regional mixture
 
-**Pairwise regional Bayes-factor mixture** (Pickrell et al. 2016).
+(Pickrell et al. 2016).
 For a nonempty finite partition of the genome, `L i j` is the marginal likelihood of the
 observed GWAS effect estimates and standard errors for two traits in block `i`, under model
 `j`, including the correction for correlation caused by overlapping samples. No independence
