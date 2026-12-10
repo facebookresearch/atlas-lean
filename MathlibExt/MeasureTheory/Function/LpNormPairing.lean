@@ -94,8 +94,10 @@ private theorem normalized_pairing {g : X → 𝕜} (hg : MemLp g p μ) (hp : p 
 /-- **An integral pairing that attains the norm.** On any measure space let $1\le p<\infty$,
 let $q$ be its conjugate exponent, and let $f$ belong to real or complex $L^p$. There is an
 $h\in L^q$ of norm at most one such that $\int fh\,d\mu=\|f\|_p$, as a nonnegative scalar.
-At $p=1$ the test function belongs to $L^\infty$. Axler, *Measure, Integration & Real
-Analysis*, §7A, proof of result 7.12, p. 198. Axler uses measurable scalar functions. The
+At $p=1$ the test function belongs to $L^\infty$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, proof of result
+7.12, p. 198, https://measure.axler.net/. Axler uses measurable scalar functions. The
 formulation for functions equal almost everywhere to measurable representatives is derived here;
 replacing representatives does not change the norms or the product integral. -/
 theorem MemLp.exists_integral_mul_eq_lpNorm {f : X → 𝕜} (hf : MemLp f p μ) (hp : p ≠ ∞) :
@@ -121,8 +123,10 @@ theorem MemLp.exists_integral_mul_eq_lpNorm {f : X → 𝕜} (hf : MemLp f p μ)
 /-- **Dual unit-ball formula for the scalar $L^p$ norm.** For real or complex $f\in L^p(\mu)$
 on any measure space, with $1\le p<\infty$ and $1/p+1/q=1$ (using $1/\infty=0$), the
 supremum of $|\int fh\,d\mu|$ over all $h\in L^q(\mu)$ of norm at most one is $\|f\|_p$.
-Axler, *Measure, Integration & Real Analysis*, §7A, result 7.12, p. 198. Axler uses measurable
-scalar functions. The formulation for functions equal almost everywhere to measurable
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, result 7.12,
+p. 198, https://measure.axler.net/. Axler uses measurable scalar functions. The formulation
+for functions equal almost everywhere to measurable
 representatives is derived here; replacing representatives does not change the norms or the
 product integral. -/
 theorem MemLp.lpNorm_eq_sSup_integral_mul {f : X → 𝕜} (hf : MemLp f p μ) (hp : p ≠ ∞) :
@@ -139,8 +143,10 @@ theorem MemLp.lpNorm_eq_sSup_integral_mul {f : X → 𝕜} (hf : MemLp f p μ) (
 /-- **Isometric embedding by integration of scalar products.** For any positive measure $\mu$
 let $1<q\le\infty$ and let $p$ be its conjugate exponent. The linear map sending
 $f\in L^p(\mu)$ to the functional $h\mapsto\int fh\,d\mu$ on $L^q(\mu)$ preserves
-distances, over either the real or the complex scalars. Axler, *Measure, Integration & Real
-Analysis*, §7B, result 7.25, p. 206 (with the exponents interchanged). -/
+distances, over either the real or the complex scalars.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7B, result 7.25,
+p. 206, https://measure.axler.net/ (with the exponents interchanged). -/
 theorem Lp.isometry_mul_lpPairing [Fact (1 ≤ p)] [Fact (1 ≤ q)] (hp : p ≠ ∞) :
     Isometry ((ContinuousLinearMap.mul 𝕜 𝕜).lpPairing μ p q) := by
   let B := ContinuousLinearMap.mul 𝕜 𝕜
