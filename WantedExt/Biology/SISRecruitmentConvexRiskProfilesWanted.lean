@@ -9,10 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.Epidemiology.SISRecruitmentFreeBoundaryWanted
+public import Domains.Biology.Epidemiology.SISRecruitmentFreeBoundary
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import MathlibExt.Analysis.FunctionSpaces.SobolevInterval1D
 
 /-!
 # Explicit infection profiles for the SIS model with recruitment
