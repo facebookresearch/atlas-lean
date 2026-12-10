@@ -80,53 +80,49 @@ def IsStrictlyProper (X : Type*) [Fintype X] (S : ScoringRule X) : Prop :=
 noncomputable def quadraticRule (X : Type*) [Fintype X] : ScoringRule X :=
   fun q i => q i - (1 / 2) * ∑ j, q j ^ 2
 
+/-- P2. For a finite outcome type `X`, a probability distribution `p` on `X`, and any report
+`q : X → ℝ`, the expected quadratic score of truthful reporting minus the expected quadratic
+score of reporting `q` equals half the sum of squared coordinate differences.
+`expectedScore X (quadraticRule X) p p - expectedScore X (quadraticRule X) p q
+  = (1 / 2) * ∑ i, (p i - q i) ^ 2`. -/
+private lemma expectedScore_quadraticRule_sub (X : Type*) [Fintype X] (p q : X → ℝ)
+    (hp : IsSimplex p) :
+    expectedScore X (quadraticRule X) p p - expectedScore X (quadraticRule X) p q
+      = (1 / 2) * ∑ i, (p i - q i) ^ 2 := by
+  obtain ⟨-, hp_sum⟩ := (isSimplex_iff p).mp hp
+  have hEq : ∀ r : X → ℝ, (∑ i, p i * (r i - (1 / 2) * ∑ j, r j ^ 2))
+      = (∑ i, p i * r i) - (1 / 2) * ∑ j, r j ^ 2 := by
+    intro r
+    simp only [mul_sub]
+    rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hp_sum, one_mul]
+  have hSq : ∀ i, (p i - q i) ^ 2
+      = p i ^ 2 - 2 * (p i * q i) + q i ^ 2 := by
+    intro i; ring
+  have hSum : (∑ i, (p i - q i) ^ 2)
+      = (∑ i, p i ^ 2) - 2 * (∑ i, p i * q i)
+        + (∑ i, q i ^ 2) := by
+    simp only [hSq]
+    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  simp only [expectedScore, quadraticRule]
+  rw [hEq q, hEq p]
+  simp only [← pow_two]
+  linarith [hSum]
+
 /-- P2: the quadratic rule is strictly proper (Proposition 1.3). -/
 theorem quadraticRule_isStrictlyProper (X : Type*) [Fintype X] :
     IsStrictlyProper X (quadraticRule X) := by
   constructor
   · intro p q hp _hq
-    obtain ⟨-, hp_sum⟩ := (isSimplex_iff p).mp hp
-    have hEq : ∀ r : X → ℝ, (∑ i, p i * (r i - (1 / 2) * ∑ j, r j ^ 2))
-        = (∑ i, p i * r i) - (1 / 2) * ∑ j, r j ^ 2 := by
-      intro r
-      simp only [mul_sub]
-      rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hp_sum, one_mul]
-    have hSq : ∀ i, (p i - q i) ^ 2
-        = p i ^ 2 - 2 * (p i * q i) + q i ^ 2 := by
-      intro i; ring
-    have hSum : (∑ i, (p i - q i) ^ 2)
-        = (∑ i, p i ^ 2) - 2 * (∑ i, p i * q i)
-          + (∑ i, q i ^ 2) := by
-      simp only [hSq]
-      rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    have hGap := expectedScore_quadraticRule_sub X p q hp
     have hNonneg : 0 ≤ (∑ i, (p i - q i) ^ 2) := by
       apply Finset.sum_nonneg
       intro i _
       exact sq_nonneg _
-    simp only [expectedScore, quadraticRule]
-    rw [hEq q, hEq p]
-    simp only [← pow_two]
-    linarith [hSum, hNonneg]
+    linarith [hGap, hNonneg]
   · intro p q hp _hq heq
-    obtain ⟨-, hp_sum⟩ := (isSimplex_iff p).mp hp
-    have hEq : ∀ r : X → ℝ, (∑ i, p i * (r i - (1 / 2) * ∑ j, r j ^ 2))
-        = (∑ i, p i * r i) - (1 / 2) * ∑ j, r j ^ 2 := by
-      intro r
-      simp only [mul_sub]
-      rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hp_sum, one_mul]
-    have hSq : ∀ i, (p i - q i) ^ 2
-        = p i ^ 2 - 2 * (p i * q i) + q i ^ 2 := by
-      intro i; ring
-    have hSum : (∑ i, (p i - q i) ^ 2)
-        = (∑ i, p i ^ 2) - 2 * (∑ i, p i * q i)
-          + (∑ i, q i ^ 2) := by
-      simp only [hSq]
-      rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
-    simp only [expectedScore, quadraticRule] at heq
-    rw [hEq q, hEq p] at heq
-    simp only [← pow_two] at heq
+    have hGap := expectedScore_quadraticRule_sub X p q hp
     have hZero : (∑ i, (p i - q i) ^ 2) = 0 := by
-      linarith [hSum, heq]
+      linarith [hGap, heq]
     have hEach := (Finset.sum_eq_zero_iff_of_nonneg
       (fun i _ => sq_nonneg (p i - q i))).mp hZero
     have hPt : ∀ i, p i = q i := by
