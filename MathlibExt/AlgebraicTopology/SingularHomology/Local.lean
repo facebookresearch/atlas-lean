@@ -32,8 +32,9 @@ universe u
 
 namespace AlgebraicTopology
 
-/-- **Local singular homology at a point.** The degree-$n$ local homology group of a space $X$
-at $x$, with coefficients in an abelian group $G$, is $H_n(X,X\setminus\{x\};G)$.
+/-- **Local singular homology at a point.** For a topological space $X$, a point $x\in X$,
+an abelian group $G$, and a nonnegative integer $n$, the degree-$n$ local homology group
+at $x$ with coefficients in $G$ is $H_n(X,X\setminus\{x\};G)$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, p. 126, following Theorem 2.26, for integer coefficients. -/
@@ -98,7 +99,9 @@ $H_n(X,X\setminus\{x\};G)\cong H_n(Y,Y\setminus\{e(x)\};G)$. The comparison rest
 $U$, transports along $e$, and includes $V$ in $Y$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, p. 126, following Theorem 2.26, for integral local homology. -/
+online edition, §2.1, p. 126, after Theorem 2.26, for integral local homology under
+homeomorphisms and restriction to open neighborhoods in spaces with closed points. The comparison
+with arbitrary abelian coefficients and only the two marked points closed is derived here. -/
 noncomputable def localSingularHomologyNeighborhoodIso (G : AddCommGrpCat.{u}) (n : ℕ)
     {X Y : TopCat.{u}} {U : Set X} {V : Set Y} (hU : IsOpen U) (hV : IsOpen V)
     (e : U ≃ₜ V) (x : U) (hx : IsClosed ({(x : X)} : Set X))
