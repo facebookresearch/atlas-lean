@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DynamicProgramming/LongestIncreasingSubsequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3c9196678be3dd84aa1a777c926fcadb642b8f1b4d8606a96da64812328427df", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proof refactor — share the max-scan and LIS-table entry arguments in LIS proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "3f4c69f98a0b5e32a84513dbd5576e43d7fd6e876e60222696f1c4e90511e85d"}
+  ]
+}
