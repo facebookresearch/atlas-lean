@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Category/ModuleCat/AugmentedFlatComplexTensor.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e9935807ab55f2951b70eacf4ab97506f932caceb4ddc9232c21e031dd509b54", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proof refactor — factor degree-zero quasi-iso criterion, apply flat lemma (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "18e3ac146f3c718c534901b8d43fa0016da89dd2799633872b46c51523a21cdc"}
+  ]
+}
