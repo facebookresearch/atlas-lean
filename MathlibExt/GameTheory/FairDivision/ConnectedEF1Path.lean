@@ -975,21 +975,19 @@ end Round
 /-! ### Connected EF1 allocations -/
 
 open Classical in
-/-- **Connected EF1 allocations on a path exist.** Let the goods `0, 1, …, m - 1` lie on a path,
+/-- **Connected EF1 allocations on a path exist.** Let the goods $0,1,\ldots,m-1$ lie on a path,
 and let finitely many agents, at least one, have monotone valuations $v_i$ of sets of goods. Then
 the goods can be divided into intervals, one per agent, so that the allocation is EF1 for
 connected bundles: for all agents $i$ and $j$, the bundle $A_j$ is empty or has a good $g$ such
 that $A_j \setminus \{g\}$ is an interval and $v_i(A_j \setminus \{g\}) \le v_i(A_i)$.
 
-Here an interval is a set `{g | a ≤ g < b}` of consecutive goods, possibly empty, and the bundles
+Here an interval is a set $\{g\mid a\le g<b\}$ of consecutive goods, possibly empty, and the bundles
 partition the goods: every good lies in exactly one bundle. Only the values of intervals matter.
 
-Source's version: Igarashi states this for valuations of the connected bundles with
-$v_i(\emptyset) = 0$, and proves it by rounding a fully coloured simplex of Kuhn's triangulation of
-the knife positions; her virtual values give an empty interior bundle the value $0$, and her
-colours are the nonempty bundles. With these, her rounding lemma fails, so a corrected version
-is derived here: an empty interior bundle between two hidden goods is valued as those goods after
-the removal of the worse one, and the colours are the bundles between distinct knives.
+Source's version: Igarashi, *How to cut a discrete cake fairly*, §2, Definition 1, and §3, Theorem 2
+(arXiv:2209.01348), states that for any positive number of agents with monotone valuations of
+connected bundles on a finite path and $v_i(\emptyset)=0$, there is an allocation into intervals in
+which any envy can be eliminated by removing an endpoint good from the envied interval.
 
 Source: A. Igarashi, *How to cut a discrete cake fairly*, Proceedings of the AAAI Conference on
 Artificial Intelligence 37(5) (2023), 5681–5688; numbering of arXiv:2209.01348v2 (the version
