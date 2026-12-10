@@ -27,9 +27,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
-env:
-  AUTOFORM_SOURCE: "https://github.com/facebookresearch/autoform-bot.git"
-
 jobs:
   check:
     name: graph sync
@@ -44,12 +41,22 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
-      - name: Read the reviewed Autoform pin
+      # AutoformBot, from autoform/ as this job's commit has it, checked out on its own and moved out of the
+      # workspace. The scripts below leave autoform/ out of the Lean index. This job can only read
+      # the repository.
+      - name: Check out AutoformBot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: autoform-engine
+          sparse-checkout: /autoform/
+          sparse-checkout-cone-mode: false
+
+      - name: Move AutoformBot out of the workspace
         run: |
           set -euo pipefail
-          ref="$(cat .github/autoform-ref)"
-          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid Autoform pin" >&2; exit 1; }
-          echo "AUTOFORM_REF=$ref" >> "$GITHUB_ENV"
+          mv autoform-engine "$RUNNER_TEMP/autoform-engine"
+          echo "AUTOFORM=$RUNNER_TEMP/autoform-engine/autoform" >> "$GITHUB_ENV"
 
       - name: Install uv
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
@@ -114,7 +121,7 @@ jobs:
           set -euo pipefail
           mkdir -p build
           status=0
-          uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" \
+          uv run --no-project --with "$AUTOFORM" \
             --with PyYAML==6.0.3 \
             --with mkdocs==1.6.1 \
             --with mkdocs-material==9.8.0 \
@@ -239,7 +246,7 @@ jobs:
           set -euo pipefail
           mkdir -p build
           status=0
-          uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" \
+          uv run --no-project --with "$AUTOFORM" \
             --with PyYAML==6.0.3 \
             --with mkdocs==1.6.1 \
             --with mkdocs-material==9.8.0 \

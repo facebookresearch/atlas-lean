@@ -73,14 +73,25 @@ jobs:
           fetch-depth: 2
           sparse-checkout: |
             /*
+            !/autoform/
           sparse-checkout-cone-mode: false
 
-      - name: Read the reviewed Autoform pin
+      # AutoformBot, from autoform/ as this job's commit has it. The checkout above leaves autoform/ out, so that
+      # AutoformBot's Lean test fixtures stay out of the Lean index; this second checkout holds it alone and moves
+      # out of the workspace. This job can only read the repository.
+      - name: Check out AutoformBot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: autoform-engine
+          sparse-checkout: /autoform/
+          sparse-checkout-cone-mode: false
+
+      - name: Move AutoformBot out of the workspace
         run: |
           set -euo pipefail
-          ref="$(cat .github/autoform-ref)"
-          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid Autoform pin" >&2; exit 1; }
-          echo "AUTOFORM_REF=$ref" >> "$GITHUB_ENV"
+          mv autoform-engine "$RUNNER_TEMP/autoform-engine"
+          echo "AUTOFORM=$RUNNER_TEMP/autoform-engine/autoform" >> "$GITHUB_ENV"
 
       - name: Install uv
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
@@ -98,7 +109,7 @@ jobs:
 
       - name: Check the declarations and dependencies
         run: >-
-          uvx --from "git+https://github.com/facebookresearch/autoform-bot.git@${AUTOFORM_REF}"
+          uvx --from "$AUTOFORM"
           autoform check "$GRAPH_DIR" --lean-root .
 
       # The card move ledger's integrity as this checkout combines it, on every

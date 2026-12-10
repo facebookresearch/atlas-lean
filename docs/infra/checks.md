@@ -41,11 +41,12 @@ A check skips what a pull request cannot affect, and a skipped required check
 counts as passed. `scripts/ci_scope.py` decides:
 
 - `build` is skipped when every changed path is graph data (`graph/` and
-  the graph's data files under `scripts/`) or documentation (Markdown outside
-  `scripts/` and `.github/`, and `.agents/` and `.claude/`).
+  the graph's data files under `scripts/`), documentation (Markdown outside
+  `scripts/`, `.github/` and `autoform/`, and `.agents/` and `.claude/`) or
+  AutoformBot's tree (`autoform/`).
 - `repository integrity` skips the tool test suites of `scripts/test_scripts.sh`
-  (`ATLAS_TOOL_TESTS`) when every changed path is graph data, documentation, or
-  a Lean file of the libraries.
+  (`ATLAS_TOOL_TESTS`) when every changed path is graph data, documentation,
+  `autoform/`, or a Lean file of the libraries.
 - Pushes to `main` run every check and every test.
 
 Resolve a merge conflict before you expect a pull request's checks. A pull
@@ -68,6 +69,7 @@ The checks are GitHub Actions workflows in
 | Save `main`'s build for later pull requests | `build-cache.yml` |
 | Open a pull request for a new Lean release, every Monday | `bump-pinned-release.yml` |
 | Compile a bump ahead of time, by hand | `bump-cache.yml` |
+| AutoformBot's own tests, on pull requests and pushes that change `autoform/` | `autoform.yml` |
 
 `auto-merge.yml` serves GitHub's merge queue, which is not used today.
 
