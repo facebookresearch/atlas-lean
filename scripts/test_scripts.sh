@@ -954,6 +954,8 @@ if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_bump_cache_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_pipeline_health.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_folder.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_rename_blueprint_to_graph.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"
   python3 "$REPO_ROOT/scripts/bump/test_bump_branch.py"
 else

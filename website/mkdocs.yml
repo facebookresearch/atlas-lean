@@ -1,6 +1,6 @@
 site_name: "ATLAS"
 
-# `autoform render` writes this directory from blueprint/. The vault stays the
+# `autoform render` writes this directory from graph/. The vault stays the
 # source of truth; everything here is regenerated. MkDocs reads these two paths,
 # like the hooks and custom_dir below, relative to this file: both directories
 # are at the repository's root.
@@ -27,10 +27,10 @@ hooks:
 theme:
   name: material
   custom_dir: theme
-  # `autoform render` writes this mark into the site source on every build, so
-  # it is always present and never has to be committed to the project.
+  # `autoform render` writes the header mark into the site source on every
+  # build. The tab icon is ATLAS's own, served from theme/assets/.
   logo: assets/autoform.svg
-  favicon: assets/autoform.svg
+  favicon: assets/favicon.svg
   font:
     text: Plus Jakarta Sans
     code: JetBrains Mono

@@ -31,7 +31,7 @@ GitHub shows as code: an HTML comment, a link's title, or a block that GitHub sh
 or a full declaration counts wherever the body's Markdown holds it, though, and counts as written there.
 
 Formalization tasks keep their order: statements to write first, then proofs; within each phase, higher
-priorities first, with ties in tasks.json's order. blueprint/priorities.json weighs the graph's subjects and fields
+priorities first, with ties in tasks.json's order. graph/priorities.json weighs the graph's subjects and fields
 (docs/contributing/picking-work.md, Which areas come first). A longer node-id prefix overrides a shorter one, and
 default weighs the rest. --priorities reads another file or URL; without one all tasks have the same priority. Graph
 tasks use the same priorities, with ties in graph-tasks.json's order.
@@ -114,8 +114,20 @@ API = "https://api.github.com"
 MAIN = "main"
 # The `autoform work list --json` format tasks.json has; another one may mean other fields.
 SCHEMA = "autoform-work/v2"
+
+
+def wiki_folder(root: Path) -> str:
+    """The wiki's folder of the checkout at *root*: graph when it has a directory graph/roadmap, else blueprint, as
+    scripts/graph/graph_folder.py decides for constants (its expected(), a checkout with both aside). Written out here:
+    AutoformBot loads this file alone, as the work loop's taken_module, with nothing beside it importable."""
+    return "graph" if (root / "graph" / "roadmap").is_dir() else "blueprint"
+
+
+# The checkout this script is in, and its wiki's folder, graph/ or blueprint/.
+CHECKOUT = Path(__file__).resolve().parents[2]
+VAULT = wiki_folder(CHECKOUT)
 # The priorities of the graph's areas, in the checkout this script is in, and the format of that file.
-PRIORITIES = Path(__file__).resolve().parents[2] / "blueprint" / "priorities.json"
+PRIORITIES = CHECKOUT / VAULT / "priorities.json"
 PRIORITIES_SCHEMA = "atlas-task-priorities/v1"
 PER_PAGE = 100
 # Open pull requests are read a page at a time up to the last page, every one of them; a listing longer than this
@@ -281,7 +293,7 @@ def area_name(text: str) -> bool:
 
 
 def load_priorities(source: str | os.PathLike) -> dict:
-    """blueprint/priorities.json from a URL or a file, checked: its schema, an optional `about` text, the `default`
+    """graph/priorities.json from a URL or a file, checked: its schema, an optional `about` text, the `default`
     priority and the `weights`, each a priority for a subject, a field or a page, named as a node id or as the start
     of one that ends before a slash. Each priority is a positive number."""
     source = os.fspath(source)
@@ -724,7 +736,7 @@ def load_graph(tasks: dict) -> list[dict]:
     if {node["node_id"] for node in nodes} & {item["node_id"] for item in tasks.get("items", [])}:
         raise Failure("tasks.json and graph-tasks.json list a node in both work pools")
     return [{"node_id": node["node_id"], "title": node.get("title"),
-             "article_path": f"blueprint/roadmap/{node['node_id']}.md", "page": page(node.get("page"))}
+             "article_path": f"{VAULT}/roadmap/{node['node_id']}.md", "page": page(node.get("page"))}
             for node in nodes]
 
 
@@ -781,7 +793,7 @@ def claim_lines(body: str, ids: set[str]) -> tuple[set[str], str]:
 def graph_taken(items: list[dict], pulls: list[dict]) -> dict[str, list[int]]:
     """The pull requests that take each node to expand, by node id: those whose body names its node id exactly on a
     `Nodes:` line (the claim_target), and those whose title, body or branch name holds its node id as a whole word,
-    as in its page's path (`blueprint/roadmap/<node id>.md`). Node ids are matched against the complete inventory as
+    as in its page's path (`graph/roadmap/<node id>.md`). Node ids are matched against the complete inventory as
     whole strings on a `Nodes:` line, so an id written with other characters (`Algebra/part.v2`) is taken by its
     claim line, and that line does not also take a shorter id it starts with (`Algebra/part`)."""
     ids = {item["node_id"] for item in items}
@@ -906,7 +918,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tasks", "--t", default=TASKS, metavar="FILE_OR_URL",
                         help=f"the task list (default {TASKS})")
     parser.add_argument("--priorities", metavar="FILE_OR_URL",
-                        help="the priorities of the graph's areas (default blueprint/priorities.json in the checkout "
+                        help=f"the priorities of the graph's areas (default {VAULT}/priorities.json in the checkout "
                              "this script is in, if there is one; without it all tasks have the same priority)")
     parser.add_argument("--repo", default=REPOSITORY, metavar="OWNER/NAME",
                         help=f"the repository whose pull requests take tasks (default {REPOSITORY})")

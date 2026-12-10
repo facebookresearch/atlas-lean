@@ -68,8 +68,14 @@ import shutil
 import sys
 from pathlib import Path
 
+if __package__:
+    from . import graph_folder
+else:
+    import graph_folder
+
 ROOT = Path(__file__).resolve().parents[2]
-BLUEPRINT = ROOT / "blueprint"
+# The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
+BLUEPRINT = ROOT / graph_folder.at_import(ROOT)
 LIBRARIES = frozenset({"MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"})
 # The key of `missing_articles` for absent targets whose names start with no library name.
 UNPREFIXED = "unprefixed"
@@ -939,6 +945,13 @@ def main() -> int:
     files = {label: path for label, path in files.items() if path is not None}
     if problem := file_problem(files, tuple(label for label in ("OUTPUT.json", "REGISTRY.json") if label in files)):
         print(f"error: {problem}", file=sys.stderr)
+        return 2
+    # The articles are the wiki's: a checkout whose folder cannot be told, or whose files and commit are in two
+    # layouts, stops here, never read as a wiki with no article (graph_folder.consistent).
+    try:
+        graph_folder.consistent(ROOT)
+    except graph_folder.FolderError as error:
+        print(f"error: {error}", file=sys.stderr)
         return 2
     try:
         manifest = article_manifest()

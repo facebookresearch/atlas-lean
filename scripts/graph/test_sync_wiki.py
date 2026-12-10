@@ -87,11 +87,11 @@ class TitleLead(unittest.TestCase):
 
 
 class Vault(unittest.TestCase):
-    """A temporary blueprint/ the module's paths point into."""
+    """A temporary graph/ the module's paths point into."""
 
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp()).resolve()
-        vault = self.tmp / "blueprint"
+        vault = self.tmp / "graph"
         patches = [
             patch.object(wiki, "ROOT", self.tmp),
             patch.object(wiki, "VAULT", vault),
@@ -624,6 +624,13 @@ class LeanFacts(Vault):
                                                    *end("M.e")])]
         self.annotate(rows)
         output = self.tmp / "build" / "names.txt"
+        # It reads only the rows, but in a checkout whose wiki folder can be told (graph_folder.consistent): with no
+        # roadmap, nothing is written.
+        with redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(sync.main(["mathlib-names", str(output)]), 2)
+        self.assertIn("has neither graph/roadmap nor blueprint/roadmap", errors.getvalue())
+        self.assertFalse(output.exists())
+        self.page("README.md", "# Roadmap\n")
         with patch("sys.stdout", new_callable=io.StringIO):
             self.assertEqual(sync.main(["mathlib-names", str(output)]), 0)
         self.assertEqual(output.read_text(), "M.a\nM.b\tMathlib.B\nM.d\n")
@@ -1201,21 +1208,21 @@ class LeanFacts(Vault):
         self.assertEqual(sync.credit_problems(sync.read_annotations()), [])
         (sync.LINKS / "_defaults.json").write_text("[]\n")
         self.assertEqual(sync.credit_problems(sync.read_annotations()),
-                         ["Autoform cannot use blueprint/links/_defaults.json, so it reads no row of blueprint/links"])
+                         ["Autoform cannot use graph/links/_defaults.json, so it reads no row of graph/links"])
         self.assertEqual((sync.subject_path(row), sync.page_owner(row), shown().lean),
                          (None, ("none", None, None), None))
         # A page's kind and status are the Lean's, which lean-facts writes or removes: no defaults give them.
         (sync.LINKS / "_defaults.json").write_text(json.dumps({**sync.DEFAULTS, "kind": "def", "status": "formalized"}))
         self.assertEqual(sync.credit_problems(sync.read_annotations()), [
-            f"blueprint/links/_defaults.json sets `{key}`, which lean-facts derives for each page from the Lean; "
+            f"graph/links/_defaults.json sets `{key}`, which lean-facts derives for each page from the Lean; "
             "remove it" for key in ("kind", "status")])
         (sync.LINKS / "_defaults.json").write_text(json.dumps(sync.DEFAULTS) + "\n")
         (sync.LINKS / "extra.json").write_text(json.dumps(self.about("Algebra/a.md", status="stated")) + "\n")
         (sync.LINKS / ".hidden.jsonl").write_text("")
         self.assertEqual(sync.credit_problems(sync.read_annotations()), [
-            "Autoform reads blueprint/links/extra.json, which the sync does not; keep annotations in "
-            "blueprint/links/*.jsonl",
-            "the sync reads blueprint/links/.hidden.jsonl, which Autoform does not: it is hidden, a symbolic link or "
+            "Autoform reads graph/links/extra.json, which the sync does not; keep annotations in "
+            "graph/links/*.jsonl",
+            "the sync reads graph/links/.hidden.jsonl, which Autoform does not: it is hidden, a symbolic link or "
             "not a regular file"])
         (sync.LINKS / "extra.json").unlink()
         (sync.LINKS / ".hidden.jsonl").unlink()
@@ -3749,8 +3756,8 @@ class ArticleIds(Vault):
         root = self.links("roadmap.jsonl", self.row("README.md") + "\n")
         without, problems = sync.apply_ids()
         self.assertEqual(problems, [])
-        self.assertEqual(without, ["blueprint/links/Algebra.jsonl:2", "blueprint/links/Algebra.jsonl:3",
-                                   "blueprint/links/Algebra.jsonl:4", "blueprint/links/roadmap.jsonl:1"])
+        self.assertEqual(without, ["graph/links/Algebra.jsonl:2", "graph/links/Algebra.jsonl:3",
+                                   "graph/links/Algebra.jsonl:4", "graph/links/roadmap.jsonl:1"])
         filled = algebra.read_bytes().decode("utf-8").split("\n")
         self.assertEqual((filled[0], filled[-1], len(filled)), (kept, "", len(rows) + 1))
         ids = ["af_000000000000000000000001"]
@@ -3793,15 +3800,16 @@ class ArticleIds(Vault):
         ]) + "\n"
         path = self.links("Algebra.jsonl", text)
         other = self.links("Logic.jsonl", self.row("Logic/f.md") + "\n")
-        self.assertEqual(sync.apply_ids(), (["blueprint/links/Algebra.jsonl:9", "blueprint/links/Logic.jsonl:1"], [
-            "blueprint/links/Algebra.jsonl:2: its id af_000000000000000000000001 is the id of blueprint/links/Algebra.jsonl:1 too",
-            'blueprint/links/Algebra.jsonl:3: its id "af_1" is not af_ and 24 hex digits',
-            "blueprint/links/Algebra.jsonl:4: the row repeats id",
-            "blueprint/links/Algebra.jsonl:5: the row is not a JSON object",
-            "blueprint/links/Algebra.jsonl:6: the row has no subject",
-            "blueprint/links/Algebra.jsonl:7: the row repeats uri",
-            "blueprint/links/Algebra.jsonl:8: the row holds NaN, which JSON does not allow",
+        self.assertEqual(sync.apply_ids(), (["graph/links/Algebra.jsonl:9", "graph/links/Logic.jsonl:1"], [
+            "graph/links/Algebra.jsonl:2: its id af_000000000000000000000001 is the id of graph/links/Algebra.jsonl:1 too",
+            'graph/links/Algebra.jsonl:3: its id "af_1" is not af_ and 24 hex digits',
+            "graph/links/Algebra.jsonl:4: the row repeats id",
+            "graph/links/Algebra.jsonl:5: the row is not a JSON object",
+            "graph/links/Algebra.jsonl:6: the row has no subject",
+            "graph/links/Algebra.jsonl:7: the row repeats uri",
+            "graph/links/Algebra.jsonl:8: the row holds NaN, which JSON does not allow",
         ]))
+        self.page("README.md", "# Roadmap\n")
         with redirect_stderr(io.StringIO()) as errors:
             self.assertEqual(sync.main(["ids"]), 1)
         self.assertIn("error: 7 rows to fix; the run wrote nothing", errors.getvalue())
@@ -3813,8 +3821,8 @@ class ArticleIds(Vault):
         text = self.row("Algebra/a.md") + "\n\x0c\n\n"
         path = self.links("Algebra.jsonl", text)
         other = self.links("Logic.jsonl", self.row("Logic/b.md") + "\n")
-        self.assertEqual(sync.apply_ids(), (["blueprint/links/Algebra.jsonl:1", "blueprint/links/Logic.jsonl:1"],
-                                            ["blueprint/links/Algebra.jsonl:2: the row is not a JSON object"]))
+        self.assertEqual(sync.apply_ids(), (["graph/links/Algebra.jsonl:1", "graph/links/Logic.jsonl:1"],
+                                            ["graph/links/Algebra.jsonl:2: the row is not a JSON object"]))
         self.assertEqual(path.read_bytes().decode("utf-8"), text)
         self.assertEqual(other.read_bytes().decode("utf-8"), self.row("Logic/b.md") + "\n")
 
@@ -3825,8 +3833,8 @@ class ArticleIds(Vault):
         (sync.LINKS / "Logic.jsonl").symlink_to(outside)
         text = self.row("Algebra/a.md") + "\n"
         path = self.links("Algebra.jsonl", text)
-        self.assertEqual(sync.apply_ids(), (["blueprint/links/Algebra.jsonl:1"],
-                                            ["blueprint/links/Logic.jsonl: it is not a regular file"]))
+        self.assertEqual(sync.apply_ids(), (["graph/links/Algebra.jsonl:1"],
+                                            ["graph/links/Logic.jsonl: it is not a regular file"]))
         self.assertEqual(path.read_text(), text)
         self.assertEqual(outside.read_text(), self.row("Logic/b.md") + "\n")
 
@@ -3834,7 +3842,7 @@ class ArticleIds(Vault):
         kept = '{"extensions": {}, "subject": [{"type": "generic", "uri": "../roadmap/Algebra/a.md"}], "id": "af_000000000000000000000001"}'
         row = '{"object": [{"location": {"declaration": "Ext.b"}}], "subject": [{"type": "generic", "uri": "../roadmap/Algebra/b.md"}]}'
         path = self.links("Algebra.jsonl", f"{kept}\n{row}\n")
-        self.assertEqual(sync.apply_ids(), (["blueprint/links/Algebra.jsonl:2"], []))
+        self.assertEqual(sync.apply_ids(), (["graph/links/Algebra.jsonl:2"], []))
         filled = path.read_bytes().decode("utf-8").split("\n")
         self.assertEqual(filled[0], kept)
         self.assertRegex(filled[1], r'\A' + re.escape(row[:-1]) + r', "id": "af_[0-9a-f]{24}"\}\Z')
@@ -3842,7 +3850,7 @@ class ArticleIds(Vault):
     def test_a_check_writes_nothing(self) -> None:
         text = self.row("Algebra/a.md") + "\n"
         path = self.links("Algebra.jsonl", text)
-        self.assertEqual(sync.apply_ids(write=False), (["blueprint/links/Algebra.jsonl:1"], []))
+        self.assertEqual(sync.apply_ids(write=False), (["graph/links/Algebra.jsonl:1"], []))
         self.assertEqual(path.read_bytes().decode("utf-8"), text)
 
 
@@ -4008,7 +4016,7 @@ class ScopedRun(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.root, True)
-        vault = self.root / "blueprint"
+        vault = self.root / "graph"
         for one in (patch.object(wiki, "ROOT", self.root), patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"), patch.object(wiki, "PAGE_MAP", vault / "pages.json"),
                     patch.object(wiki, "SOURCES", vault / "sources"),
@@ -4021,17 +4029,17 @@ class ScopedRun(unittest.TestCase):
         self.groups()
         rows = []
         for number, (page, text) in enumerate(self.PAGES.items(), 1):
-            self.write(f"blueprint/roadmap/{page}", text)
+            self.write(f"graph/roadmap/{page}", text)
             row = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": f"af_{number:024x}"}
             if page.endswith("lagrange.md"):
                 row["object"] = [{"location": {"declaration": "Ext.lagrange"}}]
             if page.endswith("group-basics/README.md"):
                 row["extensions"] = {"org.autoform": {"navigation": "module"}}
             rows.append(row)
-        self.write("blueprint/links/roadmap.jsonl", json.dumps(rows[0]) + "\n")
-        self.write("blueprint/links/Algebra.jsonl", "".join(json.dumps(row) + "\n" for row in rows[1:]))
+        self.write("graph/links/roadmap.jsonl", json.dumps(rows[0]) + "\n")
+        self.write("graph/links/Algebra.jsonl", "".join(json.dumps(row) + "\n" for row in rows[1:]))
         # The defaults the repository's links folder has, which Autoform merges every row over.
-        self.write("blueprint/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
+        self.write("graph/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
         self.write("scripts/wiki-sync.json", json.dumps({"docstrings": {
             "Ext.backlog": sync.digest("A result that has no page yet."), "Ext.lagrange": sync.digest(self.LAGRANGE)}},
             indent=0) + "\n")
@@ -4075,7 +4083,7 @@ class ScopedRun(unittest.TestCase):
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 0, err)
         self.assertEqual(sorted(report["new"]), ["Ext.Rings.fields", "Ext.Rings.units", "Ext.fresh"])
-        roadmap = self.root / "blueprint" / "roadmap"
+        roadmap = self.root / "graph" / "roadmap"
         self.assertEqual((roadmap / "Algebra/groups/group-basics/fresh.md").read_text(), "# Fresh\n\nA new result.\n")
         self.assertEqual((roadmap / "Algebra/groups/group-basics/README.md").read_text(),
                          "# Group basics\n\n- [Lagrange](lagrange.md)\n- [Fresh](fresh.md)\n")
@@ -4088,15 +4096,15 @@ class ScopedRun(unittest.TestCase):
         after = self.tree()
         self.assertEqual(sorted(path for path in after if before.get(path) != after[path]), sorted(report["written"]))
         self.assertEqual(sorted(report["written"]), [
-            "blueprint/links/Algebra.jsonl", "blueprint/roadmap/Algebra/README.md",
-            "blueprint/roadmap/Algebra/groups/group-basics/README.md", "blueprint/roadmap/Algebra/groups/group-basics/fresh.md",
-            "blueprint/roadmap/Algebra/not-yet-classified/README.md",
-            "blueprint/roadmap/Algebra/not-yet-classified/rings/README.md",
-            "blueprint/roadmap/Algebra/not-yet-classified/rings/fields.md",
-            "blueprint/roadmap/Algebra/not-yet-classified/rings/units.md", "scripts/wiki-sync.json"])
+            "graph/links/Algebra.jsonl", "graph/roadmap/Algebra/README.md",
+            "graph/roadmap/Algebra/groups/group-basics/README.md", "graph/roadmap/Algebra/groups/group-basics/fresh.md",
+            "graph/roadmap/Algebra/not-yet-classified/README.md",
+            "graph/roadmap/Algebra/not-yet-classified/rings/README.md",
+            "graph/roadmap/Algebra/not-yet-classified/rings/fields.md",
+            "graph/roadmap/Algebra/not-yet-classified/rings/units.md", "scripts/wiki-sync.json"])
         # The rows the base had keep their bytes and places; each new one sits in path order with a fresh id.
-        old = before["blueprint/links/Algebra.jsonl"].decode().splitlines()
-        new = after["blueprint/links/Algebra.jsonl"].decode().splitlines()
+        old = before["graph/links/Algebra.jsonl"].decode().splitlines()
+        new = after["graph/links/Algebra.jsonl"].decode().splitlines()
         self.assertEqual([row for row in new if row in old], old)
         rows = [json.loads(row) for row in new]
         self.assertEqual(rows, sorted(rows, key=sync.row_order))
@@ -4135,7 +4143,7 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(status, 0, err)
         self.assertEqual((report["missing"], report["withheld"]), (["Ext.other"], ["Ext.fresh"]))
         self.assertIn("Of them, those withheld, so with no page: 1\n  Ext.fresh\n", out)
-        roadmap = self.root / "blueprint" / "roadmap"
+        roadmap = self.root / "graph" / "roadmap"
         self.assertEqual(list(roadmap.rglob("fresh.md")), [])
         self.assertTrue((roadmap / "Algebra/groups/group-basics/other.md").is_file())
         state = json.loads((self.root / "scripts/wiki-sync.json").read_text())["docstrings"]
@@ -4171,14 +4179,14 @@ class ScopedRun(unittest.TestCase):
         before = self.tree()
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 1)
-        self.assertIn("error: blueprint/links/Algebra.jsonl:4 (Algebra/groups/group-basics/lagrange.md) links Ext.lagrange, "
+        self.assertIn("error: graph/links/Algebra.jsonl:4 (Algebra/groups/group-basics/lagrange.md) links Ext.lagrange, "
                       "which the Lean no longer has", err)
         self.assertIn("The run wrote nothing", err)
         self.assertEqual(self.tree(), before)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["missing"], len(report["errors"])), (1, ["Ext.lagrange_divides"], 1))
         # The link follows the declaration and keeps its id: the page stays, and the new name needs no other.
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text().replace('"Ext.lagrange"', '"Ext.lagrange_divides"'))
         status, out, err, report = self.run_sync()
         self.assertEqual((status, report["missing"], report["written"]), (0, [], ["scripts/wiki-sync.json"]))
@@ -4186,24 +4194,24 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"))
         # The sync never relinks a row: on the base's wiki it stops at the stale link instead, and writes nothing, so
         # the relinked row and the digests are not its either.
-        stop = ("the sync stops on the base's wiki: blueprint/links/Algebra.jsonl:4 (Algebra/groups/group-basics/"
+        stop = ("the sync stops on the base's wiki: graph/links/Algebra.jsonl:4 (Algebra/groups/group-basics/"
                 "lagrange.md) links Ext.lagrange, which the Lean no longer has: relink the row to the declaration's "
                 "successor and keep its article id, or remove the link and keep the page as a planned page")
         other = "the changes write it otherwise than the sync"
-        self.assertEqual(report["differences"], [stop, f"blueprint/links/Algebra.jsonl: {other}",
+        self.assertEqual(report["differences"], [stop, f"graph/links/Algebra.jsonl: {other}",
                                                  f"scripts/wiki-sync.json: {other}"])
         # A file the sync never writes is listed ahead of where it stops, and a page edited by hand with the rest.
         taxonomy = json.loads(json.dumps(self.TAXONOMY))
         taxonomy["subjects"]["Algebra"]["fields"][0]["description"] = "Groups and their subgroups."
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
-        self.write("blueprint/roadmap/Algebra/README.md", self.PAGES["Algebra/README.md"] + "\nMore prose.\n")
+        self.write("graph/roadmap/Algebra/README.md", self.PAGES["Algebra/README.md"] + "\nMore prose.\n")
         self.assertEqual(self.run_sync("--check")[3]["differences"], [
-            "scripts/taxonomy.json: the sync never writes it", stop, f"blueprint/links/Algebra.jsonl: {other}",
-            f"blueprint/roadmap/Algebra/README.md: {other}", f"scripts/wiki-sync.json: {other}"])
+            "scripts/taxonomy.json: the sync never writes it", stop, f"graph/links/Algebra.jsonl: {other}",
+            f"graph/roadmap/Algebra/README.md: {other}", f"scripts/wiki-sync.json: {other}"])
 
     def test_a_held_marker_the_changes_leave_unusable_stops_the_run(self) -> None:
-        links = self.root / "blueprint/links/Algebra.jsonl"
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/backlog.md", "# Backlog\n\nAs the source states it.\n")
+        links = self.root / "graph/links/Algebra.jsonl"
+        self.write("graph/roadmap/Algebra/groups/group-basics/backlog.md", "# Backlog\n\nAs the source states it.\n")
         held = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/backlog.md"}],
                 "id": "af_" + "f" * 24, "extensions": {"org.atlas-wiki": {"held": {"declaration": "Ext.backlog",
                                                                                      "reason": "vacuous", "issue": 1}}}}
@@ -4220,7 +4228,7 @@ class ScopedRun(unittest.TestCase):
     def list_duplicates(self, value: object = None, line: int = 4) -> None:
         """Have the row on *line* of Algebra.jsonl (the Lagrange page's by default) list *value* under `duplicates`, or
         list nothing; the other rows keep their bytes."""
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         lines = links.read_text().splitlines()
         row = json.loads(lines[line - 1])
         extensions = row.setdefault("extensions", {})
@@ -4265,7 +4273,7 @@ class ScopedRun(unittest.TestCase):
         before = self.tree()
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 1)
-        self.assertIn("error: blueprint/links/Algebra.jsonl:4 (Algebra/groups/group-basics/lagrange.md) lists "
+        self.assertIn("error: graph/links/Algebra.jsonl:4 (Algebra/groups/group-basics/lagrange.md) lists "
                       "Ext.backlog as a duplicate, which the Lean no longer has: drop the entry from `duplicates`, "
                       "keeping the row's article id and its credit", err)
         self.assertIn("The run wrote nothing", err)
@@ -4297,18 +4305,18 @@ class ScopedRun(unittest.TestCase):
                     more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         status, out, err, report = self.run_sync()
         self.assertEqual((status, report["errors"]), (0, []), err)
-        self.assertIn("blueprint/roadmap/Algebra/groups/group-basics/fresh.md", report["written"])
+        self.assertIn("graph/roadmap/Algebra/groups/group-basics/fresh.md", report["written"])
         self.assertIn("scripts/wiki-sync.json", report["written"])
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"), out + err)
 
     def add_page(self, name: str, **fields) -> None:
         """Add the page *name*.md beside Lagrange's, listed on its folder page, with a row of *fields*."""
-        folder = "blueprint/roadmap/Algebra/groups/group-basics"
+        folder = "graph/roadmap/Algebra/groups/group-basics"
         self.write(f"{folder}/{name}.md", f"# {name.title()}\n\nA statement.\n")
         readme = self.root / folder / "README.md"
         readme.write_text(readme.read_text() + f"- [{name.title()}]({name}.md)\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         row = {"subject": [{"type": "generic", "uri": f"../roadmap/Algebra/groups/group-basics/{name}.md"}],
                "id": "af_" + hashlib.sha256(name.encode()).hexdigest()[:24], **fields}
         links.write_text(links.read_text() + json.dumps(row) + "\n")
@@ -4327,7 +4335,7 @@ class ScopedRun(unittest.TestCase):
     def test_a_name_the_lean_lacks_is_the_changes_once_they_list_it_as_a_duplicate(self) -> None:
         # The base's Lagrange row uses Ext.gone, which the Lean lacks: that stale reference is the base's. Moving the
         # name from the reference into the row's duplicates makes a stale entry of the changes' own.
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         lagrange, gone = ('"object": [{"location": {"declaration": "Ext.lagrange"}}]',
                           ', {"location": {"declaration": "Ext.gone"}, "role": "uses"}')
         links.write_text(links.read_text().replace(lagrange, lagrange[:-1] + gone + "]"))
@@ -4336,7 +4344,7 @@ class ScopedRun(unittest.TestCase):
         self.list_duplicates(["Ext.gone"])
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"]), (1, False))
-        self.assertIn("error: blueprint/links/Algebra.jsonl:4 (Algebra/groups/group-basics/lagrange.md) lists Ext.gone "
+        self.assertIn("error: graph/links/Algebra.jsonl:4 (Algebra/groups/group-basics/lagrange.md) lists Ext.gone "
                       "as a duplicate, which the Lean no longer has: drop the entry from `duplicates`", err)
         # A stale entry the base already had stays the base's: an unrelated change is written.
         self.commit_base("a stale entry")
@@ -4354,7 +4362,7 @@ class ScopedRun(unittest.TestCase):
         self.base = self.commit("three rows list Ext.backlog")
         # Taking the first claim away, then putting the rows in another order, makes no new pair.
         self.list_duplicates(None)
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         for edit in (lambda text: text, lambda text: "".join(f"{line}\n" for line in reversed(text.splitlines()))):
             links.write_text(edit(links.read_text()))
             status, out, err, report = self.run_sync("--check")
@@ -4374,12 +4382,12 @@ class ScopedRun(unittest.TestCase):
         # request adds Ext.fresh and lists it on that row, an association that counts for no page: the run writes
         # nothing, and the check is red. Once the base has the association, a pull request that leaves it is judged
         # on its own changes.
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text().replace('{"declaration": "Ext.lagrange"}', '{"declaration": "Ext.gone"}'))
         self.commit_base("a stale credit")
         self.groups(more="/-- Lagrange's theorem, stated again. -/\ntheorem fresh : True := trivial\n\n")
         self.list_duplicates(["Ext.fresh"])
-        message = ("error: blueprint/links/Algebra.jsonl:4 (Algebra/groups/group-basics/lagrange.md) lists Ext.fresh "
+        message = ("error: graph/links/Algebra.jsonl:4 (Algebra/groups/group-basics/lagrange.md) lists Ext.fresh "
                    "as a duplicate of Ext.gone, which the Lean no longer has: relink the row to the declaration's "
                    "successor, keeping its article id, or drop the entry from `duplicates`")
         before = self.tree()
@@ -4401,7 +4409,7 @@ class ScopedRun(unittest.TestCase):
         # ends of the association are stale, the base's. A pull request that brings back one of them, the row as it
         # was, leaves the other as stale as it was, and both runs pass; one that brings back neither, and changes the
         # row's credit, makes an association of its own, which stops them.
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text().replace('{"declaration": "Ext.lagrange"}',
                                                    '{"declaration": "Ext.review_c"}'))
         self.list_duplicates(["Ext.review_t"])
@@ -4430,10 +4438,10 @@ class ScopedRun(unittest.TestCase):
         self.add_page("other", object=[{"location": {"declaration": "Ext.other"}}],
                       extensions={"org.atlas-wiki": {"duplicates": ["Ext.backlog"]}})
         self.base = self.commit("two rows list Ext.backlog")
-        folder = self.root / "blueprint/roadmap/Algebra/groups/group-basics"
+        folder = self.root / "graph/roadmap/Algebra/groups/group-basics"
         (folder / "other.md").rename(folder / "moved.md")
         (folder / "README.md").write_text((folder / "README.md").read_text().replace("(other.md)", "(moved.md)"))
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text().replace("group-basics/other.md", "group-basics/moved.md"))
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["errors"]), (0, []), out + err)
@@ -4443,7 +4451,7 @@ class ScopedRun(unittest.TestCase):
         # second row listing it too is a new conflict of the two rows, on one page.
         self.groups(more="theorem second : True := trivial\n\n")
         self.list_duplicates(["Ext.backlog"])
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         second = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/lagrange.md"}],
                   "id": "af_" + "e" * 24, "object": [{"location": {"declaration": "Ext.second"}}]}
         links.write_text(links.read_text() + json.dumps(second) + "\n")
@@ -4461,13 +4469,13 @@ class ScopedRun(unittest.TestCase):
         # page then stands for it: the page must stay a page, listed on its folder page.
         self.groups(more="/-- Lagrange's theorem, stated again. -/\ntheorem fresh : True := trivial\n\n")
         self.list_duplicates(["Ext.fresh"])
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/lagrange.md"
         text = page.read_text()
         page.unlink()
         for flags in ((), ("--check",)):
             status, out, err, report = self.run_sync(*flags)
             self.assertEqual((status, report.get("in_step", False)), (1, False))
-            self.assertIn("error: blueprint/roadmap/Algebra/groups/group-basics/lagrange.md, which the row listing "
+            self.assertIn("error: graph/roadmap/Algebra/groups/group-basics/lagrange.md, which the row listing "
                           "Ext.fresh as a duplicate names, is not a page: restore it there, keeping the row and its "
                           "article id, or drop the entry from the row's `duplicates`", err)
         page.write_text(text)
@@ -4491,27 +4499,27 @@ class ScopedRun(unittest.TestCase):
     def test_hand_edits_and_rewritten_ids_are_not_the_syncs(self) -> None:
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/fresh.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/fresh.md"
         page.write_text(page.read_text() + "\nMore prose.\n")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["wiki_changes"], report["differences"]), (0, "other", [
-            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the changes write it otherwise than the sync"]))
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes write it otherwise than the sync"]))
         page.write_text("# Fresh\n\nA new result.\n")
         self.assertEqual(self.run_sync("--check")[3]["wiki_changes"], "sync")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text().replace("af_" + "0" * 23 + "2", "af_" + "e" * 24))
         self.assertEqual(self.run_sync("--check")[3]["differences"],
-                         ["blueprint/links/Algebra.jsonl: the changes write it otherwise than the sync"])
+                         ["graph/links/Algebra.jsonl: the changes write it otherwise than the sync"])
         links.write_text(links.read_text().replace("af_" + "e" * 24, "af_" + "0" * 23 + "2"))
-        (self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md").unlink()
+        (self.root / "graph/roadmap/Algebra/groups/group-basics/lagrange.md").unlink()
         self.assertEqual(self.run_sync("--check")[3]["differences"],
-                         ["blueprint/roadmap/Algebra/groups/group-basics/lagrange.md: the changes delete it"])
+                         ["graph/roadmap/Algebra/groups/group-basics/lagrange.md: the changes delete it"])
 
     def test_graph_files_the_sync_never_writes_are_not_its(self) -> None:
         # Each graph file outside the pages, the links and the baseline makes the wiki changes not the sync's, with
         # or without a Lean change.
         for path in ("scripts/taxonomy.json", "scripts/card-moves.jsonl", "scripts/mathgraph-map.jsonl",
-                     "blueprint/atlas.json", "scripts/card-moves.d/20200101T000000Z-move.jsonl"):
+                     "graph/atlas.json", "scripts/card-moves.d/20200101T000000Z-move.jsonl"):
             target = self.root / path
             target.parent.mkdir(exist_ok=True)
             kept = target.read_text() if target.is_file() else None
@@ -4523,9 +4531,9 @@ class ScopedRun(unittest.TestCase):
             status, out, err, report = self.run_sync("--check")
             # The files the sync may write are compared all the same: those it writes otherwise are listed too.
             left = "the sync writes it, and the changes leave it as it was"
-            listed = [f"blueprint/links/Algebra.jsonl: {left}",
-                      f"blueprint/roadmap/Algebra/groups/group-basics/README.md: {left}",
-                      "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes it, and the changes do "
+            listed = [f"graph/links/Algebra.jsonl: {left}",
+                      f"graph/roadmap/Algebra/groups/group-basics/README.md: {left}",
+                      "graph/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes it, and the changes do "
                       "not", f"scripts/wiki-sync.json: {left}"]
             if path.startswith("scripts/card-moves.d/"):
                 # Fragments without the frozen file are no ledger the writer can read (see retired_addresses): the
@@ -4547,10 +4555,10 @@ class ScopedRun(unittest.TestCase):
         taxonomy = json.loads(json.dumps(self.TAXONOMY))
         taxonomy["subjects"]["Algebra"]["fields"][0]["description"] = "Groups and their subgroups."
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/lagrange.md",
+        self.write("graph/roadmap/Algebra/groups/group-basics/lagrange.md",
                    "# Lagrange\n\nThe order of a subgroup divides the order of a finite group.\n")
         listed = ["scripts/taxonomy.json: the sync never writes it",
-                  "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md: the changes write it otherwise than "
+                  "graph/roadmap/Algebra/groups/group-basics/lagrange.md: the changes write it otherwise than "
                   "the sync"]
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["wiki_changes"], report["differences"]),
@@ -4580,7 +4588,7 @@ class ScopedRun(unittest.TestCase):
         self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 0, err)
-        self.assertIn("blueprint/roadmap/Algebra/groups/ring-basics/units.md", report["written"])
+        self.assertIn("graph/roadmap/Algebra/groups/ring-basics/units.md", report["written"])
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["wiki_changes"], report["differences"]),
                          (0, True, "other", listed), out + err)
@@ -4592,8 +4600,8 @@ class ScopedRun(unittest.TestCase):
         before = self.tree()
         self.assertEqual(self.run_sync()[0], 0)
         written = {path: data for path, data in self.tree().items() if before.get(path) != data}
-        self.git("checkout", "-q", "--", "blueprint", "scripts")
-        self.git("clean", "-fdq", "--", "blueprint")
+        self.git("checkout", "-q", "--", "graph", "scripts")
+        self.git("clean", "-fdq", "--", "graph")
         self.assertEqual(self.tree(), before)
         for path, data in written.items():
             (self.root / path).write_bytes(data)
@@ -4618,7 +4626,7 @@ class ScopedRun(unittest.TestCase):
     def test_a_folder_its_parent_cannot_list_keeps_the_check_red(self) -> None:
         # The parent page has a code fence, so the sync lists nothing on it: the new folder is an error until an
         # editor lists it, on every run and in the check, whose wiki changes are then not the sync's alone.
-        self.write("blueprint/roadmap/Algebra/README.md",
+        self.write("graph/roadmap/Algebra/README.md",
                    "# Algebra\n\nOperations.\n\n```\nnot a list\n```\n\n- [Groups](groups/README.md)\n")
         self.base = self.commit("a parent page with a code fence")
         self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
@@ -4636,28 +4644,28 @@ class ScopedRun(unittest.TestCase):
     def test_a_row_whose_page_is_missing_is_not_a_page(self) -> None:
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
-        (self.root / "blueprint/roadmap/Algebra/groups/group-basics/fresh.md").unlink()
+        (self.root / "graph/roadmap/Algebra/groups/group-basics/fresh.md").unlink()
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["missing"]), (1, False, []))
-        self.assertEqual(report["errors"], ["blueprint/roadmap/Algebra/groups/group-basics/fresh.md, which the row of "
+        self.assertEqual(report["errors"], ["graph/roadmap/Algebra/groups/group-basics/fresh.md, which the row of "
                                             "Ext.fresh names, is not a page: restore it, or remove the row and run the "
                                             "sync again"])
 
     def test_a_link_or_an_executable_bit_is_not_the_syncs(self) -> None:
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/fresh.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/fresh.md"
         page.chmod(0o755)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["wiki_changes"], report["differences"]), (0, "other", [
-            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the changes write it otherwise than the sync"]))
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes write it otherwise than the sync"]))
         page.chmod(0o644)
         elsewhere = self.root / "fresh.md"
         page.rename(elsewhere)
         page.symlink_to(elsewhere)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["wiki_changes"]), (1, "other"))
-        self.assertIn("blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes no link or other kind of "
+        self.assertIn("graph/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes no link or other kind of "
                       "file", report["differences"])
 
     def test_the_check_replays_what_the_writer_does_and_no_more(self) -> None:
@@ -4692,8 +4700,8 @@ class ScopedRun(unittest.TestCase):
         groups = self.root / "MathlibExt/Algebra/Groups.lean"
         groups.write_text(groups.read_text().replace("theorem backlog", "@[deprecated lagrange]\ntheorem backlog")
                           .replace("end Ext", "theorem undocumented : True := trivial\n\nend Ext"))
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/undocumented.md", "# Undocumented\n\nKept.\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        self.write("graph/roadmap/Algebra/groups/group-basics/undocumented.md", "# Undocumented\n\nKept.\n")
+        links = self.root / "graph/links/Algebra.jsonl"
         row = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/undocumented.md"}],
                "id": "af_" + "c" * 24, "object": [{"location": {"declaration": "Ext.undocumented"}}]}
         links.write_text(links.read_text() + json.dumps(row) + "\n")
@@ -4733,12 +4741,12 @@ class ScopedRun(unittest.TestCase):
         zulu = ("namespace Ext.Zulu\n\n/-- One result. -/\ntheorem one : True := trivial\n\n/-- Another result. -/\n"
                 "theorem two : True := trivial\n\nend Ext.Zulu\n")
         self.write("MathlibExt/Algebra/Zulu.lean", zulu)
-        self.write("blueprint/roadmap/Algebra/groups/README.md", "# Groups\n\nGroups.\n\n- [Middle](middle/README.md)\n"
+        self.write("graph/roadmap/Algebra/groups/README.md", "# Groups\n\nGroups.\n\n- [Middle](middle/README.md)\n"
                    "- [Group basics](group-basics/README.md)\n")
-        self.write("blueprint/roadmap/Algebra/groups/middle/README.md", "# Middle\n\nMiddle.\n\n- [Zulu](zulu/README.md)\n")
-        self.write("blueprint/roadmap/Algebra/groups/middle/zulu/README.md", "# Zulu\n\n- [One](one.md)\n")
-        self.write("blueprint/roadmap/Algebra/groups/middle/zulu/one.md", "# One\n\nOne result.\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        self.write("graph/roadmap/Algebra/groups/middle/README.md", "# Middle\n\nMiddle.\n\n- [Zulu](zulu/README.md)\n")
+        self.write("graph/roadmap/Algebra/groups/middle/zulu/README.md", "# Zulu\n\n- [One](one.md)\n")
+        self.write("graph/roadmap/Algebra/groups/middle/zulu/one.md", "# One\n\nOne result.\n")
+        links = self.root / "graph/links/Algebra.jsonl"
         rows = [{"subject": [{"type": "generic", "uri": f"../roadmap/Algebra/groups/middle/{page}"}],
                  "id": f"af_{number:024x}"} for number, page in enumerate(("README.md", "zulu/README.md", "zulu/one.md"), 90)]
         rows[2]["object"] = [{"location": {"declaration": "Ext.Zulu.one"}}]
@@ -4747,7 +4755,7 @@ class ScopedRun(unittest.TestCase):
         self.write("MathlibExt/Algebra/Beta.lean", zulu.replace("Zulu", "Beta"))
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 0, err)
-        self.assertEqual((self.root / "blueprint/roadmap/Algebra/groups/middle/README.md").read_text(),
+        self.assertEqual((self.root / "graph/roadmap/Algebra/groups/middle/README.md").read_text(),
                          "# Middle\n\nMiddle.\n\n- [Beta](beta/README.md)\n- [Zulu](zulu/README.md)\n")
         self.assertFalse(any("part-" in path for path in report["written"]), report["written"])
 
@@ -4759,7 +4767,7 @@ class ScopedRun(unittest.TestCase):
             {"slug": "basics", "title": "Basics", "description": "Basics.", "subfields": []}]}
         taxonomy["placements"]["MathlibExt/Logic/Basics"] = {"to": "Logic/basics", "title": "Basics"}
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
-        self.write("blueprint/roadmap/README.md", self.PAGES["README.md"] + "\n```\nnot a list\n```\n")
+        self.write("graph/roadmap/README.md", self.PAGES["README.md"] + "\n```\nnot a list\n```\n")
         self.base = self.commit("a roadmap page with a code fence")
         self.write("MathlibExt/Logic/Basics.lean", "namespace Ext.Logic\n\n/-- A proof. -/\ntheorem proof : True := "
                    "trivial\n\n/-- Another. -/\ntheorem other : True := trivial\n\nend Ext.Logic\n")
@@ -4772,7 +4780,7 @@ class ScopedRun(unittest.TestCase):
     def test_a_new_folder_without_its_row_or_behind_a_link_is_not_in_step(self) -> None:
         self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
         self.assertEqual(self.run_sync()[0], 0)
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         kept = links.read_text()
         links.write_text("".join(line for line in kept.splitlines(keepends=True) if "rings/README.md" not in line))
         status, out, err, report = self.run_sync("--check")
@@ -4780,22 +4788,22 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(report["errors"], ["Algebra/not-yet-classified/rings/README.md, the page of a folder the "
                                             "changes add, has no annotation row: restore its row"])
         links.write_text(kept)
-        folder = self.root / "blueprint/roadmap/Algebra/not-yet-classified/rings"
+        folder = self.root / "graph/roadmap/Algebra/not-yet-classified/rings"
         folder.rename(self.root / "rings")
         folder.symlink_to(self.root / "rings")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["errors"]), (1, [
-            "blueprint/roadmap/Algebra/not-yet-classified/rings is a link: the sync reads and writes through none; put "
+            "graph/roadmap/Algebra/not-yet-classified/rings is a link: the sync reads and writes through none; put "
             "what it links to in its place"]))
         # A link stops the writer, which then writes nothing.
-        before = {path: path.read_bytes() for path in (self.root / "blueprint").rglob("*") if path.is_file()}
+        before = {path: path.read_bytes() for path in (self.root / "graph").rglob("*") if path.is_file()}
         status, out, err, report = self.run_sync()
         self.assertEqual((status, "The run wrote nothing" in err), (1, True))
-        self.assertEqual({path: path.read_bytes() for path in (self.root / "blueprint").rglob("*") if path.is_file()},
+        self.assertEqual({path: path.read_bytes() for path in (self.root / "graph").rglob("*") if path.is_file()},
                          before)
 
     def test_a_folder_page_written_in_place_keeps_its_mode(self) -> None:
-        (self.root / "blueprint/roadmap/Algebra/groups/group-basics/README.md").chmod(0o755)
+        (self.root / "graph/roadmap/Algebra/groups/group-basics/README.md").chmod(0o755)
         self.base = self.commit("an executable folder page")
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
@@ -4831,12 +4839,12 @@ class ScopedRun(unittest.TestCase):
         taxonomy = json.loads(json.dumps(self.TAXONOMY))
         taxonomy["placements"]["MathlibExt/Algebra/Rings"] = {"to": "Algebra/groups", "title": "Rings"}
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
-        field = self.write("blueprint/roadmap/Algebra/groups/README.md",
+        field = self.write("graph/roadmap/Algebra/groups/README.md",
                            "# Groups\n\nGroups.\n\n- [Group basics](group-basics/README.md)\n\n"
                            "## [Part 1](part-01/README.md)\n\n- [Cosets](part-01/cosets/README.md)\n")
-        self.write("blueprint/roadmap/Algebra/groups/part-01/README.md",
+        self.write("graph/roadmap/Algebra/groups/part-01/README.md",
                    "# Groups, part 1\n\n- [Cosets](cosets/README.md)\n")
-        self.write("blueprint/roadmap/Algebra/groups/part-01/cosets/README.md", "# Cosets\n\nCosets.\n")
+        self.write("graph/roadmap/Algebra/groups/part-01/cosets/README.md", "# Cosets\n\nCosets.\n")
         self.base = self.commit("a field split into parts")
         self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
         status, out, err, report = self.run_sync()
@@ -4859,12 +4867,12 @@ class ScopedRun(unittest.TestCase):
         taxonomy["placements"]["MathlibExt/Algebra/Rings"] = {"to": "Algebra/groups", "title": "Rings"}
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
         # A code fence makes the field's page one the sync does not refresh.
-        field = self.write("blueprint/roadmap/Algebra/groups/README.md",
+        field = self.write("graph/roadmap/Algebra/groups/README.md",
                            "# Groups\n\nGroups.\n\n```\ncode\n```\n\n- [Group basics](group-basics/README.md)\n\n"
                            "## [Part 1](part-01/README.md)\n\n- [Cosets](part-01/cosets/README.md)\n")
-        self.write("blueprint/roadmap/Algebra/groups/part-01/README.md",
+        self.write("graph/roadmap/Algebra/groups/part-01/README.md",
                    "# Groups, part 1\n\n- [Cosets](cosets/README.md)\n")
-        self.write("blueprint/roadmap/Algebra/groups/part-01/cosets/README.md", "# Cosets\n\nCosets.\n")
+        self.write("graph/roadmap/Algebra/groups/part-01/cosets/README.md", "# Cosets\n\nCosets.\n")
         self.base = self.commit("a field split into parts, with a code fence")
         self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
         status, out, err, report = self.run_sync()
@@ -4884,25 +4892,25 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual((status, report["in_step"], report["parts"], report["wiki_changes"]), (0, True, [], "other"))
         # Beside the failure, each file that is not what the failed write leaves: the copy made by hand, and a page
         # edited by hand.
-        self.write("blueprint/roadmap/Algebra/groups/part-01/cosets/README.md", "# Cosets\n\nLeft cosets.\n")
+        self.write("graph/roadmap/Algebra/groups/part-01/cosets/README.md", "# Cosets\n\nLeft cosets.\n")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual(report["differences"], [
             "the sync fails on the base's wiki: the copy of Algebra/groups/part-01's list on its parent's page could "
             "not be refreshed: copy the entries the run added there by hand",
-            "blueprint/roadmap/Algebra/groups/README.md: the changes write it otherwise than the sync",
-            "blueprint/roadmap/Algebra/groups/part-01/cosets/README.md: the changes write it otherwise than the sync"])
+            "graph/roadmap/Algebra/groups/README.md: the changes write it otherwise than the sync",
+            "graph/roadmap/Algebra/groups/part-01/cosets/README.md: the changes write it otherwise than the sync"])
 
     def test_a_page_written_again_is_listed_once(self) -> None:
         # The repair a missing page's error advises: remove its row, and the sync writes the page again, keeping the
         # folder page's entry for it.
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
-        (self.root / "blueprint/roadmap/Algebra/groups/group-basics/fresh.md").unlink()
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        (self.root / "graph/roadmap/Algebra/groups/group-basics/fresh.md").unlink()
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text("".join(line for line in links.read_text().splitlines(keepends=True)
                                  if "fresh.md" not in line))
         self.assertEqual(self.run_sync()[0], 0)
-        folder_page = (self.root / "blueprint/roadmap/Algebra/groups/group-basics/README.md").read_text()
+        folder_page = (self.root / "graph/roadmap/Algebra/groups/group-basics/README.md").read_text()
         self.assertEqual(folder_page.count("(fresh.md)"), 1, folder_page)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"))
@@ -4926,14 +4934,14 @@ class ScopedRun(unittest.TestCase):
         for name in ("Rings", "Cosets"):
             taxonomy["placements"][f"MathlibExt/Algebra/{name}"] = {"to": "Algebra/groups", "title": name}
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
-        field = self.write("blueprint/roadmap/Algebra/groups/README.md",
+        field = self.write("graph/roadmap/Algebra/groups/README.md",
                            f"# Groups\n\nGroups.\n\n{fence}- [Group basics](group-basics/README.md)\n\n"
                            "## [Part 1](part-01/README.md)\n\n- [One](part-01/one.md)\n")
-        self.write("blueprint/roadmap/Algebra/groups/part-01/README.md", "# Groups, part 1\n\n- [One](one.md)\n")
-        self.write("blueprint/roadmap/Algebra/groups/part-01/one.md", "# One\n\nOne coset.\n")
+        self.write("graph/roadmap/Algebra/groups/part-01/README.md", "# Groups, part 1\n\n- [One](one.md)\n")
+        self.write("graph/roadmap/Algebra/groups/part-01/one.md", "# One\n\nOne coset.\n")
         self.write("MathlibExt/Algebra/Cosets.lean", "namespace Ext.Cosets\n\n/-- One coset. -/\ntheorem one : True := "
                    "trivial\n\nend Ext.Cosets\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         rows = [{"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/part-01/README.md"}],
                  "id": "af_" + "d" * 24},
                 {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/part-01/one.md"}],
@@ -4955,8 +4963,8 @@ class ScopedRun(unittest.TestCase):
         copy = "- [Two](part-01/two.md)\n"
         self.assertIn(copy, field.read_text())
         # The page, its row and the field's copy of it go; the part's page still lists it.
-        (self.root / "blueprint/roadmap/Algebra/groups/part-01/two.md").unlink()
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        (self.root / "graph/roadmap/Algebra/groups/part-01/two.md").unlink()
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text("".join(line for line in links.read_text().splitlines(keepends=True) if "two.md" not in line))
         field.write_text(field.read_text().replace(copy, ""))
         self.assertEqual(self.run_sync()[0], 0)
@@ -4976,7 +4984,7 @@ class ScopedRun(unittest.TestCase):
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
         self.write("MathlibExt/Algebra/Cosets.lean", "namespace Ext.Cosets\n\n/-- One coset. -/\ntheorem one : True := "
                    "trivial\n\nend Ext.Cosets\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text() + json.dumps({
             "subject": [{"type": "generic", "uri": "../../outside/one.md"}], "id": "af_" + "f" * 24,
             "object": [{"location": {"declaration": "Ext.Cosets.one"}}]}) + "\n")
@@ -5037,8 +5045,8 @@ class ScopedRun(unittest.TestCase):
     def test_a_row_credits_its_declaration_without_the_folders_defaults(self) -> None:
         # Without defaults to complete the shorthand, the run writes the Lean end whole, so the row credits the
         # declaration it was written for, the check passes and a second write changes nothing.
-        self.git("rm", "-q", "blueprint/links/_defaults.json")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        self.git("rm", "-q", "graph/links/_defaults.json")
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text().replace('"object": [{"location": {"declaration": "Ext.lagrange"}}]',
                                                    '"object": [{"type": "lean", "uri": "../..", "location": '
                                                    '{"declaration": "Ext.lagrange"}}]'))
@@ -5057,9 +5065,9 @@ class ScopedRun(unittest.TestCase):
     def test_a_row_the_build_refuses_hides_no_other_problem(self) -> None:
         # A flag that is not a Boolean, on an unrelated row the base already had, leaves the held marker the changes
         # make stale as visible as it would be without it.
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/odd.md", "# Odd\n\nOdd.\n")
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/held.md", "# Held\n\nHeld.\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        self.write("graph/roadmap/Algebra/groups/group-basics/odd.md", "# Odd\n\nOdd.\n")
+        self.write("graph/roadmap/Algebra/groups/group-basics/held.md", "# Held\n\nHeld.\n")
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text() + json.dumps({
             "subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/odd.md"}],
             "id": "af_" + "a" * 24, "extensions": {"org.autoform": {"mathlib": "yes"}}}) + "\n" + json.dumps({
@@ -5078,11 +5086,11 @@ class ScopedRun(unittest.TestCase):
         # A row whose page its subject's defaults give, a string holding U+2028, records separated by carriage
         # returns, and a refused row with no subject the base already had: the run orders, keeps and hints rows by the
         # page Autoform reads, splits records as Autoform does, and keeps every other byte.
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         lines = links.read_text().splitlines()
         lines[0] = json.dumps({"subject": [{"type": "generic"}], "id": json.loads(lines[0])["id"],
                                "note": "two\u2028lines"}, ensure_ascii=False)
-        self.write("blueprint/links/_defaults.json", json.dumps({
+        self.write("graph/links/_defaults.json", json.dumps({
             **sync.DEFAULTS, "subject": {"type": "generic", "uri": "../roadmap/Algebra/README.md"}}) + "\n")
         links.write_text("\r".join(lines) + "\r" + json.dumps({"subject": [], "id": "af_" + "c" * 24}) + "\r")
         self.base = self.commit("rows as Autoform reads them")
@@ -5094,7 +5102,7 @@ class ScopedRun(unittest.TestCase):
         # The refused row the base had stops the write, which writes nothing.
         self.assertEqual((status, "the run wrote nothing" in err, links.read_bytes()), (1, True, kept))
         links.write_bytes(kept.replace(b'\r{"subject": [], "id": "af_' + b"c" * 24 + b'"}', b""))
-        self.git("add", "blueprint/links/Algebra.jsonl")
+        self.git("add", "graph/links/Algebra.jsonl")
         self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "no refused row")
         self.base = self.git("rev-parse", "HEAD")
         status, out, err, report = self.run_sync()
@@ -5109,9 +5117,9 @@ class ScopedRun(unittest.TestCase):
     def test_a_problem_the_base_had_is_not_the_changes(self) -> None:
         # An annotation file Autoform reads and the sync does not, already on the base, is reported the same way on
         # both sides, though the base's copy sits in a temporary folder.
-        self.write("blueprint/links/Extra.ndjson", "")
+        self.write("graph/links/Extra.ndjson", "")
         self.base = self.commit("a links file Autoform reads and the sync does not")
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/lagrange.md"
         page.write_text(page.read_text() + "\nMore prose.\n")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["errors"], report["wiki_changes"]), (0, True, [], "other"))
@@ -5120,9 +5128,9 @@ class ScopedRun(unittest.TestCase):
     def test_a_row_turns_off_a_mathlib_flag_its_defaults_set(self) -> None:
         # Defaults that flag every row for Mathlib, which the base's rows turn off: the run's new rows turn it off too,
         # so they credit what they were written for, and the check and a second write agree.
-        self.write("blueprint/links/_defaults.json", json.dumps({**sync.DEFAULTS, "extensions": {
+        self.write("graph/links/_defaults.json", json.dumps({**sync.DEFAULTS, "extensions": {
             "org.autoform": {"mathlib": True}}}) + "\n")
-        for path in ("blueprint/links/Algebra.jsonl", "blueprint/links/roadmap.jsonl"):
+        for path in ("graph/links/Algebra.jsonl", "graph/links/roadmap.jsonl"):
             links = self.root / path
             rows = [json.loads(line) for line in links.read_text().splitlines()]
             for row in rows:
@@ -5131,7 +5139,7 @@ class ScopedRun(unittest.TestCase):
         self.base = self.commit("defaults that flag rows for Mathlib")
         self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
         self.assertEqual(self.run_sync()[0], 0)
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         new = [json.loads(line) for line in links.read_text().splitlines() if "not-yet-classified" in line]
         self.assertEqual(len(new), 4)
         self.assertTrue(all(row["extensions"]["org.autoform"]["mathlib"] is False for row in new))
@@ -5143,7 +5151,7 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(self.tree(), before)
 
     def test_a_second_row_with_the_same_problem_is_the_changes(self) -> None:
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text() + json.dumps({"subject": [], "id": "af_" + "c" * 24}) + "\n")
         self.base = self.commit("a refused row")
         links.write_text(links.read_text() + json.dumps({"subject": [], "id": "af_" + "d" * 24}) + "\n")
@@ -5163,13 +5171,13 @@ class ScopedRun(unittest.TestCase):
 
 
     def test_a_row_the_changes_break_is_theirs_though_they_fix_another(self) -> None:
-        links = self.root / "blueprint/links/Algebra.jsonl"
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/b.md", "# B\n\nB.\n")
+        links = self.root / "graph/links/Algebra.jsonl"
+        self.write("graph/roadmap/Algebra/groups/group-basics/b.md", "# B\n\nB.\n")
         b = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/b.md"}], "id": "af_" + "b" * 24}
         a = {"subject": [], "id": "af_" + "a" * 24}
         links.write_text(links.read_text() + json.dumps(a) + "\n" + json.dumps(b) + "\n")
         self.base = self.commit("a broken row and a sound one")
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/a.md", "# A\n\nA.\n")
+        self.write("graph/roadmap/Algebra/groups/group-basics/a.md", "# A\n\nA.\n")
         fixed = {**a, "subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/a.md"}]}
         links.write_text(links.read_text().replace(json.dumps(a), json.dumps(fixed)).replace(json.dumps(b),
                                                                                           json.dumps({**b, "subject": []})))
@@ -5184,10 +5192,10 @@ class ScopedRun(unittest.TestCase):
     def test_a_folder_row_clears_a_declaration_its_defaults_name_only_when_one_is_made(self) -> None:
         # Defaults that name a declaration, which the base's folder rows clear: a docstring edit writes its digest,
         # with no folder row to check, and a new folder's row clears the declaration too.
-        self.write("blueprint/links/_defaults.json", json.dumps({"object": {**sync.DEFAULTS["object"],
+        self.write("graph/links/_defaults.json", json.dumps({"object": {**sync.DEFAULTS["object"],
                                                                             "location": {"declaration": "Ext.lagrange"}}})
                    + "\n")
-        for path in ("blueprint/links/Algebra.jsonl", "blueprint/links/roadmap.jsonl"):
+        for path in ("graph/links/Algebra.jsonl", "graph/links/roadmap.jsonl"):
             links = self.root / path
             rows = [json.loads(line) for line in links.read_text().splitlines()]
             for row in rows:
@@ -5200,7 +5208,7 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(report["written"], ["scripts/wiki-sync.json"])
         self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
         self.assertEqual(self.run_sync()[0], 0)
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         folders = [json.loads(line) for line in links.read_text().splitlines() if "not-yet-classified" in line
                    and "README.md" in line]
         self.assertEqual([(row.get("object"), sync.page_owner(row)) for row in folders], [([], ("none", None, None))] * 2)
@@ -5211,8 +5219,8 @@ class ScopedRun(unittest.TestCase):
     def test_a_broken_row_still_counts_among_its_pages_rows(self) -> None:
         # The base's row of a page has a flag that is not a Boolean; a second row of that page, which the changes add,
         # is a new problem, though the inherited one is not.
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/planned.md", "# Planned\n\nPlanned.\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        self.write("graph/roadmap/Algebra/groups/group-basics/planned.md", "# Planned\n\nPlanned.\n")
+        links = self.root / "graph/links/Algebra.jsonl"
         row = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/planned.md"}],
                "id": "af_" + "a" * 24, "extensions": {"org.autoform": {"mathlib": "yes"}}}
         links.write_text(links.read_text() + json.dumps(row) + "\n")
@@ -5228,8 +5236,8 @@ class ScopedRun(unittest.TestCase):
     def test_taking_a_row_from_a_page_with_too_many_is_no_new_problem(self) -> None:
         # A page with three rows on the base: taking one away leaves fewer too many, which is no problem of the
         # changes; adding a fourth is one.
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/planned.md", "# Planned\n\nPlanned.\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        self.write("graph/roadmap/Algebra/groups/group-basics/planned.md", "# Planned\n\nPlanned.\n")
+        links = self.root / "graph/links/Algebra.jsonl"
         subject = [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/planned.md"}]
         rows = [json.dumps({"subject": subject, "id": f"af_{letter * 24}"}) for letter in "abcd"]
         links.write_text(links.read_text() + "".join(row + "\n" for row in rows[:3]))
@@ -5247,8 +5255,8 @@ class ScopedRun(unittest.TestCase):
     def test_a_declarations_pages_are_counted_once_whatever_credits_them(self) -> None:
         # Three pages stand for Ext.lagrange on the base, one by the module and name an earlier sync wrote: taking one
         # away is no new problem; making that row an explicit link and adding a fourth page is one.
-        links = self.root / "blueprint/links/Algebra.jsonl"
-        folder = "blueprint/roadmap/Algebra/groups/group-basics"
+        links = self.root / "graph/links/Algebra.jsonl"
+        folder = "graph/roadmap/Algebra/groups/group-basics"
         explicit = {"location": {"declaration": "Ext.lagrange"}}
         rows = {name: {"subject": [{"type": "generic", "uri": f"../roadmap/Algebra/groups/group-basics/{name}.md"}],
                        "id": f"af_{letter * 24}"} for name, letter in (("p2", "a"), ("p3", "b"), ("p4", "c"))}
@@ -5272,8 +5280,8 @@ class ScopedRun(unittest.TestCase):
     def test_a_row_by_module_and_name_whose_declaration_goes_is_stale(self) -> None:
         # A row an earlier sync wrote with a module and a name links the declaration they resolve to: removing it
         # leaves the row stale, which stops the run until the row is relinked or the link removed.
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/extra.md", "# Extra\n\nExtra.\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        self.write("graph/roadmap/Algebra/groups/group-basics/extra.md", "# Extra\n\nExtra.\n")
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text() + json.dumps({
             "subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/extra.md"}],
             "id": "af_" + "e" * 24, "extensions": {sync.OWN: {"module": "MathlibExt.Algebra.Groups",
@@ -5299,12 +5307,12 @@ class ScopedRun(unittest.TestCase):
         # A row the links folder's defaults credit to Mathlib, which still carries the module and name an earlier sync
         # wrote: its owner is Mathlib's declaration, whatever becomes of the old one, so removing that one leaves no
         # stale link (the problems the defaults give other rows are the base's).
-        self.write("blueprint/links/_defaults.json", json.dumps({
+        self.write("graph/links/_defaults.json", json.dumps({
             "object": {"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4",
                        "location": {"declaration": "Nat.add_comm", "module": "Mathlib.Algebra.Group.Nat"}},
             "extensions": {"org.autoform": {"mathlib": True}}}) + "\n")
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/extra.md", "# Extra\n\nExtra.\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        self.write("graph/roadmap/Algebra/groups/group-basics/extra.md", "# Extra\n\nExtra.\n")
+        links = self.root / "graph/links/Algebra.jsonl"
         row = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/extra.md"}],
                "id": "af_" + "e" * 24, "extensions": {sync.OWN: {"module": "MathlibExt.Algebra.Groups", "name": "extra"}}}
         links.write_text(links.read_text() + json.dumps(row) + "\n")
@@ -5339,7 +5347,7 @@ class ScopedRun(unittest.TestCase):
     def test_a_link_to_a_declaration_the_row_does_not_credit_goes_stale_too(self) -> None:
         # A row stating lagrange and using helper: removing helper leaves its link stale, though the row's credit
         # still holds.
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text().replace(
             '"object": [{"location": {"declaration": "Ext.lagrange"}}]',
             '"object": [{"location": {"declaration": "Ext.lagrange"}, "role": "states"}, '
@@ -5358,16 +5366,16 @@ class ScopedRun(unittest.TestCase):
     def test_a_row_by_module_and_name_that_also_uses_a_declaration_is_checked_for_both(self) -> None:
         # A row whose defaults make it use helper and that credits extra by the module and name an earlier sync wrote:
         # removing either is the changes' problem, and removing both, two.
-        self.write("blueprint/links/_defaults.json", json.dumps({"object": {
+        self.write("graph/links/_defaults.json", json.dumps({"object": {
             **sync.DEFAULTS["object"], "location": {"declaration": "Ext.helper"}, "role": "uses"}}) + "\n")
-        roadmap = self.root / "blueprint/links/roadmap.jsonl"
+        roadmap = self.root / "graph/links/roadmap.jsonl"
         roadmap.write_text("".join(json.dumps({**json.loads(line), "object": []}) + "\n"
                                    for line in roadmap.read_text().splitlines()))
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         rows = [json.loads(line) for line in links.read_text().splitlines()]
         for row in rows:
             row.setdefault("object", [])
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/extra.md", "# Extra\n\nExtra.\n")
+        self.write("graph/roadmap/Algebra/groups/group-basics/extra.md", "# Extra\n\nExtra.\n")
         rows.append({"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/extra.md"}],
                      "id": "af_" + "e" * 24, "extensions": {sync.OWN: {"module": "MathlibExt.Algebra.Groups",
                                                                         "name": "extra"}}})
@@ -5389,7 +5397,7 @@ class ScopedRun(unittest.TestCase):
     def test_a_stale_link_the_base_had_stays_the_bases_when_the_row_gains_a_credit(self) -> None:
         # The base's row links only a declaration the Lean lacks; the changes add the declaration it states, leaving
         # that end as it was: no new problem.
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text().replace(
             '"object": [{"location": {"declaration": "Ext.lagrange"}}]',
             '"object": [{"location": {"declaration": "Ext.alreadyGone"}}]'))
@@ -5406,26 +5414,26 @@ class ScopedRun(unittest.TestCase):
         outside = self.root.parent / f"{self.root.name}-outside.jsonl"
         outside.write_text("")
         self.addCleanup(outside.unlink)
-        (self.root / "blueprint/links/Other.jsonl").symlink_to(outside)
+        (self.root / "graph/links/Other.jsonl").symlink_to(outside)
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         for flags in ((), ("--check",)):
             with patch.object(sync, "numbered_rows", side_effect=AssertionError("read the links")), \
                     patch.object(sync, "read_annotations", side_effect=AssertionError("read the links")):
                 status, out, err, report = self.run_sync(*flags)
             self.assertEqual((status, report["in_step"], report["errors"]), (1, False, [
-                "blueprint/links/Other.jsonl is a link: the sync reads and writes through none; put what it links to "
+                "graph/links/Other.jsonl is a link: the sync reads and writes through none; put what it links to "
                 "in its place"]), flags)
 
     def test_the_page_of_an_own_declaration_held_back_must_be_a_page(self) -> None:
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text() + json.dumps({
             "subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/fresh.md"}],
             "id": "af_" + "f" * 24, "extensions": {sync.OWN: {"held": {"declaration": "Ext.fresh",
                                                                        "reason": "Its statement is wrong."}}}}) + "\n")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["held"], report["missing"]), (1, False, ["Ext.fresh"], []))
-        self.assertEqual(report["errors"], ["blueprint/roadmap/Algebra/groups/group-basics/fresh.md, which the row "
+        self.assertEqual(report["errors"], ["graph/roadmap/Algebra/groups/group-basics/fresh.md, which the row "
                                             "holding Ext.fresh back names, is not a page: restore it there, keeping the "
                                             "row, its article id and its held marker"])
 
@@ -5450,7 +5458,7 @@ class ScopedRun(unittest.TestCase):
         outside.write_text("")
         self.addCleanup(outside.unlink)
         (self.root / "scripts/card-moves.d").mkdir()
-        for link in ("blueprint/pages.json", "MathlibExt/Algebra/Linked.lean",
+        for link in ("graph/pages.json", "MathlibExt/Algebra/Linked.lean",
                      "scripts/card-moves.d/20200101T000000Z-move.jsonl"):
             (self.root / link).symlink_to(outside)
             with patch.object(sync, "numbered_rows", side_effect=AssertionError("read the links")), \
@@ -5465,14 +5473,14 @@ class ScopedRun(unittest.TestCase):
         outside = self.root.parent / f"{self.root.name}-outside"
         outside.write_text("")
         self.addCleanup(outside.unlink)
-        (self.root / "blueprint/sources").mkdir(parents=True)
-        (self.root / "blueprint/sources/data.json").symlink_to(outside)
+        (self.root / "graph/sources").mkdir(parents=True)
+        (self.root / "graph/sources/data.json").symlink_to(outside)
         self.base = self.commit("a link in the wiki")
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["errors"], report["wiki_changes"], report["differences"],
                           report["counts"]["lean files"]), (1, [
-            "blueprint/sources/data.json is a link: the sync reads and writes through none; put what it links to in its "
+            "graph/sources/data.json is a link: the sync reads and writes through none; put what it links to in its "
             "place"], "none", [], 1))
 
 
@@ -5560,13 +5568,13 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual((status, report["in_step"], report["errors"]), (0, True, []))
 
     def test_a_changed_graph_file_whose_name_is_not_utf8_gives_a_report(self) -> None:
-        name = os.path.join(os.fsencode(self.root), b"blueprint", b"roadmap", b"Algebra", b"caf\xe9.md")
+        name = os.path.join(os.fsencode(self.root), b"graph", b"roadmap", b"Algebra", b"caf\xe9.md")
         with open(name, "w") as handle:
             handle.write("# Bytes\n")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"))
         # The report is UTF-8 JSON, the name's bytes escaped, and reads back as the file system names it.
-        self.assertIn(os.fsdecode(b"blueprint/roadmap/Algebra/caf\xe9.md"), " ".join(report["differences"]))
+        self.assertIn(os.fsdecode(b"graph/roadmap/Algebra/caf\xe9.md"), " ".join(report["differences"]))
 
 
     def test_a_submodule_in_the_wiki_is_not_the_syncs(self) -> None:
@@ -5574,13 +5582,13 @@ class ScopedRun(unittest.TestCase):
         # has its folder: the sync writes none.
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
-        self.git("update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},blueprint/roadmap/Algebra/sub")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},graph/roadmap/Algebra/sub")
         for folder in (False, True):
             if folder:
-                (self.root / "blueprint/roadmap/Algebra/sub").mkdir()
+                (self.root / "graph/roadmap/Algebra/sub").mkdir()
             status, out, err, report = self.run_sync("--check")
             self.assertEqual(report["wiki_changes"], "other", (folder, report))
-            self.assertIn("blueprint/roadmap/Algebra/sub: the sync writes no link or other kind of file",
+            self.assertIn("graph/roadmap/Algebra/sub: the sync writes no link or other kind of file",
                           report["differences"], folder)
 
 
@@ -5589,34 +5597,34 @@ class ScopedRun(unittest.TestCase):
         # comment: the page is the changes', not the sync's.
         groups = self.root / "MathlibExt/Algebra/Groups.lean"
         groups.write_text(groups.read_text() + "-- A comment.\n")
-        page = self.root / "blueprint/roadmap/Algebra/hand.md"
+        page = self.root / "graph/roadmap/Algebra/hand.md"
         page.write_text("# By hand\n")
-        self.git("add", "--", "blueprint/roadmap/Algebra/hand.md")
+        self.git("add", "--", "graph/roadmap/Algebra/hand.md")
         page.unlink()
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((report["wiki_changes"], report["differences"]), (
-            "other", ["blueprint/roadmap/Algebra/hand.md: " + INDEX_DIFFERS]))
+            "other", ["graph/roadmap/Algebra/hand.md: " + INDEX_DIFFERS]))
 
     def test_what_the_index_changes_is_compared_whatever_the_working_tree_has(self) -> None:
         # A hand edit staged and then undone in the working tree, and a page the index deletes that the working tree
         # keeps: a commit takes the index's, so neither is the sync's.
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/fresh.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/fresh.md"
         generated = page.read_bytes()
         page.write_text(page.read_text() + "\nMore prose.\n")
         self.git("add", "--", str(page))
         page.write_bytes(generated)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((report["wiki_changes"], report["differences"]), ("other", [
-            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: " + INDEX_DIFFERS]))
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md: " + INDEX_DIFFERS]))
         self.git("reset", "-q", "--", str(page))
         self.assertEqual(self.run_sync("--check")[3]["wiki_changes"], "sync")
-        self.git("rm", "-q", "--cached", "--", "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md")
+        self.git("rm", "-q", "--cached", "--", "graph/roadmap/Algebra/groups/group-basics/lagrange.md")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((report["wiki_changes"], report["differences"]), ("other", [
-            "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md: " + INDEX_DIFFERS]))
-        self.git("reset", "-q", "--", "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md")
+            "graph/roadmap/Algebra/groups/group-basics/lagrange.md: " + INDEX_DIFFERS]))
+        self.git("reset", "-q", "--", "graph/roadmap/Algebra/groups/group-basics/lagrange.md")
         # The sync's output committed, the deletion of its page staged while the file stays: a commit takes the
         # deletion. And the sync's output staged with fresh ids of its own, another run's in the working tree: the
         # two differ, though each is the sync's.
@@ -5625,7 +5633,7 @@ class ScopedRun(unittest.TestCase):
         self.git("rm", "-q", "--cached", "--", str(page))
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((report["wiki_changes"], report["differences"]), ("other", [
-            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: " + INDEX_DIFFERS]))
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md: " + INDEX_DIFFERS]))
         self.git("reset", "-q", "--", str(page))
         self.assertEqual(self.run_sync("--check")[3]["wiki_changes"], "sync")
 
@@ -5635,14 +5643,14 @@ class ScopedRun(unittest.TestCase):
         # leave the page as it was, and the index disagrees with them.
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
-        readme = self.root / "blueprint/roadmap/Algebra/groups/group-basics/README.md"
+        readme = self.root / "graph/roadmap/Algebra/groups/group-basics/README.md"
         readme.write_text(readme.read_text() + "\nMore prose.\n")
         self.git("add", "--", str(readme))
         readme.write_text(self.PAGES["Algebra/groups/group-basics/README.md"])
         status, out, err, report = self.run_sync("--check")
         self.assertEqual(report["differences"], [
-            "blueprint/roadmap/Algebra/groups/group-basics/README.md: the sync writes it, and the changes leave it as "
-            "it was", "blueprint/roadmap/Algebra/groups/group-basics/README.md: " + INDEX_DIFFERS])
+            "graph/roadmap/Algebra/groups/group-basics/README.md: the sync writes it, and the changes leave it as "
+            "it was", "graph/roadmap/Algebra/groups/group-basics/README.md: " + INDEX_DIFFERS])
 
     def test_lean_staged_otherwise_than_the_working_tree_stops_the_run(self) -> None:
         # The index holds one declaration and the working tree another: the run reads the working tree's, which a
@@ -5660,7 +5668,7 @@ class ScopedRun(unittest.TestCase):
     def test_a_working_tree_like_the_base_has_no_wiki_changes(self) -> None:
         # A prose edit committed on the branch, then undone in the working tree without staging: the changes, the
         # working tree's, have none.
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/lagrange.md"
         kept = page.read_bytes()
         page.write_text(page.read_text() + "\nMore prose.\n")
         self.commit("a prose edit")
@@ -5694,7 +5702,7 @@ class ScopedRun(unittest.TestCase):
         self.assertFalse([row for row in report["errors"] if INDEX_DIFFERS in row], report["errors"])
 
     def test_a_staged_reversion_to_the_base_has_no_wiki_changes(self) -> None:
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/lagrange.md"
         kept = page.read_bytes()
         page.write_text(page.read_text() + "\nMore prose.\n")
         self.commit("a prose edit")
@@ -5708,12 +5716,12 @@ class ScopedRun(unittest.TestCase):
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
         self.git("add", "-A")
-        self.git("update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},blueprint/roadmap/Algebra/sub")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},graph/roadmap/Algebra/sub")
         self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "the sync's output and a submodule")
-        self.assertFalse((self.root / "blueprint/roadmap/Algebra/sub").exists())
+        self.assertFalse((self.root / "graph/roadmap/Algebra/sub").exists())
         status, out, err, report = self.run_sync("--check")
         self.assertEqual(report["wiki_changes"], "other", report)
-        self.assertIn("blueprint/roadmap/Algebra/sub: the sync writes no link or other kind of file",
+        self.assertIn("graph/roadmap/Algebra/sub: the sync writes no link or other kind of file",
                       report["differences"])
 
     def test_an_executable_bit_staged_where_git_reads_none_from_the_working_tree(self) -> None:
@@ -5723,19 +5731,19 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(self.run_sync()[0], 0)
         self.git("add", "-A")
         self.assertEqual(self.run_sync("--check")[3]["wiki_changes"], "sync")
-        self.git("update-index", "--chmod=+x", "--", "blueprint/roadmap/Algebra/groups/group-basics/fresh.md")
+        self.git("update-index", "--chmod=+x", "--", "graph/roadmap/Algebra/groups/group-basics/fresh.md")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((report["wiki_changes"], report["differences"]), ("other", [
-            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the changes write it otherwise than the sync"]))
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes write it otherwise than the sync"]))
 
     def test_a_refusal_counts_a_wiki_file_only_the_index_adds(self) -> None:
         elsewhere = self.root.parent / f"{self.root.name}-lean"
         elsewhere.mkdir()
         self.addCleanup(shutil.rmtree, elsewhere, True)
         (self.root / "MathlibExt/Linked").symlink_to(elsewhere)
-        page = self.root / "blueprint/roadmap/Algebra/hand.md"
+        page = self.root / "graph/roadmap/Algebra/hand.md"
         page.write_text("# By hand\n")
-        self.git("add", "--", "blueprint/roadmap/Algebra/hand.md")
+        self.git("add", "--", "graph/roadmap/Algebra/hand.md")
         page.unlink()
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["wiki_changes"]), (1, "other"))
@@ -5748,16 +5756,16 @@ class ScopedRun(unittest.TestCase):
     def test_the_executable_bit_is_the_owners_as_git_reads_it(self) -> None:
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/fresh.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/fresh.md"
         page.chmod(0o654)
         self.assertEqual(self.run_sync("--check")[3]["wiki_changes"], "sync")
         page.chmod(0o744)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((report["wiki_changes"], report["differences"]), ("other", [
-            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the changes write it otherwise than the sync"]))
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes write it otherwise than the sync"]))
 
     def test_a_refusal_counts_no_wiki_change_a_commit_made_and_the_working_tree_undid(self) -> None:
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/lagrange.md"
         kept = page.read_bytes()
         page.write_text(page.read_text() + "\nMore prose.\n")
         self.commit("a prose edit")
@@ -5771,14 +5779,14 @@ class ScopedRun(unittest.TestCase):
 
 
     def test_a_line_that_is_no_json_object_is_a_row_autoform_cannot_read(self) -> None:
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         for line in ("not json", "[1, 2]"):
             kept = links.read_text()
             links.write_text(kept + line + "\n")
             status, out, err, report = self.run_sync("--check")
             self.assertEqual((status, report["in_step"]), (1, False), line)
             number = len(kept.splitlines()) + 1
-            self.assertEqual(report["errors"], [f"blueprint/links/Algebra.jsonl:{number} is a line that is no JSON "
+            self.assertEqual(report["errors"], [f"graph/links/Algebra.jsonl:{number} is a line that is no JSON "
                                                 f"object: {line}: make it a row, or remove it"])
             links.write_text(kept)
 
@@ -5793,7 +5801,7 @@ class ScopedRun(unittest.TestCase):
 
 
     def test_a_line_that_is_not_utf8_is_no_row(self) -> None:
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_bytes(links.read_bytes() + b'{"id": "caf\xe9"}\n')
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], len(report["errors"])), (1, False, 1), report["errors"])
@@ -5803,7 +5811,7 @@ class ScopedRun(unittest.TestCase):
         # The base has a line that is no row, which the changes remove while adding a declaration: the working tree's
         # verdict stands, and the replay on the base's wiki, which the writer cannot read, makes the changes not the
         # sync's.
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         kept = links.read_text()
         for line in ("not JSON", "[]"):
             links.write_text(kept + line + "\n")
@@ -5814,14 +5822,14 @@ class ScopedRun(unittest.TestCase):
             status, out, err, report = self.run_sync("--check")
             self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"), line)
             self.assertTrue(report["differences"][0].startswith("the sync stops on the base's wiki: "
-                                                                 "blueprint/links/Algebra.jsonl:"), report["differences"])
+                                                                 "graph/links/Algebra.jsonl:"), report["differences"])
             # The files are compared all the same, with the base's, as the replay writes nothing.
-            self.write("blueprint/roadmap/Algebra/README.md", self.PAGES["Algebra/README.md"] + "\nMore prose.\n")
+            self.write("graph/roadmap/Algebra/README.md", self.PAGES["Algebra/README.md"] + "\nMore prose.\n")
             other = "the changes write it otherwise than the sync"
             self.assertEqual(self.run_sync("--check")[3]["differences"][1:], [
-                f"blueprint/links/Algebra.jsonl: {other}", f"blueprint/roadmap/Algebra/README.md: {other}",
-                f"blueprint/roadmap/Algebra/groups/group-basics/README.md: {other}",
-                "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
+                f"graph/links/Algebra.jsonl: {other}", f"graph/roadmap/Algebra/README.md: {other}",
+                f"graph/roadmap/Algebra/groups/group-basics/README.md: {other}",
+                "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
                 f"scripts/wiki-sync.json: {other}"], line)
             self.git("checkout", "-q", "--", ".")
             self.git("clean", "-qfd")
@@ -5840,9 +5848,9 @@ class ScopedRun(unittest.TestCase):
                 "scripts/card-moves.jsonl: the sync never writes it",
                 "the sync stops on the base's wiki: scripts/card-moves.jsonl:2 is a line that is no JSON object: "
                 + line,
-                f"blueprint/links/Algebra.jsonl: {other}",
-                f"blueprint/roadmap/Algebra/groups/group-basics/README.md: {other}",
-                "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
+                f"graph/links/Algebra.jsonl: {other}",
+                f"graph/roadmap/Algebra/groups/group-basics/README.md: {other}",
+                "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
                 f"scripts/wiki-sync.json: {other}"], line)
         # The writer reads the ledger only when it has something to write and no row stops it first. With nothing to
         # write, the ledger is only a file the sync never writes; a stale link on the base's wiki stops the run first.
@@ -5853,22 +5861,22 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(self.run_sync("--check")[3]["differences"],
                          ["scripts/card-moves.jsonl: the sync never writes it"])
         self.groups(name="lagrange_divides")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text().replace('"Ext.lagrange"', '"Ext.lagrange_divides"'))
         self.assertEqual(self.run_sync("--check")[3]["differences"], [
             "scripts/card-moves.jsonl: the sync never writes it",
-            "the sync stops on the base's wiki: blueprint/links/Algebra.jsonl:4 (Algebra/groups/group-basics/"
+            "the sync stops on the base's wiki: graph/links/Algebra.jsonl:4 (Algebra/groups/group-basics/"
             "lagrange.md) links Ext.lagrange, which the Lean no longer has: relink the row to the declaration's "
             "successor and keep its article id, or remove the link and keep the page as a planned page",
-            f"blueprint/links/Algebra.jsonl: {other}"])
+            f"graph/links/Algebra.jsonl: {other}"])
 
     def test_a_row_the_writer_refuses_first_keeps_the_ledger_unread(self) -> None:
         # The base has an annotation file Autoform reads and the sync does not, which the changes remove: on the base's
         # wiki the writer refuses it before it reads the card move ledger, so the replay fails there, writing nothing,
         # and does not stop on the ledger the changes break.
-        self.write("blueprint/links/extra.json", "")
+        self.write("graph/links/extra.json", "")
         self.base = self.commit("an annotation file the sync does not read")
-        (self.root / "blueprint/links/extra.json").unlink()
+        (self.root / "graph/links/extra.json").unlink()
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         self.assertEqual(self.run_sync()[0], 0)
         self.write("scripts/card-moves.jsonl", "not JSON\n")
@@ -5884,11 +5892,11 @@ class ScopedRun(unittest.TestCase):
                             for row in refusals), refusals)
         self.assertEqual(differences[2:2 + len(refusals)], refusals)
         self.assertEqual([row for row in differences if row not in refusals], [
-            "blueprint/links/extra.json: the sync never writes it",
+            "graph/links/extra.json: the sync never writes it",
             "scripts/card-moves.jsonl: the sync never writes it",
-            f"blueprint/links/Algebra.jsonl: {other}",
-            f"blueprint/roadmap/Algebra/groups/group-basics/README.md: {other}",
-            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
+            f"graph/links/Algebra.jsonl: {other}",
+            f"graph/roadmap/Algebra/groups/group-basics/README.md: {other}",
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
             f"scripts/wiki-sync.json: {other}"])
 
     def test_the_replay_writes_what_it_can_beside_its_plans_other_problems(self) -> None:
@@ -5896,8 +5904,8 @@ class ScopedRun(unittest.TestCase):
         # while it writes what it can, and add another. The problem is listed as a failure, and the files the writer
         # would write are compared with what it writes, before the run as after it.
         self.groups(more="theorem helper : True := trivial\n\n")
-        self.write("blueprint/roadmap/Algebra/groups/group-basics/helper.md", "# Helper\n\nA helper.\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        self.write("graph/roadmap/Algebra/groups/group-basics/helper.md", "# Helper\n\nA helper.\n")
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text() + json.dumps(
             {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/helper.md"}],
              "id": "af_" + "d" * 24, "object": [{"location": {"declaration": "Ext.helper"}}]}) + "\n")
@@ -5912,9 +5920,9 @@ class ScopedRun(unittest.TestCase):
         left = "the sync writes it, and the changes leave it as it was"
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["differences"]), (1, False, [
-            "scripts/taxonomy.json: the sync never writes it", problem, f"blueprint/links/Algebra.jsonl: {left}",
-            f"blueprint/roadmap/Algebra/groups/group-basics/README.md: {left}",
-            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes it, and the changes do not",
+            "scripts/taxonomy.json: the sync never writes it", problem, f"graph/links/Algebra.jsonl: {left}",
+            f"graph/roadmap/Algebra/groups/group-basics/README.md: {left}",
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes it, and the changes do not",
             f"scripts/wiki-sync.json: {left}"]))
         # The writer writes what it can and fails; what it writes is the sync's.
         self.assertEqual(self.run_sync()[0], 1)
@@ -5929,17 +5937,17 @@ class ScopedRun(unittest.TestCase):
         taxonomy = json.loads(json.dumps(self.TAXONOMY))
         taxonomy["placements"]["MathlibExt/Algebra/Rings"] = {"to": "Algebra/groups", "title": "Rings"}
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
-        outer = self.write("blueprint/roadmap/Algebra/groups/README.md",
+        outer = self.write("graph/roadmap/Algebra/groups/README.md",
                            "# Groups\n\nGroups.\n\n- [Group basics](group-basics/README.md)\n\n"
                            "## [Part 1](part-01/README.md)\n\n"
                            "- [Cosets](part-01/cosets/README.md)\n- [Part 2](part-01/part-02/README.md)\n")
-        inner = self.write("blueprint/roadmap/Algebra/groups/part-01/README.md",
+        inner = self.write("graph/roadmap/Algebra/groups/part-01/README.md",
                            "# Groups, part 1\n\n- [Cosets](cosets/README.md)\n- [Old](old/README.md)\n\n"
                            "## [Part 2](part-02/README.md)\n\n- [Fields](part-02/fields/README.md)\n")
-        self.write("blueprint/roadmap/Algebra/groups/part-01/part-02/README.md",
+        self.write("graph/roadmap/Algebra/groups/part-01/part-02/README.md",
                    "# Groups, part 2\n\n- [Fields](fields/README.md)\n")
         for folder in ("cosets", "old", "part-02/fields"):
-            self.write(f"blueprint/roadmap/Algebra/groups/part-01/{folder}/README.md", f"# {folder}\n\nText.\n")
+            self.write(f"graph/roadmap/Algebra/groups/part-01/{folder}/README.md", f"# {folder}\n\nText.\n")
         self.base = self.commit("nested parts, the outer copy missing Old")
         kept = outer.read_bytes()
         self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
@@ -5955,7 +5963,7 @@ class ScopedRun(unittest.TestCase):
 
     def test_rows_lean_facts_wrote_are_found_whatever_ends_their_lines(self) -> None:
         # A links file whose lines end with bare carriage returns: a row carrying `status` stops the run all the same.
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         rows = links.read_text().splitlines()
         row = json.loads(rows[-1])
         row["status"] = "stated"
@@ -5965,6 +5973,87 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual((status, report["in_step"]), (1, False))
         self.assertTrue([error for error in report["errors"] if "carries `kind` or `status`" in error], report["errors"])
 
+
+
+class ScopedRunAcrossTheMove(unittest.TestCase):
+    """declarations --base on a working tree whose wiki moved from blueprint/ to graph/ since its base
+    (scripts/graph/graph_folder.py): every read of the base is made in graph/, so the move itself is no change, and
+    what else changed is read as it would be with no move. ScopedRun's repository, with its wiki moved."""
+
+    TAXONOMY, LAGRANGE, GROUPS, PAGES = ScopedRun.TAXONOMY, ScopedRun.LAGRANGE, ScopedRun.GROUPS, ScopedRun.PAGES
+    write, git, groups, run_sync, tree = ScopedRun.write, ScopedRun.git, ScopedRun.groups, ScopedRun.run_sync, ScopedRun.tree
+
+    def setUp(self) -> None:
+        ScopedRun.setUp(self)
+        # The base before the move has blueprint/, whichever folder ScopedRun wrote its wiki in: the move's sweep
+        # rewrites the fixtures' paths to graph/.
+        if (self.root / "graph").is_dir():
+            self.git("mv", "graph", "blueprint")
+            self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "the wiki before the move")
+            self.base = self.git("rev-parse", "HEAD")
+        # The move, committed on the branch as the move's pull request has it; the base still has blueprint/.
+        self.git("mv", "blueprint", "graph")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "move")
+        vault = self.root / "graph"
+        for one in (patch.object(wiki, "VAULT", vault), patch.object(wiki, "ROADMAP", vault / "roadmap"),
+                    patch.object(wiki, "PAGE_MAP", vault / "pages.json"), patch.object(wiki, "SOURCES", vault / "sources"),
+                    patch.object(sync, "LINKS", vault / "links")):
+            one.start()
+            self.addCleanup(one.stop)
+
+    def test_the_move_alone_is_in_step_and_changes_no_wiki_file(self) -> None:
+        self.assertEqual(sync.wiki_folder(), "graph")
+        self.assertNotEqual(sync.seen(self.base), self.base)
+        self.assertEqual(sync.changed_paths(sync.seen(self.base)), [])
+        before = self.tree()
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "none"), out + err)
+        self.assertIn("In step: yes\nWiki changes since the base: none\n", out)
+        self.assertEqual(report["differences"], [])
+        self.assertEqual(self.tree(), before)
+        # Git itself, comparing the commits as they are, finds every file of the wiki renamed.
+        status = self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", self.base, "HEAD").splitlines()
+        self.assertEqual(len(status), len(self.PAGES) + 3)
+        self.assertTrue(all(line.startswith("R100\tblueprint/") for line in status), status)
+
+    def test_a_lean_change_beside_the_move_writes_its_pages_in_graph(self) -> None:
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["missing"], report["wiki_changes"]),
+                         (1, False, ["Ext.fresh"], "none"), out + err)
+        before = self.tree()
+        status, out, err, report = self.run_sync()
+        self.assertEqual(status, 0, err)
+        self.assertEqual(sorted(report["written"]), [
+            "graph/links/Algebra.jsonl", "graph/roadmap/Algebra/groups/group-basics/README.md",
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md", "scripts/wiki-sync.json"])
+        after = self.tree()
+        self.assertEqual(sorted(path for path in after if before.get(path) != after[path]), sorted(report["written"]))
+        self.assertFalse((self.root / "blueprint").exists())
+        self.assertEqual((self.root / "graph/roadmap/Algebra/groups/group-basics/fresh.md").read_text(),
+                         "# Fresh\n\nA new result.\n")
+        # The check finds it in step, its wiki changes the sync's own: the move is none of them.
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"), out + err)
+        self.assertEqual(report["differences"], [])
+
+    def test_a_wiki_edit_beside_the_move_is_the_only_change(self) -> None:
+        page = "graph/roadmap/Algebra/groups/group-basics/lagrange.md"
+        self.write(page, f"# Lagrange\n\n{self.LAGRANGE} Edited.\n")
+        self.assertEqual(sync.changed_paths(sync.seen(self.base)), [page])
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["wiki_changes"], "other", out + err)
+        self.assertEqual(report["differences"], [f"{page}: the sync writes nothing when no Lean changes"])
+
+    def test_a_base_in_graph_reads_as_before(self) -> None:
+        self.base = self.git("rev-parse", "HEAD")
+        self.assertEqual(sync.seen(self.base), self.base)
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        status, out, err, report = self.run_sync()
+        self.assertEqual(status, 0, err)
+        self.assertIn("graph/roadmap/Algebra/groups/group-basics/fresh.md", report["written"])
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"), out + err)
 
 
 INDEX_DIFFERS = sync.INDEX_DIFFERS
@@ -6268,7 +6357,7 @@ class BuildPath(Vault):
                     self.assertIn(f"the registry was not made with {dependency_file}", err)
 
     def test_mathlib_names_writes_a_file_of_its_own(self) -> None:
-        # Its output is no links file, by its path or a link, no symbolic link, and nothing inside blueprint/ (the
+        # Its output is no links file, by its path or a link, no symbolic link, and nothing inside graph/ (the
         # defaults file, a page): refused before anything is written.
         self.page("Algebra/README.md", "# Algebra\n")
         self.annotate([self.about("Algebra/README.md")])
@@ -6287,7 +6376,7 @@ class BuildPath(Vault):
 
 
 class CleanCheckout(Vault):
-    """lean-facts runs only on blueprint/ as committed, never on its own output; the commands that write committed rows
+    """lean-facts runs only on graph/ as committed, never on its own output; the commands that write committed rows
     refuse rows it synced."""
 
     def git(self, *argv: str) -> None:
@@ -6301,7 +6390,7 @@ class CleanCheckout(Vault):
 
     def test_lean_facts_runs_only_on_a_clean_checkout(self) -> None:
         # Outside Git, refused; on a clean checkout, it runs and writes the page's facts; on its own output, or with
-        # an untracked file in blueprint/, refused before it writes anything; restored, it runs again.
+        # an untracked file in graph/, refused before it writes anything; restored, it runs again.
         (self.tmp / "Ext.lean").write_text("namespace Ext\ntheorem t : True := trivial\nend Ext\n")
         self.page("Algebra/README.md", "# Algebra\n\n- [T](t.md)\n")
         self.page("Algebra/t.md", "# T\n\nA theorem.\n")
@@ -6315,24 +6404,24 @@ class CleanCheckout(Vault):
         self.assertEqual(code, 1)
         self.assertIn("is not a Git checkout; lean-facts runs on a clean checkout of the wiki", err)
         self.git("init", "-q")
-        self.git("add", "blueprint", "Ext.lean")
+        self.git("add", "graph", "Ext.lean")
         self.git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "vault")
         self.assertEqual(self.lean_facts(dependency_file), (0, ""))
         written = {path: path.read_bytes() for path in wiki.VAULT.rglob("*") if path.is_file()}
         self.assertIn(b'"kind": "theorem"', (sync.LINKS / "Algebra.jsonl").read_bytes())
         code, err = self.lean_facts(dependency_file)
         self.assertEqual(code, 1)
-        self.assertIn("blueprint/ is not as committed", err)
+        self.assertIn("graph/ is not as committed", err)
         self.assertIn("run the build in a fresh disposable checkout or worktree", err)
-        self.assertIn("`git restore --source=HEAD --staged --worktree -- blueprint`", err)
+        self.assertIn("`git restore --source=HEAD --staged --worktree -- graph`", err)
         self.assertEqual({path: path.read_bytes() for path in wiki.VAULT.rglob("*") if path.is_file()}, written)
         # The restore the error advises, in this disposable checkout.
-        self.git("restore", "--source=HEAD", "--staged", "--worktree", "--", "blueprint")
+        self.git("restore", "--source=HEAD", "--staged", "--worktree", "--", "graph")
         draft = wiki.ROADMAP / "Algebra" / "draft.md"
         draft.write_text("# Draft\n")
         code, err = self.lean_facts(dependency_file)
         self.assertEqual(code, 1)
-        self.assertIn("first blueprint/roadmap/Algebra/draft.md", err)
+        self.assertIn("first graph/roadmap/Algebra/draft.md", err)
         draft.unlink()  # an untracked file, reviewed and removed
         self.assertEqual(self.lean_facts(dependency_file), (0, ""))
 

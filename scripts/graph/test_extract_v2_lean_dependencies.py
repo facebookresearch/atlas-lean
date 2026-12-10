@@ -1092,11 +1092,15 @@ class QuotedArticleNames(unittest.TestCase):
     def run_join(self, rows: list[dict], articles: set[str], *, lean_sources: dict[str, str],
                  duplicates: dict[str, str] | None = None, registered: list[dict] | None = None,
                  index_error: OSError | None = None, expect_no_join: bool = False,
-                 toolchain: str | None = "leanprover/lean4:v4.36.0"
+                 toolchain: str | None = "leanprover/lean4:v4.36.0", roadmap: bool = True
                  ) -> tuple[int, bytes, bytes, str]:
         # Use the real pinned source scanner (and ordinary module paths), not a normalization mock.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            if roadmap:
+                # The checkout's wiki, whose folder the run checks first (graph_folder.consistent).
+                (root / "graph" / "roadmap").mkdir(parents=True)
+                (root / "graph" / "roadmap" / "README.md").write_text("# Roadmap\n", encoding="utf-8")
             if toolchain is not None:
                 (root / "lean-toolchain").write_text(toolchain + "\n", encoding="utf-8")
             for path, source in lean_sources.items():
@@ -1117,7 +1121,7 @@ class QuotedArticleNames(unittest.TestCase):
                     patch.object(extract, "article_aliases", return_value=duplicates or {}), \
                     patch.object(extract, "mathlib_revision", return_value=PIN), \
                     patch.object(extract, "ROOT", root), \
-                    patch.object(extract, "BLUEPRINT", root / "blueprint"), \
+                    patch.object(extract, "BLUEPRINT", root / "graph"), \
                     patch.object(extract, "lean_index", wraps=index, side_effect=index_error) as source_index, \
                     patch.object(extract, "join_missing_quoted_articles",
                                  wraps=extract.join_missing_quoted_articles) as join, \
@@ -1127,6 +1131,13 @@ class QuotedArticleNames(unittest.TestCase):
                     join.assert_not_called()
                     source_index.assert_not_called()
             return status, output.read_bytes(), registry.read_bytes(), errors.getvalue()
+
+    def test_a_checkout_whose_wiki_folder_cannot_be_told_is_refused_before_writes(self) -> None:
+        # No roadmap: no wiki to take articles from, never read as one with no article; nothing is written.
+        status, out, registry, errors = self.run_join([row("A.x", "def", [], [])], {"A.x"}, lean_sources={},
+                                                      expect_no_join=True, roadmap=False)
+        self.assertEqual((status, out, registry), (2, b"original output", b"original registry"))
+        self.assertIn("has neither graph/roadmap nor blueprint/roadmap", errors)
 
     def test_only_authored_quotes_can_fall_back(self) -> None:
         sources = {"MathlibExt/T.lean": "namespace A\ndef x := 0\nend A\n"}

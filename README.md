@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="ATLAS logo" width="720" />
+  <img src="website/theme/assets/logo.svg" alt="ATLAS logo" width="720" />
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@ subject, up to whole subjects such as number theory or economics, so the graph
 can be read at any scale. It runs from the foundations of mathematics to the
 research frontier, and from mathematics to the sciences and engineering that
 rest on it; a reader can follow the prerequisites down or the consequences up.
-The pages live in [`blueprint/`](blueprint/README.md). The
+The pages live in [`graph/`](graph/README.md). The
 [graph rules](docs/graph/rules.md) say how to write them, and
 [the website](docs/infra/website.md) how to build it locally. Nodes can be in
 the following stages:
@@ -78,7 +78,7 @@ People set the intent. They choose which results to plan next and what work
 agents should prioritize, aiming for the foundations that can do the most good.
 Agents take their tasks accordingly:
 [picking a task](docs/contributing/picking-work.md) explains how
-[`blueprint/priorities.json`](blueprint/priorities.json) decides which task
+[`graph/priorities.json`](graph/priorities.json) decides which task
 comes next.
 
 ## Libraries

@@ -9,7 +9,7 @@ although nothing in that conflict needs a person. This script makes that merge. 
 `git merge-tree --write-tree HEAD MAIN` finds none, it does nothing ("no conflict"), since drift is not its job. It
 resolves these files, each by its own rule, and refuses every other conflict:
 
-- blueprint/links/*.jsonl: merged row by row, keyed by the row's article id, as a three-way merge: a row one side
+- graph/links/*.jsonl: merged row by row, keyed by the row's article id, as a three-way merge: a row one side
   removed and the other left alone goes, and every other row is kept as the side that changed it wrote it, in main's
   order, a row the head adds going where the sync puts a new row, after the row whose page's path comes last before its
   own. A row both sides changed differently, or one side changed and the other removed, is refused;
@@ -17,7 +17,7 @@ resolves these files, each by its own rule, and refuses every other conflict:
   going where graph_batch.py puts one, in plain string order; any other part of the file only one side changed;
 - scripts/wiki-sync.json, regenerated: main's file, then the scoped sync of the merged tree (`sync_wiki.py declarations
   --base MAIN`), which writes the digests of the pull request's own declarations;
-- folder pages, blueprint/roadmap/**/README.md, regenerated: Git's merge of the page with each conflicting hunk taken
+- folder pages, graph/roadmap/**/README.md, regenerated: Git's merge of the page with each conflicting hunk taken
   from main, then each list item the head added there listed again by the sync's own add_to_listing, beside the folder's
   own pages that its section lists before and after it on the head's page (as the sync places a page among its module's
   pages, where a list runs over one section per module), with that section's title for a section the head opened; except
@@ -48,7 +48,7 @@ head that changes any file it runs (the modules of main's scripts/ it uses, foun
 website/mkdocs.yml, whose Markdown extensions the sync loads) or any file that tells Git how to check files out
 (.gitattributes at any depth, .lfsconfig, .gitmodules, a submodule) is refused, so that main's copy and the merge's
 cannot differ, and a child refuses any import that would load a file of the worktree. With the files resolved it runs,
-so: main's card_moves.py check and taxonomy tests, and the installed `autoform check blueprint`, each skipped when it
+so: main's card_moves.py check and taxonomy tests, and the installed `autoform check graph`, each skipped when it
 cannot run here. It does not run `scripts/check.sh`, which runs the checkout's own scripts and tests: CI runs it on the
 pushed head. --proof writes the mechanical proof as JSON: the merge's tree compared with Git's own merge of the head and
 main, identical outside the resolved files, every one of them a bookkeeping file, and for each resolved file the rows of
@@ -102,10 +102,12 @@ SCRIPTS = HERE.parent  # its checkout's scripts/
 ROOT = SCRIPTS.parent
 # The folders of scripts/ that hold modules, besides scripts/ itself (scripts/README.md); bump/ is a package of its own.
 SCRIPT_FOLDERS = ("checks", "graph", "landing", "metrics", "website")
-LINKS = re.compile(r"blueprint/links/[^/]+\.jsonl")
+# The wiki's folder is blueprint/ or, since the move, graph/ (scripts/graph/graph_folder.py, which this script does
+# not import: see the top of this file); its files are matched in either.
+LINKS = re.compile(r"(?:graph|blueprint)/links/[^/]+\.jsonl")
 TAXONOMY = "scripts/taxonomy.json"
 WIKI_SYNC = "scripts/wiki-sync.json"
-FOLDER_PAGE = re.compile(r"blueprint/roadmap/(?:[^/]+/)*README\.md")
+FOLDER_PAGE = re.compile(r"(?:graph|blueprint)/roadmap/(?:[^/]+/)*README\.md")
 # The members of scripts/taxonomy.json merged entry by entry: objects written one entry a line, keyed by module.
 KEYED_MEMBERS = ("placements", "mathlib_exclusions")
 # What git merge-tree may report on a path this script resolves; any other conflict (a rename, a file against a
@@ -1040,6 +1042,20 @@ def stage(git: Repo, paths: list[str]) -> None:
         git.run("add", "-A", "--", *paths)
 
 
+def merge_folder(worktree: Path) -> tuple[str, str]:
+    """The merge's wiki folder, graph when it has graph/roadmap and blueprint when it has blueprint/roadmap, as
+    scripts/graph/graph_folder.py decides, and what keeps it from being checked, if anything: both folders (an entry
+    of each name, of any kind, such as a links file a pull request made before the move adds under graph/), or
+    neither roadmap, fails the check rather than checking half the wiki or none of it."""
+    has_new, has_old = ((worktree / name / "roadmap").is_dir() for name in ("graph", "blueprint"))
+    vault = "graph" if has_new else "blueprint"
+    if all(os.path.lexists(worktree / name) for name in ("graph", "blueprint")):
+        return vault, "the merge has both graph/ and blueprint/: move everything under blueprint/ into graph/"
+    if not (has_new or has_old):
+        return vault, "the merge has neither graph/roadmap nor blueprint/roadmap"
+    return vault, ""
+
+
 def checks(sandbox: Sandbox, skip: bool) -> list[dict]:
     """The checks of the resolved merge, each passed, failed or skipped, with why. Each runs main's pinned scripts, or
     the installed Autoform, on the worktree in a child's environment. None runs the merge's code, so `scripts/check.sh`,
@@ -1064,10 +1080,14 @@ def checks(sandbox: Sandbox, skip: bool) -> list[dict]:
     moved = [name for name in GRAPH_CHECK_EXCLUDES if (worktree / name).is_dir()]
     for name in moved:
         os.rename(worktree / name, aside / name)
+    vault, folder_problem = merge_folder(worktree)
     try:
-        check("graph: declarations and dependencies", "autoform check blueprint --lean-root .",
-              [autoform or "autoform", "check", "blueprint", "--lean-root", "."],
-              no_autoform or ("" if (worktree / "blueprint").is_dir() else "blueprint is not in this tree"))
+        if folder_problem and not (skip or no_autoform):
+            found.append({"name": "graph: declarations and dependencies", "command": f"autoform check {vault} "
+                          "--lean-root .", "status": "failed", "exit": 1, "output": folder_problem})
+        else:
+            check("graph: declarations and dependencies", f"autoform check {vault} --lean-root .",
+                  [autoform or "autoform", "check", vault, "--lean-root", "."], no_autoform)
     finally:
         for name in moved:
             os.rename(aside / name, worktree / name)

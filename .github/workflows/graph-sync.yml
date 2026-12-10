@@ -82,6 +82,21 @@ jobs:
           echo "BASE=$base" >> "$GITHUB_ENV"
           echo "FIX_FETCH=$fetch" >> "$GITHUB_ENV"
 
+      # The graph's folder of the commit checked out, graph/ once the wiki has moved there and blueprint/
+      # before (scripts/graph/graph_folder.py), as GRAPH_DIR; and the base commit read in that folder, as
+      # BASE_TREE. The base's own folder is worked out apart: the move's base has blueprint/ where its head
+      # has graph/, and the base is read as its tree with its folder renamed (graph_folder.py --as), so that
+      # the move itself changes no file. A commit with both folders, or neither roadmap, stops the job.
+      - name: Find the graph's folder
+        run: |
+          set -euo pipefail
+          folder="$(python3 -I scripts/graph/graph_folder.py HEAD)"
+          base_folder="$(python3 -I scripts/graph/graph_folder.py "$BASE")"
+          tree="$(python3 -I scripts/graph/graph_folder.py --as "$folder" "$BASE")"
+          echo "The base commit's graph folder is $base_folder/, this commit's $folder/."
+          echo "GRAPH_DIR=$folder" >> "$GITHUB_ENV"
+          echo "BASE_TREE=$tree" >> "$GITHUB_ENV"
+
       # The verdicts come first: whether the pull request is in step, with the
       # command that fixes it, and whether its wiki changes are only what that
       # command writes. They go to the job summary and the graph-sync artifact.
@@ -128,18 +143,19 @@ jobs:
           # the base has that it edits (status M: not added, deleted, renamed or made another kind of file), such
           # as the linked page of a declaration it restates and that page's folder page; any other change, links
           # files or pages alone included, and one git cannot read, is held to the sync, as a graph pull request.
-          # The graph files are blueprint/ and scripts/graph/sync_wiki.py's GRAPH_FILES and GRAPH_FOLDERS.
+          # The graph files are the graph's folder (GRAPH_DIR) and scripts/graph/sync_wiki.py's GRAPH_FILES and
+          # GRAPH_FOLDERS; the base is read in that folder (BASE_TREE), so the move from blueprint/ changes none.
           graph=yes
           if [[ "${EVENT:-}" == merge_group ]]; then
             graph=no
-          elif changed="$(git diff --name-only --no-renames "$BASE" HEAD -- blueprint scripts/taxonomy.json \
+          elif changed="$(git diff --name-only --no-renames "$BASE_TREE" HEAD -- "$GRAPH_DIR" scripts/taxonomy.json \
                             scripts/wiki-sync.json scripts/card-moves.jsonl scripts/card-moves.d \
                             scripts/mathgraph-map.jsonl)" \
-               && edited="$(git diff --name-only --no-renames --diff-filter=M "$BASE" HEAD -- \
-                              'blueprint/roadmap/*.md')" \
-               && lean="$(git diff --name-only --no-renames "$BASE" HEAD -- '*.lean')"; then
+               && edited="$(git diff --name-only --no-renames --diff-filter=M "$BASE_TREE" HEAD -- \
+                              "$GRAPH_DIR/roadmap/*.md")" \
+               && lean="$(git diff --name-only --no-renames "$BASE_TREE" HEAD -- '*.lean')"; then
             # The graph files it changes, but the links files and the pages it edits.
-            other="$(grep -vxE 'blueprint/links/[^/]+[.]jsonl' <<< "$changed" \
+            other="$(grep -vxE "$GRAPH_DIR/links/[^/]+[.]jsonl" <<< "$changed" \
                        | grep -vxF -f <(printf '%s\n' "$edited") || true)"
             if [[ -n "$lean" && -z "$other" ]]; then
               graph=no

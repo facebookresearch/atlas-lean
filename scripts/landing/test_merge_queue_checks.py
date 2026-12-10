@@ -118,8 +118,13 @@ class MergeQueueChecks(unittest.TestCase):
                 self.assertEqual(value(ci[job], "runs-on", 4), MERGE_GROUP_RUNNER)
 
     def test_the_graph_job_runs_the_graph_check(self):
+        # On the graph's folder of the commit checked out, graph/ or blueprint/ (scripts/graph/graph_folder.py).
         body = " ".join(jobs(workflow("ci.yml"))["graph"])
-        self.assertIn("autoform check blueprint --lean-root .", body)
+        folder = 'folder="$(python3 -I scripts/graph/graph_folder.py HEAD)"'
+        check = 'autoform check "$GRAPH_DIR" --lean-root .'
+        self.assertIn(folder, body)
+        self.assertIn(check, body)
+        self.assertLess(body.index(folder), body.index(check))
 
     def test_required_workflows_run_on_every_pr_and_every_merge_group(self):
         for name in sorted(set(REQUIRED.values())):
