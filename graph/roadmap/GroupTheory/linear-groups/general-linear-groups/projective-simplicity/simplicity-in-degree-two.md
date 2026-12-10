@@ -4,7 +4,7 @@ If a field $F$ has more than three elements, then $\mathrm{PSL}_2(F)$ is simple.
 
 ## Remarks
 
-The field condition in the credited result is the equivalent condition that some $a\in F^\times$ satisfies $a^2\ne 1$. It applies to infinite fields as well as finite fields.
+The credited Mathlib theorem assumes that some $a\in F^\times$ satisfies $a^2\ne 1$. It applies to infinite fields as well as finite fields.
 
 ## Sources
 
