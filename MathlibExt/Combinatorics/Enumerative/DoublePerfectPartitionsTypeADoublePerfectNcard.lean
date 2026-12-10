@@ -76,14 +76,12 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-private theorem prod_pos_of_two_le' {as : List ℕ} (has : ∀ a ∈ as, 2 ≤ a) : 0 < as.prod :=
-  List.prod_pos fun a ha => by have := has a ha; omega
-
 private theorem two_le_prod_of_ne_nil {as : List ℕ} (has : ∀ a ∈ as, 2 ≤ a) (hne : as ≠ []) :
     2 ≤ as.prod := by
   obtain ⟨a, t, rfl⟩ := List.exists_cons_of_ne_nil hne
   have ha := has a (by simp)
-  have ht := prod_pos_of_two_le' fun x hx => has x (List.mem_cons_of_mem a hx)
+  have ht : 0 < t.prod :=
+    List.prod_pos fun x hx => zero_lt_two.trans_le (has x (List.mem_cons_of_mem a hx))
   rw [List.prod_cons]
   exact le_trans ha (Nat.le_mul_of_pos_right a ht)
 
@@ -101,7 +99,8 @@ private theorem append_inj_of_prod_eq {u v u' v' : List ℕ} (h2 : ∀ a ∈ u +
   have h2' : ∀ a ∈ u' ++ v', 2 ≤ a := h ▸ h2
   rcases List.append_eq_append_iff.mp h with ⟨w, hu', hv⟩ | ⟨w, hu, hv'⟩
   · have hw : ∀ a ∈ w, 2 ≤ a := fun a ha => h2' a (by rw [hu']; simp [ha])
-    have hpos : 0 < u.prod := prod_pos_of_two_le' fun a ha => h2 a (List.mem_append_left v ha)
+    have hpos : 0 < u.prod :=
+      List.prod_pos fun a ha => zero_lt_two.trans_le (h2 a (List.mem_append_left v ha))
     rw [hu', List.prod_append] at hp
     have h1 : w.prod = 1 := by
       have : u.prod * w.prod = u.prod * 1 := by rw [← hp, mul_one]
@@ -111,7 +110,7 @@ private theorem append_inj_of_prod_eq {u v u' v' : List ℕ} (h2 : ∀ a ∈ u +
     exact ⟨hu'.symm, hv⟩
   · have hw : ∀ a ∈ w, 2 ≤ a := fun a ha => h2 a (by rw [hu]; simp [ha])
     have hpos : 0 < u'.prod :=
-      prod_pos_of_two_le' fun a ha => h2' a (List.mem_append_left v' ha)
+      List.prod_pos fun a ha => zero_lt_two.trans_le (h2' a (List.mem_append_left v' ha))
     rw [hu, List.prod_append] at hp
     have h1 : w.prod = 1 := by
       have : u'.prod * w.prod = u'.prod * 1 := by rw [hp, mul_one]
@@ -191,7 +190,7 @@ theorem mem_perfectPartitionOfFactorization_iff {as : List ℕ} (has : ∀ a ∈
 theorem ncard_factorizations_prefix (p : List ℕ) (hp : ∀ a ∈ p, 2 ≤ a) (m : ℕ) :
     ({as : List ℕ | (∀ a ∈ as, 2 ≤ a) ∧ as.prod = m} ∩ {as | ∃ t, as = p ++ t}).ncard =
       if p.prod ∣ m then orderedFactorizationCount (m / p.prod) else 0 := by
-  have hq := prod_pos_of_two_le' hp
+  have hq : 0 < p.prod := List.prod_pos fun a ha => zero_lt_two.trans_le (hp a ha)
   split_ifs with hdvd
   · have hset : {as : List ℕ | (∀ a ∈ as, 2 ≤ a) ∧ as.prod = m} ∩ {as | ∃ t, as = p ++ t} =
         (p ++ ·) '' {t : List ℕ | (∀ a ∈ t, 2 ≤ a) ∧ t.prod = m / p.prod} := by
