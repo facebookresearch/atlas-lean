@@ -40,7 +40,7 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/graph/
   modules, so a nest that would move one while FOLDER keeps a page it places is refused, naming those pages: nest
   them too;
 - after it writes, it runs `card_moves.py check --base BASE` and `autoform check blueprint --lean-root .` (the
-  latter as CI runs it, from a checkout without v1/) and reports both, unless --skip-checks; the ledger
+  latter as CI runs it) and reports both, unless --skip-checks; the ledger
   check compares with the newest commit of origin/main the branch holds instead of BASE when BASE is older, as CI
   compares a pull request with main.
 
@@ -2363,8 +2363,6 @@ def main(argv: list[str]) -> int:
         if options.skip_checks:
             writing = False
             return 0
-        if (wiki.ROOT / "v1").exists():
-            log("note: v1/ is checked out; CI runs autoform check without it")
         # The rollback stays armed through the checks: an interrupt or error while they run undoes the apply. A check
         # that runs and fails leaves the regroup in place for its report to be read, and exits 1.
         against = check_base(plan_.base, plan_.published)
