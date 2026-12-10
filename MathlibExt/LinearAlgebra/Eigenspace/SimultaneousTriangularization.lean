@@ -84,8 +84,8 @@ theorem exists_basis_forall_isUpperTriangular_of_commute {ι : Type*} (T : ι �
 /-- **A common triangularizing basis for two commuting operators.** If $S$ and $T$ commute on
 a finite-dimensional vector space over an algebraically closed field, one ordered basis makes
 both matrices upper triangular. Axler, *Linear Algebra Done Right*, 4th ed., §5E, 5.80, p. 178,
-states the result over the complex numbers. The extension to other algebraically closed fields
-and the empty-basis case in dimension zero are derived here. -/
+states the result over the complex numbers, including dimension zero, although its proof starts
+in dimension one. The extension to other algebraically closed fields is derived here. -/
 theorem _root_.Commute.exists_basis_isUpperTriangular {S T : End K V} (h : Commute S T) :
     ∃ b : Basis (Fin (finrank K V)) K V,
       (LinearMap.toMatrix b b S).IsUpperTriangular ∧
