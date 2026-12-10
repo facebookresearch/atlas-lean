@@ -1,22 +1,15 @@
 # Validity of ∃∀ sentences over classes of metric spaces is undecidable
 
-Validity over any class of metric spaces containing the integer line is undecidable already for prenex sentences with an existential block followed by a universal block, although validity of universal-existential sentences in all metric spaces is decidable.
+Validity over any class of nonempty metric spaces containing the integer line is undecidable already for prenex sentences with an existential block followed by a universal block.
 
-**Setting.** The structures are two-sorted, with a sort of scalars, interpreted as the ordered field of real numbers with $+$, $\cdot$, $<$, $0$, $1$ (the source's language also has a constant for every rational number and scalar negation, which does not change the quantifier prefixes), and a sort of points. The language of metric spaces adds a distance function $d$ from pairs of points to scalars. A sentence is $\forall\exists$ if it is in prenex form $\forall x_1\cdots\forall x_n\,\exists y_1\cdots\exists y_m\,\phi$ with $\phi$ quantifier-free and variables of either sort, and $\exists\forall$ if the blocks are exchanged. A sentence is *valid* in a class of structures if it holds in every member.
+**Setting.** The structures are two-sorted, with a sort of scalars, interpreted as the ordered field of real numbers, and a sort of points, interpreted as a nonempty metric space. Scalar terms are built from scalar variables, a constant for every rational number, negation, addition, multiplication and the distance $d$ between two point variables; the atomic formulas are the equality of two point variables and the equality $s=t$ and strict order $s<t$ of two scalar terms. A sentence is $\forall\exists$ if it is in prenex form $\forall x_1\cdots\forall x_n\,\exists y_1\cdots\exists y_m\,\phi$ with $\phi$ quantifier-free and variables of either sort, and $\exists\forall$ if the blocks are exchanged. A sentence is *valid* in a class of structures if it holds in every member.
 
-**Theorem (Solovay, Arthan and Harrison).** If $\mathcal C$ is any class of metric spaces that includes the metric space $\mathbb Z$ with $d(x,y)=|x-y|$, then the set of $\exists\forall$ sentences valid in $\mathcal C$ is undecidable (Theorem 9 of the source).
+**Theorem (Solovay, Arthan and Harrison).** If $\mathcal C$ is any class of nonempty metric spaces that includes the metric space $\mathbb Z$ with $d(x,y)=|x-y|$, then the set of $\exists\forall$ sentences valid in $\mathcal C$ is undecidable (Theorem 9 of the source).
 
+## Remarks
 
-## Depends on
-
-- [Metric on a set, as a function](../../../../ComputerScience/machine-learning/unsupervised-learning/single-linkage-hierarchical-clustering/is-metric-fn.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-
-## Proof depends on
-
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+The source's claims beyond the statement above. Solovay, Arthan and Harrison (2012), abstract: "We find that the purely universal and purely existential fragments of the theory of normed spaces are decidable, as is the $\forall\exists$ fragment of the theory of metric spaces. These results are sharp of their type: reductions of Hilbert's 10th problem show that the $\exists\forall$ fragments for metric and normed spaces and the $\forall\exists$ fragment for normed spaces are all undecidable." Section 1, pp. 4–5: "Here we also give a decision procedure for (a superset of) the $\forall\exists$ fragment of the theory of metric spaces and show that this is the best possible result of its type by reducing the satisfiability problem for Diophantine equations to $\forall\exists$ satisfiability for metric spaces." Section 1, p. 5: "in Section 8 we give reductions of satisfiability for Diophantine equations to both the $\forall\exists$ and the $\exists\forall$ satisfiability problems for normed spaces; in fact both these reductions are subsumed by our final result which gives the undecidability of the set of $\forall\Rightarrow\forall$ sentences valid for normed spaces." Section 1, p. 3: "The theory MS of metric spaces is known to be undecidable (Bondi, 1973a; Kutz et al., 2003). We give an alternative proof which shows that the theory is not arithmetical."
 
 ## Sources
 
-- R. M. Solovay, R. D. Arthan and J. Harrison, "Some new results on decidability for elementary algebra and geometry", *Annals of Pure and Applied Logic* 163(12), pp. 1765–1802, 2012, doi:[10.1016/j.apal.2012.04.003](https://doi.org/10.1016/j.apal.2012.04.003); read in arXiv:0904.3482v3 ([arXiv](https://arxiv.org/abs/0904.3482v3)), whose numbering is used: the subsections on the decidability of the $\forall\exists$ fragment and the undecidability of the $\exists\forall$ fragment for metric spaces (Theorems 8 and 9, Section 4) and the languages of Section 2.
+- R. M. Solovay, R. D. Arthan and J. Harrison, "Some new results on decidability for elementary algebra and geometry", *Annals of Pure and Applied Logic* 163(12), pp. 1765–1802, 2012, doi:[10.1016/j.apal.2012.04.003](https://doi.org/10.1016/j.apal.2012.04.003); read in arXiv:0904.3482v3 ([arXiv](https://arxiv.org/abs/0904.3482v3)), whose numbering is used: the subsections on the decidability of the $\forall\exists$ fragment and the undecidability of the $\exists\forall$ fragment for metric spaces (Theorems 8 and 9, Section 4), the languages of Section 2, and the abstract and Section 1 for the claims under Remarks.
