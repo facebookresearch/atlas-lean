@@ -77,8 +77,9 @@ private lemma sign_mean {n} (p : PMF (BoolCube n)) (S : Finset (Fin n)) :
   change (q true).toReal * (-1) + (q false).toReal * 1 = 1 - 2 * (q true).toReal
   linarith
 
-/-- **Pointwise deviation from a uniform atom.** If every nonempty parity has probability of
-one within $\varepsilon$ of $1/2$, then each atom differs from $2^{-n}$ by at most $2\varepsilon$.
+/-- **Pointwise deviation from a uniform atom.** Let $\varepsilon\ge 0$. If every nonempty parity
+has probability of one within $\varepsilon$ of $1/2$, then each atom differs from $2^{-n}$ by at
+most $2\varepsilon$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -117,9 +118,10 @@ theorem abs_mass_sub_uniform_le_of_parityBias {n : ℕ} (p : PMF (BoolCube n)) {
   apply (mul_le_mul_iff_of_pos_right hn).mp
   rwa [← abs_of_pos hn, ← abs_mul, abs_of_pos hn, sub_mul, inv_mul_cancel₀ hn.ne', mul_comm (2*ε)]
 
-/-- **Total variation from uniform.** If each nontrivial parity test has error at most
-$\varepsilon$ relative to a fair bit, then the law on the $n$-cube has total variation distance
-at most $2^n\varepsilon$ from uniform. The distance is half the sum of absolute mass differences.
+/-- **Total variation from uniform.** Let $\varepsilon\ge 0$. If each nontrivial parity test has
+error at most $\varepsilon$ relative to a fair bit, then the law on the $n$-cube has total
+variation distance at most $2^n\varepsilon$ from uniform. The distance is half the sum of
+absolute mass differences.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -137,9 +139,11 @@ theorem tvDist_uniform_le_of_parityBias {n : ℕ} (p : PMF (BoolCube n)) {ε : �
   push_cast
   linarith
 
-/-- **Uniformity on any $t$ coordinates.** Reading an ordered tuple of distinct coordinates is
-within $2^t\varepsilon$ of uniform in total variation. Only parities involving at most $t$
-coordinates need satisfy the bias bound.
+/-- **Uniformity on any $t$ coordinates.** Let $\varepsilon\ge 0$ and let a law on the $n$-cube
+give every nonempty parity on at most $t$ coordinates probability of one within $\varepsilon$
+of $1/2$. Reading an ordered tuple of $t$ distinct coordinates is then within $2^t\varepsilon$
+of uniform in total variation. Only parities involving at most $t$ coordinates need satisfy
+the bias bound.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
