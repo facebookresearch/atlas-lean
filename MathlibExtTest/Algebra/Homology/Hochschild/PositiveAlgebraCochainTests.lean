@@ -55,9 +55,9 @@ private lemma coboundary_value :
     (((K.d 1 2).hom F).val) (PiTensorProduct.tprod R (fun _ : Fin 2 => 1)) =
       (ULift.up (1 : R) : U) := by
   letI := Module.oppositeOfCommutingAction R R
-  letI := Module.oppositeOfCommutingAction_actionsComm R R
   letI := Module.oppositeOfCommutingAction_smulComm R R (R := R)
-  letI := Module.oppositeOfCommutingAction_isScalarTower R R (R := R)
+  letI := Module.oppositeOfCommutingAction_smulComm R R (R := R)
+  letI := Module.oppositeOfCommutingAction_scalarTower R R (R := R)
   rw [properAlgebraCochainComplex_d_tprod]
   have hfirst : hochschildDropFirst (fun _ : Fin 2 => (1 : R)) =
       fun _ : Fin 1 => (1 : R) := by funext i; rfl

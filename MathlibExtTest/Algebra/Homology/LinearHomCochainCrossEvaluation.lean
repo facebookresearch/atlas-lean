@@ -60,8 +60,7 @@ example {K₁ K₂ : ChainComplex (ModuleCat.{u} R) ℕ} [K₁.HasTensor K₂]
         (𝟙 (tensorObj K₁ K₂)) mu).pairHomology p q) ⊗ₘ
       (ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K₁ K₂))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K₁ K₂))) p q)) ≫
+         p q)) ≫
       linearHomCochainEvaluationHomology R (tensorObj K₁ K₂) L (p + q) =
     tensorμ
         (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) M).obj
@@ -84,8 +83,7 @@ example {K₁ K₂ : ChainComplex (ModuleCat.{u} R) ℕ} [K₁.HasTensor K₂]
         (𝟙 (tensorObj K₁ K₂)) mu).pairHomology 0 0) ⊗ₘ
       (ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K₁ K₂))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K₁ K₂))) 0 0)) ≫
+         0 0)) ≫
       linearHomCochainEvaluationHomology R (tensorObj K₁ K₂) L 0 =
     tensorμ
         (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) M).obj
@@ -251,8 +249,7 @@ private theorem tensorEvaluation_single_factor :
         (𝟙 (tensorObj K1 K2)) muZ).pairHomology 1 3) ⊗ₘ
       (ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K1 K2))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K1 K2))) 1 3)) ≫
+         1 3)) ≫
       linearHomCochainEvaluationHomology ℤ (tensorObj K1 K2) Z1 (1 + 3)).hom
     ((((D1.homologyπ 1).hom z1) ⊗ₜ[ℤ] ((D2.homologyπ 3).hom z2)) ⊗ₜ[ℤ]
       (((K1.homologyπ 1).hom x1) ⊗ₜ[ℤ] ((K2.homologyπ 3).hom y2))) =
@@ -263,13 +260,13 @@ private theorem tensorEvaluation_single_factor :
           1 3).hom (z1 ⊗ₜ[ℤ] z2)) ⊗ₜ[ℤ]
       ((tensorObj K1 K2).homologyπ (1 + 3)).hom
         ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-          (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+          
           1 3).hom (x1 ⊗ₜ[ℤ] y2))) := by
   have hcup := HomologicalComplex.CochainGradedPairing.pairHomology_π_apply ℤ
     (linearHomCochainGradedPairing ℤ (𝟙 (tensorObj K1 K2)) muZ) 1 3 z1 z2
   have hcross := ConcreteCategory.congr_hom
     (ChainGradedPairing.tensor_homologyπ_comp_pairHomology (𝟙 (tensorObj K1 K2))
-      (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2))) 1 3)
+       1 3)
     (x1 ⊗ₜ[ℤ] y2)
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply,
     ModuleCat.MonoidalCategory.tensorHom_tmul] at hcross
@@ -295,7 +292,7 @@ private theorem tensorEvaluation_single_eval :
           1 3).hom (z1 ⊗ₜ[ℤ] z2)) ⊗ₜ[ℤ]
       ((tensorObj K1 K2).homologyπ (1 + 3)).hom
         ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-          (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+          
           1 3).hom (x1 ⊗ₜ[ℤ] y2))) = 9 := by
   have hswap : (linearHomCochainEvaluationHomology ℤ (tensorObj K1 K2) Z1 (1 + 3)).hom
         ((((LHFℤ Z1).obj
@@ -304,7 +301,7 @@ private theorem tensorEvaluation_single_eval :
               1 3).hom (z1 ⊗ₜ[ℤ] z2)) ⊗ₜ[ℤ]
           ((tensorObj K1 K2).homologyπ (1 + 3)).hom
             ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-              (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+              
               1 3).hom (x1 ⊗ₜ[ℤ] y2))) =
       ((β_ ((tensorObj K1 K2).homology (1 + 3))
           (((LHFℤ Z1).obj
@@ -312,7 +309,7 @@ private theorem tensorEvaluation_single_eval :
         linearHomCochainEvaluationHomology ℤ (tensorObj K1 K2) Z1 (1 + 3)).hom
         (((tensorObj K1 K2).homologyπ (1 + 3)).hom
             ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-              (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+              
               1 3).hom (x1 ⊗ₜ[ℤ] y2)) ⊗ₜ[ℤ]
           (((LHFℤ Z1).obj
             (op (tensorObj K1 K2))).homologyπ (1 + 3)).hom
@@ -322,7 +319,7 @@ private theorem tensorEvaluation_single_eval :
       (ModuleCat.MonoidalCategory.braiding_hom_apply
         (((tensorObj K1 K2).homologyπ (1 + 3)).hom
           ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-            (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+            
             1 3).hom (x1 ⊗ₜ[ℤ] y2)))
         ((((LHFℤ Z1).obj
             (op (tensorObj K1 K2))).homologyπ (1 + 3)).hom
@@ -332,7 +329,7 @@ private theorem tensorEvaluation_single_eval :
     (linearHomCochainHomologyComparisonModuleCat_uncurry ℤ (tensorObj K1 K2) Z1 (1 + 3))
     (((tensorObj K1 K2).homologyπ (1 + 3)).hom
         ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-          (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+          
           1 3).hom (x1 ⊗ₜ[ℤ] y2)) ⊗ₜ[ℤ]
       (((LHFℤ Z1).obj
         (op (tensorObj K1 K2))).homologyπ (1 + 3)).hom
@@ -341,7 +338,7 @@ private theorem tensorEvaluation_single_eval :
   have hunc : (MonoidalClosed.uncurry cT).hom
         (((tensorObj K1 K2).homologyπ (1 + 3)).hom
             ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-              (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+              
               1 3).hom (x1 ⊗ₜ[ℤ] y2)) ⊗ₜ[ℤ]
           (((LHFℤ Z1).obj
             (op (tensorObj K1 K2))).homologyπ (1 + 3)).hom
@@ -354,7 +351,7 @@ private theorem tensorEvaluation_single_eval :
               1 3).hom (z1 ⊗ₜ[ℤ] z2)))).hom
         (((tensorObj K1 K2).homologyπ (1 + 3)).hom
           ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-            (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+            
             1 3).hom (x1 ⊗ₜ[ℤ] y2))) :=
     ModuleCat.monoidalClosed_uncurry cT _ _
   have hπT : (((LHFℤ Z1).obj
@@ -384,7 +381,7 @@ private theorem tensorEvaluation_single_eval :
             1 3).hom (z1 ⊗ₜ[ℤ] z2))).hom
         (((tensorObj K1 K2).homologyπ (1 + 3)).hom
           ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-            (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+            
             1 3).hom (x1 ⊗ₜ[ℤ] y2))) =
       ((((LHFℤ Z1).obj
           (op (tensorObj K1 K2))).iCycles (1 + 3)).hom
@@ -392,7 +389,7 @@ private theorem tensorEvaluation_single_eval :
             1 3).hom (z1 ⊗ₜ[ℤ] z2))).hom
         (((tensorObj K1 K2).iCycles (1 + 3)).hom
           ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-            (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+            
             1 3).hom (x1 ⊗ₜ[ℤ] y2))) := by
     have h := ConcreteCategory.congr_hom
       (@linearHomCochainCycleDesc_fac ℤ _ (ModuleCat ℤ) _ _
@@ -400,7 +397,7 @@ private theorem tensorEvaluation_single_eval :
         (((linearHomCochainGradedPairing ℤ (𝟙 (tensorObj K1 K2)) muZ).pairCycles
           1 3).hom (z1 ⊗ₜ[ℤ] z2)))
       ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-          (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+          
           1 3).hom (x1 ⊗ₜ[ℤ] y2))
     rw [ModuleCat.comp_apply] at h
     exact h.trans (ModuleCat.comp_apply _ _ _)
@@ -431,13 +428,13 @@ private theorem tensorEvaluation_single_eval :
     hcupi
   have hcrossi : ((tensorObj K1 K2).iCycles (1 + 3)).hom
         ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-          (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+          
           1 3).hom (x1 ⊗ₜ[ℤ] y2)) =
       (ιTensorObj K1 K2 1 3 (1 + 3) rfl).hom
         (((K1.iCycles 1).hom x1) ⊗ₜ[ℤ] ((K2.iCycles 3).hom y2)) := by
     have h := ConcreteCategory.congr_hom
       (ChainGradedPairing.pairCycles_i (𝟙 (tensorObj K1 K2))
-        (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2))) 1 3)
+         1 3)
       (x1 ⊗ₜ[ℤ] y2)
     rw [ModuleCat.comp_apply, ModuleCat.comp_apply,
       ModuleCat.MonoidalCategory.tensorHom_tmul] at h
@@ -465,13 +462,13 @@ private theorem tensorEvaluation_single_eval :
     ((congrArg (fun f : (tensorObj K1 K2).homology (1 + 3) ⟶ Z1 =>
         f.hom (((tensorObj K1 K2).homologyπ (1 + 3)).hom
           ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-            (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+            
             1 3).hom (x1 ⊗ₜ[ℤ] y2)))) hcompcup).trans
       (hfac.trans
         ((congrArg (fun f : (tensorObj K1 K2).X (1 + 3) ⟶ Z1 =>
             f.hom (((tensorObj K1 K2).iCycles (1 + 3)).hom
               ((ChainGradedPairing.pairCycles (𝟙 (tensorObj K1 K2))
-                (ChainGradedPairing.homologyDescentData (𝟙 (tensorObj K1 K2)))
+                
                 1 3).hom (x1 ⊗ₜ[ℤ] y2)))) hinclcup).trans
           ((congrArg (linearHomPairingDesc ℤ muZ 1 3 phi1 psi2).hom hcrossi).trans
             (hdesc.trans
@@ -485,8 +482,7 @@ example : ((((linearHomCochainGradedPairing ℤ
         (𝟙 (tensorObj K1 K2)) muZ).pairHomology 1 3) ⊗ₘ
       (ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K1 K2))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K1 K2))) 1 3)) ≫
+         1 3)) ≫
       linearHomCochainEvaluationHomology ℤ (tensorObj K1 K2) Z1 (1 + 3)).hom
     ((((D1.homologyπ 1).hom z1) ⊗ₜ[ℤ] ((D2.homologyπ 3).hom z2)) ⊗ₜ[ℤ]
       (((K1.homologyπ 1).hom x1) ⊗ₜ[ℤ] ((K2.homologyπ 3).hom y2))) = 9 :=
@@ -498,8 +494,7 @@ example : ((((linearHomCochainGradedPairing ℤ
         (𝟙 (tensorObj K1 K2)) muZ).pairHomology 1 3) ⊗ₘ
       (ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K1 K2))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K1 K2))) 1 3 ≫
+         1 3 ≫
         (tensorObj K1 K2).homologyMap (𝟙 (tensorObj K1 K2)) (1 + 3))) ≫
       linearHomCochainEvaluationHomology ℤ (tensorObj K1 K2) Z1 (1 + 3)).hom
     ((((D1.homologyπ 1).hom z1) ⊗ₜ[ℤ] ((D2.homologyπ 3).hom z2)) ⊗ₜ[ℤ]

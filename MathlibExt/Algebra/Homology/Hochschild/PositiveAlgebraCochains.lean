@@ -363,16 +363,16 @@ contributes t₀·F(t₁,…,tₙ), internal faces multiply adjacent entries, an
 theorem properAlgebraCochainComplex_d_tprod (n : ℕ)
     (F : properAlgebraCochains k A M n) (t : Fin (n + 1) → A) :
   letI := Module.oppositeOfCommutingAction A A
-  letI := Module.oppositeOfCommutingAction_actionsComm A A
+  letI := Module.oppositeOfCommutingAction_smulComm A A (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A A (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A A (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A A (R := k)
   ((((properAlgebraCochainComplex k A M).d n (n + 1)).hom F).val) (PiTensorProduct.tprod k t) =
     ∑ j : Fin (n + 2), (-1 : ℤ) ^ j.val •
       F.val.liftBaseChange A (ModuleCat.Algebra.Hochschild.faceValue k A A n j 1 t) := by
   letI := Module.oppositeOfCommutingAction A A
-  letI := Module.oppositeOfCommutingAction_actionsComm A A
+  letI := Module.oppositeOfCommutingAction_smulComm A A (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A A (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A A (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A A (R := k)
   let D : properAlgebraCochains k A M n →ₗ[A] properAlgebraCochains k A M (n + 1) :=
     ((properAlgebraCochainComplex k A M).d n (n + 1)).hom
   let φ := (properAlgebraCochainEquiv k A M n).symm F

@@ -100,7 +100,7 @@ of M ⊗ V⊗n, where Bₙ(m) is signed stable-sort convolution. -/
 def coefficientTrueIntegerLambdaOperator (n m : ℕ) (hm : 0 < m) :
     Module.End k (M ⊗[k] TensorPower k n V) :=
   coefficientPermutationGroupAlgebraAction (k := k) (M := M) (V := V) n
-    (Equiv.Perm.trueLambdaElement k n m hm)
+    (Equiv.Perm.parameterSignedConvolutionElement k n m)
 
 /-- The parameter sign in integer lambda.
 
@@ -109,7 +109,7 @@ theorem coefficientTrueIntegerLambdaOperator_eq_signed (n m : ℕ) (hm : 0 < m) 
     coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n m hm =
       (-1 : k) ^ (m - 1) •
         coefficientIntegralConvolutionOperator (k := k) (M := M) (V := V) n m := by
-  rw [coefficientTrueIntegerLambdaOperator, Equiv.Perm.trueLambdaElement, map_smul]
+  rw [coefficientTrueIntegerLambdaOperator, Equiv.Perm.parameterSignedConvolutionElement, map_smul]
   rfl
 
 /-- The parity scalar in integer lambda composition.
@@ -123,10 +123,10 @@ theorem coefficientTrueIntegerLambdaOperator_comp (n l m : ℕ) (hl : 0 < l) (hm
           coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n (l * m)
             (Nat.mul_pos hl hm) := by
   change coefficientPermutationGroupAlgebraAction (k := k) (M := M) (V := V) n
-      (Equiv.Perm.trueLambdaElement k n l hl) *
+      (Equiv.Perm.parameterSignedConvolutionElement k n l) *
     coefficientPermutationGroupAlgebraAction (k := k) (M := M) (V := V) n
-      (Equiv.Perm.trueLambdaElement k n m hm) = _
-  rw [← map_mul, Equiv.Perm.trueLambdaElement_mul k n l m hl hm, map_smul]
+      (Equiv.Perm.parameterSignedConvolutionElement k n m) = _
+  rw [← map_mul, Equiv.Perm.parameterSignedConvolutionElement_mul k n l m hl hm, map_smul]
   rfl
 
 end TensorPower

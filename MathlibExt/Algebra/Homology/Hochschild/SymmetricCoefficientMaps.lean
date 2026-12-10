@@ -90,13 +90,13 @@ theorem algebraCoefficientLevelMap_boundary (f : M →ₗ[A] N) (n : ℕ) :
     (algebraBoundary k A N n).comp (algebraCoefficientLevelMap k A f (n + 1)) =
       (algebraCoefficientLevelMap k A f n).comp (algebraBoundary k A M n) := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   letI := Module.oppositeOfCommutingAction A N
-  letI := Module.oppositeOfCommutingAction_actionsComm A N
+  letI := Module.oppositeOfCommutingAction_smulComm A N (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A N (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A N (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A N (R := k)
   apply LinearMap.restrictScalars_injective k
   rw [LinearMap.restrictScalars_comp, LinearMap.restrictScalars_comp,
     algebraCoefficientLevelMap_restrictScalars, algebraCoefficientLevelMap_restrictScalars]

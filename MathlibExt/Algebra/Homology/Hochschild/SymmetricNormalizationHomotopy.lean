@@ -51,9 +51,9 @@ Moore-complex section. -/
 def normalizationHomotopyEquiv :
     HomotopyEquiv (chainComplex k A M) (normalizedChainComplex k A M) := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let c := chainComplexIso k A M
   let n := AlgebraicTopology.NormalizedQuotient.projectionHomotopyEquiv (coefficientBar k A M)
   let e := ModuleCat.Algebra.Hochschild.normalizationIso k A M
@@ -80,9 +80,9 @@ Moore complex into the alternating-face bar complex, and returns to raw tensor c
 through chainComplexIso.inv. -/
 theorem normalizationHomotopyEquiv_inv :
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   (normalizationHomotopyEquiv k A M).inv =
     ((ModuleCat.Algebra.Hochschild.normalizationIso k A M).inv ≫
       ((AlgebraicTopology.NormalizedQuotient.mooreIso (coefficientBar k A M)).hom ≫
@@ -99,9 +99,9 @@ theorem normalizationHomotopyEquiv_inv_hom :
     (normalizationHomotopyEquiv k A M).inv ≫ normalizationProjection k A M =
       𝟙 (normalizedChainComplex k A M) := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let X := coefficientBar k A M
   let c : chainComplex k A M ≅
       (AlgebraicTopology.alternatingFaceMapComplex (ModuleCat.{max u v w} k)).obj X :=

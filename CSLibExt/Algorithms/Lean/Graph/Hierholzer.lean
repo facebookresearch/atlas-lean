@@ -271,16 +271,18 @@ entries of $E$ as it occurs as the second component, counted with multiplicity. 
 def BalancedEdges (E : List (V × V)) : Prop :=
   ∀ x, (E.map Prod.fst).count x = (E.map Prod.snd).count x
 
-private theorem bal_of_perm_cons {E E₁ : List (V × V)} {v w t : V} (hp : E.Perm ((v, w) :: E₁))
-    (h : SemiBalancedEdges E v t) : SemiBalancedEdges E₁ w t := by
-  intro x
-  have h1 := (hp.map Prod.fst).count_eq x
-  have h2 := (hp.map Prod.snd).count_eq x
-  have hx := h x
-  simp only [List.map_cons, List.count_cons, beq_iff_eq] at h1 h2
-  rw [ite_eq_comm_nat v x] at h1
-  rw [ite_eq_comm_nat w x] at h2
+/-- For vertices with decidable equality and a list $E$ of vertex pairs, $(v, w) :: E$ is
+semi-balanced from $v$ to $t$ if and only if $E$ is semi-balanced from $w$ to $t$. -/
+private theorem semiBalancedEdges_cons_iff {E : List (V × V)} {v w t : V} :
+    SemiBalancedEdges ((v, w) :: E) v t ↔ SemiBalancedEdges E w t := by
+  refine forall_congr' fun x => ?_
+  simp only [List.map_cons, List.count_cons, beq_iff_eq, ite_eq_comm_nat v x, ite_eq_comm_nat w x]
   omega
+
+private theorem bal_of_perm_cons {E E₁ : List (V × V)} {v w t : V} (hp : E.Perm ((v, w) :: E₁))
+    (h : SemiBalancedEdges E v t) : SemiBalancedEdges E₁ w t :=
+  (semiBalancedEdges_cons_iff (v := v)).1 fun x => by
+    simpa only [← (hp.map Prod.fst).count_eq, ← (hp.map Prod.snd).count_eq] using h x
 
 private theorem balanced_of_bal_self {E : List (V × V)} {v : V} (h : SemiBalancedEdges E v v) :
     BalancedEdges E :=
@@ -519,12 +521,7 @@ private theorem walkEdges_count : ∀ (W : List V) (v t : V), W.head? = some v �
       simp only [List.head?_cons, Option.some.injEq] at hh
       subst hh
       rw [List.getLast?_cons_cons] at hl
-      have ih := walkEdges_count (b :: W) b t rfl hl x
-      have e : walkEdges (a :: b :: W) = (a, b) :: walkEdges (b :: W) := rfl
-      rw [e]
-      simp only [List.map_cons, List.count_cons, beq_iff_eq]
-      rw [ite_eq_comm_nat a x, ite_eq_comm_nat b x]
-      omega
+      exact semiBalancedEdges_cons_iff.2 (walkEdges_count (b :: W) b t rfl hl) x
 
 /-- **A directed multigraph with an Euler path is semi-balanced.** If a finite directed
 multigraph has an Euler path from $s$ to $t$, then it is semi-balanced for $s$ and $t$: counting

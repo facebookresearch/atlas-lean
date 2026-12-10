@@ -284,9 +284,9 @@ lemma algebraBoundary_tprod_endpoints (n : ℕ) (m : M) (a : Fin (n + 1) → A) 
       (-1 : ℤ) ^ (n + 1) •
         ((a (Fin.last n) • m) ⊗ₜ[k] PiTensorProduct.tprod k (hochschildDropLast a)) := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   have hboundary := ModuleCat.Algebra.Hochschild.boundary_tprod k A M n m a
   rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc] at hboundary
   simp only [ModuleCat.Algebra.Hochschild.faceValue, Fin.cases_zero, Fin.cases_succ,

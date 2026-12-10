@@ -11,11 +11,10 @@ Author: @toskua
 -/
 module
 
-public import MathlibExt.Algebra.Homology.CochainGradedPairingHomologyLaws
+public import MathlibExt.Algebra.Homology.CochainGradedPairingHomologyCommutativity
 public import MathlibExt.Algebra.Homology.CochainComplex.BoundedFunctor
 public import Mathlib.Algebra.Homology.Single
 public import Mathlib.Data.ZMod.Basic
-public meta import Mathlib.Tactic.NormNum
 
 /-!
 # Nonzero cochain pairings over a ring with zero divisors
@@ -176,5 +175,80 @@ example : singleValue ≠ 0 := by
   have h' := congrArg singleIso.hom.hom h
   rw [single_coordinate, map_zero] at h'
   exact (by decide : (3 : R) ≠ 0) h'
+
+
+example :
+    (GradedMonoid.mk (1 + 2)
+      ((pairing.pairHomology 1 2).hom (classOf 1 (1 : R) ⊗ₜ[R] classOf 2 (2 : R))) :
+      GradedMonoid (fun n ↦ K.homology n)) =
+    (1 : ℤ) • GradedMonoid.mk (2 + 1)
+      ((pairing.pairHomology 2 1).hom (classOf 2 (2 : R) ⊗ₜ[R] classOf 1 (1 : R))) := by
+  apply CochainGradedPairing.pairHomology_comm_mk_of_pair R pairing pairing 1 1 2
+  intro x y
+  change x * y = (1 : ℤ) • (y * x)
+  simp [mul_comm]
+
+private def boundedTriple : boundedSingle ⟶ boundedSingle :=
+  ObjectProperty.homMk ((3 : ℤ) • 𝟙 boundedSingle.obj)
+
+example :
+    singleIso.hom.hom
+      (((((𝟭 (ModuleCat R)).mapCochainComplexBounded).map boundedTriple).hom.f 0).hom
+        singleValue) = 3 := by
+  rw [CategoryTheory.Functor.mapCochainComplexBounded_map_f]
+  change singleIso.hom.hom ((3 : ℤ) • singleValue) = 3
+  rw [map_zsmul, single_coordinate]
+  decide
+
+private def biprodPoint : (boundedSingle ⊞ boundedSingle).obj.X 0 :=
+  (((biprod.inl : boundedSingle ⟶ boundedSingle ⊞ boundedSingle).hom.f 0).hom singleValue)
+
+example :
+    singleIso.hom.hom
+      (((biprod.fst : boundedSingle ⊞ boundedSingle ⟶ boundedSingle).hom.f 0).hom
+        biprodPoint) = 3 := by
+  have h := congrArg (fun f : boundedSingle ⟶ boundedSingle => f.hom.f 0)
+    (show (biprod.inl : boundedSingle ⟶ boundedSingle ⊞ boundedSingle) ≫ biprod.fst =
+      𝟙 boundedSingle from biprod.inl_fst)
+  have hv := ConcreteCategory.congr_hom h singleValue
+  change ((biprod.fst : boundedSingle ⊞ boundedSingle ⟶ boundedSingle).hom.f 0).hom
+      biprodPoint = singleValue at hv
+  exact (congrArg singleIso.hom.hom hv).trans single_coordinate
+
+example :
+    CochainComplex.bounded AddCommGrpCat
+      (((forget₂ (ModuleCat R) AddCommGrpCat).mapHomologicalComplex (.up ℤ)).obj
+        boundedSingle.obj) ↔ CochainComplex.bounded (ModuleCat R) boundedSingle.obj := by
+  exact (forget₂ (ModuleCat R) AddCommGrpCat).bounded_mapHomologicalComplex_obj_iff
+    boundedSingle.obj
+
+private def singleOne : boundedSingle.obj.X 0 := singleIso.inv.hom (1 : R)
+
+private lemma singleOne_coordinate : singleIso.hom.hom singleOne = 1 :=
+  ConcreteCategory.congr_hom singleIso.inv_hom_id (1 : R)
+
+private lemma boundedOne_image :
+    singleIso.hom.hom
+      (((((𝟭 (ModuleCat R)).mapCochainComplexBounded).map boundedTriple).hom.f 0).hom
+        singleOne) = 3 := by
+  rw [CategoryTheory.Functor.mapCochainComplexBounded_map_f]
+  change singleIso.hom.hom ((3 : ℤ) • singleOne) = 3
+  rw [map_zsmul, singleOne_coordinate]
+  decide
+
+/-- The bounded-functor coordinate is moved from one to three. -/
+example :
+    singleIso.hom.hom
+      (((((𝟭 (ModuleCat R)).mapCochainComplexBounded).map boundedTriple).hom.f 0).hom
+        singleOne) = 3 := boundedOne_image
+
+/-- The selected bounded-complex point is not fixed by the actual mapped morphism. -/
+example :
+    (((((𝟭 (ModuleCat R)).mapCochainComplexBounded).map boundedTriple).hom.f 0).hom
+      singleOne) ≠ singleOne := by
+  intro h
+  have hx := congrArg singleIso.hom.hom h
+  rw [boundedOne_image, singleOne_coordinate] at hx
+  exact (by decide : (3 : R) ≠ 1) hx
 
 end CochainPairingBoundedZModTests

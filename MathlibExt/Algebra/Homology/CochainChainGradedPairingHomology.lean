@@ -176,7 +176,7 @@ homology for K at p, L at p+q, and M at q. Let v : V → A and cycles z₁,z₂ 
 differ by a boundary after v: v≫(z₁−z₂)≫i_ZL=b≫d_L for b : V → L_{p+(q+1)}. If id_{Z^p(K)}⊗v
 is epic, then (id⊗z₁)≫P.pairCycles≫π_M=(id⊗z₂)≫P.pairCycles≫π_M. Thus the paired cycles have
 the same output homology class. -/
-public lemma pairCycles_comp_homologyπ_eq_of_epi_inputBoundary
+lemma pairCycles_comp_homologyπ_eq_of_epi_inputBoundary
     (P : CochainChainGradedPairing K L M) (p q : ℕ)
     [K.HasHomology p] [L.HasHomology (p + q)] [M.HasHomology q]
     {A V : C} (v : V ⟶ A)
@@ -242,7 +242,7 @@ public lemma pairCycles_comp_homologyπ_eq_of_epi_inputBoundary
 functors, assume homology for K at p and M at q. The composite
 (i_ZK⊗d_L)≫P_{p,q}≫pOpcycles_M,q is zero, with source Z^p(K)⊗L_{p+q+1}. Pairing a cocycle with
 an incoming chain boundary gives an output boundary, which the opcycles projection kills. -/
-lemma cycles_opcycles_desc_kill
+lemma iCycles_tensor_d_comp_pair_comp_pOpcycles
     (P : CochainChainGradedPairing K L M) (p q : ℕ)
     [K.HasHomology p] [M.HasHomology q] :
     (K.iCycles p ⊗ₘ L.d ((p + q) + 1) (p + q)) ≫

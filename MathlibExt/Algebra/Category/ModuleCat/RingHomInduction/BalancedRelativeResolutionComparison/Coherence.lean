@@ -18,7 +18,7 @@ public import Mathlib.Algebra.Homology.Additive
 
 A map of right modules `g : M → M′` over an associative ring induces
 `M ⊗[R] N → M′ ⊗[R] N`, taking `[a ⊗ x]` to `[g(a) ⊗ x]`.
-These maps prolong to arbitrary chain complexes and commute with
+These maps prolong to nonnegative chain complexes and commute with
 chain maps and homology. For an induction–restriction bar resolution,
 they also commute with relative comparison maps and the full counit
 augmentation. Coefficient and resolution worlds are independent.
@@ -105,37 +105,44 @@ abbrev balancedCoefficientChainMap {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ 
   (NatTrans.mapHomologicalComplex (balancedCoefficientNatTrans.{v, m, z} g) (.down ℕ)).app Q
 
 /-- Let `R` be a ring, `M,M′` right `R`-modules with carriers in `m`,
-and `g : M → M′` a right-module map. For a chain map `f : Q → P`, the coefficient chain maps
-commute with `M ⊗[R] f` and `M′ ⊗[R] f`. -/
+and `g : M → M′` a right-module map. For a chain map `f : Q → P` between nonnegative
+chain complexes of left `R`-modules, the coefficient chain maps commute with
+`M ⊗[R] f` and `M′ ⊗[R] f`. -/
 theorem balancedCoefficientChainMap_naturality {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M')
     {Q P : ChainComplex (ModuleCat.{z} R) ℕ} (f : Q ⟶ P) :
     ((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M).mapHomologicalComplex (.down ℕ)).map f ≫
         balancedCoefficientChainMap g P =
       balancedCoefficientChainMap g Q ≫
-        ((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M').mapHomologicalComplex (.down ℕ)).map f :=
+        ((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M').mapHomologicalComplex
+          (.down ℕ)).map f :=
   NatTrans.mapHomologicalComplex_naturality (balancedCoefficientNatTrans.{v, m, z} g) f
 
 /-- Let `R` be a ring, `M,M′` right `R`-modules with carriers in `m`,
-and `g : M → M′` a right-module map. For any chain complex `Q` and degree `n`, the coefficient
+and `g : M → M′` a right-module map. For a nonnegative chain complex `Q` of left `R`-modules
+and `n : ℕ`, the coefficient
 chain map induces `H_n(M ⊗[R] Q) → H_n(M′ ⊗[R] Q)`. -/
 abbrev balancedCoefficientHomologyMap {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M')
     (Q : ChainComplex (ModuleCat.{z} R) ℕ) (n : ℕ) :
     (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M) Q).homology n ⟶
-      (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M') Q).homology n :=
+      (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M')
+        Q).homology n :=
   homologyMap (balancedCoefficientChainMap g Q) n
 
 /-- Let `R` be a ring, `M,M′` right `R`-modules with carriers in `m`,
-and `g : M → M′` a right-module map. For any chain map `f : Q → P`, the induced coefficient
-homology maps commute with the tensor images of `f`, in every degree
+and `g : M → M′` a right-module map. For a chain map `f : Q → P` between nonnegative complexes,
+the induced coefficient
+homology maps commute with the tensor images of `f`, in every degree `n : ℕ`
 and without exactness conditions on the complexes. -/
 theorem balancedCoefficientHomologyMap_naturality {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M')
     {Q P : ChainComplex (ModuleCat.{z} R) ℕ} (f : Q ⟶ P) (n : ℕ) :
     homologyMap
-        (((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M).mapHomologicalComplex (.down ℕ)).map f) n ≫
+        (((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M).mapHomologicalComplex
+          (.down ℕ)).map f) n ≫
         balancedCoefficientHomologyMap g P n =
       balancedCoefficientHomologyMap g Q n ≫
         homologyMap
-          (((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M').mapHomologicalComplex (.down ℕ)).map f) n := by
+          (((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M').mapHomologicalComplex
+            (.down ℕ)).map f) n := by
   have h := congrArg (fun h => homologyMap h n) (balancedCoefficientChainMap_naturality g f)
   simpa only [homologyMap_comp] using h
 
@@ -156,7 +163,8 @@ theorem nativeFreeBarChainMap_augmentation {N N' : ModuleCat.{max u v w} R} (f :
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For `f : N → N′`, the canonical balanced relative comparison
+`T=max(u,v,w)` for the left-module resolution carrier world. For `f : N → N′`, the canonical
+balanced relative comparison
 from the bar of `N` to the bar of `N′` is the homology map of
 `M ⊗[R] Bar_φ(f)`. -/
 theorem balancedBarComparisonHomologyMap_eq_nativeFreeBarMap (M : ModuleCat.{m} Rᵐᵒᵖ)
@@ -166,18 +174,19 @@ theorem balancedBarComparisonHomologyMap_eq_nativeFreeBarMap (M : ModuleCat.{m} 
         ((ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ).freeBarResolutionAugmentation N')
         ((ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ).freeBarResolutionSplit N') f n =
       homologyMap
-        (((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M).mapHomologicalComplex (.down ℕ)).map
+        (((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M).mapHomologicalComplex
+          (.down ℕ)).map
           ((alternatingFaceMapComplex (ModuleCat.{max u v w} R)).map
             ((ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ).freeBarFunctor.map f))) n :=
   balancedBarComparisonHomologyMap_eq_of_augmentation φ M N N' _ _ _ f _
     (nativeFreeBarChainMap_augmentation φ f) n
 
-/-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
-homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For a right-module map `g : M → M′`, a split relative
-augmentation `P → Y[0]` and `f : N → Y`, the balanced comparison
-map commutes with the coefficient homology maps on the bar of `N`
-and on `P`. -/
+/-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring homomorphism, and `M` a right
+`R`-module in universe `m`. Put `T=max(u,v,w)` for the left-module resolution carrier world. For
+a right-module map
+`g : M → M′`, a split relative augmentation `P → Y[0]` and `f : N → Y`, the
+balanced comparison map commutes with the coefficient homology maps on the bar of `N` and on
+`P`. -/
 theorem balancedBarComparisonHomologyMap_coefficient_naturality
     {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M') (N Y : ModuleCat.{max u v w} R)
     (P : ChainComplex (ModuleCat.{max u v w} R) ℕ)
@@ -194,17 +203,20 @@ theorem balancedBarComparisonHomologyMap_coefficient_naturality
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For a right-module map `g : M → M′` and left module `N`,
+`T=max(u,v,w)` for the left-module resolution carrier world. For a right-module map `g : M → M′`
+and left module `N`,
 the coefficient chain maps commute with the balanced tensor images
 of the full bar counit augmentation `Bar_φ(N) → N[0]`. -/
 theorem balancedFreeBar_coefficient_augmentation_naturality
     {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M') (N : ModuleCat.{max u v w} R) :
-    ((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M).mapHomologicalComplex (.down ℕ)).map
+    ((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M).mapHomologicalComplex
+      (.down ℕ)).map
         ((ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ).freeBarResolutionAugmentation N) ≫
         balancedCoefficientChainMap g ((ChainComplex.single₀ (ModuleCat.{max u v w} R)).obj N) =
       balancedCoefficientChainMap g
           ((ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ).freeBarResolutionChain N) ≫
-        ((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M').mapHomologicalComplex (.down ℕ)).map
+        ((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M').mapHomologicalComplex
+          (.down ℕ)).map
           ((ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ).freeBarResolutionAugmentation N) :=
   balancedCoefficientChainMap_naturality g
     ((ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ).freeBarResolutionAugmentation N)

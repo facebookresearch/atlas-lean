@@ -20,7 +20,13 @@ public import Mathlib.Tactic.NormNum
 # Degree-one proper-shuffle homology and coefficient Kähler differentials
 
 Let k be a commutative ring, A a commutative k-algebra and M a compatible A-module. Both-
-positive shuffle relations vanish in degree one. The degree-two Hochschild boundary presents M
+positive shuffle relations vanish in degree one.
+Here proper relations use two strictly positive block lengths. The unrestricted
+(n,0) shuffle operator is identity on the tensor tails, so allowing its image
+as a relation would collapse the term. In particular the degree-one relation
+module remains zero, and the class of 1 tensor X over Q[X] maps to dX.
+The native polynomial derivation detecting dX at one proves that this class
+is nonzero; this statement concerns Hochschild and proper H1, not cyclic H1. The degree-two Hochschild boundary presents M
 ⊗[A] Ω¹(A/k), so H₁ of the proper-shuffle quotient is A-linearly isomorphic to that module.
 The class of m ⊗ a maps to m ⊗ da. This uses no rational scalar structure, and it is natural
 in A-linear coefficient maps.
@@ -101,9 +107,9 @@ theorem algebraBoundary_two_tensor :
       ((KaehlerDifferential.Hochschild.boundaryTwo k A).lTensor M).comp
         (algebraTwoTensorEquiv k A M).toLinearMap := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   apply LinearMap.restrictScalars_injective k
   apply ModuleCat.Algebra.Hochschild.tensorPower_ext
   intro m a
