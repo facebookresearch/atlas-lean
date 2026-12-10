@@ -7,6 +7,7 @@ Noncommutative rings and finite-dimensional associative algebras, including divi
 - [Functorial enveloping-algebra maps and the scalar augmentation](functorial-enveloping-algebra-maps-and-the-scala/README.md)
 - [Jacobson's commutativity theorem](jacobson-s-commutativity-theorem/README.md)
 - [Köthe's conjecture](k-the-s-conjecture/README.md)
+- [Quiver representations and Gabriel’s theorem](quiver-representations-gabriel/README.md)
 - [Splitting of quaternion algebras](splitting-of-quaternion-algebras/README.md)
 - [Primitives of the Cartier dual and the cotangent space at the counit](primitives-of-the-cartier-dual-and-the-cotangent/README.md)
 - [Amitsur–Levitzki theorem](amitsur-levitzki.md)
