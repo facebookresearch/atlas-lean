@@ -24,7 +24,7 @@ of [the embedding of the Galois group of $X^n - 1$](galois-group-of-x-pow-sub-on
 
 ## Sources
 
-- Keith Conrad, *Cyclotomic extensions*, expository notes,
+- Keith Conrad, *Cyclotomic extensions*, expository notes, PDF of 12 November 2025,
   <https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf>, Theorem 2.5, p. 4 (the embedding
   $\mathrm{Gal}(\mathbb{Q}(\mu_n)/\mathbb{Q}) \to (\mathbb{Z}/(n))^\times$ of Theorem 2.3 is an isomorphism).
 - J. S. Milne, *Fields and Galois Theory*, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>,

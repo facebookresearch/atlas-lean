@@ -35,6 +35,6 @@ characteristic does not divide $n$ (so the characteristic is $0$ or a prime $p$ 
 
 - J. S. Milne, *Fields and Galois Theory*, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>,
   Chapter 5, section "Cyclotomic extensions", p. 64, Proposition 5.8 and its proof (pp. 64–65).
-- Keith Conrad, *Cyclotomic extensions*, expository notes,
+- Keith Conrad, *Cyclotomic extensions*, expository notes, PDF of 12 November 2025,
   <https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf>, Lemma 2.1 and Theorem 2.3, p. 3, the same embedding
   for $K(\mu_n)/K$ when $T^n - 1$ is separable over $K$.

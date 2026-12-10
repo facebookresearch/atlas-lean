@@ -33,7 +33,7 @@ Mathlib proves the case where $X^n - a$ is irreducible over $K$, for a splitting
 
 ## Sources
 
-- Keith Conrad, *Linear independence of characters*, expository notes,
+- Keith Conrad, *Linear independence of characters*, expository notes, PDF of 5 April 2026,
   <https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf>, §5, Theorem 5.1, p. 9, and the first part of
   its proof (the roots $\zeta_n^i \sqrt[n]{a}$, the Galois property, and the embedding $\chi_a$ of the Galois group into
   $\mu_n$, so that the group is cyclic of order dividing $n$).
