@@ -17,7 +17,7 @@ $$
 
 - [Center of the special linear group](special-linear-center.md)
 - [A finite subgroup of the units of an integral domain is cyclic](../../../group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md)
-- [Cyclic groups](../../../group-basics/cyclic-groups/README.md)
+- [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../../group-basics/lagrange-theorem.md)
 
 ## Sources
