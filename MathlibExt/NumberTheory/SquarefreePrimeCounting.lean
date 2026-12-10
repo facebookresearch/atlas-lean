@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 
 ## References
 
-* J. Kun, [*There Are Infinitely Many Primes (Erdős)*](https://www.jeremykun.com/2012/11/10/there-are-infinitely-many-primes-erdos/),
+* J. Kun, [*There are Infinitely Many Primes (Erdős)*](https://www.jeremykun.com/2012/11/10/there-are-infinitely-many-primes-erdos/),
   Solution, displayed counting inequality and following paragraph.
 -/
 
@@ -30,9 +30,9 @@ open Finset
 /-- **Prime-counting bound from squarefree parts.** For every nonnegative integer $x$,
 $x\le\lfloor\sqrt x\rfloor 2^{\pi(x)}$, where $\pi(x)$ counts primes at most $x$.
 
-Source: J. Kun, [*There Are Infinitely Many Primes
+Source: J. Kun, [*There are Infinitely Many Primes
 (Erdős)*](https://www.jeremykun.com/2012/11/10/there-are-infinitely-many-primes-erdos/), Solution,
-displayed counting inequality; the version with $\lfloor\sqrt x\rfloor$ is derived here. -/
+displayed counting inequality; the version with the floor of the square root is derived here. -/
 public theorem le_sqrt_mul_two_pow_primeCounting (x : ℕ) : x ≤ x.sqrt * 2^x.primeCounting := by
   classical
   let f (z : ℕ × Finset ℕ) := z.1^2 * ∏ p ∈ z.2, p
@@ -51,9 +51,9 @@ public theorem le_sqrt_mul_two_pow_primeCounting (x : ℕ) : x ≤ x.sqrt * 2^x.
   simpa using card_le_card_of_surjOn f H
 
 /-- **Logarithmic lower bound for prime counting.** At every positive integer $x$ one has
-$\pi(x)\ge\frac12\log_2 x$, with primes at the upper endpoint included.
+$\pi(x)\ge\frac12\log_2 x$, where $\pi(x)$ is the number of primes at most $x$.
 
-Source: J. Kun, [*There Are Infinitely Many Primes (Erdős)*](https://www.jeremykun.com/2012/11/10/there-are-infinitely-many-primes-erdos/),
+Source: J. Kun, [*There are Infinitely Many Primes (Erdős)*](https://www.jeremykun.com/2012/11/10/there-are-infinitely-many-primes-erdos/),
 Solution, paragraph after the displayed squarefree-part bound; the base-two form is derived here. -/
 public theorem half_logb_two_le_primeCounting {x : ℕ} (hx : 0 < x) :
     Real.logb 2 x / 2 ≤ x.primeCounting := by
