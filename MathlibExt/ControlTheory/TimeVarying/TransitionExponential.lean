@@ -391,8 +391,7 @@ for the identity matrix and $\exp$ for the matrix exponential, and integrate mat
 Source: E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
 2nd ed., Springer, 1998, Appendix C.4, pp. 487–488: the fundamental solution $\Phi(\tau, \sigma)$
 of $\dot X = A(t)X$, $X(\sigma) = I$ (C.24), and Lemma/Exercise C.4.1(b) and (e), the composition
-rule and $\Phi(\tau, \sigma) = e^{(\tau - \sigma)A}$ for constant $A$. The source does not state the
-commuting criterion or the two examples; they are derived here. -/
+rule and $\Phi(\tau, \sigma) = e^{(\tau - \sigma)A}$ for constant $A$. -/
 theorem stateTransition_exp_integral_commuting_and_counterexamples :
     (∀ (n : ℕ) (A Φ : ℝ → Matrix (Fin n) (Fin n) ℝ) (σ t : ℝ), Continuous A → σ ≤ t →
         Φ σ = 1 → (∀ u, HasDerivAt Φ (A u * Φ u) u) →
