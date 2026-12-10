@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Graph/EdmondsKarp.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5349b16b4324ce60077ceb04312f98721c0411dce939768765bf5e7fa8ed6db7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proof refactor — factor out strict flow increase of one augmenting step (quality pass); no statement or docstring changes.", "upstream_sha256": "0feba61be21c9393e4d1175e6ee556e9a710088a5de443bb6b97ab3489d1b78b"}
+  ]
+}
