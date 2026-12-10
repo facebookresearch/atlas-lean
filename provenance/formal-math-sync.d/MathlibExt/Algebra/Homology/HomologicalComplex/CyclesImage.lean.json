@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/HomologicalComplex/CyclesImage.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d82e080f386d4c8f6f0759648d445b30d11985f6350bed0b934eb3ffcf272873", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proof refactor — reuse kernel and image inclusion lemmas in CyclesImage (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "80ec78dfbc84a70105d80ba60bed62e5539eca21c615e3ac6b7887afaf6e802f"}
+  ]
+}
