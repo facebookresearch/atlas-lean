@@ -3,7 +3,8 @@
 Geometric filtrations and stability theorems for one-parameter persistent homology: the nerve theorem, persistent nerve lemma, ambient Čech and higher-dimensional alpha filtrations, the isometry theorem, sublevel-set, Gromov–Hausdorff, and Wasserstein stability.
 
 - [Ambient Čech complex of a point set in Euclidean space](ambient-cech-complex.md)
-- [Nerve theorem for good covers](nerve-theorem.md)
+- [Nerve theorem for open good covers](nerve-theorem-for-open-good-covers.md)
+- [Nerve theorem for compact convex covers in R^d](nerve-theorem-for-compact-convex-covers-in-r-d.md)
 - [Persistent nerve lemma](persistent-nerve-lemma.md)
 - [Alpha complex and alpha filtration in Euclidean space](higher-dimensional-alpha-filtration.md)
 - [Homotopy equivalence of ambient Čech and alpha filtrations](cech-alpha-homotopy-equivalence.md)
