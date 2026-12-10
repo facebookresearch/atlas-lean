@@ -2,8 +2,8 @@
 
 A profile names the task source, the checks the harness runs before it pushes,
 the pull-request conventions and the review bot to follow. It is read from
-``--profile FILE``, else from ``.autoform/work.toml`` as the base branch's tip
-has it (never the checkout's working tree), and otherwise the generic defaults
+``--profile FILE``, else from ``.agents/worker/work.toml`` as the base branch's
+tip has it (never the checkout's working tree), and otherwise the generic defaults
 apply. ``reference/work-loop.md`` documents every key.
 """
 
@@ -18,7 +18,7 @@ import tomli
 from .gitops import GitError, export_tree
 
 PROFILE_SCHEMA = "autoform-work-profile/v1"
-PROJECT_PROFILE = Path(".autoform") / "work.toml"
+PROJECT_PROFILE = Path(".agents") / "worker" / "work.toml"
 _PHASES = ("statement", "proof")
 _SECTIONS: dict[str, frozenset[str]] = {
     "tasks": frozenset({"command", "tasks_option", "source", "taken_module", "phases", "claims_repo", "claim_issues"}),

@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # Run AutoformBot's worker loop (`autoform work`) on this checkout, with the engine in autoform/ as upstream main
-# has it, and the profile .autoform/work.toml:
+# has it, and the profile .agents/worker/work.toml (the engine reads it as the base branch has it):
 #
 #   scripts/worker doctor                  check gh, git, the agents, Lean, the profile and your fork
 #   scripts/worker                         what each job would do now, then the loop's status (reads only)

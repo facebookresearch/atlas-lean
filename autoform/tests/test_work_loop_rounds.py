@@ -1441,10 +1441,10 @@ def test_without_profile_the_base_branch_s_profile_runs_never_the_working_tree_s
         code = f"import json, pathlib; pathlib.Path('{picked}').open('a').write('{which};'); print(json.dumps([]))"
         return f'schema = "autoform-work-profile/v1"\n[tasks]\ncommand = ["python3", "-c", "{code}"]\n'
 
-    seed_main(world, {".autoform/work.toml": profile("base")})
+    seed_main(world, {".agents/worker/work.toml": profile("base")})
     git(world["checkout"], "fetch", "-q", "origin")
-    (world["checkout"] / ".autoform").mkdir(exist_ok=True)
-    (world["checkout"] / ".autoform" / "work.toml").write_text(profile("working tree"))
+    (world["checkout"] / ".agents" / "worker").mkdir(parents=True, exist_ok=True)
+    (world["checkout"] / ".agents" / "worker" / "work.toml").write_text(profile("working tree"))
     run_loop(world, "--only", "author", profile=False)
     assert picked.read_text() == "base;"
 

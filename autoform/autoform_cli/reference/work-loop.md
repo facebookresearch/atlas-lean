@@ -313,8 +313,8 @@ runs with their cost, pushes, rounds, stops), `prs/<number>.json`,
 ## Profiles
 
 A profile, `autoform-work-profile/v1` TOML, says what the loop knows about a
-project. The first found is used: `--profile FILE`, `.autoform/work.toml` as
-the base branch's tip has it (never the working tree's), else the defaults.
+project. The first found is used: `--profile FILE`, `.agents/worker/work.toml`
+as the base branch's tip has it (never the working tree's), else the defaults.
 Every key is optional:
 
 - `[tasks]`: `command`, run from the base checkout, printing the tasks as
