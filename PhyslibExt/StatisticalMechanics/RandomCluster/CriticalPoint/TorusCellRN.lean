@@ -314,30 +314,15 @@ lemma torusAmbientProbability_selfDual_ratio_values
       torusAmbientProbability L (selfDualPoint q) q
         (torusCellDualAmbientConfig L omega)
     ratio = q⁻¹ ∨ ratio = 1 ∨ ratio = q := by
-  obtain ⟨hp, hp1⟩ := selfDualPoint_mem_Ioo hq
-  rw [torusAmbientProbability_ratio_eq_weight_ratio L omega hp hp1 hq]
-  have hrel := torusAmbientFKWeight_selfDual_relation L omega hq
-  have hqne : q ≠ 0 := ne_of_gt hq
-  have hWD : torusAmbientFKWeight L (selfDualPoint q) q
-      (torusCellDualAmbientConfig L omega) ≠ 0 :=
-    ne_of_gt (torusAmbientFKWeight_pos L _ hp hp1 hq)
+  dsimp only
+  rw [torusAmbientProbability_selfDual_ratio_eq_zpow L omega hq]
   rcases torusAmbientDefect_classified L omega with hd | hd | hd
   · left
-    rw [hd, zpow_zero, mul_one] at hrel
-    field_simp [hqne, hWD]
-    simpa [mul_comm] using hrel
+    rw [hd, zero_sub, zpow_neg_one]
   · right; left
-    rw [hd, zpow_one] at hrel
-    have hw := mul_right_cancel₀ hqne hrel
-    rw [hw, div_self hWD]
+    rw [hd, sub_self, zpow_zero]
   · right; right
-    rw [hd, zpow_two] at hrel
-    have hw : torusAmbientFKWeight L (selfDualPoint q) q omega =
-        torusAmbientFKWeight L (selfDualPoint q) q
-          (torusCellDualAmbientConfig L omega) * q := by
-      apply mul_right_cancel₀ hqne
-      simpa [mul_assoc] using hrel
-    rw [hw, mul_div_cancel_left₀ _ hWD]
+    rw [hd, show (2 : ℤ) - 1 = 1 by norm_num, zpow_one]
 
 /-- For `L > 2`, `q ≥ 1` and a torus configuration `ω`, the ratio of the random-cluster
   probabilities of `ω` and of its cell dual at the self-dual point,

@@ -21,11 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import WantedExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGWanted
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.IndependentSetBZeroCPGDefs
 
 @[expose] public section
 
@@ -38,11 +34,10 @@ INSTANCE: a `B₀-CPG` graph `G = (V, E)`, and a positive integer `K ≤ |V|`.
 QUESTION: does `G` contain an independent set of size `K` or more, that is, a subset `V' ⊆ V`
 with `|V'| ≥ K` such that no two vertices of `V'` are joined by an edge in `E`?
 
-This is INDEPENDENT SET ([GT20]) restricted to the class `B₀-CPG` (ISGCI `gc_1337`): contact
-graphs of pairwise interiorly disjoint horizontal or vertical segments on a grid, two vertices
-being adjacent exactly when their segments touch. The class is
-`PartitionIntoCliquesBZeroCPG.IsBZeroCPG` from
-`WantedExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGWanted` (see that module for the
+This is INDEPENDENT SET ([GT20]) restricted to the class `B₀-CPG` (ISGCI `gc_1337`): contact graphs
+of pairwise interiorly disjoint horizontal or vertical segments on a grid, two vertices being
+adjacent exactly when their segments touch. The class is `PartitionIntoCliquesBZeroCPG.IsBZeroCPG`
+from `CSLibExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGDefs` (see that module for the
 segment encoding and the test for common interior points); the segment model is not part of the
 input.
 
@@ -77,32 +72,6 @@ NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardnes
 reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
 NP-completeness.
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev IndependentSetBZeroCPGInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : IndependentSetBZeroCPGInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`, the graph
-is a `B₀-CPG` graph, and `0 < K ≤ |V|`. -/
-def WellFormed (i : IndependentSetBZeroCPGInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    PartitionIntoCliquesBZeroCPG.IsBZeroCPG (Graph i) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-/-- Some set of at least `K` vertices contains no two adjacent vertices. -/
-def IndependentSetBZeroCPGFeasible (i : IndependentSetBZeroCPGInstance) : Prop :=
-  ∃ s : Finset (Fin i.1), i.2.2 ≤ s.card ∧ (Graph i).IsIndepSet (s : Set (Fin i.1))
-
-open Classical in
-/-- INDEPENDENT SET on B₀-CPG graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetBZeroCPGDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IndependentSetBZeroCPGInstance) x with
-  | some i => decide (WellFormed i ∧ IndependentSetBZeroCPGFeasible i)
-  | none => false
 
 /-- **INDEPENDENT SET on B₀-CPG graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

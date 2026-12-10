@@ -110,15 +110,7 @@ theorem Module.End.finite_nonzero_hasEigenvalue_of_finiteDimensional_range
     ({μ | Module.End.HasEigenvalue T μ ∧ μ ≠ 0} : Set 𝕜).Finite := by
   have : FiniteDimensional 𝕜 (LinearMap.range T) := hF
   obtain ⟨xs, hli, hmem, _⟩ := Module.End.exists_linearIndependent_eigenvectors (T := T)
-  have hli_w : LinearIndependent 𝕜
-      (fun μ : {μ // Module.End.HasEigenvalue T μ ∧ μ ≠ 0} ↦
-        (⟨xs μ, hmem μ⟩ : LinearMap.range T)) := by
-    apply LinearIndependent.of_comp (LinearMap.range T).subtype
-    rw [show (LinearMap.range T).subtype ∘
-        (fun μ : {μ // Module.End.HasEigenvalue T μ ∧ μ ≠ 0} ↦
-          (⟨xs μ, hmem μ⟩ : LinearMap.range T)) =
-        xs from rfl]
-    exact hli
+  have hli_w := hli.codRestrict (LinearMap.range T) hmem
   have hcard : Cardinal.mk {μ // Module.End.HasEigenvalue T μ ∧ μ ≠ 0} <
       Cardinal.aleph0 :=
     hli_w.lt_aleph0_of_finite
@@ -138,15 +130,7 @@ theorem Module.End.ncard_nonzero_hasEigenvalue_le_finrank_range
   have hFintypeSub : Fintype {μ // Module.End.HasEigenvalue T μ ∧ μ ≠ 0} :=
     Fintype.ofFinite _
   obtain ⟨xs, hli, hmem, _⟩ := Module.End.exists_linearIndependent_eigenvectors (T := T)
-  have hli_w : LinearIndependent 𝕜
-      (fun μ : {μ // Module.End.HasEigenvalue T μ ∧ μ ≠ 0} ↦
-        (⟨xs μ, hmem μ⟩ : LinearMap.range T)) := by
-    apply LinearIndependent.of_comp (LinearMap.range T).subtype
-    rw [show (LinearMap.range T).subtype ∘
-        (fun μ : {μ // Module.End.HasEigenvalue T μ ∧ μ ≠ 0} ↦
-          (⟨xs μ, hmem μ⟩ : LinearMap.range T)) =
-        xs from rfl]
-    exact hli
+  have hli_w := hli.codRestrict (LinearMap.range T) hmem
   calc ({μ | Module.End.HasEigenvalue T μ ∧ μ ≠ 0} : Set 𝕜).ncard
       = Fintype.card {μ // Module.End.HasEigenvalue T μ ∧ μ ≠ 0} :=
         (@Set.fintypeCard_eq_ncard 𝕜 {μ | Module.End.HasEigenvalue T μ ∧ μ ≠ 0} hFintypeSub).symm
@@ -222,17 +206,8 @@ theorem finite_spectrum_of_finiteDimensional_range
   have hfin := Module.End.finite_nonzero_hasEigenvalue_of_finiteDimensional_range
     (T := (T : E →ₗ[𝕜] E)) hF
   have hsub := spectrum_subset_insert_zero_hasEigenvalue (T := T) hF
-  have hsub' : spectrum 𝕜 T ⊆
-      insert 0 {μ | Module.End.HasEigenvalue (T : E →ₗ[𝕜] E) μ ∧ μ ≠ 0} := by
-    intro μ hμ
-    have hμ' := hsub hμ
-    rw [Set.mem_insert_iff] at hμ' ⊢
-    rcases hμ' with h | h
-    · exact Or.inl h
-    · by_cases hμ0 : μ = 0
-      · exact Or.inl hμ0
-      · exact Or.inr ⟨h, hμ0⟩
-  exact (hfin.insert 0).subset hsub'
+  rw [← Set.insert_sdiff_singleton] at hsub
+  exact (hfin.insert 0).subset hsub
 
 /-- The spectrum of a finite-rank operator has at most
 `finrank (range T) + 1` points. -/
@@ -243,16 +218,8 @@ theorem ncard_spectrum_le_finrank_range_add_one
       {μ | Module.End.HasEigenvalue (T : E →ₗ[𝕜] E) μ ∧ μ ≠ 0} : Set 𝕜).Finite :=
     (Module.End.finite_nonzero_hasEigenvalue_of_finiteDimensional_range
       (T := (T : E →ₗ[𝕜] E)) hF).insert 0
-  have hsub : spectrum 𝕜 T ⊆
-      insert 0 {μ | Module.End.HasEigenvalue (T : E →ₗ[𝕜] E) μ ∧ μ ≠ 0} := by
-    intro μ hμ
-    have hμ' := (spectrum_subset_insert_zero_hasEigenvalue (T := T) hF) hμ
-    rw [Set.mem_insert_iff] at hμ' ⊢
-    rcases hμ' with h | h
-    · exact Or.inl h
-    · by_cases hμ0 : μ = 0
-      · exact Or.inl hμ0
-      · exact Or.inr ⟨h, hμ0⟩
+  have hsub := spectrum_subset_insert_zero_hasEigenvalue (T := T) hF
+  rw [← Set.insert_sdiff_singleton] at hsub
   calc (spectrum 𝕜 T).ncard
       ≤ (insert 0 {μ | Module.End.HasEigenvalue (T : E →ₗ[𝕜] E) μ ∧ μ ≠ 0}).ncard :=
         Set.ncard_le_ncard hsub hfinIns

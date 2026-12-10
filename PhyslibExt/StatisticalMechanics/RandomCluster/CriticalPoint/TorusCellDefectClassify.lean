@@ -253,6 +253,22 @@ lemma torusCellCutDualGraph_le_dualCutGraph
       have hs := hclosed hopen
       simp [torusCellEdgeStraddles_mk, hs] at hcut
 
+/-- For `L > 2`, if `s(f, g)` is the dual of the torus edge `s(p, q)`, then `f` and `g`
+are adjacent in the torus graph and `s(p, q)` is the primal edge of `s(f, g)`. -/
+private lemma torusCellDualOfPrimalEdge_adj_and_primal
+    (L : ℕ) [Fact (2 < L)] {p q f g : ZMod L × ZMod L}
+    (hpq : (onsTorusGraph L).Adj p q)
+    (hdual : torusCellDualOfPrimalEdge L s(p, q) = s(f, g)) :
+    (onsTorusGraph L).Adj f g ∧ torusCellPrimalOfDualEdge L s(f, g) = s(p, q) := by
+  have hePrimal : s(p, q) ∈ (onsTorusGraph L).edgeFinset := by
+    simpa only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] using hpq
+  refine ⟨?_, ?_⟩
+  · rw [← SimpleGraph.mem_edgeSet, ← SimpleGraph.mem_edgeFinset, ← hdual,
+      torusCellDualOfPrimalEdge_of_mem L hePrimal]
+    exact (torusCellCrossing L ⟨s(p, q), hePrimal⟩).2
+  · rw [← hdual]
+    exact torusCellPrimalOfDualOfPrimalEdge L hePrimal
+
 lemma torusCellDualCutGraph_crossed_reachable_of_primal_not_reachable
     (L : ℕ) [Fact (2 < L)]
     (G : SimpleGraph (ZMod L × ZMod L)) {p q f g : ZMod L × ZMod L}
@@ -270,21 +286,13 @@ lemma torusCellDualCutGraph_crossed_reachable_of_primal_not_reachable
       fun h => h.trans huv.symm.reachable⟩
   have hle : B ≤ torusCellDualCutGraph L G :=
     torusCellCutDualGraph_le_dualCutGraph L G S hclosed
-  have hePrimal : s(p, q) ∈ (onsTorusGraph L).edgeFinset := by
-    simpa only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] using hpq
-  have heDual : s(f, g) ∈ (onsTorusGraph L).edgeFinset := by
-    rw [← hdual, torusCellDualOfPrimalEdge_of_mem L hePrimal]
-    exact (torusCellCrossing L ⟨s(p, q), hePrimal⟩).2
-  have hprimal : torusCellPrimalOfDualEdge L s(f, g) = s(p, q) := by
-    rw [← hdual]
-    exact torusCellPrimalOfDualOfPrimalEdge L hePrimal
+  obtain ⟨hfg, hprimal⟩ := torusCellDualOfPrimalEdge_adj_and_primal L hpq hdual
   have hpS : p ∈ S := SimpleGraph.Reachable.refl p
   have hqS : q ∉ S := hmerge
   have hBadj : B.Adj f g := by
-    refine ⟨?_, ?_⟩
-    · simpa only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] using heDual
-    · rw [hprimal, torusCellEdgeStraddles_mk]
-      exact iff_of_true hpS hqS
+    refine ⟨hfg, ?_⟩
+    rw [hprimal, torusCellEdgeStraddles_mk]
+    exact iff_of_true hpS hqS
   have hEven : ∀ z, Even (B.degree z) :=
     torusCellCutDualGraph_degree_even L S
   obtain ⟨u, c, hcyc, hedge⟩ :=
@@ -333,26 +341,14 @@ lemma torusCellFaceCount_sup_edge_of_not_reachable
   generalize hed : ed = e
   induction e using Sym2.inductionOn with
   | _ f g =>
-      have hePrimal : s(p, q) ∈ (onsTorusGraph L).edgeFinset := by
-        simpa only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] using hpq
-      have heDual : s(f, g) ∈ (onsTorusGraph L).edgeFinset := by
-        rw [← hed]
-        simp only [ed]
-        rw [torusCellDualOfPrimalEdge_of_mem L hePrimal]
-        exact (torusCellCrossing L ⟨s(p, q), hePrimal⟩).2
-      have hprimal : torusCellPrimalOfDualEdge L s(f, g) = s(p, q) := by
-        rw [← hed]
-        simp only [ed]
-        exact torusCellPrimalOfDualOfPrimalEdge L hePrimal
+      obtain ⟨hfg, hprimal⟩ := torusCellDualOfPrimalEdge_adj_and_primal L hpq hed
       have heD : D.Adj f g := by
-        refine ⟨?_, ?_⟩
-        · simpa only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] using heDual
-        · rw [hprimal, SimpleGraph.mem_edgeSet]
-          exact fun hadj => hmerge hadj.reachable
-      have hr : (D.deleteEdges {s(f, g)}).Reachable f g := by
-        apply torusCellDualCutGraph_crossed_reachable_of_primal_not_reachable
-          L G hpq hmerge
-        simpa only [ed] using hed
+        refine ⟨hfg, ?_⟩
+        rw [hprimal, SimpleGraph.mem_edgeSet]
+        exact fun hadj => hmerge hadj.reachable
+      have hr : (D.deleteEdges {s(f, g)}).Reachable f g :=
+        torusCellDualCutGraph_crossed_reachable_of_primal_not_reachable
+          L G hpq hmerge hed
       have hcard := ecc_deleteEdge_card_nonbridge D heD hr
       unfold torusCellFaceCount
       rw [torusCellDualCutGraph_sup_edge L G hpq]

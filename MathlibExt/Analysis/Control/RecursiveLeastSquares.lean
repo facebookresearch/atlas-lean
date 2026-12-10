@@ -96,16 +96,20 @@ private theorem vecMulVec_mul_mul_vecMulVec (φ : n → ℝ) (P : Matrix n n ℝ
   simp [vecMulVec_apply, Matrix.smul_apply, Pi.smul_apply]
   ring
 
+/-- **The RLS denominator is positive.** If `R P = 1` with `R` positive definite, then
+`0 < 1 + φᵀ P φ` for every `φ`. -/
+private theorem one_add_rls_gain_pos {R P : Matrix n n ℝ} (hR : R.PosDef) (hRP : R * P = 1)
+    (φ : n → ℝ) : 0 < 1 + φ ⬝ᵥ (P *ᵥ φ) := by
+  rw [(inv_eq_right_inv hRP).symm]
+  exact add_pos_of_pos_of_nonneg one_pos (hR.inv.posSemidef.dotProduct_mulVec_nonneg φ)
+
 /-- **RLS step and the matrix inversion lemma.** If `R P = 1` with `R` positive definite, then
 after one step the new matrix is the inverse of `R + φ φᵀ`. -/
 private theorem rlsStep_snd_mul {R P : Matrix n n ℝ} (hR : R.PosDef) (hRP : R * P = 1)
     (φ : n → ℝ) (y : ℝ) (θ : n → ℝ) :
     (R + vecMulVec φ φ) * (rlsStep φ y (θ, P)).2 = 1 := by
-  have hP : P = R⁻¹ := (inv_eq_right_inv hRP).symm
-  have hq : 0 ≤ φ ⬝ᵥ (P *ᵥ φ) := by
-    rw [hP]; exact hR.inv.posSemidef.dotProduct_mulVec_nonneg φ
+  have hs := (one_add_rls_gain_pos hR hRP φ).ne'
   set q := φ ⬝ᵥ (P *ᵥ φ)
-  have hs : (1 + q) ≠ 0 := by positivity
   have key := vecMulVec_mul_mul_vecMulVec φ P
   simp only [rlsStep]
   have e1 : vecMulVec φ φ * (P * vecMulVec φ φ * P) = q • (vecMulVec φ φ * P) := by
@@ -125,10 +129,7 @@ private theorem vecMulVec_self_mulVec (φ x : n → ℝ) : vecMulVec φ φ *ᵥ 
 private theorem rlsStep_fst_mulVec {R P : Matrix n n ℝ} (hR : R.PosDef) (hRP : R * P = 1)
     (φ : n → ℝ) (y : ℝ) (θ : n → ℝ) :
     (R + vecMulVec φ φ) *ᵥ (rlsStep φ y (θ, P)).1 = R *ᵥ θ + y • φ := by
-  have hP : P = R⁻¹ := (inv_eq_right_inv hRP).symm
-  have hq : 0 ≤ φ ⬝ᵥ (P *ᵥ φ) := by
-    rw [hP]; exact hR.inv.posSemidef.dotProduct_mulVec_nonneg φ
-  have hs : (1 + φ ⬝ᵥ (P *ᵥ φ)) ≠ 0 := by positivity
+  have hs := (one_add_rls_gain_pos hR hRP φ).ne'
   have hRPφ : R *ᵥ (P *ᵥ φ) = φ := by rw [mulVec_mulVec, hRP, one_mulVec]
   simp only [rlsStep]
   rw [add_mulVec, mulVec_add, mulVec_add, mulVec_smul, mulVec_smul, hRPφ, vecMulVec_self_mulVec,
@@ -287,18 +288,14 @@ theorem sum_rls_gain_le_log_det {P₀ : Matrix n n ℝ} (hP₀ : P₀.PosDef) (�
     have hdetpos : 0 < (rlsInformation P₀ φ t).det := hR.det_pos
     have hP : (rls φ y θ₀ P₀ t).2 = (rlsInformation P₀ φ t)⁻¹ := rls_snd_eq_inv hP₀ φ y θ₀ t
     set q := φ t ⬝ᵥ ((rls φ y θ₀ P₀ t).2 *ᵥ φ t) with hq_def
-    have hq : 0 ≤ q := by
-      rw [hq_def, hP]; exact hR.inv.posSemidef.dotProduct_mulVec_nonneg (φ t)
+    have h1 : 0 < 1 + q := one_add_rls_gain_pos hR (rls_invariants hP₀ φ y θ₀ t).1 (φ t)
     have hdet : (rlsInformation P₀ φ (t + 1)).det = (rlsInformation P₀ φ t).det * (1 + q) := by
       rw [rlsInformation_succ, Matrix.det_add_vecMulVec_of_isUnit_det _ _ _ hdetpos.ne'.isUnit,
         hq_def, hP]
-    have hlog : q / (1 + q) ≤ Real.log (1 + q) := by
-      have h1 : 0 < 1 + q := by linarith
-      have h := Real.log_le_sub_one_of_pos (inv_pos.mpr h1)
-      rw [Real.log_inv] at h
-      have : (1 + q)⁻¹ - 1 = -(q / (1 + q)) := by field_simp; ring
-      linarith
-    rw [hdet, Real.log_mul hdetpos.ne' (by positivity)]
+    have hlog := Real.one_sub_inv_le_log_of_pos h1
+    have heq : 1 - (1 + q)⁻¹ = q / (1 + q) := by field_simp [h1.ne']; ring
+    rw [heq] at hlog
+    rw [hdet, Real.log_mul hdetpos.ne' h1.ne']
     linarith
 
 end MathlibExt.Analysis.Control.RecursiveLeastSquares
