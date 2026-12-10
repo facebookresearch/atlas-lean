@@ -41,28 +41,30 @@ level `N^R(a) < 1` at which the marginal product of labor equals the wage: jobs 
 
 ## Main results
 
+* `Environment.beveridge_increases_from_zero_to_one`: the Beveridge curve increases continuously
+  from `0` to `1`.
+* `Environment.kappa_mem`: `κ ∈ (0, 1)`.
 * `Environment.rationing_limit`: in the rationing model, employment tends to `N^R(a)` as the
   recruiting cost tends to `0`.
 
 The other declarations are helpers, each with a `--` comment: the vacancy-filling probability
 `Environment.vacancyFilling`, the factor `Environment.kappa`, the parameter ranges
 `Model.Admissible`, the frictionless employment and threshold `rationingEmployment` and
-`rationingThreshold`, and their properties: the Beveridge curve increases continuously from `0`
-to `1` (`Environment.strictMonoOn_beveridge`, `Environment.continuousOn_beveridge`,
-`Environment.tendsto_beveridge_zero`, `Environment.tendsto_beveridge_atTop`), and
-`κ ∈ (0, 1)` (`Environment.kappa_mem`), with `Environment.strictMonoOn_f`, `Environment.f_pos`,
+`rationingThreshold`, and the properties `Environment.strictMonoOn_beveridge`,
+`Environment.continuousOn_beveridge`, `Environment.tendsto_beveridge_zero`,
+`Environment.tendsto_beveridge_atTop`, `Environment.strictMonoOn_f`, `Environment.f_pos`,
 `Environment.f_lt_one` and `Environment.beveridge_mem`.
 
 ## Implementation notes
 
 The equilibrium conditions are stated for tightness `θ` and employment `N` directly, with the
-parameter ranges of each model and `a > 0`, `c > 0` part of the conditions. Equilibria are not
-assumed unique: an `EquilibriumPath` chooses one for every recruiting cost `c > 0`, and the
-limit theorem holds for every choice with positive tightness. In the rationing model, employment
-stays below `N^R(a)` because the recruiting expense is positive. For small `c`, employment below
-`N^R(a) - ε` would keep tightness below a bound and the vacancy-filling probability above a
-positive bound, and the recruiting expense, of order `c`, could not cover the gap between the
-marginal product and the wage.
+parameter ranges of each model and `a > 0`, `c > 0`, `θ > 0` part of the conditions; the Beveridge
+curve and `q` are defined for `θ > 0`. Equilibria are not assumed unique: an `EquilibriumPath`
+chooses one for every recruiting cost `c > 0`, and the limit theorem holds for every choice. In the
+rationing model, employment stays below `N^R(a)` because the recruiting expense is positive. For
+small `c`, employment below `N^R(a) - ε` would keep tightness below a bound and the vacancy-filling
+probability above a positive bound, and the recruiting expense, of order `c`, could not cover the
+gap between the marginal product and the wage.
 
 ## References
 
@@ -77,18 +79,19 @@ open Filter Topology Set
 
 namespace MathlibExt.Economics.JobRationing
 
-/-- A unit labor force is matched to firms by a constant-returns matching function. At tightness
-$\theta$ the job-finding probability is $f(\theta)$ and the vacancy-filling probability is
-$q(\theta) = f(\theta)/\theta$, where $f$ is continuously differentiable on $[0, \infty)$ with
-$f' > 0$, $f(0) = 0$ and $f(\theta) \to 1$ as $\theta \to \infty$, and $q$ is continuously
-differentiable, positive and nonincreasing on $(0, \infty)$. Jobs are destroyed with
-probability $s \in (0, 1)$ each period, and the discount factor is $\delta \in (0, 1)$.
+/-- A unit labor force is matched to firms by a constant-returns matching function, which stands
+here through the probabilities it gives: at tightness $\theta$, the job-finding probability is
+$f(\theta)$ and the vacancy-filling probability is $q(\theta) = f(\theta)/\theta$, where $f$ is
+continuously differentiable on $[0, \infty)$ with $f' > 0$, $f(0) = 0$ and $f(\theta) \to 1$ as
+$\theta \to \infty$, and $q$ is continuously differentiable, positive and nonincreasing on
+$(0, \infty)$. Jobs are destroyed with probability $s \in (0, 1)$ each period, and the discount
+factor is $\delta \in (0, 1)$.
 
-Source: P. Michaillat, "Do Matching Frictions Explain Unemployment? Not in Bad Times", *American
-Economic Review* 102(4) (2012), 1721–1750, read as posted on the author's site: Section I and
-Section I.A. The source assumes a matching function differentiable and increasing in both
-arguments and bounded by the number of job seekers and of vacancies; the regularity of $f$ and $q$
-stated here is that of the page. -/
+Source: introduced here, for the labor market of P. Michaillat, "Do Matching Frictions Explain
+Unemployment? Not in Bad Times", *American Economic Review* 102(4) (2012), 1721–1750, read as
+posted on the author's site: Section I.A, which is stated there for a constant-returns matching
+function $h(u, v)$, differentiable and increasing in both arguments with
+$h(u, v) \le \min(u, v)$, with $f(\theta) = h(1, \theta)$ and $q(\theta) = h(1/\theta, 1)$. -/
 structure Environment where
   /-- The job-finding probability as a function of tightness. -/
   f : ℝ → ℝ
@@ -142,7 +145,7 @@ output $a N^\alpha$ and the rigid wage $w_0 a^\gamma$.
 
 Source: P. Michaillat, "Do Matching Frictions Explain Unemployment? Not in Bad Times", *American
 Economic Review* 102(4) (2012), 1721–1750, read as posted on the author's site: Section II,
-Assumptions 1–5. -/
+Assumptions 1–5, and Section III, the model with diminishing returns and a rigid wage. -/
 inductive Model where
   /-- MP, with worker share `β`. -/
   | mp (β : ℝ)
@@ -169,8 +172,8 @@ variable (E : Environment)
 job-finding probability $f$, vacancy-filling probability $q(\theta) = f(\theta)/\theta$,
 job-destruction probability $s$ and discount factor $\delta$, write
 $\kappa = 1 - \delta (1 - s)$. A vacancy costs $c\, a$ per period, where $a > 0$ is technology and
-$c > 0$ the recruiting cost. Tightness $\theta$ and employment $N$ form a static equilibrium of a
-model when the model's parameters are in range, employment lies on the Beveridge curve
+$c > 0$ the recruiting cost. Tightness $\theta > 0$ and employment $N$ form a static equilibrium
+of a model when the model's parameters are in range, employment lies on the Beveridge curve
 $N = 1/\bigl((1 - s) + s/f(\theta)\bigr)$, and the firms' first-order condition holds:
 - in MP (worker share $\beta \in (0, 1)$):
   $1 - \beta = c \bigl( \kappa/q(\theta) + \delta (1 - s)\, \beta\, \theta \bigr)$;
@@ -188,7 +191,7 @@ Section II, Assumptions 1–5 and the equilibrium conditions (10), (12) and (13)
 condition (14). The source derives the static conditions from the first-order condition (7),
 normalizing by technology. -/
 def IsEquilibrium (m : Model) (a c θ N : ℝ) : Prop :=
-  m.Admissible ∧ 0 < a ∧ 0 < c ∧ N = E.beveridge θ ∧
+  m.Admissible ∧ 0 < a ∧ 0 < c ∧ 0 < θ ∧ N = E.beveridge θ ∧
     match m with
     | .mp β =>
         1 - β = c * (E.kappa / E.vacancyFilling θ + E.δ * (1 - E.s) * β * θ)
@@ -200,7 +203,12 @@ def IsEquilibrium (m : Model) (a c θ N : ℝ) : Prop :=
         α * N ^ (α - 1) - w₀ * a ^ (γ - 1) = c * E.kappa / E.vacancyFilling θ
 
 /-- An equilibrium path of a model at technology $a$: a choice, for every recruiting cost
-$c > 0$, of an equilibrium tightness $\theta(c)$ and employment $N(c)$. -/
+$c > 0$, of an equilibrium tightness $\theta(c)$ and employment $N(c)$.
+
+Source: introduced here, for the equilibria of P. Michaillat, "Do Matching Frictions Explain
+Unemployment? Not in Bad Times", *American Economic Review* 102(4) (2012), 1721–1750, read as
+posted on the author's site: Section III.A, which is stated there for the equilibrium employment
+$n(a, c)$ and tightness $\theta(a, c)$ that the equilibrium conditions define implicitly. -/
 structure EquilibriumPath (m : Model) (a : ℝ) where
   /-- The equilibrium tightness at recruiting cost `c`. -/
   θ : ℝ → ℝ
@@ -215,18 +223,20 @@ variable {E} {m : Model} {a : ℝ}
 the recruiting cost $c$ tends to $0$: some level $b < 1$ bounds employment $N(c)$ for every small
 enough $c > 0$.
 
-Source: P. Michaillat, "Do Matching Frictions Explain Unemployment? Not in Bad Times", *American
-Economic Review* 102(4) (2012), 1721–1750, read as posted on the author's site: Section III.A,
-the discussion of Proposition 4. -/
+Source: introduced here, for the job rationing of P. Michaillat, "Do Matching Frictions Explain
+Unemployment? Not in Bad Times", *American Economic Review* 102(4) (2012), 1721–1750, read as
+posted on the author's site: Section III.A, after Proposition 4, which is stated there as the
+limit of employment as $c \to 0$ being below $1$. -/
 def EquilibriumPath.IsRationed (P : E.EquilibriumPath m a) : Prop :=
   ∃ b < 1, ∀ᶠ c in 𝓝[>] (0 : ℝ), P.N c ≤ b
 
 /-- The rationing unemployment of an equilibrium path: the limit of unemployment $1 - N(c)$ as
 the recruiting cost $c$ tends to $0$.
 
-Source: P. Michaillat, "Do Matching Frictions Explain Unemployment? Not in Bad Times", *American
-Economic Review* 102(4) (2012), 1721–1750, read as posted on the author's site: Section III.A,
-Proposition 4 and (15). -/
+Source: introduced here, for the rationing unemployment of P. Michaillat, "Do Matching Frictions
+Explain Unemployment? Not in Bad Times", *American Economic Review* 102(4) (2012), 1721–1750, read
+as posted on the author's site: Section III.A, (15), which is defined there as one minus the
+frictionless employment $n^R(a)$ when $a < a^R$, and as $0$ when $a \ge a^R$. -/
 noncomputable def EquilibriumPath.rationingUnemployment (P : E.EquilibriumPath m a) : ℝ :=
   limUnder (𝓝[>] (0 : ℝ)) fun c => 1 - P.N c
 
@@ -268,7 +278,13 @@ theorem f_lt_one {θ : ℝ} (hθ : 0 ≤ θ) : E.f θ < 1 := by
       linarith) (le_max_right _ _)
   linarith
 
--- `κ ∈ (0, 1)`.
+/-- **The recruiting-expense factor lies in $(0, 1)$.** For a job-destruction probability
+$s \in (0, 1)$ and a discount factor $\delta \in (0, 1)$, the factor
+$\kappa = 1 - \delta (1 - s)$ satisfies $0 < \kappa < 1$.
+
+Source: derived here, for the factor $1 - (1 - s)\,\delta$ in condition (14) of P. Michaillat,
+"Do Matching Frictions Explain Unemployment? Not in Bad Times", *American Economic Review*
+102(4) (2012), 1721–1750, read as posted on the author's site: Section III.A. -/
 theorem kappa_mem : E.kappa ∈ Ioo (0 : ℝ) 1 := by
   obtain ⟨hs0, hs1⟩ := E.s_mem
   obtain ⟨hδ0, hδ1⟩ := E.δ_mem
@@ -347,6 +363,23 @@ theorem tendsto_beveridge_atTop : Tendsto E.beveridge atTop (𝓝 1) := by
   rw [div_one, sub_add_cancel, div_one] at h
   exact h
 
+/-- **The Beveridge curve increases continuously from $0$ to $1$.** For a job-finding
+probability $f$ and a job-destruction probability $s$, the Beveridge curve
+$N(\theta) = 1/\bigl((1 - s) + s/f(\theta)\bigr)$ is strictly increasing and continuous on
+$(0, \infty)$, tends to $0$ as $\theta \to 0^+$, and tends to $1$ as $\theta \to \infty$.
+
+Here $f$ is continuously differentiable on $[0, \infty)$ with $f' > 0$, $f(0) = 0$ and
+$f(\theta) \to 1$ as $\theta \to \infty$, and $s \in (0, 1)$.
+
+Source: derived here, for the Beveridge curve (3) of P. Michaillat, "Do Matching Frictions Explain
+Unemployment? Not in Bad Times", *American Economic Review* 102(4) (2012), 1721–1750, read as
+posted on the author's site: Section I.A. -/
+theorem beveridge_increases_from_zero_to_one :
+    StrictMonoOn E.beveridge (Ioi 0) ∧ ContinuousOn E.beveridge (Ioi 0) ∧
+      Tendsto E.beveridge (𝓝[>] 0) (𝓝 0) ∧ Tendsto E.beveridge atTop (𝓝 1) :=
+  ⟨E.strictMonoOn_beveridge, E.continuousOn_beveridge, E.tendsto_beveridge_zero,
+    E.tendsto_beveridge_atTop⟩
+
 end Environment
 
 -- The frictionless employment `N^R(a) = (α/w₀)^{1/(1-α)} a^{(1-γ)/(1-α)}` of the rationing model.
@@ -368,12 +401,12 @@ For every technology $a \in (0, a^R)$:
 1. $N^R(a) \in (0, 1)$ is the unique positive solution of $\alpha N^{\alpha - 1} =
    w_0 a^{\gamma - 1}$;
 2. for every choice of equilibria $(\theta(c), N(c))$ of the rationing model at technology $a$,
-   one for each recruiting cost $c > 0$, with $\theta(c) > 0$, $N(c) \to N^R(a)$ as $c \to 0$,
-   jobs are rationed, and rationing unemployment is $1 - N^R(a)$.
+   one for each recruiting cost $c > 0$, $N(c) \to N^R(a)$ as $c \to 0$, jobs are rationed, and
+   rationing unemployment is $1 - N^R(a)$.
 
-Here jobs are rationed when equilibrium employment stays below some level $b < 1$ for every
-small enough $c > 0$, and rationing unemployment is the limit of unemployment $1 - N(c)$ as
-$c \to 0$.
+Here an equilibrium has tightness $\theta(c) > 0$, jobs are rationed when equilibrium employment
+stays below some level $b < 1$ for every small enough $c > 0$, and rationing unemployment is the
+limit of unemployment $1 - N(c)$ as $c \to 0$.
 
 Source's version: the source states the result together with the case $a \ge a^R$, for the
 equilibrium employment that its conditions define implicitly, and proves the case $a < a^R$ from
@@ -389,7 +422,7 @@ theorem rationing_limit {α w₀ γ a : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (hw�
       α * rationingEmployment α w₀ γ a ^ (α - 1) = w₀ * a ^ (γ - 1) ∧
       ∀ N : ℝ, 0 < N → α * N ^ (α - 1) = w₀ * a ^ (γ - 1) →
         N = rationingEmployment α w₀ γ a) ∧
-    ∀ P : E.EquilibriumPath (.rationing α w₀ γ) a, (∀ c, 0 < c → 0 < P.θ c) →
+    ∀ P : E.EquilibriumPath (.rationing α w₀ γ) a,
       Tendsto P.N (𝓝[>] 0) (𝓝 (rationingEmployment α w₀ γ a)) ∧ P.IsRationed ∧
         P.rationingUnemployment = 1 - rationingEmployment α w₀ γ a := by
   obtain ⟨hα0, hα1⟩ := hα
@@ -428,7 +461,7 @@ theorem rationing_limit {α w₀ γ a : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (hw�
   -- `x ↦ x ^ (α - 1)` is strictly decreasing on `(0, ∞)`
   have hanti : ∀ x y : ℝ, 0 < x → x < y → y ^ (α - 1) < x ^ (α - 1) :=
     fun x y hx hxy => Real.rpow_lt_rpow_of_neg hx hxy (by linarith)
-  refine ⟨⟨⟨hNRpos, hNRlt⟩, hNReq, fun N hN hNeq => ?_⟩, fun P hθ => ?_⟩
+  refine ⟨⟨⟨hNRpos, hNRlt⟩, hNReq, fun N hN hNeq => ?_⟩, fun P => ?_⟩
   · have h : N ^ (α - 1) = NR ^ (α - 1) := by
       have := hNeq.trans hNReq.symm
       exact mul_left_cancel₀ hα0.ne' this
@@ -440,8 +473,7 @@ theorem rationing_limit {α w₀ γ a : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (hw�
   have heq : ∀ c, 0 < c → 0 < P.N c ∧ P.N c < NR ∧ P.N c = E.beveridge (P.θ c) ∧
       α * P.N c ^ (α - 1) - w₀ * a ^ (γ - 1) = c * E.kappa / E.vacancyFilling (P.θ c) := by
     intro c hc
-    obtain ⟨-, -, -, hN, hfoc⟩ := P.isEquilibrium c hc
-    have hθc := hθ c hc
+    obtain ⟨-, -, -, hθc, hN, hfoc⟩ := P.isEquilibrium c hc
     have hmem := E.beveridge_mem hθc
     have hq : 0 < E.vacancyFilling (P.θ c) := E.q_pos _ hθc
     have hpos : 0 < c * E.kappa / E.vacancyFilling (P.θ c) := by
@@ -493,7 +525,7 @@ theorem rationing_limit {α w₀ γ a : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (hw�
         rw [← hNbev] at this
         linarith
       have hqle : E.vacancyFilling Θ' ≤ E.vacancyFilling (P.θ c) :=
-        E.antitoneOn_q (hθ c hc0) hΘ'pos (le_of_lt hθlt)
+        E.antitoneOn_q (P.isEquilibrium c hc0).2.2.2.1 hΘ'pos (le_of_lt hθlt)
       have hpowle : L ^ (α - 1) ≤ P.N c ^ (α - 1) := by
         rcases hle.lt_or_eq with hlt | heq'
         · exact le_of_lt (hanti _ _ hNpos hlt)
