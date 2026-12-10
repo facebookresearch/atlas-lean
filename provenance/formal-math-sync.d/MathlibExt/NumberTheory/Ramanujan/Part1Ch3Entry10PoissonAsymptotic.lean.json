@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch3Entry10PoissonAsymptotic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4bd0b260508a2755942cc389ebc622fa8465adec66075b586a0949923b010ab3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — factor left-tail Markov bound out of Poisson asymptotic proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "f97d9645c1a998e15c824325eff793824f9abd63c8c21e101d4179c9b8577cce"}
+  ]
+}
