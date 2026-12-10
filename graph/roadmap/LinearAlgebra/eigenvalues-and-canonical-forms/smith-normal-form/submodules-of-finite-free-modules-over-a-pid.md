@@ -1,6 +1,6 @@
 # Submodules of a finite free PID module have finite bases
 
-Let $M$ be a module over a principal ideal domain $R$, equipped with a basis indexed by a finite set $I$. Given any submodule $N\subseteq M$, there is a natural number $m$ for which $N$ admits an $R$-basis indexed by $\{0,\ldots,m-1\}$. This includes the empty basis when $N=0$.
+Let $M$ be a module over a principal ideal domain $R$, equipped with a basis indexed by a finite set $I$. Given any submodule $N\subseteq M$, there is a natural number $m$ for which $N$ admits an $R$-basis indexed by $\{0,\ldots,m-1\}$. The submodule $N$ is allowed to be zero.
 
 ## Sources
 
