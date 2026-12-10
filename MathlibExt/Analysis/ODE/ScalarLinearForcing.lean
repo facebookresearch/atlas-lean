@@ -65,9 +65,10 @@ private theorem le_of_deriv_nonneg {y y' : ℝ → ℝ} {a b : ℝ} (hab : a ≤
       rw [interior_Icc] at ht
       exact h t ht) ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
 
-/-- **Nonnegative solutions of `y' = g y + h` with a nonnegative forcing.** Let `y g h : ℝ → ℝ`,
-`a ≤ T` and `K : ℝ`, with `y` having derivative `g t * y t + h t` at every `t ∈ [a, T]`, and with
-`0 ≤ h t` and `g t ≤ K` at every `t ∈ [a, T]` with `y t < 0`. If `0 ≤ y a`, then `0 ≤ y T`.
+/-- **Nonnegative solutions of $y' = g y + h$ with a nonnegative forcing.** Let
+$y, g, h : \mathbb{R} \to \mathbb{R}$, $a \le T$ and $K \in \mathbb{R}$, with $y$ having
+derivative $g(t) y(t) + h(t)$ at every $t \in [a, T]$, and with $0 \le h(t)$ and $g(t) \le K$ at
+every $t \in [a, T]$ with $y(t) < 0$. If $0 \le y(a)$, then $0 \le y(T)$.
 
 Source: derived here. -/
 theorem nonneg_of_hasDerivAt_eq_mul_add_of_nonneg {y g h : ℝ → ℝ} {a T K : ℝ} (haT : a ≤ T)
@@ -112,9 +113,10 @@ theorem nonneg_of_hasDerivAt_eq_mul_add_of_nonneg {y g h : ℝ → ℝ} {a T K :
   have h2 : y T * exp (-(K * T)) < 0 := mul_neg_of_neg_of_pos hneg (exp_pos _)
   linarith
 
-/-- **Positive solutions of `y' = g y + h` with a nonnegative forcing.** Let `y g h : ℝ → ℝ`,
-`a ≤ T` and `K : ℝ`, with `y` having derivative `g t * y t + h t` at every `t ∈ [a, T]`, and with
-`0 ≤ h t` and `-K ≤ g t` at every `t ∈ [a, T]` with `0 < y t`. If `0 < y a`, then `0 < y T`.
+/-- **Positive solutions of $y' = g y + h$ with a nonnegative forcing.** Let
+$y, g, h : \mathbb{R} \to \mathbb{R}$, $a \le T$ and $K \in \mathbb{R}$, with $y$ having
+derivative $g(t) y(t) + h(t)$ at every $t \in [a, T]$, and with $0 \le h(t)$ and $-K \le g(t)$
+at every $t \in [a, T]$ with $0 < y(t)$. If $0 < y(a)$, then $0 < y(T)$.
 
 Source: derived here. -/
 theorem pos_of_hasDerivAt_eq_mul_add_of_nonneg {y g h : ℝ → ℝ} {a T K : ℝ} (haT : a ≤ T)
