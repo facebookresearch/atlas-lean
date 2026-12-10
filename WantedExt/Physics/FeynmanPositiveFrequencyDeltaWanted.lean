@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Distribution.PlemeljLimitTemperedDistribution
-public import WantedExt.Analysis.SokhotskiPlemeljWanted
+public import MathlibExt.Analysis.Distribution.SokhotskiPlemeljBoundaryValues
 
 /-! # Feynman's positive-frequency delta function on the real line -/
 
