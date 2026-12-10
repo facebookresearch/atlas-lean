@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/ABFibonacciIdentitiesSumNegBPowLucasAB.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4c3186dac69d9756e54e15832a737c77859903eb0495fd868e2e589af1e8e7e4", "rationale": "Move the shifted weighted Lucas sum from WantedExt after proving it, preserving the public name, statement and docstring. Also: proof refactor — derive odd Lucas sum from the stride telescope lemma (quality pass); no statement or docstring changes."}
+  ]
+}
