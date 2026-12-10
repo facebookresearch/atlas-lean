@@ -23,10 +23,10 @@ In the ACE model the phenotype of a member $j$ of a family is $y_j = a A_j + c C
 $A_j$ is the additive genetic value, $C$ the environment shared by the family, $E_j$ the
 nonshared environment, measurement error included, all standard normal, and the genetic values,
 the shared environment and the nonshared environments are mutually independent. The genetic
-values of two members have correlation $\rho$: $1$ for monozygotic twins and, under random
-mating, $\frac12$ for dizygotic twins and full siblings. This module defines the model for a pair
-of relatives (`IsACEModel`), computes the variances and the correlation of the phenotypes, and
-identifies $a^2$, $c^2$ and $e^2$ from the correlations of monozygotic and dizygotic pairs.
+values of two members have correlation $\rho$, a parameter of the model. This module defines the
+model for a pair of relatives (`IsACEModel`), computes the variances and the correlation of the
+phenotypes, and identifies $a^2$, $c^2$ and $e^2$ from the correlations of monozygotic and dizygotic
+pairs.
 
 ## Main definitions
 
@@ -92,8 +92,7 @@ The pair follows the ACE model with genetic correlation $\rho$ and path coeffici
 and $e$ if:
 
 * $A_1$, $A_2$, $C$, $E_1$ and $E_2$ are standard normal;
-* the covariance of $A_1$ and $A_2$ is $\rho$ ($1$ for monozygotic twins and, under random mating,
-  $\frac12$ for dizygotic twins and full siblings);
+* the covariance of $A_1$ and $A_2$ is $\rho$;
 * the genetic values $(A_1, A_2)$, the shared environment $C$ and the nonshared environments
   $(E_1, E_2)$ are mutually independent: $(A_1, A_2)$ is independent of $(C, E_1, E_2)$, and $C$
   is independent of $(E_1, E_2)$; and $E_1$ and $E_2$ are independent;
@@ -196,8 +195,7 @@ independent, and the phenotypes are $y_j = a A_j + c C + e E_j$. Then
   (\rho a^2 + c^2)/(a^2 + c^2 + e^2)$, a quotient with denominator $0$ being read as $0$, so
   that both sides are $0$ when $a = c = e = 0$.
 
-For a monozygotic pair, $\rho = 1$, the correlation is $(a^2 + c^2)/(a^2 + c^2 + e^2)$, and for a
-dizygotic pair or full siblings under random mating, $\rho = \frac12$, it is
+For $\rho = 1$ the correlation is $(a^2 + c^2)/(a^2 + c^2 + e^2)$, and for $\rho = \frac12$ it is
 $(\frac12 a^2 + c^2)/(a^2 + c^2 + e^2)$; for a phenotype of variance $1$, $a^2 + c^2 + e^2 = 1$,
 these are $a^2 + c^2$ and $\frac12 a^2 + c^2$.
 
@@ -268,8 +266,8 @@ theorem aceModel_variance_covariance (hM : IsACEModel P ρ a c e A₁ A₂ C E�
 
 /-- **Identification of the ACE model from twin correlations.** Let a monozygotic pair and a
 dizygotic pair (or full siblings) follow the ACE model (`IsACEModel`) with the same real path
-coefficients $a$, $c$ and $e$ and with genetic correlations $1$ and $\frac12$ (the latter under
-random mating), possibly on different probability spaces, and let the phenotypic variance be
+coefficients $a$, $c$ and $e$ and with genetic correlations $1$ and $\frac12$, possibly on
+different probability spaces, and let the phenotypic variance be
 $1$: $a^2 + c^2 + e^2 = 1$. Let $r_{MZ}$ and $r_{DZ}$ be the correlations
 $\operatorname{Cov}(y_1, y_2)/\sqrt{\operatorname{Var} y_1 \operatorname{Var} y_2}$ of the
 phenotypes of the monozygotic and of the dizygotic pair. Then
