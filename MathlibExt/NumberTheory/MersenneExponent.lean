@@ -11,7 +11,7 @@ module
 public import Mathlib.FieldTheory.Finite.Basic
 
 /-!
-# A Mersenne number is not divisible by its exponent
+# No exponent greater than one divides its Mersenne number
 
 ## References
 
@@ -21,9 +21,10 @@ public import Mathlib.FieldTheory.Finite.Basic
 
 namespace Nat
 
-/-- **An exponent cannot divide its Mersenne number.** For every natural number $n>1$,
-$n$ does not divide $2^n-1$. See Keith Conrad, *Orders of units in modular arithmetic*,
-§4, Theorem 4.4, p. 6. -/
+/-- **No exponent greater than one divides its Mersenne number.**
+For every natural number $n>1$, $n$ does not divide $2^n-1$.
+
+Source: Keith Conrad, *Orders of units in modular arithmetic*, §4, Theorem 4.4, p. 6. -/
 public theorem not_dvd_two_pow_self_sub_one {n : ℕ} (hn : 1 < n) : ¬ n ∣ 2 ^ n - 1 := by
   intro hd
   let p := n.minFac
