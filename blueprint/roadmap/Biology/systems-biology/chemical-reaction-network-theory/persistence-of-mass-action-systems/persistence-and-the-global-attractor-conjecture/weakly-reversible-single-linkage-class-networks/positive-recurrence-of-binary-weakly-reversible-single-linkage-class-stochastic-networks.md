@@ -10,7 +10,9 @@
 
 ## Depends on
 
-- [Bounded trajectories of weakly reversible single-linkage-class mass action systems](bounded-trajectories-of-weakly-reversible-single-linkage-class-mass-action-systems.md)
+- [Boundedness for single linkage class networks](boundedness-for-single-linkage-class-networks.md)
+- [Uniform persistence gives permanence](uniform-persistence-gives-permanence.md)
+- [Tier lemma for partially monotonic sequences](tier-lemma-for-partially-monotonic-sequences.md)
 - [Weakly reversible reaction network](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 
 ## Proof depends on
