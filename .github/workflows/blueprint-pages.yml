@@ -303,7 +303,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /*
-            !/v1/
           sparse-checkout-cone-mode: false
 
       # On a pull request, the commit this job tests, as a notice that can be read where the job's
@@ -395,15 +394,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
-      # v1 and Atlas are separate packages. Indexing them with the root package
-      # makes declarations ambiguous and would link the wrong Lean source.
       - name: Check out project
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
             /*
-            !/v1/
           sparse-checkout-cone-mode: false
 
       # On a pull request, the commit this job tests, as a notice that can be read where the job's
@@ -856,7 +852,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /*
-            !/v1/
           sparse-checkout-cone-mode: false
 
       - name: Read the reviewed Autoform pin
@@ -1085,7 +1080,6 @@ jobs:
           fetch-depth: 2
           sparse-checkout: |
             /*
-            !/v1/
           sparse-checkout-cone-mode: false
 
       - name: Install uv
@@ -1181,7 +1175,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /*
-            !/v1/
           sparse-checkout-cone-mode: false
 
       # On a pull request, the commit this job tests, as a notice that can be read where the job's

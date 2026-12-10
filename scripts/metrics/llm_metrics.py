@@ -1174,7 +1174,7 @@ def report(args: argparse.Namespace) -> None:
     lines = ["# Atlas quality indicator evaluation", "",
              f"Atlas: `{manifest['sources']['atlas']['commit']}`. Mathlib: `{manifest['sources']['mathlib']['commit']}`.",
              f"Judge: `{summary['model']}`, effort `{label_manifest['effort']}`, label `{args.label}`.", "",
-             f"Scope: maintained {', '.join(manifest['scope']['atlas'])}; no WantedExt, tests, legacy Atlas or v1.",
+             f"Scope: maintained {', '.join(manifest['scope']['atlas'])}; no WantedExt, tests or legacy Atlas.",
              "Each flag is an AI judge claim, not a verified mathematical defect.", "",
              "CSLibExt, PhyslibExt and Domains duplication rates count matches in Mathlib, Batteries or Lean core only; "
              "CSLib, Physlib (including PhyslibAlpha and QuantumInfo) and other domain libraries are not duplicate targets.",

@@ -43,8 +43,8 @@ only scripts, workflows and the pins. CI sets it only on a pull request whose ev
 documentation or a Lean file of the nine libraries (`ci_scope.py`, at the root); every other run, merge groups and pushes
 included, runs them. The compiled audit runs its batches in parallel, as many as the available memory holds at 6 GiB
 each; on a shared machine, `ATLAS_AUDIT_WORKERS=N` sets the count (`1` runs them one after another). Preflight also
-validates the semantic Lake target graph so the archived `v1/` package cannot enter the root build through a glob,
-dependency, or extra target. The approved `theorem_wanted` and `def_wanted` source forms are enforced in review using
+validates the semantic Lake target graph (`check_lake_surface.py`), so that no other package enters the root build
+through a glob, dependency, or extra target. The approved `theorem_wanted` and `def_wanted` source forms are enforced in review using
 `docs/contributing/reviewing.md` and the pull request checklist.
 
 Also here: `check_duplicate_defs.py` and `check_hypothesis_debt.py`, on `source_diagnostics.py`, for the Source
