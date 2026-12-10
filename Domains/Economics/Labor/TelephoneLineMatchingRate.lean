@@ -27,13 +27,14 @@ matching function", International Economic Review 48(3) (2007), 847–868,
 `Process.matchingRate_steadyState` shows that the steady state is unique, with waiting share
 `γ v / (α u + γ v)`, and that the matching rate there is `p α u γ v / (α u + γ v)`.
 `matchingFunction_concave_constantReturns` shows that the contact function
-`Φ(a, b) = a b / (a + b)` (the helper `contactFunction`) is increasing and concave in each
-argument and homogeneous of degree one, that the matching rate `p Φ(α u, γ v)` is increasing and
-concave in each of `u`, `v`, `α` and `γ` with constant returns to scale in `(u, v)`, and its limits.
+`Φ(a, b) = a b / (a + b)` (the helper `contactFunction`) is strictly increasing and concave in
+each argument and homogeneous of degree one, that the matching rate `p Φ(α u, γ v)` is strictly
+increasing and concave in each of `u`, `v`, `α` and `γ` with constant returns to scale in `(u, v)`,
+and its limits.
 
 In each variable, with the others fixed, these functions have the form `A - B / (x + M)` with
-`B > 0` and `M ≥ 0` on `x > 0`, which is increasing, concave (as `x ↦ (x + M)⁻¹` is convex) and
-tends to `A` at infinity.
+`B > 0` and `M ≥ 0` on `x > 0`, which is strictly increasing, concave (as `x ↦ (x + M)⁻¹` is
+convex) and tends to `A` at infinity.
 -/
 
 @[expose] public section
@@ -60,12 +61,13 @@ $$m(u, v) = p\, \frac{\alpha u\, \gamma v}{\alpha u + \gamma v}.$$
 Source's version: Stevens equates the inflow $\alpha u v_0 / v$ of applications into processing
 with the outflow $\gamma (v - v_0)$ from it, which gives the share (17), and calls the resulting
 rate of meetings $\alpha u \gamma v / (\alpha u + \gamma v)$, (18), the matching rate. Here a
-meeting becomes a match with probability $p$, and the matching rate is $p$ times (18). The proofs
-are derived here.
+meeting becomes a match with probability $p$, and the matching rate is $p$ times (18).
 
-Source: M. Stevens, "New microfoundations for the aggregate matching function", International
-Economic Review 48(3) (2007), 847–868, numbering of University of Oxford Department of Economics
-Discussion Paper 95 (2002) (the version read): Section 3, equations (17) and (18) (p. 10). -/
+Source: derived here, for equations (17) and (18) of M. Stevens, "New microfoundations for the
+aggregate matching function", International Economic Review 48(3) (2007), 847–868, numbering of
+University of Oxford Department of Economics Discussion Paper 95 (2002) (the version read):
+Section 3 (p. 10), which are stated there for the rate of meetings, without the match
+probability $p$. -/
 theorem Process.matchingRate_steadyState (P : Process) :
     (∃! v₀, P.IsSteadyState v₀) ∧
       ∀ v₀, P.IsSteadyState v₀ →
@@ -115,12 +117,6 @@ private theorem contactFunction_scaled {k c x : ℝ} (hk : 0 < k) (hc : 0 < c) (
   have h2 : x + c / k ≠ 0 := by positivity
   field_simp
   ring
-
-private theorem contactFunction_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    contactFunction a b = b - b ^ 2 / (a + b) := by
-  have h := contactFunction_scaled one_pos hb ha
-  rw [one_mul, div_one, div_one] at h
-  exact h
 
 -- `x ↦ A - B / (x + M)` is strictly increasing on `x > 0` when `B > 0` and `M ≥ 0`.
 private theorem strictMonoOn_sub_div {A B M : ℝ} (hB : 0 < B) (hM : 0 ≤ M) :
@@ -175,27 +171,28 @@ $\Phi(a, b) = ab/(a + b)$ for $a, b > 0$. In a telephone-line matching process w
 workers, $v$ vacancies, application rate $\alpha$, processing rate $\gamma$ and match probability
 $p$:
 
-1. $\Phi$ is increasing and concave in each argument on $(0, \infty)$, the other fixed, and
+1. $\Phi$ is strictly increasing and concave in each argument on $(0, \infty)$, the other fixed, and
    homogeneous of degree one: $\Phi(ta, tb) = t\, \Phi(a, b)$ for $t > 0$;
 2. the matching rate at the steady state is $m = p\, \Phi(\alpha u, \gamma v)$; as a function of
-   each of $u$, $v$, $\alpha$ and $\gamma$ on $(0, \infty)$, the others fixed, it is increasing and
-   concave, and it has constant returns to scale in $(u, v)$:
+   each of $u$, $v$, $\alpha$ and $\gamma$ on $(0, \infty)$, the others fixed, it is strictly
+   increasing and concave, and it has constant returns to scale in $(u, v)$:
    $p\, \Phi(\alpha t u, \gamma t v) = t\, p\, \Phi(\alpha u, \gamma v)$ for $t > 0$;
 3. $p\, \Phi(\alpha u, \gamma v)$ tends to $0$ as $u \to 0^+$ and as $v \to 0^+$, and the contact
    rate $\Phi(\alpha u, \gamma v)$ tends to the application rate $\alpha u$ as $v \to \infty$ and to
    the processing rate $\gamma v$ as $u \to \infty$.
 
-Source's version: Stevens states that the matching function (18),
-$\alpha u \gamma v / (\alpha u + \gamma v)$, is increasing and concave in $u$ and $v$, has constant
-returns to scale, is increasing and concave in the search intensity $\alpha$ and the recruitment
-intensity $\gamma$, tends to zero as $u$ or $v$ tends to zero, and tends to the rate of
-applications $\alpha u$ as $v$ tends to infinity. Derived here: the properties of $\Phi$ in item 1
-and the limit as $u \to \infty$.
+Source's version: Stevens lists the properties of the matching function (18),
+$\alpha u \gamma v / (\alpha u + \gamma v)$: it rises with, and is concave in, the numbers of
+unemployed workers and of vacancies, and the search intensity $\alpha$ and the recruitment intensity
+$\gamma$; it has constant returns to scale; it vanishes in the limit when either $u$ or $v$ does;
+and it approaches the rate of applications $\alpha u$ as the number of vacancies grows without
+bound.
 
-Source: M. Stevens, "New microfoundations for the aggregate matching function", International
-Economic Review 48(3) (2007), 847–868, numbering of University of Oxford Department of Economics
-Discussion Paper 95 (2002) (the version read): Section 3, equation (18) and the properties stated
-after it (p. 10). -/
+Source: derived here, for the properties of (18) stated after it in M. Stevens, "New
+microfoundations for the aggregate matching function", International Economic Review 48(3) (2007),
+847–868, numbering of University of Oxford Department of Economics Discussion Paper 95 (2002) (the
+version read): Section 3 (p. 10), which are stated there for (18) itself, without the properties of
+$\Phi$ or the limit as $u \to \infty$. -/
 theorem matchingFunction_concave_constantReturns :
     ((∀ b, 0 < b → StrictMonoOn (fun a => contactFunction a b) (Ioi 0) ∧
           ConcaveOn ℝ (Ioi 0) (fun a => contactFunction a b)) ∧
