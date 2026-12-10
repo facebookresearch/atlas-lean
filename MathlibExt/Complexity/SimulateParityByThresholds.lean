@@ -28,8 +28,9 @@ private lemma paritySum (k : ℕ) : (-1 : ℝ)^k = 1 + ∑ j ∈ range k, 2 * (-
 
 /-- **Replacing the parity layer by threshold gates.** A real threshold score using $s$
 parities of $n$ input signs can be written as an offset plus a weighted sum of $sn$ Boolean
-threshold gates. The gates for a parity ask whether its number of negative inputs reaches
-each cutoff from one to $n$. The replacement preserves the real score before the final sign.
+threshold gates with outputs in $\{0,1\}$. The gates for a parity ask whether its number of
+negative inputs reaches each cutoff from one to $n$. The replacement preserves the real score
+before the final sign.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §5.6, Exercise 5.12(a–b), p. 135.
