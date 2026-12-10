@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
+from unittest.mock import patch
 
 # Run as scripts.graph.test_graph_folder from the repository's root (Blueprint Pages), or discovered in its folder
 # (scripts/test_scripts.sh): the modules beside it, and ci_scope, which mirrors its names, by their folders.
@@ -104,7 +105,10 @@ class Decide(unittest.TestCase):
             (root / "graph" / "links").mkdir(parents=True)
             for read in (graph_folder.checkout, graph_folder.expected):
                 with self.assertRaisesRegex(graph_folder.FolderError, "has both graph/ and blueprint/: .* move "
-                                                                      "everything under blueprint/ into graph/"):
+                                                                      "everything under blueprint/ into graph/, or "
+                                                                      "delete blueprint/ if it holds none of your "
+                                                                      "work, only files such as an editor's "
+                                                                      "\\.obsidian/ or a \\.DS_Store"):
                     read(root)
             (root / "graph" / "roadmap").mkdir()
             for read in (graph_folder.checkout, graph_folder.expected):
@@ -216,6 +220,19 @@ class Strict(unittest.TestCase):
             subprocess.run(["git", "-C", folder, "init", "-q", "-b", "main"], check=True, env=ENV)
             self.assertFalse(graph_folder.has_commit(folder))
             self.assertEqual(graph_folder.consistent(folder), "blueprint")
+        # In a runner's own language, git says "not a git repository" in it, unless it runs in the C locale, as
+        # has_commit runs it: a stand-in git that answers in French in any other locale.
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as bin_folder:
+            fake = Path(bin_folder) / "git"
+            fake.write_text("#!/bin/sh\nif [ \"$LC_ALL\" = C ]; then exec \"$REAL_GIT\" \"$@\"; fi\n"
+                            "echo \"fatal: ni ceci ni aucun de ses dossiers parents n'est un dépôt git\" >&2\n"
+                            "exit 128\n")
+            fake.chmod(0o755)
+            real = shutil.which("git")
+            with patch.dict(os.environ, {"PATH": f"{bin_folder}{os.pathsep}{os.environ['PATH']}", "REAL_GIT": real,
+                                         "LC_ALL": "fr_FR.UTF-8", "LANG": "fr_FR.UTF-8"}):
+                self.assertFalse(graph_folder.has_commit(folder))
+                self.assertTrue(graph_folder.has_commit(repo.root))
         # Any other failure to read HEAD is raised, never taken for no commit: a detached HEAD naming no object.
         self.assertTrue(graph_folder.has_commit(repo.root))
         (repo.root / ".git" / "HEAD").write_text("f" * 40 + "\n")

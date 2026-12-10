@@ -47,7 +47,6 @@
 /docs/graph/rules.md                              @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /docs/graph/maintaining.md                        @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /docs/infra/website.md                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
-/docs/mathgraph-import.md                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/card-moves.d/                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/card-moves.jsonl                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/graph/cards.py                           @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
@@ -61,6 +60,10 @@
 /scripts/website/pages_packing.js                 @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/website/test_pack_pages_site.py          @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/website/pages_size.sh                    @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+#
+# The license files.
+/LICENSE                                          @akiezun @VivienCabannes @CharlesArnal
+/NOTICE                                           @akiezun @VivienCabannes @CharlesArnal
 #
 # CI: .github/, the toolchain pins at the root (lake-manifest.json,
 # lakefile.toml and lean-toolchain, and lakefile.lean, which Lake would read
@@ -76,7 +79,7 @@
 /AGENTS.md                                        @akiezun @VivienCabannes @CharlesArnal
 /CLAUDE.md                                        @akiezun @VivienCabannes @CharlesArnal
 /CONTRIBUTING.md                                  @akiezun @VivienCabannes @CharlesArnal
-/REVIEWING.md                                     @akiezun @VivienCabannes @CharlesArnal
+/docs/contributing/                               @akiezun @VivienCabannes @CharlesArnal
 /.agents/                                         @akiezun @VivienCabannes @CharlesArnal
 /.claude/                                         @akiezun @VivienCabannes @CharlesArnal
 /.codex/                                          @akiezun @VivienCabannes @CharlesArnal

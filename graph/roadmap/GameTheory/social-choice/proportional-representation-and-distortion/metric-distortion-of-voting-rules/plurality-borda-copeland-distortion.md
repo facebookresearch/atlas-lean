@@ -14,7 +14,7 @@ For an uncovered winner $w$, either $w$ weakly defeats the optimum $o$, which by
 
 ## Proof depends on
 
-- [The uncovered set is nonempty and contains every Copeland winner](uncovered-set-contains-copeland-winners.md)
+- [The uncovered set is nonempty and contains every Copeland winner](../../voting-rules-and-majority-relations/voting-rules/uncovered-set-contains-copeland-winners.md)
 
 ## Sources
 

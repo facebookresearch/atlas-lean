@@ -18,11 +18,11 @@ and the counts of the four pendant types also have explicit almost-sure limits. 
 
 **Fluctuations (Theorem 2.9).** If moreover $c_1-c_2\neq 0$ and $c_1-c_2<3/2$, the centred vector of cherry and pendant counts divided by $\sqrt n$ is asymptotically multivariate normal; at the critical value $c_1-c_2=3/2$ the normalization acquires a logarithmic factor.
 
-**Inference (Corollary 2.11).** For a large tree with observed cherry densities $x_{ij_1j_2}=C_i^{j_1j_2}(n)/n$, the propagation probabilities are recovered as
+**Inference (Corollary 2.11).** Under the assumption of the strong law, almost surely, for $i=1,2$ and every $j_1\le j_2$,
 
-$$q_i^{j_1j_2} \approx \frac{x_{ij_1j_2}}{x_{i11}+x_{i12}+x_{i22}}, \qquad i=1,2,$$
+$$\frac{C_i^{j_1j_2}(n)}{C_i^{11}(n)+C_i^{12}(n)+C_i^{22}(n)}\to q_i^{j_1j_2},$$
 
-provided some cherry with a type-$i$ branch point is observed.
+that is, the proportion of type-$ij_1j_2$ cherries among the cherries with a type-$i$ branch point recovers $q_i^{j_1j_2}$ in the limit.
 
 ## Expansion
 

@@ -84,8 +84,16 @@ namespace MixedComplex
 universe v u
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
-  [BraidedCategory C] [HasZeroObject C] [(curriedTensor C).Additive]
+  [HasZeroObject C] [(curriedTensor C).Additive]
   [∀ X : C, ((curriedTensor C).obj X).Additive]
+
+variable (M N : MixedComplex C)
+  [HomologicalComplex.HasTensor M.underlying N.underlying]
+  [HomologicalComplex.HasTensor N.underlying M.underlying]
+
+section Braiding
+
+variable [BraidedCategory C]
 
 theorem tensorSwapSign_B_left (p q : ℕ) :
     ComplexShape.σ (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ) p q * tensorSign q =
@@ -98,10 +106,6 @@ theorem tensorSwapSign_B_right (p q : ℕ) :
   rw [ChainComplex.tensorSwapSign_succ_right]
   change tensorSign p * (ComplexShape.σ (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ) p q * tensorSign p) = _
   rw [mul_left_comm, ← mul_assoc, tensorSign_mul_self, one_mul]
-
-variable (M N : MixedComplex C)
-  [HomologicalComplex.HasTensor M.underlying N.underlying]
-  [HomologicalComplex.HasTensor N.underlying M.underlying]
 
 /-- The actual signed native chain interchange commutes with the original
 mixed operators, by the two shift equations for the integral Koszul sign. -/
@@ -164,6 +168,8 @@ theorem tensorBraiding_naturality (f : M ⟶ M') (g : N ⟶ N') :
 
 end Naturality
 
+end Braiding
+
 section Symmetry
 
 variable [SymmetricCategory C]
@@ -186,7 +192,7 @@ theorem tensorBraiding_symmetry :
 
 end Symmetry
 
-section BraidedStructure
+section TensorStructure
 
 variable [∀ X Y : GradedObject ℕ C, GradedObject.HasTensor X Y]
   [∀ X : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X)]
@@ -196,6 +202,10 @@ variable [∀ X Y : GradedObject ℕ C, GradedObject.HasTensor X Y]
   [∀ X Y Z : GradedObject ℕ C, GradedObject.HasGoodTensorTensor₂₃ X Y Z]
 
 variable (P : MixedComplex C)
+
+section BraidedStructure
+
+variable [BraidedCategory C]
 
 /-- Interchanging the first factor with a right-associated tensor is read
 on the actual original triple summands. -/
@@ -324,11 +334,13 @@ noncomputable instance instBraidedCategoryMixedComplex : BraidedCategory (MixedC
   hexagon_forward := tensorBraiding_hexagon_forward
   hexagon_reverse := tensorBraiding_hexagon_reverse
 
+end BraidedStructure
+
 noncomputable instance instSymmetricCategoryMixedComplex [SymmetricCategory C] :
     SymmetricCategory (MixedComplex C) where
   toBraidedCategory := instBraidedCategoryMixedComplex
   symmetry := tensorBraiding_symmetry
 
-end BraidedStructure
+end TensorStructure
 
 end MixedComplex

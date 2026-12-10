@@ -18,5 +18,5 @@ Use the existing finiteness statements only once their index convention is recon
 
 ## Sources
 
-- [Comparator statement: `OAI.QuantitativeVanDerWaerden.uniform_lower_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/QuantitativeVanDerWaerden.lean#L25-L30)
+- [Claimed statement: `OAI.QuantitativeVanDerWaerden.uniform_lower_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/QuantitativeVanDerWaerden.lean#L25-L30)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/160.md)

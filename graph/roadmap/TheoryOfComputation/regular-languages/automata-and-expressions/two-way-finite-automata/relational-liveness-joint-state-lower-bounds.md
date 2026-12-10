@@ -16,5 +16,5 @@ Give the recognizer, then the complement obstruction, then the deterministic bou
 
 ## Sources
 
-- [Comparator statement: `OAI.TwoWayComplementation.explicit_family_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TwoWayDeterminization.lean#L57-L70)
+- [Claimed statement: `OAI.TwoWayComplementation.explicit_family_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TwoWayDeterminization.lean#L57-L70)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/129.md)
