@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/Distributions/ChiSquare.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df48105b5df844f1edcf95b3813d395ebc02c0a2edffdecd87cf89ba68fb0146", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change c84ca740c (T109: promote Pearson/chi-square helpers; drop PearsonLimit copies); Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: proof refactor — derive Gaussian square integrability from its MGF (quality pass); no statement or docstring changes.", "upstream_sha256": "3362555fa0cbd82a6c3f5720e9d69ee5d251d7c6ee763295f34f96d3f90669ed"}
+  ]
+}
