@@ -25,9 +25,12 @@ Only finite exponents are covered. Bellemare, Dabney and Munos also allow $p = \
 - [The Wasserstein distance separates probability measures](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/eq-of-wasserstein-eq-zero.md)
 - [Triangle inequality for the Wasserstein distance](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-triangle.md)
 
-## Expansion
+## Remarks
 
-Each axiom holds componentwise for $1 \le p$ on $\mathbb{R}$ and passes to the maximum over the finite index set: finiteness on measures with finite $p$-th moments (take the base point $0$), $W_p(\nu, \nu) = 0$, symmetry, $W_p(\nu, \mu) = 0 \Rightarrow \nu = \mu$, and the triangle inequality $\max_i (a_i + b_i) \le \max_i a_i + \max_i b_i$. The real line is a Polish metric space with its Borel sets, which meets every hypothesis of the linked results. Villani's Chapter 6 states these properties of $W_p$ on any Polish metric space, the real line included: it satisfies the axioms of a distance though it may take the value $+\infty$, and it is finite on measures with finite $p$-th moments. Bellemare, Dabney and Munos's proof of their Lemma 2 checks only the triangle inequality and calls the rest immediate; Rowland and coauthors define $\bar d_p$ on $\mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, where it is finite.
+The source's claims beyond the statement above.
+
+- "The only nontrivial property is the triangle inequality." (M. G. Bellemare, W. Dabney and R. Munos, arXiv:1707.06887v1, Appendix B, proof of Lemma 2.)
+- "The supremum-$p$-Wasserstein metric $\bar{d}_p$ is defined on $\mathscr{P}_p(\mathbb{R})^{\mathcal{X}\times\mathcal{A}}$ by $\bar{d}_p(\eta, \mu) = \sup_{(x,a) \in \mathcal{X} \times \mathcal{A}} d_p(\eta^{(x,a)}, \mu^{(x,a)})$, for all $\eta, \mu \in \mathscr{P}_p(\mathbb{R})^{\mathcal{X}\times\mathcal{A}}$." (M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, arXiv:1802.08163v1, Section 2.3, Definition 2, p. 3.)
 
 ## Sources
 
