@@ -12,6 +12,7 @@ $$
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 - [Hausdorff space](../../../Topology/general-topology/hausdorff-separation/hausdorff-space.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md)
 - [Regular measure](../../../MeasureTheory/measures/regular-measures/radon-measures/regular.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
