@@ -35,7 +35,7 @@ private theorem risk_first (q : (Fin 0 → Bool) → PMF Bool) (θ : Bool) :
     rw [Subsingleton.elim w (fun _ ↦ false)]
   simp_rw [h, PMF.expectENN_const]
 
-example : individualRisk row err 1 = (2 : ℝ≥0∞)⁻¹ := by
+private theorem firstRisk : individualRisk row err 1 = (2 : ℝ≥0∞)⁻¹ := by
   apply le_antisymm
   · refine iInf_le_of_le (fun _ ↦ PMF.uniformFintype Bool) (iSup_le fun θ ↦ ?_)
     simp [risk_first, PMF.uniformFintype_apply]
@@ -52,7 +52,7 @@ example : individualRisk row err 1 = (2 : ℝ≥0∞)⁻¹ := by
     rw [h, he] at contra
     exact (lt_irrefl _) contra
 
-example : individualRisk row err 2 = 0 := by
+private theorem secondRisk : individualRisk row err 2 = 0 := by
   apply le_antisymm _ (by positivity)
   refine iInf_le_of_le (fun w ↦ PMF.pure (w (0 : Fin 1))) (iSup_le fun θ ↦ ?_)
   rw [iidPredictionRisk, PMF.expectENN_eq_sum]
@@ -61,6 +61,19 @@ example : individualRisk row err 2 = 0 := by
   apply sum_eq_zero
   intro w _
   by_cases h : w 0 = θ <;> simp [PMF.pure_apply, h, err]
+
+-- The first guess costs one half in the worst case; observing the bit makes stage two free.
+example : cumulativeRisk row err 2 = (2 : ℝ≥0∞)⁻¹ := by
+  apply le_antisymm
+  · have h := minimax_prediction_chain row err 1
+    exact (h.2.1.trans h.2.2).trans_eq (by simp [sum_range_succ, firstRisk, secondRisk])
+  · rw [← firstRisk]
+    apply le_iInf
+    intro q
+    refine (iInf_le (fun p ↦ ⨆ θ, iidPredictionRisk row err p θ) (q 0)).trans ?_
+    refine iSup_mono fun θ ↦ ?_
+    exact single_le_sum (f := fun i : Fin 2 ↦ iidPredictionRisk row err (q i) θ)
+      (fun _ _ ↦ bot_le) (mem_univ (0 : Fin 2))
 
 -- A non-constant strategy: use the opposite action at the first and second stages. The
 -- random-time predictor must really mix these actions, not use only the final stage.
