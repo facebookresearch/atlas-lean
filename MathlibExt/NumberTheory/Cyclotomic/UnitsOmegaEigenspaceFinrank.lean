@@ -594,15 +594,25 @@ private lemma vMap_proj (σ : K ≃ₐ[ℚ] K) (u : (𝓞 K)ˣ) :
     vMap p K σ (ModN.mkQ p (Additive.ofMul u)) =
       ModN.mkQ p (Additive.ofMul (unitsMap K σ u)) := rfl
 
+/-- If `t` generates the torsion subgroup of `(𝓞 K)ˣ` and `u = ζ * ∏ i, fundSystem K i ^ e i`
+with `ζ` torsion, then for some `m : ℤ` the class of `u` in `ModN (Additive (𝓞 K)ˣ) p` is
+`m • [t] + ∑ i, e i • [fundSystem K i]`, with the coefficients cast to `ZMod p`. -/
+private lemma exists_mkQ_ofMul_eq (t : torsion K)
+    (ht : ∀ x : torsion K, x ∈ Subgroup.zpowers t) {u : (𝓞 K)ˣ} {ζ : torsion K}
+    {e : Fin (rank K) → ℤ} (hu : u = ζ * ∏ i, fundSystem K i ^ e i) :
+    ∃ m : ℤ, ModN.mkQ p (Additive.ofMul u) =
+      (m : ZMod p) • ModN.mkQ p (Additive.ofMul (t : (𝓞 K)ˣ)) +
+        ∑ i, ((e i : ℤ) : ZMod p) • ModN.mkQ p (Additive.ofMul (fundSystem K i)) := by
+  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (ht ζ)
+  refine ⟨m, ?_⟩
+  simp [hu, ← hm, ofMul_prod, Int.cast_smul_eq_zsmul]
+
 private theorem exists_basis (hdiv : p ∣ torsionOrder K) (t : torsion K)
     (ht : ∀ x : torsion K, x ∈ Subgroup.zpowers t) :
     ∃ b : Module.Basis (Option (Fin (rank K))) (ZMod p) (ModN (Additive (𝓞 K)ˣ) p),
       b none = ModN.mkQ p (Additive.ofMul (t : (𝓞 K)ˣ)) ∧
       ∀ i, b (some i) = ModN.mkQ p (Additive.ofMul (fundSystem K i)) := by
   classical
-  have hord : orderOf t = torsionOrder K := by
-    rw [torsionOrder]
-    exact orderOf_eq_card_of_forall_mem_zpowers ht
   let a : Option (Fin (rank K)) → Additive (𝓞 K)ˣ := fun o =>
     o.elim (Additive.ofMul ((t : (𝓞 K)ˣ))) (fun i => Additive.ofMul (fundSystem K i))
   let v : Option (Fin (rank K)) → ModN (Additive (𝓞 K)ˣ) p := fun o => ModN.mkQ p (a o)
@@ -653,7 +663,7 @@ private theorem exists_basis (hdiv : p ∣ torsionOrder K) (t : torsion K)
       obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (ht ζu)
       have : t ^ ((g none).val : ℤ) = t ^ (m * p) := by
         rw [zpow_natCast, htor, ← hm, ← zpow_natCast, ← zpow_mul]
-      rw [zpow_eq_zpow_iff_modEq, hord] at this
+      rw [zpow_eq_zpow_iff_modEq, orderOf_eq_card_of_forall_mem_zpowers ht, ← torsionOrder] at this
       have hmod := this.of_dvd (Int.natCast_dvd_natCast.mpr hdiv)
       rw [← ZMod.natCast_zmod_val (g none), ← Int.cast_natCast,
         (ZMod.intCast_eq_intCast_iff _ _ _).mpr hmod]
@@ -663,18 +673,11 @@ private theorem exists_basis (hdiv : p ∣ torsionOrder K) (t : torsion K)
     rintro x -
     obtain ⟨y, rfl⟩ := ModN.mkQ_surjective p x
     obtain ⟨⟨ζu, eu⟩, hu, -⟩ := exist_unique_eq_mul_prod K (Additive.toMul y)
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (ht ζu)
-    have hy : y = m • a none + ∑ i, eu i • a (some i) := by
-      apply Additive.toMul.injective
-      rw [toMul_add, toMul_zsmul, toMul_sum, ha_none]
-      simp only [toMul_zsmul, ha_some]
-      rw [hu, ← hm, Subgroup.coe_zpow]
-    rw [hy, map_add, map_zsmul, map_sum]
+    obtain ⟨m, hy⟩ := exists_mkQ_ofMul_eq p K t ht hu
+    rw [← ofMul_toMul y, hy]
     refine Submodule.add_mem _ ?_ (Submodule.sum_mem _ fun i _ => ?_)
-    · rw [← Int.cast_smul_eq_zsmul (ZMod p)]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨none, rfl⟩)
-    · rw [map_zsmul, ← Int.cast_smul_eq_zsmul (ZMod p)]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨some i, rfl⟩)
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨none, rfl⟩)
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨some i, rfl⟩)
   refine ⟨Module.Basis.mk hli hsp, ?_, fun i => ?_⟩
   · rw [Module.Basis.mk_apply]; rfl
   · rw [Module.Basis.mk_apply]; rfl
@@ -691,9 +694,6 @@ private theorem trace_vMap (hdiv : p ∣ torsionOrder K) (σ : K ≃ₐ[ℚ] K) 
       (n : ZMod p) + ((LinearMap.trace ℤ _ (quotMapLin K σ) : ℤ) : ZMod p) := by
   classical
   obtain ⟨t, ht⟩ := IsCyclic.exists_generator (α := torsion K)
-  have hord : orderOf t = torsionOrder K := by
-    rw [torsionOrder]
-    exact orderOf_eq_card_of_forall_mem_zpowers ht
   obtain ⟨b, hb_none, hb_some⟩ := exists_basis p K hdiv t ht
   obtain ⟨e, he⟩ := Subgroup.mem_zpowers_iff.mp
     (ht ⟨unitsMap K σ (t : (𝓞 K)ˣ), unitsMap_torsion_le K σ t.2⟩)
@@ -705,8 +705,8 @@ private theorem trace_vMap (hdiv : p ∣ torsionOrder K) (σ : K ≃ₐ[ℚ] K) 
   have he_n : (e : ZMod p) = (n : ZMod p) := by
     set y : (𝓞 K)ˣ := (t : (𝓞 K)ˣ) ^ q with hy
     have hyp : (y : 𝓞 K) ^ p = 1 := by
-      rw [hy, Units.val_pow_eq_pow_val, ← pow_mul, mul_comm, ← hq, ← hord,
-        ← Units.val_pow_eq_pow_val, ← Subgroup.coe_pow, pow_orderOf_eq_one]
+      rw [hy, Units.val_pow_eq_pow_val, ← pow_mul, mul_comm, ← hq,
+        ← Units.val_pow_eq_pow_val, NumberField.Units.pow_torsionOrder_eq_one K t.2]
       rfl
     have h1 : unitsMap K σ y = y ^ n := by
       ext
@@ -716,8 +716,8 @@ private theorem trace_vMap (hdiv : p ∣ torsionOrder K) (σ : K ≃ₐ[ℚ] K) 
       rw [hy, map_pow, he', ← zpow_natCast, ← zpow_mul, mul_comm]
     have h3 : (t : (𝓞 K)ˣ) ^ ((q : ℤ) * e) = (t : (𝓞 K)ˣ) ^ ((q : ℤ) * n) := by
       rw [← h2, h1, hy, ← pow_mul, ← zpow_natCast, Nat.cast_mul]
-    rw [zpow_eq_zpow_iff_modEq, Subgroup.orderOf_coe, hord, hq, Nat.cast_mul,
-      mul_comm (p : ℤ) (q : ℤ)] at h3
+    rw [zpow_eq_zpow_iff_modEq, Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers ht,
+      ← torsionOrder, hq, Nat.cast_mul, mul_comm (p : ℤ) (q : ℤ)] at h3
     have hq0 : (q : ℤ) ≠ 0 := by exact_mod_cast hqpos.ne'
     have hmod : e ≡ (n : ℤ) [ZMOD (p : ℤ)] := Int.ModEq.mul_left_cancel' hq0 h3
     rw [← Int.cast_natCast n]
@@ -734,16 +734,10 @@ private theorem trace_vMap (hdiv : p ∣ torsionOrder K) (σ : K ≃ₐ[ℚ] K) 
     dsimp only at hw
     have hrepr : ew = (basisModTorsion K).repr (quotMapLin K σ (basisModTorsion K i)) := by
       rw [fun_eq_repr K ζw.2 hw, quotMapLin_apply, ← fundSystem_mk, quotMap_mk]
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (ht ζw)
-    have hζw : (ζw : (𝓞 K)ˣ) = (t : (𝓞 K)ˣ) ^ m := by
-      rw [← hm, Subgroup.coe_zpow]
+    obtain ⟨m, hm⟩ := exists_mkQ_ofMul_eq p K t ht hw
     have hvw : vMap p K σ (b (some i)) =
         (m : ZMod p) • b none + ∑ j, ((ew j : ℤ) : ZMod p) • b (some j) := by
-      rw [hb_some, vMap_proj, ← hw_def, hw, hζw, ofMul_mul, ofMul_zpow, ofMul_prod, map_add,
-        map_zsmul, map_sum, hb_none, Int.cast_smul_eq_zsmul]
-      congr 1
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [ofMul_zpow, map_zsmul, hb_some, Int.cast_smul_eq_zsmul]
+      simp_rw [hb_some, hb_none, vMap_proj, ← hw_def, hm]
     rw [hvw, map_add, map_sum, Finsupp.add_apply, Finsupp.coe_finsetSum, Finset.sum_apply]
     simp only [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply,
       Option.some.injEq, reduceCtorEq, smul_eq_mul, mul_ite, mul_one, mul_zero, ite_false,
