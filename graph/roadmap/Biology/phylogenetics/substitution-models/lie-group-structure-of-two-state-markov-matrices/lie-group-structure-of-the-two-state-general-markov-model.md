@@ -14,7 +14,7 @@ stochastic when $0 \le a, b \le 1$ (the binary-symmetric model is $a = b$). The 
 
 $$\mathcal G^0 = \Big\{ e^{Q} : Q = \begin{pmatrix} -\alpha & \beta \\ \alpha & -\beta \end{pmatrix},\ \alpha, \beta \in \mathbb R \Big\}.$$
 
-(3) The Lie algebra $T_{\mathrm{id}}(\mathcal G^0)$, spanned by the elementary rate generators $L_1$ (state $1 \to 2$) and $L_2$ (state $2 \to 1$), has exactly one proper ideal, the line spanned by $L_1 - L_2$. It is the tangent space of the one-parameter normal subgroup
+(3) The Lie algebra $T_{\mathrm{id}}(\mathcal G^0)$, spanned by the elementary rate generators $L_1$ (state $1 \to 2$) and $L_2$ (state $2 \to 1$), has exactly one nonzero proper ideal, the line spanned by $L_1 - L_2$. It is the tangent space of the one-parameter normal subgroup
 
 $$\mathcal H = \Big\{ h_s = \begin{pmatrix} 1-s & -s \\ s & 1+s \end{pmatrix} : s \in \mathbb R \Big\},$$
 
