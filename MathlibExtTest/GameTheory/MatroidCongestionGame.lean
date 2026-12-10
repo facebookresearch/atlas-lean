@@ -27,6 +27,8 @@ import Mathlib.Tactic.NormNum
   nothing; and every best-response sequence has at most `n² rk = 4` moves.
 * On three links with delays `3`, `2` and `1` and one player, the move from link `0` to link `1`
   is an improving move but not a best-response move.
+* One player with no strategies and the free matroid on `ℕ` make no matroid congestion game, as
+  the matroid's only base, `ℕ` itself, is the resource set of no strategy.
 * The family `{{0, 1}, {2}}` on `Fin 3` is a nonempty anti-chain that is the set of bases of no
   matroid, so it meets the hypotheses of
   `WantedExt.GameTheory.MatroidCongestionGameWanted.exists_exponential_bestResponse_sequence`. -/
@@ -66,7 +68,8 @@ private theorem singleton_isMatroidGame {ι : Type*} [DecidableEq ι] {m : ℕ}
     (d : Fin (m + 1) → ℕ → ℝ) :
     (CongestionGame.singleton (ι := ι) d).IsMatroidGame fun _ => singletons m := by
   intro i B
-  rw [singletons_isBase]
+  change (∃ x, B = {x}) ↔ _
+  simp only [CongestionGame.uses_singleton, Finset.coe_singleton]
   exact ⟨fun ⟨x, hx⟩ => ⟨x, hx.symm⟩, fun ⟨x, hx⟩ => ⟨x, hx.symm⟩⟩
 
 /-- Singleton congestion games are matroid congestion games of rank one, so their
@@ -78,6 +81,14 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ} (d : Fin (m + 1) �
   have := ((singleton_isMatroidGame d).bestResponse_convergence fun _ => singletons_eRank m).1
     L s hs
   simpa using this
+
+/-- One player with no strategies and the free matroid on `ℕ`, whose only base is `ℕ` itself,
+make no matroid congestion game: no strategy uses that base. -/
+example : ¬ (⟨fun _ e => e.elim, fun _ _ => 0⟩ : CongestionGame Unit ℕ fun _ => Empty).IsMatroidGame
+    fun _ => Matroid.freeOn Set.univ := by
+  intro h
+  obtain ⟨a, -⟩ := (h () Set.univ).1 (Matroid.freeOn_isBase_iff.2 rfl)
+  exact a.elim
 
 /- Two players each pick one of two links, and a link used by `k` players has delay `k`. -/
 private noncomputable def twoLinks : CongestionGame (Fin 2) (Fin 2) (fun _ => Fin 2) :=
