@@ -61,9 +61,7 @@ private abbrev target : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
     · simp [targetDifferential, hi])
 
 private lemma target_d_one_two : target.d 1 2 = 𝟙 ResidueModule := by
-  have h := CochainComplex.of_d targetObject targetDifferential (1 : ℤ)
-  change target.d 1 (1 + 1) = targetDifferential 1 at h
-  simpa only [show (1 : ℤ) + 1 = 2 by decide] using h
+  simp [target, CochainComplex.of.d, targetDifferential]
 
 private instance : CommRing (source.X 0) := by
   change CommRing ℤ
@@ -86,7 +84,7 @@ private def etaComponent (i : ℤ) : source.X i ⟶ source.X i :=
 private def eta : source ⟶ source :=
   CochainComplex.ofHom etaComponent (by
     intro i
-    simp only [source_d, comp_zero, zero_comp])
+    simp [CochainComplex.of.d])
 
 private lemma eta_zero : eta.f 0 =
     ModuleCat.ofHom ((3 : ℤ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ)) := rfl
@@ -116,9 +114,9 @@ private lemma tau_annihilates : (Cochain.ofHom eta).comp tau (zero_add 1) = 0 :=
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro n
-    change reduction ((3 : ℤ) • n) = 0
-    rw [reduction.hom.map_smul]
-    exact (by decide : ∀ z : ZMod 3, (3 : ℤ) • z = 0) (reduction n)
+    change (((3 : ℤ) • (n : ℤ) : ℤ) : ZMod 3) = 0
+    exact (map_zsmul (Int.castAddHom (ZMod 3)) (3 : ℤ) (n : ℤ)).trans
+      ((by decide : ∀ z : ZMod 3, (3 : ℤ) • z = 0) ((n : ℤ) : ZMod 3))
   · rw [show tau.v p q hpq = 0 from
       Cochain.single_v_eq_zero reduction 1 p q hpq hp]
     exact comp_zero
@@ -126,7 +124,7 @@ private lemma tau_annihilates : (Cochain.ofHom eta).comp tau (zero_add 1) = 0 :=
 private lemma delta_tau_zero_two : (δ 1 2 tau).v 0 2 rfl = reduction := by
   rw [δ_v 1 2 rfl tau 0 2 rfl 1 1 rfl rfl]
   rw [tau_zero_one, target_d_one_two, source_d]
-  simpa only [zero_comp, smul_zero, sub_zero] using (Category.comp_id reduction)
+  simpa only [zero_comp, smul_zero, add_zero] using (Category.comp_id reduction)
 
 local instance : HasCokernel eta :=
   HomologicalComplex.hasCokernel_of_hasCokernel_f eta
@@ -199,7 +197,7 @@ example : generatorValue = (-1 : ZMod 3) := generator_value
 
 example : generatorValue ≠ (1 : ZMod 3) := by
   rw [generator_value]
-  norm_num
+  exact (by decide : (-1 : ZMod 3) ≠ 1)
 
 example : recoveredTau.v 0 1 rfl 1 = (1 : ZMod 3) := by
   rw [recovered_tau, tau_zero_one]
@@ -214,7 +212,7 @@ example : rawDifferentialRecovery.v 0 2 rfl 1 = (-1 : ZMod 3) :=
 
 example : rawDifferentialRecovery.v 0 2 rfl 1 ≠ (1 : ZMod 3) := by
   rw [raw_differential_value]
-  norm_num
+  exact (by decide : (-1 : ZMod 3) ≠ 1)
 
 example : recoveredDifferential.v 0 2 rfl 1 = (1 : ZMod 3) := by
   rw [recovered_differential, delta_tau_zero_two]

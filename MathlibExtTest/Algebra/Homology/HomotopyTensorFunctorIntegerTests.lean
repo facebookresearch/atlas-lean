@@ -79,32 +79,30 @@ private theorem tensorMap_multiples (a b : ℕ) :
   intro n
   apply HomologicalComplex.mapBifunctor.hom_ext
   intro p q hpq
-  apply ModuleCat.hom_ext
-  apply TensorProduct.ext'
-  intro x y
-  change ((mapAt ℤ (multiply a) (multiply b)).f n).hom
-      (mkAt ℤ P P p q n hpq x y) = (a * b) • mkAt ℤ P P p q n hpq x y
-  rw [mapAt_mk]
-  let t : P.X p →ₗ[ℤ] P.X q →ₗ[ℤ] TensorProduct ℤ (P.X p) (P.X q) :=
-    TensorProduct.mk ℤ (P.X p) (P.X q)
-  have hx : t (a • x) = a • t x := map_nsmul t x a
-  have hy : (t x) (b • y) = b • (t x y) := map_nsmul (t x) y b
-  have hxy : ((a • x) ⊗ₜ[ℤ] (b • y) : TensorProduct ℤ (P.X p) (P.X q)) =
-      (a * b) • (x ⊗ₜ[ℤ] y) := by
-    change t (a • x) (b • y) = (a * b) • t x y
-    calc
-      t (a • x) (b • y) = a • t x (b • y) := by
-        have hv := congrArg
-          (fun f : P.X q →ₗ[ℤ] TensorProduct ℤ (P.X p) (P.X q) => f (b • y)) hx
-        simpa only [LinearMap.smul_apply] using hv
-      _ = a • (b • t x y) :=
-        congrArg (fun z : TensorProduct ℤ (P.X p) (P.X q) => a • z) hy
-      _ = (a * b) • t x y := smul_smul a b (t x y)
-  let ι : TensorProduct ℤ (P.X p) (P.X q) →ₗ[ℤ] K.X n :=
-    (HomologicalComplex.ιMapBifunctor P P (ModuleCat.tensorBifunctorAt ℤ)
-      (.up ℤ) p q n hpq).hom
-  change ι ((a • x) ⊗ₜ[ℤ] (b • y)) = (a * b) • ι (x ⊗ₜ[ℤ] y)
-  exact (congrArg ι hxy).trans (map_nsmul ι (x ⊗ₜ[ℤ] y) (a * b))
+  let F : C ⥤ C ⥤ C := ModuleCat.tensorBifunctorAt ℤ
+  let ι : ((F.obj (P.X p)).obj (P.X q)) ⟶ K.X n :=
+    HomologicalComplex.ιMapBifunctor P P F (.up ℤ) p q n hpq
+  have hf : (F.map (a • 𝟙 (P.X p))).app (P.X q) =
+      a • 𝟙 ((F.obj (P.X p)).obj (P.X q)) := by
+    rw [CategoryTheory.Functor.map_nsmul, F.map_id (P.X p)]
+    rfl
+  have hg : (F.obj (P.X p)).map (b • 𝟙 (P.X q)) =
+      b • 𝟙 ((F.obj (P.X p)).obj (P.X q)) := by
+    rw [CategoryTheory.Functor.map_nsmul, (F.obj (P.X p)).map_id (P.X q)]
+  have hι : ι ≫ (mapAt ℤ (multiply a) (multiply b)).f n =
+      (F.map (a • 𝟙 (P.X p))).app (P.X q) ≫
+        (F.obj (P.X p)).map (b • 𝟙 (P.X q)) ≫ ι := by
+    simpa only [multiply, HomologicalComplex.nsmul_f_apply,
+      HomologicalComplex.id_f] using
+      (HomologicalComplex.ι_mapBifunctorMap
+        (K₁ := P) (K₂ := P) (L₁ := P) (L₂ := P)
+        (multiply a) (multiply b) F (.up ℤ) p q n hpq)
+  change ι ≫ (mapAt ℤ (multiply a) (multiply b)).f n =
+    ι ≫ ((a * b) • 𝟙 K).f n
+  rw [hι, hf, hg]
+  simp only [HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f,
+    Preadditive.nsmul_comp, Preadditive.comp_nsmul, Category.id_comp,
+    Category.comp_id, smul_smul]
 
 /-- The quotient-class map is multiplication by the product of the two scalars. -/
 private theorem tensorClassMap_multiples (a b : ℕ) :
