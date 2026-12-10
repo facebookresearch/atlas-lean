@@ -26,6 +26,6 @@ Separate these three quantitative inequalities for normalized rows. The marginal
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FourRowPermanent.lean#L37-L44)
+- [Claimed statement: `FourRowPermanent.lean`, lines 37–44](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FourRowPermanent.lean#L37-L44)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/238.md)
 - [Accompanying manuscript: A strict four-row permanent inequality and permutation moments](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-strict-four-row-permanent-inequality-and-permutation-moments-September-26-2026/main.pdf)

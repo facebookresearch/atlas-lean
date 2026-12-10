@@ -10,8 +10,6 @@ has nonnegative entries and satisfies
 
 $$E e = e - (1-\gamma) \sum_{t \ge 0} \gamma^t (P^{c\mu})^t e \le \gamma e .$$
 
-Hence $\|EQ\| \le \gamma\|Q\|$ and $Q \le Q'$ implies $EQ \le EQ'$ for all Q-functions.
-
 ## Depends on
 
 - [Operator form of the return-based operator for Markovian traces](operator-form-for-markovian-traces.md)
@@ -30,7 +28,7 @@ The entry of $P^\pi - P^{c\mu}$ at $((x,a),(x',a'))$ is $P(x' \mid x,a)(\pi(a' \
 
 $$E e = \gamma \sum_{t \ge 0} \gamma^t (P^{c\mu})^t e - \sum_{t \ge 0} \gamma^{t+1} (P^{c\mu})^{t+1} e = e - (1-\gamma)\sum_{t \ge 0} \gamma^t (P^{c\mu})^t e,$$
 
-and the last series is at least its $t = 0$ term $e$. A nonnegative matrix with row sums at most $\gamma$ has sup-norm operator norm at most $\gamma$ and preserves order.
+and the last series is at least its $t = 0$ term $e$. Derived here (Appendix C states only bound (13), for $Q_k-Q^*$): a nonnegative matrix with row sums at most $\gamma$ has sup-norm operator norm at most $\gamma$ and preserves order, so $\|EQ\| \le \gamma\|Q\|$, and $Q \le Q'$ implies $EQ \le EQ'$, for all Q-functions.
 
 ## Sources
 
