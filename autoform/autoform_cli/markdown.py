@@ -38,10 +38,11 @@ from __future__ import annotations
 
 import bisect
 import html
+import itertools
 import json
 import os
 import re
-from collections import Counter
+from collections import Counter, deque
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -1455,11 +1456,13 @@ class Retargeted:
 
 
 #: Where a destination stands in a page, read loosely, so that one no reader counts can be named: an inline link's
-#: or image's, a reference definition's, past any quote and list markers, its destination maybe on the next line,
-#: or a raw HTML ``href`` or ``src``. It reads a page as :func:`published_lines` writes it, each line break a ``\n``.
+#: or image's, a reference definition's, past any quote and list markers, each maybe on the next line past its quote
+#: markers, a definition's with nothing after it on its line but a title, or a raw HTML ``href`` or ``src``. It reads
+#: a page as :func:`published_lines` writes it, each line break a ``\n``.
 _DESTINATION = re.compile(
-    r"\]\(\s*(?:<([^<>\n]+)>|([^)\s]+))"
+    r"\]\([ \t]*(?:\n[ \t>]*)?(?:<([^<>\n]+)>|([^)\s]+))"
     r"|^[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t][ \t>]*)*\[[^\]\n]*\]:[ \t]*(?:\n[ \t>]*)?(?:<([^<>\n]+)>|(\S+))"
+    r"(?=[ \t]*(?:$|[\"'(]))"
     r"|\b(?:href|src)[ \t]*=[ \t]*(?:\"([^\"\n]*)\"|'([^'\n]*)'|([^\s\"'<>=`]+))",
     re.MULTILINE | re.IGNORECASE,
 )
@@ -1601,27 +1604,35 @@ def _written_at(text: str, at: int) -> str | None:
 
 #: A backslash escape, as the site reads one in an inline link's destination: the character it escapes.
 _ESCAPED = re.compile(r"\\(.)", re.DOTALL)
-#: A destination up to a quote, which the site may read as opening a title, as in ``[a](b.md'title')``.
+#: A destination up to a quote, which the site may read as opening a title, as in ``[a](b.md'title')``, and one up
+#: to the first quote of the other kind after it, which it reads so where the first opens none, as in
+#: ``[a](Euler's lemma.md "Euler")``.
 _UNQUOTED = re.compile(r"[^'\"]*")
+_UNQUOTED_OTHER = re.compile(r"[^'\"]*(?:'[^\"]*|\"[^']*)?")
 #: The characters a backslash escapes in Markdown.
 _PUNCTUATION = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
+#: Where a destination the site reads can start: past an inline link's ``](`` or a definition's ``]:``, the blanks
+#: after it, a line break and the quote markers after that, and a '<' and the blanks after it, the second group.
+_OPENED = re.compile(r"\](?:\(|:)[^\S\n]*(?:\n[ \t>]*)?(<\s*)?")
+#: A destination in angle brackets, up to the '>' that closes them, across a line break.
+_ANGLED = re.compile(r"[^<>]*")
 
 
 def _readings(text: str) -> set[str]:
-    """Each destination the site could read on *text*, from each place :func:`site_links` can mark: as
-    :func:`_written_at` reads it there or, written bare, up to the ')' that closes it, blanks and nested parentheses
-    included; each without the blanks around it, with its escapes read, and up to a quote or a blank, either of which
-    can open a title. The loose reading misses some, as one holding a '(' the site balances or a blank, or one on the
-    line below its ``](``, past a quote marker."""
+    """Each destination the site could read on *text*, wherever :data:`_OPENED` finds one can start: as
+    :data:`_WRITTEN_BARE` reads it there, or up to the ')' that closes it, blanks and nested parentheses included, or,
+    in angle brackets, up to the '>' that closes them; each without the blanks around it, with its escapes read, and up
+    to a quote, to the first quote of the other kind after it, or to a blank, any of which can open a title. The loose
+    reading misses some, as one holding a '(' the site balances or a blank, or one in angle brackets across a line
+    break."""
 
     readings: set[str] = set()
-    for at, kind in _link_candidates(text)[0].items():
-        if kind == "autolink":
-            continue
-        written = _written_at(text, at) or ""
-        for reading in {written, written if at and text[at - 1] == "<" else _balanced(text, at)}:
+    for found in _OPENED.finditer(text):
+        at, bare = found.end(), _WRITTEN_BARE.match(text, found.end())
+        for reading in {bare[0] if bare else "", _ANGLED.match(text, at)[0] if found[1] else _balanced(text, at)}:
             for spelled in (reading, _ESCAPED.sub(r"\1", reading)):
-                readings |= {spelled.strip(), _UNQUOTED.match(spelled)[0].strip(), *spelled.split()[:1]}
+                readings |= {spelled.strip(), *spelled.split()[:1]}
+                readings |= {_UNQUOTED.match(spelled)[0].strip(), _UNQUOTED_OTHER.match(spelled)[0].strip()}
     readings.discard("")
     return readings
 
@@ -1652,7 +1663,9 @@ def _graph_stale(
     ``(line, old destination)`` for each link they count on that line that names an old destination of *changed*
     and still names it; and the lines where the rewritten page reads otherwise than each link moving would, a link
     changing, appearing or going that no move explains. A reading's links on a line are matched, as :func:`_kept`
-    matches them, to what it finds there now."""
+    matches them, to what it finds there now. Links that swap destinations, each one's new destination another's old
+    one, read as moved even where they are left as they were, as the counts cannot tell the two apart; a move never
+    swaps two destinations."""
 
     found: dict[tuple[int, int], tuple[list[str], Counter[str]]] = {}
     for (reading, line, target), count in read.items():
@@ -1675,35 +1688,56 @@ def _kept(before: list[str], now: Counter[str], changed: Mapping[str, str]) -> t
     """Which of *before*, the destinations a reading found on a line, it still finds as they were among *now*, what it
     finds there on the page rewritten; and whether anything is left over on either side. Each is matched to its new
     destination or to itself, as many as can be, and to itself where either would do: two spellings of one file, or
-    one link's new destination that is another's old one, still pair off."""
+    one link's new destination that is another's old one, still pair off. The links to one destination are matched
+    together, so a line holding many costs little."""
 
-    found = sorted(now.elements())
-    slots: dict[str, list[int]] = {}
-    for slot, target in enumerate(found):
-        slots.setdefault(target, []).append(slot)
-    holder: dict[int, int] = {}
-
-    def take(index: int, seen: set[int]) -> bool:
-        old = before[index]
-        for target in (old, changed[old]) if old in changed else (old,):
-            for slot in slots.get(target, ()):
-                if slot not in seen:
-                    seen.add(slot)
-                    if slot not in holder or take(holder[slot], seen):
-                        holder[slot] = index
-                        return True
-        return False
-
-    try:
-        for index in range(len(before)):
-            take(index, set())
-    except RecursionError:
-        # A line too long to match: every old destination on it is kept, and the line is read otherwise.
-        return [target for target in before if target in changed], True
-    kept = [
-        before[index] for slot, index in holder.items() if before[index] in changed and found[slot] == before[index]
-    ]
-    return kept, len(holder) < max(len(before), len(found))
+    olds = Counter(before)
+    # Where each old destination can go, itself first, of what the rewritten page finds; and which go to each found.
+    goes = {old: [target for target in dict.fromkeys((old, changed.get(old, old))) if now[target]] for old in olds}
+    takers = {target: [old for old in olds if target in goes[old]] for target in now}
+    flow: Counter[tuple[str, str]] = Counter()
+    left, room = Counter(olds), Counter(now)
+    for old in olds:
+        if old in goes[old]:
+            flow[old, old] = taken = min(left[old], room[old])
+            left[old], room[old] = left[old] - taken, room[old] - taken
+    while True:
+        # A shortest path from an old destination with links left to a found one with room: an old destination steps to
+        # where it can go, and a found one with no room back to an old destination some of whose links it holds.
+        came: dict[tuple[bool, str], tuple[bool, str] | None] = {(True, old): None for old in olds if left[old]}
+        queue, end = deque(came), None
+        while queue and end is None:
+            node = queue.popleft()
+            is_old, value = node
+            steps = (
+                [(False, target) for target in goes[value]]
+                if is_old
+                else [(True, old) for old in takers[value] if flow[old, value]]
+            )
+            for step in steps:
+                if step not in came:
+                    came[step] = node
+                    if not step[0] and room[step[1]]:
+                        end = step
+                        break
+                    queue.append(step)
+        if end is None:
+            break
+        path = [end]
+        while (back := came[path[-1]]) is not None:
+            path.append(back)
+        path.reverse()
+        moves = list(itertools.pairwise(path))
+        amount = min([left[path[0][1]], room[end[1]]] + [flow[old, target] for (_, target), (_, old) in moves[1::2]])
+        for (is_old, one), (_, other) in moves:
+            if is_old:
+                flow[one, other] += amount
+            else:
+                flow[other, one] -= amount
+        left[path[0][1]] -= amount
+        room[end[1]] -= amount
+    kept = [old for old in sorted(olds) if old in changed for _ in range(flow[old, old])]
+    return kept, sum(flow.values()) < max(len(before), now.total())
 
 
 def _left(
@@ -1721,9 +1755,12 @@ def _left(
 
     The graph's readers, which found *read* on *text*, are asked where each link they still count, *counted*, reads its
     destination: the page is read again with each place that holds an old destination, a site place of *named* or
-    one the loose reading of *page* finds, written as a name no page holds. Such a link is named on the line of each
-    place it reads, or on its own; a link the site shows that kept its old destination, on its place's line, unless
-    the readers named it there; and a place nothing reads, as uncounted. Where they count none, they read none.
+    one the loose reading of *page* finds, holding a name no page holds in place of its first word, so the page reads
+    as before but for that word. Such a link is named on the line of each place they read its old destination from,
+    the word put back, or else on its own. A link the site shows that kept its old destination is named on its
+    place's line, unless the readers named it there; one it shows at no place, where its address is written after a
+    ``](`` or ``]:`` at no other place, or else on its own line or the first; and a place nothing reads is uncounted.
+    Where they count none, they read none.
     """
 
     starts, breaks = _line_starts(text), _line_starts(page)
@@ -1741,52 +1778,64 @@ def _left(
     name = "autoformplace"
     while name in text:
         name += "x"
+    # A place's first word, a run of letters and digits, gives way to a name and an index; every other character
+    # stays, so each link, definition and title reads as before. One with no word takes the name at its end.
     probes: list[tuple[int, str, str]] = []
+    words: dict[str, tuple[int, str]] = {}
     for index, at in enumerate(sorted(left)):
         # One that overlaps the place before it stays as written.
-        if not probes or at >= probes[-1][0] + len(probes[-1][1]):
-            probes.append((at, left[at], f"{name}{index}"))
+        if probes and at < probes[-1][0] + len(probes[-1][1]):
+            continue
+        tag, word = f"{name}{index}", _WORD.search(left[at])
+        probes.append(
+            (at, left[at], left[at][: word.start()] + tag + left[at][word.end() :] if word else left[at] + tag)
+        )
+        words[tag] = (at, word[0] if word else "")
     reads: dict[int, set[int]] = {}
-    dropped: set[tuple[int, str]] = set()
+    # The places the readers read each destination from, by line, with the word put back: what they read from each
+    # on the page as written.
+    read_from: dict[tuple[int, str], set[int]] = {}
     # Where the readers count no old destination, they read none of these places.
     if probes and counted:
-        places_named = {probe: at for at, _, probe in probes}
-        probed = _counted_links(_replaced(text, probes))
-        for _, line, target in probed:
-            if target in places_named:
-                reads.setdefault(places_named[target], set()).add(line)
-        # What the readers no longer read where they read a name instead.
-        dropped = {
-            (line, target) for (reading, line, target), count in read.items() if probed[reading, line, target] < count
-        }
+        tagged = re.compile(re.escape(name) + r"\d+")
+        for _, line, target in _counted_links(_replaced(text, probes)):
+            if (found := tagged.search(target)) and found[0] in words:
+                at, word = words[found[0]]
+                reads.setdefault(at, set()).add(line)
+                read_from.setdefault((line, target[: found.start()] + word + target[found.end() :]), set()).add(at)
     stale: set[tuple[int, str]] = set()
     named_at: set[int] = set()
     for line, old in counted:
-        # The places it reads: those holding its old destination, or else any its line reads.
-        sources = {place for place, lines in reads.items() if line in lines} if (line, old) in dropped else set()
-        sources = {place for place in sources if left[place] == old} or sources
+        sources = read_from.get((line, old), set())
         stale |= {(_spot(starts, place)[0], old) for place in sources} or {(line, old)}
         named_at |= sources
     olds = {old for _, old in counted}
+    # What each place rewritten or named holds, where an address the site shows at no place is not written.
+    taken = [(begin, was) for begin, was, _ in places.values()] + [(place, left[place]) for place in named_at]
+    taken += [(start, written) for _, start, written, _ in named if start is not None]
     for link, start, _, _ in named:
         if start in places or start in named_at:
             continue
         if start is not None:
             stale.add((_spot(starts, start)[0], link.href))
+            continue
+        # The site shows it at no place: where its address, maybe with escapes, is written as a destination.
+        spelled = re.compile(
+            "".join(f"\\\\?{re.escape(c)}" if c in _PUNCTUATION else re.escape(c) for c in link.href)
+            + r"(?![^\s)>\"'])"
+        )
+        written = {
+            _spot(starts, found.end())[0]
+            for found in _OPENED.finditer(text)
+            if spelled.match(text, found.end())
+            and not any(begin <= found.end() < begin + len(was) for begin, was in taken)
+        }
+        if written:
+            stale |= {(line, link.href) for line in written}
         elif link.line is not None:
             stale.add((link.line, link.href))
         elif link.href not in olds:
-            # The site shows it at no place: where its address is written, maybe with escapes, outside the places
-            # rewritten, or else on the first line.
-            spelled = re.compile(
-                "".join(f"\\\\?{re.escape(c)}" if c in _PUNCTUATION else re.escape(c) for c in link.href)
-            )
-            written = {
-                _spot(starts, found.start())[0]
-                for found in spelled.finditer(text)
-                if not any(begin <= found.start() < begin + len(was) for begin, was, _ in places.values())
-            }
-            stale |= {(line, link.href) for line in written or {1}}
+            stale.add((1, link.href))
     shown = {start for _, start, _, _ in named if start is not None}
     uncounted: set[tuple[int, str]] = set()
     for match, destination in loose:
@@ -1795,6 +1844,10 @@ def _left(
         if destination in changed and at not in shown and not reads.get(at) and (line, destination) not in stale:
             uncounted.add((line, destination))
     return stale, uncounted
+
+
+#: A run of letters and digits.
+_WORD = re.compile(r"[^\W_]+")
 
 
 def _replaced(text: str, places: list[tuple[int, str, str]]) -> str:
