@@ -25,8 +25,10 @@ concatenation even in degree two, where commutativity is not available.
 * A. Hatcher, *Algebraic Topology*, the author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §4.1, pp. 340, 343.
   Page numbers here are those of that edition.
-* J. P. May, *A Concise Course in Algebraic Topology*, Chapter 9, §1, p. 65
-  (relative path-space description, with the path parameter reversed here).
+* J. P. May, [*A Concise Course in Algebraic
+  Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), Chapter 9, §1, p. 65
+  (relative path space), and Chapter 5, §2, p. 41 (compactly generated convention). Here the path
+  direction is reversed and the ordinary compact-open topology is used for an arbitrary space.
 -/
 
 @[expose] public section
@@ -62,8 +64,11 @@ structure DiskCubePresentation (s : B) where
 /-- **Relative path space.** For $x\in A\subseteq X$, take the paths in $X$ that start in $A$ and
 end at $x$, with the subspace topology from the compact-open mapping space.
 
-Source: J. P. May, *A Concise Course in Algebraic Topology*, Chapter 9, §1, p. 65, with the
-path parameter reversed. -/
+Source: J. P. May, [*A Concise Course in Algebraic
+Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), Chapter 9, §1, p. 65,
+for the relative path-space description; Chapter 5, §2, p. 41, for the compactly generated
+convention. Here the path direction is reversed and the ordinary compact-open topology is used
+for an arbitrary space. -/
 abbrev RelativePath (x : A) := {p : C(I, X) // p 0 ∈ A ∧ p 1 = x.val}
 
 def RelativePath.base (x : A) : RelativePath x := ⟨const _ x.val, x.property, rfl⟩
@@ -202,8 +207,11 @@ $(D^{m+1},S^m,s)$ collapsing the top and side faces. For $x\in A\subseteq X$, ho
 maps of triples into $(X,A,x)$ are in bijection with $\pi_m$ of the space of paths from $A$ to
 $x$, based at the constant path.
 
-Source: J. P. May, *A Concise Course in Algebraic Topology*, Chapter 9, §1, p. 65, with the
-path parameter reversed.
+Source: J. P. May, [*A Concise Course in Algebraic
+Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), Chapter 9, §1, p. 65,
+for the relative path-space description; Chapter 5, §2, p. 41, for the compactly generated
+convention. Here the path direction is reversed and the ordinary compact-open topology is used
+for an arbitrary space.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §4.1, p. 343 (disk and cube models). -/
