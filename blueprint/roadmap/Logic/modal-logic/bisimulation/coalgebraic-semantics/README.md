@@ -7,3 +7,4 @@
 - [GSOS rules are natural transformations](gsos-rules-as-natural-transformations.md)
 - [Abstract GSOS: universal semantics and bisimilarity as a congruence](abstract-gsos-bisimilarity-is-a-congruence.md)
 - [Klin–Nachyła: whether a mixed GSOS specification induces a distributive law is undecidable](mixed-gsos-specifications-and-distributive-laws-undecidable.md)
+- [Congruence rule formats for coalgebraic trace semantics via generalized determinization](generalized-determinization-congruence-formats-for-coalgebraic-traces.md)

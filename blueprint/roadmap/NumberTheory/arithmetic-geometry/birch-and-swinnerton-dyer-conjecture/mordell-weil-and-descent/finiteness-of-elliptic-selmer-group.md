@@ -11,7 +11,7 @@ $$
 is a finite abelian group annihilated by $n$.
 
 
-This is the elliptic-curve case of item 3 of [Selmer groups of abelian varieties](../../cassels-tate-pairing/selmer-groups-of-abelian-varieties.md).
+This is the elliptic-curve case of item 2 of [Finiteness of the Selmer groups](../../cassels-tate-pairing/selmer-and-shafarevich-tate-groups/finiteness-of-selmer-groups.md).
 
 ## Proof sketch
 

@@ -2,6 +2,8 @@
 
 Functional-analytic and quantitative approximation foundations for shallow and deep neural networks: Cybenko's discriminatory criterion, Hornik's $L^p$ density theorem, Barron's dimension-free Fourier approximation rate, and Yarotsky's deep ReLU approximation of squaring, multiplication, and Sobolev functions.
 
+- [Ridge Function](ridge-function.md)
+- [Discriminatory Sigmoidal Data](discriminatory-sigmoidal-data.md)
 - [Discriminatory and sigmoidal activation functions](discriminatory-function-and-cybenko-criterion.md)
 - [Cybenko's universal approximation theorem](cybenko-universal-approximation-theorem.md)
 - [Hornik's $L^p$ universal approximation theorem](hornik-lp-universal-approximation.md)

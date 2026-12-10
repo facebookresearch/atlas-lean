@@ -1,5 +1,6 @@
 # Anchored Parallel Repetition for Nonlocal Games
 
+- [Anchor coin](anchor-coin.md)
 - [Anchoring a two-prover game](anchoring-a-two-prover-game.md)
 - [Conditional independence of the noisy reveal in anchored repetition](noisy-reveal-conditional-independence.md)
 - [Entropy cost of postselecting on checked answers](entropy-cost-of-checked-answer-postselection.md)

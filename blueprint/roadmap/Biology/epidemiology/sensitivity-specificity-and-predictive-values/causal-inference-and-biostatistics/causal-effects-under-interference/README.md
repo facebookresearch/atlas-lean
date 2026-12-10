@@ -10,6 +10,8 @@ Estimands and design-based estimators for randomized experiments in which one un
 - [Policy Mean](policy-mean.md)
 - [Infinitesimal Policy Effect](infinitesimal-policy-effect.md)
 - [Average direct, indirect and overall effects under interference](average-direct-and-indirect-effects-under-interference.md)
+- [Horvitz Thompson ADE](horvitz-thompson-ade.md)
+- [Horvitz Thompson AIE](horvitz-thompson-aie.md)
 - [Horvitz–Thompson estimator of the average indirect effect](horvitz-thompson-estimator-of-the-average-indirect-effect.md)
 - [Expected exposure effects under misspecified exposure mappings](expected-exposure-effects-under-misspecified-exposure-mappings.md)
 - [Variance bound for exposure effects under misspecification](variance-bound-for-exposure-effects-under-misspecification.md)

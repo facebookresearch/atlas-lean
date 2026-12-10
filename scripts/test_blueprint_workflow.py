@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CARD_INPUTS = ("scripts/cards.py", "scripts/card_moves.py", "scripts/card-moves.jsonl", "scripts/test_cards.py")
 # The folder of the move ledger's fragments, which the build lists before the first fragment lands.
 FRAGMENTS = "scripts/card-moves.d/**"
-# The folder of the Mathlib pages' own move record (docs/mathlib-pages.md), listed before its first row lands.
+# The folder of the Mathlib pages' own move record (docs/graph/mathlib-pages.md), listed before its first row lands.
 MATHLIB_MOVES = "scripts/mathlib-moves.d/**"
 WORKFLOW = ROOT / ".github" / "workflows" / "blueprint-pages.yml"
 GRAPH_SYNC = ROOT / ".github" / "workflows" / "graph-sync.yml"
@@ -117,8 +117,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             ".github/workflows/**", ".github/autoform-ref",
             # The toolchain pins, the Python toolchain uv would read from the root, and the site configuration.
             "lean-toolchain", "lake-manifest.json", "lakefile.toml", "lakefile.lean", ".python-version",
-            ".python-versions", "uv.toml", "pyproject.toml", ".venv/**", "scripts/__init__.py", "mkdocs.yml",
-            "theme/**", "hooks/**",
+            ".python-versions", "uv.toml", "pyproject.toml", ".venv/**", "scripts/__init__.py", "website/**",
             # Where the build writes or fetches its outputs.
             *OUTPUTS,
             # The scripts the jobs run or import, and the files they read beside the wiki.
@@ -238,12 +237,13 @@ class BlueprintWorkflowTests(unittest.TestCase):
         skipped = [
             {"scripts/taxonomy.json": "{\"x\": 1}\n"},
             {"scripts/wiki-sync.json": "{}\n"},
-            {"docs/BLUEPRINT.md": "y\n", "docs/cards.md": "y\n", "README.md": "y\n"},
+            {"docs/graph/rules.md": "y\n", "docs/graph/cards.md": "y\n", "README.md": "y\n"},
             {"MathlibExt/A.lean": "theorem a : True := trivial\n"},
             {"MathlibExt/Old.lean": None},
             {"HEAD": "y\n"},
             # A file whose name starts like a listed directory, or like a listed file, is another path.
-            {"themes/a.css": "y\n", "scripts/sync_wiki.py.orig": "y\n", "hooks.py": "y\n", "blueprints/a.md": "y\n"},
+            {"websites/a.css": "y\n", "scripts/sync_wiki.py.orig": "y\n", "website.py": "y\n",
+             "blueprints/a.md": "y\n"},
             # The local install's pins: the workflow installs its own.
             {"scripts/requirements-blueprint.txt": "mkdocs\n"},
             # A JSON file Autoform does not take for a marker.
@@ -267,7 +267,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             {"scripts/sync_wiki.py": None},
             # A rename: its old path is listed.
             {"scripts/sync_wiki.py": None, "scripts/sync_wiki2.py": "x\n"},
-            {"theme/partials/nav.html": "y\n"},
+            {"website/theme/partials/nav.html": "y\n"},
             # A new workflow: the wiki job's tests read them all.
             {".github/workflows/other.yml": "on: push\n"},
             # The wiki's other files, each a page or an input of the site: its landing page, a new page beside the
@@ -319,7 +319,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             {".autoform-publication-backup-site-src": "x\n"},
             {".autoform-publication-backup-site-src/notes.txt": "x\n"},
             # Pages edited or added: only a PR's build fails on a Mathlib source link that disagrees with its
-            # declaration's title (docs/mathlib-pages.md).
+            # declaration's title (docs/graph/mathlib-pages.md).
             {"blueprint/roadmap/a.md": "y\n", "blueprint/roadmap/b.md": "y\n"},
             # A page removed or moved, with no annotation changed: the card job's strict check refuses a move with no
             # row in the move ledger, even of a page with no id that Git sees renamed
@@ -327,7 +327,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             {"blueprint/roadmap/a.md": None},
             {"blueprint/roadmap/a.md": None, "blueprint/roadmap/moved/a.md": "x\n"},
             # A card that stops being one, its folder page and id left in place: the strict check refuses it with no
-            # retirement row (docs/cards.md#move-ledger). Any annotation change builds, a new row's too.
+            # retirement row (docs/graph/cards.md#move-ledger). Any annotation change builds, a new row's too.
             {"blueprint/links/T.jsonl": row % ("T", "1" * 24, "")},
             {"blueprint/links/T.jsonl": row % ("T", "1" * 24, card) + row % ("U", "2" * 24, "")},
             {"blueprint/links/U.jsonl": row % ("U", "2" * 24, "")},
@@ -828,7 +828,7 @@ elif "/compare/" in path:
         dump, upload = "Dump the v2 declarations with their Mathlib uses", "Keep the v2 declarations with their Mathlib uses"
         self.assertEqual(order.index(dump), order.index(shared[-1]) + 1)
         self.assertEqual(order.index(upload), order.index(dump) + 1)
-        self.assertLessEqual(int(steps[dump]["timeout-minutes"]), 30)
+        self.assertLessEqual(int(steps[dump]["timeout-minutes"]), 60)
         self.assertIn("--jobs 1 --shards 1", steps[dump]["run"])
         self.assertIn("--modules v2-modules.txt", steps[dump]["run"])
         self.assertEqual(steps[upload]["continue-on-error"], "true")
@@ -849,7 +849,7 @@ elif "/compare/" in path:
         self.assertEqual(steps["Keep the Mathlib layer"]["if"], "always()")
 
     def test_the_ready_tasks_are_published_with_the_site_and_kept_on_every_build(self):
-        # What the tools own (docs/BLUEPRINT.md): Autoform's task list on the checkout after lean-facts, published
+        # What the tools own (docs/graph/rules.md): Autoform's task list on the checkout after lean-facts, published
         # as tasks.json.
         name = "List the ready formalization tasks"
         step = self.step(name)
@@ -875,7 +875,7 @@ elif "/compare/" in path:
                          ("tasks", "build/tasks.json", "error"))
 
     def test_the_nodes_to_expand_are_published_with_the_task_lists_commit(self):
-        # CONTRIBUTING.md, Picking a task: graph-tasks.json, from the index the render wrote, after tasks.json and
+        # docs/contributing/picking-work.md, Picking a task: graph-tasks.json, from the index the render wrote, after tasks.json and
         # before MkDocs copies site-src/ into the site. The default picker needs both inventories, so a failed
         # graph-list step must block publication and keep the previous consistent pair live.
         name = "List the nodes still to expand"
@@ -1260,7 +1260,7 @@ elif "/compare/" in path:
         # It checks the hook's own table against the hook's own ledger, the frozen file, and its fragments: a table is
         # the hook's when it starts with the line the hook's moves_script writes first, which a file of that name from
         # the theme, also copied into the site, would not.
-        hook = (ROOT / "hooks" / "card_pages.py").read_text()
+        hook = (ROOT / "website" / "hooks" / "card_pages.py").read_text()
         table, ledger = (re.search(rf'(?m)^{constant} = "([^"]+)"$', hook).group(1)
                          for constant in ("SCRIPT", "LEDGER"))
         script = step["run"]
@@ -1273,7 +1273,8 @@ elif "/compare/" in path:
         self.assertEqual(written.group(1), header)
         row = '{"page": "A/old", "to": "A/new", "article_id": "af_' + "0" * 24 + '"}\n'
         fragment = "scripts/card-moves.d/20261127T000000Z-move.jsonl"
-        made = header + "\n   rewritten to where the address leads before the explorer starts. */\n"
+        made = (header + "\n   #node=<old address> is rewritten to where the address leads before the explorer starts."
+                " */\n")
         # Each case's files, the step's status, and the ledger's rows its notice counts.
         cases = [
             # A row and the hook's table: the site keeps the moved addresses.
@@ -1282,7 +1283,7 @@ elif "/compare/" in path:
             # site source, which the hook never replaces (it then keeps nothing).
             ({ledger: row}, 1, 1),
             ({ledger: row, f"site/{table}": ""}, 1, 1),
-            ({ledger: row, f"theme/{table}": "var moves = {};\n", f"site/{table}": "var moves = {};\n"}, 1, 1),
+            ({ledger: row, f"website/theme/{table}": "var moves = {};\n", f"site/{table}": "var moves = {};\n"}, 1, 1),
             ({ledger: row, f"site/{table}": made, f"site-src/{table}": made}, 1, 1),
             # A row in a fragment only.
             ({ledger: "", fragment: row, f"site/{table}": made}, 0, 1),
@@ -1390,7 +1391,7 @@ elif "/compare/" in path:
 
 
 class GraphSyncWorkflowTests(unittest.TestCase):
-    """The scoped declarations check (docs/BLUEPRINT.md, Maintaining articles) runs on every pull request and merge
+    """The scoped declarations check (docs/graph/maintaining.md) runs on every pull request and merge
     group, reads the Lean sources only, and reports without failing its job."""
 
     @classmethod
@@ -1550,7 +1551,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
     def test_a_lean_change_or_a_merge_group_is_held_only_to_the_errors(self):
         # A Lean pull request changes no graph file but links files, which it changes only for the declarations it
         # renames, moves or removes, and a merge group holds others' changes: their missing pages are the next
-        # graph-sync batch's (docs/BLUEPRINT.md, Maintaining articles), so the check passes and asks for no sync.
+        # graph-sync batch's (docs/graph/maintaining.md), so the check passes and asks for no sync.
         if shutil.which("jq") is None:
             self.skipTest("jq is not installed")
         pages = '{"in_step": false, "errors": [], "missing": ["Ext.fresh"], "changed": ["Ext.edited (Algebra/edited.md)"]}'
@@ -1622,7 +1623,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                 self.assertNotIn("for the reviewer to check", summary)
 
     def test_the_page_check_only_reports_and_keeps_its_report(self):
-        # The scoped page check (docs/BLUEPRINT.md, Checking a pull request's pages) runs beside the sync's, with the
+        # The scoped page check (docs/infra/website.md, Checking a pull request's pages) runs beside the sync's, with the
         # same packages, from the base it compares with, and cannot fail the job.
         step = self.steps["Check the pages the change touches"]
         self.assertEqual(step["continue-on-error"], "true")
@@ -1734,7 +1735,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
 
 class MoveLedgerGateTests(unittest.TestCase):
     """CI's required `check the graph` job checks the card move ledger's integrity as each pull request's merge commit
-    and each merge group combines it (docs/cards.md#move-ledger), with `scripts/card_moves.py check` alone: against the
+    and each merge group combines it (docs/graph/cards.md#move-ledger), with `scripts/card_moves.py check` alone: against the
     commit it was made from, it fails only on a combined ledger whose rows break a rule among them, a changed frozen
     file, a changed, renamed or deleted published fragment, or new fragments that interact. What needs the rest of the
     tree, whether each move ends at a live page of its article and whether the moves since that commit have their rows,

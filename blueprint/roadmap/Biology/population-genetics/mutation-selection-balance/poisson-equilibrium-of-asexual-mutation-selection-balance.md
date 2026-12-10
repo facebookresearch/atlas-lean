@@ -14,11 +14,13 @@ $$\bar w = \mathbb E\bigl[(1 - s)^K\bigr] = e^{-U},$$
 
 which does not depend on $s$, and the mutation-free class has frequency $\mathbb P(K = 0) = e^{-U/s}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Poisson law as a probability measure](../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Finite sums of independent Poisson variables are Poisson](../../../Probability/distributions/discrete/poisson-distribution/has-law-sum-poisson-measure.md)
 
