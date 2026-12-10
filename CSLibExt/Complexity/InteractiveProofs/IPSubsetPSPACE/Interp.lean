@@ -733,11 +733,13 @@ private theorem start_eq (x : List Bool) :
   · rw [update_of_ne (by simp)]; rfl
 
 omit [Fintype R] [DecidableEq J] [Fintype P] [DecidableEq P] [Fintype J] in
-/-- **Register programs within a polynomial bound decide `PSPACE` languages.** Let `pr` be a
-register program with oracle machines `O` and let $B$ be a polynomial. If for every input $x$ the
-program, started with $x$ reversed in its input register and every other register empty, runs
-within the bound $B(|x|)$ (`Exec`) to a state whose result register has top bit $f(x)$, then the
-language $\{x \mid f(x)\}$ is in multi-tape `PSPACE`. -/
+/-- **Register programs within a polynomial bound decide `PSPACE` languages.** Let the register
+type `R` (with decidable equality), the oracle type `J` and the procedure type `P` be finite, let
+`pr` be a register program with oracle machines `O`, let $B$ be a polynomial and
+$f$ : `List Bool → Bool`. If for every input $x$ the main command of `pr`, started at depth $0$
+with $x$ reversed in the input register and every other register empty, runs within the bound
+$B(|x|)$ (`Exec pr.body O.Ret (B.eval |x|) 0 pr.main …`) to a state whose result register has top
+bit $f(x)$, then the language $\{x \mid f(x) = \mathrm{true}\}$ is in multi-tape `PSPACE`. -/
 public theorem mem_PSPACE_of_exec [Finite R] [Finite J] [Finite P] (pr : Prog R J P) (O : Oracle J)
     (Bp : Polynomial ℕ) (f : List Bool → Bool)
     (h : ∀ x, ∃ s', Exec pr.body O.Ret (Bp.eval x.length) 0 pr.main

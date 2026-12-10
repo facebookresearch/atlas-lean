@@ -36,12 +36,14 @@ namespace Cslib.Complexity.InteractiveProofs
 
 open Function MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
   Cslib.Complexity.Classes Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
+open Cslib.Complexity.DenseSAT.Converter (encSnd bitEncode_list)
 
 namespace IPSubsetPSPACE
 
 /-- **The two verifier oracles.** Oracle `true` runs the machine `m`, oracle `false` the machine
 `d`. -/
-noncomputable def mkOracle (m d : Turing.FinTM2) (ιm : Bool → m.Γ m.k₀) (ιd : Bool → d.Γ d.k₀)
+private noncomputable def mkOracle (m d : Turing.FinTM2) (ιm : Bool → m.Γ m.k₀)
+    (ιd : Bool → d.Γ d.k₀)
     (om : Bool → m.Γ m.k₁) (od : Bool → d.Γ d.k₁) (vm : m.Γ m.k₁ → Bool)
     (vd : d.Γ d.k₁ → Bool) (hm : ∀ b, vm (om b) = b) (hd : ∀ b, vd (od b) = b)
     (Tm Td : Polynomial ℕ) : Oracle Bool where
@@ -52,7 +54,7 @@ noncomputable def mkOracle (m d : Turing.FinTM2) (ιm : Bool → m.Γ m.k₀) (�
   hoV j := match j with | true => hm | false => hd
   T j := match j with | true => Tm | false => Td
 
-theorem sum_map_le {α : Type} (f : α → ℕ) (c : ℕ) :
+private theorem sum_map_le {α : Type} (f : α → ℕ) (c : ℕ) :
     ∀ l : List α, (∀ e ∈ l, f e ≤ c) → (l.map f).sum ≤ l.length * c
   | [], _ => by simp
   | a :: l, h => by
@@ -60,12 +62,12 @@ theorem sum_map_le {α : Type} (f : α → ℕ) (c : ℕ) :
     have h2 := sum_map_le f c l (fun e he => h e (by simp [he]))
     simp [Nat.succ_mul]; omega
 
-theorem length_tr (ps : List (List Bool × List Bool)) : (tr ps).length = 2 * ps.length := by
+private theorem length_tr (ps : List (List Bool × List Bool)) : (tr ps).length = 2 * ps.length := by
   induction ps with
   | nil => rfl
   | cons p ps ih => simp [tr] at ih ⊢; omega
 
-theorem length_rep_le {cap rnd : ℕ} {ps : List (List Bool × List Bool)}
+private theorem length_rep_le {cap rnd : ℕ} {ps : List (List Bool × List Bool)}
     (h : Valid cap rnd ps) : (rep ps).length ≤ 2 * rnd * (2 * cap + 1) := by
   have h1 : (rep ps).length = ((tr ps).map fun e => 2 * e.length + 1).sum := by
     simp [rep, List.length_flatten, List.map_reverse, List.sum_reverse, Function.comp_def]
@@ -76,14 +78,14 @@ theorem length_rep_le {cap rnd : ℕ} {ps : List (List Bool × List Bool)}
   rw [length_tr]
   exact Nat.mul_le_mul_right _ (by have := h.1; omega)
 
-theorem length_wr_le {cap rnd : ℕ} {ps : List (List Bool × List Bool)}
+private theorem length_wr_le {cap rnd : ℕ} {ps : List (List Bool × List Bool)}
     (h : Valid cap rnd ps) (x w : List Bool) :
     (wr x w (tr ps)).length ≤
       6 * x.length + 6 * w.length + 2 + 2 * rnd * (6 * cap + 1) := by
   have h1 := length_wr_append x w [] (tr ps)
   simp only [List.nil_append] at h1
   rw [h1, wr_nil]
-  simp only [List.length_append, List.length_reverse, length_delimit, length_encL]
+  simp only [List.length_append, List.length_reverse, length_delimit, length_encSnd]
   have h2 := sum_map_le (fun e : List Bool => 2 * (3 * e.length) + 1) (6 * cap + 1) (tr ps)
     (fun e he => by have := h.2 e he; omega)
   have h3 : (tr ps).length * (6 * cap + 1) ≤ 2 * rnd * (6 * cap + 1) := by
@@ -93,11 +95,11 @@ theorem length_wr_le {cap rnd : ℕ} {ps : List (List Bool × List Bool)}
 end IPSubsetPSPACE
 
 open IPSubsetPSPACE Cslib.Complexity.CookLevin.Precompute in
-/-- **IP is contained in PSPACE.** Every decision problem with an interactive proof system (a
-polynomial-time verifier exchanging polynomially many messages of polynomial length with an
-all-powerful prover, accepting members with probability at least $2/3$ and non-members with
-probability at most $1/3$ against every prover) is decidable by a multi-tape Turing machine in
-polynomial space.
+/-- **IP is contained in PSPACE.** Every decision problem with an interactive proof system is
+decidable by a multi-tape Turing machine in polynomial space. Here an interactive proof system is a
+polynomial-time verifier exchanging polynomially many messages of polynomial length with a
+prover such that for some prover, members are accepted with probability at least $2/3$, and
+against every prover, non-members are accepted with probability at most $1/3$.
 
 Source: A. Shamir, "IP = PSPACE", Journal of the ACM 39 (1992), 869-877; S. Arora and B. Barak,
 Computational Complexity: A Modern Approach, Cambridge University Press, 2009, Section 8.3. -/
@@ -114,7 +116,7 @@ public theorem ip_subset_pspace : IP ⊆ PSPACE := by
     ⟨(hd.outputsFun a).steps, (hd.outputsFun a).steps_le_m, (hd.outputsFun a).evals_in_steps⟩
   obtain ⟨pB, hpB⟩ : ∃ p, MetaMathlibExt.TM2Composition.pushBound hm.tm = p := ⟨_, rfl⟩
   -- the output length of the message function
-  have hout : ∀ a, (encL (Vmsg a)).length ≤ (bitEncode a).length +
+  have hout : ∀ a, (encSnd (Vmsg a)).length ≤ (bitEncode a).length +
       pB * hm.time.eval (bitEncode a).length := by
     intro a
     have hle : (hm.outputsFun a).steps ≤ hm.time.eval (bitEncode a).length :=
@@ -127,7 +129,7 @@ public theorem ip_subset_pspace : IP ⊆ PSPACE := by
       ((bitEncode a).map hm.inputAlphabet.invFun) hm.tm.k₁
     rw [MetaMathlibExt.TM2Composition.haltList_stk_self, hpB] at h1
     simp only [List.length_map] at h1 h2
-    rw [← bitEncode_listBool]
+    rw [← bitEncode_list]
     have h3 := Nat.mul_le_mul_left pB hle
     omega
   set cs := coeffs s
@@ -147,9 +149,9 @@ public theorem ip_subset_pspace : IP ⊆ PSPACE := by
   refine mem_PSPACE_of_exec (R := Reg) (J := Bool) (P := Pr)
     ⟨body, mainC cs cq cr, .X, .RES⟩ Ω Bp (fun x => L x) (fun x => ?_)
   obtain ⟨n, hn⟩ : ∃ v, x.length = v := ⟨_, rfl⟩
-  obtain ⟨sv, hsv⟩ : ∃ v, hv cs x.length = v := ⟨_, rfl⟩
-  obtain ⟨cap, hcap⟩ : ∃ v, hv cq x.length = v := ⟨_, rfl⟩
-  obtain ⟨rnd, hrnd⟩ : ∃ v, hv cr x.length = v := ⟨_, rfl⟩
+  obtain ⟨sv, hsv⟩ : ∃ v, hornVal cs x.length 0 = v := ⟨_, rfl⟩
+  obtain ⟨cap, hcap⟩ : ∃ v, hornVal cq x.length 0 = v := ⟨_, rfl⟩
+  obtain ⟨rnd, hrnd⟩ : ∃ v, hornVal cr x.length 0 = v := ⟨_, rfl⟩
   have es : s.eval x.length = sv := (hornVal_coeffs s _).symm.trans hsv
   have eq' : q.eval x.length = cap := (hornVal_coeffs q _).symm.trans hcap
   have er : r.eval x.length = rnd := (hornVal_coeffs r _).symm.trans hrnd

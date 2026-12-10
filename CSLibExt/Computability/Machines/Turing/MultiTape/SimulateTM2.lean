@@ -63,12 +63,11 @@ variable (tm : FinTM2)
 
 /-! ### Tapes -/
 
-/-- **Largest symbol code.** `Bm tm` is the maximum over the stacks $k$ of the length of the
-symbol list of stack $k$, which bounds every symbol code of the machine. -/
+-- **Largest symbol code.** `Bm tm` is the maximum over the stacks $k$ of the length of the symbol
+-- list of stack $k$, which bounds every symbol code of the machine.
 def Bm : ℕ := Finset.univ.sup fun k => (symList tm k).length
 
-/-- **Tapes of the simulation.** One tape for each pair of a stack $k$ and a code
-$j \le$ `Bm tm`. -/
+-- **Tapes of the simulation.** One tape for each pair of a stack $k$ and a code $j \le$ `Bm tm`.
 abbrev Tp := tm.K × Fin (Bm tm + 1)
 
 /-- **Number of tapes.** `nT tm` is the number of pairs in `Tp tm`. -/
@@ -84,20 +83,20 @@ private theorem code_le (k : tm.K) (a : tm.Γ k) :
   exact Finset.le_sup (f := fun k => (symList tm k).length) (Finset.mem_univ k)
 
 open scoped Classical in
-/-- The statements of the program of the machine, together with all their sub-statements. -/
+-- The statements of the program of the machine, together with all their sub-statements.
 def allStmts : Finset (TM2.Stmt tm.Γ tm.Λ tm.σ) :=
   Finset.univ.biUnion fun l => TM2.stmts₁ (tm.m l)
 
-/-- **Program points.** The statements in `allStmts tm`. -/
+-- **Program points.** The statements in `allStmts tm`.
 abbrev Q := {q // q ∈ allStmts tm}
 
 /-- **Programs are statements.** For every label $l$, the statement `tm.m l` lies in
 `allStmts tm`. -/
-theorem m_mem (l : tm.Λ) : tm.m l ∈ allStmts tm := by
+private theorem m_mem (l : tm.Λ) : tm.m l ∈ allStmts tm := by
   classical
   exact Finset.mem_biUnion.2 ⟨l, Finset.mem_univ _, TM2.stmts₁_self⟩
 
-instance : Inhabited (Q tm) := ⟨⟨tm.m tm.main, m_mem tm _⟩⟩
+private instance instInhabitedQ : Inhabited (Q tm) := ⟨⟨tm.m tm.main, m_mem tm _⟩⟩
 
 private theorem sub_mem {q q' : TM2.Stmt tm.Γ tm.Λ tm.σ} (h : q ∈ allStmts tm)
     (h' : q' ∈ TM2.stmts₁ q) : q' ∈ allStmts tm := by
@@ -125,7 +124,7 @@ inductive Ctl (tm : FinTM2)
   /-- Completing a peek or a pop. -/
   | back (q : Q tm) (v : tm.σ)
 
-instance : Finite (Ctl tm) :=
+instance instFiniteCtl : Finite (Ctl tm) :=
   Finite.of_injective
     (fun c : Ctl tm => match c with
       | .load => (none : Option (Bool × Q tm × tm.σ))
@@ -797,8 +796,10 @@ an encoding of bits as input symbols and $\mathrm{out}$ a readout of internal st
 input $x$ the machine, started in `start tm ι x`, halts in some internal state $v$ with
 $\mathrm{out}(v) = f(x)$, and every stack of every configuration reached has length at most
 $H(|x|)$, then `sim tm ι out` decides $\{x \mid f(x) = \mathrm{true}\}$, uses space at most
-$\mathrm{nT} \cdot (n + H(n) + \mathrm{pushBound} + 2)$ on inputs of length $n$, and halts within
-some time bound. -/
+`nT tm * (n + H n + pushBound tm + 2)` on inputs of length $n$, and halts within some time bound.
+Here `nT tm` is the number of tapes of the simulation and `TM2Composition.pushBound tm` is the
+number of push statements in the program of `tm`, which bounds the growth of any stack in one
+step. -/
 theorem sim_decides_of_stackBounded (f : List Bool → Bool) (H : ℕ → ℕ)
     (hrun : ∀ x, ∃ T vT ST, (flip bind tm.step)^[T] (some (start tm ι x)) = some ⟨none, vT, ST⟩ ∧
       out vT = f x)
