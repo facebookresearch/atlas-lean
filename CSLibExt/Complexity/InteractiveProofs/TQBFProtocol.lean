@@ -559,8 +559,10 @@ theorem honestReply_view {Q : List (Bool × ℕ)} {φ : CNF} [NeZero (tqbfPrime 
     readResidues_view _ P rs fun r hr => (hrs r hr).trans Nat.lt_two_pow_self
   rw [honestReply, hl, ite_eq_left hi, hres]
 
-/-- **Completeness.** On a well-formed instance whose quantified formula is true, the honest
-prover wins the game with `L` rounds and cap `(d + 1) p` on every coin string. -/
+/-- **Completeness.** Let $x$ decode to a well-formed instance $(Q, \varphi)$ whose quantified
+formula is true at the all-false assignment, and write $L$ for the length of `shamirOps Q`,
+$p$ for `tqbfPrime Q φ` and $d = \max(2, \mathrm{numLits}\ \varphi)$. Then the honest prover
+wins the game with $L$ rounds and cap $(d + 1) p$ on every coin string. -/
 theorem IPGame_honest {x : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
     (hx : bitDecode (α := List (Bool × ℕ) × CNF) x = some (Q, φ)) (hwf : wellFormed Q φ = true)
     (hev : EvalQBF Q φ (fun _ => false)) (coins : List Bool) :
@@ -667,9 +669,10 @@ private theorem three_mul_le_of_le (L d p N : ℕ) (hd : 0 < d) (hK : 6 * L * d 
       _ ≤ 2 * (L * d) * 2 ^ (L * p) := h1
   exact Nat.le_of_mul_le_mul_left h3 (by positivity)
 
-/-- **Soundness on a decoded instance.** On a well-formed instance whose quantified formula is
-false, for every cap and every prover, the game with `L` rounds is won on at most a third of the
-coin strings of length `L p`. -/
+/-- **Soundness on a decoded instance.** Let $x$ decode to a well-formed instance
+$(Q, \varphi)$ whose quantified formula is false at the all-false assignment, and write $L$ for
+the length of `shamirOps Q` and $p$ for `tqbfPrime Q φ`. Then for every cap and every prover, the
+game with $L$ rounds is won on at most a third of the coin strings of length $L p$. -/
 theorem card_IPGame_le {x : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
     (hx : bitDecode (α := List (Bool × ℕ) × CNF) x = some (Q, φ)) (hwf : wellFormed Q φ = true)
     (hev : ¬ EvalQBF Q φ (fun _ => false)) (cap : ℕ) (P : List (List Bool) → List Bool) :
@@ -729,8 +732,8 @@ theorem IPGame_eq_false_of_vdec {cap k : ℕ} {P : List (List Bool) → List Boo
 /-- **Completeness for `tqbfDec`.** On every input $x$ that `tqbfDec` accepts, some prover $P$
 wins the game with cap `tqbfCap x` and `tqbfRounds x` rounds on at least two thirds of the coin
 strings in $\{0,1\}^{\mathrm{tqbfCoins}\ x}$:
-$3 \cdot |\{c \mid P \text{ wins on } c\}| \ge 2 \cdot 2^{\mathrm{tqbfCoins}\ x}$. The prover is
-the honest prover, which wins on every coin string (`IPGame_honest`). -/
+$3 \cdot |\{c \mid P \text{ wins on } c\}| \ge 2 \cdot 2^{\mathrm{tqbfCoins}\ x}$. The proof takes
+the honest prover (`IPGame_honest`). -/
 theorem tqbf_complete (x : List Bool) (hx : tqbfDec x = true) :
     ∃ P : List (List Bool) → List Bool,
       3 * Set.ncard {coins : Fin (tqbfCoins x) → Bool |
