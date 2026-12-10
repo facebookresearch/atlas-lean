@@ -45,7 +45,8 @@ the allocation computed by the Draft-and-Eliminate algorithm of Amanatidis, Mark
 * **The groupwise maximin share.** A direct count (`exists_part_le`) replaces the source's removals
   of goods and agents through its Lemma 4.5.
 * **Fewer goods than agents.** The source's preprocessing needs a free good for each agent; with
-  fewer goods than agents, giving the goods to distinct agents has the three properties.
+  fewer goods than agents, giving the goods to distinct agents, as in the source's Theorem 5.1, has
+  the three properties.
 * **The approximate EFX property** is stated by its inequality on the bundles of an allocation of
   all the goods; `PartialEFXAllocation.IsApproxEFX` is its form for partial allocations and
   valuation profiles.
@@ -71,13 +72,16 @@ variable {ι γ : Type*}
 
 /-! ### The golden ratio -/
 
+-- The golden ratio's defining identity, in the form `(φ - 1) φ = 1`.
 theorem goldenRatio_sub_one_mul : (φ - 1) * φ = 1 := by
   have h := Real.goldenRatio_sq
   nlinarith
 
+-- The factor `φ - 1` is nonnegative.
 theorem goldenRatio_sub_one_nonneg : 0 ≤ φ - 1 := by
   linarith [Real.one_lt_goldenRatio]
 
+-- The factor `φ - 1` is at most `1`.
 theorem goldenRatio_sub_one_le_one : φ - 1 ≤ 1 := by
   linarith [Real.goldenRatio_lt_two]
 
@@ -90,6 +94,7 @@ section Good
 def Good (v : ι → γ → ℝ) (i : ι) (a : ℝ) (B : Finset γ) : Prop :=
   B.card ≤ 1 ∨ bundleValue v i B ≤ φ * a ∨ (B.card = 2 ∧ ∀ g ∈ B, v i g ≤ a)
 
+-- Acceptance survives a larger value of the agent's own bundle.
 theorem Good.mono {v : ι → γ → ℝ} {i : ι} {a b : ℝ} {B : Finset γ} (h : Good v i a B)
     (hab : a ≤ b) : Good v i b B := by
   rcases h with h | h | ⟨h1, h2⟩
@@ -97,10 +102,12 @@ theorem Good.mono {v : ι → γ → ℝ} {i : ι} {a b : ℝ} {B : Finset γ} (
   · exact Or.inr (Or.inl (h.trans (mul_le_mul_of_nonneg_left hab Real.goldenRatio_pos.le)))
   · exact Or.inr (Or.inr ⟨h1, fun g hg => (h2 g hg).trans hab⟩)
 
+-- With nonnegative values, every bundle is worth at least `0`.
 theorem bundleValue_nonneg {v : ι → γ → ℝ} {i : ι} (hv : ∀ g, 0 ≤ v i g) (B : Finset γ) :
     0 ≤ bundleValue v i B :=
   sum_nonneg fun g _ => hv g
 
+-- With nonnegative values, a larger bundle is worth at least as much.
 theorem bundleValue_mono {v : ι → γ → ℝ} {i : ι} (hv : ∀ g, 0 ≤ v i g) {B C : Finset γ}
     (h : B ⊆ C) : bundleValue v i B ≤ bundleValue v i C :=
   sum_le_sum_of_subset_of_nonneg h fun g _ _ => hv g
@@ -153,6 +160,7 @@ def Inv (v : ι → γ → ℝ) (c : ι → ℝ) (A : γ → Option ι) : Prop :
   (∀ i, c i ≤ bundleValue v i (bundle A (some i))) ∧
     ∀ i j, Good v i (bundleValue v i (bundle A (some i))) (bundle A (some j))
 
+-- Rotating the bundles along an envy cycle keeps the invariant: values only rise.
 theorem inv_reassign {v : ι → γ → ℝ} {c : ι → ℝ} {A : γ → Option ι}
     (cyc : Cycle (setValue v) A) (h : Inv v c A) : Inv v c (reassign A cyc.donor) := by
   have hle : ∀ i, bundleValue v i (bundle A (some i)) ≤
@@ -161,12 +169,15 @@ theorem inv_reassign {v : ι → γ → ℝ} {c : ι → ℝ} {A : γ → Option
   rw [bundle_reassign A cyc.donor j]
   exact (h.2 i (cyc.donor j)).mono (hle i)
 
+-- Clearing the envy cycles keeps the invariant.
 theorem inv_clears {v : ι → γ → ℝ} {c : ι → ℝ} {A B : γ → Option ι} {n : ℕ}
     (hc : Clears (setValue v) A B n) (h : Inv v c A) : Inv v c B := by
   induction hc with
   | stopped A _ => exact h
   | rotate _ cyc _ ih => exact ih (inv_reassign cyc h)
 
+-- Giving a free good to a source keeps the invariant, if each agent `i` values the good at
+-- most `(φ - 1) * c i`.
 theorem inv_give [DecidableEq γ] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {c : ι → ℝ}
     {A : γ → Option ι} {g : γ} {s : ι} (h : Inv v c A) (hg : A g = none)
     (hs : IsSource (setValue v) A s) (hgc : ∀ i, v i g ≤ (φ - 1) * c i) :
@@ -197,6 +208,7 @@ theorem inv_give [DecidableEq γ] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v
   · rw [bundle_give_of_ne A g hg ej]
     exact (h.2 i j).mono (hown i)
 
+-- A whole run of envy-cycle elimination on such goods keeps the invariant.
 theorem inv_run [DecidableEq γ] {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {c : ι → ℝ}
     {goods : List γ} {A B : γ → Option ι} {r : ℕ} (hr : Run (setValue v) goods A B r)
     (hgc : ∀ g ∈ goods, ∀ i, v i g ≤ (φ - 1) * c i) (h : Inv v c A) : Inv v c B := by
@@ -477,6 +489,7 @@ namespace PState
 def free (st : PState ι γ) : Finset γ :=
   univ.filter fun g => ∀ x ∈ st.L ++ st.S, st.h x ≠ g
 
+-- The free goods are those that no agent of `L` or `S` holds.
 theorem mem_free {st : PState ι γ} {g : γ} : g ∈ st.free ↔ ∀ x ∈ st.L ++ st.S, st.h x ≠ g := by
   simp [free]
 
@@ -490,6 +503,7 @@ structure Inv (v : ι → γ → ℝ) (st : PState ι γ) : Prop where
   S_free : ∀ s ∈ st.S, ∀ g ∈ st.free, v s g ≤ v s (st.h s)
   S_S : st.S.Pairwise fun s s' => v s (st.h s') ≤ v s (st.h s) ∧ v s' (st.h s) ≤ φ * v s' (st.h s')
 
+-- The initial state, with no agent in `L` or `S`, satisfies the invariant.
 theorem inv_init (v : ι → γ → ℝ) (g₀ : γ) : (⟨[], [], fun _ => g₀⟩ : PState ι γ).Inv v where
   nodup := List.nodup_nil
   inj := by simp
@@ -504,6 +518,7 @@ def measure (st : PState ι γ) : ℕ :=
   (Fintype.card ι + 1) * (Fintype.card ι - st.L.length) +
     (Fintype.card ι - (st.L.length + st.S.length))
 
+-- While some agent is in neither list, the two lists hold fewer agents than there are.
 omit [Fintype γ] [DecidableEq γ] [DecidableEq ι] in
 theorem length_lt {st : PState ι γ} (hnd : (st.L ++ st.S).Nodup) {i : ι}
     (hi : i ∉ st.L ++ st.S) : st.L.length + st.S.length < Fintype.card ι := by
@@ -515,6 +530,7 @@ theorem length_lt {st : PState ι γ} (hnd : (st.L ++ st.S).Nodup) {i : ι}
   rw [List.toFinset_card_of_nodup hnd, List.length_append, card_univ] at h2
   exact h2
 
+-- With at least as many goods as agents, a free good remains while some agent has none.
 theorem free_nonempty {st : PState ι γ} (hnd : (st.L ++ st.S).Nodup) {i : ι}
     (hi : i ∉ st.L ++ st.S) (hm : Fintype.card ι ≤ Fintype.card γ) : st.free.Nonempty := by
   have hlt := length_lt hnd hi
@@ -830,6 +846,7 @@ noncomputable def ofBundles (B : ι → Finset γ) : γ → Option ι := by
   classical
   exact fun g => if hg : ∃ x, g ∈ B x then some hg.choose else none
 
+-- The partial allocation of pairwise disjoint bundles gives each agent its bundle.
 theorem bundle_ofBundles {B : ι → Finset γ} (hB : Pairwise fun x y => Disjoint (B x) (B y))
     (x : ι) : bundle (ofBundles B) (some x) = B x := by
   ext g
@@ -845,6 +862,7 @@ theorem bundle_ofBundles {B : ι → Finset γ} (hB : Pairwise fun x y => Disjoi
       exact disjoint_left.1 (hB hne) hg.choose_spec hx
   · exact ⟨fun h => absurd h (by simp), fun hx => absurd ⟨x, hx⟩ hg⟩
 
+-- A good is unallocated exactly when it lies in no bundle.
 omit [Fintype γ] [DecidableEq ι] in
 theorem ofBundles_eq_none {B : ι → Finset γ} {g : γ} :
     ofBundles B g = none ↔ ∀ x, g ∉ B x := by
@@ -854,6 +872,7 @@ theorem ofBundles_eq_none {B : ι → Finset γ} {g : γ} :
   · push Not at hg
     exact ⟨fun _ => hg, fun _ => rfl⟩
 
+-- Two distinct members of a list that is pairwise related are related one way or the other.
 omit [Fintype ι] [Fintype γ] [DecidableEq ι] [DecidableEq γ] in
 theorem pairwise_or {R : ι → ι → Prop} {l : List ι} (h : l.Pairwise R) {a b : ι} (ha : a ∈ l)
     (hb : b ∈ l) (hab : a ≠ b) : R a b ∨ R b a := by
@@ -871,11 +890,13 @@ theorem pairwise_or {R : ι → ι → Prop} {l : List ι} (h : l.Pairwise R) {a
         exact Or.inr (h.1 a ha')
       · exact ih h.2 ha' hb'
 
+-- The golden ratio is at least `3 / 2`.
 theorem three_halves_le_goldenRatio : 3 / 2 ≤ φ := by
   have h := Real.goldenRatio_sq
   have h0 := Real.goldenRatio_pos
   nlinarith [sq_nonneg (φ - 3 / 2)]
 
+-- If `φ x < y`, then `x ≤ (φ - 1) y`.
 theorem le_goldenRatio_sub_one_mul {x y : ℝ} (h : φ * x < y) : x ≤ (φ - 1) * y := by
   have := mul_le_mul_of_nonneg_left h.le goldenRatio_sub_one_nonneg
   rwa [← mul_assoc, goldenRatio_sub_one_mul, one_mul] at this
@@ -1084,14 +1105,16 @@ such that
 
 Source's version: Amanatidis, Markakis and Ntokos give a polynomial-time algorithm,
 Draft-and-Eliminate, and prove that its output has these three properties; the running time is
-not stated here. Derived here: the case of fewer goods than agents, where the algorithm needs a
-good for each agent; there the goods go to distinct agents.
+not stated here. The algorithm needs a good for each agent; for fewer goods than agents, their
+Theorem 5.1 gives each good to a distinct agent and proves the allocation groupwise maximin share
+fair, which they note implies EFX.
 
 Source: G. Amanatidis, E. Markakis and A. Ntokos, *Multiple birds with one stone: beating 1/2 for
 EFX and GMMS via envy cycle elimination*, Proceedings of the AAAI Conference on Artificial
 Intelligence 34(2) (2020), 1790–1797, and Theoretical Computer Science 841 (2020), 94–109;
 numbering of arXiv:1909.07650v2 (the version read): Main Theorem (p. 2), Algorithm 3 and
-Proposition 4.3 (pp. 7 and 10), Theorem 4.4 (pp. 10–11) and Theorem 4.6 (pp. 11–12). -/
+Proposition 4.3 (pp. 7 and 10), Theorem 4.4 (pp. 10–11), Theorem 4.6 (pp. 11–12), and Section 5
+and Theorem 5.1 (pp. 15–16). -/
 theorem exists_isEF1_approxEFX_gmms [Finite ι] [Nonempty ι] [Fintype γ] [DecidableEq ι]
     [DecidableEq γ] (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) :
     ∃ X : γ → ι, IsEF1 v X ∧
