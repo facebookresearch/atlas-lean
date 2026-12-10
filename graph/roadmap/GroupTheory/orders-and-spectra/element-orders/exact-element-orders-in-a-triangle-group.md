@@ -1,7 +1,11 @@
 # Exact orders of the standard elements in a triangle group
 
 Fix integers $m,n,r>1$. In the triangle group
-$$\langle x,y\mid x^m=y^n=(xy)^r=1\rangle$$
+
+$$
+\langle x,y\mid x^m=y^n=(xy)^r=1\rangle
+$$
+
 the respective orders of $x$, $y$, and $xy$ are exactly $m$, $n$, and $r$.
 
 ## Depends on

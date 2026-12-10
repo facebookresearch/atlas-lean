@@ -1,7 +1,11 @@
 # The smallest conjugation-stable set containing a subset
 
 For $X$ a subset of a group $G$, put
-$$Y=\{gxg^{-1}:x\in X,\ g\in G\}.$$
+
+$$
+Y=\{gxg^{-1}:x\in X,\ g\in G\}.
+$$
+
 Among the subsets of $G$ containing $X$ and invariant under all inner automorphisms of $G$, $Y$ is the least under inclusion.
 
 ## Depends on
