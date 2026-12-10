@@ -126,15 +126,15 @@ noncomputable def residencyLoop :
       residencyLoop (HL.push M) R' j' rest
 
 /-- **Residency computation for interacting trajectories.** For the births
-`(t_1, a_1), …, (t_n, a_n)`, start from the half-line array holding `(0, 0, 0, 1)` (start time,
-parent, slope, height at the start) and the residency array holding `(0, 0)` (start time, type), and
-process the births in order. For the birth `(t_i, a_i)`: move a pointer forward, from where it was,
-as long as the next residency starts at or before `t_i`, one unit per move; with `(s_j, m_j)` the
-residency reached and `P` the half-line `m_j`, append the half-line
-`(t_i, m_j, b_P + a_i, y_P + b_P (t_i - t_P) - 1)`; then, while the residency array is nonempty and
-the new half-line `M` is steeper than the half-line `L` of its last residency `(s, m)`: if the lines
-through `L` and `M` meet at a time `x < s`, remove that residency, one unit per removal, and
-otherwise append the residency `(x, i)` and stop. One unit is also charged per birth, and nothing
+$(t_1, a_1), \ldots, (t_n, a_n)$, start from the half-line array holding $(0, 0, 0, 1)$ (start time,
+parent, slope, height at the start) and the residency array holding $(0, 0)$ (start time, type), and
+process the births in order. For the birth $(t_i, a_i)$: move a pointer forward, from where it was,
+as long as the next residency starts at or before $t_i$, one unit per move; with $(s_j, m_j)$ the
+residency reached and $P$ the half-line $m_j$, append the half-line
+$(t_i, m_j, b_P + a_i, y_P + b_P (t_i - t_P) - 1)$; then, while the residency array is nonempty and
+the new half-line $M$ is steeper than the half-line $L$ of its last residency $(s, m)$: if the lines
+through $L$ and $M$ meet at a time $x < s$, remove that residency, one unit per removal, and
+otherwise append the residency $(x, i)$ and stop. One unit is also charged per birth, and nothing
 else is counted. The result is the residency array and the half-line array.
 
 Source: introduced here, for Algorithm 1 of Friedl, Nemkin and Tóbiás (Random Structures &
@@ -145,10 +145,10 @@ noncomputable def residencies (β : List (ℝ × ℝ)) : TimeM ℕ (Array (ℝ �
   residencyLoop #[default] #[(0, 0)] 0 β
 
 /-- **Residency lookup for interacting trajectories.** The type of the last residency of the list
-`R` whose start time is at most `s`, and `0` if there is none.
+$R$ whose start time is at most $s$, and $0$ if there is none.
 
-Source: introduced here, for the evaluation of `t ↦ ϱ(t)` from its ordered array of breakpoints of
-Friedl, Nemkin and Tóbiás (Random Structures & Algorithms 69 (2026) e70087,
+Source: introduced here, for the evaluation of $t \mapsto \varrho(t)$ from its ordered array of
+breakpoints of Friedl, Nemkin and Tóbiás (Random Structures & Algorithms 69 (2026) e70087,
 https://doi.org/10.1002/rsa.70087, Section 3 before Theorem 3.3; numbering of arXiv:2502.11561v4
 (the version read)), which is done there by binary search. -/
 noncomputable def residencyAt (R : List (ℝ × ℕ)) (s : ℝ) : ℕ :=
@@ -197,13 +197,13 @@ private theorem residencyLoop_time : ∀ (HL : Array HalfLine) (R : Array (ℝ �
     have h3 := residencyLoop_time (HL.push M) b.ret f.ret rest
     omega
 
-/-- **The residency computation for interacting trajectories has declared cost at most `3 n + 2`.**
-For every list of `n` births, the residency computation has declared cost at most `3 n + 2` under
+/-- **The residency computation for interacting trajectories has declared cost at most $3 n + 2$.**
+For every list of $n$ births, the residency computation has declared cost at most $3 n + 2$ under
 its cost model: one unit per birth, per forward move and per removed residency.
 
-The cost model is chosen here, and the bound `3 n + 2` is derived here.
+The cost model is chosen here, and the bound $3 n + 2$ is derived here.
 
-Source's version: the proof of Theorem 3.3 states that Algorithm 1 has runtime `O(n)`, since both of
+Source's version: the proof of Theorem 3.3 states that Algorithm 1 has runtime $O(n)$, since both of
 its searches pass each half-line at most once.
 
 Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
@@ -881,9 +881,9 @@ private theorem birth_nonneg {n : ℕ} {t a : ℕ → ℝ} (ht : IsOrderedInput 
   · exact t_nonneg ht (by omega) hj
 
 /-- **The residency computation for interacting trajectories is correct.** For an ordered input list
-`β` of size `n`: for every `s ≥ 0`, the lookup at `s` of the residency array is the resident type
-`ϱ(s)`; and for every `m ≤ n`, the line of the half-line with index `m` of the half-line array is
-the continued line `ℓ_m`.
+$\beta$ of size $n$: for every $s \ge 0$, the lookup at $s$ of the residency array is the resident
+type $\varrho(s)$; and for every $m \le n$, the line of the half-line with index $m$ of the
+half-line array is the continued line $\ell_m$.
 
 The source states this for non-degenerate ordered inputs; here every ordered input is covered
 (derived here).
@@ -945,22 +945,23 @@ private theorem residency_length_ge (n : ℕ) (L : List (ℝ × ℕ))
   rw [Nat.card_Icc, Nat.add_sub_cancel] at this
   exact this.trans ((List.toFinset_card_le _).trans (by simp))
 
-/-- **Computing the resident type of interacting trajectories at declared cost at most `3 n + 2`.**
+/-- **Computing the resident type of interacting trajectories at declared cost at most $3 n + 2$.**
 The following hold:
 
-* on every list of `n` births, the residency computation has declared cost at most `3 n + 2` under
+* on every list of $n$ births, the residency computation has declared cost at most $3 n + 2$ under
   its cost model (one unit per birth, per forward move and per removed residency);
-* on every ordered list of births, the lookup of its residency array at every `s ≥ 0` is the
-  resident type `ϱ(s)`;
-* for every `n ≥ 1`, some ordered non-degenerate input of size `n` has the property that every
-  residency list whose lookup at every `s ≥ 0` is `ϱ(s)` has at least `n` entries.
+* on every ordered list of births, the lookup of its residency array at every $s \ge 0$ is the
+  resident type $\varrho(s)$;
+* for every $n \ge 1$, some ordered non-degenerate input of size $n$ has the property that every
+  residency list whose lookup at every $s \ge 0$ is $\varrho(s)$ has at least $n$ entries.
 
-The last clause is an output-size lower bound. The cost model is chosen here; the bound `3 n + 2`,
+The last clause is an output-size lower bound. The cost model is chosen here; the bound $3 n + 2$,
 and the correctness on every ordered input, not only on non-degenerate ones, are derived here.
 
-Source's version: Theorem 3.3 states that the algorithmic complexity of finding `t ↦ ϱ(t)`, `t ≥ 0`,
-for any finite, nondegenerate, ordered input of size `n` is `Θ(n)`. Its proof gives Algorithm 1, of
-runtime `O(n)`, and derives the lower bound from the size of the output, `Ω(n)` in the worst case.
+Source's version: Theorem 3.3 states that the algorithmic complexity of finding
+$t \mapsto \varrho(t)$, $t \ge 0$, for any finite, nondegenerate, ordered input of size $n$ is
+$\Theta(n)$. Its proof gives Algorithm 1, of runtime $O(n)$, and derives the lower bound from the
+size of the output, $\Omega(n)$ in the worst case.
 
 Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
 https://doi.org/10.1002/rsa.70087, Theorem 3.3 and its proof (Section 4.2, Algorithm 1); numbering
