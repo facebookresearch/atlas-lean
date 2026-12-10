@@ -19,7 +19,7 @@ None.
 
 ## Remarks
 
-Mathlib defines the lower central series of a subgroup $H$ of $G$, computed in $G$, by $H_0 = H$ and $H_{n+1} = [H_n, H]$; the case $H = G$ is the sequence above, since $[L_i, G] = [G, L_i]$: [`Subgroup.lowerCentralSeries`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent/LowerCentralSeries.lean#L61 "Subgroup.lowerCentralSeries") (mathlib4 at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842).
+Mathlib defines the lower central series of a subgroup $H$ of $G$, computed in $G$, by $H_0 = H$ and $H_{n+1} = [H_n, H]$: [`Subgroup.lowerCentralSeries`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent/LowerCentralSeries.lean#L61 "Subgroup.lowerCentralSeries") (mathlib4 at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842).
 
 ## Sources
 
