@@ -53,7 +53,7 @@ namespace Siegel
 
 variable {g : ℕ}
 
-/-- **`log |F_τ|` is bounded above**: for `τ ∈ 𝔖_g` there is a real `C` with
+/-- **$\log |F_\tau|$ is bounded above**: for `τ ∈ 𝔖_g` there is a real `C` with
 `log |F_τ(τ p + q)| ≤ C` for all `p, q ∈ ℝ^g`, the logarithm taking the value `-∞` at the zeros of
 `F_τ`. -/
 public theorem exists_log_enorm_normalizedTheta_mulVec_add_le {τ : Matrix (Fin g) (Fin g) ℂ}
@@ -122,12 +122,11 @@ private lemma ofReal_le_toENNReal_neg_log_ofReal (t : ℝ) (ht : 0 ≤ t) :
     push_cast at h
     linarith
 
-/-- **The integral of the logarithm of the normalized theta function is at most `0`.** Let
-`τ ∈ 𝔖_g` and `ℓ(p, q) = log |F_τ(τ p + q)|`, with values in `[-∞, +∞)` (`ENNReal.log`,
-`log 0 = -∞`). Then `ℓ` is bounded above on `ℝ^g × ℝ^g`; its positive part has finite integral
-over the cube `[0, 1)^g × [0, 1)^g`, which represents the torus `(ℝ^g / ℤ^g)²` with its Lebesgue
-probability measure, so that `∫ ℓ = ∫ ℓ⁺ - ∫ ℓ⁻` is defined in `[-∞, +∞)`; and `∫ ℓ⁺ ≤ ∫ ℓ⁻`,
-that is `∫ ℓ ≤ 0`.
+/-- **The integral of the logarithm of the normalized theta function is at most $0$.** Let `τ ∈ 𝔖_g`
+and `ℓ(p, q) = log |F_τ(τ p + q)|`, with values in `[-∞, +∞)` (`ENNReal.log`, `log 0 = -∞`). Then
+`ℓ` is bounded above on `ℝ^g × ℝ^g`; its positive part has finite integral over the cube
+`[0, 1)^g × [0, 1)^g`, which represents the torus `(ℝ^g / ℤ^g)²` with its Lebesgue probability
+measure, so that `∫ ℓ = ∫ ℓ⁺ - ∫ ℓ⁻` is defined in `[-∞, +∞)`; and `∫ ℓ⁺ ≤ ∫ ℓ⁻`, that is `∫ ℓ ≤ 0`.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, proof of Corollaire 8.4, p. 400, with Lemme 8.2 (1),

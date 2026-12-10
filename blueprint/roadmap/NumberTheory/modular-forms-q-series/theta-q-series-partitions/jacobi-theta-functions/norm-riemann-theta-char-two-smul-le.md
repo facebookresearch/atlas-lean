@@ -1,7 +1,7 @@
-# The theta constants of `2τ` are bounded by the theta constants of `τ` with first characteristic `0`
+# The theta constants of $2\tau$ are bounded by the theta constants of $\tau$ with first characteristic $0$
 
-**The theta constants of `2τ` are bounded by the theta constants of `τ` with first
-characteristic `0`**: for `τ ∈ 𝔖_g`, if `|θ_{(0, b)}(τ, 0)| ≤ M` for all `b ∈ {0, 1/2}^g`, then
+**The theta constants of $2\tau$ are bounded by the theta constants of $\tau$ with first
+characteristic $0$**: for `τ ∈ 𝔖_g`, if `|θ_{(0, b)}(τ, 0)| ≤ M` for all `b ∈ {0, 1/2}^g`, then
 `|θ_{(c, d)}(2τ, 0)| ≤ M` for all `c, d ∈ {0, 1/2}^g`. By
 `Siegel.two_pow_mul_riemannThetaChar_two_smul_sq`, `2^g |θ_{(c, d)}(2τ, 0)|²` is at most a sum of
 `2^g` products `|θ_{(0, d + β/2)}(τ, 0)| |θ_{(0, β/2)}(τ, 0)|`, and `d + β/2` is a half-integral
