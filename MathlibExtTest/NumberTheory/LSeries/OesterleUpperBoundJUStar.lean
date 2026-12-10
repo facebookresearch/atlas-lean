@@ -43,4 +43,7 @@ example {d : ℤ}
   exact norm_oesterleIntegral_le_closingAlphaFive hD hM hU hσ ψ g hψ hg
     (le_of_eq (div_mul_cancel₀ S hP₀.ne').symm)
 
+open MetaMathlibExt.OesterleFundamentalIdentity in
+#check @exists_norm_oesterleIntegral_le_closingAlphaFive_of_oesterleU
+
 end OesterleUpperBoundJUStarTest

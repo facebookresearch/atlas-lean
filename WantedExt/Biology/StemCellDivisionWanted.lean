@@ -80,25 +80,24 @@ theorem hasSum_one_founder_mean (lam rPlus rMinus t : ℝ) (hRate : 0 < lam)
   simpa only [sub_mul] using MathlibExt.Probability.LinearBirthDeath.hasSum_mul_prob
     (mul_nonneg hPlus hRate.le) (mul_nonneg hMinus hRate.le) ht
 
-/-- Clayton–Klein–Simons stem-cell division model. Each cell has an exponential rate-`λ`
-lifetime independent of its outcome and all other cells: two stem daughters with probability
-`rPlus`, one stem and one committed daughter with probability `1-rPlus-rMinus`, or two
-committed daughters with probability `rMinus`. The generation construction gives the stem
-count, including asymmetric divisions that leave its value unchanged.
+/-- Clayton–Klein–Simons stem-cell division model: construction and the critical case. Each cell has
+an exponential rate-`λ` lifetime independent of its outcome and all other cells: two stem daughters
+with probability `rPlus`, one stem and one committed daughter with probability
+$1-\mathit{rPlus}-\mathit{rMinus}$, or two committed daughters with probability `rMinus`. The
+generation construction gives the stem count, including asymmetric divisions that leave its value
+unchanged; the count starts at `N₀`, zero is absorbing, and each count is measurable. Under
+homeostatic balance $\mathit{rPlus} = \mathit{rMinus} = r > 0$ the stem count is the critical linear
+birth–death process with birth and death rates $r \cdot \lambda \cdot n$: its law at each time is
+that process's transition law from `N₀`, and given its history up to time `s`, its law at time
+$s + t$ is the transition law from its value at `s`.
 
-For any finite initial count `N₀`, this is a time-homogeneous Markov birth–death process:
-its transition probabilities are the convolutions of Kendall's law, its generator has birth
-rate `rPlus*λ*n` and death rate `rMinus*λ*n`, and zero is absorbing. Its integrable count has
-mean `N₀*exp((rPlus-rMinus)*λ*t)`. Homeostatic criticality is the positive balance
-`rPlus=rMinus=r>0`, under which this mean stays `N₀`. The product law for each clock/outcome
-pair and independence across vertices encode the independent cell dynamics. Supplied cell
-variables are measurable on the probability space, so their counts generate a sub-sigma-algebra.
-
-Sources: E. Clayton et al., "A single type of progenitor cell maintains normal epidermis",
-Nature 446 (2007), 185–189, Supplementary Information,
-https://doi.org/10.1038/nature05574;
-A. M. Klein and B. D. Simons, "Universal patterns of stem cell fate in cycling adult tissues",
-Development 138(15) (2011), 3103–3111, Box 1, https://doi.org/10.1242/dev.060103. -/
+Sources: A. M. Klein and B. D. Simons, "Universal patterns of stem cell fate in cycling adult
+tissues", Development 138(15) (2011), 3103–3111, Box 2 ("Cell-autonomous self-renewal"),
+https://doi.org/10.1242/dev.060103, for the balanced case as a critical birth–death process;
+E. Clayton et al., "A single type of progenitor cell maintains normal epidermis", Nature 446 (2007),
+185–189, Supplementary Information, eq. (5), https://doi.org/10.1038/nature05574, for the division
+model with fate probabilities $r$, $1-2r$ and $r$. Unequal fate probabilities, and the truncation,
+starting-value, absorption and measurability clauses, are this formalization's. -/
 public theorem_wanted stem_cell_division_model
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (lam rPlus rMinus : ℝ) (hRate : 0 < lam) (hPlus : 0 ≤ rPlus) (hMinus : 0 ≤ rMinus)
@@ -112,6 +111,36 @@ public theorem_wanted stem_cell_division_model
     (∀ᵐ ω ∂P, stemCount ξ N₀ 0 ω = N₀ ∧
       ∀ s t : ℝ, 0 ≤ s → s ≤ t → stemCount ξ N₀ s ω = 0 → stemCount ξ N₀ t ω = 0) ∧
     (∀ t, 0 ≤ t → Measurable (stemCount ξ N₀ t)) ∧
+    (∀ r : ℝ, 0 < r → rPlus = r → rMinus = r →
+      (∀ t, 0 ≤ t → ∀ k : ℕ,
+        P.real {ω | stemCount ξ N₀ t ω = k} =
+          MathlibExt.Probability.LinearBirthDeath.transitionProb (r * lam) (r * lam) t N₀ k) ∧
+      (∀ s t : ℝ, 0 ≤ s → 0 ≤ t → ∀ k : ℕ,
+        P[fun ω => if stemCount ξ N₀ (s + t) ω = k then (1 : ℝ) else 0 |
+          countHistory (stemCount ξ N₀) s] =ᵐ[P]
+            fun ω => MathlibExt.Probability.LinearBirthDeath.transitionProb
+              (r * lam) (r * lam) t (stemCount ξ N₀ s ω) k))
+
+/-- Stem-cell division model with general fate probabilities. In the division model with lifetimes
+of rate `λ` and fate probabilities `rPlus`, $1-\mathit{rPlus}-\mathit{rMinus}$ and `rMinus`, for any
+finite initial count `N₀` the stem count is a time-homogeneous Markov birth–death process: its
+transition probabilities are the convolutions of Kendall's law with birth rate
+$\mathit{rPlus} \cdot \lambda$ and death rate $\mathit{rMinus} \cdot \lambda$ per cell, its
+generator has birth rate $\mathit{rPlus} \cdot \lambda \cdot n$ and death rate
+$\mathit{rMinus} \cdot \lambda \cdot n$, and its integrable count has mean
+$N_0 \cdot \exp((\mathit{rPlus}-\mathit{rMinus}) \cdot \lambda \cdot t)$. Homeostatic criticality is
+the positive balance $\mathit{rPlus} = \mathit{rMinus} = r > 0$, under which this mean stays `N₀`.
+
+These clauses are derived here: Klein and Simons (Development 138 (2011), Box 2) and Clayton et al.
+(Nature 446 (2007), Supplementary Information, eq. (5)) treat only the balanced case. -/
+public theorem_wanted stem_cell_division_model_general_rates
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (lam rPlus rMinus : ℝ) (hRate : 0 < lam) (hPlus : 0 ≤ rPlus) (hMinus : 0 ≤ rMinus)
+    (hSum : rPlus + rMinus ≤ 1) (N₀ : ℕ)
+    (ξ : ℕ × ℕ → Ω → ℝ × Fin 3)
+    (hMeas : ∀ a, Measurable (ξ a))
+    (hLaw : ∀ a, HasLaw (ξ a) ((expMeasure lam).prod (divisionLaw rPlus rMinus)) P)
+    (hIndep : iIndepFun ξ P) :
     (∀ t, 0 ≤ t → ∀ k : ℕ,
       P.real {ω | stemCount ξ N₀ t ω = k} =
         MathlibExt.Probability.LinearBirthDeath.transitionProb
