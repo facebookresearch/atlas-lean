@@ -6,9 +6,9 @@ Readers navigate by larger units. A **card** is such a unit: a **concept card**
 lemmas that serve it). Cards group statement pages and never replace them: the
 statement pages keep their annotations, readiness, tasks and status, and every
 edge between cards is derived from the edges between their statements.
-`scripts/cards.py` checks the cards and derives their data.
+`scripts/graph/cards.py` checks the cards and derives their data.
 
-Below, a *statement page* (or *leaf*) is any page of `blueprint/roadmap/` that
+Below, a *statement page* (or *leaf*) is any page of `graph/roadmap/` that
 is not a folder page. It is *credited* when its annotation names a declaration,
 of ATLAS or, through Autoform's Mathlib end, of Mathlib, and *page-only*
 (planned) otherwise.
@@ -131,12 +131,12 @@ declaration is not among its needs. Verify each record clause by clause against
 its declaration, at the pinned Mathlib or in the project's Lean, before writing
 it. A counterpart is data only: it gives no credit, makes no edge, and changes
 no readiness, status or derived data; `needs` lists no prerequisites.
-`scripts/cards.py check` verifies the form and the place, not that the
+`scripts/graph/cards.py check` verifies the form and the place, not that the
 declaration exists or says what the record claims, which is for review.
 
 ## Derived data
 
-`scripts/cards.py rollup` writes `build/cards.json` (schema `atlas-cards/v1`), a
+`scripts/graph/cards.py rollup` writes `build/cards.json` (schema `atlas-cards/v1`), a
 build output that is never committed. It runs after `sync_wiki.py lean-facts`,
 and only once the strict check below passes; identical inputs give identical
 bytes. It holds:
@@ -162,7 +162,7 @@ bytes. It holds:
 
 ## Checks and CI
 
-`python scripts/cards.py check` fails on any breach of the rules above and names
+`python scripts/graph/cards.py check` fails on any breach of the rules above and names
 it. Among them: a main statement whose kind does not fit the card (a definition
 for a concept card, a theorem for a result card; a Mathlib main fits by whether
 its type is a proposition, and a page-only main with no kind is classified by
@@ -182,25 +182,25 @@ link to a card.
   ledger](#move-ledger)).
 
 ```sh
-python scripts/sync_wiki.py lean-facts build/lean-dependencies.json --registry build/mathlib-registry.json
-python scripts/cards.py moves build/card-moves.json
-python scripts/cards.py rollup build/cards.json --dependencies build/lean-dependencies.json \
+python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json --registry build/mathlib-registry.json
+python scripts/graph/cards.py moves build/card-moves.json
+python scripts/graph/cards.py rollup build/cards.json --dependencies build/lean-dependencies.json \
   --registry build/mathlib-registry.json \
   [--base-ledger <a folder with the base commit's card-moves.jsonl and card-moves.d/> \
-   --base-links <its blueprint/links/> --renames <git diff --name-status -M BASE HEAD -- blueprint/roadmap>]
+   --base-links <its graph/links/> --renames <git diff --name-status -M BASE HEAD -- graph/roadmap>]
 ```
 
 In CI:
 
 - `check the graph`, required on every pull request and merge group, checks the
-  move ledger with `scripts/card_moves.py check`.
-- `build the wiki` runs the hook's tests (`scripts/test_card_pages.py`), then,
+  move ledger with `scripts/graph/card_moves.py check`.
+- `build the wiki` runs the hook's tests (`scripts/website/test_card_pages.py`), then,
   after `lean-facts` and before render, `moves` and `rollup` on its own checkout
   with the extraction and registry it has just made, each in its own step that
   cannot fail the job ([Reading](#reading)). The website's deployment needs only
   this job.
 - `check the cards`, a read-only job after `build the wiki` that uses its
-  `blueprint-dependencies` artifact, runs `scripts/test_cards.py` and `rollup`
+  `blueprint-dependencies` artifact, runs `scripts/graph/test_cards.py` and `rollup`
   with the strict check, keeping `build/cards.json` as the `cards` artifact. On
   a pull request it passes the base commit's ledger and annotations and Git's
   renames since then. It runs only when the website's build runs, never on a
@@ -246,8 +246,8 @@ The ledger has two parts:
   never edited, deleted or renamed. No part of the ledger is a symbolic link.
 
 The logical ledger is the frozen file's rows, then each fragment's, in byte
-order of their names; `python scripts/card_moves.py <revision>` prints it.
-`python scripts/card_moves.py new-moves <slug>` starts a change's fragment,
+order of their names; `python scripts/graph/card_moves.py <revision>` prints it.
+`python scripts/graph/card_moves.py new-moves <slug>` starts a change's fragment,
 stamped to sort after every fragment the checkout and base hold; write the
 change's rows in it in the order they happened. Rows a branch appended to the
 frozen file move to a new fragment with `new-moves <slug> --take-appended`.
@@ -259,7 +259,7 @@ whose order nothing vouches for must be independent: neither may write what the
 other writes or reads. The check names fragments that interact:
 
 - a new fragment that sorts before an interacting fragment of the base: restamp
-  it with `python scripts/card_moves.py new-moves --restamp <file>`;
+  it with `python scripts/graph/card_moves.py new-moves --restamp <file>`;
 - two new fragments that interact: put their rows in one fragment, in order, or
   land one change first and check the other again on top of it.
 
@@ -270,7 +270,7 @@ of what was retired there may live at it, and move away from it once, by a row
 after the retirement. An entry moves into an address once, and nothing goes
 round.
 
-`python scripts/card_moves.py check [--base <commit>]` checks the rows alone,
+`python scripts/graph/card_moves.py check [--base <commit>]` checks the rows alone,
 and with `--base` also that the base's frozen file and fragments are unchanged,
 the stamp bound and the independence of the new fragments. It reads only the
 ledger and Git's tree entries, needs no package and writes nothing.
@@ -278,7 +278,7 @@ ledger and Git's tree entries, needs no package and writes nothing.
 pull request and the group's base on a merge group; a push to `main` checks the
 combined ledger alone.
 
-`python scripts/cards.py moves OUTPUT.json [--base <commit>]` also checks each
+`python scripts/graph/cards.py moves OUTPUT.json [--base <commit>]` also checks each
 chain against the annotations and the roadmap as checked out, and that an id
 names one entry. Only when the ledger is valid does it write its receipt, schema
 `atlas-card-moves/v3`, which binds it to its inputs:
@@ -287,7 +287,7 @@ names one entry. Only when the ledger is valid does it write its receipt, schema
 - `ledger_sha256`: sha256 over each ledger file in logical order, as its path in
   the repository, a NUL, its length in bytes in decimal, a NUL and its bytes;
 - `annotations_sha256`: sha256 over each `*.jsonl` file and `_defaults.json` of
-  `blueprint/links/`, in sorted order of name, as its name, a NUL, its length in
+  `graph/links/`, in sorted order of name, as its name, a NUL, its length in
   bytes (`-` for a defaults file that is no regular file), a NUL and its bytes;
 - `cards`, each card by id with its folder, and `cards_complete`, whether that
   lists every card;
@@ -309,7 +309,7 @@ published.
 
 `website/hooks/card_pages.py` keeps the moved addresses only with an
 `atlas-card-moves/v3` receipt of the commit being built whose digests match the
-ledger and `blueprint/links/` as they are, and only when every address resolves
+ledger and `graph/links/` as they are, and only when every address resolves
 to a page the website publishes. It shows card data only from an
 `atlas-cards/v1` rollup of that commit that agrees with itself, the website and
 the receipt. When it shows neither, every page is byte for byte the page of a

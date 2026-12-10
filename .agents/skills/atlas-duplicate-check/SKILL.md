@@ -1,6 +1,6 @@
 ---
 name: atlas-duplicate-check
-description: Check the new theorems, wanted statements and planned pages of a branch against the existing ATLAS library, while reviewing a pull request or before handing one in. Lists the nearest existing results with scripts/duplicate_check.py, judges them by its rubric, and turns level-3 overlaps into review findings or fixes.
+description: Check the new theorems, wanted statements and planned pages of a branch against the existing ATLAS library, while reviewing a pull request or before handing one in. Lists the nearest existing results with scripts/checks/duplicate_check.py, judges them by its rubric, and turns level-3 overlaps into review findings or fixes.
 ---
 
 # Check a branch for duplicates
@@ -21,7 +21,7 @@ with a capable model.
 
    ```sh
    git fetch origin main
-   python3 scripts/duplicate_check.py --head <branch>
+   python3 scripts/checks/duplicate_check.py --head <branch>
    ```
 
    As a reviewer, run it from an up-to-date checkout of `main`, never from
@@ -41,7 +41,7 @@ with a capable model.
    It stops before listing a branch with more than `--max-targets` targets
    (default 200). It writes `packet.md` in a new temporary directory (path
    printed; with `--out`, it refuses a directory that holds an earlier run):
-   the [rubric](../../../scripts/duplicate_check/RUBRIC.md), then one section
+   the [rubric](../../../scripts/checks/duplicate_check/RUBRIC.md), then one section
    per target with its candidates, every quoted field a JSON string.
 2. **Judge each target** against each of its candidates as the rubric says,
    from the statements shown. You may open a definition in the checkout to
@@ -121,7 +121,7 @@ with a capable model.
   private, so that private copies do not crowd out a public result. The check
   does not search Mathlib, definitions as declarations, or theorems that
   attributes such as `@[simps]`, `@[reassoc]` or `@[to_additive]` generate:
-  `scripts/check_duplicate_defs.py` reports same-named definitions, and
+  `scripts/checks/check_duplicate_defs.py` reports same-named definitions, and
   [reviewing.md](../../../docs/contributing/reviewing.md) asks for a search of
   the pinned dependencies.
 - It reads Lean source, not the elaborated environment: a statement's

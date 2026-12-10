@@ -40,7 +40,7 @@ These report but never block:
 A check skips what a pull request cannot affect, and a skipped required check
 counts as passed. `scripts/ci_scope.py` decides:
 
-- `build` is skipped when every changed path is graph data (`blueprint/` and
+- `build` is skipped when every changed path is graph data (`graph/` and
   the graph's data files under `scripts/`) or documentation (Markdown outside
   `scripts/` and `.github/`, and `.agents/` and `.claude/`).
 - `repository integrity` skips the tool test suites of `scripts/test_scripts.sh`
@@ -68,20 +68,18 @@ The checks are GitHub Actions workflows in
 | Save `main`'s build for later pull requests | `build-cache.yml` |
 | Open a pull request for a new Lean release, every Monday | `bump-pinned-release.yml` |
 | Compile a bump ahead of time, by hand | `bump-cache.yml` |
-| Publish AutoformBot's search index, by hand | `autoform-index.yml` |
 
-`codex.yml`, `auto-merge.yml` and `merge-queue-retry.yml` serve Codex review,
-which is retired, and GitHub's merge queue, which is not used today.
+`auto-merge.yml` serves GitHub's merge queue, which is not used today.
 
 Required workflows run on every pull request and merge group, with no branch
 or path filters, on `pull_request`, never `pull_request_target`, and each
-required check comes from exactly one job; `scripts/test_merge_queue_checks.py`
+required check comes from exactly one job; `scripts/landing/test_merge_queue_checks.py`
 checks this.
 
 ## Safety
 
-- A workflow that publishes (the website, the search index, a bump pull
-  request) does it in a step that runs none of the code it builds; most
-  workflows can only read the repository.
+- A workflow that publishes (the website, a bump pull request) does it in a
+  step that runs none of the code it builds; most workflows can only read the
+  repository.
 - Every outside action is pinned to one exact version; the workflow lint
   checks it.

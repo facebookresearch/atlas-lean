@@ -8,7 +8,7 @@ Reviewers hold graph PRs to them
 ([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)).
 
 They extend AutoformBot's
-[blueprint format](https://github.com/facebookresearch/autoform-bot/blob/b1fe52ba726bb675d9c974203fce427fe4927ff9/autoform_cli/reference/blueprint-format.md)
+[blueprint format](https://github.com/facebookresearch/autoform-bot/blob/e456566816fbfa85d1c0fbad04b1ba1957201713/autoform_cli/reference/blueprint-format.md)
 only where ATLAS needs it; for anything the format lacks, open an AutoformBot
 issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
 [Maintaining the graph](maintaining.md) is for maintainers, and
@@ -16,15 +16,15 @@ issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
 
 ## Source ownership
 
-- `blueprint/roadmap/`: the pages and their reading order.
-- `blueprint/links/`: one annotation per page, with its stable `id`, its Lean
+- `graph/roadmap/`: the pages and their reading order.
+- `graph/links/`: one annotation per page, with its stable `id`, its Lean
   link and navigation data.
-- `scripts/taxonomy.json` and `blueprint/atlas.json`: where subjects and
+- `scripts/taxonomy.json` and `graph/atlas.json`: where subjects and
   modules sit.
-- Card records in `blueprint/links/`, and the move ledger: the cards, and the
+- Card records in `graph/links/`, and the move ledger: the cards, and the
   addresses that moves retire ([cards.md](cards.md)).
 - `scripts/mathgraph-map.jsonl`: the imported mathgraph results and their pages
-  ([mathgraph-import.md](../mathgraph-import.md#the-map)).
+  ([The map](maintaining.md#the-map)).
 - The Lean: declaration kinds, statement and proof status, and dependencies.
   The value of a definition (`def`, `abbrev`, `inductive`, an `instance` of
   data) adds statement dependencies; a proof (a theorem, an `instance` of a
@@ -142,7 +142,7 @@ issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
 
 ### Searching the wiki
 
-Search with `autoform search blueprint '<words>'`, by a few distinctive words of
+Search with `autoform search graph '<words>'`, by a few distinctive words of
 the statement, and again by a Lean name when you know one. A page is a hit only
 when each word occurs in its title, Lean name, path or statement, or in the
 title of a page that contains it, with no synonyms or prefixes: `indices` does
@@ -174,7 +174,7 @@ where the page uses it.
 - **Every page and subfolder is listed on its folder page** (`README.md`). The
   lists are the website's navigation: an unlisted planned page or subfolder
   does not appear.
-- **Each page has one annotation,** in `blueprint/links/<Subject>.jsonl`
+- **Each page has one annotation,** in `graph/links/<Subject>.jsonl`
   (`roadmap.jsonl` for the root page), naming at most one Lean declaration.
   `autoform links set` does not write these files.
 - **Moving a module or folder changes `scripts/taxonomy.json` in the same PR**
@@ -186,7 +186,7 @@ where the page uses it.
 
 The root page's `Domains`, `CSLibExt` and `PhyslibExt` entries link the
 hand-written `## Library navigation` section at the end of
-`blueprint/coverage/README.md`. It is code-library navigation, not a
+`graph/coverage/README.md`. It is code-library navigation, not a
 mathematical region: classify an entry by its source module, and label planned
 destinations apart from implemented ones. The rest of that file is generated:
 keep that exact heading, its three library headings at level three and no
@@ -198,9 +198,9 @@ A card is a folder that groups a concept or a named result with its statements.
 [cards.md](cards.md) holds the rules: the card record, links between cards,
 counterparts, and the move ledger. Every move that retires an address goes in a
 new fragment of the move ledger, which
-`python scripts/card_moves.py new-moves <slug>` starts; never edit
+`python scripts/graph/card_moves.py new-moves <slug>` starts; never edit
 `scripts/card-moves.jsonl` or a merged fragment
-([Move ledger](cards.md#move-ledger)). `scripts/cards.py check` must pass.
+([Move ledger](cards.md#move-ledger)). `scripts/graph/cards.py check` must pass.
 
 ## What the tools own
 
@@ -215,21 +215,21 @@ Never edit these by hand:
   refuse them, and the tests fail on them.
 - Build outputs, never committed: the website, `lean-facts` output,
   `site-src/`, `site/`, the dependency dump.
-- `scripts/wiki-sync.json` and `blueprint/atlas.json`
+- `scripts/wiki-sync.json` and `graph/atlas.json`
   ([Maintaining the graph](maintaining.md)), and `scripts/mathgraph-map.jsonl`
-  ([mathgraph-import.md](../mathgraph-import.md#the-map)).
+  ([The map](maintaining.md#the-map)).
 
-`lean-facts` refuses a checkout whose `blueprint/` differs from HEAD: run it in
+`lean-facts` refuses a checkout whose `graph/` differs from HEAD: run it in
 a disposable checkout or worktree, as the `build the wiki` job does. There,
-`git restore --source=HEAD --staged --worktree -- blueprint` resets it.
+`git restore --source=HEAD --staged --worktree -- graph` resets it.
 
 Every annotation has a unique, permanent `id` (`af_` and 24 hex digits).
 `sync_wiki.py declarations` and `sync_wiki.py ids` assign them; a row without
 one stops `autoform work`.
 
-The required `check the graph` job runs `autoform check blueprint`, which fails
+The required `check the graph` job runs `autoform check graph`, which fails
 on cycles, dangling targets and missing declarations. CI does not run
-`autoform audit blueprint --lean-root .`; reviewers check what it reports
+`autoform audit graph --lean-root .`; reviewers check what it reports
 ([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)). The
 `build the wiki` job publishes the task list as `tasks.json`
 ([Picking a task](../contributing/picking-work.md#picking-a-task)).
@@ -246,7 +246,7 @@ annotation to the new subject's links file. A folder that a placement names
 with `"folder"` keeps that name: moving, renaming or deleting it changes the
 key in the same PR.
 
-To regroup an overfull folder, use `scripts/regroup_folder.py` (`nest`,
+To regroup an overfull folder, use `scripts/graph/regroup_folder.py` (`nest`,
 `parts` or `by-module`; `--dry-run` previews, `--help` gives the rest). It
 moves the entries, writes the folder pages, the ledger rows and the taxonomy
 changes, and runs the checks. Merge its `--base` (`origin/main`) first; run it
