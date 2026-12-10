@@ -10,7 +10,7 @@ $$
 
 ## Remarks
 
-Taking the commutative semiring of ideals in [Coprimality with a product](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Coprime/Basic.lean#L123 "IsCoprime.mul_right") gives the product criterion above: by [the join criterion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L728 "Ideal.isCoprime_iff_sup_eq"), two ideals are coprime exactly when their sum is the whole ring.
+[Coprimality with a product](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Coprime/Basic.lean#L123 "IsCoprime.mul_right") is stated for elements of a commutative semiring. For ideals, [the join criterion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L728 "Ideal.isCoprime_iff_sup_eq") identifies coprimality with having sum equal to the whole ring.
 
 ## Sources
 

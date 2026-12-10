@@ -2,11 +2,11 @@
 
 Throughout, as in Altman–Kleiman (1.1), rings are commutative with an identity element $1$, the zero ring (where $1 = 0$) is allowed, and ring maps preserve sums, products and $1$.
 
-Let $R$ be a ring. Two ideals $\mathfrak a$ and $\mathfrak b$ of $R$ are *comaximal* if their sum is the whole ring: $\mathfrak a + \mathfrak b = R$. Ideals $\mathfrak a_1, \dots, \mathfrak a_n$ are *pairwise comaximal* if $\mathfrak a_i$ and $\mathfrak a_j$ are comaximal whenever $i \neq j$.
+Let $R$ be a ring. Two ideals $\mathfrak a$ and $\mathfrak b$ of $R$ are *comaximal* if their sum is the whole ring: $\mathfrak a + \mathfrak b = R$.
 
 ## Remarks
 
-The Stacks Project states the same condition as $I_a + I_b = R$ for $a \neq b$ in its Chinese remainder lemma, without naming it. Mathlib phrases it through the predicate of being coprime in a commutative semiring, which for two ideals $I$ and $J$ holds exactly when $I + J = R$: [Ideal.isCoprime_iff_sup_eq](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L728 "Ideal.isCoprime_iff_sup_eq").
+For the pairwise hypothesis in Stacks 00DT(1), see [Chinese remainder theorem for pairwise comaximal ideals](chinese-remainder-theorem-for-rings.md). Mathlib phrases it through the predicate of being coprime in a commutative semiring, which for two ideals $I$ and $J$ holds exactly when $I + J = R$: [Ideal.isCoprime_iff_sup_eq](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L728 "Ideal.isCoprime_iff_sup_eq").
 
 ## Sources
 
