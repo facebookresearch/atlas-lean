@@ -44,9 +44,13 @@ no role in the upper limit.
 
 ## References
 
-* S. Agrawal and N. Goyal, *Near-optimal regret bounds for Thompson Sampling*, corrected version
-  on the first author's page (http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf),
-  Theorem 1.1 and inequality (7) in its proof (Section 2.1).
+* S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM 64(5),
+  2017, DOI 10.1145/3088510; corrected author copy
+  http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf: unique optimal arm (Section 1.3,
+  p. A:4), Theorem 1.1 (p. A:5), Definitions 2.2 and 2.4 (p. A:7), Lemma 2.12 (p. A:10),
+  inequality (7) (p. A:11) and the choice of thresholds (p. A:12) in the proof of Theorem 1.1
+  (Section 2.1, pp. A:8–A:12). The source does not state the results of this module, which take
+  the pull-count bounds as hypotheses for an arbitrary policy.
 -/
 
 public section
@@ -155,15 +159,24 @@ canonical bandit model and $R_T$ the regret over $T$ rounds. Suppose that for ev
 $\mu_i < \mu^*$ and all $x, y \in [0, 1]$ with $\mu_i < x < y < \mu^*$ there is a real constant
 $C$ such that $\mathbb{E}[T_i(T)] \le C + \log T / d(x, y)_{\mathbb{R}}$ for every horizon
 $T \ge 1$. Then for every $\varepsilon > 0$, for all large enough horizons $T$,
+
 $$R_T / \log T \le \sum_i (\mu^* - \mu_i) / d(p_i, q)_{\mathbb{R}} + \varepsilon,$$
+
 where real division has $a / 0 = 0$, so an arm with $\mu_i = \mu^*$ adds $0$ to the sum.
 
-Source: S. Agrawal and N. Goyal, *Near-optimal regret bounds for Thompson Sampling*, corrected
-version on the first author's page (http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf),
-Theorem 1.1 and inequality (7) in its proof, Section 2.1 (states a pull-count bound of this
-form for Thompson Sampling with Beta priors and, for each $\varepsilon \in (0, 1)$, a regret bound
-$(1 + \varepsilon) \sum_i \Delta_i \ln T / d(\mu_i, \mu_1) + O(N / \varepsilon^2)$); the source
-does not state this implication from the pull-count bounds for an arbitrary policy. -/
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
+64(5), 2017, DOI 10.1145/3088510; corrected author copy
+http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Theorem 1.1 (p. A:5) and, in its proof
+(Section 2.1, pp. A:8–A:12), the thresholds $\mu_i < x_i < y_i < \mu_1$ (Definition 2.4,
+p. A:7), the term $L_i(T) = \ln T / d(x_i, y_i)$ (Lemma 2.12, p. A:10), inequality (7)
+(p. A:11) and the choice of thresholds after it (p. A:12). The source states, for Thompson
+Sampling with Beta priors and a unique optimal arm $1$ (Section 1.3, p. A:4), a bound of the
+hypothesis's form on $\mathbb{E}[k_i(T)]$, where $k_i(T)$ is the number of plays of arm $i$
+before round $T$ (Definition 2.2, p. A:7), and, for each fixed $\varepsilon \in (0, 1)$, the
+regret bound
+$(1 + \varepsilon) \sum_{i = 2}^N \Delta_i \ln T / d(\mu_i, \mu_1) + O(N / \varepsilon^2)$;
+the source does not state this implication for an arbitrary policy, nor for several optimal
+arms. -/
 theorem eventually_regret_div_log_le_add [NeZero k] (ν : StochasticBandit k) (π : Policy k)
     (hν : ν.HasFiniteMeans) (p : Fin k → unitInterval) (hp : ∀ i, ν.mean i = p i)
     (hpI : ∀ i, (p i : ℝ) ∈ Set.Ioo 0 1) (q : unitInterval) (hq : ν.maxMean = q)
@@ -271,16 +284,24 @@ $C$ such that $\mathbb{E}[T_i(T)] \le C + \log T / d(x, y)_{\mathbb{R}}$ for eve
 $T \ge 1$. Then the sequence $R_T / \log T$, indexed by the horizons $T \in \mathbb{N}$ with
 $\log 0 = 0$ and $a / 0 = 0$, is eventually bounded above and eventually bounded below, and its
 upper limit in $\mathbb{R}$ satisfies
+
 $$\limsup_{T \to \infty} R_T / \log T \le \sum_i (\mu^* - \mu_i) / d(p_i, q)_{\mathbb{R}},$$
+
 an arm with $\mu_i = \mu^*$ adding $0$ to the sum.
 
-Source: S. Agrawal and N. Goyal, *Near-optimal regret bounds for Thompson Sampling*, corrected
-version on the first author's page (http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf),
-Theorem 1.1 and inequality (7) in its proof, Section 2.1 (states a pull-count bound of this
-form for Thompson Sampling with Beta priors and, for each $\varepsilon \in (0, 1)$, a regret bound
-$(1 + \varepsilon) \sum_i \Delta_i \ln T / d(\mu_i, \mu_1) + O(N / \varepsilon^2)$); the source
-does not state this upper limit form, nor the implication from the pull-count bounds for an
-arbitrary policy. -/
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
+64(5), 2017, DOI 10.1145/3088510; corrected author copy
+http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Theorem 1.1 (p. A:5) and, in its proof
+(Section 2.1, pp. A:8–A:12), the thresholds $\mu_i < x_i < y_i < \mu_1$ (Definition 2.4,
+p. A:7), the term $L_i(T) = \ln T / d(x_i, y_i)$ (Lemma 2.12, p. A:10), inequality (7)
+(p. A:11) and the choice of thresholds after it (p. A:12). The source states, for Thompson
+Sampling with Beta priors and a unique optimal arm $1$ (Section 1.3, p. A:4), a bound of the
+hypothesis's form on $\mathbb{E}[k_i(T)]$, where $k_i(T)$ is the number of plays of arm $i$
+before round $T$ (Definition 2.2, p. A:7), and, for each fixed $\varepsilon \in (0, 1)$, the
+regret bound
+$(1 + \varepsilon) \sum_{i = 2}^N \Delta_i \ln T / d(\mu_i, \mu_1) + O(N / \varepsilon^2)$;
+the source does not state the upper limit form, nor the implication for an arbitrary policy or
+for several optimal arms. -/
 theorem limsup_regret_div_log_le [NeZero k] (ν : StochasticBandit k) (π : Policy k)
     (hν : ν.HasFiniteMeans) (p : Fin k → unitInterval) (hp : ∀ i, ν.mean i = p i)
     (hpI : ∀ i, (p i : ℝ) ∈ Set.Ioo 0 1) (q : unitInterval) (hq : ν.maxMean = q)
@@ -316,17 +337,24 @@ $C$ such that $\mathbb{E}[T_i(T)] \le C + \log T / d(x, y)_{\mathbb{R}}$ for eve
 $T \ge 1$. Then the sequence $R_T / \log T$, indexed by the horizons $T \in \mathbb{N}$ with
 $\log 0 = 0$ and $a / 0 = 0$, is eventually bounded above and eventually bounded below, and its
 upper limit in $\mathbb{R}$ satisfies
-$$\limsup_{T \to \infty} R_T / \log T \le
-  \sum_{i \ne i^*} (\mu_{i^*} - \mu_i) / d(p_i, p_{i^*})_{\mathbb{R}}.$$
 
-Source: S. Agrawal and N. Goyal, *Near-optimal regret bounds for Thompson Sampling*, corrected
-version on the first author's page (http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf),
-Section 1.3 (a unique optimal arm), Theorem 1.1 and inequality (7) in its proof, Section 2.1
-(states a pull-count bound of this form for Thompson Sampling with Beta priors and, for each
-$\varepsilon \in (0, 1)$, a regret bound
-$(1 + \varepsilon) \sum_{i = 2}^N \Delta_i \ln T / d(\mu_i, \mu_1) + O(N / \varepsilon^2)$); the
-source does not state this upper limit form, nor the implication from the pull-count bounds for
-an arbitrary policy. -/
+$$\limsup_{T \to \infty} R_T / \log T \le \sum_{i \ne i^*} \Delta_i / d(p_i, p_{i^*})_\mathbb{R},$$
+
+where $\Delta_i = \mu_{i^*} - \mu_i$.
+
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
+64(5), 2017, DOI 10.1145/3088510; corrected author copy
+http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Theorem 1.1 (p. A:5) and, in its proof
+(Section 2.1, pp. A:8–A:12), the thresholds $\mu_i < x_i < y_i < \mu_1$ (Definition 2.4,
+p. A:7), the term $L_i(T) = \ln T / d(x_i, y_i)$ (Lemma 2.12, p. A:10), inequality (7)
+(p. A:11) and the choice of thresholds after it (p. A:12). The source states, for Thompson
+Sampling with Beta priors and a unique optimal arm $1$ (Section 1.3, p. A:4), a bound of the
+hypothesis's form on $\mathbb{E}[k_i(T)]$, where $k_i(T)$ is the number of plays of arm $i$
+before round $T$ (Definition 2.2, p. A:7), and, for each fixed $\varepsilon \in (0, 1)$, the
+regret bound
+$(1 + \varepsilon) \sum_{i = 2}^N \Delta_i \ln T / d(\mu_i, \mu_1) + O(N / \varepsilon^2)$;
+the source does not state the upper limit form, nor the implication for an arbitrary
+policy. -/
 theorem limsup_regret_div_log_le_of_unique_best [NeZero k] (ν : StochasticBandit k)
     (π : Policy k) (hν : ν.HasFiniteMeans) (p : Fin k → unitInterval) (hp : ∀ i, ν.mean i = p i)
     (hpI : ∀ i, (p i : ℝ) ∈ Set.Ioo 0 1) (istar : Fin k)
