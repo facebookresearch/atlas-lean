@@ -18,7 +18,9 @@ The page differs from the source's Theorem 1 in three places. First, Theorem 1 i
 
 ## Depends on
 
-- [Taylor-series and generating-series tests for structural identifiability](taylor-and-generating-series-identifiability-tests.md)
+- [Taylor-series identifiability test](taylor-series-identifiability-test.md)
+- [Generating-series identifiability test](generating-series-identifiability-test.md)
+- [Identifiability-tableau rank test](identifiability-tableau-rank-test.md)
 
 ## Expansion
 
