@@ -301,8 +301,7 @@ automation:
         (https://github.com/facebookresearch/autoform-bot), pick formalization
         targets, such as WantedExt entries and, since November 2026, the
         blueprint's ready statements; they write the Lean and open pull
-        requests, which an automated Codex review checked until it was
-        retired (see review).
+        requests, which an automated Codex review checks (see review).
       cost:
         spend_usd: "not tracked publicly"
       prompting_notes: >-
@@ -344,14 +343,12 @@ review:
     - "OpenAI Codex, the automated pull-request reviewer, now retired (docs/infra/merging.md, Who may approve)"
     - "The code owners in .github/CODEOWNERS, for changes to the wiki"
   notes: >-
-    Pull requests from the repository's members and trusted contributors got an
+    Pull requests from the repository's members and trusted contributors get an
     automated Codex review against docs/contributing/reviewing.md and the
-    atlas-review-pr skill until it was retired, and in practice most were merged
-    once it approved and the required CI checks passed: the Lean build with its
-    axiom audit and library policy, repository integrity, source diagnostics and
-    the pin guard. Since then, each needs an approval at its exact head from
-    someone docs/infra/merging.md (Who may approve) allows. Wiki changes
-    normally need a code owner's approval; CONTRIBUTING.md describes the
+    atlas-review-pr skill, and in practice most are merged once it approves and
+    the required CI checks pass: the Lean build with its axiom audit and library
+    policy, repository integrity, source diagnostics and the pin guard. Wiki
+    changes normally need a code owner's approval; CONTRIBUTING.md describes the
     exception for sync-generated changes.
     Maintainers review some pull requests themselves, but there is no
     systematic human review of the mathematics.
