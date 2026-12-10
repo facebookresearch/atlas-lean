@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.CentralizedConcordanceIndex
+public import Domains.Biology.Omics.CentralizedConcordanceIndex
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum.RealSqrt
 
@@ -25,11 +25,11 @@ gene's sample ordering destroys perfect concordance without changing its margina
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.CentralizedConcordanceIndex
+namespace DomainsTest.Biology.Omics.CentralizedConcordanceIndex
 
 open Matrix MathlibExt.Probability.Statistics
 open MathlibExt.Probability.Statistics.CentralizedConcordance
-open Domains.Biology.Bioinformatics.CentralizedConcordanceIndex
+open Domains.Biology.Omics.CentralizedConcordanceIndex
 
 private def study : Matrix (Fin 3) (Fin 4) ℝ := !![3, 3, 5, 5; 7, 7, 1, 1; 1, 3, 1, 3]
 
@@ -137,4 +137,4 @@ example : observed.geneSetZScore (b := 0) ![observed, control] = some (1 / Real.
 example : observed.geneSetZScore (b := 0) (fun _ => control) = none := by
   simp [GeneModule.geneSetZScore]
 
-end DomainsTest.Biology.Bioinformatics.CentralizedConcordanceIndex
+end DomainsTest.Biology.Omics.CentralizedConcordanceIndex
