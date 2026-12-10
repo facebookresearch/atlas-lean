@@ -1,0 +1,19 @@
+# Species tree reconstruction at low HGT rate
+
+This page is about recovering the topology of a rooted ultrametric species phylogeny from distorted gene trees that random horizontal gene transfer (HGT) has scrambled. It asks how many independent genes are enough when each branch carries a small constant transfer rate.
+
+**Model.** Let $T_s$ be a rooted binary ultrametric species phylogeny (all leaves contemporaneous) on $n$ leaves with branch durations $\tau(e)$. Two points of $T_s$ are *contemporaneous* if they are at the same time distance from the root. Each branch $e$ carries an HGT rate $\lambda(e)$, and the substitution rate $\mu$ is the same constant on all branches and genes. A gene tree $T_g$ is generated as follows. Recipient locations are a Poisson process of rate $\lambda(e)$ along each branch. For a recipient $x$, a donor $y$ is chosen uniformly among the locations contemporaneous with $x$. Processing events chronologically from the root, each transfer is an SPR move that prunes the gene subtree below $x$ and regrafts it at $y$. Each gene-tree edge, which maps to a (partial) species branch over a time interval of length $\ell$, gets length $\mu\,\ell$, so gene trees are ultrametric. The data are, for $N$ independent genes, **$\epsilon$-distortions** of the gene trees: rooted binary trees on the same leaves that agree with $T_g$ up to suppression of degree-$2$ vertices, with leaf-to-leaf path lengths within $\epsilon$ of those of $T_g$. The *topology* of $T_s$ is the rooted tree $T_s$ up to an isomorphism that respects the leaf labels.
+
+**Bounded-rates model.** Constants $0\le\rho_\lambda\le1$, $0<\rho_\tau\le1$, $0<\bar\tau,\bar\lambda<\infty$ with, for all branches $e$, $\rho_\lambda\bar\lambda \le \lambda(e)\le\bar\lambda$ and $\underline\tau := \rho_\tau\bar\tau\le\tau(e)\le\bar\tau$.
+
+**Notation.** A probability of at least $1 - 1/\mathrm{poly}(n)$ means at least $1 - n^{-c}$ for some constant $c>0$. $N = \Omega(\log n)$ means $N \ge C\log n$ for a large enough constant $C$.
+
+**Theorem.** (Reconstruction at low HGT rate.) Fix the constants above and $0\le\epsilon<\underline\tau\mu/2$. If $\bar\lambda$ is a sufficiently small constant (independent of $n$), the topology of $T_s$ can be reconstructed with probability at least $1 - 1/\mathrm{poly}(n)$ from $\epsilon$-distortions of $N = \Omega(\log n)$ independent gene trees.
+
+## Expansion
+
+At low constant HGT rate each gene tree is a few SPR moves away from $T_s$ near any given node. So for a pair of nodes $u, v$ of $T_s$, a typical gene tree contains, with probability close to $1$, real subtrees that are copies of "diluted" versions of the species subtrees below $u$ and $v$ (some leaves transferred away), and the graph distance between their roots estimates the species-tree distance. The algorithm reconstructs the species tree bottom-up from cherries. At each level it identifies diluted subtrees in polynomial time and takes a majority over the $\Omega(\log n)$ genes, which gives the high-probability guarantee by a union bound over pairs. The bound $\epsilon<\underline\tau\mu/2$ lets single-linkage clustering of the distorted distances recover the bottom levels.
+
+## Sources
+
+- Constantinos Daskalakis, Sebastien Roch, "Species Trees from Gene Trees Despite a High Rate of Lateral Genetic Transfer: A Tight Bound", arXiv:1508.01962v1 (2015). Theorem 1 (Main result: Algorithmic result). <https://arxiv.org/abs/1508.01962v1>. A later, unrefereed revision (v2, 2017) adds reconstruction from unrooted gene tree topologies and a stronger impossibility bound; those results are not stated here. Published version: "Species trees from gene trees despite a high rate of lateral genetic transfer: a tight bound (extended abstract)", Proceedings of the Twenty-Seventh Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2016), 1621–1630, <https://doi.org/10.1137/1.9781611974331.ch110>; the locator above refers to the arXiv version.

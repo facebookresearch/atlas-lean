@@ -17,7 +17,9 @@ So, although small trees can be non-identifiable when the rate distribution is u
 
 ## Depends on
 
-- [Site clustering statistic for rate variation](site-clustering-statistic-for-rate-variation.md)
+- [Agreement indicators independent given the rate](agreement-indicators-independent-given-the-rate.md)
+- [Concentration of the site clustering statistic](concentration-of-the-site-clustering-statistic.md)
+- [Separation of the site clustering statistic](separation-of-the-site-clustering-statistic.md)
 
 ## Expansion
 
