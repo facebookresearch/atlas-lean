@@ -25,6 +25,7 @@ $$
 - [Artin's degree formula for a fixed field](artin-fixed-field-degree.md)
 - [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md)
 - [Restriction to a finite Galois factor of a compositum, as an isomorphism](restrict-restrict-alg-equiv-map-mul-equi.md)
+- [Four equivalent characterizations of finite Galois extensions](../galois-extension-characterization.md)
 
 ## Remarks
 

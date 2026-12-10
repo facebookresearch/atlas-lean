@@ -23,6 +23,8 @@ $$
 - [Conjugate Subgroups](../../../GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/conjugate-subgroups.md)
 - [Artin's degree formula for a fixed field](artin-fixed-field-degree.md)
 - [First isomorphism theorem for groups](../../../GroupTheory/group-basics/first-isomorphism-groups.md)
+- [Four equivalent characterizations of finite Galois extensions](../galois-extension-characterization.md)
+- [Separable extension](../../extensions-and-closure/separable-extension.md)
 
 ## Remarks
 
