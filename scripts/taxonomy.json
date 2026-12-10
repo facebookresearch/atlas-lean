@@ -28964,6 +28964,7 @@
   "WantedExt/InformationTheory/BinaryReedMullerParametersWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
   "WantedExt/InformationTheory/BinaryRelativeEntropyWanted": {"to": "InformationTheory/entropy-and-mutual-information", "title": "Shannon entropy and Kullback–Leibler divergence"},
   "WantedExt/InformationTheory/ChannelSimulationBoundsWanted": {"to": "InformationTheory/channel-simulation", "title": "One-shot channel simulation"},
+  "WantedExt/InformationTheory/EntropyDistanceToUniformWanted": {"to": "InformationTheory/entropy-and-mutual-information", "title": "Entropy continuity and guessing"},
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
   "WantedExt/InformationTheory/FixedLengthCRCFramesWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Bit-serial CRC and framing"},
   "WantedExt/InformationTheory/GMMDSConditionWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
