@@ -4,7 +4,7 @@
 
 - [Algebraically closed field](algebraically-closed-field.md)
 - [Four criteria for an algebraically closed field](criteria-for-an-algebraically-closed-field.md)
-- [Algebraic closure of a field](algebraic-closure-of-a-field.md)
+- [Algebraic closure](algebraic-closure-of-a-field.md)
 - [Recognizing an algebraic closure by splitting polynomials](recognizing-a-closure-by-splitting.md)
 - [Recognizing an algebraic closure by finding one root](recognizing-a-closure-by-roots.md)
 
