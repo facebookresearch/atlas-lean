@@ -24,7 +24,8 @@ consistency with the transcript by replaying the verifier's messages, and finall
 
 - `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.Reg`: the registers.
 - `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.Pr`: the procedures.
-- `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.ipProg`: the program.
+- `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.body`: the procedure bodies.
+- `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.mainC`: the main command.
 -/
 
 @[expose] public section

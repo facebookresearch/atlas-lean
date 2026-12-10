@@ -15,10 +15,11 @@ import MathlibExt.Computability.TuringMachine.Composition
 # IP ⊆ PSPACE
 
 Every decision problem with an interactive proof is decidable in polynomial space. The optimal
-acceptance probability of the prover, `optC`, is evaluated by a register program
-(`ipProg`-style `mainC`) that recurses over the rounds and enumerates messages, replies and
-coin strings, calling the polynomial-time verifier as an oracle; the interpreter
-`mem_PSPACE_of_exec` turns the bounded run into a polynomial-space multi-tape Turing machine.
+acceptance count of the best prover, `optC`, is evaluated by a register program (procedure
+bodies `body`, main command `mainC`) that recurses over the rounds and enumerates messages,
+replies and coin strings, calling the polynomial-time verifier functions as oracles. Its run stays
+within a polynomial bound on the depth and on every register, and the interpreter
+`mem_PSPACE_of_exec` turns such a run into a polynomial-space multi-tape Turing machine.
 
 ## Main results
 

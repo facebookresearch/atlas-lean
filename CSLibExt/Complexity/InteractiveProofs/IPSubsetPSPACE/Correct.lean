@@ -11,10 +11,24 @@ public import CSLibExt.Complexity.InteractiveProofs.IPSubsetPSPACE.Program
 public import CSLibExt.Complexity.InteractiveProofs.IPSubsetPSPACE.Interp
 
 /-!
-# Correctness of the IP program: the consistency check
+# Correctness of the IP program
 
-The effect of the steps of the register program `ipProg` under the bounded semantics, starting
-with the consistency check of a coin string against a transcript.
+The effect of every part of the register program of `Program.lean` under the bounded semantics
+`Exec`, given oracles answering with the verifier's functions. Every register stays within a bound
+$L$ that dominates the encoded transcripts, the encoded verifier inputs, the verifier's messages
+and the saved locals (`GB`), and the depth stays within a bound that grows linearly with the
+number of rounds (`dOpt`).
+
+## Main results
+
+- `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.exec_consLoop`: the consistency check of a
+  coin string against a transcript.
+- `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.exec_ENC`: counting the consistent accepting
+  coin strings.
+- `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.exec_OPT`: procedure `OPT` writes the numeral
+  of `optC ps k` into `VAL`.
+- `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.exec_mainC`: the main command leaves in `RES`
+  the bit $3 \cdot \mathrm{optC} \ge 2 \cdot 2^s$.
 -/
 
 @[expose] public section
@@ -109,14 +123,14 @@ theorem exec_consA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List 
     ⟨by omega, Bd.mono (by bdt) (by omega)⟩) ?_
   refine Exec.seq (exec_clr (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_dec3 (B := B) (L := L) (v := Vmsg (x, w, p)) (by decide)
-    (by simp [hO, bitEncode_listBool]) (by omega) (by omega) (by bdt)
-    (by simp [Function.update_apply, hMO]; omega)) ?_
+    (by simp [hO]) (by omega) (by omega) (by bdt)
+    (by simp [hMO]; omega)) ?_
   refine Exec.seq (exec_cp (B := B) (by decide) (by decide) (by decide) (by simp [hY1])
     (by omega) (Bd.mono (by bdt) (by omega)) (Bd.mono (by bdt) (by omega))) ?_
   refine (exec_eqR (B := B) (L := L) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, hEQ]) (by omega) (by omega) h1L (by bdt)).cast ?_
+    (by simp [hEQ]) (by omega) (by omega) h1L (by bdt)).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, *]
+  cases r <;> simp [*]
 
 theorem exec_consB {n L : ℕ} {u : Regs Reg} {f e : Bool} (hOK : u .OK = [f])
     (hEQ : u .EQ = [e]) (hn : n + 10 ≤ B) (hL : L + 10 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u) :
@@ -127,12 +141,12 @@ theorem exec_consB {n L : ℕ} {u : Regs Reg} {f e : Bool} (hOK : u .OK = [f])
       (by simp [LoopFree, neR]) (by simp [dep, neR]; omega) (by bdt)) ?_
     refine (exec_clr (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))).cast ?_
     funext r
-    cases r <;> simp [Function.update_apply, run1, neR, *]
+    cases r <;> simp [run1, neR, *]
 
 theorem exec_consC {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
     {m a rest : List Bool}
     (hT2 : u .T2 = delimit a ++ rest) (hWR : u .WR = wr x w p) (hMC : u .MC = m)
-    (hY1 : u .Y1 = []) (hn : n + 20 ≤ B) (hL : L + 10 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u)
+    (hY1 : u .Y1 = []) (hn : n + 20 ≤ B) (hL : L + 10 ≤ B) (hs : Bd L u)
     (hT : (delimit a ++ delimit m ++ u .T).length ≤ L)
     (hWRL : (wr x w (p ++ [m, a])).length ≤ L) :
     Exec body Ω.Ret B n consC u
@@ -148,22 +162,22 @@ theorem exec_consC {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List 
   have hm := hs .MC
   rw [hMC] at hm
   refine Exec.seq (exec_pushEnc (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, *]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [*]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_pushBlk (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, *]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [*]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_popBlk (B := B) (L := L) (l := a) (rest := rest)
-    (by decide) (by decide) (by decide) (by simp [Function.update_apply, *])
-    (by simp [Function.update_apply, *]) (by omega) (by omega) (by bdt) (by bdt)) ?_
+    (by decide) (by decide) (by decide) (by simp [*])
+    (by simp [*]) (by omega) (by omega) (by bdt) (by bdt)) ?_
   refine Exec.seq (exec_pushEnc (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, *]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [*]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine (exec_pushBlk (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, *]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [*]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, wr_append2, *]
+  cases r <;> simp [wr_append2, *]
 
 @[simp] theorem tr_nil : tr [] = [] := rfl
 
@@ -193,18 +207,18 @@ theorem exec_consBody {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (Li
   have hbA : Bd L (update (update (update u .T2 (delimit a ++ rest)) .MC m) .EQ
       [decide (Vmsg (x, w, p) = m)]) := by bdt
   have hB := exec_consB (Ω := Ω) (B := B) (n := n + 1) (L := L) (f := f)
-    (e := decide (Vmsg (x, w, p) = m)) (by simp [Function.update_apply, hOK])
+    (e := decide (Vmsg (x, w, p) = m)) (by simp [hOK])
     (by simp [Function.update_apply]) (by omega) (by omega) h1L hbA
   have hbB : Bd L (update (update (update (update (update u .T2 (delimit a ++ rest)) .MC m) .EQ
       [decide (Vmsg (x, w, p) = m)]) .OK [f && decide (Vmsg (x, w, p) = m)]) .EQ []) := by
     intro r; have hr := hbA r; cases r <;> simp [Function.update_apply] at hr ⊢ <;> omega
   have hC := exec_consC (Ω := Ω) (B := B) (n := n) (L := L) (p := p) (m := m) (a := a)
-    (rest := rest) (by simp [Function.update_apply]) (by simp [Function.update_apply, hWR])
-    (by simp [Function.update_apply]) (by simp [Function.update_apply, hY1]) (by omega)
-    (by omega) h1L hbB (by simpa [Function.update_apply] using hT) hWRL
+    (rest := rest) (by simp [Function.update_apply]) (by simp [hWR])
+    (by simp [Function.update_apply]) (by simp [hY1]) (by omega)
+    (by omega) hbB (by simpa [Function.update_apply] using hT) hWRL
   refine Exec.seq hA (Exec.seq hB (hC.cast ?_))
   funext r
-  cases r <;> simp [Function.update_apply, *]
+  cases r <;> simp [*]
 
 /-- **Stack form of a transcript.** `rep ps` holds the self-delimiting blocks of the entries of
 `tr ps`, the last entry on top. -/
@@ -226,7 +240,7 @@ theorem length_wr_append (x w : List Bool) (p : List (List Bool)) :
 
 theorem length_rep_append (ps qs : List (List Bool × List Bool)) :
     (rep (ps ++ qs)).length = (rep ps).length + (rep qs).length := by
-  simp [rep, tr, List.length_flatten, List.sum_append, Nat.add_comm]
+  simp [rep, tr, List.length_flatten, Nat.add_comm]
 
 include hmsg in
 theorem exec_consLoop {n L : ℕ} (x w : List Bool) (ps : List (List Bool × List Bool))
@@ -269,22 +283,22 @@ theorem exec_consLoop {n L : ℕ} (x w : List Bool) (ps : List (List Bool × Lis
         (delimit a ++ delimit m ++ u .T)) .WR (wr x w (tr pre ++ [m, a]))) .OK
         [f && decide (Vmsg (x, w, tr pre) = m)])
       (f && decide (Vmsg (x, w, tr pre) = m)) hps' (by simp [Function.update_apply])
-      (by simp [Function.update_apply, hT, rep_append])
-      (by simp [Function.update_apply, tr_append])
-      (by simp [Function.update_apply]) (by simp [Function.update_apply, hMC])
-      (by simp [Function.update_apply, hWR2]) (by simp [Function.update_apply, hW])
-      (by simp [Function.update_apply, hO]) (by simp [Function.update_apply, hMO])
-      (by simp [Function.update_apply, hE]) (by simp [Function.update_apply, hEQ])
-      (by simp [Function.update_apply, hY1])
+      (by simp [hT, rep_append])
+      (by simp [tr_append])
+      (by simp [Function.update_apply]) (by simp [hMC])
+      (by simp [hWR2]) (by simp [hW])
+      (by simp [hO]) (by simp [hMO])
+      (by simp [hE]) (by simp [hEQ])
+      (by simp [hY1])
       (by
         intro r; have hr := hs r
         have h1 := le_trans hle hWRL
         have h2 := hRep'
         rw [rep_append] at h2
-        cases r <;> simp [Function.update_apply, tr_append, hT, hT2, tr] at hr h1 h2 ⊢ <;> omega)
+        cases r <;> simp [hT, hT2, tr] at hr h1 h2 ⊢ <;> omega)
     refine .whlT (by rw [hT2]; simp [tr]; cases m <;> rfl) hb (ih.cast ?_)
     funext r
-    cases r <;> simp [Function.update_apply, consP, tr_append, Bool.and_assoc]
+    cases r <;> simp [consP, tr_append, Bool.and_assoc]
 
 theorem exec_visA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {ps : List (List Bool × List Bool)}
     (hX : u .X = x.reverse) (hC : u .C = w) (hT : u .T = rep ps) (hOK : u .OK = [])
@@ -304,20 +318,20 @@ theorem exec_visA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {ps : List (List 
   refine Exec.seq (exec_mv (B := B) (by decide) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_pushEnc (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, *]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [*]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_mv (B := B) (by decide) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_pushEnc (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, *]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [*]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine (exec_moveBlocks (B := B) (L := L) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by omega) (by omega) (tr ps).reverse _
-    (by simp [Function.update_apply, hT, rep]) (by simp [Function.update_apply, hE])
-    (by simp [Function.update_apply, hY1]) (by bdt)
-    (by simp [Function.update_apply, hT, hT2]; omega)).cast ?_
+    (by simp [hT, rep]) (by simp [hE])
+    (by simp [hY1]) (by bdt)
+    (by simp [hT, hT2]; omega)).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, wr_nil, *]
+  cases r <;> simp [wr_nil, *]
 
 theorem bitEncode_bool (b : Bool) : bitEncode b = [b] := rfl
 
@@ -338,7 +352,7 @@ theorem exec_visB {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List B
     ⟨by omega, Bd.mono (by bdt) (by omega)⟩) ?_
   refine (exec_clr (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, *]
+  cases r <;> simp [*]
 
 theorem exec_visD {n L Wd c : ℕ} {u : Regs Reg} {cs d : Bool} (hOK : u .OK = [cs])
     (hO : u .O = [d]) (hCNT : u .CNT = bin Wd c) (hONE : u .ONE = bin Wd 1) (hCY : u .CY = [])
@@ -358,12 +372,12 @@ theorem exec_visD {n L Wd c : ℕ} {u : Regs Reg} {cs d : Bool} (hOK : u .OK = [
     rw [hOK]
     cases cs
     · exact (exec_skip (by omega) (Bd.mono hs (by omega))).cast (by
-        funext r; cases r <;> simp [Function.update_apply, hCNT])
+        funext r; cases r <;> simp [hCNT])
     · refine Exec.ifh ?_
       rw [hO]
       cases d
       · exact (exec_skip (by omega) (Bd.mono hs (by omega))).cast (by
-          funext r; cases r <;> simp [Function.update_apply, hCNT])
+          funext r; cases r <;> simp [hCNT])
       · refine (exec_addB (B := B) (L := L) (by decide) (by decide) (by decide) (by decide)
           (by decide) (by decide) (by decide) (by decide) hCY hY1 hY2
           (by rw [hCNT, hONE, length_bin, length_bin]) (by omega) (by omega) h1L hs).cast ?_
@@ -403,24 +417,24 @@ theorem exec_visitC {n L Wd c : ℕ} {u : Regs Reg} {x w : List Bool}
     bdt
   refine .seq hA (.seq (exec_consLoop hmsg (B := B) (n := n + 1) (L := L) x w ps (by omega) hL
     h1L hV hWRL hrep ps [] _ true (by simp) (by simp [Function.update_apply])
-    (by simp [Function.update_apply, rep, tr]) (by simp [Function.update_apply, tr])
-    (by simp [Function.update_apply]) (by simp [Function.update_apply, hMC])
-    (by simp [Function.update_apply, hWR2]) (by simp [Function.update_apply, hW])
-    (by simp [Function.update_apply, hO]) (by simp [Function.update_apply, hMO])
-    (by simp [Function.update_apply, hE]) (by simp [Function.update_apply, hEQ])
-    (by simp [Function.update_apply, hY1]) hbA) (.seq (exec_visB hdec (B := B) (n := n + 1)
+    (by simp [rep, tr]) (by simp [tr])
+    (by simp [Function.update_apply]) (by simp [hMC])
+    (by simp [hWR2]) (by simp [hW])
+    (by simp [hO]) (by simp [hMO])
+    (by simp [hE]) (by simp [hEQ])
+    (by simp [hY1]) hbA) (.seq (exec_visB hdec (B := B) (n := n + 1)
     (L := L) (x := x) (w := w) (p := tr ps)
-    (by simp [Function.update_apply]) (by simp [Function.update_apply, hWR2])
-    (by simp [Function.update_apply, hW]) (by simp [Function.update_apply, hO])
-    (by simp [Function.update_apply, hY1]) (by omega) (by omega) h1L (by bdt))
+    (by simp [Function.update_apply]) (by simp [hWR2])
+    (by simp [hW]) (by simp [hO])
+    (by simp [hY1]) (by omega) (by omega) h1L (by bdt))
     ((exec_visD (Ω := Ω) (B := B) (n := n) (L := L) (Wd := Wd) (c := c)
     (cs := true && consP Vmsg x w [] ps) (d := Vdec (x, w, tr ps))
     (by simp [Function.update_apply]) (by simp [Function.update_apply])
-    (by simp [Function.update_apply, hCNT]) (by simp [Function.update_apply, hONE])
-    (by simp [Function.update_apply, hCY]) (by simp [Function.update_apply, hY1])
-    (by simp [Function.update_apply, hY2]) (by omega) (by omega) h1L (by bdt)).cast ?_)))
+    (by simp [hCNT]) (by simp [hONE])
+    (by simp [hCY]) (by simp [hY1])
+    (by simp [hY2]) (by omega) (by omega) h1L (by bdt)).cast ?_)))
   funext r
-  cases r <;> simp [Function.update_apply, *]
+  cases r <;> simp [*]
 
 /-- **Scratch registers of a coin-string visit.** -/
 def scratchC : Reg → Bool
@@ -464,27 +478,29 @@ theorem exec_ENC {L Wd : ℕ} {x : List Bool} {ps : List (List Bool × List Bool
       · exact hv r' hr'
     refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
     refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
-    refine Exec.seq (exec_ENC (L := L) (Wd := Wd) (x := x) (ps := ps) hL h1L d (n + 1) c _ (false :: σ)
-      (by simp [Function.update_apply, hDC]) (by simp [Function.update_apply, hC])
-      (by simp [Function.update_apply, hCNT]) (by simp [Function.update_apply, hX])
-      (by simp [Function.update_apply, hT]) (by simp [Function.update_apply, hONE])
+    refine Exec.seq (exec_ENC (L := L) (Wd := Wd) (x := x) (ps := ps) hL h1L d (n + 1) c _
+      (false :: σ)
+      (by simp [hDC]) (by simp [hC])
+      (by simp [hCNT]) (by simp [hX])
+      (by simp [hT]) (by simp [hONE])
       (hz1 _ _ _ (hz1 _ _ _ hz rfl) rfl) (by omega) (by bdt) (by simp; omega)
       (fun w hw => hV w (by simp [enumC, hw])) (fun w hw => hW w (by simp [enumC, hw]))) ?_
     have hk1 := (enumC (d + 1) σ).length
     refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
     refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
-    refine Exec.seq (exec_ENC (L := L) (Wd := Wd) (x := x) (ps := ps) hL h1L d (n + 1) (c + ((enumC d (false :: σ)).filter fun w =>
+    refine Exec.seq (exec_ENC (L := L) (Wd := Wd) (x := x) (ps := ps) hL h1L d (n + 1)
+      (c + ((enumC d (false :: σ)).filter fun w =>
         consP Vmsg x w [] ps && Vdec (x, w, tr ps)).length) _ (true :: σ)
-      (by simp [Function.update_apply, hDC]) (by simp [Function.update_apply, hC])
-      (by simp [Function.update_apply]) (by simp [Function.update_apply, hX])
-      (by simp [Function.update_apply, hT]) (by simp [Function.update_apply, hONE])
+      (by simp [hDC]) (by simp [hC])
+      (by simp [Function.update_apply]) (by simp [hX])
+      (by simp [hT]) (by simp [hONE])
       (hz1 _ _ _ (hz1 _ _ _ (hz1 _ _ _ (hz1 _ _ _ (hz1 _ _ _ hz rfl) rfl) rfl) rfl) rfl)
       (by omega) (by bdt) (by simp; omega)
       (fun w hw => hV w (by simp [enumC, hw])) (fun w hw => hW w (by simp [enumC, hw]))) ?_
     refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
     refine (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdt) (by omega))).cast ?_
     funext r
-    cases r <;> simp [Function.update_apply, enumC, List.filter_append, Nat.add_assoc,
+    cases r <;> simp [enumC, List.filter_append, Nat.add_assoc,
       List.replicate_succ, *]
 
 
@@ -539,7 +555,8 @@ theorem bin_zero : ∀ w, bin w 0 = List.replicate w false
 
 include hmsg hdec in
 theorem exec_leaf {n L sv cap rnd Wd : ℕ} {x : List Bool} {u : Regs Reg}
-    {ps : List (List Bool × List Bool)} (g : GB Vmsg x sv cap rnd Wd L) (hu : OptSt x sv cap rnd Wd L u ps 0)
+    {ps : List (List Bool × List Bool)} (g : GB Vmsg x sv cap rnd Wd L)
+    (hu : OptSt x sv cap rnd Wd L u ps 0)
     (hn : n + 4 * sv + 50 ≤ B) (hL : L + 20 ≤ B) :
     Exec body Ω.Ret B n leaf u (update u .VAL (bin Wd (optC cap sv Vmsg Vdec x ps 0))) := by
   obtain ⟨hX, hS, hCAP, hWID, hONE, hK, hT, hSVl, hz, hs, hlen, hent⟩ := hu
@@ -560,17 +577,17 @@ theorem exec_leaf {n L sv cap rnd Wd : ℕ} {x : List Bool} {u : Regs Reg}
     intro r hr
     cases r <;> simp [scratchC] at hr <;> simp [Function.update_apply] <;> exact hz _ rfl
   refine Exec.seq (exec_ENC hmsg hdec (L := L) (Wd := Wd) (x := x) (ps := ps) hL h1L sv (n + 1)
-    0 _ [] (by simp [Function.update_apply, hS, hDC]) (by simp [Function.update_apply, hC])
-    (by simp [Function.update_apply, hWID, hCNT, bin_zero])
-    (by simp [Function.update_apply, hX]) (by simp [Function.update_apply, hT])
-    (by simp [Function.update_apply, hONE]) hz' (by omega) (by bdt) (by simp; omega)
+    0 _ [] (by simp [hS, hDC]) (by simp [hC])
+    (by simp [hWID, hCNT, bin_zero])
+    (by simp [hX]) (by simp [hT])
+    (by simp [hONE]) hz' (by omega) (by bdt) (by simp; omega)
     (fun w hw => g.hV ps hval w (by simpa using (mem_enumC sv [] w).1 hw))
     (fun w hw => g.hwr ps hval w (by simpa using (mem_enumC sv [] w).1 hw))) ?_
   refine Exec.seq (exec_clr (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
   refine (exec_mvo (B := B) (by decide) (by decide) (by decide) (by simp [hY1]) (by omega)
     (Bd.mono (by bdt) (by omega)) (Bd.mono (by bdt) (by omega))).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, optC, *]
+  cases r <;> simp [optC, *]
 
 /-- **Locals of a round.** The state `u` with the sum, the maximum, the two enumeration depths,
 the message and the reply of the current round set. -/
@@ -604,19 +621,19 @@ theorem exec_visA1a {n L : ℕ} {v : Regs Reg} {m a sm mx t sv0 : List Bool}
         .SV (delimit mx ++ delimit sm ++ sv0)) := by
   simp only [List.length_append, length_delimit] at hT' hSV'
   refine Exec.seq (exec_cpBlk (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono hs (by omega))
+    (by simp [hY1]) (by omega) (Bd.mono hs (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_cpBlk (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [hY1]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_pushBlk (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [hY1]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine (exec_pushBlk (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [hY1]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, *]
+  cases r <;> simp [*]
 
 theorem exec_visA1b {n L : ℕ} {v : Regs Reg} {m a dm da sv0 : List Bool}
     (hSV : v .SV = sv0) (hM : v .M = m) (hA : v .A = a) (hDM : v .DM = dm)
@@ -628,13 +645,13 @@ theorem exec_visA1b {n L : ℕ} {v : Regs Reg} {m a dm da sv0 : List Bool}
   simp only [List.length_append, length_delimit] at hSV'
   iterate 3
     refine Exec.seq (exec_pushBlk (B := B) (by decide) (by decide) (by decide)
-      (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+      (by simp [hY1]) (by omega) (Bd.mono (by bdt) (by omega))
       (Bd.mono (by bdt) (by omega))) ?_
   refine (exec_pushBlk (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [hY1]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, *]
+  cases r <;> simp [*]
 
 theorem exec_visA2a {n L : ℕ} {v : Regs Reg} {m a dm da rest : List Bool}
     (hSV : v .SV = delimit a ++ delimit m ++ delimit da ++ delimit dm ++ rest)
@@ -650,17 +667,17 @@ theorem exec_visA2a {n L : ℕ} {v : Regs Reg} {m a dm da rest : List Bool}
     (by simp [hSV]) hY1 (by omega) (by omega) hs (by bdt)) ?_
   refine Exec.seq (exec_popBlk (B := B) (L := L) (l := m)
     (rest := delimit da ++ delimit dm ++ rest) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply]) (by simp [Function.update_apply, hY1]) (by omega)
+    (by simp [Function.update_apply]) (by simp [hY1]) (by omega)
     (by omega) (by bdt) (by bdt)) ?_
   refine Exec.seq (exec_popBlk (B := B) (L := L) (l := da)
     (rest := delimit dm ++ rest) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply]) (by simp [Function.update_apply, hY1]) (by omega)
+    (by simp [Function.update_apply]) (by simp [hY1]) (by omega)
     (by omega) (by bdt) (by bdt)) ?_
   refine (exec_popBlk (B := B) (L := L) (l := dm) (rest := rest) (by decide) (by decide)
-    (by decide) (by simp [Function.update_apply]) (by simp [Function.update_apply, hY1])
+    (by decide) (by simp [Function.update_apply]) (by simp [hY1])
     (by omega) (by omega) (by bdt) (by bdt)).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, *]
+  cases r <;> simp [*]
 
 theorem exec_visA2b {n L : ℕ} {v : Regs Reg} {m a mx sm rest t : List Bool}
     (hSV : v .SV = delimit mx ++ delimit sm ++ rest) (hT : v .T = delimit a ++ delimit m ++ t)
@@ -677,14 +694,14 @@ theorem exec_visA2b {n L : ℕ} {v : Regs Reg} {m a mx sm rest t : List Bool}
     (by decide) (by decide) (by decide) (by simp [hSV]) hY1 (by omega) (by omega) hs
     (by bdt)) ?_
   refine Exec.seq (exec_popBlk (B := B) (L := L) (l := sm) (rest := rest) (by decide)
-    (by decide) (by decide) (by simp [Function.update_apply]) (by simp [Function.update_apply, hY1])
+    (by decide) (by decide) (by simp [Function.update_apply]) (by simp [hY1])
     (by omega) (by omega) (by bdt) (by bdt)) ?_
   refine Exec.seq (exec_dropBlk (B := B) (L := L) (l := a) (rest := delimit m ++ t)
-    (by simp [Function.update_apply, hT]) (by omega) (by omega) (by bdt)) ?_
+    (by simp [hT]) (by omega) (by omega) (by bdt)) ?_
   refine (exec_dropBlk (B := B) (L := L) (l := m) (rest := t)
     (by simp [Function.update_apply]) (by omega) (by omega) (by bdt)).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, *]
+  cases r <;> simp [*]
 
 theorem geAux_max {w a b : ℕ} (ha : a < 2 ^ w) (hb : b < 2 ^ w) :
     (bif geAux true (bin w a) (bin w b) then bin w a else bin w b) = bin w (max a b) := by
@@ -744,19 +761,19 @@ theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u :
   have hA1 : Exec body Ω.Ret B (n + 1) visA1 (locs u Wd sm mx dm da m a) u1 := by
     refine Exec.seq (exec_visA1a (B := B) (L := L) (t := rep ps) (sv0 := u .SV) (m := m) (a := a)
       (sm := bin Wd sm) (mx := bin Wd mx)
-      (by simp [locs, Function.update_apply, hT]) (by simp [locs, Function.update_apply])
-      (by simp [locs, Function.update_apply]) (by simp [locs, Function.update_apply])
-      (by simp [locs, Function.update_apply]) (by simp [locs, Function.update_apply])
-      (by simp [locs, Function.update_apply, hz .Y1 rfl]) (by omega) hL hloc
+      (by simp [locs, hT]) (by simp [locs])
+      (by simp [locs]) (by simp [locs])
+      (by simp [locs]) (by simp [locs])
+      (by simp [locs, hz .Y1 rfl]) (by omega) hL hloc
       (by simp; omega) (by simp; omega)) ?_
     refine (exec_visA1b (B := B) (L := L) (m := m) (a := a) (dm := List.replicate dm true)
       (da := List.replicate da true) (sv0 := delimit (bin Wd mx) ++ delimit (bin Wd sm) ++
-      u .SV) (by simp [Function.update_apply]) (by simp [locs, Function.update_apply])
-      (by simp [locs, Function.update_apply]) (by simp [locs, Function.update_apply])
-      (by simp [locs, Function.update_apply]) (by simp [locs, Function.update_apply, hz .Y1 rfl])
+      u .SV) (by simp [Function.update_apply]) (by simp [locs])
+      (by simp [locs]) (by simp [locs])
+      (by simp [locs]) (by simp [locs, hz .Y1 rfl])
       (by omega) hL (by simp only [locs] at hloc ⊢; bdt) (by simp; omega)).cast ?_
     funext r
-    cases r <;> simp [u1, ps', locs, svBlk, Function.update_apply, rep_append, hT] <;>
+    cases r <;> simp [u1, ps', locs, svBlk, rep_append] <;>
       first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
   have hu1 : OptSt x sv cap rnd Wd L u1 ps' k := by
     refine ⟨by simp [u1, hX], by simp [u1, hS], by simp [u1, hCAP], by simp [u1, hWID],
@@ -766,7 +783,7 @@ theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u :
         List.length_singleton, Nat.add_mul, Nat.one_mul, sblk]
       omega
     · intro r hr
-      cases r <;> simp [scratchO] at hr <;> simp [u1, Function.update_apply] <;>
+      cases r <;> simp [scratchO] at hr <;> simp [u1] <;>
         exact hz _ (by rfl)
     · have hsv1 : (svBlk Wd sm mx dm da m a).length + (u .SV).length ≤ L := by
         rw [length_svBlk]; omega
@@ -785,34 +802,34 @@ theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u :
     refine Exec.seq (exec_visA2a (B := B) (L := L) (m := m) (a := a)
       (dm := List.replicate dm true) (da := List.replicate da true)
       (rest := delimit (bin Wd mx) ++ delimit (bin Wd sm) ++ u .SV)
-      (by simp [u1, svBlk, Function.update_apply])
-      (by simp [u1, Function.update_apply, hz .M rfl])
-      (by simp [u1, Function.update_apply, hz .A rfl])
-      (by simp [u1, Function.update_apply, hz .DM rfl])
-      (by simp [u1, Function.update_apply, hz .DA rfl])
-      (by simp [u1, Function.update_apply, hz .Y1 rfl]) (by omega) hL
+      (by simp [u1, svBlk])
+      (by simp [u1, hz .M rfl])
+      (by simp [u1, hz .A rfl])
+      (by simp [u1, hz .DM rfl])
+      (by simp [u1, hz .DA rfl])
+      (by simp [u1, hz .Y1 rfl]) (by omega) hL
       ((hu1.hs).update _ (by simp; omega))) ?_
     refine (exec_visA2b (B := B) (L := L) (m := m) (a := a) (mx := bin Wd mx) (sm := bin Wd sm)
       (rest := u .SV) (t := rep ps)
-      (by simp [Function.update_apply]) (by simp [u1, ps', Function.update_apply, rep_append])
-      (by simp [u1, Function.update_apply, hz .MX rfl])
-      (by simp [u1, Function.update_apply, hz .SUM rfl])
-      (by simp [u1, Function.update_apply, hz .Y1 rfl]) (by omega) hL (by
+      (by simp [Function.update_apply]) (by simp [u1, ps', rep_append])
+      (by simp [u1, hz .MX rfl])
+      (by simp [u1, hz .SUM rfl])
+      (by simp [u1, hz .Y1 rfl]) (by omega) hL (by
         have h1 := (hu1.hs).update .VAL (l := bin Wd v) (by simp; omega)
         intro r; have hr := h1 r; have hr' := hs r
-        cases r <;> simp [u1, Function.update_apply, svBlk] at hr hr' ⊢ <;> omega)).cast ?_
+        cases r <;> simp [u1, svBlk] at hr hr' ⊢ <;> omega)).cast ?_
     funext r
-    cases r <;> simp [u4, u1, locs, Function.update_apply, hT] <;>
+    cases r <;> simp [u4, u1, locs, hT] <;>
       first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
   have hmax := exec_maxB (body := body) (Ret := Ω.Ret) (B := B) (n := n + 1) (L := L) (s := u4)
     (a := .MX) (b := .VAL) (g := .G) (y1 := .Y1) (y2 := .Y2) (t := .Y3) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by simp [u4, locs, Function.update_apply, hz .G rfl])
-    (by simp [u4, locs, Function.update_apply, hz .Y1 rfl])
-    (by simp [u4, locs, Function.update_apply, hz .Y2 rfl])
-    (by simp [u4, locs, Function.update_apply, hz .Y3 rfl]) (by omega) (by omega) h1L hb4
-  have hMX : u4 .MX = bin Wd mx := by simp [u4, locs, Function.update_apply]
+    (by simp [u4, locs, hz .G rfl])
+    (by simp [u4, locs, hz .Y1 rfl])
+    (by simp [u4, locs, hz .Y2 rfl])
+    (by simp [u4, locs, hz .Y3 rfl]) (by omega) (by omega) h1L hb4
+  have hMX : u4 .MX = bin Wd mx := by simp [u4, locs]
   have hVAL : u4 .VAL = bin Wd v := by simp [u4]
   rw [hMX, hVAL, geAux_max (by omega) (by omega)] at hmax
   have hclr := exec_clr (body := body) (Ret := Ω.Ret) (B := B) (n := n)
@@ -820,13 +837,13 @@ theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u :
     (Bd.mono (hb4.update _ (by simp; omega)) (by omega))
   refine .seq hA1 (.seq hO (.seq hA2 (.seq hmax (hclr.cast ?_))))
   funext r
-  cases r <;> simp [u4, locs, Function.update_apply] <;>
+  cases r <;> simp [u4, locs] <;>
     first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
 
 theorem foldl_max_le {f : List Bool → ℕ} {c : ℕ} (hf : ∀ a, f a ≤ c) :
     ∀ (l : List (List Bool)) (mx : ℕ), mx ≤ c → l.foldl (fun acc a => max acc (f a)) mx ≤ c
   | [], _, h => h
-  | a :: l, mx, h => foldl_max_le hf l _ (max_le h (hf a))
+  | a :: l, _, h => foldl_max_le hf l _ (max_le h (hf a))
 
 theorem mem_enumLE : ∀ (d : ℕ) (σ w : List Bool), w ∈ enumLE d σ → w.length ≤ σ.length + d
   | 0, σ, w, h => by simp [enumLE] at h; subst h; simp
@@ -853,7 +870,7 @@ theorem exec_ENA {L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs Reg}
     refine .proc (.seq (exec_visitA g hOPT hu hlen hm (by omega) hdm (by omega) hmx
       (by omega) hL) (.ifh ?_))
     have hh : ((locs u Wd sm (max mx (optC cap sv Vmsg Vdec x (ps ++ [(m, α)]) k)) dm 0 m α)
-        .DA).head? = none := by simp [locs, Function.update_apply]
+        .DA).head? = none := by simp [locs]
     rw [hh]
     exact (exec_skip (B := B) (by omega) (Bd.mono (by bdtl) (by omega))).cast (by simp [enumLE])
   | da + 1, n, mx, α, hα, hmx, hn => by
@@ -865,14 +882,14 @@ theorem exec_ENA {L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs Reg}
     refine .proc (.seq (exec_visitA g hOPT hu hlen hm (by omega) hdm (by omega) hmx
       (by omega) hL) (.ifh ?_))
     have hh : ((locs u Wd sm (max mx (optC cap sv Vmsg Vdec x (ps ++ [(m, α)]) k)) dm (da + 1) m
-        α) .DA).head? = some true := by simp [locs, Function.update_apply, List.replicate_succ]
+        α) .DA).head? = some true := by simp [locs, List.replicate_succ]
     rw [hh]
     change Exec body Ω.Ret B n (branch .A .DA .ENA) _ _
     refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdtl) (by omega))) ?_
     refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdtl) (by omega))) ?_
     refine Exec.seq (Exec.cast_start (exec_ENA (sm := sm) g hOPT hu hlen hm hdm hL da (n + 1) _
       (false :: α) (by simp; omega) hmx1 (by omega)) ?_) ?_
-    · funext r; cases r <;> simp [locs, Function.update_apply, List.replicate_succ]
+    · funext r; cases r <;> simp [locs, List.replicate_succ]
     refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdtl) (by omega))) ?_
     refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdtl) (by omega))) ?_
     refine Exec.seq (Exec.cast_start (exec_ENA (sm := sm) g hOPT hu hlen hm hdm hL da (n + 1)
@@ -881,11 +898,11 @@ theorem exec_ENA {L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs Reg}
         (max mx (optC cap sv Vmsg Vdec x (ps ++ [(m, α)]) k)))
       (true :: α) (by simp; omega) (foldl_max_le hv (enumLE da (false :: α)) _ hmx1)
       (by omega)) ?_) ?_
-    · funext r; cases r <;> simp [locs, Function.update_apply]
+    · funext r; cases r <;> simp [locs]
     refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdtl) (by omega))) ?_
     refine (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdtl) (by omega))).cast ?_
     funext r
-    cases r <;> simp [locs, Function.update_apply, enumLE, List.foldl_append, List.replicate_succ]
+    cases r <;> simp [locs, enumLE, List.foldl_append, List.replicate_succ]
 
 /-- **Locals of the message enumeration.** -/
 def locsM (u : Regs Reg) (Wd sm dm : ℕ) (m : List Bool) : Regs Reg :=
@@ -924,28 +941,28 @@ theorem exec_visitM {n L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs 
   have hlA : ∀ a b, (addAux false (bin Wd a) (bin Wd b)).length = Wd := by
     intro a b; rw [addAux_bin, length_bin]
   refine Exec.seq (exec_fill (B := B) false (by decide) (by decide) (by decide)
-    (by simp [locsM, Function.update_apply, hz .Y1 rfl]) (by omega)
+    (by simp [locsM, hz .Y1 rfl]) (by omega)
     (Bd.mono (by simp only [locsM]; bdt) (by omega))
     (Bd.mono (by simp only [locsM]; bdt) (by omega))) ?_
   refine Exec.seq (exec_cp (B := B) (by decide) (by decide) (by decide)
-    (by simp [locsM, Function.update_apply, hz .Y1 rfl]) (by omega)
+    (by simp [locsM, hz .Y1 rfl]) (by omega)
     (Bd.mono (by simp only [locsM]; bdt) (by omega))
     (Bd.mono (by simp only [locsM]; bdt) (by omega))) ?_
   refine Exec.seq (Exec.cast_start (exec_ENA (sm := sm) g hOPT hu hlen hm hdm hL cap (n + 1) 0 []
     (by simp) (by simp) (by omega)) ?_) ?_
   · funext r
-    cases r <;> simp [locs, locsM, Function.update_apply, bin_zero, hWID, hCAP] <;>
+    cases r <;> simp [locs, locsM, bin_zero, hWID, hCAP] <;>
       first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
   refine Exec.seq (exec_clr (B := B) _ (by omega) (Bd.mono (by bdtl) (by omega))) ?_
   refine Exec.seq (exec_addB (B := B) (L := L) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide)
-    (by simp [locs, Function.update_apply, hz .CY rfl])
-    (by simp [locs, Function.update_apply, hz .Y1 rfl])
-    (by simp [locs, Function.update_apply, hz .Y2 rfl])
-    (by simp [locs, Function.update_apply]) (by omega) (by omega) h1L (by bdtl)) ?_
+    (by simp [locs, hz .CY rfl])
+    (by simp [locs, hz .Y1 rfl])
+    (by simp [locs, hz .Y2 rfl])
+    (by simp [locs]) (by omega) (by omega) h1L (by bdtl)) ?_
   refine (exec_clr (B := B) _ (by omega) (Bd.mono (by bdtl) (by omega))).cast ?_
   funext r
-  cases r <;> simp [locs, locsM, Function.update_apply, addAux_bin, best] <;>
+  cases r <;> simp [locs, locsM, addAux_bin, best] <;>
     first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
 
 theorem exec_ENM {L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
@@ -963,7 +980,7 @@ theorem exec_ENM {L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
     refine .proc (.seq (exec_visitM g hOPT hu hlen (by omega) (by omega) hL (by omega))
       (.ifh ?_))
     have hh : ((locsM u Wd (sm + best cap sv Vmsg Vdec x ps k μ) 0 μ) .DM).head? = none := by
-      simp [locsM, Function.update_apply]
+      simp [locsM]
     rw [hh]
     exact (exec_skip (B := B) (by omega) (Bd.mono (by bdtm) (by omega))).cast (by simp [enumLE])
   | dm + 1, n, sm, μ, hμ, hn => by
@@ -972,24 +989,24 @@ theorem exec_ENM {L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
     refine .proc (.seq (exec_visitM g hOPT hu hlen (by omega) (by omega) hL (by omega))
       (.ifh ?_))
     have hh : ((locsM u Wd (sm + best cap sv Vmsg Vdec x ps k μ) (dm + 1) μ) .DM).head? =
-        some true := by simp [locsM, Function.update_apply, List.replicate_succ]
+        some true := by simp [locsM, List.replicate_succ]
     rw [hh]
     change Exec body Ω.Ret B n (branch .M .DM .ENM) _ _
     refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdtm) (by omega))) ?_
     refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdtm) (by omega))) ?_
     refine Exec.seq (Exec.cast_start (exec_ENM g hOPT hu hlen hL dm (n + 1)
       (sm + best cap sv Vmsg Vdec x ps k μ) (false :: μ) (by simp; omega) (by omega)) ?_) ?_
-    · funext r; cases r <;> simp [locsM, Function.update_apply, List.replicate_succ]
+    · funext r; cases r <;> simp [locsM, List.replicate_succ]
     refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdtm) (by omega))) ?_
     refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdtm) (by omega))) ?_
     refine Exec.seq (Exec.cast_start (exec_ENM g hOPT hu hlen hL dm (n + 1)
       ((enumLE dm (false :: μ)).foldl (fun acc m => acc + best cap sv Vmsg Vdec x ps k m)
         (sm + best cap sv Vmsg Vdec x ps k μ)) (true :: μ) (by simp; omega) (by omega)) ?_) ?_
-    · funext r; cases r <;> simp [locsM, Function.update_apply]
+    · funext r; cases r <;> simp [locsM]
     refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdtm) (by omega))) ?_
     refine (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdtm) (by omega))).cast ?_
     funext r
-    cases r <;> simp [locsM, Function.update_apply, enumLE, List.foldl_append, List.replicate_succ]
+    cases r <;> simp [locsM, enumLE, List.foldl_append, List.replicate_succ]
 
 theorem foldl_add_eq (f : List Bool → ℕ) :
     ∀ (l : List (List Bool)) (c : ℕ), l.foldl (fun acc m => acc + f m) c = c + (l.map f).sum
@@ -1039,7 +1056,7 @@ theorem exec_optK {n L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
       by simp [u1, hu.hONE], by simp [u1], by simp [u1, hu.hT], by simpa [u1] using hu.hSVl,
       ?_, ?_, by have := hu.hlen; omega, hu.hent⟩
     · intro r hr
-      cases r <;> simp [scratchO] at hr <;> simp [u1, Function.update_apply] <;>
+      cases r <;> simp [scratchO] at hr <;> simp [u1] <;>
         exact hz _ (by rfl)
     · simp only [u1]; bdt
   have hlen1 : ps.length + 1 + k ≤ rnd := by have := hu.hlen; omega
@@ -1047,26 +1064,26 @@ theorem exec_optK {n L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
     (exec_pop (B := B) .K (by omega) (Bd.mono hs (by omega))).cast
     (by simp [u1, hK, List.replicate_succ])) ?_
   refine Exec.seq (exec_fill (B := B) false (by decide) (by decide) (by decide)
-    (by simp [u1, Function.update_apply, hY1]) (by omega)
+    (by simp [u1, hY1]) (by omega)
     (Bd.mono hu1'.hs (by omega)) (Bd.mono (by have hs := hu1'.hs; bdt) (by omega))) ?_
   refine Exec.seq (exec_cp (B := B) (by decide) (by decide) (by decide)
-    (by simp [u1, Function.update_apply, hY1]) (by omega)
+    (by simp [u1, hY1]) (by omega)
     (Bd.mono (by have hs := hu1'.hs; bdt) (by omega))
     (Bd.mono (by have hs := hu1'.hs; bdt) (by omega))) ?_
   refine Exec.seq (Exec.cast_start (exec_ENM g hOPT hu1' hlen1 hL cap (n + 1) 0 [] (by simp)
     (by omega)) ?_) ?_
   · funext r
-    cases r <;> simp [u1, locsM, Function.update_apply, bin_zero, hWID, hCAP, hSUM, hDM, hM]
+    cases r <;> simp [u1, locsM, bin_zero, hWID, hCAP, hSUM, hDM, hM]
   have hs1 := hu1'.hs
   refine Exec.seq (exec_clr (B := B) _ (by omega)
     (Bd.mono (by have hs := hs1; bdtm) (by omega))) ?_
   refine Exec.seq (exec_mvo (B := B) (by decide) (by decide) (by decide)
-    (by simp [locsM, Function.update_apply, u1, hY1]) (by omega)
+    (by simp [locsM, u1, hY1]) (by omega)
     (Bd.mono (by have hs := hs1; bdtm) (by omega))
     (Bd.mono (by have hs := hs1; bdtm) (by omega))) ?_
   refine (exec_push (B := B) _ _ (by omega) (Bd.mono (by have hs := hs1; bdtm) (by omega))).cast ?_
   funext r
-  cases r <;> simp [locsM, Function.update_apply, u1, optC_succ_eq, hK, List.replicate_succ,
+  cases r <;> simp [locsM, u1, optC_succ_eq, hK, List.replicate_succ,
     hSUM, hDM, hM, hVAL]
 
 include hmsg hdec in
@@ -1095,7 +1112,7 @@ theorem horner_le (m : ℕ) : ∀ (cs : List ℕ) (v : ℕ),
     simp only [List.sum_cons, List.length_cons, pow_succ]; ring
 
 theorem bin_one (w : ℕ) : bin (w + 2) 1 = true :: false :: List.replicate w false := by
-  simp [bin, bin_zero, List.replicate_succ]
+  simp [bin, bin_zero]
 
 theorem bin_pow : ∀ w, bin (w + 1) (2 ^ w) = List.replicate w false ++ [true]
   | 0 => rfl
@@ -1121,7 +1138,7 @@ theorem exec_main1 {n L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
   have hs : Bd L (update (fun _ => ([] : List Bool)) Reg.X x.reverse) := by
     intro r; by_cases h : r = .X
     · subst h; simp; omega
-    · simp [Function.update_apply, h]
+    · simp [h]
   have h1 := horner_le x.length cs 0
   have h2 := horner_le x.length cq 0
   have h3 := horner_le x.length cr 0
@@ -1144,7 +1161,7 @@ theorem exec_main1 {n L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
     (by simp [Function.update_apply]) (by simp [Function.update_apply])
     (by have := le_trans h1 hcs; have := le_trans h2 hcq; bdt) (by simpa using hcr)).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, hv]
+  cases r <;> simp [hv]
 
 theorem exec_main2 {n L sv rnd : ℕ} {u : Regs Reg} (hS : u .S = List.replicate sv true)
     (hRND : u .RND = List.replicate rnd true) (hWID : u .WID = []) (hONE : u .ONE = [])
@@ -1158,15 +1175,15 @@ theorem exec_main2 {n L sv rnd : ℕ} {u : Regs Reg} (hS : u .S = List.replicate
   refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_fill (B := B) false (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [hY1]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
   refine (exec_cp (B := B) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [hY1]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, bin_one, List.replicate_succ, *]
+  cases r <;> simp [bin_one, List.replicate_succ, *]
 
 theorem exec_main3 {n L Wd v : ℕ} {u : Regs Reg} (hVAL : u .VAL = bin Wd v) (hV3 : u .V3 = [])
     (hCY : u .CY = []) (hY1 : u .Y1 = []) (hY2 : u .Y2 = []) (hn : n + 20 ≤ B)
@@ -1179,16 +1196,16 @@ theorem exec_main3 {n L Wd v : ℕ} {u : Regs Reg} (hVAL : u .VAL = bin Wd v) (h
   refine Exec.seq (exec_cp (B := B) (by decide) (by decide) (by decide) hY1 (by omega)
     (Bd.mono hs (by omega)) (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_addB (B := B) (L := L) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by simp [Function.update_apply, hCY])
-    (by simp [Function.update_apply, hY1]) (by simp [Function.update_apply, hY2])
-    (by simp [Function.update_apply, hVAL, hV3]) (by omega) (by omega) h1L (by bdt)) ?_
+    (by decide) (by decide) (by decide) (by decide) (by simp [hCY])
+    (by simp [hY1]) (by simp [hY2])
+    (by simp [hVAL, hV3]) (by omega) (by omega) h1L (by bdt)) ?_
   refine (exec_addB (B := B) (L := L) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by simp [Function.update_apply, hCY])
-    (by simp [Function.update_apply, hY1]) (by simp [Function.update_apply, hY2])
-    (by simp [Function.update_apply, hVAL, hV3, addAux_bin]) (by omega) (by omega) h1L
+    (by decide) (by decide) (by decide) (by decide) (by simp [hCY])
+    (by simp [hY1]) (by simp [hY2])
+    (by simp [hVAL, hV3, addAux_bin]) (by omega) (by omega) h1L
     (by bdt)).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, addAux_bin, *]
+  cases r <;> simp [addAux_bin, *]
 
 theorem exec_main4 {n L sv a : ℕ} {u : Regs Reg} (hS : u .S = List.replicate sv true)
     (hV3 : u .V3 = bin (sv + 2) a) (hTH : u .TH = []) (hRES : u .RES = []) (hY1 : u .Y1 = [])
@@ -1202,16 +1219,16 @@ theorem exec_main4 {n L sv a : ℕ} {u : Regs Reg} (hS : u .S = List.replicate s
     rw [bin_pow]; simp [List.replicate_succ]
   refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_fill (B := B) false (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (by simp [hY1]) (by omega) (Bd.mono (by bdt) (by omega))
     (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
   refine (exec_geB (B := B) (L := L) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by simp [Function.update_apply, hRES])
-    (by simp [Function.update_apply, hY1]) (by simp [Function.update_apply, hY2])
-    (by simp [Function.update_apply, hY3]) (by omega) (by omega) h1L (by bdt)).cast ?_
+    (by decide) (by decide) (by decide) (by simp [hRES])
+    (by simp [hY1]) (by simp [hY2])
+    (by simp [hY3]) (by omega) (by omega) h1L (by bdt)).cast ?_
   funext r
-  cases r <;> simp [Function.update_apply, hTHv, *]
+  cases r <;> simp [*]
 
 include hmsg hdec in
 theorem exec_mainC {L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
@@ -1235,7 +1252,7 @@ theorem exec_mainC {L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
     .NN (List.replicate x.length true)) .S (List.replicate sv true)) .CAP
     (List.replicate cap true)) .RND (List.replicate rnd true) with hs1
   have hb1 : Bd L s1 := by
-    intro r; cases r <;> simp [s1, Function.update_apply] <;> omega
+    intro r; cases r <;> simp [s1] <;> omega
   have hm2 := exec_main2 (Ω := Ω) (B := B) (n := 1) (L := L) (u := s1) (sv := sv) (rnd := rnd)
     (by simp [s1]) (by simp [s1]) (by simp [s1]) (by simp [s1]) (by simp [s1]) (by simp [s1])
     (by omega) hL (by omega) (by omega) hb1
@@ -1246,18 +1263,18 @@ theorem exec_mainC {L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
       by simp [s2], by simp [s2], by simp [s2, s1, rep], by simp [s2, s1], ?_, ?_,
       by simp, by simp⟩
     · intro r hr
-      cases r <;> simp [scratchO] at hr <;> simp [s2, s1, Function.update_apply]
-    · intro r; cases r <;> simp [s2, s1, Function.update_apply] <;> omega
+      cases r <;> simp [scratchO] at hr <;> simp [s2, s1]
+    · intro r; cases r <;> simp [s2, s1] <;> omega
   have hO := exec_OPT hmsg hdec g hL rnd [] s2 1 hst (by omega)
   set v := optC cap sv Vmsg Vdec x [] rnd with hvdef
   have hvle : v ≤ 2 ^ sv := optC_le _ _ _ _ _ _ _
   have hb3 : Bd L (update s2 .VAL (bin (sv + 2) v)) := by
-    intro r; cases r <;> simp [s2, s1, Function.update_apply] <;> omega
+    intro r; cases r <;> simp [s2, s1] <;> omega
   have hm3 := exec_main3 (Ω := Ω) (B := B) (n := 1) (L := L) (Wd := sv + 2) (v := v)
     (u := update s2 .VAL (bin (sv + 2) v)) (by simp) (by simp [s2, s1]) (by simp [s2, s1])
     (by simp [s2, s1]) (by simp [s2, s1]) (by omega) hL h1L hb3
   have hb4 : Bd L (update (update s2 .VAL (bin (sv + 2) v)) .V3 (bin (sv + 2) (v + v + v))) := by
-    intro r; cases r <;> simp [s2, s1, Function.update_apply] <;> omega
+    intro r; cases r <;> simp [s2, s1] <;> omega
   have hm4 := exec_main4 (Ω := Ω) (B := B) (n := 0) (L := L) (sv := sv) (a := v + v + v)
     (u := update (update s2 .VAL (bin (sv + 2) v)) .V3 (bin (sv + 2) (v + v + v)))
     (by simp [s2, s1]) (by simp) (by simp [s2, s1]) (by simp [s2, s1]) (by simp [s2, s1])
@@ -1271,7 +1288,7 @@ theorem exec_mainC {L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
   congr 1
   by_cases h : v + v + v = 2 ^ (sv + 1)
   · simp [h]; omega
-  · simp only [h, if_false]
+  · simp only [h, ite_false]
     rw [Bool.eq_iff_iff, decide_eq_true_iff, decide_eq_true_iff]
     omega
 
