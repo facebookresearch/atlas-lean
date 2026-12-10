@@ -23,7 +23,7 @@ homology, and there are no coboundaries.
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.1,
-  pp. 197–198 (cohomology of spaces) and p. 200 (induced homomorphisms).
+  pp. 197–198 (cohomology of spaces) and p. 201 (induced homomorphisms).
   Page numbers here are those of that edition.
 -/
 
@@ -41,7 +41,7 @@ $n\ge 0$. Its differential is precomposition with the next singular boundary. A 
 map acts contravariantly by precomposition with the induced chain map.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.1, pp. 197–198 and p. 200. -/
+online edition, §3.1, pp. 197–198 and p. 201. -/
 def singularCochainComplexFunctor (G : AddCommGrpCat.{u}) :
     TopCat.{u}ᵒᵖ ⥤ CochainComplex AddCommGrpCat.{u} ℕ :=
   singularIntegralChainFunctor.op ⋙
@@ -68,7 +68,7 @@ incoming coboundaries, so $H^0(X;G)$ is the kernel of the first coboundary map. 
 maps induce pullbacks.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.1, pp. 197–198 (definition) and p. 200 (pullbacks). -/
+online edition, §3.1, pp. 197–198 (definition) and p. 201 (pullbacks). -/
 def singularCohomologyFunctor (G : AddCommGrpCat.{u}) (n : ℕ) : TopCat.{u}ᵒᵖ ⥤ AddCommGrpCat.{u} :=
   singularCochainComplexFunctor G ⋙ HomologicalComplex.homologyFunctor _ _ n
 
