@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RiemannThetaBound
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
+import MathlibExt.Topology.Algebra.InfiniteSum.ProdPi
 
 /-!
 # The Riemann theta function on the Siegel upper half space
@@ -127,20 +128,8 @@ theorem norm_thetaTerm (τ : Matrix (Fin g) (Fin g) ℂ) (z : Fin g → ℂ) (v 
 
 /-- A product `∏ᵢ fᵢ(nᵢ)` of nonnegative summable functions on `ℤ` is summable on `ℤ^g`. -/
 private theorem summable_prod_apply {f : Fin g → ℤ → ℝ} (hf : ∀ i, Summable (f i))
-    (h0 : ∀ i n, 0 ≤ f i n) : Summable fun n : Fin g → ℤ ↦ ∏ i, f i (n i) := by
-  classical
-  refine summable_of_sum_le (c := ∏ i, ∑' k, f i k)
-    (fun n ↦ Finset.prod_nonneg fun i _ ↦ h0 i (n i)) fun s ↦ ?_
-  set t : Fin g → Finset ℤ := fun i ↦ s.image fun n ↦ n i
-  have hst : s ⊆ Fintype.piFinset t := fun n hn ↦
-    Fintype.mem_piFinset.mpr fun i ↦ Finset.mem_image_of_mem _ hn
-  calc ∑ n ∈ s, ∏ i, f i (n i) ≤ ∑ n ∈ Fintype.piFinset t, ∏ i, f i (n i) :=
-        Finset.sum_le_sum_of_subset_of_nonneg hst fun n _ _ ↦
-          Finset.prod_nonneg fun i _ ↦ h0 i (n i)
-    _ = ∏ i, ∑ k ∈ t i, f i k := (Finset.prod_univ_sum t f).symm
-    _ ≤ ∏ i, ∑' k, f i k := Finset.prod_le_prod₀
-        (fun i _ ↦ Finset.sum_nonneg fun k _ ↦ h0 i k)
-        fun i _ ↦ (hf i).sum_le_tsum _ fun k _ ↦ h0 i k
+    (h0 : ∀ i n, 0 ≤ f i n) : Summable fun n : Fin g → ℤ ↦ ∏ i, f i (n i) :=
+  (MetaMathlibExt.hasSum_prod_pi h0 fun i ↦ (hf i).hasSum).summable
 
 /-- The one-variable bound `exp(-π (c n² - 2S|n|))` of the terms. -/
 private noncomputable def termBound (c S : ℝ) (n : ℤ) : ℝ :=

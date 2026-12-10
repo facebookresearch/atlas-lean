@@ -380,19 +380,12 @@ theorem card_cgrPoint_mem_aminoBall {N : ℕ} (p : Fin N → AminoAcid) (ω : Am
       (Finset.univ.filter fun i : Fin N => p i = ω).card := by
   rw [aminoBall_eq]
   refine (card_mem_closedBall_eq_card_window dist_vertex_center contraction_pos
-    contraction_lt_half one_pos two_mul_contraction_le p ![ω]).trans ?_
-  refine Finset.card_bij (fun a _ => ⟨a.val, by omega⟩) ?_ ?_ ?_
-  · intro a ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢
-    rw [window_one] at ha
-    simpa using congrFun ha 0
-  · intro a _ b _ hab
-    exact Fin.ext (by simpa using congrArg Fin.val hab)
-  · intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    refine ⟨⟨i.val, by omega⟩, ?_, rfl⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [window_one, ← hi]
+    contraction_lt_half one_pos two_mul_contraction_le p ![ω]).trans
+    (Finset.card_equiv (finCongr (by omega)) ?_)
+  intro a
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  rw [window_one]
+  simp
 
 open scoped Classical in
 theorem card_cgrPoint_mem_dipeptideBall {N : ℕ} (p : Fin N → AminoAcid) (σ τ : AminoAcid) :
@@ -401,19 +394,12 @@ theorem card_cgrPoint_mem_dipeptideBall {N : ℕ} (p : Fin N → AminoAcid) (σ 
         p ⟨i, by omega⟩ = σ ∧ p ⟨i + 1, by omega⟩ = τ).card := by
   rw [dipeptideBall_eq]
   refine (card_mem_closedBall_eq_card_window dist_vertex_center contraction_pos
-    contraction_lt_half one_pos two_mul_contraction_le p ![σ, τ]).trans ?_
-  refine Finset.card_bij (fun a _ => ⟨a.val, by omega⟩) ?_ ?_ ?_
-  · intro a ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢
-    rw [window_two] at ha
-    exact ⟨by simpa using congrFun ha 0, by simpa using congrFun ha 1⟩
-  · intro a _ b _ hab
-    exact Fin.ext (by simpa using congrArg Fin.val hab)
-  · intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    refine ⟨⟨i.val, by omega⟩, ?_, rfl⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [window_two, ← hi.1, ← hi.2]
+    contraction_lt_half one_pos two_mul_contraction_le p ![σ, τ]).trans
+    (Finset.card_equiv (finCongr (by omega)) ?_)
+  intro a
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, finCongr_apply_coe]
+  rw [window_two]
+  simp
 
 theorem eq_of_cgrPoint_eq {N N' : ℕ} (p : Fin N → AminoAcid) (p' : Fin N' → AminoAcid)
     (n : Fin (N + 1)) (n' : Fin (N' + 1)) (h : cgrPoint p n = cgrPoint p' n') :

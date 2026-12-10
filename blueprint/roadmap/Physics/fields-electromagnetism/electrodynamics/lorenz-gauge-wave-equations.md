@@ -12,18 +12,10 @@ $$\nabla\cdot E = \frac{\rho}{\epsilon_0} \iff \nabla^2\phi - \frac{1}{c^2}\frac
 
 For $\psi \in C^3$, the gauge transform $(\phi - \partial_t\psi,\ A + \nabla\psi)$ gives the same $E$ and $B$, and it preserves the Lorenz condition if and only if $\nabla^2\psi - c^{-2}\partial_t^2\psi = 0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The homogeneous equations are $\nabla\cdot(\nabla\times A) = 0$ and $\nabla\times\nabla\phi = 0$ (equality of mixed second partials). Substituting the potentials gives $-\nabla^2\phi - \partial_t\nabla\cdot A = \rho/\epsilon_0$ and, with $\nabla\times\nabla\times A = \nabla(\nabla\cdot A) - \nabla^2 A$, the source's Eq. (18.22); the Lorenz condition removes the gradient terms. The source writes $\mu_0 = 1/(\epsilon_0 c^2)$ throughout.
 
 ## Sources
 
-- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II, New Millennium Edition, Basic Books, 2010, Section 18-6, Eqs. (18.16)–(18.26); free online edition, California Institute of Technology, [Chapter 18](https://www.feynmanlectures.caltech.edu/II_18.html).
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II, New Millennium Edition, Basic Books, 2010, Section 18-6, Eqs. (18.16)–(18.26); free online edition, California Institute of Technology, [Chapter 18](https://www.feynmanlectures.caltech.edu/II_18.html). Section 18-6 gives the gauge transformation (18.20) and the Lorenz condition (18.23); it does not state the residual-gauge equivalence, which follows by substituting the former into the latter.

@@ -10,7 +10,7 @@ None among the pages; the configuration is defined in the statement.
 
 ## Proof depends on
 
-- [Miquel point of four lines](../../polygons/complete-quadrilaterals/miquel-point-four-lines.md): the configuration after inversion about $M$.
+- [Miquel point of four lines](../../../polygon-geometry/polygons/complete-quadrilaterals/miquel-point-four-lines.md): the configuration after inversion about $M$.
 - [Image of a circle under inversion](inversion-image-of-circle.md): the circles $\Gamma_{ijk}$, which avoid $M$, invert to circles.
 
 ## Sources

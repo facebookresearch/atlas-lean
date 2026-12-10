@@ -7,3 +7,4 @@ Refined privacy definitions and their accounting (trade-off functions and Gaussi
 - [Shuffle Model and Privacy Amplification](shuffle-model-and-privacy-amplification/README.md)
 - [Trade-off Functions and Gaussian Differential Privacy](trade-off-functions-and-gaussian-differential-privacy/README.md)
 - [Zero-Concentrated Differential Privacy](zero-concentrated-differential-privacy/README.md)
+- [Generalization in expectation of differentially private selection](differentially-private-selection-general.md)
