@@ -71,10 +71,11 @@ open MathlibExt.GameTheory.OptimisticHedge (expWeight)
 open Cslib.MachineLearning.OptimisticFollowTheRegularizedLeader
 
 /-- **Online learning algorithm on the simplex.** An online learning algorithm on the probability
-simplex `Δₙ` gives, for every loss sequence `ℓ : ℕ → ℝⁿ`, a mixed strategy `play ℓ t ∈ Δₙ` for
-every round `t`; the strategy of round `t` depends only on the losses `ℓ 0, …, ℓ (t - 1)` of the
-earlier rounds. Round `0` gives the initial strategy, and `ℓ 0` is the initial prediction, which
-the losses `ℓ 1, ℓ 2, …` of the rounds `1, 2, …` follow.
+simplex $\Delta_n$ gives, for every loss sequence $\ell : \mathbb{N} \to \mathbb{R}^n$, a mixed
+strategy $x_t \in \Delta_n$ (`play ℓ t`) for every round $t$; the strategy of round $t$
+depends only on the losses $\ell_0, \dots, \ell_{t-1}$ of the earlier rounds. Round $0$ gives
+the initial strategy, and $\ell_0$ is the initial prediction, which the losses
+$\ell_1, \ell_2, \dots$ of the rounds $1, 2, \dots$ follow.
 
 Source: introduced here. -/
 structure SimplexAlgorithm (n : ℕ) where
@@ -82,18 +83,19 @@ structure SimplexAlgorithm (n : ℕ) where
   play : (ℕ → Fin n → ℝ) → ℕ → Fin n → ℝ
   /-- Every strategy is nonnegative. -/
   nonneg : ∀ ℓ t i, 0 ≤ play ℓ t i
-  /-- Every strategy sums to `1`. -/
+  /-- Every strategy sums to $1$. -/
   sum_eq_one : ∀ ℓ t, ∑ i, play ℓ t i = 1
-  /-- The strategy of round `t` depends only on the losses of the earlier rounds. -/
+  /-- The strategy of round $t$ depends only on the losses of the earlier rounds. -/
   causal : ∀ ℓ ℓ' t, (∀ s < t, ℓ s = ℓ' s) → play ℓ t = play ℓ' t
 
-/-- **The RVU property.** An online learning algorithm `A` on the simplex `Δₙ` has the RVU property
-("regret bounded by variation in utilities") with parameters `α`, `β` and `γ` when `α > 0`,
-`0 < β ≤ γ`, and for every loss sequence `ℓ`, every `T` and every mixed strategy `u ∈ Δₙ`, its
-regret against `u` over the rounds `1, …, T` satisfies
-`∑_{t=1}^{T} ⟨ℓ t, x t - u⟩ ≤`
-`α + β ∑_{t=1}^{T} ‖ℓ t - ℓ (t - 1)‖²_∞ - γ ∑_{t=1}^{T} ‖x t - x (t - 1)‖₁²`,
-where `x t = A.play ℓ t`, `‖v‖_∞ = max_i |vᵢ|` and `‖v‖₁ = ∑_i |vᵢ|`.
+/-- **The RVU property.** An online learning algorithm $A$ on the simplex $\Delta_n$ has the RVU
+property ("regret bounded by variation in utilities") with parameters $\alpha$, $\beta$ and
+$\gamma$ when $\alpha > 0$, $0 < \beta \le \gamma$, and for every loss sequence $\ell$, every $T$
+and every mixed strategy $u \in \Delta_n$, its regret against $u$ over the rounds $1, \dots, T$
+satisfies $\sum_{t=1}^{T} \langle \ell_t, x_t - u \rangle \le \alpha + \beta V_T - \gamma M_T$,
+where $x_t$ is `A.play ℓ t`, $V_T = \sum_{t=1}^{T} \lVert \ell_t - \ell_{t-1} \rVert_\infty^2$,
+$M_T = \sum_{t=1}^{T} \lVert x_t - x_{t-1} \rVert_1^2$, $\lVert v \rVert_\infty = \max_i |v_i|$
+and $\lVert v \rVert_1 = \sum_i |v_i|$.
 
 Source: introduced here, for the RVU property of V. Syrgkanis, A. Agarwal, H. Luo and
 R. E. Schapire, *Fast Convergence of Regularized Learning in Games*, NeurIPS 2015,
@@ -507,43 +509,46 @@ universe u
 
 open MathlibExt.Analysis.Convex.MirrorDescentEntropy in
 /-- **Regret bounded by variation in utilities for optimistic algorithms.**
-1. **Optimistic follow the regularized leader.** Let `K` be a set in a real normed space, `R` a
-   regularizer that is `1`-strongly convex on `K` and such that `c + R` attains its minimum on `K`
-   for every continuous linear `c`, `η > 0`, `ℓ t` continuous linear losses, and `x` a run of
+1. **Optimistic follow the regularized leader.** Let $K$ be a set in a real normed space, $R$ a
+   regularizer that is 1-strongly convex on $K$ and such that $c + R$ attains its minimum on $K$
+   for every continuous linear $c$, $\eta > 0$, $\ell_t$ continuous linear losses, and $x$ a run of
    optimistic follow the regularized leader with the previous loss as its prediction
-   (`IsOptimisticFTRLRun`; `x 0` minimizes `R` on `K`). Then
-   for every `u ∈ K` and every `T`,
-   `∑_{t=1}^{T} ℓ t (x t - u) ≤ (R u - R (x 0)) / η + η ∑_{t=1}^{T} ‖ℓ t - ℓ (t - 1)‖²`
-   `- (1 / (4η)) ∑_{t=1}^{T} ‖x t - x (t - 1)‖²`, the norm of a loss being its operator norm (the
-   dual norm); and if `R ≤ M` on `K`, the same holds with `M - R (x 0)` in place of
-   `R u - R (x 0)`.
-2. **Optimistic Hedge.** Let `n ≥ 1`, `η > 0`, let `ℓ t ∈ ℝⁿ` be the loss of round `t ≥ 1` and
-   `ℓ 0` the initial prediction, and let `x 0` be the uniform strategy,
-   `x 1 (i) ∝ x 0 (i) exp (-η ℓ 0 (i))` and
-   `x (t + 1) (i) ∝ x t (i) exp (-η (2 ℓ t (i) - ℓ (t - 1) (i)))` for `t ≥ 1` (`expWeight`).
-   Then `x`, in `ℝⁿ` with the `ℓ₁` norm, is a run of optimistic follow the regularized leader on
-   the simplex with the entropy `∑ xᵢ log xᵢ` as regularizer and the linear losses `y ↦ ⟨ℓ t, y⟩`,
-   and for every mixed strategy `u` and every `T`,
-   `∑_{t=1}^{T} ⟨ℓ t, x t - u⟩ ≤ log n / η + η ∑_{t=1}^{T} ‖ℓ t - ℓ (t - 1)‖²_∞`
-   `- (1 / (4η)) ∑_{t=1}^{T} ‖x t - x (t - 1)‖₁²`.
-3. For `η > 0`, `η ≤ 1 / (4η)` if and only if `η ≤ 1/2`.
-4. For `n ≥ 2` and `0 < η ≤ 1/2`, there is an online learning algorithm on the simplex
+   (`IsOptimisticFTRLRun`; $x_0$ minimizes $R$ on $K$). Then for every $u \in K$ and every $T$,
+   $\sum_{t=1}^{T} \ell_t(x_t - u) \le (R(u) - R(x_0)) / \eta + \eta V_T - S_T / (4\eta)$, where
+   $V_T = \sum_{t=1}^{T} \lVert \ell_t - \ell_{t-1} \rVert^2$ and
+   $S_T = \sum_{t=1}^{T} \lVert x_t - x_{t-1} \rVert^2$, the norm of a loss being its operator
+   norm (the dual norm); and if $R \le M$ on $K$, the same holds with $M - R(x_0)$ in place of
+   $R(u) - R(x_0)$.
+2. **Optimistic Hedge.** Let $n \ge 1$, $\eta > 0$, let $\ell_t \in \mathbb{R}^n$ be the loss of
+   round $t \ge 1$ and $\ell_0$ the initial prediction, and let $x_0$ be the uniform strategy,
+   $x_1(i) \propto x_0(i) \exp(-\eta \ell_0(i))$ and
+   $x_{t+1}(i) \propto x_t(i) \exp(-\eta (2 \ell_t(i) - \ell_{t-1}(i)))$ for $t \ge 1$
+   (`expWeight`). Then $x$, in $\mathbb{R}^n$ with the $\ell_1$ norm, is a run of optimistic
+   follow the regularized leader on the simplex with the entropy $\sum_i x_i \log x_i$ as
+   regularizer and the linear losses $y \mapsto \langle \ell_t, y \rangle$, and for every mixed
+   strategy $u$ and every $T$,
+   $\sum_{t=1}^{T} \langle \ell_t, x_t - u \rangle \le \log n / \eta + \eta V_T - S_T / (4\eta)$,
+   where $V_T = \sum_{t=1}^{T} \lVert \ell_t - \ell_{t-1} \rVert_\infty^2$ and
+   $S_T = \sum_{t=1}^{T} \lVert x_t - x_{t-1} \rVert_1^2$.
+3. For $\eta > 0$, $\eta \le 1 / (4\eta)$ if and only if $\eta \le 1/2$.
+4. For $n \ge 2$ and $0 < \eta \le 1/2$, there is an online learning algorithm on the simplex
    (`SimplexAlgorithm`) that starts from the uniform strategy and follows the update of item 2
-   against every loss sequence, and every such algorithm has the RVU property with `α = log n / η`,
-   `β = η` and `γ = 1 / (4η)` (`HasRVUProperty`).
-5. **A fixed step size does not give vanishing regret.** For `η > 0`, two actions and the losses
-   `ℓ 0 = 0`, `ℓ t = (1, 0)` for odd `t` and `ℓ t = (0, 1)` for even `t ≥ 2`, every run of the
-   update of item 2 from the uniform strategy has regret against each action `b` at least
-   `c T - 1` after `T` rounds, where `c = (1 / (1 + e^{-η}) + 1 / (1 + e^{-2η}) - 1) / 2 > 0`.
+   against every loss sequence, and every such algorithm has the RVU property with
+   $\alpha = \log n / \eta$, $\beta = \eta$ and $\gamma = 1 / (4\eta)$ (`HasRVUProperty`).
+5. **A fixed step size does not give vanishing regret.** For $\eta > 0$, two actions and the
+   losses $\ell_0 = 0$, $\ell_t = (1, 0)$ for odd $t$ and $\ell_t = (0, 1)$ for even $t \ge 2$,
+   every run of the update of item 2 from the uniform strategy has regret against each action $b$
+   at least $c T - 1$ after $T$ rounds, where
+   $c = \bigl(1 / (1 + e^{-\eta}) + 1 / (1 + e^{-2\eta}) - 1\bigr) / 2 > 0$.
 
 Source: V. Syrgkanis, A. Agarwal, H. Luo and R. E. Schapire, *Fast Convergence of Regularized
 Learning in Games*, NeurIPS 2015, arXiv:1507.00407v5: Definition 3 (the RVU property, there for
 vanishing-regret algorithms and a pair of dual norms), Proposition 7 with its proof in Appendix C
-(item 1 on the simplex, with `α = (sup R - inf R) / η`; the comparator's gap `R u - R (x 0)`
-appears in the proof of Theorem 19) and Section 5 (optimistic Hedge as optimistic follow the
-regularized leader with the entropy). Item 1 on a set of a normed space under the hypothesis that
-every linear perturbation of `R` attains its minimum, item 2's constant `log n`, item 3, the
-condition `n ≥ 2` of item 4 and item 5 are derived here. -/
+(item 1 on the simplex, with $\alpha = (\sup R - \inf R) / \eta$; the comparator's gap
+$R(u) - R(x_0)$ appears in the proof of Theorem 19) and Section 5 (optimistic Hedge as optimistic
+follow the regularized leader with the entropy). Item 1 on a set of a normed space under the
+hypothesis that every linear perturbation of $R$ attains its minimum, item 2's constant $\log n$,
+item 3, the condition $n \ge 2$ of item 4 and item 5 are derived here. -/
 theorem rvu_optimisticFTRL_optimisticHedge :
     (∀ (E : Type u) [NormedAddCommGroup E] [NormedSpace ℝ E] (K : Set E) (R : E → ℝ) (η : ℝ)
         (ℓ : ℕ → E →L[ℝ] ℝ) (x : ℕ → E), StrongConvexOn K 1 R →

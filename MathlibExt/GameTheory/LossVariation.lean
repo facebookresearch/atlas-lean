@@ -89,23 +89,25 @@ private theorem lossVector_sub_le_half (u : ι → (∀ j, A j) → ℝ) (i : ι
   exact sum_congr rfl fun j hj => by simp only [Function.update_of_ne (ne_of_mem_erase hj)]
 
 /-- **A player's loss variation is bounded by the other players' movement.** In a finite game with
-players `ι` and finite action sets `A j`, let player `i`'s losses `u i s` lie in `[0, 1]` for all
-pure profiles `s`, and let player `i`'s expected loss vector against a mixed profile `x` be
-`ℓᵢ(x)(a) = expectedPayoff u (update x i (single a)) i`, which depends only on the other players'
-strategies. Then:
-1. for any two mixed profiles `x` and `y` and every action `a` of player `i`,
-   `|ℓᵢ(x)(a) - ℓᵢ(y)(a)| ≤ (1/2) ∑_{j ≠ i} ‖x_j - y_j‖₁` and
-   `|ℓᵢ(x)(a) - ℓᵢ(y)(a)| ≤ ∑_{j ≠ i} ‖x_j - y_j‖₁`, where `‖x_j - y_j‖₁ = ∑_b |x_j(b) - y_j(b)|`;
-2. for every sequence of mixed profiles `x⁰, x¹, …` and every `T`,
-   `∑_{t < T} ‖ℓᵢ(x^{t+1}) - ℓᵢ(x^t)‖²_∞ ≤ (m - 1) ∑_{j ≠ i} ∑_{t < T} ‖x_j^{t+1} - x_j^t‖₁²`,
-   where `m` is the number of players and `‖·‖_∞` is the largest absolute value of a coordinate.
+players $\iota$ and finite action sets $A_j$, let the losses $u_i(s)$ of player $i$ lie in
+$[0, 1]$ for all pure profiles $s$, and let the expected loss vector of player $i$ against a
+mixed profile $x$ be $\ell_i(x)(a)$ = `expectedPayoff u (update x i (single a)) i`, which
+depends only on the other players' strategies. Then:
+1. for any two mixed profiles $x$ and $y$ and every action $a$ of player $i$,
+   $|\ell_i(x)(a) - \ell_i(y)(a)| \le \frac{1}{2} \sum_{j \ne i} \lVert x_j - y_j \rVert_1$ and
+   $|\ell_i(x)(a) - \ell_i(y)(a)| \le \sum_{j \ne i} \lVert x_j - y_j \rVert_1$, where
+   $\lVert x_j - y_j \rVert_1 = \sum_b |x_j(b) - y_j(b)|$;
+2. for every sequence of mixed profiles $x^0, x^1, \dots$ and every $T$,
+   $\sum_{t < T} \lVert \ell_i(x^{t+1}) - \ell_i(x^t) \rVert_\infty^2 \le (m - 1) D_T$, where
+   $D_T = \sum_{j \ne i} \sum_{t < T} \lVert x_j^{t+1} - x_j^t \rVert_1^2$, $m$ is the number of
+   players and $\lVert \cdot \rVert_\infty$ is the largest absolute value of a coordinate.
 
-Source's version: Syrgkanis et al. state it with every player's utilities in `[0, 1]`, action sets
+Source's version: Syrgkanis et al. state it with every player's utilities in $[0, 1]$, action sets
 of a common size and consecutive plays of the dynamics.
 
 Source: V. Syrgkanis, A. Agarwal, H. Luo and R. E. Schapire, *Fast Convergence of Regularized
 Learning in Games*, NeurIPS 2015, arXiv:1507.00407v5, proof of Theorem 4 (the bound by the sum of
-the total variations of the marginals, and Jensen's inequality); the factor `1/2`, and the
+the total variations of the marginals, and Jensen's inequality); the factor $1/2$, and the
 statement for any two profiles and any sequence of profiles, are derived here. -/
 theorem lossVector_sub_le (u : ι → (∀ j, A j) → ℝ) (i : ι) (hu : ∀ s, 0 ≤ u i s ∧ u i s ≤ 1) :
     (∀ (x y : ∀ j, StdSimplex ℝ (A j)) (a : A i),
