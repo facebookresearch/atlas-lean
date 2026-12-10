@@ -12,6 +12,7 @@ $$
 - [Complex integral along a piecewise smooth path](integral-on-a-piecewise-smooth-plane-path.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): surjectivity of the parameter change.
+- [Curve Reparameterization](../../../../ComputerScience/computational-geometry/curve-similarity/curve-reparameterization.md): the underlying endpoint-preserving change of parameter after rescaling to the unit interval; here the change is also piecewise smooth.
 
 ## Proof depends on
 

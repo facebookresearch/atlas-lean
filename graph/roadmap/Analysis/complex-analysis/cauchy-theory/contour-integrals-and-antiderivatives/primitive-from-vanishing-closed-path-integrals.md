@@ -12,6 +12,7 @@ is independent of this choice, and $F$ is a primitive of $f$ on $G$.
 
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Piecewise smooth path in the complex plane](piecewise-smooth-plane-path.md)
 - [Complex integral along a piecewise smooth path](integral-on-a-piecewise-smooth-plane-path.md)
@@ -21,13 +22,11 @@ is independent of this choice, and $F$ is a primitive of $f$ on $G$.
 
 - [Fundamental theorem of contour integration](contour-integral-of-has-deriv-at.md): the endpoint formula for integrating the constant function $1$.
 - [ML estimate for contour integrals](norm-contour-integral-le.md): the estimate on that segment, parametrized at constant speed.
-- [The reverse of a piecewise smooth path is piecewise smooth](../winding-numbers-of-closed-piecewise-c1-paths/symm.md)
-- [Trans](../winding-numbers-of-closed-piecewise-c1-paths/trans.md)
-- [Is Piecewise C1 segment](../winding-numbers-of-closed-piecewise-c1-paths/is-piecewise-c1-segment.md)
+- [Reverse of a path](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/inverse-path.md): the underlying reversal before joining two paths.
 
 ## Expansion
 
-Attach the existence of horizontal-and-vertical segment chains in a plane region (Beck et al., Theorem 1.4.16) and the linearity, reversal and concatenation formulas for path integrals (Proposition 4.1.8(a)–(c)).
+Attach the segment-chain existence theorem for plane regions (Beck et al., Theorem 1.4.16) and the linearity, reversal and concatenation rules for Beck’s piecewise smooth paths, including the admissibility of the reversed and joined paths (Proposition 4.1.8(a)–(c)).
 
 ## Sources
 

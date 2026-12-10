@@ -6,6 +6,7 @@ For a region $G\subseteq\mathbb C$ (an open connected set) and $f:G\to\mathbb C$
 
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): with the subspace topology on the region.
+- [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Related topics
