@@ -1,0 +1,11 @@
+# Inapproximability of restricted matching
+
+This page is about how well String to Graph Restricted Approximate Matching can be approximated in polynomial time. In this problem, a path of a vertex-labeled directed graph must spell a query string using the fewest symbol substitutions, and the substitutions are applied to the graph labels only.
+
+**Problem.** A *labeled graph* $G=(V,E,\sigma)$ is a directed graph with a labeling $\sigma:V\to\Sigma^*$ of its vertices by strings over an alphabet $\Sigma$. A *path* $p=v_1v_2\cdots v_z$ follows edges of $G$ and **need not be simple**: it may visit a vertex more than once. It spells $\sigma(p)=\sigma(v_1)\sigma(v_2)\cdots\sigma(v_z)$. An *edit operation* (substitution) on a string replaces the symbol at one position by a different symbol of $\Sigma$. An edit operation of $G$ is an edit operation of a label $\sigma(v)$. Edits of $G$ act on the labels themselves, so every visit of a path to $v$ reads the same edited label $\sigma(v)$. A path $p$ is a *restricted approximate matching* of a query string $s$ if, after $k\ge0$ edit operations of labels of $G$ only, $\sigma(p)=s$. It then requires $k$ edit operations. Given $G$ and $s$, **String to Graph Restricted Approximate Matching** asks for a restricted approximate matching of $s$ that requires the minimum number of edit operations. *Feasibility* asks whether any restricted approximate matching of $s$ exists, with any number of edit operations of graph labels. An *approximation within factor* $\alpha$ is a polynomial-time algorithm that returns a restricted approximate matching requiring at most $\alpha$ times the minimum number of edit operations. P and NP are the classes of decision problems that can be solved, respectively verified, in polynomial time. *Length-one labels* means $|\sigma(v)|=1$ for every vertex $v$. A *binary alphabet* has $|\Sigma|=2$.
+
+**Theorem.** Restricted Approximate Matching admits no polynomial-time approximation within any factor unless P = NP (already deciding feasibility is hard), even with length-one labels or a binary alphabet.
+
+## Sources
+
+- R. Dondi, G. Mauri, I. Zoppis, "Complexity Issues of String to Graph Approximate Matching", arXiv:2001.01961 (2020), Section 3, Theorem 3, <https://doi.org/10.48550/arXiv.2001.01961>.
