@@ -91,18 +91,18 @@ noncomputable def slopesLoop (HL : Array HalfLine) :
     let ws ← slopesLoop HL Ls p.1 p.2
     pure (w :: ws)
 
-/-- **All slope functions of interacting trajectories.** For the births `(t_1, a_1), …, (t_n, a_n)`,
-run the residency computation, then, for the trajectories `0, …, n` in order of birth: move a
-pointer forward, from where it was, as long as the next residency starts at or before the
-trajectory's birth time, one unit per move; then walk the residencies from there, one unit per
-visited residency. With `L` the trajectory's half-line, on the residency of the half-line `P`, from
-the time `u` (the birth time, then the start of the residency), record the breakpoint
-`(u, b_L - b_P)`; if `b_L - b_P < 0` and the time `d` at which `L - P + 1` reaches `0` comes before
-the start of the next residency, or there is none, record `(d, 0)` and stop; otherwise go on to the
-next residency, if there is one. The `i`-th list holds the breakpoints of the trajectory `i`.
-Nothing else is counted.
+/-- **All slope functions of interacting trajectories.** For the births
+$(t_1, a_1), \ldots, (t_n, a_n)$, run the residency computation, then, for the trajectories
+$0, \ldots, n$ in order of birth: move a pointer forward, from where it was, as long as the next
+residency starts at or before the trajectory's birth time, one unit per move; then walk the
+residencies from there, one unit per visited residency. With $L$ the trajectory's half-line, on the
+residency of the half-line $P$, from the time $u$ (the birth time, then the start of the residency),
+record the breakpoint $(u, b_L - b_P)$; if $b_L - b_P < 0$ and the time $d$ at which $L - P + 1$
+reaches $0$ comes before the start of the next residency, or there is none, record $(d, 0)$ and
+stop; otherwise go on to the next residency, if there is one. The $i$-th list holds the breakpoints
+of the trajectory $i$. Nothing else is counted.
 
-Source: introduced here, for the `O(kn)` computation of the slope functions of Friedl, Nemkin and
+Source: introduced here, for the $O(kn)$ computation of the slope functions of Friedl, Nemkin and
 Tóbiás (Random Structures & Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087,
 Corollary 3.4; numbering of arXiv:2502.11561v4 (the version read)), which is stated there as the
 existence of such an algorithm. -/
@@ -113,11 +113,12 @@ noncomputable def allSlopes (β : List (ℝ × ℝ)) : TimeM ℕ (List (List (�
   | cur :: rest => slopesLoop r.2 r.2.toList cur rest
 
 /-- **Slopes of interacting trajectories from a breakpoint list.** The slope of the last breakpoint
-of the list `w` whose time is at most `s`, and `0` if there is none.
+of the list $w$ whose time is at most $s$, and $0$ if there is none.
 
-Source: introduced here, for the piecewise constant slopes `t ↦ v_i(t)` of Friedl, Nemkin and Tóbiás
-(Random Structures & Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Corollary 3.4;
-numbering of arXiv:2502.11561v4 (the version read)), which are stated there as functions. -/
+Source: introduced here, for the piecewise constant slopes $t \mapsto v_i(t)$ of Friedl, Nemkin and
+Tóbiás (Random Structures & Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087,
+Corollary 3.4; numbering of arXiv:2502.11561v4 (the version read)), which are stated there as
+functions. -/
 noncomputable def slopeAt (w : List (ℝ × ℝ)) (s : ℝ) : ℝ :=
   w.foldl (fun v e => if e.1 ≤ s then e.2 else v) 0
 
