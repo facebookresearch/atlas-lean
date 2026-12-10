@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicGeometry/EllipticCurve/IsWeilNumberOfRamanujan.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b7df81663f6794050fb1b137c0ba4f3427d072fdc8bca6fa2e6a6c164e203c43", "rationale": "Moved from WantedExt/AlgebraicGeometry/EllipticCurve/WaterhouseTracesWanted.lean when the wanted statement was proved; same names and statements. Also: proof refactor — deduplicate auxPoly degree and rational-root proofs (quality pass); no statement or docstring changes."}
+  ]
+}
