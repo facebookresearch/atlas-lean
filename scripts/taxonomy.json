@@ -29785,6 +29785,7 @@
   "WantedExt/Probability/WignerOperatorNormWanted": {"to": "Probability/high-dimensional-probability", "title": "Operator norm of random matrices"},
   "WantedExt/Probability/WorkloadServiceOrderWanted": {"to": "Probability/queueing-theory", "title": "MG1 queue"},
   "WantedExt/QuantumInformation/ErrorSyndromeWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
+  "WantedExt/QuantumInformation/GeneralizedProbabilisticTheoriesWanted": {"to": "QuantumInformation/quantum-foundations", "title": "Generalized probabilistic theories"},
   "WantedExt/QuantumInformation/GraphStateWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/PauliConjugationWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Clifford group"},
   "CSLibExt/Coding/StabilizerCode": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer codes"},
