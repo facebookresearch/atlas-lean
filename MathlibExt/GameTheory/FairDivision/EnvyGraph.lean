@@ -56,7 +56,11 @@ graph is acyclic.
   with an arc from each `i` in it to `c.formPerm i` (Mathlib's `List.formPerm` sends `iₗ` to
   `iₗ₊₁` and `iₖ` to `i₁`). The envy graph has no loops, so its directed cycles have length at
   least `2`. Main's `Indivisible.IsEnvyCycle` is stated for additive valuations and complete
-  allocations `A : γ → ι`, so it is not used here.
+  allocations `A : γ → ι`, so it is not used here. Main's
+  `MathlibExt.GameTheory.FairDivision.EnvyCycleElimination` has envy cycles (`Cycle`, indexed by
+  `ZMod`) and their rotation (`reassign`) for partial allocations encoded as `A : γ → Option ι`
+  with real-valued valuations, and proves that rotation preserves EF1; it is not stated on
+  `PartialAllocation` and `ValuationProfile`, the model of `partialEFXPredicate`.
 * **Reaching an acyclic envy graph.** Each rotation strictly increases the sum of the agents'
   values, and rotations only permute the bundles, of which there are finitely many permutations;
   the proof inducts on the number of permutations of the bundles of `X` with a larger sum.
