@@ -304,16 +304,16 @@ noncomputable def drf : AllocationMechanism ι ρ := fun D =>
     share_nonneg := DRF.share_nonneg D
     sum_share_le_one := DRF.sum_share_le_one D }
 
-/-- **Rounds of dominant resource fairness.** For reported task demands `D` with normalized
-demands `d` and `n` agents, let `S t`, `s r t` and `θ t` be the active sets, surpluses and
-increments of the rounds of dominant resource fairness, in which every active agent `i ∈ S t`
-receives `θ t * d i r` of every resource `r`. Then:
-1. in every round `t` with an active agent, `θ t > 0`;
-2. in every such round some resource `r` with `∑ i ∈ S t, d i r > 0` is saturated,
-   `s r (t + 1) = 0`, and `S (t + 1)` is a proper subset of `S t`;
-3. no agent is active in round `n + 1`;
-4. every agent `i` receives `A i r = y i * d i r` of every resource `r`, with `y i ≥ 0`, and its
-   utility is `u i (A i) = y i`: the allocation is non-wasteful and `y i` is agent `i`'s
+/-- **Rounds of dominant resource fairness.** For reported task demands $D$ with normalized
+demands $d$ and $n$ agents, let $S_t$, $s_{rt}$ and $\theta_t$ be the active sets, surpluses and
+increments of the rounds of dominant resource fairness, in which every active agent $i \in S_t$
+receives $\theta_t d_{ir}$ of every resource $r$. Then:
+1. in every round $t$ with an active agent, $\theta_t > 0$;
+2. in every such round some resource $r$ with $\sum_{i \in S_t} d_{ir} > 0$ is saturated,
+   $s_{r,t+1} = 0$, and $S_{t+1}$ is a proper subset of $S_t$;
+3. no agent is active in round $n + 1$;
+4. every agent $i$ receives $A_{ir} = y_i d_{ir}$ of every resource $r$, with $y_i \ge 0$, and
+   its utility is $u_i(A_i) = y_i$: the allocation is non-wasteful and $y_i$ is agent $i$'s
    dominant share.
 
 Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
@@ -340,12 +340,12 @@ theorem drf_rounds (D : TaskDemands ι ρ) :
   rw [this]
   exact (D.utility_spec i).2 _ (DRF.dominantShare_nonneg D i)
 
-/-- **Dominant resource fairness with positive demands.** For reported task demands `D` with
-normalized demands `d`, a nonempty set of agents, and `d i r > 0` for every agent `i` and resource
-`r`, let `x = 1 / max_r ∑ i, d i r`. Then:
-1. `x` is the largest real number with `∑ i, x * d i r ≤ 1` for every resource `r`;
-2. DRF allocates `A i r = x * d i r` to every agent `i` and resource `r`;
-3. every agent's utility, its dominant share, is `u i (A i) = x`.
+/-- **Dominant resource fairness with positive demands.** For reported task demands $D$ with
+normalized demands $d$, a nonempty set of agents, and $d_{ir} > 0$ for every agent $i$ and
+resource $r$, let $x = 1 / \max_r \sum_i d_{ir}$. Then:
+1. $x$ is the largest real number with $\sum_i x\,d_{ir} \le 1$ for every resource $r$;
+2. DRF allocates $A_{ir} = x\,d_{ir}$ to every agent $i$ and resource $r$;
+3. every agent's utility, its dominant share, is $u_i(A_i) = x$.
 
 Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
 Article 3 (2015), Section 2.1, Eq. (1), and Section 3 (with positive demands DRF is a single
