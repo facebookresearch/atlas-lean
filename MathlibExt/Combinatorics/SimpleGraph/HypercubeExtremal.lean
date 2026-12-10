@@ -392,7 +392,13 @@ theorem hypercubeParitySubgraph_free_cycleGraph_six (n : ℕ) (c : ZMod 2 × ZMo
     have hnext : ∀ k l : Fin 6, k = l + 1 → l ≠ k + 1 := by decide
     exact hnext k l (hv h1) (hv h2)
 
-private noncomputable def hypercubeNeighborEquiv {n : ℕ} (x : Fin n → Bool) :
+/-- **Hypercube neighbors and coordinates.** For a binary vector $x$ of length $n$, its
+neighbors in the hypercube are in bijection with the $n$ coordinates: coordinate $i$
+corresponds to the vertex obtained by flipping bit $i$ of $x$.
+
+Source: Levin and Peres, with Wilmer, *Markov Chains and Mixing Times*, 2nd ed.,
+[§2.3, pp. 23–24](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=39). -/
+noncomputable def hypercubeNeighborEquiv {n : ℕ} (x : Fin n → Bool) :
     (hypercubeGraph n).neighborSet x ≃ Fin n := by
   classical
   let flip (i : Fin n) := Function.update x i (!(x i))
