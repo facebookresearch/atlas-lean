@@ -45,7 +45,7 @@ BUILT = [
     "MathlibExt/Algebra/Group.lean",
     "WantedExt/Foo.lean",
     "docs/Example.lean",
-    "scripts/check_axioms.sh",
+    "scripts/checks/check_axioms.sh",
     "scripts/ci_scope.py",
     "scripts/README.md",
     "scripts/taxonomy.jsonl",
@@ -76,23 +76,25 @@ LEAN = [
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
-    "scripts test_llm_metrics_tau_ceti.py",
-    "scripts test_llm_metrics_statement_quality.py",
-    "scripts test_audit_parallel.py",
-    "scripts test_remerge_bookkeeping.py",
-    "scripts test_public_references.py",
-    "scripts test_public_reference_workflow.py",
-    "scripts test_bump_cache_workflow.py",
-    "scripts test_pipeline_health.py",
+    "scripts/metrics test_llm_metrics_tau_ceti.py",
+    "scripts/metrics test_llm_metrics_statement_quality.py",
+    "scripts/checks test_audit_parallel.py",
+    "scripts/landing test_remerge_bookkeeping.py",
+    "scripts/checks test_public_references.py",
+    "scripts/checks test_public_reference_workflow.py",
+    "scripts/checks test_bump_cache_workflow.py",
+    "scripts/metrics test_pipeline_health.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
 ]
 ALWAYS = [
-    "scripts test_merge_queue_checks.py",
+    "scripts/landing test_merge_queue_checks.py",
     "scripts test_ci_scope.py",
-    "scripts test_ci_build_trims.py",
-    "scripts test_next_task.py",
-    "scripts/queue test_*.py",
+    "scripts test_shims.py",
+    "scripts/checks test_ci_build_trims.py",
+    "scripts/graph test_next_task.py",
+    "scripts/landing test_preflight.py",
+    "scripts/landing test_retry.py",
 ]
 TOOL_TESTS_ENV = ("${{ (github.event_name == 'pull_request' && steps.scope.outputs.tool_tests == 'false') "
                   "&& 'skip' || 'run' }}")
@@ -125,7 +127,7 @@ class NeedsBuildTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests(SKIPPED + LEAN + [path]))
         # Lean files outside the libraries: one in docs/, v1, the scripts' own Lean.
-        for path in ("docs/Example.lean", "v1/Atlas.lean", "scripts/check_axioms.lean",
+        for path in ("docs/Example.lean", "v1/Atlas.lean", "scripts/checks/check_axioms.lean",
                      "MathlibExt.lean"):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests([path]))
@@ -202,7 +204,7 @@ class NeedsSiteTestsTests(unittest.TestCase):
                 self.assertTrue(ci_scope.needs_site_tests(LEAN + [path]))
 
     def test_the_lean_modules_read_are_those_the_taxonomy_test_indexes(self):
-        text = (ROOT / "scripts/test_blueprint_taxonomy.py").read_text(encoding="utf-8")
+        text = (ROOT / "scripts/graph/test_blueprint_taxonomy.py").read_text(encoding="utf-8")
         test = text.split("def test_extracted_declarations_are_published_in_their_source_field", 1)[1]
         cases = test.split("cases = {", 1)[1].split("}", 1)[0]
         modules = {module + ".lean" for module in re.findall(r'"([A-Za-z]+/[\w/]+)": "', cases)}

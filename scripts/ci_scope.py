@@ -59,7 +59,7 @@ def library_source(path: str) -> bool:
 
 
 # What the site-script tests read besides the graph's data and their own code, from traces of their
-# runs: scripts/test_blueprint_taxonomy.py indexes four Lean modules.
+# runs: scripts/graph/test_blueprint_taxonomy.py indexes four Lean modules.
 SITE_TEST_READS = frozenset({
     "MathlibExt/Probability/Causality/PotentialOutcomes.lean",
     "MathlibExt/Probability/ChineseRestaurant.lean",

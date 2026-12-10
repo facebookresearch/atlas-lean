@@ -6,7 +6,7 @@
 [atlas-review-pr](../.agents/skills/atlas-review-pr/SKILL.md): it picks a task
 and claims it with a draft pull request, claims reviews, follows each pull
 request, posts the replies and verdicts you write, and runs
-`scripts/queue/preflight.py` read-only, asking a maintainer to queue an
+`scripts/landing/preflight.py` read-only, asking a maintainer to queue an
 approved head from a fork. Do only the job your prompt gives you: never open,
 claim, comment on, review, queue or close a pull request yourself. Run
 `autoform` as it is on your `PATH`, the worker's pinned environment, never

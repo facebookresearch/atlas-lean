@@ -9,7 +9,7 @@ name: Merge queue retry
 # Trigger: a merge-group run of a workflow that reports a required check
 # (CI, Source diagnostics, Bump guard) completed as failed, timed out or
 # cancelled. A workflow_run job runs this file from the default branch, and
-# the triage job checks out scripts/queue/retry.py from the same commit
+# the triage job checks out scripts/landing/retry.py from the same commit
 # (github.sha), with the base repository's token, so it never checks out or
 # runs anything from the merge group: it reads GitHub's API.
 # The `select` job, which has no permissions, validates the triggering run
@@ -17,7 +17,7 @@ name: Merge queue retry
 # ref gh-readonly-queue/main/pr-<number>-<40-hex base commit>) before the
 # pull request number is used.
 #
-# The rule, in scripts/queue/retry.py:
+# The rule, in scripts/landing/retry.py:
 # 1. Current merge group only. The pull request must still be in the queue,
 #    and its entry's head commit is the merge group checked. A run of an older
 #    merge group is never acted on; it only prompts a check of the current one.
@@ -27,7 +27,7 @@ name: Merge queue retry
 #    while the rest of their workflow is still running. With more pages of
 #    rules than are read, or one check required from different apps (rulesets
 #    are layered, so all such requirements apply), nothing is decided. Each
-#    check the repository declares required (scripts/test_merge_queue_checks.py)
+#    check the repository declares required (scripts/landing/test_merge_queue_checks.py)
 #    must be among them, or nothing is decided: classic branch protection, which
 #    this token cannot read, could require it. A check with more than one
 #    check run there is ambiguous, and one that a commit status reports (a
@@ -84,7 +84,7 @@ name: Merge queue retry
 # One triage job at a time per pull request (its concurrency group); each
 # checks the pull request's current merge group, so one that replaces a
 # pending one does its work. This workflow reports no required check:
-# scripts/test_merge_queue_checks.py keeps each required check's name to its
+# scripts/landing/test_merge_queue_checks.py keeps each required check's name to its
 # one job.
 
 on:
@@ -153,11 +153,11 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          sparse-checkout: scripts/queue
+          sparse-checkout: scripts/landing
 
       - name: Re-run a transient failure of the current merge group
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ needs.select.outputs.pr }}
           MERGE_QUEUE_RETRY: ${{ vars.MERGE_QUEUE_RETRY }}
-        run: python3 scripts/queue/retry.py --pr "$PR"
+        run: python3 scripts/landing/retry.py --pr "$PR"
