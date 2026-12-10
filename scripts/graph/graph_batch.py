@@ -2878,12 +2878,17 @@ def merge_tree(onto: str, commit: str) -> tuple[bool, str, list[str]]:
     back a page the batch adds in a folder main moved (a conflict of file location) nor leaves one it adds in a new
     folder under the old name (a tree with both folders). Such a merge is not the one git makes of the two, which is
     what lands: the caller counts it clean only when both are in one folder (same_folder), and else merges as refresh
-    does (refreshed_tree)."""
+    does (refreshed_tree). It is read from their one merge base: two commits with several, which git would merge
+    from a virtual base of its own, are a BatchError."""
     options, theirs = ["--name-only", "-z"], commit
     own = graph_folder.at(onto, run=git)
-    if graph_folder.at(commit, run=git) != own:
-        base = git("merge-base", onto, commit).decode().strip()
-        options.insert(0, f"--merge-base={graph_folder.laid_out(base, own, run=git)}")
+    if (other := graph_folder.at(commit, run=git)) != own:
+        bases = git("merge-base", "--all", onto, commit).decode().split()
+        if len(bases) != 1:
+            raise BatchError(f"{onto}, whose wiki is in {own}/, and {commit}, whose wiki is in {other}/, have "
+                             f"{len(bases)} merge bases, not one: a merge across the move is read from one merge base",
+                             NEW_BATCH)
+        options.insert(0, f"--merge-base={graph_folder.laid_out(bases[0], own, run=git)}")
         theirs = graph_folder.laid_out(commit, own, run=git)
     result = merge_run(onto, theirs, *options)
     if result.returncode not in (0, 1):
@@ -3009,8 +3014,9 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
     its trailer block with a batch's key, byte for byte (batch_claim); every file `git merge-tree` of its two parents
     merges cleanly (merge_tree) is the merge's, byte for byte and mode for mode, present or absent; and each file git
     cannot merge is one a trailing merge may resolve (TRAIL_PATHS), with its parents' mode, resolved as the exact
-    three-way merge of the two parents' files from their one merge base (merge_problem). BatchError otherwise, naming
-    the trailing merge and the files."""
+    three-way merge of the two parents' files from their one merge base (merge_problem); and its two parents have their
+    wiki in one folder: a trailing merge across the move to graph/ is refused, as the batch crosses it by a refresh.
+    BatchError otherwise, naming the trailing merge and the files."""
     def listed(paths: list[str]) -> str:
         return ", ".join(paths[:10]) + (", …" if len(paths) > 10 else "")
 
@@ -3019,6 +3025,14 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
         if batch_claim(link) != trailers_wanted:
             raise BatchError(f"{link} does not carry the trailers of the batch {commit}, byte for byte")
         ours = git("rev-parse", f"{link}^1").decode().strip()
+        if not same_folder(ours, onto):
+            # git's merge of a batch from before the move with main after it is no merge checked here (merge_tree):
+            # a batch crosses the move by a refresh, which writes it in main's folder (refreshed_tree). The advice is
+            # part of why, which trail_problem reports alone.
+            raise BatchError(f"{link} is a trailing merge across the move: it merges {onto}, whose wiki is in "
+                             f"{graph_folder.at(onto, run=git)}/, into {ours}, whose wiki is in "
+                             f"{graph_folder.at(ours, run=git)}/; refresh the batch onto main instead (`python3 "
+                             "scripts/graph/graph_batch.py refresh`), which writes it in main's folder")
         _, tree, conflicted = merge_tree(ours, onto)
         if others := [path for path in conflicted if not TRAIL_PATHS.fullmatch(path)]:
             raise BatchError(f"git cannot merge {listed(others)} when {link} merges {onto} into {ours}, which a "

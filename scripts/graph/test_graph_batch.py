@@ -1721,9 +1721,9 @@ class GraphFolderReads(unittest.TestCase):
         commit = self.before_the_move("batch", self.row("b"), "Sync the graph" + trailers)
         onto = self.before_the_move("mainline", self.row("c"), "A change to main")
         self.git("checkout", "-q", "batch")
-        merged = subprocess.run(["git", "-C", str(self.root), "merge", "-q", "--no-ff", "--no-commit", onto],
-                                capture_output=True, text=True)
-        self.assertNotEqual(merged.returncode, 0)  # git cannot merge the links file
+        merged = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", "merge",
+                                 "-q", "--no-ff", "--no-commit", onto], capture_output=True, text=True)
+        self.assertEqual(merged.returncode, 1, merged.stdout + merged.stderr)  # git cannot merge the links file
         self.write("blueprint/links/A.jsonl", rows)
         link = self.commit(f"Merge main at {onto[:12]} into the batch {commit[:12]}" + trailers)
         self.git("checkout", "-q", "main")
@@ -1741,6 +1741,40 @@ class GraphFolderReads(unittest.TestCase):
         with self.assertRaisesRegex(batch.BatchError, f"{link} does not resolve blueprint/links/A.jsonl as the "
                                                       "three-way merge"):
             batch.check_trail(commit, [(link, onto)])
+
+    def test_a_trailing_merge_across_the_move_is_refused_as_one(self) -> None:
+        # A batch from before the move, and main's merge of the move into it, made with git: refused as a trailing merge
+        # across the move, which a refresh replaces, whatever git's merge left.
+        commit = self.before_the_move("batch", self.row("b"), "Sync the graph\n\nGraph-sync-through: " + self.base)
+        merged = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", "merge",
+                                 "-q", "--no-ff", "-m", "Merge main into the batch\n\nGraph-sync-through: " + self.base,
+                                 self.head], capture_output=True, text=True)
+        self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)  # clean: git renames into graph/
+        link = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "main")
+        refused = (f"{link} is a trailing merge across the move: it merges {self.head}, whose wiki is in graph/, "
+                   f"into {commit}, whose wiki is in blueprint/; refresh the batch onto main instead")
+        with self.assertRaisesRegex(batch.BatchError, refused):
+            batch.check_trail(commit, [(link, self.head)])
+        self.assertRegex(batch.trail_problem(commit, ((link, self.head),)), refused)  # the advice, as base reports it
+
+    def test_a_merge_across_the_move_with_several_merge_bases_is_refused(self) -> None:
+        # Two branches that each merged the other's first commit (a criss-cross) have two merge bases; one of them then
+        # moves the wiki. Their merge, laid out across the move, has no one base to be read from.
+        left = self.before_the_move("left", self.row("l"), "left")
+        right = self.before_the_move("right", self.row("r"), "right")
+        self.git("checkout", "-q", "left")
+        self.git("merge", "-q", "--no-ff", "-s", "ours", "-m", "left takes right", right)
+        crossed = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "right")
+        self.git("merge", "-q", "--no-ff", "-s", "ours", "-m", "right takes left", left)
+        self.git("mv", "blueprint", "graph")
+        moved = self.commit("the move, on right")
+        self.git("checkout", "-q", "main")
+        self.assertEqual(len(self.git("merge-base", "--all", moved, crossed).split()), 2)
+        with self.assertRaisesRegex(batch.BatchError, f"{moved}, whose wiki is in graph/, and {crossed}, whose wiki is "
+                                                      "in blueprint/, have 2 merge bases, not one"):
+            batch.merge_tree(moved, crossed)
 
     def test_a_path_git_gives_for_a_commit_is_read_there_and_others_need_no_folder(self) -> None:
         self.assertEqual(batch.blob(self.base, "blueprint/links/A.jsonl", raw=True), self.FILES["links/A.jsonl"].encode())
