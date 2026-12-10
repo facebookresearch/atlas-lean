@@ -150,7 +150,9 @@ public theorem monicDivisorCount_zero_of_ne_one {F : Type*} [Field F] {f : F[X]}
     monicDivisorCount 0 f = 0 := by
   rw [monicDivisorCount, Nat.card_eq_zero]
   left
-  exact ⟨fun ⟨v, _, hv⟩ => hf (by simpa using hv.symm)⟩
+  refine ⟨?_⟩
+  rintro ⟨v, _, hv⟩
+  exact hf (by simpa using hv.symm)
 
 /-- **The divisor function $d_1$ on monic polynomials.** Let $F$ be a field. For every monic
 $f \in F[T]$, $d_1(f) = 1$, where $d_h(f)$ is the number of $h$-tuples of monic polynomials in
@@ -337,7 +339,7 @@ public theorem bFreeDivisorSum_zero {F : Type*} [Field F] (κ : F[X] → ℕ)
     bFreeDivisorSum κ h 0 = 1 := by
   have hset : {f : F[X] | f.Monic ∧ f.natDegree ≤ 0 ∧ IsBFree κ f} = {1} := by
     ext f
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    rw [Set.mem_ofPred_eq, Set.mem_singleton_iff]
     constructor
     · rintro ⟨hm, hd, -⟩
       exact monic_natDegree_le_zero_iff.mp ⟨hm, hd⟩
