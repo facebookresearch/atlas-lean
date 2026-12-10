@@ -31,24 +31,42 @@ namespace Cslib.Distributed.FailureDetector
 
 namespace DetectorClass
 
-/-- Whether a Chandra–Toueg class requires strong completeness (`P`, `S` and their eventual
-versions): after a common cutoff, every correct observer permanently suspects each process that
-crashes. Weak completeness requires only one fixed correct observer per crashed process. -/
+/-- **Failure detector classes that require strong completeness.** Among the eight
+Chandra–Toueg failure detector classes, this indicator holds exactly for $\mathcal P$,
+$\mathcal S$, $\Diamond\mathcal P$ and $\Diamond\mathcal S$, the classes defined with strong
+completeness: from some time on, every correct process permanently suspects every process that
+crashes. The other four, $\mathcal Q$, $\mathcal W$, $\Diamond\mathcal Q$ and
+$\Diamond\mathcal W$, are defined with weak completeness: from some time on, each process that
+crashes is permanently suspected by some correct process, which may depend on the crashed
+process. The classes are those of T. D. Chandra and S. Toueg, *Unreliable failure detectors for
+reliable distributed systems*, Journal of the ACM 43(2):225–267, 1996, §2.4 and Figure 1. -/
 def allObservers : DetectorClass → Bool
   | .perfect | .strong | .eventuallyPerfect | .eventuallyStrong => true
   | _ => false
 
-/-- Whether a Chandra–Toueg class requires accuracy for all relevant targets (`P`, `Q` and
-their eventual versions), rather than one fixed correct target. All-target accuracy protects
-every target still alive at the tick in the perpetual case, and every correct target from a
-common cutoff onward in the eventual case. -/
+/-- **Failure detector classes that require strong accuracy.** Among the eight Chandra–Toueg
+failure detector classes, this indicator holds exactly for $\mathcal P$, $\mathcal Q$,
+$\Diamond\mathcal P$ and $\Diamond\mathcal Q$, the classes defined with strong or eventual strong
+accuracy, which protect every process rather than one. Strong accuracy ($\mathcal P$,
+$\mathcal Q$): at no time is a process that has not crashed suspected by a process that has not
+crashed. Eventual strong accuracy ($\Diamond\mathcal P$, $\Diamond\mathcal Q$): from some time
+on, no correct process is suspected by a correct process. The other four classes are defined with
+weak or eventual weak accuracy, which protect only some fixed correct process. The classes are
+those of T. D. Chandra and S. Toueg, *Unreliable failure detectors for reliable distributed
+systems*, Journal of the ACM 43(2):225–267, 1996, §2.4 and Figure 1. -/
 def allTargets : DetectorClass → Bool
   | .perfect | .q | .eventuallyPerfect | .eventuallyQ => true
   | _ => false
 
-/-- Whether a Chandra–Toueg class requires accuracy at every tick (`P`, `Q`, `S`, `W`), for
-observers still alive at that tick. The four eventual versions require accuracy only from an
-inclusive cutoff onward and only for correct observers. -/
+/-- **Failure detector classes that require accuracy at all times.** Among the eight
+Chandra–Toueg failure detector classes, this indicator holds exactly for $\mathcal P$,
+$\mathcal Q$, $\mathcal S$ and $\mathcal W$, the classes defined with strong or weak accuracy,
+which constrain at every time the suspicions of every process that has not crashed by then. The
+four classes $\Diamond\mathcal P$, $\Diamond\mathcal Q$, $\Diamond\mathcal S$ and
+$\Diamond\mathcal W$ are defined with eventual strong or eventual weak accuracy, which constrain
+only the suspicions of correct processes, and only from some time on. The classes are those of
+T. D. Chandra and S. Toueg, *Unreliable failure detectors for reliable distributed systems*,
+Journal of the ACM 43(2):225–267, 1996, §2.4 and Figure 1. -/
 def perpetual : DetectorClass → Bool
   | .perfect | .q | .strong | .weak => true
   | _ => false
@@ -127,10 +145,17 @@ private theorem mem_iff_requirements {Proc : Type*} [Finite Proc] {D : Detector 
   have hew := @Detector.eventualStrongAcc_weak Proc _ D
   cases k <;> simp [detectors, allObservers, allTargets, perpetual] <;> tauto
 
-/-- On a positive population of `n` processes, the set of detectors of class `a` is included
-in that of `b` if `a` meets the requirements of `b`: strong completeness when required and
-`n ≥ 3`, all-target accuracy when required and `n ≥ 2`, and perpetual accuracy whenever
-required. Below the respective thresholds the observer or target distinction disappears. -/
+/-- **A sufficient condition for inclusion between failure detector classes.** Fix $n \ge 1$
+processes, crash patterns (growing sets of crashed processes over discrete time) in which at least
+one process never crashes, and detectors, each assigning to every crash pattern a set of permitted
+suspicion histories. Let $a$ and $b$ be two of the eight Chandra–Toueg classes. Every detector of
+class $a$ is of class $b$ provided that: when $n \ge 3$, $a$ requires strong completeness whenever
+$b$ does; when $n \ge 2$, $a$ requires strong or eventual strong accuracy whenever $b$ requires one
+of them; and $a$ requires accuracy at all times whenever $b$ does. In particular, with $n \le 2$
+processes the completeness requirements play no role, and with one process neither does the choice
+between strong and weak accuracy. This inclusion of sets of detectors is derived here from the
+definitions of T. D. Chandra and S. Toueg, *Unreliable failure detectors for reliable distributed
+systems*, Journal of the ACM 43(2):225–267, 1996, §§2.1–2.4 and Figure 1. -/
 theorem detectors_subset_of_requirements {n : ℕ} (hn : 0 < n) {a b : DetectorClass}
     (hc : 3 ≤ n → b.allObservers → a.allObservers) (ha : 2 ≤ n → b.allTargets → a.allTargets)
     (ht : b.perpetual → a.perpetual) : a.detectors (Proc := Fin n) ⊆ b.detectors := by

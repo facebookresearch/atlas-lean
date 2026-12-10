@@ -99,12 +99,28 @@ private theorem not_allObservers_subset {n : ℕ} (hn : 3 ≤ n) :
   obtain ⟨T, hT⟩ := hS.1 F H ⟨rfl, rfl⟩
   exact hoz (hT c ⟨0, rfl⟩ o (fun _ => hoc) T le_rfl).1
 
-/-- For `n > 0`, the set of Chandra–Toueg detectors in class `a` on `Fin n` is included in
-class `b` exactly when every requirement of `b` is also imposed by `a`, counting strong
-completeness only for `n ≥ 3`, all-target accuracy only for `n ≥ 2`, and perpetual accuracy
-for every `n`. Thus all twelve one-requirement weakenings are proper for `n ≥ 3`; at two
-processes only the four completeness inclusions collapse, and at one process only the strict
-inclusion from perpetual to eventual accuracy remains. -/
+/-- **Set inclusions among the Chandra–Toueg failure detector classes.** Fix $n \ge 1$ processes,
+crash patterns (growing sets of crashed processes over discrete time) in which at least one process
+never crashes, and detectors, each assigning to every crash pattern a set of permitted suspicion
+histories. For two of the eight Chandra–Toueg classes $a$ and $b$, every detector of class $a$ is of
+class $b$ if and only if: when $n \ge 3$, $a$ requires strong completeness whenever $b$ does; when
+$n \ge 2$, $a$ requires strong or eventual strong accuracy whenever $b$ requires one of them; and
+$a$ requires accuracy at all times whenever $b$ does. Hence, as sets of detectors, the twelve
+inclusions that weaken a single requirement ($\mathcal P \subseteq \mathcal Q$,
+$\mathcal S \subseteq \mathcal W$, $\Diamond\mathcal P \subseteq \Diamond\mathcal Q$ and
+$\Diamond\mathcal S \subseteq \Diamond\mathcal W$ for completeness;
+$\mathcal P \subseteq \mathcal S$, $\mathcal P \subseteq \Diamond\mathcal P$,
+$\mathcal S \subseteq \Diamond\mathcal S$, $\Diamond\mathcal P \subseteq \Diamond\mathcal S$,
+$\mathcal Q \subseteq \mathcal W$, $\mathcal Q \subseteq \Diamond\mathcal Q$,
+$\mathcal W \subseteq \Diamond\mathcal W$ and $\Diamond\mathcal Q \subseteq \Diamond\mathcal W$ for
+accuracy) are all proper when $n \ge 3$. When $n = 2$ the four completeness inclusions are
+equalities and the eight accuracy inclusions stay proper. When $n = 1$ the four classes with
+accuracy at all times coincide with $\mathcal P$, the four with eventual accuracy coincide with
+$\Diamond\mathcal P$, and $\mathcal P$ is properly contained in $\Diamond\mathcal P$. These
+inclusions of sets of detectors, and their properness, are derived here from the definitions of
+T. D. Chandra and S. Toueg, *Unreliable failure detectors for reliable distributed systems*,
+Journal of the ACM 43(2):225–267, 1996, §§2.1–2.4 and Figure 1; they say nothing about reductions
+between detectors, by which Chandra and Toueg compare the classes. -/
 theorem detectors_subset_iff {n : ℕ} (hn : 0 < n) {a b : DetectorClass} :
     a.detectors (Proc := Fin n) ⊆ b.detectors ↔
       (3 ≤ n → b.allObservers → a.allObservers) ∧
