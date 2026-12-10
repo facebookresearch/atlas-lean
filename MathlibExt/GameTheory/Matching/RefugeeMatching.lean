@@ -660,12 +660,14 @@ private theorem dkt_not_strategyProof {φ : (Fin 4 → Fin 5 → Fin 5 → Prop)
 
 /-- **No mechanism is strategy-proof, individually rational and chain-efficient.** There is a
 market of refugee matching with multidimensional knapsack constraints
-(`refugeeMatchingPredicates`) with four families (`Fin 4`), five localities (`Fin 5`), of which `0`
-is the null locality, and one dimension (`Fin 1`), given by family sizes `size`, all at most `2`,
-capacities `cap`, priorities `prio` and an endowment `endow` that meet the model's conditions, in
-which no mechanism is strategy-proof, individually rational and chain-efficient
-(`Predicates.IsStrategyProof`, `Predicates.IsMechanismIR`, `Predicates.IsMechanismChainEfficient`),
-and none is strategy-proof, individually rational and Pareto-efficient
+(`refugeeMatchingPredicates`) with four families $0, 1, 2, 3$ (the type `Fin 4`), five
+localities $0, 1, 2, 3, 4$ (the type `Fin 5`), of which $0$ is the null locality, and one
+dimension (the type `Fin 1`), given by family sizes $\mathrm{size}\,f\,d \le 2$ for every
+family $f$ and dimension $d$, capacities $\mathrm{cap}\,\ell\,d$, priorities $\mathrm{prio}$
+and an endowment $\mathrm{endow}$ that meet the model's conditions, in which no mechanism is
+strategy-proof, individually rational and chain-efficient (`Predicates.IsStrategyProof`,
+`Predicates.IsMechanismIR`, `Predicates.IsMechanismChainEfficient`), and none is
+strategy-proof, individually rational and Pareto-efficient
 (`Predicates.IsMechanismParetoEfficient`: every matching the mechanism selects is one that no
 matching Pareto dominates).
 
