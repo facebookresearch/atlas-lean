@@ -14,7 +14,12 @@ Consequently the region of stability around the origin of the $(k_1, k_2)$ plane
 
 ## Depends on
 
-- [Symmetric equilibria and characteristic factorization of the two-delay neocortex model](symmetric-equilibria-and-characteristic-factorization.md)
+- [Equilibria of the two-delay model are symmetric](equilibria-of-the-two-delay-model-are-symmetric.md)
+- [Characteristic equation splits by mode symmetry](characteristic-equation-splits-by-mode-symmetry.md)
+- [No symmetry-breaking steady-state bifurcations](no-symmetry-breaking-steady-state-bifurcations.md)
+- [Hopf curves of the two-delay model](hopf-curves-of-the-two-delay-model.md)
+- [In-phase Hopf orbits from Delta-minus roots](in-phase-hopf-orbits-from-delta-minus-roots.md)
+- [Anti-phase Hopf orbits from Delta-plus roots](anti-phase-hopf-orbits-from-delta-plus-roots.md)
 
 ## Expansion
 

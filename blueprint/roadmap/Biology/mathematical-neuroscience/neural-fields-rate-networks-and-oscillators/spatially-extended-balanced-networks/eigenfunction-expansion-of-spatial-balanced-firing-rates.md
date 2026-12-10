@@ -1,6 +1,6 @@
 # Eigenfunction expansion of spatial balanced firing rates
 
-**Setting.** Consider the [balanced-rate integral equations](balanced-firing-rates-as-a-fredholm-equation-of-the-first-kind.md) $\mathcal W\boldsymbol r+\boldsymbol F=0$ (infinite network) and $\mathcal W\boldsymbol r+\boldsymbol F=\epsilon D\boldsymbol r$ (finite-$N$ correction). The block operator $\mathcal W=\begin{bmatrix}\mathcal W_{ee}&\mathcal W_{ei}\\\mathcal W_{ie}&\mathcal W_{ii}\end{bmatrix}$ is not Hermitian even for symmetric kernels, because $w_{ei}\ne w_{ie}$, so standard diagonalization does not apply directly.
+**Setting.** Consider the [balanced-rate integral equations](balanced-limit-rates-solve-a-first-kind-equation.md) $\mathcal W\boldsymbol r+\boldsymbol F=0$ (infinite network) and $\mathcal W\boldsymbol r+\boldsymbol F=\epsilon D\boldsymbol r$ (finite-$N$ correction). The block operator $\mathcal W=\begin{bmatrix}\mathcal W_{ee}&\mathcal W_{ei}\\\mathcal W_{ie}&\mathcal W_{ii}\end{bmatrix}$ is not Hermitian even for symmetric kernels, because $w_{ei}\ne w_{ie}$, so standard diagonalization does not apply directly.
 
 **Theorem.** Suppose each kernel is symmetric, $w_{ab}(x,y)=w_{ab}(y,x)$, $w_{ab}\in L^2(\Omega^2)$, and the four operators $\mathcal W_{ab}$ share an orthonormal eigenbasis $\{\phi_m\}$ of $L^2(\Omega)$ with eigenvalues $\mu_m^{ab}$. Let
 
@@ -20,7 +20,15 @@ whenever the series converges, with $\overline W=(\bar w_{ab})$ and $\overline{\
 
 ## Depends on
 
-- [Balanced firing rates as a Fredholm equation of the first kind](balanced-firing-rates-as-a-fredholm-equation-of-the-first-kind.md)
+- [Balanced limit rates solve a first-kind equation](balanced-limit-rates-solve-a-first-kind-equation.md)
+- [Some inputs imbalance every spatial network](some-inputs-imbalance-every-spatial-network.md)
+- [Finite-N rate equation is generically solvable](finite-n-rate-equation-is-generically-solvable.md)
+- [Finite-N rates diverge if no balanced solution](finite-n-rates-diverge-if-no-balanced-solution.md)
+- [Eigenvalues of the kernel min(x,y)-xy](eigenvalues-of-the-kernel-min-x-y-xy.md)
+- [Picard condition for the min(x,y)-xy kernel](picard-condition-for-the-min-x-y-xy-kernel.md)
+- [Separable balanced rates on the unit interval](separable-balanced-rates-on-the-unit-interval.md)
+- [Balanced rates for sinusoidal input](balanced-rates-for-sinusoidal-input.md)
+- [A slowly decaying L2 input breaks balance](a-slowly-decaying-l2-input-breaks-balance.md)
 
 ## Expansion
 
