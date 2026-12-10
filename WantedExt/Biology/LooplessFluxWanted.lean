@@ -10,7 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Sign
 public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Domains.Biology.LooplessFluxNotContainsLoopIffCertificates
+public import Domains.Biology.Dynamics.LooplessFluxNotContainsLoopIffCertificates
 
 @[expose] public section
 
