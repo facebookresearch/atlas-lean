@@ -25,8 +25,9 @@ the set of Lorentzian polynomials (Brändén and Huh, *Lorentzian polynomials*, 
 * `dirDeriv u f`: the directional derivative `∑ i, u i ∂ᵢ f`;
 * `hessAt f w`: the Hessian matrix of `f` at the point `w`;
 * `shiftOp θ i j f`: the operator `(1 + θ wᵢ ∂ⱼ) f`;
-* `IsRayleigh c f`: the `c`-Rayleigh property (Brändén and Huh, Definition 2.18), stated for
-  iterated directional derivatives in nonnegative directions;
+* `IsRayleigh c f`: a directional form of the `c`-Rayleigh property, stated for iterated
+  directional derivatives in nonnegative directions; it implies Brändén and Huh's
+  Definition 2.18;
 * `posCone`: the nonzero vectors with nonnegative entries.
 
 It also collects basic facts used throughout: nonnegativity of the coefficients of partial
@@ -77,7 +78,8 @@ noncomputable def shiftOp (θ : ℝ) (i j : σ) (f : MvPolynomial σ ℝ) : MvPo
 derivatives in nonnegative directions in place of the partial derivatives `∂^α`): `f` has
 nonnegative coefficients and, for every iterated directional derivative `g` of `f` in
 nonnegative directions, `g (w) ∂ᵢ ∂ⱼ g (w) ≤ c ∂ᵢ g (w) ∂ⱼ g (w)` for all indices `i, j` and all
-`w` with nonnegative entries. -/
+`w` with nonnegative entries. Since the partial derivatives `∂^α` are among these iterated
+directional derivatives, this implies Definition 2.18. -/
 def IsRayleigh [Fintype σ] (c : ℝ) (f : MvPolynomial σ ℝ) : Prop :=
   (∀ m, 0 ≤ f.coeff m) ∧
     ∀ us : List (σ → ℝ), (∀ u ∈ us, 0 ≤ u) → ∀ (i j : σ) (w : σ → ℝ), 0 ≤ w →

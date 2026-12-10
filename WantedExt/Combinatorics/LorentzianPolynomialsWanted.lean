@@ -21,21 +21,24 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
+This module re-exports the definitions of `MathlibExt.Combinatorics.LorentzianPolynomials` and the
+statement `theorem_2_25`, which is now proved in `MathlibExt.Combinatorics.Lorentzian.Closure`.
+
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
 38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Combinatorics.LorentzianPolynomials`,
 problem `annals_lorentzian_polynomials` (manifest
 `manifests/problems/annals_lorentzian_polynomials.toml`, rev 1, submitter Justus Springer),
 distributed under the Apache License, Version 2.0. lean-eval ships no
-`NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
-into a Batteries `theorem_wanted` (data/instance holes into
-`def_wanted`), replaced `EvalTools.Markers` with
-`Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.Combinatorics.LorentzianPolynomialsWanted` namespace.
-Later ATLAS change: the body of `IsMConvex` now refers to the identical general
-predicate `MathlibExt.Combinatorics.Matroid.MConvex.IsMConvex` (definitionally the same
-condition), so that M-convexity has a single definition. Mathematical
-statements are unchanged. Source: P. Brändén and J. Huh, `Lorentzian polynomials`, Annals of Math, 192 (3) 2020. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2020-192-3-LorentzianPolynomials.lean
+`NOTICE` file. Changes made: placed the declarations in the
+`MathlibExt.Combinatorics.LorentzianPolynomialsWanted` namespace and moved the definitions to
+`MathlibExt.Combinatorics.LorentzianPolynomials`, where the body of `IsMConvex` refers to the
+identical general predicate `MathlibExt.Combinatorics.Matroid.MConvex.IsMConvex`
+(definitionally the same condition). The statement `theorem_2_25` and its docstring moved to
+`MathlibExt.Combinatorics.Lorentzian.Closure`, where it is proved. Mathematical statements are
+unchanged. Source: P. Brändén and J. Huh, `Lorentzian polynomials`, Annals of Math, 192 (3) 2020.
+Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
+AnnalsChallenge/AnnalsOfMathematics/2020-192-3-LorentzianPolynomials.lean
 -/
 module
 

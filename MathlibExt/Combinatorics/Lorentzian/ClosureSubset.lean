@@ -15,9 +15,10 @@ public import MathlibExt.Combinatorics.Lorentzian.RayleighSupport
 
 One inclusion of Brändén and Huh, *Lorentzian polynomials*, Ann. of Math. 192 (2020),
 Theorem 2.25: `closure (Ŀ n d) ⊆ L n d`. A limit of strictly Lorentzian polynomials is
-`2 (1 - 1 / d)`-Rayleigh (Proposition 2.19), so its coefficients are nonnegative and its support
-is M-convex (Theorem 2.23); its partial derivatives are again limits of strictly Lorentzian
-polynomials, and in degree at most two it is stable.
+`2 (1 - 1 / d)`-Rayleigh (Proposition 2.19; for `d = 0`, Lean's `1 / 0 = 0` makes the constant
+`2`), so its coefficients are nonnegative and its support is M-convex (Theorem 2.23, for the
+directional form `IsRayleigh` of the `c`-Rayleigh property); its partial derivatives are again
+limits of strictly Lorentzian polynomials, and in degree at most two it is stable.
 -/
 
 @[expose] public section

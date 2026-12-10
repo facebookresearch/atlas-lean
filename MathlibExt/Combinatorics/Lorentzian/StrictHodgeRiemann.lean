@@ -27,7 +27,8 @@ Following Brändén and Huh, *Lorentzian polynomials*, Ann. of Math. 192 (2020),
   derivatives in nonzero nonnegative directions;
 * `mul_eval_pderiv_pderiv_le_of_mem_strict` (Proposition 2.17) and
   `isRayleigh_of_mem_closure_strict` (Proposition 2.19): limits of strictly Lorentzian
-  polynomials of degree `d` are `2 (1 - 1 / d)`-Rayleigh.
+  polynomials of degree `d` are `2 (1 - 1 / d)`-Rayleigh (for `d = 0`, Lean's `1 / 0 = 0` makes
+  the constant `2`).
 -/
 
 @[expose] public section
@@ -504,7 +505,8 @@ theorem mul_eval_pderiv_pderiv_le_of_mem_strict {d : ℕ} {f : H n d} (hf : f �
     field_simp, le_div_iff₀ hDpos]
   linarith
 
-/-- Strictly Lorentzian polynomials of degree `d` are `2 (1 - 1 / d)`-Rayleigh. -/
+/-- Strictly Lorentzian polynomials of degree `d` are `2 (1 - 1 / d)`-Rayleigh (for `d = 0`,
+Lean's `1 / 0 = 0` makes the constant `2`). -/
 theorem isRayleigh_of_mem_strict {d : ℕ} {f : H n d} (hf : f ∈ Ŀ n d) :
     IsRayleigh (2 * (1 - 1 / (d : ℝ))) f.1 := by
   have hf0 := coeff_nonneg_of_mem_strict hf
@@ -588,7 +590,8 @@ theorem isClosed_setOf_isRayleigh {d : ℕ} (c : ℝ) :
 
 /-- **Proposition 2.19** of Brändén and Huh, *Lorentzian polynomials*, Ann. of Math. 192 (2020),
 for limits of strictly Lorentzian polynomials: every polynomial in the closure of the strictly
-Lorentzian polynomials of degree `d` is `2 (1 - 1 / d)`-Rayleigh. -/
+Lorentzian polynomials of degree `d` is `2 (1 - 1 / d)`-Rayleigh (for `d = 0`, Lean's
+`1 / 0 = 0` makes the constant `2`). -/
 theorem isRayleigh_of_mem_closure_strict {d : ℕ} {f : H n d} (hf : f ∈ closure (Ŀ n d)) :
     IsRayleigh (2 * (1 - 1 / (d : ℝ))) f.1 :=
   closure_minimal (fun _ hg => isRayleigh_of_mem_strict hg) (isClosed_setOf_isRayleigh _) hf

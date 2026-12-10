@@ -5,6 +5,21 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`LeanEval/Combinatorics/LorentzianPolynomials.lean` (leanprover/lean-eval, revision 38361be):
+the statement and docstring of `theorem_2_25` from the Annals Challenge formalization of
+Brändén and Huh's *Lorentzian polynomials*, submitted to lean-eval by Justus Springer.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Copyright 2026 Lean FRO, LLC.
+Authors: Justus Springer (lean-eval submission).
+
+ATLAS placed the statement in its present namespace. The statement and its docstring moved here
+unchanged from `WantedExt/Combinatorics/LorentzianPolynomialsWanted.lean`, which re-exports it.
+-/
+
 module
 
 public import MathlibExt.Combinatorics.Lorentzian.ClosureSubset

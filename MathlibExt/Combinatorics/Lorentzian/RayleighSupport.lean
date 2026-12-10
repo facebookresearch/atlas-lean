@@ -14,7 +14,11 @@ public import MathlibExt.Combinatorics.Matroid.MConvex
 # Supports of `c`-Rayleigh polynomials
 
 We prove that the support of a homogeneous `c`-Rayleigh polynomial is M-convex (Brändén and Huh,
-*Lorentzian polynomials*, Ann. of Math. 192 (2020), Theorem 2.23).
+*Lorentzian polynomials*, Ann. of Math. 192 (2020), Theorem 2.23). Throughout, `c`-Rayleigh means
+`IsRayleigh c`, the directional form of the property defined in
+`MathlibExt.Combinatorics.Lorentzian.Defs`: it bounds iterated directional derivatives in all
+nonnegative directions, not only the partial derivatives `∂^α`, so it is stronger than and
+implies the paper's Definition 2.18.
 
 ## Main results
 
@@ -106,8 +110,9 @@ theorem IsRayleigh.eval_mul_dirDeriv_dirDeriv_le {f : MvPolynomial σ ℝ}
       mul_le_mul_of_nonneg_left h huv
     _ = c * (u i * eval w (pderiv i g) * (v j * eval w (pderiv j g))) := by ring
 
-/-- **Contraction** (Brändén and Huh, Lemma 2.20 (1)): partial derivatives of `c`-Rayleigh
-polynomials are `c`-Rayleigh. -/
+/-- **Contraction** (Brändén and Huh, Lemma 2.20 (1), for the directional form of the
+`c`-Rayleigh property of `IsRayleigh`, which implies Definition 2.18): partial derivatives of
+`c`-Rayleigh polynomials are `c`-Rayleigh. -/
 theorem IsRayleigh.pderiv {f : MvPolynomial σ ℝ} (hf : IsRayleigh c f) (i : σ) :
     IsRayleigh c (pderiv i f) := by
   classical
@@ -146,8 +151,9 @@ private theorem mem_support_rename_mapDomain {p : MvPolynomial σ ℝ} (hp : ∀
     (fun b _ => by split_ifs <;> simp [hp b]) ha
   simpa using this
 
-/-- **Identification of variables** (Brändén and Huh, Lemma 2.20 (3)): renaming the variables of
-a `c`-Rayleigh polynomial along any map `σ → σ` gives a `c`-Rayleigh polynomial. -/
+/-- **Identification of variables** (Brändén and Huh, Lemma 2.20 (3), for the directional form of
+the `c`-Rayleigh property of `IsRayleigh`, which implies Definition 2.18): renaming the variables
+of a `c`-Rayleigh polynomial along any map `σ → σ` gives a `c`-Rayleigh polynomial. -/
 theorem IsRayleigh.rename {f : MvPolynomial σ ℝ} (hf : IsRayleigh c f)
     (ρ : σ → σ) : IsRayleigh c (rename ρ f) := by
   classical
@@ -528,7 +534,8 @@ private theorem degree_eq_of_isHomogeneous {f : MvPolynomial σ ℝ} {d : ℕ}
   exact hhom (MvPolynomial.mem_support_iff.1 hα)
 
 /-- **The support of a homogeneous `c`-Rayleigh polynomial is M-convex** (Brändén and Huh,
-*Lorentzian polynomials*, Ann. of Math. 192 (2020), Theorem 2.23). -/
+*Lorentzian polynomials*, Ann. of Math. 192 (2020), Theorem 2.23, for the directional form of the
+`c`-Rayleigh property of `IsRayleigh`, which implies Definition 2.18). -/
 theorem isMConvex_support_of_isRayleigh {c : ℝ} {d : ℕ}
     {f : MvPolynomial σ ℝ} (hhom : f.IsHomogeneous d) (hR : IsRayleigh c f) :
     IsMConvex (f.support : Set (σ →₀ ℕ)) := by
