@@ -20,6 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.CStarAlgebra.Classes
+public import MathlibExt.Analysis.ClosedLemniscate
 
 @[expose] public section
 
@@ -35,10 +36,6 @@ version of the question uses `≤ 1`, and that is the form Pommerenke and Huang 
 `< 1` printed on the page is not claimed. Components are counted through representatives: points of
 the lemniscate in pairwise distinct components of diameter `> c`.
 -/
-
-/-- The closed lemniscate `{z : |f(z)| ≤ 1}` of a complex polynomial `f`. -/
-def closedLemniscate (f : Polynomial ℂ) : Set ℂ :=
-  {z | ‖f.eval z‖ ≤ 1}
 
 /-- Erdős Problem 511, in Erdős's 1961 form: for every `c > 1` there is `K` such that for every
 monic `f ∈ ℂ[z]` (of any degree) the closed lemniscate `{|f| ≤ 1}` has at most `K` connected

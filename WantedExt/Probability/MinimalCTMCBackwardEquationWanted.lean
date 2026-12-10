@@ -10,7 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Measure.Real
-public import WantedExt.Probability.MinimalCTMCWanted
+public import MathlibExt.Probability.MinimalCTMC
 
 @[expose] public section
 

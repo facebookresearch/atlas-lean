@@ -151,13 +151,16 @@ entry $1$: the Hoffman dual of an index $k$ is the reverse of $R$ applied to the
 Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
 Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 2,
 definition of Hoffman's dual index. -/
-public def hoffmanDualRev : List ℕ → List ℕ
-  | [] => []
-  | 0 :: _ => []
-  | [1] => [1]
-  | 1 :: r :: rs => (hoffmanDualRev (r :: rs)).modifyHead (· + 1)
-  | (n + 2) :: rs => 1 :: hoffmanDualRev ((n + 1) :: rs)
-termination_by l => l.sum
+public def hoffmanDualRev (l : List ℕ) : List ℕ :=
+  Nat.rec (motive := fun _ => List ℕ → List ℕ)
+    (fun _ => [])
+    (fun _ ih => fun
+      | [] => []
+      | 0 :: _ => []
+      | [1] => [1]
+      | 1 :: r :: rs => ((ih (r :: rs)).modifyHead (· + 1))
+      | (n + 2) :: rs => 1 :: ih ((n + 1) :: rs))
+    l.sum l
 
 /-- **Hoffman dual index.** For an index $k = (k_1, \dots, k_r)$ of positive integers write
 $k\uparrow = (k_1, \dots, k_r + 1)$ and $k\rightarrow = (k_1, \dots, k_r, 1)$. The Hoffman dual
@@ -177,7 +180,7 @@ Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
 Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 2. -/
 public theorem hoffmanDual_small_values :
     hoffmanDual [1] = [1] ∧ hoffmanDual [3] = [1, 1, 1] ∧ hoffmanDual [1, 2] = [2, 1] := by
-  simp [hoffmanDual, hoffmanDualRev]
+  decide
 
 
 /-- **Landen connection formula** (Okuda–Ueno). Let $n \ge 0$ and let $k = (k_1, \dots, k_r)$ be
