@@ -186,35 +186,51 @@ instance instChartedSpaceInterior : ChartedSpace E (I.interior M) where
 theorem chartAt_interior (x : I.interior M) : chartAt E x = interiorChartAt I x :=
   rfl
 
+omit [IsManifold I 1 M] in
+/-- Let `M` be a `Cⁿ` manifold modelled on `I`, let `E'` be a normed `𝕜`-vector space, and let
+`S` be a charted space over `E'` whose atlas is `range φ` for a family of charts `φ` indexed by
+`S`. Let `val : S → M` be a function, and let `f : E → E'` and `g : E' → E` be `Cⁿ` maps.
+If, for every `x : S`, `val` maps the source of `φ x` into the source of `chartAt H (val x)`, with
+`φ x y = f (extChartAt I (val x) (val y))` on that source, and `g` maps the target of `φ x` into
+the target of `extChartAt I (val x)`, with `val ((φ x).symm z) = (extChartAt I (val x)).symm (g z)`
+on that target, then `S` is a `Cⁿ` manifold modelled on `𝓘(𝕜, E')`. -/
+private theorem isManifold_of_extChartAt {n : ℕ∞ω} [IsManifold I n M]
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+    {S : Type*} [TopologicalSpace S] [ChartedSpace E' S]
+    (φ : S → OpenPartialHomeomorph S E') (hatlas : atlas E' S = range φ)
+    (val : S → M) {f : E → E'} {g : E' → E} (hf : ContDiff 𝕜 n f) (hg : ContDiff 𝕜 n g)
+    (hsource : ∀ x, MapsTo val (φ x).source (chartAt H (val x)).source)
+    (happly : ∀ x, ∀ y ∈ (φ x).source, φ x y = f (extChartAt I (val x) (val y)))
+    (htarget : ∀ x, MapsTo g (φ x).target (extChartAt I (val x)).target)
+    (hsymm : ∀ x, ∀ z ∈ (φ x).target, val ((φ x).symm z) = (extChartAt I (val x)).symm (g z)) :
+    IsManifold 𝓘(𝕜, E') n S := by
+  apply isManifold_of_contDiffOn
+  rw [hatlas]
+  rintro _ _ ⟨x, rfl⟩ ⟨x', rfl⟩
+  simp only [modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, range_id, preimage_id,
+    inter_univ, id_comp, comp_id]
+  have hmaps : MapsTo g ((φ x).symm ≫ₕ φ x').source
+      (I.extendCoordChange (chartAt H (val x)) (chartAt H (val x'))).source := by
+    intro z hz
+    rw [OpenPartialHomeomorph.trans_source] at hz
+    obtain ⟨hzt, hzs⟩ := hz
+    exact ⟨htarget x hzt, by simpa [extChartAt_source, hsymm x z hzt] using hsource x' hzs⟩
+  refine (hf.contDiffOn.comp ((contDiffOn_ext_coord_change (I := I) (n := n) (val x') (val x)).comp
+    hg.contDiffOn hmaps) (mapsTo_univ _ _)).congr ?_
+  intro z hz
+  rw [OpenPartialHomeomorph.trans_source] at hz
+  rw [OpenPartialHomeomorph.coe_trans, comp_apply, happly x' _ hz.2, hsymm x z hz.1]
+  rfl
+
 /-- The interior `I.interior M` of a `C¹` manifold `M` modelled on `I : ModelWithCorners 𝕜 E H`
 that is also `Cⁿ` (for any `n`, `0` included) is a `Cⁿ` manifold without boundary modelled on
 `𝓘(𝕜, E)`. -/
 instance instIsManifoldInterior {n : ℕ∞ω} [IsManifold I n M] :
-    IsManifold 𝓘(𝕜, E) n (I.interior M) := by
-  apply isManifold_of_contDiffOn
-  rintro _ _ ⟨x, rfl⟩ ⟨x', rfl⟩
-  simp only [modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, range_id, preimage_id,
-    inter_univ, id_comp, comp_id]
-  set c := chartAt H (x : M)
-  set c' := chartAt H (x' : M)
-  have hsub : ((interiorChartAt I x).symm ≫ₕ interiorChartAt I x').source ⊆
-      (I.extendCoordChange c c').source := by
-    intro z hz
-    rw [OpenPartialHomeomorph.trans_source] at hz
-    obtain ⟨hzt, hzs⟩ := hz
-    change z ∈ (interiorChartAt I x).target at hzt
-    rw [interiorChartAt_target] at hzt
-    rw [mem_preimage, interiorChartAt_source, mem_preimage, coe_interiorChartAt_symm
-      (by rwa [interiorChartAt_target])] at hzs
-    exact ⟨hzt.1, by simpa [extChartAt_source] using hzs⟩
-  refine ((I.contDiffOn_extendCoordChange
-    (IsManifold.subset_maximalAtlas (chart_mem_atlas H (x : M)))
-    (IsManifold.subset_maximalAtlas (chart_mem_atlas H (x' : M)))).mono hsub).congr ?_
-  intro z hz
-  rw [OpenPartialHomeomorph.trans_source] at hz
-  rw [OpenPartialHomeomorph.coe_trans, comp_apply, interiorChartAt_apply,
-    coe_interiorChartAt_symm hz.1]
-  rfl
+    IsManifold 𝓘(𝕜, E) n (I.interior M) :=
+  isManifold_of_extChartAt (I := I) (interiorChartAt I) rfl Subtype.val contDiff_id contDiff_id
+    (fun x ↦ (interiorChartAt_source x).subset) (fun x y _ ↦ interiorChartAt_apply x y)
+    (fun x z hz ↦ by rw [interiorChartAt_target] at hz; exact hz.1)
+    (fun _ _ ↦ coe_interiorChartAt_symm)
 
 end Interior
 
@@ -446,31 +462,11 @@ theorem chartAt_boundary (x : (𝓡∂ (Nat.succ m)).boundary M) :
 is also `Cⁿ` (for any `n`, `0` included) is a `Cⁿ` manifold modelled on `𝓡 m`, a manifold
 without boundary. -/
 instance instIsManifoldBoundary {n : ℕ∞ω} [IsManifold (𝓡∂ (Nat.succ m)) n M] :
-    IsManifold (𝓡 m) n ((𝓡∂ (Nat.succ m)).boundary M) := by
-  apply isManifold_of_contDiffOn
-  rintro _ _ ⟨x, rfl⟩ ⟨x', rfl⟩
-  simp only [modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, range_id, preimage_id,
-    inter_univ, id_comp, comp_id]
-  set c := chartAt (EuclideanHalfSpace (Nat.succ m)) (x : M)
-  set c' := chartAt (EuclideanHalfSpace (Nat.succ m)) (x' : M)
-  have hmaps : MapsTo ofBoundaryCoords ((boundaryChartAt x).symm ≫ₕ boundaryChartAt x').source
-      ((𝓡∂ (Nat.succ m)).extendCoordChange c c').source := by
-    intro z hz
-    rw [OpenPartialHomeomorph.trans_source] at hz
-    obtain ⟨hzt, hzs⟩ := hz
-    rw [mem_preimage, boundaryChartAt_source, mem_preimage, coe_boundaryChartAt_symm hzt] at hzs
-    exact ⟨hzt, by simpa [extChartAt_source] using hzs⟩
-  have hcc : ContDiffOn ℝ n ((𝓡∂ (Nat.succ m)).extendCoordChange c c')
-      ((𝓡∂ (Nat.succ m)).extendCoordChange c c').source :=
-    (𝓡∂ (Nat.succ m)).contDiffOn_extendCoordChange
-      (IsManifold.subset_maximalAtlas (chart_mem_atlas _ (x : M)))
-      (IsManifold.subset_maximalAtlas (chart_mem_atlas _ (x' : M)))
-  refine (contDiff_boundaryCoords.contDiffOn.comp
-    (hcc.comp contDiff_ofBoundaryCoords.contDiffOn hmaps) (mapsTo_univ _ _)).congr ?_
-  intro z hz
-  rw [OpenPartialHomeomorph.trans_source] at hz
-  rw [OpenPartialHomeomorph.coe_trans, comp_apply, boundaryChartAt_apply,
-    coe_boundaryChartAt_symm hz.1]
-  rfl
+    IsManifold (𝓡 m) n ((𝓡∂ (Nat.succ m)).boundary M) :=
+  ModelWithCorners.isManifold_of_extChartAt (I := 𝓡∂ (Nat.succ m)) boundaryChartAt rfl
+    Subtype.val contDiff_boundaryCoords contDiff_ofBoundaryCoords
+    (fun x ↦ (boundaryChartAt_source x).subset) (fun x y _ ↦ boundaryChartAt_apply x y)
+    (fun x ↦ (boundaryChartAt_target x).subset)
+    (fun _ _ ↦ coe_boundaryChartAt_symm)
 
 end EuclideanHalfSpace

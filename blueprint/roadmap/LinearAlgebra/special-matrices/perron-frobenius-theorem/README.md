@@ -13,3 +13,4 @@ A nonnegative matrix whose directed graph is strongly connected has a dominant e
 - [Complexification of a real matrix](to-complex-matrix.md): the complexification of a real matrix, used to speak of its complex eigenvalues
 - [Perron–Frobenius theorem for primitive nonnegative matrices](perron-frobenius-for-primitive-nonnegative-matri.md): simplicity, strict dominance and convergence of normalized powers
 - [Positive left Perron vector of an irreducible matrix](positive-left-perron-vector.md)
+- [The spectral radius of a matrix of moment generating functions is convex](the-spectral-radius-of-a-matrix-of-moment-generating-functions-is-convex.md)

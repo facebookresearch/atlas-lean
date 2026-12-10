@@ -29,7 +29,8 @@ From `WantedExt/GroupTheory/IsolatedSubgroupPSeparableKourovka15Problem60Wanted.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.60 (D. I.
-Moldavanskiĭ). UnsolvedMath record UM-00701148 (`KOU-15.60`), dataset ulamai/UnsolvedMath v1.8.0.
+Moldavanskiĭ). UnsolvedMath record UM-00701148 (`KOU-15.60`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `H` is `p'`-isolated if `xⁿ ∈ H` with `n > 0` coprime to `p` implies `x ∈ H`; `H` is separable in
 finite `p`-groups if every `x ∉ H` stays outside the image of `H` under some homomorphism to a
@@ -267,10 +268,10 @@ private theorem image_eq_top {Q : Type} [Group Q] [Finite Q] [Group.IsNilpotent 
     exact (hM.1 ((Subgroup.comap_injective hf) (h.trans (Subgroup.comap_top f).symm))).elim
 
 /--
-**Isolated subgroups of free groups need not be $p$-separable.** For every prime $p$ there are a
-set $\alpha$ and a finitely generated $p'$-isolated subgroup of the free group on $\alpha$ that is
-not separable in the class of finite $p$-groups. That is, the statement of Kourovka Problem 15.60
-fails for every prime $p$.
+**Negation of Moldavanskiĭ's question on $p$-separability of isolated subgroups, as a statement.**
+For every prime $p$ there are a set $\alpha$ and a finitely generated $p'$-isolated subgroup of the
+free group on $\alpha$ that is not separable in the class of finite $p$-groups. That is, the
+statement of Kourovka Problem 15.60 fails for every prime $p$.
 
 Bardakov proved that every nonabelian free group has a finitely generated isolated subgroup $H$
 ($x^n \in H$ with $n \ne 0$ implies $x \in H$) that is not separable in the class of nilpotent
