@@ -45,8 +45,9 @@ best replies to their own current assessments; ties may be resolved arbitrarily.
 assessment counts the initial weights together with one unit for each observed opponent action.
 The two payoff matrices need not define a zero-sum game.
 
-Source: Shoham and Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
-§7.2, update rule preceding Definition 7.2.1. -/
+Source: Y. Shoham and K. Leyton-Brown, [*Multiagent
+Systems*](https://www.masfoundations.org/download.html), authors’ revision 1.1 (2010), §7.2,
+update rule preceding Definition 7.2.1. -/
 structure Run (A B : I → J → ℝ) where
   row : ℕ → I
   col : ℕ → J
@@ -64,7 +65,8 @@ structure Run (A B : I → J → ℝ) where
 at every date at which the pair is played, it is played again at the next date. This condition
 alone does not assert that the pair is ever played.
 
-Source: Shoham and Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
+Source: Y. Shoham and K. Leyton-Brown, [*Multiagent
+Systems*](https://www.masfoundations.org/download.html), authors’ revision 1.1 (2010),
 Definition 7.2.1. -/
 def Absorbing (A B : I → J → ℝ) (i : I) (j : J) : Prop :=
   ∀ (s : Run A B) t, s.row t = i → s.col t = j → s.row (t + 1) = i ∧ s.col (t + 1) = j
@@ -74,8 +76,9 @@ two-player stage game. If every change of row at $(i,j)$ strictly hurts the row 
 change of column strictly hurts the column player, then once $(i,j)$ is played it must recur
 one round later, for every choice of initial assessments and tie-breaking rule.
 
-Source: Shoham and Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
-Theorem 7.2.2. -/
+Source: Y. Shoham and K. Leyton-Brown, [*Multiagent
+Systems*](https://www.masfoundations.org/download.html), authors’ revision 1.1 (2010), Theorem
+7.2.2. -/
 theorem absorbing_of_strictNash {A B : I → J → ℝ} {i : I} {j : J}
     (hr : ∀ k ≠ i, A k j < A i j) (hc : ∀ l ≠ j, B i l < B i j) : Absorbing A B i j := by
   intro s t hi hj
