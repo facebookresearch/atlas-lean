@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Polynomial/Lagrange.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2c5bb3c58e7fce18adf6603299eb331560c303f94a016320f864357fa2fdd6eb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Add the public evaluation identity for the interpolation polynomial so the remainder formula can use the evaluated Lagrange interpolant. Also: proof refactor — derive Lagrange node identities from Mathlib's interpolation (quality pass); no statement or docstring changes.", "upstream_sha256": "2d6f27fb15435e31e0e4bbf03392e949209867ae35023aadc505689c6cbe10b2"}
+  ]
+}
