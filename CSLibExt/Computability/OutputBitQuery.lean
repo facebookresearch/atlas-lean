@@ -18,9 +18,10 @@ public import Mathlib.Computability.Partrec
 
 namespace Cslib.Computability
 
-/-- **Output bit or range flag.** At index $i$ of a finite string $F(x)$, the data query
-returns the bit and the range query returns true. Outside the string both queries return false.
-Indices start at zero.
+/-- **Output bit or range flag.** For a function $F$ on finite binary strings, the query on
+$(x,i,\sigma)$ looks at index $i$ of the string $F(x)$: with $\sigma$ false (data mode) it returns
+the bit there, and with $\sigma$ true (range mode) it returns true. Outside the string both modes
+return false. Indices start at zero.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
 <https://files.boazbarak.org/introtcs/lnotes_book.pdf>, Solved Exercise 6.1, p. 220, and
