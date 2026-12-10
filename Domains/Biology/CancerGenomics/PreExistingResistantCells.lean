@@ -17,8 +17,9 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 In a tumour founded by one sensitive cell, write `b` and `d` for the pretreatment division and
 death rates and `u` for the mutation probability per sensitive division. Resistant cells do not
 revert and have the same rates. To neglect depletion of sensitive cells by mutation, use their
-mean at mutation probability zero in the influx of new clones. At time `t` the resulting burden
-is `u b t exp ((b - d) t)`. This is a first-order calculation, not the exact finite-`u` mean.
+mean at mutation probability zero in the influx of new clones. For `0 ≤ d < b` and time `t ≥ 0`, the
+resulting burden is `u b t exp ((b - d) t)`. This is a first-order calculation, not the exact
+finite-`u` mean.
 
 Detection is at a deterministic time set by the mutation-free mean, not the first time a sample
 path reaches size `M`. The ratio of the exact resistant mean to `u M` at detection tends to
@@ -40,7 +41,7 @@ open MeasureTheory Set Filter Topology
 open Domains.Biology.CancerGenomics.BirthDeathTumourTree (popSize noiseLaw integral_popSize)
 open Domains.Biology.CancerGenomics.PreexistingResistance
 
-namespace Domains.Biology.Bioinformatics.PreExistingResistantCells
+namespace Domains.Biology.CancerGenomics.PreExistingResistantCells
 
 private theorem baseline_mean {b d t : ℝ} (hd : 0 ≤ d) (hdb : d < b) (ht : 0 ≤ t) :
     ∫ ω, (sensitiveCount b d 0 t ω : ℝ) ∂modelLaw = Real.exp ((b - d) * t) := by
@@ -65,10 +66,10 @@ theorem sensitiveMean_dynamics {b d t : ℝ} (hd : 0 ≤ d) (hdb : d < b) (ht : 
     simpa only [mul_comm (b - d) (Real.exp _)] using hlin.exp.hasDerivWithinAt (s := Ici 0)
   exact hexp.congr (fun s hs ↦ baseline_mean hd hdb hs) (baseline_mean hd hdb ht)
 
-/-- The first-order pre-existing resistant burden integrates, from `0` to `t`, `u b` times the
+/-- The first-order pre-existing resistant burden integrates, from $0$ to $t$, $u b$ times the
 mean sensitive count at mutation probability zero times the mean size of a one-founder clone of
-age `t - s`, both with division rate `b` and death rate `d`. This oriented integral is defined for
-real `b`, `d`, `u`, `t`; `u` represents a per-division probability in the tumour model.
+age $t - s$, both with division rate $b$ and death rate $d$. This oriented integral is defined for
+real $b$, $d$, $u$, $t$; $u$ represents a per-division probability in the tumour model.
 Sources: Diaz et al. (2012), Supplementary Appendix §§1–2, for the branching model, and Iwasa,
 Nowak and Michor (2006) for detection burden; this definition retains only first-order influx. -/
 noncomputable def firstOrderBurden (b d u t : ℝ) : ℝ :=
@@ -131,10 +132,10 @@ theorem naive_lt_firstOrderBurden_iff {b d M u : ℝ} (hd : 0 ≤ d) (hdb : d < 
       exact mul_lt_mul_iff_right₀ (mul_pos hu hMpos)
     _ ↔ Real.exp (1 - d / b) < M := by rw [← Real.exp_lt_exp, Real.exp_log hMpos]
 
-/-- At fixed division rate `b`, fixed detection size `M > 1` and fixed positive mutation
-coefficient `u`, raising the tumour death rate from `d₁` to `d₂`, with `0 ≤ d₁ < d₂ < b`,
+/-- At fixed division rate $b$, fixed detection size $M > 1$ and fixed positive mutation
+coefficient $u$, raising the tumour death rate from $d_1$ to $d_2$, with $0 \le d_1 < d_2 < b$,
 strictly increases the first-order resistant burden. Each burden is evaluated at its own
-deterministic detection time `log M / (b - dᵢ)`. Source: Iwasa, Nowak and Michor (2006) for
+deterministic detection time $\log M / (b - d_i)$. Source: Iwasa, Nowak and Michor (2006) for
 the effect of cell death; strict monotonicity here is derived from the first-order formula. -/
 theorem firstOrderBurden_lt_of_death_lt {b d₁ d₂ M u : ℝ} (hd : 0 ≤ d₁) (h₁₂ : d₁ < d₂)
     (hdb : d₂ < b) (hM : 1 < M) (hu : 0 < u) :
@@ -164,4 +165,4 @@ theorem tendsto_resistantCount_div_naive {b d M : ℝ} (hd : 0 ≤ d) (hdb : d <
   rw [show u * M * Real.log M / (1 - d / b) = u * M * F by dsimp [F]; ring]
   simp [div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm, hF]
 
-end Domains.Biology.Bioinformatics.PreExistingResistantCells
+end Domains.Biology.CancerGenomics.PreExistingResistantCells
