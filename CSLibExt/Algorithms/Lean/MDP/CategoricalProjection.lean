@@ -58,7 +58,9 @@ In Lean it is `η.categoricalProjection P` for a partition `P : Partition a b` o
 points $z_i$; each component lies on the grid (`categoricalProjection_mem_gridMeasures`).
 
 Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
-Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 3.3 (p. 5): "In
+Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 3.3 (p. 5).
+The paper uses finite state and action spaces (Section 2.1) and an equally spaced grid
+(Section 3.1); the definition here drops those restrictions. In the paper's setting: "In
 general we will abuse notation, and use $\Pi_{\mathcal{C}}$ to denote the projection operator for
 individual distributions, and also the operator on return distribution functions
 
