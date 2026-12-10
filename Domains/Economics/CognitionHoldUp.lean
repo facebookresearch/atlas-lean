@@ -574,9 +574,11 @@ Consider a pure-strategy equilibrium in which the buyer, when he learns nothing,
 $A$: an intensity $b^* \in [0, 1)$ and a price $p$ of $A$ such that the seller's expected profit
 $p - c + \hat\rho(b^*) h$ is the share $\sigma$ of the expected gains from trade
 $v - c - \hat\rho(b^*) a$, contracting on $A$ when unaware is worth at least $0$ to the buyer,
-and $b^*$ maximizes over $[0, 1)$ the buyer's expected payoff at the price $p$, in which, after
-learning $A'$, he discloses it, conceals it or does not trade, and, when unaware, contracts on $A$
-or does not trade, whichever pays more. Then:
+and $b^*$ maximizes over $[0, 1)$ the buyer's expected payoff at the price $p$. That payoff is
+$-T(b)$, plus, with probability $\rho b$, the best of disclosing $A'$ (the share $\beta$ of
+$v - c$), concealing it ($v - a - h - p$ after the renegotiation) and not trading ($0$), plus,
+with probability $1 - \rho b$, the better of contracting on $A$ ($v - p - \hat\rho(b) (a + h)$ in
+expectation) and not trading ($0$). Then:
 
 1. in every such equilibrium $p = c + \sigma (v - c - \hat\rho(b^*) \Delta)$ and $b^* \in (0, 1)$,
    and $b^*$ is the unique solution in $(0, 1)$ of
