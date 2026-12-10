@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.Parameterized.PermutationConsensus
 public import CSLibExt.Computability.Complexity.Classes
+public import CSLibExt.Complexity.Parameterized.PermutationConsensusAdjacency
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
 public import WantedExt.Biology.ComputationalBiology.KFlowDecompositionWanted
@@ -95,14 +96,6 @@ number of input permutations except that imposed by the actual encoding. The sou
 this for its four move metrics and its own breakpoint distance; for `.breakpoint`, whose
 count differs from the source's, it is stated here without a source. -/
 public theorem_wanted median_polynomialKernel (m : Metric) : HasPolynomialKernel m .median
-
-/-- A common framed adjacency is retained by some median under block interchange or
-transposition. The existential is not a claim about *every* median. -/
-public theorem_wanted exists_median_preserving_adjacency (m : Move)
-    (hm : m = .blockInterchange ∨ m = .transposition) (rows : List (List ℕ))
-    (hrows : wellFormed rows = true) (e : ℕ × ℕ)
-    (he : ∀ x ∈ rows, e ∈ (frame x).zip (frame x).tail) :
-    ∃ s, IsOptimal (.moves m) .median s rows ∧ e ∈ (frame s).zip (frame s).tail
 
 /-- One finite-state deterministic machine decides CLOSEST on every word within
 `poly(|w|) * (d+2)^(c*(d+1))` steps, for a constant `c` and the encoded radius `d`.
