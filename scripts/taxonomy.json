@@ -2248,6 +2248,7 @@
   "WantedExt/ComputerScience/ClusterTaskPlacementWanted": {"to": "ComputerScience/computer-systems", "title": "Cluster placement and elastic scaling"},
   "WantedExt/ComputerScience/CoalitionCountsWanted": {"to": "ComputerScience/dynamic-programming", "title": "Subset sum"},
   "WantedExt/ComputerScience/CoalitionRecurrenceWanted": {"to": "ComputerScience/dynamic-programming", "title": "Subset sum"},
+  "WantedExt/ComputerScience/CompletenessThresholdWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/CompositeJacobiWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
   "WantedExt/ComputerScience/ConfusionCountsWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Bayes classifier"},
   "WantedExt/ComputerScience/ConjunctiveQueryAnswersWanted": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
