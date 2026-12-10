@@ -1,4 +1,9 @@
 # Bounded scan of the auxiliary tape
 
-A read-only scan makes exactly the specified number of updates, supplying the next bit or
-an end marker if there is none. In particular, a zero budget does not inspect the string.
+Scanning $n$ cells of a bit string $z$ from a state
+$a$ updates the state $n$ times, each time with the next bit of $z$, or with an end marker once
+$z$ is used up. With $n = 0$ it reads nothing.
+
+## Sources
+
+- Derived here.

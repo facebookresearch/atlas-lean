@@ -1,5 +1,11 @@
 # Closeness of final-bit ensembles
 
-Two bit ensembles are close if the supremum over *all* finite auxiliary strings of their
-absolute difference in probabilities of true is negligible as a function of the parameter.
-This compares only the output, not the entire view or the messages.
+Two families $X(k, z)$ and $Y(k, z)$ of probability
+distributions on bits, indexed by the security parameter $k$ and the finite bit strings $z$, are
+close when the function
+$k \mapsto \sup_z |\Pr[X(k, z) = 1] - \Pr[Y(k, z) = 1]|$ is negligible. Only the final bits
+are compared.
+
+## Sources
+
+- Derived here, as the bit-output case of the indistinguishability of executions in R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slide 23.

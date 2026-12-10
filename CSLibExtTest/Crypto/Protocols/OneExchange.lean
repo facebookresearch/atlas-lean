@@ -127,7 +127,8 @@ example (k : ℕ) : ((Program.loop Polynomial.X (.table id) : Program false Bool
 -- For each *fixed* z this discrepancy eventually disappears; the uniform comparison still fails
 -- because a string of length exactly k witnesses advantage one at k. This tests the ensemble
 -- comparison itself, without asserting these length tests represent all efficient observers.
-private noncomputable def moving (k : ℕ) (z : List Bool) : PMF Bool := PMF.pure (decide (z.length = k))
+private noncomputable def moving (k : ℕ) (z : List Bool) : PMF Bool :=
+  PMF.pure (decide (z.length = k))
 
 example (z : List Bool) : NegligibleAdv (fun k => advantage (moving k z) (PMF.pure false)) := by
   apply NegligibleAdv.of_eventually_le

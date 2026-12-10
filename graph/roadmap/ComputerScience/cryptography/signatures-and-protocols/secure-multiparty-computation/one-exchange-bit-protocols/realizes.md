@@ -1,11 +1,10 @@
 # One-exchange realization
 
-A protocol $\pi$ realizes a central bit functionality $B$ if and only if $\pi$ qualitatively
-emulates $I_B$, the ideal protocol for $B$. In $I_B$ the main party forwards the environment's
-API input bit to $B$ and returns the box's API reply bit to the environment. The simulator
-supplies the box's backdoor input bit and receives its backdoor reply bit directly. On the
-input and output pairs these wires are identity tables, one on each side of $B$.
+A protocol $\pi$ realizes a box $B$ when $\pi$ emulates the
+ideal protocol $I_B$ qualitatively. In $I_B$ the main party relays the environment's input bit to
+$B$ and the reply bit of $B$ back, while the simulator gives the backdoor input bit of $B$ and
+receives its backdoor reply bit directly.
 
 ## Sources
 
-- one-exchange specialization of R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School (2025), slides 26–27.
+- Derived here, as the one-exchange case of realization in R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides 26–27.

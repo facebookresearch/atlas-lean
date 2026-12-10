@@ -1,13 +1,15 @@
 # Quantitative one-exchange emulation
 
-In charged gates, for each intermediary and upper clock
-$t_A(k)$ for its whole run (including the return lookup), choose one simulator whose whole clock
-is at most $\delta(t_A(k))$ at every parameter. For every environment, parameter, upper budget
-$t_E$ for that environment (including the output lookup), and auxiliary string, compare $\pi$ with that intermediary
-and $\phi$ with the chosen simulator, both with the same environment. The statistical distance
-of their final **bit** laws must be strictly less than $\varepsilon(t_E)$. No monotonicity
-of the two resource functions is assumed; the budget witnesses are not fed to any program.
+Let $\delta : \mathbb N \to \mathbb N$ and
+$\varepsilon : \mathbb N \to \mathbb R$. A protocol $\pi$ emulates $\phi$ with overhead $\delta$
+and slack $\varepsilon$ when for every intermediary $A$ and every $t_A : \mathbb N \to \mathbb N$
+with $c_A(k) + 1 \le t_A(k)$ for all $k$, where $c_A$ is the gate clock of $A$ and the $1$
+counts its return lookup, there is an intermediary $S$ with $c_S(k) + 1 \le \delta(t_A(k))$ for
+all $k$, such that for every environment $E$, parameter $k$, bound $t_E \ge c_E(k) + 1$ and
+auxiliary string $z$, the total variation distance between the execution laws of $\pi$ with $E$
+and $A$ and of $\phi$ with $E$ and $S$ at $k$ and $z$ is less than $\varepsilon(t_E)$. Neither
+$\delta$ nor $\varepsilon$ need be monotone.
 
 ## Sources
 
-- one-exchange specialization of R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School (2025), slide 24.
+- Derived here, as the one-exchange case of the quantitative formulation in R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slide 24.
