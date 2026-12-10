@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.RightFolnerSequence
-public import CSLibExt.Computability.Machines.FolnerPatternEntropy
+public import MathlibExt.Dynamics.SymbolicDynamics.FolnerPatternEntropy
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!

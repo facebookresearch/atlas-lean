@@ -14,7 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Dynamics.SymbolicDynamics.Basic
 public import Mathlib.Order.LiminfLimsup
 public import Mathlib.SetTheory.Cardinal.Finite
-public import CSLibExt.Computability.Machines.FolnerPatternEntropy
+public import MathlibExt.Dynamics.SymbolicDynamics.FolnerPatternEntropy
 
 /-!
 # Pattern entropy along a Følner sequence
