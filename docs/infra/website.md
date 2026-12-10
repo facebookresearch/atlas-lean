@@ -47,12 +47,12 @@ python scripts/graph/extract_v2_lean_dependencies.py \
   --registry build/mathlib-registry.json --names build/mathlib-names.txt
 python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json \
   --registry build/mathlib-registry.json
-autoform check blueprint --lean-root .
+autoform check graph --lean-root .
 python scripts/graph/cards.py moves build/card-moves.json
 python scripts/graph/cards.py rollup build/cards.json \
   --dependencies build/lean-dependencies.json \
   --registry build/mathlib-registry.json
-autoform render blueprint --output site-src --lean-root . \
+autoform render graph --output site-src --lean-root . \
   --require-declarations --ileans .lake/build/lib/lean
 mkdocs build --strict --config-file website/mkdocs.yml
 python scripts/website/check_blueprint_site.py site-src site
