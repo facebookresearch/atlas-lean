@@ -26,9 +26,10 @@ import Mathlib.Tactic.SplitIfs
 A trading network has finitely many agents and trades. Each trade has a seller and a different
 buyer, and a contract is a trade at a real price. Each agent values the sets of trades that involve
 it, at a real number or at `⊥` (for `-∞`), and finitely when it has no trade; its utility for a set
-of contracts is quasilinear (`TUTradingNetwork`, `utility`). An outcome, a feasible set of
-contracts, is stable if it is individually rational and no nonempty feasible set of new contracts
-is chosen by every agent it names (`IsStable`). If an arrangement `[Ψ; p]` is a competitive
+of contracts is quasilinear (`TUTradingNetwork`, `utility`). A feasible outcome is stable if it is
+individually rational and no nonempty feasible set of new contracts blocks it. Such a set blocks
+when, for each participating agent, every optimal choice from its union with the outcome contains
+all of that agent's new contracts (`IsStable`). If an arrangement `[Ψ; p]` is a competitive
 equilibrium, then `Ψ` is efficient and its outcome is stable
 (`isEfficient_and_isStable_of_isCompetitiveEquilibrium`), and strongly group stable outcomes are
 stable (`IsStronglyGroupStable.isStable`).
@@ -55,8 +56,8 @@ stable (`IsStronglyGroupStable.isStable`).
   at most one contract for each trade.
 * Valuations take values in `WithBot ℝ`, with `⊥` for `-∞`, and are summed there for efficiency
   (`IsEfficient`).
-* An agent's utility for contracts at any prices is its utility for their trades at prices `p`,
-  plus what it receives above `p` as a seller, less what it pays above `p` as a buyer
+* An agent's utility for a feasible finite set of contracts is its utility for their trades at
+  prices `p`, plus what it receives above `p` as a seller, less what it pays above `p` as a buyer
   (`priceGain`, `utility_eq_add_priceGain`). Summed over the agents, these gains cancel, as do the
   payments. So the trades of a competitive equilibrium maximize the total valuation, and the agents
   of a block of its outcome cannot all gain from it.
@@ -81,19 +82,10 @@ namespace MathlibExt.GameTheory.Matching.TradingNetwork
 
 open Finset
 
-/-- **Trading networks with transferable utility.** A trading network has finitely many agents `I`
-and trades `Ω`; the structure takes any types, and the notions and results that use finiteness
-assume `Fintype I` or `Fintype Ω`. Each trade `ω` has a seller `s(ω)` and a buyer `b(ω) ≠ s(ω)`;
-several trades may have the same seller and buyer, and trades may form cycles. A contract
-`(ω, p_ω) : Ω × ℝ` is a trade at a price, and a set of contracts is feasible if no trade appears in
-two of its contracts (`IsFeasible`); the outcome of an arrangement `[Ψ; p]`, a set of trades `Ψ`
-with prices `p : Ω → ℝ`, is `κ([Ψ; p]) = {(ψ, p_ψ) : ψ ∈ Ψ}` (`outcomeOf`). Each agent `i` values
-sets `Ψ` of trades at `uᵢ(Ψ) ∈ ℝ ∪ {-∞}`, depending only on the trades of `Ψ` that involve `i`, with
-`uᵢ(∅)` finite, and its utility for a feasible `Y` is quasilinear:
-`Uᵢ(Y) = uᵢ(τ(Y)) + ∑_{(ω, p_ω) ∈ Y_{i→}} p_ω - ∑_{(ω, p_ω) ∈ Y_{→i}} p_ω`, where `τ(Y)` is the set
-of trades of `Y`, and `Y_{i→}` and `Y_{→i}` its contracts in which `i` sells and buys (`utility`).
-The choice `Cᵢ(Y)` is the set of feasible `Z ⊆ Y_i` maximizing `Uᵢ(Z)` (`choice`), and the demand
-`Dᵢ(p)` is the set of `Ψ ⊆ Ωᵢ` maximizing `Uᵢ(κ([Ψ; p]))` (`demand`).
+/-- **Agents, trades and valuations of a trading network.** Each trade has a seller and a distinct
+buyer. Each agent values finite sets of trades in the reals with an added bottom value. Its value
+depends only on its incident trades and is finite at the empty set. The agent and trade types need
+not be finite in this structure.
 
 Source: J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and A. Westkamp, *Stability and
 Competitive Equilibrium in Trading Networks*, Journal of Political Economy 121(5) (2013), 966–1005,
@@ -170,17 +162,10 @@ def IsBlock (A Z : Finset (Ω × ℝ)) : Prop :=
   Z.Nonempty ∧ IsFeasible (↑Z : Set (Ω × ℝ)) ∧ Disjoint Z A ∧
     ∀ i ∈ N.agents Z, ∀ Y ∈ N.choice i ↑(Z ∪ A), N.contractsOf i Z ⊆ Y
 
-/-- **Stability and competitive equilibrium in trading networks.** An outcome `A` of a trading
-network is stable if it is feasible and individually rational, `A_i ∈ Cᵢ(A)` for every agent `i`
-(`IsIndividuallyRational`), and unblocked: there is no nonempty feasible `Z` with `Z ∩ A = ∅` such
-that, for every agent `i` named in `Z`, every `Y ∈ Cᵢ(Z ∪ A)` contains `Z_i` (`IsBlock`). Beside it,
-in the same terms:
-* `A` is strongly group stable if it is individually rational and there is no nonempty feasible `Z`
-  with `Z ∩ A = ∅` such that every agent `i` named in `Z` has a feasible `Yⁱ ⊆ Z ∪ A` with
-  `Z ⊆ Yⁱ` and `Uᵢ(Yⁱ) > Uᵢ(A)` (`IsStronglyGroupStable`);
-* an arrangement `[Ψ; p]` is a competitive equilibrium if `Ψᵢ ∈ Dᵢ(p)` for every agent `i`
-  (`IsCompetitiveEquilibrium`);
-* a set `Ψ` of trades is efficient if `∑ᵢ uᵢ(Ψ) ≥ ∑ᵢ uᵢ(Ψ')` for every `Ψ' ⊆ Ω` (`IsEfficient`).
+/-- **Stability of a priced contract outcome.** A finite contract set is stable if it is feasible,
+every agent's assigned bundle is an optimal choice from it, and no nonempty feasible set of new
+contracts disjoint from it blocks it. A set blocks when every optimal choice of each participating
+agent from the combined menu contains that agent's new contracts.
 
 Source: J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and A. Westkamp, *Stability and
 Competitive Equilibrium in Trading Networks*, Journal of Political Economy 121(5) (2013), 966–1005,
