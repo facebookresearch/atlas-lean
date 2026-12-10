@@ -23,7 +23,11 @@ open Real Set
 /-- **Increasing branch of the $q$-ary entropy.** For every integer $q\ge 2$, the base-$q$
 entropy $H_q(p)=p\log_q(q-1)-p\log_q p-(1-p)\log_q(1-p)$, with $0\log_q 0=0$,
 is a continuous strictly increasing bijection from $[0,1-1/q]$ onto $[0,1]$.
-See Guruswami, Rudra and Sudan, *Essential Coding Theory*, Definition 3.3.1 and §3.3.2. -/
+
+Source: Guruswami, Rudra and Sudan, *Essential Coding Theory* (authors' online version dated
+January 9, 2026), Definition 3.3.1 (states the definition of $H_q$ for integer $q\ge 2$ and
+$0\le p\le 1$) and §3.3.2 (states that $H_q$ maps $[0,1-1/q]$ bijectively onto $[0,1]$); the
+source does not state that $H_q$ is continuous or strictly increasing on $[0,1-1/q]$. -/
 theorem qaryEntropy_div_log_bijOn {q : ℕ} (hq : 2 ≤ q) :
     let H := fun p ↦ qaryEntropy q p / log q
     let I := Icc 0 (1 - 1 / (q : ℝ))
