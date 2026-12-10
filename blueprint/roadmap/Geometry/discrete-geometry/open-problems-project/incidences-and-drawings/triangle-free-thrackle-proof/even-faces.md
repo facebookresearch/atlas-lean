@@ -13,7 +13,7 @@ The proceedings state the parity assertion in their definition of parity embeddi
 
 ## Expansion
 
-Record why the boundary walk of a face has even length, including faces whose boundaries are not simple cycles and faces of a parity embedding obtained by placing a plane embedding in the projective plane.
+Derived here, not stated by the cited sources: record why the boundary walk of a face has even length, including faces whose boundaries are not simple cycles and faces of a parity embedding obtained by placing a plane embedding in the projective plane.
 
 ## Sources
 
