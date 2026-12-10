@@ -18,7 +18,13 @@ where $\mathcal G_N$ is the bipartite representation of $N$, $\mathcal B_N$ is t
 
 ## Proof depends on
 
-- [Path-partition characterizations of nonbinary tree-based networks](path-partition-characterizations-of-nonbinary-tree-based-networks.md)
+- [Tree-basedness by refinements and spanning trees](tree-basedness-by-refinements-and-spanning-trees.md)
+- [Tree-basedness by omnian matchings](tree-basedness-by-omnian-matchings.md)
+- [Non-extension of reticulation-covering matchings](non-extension-of-reticulation-covering-matchings.md)
+- [Tree-basedness by path partitions](tree-basedness-by-path-partitions.md)
+- [Antichain-to-leaf property for temporal networks](antichain-to-leaf-property-for-temporal-networks.md)
+- [Antichain-to-leaf property is necessary](antichain-to-leaf-property-is-necessary.md)
+- [Antichain-to-leaf property is not sufficient](antichain-to-leaf-property-is-not-sufficient.md)
 
 ## Expansion
 

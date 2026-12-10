@@ -1,6 +1,6 @@
 # Fair Proportion equals Equal Splits exactly on semi-balanced trees
 
-**Setting.** Use the Fair Proportion index $FP_T$ and the Equal Splits index $ES_T$ on a rooted binary phylogenetic tree $T$ with leaf set $[n]$, as in [Extremal gaps between the Fair Proportion and Equal Splits indices](extremal-gaps-between-the-fair-proportion-and-equal-splits-indices.md). The *fully balanced tree of height $h$*, $T^{fb}_h$, is the binary tree with $2^h$ leaves all at depth $h$. A *semi-balanced tree* is a rooted binary tree whose two maximal pending subtrees are fully balanced, $T=(T^{fb}_{h'},T^{fb}_{h''})$, with possibly different heights $h'$ and $h''$.
+**Setting.** Use the Fair Proportion index $FP_T$ and the Equal Splits index $ES_T$ on a rooted binary phylogenetic tree $T$ with leaf set $[n]$, as in [Extremal gaps between the Fair Proportion and Equal Splits indices](maximal-ratios-between-the-fp-and-es-indices.md). The *fully balanced tree of height $h$*, $T^{fb}_h$, is the binary tree with $2^h$ leaves all at depth $h$. A *semi-balanced tree* is a rooted binary tree whose two maximal pending subtrees are fully balanced, $T=(T^{fb}_{h'},T^{fb}_{h''})$, with possibly different heights $h'$ and $h''$.
 
 **Theorem.** $FP_T(i)=ES_T(i)$ for every leaf $i\in[n]$ and every assignment of positive edge lengths if and only if $T$ is semi-balanced.
 
@@ -12,7 +12,11 @@ In addition, on rooted trees the Fair Proportion index coincides with the Shaple
 
 ## Depends on
 
-- [Extremal gaps between the Fair Proportion and Equal Splits indices](extremal-gaps-between-the-fair-proportion-and-equal-splits-indices.md)
+- [Maximal ratios between the FP and ES indices](maximal-ratios-between-the-fp-and-es-indices.md)
+- [Maximal FP–ES difference given the longest edge](maximal-fp-es-difference-given-the-longest-edge.md)
+- [Maximal ES–FP difference given the longest edge](maximal-es-fp-difference-given-the-longest-edge.md)
+- [Molecular-clock FP–ES bound given longest edge](molecular-clock-fp-es-bound-given-longest-edge.md)
+- [Maximal FP–ES differences given the total length](maximal-fp-es-differences-given-the-total-length.md)
 
 ## Sources
 

@@ -1,0 +1,11 @@
+# Antichain-to-leaf property is not sufficient
+
+This page asks whether the antichain-to-leaf property, a disjoint-paths condition on antichains, is enough on its own to make a general phylogenetic network tree-based.
+
+**Setting.** A rooted **phylogenetic network** on $X$ is a rooted acyclic digraph without parallel arcs whose root has out-degree at least one, whose vertices of out-degree zero are exactly $X$ (each of in-degree one), and whose other vertices are either *tree vertices* (in-degree one, out-degree at least two) or *reticulations* (in-degree at least two, out-degree one). The vertices in $X$ are the *leaves*. A *phylogenetic $X$-tree* is a phylogenetic network on $X$ with no reticulations. $N$ is **tree-based** if it is obtained from a phylogenetic $X$-tree $T$ (the base tree) by subdividing arcs and adding linking arcs between attachment points, or from a non-leaf vertex of $T$ to an attachment point. The *attachment points* are the new vertices created by subdividing. Paths are directed paths of $N$. An *antichain* is a set of vertices no two of which are joined by a directed path, and paths are *vertex-disjoint* if no vertex lies on two of them. $N$ has the *antichain-to-leaf property* if every antichain of $k$ vertices is joined to leaves by $k$ vertex-disjoint paths. Every tree-based network has this property, as the page Antichain-to-leaf property is necessary states.
+
+**Proposition.** For general phylogenetic networks the antichain-to-leaf property is necessary but not sufficient for being tree-based: some phylogenetic network satisfies the antichain-to-leaf property but is not tree-based.
+
+## Sources
+
+- Joan Carles Pons, Charles Semple and Mike Steel, "Tree-based networks: characterisations, metrics, and support trees", arXiv (2017), Section 3 "Characterisations and metrics", subsection "Generalising tree-based characterisations" (the binary network of Fig. 3 of Francis and Steel 2016 satisfies the antichain-to-leaf property but is not tree-based), and the opening of subsection "Characterising temporal tree-based networks", <https://doi.org/10.48550/arXiv.1710.07836> Published version: Journal of Mathematical Biology 78 (2018) 899–918, <https://doi.org/10.1007/s00285-018-1296-9>.

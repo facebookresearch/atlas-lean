@@ -1,0 +1,15 @@
+# Counting support trees via crowns and fences
+
+This page counts the support trees of a binary tree-based labellable network from its cover, using two kinds of chains of two-element sets in a reduced cover, fences and crowns.
+
+**Setting.** A rooted phylogenetic network on leaves $[n]=\{1,\dots,n\}$ is *labellable* if no two non-leaf vertices have the same set of children; order finite sets of integers by $A \prec B$ if $A \subset B$ or $\min(A\setminus B) < \min(B\setminus A)$, and label the non-root non-leaf vertices by $n+1,\dots,m$ in turn, the $i$-th label going to the vertex whose children set is $\prec$-minimal among the unlabelled vertices all of whose children are already labelled. This turns the network into its *cover* $\mathcal C$, the collection of children-label sets of all non-leaf vertices, the root included, a family of subsets of $[m]=\{1,\dots,m\}$ whose union is $[m]$; $|\mathcal C|$ denotes its number of sets. Labellable networks are in bijection with *expanding covers*: covers of $[m]$ in which, with $n=m-|\mathcal C|+1$, no element of $[n]$ appears twice and, for each $i=1,\dots,|\mathcal C|$, at least $i$ sets lie in $[n+i-1]$. The *network* of an expanding cover $\mathcal C$ is the labellable network whose cover is $\mathcal C$. An integer appearing in two or more sets is a reticulation, also called a repeated integer. A network is *binary* if every vertex has in-degree and out-degree at most $2$, and *tree-based* if it is obtained from a spanning tree with the same leaves by adding arcs; a *support tree* of it is a spanning tree of it whose leaves are the leaves of the network. From $\mathcal C$ form $\mathcal C_1$ by repeatedly taking a singleton set $\{a\}$ whose integer $a$ appears in another set and deleting $a$ from all other sets, until no such singleton remains. In $\mathcal C_1$, a *fence* $f$ is a sequence of two-element sets $\{a_0,a_1\},\{a_1,a_2\},\dots,\{a_t,a_{t+1}\}$, $t \ge 1$, in which $a_1,\dots,a_t$ each appear in exactly two sets and $a_0 \ne a_{t+1}$ each appear only once; its length $r(f) = t$ is its number of repeated integers. A *crown* is a cyclic sequence $\{a_0,a_1\},\{a_1,a_2\},\dots,\{a_t,a_0\}$, $t \ge 2$, of two-element sets whose integers each appear in exactly two sets.
+
+**Theorem.** Let $\mathcal C$ be an expanding cover and $N$ its network, and let $N$ be binary and tree-based. With $\mathcal F$ the set of fences and $c$ the number of crowns, the number of support trees equals $2^c\prod_{f\in\mathcal F}(r(f)+1)$ (an empty product being $1$).
+
+## Expansion
+
+In the binary tree-child case (every non-leaf vertex has a non-reticulate child) each of the $k$ reticulations can independently keep either parent, recovering the count $2^k$ of support trees.
+
+## Sources
+
+- Andrew Francis, Daniele Marchei and Mike Steel, "Phylogenetic network classes through the lens of expanding covers", Journal of Mathematical Biology 88 (2024), 58, <https://doi.org/10.1007/s00285-024-02075-y>; numbering as in arXiv:2306.06519: Theorem 3.6.
