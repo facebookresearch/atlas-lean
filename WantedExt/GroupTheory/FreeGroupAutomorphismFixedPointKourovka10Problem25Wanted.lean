@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.FreeGroupAutomorphismFixedPointKourovka10Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.25 (G. S.
-Makanin). UnsolvedMath record UM-00700640 (`KOU-10.25`), dataset ulamai/UnsolvedMath v1.8.0.
+Makanin). UnsolvedMath record UM-00700640 (`KOU-10.25`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Free groups have finite rank `r`, and an automorphism is given by the images of the free generators
 as words (lists of letters with inverse bits). Decidability is a computable function of the

@@ -50,6 +50,17 @@ private theorem emod_eight_of_kroneckerAtTwo_eq_one {D : ℤ} (h4 : D % 4 = 0 �
   unfold kroneckerAtTwo at h
   split_ifs at h <;> omega
 
+/-- **Hensel's lemma for square roots.** Let $p$ be a prime and $D$ an integer. If
+$a \in \mathbb{Z}_p$ satisfies $\|a^2 - D\| < \|2a\|^2$, then $D$ is a square in
+$\mathbb{Z}_p$. -/
+private theorem exists_padicInt_sq_eq_of_norm_lt {p : ℕ} [Fact p.Prime] {D : ℤ} {a : ℤ_[p]}
+    (h : ‖a ^ 2 - (D : ℤ_[p])‖ < ‖2 * a‖ ^ 2) : ∃ z : ℤ_[p], z ^ 2 = D := by
+  let F : ℤ[X] := X ^ 2 - C D
+  have hF : ∀ a : ℤ_[p], aeval a F = a ^ 2 - D := fun a => by simp [F]
+  have hF' : ∀ a : ℤ_[p], aeval a (derivative F) = 2 * a := fun a => by simp [F, map_ofNat]
+  obtain ⟨z, hz, -⟩ := hensels_lemma (F := F) (a := a) (by rw [hF, hF']; exact h)
+  exact ⟨z, by rw [hF] at hz; linear_combination hz⟩
+
 /-- For an odd prime $p$ with $\left(\frac{D}{p}\right) = 1$, $D$ is a square in $\mathbb{Z}_p$. -/
 private theorem exists_padicInt_sq_eq_of_legendreSym_eq_one {p : ℕ} [Fact p.Prime] {D : ℤ}
     (hp2 : p ≠ 2) (hk : legendreSym p D = 1) : ∃ z : ℤ_[p], z ^ 2 = D := by
@@ -75,46 +86,29 @@ private theorem exists_padicInt_sq_eq_of_legendreSym_eq_one {p : ℕ} [Fact p.Pr
       exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1
         (Int.natCast_dvd_natCast.1 h2''))
     · exact hD0 (by rw [hx, h2, mul_zero])
-  let F : ℤ[X] := X ^ 2 - C D
-  have hF : ∀ a : ℤ_[p], aeval a F = a ^ 2 - D := fun a => by simp [F]
-  have hF' : ∀ a : ℤ_[p], aeval a (derivative F) = 2 * a := fun a => by
-    simp only [eq_intCast, derivative_sub, derivative_X_pow_succ, Nat.cast_one, Int.reduceAdd,
-      Int.cast_ofNat, pow_one, derivative_intCast, sub_zero, map_mul, aeval_X,
-      mul_eq_mul_right_iff, F]
-    exact Or.inl (map_ofNat _ 2)
-  obtain ⟨z, hz, -⟩ := hensels_lemma (F := F) (a := (n : ℤ_[p])) (by
-    rw [hF, hF']
-    have h1 : ‖((n ^ 2 - D : ℤ) : ℤ_[p])‖ < 1 := (PadicInt.norm_int_lt_one_iff_dvd _).2 hdvd
-    have h2 : ‖((2 * n : ℤ) : ℤ_[p])‖ = 1 :=
-      le_antisymm (PadicInt.norm_le_one _)
-        (not_lt.1 fun h => hn2 ((PadicInt.norm_int_lt_one_iff_dvd _).1 h))
-    push_cast at h1 h2
-    rw [h2, one_pow]
-    exact h1)
-  exact ⟨z, by rw [hF] at hz; linear_combination hz⟩
+  refine exists_padicInt_sq_eq_of_norm_lt (a := (n : ℤ_[p])) ?_
+  have h1 : ‖((n ^ 2 - D : ℤ) : ℤ_[p])‖ < 1 := (PadicInt.norm_int_lt_one_iff_dvd _).2 hdvd
+  have h2 : ‖((2 * n : ℤ) : ℤ_[p])‖ = 1 :=
+    le_antisymm (PadicInt.norm_le_one _)
+      (not_lt.1 fun h => hn2 ((PadicInt.norm_int_lt_one_iff_dvd _).1 h))
+  push_cast at h1 h2
+  rw [h2, one_pow]
+  exact h1
 
 /-- For $D \equiv 1 \pmod 8$, $D$ is a square in $\mathbb{Z}_2$. -/
 private theorem exists_padicInt_two_sq_eq {D : ℤ} (h8 : D % 8 = 1) : ∃ z : ℤ_[2], z ^ 2 = D := by
-  let F : ℤ[X] := X ^ 2 - C D
-  have hF : ∀ a : ℤ_[2], aeval a F = a ^ 2 - D := fun a => by simp [F]
-  have hF' : ∀ a : ℤ_[2], aeval a (derivative F) = 2 * a := fun a => by
-    simp only [eq_intCast, derivative_sub, derivative_X_pow_succ, Nat.cast_one, Int.reduceAdd,
-      Int.cast_ofNat, pow_one, derivative_intCast, sub_zero, map_mul, aeval_X,
-      mul_eq_mul_right_iff, F]
-    exact Or.inl (map_ofNat _ 2)
   have hdvd : ((2 : ℕ) : ℤ) ^ 3 ∣ (1 - D) := ⟨(1 - D) / 8, by push_cast; omega⟩
-  obtain ⟨z, hz, -⟩ := hensels_lemma (F := F) (a := 1) (by
-    rw [hF, hF', mul_one]
-    have h1 := (PadicInt.norm_int_le_pow_iff_dvd (p := 2) (k := 1 - D) (n := 3)).2 hdvd
-    have h2 : ‖(2 : ℤ_[2])‖ = 2⁻¹ := by
-      have := PadicInt.norm_p (p := 2)
-      exact_mod_cast this
-    rw [h2]
-    push_cast at h1
-    calc ‖(1 : ℤ_[2]) ^ 2 - D‖ = ‖(1 : ℤ_[2]) - D‖ := by rw [one_pow]
-      _ ≤ (2 : ℝ) ^ (-(3 : ℤ)) := h1
-      _ < (2⁻¹ : ℝ) ^ 2 := by norm_num)
-  exact ⟨z, by rw [hF] at hz; linear_combination hz⟩
+  refine exists_padicInt_sq_eq_of_norm_lt (a := 1) ?_
+  rw [mul_one]
+  have h1 := (PadicInt.norm_int_le_pow_iff_dvd (p := 2) (k := 1 - D) (n := 3)).2 hdvd
+  have h2 : ‖(2 : ℤ_[2])‖ = 2⁻¹ := by
+    have := PadicInt.norm_p (p := 2)
+    exact_mod_cast this
+  rw [h2]
+  push_cast at h1
+  calc ‖(1 : ℤ_[2]) ^ 2 - D‖ = ‖(1 : ℤ_[2]) - D‖ := by rw [one_pow]
+    _ ≤ (2 : ℝ) ^ (-(3 : ℤ)) := h1
+    _ < (2⁻¹ : ℝ) ^ 2 := by norm_num
 
 /-- A square root of $D$ in $\mathbb{Z}_p$ gives an integer square root of $D$ modulo $p^k$. -/
 private theorem exists_pow_dvd_sq_sub_of_padicInt {p : ℕ} [Fact p.Prime] {D : ℤ} {z : ℤ_[p]}
@@ -138,6 +132,16 @@ private theorem four_dvd_sq_sub {b D : ℤ} (h4 : D % 4 = 0 ∨ D % 4 = 1) (hb :
     rw [show (2 * m + 1) ^ 2 - D = 4 * (m ^ 2 + m) + (1 - D) by ring]
     exact dvd_add (dvd_mul_right _ _) hD
 
+/-- For a prime $p$ and an integer $D$, if `kroneckerSym D p = 1`, then either $p = 2$ and
+`kroneckerAtTwo D = 1`, or $p \ne 2$ and the Legendre symbol `legendreSym p D = 1`. -/
+private theorem kroneckerSym_eq_one_cases {D : ℤ} {p : ℕ} [Fact p.Prime]
+    (hk : kroneckerSym D p = 1) :
+    (p = 2 ∧ kroneckerAtTwo D = 1) ∨ (p ≠ 2 ∧ legendreSym p D = 1) := by
+  rw [kroneckerSym_prime D p Fact.out] at hk
+  rcases eq_or_ne p 2 with rfl | hp2
+  · exact Or.inl ⟨rfl, by simpa [kroneckerAtPrime] using hk⟩
+  · exact Or.inr ⟨hp2, by simpa [kroneckerAtPrime, hp2, Fact.out] using hk⟩
+
 /-- **A square root of `D` modulo `4p^k` at a prime with Kronecker symbol `1`.** Let
 `D ≡ 0, 1 (mod 4)` and let `p` be a prime with `(D/p) = 1`. Then for every `k ≥ 0` there is an
 integer `b` with `b² ≡ D (mod 4p^k)`.
@@ -150,17 +154,13 @@ theorem exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one {D : ℤ}
     (h4 : D % 4 = 0 ∨ D % 4 = 1) {p : ℕ} (hp : p.Prime) (hk : kroneckerSym D p = 1) (k : ℕ) :
     ∃ b : ℤ, 4 * (p : ℤ) ^ k ∣ b ^ 2 - D := by
   have := Fact.mk hp
-  rw [kroneckerSym_prime D p hp] at hk
-  by_cases hp2 : p = 2
-  · subst hp2
-    have hk2 : kroneckerAtTwo D = 1 := by simpa [kroneckerAtPrime] using hk
-    obtain ⟨z, hz⟩ := exists_padicInt_two_sq_eq (emod_eight_of_kroneckerAtTwo_eq_one h4 hk2)
+  rcases kroneckerSym_eq_one_cases hk with ⟨rfl, hk2⟩ | ⟨hp2, hkp⟩
+  · obtain ⟨z, hz⟩ := exists_padicInt_two_sq_eq (emod_eight_of_kroneckerAtTwo_eq_one h4 hk2)
     obtain ⟨b, hb⟩ := exists_pow_dvd_sq_sub_of_padicInt hz (k + 2)
     refine ⟨b, ?_⟩
     rw [show (4 : ℤ) * ((2 : ℕ) : ℤ) ^ k = ((2 : ℕ) : ℤ) ^ (k + 2) by push_cast; ring]
     exact hb
-  · have hkp : legendreSym p D = 1 := by simpa [kroneckerAtPrime, hp2, hp] using hk
-    obtain ⟨z, hz⟩ := exists_padicInt_sq_eq_of_legendreSym_eq_one hp2 hkp
+  · obtain ⟨z, hz⟩ := exists_padicInt_sq_eq_of_legendreSym_eq_one hp2 hkp
     obtain ⟨b₀, hb₀⟩ := exists_pow_dvd_sq_sub_of_padicInt hz k
     have hP : ((p : ℤ) ^ k) % 2 = 1 := by
       have : Odd ((p : ℤ) ^ k) :=
@@ -186,16 +186,12 @@ end SquareRoot
 private theorem not_dvd_of_kroneckerSym_eq_one {D : ℤ} (h4 : D % 4 = 0 ∨ D % 4 = 1) {p : ℕ}
     (hp : p.Prime) (hk : kroneckerSym D p = 1) : ¬ (p : ℤ) ∣ D := by
   have := Fact.mk hp
-  rw [kroneckerSym_prime D p hp] at hk
-  by_cases hp2 : p = 2
-  · subst hp2
-    have hk2 : kroneckerAtTwo D = 1 := by simpa [kroneckerAtPrime] using hk
-    have := emod_eight_of_kroneckerAtTwo_eq_one h4 hk2
+  rcases kroneckerSym_eq_one_cases hk with ⟨rfl, hk2⟩ | ⟨-, hkp⟩
+  · have := emod_eight_of_kroneckerAtTwo_eq_one h4 hk2
     intro h
     push_cast at h
     omega
-  · have hkp : legendreSym p D = 1 := by simpa [kroneckerAtPrime, hp2, hp] using hk
-    intro h
+  · intro h
     have h0 : (D : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).2 h
     rw [(legendreSym.eq_zero_iff p D).2 h0] at hkp
     exact zero_ne_one hkp

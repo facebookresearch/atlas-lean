@@ -351,22 +351,25 @@ private lemma Rooted.avoid_of_anc {V : Type} (T : Rooted V) {c u : V} (hc : c �
     · exact T.not_anc_par hc ⟨j, hj⟩
     · exact T.not_anc_par hc ⟨1, h2⟩
 
+/-- Induction up the parent chain: if `P` holds at the root, and `P (T.par v)` implies `P v` for
+every non-root vertex `v`, then `P` holds at every vertex. -/
+private lemma Rooted.induction_up {V : Type} (T : Rooted V) {P : V → Prop} (hroot : P T.root)
+    (hstep : ∀ v, v ≠ T.root → P (T.par v) → P v) (v : V) : P v := by
+  induction v using (measure T.hgt).wf.induction with
+  | _ v ih =>
+    by_cases hv : v = T.root
+    · exact hv ▸ hroot
+    · exact hstep v hv (ih _ (T.hgt_par v hv))
+
 private lemma Rooted.avoid_root {V : Type} (T : Rooted V) {c u : V} (hc : c ≠ T.root)
     (h : ¬T.Anc c u) : Avoid T.graph s(c, T.par c) u T.root := by
-  suffices ∀ n u, T.hgt u < n → ¬T.Anc c u → Avoid T.graph s(c, T.par c) u T.root from
-    this _ u (Nat.lt_succ_self _) h
-  intro n
-  induction n with
-  | zero => exact fun u hu => absurd hu (Nat.not_lt_zero _)
-  | succ n ih =>
-    intro u hu h
-    by_cases hr : u = T.root
-    · rw [hr]; exact avoid_refl
-    · refine avoid_trans (T.avoid_par hr fun he => ?_)
-        (ih _ (by have := T.hgt_par u hr; omega) fun h' => h (T.anc_of_anc_par h'))
-      rcases Sym2.eq_iff.mp he with ⟨rfl, -⟩ | ⟨-, h2⟩
-      · exact h (T.anc_refl _)
-      · exact h ⟨1, h2⟩
+  induction u using T.induction_up with
+  | hroot => exact avoid_refl
+  | hstep u hr ih =>
+    refine avoid_trans (T.avoid_par hr fun he => ?_) (ih fun h' => h (T.anc_of_anc_par h'))
+    rcases Sym2.eq_iff.mp he with ⟨rfl, -⟩ | ⟨-, h2⟩
+    · exact h (T.anc_refl _)
+    · exact h ⟨1, h2⟩
 
 /-- The edge from `c` to its parent separates `u` from `v` iff `c` is an ancestor of exactly one
 of them. -/
@@ -407,17 +410,11 @@ private lemma Rooted.mem_edgeSet {V : Type} (T : Rooted V) (e : Sym2 V) :
       · exact Or.inr ⟨hc, rfl⟩
 
 private lemma Rooted.isTree {V : Type} (T : Rooted V) : T.graph.IsTree := by
-  have hreach : ∀ n v, T.hgt v < n → T.graph.Reachable T.root v := by
-    intro n
-    induction n with
-    | zero => exact fun v hv => absurd hv (Nat.not_lt_zero _)
-    | succ n ih =>
-      intro v hv
-      by_cases hr : v = T.root
-      · rw [hr]
-      · exact (ih _ (by have := T.hgt_par v hr; omega)).trans (T.adj_par hr).reachable.symm
-  refine ⟨(SimpleGraph.connected_iff_exists_forall_reachable _).mpr
-    ⟨T.root, fun v => hreach _ v (Nat.lt_succ_self _)⟩, ?_⟩
+  have hreach (v : V) : T.graph.Reachable T.root v := by
+    induction v using T.induction_up with
+    | hroot => rfl
+    | hstep v hr ih => exact ih.trans (T.adj_par hr).reachable.symm
+  refine ⟨(SimpleGraph.connected_iff_exists_forall_reachable _).mpr ⟨T.root, hreach⟩, ?_⟩
   rw [SimpleGraph.isAcyclic_iff_forall_isBridge]
   intro e he
   obtain ⟨c, hc, rfl⟩ := (T.mem_edgeSet e).mp he
