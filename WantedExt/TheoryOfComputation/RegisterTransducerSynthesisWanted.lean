@@ -174,7 +174,6 @@ structure SynthesisSemantics (D : Type*) (d₀ : D) (i o : ℕ) where
     let γ := configuration t w k
     let a := t.transition γ.1 (w k).1 (equalityProfile γ.2 (w k).2)
     output t w k = (a.label, (configuration t w (k + 1)).2 a.outputRegister)
-  output_causal : ∀ t, Causal (output t)
   behavior : Implementation i o D → Set (RelationalWord i o D)
   behavior_spec : ∀ f v, v ∈ behavior f ↔
     ∃ w : DataWord (Fin i) D, v = ωSequence.mk fun k => (w k, f w k)
