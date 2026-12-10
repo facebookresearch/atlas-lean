@@ -77,7 +77,8 @@ end Eqns
 
 /-! ### Copying the operands -/
 
-private theorem isBitBlock_self (l : List Bool) : IsBitBlock (α := Bool) some l l := by
+/-- **A bit list is its own bit block.** -/
+theorem isBitBlock_self (l : List Bool) : IsBitBlock (α := Bool) some l l := by
   simp [IsBitBlock]
 
 /-- **Copying the operands.** From `cpA1 p`, with the operand and scratch stacks empty, the

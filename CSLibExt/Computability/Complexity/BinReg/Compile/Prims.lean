@@ -160,7 +160,8 @@ theorem stepAux_readAB {A B : K} (hAB : A ≠ B)
     (act : Option Bool → Option Bool → TM2.Stmt (BΓ K) Λ Bool) (v : Bool)
     (S : ∀ k, List (BΓ K k)) : ∃ v',
     TM2.stepAux (readAB A B act) v S =
-      TM2.stepAux (act (S A).head? (S B).head?) v' (update (update S A (S A).tail) B (S B).tail) := by
+      TM2.stepAux (act (S A).head? (S B).head?) v'
+        (update (update S A (S A).tail) B (S B).tail) := by
   rcases hA : S A with _ | ⟨x, a⟩ <;> rcases hB : S B with _ | ⟨y, b⟩
   · refine ⟨false, ?_⟩
     have eA : update S A [] = S := by rw [← hA, update_eq_self]

@@ -222,7 +222,8 @@ theorem trun_inc : ∀ (c d : Bool) (a b : List Bool),
 
 /-- The carry of a full adder, in arithmetic form. -/
 private theorem add_bits (x y c : Bool) :
-    (x ^^ y ^^ c).toNat + 2 * ((x && y) || (c && (x ^^ y))).toNat = x.toNat + y.toNat + c.toNat := by
+    (x ^^ y ^^ c).toNat + 2 * ((x && y) || (c && (x ^^ y))).toNat =
+      x.toNat + y.toNat + c.toNat := by
   cases x <;> cases y <;> cases c <;> rfl
 
 theorem trun_add : ∀ (c d : Bool) (a b : List Bool),
@@ -235,7 +236,8 @@ theorem trun_add : ∀ (c d : Bool) (a b : List Bool),
       simp only [step, Option.getD_some, Option.getD_none, List.cons_append, List.nil_append,
         bv_cons] at h1 h2 ⊢
       refine ⟨?_, h2⟩
-      rw [h1]; have := add_bits x false c; simp only [bv_nil] at *; simp only [Bool.toNat_false] at this
+      rw [h1]; have := add_bits x false c
+      simp only [bv_nil] at *; simp only [Bool.toNat_false] at this
       omega
   | c, d, [], y :: b => by
       rw [zipO, trun_cons]
@@ -243,7 +245,8 @@ theorem trun_add : ∀ (c d : Bool) (a b : List Bool),
       simp only [step, Option.getD_some, Option.getD_none, List.cons_append, List.nil_append,
         bv_cons] at h1 h2 ⊢
       refine ⟨?_, h2⟩
-      rw [h1]; have := add_bits false y c; simp only [bv_nil] at *; simp only [Bool.toNat_false] at this
+      rw [h1]; have := add_bits false y c
+      simp only [bv_nil] at *; simp only [Bool.toNat_false] at this
       omega
   | c, d, x :: a, y :: b => by
       rw [zipO, trun_cons]
