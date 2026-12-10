@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/PeakStatistic231.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b52e3e6908b117b74387439843a2d06b705ced3b7a4a4ed13168786170e34b8f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0a6f18fe68fd0b6b19530d0aedb8168b1c50ff2a8ea1b345f2bf107c0ead0d2a"}
-  ]
-}

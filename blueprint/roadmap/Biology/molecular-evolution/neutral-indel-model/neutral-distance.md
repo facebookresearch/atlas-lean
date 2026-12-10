@@ -1,4 +1,4 @@
-# Neutral Distance
+# Number of sites up to and including the first indel
 
 `neutralDistance X ω = intergapLength X 0 ω + 1`: the number of sites from
 site `0` up to and including the first indel. On paths with no indel its value is

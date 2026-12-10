@@ -2,13 +2,14 @@
 
 If the rewards have finite $q$-th moments, so do the returns of every policy.
 
-Let $1 \le q < \infty$, let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with $M_q < \infty$, $\gamma \in [0,1)$ and $\pi$ a stochastic policy. Then the [return distribution](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md) satisfies $\eta_\pi \in \mathscr{P}_q(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ (notation of [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md)): $\int_{\mathbb{R}} |t|^q \, \eta_\pi^{(x,a)}(dt) < \infty$ for every $(x,a)$.
+Let $1 \le q < \infty$, let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with $M_q < \infty$, $\gamma \in [0,1)$ and $\pi$ a stochastic policy. Then the [return distribution](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md) satisfies $\eta_\pi \in \mathscr{P}_q(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ (notation of [finite moments of a return-distribution function](../has-finite-moment.md)): $\int_{\mathbb{R}} |t|^q \, \eta_\pi^{(x,a)}(dt) < \infty$ for every $(x,a)$.
 
 ## Depends on
 
 - [Return distribution of a policy](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md)
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
 - [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Has Finite Moment](../has-finite-moment.md)
 
 ## Proof depends on
 

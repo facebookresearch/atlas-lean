@@ -42,3 +42,11 @@ polylogarithmically many gates in $1/\varepsilon$, and its key step is the appro
 - [Minimum dimension](two-le.md)
 
 - [Diagonal Pair Factor](diagonal-pair-factor.md)
+
+- [Bit Flip](bit-flip.md)
+
+- [Phase](phase.md)
+
+- [Rotation Y](rotation-y.md)
+
+- [Rotation Z](rotation-z.md)

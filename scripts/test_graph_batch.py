@@ -577,7 +577,7 @@ class Describe(unittest.TestCase):
         self.assertNotIn(f"`{folder}/page-0.md`", counted)
         self.assertIn("are counted under that batch instead of each having a line; pages newly left, pages this batch "
                       "releases declarations for and pages whose reason changed keep theirs, and `verify` prints the "
-                      "full lists ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).", counted)
+                      "full lists ([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)).", counted)
         whole = self.describe(links=batch.LinkPlan(left=left, earlier=earlier), full=True)
         self.assertEqual(whole.count(f"(`{folder}/page-"), 500)
         self.assertNotIn("also left;", whole)
@@ -792,7 +792,7 @@ class Describe(unittest.TestCase):
         text = self.describe(plan, many, report(1000))
         self.assertTrue(f"### Placements\n\n1500 modules placed, too many to list here: {pointer}\n" in text)
         self.assertTrue("and those counted here then get their pages only from such a batch ([Graph-sync batches]"
-                        "(docs/BLUEPRINT.md#graph-sync-batches)). A line a page gives the pull requests that name it, the "
+                        "(docs/graph/maintaining.md#graph-sync-batches)). A line a page gives the pull requests that name it, the "
                         "short names of its reason and how many declarations the batch withholds for it, too many to "
                         "name here: "
                         f"{pointer}\n\n- `Algebra/a.md`, #7: several candidates in its topic; 4000 given no page\n"
@@ -821,7 +821,7 @@ class Describe(unittest.TestCase):
                       "articles `autoform audit` allows directly in one (`overfull-container`), or adds to them while "
                       "they are past it already, counted as Autoform counts them. A batch is exactly what `make` writes, "
                       "so an editor regroups each in a graph pull request "
-                      "([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)):\n\n"
+                      "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)):\n\n"
                       "- `Algebra/groups/README.md`: 25 articles, past its limit of 24 (24 before)\n"
                       "- `Algebra/not-yet-classified/README.md`: 99 articles, past its limit of 24 (97 before)\n", text)
         # Too many to describe in full, they give way to a short line each, and then to how many there are.
@@ -830,7 +830,7 @@ class Describe(unittest.TestCase):
         self.assertIn("### Folders past Autoform's size limit\n\nThe batch takes these 900 folders past the number of "
                       "articles `autoform audit` allows directly in one, or adds to them while they are past it already: "
                       "an editor regroups each in a graph pull request "
-                      "([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)). A line a folder gives how many "
+                      "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)). A line a folder gives how many "
                       "articles it holds directly, its limit and how many it held before, too many to say in full here: "
                       f"{pointer}\n\n- `Algebra/folder-0/README.md`: 30, limit 24, 0 before\n", text)
         self.assertIn("- `Algebra/folder-899/README.md`: 30, limit 24, 0 before\n\n", text)
