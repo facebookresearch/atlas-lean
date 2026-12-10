@@ -87,7 +87,8 @@ theorem Population.marginal_pos {s : ℝ} (hs : s ∈ P.signals) : 0 < P.margina
     mul_pos (P.signal_pos s hs x₀ hx₀) (P.density_pos x₀ hx₀)
   have hle : ∫ _ in P.types, P.signalDensity s x₀ * P.density x₀ ≤ P.marginal s :=
     setIntegral_mono_on (integrableOn_const (measure_Icc_lt_top (a := P.typeLower)
-      (b := P.typeUpper)).ne) (hcont.integrableOn_compact (Population.types_compact P)) measurableSet_Icc
+      (b := P.typeUpper)).ne) (hcont.integrableOn_compact (Population.types_compact P))
+      measurableSet_Icc
       fun x hx => hmin hx
   have hvol : 0 < (volume P.types).toReal := by
     simp only [Population.types, Real.volume_Icc]
@@ -156,7 +157,8 @@ theorem Population.mlr_setIntegral {A C : Set ℝ} (hA : MeasurableSet A) (hC : 
   have hint : ∀ x ∈ P.types, ∀ x' ∈ P.types,
       IntegrableOn (fun z : ℝ × ℝ => P.signalDensity z.1 x * P.signalDensity z.2 x') (A ×ˢ C) :=
     fun x hx x' hx' => ((hcont x hx x' hx').integrableOn_compact
-      ((Population.signals_compact P).prod (Population.signals_compact P))).mono_set (prod_mono hAs hCs)
+      ((Population.signals_compact P).prod (Population.signals_compact P))).mono_set
+        (prod_mono hAs hCs)
   have e : ∀ x x', (∫ a in A, P.signalDensity a x) * (∫ c in C, P.signalDensity c x') =
       ∫ z in A ×ˢ C, P.signalDensity z.1 x * P.signalDensity z.2 x' := fun x x' => by
     rw [Measure.volume_eq_prod]
@@ -180,7 +182,8 @@ private def tail (w y : ℝ) : ℝ := ∫ r in Icc w P.signalUpper, P.signalDens
 
 private theorem signalDensity_integrableOn {y : ℝ} (hy : y ∈ P.types) {A : Set ℝ}
     (hA : A ⊆ P.signals) : IntegrableOn (fun r => P.signalDensity r y) A :=
-  ((Population.signalDensity_continuousOn_fst P hy).integrableOn_compact (Population.signals_compact P)).mono_set hA
+  ((Population.signalDensity_continuousOn_fst P hy).integrableOn_compact
+    (Population.signals_compact P)).mono_set hA
 
 private theorem tail_add {w y : ℝ} (hw : w ∈ P.signals) (hy : y ∈ P.types) :
     tail P w y + ∫ r in Ico P.signalLower w, P.signalDensity r y = 1 := by
