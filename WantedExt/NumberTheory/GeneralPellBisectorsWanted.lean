@@ -32,42 +32,11 @@ public import MathlibExt.NumberTheory.GeneralPellBisectorsExistsStrictlyPrimitiv
 public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictPrimitiveExponentLeClassNumber
 public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictlyPrimitivePow
 public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictPrimitivePrimesEqSplitInsertTwo
+public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationIntSolution
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Integer solutions of the bisector equation.** For a natural number $d > 1$ such that
-$x^2 - d y^2 = -1$ has an integer solution, let $(X, Y)$ be its solution in positive integers
-with $Y$ least, and define integers $f^{(d)}_k$ and $g^{(d)}_k$ by
-$f^{(d)}_k + g^{(d)}_k \sqrt{d} = (X + Y \sqrt{d})^k$ for natural numbers $k$. Let $a, b, c$ be
-integers with $|a| \ne |b|$ and
-$$(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1).$$
-Then there is $s \in \{1, -1\}$ such that one of the following holds: there are a square-free
-natural number $d > 1$ for which $x^2 - d y^2 = -1$ has an integer solution and natural numbers
-$m, n > 0$ such that $(a, b, c)$ or $(b, a, c)$ equals
-$$s \left(f^{(d)}_{(2m-1)(2n-1)}, \ f^{(d)}_{(2m-1)(2n+1)}, \
-g^{(d)}_{(2m-1) 2n} / g^{(d)}_{2m-1}\right);$$
-or there is a natural number $n > 0$ such that $(a, b, c)$ or $(b, a, c)$ equals
-$$s \left(f^{(2)}_{2n-1}, \ -f^{(2)}_{2n+1}, \ f^{(2)}_{2n}\right).$$
-
-Here $g^{(d)}_{(2m-1) 2n} / g^{(d)}_{2m-1}$ is the integer quotient; the division is exact.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 3 (`integers-2024-A111-thm-3`). -/
-public theorem_wanted bisector_equation_int_solution (a b c : ℤ) (hab : |a| ≠ |b|)
-    (h : (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)) :
-    ∃ s : ℤ, (s = 1 ∨ s = -1) ∧
-      ((∃ d m n : ℕ, 1 < d ∧ Squarefree d ∧ (∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) ∧ 0 < m ∧
-          0 < n ∧
-          let t : ℤ × ℤ × ℤ := (s * negPellF d ((2 * m - 1) * (2 * n - 1)),
-            s * negPellF d ((2 * m - 1) * (2 * n + 1)),
-            s * (negPellG d ((2 * m - 1) * (2 * n)) / negPellG d (2 * m - 1)))
-          (a, b, c) = t ∨ (b, a, c) = t) ∨
-        ∃ n : ℕ, 0 < n ∧
-          let t : ℤ × ℤ × ℤ := (s * negPellF 2 (2 * n - 1), -(s * negPellF 2 (2 * n + 1)),
-            s * negPellF 2 (2 * n))
-          (a, b, c) = t ∨ (b, a, c) = t)
 
 
 open Classical in

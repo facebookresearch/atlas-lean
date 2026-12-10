@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtUnrestrictedGF.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1a5d5b88eb0b5dd98b315df22efae81aa7ee705092d43b5cc24e89c44c02c55a", "rationale": "Move and prove arndtGF_univ_mul from WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean, preserving its statement and cited docstring. Also: Reuse the shared two-part count and the public positive-part and pair characterizations without unfolding imported definitions. Also: Derive the unrestricted identity from arndtGF_ge_mul at lower bound one, using count congruence on positive parts."}
-  ]
-}
