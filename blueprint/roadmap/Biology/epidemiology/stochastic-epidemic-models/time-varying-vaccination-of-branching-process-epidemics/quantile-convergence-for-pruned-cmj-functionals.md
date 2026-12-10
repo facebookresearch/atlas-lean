@@ -1,0 +1,15 @@
+# Quantile convergence for pruned CMJ functionals
+
+When a sequence of vaccination functions converges uniformly to a limit, do the quantiles of a functional of the vaccinated Crump–Mode–Jagers epidemic that sees the process only up to a fixed time converge to the quantiles for the limit?
+
+Approximate the early stage of an SIR-type epidemic in a large homogeneously mixing population by a Crump–Mode–Jagers (CMJ) branching process $Z = \{Z(t)\}_{t\ge0}$: each infective has an i.i.d. life history $(I,\xi)$, an infectious period $I$ and a point process $\xi$ of contact times, and every contact produces a new infective. Assume, as the source does throughout, that $Z$ is non-explosive. Model a vaccination programme by a function $\alpha : [0,\infty) \to [0,1]$, the immune fraction at time $t$; in the vaccinated process $Z_\alpha$ each birth occurring at time $t$ is deleted independently with probability $\alpha(t)$, together with all its descendants (**pruning**). Write $\alpha \prec \alpha'$ if $\alpha(t) \le \alpha'(t)$ for all $t$.
+
+A nonnegative functional $f$ of the process, with values in $[0,\infty]$, is **monotone with pruning**, $f \in \mathcal P$, if $f(Z^P) \le f(Z)$ whenever $Z^P$ is a pruning of $Z$; examples are the extinction time $T = \inf\{t \ge 0 : Z(t) = 0\}$, the maximum number infected $M = \sup_t Z(t)$, the number $N(t)$ of infections in $(0,t]$, the total outbreak size $N(\infty)$, and indicators such as $\mathbf 1\{T > t\}$. For $t > 0$, let $\mathcal P_t = \{f \in \mathcal P : f(Z) \text{ depends only on } \{Z(s) : s \le t\}\}$ be the class of all functionals that are monotone with pruning and depend only on the path of the process up to time $t$. Let $v^f_\alpha(x) = \mathbb P(f(Z_\alpha) \le x)$ be the distribution function of $f(Z_\alpha)$ and, for $p \in (0,1)$, $x^f_{\alpha,p} = \inf\{x : v^f_\alpha(x) \ge p\}$ its quantile of order $p$, with $x^f_{\alpha,p} = \infty$ if $v^f_\alpha(x) < p$ for all $x$. A sequence $\alpha_n$ of vaccination functions converges to $\alpha$ uniformly on $[0,\infty)$ if $\sup_{s\ge0}|\alpha_n(s)-\alpha(s)| \to 0$.
+
+**Theorem.** Fix $t > 0$ and $f \in \mathcal P_t$. Let $\alpha_n \to \alpha$ uniformly on $[0,\infty)$, i.e. $\sup_{s\ge0}|\alpha_n(s)-\alpha(s)| \to 0$, and $p \in (0,1)$ with $x^f_{\alpha,p} < \infty$; if either $\alpha \prec \alpha_n$ for all $n$ (approximation from above), or $v^f_\alpha$ is continuous and strictly increasing at $x^f_{\alpha,p}$, then $x^f_{\alpha_n,p} \to x^f_{\alpha,p}$.
+
+Without one of these conditions it can fail: for integer-valued $f$ approximated from below the quantile can stay one unit too high.
+
+## Sources
+
+- Frank Ball, Miguel González, Rodrigo Martínez, Maroussia Slavtchova-Bojkova, "Stochastic monotonicity and continuity properties of functions defined on Crump-Mode-Jagers branching processes, with application to vaccination in epidemic modelling", arXiv (2014). Theorem 3.4(b). <https://doi.org/10.48550/arXiv.1410.6020>. Published version: Bernoulli 20(4) (2014), 2076–2101, <https://doi.org/10.3150/13-bej551>; locators above refer to the arXiv version.
