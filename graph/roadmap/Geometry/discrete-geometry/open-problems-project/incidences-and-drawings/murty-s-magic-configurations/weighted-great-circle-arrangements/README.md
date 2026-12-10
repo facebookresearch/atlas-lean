@@ -21,4 +21,7 @@ Point–line duality on the sphere turns a planar point set into an arrangement 
 - [Helping pairs and evil pairs in the blue arrangement](helping-and-evil-pairs.md)
 - [Cells of a real projective line arrangement](real-projective-line-arrangement-cells.md)
 - [Levi's three-triangle bound for a projective line](levi-triangles-on-projective-lines.md)
-- [Final charge transfer in the blue arrangement](blue-arrangement-final-charge-transfer.md)
+- [Bipartite graph of helping and evil pairs](helping-evil-pair-graph.md)
+- [Degree bounds in the helping–evil pair graph](helping-evil-pair-degree-bounds.md)
+- [No path component has two evil endpoints](no-helping-evil-path-with-two-evil-ends.md)
+- [Donor charge suffices for all evil triangles](blue-arrangement-donor-charge-suffices.md)
