@@ -16,5 +16,5 @@ $m$: $[F[X]/(f) : F] = m$.
 
 ## Sources
 
-- J. S. Milne, *Fields and Galois Theory*, course notes, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>: Chapter 1, section "Construction of some extensions", statement 1.25, pp. 16–17.
+- J. S. Milne, *Fields and Galois Theory*, course notes, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>: Chapter 1, section "Construction of some extensions", statement 1.25, p. 17.
 - The Stacks Project Authors, *The Stacks Project*, version ed88ff78 (compiled 14 July 2026), Chapter 9 (Fields), Example 9.7.6 (Degree of a simple algebraic extension), Tag 09G7, <https://stacks.math.columbia.edu/tag/09G7>, which computes the degree for an irreducible polynomial that need not be monic.
