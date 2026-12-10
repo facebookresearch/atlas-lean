@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Languages/CCS/WeakStatic.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "de11ac95f5e1c2772c2cf06c57dd7ad988ebc7592d299667f0cea07a5baef558", "rationale": "Adapted port: ATLAS added the Meta header and an attribution notice (original formalization by Zeina Migeed, ported with permission in #4127), renamed namespace Cslib.CCS.Local.StaticProcess to Cslib.CCS.StaticProcess, renamed fork SilentClosure/WeakStep lemma segments to upstream tauSTr/STr, dropped explicit tau arguments from rooted notions, and renamed weakStep_of_step/weakStep_tau_refl/silentClosure_of_step/rootedWeakStep_of_step to STr.single/STr.refl/tauSTr.of_tr/rootedWeakStep_of_tr; the code is otherwise identical to formal-math at the pin. Also: proof refactor — derive CCS weak bisimulation lifts from simulation lifts (quality pass); no statement or docstring changes.", "upstream_sha256": "b1c48274ec16984712c2cbf30f44b336ac4564eb48d29518149dd0d6d23ac884"}
+  ]
+}
