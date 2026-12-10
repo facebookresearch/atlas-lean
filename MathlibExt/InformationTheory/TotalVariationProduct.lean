@@ -57,19 +57,14 @@ private theorem totalVariationDist_congr {μ μ' ν ν' : Measure X} [IsFiniteMe
   subst h₁ h₂
   rfl
 
-/-- **Total variation does not increase under a measurable map.** For probability measures `μ` and
-`ν` on a measurable space `X` and a measurable map `f : X → Y`,
-
-`TV(f₊μ, f₊ν) ≤ TV(μ, ν)`,
-
-where `f₊μ = μ.map f` is the image measure.
+/-- **Total variation does not increase under a measurable map.**
+Let $\mu,\nu$ be probability measures on a measurable space $X$, let $Y$ be a measurable space,
+and let $f:X\to Y$ be measurable. Writing $f_*$ for pushforward and $d$ for total variation,
+$d(f_*\mu,f_*\nu)\le d(\mu,\nu)$.
 
 Source: A. Sahai and S. Vadhan, *A complete problem for statistical zero knowledge*, J. ACM 50
-(2003) 196–249 (Section 2.3, Fact 2.4: statistical difference does not increase under a
-randomized procedure, applying a function being a special case, stated there for distributions on
-discrete sets); derived here: the form for a measurable map between measurable spaces, from the
-data-processing inequality `totalVariationDist_comp_le_self` for the deterministic kernel of
-`f`. -/
+(2003), §2.3, Fact 2.4 (discrete distributions). The measurable-space version is derived here
+from `totalVariationDist_comp_le_self` for the deterministic kernel of $f$. -/
 theorem totalVariationDist_map_le {f : X → Y} (hf : Measurable f) (μ ν : Measure X)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     totalVariationDist (μ.map f) (ν.map f) ≤ totalVariationDist μ ν := by
@@ -79,12 +74,12 @@ theorem totalVariationDist_map_le {f : X → Y} (hf : Measurable f) (μ ν : Mea
           (Measure.deterministic_comp_eq_map hf).symm
     _ ≤ totalVariationDist μ ν := totalVariationDist_comp_le_self _ μ ν
 
-/-- **Total variation is invariant under a measurable equivalence.** For probability measures `μ`
-and `ν` on a measurable space `X` and a measurable equivalence `e : X ≃ᵐ Y`,
+/-- **Total variation is invariant under a measurable equivalence.**
+Let $e:X\to Y$ be a measurable equivalence of measurable spaces and $\mu,\nu$ probability
+measures on $X$. Writing $e_*$ for pushforward and $d$ for total variation,
+$d(e_*\mu,e_*\nu)=d(\mu,\nu)$.
 
-`TV(e₊μ, e₊ν) = TV(μ, ν)`.
-
-Source: derived here, from `totalVariationDist_map_le` applied to `e` and to its inverse. -/
+Source: derived here by applying `totalVariationDist_map_le` to $e$ and its inverse. -/
 theorem totalVariationDist_map_measurableEquiv (e : X ≃ᵐ Y) (μ ν : Measure X)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     totalVariationDist (μ.map e) (ν.map e) = totalVariationDist μ ν := by
@@ -117,18 +112,14 @@ private theorem totalVariationDist_prod_left_le (ρ : Measure X) (μ ν : Measur
     _ ≤ totalVariationDist (μ.prod ρ) (ν.prod ρ) := totalVariationDist_map_le measurable_swap _ _
     _ ≤ totalVariationDist μ ν := totalVariationDist_prod_right_le μ ν ρ
 
-/-- **Total variation of a product of two measures.** For probability measures `μ₁`, `ν₁` on a
-measurable space `X` and `μ₂`, `ν₂` on a measurable space `Y`,
-
-`TV(μ₁ ⊗ μ₂, ν₁ ⊗ ν₂) ≤ TV(μ₁, ν₁) + TV(μ₂, ν₂)`,
-
-where `μ₁ ⊗ μ₂ = μ₁.prod μ₂` is the product measure on `X × Y`.
+/-- **Total variation of a product of two measures.**
+Let $\mu_1,\nu_1$ be probability measures on a measurable space $X$ and $\mu_2,\nu_2$ on a
+measurable space $Y$. For total variation distance $d$, the product measures satisfy
+$d(\mu_1\otimes\mu_2,\nu_1\otimes\nu_2)\le d(\mu_1,\nu_1)+d(\mu_2,\nu_2)$.
 
 Source: A. Sahai and S. Vadhan, *A complete problem for statistical zero knowledge*, J. ACM 50
-(2003) 196–249 (Section 2.3, Fact 2.3: `‖(X₁, X₂) − (Y₁, Y₂)‖ ≤ ‖X₁ − Y₁‖ + ‖X₂ − Y₂‖` for pairs
-of independent random variables, stated there for distributions on discrete sets); derived here:
-the form for probability measures on measurable spaces, by the triangle inequality through
-`ν₁ ⊗ μ₂` and the data-processing inequality for each factor. -/
+(2003), §2.3, Fact 2.3 (independent pairs on discrete sets). The measurable-space version is
+derived here by the triangle inequality and data processing. -/
 theorem totalVariationDist_prod_le (μ₁ ν₁ : Measure X) (μ₂ ν₂ : Measure Y)
     [IsProbabilityMeasure μ₁] [IsProbabilityMeasure ν₁] [IsProbabilityMeasure μ₂]
     [IsProbabilityMeasure ν₂] :
@@ -170,18 +161,14 @@ private theorem totalVariationDist_pi_fin_le {n : ℕ} {α : Fin n → Type*}
           rw [Fin.sum_univ_succ]
           simp only [Fin.succAbove_zero]
 
-/-- **Total variation of a finite product of measures.** For a finite index type `ι`, measurable
-spaces `α i` and probability measures `μ i`, `ν i` on `α i`,
-
-`TV(⨂ᵢ μ i, ⨂ᵢ ν i) ≤ ∑ᵢ TV(μ i, ν i)`,
-
-where `⨂ᵢ μ i = Measure.pi μ` is the product measure on `∀ i, α i`.
+/-- **Total variation of a finite product of measures.**
+Let $I$ be finite. For each $i\in I$, let $\mu_i,\nu_i$ be probability measures on a
+measurable space $X_i$. For total variation distance $d$, the product measures satisfy
+$d(\bigotimes_i\mu_i,\bigotimes_i\nu_i)\le\sum_i d(\mu_i,\nu_i)$.
 
 Source: A. Sahai and S. Vadhan, *A complete problem for statistical zero knowledge*, J. ACM 50
-(2003) 196–249 (proof of Lemma 3.4: the bound `‖⊗ᵏX − ⊗ᵏY‖ ≤ k‖X − Y‖` "follows immediately from
-Fact 2.3", stated there for distributions on discrete sets); derived here: the form for finite
-families of probability measures on measurable spaces, by induction from
-`totalVariationDist_prod_le`. -/
+(2003), proof of Lemma 3.4 (repeated discrete factors). The finite-family measurable-space
+version is derived here by induction from `totalVariationDist_prod_le`. -/
 theorem totalVariationDist_pi_le {ι : Type*} [Fintype ι] {α : ι → Type*}
     [∀ i, MeasurableSpace (α i)] (μ ν : ∀ i, Measure (α i)) [∀ i, IsProbabilityMeasure (μ i)]
     [∀ i, IsProbabilityMeasure (ν i)] :

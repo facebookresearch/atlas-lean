@@ -135,19 +135,14 @@ private theorem one_sub_two_mul_exp_le_totalVariationDist_pi (μ ν : Measure Ω
     exact le_abs_self _
   linarith
 
-/-- **Direct product lemma for total variation distance.** For probability measures `μ` and `ν` on
-a measurable space, with total variation distance `δ = TV(μ, ν)`, and every `k : ℕ`, the products
-`μ^⊗k` and `ν^⊗k` of `k` copies (`Measure.pi fun _ : Fin k => μ`, the law of `k` independent
-samples) satisfy
-
-`1 - 2 exp(-k δ² / 2) ≤ TV(μ^⊗k, ν^⊗k) ≤ k δ`.
+/-- **Direct product lemma for total variation distance.**
+Let $\mu,\nu$ be probability measures on a measurable space, let $d$ be total variation distance,
+and put $\delta=d(\mu,\nu)$. For each natural number $k$, the laws of $k$ independent samples
+satisfy $1-2\exp(-k\delta^2/2)\le d(\mu^{\otimes k},\nu^{\otimes k})\le k\delta$.
 
 Source: A. Sahai and S. Vadhan, *A complete problem for statistical zero knowledge*, J. ACM 50
-(2003) 196–249 (Lemma 3.4, Direct Product Lemma: for distributions `X` and `Y` with
-`‖X − Y‖ = ε`, `kε ≥ ‖⊗ᵏX − ⊗ᵏY‖ ≥ 1 − 2 exp(−kε²/2)` for all `k`, stated there for
-distributions on a discrete set); derived here: the form for probability measures on an arbitrary
-measurable space. The proof follows theirs, with a Hahn set as their set `S` and Hoeffding's
-inequality as their Chernoff bound. -/
+(2003), Lemma 3.4, pp. 209–210 (discrete distributions). The measurable-space version is derived
+here using a Hahn set and Hoeffding's inequality. -/
 theorem direct_product_lemma (μ ν : Measure Ω) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (k : ℕ) :
     1 - 2 * exp (-(k * totalVariationDist μ ν ^ 2) / 2) ≤
