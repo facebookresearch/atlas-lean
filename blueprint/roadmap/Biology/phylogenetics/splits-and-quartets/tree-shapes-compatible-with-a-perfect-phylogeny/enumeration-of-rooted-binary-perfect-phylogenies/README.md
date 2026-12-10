@@ -1,4 +1,15 @@
 # Enumeration of rooted binary perfect phylogenies
 
-- [Generating function and asymptotic count of rooted binary perfect phylogenies](generating-function-and-asymptotics-of-rooted-binary-perfect-phylogenies.md)
-- [Counts of rooted binary perfect phylogenies with fixed leaf number or tree shape](counts-of-perfect-phylogenies-with-fixed-leaf-number-or-shape.md)
+- [Recursion for rooted binary perfect phylogenies](recursion-for-rooted-binary-perfect-phylogenies.md)
+- [Binary perfect phylogeny generating function](binary-perfect-phylogeny-generating-function.md)
+- [Radius bounds for the perfect phylogeny series](radius-bounds-for-the-perfect-phylogeny-series.md)
+- [Asymptotic count of binary perfect phylogenies](asymptotic-count-of-binary-perfect-phylogenies.md)
+- [Asymptotic count of binary unlabeled trees](asymptotic-count-of-binary-unlabeled-trees.md)
+- [Leaf-number recursion for perfect phylogenies](leaf-number-recursion-for-perfect-phylogenies.md)
+- [Count of perfect phylogenies with two leaves](count-of-perfect-phylogenies-with-two-leaves.md)
+- [Count of perfect phylogenies with three leaves](count-of-perfect-phylogenies-with-three-leaves.md)
+- [Count of perfect phylogenies with four leaves](count-of-perfect-phylogenies-with-four-leaves.md)
+- [Generating functions for fixed leaf number](generating-functions-for-fixed-leaf-number.md)
+- [Fixed-shape recursion for perfect phylogenies](fixed-shape-recursion-for-perfect-phylogenies.md)
+- [Caterpillar recursion for perfect phylogenies](caterpillar-recursion-for-perfect-phylogenies.md)
+- [Generating function for caterpillar phylogenies](generating-function-for-caterpillar-phylogenies.md)
