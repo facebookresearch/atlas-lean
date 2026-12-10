@@ -1,6 +1,6 @@
 # Orientations of manifolds
 
-Orientations of smooth manifolds, the outward-first orientation they induce on a smooth boundary, and real differential forms up to a smooth boundary, with their traces on it.
+Orientations of smooth manifolds and the outward-first orientation they induce on a smooth boundary.
 
 - [Basis Sign](basis-sign.md)
 - [Inward Differential](inward-differential.md)

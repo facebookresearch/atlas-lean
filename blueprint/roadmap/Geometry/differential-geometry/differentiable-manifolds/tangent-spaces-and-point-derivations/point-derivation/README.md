@@ -11,7 +11,6 @@ A smooth map $f:M\to M'$ pushes point derivations forward: $v$ at $x$ goes to $g
 ## Statements
 
 - [Point derivation at a point](point-derivation-at-a-point.md) — the definition.
-- [Differential of a smooth map on point derivations](differential-on-point-derivations.md) — how smooth maps push point derivations forward.
 
 ## Sources
 

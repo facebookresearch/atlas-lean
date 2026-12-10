@@ -6,13 +6,11 @@ Let $\mathbb{k}$ be a nontrivially normed field, $E$ a normed space over $\mathb
 
 A Lie group is a group on which one can do calculus: the group operations are smooth maps. Classical examples are $\mathbb{R}^n$ under addition, the circle of unit complex numbers, and the matrix groups such as $GL_n(\mathbb{R})$, $SO(n)$ and $SL_n(\mathbb{C})$. Because the definition allows any nontrivially normed field, any normed space and models with corners, it also covers complex and $p$-adic Lie groups and infinite-dimensional ones, such as the group of invertible elements of a complete normed algebra.
 
-Smoothness of the operations is strong. Translations $h\mapsto gh$ are diffeomorphisms, so the group looks the same near every point, and much of its structure is governed by what happens near the identity: this is what the Lie algebra captures. The statements listed below record that inversion is smooth (the defining axiom, restated as a theorem), and derive that a Lie group is in particular a topological group and that products of Lie groups are Lie groups.
+Smoothness of the operations is strong. Translations $h\mapsto gh$ are diffeomorphisms, so the group looks the same near every point, and much of its structure is governed by what happens near the identity: this is what the Lie algebra captures. The statements listed below derive that a Lie group is in particular a topological group and that products of Lie groups are Lie groups.
 
 ## Statements
 
 - [Lie group](lie-group.md) — the main definition: a group whose operations are $C^n$ maps.
-- [Additive Lie group](additive-lie-group.md) — the same notion written additively.
-- [Inversion in a Lie group is smooth](inversion-in-a-lie-group-is-smooth.md) — the smoothness of inversion, as a statement in its own right.
 - [A Lie group is a topological group](a-lie-group-is-a-topological-group.md) — the underlying topological structure.
 - [Product of two Lie groups](product-of-two-lie-groups.md) — products stay in the class.
 
