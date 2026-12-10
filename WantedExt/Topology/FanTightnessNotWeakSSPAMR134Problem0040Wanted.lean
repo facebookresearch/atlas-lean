@@ -15,11 +15,11 @@ countable fan tightness of `C_p(X)` imply the weak sequence selection property?
 
 This module re-exports the proved statement, and any definitions that moved with it, from
 `MathlibExt.Topology.FanTightnessNotWeakSSPAMR134Problem0040`, along with its other imports
-`Batteries.Util.ProofWanted` and `WantedExt.Topology.SelectionPrinciplesShared`.
+`Batteries.Util.ProofWanted` and `MathlibExt.Topology.SelectionPrinciplesShared`.
 -/
 
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Topology.SelectionPrinciplesShared
+public import MathlibExt.Topology.SelectionPrinciplesShared
 public import MathlibExt.Topology.FanTightnessNotWeakSSPAMR134Problem0040

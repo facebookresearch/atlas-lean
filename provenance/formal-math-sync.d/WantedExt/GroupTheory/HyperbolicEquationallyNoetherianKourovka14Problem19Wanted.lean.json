@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/HyperbolicEquationallyNoetherianKourovka14Problem19Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ee6c220797ec9e4b9dacfc10c43bca371cae1bed56b9a2b2819a35e17e57ff9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "85d0df197ccc4168923e8c630e64f354d47dc8f11fbff7e13bf63a59b7683f4f"}
-  ]
-}

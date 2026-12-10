@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/NilpotentHirschLengthAbelianRankKourovka8Problem76Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f00e1dcf56f1b0bf6515804355c63b8eff4229021c42e0382754523edb9817a7", "rationale": "Docstrings restated to claim only what the Lean definitions and statements say (#10070); the Lean statements are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "62fa86ef406174a45646522de7f072b4f475d478a5547af491a06b02a02b5378"}
-  ]
-}
