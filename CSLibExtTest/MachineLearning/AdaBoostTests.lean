@@ -167,6 +167,19 @@ example (y : Fin 3 → Bool) (h : Fin 3 → Bool) :
           (fun _ => 1 / 3) (fun j => if h j = y j then 1 else 0)) :=
   reweight_eq_hedge_update y (fun _ => by norm_num) (by norm_num) h
 
+-- with zero rounds the stopped vote is the quotient `0 / 0 = 0`
+example {m : ℕ} (y : Fin m → Bool) (wl : (Fin m → ℝ) → Fin m → Bool) (i : Fin m) :
+    stoppedScore y wl 0 i = 0 := by
+  simp [stoppedScore]
+
+-- so with zero rounds every margin is `0 ≤ ρ` and the margin error is `1`
+example {m : ℕ} (hm : 0 < m) (y : Fin m → Bool) (wl : (Fin m → ℝ) → Fin m → Bool) (ρ : ℝ)
+    (hρ : 0 ≤ ρ) : stoppedMarginErr y wl ρ 0 = 1 := by
+  have h0 : ∀ i, stoppedScore y wl 0 i = 0 := fun i => by simp [stoppedScore]
+  simp only [stoppedMarginErr, h0, mul_zero, hρ, ite_true, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul, mul_one]
+  exact div_self (by exact_mod_cast hm.ne')
+
 #print axioms reweight_eq_hedge_update
 #print axioms trainErr_le_exp_sum_sq
 #print axioms expLoss_score_succ_le

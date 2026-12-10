@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import CSLibExt.MachineLearning.Hedge
 public import CSLibExt.MachineLearning.Perceptron
+public import Mathlib.Data.Nat.Find
 import Mathlib.Algebra.BigOperators.Field
 
 /-!
@@ -549,6 +550,23 @@ theorem marginErr_le (hm : 0 < m) (θ : ℝ) (T : ℕ)
         rw [show zee y wl t = 2 * sqrt (eps y wl t * (1 - eps y wl t)) from
           normalizer_eq y (sum_dist hm t) _ h0 h1]
         exact exp_mul_alpha_mul_two_sqrt θ h0 h1
+
+/-- The normalized AdaBoost vote, selecting the first zero-error hypothesis if one occurs
+before `T`. With zero rounds the quotient is `0 / 0 = 0`. -/
+noncomputable def stoppedScore {m : ℕ} (y : Fin m → Bool)
+    (wl : (Fin m → ℝ) → Fin m → Bool) (T : ℕ) (i : Fin m) : ℝ := by
+  classical
+  exact if h : ∃ t < T, eps y wl t = 0 then
+    sign (hyp y wl (Nat.find h) i)
+  else
+    score y wl T i / ∑ t ∈ Finset.range T, alpha (eps y wl t)
+
+/-- The fraction of training margins at most `ρ`, with the perfect-hypothesis stopping
+convention implemented by `stoppedScore`. A zero margin counts as a training error. -/
+noncomputable def stoppedMarginErr {m : ℕ} (y : Fin m → Bool)
+    (wl : (Fin m → ℝ) → Fin m → Bool) (ρ : ℝ) (T : ℕ) : ℝ := by
+  classical
+  exact (∑ i, if sign (y i) * stoppedScore y wl T i ≤ ρ then (1 : ℝ) else 0) / m
 
 /-! ## AdaBoost runs Hedge on the training points -/
 

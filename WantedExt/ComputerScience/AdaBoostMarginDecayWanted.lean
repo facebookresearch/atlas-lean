@@ -10,28 +10,10 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.MachineLearning.AdaBoost
-public import Mathlib.Data.Nat.Find
 
 namespace Cslib.MachineLearning.AdaBoost
 
 open Cslib.MachineLearning.Perceptron (sign)
-
-/-- The normalized AdaBoost vote, selecting the first zero-error hypothesis if one occurs
-before `T`. With zero rounds the quotient is `0 / 0 = 0`. -/
-public noncomputable def stoppedScore {m : ℕ} (y : Fin m → Bool)
-    (wl : (Fin m → ℝ) → Fin m → Bool) (T : ℕ) (i : Fin m) : ℝ := by
-  classical
-  exact if h : ∃ t < T, eps y wl t = 0 then
-    sign (hyp y wl (Nat.find h) i)
-  else
-    score y wl T i / ∑ t ∈ Finset.range T, alpha (eps y wl t)
-
-/-- The fraction of training margins at most `ρ`, with the perfect-hypothesis stopping
-convention implemented by `stoppedScore`. A zero margin counts as a training error. -/
-public noncomputable def stoppedMarginErr {m : ℕ} (y : Fin m → Bool)
-    (wl : (Fin m → ℝ) → Fin m → Bool) (ρ : ℝ) (T : ℕ) : ℝ := by
-  classical
-  exact (∑ i, if sign (y i) * stoppedScore y wl T i ≤ ρ then (1 : ℝ) else 0) / m
 
 /-- **Exponential decay of AdaBoost's empirical margin distribution.** On a nonempty sample
 with Boolean labels interpreted as `±1`, a deterministic learner with edge `γ ∈ (0, 1/2)`
@@ -47,9 +29,13 @@ perfect round, and imposes no condition on rounds after stopping. The stronger g
 `WeakLearner` assumption is therefore unnecessary. The nonperfect case refines the product
 estimate `marginErr_le`.
 
+The source does not prove the clauses about a round with zero weighted error or about `T = 0`:
+they follow from the conventions of `stoppedScore`.
+
 Sources: Schapire, Freund, Bartlett and Lee, *Boosting the Margin: A New Explanation for the
-Effectiveness of Voting Methods*, Annals of Statistics 26 (1998); Mohri, Rostamizadeh and
-Talwalkar, *Foundations of Machine Learning*, second edition (2018), Theorem 7.7 and (7.18). -/
+Effectiveness of Voting Methods*, Annals of Statistics 26(5) (1998), 1651–1686, Theorem 5 and the
+bound that follows it for `ε_t ≤ 1/2 - γ`; Mohri, Rostamizadeh and Talwalkar, *Foundations of
+Machine Learning*, second edition (2018), Theorem 7.7 and (7.18). -/
 public theorem_wanted margin_decay {m : ℕ} (hm : 0 < m) (y : Fin m → Bool)
     (wl : (Fin m → ℝ) → Fin m → Bool) (γ : ℝ) (hγ0 : 0 < γ) (hγhalf : γ < 1 / 2)
     (T : ℕ)

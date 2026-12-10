@@ -48844,7 +48844,7 @@
 "Cslib.MachineLearning.AdaBoost.hyp": "55a335f9d1f73389",
 "Cslib.MachineLearning.AdaBoost.marginErr": "932a305456a290b9",
 "Cslib.MachineLearning.AdaBoost.marginErr_le": "f0ffff4eb6a3630b",
-"Cslib.MachineLearning.AdaBoost.margin_decay": "0785315d539891c9",
+"Cslib.MachineLearning.AdaBoost.margin_decay": "0c1193eb4daa7cc8",
 "Cslib.MachineLearning.AdaBoost.normalizer": "3d198922f0eea922",
 "Cslib.MachineLearning.AdaBoost.normalizer_eq": "f8604bc8d6797af7",
 "Cslib.MachineLearning.AdaBoost.reweight": "4631ce31dbd5d294",
