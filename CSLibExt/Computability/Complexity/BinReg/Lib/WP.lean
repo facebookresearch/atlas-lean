@@ -157,13 +157,13 @@ variable {R : ℕ} {body : Stmt R} {σ : Regs R}
 
 /-- **Counting-loop rule.** Let `rep a σ` say that the register file `σ` represents the abstract
 state `a`, insensitive to the counter `k`, and let `body` implement the step `F` without
-touching `k`, `z` or `o`. Then the loop started with `n` in `k` represents `F^[n] a` at the end,
-within `(n + 1) * (Tb + 2)` steps. -/
-theorem forLoop {α : Type*} {z o k : Fin R} (hzk : z ≠ k) (hok : o ≠ k)
+touching `k`, `z` or `o` in the `i`-th round for every `i < n`. Then the loop started with `n`
+in `k` represents `F^[n] a` at the end, within `(n + 1) * (Tb + 2)` steps. -/
+theorem forLoopI {α : Type*} {z o k : Fin R} (hzk : z ≠ k) (hok : o ≠ k)
     (rep : α → Regs R → Prop) (F : α → α) (Tb n : ℕ) {a : α}
     (hrep : ∀ a σ v, rep a σ → rep a (update σ k v))
-    (hbody : ∀ a σ, rep a σ → σ z = 0 → σ o = 1 → 0 < σ k →
-      WP body σ Tb fun σ' => rep (F a) σ' ∧ σ' k = σ k ∧ σ' z = 0 ∧ σ' o = 1)
+    (hbody : ∀ i < n, ∀ σ, rep (F^[i] a) σ → σ z = 0 → σ o = 1 → 0 < σ k →
+      WP body σ Tb fun σ' => rep (F (F^[i] a)) σ' ∧ σ' k = σ k ∧ σ' z = 0 ∧ σ' o = 1)
     (h0 : rep a σ) (hk : σ k = n) (hz : σ z = 0) (ho : σ o = 1) :
     WP (BinReg.forLoop z o k body) σ ((n + 1) * (Tb + 2))
       fun σ' => rep (F^[n] a) σ' ∧ σ' k = 0 ∧ σ' z = 0 ∧ σ' o = 1 := by
@@ -171,7 +171,7 @@ theorem forLoop {α : Type*} {z o k : Fin R} (hzk : z ≠ k) (hok : o ≠ k)
     (fun σ => σ k ≤ n ∧ rep (F^[n - σ k] a) σ ∧ σ z = 0 ∧ σ o = 1) (fun σ => σ k) n (Tb + 1)
     (fun σ ⟨hle, hr, hz, ho⟩ hc => by
       have hpos : 0 < σ k := by simpa [Cond.eval, hz] using hc
-      refine WP.seq (hbody _ σ hr hz ho hpos) fun σ₁ ⟨hr₁, hk₁, hz₁, ho₁⟩ => ?_
+      refine WP.seq (hbody _ (by omega) σ hr hz ho hpos) fun σ₁ ⟨hr₁, hk₁, hz₁, ho₁⟩ => ?_
       refine WP.sub k k o ?_
       have : n - (σ k - 1) = (n - σ k) + 1 := by omega
       refine ⟨⟨by simp; omega, ?_, by simp [update_of_ne hzk, hz₁],
@@ -182,6 +182,31 @@ theorem forLoop {α : Type*} {z o k : Fin R} (hzk : z ≠ k) (hok : o ≠ k)
   refine key.mono (by nlinarith) fun σ' ⟨⟨hle, hr, hz', ho'⟩, hc⟩ => ?_
   have h0' : σ' k = 0 := by simpa [Cond.eval, hz'] using hc
   exact ⟨by simpa [h0'] using hr, h0', hz', ho'⟩
+
+/-- **Counting-loop rule, uniform body.** `forLoopI` for a body that implements `F` on every
+abstract state. -/
+theorem forLoop {α : Type*} {z o k : Fin R} (hzk : z ≠ k) (hok : o ≠ k)
+    (rep : α → Regs R → Prop) (F : α → α) (Tb n : ℕ) {a : α}
+    (hrep : ∀ a σ v, rep a σ → rep a (update σ k v))
+    (hbody : ∀ a σ, rep a σ → σ z = 0 → σ o = 1 → 0 < σ k →
+      WP body σ Tb fun σ' => rep (F a) σ' ∧ σ' k = σ k ∧ σ' z = 0 ∧ σ' o = 1)
+    (h0 : rep a σ) (hk : σ k = n) (hz : σ z = 0) (ho : σ o = 1) :
+    WP (BinReg.forLoop z o k body) σ ((n + 1) * (Tb + 2))
+      fun σ' => rep (F^[n] a) σ' ∧ σ' k = 0 ∧ σ' z = 0 ∧ σ' o = 1 :=
+  forLoopI hzk hok rep F Tb n hrep (fun i _ σ => hbody _ σ) h0 hk hz ho
+
+/-- **Counting-loop rule, with a bound and a consequence.** `forLoop` with the iteration count
+bounded by `N` in the budget and a weakening of the postcondition. -/
+theorem forLoop' {α : Type*} {z o k : Fin R} (hzk : z ≠ k) (hok : o ≠ k)
+    (rep : α → Regs R → Prop) (F : α → α) (Tb N : ℕ) {a : α} {Q : Regs R → Prop}
+    (hrep : ∀ a σ v, rep a σ → rep a (update σ k v))
+    (hbody : ∀ i < σ k, ∀ τ, rep (F^[i] a) τ → τ z = 0 → τ o = 1 → 0 < τ k →
+      WP body τ Tb fun σ' => rep (F (F^[i] a)) σ' ∧ σ' k = τ k ∧ σ' z = 0 ∧ σ' o = 1)
+    (h0 : rep a σ) (hz : σ z = 0) (ho : σ o = 1) (hN : σ k ≤ N)
+    (hQ : ∀ σ', rep (F^[σ k] a) σ' → σ' z = 0 → σ' o = 1 → Q σ') :
+    WP (BinReg.forLoop z o k body) σ ((N + 1) * (Tb + 2)) Q :=
+  (forLoopI hzk hok rep F Tb (σ k) hrep hbody h0 rfl hz ho).mono
+    (Nat.mul_le_mul_right _ (by omega)) fun σ' h => hQ σ' h.1 h.2.2.1 h.2.2.2
 
 end WP
 

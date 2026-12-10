@@ -76,10 +76,49 @@ theorem upd {L : ℕ} {σ τ : Rg} (h : Frame L σ τ) (i : Fin 128) (v : ℕ)
     (hi : L ≤ i.val := by decide) : Frame L σ (Function.update τ i v) :=
   h.trans (Frame.update i hi v)
 
+/-- **Composing a frame with a wider one.** -/
+theorem trans_mono {L L' : ℕ} {σ τ τ' : Rg} (h : Frame L σ τ) (h' : Frame L' τ τ')
+    (hL : L ≤ L') : Frame L σ τ' :=
+  h.trans (h'.mono hL)
+
 theorem consts {L : ℕ} {σ σ' : Rg} (h : Frame L σ σ') (hL : 2 ≤ L) (hc : Consts σ) :
     Consts σ' := ⟨(h 0 (by simp; omega)).trans hc.1, (h 1 (by simp; omega)).trans hc.2⟩
 
 end Frame
+
+/-- **Updates above a frame.** -/
+@[simp] theorem frame_update_right_iff {L : ℕ} {σ τ : Rg} {i : Fin 128} {v : ℕ}
+    (hi : L ≤ i.val) : Frame L σ (Function.update τ i v) ↔ Frame L σ τ := by
+  constructor
+  · intro h j hj
+    rw [← h j hj, Function.update_of_ne]
+    intro hh
+    subst hh
+    omega
+  · intro h
+    exact h.trans (Frame.update i hi v)
+
+@[simp] theorem frame_self {L : ℕ} {σ : Rg} : Frame L σ σ := Frame.refl L σ
+
+/-- **Updates above the constants.** -/
+@[simp] theorem consts_update_iff {σ : Rg} {i : Fin 128} {v : ℕ} (hi : 2 ≤ i.val) :
+    Consts (Function.update σ i v) ↔ Consts σ := by
+  unfold Consts
+  rw [Function.update_of_ne, Function.update_of_ne] <;>
+  · intro hh
+    subst hh
+    simp at hi
+
+/-- **Register-file normalization.** Read registers through updates at literal indices and
+merge repeated updates of one register. -/
+macro "norm_regs" : tactic =>
+  `(tactic| try simp only [Function.update_self, ne_eq, Fin.reduceEq, not_false_eq_true,
+    Function.update_of_ne, Function.update_idem])
+
+/-- **Register-file normalization in a hypothesis.** -/
+macro "norm_regs" " at " h:ident : tactic =>
+  `(tactic| try simp only [Function.update_self, ne_eq, Fin.reduceEq, not_false_eq_true,
+    Function.update_of_ne, Function.update_idem] at $h:ident)
 
 /-- **Halving shortens.** -/
 theorem size_div_two_lt {b : ℕ} (hb : 0 < b) : Nat.size (b / 2) < Nat.size b := by
