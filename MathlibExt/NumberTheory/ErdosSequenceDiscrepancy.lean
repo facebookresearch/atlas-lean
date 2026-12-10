@@ -15,7 +15,8 @@ import Mathlib.MeasureTheory.Measure.Real
 /-!
 # Erdős Problem 992: discrepancy of fractional parts of `α * xₙ`
 
-Source record `EP-992`.
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-992`),
+CC BY 4.0.
 
 The theorem `conjecture_refuted` gives a negative answer by concatenating arithmetic progressions.
 For almost every multiplier, infinitely many of these blocks fall entirely in the lower half of the

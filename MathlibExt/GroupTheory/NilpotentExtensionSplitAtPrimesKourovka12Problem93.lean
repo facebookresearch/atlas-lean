@@ -28,7 +28,8 @@ basis and three times the standard basis admit commuting lifts, but the basis it
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.93 (P.
-Hilton). UnsolvedMath record UM-00700910 (`KOU-12.93`), dataset ulamai/UnsolvedMath v1.8.0.
+Hilton). UnsolvedMath record UM-00700910 (`KOU-12.93`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Reading: 'splits at every prime' is read as in Hilton's localization theory and in Lorensen's paper:
 for every prime `p` the `p`-localized extension `N_p ↣ G_p ↠ Q_p` splits. The `p`-localization of a

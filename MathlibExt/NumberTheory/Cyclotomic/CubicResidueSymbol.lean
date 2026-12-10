@@ -32,6 +32,23 @@ public abbrev omega {zeta : K} (hZeta : IsPrimitiveRoot zeta 3) :
   hZeta.toInteger
 
 omit [IsCyclotomicExtension {3} ℚ K] in
+public lemma omegaQuotient_isPrimitiveRoot
+    {zeta : K}
+    (hZeta : IsPrimitiveRoot zeta 3)
+    (P : Ideal (NumberField.RingOfIntegers K))
+    (hPprime : P.IsPrime)
+    (hPbot : P ≠ ⊥)
+    (hNormCoprime : Nat.Coprime (Ideal.absNorm P) 3) :
+    IsPrimitiveRoot (Ideal.Quotient.mk P (omega (K := K) hZeta)) 3 := by
+  have hNeBot : P ≠ ⊥ := hPbot
+  have hAbsNeOne : Ideal.absNorm P ≠ 1 := by
+    intro h
+    have hTop : P = ⊤ := (Ideal.absNorm_eq_one_iff (I := P)).mp h
+    exact hPprime.ne_top hTop
+  have _ : P ≠ ⊥ := hNeBot
+  exact hZeta.toInteger_isPrimitiveRoot.idealQuotient_mk hAbsNeOne hNormCoprime
+
+omit [IsCyclotomicExtension {3} ℚ K] in
 public lemma exists_cubic_root_eq_pow
     {zeta : K} [IsCyclotomicExtension {3} ℚ K]
     (hZeta : IsPrimitiveRoot zeta 3)
@@ -54,14 +71,7 @@ public lemma exists_cubic_root_eq_pow
     Ring.HasFiniteQuotients.finiteQuotient (NeZero.ne P)
   let _ : Fintype (NumberField.RingOfIntegers K ⧸ P) :=
     Fintype.ofFinite _
-  have hAbsNeOne : Ideal.absNorm P ≠ 1 := by
-    intro h
-    have hTop : P = ⊤ := (Ideal.absNorm_eq_one_iff (I := P)).mp h
-    exact hPprime.ne_top hTop
-  have hCoprime : Nat.Coprime (Ideal.absNorm P) 3 := hNormCoprime
-  have hPrim : IsPrimitiveRoot
-      (Ideal.Quotient.mk P (omega (K := K) hZeta)) 3 :=
-    hZeta.toInteger_isPrimitiveRoot.idealQuotient_mk hAbsNeOne hCoprime
+  have hPrim := omegaQuotient_isPrimitiveRoot hZeta P hPprime hPbot hNormCoprime
   have hCardEq :
       Fintype.card (NumberField.RingOfIntegers K ⧸ P) =
         Ideal.absNorm P := by
@@ -70,15 +80,8 @@ public lemma exists_cubic_root_eq_pow
           Fintype.card_eq_nat_card
       _ = Submodule.cardQuot P := (Submodule.cardQuot_apply (S := P)).symm
       _ = Ideal.absNorm P := (Ideal.absNorm_apply (I := P)).symm
-  have hMkOmegaNeZero : Ideal.Quotient.mk P (omega hZeta) ≠ 0 := by
-    intro hEq
-    have hMem : (omega hZeta) ∈ P :=
-      (Ideal.Quotient.eq_zero_iff_mem).mp hEq
-    have hpow1 : (Ideal.Quotient.mk P (omega hZeta)) ^ 3 = 1 :=
-      hPrim.pow_eq_one
-    have : (0 : NumberField.RingOfIntegers K ⧸ P) ^ (3 : ℕ) = 1 := by
-      rw [← hEq, hpow1]
-    simp at this
+  have hMkOmegaNeZero : Ideal.Quotient.mk P (omega hZeta) ≠ 0 :=
+    hPrim.ne_zero three_ne_zero
   have hMkANeZero : Ideal.Quotient.mk P a ≠ 0 := by
     intro hEq
     rw [Ideal.Quotient.eq_zero_iff_mem] at hEq
@@ -199,23 +202,6 @@ public lemma primeIdealValidCubicSymbol_spec
 -- Characterization: primitive-root distinctness and uniqueness.
 
 omit [IsCyclotomicExtension {3} ℚ K] in
-public lemma omegaQuotient_isPrimitiveRoot
-    {zeta : K}
-    (hZeta : IsPrimitiveRoot zeta 3)
-    (P : Ideal (NumberField.RingOfIntegers K))
-    (hPprime : P.IsPrime)
-    (hPbot : P ≠ ⊥)
-    (hNormCoprime : Nat.Coprime (Ideal.absNorm P) 3) :
-    IsPrimitiveRoot (Ideal.Quotient.mk P (omega (K := K) hZeta)) 3 := by
-  have hNeBot : P ≠ ⊥ := hPbot
-  have hAbsNeOne : Ideal.absNorm P ≠ 1 := by
-    intro h
-    have hTop : P = ⊤ := (Ideal.absNorm_eq_one_iff (I := P)).mp h
-    exact hPprime.ne_top hTop
-  have _ : P ≠ ⊥ := hNeBot
-  exact hZeta.toInteger_isPrimitiveRoot.idealQuotient_mk hAbsNeOne hNormCoprime
-
-omit [IsCyclotomicExtension {3} ℚ K] in
 public lemma mk_one_ne_mk_omega
     {zeta : K}
     (hZeta : IsPrimitiveRoot zeta 3)
@@ -267,13 +253,8 @@ public lemma mk_omega_ne_mk_omega_sq
   have hPrim :=
     omegaQuotient_isPrimitiveRoot (K := K) hZeta P hPprime hPbot hNormCoprime
   have hMkNeZero :
-      Ideal.Quotient.mk P (omega (K := K) hZeta) ≠ 0 := by
-    intro hZero
-    have hpow : (Ideal.Quotient.mk P (omega (K := K) hZeta)) ^ 3 = 1 :=
-      hPrim.pow_eq_one
-    have : (0 : NumberField.RingOfIntegers K ⧸ P) ^ (3 : ℕ) = 1 := by
-      rw [← hZero, hpow]
-    simp at this
+      Ideal.Quotient.mk P (omega (K := K) hZeta) ≠ 0 :=
+    hPrim.ne_zero three_ne_zero
   have hPowEq :
       Ideal.Quotient.mk P (omega (K := K) hZeta) =
         Ideal.Quotient.mk P (omega (K := K) hZeta) ^ 2 := by

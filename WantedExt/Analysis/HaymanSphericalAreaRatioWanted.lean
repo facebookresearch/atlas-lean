@@ -31,7 +31,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 namespace MathlibExt.Analysis.HaymanSphericalAreaRatioWanted
 
-/-! Source record `AMR-022-1016`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-1016`), CC BY 4.0. -/
 
 /-- **Root count.** For $f\colon \mathbb{C} \to \mathbb{C}$, $a \in \mathbb{C}$ and real $r$, the
 root count of $f$ at $a$ in radius $r$ is the number of roots of $f(z) = a$ in the open disk

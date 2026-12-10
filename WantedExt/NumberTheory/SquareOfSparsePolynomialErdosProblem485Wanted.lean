@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.SquareOfSparsePolynomialErdosProblem485Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #485, https://www.erdosproblems.com/485 (status
-PROVED). UnsolvedMath record UM-30006895 (`EP-485`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006895 (`EP-485`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `f` is not defined: `f(k) → ∞` is unfolded as "for every `M` there is `K` such that every `P` with
 at least `K` nonzero terms has `P ^ 2` with at least `M` nonzero terms", which is equivalent.

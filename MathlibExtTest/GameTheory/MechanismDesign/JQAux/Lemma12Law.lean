@@ -10,6 +10,7 @@ module
 
 import MathlibExt.GameTheory.MechanismDesign.JQAux.Lemma12Law
 import MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
+import MathlibExt.GameTheory.MechanismDesign.ValueLawRevenueCurve
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -97,54 +98,27 @@ private lemma sellQuantile_affine (hb : 0 ≤ b) (v : ℝ) :
         exact ⟨⟨hq0, hq1⟩, by linarith⟩
     rw [sellQuantile, hs, csSup_Icc (div_nonneg hb hvm.le)]
 
-private lemma acceptProb_affine (hb : 0 ≤ b) (v : ℝ) :
-    acceptProb (valueLaw fun q => b + m * q) v = if v ≤ b + m then 1 else b / (v - m) := by
-  rw [acceptProb, valueLaw_real_Ici affine_concave affine_cont (by simpa using hb),
-    sellQuantile_affine hb]
-
 private lemma real_Iio_affine (hb : 0 ≤ b) (v : ℝ) :
     (valueLaw fun q => b + m * q).real (Iio v) = 1 - if v ≤ b + m then 1 else b / (v - m) := by
   rw [valueLaw_real_Iio affine_concave affine_cont (by simpa using hb), sellQuantile_affine hb]
 
 private lemma support_affine (hb : 0 ≤ b) (hbm : 0 ≤ b + m) :
-    (valueLaw fun q => b + m * q) (Iio 0) = 0 := by
-  have h := real_Iio_affine (m := m) hb 0
-  simp only [hbm, ↓reduceIte, sub_self] at h
-  rwa [measureReal_def, ENNReal.toReal_eq_zero_iff, or_iff_left (measure_ne_top _ _)] at h
+    (valueLaw fun q => b + m * q) (Iio 0) = 0 :=
+  valueLaw_Iio_zero affine_concave affine_cont (by simpa using hb) (by simpa using hbm)
 
 private lemma quantilePrice_affine (hb : 0 ≤ b) {q : ℝ}
     (hq : q ∈ Ioc (0 : ℝ) 1) : quantilePrice (valueLaw fun q => b + m * q) q = m + b / q := by
-  have hq0 := hq.1
-  have hbq : b ≤ b / q := by rw [le_div_iff₀ hq0]; nlinarith [hq.2]
-  have hs : {v | q ≤ acceptProb (valueLaw fun q => b + m * q) v} = Iic (m + b / q) := by
-    ext v
-    simp only [mem_ofPred_eq, mem_Iic, acceptProb_affine hb]
-    split_ifs with hv
-    · simp only [hq.2, true_iff]; linarith
-    · push Not at hv
-      have hvm : 0 < v - m := by linarith
-      rw [le_div_iff₀ hvm]
-      constructor
-      · intro h
-        rw [le_div_iff₀ hq0] at hbq
-        have : v - m ≤ b / q := by rw [le_div_iff₀ hq0]; linarith
-        linarith
-      · intro h
-        have : v - m ≤ b / q := by linarith
-        rw [le_div_iff₀ hq0] at this
-        linarith
-  rw [quantilePrice, hs, csSup_Iic]
-
-private lemma revenueCurve_affine (hb : 0 ≤ b) {q : ℝ}
-    (hq : q ∈ Ioc (0 : ℝ) 1) : revenueCurve (valueLaw fun q => b + m * q) q = b + m * q := by
-  rw [revenueCurve, quantilePrice_affine hb hq]
+  rw [quantilePrice_valueLaw affine_concave affine_cont (by simpa using hb) hq]
   field_simp [hq.1.ne']
   ring
 
+private lemma revenueCurve_affine (hb : 0 ≤ b) {q : ℝ}
+    (hq : q ∈ Ioc (0 : ℝ) 1) : revenueCurve (valueLaw fun q => b + m * q) q = b + m * q :=
+  revenueCurve_valueLaw_eqOn affine_concave affine_cont (by simpa using hb) hq
+
 private lemma isRegular_affine (hb : 0 ≤ b) :
     IsRegular (valueLaw fun q => b + m * q) :=
-  (affine_concave.subset Ioc_subset_Icc_self (convex_Ioc 0 1)).congr
-    fun _ hq => (revenueCurve_affine hb hq).symm
+  isRegular_valueLaw affine_concave affine_cont (by simpa using hb)
 
 private lemma nonneg_affine (hb : 0 ≤ b) (hbm : 0 ≤ b + m) :
     ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ revenueCurve (valueLaw fun q => b + m * q) x := fun x hx => by
@@ -152,14 +126,9 @@ private lemma nonneg_affine (hb : 0 ≤ b) (hbm : 0 ≤ b + m) :
 
 private lemma limitAtZero_affine (hb : 0 ≤ b) (hbm : 0 ≤ b + m) :
     limitAtZero (revenueCurve (valueLaw fun q => b + m * q)) = b := by
-  have h1 := tendsto_limitAtZero (isRegular_affine hb) (nonneg_affine hb hbm)
-  have h2 : Tendsto (fun q : ℝ => b + m * q) (𝓝[>] 0) (𝓝 b) := by
-    have : Tendsto (fun q : ℝ => b + m * q) (𝓝 0) (𝓝 (b + m * 0)) :=
-      ((continuous_const.add (continuous_const.mul continuous_id)).tendsto 0)
-    simpa using this.mono_left nhdsWithin_le_nhds
-  refine tendsto_nhds_unique h1 (h2.congr' ?_)
-  filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with q hq
-  exact (revenueCurve_affine hb ⟨hq.1, hq.2.le⟩).symm
+  rw [limitAtZero_revenueCurve_valueLaw affine_concave affine_cont (by simpa using hb)
+    (by simpa using hbm)]
+  simp
 
 end Affine
 
@@ -360,44 +329,6 @@ exactly when `s(p) ≤ (1/10)/p + (9/10)/p²`; the first bound gives this for `1
 second for `p ≥ 3`. So every hypothesis of `inv_sqrt_three_lt_of_receipt_le_one` holds, with a
 positive ordinary endpoint, a strict chord and feasibility at every `p > 1`. -/
 
-section Curve
-
-variable {r : ℝ → ℝ}
-
-private lemma quantilePrice_valueLaw (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
-    (h0 : 0 ≤ r 0) {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) : quantilePrice (valueLaw r) q = r q / q := by
-  have hs : {v | q ≤ acceptProb (valueLaw r) v} = Iic (r q / q) := by
-    ext v
-    simp only [mem_ofPred_eq, mem_Iic, acceptProb, valueLaw_real_Ici hr hc h0, le_div_iff₀ hq.1]
-    constructor
-    · intro h
-      exact (mem_sellSet_of_le hr h0 (sellQuantile_mem hc h0 v) hq.1 h).2
-    · intro h
-      exact le_csSup (bddAbove_sellSet v) ⟨⟨hq.1.le, hq.2⟩, h⟩
-  rw [quantilePrice, hs, csSup_Iic]
-
-private lemma revenueCurve_valueLaw (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
-    (h0 : 0 ≤ r 0) {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) : revenueCurve (valueLaw r) q = r q := by
-  rw [revenueCurve, quantilePrice_valueLaw hr hc h0 hq, mul_div_cancel₀ _ hq.1.ne']
-
-private lemma limitAtZero_valueLaw (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
-    (h0 : 0 ≤ r 0) (hnn : ∀ q ∈ Icc (0 : ℝ) 1, 0 ≤ r q) :
-    limitAtZero (revenueCurve (valueLaw r)) = r 0 := by
-  have hreg : IsRegular (valueLaw r) :=
-    (hr.subset Ioc_subset_Icc_self (convex_Ioc 0 1)).congr
-      fun _ hq => (revenueCurve_valueLaw hr hc h0 hq).symm
-  have h1 := tendsto_limitAtZero hreg fun x hx => by
-    rw [revenueCurve_valueLaw hr hc h0 hx]; exact hnn x ⟨hx.1.le, hx.2⟩
-  have hm : Icc (0 : ℝ) 1 ∈ 𝓝[>] (0 : ℝ) :=
-    mem_of_superset (Ioo_mem_nhdsGT zero_lt_one) Ioo_subset_Icc_self
-  have h2 : Tendsto r (𝓝[>] 0) (𝓝 (r 0)) :=
-    ((hc 0 ⟨le_rfl, zero_le_one⟩).mono_of_mem_nhdsWithin hm).tendsto
-  refine tendsto_nhds_unique h1 (h2.congr' ?_)
-  filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with q hq
-  exact (revenueCurve_valueLaw hr hc h0 ⟨hq.1, hq.2.le⟩).symm
-
-end Curve
-
 /-- The ordinary buyer's curve `min (1/10 + 2q) ((1/5)(1 - q))`, a kink at `q = 1/22`. -/
 private noncomputable def kink (c : ℝ) : ℝ → ℝ := fun q => min (1 / 10 + 2 * q) (c * (1 - q))
 
@@ -475,11 +406,12 @@ private lemma sell_le {p : ℝ} (hp : 1 < p) :
 
 -- The ordinary buyer: raw curve `kink` on `(0, 1]`, right limit `1/10`, raw value `0` at `0`.
 private lemma limitAtZero_ord : limitAtZero (revenueCurve ord) = 1 / 10 := by
-  rw [limitAtZero_valueLaw (kink_concave _) (kink_cont _) kink_h0 (kink_nonneg (by norm_num)),
+  rw [limitAtZero_revenueCurve_valueLaw (kink_concave _) (kink_cont _) kink_h0
+    (kink_nonneg (by norm_num) 1 ⟨zero_le_one, le_rfl⟩),
     kink_zero (by norm_num)]
 example : revenueCurve ord 0 = 0 := by simp [revenueCurve]
 example : revenueCurve ord (1 / 44) = 8 / 55 := by
-  rw [revenueCurve_valueLaw (kink_concave _) (kink_cont _) kink_h0 ⟨by norm_num, by norm_num⟩]
+  rw [revenueCurve_valueLaw_eqOn (kink_concave _) (kink_cont _) kink_h0 ⟨by norm_num, by norm_num⟩]
   norm_num [kink]
 
 /-- Every hypothesis of `inv_sqrt_three_lt_of_receipt_le_one` holds for `lawsKink`. -/
@@ -491,19 +423,12 @@ example : 1 / √3 < (9 / 10 : ℝ) :=
     (fun i => by
       fin_cases i
       change ord (Iio 0) = 0
-      have h := valueLaw_real_Iio (kink_concave (1 / 5)) (kink_cont _) kink_h0 0
-      have hs : sellQuantile (kink (1 / 5)) 0 = 1 :=
-        le_antisymm (csSup_le ⟨0, zero_mem_sellSet kink_h0 0⟩ fun q hq => hq.1.2)
-          (le_csSup (bddAbove_sellSet 0) ⟨⟨zero_le_one, le_rfl⟩, by
-            simpa using kink_nonneg (c := 1 / 5) (by norm_num) 1 ⟨zero_le_one, le_rfl⟩⟩)
-      rw [hs, sub_self, measureReal_def, ENNReal.toReal_eq_zero_iff,
-        or_iff_left (measure_ne_top _ _)] at h
-      exact h)
+      exact valueLaw_Iio_zero (kink_concave (1 / 5)) (kink_cont _) kink_h0
+        (kink_nonneg (by norm_num) 1 ⟨zero_le_one, le_rfl⟩))
     -- raw regularity: concave on `(0, 1]`
     (fun i => by
       fin_cases i
-      exact ((kink_concave _).subset Ioc_subset_Icc_self (convex_Ioc 0 1)).congr
-        fun _ hq => (revenueCurve_valueLaw (kink_concave _) (kink_cont _) kink_h0 hq).symm)
+      exact isRegular_valueLaw (kink_concave _) (kink_cont _) kink_h0)
     -- normalization with the right limit: `9/10 + 1/10 = 1`
     (by
       simp only [Fin.sum_univ_one]
@@ -515,7 +440,8 @@ example : 1 / √3 < (9 / 10 : ℝ) :=
       refine ⟨1 / 44, ⟨by norm_num, by norm_num⟩, ?_⟩
       change 1 + 9 / 10 < (revenueCurve ord (1 / 44) - limitAtZero (revenueCurve ord)) / (1 / 44)
       rw [limitAtZero_ord,
-        revenueCurve_valueLaw (kink_concave _) (kink_cont _) kink_h0 ⟨by norm_num, by norm_num⟩]
+        revenueCurve_valueLaw_eqOn (kink_concave _) (kink_cont _) kink_h0
+          ⟨by norm_num, by norm_num⟩]
       norm_num [kink])
     -- feasibility at every `p > 1`, with the independent receipt
     (fun p hp => by
@@ -535,7 +461,7 @@ example : (9 / 10 : ℝ) + revenueCurve ord 0 ≠ 1 := by simp [revenueCurve]; n
 
 -- The chord to `u = 1` has slope `-1/10`: the chord witness must be near `0`.
 example : ¬ (1 + 9 / 10 : ℝ) < (revenueCurve ord 1 - limitAtZero (revenueCurve ord)) / 1 := by
-  rw [limitAtZero_ord, revenueCurve_valueLaw (kink_concave _) (kink_cont _) kink_h0
+  rw [limitAtZero_ord, revenueCurve_valueLaw_eqOn (kink_concave _) (kink_cont _) kink_h0
     ⟨one_pos, le_rfl⟩]
   norm_num [kink]
 

@@ -8,7 +8,7 @@ $\dot x = \sum_k \kappa_k x^{\nu_k} (\nu_k' - \nu_k)$, and $c \in \mathbb{R}^d_{
 **complex-balanced equilibrium** if for every complex $\eta$,
 $\sum_{k : \nu_k = \eta} \kappa_k c^{\nu_k} = \sum_{k : \nu_k' = \eta} \kappa_k c^{\nu_k}$.
 
-**Anderson–Craciun–Kurtz form.** If $\lambda_k(x) = \kappa_k \prod_{i=1}^{d}\prod_{j=0}^{\nu_{ki} - 1}
+**Anderson–Craciun–Kurtz form.** When every $\alpha_i$ of the assumption below equals $1$, the theorem below is the Anderson–Craciun–Kurtz form: if $\lambda_k(x) = \kappa_k \prod_{i=1}^{d}\prod_{j=0}^{\nu_{ki} - 1}
 \theta_i(x_i - j)$ with $\theta_i(0) = 0$ and $\theta_i(z) > 0$ for $z \ge 1$ (mass action is $\theta_i(z) = z$) and the mass-action
 system has a complex-balanced equilibrium $c$, then
 
@@ -34,14 +34,6 @@ $$\pi(x) = \prod_{i=1}^{d} \frac{c_i^{x_i}}{\prod_{j=0}^{\lfloor x_i/\alpha_i \r
 
 which can be normalized to a stationary distribution whenever it is summable.
 
-## Depends on
-
-- [Anderson–Craciun–Kurtz on a finite class](../../stochastic-mass-action-metabolic-control-and-flu/poisson-weight-vec-mul-class-generator.md)
-- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
-- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
-- [Complex-balanced concentrations](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-- [Horn–Feinberg: complex balancing for every choice of rate constants](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-pos-is-complex-balanced.md)
-
 ## Expansion
 
 The proof reduces to the Anderson–Craciun–Kurtz form by factoring each $\theta_i$ for
@@ -57,6 +49,14 @@ eliminating a fast species produces effective non-mass-action propensities for s
 dimerization $2P \rightleftharpoons D$ with effective propensities for $P$; the theorem then gives the
 invariant distribution of the fast subsystem in closed form, avoiding a numerical solve of the
 master equation.
+
+Statement prerequisites:
+
+- [Anderson–Craciun–Kurtz on a finite class](../../stochastic-mass-action-metabolic-control-and-flu/poisson-weight-vec-mul-class-generator.md)
+- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Complex-balanced concentrations](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+- [Horn–Feinberg: complex balancing for every choice of rate constants](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-pos-is-complex-balanced.md)
 
 ## Sources
 

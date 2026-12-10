@@ -21,7 +21,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.ErdosProblem990Wanted
 
-/-! Source record `UM-00002428-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-990`),
+CC BY 4.0. -/
 open Polynomial
 
 /-- The argument of `z` moved from `Complex.arg`'s range `(-π, π]` to `[0, 2π)` by adding `2π` to

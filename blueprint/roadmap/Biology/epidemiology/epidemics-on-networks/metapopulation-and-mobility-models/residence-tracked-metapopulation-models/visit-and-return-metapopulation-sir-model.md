@@ -13,7 +13,7 @@ $$
 
 and analogous equations for $R_{ii}$, $R_{ij}$, where $N_{ij}=S_{ij}+I_{ij}+R_{ij}$. Unlike Eulerian patch models, individuals keep their residence label, so travel is a temporary visit rather than migration.
 
-**Reproduction number.** Linearizing the infected equations at the disease-free equilibrium gives $F=F_1\oplus\dots\oplus F_n$, where $F_i$ is the rank-one matrix whose every column equals $\beta_iS^*_{i\cdot}/\sum_kN^*_{ik}$ (the row of the residents of $j$ present in region $i$ is constant, equal to $\beta_iS^*_{ij}/\sum_kN^*_{ik}$), and a transition matrix $V$ with diagonal entries $\kappa+\sum_{k\ne i} l_{ki}$ for residents at home and $\kappa+r$ for visitors, where $\kappa=\gamma+\mu+\delta$, nonpositive off-diagonal entries $-l_{ij}$, $-r$, and every column sum equal to $\kappa>0$. A matrix with nonpositive off-diagonal entries and positive column sums is a nonsingular M-matrix, so $V^{-1}\ge 0$ exists and
+**Reproduction number.** Linearizing the infected equations at the disease-free equilibrium gives $F=F_1\oplus\dots\oplus F_n$, where $F_i$ is the matrix of rank at most one (rank one when $\beta_i>0$) whose every column equals $\beta_iS^*_{i\cdot}/\sum_kN^*_{ik}$ (the row of the residents of $j$ present in region $i$ is constant, equal to $\beta_iS^*_{ij}/\sum_kN^*_{ik}$), and a transition matrix $V$ with diagonal entries $\kappa+\sum_{k\ne i} l_{ki}$ for residents at home and $\kappa+r$ for visitors, where $\kappa=\gamma+\mu+\delta$, nonpositive off-diagonal entries $-l_{ij}$, $-r$, and every column sum equal to $\kappa>0$. A matrix with nonpositive off-diagonal entries and positive column sums is a nonsingular M-matrix, so $V^{-1}\ge 0$ exists and
 
 $$
 R_0=\rho\big((F_1\oplus\dots\oplus F_n)V^{-1}\big),
@@ -21,15 +21,15 @@ $$
 
 which depends on the travel rates $l_{ij}$, $r$ as well as on the regional transmission rates. Without travel ($l_{ij}=r=0$, $\beta_i=\beta$) the model reduces to the SIR model with $R_0=\beta/(\gamma+\mu+\delta)$.
 
-## Depends on
+## Expansion
+
+Each column of $V$ follows one infected subpopulation: outflow by removal ($\kappa$) and by travel or return, with the travel or return flow reappearing as inflow to another subpopulation. The departures cancel in the column sum, leaving $\kappa>0$, so $V$ is column diagonally dominant with a positive diagonal and therefore a nonsingular M-matrix. $FV^{-1}$ is then nonnegative and the van den Driessche–Watmough theory applies. Parameterized with census, prevalence and mobile-phone trip data for twenty regions of Kenya, the model shows that mobility moves HIV from high- to low-prevalence regions, raising incidence slightly where prevalence is low and lowering it where prevalence is high, with a small net effect nationally.
+
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 - [Nonsingular M-matrix](../../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md)
 - [$R_0$ as a threshold for the linearized infected subsystem](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
-
-## Expansion
-
-Each column of $V$ follows one infected subpopulation: outflow by removal ($\kappa$) and by travel or return, with the travel or return flow reappearing as inflow to another subpopulation. The departures cancel in the column sum, leaving $\kappa>0$, so $V$ is column diagonally dominant with a positive diagonal and therefore a nonsingular M-matrix. $FV^{-1}$ is then nonnegative and the van den Driessche–Watmough theory applies. Parameterized with census, prevalence and mobile-phone trip data for twenty regions of Kenya, the model shows that mobility moves HIV from high- to low-prevalence regions, raising incidence slightly where prevalence is low and lowering it where prevalence is high, with a small net effect nationally.
 
 ## Sources
 

@@ -24,7 +24,8 @@ maximum size of a conjugacy class in `G`. Is it true that `|G| ≤ n²`?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.30 (P. M. Neumann and M. R. Vaughan-Lee;
-I. B. Gorshkov). UnsolvedMath record UM-00701688 (`KOU-20.30`), dataset ulamai/UnsolvedMath v1.8.0.
+I. B. Gorshkov). UnsolvedMath record UM-00701688 (`KOU-20.30`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Perfect is Mathlib's `Group.IsPerfect G` (`commutator G = ⊤`), centreless is `Subgroup.center G =
 ⊥`; the class of `x` is `conjugatesOf x`. Since `n = |x^G|` for some `x`, the inequality `|G| ≤ n²`

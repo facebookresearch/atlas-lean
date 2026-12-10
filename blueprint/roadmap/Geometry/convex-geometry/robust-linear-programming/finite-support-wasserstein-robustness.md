@@ -8,7 +8,9 @@ $$
 
 equals $\min\{\gamma\varepsilon + \sum_i p_i s_i : \gamma \ge 0,\ s_i \ge \ell_j - \gamma d_{ij} \text{ for all } i, j\}$. The primal is feasible ($\pi_{ii} = p_i$) and bounded, so this is linear programming duality. Wasserstein balls of distributions with continuous support are not covered.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Strong linear programming duality](../linear-programming/strong-linear-programming-duality.md): strong duality for the feasible bounded primal.
 

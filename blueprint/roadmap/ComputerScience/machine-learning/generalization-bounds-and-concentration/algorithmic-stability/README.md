@@ -35,6 +35,10 @@ Stochastic gradient descent on convex, $\beta$-smooth, $L$-Lipschitz losses with
 
 - [Algorithmic stability](one-sub-le-measure-real-risk-le-div.md)
 
+## Feldman–Vondrák high-probability stability bound
+
+- [Feldman–Vondrák high-probability generalization bound](feldman-vondrak-high-probability-general.md)
+
 ## Related topics
 
 - [Rademacher complexity](../rademacher-complexity/README.md): the uniform-convergence route to generalization, which bounds the deviation of every predictor of a class at once, where stability bounds only that of the predictor the algorithm returns.

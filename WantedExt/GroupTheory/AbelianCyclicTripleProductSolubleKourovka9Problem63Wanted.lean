@@ -25,7 +25,7 @@ namespace MathlibExt.GroupTheory.AbelianCyclicTripleProductSolubleKourovka9Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.63 (Ya. P.
-Sysak). UnsolvedMath record UM-00700596 (`KOU-9.63`), dataset ulamai/UnsolvedMath v1.8.0.
+Sysak). UnsolvedMath record UM-00700596 (`KOU-9.63`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G = ABA` means that every element is a product `aba'` with `a, a' ∈ A`, `b ∈ B` (`(A : Set G) * B *
 A = univ`). The proof uses the classification of finite simple groups.

@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1023.lean` (google-deepmind/formal-conjectures, commit
+d84b4526a3216805f21a76456e93d47badb13a00):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 1023
 -/
 module
@@ -23,6 +33,7 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Order.Lattice.Nat
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.ErdosProblem1023ExactAsymptoticHolds
 
 @[expose] public section
 
@@ -40,38 +51,10 @@ right-hand sides are stated directly. Union-freeness is MathlibExt's
 Erdős–Kleitman and Hunter bounds; formalized in Lean). The three
 conjoined established variants are split into separate targets. -/
 
-/-- `F n` is the maximal size of a family of subsets of `{1, …, n}` such
-that no set in this family is the union of other members of the family. -/
-noncomputable def F (n : ℕ) : ℕ :=
-  sSup {m | ∃ S ⊆ (Finset.Icc 1 n).powerset, S.SubfamilyUnionFree ∧ S.card = m}
-
-/-- The exact asymptotic for `F` (established). -/
-def exactAsymptotic : Prop :=
-  ∃ c : ℝ, 0 < c ∧
-    ((fun n : ℕ => (F n : ℝ)) ~[atTop]
-      (fun n : ℕ => c * 2 ^ n / (n : ℝ) ^ (1 / 2 : ℝ)))
-
 /-- The Theta bound for `F` (established). -/
 def thetaBound : Prop :=
   (fun n : ℕ => (F n : ℝ)) =Θ[atTop]
     (fun n : ℕ => (2 : ℝ) ^ n / (n : ℝ) ^ (1 / 2 : ℝ))
-
-/-- The binomial form for `F` (established). -/
-def binomialForm : Prop :=
-  (fun n : ℕ => (F n : ℝ)) ~[atTop]
-    (fun n : ℕ => (n.choose (n / 2) : ℝ))
-
-/--
-Resolved true: binomialForm follows from Kleitman's 447 bound plus the middle-layer lower bound
-(SubfamilyUnionFree forbids A = union of a nonempty subfamily of other members, so an antichain
-qualifies); exactAsymptotic (c = sqrt(2/pi)) and thetaBound follow from Stirling. All three
-targets hold. This records external mathematics; no external Lean proof was replayed or imported
-by this migration. This target holds: Follows from binomialForm with c = sqrt(2/pi), since
-binom(n, floor(n/2)) ~ sqrt(2/pi) 2^n / n^(1/2). Source: Erdős Problems #1023,
-https://www.erdosproblems.com/1023; Erdős Problems #447 (Kleitman [Kl71]),
-https://www.erdosproblems.com/447. Moved from `OpenConjectures/Combinatorics/ErdosProblem1023`.
--/
-public theorem_wanted exactAsymptotic_holds : exactAsymptotic
 
 /--
 Resolved true: binomialForm follows from Kleitman's 447 bound plus the middle-layer lower bound
@@ -85,18 +68,5 @@ Source: Erdős Problems #1023, https://www.erdosproblems.com/1023; Erdős Proble
 `OpenConjectures/Combinatorics/ErdosProblem1023`.
 -/
 public theorem_wanted thetaBound_holds : thetaBound
-
-/--
-Resolved true: binomialForm follows from Kleitman's 447 bound plus the middle-layer lower bound
-(SubfamilyUnionFree forbids A = union of a nonempty subfamily of other members, so an antichain
-qualifies); exactAsymptotic (c = sqrt(2/pi)) and thetaBound follow from Stirling. All three
-targets hold. This records external mathematics; no external Lean proof was replayed or imported
-by this migration. This target holds: F(n) ~ binom(n, floor(n/2)): upper bound from Kleitman's
-solution of Erdős Problem 447 (a family with no member a union of others has no A ∪ B = C),
-lower bound from the middle layer; recorded at erdosproblems.com/1023 and /447. Source: Erdős
-Problems #1023, https://www.erdosproblems.com/1023; Erdős Problems #447 (Kleitman [Kl71]),
-https://www.erdosproblems.com/447. Moved from `OpenConjectures/Combinatorics/ErdosProblem1023`.
--/
-public theorem_wanted binomialForm_holds : binomialForm
 
 end MathlibExt.Combinatorics.ErdosProblem1023Wanted

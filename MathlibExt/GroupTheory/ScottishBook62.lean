@@ -97,8 +97,8 @@ theorem isEmpty_rat_addEquiv {G : Type*} [AddGroup G] [IsAddCyclic G] : IsEmpty 
     (isAddCyclic_of_surjective e.symm e.symm.surjective)⟩
 
 /--
-**Refutation of Scottish Book Problem 62.** The claim of Scottish Book Problem 62 is false:
-there are an abelian group $G$ and subgroups $H_0 \le H_1 \le H_2 \le \cdots$ of $G$ whose
+**Negation of Scottish Book Problem 62, as a statement.** The claim of Scottish Book Problem 62 is
+false: there are an abelian group $G$ and subgroups $H_0 \le H_1 \le H_2 \le \cdots$ of $G$ whose
 union is $G$, each isomorphic to $H_1$, such that $G$ is not isomorphic to $H_1$.
 
 R. Baer's counterexample is $G = \mathbb{Q}$ with $H_n = \frac{1}{n!}\mathbb{Z}$: each $H_n$

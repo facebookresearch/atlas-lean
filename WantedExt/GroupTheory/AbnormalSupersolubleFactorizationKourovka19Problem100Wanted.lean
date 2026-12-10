@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.AbnormalSupersolubleFactorizationKourovka19Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.100 (A. F. Vasil'ev, T. I. Vasil'eva).
-UnsolvedMath record UM-00701648 (`KOU-19.100`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701648 (`KOU-19.100`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Supersoluble: a series of normal subgroups with cyclic factors (the encoding of the OpenConjectures
 entry `Kourovka17Problem38`). `H` is abnormal when `g ∈ ⟨H, H^g⟩` for all `g` (the conjugation

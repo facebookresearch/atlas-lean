@@ -141,6 +141,17 @@ namespace HasDensity
 
 -- TODO(mercuris): generalise these to non-univ `A`
 
+/-- A set has density one relative to itself whenever its finite initial segments are
+eventually nonempty. -/
+theorem self {β : Type*} [Preorder β] [LocallyFiniteOrderBot β] {A : Set β}
+    (hA : ∀ᶠ b : β in atTop, (A ∩ Iio b).ncard ≠ 0) : A.HasDensity 1 A := by
+  rw [HasDensity]
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [hA] with b hb
+  have hn : ((A ∩ Iio b).ncard : ℝ) ≠ 0 := by exact_mod_cast hb
+  simp only [Set.partialDensity, Set.inter_self]
+  exact (div_self hn).symm
+
 /-- **The whole order has density one.** Let $\beta$ be a partial order with a least element
 and at least two elements, in which every closed interval $[a, b]$ is finite. Then the set of
 all elements of $\beta$ has density $1$ (relative to all of $\beta$). -/
@@ -173,6 +184,12 @@ theorem mono {β : Type*} [PartialOrder β] [LocallyFiniteOrder β] [OrderBot β
 theorem nonneg {β : Type*} [Preorder β] [LocallyFiniteOrderBot β] [(atTop : Filter β).NeBot]
     {S : Set β} {α : ℝ} (h : S.HasDensity α) : 0 ≤ α :=
   le_of_tendsto_of_tendsto' empty h fun b => by simp [div_nonneg, partialDensity]
+
+theorem le_one {β : Type*} [Preorder β] [LocallyFiniteOrderBot β] [(atTop : Filter β).NeBot]
+    {S : Set β} {A : Set β} {α : ℝ} (h : S.HasDensity α A) : α ≤ 1 := by
+  rw [HasDensity] at h
+  exact le_of_tendsto_of_tendsto' h tendsto_const_nhds fun b =>
+    Set.partialDensity_le_one S A b
 
 end Set.HasDensity
 

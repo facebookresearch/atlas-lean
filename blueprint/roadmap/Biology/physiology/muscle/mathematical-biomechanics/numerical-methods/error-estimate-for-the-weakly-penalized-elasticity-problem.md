@@ -35,12 +35,15 @@ For the penalty method, $S^h = L^2(\Omega)$ for every $h$; then the bound holds 
 $X_{0,\mathrm{div}}^h = \{ v^h \in X_0^h : \nabla \cdot v^h = 0 \}$, a space that can be quite restrictive. A discrete pressure
 space as $S^h$ gives the perturbed Lagrangian method.
 
-## Depends on
+## Expansion
 
+Statement prerequisites:
+
+- [Bounded Lipschitz domain](../../../../../Analysis/partial-differential-equations/regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md), for the domain $\Omega$
 - [Sobolev space $H^1(U)$](../../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md), for $H^1(\Omega)$ and its norm
 - [Sobolev space $H^1_0(U)$](../../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md), for the space $X_0$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Existence and uniqueness of weak solutions of the abstract Poisson problem](../../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md), the Lax–Milgram argument for the unique solvability of both problems
 

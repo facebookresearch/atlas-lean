@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
+public import MathlibExt.Analysis.ODE.LocalExponentialStability
 public import MathlibExt.Analysis.ODE.LocalLyapunovCriteria
 public import MathlibExt.Analysis.ODE.MaximalSolution
 public import MathlibExt.LinearAlgebra.Matrix.SylvesterEquation
@@ -40,6 +41,9 @@ the eigenvalue hypothesis of this theorem for every block matrix `[[F - V, 0], [
 ## Main results
 
 * `exists_unstable_of_hasFDerivAt`: Lyapunov's indirect method, instability half.
+* `not_isLyapunovStable_of_hasFDerivAt`: when moreover every initial point near `x⋆` has a
+  solution on `[0, ∞)`, `x⋆` is not Lyapunov stable (`MathlibExt.Analysis.ODE.IsLyapunovStable`):
+  each escaping segment agrees with the solution on `[0, ∞)` from its initial point.
 
 ## Implementation notes
 
@@ -285,5 +289,44 @@ theorem exists_unstable_of_hasFDerivAt {ι : Type*} [Fintype ι] [DecidableEq ι
     exact (hx.2 t).congr_deriv hgf
   · rw [← heq ⟨hT, le_rfl⟩, ← dist_eq_norm]
     exact hcT
+
+/-- **Lyapunov's indirect method, instability, for forward solutions.** If `f` is `C¹`,
+`f x⋆ = 0`, the Jacobian matrix `A` of `f` at `x⋆` has an eigenvalue with positive real part, and
+every initial point near `x⋆` has a forward solution of `x' = f(x)`, then `x⋆` is not Lyapunov
+stable.
+
+Source: derived here. -/
+theorem not_isLyapunovStable_of_hasFDerivAt {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {f : (ι → ℝ) → ι → ℝ} {xstar : ι → ℝ} {A : Matrix ι ι ℝ} (hf : f xstar = 0)
+    (hfC1 : ContDiff ℝ 1 f)
+    (hfA : HasFDerivAt f (LinearMap.toContinuousLinearMap (Matrix.toLin' A)) xstar)
+    (hA : ∃ μ ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ)), 0 < μ.re)
+    (hsol : ∀ᶠ y in 𝓝 xstar, ∃ x : ℝ → ι → ℝ, x 0 = y ∧ IsForwardSolution f x) :
+    ¬ IsLyapunovStable f xstar := by
+  obtain ⟨ε, hε, hseg⟩ := exists_unstable_of_hasFDerivAt hf hfC1 hfA hA
+  obtain ⟨η, hη, hnear⟩ := Metric.eventually_nhds_iff.1 hsol
+  refine not_isLyapunovStable_of_escape hε fun r hr => ?_
+  obtain ⟨x₀, hx₀, T, hT, x, hx0, hx, hesc⟩ := hseg (min r η) (lt_min hr hη)
+  obtain ⟨z, hz0, hz⟩ := hnear (y := x₀) (by
+    rw [dist_eq_norm]; exact hx₀.trans_le (min_le_right _ _))
+  refine ⟨z, hz, by rw [hz0]; exact hx₀.trans_le (min_le_left _ _), T, hT, ?_⟩
+  -- the segment and the forward solution agree on `[0, T]`
+  have hxc : ContinuousOn x (Icc 0 T) := fun t ht => (hx t ht).continuousAt.continuousWithinAt
+  have hzc : ContinuousOn z (Icc 0 T) := fun t ht => (hz t ht.1).continuousAt.continuousWithinAt
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hxc
+  obtain ⟨D, hD⟩ := isCompact_Icc.exists_bound_of_continuousOn hzc
+  obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
+    (isCompact_closedBall (0 : ι → ℝ) (max C D)) hfC1.locallyLipschitz.locallyLipschitzOn
+  have heq := ODE_solution_unique_of_mem_Icc_right (v := fun _ => f)
+    (s := fun _ => closedBall (0 : ι → ℝ) (max C D)) (K := K) (fun _ _ => hK) hxc
+    (fun t ht => (hx t (Ico_subset_Icc_self ht)).hasDerivWithinAt)
+    (fun t ht => by
+      rw [mem_closedBall_zero_iff]; exact (hC t (Ico_subset_Icc_self ht)).trans (le_max_left _ _))
+    hzc (fun t ht => (hz t ht.1).hasDerivWithinAt)
+    (fun t ht => by
+      rw [mem_closedBall_zero_iff]; exact (hD t (Ico_subset_Icc_self ht)).trans (le_max_right _ _))
+    (by rw [hx0, hz0])
+  rw [← heq ⟨hT, le_rfl⟩]
+  exact hesc
 
 end MathlibExt.Analysis.ODE.LinearizedInstability

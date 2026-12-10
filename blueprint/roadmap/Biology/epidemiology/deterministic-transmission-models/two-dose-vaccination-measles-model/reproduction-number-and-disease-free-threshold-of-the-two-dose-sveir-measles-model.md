@@ -28,12 +28,11 @@ $$
 
 **Theorem.** The disease-free equilibrium is locally asymptotically stable if $\mathcal R_0 < 1$ and unstable if $\mathcal R_0 > 1$.
 
-Increasing the first-dose rate $\eta$ lowers $S^0$ and hence $\mathcal R_0$, and so does increasing the second-dose rate $\sigma$ when $\rho > 0$ ($\partial S^0/\partial\sigma$ has the sign of $-\rho\eta$). With the parameters fitted to measles case data in Bangladesh for 2000 to 2019, the formula gives $\mathcal R_0 \approx 2.2$ (the source prints $\approx 1.44$, although its own displayed arithmetic evaluates to $2.22$); the normalized sensitivity index of $\mathcal R_0$ with respect to $\beta$ is $1$, the largest in magnitude, and with respect to $\eta$ it is the second largest.
+Increasing the first-dose rate $\eta$ lowers $S^0$ and hence $\mathcal R_0$, and so does increasing the second-dose rate $\sigma$ when $\rho > 0$ ($\partial S^0/\partial\sigma$ has the sign of $-\rho\eta$). With the parameters fitted to measles case data in Bangladesh for 2000 to 2019, the formula gives $\mathcal R_0 \approx 2.2$; the normalized sensitivity index of $\mathcal R_0$ with respect to $\beta$ is $1$, the largest in magnitude, and with respect to $\eta$ it is the second largest.
 
-## Depends on
+## Remarks
 
-- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-- [$R_0$ as a threshold for the linearized infected subsystem](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
+The source's claims beyond the statement above. Kuddus, Mohiuddin and Rahman (2021), "Estimation of basic reproduction number ($R_0$)": "the basic reproduction number, $R_0$ is approximately 1.44".
 
 ## Expansion
 
@@ -45,6 +44,11 @@ A_4 = \begin{pmatrix} -(\alpha + \mu) & \beta S^0 \\ \alpha & -(\gamma + \delta 
 $$
 
 Both have negative trace; $\det A_1 = D > 0$ always, and $\det A_4 = (\alpha + \mu)(\gamma + \delta + \mu)(1 - \mathcal R_0)$, which is positive exactly when $\mathcal R_0 < 1$. A $2 \times 2$ matrix with negative trace is Hurwitz if and only if its determinant is positive, which gives both directions of the threshold. The disease-free susceptible level $S^0$ falls below $N$ because vaccination diverts the inflow into $V_1$ and $V_2$, so $\mathcal R_0$ is the unvaccinated value $\alpha\beta N/((\alpha+\mu)(\gamma+\delta+\mu))$ scaled by $S^0/N$.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [$R_0$ as a threshold for the linearized infected subsystem](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
 
 ## Sources
 

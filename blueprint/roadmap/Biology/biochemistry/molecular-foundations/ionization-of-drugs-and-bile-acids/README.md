@@ -6,6 +6,10 @@ Each page starts from the [Henderson–Hasselbalch equation](../amino-acid-acid-
 
 - [Uncharged fraction of a weak-acid or weak-base drug](uncharged-fraction-of-a-weak-acid-or-weak-base-drug.md)
 - [Bile-salt fraction of a bile acid near its pKa](bile-salt-fraction-of-a-bile-acid-near-its-pka.md)
+- [Kind](kind.md)
+- [Neutral Offset](neutral-offset.md)
+- [Neutral Concentration](neutral-concentration.md)
+- [Neutral Fraction](neutral-fraction.md)
 
 ## Existing foundations to reuse
 
