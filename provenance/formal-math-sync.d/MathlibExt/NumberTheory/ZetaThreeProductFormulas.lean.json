@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ZetaThreeProductFormulas.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "640a6bf9129d03f6055834769884c5b80f66cbc367e76ab48d06770fedbaaa7c", "rationale": "Record the ATLAS-side changes already merged in 6eab161a95fa9dd2edc2d3d5e29a7f026e97c339 (NumberTheory: retire private copies of Mathlib lemmas (Q to Z)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — share squeeze and log lemmas in ZetaThreeProductFormulas (quality pass); no statement or docstring changes.", "upstream_sha256": "6d356c4797b122d99d53764c1af5e66be96648c73413e57f9f8ffaf55ea2edf0"}
+  ]
+}

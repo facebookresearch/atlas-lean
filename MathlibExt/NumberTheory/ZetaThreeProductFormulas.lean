@@ -40,6 +40,12 @@ private noncomputable def z3pWeight (t : ℝ) : ℝ :=
   (1 / 4) * (t * (1 - t) * Real.pi *
     (Real.cos (Real.pi * t / 2) / Real.sin (Real.pi * t / 2)) - 2 * (1 - t))
 
+/-- For `x > 0`, `log (1 - 1 / (x + 1)) = log x - log (x + 1)`. -/
+private lemma z3p_log_one_sub_inv_succ {x : ℝ} (hx : 0 < x) :
+    Real.log (1 - 1 / (x + 1)) = Real.log x - Real.log (x + 1) := by
+  have hx1 : x + 1 ≠ 0 := by positivity
+  rw [one_sub_div hx1, add_sub_cancel_right, Real.log_div hx.ne' hx1]
+
 private lemma z3p_integral_eq_pairTerm (k : ℕ) :
     ∫ t in (0 : ℝ)..1, (t ^ 2 - t ^ 3) / (t ^ 2 - 4 * (((k : ℝ) + 1) ^ 2)) =
       z3pPairTerm k := by
@@ -130,8 +136,8 @@ private lemma z3p_integral_eq_pairTerm (k : ℕ) :
   have dR : ∀ t ∈ Set.uIcc (0:ℝ) 1, t ^ 2 - 4 * K ^ 2 ≠ 0 := by
     intro t ht
     obtain ⟨ht0, ht1⟩ := hmem t ht
-    have htsq : t ^ 2 ≤ 1 := by nlinarith [ht0, ht1]
-    have hKsq : (4:ℝ) ≤ 4 * K ^ 2 := by nlinarith [hK1]
+    have htsq : t ^ 2 ≤ 1 := pow_le_one₀ ht0 ht1
+    have hKsq : (1:ℝ) ≤ K ^ 2 := one_le_pow₀ hK1
     have hlt : t ^ 2 - 4 * K ^ 2 < 0 := by linarith
     exact ne_of_lt hlt
   have hDeq : ∀ t ∈ Set.uIcc (0:ℝ) 1,
@@ -196,19 +202,11 @@ private lemma z3p_integral_eq_pairTerm (k : ℕ) :
     intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv2 hint
   have e1 : Real.log (1 - 1 / (2 * K))
       = Real.log (2 * K - 1) - Real.log (2 * K) := by
-    have h2Kne : (2:ℝ) * K ≠ 0 := ne_of_gt h2K
-    have hA1 : (2:ℝ) * K - 1 ≠ 0 := ne_of_gt (by linarith [hK1])
-    have harg : (1 - 1 / (2 * K) : ℝ) = (2 * K - 1) / (2 * K) := by
-      field_simp
-    rw [harg, Real.log_div hA1 h2Kne]
+    have h := z3p_log_one_sub_inv_succ (x := 2 * K - 1) (by linarith [hK1])
+    rwa [sub_add_cancel] at h
   have e2 : Real.log (1 - 1 / (2 * K + 1))
-      = Real.log (2 * K) - Real.log (2 * K + 1) := by
-    have hB0 : (2:ℝ) * K ≠ 0 := ne_of_gt h2K
-    have hB1 : (2:ℝ) * K + 1 ≠ 0 := ne_of_gt (by linarith [hK0])
-    have harg : (1 - 1 / (2 * K + 1) : ℝ) = (2 * K) / (2 * K + 1) := by
-      field_simp
-      ring
-    rw [harg, Real.log_div hB0 hB1]
+      = Real.log (2 * K) - Real.log (2 * K + 1) :=
+    z3p_log_one_sub_inv_succ (x := 2 * K) h2K
   have hF10 : F 1 - F 0
       = 1 / 2 - K * (2 * K - 1) * Real.log (1 - 1 / (2 * K))
         + K * (2 * K + 1) * Real.log (1 - 1 / (2 * K + 1)) := by
@@ -295,31 +293,10 @@ private lemma z3p_hasSum_pairTerm_integral :
     refine intervalIntegral.hasSum_integral_of_dominated_convergence
       (fun k _ => 1 / (3 * (((k : ℝ) + 1) ^ 2))) ?_ ?_ ?_ ?_ ?_
     · intro k
-      have hden : ∀ t ∈ Set.uIoc (0 : ℝ) 1,
-          t ^ 2 - 4 * (((k : ℝ) + 1) ^ 2) ≠ 0 := by
-        intro t ht
-        rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1), Set.mem_Ioc] at ht
-        obtain ⟨h0t, h1t⟩ := ht
-        have hK1 : (1 : ℝ) ≤ (k : ℝ) + 1 := by
-          have h0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-          linarith
-        have hprodK : (0 : ℝ) ≤ ((k : ℝ) + 1 - 1) * (((k : ℝ) + 1) + 1) :=
-          mul_nonneg (by linarith) (by linarith)
-        have hKsq : (1 : ℝ) ≤ (((k : ℝ) + 1) ^ 2) := by nlinarith [hprodK]
-        have hprodt : (0 : ℝ) ≤ (1 - t) * (1 + t) :=
-          mul_nonneg (by linarith) (by linarith)
-        have htsq : t ^ 2 ≤ 1 := by nlinarith [hprodt]
-        have hlt : t ^ 2 - 4 * (((k : ℝ) + 1) ^ 2) < 0 := by linarith
-        exact ne_of_lt hlt
-      have hcont : ContinuousOn
-          (fun t : ℝ => (t ^ 2 - t ^ 3) / (t ^ 2 - 4 * (((k : ℝ) + 1) ^ 2)))
-          (Set.uIoc (0 : ℝ) 1) := by
-        apply ContinuousOn.div
-        · exact ((continuous_pow 2).sub (continuous_pow 3)).continuousOn
-        · exact ((continuous_pow 2).sub continuous_const).continuousOn
-        · intro t ht
-          exact hden t ht
-      exact hcont.aestronglyMeasurable measurableSet_uIoc
+      have hmeas : Measurable
+          (fun t : ℝ => (t ^ 2 - t ^ 3) / (t ^ 2 - 4 * (((k : ℝ) + 1) ^ 2))) := by
+        fun_prop
+      exact hmeas.aestronglyMeasurable
     · intro k
       refine MeasureTheory.ae_of_all _ fun t htmem => ?_
       rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1), Set.mem_Ioc] at htmem
@@ -331,15 +308,11 @@ private lemma z3p_hasSum_pairTerm_integral :
       have hnum_nonneg : (0 : ℝ) ≤ t ^ 2 - t ^ 3 := by
         rw [hnum]
         exact mul_nonneg (sq_nonneg t) (by linarith)
-      have hprodt : (0 : ℝ) ≤ (1 - t) * (1 + t) :=
-        mul_nonneg (by linarith) (by linarith)
-      have htsq : t ^ 2 ≤ 1 := by nlinarith [hprodt]
+      have htsq : t ^ 2 ≤ 1 := pow_le_one₀ h0t.le h1t
       have hnum_le : t ^ 2 - t ^ 3 ≤ 1 := by
         have ht3 : (0 : ℝ) ≤ t ^ 3 := pow_nonneg h0t.le 3
         linarith
-      have hprodK : (0 : ℝ) ≤ ((k : ℝ) + 1 - 1) * (((k : ℝ) + 1) + 1) :=
-        mul_nonneg (by linarith) (by linarith)
-      have hKsq : (1 : ℝ) ≤ (((k : ℝ) + 1) ^ 2) := by nlinarith [hprodK]
+      have hKsq : (1 : ℝ) ≤ (((k : ℝ) + 1) ^ 2) := one_le_pow₀ hK1
       have hden_pos : (0 : ℝ) < 4 * (((k : ℝ) + 1) ^ 2) - t ^ 2 := by linarith
       have hden_ge : 3 * (((k : ℝ) + 1) ^ 2)
           ≤ 4 * (((k : ℝ) + 1) ^ 2) - t ^ 2 := by linarith
@@ -391,12 +364,8 @@ private lemma z3p_hasSum_pairTerm_integral :
         have hK1 : (1 : ℝ) ≤ (k : ℝ) + 1 := by
           have h0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
           linarith
-        have hprodt : (0 : ℝ) ≤ (1 - t) * (1 + t) :=
-          mul_nonneg (by linarith) (by linarith)
-        have htsq : t ^ 2 ≤ 1 := by nlinarith [hprodt]
-        have hprodK : (0 : ℝ) ≤ ((k : ℝ) + 1 - 1) * (((k : ℝ) + 1) + 1) :=
-          mul_nonneg (by linarith) (by linarith)
-        have hKsq : (1 : ℝ) ≤ (((k : ℝ) + 1) ^ 2) := by nlinarith [hprodK]
+        have htsq : t ^ 2 ≤ 1 := pow_le_one₀ h0t.le h1t
+        have hKsq : (1 : ℝ) ≤ (((k : ℝ) + 1) ^ 2) := one_le_pow₀ hK1
         have hlt : t ^ 2 - 4 * (((k : ℝ) + 1) ^ 2) < 0 := by linarith
         exact ne_of_lt hlt
       have hterm : ∀ k : ℕ, (t * (1 - t) / 4)
@@ -798,202 +767,69 @@ private lemma z3p_bound_tendsto_zero (C : ℝ) :
   Filter.Tendsto.const_div_atTop
     (tendsto_natCast_atTop_atTop (R := ℝ).comp z3p_atTop_two_mul_add_one) C
 
+/-- Let `u = 2 * m + 1`. If `f m = A u * (log (1 + 1 / u) - 1 / u + 1 / (2 * u ^ 2)) + r u`
+for every `m : ℕ`, and `0 ≤ A u` and `A u * (2 / u ^ 3) + |r u| ≤ C / u` for every real
+`u ≥ 2`, then `f m → 0`. -/
+private lemma z3p_tendsto_zero_of_log_expansion {f : ℕ → ℝ} {A r : ℝ → ℝ} (C : ℝ)
+    (hf : ∀ m : ℕ, f m = A (2 * m + 1) * (Real.log (1 + 1 / (2 * m + 1))
+      - 1 / (2 * m + 1) + 1 / (2 * (2 * m + 1) ^ 2)) + r (2 * m + 1))
+    (hbound : ∀ u : ℝ, 2 ≤ u → 0 ≤ A u ∧ A u * (2 / u ^ 3) + |r u| ≤ C / u) :
+    Filter.Tendsto f Filter.atTop (nhds 0) := by
+  refine squeeze_zero_norm' (a := fun m : ℕ => C / ((2 * m + 1 : ℕ) : ℝ)) ?_
+    (z3p_bound_tendsto_zero C)
+  rw [Filter.eventually_atTop]
+  refine ⟨1, fun m hm => ?_⟩
+  rw [hf m, Real.norm_eq_abs]
+  push_cast
+  set u : ℝ := 2 * (m : ℝ) + 1
+  have hu2 : (2:ℝ) ≤ u := by
+    have h : (1:ℝ) ≤ m := by exact_mod_cast hm
+    linarith
+  obtain ⟨hA, hAr⟩ := hbound u hu2
+  calc |A u * (Real.log (1 + 1 / u) - 1 / u + 1 / (2 * u ^ 2)) + r u|
+      ≤ A u * |Real.log (1 + 1 / u) - 1 / u + 1 / (2 * u ^ 2)| + |r u| := by
+        refine (abs_add_le _ _).trans ?_
+        rw [abs_mul, abs_of_nonneg hA]
+    _ ≤ A u * (2 / u ^ 3) + |r u| := by
+        gcongr
+        exact z3p_abs_log_one_add_inv_sub_le hu2
+    _ ≤ C / u := hAr
+
 private lemma z3p_aux_zero_a : Filter.Tendsto
     (fun m : ℕ => (2 * (m : ℝ) + 1) * ((m : ℝ) + 1) *
       Real.log (1 + 1 / (2 * (m : ℝ) + 1)) - (m : ℝ) - 3 / 4)
     Filter.atTop (nhds 0) := by
-  refine squeeze_zero_norm'
-    (a := fun m : ℕ => (9 / 4 : ℝ) / ((2 * m + 1 : ℕ) : ℝ)) ?_ ?_
-  · rw [Filter.eventually_atTop]
-    refine ⟨1, fun m hm => ?_⟩
-    have hupos : (0:ℝ) < ((2 * m + 1 : ℕ) : ℝ) := by
-      have h : 0 < 2 * m + 1 := by omega
-      exact_mod_cast h
-    have hu2 : (2:ℝ) ≤ ((2 * m + 1 : ℕ) : ℝ) := by
-      have h : 2 ≤ 2 * m + 1 := by omega
-      exact_mod_cast h
-    have hu : ((2 * m + 1 : ℕ) : ℝ) = 2 * (m : ℝ) + 1 := by push_cast; ring
-    have hmu : (m : ℝ) = (((2 * m + 1 : ℕ) : ℝ) - 1) / 2 := by rw [hu]; ring
-    have hD := z3p_abs_log_one_add_inv_sub_le (u := ((2 * m + 1 : ℕ) : ℝ)) hu2
-    have hne : ((2 * m + 1 : ℕ) : ℝ) ≠ 0 := ne_of_gt hupos
-    have hA_nonneg : (0:ℝ) ≤ ((2 * m + 1 : ℕ) : ℝ) *
-        (((2 * m + 1 : ℕ) : ℝ) + 1) / 2 := by positivity
-    have hexpr : ((2 * m + 1 : ℕ) : ℝ) * ((((2 * m + 1 : ℕ) : ℝ) - 1) / 2 + 1)
-          * Real.log (1 + 1 / ((2 * m + 1 : ℕ) : ℝ))
-          - (((2 * m + 1 : ℕ) : ℝ) - 1) / 2 - 3 / 4
-        = ((((2 * m + 1 : ℕ) : ℝ) * (((2 * m + 1 : ℕ) : ℝ) + 1) / 2)
-            * (Real.log (1 + 1 / ((2 * m + 1 : ℕ) : ℝ))
-              - 1 / ((2 * m + 1 : ℕ) : ℝ)
-              + 1 / (2 * ((2 * m + 1 : ℕ) : ℝ) ^ 2)))
-          - 1 / (4 * ((2 * m + 1 : ℕ) : ℝ)) := by
-      have hnu2 : (2:ℝ) * ((2 * m + 1 : ℕ) : ℝ) ^ 2 ≠ 0 :=
-        mul_ne_zero (by norm_num) (pow_ne_zero 2 hne)
-      have hnu4 : (4:ℝ) * ((2 * m + 1 : ℕ) : ℝ) ≠ 0 :=
-        mul_ne_zero (by norm_num) hne
-      field_simp
-      ring
-    have h4upos : (0:ℝ) < 4 * ((2 * m + 1 : ℕ) : ℝ) := by linarith
-    have e : ((2 * m + 1 : ℕ) : ℝ) * (((2 * m + 1 : ℕ) : ℝ) + 1) / 2 *
-          (2 / ((2 * m + 1 : ℕ) : ℝ) ^ 3)
-        = (((2 * m + 1 : ℕ) : ℝ) + 1) / ((2 * m + 1 : ℕ) : ℝ) ^ 2 := by
-      have hnu3 : ((2 * m + 1 : ℕ) : ℝ) ^ 3 ≠ 0 := pow_ne_zero 3 hne
-      field_simp
-    have huu : ((2 * m + 1 : ℕ) : ℝ) ≤ ((2 * m + 1 : ℕ) : ℝ) ^ 2 := by
-      have hu1 : (1:ℝ) ≤ ((2 * m + 1 : ℕ) : ℝ) := by linarith
-      calc ((2 * m + 1 : ℕ) : ℝ) = ((2 * m + 1 : ℕ) : ℝ) * 1 := (mul_one _).symm
-        _ ≤ ((2 * m + 1 : ℕ) : ℝ) * ((2 * m + 1 : ℕ) : ℝ) :=
-          mul_le_mul_of_nonneg_left hu1 (le_of_lt hupos)
-        _ = ((2 * m + 1 : ℕ) : ℝ) ^ 2 := (pow_two _).symm
-    have g1 : (((2 * m + 1 : ℕ) : ℝ) + 1) / ((2 * m + 1 : ℕ) : ℝ) ^ 2
-        ≤ 2 / ((2 * m + 1 : ℕ) : ℝ) := by
-      have h3 : (0:ℝ) < ((2 * m + 1 : ℕ) : ℝ) ^ 2 := by positivity
-      rw [div_le_div_iff₀ h3 hupos]
-      linarith [huu]
-    have g2 : (1:ℝ) / (4 * ((2 * m + 1 : ℕ) : ℝ))
-        ≤ (1 / 4) / ((2 * m + 1 : ℕ) : ℝ) := by
-      rw [div_div]
-    have g3 : (2:ℝ) / ((2 * m + 1 : ℕ) : ℝ)
-        + (1 / 4) / ((2 * m + 1 : ℕ) : ℝ)
-        = 9 / 4 / ((2 * m + 1 : ℕ) : ℝ) := by
-      rw [← add_div]
-      norm_num
-    rw [← hu, hmu, hexpr]
-    refine (norm_sub_le _ _).trans ?_
-    simp only [norm_mul, Real.norm_eq_abs]
-    rw [abs_of_nonneg hA_nonneg,
-      abs_of_pos (div_pos one_pos h4upos)]
-    refine (add_le_add
-      (mul_le_mul_of_nonneg_left hD hA_nonneg) le_rfl).trans ?_
-    calc ((2 * m + 1 : ℕ) : ℝ) * (((2 * m + 1 : ℕ) : ℝ) + 1) / 2 *
-            (2 / ((2 * m + 1 : ℕ) : ℝ) ^ 3) + 1 / (4 * ((2 * m + 1 : ℕ) : ℝ))
-          = (((2 * m + 1 : ℕ) : ℝ) + 1) / ((2 * m + 1 : ℕ) : ℝ) ^ 2
-            + 1 / (4 * ((2 * m + 1 : ℕ) : ℝ)) := by rw [e]
-      _ ≤ 2 / ((2 * m + 1 : ℕ) : ℝ) + (1 / 4) / ((2 * m + 1 : ℕ) : ℝ) :=
-          add_le_add g1 g2
-      _ = 9 / 4 / ((2 * m + 1 : ℕ) : ℝ) := g3
-  · exact z3p_bound_tendsto_zero (9 / 4)
+  refine z3p_tendsto_zero_of_log_expansion (9 / 4)
+    (A := fun u => u * (u + 1) / 2) (r := fun u => -1 / (4 * u))
+    (fun m => ?_) (fun u hu => ?_)
+  · have hne : 2 * (m : ℝ) + 1 ≠ 0 := by positivity
+    field_simp
+    ring
+  · have hu0 : (0:ℝ) < u := by linarith
+    refine ⟨div_nonneg (mul_nonneg hu0.le (by linarith)) (by norm_num), ?_⟩
+    rw [abs_of_neg (div_neg_of_neg_of_pos (by norm_num) (by linarith))]
+    field_simp
+    nlinarith
 
 private lemma z3p_aux_zero_b : Filter.Tendsto
     (fun m : ℕ => (m : ℝ) * (4 * (m : ℝ) + 5) *
       Real.log (1 + 1 / (2 * (m : ℝ) + 1)) - 2 * (m : ℝ) - 1)
     Filter.atTop (nhds 0) := by
-  refine squeeze_zero_norm'
-    (a := fun m : ℕ => (13 / 2 : ℝ) / ((2 * m + 1 : ℕ) : ℝ)) ?_ ?_
-  · rw [Filter.eventually_atTop]
-    refine ⟨1, fun m hm => ?_⟩
-    have hupos : (0:ℝ) < ((2 * m + 1 : ℕ) : ℝ) := by
-      have h : 0 < 2 * m + 1 := by omega
-      exact_mod_cast h
-    have hu2 : (2:ℝ) ≤ ((2 * m + 1 : ℕ) : ℝ) := by
-      have h : 2 ≤ 2 * m + 1 := by omega
-      exact_mod_cast h
-    have hu1 : (1:ℝ) ≤ ((2 * m + 1 : ℕ) : ℝ) := by
-      have h : 1 ≤ 2 * m + 1 := by omega
-      exact_mod_cast h
-    have hu0 : (0:ℝ) ≤ ((2 * m + 1 : ℕ) : ℝ) := by
-      have h : 0 ≤ 2 * m + 1 := by omega
-      exact_mod_cast h
-    have hu : ((2 * m + 1 : ℕ) : ℝ) = 2 * (m : ℝ) + 1 := by push_cast; ring
-    have hmu : (m : ℝ) = (((2 * m + 1 : ℕ) : ℝ) - 1) / 2 := by rw [hu]; ring
-    have hD := z3p_abs_log_one_add_inv_sub_le (u := ((2 * m + 1 : ℕ) : ℝ)) hu2
-    have hne : ((2 * m + 1 : ℕ) : ℝ) ≠ 0 := ne_of_gt hupos
-    have hB_nonneg : (0:ℝ) ≤ (((2 * m + 1 : ℕ) : ℝ) - 1) / 2 *
-        (2 * ((2 * m + 1 : ℕ) : ℝ) + 3) := by
-      apply mul_nonneg <;> linarith
-    have hexpr_b : (((2 * m + 1 : ℕ) : ℝ) - 1) / 2 *
-          (4 * ((((2 * m + 1 : ℕ) : ℝ) - 1) / 2) + 5)
-          * Real.log (1 + 1 / ((2 * m + 1 : ℕ) : ℝ))
-          - 2 * ((((2 * m + 1 : ℕ) : ℝ) - 1) / 2) - 1
-        = ((((2 * m + 1 : ℕ) : ℝ) - 1) / 2 * (2 * ((2 * m + 1 : ℕ) : ℝ) + 3)
-            * (Real.log (1 + 1 / ((2 * m + 1 : ℕ) : ℝ))
-              - 1 / ((2 * m + 1 : ℕ) : ℝ)
-              + 1 / (2 * ((2 * m + 1 : ℕ) : ℝ) ^ 2)))
-          - 7 / (4 * ((2 * m + 1 : ℕ) : ℝ))
-          + 3 / (4 * ((2 * m + 1 : ℕ) : ℝ) ^ 2) := by
-      have hnu2 : (2:ℝ) * ((2 * m + 1 : ℕ) : ℝ) ^ 2 ≠ 0 :=
-        mul_ne_zero (by norm_num) (pow_ne_zero 2 hne)
-      have hnu4 : (4:ℝ) * ((2 * m + 1 : ℕ) : ℝ) ≠ 0 :=
-        mul_ne_zero (by norm_num) hne
-      have hnu4sq : (4:ℝ) * ((2 * m + 1 : ℕ) : ℝ) ^ 2 ≠ 0 :=
-        mul_ne_zero (by norm_num) (pow_ne_zero 2 hne)
+  refine z3p_tendsto_zero_of_log_expansion (13 / 2)
+    (A := fun u => (u - 1) / 2 * (2 * u + 3))
+    (r := fun u => -7 / (4 * u) + 3 / (4 * u ^ 2))
+    (fun m => ?_) (fun u hu => ?_)
+  · have hne : 2 * (m : ℝ) + 1 ≠ 0 := by positivity
+    field_simp
+    ring
+  · have hu0 : (0:ℝ) < u := by linarith
+    refine ⟨mul_nonneg (by linarith) (by linarith), ?_⟩
+    have hr : -7 / (4 * u) + 3 / (4 * u ^ 2) = (3 - 7 * u) / (4 * u ^ 2) := by
       field_simp
       ring
-    have h4upos : (0:ℝ) < 4 * ((2 * m + 1 : ℕ) : ℝ) := by linarith
-    have h4sqpos : (0:ℝ) < 4 * ((2 * m + 1 : ℕ) : ℝ) ^ 2 := by positivity
-    have hB4 : (((2 * m + 1 : ℕ) : ℝ) - 1) * (2 * ((2 * m + 1 : ℕ) : ℝ) + 3)
-        ≤ 4 * ((2 * m + 1 : ℕ) : ℝ) ^ 2 := by
-      nlinarith [sq_nonneg (((2 * m + 1 : ℕ) : ℝ) - 1),
-        sq_nonneg ((2 * m + 1 : ℕ) : ℝ), hu0, hu1]
-    have eB : (((2 * m + 1 : ℕ) : ℝ) - 1) / 2 * (2 * ((2 * m + 1 : ℕ) : ℝ) + 3)
-          * (2 / ((2 * m + 1 : ℕ) : ℝ) ^ 3)
-        = ((((2 * m + 1 : ℕ) : ℝ) - 1) * (2 * ((2 * m + 1 : ℕ) : ℝ) + 3))
-          / ((2 * m + 1 : ℕ) : ℝ) ^ 3 := by
-      have hnu3 : ((2 * m + 1 : ℕ) : ℝ) ^ 3 ≠ 0 := pow_ne_zero 3 hne
-      field_simp
-    have gB : (((2 * m + 1 : ℕ) : ℝ) - 1) / 2 * (2 * ((2 * m + 1 : ℕ) : ℝ) + 3)
-          * (2 / ((2 * m + 1 : ℕ) : ℝ) ^ 3)
-        ≤ 4 / ((2 * m + 1 : ℕ) : ℝ) := by
-      have h3 : (0:ℝ) < ((2 * m + 1 : ℕ) : ℝ) ^ 3 := by positivity
-      rw [eB, div_le_div_iff₀ h3 hupos]
-      have hmul := mul_le_mul_of_nonneg_right hB4 hu0
-      linarith [hmul]
-    have huu : ((2 * m + 1 : ℕ) : ℝ) ≤ ((2 * m + 1 : ℕ) : ℝ) ^ 2 := by
-      calc ((2 * m + 1 : ℕ) : ℝ) = ((2 * m + 1 : ℕ) : ℝ) * 1 := (mul_one _).symm
-        _ ≤ ((2 * m + 1 : ℕ) : ℝ) * ((2 * m + 1 : ℕ) : ℝ) :=
-          mul_le_mul_of_nonneg_left hu1 (le_of_lt hupos)
-        _ = ((2 * m + 1 : ℕ) : ℝ) ^ 2 := (pow_two _).symm
-    have h323 : (3:ℝ) / (4 * ((2 * m + 1 : ℕ) : ℝ) ^ 2)
-        ≤ (3 / 4) / ((2 * m + 1 : ℕ) : ℝ) := by
-      have h4sq : (0:ℝ) < 4 * ((2 * m + 1 : ℕ) : ℝ) ^ 2 := by positivity
-      rw [div_le_div_iff₀ h4sq hupos]
-      linarith [huu]
-    have eC : (7:ℝ) / (4 * ((2 * m + 1 : ℕ) : ℝ)) + (3 / 4) / ((2 * m + 1 : ℕ) : ℝ)
-        = (5 / 2) / ((2 * m + 1 : ℕ) : ℝ) := by
-      have hnu4 : (4:ℝ) * ((2 * m + 1 : ℕ) : ℝ) ≠ 0 :=
-        mul_ne_zero (by norm_num) hne
-      field_simp
-      ring
-    have gC : (7:ℝ) / (4 * ((2 * m + 1 : ℕ) : ℝ))
-          + 3 / (4 * ((2 * m + 1 : ℕ) : ℝ) ^ 2)
-        ≤ (5 / 2) / ((2 * m + 1 : ℕ) : ℝ) := by
-      rw [← eC]
-      exact add_le_add le_rfl h323
-    have gD : (4:ℝ) / ((2 * m + 1 : ℕ) : ℝ)
-          + (5 / 2) / ((2 * m + 1 : ℕ) : ℝ)
-        = 13 / 2 / ((2 * m + 1 : ℕ) : ℝ) := by
-      rw [← add_div]
-      norm_num
-    rw [← hu, hmu, hexpr_b]
-    refine ((norm_add_le _ _).trans ?_)
-    refine ((add_le_add (norm_sub_le _ _) le_rfl).trans ?_)
-    have hsplit : ‖(((2 * m + 1 : ℕ) : ℝ) - 1) / 2 * (2 * ((2 * m + 1 : ℕ) : ℝ) + 3)
-          * (Real.log (1 + 1 / ((2 * m + 1 : ℕ) : ℝ))
-            - 1 / ((2 * m + 1 : ℕ) : ℝ)
-            + 1 / (2 * ((2 * m + 1 : ℕ) : ℝ) ^ 2))‖
-        = ‖(((2 * m + 1 : ℕ) : ℝ) - 1) / 2 * (2 * ((2 * m + 1 : ℕ) : ℝ) + 3)‖
-          * ‖Real.log (1 + 1 / ((2 * m + 1 : ℕ) : ℝ))
-            - 1 / ((2 * m + 1 : ℕ) : ℝ)
-            + 1 / (2 * ((2 * m + 1 : ℕ) : ℝ) ^ 2)‖ := norm_mul _ _
-    rw [hsplit]
-    simp only [Real.norm_eq_abs]
-    rw [abs_of_nonneg hB_nonneg,
-      abs_of_pos (div_pos (by norm_num) h4upos),
-      abs_of_pos (div_pos (by norm_num) h4sqpos)]
-    refine (add_le_add
-      (add_le_add (mul_le_mul_of_nonneg_left hD hB_nonneg) le_rfl)
-      le_rfl).trans ?_
-    calc ((((2 * m + 1 : ℕ) : ℝ) - 1) / 2 * (2 * ((2 * m + 1 : ℕ) : ℝ) + 3)
-              * (2 / ((2 * m + 1 : ℕ) : ℝ) ^ 3)
-              + 7 / (4 * ((2 * m + 1 : ℕ) : ℝ)))
-            + 3 / (4 * ((2 * m + 1 : ℕ) : ℝ) ^ 2)
-          = ((((2 * m + 1 : ℕ) : ℝ) - 1) / 2 * (2 * ((2 * m + 1 : ℕ) : ℝ) + 3)
-              * (2 / ((2 * m + 1 : ℕ) : ℝ) ^ 3))
-            + (7 / (4 * ((2 * m + 1 : ℕ) : ℝ))
-              + 3 / (4 * ((2 * m + 1 : ℕ) : ℝ) ^ 2)) := add_assoc _ _ _
-      _ ≤ 4 / ((2 * m + 1 : ℕ) : ℝ) + (5 / 2) / ((2 * m + 1 : ℕ) : ℝ) :=
-          add_le_add gB gC
-      _ = 13 / 2 / ((2 * m + 1 : ℕ) : ℝ) := gD
-  · exact z3p_bound_tendsto_zero (13 / 2)
+    rw [hr, abs_of_neg (div_neg_of_neg_of_pos (by linarith) (by positivity))]
+    field_simp
+    nlinarith
 
 private lemma z3p_boundary_limits :
     Filter.Tendsto
@@ -1123,24 +959,14 @@ private lemma z3p_ratio_factor (m : ℕ) :
 private lemma z3p_log_sub_one (m : ℕ) :
     Real.log (1 - 1 / (2 * (m : ℝ) + 2))
       = Real.log (2 * (m : ℝ) + 1) - Real.log (2 * (m : ℝ) + 2) := by
-  have hne : (2:ℝ) * (m : ℝ) + 2 ≠ 0 := ne_of_gt (by positivity)
-  have hne1 : (2:ℝ) * (m : ℝ) + 1 ≠ 0 := ne_of_gt (by positivity)
-  have harg : (1:ℝ) - 1 / (2 * (m : ℝ) + 2)
-      = (2 * (m : ℝ) + 1) / (2 * (m : ℝ) + 2) := by
-    field_simp
-    ring
-  rw [harg, Real.log_div hne1 hne]
+  have h := z3p_log_one_sub_inv_succ (x := 2 * (m : ℝ) + 1) (by positivity)
+  rwa [show 2 * (m : ℝ) + 1 + 1 = 2 * m + 2 by ring] at h
 
 private lemma z3p_log_sub_two (m : ℕ) :
     Real.log (1 - 1 / (2 * (m : ℝ) + 3))
       = Real.log (2 * (m : ℝ) + 2) - Real.log (2 * (m : ℝ) + 3) := by
-  have hne : (2:ℝ) * (m : ℝ) + 3 ≠ 0 := ne_of_gt (by positivity)
-  have hne1 : (2:ℝ) * (m : ℝ) + 2 ≠ 0 := ne_of_gt (by positivity)
-  have harg : (1:ℝ) - 1 / (2 * (m : ℝ) + 3)
-      = (2 * (m : ℝ) + 2) / (2 * (m : ℝ) + 3) := by
-    field_simp
-    ring
-  rw [harg, Real.log_div hne1 hne]
+  have h := z3p_log_one_sub_inv_succ (x := 2 * (m : ℝ) + 2) (by positivity)
+  rwa [show 2 * (m : ℝ) + 2 + 1 = 2 * m + 3 by ring] at h
 
 private lemma z3p_ratio_prod_eq_exp (m : ℕ) :
     ((∏ n ∈ Finset.Icc 1 m, (((2 * n : ℕ) : ℝ) ^ ((2 * n : ℕ) ^ 2))) /
