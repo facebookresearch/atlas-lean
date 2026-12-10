@@ -80,9 +80,8 @@ Here the expectation and the probabilities are taken with respect to a measure $
 sample space, which need not be a probability measure, the expectation being the integral of a
 function with values in $[0, \infty]$, and $T$ is measurable.
 
-Source: derived here, for the curtate expectation of life in D. C. M. Dickson, M. R. Hardy and
-H. R. Waters, *Actuarial Mathematics for Life Contingent Risks*, Cambridge University Press,
-Chapter 2 (not read). -/
+Source: derived here. The page cites D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial
+Mathematics for Life Contingent Risks*, Cambridge University Press, Chapter 2 (not read). -/
 theorem lintegral_curtate_eq_tsum {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     {T : Ω → ℝ≥0∞} (hT : Measurable T) :
     (∀ ω, (if T ω = ∞ then ∞ else (⌊(T ω).toNNReal⌋₊ : ℝ≥0∞)) =
