@@ -1,0 +1,67 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+
+/-!
+# Nullity and singly generated subspaces of a dual map
+
+In finite dimensions, the nullity of a dual map is determined by the nullity of the original map
+and the dimensions of its source and target. A generator of the kernel or image of the dual map
+determines the image or kernel, respectively, of the original map.
+-/
+
+@[expose] public section
+
+namespace LinearMap
+
+open Module
+
+variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
+
+/-- **Nullity of the dual of a linear map.** For a linear map $T : V \to W$ between
+finite-dimensional vector spaces over a field $K$, let $T^* : W^* \to V^*$ denote composition
+with $T$ on linear functionals. Then $\dim \ker T^* = (\dim \ker T + \dim W) - \dim V$,
+with subtraction in the natural numbers.
+
+Source: Sheldon Axler, *Linear Algebra Done Right*, 4th ed., 3.128(b), p. 111, for real or
+complex scalars. The extension to arbitrary fields is derived here. -/
+theorem finrank_ker_dualMap [FiniteDimensional K V] [FiniteDimensional K W] (T : V →ₗ[K] W) :
+    finrank K (ker T.dualMap) = finrank K (ker T) + finrank K W - finrank K V := by
+  have h₁ := Subspace.finrank_add_finrank_dualAnnihilator_eq (range T)
+  have h₂ := T.finrank_range_add_finrank_ker
+  rw [ker_dualMap_eq_dualAnnihilator_range]
+  omega
+
+/-- **Image from a generator of the dual kernel.** Let $T : V \to W$ be a linear map of vector
+spaces over a field $K$, with dual map $T^* : W^* \to V^*$. If $\varphi \in W^*$ spans
+$\ker T^*$, then $T(V) = \ker \varphi$. The functional may be zero.
+
+Source: Sheldon Axler, *Linear Algebra Done Right*, 4th ed., Exercise 3F.29(a), p. 117, for
+finite-dimensional real or complex spaces. The extension to spaces of arbitrary dimension over
+any field is derived here. -/
+theorem range_eq_ker_of_ker_dualMap_eq_span (T : V →ₗ[K] W) {φ : Dual K W}
+    (h : ker T.dualMap = K ∙ φ) : range T = ker φ := by
+  rwa [← Subspace.dualAnnihilator_inj, ← ker_dualMap_eq_dualAnnihilator_range,
+    ← range_dualMap_eq_dualAnnihilator_ker, range_dualMap_dual_eq_span_singleton]
+
+/-- **Kernel from a generator of the dual image.** Let $T : V \to W$ be a linear map of vector
+spaces over a field $K$, with dual map $T^* : W^* \to V^*$. If $\psi \in V^*$ spans
+$T^*(W^*)$, then $\ker T = \ker \psi$. The functional may be zero.
+
+Source: Sheldon Axler, *Linear Algebra Done Right*, 4th ed., Exercise 3F.29(b), p. 117, for
+finite-dimensional real or complex spaces. The extension to spaces of arbitrary dimension over
+any field is derived here. -/
+theorem ker_eq_ker_of_range_dualMap_eq_span (T : V →ₗ[K] W) {ψ : Dual K V}
+    (h : range T.dualMap = K ∙ ψ) : ker T = ker ψ := by
+  rwa [← Subspace.dualAnnihilator_inj, ← range_dualMap_eq_dualAnnihilator_ker T,
+    ← range_dualMap_eq_dualAnnihilator_ker ψ, range_dualMap_dual_eq_span_singleton]
+
+end LinearMap
