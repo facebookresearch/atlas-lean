@@ -103,123 +103,130 @@ noncomputable def transitionMatrix (q : V → Finset V → ℝ) (r : ℝ) :
     if v ∈ S then ∑ A ∈ (G.neighborFinset v).powerset, q v A * (if S ∪ A = T then 1 else 0)
     else ∑ u, dispersal G v u * (if S.erase u = T then 1 else 0)
 
-/-- **Transition matrix of Bernoulli proliferation on a graph.** A state is the set `S` of the
-vertices of the finite simple graph `G` that hold mutants; the other vertices hold residents. The
-individual at `v` has fitness `f_S(v) = r` if `v ∈ S` and `f_S(v) = 1` otherwise, and
-`F_S = ∑_w f_S(w)`. The entry at `(S, T)` is the sum over the vertices `v` of `f_S(v) / F_S` times
-- for a resident `v ∉ S`, the sum of `q(v, u)` over the vertices `u` with `S \ {u} = T`, where
-  `q(v, u) = 1 / deg v` for each neighbour `u` of `v` and `0` for the other vertices, except that a
-  vertex `v` with no neighbour has `q(v, v) = 1` (`BirthDeathMoran.dispersal`);
-- for a mutant `v ∈ S`, `p` if `S ∪ N(v) = T`, plus `1 - p` if `S = T`, where `N(v)` is the set
-  of neighbours of `v`,
+/-- **Transition matrix of Bernoulli proliferation on a graph.** A state is the set $S$ of the
+vertices of the finite simple graph $G$ that hold mutants; the other vertices hold residents. The
+individual at $v$ has fitness $f_S(v) = r$ if $v \in S$ and $f_S(v) = 1$ otherwise, and
+$F_S = \sum_w f_S(w)$. The entry at $(S, T)$ is the sum over the vertices $v$ of $f_S(v) / F_S$
+times
+- for a resident $v \notin S$, the sum of $q(v, u)$ over the vertices $u$ with
+  $S \setminus \{u\} = T$, where $q(v, u) = 1 / \deg v$ for each neighbour $u$ of $v$ and $0$ for
+  the other vertices, except that a vertex $v$ with no neighbour has $q(v, v) = 1$
+  (`BirthDeathMoran.dispersal`);
+- for a mutant $v \in S$, $p$ if $S \cup N(v) = T$, plus $1 - p$ if $S = T$, where $N(v)$ is the
+  set of neighbours of $v$,
 
-with `x / 0` read as `0`. When `r > 0`, `0 ≤ p ≤ 1`, `G` has a vertex and no vertex of `G` is
+with $x / 0$ read as $0$. When $r > 0$, $0 \le p \le 1$, $G$ has a vertex and no vertex of $G$ is
 isolated, these are the probabilities of one step of the source's process: a vertex is chosen with
 probability proportional to its fitness; a chosen resident replaces a uniformly random neighbour by
-a resident; a chosen mutant turns all its neighbours into mutants with probability `p`, and
+a resident; a chosen mutant turns all its neighbours into mutants with probability $p$, and
 nothing happens otherwise.
 
 Source: introduced here, for Bernoulli proliferation of F. Alcalde Cuesta, G. Guerberoff and Á.
 Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open Sci.
 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is stated
-there for a connected undirected graph, `r > 0` and `p ∈ [0, 1]`. -/
+there for a connected undirected graph, $r > 0$ and $p \in [0, 1]$. -/
 noncomputable def bernoulliMatrix (r p : ℝ) : Matrix (Finset V) (Finset V) ℝ :=
   transitionMatrix G (bernoulliKernel G p) r
 
-/-- **Transition matrix of binomial proliferation on a graph.** A state is the set `S` of the
-vertices of the finite simple graph `G` that hold mutants; the other vertices hold residents. The
-individual at `v` has fitness `f_S(v) = r` if `v ∈ S` and `f_S(v) = 1` otherwise, and
-`F_S = ∑_w f_S(w)`. The entry at `(S, T)` is the sum over the vertices `v` of `f_S(v) / F_S` times
-- for a resident `v ∉ S`, the sum of `q(v, u)` over the vertices `u` with `S \ {u} = T`, where
-  `q(v, u) = 1 / deg v` for each neighbour `u` of `v` and `0` for the other vertices, except that a
-  vertex `v` with no neighbour has `q(v, v) = 1` (`BirthDeathMoran.dispersal`);
-- for a mutant `v ∈ S`, the sum of `p ^ |A| (1 - p) ^ (deg v - |A|)` over the sets `A` of
-  neighbours of `v` with `S ∪ A = T`,
+/-- **Transition matrix of binomial proliferation on a graph.** A state is the set $S$ of the
+vertices of the finite simple graph $G$ that hold mutants; the other vertices hold residents. The
+individual at $v$ has fitness $f_S(v) = r$ if $v \in S$ and $f_S(v) = 1$ otherwise, and
+$F_S = \sum_w f_S(w)$. The entry at $(S, T)$ is the sum over the vertices $v$ of $f_S(v) / F_S$
+times
+- for a resident $v \notin S$, the sum of $q(v, u)$ over the vertices $u$ with
+  $S \setminus \{u\} = T$, where $q(v, u) = 1 / \deg v$ for each neighbour $u$ of $v$ and $0$ for
+  the other vertices, except that a vertex $v$ with no neighbour has $q(v, v) = 1$
+  (`BirthDeathMoran.dispersal`);
+- for a mutant $v \in S$, the sum of $p^{|A|} (1 - p)^{\deg v - |A|}$ over the sets $A$ of
+  neighbours of $v$ with $S \cup A = T$,
 
-with `x / 0` read as `0` and, in the weights at `p = 0` and `p = 1`, `0⁰` read as `1`. When `r > 0`,
-`0 ≤ p ≤ 1`, `G` has a vertex and no vertex of `G` is isolated, these are the probabilities of one
-step of the source's process: a vertex is chosen with probability proportional to its fitness; a
-chosen resident replaces a uniformly random neighbour by a resident; a chosen mutant turns each of
-its neighbours into a mutant with probability `p`, independently.
+with $x / 0$ read as $0$ and, in the weights at $p = 0$ and $p = 1$, $0^0$ read as $1$. When
+$r > 0$, $0 \le p \le 1$, $G$ has a vertex and no vertex of $G$ is isolated, these are the
+probabilities of one step of the source's process: a vertex is chosen with probability proportional
+to its fitness; a chosen resident replaces a uniformly random neighbour by a resident; a chosen
+mutant turns each of its neighbours into a mutant with probability $p$, independently.
 
 Source: introduced here, for binomial proliferation of F. Alcalde Cuesta, G. Guerberoff and Á.
 Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open Sci.
 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is stated
-there for a connected undirected graph, `r > 0` and `p ∈ [0, 1]`. -/
+there for a connected undirected graph, $r > 0$ and $p \in [0, 1]$. -/
 noncomputable def binomialMatrix (r p : ℝ) : Matrix (Finset V) (Finset V) ℝ :=
   transitionMatrix G (binomialKernel G p) r
 
-/-- **Mean fixation probability of a process on mutant sets.** For a real matrix `P` indexed by
-the sets of vertices of a finite vertex set `V`, the average `(1/N) ∑_v Φ_{v}` over the `N`
-vertices of `Φ_{v} = BdDbMoran.fixationProbFrom P {v}`, the limit as `n → ∞` of `Pⁿ({v}, V)`.
-Where the limit does not exist, `Φ_{v}` is an unspecified value, and `x / 0` is read as `0`, so
-an empty vertex set gives `0`. When `P` is a stochastic matrix under which `V` is absorbing,
-`Φ_{v}` is the probability that a single mutant at `v` takes over, and the average is the
-fixation probability of a single mutant placed at a uniformly random vertex; with one vertex `v`,
-`{v} = V` and the average is `1`.
+/-- **Mean fixation probability of a process on mutant sets.** For a real matrix $P$ indexed by
+the sets of vertices of a finite vertex set $V$, the average $\frac{1}{N} \sum_v \Phi_{\{v\}}$ over
+the $N$ vertices of $\Phi_{\{v\}}$ (`BdDbMoran.fixationProbFrom P {v}`), the limit as
+$n \to \infty$ of $P^n(\{v\}, V)$. Where the limit does not exist, $\Phi_{\{v\}}$ is an
+unspecified value, and $x / 0$ is read as $0$, so an empty vertex set gives $0$. When $P$ is a
+stochastic matrix under which $V$ is absorbing, $\Phi_{\{v\}}$ is the probability that a single
+mutant at $v$ takes over, and the average is the fixation probability of a single mutant placed
+at a uniformly random vertex; with one vertex $v$, $\{v\} = V$ and the average is $1$.
 
-Source: introduced here, for the mean fixation probability `Φ₁` of F. Alcalde Cuesta, G. Guerberoff
-and Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc.
-Open Sci. 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is
-stated there for the Moran process and the two proliferation processes. -/
+Source: introduced here, for the mean fixation probability $\Phi_1$ of F. Alcalde Cuesta, G.
+Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on
+graphs", R. Soc. Open Sci. 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read),
+Section 2, which is stated there for the Moran process and the two proliferation processes. -/
 noncomputable def meanFixationProb (P : Matrix (Finset V) (Finset V) ℝ) : ℝ :=
   (∑ v, fixationProbFrom P {v}) / Fintype.card V
 
-/-- **Absorption time of a process on mutant sets.** For a real matrix `P` indexed by the sets of
-vertices of a finite vertex set `V` and a set `S`, the sum `∑_{t ≥ 0} (1 - Pᵗ(S, ∅) - Pᵗ(S, V))`,
-read as `0` unless the series converges absolutely. When `P` is a stochastic matrix under which `∅`
-and `V` are absorbing and the process started at `S` is absorbed with probability `1`, the term of
-index `t` is the probability `P(τ > t)` that the process started at `S` has not reached `∅` or `V`
-by step `t`, and the sum is the mean `E[τ]` of the absorption time `τ`.
+/-- **Absorption time of a process on mutant sets.** For a real matrix $P$ indexed by the sets of
+vertices of a finite vertex set $V$ and a set $S$, the sum
+$\sum_{t \ge 0} (1 - P^t(S, \emptyset) - P^t(S, V))$, read as $0$ unless the series converges
+absolutely. When $P$ is a stochastic matrix under which $\emptyset$ and $V$ are absorbing and the
+process started at $S$ is absorbed with probability $1$, the term of index $t$ is the probability
+$P(\tau > t)$ that the process started at $S$ has not reached $\emptyset$ or $V$ by step $t$, and
+the sum is the mean $E[\tau]$ of the absorption time $\tau$.
 
-Source: introduced here, for the absorption time `τ_S` of F. Alcalde Cuesta, G. Guerberoff and Á.
-Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open Sci.
-13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is stated
-there for the Moran process and the two proliferation processes. -/
+Source: introduced here, for the absorption time $\tau_S$ of F. Alcalde Cuesta, G. Guerberoff and
+Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open
+Sci. 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is
+stated there for the Moran process and the two proliferation processes. -/
 noncomputable def absorptionTime (P : Matrix (Finset V) (Finset V) ℝ) (S : Finset V) : ℝ :=
   ∑' t : ℕ, (1 - (P ^ t) S ∅ - (P ^ t) S univ)
 
-/-- **Fixation time of a process on mutant sets.** For a real matrix `P` indexed by the sets of
-vertices of a finite vertex set `V` and a set `S`, the sum
-`∑_{t ≥ 0} (1 - Pᵗ(S, V) / Φ_S)`, where `Φ_S = BdDbMoran.fixationProbFrom P S` is the limit as
-`n → ∞` of `Pⁿ(S, V)`, with an unspecified value where the limit does not exist. The sum is read
-as `0` unless the series converges absolutely, and `x / 0` is read as `0`; when `Φ_S = 0` the
-terms are `1` and the value is `0`. When `P` is a stochastic matrix under which `∅` and `V` are
-absorbing, the process started at `S` is absorbed with probability `1` and `Φ_S > 0`, the term of
-index `t` is the probability `P(τ > t ∣ fixation)` that the process started at `S` has not reached
-`V` by step `t`, given that it reaches `V`, and the sum is the mean `E[τ ∣ fixation]` of the
-absorption time given fixation.
+/-- **Fixation time of a process on mutant sets.** For a real matrix $P$ indexed by the sets of
+vertices of a finite vertex set $V$ and a set $S$, the sum
+$\sum_{t \ge 0} (1 - P^t(S, V) / \Phi_S)$, where $\Phi_S$ (`BdDbMoran.fixationProbFrom P S`) is
+the limit as $n \to \infty$ of $P^n(S, V)$, with an unspecified value where the limit does not
+exist. The sum is read as $0$ unless the series converges absolutely, and $x / 0$ is read as $0$;
+when $\Phi_S = 0$ the terms are $1$ and the value is $0$. When $P$ is a stochastic matrix under
+which $\emptyset$ and $V$ are absorbing, the process started at $S$ is absorbed with probability
+$1$ and $\Phi_S > 0$, the term of index $t$ is the probability $P(\tau > t \mid \text{fixation})$
+that the process started at $S$ has not reached $V$ by step $t$, given that it reaches $V$, and
+the sum is the mean $E[\tau \mid \text{fixation}]$ of the absorption time given fixation.
 
-Source: introduced here, for the fixation time `T_S` of F. Alcalde Cuesta, G. Guerberoff and Á.
+Source: introduced here, for the fixation time $T_S$ of F. Alcalde Cuesta, G. Guerberoff and Á.
 Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open Sci.
 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is stated
 there for the Moran process and the two proliferation processes. -/
 noncomputable def fixationTime (P : Matrix (Finset V) (Finset V) ℝ) (S : Finset V) : ℝ :=
   ∑' t : ℕ, (1 - (P ^ t) S univ / fixationProbFrom P S)
 
-/-- **Mean absorption time of a single mutant.** For a real matrix `P` indexed by the sets of
-vertices of a finite vertex set `V`, the average `(1/N) ∑_v τ_{v}` over the `N` vertices of the
-absorption times `τ_{v} = absorptionTime P {v}` from a single mutant, with `x / 0` read as `0`.
-With one vertex `v`, `{v} = V`, and the average is `0` when `P(V, V) = 1` and `P(V, ∅) = 0`.
+/-- **Mean absorption time of a single mutant.** For a real matrix $P$ indexed by the sets of
+vertices of a finite vertex set $V$, the average $\frac{1}{N} \sum_v \tau_{\{v\}}$ over the $N$
+vertices of the absorption times $\tau_{\{v\}}$ (`absorptionTime P {v}`) from a single mutant, with
+$x / 0$ read as $0$. With one vertex $v$, $\{v\} = V$, and the average is $0$ when $P(V, V) = 1$
+and $P(V, \emptyset) = 0$.
 
-Source: introduced here, for the mean absorption time `τ₁` of F. Alcalde Cuesta, G. Guerberoff and
-Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open
-Sci. 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is
-stated there for the Moran process and the two proliferation processes. -/
+Source: introduced here, for the mean absorption time $\tau_1$ of F. Alcalde Cuesta, G. Guerberoff
+and Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc.
+Open Sci. 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which
+is stated there for the Moran process and the two proliferation processes. -/
 noncomputable def meanAbsorptionTime (P : Matrix (Finset V) (Finset V) ℝ) : ℝ :=
   (∑ v, absorptionTime P {v}) / Fintype.card V
 
-/-- **Mean fixation time of a single mutant.** For a real matrix `P` indexed by the sets of
-vertices of a finite vertex set `V`, the plain average `(1/N) ∑_v T_{v}` over the `N` vertices of
-the fixation times `T_{v} = fixationTime P {v}` from a single mutant, with `x / 0` read as `0`.
-It is the plain average, not the average weighted by the fixation probabilities `Φ_{v}`. With one
-vertex `v`, `{v} = V`, and the average is `0` when `P(V, V) = 1` and `P(V, ∅) = 0`.
+/-- **Mean fixation time of a single mutant.** For a real matrix $P$ indexed by the sets of
+vertices of a finite vertex set $V$, the plain average $\frac{1}{N} \sum_v T_{\{v\}}$ over the $N$
+vertices of the fixation times $T_{\{v\}}$ (`fixationTime P {v}`) from a single mutant, with
+$x / 0$ read as $0$. It is the plain average, not the average weighted by the fixation
+probabilities $\Phi_{\{v\}}$. With one vertex $v$, $\{v\} = V$, and the average is $0$ when
+$P(V, V) = 1$ and $P(V, \emptyset) = 0$.
 
-Source: introduced here, for the mean fixation time `T₁` of F. Alcalde Cuesta, G. Guerberoff and Á.
-Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open Sci.
-13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2 (the average of
-`T_S` over the sets `S` with one element), which is stated there for the Moran process and the two
-proliferation processes. -/
+Source: introduced here, for the mean fixation time $T_1$ of F. Alcalde Cuesta, G. Guerberoff and
+Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open
+Sci. 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2 (the average
+of $T_S$ over the sets $S$ with one element), which is stated there for the Moran process and the
+two proliferation processes. -/
 noncomputable def meanFixationTime (P : Matrix (Finset V) (Finset V) ℝ) : ℝ :=
   (∑ v, fixationTime P {v}) / Fintype.card V
 
