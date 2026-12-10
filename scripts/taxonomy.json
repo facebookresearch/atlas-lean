@@ -28957,6 +28957,7 @@
   "MathlibExt/GroupTheory/UniqueIrreducibleRepresentationsSU2Kourovka16Problem58": {"to": "RepresentationTheory/lie-and-topological-representations", "title": "Groups with one irreducible representation in each dimension"},
   "WantedExt/GroupTheory/UniqueProductNotLeftOrderableKourovka15Problem49Wanted": {"to": "GroupTheory/orderable-groups", "title": "Unique product groups"},
   "WantedExt/GroupTheory/UniqueProductPresentationPolycyclicKourovka13Problem11Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Groups with unique ordered-product normal forms"},
+  "WantedExt/GroupTheory/UnitriangularSylowWanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Applications of the Sylow theorems"},
   "WantedExt/GroupTheory/UpperCompositionFactorsKourovka11Problem57Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Upper composition factors of finitely generated groups"},
   "WantedExt/GroupTheory/WeakChainConditionsKourovka10Problem14Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Weak chain conditions on subgroups"},
   "WantedExt/GroupTheory/WordMapsSurjectivityKourovka16Problem68Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Word maps on Lie groups"},
