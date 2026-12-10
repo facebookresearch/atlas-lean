@@ -53,8 +53,7 @@ and only if every $a^n-sb$, $n\ge1$, has an odd prime divisor below $b$. Divisib
 the integers, including when a term is negative.
 
 Source: Keith Conrad, [*Patterns in primes*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/prime-patterns-1.pdf#page=9),
-§4, Theorem 4.6, pp. 9–10; the two choices of sign are combined here. The assumption $a>1$
-follows the source and is not needed by the congruence argument. -/
+§4, Theorem 4.6, pp. 9–10. -/
 public theorem Nat.bounded_prime_cover_mul_pow_iff {a b : ℕ} (_ha : 1 < a) (hb : 1 < b)
     (hab : a.Coprime b) (s : ℤ) (hs : s = 1 ∨ s = -1) :
     (∀ n : ℕ, 0 < n → ∃ p : ℕ, p.Prime ∧ Odd p ∧ p < b ∧ (p : ℤ) ∣ b * (a : ℤ) ^ n - s) ↔
