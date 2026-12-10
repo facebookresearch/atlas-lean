@@ -37,7 +37,10 @@ namespace Real
 /-- **Interval step functions.** The real vector space of step functions on $\mathbb R$ consists
 of the finite linear combinations of indicators of intervals. An interval may be unbounded,
 empty, or a singleton; either finite endpoint may be included or excluded. Terms with zero
-coefficient can be omitted. See Axler, *Measure, Integration & Real Analysis*, §3B, 3.46, p. 97. -/
+coefficient can be omitted.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, Definition 3.46, p.
+97 (https://measure.axler.net/). -/
 noncomputable def intervalStepFunctions : Submodule ℝ (ℝ → ℝ) :=
   Submodule.span ℝ {g | ∃ I : Set ℝ, I.OrdConnected ∧ g = I.indicator 1}
 
@@ -47,7 +50,10 @@ private lemma indicator_one_mem_step {I : Set ℝ} (hI : I.OrdConnected) :
 
 /-- **Products of interval step functions.** If $f$ and $g$ are finite real linear combinations
 of indicators of intervals of $\mathbb R$, then their pointwise product is another such linear
-combination. Derived here from Axler, *Measure, Integration & Real Analysis*, §3B, 3.46, p. 97. -/
+combination.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, Definition 3.46, p.
+97 (https://measure.axler.net/). Closure under products is derived here from the definition. -/
 theorem mul_mem_intervalStepFunctions {f g : ℝ → ℝ} (hf : f ∈ intervalStepFunctions)
     (hg : g ∈ intervalStepFunctions) : f * g ∈ intervalStepFunctions := by
   induction hf, hg using Submodule.span_induction₂ with
@@ -67,8 +73,10 @@ theorem mul_mem_intervalStepFunctions {f g : ℝ → ℝ} (hf : f ∈ intervalSt
 /-- **Integral norm of a step function on disjoint intervals.** For a finite family of
 pairwise disjoint intervals $I_i$ of the real line and real constants $c_i$, the nonnegative
 Lebesgue integral of $|\sum_i c_i\mathbf 1_{I_i}|$ equals $\sum_i |c_i|\,|I_i|$, where
-$|I_i|$ is Lebesgue measure and $0\cdot\infty=0$. Axler, *Measure, Integration & Real
-Analysis*, §3B, following 3.46, p. 97; allowing zero coefficients is derived here. -/
+$|I_i|$ is Lebesgue measure and $0\cdot\infty=0$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, discussion
+following 3.46, p. 97 (https://measure.axler.net/). Allowing zero coefficients is derived here. -/
 theorem lintegral_abs_step_disjoint {ι : Type*} [Fintype ι] (I : ι → Set ℝ) (c : ι → ℝ)
     (hI : ∀ i, (I i).OrdConnected) (hd : Pairwise fun i j ↦ Disjoint (I i) (I j)) :
     ∫⁻ x, ‖∑ i, (I i).indicator (fun _ ↦ c i) x‖ₑ = ∑ i, ‖c i‖ₑ * volume (I i) := by
@@ -155,7 +163,9 @@ private lemma dense_stepClasses : Dense (stepClasses : Set (Lp ℝ 1 (volume : M
 /-- **Density of step functions in the integral norm.** Let $f:\mathbb R\to\mathbb R$ be
 Lebesgue integrable. For every $\varepsilon>0$ there is a Lebesgue integrable finite linear
 combination $g$ of interval indicators such that $\int_{\mathbb R}|f(x)-g(x)|\,dx<\varepsilon$.
-See Axler, *Measure, Integration & Real Analysis*, §3B, 3.47, pp. 97–98. -/
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, result 3.47, pp.
+97–98 (https://measure.axler.net/). -/
 theorem exists_intervalStepFunction_integral_abs_sub_lt {f : ℝ → ℝ} (hf : Integrable f)
     {ε : ℝ} (hε : 0 < ε) : ∃ g ∈ intervalStepFunctions, Integrable g ∧ ∫ x, |f x - g x| < ε := by
   obtain ⟨_, ⟨g, hg, hstep, rfl⟩, hdist⟩ :=
