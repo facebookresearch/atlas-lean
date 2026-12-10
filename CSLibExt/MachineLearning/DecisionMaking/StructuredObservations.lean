@@ -13,12 +13,11 @@ public import CSLibExt.MachineLearning.Bandit.CanonicalModel
 /-!
 # Decision making with structured observations
 
-In decision making with structured observations (DMSO), a model `M` maps each decision `π : D`
-to a probability measure `M π` on pairs `(r, o)` of a real reward `r` and an observation `o : O`.
-The mean reward is `f^M(π) = ∫ r ∂M π`, an optimal decision maximizes it, and over `T` rounds a
-learner draws each decision from a law chosen from the past rewards and observations, which the
-true model then generates. Its expected regret is `𝔼[∑_{t < T} (f^M(π_M) - f^M(π_t))]`, the
-expectation over the interaction of the source's regret.
+In decision making with structured observations, a model assigns each decision a joint law for a
+real reward and an observation. The mean reward of a decision is the integral of the reward
+coordinate under this law. An optimal decision maximizes that mean. In each round the learner draws
+a decision using the previous history, then observes a reward and observation drawn from the true
+model at that decision. The formal regret sums the integrals of the individual mean-reward gaps.
 
 ## Main definitions
 
@@ -46,12 +45,10 @@ singletons every map is one. Rewards are real, so the bounded-mean convention
 `𝓜` is a set of models and realizability, `M⋆ ∈ 𝓜`, is membership; the definitions here are
 about a single model, the true one.
 
-The source's regret (Eq. (7.3)) is a random variable: the law `p_t` of the decision of round `t`
-depends on the history so far, and the source bounds the regret with high probability and writes
-`𝔼[Reg]` for its mean. `regret` is that mean, the expectation over the law of the interaction of
-the sum of the gaps `f^M(π_M) - f^M(π_t)`. Its optimal value is the supremum `⨆ π, f^M(π)`,
-which is `f^M(π_M)` whenever an optimal decision `π_M` exists (`Model.iSup_meanReward_eq`); the
-source writes `π_M ∈ argmax f^M`.
+Foster and Rakhlin's Eq. (7.3) sums gaps averaged over the decision law at each realised history. In
+their bounded-mean setting with an optimal decision, `regret` measures the expectation of that
+quantity. The Lean definition itself sums separate Bochner integrals and does not require bounded
+means or an attained optimum.
 
 The law `historyLaw` is built by the same recursion as main's canonical bandit model
 `Bandit.canonicalLaw`, composing at each round the learner's kernel and the model with the law of
@@ -77,12 +74,13 @@ open MeasureTheory ProbabilityTheory Finset
 
 namespace Cslib.MachineLearning.DecisionMaking
 
-/-- **Model of decision making with structured observations.** A model is a probability kernel
-`M` from decisions `π : D` to pairs `(r, o)` of a real reward and an observation `o : O`.
+/-- **Model of decision making with structured observations.** A model is a probability kernel from
+a measurable decision space to pairs consisting of a real reward and an observation in a measurable
+observation space.
 
-Source: introduced here, for the models of D. J. Foster and A. Rakhlin, lecture notes,
-arXiv:2312.16730v2, Section 7.1 (Assumption 7.1), which are stated there as maps
-`M : Π → Δ(R × O)` with rewards in `R ⊆ ℝ`. -/
+Source: construction based on Foster and Rakhlin, arXiv:2312.16730v2, §7.1, Assumption 7.1. They
+assign each decision a law on reward–observation pairs; the kernel here also requires measurability
+in the decision. -/
 structure Model (D O : Type*) [MeasurableSpace D] [MeasurableSpace O] where
   /-- The law of the reward and observation of each decision. -/
   kernel : Kernel D (ℝ × O)
@@ -97,12 +95,12 @@ namespace Model
 
 variable (M : Model D O)
 
-/-- **Mean reward.** The mean reward of a decision `π` under a model `M` is
-`f^M(π) = ∫ r ∂M(π)`, a Bochner integral, read as `0` when the reward is not integrable.
+/-- **Mean reward.** For a model $M$ and decision $a$, the mean reward is the Bochner integral of
+the reward coordinate under the joint law $M(a)$. It is zero by convention if this coordinate is not
+integrable.
 
-Source: introduced here, for the mean reward `f^M(π) = 𝔼^{M,π}[r]` of D. J. Foster and
-A. Rakhlin, lecture notes, arXiv:2312.16730v2, Section 7.1, which is stated there for models
-whose mean rewards lie in `[0, 1]`. -/
+Source: Foster and Rakhlin, arXiv:2312.16730v2, §7.1, define the mean reward by expectation and
+assume it lies in $[0,1]$. -/
 noncomputable def meanReward (π : D) : ℝ := ∫ x, x.1 ∂M.kernel π
 
 -- API lemma, documented by its name: the mean reward is measurable in the decision.
@@ -110,22 +108,22 @@ theorem measurable_meanReward : Measurable M.meanReward :=
   ((measurable_fst.comp measurable_snd).stronglyMeasurable.integral_kernel_prod_right'
     (κ := M.kernel)).measurable
 
-/-- **Bounded means.** A model has bounded means when every decision's reward is integrable with
-mean in `[0, 1]`; the rewards themselves may be unbounded.
+/-- **Bounded means.** For every decision, the reward coordinate is integrable and its mean lies in
+$[0,1]$. The reward draws need not themselves be bounded.
 
 Source: D. J. Foster and A. Rakhlin, lecture notes, arXiv:2312.16730v2, Section 7.1 (after
 Assumption 7.2). -/
 def HasBoundedMeans : Prop :=
   ∀ π, Integrable (fun x : ℝ × O => x.1) (M.kernel π) ∧ M.meanReward π ∈ Set.Icc (0 : ℝ) 1
 
-/-- **Optimal decision.** A decision `π` is optimal for a model `M` when it maximizes the mean
-reward: `f^M(π') ≤ f^M(π)` for every decision `π'`.
+/-- **Optimal decision.** A decision $a$ is optimal if every decision has mean reward at most that
+of $a$.
 
 Source: D. J. Foster and A. Rakhlin, lecture notes, arXiv:2312.16730v2, Section 7.1. -/
 def IsOptimalDecision (π : D) : Prop := ∀ π', M.meanReward π' ≤ M.meanReward π
 
-/-- **The optimal value is attained at an optimal decision.** If `π` is an optimal decision of a
-model `M`, then `⨆ π', f^M(π') = f^M(π)`.
+/-- **The optimal value is attained at an optimal decision.** If a decision $a$ maximizes the
+model's mean reward function $f$, then $\sup_b f(b)=f(a)$, where $b$ ranges over all decisions.
 
 Source: derived here. -/
 theorem iSup_meanReward_eq {π : D} (hπ : M.IsOptimalDecision π) :
@@ -138,44 +136,40 @@ end Model
 -- Histories of `t` rounds: the decision, reward and observation of each round.
 abbrev History (D O : Type*) (t : ℕ) : Type _ := Fin t → D × (ℝ × O)
 
-/-- **Learner.** A learner is a sequence of probability kernels, the kernel of round `t + 1`
-mapping each history of `t` rounds to the law `p_{t+1}` of the next decision.
+/-- **Learner.** For each history length $t$, a learner supplies a probability kernel from histories
+of $t$ decision–reward–observation triples to the next decision.
 
-Source: introduced here, for the learners of D. J. Foster and A. Rakhlin, lecture notes,
-arXiv:2312.16730v2, Section 7.1, which are stated there as choosing at each round `t` a
-distribution `p_t ∈ Δ(Π)` from the past rewards and observations. -/
+Source: construction based on Foster and Rakhlin, arXiv:2312.16730v2, §7.1, where a learner chooses
+each round's decision distribution from past data. -/
 structure Learner (D O : Type*) [MeasurableSpace D] [MeasurableSpace O] where
-  /-- The kernel of round `t + 1`, from the histories of `t` rounds to the decisions. -/
+  /-- The kernel from histories of the preceding rounds to the next decision. -/
   kernel (t : ℕ) : Kernel (History D O t) D
   /-- Each history gets a probability measure. -/
   isMarkovKernel_kernel (t : ℕ) : IsMarkovKernel (kernel t)
 
 attribute [instance] Learner.isMarkovKernel_kernel
 
-/-- **Law of the history.** For a model `M` and a learner `p`, the law on histories of `n` rounds
-obtained by drawing at each round the decision from the learner's kernel applied to the history
-so far and then the reward and observation from `M` at that decision; for `n = 0` it is the point
-mass at the empty history.
+/-- **Law of the history.** The law of a history of zero rounds is the point mass at the empty
+history. At each subsequent round, draw the next decision from the learner's kernel at the current
+history, draw the reward and observation jointly from the model at that decision, and append the
+triple.
 
-Source: introduced here, for the protocol of D. J. Foster and A. Rakhlin, lecture notes,
-arXiv:2312.16730v2, Section 7.1 (Assumption 7.1), which is stated there as drawing `π_t ∼ p_t`
-and then `(r_t, o_t) ∼ M⋆(π_t)` for `t = 1, …, T`. -/
+Source: construction based on the sampling protocol of Foster and Rakhlin, arXiv:2312.16730v2, §7.1,
+Assumption 7.1. -/
 noncomputable def historyLaw (M : Model D O) (p : Learner D O) : (n : ℕ) → Measure (History D O n)
   | 0 => Measure.dirac default
   | n + 1 => (((historyLaw M p n) ⊗ₘ p.kernel n) ⊗ₘ
       Kernel.prodMkLeft (History D O n) M.kernel).map fun q => Fin.snoc q.1.1 (q.1.2, q.2)
 
-/-- **Expected regret.** The expected regret of a learner `p` against a model `M` over `T`
-rounds is `∑_{t < T} ∫ (⨆ π, f^M(π) - f^M(π_t)) dℙ`, the expectation under the law
-`ℙ = historyLaw M p T` of the history of the sum of the gaps, where `π_t` is the decision of round
-`t + 1`. The supremum `⨆ π, f^M(π)` is taken in `ℝ`, read as `0` when the mean rewards are not
-bounded above, and the integral is a Bochner integral, read as `0` when its integrand is not
-integrable.
+/-- **Expected regret.** Let $V$ be the real supremum of the model's decision means, with value zero
+if they are unbounded above. For a history of $T$ rounds, let $A_t$ denote the decision at
+zero-based index $t$, and let $f$ denote the model's mean reward. Regret sums, over those indices,
+the Bochner integrals of $V-f(A_t)$ under the full history law. A nonintegrable gap contributes zero
+at its own index.
 
-Source: introduced here, for the regret of D. J. Foster and A. Rakhlin, lecture notes,
-arXiv:2312.16730v2, Section 7.1, Eq. (7.3), which is stated there as the random sum
-`∑_{t=1}^T 𝔼_{π_t ∼ p_t}[f^{M⋆}(π_{M⋆}) - f^{M⋆}(π_t)]` over the realised history, for an
-optimal decision `π_{M⋆}`. -/
+Source: construction motivated by D. J. Foster and A. Rakhlin, arXiv:2312.16730v2, §7.1, Eq. (7.3).
+Their quantity uses an optimal decision and averages each gap over the decision law at the realised
+history. -/
 noncomputable def regret (M : Model D O) (p : Learner D O) (T : ℕ) : ℝ :=
   ∑ t : Fin T, ∫ h, ((⨆ π, M.meanReward π) - M.meanReward (h t).1) ∂historyLaw M p T
 
@@ -227,8 +221,10 @@ private theorem map_decision_historyLaw_const (M : Model D O) (π₀ : D)
         rw [Measure.fst_compProd, Measure.fst_compProd]
       rw [this, ← Measure.map_map (by fun_prop) (measurable_fst.comp measurable_fst), hfst, ih j]
 
-/-- **Regret of a fixed decision.** If a learner draws the decision `π₀` at every round, its
-regret against a model `M` over `T` rounds is `T (⨆ π, f^M(π) - f^M(π₀))`.
+/-- **Regret of a fixed decision.** Suppose decision singletons are measurable and every learner
+kernel is the constant point mass at the same decision $a$. Let $f$ be the model's mean reward and
+let $V$ be its real supremum over decisions, with value zero if the means are unbounded above. Over
+$T$ rounds the regret is $T(V-f(a))$.
 
 Source: derived here. -/
 theorem regret_const [MeasurableSingletonClass D] (M : Model D O) (π₀ : D) (p : Learner D O)
@@ -243,19 +239,18 @@ theorem regret_const [MeasurableSingletonClass D] (M : Model D O) (π₀ : D) (p
   rw [regret, sum_congr rfl fun t _ => key t, sum_const, card_univ, Fintype.card_fin,
     nsmul_eq_mul]
 
-/-- **A bandit is a model with no observations.** A stochastic `k`-armed bandit `ν`, with reward
-law `P_a` for the arm `a`, is the model with decisions the arms, the trivial observation, and
-`M(a) = P_a ⊗ δ_()`.
+/-- **A bandit is a model with no observations.** The decisions are the arms of a stochastic
+$k$-armed bandit. At each arm the joint law is the pushforward of its reward law by the map sending
+each reward to that reward paired with the unique observation.
 
-Source: introduced here, for the `k`-armed case `Π = [k]` of the structured bandits of
-D. J. Foster and A. Rakhlin, lecture notes, arXiv:2312.16730v2, Section 7.1, Example 7.1, which
-are stated there as the case of no observations, `O = {∅}`. -/
+Source: finite-armed instance of the singleton-observation setting of Foster and Rakhlin,
+arXiv:2312.16730v2, §7.1, Example 7.1. -/
 noncomputable def ofBandit {k : ℕ} (ν : Bandit.StochasticBandit k) : Model (Fin k) Unit where
   kernel := Kernel.map ν.armKernel fun x => (x, ())
   isMarkovKernel_kernel := Kernel.IsMarkovKernel.map _ (by fun_prop)
 
-/-- **Mean rewards of a bandit.** The mean reward of the arm `a` in the model `ofBandit ν` is the
-mean `μ_a = ∫ x dP_a(x)` of the bandit's arm `a`.
+/-- **Mean rewards of a bandit.** For every arm of a stochastic bandit, the mean reward in the
+associated singleton-observation model equals the bandit's original arm mean.
 
 Source: derived here. -/
 theorem meanReward_ofBandit {k : ℕ} (ν : Bandit.StochasticBandit k) (a : Fin k) :
