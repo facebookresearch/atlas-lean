@@ -30,7 +30,27 @@ where words whose second component represents $0$ (including the empty word) con
 
 Item 1 reuses the construction for the problem whether an automaton over pairs accepts a word $x c^n \times c^n x$: after renaming the letters of $\Gamma$ as the digits $1, \dots, \ell$ and $c$ as $0$, and taking $k = \ell + 1$, an accepted word
 represents a power of $k$ exactly when it has the form $x 0^n \times 0^n x$. Both rest on the undecidability of the problem whether a length-preserving string rewriting system rewrites $a^n$ into $b^n$ for some $n \ge 1$ (Lemma 1 of the source).
-Item 2 recodes all words over $\{0, 1\}$ by the morphism $c \mapsto 0^{m+1}$, $a_i \mapsto 1^i 0^{m-i} 1$, which removes the dependence of the base on the alphabet. A good expansion links a page for the recoding of words over $\{0, 1\}$ that gives item 2, in addition to the linked theorem.
+Item 2 uses the digits $0$ and $1$ to encode the original alphabet, so the
+construction works for any fixed base $k\ge 2$. Enumerate all nonpadding
+symbols in $\Gamma=\Sigma\cup\{d\}$, including the delimiter $d$, as
+$a_1,\dots,a_m$. Set $b=m+1$ and use the length-$b$ code
+$\varphi(c)=0^b$ and $\varphi(a_i)=1^i0^{m-i}1$ for $1\le i\le m$.
+The nonpadding codewords are distinct and begin and end with $1$.
+
+In the recoded language from the reduction, the accepted pairs have the
+form $U0^{bt}\times 0^{bs}V$, where $U$ and $V$ are nonempty strings of
+nonpadding blocks and thus both begin and end with $1$. The denominator is
+positive, and its leading zeros do not change its value. If the quotient
+is $k^i$ with $i\ge 0$, place value gives
+$[U0^{bt}]_k=[V0^i]_k$. Both numerals in this equality are canonical.
+Their trailing-zero counts give $i=bt$, so $U=V$. The two tapes have equal
+length, so $s=t$; decoding the fixed-length blocks then recovers the same
+original nonpadding word on both tapes. Conversely, the same original
+word with equal padding gives quotient $k^{bt}$ by place value. Thus a
+partial padding block cannot give a witness in this construction.
+
+A good expansion links a page for this fixed-length binary recoding, in
+addition to the linked theorem.
 
 ## Sources
 
