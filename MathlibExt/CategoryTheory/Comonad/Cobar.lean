@@ -99,15 +99,7 @@ lemma deltaAtPos_naturality (G : Comonad C) (n : ℕ) (k : Fin n) {X Y : C}
   | succ n ih =>
     match k with
     | ⟨0, _⟩ =>
-      have h1 : (comonadPow G (n + 1 + 1)).map f =
-          (comonadPow G n).map (G.toFunctor.map (G.toFunctor.map f)) := rfl
-      have h2 : (comonadPow G (n + 1)).map f =
-          (comonadPow G n).map (G.toFunctor.map f) := rfl
-      simp only [deltaAtPos] at *
-      rw [h1, h2]
-      rw [← Functor.map_comp, ← Functor.map_comp]
-      congr 1
-      exact G.δ.naturality f
+      exact ((CommSq.mk (G.δ.naturality f)).map (comonadPow G n)).w
     | ⟨k + 1, hk⟩ =>
       simp only [deltaAtPos]
       exact ih ⟨k, by omega⟩ (G.toFunctor.map f)
@@ -137,29 +129,7 @@ lemma epsilonAtPos_naturality (G : Comonad C) (n : ℕ) (i : Fin (n + 1)) {X Y :
   | succ n ih =>
     match i with
     | ⟨0, _⟩ =>
-      have hε : G.toFunctor.map f ≫ G.ε.app Y = G.ε.app X ≫ f :=
-        G.ε.naturality f
-      calc
-        (comonadPow G (n + 1 + 1)).map f ≫
-            (comonadPow G (n + 1)).map (G.ε.app Y)
-            = (comonadPow G n).map (G.toFunctor.map (G.toFunctor.map f)) ≫
-              (comonadPow G n).map (G.toFunctor.map (G.ε.app Y)) := rfl
-        _ = (comonadPow G n).map (G.toFunctor.map (G.toFunctor.map f) ≫
-              G.toFunctor.map (G.ε.app Y)) := by
-          rw [← (comonadPow G n).map_comp]
-        _ = (comonadPow G n).map
-              (G.toFunctor.map (G.toFunctor.map f ≫ G.ε.app Y)) := by
-          rw [← Functor.map_comp]
-        _ = (comonadPow G n).map (G.toFunctor.map (G.ε.app X ≫ f)) := by
-          rw [hε]
-        _ = (comonadPow G n).map (G.toFunctor.map (G.ε.app X) ≫
-              G.toFunctor.map f) := by
-          rw [Functor.map_comp]
-        _ = (comonadPow G n).map (G.toFunctor.map (G.ε.app X)) ≫
-              (comonadPow G n).map (G.toFunctor.map f) := by
-          rw [Functor.map_comp]
-        _ = (comonadPow G (n + 1)).map (G.ε.app X) ≫
-              (comonadPow G (n + 1)).map f := rfl
+      exact ((CommSq.mk (G.ε.naturality f)).map (comonadPow G (n + 1))).w
     | ⟨k + 1, hk⟩ =>
       simp only [epsilonAtPos]
       exact ih ⟨k, by omega⟩ (G.toFunctor.map f)
@@ -322,85 +292,12 @@ noncomputable def cobarCoface (n : ℕ) (i : Fin (n + 2)) :
     cobarObj G R L n ⟶ cobarObj G R L (n + 1) where
   app a := cobarCofaceApp n i a
   naturality a b f := by
-    have hF : (cobarObj G R L n).map f =
-        R.functor.map ((comonadPow G n).map (L.functor.map f)) := rfl
-    have hG : (cobarObj G R L (n + 1)).map f =
-        R.functor.map ((comonadPow G (n + 1)).map (L.functor.map f)) := rfl
-    by_cases h0 : i.val = 0
-    · have ha : cobarCofaceApp n i a =
-          rightCoactionPow G R n (L.functor.obj a) := by
-        unfold cobarCofaceApp
-        rw [dite_eq_left h0]
-      have hb : cobarCofaceApp n i b =
-          rightCoactionPow G R n (L.functor.obj b) := by
-        unfold cobarCofaceApp
-        rw [dite_eq_left h0]
-      rw [ha, hb, hF, hG]
-      exact rightCoactionPow_naturality G R n (L.functor.map f)
-    · by_cases hlast : i.val = n + 1
-      · have ha : cobarCofaceApp n i a =
-            R.functor.map ((comonadPow G n).map (L.coaction.app a)) := by
-          unfold cobarCofaceApp
-          rw [dite_eq_right h0, dite_eq_left hlast]
-        have hb : cobarCofaceApp n i b =
-            R.functor.map ((comonadPow G n).map (L.coaction.app b)) := by
-          unfold cobarCofaceApp
-          rw [dite_eq_right h0, dite_eq_left hlast]
-        rw [ha, hb, hF, hG]
-        apply Eq.symm
-        have hL : L.coaction.app a ≫ G.toFunctor.map (L.functor.map f) =
-            L.functor.map f ≫ L.coaction.app b :=
-          (L.coaction.naturality f).symm
-        have h1 : (comonadPow G (n + 1)).map (L.functor.map f) =
-            (comonadPow G n).map (G.toFunctor.map (L.functor.map f)) := rfl
-        calc
-          R.functor.map ((comonadPow G n).map (L.coaction.app a)) ≫
-              R.functor.map ((comonadPow G (n + 1)).map (L.functor.map f))
-              = R.functor.map ((comonadPow G n).map (L.coaction.app a)) ≫
-                R.functor.map ((comonadPow G n).map
-                  (G.toFunctor.map (L.functor.map f))) := by
-            rw [h1]
-          _ = R.functor.map ((comonadPow G n).map (L.coaction.app a) ≫
-                  (comonadPow G n).map
-                    (G.toFunctor.map (L.functor.map f))) := by
-            rw [← R.functor.map_comp]
-          _ = R.functor.map ((comonadPow G n).map (L.coaction.app a ≫
-                  G.toFunctor.map (L.functor.map f))) := by
-            rw [← (comonadPow G n).map_comp]
-          _ = R.functor.map ((comonadPow G n).map
-                  (L.functor.map f ≫ L.coaction.app b)) := by
-            rw [hL]
-          _ = R.functor.map ((comonadPow G n).map (L.functor.map f) ≫
-                  (comonadPow G n).map (L.coaction.app b)) := by
-            rw [(comonadPow G n).map_comp]
-          _ = R.functor.map ((comonadPow G n).map (L.functor.map f)) ≫
-                  R.functor.map ((comonadPow G n).map (L.coaction.app b)) := by
-            rw [R.functor.map_comp]
-      · have hk : i.val - 1 < n := by omega
-        let k : Fin n := ⟨i.val - 1, hk⟩
-        have ha : cobarCofaceApp n i a =
-            R.functor.map (cobarDeltaAtPos G n k (L.functor.obj a)) := by
-          unfold cobarCofaceApp
-          rw [dite_eq_right h0, dite_eq_right hlast]
-        have hb : cobarCofaceApp n i b =
-            R.functor.map (cobarDeltaAtPos G n k (L.functor.obj b)) := by
-          unfold cobarCofaceApp
-          rw [dite_eq_right h0, dite_eq_right hlast]
-        rw [ha, hb, hF, hG]
-        apply Eq.symm
-        have hδ := cobarDeltaAtPos_naturality G n k (f := L.functor.map f)
-        calc
-          R.functor.map (cobarDeltaAtPos G n k (L.functor.obj a)) ≫
-              R.functor.map ((comonadPow G (n + 1)).map (L.functor.map f))
-              = R.functor.map (cobarDeltaAtPos G n k (L.functor.obj a) ≫
-                  (comonadPow G (n + 1)).map (L.functor.map f)) := by
-            rw [← R.functor.map_comp]
-          _ = R.functor.map ((comonadPow G n).map (L.functor.map f) ≫
-                  cobarDeltaAtPos G n k (L.functor.obj b)) := by
-            rw [← hδ]
-          _ = R.functor.map ((comonadPow G n).map (L.functor.map f)) ≫
-                  R.functor.map (cobarDeltaAtPos G n k (L.functor.obj b)) := by
-            rw [R.functor.map_comp]
+    unfold cobarCofaceApp
+    split_ifs with h0 hlast
+    · exact rightCoactionPow_naturality G R n (L.functor.map f)
+    · exact (((CommSq.mk (L.coaction.naturality f)).map (comonadPow G n)).map R.functor).w
+    · exact ((CommSq.mk (cobarDeltaAtPos_naturality G n ⟨i.val - 1, by omega⟩
+        (L.functor.map f))).map R.functor).w
 
 /-- The right-end component of a cobar coface.
 
@@ -483,25 +380,8 @@ noncomputable def cobarCodegeneracy (n : ℕ) (i : Fin (n + 1)) :
     cobarObj G R L (n + 1) ⟶ cobarObj G R L n where
   app a := R.functor.map (cobarEpsilonAtPos G n i (L.functor.obj a))
   naturality a b f := by
-    have hF : (cobarObj G R L (n + 1)).map f =
-        R.functor.map ((comonadPow G (n + 1)).map (L.functor.map f)) := rfl
-    have hG : (cobarObj G R L n).map f =
-        R.functor.map ((comonadPow G n).map (L.functor.map f)) := rfl
-    rw [hF, hG]
-    apply Eq.symm
-    have hε := cobarEpsilonAtPos_naturality G n i (f := L.functor.map f)
-    calc
-      R.functor.map (cobarEpsilonAtPos G n i (L.functor.obj a)) ≫
-          R.functor.map ((comonadPow G n).map (L.functor.map f))
-          = R.functor.map (cobarEpsilonAtPos G n i (L.functor.obj a) ≫
-            (comonadPow G n).map (L.functor.map f)) := by
-        rw [← R.functor.map_comp]
-      _ = R.functor.map ((comonadPow G (n + 1)).map (L.functor.map f) ≫
-            cobarEpsilonAtPos G n i (L.functor.obj b)) := by
-        rw [hε]
-      _ = R.functor.map ((comonadPow G (n + 1)).map (L.functor.map f)) ≫
-            R.functor.map (cobarEpsilonAtPos G n i (L.functor.obj b)) := by
-        rw [R.functor.map_comp]
+    exact ((CommSq.mk (cobarEpsilonAtPos_naturality G n i (L.functor.map f))).map
+      R.functor).w
 
 /-- The component formula for a two-sided cobar codegeneracy.
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Comonad/Cobar.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "387c3b60bf63c7b8d54ce744c5acd0d3308bb0a48ca63f79c8f261236bb96b45", "rationale": "Atlas module and declaration documentation for the powers of a comonad and its two-sided cobar operators: the two endpoint coactions, reversed-position comultiplication insertion and counit insertion are specified explicitly. All noncomment Lean tokens, data, hypotheses and independent category universes are unchanged from the recorded upstream body. The original source origin and legal credits are retained. Also: proof refactor — use CommSq.map in cobar naturality proofs (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "5e00cee812960e6abd80fb5f5e0e7fc54d26f8af0ddd87f9e51f10ef2a17a358"}
+  ]
+}
