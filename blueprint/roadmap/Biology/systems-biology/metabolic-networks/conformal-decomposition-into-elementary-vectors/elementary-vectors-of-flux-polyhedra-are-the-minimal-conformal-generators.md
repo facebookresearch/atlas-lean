@@ -19,7 +19,12 @@ Part 1 homogenizes $P$ to the cone $C_h = \{(x,\xi) : \xi \ge 0,\ Ax - \xi b \ge
 
 ## Depends on
 
-- [Conformal sums of elementary vectors in polyhedral cones](conformal-sums-of-elementary-vectors-in-polyhedral-cones.md)
+- [Conformal sums of elementary vectors in s-cones](conformal-sums-of-elementary-vectors-in-s-cones.md)
+- [Sign vectors determine SM vectors of s-cones](sign-vectors-determine-sm-vectors-of-s-cones.md)
+- [Equivalence of SM, swND and cND in s-cones](equivalence-of-sm-swnd-and-cnd-in-s-cones.md)
+- [Conformal decomposition in polyhedral cones](conformal-decomposition-in-polyhedral-cones.md)
+- [Finitely many cND vectors in a polyhedral cone](finitely-many-cnd-vectors-in-a-polyhedral-cone.md)
+- [Orthant characterization of cND vectors](orthant-characterization-of-cnd-vectors.md)
 
 ## Sources
 

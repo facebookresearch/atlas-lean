@@ -16,13 +16,23 @@ Consequently, $M \subseteq R$ is a minimal cut set for $t$ if and only if $M = \
 
 ## Depends on
 
-- [Conformal sums of elementary vectors in polyhedral cones](../../conformal-decomposition-into-elementary-vectors/conformal-sums-of-elementary-vectors-in-polyhedral-cones.md)
+- [Conformal sums of elementary vectors in s-cones](../../conformal-decomposition-into-elementary-vectors/conformal-sums-of-elementary-vectors-in-s-cones.md)
+- [Sign vectors determine SM vectors of s-cones](../../conformal-decomposition-into-elementary-vectors/sign-vectors-determine-sm-vectors-of-s-cones.md)
+- [Equivalence of SM, swND and cND in s-cones](../../conformal-decomposition-into-elementary-vectors/equivalence-of-sm-swnd-and-cnd-in-s-cones.md)
+- [Conformal decomposition in polyhedral cones](../../conformal-decomposition-into-elementary-vectors/conformal-decomposition-in-polyhedral-cones.md)
+- [Finitely many cND vectors in a polyhedral cone](../../conformal-decomposition-into-elementary-vectors/finitely-many-cnd-vectors-in-a-polyhedral-cone.md)
+- [Orthant characterization of cND vectors](../../conformal-decomposition-into-elementary-vectors/orthant-characterization-of-cnd-vectors.md)
 - [Flux Cone](../../elementary-flux-modes/flux-cone.md)
 - [Elementary modes are the extreme rays of the split flux cone](../../elementary-flux-modes/elementary-modes-are-extreme-rays-of-the-split-flux-cone.md)
 
 ## Proof depends on
 
-- [Conformal sums of elementary vectors in polyhedral cones](../../conformal-decomposition-into-elementary-vectors/conformal-sums-of-elementary-vectors-in-polyhedral-cones.md)
+- [Conformal sums of elementary vectors in s-cones](../../conformal-decomposition-into-elementary-vectors/conformal-sums-of-elementary-vectors-in-s-cones.md)
+- [Sign vectors determine SM vectors of s-cones](../../conformal-decomposition-into-elementary-vectors/sign-vectors-determine-sm-vectors-of-s-cones.md)
+- [Equivalence of SM, swND and cND in s-cones](../../conformal-decomposition-into-elementary-vectors/equivalence-of-sm-swnd-and-cnd-in-s-cones.md)
+- [Conformal decomposition in polyhedral cones](../../conformal-decomposition-into-elementary-vectors/conformal-decomposition-in-polyhedral-cones.md)
+- [Finitely many cND vectors in a polyhedral cone](../../conformal-decomposition-into-elementary-vectors/finitely-many-cnd-vectors-in-a-polyhedral-cone.md)
+- [Orthant characterization of cND vectors](../../conformal-decomposition-into-elementary-vectors/orthant-characterization-of-cnd-vectors.md)
 - [Elementary modes are the extreme rays of the split flux cone](../../elementary-flux-modes/elementary-modes-are-extreme-rays-of-the-split-flux-cone.md)
 
 ## Sources
