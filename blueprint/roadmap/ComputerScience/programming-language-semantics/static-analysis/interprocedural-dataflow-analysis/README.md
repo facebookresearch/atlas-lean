@@ -4,7 +4,9 @@ Dataflow analysis across procedure calls in the IFDS framework of Reps, Horwitz 
 
 - [Supergraphs and valid paths](supergraphs-and-valid-paths.md)
 - [IFDS problems and the meet-over-all-valid-paths solution](ifds-problems-and-the-meet-over-all-valid-paths.md)
-- [Representation relations of distributive functions](representation-relations-of-distributive-function.md)
+- [Recovering distributive functions from relations](recovering-distributive-functions-from-relations.md)
+- [Composition of representation relations](composition-of-representation-relations.md)
+- [Paths in chained representation relations](paths-in-chained-representation-relations.md)
 - [IFDS problems are realizable-path reachability problems](ifds-problems-are-realizable-path-reachability.md)
 - [The tabulation algorithm](the-tabulation-algorithm.md)
 - [Context-free-language reachability](context-free-language-reachability.md)
