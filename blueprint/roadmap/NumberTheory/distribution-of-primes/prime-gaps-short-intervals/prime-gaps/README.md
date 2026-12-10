@@ -18,7 +18,7 @@
 - [Primes in a window of $C$ maximal prime gaps](prime-count-ioc-mul-const.md)
 - [Vardi's prime-gap asymptotic](vardi-asymptotic.md)
 - [Negation of Vardi's prime-gap asymptotic](disproved-vardi.md)
-- [Vardi's prime-gap asymptotic is false](vardi-asymptotic-refuted.md)
+- [Negation of the uniform form of Vardi's prime-gap asymptotic, as a statement](vardi-asymptotic-refuted.md)
 - [Erdős Problem 6 (increasing prime gaps)](conjecture-holds.md)
 - [Positive lower density of large consecutive prime gaps](positive-lower-density-of-large-gaps.md)
 - [Positive lower density of increases of the normalized prime sequence](positive-lower-density-of-prime-ratio-increases.md)

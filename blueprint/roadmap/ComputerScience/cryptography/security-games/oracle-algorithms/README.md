@@ -1,5 +1,10 @@
 # Oracle algorithms
 
+- [Query budget for one oracle kind](query-kind-bounded.md)
+- [Returning uses no queries](query-kind-bounded-pure.md)
+- [Private draws do not consume a query budget](query-kind-bounded-sample-then.md)
+- [A query consumes one unit only in its own kind](query-kind-bounded-query-then.md)
+
 ## Single-oracle computations
 
 - [Running an oracle computation against a randomized oracle](eval-pmf.md)
@@ -38,6 +43,9 @@
 - [Transcripts of query-bounded computations](length-le-of-mem-support-eval-log.md)
 - [Relabeling the queries of an oracle computation](relabel.md)
 - [Eval Log relabel](eval-log-relabel.md)
+- [Recording the transcript in the output](with-log.md)
+- [The recorded transcript is the `evalLog` transcript](eval-pmf-with-log.md)
+- [Is Query Bounded with Log](is-query-bounded-with-log.md)
 - [Running against a stateful oracle](run-stateful.md)
 - [Query asked at a counter value](query-at.md)
 - [No query at a passed counter value](query-at-eq-none-of-lt.md)
@@ -57,5 +65,16 @@
 - [A tape run applies its exits where the run stops](run-tape-eq-run-leaf.md)
 - [Run Leaf entries](run-leaf-entries.md)
 - [Eager sampling with a continuation](eval-pmf-bind-eq-run-tape.md)
+- [Eager sampling with transcripts](map-eval-log-eq-run-tape.md)
 - [Simulating a tape run by an oracle algorithm](sim-tape.md)
 - [Running a simulated tape run](run-sim-tape.md)
+- [A function of the first entry of a uniform pair](uniform-of-fintype-map-fst.md)
+- [An entry of a uniform tape is independent of the rest of the tape](uniform-of-fintype-map-apply-eq-bind.md)
+- [Translating the queries of an oracle algorithm](reindex.md)
+- [Running a translated algorithm](run-reindex.md)
+- [Translating queries keeps query bounds](is-query-bounded-reindex.md)
+- [Running against a lazy table with presampled answers](run-lazy.md)
+- [Locality of runs against a lazy table](run-lazy-congr.md)
+- [Storing tape entries or their images](run-lazy-comp.md)
+- [Presampled answers are lazily sampled answers](map-run-lazy.md)
+- [Presampled answers give a uniformly random function](map-run-lazy-empty.md)

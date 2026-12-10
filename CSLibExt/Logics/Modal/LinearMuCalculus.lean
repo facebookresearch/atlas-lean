@@ -319,6 +319,21 @@ theorem sat_nu_eq_gfp (env : ℕ → ℕ → Prop) (φ : LinearMuFormula Atom) :
   · intro n hn
     exact ⟨_, le_of_eq (OrderHom.map_gfp (muOp val env φ)).symm, hn⟩
 
+/-- If `φ` has the same denotation under any two environments agreeing at every
+index `n < d + 1`, then `muOp val env φ = muOp val env' φ` for any `env`, `env'`
+agreeing at every index `n < d`. -/
+private theorem muOp_congr {φ : LinearMuFormula Atom} {d : ℕ}
+    {env env' : ℕ → ℕ → Prop}
+    (hφ : ∀ {env env' : ℕ → ℕ → Prop}, (∀ n, n < d + 1 → env n = env' n) →
+      sat val env φ = sat val env' φ)
+    (hEq : ∀ n, n < d → env n = env' n) :
+    muOp val env φ = muOp val env' φ := by
+  refine OrderHom.ext _ _ (funext fun S => hφ ?_)
+  intro n hn
+  cases n with
+  | zero => rfl
+  | succ n => exact hEq n (Nat.lt_of_succ_lt_succ hn)
+
 /-- A closed formula does not depend on the environment: environments
 agreeing below the depth give the same denotation. -/
 theorem sat_closed_env : ∀ (φ : LinearMuFormula Atom) (d : ℕ)
@@ -352,30 +367,12 @@ theorem sat_closed_env : ∀ (φ : LinearMuFormula Atom) (d : ℕ)
       exact congrFun (ih d hcl hEq) (n + 1)
   | mu φ ih =>
       intro d env env' hcl hEq
-      have key : ∀ S : ℕ → Prop,
-          sat val (extendEnv env S) φ = sat val (extendEnv env' S) φ := by
-        intro S
-        apply ih (d + 1) hcl
-        intro n hn
-        cases n with
-        | zero => rfl
-        | succ n => exact hEq n (Nat.lt_of_succ_lt_succ hn)
-      have hop : muOp val env φ = muOp val env' φ :=
-        OrderHom.ext _ _ (funext fun S => key S)
-      rw [sat_mu_eq_lfp val env φ, sat_mu_eq_lfp val env' φ, hop]
+      rw [sat_mu_eq_lfp val env φ, sat_mu_eq_lfp val env' φ,
+        muOp_congr val (ih (d + 1) hcl) hEq]
   | nu φ ih =>
       intro d env env' hcl hEq
-      have key : ∀ S : ℕ → Prop,
-          sat val (extendEnv env S) φ = sat val (extendEnv env' S) φ := by
-        intro S
-        apply ih (d + 1) hcl
-        intro n hn
-        cases n with
-        | zero => rfl
-        | succ n => exact hEq n (Nat.lt_of_succ_lt_succ hn)
-      have hop : muOp val env φ = muOp val env' φ :=
-        OrderHom.ext _ _ (funext fun S => key S)
-      rw [sat_nu_eq_gfp val env φ, sat_nu_eq_gfp val env' φ, hop]
+      rw [sat_nu_eq_gfp val env φ, sat_nu_eq_gfp val env' φ,
+        muOp_congr val (ih (d + 1) hcl) hEq]
 
 end Satisfaction
 
@@ -397,6 +394,23 @@ theorem compl_compl (S : ℕ → Prop) :
     (fun m => ¬ ¬ S m) = S := by
   funext m
   exact propext not_not
+
+/-- If duality holds for `φ` under every environment, then `neg φ` under the
+complement of `env` extended by `S` denotes the complement of `φ` under `env`
+extended by the complement of `S`. -/
+private theorem sat_neg_extendEnv {φ : LinearMuFormula Atom}
+    (ih : ∀ (env : ℕ → ℕ → Prop) (n : ℕ),
+      sat val (fun k => fun m => ¬ env k m) (LinearMuFormula.neg φ) n ↔
+        ¬ sat val env φ n)
+    (env : ℕ → ℕ → Prop) (S : ℕ → Prop) :
+    sat val (extendEnv (fun k => fun m => ¬ env k m) S) (LinearMuFormula.neg φ) =
+      fun m => ¬ sat val (extendEnv env (fun m => ¬ S m)) φ m := by
+  have hcomp : extendEnv (fun k => fun m => ¬ env k m) (fun m => ¬ ¬ S m) =
+      fun k => fun m => ¬ extendEnv env (fun m => ¬ S m) k m :=
+    (extendEnv_compl env (fun m => ¬ S m)).symm
+  conv_lhs => rw [← compl_compl S, hcomp]
+  funext m
+  exact propext (ih _ m)
 
 /-- **Duality**: `⟦¬φ⟧ = (⟦φ⟧)ᶜ` when the environment is complemented. -/
 theorem sat_neg : ∀ (φ : LinearMuFormula Atom) (env : ℕ → ℕ → Prop) (n : ℕ),
@@ -426,23 +440,7 @@ theorem sat_neg : ∀ (φ : LinearMuFormula Atom) (env : ℕ → ℕ → Prop) (
   | mu φ ih =>
       intro env n
       simp only [LinearMuFormula.neg]
-      have hF : ∀ S : ℕ → Prop,
-          sat val (extendEnv (fun k => fun m => ¬ env k m) (fun m => ¬ ¬ S m))
-              (LinearMuFormula.neg φ) =
-            fun m => ¬ sat val (extendEnv env (fun m => ¬ S m)) φ m := by
-        intro S
-        have hcomp : extendEnv (fun k => fun m => ¬ env k m) (fun m => ¬ ¬ S m) =
-            fun k => fun m => ¬ extendEnv env (fun m => ¬ S m) k m :=
-          (extendEnv_compl env (fun m => ¬ S m)).symm
-        funext m
-        rw [hcomp]
-        exact propext (ih _ m)
-      have hF' : ∀ S : ℕ → Prop,
-          sat val (extendEnv (fun k => fun m => ¬ env k m) S) (LinearMuFormula.neg φ) =
-            fun m => ¬ sat val (extendEnv env (fun m => ¬ S m)) φ m := by
-        intro S
-        conv_lhs => rw [← compl_compl S]
-        exact hF S
+      have hF' := sat_neg_extendEnv val ih env
       constructor
       · intro hw
         by_contra hcon
@@ -476,23 +474,7 @@ theorem sat_neg : ∀ (φ : LinearMuFormula Atom) (env : ℕ → ℕ → Prop) (
   | nu φ ih =>
       intro env n
       simp only [LinearMuFormula.neg]
-      have hF : ∀ S : ℕ → Prop,
-          sat val (extendEnv (fun k => fun m => ¬ env k m) (fun m => ¬ ¬ S m))
-              (LinearMuFormula.neg φ) =
-            fun m => ¬ sat val (extendEnv env (fun m => ¬ S m)) φ m := by
-        intro S
-        have hcomp : extendEnv (fun k => fun m => ¬ env k m) (fun m => ¬ ¬ S m) =
-            fun k => fun m => ¬ extendEnv env (fun m => ¬ S m) k m :=
-          (extendEnv_compl env (fun m => ¬ S m)).symm
-        funext m
-        rw [hcomp]
-        exact propext (ih _ m)
-      have hF' : ∀ S : ℕ → Prop,
-          sat val (extendEnv (fun k => fun m => ¬ env k m) S) (LinearMuFormula.neg φ) =
-            fun m => ¬ sat val (extendEnv env (fun m => ¬ S m)) φ m := by
-        intro S
-        conv_lhs => rw [← compl_compl S]
-        exact hF S
+      have hF' := sat_neg_extendEnv val ih env
       constructor
       · intro hw
         by_contra hcon

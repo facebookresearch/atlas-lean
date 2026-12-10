@@ -2,11 +2,13 @@
 
 Build the trapezoidal map of a set $S$ of $n$ segments, as in its definition, by inserting the segments one at a time in an order chosen uniformly at random among all $n!$ orders, updating the map after each insertion. Let $k_i$ be the number of new trapezoids created when the $i$-th segment is inserted. Then $\mathbb{E}[k_i] = O(1)$ for every $i$, the expectation being over the insertion order only.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Trapezoidal map](trapezoidal-map.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Size of a trapezoidal map](size-of-a-trapezoidal-map.md)
 
