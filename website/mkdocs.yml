@@ -1,6 +1,6 @@
 site_name: "ATLAS"
 
-# `autoform render` writes this directory from blueprint/. The vault stays the
+# `autoform render` writes this directory from graph/. The vault stays the
 # source of truth; everything here is regenerated. MkDocs reads these two paths,
 # like the hooks and custom_dir below, relative to this file: both directories
 # are at the repository's root.
