@@ -621,6 +621,14 @@ private theorem weighted_error (h₁ : BuchstabInitial ω) (h₂ : BuchstabEquat
       have : (2 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
       linarith
 
+/-- For `0 < n`, the smallest cycle length of a permutation of `Fin n` lies between `1` and `n`. -/
+private theorem smallest_cycle_bounds {n : ℕ} (hn : 0 < n) (σ : Perm (Fin n)) :
+    1 ≤ ⨅ x, minimalPeriod σ x ∧ ⨅ x, minimalPeriod σ x ≤ n :=
+  ⟨(long_iff hn σ).mp fun x ↦
+      minimalPeriod_pos_of_mem_periodicPts (σ.injective.mem_periodicPts x),
+    (ciInf_le (OrderBot.bddBelow _) (⟨0, hn⟩ : Fin n)).trans (by
+      simpa using (minimalPeriod_le_card (f := (σ : _ → _)) (x := (⟨0, hn⟩ : Fin n))))⟩
+
 /-- For a permutation with shortest cycle `X`, integrate the weight from `n / X` to infinity.
 Summing these integrals gives an exact integral formula for the moment. -/
 private theorem moment_integral {n ℓ : ℕ} (hn : 1 ≤ n) (hℓ : 2 ≤ ℓ) :
@@ -634,14 +642,8 @@ private theorem moment_integral {n ℓ : ℕ} (hn : 1 ≤ n) (hℓ : 2 ≤ ℓ) 
   have hl' : (0 : ℝ) < ℓ := by exact_mod_cast (by omega : 0 < ℓ)
   have hexp : -(ℓ : ℝ) - 1 < -1 := by linarith
   let X (σ : Perm (Fin n)) := ⨅ x, minimalPeriod σ x
-  have hX₁ (σ : Perm (Fin n)) : 0 < (X σ : ℝ) := by
-    have h : HasLongCycles 1 σ := fun x ↦
-      minimalPeriod_pos_of_mem_periodicPts (σ.injective.mem_periodicPts x)
-    exact_mod_cast (long_iff hn σ).mp h
-  have hX₂ (σ : Perm (Fin n)) : (X σ : ℝ) ≤ n := by
-    have h' : X σ ≤ n := (ciInf_le (OrderBot.bddBelow _) (⟨0, hn⟩ : Fin n)).trans (by
-      simpa using (minimalPeriod_le_card (f := (σ : _ → _)) (x := (⟨0, hn⟩ : Fin n))))
-    exact_mod_cast h'
+  have hX₁ (σ : Perm (Fin n)) : 0 < (X σ : ℝ) := by exact_mod_cast (smallest_cycle_bounds hn σ).1
+  have hX₂ (σ : Perm (Fin n)) : (X σ : ℝ) ≤ n := by exact_mod_cast (smallest_cycle_bounds hn σ).2
   let K (σ : Perm (Fin n)) := (Set.Ici ((n : ℝ) / X σ)).indicator (weight ℓ)
   have hK (σ) : IntegrableOn (K σ) (Set.Ici 1) :=
     ((integrableOn_Ici_iff_integrableOn_Ioi (by finiteness)).mpr
@@ -1315,11 +1317,7 @@ private theorem mean_eq_sum_tail (n : ℕ) (hn : 1 ≤ n) :
   classical
   have hX (σ : Perm (Fin n)) : ((⨅ x, minimalPeriod σ x : ℕ) : ℝ) =
       ∑ j ∈ range n, if HasLongCycles (j + 1) σ then (1 : ℝ) else 0 := by
-    have h1 : 1 ≤ ⨅ x, minimalPeriod σ x := (long_iff hn σ).mp fun x ↦
-      minimalPeriod_pos_of_mem_periodicPts (σ.injective.mem_periodicPts x)
-    have h2 : ⨅ x, minimalPeriod σ x ≤ n :=
-      (ciInf_le (OrderBot.bddBelow _) (⟨0, hn⟩ : Fin n)).trans (by
-        simpa using (minimalPeriod_le_card (f := (σ : _ → _)) (x := (⟨0, hn⟩ : Fin n))))
+    obtain ⟨h1, h2⟩ := smallest_cycle_bounds hn σ
     have hc (j : ℕ) : (if HasLongCycles (j + 1) σ then (1 : ℝ) else 0) =
         if j + 1 ≤ ⨅ x, minimalPeriod σ x then 1 else 0 := by
       by_cases h : j + 1 ≤ ⨅ x, minimalPeriod σ x
