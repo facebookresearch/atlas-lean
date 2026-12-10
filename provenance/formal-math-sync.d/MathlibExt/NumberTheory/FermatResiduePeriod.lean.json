@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/FermatResiduePeriod.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dc929178afd2c75e4d289dac4538405b4589f27a15224e5869e3b02ecda03652", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proof refactor — share period-to-divisibility step in Fermat residue proof (quality pass); no statement or docstring changes.", "upstream_commit": "4275954591a4d35e1ef87a9790b37bce9a83fffe", "upstream_sha256": "ad2d99b9c58eeb453a1ac3fb8dc7af15694971d8685fdcb84d7cba6136753571"}
+  ]
+}
