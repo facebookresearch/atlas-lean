@@ -1,5 +1,14 @@
 # E-graphs and equality saturation
 
+- [E-node](enode.md)
+- [E-class](eclass.md)
+- [Union-find structure](union-find.md)
+- [E-graph](egraph.md)
+- [The e-class an id refers to](eclass-of.md)
+- [Canonical e-class id](is-canonical-id.md)
+- [Canonicalization of an e-node](canonicalize.md)
+- [Canonical e-node](is-canonical-enode.md)
+- [Representation relations of an e-graph](representation.md)
 - [E-graphs](e-graphs.md)
 - [Congruence and hashcons invariants of e-graphs](congruence-and-hashcons-invariants-of-e-graphs.md)
 - [Rebuilding restores the congruence invariant](rebuilding-restores-the-congruence-invariant.md)
