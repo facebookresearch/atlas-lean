@@ -82,13 +82,13 @@ collide.
 
 ## Which areas come first
 
-[`blueprint/priorities.json`](../../blueprint/priorities.json) weighs the
+[`graph/priorities.json`](../../graph/priorities.json) weighs the
 areas so that ATLAS and
 [Tau Ceti](https://github.com/TauCetiProject/TauCetiRoadmap) complement each
 other: 2 for an area ATLAS takes first (applications, computer science,
 discrete mathematics, probability), 1 as usual, 0.5 for one that Tau Ceti's
 roadmaps already cover. A weight belongs to a subject, field or subfield of
-`scripts/taxonomy.json`, named by its folder under `blueprint/roadmap/`
+`scripts/taxonomy.json`, named by its folder under `graph/roadmap/`
 (`Combinatorics`, `NumberTheory/zeta-l-functions`); the deepest folder with a
 weight wins, and `default` covers the rest. Within formalization, statements
 to write come before proofs; within each phase, and among graph tasks, higher
