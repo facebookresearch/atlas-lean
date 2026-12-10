@@ -17,7 +17,7 @@ The alternatives classify the underlying point sets, not their weight assignment
 ## Proof depends on
 
 - [Ordinary-point partition of a magic configuration](ordinary-line-reduction/ordinary-point-partition-of-magic-configurations.md): outside the case of $n-1$ collinear points, partition the points into those on ordinary lines and the rest. If there are no remaining points, every line determined by the set is ordinary.
-- [Failed Fano classification from the ordinary-line partition](ordinary-line-reduction/classification-from-ordinary-line-partition.md): when both parts are nonempty, Theorem 2 applies to the partition.
+- [Failed Fano classification from the ordinary-line partition](ordinary-line-reduction/failed-fano-classification-from-ordinary-lines.md): when both parts are nonempty, Theorem 2 applies to the partition.
 
 ## Sources
 
