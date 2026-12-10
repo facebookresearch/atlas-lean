@@ -8,15 +8,35 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Order.StrictTotalOrder
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fin.Basic
+
+/-!
+# Matching with slot-specific priorities
+
+The model of Kominers and Sönmez (2016): agents with unit demand sign contracts with branches,
+and each branch fills its slots in order of precedence, every slot taking the contract it ranks
+highest among those whose agents the earlier slots have not taken. An outcome is stable when it
+is individually rational and unblocked (`stableOutcomes`).
+
+## Implementation notes
+
+The definitions realize the wanted definition of Matching with slot-specific priorities with its
+signature and docstring unchanged; the namespace is this module's. The set of stable outcomes is
+the finite set of the sets of contracts that are stable outcomes.
+
+## References
+
+* S. D. Kominers and T. Sönmez, *Matching with slot-specific priorities: Theory*, Theoretical
+  Economics 11 (2016), 683–710, Section 2.
+-/
 
 @[expose] public section
 
-namespace MathlibExt.GameTheory.SlotSpecificPrioritiesWanted
+namespace MathlibExt.GameTheory.Matching.SlotSpecificPriorities
 
 open MathlibExt.Order
 
@@ -106,7 +126,7 @@ in precedence order. Preferences and priorities are strict total orders in which
 
 Source: Scott Duke Kominers and Tayfun Sönmez, *Matching with slot-specific priorities: Theory*,
 Theoretical Economics 11 (2016), 683–710, Section 2. <https://doi.org/10.3982/TE1839> -/
-def_wanted stableOutcomes {I B X : Type*} [Fintype X] [DecidableEq X] [DecidableEq I]
+noncomputable def stableOutcomes {I B X : Type*} [Fintype X] [DecidableEq X] [DecidableEq I]
     [DecidableEq B]
     (agent : X → I) (branch : X → B)
     (pref : ∀ i : I, StrictTotalOrder (Option { x : X // agent x = i }))
@@ -114,6 +134,9 @@ def_wanted stableOutcomes {I B X : Type*} [Fintype X] [DecidableEq X] [Decidable
     (slotPrio : ∀ (b : B), Fin (q b) → StrictTotalOrder (Option { x : X // branch x = b })) :
     { S : Finset (Finset X) //
       ∀ Y, Y ∈ S ↔ (IsOutcome agent branch q Y ∧
-        IsStable agent branch q pref slotPrio Y) }
+        IsStable agent branch q pref slotPrio Y) } := by
+  classical
+  exact ⟨Finset.univ.filter fun Y => IsOutcome agent branch q Y ∧
+    IsStable agent branch q pref slotPrio Y, fun Y => by simp⟩
 
-end MathlibExt.GameTheory.SlotSpecificPrioritiesWanted
+end MathlibExt.GameTheory.Matching.SlotSpecificPriorities
