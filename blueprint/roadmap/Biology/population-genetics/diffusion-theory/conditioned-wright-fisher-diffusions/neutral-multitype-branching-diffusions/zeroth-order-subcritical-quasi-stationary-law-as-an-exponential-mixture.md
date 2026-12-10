@@ -6,11 +6,9 @@ $$\zeta_0(\phi) = \sum_{i=1}^d \frac{\pi_i}{1+\phi_i},$$
 
 is the Laplace transform of the mixture, with weights $\pi_i$, of the exponential laws of mean $1$ on the coordinate axes.
 
-## Remarks
+## Expansion
 
-Burden and Griffiths: "The inverse Laplace transform of $\zeta_{0}$ is $g_{0}(\mathbf{x})=\sum_{i=1}^{d}\pi_{i}e^{-x_{i}}\prod_{j\neq i}\delta(x_{j})$, which represents an exponentially distributed line density along each $x_{i}$-axis" (Remark 1, Section 5).
-
-## Depends on
+Statement prerequisites:
 
 - [Quasi-stationary allele distribution of a subcritical neutral multitype branching diffusion](quasi-stationary-allele-distribution-of-a-subcritical-neutral-multitype-branching-diffusion.md)
 

@@ -1,7 +1,11 @@
 # Fairness and Approximation of Maximum Nash Welfare
 
+- [Is Binary](is-binary.md)
+- [Desired Goods](desired-goods.md)
 - [Binary additive valuations](binary-additive-valuations.md)
 - [Local swap inequality at a maximum Nash welfare allocation](mnw-local-swap-inequality.md)
+- [Nash Social Welfare](nash-social-welfare.md)
+- [Bundle Nash Social Welfare](bundle-nash-social-welfare.md)
 - [Approximation ratio for the Nash social welfare objective](nash-social-welfare-approximation-ratio.md)
 - [Maximum Nash welfare with binary valuations is efficiently computable, fair and group-strategyproof](mnw-binary-valuations-rule.md)
 - [Maximum Nash welfare is EFX for two-valued instances](mnw-efx-two-valued-instances.md)

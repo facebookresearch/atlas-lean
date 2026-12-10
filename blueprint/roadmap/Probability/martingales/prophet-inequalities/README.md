@@ -48,8 +48,8 @@ Comparisons between an online stopping rule and a prophet who sees all values in
 - [Median threshold when the total excess is small](single-threshold-prophet-median-nonstric.md)
 - [The factor one half is sharp in the prophet inequality](single-threshold-prophet-two-prize-sharp.md)
 
-- [One-sample matroid selection against an almighty adversary](almighty-one-sample-matroid.md)
-- [Hidden-vector matroid selection against worst order](hidden-vector-matroid-selection.md)
-- [Matroid secretary selection with a uniform observation prefix](uniform-prefix-matroid-secretary.md)
+- [One-sample matroid selection against an almighty adversary, as a statement](almighty-one-sample-matroid.md)
+- [Hidden-vector matroid selection against worst order, as a statement](hidden-vector-matroid-selection.md)
+- [Matroid secretary selection with a uniform observation prefix, as a statement](uniform-prefix-matroid-secretary.md)
 
 - [Irrevocable matroid prefix rules](online-matroid-prefix-rule.md)

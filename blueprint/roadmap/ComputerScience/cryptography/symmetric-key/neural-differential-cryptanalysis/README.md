@@ -2,6 +2,7 @@
 
 Foundations used in neural differential cryptanalysis: differential transition probabilities, difference distribution tables and characteristics, and the Speck round function.
 
+- [Differential Characteristic Estimate](differential-characteristic-estimate.md)
 - [Differential transition probability and differential characteristics](differential-transition-probability.md)
 - [The Speck round function](speck-round-function.md)
 - [Recovering transition counts](differential-transition-prob-eq-iff.md)

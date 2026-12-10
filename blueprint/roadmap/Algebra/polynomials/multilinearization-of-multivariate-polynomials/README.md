@@ -17,3 +17,4 @@
 - [Boolean Ideal](boolean-ideal.md)
 - [Quotient mk boolean Axiom](quotient-mk-boolean-axiom.md)
 - [Quotient mk multilinearize](quotient-mk-multilinearize.md)
+- [Multilinear eq of eval on cube](multilinear-eq-of-eval-on-cube.md)
