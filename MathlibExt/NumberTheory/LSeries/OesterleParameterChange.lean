@@ -15,11 +15,13 @@ public import MathlibExt.NumberTheory.LSeries.OesterleEulerValueBound
 # Oesterlé's change of parameters below `U`
 
 Let `D` be a fundamental discriminant and `P` the set of ramified primes below `U`, and suppose that
-at most one split prime lies below `U`, and that such a prime is at least `V`. Under (C1), (C2) and
-`b = ν_D` at prime powers, the parameters of Oesterlé's Euler factors can then be changed without
-changing the factors on `Re s > 1/2`, so that the factors below `U` have the shape assumed in
-(3.5.2)–(3.5.4) (`MetaMathlibExt.OesterleFundamentalIdentity.exists_params_localShapeBelow`). The
-proof changes the parameters only at the inert and ramified primes below `U`.
+at most one split prime lies below `U`, and that such a prime is at least `V`. Suppose the Dirichlet
+series with coefficients `g_n` converges absolutely on `Re s > 3/2` and equals the product of these
+Euler factors there. Under (C1), (C2) and `b = ν_D` at prime powers, the parameters of Oesterlé's
+Euler factors can then be changed without changing the factors on `Re s > 1/2`, so that the factors
+below `U` have the shape assumed in (3.5.2)–(3.5.4)
+(`MetaMathlibExt.OesterleFundamentalIdentity.exists_params_localShapeBelow`). The proof changes the
+parameters only at the inert and ramified primes below `U`.
 -/
 
 @[expose] public section
@@ -31,10 +33,11 @@ open Complex
 open scoped LSeries.notation
 
 /-- **The change of parameters below `U`.** Let `D` be a fundamental discriminant and `χ_D` its
-Kronecker symbol, let `G = ∑ g_n n^{-s}` be the Euler product of Oesterlé's factors
-`G_p = eulerFactor α β α' β' p` on `Re s > 3/2`, with (C2) `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` and
-(C1) `|g_n n^{-1/2}| ≤ ∑_{kl = n} b_k b_l`, and assume that `b` agrees with `ν_D = |μ| ⋆ χ_D` at
-prime powers. Let `U`, `V` be real numbers and `P` a finite set of primes such that
+Kronecker symbol, let `G = ∑ g_n n^{-s}` converge absolutely on `Re s > 3/2` and equal there the
+product of Oesterlé's factors `G_p = eulerFactor α β α' β' p`, with (C2)
+`|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` and (C1) `|g_n n^{-1/2}| ≤ ∑_{kl = n} b_k b_l`, and assume that
+`b` agrees with `ν_D = |μ| ⋆ χ_D` at prime powers. Let `U`, `V` be real numbers and `P` a finite set
+of primes such that
 * `P` consists of the primes `p < U` with `χ_D(p) = 0` (the ramified primes below `U`);
 * every prime `p < U` with `χ_D(p) ≠ 0, -1` is at least `V`, and there is at most one such prime.
 Then there are parameters `α̃, β̃, α̃', β̃'` satisfying (C2), with the same Euler factors as

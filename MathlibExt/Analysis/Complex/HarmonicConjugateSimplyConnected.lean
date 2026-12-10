@@ -90,8 +90,7 @@ the `sorry`-ed lemma `Complex.IsSimplyConnected.eq_of_hasDerivAt_eq_of_mem`, sta
 connectivity with the project-local `Complex.IsSimplyConnected` instead of Mathlib's notion, and
 needed `set_option backward.isDefEq.respectTransparency false` and an `aesop` step for a
 function equality. This proof goes through the Riemann mapping theorem instead, uses Mathlib's
-`IsSimplyConnected` and `HarmonicOnNhd`, and has none of these. The archived formalization and
-its original license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+`IsSimplyConnected` and `HarmonicOnNhd`, and has none of these.
 -/
 
 set_option autoImplicit false

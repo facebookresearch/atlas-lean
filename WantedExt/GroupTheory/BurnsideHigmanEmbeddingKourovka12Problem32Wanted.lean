@@ -17,6 +17,7 @@ presented group of exponent `n` embeds in a group of exponent `n` finitely prese
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.GroupTheory.BurnsidePresented
 public import Mathlib.Computability.RE
 public import Mathlib.GroupTheory.PresentedGroup
 
@@ -36,14 +37,6 @@ is given by countably many generators `x₀, x₁, …` and a recursively enumer
 group. A group finitely presented in `𝔅ₙ` is `⟨x₀, …, x_{m-1} | S, wⁿ for all words w⟩` with `S`
 finite, so it has exponent `n`. "`n ≫ 1`" is read as "every odd `n ≥ n₀`, for some `n₀`".
 -/
-
-/-- **Groups finitely presented in a Burnside variety.** For natural numbers $n$ and $m$ and a
-finite set $S$ of elements of the free group on $x_0, \dots, x_{m-1}$, this is the group with
-generators $x_0, \dots, x_{m-1}$ and relators $S$ together with $w^n$ for every element $w$ of the
-free group: the group finitely presented by $S$ in the Burnside variety $\mathfrak{B}_n$ of groups
-of exponent $n$. -/
-abbrev BurnsidePresented (n m : ℕ) (S : Finset (FreeGroup (Fin m))) : Type :=
-  PresentedGroup ((S : Set (FreeGroup (Fin m))) ∪ Set.range fun w : FreeGroup (Fin m) => w ^ n)
 
 /-- **Kourovka Problem 12.32: Higman embedding for Burnside varieties.** There is $n_0$ such that
 for every odd $n \ge n_0$ the following holds. Let $G$ be a group given by generators

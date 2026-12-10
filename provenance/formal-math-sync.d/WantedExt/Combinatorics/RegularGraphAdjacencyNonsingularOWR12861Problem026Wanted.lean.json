@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/RegularGraphAdjacencyNonsingularOWR12861Problem026Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "91a0e5825a8be5981ac569669bb6fcd7fc8a13ad4a87b89008d5fc35bf08af0f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c670bac81db5eb9994f3c5c5f61828a4f240aed4e7f94df3faf38be95817bdff"}
-  ]
-}

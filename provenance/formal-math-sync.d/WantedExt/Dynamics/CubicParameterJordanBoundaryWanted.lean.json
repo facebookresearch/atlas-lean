@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/CubicParameterJordanBoundaryWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ffff67b922c86d18de39682457515f1e6b317e5f34fa1cfcb2c2602e9d6a9eed", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: complete the UnsolvedMath dataset credit with its licence (Atlas credit completion)", "upstream_sha256": "37ad1532a064d6a114f7b5935423c0f379a0713420c147bb11143d13acf42331"}
-  ]
-}
