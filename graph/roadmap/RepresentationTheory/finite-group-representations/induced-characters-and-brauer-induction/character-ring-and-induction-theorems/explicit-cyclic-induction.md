@@ -1,0 +1,27 @@
+# The explicit cyclic induction formula for a virtual character
+
+Let $G$ be a finite group and $\chi\in R(G)$ a virtual complex character. Write $\mu(K,H)$ for the Möbius function on the poset of subgroups under inclusion: $\mu(K,K)=1$ and $\sum_{K\le L\le H}\mu(K,L)=0$ if $K<H$. Then
+
+$$
+\chi=\frac{1}{|G|}\sum_{\substack{K\le H\le G\\H\ \mathrm{cyclic}}}|K|\,\mu(K,H)\,\operatorname{Ind}_K^G(\chi|_K).
+$$
+
+The sum uses the actual subgroups, not just representatives up to conjugacy; $\chi|_K$ is restriction to $K$.
+
+## Depends on
+
+- [Incidence algebras and the Möbius function](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/README.md)
+- [The character ring of a finite group](character-ring.md)
+- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
+- [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
+- [Induced class function](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-class-function.md)
+
+## Proof depends on
+
+- [Möbius inversion formula](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/moebius-inversion-iff.md)
+
+## Sources
+
+Source: R. Boltje, [*A canonical Brauer induction formula*](https://www.numdam.org/item/AST_1990__181-182__31_0.pdf), Astérisque 181–182 (1990), §3, Corollary (3.3)(b) and its displayed specialization to cyclic groups, p. 54.
+
+Source: P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s copy of 23 February 2016, §4.7, Exercise 18(c), pp. 71–72, for rational cyclic induction of ordinary complex characters; the explicit formula is Boltje’s cited display.
