@@ -49,19 +49,41 @@ The source does not state a value for $s = 0$. In Lean, $T$ and $s$ are cast to 
 Lean's conventions $x / 0 = 0$, $\log 0 = 0$ and $\sqrt{x} = 0$ for $x < 0$ make the horizon
 bonus $0$ for $s = 0$ and for $s > T$.
 
-Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*, Advances
-in Neural Information Processing Systems 29 (NeurIPS 2016), Algorithm 5 (UCB$^\ast$), line 3.
+Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5, line 3.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 noncomputable def horizonBonus (T s : ℕ) : ℝ := Real.sqrt (2 * Real.log ((T : ℝ) / s) / s)
 
+/-- **Nonnegative horizon bonus.** For natural horizon $T$ and sample count $s$, the exploration
+bonus $\sqrt{2\log(T/s)/s}$ is nonnegative, including zero-count inputs.
+
+Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5, line 3.
+This statement uses the total real square-root convention.
+<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
+-/
 theorem horizonBonus_nonneg (T s : ℕ) : 0 ≤ horizonBonus T s := Real.sqrt_nonneg _
 
-/- The horizon bonus is the bonus of UCB(δ) at `δ = s / T`. -/
+/-- **Confidence parameter of the horizon bonus.** At horizon $T$ and sample count $s$, the
+horizon bonus equals the ordinary confidence bonus evaluated at $\delta=s/T$. Both expressions
+use total real division at zero.
+
+Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5, line 3.
+The source does not state the change of parameter.
+<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
+-/
 theorem horizonBonus_eq_bonus (T s : ℕ) : horizonBonus T s = UCB.bonus ((s : ℝ) / T) s := by
   rw [horizonBonus, UCB.bonus, one_div_div]
 
-/- For `0 < s ≤ T`, `s` times the square of the horizon bonus is `2 log (T / s)`. -/
+/-- **Squared horizon bonus.** For integer counts $1\le s\le T$, the squared exploration bonus
+at count $s$, multiplied by $s$, equals $2\log(T/s)$.
+
+Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5, line 3.
+<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
+-/
 theorem mul_horizonBonus_sq {T s : ℕ} (hs : 0 < s) (hsT : s ≤ T) :
     (s : ℝ) * horizonBonus T s ^ 2 = 2 * Real.log ((T : ℝ) / s) := by
   have hsR : (0 : ℝ) < s := by exact_mod_cast hs
@@ -74,9 +96,16 @@ theorem mul_horizonBonus_sq {T s : ℕ} (hs : 0 < s) (hsT : s ≤ T) :
 
 variable {k : ℕ} {ν : StochasticBandit k}
 
-/- Under the law of the stacks of a bandit whose centred rewards are `1`-subgaussian, for `s ≥ 1`
-and `ε > 0`, the mean of the first `s` entries of arm `j`'s stack is at least `μ_j + ε` with
-probability at most `exp (-s ε² / 2)`. -/
+/-- **Upper tail of a fixed stack average.** Let each arm have $1$-sub-Gaussian centered rewards.
+For $s\ge1$ entries of arm $j$ of mean $\mu_j$, their average $\hat\mu_{j,s}$ is at least
+$\mu_j+\varepsilon$ with probability at most $\exp(-s\varepsilon^2/2)$ for every $\varepsilon>0$.
+Probability is under the independent reward-stack law.
+
+Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
+This auxiliary inequality is not stated in the main paper.
+<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
+-/
 theorem measureReal_empMean_ge
     (hν : ∀ j, HasSubgaussianMGF (fun r ↦ r - ν.mean j) 1 (ν.law j)) (j : Fin k) {ε : ℝ}
     (hε : 0 < ε) {s : ℕ} (hs : 0 < s) :
@@ -91,9 +120,16 @@ theorem measureReal_empMean_ge
   refine h.trans_eq ?_
   rw [neg_mul]
 
-/- Under the law of the stacks of a bandit whose centred rewards are `1`-subgaussian, for
-`0 < s ≤ T` and `ε > 0`, the mean of the first `s` entries of arm `j`'s stack plus the horizon
-bonus is at most `μ_j - ε` with probability at most `(s / T) exp (-s ε² / 2)`. -/
+/-- **Lower tail of a fixed horizon index.** For $1\le s\le T$, let $B=\sqrt{2\log(T/s)/s}$ and
+let $M$ be the average of the first $s$ independent stack observations of an arm with mean $\mu$.
+If the centered arm rewards are $1$-sub-Gaussian, then under the independent stack law
+$T\Pr(M+B\le\mu-\varepsilon)\le s\exp(-s\varepsilon^2/2)$ for every $\varepsilon>0$.
+
+Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
+This auxiliary inequality is not stated in the main paper.
+<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
+-/
 theorem measureReal_empMean_add_bonus_le
     (hν : ∀ j, HasSubgaussianMGF (fun r ↦ r - ν.mean j) 1 (ν.law j)) (j : Fin k) {ε : ℝ}
     (hε : 0 < ε) {T s : ℕ} (hs : 0 < s) (hsT : s ≤ T) :
@@ -131,8 +167,14 @@ theorem measureReal_empMean_add_bonus_le
 
 /-! ### Summing the tails over the counts -/
 
-/- For `ε > 0`, the sums over `s = 1, …, T` of `exp (-s ε² / 2) + s exp (-s ε² / 2)` are
-bounded uniformly in `T`. -/
+/-- **Uniform sum of the empirical tail terms.** For each $\varepsilon>0$ there is a finite real
+$C$ such that $\sum_{s=1}^T(1+s)\exp(-s\varepsilon^2/2)\le C$ for every natural $T$.
+
+Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
+This auxiliary inequality is not stated in the main paper.
+<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
+-/
 theorem sum_exp_tails_bounded {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, ∀ T : ℕ, ∑ s ∈ Icc 1 T,
       (Real.exp (-(s : ℝ) * ε ^ 2 / 2) + (s : ℝ) * Real.exp (-(s : ℝ) * ε ^ 2 / 2)) ≤ C := by

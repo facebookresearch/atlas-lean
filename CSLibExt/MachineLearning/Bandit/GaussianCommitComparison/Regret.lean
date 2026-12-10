@@ -9,8 +9,9 @@ module
 
 public import CSLibExt.MachineLearning.Bandit.GaussianCommitComparison.Analysis
 public import CSLibExt.MachineLearning.Bandit.GaussianCommitComparison.IndexTails
+public import Mathlib.Order.Filter.ENNReal
 
-/-! # Leading regret constant of UCB* for two Gaussian arms -/
+/-! # Leading regret constant of UCB$^\ast$ for two Gaussian arms -/
 
 @[expose] public section
 
@@ -79,11 +80,12 @@ private theorem limsup_regret_of_log_bound {R : ℕ → ℝ} {Δ : ℝ} (hΔ : 0
     (hR : ∀ T, 0 ≤ R T)
     (h : ∀ ε : ℝ, 0 < ε → 2*ε < Δ → ∃ C : ℝ, ∀ T : ℕ, 1 ≤ T →
       R T ≤ Δ * (2 * log T / (Δ - 2*ε)^2 + C)) :
-    limsup (fun T : ℕ ↦ R T / log T) atTop ≤ 2 / Δ := by
+    limsup (fun T : ℕ ↦ ENNReal.ofReal (R T / log T)) atTop ≤ ENNReal.ofReal (2 / Δ) := by
   let U := fun T : ℕ ↦ R T / log T
   have hc : atTop.IsCoboundedUnder (· ≤ ·) U :=
     isCoboundedUnder_le_of_le _ (fun T ↦ div_nonneg (hR T) (Real.log_natCast_nonneg _))
-  have hlim (ε : ℝ) (he : 0 < ε) (he' : 2*ε < Δ) : limsup U atTop ≤ 2 * Δ / (Δ-2*ε)^2 := by
+  have hlim (ε : ℝ) (he : 0 < ε) (he' : 2*ε < Δ) :
+      atTop.IsBoundedUnder (· ≤ ·) U ∧ limsup U atTop ≤ 2 * Δ / (Δ-2*ε)^2 := by
     obtain ⟨C, hC⟩ := h ε he he'
     let v := fun T : ℕ ↦ 2*Δ / (Δ-2*ε)^2 + Δ*C * (log T)⁻¹
     have hv : Tendsto v atTop (𝓝 (2*Δ / (Δ-2*ε)^2)) := by
@@ -97,23 +99,28 @@ private theorem limsup_regret_of_log_bound {R : ℕ → ℝ} {Δ : ℝ} (hΔ : 0
       rw [div_le_iff₀ hl]
       refine (hC T (by omega)).trans_eq ?_
       dsimp [v]; field_simp [hl.ne', (sub_pos.mpr he').ne']
-    exact (limsup_le_limsup huv hc hv.isBoundedUnder_le).trans_eq hv.limsup_eq
+    exact ⟨hv.isBoundedUnder_le.mono_le huv,
+      (limsup_le_limsup huv hc hv.isBoundedUnder_le).trans_eq hv.limsup_eq⟩
   have ht : Tendsto (fun ε : ℝ ↦ 2 * Δ / (Δ - 2*ε)^2) (𝓝[>] 0) (𝓝 (2 / Δ)) := by
     have ht' : ContinuousAt (fun ε : ℝ ↦ 2*Δ / (Δ-2*ε)^2) 0 := by
       fun_prop (disch := simp [hΔ.ne'])
     convert ht'.tendsto.mono_left nhdsWithin_le_nhds using 2
     field_simp [hΔ.ne']; ring
+  have hbounded := (hlim (Δ / 4) (by linarith) (by linarith)).1
+  rw [← ENNReal.ofReal_limsup hc hbounded]
+  apply ENNReal.ofReal_le_ofReal
   apply ge_of_tendsto ht
   have hnear : ∀ᶠ ε : ℝ in 𝓝[>] 0, ε < Δ / 2 :=
     mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by linarith : 0 < Δ / 2))
   filter_upwards [self_mem_nhdsWithin, hnear] with ε he he'
-  exact hlim ε he (by linarith)
+  exact (hlim ε he (by linarith)).2
 
 
 private theorem limsup_star_of_subGaussian {ν : StochasticBandit 2}
     (hν : ∀ j, HasSubgaussianMGF (fun r ↦ r - ν.mean j) 1 (ν.law j))
     (a i : Fin 2) (hgap : ν.mean i < ν.mean a) :
-    limsup (fun T : ℕ ↦ regret ν (ucbStar T) T / log T) atTop ≤ 2 / (ν.mean a - ν.mean i) := by
+    limsup (fun T : ℕ ↦ ENNReal.ofReal (regret ν (ucbStar T) T / log T)) atTop ≤
+      ENNReal.ofReal (2 / (ν.mean a - ν.mean i)) := by
   have hfin := UCB.hasFiniteMeans_of_hasSubgaussianMGF hν
   apply limsup_regret_of_log_bound (sub_pos.mpr hgap) (fun T ↦ regret_nonneg ν (ucbStar T) hfin T)
   intro ε he hsmall
@@ -122,17 +129,25 @@ private theorem limsup_star_of_subGaussian {ν : StochasticBandit 2}
   · exact fun _ hs ↦ measureReal_empMean_ge hν i he hs
   · exact fun _ _ hs hsT ↦ measureReal_empMean_add_bonus_le hν a he hs hsT
 
-/-- **Leading regret constant of two-arm UCB*.** Suppose the two arm laws are unit-variance
+/-- **Leading regret constant of two-arm UCB$^\ast$.** Suppose the two arm laws are unit-variance
 Gaussian with distinct means $\mu_0,\mu_1$. Let $\Delta=|\mu_0-\mu_1|$. At each integer horizon
-$T$, use the UCB* policy with this horizon, maximizing the empirical mean plus
-$\sqrt{2\log(T/s)/s}$ at positive arm count $s$ and pulling unobserved arms first. Its expected
+$T$, use the UCB$^\ast$ policy with this horizon, maximizing the empirical mean plus
+$\sqrt{2\log(T/s)/s}$ at positive arm count $s$ and pulling unobserved arms first,
+with ties resolved toward arm zero. Its expected
 cumulative regret $R_\mu(T)$ satisfies $\limsup_{T\to\infty}R_\mu(T)/\log T\le 2/\Delta$.
+The upper limit is taken in the extended nonnegative reals; unbounded logarithmic ratios
+are therefore excluded. Finitely many horizons with zero logarithm do not affect the upper limit.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-NeurIPS 2016, Algorithm 5 and Theorem 8 (the upper asymptotic bound). -/
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
+The main paper states a limsup equality as well as finite-time and minimax bounds; this theorem
+states only the upper direction of the equality. The supplementary proof was not consulted.
+<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
+-/
 theorem limsup_regret_ucbStar_div_log (μ : Fin 2 → ℝ) (hgap : μ 0 ≠ μ 1)
     (ν : StochasticBandit 2) (hlaw : ∀ j, ν.law j = gaussianReal (μ j) 1) :
-    limsup (fun T : ℕ ↦ regret ν (ucbStar T) T / log T) atTop ≤ 2 / |μ 0 - μ 1| := by
+    limsup (fun T : ℕ ↦ ENNReal.ofReal (regret ν (ucbStar T) T / log T)) atTop ≤
+      ENNReal.ofReal (2 / |μ 0 - μ 1|) := by
   have hm (j : Fin 2) : ν.mean j = μ j := by
     rw [StochasticBandit.mean, hlaw]; exact integral_id_gaussianReal
   have hsub (j : Fin 2) : HasSubgaussianMGF (fun r ↦ r - ν.mean j) 1 (ν.law j) := by
