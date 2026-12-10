@@ -20,6 +20,14 @@ For a matrix, with the standard inner products, $T^\dagger$ is the Moore–Penro
 ## Statements
 
 - [Pseudoinverse of a linear map](moore-penrose-pseudoinverse.md)
+- [Pseudoinverse on the range](eq-pseudoinverse-of-mem-range-iff.md)
+- [Pseudoinverse on the orthogonal complement of the range](pseudoinverse-apply-eq-zero-of-mem-ortho.md)
+- [Pseudoinverse of an isomorphism](pseudoinverse-linear-equiv.md)
+- [Projection onto the range](comp-pseudoinverse.md)
+- [Projection perpendicular to the kernel](pseudoinverse-comp.md)
+- [Least-squares residual and all minimizers](pseudoinverse-least-squares.md)
+- [Least norm among least-squares solutions](pseudoinverse-min-norm.md)
+- [Matrix of the pseudoinverse](to-matrix-pseudoinverse.md)
 
 ## Sources
 
