@@ -27,3 +27,10 @@ example : ¬ DifferentiableWithinAt ℝ (fun t : ℝ => t * sin (log t)) (Ico 0 
 example : ¬ ∃ g : ℝ → ℝ, EqOn g (fun t => t * sin (log t)) (Ioo 0 1) ∧
     DifferentiableWithinAt ℝ g (Ico 0 1) 0 :=
   fun ⟨_, h, hd⟩ => not_differentiableWithinAt_extension_mul_sin_log h hd
+
+-- Recover the textbook's existential bound from the concrete bound in the counterexample.
+example : ∃ f : ℝ → ℝ, DifferentiableOn ℝ f (Ioo 0 1) ∧
+    (∃ M : ℝ, ∀ x ∈ Ioo 0 1, |deriv f x| ≤ M) ∧ ContinuousOn f (Ico 0 1) ∧
+    ¬ DifferentiableWithinAt ℝ f (Ico 0 1) 0 := by
+  obtain ⟨f, hd, hbound, hc, hn⟩ := exists_bounded_deriv_not_differentiableWithinAt_endpoint
+  exact ⟨f, hd, ⟨2, hbound⟩, hc, hn⟩
