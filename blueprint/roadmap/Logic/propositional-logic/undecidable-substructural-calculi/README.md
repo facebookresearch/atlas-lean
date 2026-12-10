@@ -7,7 +7,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [Recursively enumerable logics between action logic and infinitary action logic are Σ⁰₁-complete](re-logics-between-act-and-act-omega.md)
 - [Commutative action logic is Σ⁰₁-complete and its infinitary version is Π⁰₁-complete](commutative-action-logic-is-sigma-0-1-complete.md)
 - [Lambek calculus with subexponentials](lambek-calculus-with-subexponentials.md)
-- [Lambek calculus with a contractive subexponential is undecidable](lambek-calculus-with-contractive-subexponential.md)
+- [Undecidability of Lambek calculi with a subexponential allowing contraction](contractive-subexponential-undecidability/README.md)
 - [Formula](formula.md)
 - [Over Only](over-only.md)
 - [Derivation](derivation.md)
