@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="ATLAS logo" width="720" />
+  <img src="website/theme/assets/logo.svg" alt="ATLAS logo" width="720" />
 </p>
 
 <p align="center">
