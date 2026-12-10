@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/CentralTrinomialLegendre.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "443ce72f3b415971164b2478a607beff8f6a2ad4f5fda4e759a6b69b4881254a", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039). Also #1085 batch 1 (#1867): retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses. Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proof refactor — factor binomial step identities out of Bonnet proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "4d0983181bff3ab3ef27c0e0a0f8800cb5c45359e269f392728b1928442d25a2"}
+  ]
+}
