@@ -3,7 +3,7 @@
 - [The ω-limit set lies in every closed set containing the orbit](omega-limit-singleton-subset-of-is-close.md)
 - [A function nonincreasing along an orbit is constant on its ω-limit set](exists-forall-eq-of-mem-omega-limit.md)
 - [LaSalle's invariance principle](lasalle.md)
-- [Dissipation in Liénard systems](dissipation-in-lienard-systems/README.md)
+- [Dissipation in Liénard systems](dissipation-in-li-nard-systems/README.md)
 
 ## Related topics
 
