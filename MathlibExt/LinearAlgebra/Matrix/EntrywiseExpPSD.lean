@@ -41,9 +41,9 @@ so every term of the series is nonnegative.
 
 @[expose] public section
 
-namespace MathlibExt.LinearAlgebra.Matrix.EntrywiseExpPSD
+namespace Matrix.PosSemidef
 
-open _root_.Matrix Nat
+open Nat
 
 /-- **Entrywise exponential of a positive semidefinite matrix, any index set.** Let $I$ be any
 set and let $A = (a_{ij})_{i, j \in I}$ be a real matrix that is positive semidefinite: $A$ is
@@ -51,13 +51,14 @@ symmetric and $\sum_{i, j} x_i a_{ij} x_j \ge 0$ for every real family $(x_i)_{i
 finitely many nonzero terms. Then the matrix $(e^{a_{ij}})_{i, j \in I}$, obtained by applying
 the exponential function to each entry of $A$, is positive semidefinite in the same sense.
 
-Source: for a finite index set, this is the case of the exponential function, whose power series
-has nonnegative coefficients and converges on all of $\mathbb{R}$, of the observation of Pólya
-and Szegő recalled in A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master
-theorem, and symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236,
-§1.1 (arXiv:1809.01823v4, p. 2). The extension to an arbitrary index set is derived here, from the
-finite principal submatrices. -/
-public theorem PosSemidef.map_exp {n : Type*} {A : Matrix n n ℝ} (hA : A.PosSemidef) :
+Source: for a finite nonempty index set, this is the case of the exponential function, whose
+power series has nonnegative coefficients and converges on all of $\mathbb{R}$, of the
+observation of Pólya and Szegő recalled in A. Khare, *Smooth entrywise positivity preservers, a
+Horn–Loewner master theorem, and symmetric function identities*, Trans. Amer. Math. Soc. 375
+(2022), 2217–2236, §1.1 (arXiv:1809.01823v4, p. 2), for $n \times n$ matrices with $n \ge 1$. The
+extension to an arbitrary index set, the empty set included, is derived here, from the finite
+principal submatrices. -/
+public theorem map_exp {n : Type*} {A : Matrix n n ℝ} (hA : A.PosSemidef) :
     (A.map Real.exp).PosSemidef := by
   -- It suffices to treat the finite principal submatrices.
   refine posSemidef_iff_submatrix_finset.mpr fun s => ?_
@@ -105,8 +106,12 @@ public theorem PosSemidef.map_exp {n : Type*} {A : Matrix n n ℝ} (hA : A.PosSe
   rw [h2]
   exact mul_nonneg (by positivity) ((hpow k).dotProduct_mulVec_nonneg x)
 
+end Matrix.PosSemidef
+
+namespace MathlibExt.LinearAlgebra.Matrix.EntrywiseExpPSD
+
 -- The finiteness and decidability assumptions are kept as in the original statement;
--- `PosSemidef.map_exp` states the result without them.
+-- `Matrix.PosSemidef.map_exp` states the result without them.
 set_option linter.unusedFintypeInType false in
 set_option linter.unusedDecidableInType false in
 /-- **Entrywise exponential of a positive semidefinite matrix.** Let $A = (a_{ij})$ be a real
@@ -117,12 +122,13 @@ each entry of $A$, is positive semidefinite.
 Source: the case of the exponential function, whose power series has nonnegative coefficients and
 converges on all of $\mathbb{R}$, of the observation of Pólya and Szegő recalled in A. Khare,
 *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and symmetric function
-identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236, §1.1 (arXiv:1809.01823v4, p. 2). -/
+identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236, §1.1 (arXiv:1809.01823v4, p. 2), for
+$n \times n$ matrices with $n \ge 1$; the case of the empty index set is derived here. -/
 @[nolint unusedArguments]
 public theorem posSemidef_map_exp
     {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} (hA : A.PosSemidef) :
     (A.map Real.exp).PosSemidef :=
-  PosSemidef.map_exp hA
+  hA.map_exp
 
 end MathlibExt.LinearAlgebra.Matrix.EntrywiseExpPSD
