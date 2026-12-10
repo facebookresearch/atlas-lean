@@ -46,7 +46,8 @@ noncomputable def adjusted (i : I) : StdSimplex ℝ (A i) := by
     (fun a => div_nonneg (add_nonneg ((p i).weights_nonneg a) (le_max_left ..)) hd.le)
     (by rw [← sum_div, sum_add_distrib, (p i).total_of_fintype, div_self hd.ne'])
 
-/-- **Exact gain from a unilateral Nash adjustment.** Hold all the other players fixed.
+/-- **Exact gain from a unilateral Nash adjustment.** In a game with finitely many players,
+each with finitely many actions, hold all the other players fixed.
 The updated player's payoff rises by the sum of squared positive deviation gains divided by
 one plus the sum of those gains. The increment is strictly positive precisely when some pure
 action was better than its original mixture.
@@ -76,8 +77,9 @@ theorem adjustment_payoff_gain (i : I) :
   have h : (1 + ∑ a, c a) ≠ 0 := (denom_pos u p i).ne'
   field_simp; ring
 
-/-- **Fixed profiles of the Nash adjustment.** The rule preserves the whole profile precisely
-at a mixed Nash equilibrium. This is a fixed-point criterion; it does not assert convergence
+/-- **Fixed profiles of the Nash adjustment.** In a game with finitely many players, each with
+finitely many actions, the rule preserves the whole profile precisely at a mixed Nash
+equilibrium. This is a fixed-point criterion; it does not assert convergence
 of repeated application of the rule.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
