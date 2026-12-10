@@ -1,0 +1,35 @@
+# Heat evolution for a nonpositive self-adjoint operator
+
+Let $A$ be a self-adjoint operator with domain $D(A)$ in a complex Hilbert space $H$. Assume $\langle Av,v\rangle\le 0$ for every $v\in D(A)$. For each $v\in D(A)$ the initial value problem
+
+$$
+u(0)=v,\qquad u'(t)=Au(t)\quad(t\ge 0)
+$$
+
+has exactly one solution $u\in C^1([0,\infty);H)$ taking values in $D(A)$, with the derivative at zero taken from the right. Write $T(t)v=u(t)$. These solution maps are linear contractions on $D(A)$ and extend uniquely by continuity to $H$. The extensions are the spectral exponentials $T(t)=e^{tA}$. They form a strongly continuous contraction semigroup: $T(0)=I$, $T(s+t)=T(s)T(t)$ for $s,t\ge0$, and for every $v\in H$,
+
+$$
+\|T(t)v\|\le\|v\|\quad(t\ge0),\qquad t\longmapsto T(t)v\ \text{is norm-continuous on }[0,\infty).
+$$
+
+## Depends on
+
+- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Strongly continuous contraction semigroups, generators and cores](../../../operator-theory/strongly-continuous-contraction-semigroups.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+
+## Proof depends on
+
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../operator-theory/spectral-theory/separable-unbounded-spectral-multiplication.md)
+- [Strict derivative of the squared norm](../../../hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-norm-sq.md)
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Norm bound for multiplication operators on L²](../../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-le.md)
+- [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
+
+## Sources
+
+- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 44, Theorem 44.13, equations (44.8)–(44.9) and item 1, printed pp. 938–939; identification by spectral multiplication in the proof on p. 939.

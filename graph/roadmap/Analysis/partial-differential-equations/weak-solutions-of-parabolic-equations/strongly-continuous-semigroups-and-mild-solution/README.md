@@ -16,3 +16,9 @@
 
 - [Lipschitz on every ball implies continuous](continuous-of-lipschitz-on-with-closed-b.md)
 - [A mild solution starts at its initial value](apply-zero.md)
+
+## Spectral heat and Poisson semigroups
+
+- [Heat evolution for a nonpositive self-adjoint operator](spectral-heat-evolution.md)
+- [Smoothing bound for the spectral heat semigroup](smoothing-bound-for-the-spectral-heat-semigroup.md)
+- [Heat semigroup representation of the Poisson semigroup](subordination-formula-for-the-poisson-semigroup.md)
