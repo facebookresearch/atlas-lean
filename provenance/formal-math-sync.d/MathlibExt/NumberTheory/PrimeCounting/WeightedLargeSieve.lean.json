@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeCounting/WeightedLargeSieve.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e4fd71e80b4d8450cd26215228d96eea76afbcecdff3b8198b790e8969528088", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — reuse btPhase_pair and share twist norm in large sieve (quality pass); no statement or docstring changes.", "upstream_sha256": "4be283777322e7562730a28915aba480e0cf29f0e7a1a49e3d3ee53ae12c7433"}
+  ]
+}
