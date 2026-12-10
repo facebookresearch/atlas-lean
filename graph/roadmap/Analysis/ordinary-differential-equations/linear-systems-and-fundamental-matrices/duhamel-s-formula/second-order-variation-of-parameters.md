@@ -8,7 +8,7 @@ $$
 
 When the leading coefficient is $a(t)$ instead of one, this form is obtained on intervals where $a$ does not vanish by dividing both sides by $a(t)$.
 
-Suppose the homogeneous equation has linearly independent solutions $h_1,h_2$ whose constant linear combinations give its general solution. Variation of parameters replaces those constants by functions $u,v$ of $t$. Their derivatives are found from the system
+Suppose $h_1,h_2$ are linearly independent solutions of the homogeneous equation and their constant linear combinations exhaust its solutions on the interval. To construct a particular solution, seek functions $u,v$ whose derivatives satisfy the two pointwise conditions
 
 $$
 \begin{aligned}
@@ -17,7 +17,7 @@ h_1' u'+h_2' v' &= g.
 \end{aligned}
 $$
 
-If $u,v$ are obtained by integrating these derivatives on the interval, then $y=u h_1+v h_2$ solves the given equation there.
+Whenever these equations can be solved for the two derivatives throughout the interval and the resulting functions have antiderivatives $u,v$ there, $y=u h_1+v h_2$ is a particular solution on that interval.
 
 ## Depends on
 
@@ -35,9 +35,9 @@ Attach the sum rule for derivatives of real functions used with the product rule
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §2.5.3, pp. 108–109 (the two equations for the parameter derivatives and the normalization in the final paragraph); §2.1, Theorem 2.1.3, p. 81, for the homogeneous solution pair used as input.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §2.5.3, pp. 108–109 (the two equations for the parameter derivatives and the normalization in the final paragraph); §2.1, Theorem 2.1.3, p. 81, for the fact that independence implies the spanning hypothesis when $p,q$ are continuous.
 
 ## Related topics
 
-- [General solution from one particular solution](general-solution-from-one-particular-solution.md)
+- [Is Linear ODESolution On](../../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/is-linear-odesolution-on.md): the interval-relative $C^2$ homogeneous second-order solution predicate.
 - [Variation of constants for time-varying linear systems](../variation-of-parameters-time-varying.md)
