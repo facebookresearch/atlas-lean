@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Manifold/Riemannian/GeodesicFlow/VectorSpace.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "966c216fd9d0dfc8d0b02a7e31a92cd23f71e647b5c47ffd85a3c1acfdf64e12", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — share the straight-line flow proof for TF and the unit bundle (quality pass); no statement or docstring changes.", "upstream_sha256": "11ff3b34f11f84156909d4fbf42a7eff8204dfe9741890e9c160ad8b0672f04f"}
+  ]
+}
