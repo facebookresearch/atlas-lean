@@ -145,13 +145,14 @@ probability vectors `q`. -/
 def mixPayoff (q : T → ℝ) (x : ℝ) : ℝ :=
   ∑ t, q t * G.payoff t x
 
-/-- **Value of a belief in an evidence game.** For an evidence game and a vector `q` indexed by the
-types, the peak `v q` of the principal's payoff `h_q` under `q`.
+/-- **Value of a belief in an evidence game.** Let $q$ be a vector of real weights on the types,
+and let $h_q$ be the principal's payoff weighted by $q$. The value is the peak of $h_q$ if it is
+single-peaked, and zero otherwise. When $q$ is a probability vector, the game's single-peakedness
+assumption guarantees that the peak exists.
 
-Source: introduced here, for the peak `v(q)` of `h_q` of S. Hart, I. Kremer and M. Perry, "Evidence
-games: truth and commitment", *American Economic Review* 107(3) (2017), 690–713; numbering of the
-authors' accepted manuscript (the version read): Section 2, which is stated there for probability
-vectors `q`. -/
+Source: introduced here, for the peak $v(q)$ of $h_q$ in S. Hart, I. Kremer and M. Perry, “Evidence
+games: truth and commitment”, *American Economic Review* 107(3) (2017), 690–713. Section 2 of the
+authors' accepted manuscript defines this value for probability vectors. -/
 noncomputable def value (q : T → ℝ) : ℝ :=
   peak (G.mixPayoff q)
 
