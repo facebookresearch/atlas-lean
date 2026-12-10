@@ -18,4 +18,4 @@
 - [Theorem 1, rooted](is-greatest-char-prob-rooted.md)
 - [The joint maximum under no common mechanism](is-greatest-ncm-likelihoods.md)
 - [Theorem 5](ncm-ml-iff-mp.md)
-- [Theorem 6](ml-root-states-eq-mp-root-states.md)
+- [Maximum-likelihood and maximum-parsimony root states coincide](ml-root-states-eq-mp-root-states.md)
