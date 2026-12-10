@@ -165,7 +165,7 @@ private lemma path_prefix (u : ℕ → ℝ) (y : ℕ → Bool) (hy : y ∈ zeckA
     exact digits _ le_rfl
 
 private lemma uniform_threshold {Ω : Type*} [MeasurableSpace Ω]
-    (ν : Measure Ω) [IsProbabilityMeasure ν] (f : Ω → ℝ) (hf : Measurable f)
+    (ν : Measure Ω) (f : Ω → ℝ) (hf : Measurable f)
     (hunif : ν.map f = volume.restrict (Set.Icc (0 : ℝ) 1)) :
     ν.real {ω | f ω < 1 / Real.goldenRatio ^ 2} = 1 / Real.goldenRatio ^ 2 := by
   obtain ⟨hb0, hb1, _⟩ := threshold_algebra Real.goldenRatio
@@ -290,8 +290,7 @@ private lemma restricted_prefix (n : ℕ) (x y : ℕ → Bool)
     have hi2 : 2 ≤ (i : ℕ) := by omega
     simpa only [Nat.sub_add_cancel hi2] using h ((i : ℕ) - 2) (by omega)
 
-private lemma measures_eq_of_prefix (ρ μ : Measure (ℕ → Bool))
-    [IsFiniteMeasure ρ] [IsFiniteMeasure μ]
+private lemma measures_eq_of_prefix (ρ μ : Measure (ℕ → Bool)) [IsFiniteMeasure μ]
     (hρ : ∀ᵐ x ∂ρ, x ∈ zeckAdic) (hμ : ∀ᵐ x ∂μ, x ∈ zeckAdic)
     (hmass : ∀ (n : ℕ) (y : ℕ → Bool), y ∈ zeckAdic →
       ρ (digitCylinder n y) = μ (digitCylinder n y)) : ρ = μ := by
