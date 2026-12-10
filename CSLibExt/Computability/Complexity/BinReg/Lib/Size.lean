@@ -41,14 +41,14 @@ private theorem size_eq_size_half_succ {x : ℕ} (h : 0 < x) : Nat.size x = Nat.
 `Nat.size` of register `120` within `4 * K + 8` steps; registers below `120` are unchanged. -/
 theorem size_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hx : σ 120 < 2 ^ K) :
     WP sizeProg σ (4 * K + 8) fun σ' => σ' 121 = Nat.size (σ 120) ∧ Frame 120 σ σ' := by
-  apply WP.le
-  · apply WP.seq (WP.zero' 121)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.zero' 121)
     rintro σ₁ rfl
-    apply WP.loop' (fun τ => Consts τ ∧ Frame 120 σ τ ∧
+    wp_apply WP.loop' (fun τ => Consts τ ∧ Frame 120 σ τ ∧
         τ 121 + Nat.size (τ 120) = Nat.size (σ 120)) (fun τ => Nat.size (τ 120)) K
     · rintro τ ⟨hcτ, hfτ, hinv⟩ hcond
       have hpos : 0 < τ 120 := by simpa [Cond.eval, hcτ.1] using hcond
-      apply WP.seq (WP.inc' 121)
+      wp_apply WP.seq (WP.inc' 121)
       rintro τ₁ rfl
       apply WP.half
       refine ⟨⟨(hcτ.upd 121 _).upd 120 _, (hfτ.upd 121 _).upd 120 _, ?_⟩, ?_⟩

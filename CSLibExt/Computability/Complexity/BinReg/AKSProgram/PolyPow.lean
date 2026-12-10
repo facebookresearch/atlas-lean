@@ -55,18 +55,18 @@ theorem pmmCall_spec {K : ℕ} {τ : Rg} {a b : Fin 128} (ha : a.val < 104) (hb 
   have b7 := nb 107 (by decide)
   have b8 := nb 108 (by decide)
   unfold pmmCall
-  apply WP.le
-  · apply WP.seq (WP.copy' 104 96)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.copy' 104 96)
     rintro τ₁ rfl
-    apply WP.seq (WP.copy' 105 97)
+    wp_apply WP.seq (WP.copy' 105 97)
     rintro τ₂ rfl
-    apply WP.seq (WP.copy' 106 98)
+    wp_apply WP.seq (WP.copy' 106 98)
     rintro τ₃ rfl
-    apply WP.seq (WP.copy' 107 99)
+    wp_apply WP.seq (WP.copy' 107 99)
     rintro τ₄ rfl
-    apply WP.seq (WP.copy' 108 a)
+    wp_apply WP.seq (WP.copy' 108 a)
     rintro τ₅ rfl
-    apply WP.seq (WP.copy' 109 b)
+    wp_apply WP.seq (WP.copy' 109 b)
     rintro τ₆ rfl
     norm_regs
     refine (pmm_spec (K := K) (by simpa using hc) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_).post ?_ <;>
@@ -94,8 +94,8 @@ theorem ppow_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 96) (hn' : �
         Frame 96 σ σ' := by
   have hlt : ∀ x y, polyMulMod (σ 96) (σ 97) (σ 98) x y < σ 99 := fun x y =>
     hPR ▸ polyMulMod_lt hpw x y
-  apply WP.le
-  · apply WP.forLoop' (by decide) (by decide)
+  wp_apply WP.le
+  · wp_apply WP.forLoop' (by decide) (by decide)
       (fun (p : ℕ × ℕ × ℕ) τ => Consts τ ∧ Frame 96 σ τ ∧ τ 96 = σ 96 ∧ τ 97 = σ 97 ∧
         τ 98 = σ 98 ∧ τ 99 = σ 99 ∧ τ 101 = p.1 ∧ τ 102 = p.2.1 ∧ τ 103 = p.2.2 ∧
         p.2.1 < σ 99 ∧ p.2.2 < σ 99)
@@ -107,14 +107,14 @@ theorem ppow_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 96) (hn' : �
       obtain ⟨e, base, acc⟩ := p
       rintro ⟨h1, h2, h96, h97, h98, h99, he, hbs, hac, hbl, hal⟩ hz ho hpos
       dsimp only at he hbs hac hbl hal
-      apply WP.seq (P := fun τ' => Consts τ' ∧ Frame 96 σ τ' ∧ τ' 96 = σ 96 ∧ τ' 97 = σ 97 ∧
+      wp_apply WP.seq (P := fun τ' => Consts τ' ∧ Frame 96 σ τ' ∧ τ' 96 = σ 96 ∧ τ' 97 = σ 97 ∧
         τ' 98 = σ 98 ∧ τ' 99 = σ 99 ∧ τ' 100 = τ 100 ∧ τ' 101 = e ∧ τ' 102 = base ∧
         τ' 103 = (if e % 2 = 1 then polyMulMod (σ 96) (σ 97) (σ 98) acc base else acc) ∧
         τ' 0 = 0 ∧ τ' 1 = 1)
-      · apply WP.ite
+      · wp_apply WP.ite
         · intro hodd
           have hodd' : e % 2 = 1 := by simpa [Cond.eval, he] using hodd
-          apply WP.seq (pmmCall_spec (K := K) (by decide) (by decide) h1 (by rwa [h96])
+          wp_apply WP.seq (pmmCall_spec (K := K) (by decide) (by decide) h1 (by rwa [h96])
             (by rwa [h96]) (by rwa [h97]) (by rwa [h98]) (by rwa [h98]) (by rw [h99, h98, h97, hPR])
             (by rwa [h99]) (by rw [hac, h99]; exact hal) (by rw [hbs, h99]; exact hbl))
           rintro τ₁ ⟨hm, hf1⟩
@@ -130,7 +130,7 @@ theorem ppow_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 96) (hn' : �
           apply WP.skip
           exact ⟨h1, h2, h96, h97, h98, h99, rfl, he, hbs, by simp [hev', hac], hz, ho⟩
       · rintro τ₁ ⟨h1', h2', h96', h97', h98', h99', h100', he', hbs', hac', hz', ho'⟩
-        apply WP.seq (pmmCall_spec (K := K) (by decide) (by decide) h1' (by rwa [h96'])
+        wp_apply WP.seq (pmmCall_spec (K := K) (by decide) (by decide) h1' (by rwa [h96'])
           (by rwa [h96']) (by rwa [h97']) (by rwa [h98']) (by rwa [h98'])
           (by rw [h99', h98', h97', hPR]) (by rwa [h99']) (by rw [hbs', h99']; exact hbl)
           (by rw [hbs', h99']; exact hbl))
@@ -138,15 +138,18 @@ theorem ppow_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 96) (hn' : �
         have hc2 := hf2.consts (by norm_num) h1'
         have hF2 := Frame.trans_mono h2' hf2 (by norm_num)
         unfold Frame at hf2
-        apply WP.seq (WP.copy' 102 110)
+        wp_apply WP.seq (WP.copy' 102 110)
         rintro τ₃ rfl
         apply WP.half
+        have hacc : (if e % 2 = 1 then polyMulMod (σ 96) (σ 97) (σ 98) acc base else acc) <
+            σ 99 := by
+          split_ifs
+          · exact hlt _ _
+          · exact hal
         refine ⟨⟨by simpa using hc2, by simpa using hF2, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩,
           ?_, ?_, ?_⟩ <;>
-          simp [hf2, h96', h97', h98', h99', h100', he', hbs', hac', hm, hz', ho', powStep, hlt]
-        split_ifs
-        · exact hlt _ _
-        · exact hal
+          simp [hf2, h96', h97', h98', h99', h100', he', hbs', hac', hm, hz', ho', powStep, hlt,
+            hacc]
     · simpa using ⟨hc, hb, ha⟩
     · simp [hc.1]
     · simp [hc.2]
@@ -173,19 +176,19 @@ theorem pcTerm_spec {K : ℕ} {τ : Rg} {x : Fin 128} (hc : Consts τ)
       τ' 116 = normalize (τ 88) (τ 89) (τ 90) (τ 90 ^ (τ x % τ 89) + τ 93) ∧
         Frame 112 τ τ' := by
   unfold pcTerm
-  apply WP.le
-  · apply WP.seq (divModCall_spec (K := K) (by decide) hc hr hy)
+  wp_apply WP.le
+  · wp_apply WP.seq (divModCall_spec (K := K) (by decide) hc hr hy)
     rintro τ₁ ⟨-, hr1, hf1⟩
     have hc1 := hf1.consts (by norm_num) hc
     have hF1 : Frame 112 τ τ₁ := hf1.mono (by norm_num)
     unfold Frame at hf1
-    apply WP.seq (WP.copy' 112 90)
+    wp_apply WP.seq (WP.copy' 112 90)
     rintro τ₂ rfl
-    apply WP.seq (WP.copy' 113 123)
+    wp_apply WP.seq (WP.copy' 113 123)
     rintro τ₃ rfl
     norm_regs
-    apply WP.seq (pow_spec (K := K) (E := K) (by simpa using hc1) (by simp [hf1]; exact hpw')
-      (by simp [hr1]; exact ((Nat.mod_lt _ hr).le.trans hr')))
+    wp_apply WP.seq (pow_spec (K := K) (E := K) (by simpa using hc1) (by simpa [hf1] using hpw')
+      (by simpa [hr1] using (Nat.mod_lt _ hr).le.trans hr'))
     rintro τ₄ ⟨hp4, hf4⟩
     have hc4 := hf4.consts (by norm_num) (by simpa using hc1)
     have hF4 := Frame.trans_mono (L := 112) (by simpa using hF1) hf4 (by norm_num)
@@ -196,13 +199,13 @@ theorem pcTerm_spec {K : ℕ} {τ : Rg} {x : Fin 128} (hc : Consts τ)
     have e90 : τ₄ 90 = τ 90 := by simp [hf4, hf1]
     have e93 : τ₄ 93 = τ 93 := by simp [hf4, hf1]
     have e114 : τ₄ 114 = τ 90 ^ (τ x % τ 89) := by rw [hp4, hr1, hf1 90 (by decide)]
-    apply WP.seq (WP.add' 115 114 93)
+    wp_apply WP.seq (WP.add' 115 114 93)
     rintro τ₅ rfl
-    apply WP.seq (WP.copy' 112 88)
+    wp_apply WP.seq (WP.copy' 112 88)
     rintro τ₆ rfl
-    apply WP.seq (WP.copy' 113 90)
+    wp_apply WP.seq (WP.copy' 113 90)
     rintro τ₇ rfl
-    apply WP.seq (WP.copy' 114 89)
+    wp_apply WP.seq (WP.copy' 114 89)
     rintro τ₈ rfl
     refine (norm_spec (K := K) (by simpa using hc4) ?_ ?_ ?_ ?_ ?_ ?_).post ?_ <;> norm_regs
     · rwa [e88]
@@ -247,20 +250,20 @@ theorem pc_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 88) (hn' : σ 
     rw [pow_one] at this
     omega
   have hK1 : 1 < 2 ^ K := Nat.one_lt_two_pow (by omega)
-  apply WP.le
-  · apply WP.seq (pcTerm_spec (K := K) hc hn hn' hr hr' hpw0 hpwK hn' (by
+  wp_apply WP.le
+  · wp_apply WP.seq (pcTerm_spec (K := K) hc hn hn' hr hr' hpw0 hpwK hn' (by
       have := hpowle _ (Nat.mod_lt (σ 88) hr).le
       omega))
     rintro τ₁ ⟨h1, hf1⟩
     have hc1 := hf1.consts (by norm_num) hc
     have hF1 : Frame 88 σ τ₁ := hf1.mono (by norm_num)
     unfold Frame at hf1
-    apply WP.seq (WP.copy' 95 116)
+    wp_apply WP.seq (WP.copy' 95 116)
     rintro τ₂ rfl
     have hc2 : Consts (update τ₁ 95 (τ₁ 116)) := by simpa using hc1
-    apply WP.seq (pcTerm_spec (K := K) hc2 (by simp [hf1]; exact hn) (by simp [hf1]; exact hn')
-      (by simp [hf1]; exact hr) (by simp [hf1]; exact hr') (by simp [hf1]; exact hpw0)
-      (by simp [hf1]; exact hpwK) (by rw [hc2.2]; exact hK1) (by
+    wp_apply WP.seq (pcTerm_spec (K := K) hc2 (by simpa [hf1] using hn) (by simpa [hf1] using hn')
+      (by simpa [hf1] using hr) (by simpa [hf1] using hr') (by simpa [hf1] using hpw0)
+      (by simpa [hf1] using hpwK) (by rw [hc2.2]; exact hK1) (by
         have := hpowle _ (Nat.mod_lt 1 hr).le
         simp [hf1, hc.2]
         omega))
@@ -274,15 +277,15 @@ theorem pc_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 88) (hn' : σ 
     have e : ∀ j : Fin 128, j.val < 112 → j ≠ 95 → τ₃ j = σ j := fun j hj hj' => by
       rw [hf3 j hj, update_of_ne hj']
       exact hf1 j hj
-    apply WP.seq (WP.copy' 102 116)
+    wp_apply WP.seq (WP.copy' 102 116)
     rintro τ₄ rfl
-    apply WP.seq (WP.copy' 112 88)
+    wp_apply WP.seq (WP.copy' 112 88)
     rintro τ₅ rfl
-    apply WP.seq (WP.copy' 113 90)
+    wp_apply WP.seq (WP.copy' 113 90)
     rintro τ₆ rfl
-    apply WP.seq (WP.copy' 114 89)
+    wp_apply WP.seq (WP.copy' 114 89)
     rintro τ₇ rfl
-    apply WP.seq (WP.copy' 115 1)
+    wp_apply WP.seq (WP.copy' 115 1)
     rintro τ₈ rfl
     norm_regs
     have e88 := e 88 (by decide) (by decide)
@@ -292,26 +295,26 @@ theorem pc_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 88) (hn' : σ 
     have e92 := e 92 (by decide) (by decide)
     have e93 := e 93 (by decide) (by decide)
     have e95 : τ₃ 95 = τ₁ 116 := by simp [hf3]
-    apply WP.seq (norm_spec (K := K) (by simpa using hc3) (by rwa [e88]) (by rwa [e88])
+    wp_apply WP.seq (norm_spec (K := K) (by simpa using hc3) (by rwa [e88]) (by rwa [e88])
       (by rwa [e90]) (by rwa [e90]) (by rwa [e89]) (by rw [hc3.2]; exact hK1))
     rintro τ₉ ⟨h9, hf9⟩
     have hc9 := hf9.consts (by norm_num) (by simpa using hc3)
     have hF9 := Frame.trans_mono (L := 88) (by simpa using hF3) hf9 (by norm_num)
     norm_regs at h9
     unfold Frame at hf9
-    apply WP.seq (WP.copy' 103 116)
+    wp_apply WP.seq (WP.copy' 103 116)
     rintro τ₁₀ rfl
-    apply WP.seq (WP.copy' 96 88)
+    wp_apply WP.seq (WP.copy' 96 88)
     rintro τ₁₁ rfl
-    apply WP.seq (WP.copy' 97 89)
+    wp_apply WP.seq (WP.copy' 97 89)
     rintro τ₁₂ rfl
-    apply WP.seq (WP.copy' 98 90)
+    wp_apply WP.seq (WP.copy' 98 90)
     rintro τ₁₃ rfl
-    apply WP.seq (WP.copy' 99 91)
+    wp_apply WP.seq (WP.copy' 99 91)
     rintro τ₁₄ rfl
-    apply WP.seq (WP.copy' 100 92)
+    wp_apply WP.seq (WP.copy' 100 92)
     rintro τ₁₅ rfl
-    apply WP.seq (WP.copy' 101 88)
+    wp_apply WP.seq (WP.copy' 101 88)
     rintro τ₁₆ rfl
     norm_regs
     have f88 : τ₉ 88 = σ 88 := by simp [hf9, e88]
@@ -322,7 +325,7 @@ theorem pc_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 88) (hn' : σ 
     have f93 : τ₉ 93 = σ 93 := by simp [hf9, e93]
     have f95 : τ₉ 95 = τ₁ 116 := by simp [hf9, e95]
     have f102 : τ₉ 102 = τ₃ 116 := by simp [hf9]
-    apply WP.seq (ppow_spec (K := K) (by simpa using hc9) (by norm_regs; rwa [f88])
+    wp_apply WP.seq (ppow_spec (K := K) (by simpa using hc9) (by norm_regs; rwa [f88])
       (by norm_regs; rwa [f88]) (by norm_regs; rwa [f89]) (by norm_regs; rwa [f90])
       (by norm_regs; rwa [f90]) (by norm_regs; rw [f91, f90, f89, hPR])
       (by norm_regs; rw [f91]; omega) (by norm_regs; rwa [f92])
@@ -360,15 +363,15 @@ theorem cong_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 80) (hn' : �
     WP congProg σ (2000 * (K + 1) ^ 4) fun σ' =>
       decide (σ' 87 = 0) = (List.range' 1 (σ 85)).all (polyCheckRef (σ 80) (σ 81)) ∧
         Frame 80 σ σ' := by
-  apply WP.le
-  · apply WP.seq (WP.zero' 87)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.zero' 87)
     rintro σ₁ rfl
-    apply WP.seq (WP.zero' 86)
+    wp_apply WP.seq (WP.zero' 86)
     rintro σ₂ rfl
-    apply WP.seq (WP.inc' 86)
+    wp_apply WP.seq (WP.inc' 86)
     rintro σ₃ rfl
     norm_regs
-    apply WP.forLoop' (by decide) (by decide)
+    wp_apply WP.forLoop' (by decide) (by decide)
       (fun (p : ℕ × Bool) τ => Consts τ ∧ Frame 80 σ τ ∧ τ 80 = σ 80 ∧ τ 81 = σ 81 ∧
         τ 82 = σ 82 ∧ τ 83 = σ 83 ∧ τ 84 = σ 84 ∧ τ 86 = p.1 ∧ decide (τ 87 = 0) = p.2)
       (allStep (polyCheckRef (σ 80) (σ 81))) _ K (a := (1, true))
@@ -379,20 +382,20 @@ theorem cong_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 80) (hn' : �
       rw [allStep_iterate]
       rintro ⟨h1, h2, h80, h81, h82, h83, h84, h86, h87⟩ hz ho hpos
       dsimp only at h86 h87
-      apply WP.seq (WP.copy' 88 80)
+      wp_apply WP.seq (WP.copy' 88 80)
       rintro τ₁ rfl
-      apply WP.seq (WP.copy' 89 81)
+      wp_apply WP.seq (WP.copy' 89 81)
       rintro τ₂ rfl
-      apply WP.seq (WP.copy' 90 82)
+      wp_apply WP.seq (WP.copy' 90 82)
       rintro τ₃ rfl
-      apply WP.seq (WP.copy' 91 83)
+      wp_apply WP.seq (WP.copy' 91 83)
       rintro τ₄ rfl
-      apply WP.seq (WP.copy' 92 84)
+      wp_apply WP.seq (WP.copy' 92 84)
       rintro τ₅ rfl
-      apply WP.seq (WP.copy' 93 86)
+      wp_apply WP.seq (WP.copy' 93 86)
       rintro τ₆ rfl
       norm_regs
-      apply WP.seq (pc_spec (K := K) (by simpa using h1) (by norm_regs; rwa [h80])
+      wp_apply WP.seq (pc_spec (K := K) (by simpa using h1) (by norm_regs; rwa [h80])
         (by norm_regs; rwa [h80]) (by norm_regs; rwa [h81]) (by norm_regs; rwa [h81])
         (by norm_regs; rw [h82, h80, h81, hpw]) (by norm_regs; rw [h83, h82, h81, hPR])
         (by norm_regs; rwa [h83]) (by norm_regs; rw [h84, h80, hS]) (by norm_regs; rwa [h84])
@@ -403,17 +406,20 @@ theorem cong_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 80) (hn' : �
       unfold Frame at hf7
       norm_regs at h94
       rw [h80, h81, h86] at h94
-      apply WP.seq (WP.sub' 94 1 94)
+      wp_apply WP.seq (WP.sub' 94 1 94)
       rintro τ₈ rfl
-      apply WP.seq (WP.add' 87 87 94)
+      wp_apply WP.seq (WP.add' 87 87 94)
       rintro τ₉ rfl
       apply WP.inc
-      refine ⟨⟨by simpa using hc7, by simpa using hF7, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩ <;>
-        simp [hf7, h80, h81, h82, h83, h84, h86, hz, ho, allStep]
-      · simp only [Bool.true_and] at h87
+      have key : (decide (τ 87 = 0) && decide (1 - τ₇ 94 = 0)) =
+          ((List.range' 1 i).all (polyCheckRef (σ 80) (σ 81)) &&
+            polyCheckRef (σ 80) (σ 81) (1 + i)) := by
+        simp only [Bool.true_and] at h87
         rw [h94, h87]
         generalize (List.range' 1 i).all (polyCheckRef (σ 80) (σ 81)) = c
         cases polyCheckRef (σ 80) (σ 81) (1 + i) <;> cases c <;> simp
+      refine ⟨⟨by simpa using hc7, by simpa using hF7, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩ <;>
+        simp [hf7, h80, h81, h82, h83, h84, h86, hz, ho, allStep, key]
     · simpa using hc
     · simp [hc.1]
     · simp [hc.2]

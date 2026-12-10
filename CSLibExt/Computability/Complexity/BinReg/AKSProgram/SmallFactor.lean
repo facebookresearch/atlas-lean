@@ -39,13 +39,13 @@ theorem sf_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 96 < 2 ^ K) (hr : 
     WP sfProg σ (60 * (K + 1) ^ 2) fun σ' =>
       decide (σ' 101 ≠ 0) = smallFactorRef (σ 96) (σ 97) ∧ Frame 96 σ σ' := by
   set f : ℕ → Bool := fun a => σ 96 % a == 0 with hfdef
-  apply WP.le
-  · apply WP.seq (WP.sub' 98 96 1)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.sub' 98 96 1)
     rintro σ₁ rfl
     norm_regs
-    apply WP.seq (P := fun τ => Consts τ ∧ Frame 96 σ τ ∧ τ 96 = σ 96 ∧ τ 97 = σ 97 ∧
+    wp_apply WP.seq (P := fun τ => Consts τ ∧ Frame 96 σ τ ∧ τ 96 = σ 96 ∧ τ 97 = σ 97 ∧
       τ 98 = min (σ 97) (σ 96 - 1))
-    · apply WP.ite
+    · wp_apply WP.ite
       · intro h
         apply WP.copy
         have : σ 97 < σ 96 - 1 := by simpa [Cond.eval, hc.2] using h
@@ -59,18 +59,18 @@ theorem sf_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 96 < 2 ^ K) (hr : 
         simp [hc.2]
         omega
     · rintro τ₀ ⟨h1, h2, h3, h4, h5⟩
-      apply WP.seq (WP.sub' 99 98 1)
+      wp_apply WP.seq (WP.sub' 99 98 1)
       rintro σ₂ rfl
-      apply WP.seq (WP.zero' 100)
+      wp_apply WP.seq (WP.zero' 100)
       rintro σ₃ rfl
-      apply WP.seq (WP.inc' 100)
+      wp_apply WP.seq (WP.inc' 100)
       rintro σ₄ rfl
-      apply WP.seq (WP.inc' 100)
+      wp_apply WP.seq (WP.inc' 100)
       rintro σ₅ rfl
-      apply WP.seq (WP.zero' 101)
+      wp_apply WP.seq (WP.zero' 101)
       rintro σ₆ rfl
       norm_regs
-      apply WP.forLoop' (by decide) (by decide)
+      wp_apply WP.forLoop' (by decide) (by decide)
         (fun (p : ℕ × Bool) τ => Consts τ ∧ Frame 96 σ τ ∧ τ 96 = σ 96 ∧
           τ 100 = p.1 ∧ decide (τ 101 ≠ 0) = p.2)
         (anyStep f) _ K (a := (2, false))
@@ -80,20 +80,20 @@ theorem sf_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 96 < 2 ^ K) (hr : 
         rw [anyStep_iterate]
         rintro ⟨g1, g2, g3, g4, g5⟩ hz ho hpos
         dsimp only at g4 g5
-        apply WP.seq (WP.copy' 120 96)
+        wp_apply WP.seq (WP.copy' 120 96)
         rintro τ₁ rfl
-        apply WP.seq (WP.copy' 121 100)
+        wp_apply WP.seq (WP.copy' 121 100)
         rintro τ₂ rfl
         norm_regs
-        apply WP.seq (divMod_spec (K := K) (by simpa using g1) (by simp [g4]) (by simpa [g3]))
+        wp_apply WP.seq (divMod_spec (K := K) (by simpa using g1) (by simp [g4]) (by simpa [g3]))
         rintro τ₃ ⟨-, hd3, hf3⟩
         norm_regs at hd3
         have hc3 : Consts τ₃ := hf3.consts (by norm_num) (by simpa using g1)
         have hF3 : Frame 96 σ τ₃ := Frame.trans_mono (by simpa using g2) hf3 (by norm_num)
         unfold Frame at hf3
-        apply WP.seq (eqT_spec 102 123 0 _)
+        wp_apply WP.seq (eqT_spec 102 123 0 _)
         rintro τ₄ rfl
-        apply WP.seq (WP.add' 101 101 102)
+        wp_apply WP.seq (WP.add' 101 101 102)
         rintro τ₅ rfl
         apply WP.inc
         norm_regs

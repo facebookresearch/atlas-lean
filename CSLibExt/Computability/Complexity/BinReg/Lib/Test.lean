@@ -36,22 +36,22 @@ def leT {R : ℕ} (t x y : Fin R) : Stmt R :=
 theorem eqT_spec {R : ℕ} (t x y : Fin R) (σ : Regs R) :
     WP (eqT t x y) σ 6 (· = update σ t (if σ x = σ y then 1 else 0)) := by
   unfold eqT
-  apply WP.le
-  · apply WP.ite
+  wp_apply WP.le
+  · wp_apply WP.ite
     · intro h
       apply WP.zero
       have : σ x < σ y := by simpa [Cond.eval] using h
       simp [this.ne]
     · intro h
       have h1 : ¬ σ x < σ y := by simpa [Cond.eval] using h
-      apply WP.ite
+      wp_apply WP.ite
       · intro h'
         apply WP.zero
         have : σ y < σ x := by simpa [Cond.eval] using h'
         simp [this.ne']
       · intro h'
         have h2 : ¬ σ y < σ x := by simpa [Cond.eval] using h'
-        apply WP.seq (WP.zero' t)
+        wp_apply WP.seq (WP.zero' t)
         rintro σ₁ rfl
         apply WP.inc
         have : σ x = σ y := by omega
@@ -62,15 +62,15 @@ theorem eqT_spec {R : ℕ} (t x y : Fin R) (σ : Regs R) :
 theorem leT_spec {R : ℕ} (t x y : Fin R) (σ : Regs R) :
     WP (leT t x y) σ 4 (· = update σ t (if σ x ≤ σ y then 1 else 0)) := by
   unfold leT
-  apply WP.le
-  · apply WP.ite
+  wp_apply WP.le
+  · wp_apply WP.ite
     · intro h
       apply WP.zero
       have : σ y < σ x := by simpa [Cond.eval] using h
       simp [not_le.mpr this]
     · intro h
       have h1 : ¬ σ y < σ x := by simpa [Cond.eval] using h
-      apply WP.seq (WP.zero' t)
+      wp_apply WP.seq (WP.zero' t)
       rintro σ₁ rfl
       apply WP.inc
       simp [not_lt.mp h1]
