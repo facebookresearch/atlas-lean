@@ -13,25 +13,46 @@ public import MathlibExt.GroupTheory.PolynomialGrowth.LipschitzHarmonicExistsEne
 /-!
 # Existence of a nonconstant Lipschitz harmonic function
 
-test
+We prove that an infinite group `G` with a finite generating family `P` of polynomial growth
+carries a nonconstant Lipschitz harmonic function for the simple random walk defined by `P`. This
+is the first step of B. Kleiner's proof of Gromov's theorem (B. Kleiner, *A new proof of Gromov's
+theorem on groups of polynomial growth*, J. Amer. Math. Soc. 23 (2010), 815–829; see also
+Y. Shalom and T. Tao, *A finitary version of Gromov's polynomial growth theorem*, Geom. Funct.
+Anal. 20 (2010), 1502–1547, and T. Tao, "A proof of Gromov's theorem", What's new (blog), 2010).
+
+For each `n` the construction of
+`MathlibExt.GroupTheory.PolynomialGrowth.RandomWalk.exists_approx_harmonic` gives a function `hₙ`
+with `|hₙ (x s) - hₙ x| ≤ 2 k`, `|Δhₙ| ≤ 1 / (n + 1)` and `hₙ 1 - hₙ sₙ ≥ 2` for a signed letter
+`sₙ`. Normalize `hₙ 1 = 0`, so that `|hₙ x|` is at most `2 k` times the word length of `x`, and
+fix a letter `s₀` with `sₙ = s₀` for infinitely many `n`. A cluster point of these functions in
+the compact product `∏ₓ [-2 k |x|, 2 k |x|]` (Tychonoff) is Lipschitz, harmonic and has
+`h 1 - h s₀ ≥ 2`.
+
+## Main results
+
+* `MathlibExt.GroupTheory.PolynomialGrowth.exists_nonconstant_mem_lipschitzHarmonic`: an infinite
+  group of polynomial growth has a nonconstant Lipschitz harmonic function.
 -/
 
 @[expose] public section
 
 namespace MathlibExt.GroupTheory.PolynomialGrowth
 
-open Group Filter Topology
+open Group Filter Topology RandomWalk
 
 variable {G ι : Type*} [Group G]
 
-theorem mem_of_mapClusterPt {X α : Type*} [TopologicalSpace X] {f : Filter α} {u : α → X}
+/-- A cluster point of a map that eventually takes values in a closed set lies in that set. -/
+private theorem mem_of_mapClusterPt {X α : Type*} [TopologicalSpace X] {f : Filter α} {u : α → X}
     {a : X} {s : Set X} (ha : MapClusterPt a f u) (hs : IsClosed s) (hu : ∀ᶠ n in f, u n ∈ s) :
     a ∈ s := by
   have : ClusterPt a (𝓟 s) := ClusterPt.mono ha (tendsto_principal.mpr hu)
   rw [← hs.closure_eq]
   exact mem_closure_iff_clusterPt.mpr this
 
-theorem abs_sub_one_le_mul_wordLength {P : Generators G ι} {g : G → ℝ} {C : ℝ}
+/-- A function whose differences along the edges of the Cayley graph are at most `C` satisfies
+`|g x - g 1| ≤ C |x|`. -/
+private theorem abs_sub_one_le_mul_wordLength {P : Generators G ι} {g : G → ℝ} {C : ℝ}
     (hg : ∀ x s, |g (x * letter P s) - g x| ≤ C) (x : G) :
     |g x - g 1| ≤ C * P.wordLength x := by
   have hword : ∀ l : List (ι × Bool), ∀ z, |g (z * P.wordProd l) - g z| ≤ C * l.length := by
@@ -56,7 +77,8 @@ theorem abs_sub_one_le_mul_wordLength {P : Generators G ι} {g : G → ℝ} {C :
   rw [← hl, hgeo.eq, hl]
   exact this
 
-theorem nonempty_of_infinite (P : Generators G ι) [Infinite G] : Nonempty ι := by
+/-- A generating family of an infinite group is nonempty. -/
+private theorem nonempty_of_infinite (P : Generators G ι) [Infinite G] : Nonempty ι := by
   by_contra h
   rw [not_nonempty_iff] at h
   obtain ⟨g, hg⟩ := exists_ne (1 : G)
@@ -71,7 +93,7 @@ on `G` (for the simple random walk defined by `P`) that is not constant. -/
 theorem exists_nonconstant_mem_lipschitzHarmonic {G ι : Type*} [Group G] [Fintype ι]
     (P : Group.Generators G ι) (hP : P.HasPolynomialGrowth) [Infinite G] :
     ∃ f ∈ lipschitzHarmonic P, ∃ x y : G, f x ≠ f y := by
-  haveI := nonempty_of_infinite P
+  have := nonempty_of_infinite P
   set C : ℝ := 2 * (Fintype.card (ι × Bool) : ℝ) with hC
   choose s h hlip hlap hgap using fun n : ℕ =>
     exists_approx_harmonic P hP (ε := 1 / ((n : ℝ) + 1)) (by positivity)
@@ -93,7 +115,7 @@ theorem exists_nonconstant_mem_lipschitzHarmonic {G ι : Type*} [Group G] [Finty
   set S : Set ℕ := s ⁻¹' {s₀} with hS
   have hfreq : ∃ᶠ n in atTop, n ∈ S :=
     Nat.frequently_atTop_iff_infinite.mpr (Set.infinite_coe_iff.mp hs₀)
-  haveI : (atTop ⊓ 𝓟 S).NeBot := frequently_iff_neBot.mp hfreq
+  have : (atTop ⊓ 𝓟 S).NeBot := frequently_iff_neBot.mp hfreq
   set Kset : Set (G → ℝ) :=
     Set.pi Set.univ fun x => Set.Icc (-(C * P.wordLength x)) (C * P.wordLength x)
   have hK : IsCompact Kset := isCompact_univ_pi fun x => isCompact_Icc

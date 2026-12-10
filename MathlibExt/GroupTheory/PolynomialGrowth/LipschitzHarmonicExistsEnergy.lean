@@ -11,14 +11,33 @@ module
 public import MathlibExt.GroupTheory.PolynomialGrowth.LipschitzHarmonicExistsFolner
 
 /-!
-# Square-summable functions of small Laplacian and large energy
+# Approximately harmonic functions of bounded gradient
 
-test
+Let `P` be a finite generating family of an infinite group `G` of polynomial growth, with `k`
+signed letters, averaging operator `M` and lazy random walk operator `T = (1 + M) / 2` on `ℓ²(G)`.
+We construct, for every `ε > 0`, a function `h : G → ℝ` with `|h (x s) - h x| ≤ 2 k`,
+`|Δh| ≤ ε` and `h 1 - h s₀ ≥ 2` for some signed letter `s₀`. Limits of such functions are
+nonconstant Lipschitz harmonic functions.
+
+The construction follows T. Tao, "A proof of Gromov's theorem", What's new (blog), 2010, §2.
+Start from an almost invariant unit vector `F` (`K ‖F - M F‖ ≤ 1/4`) and an `N ≥ K` with
+`‖T^N F‖² ≤ 1/4`. The vector `u = ∑_{j < N} T^{2j} F` has `‖u - M u‖ ≤ 4` and energy
+`⟪u - M u, u⟫ ≥ K / 2`. After normalizing the energy to `1`, the Dirichlet identity
+`∑ₛ ‖u - R_s u‖² = 2 k ⟪u - M u, u⟫` bounds every `‖u - R_s u‖²` by `2 k` and gives a letter
+`s₀` with `‖u - R_{s₀} u‖² ≥ 2`. The convolution `h x = ⟪u - R_{s₀} u, R_x u⟫` is then the
+required function, since `R_x` is an isometry.
+
+## Main results
+
+* `MathlibExt.GroupTheory.PolynomialGrowth.RandomWalk.sum_norm_sub_rightTranslate_sq`: the
+  Dirichlet identity.
+* `MathlibExt.GroupTheory.PolynomialGrowth.RandomWalk.exists_approx_harmonic`: approximately
+  harmonic functions of bounded gradient with a fixed gap along one edge.
 -/
 
 @[expose] public section
 
-namespace MathlibExt.GroupTheory.PolynomialGrowth
+namespace MathlibExt.GroupTheory.PolynomialGrowth.RandomWalk
 
 open Group Filter Topology
 open scoped RealInnerProductSpace ENNReal
@@ -29,7 +48,8 @@ section Operator
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-theorem inner_pow_apply_pow_apply {A : E →L[ℝ] E} (hA : ∀ u v, ⟪A u, v⟫ = ⟪u, A v⟫)
+/-- For a symmetric operator `A` and `m + n = 2 p`, `⟪A^m u, A^n u⟫ = ‖A^p u‖²`. -/
+private theorem inner_pow_apply_pow_apply {A : E →L[ℝ] E} (hA : ∀ u v, ⟪A u, v⟫ = ⟪u, A v⟫)
     {m n p : ℕ} (h : m + n = p + p) (u : E) : ⟪(A ^ m) u, (A ^ n) u⟫ = ‖(A ^ p) u‖ ^ 2 := by
   rw [inner_pow_apply_left hA, ← real_inner_self_eq_norm_sq, inner_pow_apply_left hA]
   congr 1
@@ -44,7 +64,7 @@ variable [Fintype ι] (P : Generators G ι)
 /-- **Energy from slow decay.** Let `T` be the lazy random walk operator. If `F` is a unit vector
 with `K ‖F - M F‖ ≤ 1/4` and `‖T^N F‖² ≤ 1/4` for some `N ≥ K`, then `u = ∑_{j < N} T^{2j} F`
 satisfies `‖u - M u‖ ≤ 4` while its energy `⟪u - M u, u⟫` is at least `K / 2`. -/
-theorem exists_energy_ge {F : L2 G} (hF : ‖F‖ = 1) {K N : ℕ} (hKN : K ≤ N)
+private theorem exists_energy_ge {F : L2 G} (hF : ‖F‖ = 1) {K N : ℕ} (hKN : K ≤ N)
     (hδ : K * ‖F - avgOp P F‖ ≤ 1 / 4) (hN : ‖(lazyOp P ^ N) F‖ ^ 2 ≤ 1 / 4) :
     ∃ u : L2 G, ‖u - avgOp P u‖ ≤ 4 ∧ (K : ℝ) / 2 ≤ ⟪u - avgOp P u, u⟫ := by
   set T := lazyOp P with hTdef
@@ -174,7 +194,8 @@ theorem exists_energy_ge {F : L2 G} (hF : ‖F‖ = 1) {K N : ℕ} (hKN : K ≤ 
   norm_num
   linarith
 
-theorem sum_rightTranslate_eq (hk : 0 < Fintype.card (ι × Bool)) (u : L2 G) :
+/-- `∑ₛ R_s u = k • M u`, where `k` is the number of signed letters. -/
+private theorem sum_rightTranslate_eq (hk : 0 < Fintype.card (ι × Bool)) (u : L2 G) :
     ∑ s : ι × Bool, rightTranslate (letter P s) u =
       (Fintype.card (ι × Bool) : ℝ) • avgOp P u := by
   have hk' : (Fintype.card (ι × Bool) : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
@@ -189,9 +210,9 @@ theorem sum_norm_sub_rightTranslate_sq (hk : 0 < Fintype.card (ι × Bool)) (u :
       2 * ‖u‖ ^ 2 - 2 * ⟪u, rightTranslate (letter P s) u⟫ := fun s => by
     rw [norm_sub_sq_real, LinearIsometry.norm_map]; ring
   rw [Finset.sum_congr rfl fun s _ => h s, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    ← Finset.mul_sum, ← inner_sum, sum_rightTranslate_eq P hk, real_inner_smul_right, inner_sub_left,
-    real_inner_self_eq_norm_sq, real_inner_comm, Finset.sum_const, Finset.card_univ,
-    nsmul_eq_mul]
+    ← Finset.mul_sum, ← inner_sum, sum_rightTranslate_eq P hk, real_inner_smul_right,
+    inner_sub_left, real_inner_self_eq_norm_sq, real_inner_comm, Finset.sum_const,
+    Finset.card_univ, nsmul_eq_mul]
   ring
 
 /-- **Approximately harmonic functions.** If `G` is infinite and `P` has polynomial growth, then
@@ -291,4 +312,4 @@ theorem exists_approx_harmonic [Infinite G] [Nonempty ι] (hP : P.HasPolynomialG
     rw [rightTranslate_one, ← inner_sub_right, ← hadef, real_inner_self_eq_norm_sq]
     exact hs₀
 
-end MathlibExt.GroupTheory.PolynomialGrowth
+end MathlibExt.GroupTheory.PolynomialGrowth.RandomWalk
