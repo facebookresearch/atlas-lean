@@ -5283,6 +5283,7 @@
   "CSLibExt/InformationRetrieval/Scoring": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
   "CSLibExt/InformationRetrieval/SortedPostingsIntersection": {"to": "ComputerScience/databases", "title": "Top-k query processing"},
   "CSLibExt/InformationRetrieval/TfIdf": {"to": "ComputerScience/databases", "title": "Information retrieval"},
+  "CSLibExt/InformationTheory/HEDSchema": {"to": "InformationTheory/signal-processing", "title": "Formal hierarchical event-annotation schemas", "folder": "hierarchical-event-annotation-schemas"},
   "CSLibExt/Languages/CCS/Choice": {"to": "ComputerScience/process-calculi", "title": "Calculus of communicating systems"},
   "CSLibExt/Languages/CCS/DeduplicatedHeadNormalForm": {"to": "ComputerScience/process-calculi", "title": "Expansion law and head normal forms in CCS"},
   "CSLibExt/Languages/CCS/Expansion": {"to": "ComputerScience/process-calculi", "title": "Expansion law and head normal forms in CCS"},
