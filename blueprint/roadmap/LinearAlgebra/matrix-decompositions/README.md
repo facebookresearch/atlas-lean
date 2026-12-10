@@ -6,6 +6,7 @@ Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU de
 - [Conjugate gradient method](conjugate-gradient-method/README.md)
 - [Gaussian elimination and reduced row echelon form](gaussian-elimination-and-row-echelon-form/README.md)
 - [LU decomposition](lu-decomposition/README.md)
+- [Nonsingular matrix splittings](nonsingular-matrix-splittings/README.md)
 - [Cholesky factorization](cholesky-factorization/README.md)
 - [Randomized range finder](randomized-range-finder/README.md)
 - [Randomized numerical linear algebra](randomized-numerical-linear-algebra/README.md)

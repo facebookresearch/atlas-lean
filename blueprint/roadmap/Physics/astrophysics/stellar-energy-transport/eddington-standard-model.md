@@ -24,7 +24,7 @@ Let a star consist of an ideal gas with constant mean molecular weight $\mu > 0$
 
 3. For every $M > 0$ this equation has exactly one solution $\beta \in (0, 1)$, which decreases strictly from $1$ to $0$ as $\mu^2M$ increases from $0$ to $\infty$.
 
-Numerically the coefficient is $0.00299\,(M/M_\odot)^2$, so $1 - \beta \approx 4 \times 10^{-4}$ for one solar mass with $\mu = 0.61$, while in this model $1 - \beta \approx 0.04$ at $10\,M_\odot$ and $0.28$ at $50\,M_\odot$.
+Numerically the right-hand side is $0.00299\,\mu^4(M/M_\odot)^2$. With $\mu = 0.61$ this gives $1 - \beta \approx 4 \times 10^{-4}$ for one solar mass, $1 - \beta \approx 0.04$ at $10\,M_\odot$ and $1 - \beta \approx 0.28$ at $50\,M_\odot$ in this model.
 
 ## Depends on
 
@@ -43,5 +43,5 @@ From $P_{\mathrm{rad}} = (1 - \beta)P$, $T^4 = 3(1 - \beta)P/a$; from $P_{\mathr
 
 ## Sources
 
-- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University (September 2011), [chapters 1–4](https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf), Section 4.2.2, Eqs. (4.23)–(4.25) and (4.21).
+- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University (September 2011), [chapters 1–4](https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf), §4.2.2, Eqs. (4.23)–(4.25), and Exercise 4.4(b), Eq. (4.27) together with Eq. (4.21). The numerical coefficient above is evaluated from the quartic, not an observed stellar quantity.
 - A. S. Eddington, *The Internal Constitution of the Stars*, Cambridge University Press (1926), Chapter VI.

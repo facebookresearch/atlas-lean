@@ -3,6 +3,15 @@
 Exact conditional tests for mean shifts found by changepoint algorithms (binary segmentation, wild and circular binary segmentation, fused lasso) on copy-number data.
 
 - [Binary segmentation selects a polyhedral cone of data vectors](polyhedral-selection-event-of-binary-segmentation.md)
+- [Data Law](data-law.md)
+- [Orthogonal Projection](orthogonal-projection.md)
+- [Rho](rho.md)
+- [Tau](tau.md)
+- [Lower Bound](lower-bound.md)
+- [Upper Bound](upper-bound.md)
+- [Truncation Interval](truncation-interval.md)
+- [Endpoint CDF](endpoint-cdf.md)
+- [Selective PValue](selective-pvalue.md)
 - [Truncated-Gaussian pivot for testing a selected changepoint](truncated-gaussian-pivot-for-a-changepoint-contrast.md)
 - [Segment Mean](segment-mean.md)
 - [Cusum](cusum.md)

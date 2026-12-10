@@ -44,3 +44,7 @@
 - [Sweep Square](sweep-square.md)
 - [Weighted Moment](weighted-moment.md)
 - [Log Weighted Moment](log-weighted-moment.md)
+- [Line Mass pos](line-mass-pos.md)
+- [Sum line Mass](sum-line-mass.md)
+- [Sum weight](sum-weight.md)
+- [Probability pos](probability-pos.md)

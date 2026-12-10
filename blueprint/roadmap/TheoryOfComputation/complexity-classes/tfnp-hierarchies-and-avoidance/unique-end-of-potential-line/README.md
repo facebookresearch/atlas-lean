@@ -15,3 +15,4 @@
 - [UEOPL ⊆ EOPL ⊆ CLS = PPAD ∩ PLS](ueopl-subset-eopl-subset-cls.md)
 - [The P-matrix linear complementarity problem lies in UEOPL, giving an expected 2^(n/2) poly(n)-time algorithm](p-matrix-lcp-in-ueopl.md)
 - [Parity, mean-payoff, discounted and simple stochastic games, and the ARRIVAL switch-graph problem, lie in UEOPL](games-and-arrival-in-ueopl.md)
+- [Polynomial-time solvability of simple stochastic games](polynomial-time-solvability-of-simple-stochastic-games.md)

@@ -7,7 +7,7 @@ Let $\mathcal{U}_m \subset \mathbb{R}^{\binom{m}{2}}/\mathbb{R}\mathbf{1}$ be th
 1. There is an orthant space (the BHV-type space of a flag simplicial complex) of dimension $2d$ and three points in it whose geodesic triangle contains a $d$-dimensional simplex.
 2. There are three ultrametric trees with $2d+2$ leaves whose geodesic triangle in $\mathcal{U}_{2d+2}$ has dimension at least $d$.
 
-So, unlike Euclidean triangles (dimension at most $2$), BHV geodesic triangles have no dimension bound. By contrast, in the tropical metric $\mathcal{U}_m$ is a tropical linear space, hence tropically convex, and tropical triangles $\mathrm{tconv}(a,b,c)$ are always at most $2$-dimensional.
+So, unlike Euclidean triangles (dimension at most $2$), BHV geodesic triangles have no dimension bound.
 
 ## Expansion
 
