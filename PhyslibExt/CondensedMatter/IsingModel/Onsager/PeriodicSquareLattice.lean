@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# Onsager's 2D Ising phase transition
+# The Ising model on the periodic square lattice
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -23,38 +23,59 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Analysis.IsingPhaseTransition` — ising_2d_phase_transition (manifest `manifests/problems/ising_2d_phase_transition.toml`, rev 1, submitter Kim Morrison, status archived) —
-distributed under the Apache License, Version 2.0. lean-eval ships no
-`NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
-into a Batteries `theorem_wanted` (data/instance holes into
-`def_wanted`), replaced `EvalTools.Markers` with
-`Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.Analysis.IsingPhaseTransitionWanted` namespace. Mathematical
-statements are unchanged. Source: L. Onsager, *Crystal statistics I*, Phys. Rev. 65 (1944). Knill, §158.
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Analysis.IsingPhaseTransition` —
+ising_2d_phase_transition (manifest `manifests/problems/ising_2d_phase_transition.toml`, rev 1,
+submitter Kim Morrison, status archived) — distributed under the Apache License, Version 2.0.
+lean-eval ships no `NOTICE` file. Changes made: inlined any `LeanEval` helper modules, placed the
+definitions in the `StatMech.Onsager.SquareLattice` namespace, and proved
+the problem's theorem in `PhyslibExt.CondensedMatter.IsingModel.Onsager.PhaseTransition`.
+Mathematical statements are unchanged. Source: L. Onsager, *Crystal statistics I*, Phys. Rev. 65
+(1944). Knill, §158.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Order.Filter.AtTopBot.Basic
+
+/-!
+
+# The Ising model on the periodic square lattice
+
+The zero-field ferromagnetic Ising model with unit couplings on the periodic `L × L` square lattice:
+its energy, partition function and free energy density, in the conventions of Onsager's phase
+transition theorem (`PhyslibExt.CondensedMatter.IsingModel.Onsager.PhaseTransition`).
+
+## i. Overview
+
+Sites are pairs in `ZMod L × ZMod L`, spins are Booleans with values `±1`, and each site interacts
+with its right and upward neighbours. The free energy density is `log Z_L(β) / L²`, with no factor
+`-1/β`.
+
+## ii. Key results
+
+- `isingEnergy` : the nearest-neighbour energy
+- `isingPartitionFunction` : the partition function `Z_L(β)`
+- `finiteIsingFreeEnergySeq` : the free energy densities along side lengths `n + 1`
+
+## iii. Table of contents
+
+- A. The model
+
+## iv. References
+
+- L. Onsager, *Crystal statistics. I. A two-dimensional model with an order-disorder transition*,
+  Phys. Rev. 65 (1944) 117-149
+
+-/
 
 @[expose] public section
 
-namespace MathlibExt.Analysis.IsingPhaseTransitionWanted
-namespace Analysis.IsingPhaseTransition
+open scoped BigOperators
 
-/-!
-# Onsager's 2D Ising phase transition
+namespace StatMech.Onsager.SquareLattice
 
-`ising_2d_phase_transition` (Onsager 1944): the thermodynamic-limit free energy
-of the zero-field ferromagnetic square-lattice Ising model exists for every
-inverse temperature and is non-analytic at a positive critical point. Trusted
-helpers (`isingEnergy`, `isingPartitionFunction`, `finiteIsingFreeEnergy`, …)
-are non-holes. Mathlib has no statistical-mechanics / Ising machinery.
-Category-(b) candidate from §158 of the Knill survey.
--/
-
-open Filter
-open scoped BigOperators Topology
+/-! ## A. The model -/
 
 /-- **Sites of the periodic square lattice.** For a positive integer $L$, the sites of the
 periodic $L \times L$ square lattice are the pairs $(i, j)$ with
@@ -114,24 +135,4 @@ lattice at inverse temperature $\beta$. -/
 noncomputable def finiteIsingFreeEnergySeq (n : ℕ) (β : ℝ) : ℝ :=
   finiteIsingFreeEnergy (n + 1) β
 
-/- **Onsager's 2D Ising phase transition.** The thermodynamic-limit free
-energy exists for all `β` and is non-analytic at some positive `βc`. -/
-/-- **Onsager's phase transition for the two-dimensional Ising model.** For a positive integer $L$
-and real $\beta$, let $Z_L(\beta)$ be the partition function of the zero-field ferromagnetic Ising
-model on the periodic $L \times L$ square lattice at inverse temperature $\beta$. There exist a
-function $F : \mathbb{R} \to \mathbb{R}$ and a real number $\beta_c > 0$ such that, for every real
-$\beta$, $\log Z_{n+1}(\beta) / (n+1)^2$ converges to $F(\beta)$ as $n \to \infty$, and $F$ is not
-real analytic at $\beta_c$.
-
-Source: L. Onsager, *Crystal statistics I*, Phys. Rev. 65 (1944). Knill, §158. Via
-leanprover/lean-eval@38361be, problem `ising_2d_phase_transition`. -/
-public theorem_wanted ising_2d_phase_transition :
-    ∃ (F : ℝ → ℝ) (βc : ℝ),
-      0 < βc ∧
-        (∀ β : ℝ,
-          Tendsto (fun n : ℕ => finiteIsingFreeEnergySeq n β) atTop (𝓝 (F β))) ∧
-        ¬ AnalyticAt ℝ F βc
-
-end Analysis.IsingPhaseTransition
-
-end MathlibExt.Analysis.IsingPhaseTransitionWanted
+end StatMech.Onsager.SquareLattice
