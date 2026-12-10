@@ -37,7 +37,7 @@ namespace CategoryTheory.Functor.RightDerived
 variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasInjectiveResolutions C]
 variable {D : Type uD} [Category.{vD} D] [Abelian D] [HasInjectiveResolutions D]
 variable {A : Type uA} [Category.{vA} A] [Abelian A]
-variable (T : C ⥤ D) [T.Additive] [T.PreservesInjectiveObjects] [T.PreservesHomology]
+variable (T : C ⥤ D) [T.Additive] [T.PreservesInjectiveObjects]
   [PreservesFiniteLimits T] [PreservesFiniteColimits T]
 variable (B : D ⥤ A) [B.Additive] [PreservesFiniteLimits B]
 variable {P : C ⥤ A} [P.Additive] [PreservesFiniteLimits P] (α : P ≅ T ⋙ B)
@@ -107,7 +107,7 @@ theorem precompDeltaIsoOfIso_unique
 omit [PreservesFiniteLimits P] [PreservesFiniteLimits B] in
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `T : C → D` additive and preserving injectives, homology, finite limits
-and finite colimits, `B : D → A` additive and preserving finite limits,
+and finite colimits, `B : D → A` additive,
 and `P : C → A` additive with `α : P ≅ T ⋙ B`. For short exact `S`,
 the comparisons in degrees `n,n+1` commute with the connecting maps
 of `P` on `S` and of `B` on `T(S)`. -/
@@ -126,7 +126,7 @@ colimits, and `B′ : D → Ab`, `P′ : C → Ab` additive with
 `y ∈ R^nP′(S.X₃)`, comparison in degree `n+1` of its boundary equals
 the boundary of its degree-`n` comparison in `R^nB′(T′(S.X₃))`. -/
 theorem canonicalConnecting_precompOfIso_value
-    (T' : C ⥤ D) [T'.Additive] [T'.PreservesInjectiveObjects] [T'.PreservesHomology]
+    (T' : C ⥤ D) [T'.Additive] [T'.PreservesInjectiveObjects]
     [PreservesFiniteLimits T'] [PreservesFiniteColimits T']
     (B' : D ⥤ AddCommGrpCat.{vA}) [B'.Additive]
     {P' : C ⥤ AddCommGrpCat.{vA}} [P'.Additive] (α' : P' ≅ T' ⋙ B')
@@ -144,16 +144,5 @@ theorem canonicalConnecting_precompOfIso_value
   have h := ConcreteCategory.congr_hom (canonicalConnecting_precompOfIso T' B' α' n S) y
   exact (ConcreteCategory.comp_apply a b y).symm.trans
     (h.trans (ConcreteCategory.comp_apply c d y))
-
-/-- Let `e₃ : H₃ → G₃`, `e₁ : H₁ → G₁`, `c₃ : G₃ → B₃`,
-`c₁ : G₁ → B₁` be functions, with boundary functions `δ_H,δ_G,δ_B`.
-If `δ_G(e₃x)=e₁(δ_Hx)` and `c₁(δ_Gy)=δ_B(c₃y)` for all `x,y`,
-then `δ_B(c₃(e₃x))=c₁(e₁(δ_Hx))` for every `x`. -/
-theorem pastedConnector_apply {H₃ H₁ G₃ G₁ B₃ B₁ : Type*}
-    (e₃ : H₃ → G₃) (e₁ : H₁ → G₁) {c₃ : G₃ → B₃} {c₁ : G₁ → B₁}
-    (δH : H₃ → H₁) {δG : G₃ → G₁} {δB : B₃ → B₁}
-    (hG : ∀ x, δG (e₃ x) = e₁ (δH x)) (hC : ∀ y, c₁ (δG y) = δB (c₃ y)) (x : H₃) :
-    δB (c₃ (e₃ x)) = c₁ (e₁ (δH x)) :=
-  (hC (e₃ x)).symm.trans (congrArg c₁ (hG x))
 
 end CategoryTheory.Functor.RightDerived

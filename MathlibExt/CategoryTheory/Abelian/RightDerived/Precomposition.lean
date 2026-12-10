@@ -328,6 +328,19 @@ theorem rightDerived_toRightDerivedZero (α : P ⟶ Q) (X : C) :
     ← Category.assoc, mapHomologicalComplex_toRightDerivedZero']
   exact Category.assoc _ _ _
 
+/-- Let `C,A` be abelian, with injective resolutions in `C`, and
+`P,Q : C → A` additive and preserving finite limits. For a natural
+transformation `α : P → Q`, the canonical degree-zero identifications
+satisfy `R⁰α_X ≫ e_Q,X = e_P,X ≫ α_X`. -/
+theorem rightDerived_zeroIsoSelf [PreservesFiniteLimits P] [PreservesFiniteLimits Q]
+    (α : P ⟶ Q) (X : C) :
+    (NatTrans.rightDerived α 0).app X ≫ Q.rightDerivedZeroIsoSelf.hom.app X =
+      P.rightDerivedZeroIsoSelf.hom.app X ≫ α.app X := by
+  apply (cancel_epi (P.toRightDerivedZero.app X)).1
+  rw [← Category.assoc, NatTrans.rightDerived_toRightDerivedZero, Category.assoc,
+    Functor.rightDerivedZeroIsoSelf_inv_hom_id_app, Category.comp_id,
+    ← Category.assoc, Functor.rightDerivedZeroIsoSelf_inv_hom_id_app, Category.id_comp]
+
 end CategoryTheory.NatTrans
 
 namespace CategoryTheory.NatIso
@@ -345,13 +358,8 @@ identifications with `P` and `Q`. -/
 theorem rightDerived_zeroIsoSelf [PreservesFiniteLimits P] [PreservesFiniteLimits Q]
     (α : P ≅ Q) (X : C) :
     (rightDerived α 0).hom.app X ≫ Q.rightDerivedZeroIsoSelf.hom.app X =
-      P.rightDerivedZeroIsoSelf.hom.app X ≫ α.hom.app X := by
-  apply (cancel_epi (P.toRightDerivedZero.app X)).1
-  change P.toRightDerivedZero.app X ≫
-      ((NatTrans.rightDerived α.hom 0).app X ≫ Q.rightDerivedZeroIsoSelf.hom.app X) = _
-  rw [← Category.assoc, NatTrans.rightDerived_toRightDerivedZero, Category.assoc,
-    Functor.rightDerivedZeroIsoSelf_inv_hom_id_app, Category.comp_id,
-    ← Category.assoc, Functor.rightDerivedZeroIsoSelf_inv_hom_id_app, Category.id_comp]
+      P.rightDerivedZeroIsoSelf.hom.app X ≫ α.hom.app X :=
+  NatTrans.rightDerived_zeroIsoSelf α.hom X
 
 end CategoryTheory.NatIso
 

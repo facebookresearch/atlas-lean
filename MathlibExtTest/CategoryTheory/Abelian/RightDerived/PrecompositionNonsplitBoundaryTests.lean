@@ -164,7 +164,7 @@ private theorem quotientHom_three_smul_zero : (3 : ℤ) • quotientHom = 0 := b
   rw [h3, zero_mul]
 
 private theorem hom_integer_isZero : IsZero (P.obj Z) := by
-  letI : Subsingleton (P.obj Z) := ⟨fun f g =>
+  haveI : Subsingleton (P.obj Z) := ⟨fun f g =>
     (lifted_hom_to_integer_zero f).trans (lifted_hom_to_integer_zero g).symm⟩
   exact AddCommGrpCat.isZero_of_subsingleton _
 
@@ -213,7 +213,7 @@ private theorem delta_mono : Mono delta := by
   exact hm
 
 private theorem delta_injective : Function.Injective delta := by
-  letI : Mono delta := delta_mono
+  haveI : Mono delta := delta_mono
   exact (AddCommGrpCat.mono_iff_injective delta).1 inferInstance
 
 private theorem source_connector_eq :
@@ -286,11 +286,8 @@ private theorem derived_zero_naturality
     (F : E ⥤ AddCommGrpCat.{1}) [F.Additive] [PreservesFiniteLimits F]
     (τ : F ⟶ F) (X : E) :
     (NatTrans.rightDerived τ 0).app X ≫ F.rightDerivedZeroIsoSelf.hom.app X =
-      F.rightDerivedZeroIsoSelf.hom.app X ≫ τ.app X := by
-  apply (cancel_epi (F.toRightDerivedZero.app X)).1
-  rw [← Category.assoc, NatTrans.rightDerived_toRightDerivedZero, Category.assoc,
-    Functor.rightDerivedZeroIsoSelf_inv_hom_id_app, Category.comp_id,
-    ← Category.assoc, Functor.rightDerivedZeroIsoSelf_inv_hom_id_app, Category.id_comp]
+      F.rightDerivedZeroIsoSelf.hom.app X ≫ τ.app X :=
+  NatTrans.rightDerived_zeroIsoSelf τ X
 
 private theorem comparison_coefficient_naturality (n : ℕ) (X : C) :
     comparison n X ≫ targetAction n (T.obj X) = action n X ≫ comparison n X := by

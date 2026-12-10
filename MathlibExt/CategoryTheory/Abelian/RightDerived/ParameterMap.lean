@@ -13,9 +13,6 @@ public import MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeData
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.ResolutionComparison
 public import Mathlib.CategoryTheory.CommSq
 
-/- ShortComplex.mapNatTrans gives the mapped diagram square; CommSq.horiz_comp pastes its boundary
-square with resolution-comparison squares. -/
-
 /-!
 # Coefficient naturality of a horseshoe connecting map
 
@@ -26,6 +23,9 @@ the connecting maps in adjacent degrees commute with `R^nα`.
 The result applies to every compatible middle-resolution and splitting
 choice.
 -/
+
+/- ShortComplex.mapNatTrans gives the mapped diagram square; CommSq.horiz_comp pastes its boundary
+square with resolution-comparison squares. -/
 
 @[expose] public section
 

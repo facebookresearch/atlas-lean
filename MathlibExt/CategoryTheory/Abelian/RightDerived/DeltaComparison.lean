@@ -85,14 +85,14 @@ universe uC vC uM vM uA vA
 variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasInjectiveResolutions C]
 variable {M : Type uM} [Category.{vM} M] [Abelian M] [HasInjectiveResolutions M]
 variable {A : Type uA} [Category.{vA} A] [Abelian A]
-variable (E : C ⥤ M) [E.Additive] [E.PreservesInjectiveObjects] [E.PreservesHomology]
+variable (E : C ⥤ M) [E.Additive] [E.PreservesInjectiveObjects]
 variable [PreservesFiniteLimits E] [PreservesFiniteColimits E]
 variable (B : M ⥤ A) [B.Additive] [PreservesFiniteLimits B]
 
 /-- Let `C,M,A` be abelian, with injective resolutions in `C,M`,
 `E : C → M` additive and preserving injectives, homology, finite limits,
-and finite colimits, and `B : M → A` additive and preserving finite
-limits. For additive `P : C → A` and `α : P ≅ E ⋙ B`, the
+and finite colimits, and `B : M → A` additive. For additive
+`P : C → A` and `α : P ≅ E ⋙ B`, the
 right-derived comparison gives an isomorphism from the delta-functor
 of `P` to that of `B` precomposed with `E`. -/
 def precompDeltaIsoOfIso {P : C ⥤ A} [P.Additive]
@@ -104,6 +104,9 @@ def precompDeltaIsoOfIso {P : C ⥤ A} [P.Additive]
     (fun n S => DeltaFunctor.System.comm (precompDeltaHomOfIso E B α).hom n S)
 
 omit [PreservesFiniteLimits B] in
+/-- The degree-`n` component of the comparison of right-derived
+delta-functors is the corresponding right-derived precomposition
+isomorphism for the specified coefficient isomorphism. -/
 theorem precompDeltaIsoOfIso_hom_app {P : C ⥤ A} [P.Additive]
     (α : P ≅ E ⋙ B) (n : ℕ) :
     CohomologicalDeltaFunctor.Hom.app (precompDeltaIsoOfIso E B α).hom n =

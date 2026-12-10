@@ -31,7 +31,7 @@ namespace CategoryTheory.Functor.RightDerived
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasInjectiveResolutions C]
 variable {D : Type u'} [Category.{v'} D] [Abelian D] [HasInjectiveResolutions D]
 variable {A : Type u''} [Category.{v''} A] [Abelian A]
-variable (E : C ⥤ D) [E.Additive] [E.PreservesInjectiveObjects] [E.PreservesHomology]
+variable (E : C ⥤ D) [E.Additive] [E.PreservesInjectiveObjects]
 variable [PreservesFiniteLimits E] [PreservesFiniteColimits E]
 variable (B : D ⥤ A) [B.Additive]
 
@@ -77,12 +77,12 @@ namespace CategoryTheory.Functor.RightDerived
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasInjectiveResolutions C]
 variable {D : Type u'} [Category.{v'} D] [Abelian D] [HasInjectiveResolutions D]
 variable {A : Type u''} [Category.{v''} A] [Abelian A]
-variable (E : C ⥤ D) [E.Additive] [E.PreservesInjectiveObjects] [E.PreservesHomology]
+variable (E : C ⥤ D) [E.Additive] [E.PreservesInjectiveObjects]
 variable [PreservesFiniteLimits E] [PreservesFiniteColimits E]
 variable (B : D ⥤ A) [B.Additive] [PreservesFiniteLimits B]
 
 omit [HasInjectiveResolutions C] [HasInjectiveResolutions D]
-  [E.PreservesInjectiveObjects] [E.PreservesHomology] in
+  [E.PreservesInjectiveObjects] in
 /-- Let `C,D` be abelian and `E : C → D` additive and preserving
 finite limits and finite colimits. Mapping any short exact sequence
 `S` by `E` gives a short exact sequence `E(S)`. -/
@@ -109,8 +109,7 @@ omit [PreservesFiniteLimits B] in
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `E : C → D` additive and preserving injectives, homology, finite limits,
-and finite colimits, and `B : D → A` additive. Suppose also that `B` preserves finite limits. For
-additive
+and finite colimits, and `B : D → A` additive. For additive
 `P : C → A` and `α : P ≅ E ⋙ B`, deriving `α` and precomposing
 with `E` gives a morphism from the right-derived delta-functor of `P`
 to the delta-functor of `B` precomposed with `E`. -/

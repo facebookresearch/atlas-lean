@@ -25,6 +25,10 @@ precomposition comparison. Multiplication by two gives a δ-functor morphism who
 action sends that class to six. Its degree-zero and degree-one maps commute with the actual
 connecting morphism of the split sequence Z → Z ⊞ Z → Z. The resolutions, comparison maps
 and exactness of universe lift are supplied by the native module instances.
+
+A separate coefficient isomorphism negates the lifted integer module.
+Both the delta-functor and direct derived comparisons then normalize
+the original class of three to the lifted integer `-3`.
 -/
 
 @[expose] public section
@@ -145,5 +149,84 @@ example : (action 1).hom (δ.hom classThree) = δ.hom ((action 0).hom classThree
     exact h
   exact congrArg (fun f : (T.rightDerived 0).obj V ⟶ (T.rightDerived 1).obj V =>
     f.hom classThree) h'
+
+private def negativeCoefficientIso : T ≅ T :=
+  NatIso.ofComponents
+    (fun X =>
+      { hom := -(𝟙 (T.obj X))
+        inv := -(𝟙 (T.obj X))
+        hom_inv_id := by simp
+        inv_hom_id := by simp })
+    (by intro X Y f; simp)
+
+private def αNeg : T ≅ T ⋙ B := negativeCoefficientIso ≪≫ α
+
+private theorem negative_coefficient_component :
+    αNeg.hom.app V = -(𝟙 (T.obj V)) := by
+  change -(𝟙 (T.obj V)) ≫ 𝟙 (T.obj V) = -(𝟙 (T.obj V))
+  exact Category.comp_id _
+
+private theorem negative_coefficient_value :
+    (αNeg.hom.app V).hom (ULift.up (3 : ℤ)) =
+      (ULift.up (-3 : ℤ) : T.obj V) := by
+  rw [negative_coefficient_component]
+  rfl
+
+private def negativeComparison :
+    (T.rightDerived 0).obj V ⟶ (B.rightDerived 0).obj (T.obj V) :=
+  (CohomologicalDeltaFunctor.Hom.app (precompDeltaIsoOfIso T B αNeg).hom 0).app V
+
+private theorem negative_comparison_normalization :
+    negativeComparison ≫ targetZero.hom = sourceZero.hom ≫ αNeg.hom.app V :=
+  congrArg (fun f : T.rightDerived 0 ⟶ T ⋙ B => f.app V)
+    (precompDeltaIsoOfIso_zero_normalization T B αNeg)
+
+private theorem negative_comparison_value :
+    targetZero.hom.hom (negativeComparison.hom classThree) =
+      (ULift.up (-3 : ℤ) : T.obj V) := by
+  have hi : T.toRightDerivedZero.app V ≫ sourceZero.hom = 𝟙 (T.obj V) :=
+    Functor.rightDerivedZeroIsoSelf_inv_hom_id_app T V
+  have h : T.toRightDerivedZero.app V ≫ negativeComparison ≫ targetZero.hom =
+      αNeg.hom.app V := by
+    calc
+      _ = T.toRightDerivedZero.app V ≫ sourceZero.hom ≫ αNeg.hom.app V :=
+        congrArg (fun f : (T.rightDerived 0).obj V ⟶ T.obj V =>
+          T.toRightDerivedZero.app V ≫ f) negative_comparison_normalization
+      _ = (T.toRightDerivedZero.app V ≫ sourceZero.hom) ≫ αNeg.hom.app V :=
+        (Category.assoc _ _ _).symm
+      _ = αNeg.hom.app V := by rw [hi, Category.id_comp]
+  exact (congrArg (fun f : T.obj V ⟶ T.obj V => f.hom (ULift.up (3 : ℤ))) h).trans
+    negative_coefficient_value
+
+private def directNegativeComparison :
+    (T.rightDerived 0).obj V ⟶ (B.rightDerived 0).obj (T.obj V) :=
+  (Functor.rightDerivedPrecompIsoOfIso T B αNeg 0).hom.app V
+
+private theorem negative_direct_comparison_normalization :
+    directNegativeComparison ≫ targetZero.hom = sourceZero.hom ≫ αNeg.hom.app V :=
+  Functor.rightDerivedPrecompIsoOfIso_zeroIsoSelf T B αNeg V
+
+private theorem negative_direct_comparison_value :
+    targetZero.hom.hom (directNegativeComparison.hom classThree) =
+      (ULift.up (-3 : ℤ) : T.obj V) := by
+  have hi : T.toRightDerivedZero.app V ≫ sourceZero.hom = 𝟙 (T.obj V) :=
+    Functor.rightDerivedZeroIsoSelf_inv_hom_id_app T V
+  have h : T.toRightDerivedZero.app V ≫ directNegativeComparison ≫ targetZero.hom =
+      αNeg.hom.app V := by
+    calc
+      _ = T.toRightDerivedZero.app V ≫ sourceZero.hom ≫ αNeg.hom.app V :=
+        congrArg (fun f : (T.rightDerived 0).obj V ⟶ T.obj V =>
+          T.toRightDerivedZero.app V ≫ f) negative_direct_comparison_normalization
+      _ = (T.toRightDerivedZero.app V ≫ sourceZero.hom) ≫ αNeg.hom.app V :=
+        (Category.assoc _ _ _).symm
+      _ = αNeg.hom.app V := by rw [hi, Category.id_comp]
+  exact (congrArg (fun f : T.obj V ⟶ T.obj V => f.hom (ULift.up (3 : ℤ))) h).trans
+    negative_coefficient_value
+
+/-- Natural negation is visible through both actual normalization APIs. -/
+example : (targetZero.hom.hom (negativeComparison.hom classThree)).down = (-3 : ℤ) ∧
+    (targetZero.hom.hom (directNegativeComparison.hom classThree)).down = (-3 : ℤ) :=
+  ⟨congrArg ULift.down negative_comparison_value,
+    congrArg ULift.down negative_direct_comparison_value⟩
 
 end MathlibExtTest.RightDerivedPrecompositionInteger
