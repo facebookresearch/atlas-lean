@@ -140430,6 +140430,7 @@
 "Matrix.IsNonsingularMMatrix.inv_nonneg": "56b67b0e48c92aa2",
 "Matrix.IsNonsingularMMatrix.isUnit": "abf97f7f865365d1",
 "Matrix.IsPetrovGalerkinApproximation": "646bf7a945a669e0",
+"Matrix.IsPrimitive.exists_perron_projection": "3089476f7d16b953",
 "Matrix.IsReducedRowEchelon.col_eq_single_of_isLeadingEntry": "91bfa24e2a9eb08c",
 "Matrix.IsReducedRowEchelon.submatrix_orderIso": "db258c9f63a0a0d5",
 "Matrix.IsRotationBlockMatrix": "41c5b715fca56eef",
