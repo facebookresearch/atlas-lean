@@ -54,15 +54,17 @@ namespace MetaMathlibExt
 @[expose] public section
 
 
-/-- **Prime integer polynomials stay prime in LIP(U).** Let $U \subseteq \mathbb{Z}$ be infinite
-and let $p$ be a prime element of $\mathbb{Z}[x]$ (a prime of $\mathbb{Z}$, or an irreducible
-integer polynomial of content $1$). Then the function $u \mapsto p(u)$, the image of $p$ under
-the evaluation map $\mathbb{Z}[x] \to \mathrm{LIP}(U)$, is a prime element of $\mathrm{LIP}(U)$.
+/-- **Prime integer polynomials stay irreducible in LIP(U).** Let $U \subseteq \mathbb{Z}$ be
+infinite and let $p$ be a prime element of $\mathbb{Z}[x]$ (a prime of $\mathbb{Z}$, or an
+irreducible integer polynomial of content $1$). Then the function $u \mapsto p(u)$, the image of
+$p$ under the evaluation map $\mathbb{Z}[x] \to \mathrm{LIP}(U)$, is an irreducible element of
+$\mathrm{LIP}(U)$. It need not be prime: for $U = \mathbb{Z}$ and $p = 2$, the quotient
+$\mathrm{LIP}(\mathbb{Z}) / 2$ is not a domain.
 
 Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 2 (`integers-2025-A41-cor-2`). -/
-public theorem_wanted prime_polynomialToLIP {U : Set ℤ} (hU : U.Infinite) {p : ℤ[X]}
-    (hp : Prime p) : Prime (polynomialToLIP U p)
+Article A41, Corollary 2 (`integers-2025-A41-cor-2`), whose proof shows irreducibility. -/
+public theorem_wanted irreducible_polynomialToLIP {U : Set ℤ} (hU : U.Infinite) {p : ℤ[X]}
+    (hp : Prime p) : Irreducible (polynomialToLIP U p)
 
 
 end
