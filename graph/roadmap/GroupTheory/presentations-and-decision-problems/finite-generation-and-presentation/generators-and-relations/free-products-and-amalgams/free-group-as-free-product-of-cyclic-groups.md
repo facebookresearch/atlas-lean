@@ -1,6 +1,6 @@
 # A free group is the free product of its infinite cyclic factors
 
-For a set $S$, let $F(S)$ be the free group on $S$. For each $s\in S$ take a copy of the free group on one letter, an infinite cyclic group. There is an isomorphism from $F(S)$ to the free product of these copies which sends $s$ to the distinguished generator of the factor indexed by $s$. The indexing set need not be finite; if it is empty, both groups are trivial.
+Let $S$ be any set, including the empty set, and let $F(S)$ be the free group on $S$. There is a group isomorphism from $F(S)$ to the free product, indexed by $S$, of copies of the free group on one generator. It sends each free generator indexed by $s$ to the generator of the copy indexed by $s$.
 
 ## Sources
 
