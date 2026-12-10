@@ -5,14 +5,12 @@ Let $H_0=-\Delta$ on the domain $H^2(\mathbb R^n)$ in complex $L^2(\mathbb R^n)$
 ## Depends on
 
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
-- [Spaces of test functions](../../../distributions/spaces-of-test-functions/README.md)
 - [Closedness of a partial linear map](../../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md)
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 
 ## Proof depends on
 
 - [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
-- [Schwartz space](../../../distributions/schwartz-space/README.md)
 - [Smooth partitions of unity subordinate to a finite open cover](../../../distributions/test-function-partition-of-unity.md)
 
 ## Expansion
