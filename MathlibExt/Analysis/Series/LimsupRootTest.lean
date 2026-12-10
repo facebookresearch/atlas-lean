@@ -31,14 +31,18 @@ namespace RealSeries
 
 /-- **Limit superior of the termwise roots.** For real terms $a_0,a_1,\ldots$, this is
 $\limsup_{n\to\infty}|a_n|^{1/(n+1)}$, taken in $[0,+\infty]$. The term indexed by $n$ is
-the $(n+1)$st term of the series. Lebl, *Basic Analysis I*, v6.3, §2.6.1, Proposition 2.6.1,
-p. 100 (index shifted by one). -/
+the $(n+1)$st term of the series.
+
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §2.6.1,
+Proposition 2.6.1, defining formula, p. 100; the index is shifted by one. -/
 noncomputable def rootLimsup (a : ℕ → ℝ) : ℝ≥0∞ :=
   limsup (fun n => ENNReal.ofReal (|a n| ^ ((n + 1 : ℕ) : ℝ)⁻¹)) atTop
 
 /-- **Absolute convergence below the root-test threshold.** For a real series with terms $a_n$
 indexed from zero, if $\limsup_{n\to\infty}|a_n|^{1/(n+1)}<1$, then $\sum_{n\ge 0}|a_n|$
-converges. The limit superior is taken in $[0,+\infty]$. Lebl, *Basic Analysis I*, v6.3, §2.6.1,
+converges. The limit superior is taken in $[0,+\infty]$.
+
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §2.6.1,
 Proposition 2.6.1(i), p. 100. -/
 theorem summable_abs_of_rootLimsup_lt_one {a : ℕ → ℝ} (h : rootLimsup a < 1) :
     Summable fun n => |a n| := by
@@ -58,8 +62,10 @@ theorem summable_abs_of_rootLimsup_lt_one {a : ℕ → ℝ} (h : rootLimsup a < 
 
 /-- **Divergence above the root-test threshold.** For real terms $a_n$ indexed from zero, if
 $\limsup_{n\to\infty}|a_n|^{1/(n+1)}>1$, allowing the value $+\infty$, then the ordered partial
-sums $\sum_{n=0}^{N-1}a_n$ have no finite limit as $N\to\infty$. Lebl, *Basic Analysis I*, v6.3,
-§2.6.1, Proposition 2.6.1(ii) and its footnote, p. 100. -/
+sums $\sum_{n=0}^{N-1}a_n$ have no finite limit as $N\to\infty$.
+
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §2.6.1,
+Proposition 2.6.1(ii), including the footnote on $L=+\infty$, p. 100. -/
 theorem not_orderedHasSum_of_one_lt_rootLimsup {a : ℕ → ℝ} (h : 1 < rootLimsup a) (s : ℝ) :
     ¬ OrderedHasSum a s := by
   intro hs
