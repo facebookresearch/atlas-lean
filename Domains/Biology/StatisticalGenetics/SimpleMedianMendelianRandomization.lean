@@ -29,7 +29,8 @@ Mendelian randomization estimator `β̂_M` is `β̂_(k+1)` when `J = 2 * k + 1` 
 `β̂_M` has a 50% breakdown point: as sample size `N → ∞`, with `J` fixed, if strictly more
 than `J / 2` genetic variants are valid instrumental variables (so their ratio estimates
 converge in probability to the true causal effect `β`), then `β̂_M` converges in probability
-to `β`, whatever the estimates of the remaining, invalid variants do.
+to `β`, whatever the estimates of the remaining, invalid variants do, provided every gene–exposure
+estimate, invalid variants included, is almost surely nonzero at every sample size.
 
 ## Main definitions
 
@@ -75,9 +76,9 @@ open MeasureTheory Filter
 open scoped Topology
 open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization (ratioEstimate)
 
-/-- The simple median of reals `x_1, …, x_J` with order statistics `x_(1) ≤ ⋯ ≤ x_(J)`:
-`x_(k+1)` when `J = 2k + 1` is odd, `(x_(k) + x_(k+1)) / 2` when `J = 2k ≥ 2` is even, and `0` when
-`J = 0`, by convention. -/
+/-- The simple median of reals $x_1, \ldots, x_J$ with order statistics
+$x_{(1)} \le \cdots \le x_{(J)}$: $x_{(k+1)}$ when $J = 2k + 1$ is odd, $(x_{(k)} + x_{(k+1)}) / 2$
+when $J = 2k \ge 2$ is even, and $0$ when $J = 0$, by convention. -/
 noncomputable def simpleMedian {J : ℕ} (x : Fin J → ℝ) : ℝ :=
   if _hJ : J = 0 then 0
   else if _hodd : Odd J then x (Tuple.sort x ⟨J / 2, by omega⟩)
