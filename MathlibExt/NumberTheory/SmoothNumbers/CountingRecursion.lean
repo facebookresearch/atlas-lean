@@ -88,6 +88,7 @@ private lemma smooth_count_rec (N Y : ℕ) (hN : 1 ≤ N) :
 integers at most $x$ all of whose prime factors are at most $y$, including $1$. Then
 $\Psi(x,y)=1+\sum_{p\le\min(x,y)}\Psi(x/p,p)$, with the sum over primes. The bound $y\ge1$
 is the source's domain convention.
+
 Source: A. Granville, *Smooth numbers: computational number theory and beyond*, §3.5, p. 285,
 equation (3.10). -/
 public theorem card_smoothNumbersUpTo_eq_one_add_sum (x y : ℝ) (hx : 1 ≤ x) (_hy : 1 ≤ y) :
