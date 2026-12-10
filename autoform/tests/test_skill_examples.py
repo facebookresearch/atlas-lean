@@ -19,26 +19,19 @@ import tomli
 from autoform_cli.graph import load_graph
 from autoform_cli.graph import _FRONTMATTER_KEYS
 from autoform_cli.markdown import markdown_anchors, markdown_links
-from autoform_cli.project.create import _MINIMUM_LEAN
 from autoform_cli.scaffold import scaffold_project
 from autoform_cli.ui.render import render_site
 from autoform_cli.status import derive
-from servers.repl.core import ALLOWED_IMPORTS
 from tests.test_lean_sources import _git_commit
 
 
 _HREF = re.compile(r'href="([^"]+)"')
 _EXAMPLE = Path("skills/setup/assets/cabannes-thesis-project")
-_LEAN_FLOOR = "v" + ".".join(str(part) for part in _MINIMUM_LEAN)
 
 
 def _cli_reference(repo_root: Path) -> list[Path]:
     """The CLI reference: autoform_cli/README.md and its contract pages in autoform_cli/reference/."""
     return [repo_root / "autoform_cli/README.md", *sorted((repo_root / "autoform_cli/reference").glob("*.md"))]
-# Upstream tag v4.32.0 of leanprover-community/repl points at this commit:
-# `git ls-remote --tags https://github.com/leanprover-community/repl.git`
-# lists refs/tags/v4.32.0 at it.
-_REPL_V4_32_0_COMMIT = "68a3b3a059787a7db44fb1e6281e4a657efee470"
 
 
 def test_root_readme_uses_the_canonical_repository(repo_root: Path) -> None:
@@ -62,42 +55,6 @@ def test_integrated_landing_retains_authored_title_with_generated_hide_metadata(
     )
     assert 'data-page-title="Authored mathematical library"' in page
     assert 'data-page-title="Index"' not in page
-
-
-def test_setup_example_pins_the_repl_that_the_real_repl_job_tests(repo_root: Path) -> None:
-    # The real-REPL CI job builds this fixture, so the example's REPL pin is
-    # tested only while both pin the same revision on the same toolchain.
-    fixture = repo_root / "tests/fixtures/repl-smoke"
-    example = repo_root / _EXAMPLE
-
-    def repl_revs(project: Path) -> tuple[str, str]:
-        lakefile = tomli.loads((project / "lakefile.toml").read_text(encoding="utf-8"))
-        manifest = json.loads((project / "lake-manifest.json").read_text(encoding="utf-8"))
-        required = next(entry["rev"] for entry in lakefile["require"] if entry["name"] == "repl")
-        locked = next(entry["rev"] for entry in manifest["packages"] if entry["name"] == "repl")
-        return required, locked
-
-    def toolchain(project: Path) -> str:
-        return (project / "lean-toolchain").read_text(encoding="utf-8").strip()
-
-    for project in (example, fixture):
-        assert repl_revs(project) == (_REPL_V4_32_0_COMMIT, _REPL_V4_32_0_COMMIT), project
-    assert toolchain(example) == toolchain(fixture)
-    # The docs name the tag rather than the commit, so they hold only while
-    # every pin above is that tag's commit.
-    for document in (repo_root / "skills/setup/SKILL.md", example / "README.md"):
-        assert "`v4.32.0`" in document.read_text(encoding="utf-8"), document
-
-
-def test_minimum_lean_fixture_and_readme_name_the_lean_floor(repo_root: Path) -> None:
-    # The real-REPL CI job checks the header parser on this fixture's
-    # toolchain as the oldest Lean Autoform supports, which holds only while
-    # it names the same release as _MINIMUM_LEAN and the README.
-    fixture = repo_root / "tests/fixtures/minimum-lean/lean-toolchain"
-    readme = " ".join((repo_root / "README.md").read_text(encoding="utf-8").split())
-
-    assert fixture.read_text(encoding="utf-8").strip() == f"leanprover/lean4:{_LEAN_FLOOR}"
-    assert f"Lean 4 {_LEAN_FLOOR} or newer" in readme
 
 
 def test_setup_asset_is_the_partial_thesis_slice_its_readme_describes(repo_root: Path) -> None:
@@ -270,7 +227,7 @@ def _tracked_markdown(repo_root: Path) -> list[Path]:
 
 
 def _shipped_code(repo_root: Path) -> str:
-    paths = [path for folder in ("autoform_cli", "servers") for path in sorted((repo_root / folder).rglob("*.py"))]
+    paths = [path for folder in ("autoform_cli",) for path in sorted((repo_root / folder).rglob("*.py"))]
     return "\n".join(path.read_text(encoding="utf-8") for path in paths)
 
 
@@ -439,11 +396,6 @@ def test_codes_the_skills_name_exist_in_code(repo_root: Path) -> None:
                 missing.append(f"{page.relative_to(repo_root)}: {name}")
     assert '"stale-implementation-note"' in (repo_root / "autoform_cli/audit.py").read_text(encoding="utf-8")
     assert not missing, missing
-
-
-def test_repl_import_allowlist_is_documented(repo_root: Path) -> None:
-    servers = (repo_root / "servers/README.md").read_text(encoding="utf-8")
-    assert not [root for root in sorted(ALLOWED_IMPORTS) if f"`{root}`" not in servers]
 
 
 _SAFETY_RULES = [

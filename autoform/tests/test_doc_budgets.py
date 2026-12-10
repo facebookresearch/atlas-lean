@@ -40,7 +40,6 @@ BUDGETS = {
     # state paths.
     "autoform_cli/reference/work-loop.md": 400,
     "autoform_cli/reference/work.md": 125,
-    "servers/README.md": 121,
     "skills/agent-review/SKILL.md": 63,
     "skills/debrief-orchestrator/SKILL.md": 44,
     "skills/formalize/SKILL.md": 128,  # The leaf steps moved to references/leaf.md.

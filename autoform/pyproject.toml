@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "autoform"
 version = "0.7.0"
-description = "Markdown-blueprint roadmaps with Lean LSP and REPL servers"
+description = "Markdown-blueprint roadmaps for Lean projects"
 license = "Apache-2.0"
 requires-python = ">=3.11,<3.15"
 dependencies = [
@@ -31,7 +31,6 @@ dependencies = [
 [project.scripts]
 autoform = "autoform_cli.__main__:main"
 autoform-visualize = "autoform_cli.ui.visualize:main"
-autoform-lean-runtime = "servers.lean_runtime:main"
 
 [project.optional-dependencies]
 # Kept as an empty compatibility extra for existing plugin launch commands.
@@ -50,7 +49,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["autoform_cli", "servers"]
+packages = ["autoform_cli"]
 
 [tool.hatch.metadata]
 # literature-links is not on PyPI; it installs from the commit its 1.0.2 tag names.
