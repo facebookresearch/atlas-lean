@@ -83,8 +83,11 @@ private theorem parameters_progression {m k n : ℚ} (hn : n ≠ 0) (he : n * k 
 /-- **Square progressions and a cubic twist.** For a nonzero rational $n$, signed rational triples
 $(a,b,c)$ with $b^2-a^2=c^2-b^2=n$ correspond bijectively to rational pairs $(m,k)$ with
 $nk^2=m^3-m$ and $k\ne0$. The forward map is $m=(c-b)/(a-b)$ and
-$k=(2b-a-c)/(a-b)^2$. See Keith Conrad, *Arithmetic progressions of three squares*,
-§3, Theorem 3.1 and (3.5)–(3.6), pp. 3–4. -/
+$k=(2b-a-c)/(a-b)^2$.
+
+Source: Keith Conrad, *Arithmetic progressions of three squares*, §3, Theorem 3.1,
+equations (3.5)–(3.6), pp. 3–4.
+[Author’s PDF](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/3squarearithprog.pdf#page=3). -/
 public def squareProgressionEquivCubicTwist {n : ℚ} (hn : n ≠ 0) :
     {t : ℚ × ℚ × ℚ // t.2.1 ^ 2 - t.1 ^ 2 = n ∧ t.2.2 ^ 2 - t.2.1 ^ 2 = n} ≃
       {p : ℚ × ℚ // n * p.2 ^ 2 = p.1 ^ 3 - p.1 ∧ p.2 ≠ 0} where
@@ -99,8 +102,10 @@ public def squareProgressionEquivCubicTwist {n : ℚ} (hn : n ≠ 0) :
 
 /-- **Square progressions and the congruent-number curve.** For a nonzero rational $n$, signed
 rational triples $(a,b,c)$ with $b^2-a^2=c^2-b^2=n$ correspond bijectively to rational points
-$(x,y)$ on $y^2=x^3-n^2x$ with $y\ne0$. See Keith Conrad, *Arithmetic progressions of three
-squares*, §3, Corollary 3.3, pp. 4–5. -/
+$(x,y)$ on $y^2=x^3-n^2x$ with $y\ne0$.
+
+Source: Keith Conrad, *Arithmetic progressions of three squares*, §3, Corollary 3.3, pp. 4–5.
+[Author’s PDF](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/3squarearithprog.pdf#page=4). -/
 public def squareProgressionEquivCongruentNumberCurve {n : ℚ} (hn : n ≠ 0) :
     {t : ℚ × ℚ × ℚ // t.2.1 ^ 2 - t.1 ^ 2 = n ∧ t.2.2 ^ 2 - t.2.1 ^ 2 = n} ≃
       {p : ℚ × ℚ // p.2 ^ 2 = p.1 ^ 3 - n ^ 2 * p.1 ∧ p.2 ≠ 0} :=
