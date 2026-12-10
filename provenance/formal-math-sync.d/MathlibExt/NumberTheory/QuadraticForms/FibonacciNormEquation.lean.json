@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/QuadraticForms/FibonacciNormEquation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "579644265f07284cfae82b3b82e5897becb05db872826f8f2fdf2b2dc09df89f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — share setup across the parity cases of neg_fib_shift (quality pass); no statement or docstring changes.", "upstream_commit": "66b2a65cc322f9455996558588731b9a2ae4f2a3", "upstream_sha256": "d713ecf01f5743d3bfc554be9729ffaee827c1737bf46c409f0acfed97fc99c9"}
+  ]
+}
