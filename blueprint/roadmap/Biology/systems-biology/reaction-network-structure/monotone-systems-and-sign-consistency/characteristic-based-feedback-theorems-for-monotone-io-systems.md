@@ -20,7 +20,12 @@ Both theorems need only the monotonicity of each block and the plots of their st
 
 ## Depends on
 
-- [Balanced species graphs and orthant monotonicity](balanced-species-graphs-and-orthant-monotonicity.md)
+- [Harary balance criterion for species graphs](harary-balance-criterion-for-species-graphs.md)
+- [Kamke's theorem for monotone systems](kamke-s-theorem-for-monotone-systems.md)
+- [No attracting periodic orbits in monotone ODEs](no-attracting-periodic-orbits-in-monotone-odes.md)
+- [Irreducible Jacobians imply strong monotonicity](irreducible-jacobians-imply-strong-monotonicity.md)
+- [Hirsch generic convergence theorem](hirsch-generic-convergence-theorem.md)
+- [Dancer's unique steady state stability theorem](dancer-s-unique-steady-state-stability-theorem.md)
 
 ## Sources
 
