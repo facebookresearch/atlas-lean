@@ -13,6 +13,7 @@ $$
 - [Fitting ideals of a finitely generated module](fitting-ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Quotient module](../../../../Algebra/modules/quotient-module.md)
 
 ## Proof depends on
 
