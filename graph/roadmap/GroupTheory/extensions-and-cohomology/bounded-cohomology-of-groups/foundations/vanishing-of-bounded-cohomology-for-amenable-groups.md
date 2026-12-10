@@ -26,13 +26,13 @@ By linearity of $m$, $(\delta^{n-1} T^n + T^{n+1} \delta^n)(f) = f$ for every $f
 
 - [Normed and dual group modules](normed-and-dual-group-modules.md)
 - [Bounded cohomology of a discrete group](bounded-cohomology-of-a-group.md)
-- [Left-invariant mean on a group](../../../geometric-group-theory/amenable-groups/left-invariant-mean.md)
+- [Left-invariant mean on a group](../../../../Geometry/geometric-group-theory/amenable-groups/left-invariant-mean.md)
 
 ## Proof depends on
 
 - [Homogeneous bounded bar cochain complex](homogeneous-bounded-bar-complex.md)
 - [Bounded cohomology of a discrete group](bounded-cohomology-of-a-group.md)
-- [Left-invariant mean on a group](../../../geometric-group-theory/amenable-groups/left-invariant-mean.md)
+- [Left-invariant mean on a group](../../../../Geometry/geometric-group-theory/amenable-groups/left-invariant-mean.md)
 
 ## Sources
 

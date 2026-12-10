@@ -1,6 +1,6 @@
 # Domino problem on groups
 
-Wang tiles placed on the Cayley graph of a finitely generated group define the domino problem of the group, which is undecidable for the Baumslag-Solitar groups. The Wang-tile form is equivalent to the one with forbidden patterns, whose results are collected in the group-theory folder [Domino problem on groups](../../../../GroupTheory/geometric-group-theory/domino-problem-on-groups/README.md).
+Wang tiles placed on the Cayley graph of a finitely generated group define the domino problem of the group, which is undecidable for the Baumslag-Solitar groups. The Wang-tile form is equivalent to the one with forbidden patterns, whose results are collected in the group-theory folder [Domino problem on groups](../../../../Geometry/geometric-group-theory/domino-problem-on-groups/README.md).
 
 - [Wang tilings of finitely generated groups and the domino problem](wang-tilings-of-finitely-generated-groups-and-th.md)
 - [The domino problem is undecidable on Baumslag-Solitar groups](the-domino-problem-is-undecidable-on-baumslag-so.md)
