@@ -168,20 +168,10 @@ lemma bma_attachment_of_three_clusterAttachments (ω : ConfigSpace (Sym2 (Site d
     ⟨?_, ?_, ?_⟩, ⟨hri1, hri2, hri3⟩⟩
   · rw [hWdef]; exact bma_originAvoiding_union hW1 hW2 hW3
   · rw [hWdef]; exact bma_internal_union hin1 hin2 hin3 hd12 hd13
-  · rw [hWdef]
-    intro u v hu hmem
-    rw [Finset.mem_union, Finset.mem_union] at hmem
-    rcases hmem with (h | h) | h
-    · exact bma_internal_of_edgesIn_disjoint hin1 hd12.symm u v hu h
-    · exact bma_internal_of_edgesIn hin2 u v hu h
-    · exact bma_internal_of_edgesIn_disjoint hin3 hd23 u v hu h
-  · rw [hWdef]
-    intro u v hu hmem
-    rw [Finset.mem_union, Finset.mem_union] at hmem
-    rcases hmem with (h | h) | h
-    · exact bma_internal_of_edgesIn_disjoint hin1 hd13.symm u v hu h
-    · exact bma_internal_of_edgesIn_disjoint hin2 hd23.symm u v hu h
-    · exact bma_internal_of_edgesIn hin3 u v hu h
+  · rw [hWdef, Finset.union_comm W₁ W₂]
+    exact bma_internal_union hin2 hin1 hin3 hd12.symm hd23
+  · rw [hWdef, Finset.union_comm (W₁ ∪ W₂) W₃, ← Finset.union_assoc]
+    exact bma_internal_union hin3 hin1 hin2 hd13.symm hd23.symm
   · exact bma_connected_of_sub ω hs1 hc1
   · exact bma_connected_of_sub ω hs2 hc2
   · exact bma_connected_of_sub ω hs3 hc3
