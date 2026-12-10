@@ -76,15 +76,15 @@ theorem map_prod_of_coprime_mul {ι : Type*} (f : ℕ → ℝ) (h1 : f 1 = 1)
       exact hs (by simp) (by simp [hi]) (by rintro rfl; exact ha hi)
     rw [hmul _ _ hcop, ih hs']
 
-/-- Maynard's `g` is multiplicative over coprime pairs. -/
+/-- `sieveG` is multiplicative over coprime pairs. -/
 theorem sieveG_mul {a b : ℕ} (h : Nat.Coprime a b) : sieveG (a * b) = sieveG a * sieveG b := by
   unfold sieveG
   rw [Nat.Coprime.primeFactors_mul h, prod_union h.disjoint_primeFactors]
 
-/-- `g(1) = 1`. -/
+/-- `sieveG 1 = 1`. -/
 theorem sieveG_one : sieveG 1 = 1 := by simp [sieveG]
 
-/-- `g(n) ≥ 0`. -/
+/-- `sieveG n ≥ 0`. -/
 theorem sieveG_nonneg (n : ℕ) : 0 ≤ sieveG n := by
   unfold sieveG
   refine prod_nonneg fun p hp => ?_
@@ -92,7 +92,7 @@ theorem sieveG_nonneg (n : ℕ) : 0 ≤ sieveG n := by
   have : (2 : ℝ) ≤ p := by exact_mod_cast this
   linarith
 
-/-- `g(n) > 0` when `2 ∤ n` (every prime factor is then at least `3`). -/
+/-- `sieveG n > 0` when `2 ∤ n` (every prime factor is then at least `3`). -/
 theorem sieveG_pos {n : ℕ} (h : ¬ 2 ∣ n) : 0 < sieveG n := by
   unfold sieveG
   refine prod_pos fun p hp => ?_

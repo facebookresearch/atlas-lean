@@ -115,7 +115,8 @@ private theorem abs_sieveLambda_maynardY_le {k : ℕ} {F : (Fin k → ℝ) → �
       have h3 : Real.log (1 + Real.log ((∏ i, d i : ℕ) + 1)) ≤
           Real.log (1 + Real.log ((M : ℝ) + 1)) := Real.log_le_log (by linarith) (by linarith)
       linarith
-  refine (abs_sieveLambda_le' hy (abs_maynardY_le hCF L M W) d).trans ?_
+  refine (abs_sieveLambda_le_mul_sumInvTotient_pow hy (abs_maynardY_le hCF L M W) d).trans
+    ?_
   have hratio0 : 0 ≤ ∏ i, ((d i : ℝ) / ((d i).totient : ℝ)) :=
     Finset.prod_nonneg fun i _ => by positivity
   gcongr

@@ -113,7 +113,8 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 
 open Finset Filter Topology MathlibExt.NumberTheory.GPYMaynard
 
-/-- Maynard's smooth choice `y_r = F(log r₁ / L, …, log r_k / L)`. -/
+/-- Maynard's smooth choice `y_r = F(log r₁ / L, …, log r_k / L)` for `r ∈ [1, M]^k` with `∏ rᵢ`
+squarefree, coprime to `W` and at most `M`, and `y_r = 0` otherwise. -/
 noncomputable def maynardY (k : ℕ) (F : (Fin k → ℝ) → ℝ) (L : ℝ) (M W : ℕ)
     (r : Fin k → ℕ) : ℝ :=
   if r ∈ sieveBox k M ∧ Squarefree (∏ i, r i) ∧ Nat.Coprime (∏ i, r i) W ∧ ∏ i, r i ≤ M then

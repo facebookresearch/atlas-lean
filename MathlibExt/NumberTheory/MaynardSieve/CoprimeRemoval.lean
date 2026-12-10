@@ -31,7 +31,7 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 open Finset
 
 
-/-- squarefree coprime weight -/
+/-- `sfWeight W f x = f x` if `x` is squarefree and coprime to `W`, and `0` otherwise. -/
 noncomputable def sfWeight (W : ℕ) (f : ℕ → ℝ) (x : ℕ) : ℝ :=
   if Squarefree x ∧ Nat.Coprime x W then f x else 0
 

@@ -358,7 +358,9 @@ private theorem coprime_lcm_of_coprime_prod {k W : ℕ} {d e : Fin k → ℕ}
     (Nat.Coprime.mul_right (coprime_factor_of_coprime_prod hd i)
       (coprime_factor_of_coprime_prod he i))
 
-/-- Maynard's `S₁` quadratic form. -/
+/-- The quadratic form of Maynard's expansion of `S₁`:
+`Q₁(λ) = ∑_{d, e} λ_d λ_e / ∏ᵢ [dᵢ, eᵢ]` over `d, e ∈ [1, M]^k` with `(dᵢ, eⱼ) = 1` for `i ≠ j`
+(Maynard, *Small gaps between primes*, arXiv:1311.4600v3, proof of Lemma 5.1). -/
 noncomputable def sieveQ₁ (k M : ℕ) (lam : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M with ∀ i j, i ≠ j → Nat.Coprime (d i) (e j),
     lam d * lam e / ∏ i, (Nat.lcm (d i) (e i) : ℝ)
@@ -431,7 +433,7 @@ private theorem two_pow_card_primeFactors_le {n : ℕ}
 private theorem card_primeFactors_le_log {n : ℕ} (hn : n ≠ 0) : n.primeFactors.card ≤ Nat.log 2 n :=
   Nat.le_log_of_pow_le (by norm_num) (two_pow_card_primeFactors_le hn)
 
-/-- Largest discrepancy over reduced residues. -/
+/-- The largest shifted discrepancy `|shiftDisc N h q a|` over the reduced residues `a mod q`. -/
 noncomputable def shiftDiscMax (N h q : ℕ) : ℝ :=
   ⨆ a : {a : Fin q // Nat.Coprime a q}, |shiftDisc N h q a|
 
@@ -522,7 +524,10 @@ private theorem prod_lcm_le {k M : ℕ} {d e : Fin k → ℕ} (hd0 : ∀ i, d i 
     _ = (∏ i, d i) * ∏ i, e i := Finset.prod_mul_distrib
     _ ≤ M * M := Nat.mul_le_mul hd he
 
-/-- Maynard's `S₂^{(m)}` quadratic form. -/
+/-- The quadratic form of Maynard's expansion of `S₂^{(m)}`:
+`Q₂(λ) = ∑_{d, e} λ_d λ_e / ∏ᵢ φ([dᵢ, eᵢ])` over `d, e ∈ [1, M]^k` with `d_m = e_m = 1` and
+`(dᵢ, eⱼ) = 1` for `i ≠ j` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, proof of
+Lemma 5.2). -/
 noncomputable def sieveQ₂ (k M : ℕ) (m : Fin k) (lam : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ d ∈ sieveBox k M with d m = 1, ∑ e ∈ sieveBox k M with
     e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j),
