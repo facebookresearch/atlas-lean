@@ -44,13 +44,13 @@ open Cslib.MachineLearning.Sequence.BaumWelch
 
 variable {S O K : Type*} [Fintype S] [DecidableEq S] [DecidableEq O]
 
-/-- For a real-weighted HMM on states `S` and symbols `O` with decidable equality, observations
-`x`, finite predecessor sets `pred m`, and a labeling of columns `K` by transitions `(i,j)` or
-emissions `(i,γ)`, this is the table after `x 0, …, x t`. At the first symbol the forward column
-is `π(m)b(m,x 0)`, transition columns vanish, and matching emission columns receive the forward
-weight. At each subsequent symbol every column propagates through `pred`; a transition column
-also receives the preceding forward weight times the new edge and emission weights if `m = j`,
-and an emission column receives the new forward weight if both state and symbol match.
+/-- For a real-weighted HMM on states $S$ and symbols $O$ with decidable equality, observations $x$,
+finite predecessor sets $\mathrm{pred}(m)$, and a labeling of columns $K$ by transitions $(i, j)$ or
+emissions $(i, \gamma)$, this is the table after $x_0, \dots, x_t$. At the first symbol the forward
+column is $\pi(m)\, b(m, x_0)$, transition columns vanish, and matching emission columns receive the
+forward weight. At each subsequent symbol every column propagates through $\mathrm{pred}$; a
+transition column also receives the preceding forward weight times the new edge and emission weights
+if $m = j$, and an emission column receives the new forward weight if both state and symbol match.
 No support or normalization condition is imposed in the definition. Source: Churbanov and
 Winters-Hilt (2008), Eqs. (3)–(6). -/
 noncomputable def sweep (h : HMM S O ℝ) (x : ℕ → O) (pred : S → Finset S)
@@ -86,10 +86,12 @@ private theorem sum_pred (h : HMM S O ℝ) (pred : S → Finset S)
 
 /-- For any real-weighted HMM with finite states and decidable state and symbol equality, any
 observation stream, any labeling of columns by transitions or emissions, and predecessor sets
-containing every edge of nonzero weight, the sweep at each `t` returns the forward vector and,
-at every final state `m`, the sum over paths of `t + 1` states ending in `m` of their joint weight
-times the indicated path count. No positivity, terminal transition or nonzero likelihood is
-assumed. Source: Churbanov and Winters-Hilt (2008), Theorem 1. -/
+containing every edge of nonzero weight, the sweep at each $t$ returns the forward vector and, at
+every final state $m$, the sum over paths of $t + 1$ states ending in $m$ of their joint weight
+times the indicated path count. No positivity, terminal transition or nonzero likelihood is assumed.
+Source: generalising Churbanov and Winters-Hilt (2008), Methods, Eqs. (3)–(6) and Theorem 1, which
+state these path sums for hidden Markov models with probability parameters (Theorem 1 for the
+emission counts). -/
 theorem sweep_correct (h : HMM S O ℝ) (x : ℕ → O) (pred : S → Finset S)
     (hp : ∀ n m, h.trans n m ≠ 0 → n ∈ pred m) (tag : K → (S × S) ⊕ (S × O)) (t : ℕ) :
     sweep h x pred tag t none = forward h x t ∧
@@ -109,22 +111,23 @@ theorem sweep_correct (h : HMM S O ℝ) (x : ℕ → O) (pred : S → Finset S)
     · simp only [sweep, hk, hf, he p i γ hk, sum_pred h pred hp, emitPathSum_succ, forward,
         Finset.sum_mul]
 
-/-- For finite state and tracked-column types `S` and `K`, the cell index set of one sweep
-slice (one forward column and one per tracked parameter) has `(|K| + 1) |S|` elements. This
-counts table entries, not runtime allocations. Source: Churbanov and Winters-Hilt (2008),
-Methods, forward-sweep space count. -/
+/-- For finite state and tracked-column types $S$ and $K$, the cell index set of one sweep slice
+(one forward column and one per tracked parameter) has $(|K| + 1)\,|S|$ elements. This counts table
+entries, not runtime allocations. Source: Churbanov and Winters-Hilt (2008), Methods, forward sweep,
+which bounds the memory of the transition-count recurrence by $O(NQ)$. -/
 theorem slice_card (S K : Type*) [Fintype S] [Fintype K] :
     Fintype.card (Option K × S) = (Fintype.card K + 1) * Fintype.card S := by simp
 
 variable (h : HMM S O ℝ) (x : ℕ → O) (T : ℕ) (i : S)
 
-/-- For a real-weighted finite-state HMM with decidable state equality, observations through
-`x T`, predecessor lists given as finite sets containing every nonzero incoming edge, and a
-nonempty finite set `P` of tracked transitions, the transition-only table agrees on each tracked
-column with the time-counted transition program. If each state belongs to at most `d` predecessor
-sets and `1 ≤ d`, the program uses at most `11 (T + 1) |S| |P| d` arithmetic operations; the
-corresponding compact slice has exactly `(|P| + 1) |S|` cells. Symbol equality is decidable for
-the mixed-table interface. Source: Churbanov and Winters-Hilt (2008), Methods, forward sweep. -/
+/-- For a real-weighted finite-state HMM with decidable state equality, observations through $x_T$,
+predecessor lists given as finite sets containing every nonzero incoming edge, and a nonempty finite
+set $P$ of tracked transitions, the transition-only table agrees on each tracked column with the
+time-counted transition program. If each state belongs to at most $d$ predecessor sets and
+$1 \le d$, the program uses at most $11\,(T + 1)\,|S|\,|P|\,d$ arithmetic operations; the
+corresponding compact slice has exactly $(|P| + 1)\,|S|$ cells. Symbol equality is decidable for the
+mixed-table interface. Source: Churbanov and Winters-Hilt (2008), Methods, forward sweep, which
+states the bounds $O(TNQQ_{\max})$ on time and $O(NQ)$ on memory. -/
 theorem transition_resources (pred : S → Finset S) (hp : ∀ n m, h.trans n m ≠ 0 → n ∈ pred m)
     (P : Finset (S × S)) (d : ℕ) (hd : ∀ n, (Finset.univ.filter fun m => n ∈ pred m).card ≤ d)
     (hd₁ : 1 ≤ d) (hP : 1 ≤ P.card) :
@@ -139,12 +142,13 @@ theorem transition_resources (pred : S → Finset S) (hp : ∀ n m, h.trans n m 
   exact ((transSweepM_ret h x pred hp P T).2 p.val p.property).symm
 
 /-- For a real-weighted finite-state HMM with decidable state and symbol equality, observations
-through `x T`, predecessor sets containing every nonzero incoming edge, and a nonempty finite
-set `P` of tracked state-symbol pairs, the emission-only table agrees on each tracked column with
-the time-counted emission program. If each state belongs to at most `d` predecessor sets and
-`1 ≤ d`, the program uses at most `12 (T + 1) |S| |P| d` arithmetic operations; the corresponding
-compact slice has exactly `(|P| + 1) |S|` cells. Taking all `D` symbols in each of `E` emitting
-states gives `|P| = E D`. Source: Churbanov and Winters-Hilt (2008), Methods, forward sweep. -/
+through $x_T$, predecessor sets containing every nonzero incoming edge, and a nonempty finite set
+$P$ of tracked state-symbol pairs, the emission-only table agrees on each tracked column with the
+time-counted emission program. If each state belongs to at most $d$ predecessor sets and $1 \le d$,
+the program uses at most $12\,(T + 1)\,|S|\,|P|\,d$ arithmetic operations; the corresponding compact
+slice has exactly $(|P| + 1)\,|S|$ cells. Taking all $D$ symbols in each of $E$ emitting states
+gives $|P| = ED$. Source: Churbanov and Winters-Hilt (2008), Methods, forward sweep, which states
+the bounds $O(TNEDQ_{\max})$ on time and $O(NED)$ on memory for discrete emissions. -/
 theorem emission_resources (pred : S → Finset S) (hp : ∀ n m, h.trans n m ≠ 0 → n ∈ pred m)
     (P : Finset (S × O)) (d : ℕ) (hd : ∀ n, (Finset.univ.filter fun m => n ∈ pred m).card ≤ d)
     (hd₁ : 1 ≤ d) (hP : 1 ≤ P.card) :
@@ -159,9 +163,9 @@ theorem emission_resources (pred : S → Finset S) (hp : ∀ n m, h.trans n m �
   exact ((emitSweepM_ret h x pred hp P T).2 p.val p.property).symm
 
 /-- For a finite-state real-weighted HMM with decidable state and symbol equality, observations
-`x 0, …, x T`, and state `i`, the END row sums the sweep's final-state entries, without another
-transition. A left key `j` tracks `i → j`; a right key `γ` tracks emission of `γ` from `i`.
-The predecessor sets consist exactly of the nonzero incoming edges. Source: Churbanov and
+$x_0, \dots, x_T$, and state $i$, the END row sums the sweep's final-state entries, without another
+transition. A left key $j$ tracks $i \to j$; a right key $\gamma$ tracks emission of $\gamma$ from
+$i$. The predecessor sets consist exactly of the nonzero incoming edges. Source: Churbanov and
 Winters-Hilt (2008), Methods, termination following Eqs. (4) and (6). -/
 noncomputable def endRow : S ⊕ O → ℝ :=
   let pred := fun m => Finset.univ.filter (fun n => h.trans n m ≠ 0)
@@ -179,9 +183,11 @@ private theorem endRow_eq :
     fun γ => Finset.sum_congr rfl fun m _ => congrFun (he (.inr γ) i γ rfl) m⟩
 
 /-- For a finite-state real-weighted HMM with decidable state and symbol equality, observations
-through `x T`, and state `i`, each END entry equals the sum over all paths of `T + 1` states
-of their joint weight times the number of uses of its transition or emission. No positivity
-is required. Source: Churbanov and Winters-Hilt (2008), Theorem 1 and its termination. -/
+through $x_T$, and state $i$, each END entry equals the sum over all paths of $T + 1$ states of
+their joint weight times the number of uses of its transition or emission. No positivity is
+required. Source: generalising Churbanov and Winters-Hilt (2008), Methods, the marginalization after
+Eqs. (4) and (6), and Theorem 1, which state it for hidden Markov models with probability parameters
+(Theorem 1 for the emission counts). -/
 theorem endRow_eq_paths :
     (∀ j, endRow h x T i (.inl j) = ∑ z, pathProb h x T z * pTrans T z i j) ∧
     (∀ γ, endRow h x T i (.inr γ) = ∑ z, pathProb h x T z * pEmit T x z i γ) :=
@@ -189,10 +195,10 @@ theorem endRow_eq_paths :
     fun γ => ((endRow_eq h x T i).2 γ).trans (sum_emitPathSum h x i γ T)⟩
 
 /-- For a finite-state real-weighted HMM with decidable state and symbol equality, observations
-through `x T`, a state `i` and a transition or emission key, sum the path count weighted by
-joint path weight divided by observation likelihood. This is a posterior mean for stochastic
-parameters and positive likelihood; Lean's quotient is zero at zero likelihood. Source:
-Churbanov and Winters-Hilt (2008), Methods, parameter updates. -/
+through $x_T$, a state $i$ and a transition or emission key, sum the path count weighted by joint
+path weight divided by observation likelihood. This is a posterior mean for stochastic parameters
+and positive likelihood; Lean's quotient is zero at zero likelihood. Source: Churbanov and
+Winters-Hilt (2008), Methods, parameter updates. -/
 noncomputable def posteriorRow (k : S ⊕ O) : ℝ :=
   ∑ z, pathProb h x T z / likelihood h x T * k.elim (pTrans T z i) (pEmit T x z i)
 
@@ -212,12 +218,12 @@ private theorem normalize_counts {A : Type*} [Fintype A] (v p : A → ℝ) {L : 
   · simp only [← he, ← Finset.sum_div, div_div_div_cancel_right₀ hL.ne']
   · rw [← Finset.sum_div, div_self hd.ne']
 
-/-- Let states and symbols be finite with decidable equality. For a nonnegative HMM with
-unit-sum initial distribution, transition rows and emission rows, observations through `x T`
-of positive likelihood, and a state `i` with positive total END count on its nonzero outgoing
-edges, dividing each transition END entry by that total gives the posterior-mean Baum–Welch
-ratio over all destinations. The entries are nonnegative, sum to one, and vanish on forbidden
-edges. Source: Churbanov and Winters-Hilt (2008), Methods, transition update after Eq. (4). -/
+/-- Let states and symbols be finite with decidable equality. For a nonnegative HMM with unit-sum
+initial distribution, transition rows and emission rows, observations through $x_T$ of positive
+likelihood, and a state $i$ with positive total END count on its nonzero outgoing edges, dividing
+each transition END entry by that total gives the posterior-mean Baum–Welch ratio over all
+destinations. The entries are nonnegative, sum to one, and vanish on forbidden edges. Source:
+Churbanov and Winters-Hilt (2008), Methods, transition update after Eq. (4). -/
 theorem transition_update [Fintype O] (hn : Normalized h) (hl : 0 < likelihood h x T)
     (hd : 0 < ∑ j ∈ Finset.univ.filter (h.trans i · ≠ 0), endRow h x T i (.inl j)) :
     let a := fun j => endRow h x T i (.inl j) /
@@ -237,12 +243,12 @@ theorem transition_update [Fintype O] (hn : Normalized h) (hl : 0 < likelihood h
   obtain ⟨hr, hu⟩ := normalize_counts _ _ hl (fun j => endRow_div h x T i (.inl j)) hv hd
   exact ⟨hr, hu, fun j hj => by rw [hz j hj, zero_div]⟩
 
-/-- Let states and symbols be finite with decidable equality. For a nonnegative HMM with
-unit-sum initial distribution, transition rows and emission rows, observations through `x T`
-of positive likelihood, and a state `i` with positive total emission END count, dividing each
-emission END entry by that total gives its posterior-mean Baum–Welch ratio. The entries are
-nonnegative and sum to one. No transition count or symbol coverage is required. Source:
-Churbanov and Winters-Hilt (2008), Methods, emission update after Eq. (6). -/
+/-- Let states and symbols be finite with decidable equality. For a nonnegative HMM with unit-sum
+initial distribution, transition rows and emission rows, observations through $x_T$ of positive
+likelihood, and a state $i$ with positive total emission END count, dividing each emission END entry
+by that total gives its posterior-mean Baum–Welch ratio. The entries are nonnegative and sum to one.
+No transition count or symbol coverage is required. Source: Churbanov and Winters-Hilt (2008),
+Methods, emission update after Eq. (6). -/
 theorem emission_update [Fintype O] (hn : Normalized h) (hl : 0 < likelihood h x T)
     (hd : 0 < ∑ γ, endRow h x T i (.inr γ)) :
     let b := fun γ => endRow h x T i (.inr γ) / ∑ δ, endRow h x T i (.inr δ)
@@ -255,11 +261,12 @@ theorem emission_update [Fintype O] (hn : Normalized h) (hl : 0 < likelihood h x
     (pEmit_nonneg T x z i γ)
 
 /-- For a finite-state real-weighted HMM with decidable state and symbol equality and a prefix
-`x 0, …, x T`, assume the sum of the backward weights is nonzero at every split `k + t = T`.
-For any state `i`, each scaled backward transition or emission total at time zero, weighted
-by the first observation and initial state, is the corresponding forward END entry times the
-inverse sum of the time-zero backward weights. Source: Churbanov and Winters-Hilt (2008),
-Appendix A, Theorems 2–4. -/
+$x_0, \dots, x_T$, assume the sum of the backward weights is nonzero at every split $k + t = T$. For
+any state $i$, each scaled backward transition or emission total at time zero, weighted by the first
+observation and initial state, is the corresponding forward END entry times the inverse sum of the
+time-zero backward weights. Source: generalising Churbanov and Winters-Hilt (2008), Appendix A,
+Theorems 2–4, which state the scaling relationships for hidden Markov models with probability
+parameters. -/
 theorem scaled_totals (hβ : ∀ k t, k + t = T → ∑ m, backward h x k t m ≠ 0) :
     (∀ j, ∑ m, scaledTransBack h x i j T 0 m * h.init m * h.emit m (x 0) =
       (∑ m, backward h x T 0 m)⁻¹ * endRow h x T i (.inl j)) ∧
@@ -269,11 +276,13 @@ theorem scaled_totals (hβ : ∀ k t, k + t = T → ∑ m, backward h x k t m �
     sum_scaledEmitBack hβ, implies_true, and_self]
 
 /-- For a real-weighted HMM with finite state and symbol types and decidable equality, a prefix
-`x 0, …, x T`, any state `i`, and nonzero sums of backward weights at every split `k + t = T`,
-the ratios of scaled backward totals equal the ratios of forward END counts: over nonzero
-outgoing edges for transitions and over all symbols for emissions. Division is totalized at
-zero; `transition_update` and `emission_update` give the probability interpretation under their
-positive-denominator hypotheses. Source: Churbanov and Winters-Hilt (2008), Appendix A. -/
+$x_0, \dots, x_T$, any state $i$, and nonzero sums of backward weights at every split $k + t = T$,
+the ratios of scaled backward totals equal the ratios of forward END counts: over nonzero outgoing
+edges for transitions and over all symbols for emissions. Division is totalized at zero;
+`transition_update` and `emission_update` give the probability interpretation under their
+hypotheses: normalized parameters, positive likelihood and a positive row denominator. Source:
+generalising Churbanov and Winters-Hilt (2008), Appendix A and "Parameters update", which state it
+for hidden Markov models with probability parameters. -/
 theorem scaled_updates [Fintype O] (hβ : ∀ k t, k + t = T → ∑ m, backward h x k t m ≠ 0) :
     let a := fun j => ∑ m, scaledTransBack h x i j T 0 m * h.init m * h.emit m (x 0)
     let b := fun γ => ∑ m, scaledEmitBack h x i γ T 0 m * h.init m * h.emit m (x 0)
@@ -289,12 +298,12 @@ theorem scaled_updates [Fintype O] (hβ : ∀ k t, k + t = T → ∑ m, backward
   · intro γ
     simp only [he, ← Finset.mul_sum, mul_div_mul_left _ _ hd]
 
-/-- On finite state and symbol types with decidable equality, suppose the initial probabilities
-and all transition and emission probabilities are strictly positive and each distribution sums
-to one. For one sequence `x 0, …, x T` with `T > 0` and every symbol observed, its Baum–Welch
-step at any state `i` normalizes the sweep's transition END row over nonzero outgoing edges
-and its emission END row over all symbols. The initial estimate normalizes forward times
-backward weight at time zero. Source: Churbanov and Winters-Hilt (2008), parameter updates. -/
+/-- On finite state and symbol types with decidable equality, suppose the initial probabilities and
+all transition and emission probabilities are strictly positive and each distribution sums to one.
+For one sequence $x_0, \dots, x_T$ with $T > 0$ and every symbol observed, its Baum–Welch step at
+any state $i$ normalizes the sweep's transition END row over nonzero outgoing edges and its emission
+END row over all symbols. The initial estimate normalizes forward times backward weight at time
+zero. Source: Churbanov and Winters-Hilt (2008), parameter updates. -/
 theorem emStep_eq_endRow [Fintype O] (model : ValidHMM S O) (hx : Rich T fun _ : Fin 1 => x) :
     let updated := (emStep T (fun _ => x) hx model).1
     (∀ j, updated.trans i j = endRow model.1 x T i (.inl j) /
