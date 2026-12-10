@@ -21,16 +21,17 @@ import Mathlib.Tactic.Ring
 
 namespace WeierstrassCurve
 
-/-- **Tate normal form.** For parameters $b,c$, the marked Weierstrass equation is
-$y^2+(1-c)xy-by=x^3-bx^2$, with distinguished affine coordinates $(0,0)$.
+/-- **Tate normal form.** For elements $b,c$ of a commutative ring, the Weierstrass equation is
+$y^2+(1-c)xy-by=x^3-bx^2$.
 
 Source: Andrew V. Sutherland, [*Constructing elliptic curves over finite fields with prescribed torsion*](https://arxiv.org/pdf/0811.0296),
-v4, equation (1), p. 1. -/
+v4, equation (1), p. 1 (in the nonsingular example over a finite field, the distinguished point is
+$(0,0)$). -/
 @[expose] public def tateNormalForm {R : Type*} [CommRing R] (b c : R) : WeierstrassCurve R :=
   ⟨1 - c, -b, -b, 0, 0⟩
 
-/-- **Discriminant of the Tate normal form.** The model with parameters $b,c$ has discriminant
-$b^3(16b^2-8bc^2-20bc+b+c(c-1)^3)$.
+/-- **Discriminant of the Tate normal form.** For elements $b,c$ of a commutative ring,
+the Tate normal form has discriminant $b^3(16b^2-8bc^2-20bc+b+c(c-1)^3)$.
 
 Source: Andrew V. Sutherland, [*Constructing elliptic curves over finite fields with prescribed torsion*](https://arxiv.org/pdf/0811.0296),
 v4, §2, equation (3), p. 3. -/
