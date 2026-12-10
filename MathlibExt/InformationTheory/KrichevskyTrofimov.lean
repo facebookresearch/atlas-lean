@@ -209,8 +209,11 @@ open Finset Real ProbabilityTheory Filter
 
 /-- **Krichevsky–Trofimov binary assignment.** For a binary word with symbol counts $t_0,t_1$,
 its KT probability is the Bernoulli mixture with both Dirichlet parameters equal to $1/2$:
-$Q(x^n)=(1/2)_{t_0}(1/2)_{t_1}/n!$, where $(a)_j$ is the rising factorial. See Polyanskiy
-and Wu, *Information Theory: From Coding to Learning*, §13.5, (13.26)–(13.27). -/
+$Q(x^n)=(1/2)_{t_0}(1/2)_{t_1}/n!$, where $(a)_j$ is the rising factorial.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §13.5, (13.26)–(13.27). -/
 noncomputable def ktProbability {n : ℕ} (x : Fin n → Bool) : ℝ :=
   dirichletMarginal (fun _ : Bool ↦ 1 / 2) (fun b ↦ #{i | x i = b})
 
@@ -220,8 +223,11 @@ private theorem counts_add {n} (x : Fin n → Bool) :
 
 /-- **KT add-half prediction rule.** After $n$ binary symbols, the probability assigned to
 an additional symbol $b$ is the probability of the history times $(t_b+1/2)/(n+1)$, where
-$t_b$ counts the earlier copies of $b$. See Polyanskiy and Wu, *Information Theory: From
-Coding to Learning*, §13.5, (13.28)–(13.29). -/
+$t_b$ counts the earlier copies of $b$.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §13.5, (13.28)–(13.29). -/
 theorem ktProbability_snoc {n : ℕ} (x : Fin n → Bool) (b : Bool) :
     ktProbability (Fin.snoc x b) = ktProbability x * ((#{i | x i = b} + 1 / 2 : ℝ) / (n + 1)) := by
   have hcount (a : Bool) : #{i : Fin (n + 1) | (Fin.snoc x b : Fin (n + 1) → Bool) i = a} =
@@ -250,8 +256,11 @@ private theorem ktProbability_le_one {n : ℕ} (x : Fin n → Bool) : ktProbabil
     linarith
 
 /-- **Rounded KT code length.** The binary Shannon code length for the KT assignment $Q$ is
-$\lceil-\log_2 Q(x^n)\rceil$ bits. See Polyanskiy and Wu, *Information Theory: From Coding
-to Learning*, §13.5, following (13.29). -/
+$\lceil-\log_2 Q(x^n)\rceil$ bits.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §13.5, following (13.29). -/
 noncomputable def ktLength {n : ℕ} (x : Fin n → Bool) : ℕ := ⌈-log (ktProbability x) / log 2⌉₊
 
 private theorem kt_length_bounds {n : ℕ} (hn : 0 < n) (x : Fin n → Bool) :
@@ -285,8 +294,11 @@ private theorem kt_length_bounds {n : ℕ} (hn : 0 < n) (x : Fin n → Bool) :
 /-- **Worst expected redundancy of binary KT coding.** For each Bernoulli law $p$, take the
 expected rounded KT code length for $n$ independent samples and subtract $nH(p)$ bits. The
 supremum of this excess over all Bernoulli laws, including deterministic laws, is
-$\tfrac12\log_2 n+O(1)$ as $n\to\infty$. See Polyanskiy and Wu, *Information Theory: From
-Coding to Learning*, §13.5, p. 254 following (13.29). -/
+$\tfrac12\log_2 n+O(1)$ as $n\to\infty$.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §13.5, p. 254 following (13.29). -/
 theorem kt_redundancy_sub_half_log_isBigO :
     (fun n : ℕ ↦ (⨆ p : PMF Bool, (p.iidTuple n).expect (fun x ↦ (ktLength x : ℝ)) -
       n * shannonEntropy p) - logb 2 n / 2) =O[atTop] (fun _ ↦ (1 : ℝ)) := by
