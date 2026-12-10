@@ -2,7 +2,9 @@
 
 On the additive circle $\mathbb T=\mathbb R/\mathbb Z$, let $D(x)=2x$ and $T(x)=3x$. A common minimal set is a nonempty closed set $M$ with $D(M)\subseteq M$ and $T(M)\subseteq M$ which contains no smaller nonempty closed set with both properties. **Furstenberg’s minimal-set theorem:** every common minimal set is finite and consists of rational points. For comparison, tripling preserves the image of the ternary Cantor set: this is an infinite, closed, proper subset, and tripling shifts its ternary digits in $\{0,2\}$. This example asserts invariance, not minimality.
 
-## Proof sketch
+## Expansion
+
+Derived here, not stated by the cited sources: the following proof sketch follows the plan of Benoist and Paulin's exercise, parts (2)–(5), and their indications for (3) and for (4)(d)–(e). Its arguments for the density in (2), for the choice of the sets $M_n$, for (4)(b) and (4)(c), and for rationality are its own.
 
 **Why small differences spread.** Write $\Sigma=\{2^r3^s:r,s\in\mathbb Z_{\ge0}\}$ in increasing order $u_0<u_1<\cdots$. Then $u_{j+1}/u_j\to1$. Indeed, put $a=\log 2$ and $b=\log 3$. The ratio $b/a$ is irrational by unique factorisation. The nonnegative multiples of $b$ modulo $a$ are dense: for each nonzero integer $h$, the Weyl average for $sb/a$ is a geometric sum with ratio $e^{2\pi i h b/a}\ne1$, divided by its length. For any $0<\eta<a$, choose a finite initial segment of these residues with every circular gap less than $\eta$. For every sufficiently large $t$, one of the selected $sb$ has residue at distance less than $\eta$ **behind** $t$ modulo $a$. Adding a nonnegative integer multiple of $a$ puts it in $(t-\eta,t]$. Thus the gaps in the ordered logarithms of $\Sigma$ tend to zero.
 
@@ -32,4 +34,4 @@ One of these finitely many closed images has interior. Its inverse image under m
 
 ## Sources
 
-- Yves Benoist and Frédéric Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf#page=24), §3.4, E.3.13(1)–(5), printed pp. 24–25; §3.5, indications on pp. 25–26. This is the **minimal-set** conclusion of that exercise, not a classification of invariant measures or a proof here that every infinite invariant closed set equals the circle.
+- Yves Benoist and Frédéric Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf#page=24), §3.4, E.3.13(1)–(5), printed pp. 24–25: the theorem in its introduction (p. 24), the Cantor set in (1), and finiteness with rational points in (3)(c); §3.5, indications on pp. 25–26. This is the **minimal-set** conclusion of that exercise, not a classification of invariant measures or a proof here that every infinite invariant closed set equals the circle.
