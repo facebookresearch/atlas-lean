@@ -90,7 +90,7 @@ theorem exists_eRank_eq_add_one (M : _root_.Matroid α) [M.Finite] [M.Loopless]
 
 /-- The factor attached to a finite loopless matroid with nonempty ground set, with `rank` its
 rank minus one. -/
-noncomputable def ofNonempty (M : _root_.Matroid α) [M.Finite] [M.Loopless] (h : M.E.Nonempty) :
+noncomputable abbrev ofNonempty (M : _root_.Matroid α) [M.Finite] [M.Loopless] (h : M.E.Nonempty) :
     ChowFactor α where
   matroid := M
   rank := M.eRank.toNat - 1
