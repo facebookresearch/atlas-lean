@@ -1,19 +1,14 @@
 # Measuring bending on the tangent sphere
 
-Changing speed on a straight track produces acceleration but no turning. For a smooth regular traversal $r(t)$ with speed $v=\|r'\|$, it is the component of acceleration perpendicular to the track that matters. Equivalently one can watch the point $T=r'/v$ move on the unit sphere and compare the distance it travels with distance along the original curve. This comparison still works when $T$ stops moving.
+For a regular curve $r(t)$ let $v=\|r'(t)\|$ and $T=r'/v$. Curvature measures how quickly $T$ changes per unit arclength. At unit speed $T'$ is perpendicular to $T$ and $\kappa=\|T'\|$. For a smooth compact subarc, total curvature equals the length of its parametrised tangent indicatrix, counting repeated visits.
+
+For an oriented unit-speed plane curve, the signed curvature is the derivative of a continuous choice of tangent angle. Its absolute value is the unsigned curvature. The signed equations for the tangent and left normal continue to hold when the curvature is zero.
+
+In an arbitrary regular parameter, $\kappa=\|r'\times r''\|/v^3$. The same scalar is $\|a_\perp\|/v^2$, where $a_\perp$ is the part of $r''$ perpendicular to $r'$. These formulas apply at zero curvature too. Under a dilation by $\lambda>0$, the curvature is divided by $\lambda$. On a connected smooth simple arc, zero curvature everywhere characterises a straight arc. The curvature of a smooth unit-spherical arc is at least one.
 
 ## Expansion
 
-- With $D_s=v^{-1}d/dt$, the bending vector $D_sT$ is perpendicular to $T$. For a unit-speed curve it is just acceleration.
-- Writing $a_\perp=r''-\langle r'',T\rangle T$, one has $D_sT=a_\perp/v^2$. Its norm equals the cross-product curvature at every regular time.
-- The spherical path $T$ has speed $v\kappa$ in the original parameter, so its regular points are exactly the points of positive curvature of $r$.
-- On each compact subarc $[a,b]$, the length of $T$ counted with multiplicity is $\int_a^b \kappa v\,dt$. In particular the one-period total curvature measures travel on the sphere, not just the length of its image as a set.
-- On a connected regular interval, $\kappa$ vanishes identically if and only if the trace is contained in a line: $T$ is then constant even if $v$ is not.
-- A dilation of the trace by $\lambda>0$ divides its curvature at corresponding times by $\lambda$; a rigid motion preserves curvature.
-- On a unit-speed plane arc the signed curvature $k$ and its left normal $n$ give $T'=kn$ and $n'=-kT$, also where $k=0$. The unsigned space curvature is $|k|$.
-- On a parameter interval the tangent has a smooth angle lift $\alpha$, unique up to addition of $2\pi m$ for $m\in\mathbb Z$. At unit speed $\alpha'=k$; for a graph $y=f(x)$ the resulting unsigned curvature is $|f''|/(1+(f')^2)^{3/2}$.
-- An arc on the unit sphere has $\kappa\ge1$: at unit speed $\langle r,r''\rangle=-1$.
-- At a point of a smooth unit-speed curve, the squared chord has expansion $\|r(s+h)-r(s)\|^2=h^2-\kappa(s)^2h^4/12+o(h^4)$. Consequently, if all corresponding chords of one such arc are at least as long as those of another on the same interval, the first has no larger curvature at each time.
+Relate the arbitrary-speed curvature formulas to the signed planar version, and distinguish the length of the parametrised spherical curve from the size of its image.
 
 ## Depends on
 

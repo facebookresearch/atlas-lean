@@ -1,18 +1,14 @@
 # Recovering shape from bending and twist
 
-Two scalar functions of distance travelled suffice to specify a bending arc in oriented three-space. Curvature chooses the rate at which the tangent turns towards the normal; torsion chooses how their plane rotates. An initial frame and point then fix the entire traversal, not merely its image. Dropping those initial data leaves exactly the freedom to rotate and translate.
+Prescribe a positive curvature $k(s)$ and a signed torsion $q(s)$ on an arclength interval. With smooth data there is a unit-speed space curve with these invariants. Fixing a point and a positively oriented initial Frenet frame fixes the curve; otherwise the ambiguity is an orientation-preserving isometry of space. Paulin’s finite-regularity version gives a $C^m$ curve when $m\ge3$, $k$ is $C^{m-2}$ and $q$ is $C^{m-3}$.
+
+In the plane, signed curvature need not be positive. For $m\ge2$, prescribing a $C^{m-2}$ signed curvature determines an arclength-parametrised $C^m$ curve up to a rotation and a translation.
+
+For the frame $F$ with columns $T,N,B$, let $A$ be the skew matrix in $F'=FA$ determined by the Frenet equations. A positive orthonormal initial frame specifies a unique frame solution on the whole interval. Paulin also treats the case in which all matrices $A(s)$ commute with one another: it is exactly the constant-ratio case $q/k=\mathrm{constant}$, and then $F(s)=F(s_0)\exp(\int_{s_0}^s A(u)\,du)$. Under an ambient Euclidean isometry with linear part $Q$, curvature is unchanged and signed torsion acquires the factor $\det Q$. Reversing the arclength parameter leaves both scalars unchanged.
 
 ## Expansion
 
-- Given smooth functions $k>0$ and $q$ on a real interval $I$ of positive length (one-sided derivatives at any included endpoints), define the frame equation for the matrix $F$ of columns $T,N,B$ by $F'=FA$, where the columns of $A$ are $(0,k,0)$, $(-k,0,q)$ and $(0,-q,0)$. Fix a positive orthonormal initial frame at $s_0\in I$.
-- The frame IVP has a unique solution on all of $I$. On any compact subinterval containing $s_0$, extend the coefficients constantly past its ends and use linear existence and uniqueness; the solutions agree on overlaps. This requires no bound near an omitted endpoint of $I$.
-- The Gram matrix $G=F^{\mathsf T}F$ solves $G'=A^{\mathsf T}G+GA$ with initial value the identity. Since $A$ is skew-symmetric, uniqueness keeps $G$ the identity and continuity keeps $\det F=+1$.
-- Integrating the first column starting at $p$ gives a smooth unit-speed curve. Its principal normal is the second column because $k>0$, and its signed torsion is $q$. This is the unique solution with the specified frame and point.
-- The same construction gives a $C^m$ curve for integer $m\ge3$ when $k>0$ is $C^{m-2}$ and $q$ is $C^{m-3}$: the frame is $C^{m-2}$, and $T'=kN$ gains the derivative needed for the tangent.
-- Two unit-speed curves on the same interval with identical $k,q$ at corresponding times differ by a unique proper Euclidean motion: match the positive frames and points at one time, then use uniqueness. There is no implicit shift in the distance parameter.
-- For a rigid motion $x\mapsto Qx+b$, curvature is unchanged and torsion is multiplied by $\det Q$. Reversing traversal instead sends $T,B$ to their negatives and leaves $N$ and the torsion value unchanged at corresponding points.
-- In an oriented plane, prescribe any real-valued $k\in C^{r-2}(I)$ for an integer $r\ge2$, allowing $k$ to vanish or change sign. Given a point and unit tangent of angle $\theta_0$ at $s_0$, the angle $\theta(s)=\theta_0+\int_{s_0}^s k(u)\,du$ and the unit direction $(\cos\theta,\sin\theta)$ are $C^{r-1}$. Integrating that direction from the given point yields the unique $C^r$ unit-speed curve with those initial data and signed curvature $k$. Without the initial data it is unique up to rotation and translation in the plane, with the same distance parameter $s$.
-- The coefficient matrices $A(s)$ commute pairwise exactly when $q/k$ is constant on $I$. In that case $F(s)=F(s_0)\exp(\int_{s_0}^s A(u)\,du)$; ordinary exponentiation of the integral is not a general solution rule for varying ratios.
+Distinguish the planar and spatial initial data and the associated uniqueness statements. The frame equation and its commuting-coefficient case have different hypotheses.
 
 ## Depends on
 
