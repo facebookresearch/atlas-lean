@@ -71,7 +71,7 @@ it is the Crawford–Sobel model.
 * A. Blume, O. J. Board and K. Kawamura, "Noisy talk", *Theoretical Economics* 2(4) (2007),
   395–440.
 * V. P. Crawford and J. Sobel, "Strategic information transmission", *Econometrica* 50(6)
-  (1982), 1431–1451.
+  (1982), 1431–1451 (not read).
 -/
 
 @[expose] public section
@@ -1564,9 +1564,7 @@ boundary $\theta_1$ for each small $\varepsilon$, by the intermediate value theo
 
 Source: A. Blume, O. J. Board and K. Kawamura, "Noisy talk", *Theoretical Economics* 2(4) (2007),
 395–440 (the published version, the version read): Section 2.1, Definition 1, the
-uniform–quadratic case of Section 3, Section 4 and Proposition 9 with its proof in the Appendix;
-V. P. Crawford and J. Sobel, "Strategic information transmission", *Econometrica* 50(6) (1982),
-1431–1451 (not read), for the equilibria of the Crawford–Sobel model. -/
+uniform–quadratic case of Section 3, Section 4 and Proposition 9 with its proof in the Appendix. -/
 theorem noisyTalk_paretoSuperior {b : ℝ} (hb : 0 < b) :
     (∀ ε ∈ Ico (0 : ℝ) 1, ∀ σ ρ, IsEquilibrium b ε σ ρ →
       payoffS b ε σ ρ = payoffR ε σ ρ - b ^ 2) ∧
