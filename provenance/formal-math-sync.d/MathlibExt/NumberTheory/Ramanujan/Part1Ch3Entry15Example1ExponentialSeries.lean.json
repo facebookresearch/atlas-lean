@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch3Entry15Example1ExponentialSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "33fede5c47f3df95b944e9e9a86718498085b42611c80f520ec6e66af0c856c7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — extract polynomial identity-from-naturals lemma in Entry 15 (quality pass); no statement or docstring changes.", "upstream_sha256": "849dcc5454ee9f124af01d11b5193ce59ccf7de9c3d8d03b54ac32d1d0f73180"}
+  ]
+}
