@@ -1,4 +1,4 @@
-# Double transitivity implies primitivity
+# Double pretransitivity implies preprimitivity
 
 Let a group $G$ act on a set $X$. Suppose that for any two ordered pairs of distinct points of $X$, some $g\in G$ carries the first pair to the second, in order. Then any point of $X$ can be sent to any other, and every [nonempty block](block-translate-criterion.md) is either all of $X$ or is a singleton. Here these conditions do not exclude an empty or one-point set.
 

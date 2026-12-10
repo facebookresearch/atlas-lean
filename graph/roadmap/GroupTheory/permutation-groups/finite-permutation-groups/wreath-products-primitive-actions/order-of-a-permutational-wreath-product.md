@@ -10,6 +10,8 @@ $$
 
 - [Permutational wreath product](permutational-wreath-product.md)
 - [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
+- [Subgroup](../../../group-basics/subgroup.md)
+- [Number of elements of a type, with ∞ for infinite types](../../../../SetTheory/finite-sets/group-order.md)
 
 ## Sources
 
