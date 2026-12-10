@@ -41,3 +41,7 @@ positional determinacy are in [parity games](../parity-games/README.md).
 
 - [Satisfies Parity From iff all Reachable Closed Walks Even](satisfies-parity-from-iff-all-reachable.md)
 - [Accepts iff](accepts-iff.md)
+
+## Ordered trees and progress measures
+
+- [Progress measures are the pre-fixed points of the progress operator](is-tree-progress-measure-iff-le-and-mono.md)

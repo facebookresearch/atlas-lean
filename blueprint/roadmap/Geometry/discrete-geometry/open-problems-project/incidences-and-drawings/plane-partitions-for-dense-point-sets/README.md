@@ -1,6 +1,6 @@
 # Plane partitions for dense point sets
 
-Spacing, rather than edge density, is the hypothesis here. For fixed density, the complete straight-line graph admits a partition into plane subgraphs that saves a positive proportion of the $n$ classes. This does not give a uniform saving for arbitrary point sets.
+Spacing, rather than edge density, is the hypothesis here. Dumitrescu and Pach (GD 2024, Theorem 2) prove that, for fixed $\alpha$, the complete geometric graph on every $\alpha$-dense set of $n$ points in general position can be partitioned into at most $c(\alpha)n$ plane subgraphs, where $c(\alpha)<1$ is a constant. They answer the question of Bose, Hurtado, Rivera-Campo and Wood only "in the special case where the underlying point set P is dense" (GD 2024, abstract), so this does not give a uniform saving for arbitrary point sets.
 
 - [Dense point sets admit a fixed-proportion saving in plane partitions](dense-plane-partition-theorem.md)
 - [Density of a finite planar point set](density-of-a-planar-point-set.md)

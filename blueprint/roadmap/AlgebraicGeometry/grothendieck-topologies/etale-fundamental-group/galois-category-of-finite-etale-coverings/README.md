@@ -51,3 +51,5 @@ group with the automorphism group of the fibre functor with values in finite set
   pins: `Mathlib/CategoryTheory/Galois/Basic.lean` (`PreGaloisCategory`, `FiberFunctor`,
   `GaloisCategory`), `Equivalence.lean` (`functorToContAction` and its `IsEquivalence` instance),
   `Topology.lean` (the topology of `Aut F` and `continuousSMul_aut_fiber`).
+
+- [Fibre-functor automorphisms form the arithmetic fundamental group of any scheme](aut-fintype-fibre-functor-continuous-mul.md)

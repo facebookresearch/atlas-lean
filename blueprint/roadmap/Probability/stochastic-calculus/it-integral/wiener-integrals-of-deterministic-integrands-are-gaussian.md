@@ -2,7 +2,7 @@
 
 Fix a measure $P$, a filtration $(\mathcal F_t)$ and $T\ge0$. For each real process $B$ below, assume $B_0=0$ almost surely, $B_t$ is $\mathcal F_t$-measurable for $0\le t\le T$, and $B_t-B_s$ has law $\mathcal N(0,t-s)$ and is independent of $\mathcal F_s$ for $0\le s\le t\le T$. For a deterministic measurable $h:\mathbb R\to\mathbb R$ square-integrable on $(0,T]$, write $I_B(h)$ for its [Itô integral](ito-integral-2.md) at $T$.
 
-1. For every finite family $f_1,\ldots,f_k$ of such integrands, each is Itô-approximable. The vector $(I_B(f_i))_i$ is centered Gaussian with covariance entries $\int_0^T f_i(t)f_j(t)\,dt$, and $I_B(f_i)$ has law $\mathcal N(0,\int_0^T f_i(t)^2\,dt)$.
+1. For every finite family $f_1,\ldots,f_k$ of such integrands, each is [Itô-approximable](is-ito-approximable.md). The vector $(I_B(f_i))_i$ is centered Gaussian with covariance entries $\int_0^T f_i(t)f_j(t)\,dt$, and $I_B(f_i)$ has law $\mathcal N(0,\int_0^T f_i(t)^2\,dt)$.
 2. For a sequence of processes $W^j$ satisfying the same hypotheses for this filtration, assume their stopped processes $t\mapsto W^j_{\min(t,T)}$ are mutually independent. For any sequence of such integrands $g_j$, each is Itô-approximable and the integrals $I_{W^j}(g_j)$ are mutually independent, with respective laws $\mathcal N(0,\int_0^T g_j(t)^2\,dt)$. For a common integrand they are identically distributed as well.
 3. If $a$ is such an integrand and $b:\mathbb R\to\mathbb R$ is measurable and equals $a$ Lebesgue-almost everywhere on $(0,T]$, then $b$ is Itô-approximable and $I_B(a)=I_B(b)$ $P$-almost surely.
 

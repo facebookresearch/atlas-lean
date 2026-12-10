@@ -6,7 +6,7 @@ Let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-p
 
 $$\Phi(q)(x,a) = \bar r(x,a) + \gamma \sum_{x' \in \mathcal{X}} P(x' \mid x,a) \max_{a' \in \mathcal{A}} q(x',a').$$
 
-Assume moreover that $\mathsf{p}$ is a product kernel $R(x,a) \otimes P(\cdot \mid x,a)$ with $M_q < \infty$ for every $q \ge 1$. Then for every [distributional Bellman optimality operator](../distributional-control/distributional-bellman-optimality-operator.md) $\mathcal{T}$, whatever its greedy selection rule, and all $\eta, \mu$ in $\mathscr{P}_\infty(\mathbb{R})^{\mathcal{X} \times \mathcal{A}} = \bigcap_{q \ge 1} \mathscr{P}_q(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ (Bellemare, Dabney and Munos's value distributions with bounded moments) with mean vectors $m(\cdot)$ (notation of [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md)),
+Assume moreover that $\mathsf{p}$ is a product kernel $R(x,a) \otimes P(\cdot \mid x,a)$ with $M_q < \infty$ for every $q \ge 1$. Then for every [distributional Bellman optimality operator](../distributional-control/distributional-bellman-optimality-operator.md) $\mathcal{T}$, whatever its greedy selection rule, and all $\eta, \mu$ in $\mathscr{P}_\infty(\mathbb{R})^{\mathcal{X} \times \mathcal{A}} = \bigcap_{q \ge 1} \mathscr{P}_q(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ (Bellemare, Dabney and Munos's value distributions with bounded moments) with mean vectors $m(\cdot)$ (notation of [the mean of a return-distribution function](../mean.md)),
 
 $$m(\mathcal{T}\eta) = \Phi(m(\eta)), \qquad \|m(\mathcal{T}\eta) - m(\mathcal{T}\mu)\|_\infty \le \gamma \, \|m(\eta) - m(\mu)\|_\infty,$$
 
@@ -19,6 +19,8 @@ and the iterates $\eta_k = \mathcal{T}^k \eta_0$ of any $\eta_0 \in \mathscr{P}_
 - [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
 - [Q-value of an action](../../../../heuristic-search-and-planning/value-iteration/q-value.md)
 - [Optimal value of a discounted Markov decision process](../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+- [Has Finite Moment](../has-finite-moment.md)
+- [Mean](../mean.md)
 
 ## Proof depends on
 

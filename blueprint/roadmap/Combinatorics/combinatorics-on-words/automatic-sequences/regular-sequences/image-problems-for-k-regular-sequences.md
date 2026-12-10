@@ -31,5 +31,5 @@ Clauses 1, 2, 3 and 5 reduce from Hilbert's tenth problem over $\mathbb N_0$, us
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, "Decidability and $k$-regular sequences", *Theoretical Computer Science* 907:34–44, 2022, doi:[10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); read in arXiv:2005.09507v3, whose numbering is used here: Theorem H (with the remark on Theorem 5.3 of Allouche and Shallit), Theorems I and J, Corollary K, and Theorem L with their proofs, Remark 1.1, and the remark before Section 4.1 on zero terms.
+- Daniel Krenn and Jeffrey Shallit, "Decidability and $k$-regular sequences", *Theoretical Computer Science* 907:34–44, 2022, doi:[10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); read in arXiv:2005.09507v2, whose numbering is used here: Theorem H (with the remark on Theorem 5.3 of Allouche and Shallit), Theorems I and J, Corollary K, and Theorem L with their proofs, Remark 1.1, and the remark before Section 4.1 on zero terms.
 - Jean-Paul Allouche and Jeffrey Shallit, "The ring of $k$-regular sequences", *Theoretical Computer Science* 98(2):163–197, 1992, Theorem 5.2 (zero terms), as cited in the source above; not read here.

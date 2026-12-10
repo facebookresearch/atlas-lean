@@ -7,6 +7,7 @@ closure where exponentials occur, and the additional algebraic hypotheses of eac
 
 ## Topics
 
+- [Square-zero disk multiplication](square-zero-disk-multiplication/README.md)
 - [Synthetic differentiation](synthetic-differentiation/README.md)
 - [The Kock–Lawvere axiom](the-kock-lawvere-axiom/README.md)
 - [Higher-order infinitesimals and Taylor formulae](higher-order-infinitesimals-and-taylor-formulae/README.md)

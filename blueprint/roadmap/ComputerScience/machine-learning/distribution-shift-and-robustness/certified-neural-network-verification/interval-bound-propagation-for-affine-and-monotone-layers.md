@@ -16,6 +16,12 @@ $$
 
 and $l^{(\ell)}=\phi(\underline z^{(\ell)})$, $u^{(\ell)}=\phi(\overline z^{(\ell)})$ for $1\le\ell\lt L$. At the final affine layer, if $L\ge1$, set $l^{(L)}=\underline z^{(L)}$ and $u^{(L)}=\overline z^{(L)}$ without applying $\phi$. If $L=0$, only the input box remains.
 
+## Expansion
+
+Statement prerequisites:
+
+- [Feedforward network](../../supervised-learning/backpropagation/net.md)
+
 ## Sources
 
 - S. Gowal, K. Dvijotham, R. Stanforth, R. Bunel, C. Qin, J. Uesato, R. Arandjelovic, T. Mann, and P. Kohli, *Scalable verified training for provably robust image classification*, Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV 2019), 4842–4851, Section 3. <https://doi.org/10.1109/ICCV.2019.00494>

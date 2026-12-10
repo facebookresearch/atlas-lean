@@ -3,7 +3,7 @@
 A **distribution-moment approximation** closes the
 [moment equations of the Huxley crossbridge model](moment-equations-of-the-huxley-crossbridge-model.md) by assuming a form
 for the bond distribution in terms of its first moments. In the **uniform** approximation, $n(\cdot, t)$ is taken to be
-uniform with the same first three moments. With $M_0 > 0$ and $M_0 M_2 > M_1^2$, set
+uniform. With $M_0 > 0$ and $M_0 M_2 > M_1^2$, set
 
 $$x_0 = \frac{M_1}{M_0}, \qquad \Delta = \frac{\sqrt{3}}{M_0} \sqrt{M_0 M_2 - M_1^2}, \qquad n(x, t) = \begin{cases} \dfrac{M_0^2}{2 \sqrt{3} \sqrt{M_0 M_2 - M_1^2}}, & x \in [x_0 - \Delta, x_0 + \Delta], \\ 0, & \text{otherwise}, \end{cases}$$
 
@@ -14,6 +14,10 @@ Assume also that $x\mapsto x^k f(x)$ is Lebesgue integrable on $\mathbb R$ for $
 The approximation is the closed system of three ordinary differential equations
 
 $$M_0' = b_0 - \tilde\phi_0, \qquad M_1' + v(t) M_0 = b_1 - \tilde\phi_1, \qquad M_2' + 2 v(t) M_1 = b_2 - \tilde\phi_2 .$$
+
+## Remarks
+
+The source's claims beyond the statement above. Donovan (2020, p. 4, immediately after (19)): “for which $\int_{-\infty}^{\infty} x^\lambda n(x,t)\,dx = M_\lambda(t)$ for $\lambda = 0,1,2$.”
 
 ## Sources
 

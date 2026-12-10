@@ -12,11 +12,11 @@ $$
 \mu'_\beta\big(\sigma'_0 = +1 \mid \sigma'_{\Lambda \setminus \{0\}} = \eta^{\mathrm{alt}}_{\Lambda \setminus \{0\}},\; \sigma'_{\Lambda^c} = \zeta\big)
 $$
 
-takes strictly separated limits as $\Lambda \uparrow \mathbb{Z}^2$ when the exterior boundary $\zeta$ is chosen all-$+$ versus all-$-$.
+is essentially discontinuous at $\eta^{\mathrm{alt}}$ as a function of the outside configuration $\zeta$: there is $\delta > 0$ such that, for every large square $\Lambda$, the conditional expectations of $\sigma'_0$ at any configuration that is alternating on $\Lambda$ and $+$ on the next layer of image spins (arbitrary beyond) and at any configuration that is alternating on $\Lambda$ and $-$ on that layer differ by at least $\delta$; these configurations form open sets of positive $\mu'_\beta$-measure, so no modification on a $\mu'_\beta$-null set makes the conditional probabilities continuous at $\eta^{\mathrm{alt}}$.
 
 2. (Non-Gibbsianness.) Consequently, $\mu'_\beta$ is not quasilocal and therefore cannot be a DLR Gibbs measure for any uniformly absolutely summable interaction potential $\Phi$.
 
-This theorem shows that real-space Kadanoff RG maps are not globally defined on the Banach space of uniformly summable interactions throughout the phase-coexistence regime: the internal (undecimated) spins undergo a phase transition conditioned on the alternating renormalized configuration.
+This theorem shows that real-space Kadanoff RG maps are not globally defined on the Banach space of uniformly summable interactions at low temperature (here for $\beta > \tfrac12\cosh^{-1}(1+\sqrt2) \approx 0.764$, about $1.73\,\beta_c$): the internal (undecimated) spins undergo a phase transition conditioned on the alternating renormalized configuration.
 
 ## Depends on
 
@@ -34,5 +34,5 @@ Expand into: (1) characterization of quasilocality as a necessary condition for 
 
 ## Sources
 
-- A. C. D. van Enter, R. Fernández, and A. D. Sokal, "Regularity properties and pathologies of position-space renormalization-group transformations: Scope and limitations of Gibbsian theory", *Journal of Statistical Physics* 72 (1993), 879–1167, Theorem 4.1, [doi:10.1007/BF01048183](https://doi.org/10.1007/BF01048183).
+- A. C. D. van Enter, R. Fernández, and A. D. Sokal, "Regularity properties and pathologies of position-space renormalization-group transformations: Scope and limitations of Gibbsian theory", *Journal of Statistical Physics* 72 (1993), 879–1167, Section 4.1.2 (Israel's example; alternating configuration (4.2), Steps 0–3, pp. 977–987) and Theorem 4.1 (p. 987, $J > \tfrac12\cosh^{-1}(1+\sqrt2)$); majority rule in $d = 2$: Section 4.3.4, Theorem 4.5, [doi:10.1007/BF01048183](https://doi.org/10.1007/BF01048183).
 - R. B. Griffiths and P. A. Pearce, "Mathematical properties of position-space renormalization-group transformations", *Journal of Statistical Physics* 20 (1979), 499–545, [doi:10.1007/BF01012897](https://doi.org/10.1007/BF01012897).
