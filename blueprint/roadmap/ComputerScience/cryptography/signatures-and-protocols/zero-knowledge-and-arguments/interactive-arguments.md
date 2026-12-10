@@ -9,7 +9,7 @@ For fixed $\delta_c,\delta_s\in[0,1]$, an **interactive proof** and an **argumen
 
 ## Comparing the conditions
 
-Every interactive proof is an argument (take $N_A=0$). Definition 3.2 prints no length threshold. In this model the condition without one is equivalent to statistical soundness, because an efficient strategy can carry a reply table for any single input; only the threshold form can hold for a system that is not statistically sound.
+Every interactive proof is an argument (take $N_A=0$). Definition 3.2 prints no length threshold. In this model the condition without one is equivalent to statistical soundness, because an efficient strategy can carry a reply table for any single input; only the threshold form can hold for a system that is not statistically sound (not proved here).
 
 ## Model and source
 

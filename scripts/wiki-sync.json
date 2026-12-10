@@ -23676,7 +23676,7 @@
 "Cslib.Crypto.Identification.SigmaProtocol.winProb_cheatGame_le": "ae3bb62e4488e534",
 "Cslib.Crypto.Identification.SigmaProtocol.winProb_seqCheatGame_le": "0253f9f179796ade",
 "Cslib.Crypto.Identification.SigmaProtocol.winProb_simulatorK": "18e757bfcf7e6b8a",
-"Cslib.Crypto.Interaction.IsSystem": "e7ee601ddc6afd6b",
+"Cslib.Crypto.Interaction.IsSystem": "655ea21f2c728404",
 "Cslib.Crypto.Interaction.IsSystem.toArgument": "03d96c925001f413",
 "Cslib.Crypto.Interaction.Soundness": "97862e962b552329",
 "Cslib.Crypto.Interaction.Strategy": "9e5357c50cd5ad82",

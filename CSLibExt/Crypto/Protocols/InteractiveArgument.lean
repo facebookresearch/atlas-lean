@@ -166,7 +166,8 @@ every wrong-claim input for every deterministic strategy. An argument tests only
 claim and reply both have uniform polynomial-time Turing implementations; for each such strategy it
 requires the bound on all wrong-claim inputs at or above a length threshold that may depend on the
 strategy. Thaler's Definition 3.2 prints no threshold. Without one the condition is equivalent to
-statistical soundness, since an efficient strategy can carry a reply table for any single input. -/
+statistical soundness, since an efficient strategy can carry a reply table for any single input
+(not proved here). -/
 def IsSystem [Finite R] (kind : Soundness) (V : Verifier) (P : Strategy R)
     (f : List Bool → R) (δc δs : ℝ) : Prop :=
   δc ∈ Set.Icc 0 1 ∧ δs ∈ Set.Icc 0 1 ∧
