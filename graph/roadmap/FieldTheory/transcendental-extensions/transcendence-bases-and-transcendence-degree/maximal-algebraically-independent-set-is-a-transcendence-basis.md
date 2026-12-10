@@ -4,14 +4,9 @@ Let $\Omega$ be a field containing a field $F$, and let $A \subseteq \Omega$ be 
 maximal with this property: no subset of $\Omega$ that strictly contains $A$ is algebraically independent over $F$.
 Then $A$ is a transcendence basis for $\Omega$ over $F$.
 
-## Depends on
+## Remarks
 
-- [Algebraically independent family](algebraically-independent-family.md)
-- [Transcendence basis](transcendence-basis.md)
-
-## Proof depends on
-
-- [An element that makes an independent set dependent is algebraic over it](element-making-an-independent-set-dependent-is-algebraic.md)
+For a subset of a commutative algebra over a commutative ring, [isTranscendenceBasis_iff_maximal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/Defs.lean#L176 "isTranscendenceBasis_iff_maximal") states that the family indexed by that subset is a transcendence basis exactly when the subset is maximal among the algebraically independent subsets.
 
 ## Sources
 

@@ -2,11 +2,6 @@
 
 For a field extension $K/k$, choose a transcendence basis indexed by $I$. Its index cardinal $|I|$ is called the *transcendence degree*, denoted $\operatorname{trdeg}_k(K)$.
 
-## Depends on
-
-- [Transcendence basis](transcendence-basis.md)
-- [Transcendence bases exist and any two have the same cardinality](transcendence-bases-exist-and-have-the-same-cardinality.md)
-
 ## Remarks
 
 - Mathlib's [`Algebra.trdeg`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/Basic.lean#L44 "Algebra.trdeg")
