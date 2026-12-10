@@ -1,28 +1,15 @@
 # Q-function Bellman optimality operator
 
-The Bellman optimality operator on Q-functions is defined by replacing the policy average of the next action with a maximum: $(TQ)(x,a) = r(x,a) + \gamma \sum_{x'} P(x' \mid x,a) \max_{a'} Q(x',a')$.
+Let $M$ be a Markov decision process with a finite set of states $S$, a finite nonempty set of actions $A$, and rewards $r(s, a)$ and transition values $p(s, a, s')$ in a linearly ordered field $K$, and let $\gamma \in K$. The Q-form Bellman optimality operator $T$ sends an action-value estimate $Q : S \times A \to K$ to
 
-Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$, real rewards $r(x,a)$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. For a Q-function $Q : X \times A \to \mathbb{R}$ define
+$$(TQ)(s, a) = r(s, a) + \gamma \sum_{s' \in S} p(s, a, s') \max_{b \in A} Q(s', b);$$
 
-$$(TQ)(x,a) = r(x,a) + \gamma \sum_{x' \in X} P(x' \mid x,a) \max_{a' \in A} Q(x',a') .$$
+the maximum exists because $A$ is finite and nonempty.
 
-The maximum exists because $A$ is finite and nonempty. Since a policy average of $Q(x', \cdot)$ never exceeds its maximum, $T^\pi Q \le TQ$ for every stochastic policy $\pi$, with equality when every $\pi(\cdot \mid x')$ is supported on the maximizing actions of $Q(x', \cdot)$; in this sense $TQ = r + \gamma \max_\pi P^\pi Q$, the maximum being taken at every pair and attained.
+## Remarks
 
-## Depends on
-
-- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
-- [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
-
-## Proof depends on
-
-- [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
-- [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
-
-## Expansion
-
-A definition. The comparison with $T^\pi$: $(\mathbb{E}_\pi Q)(x') = \sum_{a'} \pi(a' \mid x') Q(x',a') \le \max_{a'} Q(x',a')$, with equality exactly when $\pi(\cdot \mid x')$ charges only maximizers; multiply by $\gamma P(x' \mid x,a) \ge 0$ and sum.
+The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare, Section 1 (p. 2): "$\mathcal X$ is a finite state space, $\mathcal A$ the action space, $\gamma \in [0, 1)$ the discount factor, $P$ the transition function mapping state-action pairs $(x, a) \in \mathcal X \times \mathcal A$ to distributions over $\mathcal X$, and $r : \mathcal X \times \mathcal A \to [-R_{\mathrm{MAX}}, R_{\mathrm{MAX}}]$ is the reward function. For notational simplicity we will consider a finite action space" and "The Bellman optimality operator introduces a maximization over the set of policies: $\mathcal T Q := r + \gamma \max_\pi P^\pi Q$. (2)"; that form, with the maximum taken at every pair, is on [The Bellman optimality operator dominates the Bellman operators of policies](../q-bellman-eq-max-stoch-qbellman.md). It goes on: "Its fixed point is $Q^*$, the unique optimal value function (Puterman, 1994)." The source states this without proof, citing Puterman (1994).
 
 ## Sources
 
-- R. Munos, T. Stepleton, A. Harutyunyan, M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 1, equation (2).
+- R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 1, equation (2) (p. 2).
