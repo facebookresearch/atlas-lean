@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/WolstenholmeBinomialCongruence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "24a5958b43e2b3ccbe4d010e3aad38c45225fcdf5592d6abec9bd03a9906cf6c", "rationale": "Moved the general congruence from WantedExt/NumberTheory/WolstenholmeBinomialExtensionWanted.lean when it was proved, preserving the name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/WolstenholmeBinomialExtensionWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved and proved Proposition 3 of Kehila, INTEGERS 26 (2026), Article A32, preserving its declaration name, statement and docstring. Also: Prove and move the integer specialization of Proposition 2, reusing the low-order Vandermonde computations in the fourth-power proof. Also: Use Mathlib snake case for the private lemma computing the first three scaled binomial rows."}
-  ]
-}

@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.RingTheory.PowerSeries.Inverse
+public import MathlibExt.Combinatorics.Enumerative.CatalanCapacityRecurrence
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
 public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
@@ -21,6 +22,8 @@ public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothWordCount
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothCapacityZero
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaGenFun
+public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacityCatalanMaxEndCapacityDistGenFun
+public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacityRestrictedSmoothWordsZeroCapacityCount
 
 namespace MetaMathlibExt
 
@@ -79,97 +82,6 @@ public theorem card_catalanWords_four_smoothWords_four :
     (catalanWords 4).card = 14 ∧ (smoothWords 4).card = 13 ∧
       (restrictedSmoothWords 4).card = 7 := by
   decide
-
-/-- **Dilating and inverting a power series.** For a natural number $j$ and a power series
-$f(x; q) = \sum_{n \ge 0} f_n(q) x^n$ in $x$ over $\mathbb{Z}[q]$, the power series
-$f(q^j x; 1/q)$ in $x$ over the Laurent polynomial ring $\mathbb{Z}[q, q^{-1}]$ is
-$\sum_{n \ge 0} q^{jn} f_n(q^{-1}) x^n$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 4. -/
-public noncomputable def dilateInvertSeries (j : ℕ) (f : PowerSeries ℤ[X]) :
-    PowerSeries (LaurentPolynomial ℤ) :=
-  PowerSeries.mk fun n => T ((j * n : ℕ) : ℤ) * invert (toLaurent (PowerSeries.coeff n f))
-
-/-- **Dilating and inverting a power series preserves constant term one.** For every natural
-number $j$ and every power series $f(x; q)$ in $x$ over $\mathbb{Z}[q]$ with constant term $1$,
-the power series $f(q^j x; 1/q)$ in $x$ over $\mathbb{Z}[q, q^{-1}]$ also has constant term $1$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 4. -/
-public theorem constantCoeff_dilateInvertSeries (j : ℕ) (f : PowerSeries ℤ[X])
-    (h : PowerSeries.constantCoeff f = 1) :
-    PowerSeries.constantCoeff (dilateInvertSeries j f) = 1 := by
-  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, dilateInvertSeries, PowerSeries.coeff_mk,
-    PowerSeries.coeff_zero_eq_constantCoeff_apply, h]
-  simp
-
-/-- **Generating function for the capacity of Catalan words ending in their largest letter.** For
-natural numbers $n$ and $i$, let $b(n, i; q)$ be the capacity distribution of the Catalan words of
-length $n$ that end in $i$ and have all letters at most $i$, viewed in $\mathbb{Z}[q, q^{-1}]$.
-Let the formal power series $d_k(x; q)$ in $x$ over $\mathbb{Z}[q]$ be defined by $d_0 = 1$,
-$d_1 = 1 - xq$, $d_2 = 1 - xq - xq^2$ and $d_k = (1 - xq^k)\, d_{k-1} - x^2 q^{2k-1} d_{k-3}$ for
-$k \ge 3$. For a natural number $j$ and a power series $f(x; q)$ over $\mathbb{Z}[q]$ write
-$f(q^j x; 1/q)$ for the series over $\mathbb{Z}[q, q^{-1}]$ whose coefficient of $x^n$ is
-$q^{jn}$ times the coefficient of $x^n$ in $f$ with $q$ replaced by $q^{-1}$. For every natural
-number $i \ge 1$, in formal power series in $x$ over $\mathbb{Z}[q, q^{-1}]$,
-$$\sum_{n \ge 0} b(n, i; q)\, x^n = x^i \prod_{j=1}^{i} \Bigl(1 - x -
-\frac{x}{d_{j-1}(q^j x; 1/q)} \sum_{m=1}^{j-1} x^{j-m} q^{j(j-m) + \binom{m}{2} - \binom{j}{2}}
-d_{m-1}(q^j x; 1/q)\Bigr)^{-1}.$$
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 4 (`integers-2025-A5-lem-4`). -/
-public theorem_wanted catalanMaxEndCapacityDist_genFun (i : ℕ) (hi : 1 ≤ i) :
-    PowerSeries.mk (fun n => toLaurent (catalanMaxEndCapacityDist n i)) =
-      PowerSeries.X ^ i * ∏ j ∈ Finset.Icc 1 i,
-        PowerSeries.invOfUnit (1 - PowerSeries.X -
-          PowerSeries.X *
-            PowerSeries.invOfUnit (dilateInvertSeries j (catalanGrowthDen (j - 1))) 1 *
-            ∑ m ∈ Finset.Icc 1 (j - 1),
-              PowerSeries.C (T (((j * (j - m) + m.choose 2 : ℕ) : ℤ) - (j.choose 2 : ℕ))) *
-                PowerSeries.X ^ (j - m) * dilateInvertSeries j (catalanGrowthDen (m - 1))) 1
-
-/-- **Recurrence for the capacity distribution on Catalan words.** Write $a(n, i)$ for the
-capacity distribution of the Catalan words of length $n$ ending in $i$, $b(n, i)$ for that of
-those Catalan words of length $n$ ending in $i$ whose largest letter is $i$, and $c(m, j)$ for the
-area distribution of the set $\mathcal{C}_{m,j}$ of words of length $m$ over $\{1, \dots, j\}$
-ending in $j$ in which each letter is at most one more than the letter before it. For
-$1 < i < n$, in the Laurent polynomial ring $\mathbb{Z}[q, q^{-1}]$,
-$$
-a(n,i) = b(n-1,i-1) + \sum_{j=i}^{n-1} a(n-1,j) +
-\sum_{m=1}^{n-i-1} \sum_{j=i}^{n-m-1} q^{mi} \, a(n-m-1,j) \, c(m,i-1;1/q),
-$$
-where $c(m, i-1; 1/q)$ is the image of $c(m, i-1)$ under $q \mapsto q^{-1}$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 2 (`integers-2025-A5-lem-2`). -/
-public theorem_wanted catalanCapacityDist_recurrence (n i : ℕ) (hi : 1 < i) (hin : i < n) :
-    toLaurent (catalanCapacityDist n i) =
-      toLaurent (catalanMaxEndCapacityDist (n - 1) (i - 1)) +
-        ∑ j ∈ Finset.Icc i (n - 1), toLaurent (catalanCapacityDist (n - 1) j) +
-        ∑ m ∈ Finset.Icc 1 (n - i - 1), ∑ j ∈ Finset.Icc i (n - m - 1),
-          T ((m * i : ℕ) : ℤ) * toLaurent (catalanCapacityDist (n - m - 1) j) *
-            invert (toLaurent (areaDist (catalanGrowthWords m (i - 1))))
-
-/-- **Recurrence for the capacity of Catalan words ending in their largest letter.** For natural
-numbers $n$ and $i$, let $b(n, i; q)$ be the capacity distribution of the Catalan words of length
-$n$ that end in $i$ and have all letters at most $i$. For natural numbers $m$ and $k$, let
-$c(m, k; q) \in \mathbb{Z}[q]$ be the area distribution of the words of length $m$ with letters
-in $\{1, \dots, k\}$, each letter at most one more than the letter before it, and last letter
-$k$, and let $c(m, k; 1/q)$ be its image under $q \mapsto q^{-1}$. For all natural numbers $n$
-and $i$ with $1 < i < n$, in $\mathbb{Z}[q, q^{-1}]$,
-$$b(n, i; q) = b(n-1, i; q) + b(n-1, i-1; q) +
-\sum_{m=1}^{n-i-1} q^{mi}\, b(n-m-1, i; q)\, c(m, i-1; 1/q).$$
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 2 (`integers-2025-A5-lem-2`). -/
-public theorem_wanted catalanMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 < i) (hin : i < n) :
-    toLaurent (catalanMaxEndCapacityDist n i) =
-      toLaurent (catalanMaxEndCapacityDist (n - 1) i) +
-        toLaurent (catalanMaxEndCapacityDist (n - 1) (i - 1)) +
-        ∑ m ∈ Finset.Icc 1 (n - i - 1),
-          T ((m * i : ℕ) : ℤ) * toLaurent (catalanMaxEndCapacityDist (n - m - 1) i) *
-            invert (toLaurent (areaDist (catalanGrowthWords m (i - 1))))
 
 /-- **Subleading coefficient of the capacity distribution of Catalan words.** For every $n \ge 4$,
 let $\mathcal{A}_n$ be the set of Catalan words of length $n$, let $\alpha$ be the degree of its
@@ -317,22 +229,6 @@ to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 5 (`integers-2025-A5-thm-5
 public theorem_wanted smoothWords_capacity_natDegree (m p : ℕ) (hm : 1 ≤ m) (hp : p ≤ 3) :
     (capacityDist (smoothWords (4 * m + p))).natDegree = m * (2 * m + p - 1)
 
-/-- **Number of smooth words of capacity zero.** Let $r(n, i; q)$ be the capacity distribution of
-the smooth words of length $n$ ending in $i$ and $r(n; q)$ that of all smooth words of length $n$,
-so that $r(n, i; 0)$ and $r(n; 0)$ count the smooth words of capacity $0$. Then $r(1, 1; 0) = 1$
-and $r(n, 1; 0) = 2^{n-2}$ for every $n \ge 2$; moreover $r(1; 0) = 1$, $r(2; 0) = 2$ and
-$r(n; 0) = (n + 2) \cdot 2^{n-3}$ for every $n \ge 3$ (Mansour and Shattuck's Theorem 6, totals).
-
-The paper states the formula for $r(n; 0)$ for $n \ge 2$; at $n = 2$ it reads $4 \cdot 2^{-1} = 2$,
-so that case is stated separately.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 6 (`integers-2025-A5-thm-6`). -/
-public theorem_wanted smoothWords_zero_capacity_count (n : ℕ) (hn : 2 ≤ n) :
-    (smoothCapacityDist n 1).eval 0 = 2 ^ (n - 2) ∧ (smoothCapacityDist 1 1).eval 0 = 1 ∧
-      (3 ≤ n → (capacityDist (smoothWords n)).eval 0 = (n + 2) * 2 ^ (n - 3)) ∧
-        (capacityDist (smoothWords 2)).eval 0 = 2 ∧ (capacityDist (smoothWords 1)).eval 0 = 1
-
 /-- **Maximum capacity of restricted smooth words.** Let $m \ge 0$ and $0 \le p \le 7$ with
 $n = 8m + p \ge 1$. The degree of the capacity distribution of the restricted smooth words of
 length $n$, that is, the largest capacity of a restricted smooth word of length $n$, equals
@@ -363,23 +259,6 @@ public theorem_wanted restrictedSmoothWords_capacity_leadingCoeff (m p : ℕ) (h
       if m = 0 then ([0, 1, 1, 3, 1, 5, 2, 1].getD p 0 : ℤ)
       else if p = 0 ∨ p = 3 then (m : ℤ) + 1 else if p = 5 then (m : ℤ) + 3
       else if p = 6 then (m : ℤ) + 2 else 1
-
-/-- **Zero-capacity restricted smooth words.** For $n \ge 1$ and a letter $i$, let $r^{\ast}(n, i)$
-be the number of restricted smooth words of length $n$ ending in $i$ that have capacity $0$, and
-let $r^{\ast}(n)$ be the number of restricted smooth words of length $n$ with capacity $0$; these
-are the values at $q = 0$ of the corresponding capacity distributions. Then $r^{\ast}(n, 1) = 1$
-for $n \in \{1, 3\}$, $r^{\ast}(2, 1) = 0$ and $r^{\ast}(n, 1) = 2^{n-4}$ for $n \ge 4$;
-$r^{\ast}(2, 2) = 1$ and $r^{\ast}(n, 2) = 2^{n-3}$ for $n \ge 3$; and $r^{\ast}(n) = 1$ for
-$n \le 2$, $r^{\ast}(3) = 3$ and $r^{\ast}(n) = (n + 2)\, 2^{n-4}$ for $n \ge 4$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 10 (`integers-2025-A5-thm-10`). -/
-public theorem_wanted restrictedSmoothWords_zero_capacity_count (n : ℕ) (hn : 1 ≤ n) :
-    (restrictedSmoothCapacityDist n 1).eval 0 =
-        (if n = 1 ∨ n = 3 then 1 else if n = 2 then 0 else 2 ^ (n - 4)) ∧
-      (2 ≤ n → (restrictedSmoothCapacityDist n 2).eval 0 = if n = 2 then 1 else 2 ^ (n - 3)) ∧
-        (capacityDist (restrictedSmoothWords n)).eval 0 =
-          if n ≤ 2 then 1 else if n = 3 then 3 else (n + 2) * 2 ^ (n - 4)
 
 
 end

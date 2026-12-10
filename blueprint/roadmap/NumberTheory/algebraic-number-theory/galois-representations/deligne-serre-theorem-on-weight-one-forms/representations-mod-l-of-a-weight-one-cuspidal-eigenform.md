@@ -15,7 +15,7 @@ unramified outside $N\ell$, such that
 $$\det(1 - F_{\rho_\ell,p} T) \equiv 1 - a_p T + \varepsilon(p) T^2 \pmod{\lambda_\ell} \qquad \text{for every prime } p \nmid N\ell,$$
 
 with unramified and $F_{\rho_\ell,p}$ as on
-[Semisimple Galois representations with the same Frobenius polynomials](semisimple-galois-representations-with-equal-frobenius-polynomials.md).
+[Semisimple Galois representations with the same Frobenius polynomials](image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md).
 
 This is §8.2 of Deligne–Serre, who deduce it from Théorème 6.7. In detail: by parts 1 and 2 of the
 [integral lattice of cusp forms](analytic-input-steps/proof-of-the-integral-lattice-of-cusp-forms/integral-lattice-of-cusp-forms-and-algebraicity-of-hecke-eigenvalues.md), the cusp forms
@@ -24,7 +24,7 @@ the solutions of linear conditions with coefficients in $K$ on the space of form
 to $\mathbb{C}$; as $f \ne 0$ is one of them, there is such a nonzero form $f'$ with coefficients in $K$, and after
 multiplying by an element of $K$, $f'$ is $\lambda_\ell$-integral with $f' \not\equiv 0$ (mod $\lambda_\ell$). Then $f'$ is an
 eigenvector of the $T_p$ modulo $\lambda_\ell$ with eigenvalues the reductions of the $a_p$, which lie in $\mathbb{F}_\ell$, and
-[the representations modulo λ](representations-mod-lambda-of-eigenforms-mod-lambda.md), with $k = 1$, give
+[the representations modulo λ](proof-of-the-representations-mod-lambda/representations-mod-lambda-of-eigenforms-mod-lambda.md), with $k = 1$, give
 $\rho_\ell$ with values in $\mathrm{GL}_2(k_{f'}) \subseteq \mathrm{GL}_2(\mathbb{F}_\ell)$, trace $a_p$ and determinant $\varepsilon(p)$ modulo
 $\lambda_\ell$ at $F_{\rho_\ell,p}$, which is the congruence above.
 
@@ -32,12 +32,12 @@ $\lambda_\ell$ at $F_{\rho_\ell,p}$, which is the congruence above.
 
 - [Modular forms of type (k, ε) on Γ₀(N)](modular-forms-of-type-k-epsilon.md), for cusp forms of type $(1, \varepsilon)$ and the operators $T_p$
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../../number-fields-embeddings/ring-of-integers.md), for the ring of integers $\mathcal{O}_K$
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
 
 ## Proof depends on
 
 - [Integral lattice of cusp forms on Γ₁(N) and algebraicity of their Hecke eigenvalues](analytic-input-steps/proof-of-the-integral-lattice-of-cusp-forms/integral-lattice-of-cusp-forms-and-algebraicity-of-hecke-eigenvalues.md), for the field $K$ and for an eigenform with coefficients in $K$
-- [Representations modulo λ attached to eigenforms modulo λ](representations-mod-lambda-of-eigenforms-mod-lambda.md), applied in weight $1$ at the place $\lambda_\ell$
+- [Representations modulo λ attached to eigenforms modulo λ](proof-of-the-representations-mod-lambda/representations-mod-lambda-of-eigenforms-mod-lambda.md), applied in weight $1$ at the place $\lambda_\ell$
 
 ## Sources
 

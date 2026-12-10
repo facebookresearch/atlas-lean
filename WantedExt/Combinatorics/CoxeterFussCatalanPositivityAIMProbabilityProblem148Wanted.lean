@@ -27,7 +27,8 @@ namespace MathlibExt.Combinatorics.CoxeterFussCatalanPositivityAIMProbabilityPro
 /-!
 Source: AIM workshop Braid groups, clusters and free probability (January 2005), outline by D.
 Armstrong, Problem 2.1 (C. Athanasiadis), https://aimath.org/WWN/braidgroups/braidgroups.pdf.
-UnsolvedMath record UM-20002706 (`AIM-PROBABILITY-0148`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-20002706 (`AIM-PROBABILITY-0148`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A finite Coxeter group is a product of irreducible ones, and `h` is the Coxeter number of an
 irreducible group, so the statement is made for the irreducible types `A_n` (`n ≥ 1`), `B_n` (`n ≥
