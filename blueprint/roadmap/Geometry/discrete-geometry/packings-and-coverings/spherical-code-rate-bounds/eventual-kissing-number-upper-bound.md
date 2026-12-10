@@ -9,7 +9,7 @@ In every sufficiently large integer dimension $n$, the kissing number $M(n,1/2)$
 
 ## Proof depends on
 
-- [Spherical code rate bounded by the localized hierarchy](localized-spherical-code-rate-upper-bound.md)
+- [Spherical code rate bounded by the localized hierarchy, as a statement](localized-spherical-code-rate-upper-bound.md)
 
 ## Expansion
 
