@@ -86,8 +86,8 @@ open scoped ENNReal Topology
 
 variable {α : Type*} [MeasurableSpace α]
 
-/-- **Non-crossover rate.** For a measure `μ` on a measurable space `α` and a set `E ⊆ α`,
-`ncoRate μ E = μ(E)`, as a real number.
+/-- **Non-crossover rate.** For a measure $\mu$ and a set $E$, this is the real value of
+$\mu(E)$ when that mass is finite, and zero when it is infinite.
 
 Source: introduced here, for the non-crossover rate `R` of A. L. Williams, G. Genovese, T. Dyer et
 al., *Non-crossover gene conversions show strong GC bias and unexpected clustering in humans*,
@@ -169,7 +169,8 @@ theorem ncoRate_prod_eq_integral_card [NeZero G] (P : Measure Ω) [IsProbability
 
 /-- **The non-crossover rate is `N l / G`.** For a genome `Fin G` with `G > 0` and a probability
 law `P` on meioses, suppose every meiosis `ω` has `N` pairwise disjoint tracts `T ω i`, of total
-length `N l` (mean length `l`), whose union is the set `C ω` of converted base pairs, with
+length $N l$ (so $l$ is the mean tract length if $N > 0$; when $N = 0$ this condition does not
+constrain $l$), whose union is the set `C ω` of converted base pairs, with
 `{ω | s ∈ C ω}` measurable for every `s`. Under the uniform law on base pairs, independent of the
 meiosis,
 
@@ -213,10 +214,10 @@ integral `ncoRate μ E`:
 `∫ naiveEstimate #{i | x i ∈ E} m d(μ^m)(x) = ncoRate μ E`.
 
 Source: A. L. Williams, G. Genovese, T. Dyer et al., eLife 4 (2015) e04637 (Results, "Rate of NCO
-events and their location in the two sexes": assuming the informative sites unbiased with respect
-to the recombination rate, the rate is the number of converted sites over the number of
-informative sites); derived here from the unbiasedness of the plain mean
-(`Stratification.integral_plainMean`) for the indicator of `E`. -/
+events and their location in the two sexes"), which uses the observed fraction of converted sites
+among the informative sites as an estimate of the rate, assuming the informative sites unbiased
+with respect to recombination rate; derived here: the equality in expectation under independent
+draws, by the sample-mean identity applied to the indicator of $E$. -/
 theorem integral_naiveEstimate {E : Set α} (hE : MeasurableSet E) [DecidablePred (· ∈ E)]
     {m : ℕ} (hm : 0 < m) :
     ∫ x, naiveEstimate (univ.filter fun i => x i ∈ E).card m ∂(Measure.pi fun _ : Fin m => μ) =
@@ -318,7 +319,9 @@ be the number of draws in `E`. The naive estimate from all draws, `n / ∑_b m b
 
 `∫ naiveEstimate n (∑_b m b) d(S.sampleLaw m) = ∑_b (m b / ∑_b' m b') (μ[|S.cell b]).real E`,
 
-the mean of the rates `(μ[|S.cell b]).real E` of the bins weighted by their shares of the draws.
+For a positive total number of draws, the weights are the fractions of all draws contributed by
+the respective bins. If all counts are zero, the pooled estimate and every weight are zero by the
+real-division convention.
 
 Source: A. L. Williams, G. Genovese, T. Dyer et al., eLife 4 (2015) e04637 (Results, "Rate of NCO
 events and their location in the two sexes": the array data are enriched for regions of high

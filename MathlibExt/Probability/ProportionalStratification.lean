@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.HasLaw
 public import MathlibExt.Probability.MonteCarloRate
+import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
 # Proportional stratification
@@ -284,33 +285,26 @@ instance isProbabilityMeasure_sampleLaw (k : J → ℕ) : IsProbabilityMeasure (
   infer_instance
 
 omit [IsProbabilityMeasure μ] in
-/-- **Integrability under the conditional laws.** If a real function `f` is integrable under `μ`,
-it is integrable under the conditional law `μ[|S.cell j]` of every cell `j`.
+/-- **Integrability on a stratum.** Let $C$ be a cell of a finite measurable stratification of a
+measure $\mu$, with $\mu(C) \ne 0$. A real function integrable under $\mu$ is integrable under the
+scaled restriction $\mu(C)^{-1}\,\mu|_C$. When the cell has infinite mass, this scaled restriction
+is the zero measure.
 
-Source: derived here: `μ[|S.cell j]` is the restriction of `μ` to the cell scaled by
-`(μ (S.cell j))⁻¹`, which is finite as the cell has positive mass. -/
+Source: derived here, by restricting the integrable function to the cell and scaling the measure
+by the finite scalar $\mu(C)^{-1}$. -/
 theorem integrable_cond {f : α → ℝ} (hf : Integrable f μ) (j : J) : Integrable f μ[|S.cell j] :=
   hf.restrict.smul_measure (ENNReal.inv_ne_top.mpr (S.mass_ne_zero j))
 
-/-- **A draw has the conditional law of its cell.** If a real function `f` is integrable under
-`μ`, then for every array of counts `k` and every draw `t = (j, i)`,
-
-`∫ f (x t) d(S.sampleLaw k)(x) = ∫ f dμ[|S.cell j]`.
-
-Source: derived here from `measurePreserving_draw`. -/
+-- A local convenience: the draw `t = (j, i)` has mean `∫ f dμ[|S.cell j]` under `S.sampleLaw k`,
+-- which is Mathlib's `integral_comp_eval` for the product of the conditional laws.
 theorem integral_draw {f : α → ℝ} (hf : Integrable f μ) (k : J → ℕ) (t : Σ j, Fin (k j)) :
     ∫ x, f (x t) ∂(S.sampleLaw k) = (μ[|S.cell t.1])[f] := by
-  have hmp := S.measurePreserving_draw k t
-  have h := integral_map (μ := S.sampleLaw k) (measurable_pi_apply t).aemeasurable (f := f)
-    (by rw [hmp.map_eq]; exact (S.integrable_cond hf t.1).aestronglyMeasurable)
-  rw [hmp.map_eq] at h
-  exact h.symm
+  have (t : Σ j, Fin (k j)) : IsProbabilityMeasure μ[|S.cell t.1] :=
+    cond_isProbabilityMeasure (S.mass_ne_zero _)
+  exact integral_comp_eval (S.integrable_cond hf t.1).aestronglyMeasurable
 
-/-- **A draw is square-integrable.** If a real function `f` is square-integrable under `μ`, then
-for every array of counts `k` and every draw `t`, `x ↦ f (x t)` is square-integrable under
-`S.sampleLaw k`.
-
-Source: derived here from `memLp_cond` and `measurePreserving_draw`. -/
+-- A local convenience: a draw of a square-integrable `f` is square-integrable under
+-- `S.sampleLaw k`, by `memLp_cond` and `measurePreserving_draw`.
 theorem memLp_draw {f : α → ℝ} (hf : MemLp f 2 μ) (k : J → ℕ) (t : Σ j, Fin (k j)) :
     MemLp (fun x ↦ f (x t)) 2 (S.sampleLaw k) :=
   (S.memLp_cond hf t.1).comp_measurePreserving (S.measurePreserving_draw k t)
@@ -321,10 +315,9 @@ every count `k j` is positive, the stratified estimator has mean `∫ f dμ` und
 `∫ S.estimator f k d(S.sampleLaw k) = ∫ f dμ`.
 
 Source: A. B. Owen, *Monte Carlo theory, methods and examples* (2013), Section 8.4, equations
-(8.6) and (8.7) ("stratified sampling is unbiased"), stated there for a density on a domain, strata
-of positive probability and `n_j > 0` independent draws from the conditional density of each
-stratum; derived here for a probability measure `μ` and an integrable `f`, from
-`integral_eq_sum_cond`. -/
+(8.6) and (8.7), stated there for a density on a domain, strata of positive probability and
+`n_j > 0` independent draws from the conditional density of each stratum; derived here for a
+probability measure `μ` and an integrable `f`, from `integral_eq_sum_cond`. -/
 theorem integral_estimator {f : α → ℝ} (hf : Integrable f μ) {k : J → ℕ} (hk : ∀ j, 0 < k j) :
     ∫ x, S.estimator f k x ∂(S.sampleLaw k) = μ[f] := by
   have hint (t : Σ j, Fin (k j)) : Integrable (fun x ↦ f (x t)) (S.sampleLaw k) :=
@@ -339,29 +332,16 @@ theorem integral_estimator {f : α → ℝ} (hf : Integrable f μ) {k : J → �
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp [(Nat.cast_pos.2 (hk j)).ne']
 
-/-- **The plain mean is unbiased.** If a real function `f` is integrable under `μ` and `n > 0`, the
-mean of `f` over `n` independent draws from `μ` has mean `∫ f dμ`:
-
-`∫ plainMean f n d(μ^n) = ∫ f dμ`.
-
-Source: A. B. Owen, *Monte Carlo theory, methods and examples* (2013), Section 2.1, equations
-(2.1) and (2.4) ("simple Monte Carlo is unbiased"), stated there for independent identically
-distributed draws of a random variable with finite variance; derived here for an integrable `f`. -/
+-- A specialisation for callers: the plain mean of `n > 0` independent draws from `μ` has mean
+-- `∫ f dμ`. This is main's `integral_sample_mean` for the coordinates `x ↦ f (x i)` of the product
+-- of `n` copies of `μ`, with Mathlib's `integrable_comp_eval` and `integral_comp_eval`.
 theorem integral_plainMean {f : α → ℝ} (hf : Integrable f μ) {n : ℕ} (hn : 0 < n) :
     ∫ x, plainMean f n x ∂(Measure.pi fun _ : Fin n ↦ μ) = μ[f] := by
-  have hmp (i : Fin n) := measurePreserving_eval (fun _ : Fin n ↦ μ) i
-  have hdraw (i : Fin n) : ∫ x, f (x i) ∂(Measure.pi fun _ : Fin n ↦ μ) = μ[f] := by
-    have h := integral_map (μ := Measure.pi fun _ : Fin n ↦ μ) (measurable_pi_apply i).aemeasurable
-      (f := f) (by rw [(hmp i).map_eq]; exact hf.aestronglyMeasurable)
-    rw [(hmp i).map_eq] at h
-    exact h.symm
-  have hint (i : Fin n) : Integrable (fun x : Fin n → α ↦ f (x i))
-      (Measure.pi fun _ : Fin n ↦ μ) := (hmp i).integrable_comp_of_integrable hf
-  simp only [plainMean]
-  rw [integral_div, integral_finsetSum _ fun i _ ↦ hint i]
-  simp_rw [hdraw]
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  field_simp [(Nat.cast_pos.2 hn).ne']
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have h := integral_sample_mean (μ := Measure.pi fun _ : Fin n ↦ μ)
+    (X := fun i (x : Fin n → α) ↦ f (x i)) (mu := μ[f])
+    (fun _ ↦ integrable_comp_eval hf) (fun _ ↦ integral_comp_eval hf.aestronglyMeasurable)
+  simpa only [plainMean, Fintype.card_fin] using h
 
 end Stratification
 end MathlibExt.Probability
