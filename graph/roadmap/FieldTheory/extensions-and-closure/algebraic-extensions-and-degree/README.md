@@ -8,12 +8,13 @@ extensions relate, and a bound on the degree of a splitting field. The tower law
 ## Characteristic
 
 - [Every field has a smallest subfield, a copy of the rationals or of a prime field](smallest-subfield-of-a-field.md)
-- [Characteristic and prime subfield of a field](characteristic-and-prime-subfield.md)
+- [Characteristic of a field](characteristic-and-prime-subfield.md)
 
 ## Degree and algebraic elements
 
 - [Degree of a field extension](degree-of-a-field-extension.md)
-- [Algebraic element and algebraic extension](algebraic-element-and-algebraic-extension.md)
+- [Algebraic element](algebraic-element-and-algebraic-extension.md)
+- [Algebraic extension of fields](algebraic-extension.md)
 - [Minimal polynomial of an algebraic element](minimal-polynomial.md)
 
 ## Simple algebraic extensions

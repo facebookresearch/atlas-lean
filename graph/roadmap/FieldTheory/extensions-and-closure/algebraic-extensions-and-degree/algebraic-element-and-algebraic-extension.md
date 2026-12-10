@@ -1,13 +1,10 @@
-# Algebraic element and algebraic extension
+# Algebraic element
 
-Let $E$ be a field extension of a field $F$. An element $\alpha \in E$ is *algebraic* over $F$ if $g(\alpha) = 0$ for
-some nonzero polynomial $g \in F[X]$, and *transcendental* over $F$ otherwise. The extension is *algebraic*, and $E$ is
-said to be algebraic over $F$, if every element of $E$ is algebraic over $F$; otherwise, that is, if some element of
-$E$ is transcendental over $F$, the extension is *transcendental*.
+Let $E$ be a field extension of a field $F$. An element $\alpha \in E$ is *algebraic* over $F$ if $g(\alpha) = 0$ for some nonzero polynomial $g \in F[X]$.
 
 ## Remarks
 
-The credited Mathlib declaration defines algebraic elements in the generality of an algebra $A$ over a commutative ring $R$: $x \in A$ is algebraic over $R$ if $p(x) = 0$ for some nonzero $p \in R[X]$. Mathlib defines transcendental elements and algebraic extensions from it.
+The credited Mathlib declaration defines algebraic elements in the generality of an algebra $A$ over a commutative ring $R$: $x \in A$ is algebraic over $R$ if $p(x) = 0$ for some nonzero $p \in R[X]$. Mathlib calls an element that is not algebraic transcendental ([`Transcendental`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Algebraic/Defs.lean#L49 "Transcendental")); algebraic extensions are on [Algebraic extension of fields](algebraic-extension.md).
 
 ## Sources
 
