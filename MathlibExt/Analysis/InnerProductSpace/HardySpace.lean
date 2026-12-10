@@ -141,25 +141,25 @@ theorem norm_szegoKernel (z : ℂ) (hz : ‖z‖ < 1) :
 noncomputable def hardyEval (z : ℂ) (hz : ‖z‖ < 1) (a : ℓ²(ℕ, ℂ)) : ℂ :=
   ⟪szegoKernel z hz, a⟫
 
+/-- For `z : ℂ` with `‖z‖ < 1`, the inner product of the `n`-th Szegő kernel
+coefficient with `c : ℂ` is `c * zⁿ`. -/
+private theorem inner_szegoKernel_apply (z : ℂ) (hz : ‖z‖ < 1) (n : ℕ) (c : ℂ) :
+    ⟪szegoKernel z hz n, c⟫ = c * z ^ n := by
+  rw [szegoKernel_apply, RCLike.inner_apply, map_pow, RCLike.conj_conj]
+
 /-- Point evaluation is the Taylor series `∑' n, a n * zⁿ`. -/
 theorem hardyEval_eq_tsum (z : ℂ) (hz : ‖z‖ < 1) (a : ℓ²(ℕ, ℂ)) :
     hardyEval z hz a = ∑' n, a n * z ^ n := by
   unfold hardyEval
   rw [lp.inner_eq_tsum]
-  apply tsum_congr
-  intro n
-  rw [szegoKernel_apply, RCLike.inner_apply', map_pow, RCLike.conj_conj,
-    mul_comm (z ^ n) (a n)]
+  exact tsum_congr fun n => inner_szegoKernel_apply z hz n (a n)
 
 /-- The Taylor series of an `H²` function converges absolutely at every
 point of the disc. -/
 theorem summable_hardyEval_terms (z : ℂ) (hz : ‖z‖ < 1) (a : ℓ²(ℕ, ℂ)) :
     Summable (fun n => a n * z ^ n) := by
   have hs := (lp.hasSum_inner (𝕜 := ℂ) (szegoKernel z hz) a).summable
-  apply hs.congr
-  intro n
-  rw [szegoKernel_apply, RCLike.inner_apply', map_pow, RCLike.conj_conj,
-    mul_comm (z ^ n) (a n)]
+  exact hs.congr fun n => inner_szegoKernel_apply z hz n (a n)
 
 /-- Point evaluation as a bounded linear functional on `H²(𝔻)`. -/
 noncomputable def hardyEvalCLM (z : ℂ) (hz : ‖z‖ < 1) : ℓ²(ℕ, ℂ) →L[ℂ] ℂ :=
@@ -198,8 +198,7 @@ theorem hardyEval_zero (a : ℓ²(ℕ, ℂ)) (hz : ‖(0 : ℂ)‖ < 1) :
 theorem hardyEval_single (z : ℂ) (hz : ‖z‖ < 1) (n : ℕ) (c : ℂ) :
     hardyEval z hz (lp.single 2 n c) = c * z ^ n := by
   unfold hardyEval
-  rw [lp.inner_single_right, RCLike.inner_apply', szegoKernel_apply,
-    map_pow, RCLike.conj_conj, mul_comm (z ^ n) c]
+  rw [lp.inner_single_right, inner_szegoKernel_apply]
 
 /-- The reproducing property in the other order: `⟪a, k_z⟫ = conj (f(z))`. -/
 theorem inner_szegoKernel_right (z : ℂ) (hz : ‖z‖ < 1) (a : ℓ²(ℕ, ℂ)) :
@@ -216,8 +215,7 @@ theorem inner_szegoKernel_szegoKernel (z : ℂ) (hz : ‖z‖ < 1) (w : ℂ)
   have hterm : ∀ n : ℕ,
       ⟪szegoKernel z hz n, szegoKernel w hw n⟫ = (z * starRingEnd ℂ w) ^ n := by
     intro n
-    rw [szegoKernel_apply, szegoKernel_apply, RCLike.inner_apply',
-      map_pow, RCLike.conj_conj, ← mul_pow]
+    rw [inner_szegoKernel_apply, szegoKernel_apply, ← mul_pow, mul_comm (starRingEnd ℂ w) z]
   simp only [hterm]
   rw [tsum_geometric_of_norm_lt_one]
   rw [norm_mul, RCLike.norm_conj]
