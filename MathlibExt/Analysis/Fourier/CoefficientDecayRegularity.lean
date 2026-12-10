@@ -88,8 +88,10 @@ $n$, where $C$ is real and $\alpha>k+1$, then $x\mapsto\sum_n c_ne^{inx}$ is $k$
 continuously differentiable on the real line.
 
 Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.8, Proposition 11.8.5 and the paragraph
-following its proof, p. 196, https://www.jirka.org/ra/. The book gives the $C^1$ criterion
-and then its $C^k$ iteration; allowing an arbitrary real bound $C$ is derived here. -/
+following its proof, p. 196, https://www.jirka.org/ra/. The proposition treats $C^1$ with
+$C,\alpha>2$; the following paragraph gives the $C^k$ conclusion for some bound $C$ and
+$\alpha>k+1$. The $k=0$ case is also covered here, by the continuity conclusion of Proposition
+11.8.4. -/
 theorem contDiff_fourier_of_power_decay (k : ℕ) {c : ℤ → ℂ} {C α : ℝ} (hα : k + 1 < α)
     (hc : ∀ n : ℤ, n ≠ 0 → ‖c n‖ ≤ C / |(n : ℝ)| ^ α) :
     ContDiff ℝ k (fun x : ℝ ↦ ∑' n : ℤ, c n * exp (I * n * x)) := by
