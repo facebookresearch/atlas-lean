@@ -9,7 +9,7 @@ module
 
 public import CSLibExt.MachineLearning.Bandit.GaussianCommitComparison.IndexTails
 
-import all CSLibExtTest.MachineLearning.UCB.RegretBoundTests
+import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
 # Tests for the tail bounds of the horizon index
@@ -64,22 +64,36 @@ example : 2 * horizonBonus 4 2 ^ 2 = 2 * Real.log 2 := by
   convert mul_horizonBonus_sq (T := 4) (s := 2) (by decide) (by decide) using 1
   norm_num
 
--- Use the shared, inhabited Gaussian model with arm means one and zero and unit variances.
-open CSLibExtTest.MachineLearning.UCB
+-- The two fixed-count estimates below use Gaussian rewards with means one and zero.
+private noncomputable def twoArms : StochasticBandit 2 where
+  law j := gaussianReal (![1, 0] j) 1
+  isProbabilityMeasure_law _ := inferInstance
+
+private theorem mean_twoArms (j : Fin 2) : twoArms.mean j = ![(1 : ℝ), 0] j :=
+  integral_id_gaussianReal
+
+private theorem centered_twoArms (j : Fin 2) :
+    HasSubgaussianMGF (fun r ↦ r - twoArms.mean j) 1 (twoArms.law j) := by
+  rw [mean_twoArms]
+  change HasSubgaussianMGF (fun y : ℝ ↦ y - ![1, 0] j) 1 (gaussianReal (![1, 0] j) 1)
+  apply (HasSubgaussianMGF.id_map_iff (X := fun y : ℝ ↦ y - ![1, 0] j)
+    (measurable_id.sub_const _).aemeasurable).mp
+  rw [gaussianReal_map_sub_const, sub_self]
+  exact ⟨fun t ↦ integrable_exp_mul_gaussianReal t, fun t ↦ by simp [mgf_id_gaussianReal]⟩
 
 example : (Cslib.MachineLearning.UCB.stackLaw twoArms).real {X |
     2 ≤ Cslib.MachineLearning.UCB.empMean (fun r ↦ X r 0) 2} ≤ Real.exp (-1) := by
-  have h := measureReal_empMean_ge (hasSubgaussianMGF_gaussianBandit ![1, 0]) (0 : Fin 2)
+  have h := measureReal_empMean_ge centered_twoArms (0 : Fin 2)
     (ε := 1) (s := 2) (by norm_num) (by decide)
-  norm_num [mean_gaussianBandit] at h ⊢
+  norm_num [mean_twoArms] at h ⊢
   exact h
 
 example : 4 * (Cslib.MachineLearning.UCB.stackLaw twoArms).real {X |
     Cslib.MachineLearning.UCB.empMean (fun r ↦ X r 0) 2 + horizonBonus 4 2 ≤ 0} ≤
       2 * Real.exp (-1) := by
-  have h := measureReal_empMean_add_bonus_le (hasSubgaussianMGF_gaussianBandit ![1, 0])
+  have h := measureReal_empMean_add_bonus_le centered_twoArms
     (0 : Fin 2) (ε := 1) (T := 4) (s := 2) (by norm_num) (by decide) (by decide)
-  norm_num [mean_gaussianBandit] at h ⊢
+  norm_num [mean_twoArms] at h ⊢
   exact h
 
 end CSLibExtTest.MachineLearning.Bandit.GaussianCommitComparison

@@ -66,8 +66,8 @@ This statement uses the total real square-root convention.
 theorem horizonBonus_nonneg (T s : ℕ) : 0 ≤ horizonBonus T s := Real.sqrt_nonneg _
 
 /-- **Confidence parameter of the horizon bonus.** At horizon $T$ and sample count $s$, the
-horizon bonus equals the ordinary confidence bonus evaluated at $\delta=s/T$. Both expressions
-use total real division at zero.
+horizon bonus equals the UCB($\delta$) bonus $\sqrt{2\log(1/\delta)/s}$ at $\delta=s/T$.
+Both expressions use total real division at zero.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
 Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5, line 3.
@@ -102,8 +102,8 @@ $\mu_j+\varepsilon$ with probability at most $\exp(-s\varepsilon^2/2)$ for every
 Probability is under the independent reward-stack law.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
-This auxiliary inequality is not stated in the main paper.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
+UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem measureReal_empMean_ge
@@ -126,8 +126,8 @@ If the centered arm rewards are $1$-sub-Gaussian, then under the independent sta
 $T\Pr(M+B\le\mu-\varepsilon)\le s\exp(-s\varepsilon^2/2)$ for every $\varepsilon>0$.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
-This auxiliary inequality is not stated in the main paper.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
+UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem measureReal_empMean_add_bonus_le
@@ -171,8 +171,8 @@ theorem measureReal_empMean_add_bonus_le
 $C$ such that $\sum_{s=1}^T(1+s)\exp(-s\varepsilon^2/2)\le C$ for every natural $T$.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
-This auxiliary inequality is not stated in the main paper.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
+UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem sum_exp_tails_bounded {ε : ℝ} (hε : 0 < ε) :
