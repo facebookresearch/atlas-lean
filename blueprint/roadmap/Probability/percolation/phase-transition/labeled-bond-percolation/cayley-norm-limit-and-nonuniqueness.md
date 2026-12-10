@@ -14,14 +14,13 @@ With the [bond thresholds and operator norm](labelled-independent-bond-law.md), 
 
 - [Critical two-point boundedness and a coupled nonuniqueness interval, as a statement](operator-threshold-and-simultaneous-nonuniqueness.md)
 
-Also use the equivalence from nonamenability to positive vertex expansion for the chosen generating set and the infinite-cluster number trichotomy in the transitive Bernoulli law.
-
 ## Expansion
 
 Show the Cayley graph has the requisite connectivity, degree and expansion properties for every prescribed $S$. Separate the stronger from-below norm identity from [critical two-point operator boundedness](cayley-critical-two-point-boundedness.md) and the [threshold gap and nonuniqueness conclusions](cayley-nonuniqueness-gap-for-prescribed-generators.md), which do not include that identity. Use the trichotomy to extend the fixed-parameter nonuniqueness claim to the whole open interval, without changing the separate coupled-interval claim.
 
 ## Sources
 
+- Proved in the openai/math formal development ([`OAI.Percolation.BenjaminiSchramm.cayley_main`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/BenjaminiSchramm/CayleyTheorem.lean#L14-L27), commit fd4aeeb2), checked with Comparator v4.34.0 against the challenge statement [`lean/ComparatorChallenges/BenjaminiSchramm.lean`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/BenjaminiSchramm.lean), permitting only the axioms propext, Quot.sound and Classical.choice; [certificate record (run of 2026-10-10)](https://github.com/carlostoledo1891/cert-machine/blob/250a6ce116bcb511254582ec10ee91667dfb8a8c/certs/openai-math-kernel.json#L801-L837), `BenjaminiSchramm` entry. This page states the whole conclusion of `cayley_main`.
 - [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BenjaminiSchramm.lean#L228-L237)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/214.md)
-- [Accompanying manuscript: Nonuniqueness of percolation on nonamenable quasi-transitive graphs](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Nonuniqueness-of-percolation-on-nonamenable-quasi-transitive-graphs-September-24-2026/paper.pdf)
+- [Accompanying manuscript: Nonuniqueness of percolation on nonamenable quasi-transitive graphs](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Nonuniqueness-of-percolation-on-nonamenable-quasi-transitive-graphs-September-24-2026/paper.pdf), OpenAI, 24 September 2026. The source is a preprint; no published version is listed.
