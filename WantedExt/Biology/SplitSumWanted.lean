@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.ComputationalBiology.PhylogeneticTreeSpaceWanted
+public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceDefs
 public import Mathlib.Order.Filter.Extr
 
 @[expose] public section

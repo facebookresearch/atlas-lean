@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Complexity/Karp/MultiwayPartition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b437772803e9259d149903f40032c757a5c64ee4948bc027bcdb04b701b0023a", "rationale": "Moved the multiway partition definitions and theorem from WantedExt/Complexity/NPComplete/MultiwayPartitionWanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Complexity/NPComplete/MultiwayPartitionWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Correct the theorem docstring as review 6067551496 on #8838 asked: it now states the `K = 2` difference from PARTITION in the wiki page's words and cites Garey and Johnson (1979), PARTITION [SP12], checked in the book, instead of a MULTIWAY NUMBER PARTITION entry; the module docstring cites the same source. The statements are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
