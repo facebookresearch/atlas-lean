@@ -15,7 +15,13 @@ The simplest example is a closed interval $[x,y]$ with $x < y$. One chart, $z\ma
 - [The half-space model with corners](half-space-model-with-corners.md) — how the half-space sits in $\mathbb{R}^n$ for calculus.
 - [The quadrant model with corners](quadrant-model-with-corners.md) — the analogue for manifolds with corners.
 - [A closed interval is a manifold with boundary](closed-interval-is-a-manifold-with-boundary.md) — the basic example of a manifold with boundary.
+- [The boundary of a closed interval](boundary-of-a-closed-interval.md) — the two endpoints in this model.
+- [A closed interval embeds smoothly in the real line](interval-inclusion-embedding.md)
+- [Testing smoothness of maps into a closed interval](testing-maps-into-an-interval.md) — using inclusion into the line.
+- [Testing smoothness of maps out of a closed interval](testing-maps-out-of-an-interval.md) — using projection from the line.
 
 ## Sources
 
-- Mathlib, [`Mathlib/Geometry/Manifold/Instances/Real.lean`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Instances/Real.lean#L60 "EuclideanHalfSpace"), where the declarations of this card are stated.
+Source: Mathlib, [the Euclidean half-space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Instances/Real.lean#L60 "EuclideanHalfSpace").
+
+Source: Mathlib, [the interval embedding](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Instances/Icc.lean#L119 "isSmoothEmbedding_subtypeVal_Icc").

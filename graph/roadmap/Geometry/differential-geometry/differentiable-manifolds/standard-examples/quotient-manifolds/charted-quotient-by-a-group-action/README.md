@@ -12,6 +12,10 @@ For example, $\mathbb{Z}^n$ acting on $\mathbb{R}^n$ by translations gives the t
 
 - [Charts on the quotient by a free properly discontinuous action](charts-on-a-quotient-by-a-group-action.md)
 
+## In Mathlib
+
+- [The same quotient chart construction for an action written additively](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Instances/Quotient.lean#L48 "AddAction.instChartedSpaceQuotient").
+
 ## Sources
 
 - Mathlib, [`Mathlib/Geometry/Manifold/Instances/Quotient.lean`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Instances/Quotient.lean#L50 "MulAction.instChartedSpaceQuotient"), where the declaration of this card is stated.
