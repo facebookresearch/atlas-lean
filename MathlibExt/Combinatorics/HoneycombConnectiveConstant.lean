@@ -23,14 +23,23 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Combinatorics.HoneycombConnectiveConstant` — honeycomb_connective_constant (manifest `manifests/problems/honeycomb_connective_constant.toml`, rev 1, submitter Kim Morrison, status archived) —
+38361be884302c7edce1908c4aef8296eb2cb27e, module
+`LeanEval.Combinatorics.HoneycombConnectiveConstant` — honeycomb_connective_constant (manifest
+`manifests/problems/honeycomb_connective_constant.toml`, rev 1, submitter Kim Morrison, status
+archived) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.Combinatorics.HoneycombConnectiveConstantWanted` namespace. Mathematical
-statements are unchanged. Source: H. Duminil-Copin and S. Smirnov, 'The connective constant of the honeycomb lattice equals sqrt(2 + sqrt 2)', Ann. of Math. 175 (2012), 1653-1665, https://doi.org/10.4007/annals.2012.175.3.14.
+and placed the declarations in the `MathlibExt.Combinatorics.HoneycombConnectiveConstantWanted`
+namespace. Mathematical
+statements are unchanged. Source: H. Duminil-Copin and S. Smirnov, 'The connective constant of the
+honeycomb lattice equals sqrt(2 + sqrt 2)', Ann. of Math. 175 (2012), 1653-1665,
+https://doi.org/10.4007/annals.2012.175.3.14.
+Later moved from
+`WantedExt/Combinatorics/HoneycombConnectiveConstantWanted.lean` into this module, with the
+`theorem_wanted` replaced by a proved `theorem` of the same statement.
 -/
 module
 
