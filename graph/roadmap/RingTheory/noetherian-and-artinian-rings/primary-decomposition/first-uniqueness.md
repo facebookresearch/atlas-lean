@@ -9,9 +9,7 @@ $$
 =\{P\mid P\text{ is a prime ideal of }A,\ P=\sqrt{(I:x)}\text{ for some }x\in A\}.
 $$
 
-These are the associated primes of the ideal in the radical-of-colon convention. In particular,
-the number of components and the set of their radicals are the same for all minimal primary
-decompositions of $I$.
+These are the associated primes of the ideal in the radical-of-colon convention.
 
 ## Remarks
 
@@ -21,8 +19,7 @@ decomposition of $N\subseteq M$, it identifies the set of radicals of $(Q:M)$ fo
 components $Q$ with the associated primes of $N$ in $M$: the prime ideals of the form
 $\sqrt{(N:x)}$ for $x\in M$ ([Submodule.IsAssociatedPrime](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/AssociatedPrime/Basic.lean#L61 "Submodule.IsAssociatedPrime")).
 Here $(Q:M)$ consists of the scalars carrying $M$ into $Q$ and $(N:x)$ of those carrying
-$x$ into $N$. For $M=A$ and $N=I$, the former colon is $Q$ itself. In a minimal decomposition
-distinct components have distinct radicals, so their number is the cardinality of this set.
+$x$ into $N$.
 
 ## Sources
 

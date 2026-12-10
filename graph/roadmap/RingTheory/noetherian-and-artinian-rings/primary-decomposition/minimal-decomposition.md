@@ -10,8 +10,7 @@ the intersection strictly larger than $I$. An intersection over no indices is un
 In [Submodule.IsMinimalPrimaryDecomposition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Lasker.lean#L102 "Submodule.IsMinimalPrimaryDecomposition"), a finite set of submodules of a module $M$ over a commutative semiring
 with identity has meet $N$. Its members are primary, the radicals of $(Q:M)=\{r:rM\subseteq Q\}$
 are pairwise distinct, and the meet of the other members is not contained in $Q$, for each member $Q$.
-Here $M$ may be a commutative monoid under addition. For ideals in the commutative ring $A$,
-take $M=A$; then $(Q:A)=Q$.
+Here $M$ may be a commutative monoid under addition.
 
 ## Sources
 

@@ -12,7 +12,7 @@ $$
 The more general [Submodule.colon](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Colon.lean#L34 "Submodule.colon") takes a submodule $N$ of a left module $M$ over a
 semiring $R$ with identity and a subset $T$ of $M$. It is the left ideal of $r\in R$
 with $rt\in N$ for all $t\in T$; $R$ need not be commutative and the additive structure of $M$
-need only be a commutative monoid. Taking $M=A$, $N=I$ and $T=\{x\}$ gives the element colon.
+need only be a commutative monoid.
 
 ## Sources
 
