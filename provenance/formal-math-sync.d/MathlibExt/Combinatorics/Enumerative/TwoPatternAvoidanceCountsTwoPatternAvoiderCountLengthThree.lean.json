@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/TwoPatternAvoidanceCountsTwoPatternAvoiderCountLengthThree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1f3f9033073cb298b1a3e5108b22604a96230dfbbd9126aa68988126d54df997", "rationale": "Moved `twoPatternAvoiderCount` from WantedExt/Combinatorics/Enumerative/TwoPatternAvoidanceCountsWanted.lean when `twoPatternAvoiderCount_length_three` was proved, preserving their names, definitions and statements."}
-  ]
-}

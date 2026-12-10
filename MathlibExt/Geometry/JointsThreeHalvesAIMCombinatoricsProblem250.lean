@@ -412,7 +412,8 @@ theorem exists_line_few_joints (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l 
     _ ≤ P.totalDegree := natDegree_lineRestrict_le P _ _
     _ ≤ 3 * d := hdeg3
 
-/-- induction over sub-families -/
+/-- Let `L` be a finite family of lines in `ℝ³` whose joints are finitely many and fewer than
+`(d + 1)³`. Then every subfamily `L' ⊆ L` of `n` lines has at most `3 d n` joints. -/
 theorem joints_card_le (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l ∈ L, IsLine l) (d : ℕ)
     (hfin : ({x | IsJoint L x} : Set E3).Finite)
     (hd : ({x | IsJoint L x} : Set E3).ncard < (d + 1) ^ 3) :
