@@ -101349,6 +101349,7 @@
 "MathlibExt.Analysis.SeveralComplexVariablesShared.IsFatouBieberbachDomain": "28d2c68faa5384e3",
 "MathlibExt.Analysis.SeveralComplexVariablesShared.IsPseudoconvexDomain": "8f2dfe17239c8fa3",
 "MathlibExt.Analysis.SeveralComplexVariablesShared.fatouSet": "4d7bdf7ae33dd4e4",
+"MathlibExt.Analysis.ShapeRegularAffineScalingWanted.shape_regular_affine_scaling": "90ea08c48d65dca8",
 "MathlibExt.Analysis.SineIntegral.abs_sineIntegral_le": "c861a1b9354ecb17",
 "MathlibExt.Analysis.SineIntegral.abs_sineIntegral_sub_le": "99f82b6db8e8fb6d",
 "MathlibExt.Analysis.SineIntegral.continuous_sineIntegral": "802dd8b9104c00a9",
