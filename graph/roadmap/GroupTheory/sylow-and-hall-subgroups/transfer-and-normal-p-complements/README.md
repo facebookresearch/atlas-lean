@@ -1,6 +1,6 @@
 # Transfer and normal p-complements
 
-Transfer turns a homomorphism on a finite-index subgroup into one on the whole group without requiring an extension of the original map. Coset cycles give a way to evaluate it.
+Transfer takes a homomorphism from a finite-index subgroup to an abelian group and produces a homomorphism from the whole group to that same target. Coset cycles give a way to evaluate it.
 
 - [Transfer of a homomorphism to an abelian group](transfer-of-a-homomorphism.md)
 - [Computing transfer by coset cycles](coset-cycle-formula-for-transfer.md)
@@ -8,7 +8,7 @@ Transfer turns a homomorphism on a finite-index subgroup into one on the whole g
 
 ## Sylow subgroups and fusion
 
-Burnside’s theorem uses the normalizer to control which elements of a Sylow subgroup are conjugate. The focal subgroup theorem describes what ambient conjugacy detects about the derived subgroup.
+Burnside’s fusion lemma realizes conjugation between subsets of the center of a Sylow subgroup by a single element of its normalizer. The focal subgroup theorem describes the intersection of a Sylow subgroup with the derived subgroup in terms of ambient conjugacy.
 
 - [Fusion in the center of a Sylow subgroup](fusion-in-the-center-of-a-sylow-subgroup.md)
 - [Transfer on a Sylow subgroup central in its normalizer](restriction-of-transfer-to-a-sylow-subgroup-central-in-its-normalizer.md)
