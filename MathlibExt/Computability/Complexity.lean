@@ -36,7 +36,8 @@ commit `62f56e8e4dab933a720f649721875c478b0ecf1c`:
 * [`FormalConjecturesForMathlib/Computability/Complexity.lean`](https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjecturesForMathlib/Computability/Complexity.lean)
 
 Local changes combine the selected APIs into one module, place them under
-`MetaMathlibExt`, provide self-delimiting `Bool`, product, and list encodings,
+`MetaMathlibExt`, provide an empty `Unit` encoding and self-delimiting `Bool`, product, and list
+encodings,
 and omit unrelated source instances and lemmas.
 -/
 
@@ -152,6 +153,12 @@ theorem mapM_bitDecode_map_bitEncode [BitstringEncoding α] (l : List α) :
   induction l with
   | nil => rfl
   | cons a t ih => simp [ih]
+
+/-- `Unit` is encoded as the empty bitstring; only the empty bitstring decodes, to `()`. -/
+instance instBitstringEncodingUnit : BitstringEncoding Unit where
+  encode _ := []
+  decode l := if l = [] then some () else none
+  decode_encode _ := rfl
 
 /-- `Bool` is encoded as a singleton bitstring. -/
 instance : BitstringEncoding Bool where

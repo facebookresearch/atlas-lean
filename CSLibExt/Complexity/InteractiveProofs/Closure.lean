@@ -7,17 +7,21 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Complexity.InteractiveProofs.BasicPolyTime
+public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Complexity.InteractiveProofs.Padding
+import CSLibExt.Complexity.InteractiveProofs.PaddingPolyTime
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Combinators
+import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.MapFirst
 
 /-!
-# Structural facts about the class IP
+# Closure under reductions and a relaxed membership criterion for IP
 
 * `mem_IP_of_unary`: a verifier whose numbers of rounds and coins and whose message-length cap
   depend on the input, each computable in unary in polynomial time, gives membership in
   `Cslib.Complexity.Classes.IP`. The padded verifier of
-  `CSLibExt.Complexity.InteractiveProofs.BasicPadding` realizes it with the fixed polynomial
+  `CSLibExt.Complexity.InteractiveProofs.Padding` realizes it with the fixed polynomial
   bounds that `IP` requires.
 * `mem_IP_of_polyManyOneRed`: `IP` is closed under polynomial-time many-one reductions.
 
@@ -70,15 +74,15 @@ theorem mem_IP_of_polyManyOneRed {L₁ L₂ : List Bool → Bool}
   obtain ⟨s, r, q, Vmsg, Vdec, hVmsg, hVdec, hL⟩ := h₂
   refine mem_IP_of_unary (fun p => Vmsg (f p.1, p.2)) (fun p => Vdec (f p.1, p.2))
     (fun x => r.eval (f x).length) (fun x => s.eval (f x).length)
-    (fun x => q.eval (f x).length) ((isPolyTime_map_fst_any hf).comp hVmsg)
-    ((isPolyTime_map_fst_any hf).comp hVdec) (hf.comp (polySize r)) (hf.comp (polySize s))
+    (fun x => q.eval (f x).length) (hf.map_fst_any.comp hVmsg)
+    (hf.map_fst_any.comp hVdec) (hf.comp (polySize r)) (hf.comp (polySize s))
     (hf.comp (polySize q)) ?_ ?_
   · intro x hx
     rw [hred] at hx
     obtain ⟨P, hP⟩ := (hL (f x)).1 hx
-    exact ⟨P, by simpa only [IPGame_comp_input] using hP⟩
+    exact ⟨P, by simpa only [ipGame_comp_input] using hP⟩
   · intro x hx P
     rw [hred] at hx
-    simpa only [IPGame_comp_input] using (hL (f x)).2 hx P
+    simpa only [ipGame_comp_input] using (hL (f x)).2 hx P
 
 end Cslib.Complexity.InteractiveProofs
