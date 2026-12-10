@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/HannaNeumannConjectureAMR10Problem0301Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f1f8b4ffdfceb7f42785681a4acb43a0ebff46ad2e24aebe242a88a3d5633c7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "84a29b2589aa2553e2f540d28f673e52e4d4f7544b4911d5a5fc95e5dd2d041a"}
+  ]
+}

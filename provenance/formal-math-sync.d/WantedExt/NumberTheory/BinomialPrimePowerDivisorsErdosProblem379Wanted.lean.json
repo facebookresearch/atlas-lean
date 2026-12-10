@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/BinomialPrimePowerDivisorsErdosProblem379Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8255db1fe9750b27326c8171a13c4974bb89b357ad2d56aa3842e32188cff867", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "593117777cdd19745a181ddefc71916e26393074a64f8ffab090732c6d828731"}
+  ]
+}

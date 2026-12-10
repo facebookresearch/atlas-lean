@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CommutativeVarietyProductKourovka2Problem44Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3cf1cdd746d249546818abd44f6dc9a55a1ff8577b2f780e8f8a610b1862d32d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/Algebra/VarietyIdentitiesShared.lean from MathlibExt/Algebra/VarietyIdentitiesSharedDefs.lean.", "upstream_sha256": "2d745082ebd8ec4971254672f3f46427069aaa0b23ecb2b9ce11681f039629b6"}
+  ]
+}

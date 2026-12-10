@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/RichLinesSzemerediTrotterErdosProblem1069Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "49dab2d3cf89dff414654ac54ea90388584bb511283e502bc03bf5aa47470941", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2dfb99c806a2cfeb213dc3890cb6bc89373a6d082c7bfd68a3d69a1af7bbcc1f"}
+  ]
+}

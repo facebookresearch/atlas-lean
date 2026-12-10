@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/OneModDivisorDensityErdosProblem697Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d4393743b62c7c9c2c384895bea848f5b9a8acd1728e5cf2284199bfe8c6891", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fed9687e951d3c8b7e141b39c0fcaa248f5e915be033918c76c09d967ac0a00f"}
+  ]
+}

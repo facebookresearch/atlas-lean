@@ -94,23 +94,26 @@ theorem homozygosityStep_eqHomozygosity {M : ℕ} (hM : 0 < M) {u : ℝ} (hu0 : 
   rw [sub_self, mul_zero, sub_eq_zero] at this
   exact this
 
+/-- For `0 < M` and `0 < u ≤ 1`, the contraction factor `(1 - u)² (1 - 1/M)` of the step lies
+in `[0, 1)`. -/
+private theorem contraction_factor_bounds {M : ℕ} (hM : 0 < M) {u : ℝ} (hu0 : 0 < u)
+    (hu1 : u ≤ 1) :
+    0 ≤ (1 - u) ^ 2 * (1 - 1 / (M : ℝ)) ∧ (1 - u) ^ 2 * (1 - 1 / (M : ℝ)) < 1 := by
+  have hM' : (0 : ℝ) < M := by exact_mod_cast hM
+  have h1 : 1 - 1 / (M : ℝ) ≤ 1 := sub_le_self 1 (by positivity)
+  have h0 : 0 ≤ 1 - 1 / (M : ℝ) := by
+    rw [sub_nonneg, div_le_one hM']
+    exact_mod_cast hM
+  refine ⟨mul_nonneg (sq_nonneg _) h0, ?_⟩
+  exact (mul_le_of_le_one_right (sq_nonneg _) h1).trans_lt (sq_one_sub_lt_one hu0 hu1)
+
 /-- For `0 < u ≤ 1`, `F*` is the unique fixed point of the homozygosity recursion. -/
 theorem homozygosityStep_eq_self_iff {M : ℕ} (hM : 0 < M) {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1)
     (F : ℝ) : homozygosityStep M u F = F ↔ F = eqHomozygosity M u := by
   refine ⟨fun h => ?_, fun h => h ▸ homozygosityStep_eqHomozygosity hM hu0 hu1⟩
   have hs := homozygosityStep_sub hM hu0 hu1 F
   rw [h] at hs
-  have hM' : (0 : ℝ) < M := by exact_mod_cast hM
-  have hb : (1 - u) ^ 2 * (1 - 1 / M) < 1 := by
-    have h1 : 1 - 1 / (M : ℝ) ≤ 1 := by
-      have : 0 ≤ 1 / (M : ℝ) := by positivity
-      linarith
-    have h0 : 0 ≤ 1 - 1 / (M : ℝ) := by
-      rw [sub_nonneg, div_le_one hM']
-      exact_mod_cast hM
-    calc (1 - u) ^ 2 * (1 - 1 / M) ≤ (1 - u) ^ 2 * 1 :=
-          mul_le_mul_of_nonneg_left h1 (sq_nonneg _)
-      _ < 1 := by rw [mul_one]; exact sq_one_sub_lt_one hu0 hu1
+  have hb := (contraction_factor_bounds hM hu0 hu1).2
   have : (1 - (1 - u) ^ 2 * (1 - 1 / M)) * (F - eqHomozygosity M u) = 0 := by
     linear_combination hs
   rcases mul_eq_zero.1 this with h0 | h0
@@ -121,8 +124,8 @@ theorem homozygosityStep_eq_self_iff {M : ℕ} (hM : 0 < M) {u : ℝ} (hu0 : 0 <
 theorem tendsto_iterate_homozygosityStep {M : ℕ} (hM : 0 < M) {u : ℝ} (hu0 : 0 < u)
     (hu1 : u ≤ 1) (F₀ : ℝ) :
     Tendsto (fun t : ℕ => (homozygosityStep M u)^[t] F₀) atTop (𝓝 (eqHomozygosity M u)) := by
+  obtain ⟨h0, h1⟩ := contraction_factor_bounds hM hu0 hu1
   set b := (1 - u) ^ 2 * (1 - 1 / (M : ℝ))
-  have hM' : (0 : ℝ) < M := by exact_mod_cast hM
   have hiter : ∀ t : ℕ, (homozygosityStep M u)^[t] F₀ =
       eqHomozygosity M u + b ^ t * (F₀ - eqHomozygosity M u) := by
     intro t
@@ -133,15 +136,6 @@ theorem tendsto_iterate_homozygosityStep {M : ℕ} (hM : 0 < M) {u : ℝ} (hu0 :
       have := homozygosityStep_sub hM hu0 hu1 ((homozygosityStep M u)^[t] F₀)
       rw [ih] at this ⊢
       linear_combination this
-  have h0 : 0 ≤ b := mul_nonneg (sq_nonneg _) (by
-    rw [sub_nonneg, div_le_one hM']
-    exact_mod_cast hM)
-  have h1 : b < 1 := by
-    have : 1 - 1 / (M : ℝ) ≤ 1 := by
-      have : 0 ≤ 1 / (M : ℝ) := by positivity
-      linarith
-    calc b ≤ (1 - u) ^ 2 * 1 := mul_le_mul_of_nonneg_left this (sq_nonneg _)
-      _ < 1 := by rw [mul_one]; exact sq_one_sub_lt_one hu0 hu1
   simp only [hiter]
   simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one h0 h1).mul_const
     (F₀ - eqHomozygosity M u)).const_add (eqHomozygosity M u)

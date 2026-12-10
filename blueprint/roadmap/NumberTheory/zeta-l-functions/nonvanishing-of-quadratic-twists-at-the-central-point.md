@@ -27,7 +27,8 @@ with $\varepsilon_K$ the character of $K$.
 
 This node is still to be broken down. A good expansion states and links:
 
-- the theorem of Waldspurger that gives this, with the local conditions it allows, from the cited sources;
+- the theorem of Waldspurger that gives this, with the local conditions it allows, from the cited sources; it rests on
+  the Shimura correspondence and theta lifts to forms of half-integral weight;
 - the analytic continuation of $L(E, \varepsilon_D, s)$, which for $D$ prime to $N$ is the $L$-function of the twist of
   the newform of $E$ by $\varepsilon_D$ and Coates' $L(E^{(\varepsilon)}, s)$ of the twisted curve.
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/ReleaseDeadlinesSchedulingDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82fe6fa4ba976c2ca7f6ca9fbf3a9e7ba83049130bb2ca0057910c75a362c26f", "rationale": "Moved `ReleaseDeadlinesSchedulingInstance`, `ReleaseDeadlinesSchedulingFeasible`, `releaseDeadlinesSchedulingDec` from WantedExt/Complexity/NPComplete/ReleaseDeadlinesSchedulingWanted.lean, preserving their names and definitions."}
+  ]
+}

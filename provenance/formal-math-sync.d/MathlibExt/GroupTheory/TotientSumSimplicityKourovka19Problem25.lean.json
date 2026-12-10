@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/TotientSumSimplicityKourovka19Problem25.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b4c9f336e6f28e159c73617349182068dc91994c086d11c006ce6ef5dd41bbdc", "rationale": "Moved from WantedExt/GroupTheory/TotientSumSimplicityKourovka19Problem25Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: Describe the counterexample in the module docstring. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the docstring's bold lead is a neutral title."}
+  ]
+}

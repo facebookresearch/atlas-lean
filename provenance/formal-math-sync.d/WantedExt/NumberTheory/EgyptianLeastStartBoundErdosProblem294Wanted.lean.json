@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/EgyptianLeastStartBoundErdosProblem294Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "38e846ee4c208bead6a5adab3b7e21adf12dd2416327df96ae51787896a38398", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d361f9de240e7a171364a6e130a494c5d61d0da6789602b82f8d1a7788a00d1a"}
+  ]
+}

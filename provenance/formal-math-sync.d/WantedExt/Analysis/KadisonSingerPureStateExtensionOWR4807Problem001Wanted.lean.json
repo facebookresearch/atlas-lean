@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/KadisonSingerPureStateExtensionOWR4807Problem001Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "18d94a003d96b652f823494028d248d3e07c57197f52b815785dc471cd31be9b", "rationale": "ATLAS-side docstring edit not in formal-math: the module note and the resolution docstring cite Oberwolfach Reports 8 (2011) by issue and report number, no. 1 (Report 17/2011), instead of no. 17. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1dcecb12ec02be077b7c1e080c4c9c47ed078043753c48aab4a86a709c4bffd6"}
+  ]
+}

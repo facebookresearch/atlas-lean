@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/ObtuseAngleAmongPointsErdosProblem224Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2a5d783871c83f8950827f50dcdba1fd8acdb3ff0c1e0941f0bf6333e50c4bbe", "rationale": "ATLAS-side docstring edit not in formal-math: the statement docstring credits the question to Erdos (erdosproblems.com/224 cites [Er57]) and its proof to Danzer and Grunbaum ([DaGr62]) instead of naming Danzer and Grunbaum as the problem's authors. Also: Move the proved theorem and its statement definition to MathlibExt/Geometry/DanzerGrunbaum.lean and re-export both here, preserving their names, statements and docstrings. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "078bf5887f8e45c2b7a2e9e68b1ef632eff3809031f97564168afbfe808b9c7a"}
+  ]
+}

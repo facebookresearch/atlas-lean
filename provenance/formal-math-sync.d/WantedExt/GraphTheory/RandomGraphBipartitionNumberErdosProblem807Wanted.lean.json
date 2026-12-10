@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/RandomGraphBipartitionNumberErdosProblem807Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "18c254c90fb6533b70999381cf41c827d25c7273e7bf66c770d6235cc73a1c8a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a7b4155f401d863a3b9ce1fb276b43457c6dc5b6bb95a35498aecee059e5d3ea"}
+  ]
+}

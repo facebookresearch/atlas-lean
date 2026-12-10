@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FreePointsOutsideRhombusKourovka4Problem41Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f447c440633682c9293bf585841d77801b7b9945977735dc433b1401493a9fce", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d6e51287952e6c5c12dbed8beed6b7a7ed8fd52821618229a42a8b526ca6ee5a"}
+  ]
+}

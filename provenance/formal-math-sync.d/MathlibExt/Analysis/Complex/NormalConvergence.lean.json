@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/NormalConvergence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4c130167d33a383b58f0907f9bcbc971224d9d50fb53ed06fd3b07ec53e5e14f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0af88dd6cb3b811c6b637523e02cfb75a22ac7a4387ed14a0cb0a63e49cd75ce"}
+  ]
+}
