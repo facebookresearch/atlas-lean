@@ -13,4 +13,4 @@ $j$-fold iterate of a map $f$ (so $f^0$ is the identity). Then for every $j \ge 
 
 ## Sources
 
-- Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3, Proposition 4 (`jis-2026-26.3.3-prop-4`).
+- Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3, Proposition 2.3 (`jis-2026-26.3.3-prop-4`).
