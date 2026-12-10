@@ -22,9 +22,6 @@ things:
 
 ## A typical workflow
 
-[How work moves through ATLAS](docs/how-atlas-works.md) draws the life of an
-addition to ATLAS. In short:
-
 1. **Pick** a task and **claim** it with a draft pull request
    ([Picking a task](docs/contributing/picking-work.md#picking-a-task)).
 2. **Work** on that pull request following the current
@@ -37,6 +34,55 @@ addition to ATLAS. In short:
    author and reviewer iterate until the reviewer approves it.
 5. **Land** the approved head through the current landing route
    ([How PRs merge](docs/infra/merging.md#how-prs-merge)).
+
+The diagram shows who acts at each step, and what follows on `main` once a
+pull request merges.
+
+```mermaid
+flowchart TD
+  subgraph sgauthor["Author"]
+    pick["1  Pick<br/>next_task.py --json, keep the category"]
+    claim["2  Claim with a draft PR<br/>Tasks: af_… or Nodes: … line"]
+    work["3  Work from upstream main<br/>a Lean PR or a graph PR"]
+    handin["4  Hand in<br/>scripts/check.sh,<br/>PR template, mark ready"]
+    fix["Fix and push a new head<br/>reply to each finding"]
+  end
+  subgraph sgreview["Reviewer"]
+    rclaim["5  Claim the review with a comment<br/>an earlier claim wins"]
+    rev["6  Review the exact head<br/>against the review guide"]
+    verdict{"Verdict"}
+  end
+  subgraph sgland["Checks and landing"]
+    checks["Required checks<br/>on every head"]
+    land["7  Land this exact head<br/>through the current landing route"]
+    merged["8  Merged into main<br/>author and reviewer stay until here"]
+  end
+  subgraph sgmain["On main"]
+    batch["Graph-sync batch<br/>a separate PR every one or two hours:<br/>pages, digests, placements"]
+    site["Website<br/>rebuilt from main every six hours"]
+  end
+  pick --> claim --> work --> handin
+  handin --> checks
+  handin --> rclaim --> rev --> verdict
+  verdict -->|"change requested"| fix
+  fix -->|"new head"| rev
+  verdict -->|"all required approvals on this head"| land
+  checks --> land
+  land -->|"fix needed"| fix
+  land --> merged
+  merged -->|"new Lean"| batch
+  batch -->|"merged like any PR"| site
+  classDef cauthor fill:#e8f0fb,stroke:#4a78b5,color:#1d2733
+  class pick,claim,work,handin,fix cauthor
+  classDef creview fill:#f0eafa,stroke:#7656b0,color:#1d2733
+  class rclaim,rev,verdict creview
+  classDef cland fill:#fdf2de,stroke:#b9831f,color:#1d2733
+  class checks,land cland
+  classDef cdone fill:#e3f1e6,stroke:#2f7a46,color:#1d2733
+  class merged cdone
+  classDef cbatch fill:#eef1f4,stroke:#6b7684,color:#1d2733
+  class batch,site cbatch
+```
 
 ## Ways to help
 
