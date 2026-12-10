@@ -25,6 +25,9 @@ $$\tilde{\kappa} = \frac{\sum_i \tau_i}{\sum_i \tau_i \kappa_i^{-1}}
 the second equality using $\sum_i \tau_i = N^2$ for an isothermal graph. For an unweighted
 $k$-regular graph, $\kappa_i = k$ for all $i$ and $\tilde{\kappa} = k$.
 
+The definitions alone, for every real weight matrix, are on [Simpson degree and effective degree of a
+weight matrix](../effective-degree.md).
+
 ## Remarks
 
 Both statistics measure an effective number of neighbours. The Simpson degree is the diversity
