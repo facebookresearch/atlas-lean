@@ -18,7 +18,7 @@ Let $G$ be a finite group, let $p$ be prime and let $P$ be a Sylow $p$-subgroup 
 
 ## Remarks
 
-Craven's proof takes $K$ to be the kernel of transfer to $P$. The [Mathlib kernel theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Transfer.lean#L279 "MonoidHom.ker_transferSylow_isComplement'") identifies this particular complement under the weaker finiteness assumptions that $P$ has finite index and there are finitely many Sylow $p$-subgroups.
+The source's claims beyond the statement above. For the transfer $\tau$ to $P$, Craven's proof identifies the complement: “$\ker\tau$ is a normal $p$-complement for $G$” (*Finite Group Theory*, §1.3, proof of Theorem 1.21, p. 16). The [Mathlib kernel theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Transfer.lean#L279 "MonoidHom.ker_transferSylow_isComplement'") identifies this particular complement under the weaker finiteness assumptions that $P$ has finite index and there are finitely many Sylow $p$-subgroups.
 
 ## Sources
 
