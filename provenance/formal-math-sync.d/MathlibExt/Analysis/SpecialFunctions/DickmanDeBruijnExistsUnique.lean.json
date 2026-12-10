@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SpecialFunctions/DickmanDeBruijnExistsUnique.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "039bc9fb3de817e1eb1c734b30245a2d8f1a0939f3bbb3cdbe40dd7d6ca129d0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — factor the Dickman step-map derivative into one lemma (quality pass); no statement or docstring changes.", "upstream_sha256": "add6a9c00772b3a66670600d37cfcc3e7bbfabd45b7138bd1e8aeed755f9826f"}
+  ]
+}
