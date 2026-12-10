@@ -9,6 +9,7 @@ Individual decision making: preference relations and choice, ordinal utility rep
 - [First-order stochastic dominance](first-order-stochastic-dominance/README.md)
 - [Full insurance at actuarially fair prices](full-insurance-at-actuarially-fair-prices/README.md)
 - [Ordinal utility representation](ordinal-utility-representation/README.md)
+- [Outcomes, best responses and welfare](outcomes-best-responses-and-welfare/README.md)
 - [Payoffs in the two-state offer game](payoffs-in-the-two-state-offer-game/README.md)
 - [Preference relations and choice](preference-relations-and-choice/README.md)
 - [Revealed preference and Afriat's theorem](revealed-preference-and-afriat-s-theorem/README.md)

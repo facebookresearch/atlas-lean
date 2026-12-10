@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Dynamics/SymbolicDynamics/AperiodicConjugacy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "754233e83d450a2576dc01631bd375d9b2620a539c3b881f9a87283708c423bc", "rationale": "Moved from WantedExt/Dynamics/AMR43Problem1Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Dynamics/AMR43Problem1Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+    {"path": "MathlibExt/Dynamics/SymbolicDynamics/AperiodicConjugacy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3487159fd19adda87799609bb19fc021cc82e4c4b2b8dfbda4213dab4dfc0454", "rationale": "Moved from WantedExt/Dynamics/AMR43Problem1Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Dynamics/AMR43Problem1Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
   ]
 }

@@ -29,7 +29,8 @@ with the commuting involution is the element that fails the conjugacy test there
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.36 (M. R.
-Darafsheh). UnsolvedMath record UM-00701228 (`KOU-16.36`), dataset ulamai/UnsolvedMath v1.8.0.
+Darafsheh). UnsolvedMath record UM-00701228 (`KOU-16.36`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Rationality is stated by the classical equivalent condition for finite groups: every `g` is
 conjugate to every generator `g^k` (`k` coprime to the order of `g`) of `⟨g⟩`, since `χ(g)` is

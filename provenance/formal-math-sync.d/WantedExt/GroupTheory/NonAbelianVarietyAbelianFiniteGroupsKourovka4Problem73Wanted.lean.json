@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NonAbelianVarietyAbelianFiniteGroupsKourovka4Problem73Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d993e5c305b28740e1c71b11fee87dae54f439f906b74f522b44ccb07f0d1940", "rationale": "Import the group laws from their proved module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "62640f11f45ae2248b737e88d543667b4379fcfd5609946b32ff8b69f5c10a33"}
+  ]
+}

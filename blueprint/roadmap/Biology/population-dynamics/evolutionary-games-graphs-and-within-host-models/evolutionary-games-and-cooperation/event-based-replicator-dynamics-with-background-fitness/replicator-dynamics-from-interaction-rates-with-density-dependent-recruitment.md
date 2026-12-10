@@ -26,10 +26,6 @@ The source states the attraction without the sign condition: "The attractor of t
 
 The source leaves $K > 0$, $\tau_F > 0$ and $n \ne 0$ implicit. It calls $K$ "the carrying capacity (maximum environmental load, Hui 2006)" (Appendix 1), which enters through the juvenile survival $(1 - n/K)$ and the density nullcline, Eq. (8); it rescales time by $\tau_F$: "After a change of timescale $\tilde{t}=t\tau_F$, $\tau_F$ vanishes and $\tau_B$ transforms into $\theta =\tau_B/\tau_F$" ("The general model", before Eq. (4)); and it defines the frequencies by "Letting $q_i=n_i/n$" (before Eq. (6)), with $n = \sum n_i$ (Appendix 1).
 
-## Depends on
-
-- [Replicator Field](../../../stability-of-boundary-evolutionarily-stable-stra/replicator-field.md)
-
 ## Informally uses
 
 - [Poisson process](../../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
@@ -37,6 +33,10 @@ The source leaves $K > 0$, $\tau_F > 0$ and $n \ne 0$ implicit. It calls $K$ "th
 ## Expansion
 
 Each strategy's growth rate is $V_i(1-n/K) - (1-s_i) + \Phi(1 - n/K) - \Psi$; background terms are the same for all strategies, so they cancel in the frequency equation and affect selection only through the population size $n$, which enters the frequency dynamics via the recruitment factor $1 - n/K$. The ratio $\theta$ is the mean number of background events between two focal games; letting $\theta \to \infty$ (rare focal games) is the weak-selection limit in which the game's feedback on ecology vanishes. Unlike a constant added to a payoff matrix, background fertility and mortality enter as separate demographic rates, and they shift the density nullcline and hence the strength of density-dependent selection.
+
+Statement prerequisites:
+
+- [Replicator Field](../../../stability-of-boundary-evolutionarily-stable-stra/replicator-field.md)
 
 ## Sources
 

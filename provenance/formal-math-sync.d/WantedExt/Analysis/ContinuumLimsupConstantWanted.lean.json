@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/ContinuumLimsupConstantWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c4943916f71d0e394af09906e59c82ac84c18a7facb6b20367eda725b57765f0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "27ca665bc00ab04da77c708cdfde3b00cfcc7840875d00b6af85708d3dc316a3"}
+  ]
+}

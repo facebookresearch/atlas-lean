@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NilpotentAutomorphismGroupIsomorphismKourovka4Problem49Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "20a310057f35be00db47e2608f6d2bfb5531409de607ce80f156020a64c2d549", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1d073c3f40c98dd5b016098441c08fa09192b3821ada272c29284f3b83405d58"}
+  ]
+}

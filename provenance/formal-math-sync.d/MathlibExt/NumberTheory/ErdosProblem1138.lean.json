@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem1138.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c95920c4a7142cfb08519b10f58395a881a06dfe3e286b29a6d1de5a71d0aed", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem1138Wanted.lean when the refutation of Vardi’s prime-gap asymptotic was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ErdosProblem1138Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: quote erdosproblems.com/1138's credit and credit the argument of Sunder, Kumrawat and Cheri (unrefereed, pinned); drop the external Lean link and the migration line. Give the proved or refuted declaration a status-free bold title. Qualify the status-free title where the statement is narrower. Drop the remaining verdict sentence and the verdict in the module heading. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}

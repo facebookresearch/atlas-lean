@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MinConditionTwoElementsLocallyFiniteRadicalKourovka9Problem80Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "399ea5330a46052cbdd493e822771f4eff64bd99b3e22ba483327ffdf622524f", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bd426d62c07ff049769ef3788e7dba0900d159445478d2c0c35e65bb60243d5a"}
+  ]
+}

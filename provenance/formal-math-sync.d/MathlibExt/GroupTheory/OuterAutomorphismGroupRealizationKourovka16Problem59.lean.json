@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/OuterAutomorphismGroupRealizationKourovka16Problem59.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a3106b06c61f2b68532056502c3f3eea6d33c92c2f8f1acaabc865dc01045709", "rationale": "Moved from WantedExt/GroupTheory/OuterAutomorphismGroupRealizationKourovka16Problem59Wanted.lean when the wanted statement was proved, keeping the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/OuterAutomorphismGroupRealizationKourovka16Problem59Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

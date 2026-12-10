@@ -33,6 +33,7 @@ concentration then upgrades convergence in expectation to almost sure convergenc
 - [Symmetric matrix of an upper-triangular array](symmetric-matrix.md)
 - [The symmetric matrix of an array is Hermitian](symmetric-matrix-is-hermitian.md)
 - [Concentration of linear spectral statistics](concentration-trace-lipschitz.md)
+- [Stieltjes transform, Marchenko–Pastur, circular law, and Dyson Brownian motion](spectral-laws-and-dyson-bm/README.md)
 
 ## Related topics
 

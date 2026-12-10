@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/ModelTheory/FreeGroupsRankTwoThreeElementaryKourovka9Problem67Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a1deb8144757eebf40d8342b1cf0d0d4d9af2dbf99d7bd682549800974c3beb", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e727803c3f50003c0a2a1df8a3315228b7f5c0e6645402369fb81cfcc5a242bb"}
+  ]
+}

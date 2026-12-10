@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/PGroupEqualOrderGeneratorsKourovka11Problem6.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6135d2159b3d2270e1d4cfa60cc334df2aeb656402ecd69b4cfdcbb3a7666478", "rationale": "Moved from WantedExt/GroupTheory/PGroupEqualOrderGeneratorsKourovka11Problem6Wanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+    {"path": "MathlibExt/GroupTheory/PGroupEqualOrderGeneratorsKourovka11Problem6.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f7ca59a3bc7a2d4999a813b9d0da3dada3584c733c2b1c4f5c2c43dce182e462", "rationale": "Moved from WantedExt/GroupTheory/PGroupEqualOrderGeneratorsKourovka11Problem6Wanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
   ]
 }

@@ -1,4 +1,4 @@
-# Barker's linear recurrence for A022030 holds
+# Barker's linear recurrence for A022030, as a statement
 
 For every natural number $n \ge 4$, the
 sequence $a$ of OEIS A022030 satisfies $a(n) = 4a(n - 1) - a(n - 3) + a(n - 4)$, with the

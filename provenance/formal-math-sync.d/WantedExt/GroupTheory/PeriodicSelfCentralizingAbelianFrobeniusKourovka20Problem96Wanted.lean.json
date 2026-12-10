@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PeriodicSelfCentralizingAbelianFrobeniusKourovka20Problem96Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dcb9a2e9cbec61eb5b983e16ebec8d436fe9759354a5c9e4a1f1d455bddcd651", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "48f9433ff6ce7a392dd62d45b26c03ec85a674badd44c2b81f94bad7f51d7f3d"}
+  ]
+}

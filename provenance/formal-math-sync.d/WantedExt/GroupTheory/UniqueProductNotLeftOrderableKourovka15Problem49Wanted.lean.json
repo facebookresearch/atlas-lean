@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/UniqueProductNotLeftOrderableKourovka15Problem49Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "44360cec20f7d8cddf68cab22ece6a536dba916102b7862db8c958fd3c70ac56", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d52daacce7ee896cd19ed4bb152a5b031f208602f50d49f73e9c7da4f7242d4d"}
+  ]
+}

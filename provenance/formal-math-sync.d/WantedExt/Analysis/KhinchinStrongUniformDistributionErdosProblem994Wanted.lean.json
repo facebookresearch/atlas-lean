@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/KhinchinStrongUniformDistributionErdosProblem994Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "11f002e45cfb6d88b2976a30092463aafd0ef9dd9f064b40172521f81271e99f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ea9f3c3ebc40ac81872185430ff0f3ad5a757fa9717b04ac2819694793603ee0"}
+  ]
+}

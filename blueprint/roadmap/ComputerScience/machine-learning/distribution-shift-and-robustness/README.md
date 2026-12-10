@@ -8,6 +8,11 @@ Robustness of learned predictors to input perturbations and to shifts between th
 
 ## Validating a score across sites
 
+- [Encounter Table](encounter-table.md)
+- [Population](population.md)
+- [Event Sum](event-sum.md)
+- [Attained Sites](attained-sites.md)
+- [Empirical Reliability](empirical-reliability.md)
 - [Site reliability at an attained forecast value](site-reliability-table.md): which encounters go in the denominator?
 - [Reading conditional Brier risk through least squares](conditional-brier-risk.md): which report minimizes the expected loss?
 - [Event probability within a score bin as a mixture over sites](calibration-under-site-mixtures.md): when does pooled agreement persist?

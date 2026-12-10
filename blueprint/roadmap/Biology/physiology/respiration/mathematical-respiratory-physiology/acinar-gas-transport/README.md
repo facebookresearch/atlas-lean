@@ -11,6 +11,8 @@ acini are more efficient. For the alveolated-acinus oxygen model whose blood equ
 from simulations that oxygen partial pressure varies little within a healthy acinus.
 
 - [Per-branch transport equations of oxygen and carbon dioxide in a symmetric lung tree](per-branch-transport-equations-of-oxygen-and-carbon-dioxide-in-a-symmetric-lung-tree.md)
+- [Ventilation Power](ventilation-power.md)
+- [Stationarity Function](stationarity-function.md)
 - [Stationarity condition for minimal ventilation power at fixed oxygen uptake](stationarity-condition-for-minimal-ventilation-power-at-fixed-oxygen-uptake.md)
 - [Unscreened perimeter length and acinus Péclet number](unscreened-perimeter-length-and-acinus-peclet-number.md)
 - [Capillary blood oxygen equation of an alveolated-acinus model](capillary-blood-oxygen-equation-of-an-alveolated-acinus-model.md)

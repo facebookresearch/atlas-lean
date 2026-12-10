@@ -38,3 +38,5 @@ bounded through a near-optimality dimension defined with packing numbers.
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
   [From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning](https://hal.science/hal-00747575v5)), Sections 3.4 and 4.2.
+
+- [Run of HOO with random tie-breaking](coin-run.md)

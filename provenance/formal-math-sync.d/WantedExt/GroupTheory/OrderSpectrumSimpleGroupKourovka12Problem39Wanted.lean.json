@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OrderSpectrumSimpleGroupKourovka12Problem39Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "39fe38c87c8e9fdf87388237f82a9fa0ac10e11311c05bdd2f8cd17fb3508776", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_commit": "71eaab210befd21bb114b6ed5b2cec1a6051cb40", "upstream_sha256": "aaeb64eeabe1ec5ca7e5cacc51b3496121f0d769e7e3e7e149c62f232a617b67"}
+  ]
+}

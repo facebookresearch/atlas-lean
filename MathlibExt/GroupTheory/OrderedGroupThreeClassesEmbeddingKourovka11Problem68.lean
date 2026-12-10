@@ -35,7 +35,8 @@ that cannot acquire a square root in any bi-ordered overgroup.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.68 (B.
-Neumann). UnsolvedMath record UM-00700760 (`KOU-11.68`), dataset ulamai/UnsolvedMath v1.8.0.
+Neumann). UnsolvedMath record UM-00700760 (`KOU-11.68`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A fully ordered group is a group with a two-sided invariant linear order: Mathlib's `MulLeftMono`
 and `MulRightMono` (`a ≤ b` implies `c * a ≤ c * b` and `a * c ≤ b * c`). "Continuing the given

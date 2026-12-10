@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/TwoThreePowerRepresentationsErdosProblem407Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "57f77d964bd2fbebcc0fef2dcc7d080bdbf792cd2cee4f0de399d8339a1803a0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "37901b6464593535ac807be4cb3f595a581499582434cdf7abb2f478faa1ed4c"}
+  ]
+}

@@ -37,3 +37,8 @@ Reading: Osborne and Rubinstein (1994), §§13.1–13.2 and 14.4; Vickrey, [Coun
 - [Noncooperative games](../noncooperative-games/README.md): strategic games without binding agreements.
 - [Linear programming](../../Geometry/convex-geometry/linear-programming/README.md): LP duality, the tool behind the Bondareva–Shapley theorem.
 - [Stable marriage problem](../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md): stable matchings, the core of the marriage game, found by the Gale–Shapley algorithm.
+
+- [Convex games and marginal allocations](convex-games-and-marginal-allocations/README.md)
+
+
+- [Voting games and pivotal power](voting-games-and-pivotal-power/README.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/DivisorSumFreeSetLowerBoundWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b3151f0a6cdc9dc45f80a9fbba7eceff53362a882e614de11f2d2e398e4d5eb4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "81a9f9f2a3c7c5e19baab5080adf7c3d5180103e7064ebe4257b694efe421c58"}
+  ]
+}

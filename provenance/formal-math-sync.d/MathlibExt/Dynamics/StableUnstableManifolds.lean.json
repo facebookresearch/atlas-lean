@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Dynamics/StableUnstableManifolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "090ee4205dae4213ad3f694ae371eda61199ffd6b4c9fc2568f20449b7181aa6", "rationale": "Moved from WantedExt/Dynamics/StableUnstableManifoldsWanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Dynamics/StableUnstableManifoldsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The production module imports the Mathlib instances needed to preserve the elaborated definition of complexEigenvalues. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}

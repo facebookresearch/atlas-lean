@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/MaximumTermRatioLimitErdosProblem227Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "41d22170e160ef245f8b789d8b4e13300e49d05268cdebc9beebfef6cd0445ad", "rationale": "ATLAS-side docstring edit not in formal-math: the maxTerm, maxModulus and module docstrings describe real suprema guaranteed to be attained when the series converges on C and r >= 0, and the resolution docstring no longer states Clunie's unpublished result as proved. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4e0ec7d409a76ca5002a41ea9f5f221f94de3e209292749fc5143cf3e98c4912"}
+  ]
+}

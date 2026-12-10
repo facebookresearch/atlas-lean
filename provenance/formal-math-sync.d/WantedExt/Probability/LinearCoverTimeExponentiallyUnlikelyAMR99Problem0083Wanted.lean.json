@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/LinearCoverTimeExponentiallyUnlikelyAMR99Problem0083Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "31d72e2e89e686288c8f4e877a9dadf597ed8fe3c8bc250894cbefc6cfb6a794", "rationale": "ATLAS-side docstring edit not in formal-math: the coverProb docstring says that it sums over walks of exactly m steps and is a cover probability only when the start has positive degree. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "57b26a9120907368594c3fb10b91354a9c93c48ec09c937bfa8ec8031e7af7ad"}
+  ]
+}

@@ -17,7 +17,8 @@ import Mathlib.Analysis.Complex.Schwarz
 
 We prove the existence of a greatest radius satisfying the convexity and Carathéodory conditions.
 
-Source record `AMR-022-6022__2306022`.
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `AMR-022-6022`),
+CC BY 4.0.
 
 ## Clause inventory for AMR-022-6022, Hayman Problem 6.22
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/QuasiIdentityBasisFreeGroupKourovka5Problem51Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7951d5060542fcef286a30688eb5b0a43b985bf7766899ab11980a94e2ac0ff4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1e46f64db1ab326c05e5924c6df192b7783030ca97c2f98195fe7bea33bd33c3"}
+  ]
+}

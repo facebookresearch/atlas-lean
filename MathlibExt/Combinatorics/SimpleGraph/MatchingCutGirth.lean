@@ -59,7 +59,8 @@ no matching cut. The weight and cycle-counting lemmas adapt the private helpers 
 
 namespace MathlibExt.Combinatorics.MatchingCutGirthWanted
 
-/-! Source record `OPG-37364`, ported from the Open Problem Garden entry
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-37364`), CC BY 4.0, ported from the Open Problem Garden entry
 "Matching cut and girth"
 (http://www.openproblemgarden.org/op/matching_cut_and_girth).
 

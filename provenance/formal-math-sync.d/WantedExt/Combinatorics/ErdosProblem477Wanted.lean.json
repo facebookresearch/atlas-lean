@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/ErdosProblem477Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2209b27e825bc646aa95ed92e71c19ffb67a68f8ca75216414e6ae35097adf2d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "6d139ffa91dd3be293422e97e9241238f2e0750c6ae00961b7f60b6ffd3e5732"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/UpperDensityUnitSumErdosProblem298Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "23dc96a1107ee27e45ce2e646bf204c25265dd7c7f63ce7e0319433fdc3d9613", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a80cd9a9113604e7a2fbffc9ed35fe77dd1e660419d53cc6923d80d7c1df3df4"}
+  ]
+}

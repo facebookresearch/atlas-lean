@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem690.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e32d68f09da2cf7b442e37a30b6cc6e8417979975e2f438e35251cd3017da0bf", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem690Wanted.lean when the wanted statement was proved, preserving all declaration names and statements. Also: quote Cambie's Theorem 5, cite its published version (J. Number Theory 2026) and quote erdosproblems.com/690, pinned; drop the migration line. Attribute the example values to the proof of Cambie's Theorem 5. Give the proved or refuted declaration a status-free bold title."}
+  ]
+}

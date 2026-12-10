@@ -24,7 +24,8 @@ namespace MathlibExt.Analysis.KhinchinStrongUniformDistributionErdosProblem994Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #994, https://www.erdosproblems.com/994 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30007115 (`EP-994`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30007115 (`EP-994`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Khinchin's conjecture fixes `E` first: with 'for almost every `α`, for all `E`' the statement fails
 trivially, by removing the countable orbit `{{kα} : k ≥ 1}` from `(0, 1)`. Measurable means Lebesgue

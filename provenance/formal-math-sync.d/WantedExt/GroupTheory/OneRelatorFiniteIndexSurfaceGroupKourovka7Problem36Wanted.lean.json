@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OneRelatorFiniteIndexSurfaceGroupKourovka7Problem36Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "af552bfd0eed429dcdc5143adb65312805497fdbbfe202b1ea0058643088d7af", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7e893a34002e7f25820c40b06ee23355870058fdbf1a096a1dfaae3661f95c3f"}
+  ]
+}

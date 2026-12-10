@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ElementOrdersOneToSevenAlternatingKourovka19Problem80Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4b433c96e37cfb593fa7f09f36654db8fd075dfbbeb838083ec5170659865fcb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "887cd047bb943d761aa2e0c181126da693dd5aa18a737714a4d63b2c37f78b18"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem650.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "12c377114935e39edb3d1ac02f3d2cf7856aa7a300fd3bc8426e285d53d9abab", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem650Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ErdosProblem650Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}

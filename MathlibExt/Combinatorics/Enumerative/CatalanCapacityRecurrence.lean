@@ -39,51 +39,52 @@ private theorem depth_last {n : ℕ} (w : Fin (n + 1) → ℕ) : depth w (Fin.la
     exact Finset.sup_le fun k hk => ((not_lt_of_ge (Fin.le_last k)) (mem_filter.mp hk).2).elim
   simp [depth, h]
 
+/-- For `v : Fin p → ℕ`, `u : Fin m → ℕ`, and a decidable predicate `P` on `Fin (p + m)`, the
+filtered supremum of `Fin.append v u` is the join of the supremum of `v` over indices `a` with
+`P (a.castAdd m)` and the supremum of `u` over indices `b` with `P (b.natAdd p)`. -/
+private theorem sup_filter_append {p m : ℕ} (P : Fin (p + m) → Prop) [DecidablePred P]
+    (v : Fin p → ℕ) (u : Fin m → ℕ) :
+    (univ.filter P).sup (Fin.append v u) =
+      (univ.filter fun a => P (a.castAdd m)).sup v ⊔
+        (univ.filter fun b => P (b.natAdd p)).sup u := by
+  apply eq_of_forall_ge_iff
+  intro l
+  simp only [Finset.sup_le_iff, mem_filter, mem_univ, true_and, sup_le_iff,
+    Fin.forall_fin_add (m := p) (n := m), Fin.append_left, Fin.append_right]
+
+/-- In `Fin (p + m)`, each position of the left block precedes each one of the right block. -/
+private theorem castAdd_lt_natAdd {p m : ℕ} (a : Fin p) (b : Fin m) :
+    a.castAdd m < b.natAdd p := by
+  exact Fin.lt_def.mpr (Nat.lt_of_lt_of_le (Fin.castAdd_lt m a) (Fin.le_coe_natAdd p b))
+
 -- The prefix depths are unchanged if the last prefix letter bounds either block from above.
 private theorem depth_append_left {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin m → ℕ)
     (h : (∀ a, v a ≤ v (Fin.last p)) ∨ (∀ b, u b ≤ v (Fin.last p))) (a : Fin (p + 1)) :
     depth (Fin.append v u) (a.castAdd m) = depth v a := by
   let w := Fin.append v u
   have hl : beforeHeight w (a.castAdd m) = beforeHeight v a := by
-    apply eq_of_forall_ge_iff
-    intro l
-    simp only [beforeHeight, w, Finset.sup_le_iff, mem_filter, mem_univ, true_and,
-      Fin.forall_fin_add (m := p + 1) (n := m), Fin.append_left, Fin.append_right,
-      Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd]
-    exact and_iff_left (fun b hb => by have := a.isLt; omega)
-  have hr : afterHeight v a ≤ afterHeight w (a.castAdd m) := by
-    apply Finset.sup_le
-    intro b hb
-    have hk : a.castAdd m < b.castAdd m := (mem_filter.mp hb).2
-    simpa only [w, Fin.append_left] using
-      (Finset.le_sup (f := w) (mem_filter.mpr ⟨mem_univ (b.castAdd m), hk⟩))
+    simp [w, sup_filter_append, (castAdd_lt_natAdd _ _).asymm]
+    rfl
+  have he : afterHeight w (a.castAdd m) = afterHeight v a ⊔ univ.sup u := by
+    simp [w, sup_filter_append, castAdd_lt_natAdd]
+    rfl
   change min (beforeHeight w (a.castAdd m)) (afterHeight w (a.castAdd m)) - w (a.castAdd m) = _
   have hw : w (a.castAdd m) = v a := Fin.append_left ..
-  rw [hl, hw]
+  rw [hl, hw, he]
   rcases (Fin.le_last a).lt_or_eq with ha | rfl
   · have hlast : v (Fin.last p) ≤ afterHeight v a :=
       Finset.le_sup (mem_filter.mpr ⟨mem_univ _, ha⟩)
     change _ = min (beforeHeight v a) (afterHeight v a) - v a
     rcases h with hv | hu
     · have hv' : beforeHeight v a ≤ v (Fin.last p) := Finset.sup_le fun b _ => hv b
-      rw [min_eq_left (hv'.trans (hlast.trans hr)), min_eq_left (hv'.trans hlast)]
-    · have he : afterHeight w (a.castAdd m) = afterHeight v a := by
-        refine le_antisymm ?_ hr
-        simp only [afterHeight, w, Finset.sup_le_iff, mem_filter, mem_univ, true_and,
-          Fin.forall_fin_add (m := p + 1) (n := m), Fin.append_left, Fin.append_right,
-          Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd]
-        exact ⟨fun b hb => Finset.le_sup (mem_filter.mpr ⟨mem_univ _, hb⟩),
-          fun b _ => (hu b).trans hlast⟩
-      rw [he]
+      rw [min_eq_left (hv'.trans (hlast.trans le_sup_left)), min_eq_left (hv'.trans hlast)]
+    · rw [sup_eq_left.mpr (Finset.sup_le fun b _ => (hu b).trans hlast)]
   · rw [depth_last]
     apply Nat.sub_eq_zero_of_le
     rcases h with hv | hu
     · exact (min_le_left _ _).trans (Finset.sup_le fun b _ => hv b)
-    · refine (min_le_right _ _).trans ?_
-      simp only [afterHeight, w, Finset.sup_le_iff, mem_filter, mem_univ, true_and,
-        Fin.forall_fin_add (m := p + 1) (n := m), Fin.append_left, Fin.append_right,
-        Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd, Fin.val_last]
-      exact ⟨fun b hb => by have := b.isLt; omega, fun b _ => hu b⟩
+    · have h0 : afterHeight v (Fin.last p) = 0 := by simp [Fin.lt_iff_le_and_ne]
+      exact (min_le_right _ _).trans (sup_le (by omega) (Finset.sup_le fun b _ => hu b))
 
 private theorem capacity_snoc {p : ℕ} (v : Fin (p + 1) → ℕ) (i : ℕ)
     (h : (∀ a, v a ≤ v (Fin.last p)) ∨ i ≤ v (Fin.last p)) :
@@ -110,24 +111,17 @@ private theorem capacity_append_snoc {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : 
       simpa [t] using hu b
   have htail (b : Fin m) : depth w (b.castSucc.natAdd (p + 1)) = i - u b := by
     let k := b.castSucc.natAdd (p + 1)
-    let l := (Fin.last p).castAdd (m + 1)
-    let r := (Fin.last m).natAdd (p + 1)
-    have hl : l < k := by simp [l, k, Fin.lt_def]; omega
-    have hr : k < r := by simp [k, r, Fin.lt_def]
     have hL : i ≤ beforeHeight w k := hv.trans (by
-      simpa only [w, l, Fin.append_left] using
-        (Finset.le_sup (f := w) (mem_filter.mpr ⟨mem_univ l, hl⟩)))
+      simpa only [w, Fin.append_left] using (Finset.le_sup (f := w)
+        (mem_filter.mpr ⟨mem_univ ((Fin.last p).castAdd (m + 1)),
+          castAdd_lt_natAdd (Fin.last p) b.castSucc⟩)))
     have hR : afterHeight w k = i := by
-      apply le_antisymm
-      · simp only [afterHeight, w, Finset.sup_le_iff, mem_filter, mem_univ, true_and,
-          Fin.forall_fin_add (m := p + 1) (n := m + 1), Fin.append_left, Fin.append_right,
-          Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd]
-        refine ⟨fun a ha => ?_, fun b' _ => ht b'⟩
-        have := a.isLt
-        simp [k] at ha
-        omega
-      · simpa only [w, r, Fin.append_right, t, Fin.snoc_last] using
-          (Finset.le_sup (f := w) (mem_filter.mpr ⟨mem_univ r, hr⟩))
+      have e : afterHeight w k = afterHeight t b.castSucc := by
+        simp [w, k, sup_filter_append, (castAdd_lt_natAdd _ _).asymm]
+      rw [e]
+      refine le_antisymm (Finset.sup_le fun b' _ => ht b') ?_
+      simpa [t] using
+        (Finset.le_sup (f := t) (mem_filter.mpr ⟨mem_univ _, Fin.castSucc_lt_last b⟩))
     change min (beforeHeight w k) (afterHeight w k) - w k = _
     simp only [hR, min_eq_right hL, w, k, Fin.append_right, t, Fin.snoc_castSucc]
   change (∑ a, depth w a) = (∑ a, depth v a) + (m * i - ∑ b, u b)
@@ -381,8 +375,7 @@ private theorem append_mem_gap {p m i : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin 
     have hkt : ∀ a : Fin (p + 1), ¬ k < a.castAdd (m + 1) := fun a h =>
       (Fin.le_last a).not_gt (show Fin.last p < a from h)
     have hkr (b : Fin (m + 1)) : k < b.natAdd (p + 1) := by
-      change p < p + 1 + b.val
-      omega
+      exact castAdd_lt_natAdd (Fin.last p) b
     constructor
     · rintro ⟨a, ha, hv, hu⟩
       have e : a = k := Fin.ext (by omega)

@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FirstCohomologyDimensionKourovka16Problem55Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.55 (V. D.
-Mazurov). UnsolvedMath record UM-00701247 (`KOU-16.55`), dataset ulamai/UnsolvedMath v1.8.0.
+Mazurov). UnsolvedMath record UM-00701247 (`KOU-16.55`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `V` is a finite-dimensional representation `ρ` of `G` over an arbitrary field `k`; faithful means
 that `ρ` is injective, and absolutely irreducible is stated as irreducible with only scalar

@@ -402,50 +402,52 @@ theorem ancillaMul_mem_unitaryGroup {U : Matrix (κ × ι) (κ × ι) ℂ}
   show _ * _ ∈ Matrix.unitaryGroup _ ℂ
   exact mul_mem hX hY
 
+/-- The error of a product of encodings: if `U` is unitary, `0 ≤ α`, `0 ≤ δ`,
+`‖A - α • ancillaBlock oκ U‖ ≤ δ`, `‖B - β • B'‖ ≤ ε` and `‖B‖ ≤ b`, then
+`‖A * B - (α * β) • (ancillaBlock oκ U * B')‖ ≤ δ * b + α * ε`. -/
+private theorem norm_mul_sub_smul_ancillaBlock_mul_le {A B B' : Matrix ι ι ℂ} {α β δ ε b : ℝ}
+    {oκ : κ} {U : Matrix (κ × ι) (κ × ι) ℂ} (hUmem : U ∈ Matrix.unitaryGroup (κ × ι) ℂ)
+    (hα : 0 ≤ α) (hδ : 0 ≤ δ) (hUerr : ‖A - (α : ℂ) • ancillaBlock oκ U‖ ≤ δ)
+    (hVerr : ‖B - (β : ℂ) • B'‖ ≤ ε) (hB : ‖B‖ ≤ b) :
+    ‖A * B - ((α * β : ℝ) : ℂ) • (ancillaBlock oκ U * B')‖ ≤ δ * b + α * ε := by
+  have hαB := norm_smul_ancillaBlock oκ U α hUmem hα
+  have hsmul : ((α * β : ℝ) : ℂ) • (ancillaBlock oκ U * B') =
+      ((α : ℂ) • ancillaBlock oκ U) * ((β : ℂ) • B') := by
+    have hcast : ((α * β : ℝ) : ℂ) = (α : ℂ) * (β : ℂ) := by simp
+    rw [hcast, smul_mul_assoc, mul_smul_comm, ← smul_assoc, smul_eq_mul]
+  have hdecomp : A * B - ((α * β : ℝ) : ℂ) • (ancillaBlock oκ U * B') =
+      (A - (α : ℂ) • ancillaBlock oκ U) * B +
+      ((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • B') := by
+    rw [hsmul]
+    simp only [sub_mul, mul_sub]
+    abel
+  rw [hdecomp]
+  have h1 : ‖(A - (α : ℂ) • ancillaBlock oκ U) * B‖ ≤ δ * b :=
+    le_trans (by apply norm_mul_le) (mul_le_mul hUerr hB (by positivity) hδ)
+  have h2 : ‖((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • B')‖ ≤ α * ε :=
+    le_trans (by apply norm_mul_le) (mul_le_mul hαB hVerr (by positivity) hα)
+  calc ‖(A - (α : ℂ) • ancillaBlock oκ U) * B +
+        ((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • B')‖
+        ≤ ‖(A - (α : ℂ) • ancillaBlock oκ U) * B‖ +
+          ‖((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • B')‖ := by
+          apply norm_add_le
+    _ ≤ δ * b + α * ε := add_le_add h1 h2
+
 /-- Lemma 53 with the cross term `δ * ε` that the source proof omits. -/
 theorem IsBlockEncoding.mul {A B : Matrix ι ι ℂ} {α β δ ε : ℝ} {oκ : κ} {oμ : μ}
     {U : Matrix (κ × ι) (κ × ι) ℂ} {V : Matrix (μ × ι) (μ × ι) ℂ}
     (hU : IsBlockEncoding A α δ oκ U) (hV : IsBlockEncoding B β ε oμ V)
     (hα : 0 ≤ α) (hβ : 0 ≤ β) :
     IsBlockEncoding (A * B) (α * β) (α * ε + β * δ + δ * ε) (oμ, oκ) (ancillaMul U V) := by
+  have hBnorm : ‖B‖ ≤ β + ε := hV.norm_le
   obtain ⟨hUmem, hUerr, hα0, hδ⟩ := hU
-  obtain ⟨hVmem, hVerr, hβ0, hε0⟩ := hV
-  have hαB := norm_smul_ancillaBlock oκ U α hUmem hα
-  have hβB := norm_smul_ancillaBlock oμ V β hVmem hβ
-  have hBnorm : ‖B‖ ≤ β + ε := by
-    have hdecompB : B = (B - (β : ℂ) • ancillaBlock oμ V) + (β : ℂ) • ancillaBlock oμ V := by
-      rw [sub_add_cancel]
-    calc ‖B‖ = ‖(B - (β : ℂ) • ancillaBlock oμ V) + (β : ℂ) • ancillaBlock oμ V‖ :=
-          congrArg _ hdecompB
-      _ ≤ ‖B - (β : ℂ) • ancillaBlock oμ V‖ + ‖(β : ℂ) • ancillaBlock oμ V‖ := by
-          apply norm_add_le
-      _ ≤ ε + β := add_le_add hVerr hβB
-      _ = β + ε := add_comm _ _
-  have hsmul : ((α * β : ℝ) : ℂ) • (ancillaBlock oκ U * ancillaBlock oμ V) =
-      ((α : ℂ) • ancillaBlock oκ U) * ((β : ℂ) • ancillaBlock oμ V) := by
-    have hcast : ((α * β : ℝ) : ℂ) = (α : ℂ) * (β : ℂ) := by simp
-    rw [hcast, smul_mul_assoc, mul_smul_comm, ← smul_assoc, smul_eq_mul]
-  have hdecomp : A * B - ((α * β : ℝ) : ℂ) • (ancillaBlock oκ U * ancillaBlock oμ V) =
-      (A - (α : ℂ) • ancillaBlock oκ U) * B +
-      ((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • ancillaBlock oμ V) := by
-    rw [hsmul]
-    simp only [sub_mul, mul_sub]
-    abel
-  refine ⟨ancillaMul_mem_unitaryGroup hUmem hVmem, ?_, mul_nonneg hα0 hβ0,
-    add_nonneg (add_nonneg (mul_nonneg hα0 hε0) (mul_nonneg hβ0 hδ)) (mul_nonneg hδ hε0)⟩
-  rw [ancillaBlock_ancillaMul, hdecomp]
-  have h1 : ‖(A - (α : ℂ) • ancillaBlock oκ U) * B‖ ≤ δ * ‖B‖ :=
-    le_trans (by apply norm_mul_le) (mul_le_mul hUerr le_rfl (by positivity) hδ)
-  have h2 : ‖((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • ancillaBlock oμ V)‖ ≤ α * ε :=
-    le_trans (by apply norm_mul_le) (mul_le_mul hαB hVerr (by positivity) hα)
-  calc ‖(A - (α : ℂ) • ancillaBlock oκ U) * B +
-        ((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • ancillaBlock oμ V)‖
-        ≤ ‖(A - (α : ℂ) • ancillaBlock oκ U) * B‖ +
-          ‖((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • ancillaBlock oμ V)‖ := by
-          apply norm_add_le
-    _ ≤ δ * ‖B‖ + α * ε := add_le_add h1 h2
-    _ ≤ δ * (β + ε) + α * ε :=
-        add_le_add (mul_le_mul_of_nonneg_left hBnorm hδ) le_rfl
+  obtain ⟨hVmem, hVerr, -, hε0⟩ := hV
+  refine ⟨ancillaMul_mem_unitaryGroup hUmem hVmem, ?_, mul_nonneg hα0 hβ,
+    add_nonneg (add_nonneg (mul_nonneg hα0 hε0) (mul_nonneg hβ hδ)) (mul_nonneg hδ hε0)⟩
+  rw [ancillaBlock_ancillaMul]
+  calc ‖A * B - ((α * β : ℝ) : ℂ) • (ancillaBlock oκ U * ancillaBlock oμ V)‖
+      ≤ δ * (β + ε) + α * ε :=
+        norm_mul_sub_smul_ancillaBlock_mul_le hUmem hα hδ hUerr hVerr hBnorm
     _ = α * ε + β * δ + δ * ε := by ring
 
 /-- Lemma 53 as stated, under the bound `‖B‖ ≤ β` that its proof uses. -/
@@ -456,30 +458,11 @@ theorem IsBlockEncoding.mul_of_norm_le {A B : Matrix ι ι ℂ} {α β δ ε : �
     IsBlockEncoding (A * B) (α * β) (α * ε + β * δ) (oμ, oκ) (ancillaMul U V) := by
   obtain ⟨hUmem, hUerr, hα0, hδ⟩ := hU
   obtain ⟨hVmem, hVerr, hβ0, hε0⟩ := hV
-  have hαB := norm_smul_ancillaBlock oκ U α hUmem hα
-  have hsmul : ((α * β : ℝ) : ℂ) • (ancillaBlock oκ U * ancillaBlock oμ V) =
-      ((α : ℂ) • ancillaBlock oκ U) * ((β : ℂ) • ancillaBlock oμ V) := by
-    have hcast : ((α * β : ℝ) : ℂ) = (α : ℂ) * (β : ℂ) := by simp
-    rw [hcast, smul_mul_assoc, mul_smul_comm, ← smul_assoc, smul_eq_mul]
-  have hdecomp : A * B - ((α * β : ℝ) : ℂ) • (ancillaBlock oκ U * ancillaBlock oμ V) =
-      (A - (α : ℂ) • ancillaBlock oκ U) * B +
-      ((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • ancillaBlock oμ V) := by
-    rw [hsmul]
-    simp only [sub_mul, mul_sub]
-    abel
   refine ⟨ancillaMul_mem_unitaryGroup hUmem hVmem, ?_, mul_nonneg hα0 hβ0,
     add_nonneg (mul_nonneg hα0 hε0) (mul_nonneg hβ0 hδ)⟩
-  rw [ancillaBlock_ancillaMul, hdecomp]
-  have h1 : ‖(A - (α : ℂ) • ancillaBlock oκ U) * B‖ ≤ δ * β :=
-    le_trans (by apply norm_mul_le) (mul_le_mul hUerr hB (by positivity) hδ)
-  have h2 : ‖((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • ancillaBlock oμ V)‖ ≤ α * ε :=
-    le_trans (by apply norm_mul_le) (mul_le_mul hαB hVerr (by positivity) hα)
-  calc ‖(A - (α : ℂ) • ancillaBlock oκ U) * B +
-        ((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • ancillaBlock oμ V)‖
-        ≤ ‖(A - (α : ℂ) • ancillaBlock oκ U) * B‖ +
-          ‖((α : ℂ) • ancillaBlock oκ U) * (B - (β : ℂ) • ancillaBlock oμ V)‖ := by
-          apply norm_add_le
-    _ ≤ δ * β + α * ε := add_le_add h1 h2
+  rw [ancillaBlock_ancillaMul]
+  calc ‖A * B - ((α * β : ℝ) : ℂ) • (ancillaBlock oκ U * ancillaBlock oμ V)‖
+      ≤ δ * β + α * ε := norm_mul_sub_smul_ancillaBlock_mul_le hUmem hα hδ hUerr hVerr hB
     _ = α * ε + β * δ := by ring
 
 /-- `Fin (2 ^ b) × Fin (2 ^ a) ≃ Fin (2 ^ (a + b))`, sending `(0, 0)` to `0`. -/

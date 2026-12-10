@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/Enumerative/TwoPatternAvoidanceCountsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8bbed08e8eb68fe7271edd6ea3016d1b0eb909011f51280f9c04b14e844a4869", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Move the proved `dascDdesGF_231_312` to MathlibExt/Combinatorics/Enumerative/DoubleAscentDescent.lean and re-export it here. Elaborate the ascent and descent counts and their generating function in source order to preserve the terms shared with the double ascent and double descent identity. Also: Move the proved `ascDesGF_132_321` to MathlibExt/Combinatorics/Enumerative/AscentDescent132321.lean and re-export it here. Also: Move the proved ascDesGF_213_231 to MathlibExt/Combinatorics/Enumerative/AscentDescent213231.lean and re-export it here. Also: Move the proved `twoPatternAvoiderCount_length_three` to MathlibExt/Combinatorics/Enumerative/TwoPatternAvoidanceCountsTwoPatternAvoiderCountLengthThree.lean and re-export it here.", "upstream_sha256": "fdde7cc835636a813f01685824e3eeebeaa6fa0ed525f989381198b929f6f70e"}
+  ]
+}

@@ -37,7 +37,8 @@ open Topology
 
 namespace MathlibExt.Analysis.RudinHInfinityArcLimitsWanted
 
-/-! Source record `AMR-022-5076`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-5076`), CC BY 4.0. -/
 
 /-- A non-tangential arc at `1`: the injective continuous image of `[0, 1]`
 with endpoint `1`, otherwise in the disc, and contained in some Stolz

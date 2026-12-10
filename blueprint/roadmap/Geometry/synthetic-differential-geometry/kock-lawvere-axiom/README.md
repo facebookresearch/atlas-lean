@@ -7,6 +7,7 @@ closure where exponentials occur, and the additional algebraic hypotheses of eac
 
 ## Topics
 
+- [Synthetic differentiation](synthetic-differentiation/README.md)
 - [The Kock–Lawvere axiom](the-kock-lawvere-axiom/README.md)
 - [Higher-order infinitesimals and Taylor formulae](higher-order-infinitesimals-and-taylor-formulae/README.md)
 - [Spectra of Weil algebras](spectra-of-weil-algebras/README.md)

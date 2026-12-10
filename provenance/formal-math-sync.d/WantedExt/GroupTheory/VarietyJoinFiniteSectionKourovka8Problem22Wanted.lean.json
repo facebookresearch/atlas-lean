@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/VarietyJoinFiniteSectionKourovka8Problem22Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "bd15a7c64c201c79279029fd13071bece2910f2c632d1d9aeb224d32a4173ed9", "rationale": "Update the import and the source path for the group laws. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "54c96e71f776b99ae5b3f306dbf35fb39ae27c1afbcc2b9ff470a02055376a9e"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ThreeChromaticHypergraphDegreeErdosProblem833.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "efe7727b29d41edc7e6f1a70eb006ddb94c15c515318402688de9e4a863f09b7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Moved from WantedExt/Combinatorics/ThreeChromaticHypergraphDegreeErdosProblem833Wanted.lean when the wanted statement was proved, preserving names and statements. Also: The module docstring now also carries the module docstring of WantedExt/Combinatorics/ThreeChromaticHypergraphDegreeErdosProblem833Wanted.lean (record id UM-30007053, with its source and scope notes), which was lost when #6948 deleted that file as this module took its theorem. Also: quote Erdős-Lovász Theorem 2 and erdosproblems.com/833, pinned to the teorth/erdosproblems record. Drop the internal record tag and status from the module doc. Restore the UnsolvedMath dataset credit (CC BY 4.0) without status. Give the proved or refuted declaration a status-free bold title. Use the agreed one-line UnsolvedMath dataset credit format."}
+  ]
+}

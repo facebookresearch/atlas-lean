@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/PoissonGenericRandomOWR7155442Problem007Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b34e94d3b0c6d195a86bceab1efdbcacd4327e84aac7e9a00f47ca641caeb71e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d9c21ccf1cfc6e20df5d285f54ae85f449a3e1614a0b7ecc36baa5f0246e3c60"}
+  ]
+}

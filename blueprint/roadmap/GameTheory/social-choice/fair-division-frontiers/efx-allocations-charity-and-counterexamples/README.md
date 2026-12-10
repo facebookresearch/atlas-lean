@@ -4,6 +4,8 @@
 - [Envy graph and most envious agent of a partial allocation](envy-graph-most-envious-agent.md)
 - [EFX allocations exist for graphical valuations while EFX orientations are NP-hard](efx-graphical-valuations.md)
 - [EFX exists for two agents with arbitrary monotone valuations](efx-two-agents-monotone-valuations.md)
+- [Has Rainbow Cycle](has-rainbow-cycle.md)
+- [Admissible Part Count](admissible-part-count.md)
 - [Rainbow cycle number](rainbow-cycle-number.md)
 - [Envy-cycle rotation preserves EFX and weakly improves every agent](envy-cycle-rotation-preserves-efx.md)
 - [Upper bounds on the rainbow cycle number](rainbow-cycle-number-upper-bounds.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SquareOfSparsePolynomialErdosProblem485Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d0059b71f8a5e0c1c9ab62641b7f2ee4564afcbfb2962a6f611e54d5a418e1ea", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f5edce2640847c25646d6854ecb60909391b7fac51438c25e14d691ec3726f9b"}
+  ]
+}

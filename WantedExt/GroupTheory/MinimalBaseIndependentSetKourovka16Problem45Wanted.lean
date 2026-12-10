@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.MinimalBaseIndependentSetKourovka16Problem45Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.45 (P. J. Cameron). UnsolvedMath record
-UM-00701237 (`KOU-16.45`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701237 (`KOU-16.45`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Permutation representations are arbitrary actions of `G` on a type `Ω` in `Type`; a base exists only
 for a faithful action. A base is a finite set of points, since a minimal base never repeats a point.

@@ -27,7 +27,7 @@ namespace MathlibExt.Analysis.QuasiconformalUnrectifiableLinesAIMAnalysisProblem
 /-!
 Source: AimPL: Mapping theory in metric spaces, Problem 5.3 (H. Hakobyan, L. Kovalev, J. Tyson),
 http://aimpl.org/mappingmetric/5/. UnsolvedMath record UM-20000592 (`AIM-ANALYSIS-0124`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Quasiconformal uses the metric definition: a homeomorphism of `ℂ` with `limsup_{r → 0} max_{|w - z|
 = r} |f w - f z| / min_{|w - z| = r} |f w - f z|` bounded uniformly in `z`, written as an eventual

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SquareProductDisjointIntervalsErdosProblem363Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e7d3ffd51b3842c365d8a283574e0c59c3bcdd5bb4e9d58da7451b11361cb2d7", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 3ab4d5848 (Address Codex review: state Erdős Problem 363 with interval sizes free). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "aacf2febf33cbb31bca271d21f2b0b7e7868418e7a8c9ccc2d0f4af8ebefd2de"}
+  ]
+}

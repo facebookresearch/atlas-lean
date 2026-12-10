@@ -17,6 +17,7 @@ A *matching mechanism* maps every stated preference profile of a marriage market
 ## Roth's impossibility theorem
 
 - [Roth's impossibility theorem](not-exists-stable-strategy-proof.md)
+- [Not exists all sizes stable strategyproof](not-exists-all-sizes-stable-strategyproo.md)
 - [In Roth's market every stable mechanism is manipulable](roth-stable-mechanism-manipulable.md)
 - [Roth's market has exactly the two stable matchings $x$ and $y$](roth-is-stable-iff.md)
 - [After $m_1$'s misreport, $x$ is the unique stable matching](roth-is-stable-man-misreport-iff.md)
@@ -69,6 +70,16 @@ A *matching mechanism* maps every stated preference profile of a marriage market
 - [Stable collapse](stable-collapse.md)
 - [Stable lift iff](stable-lift-iff.md)
 - [Many-to-one stable matching reduces to one-to-one by quota slots](college-admissions-reduces-to-marriage.md)
+
+## College-optimal stable assignments via seat proposals
+
+- [Stable matching mechanisms and incentives](exists-college-optimal-stable.md)
+
+## Resident deferred acceptance for college admissions
+
+- [Resident DA](resident-da.md)
+- [Resident DA stable](resident-da-stable.md)
+- [Resident DA optimal](resident-da-optimal.md)
 
 ## Related topics
 

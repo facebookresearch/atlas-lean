@@ -27,7 +27,8 @@ namespace MathlibExt.Analysis.LemniscateLargeComponentsErdosProblem511Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #511, https://www.erdosproblems.com/511 (status
-DISPROVED). UnsolvedMath record UM-30006910 (`EP-511`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006910 (`EP-511`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Stated for the closed lemniscate `{z : |f(z)| ≤ 1}`: erdosproblems.com/511 records that Erdős's 1961
 version of the question uses `≤ 1`, and that is the form Pommerenke and Huang refute; the open form

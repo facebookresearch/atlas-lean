@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AutFreeGroupDehnFunctionAMR109Problem0300Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cf4c56a46c349a22b53103796c37c4abe8b787a8a703378cef067a7a066e7550", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "dcd126bf2c04d4b5d3ed4460e8c2b799192b15d8be7fe84590da835f90d52420"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/OddExponentCosetFreePartition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0fd53fee8a08b3159810cb55dcb5355df9847a58e7185f5745f60ac6bec20bbf", "rationale": "Moved from WantedExt/GroupTheory/OddExponentCosetFreePartitionKourovka13Problem46Wanted.lean when the coset-free partition statement was proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/OddExponentCosetFreePartitionKourovka13Problem46Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

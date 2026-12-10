@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CommutatorPowerPeriodicDerivedKourovka13Problem34Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "06b13d3c461f16e542f0e3db93a7fb7e4b13f2cbc433a64ba245148ead7f92bc", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fabe04778ac35f6aa4335a81564578a7499d29987d9c989346d1b544cf4009f1"}
+  ]
+}

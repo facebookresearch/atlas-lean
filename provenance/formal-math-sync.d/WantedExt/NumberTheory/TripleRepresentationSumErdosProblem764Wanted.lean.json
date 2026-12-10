@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/TripleRepresentationSumErdosProblem764Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4e45c7f2d36e1753e931d4b88ca611559cbfb530b79aa80ca3b52c1058bd65f1", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "edaf14a2347fb4164b756f05126cf11e22004aaaef8cae7e18315167d213b644"}
+  ]
+}

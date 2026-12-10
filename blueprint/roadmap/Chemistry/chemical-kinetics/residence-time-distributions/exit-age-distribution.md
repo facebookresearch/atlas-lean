@@ -6,11 +6,13 @@ For a steady single-inlet, single-outlet flow, suppose that the material being t
 
 In a conservative ideal pulse test with a representative inlet tracer, constant outlet volumetric flow, and complete recovery, the normalized outlet concentration is $E(t)=c_{\rm out}(t)/\int_0^\infty c_{\rm out}(s)\,ds$ when the response is a density and the integral is finite and positive. Normalization is by tracer amount passing the outlet, not by the peak concentration.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [An atom is a jump of the cumulative distribution function](../../../Probability/distributions/distribution-functions/cumulative-distribution-function/measure-singleton-eq-cdf-sub-left-lim.md), for the distinction between continuous exit curves and a fixed transit time.
 
-## Proof depends on
+Proof prerequisites:
 
 None; the pulse formula normalizes the outlet tracer flux, whose constant flow factor cancels.
 

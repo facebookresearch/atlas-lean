@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/AlgebraicGraphTheory/AlternatingThreeCycleCayleyGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d7db870f3c9d98f826dc0fb3fd65a60b6a9392c6b69929c58a6df5723fc758a", "rationale": "Moved from WantedExt/GroupTheory/IntegralCayleyGraphsKourovka19Problem50Wanted.lean when the 3-cycle Cayley graph integrality statement was proved, with the same declaration names, statements, definition bodies and docstrings. Also: the module docstring credits the UnsolvedMath dataset (CC BY 4.0), from which the problem statement was adapted. Also: give the docstring of `alternatingThreeCycleCayleyGraphIntegral_holds` a neutral bold title naming the statement."}
+  ]
+}

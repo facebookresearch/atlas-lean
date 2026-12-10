@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/BoundedGapEqualIntervalSumsErdosProblem1213Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f14c2c7cf5d051597f5a2b25e2d1a589ff2ac1c51d276e6403d7efae68649fc1", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b87a4cb5556a149bb9c17d0a9d1f658b0e880f42e7b8de13da140bba44e552b0"}
+  ]
+}

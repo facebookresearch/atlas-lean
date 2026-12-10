@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/UnionOfPureFreeSummandsKourovka2Problem4Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1110f075d9bf6de2390da6bea205e44be0efefb5c07a0f8b9adceedf26b6339c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d9c40c780227712c3ba49773bfac91fda4046d362d81cbd004b7accfebf5a5a1"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/GirthFiveExtremalNumber.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6ae8ca20e050ba88f8f4e776421d4848d6d589b9b49de421dfc943de95ac8eff", "rationale": "Moved the extremal-number definition and the fifty-vertex statement from WantedExt/Combinatorics/SimpleGraph/GirthFiveExtremalValuesWanted.lean when the statement was proved, keeping their names, definition and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/SimpleGraph/GirthFiveExtremalValuesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
+  ]
+}

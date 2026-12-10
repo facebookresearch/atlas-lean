@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CATZeroGroupBoundedPowerRankAMR10Problem0117Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3dafe93c4853f68d1a3aec70c10659f9cbe621ae619708fc2371621378a1a474", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9947c51b348ac854c8764e5c2534fd9b91a3f540303fcdcd477ee22163598d73"}
+  ]
+}

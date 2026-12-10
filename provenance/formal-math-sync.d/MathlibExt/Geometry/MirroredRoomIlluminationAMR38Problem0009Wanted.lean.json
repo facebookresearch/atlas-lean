@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/MirroredRoomIlluminationAMR38Problem0009Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ae9137bc3a9c3d29bb1527618655904baa29d90b962a30fb7957a3da81f79e6a", "rationale": "Moved the definitions from WantedExt/Geometry/MirroredRoomIlluminationAMR38Problem0009Wanted.lean when `everyPointIlluminatesEveryPoint_refuted` was proved, preserving their names and namespace. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

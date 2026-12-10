@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/MultiplicativeSignOmegaBoundWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "75cf8082fd122814ab3a87f331b9826562da285ff83ddc5c1ffa23e8fcdfd753", "rationale": "Complete the UnsolvedMath dataset credit with its licence (Atlas credit completion)", "upstream_sha256": "8a6812c8bb80463d7529eb10565dc246e8a1c4a88c6b863132b8ec2114caa274"}
+  ]
+}
