@@ -11,7 +11,7 @@
 - [TOPP 30: Generalized thrackle drawing in the plane](generalized-plane-thrackle-drawing.md)
 - [TOPP 30: Graph embeddings in the plane and projective plane](graph-embeddings-in-the-two-planes.md)
 - [TOPP 30: Parity embedding in the projective plane](projective-plane-parity-embedding.md)
-- [TOPP 30: Generalized thrackles and parity embeddings](generalized-thrackles-and-parity-embeddings.md)
+- [TOPP 30: Generalized thrackles and parity embeddings](thrackle-parity-embeddings/README.md)
 - [TOPP 30: Face size in a graph embedding](face-size-in-a-graph-embedding.md)
 - [TOPP 30: Short facial walks in a parity-embedded thrackle](short-facial-walks-in-parity-embedded-thrackles.md)
 - [TOPP 30: First face charge in the thrackle edge bound](first-face-charge-in-the-thrackle-edge-bound.md)
