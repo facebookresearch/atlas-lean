@@ -192,41 +192,6 @@ bisimulation `R` is contained in applicative bisimilarity. -/
 theorem IsAppBisimulation.le_appBisimilar [DecidableEq Var] {R : Term Var → Term Var → Prop}
     (h : IsAppBisimulation R) : R ≤ AppBisimilar := bisimOp.le_gfp h
 
-/-- **Bisimilarity is reflexive on closed terms.** When a fresh name can be chosen outside every
-finite set of names (`HasFresh Var`) and names have decidable equality, every closed term `M`
-satisfies `M ≃ M`. -/
-theorem appBisimilar_refl [HasFresh Var] [DecidableEq Var] {M : Term Var} (hM : Closed M) :
-    M ≃ M := by
-  refine IsAppBisimulation.le_appBisimilar (R := fun A B => A = B ∧ Closed A) ?_ M M ⟨rfl, hM⟩
-  rintro A B ⟨rfl, hA⟩
-  exact ⟨⟨hA, hA, fun A' h => ⟨A', h, fun P hP => ⟨rfl, closed_open (h.closed hA) hP⟩⟩⟩,
-    ⟨hA, hA, fun A' h => ⟨A', h, fun P hP => ⟨rfl, closed_open (h.closed hA) hP⟩⟩⟩⟩
-
-/-- **Bisimilarity is symmetric.** When names have decidable equality, if `M ≃ N`, then
-`N ≃ M`. -/
-theorem appBisimilar_symm [DecidableEq Var] {M N : Term Var} (h : M ≃ N) : N ≃ M := by
-  refine IsAppBisimulation.le_appBisimilar (R := flip AppBisimilar) ?_ N M h
-  intro A B hBA
-  obtain ⟨h₁, h₂⟩ := appBisimilar_iff.mp (show AppBisimilar B A from hBA)
-  exact ⟨h₂, h₁⟩
-
-/-- **Bisimilarity is transitive.** When names have decidable equality, if `M ≃ N` and `N ≃ P`,
-then `M ≃ P`. -/
-theorem appBisimilar_trans [DecidableEq Var] {M N P : Term Var} (h₁ : M ≃ N) (h₂ : N ≃ P) :
-    M ≃ P := by
-  refine IsAppBisimulation.le_appBisimilar
-    (R := fun A C => ∃ B, AppBisimilar A B ∧ AppBisimilar B C) ?_ M P ⟨N, h₁, h₂⟩
-  rintro A C ⟨B, hAB, hBC⟩
-  obtain ⟨⟨hA, -, fAB⟩, ⟨-, -, gAB⟩⟩ := appBisimilar_iff.mp hAB
-  obtain ⟨⟨-, hC, fBC⟩, ⟨-, -, gBC⟩⟩ := appBisimilar_iff.mp hBC
-  refine ⟨⟨hA, hC, fun A' hA' => ?_⟩, ⟨hC, hA, fun C' hC' => ?_⟩⟩
-  · obtain ⟨B', hB', kAB⟩ := fAB A' hA'
-    obtain ⟨C', hC', kBC⟩ := fBC B' hB'
-    exact ⟨C', hC', fun Q hQ => ⟨B' ^ Q, kAB Q hQ, kBC Q hQ⟩⟩
-  · obtain ⟨B', hB', kCB⟩ := gBC C' hC'
-    obtain ⟨A', hA', kBA⟩ := gAB B' hB'
-    exact ⟨A', hA', fun Q hQ => ⟨B' ^ Q, kBA Q hQ, kCB Q hQ⟩⟩
-
 /-- **Bisimilarity is mutual similarity.** When names have decidable equality, `M ≃ N` if and
 only if `M ≲ N` and `N ≲ M`. -/
 theorem appBisimilar_iff_appSimilar [DecidableEq Var] {M N : Term Var} :
@@ -253,6 +218,29 @@ theorem appBisimilar_iff_appSimilar [DecidableEq Var] {M N : Term Var} :
       obtain ⟨B'', hB'', kAB⟩ := fAB A' hA'
       cases Eval.deterministic hB' hB''
       exact ⟨A', hA', fun Q hQ => ⟨kAB Q hQ, kBA Q hQ⟩⟩
+
+/-- **Bisimilarity is reflexive on closed terms.** When a fresh name can be chosen outside every
+finite set of names (`HasFresh Var`) and names have decidable equality, every closed term `M`
+satisfies `M ≃ M`. -/
+theorem appBisimilar_refl [HasFresh Var] [DecidableEq Var] {M : Term Var} (hM : Closed M) :
+    M ≃ M :=
+  appBisimilar_iff_appSimilar.mpr ⟨appSimilar_refl hM, appSimilar_refl hM⟩
+
+/-- **Bisimilarity is symmetric.** When names have decidable equality, if `M ≃ N`, then
+`N ≃ M`. -/
+theorem appBisimilar_symm [DecidableEq Var] {M N : Term Var} (h : M ≃ N) : N ≃ M := by
+  refine IsAppBisimulation.le_appBisimilar (R := flip AppBisimilar) ?_ N M h
+  intro A B hBA
+  obtain ⟨h₁, h₂⟩ := appBisimilar_iff.mp (show AppBisimilar B A from hBA)
+  exact ⟨h₂, h₁⟩
+
+/-- **Bisimilarity is transitive.** When names have decidable equality, if `M ≃ N` and `N ≃ P`,
+then `M ≃ P`. -/
+theorem appBisimilar_trans [DecidableEq Var] {M N P : Term Var} (h₁ : M ≃ N) (h₂ : N ≃ P) :
+    M ≃ P := by
+  obtain ⟨hMN, hNM⟩ := appBisimilar_iff_appSimilar.mp h₁
+  obtain ⟨hNP, hPN⟩ := appBisimilar_iff_appSimilar.mp h₂
+  exact appBisimilar_iff_appSimilar.mpr ⟨appSimilar_trans hMN hNP, appSimilar_trans hPN hNM⟩
 
 /-- **Divergent terms are least.** When names have decidable equality, if `M` and `N` are closed
 and `M` does not converge, then `M ≲ N`. -/
