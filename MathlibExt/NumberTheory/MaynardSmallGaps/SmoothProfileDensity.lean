@@ -532,8 +532,7 @@ private theorem exists_smooth_approx {n : ℕ} {G : (Fin (n + 1) → ℝ) → �
 /-- **Smooth profiles approximate Maynard's `M_k`.** For every `k` and every real `r < M_k` there
 is a smooth Maynard profile `F` (infinitely differentiable, closed support in the interior of
 Maynard's simplex `R_k`, and `I_k(F) ≠ 0`) with
-`(∑_m J_k^{(m)}(F)) / I_k(F) > r`. Hence the supremum `M_k` over bounded measurable profiles is
-also the supremum of the ratio over smooth profiles supported in the interior of `R_k`.
+`(∑_m J_k^{(m)}(F)) / I_k(F) > r`.
 
 The proof follows the density remark in J. Maynard, *Small gaps between primes*, Ann. of Math.
 181 (2015), 383-413 (numbering of arXiv:1311.4600v3), proof of Proposition 4.2: `√I_k` and each

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Defs
-public import MathlibExt.NumberTheory.MaynardSieve.LevelError.ShiftDiscrepancy
+public import MathlibExt.NumberTheory.MaynardSieve.ShiftDiscrepancy
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
@@ -44,7 +44,8 @@ open Finset
 
 /-- **Divisibility of a shift as a congruence.** For `L ≠ 0`, `L ∣ n + c` if and only if `n ≡ (L -
 1) c (mod L)`. -/
-theorem dvd_add_iff_modEq {L n c : ℕ} (hL : L ≠ 0) : L ∣ n + c ↔ n ≡ (L - 1) * c [MOD L] := by
+private theorem dvd_add_iff_modEq {L n c : ℕ} (hL : L ≠ 0) : L ∣ n + c ↔ n ≡ (L - 1) * c
+    [MOD L] := by
   have hLc : (L - 1) * c + c = L * c := by
     rcases Nat.exists_eq_succ_of_ne_zero hL with ⟨t, rfl⟩
     simp [Nat.succ_mul]
@@ -72,7 +73,7 @@ theorem coprime_apply_of_squarefree_prod {ι : Type*} [Fintype ι] {d : ι → �
 /-- **Chinese remainder theorem for a finite family.** For pairwise coprime nonzero moduli `sᵢ` and
 residues `aᵢ` there is `b` such that `n ≡ aᵢ (mod sᵢ)` for all `i` if and only if `n ≡ b (mod ∏
 sᵢ)`. -/
-theorem exists_forall_modEq_iff {ι : Type*} [Fintype ι] (s a : ι → ℕ)
+private theorem exists_forall_modEq_iff {ι : Type*} [Fintype ι] (s a : ι → ℕ)
     (hs : ∀ i, s i ≠ 0) (hp : Pairwise (Function.onFun Nat.Coprime s)) :
     ∃ b, ∀ n, (∀ i, n ≡ a i [MOD s i]) ↔ n ≡ b [MOD ∏ i, s i] := by
   classical
@@ -92,7 +93,7 @@ theorem exists_forall_modEq_iff {ι : Type*} [Fintype ι] (s a : ι → ℕ)
 
 /-- **Residue classes in a dyadic interval.** For `q > 0`, the number of `n ∈ [N, 2N)` with `n ≡ v
 (mod q)` differs from `N / q` by at most `1`. -/
-theorem abs_card_Ico_filter_modEq_sub_le (N q v : ℕ) (hq : 0 < q) :
+private theorem abs_card_Ico_filter_modEq_sub_le (N q v : ℕ) (hq : 0 < q) :
     |(#{n ∈ Ico N (2 * N) | n ≡ v [MOD q]} : ℝ) - N / q| ≤ 1 := by
   have h := Nat.Ico_filter_modEq_card N (2 * N) hq v
   set X : ℚ := ((2 * N : ℕ) - v : ℚ) / q with hX
@@ -126,7 +127,8 @@ theorem abs_card_Ico_filter_modEq_sub_le (N q v : ℕ) (hq : 0 < q) :
 /-- **The sieve congruences form one residue class.** If `W` and the `Lᵢ` are nonzero and pairwise
 coprime, the conditions `n ≡ v₀ (mod W)` and `Lᵢ ∣ n + cᵢ` for all `i` define one residue class
 modulo `W ∏ Lᵢ` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 5). -/
-theorem exists_sieveClass {k : ℕ} (W v₀ : ℕ) (L c : Fin k → ℕ) (hW : W ≠ 0) (hL : ∀ i, L i ≠ 0)
+private theorem exists_sieveClass {k : ℕ} (W v₀ : ℕ) (L c : Fin k → ℕ) (hW : W ≠ 0)
+    (hL : ∀ i, L i ≠ 0)
     (hWL : ∀ i, Nat.Coprime W (L i)) (hLL : Pairwise (Function.onFun Nat.Coprime L)) :
     ∃ b, ∀ n, (n ≡ v₀ [MOD W] ∧ ∀ i, L i ∣ n + c i) ↔ n ≡ b [MOD W * ∏ i, L i] := by
   let s : Option (Fin k) → ℕ := fun o => o.elim W L
@@ -154,7 +156,7 @@ theorem exists_sieveClass {k : ℕ} (W v₀ : ℕ) (L c : Fin k → ℕ) (hW : W
 /-- **Counting the sieve congruences.** If `W` and the `Lᵢ` are nonzero and pairwise coprime, the
 number of `n ∈ [N, 2N)` with `n ≡ v₀ (mod W)` and `Lᵢ ∣ n + cᵢ` for all `i` differs from `N / (W ∏
 Lᵢ)` by at most `1` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 5). -/
-theorem abs_card_sieveClass_sub_le {k : ℕ} (N W v₀ : ℕ) (L c : Fin k → ℕ) (hW : W ≠ 0)
+private theorem abs_card_sieveClass_sub_le {k : ℕ} (N W v₀ : ℕ) (L c : Fin k → ℕ) (hW : W ≠ 0)
     (hL : ∀ i, L i ≠ 0) (hWL : ∀ i, Nat.Coprime W (L i))
     (hLL : Pairwise (Function.onFun Nat.Coprime L)) :
     |(#{n ∈ Ico N (2 * N) | n ≡ v₀ [MOD W] ∧ ∀ i, L i ∣ n + c i} : ℝ) -
@@ -172,7 +174,7 @@ private theorem le_log_of_prime_pow_le {p j X : ℕ} (hp : p.Prime) (h : p ^ j �
 
 /-- **Prime powers sharing a factor with `q`.** For `q ≠ 0` and a finite set `s ⊆ [0, X]`, the sum
 of `Λ(m)` over `m ∈ s` not coprime to `q` is at most `ω(q) ⌊log₂ X⌋ log X`. -/
-theorem sum_vonMangoldt_not_coprime_le (s : Finset ℕ) (q X : ℕ) (hq0 : q ≠ 0)
+private theorem sum_vonMangoldt_not_coprime_le (s : Finset ℕ) (q X : ℕ) (hq0 : q ≠ 0)
     (hs : ∀ m ∈ s, m ≤ X) :
     ∑ m ∈ s with ¬ Nat.Coprime m q, ArithmeticFunction.vonMangoldt m ≤
       (q.primeFactors.card * Nat.log 2 X : ℕ) * Real.log X := by
@@ -244,7 +246,7 @@ theorem card_filter_properPrimePow_le (s : Finset ℕ) (X : ℕ) (hs : ∀ m ∈
 
 /-- **A large prime cannot divide two shifts.** If `a ≠ b` are both smaller than `p`, then `p`
 cannot divide both `x + a` and `x + b`. -/
-theorem false_of_prime_dvd_shifts {p a b x : ℕ} (hab : a ≠ b) (ha : a < p) (hb : b < p)
+private theorem false_of_prime_dvd_shifts {p a b x : ℕ} (hab : a ≠ b) (ha : a < p) (hb : b < p)
     (h1 : p ∣ x + a) (h2 : p ∣ x + b) : False := by
   rcases lt_or_gt_of_ne hab with h | h
   · have hd : p ∣ (x + b) - (x + a) := Nat.dvd_sub h2 h1
@@ -269,7 +271,7 @@ noncomputable def sieveWeight (M W v₀ : ℕ) (h : Fin k → ℕ) (lam : (Fin k
 /-- **Expansion of a weighted sieve sum.** `∑_{n ∈ s} w(n) f(n) = ∑_{d, e} λ_d λ_e ∑_{n ∈ s, n ≡ v₀
 (W), [dᵢ, eᵢ] ∣ n + hᵢ} f(n)` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 5).
 -/
-theorem sum_sieveWeight_mul (M W v₀ : ℕ) (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ)
+private theorem sum_sieveWeight_mul (M W v₀ : ℕ) (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ)
     (s : Finset ℕ) (f : ℕ → ℝ) :
     ∑ n ∈ s, sieveWeight M W v₀ h lam n * f n =
       ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M, lam d * lam e *
@@ -304,18 +306,20 @@ theorem sum_sieveWeight_mul (M W v₀ : ℕ) (h : Fin k → ℕ) (lam : (Fin k �
   rw [Finset.sum_comm]
 
 /-- **Entries of the sieve box are positive.** -/
-theorem pos_of_mem_sieveBox {k M : ℕ} {d : Fin k → ℕ} (hd : d ∈ sieveBox k M) (i : Fin k) :
+private theorem pos_of_mem_sieveBox {k M : ℕ} {d : Fin k → ℕ} (hd : d ∈ sieveBox k M) (i : Fin k) :
     0 < d i := by
   have := Fintype.mem_piFinset.mp hd i
   exact (Finset.mem_Icc.mp this).1
 
 /-- **Coprimality passes to factors.** If `∏ᵢ dᵢ` is coprime to `W`, so is each `dᵢ`. -/
-theorem coprime_factor_of_coprime_prod {k W : ℕ} {d : Fin k → ℕ} (hd : Nat.Coprime (∏ i, d i) W)
+private theorem coprime_factor_of_coprime_prod {k W : ℕ} {d : Fin k → ℕ}
+    (hd : Nat.Coprime (∏ i, d i) W)
     (i : Fin k) : Nat.Coprime W (d i) :=
   (Nat.Coprime.coprime_dvd_left (Finset.dvd_prod_of_mem d (Finset.mem_univ i)) hd).symm
 
 /-- The count in the sieve classes vanishes unless `d` and `e` are cross-coprime. -/
-theorem card_sieveClass_eq_zero {k W D N v₀ : ℕ} {h : Fin k → ℕ} (hinj : Function.Injective h)
+private theorem card_sieveClass_eq_zero {k W D N v₀ : ℕ} {h : Fin k → ℕ}
+    (hinj : Function.Injective h)
     (hhD : ∀ i, h i ≤ D) (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W) {d e : Fin k → ℕ}
     (hd : Nat.Coprime (∏ i, d i) W) {i j : Fin k} (hij : i ≠ j)
     (hde : ¬ Nat.Coprime (d i) (e j)) :
@@ -333,7 +337,7 @@ theorem card_sieveClass_eq_zero {k W D N v₀ : ℕ} {h : Fin k → ℕ} (hinj :
   exact false_of_prime_dvd_shifts (hinj.ne hij) (by linarith [hhD i]) (by linarith [hhD j]) h1 h2
 
 /-- Cross-coprime squarefree tuples have pairwise coprime componentwise lcms, coprime to `W`. -/
-theorem lcm_pairwise_coprime {k : ℕ} {d e : Fin k → ℕ} (hd : Squarefree (∏ i, d i))
+private theorem lcm_pairwise_coprime {k : ℕ} {d e : Fin k → ℕ} (hd : Squarefree (∏ i, d i))
     (he : Squarefree (∏ i, e i)) (hcross : ∀ i j, i ≠ j → Nat.Coprime (d i) (e j)) :
     Pairwise (Function.onFun Nat.Coprime fun i => Nat.lcm (d i) (e i)) := by
   intro i j hij
@@ -347,7 +351,8 @@ theorem lcm_pairwise_coprime {k : ℕ} {d e : Fin k → ℕ} (hd : Squarefree (�
 
 /-- **`W` is coprime to the componentwise lcms.** If `∏ dᵢ` and `∏ eᵢ` are coprime to `W`, so is
 each `[dᵢ, eᵢ]`. -/
-theorem coprime_lcm_of_coprime_prod {k W : ℕ} {d e : Fin k → ℕ} (hd : Nat.Coprime (∏ i, d i) W)
+private theorem coprime_lcm_of_coprime_prod {k W : ℕ} {d e : Fin k → ℕ}
+    (hd : Nat.Coprime (∏ i, d i) W)
     (he : Nat.Coprime (∏ i, e i) W) (i : Fin k) : Nat.Coprime W (Nat.lcm (d i) (e i)) :=
   Nat.Coprime.coprime_dvd_right (Nat.lcm_dvd_mul _ _)
     (Nat.Coprime.mul_right (coprime_factor_of_coprime_prod hd i)
@@ -415,14 +420,15 @@ theorem totient_prod_of_pairwise {ι : Type*} (s : Finset ι) (f : ι → ℕ)
         (Finset.mem_insert_of_mem hi) (fun h => ha (h ▸ hi))
 
 /-- **`2^ω(n) ≤ n`** for `n ≠ 0`. -/
-theorem two_pow_card_primeFactors_le {n : ℕ} (hn : n ≠ 0) : 2 ^ n.primeFactors.card ≤ n := by
+private theorem two_pow_card_primeFactors_le {n : ℕ}
+    (hn : n ≠ 0) : 2 ^ n.primeFactors.card ≤ n := by
   calc 2 ^ n.primeFactors.card = ∏ _p ∈ n.primeFactors, 2 := by rw [Finset.prod_const]
     _ ≤ ∏ p ∈ n.primeFactors, p := Finset.prod_le_prod fun p hp =>
         (Nat.prime_of_mem_primeFactors hp).two_le
     _ ≤ n := Nat.le_of_dvd (Nat.pos_of_ne_zero hn) (Nat.prod_primeFactors_dvd n)
 
 /-- **`ω(n) ≤ log₂ n`** for `n ≠ 0`. -/
-theorem card_primeFactors_le_log {n : ℕ} (hn : n ≠ 0) : n.primeFactors.card ≤ Nat.log 2 n :=
+private theorem card_primeFactors_le_log {n : ℕ} (hn : n ≠ 0) : n.primeFactors.card ≤ Nat.log 2 n :=
   Nat.le_log_of_pow_le (by norm_num) (two_pow_card_primeFactors_le hn)
 
 /-- Largest discrepancy over reduced residues. -/
@@ -430,12 +436,12 @@ noncomputable def shiftDiscMax (N h q : ℕ) : ℝ :=
   ⨆ a : {a : Fin q // Nat.Coprime a q}, |shiftDisc N h q a|
 
 /-- **The shifted discrepancy depends only on the residue `a mod q`.** -/
-theorem shiftDisc_mod (N h q a : ℕ) : shiftDisc N h q (a % q) = shiftDisc N h q a := by
+private theorem shiftDisc_mod (N h q a : ℕ) : shiftDisc N h q (a % q) = shiftDisc N h q a := by
   simp [shiftDisc]
 
 /-- **A reduced residue class is bounded by the maximal discrepancy.** For `q > 0` and `a` coprime
 to `q`, `|Δ(a mod q)| ≤ max_{(b, q) = 1} |Δ(b mod q)|`. -/
-theorem abs_shiftDisc_le_shiftDiscMax {N h q a : ℕ} (hq : 0 < q) (ha : Nat.Coprime a q) :
+private theorem abs_shiftDisc_le_shiftDiscMax {N h q a : ℕ} (hq : 0 < q) (ha : Nat.Coprime a q) :
     |shiftDisc N h q a| ≤ shiftDiscMax N h q := by
   have hcop : Nat.Coprime (a % q) q := (ZMod.coprime_mod_iff_coprime a q).mpr ha
   rw [← shiftDisc_mod]
@@ -464,7 +470,7 @@ private theorem lt_of_prime_dvd_lcm {k W D : ℕ} (hWD : ∀ p, p.Prime → p �
 
 /-- On a cross-coprime pair with `d_m = e_m = 1`, the sieve class is one reduced residue class
 for `n + h_m` modulo `q = W ∏ [d_i, e_i]`. -/
-theorem exists_reduced_class {k W D v₀ : ℕ} {h : Fin k → ℕ} (hW : W ≠ 0)
+private theorem exists_reduced_class {k W D v₀ : ℕ} {h : Fin k → ℕ} (hW : W ≠ 0)
     (hinj : Function.Injective h) (hhD : ∀ i, h i ≤ D) (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W)
     (hv₀ : ∀ i, Nat.Coprime (v₀ + h i) W) {d e : Fin k → ℕ} (hd0 : ∀ i, d i ≠ 0)
     (he0 : ∀ i, e i ≠ 0) (hdsq : Squarefree (∏ i, d i)) (hesq : Squarefree (∏ i, e i))
@@ -493,7 +499,7 @@ theorem exists_reduced_class {k W D v₀ : ℕ} {h : Fin k → ℕ} (hW : W ≠ 
 
 /-- **Shifted prime powers sharing a factor with `q`.** For `q ≠ 0`, `∑_{N ≤ n < 2N, (n + h, q) > 1}
 Λ(n + h) ≤ ω(q) ⌊log₂ (2N + h)⌋ log (2N + h)`. -/
-theorem sum_shift_vonMangoldt_not_coprime_le (N h q : ℕ) (hq : q ≠ 0) :
+private theorem sum_shift_vonMangoldt_not_coprime_le (N h q : ℕ) (hq : q ≠ 0) :
     ∑ n ∈ Ico N (2 * N) with ¬ Nat.Coprime (n + h) q, ArithmeticFunction.vonMangoldt (n + h) ≤
       (q.primeFactors.card * Nat.log 2 (2 * N + h) : ℕ) * Real.log (2 * N + h : ℕ) := by
   have := sum_vonMangoldt_not_coprime_le ((Ico N (2 * N)).map (addRightEmbedding h)) q
@@ -506,7 +512,7 @@ theorem sum_shift_vonMangoldt_not_coprime_le (N h q : ℕ) (hq : q ≠ 0) :
   simpa [Function.comp_def] using this
 
 /-- **The product of componentwise lcms is at most `M²`** when `∏ dᵢ ≤ M` and `∏ eᵢ ≤ M`. -/
-theorem prod_lcm_le {k M : ℕ} {d e : Fin k → ℕ} (hd0 : ∀ i, d i ≠ 0) (he0 : ∀ i, e i ≠ 0)
+private theorem prod_lcm_le {k M : ℕ} {d e : Fin k → ℕ} (hd0 : ∀ i, d i ≠ 0) (he0 : ∀ i, e i ≠ 0)
     (hd : ∏ i, d i ≤ M) (he : ∏ i, e i ≤ M) :
     ∏ i, Nat.lcm (d i) (e i) ≤ M * M := by
   calc ∏ i, Nat.lcm (d i) (e i) ≤ ∏ i, (d i * e i) :=
@@ -667,7 +673,7 @@ theorem abs_sum_sieveWeight_mul_vonMangoldt_sub_le {k M W D v₀ : ℕ} {h : Fin
 
 /-- **Size of the sieve sum.** If `|λ_d| ≤ λ_max`, then `|∑_{dᵢ ∣ n + hᵢ} λ_d| ≤ λ_max ∏ᵢ τ(n +
 hᵢ)`. -/
-theorem abs_sieveSum_le {k M : ℕ} (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (lamMax : ℝ)
+private theorem abs_sieveSum_le {k M : ℕ} (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (lamMax : ℝ)
     (hlam : ∀ d, |lam d| ≤ lamMax) (n : ℕ) (hn : ∀ i, n + h i ≠ 0) :
     |sieveSum M h lam n| ≤ lamMax * ∏ i, ((n + h i).divisors.card : ℝ) := by
   have h0 : 0 ≤ lamMax := (abs_nonneg _).trans (hlam 0)
@@ -766,7 +772,7 @@ theorem card_sieveBox_prod_le {k M : ℕ} :
         push_cast at this
         simpa [one_div] using this
 /-- **The lcm of two squarefree numbers is squarefree.** -/
-theorem squarefree_lcm {a b : ℕ} (ha : Squarefree a) (hb : Squarefree b) :
+private theorem squarefree_lcm {a b : ℕ} (ha : Squarefree a) (hb : Squarefree b) :
     Squarefree (Nat.lcm a b) := by
   have ha0 : a ≠ 0 := ha.ne_zero
   have hb0 : b ≠ 0 := hb.ne_zero

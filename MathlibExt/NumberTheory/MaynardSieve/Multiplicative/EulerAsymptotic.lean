@@ -83,7 +83,8 @@ theorem sum_Icc_sum_divisors_eq {A : Type*} [AddCommMonoid A] (N : ℕ) (G : ℕ
     exact ⟨⟨hu1, huN⟩, hdu, by omega⟩
 
 /-- For `1 ≤ d ≤ ⌊x⌋`, the harmonic sum up to `⌊x⌋ / d` is within `1` of `log x - log d`. -/
-theorem abs_harmonic_floor_div_sub_log_le {x : ℝ} (hx : 1 ≤ x) {d : ℕ} (hd : d ∈ Icc 1 ⌊x⌋₊) :
+private theorem abs_harmonic_floor_div_sub_log_le {x : ℝ} (hx : 1 ≤ x) {d : ℕ}
+    (hd : d ∈ Icc 1 ⌊x⌋₊) :
     |(harmonic (⌊x⌋₊ / d) : ℝ) - (Real.log x - Real.log d)| ≤ 1 := by
   obtain ⟨hd1, hdN⟩ := mem_Icc.mp hd
   have hd0 : (0 : ℝ) < d := by exact_mod_cast hd1
@@ -105,21 +106,22 @@ theorem abs_harmonic_floor_div_sub_log_le {x : ℝ} (hx : 1 ≤ x) {d : ℕ} (hd
     linarith
 
 /-- The Möbius transform `h * μ` of an arithmetic function `h`; it satisfies `h = (h * μ) * 1`. -/
-noncomputable def moebiusTransform (h : ArithmeticFunction ℝ) : ArithmeticFunction ℝ :=
+private noncomputable def moebiusTransform (h : ArithmeticFunction ℝ) : ArithmeticFunction ℝ :=
   h * (moebius : ArithmeticFunction ℝ)
 
 /-- `(h * μ) * 1 = h`. -/
-theorem moebiusTransform_mul_zeta (h : ArithmeticFunction ℝ) :
+private theorem moebiusTransform_mul_zeta (h : ArithmeticFunction ℝ) :
     moebiusTransform h * (zeta : ArithmeticFunction ℝ) = h := by
   rw [moebiusTransform, mul_assoc, coe_moebius_mul_coe_zeta, mul_one]
 
 /-- `h u = ∑_{d ∣ u} (h * μ) d`. -/
-theorem sum_divisors_moebiusTransform (h : ArithmeticFunction ℝ) (u : ℕ) :
+private theorem sum_divisors_moebiusTransform (h : ArithmeticFunction ℝ) (u : ℕ) :
     ∑ d ∈ u.divisors, moebiusTransform h d = h u := by
   rw [← coe_mul_zeta_apply, moebiusTransform_mul_zeta]
 
 /-- The Möbius transform of a multiplicative function is multiplicative. -/
-theorem isMultiplicative_moebiusTransform {h : ArithmeticFunction ℝ} (hh : h.IsMultiplicative) :
+private theorem isMultiplicative_moebiusTransform {h : ArithmeticFunction ℝ}
+    (hh : h.IsMultiplicative) :
     (moebiusTransform h).IsMultiplicative :=
   hh.mul isMultiplicative_moebius.intCast
 
@@ -133,13 +135,13 @@ private theorem moebiusTransform_prime_pow_succ (h : ArithmeticFunction ℝ) {p 
   linarith
 
 /-- `(h * μ) p = h p - 1` for a multiplicative `h` and a prime `p`. -/
-theorem moebiusTransform_apply_prime {h : ArithmeticFunction ℝ} (hh : h.IsMultiplicative)
+private theorem moebiusTransform_apply_prime {h : ArithmeticFunction ℝ} (hh : h.IsMultiplicative)
     {p : ℕ} (hp : p.Prime) : moebiusTransform h p = h p - 1 := by
   have := moebiusTransform_prime_pow_succ h hp 0
   rwa [zero_add, pow_one, pow_zero, hh.map_one] at this
 
 /-- `(h * μ) (p ^ 2) = - h p` when `h (p ^ 2) = 0`. -/
-theorem moebiusTransform_apply_prime_sq {h : ArithmeticFunction ℝ} {p : ℕ} (hp : p.Prime)
+private theorem moebiusTransform_apply_prime_sq {h : ArithmeticFunction ℝ} {p : ℕ} (hp : p.Prime)
     (h2 : h (p ^ 2) = 0) : moebiusTransform h (p ^ 2) = - h p := by
   have := moebiusTransform_prime_pow_succ h hp 1
   rw [pow_one, h2] at this
@@ -147,7 +149,7 @@ theorem moebiusTransform_apply_prime_sq {h : ArithmeticFunction ℝ} {p : ℕ} (
   ring
 
 /-- `(h * μ) (p ^ k) = 0` for `k ≥ 3` when `h` vanishes on `p ^ j` for all `j ≥ 2`. -/
-theorem moebiusTransform_apply_prime_pow_of_three_le {h : ArithmeticFunction ℝ} {p k : ℕ}
+private theorem moebiusTransform_apply_prime_pow_of_three_le {h : ArithmeticFunction ℝ} {p k : ℕ}
     (hp : p.Prime) (hsq : ∀ j, 2 ≤ j → h (p ^ j) = 0) (hk : 3 ≤ k) :
     moebiusTransform h (p ^ k) = 0 := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
@@ -155,7 +157,7 @@ theorem moebiusTransform_apply_prime_pow_of_three_le {h : ArithmeticFunction ℝ
 
 /-- If `h` is multiplicative and vanishes on `p ^ j` for every prime `p` and `j ≥ 2`, then
 `(h * μ) d ≠ 0` forces every prime exponent of `d` to be at most `2`. -/
-theorem factorization_le_two_of_moebiusTransform_ne_zero {h : ArithmeticFunction ℝ}
+private theorem factorization_le_two_of_moebiusTransform_ne_zero {h : ArithmeticFunction ℝ}
     (hh : h.IsMultiplicative) (hsq : ∀ p k : ℕ, p.Prime → 2 ≤ k → h (p ^ k) = 0) {d : ℕ}
     (hd : moebiusTransform h d ≠ 0) (p : ℕ) : d.factorization p ≤ 2 := by
   by_contra hlt
@@ -183,28 +185,29 @@ private theorem mem_divisors_of_moebiusTransform_ne_zero {h : ArithmeticFunction
   · exact prod_ne_zero_iff.mpr fun p hp ↦ pow_ne_zero _ (Nat.mem_primesLE.mp hp).2.ne_zero
 
 /-- The arithmetic function `d ↦ f d / d`. -/
-noncomputable def divSelf (f : ArithmeticFunction ℝ) : ArithmeticFunction ℝ :=
+private noncomputable def divSelf (f : ArithmeticFunction ℝ) : ArithmeticFunction ℝ :=
   ⟨fun d ↦ f d / d, by simp⟩
 
 /-- The arithmetic function `d ↦ |f d| / d`. -/
-noncomputable def absDivSelf (f : ArithmeticFunction ℝ) : ArithmeticFunction ℝ :=
+private noncomputable def absDivSelf (f : ArithmeticFunction ℝ) : ArithmeticFunction ℝ :=
   ⟨fun d ↦ |f d| / d, by simp⟩
 
 /-- `divSelf f d = f d / d`. -/
-@[simp] theorem divSelf_apply (f : ArithmeticFunction ℝ) (d : ℕ) : divSelf f d = f d / d := rfl
+@[simp] private theorem divSelf_apply (f : ArithmeticFunction ℝ)
+    (d : ℕ) : divSelf f d = f d / d := rfl
 
 /-- `absDivSelf f d = |f d| / d`. -/
-@[simp] theorem absDivSelf_apply (f : ArithmeticFunction ℝ) (d : ℕ) :
+@[simp] private theorem absDivSelf_apply (f : ArithmeticFunction ℝ) (d : ℕ) :
     absDivSelf f d = |f d| / d := rfl
 
 /-- `d ↦ f d / d` is multiplicative when `f` is. -/
-theorem isMultiplicative_divSelf {f : ArithmeticFunction ℝ} (hf : f.IsMultiplicative) :
+private theorem isMultiplicative_divSelf {f : ArithmeticFunction ℝ} (hf : f.IsMultiplicative) :
     (divSelf f).IsMultiplicative := by
   refine IsMultiplicative.iff_ne_zero.mpr ⟨by simp [hf.map_one], fun {m n} _ _ hmn ↦ ?_⟩
   simp only [divSelf_apply, hf.map_mul_of_coprime hmn, Nat.cast_mul, mul_div_mul_comm]
 
 /-- `d ↦ |f d| / d` is multiplicative when `f` is. -/
-theorem isMultiplicative_absDivSelf {f : ArithmeticFunction ℝ} (hf : f.IsMultiplicative) :
+private theorem isMultiplicative_absDivSelf {f : ArithmeticFunction ℝ} (hf : f.IsMultiplicative) :
     (absDivSelf f).IsMultiplicative := by
   refine IsMultiplicative.iff_ne_zero.mpr ⟨by simp [hf.map_one], fun {m n} _ _ hmn ↦ ?_⟩
   simp only [absDivSelf_apply, hf.map_mul_of_coprime hmn, Nat.cast_mul, abs_mul,

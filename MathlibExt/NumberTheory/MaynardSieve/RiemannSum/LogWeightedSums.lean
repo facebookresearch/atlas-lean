@@ -521,7 +521,7 @@ $$\Bigl|\sum_{u \in [1, e^{TL}]^k} \Bigl(\prod_i a_{u_i}\Bigr)
 
 Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
 (arXiv:1311.4600v3), Section 6. -/
-theorem exists_abs_sum_prod_mul_sub_integral_le (k : ℕ) {T : ℝ} (hT : 0 ≤ T)
+private theorem exists_abs_sum_prod_mul_sub_integral_le (k : ℕ) {T : ℝ} (hT : 0 ≤ T)
     {G : (Fin k → ℝ) → ℝ} (hG : ContDiff ℝ 1 G) (hGT : ∀ x, (∃ i, T ≤ x i) → G x = 0) :
     ∃ K, 0 ≤ K ∧ ∀ (a : ℕ → ℝ) (c L E : ℝ), (∀ n, 0 ≤ a n) → 0 ≤ c → 0 < L →
       (∀ x : ℝ, 1 ≤ x → x ≤ Real.exp (T * L) →
@@ -539,7 +539,7 @@ theorem exists_abs_sum_prod_mul_sub_integral_le (k : ℕ) {T : ℝ} (hT : 0 ≤ 
 
 Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
 (arXiv:1311.4600v3), Section 6. -/
-theorem exists_abs_sum_prod_mul_sub_integral_le_add_one (k : ℕ) {T : ℝ} (hT : 0 ≤ T)
+private theorem exists_abs_sum_prod_mul_sub_integral_le_add_one (k : ℕ) {T : ℝ} (hT : 0 ≤ T)
     {G : (Fin k → ℝ) → ℝ} (hG : ContDiff ℝ 1 G) (hGT : ∀ x, (∃ i, T ≤ x i) → G x = 0) :
     ∃ K, ∀ (a : ℕ → ℝ) (c L E : ℝ), (∀ n, 0 ≤ a n) → 0 ≤ c → 0 < L → 0 ≤ E →
       (∀ x : ℝ, 1 ≤ x → x ≤ Real.exp (T * L) →
@@ -670,7 +670,7 @@ at most `K E (c L + E)^{card ι - 1}`.
 
 Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
 (arXiv:1311.4600v3), Section 6. -/
-theorem exists_abs_sum_prod_mul_sub_integral_le_of_fintype {ι : Type*} [Fintype ι]
+private theorem exists_abs_sum_prod_mul_sub_integral_le_of_fintype {ι : Type*} [Fintype ι]
     [DecidableEq ι] {T : ℝ} (hT : 0 ≤ T) {G : (ι → ℝ) → ℝ} (hG : ContDiff ℝ 1 G)
     (hGT : ∀ x, (∃ i, T ≤ x i) → G x = 0) :
     ∃ K, 0 ≤ K ∧ ∀ (a : ℕ → ℝ) (c L E : ℝ), (∀ n, 0 ≤ a n) → 0 ≤ c → 0 < L →

@@ -52,7 +52,7 @@ theorem squarefree_prod_iff {k : ℕ} {u : Fin k → ℕ} :
       (fun i _ j _ hij => Nat.coprime_iff_isRelPrime.mp (h2 i j hij)) fun i _ => h1 i
 
 /-- weight of multiples of p -/
-theorem sum_sfWeight_dvd_le {W M p : ℕ} (hp : p.Prime) (f : ℕ → ℝ) (hf0 : ∀ n, 0 ≤ f n)
+private theorem sum_sfWeight_dvd_le {W M p : ℕ} (hp : p.Prime) (f : ℕ → ℝ) (hf0 : ∀ n, 0 ≤ f n)
     (hfmul : ∀ a b, Nat.Coprime a b → f (a * b) = f a * f b) :
     ∑ x ∈ Finset.Icc 1 M with p ∣ x, sfWeight W f x ≤
       f p * ∑ v ∈ Finset.Icc 1 M, sfWeight W f v := by

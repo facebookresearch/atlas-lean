@@ -46,21 +46,21 @@ open Finset ArithmeticFunction
 namespace MathlibExt.NumberTheory.MaynardSieve
 
 /-- The weight `u ↦ u / φ(u)` on squarefree `u` coprime to `M`, and `0` otherwise. -/
-noncomputable def coprimeTotientWeight (M : ℕ) : ArithmeticFunction ℝ :=
+private noncomputable def coprimeTotientWeight (M : ℕ) : ArithmeticFunction ℝ :=
   ⟨fun u ↦ if Squarefree u ∧ u.Coprime M then (u : ℝ) / u.totient else 0, by simp⟩
 
 /-- The weight `u ↦ u ∏_{p ∣ u} (p - 2) / φ(u) ^ 2` on squarefree `u` coprime to `M`, and `0`
 otherwise. -/
-noncomputable def coprimeTotientSqWeight (M : ℕ) : ArithmeticFunction ℝ :=
+private noncomputable def coprimeTotientSqWeight (M : ℕ) : ArithmeticFunction ℝ :=
   ⟨fun u ↦ if Squarefree u ∧ u.Coprime M then
     (u : ℝ) * (∏ p ∈ u.primeFactors, ((p : ℝ) - 2)) / (u.totient : ℝ) ^ 2 else 0, by simp⟩
 
 /-- Unfolding `coprimeTotientWeight`. -/
-theorem coprimeTotientWeight_apply (M u : ℕ) : coprimeTotientWeight M u =
+private theorem coprimeTotientWeight_apply (M u : ℕ) : coprimeTotientWeight M u =
     if Squarefree u ∧ u.Coprime M then (u : ℝ) / u.totient else 0 := rfl
 
 /-- Unfolding `coprimeTotientSqWeight`. -/
-theorem coprimeTotientSqWeight_apply (M u : ℕ) : coprimeTotientSqWeight M u =
+private theorem coprimeTotientSqWeight_apply (M u : ℕ) : coprimeTotientSqWeight M u =
     if Squarefree u ∧ u.Coprime M then
       (u : ℝ) * (∏ p ∈ u.primeFactors, ((p : ℝ) - 2)) / (u.totient : ℝ) ^ 2 else 0 := rfl
 
@@ -71,7 +71,7 @@ private theorem squarefree_coprime_mul_iff {M m n : ℕ} (hmn : m.Coprime n) :
   tauto
 
 /-- `coprimeTotientWeight M` is multiplicative. -/
-theorem isMultiplicative_coprimeTotientWeight (M : ℕ) :
+private theorem isMultiplicative_coprimeTotientWeight (M : ℕ) :
     (coprimeTotientWeight M).IsMultiplicative := by
   refine IsMultiplicative.iff_ne_zero.mpr ⟨by simp [coprimeTotientWeight_apply], ?_⟩
   intro m n _ _ hmn
@@ -96,7 +96,7 @@ private theorem prod_primeFactors_mul_of_coprime {m n : ℕ} (hmn : m.Coprime n)
   rw [Nat.Coprime.primeFactors_mul hmn, prod_union (Nat.Coprime.disjoint_primeFactors hmn)]
 
 /-- `coprimeTotientSqWeight M` is multiplicative. -/
-theorem isMultiplicative_coprimeTotientSqWeight (M : ℕ) :
+private theorem isMultiplicative_coprimeTotientSqWeight (M : ℕ) :
     (coprimeTotientSqWeight M).IsMultiplicative := by
   refine IsMultiplicative.iff_ne_zero.mpr ⟨by simp [coprimeTotientSqWeight_apply], ?_⟩
   intro m n _ _ hmn
@@ -285,7 +285,7 @@ and let `x ≥ 1`. Then
 The local factor of the main term at `p ∤ M` is `(1 + (p - 2) / (p - 1) ^ 2) (1 - 1 / p) =
 1 - 1 / (p (p - 1))`, and all such `p` exceed `D`. This is the sum evaluated in Maynard,
 *Small gaps between primes*, Section 6 (Lemma 6.1 with `κ = 1`). -/
-theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le' {M : ℕ} (hM : 1 ≤ M) {D : ℝ}
+private theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le' {M : ℕ} (hM : 1 ≤ M) {D : ℝ}
     (hD : 2 ≤ D) (hMD : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ D → p ∣ M) {x : ℝ} (hx : 1 ≤ x) :
     |∑ u ∈ Icc 1 ⌊x⌋₊ with u.Coprime M, ((moebius u : ℤ) : ℝ) ^ 2 *
           (∏ p ∈ u.primeFactors, ((p : ℝ) - 2)) / (u.totient : ℝ) ^ 2 -

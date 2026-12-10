@@ -85,15 +85,15 @@ theorem sum_le_prod_one_add_sub_one {F : ArithmeticFunction ℝ} (hF : F.IsMulti
   rw [this]
 
 /-- The weight `s ↦ μ(s)² / φ(s)²`. -/
-noncomputable def moebiusSqDivTotientSq : ArithmeticFunction ℝ :=
+private noncomputable def moebiusSqDivTotientSq : ArithmeticFunction ℝ :=
   ⟨fun s ↦ if Squarefree s then 1 / (s.totient : ℝ) ^ 2 else 0, by simp⟩
 
 /-- Unfolding `moebiusSqDivTotientSq`. -/
-theorem moebiusSqDivTotientSq_apply (s : ℕ) : moebiusSqDivTotientSq s =
+private theorem moebiusSqDivTotientSq_apply (s : ℕ) : moebiusSqDivTotientSq s =
     if Squarefree s then 1 / (s.totient : ℝ) ^ 2 else 0 := rfl
 
 /-- `μ(s)² / φ(s)² = moebiusSqDivTotientSq s`. -/
-theorem moebius_sq_div_totient_sq_eq (s : ℕ) :
+private theorem moebius_sq_div_totient_sq_eq (s : ℕ) :
     ((moebius s : ℤ) : ℝ) ^ 2 / (s.totient : ℝ) ^ 2 = moebiusSqDivTotientSq s := by
   rw [moebiusSqDivTotientSq_apply]
   by_cases hs : Squarefree s
@@ -103,7 +103,8 @@ theorem moebius_sq_div_totient_sq_eq (s : ℕ) :
     simp
 
 /-- `s ↦ μ(s)² / φ(s)²` is multiplicative. -/
-theorem isMultiplicative_moebiusSqDivTotientSq : moebiusSqDivTotientSq.IsMultiplicative := by
+private theorem isMultiplicative_moebiusSqDivTotientSq :
+    moebiusSqDivTotientSq.IsMultiplicative := by
   refine IsMultiplicative.iff_ne_zero.mpr ⟨by simp [moebiusSqDivTotientSq_apply], ?_⟩
   intro m n _ _ hmn
   by_cases h1 : Squarefree m
@@ -200,7 +201,7 @@ theorem sum_moebius_sq_div_totient_sq_le_of_lt {D : ℝ} (hD : 1 ≤ D) {S : Fin
 /-- **Tail of `∑ μ² / φ²`**, existential form: there is `C` such that for all `D ≥ 1` and all
 finite sets `S` of integers `s ≥ 2` whose prime factors all exceed `D`,
 `∑_{s ∈ S} μ(s)² / φ(s)² ≤ C / D`. -/
-theorem exists_sum_moebius_sq_div_totient_sq_le_of_lt : ∃ C : ℝ, ∀ D : ℝ, 1 ≤ D →
+private theorem exists_sum_moebius_sq_div_totient_sq_le_of_lt : ∃ C : ℝ, ∀ D : ℝ, 1 ≤ D →
     ∀ S : Finset ℕ, (∀ s ∈ S, 2 ≤ s ∧ ∀ p ∈ s.primeFactors, D < p) →
       ∑ s ∈ S, ((moebius s : ℤ) : ℝ) ^ 2 / (s.totient : ℝ) ^ 2 ≤ C / D :=
   ⟨4 * Real.exp 4, fun _ hD _ hS ↦ sum_moebius_sq_div_totient_sq_le_of_lt hD hS⟩
@@ -237,20 +238,21 @@ theorem sum_moebius_sq_div_totient_sq_le (S : Finset ℕ) :
     _ = 2 := by norm_num
 
 /-- **`∑ μ² / φ²` is bounded**, existential form. -/
-theorem exists_sum_moebius_sq_div_totient_sq_le : ∃ C : ℝ, ∀ S : Finset ℕ,
+private theorem exists_sum_moebius_sq_div_totient_sq_le : ∃ C : ℝ, ∀ S : Finset ℕ,
     ∑ s ∈ S, ((moebius s : ℤ) : ℝ) ^ 2 / (s.totient : ℝ) ^ 2 ≤ C :=
   ⟨Real.exp 2, sum_moebius_sq_div_totient_sq_le⟩
 
 /-- The weight `q ↦ μ(q)² d(q) ^ c / φ(q)`, where `d(q)` is the number of divisors of `q`. -/
-noncomputable def moebiusSqDivisorsPowDivTotient (c : ℕ) : ArithmeticFunction ℝ :=
+private noncomputable def moebiusSqDivisorsPowDivTotient (c : ℕ) : ArithmeticFunction ℝ :=
   ⟨fun q ↦ if Squarefree q then (q.divisors.card : ℝ) ^ c / q.totient else 0, by simp⟩
 
 /-- Unfolding `moebiusSqDivisorsPowDivTotient`. -/
-theorem moebiusSqDivisorsPowDivTotient_apply (c q : ℕ) : moebiusSqDivisorsPowDivTotient c q =
+private theorem moebiusSqDivisorsPowDivTotient_apply
+    (c q : ℕ) : moebiusSqDivisorsPowDivTotient c q =
     if Squarefree q then (q.divisors.card : ℝ) ^ c / q.totient else 0 := rfl
 
 /-- `q ↦ μ(q)² d(q) ^ c / φ(q)` is multiplicative. -/
-theorem isMultiplicative_moebiusSqDivisorsPowDivTotient (c : ℕ) :
+private theorem isMultiplicative_moebiusSqDivisorsPowDivTotient (c : ℕ) :
     (moebiusSqDivisorsPowDivTotient c).IsMultiplicative := by
   refine IsMultiplicative.iff_ne_zero.mpr ⟨by simp [moebiusSqDivisorsPowDivTotient_apply], ?_⟩
   intro m n _ _ hmn
@@ -268,7 +270,7 @@ theorem isMultiplicative_moebiusSqDivisorsPowDivTotient (c : ℕ) :
 
 /-- **Moment bound.** For every `c : ℕ` there is `C : ℕ` such that for all real `x ≥ 3`,
 `∑_{q ≤ x} μ(q)² d(q) ^ c / φ(q) ≤ C (log x) ^ C`. -/
-theorem exists_sum_moebius_sq_mul_card_divisors_pow_div_totient_le_log_pow (c : ℕ) :
+private theorem exists_sum_moebius_sq_mul_card_divisors_pow_div_totient_le_log_pow (c : ℕ) :
     ∃ C : ℕ, ∀ x : ℝ, 3 ≤ x →
       ∑ q ∈ Icc 1 ⌊x⌋₊, ((moebius q : ℤ) : ℝ) ^ 2 * (q.divisors.card : ℝ) ^ c / q.totient ≤
         C * Real.log x ^ C := by
