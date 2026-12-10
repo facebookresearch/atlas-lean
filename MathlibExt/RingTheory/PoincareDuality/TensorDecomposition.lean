@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RingTheory.PoincareDuality.TensorProduct
+public import MathlibExt.RingTheory.PoincareDuality.GradedSubspace
 public import Mathlib.Algebra.Algebra.Equiv
 
 /-!
@@ -341,5 +342,264 @@ theorem hardLefschetz_iff (e : Equiv A B) (ℓ : A.carrier) :
 end Equiv
 
 end GradedPDData
+
+section Decomposition
+
+/-! ### Tensoring a decomposition with a second factor -/
+
+variable {R S : Type*} [CommRing R] [Algebra ℝ R] [CommRing S] [Algebra ℝ S]
+  {A : ℕ → Submodule ℝ R} {B : ℕ → Submodule ℝ S} {r s : ℕ} {deg : R →ₗ[ℝ] ℝ}
+  {degB : S →ₗ[ℝ] ℝ}
+
+/-- `tensorGrading` is monotone in the first family. -/
+theorem tensorGrading_mono_left {V W : ℕ → Submodule ℝ R} (h : ∀ q, V q ≤ W q) (n : ℕ) :
+    tensorGrading V B n ≤ tensorGrading W B n := by
+  rw [tensorGrading_le_iff]
+  intro p q a b hpq ha hb
+  exact hpq ▸ tmul_mem_tensorGrading (h p ha) hb
+
+/-- If the graded families `V k`, `k ∈ t`, add up to `A` in every degree, then the families
+`tensorGrading (V k) B`, `k ∈ t`, add up to `tensorGrading A B` in every degree. -/
+theorem iSup_tensorGrading {ι : Type*} (t : Finset ι) (V : ι → ℕ → Submodule ℝ R)
+    (hsup : ∀ q, ⨆ k ∈ t, V k q = A q) (n : ℕ) :
+    ⨆ k ∈ t, tensorGrading (V k) B n = tensorGrading A B n := by
+  apply le_antisymm
+  · refine iSup₂_le fun k hk => tensorGrading_mono_left (fun q => ?_) n
+    rw [← hsup q]
+    exact le_iSup₂_of_le k hk le_rfl
+  · rw [tensorGrading_le_iff]
+    intro p q a b hpq ha hb
+    rw [← hsup p, Submodule.mem_iSup_finset_iff_exists_sum] at ha
+    obtain ⟨μ, rfl⟩ := ha
+    rw [TensorProduct.sum_tmul]
+    exact Submodule.sum_mem _ fun k hk => Submodule.mem_iSup_of_mem k
+      (Submodule.mem_iSup_of_mem hk (hpq ▸ tmul_mem_tensorGrading (μ k).2 hb))
+
+/-- **Orthogonality survives tensoring.** Let `B` be a Poincaré duality algebra of dimension `s`.
+If `deg (x y) = 0` for `x ∈ V p`, `y ∈ V' p'` with `p + p' = r`, then
+`tensorDeg deg degB (x y) = 0` for `x` of degree `n` in `tensorGrading V B` and `y` of degree `n'`
+in `tensorGrading V' B` with `n + n' = r + s`. -/
+theorem tensorDeg_mul_eq_zero_of_orthogonal (hB : IsPoincareDualityAlgebra B s degB)
+    {V V' : ℕ → Submodule ℝ R}
+    (horth : ∀ p p', p + p' = r → ∀ x ∈ V p, ∀ y ∈ V' p', deg (x * y) = 0)
+    {n n' : ℕ} (hnn' : n + n' = r + s) {x y : R ⊗[ℝ] S} (hx : x ∈ tensorGrading V B n)
+    (hy : y ∈ tensorGrading V' B n') : tensorDeg deg degB (x * y) = 0 := by
+  refine tensorGrading_induction (P := fun x => tensorDeg deg degB (x * y) = 0) (by simp)
+    (fun x x' hx hx' => by rw [add_mul, map_add, hx, hx', add_zero])
+    (fun t x hx => by rw [smul_mul_assoc, map_smul, hx, smul_zero]) ?_ hx
+  intro i j a b hij ha hb
+  refine tensorGrading_induction (P := fun y => tensorDeg deg degB (a ⊗ₜ[ℝ] b * y) = 0)
+    (by simp) (fun y y' hy hy' => by rw [mul_add, map_add, hy, hy', add_zero])
+    (fun t y hy => by rw [mul_smul_comm, map_smul, hy, smul_zero]) ?_ hy
+  intro i' j' a' b' hij' ha' hb'
+  rw [Algebra.TensorProduct.tmul_mul_tmul, tensorDeg_tmul]
+  by_cases h : i + i' = r
+  · rw [horth i i' h a ha a' ha', zero_mul]
+  · rw [hB.deg_eq_zero (j + j') (by omega) _ (hB.mul_mem hb hb'), mul_zero]
+
+/-- If `ℓ V q ⊆ V (q + 1)` for every `q` and `ℓ_B ∈ B 1`, where `B` is a Poincaré duality
+algebra, then multiplication by `ℓ ⊗ 1 + 1 ⊗ ℓ_B` maps the degree `n` piece of
+`tensorGrading V B` into the degree `n + 1` piece. -/
+theorem lefschetz_mul_mem_tensorGrading (hB : IsPoincareDualityAlgebra B s degB)
+    {V : ℕ → Submodule ℝ R} {ℓ : R} {ℓB : S} (hℓB : ℓB ∈ B 1)
+    (hℓV : ∀ q, ∀ x ∈ V q, ℓ * x ∈ V (q + 1)) {n : ℕ} {x : R ⊗[ℝ] S}
+    (hx : x ∈ tensorGrading V B n) :
+    (ℓ ⊗ₜ[ℝ] 1 + 1 ⊗ₜ[ℝ] ℓB) * x ∈ tensorGrading V B (n + 1) := by
+  refine tensorGrading_induction
+    (P := fun x => (ℓ ⊗ₜ[ℝ] 1 + 1 ⊗ₜ[ℝ] ℓB) * x ∈ tensorGrading V B (n + 1))
+    (by rw [mul_zero]; exact zero_mem _)
+    (fun x x' hx hx' => by rw [mul_add]; exact add_mem hx hx')
+    (fun t x hx => by rw [mul_smul_comm]; exact Submodule.smul_mem _ t hx) ?_ hx
+  intro p q a b hpq ha hb
+  rw [add_mul, Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.tmul_mul_tmul, one_mul,
+    one_mul]
+  refine add_mem ?_ ?_
+  · have := tmul_mem_tensorGrading (hℓV p a ha) hb
+    rwa [show p + 1 + q = n + 1 by omega] at this
+  · have := tmul_mem_tensorGrading ha (hB.mul_mem hℓB hb)
+    rwa [show p + (1 + q) = n + 1 by omega] at this
+
+/-- **Hodge–Riemann relations from a decomposition, tensored with a second factor.** Let `R` and
+`S` be Poincaré duality algebras of dimensions `r` and `s`, `ℓ ∈ A 1`, `ℓ_B ∈ B 1`, and let the
+graded families `V k`, `k ∈ t`, add up to `A` in every degree, be pairwise orthogonal for the
+degree (`deg (x y) = 0` for `x ∈ V k p`, `y ∈ V k' p'`, `p + p' = r`, `k ≠ k'`) and stable under
+multiplication by `ℓ`. If every `tensorGrading (V k) B` satisfies `HR(ℓ ⊗ 1 + 1 ⊗ ℓ_B)` as a
+graded family of subspaces of `R ⊗ S` in dimension `r + s`, then `R ⊗ S` satisfies
+`HR(ℓ ⊗ 1 + 1 ⊗ ℓ_B)`. -/
+theorem hodgeRiemann_tensorGrading_of_decomposition (hA : IsPoincareDualityAlgebra A r deg)
+    (hB : IsPoincareDualityAlgebra B s degB) {ℓ : R} {ℓB : S} (hℓ : ℓ ∈ A 1) (hℓB : ℓB ∈ B 1)
+    {ι : Type*} (t : Finset ι) (V : ι → ℕ → Submodule ℝ R)
+    (hsup : ∀ q, ⨆ k ∈ t, V k q = A q)
+    (horth : ∀ k ∈ t, ∀ k' ∈ t, k ≠ k' → ∀ p p', p + p' = r → ∀ x ∈ V k p, ∀ y ∈ V k' p',
+      deg (x * y) = 0)
+    (hℓV : ∀ k ∈ t, ∀ q, ∀ x ∈ V k q, ℓ * x ∈ V k (q + 1))
+    (hHR : ∀ k ∈ t, SatisfiesHodgeRiemann (r + s) (tensorDeg deg degB)
+      (ℓ ⊗ₜ[ℝ] 1 + 1 ⊗ₜ[ℝ] ℓB) (tensorGrading (V k) B)) :
+    HodgeRiemann (tensorGrading A B) (r + s) (tensorDeg deg degB) (ℓ ⊗ₜ[ℝ] 1 + 1 ⊗ₜ[ℝ] ℓB) := by
+  have hAB := hA.tensorProduct hB
+  have hmem : ℓ ⊗ₜ[ℝ] (1 : S) + (1 : R) ⊗ₜ[ℝ] ℓB ∈ tensorGrading A B 1 :=
+    add_mem (tmul_mem_tensorGrading (p := 1) (q := 0) hℓ hB.one_mem)
+      (tmul_mem_tensorGrading (p := 0) (q := 1) hA.one_mem hℓB)
+  have := hAB.finiteDimensional_algebra
+  rw [← satisfiesHodgeRiemann_iff hAB hmem]
+  have heq : tensorGrading A B = fun n => ⨆ k ∈ t, tensorGrading (V k) B n :=
+    funext fun n => (iSup_tensorGrading t V hsup n).symm
+  rw [heq]
+  refine SatisfiesHodgeRiemann.biSup t hHR fun k hk k' hk' hkk' => ?_
+  refine hodgeRiemannPairing_eq_zero_of_deg_mul_eq_zero
+    (fun q x hx => lefschetz_mul_mem_tensorGrading hB hℓB (hℓV k hk) hx) ?_
+  intro q hq x hx y hy
+  exact tensorDeg_mul_eq_zero_of_orthogonal hB (horth k hk k' hk' hkk') (by omega) hx hy
+
+variable {S₀ : Type*} [CommRing S₀] [Algebra ℝ S₀] {T : ℕ → Submodule ℝ S₀} {s₀ : ℕ}
+  {deg₀ : S₀ →ₗ[ℝ] ℝ}
+
+/-- `e ⊗ id` sends `a ⊗ b` to `e a ⊗ b`. -/
+private theorem map_id_tmul (e : S₀ →ₗ[ℝ] R) (a : S₀) (b : S) :
+    TensorProduct.map e (LinearMap.id : S →ₗ[ℝ] S) (a ⊗ₜ[ℝ] b) = e a ⊗ₜ[ℝ] b :=
+  rfl
+
+/-- **Transport of `HR` along `e ⊗ id`.** Let `S₀`, `R`, `S` be Poincaré duality algebras of
+dimensions `s₀`, `r`, `s` with `r = s₀ + 2 c`, `ℓ₀ ∈ T 1`, `ℓ_B ∈ B 1`, and let `e : S₀ → R` be a
+linear map as in `satisfiesHodgeRiemann_map_iff`: `e (ℓ₀ a) = ℓ e a`,
+`deg (e a · e b) = σ deg₀ (a b)` for `a ∈ T p`, `b ∈ T q`, `p + q = s₀`, `(-1) ^ c σ = 1`, `e`
+injective on every `T q`, `V (q + c) = e (T q)`, `V q = 0` for `q < c`, and moreover `V q ⊆ A q`.
+Then `tensorGrading V B` satisfies `HR(ℓ ⊗ 1 + 1 ⊗ ℓ_B)` in dimension `r + s` if and only if
+`S₀ ⊗ S` satisfies `HR(ℓ₀ ⊗ 1 + 1 ⊗ ℓ_B)` in dimension `s₀ + s`. -/
+theorem satisfiesHodgeRiemann_tensorGrading_map_iff (hA : IsPoincareDualityAlgebra A r deg)
+    (hB : IsPoincareDualityAlgebra B s degB) (hT : IsPoincareDualityAlgebra T s₀ deg₀)
+    {ℓ : R} {ℓ₀ : S₀} {ℓB : S} (hℓ₀ : ℓ₀ ∈ T 1) (hℓB : ℓB ∈ B 1) {c : ℕ} (hr : r = s₀ + 2 * c)
+    (σ : ℝ) (hσ : (-1 : ℝ) ^ c * σ = 1) (e : S₀ →ₗ[ℝ] R) (he : ∀ a, e (ℓ₀ * a) = ℓ * e a)
+    (hdeg : ∀ p q, p + q = s₀ → ∀ a ∈ T p, ∀ b ∈ T q, deg (e a * e b) = σ * deg₀ (a * b))
+    (hinj : ∀ q, Set.InjOn e (T q)) {V : ℕ → Submodule ℝ R}
+    (hV : ∀ q, V (q + c) = (T q).map e) (hV0 : ∀ q < c, V q = ⊥) (hVA : ∀ q, V q ≤ A q) :
+    SatisfiesHodgeRiemann (r + s) (tensorDeg deg degB) (ℓ ⊗ₜ[ℝ] 1 + 1 ⊗ₜ[ℝ] ℓB)
+        (tensorGrading V B) ↔
+      HodgeRiemann (tensorGrading T B) (s₀ + s) (tensorDeg deg₀ degB)
+        (ℓ₀ ⊗ₜ[ℝ] 1 + 1 ⊗ₜ[ℝ] ℓB) := by
+  set E : S₀ ⊗[ℝ] S →ₗ[ℝ] R ⊗[ℝ] S := TensorProduct.map e LinearMap.id with hE
+  have hTB := hT.tensorProduct hB
+  have hmem : ℓ₀ ⊗ₜ[ℝ] (1 : S) + (1 : S₀) ⊗ₜ[ℝ] ℓB ∈ tensorGrading T B 1 :=
+    add_mem (tmul_mem_tensorGrading (p := 1) (q := 0) hℓ₀ hB.one_mem)
+      (tmul_mem_tensorGrading (p := 0) (q := 1) hT.one_mem hℓB)
+  refine satisfiesHodgeRiemann_map_iff hTB hmem (by omega) σ hσ E ?_ ?_ ?_ ?_ ?_
+  · -- `E` intertwines the classes.
+    intro x
+    induction x using TensorProduct.inductionOn with
+    | tmul a b =>
+      rw [add_mul, Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.tmul_mul_tmul,
+        one_mul, one_mul, map_add, hE, map_id_tmul, map_id_tmul, map_id_tmul, he, add_mul,
+        Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.tmul_mul_tmul, one_mul,
+        one_mul]
+    | add x y hx hy => rw [mul_add, map_add, hx, hy, map_add, mul_add]
+  · -- `E` multiplies the degree by `σ`.
+    intro p q hpq x hx y hy
+    refine tensorGrading_induction
+      (P := fun x => tensorDeg deg degB (E x * E y) = σ * tensorDeg deg₀ degB (x * y))
+      (by simp) (fun x x' hx hx' => by rw [map_add, add_mul, map_add, hx, hx', add_mul, map_add,
+        mul_add])
+      (fun t x hx => by rw [map_smul, smul_mul_assoc, map_smul, hx, smul_mul_assoc, map_smul,
+        smul_eq_mul, smul_eq_mul, mul_left_comm]) ?_ hx
+    intro i j a b hij ha hb
+    refine tensorGrading_induction
+      (P := fun y => tensorDeg deg degB (E (a ⊗ₜ[ℝ] b) * E y) =
+        σ * tensorDeg deg₀ degB (a ⊗ₜ[ℝ] b * y))
+      (by simp) (fun y y' hy hy' => by rw [map_add, mul_add, map_add, hy, hy', mul_add, map_add,
+        mul_add])
+      (fun t y hy => by rw [map_smul, mul_smul_comm, map_smul, hy, mul_smul_comm, map_smul,
+        smul_eq_mul, smul_eq_mul, mul_left_comm]) ?_ hy
+    intro i' j' a' b' hij' ha' hb'
+    rw [hE, map_id_tmul, map_id_tmul, Algebra.TensorProduct.tmul_mul_tmul,
+      Algebra.TensorProduct.tmul_mul_tmul, tensorDeg_tmul, tensorDeg_tmul]
+    by_cases h : j + j' = s
+    · rw [hdeg i i' (by omega) a ha a' ha']
+      ring
+    · rw [hB.deg_eq_zero (j + j') h _ (hB.mul_mem hb hb')]
+      ring
+  · -- `E` is injective on every graded piece.
+    intro n x hx x' hx' hxx'
+    rw [← sub_eq_zero]
+    have hz : x - x' ∈ tensorGrading T B n := sub_mem hx hx'
+    have hEz : E (x - x') = 0 := by rw [map_sub, hxx', sub_self]
+    obtain ⟨μ, hμ⟩ := (Submodule.mem_iSup_finset_iff_exists_sum _ _).1 hz
+    rw [← hμ] at hEz ⊢
+    -- The image of a summand of type `(i, j)` lies in the span of `A (i + c) ⊗ S`.
+    have hpiece₀ : ∀ (pq : ℕ × ℕ) (i : ℕ) (w : T pq.1 ⊗[ℝ] B pq.2),
+        TensorProduct.map (hA.proj (i + c)) LinearMap.id
+            (E (TensorProduct.map (T pq.1).subtype (B pq.2).subtype w)) =
+          if pq.1 = i then E (TensorProduct.map (T pq.1).subtype (B pq.2).subtype w) else 0 := by
+      intro pq i w
+      induction w using TensorProduct.inductionOn with
+      | tmul a b =>
+        have hea : e a ∈ A (pq.1 + c) := hVA _ (by rw [hV]; exact Submodule.mem_map_of_mem a.2)
+        simp only [TensorProduct.map_tmul, Submodule.coe_subtype, hE, LinearMap.id_apply,
+          hA.proj_of_mem hea, add_left_inj]
+        split_ifs <;> simp
+      | add w w' hw hw' =>
+        rw [map_add, map_add, map_add, hw, hw']
+        split_ifs <;> simp
+    have hpiece : ∀ (pq : ℕ × ℕ) (i : ℕ),
+        TensorProduct.map (hA.proj (i + c)) LinearMap.id (E (μ pq)) =
+          if pq.1 = i then E (μ pq) else 0 := by
+      intro pq i
+      obtain ⟨w, hw⟩ := (μ pq).2
+      rw [← hw]
+      exact hpiece₀ pq i w
+    -- Each summand vanishes.
+    have hzero : ∀ pq ∈ Finset.HasAntidiagonal.antidiagonal n, (μ pq : S₀ ⊗[ℝ] S) = 0 := by
+      intro pq hpq
+      have h1 := congrArg (TensorProduct.map (hA.proj (pq.1 + c)) LinearMap.id) hEz
+      rw [map_sum, map_sum, map_zero, Finset.sum_eq_single pq] at h1
+      · simp only [hpiece, ↓reduceIte] at h1
+        obtain ⟨w, hw⟩ := (μ pq).2
+        rw [← hw] at h1 ⊢
+        have hinj' : Function.Injective (TensorProduct.map (e ∘ₗ (T pq.1).subtype)
+            (B pq.2).subtype) := by
+          refine TensorProduct.map_injective_of_flat_flat _ _ ?_ (B pq.2).subtype_injective
+          intro a a' haa'
+          exact Subtype.ext (hinj pq.1 a.2 a'.2 haa')
+        have : E (TensorProduct.map (T pq.1).subtype (B pq.2).subtype w) =
+            TensorProduct.map (e ∘ₗ (T pq.1).subtype) (B pq.2).subtype w := by
+          rw [hE, ← LinearMap.comp_apply, ← TensorProduct.map_comp, LinearMap.id_comp]
+        rw [this] at h1
+        rw [hinj' (h1.trans (map_zero _).symm), map_zero]
+      · intro pq' hpq' hne
+        rw [hpiece, ite_eq_right_iff]
+        intro h
+        refine absurd ?_ hne
+        have h1 := Finset.HasAntidiagonal.mem_antidiagonal.1 hpq
+        have h2 := Finset.HasAntidiagonal.mem_antidiagonal.1 hpq'
+        ext <;> omega
+      · intro h
+        exact absurd hpq h
+    exact Finset.sum_eq_zero hzero
+  · -- The images of the graded pieces of `S₀ ⊗ S`.
+    intro n
+    apply le_antisymm
+    · rw [tensorGrading_le_iff]
+      intro p q a b hpq ha hb
+      by_cases hp : p < c
+      · rw [hV0 p hp, Submodule.mem_bot] at ha
+        rw [ha, zero_tmul]
+        exact zero_mem _
+      · obtain ⟨i, rfl⟩ : ∃ i, p = i + c := ⟨p - c, by omega⟩
+        rw [hV] at ha
+        obtain ⟨a₀, ha₀, rfl⟩ := ha
+        exact ⟨a₀ ⊗ₜ[ℝ] b, (show i + q = n by omega) ▸ tmul_mem_tensorGrading ha₀ hb, rfl⟩
+    · rw [Submodule.map_le_iff_le_comap, tensorGrading_le_iff]
+      intro i j a b hij ha hb
+      rw [Submodule.mem_comap, hE, map_id_tmul, show n + c = (i + c) + j by omega]
+      refine tmul_mem_tensorGrading ?_ hb
+      rw [hV]
+      exact Submodule.mem_map_of_mem ha
+  · -- Below degree `c` nothing is left.
+    intro n hn
+    rw [eq_bot_iff, tensorGrading_le_iff]
+    intro p q a b hpq ha hb
+    rw [hV0 p (by omega), Submodule.mem_bot] at ha
+    rw [ha, zero_tmul]
+    exact zero_mem _
+
+end Decomposition
 
 end MathlibExt.RingTheory.PoincareDuality
