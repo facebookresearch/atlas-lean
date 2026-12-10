@@ -1,4 +1,4 @@
-# Current Fluctuation Bound
+# Thermodynamic uncertainty relation, curvature form
 
 - [Psi](psi.md)
 - [Mean Current](mean-current.md)
