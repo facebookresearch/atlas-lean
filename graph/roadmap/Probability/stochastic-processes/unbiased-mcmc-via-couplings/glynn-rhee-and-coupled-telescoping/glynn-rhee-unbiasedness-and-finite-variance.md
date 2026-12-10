@@ -1,45 +1,32 @@
 # Unbiasedness and finite variance of the Glynn–Rhee estimator
 
-Under $L^2$ tail summability against the truncation survival probabilities $\mathbb{P}(N \ge n)$, the Glynn–Rhee coupled-sum estimator is strictly unbiased for $\lim_{n\to\infty}\mathbb{E}[Y_n]$ and has explicit finite second moment.
+Under an $L^2$ tail-decay condition pairing the approximation error $\|Y_n - Y\|_{L^2}$ with the truncation tail $\mathbb{P}(N \ge n)$, the Glynn–Rhee coupled-sum and single-term estimators are exactly unbiased for $\mathbb{E}[Y]$ and have explicit finite second moments.
 
-Let $(Y_n)_{n \ge 0}$ be a sequence of square-integrable random variables converging in $L^2$ to $Y_\infty$, with $Y_{-1} = 0$ and $\Delta_n = Y_n - Y_{n-1}$. Let $N$ be a nonnegative integer-valued random variable independent of $(Y_n)_{n \ge 0}$ with $\mathbb{P}(N \ge n) > 0$ for all $n \ge 0$ and $\mathbb{P}(N < \infty) = 1$.
+Let $(Y_n)_{n \ge 0}$ be a sequence of square-integrable random variables converging in $L^2$ to $Y$ with $\mathbb{E}[Y] = \alpha$, set $Y_{-1} := 0$ and $\Delta_n := Y_n - Y_{n-1}$, and let $N$ be an independent $\mathbb{N}$-valued random variable with $\mathbb{P}(N \ge n) > 0$ for all $n \ge 0$.
 
-1. (Unbiasedness under $L^1$ domination) If $\sum_{n=0}^\infty \mathbb{E}[|\Delta_n|] < \infty$, then $Z_{\mathrm{sum}} = \sum_{n=0}^N \Delta_n / \mathbb{P}(N \ge n)$ is integrable and
-
-$$
-\mathbb{E}[Z_{\mathrm{sum}}] = \sum_{n=0}^\infty \mathbb{E}[\Delta_n] = \lim_{m \to \infty} \mathbb{E}[Y_m] = \mathbb{E}[Y_\infty].
-$$
-
-2. (Finite second moment) If
+1. (Coupled-sum estimator) Suppose
 
 $$
-\sum_{n=0}^\infty \frac{\mathbb{E}\bigl[(Y_\infty - Y_{n-1})^2\bigr]}{\mathbb{P}(N \ge n)} < \infty
+\sum_{n=1}^{\infty} \frac{\mathbb{E}\bigl[(Y_{n-1} - Y)^2\bigr]}{\mathbb{P}(N \ge n)} < \infty.
 $$
 
-(with $Y_{-1} = 0$), then $Z_{\mathrm{sum}} \in L^2$, $\mathbb{E}[Z_{\mathrm{sum}}] = \mathbb{E}[Y_\infty]$, and
+Then $Z_{\mathrm{sum}} = \sum_{n=0}^{N} \Delta_n / \mathbb{P}(N \ge n)$ is square-integrable, satisfies $\mathbb{E}[Z_{\mathrm{sum}}] = \mathbb{E}[Y] = \alpha$, and has exact second moment
 
 $$
-\mathbb{E}\bigl[Z_{\mathrm{sum}}^2\bigr] = \sum_{n=0}^\infty \frac{\mathbb{E}[(Y_\infty - Y_{n-1})^2] - \mathbb{E}[(Y_\infty - Y_n)^2]}{\mathbb{P}(N \ge n)} < \infty.
+\mathbb{E}\bigl[Z_{\mathrm{sum}}^2\bigr] = \sum_{n=0}^{\infty} \frac{\mathbb{E}\bigl[(Y - Y_{n-1})^2\bigr] - \mathbb{E}\bigl[(Y - Y_n)^2\bigr]}{\mathbb{P}(N \ge n)} < \infty.
 $$
 
-For the single-term estimator $Z_{\mathrm{single}}$ with $\mathbb{P}(N = n) > 0$, $\mathbb{E}[Z_{\mathrm{single}}^2] = \sum_{n=0}^\infty \mathbb{E}[\Delta_n^2] / \mathbb{P}(N = n)$.
-
-## Proof sketch
-
-Write $Z_{\mathrm{sum}} = \sum_{n=0}^\infty \frac{\mathbf{1}_{N \ge n}}{\mathbb{P}(N \ge n)} \Delta_n$. Since $\sum_{n=0}^\infty \mathbb{E}[|\Delta_n|] = \sum_{n=0}^\infty \mathbb{E}[|\mathbf{1}_{N \ge n} \Delta_n / \mathbb{P}(N \ge n)|] < \infty$, Fubini's theorem exchanges expectation and summation, yielding $\sum_{n=0}^\infty \mathbb{E}[\Delta_n] = \mathbb{E}[Y_\infty]$. For the second moment, expand the truncated sum $Z_m = \sum_{n=0}^{N \wedge m} \Delta_n / \mathbb{P}(N \ge n)$, apply summation by parts using $\Delta_n = (Y_\infty - Y_{n-1}) - (Y_\infty - Y_n)$, and pass to $m \to \infty$.
+2. (Single-term estimator) If $\mathbb{P}(N = n) > 0$ for all $n \ge 0$ and $\sum_{n=0}^{\infty} \mathbb{E}[\Delta_n^2] / \mathbb{P}(N = n) < \infty$, then $Z_{\mathrm{single}} = \Delta_N / p_N$ (with $p_n := \mathbb{P}(N = n)$) satisfies $\mathbb{E}[Z_{\mathrm{single}}] = \alpha$ and $\mathbb{E}[Z_{\mathrm{single}}^2] = \sum_{n=0}^{\infty} \mathbb{E}[\Delta_n^2] / p_n < \infty$.
 
 ## Depends on
 
 - [Glynn–Rhee randomized telescoping estimator](glynn-rhee-randomized-telescoping-estimator.md)
-- [The Monte Carlo estimator is unbiased](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/integral-mc-estimate.md)
 
 ## Proof depends on
 
 - [Glynn–Rhee randomized telescoping estimator](glynn-rhee-randomized-telescoping-estimator.md)
-- [The Monte Carlo estimator is unbiased](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/integral-mc-estimate.md)
-- [Importance sampling is unbiased](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/integral-is-estimate.md)
 
 ## Sources
 
-- C.-H. Rhee and P. W. Glynn, *Unbiased estimation with square root convergence for SDE models*, Operations Research 63(5) (2015), 1026–1043, Theorem 1, [DOI:10.1287/opre.2015.1404](https://doi.org/10.1287/opre.2015.1404).
-- P. W. Glynn and C.-H. Rhee, *Exact estimation for Markov chain equilibrium expectations*, Journal of Applied Probability 51A (2014), 377–389, Theorem 1, [DOI:10.1239/jap/1417528487](https://doi.org/10.1239/jap/1417528487).
+- C.-H. Rhee and P. W. Glynn, *Unbiased estimation with square root convergence for SDE models*, Operations Research 63(5) (2015), 1026–1043, §2 (Theorem 1 and discussion after Eq. (10)), [DOI:10.1287/opre.2015.1404](https://doi.org/10.1287/opre.2015.1404).
+- P. W. Glynn and C.-H. Rhee, *Exact estimation for Markov chain equilibrium expectations*, Journal of Applied Probability 51A (2014), 377–389, §2 (Eqs. (2.1)–(2.2)), [DOI:10.1239/jap/1417528487](https://doi.org/10.1239/jap/1417528487).
