@@ -84,15 +84,15 @@ open MathlibExt.MeasureTheory.OptimalTransport.Wasserstein
 
 namespace Domains.Biology.PopulationGenetics.WrightFisherKernel
 
-/-- **Wright–Fisher update by a type-`0` parent.** For `δ, x, u ∈ [0, 1]`,
-`updateZero δ x u = x + (1 - x) δ u`, a point of `[0, 1]`.
+/-- **Wright–Fisher update by a type-$0$ parent.** For $\delta, x, u \in [0, 1]$,
+`updateZero δ x u` $= x + (1 - x)\,\delta u$, a point of $[0, 1]$.
 
-Source: introduced here, for the new fraction `x + (1 - x) δU` of type-`0` individuals of
+Source: introduced here, for the new fraction $x + (1 - x)\,\delta U$ of type-$0$ individuals of
 F. Cordero, C. Jorquera, H. Olivero and L. Videla, "Wright–Fisher kernels: From linear to non-linear
 dynamics, ergodicity and McKean–Vlasov scaling limits", Electron. J. Probab. 31 (2026), 1–49,
 doi 10.1214/26-ejp1511; numbering of arXiv:2410.13107v3 (the version read), Section 2.2, which is
-defined there for a fraction `δU` of the population replaced by offspring of a type-`0` parent, with
-`δ ∈ [0, 1]` and `U` uniform on `[0, 1]`. -/
+defined there for a fraction $\delta U$ of the population replaced by offspring of a type-$0$
+parent, with $\delta \in [0, 1]$ and $U$ uniform on $[0, 1]$. -/
 def updateZero (δ x u : I) : I :=
   ⟨x + (1 - x) * δ * u, by
     have hx0 := unitInterval.nonneg x
@@ -109,15 +109,15 @@ def updateZero (δ x u : I) : I :=
       linarith
     · nlinarith [mul_le_mul_of_nonneg_left hδu (sub_nonneg.mpr hx1)]⟩
 
-/-- **Wright–Fisher update by a type-`1` parent.** For `δ, x, u ∈ [0, 1]`,
-`updateOne δ x u = x (1 - δ u)`, a point of `[0, 1]`.
+/-- **Wright–Fisher update by a type-$1$ parent.** For $\delta, x, u \in [0, 1]$,
+`updateOne δ x u` $= x(1 - \delta u)$, a point of $[0, 1]$.
 
-Source: introduced here, for the new fraction `x (1 - δU)` of type-`0` individuals of F. Cordero,
-C. Jorquera, H. Olivero and L. Videla, "Wright–Fisher kernels: From linear to non-linear dynamics,
-ergodicity and McKean–Vlasov scaling limits", Electron. J. Probab. 31 (2026), 1–49,
+Source: introduced here, for the new fraction $x(1 - \delta U)$ of type-$0$ individuals of F.
+Cordero, C. Jorquera, H. Olivero and L. Videla, "Wright–Fisher kernels: From linear to non-linear
+dynamics, ergodicity and McKean–Vlasov scaling limits", Electron. J. Probab. 31 (2026), 1–49,
 doi 10.1214/26-ejp1511; numbering of arXiv:2410.13107v3 (the version read), Section 2.2, which is
-defined there for a fraction `δU` of the population replaced by offspring of a type-`1` parent, with
-`δ ∈ [0, 1]` and `U` uniform on `[0, 1]`. -/
+defined there for a fraction $\delta U$ of the population replaced by offspring of a type-$1$
+parent, with $\delta \in [0, 1]$ and $U$ uniform on $[0, 1]$. -/
 def updateOne (δ x u : I) : I :=
   ⟨x * (1 - δ * u), by
     have hx0 := unitInterval.nonneg x
@@ -132,16 +132,16 @@ def updateOne (δ x u : I) : I :=
     · exact mul_nonneg hx0 (sub_nonneg.mpr hδu)
     · nlinarith⟩
 
-/-- **Wright–Fisher kernel with a state-dependent reproduction probability.** For `δ ∈ [0, 1]`
-and a measurable `q : [0, 1] → [0, 1]`, `stateKernel δ q hq` is the Markov kernel on `[0, 1]`
-that maps `x` to `q(x)` times the law of `updateZero δ x U` plus `1 - q(x)` times the law of
-`updateOne δ x U`, for `U` uniform on `[0, 1]`.
+/-- **Wright–Fisher kernel with a state-dependent reproduction probability.** For
+$\delta \in [0, 1]$ and a measurable $q : [0, 1] \to [0, 1]$, `stateKernel δ q hq` is the Markov
+kernel on $[0, 1]$ that maps $x$ to $q(x)$ times the law of `updateZero δ x U` plus $1 - q(x)$ times
+the law of `updateOne δ x U`, for $U$ uniform on $[0, 1]$.
 
-Source: introduced here, for the kernel `x ↦ P_{δ, p(x)}(x, ·)` of the chain `Z^{(δ,p)}` of
-F. Cordero, C. Jorquera, H. Olivero and L. Videla, "Wright–Fisher kernels: From linear to non-linear
-dynamics, ergodicity and McKean–Vlasov scaling limits", Electron. J. Probab. 31 (2026), 1–49,
-doi 10.1214/26-ejp1511; numbering of arXiv:2410.13107v3 (the version read), Section 2.2.2, which is
-defined there for `δ ∈ (0, 1]` and `p : [0, 1] → [0, 1]`. -/
+Source: introduced here, for the kernel $x \mapsto P_{\delta, p(x)}(x, \cdot)$ of the chain
+$Z^{(\delta,p)}$ of F. Cordero, C. Jorquera, H. Olivero and L. Videla, "Wright–Fisher kernels: From
+linear to non-linear dynamics, ergodicity and McKean–Vlasov scaling limits", Electron. J. Probab. 31
+(2026), 1–49, doi 10.1214/26-ejp1511; numbering of arXiv:2410.13107v3 (the version read), Section
+2.2.2, which is defined there for $\delta \in (0, 1]$ and $p : [0, 1] \to [0, 1]$. -/
 def stateKernel (δ : I) (q : I → I) (hq : Measurable q) : Kernel I I where
   toFun x := ENNReal.ofReal (q x) • (volume : Measure I).map (updateZero δ x) +
     ENNReal.ofReal (1 - q x) • (volume : Measure I).map (updateOne δ x)
@@ -177,62 +177,65 @@ instance (δ : I) (q : I → I) (hq : Measurable q) : IsMarkovKernel (stateKerne
     ← ENNReal.ofReal_add (unitInterval.nonneg (q x)) (sub_nonneg.mpr (unitInterval.le_one (q x))),
     add_sub_cancel, ENNReal.ofReal_one]
 
-/-- **Wright–Fisher kernel.** For `δ, p ∈ [0, 1]`, `kernel δ p` is the Markov kernel `P_{δ,p}`
-on `[0, 1]` that maps `x` to `p` times the law of `updateZero δ x U` plus `1 - p` times the law of
-`updateOne δ x U`, for `U` uniform on `[0, 1]`: the kernel `stateKernel` with the constant
-reproduction probability `p`.
+/-- **Wright–Fisher kernel.** For $\delta, p \in [0, 1]$, `kernel δ p` is the Markov kernel
+$P_{\delta,p}$ on $[0, 1]$ that maps $x$ to $p$ times the law of `updateZero δ x U` plus $1 - p$
+times the law of `updateOne δ x U`, for $U$ uniform on $[0, 1]$: the kernel `stateKernel` with the
+constant reproduction probability $p$.
 
-Source: introduced here, for the Wright–Fisher kernel `P_{δ,p}` of F. Cordero, C. Jorquera,
+Source: introduced here, for the Wright–Fisher kernel $P_{\delta,p}$ of F. Cordero, C. Jorquera,
 H. Olivero and L. Videla, "Wright–Fisher kernels: From linear to non-linear dynamics, ergodicity and
 McKean–Vlasov scaling limits", Electron. J. Probab. 31 (2026), 1–49, doi 10.1214/26-ejp1511;
 numbering of arXiv:2410.13107v3 (the version read), Section 2.2, which is defined there for
-`δ, p ∈ [0, 1]` by `P_{δ,p} h(x) = p E[h(x + (1 - x) δU)] + (1 - p) E[h(x (1 - δU))]` for bounded
-measurable `h`. -/
+$\delta, p \in [0, 1]$ by
+$P_{\delta,p} h(x) = p\,\mathbb E[h(x + (1 - x)\delta U)] + (1 - p)\,\mathbb E[h(x(1 - \delta U))]$
+for bounded measurable $h$. -/
 def kernel (δ p : I) : Kernel I I :=
   stateKernel δ (fun _ => p) measurable_const
 
 instance (δ p : I) : IsMarkovKernel (kernel δ p) :=
   inferInstanceAs (IsMarkovKernel (stateKernel δ (fun _ => p) measurable_const))
 
-/-- **Invariant law of a Wright–Fisher kernel.** For `δ, p ∈ [0, 1]`, `invariantLaw δ p` is a
-probability measure `β` on `[0, 1]` with `β P_{δ,p} = β`, chosen among them (an arbitrary
-probability measure if there were none).
+/-- **Invariant law of a Wright–Fisher kernel.** For $\delta, p \in [0, 1]$, `invariantLaw δ p` is a
+probability measure $\beta$ on $[0, 1]$ with $\beta P_{\delta,p} = \beta$, chosen among them (an
+arbitrary probability measure if there were none).
 
-Source: introduced here, for the invariant distribution `β_{δ,p}` of F. Cordero, C. Jorquera,
-H. Olivero and L. Videla, "Wright–Fisher kernels: From linear to non-linear dynamics, ergodicity and
-McKean–Vlasov scaling limits", Electron. J. Probab. 31 (2026), 1–49, doi 10.1214/26-ejp1511;
-numbering of arXiv:2410.13107v3 (the version read), Theorem 2.1, which is defined there for
-`δ ∈ (0, 1]` and `p ∈ [0, 1]` as the unique invariant distribution of `P_{δ,p}`. -/
+Source: introduced here, for the invariant distribution $\beta_{\delta,p}$ of F. Cordero, C.
+Jorquera, H. Olivero and L. Videla, "Wright–Fisher kernels: From linear to non-linear dynamics,
+ergodicity and McKean–Vlasov scaling limits", Electron. J. Probab. 31 (2026), 1–49, doi
+10.1214/26-ejp1511; numbering of arXiv:2410.13107v3 (the version read), Theorem 2.1, which is
+defined there for $\delta \in (0, 1]$ and $p \in [0, 1]$ as the unique invariant distribution of
+$P_{\delta,p}$. -/
 def invariantLaw (δ p : I) : ProbabilityMeasure I :=
   @Classical.epsilon _ ⟨⟨Measure.dirac 0, inferInstance⟩⟩ fun μ =>
     (kernel δ p).Invariant (μ : Measure I)
 
-/-- **(L₁, L₂)-Lipschitz reproduction probability.** For reals `L₁` and `L₂`, a map `s` from
-`[0, 1] × P([0, 1])` to `[0, 1]` is `(L₁, L₂)`-Lipschitz when
-`|s(x, μ) - s(y, ν)| ≤ L₁ |x - y| + L₂ W_1(μ, ν)` for all `x, y ∈ [0, 1]` and all probability
-measures `μ, ν` on `[0, 1]`, where `W_1(μ, ν)` is the Wasserstein-1 distance, read as a real
-number.
+/-- **(L₁, L₂)-Lipschitz reproduction probability.** For reals $L_1$ and $L_2$, a map $s$ from
+$[0, 1] \times \mathcal P([0, 1])$ to $[0, 1]$ is $(L_1, L_2)$-Lipschitz when
+$|s(x, \mu) - s(y, \nu)| \le L_1 |x - y| + L_2 W_1(\mu, \nu)$ for all $x, y \in [0, 1]$ and all
+probability measures $\mu, \nu$ on $[0, 1]$, where $W_1(\mu, \nu)$ is the Wasserstein-1 distance,
+read as a real number.
 
-Source: introduced here, for the `(L₁, L₂)`-Lipschitz maps `p : [0, 1] × P → [0, 1]` of F. Cordero,
-C. Jorquera, H. Olivero and L. Videla, "Wright–Fisher kernels: From linear to non-linear dynamics,
-ergodicity and McKean–Vlasov scaling limits", Electron. J. Probab. 31 (2026), 1–49,
-doi 10.1214/26-ejp1511; numbering of arXiv:2410.13107v3 (the version read), Definition 2.6, which is
-stated there for `L₁, L₂ > 0`. -/
+Source: introduced here, for the $(L_1, L_2)$-Lipschitz maps
+$p : [0, 1] \times \mathcal P \to [0, 1]$ of F. Cordero, C. Jorquera, H. Olivero and L. Videla,
+"Wright–Fisher kernels: From linear to non-linear dynamics, ergodicity and McKean–Vlasov scaling
+limits", Electron. J. Probab. 31 (2026), 1–49, doi 10.1214/26-ejp1511; numbering of
+arXiv:2410.13107v3 (the version read), Definition 2.6, which is stated there for $L_1, L_2 > 0$. -/
 def IsLipschitzInStateAndLaw (L₁ L₂ : ℝ) (s : I → ProbabilityMeasure I → I) : Prop :=
   ∀ x y μ ν, |(s x μ : ℝ) - s y ν| ≤ L₁ * |(x : ℝ) - y| + L₂ * (wasserstein 1 μ ν).toReal
 
 open scoped Classical in
-/-- **Step of the non-linear Wright–Fisher chain.** For `δ ∈ [0, 1]`, a map `s` from
-`[0, 1] × P([0, 1])` to `[0, 1]` and a probability measure `ν` on `[0, 1]`,
-`nonlinearStep δ s ν` is the probability measure `∫ P_{δ, s(x, ν)}(x, ·) dν(x)`, read as `ν` when
-`x ↦ s(x, ν)` is not measurable.
+/-- **Step of the non-linear Wright–Fisher chain.** For $\delta \in [0, 1]$, a map $s$ from
+$[0, 1] \times \mathcal P([0, 1])$ to $[0, 1]$ and a probability measure $\nu$ on $[0, 1]$,
+`nonlinearStep δ s ν` is the probability measure $\int P_{\delta, s(x, \nu)}(x, \cdot)\, d\nu(x)$,
+read as $\nu$ when $x \mapsto s(x, \nu)$ is not measurable.
 
-Source: introduced here, for the law of `Z_{n+1}` given `Law(Z_n) = ν_n` in the non-linear
-Wright–Fisher Markov chain of F. Cordero, C. Jorquera, H. Olivero and L. Videla, "Wright–Fisher
-kernels: From linear to non-linear dynamics, ergodicity and McKean–Vlasov scaling limits",
-Electron. J. Probab. 31 (2026), 1–49, doi 10.1214/26-ejp1511; numbering of arXiv:2410.13107v3
-(the version read), Section 2.2.3, equation (2.6), `Z_{n+1} ∼ P_{δ, p(Z_n, ν_n)}(Z_n, ·)`, which is
-defined there for `δ ∈ (0, 1)` and a map `p : [0, 1] × P → [0, 1]`. -/
+Source: introduced here, for the law of $Z_{n+1}$ given $\mathrm{Law}(Z_n) = \nu_n$ in the
+non-linear Wright–Fisher Markov chain of F. Cordero, C. Jorquera, H. Olivero and L. Videla,
+"Wright–Fisher kernels: From linear to non-linear dynamics, ergodicity and McKean–Vlasov scaling
+limits", Electron. J. Probab. 31 (2026), 1–49, doi 10.1214/26-ejp1511; numbering of
+arXiv:2410.13107v3 (the version read), Section 2.2.3, equation (2.6),
+$Z_{n+1} \sim P_{\delta, p(Z_n, \nu_n)}(Z_n, \cdot)$, which is defined there for $\delta \in (0, 1)$
+and a map $p : [0, 1] \times \mathcal P \to [0, 1]$. -/
 def nonlinearStep (δ : I) (s : I → ProbabilityMeasure I → I) (ν : ProbabilityMeasure I) :
     ProbabilityMeasure I :=
   if h : Measurable fun x => s x ν then ν.bind (stateKernel δ (fun x => s x ν) h) else ν
