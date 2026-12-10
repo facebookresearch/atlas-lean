@@ -25882,6 +25882,7 @@
   "WantedExt/Biology/Epidemiology/CooperativeParasiteInvasionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Epidemiology/DelayedHIVEducationWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Delayed HIV/AIDS model with education campaigns"},
   "WantedExt/Biology/Epidemiology/DiffusiveContactProcessDualityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/Epidemiology/FastSwitchingDistancingWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global behaviour of the SIR model"},
   "WantedExt/Biology/Epidemiology/FiniteStateGraphonGameWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral-feedback epidemic models"},
   "WantedExt/Biology/Epidemiology/FixedDurationLockdownFinalSizeWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/Epidemiology/GraphSISExtinctionTimeWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "SIS extinction times on finite graphs"},
