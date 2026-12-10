@@ -55,11 +55,24 @@ private lemma mean_range_open : IsOpen (range (paramMean (k := k))) := by
 
 /-- Extend an allocation specified on interior, unique-winner Bernoulli instances to all
 empirical mean vectors. It agrees on those instances and uses the point mass on arm zero for
-ties, boundary estimates and other vectors outside the parameter space. -/
+ties, boundary estimates and other vectors outside the parameter space.
+This totalizes the empirical target convention; the source does not prescribe this fallback.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 and Lemma 8, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 noncomputable def completeAllocation (W : BernoulliIdentificationInstance k → PMF (Fin k)) :
     (Fin k → ℝ) → PMF (Fin k) :=
   Function.extend (fun μ a ↦ (μ.prob a : ℝ)) W (fun _ ↦ PMF.pure 0)
 
+/-- **Agreement at regular means.** At the true mean vector of any interior Bernoulli
+instance with unique winner, the completed allocation agrees with the supplied instance allocation.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Proposition 6, p. 6 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 lemma completeAllocation_mean (W : BernoulliIdentificationInstance k → PMF (Fin k))
     (μ : BernoulliIdentificationInstance k) : completeAllocation W μ.bandit.mean = W μ := by
   have h : μ.bandit.mean = paramMean μ := funext fun a ↦ μ.mean_bandit a
@@ -86,6 +99,14 @@ private lemma completed_continuousAt (W : BernoulliIdentificationInstance k → 
   conv_rhs => rw [← hx]
   rw [show completeAllocation W (paramMean (pick x)) = W (pick x) from mean_inj.extend_apply W _ _]
 
+/-- **Measurability of a completed allocation.** If the coordinates of an allocation are
+continuous on interior Bernoulli instances with a unique winner in the mean-vector topology,
+every coordinate of its completion is measurable on the entire real mean-vector space.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Proposition 6, p. 6 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 lemma measurable_completeAllocation (W : BernoulliIdentificationInstance k → PMF (Fin k))
     (hc : ∀ μ a, Tendsto (fun v ↦ (W v a).toReal)
       (comap (fun v i ↦ (v.prob i : ℝ)) (𝓝 (fun i ↦ (μ.prob i : ℝ))))
@@ -110,7 +131,13 @@ private lemma finite_means (μ : BernoulliIdentificationInstance k) : μ.bandit.
 /-- **Bernoulli direct-tracking plug-in policy.** A continuous allocation on the interior,
 unique-winner parameter space is evaluated at empirical Bernoulli means, using the fallback
 on ties and boundary estimates. Only the arm/reward history is used, including during forced
-exploration. -/
+exploration.
+This represents the sampling policy only; no stopping threshold is part of it.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 and Lemma 8, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 noncomputable def pluginTrackingPolicy (W : BernoulliIdentificationInstance k → PMF (Fin k))
     (hc : ∀ μ a, Tendsto (fun v ↦ (W v a).toReal)
       (comap (fun v i ↦ (v.prob i : ℝ)) (𝓝 (fun i ↦ (μ.prob i : ℝ)))) (𝓝 (W μ a).toReal)) :
@@ -124,8 +151,11 @@ the empirical plug-in rule converges almost surely, coordinate by coordinate, to
 at the true instance. No regularity of the allocation outside this open parameter space is
 required; at an empirical tie or a boundary estimate the target defaults to arm zero.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Proposition 9, for the optimal allocation; the source does not specify this fallback. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Proposition 9, p. 8 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+The source does not specify the fallback on irregular estimates. -/
 theorem ae_pluginTrackingPolicy_proportions (W : BernoulliIdentificationInstance k → PMF (Fin k))
     (hc : ∀ μ a, Tendsto (fun v ↦ (W v a).toReal)
       (comap (fun v i ↦ (v.prob i : ℝ)) (𝓝 (fun i ↦ (μ.prob i : ℝ)))) (𝓝 (W μ a).toReal))
@@ -139,6 +169,14 @@ theorem ae_pluginTrackingPolicy_proportions (W : BernoulliIdentificationInstance
   simpa only [completeAllocation_mean, pluginTrackingPolicy] using out
 
 omit [NeZero k] in
+/-- **Continuity in the true Bernoulli means.** Each real-valued coordinate of the unique
+optimal allocation varies continuously with the success probabilities at every interior
+instance having a unique winner.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Proposition 6, p. 6 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 lemma tendsto_toReal_optimalAllocation (μ : BernoulliIdentificationInstance k) (a : Fin k) :
     Tendsto (fun v : BernoulliIdentificationInstance k ↦ (v.optimalAllocation a).toReal)
       (comap (fun v i ↦ (v.prob i : ℝ)) (𝓝 (fun i ↦ (μ.prob i : ℝ))))
@@ -157,7 +195,10 @@ mean vectors, the $a$-coordinate of the completed optimal allocation is continuo
 vector. The completion uses arm zero outside the interior unique-winner parameter space.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-COLT 2016, Proposition 6 gives continuity on the regular instances, not the choice of completion. -/
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Proposition 6, p. 6 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+The source does not specify the fallback on irregular estimates. -/
 theorem continuousAt_completeAllocation_optimalAllocation (μ : BernoulliIdentificationInstance k)
     (a : Fin k) : ContinuousAt (fun x ↦ (completeAllocation optimalAllocation x a).toReal)
       (fun i ↦ (μ.prob i : ℝ)) :=
@@ -170,10 +211,13 @@ to the corresponding arm laws of any alternative with a different unique winner.
 use the point mass on arm zero as the provisional target. Apply
 direct tracking with square-root forced exploration to these targets. The policy uses only the
 observed history; it is the same policy for all true instances with that number of arms.
+This is the D-tracking sampling component of Track-and-Stop, not the full stopping procedure.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-COLT 2016, Section 3.1, Lemma 8. The source does not specify this fallback at irregular
-estimates. -/
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 and Lemma 8, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+The source does not specify the fallback on irregular estimates. -/
 noncomputable def optimalTrackingPolicy (k : ℕ) [NeZero k] : Policy k :=
   pluginTrackingPolicy optimalAllocation tendsto_toReal_optimalAllocation
 
@@ -185,7 +229,9 @@ of the unique allocation attaining the reciprocal characteristic time of the tru
 $\mu$. Empirical means at ties or at the boundary use the provisional target on arm zero.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-COLT 2016, Proposition 9, direct-tracking case, and Appendix B.3. -/
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Proposition 9 (PDF p. 8) and its proof in Appendix B.3 (PDF p. 24).
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 theorem ae_proportions_tendsto_optimalAllocation (μ : BernoulliIdentificationInstance k) :
     ∀ᵐ ω ∂trajectoryLaw μ.bandit (optimalTrackingPolicy k), ∀ a,
       Tendsto (fun t ↦ (pullCount a (Trajectory.prefix t ω) : ℝ) / t) atTop

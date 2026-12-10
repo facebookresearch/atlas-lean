@@ -17,9 +17,12 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Optimal sampling proportions for Bernoulli best-arm identification
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-COLT (2016), Section 2.2, Lemma 3, Lemma 4, Theorem 5 and Proposition 6, with Appendix A,
-[publisher copy](https://proceedings.mlr.press/v49/garivier16a.pdf).
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Section 2.2: Lemma 3, Lemma 4
+and Theorem 5 (publisher-PDF p. 5) and Proposition 6 (publisher-PDF p. 6), with Appendix A.1–A.3
+(publisher-PDF pp. 17–19).
 -/
 
 public section
@@ -422,25 +425,34 @@ private lemma iInf_ofReal {ι : Sort*} [Nonempty ι] {f : ι → ℝ} (hf : ∀ 
   (Monotone.map_ciInf_of_continuousAt ENNReal.continuous_ofReal.continuousAt
     (fun _ _ h => ENNReal.ofReal_le_ofReal h) ⟨0, by rintro _ ⟨i, rfl⟩; exact hf i⟩).symm
 
-/-- **Information rate of a sampling allocation.** For an interior Bernoulli instance $\mu$ with
-a unique best arm and sampling proportions $w$ on the arms, the infimum of
-$\sum_a w_a\,d(\mu_a,\lambda_a)$ over all interior Bernoulli instances $\lambda$ whose unique
-best arm differs from that of $\mu$; here $d$ is binary relative entropy in nats. The supremum
-of this rate over $w$ is the reciprocal of the characteristic time.
+/-- **Information rate of a sampling allocation.** Let $\mu$ be an interior Bernoulli instance with
+a unique best arm and let $w$ be sampling proportions, a probability mass function on the arms. The
+information rate of $w$ is $\inf_\lambda\sum_a w_a\,d(\mu_a,\lambda_a)$ in $[0,+\infty]$, the
+infimum over all interior Bernoulli instances $\lambda$ whose unique best arm differs from that of
+$\mu$, where $d$ is binary relative entropy in nats.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), equation (1). -/
+Scope: defined for every number of arms; with a single arm no such $\lambda$ exists and the rate is
+$+\infty$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Section 2.1, definition of
+$\operatorname{Alt}(\mu)$ (publisher-PDF p. 3), and equation (1) (publisher-PDF p. 4). -/
 @[expose] noncomputable def allocationRate (μ : BernoulliIdentificationInstance k)
     (w : PMF (Fin k)) : ℝ≥0∞ :=
   ⨅ l : {l : BernoulliIdentificationInstance k // l.best ≠ μ.best},
     ∑ a, w a * binaryRelativeEntropy (μ.prob a) (l.val.prob a)
 
-/-- **Characteristic time as a max–min.** The characteristic time of an interior Bernoulli
-instance is the reciprocal of the supremum of the information rate over all sampling
-proportions.
+/-- **Characteristic time as a max–min.** For every interior Bernoulli instance $\mu$ with a unique
+best arm, the characteristic time $T^*(\mu)$ is the reciprocal, in $[0,+\infty]$, of the supremum
+over all sampling proportions $w$ of the information rate of $w$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), equation (1). -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), equation (1) (publisher-PDF
+p. 4). -/
 theorem characteristicTime_eq_inv_iSup_allocationRate (μ : BernoulliIdentificationInstance k) :
     μ.characteristicTime = (⨆ w, μ.allocationRate w)⁻¹ := rfl
 
@@ -482,12 +494,15 @@ private lemma allocationRate_eq_top [Subsingleton (Fin k)]
   exact iInf_of_empty _
 
 /-- **The max–min defining the characteristic time is attained.** For every interior Bernoulli
-instance with a unique best arm, some sampling proportions attain the supremum over all
-proportions of the information rate.
+instance $\mu$ with a unique best arm, some sampling proportions $w$ have information rate equal to
+the supremum of the information rate over all sampling proportions.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Section 2.2, where the optimal proportions $w^*(\mu)$ are introduced as the maximizer;
-the source does not state the attainment separately. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), the display after Lemma 3
+introducing $w^*(\mu)$ as the maximizer (publisher-PDF p. 5); the source does not state the
+attainment separately. -/
 theorem exists_allocationRate_eq_iSup (μ : BernoulliIdentificationInstance k) :
     ∃ w : PMF (Fin k), μ.allocationRate w = ⨆ v, μ.allocationRate v := by
   rcases subsingleton_or_nontrivial (Fin k) with hk | hk
@@ -502,19 +517,31 @@ theorem exists_allocationRate_eq_iSup (μ : BernoulliIdentificationInstance k) :
       weights_ofWeights]
     exact ENNReal.ofReal_le_ofReal (isMaxOn_iff.1 hmax _ (weights_mem v))
 
-/-- **Optimal sampling proportions.** A choice of sampling proportions attaining the max–min
-that defines the Bernoulli identification characteristic time.
+/-- **Optimal sampling proportions.** For an interior Bernoulli instance $\mu$ with a unique best
+arm, sampling proportions $w^*(\mu)$ whose information rate equals the supremum of the information
+rate over all sampling proportions.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Section 2.2, the proportions $w^*(\mu)$. -/
+Scope: defined for every number of arms by choosing one maximizer; the maximizer is unique by the
+uniqueness theorem below, so the choice does not matter. With a single arm it is the point mass at
+that arm.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), the display after Lemma 3
+defining $w^*(\mu)$ (publisher-PDF p. 5). -/
 noncomputable def optimalAllocation (μ : BernoulliIdentificationInstance k) : PMF (Fin k) :=
   Classical.choose μ.exists_allocationRate_eq_iSup
 
-/-- **Optimal proportions attain the information rate.** The information rate of the optimal
-sampling proportions equals the supremum of the rate over all proportions.
+/-- **Optimal proportions attain the max–min.** For every interior Bernoulli instance $\mu$ with a
+unique best arm, the information rate of $w^*(\mu)$ equals the supremum of the information rate over
+all sampling proportions.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Section 2.2. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), the display after Lemma 3
+defining $w^*(\mu)$ (publisher-PDF p. 5). -/
 theorem allocationRate_optimalAllocation (μ : BernoulliIdentificationInstance k) :
     μ.allocationRate μ.optimalAllocation = ⨆ v, μ.allocationRate v :=
   Classical.choose_spec μ.exists_allocationRate_eq_iSup
@@ -648,13 +675,17 @@ private lemma objective_eq_minRate [Nontrivial (Fin k)] (μ : BernoulliIdentific
     linarith
   · exact le_ciInf fun l => (minRate_le μ w l.2).trans (armRate_le_cost μ l.1 l.2 hw)
 
-/-- **Pooled success probability of the best arm and another arm.** For sampling proportions
-$w$, best arm $a^*$ and arm $a$, the weighted mean
-$(w_{a^*}\mu_{a^*}+w_a\mu_a)/(w_{a^*}+w_a)$ of the two success probabilities; it is taken to
-be $0$ when both proportions vanish.
+/-- **Pooled success probability of the best arm and another arm.** For an interior Bernoulli
+instance $\mu$ with best arm $a^*$, sampling proportions $w$ and an arm $a$, the number
+$(w_{a^*}\mu_{a^*}+w_a\mu_a)/(w_{a^*}+w_a)$ in $[0,1]$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Appendix A.1, the minimizer in the proof of Lemma 3. -/
+Scope: defined for every arm $a$, including $a^*$; it is $0$ when $w_{a^*}=w_a=0$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix A.1, the common value
+$\lambda_1=\lambda_a$ minimizing the cost in the proof of Lemma 3 (publisher-PDF p. 17). -/
 noncomputable def pooledMean (μ : BernoulliIdentificationInstance k) (w : PMF (Fin k))
     (a : Fin k) : unitInterval :=
   ⟨pooled (μ.pr μ.best) (μ.pr a) (weights w μ.best) (weights w a),
@@ -666,12 +697,15 @@ private lemma coe_pooledMean_aux (μ : BernoulliIdentificationInstance k) (w : P
       ((w μ.best).toReal * μ.prob μ.best + (w a).toReal * μ.prob a) /
         ((w μ.best).toReal + (w a).toReal) := rfl
 
-/-- **Value of the pooled success probability.** The pooled success probability of the best
-arm $a^*$ and arm $a$ under proportions $w$ is
-$(w_{a^*}\mu_{a^*}+w_a\mu_a)/(w_{a^*}+w_a)$, with division by zero giving zero.
+/-- **Formula for the pooled success probability.** For an interior Bernoulli instance $\mu$ with
+best arm $a^*$, sampling proportions $w$ and an arm $a$, the pooled success probability equals
+$(w_{a^*}\mu_{a^*}+w_a\mu_a)/(w_{a^*}+w_a)$, read as $0$ when $w_{a^*}+w_a=0$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Appendix A.1. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix A.1, proof of Lemma 3
+(publisher-PDF p. 17). -/
 theorem coe_pooledMean (μ : BernoulliIdentificationInstance k) (w : PMF (Fin k)) (a : Fin k) :
     (μ.pooledMean w a : ℝ) =
       ((w μ.best).toReal * μ.prob μ.best + (w a).toReal * μ.prob a) /
@@ -721,15 +755,19 @@ private lemma allocationRate_eq_iInf_aux (μ : BernoulliIdentificationInstance k
       exact iInf_le (fun a : {a : Fin k // a ≠ μ.best} =>
         ENNReal.ofReal (μ.armRate (weights w) a)) ⟨a, (mem_erase.1 ha).1⟩
 
-/-- **Reduction to pooled pairs of arms.** For every interior Bernoulli instance $\mu$ with a
-unique best arm $a^*$ and all sampling proportions $w$, the information rate of $w$ is the
-infimum over arms $a\ne a^*$ of
-$w_{a^*}\,d(\mu_{a^*},m_a)+w_a\,d(\mu_a,m_a)$, where $m_a$ is the pooled success probability
-of $a^*$ and $a$ under $w$ and $d$ is binary relative entropy in nats; with a single arm both
-sides are $+\infty$.
+/-- **Reduction to pooled pairs of arms.** For every interior Bernoulli instance $\mu$ with a unique
+best arm $a^*$ and all sampling proportions $w$, the information rate of $w$ is the infimum over
+arms $a\ne a^*$ of $w_{a^*}\,d(\mu_{a^*},m_a)+w_a\,d(\mu_a,m_a)$, where $m_a$ is the pooled success
+probability of $a^*$ and $a$ under $w$ and $d$ is binary relative entropy in nats; with a single arm
+both sides are $+\infty$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Lemma 3 and its proof in Appendix A.1, specialized to Bernoulli arms. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Lemma 3, stated with the
+function $I_\alpha$ of equation (3) (publisher-PDF p. 5), and its proof in Appendix A.1
+(publisher-PDF p. 17); the source states it for one-parameter exponential families with the best arm
+labelled first. -/
 theorem allocationRate_eq_iInf_pooledMean (μ : BernoulliIdentificationInstance k)
     (w : PMF (Fin k)) :
     μ.allocationRate w = ⨅ a : {a : Fin k // a ≠ μ.best},
@@ -896,13 +934,17 @@ private lemma eq_optimalAllocation_aux (μ : BernoulliIdentificationInstance k)
   · exact eq_of_weights_eq (eq_of_isOpt μ (isOpt_of_eq_iSup μ hw)
       (isOpt_of_eq_iSup μ μ.allocationRate_optimalAllocation))
 
-/-- **Uniqueness of the optimal proportions.** For an interior Bernoulli instance with a unique
-best arm, any sampling proportions attaining the supremum of the information rate are the
-optimal proportions; the maximizer of the max–min is unique.
+/-- **Uniqueness of the optimal proportions.** For every interior Bernoulli instance $\mu$ with a
+unique best arm, any sampling proportions $w$ whose information rate equals the supremum of the
+information rate over all sampling proportions satisfy $w=w^*(\mu)$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Theorem 5 (states the optimal proportions by an explicit formula) and Appendix A.2,
-specialized to Bernoulli arms. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Theorem 5, which gives
+$w^*(\mu)$ by a formula involving the unique solution of an equation (publisher-PDF p. 5), and its
+proof in Appendix A.2 (publisher-PDF pp. 17–18); the source does not state the uniqueness of the
+maximizer as a separate result. -/
 theorem eq_optimalAllocation (μ : BernoulliIdentificationInstance k) {w : PMF (Fin k)}
     (hw : μ.allocationRate w = ⨆ v, μ.allocationRate v) : w = μ.optimalAllocation :=
   eq_optimalAllocation_aux μ hw
@@ -915,11 +957,14 @@ private lemma optimalAllocation_pos_aux (μ : BernoulliIdentificationInstance k)
     exact ENNReal.ofReal_pos.2
       (pos_of_isOpt μ (isOpt_of_eq_iSup μ μ.allocationRate_optimalAllocation) a)
 
-/-- **Every arm receives a positive optimal proportion.** For an interior Bernoulli instance
-with a unique best arm, the optimal sampling proportion of every arm is positive.
+/-- **Every arm has a positive optimal proportion.** For every interior Bernoulli instance $\mu$
+with a unique best arm and every arm $a$, $w^*_a(\mu)>0$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Proposition 6, first statement, specialized to Bernoulli arms. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Proposition 6, first statement
+(publisher-PDF p. 6), and its proof in Appendix A.3 (publisher-PDF p. 19). -/
 theorem optimalAllocation_pos (μ : BernoulliIdentificationInstance k) (a : Fin k) :
     0 < μ.optimalAllocation a :=
   optimalAllocation_pos_aux μ a
@@ -936,13 +981,17 @@ private lemma pooled_optimalAllocation_aux (μ : BernoulliIdentificationInstance
     ha, ← objective_eq_minRate μ (weights_mem _).1, ← allocationRate_eq_ofReal_objective,
     allocationRate_optimalAllocation]
 
-/-- **Pooled pairs are balanced at the optimum.** For an interior Bernoulli instance with best
-arm $a^*$ and optimal proportions $w^*$, every arm $a\ne a^*$ gives the same value
-$w^*_{a^*}\,d(\mu_{a^*},m_a)+w^*_a\,d(\mu_a,m_a)$, namely the supremum of the information
-rate; here $m_a$ is the pooled success probability of $a^*$ and $a$ under $w^*$.
+/-- **Pooled pairs are balanced at the optimum.** For an interior Bernoulli instance $\mu$ with best
+arm $a^*$ and every arm $a\ne a^*$, the value $w^*_{a^*}\,d(\mu_{a^*},m_a)+w^*_a\,d(\mu_a,m_a)$
+equals the supremum of the information rate over all sampling proportions, where $w^*=w^*(\mu)$,
+$m_a$ is the pooled success probability of $a^*$ and $a$ under $w^*$, and $d$ is binary relative
+entropy in nats.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Lemma 4 and Appendix A.2, specialized to Bernoulli arms. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Lemma 4 (publisher-PDF p. 5) and
+its proof in Appendix A.2 (publisher-PDF p. 18). -/
 theorem pooled_optimalAllocation_eq_iSup (μ : BernoulliIdentificationInstance k) {a : Fin k}
     (ha : a ≠ μ.best) :
     μ.optimalAllocation μ.best *
@@ -952,11 +1001,15 @@ theorem pooled_optimalAllocation_eq_iSup (μ : BernoulliIdentificationInstance k
       ⨆ v, μ.allocationRate v :=
   pooled_optimalAllocation_aux μ ha
 
-/-- **Characteristic time from the optimal proportions.** The characteristic time is the
-reciprocal of the information rate of the optimal sampling proportions.
+/-- **Characteristic time from the optimal proportions.** For every interior Bernoulli instance
+$\mu$ with a unique best arm, $T^*(\mu)$ is the reciprocal, in $[0,+\infty]$, of the information
+rate of $w^*(\mu)$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), equation (1) and Section 2.2. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), equation (1) (publisher-PDF
+p. 4) and the display after Lemma 3 (publisher-PDF p. 5). -/
 theorem characteristicTime_eq_inv_allocationRate_optimalAllocation
     (μ : BernoulliIdentificationInstance k) :
     μ.characteristicTime = (μ.allocationRate μ.optimalAllocation)⁻¹ := by
@@ -971,11 +1024,14 @@ private lemma characteristicTime_ne_top_aux (μ : BernoulliIdentificationInstanc
     exact (ENNReal.ofReal_pos.2 (minRate_pos_of_isOpt μ
       (isOpt_of_eq_iSup μ μ.allocationRate_optimalAllocation))).ne'
 
-/-- **The characteristic time is finite.** Every interior Bernoulli instance with a unique best
-arm has finite characteristic time.
+/-- **The characteristic time is finite.** For every interior Bernoulli instance $\mu$ with a unique
+best arm, with any number of arms, $T^*(\mu)<+\infty$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Section 2.2; the source does not state finiteness separately. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), equation (1) (publisher-PDF
+p. 4); the source does not state finiteness separately. -/
 theorem characteristicTime_ne_top (μ : BernoulliIdentificationInstance k) :
     μ.characteristicTime ≠ ⊤ :=
   characteristicTime_ne_top_aux μ
@@ -986,11 +1042,14 @@ private lemma characteristicTime_pos_aux [Nontrivial (Fin k)]
     allocationRate_eq_ofReal_objective]
   exact ENNReal.ofReal_ne_top
 
-/-- **The characteristic time is positive.** With at least two arms, every interior Bernoulli
-instance with a unique best arm has positive characteristic time.
+/-- **The characteristic time is positive.** For every interior Bernoulli instance $\mu$ with a
+unique best arm and at least two arms, $T^*(\mu)>0$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Section 2.2; the source does not state positivity separately. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), equation (1) (publisher-PDF
+p. 4); the source does not state positivity separately. -/
 theorem characteristicTime_pos [Nontrivial (Fin k)] (μ : BernoulliIdentificationInstance k) :
     0 < μ.characteristicTime :=
   characteristicTime_pos_aux μ
@@ -1067,13 +1126,16 @@ private lemma tendsto_optimalAllocation_aux {ι : Type*} {L : Filter ι}
       (((continuous_apply a).tendsto _).comp (tendsto_weights_optimalAllocation h))
     simpa only [Function.comp_def, ← apply_eq_ofReal_weights] using this
 
-/-- **Continuity of the optimal proportions.** Let interior Bernoulli instances $\mu_i$ with
-unique best arms converge, along a filter, to an interior instance $\mu$ with a unique best
-arm, in the sense that every arm's success probability converges. Then the optimal sampling
-proportion of every arm converges to its value at $\mu$.
+/-- **Continuity of the optimal proportions.** Let interior Bernoulli instances $\mu_i$ with unique
+best arms, indexed along a filter, have success probabilities converging arm by arm to those of an
+interior instance $\mu$ with a unique best arm. Then $w^*_a(\mu_i)$ converges to $w^*_a(\mu)$ for
+every arm $a$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Proposition 6, second statement, and Appendix A.3, specialized to Bernoulli arms. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
+Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
+(2016), 998–1027; PMLR lists no DOI;
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Proposition 6, second statement
+(publisher-PDF p. 6), and its proof in Appendix A.3 (publisher-PDF p. 19). -/
 theorem tendsto_optimalAllocation {ι : Type*} {L : Filter ι}
     {μs : ι → BernoulliIdentificationInstance k} {μ : BernoulliIdentificationInstance k}
     (h : Tendsto (fun i => (μs i).prob) L (𝓝 μ.prob)) (a : Fin k) :
