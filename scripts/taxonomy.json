@@ -2270,7 +2270,6 @@
   "WantedExt/ComputerScience/DynamicInformationFlowWanted": {"to": "ComputerScience/computer-security", "title": "Dynamic information flow"},
   "WantedExt/ComputerScience/ECDSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
   "WantedExt/ComputerScience/EfficientInteractiveMachinesWanted": {"to": "ComputerScience/cryptography/security-games", "title": "Asymptotic security"},
-  "WantedExt/ComputerScience/HistogramToHammingWanted": {"to": "ComputerScience/cryptography", "title": "k-fold adaptive composition and group privacy"},
   "WantedExt/ComputerScience/IC3FrameInvariantsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/ICESampleWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Program synthesis"},
   "WantedExt/ComputerScience/IaconoUnifiedBoundWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Distribution-Sensitive Bounds for Self-Adjusting BSTs", "folder": "distribution-sensitive-bst-bounds"},
