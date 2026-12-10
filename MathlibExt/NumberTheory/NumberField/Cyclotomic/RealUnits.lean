@@ -17,7 +17,7 @@ import Mathlib.NumberTheory.NumberField.Cyclotomic.Ideal
 ## References
 
 * J. S. Milne, *Algebraic Number Theory*, v3.08 (July 19, 2020), Proposition 6.7, p. 102
-  (stated for all prime powers; its proof treats odd primes).
+  (stated for prime powers greater than 2; its proof treats odd primes).
   https://www.jmilne.org/math/CourseNotes/ANT.pdf
 -/
 
@@ -98,8 +98,10 @@ private theorem index_eq_one [IsCMField K] : indexRealUnits K = 1 := by
 
 /-- **Units of prime-power cyclotomic fields.** For a prime $p$ and $r\ge1$, every unit in the
 ring of integers of $K=\mathbb Q(\zeta_{p^r})$ is a root of unity times the image of a unit of
-the ring of integers of its maximal real subfield. Milne, *Algebraic Number Theory*,
-Proposition 6.7, p. 102. -/
+the ring of integers of its maximal real subfield.
+
+Source: J. S. Milne, *Algebraic Number Theory*, Proposition 6.7, p. 102 (states it for
+$p^r > 2$); the source does not cover $p^r = 2$. -/
 theorem exists_torsion_mul_realUnit (u : (𝓞 K)ˣ) :
     ∃ (ξ : torsion K) (v : (𝓞 (maximalRealSubfield K))ˣ),
       (u : 𝓞 K) = (ξ.val : 𝓞 K) * algebraMap (𝓞 (maximalRealSubfield K)) (𝓞 K) v := by
