@@ -49,7 +49,8 @@ round. If a run actually plays $(i,j)$, neither player can improve the stage pay
 unilateral deviation from this pair. The occurrence hypothesis distinguishes an absorbing state
 of play from a pair which no run can ever visit.
 
-Source: Shoham and Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
+Source: Y. Shoham and K. Leyton-Brown, [*Multiagent
+Systems*](https://www.masfoundations.org/download.html), authors’ revision 1.1 (2010),
 Definition 7.2.1 and Theorem 7.2.3, with occurrence explicit. -/
 theorem isBimatrixNash_of_absorbing_of_played {A B : I → J → ℝ} {i : I} {j : J}
     (h : Absorbing A B i j) (s : Run A B) (t : ℕ) (hi : s.row t = i) (hj : s.col t = j) :
