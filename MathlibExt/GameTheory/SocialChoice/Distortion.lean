@@ -113,11 +113,11 @@ noncomputable def distortion [Fintype C] [Fintype N] (F : Profile C N → Finset
     (_ : IsDerived u P),
     (⨆ j, (totalUtility u j : ℝ≥0∞)) / ⨅ c ∈ F P, (totalUtility u c : ℝ≥0∞)
 
-/-- **Positional scoring rule.** For integer scores `α₁, α₂, …` (the score `α l` for position
-`l`, counted from `1`), the scoring rule gives a candidate `α l` points from each voter who ranks
-it in position `l`, and its winner set at a ranking profile is the set of candidates of maximal
-total score: the winner set (`winners`) of the scoring score (`scoringScore`) with score vector
-`w k = α (k + 1)` for the `0`-based positions `k`.
+/-- **Positional scoring rule.** Assume the candidate set and the electorate are finite. For integer
+scores `α₁, α₂, …` (the score `α l` for position `l`, counted from `1`), the scoring rule gives a
+candidate `α l` points from each voter who ranks it in position `l`, and its winner set at a ranking
+profile is the set of candidates of maximal total score: the winner set (`winners`) of the scoring
+score (`scoringScore`) with score vector `w k = α (k + 1)` for the `0`-based positions `k`.
 
 Source: introduced here, for the scoring protocols of A. D. Procaccia and J. S. Rosenschein,
 "The Distortion of Cardinal Preferences in Voting", in *Cooperative Information Agents X*
@@ -129,9 +129,9 @@ noncomputable def scoringRule [Fintype C] [DecidableEq C] [Fintype N] (α : ℕ 
     (P : Profile C N) : Finset C :=
   winners (scoringScore (fun k => α (k + 1)) P)
 
-/-- **Borda rule.** With `m` candidates, the Borda rule is the positional scoring rule with scores
-`α l = m - l` for the positions `l = 1, …, m`, that is, the scoring score with the Borda vector
-`m - 1 - k` for the `0`-based positions `k`.
+/-- **Borda rule.** With a finite electorate and $m$ candidates, the Borda rule is the positional
+scoring rule with scores `α l = m - l` for the positions `l = 1, …, m`, that is, the scoring score
+with the Borda vector `m - 1 - k` for the `0`-based positions `k`.
 
 Source: A. D. Procaccia and J. S. Rosenschein, "The Distortion of Cardinal Preferences in
 Voting", in *Cooperative Information Agents X* (CIA 2006), Lecture Notes in Artificial
@@ -141,9 +141,9 @@ noncomputable def bordaRule [Fintype C] [DecidableEq C] [Fintype N] :
     Profile C N → Finset C :=
   scoringRule fun l => (Fintype.card C : ℤ) - l
 
-/-- **Veto rule.** With `m` candidates, the veto rule is the positional scoring rule with scores
-`α 1 = ⋯ = α (m - 1) = 1` and `α m = 0`: each voter gives one point to every candidate except
-the one it ranks last.
+/-- **Veto rule.** With a finite electorate and $m$ candidates, the veto rule is the positional
+scoring rule with scores `α 1 = ⋯ = α (m - 1) = 1` and `α m = 0`: each voter gives one point to
+every candidate except the one it ranks last.
 
 Source: A. D. Procaccia and J. S. Rosenschein, "The Distortion of Cardinal Preferences in
 Voting", in *Cooperative Information Agents X* (CIA 2006), Lecture Notes in Artificial
