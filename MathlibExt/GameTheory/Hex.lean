@@ -104,7 +104,8 @@ private theorem boundary (z : ℕ → ℕ → Fin 4) (n : ℕ)
   | succ y ih => simp only [line]; linarith [ih (by omega), strip y (by omega) n le_rfl]
 
 /-- **A filled Hex board has a crossing.** On the standard rhombus of $(n+1)\times(n+1)$ cells,
-colour every cell blue or yellow. There is a chain of adjacent blue cells from the left to the
+colour every cell blue (`true`) or yellow (`false`). There is a chain of adjacent blue cells from
+the left to the
 right side or a chain of adjacent yellow cells from the bottom to the top. The four sides
 represent the precoloured boundary segments in cyclic order. This is an existence statement;
 it neither assumes a move order nor asserts a first-player strategy.
