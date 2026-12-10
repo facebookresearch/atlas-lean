@@ -4,7 +4,7 @@ An $n$-vertex polygon in a set $P$ is an indexed sequence of $n$ points of $P$, 
 
 ## Idea
 
-The vertex sequence tells us which points to join and in what order. When the points lie in an affine space, each successive pair determines an edge parametrisation. Taking the union of the edge segments gives the boundary without choosing an interior.
+In an affine space over a ring $R$, each vertex and its successor determine an affine edge map defined on all of $R$. Once a partial order on $R$ is chosen, the image of the interval $[0,1]$ under this map is the edge segment. The union of these segments is the polygon's boundary.
 
 ## Statements
 
