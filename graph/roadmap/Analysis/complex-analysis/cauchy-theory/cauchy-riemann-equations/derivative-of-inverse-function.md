@@ -1,0 +1,13 @@
+# Derivative of the inverse of a complex-differentiable bijection
+
+Let $G, H \subseteq \mathbb{C}$ be open sets, let $f : G \to H$ be a bijection and let $g : H \to G$ be its inverse, so that $f(g(w)) = w$ for all $w \in H$ and $g(f(z)) = z$ for all $z \in G$. Let $w_0 \in H$. Suppose that $f$ is [differentiable](complex-derivative.md) at $g(w_0)$ with $f'(g(w_0)) \neq 0$, and that $g$ is continuous at $w_0$. Then $g$ is differentiable at $w_0$ and
+
+$$g'(w_0) = \frac{1}{f'(g(w_0))}.$$
+
+## Depends on
+
+- [Complex derivative at a point](complex-derivative.md)
+
+## Sources
+
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Proposition 2.2.8, §2.2, pp. 28–29; bijections and inverse functions are Definition 2.2.7, p. 28.
