@@ -1,0 +1,17 @@
+# Complex hyperbolic tangent
+
+For a complex number $z$ with $\cosh z\ne0$, define the hyperbolic tangent by
+
+$$
+\tanh z=\frac{\sinh z}{\cosh z}=\frac{\exp(2z)-1}{\exp(2z)+1}.
+$$
+
+## Depends on
+
+- [Complex exponential in real coordinates](complex-exponential-in-real-coordinates.md)
+- [Complex hyperbolic sine](complex-hyperbolic-sine.md)
+- [Complex hyperbolic cosine](complex-hyperbolic-cosine.md)
+
+## Sources
+
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.4, Definition 3.4.6, p. 50.
