@@ -32,7 +32,7 @@ analysis of microbiome compositional data”, *Genome Biology* 23, 95 (2022), Me
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.CLRRegressionBias
+namespace Domains.Biology.Omics.CLRRegressionBias
 
 open Finset Matrix MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.Omics.Normalization MathlibExt.Probability.Statistics.LinearModel
@@ -139,4 +139,4 @@ theorem variance_clrCoefficient (hZ : IsUnit (Zᵀ * Z))
   rw [hinv, Matrix.smul_apply, smul_eq_mul]
   field_simp
 
-end Domains.Biology.Bioinformatics.CLRRegressionBias
+end Domains.Biology.Omics.CLRRegressionBias
