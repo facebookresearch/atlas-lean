@@ -5,16 +5,16 @@ Let $m\ge 2$ and $N\ge 1$. For $0\le t\le 1$, let $c(t)$ be a smooth (infinitely
 ## Depends on
 
 - [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
-- [Nearest-point power cells](../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
+- [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
 - [Farthest-point power cell](farthest-point-power-cell.md).
 
 ## Proof depends on
 
-- [Time variation of moving-ball volumes](time-variation-of-moving-ball-volumes.md), for the wall sum for the union and the corresponding intersection step.
+- [Time variation of a moving-ball union](time-variation-of-moving-ball-volumes.md) and [time variation of a moving-ball intersection](time-variation-of-moving-ball-intersection.md), for the time derivatives used in the proof of Lemma 5.
 
 ## Expansion
 
-Separate the invariance of the cells, using the constancy of $r_i(s)^2-r_j(s)^2$, from the joint continuity of the two first partial derivatives. Record the radius partials and their continuity using the boundary measures in the proof and Theorem 3. Joint first differentiability is not the hypothesis used for interchanging the partials in the journal version.
+Separate the invariance of the cells, using the constancy of $r_i(s)^2-r_j(s)^2$, from the joint continuity of the two first partial derivatives. Record the radius partials and their continuity using the boundary measures in the proof and Theorem 3. Identify the continuity argument for the time partial of the intersection at times not covered by the stated intersection wall formula. Joint first differentiability is not the hypothesis used for interchanging the partials in the journal version.
 
 ## Sources
 

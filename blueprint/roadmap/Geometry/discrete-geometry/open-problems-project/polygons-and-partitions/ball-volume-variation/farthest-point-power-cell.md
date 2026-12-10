@@ -10,7 +10,7 @@ The inequality is reversed relative to the nearest-point power cell.
 
 ## Depends on
 
-- [Power of a weighted site and nearest-point power cells](../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
+- [Power of a weighted site and nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
 
 ## Sources
 
