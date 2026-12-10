@@ -1,16 +1,16 @@
 # Hessenberg's theorem: Pappus implies Desargues
 
-Every [projective plane](synthetic-projective-plane.md) satisfying Pappus's hexagon theorem satisfies Desargues's theorem.
+Every [projective plane](../synthetic-projective-plane.md) satisfying Pappus's hexagon theorem satisfies Desargues's theorem.
 
 ## Depends on
 
-- [Synthetic projective plane](synthetic-projective-plane.md)
+- [Synthetic projective plane](../synthetic-projective-plane.md)
 - [Pappus's hexagon theorem](pappus-hexagon-theorem.md)
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
 
 ## Proof depends on
 
-- [Synthetic projective plane](synthetic-projective-plane.md)
+- [Synthetic projective plane](../synthetic-projective-plane.md)
 - [Pappus's hexagon theorem](pappus-hexagon-theorem.md)
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
 

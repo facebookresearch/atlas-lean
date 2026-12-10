@@ -17,7 +17,7 @@ For every pairwise distinct triple $A, B, C$ on $\ell$, there exists a **complet
 
 - [Projective cross-ratio](projective-cross-ratio.md)
 - [Projective invariance and characterization of cross-ratio](projective-invariance-of-cross-ratio.md)
-- [Desargues's theorem](../projective-spaces-and-incidence/desargues-configuration-and-theorem.md)
+- [Desargues's theorem](../projective-spaces-and-incidence/incidence-theorems-and-coordinates/desargues-configuration-and-theorem.md)
 
 ## Sources
 

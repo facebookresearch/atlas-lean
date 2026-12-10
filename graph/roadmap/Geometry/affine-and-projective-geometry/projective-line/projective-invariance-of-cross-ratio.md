@@ -15,12 +15,12 @@ More generally, for any projectivity $\Phi : \mathbb{P}(V) \to \mathbb{P}(W)$ be
 ## Depends on
 
 - [Projective cross-ratio](projective-cross-ratio.md)
-- [Existence and uniqueness of a projectivity on projective frames](fundamental-theorem-of-projective-frames.md)
+- [Existence and uniqueness of a projectivity on projective frames](../projective-transformations-and-cross-ratio/fundamental-theorem-of-projective-frames.md)
 
 ## Proof depends on
 
 - [Projective cross-ratio](projective-cross-ratio.md)
-- [Existence and uniqueness of a projectivity on projective frames](fundamental-theorem-of-projective-frames.md)
+- [Existence and uniqueness of a projectivity on projective frames](../projective-transformations-and-cross-ratio/fundamental-theorem-of-projective-frames.md)
 
 ## Sources
 
