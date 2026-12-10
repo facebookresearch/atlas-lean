@@ -12,4 +12,4 @@ public import Domains.Biology.Phylogenetics.SubstitutionModels
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.Independence.Basic
-public import Domains.Biology.GLMPhylogeographicDiffusion
+public import Domains.Biology.Phylogenetics.GLMPhylogeographicDiffusion
