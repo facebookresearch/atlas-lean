@@ -29,28 +29,29 @@ namespace KahnKalai
 open Finset
 
 /-- **Error term of one round.** For naturals $L$ and $i$,
-$s_L(i) = \sum_{j = 2^i}^{2^{i+1} - 1} \binom{2^{i+1} - 1}{j} L^{-j}$. -/
-noncomputable def sTerm (L i : ℕ) : ℝ :=
+$s_L(i) = \sum_{j = 2^i}^{2^{i+1} - 1} \binom{2^{i+1} - 1}{j} / L^j$, with Lean's convention
+$x / 0 = 0$ (so $s_0(i) = 0$; it is used for $L \ge 1$). -/
+noncomputable def roundError (L i : ℕ) : ℝ :=
   ∑ j ∈ Icc (2 ^ i) (2 ^ (i + 1) - 1), ((2 ^ (i + 1) - 1).choose j : ℝ) / (L : ℝ) ^ j
 
 /-- **Total error of `k` rounds.** $\sigma_L(k) = \sum_{i < k} s_L(i)$, where
-$s_L(i) = \sum_{j = 2^i}^{2^{i+1} - 1} \binom{2^{i+1} - 1}{j} L^{-j}$. -/
-noncomputable def sigma (L k : ℕ) : ℝ :=
-  ∑ i ∈ range k, sTerm L i
+$s_L(i) = \sum_{j = 2^i}^{2^{i+1} - 1} \binom{2^{i+1} - 1}{j} / L^j$ (with $x / 0 = 0$). -/
+noncomputable def errorSum (L k : ℕ) : ℝ :=
+  ∑ i ∈ range k, roundError L i
 
 /-- Each round's error term is nonnegative. -/
-theorem sTerm_nonneg (L i : ℕ) : 0 ≤ sTerm L i :=
+theorem roundError_nonneg (L i : ℕ) : 0 ≤ roundError L i :=
   sum_nonneg fun _ _ => by positivity
 
 /-- For `L = 6`, $s_6(i) \le \frac35 (2/3)^{2^i}$: bound each binomial coefficient by
 $2^{2^{i+1} - 1}$ and sum the geometric tail. -/
-private lemma sTerm_six_le (i : ℕ) : sTerm 6 i ≤ 3 / 5 * (2 / 3 : ℝ) ^ (2 ^ i) := by
+private lemma roundError_six_le (i : ℕ) : roundError 6 i ≤ 3 / 5 * (2 / 3 : ℝ) ^ (2 ^ i) := by
   have hN : 2 ^ (i + 1) - 1 + 1 = 2 * 2 ^ i := by
     have : 1 ≤ 2 ^ i := Nat.one_le_two_pow
     rw [pow_succ]; omega
   have h4 : (2 : ℝ) ^ (2 ^ (i + 1) - 1) * 2 = 4 ^ (2 ^ i) := by
     rw [← pow_succ, hN, pow_mul]; norm_num
-  unfold sTerm
+  unfold roundError
   calc ∑ j ∈ Icc (2 ^ i) (2 ^ (i + 1) - 1), ((2 ^ (i + 1) - 1).choose j : ℝ) / (6 : ℕ) ^ j
       ≤ ∑ j ∈ Ico (2 ^ i) (2 ^ (i + 1) - 1 + 1),
           (2 : ℝ) ^ (2 ^ (i + 1) - 1) * (1 / 6 : ℝ) ^ j := by
@@ -71,21 +72,23 @@ private lemma sTerm_six_le (i : ℕ) : sTerm 6 i ≤ 3 / 5 * (2 / 3 : ℝ) ^ (2 
         field_simp
         ring
 
-private lemma sTerm_six_zero : sTerm 6 0 = 1 / 6 := by
-  norm_num [sTerm]
+private lemma roundError_six_zero : roundError 6 0 = 1 / 6 := by
+  norm_num [roundError]
 
-private lemma sTerm_six_one : sTerm 6 1 = 19 / 216 := by
-  rw [sTerm, show Icc (2 ^ 1) (2 ^ (1 + 1) - 1) = {2, 3} by decide]
+private lemma roundError_six_one : roundError 6 1 = 19 / 216 := by
+  rw [roundError, show Icc (2 ^ 1) (2 ^ (1 + 1) - 1) = {2, 3} by decide]
   norm_num [Nat.choose]
 
 /-- The induction invariant: $\sigma_6(k + 2) + (2/3)^{2^{k+2}} \le 1/2$. -/
-private lemma sigma_six_add_le (k : ℕ) : sigma 6 (k + 2) + (2 / 3 : ℝ) ^ (2 ^ (k + 2)) ≤ 1 / 2 := by
+private lemma errorSum_six_add_le (k : ℕ) :
+    errorSum 6 (k + 2) + (2 / 3 : ℝ) ^ (2 ^ (k + 2)) ≤ 1 / 2 := by
   induction k with
   | zero =>
-    rw [sigma, sum_range_succ, sum_range_succ, sum_range_zero, sTerm_six_zero, sTerm_six_one]
+    rw [errorSum, sum_range_succ, sum_range_succ, sum_range_zero, roundError_six_zero,
+      roundError_six_one]
     norm_num
   | succ k ih =>
-    rw [show k + 1 + 2 = (k + 2) + 1 by ring, sigma, sum_range_succ, ← sigma]
+    rw [show k + 1 + 2 = (k + 2) + 1 by ring, errorSum, sum_range_succ, ← errorSum]
     have hx : (2 / 3 : ℝ) ^ (2 ^ (k + 2 + 1)) = ((2 / 3 : ℝ) ^ (2 ^ (k + 2))) ^ 2 := by
       rw [← pow_mul, ← pow_succ]
     have hx0 : 0 ≤ (2 / 3 : ℝ) ^ (2 ^ (k + 2)) := by positivity
@@ -96,22 +99,22 @@ private lemma sigma_six_add_le (k : ℕ) : sigma 6 (k + 2) + (2 / 3 : ℝ) ^ (2 
       calc (2 / 3 : ℝ) ^ (2 ^ (k + 2)) ≤ (2 / 3 : ℝ) ^ 4 :=
             pow_le_pow_of_le_one (by norm_num) (by norm_num) h4
         _ = 16 / 81 := by norm_num
-    have hs := sTerm_six_le (k + 2)
+    have hs := roundError_six_le (k + 2)
     rw [hx]
     nlinarith
 
 /-- **The total error for `L = 6` is at most `1 / 2`.** -/
-theorem sigma_six_le_half (k : ℕ) : sigma 6 k ≤ 1 / 2 := by
-  have h := sigma_six_add_le k
+theorem errorSum_six_le_half (k : ℕ) : errorSum 6 k ≤ 1 / 2 := by
+  have h := errorSum_six_add_le k
   have hx : 0 ≤ (2 / 3 : ℝ) ^ (2 ^ (k + 2)) := by positivity
-  have hmono : sigma 6 k ≤ sigma 6 (k + 2) :=
+  have hmono : errorSum 6 k ≤ errorSum 6 (k + 2) :=
     sum_le_sum_of_subset_of_nonneg (range_subset_range.2 (by omega))
-      fun i _ _ => sTerm_nonneg 6 i
+      fun i _ _ => roundError_nonneg 6 i
   linarith
 
 /-- **Bernoulli's inequality, in the form used for the sampling probability.**
-For real $q \le 1$, $1 - (1 - q)^n \le n q$. -/
-theorem one_sub_one_sub_pow_le {q : ℝ} (hq1 : q ≤ 1) (n : ℕ) :
+For real $q \le 2$, $1 - (1 - q)^n \le n q$. -/
+theorem one_sub_one_sub_pow_le {q : ℝ} (hq2 : q ≤ 2) (n : ℕ) :
     1 - (1 - q) ^ n ≤ n * q := by
   have h := one_add_mul_le_pow (a := -q) (by linarith) n
   simp only [mul_neg, ← sub_eq_add_neg] at h

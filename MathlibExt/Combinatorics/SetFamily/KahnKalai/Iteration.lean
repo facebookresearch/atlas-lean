@@ -22,8 +22,9 @@ halving the bound on set sizes.
 * `KahnKalai.cost_mul_one_sub_upProb_le`: after `k` rounds, for a family of sets of size less
   than `2 ^ k`, `c_q(H) (1 - P) ≤ σ_L(k) P`, where `P` is the probability that a
   `(1 - (1 - q) ^ (L k))`-biased subset contains a member of `H`.
-* `KahnKalai.half_lt_upProb`: if `H` is `r`-bounded and not `q`-small, a `p`-biased subset with
-  `p ≥ 6 q log₂(2r)` contains a member of `H` with probability greater than `1 / 2`.
+* `KahnKalai.half_lt_upProb_of_half_lt_cost`: if `H` is `r`-bounded and not `q`-small, a
+  `p`-biased subset with `p ≥ 6 q log₂(2r)` contains a member of `H` with probability greater
+  than `1 / 2`.
 -/
 
 @[expose] public section
@@ -45,17 +46,18 @@ private theorem one_sub_pow_mem {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (n : ℕ) 
 member of $H$ have at most $2^k - 1$ elements. With $\rho = 1 - (1 - q)^{Lk}$ and
 $P = \Pr_\rho[W \supseteq S \text{ for some } S \in H]$,
 $$c_q(H)\,(1 - P) \le \sigma_L(k)\, P,$$
-where $\sigma_L(k) = \sum_{i < k} \sum_{j = 2^i}^{2^{i+1} - 1} \binom{2^{i+1} - 1}{j} L^{-j}$. -/
+where $\sigma_L(k) = \sum_{i < k} \sum_{j = 2^i}^{2^{i+1} - 1} \binom{2^{i+1} - 1}{j} / L^j$
+(`errorSum L k`). -/
 theorem cost_mul_one_sub_upProb_le (L : ℕ) (hL : 1 ≤ L) {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     (k : ℕ) (H : Finset (Finset X)) (hH : ∀ S ∈ H, S.card ≤ 2 ^ k - 1) :
     cost q H * (1 - upProb (1 - (1 - q) ^ (L * k)) H) ≤
-      sigma L k * upProb (1 - (1 - q) ^ (L * k)) H := by
-  have hsig : ∀ k, 0 ≤ sigma L k := fun k => sum_nonneg fun i _ => sTerm_nonneg L i
+      errorSum L k * upProb (1 - (1 - q) ^ (L * k)) H := by
+  have hsig : ∀ k, 0 ≤ errorSum L k := fun k => sum_nonneg fun i _ => roundError_nonneg L i
   induction k generalizing H with
   | zero =>
     simp only [Nat.mul_zero, pow_zero, sub_self, upProb_zero]
     split_ifs with h
-    · simp [sigma]
+    · simp [errorSum]
     · have hH0 : H = ∅ := by
         refine eq_empty_of_forall_notMem fun S hS => h ?_
         have hS0 : S = ∅ := card_eq_zero.1 (Nat.le_zero.1 (hH S hS))
@@ -112,7 +114,7 @@ theorem cost_mul_one_sub_upProb_le (L : ℕ) (hL : 1 ≤ L) {q : ℝ} (hq0 : 0 <
         exact hfB.ge
       · exact hf0 _
     have hpt : ∀ A, cost q H * (1 - Q A) ≤
-        sigma L k * Q A + cost q (largeFragments (2 ^ k) H A) := fun A => by
+        errorSum L k * Q A + cost q (largeFragments (2 ^ k) H A) := fun A => by
       have hc := cost_le_small_add_large hq0.le (2 ^ k) H A
       have hih := ih (smallFragments (2 ^ k) H A) fun S hS =>
         Nat.le_sub_one_of_lt (card_lt_of_mem_smallFragments hS)
@@ -135,20 +137,20 @@ theorem cost_mul_one_sub_upProb_le (L : ℕ) (hL : 1 ≤ L) {q : ℝ} (hq0 : 0 <
         _ = cost q H * ∑ A, bweight r A - cost q H * ∑ A, bweight r A * Q A := by
             rw [sum_sub_distrib, mul_sum, mul_sum]
         _ = cost q H * (1 - ∑ A, bweight r A * Q A) := by rw [hw]; ring
-    have hRHS : ∑ A, bweight r A * (sigma L k * Q A + cost q (largeFragments (2 ^ k) H A)) =
-        sigma L k * ∑ A, bweight r A * Q A +
+    have hRHS : ∑ A, bweight r A * (errorSum L k * Q A + cost q (largeFragments (2 ^ k) H A)) =
+        errorSum L k * ∑ A, bweight r A * Q A +
           ∑ A, bweight r A * cost q (largeFragments (2 ^ k) H A) := by
       rw [mul_sum, ← sum_add_distrib]
       exact sum_congr rfl fun A _ => by ring
     have hcl : ∑ W, bweight r W * cost q (largeFragments (2 ^ k) H W) ≤
-        upProb r H * sTerm L k :=
+        upProb r H * roundError L k :=
       sum_bweight_mul_cost_largeFragments_le L hL hq0 hq1 (2 ^ (k + 1) - 1) (2 ^ k) H hH
     have hup : upProb r H ≤ ∑ A, bweight r A * Q A := by
       rw [upProb_eq_sum]
       exact sum_le_sum fun A _ => mul_le_mul_of_nonneg_left (hfQ A) (bweight_nonneg hr0 hr1 A)
-    have hup' := mul_le_mul_of_nonneg_right hup (sTerm_nonneg L k)
-    have hsig1 : sigma L (k + 1) = sigma L k + sTerm L k := by
-      simp only [sigma, sum_range_succ]
+    have hup' := mul_le_mul_of_nonneg_right hup (roundError_nonneg L k)
+    have hsig1 : errorSum L (k + 1) = errorSum L k + roundError L k := by
+      simp only [errorSum, sum_range_succ]
     rw [hP, hsig1, add_mul]
     rw [hLHS, hRHS] at hsum
     linarith
@@ -157,7 +159,7 @@ theorem cost_mul_one_sub_upProb_le (L : ℕ) (hL : 1 ≤ L) {q : ℝ} (hq0 : 0 <
 $q \in (0, 1)$, $r \ge 1$, and let every member of $H$ have at most $r$ elements. If
 $c_q(H) > 1/2$ ($H$ is not $q$-small) and $6 q \log_2(2r) \le p \le 1$, then a $p$-biased random
 subset contains a member of $H$ with probability greater than $1/2$. -/
-theorem half_lt_upProb {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) {r : ℕ} (hr : 1 ≤ r)
+theorem half_lt_upProb_of_half_lt_cost {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) {r : ℕ} (hr : 1 ≤ r)
     (H : Finset (Finset X)) (hH : ∀ S ∈ H, S.card ≤ r) (hcost : 1 / 2 < cost q H)
     {p : ℝ} (hp : 6 * q * Real.logb 2 (2 * r) ≤ p) (hp1 : p ≤ 1) :
     1 / 2 < upProb p H := by
@@ -168,13 +170,13 @@ theorem half_lt_upProb {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) {r : ℕ} (hr : 1 �
     (hH S hS).trans (le_two_pow_log_succ_sub_one r)
   have hmain := cost_mul_one_sub_upProb_le 6 (by norm_num) hq0 hq1 k H hH'
   have hP0 := upProb_nonneg hρ0 hρ1 H
-  have hsig := sigma_six_le_half k
+  have hsig := errorSum_six_le_half k
   have hhalf : 1 / 2 < upProb ρ H := by
     by_contra hle
     replace hle := not_lt.1 hle
     nlinarith [mul_le_mul_of_nonneg_right hsig hP0]
   have hρle : ρ ≤ 6 * k * q := by
-    have h := one_sub_one_sub_pow_le hq1.le (6 * k)
+    have h := one_sub_one_sub_pow_le (q := q) (by linarith) (6 * k)
     push_cast at h
     linarith
   have hklog := log_succ_le_logb hr
