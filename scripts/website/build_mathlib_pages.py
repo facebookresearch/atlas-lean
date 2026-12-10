@@ -8,7 +8,7 @@
     python scripts/website/build_mathlib_pages.py check-moves --base REV (--graph GRAPH | --modules LIST)
 
 `build` reads a built site (the `site` directory the wiki job builds) and the `mathlib-graph` artifact of the same
-ATLAS revision (docs/mathlib-layer.md), and writes OUT: the same site plus one page per Mathlib module under
+ATLAS revision (docs/graph/mathlib-layer.md), and writes OUT: the same site plus one page per Mathlib module under
 `mathlib/`, grouped by the topics of scripts/taxonomy.json, with the site's links to Mathlib declarations pointed
 at those pages and each statement box listing the Mathlib declarations its Lean statement and proof use. `check`
 verifies OUT against SITE: every file of SITE is in OUT, unchanged apart from the links and additions `build`
@@ -75,7 +75,7 @@ USERS_SHOWN = 20
 ATLAS_SHOWN = 20
 CARD_SHOWN = 40
 # A declaration's anchor is its name. Every other id on a Mathlib page starts with "_", which no node's name does:
-# docs/mathlib-layer.md drops names with a part that starts with "_".
+# docs/graph/mathlib-layer.md drops names with a part that starts with "_".
 SLOT = '<div class="_ml-slot"></div>'
 
 DOCS_HREF = re.compile(r"https://leanprover-community\.github\.io/mathlib4_docs/find/\?pattern=([^#]*)#doc")
