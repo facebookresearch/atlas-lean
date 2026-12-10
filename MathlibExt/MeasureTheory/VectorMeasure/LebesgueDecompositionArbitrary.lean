@@ -157,8 +157,9 @@ arbitrary positive measure.** Let $(X, \mathcal{S})$ be a measurable space, let 
 additive commutative group, and let $\nu$ be a countably additive set function on $\mathcal{S}$ with
 values in $V$ (for every disjoint sequence in $\mathcal{S}$ the series of values converges
 unconditionally to the value on the union) whose total variation measure $|\nu|$ is finite, where
-for $E\in\mathcal{S}$, $|\nu|(E) = \sup \sum_{k=1}^n \|\nu(E_k)\|$ over all finite families of disjoint sets
-$E_1, \dots, E_n \in \mathcal{S}$ contained in $E$. Let $\mu$ be a (positive) measure on
+for $E\in\mathcal{S}$, $|\nu|(E) = \sup \sum_{k=1}^n \|\nu(E_k)\|$ over all finite families
+of disjoint sets $E_1, \dots, E_n \in \mathcal{S}$ contained in $E$. Let $\mu$ be a (positive)
+measure on
 $(X, \mathcal{S})$, not necessarily σ-finite. Then there is exactly one pair $(\nu_a, \nu_s)$ of
 countably additive set functions on $\mathcal{S}$ with values in $V$ such that
 
