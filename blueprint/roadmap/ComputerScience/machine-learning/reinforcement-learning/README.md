@@ -13,6 +13,7 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 - [Natural policy gradient](natural-policy-gradient/README.md)
 - [Policy gradients for softmax policies](policy-gradients-for-softmax-policies/README.md)
 - [Linear quadratic regulator](linear-quadratic-regulator/README.md)
+- [Markov decision processes](markov-decision-processes/README.md)
 
 - [Multi-armed bandits](multi-armed-bandits/README.md)
 - [Offline policy evaluation and learning](offline-policy-evaluation-and-learning/README.md)

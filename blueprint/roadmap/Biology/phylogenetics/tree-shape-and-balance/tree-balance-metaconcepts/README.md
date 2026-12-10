@@ -24,6 +24,7 @@ Families of tree shape statistics of the form $\Phi^{Seq}_f(T)=\sum_i f(Seq(T)_i
 - [Leaf Depth](leaf-depth.md)
 - [Leaf Depth Sequence](leaf-depth-sequence.md)
 - [Leaf depth metaconcept](leaf-depth-metaconcept.md)
+- [Leaf depth sequence and the leaf depth metaconcept on tree shapes](leaf-depth-metaconcept-spec.md)
 - [Star Vertex](star-vertex.md)
 - [Star Tree](star-tree.md)
 - [Affine leaf depth metaconcepts and the Sackin index](ldm-affine-equivalent-to-sackin.md)

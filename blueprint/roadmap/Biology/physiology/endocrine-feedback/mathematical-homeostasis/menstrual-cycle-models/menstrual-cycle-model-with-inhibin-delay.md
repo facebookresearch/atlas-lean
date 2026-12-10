@@ -20,23 +20,7 @@ $$\frac{d}{dt}PrF=c_4LH\,SeF-c_5LH^\gamma PrF,\qquad \frac{d}{dt}Ov_1=c_5LH^\gam
 
 $$\frac{d}{dt}Lut_1=d_2Ov_2-k_1Lut_1,\qquad \frac{d}{dt}Lut_i=k_{i-1}Lut_{i-1}-k_iLut_i\quad(i=2,3,4).$$
 
-## Context
-
-The model has $42$ parameters, whose fitted values the source lists in its Table 1 (all positive except $p_0=0$). In the source, estradiol acts on LH in two ways: it inhibits release, through the denominator $1+c_{LH,E}E_2$, and at high levels promotes synthesis, through the Hill term in $E_2$.
-
-For the fitted values the source reports, from simulation, a stable $28$-day periodic solution that matches daily hormone data, and finds that the $36$-hour inhibin delay improves the fit. The source's saddle-node, transcritical and degenerate Hopf bifurcations, found by numerical continuation in three parameters, are numerical findings. The model describes average daily hormone levels and gives no clinical recommendation.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-This page is a definition of the system's equations, not of an initial-value problem. Because of the delay, a solution needs the history of $Inh$, and so of $PrF$, $Lut_2$ and $Lut_3$, on $[-\tau,0]$; the source gives only initial values of the $13$ state variables at the start of its simulations, so no fully specified evolution problem is asserted. The non-negativity of the state variables is taken here; they are amounts, concentrations and tissue masses.
+Each equation holds at every time $t$ with two-sided derivatives, and $LH^\alpha$, $LH^\beta$ and $LH^\gamma$ are real powers of the nonnegative concentration $LH$.
 
 ## Sources
 

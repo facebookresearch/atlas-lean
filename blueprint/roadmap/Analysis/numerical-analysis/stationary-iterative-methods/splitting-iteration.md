@@ -6,7 +6,7 @@ $$x \mapsto M^{-1} N x + M^{-1} b.$$
 
 ## Remarks
 
-Saad, *Iterative Methods for Sparse Linear Systems*, Section 4.1.2, equations (4.21)–(4.22), p. 113, states (paraphrased) that a matrix splitting $A = M - N$ defines a linear fixed-point iteration by the recurrence $x_{k+1} = M^{-1} N x_k + M^{-1} b$.
+**The source's claims beyond the statement above.** Saad writes: "given the matrix splitting $A = M - N$, … a linear fixed-point iteration can be defined by the recurrence $x_{k+1} = M^{-1} N x_k + M^{-1} b$" (Section 4.1.2, equations (4.21)–(4.22), p. 113).
 
 ## Related topics
 

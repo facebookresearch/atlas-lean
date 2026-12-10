@@ -13,8 +13,11 @@ The machine moves by three kinds of step:
 
 ## Remarks
 
-The source's claims beyond the statement above. About a TLB holding the entries of two processes without address-space identifiers: "VPN 10 translates to either PFN 100 (P1) or PFN 170 (P2), but the hardware can’t distinguish which entry is meant for which process." (Arpaci-Dusseau and Arpaci-Dusseau, chapter 19, Section 19.5.)
+R. H. Arpaci-Dusseau and A. C. Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, chapter 19, Section 19.5, state (paraphrased) that a TLB holding the entries of two processes without address-space identifiers, with virtual page 10 mapped to frame 100 for one process and to frame 170 for the other, cannot tell which entry belongs to which process.
+
+The source's claims beyond the statement above. Black, Rashid, Golub, Hill and Baron, Section 3: "it is necessary to stall remote processors during updates of physical maps"; Section 4: "Invoking a shootdown guarantees that any inconsistent TLB entries caused by this operation will not be used after the operation completes."
 
 ## Sources
 
-- R. H. Arpaci-Dusseau and A. C. Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, version 1.10, Arpaci-Dusseau Books, chapter 19 "Paging: Faster Translations (TLBs)", <https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf>: the TLB as a cache of virtual-to-physical translations with valid and protection bits, TLB miss handling by walking the page table, and Section 19.5 (context switches: flushing the TLB when the page-table base register changes, or address space identifiers, with the example of virtual page 10 mapped to frames 100 and 170). The source does not state the shootdown discipline or the invariant.
+- R. H. Arpaci-Dusseau and A. C. Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, version 1.10, Arpaci-Dusseau Books, chapter 19 "Paging: Faster Translations (TLBs)", <https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf>: the TLB as a cache of virtual-to-physical translations with valid and protection bits, TLB miss handling by walking the page table, and Section 19.5 (context switches: flushing the TLB when the page-table base register changes, or address space identifiers, with the example of virtual page 10 mapped to frames 100 and 170). The book does not state the shootdown discipline or the invariant.
+- D. L. Black, R. F. Rashid, D. B. Golub, C. R. Hill and R. V. Baron, "Translation lookaside buffer consistency: a software approach", *Proceedings of the Third International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS III)*, ACM, 1989, pp. 113–122, <https://doi.org/10.1145/70082.68193>: Section 3 (the TLB consistency problem) and Section 4 (the shootdown solution).

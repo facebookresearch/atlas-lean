@@ -20,7 +20,7 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 - [Kripke completeness of finitely axiomatized normal modal logics is undecidable](kripke-completeness-of-finitely-axiomatized.md)
 - [Local consequence in transitive modal many-valued logics is undecidable](local-transitive-modal-many-valued-logics.md)
 - [Logic of functional dependence](logic-of-functional-dependence.md)
-- [Most properties of transitive tense logics are undecidable](most-properties-of-transitive-tense-logics-are.md)
+- [Decidability of properties of tense logics](decidability-of-properties-of-tense-logics/README.md)
 - [Normal extensions of transitive tense logic](normal-extensions-of-transitive-tense-logic.md)
 - [The logic of functional dependence with independence atoms is undecidable](logic-of-functional-dependence-with-independence.md)
 - [Signature](signature.md)
@@ -115,3 +115,4 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 - [Formula](formula-4.md)
 - [Holds](holds-2-2.md)
 - [Metric Satisfiable](metric-satisfiable.md)
+- [Realize modal empty](realize-modal-empty.md)

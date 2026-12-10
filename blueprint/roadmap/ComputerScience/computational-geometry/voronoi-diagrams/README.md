@@ -26,3 +26,4 @@ Voronoi diagrams of point sites in the plane: structure, size, Fortune's sweep a
 - [Unbounded Voronoi edges and hull edges](unbounded-voronoi-edges-and-hull-edges.md)
 - [Power diagram](power-diagram.md)
 - [Power diagrams are projections of convex polyhedral surfaces](power-diagrams-are-projections-of-convex-polyhedral-surfaces.md)
+- [Cells, edges and vertices of a planar Voronoi diagram, as a statement](voronoi-diagram-spec.md)

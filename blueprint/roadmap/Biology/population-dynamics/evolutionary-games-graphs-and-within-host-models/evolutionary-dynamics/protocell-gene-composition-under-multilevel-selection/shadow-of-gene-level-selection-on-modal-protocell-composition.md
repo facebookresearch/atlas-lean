@@ -1,6 +1,6 @@
 # Shadow of gene-level selection on modal protocell composition
 
-**Setting.** In the fast–slow protocell model with protocell reproduction $G_{FS}(x) = x - \eta x^2$ ($x$ = fraction of slow genes, $\eta \in [0,1]$), gene-level advantage $s$ for fast genes and relative between-protocell selection strength $\lambda$, the long-time state for $\lambda(1-\eta) > s\theta$ is the density $p^\lambda_\theta(x) \propto x^{(\lambda/s)(1-\eta)-\theta-1}(1-x)^{\theta-1} e^{-\lambda\eta x/s}$ (see [Long-time behavior of the fast–slow protocell PDE](long-time-behavior-of-the-fast-slow-protocell-pde.md)).
+**Setting.** In the fast–slow protocell model with protocell reproduction $G_{FS}(x) = x - \eta x^2$ ($x$ = fraction of slow genes, $\eta \in [0,1]$), gene-level advantage $s > 0$ for fast genes and relative between-protocell selection strength $\lambda$, the long-time state for $\lambda(1-\eta) > s\theta$ is the density $p^\lambda_\theta(x) \propto x^{(\lambda/s)(1-\eta)-\theta-1}(1-x)^{\theta-1} e^{-\lambda\eta x/s}$ (see [Long-time behavior of the fast–slow protocell PDE](long-time-behavior-of-the-fast-slow-protocell-pde.md)).
 
 **Proposition.** Suppose $\lambda(1-\eta) > s(\theta+1)$ and $\theta \ge 1$. For $\eta \in (0,1]$ the modal composition $\hat x^\lambda_{FS} = \arg\max_{x\in[0,1]} p^\lambda_\theta(x)$ is
 
@@ -12,11 +12,15 @@ $$\hat x^\lambda_{FS} = \frac{\lambda - s(\theta+1)}{\lambda - 2s},$$
 
 the mode of the density $p^\lambda_\theta(x) \propto x^{\lambda/s-\theta-1}(1-x)^{\theta-1}$, which equals $1$ only for $\theta = 1$. This corrects the proposition of the source (Proposition 2.3), which prints "for $\eta = 0$, the most abundant composition is given by $\hat{x}^{\lambda}_{FS} = 1$"; for $\theta > 1$ the density vanishes at $x = 1$ (for $\theta = 2$, $\lambda = 10$ and $s = 1$ it is proportional to $x^7(1-x)$, with mode $7/8$). As between-protocell selection becomes infinitely strong,
 
-$$\hat x^\infty_{FS} = \lim_{\lambda\to\infty} \hat x^\lambda_{FS} = \begin{cases} 1, & \eta < \tfrac12,\\[2pt] \dfrac1\eta - 1, & \eta \ge \tfrac12 .\end{cases}$$
+$$\hat x^\infty_{FS} = \lim_{\lambda\to\infty} \hat x^\lambda_{FS} = \begin{cases} 1, & \eta < \tfrac12,\\[2pt] \dfrac1\eta - 1, & \tfrac12 \le \eta < 1 .\end{cases}$$
+
+At $\eta = 1$ no finite selection strength satisfies the threshold; only the algebraic formula has the limiting value $0$.
 
 For $\eta > 1/2$ the collective optimum is $x^* = 1/(2\eta)$, and $\hat x^\infty_{FS} = 1/\eta - 1 < 1/(2\eta)$: even with arbitrarily strong protocell-level competition the most abundant protocell carries fewer slow genes than the protocell-level optimum.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Long-time behavior of the fast–slow protocell PDE](long-time-behavior-of-the-fast-slow-protocell-pde.md)
 

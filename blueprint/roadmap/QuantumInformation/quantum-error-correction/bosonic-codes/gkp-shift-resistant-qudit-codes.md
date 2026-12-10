@@ -4,7 +4,7 @@ On a finite-dimensional qudit $\mathbb{C}^d$ with $d = n r_1 r_2$ ($n \ge 2$, $r
 
 Let $n \ge 2$ and $r_1, r_2 \ge 1$ be integers, set $d = n r_1 r_2$, and let $X|j\rangle = |j + 1 \bmod d\rangle$ and $Z|j\rangle = \omega^j |j\rangle$ ($\omega = e^{2\pi i / d}$) be the generalized Pauli shift and clock operators on $\mathbb{C}^d$, obeying $X Z = \omega^{-1} Z X$.
 
-(Gottesman–Kitaev–Preskill 2001, Section II, equations (1)–(10))
+(Gottesman–Kitaev–Preskill 2001, Section II, equations (1)–(3) and (12)–(17); Section IV, equations (18)–(24))
 
 **(1) Finite-dimensional stabilizer code.** The operators $M_1 = X^{n r_1}$ and $M_2 = Z^{n r_2}$ commute ($M_1 M_2 = \omega^{-n^2 r_1 r_2} M_2 M_1 = e^{-2\pi i n} M_2 M_1 = M_2 M_1$) and define an $n$-dimensional joint $+1$-eigenspace $\mathcal{C} \subset \mathbb{C}^d$ spanned by the orthonormal codewords
 
@@ -14,11 +14,7 @@ $$
 
 with logical operators $\bar{X} = X^{r_1}$ and $\bar{Z} = Z^{r_2}$ obeying $\bar{X}\bar{Z} = e^{-2\pi i / n}\bar{Z}\bar{X}$.
 
-**(2) Exact correction of small shifts.** For any shift error $E_{u,v} = X^u Z^v$ with integer displacements $|u| < r_1 / 2$ and $|v| < r_2 / 2$, measuring the commuting stabilizers $M_2$ and $M_1$ yields the eigenvalues $e^{2\pi i u / r_1}$ and $e^{-2\pi i v / r_2}$, which uniquely identify $(u, v)$ so applying $Z^{-v} X^{-u}$ recovers the encoded state exactly. Taking $d \to \infty$ with physical step $\Delta q = \alpha / r_1$ and $\Delta p = 2\pi / (d \Delta q) = 2\pi / (n \alpha r_2)$ yields the continuous-variable GKP shift window $|u'| < \alpha / 2$, $|v'| < \pi / (n\alpha)$.
-
-## Proof sketch
-
-Direct action on the basis states $|(a + n s) r_1\rangle$ verifies $M_1 |\bar{a}\rangle = |\bar{a}\rangle$ and $M_2 |\bar{a}\rangle = \omega^{n r_2 (a + n s) r_1} |\bar{a}\rangle = |\bar{a}\rangle$, and the $n$ codewords have disjoint computational-basis supports so $\dim \mathcal{C} = n$. Conjugating $M_2$ and $M_1$ by $E_{u,v} = X^u Z^v$ gives $M_2 E_{u,v} = \omega^{n r_2 u} E_{u,v} M_2 = e^{2\pi i u / r_1} E_{u,v} M_2$ and $M_1 E_{u,v} = \omega^{-n r_1 v} E_{u,v} M_1 = e^{-2\pi i v / r_2} E_{u,v} M_1$. Because integers $u \in (-r_1/2, r_1/2)$ are pairwise incongruent modulo $r_1$ and integers $v \in (-r_2/2, r_2/2)$ are pairwise incongruent modulo $r_2$, the syndrome pair determines $(u, v)$ uniquely.
+**(2) Exact correction of small shifts.** For any shift error $E_{u,v} = X^u Z^v$ with integer displacements $|u| < r_1 / 2$ and $|v| < r_2 / 2$, measuring the commuting stabilizers $M_2$ and $M_1$ yields the eigenvalues $e^{2\pi i u / r_1}$ and $e^{-2\pi i v / r_2}$, which uniquely identify $(u, v)$ so applying $Z^{-v} X^{-u}$ recovers the encoded state exactly. In the limit in which $r_1$ and $r_2$ both become large, written $r_1 = \alpha/\varepsilon$ and $r_2 = 1/(n\alpha\varepsilon)$ with $n$ and a real $\alpha > 0$ fixed, $d = n r_1 r_2 = 1/\varepsilon^2$ and $\varepsilon \to 0$, the qudit's amplitude and phase become the position $\hat{q}$ and momentum $\hat{p}$ of an oscillator: the stabilizer generators become $e^{2\pi i \hat{q}/\alpha}$ and $e^{-i n \alpha \hat{p}}$, the logical operators become $e^{2\pi i \hat{q}/(n\alpha)}$ and $e^{-i\alpha\hat{p}}$, and the correctable shifts become $|\Delta q| < \alpha/2$ and $|\Delta p| < \pi/(n\alpha)$. Letting $d \to \infty$ alone does not give this limit: with $r_1/d$ and $r_2$ fixed it gives instead a code on a rotor.
 
 ## Depends on
 
@@ -31,4 +27,4 @@ Direct action on the basis states $|(a + n s) r_1\rangle$ verifies $M_1 |\bar{a}
 
 ## Sources
 
-- D. Gottesman, A. Kitaev and J. Preskill, *Encoding a qubit in an oscillator*, Phys. Rev. A 64 (2001), 012310, Section II, equations (1)–(10). <https://doi.org/10.1103/PhysRevA.64.012310>
+- D. Gottesman, A. Kitaev and J. Preskill, *Encoding a qubit in an oscillator*, Phys. Rev. A 64 (2001), 012310, Section II, equations (1)–(3) and (12)–(17), and Section IV, equations (18)–(24), as read in arXiv:quant-ph/0008040v3 (ar5iv HTML rendering). <https://doi.org/10.1103/PhysRevA.64.012310>

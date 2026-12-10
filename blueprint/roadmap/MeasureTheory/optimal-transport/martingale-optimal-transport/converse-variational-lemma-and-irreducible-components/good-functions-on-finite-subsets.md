@@ -8,7 +8,7 @@ Let $c$ be a continuous cost and $\Gamma$ a finitely optimal set for $c$ that is
 
 ## Proof depends on
 
-- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Proof
 

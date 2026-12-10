@@ -1,15 +1,19 @@
 # Angular Taylor expansion of the logarithm
 
-Let $G$ be holomorphic in its convergence disc at $0$, let $r>0$ be inside that disc, and suppose $G$ takes positive real values on a real neighbourhood of $r$. Take the holomorphic logarithm of $G$ near $r$ with value $\log G(r)$ at $r$. Write $a(r)$ and $b(r)$ for the Hayman auxiliary functions of $G$. For fixed $r$, the expansion at angle zero is
+Let $G:\mathbb C\to\mathbb C$ be holomorphic in the disc $|z|<\rho$ at $0$, where $\rho\in\mathbb R$, let $0<r<\rho$ be inside that disc, and suppose $G$ takes positive real values on a real neighbourhood of $r$. Take the holomorphic logarithm of $G$ near $r$ with value $\log G(r)$ at $r$, represented by the principal complex logarithm. Write $a(r)$ and $b(r)$ for the Hayman auxiliary functions of $G$. For fixed $r$, the expansion at angle zero, as $\theta\in\mathbb R$ tends to $0$, is
 
 $$\log G(re^{i\theta})=\log G(r)+i\theta a(r)-\tfrac12\theta^2 b(r)+O(\theta^3).$$
 
-## Depends on
+Here the complex-valued remainder is bounded in norm by a constant times $|\theta|^3$ for sufficiently small $|\theta|$.
+
+## Expansion
+
+Statement prerequisites:
 
 - [Hayman auxiliary function $A$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-a.md)
 - [Hayman auxiliary function $B$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-b.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
 

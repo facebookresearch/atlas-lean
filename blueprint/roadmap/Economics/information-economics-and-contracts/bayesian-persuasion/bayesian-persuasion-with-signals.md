@@ -20,16 +20,6 @@ $$
 V(\mu) = \sup\{z : (\mu, z) \in \operatorname{co}(\operatorname{graph} \hat v)\}.
 $$
 
-## Expansion
-
-Statement prerequisites:
-
-None: the definition introduces every object it uses.
-
-Proof prerequisites:
-
-None: a definition has no proof.
-
 ## Sources
 
 - E. Kamenica and M. Gentzkow, "Bayesian persuasion", *American Economic Review* 101(6) (2011), 2590–2615, <https://doi.org/10.1257/aer.101.6.2590>: Section I.A (pp. 2593–2595: the setup, signals, Sender-preferred subgame perfect equilibrium, value, gain, benefit and optimal signals, distributions of posteriors and Bayes plausibility), Section I.B (pp. 2595–2596: $\hat v$, straightforward signals and the concave closure) and footnote 4 (finite support). The assumption on actions is stated on p. 2594 as "for any action a there exists a μ such that a ∈ a*(μ)".
