@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. In Craven's right-coset convention the transfer “does not depend on the choice of right transversal” (*Finite Group Theory*, §1.3, Theorem 1.19, p. 14). The formula with a specified transversal is [`MonoidHom.transfer_def`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Transfer.lean#L155 "MonoidHom.transfer_def").
+The formula with a specified transversal is [`MonoidHom.transfer_def`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Transfer.lean#L155 "MonoidHom.transfer_def").
 
 ## Sources
 
