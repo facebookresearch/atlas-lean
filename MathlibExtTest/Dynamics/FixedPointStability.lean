@@ -14,7 +14,8 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! Tests for the stability notions of a fixed point of a map: halving is locally asymptotically
 stable at `0` by the derivative test, doubling is unstable at `0` on `ℝ` but stable relative to
-the set `{0}`, and a point of `S` that is not fixed is not stable relative to `S`. -/
+the set `{0}`, a point of `S` that is not fixed is not stable relative to `S`, and the square root
+attracts to `1`, not to `0`, relative to `[0, 1]`. -/
 
 open Set Function MathlibExt.Dynamics.FixedPointStability
 
@@ -79,5 +80,16 @@ example : IsLocallyAsymptoticallyStableOn (fun x : ℝ => 2 * x) {0} 0 := by
     · rw [show y = 0 from le_antisymm hy.2 hy.1]
       simp [iterate_double]
   exact h.mono fun y hy => by rw [mem_singleton_iff.1 hy]; exact ⟨le_rfl, le_rfl⟩
+
+/-- The square root raises every point of `(0, 1)`, so relative to `[0, 1]` it attracts to `1`
+and not to `0`. -/
+example : IsLocallyAttractingOn Real.sqrt (Icc 0 1) 1 ∧
+    ¬ IsLocallyAttractingOn Real.sqrt (Icc 0 1) 0 := by
+  refine isLocallyAttractingOn_one_and_not_zero_of_lt Real.continuous_sqrt.continuousOn
+    Real.sqrt_one (fun φ hφ => ⟨Real.sqrt_pos.2 hφ.1, ?_⟩) fun φ hφ => ?_
+  · rw [Real.sqrt_lt' one_pos, one_pow]
+    exact hφ.2
+  · rw [Real.lt_sqrt hφ.1.le]
+    nlinarith [hφ.1, hφ.2]
 
 end MathlibExtTest.Dynamics.FixedPointStability

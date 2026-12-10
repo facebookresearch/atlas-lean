@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/HomologicalComplex/SplittingShiftProjection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c088f84ff692b87e2390c71a4edb5ef6801949e39b6a49b0b3cac6d7227888cd", "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "30e6e2aaefcea0e9d381cc6937b4579cd5688a98f1a7679055d6423078d39211"}
-  ]
-}

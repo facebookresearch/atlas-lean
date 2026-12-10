@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/Matrix/HadamardDeterminant.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "28ea20a314c11f6703eecda0086c3a141acc492abc496fe674d8471d692f9709", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "d103c9d4b7d300ff28f19320f2d5e62ec9d8036ccc8291a70f0571cad2ce859d"}
-  ]
-}

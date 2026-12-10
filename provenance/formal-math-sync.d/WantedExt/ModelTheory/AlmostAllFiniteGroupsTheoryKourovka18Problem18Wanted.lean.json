@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/AlmostAllFiniteGroupsTheoryKourovka18Problem18Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0c248b549c3be9c2edb2bbe576fb58b3ac9e39ae25061eaf550a53b573ca9ebe", "rationale": "Comment-only: removes docstring and module-note remarks that no declaration proves. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cfa98e6a25902201e8ef7a747697003ee52bb654c7ffcb0b1a36e28495a20224"}
-  ]
-}

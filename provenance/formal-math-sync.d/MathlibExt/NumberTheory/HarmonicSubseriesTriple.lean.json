@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/HarmonicSubseriesTriple.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f9988540240f8dda8de6456ff13890d4ac2e99cecacf9b3b40c48408d55630f2", "rationale": "Formalize the proved Erdős Problem 268 statement using three normalized reciprocal coordinates and blocks at successive scales, preserving the original definitions and source note. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

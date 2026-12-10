@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ResidualPermutesSubnormalKourovka9Problem73Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cb91c99e4be99186992686b4039496dadcc9f5955eb4aaae63a5ac7f95bcef3c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0c7ddf2fb5b59cbd36ae2922ab172a1048f0d007f14530b98d431257ff5d5fed"}
-  ]
-}

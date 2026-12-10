@@ -33,6 +33,18 @@ private theorem arctan_sub_eq_aux2 (x y : ℝ) (h : x * (-y) < 1) :
   rw [he] at h1
   linarith [h1]
 
+/-- For positive reals `x` and `y`,
+`arctan (1 / x) - arctan (1 / y) = arctan ((y - x) / (x * y + 1))`. -/
+private theorem arctan_one_div_sub_arctan_one_div {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    Real.arctan (1 / x) - Real.arctan (1 / y) = Real.arctan ((y - x) / (x * y + 1)) := by
+  have hcond : (1 / x) * (-(1 / y)) < 1 := by
+    have hlt : (1 / x) * (-(1 / y)) < 0 :=
+      mul_neg_of_pos_of_neg (by positivity) (neg_lt_zero.mpr (by positivity))
+    linarith
+  rw [arctan_sub_eq_aux2 (1 / x) (1 / y) hcond]
+  congr 1
+  field_simp
+
 /-- **Alternating arctangent series (Entry 7, Example 2).** For every real number $n > 0$, the
 series
 $$\sum_{k=0}^{\infty} (-1)^k \arctan \frac{2}{(n + k + 1)^2}$$
@@ -49,24 +61,7 @@ theorem ramanujan_part1_ch2_entry7_example2 (n : ℝ) (hn : 0 < n) :
   set a : ℕ → ℝ := fun k => Real.arctan (1 / (n + (k : ℝ))) with ha
   have hterm : ∀ k : ℕ, Real.arctan (2 / (n + (k : ℝ) + 1) ^ 2) = a k - a (k + 2) := by
     intro k
-    have hk : (0:ℝ) ≤ (k : ℝ) := Nat.cast_nonneg _
-    have hpos1 : (0:ℝ) < n + (k:ℝ) := by linarith
-    have hpos2 : (0:ℝ) < n + (k:ℝ) + 2 := by linarith
-    have hx : (0:ℝ) < 1 / (n + (k:ℝ)) := by positivity
-    have hy : (0:ℝ) < 1 / (n + (k:ℝ) + 2) := by positivity
-    have hcond : (1 / (n + (k:ℝ))) * (-(1 / (n + (k:ℝ) + 2))) < 1 := by
-      have hlt : (1 / (n + (k:ℝ))) * (-(1 / (n + (k:ℝ) + 2))) < 0 :=
-        mul_neg_of_pos_of_neg hx (neg_lt_zero.mpr hy)
-      linarith
-    have hsub := arctan_sub_eq_aux2 (1 / (n + (k:ℝ))) (1 / (n + (k:ℝ) + 2)) hcond
-    have halg : ((1 / (n + (k:ℝ)) - 1 / (n + (k:ℝ) + 2)) /
-        (1 + (1 / (n + (k:ℝ))) * (1 / (n + (k:ℝ) + 2))))
-        = 2 / (n + (k : ℝ) + 1) ^ 2 := by
-      have h1 : (n : ℝ) + (k : ℝ) ≠ 0 := ne_of_gt hpos1
-      have h2 : (n : ℝ) + (k : ℝ) + 2 ≠ 0 := ne_of_gt hpos2
-      field_simp
-      ring
-    rw [halg] at hsub
+    have hpos : (0:ℝ) < n + (k:ℝ) := by positivity
     have hak2 : a (k + 2) = Real.arctan (1 / (n + (k : ℝ) + 2)) := by
       simp only [ha]
       congr 1
@@ -74,8 +69,10 @@ theorem ramanujan_part1_ch2_entry7_example2 (n : ℝ) (hn : 0 < n) :
       push_cast
       ring
     have hak : a k = Real.arctan (1 / (n + (k : ℝ))) := rfl
-    rw [hak, hak2] at *
-    exact hsub.symm
+    rw [hak, hak2, arctan_one_div_sub_arctan_one_div hpos (by positivity)]
+    congr 1
+    field_simp
+    ring
   have hnorm_sum : Summable (fun k : ℕ => ‖(-1 : ℝ) ^ k * Real.arctan (2 / (n + (k : ℝ) + 1) ^ 2)‖) := by
     have hbase : Summable (fun m : ℕ => (1:ℝ)/((m:ℝ)^2)) :=
       Real.summable_one_div_nat_pow.mpr (by norm_num)
@@ -131,13 +128,10 @@ theorem ramanujan_part1_ch2_entry7_example2 (n : ℝ) (hn : 0 < n) :
     have hcomp' : Filter.Tendsto (fun k : ℕ => Real.arctan (1 / (n + (k:ℝ)))) Filter.atTop (nhds 0) := by
       simpa [Function.comp_def, Real.arctan_zero] using hcomp
     simpa [ha] using hcomp'
-  have halt : Filter.Tendsto (fun k : ℕ => (-1:ℝ)^k * a k) Filter.atTop (nhds 0) := by
-    apply (tendsto_zero_iff_abs_tendsto_zero _).mpr
-    have heq : (abs ∘ (fun k : ℕ => (-1:ℝ)^k * a k)) = (abs ∘ a) := by
-      funext k
-      simp [abs_mul]
-    rw [heq]
-    exact (tendsto_zero_iff_abs_tendsto_zero a).mp hlim_a
+  have hsign : Filter.IsBoundedUnder (· ≤ ·) Filter.atTop (fun k : ℕ => ‖(-1 : ℝ)^k‖) :=
+    Filter.isBoundedUnder_of ⟨1, by intro k; simp⟩
+  have halt : Filter.Tendsto (fun k : ℕ => (-1:ℝ)^k * a k) Filter.atTop (nhds 0) :=
+    Filter.isBoundedUnder_le_mul_tendsto_zero hsign hlim_a
   have hR1 : Filter.Tendsto (fun N : ℕ => (-1:ℝ)^(N+1) * a N) Filter.atTop (nhds 0) := by
     have heq : (fun N : ℕ => (-1:ℝ)^(N+1) * a N) = (fun N : ℕ => -(((-1:ℝ)^N * a N))) := by
       funext N
@@ -147,13 +141,8 @@ theorem ramanujan_part1_ch2_entry7_example2 (n : ℝ) (hn : 0 < n) :
     simpa using halt.neg
   have hlim_a_succ : Filter.Tendsto (fun N : ℕ => a (N+1)) Filter.atTop (nhds 0) :=
     hlim_a.comp (Filter.tendsto_add_atTop_nat 1)
-  have halt_succ : Filter.Tendsto (fun N : ℕ => (-1:ℝ)^N * a (N+1)) Filter.atTop (nhds 0) := by
-    apply (tendsto_zero_iff_abs_tendsto_zero _).mpr
-    have heq : (abs ∘ (fun N : ℕ => (-1:ℝ)^N * a (N+1))) = (abs ∘ (fun N : ℕ => a (N+1))) := by
-      funext N
-      simp [abs_mul]
-    rw [heq]
-    exact (tendsto_zero_iff_abs_tendsto_zero _).mp hlim_a_succ
+  have halt_succ : Filter.Tendsto (fun N : ℕ => (-1:ℝ)^N * a (N+1)) Filter.atTop (nhds 0) :=
+    Filter.isBoundedUnder_le_mul_tendsto_zero hsign hlim_a_succ
   have hR2 : Filter.Tendsto (fun N : ℕ => (-1:ℝ)^(N+2) * a (N+1)) Filter.atTop (nhds 0) := by
     have heq : (fun N : ℕ => (-1:ℝ)^(N+2) * a (N+1)) = (fun N : ℕ => (-1:ℝ)^N * a (N+1)) := by
       funext N
@@ -170,22 +159,10 @@ theorem ramanujan_part1_ch2_entry7_example2 (n : ℝ) (hn : 0 < n) :
       congr 1
       push_cast
       ring
-    rw [ha0, ha1]
-    have hx : (0:ℝ) < 1 / n := by positivity
-    have hy : (0:ℝ) < 1 / (n + 1) := by positivity
-    have hcond : (1 / n) * (-(1 / (n + 1))) < 1 := by
-      have hlt : (1 / n) * (-(1 / (n + 1))) < 0 :=
-        mul_neg_of_pos_of_neg hx (neg_lt_zero.mpr hy)
-      linarith
-    have hsub := arctan_sub_eq_aux2 (1 / n) (1 / (n + 1)) hcond
-    have halg : ((1 / n - 1 / (n + 1)) / (1 + (1 / n) * (1 / (n + 1))))
-        = 1 / (n ^ 2 + n + 1) := by
-      have hn0 : (n:ℝ) ≠ 0 := ne_of_gt hn
-      have hn1 : (n:ℝ) + 1 ≠ 0 := by positivity
-      field_simp
-      ring
-    rw [halg] at hsub
-    exact hsub
+    rw [ha0, ha1, arctan_one_div_sub_arctan_one_div hn (by positivity)]
+    congr 1
+    field_simp
+    ring
   apply (hasSum_iff_tendsto_nat_of_summable_norm hnorm_sum).mpr
   have hsum_eq : (fun N : ℕ => ∑ k ∈ Finset.range N, ((-1:ℝ)^k * Real.arctan (2 / (n + (k:ℝ) + 1)^2)))
       = (fun N : ℕ => ∑ k ∈ Finset.range N, ((-1:ℝ)^k * (a k - a (k+2)))) := by

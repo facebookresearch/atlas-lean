@@ -63,7 +63,7 @@ $k = k_1 k_2 k_3 \cdots$ is $0$ (OEIS A285431).
 Source: Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Guessing*, INTEGERS 24
 (2024), Article A51, Section 2. -/
 public theorem kimberlingWord_hundred : kimberlingWord 100 = false := by
-  decide +kernel
+  decide
 
 /-- **Lengths with two right-special factors in Kimberling's word.** Let $k$ be Kimberling's word
 and write $K_m$ for the length of the $m$-th Kimberling block. A word $u$ is a right-special factor

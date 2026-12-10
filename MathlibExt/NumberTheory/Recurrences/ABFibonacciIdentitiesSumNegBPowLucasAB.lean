@@ -40,8 +40,8 @@ without any restriction on $a^2 + 4b$.
   `horadam_generalized_catalan_identity`.
   https://cs.uwaterloo.ca/journals/JIS/VOL19/Tangboonduangjit/aram5.pdf
 
-The shifted telescope uses `lucasAB_succ_eq` and `sum_range_succ_neg_pow` from this module's
-proof of `sum_neg_b_pow_lucasAB`.
+The odd-index sum and both shifted sums come from one telescope that starts at any positive
+Lucas index, built from `lucasAB_succ_eq` and `sum_range_succ_neg_pow`.
 -/
 
 @[expose] public section
@@ -72,6 +72,19 @@ private theorem sum_range_succ_neg_pow (b : ℂ) (f : ℕ → ℂ) (n : ℕ) :
     ring
   · simp
 
+-- The same telescope applies to both parities by starting at Lucas index k + 1.
+private theorem sum_neg_b_pow_lucasAB_stride (a b : ℂ) (k n : ℕ) :
+    ∑ i ∈ Finset.range (n + 1), (-b) ^ (n - i) * lucasAB a b (2 * i + (k + 1)) =
+      fibAB a b (2 * n + (k + 2)) + b * (-b) ^ n * fibAB a b k := by
+  induction n with
+  | zero => simp [lucasAB_succ_eq]
+  | succ n ih =>
+    rw [sum_range_succ_neg_pow b (fun i => lucasAB a b (2 * i + (k + 1))) n, ih,
+      show 2 * (n + 1) + (k + 1) = (2 * n + (k + 2)) + 1 by omega,
+      lucasAB_succ_eq, show 2 * n + (k + 2) + 2 = 2 * (n + 1) + (k + 2) by omega,
+      pow_succ]
+    ring
+
 /-- **Sums of (a, b)-Lucas numbers weighted by powers of -b.** Let $a, b$ be complex numbers
 with $b \ne 0$, and let $(F_n)$ and $(L_n)$ be the $(a, b)$-Fibonacci and $(a, b)$-Lucas
 numbers. Then for every integer $n \ge 0$,
@@ -90,16 +103,12 @@ public theorem sum_neg_b_pow_lucasAB (a b : ℂ) (hb : b ≠ 0)
         (-b) ^ (n - i) * lucasAB a b (2 * i) =
       fibAB a b (2 * n + 1) + (-b) ^ n) := by
   have _ : b ≠ 0 := hb
-  induction n with
-  | zero => norm_num [fibAB_add_two]
-  | succ n ih =>
-    obtain ⟨h1, h2⟩ := ih
-    refine ⟨?_, ?_⟩
-    · rw [sum_range_succ_neg_pow b (fun i => lucasAB a b (2 * i + 1)) n, h1,
-        show 2 * (n + 1) + 1 = (2 * n + 2) + 1 by ring, lucasAB_succ_eq,
-        show 2 * (n + 1) + 2 = 2 * n + 2 + 2 by ring]
-      ring
-    · rw [sum_range_succ_neg_pow b (fun i => lucasAB a b (2 * i)) n, h2,
+  constructor
+  · simpa [fibAB_zero] using sum_neg_b_pow_lucasAB_stride a b 0 n
+  · induction n with
+    | zero => norm_num [fibAB_add_two]
+    | succ n ih =>
+      rw [sum_range_succ_neg_pow b (fun i => lucasAB a b (2 * i)) n, ih,
         show 2 * (n + 1) = (2 * n + 1) + 1 by ring, lucasAB_succ_eq,
         show 2 * n + 1 + 1 + 1 = 2 * n + 1 + 2 by ring]
       ring
@@ -129,19 +138,6 @@ private theorem fibAB_doubling (a b : ℂ) (u : ℕ) :
       linear_combination -he
     · rw [lucasAB_succ_eq, pow_succ]
       linear_combination -ho + b * hc
-
--- The same telescope applies to both parities by starting at Lucas index k + 1.
-private theorem sum_neg_b_pow_lucasAB_stride (a b : ℂ) (k n : ℕ) :
-    ∑ i ∈ Finset.range (n + 1), (-b) ^ (n - i) * lucasAB a b (2 * i + (k + 1)) =
-      fibAB a b (2 * n + (k + 2)) + b * (-b) ^ n * fibAB a b k := by
-  induction n with
-  | zero => simp [lucasAB_succ_eq]
-  | succ n ih =>
-    rw [sum_range_succ_neg_pow b (fun i => lucasAB a b (2 * i + (k + 1))) n, ih,
-      show 2 * (n + 1) + (k + 1) = (2 * n + (k + 2)) + 1 by omega,
-      lucasAB_succ_eq, show 2 * n + (k + 2) + 2 = 2 * (n + 1) + (k + 2) by omega,
-      pow_succ]
-    ring
 
 /-- **Shifted sums of (a, b)-Lucas numbers weighted by powers of -b.** Let $a, b$ be complex
 numbers with $b \ne 0$, and let $(F_n)$ and $(L_n)$ be the $(a, b)$-Fibonacci and

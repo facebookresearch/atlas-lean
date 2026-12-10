@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.Distribution.SokhotskiPlemeljBoundaryValues
 public import MathlibExt.Analysis.Distribution.CauchyPrincipalValue
 public import MathlibExt.Analysis.Distribution.PlemeljLimitTemperedDistribution
 public import Mathlib.Analysis.Distribution.Support
@@ -22,26 +23,6 @@ namespace MathlibExt.Analysis.Distribution.SokhotskiPlemeljWanted
 open CauchyPrincipalValueWanted PlemeljLimitTemperedDistributionWanted
 
 noncomputable section
-
-/-- Complexification of the symmetric principal-value limit, using the proved real-valued
-principal-value theorem on the real and imaginary parts of a Schwartz function. -/
-@[expose] public def principalValuePairing (φ : SchwartzMap ℝ ℂ) : ℂ :=
-  Complex.ofReal (Classical.choose (cauchyPrincipalValue_exists (φ.postcompCLM Complex.reCLM))) +
-    Complex.I *
-      Complex.ofReal (Classical.choose (cauchyPrincipalValue_exists (φ.postcompCLM Complex.imCLM)))
-
-/-- For every complex-valued Schwartz function $\varphi$ on $\mathbb R$, the tempered distribution
-$u_+$ is defined by $\langle u_+,\varphi\rangle=\lim_{\varepsilon\downarrow0}
-\int_{\mathbb R}\varphi(x)/(x+i\varepsilon)\,dx$. -/
-@[expose] public def uPlus : TemperedDistribution ℝ ℂ :=
-  Classical.choose exists_temperedDistribution_tendsto_inv_add_mul_I.2
-
-/-- For every complex-valued Schwartz function $\varphi$ on $\mathbb R$, the tempered distribution
-$u_-$ is defined by $\langle u_-,\varphi\rangle=\lim_{\varepsilon\downarrow0}
-\int_{\mathbb R}\varphi(x)/(x-i\varepsilon)\,dx$. -/
-@[expose] public def uMinus : TemperedDistribution ℝ ℂ :=
-  Classical.choose
-    (Classical.choose_spec exists_temperedDistribution_tendsto_inv_add_mul_I.2)
 
 /-- **Sokhotski–Plemelj identity and one-sided Fourier transforms.** The boundary distributions
 `uPlus = (x + i0)⁻¹` and `uMinus = (x - i0)⁻¹` act on complex-valued Schwartz functions by

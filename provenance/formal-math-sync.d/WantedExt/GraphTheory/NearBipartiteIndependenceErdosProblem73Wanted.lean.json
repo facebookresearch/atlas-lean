@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/NearBipartiteIndependenceErdosProblem73Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9af47999be213ade44fba1089fa6d0fb301ce7b4c6606211754f38da6c16398d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "62fd98c51ad6fb6160645014c13715adf32ff1cb09da207a2deb82f699570531"}
-  ]
-}

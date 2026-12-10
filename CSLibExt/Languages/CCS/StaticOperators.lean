@@ -317,50 +317,66 @@ inductive RestrictionLift (blocked : List Name)
   | restriction {left right} (related : relation left right) :
       RestrictionLift blocked relation (.restriction blocked left) (.restriction blocked right)
 
+/-- **Simulations lift through a unary context.** Let $C$ be a map on static CCS processes and
+$\Phi$ a relation on labels such that $C(P) \xrightarrow{\beta} N$ holds exactly when
+$N = C(P')$ for some $P \xrightarrow{\alpha} P'$ with $\Phi(\alpha, \beta)$. Let $R$ and $S$ be
+relations on static CCS processes such that $S$ contains $R$, relates $C(P)$ to $C(Q)$ whenever $R$
+relates $P$ to $Q$, and relates no other pairs. Channel names are assumed to have decidable
+equality. If $R$ is a strong simulation, then so is $S$. -/
+private theorem context_isSimulation {ctx : StaticProcess Name → StaticProcess Name}
+    {Φ : Label Name → Label Name → Prop}
+    (hstep : ∀ {process action next}, Step (ctx process) action next ↔
+      ∃ sourceAction process', Step process sourceAction process' ∧ Φ sourceAction action ∧
+        next = ctx process')
+    {relation lift : StaticProcess Name → StaticProcess Name → Prop}
+    (hbase : ∀ {left right}, relation left right → lift left right)
+    (hctx : ∀ {left right}, relation left right → lift (ctx left) (ctx right))
+    (hcases : ∀ {left right}, lift left right → relation left right ∨
+      ∃ left' right', relation left' right' ∧ left = ctx left' ∧ right = ctx right')
+    (hsim : lts.IsHomSimulation relation) : lts.IsHomSimulation lift := by
+  intro source target hrel action next hnext
+  rcases hcases hrel with hbaseRel | ⟨source, target, hinner, rfl, rfl⟩
+  · obtain ⟨next', hnext', hrel'⟩ := hsim.follow hbaseRel hnext
+    exact ⟨next', hnext', hbase hrel'⟩
+  · obtain ⟨sourceAction, source', hsource', hΦ, rfl⟩ := hstep.1 hnext
+    obtain ⟨target', htarget', hrel'⟩ := hsim.follow hinner hsource'
+    exact ⟨ctx target', hstep.2 ⟨sourceAction, target', htarget', hΦ, rfl⟩, hctx hrel'⟩
+
 theorem restrictionLift_isSimulation {blocked : List Name}
     {relation : StaticProcess Name → StaticProcess Name → Prop}
     (hsim : lts.IsHomSimulation relation) :
-    lts.IsHomSimulation (RestrictionLift blocked relation) := by
-  intro source target hrel action next hstep
-  cases hrel with
-  | base hrel =>
-      obtain ⟨next', hnext', hrel'⟩ := hsim.follow hrel hstep
-      exact ⟨next', hnext', .base hrel'⟩
-  | restriction hrel =>
-      change Step (.restriction blocked _) action next at hstep
-      rw [restriction_step_iff] at hstep
-      obtain ⟨source', hsource', allowed, rfl⟩ := hstep
-      obtain ⟨target', htarget', hrel'⟩ := hsim.follow hrel hsource'
-      exact ⟨.restriction blocked target', .restrict htarget' allowed, .restriction hrel'⟩
+    lts.IsHomSimulation (RestrictionLift blocked relation) :=
+  context_isSimulation (ctx := .restriction blocked)
+    (Φ := fun sourceAction action => sourceAction = action ∧ Allowed blocked action)
+    (by simp [restriction_step_iff]) .base .restriction
+    (fun
+      | .base hrel => .inl hrel
+      | .restriction (left := left) (right := right) hrel => .inr ⟨left, right, hrel, rfl, rfl⟩)
+    hsim
+
+/-- **Bisimulations from simulations.** Let $F$ send each relation on static CCS processes to
+another one, such that $F(R)$ is a strong simulation whenever $R$ is, and $F(R)$ relates $P$ to
+$Q$ only if $F(R^{-1})$ relates $Q$ to $P$, where $R^{-1}$ is the converse of $R$. Channel names
+are assumed to have decidable equality. If $R$ is a strong bisimulation, then so is $F(R)$. -/
+private theorem isBisimulation_of_isSimulation
+    {lift : (StaticProcess Name → StaticProcess Name → Prop) →
+      StaticProcess Name → StaticProcess Name → Prop}
+    (hsim : ∀ {relation}, lts.IsHomSimulation relation → lts.IsHomSimulation (lift relation))
+    (hflip : ∀ {relation left right}, lift relation left right → lift (flip relation) right left)
+    {relation : StaticProcess Name → StaticProcess Name → Prop}
+    (hbisim : lts.IsHomBisimulation relation) :
+    lts.IsHomBisimulation (lift relation) := by
+  refine IsBisimulation.isSimulation_iff.mpr ⟨hsim hbisim.isSimulation, ?_⟩
+  intro source target hrel action next hnext
+  obtain ⟨next', hnext', hrel'⟩ := (hsim hbisim.flip_isSimulation).follow (hflip hrel) hnext
+  exact ⟨next', hnext', hflip hrel'⟩
 
 theorem restrictionLift_isBisimulation {blocked : List Name}
     {relation : StaticProcess Name → StaticProcess Name → Prop}
     (hbisim : lts.IsHomBisimulation relation) :
-    lts.IsHomBisimulation (RestrictionLift blocked relation) := by
-  intro source target hrel action
-  constructor
-  · intro next hstep
-    cases hrel with
-    | base hrel =>
-        obtain ⟨next', hnext', hrel'⟩ := (hbisim hrel _).1 next hstep
-        exact ⟨next', hnext', .base hrel'⟩
-    | restriction hrel =>
-        change Step (.restriction blocked _) action next at hstep
-        rw [restriction_step_iff] at hstep
-        obtain ⟨source', hsource', allowed, rfl⟩ := hstep
-        obtain ⟨target', htarget', hrel'⟩ := (hbisim hrel _).1 _ hsource'
-        exact ⟨.restriction blocked target', .restrict htarget' allowed, .restriction hrel'⟩
-  · intro next hstep
-    cases hrel with
-    | base hrel =>
-        obtain ⟨next', hnext', hrel'⟩ := (hbisim hrel _).2 next hstep
-        exact ⟨next', hnext', .base hrel'⟩
-    | restriction hrel =>
-        change Step (.restriction blocked _) action next at hstep
-        rw [restriction_step_iff] at hstep
-        obtain ⟨target', htarget', allowed, rfl⟩ := hstep
-        obtain ⟨source', hsource', hrel'⟩ := (hbisim hrel _).2 _ htarget'
-        exact ⟨.restriction blocked source', .restrict hsource' allowed, .restriction hrel'⟩
+    lts.IsHomBisimulation (RestrictionLift blocked relation) :=
+  isBisimulation_of_isSimulation restrictionLift_isSimulation
+    (fun | .base hrel => .base hrel | .restriction hrel => .restriction hrel) hbisim
 
 /-- **Restriction preserves strong bisimilarity.** For every finite list $L$ of channel names and
 all static CCS processes $P$ and $Q$, if $P$ and $Q$ are strongly bisimilar in the labelled
@@ -387,47 +403,21 @@ inductive RelabellingLift (rename : Relabelling Name)
 theorem relabellingLift_isSimulation {rename : Relabelling Name}
     {relation : StaticProcess Name → StaticProcess Name → Prop}
     (hsim : lts.IsHomSimulation relation) :
-    lts.IsHomSimulation (RelabellingLift rename relation) := by
-  intro source target hrel action next hstep
-  cases hrel with
-  | base hrel =>
-      obtain ⟨next', hnext', hrel'⟩ := hsim.follow hrel hstep
-      exact ⟨next', hnext', .base hrel'⟩
-  | relabelling hrel =>
-      change Step (.relabelling rename _) action next at hstep
-      rw [relabelling_step_iff] at hstep
-      obtain ⟨sourceAction, source', hsource', rfl, rfl⟩ := hstep
-      obtain ⟨target', htarget', hrel'⟩ := hsim.follow hrel hsource'
-      exact ⟨.relabelling rename target', .relabel htarget', .relabelling hrel'⟩
+    lts.IsHomSimulation (RelabellingLift rename relation) :=
+  context_isSimulation (ctx := .relabelling rename)
+    (Φ := fun sourceAction action => action = relabelAction rename sourceAction)
+    relabelling_step_iff .base .relabelling
+    (fun
+      | .base hrel => .inl hrel
+      | .relabelling (left := left) (right := right) hrel => .inr ⟨left, right, hrel, rfl, rfl⟩)
+    hsim
 
 theorem relabellingLift_isBisimulation {rename : Relabelling Name}
     {relation : StaticProcess Name → StaticProcess Name → Prop}
     (hbisim : lts.IsHomBisimulation relation) :
-    lts.IsHomBisimulation (RelabellingLift rename relation) := by
-  intro source target hrel action
-  constructor
-  · intro next hstep
-    cases hrel with
-    | base hrel =>
-        obtain ⟨next', hnext', hrel'⟩ := (hbisim hrel _).1 next hstep
-        exact ⟨next', hnext', .base hrel'⟩
-    | relabelling hrel =>
-        change Step (.relabelling rename _) action next at hstep
-        rw [relabelling_step_iff] at hstep
-        obtain ⟨sourceAction, source', hsource', rfl, rfl⟩ := hstep
-        obtain ⟨target', htarget', hrel'⟩ := (hbisim hrel _).1 _ hsource'
-        exact ⟨.relabelling rename target', .relabel htarget', .relabelling hrel'⟩
-  · intro next hstep
-    cases hrel with
-    | base hrel =>
-        obtain ⟨next', hnext', hrel'⟩ := (hbisim hrel _).2 next hstep
-        exact ⟨next', hnext', .base hrel'⟩
-    | relabelling hrel =>
-        change Step (.relabelling rename _) action next at hstep
-        rw [relabelling_step_iff] at hstep
-        obtain ⟨sourceAction, target', htarget', rfl, rfl⟩ := hstep
-        obtain ⟨source', hsource', hrel'⟩ := (hbisim hrel _).2 _ htarget'
-        exact ⟨.relabelling rename source', .relabel hsource', .relabelling hrel'⟩
+    lts.IsHomBisimulation (RelabellingLift rename relation) :=
+  isBisimulation_of_isSimulation relabellingLift_isSimulation
+    (fun | .base hrel => .base hrel | .relabelling hrel => .relabelling hrel) hbisim
 
 /-- **Relabelling preserves strong bisimilarity.** For every relabelling $f$ and all finite CCS
 processes $P$ and $Q$ with static operators, if $P$ and $Q$ are strongly bisimilar in the

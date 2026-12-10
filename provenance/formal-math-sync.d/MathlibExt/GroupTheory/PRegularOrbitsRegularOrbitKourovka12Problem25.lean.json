@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/PRegularOrbitsRegularOrbitKourovka12Problem25.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62fdfdb63d33aaef52c974ee80c92d1a6ef7c845bd15ac201438ff908db6c4d3", "rationale": "Moved from WantedExt/GroupTheory/PRegularOrbitsRegularOrbitKourovka12Problem25Wanted.lean when the wanted statement was proved, preserving the declaration names, statements and docstrings. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PRegularOrbitsRegularOrbitKourovka12Problem25Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
-  ]
-}

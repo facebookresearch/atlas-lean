@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Decidability/ArithmeticalHierarchy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2f92cc5c21b5417f0e75adaf27476208afb5c6c17ee72069b2140f96248104a1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ce36d6b75b1500d0d563225ffadb880e9d525f326c101a32bbc4020707479ab8"}
-  ]
-}

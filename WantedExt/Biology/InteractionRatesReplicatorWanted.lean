@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
 public import Mathlib.LinearAlgebra.Matrix.RowCol
+public import Domains.Biology.Ecology.InteractionRatesReplicator
 
 /-!
 # Replicator dynamics with density-dependent recruitment
@@ -24,12 +25,6 @@ namespace WantedExt.Biology.InteractionRatesReplicatorWanted
 
 open Filter Topology
 open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted (simplex replicatorField)
-
-/-- Expected focal-game offspring, weighted by survival against each pure opponent.
-Here `W i j` denotes `W_i(e_j)` and `Pi.single j 1` is the pure strategy `e_j`. -/
-def focalFertility {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (s : (ι → ℝ) → ι → ℝ) (W : Matrix ι ι ℝ) (q : ι → ℝ) : ι → ℝ :=
-  fun i => ∑ j, q j * s (Pi.single j 1) i * W i j
 
 /-- **Replicator dynamics from interaction rates with density-dependent recruitment.**
 For a finite nonempty strategy set, independent Poisson events with rate `τ`, expected

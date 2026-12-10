@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Rat/Place.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "373f1c44f55512ae7cdbfb505d61bea381e3b34e41fc8eb3b708ce78b8cc3eb8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "cd3fd871306b1aec168629dd7eac16b962214e06188bd478d3b74e4e488441fd"}
-  ]
-}

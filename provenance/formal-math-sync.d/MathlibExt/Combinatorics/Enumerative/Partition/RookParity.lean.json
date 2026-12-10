@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/RookParity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "23c120b72a6b0830bbf5a9c4c41c7e38b8489c9a2310062cd38c31503f128ba0", "rationale": "Extract the transposition pairing and Durfee-arm proofs from MathlibExt/Combinatorics/Enumerative/Partition/RookParityFive.lean for both rook parities."}
-  ]
-}

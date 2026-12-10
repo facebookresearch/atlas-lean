@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/TensorInvariantPolynomialFourFourEightAMR108Problem0007Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d7f000068bd84bec7e2f2fe46c49503dd8863d51e4c9937a7f5bd21ce467416a", "rationale": "The coordinate action and its existence statement are now in the proved library with their original names; this module re-exports the proof. Also: Documents the forwarding import.", "upstream_sha256": "8e74940cac0abcca7def8396cf7c9fbfaf89e068ccdba7ade7b765162cf32797"}
-  ]
-}

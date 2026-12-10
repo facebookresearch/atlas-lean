@@ -11,7 +11,15 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Squarefree.Basic
 public import MathlibExt.NumberTheory.QuadraticIrrationalCFClassification
-public import WantedExt.NumberTheory.QuadraticIrrationalCFNonexistenceWanted
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Data.Set.Card
+public import MathlibExt.NumberTheory.QuadraticIrrationalCFNonexistence
+public import MathlibExt.NumberTheory.SymmetricContinuantParity
+public import MathlibExt.NumberTheory.SymmetricConvergentDenParity
+public import MathlibExt.NumberTheory.QuadraticIrrationalCFNonexistenceHalfOneAddSqrtPeriodicCFObstructionCountOfOdd
+public import MathlibExt.NumberTheory.QuadraticIrrationalCFNonexistenceSqrtPeriodicCFObstructionCountOfOdd
+public import MathlibExt.NumberTheory.QuadraticIrrationalCFNonexistenceSqrtPeriodicCFObstructionCountOfEven
 
 /-!
 # Fundamental unit from the period of `√d` (statement)

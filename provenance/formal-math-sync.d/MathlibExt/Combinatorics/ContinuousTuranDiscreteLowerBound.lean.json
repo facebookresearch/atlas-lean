@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/ContinuousTuranDiscreteLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5f677c897e4b93653dc2478edf1b754ae14c280fa5330c12d5e2a6c46bd657f6", "rationale": "Move and prove the existing finite planar pattern lower bound together with its discrete definitions and companion theorems from WantedExt/Combinatorics/ContinuousTuranWanted.lean, preserving their names, statements and docstrings. Also: Reuse the renamed floor inequality and the public open-competitor bound, and prove the one-cell lower bound for nontrivial patterns. Also: Clarify that the maximum interpretation applies to nonempty finite patterns, retaining the zero convention for the empty pattern. Also: Import the shared floor lemma, use the avoiding-competitor bound in the common namespace, and correct the indentation of the one-cell lower bound docstring. Also: Prove the continuous-to-discrete upper bound by averaging common-offset grid samples. Also: Combine the two comparison inequalities to prove that the two extremal functions have the same order of growth."}
-  ]
-}

@@ -60,6 +60,8 @@ The variance proof uses this module's `smallest_cycle_moment_asymp` at order two
   Algorithmica 29 (2001), pp. 205–226, Section 4, Theorem 5. Its variance integral for
   permutations starts at `2`; Gravel and Panario, Remark 1, restore the omitted contribution
   from `[1, 2)`.
+
+Source: Gravel and Panario, INTEGERS 24 (2024), Article A7 (arXiv:2212.12847v2).
 -/
 
 open Function Equiv Equiv.Perm Finset

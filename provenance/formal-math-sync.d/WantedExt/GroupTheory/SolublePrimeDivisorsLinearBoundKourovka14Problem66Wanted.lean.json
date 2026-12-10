@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SolublePrimeDivisorsLinearBoundKourovka14Problem66Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fdb54326b38149b296478a63487e1435dafbbfbda7196ef5e5c67b36359ba78b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "da51398a0efa205bffaa3a00420becfa214284ddd44c306017d11f7626968bba"}
-  ]
-}

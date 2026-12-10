@@ -31,9 +31,12 @@ for `q ≤ 1`: for `q > 1`, `P(S_k ≥ q k) = 0` and `r(q) = ∞`, which contrib
 every `q ≤ 1` the probability is at least `P(A₁ = B₁) ^ k > 0`, since `S_k = k ≥ q k` when all
 `k` letter pairs `(A_i, B_i)` agree. Not recorded here: Lemma 1 (the set
 `{a = 0}` "defines a line" separating `{a < 0}` from `{a > 0}`), whose notion of line the paper
-does not make precise, and the extensions to general scoring and Markov letters. Logarithms are
-natural. As in `LongestMatchShiftsWanted`, letters are indexed from `1`, and the shared
-`SequenceComparisonShared.IIDLetters` assumes nothing about the unused letters at index `0`.
+does not make precise, and the extensions to general scoring and Markov letters.
+`tendsto_globalScore_div` is proved, and `IsAlignment`, `alignScore`, `optScore`, `window`,
+`globalScore` and `growthConst` are defined, in
+`Domains.Biology.ComputationalBiology.AlignmentScorePhaseTransitionTendstoGlobalScoreDiv`.
+Logarithms are natural. As in `LongestMatchShiftsWanted`, letters are indexed from `1`, and the
+shared `SequenceComparisonShared.IIDLetters` assumes nothing about the unused letters at index `0`.
 
 Sources: R. Arratia and M. S. Waterman, "A phase transition for the score in matching random
 sequences allowing deletions", Annals of Applied Probability 4 (1994) 200–225,
@@ -48,6 +51,7 @@ public import Domains.Biology.ComputationalBiology.SequenceComparisonShared
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Domains.Biology.ComputationalBiology.AlignmentScorePhaseTransitionTendstoGlobalScoreDiv
 
 @[expose] public section
 
@@ -59,32 +63,6 @@ open WantedExt.Biology.ComputationalBiology.SequenceComparisonShared (IIDLetters
 section Score
 
 variable {α : Type*}
-
-/-- `P` is an **alignment** of words of lengths `a` and `b`: a set of index pairs `(i, j)` with
-`i < a`, `j < b`, strictly increasing in both coordinates (any two distinct pairs are ordered the
-same way in both). -/
-def IsAlignment (a b : ℕ) (P : Finset (ℕ × ℕ)) : Prop :=
-  (∀ x ∈ P, x.1 < a ∧ x.2 < b) ∧
-    ∀ x ∈ P, ∀ y ∈ P, x ≠ y → (x.1 < y.1 ∧ x.2 < y.2) ∨ (y.1 < x.1 ∧ y.2 < x.2)
-
-open Classical in
-/-- The score of the alignment `P` of `I` and `J`: matched equal letters count `+1`, matched
-unequal letters `-μ`, and each of the `|I| + |J| - 2 |P|` unmatched letters `-δ`. -/
-noncomputable def alignScore (μ δ : ℝ) (I J : List α) (P : Finset (ℕ × ℕ)) : ℝ :=
-  ((P.filter fun x => I[x.1]? = J[x.2]?).card : ℝ) -
-    μ * (P.filter fun x => I[x.1]? ≠ J[x.2]?).card -
-    δ * ((I.length + J.length : ℕ) - 2 * P.card : ℝ)
-
-/-- **Optimal alignment score.** `S(I, J)`, the largest score of an alignment of `I` and `J` (a
-finite, nonempty set of values; the empty alignment is allowed). `Cslib.Algorithms.Lean.nwScore`
-is the integer-valued counterpart, over alignments written as column lists; here the penalties
-`μ` and `δ` are real. -/
-noncomputable def optScore (μ δ : ℝ) (I J : List α) : ℝ :=
-  sSup (alignScore μ δ I J '' {P | IsAlignment I.length J.length P})
-
-/-- The word `X_{i+1} … X_{i+len}`. -/
-def window (X : ℕ → α) (i len : ℕ) : List α :=
-  (List.range len).map fun k => X (i + 1 + k)
 
 /-- **Local score.** `M_n`, the best optimal score over pairs of nonempty contiguous regions
 `X_{i+1} … X_{i+l}` and `Y_{j+1} … Y_{j+l'}` of the first `n` letters: `1 ≤ l`, `i + l ≤ n`,
@@ -102,18 +80,9 @@ end Score
 
 variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 
-/-- The global score `S_t(ω) = S(A₁ … A_t, B₁ … B_t)`. -/
-noncomputable def globalScore (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) (t : ℕ) (ω : Ω) : ℝ :=
-  optScore μ δ (window (fun i => Z (Sum.inl i) ω) 0 t) (window (fun j => Z (Sum.inr j) ω) 0 t)
-
 /-- The local score `M_n(ω)` of the letters at the outcome `ω`. -/
 noncomputable def M (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) (n : ℕ) (ω : Ω) : ℝ :=
   localScore μ δ (fun i => Z (Sum.inl i) ω) (fun j => Z (Sum.inr j) ω) n
-
-/-- **Growth constant.** `a(μ, δ) = sup_{t ≥ 1} E S_t / t`, with `E` the Bochner integral: the
-ordinary expectation of an integrable `S_t`, and `0` otherwise. -/
-noncomputable def growthConst (P : Measure Ω) (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) : ℝ :=
-  ⨆ t : ℕ, (∫ ω, globalScore μ δ Z (t + 1) ω ∂P) / (t + 1)
 
 /-- **Rate function.** `r(q) = inf_{k ≥ 1} -(1/k) log P(S_k ≥ q k)` (equation (7)), used for
 `q ≤ 1`, of either sign, with `P(S_k ≥ q k)` read as `P.real` of the set of outcomes where
@@ -131,20 +100,6 @@ contributes `0`; when `a(μ, δ) < 0`, as in the logarithmic regime, `r(q) > 0` 
 (Theorem 2). -/
 noncomputable def logCoeff (P : Measure Ω) (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) : ℝ :=
   sSup ((fun q => q / rate P μ δ Z q) '' Set.Ioc 0 1)
-
-/-- **The growth constant exists** (Arratia and Waterman 1994, p.201, by superadditivity): for
-i.i.d. letters from a countable alphabet with measurable singletons, under a probability measure,
-and finite penalties `0 ≤ μ`, `0 ≤ δ`, `E S_t / t → a(μ, δ)` and `S_t / t → a(μ, δ)` almost
-surely.
-
-Source: Arratia and Waterman (1994), p.201 and equation (6) (p.204). -/
-public theorem_wanted tendsto_globalScore_div [Countable α] [MeasurableSingletonClass α]
-    (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z)
-    (μ δ : ℝ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) :
-    Tendsto (fun t : ℕ => (∫ ω, globalScore μ δ Z t ω ∂P) / t) atTop
-        (𝓝 (growthConst P μ δ Z)) ∧
-      ∀ᵐ ω ∂P, Tendsto (fun t : ℕ => globalScore μ δ Z t ω / t) atTop
-        (𝓝 (growthConst P μ δ Z))
 
 /-- **Linear regime** (Arratia and Waterman 1994, Lemma 3): for i.i.d. letters from a countable
 alphabet with measurable singletons, under a probability measure, and finite penalties

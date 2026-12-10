@@ -15,6 +15,8 @@ public import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 
 /-! # Poisson counts from a steady source -/
 
+@[expose] public section
+
 open MeasureTheory ProbabilityTheory Set
 
 namespace WantedExt.Physics

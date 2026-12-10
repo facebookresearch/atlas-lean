@@ -1,0 +1,27 @@
+# Generators and relations
+
+Groups given by presentations: the presented group and its universal property, standard presentations (dihedral, free abelian and Baumslag–Solitar groups), finitely generated groups that are not finitely presented, Coxeter groups and Todd–Coxeter coset enumeration. Follows Milne, Chapters 2 and 4, and Löh, Section 1.2.
+
+- [Group given by generators and relations](presented-group.md)
+- [Homomorphisms out of a presented group (von Dyck's theorem)](universal-property-of-presented-groups.md)
+- [Finitely generated group](finitely-generated-group.md)
+- [Presentations of the dihedral group](presentation-of-the-dihedral-group.md)
+- [Presentation of a free abelian group of finite rank](presentation-of-free-abelian-groups.md)
+- [Baumslag–Solitar groups](baumslag-solitar-group.md)
+- [The Baumslag–Solitar group BS(2, 3) is not Hopfian](baumslag-solitar-group-bs-2-3-is-not-hopfian.md)
+- [A finitely generated group that is not finitely presented](a-finitely-generated-group-that-is-not-finitely-presented.md)
+- [There are uncountably many two-generated groups](uncountably-many-two-generated-groups.md)
+- [Uncountably many finitely generated groups are not finitely presented](uncountably-many-finitely-generated-groups-are-not-finitely-presented.md)
+- [Coxeter matrix, Coxeter group and Coxeter system](coxeter-system.md)
+- [Generators of a Coxeter group are distinct involutions and their products have the prescribed orders](orders-of-generators-in-a-coxeter-group.md)
+- [Todd–Coxeter coset enumeration](todd-coxeter-coset-enumeration.md)
+
+## Related topics
+
+- [Finitely presented group](../finitely-presented-group.md): finitely presented groups.
+- [Dehn presentation](../../../../Geometry/geometric-group-theory/hyperbolic-groups/dehn-presentation.md): Dehn presentations of hyperbolic groups.
+- [Novikov–Boone theorem (unsolvability of the word problem)](../../word-problem-for-groups/novikov-unsolvable.md): unsolvability of the word problem.
+
+## In Mathlib
+
+Every finite group is finitely presented.

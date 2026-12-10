@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/CannonThurstonMapHyperbolicSubgroupAMR61Problem0067Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b309a8b434f92afa27371b812261fa21551cb74f73ca6c917d94b7d1bdd98554", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5fc58da71efa6dac34a024492b5156396fd32f935e600c90a4e1f166665fc4f1"}
-  ]
-}

@@ -68,7 +68,7 @@ def HamiltonianPathUndirectedFeasible
     (i : HamiltonianPathUndirectedInstance) : Prop :=
   ∃ path : List (Fin i.1), path.Nodup ∧ path.length = i.1 ∧ (∀ v, v ∈ path) ∧
     ∀ j (h : j + 1 < path.length),
-      (Graph i).Adj (path[j]'(by omega)) (path[j + 1]'h)
+      (Graph i).Adj (path[j]'(Nat.lt_of_succ_lt h)) (path[j + 1]'h)
 
 open Classical in
 /-- **HAMILTONIAN PATH (UNDIRECTED) as a decision problem.** The decision problem HAMILTONIAN PATH

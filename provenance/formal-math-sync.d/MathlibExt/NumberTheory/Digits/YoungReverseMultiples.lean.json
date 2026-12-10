@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/YoungReverseMultiples.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f2cefb8881a4b1afa51cb82bf9b0fd8ed317023533436ba6c68478373de8a5a5", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "abea48665ee901177d07a4c89f1213eeb8671cd8edaea66a9db1d3de5b6cc276"}
-  ]
-}

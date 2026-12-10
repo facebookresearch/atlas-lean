@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExtTest/MachineLearning/HedgeTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1bf68c21b1ed75d02d47fc49cc10897731804fe2ec9fcc9557d0695ab1bbd748", "rationale": "ATLAS-side edit not in formal-math: lemmas or proof changes, and docstring fixes, from the Lean behind the ATLAS wiki (#4302). Also: tests of algLoss_le_half_sq (#19577).", "upstream_sha256": "5e19d0fd20db77b4c4a0c489c4ddbb81b866d552ff148a6145a3a08b4d4ada2f"}
-  ]
-}

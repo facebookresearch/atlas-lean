@@ -30,7 +30,7 @@ Cardaliaguet's notes (his Theorem 3.6): under his assumptions 1–3 (`F` and `G`
 Lipschitz in `(x, ν)`, for the distance `W₁` on measures, and `m₀` a Hölder continuous
 probability density with finite second moment), the strict monotonicity condition (17) on `F`
 and the monotonicity condition (18) on `G`, two classical solutions with bounded `u` and bounded
-`Du` coincide. The bounds on `u` and `Du` are added here: his Theorem 3.6 assumes none.
+`Du` coincide. The bounds on `u` and `Du` are derived here: his Theorem 3.6 assumes none.
 
 The proof is the duality argument of Cardaliaguet's proof of his Theorem 3.6, run with smooth
 spatial cutoffs `φ_R` (`MathlibExt.Probability.FokkerPlanck.exists_cutoff`). For

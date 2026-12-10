@@ -18,7 +18,7 @@ has area `1`)?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.SphericalCapDiscrepancyErdosProblem988Wanted
+public import MathlibExt.Geometry.SphericalCap
 
 @[expose] public section
 
@@ -29,9 +29,10 @@ Source: T. F. Bloom, Erdős Problems, Problem #991, https://www.erdosproblems.co
 PROVED). UnsolvedMath record UM-30007113 (`EP-991`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Spherical caps and normalized area are those of Problem 988 (`sphericalCap`, `normalizedArea`,
-imported from that module). The product is taken over ordered pairs of distinct points, the square
-of `∏_{i<j} |w_i - w_j|`, which has the same maximisers. `o(n)` is quantified as: for every `ε > 0`
-and all large `n`, every maximiser `A` with `|A| = n` has discrepancy at most `ε n` for every cap.
+imported from `MathlibExt.Geometry.SphericalCap`). The product is taken over ordered pairs of
+distinct points, the square of `∏_{i<j} |w_i - w_j|`, which has the same maximisers. `o(n)` is
+quantified as: for every `ε > 0` and all large `n`, every maximiser `A` with `|A| = n` has
+discrepancy at most `ε n` for every cap.
 formal-conjectures has no statement of this problem.
 -/
 

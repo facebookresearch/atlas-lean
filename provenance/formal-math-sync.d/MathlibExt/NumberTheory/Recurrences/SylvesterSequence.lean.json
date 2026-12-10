@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/SylvesterSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f57275cc22269a6f400ef4ce32a53d9c8a9fbd9eb6f62d54940e06bf0d82d381", "rationale": "Move the classical Sylvester number definition and the modulo 36 statement from WantedExt and prove the congruence by induction. Prove the divisibility of Sylvester differences by preserving their common residue. Retain the original named hypothesis hk for callers. Also: Move the modulo 1764 statement and its docstring from the wanted module, and derive the congruence from sylvester_sub_dvd at k = m = 3. The docstring retains the pending editorial backport. Also: Move the unchanged Sylvester prime-divisor statement here and prove it via the residue modulo 4 and induction on prime factors. Also: Move the unchanged triangular Sylvester classification here and prove it using the modulo 36 congruence reduced modulo 9. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

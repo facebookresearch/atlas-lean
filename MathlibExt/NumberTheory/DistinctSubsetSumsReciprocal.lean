@@ -41,6 +41,9 @@ proof.
   See `sum_ge_two_pow_sub_one` for the prefix count and `sum_inv_le_sum_inv_of_sum_ge`
   for the comparison by summation by parts.
 * T. F. Bloom, *Erdős Problems*, Problem 350, https://www.erdosproblems.com/350.
+
+Source: T. F. Bloom, Erdős Problems, Problem #350, https://www.erdosproblems.com/350 (status PROVED
+(LEAN)). UnsolvedMath record UM-30006833 (`EP-350`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.DistinctSubsetSumsReciprocalErdosProblem350Wanted

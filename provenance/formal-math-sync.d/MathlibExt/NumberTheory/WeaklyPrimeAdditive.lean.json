@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/WeaklyPrimeAdditive.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c90272a5af251866e3d8f164cf3e230e9f92c0a02378cdb74d4c2083eb6c352c", "rationale": "Moved from WantedExt/NumberTheory/WeaklyPrimeAdditiveWanted.lean when the length-at-most-four statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/WeaklyPrimeAdditiveWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved `infinite_shortest_weaklyPrimeAdditive_dvd_iff` from WantedExt/NumberTheory/WeaklyPrimeAdditiveWanted.lean when proved, with the same names and statements. Prove the Fang–Chen characterization of shortest weakly prime-additive multiples. Also: Move and prove Leung’s exact length-four theorem in this module, retaining its name, statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

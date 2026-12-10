@@ -86,23 +86,28 @@ omit [DecidableEq C] in
 omit [DecidableEq C] in
 @[simp] theorem st_out (f : C → ℕ) (o : List Bool) : st f o .out = o := rfl
 
+omit [DecidableEq C] in
+/-- **Stacks are determined by their output and counter lengths.** If the output stack of $S$
+holds $o$ and each counter stack $c_x$ of $S$ has length $g(x)$, then $S = \mathrm{st}(g, o)$. -/
+private theorem st_ext {S : ∀ k, List (SΓ C k)} {g : C → ℕ} {o : List Bool} (ho : S .out = o)
+    (hl : ∀ x, (S (.c x)).length = g x) : S = st g o := by
+  funext k
+  rcases k with _ | x
+  · exact ho
+  · exact List.eq_replicate_iff.2 ⟨hl x, fun _ _ => rfl⟩
+
 theorem update_st_c (f : C → ℕ) (o : List Bool) (x : C) (n : ℕ) :
     update (st f o) (.c x) (cnt () n) = st (update f x n) o := by
-  funext k
-  rcases k with _ | y
-  · rfl
-  · by_cases h : y = x
-    · subst h; simp
-    · rw [update_of_ne (by simpa using h)]; simp [update_of_ne h]
+  refine st_ext rfl fun y => ?_
+  by_cases h : y = x
+  · subst h; simp
+  · rw [update_of_ne (by simpa using h)]; simp [update_of_ne h]
 
 theorem update_st_nil (f : C → ℕ) (o : List Bool) (x : C) :
     update (st f o) (.c x) [] = st (update f x 0) o := update_st_c f o x 0
 
-theorem update_st_out (f : C → ℕ) (o l : List Bool) : update (st f o) .out l = st f l := by
-  funext k
-  rcases k with _ | y
-  · simp
-  · rw [update_of_ne (by simp)]; rfl
+theorem update_st_out (f : C → ℕ) (o l : List Bool) : update (st f o) .out l = st f l :=
+  st_ext (by simp) fun y => by rw [update_of_ne (by simp)]; simp
 
 theorem addU_nil {K : Type} [DecidableEq K] {Γ : K → Type} (n : ℕ) (S : ∀ k, List (Γ k)) :
     addU [] n S = S := rfl
@@ -242,11 +247,8 @@ theorem bud_st {K X : ℕ} {F F' : C → ℕ} {l : Option Λ} {v : Bool} {o : Li
     Bud M K X ⟨l, v, st F o⟩ d := h ▸ h'
 
 omit [DecidableEq C] in
-theorem st_eta (S : ∀ k, List (SΓ C k)) : S = st (fun x => (S (.c x)).length) (S .out) := by
-  funext k
-  rcases k with _ | x
-  · rfl
-  · exact List.eq_replicate_iff.2 ⟨rfl, fun _ _ => rfl⟩
+theorem st_eta (S : ∀ k, List (SΓ C k)) : S = st (fun x => (S (.c x)).length) (S .out) :=
+  st_ext rfl fun _ => rfl
 
 /-- **A runtime `for` loop in the counter view.** Let $M$ be a counter machine, let $c \ne c_d$
 be counters, and let $\mathrm{head}$, $\mathrm{body}$, $\mathrm{rest}$, $\mathrm{next}$ be labels
@@ -287,15 +289,12 @@ theorem stLoop {c cd : C} {head body rest next : Λ}
       fun x hx1 hx2 => by rw [h (.c x) (by simpa using hx1) (by simpa using hx2), h2 x hx1 hx2]⟩)
     (fun i hi S hS1 hS2 ⟨h1, h2⟩ => by
       have hS : S = st (update (update f c (n - 1 - i)) cd (n - (n - 1 - i))) (S .out) := by
-        funext k
-        rcases k with _ | x
-        · rfl
-        · by_cases hx1 : x = c
-          · subst hx1; rw [hS1]; simp [hc]
-          · by_cases hx2 : x = cd
-            · subst hx2; rw [hS2]; simp only [st_c, update_self]; congr 1; omega
-            · simp only [st_c, update_of_ne hx2, update_of_ne hx1]
-              exact List.eq_replicate_iff.2 ⟨h2 x hx1 hx2, fun _ _ => rfl⟩
+        refine st_ext rfl fun x => ?_
+        by_cases hx1 : x = c
+        · subst hx1; rw [hS1]; simp [hc]
+        · by_cases hx2 : x = cd
+          · subst hx2; rw [hS2]; simp; omega
+          · simp [update_of_ne hx2, update_of_ne hx1, h2 x hx1 hx2]
       obtain ⟨v', r⟩ := hbody (n - 1 - i) (by omega) (S .out)
       rw [← hS] at r
       refine ⟨v', _, r, ?_, ?_, ?_, fun x hx1 hx2 => ?_⟩
@@ -307,14 +306,12 @@ theorem stLoop {c cd : C} {head body rest next : Λ}
       · simp [update_of_ne hx1, update_of_ne hx2])
     v (st f o) (by simp [hfc]) (by simp [hfcd]) ⟨by simp, fun x _ _ => by simp⟩
   have hS' : S' = st f ((List.range n).flatMap blk ++ o) := by
-    funext k
-    rcases k with _ | x
-    · rw [h'o, Nat.sub_self, ← List.range_eq_range']; rfl
-    · by_cases hx1 : x = c
-      · subst hx1; rw [h'c]; simp [hfc]
-      · by_cases hx2 : x = cd
-        · subst hx2; rw [h'cd]; simp [hfcd]
-        · exact List.eq_replicate_iff.2 ⟨h'x x hx1 hx2, fun _ _ => rfl⟩
+    refine st_ext (by rw [h'o, Nat.sub_self, ← List.range_eq_range']) fun x => ?_
+    by_cases hx1 : x = c
+    · subst hx1; rw [h'c]; simp [hfc]
+    · by_cases hx2 : x = cd
+      · subst hx2; rw [h'cd]; simp [hfcd]
+      · exact h'x x hx1 hx2
   rw [hS'] at hrun
   exact hrun
 
@@ -331,25 +328,21 @@ theorem emitR_st (f : C → ℕ) (o : List Bool) (x : C) (n : ℕ) :
 
 theorem addU_st_single (f : C → ℕ) (o : List Bool) (y : C) (n : ℕ) :
     addU [⟨.c y, ()⟩] n (st f o) = st (update f y (n + f y)) o := by
-  funext k
-  rcases k with _ | z
-  · rw [addU_single_ne _ _ _ (by simp)]; rfl
-  · by_cases h : z = y
-    · subst h; rw [addU_single_self]; simp
-    · rw [addU_single_ne _ _ _ (by simpa using h)]; simp [update_of_ne h]
+  refine st_ext (by rw [addU_single_ne _ _ _ (by simp)]; rfl) fun z => ?_
+  by_cases h : z = y
+  · subst h; rw [addU_single_self]; simp
+  · rw [addU_single_ne _ _ _ (by simpa using h)]; simp [update_of_ne h]
 
 theorem addU_st_pair (f : C → ℕ) (o : List Bool) (y z : C) (hyz : y ≠ z) (n : ℕ) :
     addU [⟨.c y, ()⟩, ⟨.c z, ()⟩] n (st f o) =
       st (update (update f y (n + f y)) z (n + f z)) o := by
-  funext k
-  rcases k with _ | w
-  · rw [addU_pair_ne _ _ _ _ (by simp) (by simp)]; rfl
-  · by_cases h : w = y
-    · subst h; rw [addU_pair_fst]; simp [update_of_ne hyz]
-    · by_cases h' : w = z
-      · subst h'; rw [addU_pair_snd _ _ _ _ (by simpa using hyz.symm)]; simp
-      · rw [addU_pair_ne _ _ _ _ (by simpa using h) (by simpa using h')]
-        simp [update_of_ne h, update_of_ne h']
+  refine st_ext (by rw [addU_pair_ne _ _ _ _ (by simp) (by simp)]; rfl) fun w => ?_
+  by_cases h : w = y
+  · subst h; rw [addU_pair_fst]; simp [update_of_ne hyz]
+  · by_cases h' : w = z
+    · subst h'; rw [addU_pair_snd _ _ _ _ (by simpa using hyz.symm)]; simp
+    · rw [addU_pair_ne _ _ _ _ (by simpa using h) (by simpa using h')]
+      simp [update_of_ne h, update_of_ne h']
 
 end Addu
 

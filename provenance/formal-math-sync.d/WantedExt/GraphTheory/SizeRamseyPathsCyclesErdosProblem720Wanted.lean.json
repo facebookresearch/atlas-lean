@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/SizeRamseyPathsCyclesErdosProblem720Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c76d4fb4b5c491751cfec13ce806a630a7d8c4958cafdac78ce5a1bb8ae255b5", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: Move the proved `cycleSizeRamseySubquadratic_holds` to MathlibExt/GraphTheory/SizeRamseyPathsCyclesErdosProblem720CycleSizeRamseySubquadraticHolds.lean and re-export it here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a84a52cce8db285ff9f9630754dc6d073447d38710bf884edc8a1abe1b2b2a87"}
-  ]
-}

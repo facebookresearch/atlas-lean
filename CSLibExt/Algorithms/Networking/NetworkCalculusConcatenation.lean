@@ -177,25 +177,16 @@ theorem convCurve_comm (β₁ β₂ : ℝ≥0 → ℝ≥0) :
   funext t
   unfold convCurve
   refine congrArg ENNReal.toNNReal ?_
-  apply le_antisymm
-  · apply le_iInf
-    intro u
-    refine le_trans (iInf_le _ (⟨t - u.val, tsub_le_self⟩ : { s : ℝ≥0 // s ≤ t })) ?_
-    show ((β₁ (t - (t - u.val)) + β₂ (t - u.val) : ℝ≥0) : ℝ≥0∞)
-      ≤ ((β₂ (t - u.val) + β₁ u.val : ℝ≥0) : ℝ≥0∞)
-    have e : β₁ (t - (t - u.val)) + β₂ (t - u.val) = β₂ (t - u.val) + β₁ u.val := by
-      rw [tsub_tsub_cancel_of_le u.property]
-      exact add_comm _ _
-    exact le_of_eq (by rw [e])
-  · apply le_iInf
-    intro u
-    refine le_trans (iInf_le _ (⟨t - u.val, tsub_le_self⟩ : { s : ℝ≥0 // s ≤ t })) ?_
-    show ((β₂ (t - (t - u.val)) + β₁ (t - u.val) : ℝ≥0) : ℝ≥0∞)
-      ≤ ((β₁ (t - u.val) + β₂ u.val : ℝ≥0) : ℝ≥0∞)
-    have e : β₂ (t - (t - u.val)) + β₁ (t - u.val) = β₁ (t - u.val) + β₂ u.val := by
-      rw [tsub_tsub_cancel_of_le u.property]
-      exact add_comm _ _
-    exact le_of_eq (by rw [e])
+  unfold minPlusConv
+  let reflect : { s : ℝ≥0 // s ≤ t } → { s : ℝ≥0 // s ≤ t } :=
+    fun s => ⟨t - s.val, tsub_le_self⟩
+  refine Function.Surjective.iInf_congr reflect ?_ ?_
+  · intro s
+    exact ⟨reflect s, Subtype.ext (tsub_tsub_cancel_of_le s.property)⟩
+  · intro s
+    show ((β₂ (t - (t - s.val)) + β₁ (t - s.val) : ℝ≥0) : ℝ≥0∞)
+      = ((β₁ (t - s.val) + β₂ s.val : ℝ≥0) : ℝ≥0∞)
+    rw [tsub_tsub_cancel_of_le s.property, add_comm]
 
 /-- Concatenation of service curves (Theorem 1.4.6): if a flow traverses two
 systems in sequence offering `β₁` and `β₂`, the tandem offers `β₁ ⊗ β₂`. -/
@@ -406,21 +397,9 @@ theorem delay_concat_rateLatency_swap {R Rmid R' : ℝ≥0 → ℝ≥0} {r b : �
     (hr : r ≤ min R₁ R₂) (hRpos : 0 < min R₁ R₂)
     (t : ℝ≥0) :
     delay R R' t ≤ ((T₁ + T₂ + b / min R₁ R₂ : ℝ≥0) : ℝ≥0∞) := by
-  by_cases hpos : 0 < r ∨ 0 < b
-  · have hβ : IsServiceCurve R R' (convCurve (rateLatency R₂ T₂) (rateLatency R₁ T₁)) :=
-      serviceCurve_concat hR hRmid hR' hβ₁ hβ₂
-    rw [convCurve_comm, convCurve_rateLatency] at hβ
-    have h := delay_le_hdev hR hR' hα hβ t
-    rw [hdev_tokenBucket_rateLatency hr hRpos hpos] at h
-    exact h
-  · push Not at hpos
-    obtain ⟨hr0, hb0⟩ := hpos
-    have hr0' : r = 0 := le_antisymm hr0 zero_le
-    have hb0' : b = 0 := le_antisymm hb0 zero_le
-    subst hr0'
-    subst hb0'
-    have hR0 : ∀ u, R u = 0 := cc_flow_zero_of_zero_bucket hR hα
-    rw [cc_delay_zero_of_flow_zero hR0 t]
-    exact zero_le
+  have h := delay_concat_rateLatency (R₁ := R₂) (R₂ := R₁) (T₁ := T₂) (T₂ := T₁)
+    hR hRmid hR' hα hβ₁ hβ₂ (min_comm R₁ R₂ ▸ hr) (min_comm R₁ R₂ ▸ hRpos) t
+  rw [min_comm R₂ R₁, add_comm T₂ T₁] at h
+  exact h
 
 end Cslib.Algorithms.Networking.NetworkCalculus

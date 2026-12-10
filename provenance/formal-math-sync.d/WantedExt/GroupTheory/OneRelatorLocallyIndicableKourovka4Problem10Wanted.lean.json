@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/OneRelatorLocallyIndicableKourovka4Problem10Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7c0f0f08a6e58d36a7b630ced19d41055e883306a34e2d593b7dd1ee8ef9e7cf", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bc22d07fe5bdf0294fd6453b4e0ae8e05867161614ec659664215e450a528b9d"}
-  ]
-}

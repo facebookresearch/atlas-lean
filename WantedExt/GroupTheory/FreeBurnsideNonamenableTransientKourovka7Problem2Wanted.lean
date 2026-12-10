@@ -21,7 +21,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import MathlibExt.GroupTheory.AmenableGroup
-public import WantedExt.GroupTheory.BurnsideHigmanEmbeddingKourovka12Problem32Wanted
+public import MathlibExt.GroupTheory.BurnsidePresented
 
 @[expose] public section
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/StringMatching/FiniteAutomaton.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1fdf50fb3e53e260a8f9cdc6d34fbfa2b0121f70b6cebbffe14521f484d1a2a5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964); use the public matchAt_iff_suffix_take of Basic.lean instead of a private copy", "upstream_sha256": "9c079ca53d05b75fec9b46d40e07e1b58817b176e41f38a7dfc6cd8f4b64076e"}
-  ]
-}

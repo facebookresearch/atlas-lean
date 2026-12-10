@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AlmostRegularAutomorphismDerivedLengthKourovka14Problem96Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "52a2e84cf2a6c3fbb436f6aa39eac43e17cad8953796867e1b5d71524fc6e4de", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4c9949d99717a4b0317579a5bbaa829f7da017c701460e38cbe0f84d538b383f"}
-  ]
-}

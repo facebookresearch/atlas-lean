@@ -17,6 +17,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Linarith
+import MathlibExt.LinearAlgebra.Matrix.PowApplyPos
 
 /-!
 # The isothermal theorem
@@ -154,36 +155,6 @@ private theorem formula_fixation {N : ℕ} (hN : 0 < N) (r : ℝ) (hr : 0 < r)
       simp_rw [mul_sub, mul_one, sum_sub_distrib]
     rw [he, hsum, hpow]
 
-private theorem outgoing {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ)
-    (hW : ∀ i j, 0 ≤ W i j) (hirr : ∀ i j, ∃ k : ℕ, 0 < (W ^ k) i j)
-    (S : Finset (Fin N)) (hS : S ≠ ∅) (hU : S ≠ univ) :
-    ∃ i ∈ S, ∃ j, j ∉ S ∧ 0 < W i j := by
-  classical
-  by_contra! h
-  have hz (i : Fin N) (hi : i ∈ S) (j : Fin N) (hj : j ∉ S) : W i j = 0 :=
-    le_antisymm (h i hi j hj) (hW i j)
-  have hp (k : ℕ) : ∀ i ∈ S, ∀ j, j ∉ S → (W ^ k) i j = 0 := by
-    induction k with
-    | zero =>
-      intro i hi j hj
-      have hij : i ≠ j := by rintro rfl; exact hj hi
-      simp [hij]
-    | succ k ih =>
-      intro i hi j hj
-      rw [pow_succ, Matrix.mul_apply]
-      apply sum_eq_zero
-      intro a _
-      by_cases ha : a ∈ S
-      · rw [hz a ha j hj, mul_zero]
-      · rw [ih i hi a ha, zero_mul]
-  obtain ⟨i, hi⟩ := nonempty_iff_ne_empty.mpr hS
-  obtain ⟨j, hj⟩ : ∃ j, j ∉ S := by
-    by_contra! hall
-    exact hU (eq_univ_of_forall hall)
-  obtain ⟨k, hk⟩ := hirr i j
-  rw [hp k i hi j hj] at hk
-  exact lt_irrefl _ hk
-
 private theorem harmonic_nonpos {N : ℕ} (hN : 0 < N) (r : ℝ) (hr : 0 < r)
     (W : Matrix (Fin N) (Fin N) ℝ) (hW : ∀ i j, 0 ≤ W i j)
     (hrow : ∀ i, ∑ j, W i j = 1) (hirr : ∀ i j, ∃ k : ℕ, 0 < (W ^ k) i j)
@@ -212,7 +183,8 @@ private theorem harmonic_nonpos {N : ℕ} (hN : 0 < N) (r : ℝ) (hr : 0 < r)
     have hz : (∑ i, ∑ j, p i j * (f B - f (replace B i j))) = 0 := by
       simp_rw [mul_sub, sum_sub_distrib, ← sum_mul]
       rw [hs, one_mul, ← hh, sub_self]
-    obtain ⟨i, hi, j, hj, hij⟩ := outgoing W hW hirr B hB0 hBU
+    obtain ⟨i, hi, j, hj, hij⟩ := Matrix.exists_pos_entry_compl_of_forall_exists_pow_pos hW hirr
+      (nonempty_iff_ne_empty.mpr hB0) hBU
     have hzi : (∑ j, p i j * (f B - f (replace B i j))) = 0 :=
       (sum_eq_zero_iff_of_nonneg (fun i _ => sum_nonneg (fun j _ => hn i j))).mp hz i (mem_univ i)
     have hzij : p i j * (f B - f (replace B i j)) = 0 :=

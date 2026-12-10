@@ -17,6 +17,7 @@ import Mathlib.Data.Nat.Notation
 # Diophantine quintuple conjecture (1)
 
 No Diophantine quintuple exists.
+UnsolvedMath record `OPG-16555`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.DiophantineQuintupleConjectureQuestion1Wanted

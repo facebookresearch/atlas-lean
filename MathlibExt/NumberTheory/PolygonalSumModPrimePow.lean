@@ -53,11 +53,14 @@ public theorem exists_prime_polygonal_add_polygonal_modEq_prime_pow (s : ℕ)
     intro h
     have hle := Nat.le_of_dvd (by omega : 0 < s - 2) h
     omega
-  have hnot2 : ¬ p ∣ 2 := by
+  have hnot8 : ¬ p ∣ 8 := by
     intro h
-    have hle := Nat.le_of_dvd (by norm_num : 0 < 2) h
+    have hle := Nat.le_of_dvd (by norm_num : 0 < 8) h
     have h2le := hp.two_le
-    omega
+    have h5 : p = 5 := by omega
+    subst h5
+    norm_num at h
+  have hnot2 : ¬ p ∣ 2 := fun h => hnot8 (h.trans (by norm_num : 2 ∣ 8))
   refine ⟨p, hp, hp4, hpdvd, ?_⟩
   intro k n hk hn
   set m := p ^ k with hm_def
@@ -67,11 +70,9 @@ public theorem exists_prime_polygonal_add_polygonal_modEq_prime_pow (s : ℕ)
   obtain ⟨x0, y0, _, _, hxy0, _⟩ :=
     exists_sq_add_sq_modEq_prime_pow p (8 * (s - 2) * n + 2 * (s - 4) ^ 2) k hp hp4
       (by positivity) hk
-  have hcop2 : Nat.Coprime 2 p := ((Nat.Prime.coprime_iff_not_dvd hp).mpr hnot2).symm
-  have hcopd : Nat.Coprime (s - 2) p := ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpdvd).symm
-  have hcop : Nat.Coprime (2 * (s - 2)) m :=
-    (Nat.Coprime.mul_left hcop2 hcopd).pow_right k
-  have hA : IsUnit (((2 * (s - 2) : ℕ) : ZMod m)) := (ZMod.isUnit_iff_coprime _ _).mpr hcop
+  have hA : IsUnit (((2 * (s - 2) : ℕ) : ZMod m)) :=
+    (ZMod.isUnit_natCast_iff_not_dvd_pow (a := 2 * (s - 2)) hp hk).2
+      fun h => (hp.dvd_mul.mp h).elim hnot2 hpdvd
   have solve : ∀ z0 : ℕ, ∃ z : ℕ, 0 < z ∧
       (((2 * (s - 2) : ℕ) : ZMod m)) * (z : ZMod m) =
         (z0 : ZMod m) + ((s - 4 : ℕ) : ZMod m) := by
@@ -136,19 +137,11 @@ public theorem exists_prime_polygonal_add_polygonal_modEq_prime_pow (s : ℕ)
     rw [← ZMod.natCast_eq_natCast_iff] at hxy0
     push_cast at hxy0
     exact hxy0
-  have hnot8 : ¬ p ∣ 8 := by
-    intro h
-    have hle := Nat.le_of_dvd (by norm_num : 0 < 8) h
-    have h2le := hp.two_le
-    have h5 : p = 5 := by omega
-    subst h5
-    norm_num at h
-  have hcop8 : Nat.Coprime 8 p := ((Nat.Prime.coprime_iff_not_dvd hp).mpr hnot8).symm
   have hD : IsUnit (((s - 2 : ℕ) : ZMod m)) :=
-    (ZMod.isUnit_iff_coprime _ _).mpr (hcopd.pow_right k)
+    (ZMod.isUnit_natCast_iff_not_dvd_pow (a := s - 2) hp hk).2 hpdvd
   have h8 : IsUnit (8 : ZMod m) := by
     rw [← Nat.cast_ofNat (R := ZMod m)]
-    exact (ZMod.isUnit_iff_coprime _ _).mpr (hcop8.pow_right k)
+    exact (ZMod.isUnit_natCast_iff_not_dvd_pow (a := 8) hp hk).2 hnot8
   have hC : IsUnit ((8 : ZMod m) * ((s - 2 : ℕ) : ZMod m)) := h8.mul hD
   have hsum : (8 : ZMod m) * ((s - 2 : ℕ) : ZMod m) *
         ((Nat.polygonalNumber s x : ZMod m) + (Nat.polygonalNumber s y : ZMod m)) =

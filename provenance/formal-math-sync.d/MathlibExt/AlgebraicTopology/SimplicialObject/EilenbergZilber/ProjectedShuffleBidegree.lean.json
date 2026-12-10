@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ProjectedShuffleBidegree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cf7a38f3ea3a14a6c3ae49d18d9020ddbea190e9c566342655b9a8095a3d1e46", "rationale": "Move and prove the projected shuffle–Alexander–Whitney bidegree identity from WantedExt/Topology/ProjectedShuffleRetractionWanted.lean, preserving the declaration name, statement, and docstring. Also: Expose the existing proofs of the pointwise projected shuffle identity and off-pair vanishing under their former wanted names."}
-  ]
-}

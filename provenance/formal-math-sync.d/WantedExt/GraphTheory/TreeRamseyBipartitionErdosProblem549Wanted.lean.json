@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/TreeRamseyBipartitionErdosProblem549Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "31b3dc4d103f7124495526200b205eafa3da65862cca70af51047079368861d4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0c0c34e00edbaead94c57348dc466e943d4a3b284974d9e04d04e9df28251f1f"}
-  ]
-}

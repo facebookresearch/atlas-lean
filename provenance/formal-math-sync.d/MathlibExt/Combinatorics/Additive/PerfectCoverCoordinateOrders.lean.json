@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/PerfectCoverCoordinateOrders.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "72a1a651f6fd5316df32a428d8f5e0211f882793570a7f75b94fc6a7d7c944e2", "rationale": "Move and prove the second-coordinate order result (Greene and Higgins, Corollary 14), preserving its public name, statement and docstring. The moved docstring retains ATLAS-side edits pending backport. Also: Move and prove Greene–Higgins Corollary 13 alongside the coordinate-order result, keeping its public name, statement and docstring. Also: Move and prove Greene–Higgins Theorem 12, keeping the statement and docstring unchanged and sharing the order-graded subfamily proof. Also: State the cyclic group order in the overview of the converse. Also: Use public cover-count regrouping and the multiplicity characterization in the character-sum proof."}
-  ]
-}

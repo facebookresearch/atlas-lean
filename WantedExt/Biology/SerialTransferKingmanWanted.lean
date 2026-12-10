@@ -87,15 +87,29 @@ noncomputable def coalEffectiveSize {N : ℕ} (M : CanningsModel N) : ℝ :=
 noncomputable instance instPseudoEMetricSpaceSamplePartition (n : ℕ) :
     PseudoEMetricSpace (SamplePartition n) where
   edist x y := if x = y then 0 else 1
-  edist_self x := by simp
-  edist_comm x y := by by_cases h : x = y <;> simp [h, eq_comm]
+  edist_self x := by
+    show (if x = x then (0 : ℝ≥0∞) else 1) = 0
+    exact ite_eq_left_of_eq_true _ _ (eq_true rfl)
+  edist_comm x y := by
+    by_cases h : x = y
+    · subst h
+      rfl
+    · show (if x = y then (0 : ℝ≥0∞) else 1) = if y = x then 0 else 1
+      rw [ite_eq_right_of_eq_false _ _ (eq_false h),
+        ite_eq_right_of_eq_false _ _ (eq_false (Ne.symm h))]
   edist_triangle x y z := by
+    show (if x = z then (0 : ℝ≥0∞) else 1) ≤
+      (if x = y then 0 else 1) + (if y = z then 0 else 1)
     by_cases hxz : x = z
-    · simp [hxz]
-    · by_cases hxy : x = y
-      · have hyz : y ≠ z := by rwa [hxy] at hxz
-        simp [hxy, hyz]
-      · simp [hxz, hxy, le_add_of_nonneg_right zero_le]
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true hxz)]
+      exact zero_le
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false hxz)]
+      by_cases hxy : x = y
+      · have hyz : y ≠ z := fun h => hxz (hxy.trans h)
+        rw [ite_eq_right_of_eq_false _ _ (eq_false hyz)]
+        exact le_add_self
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false hxy)]
+        exact le_self_add
 
 /-- Skorokhod J1 extended distance between partition-valued paths on `[0, T]`: the infimum
 over increasing bijections `φ` of `[0, T]` of

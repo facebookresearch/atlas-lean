@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/RamseyFourFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "564740b8ece8bc3c6399430bead800a511ba52ef0b9a3c76a1597ee8367b7197", "rationale": "Move the value of R(4,4) from WantedExt/Combinatorics/SimpleGraph/SmallRamseyNumbersWanted.lean when proving it, preserving its name, statement and docstring. Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
-  ]
-}

@@ -1653,7 +1653,7 @@ private theorem sum_beta_sub_alpha {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
   ring
 
 -- For `N ≥ 2`, the derivative of `ρ_A(N, w)` at `w = 0`.
-private theorem hasDerivAt_fixation_weak {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
+theorem hasDerivAt_fixation_weak {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
     HasDerivAt (fun w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
       ((N * (a + 2 * b - c - 2 * d) - (2 * a + b + c - 4 * d)) / (6 * N)) 0 := by
   have hS := hasDerivAt_sum_wprod N a b c d

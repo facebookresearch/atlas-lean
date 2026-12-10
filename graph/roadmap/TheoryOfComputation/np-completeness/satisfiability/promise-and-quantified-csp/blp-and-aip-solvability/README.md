@@ -1,0 +1,27 @@
+# BLP and AIP solvability for promise CSPs
+
+Given a finite promise template, can one tell whether a particular relaxation will correctly decide *every* instance? Larrauri proved (arXiv:2504.04639v4, Theorems 3.1(3), 3.2(3) and 3.3(2), p. 8) that the answer is no for AIP and for BLP separately, even if the left domain has at most two elements, and for their combination, BLP+AIP, already for left domains of size at most five. These are limits on recognizing templates, not on solving the linear equations of one instance.
+
+## From equations to minions
+
+- [The basic integer program for a homomorphism](basic-integer-program.md)
+- [Relaxation algorithms and the templates they solve](relaxation-solvability.md)
+- [The affine integer minion](affine-integer-minion.md)
+- [The basic linear programming minion](basic-linear-minion.md)
+- [The minion of compatible BLP and AIP pairs](compatible-pair-minion.md)
+- [Minion homomorphisms characterize relaxation solvability](minion-characterization.md)
+
+## From tilings to finite templates
+
+- [Representing bounded-arity minors by a promise template, as a statement](bounded-arity-template.md)
+- [Undecidability of tiling the quadrant with an origin constraint, as a statement](seeded-quadrant-tiling.md)
+- [A tile system with no computable quadrant tiling, as a statement](noncomputable-quadrant-tiling.md)
+- [Undecidability for the grid with doubling relations, as a statement](doubling-grid-tiling.md)
+
+## Recognizing templates and finding witnesses
+
+- [AIP solvability is undecidable on left domains of size at most two, as a statement](aip-solvability-undecidable.md)
+- [BLP solvability is undecidable on left domains of size at most two, as a statement](blp-solvability-undecidable.md)
+- [BLP+AIP solvability is undecidable on left domains of size at most five, as a statement](combined-solvability-undecidable.md)
+- [AIP and BLP can lack a computable minion rounding rule, as a statement](noncomputable-rounding.md)
+- [Families of relaxation rounding problems are TFNP-hard, as a statement](hardness-of-rounding.md)

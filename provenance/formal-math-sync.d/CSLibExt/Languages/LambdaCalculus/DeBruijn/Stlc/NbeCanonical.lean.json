@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Languages/LambdaCalculus/DeBruijn/Stlc/NbeCanonical.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c36fee47551ada73590f0b9e67f2e96b1479abd8f7e8de29fc46f8c682b39b0d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3d521e6faab9a402110dc2c9e9489647023c9b405cd9d2df742f23847da6fbdc"}
-  ]
-}

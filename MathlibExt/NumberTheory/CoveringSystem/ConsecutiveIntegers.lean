@@ -37,6 +37,9 @@ term at a time, so a zero window of that length forces the entire sum to vanish.
 * Aristotle and Boris Alexeev previously formalized Theorem 1 using the translated-polynomial
   argument in `Erdos275.theorem_1` and `Erdos275.erdos_275`:
   https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos275.lean
+
+Source: T. F. Bloom, Erdős Problems, Problem #275, https://www.erdosproblems.com/275 (status PROVED
+(LEAN)). UnsolvedMath record UM-30006801 (`EP-275`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.CoveringConsecutiveIntegersErdosProblem275Wanted

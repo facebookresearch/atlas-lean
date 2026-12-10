@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GraphTheory/ColouringTournamentsOWR4791Problem014LocalToGlobalColouringHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c9fd73646fea2020e89b8d8bd2eb46f32d0460b13090b425922977f258cfd608", "rationale": "Moved `IsTournament`, `IsTransitiveSet`, `IsColourableOn`, `localToGlobalColouring` from WantedExt/GraphTheory/ColouringTournamentsOWR4791Problem014Wanted.lean when `localToGlobalColouring_holds` was proved, preserving their names, definitions and statements."}
-  ]
-}

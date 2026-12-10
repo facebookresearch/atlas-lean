@@ -50,21 +50,11 @@ def mapInstance (f : List α → List β) (P : List (Domino α)) : List (Domino 
 
 theorem top_map_flatMap (h : α → List β) (s : List (Domino α)) :
     top (mapInstance (fun w ↦ w.flatMap h) s) = (top s).flatMap h := by
-  induction s with
-  | nil => rfl
-  | cons d s ih =>
-    rw [show mapInstance (fun w ↦ w.flatMap h) (d :: s) =
-      (d.1.flatMap h, d.2.flatMap h) :: mapInstance (fun w ↦ w.flatMap h) s from rfl,
-      top_cons, ih, top_cons, List.flatMap_append]
+  simp [top, mapInstance, List.flatMap_map, List.flatMap_assoc]
 
 theorem bottom_map_flatMap (h : α → List β) (s : List (Domino α)) :
     bottom (mapInstance (fun w ↦ w.flatMap h) s) = (bottom s).flatMap h := by
-  induction s with
-  | nil => rfl
-  | cons d s ih =>
-    rw [show mapInstance (fun w ↦ w.flatMap h) (d :: s) =
-      (d.1.flatMap h, d.2.flatMap h) :: mapInstance (fun w ↦ w.flatMap h) s from rfl,
-      bottom_cons, ih, bottom_cons, List.flatMap_append]
+  simp [bottom, mapInstance, List.flatMap_map, List.flatMap_assoc]
 
 /-- **An injective word homomorphism preserves and reflects PCP solvability.** Let $h$ map each
 letter of $\alpha$ to a word over $\beta$, and extend it to words by

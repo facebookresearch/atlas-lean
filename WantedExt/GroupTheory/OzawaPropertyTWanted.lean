@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
-public import WantedExt.GroupTheory.OnPropertyTWanted
+public import MathlibExt.GroupTheory.OnPropertyT
 
 @[expose] public section
 

@@ -244,6 +244,24 @@ private theorem kr_one_le_norm_resolvent_mul
   have hnot : ¬ IsUnit (algebraMap ℝ A ρ - S) := (spectrum.mem_iff).mp hρ
   exact hnot ((spectrum.mem_resolventSet_iff).mp hmem)
 
+/-- Let `K` be a compact topological space and let `B` and `C` be positive continuous linear
+operators on `C(K, ℝ)`. If `c : ℝ` satisfies `0 ≤ c` and `‖c • B‖ < 1`, then
+`Ring.inverse (1 - c • B) * C` is positive. -/
+private theorem kr_inverse_one_sub_smul_mul_pos
+    {K : Type*} [TopologicalSpace K] [CompactSpace K]
+    (B C : C(K, ℝ) →L[ℝ] C(K, ℝ))
+    (hB : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (B f) x)
+    (hC : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (C f) x)
+    (c : ℝ) (hc : 0 ≤ c) (hnorm : ‖c • B‖ < 1) :
+    ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ ((Ring.inverse (1 - c • B) * C) f) x := by
+  have hcB : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ ((c • B) f) x := by
+    intro f hf x
+    show 0 ≤ c * (B f) x
+    exact mul_nonneg hc (hB f hf x)
+  intro f hf x
+  show 0 ≤ (Ring.inverse (1 - c • B) (C f)) x
+  exact (kr_isUnit_one_sub_and_inverse_pos (c • B) hcB hnorm).2 (C f) (hC f hf) x
+
 -- N4
 private theorem kr_resolvent_pos_of_norm_lt
     {K : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
@@ -258,18 +276,10 @@ private theorem kr_resolvent_pos_of_norm_lt
   have hmem : μ ∈ resolventSet ℝ S :=
     spectrum.mem_resolventSet_of_norm_lt (a := S) (k := μ) hμnorm
   refine ⟨hmem, ?_⟩
-  have hsmul_pos : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ ((μ⁻¹ • S) f) x := by
-    intro f hf x
-    have h := hS f hf x
-    have e : ((μ⁻¹ • S) f) x = μ⁻¹ • ((S f) x) := rfl
-    rw [e, smul_eq_mul]
-    exact mul_nonneg (le_of_lt (inv_pos.mpr hμpos)) h
   have hsmul_norm : ‖μ⁻¹ • S‖ < 1 := by
-    calc ‖μ⁻¹ • S‖ ≤ ‖(μ⁻¹ : ℝ)‖ * ‖S‖ := ContinuousLinearMap.opNorm_smul_le _ _
-      _ = μ⁻¹ * ‖S‖ := by rw [Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hμpos)]
+    calc ‖μ⁻¹ • S‖ = μ⁻¹ * ‖S‖ := norm_smul_of_nonneg (inv_pos.mpr hμpos).le S
       _ < μ⁻¹ * μ := mul_lt_mul_of_pos_left hμ (inv_pos.mpr hμpos)
       _ = 1 := inv_mul_cancel₀ hμne
-  have hB := (kr_isUnit_one_sub_and_inverse_pos (μ⁻¹ • S) hsmul_pos hsmul_norm).2
   have hprod : algebraMap ℝ (C(K, ℝ) →L[ℝ] C(K, ℝ)) μ * (μ⁻¹ • S) = S := by
     calc algebraMap ℝ (C(K, ℝ) →L[ℝ] C(K, ℝ)) μ * (μ⁻¹ • S)
         = μ • (1 * (μ⁻¹ • S)) := by rw [Algebra.algebraMap_eq_smul_one, Algebra.smul_mul_assoc]
@@ -300,17 +310,15 @@ private theorem kr_resolvent_pos_of_norm_lt
       = Ring.inverse (1 - μ⁻¹ • S) * algebraMap ℝ (C(K, ℝ) →L[ℝ] C(K, ℝ)) μ⁻¹ := by
     have r1 : resolvent S μ = Ring.inverse (algebraMap ℝ (C(K, ℝ) →L[ℝ] C(K, ℝ)) μ - S) := rfl
     rw [r1, hfac, Ring.mul_inverse_rev' hcomm, hinv]
-  intro f hf x
-  rw [hform]
-  have hCf : ∀ y, 0 ≤ ((algebraMap ℝ (C(K, ℝ) →L[ℝ] C(K, ℝ)) μ⁻¹) f) y := by
-    intro y
+  have hC : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) →
+      ∀ y, 0 ≤ ((algebraMap ℝ (C(K, ℝ) →L[ℝ] C(K, ℝ)) μ⁻¹) f) y := by
+    intro f hf y
     have e : ((algebraMap ℝ (C(K, ℝ) →L[ℝ] C(K, ℝ)) μ⁻¹) f) y = μ⁻¹ • (f y) := rfl
     rw [e, smul_eq_mul]
     exact mul_nonneg (le_of_lt (inv_pos.mpr hμpos)) (hf y)
-  have hBC : ((Ring.inverse (1 - μ⁻¹ • S) * algebraMap ℝ (C(K, ℝ) →L[ℝ] C(K, ℝ)) μ⁻¹) f) x
-      = (Ring.inverse (1 - μ⁻¹ • S) ((algebraMap ℝ (C(K, ℝ) →L[ℝ] C(K, ℝ)) μ⁻¹) f)) x := rfl
-  rw [hBC]
-  exact hB _ hCf x
+  rw [hform]
+  exact kr_inverse_one_sub_smul_mul_pos S (algebraMap ℝ (C(K, ℝ) →L[ℝ] C(K, ℝ)) μ⁻¹) hS hC
+    μ⁻¹ (inv_pos.mpr hμpos).le hsmul_norm
 
 -- N5
 private theorem kr_resolvent_pos_sub
@@ -322,27 +330,15 @@ private theorem kr_resolvent_pos_sub
     ν - t ∈ resolventSet ℝ S ∧
     ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (resolvent S (ν - t) f) x := by
   have hnorm : ‖t • resolvent S ν‖ < 1 := by
-    calc ‖t • resolvent S ν‖ ≤ ‖(t : ℝ)‖ * ‖resolvent S ν‖ :=
-          ContinuousLinearMap.opNorm_smul_le _ _
-      _ = t * ‖resolvent S ν‖ := by rw [Real.norm_eq_abs, abs_of_nonneg ht0]
+    calc ‖t • resolvent S ν‖ = t * ‖resolvent S ν‖ := norm_smul_of_nonneg ht0 (resolvent S ν)
       _ < 1 := ht
   have hN3 := kr_resolvent_sub_eq S ν hν t hnorm
   have hmem : ν - t ∈ resolventSet ℝ S := hN3.1
   have hform : resolvent S (ν - t)
       = Ring.inverse (1 - t • resolvent S ν) * resolvent S ν := hN3.2
-  have htRpos : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ ((t • resolvent S ν) f) x := by
-    intro f hf x
-    have e : ((t • resolvent S ν) f) x = t • ((resolvent S ν f) x) := rfl
-    rw [e, smul_eq_mul]
-    exact mul_nonneg ht0 (hRpos f hf x)
-  have hB := (kr_isUnit_one_sub_and_inverse_pos (t • resolvent S ν) htRpos hnorm).2
   refine ⟨hmem, ?_⟩
-  intro f hf x
   rw [hform]
-  have hBC : ((Ring.inverse (1 - t • resolvent S ν) * resolvent S ν) f) x
-      = (Ring.inverse (1 - t • resolvent S ν) (resolvent S ν f)) x := rfl
-  rw [hBC]
-  exact hB _ (hRpos f hf) x
+  exact kr_inverse_one_sub_smul_mul_pos (resolvent S ν) (resolvent S ν) hRpos hRpos t ht0 hnorm
 
 -- N11
 private theorem kr_sq_spectralRadius_mem_spectrum_sq

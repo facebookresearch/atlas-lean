@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MaximalLocallySolubleNormalKourovka3Problem46Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c6b72338ec37912b902a972607bdfd793a5c60cbf05f3a65584f932223194fc", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9ccf9c63b25fd2d88461c59845c04813010318e70b4cddb95114e9fddc76143d"}
-  ]
-}

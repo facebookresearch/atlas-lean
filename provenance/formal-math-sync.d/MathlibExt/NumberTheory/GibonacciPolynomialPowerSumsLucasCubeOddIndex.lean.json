@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GibonacciPolynomialPowerSumsLucasCubeOddIndex.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ffadc268fdebc59e1fc7971b51ea24c94b49a21d5c6b3425ff2fac3f6d041d7a", "rationale": "Move and prove `tsum_lucasPoly_cube_odd_index` from WantedExt/NumberTheory/GibonacciPolynomialPowerSumsWanted.lean, preserving its statement and docstring. Also: Prove and move `tsum_lucasPoly_cube_even_index` from the wanted module, sharing the summand reductions with the odd-index theorem. Also: Move and prove `tsum_lucas_cube_even_index` by specializing the even-index polynomial sums at one."}
-  ]
-}

@@ -22,7 +22,7 @@ open Cslib.MachineLearning.Sequence.KalmanFilter
 open scoped BigOperators Matrix.Norms.Elementwise
 
 /-- Affine estimators from a finite observation history, with arbitrary matrix coefficients. -/
-public def affineHistorySpace {Ω n p : Type*} [Fintype n] [DecidableEq n]
+@[expose] public def affineHistorySpace {Ω n p : Type*} [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p] {k : ℕ}
     (Z : Fin (k + 1) → Ω → EuclideanSpace ℝ p) : Set (Ω → EuclideanSpace ℝ n) :=
   {Y | ∃ (a : EuclideanSpace ℝ n) (L : Fin (k + 1) → Matrix n p ℝ),

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/DeficiencySumTwoNevanlinnaAMR22Problem1003Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "194020fcc88f462cc55245efd547f1b61743034009310737cb8b09d7faec43d2", "rationale": "ATLAS-side docstring edit not in formal-math: the deficiency and order docstrings state the x / 0 = 0 and log 0 = 0 conventions and give the classical reading for f meromorphic and not equal to a constant off a set without accumulation points, the deficiency docstring says that a real-valued liminf cannot represent an infinite lower limit, and the conjecture docstring states nonconstancy off a discrete set and the sum over the whole Riemann sphere. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "95a798029c88a658f6b9d3a5df64d15e0c3f6151ae7c0e6a8be577f190d1be0d"}
-  ]
-}

@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Interval.Set.Basic
-public import WantedExt.Biology.BloodOxygenContentWanted
+public import Domains.Biology.Physiology.BloodOxygenContent
 
 /-! # Ventilation-perfusion mass-balance equation -/
 

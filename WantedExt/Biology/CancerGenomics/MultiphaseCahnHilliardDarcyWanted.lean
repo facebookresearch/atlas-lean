@@ -48,18 +48,22 @@ $X = (v, p, \varphi, \mu, \sigma)$ be a smooth solution on $I \times \Omega$
 (`IsSmoothSolution`: every field is smooth on $\mathbb R \times \mathbb R^d$, and
 $\sum_i \varphi_i = 1$ and the five equations of the model hold at every
 $(t, x) \in I \times \Omega$). Then at every $t \in I$ the free energy
-$\mathcal E(t) = \int_\Omega A\,\Psi(\varphi) + B\,a(\varphi, \nabla\varphi)
-+ N(\varphi, \sigma)\,dx$ has the derivative
+$\mathcal E(t)=\int_\Omega A\,\Psi(\varphi) + B\,a(\varphi, \nabla\varphi) + N(\varphi, \sigma)\,dx$
+has the derivative
 
-$$\frac{d\mathcal E}{dt} = \int_\Omega \Big( -C\nabla(\mathbb P\mu) : \nabla(\mathbb P\mu)
-- D\nabla N_{,\sigma} : \nabla N_{,\sigma} - \frac{|v|^2}{K}
-+ S \cdot N_{,\sigma} + U \cdot \mathbb P\mu
-- (\mathbf 1 \cdot U)\big(\varphi \cdot \mathbb P\mu + \sigma \cdot N_{,\sigma} - N - p\big)
-+ \operatorname{div} F \Big)\,dx,$$
+$$\frac{d\mathcal E}{dt} = \int_\Omega \Big( -C\nabla(\mathbb P\mu) : \nabla(\mathbb P\mu) -
+D\nabla N_{,\sigma} : \nabla N_{,\sigma} - \frac{|v|^2}{K} +
+S \cdot N_{,\sigma} + U \cdot \mathbb P\mu -
+(\mathbf 1 \cdot U)\big(\varphi \cdot \mathbb P\mu + \sigma \cdot N_{,\sigma} - N - p\big) +
+\operatorname{div} F \Big)\,dx,$$
 
 where $F$ is the energy flux `energyFlux`,
-$F = (C\nabla(\mathbb P\mu))^\top \mathbb P\mu + B (\mathbb P a_{,\nabla\varphi})^\top
-\partial_t\varphi + (D\nabla N_{,\sigma})^\top N_{,\sigma} - (N + p)\,v$; the term
+
+$$F = (C\nabla(\mathbb P\mu))^\top \mathbb P\mu +
+B (\mathbb P a_{,\nabla\varphi})^\top \partial_t\varphi +
+(D\nabla N_{,\sigma})^\top N_{,\sigma} - (N + p)\,v;$$
+
+the term
 $\int_\Omega \operatorname{div} F\,dx$ takes the place of the source's boundary integrals.
 
 Source: H. Garcke, K. F. Lam, R. Nürnberg, E. Sitka, Math. Models Methods Appl. Sci. 28 (2018),

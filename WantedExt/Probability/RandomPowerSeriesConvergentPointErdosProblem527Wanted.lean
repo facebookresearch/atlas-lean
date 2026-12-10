@@ -18,7 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import WantedExt.Probability.RandomSignSequenceShared
+public import MathlibExt.Probability.RandomSignSequenceShared
 
 @[expose] public section
 

@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.CircularFlowOddRegularGraphsOpenGardenProblem59
 /-!
 Source: Open Problem Garden, Circular flow numbers of r-graphs (node 59997; E. Steffen),
 http://www.openproblemgarden.org/op/circular_flow_numbers_of_r_graphs. UnsolvedMath record
-UM-00003136 (`OPG-59997`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00003136 (`OPG-59997`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite, loopless and may have parallel edges, as in Steffen's and Mattiolo-Steffen's
 papers (`r`-graphs are multigraphs); they are MathlibExt `EdgeIndexedMultigraph`s on finite vertex

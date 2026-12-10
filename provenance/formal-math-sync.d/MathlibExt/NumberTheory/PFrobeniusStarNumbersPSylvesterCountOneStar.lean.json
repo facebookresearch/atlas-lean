@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/PFrobeniusStarNumbersPSylvesterCountOneStar.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f4a396a45ffda93c5fa46ddc203cd32e34362295beef8b8187d8a69629d672be", "rationale": "Move exists_isPFrobeniusNumber_star_of_ten_le and its docstring from WantedExt/NumberTheory/PFrobeniusStarNumbersWanted.lean without changing its name or statement. Prove it with the canonical residue pairs and their reductions. Also: Share the named pair shifts and their weight identities between the second-pair construction, the Sylvester sum, and the Frobenius bounds. Also: Use the unconditional successor identity from the star-number module instead of reproving it. Also: Document both main results in the module overview and correct the Brauer and Shockley citation. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

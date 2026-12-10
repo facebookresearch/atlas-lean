@@ -175,6 +175,14 @@ private theorem vectorMatch_iff {σ m n : Nat} (p : Vector (Fin σ) m)
     have h := hpref.getElem (i := i.val) (by simpa only [Vector.length_toList] using i.isLt)
     simpa only [List.getElem_drop, Vector.getElem_toList] using h
 
+/-- If `p` occurs in `t` at offset `s + e`, then `p[x - e] = t[s + x]` for every position `x`
+with `e ≤ x < m`. -/
+private theorem vectorMatch_shift_getElem {σ m n : Nat} {p : Vector (Fin σ) m}
+    {t : Vector (Fin σ) n} {s e : Nat} (h : vectorMatch p t (s + e)) (x : Nat) (hex : e ≤ x)
+    (hxm : x < m) : p[x - e] = t[s + x]'(by have := h.fst; omega) := by
+  obtain ⟨_, hmatch⟩ := h
+  simpa only [show s + e + (x - e) = s + x by omega] using hmatch ⟨x - e, by omega⟩
+
 private theorem badCharacter_le {σ m : Nat} (p : Vector (Fin σ) m) (c : Fin σ) :
     (preprocess p).ret.1[c.val] ≤ m := by
   rcases preprocess_badCharacter p c with ⟨h, _⟩ | ⟨j, hj, _, h, _⟩ <;>
@@ -185,10 +193,7 @@ private theorem bad_proposal_le {σ m n : Nat} (p : Vector (Fin σ) m)
     (i : Fin m) (hfuture : vectorMatch p t (s + e)) :
     ((preprocess p).ret.1[t[s + i.val].val] : Int) - (m : Int) + 1 + i.val ≤ e := by
   by_cases hei : e ≤ i.val
-  · rcases hfuture with ⟨hfutureBound, hfutureMatch⟩
-    have hindex : s + e + (i.val - e) = s + i.val := by omega
-    have hchar : p[i.val - e] = t[s + i.val] := by
-      simpa only [hindex] using hfutureMatch ⟨i.val - e, by omega⟩
+  · have hchar := vectorMatch_shift_getElem hfuture i.val hei i.isLt
     rcases preprocess_badCharacter p t[s + i.val] with
       ⟨_, habsent⟩ | ⟨j, hj, _, hvalue, hrightmost⟩
     · exact False.elim ((habsent (i.val - e) (by omega)) hchar)
@@ -203,32 +208,20 @@ private theorem good_shift_le {σ m n : Nat} (p : Vector (Fin σ) m)
     (i : Fin m) (hmismatch : p[i.val] ≠ t[s + i.val])
     (hsuffix : ∀ j : Fin m, i.val < j.val → p[j.val] = t[s + j.val])
     (hfuture : vectorMatch p t (s + e)) : (preprocess p).ret.2[i.val] ≤ e := by
-  rcases hfuture with ⟨hfutureBound, hfutureMatch⟩
   apply (preprocess_goodSuffix p i).2.2.2.2 e he
   · intro j hij hej
-    have hindex : s + e + (j.val - e) = s + j.val := by omega
-    have h : p[j.val - e] = t[s + j.val] := by
-      simpa only [hindex] using hfutureMatch ⟨j.val - e, by omega⟩
-    exact h.trans (hsuffix j hij).symm
-  · intro hei
-    have hindex : s + e + (i.val - e) = s + i.val := by omega
-    have h : p[i.val - e] = t[s + i.val] := by
-      simpa only [hindex] using hfutureMatch ⟨i.val - e, by omega⟩
-    intro heq
-    exact hmismatch (heq.symm.trans h)
+    exact (vectorMatch_shift_getElem hfuture j.val hej j.isLt).trans (hsuffix j hij).symm
+  · intro hei heq
+    exact hmismatch (heq.symm.trans (vectorMatch_shift_getElem hfuture i.val hei i.isLt))
 
 private theorem full_shift_le {σ m n : Nat} (p : Vector (Fin σ) m)
     (t : Vector (Fin σ) n) (s e : Nat) (hm : 0 < m) (he : 0 < e)
     (hcurrent : vectorMatch p t s) (hfuture : vectorMatch p t (s + e)) :
     (preprocess p).ret.2[0] ≤ e := by
   rcases hcurrent with ⟨hs, hcurrentMatch⟩
-  rcases hfuture with ⟨hfutureBound, hfutureMatch⟩
   apply (preprocess_fullMatch p hm).2.2.2 e he
   intro j hej
-  have hindex : s + e + (j.val - e) = s + j.val := by omega
-  have h : p[j.val - e] = t[s + j.val] := by
-    simpa only [hindex] using hfutureMatch ⟨j.val - e, by omega⟩
-  exact h.trans (hcurrentMatch j).symm
+  exact (vectorMatch_shift_getElem hfuture j.val hej j.isLt).trans (hcurrentMatch j).symm
 
 private theorem mismatch_shift_le {σ m n : Nat} (p : Vector (Fin σ) m)
     (t : Vector (Fin σ) n) (s e : Nat) (hs : s + m ≤ n) (he : 0 < e)
@@ -349,9 +342,7 @@ private theorem search_mem {σ m n : Nat} (p : Vector (Fin σ) m)
         · by_cases hks : k = s
           · exact Or.inl (Or.inl hks)
           · have he : 0 < k - s := by omega
-            have hindex : s + (k - s) = k := by omega
-            have hfuture : vectorMatch p t (s + (k - s)) := by
-              simpa only [hindex] using hmatch
+            have hfuture : vectorMatch p t (s + (k - s)) := by rwa [Nat.add_sub_of_le hk]
             have hd := full_shift_le p t s (k - s) hm he hcurrent hfuture
             exact Or.inr ⟨by omega, hmatch⟩
     | some i =>
@@ -376,9 +367,7 @@ private theorem search_mem {σ m n : Nat} (p : Vector (Fin σ) m)
             subst k
             exact hneq (hmatch.choose_spec i)
           have he : 0 < k - s := by omega
-          have hindex : s + (k - s) = k := by omega
-          have hfuture : vectorMatch p t (s + (k - s)) := by
-            simpa only [hindex] using hmatch
+          have hfuture : vectorMatch p t (s + (k - s)) := by rwa [Nat.add_sub_of_le hk]
           have hd := mismatch_shift_le p t s (k - s) hs he i hneq hsuffix' hfuture
           exact Or.inr ⟨by omega, hmatch⟩
   · dsimp only
@@ -496,6 +485,26 @@ search events are charged. -/
   have hm : pattern.length ≠ 0 := by omega
   apply TimeM.ext <;> simp [boyerMooreMatches, matchWithCounts, hm, h]
 
+/-- If the pattern is nonempty and the text is at least as long, then there are vectors `p` and
+`t` with `p.toList = pattern` and `t.toList = text`, and a proof that every good-suffix shift of
+`p` is positive, such that the Boyer–Moore matcher returns the reverse of the offsets recorded by
+`search` with the tables of `p`, from alignment `0` and an empty accumulator. Its cost is the sum
+of the pattern length, the text length, the preprocessing cost, the search cost and the `outputs`
+counter of the search result. -/
+private theorem boyerMooreMatches_eq_search {σ : Nat} (pattern text : List (Fin σ))
+    (hm : pattern.length ≠ 0) (hn : ¬text.length < pattern.length) :
+    ∃ (p : Vector (Fin σ) pattern.length) (t : Vector (Fin σ) text.length),
+      p.toList = pattern ∧ t.toList = text ∧
+      ∃ hgs : ∀ i : Fin pattern.length, 0 < (preprocess p).ret.2[i.val],
+        let scanned := search p t (by omega) (preprocess p).ret.1 (preprocess p).ret.2 hgs 0 []
+        boyerMooreMatches pattern text = ⟨scanned.ret.reverseMatches.reverse,
+          pattern.length + text.length +
+            ((preprocess p).time + (scanned.time + scanned.ret.outputs))⟩ := by
+  refine ⟨pattern.toArray.toVector.cast (by simp), text.toArray.toVector.cast (by simp),
+    by simp, by simp, fun i => (preprocess_goodSuffix _ i).1, ?_⟩
+  simp only [boyerMooreMatches, matchWithCounts, hm, hn, ↓reduceDIte]
+  rfl
+
 /-- **Boyer–Moore returns exactly the occurrences.** For all words $p$ and $t$ over the alphabet
 $\{0, \dots, \sigma - 1\}$ and every natural number $k$, the offset $k$ belongs to the list
 returned by the Boyer–Moore matcher with pattern $p$ and text $t$ if and only if $p$ occurs in
@@ -517,16 +526,12 @@ public theorem mem_boyerMooreMatches_iff {σ : Nat} (pattern text : List (Fin σ
       have hlength := hprefix.length_le
       simp only [List.length_drop] at hlength
       omega
-    · let p : Vector (Fin σ) pattern.length :=
-        pattern.toArray.toVector.cast (by simp)
-      let t : Vector (Fin σ) text.length := text.toArray.toVector.cast (by simp)
+    · obtain ⟨p, t, hp, ht, _, heq⟩ := boyerMooreMatches_eq_search pattern text hm hn
       have hmem := search_mem p t (by omega) 0 [] offset
       dsimp only at hmem
-      simp only [boyerMooreMatches, matchWithCounts, hm, hn, ↓reduceDIte,
-        ret_map, ret_bind, ret_pure]
-      rw [List.mem_reverse]
+      rw [heq, List.mem_reverse]
       have hcanonical : vectorMatch p t offset ↔ StringMatching.MatchAt pattern text offset := by
-        simpa [p, t] using vectorMatch_iff p t offset
+        rw [vectorMatch_iff, hp, ht]
       simp only [List.not_mem_nil, Nat.zero_le, true_and, false_or] at hmem
       exact hmem.trans hcanonical
 
@@ -542,16 +547,10 @@ public theorem boyerMooreMatches_pairwise {σ : Nat} (pattern text : List (Fin �
     simpa only [boyerMooreMatches_nil_pattern] using List.pairwise_lt_range
   · by_cases hn : text.length < pattern.length
     · simp [boyerMooreMatches_of_length_lt pattern text hn]
-    · let p : Vector (Fin σ) pattern.length :=
-        pattern.toArray.toVector.cast (by simp)
-      let t : Vector (Fin σ) text.length := text.toArray.toVector.cast (by simp)
-      let prepared := preprocess p
-      have hgs : ∀ i : Fin pattern.length, 0 < prepared.ret.2[i.val] :=
-        fun i => (preprocess_goodSuffix p i).1
-      have horder := search_pairwise p t (by omega) prepared.ret.1 prepared.ret.2
+    · obtain ⟨p, t, -, -, hgs, heq⟩ := boyerMooreMatches_eq_search pattern text hm hn
+      have horder := search_pairwise p t (by omega) (preprocess p).ret.1 (preprocess p).ret.2
         hgs 0 [] (by simp) (by simp)
-      simp only [boyerMooreMatches, matchWithCounts, hm, hn, ↓reduceDIte,
-        ret_map, ret_bind, ret_pure]
+      rw [heq]
       exact List.Pairwise.reverse horder
 
 /-- **Boyer–Moore agrees with the naive matcher.** For all words $p$ and $t$ over the alphabet
@@ -585,12 +584,8 @@ public theorem boyerMooreMatches_time_le {σ : Nat} (pattern text : List (Fin σ
     simp
   · by_cases hn : text.length < pattern.length
     · simp [hm, hn]
-    · let p : Vector (Fin σ) pattern.length :=
-        pattern.toArray.toVector.cast (by simp)
-      let t : Vector (Fin σ) text.length := text.toArray.toVector.cast (by simp)
+    · obtain ⟨p, t, -, -, hgs, heq⟩ := boyerMooreMatches_eq_search pattern text hm hn
       let prepared := preprocess p
-      have hgs : ∀ i : Fin pattern.length, 0 < prepared.ret.2[i.val] :=
-        fun i => (preprocess_goodSuffix p i).1
       let scanned := search p t (by omega) prepared.ret.1 prepared.ret.2 hgs 0 []
       have hcost := search_cost p t (by omega) prepared.ret.1 prepared.ret.2 hgs 0 []
       dsimp only at hcost
@@ -602,11 +597,8 @@ public theorem boyerMooreMatches_time_le {σ : Nat} (pattern text : List (Fin σ
         apply Nat.mul_le_mul_left
         have := hcost.2.1
         omega
-      simp only [boyerMooreMatches, matchWithCounts, hm, hn, ↓reduceDIte, ↓reduceIte,
-        time_map, time_bind, time_tick, time_pure]
-      change pattern.length + text.length + (prepared.time + (scanned.time +
-        (scanned.ret.outputs + 0))) ≤ σ + text.length + 11 * pattern.length - 6 +
-          (pattern.length + 4) * (text.length - pattern.length + 1)
+      rw [heq]
+      simp only [hm, hn, ↓reduceIte]
       dsimp only [scanned, prepared] at hproduct hcost ⊢
       have hremaining : text.length + 1 - (0 + pattern.length) =
           text.length - pattern.length + 1 := by omega

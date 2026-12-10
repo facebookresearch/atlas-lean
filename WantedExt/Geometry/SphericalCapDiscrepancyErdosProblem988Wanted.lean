@@ -17,8 +17,7 @@ the appropriately normalised measure of `C`. Is it true that `min_{|P| = n} D(P)
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import MathlibExt.Geometry.SphericalCap
 
 @[expose] public section
 
@@ -37,20 +36,6 @@ formal-conjectures has no statement of this problem.
 -/
 
 open MeasureTheory
-
-/-- The unit sphere `S²` of `ℝ³`. -/
-abbrev UnitSphere : Type := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
-
-/-- The (closed) spherical cap of `S²` with pole `v ∈ S²` and height parameter `t`: the points `x`
-of the sphere with `⟪x, v⟫ ≥ t`. -/
-def sphericalCap (v : UnitSphere) (t : ℝ) : Set UnitSphere :=
-  {x | t ≤ inner ℝ (x : EuclideanSpace ℝ (Fin 3)) (v : EuclideanSpace ℝ (Fin 3))}
-
-/-- The normalized surface measure of a set of `S²` (the whole sphere has measure `1`): Mathlib's
-measure `volume.toSphere` on the unit sphere, divided by its total mass. -/
-noncomputable def normalizedArea (s : Set UnitSphere) : ℝ :=
-  ((volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere s /
-    (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere Set.univ).toReal
 
 /-- Erdős Problem 988: `min_{|P| = n} D(P) → ∞`, where `D(P)` is the largest value of
 `| |C ∩ P| - α_C |P| |` over spherical caps `C` (`α_C` the normalized area of `C`): for every

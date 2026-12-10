@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/BoundedRepresentationPartitionErdosProblem328.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "adcc3c0ca5f06aa3f8f5026ec3be1fa7185bd9cdd9cb52748011142c2f39f7f2", "rationale": "Moved `sumRepCount`, `boundedRepresentationPartition` from WantedExt/NumberTheory/BoundedRepresentationPartitionErdosProblem328Wanted.lean when `boundedRepresentationPartition_refuted` was proved, preserving their names, definitions and statements."}
-  ]
-}

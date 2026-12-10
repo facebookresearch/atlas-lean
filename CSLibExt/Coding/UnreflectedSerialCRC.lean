@@ -147,6 +147,13 @@ private theorem toPolynomial_inputBit (r : ℕ) (hr : 0 < r) (b : Bool) :
   | false => exact BitVec.toPolynomial_zero r
   | true => exact BitVec.toPolynomial_one hr
 
+/-- If the register and taps words both have width `r`, the register polynomial is its own
+remainder modulo the monic modulus of the taps word. -/
+private theorem toPolynomial_modByMonic_self (r : ℕ) (taps v : BitVec r) :
+    v.toPolynomial %ₘ taps.monicModulus = v.toPolynomial := by
+  rw [Polynomial.modByMonic_eq_self_iff (BitVec.monicModulus_monic taps), degree_monicModulus]
+  exact BitVec.degree_toPolynomial_lt v
+
 /-- Bridge: one executable step is one long-division step,
 `s ↦ (s * X + b) %ₘ (X ^ r + taps)`. -/
 theorem toPolynomial_stepRegister (r : ℕ) (taps w : BitVec r) (b : Bool) :
@@ -171,11 +178,6 @@ theorem toPolynomial_stepRegister (r : ℕ) (taps w : BitVec r) (b : Bool) :
       unfold stepRegister
       rw [BitVec.toPolynomial_xor, toPolynomial_mulXMod, toPolynomial_inputBit _ hr]
       cases hmsb : w.getMsbD 0 <;> simp [hmsb] <;> ring
-    have hdeg : (stepRegister (r + 1) taps w b).toPolynomial.degree <
-        taps.monicModulus.degree := by
-      rw [degree_monicModulus]
-      exact BitVec.degree_toPolynomial_lt _
-    have hself := (Polynomial.modByMonic_eq_self_iff hmod).mpr hdeg
     have hdvd : taps.monicModulus ∣ (stepRegister (r + 1) taps w b).toPolynomial -
         (w.toPolynomial * Polynomial.X + bitPoly b) := by
       have hring : (stepRegister (r + 1) taps w b).toPolynomial -
@@ -187,7 +189,7 @@ theorem toPolynomial_stepRegister (r : ℕ) (taps w : BitVec r) (b : Bool) :
       · simp [hmsb, dvd_zero]
       · simp [hmsb, dvd_refl]
     have heq := Polynomial.modByMonic_eq_of_dvd_sub hmod hdvd
-    rw [hself] at heq
+    rw [toPolynomial_modByMonic_self] at heq
     exact heq
 
 private theorem toPolynomial_runState_from (r : ℕ) (taps : BitVec r) (q : BitVec r)
@@ -196,15 +198,10 @@ private theorem toPolynomial_runState_from (r : ℕ) (taps : BitVec r) (q : BitV
       (q.toPolynomial * Polynomial.X ^ bits.length + messagePoly bits) %ₘ taps.monicModulus := by
   induction bits generalizing q with
   | nil =>
-    have hmod := BitVec.monicModulus_monic taps
-    have hdeg : q.toPolynomial.degree < taps.monicModulus.degree := by
-      rw [degree_monicModulus]
-      exact BitVec.degree_toPolynomial_lt _
-    have hself := (Polynomial.modByMonic_eq_self_iff hmod).mpr hdeg
     have hnil : (serialLFSR r taps).runState q [] = q := rfl
     have hexp : ([] : List Bool).length = 0 := rfl
     rw [hnil, hexp, messagePoly_nil]
-    simp [hself]
+    simp [toPolynomial_modByMonic_self]
   | cons b bits ih =>
     have hmod := BitVec.monicModulus_monic taps
     rw [Cslib.Automata.MealyMachine.runState_cons]

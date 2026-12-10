@@ -20,6 +20,8 @@ namespace MathlibExt.GroupTheory.AutFnAutomaticQuestion73Wanted
 /-!
 # Question 7.3 — Is Aut(Fn) automatic for n > 3? (AMR-109-0302)
 
+UnsolvedMath record `AMR-109-0302`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
 Stable source identifiers:
 - Source list: Farb - Problems on Mapping Class Groups and Related Topics
 - Source item: Question 7.3, PDF page 339

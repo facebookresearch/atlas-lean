@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/ReducedComplexities.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "87a786e828ac30f6116c0aa1c07241944d42f3b00b8b27b3bcc57eedefc81242", "rationale": "Moved definitions and the alternation formula from WantedExt/Combinatorics/ReducedComplexitiesWanted.lean when the formula was proved, preserving their names, types and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ReducedComplexitiesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Give public characterizations of the even and odd paperfolding letters and the range of starting-position signatures counted by reduced abelian complexity. Also: State the binary-word hypothesis explicitly in the starting-position characterization docstring. Also: Characterize reduced factor complexity by the range of reduced words over starting positions, sharing the range argument with reduced abelian complexity."}
-  ]
-}

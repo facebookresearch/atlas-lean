@@ -65,9 +65,6 @@ commit 6191bf1ba03d204784385ef5be2472be88035b93). Archived defects fixed:
 * the duplicated integrality proof, the public helper `h_vanishes`, three
   `maxHeartbeats 800000` options and the root-namespace helpers are gone, and Cauchy's theorem
   also covers cycles.
-
-The archived formalization and its original license/provenance remain in `v1/` (the original
-license text is `v1/LICENSE`).
 -/
 
 set_option autoImplicit false
@@ -311,7 +308,8 @@ public theorem exists_differentiable_of_isHomologousToZero (hΩ : IsOpen Ω)
     rw [curveIntegral_dslope_of_notMem hγ (hf.continuousOn.mono hγΩ.1) hz, hn, mul_zero, zero_mul,
       sub_zero]
 
-/-- **Claim 3 in the proof of Cauchy's integral formula: `h ≡ 0`, so the formula holds.** Let `f`
+/-- **Claim 3 in the proof of Cauchy's integral formula: $h \equiv 0$, so the formula holds.**
+Let `f`
 be holomorphic on an open set `Ω`, let `γ` be a closed piecewise `C¹` path homologous to zero in
 `Ω`, and let `g(z, ζ) = dslope f z ζ`. The function `h` of Claim 2 vanishes on both parts of its
 domain `ℂ = Ω ∪ Ω'`:

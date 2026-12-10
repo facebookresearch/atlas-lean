@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ErdosProblem358IntervalSumsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "032ff8e3f1280265f74301d1250a0a0d76d7cf12079d8d5114b70015a1757c5f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "b726f0bc7ca0ef50941886000f3273e83394e2b9b0811660d165cbc3b7db5f73"}
-  ]
-}

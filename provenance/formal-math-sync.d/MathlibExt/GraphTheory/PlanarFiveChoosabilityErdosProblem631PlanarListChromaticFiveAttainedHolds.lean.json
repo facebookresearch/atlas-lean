@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GraphTheory/PlanarFiveChoosabilityErdosProblem631PlanarListChromaticFiveAttainedHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "04dc4cfd78d98ca3a0927c1f845f0df13ff3545d9d968c846d72164773958a7d", "rationale": "Moved `planarListChromaticFiveAttained` from WantedExt/GraphTheory/PlanarFiveChoosabilityErdosProblem631Wanted.lean when `planarListChromaticFiveAttained_holds` was proved, preserving their names, definitions and statements. Also: the docstrings attribute the proved status of Erdős Problem 631 to the erdosproblems database at a pinned data/problems.yaml commit, give the volume of Voigt's article, and open the theorem docstrings with their statements. No statement changes."}
-  ]
-}

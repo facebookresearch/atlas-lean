@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/DataStructures/BinaryCounter.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b38aa975c199ebf62d2b384427003c4d782355827c34ae8ae6debe4666b3e86e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #961). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e4dc5873ca88729e574a9d9ccf87418c013f82920e47533ee8afc65512c045c3"}
-  ]
-}

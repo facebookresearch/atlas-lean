@@ -25,14 +25,19 @@ most `sin² θ = m / N`. The iteration count is at most the usual
 
 namespace Cslib.Grover
 
+/-- If the set `marked` of a finite type `α` is nonempty, then both `marked.card` and
+`Fintype.card α` are positive as real numbers. -/
+private theorem card_pos_real_of_nonempty {α : Type*} [Fintype α]
+    (marked : Finset α) (hMarked : marked.Nonempty) :
+    0 < (marked.card : ℝ) ∧ 0 < (Fintype.card α : ℝ) := by
+  have hmNat : 0 < marked.card := Finset.card_pos.mpr hMarked
+  exact ⟨by exact_mod_cast hmNat,
+    by exact_mod_cast lt_of_lt_of_le hmNat marked.card_le_univ⟩
+
 theorem groverAngle_pos {α : Type*} [Fintype α]
     (marked : Finset α) (hMarked : marked.Nonempty) :
     0 < groverAngle marked := by
-  have hmpos : 0 < (marked.card : ℝ) := by
-    exact_mod_cast (Finset.card_pos.mpr hMarked)
-  have hcard : marked.card ≤ Fintype.card α := marked.card_le_univ
-  have hnpos : 0 < (Fintype.card α : ℝ) := by
-    exact_mod_cast lt_of_lt_of_le (Finset.card_pos.mpr hMarked) hcard
+  obtain ⟨hmpos, hnpos⟩ := card_pos_real_of_nonempty marked hMarked
   rw [groverAngle, Real.arcsin_pos]
   exact Real.sqrt_pos.2 (div_pos hmpos hnpos)
 
@@ -46,9 +51,6 @@ theorem sin_sq_groverAngle {α : Type*} [Fintype α]
       (marked.card : ℝ) / Fintype.card α := by
   have hm : 0 ≤ (marked.card : ℝ) := by positivity
   have hn : 0 ≤ (Fintype.card α : ℝ) := by positivity
-  have hnpos : 0 < (Fintype.card α : ℝ) := by
-    have hcard : marked.card ≤ Fintype.card α := marked.card_le_univ
-    exact_mod_cast lt_of_lt_of_le (Finset.card_pos.mpr hMarked) hcard
   rw [sin_groverAngle marked hMarked, div_pow, Real.sq_sqrt hm,
     Real.sq_sqrt hn]
 
@@ -93,12 +95,8 @@ theorem floorIterations_le_sqrt_ratio {α : Type*} [Fintype α]
       Real.pi / 4 *
         Real.sqrt ((Fintype.card α : ℝ) / marked.card) := by
   have hθpos := groverAngle_pos marked hMarked
+  obtain ⟨hmpos, hnpos⟩ := card_pos_real_of_nonempty marked hMarked
   have hsinpos : 0 < Real.sin (groverAngle marked) := by
-    have hmpos : 0 < (marked.card : ℝ) := by
-      exact_mod_cast (Finset.card_pos.mpr hMarked)
-    have hcard : marked.card ≤ Fintype.card α := marked.card_le_univ
-    have hnpos : 0 < (Fintype.card α : ℝ) := by
-      exact_mod_cast lt_of_lt_of_le (Finset.card_pos.mpr hMarked) hcard
     rw [sin_groverAngle marked hMarked]
     exact div_pos (Real.sqrt_pos.2 hmpos) (Real.sqrt_pos.2 hnpos)
   have hsinle : Real.sin (groverAngle marked) ≤ groverAngle marked :=
@@ -118,15 +116,6 @@ theorem floorIterations_le_sqrt_ratio {α : Type*} [Fintype α]
     _ ≤ Real.pi / (4 * Real.sin (groverAngle marked)) := hratio
     _ = Real.pi / 4 *
         Real.sqrt ((Fintype.card α : ℝ) / marked.card) := by
-      have hmpos : 0 < (marked.card : ℝ) := by
-        exact_mod_cast (Finset.card_pos.mpr hMarked)
-      have hcard : marked.card ≤ Fintype.card α := marked.card_le_univ
-      have hnpos : 0 < (Fintype.card α : ℝ) := by
-        exact_mod_cast lt_of_lt_of_le (Finset.card_pos.mpr hMarked) hcard
-      have hsm0 : Real.sqrt (marked.card : ℝ) ≠ 0 :=
-        (Real.sqrt_pos.2 hmpos).ne'
-      have hsn0 : Real.sqrt (Fintype.card α : ℝ) ≠ 0 :=
-        (Real.sqrt_pos.2 hnpos).ne'
       rw [sin_groverAngle marked hMarked, Real.sqrt_div hnpos.le]
       field_simp
 
@@ -139,20 +128,13 @@ theorem one_step_success_of_four_mul_card_eq {α : Type*} [Fintype α]
     (hquarter : 4 * marked.card = Fintype.card α) :
     markedProbability marked
         (groverIterate marked 1 (uniformAmplitude α)) = 1 := by
-  have hmpos : 0 < (marked.card : ℝ) := by
-    exact_mod_cast (Finset.card_pos.mpr hMarked)
-  have hnpos : 0 < (Fintype.card α : ℝ) := by
-    have hmNat : 0 < marked.card := Finset.card_pos.mpr hMarked
-    have hnNat : 0 < Fintype.card α := by omega
-    exact_mod_cast hnNat
+  obtain ⟨hmpos, hnpos⟩ := card_pos_real_of_nonempty marked hMarked
   have hcard :
       (Fintype.card α : ℝ) = (marked.card : ℝ) + (markedᶜ.card : ℝ) := by
     exact_mod_cast (Finset.card_add_card_compl marked).symm
   have hquarterReal :
       (4 : ℝ) * marked.card = Fintype.card α := by
     exact_mod_cast hquarter
-  have hsqrtn0 : Real.sqrt (Fintype.card α : ℝ) ≠ 0 :=
-    (Real.sqrt_pos.2 hnpos).ne'
   simp only [groverIterate, Function.iterate_one]
   rw [uniformAmplitude_eq_symmetricAmplitude marked,
     markedProbability_groverStep_symmetricAmplitude]

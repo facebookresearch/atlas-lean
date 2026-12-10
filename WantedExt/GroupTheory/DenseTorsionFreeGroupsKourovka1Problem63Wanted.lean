@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.DenseTorsionFreeGroupsKourovka1Problem63Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.63 (P. G.
-Kontorovich). UnsolvedMath record UM-00700054 (`KOU-1.63`), dataset ulamai/UnsolvedMath v1.8.0.
+Kontorovich). UnsolvedMath record UM-00700054 (`KOU-1.63`), dataset ulamai/UnsolvedMath v1.8.0, CC
+BY 4.0.
 
 A subgroup `H` is isolated if `xⁿ ∈ H` with `n ≥ 1` implies `x ∈ H`; dense means the only isolated
 subgroups are `1` and `G`. Locally cyclic means every finitely generated subgroup is cyclic, and

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/SpecialFunctions/Trigonometric/CosinePowerAreaRecurrence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "61be1cccf9003b6a2ba93ea5e144f9cab5334ac93bf57f47b6b57dde63596332", "rationale": "Prove the limiting cosine-power area recurrence (Dombrowski and Dresden, Theorem 3), preserving its full name, statement and docstring. Move the exposed cosPowArea definition unchanged so the proved theorem can use it, and re-export both declarations from the legacy WantedExt module. The original upstream file and digest remain recorded there. Also: Prove the odd cosine-power area limit (Theorem 1) and move it into this module, preserving its full name, statement and docstring and re-exporting it from the same legacy module."}
-  ]
-}

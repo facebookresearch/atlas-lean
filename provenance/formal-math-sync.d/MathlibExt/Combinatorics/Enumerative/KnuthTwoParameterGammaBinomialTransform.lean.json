@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/KnuthTwoParameterGammaBinomialTransform.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74ff4f3ece02877d646ac259bb17fd5442eb0aa90f1a83c4a058f5ce2532f0a4", "rationale": "Move the exact statement and docstring of Adegoke’s Theorem 10 from KnuthOldSumWanted, and prove it using the mixed half-angle integral. Also: Use the public integrability lemma from the mixed half-angle integral module."}
-  ]
-}

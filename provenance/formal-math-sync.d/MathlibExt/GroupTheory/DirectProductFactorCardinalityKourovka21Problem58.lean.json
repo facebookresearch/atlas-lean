@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/DirectProductFactorCardinalityKourovka21Problem58.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "250dde1baabd3120f32641ae6347f02425224b34a4a52b8e8a0c18a0571700db", "rationale": "Moved from WantedExt/GroupTheory/DirectProductFactorCardinalityKourovka21Problem58Wanted.lean (retired row) when its theorem_wanted existsInfiniteGroupStableFactors_refuted was proved: same declaration names, statements and docstrings for IsDirectProduct, existsInfiniteGroupStableFactors and existsInfiniteGroupStableFactors_refuted, narrower Mathlib imports instead of Batteries.Util.ProofWanted, a module docstring with the proof outline, and the proof Also: Give the docstring of existsInfiniteGroupStableFactors_refuted a neutral bold title naming the statement. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

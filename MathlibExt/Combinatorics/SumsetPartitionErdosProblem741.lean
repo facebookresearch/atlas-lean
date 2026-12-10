@@ -22,6 +22,9 @@ of order two for which no partition has two sumsets with bounded gaps.
 Sources: T. F. Bloom, Erdős Problems, Problem #741; B. Alexeev, M. Putterman, M. Sawhney,
 M. Sellke and G. Valiant, *Short proofs in combinatorics and number theory*,
 arXiv:2603.29961 (2026), Theorem 3.1.
+
+Source: T. F. Bloom, Erdős Problems, Problem #741, https://www.erdosproblems.com/741 (status SOLVED
+(LEAN)). UnsolvedMath record UM-00002288 (`EP-741`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

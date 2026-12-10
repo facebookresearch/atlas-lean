@@ -98,7 +98,7 @@ noncomputable def eventProb {α : Type*} [Fintype α] (p : PMF α) (E : α → P
 /-- A specified history through the current marker `t`, including that marker. -/
 def HasHistory (n : ℕ) (v : Formation) (t : Fin n)
     (h : Fin (t.val + 1) → GameteState v) (x : GametePath n v) : Prop :=
-  ∀ i, x (Fin.castLE (by omega : t.val + 1 ≤ n + 1) i) = h i
+  ∀ i, x (Fin.castLE (Nat.succ_le_succ t.isLt.le) i) = h i
 
 /-- The next-origin law depends only on the current origin and this interval's distance.
 The event identity also applies to histories of probability zero. -/

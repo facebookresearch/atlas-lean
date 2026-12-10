@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/KhinchinStrongUniformDistributionErdosProblem994Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "082bd5839026d03922466cc2a558c91021a21d7f2d2ebd0761301ae23fff04b5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: the docstring of the stated proposition has a status-free bold lead, the statement as the declaration states it, the sources quoted verbatim under \"Source claims:\", and a plain Source line.", "upstream_sha256": "ea9f3c3ebc40ac81872185430ff0f3ad5a757fa9717b04ac2819694793603ee0"}
-  ]
-}

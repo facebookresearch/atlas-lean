@@ -21,7 +21,9 @@ color, and positive coprime pairs in both other colors. Under rainbow-freeness, 
 assumption bounds non-dominant runs. Coprimality rules out two infinite progressions of the
 opposite color. A generator without such a progression turns shifted maximal runs into
 runs of its own color; a least-gap argument and the other coprime pair then force adjacent
-maximal runs, contradicting their maximality.
+maximal runs, contradicting their maximality. The argument never uses $k \ge 2$, so
+`exists_rainbow_powDiff_of_coprime_pairs'` states the criterion for every exponent $k$; the
+documented `exists_rainbow_powDiff_of_coprime_pairs` keeps the source's $k \ge 2$.
 Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
 Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 1.
 -/
@@ -142,7 +144,7 @@ private theorem not_both_progressions (k : ℕ) (c : ℕ → Fin 3)
   omega
 
 
-private theorem false_of_no_progression (k : ℕ) (hk : 2 ≤ k) (c : ℕ → Fin 3)
+private theorem false_of_no_progression (k : ℕ) (c : ℕ → Fin 3)
     (hrf : ∀ x y z : ℕ, 0 < x → 0 < y → 0 < z → x = y + z ^ k →
       ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z))
     (R B G : Fin 3) (hRB : R ≠ B) (hRG : R ≠ G) (hBG : B ≠ G)
@@ -174,7 +176,7 @@ private theorem false_of_no_progression (k : ℕ) (hk : 2 ≤ k) (c : ℕ → Fi
   let RunG (i : ℕ) := ∀ t < m, c (i + t) = G
   let Block (i : ℕ) := RunB i ∨ RunG i
   let a := j ^ k
-  have ha : 0 < a := lt_of_lt_of_le hj (Nat.le_self_pow (by omega : k ≠ 0) j)
+  have ha : 0 < a := Nat.pow_pos hj
   have hcolors (i : ℕ) (hblock : Block i) : c i = B ∨ c i = G := by
     rcases hblock with hB | hG
     · exact Or.inl (by simpa using hB 0 hm)
@@ -351,22 +353,9 @@ private theorem false_of_no_progression (k : ℕ) (hk : 2 ≤ k) (c : ℕ → Fi
 
 @[expose] public section
 
-/-- **Coprime pairs in both non-dominant colors force a rainbow solution of $x - y = z^k$.**
-Let $k \ge 2$ and $n_0 \ge 2$ be integers, and let $c$ be a coloring of the positive integers
-by three distinct colors $R$, $B$, $G$. For a color $e$ write $N_e(n)$ for the number of
-$x \in \{1, \dots, n\}$ with $c(x) = e$. Assume that for every real $M$ there are arbitrarily
-large $n$ with $N_e(n) - n / n_0 > M$ for all three colors $e$, that is,
-$\limsup_{n \to \infty} \bigl(\min_e N_e(n) - n / n_0\bigr) = \infty$. Assume also that $R$ is
-dominant: for all positive integers $i$ and all $\ell \ge 0$, if $c$ takes exactly two colors on
-$\{i, i + 1, \dots, i + \ell - 1\}$, then one of them is $R$. If there are coprime positive
-integers $i_1, i_2$ with $c(i_1) = c(i_2) = B$ and coprime positive integers $j_1, j_2$ with
-$c(j_1) = c(j_2) = G$, then there are positive integers $x, y, z$ with $x = y + z^k$ such that
-$c(x)$, $c(y)$, $c(z)$ are pairwise distinct.
-
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 1
-(`integers-2024-A105-thm-1`). -/
-public theorem exists_rainbow_powDiff_of_coprime_pairs (k : ℕ) (hk : 2 ≤ k)
+-- The criterion for every exponent `k`: the argument of Theorem 1 of Ansaldi, Cowley, Green,
+-- Kim and Rapp (INTEGERS 24 (2024), A105) never uses `2 ≤ k`.
+public theorem exists_rainbow_powDiff_of_coprime_pairs' (k : ℕ)
     (c : ℕ → Fin 3) (n₀ : ℕ) (hn₀ : 2 ≤ n₀)
     (hdens : ∀ M : ℝ, ∀ N₀ : ℕ, ∃ n : ℕ, N₀ ≤ n ∧ ∀ e : Fin 3,
       M < (((Finset.Icc 1 n).filter fun x => c x = e).card : ℝ) - n / n₀)
@@ -389,10 +378,38 @@ public theorem exists_rainbow_powDiff_of_coprime_pairs (k : ℕ) (hk : 2 ≤ k)
   have hnotboth := not_both_progressions k c hrf R B G hRB hRG hBG hdom L hbound
     j₁ j₂ hj₁ hj₂ hjCop hcj₁
   by_cases hA₁ : ∃ i : ℕ, 0 < i ∧ ∀ t : ℕ, c (i + t * j₁ ^ k) = B
-  · exact false_of_no_progression k hk c hrf R B G hRB hRG hBG hdom L hbound
+  · exact false_of_no_progression k c hrf R B G hRB hRG hBG hdom L hbound
       i₁ i₂ hi₁ hi₂ hiCop hci₁ hci₂ j₂ hj₂ hcj₂ (fun hA₂ => hnotboth ⟨hA₁, hA₂⟩)
-  · exact false_of_no_progression k hk c hrf R B G hRB hRG hBG hdom L hbound
+  · exact false_of_no_progression k c hrf R B G hRB hRG hBG hdom L hbound
       i₁ i₂ hi₁ hi₂ hiCop hci₁ hci₂ j₁ hj₁ hcj₁ hA₁
+
+/-- **Coprime pairs in both non-dominant colors force a rainbow solution of $x - y = z^k$.**
+Let $k \ge 2$ and $n_0 \ge 2$ be integers, and let $c$ be a coloring of the positive integers
+by three distinct colors $R$, $B$, $G$. For a color $e$ write $N_e(n)$ for the number of
+$x \in \{1, \dots, n\}$ with $c(x) = e$. Assume that for every real $M$ there are arbitrarily
+large $n$ with $N_e(n) - n / n_0 > M$ for all three colors $e$, that is,
+$\limsup_{n \to \infty} \bigl(\min_e N_e(n) - n / n_0\bigr) = \infty$. Assume also that $R$ is
+dominant: for all positive integers $i$ and all $\ell \ge 0$, if $c$ takes exactly two colors on
+$\{i, i + 1, \dots, i + \ell - 1\}$, then one of them is $R$. If there are coprime positive
+integers $i_1, i_2$ with $c(i_1) = c(i_2) = B$ and coprime positive integers $j_1, j_2$ with
+$c(j_1) = c(j_2) = G$, then there are positive integers $x, y, z$ with $x = y + z^k$ such that
+$c(x)$, $c(y)$, $c(z)$ are pairwise distinct.
+
+Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
+Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 1
+(`integers-2024-A105-thm-1`). -/
+public theorem exists_rainbow_powDiff_of_coprime_pairs (k : ℕ) (_hk : 2 ≤ k)
+    (c : ℕ → Fin 3) (n₀ : ℕ) (hn₀ : 2 ≤ n₀)
+    (hdens : ∀ M : ℝ, ∀ N₀ : ℕ, ∃ n : ℕ, N₀ ≤ n ∧ ∀ e : Fin 3,
+      M < (((Finset.Icc 1 n).filter fun x => c x = e).card : ℝ) - n / n₀)
+    (R B G : Fin 3) (hRB : R ≠ B) (hRG : R ≠ G) (hBG : B ≠ G)
+    (hdom : ∀ i ℓ : ℕ, 0 < i → ((Finset.Ico i (i + ℓ)).image c).card = 2 →
+      R ∈ (Finset.Ico i (i + ℓ)).image c)
+    (hB : ∃ i₁ i₂ : ℕ, 0 < i₁ ∧ 0 < i₂ ∧ Nat.Coprime i₁ i₂ ∧ c i₁ = B ∧ c i₂ = B)
+    (hG : ∃ j₁ j₂ : ℕ, 0 < j₁ ∧ 0 < j₂ ∧ Nat.Coprime j₁ j₂ ∧ c j₁ = G ∧ c j₂ = G) :
+    ∃ x y z : ℕ, 0 < x ∧ 0 < y ∧ 0 < z ∧ x = y + z ^ k ∧
+      c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z :=
+  exists_rainbow_powDiff_of_coprime_pairs' k c n₀ hn₀ hdens R B G hRB hRG hBG hdom hB hG
 
 end
 

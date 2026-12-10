@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/NilpotentThreeConjugatesFittingKourovka17Problem40Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d7052eec4aa983a6df5aead678c343d0245914d0320cb289f2f17eed935577e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Re-export the shared Fitting subgroup definition from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3a8e4d2adc202c4565c7b7e2c85f60605fa1e9b492151bf177f8c9aa60b3389d"}
-  ]
-}

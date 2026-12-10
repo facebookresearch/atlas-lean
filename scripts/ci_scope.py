@@ -7,15 +7,15 @@
 .github/workflows/ci.yml and blueprint-pages.yml run it on pull requests only: merge groups, pushes,
 scheduled and manual runs run every check without asking. It prints one line per check it can skip:
 
-- `build=false` when every changed path is one that the build never reads: graph data (blueprint/,
-  the graph's data files in scripts/ and the card move ledger's fragments, the .jsonl files directly
-  in scripts/card-moves.d/), or documentation (Markdown outside blueprint/, scripts/ and .github/,
-  and the agent guidance in .agents/ and .claude/);
-- `tool_tests=false` when every changed path is graph data, documentation, a Lean source of the
-  nine libraries or provenance/: the tool tests of scripts/test_scripts.sh read only scripts,
-  workflows and the pins;
-- `site_tests=false` when every changed path is documentation, a Lean source of the nine libraries
-  or provenance/, and none of the files in SITE_TEST_READS: the site-script tests of
+- `build=false` when every changed path is one that the build never reads: graph data (the wiki's
+  folder, blueprint/ or graph/, the graph's data files in scripts/ and the card move ledger's
+  fragments, the .jsonl files directly in scripts/card-moves.d/), or documentation (Markdown outside
+  the wiki's folder, scripts/ and .github/, and the agent guidance in .agents/ and .claude/);
+- `tool_tests=false` when every changed path is graph data, documentation or a Lean source of the
+  nine libraries: the tool tests of scripts/test_scripts.sh read only scripts, workflows and the
+  pins;
+- `site_tests=false` when every changed path is documentation or a Lean source of the nine
+  libraries, and none of the files in SITE_TEST_READS: the site-script tests of
   .github/workflows/blueprint-pages.yml read the graph's data, their own code and those files.
 
 Any other path, or no path at all, prints `true`. The workflow skips a check only on `false`, so a
@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import sys
 
-# The graph's data files outside blueprint/, which graph checks read and the Lean build does not.
+# The graph's data files outside the wiki's folder, which graph checks read and the Lean build does not.
 GRAPH_FILES = frozenset({
     "scripts/taxonomy.json",
     "scripts/wiki-sync.json",
@@ -46,8 +46,13 @@ def fragment(path: str) -> bool:
     return path.startswith(FRAGMENTS) and path.count("/") == 2 and path.endswith(".jsonl")
 
 
+# The wiki's folder, blueprint/ or, since the move, graph/, whose names scripts/graph/graph_folder.py holds (written
+# out here: this script imports only the standard library).
+WIKI_FOLDERS = ("blueprint/", "graph/")
+
+
 def graph(path: str) -> bool:
-    return path.startswith("blueprint/") or path in GRAPH_FILES or fragment(path)
+    return path.startswith(WIKI_FOLDERS) or path in GRAPH_FILES or fragment(path)
 
 
 LIBRARIES = ("MathlibExt", "MathlibExtTest", "CSLibExt", "CSLibExtTest", "PhyslibExt", "PhyslibExtTest",
@@ -59,21 +64,19 @@ def library_source(path: str) -> bool:
 
 
 # What the site-script tests read besides the graph's data and their own code, from traces of their
-# runs: scripts/test_blueprint_taxonomy.py indexes four Lean modules, and the importer's tests compare
-# its schemas with docs/mathgraph-import.md.
+# runs: scripts/graph/test_blueprint_taxonomy.py indexes four Lean modules.
 SITE_TEST_READS = frozenset({
     "MathlibExt/Probability/Causality/PotentialOutcomes.lean",
     "MathlibExt/Probability/ChineseRestaurant.lean",
     "MathlibExt/Combinatorics/SimpleGraph/TreeMetric.lean",
     "Domains/Biology/StatisticalGenetics/MendelianRandomization.lean",
-    "docs/mathgraph-import.md",
 })
 
 
 def documentation(path: str) -> bool:
     if path.startswith((".agents/", ".claude/")):
         return True
-    return path.endswith(".md") and not path.startswith(("blueprint/", "scripts/", ".github/"))
+    return path.endswith(".md") and not path.startswith((*WIKI_FOLDERS, "scripts/", ".github/"))
 
 
 def needs_build(paths: list[str]) -> bool:
@@ -81,13 +84,12 @@ def needs_build(paths: list[str]) -> bool:
 
 
 def needs_tool_tests(paths: list[str]) -> bool:
-    return not paths or not all(graph(path) or documentation(path) or library_source(path)
-                                or path.startswith("provenance/") for path in paths)
+    return not paths or not all(graph(path) or documentation(path) or library_source(path) for path in paths)
 
 
 def needs_site_tests(paths: list[str]) -> bool:
-    return not paths or not all((documentation(path) or library_source(path) or path.startswith("provenance/"))
-                                and path not in SITE_TEST_READS for path in paths)
+    return not paths or not all((documentation(path) or library_source(path)) and path not in SITE_TEST_READS
+                                for path in paths)
 
 
 def main(argv: list[str]) -> int:

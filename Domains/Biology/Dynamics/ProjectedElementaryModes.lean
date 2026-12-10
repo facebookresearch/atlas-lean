@@ -14,6 +14,7 @@ public import Mathlib.Data.Matrix.Mul
 import Mathlib.Data.Set.Card
 import Mathlib.Data.Set.Finite.Lemmas
 import Mathlib.Tactic.Ring
+import Batteries.Tactic.Alias
 
 /-!
 # Projected cone elementary modes
@@ -174,3 +175,23 @@ public theorem exists_elementaryMode_of_projected_extremeRay {m p q : ℕ}
   rw [← hbe, smul_smul, inv_mul_cancel₀ hb0, one_smul]
 
 end Domains.Biology.Dynamics.ProjectedElementaryModes
+
+namespace WantedExt.Biology.ProjectedElementaryModesWanted
+
+@[deprecated (since := "2026-12-10")]
+public alias fluxCone :=
+  Domains.Biology.Dynamics.ProjectedElementaryModes.fluxCone
+
+@[deprecated (since := "2026-12-10")]
+public alias projectedFluxCone :=
+  Domains.Biology.Dynamics.ProjectedElementaryModes.projectedFluxCone
+
+@[deprecated (since := "2026-12-10")]
+public alias IsElementaryMode :=
+  Domains.Biology.Dynamics.ProjectedElementaryModes.IsElementaryMode
+
+@[deprecated (since := "2026-12-10")]
+public alias exists_elementaryMode_of_projected_extremeRay :=
+  Domains.Biology.Dynamics.ProjectedElementaryModes.exists_elementaryMode_of_projected_extremeRay
+
+end WantedExt.Biology.ProjectedElementaryModesWanted

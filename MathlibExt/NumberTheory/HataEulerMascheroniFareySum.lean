@@ -52,28 +52,21 @@ private theorem right_den_pos {n a b c d : ℕ} (hn : 0 < n)
     (h : InReciprocal n (a, b, c, d)) : 0 < d :=
   (Nat.mul_pos hn (numerators_pos h).2.2).trans_le h.2.2
 
+/-- If `b * c = a * d + 1`, then `b ≤ k * a` and `k * c ≤ d` cannot both hold. -/
+private theorem not_le_le_of_det {a b c d k : ℕ} (hdet : b * c = a * d + 1)
+    (hl : b ≤ k * a) (hr : k * c ≤ d) : False := by
+  linarith [Nat.mul_le_mul_right c hl, Nat.mul_le_mul_left a hr]
+
 private theorem inner_bounds {n a b c d : ℕ} (h : InReciprocal n (a, b, c, d)) :
     n * a < b ∧ d < (n + 1) * c := by
   obtain ⟨hdet, hl, hr⟩ := h
-  constructor
-  · by_contra! hb
-    have h₁ := Nat.mul_le_mul_right c hb
-    have h₂ := Nat.mul_le_mul_left a hr
-    have hcomm : n * a * c = a * (n * c) := by ac_rfl
-    omega
-  · by_contra! hd
-    have h₁ := Nat.mul_le_mul_right c hl
-    have h₂ := Nat.mul_le_mul_left a hd
-    have hcomm : (n + 1) * a * c = a * ((n + 1) * c) := by ac_rfl
-    omega
+  exact ⟨Nat.lt_of_not_le fun hb => not_le_le_of_det (k := n) hdet hb hr,
+    Nat.lt_of_not_le fun hd => not_le_le_of_det (k := n + 1) hdet hl hd⟩
 
 -- A fraction with numerator 1 cannot lie strictly between positive Farey neighbors.
 private theorem not_straddling {a b c d k : ℕ} (ha : 0 < a) (hc : 0 < c)
     (hdet : b * c = a * d + 1) (hl : k * a < b) (hr : d < k * c) : False := by
-  have h₁ := Nat.mul_lt_mul_of_pos_right hl hc
-  have h₂ := Nat.mul_lt_mul_of_pos_left hr ha
-  have hcomm : k * a * c = a * (k * c) := by ac_rfl
-  omega
+  linarith [Nat.mul_lt_mul_of_pos_right hl hc, Nat.mul_lt_mul_of_pos_left hr ha]
 
 private def root {n : ℕ} : FareyNode n :=
   ⟨(1, n + 1, 1, n), by simp [InReciprocal]⟩

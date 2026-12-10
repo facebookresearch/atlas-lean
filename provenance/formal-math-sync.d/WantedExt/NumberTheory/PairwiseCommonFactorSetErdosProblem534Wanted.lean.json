@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/PairwiseCommonFactorSetErdosProblem534Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c62240db775b55dde4176f5ac2304bc402034c587ad40a1a067e0f9780691e0a", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Prove the upper bound and keep the original import path as a compatibility re-export.", "upstream_sha256": "84b7edeb8a5f0dbc457527d39dd7cefa5162e9bd29cd30c1684fb86c502db50e"}
-  ]
-}

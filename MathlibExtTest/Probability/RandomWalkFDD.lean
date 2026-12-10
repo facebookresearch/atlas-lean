@@ -11,6 +11,7 @@ module
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import MathlibExt.Probability.RandomWalkFDD
+import MathlibExt.Probability.Statistics.Slutsky
 
 set_option autoImplicit false
 
@@ -74,6 +75,16 @@ example (hR_meas : ∀ i, Measurable (R i)) (hR_mean : ∀ i, ∫ ω, R i ω ∂
     fin_cases j <;> rfl
   · funext ω j
     fin_cases j <;> rfl
+
+/-- Two independent coordinates under the product of two standard Gaussians converge jointly, in
+the `L²` product, to the product law. -/
+example : TendstoInDistribution (fun (_ : ℕ) (ω : ℝ × ℝ) ↦ WithLp.toLp 2 (ω.1, ω.2)) atTop id
+    (fun _ ↦ (gaussianReal 0 1).prod (gaussianReal 0 1))
+    (((gaussianReal 0 1).prod (gaussianReal 0 1)).map (WithLp.toLp 2)) :=
+  tendstoInDistribution_toLp_of_indepFun
+    ((tendstoInDistribution_const aemeasurable_id).comp_fst (gaussianReal 0 1))
+    ((tendstoInDistribution_const aemeasurable_id).comp_snd (gaussianReal 0 1))
+    fun _ ↦ indepFun_prod measurable_id measurable_id
 
 end RandomWalkFDDTest
 

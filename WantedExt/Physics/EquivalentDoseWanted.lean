@@ -12,7 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.MeasureTheory.VectorMeasure.Basic
-public import WantedExt.Physics.MeanAbsorbedDoseWanted
+public import MathlibExt.Physics.MeanAbsorbedDose
 
 /-! # Equivalent dose in a tissue -/
 

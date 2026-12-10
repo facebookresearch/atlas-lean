@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FiniteWidthMinimalConditionKourovka1Problem81Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5abd6a55ded196cbede5856782b8c86dd1c1c8f1cdd3bb6c387d147c843ea93b", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "986a8371f4e573eb37602c3b4eed29d7d24da406f12c71f6d6730c549e22b3d8"}
-  ]
-}

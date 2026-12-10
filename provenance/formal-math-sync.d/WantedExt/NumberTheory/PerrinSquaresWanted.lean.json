@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/PerrinSquaresWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb52c549d44028abefefbf3d28a14869a7b29df66b810824b3dee8985b001bf2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #986) Also: move the proved best-approximation theorem for convergents to MathlibExt and re-export it. Also: Move the proved `one_div_partialQuotient_bound_lt_abs_sub` to MathlibExt/NumberTheory/ContinuedFractions/BoundedPartialQuotients.lean and re-export it here. Also: Move the proved `perrin_zero_unique` to MathlibExt/NumberTheory/PerrinZeroUnique.lean and re-export it here. Also: Re-export the proved positive-index Perrin square classification from MathlibExt/NumberTheory/PerrinSquares.lean, with the original name, statement and docstring.", "upstream_sha256": "ec3b023283d29234f809104fb7cda8c4694dcfd528841ba52af22aed141d885b"}
-  ]
-}

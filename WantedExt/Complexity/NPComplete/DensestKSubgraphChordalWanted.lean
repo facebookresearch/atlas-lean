@@ -24,7 +24,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import WantedExt.Complexity.NPComplete.DensestKSubgraphWanted
+public import CSLibExt.Computability.Complexity.DensestKSubgraph
 
 @[expose] public section
 

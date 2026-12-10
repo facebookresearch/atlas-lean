@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SylowCharacterDegreePPartKourovka15Problem62Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3373daa438539662b0e0b1c425efa96df9e0b3fb574ac9565c87ae1f1208eb9a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e300eb2d4045f97ed3ae79301f269f201f578ce0d03e51fd89270e83b802ef0b"}
-  ]
-}
