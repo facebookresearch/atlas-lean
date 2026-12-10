@@ -11,11 +11,11 @@ $0 < g(\Phi) < 1$ for $\Phi > 0$ and $\Phi\,g(\Phi) \to 1$ as $\Phi \to \infty$,
 extends continuously to $\Phi = 0$ with value $1$; this is the rate-limited limit of $\eta$ as $\Phi \to 0^+$, not an evaluation of the
 defining ratio, which is $0/0$ at $k = 0$. This $\eta$ is the internal effectiveness factor, normalized at the surface concentration.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [First-order reaction and diffusion in a catalyst slab](first-order-reaction-diffusion-in-a-catalyst-slab.md)
-
-## Proof depends on
 
 ## Sources
 

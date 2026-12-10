@@ -1,12 +1,17 @@
 # Supercompact cardinal
 
-Let $\kappa$ be an uncountable cardinal. For a cardinal $\lambda \ge \kappa$, $\kappa$ is *$\lambda$-supercompact* if there is a [normal fine ultrafilter](normal-fine-ultrafilter.md) on $P_\kappa(\lambda)$. The cardinal $\kappa$ is *supercompact* if it is $\lambda$-supercompact for every cardinal $\lambda \ge \kappa$; equivalently, for every set $A$ with $|A| \ge \kappa$ there is a normal fine ultrafilter on the set of subsets of $A$ of size less than $\kappa$.
+An uncountable cardinal $\kappa$ is **supercompact** if, for every cardinal $\lambda\geq\kappa$, there is a normal fine ultrafilter on $P_\kappa(\lambda)$. Here $P_\kappa(\lambda)$ consists of the subsets of the initial ordinal of $\lambda$ of cardinality less than $\kappa$; fineness and normality use the conventions of the linked definition. This defines a property of $\kappa$, not an assertion that such a cardinal exists.
 
-Equivalently, $\kappa$ is $\lambda$-supercompact if and only if there is an elementary embedding $j : V \to M$ into a transitive class $M$ with critical point $\kappa$, $j(\kappa) > \lambda$ and ${}^\lambda M \subseteq M$; Schlicht takes this as the definition and proves the equivalence with the ultrafilter form, which, unlike the embedding form, is a first-order statement about $\kappa$ and $\lambda$. The existence of a supercompact cardinal is not provable in ZFC, if ZFC is consistent: a supercompact cardinal is measurable, hence inaccessible.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
-- [Normal fine ultrafilter on $P_\kappa(\lambda)$](normal-fine-ultrafilter.md)
+- [Normal fine ultrafilter](normal-fine-ultrafilter.md).
+- [Subsets of size less than the given cardinal](../../infinitary-combinatorics/clubs-stationary-sets-and-normal-ideals/subsets-of-lambda-of-size-less-than-kapp.md).
+
+Proof prerequisites:
+
+None: this is the ultrafilter definition.
 
 ## Sources
 

@@ -9,13 +9,11 @@ A checking judgment takes a type as input; a synthesis judgment returns a type. 
 
 Thus $\lambda x.x$ checks against $1\to1$ but does not synthesize a type on its own. Ascribing that arrow type lets the abstraction occur in function position.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Simple types](../simply-typed-lambda-calculus/ty.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

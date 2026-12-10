@@ -12,7 +12,7 @@ $$p(n\boldsymbol e_a; \theta) = \pi_a\Bigl(1 - \theta(1 - P_{aa})\sum_{l=1}^{n-1
 
 ## Depends on
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator.md)
 
 ## Expansion
 

@@ -4,9 +4,12 @@ Spin models on finite graphs: the Ising Hamiltonian, Gibbs distribution and part
 
 ## First calculations
 
-Start with a fixed-energy count, then let a reservoir set the temperature.
+At fixed energy, first specify the law on the shell and compute its size. In a heat bath, group the Boltzmann weights by energy before taking the mean.
 
+- [Microcanonical law on a finite energy shell](finite-microcanonical-shell-law.md)
+- [Computing the energy-shell counts of two-level sites](two-level-shell-counts.md)
 - [Multiplicity of a two-level energy shell](binomial-spin-shell.md)
+- [Canonical probabilities from an energy histogram](canonical-energy-histogram.md)
 - [Canonical energy of one Ising bond](one-bond-canonical-energy.md)
 
 ## Lattice models
@@ -34,3 +37,22 @@ Start with a fixed-energy count, then let a reservoir set the temperature.
   independent Gaussian couplings, the Sherrington–Kirkpatrick model.
 
 - [Exponential decay for the planar classical O(n) model](classical-on-planar-decay.md)
+- [Energy Shell](energy-shell.md)
+
+- [Energy-shell count](energy-shell-card.md)
+
+- [Initial counting array](init-counts.md)
+
+- [Number of excited sites](num-excited-sites.md)
+
+- [Ones-shell count](ones-shell-card.md)
+
+- [Predecessor index](pred-index.md)
+
+- [Full run](run-counts.md)
+
+- [One site update](step-counts.md)
+
+- [One descending sweep](sweep-descend.md)
+
+- [Total energy of `N` two-level sites](total-energy-sites.md)

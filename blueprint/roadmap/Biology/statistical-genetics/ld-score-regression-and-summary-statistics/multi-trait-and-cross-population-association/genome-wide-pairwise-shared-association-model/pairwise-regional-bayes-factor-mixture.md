@@ -18,6 +18,10 @@ The priors are fitted genome-wide (penalised, i.e. maximum a posteriori), and $\
 
 Blocks are independent, so the likelihood is a product over blocks of a five-component mixture whose component likelihoods, divided by the null likelihood, are the regional Bayes factors. Estimating the mixing weights across the whole genome replaces the fixed per-locus priors of single-locus colocalization by empirical-Bayes priors specific to each trait pair. $\hat\Pi_3$ depends on power, so it is the share of detectable shared loci, not a genetic correlation, and models 3 and 4 are hard to separate when the two causal variants are in strong linkage disequilibrium.
 
+## Related topics
+
+- [Pairwise regional Bayes-factor mixture](pairwise-regional-mixture.md)
+
 ## Sources
 
 - J. K. Pickrell et al., "Detection and interpretation of shared genetic influences on 42 human traits", Nat. Genet. 48 (2016), 709–717, section "Identification of genetic variants that influence pairs of traits" and Figure 1, <https://doi.org/10.1038/ng.3570>, PMCID PMC5207801.

@@ -499,6 +499,15 @@ private lemma dSepIn_disjoint {A X Y Z : Finset (Fin n)} (hX : X ⊆ A) (h : b.D
       rw [List.mem_singleton] at hv; exact hv ▸ hX hx,
       fun i hi => by simp at hi⟩
 
+/-- Prepending a sink: if `s ∈ A` has no child in `A` and `x0 ∈ A` with `x0 ∉ Z` is a parent of
+`s`, then an active walk `x0 :: t` stays active with `s` prepended. -/
+private lemma activeIn_cons_sink {A Z : Finset (Fin n)} {s x0 : Fin n} {t : List (Fin n)}
+    (hs : s ∈ A) (hch : ∀ j ∈ A, ¬b.Edge s j) (hxs : b.Edge x0 s) (hxZ : x0 ∉ Z) (hxA : x0 ∈ A)
+    (h : b.ActiveIn A Z (x0 :: t)) : b.ActiveIn A Z (s :: x0 :: t) := by
+  refine b.activeIn_cons h hs (Or.inr hxs) fun _ hb => ?_
+  rcases hb with ⟨h1, -, -⟩ | ⟨-, h2⟩
+  exacts [hch x0 hxA h1, hxZ h2]
+
 /-- The step of the global Markov property removing a sink `s ∈ X`. -/
 private lemma dSepIn_erase_of_mem {A X Y Z Ps : Finset (Fin n)} {s : Fin n} (hs : s ∈ A)
     (hch : ∀ j ∈ A, ¬b.Edge s j) (hsX : s ∈ X) (hPs : ∀ i ∈ Ps, b.Edge i s ∧ i ∉ Z)
@@ -516,11 +525,9 @@ private lemma dSepIn_erase_of_mem {A X Y Z Ps : Finset (Fin n)} {s : Fin n} (hs 
     subst hhead
     have hsp : s ∉ x0 :: rest := fun hm => by simpa using ha.2.1 s hm
     have hxA : x0 ∈ A := mem_of_mem_erase (ha.2.1 x0 (by simp))
-    refine h s hsX y hy (s :: x0 :: rest) ⟨List.nodup_cons.2 ⟨hsp, hnd⟩,
+    exact h s hsX y hy (s :: x0 :: rest) ⟨List.nodup_cons.2 ⟨hsp, hnd⟩,
       List.IsChain.cons_cons (Or.inr hxs) hch', rfl, by simpa using hlast⟩
-      (b.activeIn_cons ha' hs (Or.inr hxs) fun _ hb => ?_)
-    rcases hb with ⟨h1, -, -⟩ | ⟨-, h2⟩
-    exacts [hch x0 hxA h1, hxZ h2]
+      (b.activeIn_cons_sink hs hch hxs hxZ hxA ha')
 
 /-- The step of the global Markov property removing a sink `s ∈ Z`: one side absorbs all the
 parents of `s` outside `Z`. -/
@@ -557,9 +564,7 @@ private lemma dSepIn_erase_of_mem_cond {A X Y Z Ps : Finset (Fin n)} {s : Fin n}
       rw [hσ'] at hr hσr
       simp only [List.head?_cons, Option.some.injEq] at hr
       subst hr
-      refine b.activeIn_cons hσr hs (Or.inr hws) fun _ hb => ?_
-      rcases hb with ⟨h1, -, -⟩ | ⟨-, h2⟩
-      exacts [hch w' (hPsA hw) h1, hwZ h2]
+      exact b.activeIn_cons_sink hs hch hws hwZ (hPsA hw) hσr
   have h1' : b.ActiveIn A Z (σ ++ [s]) := by simpa using b.activeIn_reverse hrev
   have h2' : b.ActiveIn A Z (s :: π) := by
     cases π with
@@ -567,9 +572,7 @@ private lemma dSepIn_erase_of_mem_cond {A X Y Z Ps : Finset (Fin n)} {s : Fin n}
     | cons u' t =>
       simp only [List.head?_cons, Option.some.injEq] at hπh
       subst hπh
-      refine b.activeIn_cons hπA hs (Or.inr hus) fun _ hb => ?_
-      rcases hb with ⟨h1, -, -⟩ | ⟨-, h2⟩
-      exacts [hch u' (hPsA hu) h1, huZ h2]
+      exact b.activeIn_cons_sink hs hch hus huZ (hPsA hu) hπA
   have hW := b.activeIn_append h1' h2' fun u' w' hu' hw' hb => by
     rw [hσl, Option.some.injEq] at hu'
     rw [hπh, Option.some.injEq] at hw'
@@ -605,34 +608,46 @@ theorem ancProd_univ [Fintype α] : b.ancProd univ = b.joint := by
   simp only [mem_univ, ite_true]
   rfl
 
-/-- Removing from `B` a node `s` with no child in `B` does not change the marginals of `ancProd`
-on sets not containing `s`: the factor of `s` sums to one either way. -/
-private lemma marginal_ancProd_erase [Fintype α] {B : Finset (Fin n)}
-    {s : Fin n} (hch : ∀ j ∈ B, ¬b.Edge s j) {S : Finset (Fin n)} (hsS : s ∉ S)
-    (x' : Fin n → α) :
-    marginal (b.ancProd B) ↑S x' = marginal (b.ancProd (B.erase s)) ↑S x' := by
-  classical
-  simp only [marginal_coe]
-  rw [sum_filter, sum_filter, sum_split_at s, sum_split_at s]
-  refine sum_congr rfl fun y _ => ?_
+omit [Nonempty α] in
+/-- Splitting `ancProd B` at a node `s`. Let `α` be finite with decidable equality, let
+`e = (Equiv.funSplitAt s α).symm`, and let `s ∉ S` have no child in `B`. The restriction of
+`ancProd B (e (a, y))` to assignments agreeing with `x'` on `S` (zero on disagreement)
+equals the split-off factor of `s`
+times the restriction of the product over `j ≠ s` of the factors for `B.erase s`. The factor of
+`s` is the table weight `(cpt s (paVal s _)).weights a` if `s ∈ B` and the uniform weight
+`(card α)⁻¹` otherwise. Apart from the value `a`, the right side is evaluated at `e (a', y)` for
+an arbitrary `a'`. -/
+private lemma ancProd_split [Fintype α] [DecidableEq α] {B S : Finset (Fin n)} {s : Fin n}
+    (hch : ∀ j ∈ B, ¬b.Edge s j) (hsS : s ∉ S) (x' : Fin n → α) (y : {j // j ≠ s} → α)
+    (a a' : α) :
+    (if ∀ i ∈ S, (Equiv.funSplitAt s α).symm (a, y) i = x' i then
+        b.ancProd B ((Equiv.funSplitAt s α).symm (a, y)) else 0) =
+      (if s ∈ B then (b.cpt s (b.paVal s ((Equiv.funSplitAt s α).symm (a', y)))).weights a
+        else (Fintype.card α : ℝ)⁻¹) *
+      if ∀ i ∈ S, (Equiv.funSplitAt s α).symm (a', y) i = x' i then
+        ∏ j ∈ univ.erase s, (if j ∈ B.erase s then
+          (b.cpt j (b.paVal j ((Equiv.funSplitAt s α).symm (a', y)))).weights
+            ((Equiv.funSplitAt s α).symm (a', y) j)
+          else (Fintype.card α : ℝ)⁻¹)
+      else 0 := by
   set e := (Equiv.funSplitAt s α).symm with he
-  have hcond : ∀ a a', (∀ i ∈ S, e (a, y) i = x' i) ↔ (∀ i ∈ S, e (a', y) i = x' i) := by
-    intro a a'
-    refine forall₂_congr fun i hi => ?_
-    have hi' : i ≠ s := fun h => hsS (h ▸ hi)
-    rw [he, funSplitAt_symm_of_ne s a y hi', funSplitAt_symm_of_ne s a' y hi']
-  set c : ℝ := (Fintype.card α : ℝ)⁻¹
-  have hfac : ∀ (C : Finset (Fin n)) (a : α), b.ancProd C (e (a, y)) =
-      (if s ∈ C then (b.cpt s (b.paVal s (e (a, y)))).weights a else c) *
-        ∏ j ∈ univ.erase s,
-          (if j ∈ C then (b.cpt j (b.paVal j (e (a, y)))).weights (e (a, y) j) else c) := by
-    intro C a
-    rw [ancProd, ← mul_prod_erase univ _ (mem_univ s), he, funSplitAt_symm_self]
-  have hrest : ∀ a a', (∏ j ∈ univ.erase s,
-      (if j ∈ B then (b.cpt j (b.paVal j (e (a, y)))).weights (e (a, y) j) else c)) =
-      ∏ j ∈ univ.erase s,
-      (if j ∈ B.erase s then (b.cpt j (b.paVal j (e (a', y)))).weights (e (a', y) j) else c) := by
-    intro a a'
+  have hcond : (∀ i ∈ S, e (a, y) i = x' i) ↔ ∀ i ∈ S, e (a', y) i = x' i :=
+    forall₂_congr fun i hi => by
+      have hi' : i ≠ s := fun h => hsS (h ▸ hi)
+      rw [he, funSplitAt_symm_of_ne s a y hi', funSplitAt_symm_of_ne s a' y hi']
+  by_cases hc : ∀ i ∈ S, e (a', y) i = x' i
+  swap
+  · rw [ite_eq_right (mt hcond.1 hc), ite_eq_right hc, mul_zero]
+  have hpas : b.paVal s (e (a, y)) = b.paVal s (e (a', y)) := by
+    funext i
+    have hi : Fin.castLE s.2.le i ≠ s := fun h => by
+      have : (i : Fin s).val = s.val := by simpa using congrArg Fin.val h
+      exact absurd this (Nat.ne_of_lt i.1.2)
+    simp only [paVal, he, funSplitAt_symm_of_ne s _ y hi]
+  have hrest : ∏ j ∈ univ.erase s, (if j ∈ B then
+        (b.cpt j (b.paVal j (e (a, y)))).weights (e (a, y) j) else (Fintype.card α : ℝ)⁻¹) =
+      ∏ j ∈ univ.erase s, (if j ∈ B.erase s then
+        (b.cpt j (b.paVal j (e (a', y)))).weights (e (a', y) j) else (Fintype.card α : ℝ)⁻¹) := by
     refine prod_congr rfl fun j hj => ?_
     have hjs := ne_of_mem_erase hj
     simp only [mem_erase, hjs, ne_eq, not_false_eq_true, true_and]
@@ -648,36 +663,30 @@ private lemma marginal_ancProd_erase [Fintype α] {B : Finset (Fin n)}
         simp only [paVal, he, funSplitAt_symm_of_ne s _ y hi]
       rw [hpa, he, funSplitAt_symm_of_ne s a y hjs, funSplitAt_symm_of_ne s a' y hjs]
     · rfl
-  have hpas : ∀ a a', b.paVal s (e (a, y)) = b.paVal s (e (a', y)) := by
-    intro a a'
-    funext i
-    have hi : Fin.castLE s.2.le i ≠ s := fun h => by
-      have : (i : Fin s).val = s.val := by simpa using congrArg Fin.val h
-      exact absurd this (Nat.ne_of_lt i.1.2)
-    simp only [paVal, he, funSplitAt_symm_of_ne s _ y hi]
+  rw [ite_eq_left (hcond.2 hc), ite_eq_left hc, ancProd, ← mul_prod_erase univ _ (mem_univ s),
+    hrest, hpas, he, funSplitAt_symm_self]
+
+/-- Removing from `B` a node `s` with no child in `B` does not change the marginals of `ancProd`
+on sets not containing `s`: the factor of `s` sums to one either way. -/
+private lemma marginal_ancProd_erase [Fintype α] {B : Finset (Fin n)}
+    {s : Fin n} (hch : ∀ j ∈ B, ¬b.Edge s j) {S : Finset (Fin n)} (hsS : s ∉ S)
+    (x' : Fin n → α) :
+    marginal (b.ancProd B) ↑S x' = marginal (b.ancProd (B.erase s)) ↑S x' := by
+  classical
+  by_cases hsB : s ∈ B
+  swap
+  · rw [erase_eq_of_notMem hsB]
+  simp only [marginal_coe]
+  rw [sum_filter, sum_filter, sum_split_at s, sum_split_at s]
+  refine sum_congr rfl fun y _ => ?_
   obtain ⟨a₀⟩ := (inferInstance : Nonempty α)
-  by_cases hc : ∀ i ∈ S, e (a₀, y) i = x' i
-  · have hc' : ∀ a, ∀ i ∈ S, e (a, y) i = x' i := fun a => (hcond a a₀).2 hc
-    rw [sum_congr rfl fun a _ => ite_eq_left (hc' a), sum_congr rfl fun a _ => ite_eq_left (hc' a)]
-    simp_rw [hfac]
-    have hsB : s ∉ B.erase s := by simp
-    simp only [hsB, ite_false]
-    by_cases hsB' : s ∈ B
-    · simp only [hsB', ite_true]
-      have hrest' : ∀ a, (∏ j ∈ univ.erase s,
-          (if j ∈ B.erase s then (b.cpt j (b.paVal j (e (a, y)))).weights (e (a, y) j)
-            else c)) = ∏ j ∈ univ.erase s,
-          (if j ∈ B.erase s then (b.cpt j (b.paVal j (e (a₀, y)))).weights (e (a₀, y) j)
-            else c) := fun a => (hrest a₀ a).symm.trans (hrest a₀ a₀)
-      simp_rw [hrest _ a₀, hpas _ a₀]
-      rw [← sum_mul, (b.cpt s _).total_of_fintype, one_mul,
-        sum_congr rfl fun a _ => congrArg (c * ·) (hrest' a), sum_const, card_univ, nsmul_eq_mul,
-        ← mul_assoc, mul_inv_cancel₀ (by exact_mod_cast Fintype.card_ne_zero), one_mul]
-    · have hBe : B.erase s = B := erase_eq_of_notMem hsB'
-      simp only [hsB', ite_false, hBe]
-  · have hc' : ∀ a, ¬∀ i ∈ S, e (a, y) i = x' i := fun a h => hc ((hcond a a₀).1 h)
-    rw [sum_congr rfl fun a _ => ite_eq_right (hc' a),
-      sum_congr rfl fun a _ => ite_eq_right (hc' a)]
+  rw [sum_congr rfl fun a _ => b.ancProd_split hch hsS x' y a a₀,
+    sum_congr rfl fun a _ =>
+      b.ancProd_split (fun j hj => hch j (mem_of_mem_erase hj)) hsS x' y a a₀,
+    ← sum_mul, ← sum_mul, erase_idem]
+  simp only [hsB, ite_true, notMem_erase, ite_false]
+  rw [(b.cpt s _).total_of_fintype, sum_const, card_univ, nsmul_eq_mul,
+    mul_inv_cancel₀ (by exact_mod_cast Fintype.card_ne_zero)]
 
 /-- Fixing in addition the value of a node `s ∈ A` with no child in `A`, whose parents are in
 `S`, multiplies the marginal by the table of `s`. -/
@@ -690,72 +699,25 @@ private lemma marginal_ancProd_insert [Fintype α] {A : Finset (Fin n)}
   simp only [marginal_coe]
   rw [sum_filter, sum_filter, sum_split_at s, sum_split_at s, mul_sum]
   refine sum_congr rfl fun y _ => ?_
-  set e := (Equiv.funSplitAt s α).symm with he
-  have hcond : ∀ a a', (∀ i ∈ S, e (a, y) i = x' i) ↔ (∀ i ∈ S, e (a', y) i = x' i) := by
-    intro a a'
-    refine forall₂_congr fun i hi => ?_
-    have hi' : i ≠ s := fun h => hsS (h ▸ hi)
-    rw [he, funSplitAt_symm_of_ne s a y hi', funSplitAt_symm_of_ne s a' y hi']
-  set c : ℝ := (Fintype.card α : ℝ)⁻¹
-  have hfac : ∀ (C : Finset (Fin n)) (a : α), b.ancProd C (e (a, y)) =
-      (if s ∈ C then (b.cpt s (b.paVal s (e (a, y)))).weights a else c) *
-        ∏ j ∈ univ.erase s,
-          (if j ∈ C then (b.cpt j (b.paVal j (e (a, y)))).weights (e (a, y) j) else c) := by
-    intro C a
-    rw [ancProd, ← mul_prod_erase univ _ (mem_univ s), he, funSplitAt_symm_self]
-  have hrest : ∀ a a', (∏ j ∈ univ.erase s,
-      (if j ∈ A then (b.cpt j (b.paVal j (e (a, y)))).weights (e (a, y) j) else c)) =
-      ∏ j ∈ univ.erase s,
-      (if j ∈ A.erase s then (b.cpt j (b.paVal j (e (a', y)))).weights (e (a', y) j) else c) := by
-    intro a a'
-    refine prod_congr rfl fun j hj => ?_
-    have hjs := ne_of_mem_erase hj
-    simp only [mem_erase, hjs, ne_eq, not_false_eq_true, true_and]
-    split_ifs with hjB
-    · have hpa : b.paVal j (e (a, y)) = b.paVal j (e (a', y)) := by
-        funext i
-        have hi : Fin.castLE j.2.le i ≠ s := by
-          intro h
-          have hv : (i : Fin j).val = s.val := by simpa using congrArg Fin.val h
-          refine hch j hjB ⟨by rw [← hv]; exact i.1.2, ?_⟩
-          convert i.2 using 1
-          exact Fin.ext hv.symm
-        simp only [paVal, he, funSplitAt_symm_of_ne s _ y hi]
-      rw [hpa, he, funSplitAt_symm_of_ne s a y hjs, funSplitAt_symm_of_ne s a' y hjs]
-    · rfl
-  obtain ⟨a₀⟩ := (inferInstance : Nonempty α)
-  have hrest' : ∀ a, (∏ j ∈ univ.erase s,
-      (if j ∈ A.erase s then (b.cpt j (b.paVal j (e (a, y)))).weights (e (a, y) j)
-        else c)) = ∏ j ∈ univ.erase s,
-      (if j ∈ A.erase s then (b.cpt j (b.paVal j (e (a₀, y)))).weights (e (a₀, y) j)
-        else c) := fun a => (hrest a₀ a).symm.trans (hrest a₀ a₀)
-  by_cases hc : ∀ i ∈ S, e (a₀, y) i = x' i
-  · have hc' : ∀ a, ∀ i ∈ S, e (a, y) i = x' i := fun a => (hcond a a₀).2 hc
-    have hins : ∀ a, (∀ i ∈ insert s S, e (a, y) i = x' i) ↔ a = x' s := by
-      intro a
-      rw [forall_mem_insert, he, funSplitAt_symm_self]
-      exact ⟨fun h => h.1, fun h => ⟨h, hc' a⟩⟩
-    simp_rw [hins]
-    rw [sum_ite_eq' univ (x' s), ite_eq_left (mem_univ _)]
-    rw [sum_congr rfl fun a _ => ite_eq_left (hc' a)]
-    simp_rw [hfac]
-    have hsA : s ∉ A.erase s := by simp
-    simp only [hs, hsA, ite_true, ite_false]
-    have hpas : b.paVal s (e (x' s, y)) = b.paVal s x' := by
+  have hins : ∀ a, (∀ i ∈ insert s S, (Equiv.funSplitAt s α).symm (a, y) i = x' i) ↔
+      a = x' s ∧ ∀ i ∈ S, (Equiv.funSplitAt s α).symm (a, y) i = x' i := fun a => by
+    rw [forall_mem_insert, funSplitAt_symm_self]
+  simp_rw [hins, ite_and]
+  rw [sum_ite_eq' univ (x' s), ite_eq_left (mem_univ _),
+    b.ancProd_split hch hsS x' y (x' s) (x' s),
+    sum_congr rfl fun a _ =>
+      b.ancProd_split (fun j hj => hch j (mem_of_mem_erase hj)) hsS x' y a (x' s),
+    ← sum_mul, erase_idem]
+  simp only [hs, ite_true, notMem_erase, ite_false]
+  rw [sum_const, card_univ, nsmul_eq_mul,
+    mul_inv_cancel₀ (by exact_mod_cast Fintype.card_ne_zero), one_mul]
+  split_ifs with hc
+  · have hpas : b.paVal s ((Equiv.funSplitAt s α).symm (x' s, y)) = b.paVal s x' := by
       funext i
       have hi : Fin.castLE s.2.le i ∈ S := hpa _ ⟨by simp, by simp⟩
-      exact hc' (x' s) _ hi
-    rw [hpas, hrest (x' s) a₀,
-      sum_congr rfl fun a _ => congrArg (c * ·) (hrest' a), sum_const, card_univ, nsmul_eq_mul]
-    have hcard : (Fintype.card α : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-    rw [← mul_assoc (Fintype.card α : ℝ) c,
-      mul_inv_cancel₀ hcard, one_mul]
-  · have hc' : ∀ a, ¬∀ i ∈ S, e (a, y) i = x' i := fun a h => hc ((hcond a a₀).1 h)
-    have hins : ∀ a, ¬∀ i ∈ insert s S, e (a, y) i = x' i := fun a h =>
-      hc' a fun i hi => h i (mem_insert_of_mem hi)
-    rw [sum_congr rfl fun a _ => ite_eq_right (hins a),
-      sum_congr rfl fun a _ => ite_eq_right (hc' a)]
-    simp
+      exact hc _ hi
+    rw [hpas]
+  · simp
 
 /-- One-node step of the global Markov property: if `B ⫫ Y | Z` for the tables on `A.erase s`
 and the parents of `s` lie in `B ∪ Z`, then `insert s B ⫫ Y | Z` for the tables on `A`. -/

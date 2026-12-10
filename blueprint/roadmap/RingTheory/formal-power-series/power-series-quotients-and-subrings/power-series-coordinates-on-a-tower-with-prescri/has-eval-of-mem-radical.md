@@ -1,7 +1,6 @@
-# Radical coordinates can be substituted
+# Radical coordinates satisfy the adic evaluation criterion
 
-Let `S` be a commutative ring, `J` an ideal of `S`, and `σ` a finite set. If
-every coordinate `x s` lies in the radical of `J`, then `x` is a valid point
-of evaluation for power series in the variables `σ` with respect to the
-`J`-adic topology: each `x s` is topologically nilpotent (and, `σ` being
-finite, the coordinates tend to `0` along the cofinite filter).
+Let `S` be a commutative ring,
+`J` an ideal of `S`, `σ` a finite type, and `x : σ → S` with each `x s` in the radical of `J`. Then,
+in the `J`-adic topology on `S`, each `x s` is topologically nilpotent and `x` tends to zero along
+the cofinite filter.
