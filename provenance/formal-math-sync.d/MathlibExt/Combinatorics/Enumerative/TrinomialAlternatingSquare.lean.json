@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TrinomialAlternatingSquare.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f7d117a41458523e4dc6f28cdb8eed2fd9472a494b712b5ac29396e5c075d20d", "rationale": "Prove and move MetaMathlibExt.sum_trinomialCoefficient_even_sq (Otmani, Theorem 26) from WantedExt/Combinatorics/Enumerative/TwoPascalTriangleWanted.lean to MathlibExt/Combinatorics/Enumerative/TrinomialAlternatingSquare.lean, preserving the statement and docstring. Also: proof refactor — factor out signed diagonal sum of trinomial coefficients (quality pass); no statement or docstring changes."}
+  ]
+}
