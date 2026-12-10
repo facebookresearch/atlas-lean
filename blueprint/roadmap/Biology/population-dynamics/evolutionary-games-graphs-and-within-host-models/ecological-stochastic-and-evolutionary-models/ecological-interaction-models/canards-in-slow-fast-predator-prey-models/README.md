@@ -1,3 +1,5 @@
 # Canards in slow–fast predator–prey models
 
-- [Canard explosion and relaxation oscillations in a slow–fast Leslie–Gower model with predator Allee effect](canard-explosion-and-relaxation-oscillations-in-a-leslie-gower-model-with-predator-allee-effect.md)
+- [Singular Hopf bifurcation at a Leslie–Gower fold](singular-hopf-bifurcation-at-a-leslie-gower-fold.md)
+- [Canard explosion in a Leslie–Gower Allee model](canard-explosion-in-a-leslie-gower-allee-model.md)
+- [Relaxation oscillation in a Leslie–Gower model](relaxation-oscillation-in-a-leslie-gower-model.md)

@@ -1,3 +1,4 @@
 # Large random Lotka–Volterra communities
 
-- [Unique equilibrium and feasibility in large random Lotka–Volterra communities](unique-equilibrium-and-feasibility-in-large-random-lotka-volterra-communities.md)
+- [Random Lotka–Volterra: unique stable equilibrium](random-lotka-volterra-unique-stable-equilibrium.md)
+- [Random Lotka–Volterra: feasibility threshold](random-lotka-volterra-feasibility-threshold.md)
