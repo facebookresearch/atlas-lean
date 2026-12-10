@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.AffineCongestionGame
-public import MathlibExt.GameTheory.ExpectedCostPolynomials
+public import MathlibExt.GameTheory.PriceOfAnarchy
 public import MathlibExt.GameTheory.WeightedAtomicCongestionGame
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.NumberTheory.Real.GoldenRatio
@@ -40,9 +40,9 @@ The weighted variant of the four-player example of Awerbuch, Azar and Epstein at
   `a x + b` contributes at most `a (z y + ∑ wᵢ²) + b z ≤ a (z y + z²) + b z`, where `y` and `z` are
   its loads at `s` and `t`. The inequality `z (y + z) ≤ λ z² + μ y²` holds since
   `λ z² - z y + μ y² - z² = (2c z - y)²/(4c)` with `c = λ - 1 = (1 + √5)/4` and `4 c μ = 1`.
-* **Mixed equilibria.** The product of the mixed strategies is a coarse correlated
-  equilibrium: the expected cost of switching to `a`, with the others mixing, is the
-  pure-deviation cost polynomial at the weights (`ExpectedCostPolynomials`).
+* **Mixed equilibria.** The product of the mixed strategies of a mixed Nash equilibrium is a
+  coarse correlated equilibrium (`PriceOfAnarchy.mixedNashEquilibria_subset_correlatedEquilibria`
+  and `correlatedEquilibria_subset_coarseCorrelatedEquilibria`).
 * **The tight instances** (`aaeGame`, with the weights `aaeWeight p` = `p, p, 1, 1`): the
   vertices `U`, `V`, `W`, the arcs `UV`, `UW`, `VW`, `WV` with latency `x` and `VU`, `WU` with
   latency `0`, and four players routing from `U` to `V`, from `U` to `W`, from `V` to `W` and from
@@ -50,6 +50,9 @@ The weighted variant of the four-player example of Awerbuch, Azar and Epstein at
   over the `16` profiles for `p = φ` and for `p = 1`, and all two-arc routes form a pure Nash
   equilibrium of cost `4p² + 4p + 2`, which is `φ² (2φ² + 2)` for `p = φ` and `10 = (5/2) · 4` for
   `p = 1`.
+* **The parameters** `smoothLambda` and `smoothMu` are the values at `d = 1` and the golden ratio
+  of `PolynomialCongestionGame.smoothLambda` and `smoothMu`, the parameters of unweighted
+  polynomial congestion games; here they serve weighted games with real loads.
 * **Unit weights.** With unit weights the game is `main`'s unweighted congestion game with delays
   `a n + b`, whose pure Nash equilibria cost at most `5/2` times any profile
   (`AffineCongestionGame`).
@@ -72,7 +75,8 @@ namespace MathlibExt.GameTheory.WeightedAffinePoA
 
 open Finset Convexity MvPolynomial
 open MathlibExt.GameTheory.PotentialGame MathlibExt.GameTheory.NoRegretDynamics
-open MathlibExt.GameTheory.MixedNashExistence
+open MathlibExt.GameTheory.MixedNashExistence (IsMixedNash)
+open MathlibExt.GameTheory.PriceOfAnarchy
 open scoped NNReal
 
 /-! ### The smoothness parameters -/
@@ -161,14 +165,6 @@ private theorem weightedLoad_update_le (s t : ∀ i, S i) (i : ι) (e : R) :
   have h2 : 0 ≤ (if e ∈ G.uses i (s i) then (w i : ℝ) else 0) := by split_ifs <;> simp
   linarith
 
--- The sum of squares of nonnegative reals is at most the square of their sum.
-private theorem sum_sq_le_sq_sum {α : Type*} (s : Finset α) (x : α → ℝ) (hx : ∀ i, 0 ≤ x i) :
-    ∑ i ∈ s, x i ^ 2 ≤ (∑ i ∈ s, x i) ^ 2 := by
-  rw [sq, sum_mul]
-  exact sum_le_sum fun i hi => by
-    rw [sq]
-    exact mul_le_mul_of_nonneg_left (single_le_sum (fun j _ => hx j) hi) (hx i)
-
 omit [DecidableEq ι] [∀ i, Fintype (S i)] [∀ i, DecidableEq (S i)] in
 -- The weighted social cost with affine latencies, as a sum over resources.
 private theorem weightedSocialCost_affine (hlat : ∀ e x, latency e x = a e * x + b e)
@@ -214,8 +210,9 @@ theorem isSmooth_of_affine (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e)
         ← sum_add_distrib]
       refine sum_congr rfl fun i _ => ?_
       split_ifs <;> ring
-    have hsq := sum_sq_le_sq_sum univ (fun i => if e ∈ G.uses i (t i) then (w i : ℝ) else 0)
-      fun i => by split_ifs <;> simp
+    have hsq := sum_sq_le_sq_sum_of_nonneg (s := univ)
+      (f := fun i => if e ∈ G.uses i (t i) then (w i : ℝ) else 0)
+      fun i _ => by split_ifs <;> simp
     rw [← hLt] at hsq
     have hsm := mul_add_le_smooth (L s e) (L t e)
     have hLt0 : 0 ≤ L t e := (G.weightedLoad w t e).2
@@ -255,10 +252,7 @@ theorem weightedSocialCost_le_of_isPureNash (ha : ∀ e, 0 ≤ a e) (hb : ∀ e,
     (hlat : ∀ e x, latency e x = a e * x + b e) {s : ∀ i, S i}
     (hs : IsPureNash (G.weightedCost w latency) s) (t : ∀ i, S i) :
     G.weightedSocialCost w latency s ≤ (3 + √5) / 2 * G.weightedSocialCost w latency t := by
-  have hsm := isSmooth_of_affine G w ha hb hlat s t
-  have hne : socialCost (G.weightedCost w latency) s ≤
-      ∑ i, G.weightedCost w latency i (Function.update s i (t i)) :=
-    sum_le_sum fun i _ => hs i (t i)
+  have h := (isSmooth_of_affine G w ha hb hlat).socialCost_le_of_isPureNash hs t
   rw [← socialCost_eq, ← socialCost_eq, ← smoothLambda_div, div_mul_eq_mul_div,
     le_div_iff₀ (by linarith [smoothMu_lt_one])]
   linarith
@@ -277,86 +271,6 @@ theorem expected_weightedSocialCost_le_of_isCoarseCorrelatedEq (ha : ∀ e, 0 �
   linarith
 
 end Smooth
-
-/-! ### Mixed equilibria give coarse correlated equilibria -/
-
-section Mixed
-
-variable {ι : Type*} {S : ι → Type*} [Fintype ι] [DecidableEq ι] [∀ i, Fintype (S i)]
-  [∀ i, DecidableEq (S i)]
-
--- The weights of a mixed strategy sum to `1`.
-private theorem sum_weights {α : Type*} [Fintype α] (σ : StdSimplex ℝ α) :
-    ∑ b, σ.weights b = 1 := by
-  simp
-
-omit [∀ i, DecidableEq (S i)] in
--- The product of independent mixed strategies is a probability distribution on profiles.
-theorem isDistribution_prod (σ : ∀ i, StdSimplex ℝ (S i)) :
-    IsDistribution fun s : (∀ i, S i) => ∏ i, (σ i).weights (s i) := by
-  refine ⟨fun s => prod_nonneg fun i _ => (σ i).nonneg (s i), ?_⟩
-  rw [← Fintype.piFinset_univ, ← prod_univ_sum]
-  exact prod_eq_one fun i _ => sum_weights (σ i)
-
--- The expected value of `f` after player `i` switches to `a`, with the others mixing according to
--- `x`, as a sum over the profiles in which `i` plays `a`.
-private theorem sum_prod_mul_update (x : ∀ j, S j → ℝ) (i : ι) (hx : ∑ b, x i b = 1)
-    (f : (∀ j, S j) → ℝ) (a : S i) :
-    ∑ s, (∏ j, x j (s j)) * f (Function.update s i a) =
-      ∑ s ∈ univ.filter (fun s : ∀ j, S j => s i = a), f s * ∏ j ∈ univ.erase i, x j (s j) := by
-  rw [← sum_fiberwise_of_maps_to (g := fun s => Function.update s i a)
-    (t := univ.filter fun s : ∀ j, S j => s i = a) (fun s _ => by simp)]
-  refine sum_congr rfl fun t ht => ?_
-  have hta : t i = a := (mem_filter.1 ht).2
-  have hfib : ∑ s ∈ univ.filter (fun s : ∀ j, S j => Function.update s i a = t),
-      ∏ j, x j (s j) = ∑ b, ∏ j, x j (Function.update t i b j) := by
-    refine sum_nbij' (fun s => s i) (fun b => Function.update t i b) (fun _ _ => mem_univ _)
-      (fun b _ => ?_) (fun s hs => ?_) (fun b _ => Function.update_self _ _ _) (fun s hs => ?_)
-    · simp only [mem_filter, mem_univ, true_and, Function.update_idem]
-      rw [← hta, Function.update_eq_self]
-    · have hs' := (mem_filter.1 hs).2
-      funext j
-      by_cases hj : j = i
-      · subst hj
-        simp
-      · rw [Function.update_of_ne hj, ← hs', Function.update_of_ne hj]
-    · have hs' := (mem_filter.1 hs).2
-      congr 1
-      funext j
-      congr 1
-      by_cases hj : j = i
-      · subst hj
-        simp
-      · rw [Function.update_of_ne hj, ← hs', Function.update_of_ne hj]
-  calc ∑ s ∈ univ.filter (fun s : ∀ j, S j => Function.update s i a = t),
-        (∏ j, x j (s j)) * f (Function.update s i a)
-      = (∑ s ∈ univ.filter (fun s : ∀ j, S j => Function.update s i a = t), ∏ j, x j (s j)) *
-          f t := by
-        rw [sum_mul]
-        exact sum_congr rfl fun s hs => by rw [(mem_filter.1 hs).2]
-    _ = (∑ b, x i b * ∏ j ∈ univ.erase i, x j (t j)) * f t := by
-        rw [hfib]
-        congr 1
-        refine sum_congr rfl fun b _ => ?_
-        rw [← mul_prod_erase univ _ (mem_univ i), Function.update_self]
-        congr 1
-        exact prod_congr rfl fun j hj => by rw [Function.update_of_ne (ne_of_mem_erase hj)]
-    _ = f t * ∏ j ∈ univ.erase i, x j (t j) := by rw [← sum_mul, hx, one_mul, mul_comm]
-
--- The product of the strategies of a mixed Nash equilibrium is a coarse correlated equilibrium.
-theorem isCoarseCorrelatedEq_prod {c : ι → (∀ i, S i) → ℝ} {σ : ∀ i, StdSimplex ℝ (S i)}
-    (hσ : IsMixedNash (fun i s => -c i s) σ) :
-    IsCoarseCorrelatedEq c (fun s => ∏ i, (σ i).weights (s i)) 0 := by
-  refine ⟨isDistribution_prod σ, fun i a => ?_⟩
-  have h := (isMixedNash_neg_iff_costPolynomial_le c σ).1 hσ i a
-  rw [eval_costPolynomial_none_eq_sum c (fun j b => (σ j).weights b),
-    eval_costPolynomial_some_eq_sum c (fun j b => (σ j).weights b)] at h
-  rw [add_zero, sum_prod_mul_update (fun j b => (σ j).weights b) i (sum_weights (σ i)) (c i) a]
-  convert h using 1
-  · exact sum_congr rfl fun s _ => mul_comm _ _
-  · exact sum_congr (by ext; simp) fun _ _ => rfl
-
-end Mixed
 
 /-! ### The tight instance -/
 
@@ -631,7 +545,8 @@ theorem weighted_affine_priceOfAnarchy (G : CongestionGame ι R S) (w : ι → �
   ⟨⟨isSmooth_of_affine G w ha hb hlat, smoothMu_lt_one, smoothLambda_div⟩,
     fun _ hs t => weightedSocialCost_le_of_isPureNash G w ha hb hlat hs t,
     fun _ hσ t => expected_weightedSocialCost_le_of_isCoarseCorrelatedEq G w ha hb hlat
-      (isCoarseCorrelatedEq_prod hσ) t,
+      (correlatedEquilibria_subset_coarseCorrelatedEquilibria _
+        (mixedNashEquilibria_subset_correlatedEquilibria _ ⟨_, hσ, rfl⟩)) t,
     fun _ hμ t => expected_weightedSocialCost_le_of_isCoarseCorrelatedEq G w ha hb hlat hμ t,
     ⟨aaeSocialCost_direct_le_golden, isPureNash_aaeTwoHop_golden, aaeSocialCost_twoHop_eq_golden⟩,
     fun _ hs t => weightedSocialCost_one_le_of_isPureNash G ha hb hlat hs t,
