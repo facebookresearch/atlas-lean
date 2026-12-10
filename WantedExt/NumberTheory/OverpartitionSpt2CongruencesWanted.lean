@@ -77,9 +77,9 @@ with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Section 1. -/
 public theorem overpartitionSpt2_zero : overpartitionSpt2 0 = 0 := by
   refine Finset.sum_eq_zero fun O _ => ?_
   have h : O.toPartition.parts = 0 := by
-    have := O.toPartition.parts_sum
     exact Multiset.eq_zero_of_forall_notMem fun a ha =>
-      absurd (Multiset.le_sum_of_mem ha) (by have := O.toPartition.parts_pos ha; omega)
+      absurd (Multiset.le_sum_of_mem ha)
+        (by rw [O.toPartition.parts_sum]; exact Nat.not_le_of_lt (O.toPartition.parts_pos ha))
   simp [overpartitionSpt2Contribution]
 
 /-- **Overpartitions with odd smallest part contribute nothing.** If $O$ is an overpartition of
