@@ -1,6 +1,6 @@
 # Maximal repeats from a single scan of BWT and LCP
 
-**Setting.** For a sequence collection of total length $n$ with suffix array $sa$, multi-string BWT $\mathrm{bwt}$ and LCP array $\mathrm{lcp}$ (constructed as in [BWT merging](merging-multi-string-bwts-with-lcp-computation.md)), a string $\alpha$ is a **Type 1 maximal repeat** if it occurs at least twice and every one-symbol extension $c\alpha$ or $\alpha c$ occurs fewer times; it is a **Type 2 maximal repeat** if it occurs at least twice and every extension occurs at most once.
+**Setting.** For a sequence collection of total length $n$ with suffix array $sa$, multi-string BWT $\mathrm{bwt}$ and LCP array $\mathrm{lcp}$ (constructed as in [BWT merging](gap-algorithm-interleaving-vector-invariant.md)), a string $\alpha$ is a **Type 1 maximal repeat** if it occurs at least twice and every one-symbol extension $c\alpha$ or $\alpha c$ occurs fewer times; it is a **Type 2 maximal repeat** if it occurs at least twice and every extension occurs at most once.
 
 **Interval characterization.** A string of length $\ell$ prefixes exactly the suffixes $sa[j],\dots,sa[i]$ iff $\mathrm{lcp}[k]\ge\ell$ for $k=j+1,\dots,i$ while $\mathrm{lcp}[j]<\ell$ and $\mathrm{lcp}[i+1]<\ell$. It is right-maximal iff some $\mathrm{lcp}[h]=\ell$ with $j<h\le i$, and left-maximal iff the BWT symbols preceding these suffixes are not all equal.
 
@@ -10,7 +10,10 @@
 
 ## Depends on
 
-- [Merging multi-string BWTs with LCP computation](merging-multi-string-bwts-with-lcp-computation.md)
+- [Gap algorithm interleaving vector invariant](gap-algorithm-interleaving-vector-invariant.md)
+- [Gap iteration index gives the LCP value](gap-iteration-index-gives-the-lcp-value.md)
+- [Stability of finalized entries in Gap merging](stability-of-finalized-entries-in-gap-merging.md)
+- [I/O cost of eGap BWT merging](i-o-cost-of-egap-bwt-merging.md)
 
 ## Expansion
 
