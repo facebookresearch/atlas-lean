@@ -88,18 +88,18 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-! ### The model -/
 
-/-- **Distributions of susceptibles in a metapopulation.** The relative interior `𝒮` of the
-probability simplex on the groups: the vectors `π` with `π i > 0` for every group `i` and
-`∑ i, π i = 1`.
+/-- **Distributions of susceptibles in a metapopulation.** The relative interior $\mathcal{S}$ of
+the probability simplex on the groups: the vectors $\pi$ with $\pi_i > 0$ for every group $i$ and
+$\sum_i \pi_i = 1$.
 
 Source: R. McVinish, P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered
 migration patterns", J. Theor. Biol. 393 (2016), 60–66; numbering of arXiv:1508.00293v2 (the
 version read), §2. -/
 def susceptibleDistributions : Set (ι → ℝ) := {π | (∀ i, 0 < π i) ∧ ∑ i, π i = 1}
 
-/-- **Irreducible migration rate matrices of a metapopulation.** The set `𝒬` of rate matrices of
-irreducible Markov processes on the groups: the real matrices `Q` with `Q i j ≥ 0` for `i ≠ j`
-and every row summing to zero, whose off-diagonal support is strongly connected.
+/-- **Irreducible migration rate matrices of a metapopulation.** The set $\mathcal{Q}$ of rate
+matrices of irreducible Markov processes on the groups: the real matrices $Q$ with $Q_{ij} \ge 0$
+for $i \ne j$ and every row summing to zero, whose off-diagonal support is strongly connected.
 
 Source: R. McVinish, P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered
 migration patterns", J. Theor. Biol. 393 (2016), 60–66; numbering of arXiv:1508.00293v2 (the
@@ -109,59 +109,64 @@ def migrationRateMatrices : Set (Matrix ι ι ℝ) :=
     MetaMathlibExt.Matrix.IsSupportIrreducible Q}
 
 /-- **Generator of the mean matrix semigroup of a metapopulation epidemic.** For the contact rates
-`β`, the recovery rates `γ`, a distribution `π` of susceptibles and a migration rate matrix `Q` of
-the infectives, `A(π, Q) = diag(β) diag(π) - diag(γ) + Q`.
+$\beta$, the recovery rates $\gamma$, a distribution $\pi$ of susceptibles and a migration rate
+matrix $Q$ of the infectives,
+$A(\pi, Q) = \mathrm{diag}(\beta)\,\mathrm{diag}(\pi) - \mathrm{diag}(\gamma) + Q$.
 
-Source: introduced here, for the generator `A(π, Q)` of the mean matrix semigroup of R. McVinish,
-P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered migration
-patterns", J. Theor. Biol. 393 (2016), 60–66; numbering of arXiv:1508.00293v2 (the version read),
-§2.1, which is stated there for a distribution of susceptibles in the relative interior of the
-simplex, an irreducible migration rate matrix, and the contact and recovery rates of the
-groups. -/
+Source: introduced here, for the generator $A(\pi, Q)$ of the mean matrix semigroup of
+R. McVinish, P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered
+migration patterns", J. Theor. Biol. 393 (2016), 60–66; numbering of arXiv:1508.00293v2 (the
+version read), §2.1, which is stated there for a distribution of susceptibles in the relative
+interior of the simplex, an irreducible migration rate matrix, and the contact and recovery rates
+of the groups. -/
 def meanGenerator (β γ π : ι → ℝ) (Q : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   diagonal β * diagonal π - diagonal γ + Q
 
-/-- **Growth rate of a metapopulation epidemic.** `τ(π, Q)`, the largest real part of a complex
-eigenvalue of the generator `A(π, Q)` (`meanGenerator`).
+/-- **Growth rate of a metapopulation epidemic.** For contact rates $\beta$, recovery rates
+$\gamma$, a vector $\pi$ and a real matrix $Q$ on the groups, $\tau(\pi, Q)$ is the largest real
+part of a complex eigenvalue of the generator $A(\pi, Q)$ (`meanGenerator`).
 
-Source: introduced here, for the dominant eigenvalue `τ(π, Q)` of `A(π, Q)` of R. McVinish,
-P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered migration
-patterns", J. Theor. Biol. 393 (2016), 60–66; numbering of arXiv:1508.00293v2 (the version read),
-§2.1, which is stated there for a distribution of susceptibles in the relative interior of the
-simplex and an irreducible migration rate matrix, with left and right eigenvectors with positive
-entries. -/
+Source: introduced here, for the dominant eigenvalue $\tau(\pi, Q)$ of $A(\pi, Q)$ of
+R. McVinish, P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered
+migration patterns", J. Theor. Biol. 393 (2016), 60–66; numbering of arXiv:1508.00293v2 (the
+version read), §2.1, which is stated there for a distribution of susceptibles in the relative
+interior of the simplex and an irreducible migration rate matrix, with left and right
+eigenvectors with positive entries. -/
 noncomputable def growthRate (β γ π : ι → ℝ) (Q : Matrix ι ι ℝ) : ℝ :=
   sSup (Complex.re '' spectrum ℂ ((meanGenerator β γ π Q).map (algebraMap ℝ ℂ)))
 
-/-- **Minimax growth rate of a metapopulation epidemic.**
-`χ(β, γ) = (1 - ∑ j, γ j / β j) (∑ j, 1 / β j)⁻¹`, with `x / 0` and `0⁻¹` read as `0`.
+/-- **Minimax growth rate of a metapopulation epidemic.** For contact rates $\beta$ and recovery
+rates $\gamma$ on the groups,
+$\chi(\beta, \gamma) = \big(1 - \sum_j \gamma_j / \beta_j\big)\big(\sum_j 1 / \beta_j\big)^{-1}$,
+with $x / 0$ and $0^{-1}$ read as $0$.
 
-Source: introduced here, for `χ(β, γ)` of R. McVinish, P. K. Pollett and A. Shausan, "Limiting
-the spread of disease through altered migration patterns", J. Theor. Biol. 393 (2016), 60–66;
-numbering of arXiv:1508.00293v2 (the version read), Theorem 2.1, which is stated there for the
-contact and recovery rates of the groups. -/
+Source: introduced here, for $\chi(\beta, \gamma)$ of R. McVinish, P. K. Pollett and A. Shausan,
+"Limiting the spread of disease through altered migration patterns", J. Theor. Biol. 393 (2016),
+60–66; numbering of arXiv:1508.00293v2 (the version read), Theorem 2.1, which is stated there for
+the contact and recovery rates of the groups. -/
 noncomputable def minimaxRate (β γ : ι → ℝ) : ℝ :=
   (1 - ∑ j, γ j / β j) * (∑ j, (β j)⁻¹)⁻¹
 
-/-- **Minimax distribution of susceptibles in a metapopulation.**
-`π*_i = (γ_i + χ(β, γ)) / β_i`, with `χ(β, γ)` the minimax growth rate (`minimaxRate`) and
-`x / 0` read as `0`.
+/-- **Minimax distribution of susceptibles in a metapopulation.** For contact rates $\beta$ and
+recovery rates $\gamma$ on the groups, $\pi^*_i = (\gamma_i + \chi(\beta, \gamma)) / \beta_i$,
+with $\chi(\beta, \gamma)$ the minimax growth rate (`minimaxRate`) and $x / 0$ read as $0$.
 
-Source: introduced here, for `π*` of R. McVinish, P. K. Pollett and A. Shausan, "Limiting the
+Source: introduced here, for $\pi^*$ of R. McVinish, P. K. Pollett and A. Shausan, "Limiting the
 spread of disease through altered migration patterns", J. Theor. Biol. 393 (2016), 60–66;
 numbering of arXiv:1508.00293v2 (the version read), Theorem 2.1, which is stated there for the
 contact and recovery rates of the groups. -/
 noncomputable def optimalDistribution (β γ : ι → ℝ) : ι → ℝ :=
   fun i => (γ i + minimaxRate β γ) / β i
 
-/-- **Saddle-point migration of infectives in a metapopulation.** The matrix `Q*` with
-`Q*_ij = 1 / β_j` for `i ≠ j` and diagonal entries `Q*_ii = -∑_{k ≠ i} 1 / β_k`, which make every
-row sum to zero, with `1 / 0` read as `0`.
+/-- **Saddle-point migration of infectives in a metapopulation.** For contact rates $\beta$ on the
+groups, the matrix $Q^*$ with $Q^*_{ij} = 1 / \beta_j$ for $i \ne j$ and diagonal entries
+$Q^*_{ii} = -\sum_{k \ne i} 1 / \beta_k$, which make every row sum to zero, with $1 / 0$ read as
+$0$.
 
-Source: introduced here, for `Q*` of R. McVinish, P. K. Pollett and A. Shausan, "Limiting the
+Source: introduced here, for $Q^*$ of R. McVinish, P. K. Pollett and A. Shausan, "Limiting the
 spread of disease through altered migration patterns", J. Theor. Biol. 393 (2016), 60–66;
 numbering of arXiv:1508.00293v2 (the version read), proof of Theorem 2.1, which is stated there
-as an irreducible migration rate matrix with off-diagonal entries `1 / β_j`, for the contact
+as an irreducible migration rate matrix with off-diagonal entries $1 / \beta_j$, for the contact
 rates of the groups. -/
 noncomputable def saddleMigration (β : ι → ℝ) : Matrix ι ι ℝ :=
   fun i j => if i = j then -∑ k ∈ univ.erase i, (β k)⁻¹ else (β j)⁻¹
@@ -326,16 +331,19 @@ private theorem minimaxRate_le_growthRate [Nonempty ι] {β γ π : ι → ℝ} 
   rw [minimaxRate, ← div_eq_mul_inv, div_le_iff₀ hB]
   exact h
 
-/-- **Minimax growth rate of a metapopulation epidemic under adversarial migration.** Let `β` be
-positive contact rates and `γ` recovery rates on a nonempty finite set of groups, and write
-`𝒮 = susceptibleDistributions`, `𝒬 = migrationRateMatrices`, `χ = minimaxRate β γ`,
-`π* = optimalDistribution β γ`, `Q* = saddleMigration β` and `τ = growthRate β γ`.
-1. If `γ i > -χ` for every group `i`, then `π* ∈ 𝒮`, `Q* ∈ 𝒬`, and
-   `τ(π, Q*) ≥ τ(π*, Q*) = τ(π*, Q) = χ` for all `π ∈ 𝒮` and `Q ∈ 𝒬`.
-2. If every `γ i` is positive and `χ < 0`, then `inf_{π ∈ 𝒮} sup_{Q ∈ 𝒬} τ(π, Q) < 0`, with the
-   infimum and the supremum taken in the extended reals.
-3. If `γ i = g` for every group `i`, then `γ i > -χ` for every `i` and
-   `χ = (∑ j, 1 / β j)⁻¹ - g`.
+/-- **Minimax growth rate of a metapopulation epidemic under adversarial migration.** Let $\beta$
+be positive contact rates and $\gamma$ recovery rates on a nonempty finite set of groups, and
+write $\mathcal{S}$ for `susceptibleDistributions`, $\mathcal{Q}$ for `migrationRateMatrices`,
+$\chi$ for `minimaxRate β γ`, $\pi^*$ for `optimalDistribution β γ`, $Q^*$ for
+`saddleMigration β` and $\tau$ for `growthRate β γ`.
+1. If $\gamma_i > -\chi$ for every group $i$, then $\pi^* \in \mathcal{S}$, $Q^* \in \mathcal{Q}$,
+   and $\tau(\pi, Q^*) \ge \tau(\pi^*, Q^*) = \tau(\pi^*, Q) = \chi$ for all $\pi \in \mathcal{S}$
+   and $Q \in \mathcal{Q}$.
+2. If every $\gamma_i$ is positive and $\chi < 0$, then
+   $\inf_{\pi \in \mathcal{S}} \sup_{Q \in \mathcal{Q}} \tau(\pi, Q) < 0$, with the infimum and the
+   supremum taken in the extended reals.
+3. If $\gamma_i = g$ for every group $i$, then $\gamma_i > -\chi$ for every $i$ and
+   $\chi = \big(\sum_j 1 / \beta_j\big)^{-1} - g$.
 
 Source's version: Theorem 2.1 (item 1) and Corollary 2.2 (item 2) are stated for the model, whose
 recovery rates are nonnegative, and the remark between them gives item 3. Item 2 assumes every
