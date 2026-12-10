@@ -47,33 +47,14 @@ $\mathrm{SU}(2)$ of complex $2 \times 2$ matrices. -/
 theorem diag_I_mem :
     !![Complex.I, (0 : ℂ); 0, -Complex.I] ∈
       Matrix.specialUnitaryGroup (Fin 2) ℂ := by
-  simp only [Matrix.specialUnitaryGroup, Submonoid.mem_inf, MonoidHom.mem_mker]
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, star, Matrix.conjTranspose, Fin.sum_univ_two,
-          Matrix.map, Complex.I] <;>
-    first | (apply Complex.ext <;> simp) | left; (apply Complex.ext <;> simp)
-  · ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, star, Matrix.conjTranspose, Fin.sum_univ_two,
-          Matrix.map, Complex.I] <;>
-    first | (apply Complex.ext <;> simp) | right; (apply Complex.ext <;> simp)
-  · simp [Matrix.detMonoidHom, Matrix.det_fin_two, Complex.I]
-    apply Complex.ext <;> simp
+  exact Matrix.mem_specialUnitaryGroup_fin_two_iff.mpr ⟨Complex.I, 0, by simp, by simp⟩
 
 /-- **The matrix with rows $(0, 1)$ and $(-1, 0)$ is special unitary.** The complex $2 \times 2$
 matrix with rows $(0, 1)$ and $(-1, 0)$ lies in the special unitary group $\mathrm{SU}(2)$ of
 complex $2 \times 2$ matrices. -/
 theorem antidiag_mem :
     !![(0 : ℂ), 1; -1, 0] ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by
-  simp only [Matrix.specialUnitaryGroup, Submonoid.mem_inf, MonoidHom.mem_mker]
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, star, Matrix.conjTranspose, Fin.sum_univ_two, Matrix.map] <;>
-    (apply Complex.ext <;> simp)
-  · ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, star, Matrix.conjTranspose, Fin.sum_univ_two, Matrix.map] <;>
-    (apply Complex.ext <;> simp)
-  · simp [Matrix.detMonoidHom, Matrix.det_fin_two]
+  exact Matrix.mem_specialUnitaryGroup_fin_two_iff.mpr ⟨0, 1, by simp, by simp⟩
 
 /-- **The center of $\mathrm{SU}(2)$ is proper.** The center of the special unitary group
 $\mathrm{SU}(2)$ of complex $2 \times 2$ matrices is not all of $\mathrm{SU}(2)$.
