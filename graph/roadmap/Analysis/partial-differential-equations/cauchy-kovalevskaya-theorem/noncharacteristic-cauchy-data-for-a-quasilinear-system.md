@@ -22,7 +22,6 @@ is invertible, where $\xi_i=\xi(e_i)$ in the standard coordinate basis $(e_i)$ o
 - [Model space $\mathbb{R}^d$ of the Cauchy–Kovalevskaya problem](e.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Mixed Partial](../../distributions/spaces-of-test-functions/mixed-partial.md)
-- [Multi Indices](../../../Biology/systems-biology/stochastic-reaction-networks/mathematical-programming-bounds-for-the-cme/multi-indices.md)
 - [Multi-index monomial](../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/monomial-2.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
 - [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
