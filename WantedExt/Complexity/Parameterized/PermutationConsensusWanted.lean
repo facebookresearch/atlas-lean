@@ -12,7 +12,7 @@ public import CSLibExt.Complexity.Parameterized.PermutationConsensus
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
-public import Domains.Biology.ComputationalBiology.KFlowDecompositionKernels
+public import CSLibExt.Computability.Complexity.PolyAdviceKernels
 
 /-!
 # Complexity of median and closest permutations

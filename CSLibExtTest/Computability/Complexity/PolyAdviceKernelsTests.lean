@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ComputationalBiology.KFlowDecompositionKernels
+import CSLibExt.Computability.Complexity.PolyAdviceKernels
 
 open MetaMathlibExt.ComplexityTheory
 open WantedExt.Biology.ComputationalBiology.KFlowDecompositionWanted
