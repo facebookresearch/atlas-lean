@@ -21,7 +21,6 @@
 - [Subgroup Map single](subgroup-map-single.md)
 - [Subgroup Comparison](subgroup-comparison.md)
 - [Subgroup Comparison f zero](subgroup-comparison-f-zero.md)
-- [Res Coind Unit comp coind Res Counit](res-coind-unit-comp-coind-res-counit.md)
 - [Coind Iso hom eq](coind-iso-hom-eq.md)
 - [Map subtype eq map unit comp coind Iso](map-subtype-eq-map-unit-comp-coind-iso.md)
 - [Coind Iso hom naturality](coind-iso-hom-naturality.md)
