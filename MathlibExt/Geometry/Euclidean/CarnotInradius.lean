@@ -316,18 +316,16 @@ theorem carnot_inradius_circumradius_general
   have hbc_norm : ‖b + c‖ ^ 2 = 4 * x ^ 2 := by
     rw [chord1, norm_smul, hnBC_unit, mul_one, Real.norm_eq_abs, sq_abs]
     ring
-  have eSub : ‖c - b‖ ^ 2 = ‖c‖ ^ 2 - 2 * inner (𝕜 := ℝ) c b + ‖b‖ ^ 2 :=
-    norm_sub_sq_real c b
-  have eAdd : ‖b + c‖ ^ 2 = ‖b‖ ^ 2 + 2 * inner (𝕜 := ℝ) b c + ‖c‖ ^ 2 :=
-    norm_add_sq_real b c
-  have hcR2 : ‖c‖ ^ 2 = R ^ 2 := by rw [hcR]
-  have hbR2 : ‖b‖ ^ 2 = R ^ 2 := by rw [hbR]
-  have hcomm : inner (𝕜 := ℝ) c b = inner (𝕜 := ℝ) b c :=
-    (real_inner_comm c b).symm ▸ (real_inner_comm b c)
-  have hLLcb : LL = ‖c - b‖ := by rw [hLL, hu_def]
+  have hLLin : LL ^ 2 = 2 * R ^ 2 - 2 * inner (𝕜 := ℝ) c b := by
+    rw [hLL, hu_def, norm_sub_sq_real, hcR, hbR]; ring
+  have hNNin : NN ^ 2 = 2 * R ^ 2 - 2 * inner (𝕜 := ℝ) a b := by
+    rw [hNN, hv_def, norm_sub_sq_real, haR, hbR]; ring
+  have hMMin : MM ^ 2 = 2 * R ^ 2 - 2 * inner (𝕜 := ℝ) a c := by
+    rw [hMM, hvu_ac, norm_sub_sq_real, haR, hcR]; ring
   have hL2 : LL ^ 2 = 4 * (R ^ 2 - x ^ 2) := by
-    rw [hLLcb]
-    linear_combination eSub + eAdd + 2 * hcR2 + 2 * hbR2 - hbc_norm - 2 * hcomm
+    have hpara := parallelogram_law_with_norm ℝ c b
+    rw [add_comm c b, hbc_norm, ← hu_def, ← hLL, hcR, hbR] at hpara
+    linear_combination hpara
   have g1raw := gram_aux u nBC hu_ne hnBC_unit hubc v
   have g1 : LL ^ 2 * NN ^ 2 = pp ^ 2 + LL ^ 2 * hh ^ 2 := by
     rw [hLL, hNN, hpp, hhh]; exact g1raw
@@ -378,38 +376,14 @@ theorem carnot_inradius_circumradius_general
   have hNNpos : 0 < NN := by rw [hNN]; exact norm_pos_iff.mpr hv_ne
   have hsq1 : LL ^ 2 * hh ^ 2 = MM ^ 2 * kk ^ 2 := by
     linear_combination -g1 + g2 - LL ^ 2 * hlaw
-  have hArea1 : MM * kk = LL * hh := by
-    have hpos1 : 0 < MM * kk := mul_pos hMMpos kk_pos
-    have hpos2 : 0 < LL * hh := mul_pos hLLpos hh_pos
-    have hsq : (MM * kk) ^ 2 = (LL * hh) ^ 2 := by
-      have e1 : (MM * kk) ^ 2 = MM ^ 2 * kk ^ 2 := by ring
-      have e2 : (LL * hh) ^ 2 = LL ^ 2 * hh ^ 2 := by ring
-      rw [e1, e2, hsq1]
-    have hfac : (MM * kk - LL * hh) * (MM * kk + LL * hh) = 0 := by
-      have e : (MM * kk - LL * hh) * (MM * kk + LL * hh)
-        = (MM * kk) ^ 2 - (LL * hh) ^ 2 := by ring
-      rw [e, hsq, sub_self]
-    rcases mul_eq_zero.mp hfac with h | h
-    · linarith
-    · have hsum : 0 < MM * kk + LL * hh := by linarith
-      linarith
+  have hArea1 : MM * kk = LL * hh :=
+    (sq_eq_sq₀ (mul_pos hMMpos kk_pos).le (mul_pos hLLpos hh_pos).le).mp
+      (by linear_combination -hsq1)
   have hsq2 : LL ^ 2 * hh ^ 2 = NN ^ 2 * jj ^ 2 := by
     linear_combination -g1 + g3 - NN ^ 2 * hlaw
-  have hArea2 : NN * jj = LL * hh := by
-    have hpos1 : 0 < NN * jj := mul_pos hNNpos jj_pos
-    have hpos2 : 0 < LL * hh := mul_pos hLLpos hh_pos
-    have hsq : (NN * jj) ^ 2 = (LL * hh) ^ 2 := by
-      have e1 : (NN * jj) ^ 2 = NN ^ 2 * jj ^ 2 := by ring
-      have e2 : (LL * hh) ^ 2 = LL ^ 2 * hh ^ 2 := by ring
-      rw [e1, e2, hsq2]
-    have hfac : (NN * jj - LL * hh) * (NN * jj + LL * hh) = 0 := by
-      have e : (NN * jj - LL * hh) * (NN * jj + LL * hh)
-        = (NN * jj) ^ 2 - (LL * hh) ^ 2 := by ring
-      rw [e, hsq, sub_self]
-    rcases mul_eq_zero.mp hfac with h | h
-    · linarith
-    · have hsum : 0 < NN * jj + LL * hh := by linarith
-      linarith
+  have hArea2 : NN * jj = LL * hh :=
+    (sq_eq_sq₀ (mul_pos hNNpos jj_pos).le (mul_pos hLLpos hh_pos).le).mp
+      (by linear_combination -hsq2)
   have hvec : (v - u) + (b + c) = a + b := by rw [hv_def, hu_def]; abel
   have hN2p : NN ^ 2 - pp = 2 * x * hh := by
     have h1 : inner (𝕜 := ℝ) ((v - u) + (b + c)) v = inner (𝕜 := ℝ) (a + b) v := by
@@ -435,20 +409,9 @@ theorem carnot_inradius_circumradius_general
   have hsqN : (NN ^ 2 - pp) ^ 2 = (2 * x * hh) ^ 2 := by rw [hN2p]
   have hMNsq : MM ^ 2 * NN ^ 2 = (2 * R * hh) ^ 2 := by
     linear_combination NN ^ 2 * hlaw + g1 + hsqN + hh ^ 2 * hL2
-  have hMN : MM * NN = 2 * R * hh := by
-    have hpos1 : 0 < MM * NN := mul_pos hMMpos hNNpos
-    have hpos2 : 0 < 2 * R * hh := by positivity
-    have hsq : (MM * NN) ^ 2 = (2 * R * hh) ^ 2 := by
-      have e1 : (MM * NN) ^ 2 = MM ^ 2 * NN ^ 2 := by ring
-      rw [e1, hMNsq]
-    have hfac : (MM * NN - 2 * R * hh) * (MM * NN + 2 * R * hh) = 0 := by
-      have e : (MM * NN - 2 * R * hh) * (MM * NN + 2 * R * hh)
-        = (MM * NN) ^ 2 - (2 * R * hh) ^ 2 := by ring
-      rw [e, hsq, sub_self]
-    rcases mul_eq_zero.mp hfac with h | h
-    · linarith
-    · have hsum : 0 < MM * NN + 2 * R * hh := by linarith
-      linarith
+  have hMN : MM * NN = 2 * R * hh :=
+    (sq_eq_sq₀ (mul_pos hMMpos hNNpos).le (by positivity)).mp
+      (by linear_combination hMNsq)
   set wcomb : V := LL • nBC + MM • nCA + NN • nAB with hwcomb
   have hnBCv : inner (𝕜 := ℝ) nBC v = hh := by
     rw [real_inner_comm v nBC, ← hhh]
@@ -558,77 +521,26 @@ theorem carnot_inradius_circumradius_general
       rw [h3] at h1
       linarith
     have e2 : 2 * inner (𝕜 := ℝ) (c + a) u - LL ^ 2 - NN ^ 2 + MM ^ 2 = 0 := by
-      have eL : ‖c - b‖ ^ 2 = ‖c‖ ^ 2 - 2 * inner (𝕜 := ℝ) c b + ‖b‖ ^ 2 :=
-        norm_sub_sq_real c b
-      have eN : ‖a - b‖ ^ 2 = ‖a‖ ^ 2 - 2 * inner (𝕜 := ℝ) a b + ‖b‖ ^ 2 :=
-        norm_sub_sq_real a b
-      have eM : ‖a - c‖ ^ 2 = ‖a‖ ^ 2 - 2 * inner (𝕜 := ℝ) a c + ‖c‖ ^ 2 :=
-        norm_sub_sq_real a c
-      have hLL2 : LL ^ 2 = ‖c - b‖ ^ 2 := by rw [hLLcb]
-      have hNN2 : NN ^ 2 = ‖a - b‖ ^ 2 := by
-        have h1 : ‖a - b‖ = NN := by rw [hNN, hv_def]
-        rw [h1]
-      have hMM2 : MM ^ 2 = ‖a - c‖ ^ 2 := by
-        have h1 : ‖a - c‖ = MM := by rw [hMM, hvu_ac]
-        rw [h1]
-      have hcu : inner (𝕜 := ℝ) c u = ‖c‖ ^ 2 - inner (𝕜 := ℝ) c b := by
-        rw [hu_def, inner_sub_right, real_inner_self_eq_norm_sq]
-      have hau : inner (𝕜 := ℝ) a u = inner (𝕜 := ℝ) a c - inner (𝕜 := ℝ) a b := by
-        rw [hu_def, inner_sub_right]
-      have hadd : inner (𝕜 := ℝ) (c + a) u
-        = inner (𝕜 := ℝ) c u + inner (𝕜 := ℝ) a u :=
-        inner_add_left _ _ _
-      have hcR2 : ‖c‖ ^ 2 = R ^ 2 := by rw [hcR]
-      have hbR2 : ‖b‖ ^ 2 = R ^ 2 := by rw [hbR]
-      linear_combination 2 * hadd + 2 * hcu + 2 * hau
-        - eL - eN + eM - hLL2 - hNN2 + hMM2 + 2 * hcR2 - 2 * hbR2
+      rw [hu_def, inner_add_left, inner_sub_right, inner_sub_right,
+        real_inner_self_eq_norm_sq, hcR]
+      linear_combination -hLLin - hNNin + hMMin
     linarith [e_dot, e2]
   have hZJ : 4 * z * jj = LL ^ 2 + MM ^ 2 - NN ^ 2 := by
+    have huv : u - v = c - a := by rw [hu_def, hv_def]; abel
     have e_dot : inner (𝕜 := ℝ) (a + b) (u - v) = -2 * z * jj := by
       have h1 : inner (𝕜 := ℝ) (a + b) (u - v)
         = inner (𝕜 := ℝ) ((-2 * z) • nAB) (u - v) := by rw [chord3]
       rw [h1, real_inner_smul_left]
       have h2 : inner (𝕜 := ℝ) nAB (u - v) = jj := by
         have h3 : inner (𝕜 := ℝ) (u - v) nAB = jj := by
-          have h4 : u - v = c - a := by rw [hu_def, hv_def]; abel
-          rw [h4, hjj]
+          rw [huv, hjj]
         rw [real_inner_comm (u - v) nAB, h3]
       rw [h2]
     have e2 : 2 * inner (𝕜 := ℝ) (a + b) (u - v)
       + LL ^ 2 + MM ^ 2 - NN ^ 2 = 0 := by
-      have eL : ‖c - b‖ ^ 2 = ‖c‖ ^ 2 - 2 * inner (𝕜 := ℝ) c b + ‖b‖ ^ 2 :=
-        norm_sub_sq_real c b
-      have eM : ‖a - c‖ ^ 2 = ‖a‖ ^ 2 - 2 * inner (𝕜 := ℝ) a c + ‖c‖ ^ 2 :=
-        norm_sub_sq_real a c
-      have eN : ‖a - b‖ ^ 2 = ‖a‖ ^ 2 - 2 * inner (𝕜 := ℝ) a b + ‖b‖ ^ 2 :=
-        norm_sub_sq_real a b
-      have hLL2 : LL ^ 2 = ‖c - b‖ ^ 2 := by rw [hLLcb]
-      have hMM2 : MM ^ 2 = ‖a - c‖ ^ 2 := by
-        have h1 : ‖a - c‖ = MM := by rw [hMM, hvu_ac]
-        rw [h1]
-      have hNN2 : NN ^ 2 = ‖a - b‖ ^ 2 := by
-        have h1 : ‖a - b‖ = NN := by rw [hNN, hv_def]
-        rw [h1]
-      have hau2 : inner (𝕜 := ℝ) a (u - v)
-        = inner (𝕜 := ℝ) a c - ‖a‖ ^ 2 := by
-        have h1 : u - v = c - a := by rw [hu_def, hv_def]; abel
-        rw [h1, inner_sub_right, real_inner_self_eq_norm_sq]
-      have hbu : inner (𝕜 := ℝ) b (u - v)
-        = inner (𝕜 := ℝ) b c - inner (𝕜 := ℝ) b a := by
-        have h1 : u - v = c - a := by rw [hu_def, hv_def]; abel
-        rw [h1, inner_sub_right]
-      have hadd : inner (𝕜 := ℝ) (a + b) (u - v)
-        = inner (𝕜 := ℝ) a (u - v) + inner (𝕜 := ℝ) b (u - v) :=
-        inner_add_left _ _ _
-      have hcR2 : ‖c‖ ^ 2 = R ^ 2 := by rw [hcR]
-      have haR2 : ‖a‖ ^ 2 = R ^ 2 := by rw [haR]
-      have hcomm1 : inner (𝕜 := ℝ) b c = inner (𝕜 := ℝ) c b :=
-        real_inner_comm c b
-      have hcomm2 : inner (𝕜 := ℝ) b a = inner (𝕜 := ℝ) a b :=
-        real_inner_comm a b
-      linear_combination 2 * hadd + 2 * hau2 + 2 * hbu
-        + eL + eM - eN + hLL2 + hMM2 - hNN2 + 2 * hcR2 - 2 * haR2
-        + 2 * hcomm1 - 2 * hcomm2
+      rw [huv, inner_add_left, inner_sub_right, inner_sub_right,
+        real_inner_self_eq_norm_sq, haR, real_inner_comm c b, real_inner_comm a b]
+      linear_combination hLLin + hMMin - hNNin
     linarith [e_dot, e2]
   have hMMNN : MM ^ 2 + NN ^ 2 - LL ^ 2 = 4 * x * hh := by
     linear_combination hlaw + 2 * hN2p
