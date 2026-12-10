@@ -34,7 +34,7 @@ Horner values and Critter's weights pinned to `1/(D + 1)` except for `max(r - n,
 
 ## Main definitions and results
 
-* `HornerChain.game`: Datta's Horner-chain game.
+* `HornerChain.hornerChainGame`: Datta's Horner-chain game.
 * `HornerChain.exists_isTotallyMixedNash_game_iff`: its totally mixed Nash equilibria encode the
   common zeros.
 
@@ -56,25 +56,25 @@ Horner values and Critter's weights pinned to `1/(D + 1)` except for `max(r - n,
   (`eq_sysVal_of_forall`), which is solving the chain step by step.
 * **The game.** Alice's pure strategies are `Option (Fin n)`, Bob's `Option (Inter F)` and
   Critter's `Option (SysStep F)`, with `none` the slack strategy (`Act`). The prescribed expected
-  costs `g` are block-affine and avoid the player's own block, so `game` realizes them by
+  costs `g` are block-affine and avoid the player's own block, so `hornerChainGame` realizes them by
   `eval_costPolynomial_some_eq_of_blockAffine`. Bob's strategy `t` pins Critter's weight of the step
   `t`, and Alice's strategy `i`, for `i < r` in the `0`-based indexing, the weight of the final step
   of `F_i`, so `min(D, n + D - r)` weights are pinned; the final steps of `F_j` with `j ≥ n` are
   free (`IsFree`), `r - n` of them (`card_isFree`). The players have `n + 1`, `D - r + 1` and
   `D + 1` pure strategies (`card_act_alice`, `card_act_bob`, `card_act_critter`).
-* **The rescaling constants** `s_t ≠ 0` and `δ_t` are arguments of `game`. When the common zeros
-  lie in the open simplex, constants exist for which every rescaled Horner value
+* **The rescaling constants** `s_t ≠ 0` and `δ_t` are arguments of `hornerChainGame`. When the
+  common zeros lie in the open simplex, constants exist for which every rescaled Horner value
   `(v_t(x) - δ_t)/s_t` is positive with sum less than `1` at every common zero
-  (`exists_admissible`): the values are continuous, hence bounded on `[0, 1]^n`. Datta says this
-  is possible since the common zeros lie in `(0, 1)^n`.
+  (`exists_admissible`): the values are continuous, hence bounded on `[0, 1]^n`. Datta says this is
+  possible since the common zeros lie in `(0, 1)^n`.
 * **Corrections of Datta's Theorem 5, and of the planned pages, which follow it.**
   - Datta's Theorem 5 sets `D = -1 + ∑_j ∏_i (1 + d_ij)`, but his proof uses
     `∏_i (1 + d_ij) - 1` equations for each `F_j`, and his Theorem 2, the case `d_ij = d`, has
     `D = m((1 + d)^n - 1)`. The two agree only for one polynomial: for `x - 1/2` and `2x - 1`,
     Theorem 5's `D` is `3` and the chains have `2` steps. Here `D = ∑_j (∏_i (1 + d_ij) - 1)`.
   - A constant `F_j` has no Horner step, so no equation would encode `F_j = 0`; with a nonzero
-    constant the game would encode the zeros of the others. Theorem 5 and the pages ask that not
-    all `F_j` be constant; here none is.
+    constant the game would encode the zeros of the others. Theorem 5 states no condition on
+    constancy, and the pages ask only that not all `F_j` be constant; here none is.
   - Datta pins the weights to `1/D`, which leaves Critter's slack weight `0` when `r ≤ n`; the
     pages correct this to `1/(D + 1)`, used here.
 
@@ -726,14 +726,14 @@ Source's version: Datta's construction in the proof of his Theorem 5, for $m$ eq
 unknowns. The theorem sets $D = -1 + \sum_j \prod_i (1 + d_{ij})$, while the proof uses
 $\prod_i (1 + d_{ij}) - 1$ equations for each $F_j$, so the count $D$ here, which is the
 theorem's only for $m = 1$ and agrees with his Theorem 2's $D = m((1 + d)^n - 1)$ for
-$d_{ij} = d$, corrects the theorem's. The theorem allows all but one $F_j$ constant, but a
+$d_{ij} = d$, corrects the theorem's. The theorem states no condition on constancy, but a
 constant $F_j$ has no Horner step, so the final equation $F_j = 0$ would be missing; here none is
 constant. Datta pins the weights to $1/D$, which leaves $c_0 = 0$ when $r \le n$; the value
 $1/(D + 1)$ is used here.
 
 Source: R. S. Datta, "Universality of Nash equilibria", *Mathematics of Operations Research* 28(3)
 (2003), 424–432, the proof of Theorem 5 (numbering of arXiv:math/0301001, the version read). -/
-noncomputable def game (sc δ : Inter F → ℝ) : Player → (∀ p, Act F p) → ℝ :=
+noncomputable def hornerChainGame (sc δ : Inter F → ℝ) : Player → (∀ p, Act F p) → ℝ :=
   fun p s => eval (fun v => if v.2 = s v.1 then 1 else 0) (g F sc δ p (s p))
 
 /-! ### Block-affinity and the variables of the prescribed costs -/
@@ -1033,7 +1033,7 @@ theorem exists_isTotallyMixedNash_game_iff (hF : ∀ j, ∀ c : ℝ, F j ≠ C c
       (∀ t, 0 < (sysVal F a t.1 - δ t) / sc t) ∧ ∑ t, (sysVal F a t.1 - δ t) / sc t < 1)
     (x : ∀ p, Act F p → ℝ) :
     (∃ σ : ∀ p, StdSimplex ℝ (Act F p), (∀ p u, (σ p).weights u = x p u) ∧
-        IsTotallyMixedNash (game F sc δ) σ) ↔
+        IsTotallyMixedNash (hornerChainGame F sc δ) σ) ↔
       (∀ j, eval (fun i => x .alice (some i)) (F j) = 0) ∧
       x .alice none = 1 - ∑ i, x .alice (some i) ∧
       (∀ t, x .bob (some t) = (sysVal F (fun i => x .alice (some i)) t.1 - δ t) / sc t) ∧
@@ -1042,7 +1042,7 @@ theorem exists_isTotallyMixedNash_game_iff (hF : ∀ j, ∀ c : ℝ, F j ≠ C c
       (∀ s, IsFree F s → 0 < x .critter (some s)) ∧
       0 < x .critter none ∧ x .critter none + ∑ s, x .critter (some s) = 1 := by
   rw [(eval_costPolynomial_some_eq_of_blockAffine (g F sc δ) (isBlockAffine_g F sc δ)
-    (avoids_g F sc δ) (game F sc δ) fun p s => rfl).2 x]
+    (avoids_g F sc δ) (hornerChainGame F sc δ) fun p s => rfl).2 x]
   set w : (Σ p, Act F p) → ℝ := fun v => x v.1 v.2 with hw
   set a : Fin n → ℝ := fun i => x .alice (some i) with ha
   set L : SysStep F → ℝ := fun s => eval w (lhs F sc δ s) with hL
