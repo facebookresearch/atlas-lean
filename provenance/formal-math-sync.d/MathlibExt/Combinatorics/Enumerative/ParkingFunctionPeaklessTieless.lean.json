@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/ParkingFunctionPeaklessTieless.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "37a7a66505dc575d8efd3b5e1d11ad3302531d6a190bfe0378b81ddc55a6b6b4", "rationale": "Move the statement and docstring of card_peakless_tieless_parkingFunction unchanged from WantedExt/Combinatorics/Enumerative/ParkingFunctionStatisticsWanted.lean and prove the Catalan count by a direct bijection with Dyck words. Also: Move the tie-and-value map and its bijectivity statement from the statistics wishlist, and prove the bijection. Also: Move the existing Example 29 computation verbatim beside the tie-and-value map and provide a sorted-set computation theorem used by the bijectivity proof. Also: proof refactor — extract noTies_noPeaks_of_valley in peakless-tieless file (quality pass); no statement or docstring changes."}
+  ]
+}
