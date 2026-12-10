@@ -23,14 +23,16 @@ nonempty set `D`. After seeing `y` the observer either stops and takes an action
 price `d` to observe `s` itself and then takes an action that may depend on `s`. A policy chooses
 one of these continuations for every sign. With `t y = ∑ s, w s y`, the posterior
 `p y s = w s y / t y`, the stopping risk `m y = min_a ∑ s, p y s * L s a` and the
-perfect-information risk `v y = ∑ s, p y s * min_a L s a`, the least expected loss over all
-policies is `∑ y with 0 < t y, t y * min (m y) (d + v y)`.
+perfect-information risk `v y = ∑ s, p y s * min_a L s a`, the least loss over all policies,
+where a policy's loss is the `w`-weighted sum of the losses of the continuations it takes, is
+`∑ y with 0 < t y, t y * min (m y) (d + v y)`; when `w` is a joint probability mass, this is the
+least expected loss.
 
 ## Main results
 
 * `costly_second_look`: `v y` is minus the informed value (`informedValue`), for the utility
-  `-L`, of the observation that reveals the state under `p y`; and the least expected loss over
-  all policies is the sum above, attained by some policy.
+  `-L`, of the observation that reveals the state under `p y`; and the least loss over all
+  policies is the sum above, attained by some policy.
 
 ## Implementation notes
 
@@ -59,7 +61,7 @@ open MathlibExt.Probability.Decision.ValueOfInformation
 variable {S Y D : Type*} [Fintype S] [Fintype Y] [Fintype D] [Nonempty D] [DecidableEq S]
 
 -- On the observation that reveals the state, the informed value for the utility `-L` is minus
--- the expected least loss.
+-- the `q`-weighted sum of the least losses.
 private theorem informedValue_reveal (q : S → ℝ) (hq : ∀ s, 0 ≤ q s) (L : S → D → ℝ) :
     informedValue univ univ_nonempty (fun s e => if s = e then q s else 0)
         (fun a s => -L s a) = -∑ s, q s * univ.inf' univ_nonempty (L s) := by
@@ -139,19 +141,19 @@ private theorem exists_cost_eq {w : S → Y → ℝ} (L : S → D → ℝ) (d : 
     simp only [Sum.elim_inr]
     rw [hbuy, ha₀, min_eq_right h]
 
-/-- **Least expected loss with an optional perfect second look.** Let $S$, $Y$ and $D$ be finite
+/-- **Least loss with an optional perfect second look.** Let $S$, $Y$ and $D$ be finite
 sets of states, first signs and actions, $D$ nonempty; let $w_{sy} \ge 0$ be weights of the pairs
 of a state and a sign (for instance a joint probability mass), $L(s, a)$ a real loss and $d$ a
 real price. Put $t_y = \sum_s w_{sy}$, $p_y(s) = w_{sy} / t_y$ (taken to be $0$ when $t_y = 0$),
 $m_y = \min_{a \in D} \sum_s p_y(s) L(s, a)$ and $v_y = \sum_s p_y(s) \min_{a \in D} L(s, a)$.
 A policy $\pi$ assigns to each sign $y$ either an action $a$, taken at once, or a map
 $f : S \to D$: pay $d$, observe the state $s$, which the observation leaves unchanged, and take
-$f(s)$. Its expected loss is $\sum_y \sum_s w_{sy} \ell_s(\pi(y))$, where $\ell_s(a) = L(s, a)$
-and $\ell_s(f) = d + L(s, f(s))$. Then:
+$f(s)$. Its loss is $\sum_y \sum_s w_{sy} \ell_s(\pi(y))$, where $\ell_s(a) = L(s, a)$ and
+$\ell_s(f) = d + L(s, f(s))$ (its expected loss when $w$ is a joint probability mass). Then:
 
 1. $v_y$ is minus the informed value, for the utility $-L$, of the observation that reveals the
    state when the state has the weights $p_y(s)$;
-2. the least expected loss over all policies is
+2. the least loss over all policies is
    $\sum_{y : t_y > 0} t_y \min\{m_y, d + v_y\}$, and some policy attains it.
 
 Source: D. L. Poole and A. K. Mackworth, *Artificial Intelligence: Foundations of Computational
