@@ -9,12 +9,12 @@
     common options: --dry-run | --plan-only, --slug SLUG, --base REVISION, --skip-checks, --whole-vault,
                     --claim-repo REPO, --worker-id ID, --keep-scratch
 
-FOLDER is a folder below blueprint/roadmap/, given from the repository's root (`blueprint/roadmap/A/b`) or from the
+FOLDER is a folder below graph/roadmap/, given from the repository's root (`graph/roadmap/A/b`) or from the
 roadmap (`A/b`); an ENTRY is one of its pages (`x.md`) or subfolders (`x` or `x/`).
 
 The primitive moves entries of FOLDER into a new folder G inside it (docs/graph/rules.md, "Moving a page"):
 
-- it writes G/README.md, titled, and G's row in the subject's links file (blueprint/links/<Subject>.jsonl), with a
+- it writes G/README.md, titled, and G's row in the subject's links file (graph/links/<Subject>.jsonl), with a
   fresh article id (sync_wiki.new_article_id) and, when the mode gives one, `extensions["org.autoform"]["navigation"]`;
 - it moves each entry into G with `autoform move`, one entry at a time, so that every link and annotation naming it is
   rewritten and its `article_id` kept; a folder entry moves whole;
@@ -39,7 +39,7 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/graph/
   their titles, so that the generator and the sync place those modules there; a placement places every page of its
   modules, so a nest that would move one while FOLDER keeps a page it places is refused, naming those pages: nest
   them too;
-- after it writes, it runs `card_moves.py check --base BASE` and `autoform check blueprint --lean-root .` (the
+- after it writes, it runs `card_moves.py check --base BASE` and `autoform check graph --lean-root .` (the
   latter as CI runs it) and reports both, unless --skip-checks; the ledger
   check compares with the newest commit of origin/main the branch holds instead of BASE when BASE is older, as CI
   compares a pull request with main.
@@ -75,7 +75,7 @@ at their destinations; every page and read-back card one of whose links `autofor
 warn about, a link to a carried note or card included (move._pages, move._cards, move._retargeter, which read a
 destination percent-decoded, with its escapes and in any relative spelling); every annotation row it would rebase
 (move._rebaser) and the page of each; the roadmap's root page and the folder pages above what the copy holds, the
-sources, `blueprint/atlas.json`, and a one-line page for each page those pages link to.
+sources, `graph/atlas.json`, and a one-line page for each page those pages link to.
 The files Autoform writes there are copied back, and each links row it rewrote over the checkout's row with its id,
 which must still read as it was copied. Each move checks the claim board `autoform move` reads in the checkout, its
 origin, unless --claim-repo names another. --whole-vault moves in the checkout itself instead, for a small checkout or
@@ -111,7 +111,7 @@ subfield, an entry that is a subfield, a G named as a topic the taxonomy places 
 placement; for parts, a folder of at most 20 entries, or a module folder of at most 120, which generate_wiki leaves
 whole, or a folder page whose own list holds other lines among its items, which the part sections would drop; for
 by-module, a FOLDER that is no topic folder, or whose pages give no module two of them; an empty or multi-line
---title; a scripts/taxonomy.json or blueprint/links/*.jsonl that is not a regular file (a symbolic link, say), which a
+--title; a scripts/taxonomy.json or graph/links/*.jsonl that is not a regular file (a symbolic link, say), which a
 regroup would read through and rewrite whole; a BASE the branch does not contain (merge it first, or pass a --base the
 branch contains), one against which card_moves.py new-moves would refuse to start the fragment, a branch that already
 has a fragment beside it and no --fragment, a --fragment that is published or not the branch's, or a commit or tree
@@ -371,7 +371,7 @@ def read_folder(folder: str, taxonomy: dict) -> Folder:
 
 def shared_files_problem() -> str | None:
     """Why the files every regroup may read and rewrite whole cannot be: scripts/taxonomy.json and the subjects' links
-    files (blueprint/links/*.jsonl), each judged on the entry itself (os.lstat), must be regular files. One that is a
+    files (graph/links/*.jsonl), each judged on the entry itself (os.lstat), must be regular files. One that is a
     symbolic link would be read through and replaced by a regular file holding its target's bytes."""
     found = [wiki.ROOT / "scripts" / "taxonomy.json"]
     if sync.LINKS.is_dir() and not sync.LINKS.is_symlink():

@@ -16,12 +16,12 @@ issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
 
 ## Source ownership
 
-- `blueprint/roadmap/`: the pages and their reading order.
-- `blueprint/links/`: one annotation per page, with its stable `id`, its Lean
+- `graph/roadmap/`: the pages and their reading order.
+- `graph/links/`: one annotation per page, with its stable `id`, its Lean
   link and navigation data.
-- `scripts/taxonomy.json` and `blueprint/atlas.json`: where subjects and
+- `scripts/taxonomy.json` and `graph/atlas.json`: where subjects and
   modules sit.
-- Card records in `blueprint/links/`, and the move ledger: the cards, and the
+- Card records in `graph/links/`, and the move ledger: the cards, and the
   addresses that moves retire ([cards.md](cards.md)).
 - `scripts/mathgraph-map.jsonl`: the imported mathgraph results and their pages
   ([mathgraph-import.md](../mathgraph-import.md#the-map)).
@@ -142,7 +142,7 @@ issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
 
 ### Searching the wiki
 
-Search with `autoform search blueprint '<words>'`, by a few distinctive words of
+Search with `autoform search graph '<words>'`, by a few distinctive words of
 the statement, and again by a Lean name when you know one. A page is a hit only
 when each word occurs in its title, Lean name, path or statement, or in the
 title of a page that contains it, with no synonyms or prefixes: `indices` does
@@ -174,7 +174,7 @@ where the page uses it.
 - **Every page and subfolder is listed on its folder page** (`README.md`). The
   lists are the website's navigation: an unlisted planned page or subfolder
   does not appear.
-- **Each page has one annotation,** in `blueprint/links/<Subject>.jsonl`
+- **Each page has one annotation,** in `graph/links/<Subject>.jsonl`
   (`roadmap.jsonl` for the root page), naming at most one Lean declaration.
   `autoform links set` does not write these files.
 - **Moving a module or folder changes `scripts/taxonomy.json` in the same PR**
@@ -186,7 +186,7 @@ where the page uses it.
 
 The root page's `Domains`, `CSLibExt` and `PhyslibExt` entries link the
 hand-written `## Library navigation` section at the end of
-`blueprint/coverage/README.md`. It is code-library navigation, not a
+`graph/coverage/README.md`. It is code-library navigation, not a
 mathematical region: classify an entry by its source module, and label planned
 destinations apart from implemented ones. The rest of that file is generated:
 keep that exact heading, its three library headings at level three and no
@@ -215,21 +215,21 @@ Never edit these by hand:
   refuse them, and the tests fail on them.
 - Build outputs, never committed: the website, `lean-facts` output,
   `site-src/`, `site/`, the dependency dump.
-- `scripts/wiki-sync.json` and `blueprint/atlas.json`
+- `scripts/wiki-sync.json` and `graph/atlas.json`
   ([Maintaining the graph](maintaining.md)), and `scripts/mathgraph-map.jsonl`
   ([mathgraph-import.md](../mathgraph-import.md#the-map)).
 
-`lean-facts` refuses a checkout whose `blueprint/` differs from HEAD: run it in
+`lean-facts` refuses a checkout whose `graph/` differs from HEAD: run it in
 a disposable checkout or worktree, as the `build the wiki` job does. There,
-`git restore --source=HEAD --staged --worktree -- blueprint` resets it.
+`git restore --source=HEAD --staged --worktree -- graph` resets it.
 
 Every annotation has a unique, permanent `id` (`af_` and 24 hex digits).
 `sync_wiki.py declarations` and `sync_wiki.py ids` assign them; a row without
 one stops `autoform work`.
 
-The required `check the graph` job runs `autoform check blueprint`, which fails
+The required `check the graph` job runs `autoform check graph`, which fails
 on cycles, dangling targets and missing declarations. CI does not run
-`autoform audit blueprint --lean-root .`; reviewers check what it reports
+`autoform audit graph --lean-root .`; reviewers check what it reports
 ([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)). The
 `build the wiki` job publishes the task list as `tasks.json`
 ([Picking a task](../contributing/picking-work.md#picking-a-task)).
