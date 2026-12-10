@@ -27,25 +27,15 @@ namespace MeasureTheory.SignedMeasure
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- **A single cut realizes the Jordan parts on all measurable sets.** Let $\nu$ be a real
-signed measure, with positive and negative measures $\nu^+$ and $\nu^-$ in its Jordan
-decomposition. There is a measurable $H$ such that for every measurable $E$,
-$\nu(E\cap H)=\nu^+(E)$ and $\nu(E\cap H^c)=-\nu^-(E)$.
-
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, proof of 9.30,
-p. 269, https://measure.axler.net/. -/
-theorem exists_cut_jordan_masses (ν : SignedMeasure X) :
+private theorem exists_cut_jordan_masses (ν : SignedMeasure X) :
     ∃ H : Set X, MeasurableSet H ∧ ∀ E : Set X, MeasurableSet E →
       ν (E ∩ H) = ν.toJordanDecomposition.posPart.real E ∧
       ν (E ∩ Hᶜ) = -ν.toJordanDecomposition.negPart.real E := by
-  obtain ⟨N, hm, hP, hM⟩ := ν.toJordanDecomposition.mutuallySingular
-  refine ⟨Nᶜ, hm.compl, fun E hE ↦ ?_⟩
-  rw [compl_compl, ν.apply_eq_posPart_real_sub_negPart_real (hE.inter hm.compl),
-    ν.apply_eq_posPart_real_sub_negPart_real (hE.inter hm)]
-  simp only [measureReal_def, measure_mono_null (s := E ∩ N) inter_subset_right hP,
-    measure_mono_null (s := E ∩ Nᶜ) inter_subset_right hM,
-    measure_inter_conull hM, measure_inter_conull (by simpa only [compl_compl] using hP :
-      ν.toJordanDecomposition.posPart Nᶜᶜ = 0), ENNReal.toReal_zero, zero_sub, sub_zero, and_self]
+  obtain ⟨H, hH, hp, hn, ep, en⟩ := ν.toJordanDecomposition_spec
+  refine ⟨H, hH, fun E hE ↦ ?_⟩
+  rw [ep, en, ν.toMeasureOfZeroLE_real_apply hp hH hE,
+    ν.toMeasureOfLEZero_real_apply hn hH.compl hE, neg_neg, inter_comm E H, inter_comm E Hᶜ]
+  exact ⟨rfl, rfl⟩
 
 /-- **Maximum and minimum signed mass inside a set.** For a real signed measure $\nu$ and
 measurable $E$, the signed masses $\nu(A)$ of measurable $A\subseteq E$ have greatest value

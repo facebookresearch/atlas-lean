@@ -16,13 +16,6 @@ open scoped ENNReal
 private noncomputable def charges : SignedMeasure Bool :=
   VectorMeasure.dirac false (1 : ℝ) + VectorMeasure.dirac true (-1 : ℝ)
 
--- One cut works for both subsets, not a cut selected separately for each one.
-example : ∃ H : Set Bool, MeasurableSet H ∧
-    charges ({false} ∩ H) = charges.toJordanDecomposition.posPart.real {false} ∧
-    charges ({true} ∩ Hᶜ) = -charges.toJordanDecomposition.negPart.real {true} := by
-  obtain ⟨H, hm, h⟩ := charges.exists_cut_jordan_masses
-  exact ⟨H, hm, (h _ (.singleton false)).1, (h _ (.singleton true)).2⟩
-
 -- On the one-atom event both extremal masses are realized by subsets of that same event.
 example : (∃ A ⊆ ({false} : Set Bool), MeasurableSet A ∧
     charges A = charges.toJordanDecomposition.posPart.real {false}) ∧
