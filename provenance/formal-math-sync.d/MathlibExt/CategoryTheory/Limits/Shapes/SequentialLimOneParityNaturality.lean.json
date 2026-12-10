@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOneParityNaturality.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "c9aad02b29525911fdfbefb2ca5e5976d56914b0e08632f28cc0f1497b1d7445", "rationale": "ATLAS mathematical documentation describes naturality of the even-odd product and signed difference comparisons under tower maps. The recorded source retains all Lean maps, equations, signs, categorical hypotheses and independent universes. Also: proof refactor — derive inverse parity naturality from CommSq.vert_inv (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "aecd6a26274f8ebf20e3c6952739bb8338be5e339fb66b9b8ff5796933a483a4"}
+  ]
+}
