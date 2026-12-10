@@ -333,11 +333,12 @@ private theorem leib_le {B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 0 ≤ a) :
             _ = (β 0 + 2 * ε 0) * (a ^ n * (n : ℝ) ^ (B * n)) := by ring
       _ = (β 0 + 2 * ε 0) * K * (a ^ n * (n : ℝ) ^ (B * n)) := by ring
 
-/-- **Finite differences of a product.** Let `B ≥ 3`, `n` and `t` be natural numbers, `a ≥ 0`
-real, and `f r : ℕ → ℝ` for `r : Fin k` sequences such that, for all `j` and `s` with
-`j + s ≤ n`, `|f r (t + s)| ≤ β r` and, if `j ≥ 1`, `|Δʲ (f r) (t + s)| ≤ ε r · aʲ · j^{B j}` with
-`ε r ≥ 0`. Then `|Δⁿ (∏ᵣ f r) (t)| ≤ ∏ᵣ (β r + 2 ε r) · aⁿ · n^{B n}`. Here `Δʲ` is the order-`j`
-forward difference with step `1` and `0⁰ = 1`.
+/-- **Finite differences of a product.** Let $\Delta$ be the unit forward difference.
+Fix $k,n,t,B\in\mathbb N$ with $B\ge3$ and real $a\ge0$. Put $w_j=a^j j^{Bj}$, with $0^0=1$.
+For each $0\le r<k$, take $f_r:\mathbb N\to\mathbb R$ and real $\beta_r,\varepsilon_r$
+with $\varepsilon_r\ge0$. Assume $|f_r(t+s)|\le\beta_r$ for $s\in\mathbb N$ with $s\le n$,
+and $|\Delta^j f_r(t+s)|\le\varepsilon_r w_j$ for $j,s\in\mathbb N$ with $j\ge1$ and $j+s\le n$.
+Then $|\Delta^n(\prod_r f_r)(t)|\le w_n\prod_r(\beta_r+2\varepsilon_r)$.
 
 Source: C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
 Games*, NeurIPS 2021; numbering of arXiv:2108.06924v2 (the version read), Lemmas B.2, 4.6 and B.4
@@ -364,12 +365,14 @@ theorem abs_fwdDiff_iter_prod_le {k n t B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 
     · exact mul_nonneg (hε r) (by positivity)
   · simp [M, show j ≠ 0 by omega]
 
-/-- **Finite differences of a composition with a power series.** Let `f : ℝ → ℝ` satisfy
-`f y = ∑ₖ cₖ yᵏ` for `|y| ≤ ρ`, with `|cₖ| ≤ Q Rᵏ` and `R ≥ 0`. Let `B ≥ 3`, `n ≥ 1` and `t` be
-natural numbers, `a ≥ 0` real, and `0 ≤ ε ≤ ρ` with `6 R ε ≤ 1`, and let `u : ℕ → ℝ` satisfy
-`|Δʲ u (t + s)| ≤ ε · aʲ · j^{B j}` for all `j` and `s` with `j + s ≤ n`, where `Δʲ` is the
-order-`j` forward difference with step `1` and `0⁰ = 1`. Then
-`|Δⁿ (f ∘ u) (t)| ≤ 6 Q R ε · aⁿ · n^{B n}`.
+/-- **Finite differences of a composition with a power series.** Let $n,t,B\in\mathbb N$,
+$n\ge1$ and $B\ge3$. For real $a\ge0$, put $w_j=a^j j^{Bj}$, with $0^0=1$.
+Let $\rho,Q,R,\varepsilon$ be real with $R\ge0$, $0\le\varepsilon\le\rho$ and $6R\varepsilon\le1$.
+Suppose the real series $\sum_{k=0}^\infty c_k y^k$ converges to $f(y)$ for $|y|\le\rho$,
+where $f:\mathbb R\to\mathbb R$ and $|c_k|\le QR^k$ for every $k\in\mathbb N$.
+Let $\Delta$ be the unit forward difference. If $u:\mathbb N\to\mathbb R$ satisfies
+$|\Delta^j u(t+s)|\le\varepsilon w_j$ for $j,s\in\mathbb N$ with $j+s\le n$,
+then $|\Delta^n(f\circ u)(t)|\le6QR\varepsilon w_n$.
 
 Source: C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
 Games*, NeurIPS 2021; numbering of arXiv:2108.06924v2 (the version read), Lemma 4.5 (the
