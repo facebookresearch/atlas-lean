@@ -4,7 +4,8 @@ Discretizations of steady problems, where boundary conditions are imposed at mor
 
 - [Five-point Laplacian](five-point-laplacian.md)
 - [Consistency of the five-point Laplacian](consistency-of-the-five-point-laplacian.md)
-- [Discrete maximum principle for the five-point Laplacian](discrete-maximum-principle-for-the-five-point-laplacian.md)
+- [Discrete maximum principle, five-point Laplacian](discrete-maximum-principle-five-point-laplacian.md)
+- [Unique solvability, five-point Dirichlet problem](unique-solvability-five-point-dirichlet-problem.md)
 - [Maximum-norm stability of the five-point Laplacian](max-norm-stability-of-the-five-point-laplacian.md)
 - [Convergence of the five-point Laplacian](convergence-of-the-five-point-laplacian.md)
 - [Consistency and stability imply convergence](consistency-and-stability-imply-convergence.md)
