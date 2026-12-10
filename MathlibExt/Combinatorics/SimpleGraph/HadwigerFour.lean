@@ -17,7 +17,7 @@ import Mathlib.Data.List.Cycle
 import Mathlib.Tactic.FinCases
 
 /-!
-# Hadwiger's conjecture for four colours
+# The case k = 4 of Hadwiger's conjecture
 
 A connected vertex set with three neighbours on a disjoint cycle gives a complete minor of
 order four. We find this configuration in a graph of minimum degree three by taking a maximal
@@ -317,8 +317,8 @@ theorem colorable_three_of_not_isMinor_cliqueFinGraph_four {V : Type} [Finite V]
     exact h v v.property
   exact hdeg.colorable
 
-/-- **Hadwiger's four-colour threshold.** A finite simple graph $G$ contains the complete graph
-$K_4$ as a minor whenever $\chi(G)\ge 4$.
+/-- **Complete minor of order four from chromatic number at least four.** A finite simple
+graph $G$ contains the complete graph $K_4$ as a minor whenever $\chi(G)\ge 4$.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., §7.3, Corollary 7.3.3, p. 190
 ([Chapter 7](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch7.pdf#page=12)). -/
