@@ -54,9 +54,10 @@ the number of draws through any phase is at most $2\sum_{i\ne b}c_i$, and for $k
 $1028\sum_{i\ne b}\log(k/(\delta\Delta_i))/\Delta_i^2$.
 
 Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
-the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), §2.1 and §3.1,
-Algorithm 3 and Theorem 8. The source gives the sample bound up to a multiplicative constant;
-it does not specify these numerical cutoffs. -/
+the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), §2.1, p. 1082; §3.1,
+Algorithm 3, p. 1086, and Theorem 8, pp. 1086–1087. The source gives the sample bound up to a
+multiplicative constant; it does not specify these numerical cutoffs.
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
 theorem exists_event_successiveElimination (ν : StochasticBandit k) {δ : ℝ}
     (hδ₀ : 0 < δ) (hδ₁ : δ < 1) (hsupp : ∀ i, ∀ᵐ y ∂ν.law i, y ∈ Set.Icc (0 : ℝ) 1)
     (b : Fin k) (hb : ∀ i ≠ b, ν.mean i < ν.mean b) :
@@ -116,8 +117,10 @@ arm the only survivor is $b$, and no more than $2c$ draws are taken before stopp
 confidence is over independent reward stacks; it is not a statement about a fixed sample split.
 
 Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
-the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), §3.1, Algorithm 3
-and Theorem 8, specialized to two arms. The source does not give this numerical cutoff. -/
+the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), §3.1, Algorithm 3,
+p. 1086, and Theorem 8, pp. 1086–1087, specialized to two arms. The source does not
+give this numerical cutoff.
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
 theorem exists_event_two_arms (ν : StochasticBandit 2) {δ : ℝ}
     (hδ₀ : 0 < δ) (hδ₁ : δ < 1) (hsupp : ∀ i, ∀ᵐ y ∂ν.law i, y ∈ Set.Icc (0 : ℝ) 1)
     {b a : Fin 2} (hba : ν.mean a < ν.mean b) :
@@ -169,12 +172,15 @@ replay the chosen arm and do not count toward this budget. With one arm $B=0$ an
 required.
 
 Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
-the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), §3.1, Algorithm 3
-and Theorem 8. The source gives a high-probability order bound, not this numerical budget.
+the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), §3.1, Algorithm 3,
+p. 1086, and Theorem 8, pp. 1086–1087. The source gives a high-probability order bound, not this
+numerical budget.
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf>
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), §33.2, Definition 33.4
-(soundness of a stopping and recommendation rule at confidence level $\delta$); the source
-does not state this result. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+DOI: 10.1017/9781108571401; §33.2, Definition 33.4, p. 406 in the authors’ online edition
+(soundness of a stopping and recommendation rule at confidence level $\delta$). The source does
+not state this result. <https://tor-lattimore.com/downloads/book/book.pdf> -/
 theorem one_sub_le_measureReal_stopped_best [NeZero k] (ν : StochasticBandit k) {δ : ℝ}
     (hδ₀ : 0 < δ) (hδ₁ : δ < 1) (hsupp : ∀ i, ∀ᵐ y ∂ν.law i, y ∈ Set.Icc (0 : ℝ) 1)
     (b : Fin k) (hb : ∀ i ≠ b, ν.mean i < ν.mean b) :
@@ -213,8 +219,10 @@ is at least $1-\delta$. The radius after each surviving arm has been sampled $t\
 $\sqrt{\log(10t^2/\delta)/t}$; any rounds replayed after stopping do not count as samples.
 
 Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
-the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), §3.1, Algorithm 3
-and Theorem 8, specialized to two arms. The source does not specify this numerical budget. -/
+the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), §3.1, Algorithm 3,
+p. 1086, and Theorem 8, pp. 1086–1087, specialized to two arms. The source does not
+specify this numerical budget.
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
 theorem one_sub_le_measureReal_stopped_best_two_arms (ν : StochasticBandit 2) {δ : ℝ}
     (hδ₀ : 0 < δ) (hδ₁ : δ < 1) (hsupp : ∀ i, ∀ᵐ y ∂ν.law i, y ∈ Set.Icc (0 : ℝ) 1)
     {b a : Fin 2} (hba : ν.mean a < ν.mean b) :

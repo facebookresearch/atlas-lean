@@ -30,6 +30,9 @@ rewards of every arm is within `α_s` of the arm's mean, for every `s ≥ 1`.
 ## Main statements
 
 * `measurableSet_isConfidenceEvent`: the event `IsConfidenceEvent ν δ` is measurable.
+* `measureReal_radius_le_abs_le`: for rewards in `[0, 1]`, `0 < δ < 1`, `s ≥ 1` and an arm `i`,
+  the mean of the first `s` rewards of arm `i` is at distance at least `radius k δ s` from the
+  mean of arm `i` with probability at most `2 δ / (5 k s²)`.
 * `one_sub_le_measureReal_isConfidenceEvent`: for rewards in `[0, 1]` and `δ > 0`, the event
   `IsConfidenceEvent ν δ` has probability at least `1 - δ` under the law of the stacks
   (`UCB.stackLaw`).
@@ -45,7 +48,8 @@ of a stack from `1`; the source numbers the arms from `1`.
 
 * E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for the
   Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006),
-  1079–1105, Sections 2.1 and 2.3, and Section 3.1: Algorithm 3 and Theorem 8.
+  1079–1105: Section 2.1 (p. 1082), Section 2.3 with Lemma 4 (pp. 1083–1084), and Section 3.1
+  with Algorithm 3 (p. 1086), Theorem 8 (pp. 1086–1087) and its proof (p. 1087).
   <https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf>
 -/
 
@@ -67,44 +71,50 @@ where $\log$ is the real logarithm, extended by $\log 0 = 0$ and $\log x = \log 
 the square root of a negative number is $0$, and a division by $0$ gives $0$; in particular
 $\alpha_0 = 0$.
 
-Source's version: the source takes $\alpha_t = \sqrt{\ln(c n t^2 / \delta) / t}$ for $n$ arms,
-$\delta > 0$ and a constant $c$, which its proof of Theorem 8 takes greater than $4$; here
-$c = 5$, the number of arms is $k$, and $\delta$ is any real number.
-
 Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
-the Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006),
-1079–1105, Section 3.1, Algorithm 3 and the proof of Theorem 8 (the publisher's copy, the version
-read). <https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
+the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), 1079–1105,
+§3.1, Algorithm 3, p. 1086, and the proof of Theorem 8, p. 1087.
+The source uses a constant $c>4$ in the radius; here $c=5$. At zero samples the radius
+is defined to be zero.
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
 noncomputable def radius (k : ℕ) (δ : ℝ) (t : ℕ) : ℝ :=
   Real.sqrt (Real.log (5 * (k : ℝ) * (t : ℝ) ^ 2 / δ) / t)
 
 /-- **Confidence event of successive elimination.** Let $\nu = (P_0, \dots, P_{k-1})$ be a
-stochastic $k$-armed bandit (`Bandit.StochasticBandit`), with arms $0, \dots, k - 1$ and means
-$\mu_0, \dots, \mu_{k-1}$ (`Bandit.StochasticBandit.mean`), let $\delta$ be a real number, and
+stochastic $k$-armed bandit, with arms $0, \dots, k - 1$ and means
+$\mu_0, \dots, \mu_{k-1}$, let $\delta$ be a real number, and
 let $(x_{m,i})_{m \ge 1,\, 0 \le i \le k - 1}$ be real reward stacks, $x_{m,i}$ being the $m$-th
 reward of arm $i$. The confidence event holds at these stacks when, for every $s \ge 1$ and every
 arm $i$,
 
 $$\left| \frac{1}{s} \sum_{m=1}^{s} x_{m,i} - \mu_i \right| < \alpha_s,$$
 
-where $\alpha_s = \sqrt{\log(5 k s^2 / \delta) / s}$ is the confidence radius (`radius`).
-
-Source's version: in the proof of Theorem 8 the source considers the event that, at every time
-$t$, the empirical mean of every arm still sampled is within $\alpha_t$ of its mean, with a
-non-strict inequality; here the inequality is strict and the event covers every arm and every
-number $s \ge 1$ of samples. For $k = 0$ there is no arm and the event always holds. In Lean the
-stacks are `x : ℕ → Fin k → ℝ`, whose entry `x m i` is $x_{m+1, i}$.
+where $\alpha_s = \sqrt{\log(5 k s^2 / \delta) / s}$ is the confidence radius. For
+$k = 0$ the event holds at every stack. The first stored observation is labelled $m=1$.
 
 Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
-the Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006),
-1079–1105, Section 3.1, the proof of Theorem 8 (the publisher's copy, the version read).
+the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), 1079–1105,
+§3.1, proof of Theorem 8, p. 1087.
+The source describes non-strict confidence bands on the surviving arms. This event uses
+strict bands at every positive stack prefix of every arm.
 <https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
 def IsConfidenceEvent (ν : StochasticBandit k) (δ : ℝ) (x : ℕ → Fin k → ℝ) : Prop :=
   ∀ (s : ℕ), 0 < s → ∀ i : Fin k, |UCB.empMean (fun m ↦ x m i) s - ν.mean i| < radius k δ s
 
-theorem radius_nonneg (k : ℕ) (δ : ℝ) (t : ℕ) : 0 ≤ radius k δ t := Real.sqrt_nonneg _
+private theorem radius_nonneg (k : ℕ) (δ : ℝ) (t : ℕ) : 0 ≤ radius k δ t :=
+  Real.sqrt_nonneg _
 
-/- The confidence event is measurable. -/
+/-- **The confidence event of successive elimination is measurable.** Let $\nu$ be a stochastic
+$k$-armed bandit and let $\delta$ be a real number. The set of real
+reward stacks $(x_{m,i})_{m \ge 1,\, 0 \le i \le k - 1}$ at which the confidence event
+holds is measurable for the product $\sigma$-algebra on the space of all
+stacks, each entry $x_{m,i} \in \mathbb{R}$ carrying the Borel $\sigma$-algebra.
+
+Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
+the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), 1079–1105,
+§3.1, proof of Theorem 8, p. 1087.
+The source uses empirical confidence bands but does not state this measurability result.
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
 theorem measurableSet_isConfidenceEvent (ν : StochasticBandit k) (δ : ℝ) :
     MeasurableSet {x : ℕ → Fin k → ℝ | IsConfidenceEvent ν δ x} := by
   have hset : {x : ℕ → Fin k → ℝ | IsConfidenceEvent ν δ x} =
@@ -120,9 +130,25 @@ theorem measurableSet_isConfidenceEvent (ν : StochasticBandit k) (δ : ℝ) :
 
 variable {ν : StochasticBandit k}
 
-/- For rewards in `[0, 1]`, `0 < δ < 1` and `s ≥ 1`, the mean of the first `s` entries of the
-stack of an arm `i` is at distance at least `radius k δ s` from the mean of arm `i` with
-probability at most `2 δ / (5 k s²)`. -/
+/-- **Deviation bound for one arm in successive elimination.** Let
+$\nu = (P_0, \dots, P_{k-1})$ be a stochastic $k$-armed bandit whose
+rewards lie in $[0, 1]$: for every arm $i$, $P_i$-almost every reward lies in $[0, 1]$. Let $\mu_i$
+be the mean of arm $i$, let $0 < \delta < 1$ and $s \ge 1$, and
+let the reward stacks $(x_{m,i})_{m \ge 1,\, 0 \le i \le k - 1}$ be independent, with $x_{m,i}$
+of law $P_i$. For an arm $i$, let
+$\bar x_{s,i} = \frac{1}{s} \sum_{m=1}^{s} x_{m,i}$ be the mean of its first $s$ rewards. Then
+
+$$\Pr\left[ |\bar x_{s,i} - \mu_i| \ge \alpha_s \right] \le \frac{2 \delta}{5 k s^2},$$
+
+where $\alpha_s = \sqrt{\log(5 k s^2 / \delta) / s}$ is the confidence radius and
+$\log$ is the real logarithm.
+
+Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
+the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), 1079–1105,
+§2.1, p. 1082; §2.3, Lemma 4, p. 1084; §3.1, proof of Theorem 8, p. 1087.
+The source uses the same deviation threshold for a surviving arm, with a constant $c>4$.
+Here $c=5$ and $s$ is a deterministic sample size from one reward stack.
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
 theorem measureReal_radius_le_abs_le (hν : ∀ i, ∀ᵐ r ∂ν.law i, r ∈ Set.Icc (0 : ℝ) 1) {δ : ℝ}
     (hδ : 0 < δ) (hδ1 : δ < 1) {s : ℕ} (hs : 0 < s) (i : Fin k) :
     (UCB.stackLaw ν).real {x | radius k δ s ≤ |UCB.empMean (fun m ↦ x m i) s - ν.mean i|} ≤
@@ -172,31 +198,28 @@ theorem measureReal_radius_le_abs_le (hν : ∀ i, ∀ᵐ r ∂ν.law i, r ∈ S
   exact mul_le_mul_of_nonneg_left (inv_anti₀ hypos (by nlinarith)) (by norm_num)
 
 /-- **The confidence event of successive elimination has probability at least $1 - \delta$.**
-Let $\nu = (P_0, \dots, P_{k-1})$ be a stochastic $k$-armed bandit (`Bandit.StochasticBandit`),
+Let $\nu = (P_0, \dots, P_{k-1})$ be a stochastic $k$-armed bandit,
 with arms $0, \dots, k - 1$, whose rewards lie in $[0, 1]$: for every arm $i$, $P_i$-almost every
-reward lies in $[0, 1]$. Let $\mu_i$ be the mean of arm $i$ (`Bandit.StochasticBandit.mean`) and
+reward lies in $[0, 1]$. Let $\mu_i$ be the mean of arm $i$ and
 let $\delta > 0$. Let the reward stacks $(x_{m,i})_{m \ge 1,\, 0 \le i \le k - 1}$ be
-independent, with $x_{m,i}$ of law $P_i$ (`UCB.stackLaw`). Then, with probability at least
+independent, with $x_{m,i}$ of law $P_i$. Then, with probability at least
 $1 - \delta$, for every $s \ge 1$ and every arm $i$,
 
 $$\left| \frac{1}{s} \sum_{m=1}^{s} x_{m,i} - \mu_i \right| < \alpha_s,$$
 
-where $\alpha_s = \sqrt{\log(5 k s^2 / \delta) / s}$ is the confidence radius (`radius`) and
-$\log$ is the real logarithm: the confidence event (`IsConfidenceEvent`) has probability at least
-$1 - \delta$. For $\delta \ge 1$ the bound says nothing, as $1 - \delta \le 0$, and for $k = 0$ the
-event always holds.
-
-Source's version: the source states, in the proof of Theorem 8, that for a constant $c > 4$ the
-empirical mean of every arm still sampled stays within $\alpha_t = \sqrt{\ln(c n t^2/\delta)/t}$
-of its mean at every time $t$ with high probability, for $n$ arms with rewards in $\{0, 1\}$
-(Section 2.1: the results apply to rewards in $[0, 1]$) and with a non-strict inequality; here
-$c = 5$, the inequality is strict, and the event covers every arm and every number $s \ge 1$ of
-samples. The source does not state the bound $1 - \delta$ for this event in this form.
+where $\alpha_s = \sqrt{\log(5 k s^2 / \delta) / s}$ is the confidence radius and
+$\log$ is the real logarithm: the confidence event has probability at least
+$1 - \delta$. The statement includes every $k$ and every $\delta > 0$: for $k = 0$ there is no
+arm and the event holds at every stack, and for $\delta \ge 1$ the bound says nothing, as
+$1 - \delta \le 0$.
 
 Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
-the Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006),
-1079–1105, Section 2.1, Section 2.3 (Lemma 4) and Section 3.1 (Algorithm 3 and the proof of
-Theorem 8), in the publisher's copy (the version read).
+the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), 1079–1105,
+§2.1, p. 1082; §2.3, Lemma 4, p. 1084; §3.1, Algorithm 3, p. 1086, and
+the proof of Theorem 8, p. 1087.
+The source uses confidence bands for surviving arms to conclude that the best arm is
+retained with probability at least $1-\delta$. Here the event at that confidence level gives
+strict bounds simultaneously for every arm and all its positive sample sizes, with $c=5$.
 <https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
 theorem one_sub_le_measureReal_isConfidenceEvent
     (hν : ∀ i, ∀ᵐ r ∂ν.law i, r ∈ Set.Icc (0 : ℝ) 1) {δ : ℝ} (hδ : 0 < δ) :

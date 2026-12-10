@@ -14,11 +14,11 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # A gap-dependent sample cutoff for successive elimination
 
 Successive elimination with unknown biases (Even-Dar, Mannor and Mansour, Section 3.1,
-Algorithm 3) samples every surviving arm once per round and, at round `t`, uses the confidence
-radius `α_t = √(ln(c n t² / δ) / t)` for `n` arms, a confidence parameter `δ` and a constant `c`.
-The proof of their Theorem 8 eliminates an arm of gap `Δ_i` at a round `t_i` with
-`Δ_i - 2 α_{t_i} ≥ 2 α_{t_i}`, and states `t_i = O(ln(n / (δ Δ_i)) / Δ_i²)`. This file gives an
-explicit such round for `c = 5`, `k` arms and a gap `D`:
+Algorithm 3, p. 1086) samples every surviving arm once per round and, at round `t`, uses the
+confidence radius `α_t = √(ln(c n t² / δ) / t)` for `n` arms, a confidence parameter `δ` and a
+constant `c`. The proof of their Theorem 8 (p. 1087) eliminates an arm of gap `Δ_i` at a round
+`t_i` with `Δ_i - 2 α_{t_i} ≥ 2 α_{t_i}`, and states `t_i = O(ln(n / (δ Δ_i)) / Δ_i²)`. This file
+gives an explicit such round for `c = 5`, `k` arms and a gap `D`:
 
   `t(D, k, δ) = ⌈128 ln(8k / (δ D)) / D²⌉`.
 
@@ -35,6 +35,13 @@ explicit such round for `c = 5`, `k` arms and a gap `D`:
 * `gapCutoff_le_of_two_le`: for `0 < D ≤ 1`, `0 < δ ≤ 1` and `k ≥ 2`,
   `t(D, k, δ) ≤ 514 ln(k / (δ D)) / D²`.
 
+## Scope
+
+The source fixes no constant `c` beyond `c > 4` and states the elimination round only up to a
+constant factor. The value `c = 5` and the constants `128`, `8` and `514` are chosen here; the
+hypotheses `D ≤ 1` and `δ ≤ 1` of the bounds on the cutoff match gaps between means of rewards in
+`[0, 1]` (the source's Section 2.1, p. 1082) and confidence levels `1 - δ ≥ 0`.
+
 ## Conventions
 
 Lean's conventions `x / 0 = 0`, `ln 0 = 0` and `√x = 0` for `x < 0` apply: with `k = 0` or
@@ -42,9 +49,11 @@ Lean's conventions `x / 0 = 0`, `ln 0 = 0` and `√x = 0` for `x < 0` apply: wit
 
 ## References
 
-* E. Even-Dar, S. Mannor and Y. Mansour, *Action elimination and stopping conditions for the
-  multi-armed bandit and reinforcement learning problems*, Journal of Machine Learning Research 7
-  (2006), 1079–1105, Section 3.1, Algorithm 3 and Theorem 8.
+* E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for the
+  Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006),
+  1079–1105, <https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf>: Section 2.1
+  (p. 1082), Section 3.1 (pp. 1085–1087), Algorithm 3 (p. 1086), Theorem 8 (pp. 1086–1087) and
+  its proof (p. 1087).
 -/
 
 @[expose] public section
@@ -58,11 +67,14 @@ number $k$ of arms and a real confidence parameter $\delta$, the cutoff $t(D,k,\
 least natural number that is at least $128\ln(8k/(\delta D))/D^2$, so it is $0$ when that number is
 at most $0$; Lean's conventions $x/0=0$ and $\ln 0=0$ apply.
 
-Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for the
-multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006), 1079–1105,
-Section 3.1, Algorithm 3 and the proof of Theorem 8 (states the elimination round of an arm of gap
-$\Delta_i$ among $n$ arms as $O(\ln(n/(\delta\Delta_i))/\Delta_i^2)$); the source does not state
-explicit constants: this cutoff is introduced here. -/
+Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for the
+Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006), 1079–1105,
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf>, Algorithm 3 (p. 1086) and the proof
+of Theorem 8 (p. 1087). The source states the elimination round of an arm of gap $\Delta_i$ among
+$n$ arms as $t_i = O(\ln(n/(\delta\Delta_i))/\Delta_i^2)$, for the radius
+$\alpha_t = \sqrt{\ln(cnt^2/\delta)/t}$ with a constant $c > 4$, and gives no explicit round. The
+cutoff $t(D,k,\delta)$, with its constants $128$ and $8$, is introduced here, for the gap $D$ in the
+role of $\Delta_i$ and $k$ arms in the role of $n$. -/
 noncomputable def gapCutoff (D : ℝ) (k : ℕ) (δ : ℝ) : ℕ :=
   ⌈128 * log (8 * k / (δ * D)) / D ^ 2⌉₊
 
@@ -75,13 +87,15 @@ $$4\sqrt{\ln(5kt^2/\delta)/t}\le D.$$
 
 With Lean's conventions $x/0=0$ and $\ln 0=0$, the left side is $0$ when $k=0$ or $t=0$.
 
-Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for the
-multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006), 1079–1105,
-Section 3.1, Algorithm 3 (the radius $\alpha_t=\sqrt{\ln(cnt^2/\delta)/t}$ for $n$ arms and a
-constant $c$) and the proof of Theorem 8 (with $c>4$, an arm of gap $\Delta_i$ is eliminated at a
-round $t_i$ with $\Delta_i-2\alpha_{t_i}\ge 2\alpha_{t_i}$, and
-$t_i=O(\ln(n/(\delta\Delta_i))/\Delta_i^2)$); the source does not state explicit constants: the
-case $c=5$ with this cutoff is proved here. -/
+Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for the
+Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006), 1079–1105,
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf>, Algorithm 3 (p. 1086), for the
+radius $\alpha_t=\sqrt{\ln(cnt^2/\delta)/t}$ with $n$ arms and a constant $c$, and the proof of
+Theorem 8 (p. 1087): with $c>4$, an arm of gap $\Delta_i$ is eliminated at a round $t_i$ with
+$\Delta_i-2\alpha_{t_i}\ge 2\alpha_{t_i}$, that is $4\alpha_{t_i}\le\Delta_i$, and
+$t_i=O(\ln(n/(\delta\Delta_i))/\Delta_i^2)$. The source gives no explicit round: the case $c=5$,
+with $k$ arms, the gap $D$ in the role of $\Delta_i$ and the cutoff $t(D,k,\delta)$ with its
+constants $128$ and $8$, is proved here. -/
 theorem four_mul_sqrt_log_div_le_of_gapCutoff_le {D δ : ℝ} {k t : ℕ} (hD : 0 < D) (hδ : 0 < δ)
     (hδ1 : δ ≤ 1) (ht : gapCutoff D k δ ≤ t) :
     4 * √(log (5 * (k : ℝ) * (t : ℝ) ^ 2 / δ) / (t : ℝ)) ≤ D := by
@@ -145,11 +159,13 @@ $0<\delta\le 1$ and a natural number $k\ge 1$, the least natural number
 $t(D,k,\delta)=\lceil 128\ln(8k/(\delta D))/D^2\rceil$ that is at least
 $128\ln(8k/(\delta D))/D^2$ satisfies $t(D,k,\delta)\ge 1$.
 
-Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for the
-multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006), 1079–1105,
-Section 3.1, Algorithm 3 and the proof of Theorem 8 (states the elimination round of an arm of gap
-$\Delta_i$ among $n$ arms as $O(\ln(n/(\delta\Delta_i))/\Delta_i^2)$); the source does not state
-this cutoff: this bound is proved here. -/
+Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for the
+Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006), 1079–1105,
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf>, Algorithm 3 (p. 1086) and the proof
+of Theorem 8 (p. 1087), which states the elimination round of an arm of gap $\Delta_i$ among $n$
+arms as $O(\ln(n/(\delta\Delta_i))/\Delta_i^2)$ for a constant $c > 4$ in the radius. The source
+does not state this cutoff, whose constants $128$ and $8$ are chosen here; the bound is proved here,
+with $D \le 1$ as for gaps between means of rewards in $[0,1]$ (Section 2.1, p. 1082). -/
 theorem gapCutoff_pos {D δ : ℝ} {k : ℕ} (hD : 0 < D) (hD1 : D ≤ 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hk : 1 ≤ k) : 0 < gapCutoff D k δ := by
   rw [gapCutoff, Nat.ceil_pos]
@@ -163,11 +179,13 @@ $128\ln(8k/(\delta D))/D^2$ satisfies
 
 $$t(D,k,\delta)<\frac{128\ln(8k/(\delta D))}{D^2}+1.$$
 
-Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for the
-multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006), 1079–1105,
-Section 3.1, Algorithm 3 and the proof of Theorem 8 (states the elimination round of an arm of gap
-$\Delta_i$ among $n$ arms as $O(\ln(n/(\delta\Delta_i))/\Delta_i^2)$); the source does not state
-this cutoff: this bound is proved here. -/
+Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for the
+Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006), 1079–1105,
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf>, Algorithm 3 (p. 1086) and the proof
+of Theorem 8 (p. 1087), which states the elimination round of an arm of gap $\Delta_i$ among $n$
+arms as $O(\ln(n/(\delta\Delta_i))/\Delta_i^2)$ for a constant $c > 4$ in the radius. The source
+does not state this cutoff, whose constants $128$ and $8$ are chosen here; the bound is proved here,
+with $D \le 1$ as for gaps between means of rewards in $[0,1]$ (Section 2.1, p. 1082). -/
 theorem gapCutoff_lt {D δ : ℝ} {k : ℕ} (hD : 0 < D) (hD1 : D ≤ 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hk : 1 ≤ k) : (gapCutoff D k δ : ℝ) < 128 * log (8 * k / (δ * D)) / D ^ 2 + 1 := by
   have := log_nonneg (one_lt_eight_mul_div hD hD1 hδ hδ1 hk).le
@@ -180,11 +198,14 @@ $128\ln(8k/(\delta D))/D^2$ satisfies
 
 $$t(D,k,\delta)\le\frac{514\ln(k/(\delta D))}{D^2}.$$
 
-Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for the
-multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006), 1079–1105,
-Section 3.1, Algorithm 3 and the proof of Theorem 8 (states the elimination round of an arm of gap
-$\Delta_i$ among $n$ arms as $O(\ln(n/(\delta\Delta_i))/\Delta_i^2)$); the source does not state
-explicit constants: this bound is proved here. -/
+Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for the
+Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006), 1079–1105,
+<https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf>, Algorithm 3 (p. 1086) and the proof
+of Theorem 8 (p. 1087), which states the elimination round of an arm of gap $\Delta_i$ among $n$
+arms as $O(\ln(n/(\delta\Delta_i))/\Delta_i^2)$ for a constant $c > 4$ in the radius, with no
+explicit constant. The constant $514$ is proved here for the cutoff $t(D,k,\delta)$, whose constants
+$128$ and $8$ are chosen here, with $D \le 1$ as for gaps between means of rewards in $[0,1]$
+(Section 2.1, p. 1082) and $k \ge 2$. -/
 theorem gapCutoff_le_of_two_le {D δ : ℝ} {k : ℕ} (hD : 0 < D) (hD1 : D ≤ 1) (hδ : 0 < δ)
     (hδ1 : δ ≤ 1) (hk : 2 ≤ k) : (gapCutoff D k δ : ℝ) ≤ 514 * log (k / (δ * D)) / D ^ 2 := by
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
