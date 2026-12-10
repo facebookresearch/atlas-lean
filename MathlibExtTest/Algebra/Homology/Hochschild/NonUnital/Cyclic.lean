@@ -29,7 +29,8 @@ later-column input. The two outer-word endpoint tests retain the order of multip
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open ModuleCat.Algebra.Hochschild ModuleCat.Algebra.Hochschild.NonUnital
+open ModuleCat.Algebra.Hochschild (hochschildMulAdjacent outerWord mulAdjacent_outerWord)
+open ModuleCat.Algebra.Hochschild.NonUnital
 open scoped TensorProduct BigOperators
 
 namespace MathlibExtTest.Algebra.Homology.Hochschild.NonUnital
@@ -217,9 +218,9 @@ example : signedVertical ℤ A 1 0 = -(bPrimeComplex ℤ A).d 1 0 ∧
     detect₀ 0 0 ((((cyclicBicomplex ℤ A).X 1).d 1 0).hom (word₁ E₁₂ E₂₁)) = 1 := by
   have hp : ¬ Even (1 : ℕ) := by decide
   have hs : signedVertical ℤ A 1 0 = -(bPrimeComplex ℤ A).d 1 0 := by
-    simpa only [if_neg hp] using signedVertical_eq ℤ A 1 0
+    simpa [hp] using signedVertical_eq ℤ A 1 0
   have hv : ((cyclicBicomplex ℤ A).X 1).d 1 0 = (bPrimeComplex ℤ A).d 1 0 := by
-    simpa only [if_neg hp] using cyclicBicomplex_vertical ℤ A 1 0
+    simpa [hp] using cyclicBicomplex_vertical ℤ A 1 0
   refine ⟨hs, ?_, ?_⟩
   · simp [hs, prime_boundary, E₁₂_mul_E₂₁, E₁₁]
   · simp [hv, prime_boundary, E₁₂_mul_E₂₁, E₁₁]
@@ -267,7 +268,7 @@ lemma incoming_alternatingEntry : incoming₁ ≫ ModuleCat.ofHom alternatingEnt
   rw [map_sub, alternatingEntry_rotation, sub_self]
 
 /-- A raw quotient class, formed using the native cokernel projection. -/
-def quotientClass₁ : cokernel incoming₁ :=
+def quotientClass₁ : (cokernel incoming₁ : ModuleCat ℤ) :=
   (cokernel.π incoming₁).hom (word₁ E₁₂ E₂₁)
 
 def quotientDetector : cokernel incoming₁ ⟶ ModuleCat.of ℤ ℤ :=
