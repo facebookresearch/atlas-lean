@@ -126792,6 +126792,7 @@
 "MathlibExt.InformationTheory.AWGNConverse.measureMutualInformation_scalarAWGN_le": "04155d9a209918b1",
 "MathlibExt.InformationTheory.AWGNConverse.measureMutualInformation_scalarAWGN_le_variance": "b3a17dbe42b039a8",
 "MathlibExt.InformationTheory.AWGNConverse.not_scalarPowerBound_const_of_lt": "7e61a9782d037f4c",
+"MathlibExt.InformationTheory.BinaryJohnsonBoundWanted.binaryJohnsonBound": "66799d352f680aaf",
 "MathlibExt.InformationTheory.ChannelCodingAchievability.channelCoding_achievability": "ea648b0a94427c0c",
 "MathlibExt.InformationTheory.ChannelCodingAchievability.exists_mlDecoder": "5dfd0899a4bb70eb",
 "MathlibExt.InformationTheory.ChannelCodingAchievability.measureReal_pi_le_mlErrorProb": "9f99565fa5ea60ab",
