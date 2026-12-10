@@ -580,61 +580,76 @@ private lemma iteratedDeriv_cubic (c₀ c₁ c₂ c₃ x : ℝ) :
       iteratedDeriv_fun_id]
     ring
 
+/-- Two `C⁴` functions that agree on `[0, L]`, `L > 0`, have the same derivatives up to order
+four at every point of `[0, L]`, endpoints included. -/
+private lemma iteratedDeriv_eq_of_eqOn {L : ℝ} (hL : 0 < L) {f g : ℝ → ℝ} (hf : ContDiff ℝ 4 f)
+    (hg : ContDiff ℝ 4 g) (h : Set.EqOn f g (Set.Icc 0 L)) {k : ℕ} (hk : k ≤ 4) {y : ℝ}
+    (hy : y ∈ Set.Icc 0 L) : iteratedDeriv k f y = iteratedDeriv k g y := by
+  have hU : UniqueDiffOn ℝ (Set.Icc (0 : ℝ) L) := uniqueDiffOn_Icc hL
+  rw [← iteratedDerivWithin_eq_iteratedDeriv hU ((hf.of_le (by exact_mod_cast hk)).contDiffAt) hy,
+    ← iteratedDerivWithin_eq_iteratedDeriv hU ((hg.of_le (by exact_mod_cast hk)).contDiffAt) hy]
+  exact iteratedDerivWithin_congr h hy
+
+/-- For `EI ≠ 0` and `L > 0`, two `C⁴` functions `w` and `p` with `EI * w'''' = q` and
+`EI * p'''' = q` on `(0, L)` differ on `[0, L]` by a cubic `c₀ + c₁ x + c₂ x² + c₃ x³`, and on
+`[0, L]` their derivatives of every order `k ≤ 3` differ by the `k`-th derivative of that cubic. -/
+private lemma exists_cubic_sub_of_beam_eq {EI L q : ℝ} {w p : ℝ → ℝ} (hEI : EI ≠ 0) (hL : 0 < L)
+    (hw : ContDiff ℝ 4 w) (hp : ContDiff ℝ 4 p)
+    (hweq : ∀ x ∈ Set.Ioo (0 : ℝ) L, EI * iteratedDeriv 4 w x = q)
+    (hpeq : ∀ x ∈ Set.Ioo (0 : ℝ) L, EI * iteratedDeriv 4 p x = q) :
+    ∃ c₀ c₁ c₂ c₃ : ℝ,
+      (∀ x ∈ Set.Icc (0 : ℝ) L, w x - p x = c₀ + c₁ * x + c₂ * x ^ 2 + c₃ * x ^ 3) ∧
+      ∀ k ≤ 3, ∀ y ∈ Set.Icc (0 : ℝ) L, iteratedDeriv k w y - iteratedDeriv k p y =
+        iteratedDeriv k (fun x : ℝ => c₀ + c₁ * x + c₂ * x ^ 2 + c₃ * x ^ 3) y := by
+  set d := fun y => w y - p y
+  have hdc : ContDiff ℝ 4 d := hw.sub hp
+  have hsub : ∀ (k : ℕ) (y : ℝ), k ≤ 4 → iteratedDeriv k d y =
+      iteratedDeriv k w y - iteratedDeriv k p y := by
+    intro k y hk
+    have h1 : ContDiffAt ℝ k w y := (hw.of_le (by exact_mod_cast hk)).contDiffAt
+    have h2 : ContDiffAt ℝ k p y := (hp.of_le (by exact_mod_cast hk)).contDiffAt
+    exact iteratedDeriv_fun_sub h1 h2
+  have h4 : ∀ y ∈ Set.Ioo (0 : ℝ) L, iteratedDeriv 4 d y = 0 := by
+    intro y hy
+    rw [hsub 4 y le_rfl]
+    have : EI * (iteratedDeriv 4 w y - iteratedDeriv 4 p y) = 0 := by
+      rw [mul_sub, hweq y hy, hpeq y hy, sub_self]
+    exact (mul_eq_zero.mp this).resolve_left hEI
+  -- the difference is a cubic on `[0, L]`, so its derivatives on `[0, L]` are the cubic's
+  obtain ⟨c₀, c₁, c₂, c₃, hc⟩ := exists_cubic_of_iteratedDeriv_four_eq_zero hdc h4
+  refine ⟨c₀, c₁, c₂, c₃, hc, fun k hk y hy => ?_⟩
+  rw [← hsub k y (by omega)]
+  exact iteratedDeriv_eq_of_eqOn hL hdc (by fun_prop) hc (by omega) hy
+
 /-- Uniqueness: every solution of the clamped-free problem agrees with the polynomial on
 `[0, L]`. -/
 lemma IsCantileverSolution.eqOn {EI L q P : ℝ} {w : ℝ → ℝ} (hEI : 0 < EI)
     (hw : IsCantileverSolution EI L q P w) :
     Set.EqOn w (cantileverDeflection EI L q P) (Set.Icc 0 L) := by
-  set d := fun y => w y - cantileverDeflection EI L q P y with hd_def
-  have hdc : ContDiff ℝ 4 d := hw.contDiff.sub (cd_contDiff EI L q P)
-  have hsub : ∀ (k : ℕ) (y : ℝ), k ≤ 4 → iteratedDeriv k d y =
-      iteratedDeriv k w y - iteratedDeriv k (cantileverDeflection EI L q P) y := by
-    intro k y hk
-    have h1 : ContDiffAt ℝ k w y := (hw.contDiff.of_le (by exact_mod_cast hk)).contDiffAt
-    have h2 : ContDiffAt ℝ k (cantileverDeflection EI L q P) y :=
-      ((cd_contDiff EI L q P).of_le (by exact_mod_cast hk)).contDiffAt
-    exact iteratedDeriv_fun_sub h1 h2
-  have h4 : ∀ y ∈ Set.Ioo (0 : ℝ) L, iteratedDeriv 4 d y = 0 := by
-    intro y hy
-    rw [hsub 4 y le_rfl]
-    have e1 := hw.eq y hy
-    have e2 := cantileverDeflection_iteratedDeriv_four hEI.ne' L q P y
-    have : EI * (iteratedDeriv 4 w y - iteratedDeriv 4 (cantileverDeflection EI L q P) y) = 0 := by
-      rw [mul_sub, e1, e2, sub_self]
-    exact (mul_eq_zero.mp this).resolve_left hEI.ne'
-  -- the difference is a cubic on `[0, L]`, so its derivatives on `[0, L]` are the cubic's
-  obtain ⟨c₀, c₁, c₂, c₃, hc⟩ := exists_cubic_of_iteratedDeriv_four_eq_zero hdc h4
-  have hU : UniqueDiffOn ℝ (Set.Icc (0 : ℝ) L) := uniqueDiffOn_Icc hw.span_pos
-  have hcub : ∀ k ≤ 3, ∀ y ∈ Set.Icc (0 : ℝ) L, iteratedDeriv k d y =
-      iteratedDeriv k (fun x : ℝ => c₀ + c₁ * x + c₂ * x ^ 2 + c₃ * x ^ 3) y := by
-    intro k hk y hy
-    rw [← iteratedDerivWithin_eq_iteratedDeriv hU
-        ((hdc.of_le (by exact_mod_cast (show k ≤ 4 by omega))).contDiffAt) hy,
-      ← iteratedDerivWithin_eq_iteratedDeriv hU (by fun_prop) hy]
-    exact iteratedDerivWithin_congr hc hy
+  obtain ⟨c₀, c₁, c₂, c₃, hc, hcub⟩ := exists_cubic_sub_of_beam_eq hEI.ne' hw.span_pos
+    hw.contDiff (cd_contDiff EI L q P) hw.eq
+    (fun x _ => cantileverDeflection_iteratedDeriv_four hEI.ne' L q P x)
   have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) L := ⟨le_rfl, hw.span_pos.le⟩
   have hLm : L ∈ Set.Icc (0 : ℝ) L := ⟨hw.span_pos.le, le_rfl⟩
   -- the four traces of the difference vanish: shear and moment at `L`, slope and deflection at `0`
-  have t3 : iteratedDeriv 3 d L = 0 := by
-    rw [hsub 3 L (by norm_num)]
+  have t3 : iteratedDeriv 3 w L - iteratedDeriv 3 (cantileverDeflection EI L q P) L = 0 := by
     have e1 := hw.shear_right
     have e2 := cantileverDeflection_shear_right hEI.ne' L q P
     have : EI * (iteratedDeriv 3 w L - iteratedDeriv 3 (cantileverDeflection EI L q P) L) = 0 := by
       linarith [mul_sub EI (iteratedDeriv 3 w L)
         (iteratedDeriv 3 (cantileverDeflection EI L q P) L)]
     exact (mul_eq_zero.mp this).resolve_left hEI.ne'
-  have t2 : iteratedDeriv 2 d L = 0 := by
-    rw [hsub 2 L (by norm_num)]
+  have t2 : iteratedDeriv 2 w L - iteratedDeriv 2 (cantileverDeflection EI L q P) L = 0 := by
     have e1 := hw.moment_right
     have e2 := cantileverDeflection_moment_right EI L q P
     have : EI * (iteratedDeriv 2 w L - iteratedDeriv 2 (cantileverDeflection EI L q P) L) = 0 := by
       rw [mul_sub, e1, e2, sub_self]
     exact (mul_eq_zero.mp this).resolve_left hEI.ne'
-  have t1 : iteratedDeriv 1 d 0 = 0 := by
-    rw [hsub 1 0 (by norm_num), iteratedDeriv_one, iteratedDeriv_one, hw.slope_left,
-      deriv_cantileverDeflection_zero, sub_self]
-  have t0 : d 0 = 0 := by
-    simp only [hd_def, hw.zero_left, cantileverDeflection_zero, sub_self]
+  have t1 : iteratedDeriv 1 w 0 - iteratedDeriv 1 (cantileverDeflection EI L q P) 0 = 0 := by
+    rw [iteratedDeriv_one, iteratedDeriv_one, hw.slope_left, deriv_cantileverDeflection_zero,
+      sub_self]
+  have t0 : w 0 - cantileverDeflection EI L q P 0 = 0 := by
+    rw [hw.zero_left, cantileverDeflection_zero, sub_self]
   -- so the four coefficients of the cubic vanish
   obtain ⟨-, p2, p3⟩ := iteratedDeriv_cubic c₀ c₁ c₂ c₃ L
   obtain ⟨p1, -, -⟩ := iteratedDeriv_cubic c₀ c₁ c₂ c₃ 0
@@ -645,7 +660,7 @@ lemma IsCantileverSolution.eqOn {EI L q P : ℝ} {w : ℝ → ℝ} (hEI : 0 < EI
   have e1 : c₁ = 0 := by linarith [hcub 1 (by norm_num) 0 h0]
   have e0 : c₀ = 0 := by linarith [hc 0 h0]
   intro x hx
-  simpa [hd_def, e0, e1, e2, e3, sub_eq_zero] using hc x hx
+  simpa [e0, e1, e2, e3, sub_eq_zero] using hc x hx
 
 /-! ## F. Clamped-free cantilever: tip-force term and boundary example -/
 
@@ -1209,56 +1224,26 @@ lemma IsFreeFreeSolution.add_const {k L P₀ P₁ : ℝ} {f u : ℝ → ℝ}
     rw [hdL]
     exact hL
 
+/-- A free-free solution shifted to vanish at the left end, `x ↦ u x - u 0`, solves the
+fixed-traction problem with the right end force `P₁`. -/
+private lemma IsFreeFreeSolution.isFixedTractionSolution_sub {k L P₀ P₁ : ℝ} {f u : ℝ → ℝ}
+    (hu : IsFreeFreeSolution k L P₀ P₁ f u) :
+    IsFixedTractionSolution k L P₁ f (fun x => u x - u 0) := by
+  obtain ⟨huC, heq, _h0, hL⟩ := hu.add_const (-u 0)
+  exact ⟨huC, heq, sub_self (u 0), hL⟩
+
 /-- The load of a free-free solution is continuous on `[0, L]`, being `-(k * u'')`. -/
 private lemma continuousOn_f_of_freeFree {k L P₀ P₁ : ℝ} {f u : ℝ → ℝ} (hL : 0 < L)
-    (hu : IsFreeFreeSolution k L P₀ P₁ f u) : ContinuousOn f (Set.Icc 0 L) := by
-  have hU : UniqueDiffOn ℝ (Set.Icc 0 L) := uniqueDiffOn_Icc hL
-  obtain ⟨huC, heq, _h0, _hL⟩ := hu
-  have hiter : ContinuousOn (iteratedDerivWithin 2 u (Set.Icc 0 L)) (Set.Icc 0 L) :=
-    huC.continuousOn_iteratedDerivWithin le_rfl hU
-  have hkmul : ContinuousOn (fun x => k * iteratedDerivWithin 2 u (Set.Icc 0 L) x)
-      (Set.Icc 0 L) :=
-    hiter.const_mul k
-  have hneg : ContinuousOn (fun x => -(k * iteratedDerivWithin 2 u (Set.Icc 0 L) x))
-      (Set.Icc 0 L) :=
-    hkmul.neg
-  have hEq : ∀ x ∈ Set.Icc (0 : ℝ) L,
-      f x = -(k * iteratedDerivWithin 2 u (Set.Icc 0 L) x) := by
-    intro x hx
-    exact (heq x hx).symm
-  exact hneg.congr hEq
+    (hu : IsFreeFreeSolution k L P₀ P₁ f u) : ContinuousOn f (Set.Icc 0 L) :=
+  continuousOn_f_of_fixedTraction hL hu.isFixedTractionSolution_sub
 
 /-- Equilibrium of a free-free bar requires zero net load: `P₀ + P₁ + ∫₀ᴸ f = 0`. -/
 lemma IsFreeFreeSolution.net_load {k L P₀ P₁ : ℝ} {f u : ℝ → ℝ} (hL : 0 < L)
     (hu : IsFreeFreeSolution k L P₀ P₁ f u) : P₀ + P₁ + ∫ x in (0 : ℝ)..L, f x = 0 := by
-  have hU : UniqueDiffOn ℝ (Set.Icc 0 L) := uniqueDiffOn_Icc hL
-  have hf : ContinuousOn f (Set.Icc 0 L) := continuousOn_f_of_freeFree hL hu
-  obtain ⟨huC, heq, h0, hLend⟩ := hu
-  have hC1 : ContDiffOn ℝ 1 (derivWithin u (Set.Icc 0 L)) (Set.Icc 0 L) :=
-    huC.derivWithin hU le_rfl
-  have hg_cont : ContinuousOn (fun y => k * derivWithin u (Set.Icc 0 L) y)
-      (Set.Icc 0 L) :=
-    hC1.continuousOn.const_mul k
-  have hderiv : ∀ y ∈ Set.Ioo (0 : ℝ) L,
-      HasDerivAt (fun y => k * derivWithin u (Set.Icc 0 L) y) (-f y) y := by
-    intro y hy
-    have hy_mem : y ∈ Set.Icc (0 : ℝ) L := ⟨le_of_lt hy.1, le_of_lt hy.2⟩
-    have h2nd := hasDerivAt_second_of_contDiffOn_two hL huC hy
-    have hkmul := HasDerivAt.const_mul k h2nd
-    have heqy := heq y hy_mem
-    have hval : k * iteratedDerivWithin 2 u (Set.Icc 0 L) y = -f y := by linarith
-    rw [hval] at hkmul
-    exact hkmul
-  have hneg_cont : ContinuousOn (fun y => -f y) (Set.Icc 0 L) := hf.neg
-  have hint := ContinuousOn.intervalIntegrable_of_Icc (μ:=MeasureTheory.volume)
-    (le_of_lt hL) hneg_cont
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (le_of_lt hL) hg_cont
-    hderiv hint
-  have hneg_eq : (∫ x in (0 : ℝ)..L, -f x) = -(∫ x in (0 : ℝ)..L, f x) :=
-    intervalIntegral.integral_neg
-  rw [hneg_eq] at hFTC
-  have hk0 : k * derivWithin u (Set.Icc 0 L) 0 = -P₀ := by linarith
-  rw [hLend, hk0] at hFTC
+  -- the load path of the shifted solution at the left end
+  have hax := hu.isFixedTractionSolution_sub.axialForce_eq 0 ⟨le_rfl, hL.le⟩
+  rw [derivWithin_sub_const (u 0)] at hax
+  have h0 : -(k * derivWithin u (Set.Icc 0 L) 0) = P₀ := hu.2.2.1
   linarith
 
 section ClosedCell
@@ -1441,16 +1426,6 @@ private lemma iteratedDeriv_uld (q EI L : ℝ) (n : ℕ) (x : ℝ) :
   rw [iteratedDeriv_fun_add h1 h2, iteratedDeriv_fun_add h3 h4]
   simp only [iteratedDeriv_const_mul_field]
 
-/-- Two `C⁴` functions that agree on `[0, L]`, `L > 0`, have the same derivatives up to order
-four at every point of `[0, L]`, endpoints included. -/
-private lemma iteratedDeriv_eq_of_eqOn {L : ℝ} (hL : 0 < L) {f g : ℝ → ℝ} (hf : ContDiff ℝ 4 f)
-    (hg : ContDiff ℝ 4 g) (h : Set.EqOn f g (Set.Icc 0 L)) {k : ℕ} (hk : k ≤ 4) {y : ℝ}
-    (hy : y ∈ Set.Icc 0 L) : iteratedDeriv k f y = iteratedDeriv k g y := by
-  have hU : UniqueDiffOn ℝ (Set.Icc (0 : ℝ) L) := uniqueDiffOn_Icc hL
-  rw [← iteratedDerivWithin_eq_iteratedDeriv hU ((hf.of_le (by exact_mod_cast hk)).contDiffAt) hy,
-    ← iteratedDerivWithin_eq_iteratedDeriv hU ((hg.of_le (by exact_mod_cast hk)).contDiffAt) hy]
-  exact iteratedDerivWithin_congr h hy
-
 /-- Existence: for a positive span the uniform-load quartic solves the simply supported
 problem. -/
 lemma isSimplySupportedSolution_uniformLoadDeflection {EI L : ℝ} (hEI : 0 < EI) (hL : 0 < L)
@@ -1466,39 +1441,19 @@ quartic on `[0, L]`. -/
 lemma IsSimplySupportedSolution.eqOn {EI L q : ℝ} {w : ℝ → ℝ} (hEI : 0 < EI)
     (hw : IsSimplySupportedSolution EI L q w) :
     Set.EqOn w (uniformLoadDeflection q EI L) (Set.Icc 0 L) := by
-  set d := fun y => w y - uniformLoadDeflection q EI L y with hd_def
-  have hdc : ContDiff ℝ 4 d := hw.contDiff.sub (uld_contDiff q EI L)
-  have hsub : ∀ (k : ℕ) (y : ℝ), k ≤ 4 → iteratedDeriv k d y =
-      iteratedDeriv k w y - iteratedDeriv k (uniformLoadDeflection q EI L) y := by
-    intro k y hk
-    have h1 : ContDiffAt ℝ k w y := (hw.contDiff.of_le (by exact_mod_cast hk)).contDiffAt
-    have h2 : ContDiffAt ℝ k (uniformLoadDeflection q EI L) y :=
-      ((uld_contDiff q EI L).of_le (by exact_mod_cast hk)).contDiffAt
-    exact iteratedDeriv_fun_sub h1 h2
-  have h4 : ∀ y ∈ Set.Ioo (0 : ℝ) L, iteratedDeriv 4 d y = 0 := by
-    intro y hy
-    rw [hsub 4 y le_rfl]
-    have e1 := hw.eq y hy
-    have e2 := uniformLoadDeflection_ei_mul_iteratedDeriv_four q EI L hEI y
-    have : EI * (iteratedDeriv 4 w y - iteratedDeriv 4 (uniformLoadDeflection q EI L) y) = 0 := by
-      rw [mul_sub, e1, e2, sub_self]
-    exact (mul_eq_zero.mp this).resolve_left hEI.ne'
-  obtain ⟨c₀, c₁, c₂, c₃, hc⟩ := exists_cubic_of_iteratedDeriv_four_eq_zero hdc h4
-  have hcub : ∀ k ≤ 3, ∀ y ∈ Set.Icc (0 : ℝ) L, iteratedDeriv k d y =
-      iteratedDeriv k (fun x : ℝ => c₀ + c₁ * x + c₂ * x ^ 2 + c₃ * x ^ 3) y :=
-    fun k hk y hy => iteratedDeriv_eq_of_eqOn hw.span_pos hdc (by fun_prop) hc (by omega) hy
+  obtain ⟨c₀, c₁, c₂, c₃, hc, hcub⟩ := exists_cubic_sub_of_beam_eq hEI.ne' hw.span_pos
+    hw.contDiff (uld_contDiff q EI L) hw.eq
+    (fun x _ => uniformLoadDeflection_ei_mul_iteratedDeriv_four q EI L hEI x)
   have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) L := ⟨le_rfl, hw.span_pos.le⟩
   have hLm : L ∈ Set.Icc (0 : ℝ) L := ⟨hw.span_pos.le, le_rfl⟩
-  have t0 : d 0 = 0 := by
-    simp only [hd_def, hw.zero_left, uniformLoadDeflection_zero_left, sub_self]
-  have tL : d L = 0 := by
-    simp only [hd_def, hw.zero_right, uniformLoadDeflection_zero_right, sub_self]
-  have t20 : iteratedDeriv 2 d 0 = 0 := by
-    rw [hsub 2 0 (by norm_num), hw.curvature_left, uniformLoadDeflection_secondDeriv_zero_left,
-      sub_self]
-  have t2L : iteratedDeriv 2 d L = 0 := by
-    rw [hsub 2 L (by norm_num), hw.curvature_right, uniformLoadDeflection_secondDeriv_zero_right,
-      sub_self]
+  have t0 : w 0 - uniformLoadDeflection q EI L 0 = 0 := by
+    rw [hw.zero_left, uniformLoadDeflection_zero_left, sub_self]
+  have tL : w L - uniformLoadDeflection q EI L L = 0 := by
+    rw [hw.zero_right, uniformLoadDeflection_zero_right, sub_self]
+  have t20 : iteratedDeriv 2 w 0 - iteratedDeriv 2 (uniformLoadDeflection q EI L) 0 = 0 := by
+    rw [hw.curvature_left, uniformLoadDeflection_secondDeriv_zero_left, sub_self]
+  have t2L : iteratedDeriv 2 w L - iteratedDeriv 2 (uniformLoadDeflection q EI L) L = 0 := by
+    rw [hw.curvature_right, uniformLoadDeflection_secondDeriv_zero_right, sub_self]
   obtain ⟨-, p2L, -⟩ := iteratedDeriv_cubic c₀ c₁ c₂ c₃ L
   obtain ⟨-, p20, -⟩ := iteratedDeriv_cubic c₀ c₁ c₂ c₃ 0
   have e2 : c₂ = 0 := by
@@ -1520,7 +1475,7 @@ lemma IsSimplySupportedSolution.eqOn {EI L q : ℝ} {w : ℝ → ℝ} (hEI : 0 <
     have h' : c₁ * L = 0 := by linarith
     exact (mul_eq_zero.mp h').resolve_right hw.span_pos.ne'
   intro x hx
-  simpa [hd_def, e0, e1, e2, e3, sub_eq_zero] using hc x hx
+  simpa [e0, e1, e2, e3, sub_eq_zero] using hc x hx
 
 /-- Characterization: for `EI > 0` and `L > 0` the solutions of the simply supported problem are
 exactly the `C⁴` functions that agree with the uniform-load quartic on `[0, L]`. -/
