@@ -65,8 +65,8 @@ taken in $[0, \infty]$, so it is $0$ when there is no state–action pair.
 
 The metric properties hold for $1 \le p$ (`maximalWasserstein_self`, `maximalWasserstein_comm`,
 `maximalWasserstein_triangle`, `eq_of_maximalWasserstein_eq_zero`); on finite nonempty sets the
-supremum is a maximum (`exists_wasserstein_eq_maximalWasserstein`), and on finite sets it is
-finite between return-distribution functions with finite $p$-th moments
+supremum is a maximum (`exists_wasserstein_eq_maximalWasserstein`), and, for $1 \le p$, on finite
+sets it is finite between return-distribution functions with finite $p$-th moments
 (`maximalWasserstein_lt_top`).
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
@@ -106,7 +106,9 @@ return-distribution function $\eta$, $\bar d_p(\eta, \eta) = 0$.
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning*, ICML 2017, arXiv:1707.06887v1, Lemma 2 (p. 3): "$\bar d_p$ is a metric over value
-distributions." -/
+distributions", for $1 \le p \le \infty$ (Section 3.1) on the value distributions with bounded
+moments (Section 3.2). The exponents $0 < p < 1$ and return-distribution functions without bounded
+moments are derived here. -/
 theorem maximalWasserstein_self {p : ℝ} (hp : 0 < p) (η : ReturnDistribution S A) :
     maximalWasserstein p η η = 0 := by
   simp [maximalWasserstein, wasserstein_self hp]
@@ -116,7 +118,9 @@ return-distribution functions $\eta$ and $\mu$, $\bar d_p(\eta, \mu) = \bar d_p(
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning*, ICML 2017, arXiv:1707.06887v1, Lemma 2 (p. 3): "$\bar d_p$ is a metric over value
-distributions." -/
+distributions", for $1 \le p \le \infty$ (Section 3.1) on the value distributions with bounded
+moments (Section 3.2). The other real exponents and return-distribution functions without bounded
+moments are derived here. -/
 theorem maximalWasserstein_comm (p : ℝ) (η μ : ReturnDistribution S A) :
     maximalWasserstein p η μ = maximalWasserstein p μ η := by
   simp only [maximalWasserstein, wasserstein_comm p (η _ _)]
@@ -127,7 +131,9 @@ $\bar d_p(\eta, \nu) \le \bar d_p(\eta, \mu) + \bar d_p(\mu, \nu)$, in $[0, \inf
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning*, ICML 2017, arXiv:1707.06887v1, Lemma 2 (p. 3): "$\bar d_p$ is a metric over value
-distributions", whose proof (Appendix B) checks only this inequality. -/
+distributions", on the value distributions with bounded moments (Section 3.2), whose proof
+(Appendix B) checks only this inequality. Return-distribution functions without bounded moments,
+with values in $[0, \infty]$, are derived here. -/
 theorem maximalWasserstein_triangle {p : ℝ} (hp : 1 ≤ p) (η μ ν : ReturnDistribution S A) :
     maximalWasserstein p η ν ≤ maximalWasserstein p η μ + maximalWasserstein p μ ν := by
   refine iSup₂_le fun x a ↦ (wasserstein_triangle hp _ (μ x a) _).trans ?_
@@ -139,7 +145,8 @@ return-distribution functions $\eta$ and $\mu$, if $\bar d_p(\eta, \mu) = 0$ the
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning*, ICML 2017, arXiv:1707.06887v1, Lemma 2 (p. 3): "$\bar d_p$ is a metric over value
-distributions." -/
+distributions", on the value distributions with bounded moments (Section 3.2).
+Return-distribution functions without bounded moments are derived here. -/
 theorem eq_of_maximalWasserstein_eq_zero {p : ℝ} (hp : 1 ≤ p) {η μ : ReturnDistribution S A}
     (h : maximalWasserstein p η μ = 0) : η = μ := by
   funext x a
