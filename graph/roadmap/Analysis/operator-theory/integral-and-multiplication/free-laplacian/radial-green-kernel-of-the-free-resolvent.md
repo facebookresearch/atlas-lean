@@ -42,7 +42,7 @@ $$
 
 ## Expansion
 
-Attach the Bessel evaluations and estimates and the analytic continuation of the integrated kernel used in Teschl, §7.5, (7.52)–(7.59), pp. 202–203.
+Attach the bounded invertibility of $H_0-z$ for every $z\notin[0,\infty)$, obtained from multiplication by $|\xi|^2-z$ under the Fourier realization (Teschl, §7.3, Theorem 7.17 and (7.32), p. 198), and the Bessel evaluations and estimates and the analytic continuation of the integrated kernel used in §7.5, (7.52)–(7.59), pp. 202–203.
 
 ## Sources
 
