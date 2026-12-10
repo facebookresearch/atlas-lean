@@ -70,15 +70,16 @@ theorem tendstoUniformlyOn_poissonKernel_radial_off_one {δ : ℝ} (hδ : 0 < δ
   rw [dist_zero_left]
   exact (norm_poissonKernel_radial_le hδ hr.1 hr.2.1 hr.2.2 z hz).trans_lt hbound
 
-/-- **Vanishing Poisson mass outside a fixed boundary neighborhood.** On the circle of period
-$T>0$, let $m$ be a finite positive Borel measure and write $z(t)=\exp(2\pi i t/T)$. Given
-$\delta>0$, the integral of $P_r(z(t))=(1-r^2)/|z(t)-r|^2$ over the set $|z(t)-1|\ge\delta$
-tends to zero as $r\uparrow1$.
+/-- **Vanishing Poisson mass outside a fixed boundary neighborhood.** For $T\in\mathbb R$, let
+$m$ be a finite positive Borel measure on $\mathbb R/T\mathbb Z$ and $z$ its canonical map to the
+unit circle: $z(t)=\exp(2\pi i t/T)$ if $T\ne0$, and $z(t)=1$ if $T=0$. Given $\delta>0$,
+the integral of $P_r(z(t))=(1-r^2)/|z(t)-r|^2$ over $|z(t)-1|\ge\delta$ tends to zero as
+$r\uparrow1$.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §11A, result
-11.16(c), p. 346, https://measure.axler.net/. The book uses normalized angular measure;
-the formulation for finite Borel measures in positive-period coordinates is derived here. -/
-theorem tendsto_setIntegral_poissonKernel_radial_off_one {T : ℝ} [Fact (0 < T)]
+11.16(c), p. 346, https://measure.axler.net/. Positive period and normalized angular measure
+recover Axler's setting; the form for arbitrary $T$ and finite Borel measure is derived here. -/
+theorem tendsto_setIntegral_poissonKernel_radial_off_one {T : ℝ}
     (m : Measure (AddCircle T)) [IsFiniteMeasure m] {δ : ℝ} (hδ : 0 < δ) :
     Tendsto (fun r : ℝ ↦ ∫ t in {t : AddCircle T | δ ≤ ‖(AddCircle.toCircle t : ℂ) - 1‖},
       poissonKernel 0 (r : ℂ) (AddCircle.toCircle t) ∂m) (𝓝[<] 1) (𝓝 0) := by
