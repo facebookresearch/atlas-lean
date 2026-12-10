@@ -18,9 +18,9 @@ is dominated by the product of the dominating series, which have nonnegative coe
 
 For a normalized newform $f = \sum a_n q^n$ of weight $2$ and level $N$ and a prime $p \nmid N$, write
 $1 - a_p X + p X^2 = (1 - \sqrt p\, \alpha_p X)(1 - \sqrt p\, \beta_p X)$; by the
-[Euler product, the reality of $a_p$ and the bound $|a_p| \le 2\sqrt p$](weight-two-newform-euler-product-and-sign.md), $\alpha_p$
+[reality of $a_p$ and the bound $|a_p| \le 2\sqrt p$](weight-two-newform-euler-product-and-sign.md), $\alpha_p$
 and $\beta_p$ are complex conjugate of absolute value $1$, so $(\alpha_p, \beta_p)$ is
-such a pair, and the factor at $p$ of $L(f, s) L(f \otimes \lambda, s)$, where $\lambda$ is the completely
+such a pair, and, by the [Euler product](../l-functions-of-modular-forms/hecke-relations-and-euler-product-of-a-weight-two-newform.md) of $L(f, s)$, the factor at $p$ of $L(f, s) L(f \otimes \lambda, s)$, where $\lambda$ is the completely
 multiplicative function with $\lambda(p) = -1$, is the factor at $p$ of $\Psi$. At a prime $p \mid N$ the factor of
 $L(f, s) L(f \otimes \lambda, s)$ is $(1 - a_p^2 p^{-2s})^{-1}$ with $a_p \in \{0, 1, -1\}$, whose coefficients are
 also bounded by those of the factor $(1 - p^{1 - 2s})^{-2}$ of $\zeta(2s - 1)^2$. This is the first half of

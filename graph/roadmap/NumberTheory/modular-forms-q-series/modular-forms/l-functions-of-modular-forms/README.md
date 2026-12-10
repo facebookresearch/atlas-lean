@@ -2,6 +2,7 @@
 
 - [The Mellin transform of a cusp form is its `L`-series times `(2π)^{-s} Γ(s)`](mellin-convergent-and-mellin-eq-lseries.md)
 - [Mellin transform of a weight-two cusp form](mellin-transform-of-a-weight-two-cusp-form.md)
+- [Hecke relations and Euler product of a weight-two newform on $\Gamma_0(N)$](hecke-relations-and-euler-product-of-a-weight-two-newform.md)
 - [The local Rankin–Selberg identity](rankin-selberg-local-identity.md)
 - [Euler Term](euler-term.md)
 - [The Euler product, truncated](sum-log-le.md)
