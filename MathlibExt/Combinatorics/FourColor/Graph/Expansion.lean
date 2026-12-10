@@ -37,6 +37,8 @@ open SimpleGraph Equiv Equiv.Perm Function
 variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
   {x y : V} (hxy : G.Adj x y) [DecidableRel (contractEdge G x y).Adj]
 
+namespace Expansion
+
 /-- The Euler sum $\#e + \#n + \#(e n)$ of two permutations. -/
 noncomputable def eulerSum {α : Type*} (e n : Perm α) : ℕ :=
   numOrbits e + numOrbits n + numOrbits (e * n)
@@ -70,6 +72,10 @@ omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] [DecidableRel (contractEdg
 theorem lam_dartYX : lam hxy (dartYX hxy) = ⟨x, G.ne_of_adj hxy⟩ :=
   contractMap_y _
 
+end Expansion
+
+open Expansion
+
 omit [DecidableRel G.Adj] in
 /-- Lifting preserves cycles: if $u, v$ lie in one cycle of $\sigma$, then $\hat u, \hat v$ lie in
 one cycle of $\hat\sigma$. -/
@@ -86,7 +92,7 @@ theorem sameCycle_liftPerm (σ : Perm (contractEdge G x y).Dart) {u v : (contrac
 variable (R' : RotationSystem (contractEdge G x y)) (t₀ : (contractEdge G x y).Dart) (L : ℕ)
 
 /-- The lift of the dart at position `r` around the merged vertex. -/
-noncomputable def posDart (r : ℕ) : G.Dart := liftDart hxy (R'.rot^[r] t₀)
+noncomputable def Expansion.posDart (r : ℕ) : G.Dart := liftDart hxy (R'.rot^[r] t₀)
 
 /-- **State of the expansion.** Permutations `e`, `n` of the darts of `G`, obtained from the
 lifted reversal and rotation by inserting `k` new edges whose darts form `ins`, together with
@@ -242,12 +248,14 @@ noncomputable def insert (S : ExpState hxy R' t₀ L) {p q a b : G.Dart}
 
 /-- **Finishing the expansion.** Let `S` be a state of the expansion of a planar rotation
 system `R'` of `G / xy` at the dart `t₀` leaving the merged vertex, with `1 ≤ L`. Suppose that
+
 * every dart of `G` that is not a lift is `x → y`, `y → x` or an inserted dart (`hall`);
 * the node permutation of `S` does not send the lift of `t_{L-1}` to the lift of `t₀` (`hab`);
 * the darts at `x` are `x → y` and the lifts of `t_r`, `r < L`, which are pairwise distinct
   and leave `x` (`hxdarts`, `hinj`, `hxfst`);
 * the rotation of `R'` has one cycle per vertex of `G / xy` (`hcount'`);
 * `G` is connected and has no isolated vertex (`hconn`, `hiso`).
+
 Then splitting the cycle around the merged vertex after the lift of `t_{L-1}` and before the
 lift of `t₀`, and joining the two parts by the edge `x y`, gives a planar rotation system of
 `G`. -/

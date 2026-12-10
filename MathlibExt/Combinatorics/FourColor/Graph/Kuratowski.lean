@@ -100,7 +100,7 @@ theorem exists_walk_of_contract {V : Type} {G : SimpleGraph V} {x y : V} (hxy : 
         exact ⟨c', by simp [hc'], rfl⟩
 
 /-- In a set of two elements, two elements different from a third coincide. -/
-theorem eq_of_card_eq_two {V : Type} [Fintype V] (h : Fintype.card V = 2) {u w v : V}
+private theorem eq_of_card_eq_two {V : Type} [Fintype V] (h : Fintype.card V = 2) {u w v : V}
     (huv : u ≠ v) (hwv : w ≠ v) : u = w := by
   classical
   by_contra huw
@@ -235,7 +235,7 @@ theorem adj_of_isVertexConnected_of_card_four {V : Type} [Fintype V] {G : Simple
 
 /-- `exists_planar_rotationSystem` for vertex sets of a given size $n$, by strong induction on
 $n$. -/
-theorem exists_planar_rotationSystem_aux (n : ℕ) : ∀ (V : Type) [Fintype V] [DecidableEq V]
+private theorem exists_planar_rotationSystem_aux (n : ℕ) : ∀ (V : Type) [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj], Fintype.card V = n → G.IsVertexConnected 3 →
     IsPlanar G → ∃ R : RotationSystem G, R.toHypermap.Planar := by
   induction n using Nat.strong_induction_on with

@@ -25,7 +25,7 @@ merged vertex into the edge `x y`.
 
 namespace MetaMathlibExt.FourColor
 
-open SimpleGraph Equiv Equiv.Perm Function
+open SimpleGraph Equiv Equiv.Perm Function Expansion
 
 variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
   {x y : V} (hxy : G.Adj x y) [DecidableRel (contractEdge G x y).Adj]
