@@ -26416,6 +26416,7 @@
   "WantedExt/Biology/NeutralOverhangBoundsWanted": {"to": "Biology/molecular-evolution", "title": "Neutral indel model"},
   "WantedExt/Biology/NeutralTransmissionModifierWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Modifier theory and the evolution of recombination", "folder": "modifier-theory-and-the-evolution-of-recombination"},
   "WantedExt/Biology/NitrogenBalanceWanted": {"to": "Biology/biochemistry", "title": "Nitrogen balance"},
+  "WantedExt/Biology/NoSampledDescendantWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/NoisePowerSpectralDensityWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Linear noise approximation"},
   "WantedExt/Biology/Omics/ConfoundedGLMErrorBoundsWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Confounded exponential-family GLMs"},
   "WantedExt/Biology/Omics/PreliminaryLogLinearBiasWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Compositional and microbiome data"},
