@@ -1,6 +1,6 @@
 # Expected genetic variance per site under pleiotropic stabilizing selection
 
-In the model of [allelic dynamics under pleiotropic stabilizing selection](allelic-dynamics-under-pleiotropic-stabilizing-selection.md) with isotropic mutation, the expected contribution of a site with scaled selection coefficient $S=2Ns$ to the additive genetic variance of a focal trait (monomorphic sites counted as $0$) factorises as
+In the model of [allelic dynamics under pleiotropic stabilizing selection](gaussian-equilibrium-phenotype-distribution.md) with isotropic mutation, the expected contribution of a site with scaled selection coefficient $S=2Ns$ to the additive genetic variance of a focal trait (monomorphic sites counted as $0$) factorises as
 
 $$\mathbb E\big(2a_1^2pq\mid S\big)=\mathbb E(a_1^2\mid S)\,\mathbb E(2pq\mid S)=\frac{w^2}{2Nn}\,S\,\mathbb E(2pq\mid S),$$
 
@@ -16,7 +16,9 @@ Given $S$, the allele's effect direction and its frequency trajectory are indepe
 
 ## Depends on
 
-- [Allelic dynamics under pleiotropic stabilizing selection](allelic-dynamics-under-pleiotropic-stabilizing-selection.md)
+- [Gaussian equilibrium phenotype distribution](gaussian-equilibrium-phenotype-distribution.md)
+- [Moments of allele-frequency change at a site](moments-of-allele-frequency-change-at-a-site.md)
+- [Underdominant selection coefficient of an allele](underdominant-selection-coefficient-of-an-allele.md)
 - [Effect sizes given selection in Fisher's geometric model](effect-sizes-given-selection-in-fisher-s-geometric-model.md)
 
 ## Sources
