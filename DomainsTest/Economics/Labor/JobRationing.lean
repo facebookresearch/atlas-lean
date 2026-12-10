@@ -19,10 +19,11 @@ import Mathlib.Tactic.NormNum
 
 * The job-finding probability `f(θ) = θ/(1 + θ)`, with `s = δ = 1/2`, is a matching environment:
   `q(θ) = 1/(1 + θ)`. Its Beveridge curve at `θ = 1` is `2/3`.
-* In the rationing model with `α = 1/2`, `w₀ = 1` and `γ = 0`, the threshold is `a^R = 2` and the
-  frictionless employment at `a = 1` is `N^R(1) = 1/4`. Along every equilibrium path at `a = 1`
-  with positive tightness, employment tends to `1/4`, jobs are rationed and rationing
-  unemployment is `3/4`.
+* In the rationing model with `α = 1/2`, `w₀ = 1` and `γ = 0`, at `a = 1` and recruiting cost
+  `c = 40/31`, tightness `1/30` and employment `1/16` form an equilibrium, so the conditions can
+  be met. The threshold is `a^R = 2` and the frictionless employment at `a = 1` is
+  `N^R(1) = 1/4`. Along every equilibrium path at `a = 1`, employment tends to `1/4`, jobs are
+  rationed and rationing unemployment is `3/4`.
 * At the threshold `a = a^R = 2`, the formula gives `N^R(2) = 1`: the bound `a < a^R` cannot be
   dropped from the claim `N^R(a) < 1`.
 -/
@@ -84,6 +85,24 @@ example : env.beveridge 1 = 2 / 3 := by
   simp only [Environment.beveridge, env]
   norm_num
 
+theorem rpow_one_sixteenth : (1 / 16 : ℝ) ^ ((1 : ℝ) / 2 - 1) = 4 := by
+  have h16 : (1 / 16 : ℝ) = (4 : ℝ) ^ (-2 : ℝ) := by
+    rw [Real.rpow_neg (by norm_num), show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    norm_num
+  rw [h16, ← Real.rpow_mul (by norm_num)]
+  norm_num
+
+example : env.IsEquilibrium (.rationing (1 / 2) 1 0) 1 (40 / 31) (1 / 30) (1 / 16) := by
+  refine ⟨⟨⟨by norm_num, by norm_num⟩, one_pos, ⟨le_rfl, one_pos⟩⟩, one_pos, by norm_num,
+    by norm_num, ?_, ?_⟩
+  · simp only [Environment.beveridge, env]
+    norm_num
+  · change 1 / 2 * (1 / 16 : ℝ) ^ ((1 : ℝ) / 2 - 1) - 1 * (1 : ℝ) ^ ((0 : ℝ) - 1) =
+      40 / 31 * env.kappa / env.vacancyFilling (1 / 30)
+    rw [rpow_one_sixteenth, Real.one_rpow]
+    simp only [Environment.kappa, Environment.vacancyFilling, env]
+    norm_num
+
 example : rationingThreshold (1 / 2) 1 0 = 2 := by
   simp only [rationingThreshold]
   norm_num
@@ -93,12 +112,12 @@ theorem rationingEmployment_one : rationingEmployment (1 / 2) 1 0 1 = 1 / 4 := b
   rw [show (1 : ℝ) / (1 - 1 / 2) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   norm_num
 
-example (P : env.EquilibriumPath (.rationing (1 / 2) 1 0) 1) (hθ : ∀ c, 0 < c → 0 < P.θ c) :
+example (P : env.EquilibriumPath (.rationing (1 / 2) 1 0) 1) :
     Tendsto P.N (𝓝[>] 0) (𝓝 (1 / 4)) ∧ P.IsRationed ∧ P.rationingUnemployment = 3 / 4 := by
   have h := (env.rationing_limit (α := 1 / 2) (w₀ := 1) (γ := 0) (a := 1) ⟨by norm_num, by norm_num⟩
     one_pos ⟨le_rfl, one_pos⟩ one_pos (by
       simp only [rationingThreshold]
-      norm_num)).2 P hθ
+      norm_num)).2 P
   rw [rationingEmployment_one] at h
   refine ⟨h.1, h.2.1, ?_⟩
   rw [h.2.2]
