@@ -24,44 +24,17 @@ The definitions and the other proved statements are in
 `MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleTendstoLogCampbellFDivLog`, which this
 module also imports; `MetaMathlibExt.campbellH1_sum_and_y_relations` is proved in
 `MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleCampbellH1SumAndYRelations`, which this
-module also imports.
+module also imports. The decimal nonnormality theorem is re-exported from
+`MathlibExt.NumberTheory.Digits.CampbellNonnormality`. This module re-exports the proved statement
+`MetaMathlibExt.tendsto_log_deriv_campbellF_div_log`, and any definitions that moved with it, from
+`MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleTendstoLogDerivCampbellFDivLog`, along
+with its other imports.
 -/
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import MathlibExt.NumberTheory.Digits.CampbellNonnormality
 public import MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexample
 public import MathlibExt.NumberTheory.NormalNumber
 public import MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleTendstoLogCampbellFDivLog
 public import MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleCampbellH1SumAndYRelations
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-/-- **Growth exponent of the derivative of Campbell's interpolation.** For Campbell's
-interpolation $f$, $\log f'(x) / \log x \to 1$ as $x \to \infty$ over the reals; that is,
-$\eta(f') = 1$, where $\eta(h) = \lim_{x \to \infty} \log h(x) / \log x$. Here $f'(x)$ is taken
-to be $0$ at any point where $f$ is not differentiable, and $\log 0 = 0$.
-
-Source: John M. Campbell, *A Counterexample to a Purported Construction of Normal Numbers*,
-Journal of Integer Sequences 29 (2026), Article 26.3.4, Lemma 7
-(`jis-2026-26.3.4-lem-7`). -/
-public theorem_wanted tendsto_log_deriv_campbellF_div_log :
-    Filter.Tendsto (fun x => Real.log (deriv campbellF x) / Real.log x) Filter.atTop (nhds 1)
-
-/-- **Campbell's concatenation of $h_2$ is not normal in base $10$.** Let $h_2$ be Campbell's
-sequence and let $c_0, c_1, c_2, \ldots$ be the base-$10$ digits of $h_2(1), h_2(2), \ldots$,
-each number written most significant digit first and the numbers written one after another (with
-$h_2(n) = 0$ written as the single digit $0$). The real number
-$\sum_{j \ge 0} c_j 10^{-(j+1)} = 0.c_0c_1c_2\ldots$ is not normal in base $10$.
-
-Source: John M. Campbell, *A Counterexample to a Purported Construction of Normal Numbers*,
-Journal of Integer Sequences 29 (2026), Article 26.3.4, Theorem 8
-(`jis-2026-26.3.4-thm-8`). -/
-public theorem_wanted not_isNormalInBase_campbellConstant :
-    ¬ NormalNumber.IsNormalInBase 10 campbellConstant
-
-end
-
-end MetaMathlibExt
+public import MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleTendstoLogDerivCampbellFDivLog

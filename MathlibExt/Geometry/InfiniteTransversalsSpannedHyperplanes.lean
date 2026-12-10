@@ -27,7 +27,8 @@ namespace MathlibExt.Geometry.InfiniteTransversalsSpannedHyperplanesWanted
 
 @[expose] public section
 
-/-! Source record `OWR-1183-011`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-1183-011`), CC BY 4.0. -/
 
 namespace ITSP
 
@@ -142,6 +143,22 @@ private theorem isHyperplane_of_dim {S : Flat d} (hne : (S : Set (Point d)).None
 private theorem span_eq_top_of_subset (hP : affineSpan ℝ P = ⊤) {S : Flat d}
     (h : P ⊆ S) : S = ⊤ := top_unique (hP ▸ affineSpan_le.2 h)
 
+/-- A flat of dimension less than `d` misses some point of a spanning set `P`. -/
+private theorem exists_mem_notMem_of_dim_lt (hP : affineSpan ℝ P = ⊤) {T : Flat d}
+    (hT : dim T < d) : ∃ x ∈ P, x ∉ T := by
+  by_contra! h
+  simp [span_eq_top_of_subset hP h, dim_top] at hT
+
+/-- If `S` is a nonempty flat, `x ∉ S` and `dim S + 1 ≠ d`, then `extendFlat S x` has
+dimension less than `d`, and `d - dim` is strictly smaller for it than for `S`. -/
+private theorem extend_dim_lt_and_sub_lt {S : Flat d} (hS : (S : Set (Point d)).Nonempty)
+    {x : Point d} (hx : x ∉ S) (hd : dim S + 1 ≠ d) :
+    dim (extendFlat S x) < d ∧ d - dim (extendFlat S x) < d - dim S := by
+  have hdim := dim_extend hS hx
+  have hle : dim (extendFlat S x) ≤ d :=
+    (Submodule.finrank_le _).trans_eq (Module.finrank_fin_fun ℝ)
+  omega
+
 /-- Extend the flat spanned by `Q` to a spanned hyperplane while avoiding `z`. At each step,
 choose the next point outside the joint span of the current flat and `z`. -/
 private theorem exists_spanned_separating (hP : affineSpan ℝ P = ⊤)
@@ -152,28 +169,19 @@ private theorem exists_spanned_separating (hP : affineSpan ℝ P = ⊤)
   let S := affineSpan ℝ Q
   have hS : (S : Set (Point d)).Nonempty := hne.mono (subset_affineSpan ℝ Q)
   change z ∉ S at hz
-  have hlt : dim S < d := by
-    apply lt_of_lt_of_eq (dim_lt _ hS) (dim_top (d := d))
-    exact lt_top_iff_ne_top.mpr fun hh ↦ hz (hh ▸ mem_top ℝ _ z)
   by_cases h : dim S + 1 = d
   · exact ⟨⟨S, isHyperplane_of_dim hS h, Q, hQ, rfl⟩, le_rfl, hz⟩
-  have hd := dim_extend hS hz
-  have hx : ¬ P ⊆ extendFlat S z := fun hs ↦ by
-    rw [span_eq_top_of_subset hP hs, dim_top] at hd
-    omega
-  obtain ⟨x, hxP, hx⟩ := Set.not_subset.mp hx
+  obtain ⟨x, hxP, hx⟩ := exists_mem_notMem_of_dim_lt hP (extend_dim_lt_and_sub_lt hS hz h).1
   have hxS : x ∉ S := fun hh ↦ hx (le_extend S z hh)
   have hz' : z ∉ extendFlat S x := fun hh ↦
     hx (extend_eq hS hxS hz hh ▸ mem_extend S x)
   have he : extendFlat S x = affineSpan ℝ (insert x Q) := affineSpan_insert_affineSpan ..
+  have hdec := (extend_dim_lt_and_sub_lt hS hxS h).2
   obtain ⟨H, hH, hzH⟩ := exists_spanned_separating hP (insert x Q)
     (Set.insert_subset hxP hQ) (Set.insert_nonempty ..) z (he ▸ hz')
   exact ⟨H, (le_extend S x).trans (he ▸ hH), hzH⟩
 termination_by d - dim (affineSpan ℝ Q)
-decreasing_by
-  rw [← he, dim_extend hS hxS]
-  change d - (dim S + 1) < d - dim S
-  omega
+decreasing_by exact he ▸ hdec
 
 private noncomputable def weight {A : Type*} [Fintype A] (a : A → Point d) (w : A → ℝ)
     (S : Flat d) : ℝ := by
@@ -200,19 +208,11 @@ private theorem positive_hyperplane [Finite P] {A : Type*} [Fintype A]
   have helim {T : Flat d} (hT : T ∈ E) : ∃ x : P, x.val ∉ S ∧ extendFlat S x.val = T := by
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hT
     exact ⟨x, (Finset.mem_filter.mp hx).2, rfl⟩
-  have outside {T : Flat d} (hd : dim T < d) : ∃ x : P, x.val ∉ T := by
-    by_contra! hh
-    have he := span_eq_top_of_subset hP (fun x hx ↦ hh ⟨x, hx⟩)
-    rw [he, dim_top] at hd
-    exact hd.false
-  obtain ⟨x, hx⟩ := outside hproper
-  have dx := dim_extend hS hx
-  change dim S < d at hproper
-  have dx' : dim (extendFlat S x.val) < d := by omega
-  obtain ⟨y, hy⟩ := outside dx'
-  have hyS : y.val ∉ S := fun hh ↦ hy (le_extend S _ hh)
+  obtain ⟨x, hxP, hx⟩ := exists_mem_notMem_of_dim_lt hP hproper
+  obtain ⟨y, hyP, hy⟩ := exists_mem_notMem_of_dim_lt hP (extend_dim_lt_and_sub_lt hS hx h).1
+  have hyS : y ∉ S := fun hh ↦ hy (le_extend S _ hh)
   have hcard : 1 < E.card := Finset.one_lt_card.mpr
-    ⟨_, hmem x hx, _, hmem y hyS, fun he ↦ hy (he ▸ mem_extend S _)⟩
+    ⟨_, hmem ⟨x, hxP⟩ hx, _, hmem ⟨y, hyP⟩ hyS, fun he ↦ hy (he ▸ mem_extend S _)⟩
   have fan (i : A) (hi : a i ∈ P) :
       ∑ T ∈ E, (if a i ∈ T then w i else 0) =
         ((E.card : ℝ) - 1) * (if a i ∈ S then w i else 0) + w i := by
@@ -242,15 +242,11 @@ private theorem positive_hyperplane [Finite P] {A : Type*} [Fintype A]
     exact hsum.not_ge (Finset.sum_nonpos hnot)
   obtain ⟨v, hv, rfl⟩ := helim hT
   have he : extendFlat S v.val = affineSpan ℝ (insert v.val Q) := affineSpan_insert_affineSpan ..
-  refine positive_hyperplane a ha w ht hP (insert v.val Q) (Set.insert_subset v.property hQ)
-    (Set.insert_nonempty ..) ?_ (he ▸ hpos)
-  rw [← he, dim_extend hS hv]
-  omega
+  obtain ⟨hdv, hdec⟩ := extend_dim_lt_and_sub_lt hS hv h
+  exact positive_hyperplane a ha w ht hP (insert v.val Q) (Set.insert_subset v.property hQ)
+    (Set.insert_nonempty ..) (he ▸ hdv) (he ▸ hpos)
 termination_by d - dim (affineSpan ℝ Q)
-decreasing_by
-  rw [← he, dim_extend hS hv]
-  change d - (dim S + 1) < d - dim S
-  omega
+decreasing_by exact he ▸ hdec
 
 private abbrev Hyper (P : Set (Point d)) := ↥(ITSP.SpannedHyperplaneSet d P)
 private abbrev Matching (P : Set (Point d)) :=
@@ -580,11 +576,10 @@ private theorem matching (hd : 1 ≤ d) (P : Set (Point d)) (hP : affineSpan ℝ
 termination_by #P
 
 /--
-**Spanning point sets have injective point-to-hyperplane matchings.** For every $d \ge 1$ and
+**The injective point-to-hyperplane matching question, as a statement.** For every $d \ge 1$ and
 every set $P \subseteq \mathbb{R}^d$ whose affine span is all of $\mathbb{R}^d$, let $\mathcal{H}$
-be the set of affine hyperplanes of $\mathbb{R}^d$ that equal the affine span of some subset of
-$P$. Then there is an injective map $f \colon P \to \mathcal{H}$ with $p \in f(p)$ for every
-$p \in P$.
+be the set of affine hyperplanes of $\mathbb{R}^d$ that equal the affine span of some subset of $P$.
+Then there is an injective map $f \colon P \to \mathcal{H}$ with $p \in f(p)$ for every $p \in P$.
 
 This answers the question of `OWR-1183-011` affirmatively. It follows from Farley's Theorem 11:
 every geometric lattice of finite rank greater than $1$, of any cardinality, has an injective

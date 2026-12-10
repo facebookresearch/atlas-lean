@@ -1,6 +1,6 @@
 # Minimal model of heart period and vagal tone
 
-The heart-beat period $T_L$ and the integrated cardiac vagal signal $C_{VN}$ satisfy
+On a time domain $I \subseteq \mathbb{R}$, the heart-beat period $T_L$ and the integrated cardiac vagal signal $C_{VN}$ are continuous on $I$, $T_L > 0$ on $I$, and at every interior point of $I$ at which $A$ is continuous they are differentiable and satisfy
 
 $$\frac{dT_L}{dt} = -S_1\,(T_L - T_{L0}) + c_0\, C_{VN} - S_M ,$$
 
@@ -23,12 +23,11 @@ $$B_R(T_L) = \frac{\gamma \delta^2}{4}\left(\frac{T_L}{V_c R_s} - \frac{1}{\delt
 where the mean arterial pressure is $V_c R_s / T_L$, with constant stroke volume $V_c > 0$ and systemic resistance
 $R_s > 0$, $\delta > 0$ is the ideal mean arterial pressure, $\gamma$ is a constant, $k_3 = 1/2$ (the source's value, chosen so
 that $B_R = 0$ when the mean arterial pressure is normal), and the model is stated for
-$T_L > 0$ (the positivity of $V_c$, $R_s$, $\delta$ and $T_L$ is a page restriction, needed for the displayed formulas to be defined; not a statement of the source). The two equations are coupled to an earlier
-open-loop lung and gas-exchange model, which supplies $V_A$ and $q$, with breathing prescribed.
+$T_L > 0$ (the positivity of $V_c$, $R_s$, $\delta$ and $T_L$ is not a statement of the source). The inputs $A$, $V_A$ and $q$ are given functions of time; $A$ takes two distinct levels with a positive period, each level held for a positive time, and its phase, duty cycle and levels are free.
 
-## Depends on
+## Remarks
 
-## Proof depends on
+The source's claims beyond the statement above. "The two differential equations (1) & (2) are coupled to a model of the lungs (also referred to in Figure 1) which is based on [68] and is described for convenience in Appendix A. The differential equations of the lung and heart-rate models are solved together: lung volume from the lung model acts as input to the heart rate model and the heart beat period from the heart rate model serves as input in the lung model. An important point to note is that respiration is in open-loop" (Ben-Tal, Shamailov and Paton 2014, Section 3).
 
 ## Sources
 

@@ -13,6 +13,7 @@ Prediction from labelled data: least squares, ridge, lasso, logistic regression,
 - [Information gain in decision trees](information-gain-in-decision-trees/README.md)
 - [Least squares, ridge and lasso regression](least-squares-ridge-and-lasso-regression/README.md)
 - [Logistic regression and support vector machines](logistic-regression-and-support-vector-machines/README.md)
+- [Pairwise metric learning](pairwise-metric-learning/README.md)
 - [Kernel ridge regression and GBLUP](kernel-ridge-regression-and-gblup/README.md)
 - [Random Fourier features](random-fourier-features/README.md)
 - [Sufficient input subsets](sufficient-input-subsets/README.md)

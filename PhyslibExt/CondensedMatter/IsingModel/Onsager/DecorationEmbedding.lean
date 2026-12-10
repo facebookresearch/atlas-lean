@@ -176,32 +176,9 @@ lemma ons_eight_zmodCast_sub_one
     (L : ℕ) [Fact (2 < L)] (z : ZMod L) :
     (8 : ZMod (8 * L)) * ZMod.cast z - 8 =
       8 * ZMod.cast (z - 1) := by
-  let : Fact (1 < L) := ⟨by have := (Fact.out : 2 < L); omega⟩
-  have hL : 1 ≤ L := by have := (Fact.out : 2 < L); omega
-  by_cases hz : z = 0
-  · rw [hz, zero_sub, ZMod.cast_zero, mul_zero, zero_sub]
-    rw [ZMod.cast_eq_val, ons_zmod_val_neg_one]
-    rw [Nat.cast_sub hL]
-    have hmod : (8 : ZMod (8 * L)) * (L : ZMod (8 * L)) = 0 := by
-      calc
-        (8 : ZMod (8 * L)) * (L : ZMod (8 * L)) =
-            ((8 : ℕ) : ZMod (8 * L)) * (L : ZMod (8 * L)) := by norm_num
-        _ = ((8 * L : ℕ) : ZMod (8 * L)) := (Nat.cast_mul 8 L).symm
-        _ = 0 := ZMod.natCast_self _
-    linear_combination -hmod
-  · have hzval : 1 ≤ z.val := by
-      have : z.val ≠ 0 := by
-        intro h
-        exact hz ((ZMod.val_eq_zero z).mp h)
-      omega
-    have hval : (z - 1).val = z.val - 1 := by
-      have hone : (1 : ZMod L).val ≤ z.val := by
-        rw [ZMod.val_one]
-        exact hzval
-      rw [ZMod.val_sub hone, ZMod.val_one]
-    rw [ZMod.cast_eq_val, ZMod.cast_eq_val, hval]
-    rw [Nat.cast_sub hzval]
-    ring
+  have h := ons_eight_zmodCast_add_one L (z - 1)
+  rw [sub_add_cancel] at h
+  linear_combination -h
 
 lemma ons_decEdgeRoute_endpoint
     (L : ℕ) [Fact (2 < L)] (d e : ons_Dart L)

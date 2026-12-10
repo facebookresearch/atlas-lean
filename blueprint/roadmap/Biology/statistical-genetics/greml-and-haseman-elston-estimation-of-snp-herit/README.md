@@ -96,3 +96,70 @@
 - [Polygenicity bounds from regional heritability](polygenicity-bounds-from-regional-heritability/README.md)
 - [IBD variance components for expression heritability](ibd-variance-components-for-expression-heritability/README.md)
 - [Heritability from local ancestry](heritability-from-local-ancestry/README.md)
+
+- [Full-sib inheritance under Haldane's model](full-sib-haldane-model.md)
+
+- [Chromosome-wide IBD proportion](chromosome-ibd.md)
+
+- [Chromosome-wide IBD2 proportion](chromosome-ibd2.md)
+
+- [Genome-wide IBD proportion](genome-ibd.md)
+
+- [Genome-wide IBD2 proportion](genome-ibd2.md)
+
+- [IBD2 indicator](ibd2.md)
+
+- [Maternal IBD indicator](ibd-mat.md)
+
+- [Paternal IBD indicator](ibd-pat.md)
+
+- [Proportion of alleles shared IBD](ibd-proportion.md)
+
+- [Poisson crossover law of full-sib inheritance](haldane-sib-measure.md)
+
+- [Poisson crossover model of full-sib inheritance](haldane-sib-model.md)
+
+- [Centered](centered.md)
+
+- [Heritability Estimate](heritability-estimate.md)
+
+- [Linearized Heritability](linearized-heritability.md)
+
+- [Normal Difference Square Variance](normal-difference-square-variance.md)
+
+- [Regression Matrix](regression-matrix.md)
+
+- [Sample Mean](sample-mean.md)
+
+- [Sharing Variance](sharing-variance.md)
+
+- [Slope Estimate](slope-estimate.md)
+
+- [Squared Differences](squared-differences.md)
+
+- [Wald Noncentrality](wald-noncentrality.md)
+
+- [Working Heritability Variance](working-heritability-variance.md)
+
+- [Working Slope Variance](working-slope-variance.md)
+
+- [Centering Adjustment](centering-adjustment.md)
+
+
+- [Estimate](estimate.md)
+
+- [Marginal Score](marginal-score.md)
+
+- [Moment Matrix](moment-matrix.md)
+
+- [Partition Cov](partition-cov.md)
+
+- [Quadratic](quadratic.md)
+
+- [Sample Variance](sample-variance.md)
+
+- [Weighted Form](weighted-form.md)
+- [GREML phenotype law](is-gremllaw.md)
+
+- [Per-SNP effect variance for centered, unscaled genotypes](effect-variance.md)
+
