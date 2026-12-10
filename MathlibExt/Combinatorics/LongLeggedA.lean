@@ -11,7 +11,6 @@ module
 public import Mathlib.Analysis.Convex.Segment
 public import MathlibExt.Combinatorics.ThreeChain
 import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Data.Fintype.Pi
 import Mathlib.Order.Interval.Set.Infinite
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
