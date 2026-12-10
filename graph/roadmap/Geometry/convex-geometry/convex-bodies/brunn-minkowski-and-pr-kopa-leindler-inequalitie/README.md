@@ -1,6 +1,6 @@
 # Minkowski addition and volume
 
-The Minkowski sum of two sets consists of all sums of a point from each. Adding the closed Euclidean ball of radius $r$ about the origin to a convex body gives its outer parallel body; the volume of this parallel body is a polynomial in $r$ for $r\ge0$.
+The Minkowski sum of two sets consists of all sums of a point from each. Pages here give volume inequalities for Minkowski sums and concern the outer parallel bodies of a convex body (its Minkowski sums with the closed Euclidean balls of radius $r\ge0$ about the origin) and the roots of its [Steiner polynomial](root-bounds-for-steiner-polynomials/is-steiner-polynomial.md).
 
 ## Volume inequalities
 
