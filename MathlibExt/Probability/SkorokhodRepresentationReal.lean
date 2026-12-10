@@ -50,16 +50,27 @@ continuous at all but countably many levels, and the convergence holds almost ev
 
 The general theorem `MathlibExt.Probability.SkorokhodRepresentationWanted.skorokhod_representation`
 assumes weak convergence of the laws. On $\mathbb{R}$ it follows from the convergence of the
-distribution functions at the continuity points of the limit, but neither Mathlib nor this library
-proves that implication, and its usual proof is the construction made here. The general theorem's
-proof has the same quantile step, for the points that the limit law does not charge, as a private
-lemma of a file synced from Formal-Math, so this module proves the step for the continuity points
-of the limit, as the source does.
+distribution functions at the continuity points of the limit, but as of main `37b5509` neither
+Mathlib nor this library proves that implication, and its usual proof is the construction made
+here.
+
+The proofs of `tendsto_cdfQuantile_of_tendsto_cdf` and `ae_tendsto_cdfQuantile_of_tendsto_cdf`
+adapt the private lemmas `tendsto_cdfQuantile_of_continuousAt` and `ae_tendsto_cdfQuantile` of
+`MathlibExt/Probability/SkorokhodRepresentation.lean`. Those prove the same quantile step inside the
+general theorem's proof, but they are private, in a file synced from Formal-Math, so they cannot be
+used from here. The lower and upper halves of the pointwise step, and the exceptional set of the
+almost-everywhere step, follow them. The change is the hypothesis: convergence at the continuity
+points of the limit distribution function, as in the source, instead of at the points that the
+limit law does not charge. So the comparison points come from the dense set of continuity points
+(`MathlibExt.Probability.CdfContinuityPoints.dense_cdf_continuityPoints`) instead of the dense set
+of points without an atom. The adapted lemmas also drop the assumption, unused by the step, that
+the measures $\nu_n$ are probability measures.
 
 ## References
 
 * R. Durrett, *Probability: Theory and Examples*, 5th ed., Cambridge University Press (2019);
-  the author's PDF of 11 January 2019, Section 3.2 (p. 116) and Theorem 3.2.8 (pp. 118–119).
+  numbering of the author's PDF of 11 January 2019 (the version read): Section 3.2 (p. 116) and
+  Theorem 3.2.8 (pp. 118–119).
 -/
 
 @[expose] public section
@@ -138,8 +149,9 @@ variables $Y_n$, $n \in \mathbb{N}$, and $Y_\infty$ on it such that $P(Y_n \le y
 $P(Y_\infty \le y) = F_\infty(y)$ for every $y \in \mathbb{R}$, and $Y_n \to Y_\infty$ almost
 surely.
 
-Source: R. Durrett, *Probability: Theory and Examples*, 5th ed., Cambridge University Press (2019)
-(read in the author's PDF of 11 January 2019), Section 3.2, Theorem 3.2.8 (p. 118). -/
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed., Cambridge University Press (2019);
+numbering of the author's PDF of 11 January 2019 (the version read): Section 3.2, Theorem 3.2.8
+(p. 118). -/
 theorem skorokhod_representation_real (F : ℕ → StieltjesFunction ℝ) (G : StieltjesFunction ℝ)
     (hF : ∀ n, IsDistributionFunction (F n)) (hG : IsDistributionFunction G)
     (hconv : ∀ y, ContinuousAt G y → Tendsto (fun n => F n y) atTop (𝓝 (G y))) :
