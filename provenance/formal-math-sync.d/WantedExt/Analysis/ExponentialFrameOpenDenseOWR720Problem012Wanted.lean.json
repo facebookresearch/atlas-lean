@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/ExponentialFrameOpenDenseOWR720Problem012Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8e809b87f0773f4de6470cb9af3436c89f08866a774a7cfc82991d7dd476d319", "rationale": "ATLAS-side docstring edit not in formal-math: the module note and the resolution docstring cite Oberwolfach Reports 1 (2004) by issue and report number, no. 1 (Report 10/2004), instead of no. 10, and the IsExponentialFrame docstring reads the inner integral as a Bochner integral (0 when not integrable) that is the L^2(A) inner product only when A has finite measure. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8a2672ca5c70ee59c626ac71c0197b0298288de0b1a3a2c4c8ed2920c212d984"}
-  ]
-}

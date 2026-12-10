@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/RandomArcCoveringErdosProblem526Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d9125e4c2ce46265c2ffc821dae250a40bc78e3a2b025e264520d9a5f2139531", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a0088c387fff3cec1c84bd8035b763f865c626caa91f72b15c6cac3654a138b4"}
-  ]
-}

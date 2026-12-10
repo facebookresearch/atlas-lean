@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TorsionFreeHyperbolicElementaryTheoryKourovka16Problem71Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6dee9f0f9884df22e18f69334d0dec523828bc7e3bba761eab98d16223ca700a", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences); Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "68b83d32fcacbbf993346b12effe42a52255b7ecea181570e028b041738d67c6"}
-  ]
-}

@@ -94,6 +94,13 @@ private lemma splits_iterate_derivative {p : ℝ[X]} (hp : p.Splits) (k : ℕ) :
     rw [Function.iterate_succ_apply']
     exact splits_derivative ih
 
+/-- The `j`-th iterated derivative of a real polynomial `p`, evaluated at `0`, equals
+`j! * p.coeff j`. -/
+private lemma eval_zero_iterate_derivative (p : ℝ[X]) (j : ℕ) :
+    (derivative^[j] p).eval 0 = (j.factorial : ℝ) * p.coeff j := by
+  rw [← coeff_zero_eq_eval_zero, coeff_iterate_derivative, nsmul_eq_mul, zero_add,
+    Nat.descFactorial_self]
+
 /-- **Newton's inequalities.** Let $p(x) = \sum_{j=0}^{n} a_j x^j$ be a real polynomial of degree
 $n \ge 2$ that splits over $\mathbb{R}$, that is, all $n$ of its zeros, counted with
 multiplicity, are real. Then for every $j$ with $1 \le j \le n - 1$,
@@ -124,26 +131,15 @@ public theorem newton_inequality_of_real_roots {p : ℝ[X]} {n : ℕ} (hn : 2 �
         rintro rfl
         simp at hdeg
         omega)
-  have hc0 : q.eval 0 = (k.factorial : ℝ) * p.coeff k := by
-    rw [← coeff_zero_eq_eval_zero, hc]
-    simp [Nat.descFactorial_self]
+  have hc0 : q.eval 0 = (k.factorial : ℝ) * p.coeff k := eval_zero_iterate_derivative p k
   have hc1 : (derivative q).eval 0 = ((k + 1).factorial : ℝ) * p.coeff (k + 1) := by
-    rw [← coeff_zero_eq_eval_zero, coeff_derivative, hc]
-    have h := Nat.factorial_mul_descFactorial (show k ≤ 1 + k by omega)
-    rw [show 1 + k - k = 1 by omega, Nat.factorial_one, one_mul] at h
-    rw [h, show 1 + k = k + 1 by ring]
-    simp
+    rw [hq, ← Function.iterate_succ_apply' derivative k p]
+    exact eval_zero_iterate_derivative p (k + 1)
   have hc2 : (derivative (derivative q)).eval 0 =
       ((k + 2).factorial : ℝ) * p.coeff (k + 2) := by
-    rw [← coeff_zero_eq_eval_zero, coeff_derivative, coeff_derivative, hc]
-    have h := Nat.factorial_mul_descFactorial (show k ≤ 2 + k by omega)
-    rw [show 2 + k - k = 2 by omega, Nat.factorial_two] at h
-    have hR : (((k + 2).descFactorial k : ℕ) : ℝ) * 2 = (((k + 2).factorial : ℕ) : ℝ) := by
-      rw [show 2 + k = k + 2 by ring] at h
-      exact_mod_cast (by omega : (k + 2).descFactorial k * 2 = (k + 2).factorial)
-    simp only [show 2 + k = k + 2 by ring, zero_add]
-    push_cast
-    linear_combination (p.coeff (k + 2)) * hR
+    rw [hq, ← Function.iterate_succ_apply' derivative k p,
+      ← Function.iterate_succ_apply' derivative (k + 1) p]
+    exact eval_zero_iterate_derivative p (k + 2)
   have hm : (2 : ℝ) ≤ (q.natDegree : ℝ) := by
     rw [hqdeg]
     exact_mod_cast (by omega : 2 ≤ n - k)
