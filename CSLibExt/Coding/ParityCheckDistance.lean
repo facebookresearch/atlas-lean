@@ -32,8 +32,9 @@ private theorem syndrome_eq_column_sum (H : Matrix ρ ι F) (x : ι → F) :
   simp [syndrome, mulVec, dotProduct, Finset.sum_apply, mul_comm, Matrix.col]
 
 open scoped Classical in
-/-- **Minimum distance from parity checks.** The distance of the code defined by $H$ is the
-least number of column positions whose columns are linearly dependent. Equal column vectors
+/-- **Minimum distance from parity checks.** For a matrix $H$ over a field $F$ with finitely many
+columns, the distance of the code defined by $H$ is the least number of column positions whose
+columns are linearly dependent. Equal column vectors
 at different positions keep their separate indices. When there is no dependent set of
 columns, the distance is $\infty$.
 
