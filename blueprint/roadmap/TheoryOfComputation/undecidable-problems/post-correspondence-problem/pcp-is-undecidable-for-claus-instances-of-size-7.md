@@ -32,6 +32,10 @@ The source's version.
 
 Halava, Harju and Hirvensalo, Section 2, Lemma 1: "Let $(h, g)$ be a Claus instance, where $h, g : \{b_1, b_2, \dots, b_n\}^* \to \Gamma^*$. Then the set of all nonempty solutions of $(h, g)$ is …" (formulas elided; stated below): $\{b_1 w b_n \mid w \in \{b_2, \dots, b_{n-1}\}^*,\ h(b_1wb_n) = g(b_1wb_n)\}^+$. This claim does not hold when some $b_i$ with $1 < i < n$ has empty images under $h$ and $g$; see the description for a counterexample. After (2.2): "By Lemma 1, the minimal solutions (i.e., those that are not catenation of shorter solutions) of the instance $(h,g)$ are of the form $cwe$". Before Theorem 5: "For Claus instances we have the following consequence of Theorem 3. This result also proves Theorem 2."
 
+## Expansion
+
+A good expansion links pages for the results that the items rest on: Claus's construction (2.1), which builds a Claus instance from a semi-Thue system $T = (\{a, b\}, R)$, an input word $w$ and a fixed word $w_0$, with the form of the minimal solutions of its instances stated after (2.2) and quoted in the Remarks; Theorem 4 of the source, "If there is a semi-Thue system with $n$ rules having an undecidable individual word problem, then the PCP is undecidable for Claus instances of size $n + 4$."; and Theorem 3 of the source, due to Matiyasevich and Sénizergues, "There exists a 3-rule semi-Thue system with undecidable individual word problem."
+
 ## Sources
 
 - V. Halava, T. Harju and M. Hirvensalo, "Undecidability Bounds for Integer Matrices Using Claus Instances", *International Journal of Foundations of Computer Science* 18(5) (2007), pp. 931–948, doi:10.1142/S0129054107005066; read in the authors' copy at <https://users.utu.fi/harju/articles/HHH_ClausInst.pdf>: the definition of Claus instances, Lemma 1, Theorems 4, 5 and 6 and the construction (2.1) in Section 2, in the numbering of that copy. The definition there writes "$h(b_i) \in (dA)^*$ with $h(b_n) = dd$" and "$g(b_i) \in (Ad)^*$ with $g(b_1) = d$"; the page reads the membership conditions as applying to the other letters.

@@ -33,4 +33,4 @@ None beyond the definitions linked under Depends on.
 
 ## Sources
 
-- D. Bergemann, A. Bonatti and A. Smolin, "The design and price of information", *American Economic Review* 108(1) (2018), 1–49, <https://doi.org/10.1257/aer.20161079>: Section II.B, Proposition 1 (Responsive Menus) with its proof in the Appendix, and Section II.C, part (i) of Proposition 2 (Optimal Experiments).
+- D. Bergemann, A. Bonatti and A. Smolin, "The design and price of information", *American Economic Review* 108(1) (2018), 1–48, <https://doi.org/10.1257/aer.20161079>: Section II.B, Proposition 1 (Responsive Menus) with its proof in the Appendix, and Section II.C, part (i) of Proposition 2 (Optimal Experiments).

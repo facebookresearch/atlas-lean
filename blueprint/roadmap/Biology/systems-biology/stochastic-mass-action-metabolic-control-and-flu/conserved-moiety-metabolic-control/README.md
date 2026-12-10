@@ -5,6 +5,7 @@ Metabolic control analysis for networks whose conserved pools make the full Jaco
 - [Is Conserved Pool Presentation](is-conserved-pool-presentation.md)
 - [Reduced coordinates for conserved pools](conserved-pool-reduced-coordinates.md)
 - [Reduced Jacobian of a conserved-pool network](conserved-pool-reduced-jacobian.md)
+- [Unscaled Elasticity](unscaled-elasticity.md)
 - [Conservation laws make the full Jacobian singular](full-jacobian-singular-under-conservation.md)
 - [Regular steady state with fixed conserved pools](conserved-pool-regular-steady-state.md)
 - [Regular steady states with fixed conserved pools exist](exists-conserved-pool-steady-state-map.md)

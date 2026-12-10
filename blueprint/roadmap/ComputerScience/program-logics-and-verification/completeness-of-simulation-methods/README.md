@@ -13,3 +13,4 @@ Forward and backward simulations between automata, history and prophecy variable
 - [Ends At](ends-at.md)
 - [Is Fragment](is-fragment.md)
 - [Moves and finite traces through single-sequence fragments](move-and-finite-traces-iff-fragment.md)
+- [I/O automata, transducers, and circular assume–guarantee reasoning](io-automata-and-assume-guarantee/README.md)

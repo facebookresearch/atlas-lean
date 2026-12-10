@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TwoLargestOrbitsDihedralKourovka18Problem44Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a0893396c0ac8b64991d9fe98bbc88dcf3f88643dd7af73011cd28a78df20895", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2f177096f80e65f78e1eb6e71b5d2c193abcca1134ef1d6340354e4660a24310"}
-  ]
-}

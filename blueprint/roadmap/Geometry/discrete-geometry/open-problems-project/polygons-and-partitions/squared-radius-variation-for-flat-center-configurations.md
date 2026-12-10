@@ -13,7 +13,7 @@ It is a common increment of the **squared** radii, not of the radii themselves.
 
 ## Depends on
 
-- [Euclidean volume](../../../not-yet-classified/symmetric-mahler-volume-bound/euclidean-volume.md) in the flat subspace and in the ambient space.
+- [Euclidean volume](../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md) in the flat subspace and in the ambient space.
 
 ## Proof depends on
 

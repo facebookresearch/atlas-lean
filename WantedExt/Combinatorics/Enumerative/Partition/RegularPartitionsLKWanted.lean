@@ -18,6 +18,8 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLK
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineSixteenMulAddThirteen
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineOddGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineModTwelve
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineThirtyTwoMulAddTwentyFive
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3DivF1CubeTwoDissection
 
 /-!
 # Congruences for `(ℓ, k)`-regular partitions
@@ -29,12 +31,16 @@ is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3SqDivF1SqTwoDissection`.
 The 2-dissection `f9_div_f1_two_dissection` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF9DivF1TwoDissection`.
+The theorem `f3_div_f1_cube_two_dissection` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3DivF1CubeTwoDissection`.
 The theorem `regularPartitionCount_four_nine_sixteen_mul_add_thirteen` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineSixteenMulAddThirteen`.
 The theorem `regularPartitionCount_four_nine_odd_generatingFunction` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineOddGeneratingFunction`.
 The theorem `regularPartitionCount_four_nine_mod_twelve` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineModTwelve`.
+The theorem `regularPartitionCount_four_nine_thirtyTwo_mul_add_twentyFive` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineThirtyTwoMulAddTwentyFive`.
 
 `b_{ℓ,k}(n)` counts the partitions of `n` with no part divisible by `ℓ` or by `k`. The paper
 writes `f_k = (q^k; q^k)_∞`, which is `qEulerProduct k` (written `𝔣 k` below). Eta-quotient
@@ -49,22 +55,6 @@ namespace MetaMathlibExt
 
 local notation "𝔣" => qEulerProduct
 
-/-- **The 2-dissection of $f_3/f_1^3$.** Write $f_k = (q^k; q^k)_\infty$ for the Euler products. In
-the ring of integer power series in $q$,
-$$
-f_3 f_2^9 f_{12}^2 = f_1^3 f_4^6 f_6^3 + 3q f_1^3 f_2^2 f_4^2 f_6 f_{12}^4.
-$$
-Since each $f_k$ with $k \ge 1$ has constant term $1$ and is therefore invertible, this is the
-identity $f_3 / f_1^3 = f_4^6 f_6^3 / (f_2^9 f_{12}^2) + 3q f_4^2 f_6 f_{12}^2 / f_2^7$ with both
-sides multiplied by $f_1^3 f_2^9 f_{12}^2$.
-
-Source: Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of Kathiravan,
-Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences
-28 (2025), Article 25.6.1, Lemma 8 (`jis-2025-25.6.1-lem-8`). -/
-public theorem_wanted f3_div_f1_cube_two_dissection :
-    𝔣 3 * 𝔣 2 ^ 9 * 𝔣 12 ^ 2 =
-      𝔣 1 ^ 3 * 𝔣 4 ^ 6 * 𝔣 6 ^ 3 + 3 * X * 𝔣 1 ^ 3 * 𝔣 2 ^ 2 * 𝔣 4 ^ 2 * 𝔣 6 * 𝔣 12 ^ 4
-
 /-- **An internal congruence modulo $4$ for $b_{4,9}$.** Let $b_{4,9}(n)$ be the number of
 partitions of $n$ with no part divisible by $4$ or by $9$. For every natural number $n$,
 $b_{4,9}(16n + 1) \equiv b_{4,9}(4n + 1) \pmod 4$.
@@ -74,16 +64,6 @@ Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of In
 28 (2025), Article 25.6.1, Theorem 13 (`jis-2025-25.6.1-thm-13`). -/
 public theorem_wanted regularPartitionCount_four_nine_internal_mod_four (n : ℕ) :
     regularPartitionCount 4 9 (16 * n + 1) ≡ regularPartitionCount 4 9 (4 * n + 1) [MOD 4]
-
-/-- **$b_{4,9}(32n + 25)$ is divisible by $4$.** Let $b_{4,9}(n)$ be the number of partitions of
-$n$ with no part divisible by $4$ or by $9$. For every natural number $n$,
-$b_{4,9}(32n + 25) \equiv 0 \pmod 4$.
-
-Source: Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of Kathiravan,
-Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences
-28 (2025), Article 25.6.1, Theorem 15 (`jis-2025-25.6.1-thm-15`). -/
-public theorem_wanted regularPartitionCount_four_nine_thirtyTwo_mul_add_twentyFive (n : ℕ) :
-    regularPartitionCount 4 9 (32 * n + 25) ≡ 0 [MOD 4]
 
 end
 
