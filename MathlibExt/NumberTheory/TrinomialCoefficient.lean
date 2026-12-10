@@ -47,19 +47,22 @@ $n$ and column $k$ is the coefficient of $X^k$ in the polynomial $(1 + X + X^2)^
 noncomputable def trinomialCoefficient (n k : ℕ) : ℕ :=
   ((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℕ) ^ n).coeff k
 
-/-- **Trinomial coefficients vanish past the row.** In row `n`, the coefficient at any
-column `j > 2 * n` is zero. -/
-theorem trinomialCoefficient_zero_of_bound (n j : ℕ) (h : 2 * n < j) :
-    trinomialCoefficient n j = 0 :=
+/-- The polynomial `(1 + X + X ^ 2) ^ n` over `ℕ` has natural degree at most `2 * n`. -/
+private theorem natDegree_one_add_X_add_X_sq_pow_le (n : ℕ) :
+    ((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℕ) ^ n).natDegree ≤ 2 * n :=
   open Polynomial in
   by
-    apply coeff_eq_zero_of_natDegree_lt
-    refine lt_of_le_of_lt ?_ h
-    rw [Nat.mul_comm]
+    rw [Nat.mul_comm 2 n]
     apply natDegree_pow_le_of_le
     apply natDegree_add_le_of_degree_le
     · simp
     · simp
+
+/-- **Trinomial coefficients vanish past the row.** In row `n`, the coefficient at any
+column `j > 2 * n` is zero. -/
+theorem trinomialCoefficient_zero_of_bound (n j : ℕ) (h : 2 * n < j) :
+    trinomialCoefficient n j = 0 :=
+  Polynomial.coeff_eq_zero_of_natDegree_lt ((natDegree_one_add_X_add_X_sq_pow_le n).trans_lt h)
 
 /-- The trinomial coefficient `T(0, 0)` is `1`. -/
 theorem trinomialCoefficient_zero_zero : trinomialCoefficient 0 0 = 1 := by
@@ -135,18 +138,12 @@ public theorem sum_trinomialCoefficient_arith_prog (n x b : ℕ) (hxb : x < b) (
     have hw : IsPrimitiveRoot w b := Complex.isPrimitiveRoot_exp b hb.ne'
     have hw0 := hw.ne_zero hb.ne'
     let p : Polynomial ℕ := (1 + X + X ^ 2) ^ n
-    have hdegree : p.natDegree ≤ 2 * n := by
-      rw [Nat.mul_comm 2 n]
-      apply natDegree_pow_le_of_le
-      apply natDegree_add_le_of_degree_le
-      · apply natDegree_add_le_of_degree_le <;> simp
-      · simp
     have heval (t : ℂ) :
         ∑ i ∈ Finset.range (2 * n + 1), (trinomialCoefficient n i : ℂ) * t ^ i =
           (1 + t + t ^ 2) ^ n := by
       calc
         _ = p.eval₂ (Nat.castRingHom ℂ) t :=
-          (eval₂_eq_sum_range' _ (Nat.lt_succ_of_le hdegree) t).symm
+          (eval₂_eq_sum_range' _ (Nat.lt_succ_of_le (natDegree_one_add_X_add_X_sq_pow_le n)) t).symm
         _ = _ := by simp only [p, eval₂_pow, eval₂_add, eval₂_one, eval₂_X]
     let c (i : ℕ) := (trinomialCoefficient n i : ℂ) * z ^ i
     -- Convert the Laurent expression to a polynomial evaluation times a phase.
@@ -221,7 +218,7 @@ public theorem sum_trinomialCoefficient_arith_prog (n x b : ℕ) (hxb : x < b) (
           omega
         -- Truncated subtraction leaves one term, whose coefficient is past the degree.
         have hcoeff : trinomialCoefficient n x = 0 :=
-          coeff_eq_zero_of_natDegree_lt (hdegree.trans_lt (Nat.lt_of_not_ge hx))
+          trinomialCoefficient_zero_of_bound n x (Nat.lt_of_not_ge hx)
         simp [hempty, Nat.sub_eq_zero_of_le (le_of_not_ge hx), c, hcoeff]
     calc
       _ = ∑ i ∈ Finset.range (2 * n + 1), if i % b = x then c i else 0 := by

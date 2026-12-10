@@ -92,4 +92,37 @@ theorem twoSidedGeometric_map_eq_geomMech {D : Type*} (f : D → ℤ) (ε : ℝ)
   · intro z hz
     exact ite_eq_right (by omega)
 
+
+universe u
+
+/-- **The discrete Laplace (two-sided geometric) distribution.** For `0 ≤ α < 1`, a
+probability mass function on all integers is `twoSidedGeometric α hα` exactly when its mass
+at every `z` is `((1 - α) / (1 + α)) * α ^ z.natAbs`. The parameter type encodes
+nonnegativity, and `PMF` includes normalization. The natural exponent includes `α = 0`,
+with `0 ^ 0 = 1`, giving the point mass at zero.
+
+For scale `s > 0`, the decay `α = exp (-1 / s)` defines the discrete Laplace law.
+For any integer-valued query `f`, the geometric mechanism releases `f x + Z`: its law is
+the image of this noise law under `z ↦ f x + z`, agreeing with `geomMech` at budget `1 / s`.
+The positive-scale hypothesis is the standard scale condition in the cited definition.
+
+Sources: Arpita Ghosh, Tim Roughgarden, and Mukund Sundararajan,
+*Universally Utility-Maximizing Privacy Mechanisms*, SIAM Journal on Computing 41(6),
+2012, Example 2.1, equation (1); Clément L. Canonne, Gautam Kamath, and Thomas Steinke,
+*The Discrete Gaussian for Differential Privacy*, Advances in Neural Information Processing
+Systems 33, 2020, Definition 10. -/
+theorem discreteLaplace_characterization (α : ℝ≥0∞) (hα : α < 1) :
+    (∀ p : PMF ℤ, p = twoSidedGeometric α hα ↔
+      ∀ z : ℤ, p z = (1 - α) / (1 + α) * α ^ z.natAbs) ∧
+    (∀ (s : ℝ) (hs : 0 < s), α = ENNReal.ofReal (Real.exp (-1 / s)) →
+      ∀ (D : Type u) (f : D → ℤ) (x : D),
+        (twoSidedGeometric α hα).map (fun z ↦ f x + z) =
+          geomMech f (1 / s) (one_div_pos.mpr hs) x) := by
+  refine ⟨fun p ↦ ⟨fun h z ↦ by rw [h, twoSidedGeometric_apply],
+    fun h ↦ PMF.ext fun z ↦ by rw [h z, twoSidedGeometric_apply]⟩, ?_⟩
+  intro s hs hαs D f x
+  have h := twoSidedGeometric_map_eq_geomMech f (1 / s) (one_div_pos.mpr hs) x
+  simp only [← neg_div, ← hαs] at h
+  exact h
+
 end Cslib.Crypto.Privacy

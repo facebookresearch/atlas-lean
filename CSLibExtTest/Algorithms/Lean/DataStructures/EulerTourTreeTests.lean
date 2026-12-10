@@ -80,7 +80,7 @@ example : Tree.Valid (Tree.link (leaf 0) (leaf 1)) :=
   Tree.valid_link (Tree.valid_singleton 0) (Tree.valid_singleton 1) (by
     simp [leaf, Tree.vertices_node])
 
-/-- The reviewer counterexample: same-root singletons do not form a forest link. -/
+/-- A counterexample: same-root singletons do not form a forest link. -/
 example : ¬ Tree.Valid (Tree.link (leaf 0) (leaf 0)) :=
   Tree.not_valid_link_same_root 0
 
