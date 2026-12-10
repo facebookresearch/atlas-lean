@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/MeasureTheory/Function/LpCharacterizationPartitionAverages.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "646f49167e9e031f6d7485b6cb591c57d2f314dd3b0e463370b3294de2af0c30", "rationale": "Move the proved ATLAS adaptation from WantedExt/MeasureTheory/LpCharacterizationPartitionAveragesWanted.lean. Retain both definitions, full MIT notice, pinned source, and historical rename. Also: proof refactor — add cell_subset_Ioc for partition cells in Lp averages file (quality pass); no statement or docstring changes."}
+  ]
+}
