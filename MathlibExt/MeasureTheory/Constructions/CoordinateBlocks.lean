@@ -53,7 +53,8 @@ if $S$ is measurable in $A^m\times A^n$, with product σ-algebras throughout.
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5C, result 5.39,
 p. 138, https://measure.axler.net/; the source identifies the Euclidean Borel σ-algebras;
 the version for an arbitrary coordinate space and empty blocks is derived here. -/
-theorem measurableSet_image_finAppend_iff [MeasurableSpace A] {S : Set ((Fin m → A) × (Fin n → A))} :
+theorem measurableSet_image_finAppend_iff [MeasurableSpace A]
+    {S : Set ((Fin m → A) × (Fin n → A))} :
     MeasurableSet ((fun z ↦ Fin.append z.1 z.2) '' S) ↔ MeasurableSet S := by
   rw [← appendEquiv_coe]
   exact (appendEquiv A m n).measurableSet_image
@@ -85,7 +86,8 @@ Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5C, di
 5.40, p. 139, https://measure.axler.net/; the arbitrary-set and σ-finite-coordinate form,
 including empty blocks, is derived here from the product identity. -/
 theorem volume_image_finAppend [MeasureSpace A] [SigmaFinite (volume : Measure A)]
-    (S : Set ((Fin m → A) × (Fin n → A))) : volume ((fun z ↦ Fin.append z.1 z.2) '' S) = volume S := by
+    (S : Set ((Fin m → A) × (Fin n → A))) :
+    volume ((fun z ↦ Fin.append z.1 z.2) '' S) = volume S := by
   rw [← appendEquiv_coe, ← (appendEquiv_preserving (A := A) (m := m) (n := n)).map_eq,
     (appendEquiv A m n).measurableEmbedding.map_apply, (appendEquiv A m n).injective.preimage_image]
 
