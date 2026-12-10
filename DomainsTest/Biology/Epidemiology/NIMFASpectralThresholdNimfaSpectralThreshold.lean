@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.NIMFASpectralThresholdNimfaSpectralThreshold
+import Domains.Biology.Epidemiology.NIMFASpectralThresholdNimfaSpectralThreshold
 
 /-!
 # Tests for the NIMFA spectral epidemic threshold

@@ -14,7 +14,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 public import Domains.Biology.Epidemiology.NIMFASpectralThresholdNimfaEquations
-public import Domains.Biology.NIMFASpectralThresholdNimfaSpectralThreshold
+public import Domains.Biology.Epidemiology.NIMFASpectralThresholdNimfaSpectralThreshold
 
 /-!
 # NIMFA equations and their spectral epidemic threshold
