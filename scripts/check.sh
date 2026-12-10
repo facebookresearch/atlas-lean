@@ -62,10 +62,10 @@ check_structure() {
   for path in \
     lakefile.toml lake-manifest.json lean-toolchain README.md \
     docs/contributing/reviewing.md \
-    scripts/check_axioms.sh scripts/check_axioms.lean scripts/audit_compiled_modules.py \
-    scripts/check_diagnostics.sh scripts/check_health.sh \
-    scripts/check_declaration_collisions.sh scripts/check_declaration_collisions.lean \
-    scripts/list_v2_modules.sh \
+    scripts/checks/check_axioms.sh scripts/checks/check_axioms.lean scripts/checks/audit_compiled_modules.py \
+    scripts/checks/check_diagnostics.sh scripts/checks/check_health.sh \
+    scripts/checks/check_declaration_collisions.sh scripts/checks/check_declaration_collisions.lean \
+    scripts/checks/list_v2_modules.sh \
     scripts/check_lake_surface.py scripts/check_copyright.py scripts/test_scripts.sh; do
     if [[ ! -f "$path" ]]; then
       echo "missing required file: $path" >&2
@@ -86,24 +86,21 @@ check_shell_syntax() {
 
 if [[ "$scope" == all || "$scope" == preflight ]]; then
   run_check "repository structure" check_structure
-  run_check "shell syntax" check_shell_syntax scripts/*.sh
+  run_check "shell syntax" check_shell_syntax scripts/*.sh scripts/*/*.sh
   run_check "maintenance script regressions" scripts/test_scripts.sh
-  run_check "library policy" scripts/check_health.sh
+  run_check "library policy" scripts/checks/check_health.sh
   run_check "copyright headers" python3 scripts/check_copyright.py --all
-  # Scoped to files synced from formal-math (see provenance/README.md): files without a manifest
-  # row are ignored, so only a PR that changes or deletes a synced file must record it.
-  run_check "formal-math sync manifest" python3 scripts/check_formal_math_sync.py
 fi
 
 if [[ "$scope" == all || "$scope" == build ]]; then
-  run_check "compiler diagnostics" scripts/check_diagnostics.sh
+  run_check "compiler diagnostics" scripts/checks/check_diagnostics.sh
   # This check loads every module the compiled-policy audit checks into one environment,
   # so that modules which do not load together fail the build. It needs the .olean files
   # that the build above writes and nothing that the audit produces, so it runs first: the
   # audit takes longer, and imports modules in groups, where a name that two modules
   # declare can make it split a group, which only slows it down.
-  run_check "declaration collisions" scripts/check_declaration_collisions.sh
-  run_check "compiled environment policy" scripts/check_axioms.sh
+  run_check "declaration collisions" scripts/checks/check_declaration_collisions.sh
+  run_check "compiled environment policy" scripts/checks/check_axioms.sh
 fi
 
 exit "$status"

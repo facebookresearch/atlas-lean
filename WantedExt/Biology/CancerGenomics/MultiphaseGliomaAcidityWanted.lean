@@ -53,8 +53,9 @@ with values in the closed state set (`IsWeakSolution`).
 
 Source: P. Kumar, C. Surulescu, A. Zhigun, *Multiphase modelling of glioma pseudopalisading under
 acidosis*, arXiv:2106.15241 (2021), Theorem 4.3 with conditions (4.3)–(4.4) and (4.12a)–(4.12c)
-and solution notion (4.13)–(4.14), in the case `K_cn = K_cm`, for the system (3.51a)–(3.51d),
-(3.11). -/
+and solution notion (4.13)–(4.14), in the case $K_{cn} = K_{cm}$, for the system
+(3.51a)–(3.51c), (3.11); the theorem takes any total flux in
+$L^2_{\mathrm{loc}}([0, \infty); L^2(\Omega)^n)$ and does not assume (3.51d). -/
 public theorem_wanted exists_isWeakSolution {N : ℕ} (p : Params) (hK : p.Ordered)
     (hcn : p.Kcn = p.Kcm) (hpos : p.PositivityConditions) {Ω : Set (E N)} (hΩo : IsOpen Ω)
     (hΩc : IsConnected Ω) (hΩb : Bornology.IsBounded Ω)
@@ -83,7 +84,8 @@ whose initial data are taken in `L²(Ω)` (`IsDualWeakSolution`).
 
 Source: P. Kumar, C. Surulescu, A. Zhigun, *Multiphase modelling of glioma pseudopalisading under
 acidosis*, arXiv:2106.15241 (2021), Theorem 4.3 with conditions (4.3)–(4.4) and (4.12a)–(4.12c)
-and solution notion (4.13)–(4.14), for the system (3.51a)–(3.51d), (3.11). -/
+and solution notion (4.13)–(4.14), for the system (3.51a)–(3.51c), (3.11); the theorem takes any
+total flux in $L^2_{\mathrm{loc}}([0, \infty); L^2(\Omega)^n)$ and does not assume (3.51d). -/
 public theorem_wanted exists_isWeakSolution_of_ordered {N : ℕ} (p : Params) (hK : p.Ordered)
     (hpos : p.PositivityConditions) {Ω : Set (E N)} (hΩo : IsOpen Ω)
     (hΩc : IsConnected Ω) (hΩb : Bornology.IsBounded Ω)
