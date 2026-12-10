@@ -5,10 +5,10 @@ The Noetherian condition is preserved by taking submodules, quotients and extens
 - [Submodules inherit the Noetherian property](submodules.md)
 - [Quotients of Noetherian modules are Noetherian](quotient-modules.md)
 - [The submodule and quotient criterion for a Noetherian module](submodule-quotient-criterion.md)
-- [A finite direct sum of Noetherian modules is Noetherian](finite-direct-sums.md)
+- [A finite product of Noetherian left modules is Noetherian](finite-direct-sums.md)
 - [Finite generation and finite presentation over a Noetherian ring](finite-presentations.md)
 - [A quotient of a Noetherian ring is Noetherian](quotient-rings.md)
-- [Localizing a Noetherian ring preserves Noetherianity](localizations.md)
+- [Localizing a Noetherian commutative semiring preserves Noetherianity](localizations.md)
 - [Cohen’s prime-ideal test for Noetherianity](cohens-prime-ideal-test.md)
 
 ## Background and related results
