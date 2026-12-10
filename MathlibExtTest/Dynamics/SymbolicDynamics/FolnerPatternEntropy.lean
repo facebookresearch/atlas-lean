@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Computability.Machines.FolnerPatternEntropy
+import MathlibExt.Dynamics.SymbolicDynamics.FolnerPatternEntropy
 
 /-!
 # Tests of pattern sets
@@ -17,7 +17,7 @@ The pattern set of the empty set of configurations is empty, and every configura
 restricts to one of its patterns.
 -/
 
-namespace CSLibExtTest.Computability.Machines.FolnerPatternEntropy
+namespace MathlibExtTest.Dynamics.SymbolicDynamics.FolnerPatternEntropy
 
 open Cslib.FolnerPatternEntropyWanted
 
@@ -28,4 +28,4 @@ example {G A : Type*} (X : Set (G → A)) (E : Finset G) {x : G → A} (hx : x �
     (fun e : ↥E => x e) ∈ patternSet X E :=
   ⟨x, hx, rfl⟩
 
-end CSLibExtTest.Computability.Machines.FolnerPatternEntropy
+end MathlibExtTest.Dynamics.SymbolicDynamics.FolnerPatternEntropy
