@@ -140,8 +140,9 @@ exact match with $\lambda \ge L$ whose string $R[i, i + \lambda)$ occurs exactly
 list of $U$, overlapping occurrences counted.
 
 With $U$ empty these are the *maximal exact matches* (MEMs) of length at least $L$; with
-$U = [R]$ the *maximal unique matches* (MUMs), unique in the reference, which MUMmer4 reports by
-default; and with $U = [R, Q]$ the stricter matches unique in both the reference and the query.
+$U = [R]$ the *maximal unique matches* (MUMs), unique in the reference, which the `mummer` program
+of the MUMmer3 NUCmer pipeline finds by default (Marçais et al. 2018, MUMmer3 implementation); and
+with $U = [R, Q]$ the stricter matches unique in both the reference and the query.
 The triple $(i, j, \lambda)$ is the match $(i + 1, j + 1, \lambda)$ of one-based positions. -/
 def IsMaximalMatch (U : List (List α)) (R Q : List α) (L i j len : ℕ) : Prop :=
   0 < len ∧ i + len ≤ R.length ∧ j + len ≤ Q.length ∧
