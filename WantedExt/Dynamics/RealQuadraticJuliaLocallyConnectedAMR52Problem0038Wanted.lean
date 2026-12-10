@@ -17,7 +17,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import WantedExt.Dynamics.NowhereDenseJuliaSetPositiveAreaAMR52Problem0041Wanted
+public import MathlibExt.Dynamics.QuadraticJuliaSet
 
 @[expose] public section
 
