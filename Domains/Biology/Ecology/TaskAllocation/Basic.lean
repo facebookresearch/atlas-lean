@@ -433,10 +433,6 @@ end AlleeGap
 `N₁⁻ < N₁⁺` and `Nₘ⁻ < Nₘ⁺`, all positive, with `N₁⁻ ≤ Nₘ⁻ < Nₘ⁺ ≤ N₁⁺`; when `μ₁ < μₘ` the
 outer inequalities are strict.
 
-Source's version: Lemma 3.1 states `N₁⁻ < Nₘ⁻ < Nₘ⁺ ≤ N₁⁺` for every `μ₁ ≤ μₘ`, with the first
-inequality strict also when `μ₁ = μₘ`, and places the roots on either side of
-`N_c(μ₁)` and `N_c(μₘ)`; it does not state that they are the only nonnegative roots.
-
 Source: Y. Kang and G. Theraulaz, Bull. Math. Biol. 78 (2016) 879–915, numbering of
 arXiv:1511.04769v1 (the version read): Section 3, Lemma 3.1. -/
 theorem exists_alleeRoots (hr : 0 < P.r) (hb : 0 < P.b) (hs : 1 < P.s) {μ₁ μₘ : ℝ}
