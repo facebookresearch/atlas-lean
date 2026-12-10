@@ -15,22 +15,18 @@ $$x(V)=\frac{1}{1+e^{e(V-V_0)/k_BT}}=\frac12\Big(1-\tanh\frac{e(V-V_0)}{2k_BT}\B
 
 $V$ is antisymmetric about half filling: $V(1-x)-V_0=-(V(x)-V_0)$.
 
-## Context
-
-Graduate electrochemistry. It explains the sloping, S-shaped discharge curves of solid-solution intercalation electrodes; for $\Omega>2k_BT$ the homogeneous model instead loses monotonicity and the equilibrium voltage of the phase-separated electrode is flat.
-
-## Depends on
-
-- [Regular-solution model of an intercalation host](regular-solution-model-of-an-intercalation-host.md)
-
-## Proof depends on
-
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-
 ## Expansion
 
 $V'(x)=-\frac{k_BT}{e}\frac{1}{x(1-x)}<0$, so $V$ is strictly decreasing by the mean value theorem; $V\to+\infty$ as $x\to0^+$ and $V\to-\infty$ as $x\to1^-$, so continuity and the intermediate value theorem give surjectivity. Solving $\ln\frac{x}{1-x}=-e(V-V_0)/k_BT$ gives the Fermi function, and $\frac1{1+e^{2u}}=\frac12(1-\tanh u)$ (2014 Lecture 14, ideal solution model).
+
+Statement prerequisites:
+
+- [Regular-solution model of an intercalation host](regular-solution-model-of-an-intercalation-host.md)
+
+Proof prerequisites:
+
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
 ## Sources
 

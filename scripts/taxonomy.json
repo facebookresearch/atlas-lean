@@ -26531,6 +26531,7 @@
   "WantedExt/Chemistry/ButlerVolmerTafelWanted": {"to": "Chemistry/chemical-kinetics", "title": "Electrode kinetics"},
   "WantedExt/Chemistry/ContractedGaussianBasisFunctionWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Gaussian basis sets"},
   "WantedExt/Chemistry/IdealBoseGasCondensationWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Quantum statistics and fluctuations"},
+  "WantedExt/Chemistry/IdealLatticeGasOpenCircuitVoltageWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Lattice-gas models of intercalation electrodes"},
   "WantedExt/Chemistry/KremserWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
   "WantedExt/Chemistry/MoistureAndResidueWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Food science: measuring and processing a food mixture", "folder": "food-composition-and-processing"},
   "WantedExt/Chemistry/MolarMassAveragesWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Polymer molar-mass averages"},

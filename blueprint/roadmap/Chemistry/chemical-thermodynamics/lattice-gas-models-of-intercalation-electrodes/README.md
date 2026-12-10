@@ -8,3 +8,5 @@ Ideal and regular-solution lattice models of ion intercalation: open-circuit vol
 - [Critical interaction for convexity of the regular solution](critical-interaction-for-phase-separation.md)
 - [Spinodal of the regular solution](spinodal-of-the-regular-solution.md)
 - [Regular solution of a homogeneous intercalation host](regular-solution-of-a-homogeneous-intercalation/README.md)
+- [Nernst Voltage](nernst-voltage.md)
+- [Fermi Filling](fermi-filling.md)
