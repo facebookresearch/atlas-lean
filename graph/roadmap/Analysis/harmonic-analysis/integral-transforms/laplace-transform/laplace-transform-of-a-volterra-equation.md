@@ -20,7 +20,11 @@ $$
 
 - [Convergence of the Laplace transform under exponential growth](laplace-convergent-of-is-big-o-exp.md)
 - [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): additivity of the transform.
-- [Laplace transform of a causal convolution](laplace-transform-of-a-causal-convolution.md): the integral term has transform $G(s)X(s)$.
+- [Laplace transform of a causal convolution](laplace-transform-of-a-causal-convolution.md): applied to the signals extended by zero to negative times.
+
+## Expansion
+
+Attach the local integrability and compact-interval bounds for piecewise continuous signals needed to apply the convolution theorem with Lebl’s eventual exponential bound (§6.1.2, pp. 296–297; §6.3.1, Theorem 6.3.1, p. 309).
 
 ## Sources
 
