@@ -1539,33 +1539,64 @@ class MathFindings(unittest.TestCase):
 
 
 class FolderHeadings(unittest.TestCase):
-    def test_a_field_s_or_a_subfield_s_folder_carries_no_topic_s_title(self) -> None:
-        root = Path(tempfile.mkdtemp()).resolve()
-        self.addCleanup(shutil.rmtree, root, True)
-        subprocess.run(["git", "-C", str(root), "init", "-q", "-b", "main"], check=True)
-        files = {"scripts/taxonomy.json": json.dumps({"subjects": {"Analysis": {"title": "Analysis", "fields": [
-                     {"slug": "complex-analysis", "title": "Complex analysis", "subfields": [
-                         {"slug": "analytic-function-spaces", "title": "Spaces of analytic functions"}]}]}},
-                     "placements": {}}),
-                 "blueprint/roadmap/Analysis/complex-analysis/README.md": "# Complex analysis\n",
-                 "blueprint/roadmap/Analysis/complex-analysis/analytic-function-spaces/README.md":
-                     "# Spaces of analytic functions\n",
-                 "blueprint/roadmap/Analysis/complex-analysis/part-01/README.md": "# Bergman spaces\n",
-                 "blueprint/roadmap/Analysis/complex-analysis/riemann-mapping/README.md": "---\nx: y\n---\n\n# Riemann **mapping**\n"}
+    TAXONOMY = json.dumps({"subjects": {"Analysis": {"title": "Analysis", "fields": [
+        {"slug": "complex-analysis", "title": "Complex analysis", "subfields": [
+            {"slug": "analytic-function-spaces", "title": "Spaces of analytic functions"}]}]}}, "placements": {}})
+    PAGES = {"roadmap/Analysis/complex-analysis/README.md": "# Complex analysis\n",
+             "roadmap/Analysis/complex-analysis/analytic-function-spaces/README.md": "# Spaces of analytic functions\n",
+             "roadmap/Analysis/complex-analysis/part-01/README.md": "# Bergman spaces\n",
+             "roadmap/Analysis/complex-analysis/riemann-mapping/README.md": "---\nx: y\n---\n\n# Riemann **mapping**\n"}
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        subprocess.run(["git", "-C", str(self.root), "init", "-q", "-b", "main"], check=True)
+
+    def commit(self, folders: tuple[str, ...]) -> str:
+        """A commit whose wiki is in each of *folders*, and only there; the checkout is left at it."""
+        for folder in ("blueprint", "graph"):
+            shutil.rmtree(self.root / folder, ignore_errors=True)
+        files = {"scripts/taxonomy.json": self.TAXONOMY,
+                 **{f"{folder}/{path}": text for folder in folders for path, text in self.PAGES.items()}}
         for path, text in files.items():
-            (root / path).parent.mkdir(parents=True, exist_ok=True)
-            (root / path).write_text(text)
-        for args in (["add", "-A"], ["commit", "-q", "-m", "files"]):
-            subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True)
-        commit = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], check=True, capture_output=True,
-                                text=True).stdout.strip()
-        with sync.relocated(root=root):
-            heading = batch.folder_headings(commit)
-            self.assertIsNone(heading("Analysis/complex-analysis/analytic-function-spaces"))
-            self.assertIsNone(heading("Analysis/complex-analysis"))
-            self.assertEqual(heading("Analysis/complex-analysis/part-01"), "Bergman spaces")
-            self.assertEqual(heading("Analysis/complex-analysis/riemann-mapping"), "Riemann mapping")
-            self.assertIsNone(heading("Analysis/complex-analysis/none"))
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        for args in (["add", "-A"], ["commit", "-q", "--allow-empty", "-m", "files"]):
+            subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                           check=True)
+        return subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def assert_headings(self, commit: str) -> None:
+        heading = batch.folder_headings(commit)
+        self.assertIsNone(heading("Analysis/complex-analysis/analytic-function-spaces"))
+        self.assertIsNone(heading("Analysis/complex-analysis"))
+        self.assertEqual(heading("Analysis/complex-analysis/part-01"), "Bergman spaces")
+        self.assertEqual(heading("Analysis/complex-analysis/riemann-mapping"), "Riemann mapping")
+        self.assertIsNone(heading("Analysis/complex-analysis/none"))
+
+    def test_a_field_s_or_a_subfield_s_folder_carries_no_topic_s_title(self) -> None:
+        # The wiki's folder is blueprint/, or graph/ once the wiki has moved there.
+        for folder in ("blueprint", "graph"):
+            with self.subTest(folder=folder):
+                commit = self.commit((folder,))
+                with sync.relocated(root=self.root):
+                    self.assertEqual(batch.vault(), folder)
+                    self.assert_headings(commit)
+
+    def test_a_commit_from_before_the_move_is_read_in_the_checkout_s_folder(self) -> None:
+        old = self.commit(("blueprint",))
+        self.commit(("graph",))
+        with sync.relocated(root=self.root):
+            self.assertEqual(batch.vault(), "graph")
+            self.assert_headings(old)
+
+    def test_a_commit_with_both_folders_is_refused(self) -> None:
+        both = self.commit(("blueprint", "graph"))
+        self.commit(("graph",))
+        with sync.relocated(root=self.root):
+            with self.assertRaises(sync.GitError):
+                batch.folder_headings(both)("Analysis/complex-analysis/part-01")
 
 
 class FolderSizes(unittest.TestCase):
