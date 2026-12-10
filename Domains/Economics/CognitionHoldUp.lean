@@ -410,10 +410,12 @@ private theorem exists_root (hT : IsCognitionCost P T T' T'') :
       linarith
     · exact h
   have hsub : Icc 0 b₁ ⊆ Ico (0 : ℝ) 1 := fun y hy => ⟨hy.1, hy.2.trans_lt hb₁.2⟩
-  obtain ⟨x, hx, hgx⟩ := intermediate_value_Ioo hb₁pos.le
+  obtain ⟨x, hx, hgx⟩ := intermediate_value_Icc hb₁pos.le
     (fun y hy => ((hT.hasDerivAt_deriv y (hsub hy)).sub
-      (hasDerivAt_rhs (hsub hy))).continuousAt.continuousWithinAt) ⟨hg0, hg1⟩
-  exact ⟨x, ⟨hx.1, hx.2.trans hb₁.2⟩, by linarith [show T' x - rhs P x = 0 from hgx]⟩
+      (hasDerivAt_rhs (hsub hy))).continuousAt.continuousWithinAt) ⟨hg0.le, hg1.le⟩
+  have hgx' : T' x - rhs P x = 0 := hgx
+  have hx0 : 0 < x := lt_of_le_of_ne hx.1 fun h => by rw [← h] at hgx'; linarith
+  exact ⟨x, ⟨hx0, hx.2.trans_lt hb₁.2⟩, by linarith⟩
 
 -- The efficient intensity exists.
 private theorem exists_efficient (hT : IsCognitionCost P T T' T'') :
@@ -423,9 +425,9 @@ private theorem exists_efficient (hT : IsCognitionCost P T T' T'') :
     rw [hT.deriv_zero]
     exact mul_nonneg P.ρ_pos.le P.a_nonneg
   have hsub : Icc 0 b₁ ⊆ Ico (0 : ℝ) 1 := fun y hy => ⟨hy.1, hy.2.trans_lt hb₁.2⟩
-  obtain ⟨x, hx, hxeq⟩ := intermediate_value_Ico hb₁.1 (continuousOn_deriv_of_subset hT hsub)
-    ⟨h0, hlt⟩
-  exact ⟨x, ⟨hx.1, hx.2.trans hb₁.2⟩, hxeq⟩
+  obtain ⟨x, hx, hxeq⟩ := intermediate_value_Icc hb₁.1 (continuousOn_deriv_of_subset hT hsub)
+    ⟨h0, hlt.le⟩
+  exact ⟨x, hsub hx, hxeq⟩
 
 -- The no-trade payoff has a maximizer on `[0, 1)`: it tends to `-∞` as `b → 1`.
 private theorem exists_isMaxOn_noTrade (hT : IsCognitionCost P T T' T'') :
@@ -503,8 +505,11 @@ private theorem of_isEquilibrium (hT : IsCognitionCost P T T' T'') {b p : ℝ}
   have hKpos : 0 < K := hKr ▸ rhs_pos hb
   obtain ⟨b₁, hb₁, hlt⟩ := exists_lt_deriv hT K
   have hsub : Icc 0 b₁ ⊆ Ico (0 : ℝ) 1 := fun y hy => ⟨hy.1, hy.2.trans_lt hb₁.2⟩
-  obtain ⟨x, hx, hxeq⟩ := intermediate_value_Ioo hb₁.1 (continuousOn_deriv_of_subset hT hsub)
-    ⟨by rw [hT.deriv_zero]; exact hKpos, hlt⟩
+  obtain ⟨x, hx₀, hxeq⟩ := intermediate_value_Icc hb₁.1 (continuousOn_deriv_of_subset hT hsub)
+    ⟨by rw [hT.deriv_zero]; exact hKpos.le, hlt.le⟩
+  have hx : x ∈ Ioo (0 : ℝ) b₁ := ⟨lt_of_le_of_ne hx₀.1 fun h => by
+      rw [← h, hT.deriv_zero] at hxeq; linarith,
+    lt_of_le_of_ne hx₀.2 fun h => by rw [h] at hxeq; linarith⟩
   have hx' : x ∈ Ico (0 : ℝ) 1 := ⟨hx.1.le, hx.2.trans hb₁.2⟩
   have htb : ∀ b' ∈ Ico (0 : ℝ) 1, tradePayoff P T (P.c + P.σ * (P.v - P.c -
       P.posterior b * P.Δ)) b' ≤ tradePayoff P T (P.c + P.σ * (P.v - P.c -
