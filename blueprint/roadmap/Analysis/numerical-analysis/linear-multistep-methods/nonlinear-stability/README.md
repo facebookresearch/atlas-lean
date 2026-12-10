@@ -2,6 +2,7 @@
 
 Linear stability theory studies $y' = \lambda y$. For a nonlinear system $y' = f(y)$ whose vector field is dissipative, $\langle f(u) - f(v), u - v \rangle \le 0$, the distance between any two solutions does not increase. Dahlquist's G-stability asks the same of a multistep method: a G-stable one-leg method applied to a dissipative system produces numerical solutions that are contractive in a weighted norm on blocks of $k$ consecutive values. The one-leg twin maps solutions of the one-leg method to solutions of the linear multistep method, but it does not carry that contractivity over.
 
+- [Contractive On](contractive-on.md)
 - [Contractive solutions](contractive-solutions.md)
 - [Dissipative system](dissipative-system.md)
 - [Witness to failure of dissipativity](not-is-dissipative-system-iff.md)
