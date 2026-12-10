@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.CyclePlusTrianglesErdosProblem842Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #842, https://www.erdosproblems.com/842 (status
-PROVED). UnsolvedMath record UM-30007057 (`EP-842`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007057 (`EP-842`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `T` is `n` vertex-disjoint triangles (its vertices are labelled by `Fin n × Fin 3`, adjacent iff
 distinct with equal first coordinate); `C` is the image of the cycle graph on `Fin (3n)` under a

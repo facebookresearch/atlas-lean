@@ -1,4 +1,4 @@
-# Kourovka Problem 13.47 has a positive answer
+# Kourovka Problem 13.47, as a statement
 
 Every countable abelian group $G$ with only
 finitely many elements of order $2$ can be partitioned into two disjoint sets $A_1$ and $A_2$ with

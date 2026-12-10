@@ -1,4 +1,4 @@
-# Fact (c), definite case: $S_{a,b}(\mathbb{R}) = (-2, 2)$
+# Fact (c), definite case: $S_{a,b}(\mathbb{R}) = \lbrack -2, 2 \rbrack$
 
 Let $a, b < 0$. Then the
 reduced traces of the elements of reduced norm $1$ of `ℍ[ℝ,a,b]` are the real numbers in

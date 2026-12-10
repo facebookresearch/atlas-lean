@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.IntegralFlowHomologousArcsWanted
+public import CSLibExt.Complexity.NPComplete.IntegralFlowHomologousArcsUnitCapacitiesDefs
 
 @[expose] public section
 
@@ -63,21 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed INTEGRAL FLOW WITH HOMOLOGOUS ARCS instance
-in which every arc has capacity `1`. -/
-def WellFormed (i : IntegralFlowHomologousArcsInstance) : Prop :=
-  IntegralFlowHomologousArcs.WellFormed i ∧ ∀ a ∈ i.2.1, a.2.2 = 1
-
-open Classical in
-/-- INTEGRAL FLOW WITH HOMOLOGOUS ARCS with unit capacities as a decision problem over
-bitstrings. -/
-noncomputable def integralFlowHomologousArcsUnitCapacitiesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IntegralFlowHomologousArcsInstance) x with
-  | some i => decide (WellFormed i ∧ IntegralFlowHomologousArcsFeasible i)
-  | none => false
 
 /-- **INTEGRAL FLOW WITH HOMOLOGOUS ARCS with unit capacities belongs to NP.** A yes-instance has
 a polynomially bounded certificate checkable in polynomial time. -/

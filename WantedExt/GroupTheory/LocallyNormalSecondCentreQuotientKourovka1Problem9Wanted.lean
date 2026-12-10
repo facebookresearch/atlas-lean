@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.LocallyNormalSecondCentreQuotientKourovka1Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.9 (Yu. M.
-Gorchakov). UnsolvedMath record UM-00700007 (`KOU-1.9`), dataset ulamai/UnsolvedMath v1.8.0.
+Gorchakov). UnsolvedMath record UM-00700007 (`KOU-1.9`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Locally normal: every finite subset lies in a finite normal subgroup. A direct product of finite
 groups is the restricted product: the subgroup of `∏ᵢ Hᵢ` of elements with finite support. In the

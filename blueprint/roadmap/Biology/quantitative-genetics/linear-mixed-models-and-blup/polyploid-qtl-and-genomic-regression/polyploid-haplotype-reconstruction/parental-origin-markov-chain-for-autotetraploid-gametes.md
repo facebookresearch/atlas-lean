@@ -16,13 +16,13 @@ where $J_4$ is the all-ones matrix: along each gamete homolog the origin switche
 
 A zygote is the Kronecker product of two independent gamete chains (one per parent, or two from the same parent under selfing), and the valent formations carry the prior $1/4$ on each of the three bivalents and the quadrivalent. Both $r_{\mathrm{bi}}$ and $r_{\mathrm{quad}}$ are increasing in $d_t$, vanish at $d_t = 0$ and tend to the free-recombination values $1/2$ and $3/4$, the probabilities that two independent uniform draws from $2$ or $4$ origins differ.
 
-## Depends on
-
-- [Haldane's map function](../../../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
-
 ## Expansion
 
 $r_{\mathrm{bi}}$ is Haldane's map function: the probability of an odd number of Poisson crossovers with mean $d$. $r_{\mathrm{quad}}$ is the corresponding quantity for a continuous-time chain that jumps at rate $1$ per Morgan to a uniformly chosen other origin among four: its transition matrix is $e^{d(J_4 - 4I_4)/3}$, whose off-diagonal mass is $\tfrac34(1 - e^{-4d/3})$ because $J_4$ has eigenvalues $4$ and $0$. The quadrivalent chain is a statistical rather than mechanistic model of double reduction.
+
+Statement prerequisites:
+
+- [Haldane's map function](../../../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
 
 ## Sources
 

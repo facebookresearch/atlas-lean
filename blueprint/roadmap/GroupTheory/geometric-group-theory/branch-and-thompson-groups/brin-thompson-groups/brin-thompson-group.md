@@ -10,18 +10,18 @@ $$
 
 is a bijection from $I(\alpha_1) \times \cdots \times I(\alpha_n)$ onto $I(\beta_1) \times \cdots \times I(\beta_n)$. The group $nV$ consists of all homeomorphisms $f\colon C^n \to C^n$ for which there is a partition of $C^n$ into finitely many dyadic boxes such that $f$ acts on each box of the partition as a prefix replacement.
 
-## Depends on
+## Remarks
 
-- [Group](../../../group-basics/group.md)
-- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. Belk and Bleak (arXiv:1405.0982v1, Section 3, the paragraph before Definition 3.1, and Definition 3.1): "A *dyadic subdivision* of $C^2$ is any partition of $C^2$ into finitely many dyadic rectangles." "The *Brin-Thompson group* $2V$ is the group of all homeomorphisms $f: C^2 \to C^2$ with the following property: there exists a dyadic subdivision $\mathcal{D}$ of $C^2$ such that $f$ acts as a prefix replacement on each dyadic rectangle of $\mathcal{D}$." Brin (arXiv:math/0406046v1, Section 2.1): "If P is a pattern and R is one of the rectangles in P, then we can create a new pattern by removing R from P and replacing it with two congruent rectangles R′ and R′′ obtained from R by dividing R exactly in half by either a horizontal line, or a vertical line. A pattern is one that can be obtained from the trivial pattern in this way in a finite number of steps."
 
 ## Expansion
 
 The images of the boxes of such a partition again partition $C^n$, so an element of $nV$ is described by a pair of numbered box partitions, which makes products, inverses and equality effectively computable; hence $nV$ has solvable word problem. The groups $nV$ are simple, as Brin proved, and finitely presented, by presentations of Brin for $2V$ and of Hennig and Matucci for all $n$ (as recalled in the introduction of Belk and Bleak); and $mV$ embeds in $nV$ for $m \le n$.
+
+Statement prerequisites:
+
+- [Group](../../../group-basics/group.md)
+- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 
 ## Sources
 

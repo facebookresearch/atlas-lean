@@ -18,6 +18,7 @@ Statistical models, scores and significance tests for functional-genomics measur
 - [Intron-cluster splicing quantification](intron-cluster-splicing-quantification/README.md)
 - [Aberrant splicing detection](aberrant-splicing-detection/README.md)
 - [Compositional and microbiome data](compositional-and-microbiome-data/README.md)
+- [Confounded exponential-family GLMs](confounded-exponential-family-glms/README.md)
 - [Contiguous column coherent biclustering](contiguous-column-coherent-biclustering/README.md)
 - [Local similarity analysis of time series](local-similarity-analysis-of-time-series/README.md)
 - [ZINB-WaVE factor model for single-cell counts](zinb-wave-factor-model-for-single-cell-counts/README.md)
