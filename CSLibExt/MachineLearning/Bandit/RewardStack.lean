@@ -30,6 +30,8 @@ the first `n` rounds.
 * `rewardStackLaw_zero`, `rewardStackLaw_succ`: the recursion that defines the model.
 * `map_stack_apply`, `iIndepFun_stack`: under the law of the stacks, each entry `x s i` has the
   reward law `P_i` of its arm, and the entries are mutually independent.
+* `integral_stack_apply`, `iIndepFun_stack_fin`: each entry `x s i` has the mean of arm `i`, and
+  the first `s` entries of the stack of one arm are mutually independent.
 * `map_fst_rewardStackLaw`: the stacks keep their law, the product of the reward laws, at every
   horizon.
 * `map_take_rewardStackLaw`: restricting the history to its first `m ≤ n` rounds gives the
@@ -162,6 +164,24 @@ theorem iIndepFun_stack :
     (measurable_pi_apply p.2).comp (measurable_pi_apply p.1)]
   simp_rw [map_stack_apply, ← Measure.infinitePi_eq_pi]
   exact Measure.infinitePi_map_curry_symm fun (_ : ℕ) (j : Fin k) ↦ ν.law j
+
+/- Under the law of the stacks, the entry `x s i` has the mean of arm `i`. -/
+theorem integral_stack_apply (s : ℕ) (i : Fin k) :
+    ∫ x, x s i ∂(Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) = ν.mean i := by
+  have hm : Measurable fun x : ℕ → Fin k → ℝ ↦ x s i :=
+    (measurable_pi_apply i).comp (measurable_pi_apply s)
+  have h := integral_map (μ := Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law)
+    hm.aemeasurable (f := fun r : ℝ ↦ r) aestronglyMeasurable_id
+  rw [map_stack_apply] at h
+  exact h.symm
+
+/- Under the law of the stacks, the first `s` entries of the stack of an arm `i` are mutually
+independent. -/
+theorem iIndepFun_stack_fin (s : ℕ) (i : Fin k) :
+    iIndepFun (fun (m : Fin s) (x : ℕ → Fin k → ℝ) ↦ x m i)
+      (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) :=
+  (iIndepFun_stack ν).precomp (g := fun m : Fin s ↦ ((m : ℕ), i))
+    fun _ _ h ↦ Fin.ext (Prod.mk.inj h).1
 
 end Stacks
 

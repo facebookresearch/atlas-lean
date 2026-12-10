@@ -59,7 +59,7 @@ theorem nthReward_h57 : nthReward 0 h57 0 = 5 ∧ nthReward 0 h57 1 = 7 ∧ nthR
 
 /-- The mean of its two rewards of arm `0` is `6`. -/
 example : histMean h57 2 0 = 6 := by
-  rw [histMean, UCB.empMean, sum_range_succ, sum_range_one, nthReward_h57.1, nthReward_h57.2.1]
+  rw [histMean, sum_range_succ, sum_range_one, nthReward_h57.1, nthReward_h57.2.1]
   norm_num
 
 /-! ## The run on reward stacks -/
@@ -106,17 +106,17 @@ example : seArm (fun _ ↦ 1 / 4) (seRun (fun _ ↦ 1 / 4) x10 0) = 0 ∧
 
 /-- From round `2` on, the run has stopped after two samples and plays arm `0`, the only arm
 left. -/
-example (n : ℕ) (hn : 2 ≤ n) : seStopped (fun _ ↦ 1 / 4) (seRun (fun _ ↦ 1 / 4) x10 n) ∧
+example (n : ℕ) (hn : 2 ≤ n) : IsStopped (fun _ ↦ 1 / 4) (seRun (fun _ ↦ 1 / 4) x10 n) ∧
     seSamples (fun _ ↦ 1 / 4) (seRun (fun _ ↦ 1 / 4) x10 n) = 2 ∧
     seArm (fun _ ↦ 1 / 4) (seRun (fun _ ↦ 1 / 4) x10 n) = 0 := by
-  have h := seStopped_seRun (fun _ ↦ 1 / 4) x10 (c := 1) (n := n)
+  have h := isStopped_seRun (fun _ ↦ 1 / 4) x10 (c := 1) (n := n)
     (by rw [active_x10_one]; simp) (by rw [samplesThrough_x10_one]; exact hn)
   rw [samplesThrough_x10_one] at h
   exact ⟨h.1, h.2.1, h.2.2 0 (by rw [active_x10_one]; simp)⟩
 
 /-- After one round the run has not stopped. -/
-example : ¬ seStopped (fun _ ↦ 1 / 4) (seRun (fun _ ↦ 1 / 4) x10 1) := by
-  rw [seStopped_seRun_iff]
+example : ¬ IsStopped (fun _ ↦ 1 / 4) (seRun (fun _ ↦ 1 / 4) x10 1) := by
+  rw [isStopped_seRun_iff]
   rintro ⟨c, hc, hn⟩
   rcases Nat.eq_zero_or_pos c with rfl | hpos
   · simp at hc
@@ -131,7 +131,7 @@ example (n : ℕ) (hn : 2 ≤ n) : seArm (fun _ ↦ 1 / 2) (seRun (fun _ ↦ 1 /
   have h1 : active (fun s i ↦ UCB.empMean (fun m ↦ x10 m i) s) (fun _ ↦ (1 : ℝ) / 2) 1 = {0} := by
     ext i
     fin_cases i <;> norm_num [active_succ, empMean_x10, Fin.forall_fin_two]
-  exact (seStopped_seRun (fun _ ↦ 1 / 2) x10 (c := 1) (n := n) (by rw [h1]; simp)
+  exact (isStopped_seRun (fun _ ↦ 1 / 2) x10 (c := 1) (n := n) (by rw [h1]; simp)
     (by rw [samplesThrough_x10_one]; exact hn)).2.2 0 (by rw [h1]; simp)
 
 /-- With radius `1`, the gap `1 < 2 · 1` keeps both arms, and round `2` starts the second phase

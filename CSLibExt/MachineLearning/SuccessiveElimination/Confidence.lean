@@ -23,19 +23,23 @@ rewards of every arm is within `α_s` of the arm's mean, for every `s ≥ 1`.
 ## Main definitions
 
 * `radius k δ t`: the confidence radius `√(log (5 k t² / δ) / t)`.
-* `good ν δ x`: on the reward stacks `x`, for every `s ≥ 1` and every arm `i`, the mean of the
-  first `s` entries of arm `i`'s stack is within `radius k δ s` of the mean of arm `i`.
+* `IsConfidenceEvent ν δ x`: on the reward stacks `x`, for every `s ≥ 1` and every arm `i`, the
+  mean of the first `s` entries of arm `i`'s stack is within `radius k δ s` of the mean of arm
+  `i`.
 
 ## Main statements
 
-* `measurableSet_good`: the event `good ν δ` is measurable.
-* `one_sub_le_measureReal_good`: for rewards in `[0, 1]` and `δ > 0`, the event `good ν δ` has
-  probability at least `1 - δ` under the law of the stacks (`UCB.stackLaw`).
+* `measurableSet_isConfidenceEvent`: the event `IsConfidenceEvent ν δ` is measurable.
+* `one_sub_le_measureReal_isConfidenceEvent`: for rewards in `[0, 1]` and `δ > 0`, the event
+  `IsConfidenceEvent ν δ` has probability at least `1 - δ` under the law of the stacks
+  (`UCB.stackLaw`).
 
 ## Conventions
 
 As in `CSLibExt.MachineLearning.Bandit.RewardStack`, positions and arms are counted from `0`: for
-stacks `x : ℕ → Fin k → ℝ`, the entry `x m i` is the source's `(m + 1)`-th reward of arm `i + 1`.
+stacks `x : ℕ → Fin k → ℝ`, the entry `x m i` is the `(m + 1)`-th reward of arm `i`. The
+docstrings number the arms `0, …, k - 1`, as in `SuccessiveElimination.Phases`, and the rewards
+of a stack from `1`; the source numbers the arms from `1`.
 
 ## References
 
@@ -74,12 +78,12 @@ read). <https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
 noncomputable def radius (k : ℕ) (δ : ℝ) (t : ℕ) : ℝ :=
   Real.sqrt (Real.log (5 * (k : ℝ) * (t : ℝ) ^ 2 / δ) / t)
 
-/-- **Confidence event of successive elimination.** Let $\nu = (P_1, \dots, P_k)$ be a stochastic
-$k$-armed bandit (`Bandit.StochasticBandit`), with means $\mu_1, \dots, \mu_k$
-(`Bandit.StochasticBandit.mean`), let $\delta$ be a real number, and let
-$(x_{m,i})_{m \ge 1,\, 1 \le i \le k}$ be real reward stacks, $x_{m,i}$ being the $m$-th reward
-of arm $i$. The confidence event holds at these stacks when, for every $s \ge 1$ and every arm
-$i$,
+/-- **Confidence event of successive elimination.** Let $\nu = (P_0, \dots, P_{k-1})$ be a
+stochastic $k$-armed bandit (`Bandit.StochasticBandit`), with arms $0, \dots, k - 1$ and means
+$\mu_0, \dots, \mu_{k-1}$ (`Bandit.StochasticBandit.mean`), let $\delta$ be a real number, and
+let $(x_{m,i})_{m \ge 1,\, 0 \le i \le k - 1}$ be real reward stacks, $x_{m,i}$ being the $m$-th
+reward of arm $i$. The confidence event holds at these stacks when, for every $s \ge 1$ and every
+arm $i$,
 
 $$\left| \frac{1}{s} \sum_{m=1}^{s} x_{m,i} - \mu_i \right| < \alpha_s,$$
 
@@ -89,49 +93,32 @@ Source's version: in the proof of Theorem 8 the source considers the event that,
 $t$, the empirical mean of every arm still sampled is within $\alpha_t$ of its mean, with a
 non-strict inequality; here the inequality is strict and the event covers every arm and every
 number $s \ge 1$ of samples. For $k = 0$ there is no arm and the event always holds. In Lean the
-stacks are `x : ℕ → Fin k → ℝ`, whose entry `x m i` is $x_{m+1, i+1}$.
+stacks are `x : ℕ → Fin k → ℝ`, whose entry `x m i` is $x_{m+1, i}$.
 
 Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
 the Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res. 7 (2006),
 1079–1105, Section 3.1, the proof of Theorem 8 (the publisher's copy, the version read).
 <https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
-def good (ν : StochasticBandit k) (δ : ℝ) (x : ℕ → Fin k → ℝ) : Prop :=
+def IsConfidenceEvent (ν : StochasticBandit k) (δ : ℝ) (x : ℕ → Fin k → ℝ) : Prop :=
   ∀ (s : ℕ), 0 < s → ∀ i : Fin k, |UCB.empMean (fun m ↦ x m i) s - ν.mean i| < radius k δ s
 
 theorem radius_nonneg (k : ℕ) (δ : ℝ) (t : ℕ) : 0 ≤ radius k δ t := Real.sqrt_nonneg _
 
 /- The confidence event is measurable. -/
-theorem measurableSet_good (ν : StochasticBandit k) (δ : ℝ) :
-    MeasurableSet {x : ℕ → Fin k → ℝ | good ν δ x} := by
-  have hset : {x : ℕ → Fin k → ℝ | good ν δ x} = ⋂ s : ℕ, ⋂ (_ : 0 < s), ⋂ i : Fin k,
+theorem measurableSet_isConfidenceEvent (ν : StochasticBandit k) (δ : ℝ) :
+    MeasurableSet {x : ℕ → Fin k → ℝ | IsConfidenceEvent ν δ x} := by
+  have hset : {x : ℕ → Fin k → ℝ | IsConfidenceEvent ν δ x} =
+      ⋂ s : ℕ, ⋂ (_ : 0 < s), ⋂ i : Fin k,
       {x | |UCB.empMean (fun m ↦ x m i) s - ν.mean i| < radius k δ s} := by
     ext x
-    simp only [good, Set.mem_ofPred_eq, Set.mem_iInter]
+    simp only [IsConfidenceEvent, Set.mem_ofPred_eq, Set.mem_iInter]
   rw [hset]
   refine MeasurableSet.iInter fun s ↦ MeasurableSet.iInter fun _ ↦ MeasurableSet.iInter fun i ↦ ?_
   exact measurableSet_lt
     (continuous_abs.measurable.comp ((UCB.measurable_empMean_entry i s).sub_const _))
     measurable_const
 
-variable (ν : StochasticBandit k)
-
-/- Under the law of the stacks, the entry `x m i` has the mean of arm `i`. -/
-theorem integral_stack_apply (m : ℕ) (i : Fin k) :
-    ∫ x, x m i ∂UCB.stackLaw ν = ν.mean i := by
-  have hm : Measurable fun x : ℕ → Fin k → ℝ ↦ x m i :=
-    (measurable_pi_apply i).comp (measurable_pi_apply m)
-  have h := integral_map (μ := UCB.stackLaw ν) hm.aemeasurable (f := fun r : ℝ ↦ r)
-    aestronglyMeasurable_id
-  rw [map_stack_apply] at h
-  exact h.symm
-
-/- Under the law of the stacks, the first `s` entries of the stack of an arm are independent. -/
-theorem iIndepFun_stack_fin (s : ℕ) (i : Fin k) :
-    iIndepFun (fun (m : Fin s) (x : ℕ → Fin k → ℝ) ↦ x m i) (UCB.stackLaw ν) :=
-  (iIndepFun_stack ν).precomp (g := fun m : Fin s ↦ ((m : ℕ), i))
-    fun _ _ h ↦ Fin.ext (Prod.mk.inj h).1
-
-variable {ν}
+variable {ν : StochasticBandit k}
 
 /- For rewards in `[0, 1]`, `0 < δ < 1` and `s ≥ 1`, the mean of the first `s` entries of the
 stack of an arm `i` is at distance at least `radius k δ s` from the mean of arm `i` with
@@ -185,17 +172,17 @@ theorem measureReal_radius_le_abs_le (hν : ∀ i, ∀ᵐ r ∂ν.law i, r ∈ S
   exact mul_le_mul_of_nonneg_left (inv_anti₀ hypos (by nlinarith)) (by norm_num)
 
 /-- **The confidence event of successive elimination has probability at least $1 - \delta$.**
-Let $\nu = (P_1, \dots, P_k)$ be a stochastic $k$-armed bandit (`Bandit.StochasticBandit`)
-whose rewards lie in $[0, 1]$: for every arm $i$, $P_i$-almost every reward lies in $[0, 1]$. Let
-$\mu_i$ be the mean of arm $i$ (`Bandit.StochasticBandit.mean`) and let $\delta > 0$. Let the
-reward stacks $(x_{m,i})_{m \ge 1,\, 1 \le i \le k}$ be independent, with $x_{m,i}$ of law
-$P_i$ (`UCB.stackLaw`). Then, with probability at least $1 - \delta$, for every $s \ge 1$ and
-every arm $i$,
+Let $\nu = (P_0, \dots, P_{k-1})$ be a stochastic $k$-armed bandit (`Bandit.StochasticBandit`),
+with arms $0, \dots, k - 1$, whose rewards lie in $[0, 1]$: for every arm $i$, $P_i$-almost every
+reward lies in $[0, 1]$. Let $\mu_i$ be the mean of arm $i$ (`Bandit.StochasticBandit.mean`) and
+let $\delta > 0$. Let the reward stacks $(x_{m,i})_{m \ge 1,\, 0 \le i \le k - 1}$ be
+independent, with $x_{m,i}$ of law $P_i$ (`UCB.stackLaw`). Then, with probability at least
+$1 - \delta$, for every $s \ge 1$ and every arm $i$,
 
-$$\left| \frac{1}{s} \sum_{m=1}^{s} x_{m,i} - \mu_i \right| < \sqrt{\frac{\log(5 k s^2 /
-\delta)}{s}},$$
+$$\left| \frac{1}{s} \sum_{m=1}^{s} x_{m,i} - \mu_i \right| < \alpha_s,$$
 
-where $\log$ is the real logarithm: the confidence event (`good`) has probability at least
+where $\alpha_s = \sqrt{\log(5 k s^2 / \delta) / s}$ is the confidence radius (`radius`) and
+$\log$ is the real logarithm: the confidence event (`IsConfidenceEvent`) has probability at least
 $1 - \delta$. For $\delta \ge 1$ the bound says nothing, as $1 - \delta \le 0$, and for $k = 0$ the
 event always holds.
 
@@ -211,23 +198,24 @@ the Multi-Armed Bandit and Reinforcement Learning Problems*, J. Mach. Learn. Res
 1079–1105, Section 2.1, Section 2.3 (Lemma 4) and Section 3.1 (Algorithm 3 and the proof of
 Theorem 8), in the publisher's copy (the version read).
 <https://www.jmlr.org/papers/volume7/evendar06a/evendar06a.pdf> -/
-theorem one_sub_le_measureReal_good (hν : ∀ i, ∀ᵐ r ∂ν.law i, r ∈ Set.Icc (0 : ℝ) 1) {δ : ℝ}
-    (hδ : 0 < δ) : 1 - δ ≤ (UCB.stackLaw ν).real {x | good ν δ x} := by
+theorem one_sub_le_measureReal_isConfidenceEvent
+    (hν : ∀ i, ∀ᵐ r ∂ν.law i, r ∈ Set.Icc (0 : ℝ) 1) {δ : ℝ} (hδ : 0 < δ) :
+    1 - δ ≤ (UCB.stackLaw ν).real {x | IsConfidenceEvent ν δ x} := by
   rcases le_or_gt 1 δ with hδ1 | hδ1
-  · linarith [measureReal_nonneg (μ := UCB.stackLaw ν) (s := {x | good ν δ x})]
+  · linarith [measureReal_nonneg (μ := UCB.stackLaw ν) (s := {x | IsConfidenceEvent ν δ x})]
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · have huniv : {x : ℕ → Fin 0 → ℝ | good ν δ x} = Set.univ := by
+  · have huniv : {x : ℕ → Fin 0 → ℝ | IsConfidenceEvent ν δ x} = Set.univ := by
       ext x
-      simp [good]
+      simp [IsConfidenceEvent]
     rw [huniv, probReal_univ]
     linarith
   have hkR : (0 : ℝ) < k := by exact_mod_cast hk
   set A : ℕ → Set (ℕ → Fin k → ℝ) := fun s ↦ ⋃ i : Fin k,
     {x | 0 < s ∧ radius k δ s ≤ |UCB.empMean (fun m ↦ x m i) s - ν.mean i|} with hA
-  have hcompl : {x | good ν δ x}ᶜ = ⋃ s, A s := by
+  have hcompl : {x | IsConfidenceEvent ν δ x}ᶜ = ⋃ s, A s := by
     ext x
-    simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, good, Set.mem_iUnion, hA, not_forall,
-      not_lt, exists_prop, exists_and_left]
+    simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, IsConfidenceEvent, Set.mem_iUnion, hA,
+      not_forall, not_lt, exists_prop, exists_and_left]
   have hAs : ∀ s, UCB.stackLaw ν (A s) ≤ ENNReal.ofReal (2 * δ / 5 * ((s : ℝ) ^ 2)⁻¹) := by
     intro s
     rcases Nat.eq_zero_or_pos s with rfl | hs
@@ -267,14 +255,14 @@ theorem one_sub_le_measureReal_good (hν : ∀ i, ∀ᵐ r ∂ν.law i, r ∈ Se
         norm_num at h ⊢
         exact h
     nlinarith
-  have hbad : UCB.stackLaw ν {x | good ν δ x}ᶜ ≤ ENNReal.ofReal (4 * δ / 5) := by
+  have hbad : UCB.stackLaw ν {x | IsConfidenceEvent ν δ x}ᶜ ≤ ENNReal.ofReal (4 * δ / 5) := by
     rw [hcompl]
     exact (measure_iUnion_le _).trans
       ((tsum_le_tsum hAs).trans (ENNReal.tsum_le_of_sum_range_le hpart))
-  have hreal : (UCB.stackLaw ν).real {x | good ν δ x}ᶜ ≤ 4 * δ / 5 := by
+  have hreal : (UCB.stackLaw ν).real {x | IsConfidenceEvent ν δ x}ᶜ ≤ 4 * δ / 5 := by
     rw [measureReal_def]
     exact ENNReal.toReal_le_of_le_ofReal (by positivity) hbad
-  rw [measureReal_compl (measurableSet_good ν δ), probReal_univ] at hreal
+  rw [measureReal_compl (measurableSet_isConfidenceEvent ν δ), probReal_univ] at hreal
   linarith
 
 end Cslib.MachineLearning.SuccessiveElimination

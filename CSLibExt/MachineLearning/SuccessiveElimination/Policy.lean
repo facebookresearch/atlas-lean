@@ -23,20 +23,19 @@ plays that arm in every later round.
 
 ## Main definitions
 
-* `nthReward i h m`, `histMean h s i`: the reward of the `(m + 1)`-th round of the history `h` in
-  which arm `i` is played (`0` if there is none), and the mean of the first `s` of them.
 * `schedulePos A t`, `scheduleArm A t`: the phase of round `t` in the schedule of the sets of arms
   `A s`, its index in that phase, and the arm played.
 * `seArm r h`: the arm successive elimination with radii `r` plays after the history `h`: the
-  schedule of the sets `active (histMean h) r` of `SuccessiveElimination.Phases`.
+  schedule of the sets `active (histMean h) r` of `SuccessiveElimination.Phases`, for the means
+  `Bandit.histMean` read off the history.
 * `sePolicy r`: successive elimination as a policy of the canonical bandit model.
 * `seRun r x n`: its history of `n` rounds on the reward stacks `x`.
-* `sePhase r h`, `seStopped r h`, `seSamples r h`: the phase of the round after the history `h`,
+* `sePhase r h`, `IsStopped r h`, `seSamples r h`: the phase of the round after the history `h`,
   whether at most one arm is in play in it, and the number of samples drawn before it.
 
 ## Main statements
 
-* `measurable_seArm`, `measurableSet_seStopped`, `measurable_seSamples`: these are measurable
+* `measurable_seArm`, `measurableSet_isStopped`, `measurable_seSamples`: these are measurable
   functions of the history.
 * `seArm_seRun`: on reward stacks `x`, the run of the policy plays the schedule of the sets
   `active (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r` of the means of the stacks.
@@ -46,7 +45,7 @@ plays that arm in every later round.
   phase `s`, after `samplesThrough` rounds, the run has played every arm once in each earlier phase
   in which it was in play (`armSamplesThrough`), so an arm in play in all of them `s` times, with
   the first `s` entries of its stack as rewards.
-* `seStopped_seRun`, `seStopped_seRun_iff`: after `n` rounds the run has stopped exactly when some
+* `isStopped_seRun`, `isStopped_seRun_iff`: after `n` rounds the run has stopped exactly when some
   phase `c` with at most one arm in play has `samplesThrough` at most `n`; it has then drawn
   `samplesThrough` samples of phase `c` and plays the arm left in phase `c`.
 
@@ -89,84 +88,22 @@ theorem active_congr {q q' : ℕ → Fin k → ℝ} (r : ℕ → ℝ) {s : ℕ}
     refine filter_congr fun i hi ↦ forall₂_congr fun j hj ↦ ?_
     rw [h s (Nat.lt_succ_self s) i hi, h s (Nat.lt_succ_self s) j hj]
 
-/-! ### Rewards read off a history -/
-
-/- The reward of the `(m + 1)`-th round of the history `h` in which arm `i` is played, or `0` if
-arm `i` is played at most `m` times in `h`. -/
-def nthReward {t : ℕ} (i : Fin k) (h : History k t) (m : ℕ) : ℝ :=
-  ∑ u : Fin t, if (h u).1 = i ∧ pullCount i (Fin.take u u.isLt.le h) = m then (h u).2 else 0
-
-private theorem pullCount_take_castSucc_snoc {t : ℕ} (i : Fin k) (h : History k t)
-    (p : Fin k × ℝ) (u : Fin t) :
-    pullCount i (Fin.take (u.castSucc : ℕ) u.castSucc.isLt.le
-      (Fin.snoc h p : History k (t + 1))) = pullCount i (Fin.take u u.isLt.le h) := by
-  change pullCount i (Fin.take (u : ℕ) _ (Fin.snoc h p : History k (t + 1))) = _
-  rw [← Fin.take_init (u : ℕ) u.isLt.le, Fin.init_snoc]
-
-private theorem pullCount_take_last_snoc {t : ℕ} (i : Fin k) (h : History k t)
-    (p : Fin k × ℝ) :
-    pullCount i (Fin.take (Fin.last t : ℕ) (Fin.last t).isLt.le
-      (Fin.snoc h p : History k (t + 1))) = pullCount i h := by
-  change pullCount i (Fin.take t _ (Fin.snoc h p : History k (t + 1))) = _
-  rw [← Fin.take_init t le_rfl, Fin.init_snoc, Fin.take_eq_self]
-
-theorem nthReward_snoc {t : ℕ} (i : Fin k) (h : History k t) (a : Fin k) (y : ℝ) (m : ℕ) :
-    nthReward i (Fin.snoc h (a, y) : History k (t + 1)) m =
-      nthReward i h m + if a = i ∧ pullCount i h = m then y else 0 := by
-  rw [nthReward, nthReward, Fin.sum_univ_castSucc]
-  simp only [Fin.snoc_castSucc, Fin.snoc_last, pullCount_take_castSucc_snoc,
-    pullCount_take_last_snoc]
-
-theorem measurable_nthReward {t : ℕ} (i : Fin k) (m : ℕ) :
-    Measurable fun h : History k t ↦ nthReward i h m :=
-  Finset.measurable_sum _ fun u _ ↦ Measurable.ite
-    (((measurable_pi_apply u).fst (measurableSet_singleton i)).inter
-      (((measurable_pullCount i).comp (History.measurable_take _ _))
-        (measurableSet_singleton m)))
-    (measurable_pi_apply u).snd measurable_const
-
-/- On the stacks `x`, the history of a deterministic policy reads the entries of each arm's stack
-in order: its entry `m` for arm `i` is `x m i` if arm `i` is played more than `m` times, and `0`
-otherwise. -/
-theorem nthReward_detRun (f : ∀ t, History k t → Fin k) (x : ℕ → Fin k → ℝ) (i : Fin k)
-    (m : ℕ) : ∀ n, nthReward i (detRun f x n) m =
-      if m < pullCount i (detRun f x n) then x m i else 0
-  | 0 => by simp [nthReward, pullCount]
-  | n + 1 => by
-    rw [detRun_succ, nthReward_snoc, pullCount_snoc, nthReward_detRun f x i m n]
-    by_cases ha : f n (detRun f x n) = i
-    · subst ha
-      simp only [true_and, ite_true]
-      rcases lt_trichotomy m (pullCount (f n (detRun f x n)) (detRun f x n)) with hlt | rfl | hgt
-      · have h1 : m < pullCount (f n (detRun f x n)) (detRun f x n) + 1 := by omega
-        simp [hlt, h1, hlt.ne']
-      · simp
-      · have h1 : ¬ m < pullCount (f n (detRun f x n)) (detRun f x n) + 1 := by omega
-        simp [hgt.not_gt, hgt.ne, h1]
-    · simp [ha]
-
-/- The empirical means read off the history `h`: the mean of the first `s` rewards of arm `i` in
-`h`, a missing reward counting as `0`. -/
-noncomputable def histMean {t : ℕ} (h : History k t) (s : ℕ) (i : Fin k) : ℝ :=
-  UCB.empMean (nthReward i h) s
-
-theorem measurable_histMean {t : ℕ} (s : ℕ) (i : Fin k) :
-    Measurable fun h : History k t ↦ histMean h s i :=
-  (Finset.measurable_sum _ fun m _ ↦ measurable_nthReward i m).div_const _
-
-theorem histMean_detRun (f : ∀ t, History k t → Fin k) (x : ℕ → Fin k → ℝ) {n s : ℕ}
-    {i : Fin k} (hs : s ≤ pullCount i (detRun f x n)) :
-    histMean (detRun f x n) s i = UCB.empMean (fun m ↦ x m i) s := by
-  unfold histMean UCB.empMean
-  congr 1
-  refine sum_congr rfl fun m hm ↦ ?_
-  rw [nthReward_detRun, ite_eq_left ((mem_range.1 hm).trans_le hs)]
-
 /-! ### The schedule of the phases -/
 
-/- The position of round `t` in the schedule of the sets of arms `A s`: the phase `s` of the
-round and its index in the phase. Phase `s` has `#(A s)` rounds if `#(A s) ≥ 2`; the first phase
-with `#(A s) ≤ 1` never ends, and all its rounds have index `0`. -/
+/-- **Position of a round in the schedule of successive elimination.** Let $(A_s)_{s\ge 0}$ be
+finite sets of arms. Schedule the rounds $0,1,2,\dots$ in phases, starting with phase $0$: a
+phase $s$ with $|A_s|\ge 2$ consists of $|A_s|$ consecutive rounds, of indices
+$0,\dots,|A_s|-1$ in the phase, and is followed by phase $s+1$; a phase $s$ with $|A_s|\le 1$
+never ends, and all its rounds have index $0$. The value at round $t$ is the pair of the phase of
+round $t$ and its index in that phase.
+
+Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for
+the multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006),
+1079–1105, Section 3.1, Algorithm 3 (samples every arm still in play once in each round of its
+loop, and stops when one arm is left); this schedule of single samples, and the phase that never
+ends after the stop, are introduced here.
+
+In Lean, rounds and phases are counted from `0`, and the value is the pair `(s, j)`. -/
 def schedulePos (A : ℕ → Finset (Fin k)) : ℕ → ℕ × ℕ
   | 0 => (0, 0)
   | t + 1 =>
@@ -186,8 +123,20 @@ theorem schedulePos_succ (A : ℕ → Finset (Fin k)) (t : ℕ) :
         else ((schedulePos A t).1 + 1, 0)
       else schedulePos A t := rfl
 
-/- The arm played in round `t` of the schedule of the sets `A s`: the arm of index `j` of `A s`
-in increasing order, where `(s, j)` is the position of round `t`, or arm `0` if there is none. -/
+/-- **Arm of a round in the schedule of successive elimination.** Let $k\ge 1$ and let
+$(A_s)_{s\ge 0}$ be sets of arms in $\{0,\dots,k-1\}$, scheduled as in `schedulePos`: a phase
+$s$ with $|A_s|\ge 2$ consists of $|A_s|$ consecutive rounds and is followed by phase $s+1$, and a
+phase $s$ with $|A_s|\le 1$ never ends. The arm of the round of index $j$ in phase $s$ is the
+$(j+1)$-th smallest arm of $A_s$, or arm $0$ if $A_s$ has at most $j$ arms.
+
+Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for
+the multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006),
+1079–1105, Section 3.1, Algorithm 3 (samples every arm still in play once in each round of its
+loop, and stops when one arm is left); the increasing order of the samples within a phase, and the
+replay of the arm left after the stop, are introduced here.
+
+In Lean, rounds and phases are counted from `0`, and the arm is the entry `j` of `(A s).sort`,
+with default `0`. -/
 def scheduleArm [NeZero k] (A : ℕ → Finset (Fin k)) (t : ℕ) : Fin k :=
   (A (schedulePos A t).1).sort.getD (schedulePos A t).2 0
 
@@ -338,12 +287,12 @@ theorem sum_scheduleArm_start [NeZero k] (A : ℕ → Finset (Fin k)) (i : Fin k
 /-- **Arm chosen by successive elimination.** Let $k\ge 1$ and let $(r_s)_{s\ge 1}$ be real
 numbers, the radii. Consider a history of $t$ rounds of a $k$-armed bandit. For each arm $i$ and
 each $s\ge 1$, let $\hat\mu_i(s)$ be the mean of the rewards of the first $s$ rounds of the history
-in which arm $i$ is played, a missing reward counting as $0$. Let $S_0=\{1,\dots,k\}$ and, for
+in which arm $i$ is played, a missing reward counting as $0$. Let $S_0=\{0,\dots,k-1\}$ and, for
 $s\ge 0$, let $S_{s+1}$ be the set of the arms $i\in S_s$ with
 $\hat\mu_j(s+1)-\hat\mu_i(s+1)<2r_{s+1}$ for every $j\in S_s$. Schedule rounds $1,2,\dots$ in
 phases $s=0,1,\dots$: while $|S_s|\ge 2$, phase $s$ has $|S_s|$ rounds, which play the arms of
 $S_s$ once each in increasing order; the first phase $s$ with $|S_s|\le 1$ never ends, and all its
-rounds play the arm of $S_s$, or arm $1$ if $S_s$ is empty. The arm chosen after the history is the
+rounds play the arm of $S_s$, or arm $0$ if $S_s$ is empty. The arm chosen after the history is the
 arm this schedule plays in round $t+1$.
 
 Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for
@@ -355,7 +304,7 @@ is left); the source does not state the order of the samples within a round or w
 after it stops: the increasing order and the replay of the last arm are introduced here.
 
 In Lean, arms are `Fin k` and rounds are counted from `0`: applied to a history of $t$ rounds,
-`seArm r h` chooses the arm of round $t+1$, the arm $i$ of the text is `i - 1`, $\hat\mu_i(s)$ is
+`seArm r h` chooses the arm of round $t+1$, $\hat\mu_i(s)$ is
 `histMean h s i`, $S_s$ is `active (histMean h) r s`, and the arm is
 `scheduleArm (active (histMean h) r) t`. -/
 noncomputable def seArm [NeZero k] (r : ℕ → ℝ) {t : ℕ} (h : History k t) : Fin k :=
@@ -414,9 +363,6 @@ elimination with radii $r$ is the policy (`Policy`) $\pi=(\pi_t)_{t\ge 1}$ for w
 history $h$ of $t-1$ rounds to the probability measure on the arms that puts mass $1$ on the arm
 chosen by successive elimination with radii $r$ after $h$ (`seArm`).
 
-Each $\pi_t$ is a probability kernel, as the arm chosen is a measurable function of the history
-(`measurable_seArm`).
-
 Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for
 the multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006),
 1079–1105, Section 3.1, Algorithm 3 (states it as an algorithm that stops when one arm is left,
@@ -435,7 +381,21 @@ theorem sePolicy_kernel [NeZero k] (r : ℕ → ℝ) (t : ℕ) :
 
 /-! ### The run on reward stacks -/
 
-/- The run of successive elimination with radii `r` on the stacks `x`. -/
+/-- **Run of successive elimination on reward stacks.** Let $k\ge 1$, let $(r_s)_{s\ge 1}$ be real
+radii and let $x=(x_{m,i})$ be reward stacks, $x_{m,i}$ being the reward of the $(m+1)$-th play of
+arm $i\in\{0,\dots,k-1\}$. The value is the history of the first $n$ rounds in which each round
+plays the arm chosen by successive elimination with radii $r$ (`seArm`) after the history of the
+earlier rounds and receives the next unused entry of that arm's stack.
+
+Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for
+the multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006),
+1079–1105, Section 3.1, Algorithm 3 (the algorithm run).
+
+Source: A. Garivier and O. Cappé, “The KL-UCB algorithm for bounded stochastic bandits and
+beyond”, Proc. COLT 2011, PMLR 19 (2011), 359–376, Section 2 (draws the rewards of each arm from
+its own sequence, the reward of round $t$ being $X_{A_t,N_{A_t}(t)}$).
+
+In Lean, rounds are counted from `0` and the run is `detRun` of `seArm r`. -/
 noncomputable def seRun [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ) (n : ℕ) : History k n :=
   detRun (fun _ h ↦ seArm r h) x n
 
@@ -444,17 +404,8 @@ theorem seRun_succ [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ) (t :
       x (pullCount (seArm r (seRun r x t)) (seRun r x t)) (seArm r (seRun r x t))) :=
   rfl
 
-/- The arm of round `u` of a run of a deterministic policy is the policy's choice after the run's
-first `u` rounds. -/
-theorem detRun_apply_fst (f : ∀ t, History k t → Fin k) (x : ℕ → Fin k → ℝ) :
-    ∀ (n : ℕ) (u : Fin n), (detRun f x n u).1 = f u (detRun f x u)
-  | 0, u => u.elim0
-  | n + 1, u => by
-    induction u using Fin.lastCases with
-    | last => rw [detRun_succ, Fin.snoc_last]; rfl
-    | cast u => rw [detRun_succ, Fin.snoc_castSucc]; exact detRun_apply_fst f x n u
-
-/- The means of the stacks: `q s i` is the mean of the first `s` entries of arm `i`'s stack. -/
+/- The pull count of arm `i` in a history whose round `u` plays the arm `g u`, as a sum over the
+rounds. -/
 private theorem pullCount_eq_sum_range {n : ℕ} (i : Fin k) (h : History k n) (g : ℕ → Fin k)
     (hg : ∀ u : Fin n, (h u).1 = g u) :
     pullCount i h = ∑ u ∈ range n, (if g u = i then 1 else 0) := by
@@ -498,13 +449,13 @@ private theorem active_histMean_seRun_of [NeZero k] (r : ℕ → ℝ) (x : ℕ �
 
 /-- **Successive elimination on reward stacks.** Let $k\ge 1$, let $(r_s)_{s\ge 1}$ be real radii
 and let $x=(x_{m,i})$ be reward stacks, $x_{m,i}$ being the reward of the $(m+1)$-th sample of arm
-$i$. Let $\bar x_i(s)=\frac1s\sum_{m<s}x_{m,i}$ for $s\ge 1$, let $S_0=\{1,\dots,k\}$ and let
+$i$. Let $\bar x_i(s)=\frac1s\sum_{m<s}x_{m,i}$ for $s\ge 1$, let $S_0=\{0,\dots,k-1\}$ and let
 $S_{s+1}$ be the set of the arms $i\in S_s$ with $\bar x_j(s+1)-\bar x_i(s+1)<2r_{s+1}$ for every
 $j\in S_s$. On the stacks $x$, in which the reward of each round is the next unused entry of the
 chosen arm's stack, successive elimination with radii $r$ (`seArm`) plays in every round $n+1$
 the arm that the schedule of the sets $S_s$ plays in round $n+1$: while $|S_s|\ge 2$, phase $s$
 has $|S_s|$ rounds, which play the arms of $S_s$ once each in increasing order, and the first
-phase $s$ with $|S_s|\le 1$ never ends, all its rounds playing the arm of $S_s$, or arm $1$ if
+phase $s$ with $|S_s|\le 1$ never ends, all its rounds playing the arm of $S_s$, or arm $0$ if
 $S_s$ is empty.
 
 Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for
@@ -553,7 +504,7 @@ private theorem samplesThrough_congr {q q' : ℕ → Fin k → ℝ} {r : ℕ →
 /-- **Phases of successive elimination on reward stacks.** Let $k\ge 1$, let $(r_s)_{s\ge 1}$ be
 real radii, let $x=(x_{m,i})$ be reward stacks, and let $S_s$ be the sets of arms in play of
 successive elimination on the means $\bar x_i(s)=\frac1s\sum_{m<s}x_{m,i}$ of the stacks:
-$S_0=\{1,\dots,k\}$, and $S_{s+1}$ is the set of the arms $i\in S_s$ with
+$S_0=\{0,\dots,k-1\}$, and $S_{s+1}$ is the set of the arms $i\in S_s$ with
 $\bar x_j(s+1)-\bar x_i(s+1)<2r_{s+1}$ for every $j\in S_s$. Let $s\ge 0$ be such that
 $|S_u|\ge 2$ for every $u<s$, let $N_s=\sum_{u<s,\ |S_u|\ge 2}|S_u|$, and suppose $|S_s|\ge 2$.
 Then for every $j<|S_s|$, on the stacks $x$, successive elimination with radii $r$ (`seArm`)
@@ -589,7 +540,7 @@ theorem seArm_seRun_of_stop [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → 
 /-- **Pull counts of successive elimination at the start of a phase.** Let $k\ge 1$, let
 $(r_s)_{s\ge 1}$ be real radii, let $x=(x_{m,i})$ be reward stacks, and let $S_s$ be the sets of
 arms in play of successive elimination on the means $\bar x_i(s)=\frac1s\sum_{m<s}x_{m,i}$ of the
-stacks: $S_0=\{1,\dots,k\}$, and $S_{s+1}$ is the set of the arms $i\in S_s$ with
+stacks: $S_0=\{0,\dots,k-1\}$, and $S_{s+1}$ is the set of the arms $i\in S_s$ with
 $\bar x_j(s+1)-\bar x_i(s+1)<2r_{s+1}$ for every $j\in S_s$. Let $s\ge 0$ be such that
 $|S_u|\ge 2$ for every $u<s$, and let $N_s=\sum_{u<s,\ |S_u|\ge 2}|S_u|$. Then on the stacks $x$,
 in the first $N_s$ rounds of successive elimination with radii $r$ (`seArm`), each arm $i$ is
@@ -620,7 +571,7 @@ theorem pullCount_seRun_samplesThrough [NeZero k] (r : ℕ → ℝ) (x : ℕ →
 /-- **Successive elimination on reward stacks at the start of a phase.** Let $k\ge 1$, let
 $(r_s)_{s\ge 1}$ be real radii, let $x=(x_{m,i})$ be reward stacks, and let $S_s$ be the sets of
 arms in play of successive elimination on the means $\bar x_i(s)=\frac1s\sum_{m<s}x_{m,i}$ of the
-stacks: $S_0=\{1,\dots,k\}$, and $S_{s+1}$ is the set of the arms $i\in S_s$ with
+stacks: $S_0=\{0,\dots,k-1\}$, and $S_{s+1}$ is the set of the arms $i\in S_s$ with
 $\bar x_j(s+1)-\bar x_i(s+1)<2r_{s+1}$ for every $j\in S_s$. Let $s\ge 0$ be such that
 $|S_u|\ge 2$ for every $u<s$, let $N_s=\sum_{u<s,\ |S_u|\ge 2}|S_u|$, and let $i$ be an arm with
 $i\in S_u$ for every $u<s$. Then on the stacks $x$, in the first $N_s$ rounds of successive
@@ -649,23 +600,62 @@ theorem pullCount_rewardSum_seRun_samplesThrough [NeZero k] (r : ℕ → ℝ) (x
   refine ⟨hpc, ?_⟩
   rw [seRun, UCB.rewardSum_detRun, ← seRun, hpc]
 
-/- The phase of the round after a history `h` of `t` rounds, in the schedule of the arms in play
-read off `h`. -/
+/-- **Phase of successive elimination after a history.** Let $k\ge 1$, let $(r_s)_{s\ge 1}$ be real
+radii, let $h$ be a history of $t$ rounds of a $k$-armed bandit, with arms in $\{0,\dots,k-1\}$, let
+$\hat\mu_i(s)$ be the mean of the first $s$ rewards of arm $i$ in $h$ (`histMean`), a missing reward
+counting as $0$, and let $S_0=\{0,\dots,k-1\}$ and $S_{s+1}$ be the set of the arms $i\in S_s$ with
+$\hat\mu_j(s+1)-\hat\mu_i(s+1)<2r_{s+1}$ for every $j\in S_s$. The value is the phase of round $t+1$
+in the schedule of the sets $S_s$ (`schedulePos`): phase $s$ has $|S_s|$ rounds if $|S_s|\ge 2$ and
+is followed by phase $s+1$, and a phase with $|S_s|\le 1$ never ends.
+
+Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for
+the multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006),
+1079–1105, Section 3.1, Algorithm 3 (samples every arm still in play once in each round of its
+loop); the schedule of single samples is introduced here.
+
+In Lean, rounds and phases are counted from `0`: the value is the first component of
+`schedulePos (active (histMean h) r) t`. -/
 noncomputable def sePhase (r : ℕ → ℝ) {t : ℕ} (h : History k t) : ℕ :=
   (schedulePos (active (histMean h) r) t).1
 
-/- Successive elimination has stopped after the history `h`: at most one arm is in play in the
-phase of the next round. -/
-def seStopped (r : ℕ → ℝ) {t : ℕ} (h : History k t) : Prop :=
+/-- **Successive elimination has stopped.** Let $k\ge 1$, let $(r_s)_{s\ge 1}$ be real radii, let
+$h$ be a history of $t$ rounds of a $k$-armed bandit, with arms in $\{0,\dots,k-1\}$, let
+$\hat\mu_i(s)$ be the mean of the first $s$ rewards of arm $i$ in $h$ (`histMean`), a missing reward
+counting as $0$, and let $S_0=\{0,\dots,k-1\}$ and $S_{s+1}$ be the set of the arms $i\in S_s$ with
+$\hat\mu_j(s+1)-\hat\mu_i(s+1)<2r_{s+1}$ for every $j\in S_s$. Successive elimination with radii $r$
+has stopped after $h$ when $|S_s|\le 1$, where $s$ is the phase of round $t+1$ in the schedule of
+the sets $S_s$ (`sePhase`).
+
+Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for
+the multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006),
+1079–1105, Section 3.1, Algorithm 3 (stops when one arm is left); stopping also when no arm is
+left, which needs a radius $r_s\le 0$, is introduced here.
+
+In Lean, the condition is `(active (histMean h) r (sePhase r h)).card ≤ 1`. -/
+def IsStopped (r : ℕ → ℝ) {t : ℕ} (h : History k t) : Prop :=
   (active (histMean h) r (sePhase r h)).card ≤ 1
 
-/- The samples drawn before the phase of the round after the history `h`, in the phases with at
-least two arms in play: after a stop, the number of rounds before the stop. -/
+/-- **Samples drawn by successive elimination.** Let $k\ge 1$, let $(r_s)_{s\ge 1}$ be real radii,
+let $h$ be a history of $t$ rounds of a $k$-armed bandit, with arms in $\{0,\dots,k-1\}$, let
+$\hat\mu_i(s)$ be the mean of the first $s$ rewards of arm $i$ in $h$ (`histMean`), a missing reward
+counting as $0$, and let $S_0=\{0,\dots,k-1\}$ and $S_{s+1}$ be the set of the arms $i\in S_s$ with
+$\hat\mu_j(s+1)-\hat\mu_i(s+1)<2r_{s+1}$ for every $j\in S_s$. The value is
+$\sum_{u<s,\ |S_u|\ge 2}|S_u|$, where $s$ is the phase of round $t+1$ in the schedule of the sets
+$S_u$ (`sePhase`): the number of samples of the phases before phase $s$ that have at least two arms
+in play.
+
+Source: E. Even-Dar, S. Mannor and Y. Mansour, “Action elimination and stopping conditions for
+the multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. Res. 7 (2006),
+1079–1105, Section 3.1, Algorithm 3 and the proof of Theorem 8 (counts one sample of every arm
+in play in each round of the loop); counting no sample in the rounds of a phase with at most one
+arm in play is introduced here.
+
+In Lean, the value is `samplesThrough (histMean h) r (sePhase r h)`. -/
 noncomputable def seSamples (r : ℕ → ℝ) {t : ℕ} (h : History k t) : ℕ :=
   samplesThrough (histMean h) r (sePhase r h)
 
-theorem measurableSet_seStopped (r : ℕ → ℝ) (t : ℕ) :
-    MeasurableSet {h : History k t | seStopped r h} :=
+theorem measurableSet_isStopped (r : ℕ → ℝ) (t : ℕ) :
+    MeasurableSet {h : History k t | IsStopped r h} :=
   measurableSet_active_histMean r (fun A ↦ (A (schedulePos A t).1).card ≤ 1) fun A A' hAA' ↦ by
     have hpos : schedulePos A' t = schedulePos A t := schedulePos_congr fun s hs ↦
       (hAA' s (hs.trans (schedulePos_fst_le A t))).symm
@@ -686,7 +676,7 @@ theorem measurable_seSamples (r : ℕ → ℝ) (t : ℕ) :
 /-- **Stopping of successive elimination on reward stacks.** Let $k\ge 1$, let $(r_s)_{s\ge 1}$
 be real radii, let $x=(x_{m,i})$ be reward stacks, and let $S_s$ be the sets of arms in play of
 successive elimination on the means $\bar x_i(s)=\frac1s\sum_{m<s}x_{m,i}$ of the stacks:
-$S_0=\{1,\dots,k\}$, and $S_{s+1}$ is the set of the arms $i\in S_s$ with
+$S_0=\{0,\dots,k-1\}$, and $S_{s+1}$ is the set of the arms $i\in S_s$ with
 $\bar x_j(s+1)-\bar x_i(s+1)<2r_{s+1}$ for every $j\in S_s$. Let $c\ge 0$ with $|S_c|\le 1$, let
 $N_c=\sum_{u<c,\ |S_u|\ge 2}|S_u|$, and let $n\ge N_c$. Then on the stacks $x$, after the first
 $n$ rounds of successive elimination with radii $r$ (`seArm`), the algorithm has stopped, at most
@@ -700,12 +690,12 @@ the multi-armed bandit and reinforcement learning problems”, J. Mach. Learn. R
 the last arm after the stop is introduced here.
 
 In Lean, arms and rounds are counted from `0`: $N_c$ is `samplesThrough`, the history of the first
-$n$ rounds is `seRun r x n`, the stop is `seStopped`, the number of samples is `seSamples`, and
+$n$ rounds is `seRun r x n`, the stop is `IsStopped`, the number of samples is `seSamples`, and
 the arm played in round $n+1$ is `seArm r (seRun r x n)`. -/
-theorem seStopped_seRun [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ) {c n : ℕ}
+theorem isStopped_seRun [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ) {c n : ℕ}
     (hc : (active (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c).card ≤ 1)
     (hn : samplesThrough (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c ≤ n) :
-    seStopped r (seRun r x n) ∧
+    IsStopped r (seRun r x n) ∧
       seSamples r (seRun r x n) = samplesThrough (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c ∧
       ∀ a ∈ active (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c, seArm r (seRun r x n) = a := by
   set A := active (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r with hA
@@ -729,7 +719,7 @@ theorem seStopped_seRun [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ)
   have hphase : sePhase r (seRun r x n) = S := by
     rw [sePhase, schedulePos_histMean_seRun, hpos]
   refine ⟨?_, ?_, fun a ha ↦ ?_⟩
-  · rw [seStopped, hphase, hact S le_rfl]
+  · rw [IsStopped, hphase, hact S le_rfl]
     exact hS
   · rw [seSamples, hphase]
     exact samplesThrough_congr fun u hu ↦ hact u hu.le
@@ -743,16 +733,16 @@ theorem seStopped_seRun [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ)
 
 /- After the first `n` rounds on the stacks `x`, successive elimination has stopped if and only if
 some phase `c` has at most one arm in play and its samples number at most `n`. -/
-theorem seStopped_seRun_iff [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ) (n : ℕ) :
-    seStopped r (seRun r x n) ↔
+theorem isStopped_seRun_iff [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ) (n : ℕ) :
+    IsStopped r (seRun r x n) ↔
       ∃ c, (active (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c).card ≤ 1 ∧
         samplesThrough (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c ≤ n := by
   set A := active (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r with hA
-  refine ⟨fun h ↦ ?_, fun ⟨c, hc, hn⟩ ↦ (seStopped_seRun r x hc hn).1⟩
+  refine ⟨fun h ↦ ?_, fun ⟨c, hc, hn⟩ ↦ (isStopped_seRun r x hc hn).1⟩
   obtain ⟨h1, -, h3⟩ := schedulePos_spec A n
   have hphase : sePhase r (seRun r x n) = (schedulePos A n).1 := by
     rw [sePhase, schedulePos_histMean_seRun]
-  rw [seStopped, hphase, active_histMean_seRun r x n _ le_rfl] at h
+  rw [IsStopped, hphase, active_histMean_seRun r x n _ le_rfl] at h
   change (A (schedulePos A n).1).card ≤ 1 at h
   refine ⟨(schedulePos A n).1, h, ?_⟩
   rw [samplesThrough_eq_sum_card h1]

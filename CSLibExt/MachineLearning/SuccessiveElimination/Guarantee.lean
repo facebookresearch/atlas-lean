@@ -72,7 +72,8 @@ theorem exists_event_successiveElimination (ν : StochasticBandit k) {δ : ℝ}
         (2 ≤ k → ∀ T, (samplesThrough q r T : ℝ) ≤ 1028 * ∑ i ∈ univ.erase b,
           Real.log (k / (δ * (ν.mean b - ν.mean i))) / (ν.mean b - ν.mean i) ^ 2) := by
   classical
-  refine ⟨{x | good ν δ x}, measurableSet_good ν δ, one_sub_le_measureReal_good hsupp hδ₀, ?_⟩
+  refine ⟨{x | IsConfidenceEvent ν δ x}, measurableSet_isConfidenceEvent ν δ,
+    one_sub_le_measureReal_isConfidenceEvent hsupp hδ₀, ?_⟩
   intro x hx
   let c := fun i ↦ gapCutoff (ν.mean b - ν.mean i) k δ
   have hbest (j : Fin k) : ν.mean j ≤ ν.mean b := by
@@ -161,32 +162,35 @@ arms with reward laws supported on $[0,1]$, and let $0<\delta<1$. For each other
 $D_i=\mu_b-\mu_i$ for its mean gap and set $c_i=\lceil128\log(8k/(\delta D_i))/D_i^2\rceil$.
 
 Let $B=2\sum_{i\ne b}c_i$. At every fixed horizon $n\ge B$, under the canonical history law of
-successive elimination with radius $\sqrt{\log(5kt^2/\delta)/t}$ at phase $t\ge1$, the following
-joint event has probability at least $1-\delta$: the procedure has stopped, recommends $b$, and
-has taken at most $B$ samples. History entries after stopping replay the chosen arm and do not
-count toward this sample budget. With one arm $B=0$ and no sample is required.
+successive elimination with radius $\sqrt{\log(5kt^2/\delta)/t}$ once each arm in play has been
+drawn $t\ge1$ times, the following joint event has probability at least $1-\delta$: the procedure
+has stopped, recommends $b$, and has taken at most $B$ samples. History entries after stopping
+replay the chosen arm and do not count toward this budget. With one arm $B=0$ and no sample is
+required.
 
 Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
 the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), §3.1, Algorithm 3
 and Theorem 8. The source gives a high-probability order bound, not this numerical budget.
-T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), §33.2, Definition 33.4, describes
-fixed-confidence recommendations. -/
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), §33.2, Definition 33.4
+(soundness of a stopping and recommendation rule at confidence level $\delta$); the source
+does not state this result. -/
 theorem one_sub_le_measureReal_stopped_best [NeZero k] (ν : StochasticBandit k) {δ : ℝ}
     (hδ₀ : 0 < δ) (hδ₁ : δ < 1) (hsupp : ∀ i, ∀ᵐ y ∂ν.law i, y ∈ Set.Icc (0 : ℝ) 1)
     (b : Fin k) (hb : ∀ i ≠ b, ν.mean i < ν.mean b) :
     let B := 2 * ∑ i ∈ univ.erase b, gapCutoff (ν.mean b - ν.mean i) k δ
     let r := radius k δ
     ∀ n ≥ B, 1 - δ ≤ (canonicalLaw ν (sePolicy r) n).real
-      {h | seStopped r h ∧ seArm r h = b ∧ seSamples r h ≤ B} := by
+      {h | IsStopped r h ∧ seArm r h = b ∧ seSamples r h ≤ B} := by
   classical
   let c := fun i ↦ gapCutoff (ν.mean b - ν.mean i) k δ
   let B := 2 * ∑ i ∈ univ.erase b, c i
   let r := radius k δ
   change ∀ n ≥ B, 1 - δ ≤ (canonicalLaw ν (sePolicy r) n).real
-    {h | seStopped r h ∧ seArm r h = b ∧ seSamples r h ≤ B}
+    {h | IsStopped r h ∧ seArm r h = b ∧ seSamples r h ≤ B}
   intro n hn
-  have hm : MeasurableSet {h : History k n | seStopped r h ∧ seArm r h = b ∧ seSamples r h ≤ B} :=
-    (measurableSet_seStopped r n).inter ((measurable_seArm r n (measurableSet_singleton b)).inter
+  have hm : MeasurableSet {h : History k n | IsStopped r h ∧ seArm r h = b ∧ seSamples r h ≤ B} :=
+    (measurableSet_isStopped r n).inter ((measurable_seArm r n (measurableSet_singleton b)).inter
       (measurableSet_le (measurable_seSamples r n) measurable_const))
   obtain ⟨E, -, hP, hG⟩ := exists_event_successiveElimination ν hδ₀ hδ₁ hsupp b hb
   refine hP.trans (measureReal_le_canonicalLaw_of_detRun_mem (measurable_seArm r)
@@ -196,8 +200,36 @@ theorem one_sub_le_measureReal_stopped_best [NeZero k] (ν : StochasticBandit k)
   obtain ⟨-, -, hwin, hcnt, -⟩ := hG x hx
   have hw : active q r last = {b} := hwin last le_rfl
   have hc : samplesThrough q r last ≤ B := hcnt last
-  have ⟨hs, he, ha⟩ := seStopped_seRun r x (c := last) (n := n)
+  have ⟨hs, he, ha⟩ := isStopped_seRun r x (c := last) (n := n)
     (show (active q r last).card ≤ 1 by simp [hw]) (hc.trans hn)
   exact ⟨hs, ha b (show b ∈ active q r last by simp [hw]), he.le.trans hc⟩
+
+/-- **Choosing between two treatments from the observed history.** Let $a$ and $b$ be the arms of
+an experiment with rewards in $[0,1]$ almost surely and means $\mu_a<\mu_b$. For $0<\delta<1$
+and $D=\mu_b-\mu_a$, set $B=2\lceil128\log(16/(\delta D))/D^2\rceil$. At any fixed horizon
+$n\ge B$, under the canonical law of successive elimination with confidence parameter $\delta$,
+the probability that the procedure has stopped, recommends $b$, and has used at most $B$ samples
+is at least $1-\delta$. The radius after each surviving arm has been sampled $t\ge1$ times is
+$\sqrt{\log(10t^2/\delta)/t}$; any rounds replayed after stopping do not count as samples.
+
+Source: E. Even-Dar, S. Mannor and Y. Mansour, *Action Elimination and Stopping Conditions for
+the Multi-Armed Bandit and Reinforcement Learning Problems*, JMLR 7 (2006), §3.1, Algorithm 3
+and Theorem 8, specialized to two arms. The source does not specify this numerical budget. -/
+theorem one_sub_le_measureReal_stopped_best_two_arms (ν : StochasticBandit 2) {δ : ℝ}
+    (hδ₀ : 0 < δ) (hδ₁ : δ < 1) (hsupp : ∀ i, ∀ᵐ y ∂ν.law i, y ∈ Set.Icc (0 : ℝ) 1)
+    {b a : Fin 2} (hba : ν.mean a < ν.mean b) :
+    let B := 2 * gapCutoff (ν.mean b - ν.mean a) 2 δ
+    let r := radius 2 δ
+    ∀ n ≥ B, 1 - δ ≤ (canonicalLaw ν (sePolicy r) n).real
+      {h | IsStopped r h ∧ seArm r h = b ∧ seSamples r h ≤ B} := by
+  classical
+  have hab : a ≠ b := fun e ↦ hba.ne (congrArg ν.mean e)
+  have he : (univ : Finset (Fin 2)).erase b = {a} := by
+    fin_cases a <;> fin_cases b <;> first | contradiction | decide
+  have hbest (i : Fin 2) (hi : i ≠ b) : ν.mean i < ν.mean b := by
+    have hm : i ∈ univ.erase b := by simp [hi]
+    rw [he, mem_singleton] at hm
+    simpa only [hm] using hba
+  simpa only [he, sum_singleton] using one_sub_le_measureReal_stopped_best ν hδ₀ hδ₁ hsupp b hbest
 
 end Cslib.MachineLearning.SuccessiveElimination
