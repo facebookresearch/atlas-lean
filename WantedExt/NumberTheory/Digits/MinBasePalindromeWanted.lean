@@ -62,7 +62,7 @@ public theorem minPalindromicBase_two : minPalindromicBase 2 = 3 := by
   apply le_csInf ⟨3, h3⟩
   rintro b ⟨hb, hp⟩
   by_contra h
-  have hb2 : b = 2 := by omega
+  have hb2 : b = 2 := Nat.le_antisymm (Nat.le_of_lt_succ (Nat.lt_of_not_le h)) hb
   subst hb2
   rw [show Nat.digits 2 2 = [0, 1] by norm_num] at hp
   have := hp.reverse_eq

@@ -10,8 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.DCJIndelRecombinations
-public import WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
-import all WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
+public import CSLibExt.Bioinformatics.Rearrangement.DCJDistance
 public import Mathlib.Algebra.BigOperators.Finprod
 
 /-!
@@ -79,9 +78,8 @@ the `δ = 2P + 3Q + 2T + S + 2M + N` of the source's Theorem 1
 and every cycle has `0`, `1` or an even number of runs, so `λ(C) = Λ(C)` if `Λ(C) ≤ 1` and
 `λ(C) = Λ(C)/2 + 1` otherwise (Section 6 of the source).
 
-The formulas are stated cleared of the denominator `2`. The theorem refers to the wanted DCJ
-distance formula (`❰dcj_distance❱`, through `import all`), so it takes that formula as a
-hypothesis.
+The formulas are stated cleared of the denominator `2`. The theorem refers to the DCJ distance
+formula (`dcj_distance`), proved in `CSLibExt.Bioinformatics.Rearrangement.DCJDistance`.
 
 Source: L. Bohnenkämper, M. D. V. Braga, D. Doerr and J. Stoye, "Computing the rearrangement
 distance of natural genomes", Journal of Computational Biology 28 (2021), Sections 2 and 3
@@ -335,8 +333,7 @@ exclusive markers turning `A` into `B`, exists and:
    (Section 5.1);
 
 and every cycle `C` has `Λ(C) ≤ 1` runs or an even number of runs, so that `λ(C) = Λ(C)` if
-`Λ(C) ≤ 1` and `λ(C) = Λ(C) / 2 + 1` otherwise (Section 6). The statement takes the DCJ distance
-formula as a hypothesis, through its reference to `dcj_distance`.
+`Λ(C) ≤ 1` and `λ(C) = Λ(C) / 2 + 1` otherwise (Section 6).
 
 Source: L. Bohnenkämper, M. D. V. Braga, D. Doerr and J. Stoye, Journal of Computational Biology
 28 (2021), Lemma 1, Section 3.3, Theorem 1, Section 5.1 and Section 6. -/
@@ -354,7 +351,7 @@ theorem_wanted dcj_indel_distance (SA SB : Finset (Fin N)) (A B : SimpleGraph (F
         (∀ K : (relDiagram SA SB A B).ConnectedComponent, indelPotential K = 0) ∧
           numABCycles SA SB A B = numCycles A B ∧ numABPaths SA SB A B = numOddPaths A B ∧
           (DCJWithin A B d ∧ ∀ k, DCJWithin A B k → d ≤ k) ∧
-          d = Classical.choose (❰dcj_distance❱ A B hA.1 hB.1) ∧
+          d = Classical.choose (dcj_distance A B hA.1 hB.1) ∧
           2 * (d : ℤ) = 2 * (SA ∩ SB).card - 2 * numABCycles SA SB A B - numABPaths SA SB A B) ∧
       ∀ K : (relDiagram SA SB A B).ConnectedComponent, IsDiagramCycle K →
         (numRuns K ≤ 1 ∨ Even (numRuns K)) ∧
