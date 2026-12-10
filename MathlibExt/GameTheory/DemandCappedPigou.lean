@@ -55,10 +55,11 @@ namespace SelfishRouting.RoutingInstance
 
 open Pigou
 
-/-- **Demand-capped price of anarchy.** For nonnegative continuous nondecreasing latencies
-in $C$, a Wardrop flow costs at most the Pigou bound up to the network's total demand times
-the cost of any feasible flow for the same demand. Only two-link comparisons at demands no
-larger than the traffic actually routed contribute to the factor.
+/-- **Demand-capped price of anarchy.** In a nonatomic routing instance with finitely many edges,
+paths and commodities, for nonnegative continuous nondecreasing latencies in $C$, a Wardrop flow
+costs at most the Pigou bound up to the network's total demand times the cost of any feasible flow
+for the same demand. Only two-link comparisons at demands no larger than the traffic actually routed
+contribute to the factor.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §8.1.4, Theorem 8.1.15, pp. 155–156, for one
