@@ -30,8 +30,11 @@ namespace WeierstrassCurve.Affine
 
 /-- **Point count on a congruent-number curve.** Let $p$ be a prime congruent to $3$ modulo $4$
   and $n$ a natural number with $p\nmid 2n$. The curve $y^2=x^3-n^2x$ over $\mathbb F_p$
-  has $p+1$ points, including the point at infinity. This is the prime-field case of Rolen,
-  *Modular Forms Lecture 8*, first lemma on p. 2. -/
+  has $p+1$ points, including the point at infinity.
+
+Source: Larry Rolen,
+[*Modular Forms Lecture 8*](https://math.vanderbilt.edu/rolenl/ModularFormsLecture8.pdf),
+Fall 2020, first lemma on p. 2, specialized to prime fields. -/
 public theorem natCard_point_congruentNumberCurve (p n : ℕ) [Fact p.Prime] (hp : p % 4 = 3)
     (hn : ¬ p ∣ 2 * n) :
     Nat.card (Point (⟨0, 0, 0, -(n : ZMod p) ^ 2, 0⟩ : Affine (ZMod p))) = p + 1 := by
