@@ -27,7 +27,7 @@ import Mathlib.Topology.LocalAtTarget
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.2,
-  Theorem 3.19, pp. 220–221, especially diagram (ii) and the retraction on p. 221.
+  proof of Theorem 3.19, pp. 220–221, diagram (ii) and the complement retraction on p. 221.
   Page numbers here are those of that edition.
 -/
 
