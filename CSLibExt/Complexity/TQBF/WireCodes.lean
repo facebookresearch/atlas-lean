@@ -84,41 +84,115 @@ inductive Bit (N m k D : ℕ) where
   | ow
   | ov
 
-/-- **Codes of bits.** $\mathrm{st}(q) \mapsto c(0, q, 0, 0)$,
-$\mathrm{ip}(p) \mapsto c(1, p, 0, 0)$,
-$\mathrm{cell}(i, u, b) \mapsto c(2, i, u, b)$, $\mathrm{ow} \mapsto c(3, 0, 0, 0)$,
-$\mathrm{ov} \mapsto c(4, 0, 0, 0)$, with $c = \mathrm{code3}$ and $b$ read as $0$ or $1$. -/
+/-- **Codes of bits.** With $M = N + m$: $\mathrm{st}(q) \mapsto q$, $\mathrm{ip}(p) \mapsto N + p$,
+$\mathrm{ow} \mapsto M$, $\mathrm{ov} \mapsto M + 1$ and
+$\mathrm{cell}(i, u, b) \mapsto M + 2 + 2(iD + u) + b$, with $b$ read as $0$ or $1$. -/
 def Bit.code {N m k D : ℕ} : Bit N m k D → ℕ
-  | st q => code3 0 q 0 0
-  | ip p => code3 1 p 0 0
-  | cell i u b => code3 2 i u b.toNat
-  | ow => code3 3 0 0 0
-  | ov => code3 4 0 0 0
+  | st q => q
+  | ip p => N + p
+  | ow => N + m
+  | ov => N + m + 1
+  | cell i u b => N + m + 2 + 2 * (i * D + u) + b.toNat
 
-/-- **Number of bit positions.** $16 (M^2 + 1)^2$ with $M = N + m + k + D + 2$. -/
-def bitW (N m k D : ℕ) : ℕ := 16 * ((N + m + k + D + 2) ^ 2 + 1) ^ 2
+/-- **Number of bit positions.** $N + m + 2 + 2kD$. -/
+def bitW (N m k D : ℕ) : ℕ := N + m + 2 + 2 * (k * D)
+
+theorem lt_mul_of_lt {i u k D : ℕ} (hi : i < k) (hu : u < D) : i * D + u < k * D := by
+  have : (i + 1) * D ≤ k * D := Nat.mul_le_mul_right D hi
+  rw [Nat.succ_mul] at this
+  omega
+
+theorem mul_add_inj {i u i' u' D : ℕ} (hu : u < D) (hu' : u' < D)
+    (h : i * D + u = i' * D + u') : i = i' ∧ u = u' := by
+  rcases lt_trichotomy i i' with hl | rfl | hl
+  · have : (i + 1) * D ≤ i' * D := Nat.mul_le_mul_right D hl
+    rw [Nat.succ_mul] at this
+    omega
+  · exact ⟨rfl, by omega⟩
+  · have : (i' + 1) * D ≤ i * D := Nat.mul_le_mul_right D hl
+    rw [Nat.succ_mul] at this
+    omega
 
 theorem Bit.code_lt {N m k D : ℕ} (b : Bit N m k D) : b.code < bitW N m k D := by
   unfold bitW
   cases b with
-  | st q => exact code3_lt (by omega) (by omega) (by omega) (by omega)
-  | ip p => exact code3_lt (by omega) (by omega) (by omega) (by omega)
+  | st q => simp only [Bit.code]; omega
+  | ip p => simp only [Bit.code]; omega
   | cell i u b =>
-    exact code3_lt (by omega) (by omega) (by omega) (by cases b <;> simp)
-  | ow => exact code3_lt (by omega) (by omega) (by omega) (by omega)
-  | ov => exact code3_lt (by omega) (by omega) (by omega) (by omega)
+    simp only [Bit.code]
+    have := lt_mul_of_lt i.isLt u.isLt
+    cases b <;> simp <;> omega
+  | ow => simp only [Bit.code]; omega
+  | ov => simp only [Bit.code]; omega
 
 theorem Bit.code_injective {N m k D : ℕ} :
     Function.Injective (Bit.code (N := N) (m := m) (k := k) (D := D)) := by
   intro a a' h
-  cases a <;> cases a' <;> simp only [Bit.code] at h <;>
-    first
-    | rfl
-    | (exact absurd (code3_inj (by omega) (by omega) h).1 (by decide))
-    | (obtain ⟨-, h1, h2, h3⟩ := code3_inj (by omega) (by omega) h
-       simp only [Fin.val_inj] at h1 h2
-       subst_vars
-       first | rfl | (rw [toNat_inj h3]))
+  cases a with
+  | st q =>
+    cases a' with
+    | st q' =>
+      simp only [Bit.code] at h; exact congrArg _ (Fin.ext (by omega))
+    | ip p' =>
+      exfalso; simp only [Bit.code] at h; have := q.isLt; have := p'.isLt; omega
+    | cell i' u' b' =>
+      exfalso; simp only [Bit.code] at h; have := q.isLt; omega
+    | ow  =>
+      exfalso; simp only [Bit.code] at h; have := q.isLt; omega
+    | ov  =>
+      exfalso; simp only [Bit.code] at h; have := q.isLt; omega
+  | ip p =>
+    cases a' with
+    | st q' =>
+      exfalso; simp only [Bit.code] at h; have := p.isLt; have := q'.isLt; omega
+    | ip p' =>
+      simp only [Bit.code] at h; exact congrArg _ (Fin.ext (by omega))
+    | cell i' u' b' =>
+      exfalso; simp only [Bit.code] at h; have := p.isLt; omega
+    | ow  =>
+      exfalso; simp only [Bit.code] at h; have := p.isLt; omega
+    | ov  =>
+      exfalso; simp only [Bit.code] at h; have := p.isLt; omega
+  | cell i u b =>
+    cases a' with
+    | st q' =>
+      exfalso; simp only [Bit.code] at h; have := q'.isLt; omega
+    | ip p' =>
+      exfalso; simp only [Bit.code] at h; have := p'.isLt; omega
+    | cell i' u' b' =>
+      simp only [Bit.code] at h
+      have hb : b.toNat = b'.toNat := by cases b <;> cases b' <;> simp at h ⊢ <;> omega
+      have ht : i * D + u = i' * D + u' := by omega
+      obtain ⟨h1, h2⟩ := mul_add_inj u.isLt u'.isLt ht
+      rw [Fin.ext h1, Fin.ext h2, toNat_inj hb]
+    | ow  =>
+      exfalso; simp only [Bit.code] at h; omega
+    | ov  =>
+      exfalso; simp only [Bit.code] at h; omega
+  | ow  =>
+    cases a' with
+    | st q' =>
+      exfalso; simp only [Bit.code] at h; have := q'.isLt; omega
+    | ip p' =>
+      exfalso; simp only [Bit.code] at h; have := p'.isLt; omega
+    | cell i' u' b' =>
+      exfalso; simp only [Bit.code] at h; omega
+    | ow  =>
+      rfl
+    | ov  =>
+      exfalso; simp only [Bit.code] at h; omega
+  | ov  =>
+    cases a' with
+    | st q' =>
+      exfalso; simp only [Bit.code] at h; have := q'.isLt; omega
+    | ip p' =>
+      exfalso; simp only [Bit.code] at h; have := p'.isLt; omega
+    | cell i' u' b' =>
+      exfalso; simp only [Bit.code] at h; omega
+    | ow  =>
+      exfalso; simp only [Bit.code] at h; omega
+    | ov  =>
+      rfl
 
 /-- **Position of a bit.** The bit $b$ sits at position $\mathrm{code}(b)$ of a block of
 $\mathrm{bitW}$ positions. -/
