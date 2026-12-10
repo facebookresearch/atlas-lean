@@ -17,17 +17,18 @@ Here $D_\lambda$ is the dimension of the tabloid Specht module, the span of the 
 
 ## Depends on
 
-- [Complementary permutation coset caps](complementary-permutation-coset-caps.md)
-- [Tabloid Specht modules and all-copy subgroups on occupied boards](occupied-board-specht-model.md)
+- [Complementary permutation coset caps](../complementary-permutation-coset-caps.md)
+- [Tabloid Specht modules and all-copy subgroups on occupied boards](../occupied-board-specht-model.md)
 
 ## Proof depends on
 
-- [Squared operator-norm bound from complementary coset caps](operator-norm-bound-from-complementary-coset-caps.md)
+- [Squared operator-norm bound from complementary coset caps](../operator-norm-bound-from-complementary-coset-caps.md)
+- [Complex Specht modules and their character degrees](specht-polytabloid-character-degrees.md)
 - [Uniform bound on reciprocal Specht degree sums](uniform-reciprocal-specht-degree-bound.md)
 
 ## Expansion
 
-Verify that the tabloid degrees indexing $C_1$ agree with the irreducible degrees in the complementary coset-cap setup. Record the comparison's specialization at $b=8$, $B=4$ and $u=1$, including the square-root step.
+Record the comparison between the two constants using the regular-representation indexing, then the specialization of the squared bound at $b=8$, $B=4$ and $u=1$, including the square-root step.
 
 ## Sources
 
