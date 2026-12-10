@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.DivisorCountRatioDenseErdosProblem964Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #964, https://www.erdosproblems.com/964 (status PROVED
-(LEAN)). UnsolvedMath record UM-30007101 (`EP-964`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30007101 (`EP-964`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `τ(n)` is `n.divisors.card` and `n ≥ 1`; dense in `(0, ∞)` means that every interval `(a, b)` with
 `0 < a < b` contains a term. Compared with the formal-conjectures statement `ErdosProblems/964.lean`

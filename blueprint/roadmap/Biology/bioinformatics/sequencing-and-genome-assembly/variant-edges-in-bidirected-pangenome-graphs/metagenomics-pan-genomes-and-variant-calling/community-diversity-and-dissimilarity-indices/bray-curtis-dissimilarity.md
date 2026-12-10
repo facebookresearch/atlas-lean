@@ -20,5 +20,5 @@ The index measures the fraction of total abundance that the two communities fail
 
 ## Sources
 
-- Human Microbiome Project Consortium. Structure, function and diversity of the healthy human microbiome. *Nature* 486:207-214 (2012), Figure 1B and Figure 2D, between-sample beta diversity. DOI <https://doi.org/10.1038/nature11234>. PMCID PMC3564958.
+- Human Microbiome Project Consortium. Structure, function and diversity of the healthy human microbiome. *Nature* 486:207-214 (2012), Figure 1B and Figure 3D, between-sample beta diversity. DOI <https://doi.org/10.1038/nature11234>. PMCID PMC3564958.
 - Bray JR, Curtis JT. An ordination of the upland forest communities of southern Wisconsin. *Ecological Monographs* 27:325-349 (1957). DOI <https://doi.org/10.2307/1942268>.

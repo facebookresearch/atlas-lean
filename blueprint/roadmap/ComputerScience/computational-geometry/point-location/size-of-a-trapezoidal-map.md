@@ -2,7 +2,9 @@
 
 For a set $S$ of $n$ segments as in the definition of the trapezoidal map, $T(S)$ has at most $6n + 4$ vertices and at most $3n + 1$ trapezoids.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Trapezoidal map](trapezoidal-map.md)
 

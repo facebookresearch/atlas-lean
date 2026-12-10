@@ -55,87 +55,40 @@ private noncomputable def binetG (z u : ℝ) : ℝ :=
   Real.exp (-(z * u)) / (u * (1 - Real.exp (-u))) - 1 / u ^ 2 -
     (1 / 2 - z) * Real.exp (-(z * u)) / u
 
-private lemma binetH_nonneg {u : ℝ} (hu : 0 < u) : 0 ≤ binetH u := by
-  unfold binetH
-  apply div_nonneg _ hu.le
-  have he : 1 < Real.exp u := Real.one_lt_exp_iff.mpr hu
-  have he' : 0 < Real.exp u - 1 := by linarith
+/-- Closed form of the Binet kernel for `u > 0`:
+`binetH u = ((u - 2) e^u + (u + 2)) / (2 u² (e^u - 1))`. -/
+private lemma binetH_eq {u : ℝ} (hu : 0 < u) :
+    binetH u = ((u - 2) * Real.exp u + (u + 2)) / (2 * u ^ 2 * (Real.exp u - 1)) := by
+  have he' : Real.exp u - 1 ≠ 0 := (sub_pos.mpr (Real.one_lt_exp_iff.mpr hu)).ne'
   have h1 : 1 - Real.exp (-u) = (Real.exp u - 1) / Real.exp u := by
     rw [Real.exp_neg]; field_simp
+  unfold binetH
   rw [h1, one_div_div]
-  have haux : 0 ≤ (u - 2) * Real.exp u + (u + 2) := by
-    have hmono : MonotoneOn (fun t : ℝ => (t - 2) * Real.exp t + (t + 2)) (Ici 0) := by
-      apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
-      · fun_prop
-      · intro t _
-        have hd : HasDerivAt (fun t : ℝ => (t - 2) * Real.exp t + (t + 2))
-            ((t - 1) * Real.exp t + 1) t := by
-          have ha : HasDerivAt (fun t : ℝ => (t - 2) * Real.exp t)
-              (1 * Real.exp t + (t - 2) * Real.exp t) t :=
-            ((hasDerivAt_id t).sub_const 2).mul (Real.hasDerivAt_exp t)
-          have hb : HasDerivAt (fun t : ℝ => t + 2) 1 t := (hasDerivAt_id t).add_const 2
-          exact (ha.add hb).congr_deriv (by ring)
-        exact hd.hasDerivWithinAt
-      · intro t ht
-        have ht0 : 0 ≤ t := interior_subset ht
-        have hmono2 : MonotoneOn (fun s : ℝ => (s - 1) * Real.exp s + 1) (Ici 0) := by
-          apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
-          · fun_prop
-          · intro s _
-            have hd2 : HasDerivAt (fun s : ℝ => (s - 1) * Real.exp s + 1)
-                (s * Real.exp s) s := by
-              have ha : HasDerivAt (fun s : ℝ => (s - 1) * Real.exp s)
-                  (1 * Real.exp s + (s - 1) * Real.exp s) s :=
-                ((hasDerivAt_id s).sub_const 1).mul (Real.hasDerivAt_exp s)
-              exact (ha.add_const 1).congr_deriv (by ring)
-            exact hd2.hasDerivWithinAt
-          · intro s hs
-            have hs0 : 0 ≤ s := interior_subset hs
-            positivity
-        simpa using hmono2 Set.self_mem_Ici ht0 ht0
-    simpa using hmono Set.self_mem_Ici hu.le hu.le
-  have : Real.exp u / (Real.exp u - 1) - 1 / u - 1 / 2 =
-      ((u - 2) * Real.exp u + (u + 2)) / (2 * u * (Real.exp u - 1)) := by
-    field_simp; ring
-  rw [this]
-  positivity
+  field_simp
+  ring
+
+/-- For `t ≥ 0`, `(2 - t) e^t ≤ 2 + t`. -/
+private lemma two_sub_mul_exp_le {t : ℝ} (ht : 0 ≤ t) : (2 - t) * Real.exp t ≤ 2 + t := by
+  rcases lt_or_ge t 2 with ht2 | ht2
+  · have h := Real.exp_le_two_add_div_two_sub ht ht2
+    rwa [le_div_iff₀ (by linarith), mul_comm] at h
+  · have : (2 - t) * Real.exp t ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg (by linarith) (Real.exp_pos t).le
+    linarith
+
+private lemma binetH_nonneg {u : ℝ} (hu : 0 < u) : 0 ≤ binetH u := by
+  rw [binetH_eq hu]
+  have haux : 0 ≤ (u - 2) * Real.exp u + (u + 2) := by linarith [two_sub_mul_exp_le hu.le]
+  exact div_nonneg haux (mul_nonneg (by positivity) (sub_nonneg.mpr (Real.one_le_exp hu.le)))
 
 private lemma binetH_le_half {u : ℝ} (hu : 0 < u) : binetH u ≤ 1 / 2 := by
-  unfold binetH
-  rw [div_le_iff₀ hu]
-  have he : 1 < Real.exp u := Real.one_lt_exp_iff.mpr hu
-  have he' : 0 < Real.exp u - 1 := by linarith
-  have h1 : 1 - Real.exp (-u) = (Real.exp u - 1) / Real.exp u := by
-    rw [Real.exp_neg]; field_simp
-  rw [h1, one_div_div]
+  rw [binetH_eq hu,
+    div_le_iff₀ (mul_pos (by positivity) (sub_pos.mpr (Real.one_lt_exp_iff.mpr hu)))]
   have haux : 0 ≤ (u ^ 2 - u + 2) * Real.exp u - (u ^ 2 + u + 2) := by
-    have hmono : MonotoneOn (fun t : ℝ => (t ^ 2 - t + 2) * Real.exp t - (t ^ 2 + t + 2))
-        (Ici 0) := by
-      apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
-      · fun_prop
-      · intro t _
-        have hd : HasDerivAt (fun t : ℝ => (t ^ 2 - t + 2) * Real.exp t - (t ^ 2 + t + 2))
-            ((t ^ 2 + t + 1) * Real.exp t - (2 * t + 1)) t := by
-          have hp1 : HasDerivAt (fun t : ℝ => t ^ 2 - t + 2) (2 * t - 1) t :=
-            (((hasDerivAt_pow 2 t).sub (hasDerivAt_id t)).add_const 2).congr_deriv (by ring)
-          have hp : HasDerivAt (fun t : ℝ => (t ^ 2 - t + 2) * Real.exp t)
-              ((2 * t - 1) * Real.exp t + (t ^ 2 - t + 2) * Real.exp t) t :=
-            hp1.mul (Real.hasDerivAt_exp t)
-          have hq : HasDerivAt (fun t : ℝ => t ^ 2 + t + 2) (2 * t + 1) t :=
-            (((hasDerivAt_pow 2 t).add (hasDerivAt_id t)).add_const 2).congr_deriv (by ring)
-          exact (hp.sub hq).congr_deriv (by ring)
-        exact hd.hasDerivWithinAt
-      · intro t ht
-        have ht0 : 0 ≤ t := interior_subset ht
-        have h1 : 2 * t + 1 ≤ (t ^ 2 + t + 1) * (1 + t) := by nlinarith
-        have h2 : 1 + t ≤ Real.exp t := by linarith [Real.add_one_le_exp t]
-        nlinarith [sq_nonneg t]
-    simpa using hmono Set.self_mem_Ici hu.le hu.le
-  have : 1 / 2 * u - (Real.exp u / (Real.exp u - 1) - 1 / u - 1 / 2) =
-      ((u ^ 2 - u + 2) * Real.exp u - (u ^ 2 + u + 2)) / (2 * u * (Real.exp u - 1)) := by
-    field_simp; ring
-  have hpos : 0 ≤ 1 / 2 * u - (Real.exp u / (Real.exp u - 1) - 1 / u - 1 / 2) := by
-    rw [this]; positivity
+    have hp : 0 ≤ u ^ 2 - u + 2 := by nlinarith [sq_nonneg (u - 1)]
+    have hq := mul_le_mul_of_nonneg_left (Real.quadratic_le_exp_of_nonneg hu.le) hp
+    -- `(u ^ 2 - u + 2) * (1 + u + u ^ 2 / 2) = (u ^ 2 + u + 2) + u ^ 3 * (1 + u) / 2`
+    linarith [pow_pos hu 3, pow_pos hu 4]
   linarith
 
 private lemma binetG_eq (z u : ℝ) :
@@ -173,6 +126,12 @@ private lemma integrableOn_binetH_mul_exp {z : ℝ} (hz : 0 < z) :
 private lemma integrableOn_one_sub_exp_sub_mul_div_sq {z : ℝ} (hz : 0 < z) :
     IntegrableOn (fun u : ℝ => (1 - Real.exp (-(z * u)) - z * u * Real.exp (-(z * u))) / u ^ 2)
       (Ioi 0) := by
+  have hnn : ∀ u : ℝ, 0 < u → 0 ≤ 1 - Real.exp (-(z * u)) - z * u * Real.exp (-(z * u)) := by
+    intro u hu
+    have h1 : 1 + z * u ≤ Real.exp (z * u) := by linarith [Real.add_one_le_exp (z * u)]
+    have h2 := mul_le_mul_of_nonneg_right h1 (Real.exp_pos (-(z * u))).le
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at h2
+    linarith
   have hsplit : Ioi (0 : ℝ) = Ioc 0 1 ∪ Ioi 1 := (Ioc_union_Ioi_eq_Ioi zero_le_one).symm
   rw [hsplit, integrableOn_union]
   constructor
@@ -181,36 +140,19 @@ private lemma integrableOn_one_sub_exp_sub_mul_div_sq {z : ℝ} (hz : 0 < z) :
     refine hdom.mono' (Measurable.aestronglyMeasurable (by fun_prop)) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
     have hu0 : 0 < u := hu.1
-    rw [Real.norm_eq_abs]
-    have hnn : 0 ≤ 1 - Real.exp (-(z * u)) - z * u * Real.exp (-(z * u)) := by
-      have h1 : 1 + z * u ≤ Real.exp (z * u) := by linarith [Real.add_one_le_exp (z * u)]
-      have h2 := mul_le_mul_of_nonneg_right h1 (Real.exp_pos (-(z * u))).le
-      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at h2
-      linarith
-    rw [abs_of_nonneg (div_nonneg hnn (sq_nonneg u)), div_le_iff₀ (sq_pos_of_pos hu0)]
+    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (hnn u hu0) (sq_nonneg u)),
+      div_le_iff₀ (sq_pos_of_pos hu0)]
     have hupper : 1 - Real.exp (-(z * u)) - z * u * Real.exp (-(z * u)) ≤ (z * u) ^ 2 / 2 := by
-      have hmono : MonotoneOn (fun t : ℝ => t ^ 2 / 2 - (1 - Real.exp (-t) - t * Real.exp (-t)))
-          (Ici 0) := by
-        apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
-        · fun_prop
-        · intro t _
-          have ha : HasDerivAt (fun t : ℝ => t ^ 2 / 2) t t := by
-            simpa using (hasDerivAt_pow 2 t).div_const 2
-          have hexp : HasDerivAt (fun t : ℝ => Real.exp (-t)) (-Real.exp (-t)) t :=
-            (hasDerivAt_neg t).exp.congr_deriv (by ring)
-          have hmul : HasDerivAt (fun t : ℝ => t * Real.exp (-t))
-              (1 * Real.exp (-t) + t * (-Real.exp (-t))) t := (hasDerivAt_id t).mul hexp
-          have hb : HasDerivAt (fun t : ℝ => 1 - Real.exp (-t) - t * Real.exp (-t))
-              (t * Real.exp (-t)) t :=
-            ((hexp.const_sub 1).sub hmul).congr_deriv (by ring)
-          exact (ha.sub hb).hasDerivWithinAt
-        · intro t ht
-          have ht0 : 0 ≤ t := interior_subset ht
-          have he : Real.exp (-t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
-          nlinarith
-      have := hmono Set.self_mem_Ici (mul_nonneg hz.le hu0.le) (mul_nonneg hz.le hu0.le)
-      simp only [zero_pow (by norm_num : 2 ≠ 0), zero_div, neg_zero, Real.exp_zero, zero_mul,
-        sub_self] at this
+      have hx : 0 ≤ z * u := by positivity
+      have h1 : 2 - z * u ≤ (2 + z * u) * Real.exp (-(z * u)) := by
+        have h := mul_le_mul_of_nonneg_right (two_sub_mul_exp_le hx) (Real.exp_pos (-(z * u))).le
+        rwa [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h
+      -- `(1 + x) * (2 - x) = (1 - x ^ 2 / 2) * (2 + x) + x ^ 3 / 2` with `x = z * u`
+      have h2 : (1 - (z * u) ^ 2 / 2) * (2 + z * u) ≤
+          (1 + z * u) * Real.exp (-(z * u)) * (2 + z * u) := by
+        linarith [mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ 1 + z * u),
+          pow_nonneg hx 3]
+      have h3 := le_of_mul_le_mul_right h2 (by linarith : (0 : ℝ) < 2 + z * u)
       linarith
     linarith
   · have hdom : IntegrableOn (fun u : ℝ => u ^ (-2 : ℝ)) (Ioi 1) :=
@@ -218,13 +160,8 @@ private lemma integrableOn_one_sub_exp_sub_mul_div_sq {z : ℝ} (hz : 0 < z) :
     refine hdom.mono' (Measurable.aestronglyMeasurable (by fun_prop)) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
     have hu0 : 0 < u := lt_trans zero_lt_one hu
-    rw [Real.norm_eq_abs]
-    have hnn : 0 ≤ 1 - Real.exp (-(z * u)) - z * u * Real.exp (-(z * u)) := by
-      have h1 : 1 + z * u ≤ Real.exp (z * u) := by linarith [Real.add_one_le_exp (z * u)]
-      have h2 := mul_le_mul_of_nonneg_right h1 (Real.exp_pos (-(z * u))).le
-      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at h2
-      linarith
-    rw [abs_of_nonneg (div_nonneg hnn (sq_nonneg u)), Real.rpow_neg hu0.le, ← one_div]
+    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (hnn u hu0) (sq_nonneg u)),
+      Real.rpow_neg hu0.le, ← one_div]
     norm_cast
     apply div_le_div_of_nonneg_right _ (sq_nonneg u)
     have : 0 ≤ Real.exp (-(z * u)) + z * u * Real.exp (-(z * u)) := by positivity

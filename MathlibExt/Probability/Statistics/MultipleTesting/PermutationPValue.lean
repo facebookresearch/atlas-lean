@@ -97,6 +97,26 @@ private theorem measurable_permutationPValue (hsmul : ∀ g : G, Measurable fun 
   refine Measurable.div_const (Finset.measurable_sum _ fun g _ => ?_) _
   exact measurable_const.indicator (measurableSet_le hT (hT.comp (hsmul g)))
 
+/-- Let a finite group `G` act on a measurable space `Ω` by measurable maps `ω ↦ g • ω`, and let
+`μ` be a `G`-invariant measure on `Ω`. For a measurable set `A` with decidable membership,
+`|G| * μ A` equals the lower integral with respect to `μ` of the number of elements `g : G` such
+that `g • ω ∈ A`. -/
+private theorem card_mul_measure_eq_lintegral_card_filter (μ : Measure Ω)
+    [SMulInvariantMeasure G Ω μ] (hsmul : ∀ g : G, Measurable fun ω : Ω => g • ω)
+    {A : Set Ω} (hA : MeasurableSet A) [DecidablePred (· ∈ A)] :
+    (Fintype.card G : ENNReal) * μ A =
+      ∫⁻ ω, ((Finset.univ.filter fun g : G => g • ω ∈ A).card : ENNReal) ∂μ := by
+  have hSh : ∀ g : G, MeasurableSet ((fun ω => g • ω) ⁻¹' A) := fun g => hsmul g hA
+  have hpt : ∀ ω, ((Finset.univ.filter fun g : G => g • ω ∈ A).card : ENNReal) =
+      ∑ g : G, ((fun ω => g • ω) ⁻¹' A).indicator (fun _ => (1 : ENNReal)) ω := by
+    intro ω
+    simp [Set.indicator, Finset.sum_boole]
+  simp_rw [hpt]
+  rw [lintegral_finsetSum _ fun g _ => (measurable_const.indicator (hSh g))]
+  simp_rw [lintegral_indicator_const (hSh _), one_mul,
+    SMulInvariantMeasure.measure_preimage_smul _ hA]
+  simp
+
 /-- Lehmann and Romano (2005), §15.2; Hemerik and Goeman (2018): if the law `μ` is invariant
 under the action of a finite group `G`, the permutation p-value of any measurable statistic is
 valid. -/
@@ -110,11 +130,9 @@ theorem isValidPValue_permutationPValue (μ : Measure Ω) [IsProbabilityMeasure 
   set S := {ω | permutationPValue G T ω ≤ α}
   have hS : MeasurableSet S :=
     measurableSet_le (measurable_permutationPValue hsmul hT) measurable_const
-  have hSh : ∀ h : G, MeasurableSet ((fun ω => h • ω) ⁻¹' S) := fun h => hsmul h hS
   -- pointwise: few group elements move `ω` into the rejection region
   have hpt : ∀ ω,
-      (∑ h : G, ((fun ω => h • ω) ⁻¹' S).indicator (fun _ => (1 : ENNReal)) ω : ENNReal) ≤
-      ENNReal.ofReal (α * N) := by
+      ((Finset.univ.filter fun h : G => h • ω ∈ S).card : ENNReal) ≤ ENNReal.ofReal (α * N) := by
     intro ω
     have hcount : (Finset.univ.filter fun h : G => h • ω ∈ S).card ≤ ⌊α * N⌋₊ := by
       refine le_trans (Finset.card_le_card fun h hh => ?_)
@@ -123,26 +141,16 @@ theorem isValidPValue_permutationPValue (μ : Measure Ω) [IsProbabilityMeasure 
         permutationPValue, card_filter_smul] at hh ⊢
       rw [div_le_iff₀ (by exact_mod_cast Fintype.card_pos)] at hh
       exact Nat.le_floor hh
-    calc (∑ h : G, ((fun ω => h • ω) ⁻¹' S).indicator (fun _ => (1 : ENNReal)) ω : ENNReal)
-        = ((Finset.univ.filter fun h : G => h • ω ∈ S).card : ENNReal) := by
-          rw [Finset.card_filter]
-          push_cast
-          refine Finset.sum_congr rfl fun h _ => ?_
-          by_cases hh : h • ω ∈ S <;> simp [hh]
-      _ ≤ (⌊α * N⌋₊ : ENNReal) := by exact_mod_cast hcount
+    calc ((Finset.univ.filter fun h : G => h • ω ∈ S).card : ENNReal)
+        ≤ (⌊α * N⌋₊ : ENNReal) := by exact_mod_cast hcount
       _ ≤ ENNReal.ofReal (α * N) := by
           rw [← ENNReal.ofReal_natCast]
           exact ENNReal.ofReal_le_ofReal (Nat.floor_le (mul_nonneg hα.1 hN.le))
-  have hsum : (N : ENNReal) * μ S =
-      ∫⁻ ω, ∑ h : G, ((fun ω => h • ω) ⁻¹' S).indicator (fun _ => (1 : ENNReal)) ω ∂μ := by
-    rw [lintegral_finsetSum _ fun h _ => (measurable_const.indicator (hSh h))]
-    simp_rw [lintegral_indicator_const (hSh _), one_mul,
-      SMulInvariantMeasure.measure_preimage_smul _ hS]
-    simp [N]
   have hle : (N : ENNReal) * μ S ≤ (N : ENNReal) * ENNReal.ofReal α := by
-    rw [hsum]
-    calc ∫⁻ ω, ∑ h : G, ((fun ω => h • ω) ⁻¹' S).indicator (fun _ => (1 : ENNReal)) ω ∂μ
-        ≤ ∫⁻ _, ENNReal.ofReal (α * N) ∂μ := lintegral_mono hpt
+    calc (N : ENNReal) * μ S
+        = ∫⁻ ω, ((Finset.univ.filter fun h : G => h • ω ∈ S).card : ENNReal) ∂μ :=
+          card_mul_measure_eq_lintegral_card_filter μ hsmul hS
+      _ ≤ ∫⁻ _, ENNReal.ofReal (α * N) ∂μ := lintegral_mono hpt
       _ = (N : ENNReal) * ENNReal.ofReal α := by
           rw [lintegral_const, measure_univ, mul_one, ENNReal.ofReal_mul hα.1,
             ENNReal.ofReal_natCast, mul_comm]
@@ -159,20 +167,9 @@ theorem measure_eq_card_div_of_ae_card_filter_smul_mem_eq (μ : Measure Ω) [IsP
     {A : Set Ω} (hA : MeasurableSet A) {c : ℕ}
     (hc : ∀ᵐ ω ∂μ, (Finset.univ.filter fun g : G => g • ω ∈ A).card = c) :
     μ A = (c : ENNReal) / Fintype.card G := by
-  have hSh : ∀ g : G, MeasurableSet ((fun ω => g • ω) ⁻¹' A) := fun g => hsmul g hA
-  have hsum : (Fintype.card G : ENNReal) * μ A =
-      ∫⁻ ω, ∑ g : G, ((fun ω => g • ω) ⁻¹' A).indicator (fun _ => (1 : ENNReal)) ω ∂μ := by
-    rw [lintegral_finsetSum _ fun g _ => (measurable_const.indicator (hSh g))]
-    simp_rw [lintegral_indicator_const (hSh _), one_mul,
-      SMulInvariantMeasure.measure_preimage_smul _ hA]
-    simp
-  have hpt : (fun ω => ∑ g : G, ((fun ω => g • ω) ⁻¹' A).indicator (fun _ => (1 : ENNReal)) ω)
-      =ᵐ[μ] fun _ => (c : ENNReal) := by
-    filter_upwards [hc] with ω hω
-    rw [← hω, Finset.card_filter]
-    push_cast
-    refine Finset.sum_congr rfl fun g _ => ?_
-    by_cases hg : g • ω ∈ A <;> simp [hg]
+  have hsum := card_mul_measure_eq_lintegral_card_filter μ hsmul hA
+  have hpt : (fun ω => ((Finset.univ.filter fun g : G => g • ω ∈ A).card : ENNReal))
+      =ᵐ[μ] fun _ => (c : ENNReal) := hc.mono fun _ hω => congrArg Nat.cast hω
   rw [lintegral_congr_ae hpt, lintegral_const, measure_univ, mul_one] at hsum
   have hG : (Fintype.card G : ENNReal) ≠ 0 := by exact_mod_cast Fintype.card_pos.ne'
   rw [ENNReal.eq_div_iff hG (ENNReal.natCast_ne_top _)]

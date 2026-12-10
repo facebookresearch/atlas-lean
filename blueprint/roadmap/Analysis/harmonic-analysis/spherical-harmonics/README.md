@@ -35,7 +35,7 @@ For $S^1$, $d_0=1$ and $d_k=2$ for $k\ge1$: $(x_0\pm i x_1)^k$ restrict to $e^{\
 ## Depends on
 
 - [Polynomial Laplacian over the reals](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md)
-- [Laplace–Beltrami operator and its sign](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
+- [Laplace–Beltrami operator and its sign](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 
 ## Proof depends on
 
