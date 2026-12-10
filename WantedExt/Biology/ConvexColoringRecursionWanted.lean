@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
-public import WantedExt.Biology.ComputationalBiology.ConvexColoringsWanted
+public import Domains.Biology.ComputationalBiology.ConvexColoringsShared
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
