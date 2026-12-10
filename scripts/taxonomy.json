@@ -32885,6 +32885,7 @@
   "Domains/Biology/Omics/PoissonLogConcaveModel": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Log-concave Poisson count correction"},
   "Domains/Economics/Labor/IntraFirmBargaining": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "MathlibExt/Dynamics/EllipticBilliardPonceletShared": {"to": "Dynamics/smooth-dynamics", "title": "Elliptic billiards and Poncelet orbits"},
+  "MathlibExt/Dynamics/QuadraticCremerShared": {"to": "Dynamics/complex-dynamics", "title": "Local connectivity of quadratic Julia sets"},
   "MathlibExt/Geometry/FaryMilnorShared": {"to": "Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves", "title": "Fáry–Milnor theorem"},
   "MathlibExt/InformationTheory/BayesianMissingInformation": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "WantedExt/Biology/ReferencePanelLDWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
