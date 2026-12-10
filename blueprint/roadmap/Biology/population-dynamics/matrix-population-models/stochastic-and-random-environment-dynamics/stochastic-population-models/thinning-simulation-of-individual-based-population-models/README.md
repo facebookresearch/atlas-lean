@@ -2,4 +2,6 @@
 
 Exact simulation of age- and trait-structured stochastic individual-based population models by Poisson thinning.
 
-- [Exact thinning algorithm for individual-based population models](exact-thinning-algorithm-for-individual-based-population-models.md)
+- [Thinning yields an inhomogeneous Poisson process](thinning-yields-an-inhomogeneous-poisson-process.md)
+- [Thinning algorithm simulates IBMs exactly](thinning-algorithm-simulates-ibms-exactly.md)
+- [Non-explosion of IBM jump times](non-explosion-of-ibm-jump-times.md)
