@@ -7,7 +7,8 @@ For a bounded open set $U\subset\mathbb R^n$ and a nonnegative integer $k$, the 
 - [Uniform continuity of a function on a subset](../../../Topology/uniform-spaces/uniform-continuity-real.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [A point lies in the closure of a subset of a topological space iff every open set containing the point meets the subset](../../../Topology/topological-spaces/closure-neighbourhood-characterization.md)
+- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 
 ## Sources
 

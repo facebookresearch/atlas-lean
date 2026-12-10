@@ -9,8 +9,9 @@ $$
 ## Depends on
 
 - [Free-space fundamental solution of the negative Laplacian](free-space-fundamental-solution.md)
-- [A Fréchet derivative given by a dot product is a gradient](../../real-functions/multivariable-calculus/gradient/has-gradient-at-of-lp.md)
+- [Gradient of a function on Euclidean coordinate space](../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
+- [Unit sphere](../../../Geometry/convex-geometry/convex-bodies/ulam-s-floating-body-problem/s.md)
 
 ## Proof depends on
 

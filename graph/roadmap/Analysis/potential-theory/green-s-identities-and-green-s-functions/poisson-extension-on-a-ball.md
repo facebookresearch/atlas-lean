@@ -21,10 +21,11 @@ is harmonic in $B$ and satisfies $\lim_{x\to\xi,\,x\in B}u(x)=f(\xi)$ at every $
 
 - [Green's representation formula with the free-space kernel](representation-by-the-free-space-kernel.md)
 - [Recovery from Dirichlet data and the Laplacian](dirichlet-green-representation.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 
 ## Expansion
 
-Attach the unit-mass identity and the concentration estimate for the ball Poisson kernel in Driver, proof of equation (43.41) (pp. 924–925).
+Attach the harmonicity of the integrated ball kernel in the interior and the unit-mass and concentration estimates for its boundary limit (Driver, proof of Theorem 43.32, pp. 924–925, referring back to the half-space argument on p. 921).
 
 ## Related topics
 
@@ -32,4 +33,4 @@ Attach the unit-mass identity and the concentration estimate for the ball Poisso
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, §43.4, Theorem 43.32, equation (43.39), p. 923 (boundary term), and equation (43.41) with its proof, pp. 924–925; §43.5, Notation 43.35 and the harmonic extension preceding Proposition 43.36, p. 926.
+- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, §43.4, Theorem 43.32, equation (43.39), p. 923 (boundary term), and equation (43.41) with its proof, pp. 924–925, referring back to §43.3, p. 921; §43.5, Notation 43.35 and the harmonic extension preceding Proposition 43.36, p. 926.
