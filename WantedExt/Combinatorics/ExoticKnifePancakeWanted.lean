@@ -33,8 +33,4 @@ connected components of its complement, `planeRegionCount K`. Rays are written
 
 namespace MetaMathlibExt
 
-@[expose] public section
-
-end
-
 end MetaMathlibExt
