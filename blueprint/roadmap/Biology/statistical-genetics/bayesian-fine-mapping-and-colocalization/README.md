@@ -109,7 +109,7 @@
 - [Conditional posterior of association with a second disease](conditional-posterior-of-association-with-a-second-disease.md)
 - [Point Normal Law](point-normal-law.md)
 - [Causal Probability](causal-probability.md)
-- [Heritability](heritability.md)
+- [Per-SNP heritability](heritability.md)
 - [Functionally informed prior causal probabilities (PolyFun)](functionally-informed-prior-causal-probabilities-polyfun.md)
 - [Configurations](configurations.md)
 - [Inclusion Prior](inclusion-prior.md)

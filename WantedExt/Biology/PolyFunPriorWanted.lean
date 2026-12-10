@@ -22,7 +22,7 @@ open MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.StatisticalGenetics
 open scoped NNReal ENNReal
 
-/-- A zero effect mixed with a centered Gaussian slab. For `p ≤ 1`, `p` is the slab weight. -/
+/-- A zero effect mixed with a centered Gaussian slab. For $p \le 1$, $p$ is the slab weight. -/
 noncomputable def pointNormalLaw (p σc2 : ℝ≥0) : Measure ℝ :=
   (p : ℝ≥0∞) • gaussianReal 0 σc2 + ((1 - p : ℝ≥0) : ℝ≥0∞) • Measure.dirac 0
 
@@ -31,7 +31,7 @@ noncomputable def causalProbability {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (β : Ω → ℝ) : ℝ :=
   μ.real {ω | β ω ≠ 0}
 
-/-- Per-SNP heritability is the variance of its standardized-genotype effect. -/
+/-- **Per-SNP heritability.** The per-SNP heritability of a SNP is the variance of its effect on the standardized-genotype scale. -/
 noncomputable def heritability {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (β : Ω → ℝ) : ℝ :=
   variance β μ
