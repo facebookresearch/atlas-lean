@@ -37,6 +37,12 @@ phase the agent at turn `t` is the agent at position `n - 1 - t % n` of the orde
 is taken only if the agent values it positively; a turn that takes a dummy item is a pass. Passes
 after the last item are allowed and change nothing.
 
+A run is more general than the source's Algorithm 1, which pads the first phase with fewer than `n`
+dummy items and stops the second phase once every item is allocated: a run may have more dummy
+items in the first phase, and passes after the last item. `exists_isDoubleRoundRobinRun` gives a
+run with the source's padding. The source also bounds the running time of the algorithm, which is
+not stated here.
+
 The proof follows the source's inequalities (1)–(4) for two agents `i` and `j`, with `i` before
 `j` in the order. In each phase, the turns of `j` are matched with turns of `i` in the same round,
 or in the previous one, and every match compares two items available at the earlier turn. This
@@ -69,29 +75,27 @@ namespace MathlibExt.GameTheory.FairDivision.Indivisible
 
 variable {ι γ : Type*} {n : ℕ} [NeZero n]
 
-/-- **Run of the double round-robin algorithm.** Let `order` list `n ≥ 1` agents, and let the
-agents value the items additively, with values `v i o` of either sign. A run is a pair of drafts.
+/-- **Run of the double round-robin algorithm.** Let `order` list $n \ge 1$ agents, and let the
+agents value the items additively, with values $v_i(o)$ of either sign. A run is a pair of drafts.
 
-* The first phase allocates the items that no agent values positively (`∀ i, v i o ≤ 0`), together
-  with `k` dummy items worth `0` to every agent, in `a * n` turns: `chores t` is the item taken at
-  turn `t`, by the agent at position `t % n` of `order`, and that agent values it at least as much
-  as every item taken later in the phase.
+* The first phase allocates the items that no agent values positively ($v_i(o) \le 0$ for every
+  agent $i$), together with $k$ dummy items worth $0$ to every agent, in $a n$ turns: `chores t` is
+  the item taken at turn $t$, by the agent at position $t \bmod n$ of `order`, and that agent values
+  it at least as much as every item taken later in the phase.
 * The second phase allocates the items that some agent values positively, in the reverse order:
-  `goods t` is the item taken at turn `t`, by the agent at position `n - 1 - t % n` of `order`, who
-  values it at least as much as every item taken later, dummy items worth `0` included, and
-  values it positively. If no remaining item is worth more than `0` to that agent, the agent takes
-  one of the `D` dummy items, that is, passes.
+  `goods t` is the item taken at turn $t$, by the agent at position $n - 1 - (t \bmod n)$ of
+  `order`, who values it at least as much as every item taken later, dummy items worth $0$
+  included, and, if it is not a dummy item, values it positively. If no remaining item is worth
+  more than $0$ to that agent, the agent takes one of the $D$ dummy items, that is, passes.
 
 Ties may be broken in any way.
 
-Source's version: Aziz, Caragiannis, Igarashi and Walsh pad the first phase with fewer than `n`
-dummy items and stop the second phase once every item is allocated; a run here may have more
-dummy items in the first phase, and passes after the last item.
-
-Source: H. Aziz, I. Caragiannis, A. Igarashi and T. Walsh, *Fair allocation of indivisible goods
-and chores*, Autonomous Agents and Multi-Agent Systems 36 (2022), article 3; Proceedings of the
-28th International Joint Conference on Artificial Intelligence (IJCAI 2019), 53–59; numbering of
-arXiv:1807.10684v4 (the version read): Algorithm 1 (p. 8). -/
+Source: introduced here, for the double round-robin algorithm of H. Aziz, I. Caragiannis,
+A. Igarashi and T. Walsh, *Fair allocation of indivisible goods and chores*, Autonomous Agents and
+Multi-Agent Systems 36 (2022), article 3; Proceedings of the 28th International Joint Conference
+on Artificial Intelligence (IJCAI 2019), 53–59 (numbering of arXiv:1807.10684v4, the version read:
+Algorithm 1, p. 8), which is stated there with fewer than $n$ dummy items in the first phase and
+stops once every item is allocated. -/
 def IsDoubleRoundRobinRun (order : Fin n ≃ ι) (v : ι → γ → ℝ) {a k T D : ℕ}
     (chores : Fin (a * n) ≃ ({o : γ // ∀ i, v i o ≤ 0} ⊕ Fin k))
     (goods : Fin T ≃ ({o : γ // ∃ i, 0 < v i o} ⊕ Fin D)) : Prop :=
@@ -571,20 +575,17 @@ open Finset
 
 variable {ι γ : Type*} {n : ℕ} [NeZero n]
 
-/-- **The double round-robin algorithm gives EF1 for mixed items.** Let `n ≥ 1` agents, listed by
-`order`, value finitely many items additively, with values $v_i(o)$ of either sign. Let
+/-- **The double round-robin algorithm gives EF1 for mixed items.** Let $n \ge 1$ agents, listed
+by `order`, value finitely many items additively, with values $v_i(o)$ of either sign. Let
 $M^- = \{o : v_i(o) \le 0 \text{ for all } i\}$ be the items that no agent values positively. The
-double round-robin algorithm pads $M^-$ with dummy items of value `0` so that its size is a
-multiple of `n`, and lets the agents pick items of $M^-$ in the order $1, \dots, n$, round after
+double round-robin algorithm pads $M^-$ with dummy items of value $0$ so that its size is a
+multiple of $n$, and lets the agents pick items of $M^-$ in the order $1, \dots, n$, round after
 round. Then the agents pick the remaining items in the order $n, \dots, 1$, each agent passing
-(picking a dummy item of value `0`) when no remaining item has positive value for it. Every agent
+(picking a dummy item of value $0$) when no remaining item has positive value for it. Every agent
 picks an item it values most among those remaining, with any tie-breaking (`IsDoubleRoundRobinRun`).
-Then the allocation $X$ that gives each item to the agent who picked it is EF1: for all agents `i`
-and `j` with $X_i \cup X_j \ne \emptyset$, there is an item $o \in X_i \cup X_j$ with
+Then the allocation $X$ that gives each item to the agent who picked it is EF1: for all agents $i$
+and $j$ with $X_i \cup X_j \ne \emptyset$, there is an item $o \in X_i \cup X_j$ with
 $v_i(X_j \setminus \{o\}) \le v_i(X_i \setminus \{o\})$.
-
-Source's version: Aziz, Caragiannis, Igarashi and Walsh also bound the running time of the
-algorithm, which is not stated here.
 
 Source: H. Aziz, I. Caragiannis, A. Igarashi and T. Walsh, *Fair allocation of indivisible goods
 and chores*, Autonomous Agents and Multi-Agent Systems 36 (2022), article 3; Proceedings of the
@@ -704,17 +705,18 @@ theorem ef1_doubleRoundRobinAllocation [Fintype γ] [DecidableEq γ] [DecidableE
       exact exists_erase_le_of_le key hne
 
 
-/-- **The double round-robin algorithm allocates every item.** Let `n ≥ 1` agents, listed by
-`order`, value finitely many items additively, with values `v i o` of either sign. Then the double
-round-robin algorithm can be run to the end (`IsDoubleRoundRobinRun`): the items that no agent
-values positively are padded with fewer than `n` dummy items of value `0`, so that their number is
-a multiple of `n`, and in the second phase every remaining item is positive for some agent, so all
-the items are allocated.
+/-- **The double round-robin algorithm allocates every item.** Let $n \ge 1$ agents, listed by
+`order`, value finitely many items additively, with values $v_i(o)$ of either sign. Then the
+double round-robin algorithm can be run to the end (`IsDoubleRoundRobinRun`): the items that no
+agent values positively are padded with fewer than $n$ dummy items of value $0$, so that their
+number is a multiple of $n$, and in the second phase every remaining item is positive for some
+agent, so all the items are allocated.
 
 Source: H. Aziz, I. Caragiannis, A. Igarashi and T. Walsh, *Fair allocation of indivisible goods
 and chores*, Autonomous Agents and Multi-Agent Systems 36 (2022), article 3; Proceedings of the
 28th International Joint Conference on Artificial Intelligence (IJCAI 2019), 53–59; numbering of
-arXiv:1807.10684v4 (the version read): Algorithm 1 (p. 8). -/
+arXiv:1807.10684v4 (the version read): Algorithm 1 (p. 8) and the running time in the proof of
+Theorem 1, with at most as many iterations as items (p. 9). -/
 theorem exists_isDoubleRoundRobinRun [Finite γ] (order : Fin n ≃ ι) (v : ι → γ → ℝ) :
     ∃ (a k T D : ℕ) (chores : Fin (a * n) ≃ ({o : γ // ∀ i, v i o ≤ 0} ⊕ Fin k))
       (goods : Fin T ≃ ({o : γ // ∃ i, 0 < v i o} ⊕ Fin D)),
