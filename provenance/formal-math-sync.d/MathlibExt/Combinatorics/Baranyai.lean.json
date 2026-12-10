@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Baranyai.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "72afbb83bf61a09aba59c4cb27c6893e7011d13c083ba80c2693d6a87ad45730", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proof refactor — factor out graph-filter count and deficiency sum in Baranyai (quality pass); no statement or docstring changes.", "upstream_sha256": "805b17350a63b18f00b4a26fdf169aa16ee4bb5c35b4cb783925ce40106ac10f"}
+  ]
+}
