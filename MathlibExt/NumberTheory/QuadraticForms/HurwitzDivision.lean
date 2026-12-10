@@ -26,7 +26,9 @@ import Mathlib.Tactic.Ring
 namespace Quaternion
 
 /-- **Hurwitz order.** In the rational Hamilton quaternion algebra, the Hurwitz order is the
-lattice with basis $1,i,j,(1+i+j+k)/2$. Source: J. Voight, *Quaternion Algebras*, (11.1.3). -/
+lattice with basis $1,i,j,(1+i+j+k)/2$.
+
+Source: J. Voight, *Quaternion Algebras*, (11.1.3). -/
 @[expose] public def hurwitzOrder : Subring (Quaternion ℚ) where
   carrier := {q | ∃ a b c d : ℤ, q =
     ⟨a + (d : ℚ) / 2, b + (d : ℚ) / 2, c + (d : ℚ) / 2, (d : ℚ) / 2⟩}
@@ -51,6 +53,7 @@ lattice with basis $1,i,j,(1+i+j+k)/2$. Source: J. Voight, *Quaternion Algebras*
 
 /-- **Coordinate cosets of the Hurwitz order.** A rational quaternion belongs to the Hurwitz
 order if and only if its four coordinates are all integers or all in $\mathbb Z+1/2$.
+
 Source: J. Voight, *Quaternion Algebras*, proof of Lemma 11.1.2, p. 160. -/
 public theorem mem_hurwitzOrder_iff (q : Quaternion ℚ) : q ∈ hurwitzOrder ↔
     (∃ a b c d : ℤ, q = ⟨a, b, c, d⟩) ∨
@@ -101,14 +104,18 @@ end Cover
 
 /-- **Hurwitz lattice covering.** For every point of real four-space, identified with a real
 Hamilton quaternion, some point in the coordinate image of the Hurwitz order has squared
-Euclidean distance at most $1/2$ from it. Source: J. Voight, *Quaternion Algebras*,
+Euclidean distance at most $1/2$ from it.
+
+Source: J. Voight, *Quaternion Algebras*,
 Exercise 11.8, p. 171. -/
 public theorem exists_hurwitz_normSq_sub_le_half (x : Quaternion ℝ) :
     ∃ q ∈ hurwitzOrder, normSq (x - ⟨q.re, q.imI, q.imJ, q.imK⟩) ≤ 1/2 := cover x
 
 /-- **Right norm-Euclidean division in the Hurwitz order.** For Hurwitz quaternions $a,b$ with
 $b\ne0$, there are Hurwitz quaternions $q,r$ such that $a=bq+r$ and $N(r)<N(b)$, where $N$
-is the sum of the squares of the coordinates. Source: J. Voight, *Quaternion Algebras*,
+is the sum of the squares of the coordinates.
+
+Source: J. Voight, *Quaternion Algebras*,
 Lemma 11.3.2, p. 163. -/
 public theorem exists_hurwitz_division {a b : Quaternion ℚ} (ha : a ∈ hurwitzOrder)
     (hb : b ∈ hurwitzOrder) (hb₀ : b ≠ 0) : ∃ q ∈ hurwitzOrder, ∃ r ∈ hurwitzOrder,
