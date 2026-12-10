@@ -36,14 +36,14 @@ open scoped ArithmeticFunction.Moebius
 
 /-- The logarithm is monotone on natural numbers, including at $0$ (where `Real.log 0 = 0`):
 if $n \le x$ then $\log n \le \log x$. -/
-theorem log_natCast_le_log_natCast {n x : ℕ} (h : n ≤ x) : Real.log n ≤ Real.log x := by
+private theorem log_natCast_le_log_natCast {n x : ℕ} (h : n ≤ x) : Real.log n ≤ Real.log x := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simpa using Real.log_natCast_nonneg x
   · exact Real.log_le_log (by exact_mod_cast hn) (by exact_mod_cast h)
 
 /-- For $b \ge 1$, the terms $c \le y$ with $bc \le y$ are exactly the terms
 $c \le \lfloor y/b \rfloor$: $\sum_{0 < c \le y,\ bc \le y} g(c) = \sum_{0 < c \le y/b} g(c)$. -/
-theorem sum_Ioc_ite_mul_le_eq {M : Type*} [AddCommMonoid M] (g : ℕ → M) {b : ℕ} (hb : 1 ≤ b)
+private theorem sum_Ioc_ite_mul_le_eq {M : Type*} [AddCommMonoid M] (g : ℕ → M) {b : ℕ} (hb : 1 ≤ b)
     (y : ℕ) :
     ∑ c ∈ Ioc 0 y, (if b * c ≤ y then g c else 0) = ∑ c ∈ Ioc 0 (y / b), g c := by
   rw [← Finset.sum_filter]
@@ -181,7 +181,7 @@ theorem norm_vaughan_third_small_le {q : ℕ} (hq : 2 ≤ q) (χ : DirichletChar
 $\psi(P) = \sum_{n \le P} \Lambda(n) \le 6P$.
 
 Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 7. -/
-theorem sum_vonMangoldt_le (P : ℕ) : ∑ n ∈ Ioc 0 P, Λ n ≤ 6 * P := by
+private theorem sum_vonMangoldt_le (P : ℕ) : ∑ n ∈ Ioc 0 P, Λ n ≤ 6 * P := by
   have h := Chebyshev.psi_le_const_mul_self (x := (P : ℝ)) (Nat.cast_nonneg P)
   simp only [Chebyshev.psi, Nat.floor_natCast] at h
   have h4 : Real.log 4 = 2 * Real.log 2 := by

@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Nat.Totient
+import MathlibExt.NumberTheory.DirichletCharacter.PrimitiveEquiv
 import Mathlib.Tactic
 
 /-!
@@ -29,17 +30,6 @@ namespace MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
 
 open Finset
 
-/-- **Primitive character on integers coprime to the modulus.** For a Dirichlet character $\chi$
-modulo $q$ and a natural number $n$ coprime to $q$, $\chi^*(n) = \chi(n)$, where $\chi^*$ is the
-primitive character inducing $\chi$.
-
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 5. -/
-theorem primitiveCharacter_apply_natCast_of_coprime {q : ℕ} (χ : DirichletCharacter ℂ q) {n : ℕ}
-    (hn : n.Coprime q) : χ.primitiveCharacter n = χ n := by
-  have h := χ.primitiveCharacter_apply_of_isCoprime (a := (n : ℤ))
-    (Int.isCoprime_iff_gcd_eq_one.mpr (by simpa [Int.gcd_natCast_natCast] using hn))
-  simpa using h
-
 /-- **A character is determined by its primitive character.** For $q \ne 0$, the map sending a
 Dirichlet character $\chi$ modulo $q$ to the pair (conductor of $\chi$, primitive character of
 $\chi$) is injective.
@@ -49,16 +39,10 @@ theorem primitiveSigma_injective (q : ℕ) [NeZero q] :
     Function.Injective (fun χ : DirichletCharacter ℂ q =>
       (⟨χ.conductor, χ.primitiveCharacter⟩ : Σ d, DirichletCharacter ℂ d)) := by
   intro χ₁ χ₂ h
-  have key : ∀ s t : Σ d, DirichletCharacter ℂ d, s = t → ∀ n : ℕ,
-      s.2 (n : ZMod s.1) = t.2 (n : ZMod t.1) := by
-    rintro s t rfl n; rfl
-  apply MulChar.ext
-  intro u
-  have hu : (u : ZMod q) = ((u : ZMod q).val : ZMod q) := (ZMod.natCast_zmod_val _).symm
-  have hc : ((u : ZMod q).val).Coprime q := ZMod.val_coe_unit_coprime u
-  rw [hu, ← primitiveCharacter_apply_natCast_of_coprime χ₁ hc,
-    ← primitiveCharacter_apply_natCast_of_coprime χ₂ hc]
-  exact key _ _ h _
+  apply (DirichletCharacter.equivPrimitiveInducer (R := ℂ) q (NeZero.ne q)).injective
+  obtain ⟨hlevel, hchar⟩ := Sigma.mk.inj_iff.mp h
+  exact DirichletCharacter.PrimitiveInducer.ext hlevel
+    (eq_of_heq ((eqRec_heq hlevel _).trans hchar))
 
 open Classical in
 /-- **Sorting characters by their primitive characters.** For $q \ne 0$ and a non-negative

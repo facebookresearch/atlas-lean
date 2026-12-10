@@ -127,21 +127,11 @@ private lemma ofReal_div_mul_cpow {z : ℝ} (hz : 0 < z) {m n : ℕ} (hm : 1 ≤
   push_cast
   ring
 
-/-- **Size of $n^{-s}$.** For a natural number $n \ge 1$ and real numbers $c \ge 0$ and $t$, the
-complex power $n^{-(c+it)}$ has norm $n^{-c} \le 1$. -/
-theorem norm_natCast_cpow_neg_le_one {n : ℕ} (hn : 1 ≤ n) {c : ℝ} (hc : 0 ≤ c) (t : ℝ) :
-    ‖(n : ℂ) ^ (-((c : ℂ) + t * I))‖ ≤ 1 := by
-  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
-  rw [show (n : ℂ) = ((n : ℝ) : ℂ) by push_cast; rfl,
-    norm_cpow_eq_rpow_re_of_pos (by linarith)]
-  apply Real.rpow_le_one_of_one_le_of_nonpos hn'
-  simp [hc]
-
 /-- **Perron separation of a hyperbolic bilinear sum.** Let $x \ge 2$ be a natural number, let
 $I$ and $J$ be finite sets of natural numbers in $[1, x]$, let $\alpha_m, \beta_n$ be complex
 numbers and let $Y \le x$ be a natural number. Let $c > 0$ with $c \log x \le 1$, let $T > 0$ and
 write $s = c + it$. Then
-$$\Bigl|\sum_{\substack{m \in I,\ n \in J \ mn \le Y}} \alpha_m \beta_n\Bigr|
+$$\Bigl|\sum_{\substack{m \in I,\ n \in J \\ mn \le Y}} \alpha_m \beta_n\Bigr|
 \le \frac{e^2}{2\pi} \int_{-T}^{T} \Bigl|\sum_{m \in I} \alpha_m m^{-s}\Bigr|
 \Bigl|\sum_{n \in J} \beta_n n^{-s}\Bigr| \frac{dt}{|s|}
 + \frac{3 e^2 x^2}{\pi T} \sum_{m \in I} |\alpha_m| \sum_{n \in J} |\beta_n|.$$
