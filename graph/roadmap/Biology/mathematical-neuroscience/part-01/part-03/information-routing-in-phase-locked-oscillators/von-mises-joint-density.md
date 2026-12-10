@@ -1,8 +1,8 @@
 # Von Mises Joint Density
 
-The lagged von Mises joint density relative to angle-length measure,
-`vonMisesJointDensity κ μ x y = exp(κ cos(y - x - μ)) / ((2π)² I₀(κ))`, where `I₀` is the
-modified Bessel function of the first kind of order `0`.
+For real numbers $\kappa$, $\mu$, $x$ and $y$, the lagged von Mises joint density relative to
+angle-length measure is $\exp(\kappa\cos(y - x - \mu)) / ((2\pi)^2 I_0(\kappa))$, where $I_0$ is the
+modified Bessel function of the first kind of order $0$.
 
 ## Sources
 

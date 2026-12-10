@@ -31,9 +31,9 @@ noncomputable def phasePairMeasure : Measure (ℝ × ℝ) :=
   (volume.restrict (Ioc 0 (2 * Real.pi))).prod
     (volume.restrict (Ioc 0 (2 * Real.pi)))
 
-/-- The lagged von Mises joint density relative to angle-length measure,
-`vonMisesJointDensity κ μ x y = exp(κ cos(y - x - μ)) / ((2π)² I₀(κ))`, where `I₀` is the
-modified Bessel function of the first kind of order `0`.
+/-- For real numbers $\kappa$, $\mu$, $x$ and $y$, the lagged von Mises joint density relative to
+angle-length measure is $\exp(\kappa\cos(y - x - \mu)) / ((2\pi)^2 I_0(\kappa))$, where $I_0$ is the
+modified Bessel function of the first kind of order $0$.
 
 Source: C. Kirst, M. Timme and D. Battaglia, "Dynamic information routing in complex networks",
 Nature Communications 7 (2016), 11061, Supplementary Note 4, eqs. (65)–(67). -/
@@ -41,9 +41,9 @@ noncomputable def vonMisesJointDensity (κ μ x y : ℝ) : ℝ :=
   Real.exp (κ * Real.cos (y - x - μ)) /
     ((2 * Real.pi) ^ 2 * modifiedBesselI 0 κ)
 
-/-- The concentration formula for information sharing,
-`concentrationInformation κ = κ I₁(κ) / I₀(κ) - log I₀(κ)`, where `I₀` and `I₁` are the modified
-Bessel functions of the first kind of orders `0` and `1`, and `log` is the natural logarithm.
+/-- For a real number $\kappa$, the concentration formula for information sharing is
+$\kappa I_1(\kappa)/I_0(\kappa) - \log I_0(\kappa)$, where $I_0$ and $I_1$ are the modified Bessel
+functions of the first kind of orders $0$ and $1$, and $\log$ is the natural logarithm.
 
 Source: C. Kirst, M. Timme and D. Battaglia, "Dynamic information routing in complex networks",
 Nature Communications 7 (2016), 11061, Equation (4). -/
