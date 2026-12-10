@@ -439,57 +439,43 @@ theorem IsNTildeGroup.normal_of_isCoatom {G : Type} [Group G] (hG : IsNTildeGrou
     exact h.2.ne (hM.2 B h.1))
   exact (normalizer_eq_top_iff).1 (top_unique ((normal_subgroupOf_iff_le_normalizer le_top).1 hN))
 
+/-- **Intersections of normal descending sequences lie in normal systems.** If `f` is a
+descending sequence of subgroups with `f 0` normal in `G` and `f (i + 1)` normal in `f i` for
+every `i`, then the intersection `⨅ i, f i` is a member of some normal system of `G`. -/
+private theorem IsNormalSystem.exists_iInf_mem {G : Type} [Group G] (f : ℕ → Subgroup G)
+    (hf : Antitone f) (h0 : (f 0).Normal)
+    (hstep : ∀ i, ((f (i + 1)).subgroupOf (f i)).Normal) :
+    ∃ S : Set (Subgroup G), IsNormalSystem S ∧ (⨅ i, f i) ∈ S := by
+  let K : ℕ → Subgroup G
+    | 0 => ⊤
+    | i + 1 => f i
+  have hK : Antitone K := by
+    apply antitone_nat_of_succ_le
+    intro i
+    cases i with
+    | zero => exact le_top
+    | succ i => exact hf (Nat.le_succ i)
+  have hi : (⨅ i, K i) = ⨅ i, f i := (hK.iInf_nat_add 1).symm
+  refine ⟨insert ⊥ (insert (⨅ i, K i) (Set.range K)), .of_antitone K hK rfl (fun i ↦ ?_), ?_⟩
+  · cases i with
+    | zero => exact normal_subgroupOf
+    | succ i => exact hstep i
+  · rw [← hi]
+    exact Or.inr (Or.inl rfl)
+
 private theorem kleinBottle_isNZeroGroup :
     IsNZeroGroup KleinBottle := by
   intro g
   by_cases hg : g.right = 1
-  · let C := zpowers g
-    have hC : C.Normal := by
-      change (zpowers g).Normal
+  · have hC : (zpowers g).Normal := by
       rw [zpowers_eq_translations g hg]
       infer_instance
-    let K : ℕ → Subgroup KleinBottle
-      | 0 => ⊤
-      | _ + 1 => C
-    have hK : Antitone K := by
-      apply antitone_nat_of_succ_le
-      intro i
-      cases i with
-      | zero => exact le_top
-      | succ i => exact le_rfl
-    have hi : (⨅ i, K i) = C := by
-      refine le_antisymm (iInf_le K 1) (le_iInf fun i ↦ ?_)
-      cases i with
-      | zero => exact le_top
-      | succ i => exact le_rfl
-    refine ⟨_, .of_antitone K hK rfl (fun i ↦ ?_), ?_⟩
-    · cases i <;> exact normal_subgroupOf
-    · change C ∈ _
-      rw [← hi]
-      exact Or.inr (Or.inl rfl)
-  · let K : ℕ → Subgroup KleinBottle
-      | 0 => ⊤
-      | i + 1 => cyclicTower g i
-    have hK : Antitone K := by
-      apply antitone_nat_of_succ_le
-      intro i
-      cases i with
-      | zero => exact le_top
-      | succ i => exact cyclicTower_antitone g (Nat.le_succ i)
-    have hi : (⨅ i, K i) = zpowers g := by
-      rw [← iInf_cyclicTower g hg]
-      refine le_antisymm (le_iInf fun i ↦ iInf_le K (i + 1)) (le_iInf fun i ↦ ?_)
-      cases i with
-      | zero => exact le_top
-      | succ i => exact iInf_le _ i
-    refine ⟨_, .of_antitone K hK rfl (fun i ↦ ?_), ?_⟩
-    · cases i with
-      | zero =>
-        let hN := cyclicTower_zero_normal g
-        exact normal_subgroupOf
-      | succ i => exact cyclicTower_step g i
-    · rw [← hi]
-      exact Or.inr (Or.inl rfl)
+    have h := IsNormalSystem.exists_iInf_mem (fun _ ↦ zpowers g) antitone_const hC
+      (fun _ ↦ normal_subgroupOf)
+    rwa [iInf_const] at h
+  · have h := IsNormalSystem.exists_iInf_mem (cyclicTower g) (cyclicTower_antitone g)
+      (cyclicTower_zero_normal g) (cyclicTower_step g)
+    rwa [iInf_cyclicTower g hg] at h
 
 /--
 **Negation of Kourovka 1.38 on `N⁰`-groups being `Ñ`-groups, as a statement.** There is a group in
