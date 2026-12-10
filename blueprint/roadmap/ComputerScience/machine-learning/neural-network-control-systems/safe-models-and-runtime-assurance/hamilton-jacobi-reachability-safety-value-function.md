@@ -25,11 +25,10 @@ $$
 
 ## Expansion
 
-A complete expansion decomposes Hamilton–Jacobi reachability into modular formal leaves:
+A good expansion covers these prerequisites:
 
-1. **Dynamic programming principle for min-over-time differential games.** Prove the Bellman / Isaacs dynamic programming principle for $V(x, t) = \inf_{\gamma_d} \sup_u \min_{s \in [t, T]} \ell(x(s))$.
-2. **Viscosity solution characterization (Mitchell–Bayen–Tomlin 2005, Theorem 2; Fisac et al. 2015, Theorem 1).** Prove that $V$ solves the HJI variational inequality in the Crandall–Lions viscosity sense and establish uniqueness via comparison.
-3. **Least-restrictive switching safety filter (Fisac et al., 2019).** Under existence and differentiability of $V_\infty$ on the switching layer $\{0 \le V_\infty \le \epsilon\}$, show that switching to $u^*$ whenever $V_\infty(x) \le \epsilon$ maintains invariance of $\{V_\infty \ge 0\}$ while leaving $\pi_\theta$ unconstrained in $\{V_\infty > \epsilon\}$.
+1. Nonanticipative strategies and the value of a minimum-payoff differential game.
+2. Viscosity solutions of Hamilton–Jacobi–Isaacs variational inequalities.
 
 ## Depends on
 
