@@ -131,9 +131,6 @@ def github_6650(head: str | None = None) -> tuple[dict, dict]:
     responses = {
         f"/repos/{REPO}/pulls/6650": swap(fixture["pulls/6650"]),
         f"/repos/{REPO}/pulls/6650/reviews": swap(fixture["reviews"]),
-        # Its commits, as /pulls/6650/commits lists them: made up, one commit by its author.
-        f"/repos/{REPO}/pulls/6650/commits": [{"sha": head, "author": {"login": "author"},
-                                               "committer": {"login": "author"}}],
         f"/repos/{REPO}/commits/{head}/check-runs": swap(fixture["check_runs"]),
         f"/repos/{REPO}/rules/branches/main": fixture["rules"],
         f"/repos/{REPO}/actions/runs/{fixture['run_id']}": swap(fixture["run"]),
@@ -823,25 +820,13 @@ class GitHubReadTests(unittest.TestCase):
         self.head = self.fixture["pulls/6650"]["head"]["sha"]
         self.runs = self.fixture["check_runs"]["check_runs"]
 
-    def test_commit_writers(self):
-        commits = [{"sha": "a" * 40, "author": {"login": "Alice"}, "committer": {"login": "web-flow"}},
-                   {"sha": "b" * 40, "author": None, "committer": {"login": "bob"}},
-                   {"sha": "c" * 40, "author": {"login": "bob"}, "committer": None}]
-        self.assertEqual(preflight.commit_writers(commits), {"writers": ["Alice", "bob", "web-flow"],
-                                                             "unattributed": ["b" * 40, "c" * 40],
-                                                             "listed_in_part": False})
-        many = [{"sha": f"{n:040x}", "author": {"login": "a"}, "committer": {"login": "a"}}
-                for n in range(preflight.LISTED_COMMITS)]
-        self.assertTrue(preflight.commit_writers(many)["listed_in_part"])  # GitHub lists no more: maybe not all
-        self.assertFalse(preflight.commit_writers(many[1:])["listed_in_part"])
-
     def test_change_requests_and_approvals(self):
         head = self.head
         # #6650's only review is github-actions[bot]'s approval, which counts for nothing.
         self.assertEqual(preflight.summarize_reviews(self.fixture["reviews"], head, "author"),
-                         {"change_requests": [], "approvals": [], "set_aside": []})
+                         {"change_requests": [], "approvals": []})
         human = {"id": 3, "user": {"login": "someone"}, "state": "CHANGES_REQUESTED", "commit_id": "abc",
-                 "submitted_at": "2026-11-23T15:00:00Z", "body": "please fix", "author_association": "MEMBER"}
+                 "submitted_at": "2026-11-23T15:00:00Z", "body": "please fix"}
         commented = dict(human, id=4, state="COMMENTED", submitted_at="2026-11-23T18:00:00Z", body="a note")
         summary = preflight.summarize_reviews([human, commented], head)  # a comment does not replace it
         self.assertEqual([(r["login"], r["state"], r["commit"]) for r in summary["change_requests"]],
@@ -855,17 +840,6 @@ class GitHubReadTests(unittest.TestCase):
         older = dict(approval, commit_id="0" * 40)  # of an older head only
         self.assertEqual(preflight.summarize_reviews([older], head, "author")["approvals"], [])
         self.assertEqual(preflight.summarize_reviews([approval], head, "Someone")["approvals"], [])  # by its author
-        # Only an owner, member or collaborator who wrote none of its commits counts; the others are set aside, saying
-        # why.
-        for association in ("CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "NONE", None):
-            summary = preflight.summarize_reviews([dict(approval, author_association=association)], head, "author")
-            self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]]),
-                             ([], [f"someone is not an owner, member or collaborator ({association or 'not said'})"]))
-        summary = preflight.summarize_reviews([approval], head, "author", ["Someone", "other"])
-        self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]]),
-                         ([], ["someone wrote one of its commits"]))
-        self.assertEqual([a["id"] for a in preflight.summarize_reviews([approval], head, "author",
-                                                                        ["other"])["approvals"]], [6])
         then = dict(human, id=7, submitted_at="2026-11-23T17:00:00Z")  # its reviewer then asks for changes
         self.assertEqual(preflight.summarize_reviews([approval, then], head, "author")["approvals"], [])
         bot = dict(self.fixture["reviews"][0], commit_id=head, submitted_at="2026-11-23T17:00:00Z")
@@ -895,20 +869,24 @@ class GitHubReadTests(unittest.TestCase):
         self.assertEqual({c["conclusion"] for c in summary["required"]}, {"success"})
         self.assertEqual(summary["advisory_failed"], [])
 
-    def test_a_failed_advisory_check_warns_whatever_its_name(self):
-        """No check name is set aside: failed runs named codex or codex-verdict, as Codex review's were before it was
-        retired (#6650's head carries some), warn as any failed advisory check does. A check that main's rules require
-        is read as required, whatever its name."""
+    def test_retired_check_runs_are_ignored(self):
+        """Heads pushed before Codex review was retired carry its check runs (#6650's do): failed or not, they
+        neither block nor warn. A check that main's rules require is read as required, whatever its name."""
         required = preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": self.fixture["rules"]}),
                                           "main")
         runs = copy.deepcopy(self.runs)
-        named = [r for r in runs if r["name"] in ("codex", "codex-verdict")]
-        self.assertEqual({r["name"] for r in named}, {"codex", "codex-verdict"})
-        for run, conclusion in zip(named, itertools.cycle(("failure", "timed_out"))):
+        retired = [r for r in runs if r["name"] in preflight.RETIRED_CHECKS]
+        self.assertEqual({r["name"] for r in retired}, {"codex", "codex-verdict"})
+        for run, conclusion in zip(retired, itertools.cycle(("failure", "timed_out"))):
             run.update(status="completed", conclusion=conclusion)
+        graph = next(r for r in runs if r["name"] == "graph sync")
         summary = preflight.summarize_checks(runs, required)
-        self.assertEqual(summary["advisory_failed"], ["codex", "codex-verdict"])
+        self.assertEqual(summary["advisory_failed"], [])
         self.assertEqual([c["name"] for c in summary["required"]], list(REQUIRED))
+        result = preflight.evaluate(ready_facts(checks=summary), NOW)
+        self.assertEqual((result["verdict"], result["warnings"]), ("READY", []))
+        graph.update(conclusion="failure")  # another advisory check still warns
+        self.assertEqual(preflight.summarize_checks(runs, required)["advisory_failed"], ["graph sync"])
         summary = preflight.summarize_checks(runs, required + [{"context": "codex", "integration_id": 15368}])
         self.assertEqual(summary["required"][-1]["conclusion"], "failure")
 
@@ -3538,8 +3516,7 @@ class GitTests(unittest.TestCase):
         self.assertIn("NOT READY (only state, conflicts, duplicates)", preflight.render(result))
         self.assertIn("Foo.dup", next(c for c in result["checks"] if c["name"] == "duplicates")["items"][0])
         gh, facts = run({"reviews"})  # its reviews and nothing else: no check runs, no clone
-        self.assertEqual((gh.calls, gh.queries), ([f"/repos/{REPO}/pulls/6650/reviews",
-                                                   f"/repos/{REPO}/pulls/6650/commits"], ["queue"]))
+        self.assertEqual((gh.calls, gh.queries), ([f"/repos/{REPO}/pulls/6650/reviews"], ["queue"]))
         result = preflight.evaluate(facts, NOW)
         self.assertEqual(([c["name"] for c in result["checks"]], result["verdict"]),
                          (["state", "reviews"], "NOT READY"))
@@ -3567,7 +3544,7 @@ class GitTests(unittest.TestCase):
         pull.update(mergeable=True, mergeable_state="clean", user={"login": "author"})
         pull["head"]["repo"] = {"full_name": REPO}
         approval = {"id": 1, "user": {"login": "reviewer"}, "state": "APPROVED", "commit_id": self.head,
-                    "submitted_at": "2026-11-23T17:00:00Z", "body": "Looks good.", "author_association": "MEMBER"}
+                    "submitted_at": "2026-11-23T17:00:00Z", "body": "Looks good."}
         responses[f"/repos/{REPO}/pulls/6650/reviews"].append(approval)  # #6650 itself has only a [bot]'s
         fixture = load("github_6650.json")
         logs[fixture["job_id"]] = logs[fixture["job_id"]].replace("5c77d5224cebd12e0808329f65611358b2a85d9a",
@@ -3576,6 +3553,9 @@ class GitTests(unittest.TestCase):
                                                       main=self.remote.main))
         git(self.remote.path, "update-ref", "refs/pull/6650/head", self.head)  # the fake pull request's head
         gh.responses[f"/repos/{REPO}/activity?ref=refs/heads/main&time_period=day"] = []  # a quiet day on main
+        for check in gh.responses[f"/repos/{REPO}/commits/{self.head}/check-runs"]["check_runs"]:
+            if check["name"] in preflight.RETIRED_CHECKS:
+                check.update(status="completed", conclusion="failure")  # see RETIRED_CHECKS
         read_at = []
         real = preflight.workflow_jobs
         with mock.patch.object(preflight, "workflow_jobs", side_effect=lambda g, c: read_at.append(c) or real(g, c)):
@@ -3584,13 +3564,13 @@ class GitTests(unittest.TestCase):
         self.assertEqual(facts["author"], "author")
         self.assertEqual(facts["reviews"], {"change_requests": [], "approvals": [
             {"id": 1, "state": "APPROVED", "commit": self.head, "submitted_at": "2026-11-23T17:00:00Z",
-             "login": "reviewer", "association": "MEMBER"}], "set_aside": [], "writers": ["author"],
-            "unattributed": [], "listed_in_part": False})
+             "login": "reviewer"}]})
         result = preflight.evaluate(facts, NOW)
         failed = {c["name"]: c for c in result["checks"] if not c["ok"]}
         self.assertEqual(result["verdict"], "NOT READY")
         self.assertEqual(set(failed), {"freshness", "conflicts", "duplicates"})
         self.assertEqual([c["name"] for c in result["checks"]][:3], ["state", "reviews", "required checks"])
+        self.assertNotIn("codex", json.dumps(result).lower())  # its retired check runs, failed here, leave no trace
         self.assertIn("#2, queued at position 2, changes lean-toolchain", failed["freshness"]["items"][0])
         self.assertTrue(failed["freshness"]["next"].startswith("wait for #2 to land"))
         self.assertIn("wait for #3 to land", failed["conflicts"]["next"])
@@ -3756,33 +3736,19 @@ class EvaluateTests(unittest.TestCase):
         self.assertEqual([c["name"] for c in result["checks"]][:3], ["state", "reviews", "required checks"])
         passed = next(c for c in result["checks"] if c["name"] == "reviews")
         self.assertTrue(passed["ok"])
-        self.assertIn("reviewer approved 1111111111, and no reviewer's latest review requests changes; each is an "
-                      "owner, member or collaborator and wrote none of its commits", passed["detail"])
+        self.assertIn("reviewer approved 1111111111, and no reviewer's latest review requests changes",
+                      passed["detail"])
         self.assertIn("docs/infra/merging.md, Who may approve", passed["detail"])  # eligibility: the queuer's to check
         facts = ready_facts()
         facts["reviews"]["approvals"] = []  # no approval: NOT READY, and --enqueue refuses it
         failed = self.failed(facts)["reviews"]
-        self.assertEqual(failed["detail"], "no approval of the exact head by an owner, member or collaborator, other "
-                                           "than its author and the writers of its commits")
+        self.assertEqual(failed["detail"], "no approval of the exact head by a reviewer other than its author")
         self.assertIn("docs/infra/merging.md, Who may approve", failed["hand_check"])
         result = preflight.evaluate(facts, NOW)
         self.assertEqual(result["verdict"], "NOT READY")
         self.assertTrue(result["next"].startswith("only hand checks remain"))
         self.assertIn("counts no [bot] login's approval", result["next"])
         self.assertEqual(preflight.enqueue(enqueue_github(), result)["ok"], False)
-        facts = ready_facts()  # the approvals set aside say why
-        facts["reviews"].update(approvals=[], set_aside=[{"login": "x", "why": "x wrote one of its commits"}])
-        self.assertTrue(self.failed(facts)["reviews"]["detail"].endswith("writers of its commits; x wrote one of its "
-                                                                         "commits"))
-        for unknown in ({"unattributed": ["5" * 40]}, {"listed_in_part": True}):  # who wrote a commit, unknown
-            facts = ready_facts()
-            facts["reviews"].update(unknown)
-            failed = self.failed(facts)["reviews"]
-            self.assertIn("reviewer approved 1111111111, but preflight cannot tell who wrote "
-                          + ("5555555555" if "unattributed" in unknown
-                             else "the commits after the first 250, which GitHub does not list"), failed["detail"])
-            self.assertIn("that reviewer, who approved 1111111111, wrote none of", failed["hand_check"])
-            self.assertTrue(preflight.evaluate(facts, NOW)["next"].startswith("only hand checks remain"))
         facts = ready_facts()
         facts["reviews"]["change_requests"] = [{"login": "someone", "commit": "8" * 40}]
         failed = self.failed(facts)["reviews"]
@@ -3920,7 +3886,7 @@ class EvaluateTests(unittest.TestCase):
 
 
 APPROVAL = {"id": 9, "user": {"login": "reviewer"}, "state": "APPROVED", "commit_id": "1" * 40,
-            "submitted_at": "2026-11-23T17:00:00Z", "body": "Looks good.", "author_association": "MEMBER"}
+            "submitted_at": "2026-11-23T17:00:00Z", "body": "Looks good."}
 
 
 def enqueue_github(queue: dict | None = None, reviews: list | None = None) -> FakeGitHub:
