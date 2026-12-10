@@ -21,10 +21,6 @@ moves an unresolved state $S$ to each state $S'$ with probability the sum of the
 $S$ that lead to $S'$, divided by the sum of the rates of all permitted fixations of $S$, and keeps every resolved state
 where it is.
 
-## Depends on
-
-- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
-
 ## Remarks
 
 The model is Force, Lynch, Pickett, Amores, Yan and Postlethwait's for the qualitative subfunctionalization of a
@@ -82,6 +78,10 @@ The following are derived here, not stated in the sources.
   nonfunctionalized outcomes into one state.
 - A continuous-time chain that leaves each unresolved state at the permitted fixations' rates has this chain as its
   jump chain, so its probabilities of the two resolutions are the same.
+
+Statement prerequisites:
+
+- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
 
 ## Sources
 

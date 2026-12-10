@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SameSpectrumIncomparableGroupsKourovka16Problem106Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "445400653454c84c8ccf6a81db52f26ec3b54c288eb1524809db6a832a5dad21", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: Comment-only: removes or marks unproved bounded-order equivalence remarks. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_commit": "cfb30f9d489a58290923c9b0bcdf91933b6cf870", "upstream_sha256": "97a8ee6b5d08a4232a205abf378ee1bf3f28591f030c5827a9ad05943b365cd4"}
+  ]
+}

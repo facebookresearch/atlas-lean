@@ -17,3 +17,7 @@
 - [Dyadic zero count and local counts for primitive Dirichlet L-functions](primitive-dirichlet-dyadic-zero-count.md)
 - [Weil explicit formula for a primitive Dirichlet character](weil-explicit-formula-for-primitive-characters.md)
 - [Normalized Dirichlet window trace and Frobenius estimates](dirichlet-window-gram-moment-bounds.md)
+- [Zeros of a primitive Dirichlet `L`-function with `re s ≤ 0`](mem-image-int-cast-of-lfunction-eq-zero.md)
+- [Zeros of a primitive Dirichlet `L`-function have real part less than one](re-lt-one-of-lfunction-eq-zero.md)
+- [Zeros of a primitive Dirichlet `L`-function off the integer set above lie in the strip `0 < re s < 1`](re-pos-and-re-lt-one-of-lfunction-eq-zer.md)
+- [The Generalized Riemann Hypothesis from its critical-strip form](generalized-riemann-hypothesis-of-strip.md)

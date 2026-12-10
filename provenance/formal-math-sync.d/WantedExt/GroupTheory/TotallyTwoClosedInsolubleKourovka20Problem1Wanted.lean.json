@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TotallyTwoClosedInsolubleKourovka20Problem1Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a5ed6689d57f83e1a5192780c7186ec9c3122fa733a86056853aab83100f761d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "92c69231cb2043f9d1f99e88a30aa6e825b9fe7e7b350021ca93841fdf437161"}
+  ]
+}

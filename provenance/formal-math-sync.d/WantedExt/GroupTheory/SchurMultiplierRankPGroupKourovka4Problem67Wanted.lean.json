@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SchurMultiplierRankPGroupKourovka4Problem67Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "681ca22f0a29322a5c23caa82a80e2f065c11cb9d84fba35b83954be3e71b876", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8f234ecb6 (Address Codex review: Kourovka 4.67 bound uniform in the prime). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0489d36bed7252731819420a9914640152c744ae4297c8b6875f9111fa7cc1e0"}
+  ]
+}

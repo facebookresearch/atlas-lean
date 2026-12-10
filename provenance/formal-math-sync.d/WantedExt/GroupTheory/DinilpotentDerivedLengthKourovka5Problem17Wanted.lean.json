@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/DinilpotentDerivedLengthKourovka5Problem17Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "678cca2aa22af8d6548f2fa14287f9dd8240033ee04be137df3f46f09838c172", "rationale": "ATLAS-side edit not in formal-math: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b53f4b5fc0d225824abf065d844f38777bd99d4efdd76ffc0094716411cdf26f"}
+  ]
+}

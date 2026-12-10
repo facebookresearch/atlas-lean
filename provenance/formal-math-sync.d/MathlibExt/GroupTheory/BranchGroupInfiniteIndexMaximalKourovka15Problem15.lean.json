@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/BranchGroupInfiniteIndexMaximalKourovka15Problem15.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c1f18d5e2cbe93b7eb857963aa244a8cc687fab9da38c0d109140877e442397d", "rationale": "Moved from WantedExt/GroupTheory/BranchGroupInfiniteIndexMaximalKourovka15Problem15Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/BranchGroupInfiniteIndexMaximalKourovka15Problem15Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

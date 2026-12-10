@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/EdgesInTriangles.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bfe67bc7ba898c45fa9cf66f2f407d2ff675e88d155a46dafd7022b4f3212366", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Move the declarations from WantedExt/Combinatorics/ErdosProblem905Wanted.lean when proving the theorem, preserving their names and statements. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}

@@ -6,7 +6,9 @@ Let $C\colon\{0,1\}^n\to\{0,1\}^{2n}$, let $T\ge 4n$ and let $k$ be least with $
 
 Walk from the root to $(i,j)$ along the binary expansion of $j$, applying $C$ once per level and keeping the left or right half; the tree has height $O(\log T)$. Hard-wiring $x$ and $C$ turns this walk into a small circuit for the leaf string.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../complexity-classes/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
 

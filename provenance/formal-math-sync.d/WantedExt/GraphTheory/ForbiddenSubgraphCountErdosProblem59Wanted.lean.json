@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/ForbiddenSubgraphCountErdosProblem59Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e7d2aa71ab5fcd0593b19914f1f146c4db58b262d624104aaa25d59c3b6ba524", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "758d7e3651a953c5dcd72faae29b6a71f3da6e752da3bd33502d27340e24dbb1"}
+  ]
+}

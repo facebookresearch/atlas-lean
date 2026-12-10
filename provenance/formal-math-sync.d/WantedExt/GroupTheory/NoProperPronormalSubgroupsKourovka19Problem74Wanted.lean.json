@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NoProperPronormalSubgroupsKourovka19Problem74Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8a3d9e1851c8038325c002d6301068e9b6c12d93f75628d4eefce7ebefed8fb2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "74b9b07753f8fbbbe0cbc498b6b15bb5c6288ab9276b5f2baf22406c2a7f0cfa"}
+  ]
+}

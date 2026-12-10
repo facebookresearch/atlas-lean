@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/TransientHyperbolicGraphTransientSubtreeAMR99Problem0008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1b1c046ac00fd5ca47c2d4e96f2434b2cfd6265d144609ddd20b29cf305bfcec", "rationale": "ATLAS-side docstring edit not in formal-math (#9876): the docstrings state the normalisation and counting conventions of their definitions (Set.ncard and Nat.card give 0 on infinite sets; ENNReal inverts 0 to infinity). No statement changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Restate the docstring of transientHyperbolicHasTransientSubtree as the guard-approved bounded-degree version of Benjamini's question, citing Carmesin, Federici and Georgakopoulos (2017), §1, p. 1 (route-(b) docstrings, Graph guard GO). No statement changes.", "upstream_sha256": "61d15a203871255f2acca306551fb3432a37e4bbdd9b243672758c4580d05df3"}
+  ]
+}

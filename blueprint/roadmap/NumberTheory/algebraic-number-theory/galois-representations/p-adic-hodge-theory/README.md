@@ -51,6 +51,7 @@ convention on each page that uses them. The main source is Fontaine–Ouyang's b
 - [Prismatic F-crystals and lattices in crystalline representations](prismatic-f-crystals-and-crystalline-lattices.md)
 - [Structure of the rings of periods](period-rings/README.md)
 - [(φ, Γ)-modules and p-adic differential equations](phi-gamma-modules-and-p-adic-differential-equations.md)
+- [Steps of Fontaine's equivalence for étale (φ, Γ)-modules](phi-gamma-modules-proof/README.md)
 - [Prod](prod-3.md)
 - [Prod φ apply](prod-apply.md)
 - [Prod N apply](prod-n-apply.md)
@@ -325,3 +326,5 @@ convention on each page that uses them. The main source is Fontaine–Ouyang's b
 - [First clause of Fontaine–Ouyang (2022 version), Corollary 1.87, for a filtration](pow-mul-upper-break-ker-le.md)
 - [Second clause of Fontaine–Ouyang (2022 version), Corollary 1.87, for a filtration](upper-break-bot-eq-upper-break-ker-add.md)
 - [The largest upper break of a finite abelian `p`-extension](upper-break-upper-ramification-group.md)
+- [An element of trace one with bounded denominator](exists-trace-eq-one-mem-zpow-of-le-map-t.md)
+- [An element of trace one with denominator bounded by the different](exists-trace-eq-one-mem-zpow.md)

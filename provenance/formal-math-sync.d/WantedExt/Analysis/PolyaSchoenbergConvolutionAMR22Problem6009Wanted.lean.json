@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/PolyaSchoenbergConvolutionAMR22Problem6009Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d15590291abc52f7cd7617d5530f8df0ec7ac94a3a4362968821476220ac0176", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/Analysis/UnivalentClassSShared.lean from MathlibExt/Analysis/UnivalentClassSSharedDefs.lean. Also: the docstring of the stated proposition has a status-free bold lead, the statement as the declaration states it, the sources quoted verbatim under \"Source claims:\", and a plain Source line.", "upstream_sha256": "4a749a7c30a237fbffee1dccfc60b8c25b3f32bfea3befc80aecb9d643ec533b"}
+  ]
+}

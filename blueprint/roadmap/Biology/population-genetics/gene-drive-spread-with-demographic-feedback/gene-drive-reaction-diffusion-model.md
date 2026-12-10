@@ -6,21 +6,19 @@ $$\partial_t n_D - \Delta n_D = n_D \Bigl[(1 - s)\Bigl(1 + \frac{n_O}{n_D + n_O}
 
 $$\partial_t n_O - \Delta n_O = n_O \Bigl[\frac{n_O}{n_D + n_O}\bigl(r(1 - n_D - n_O) + 1\bigr) - 1\Bigr].$$
 
-In the drive frequency $p = n_D / n$ and total density $n$ it reads
+Wherever $n = n_D + n_O > 0$, the drive frequency $p = n_D / n$ lies in $[0, 1]$, and in $p$ and $n$ the system reads
 
 $$\partial_t p - \Delta p - 2 \nabla \log n \cdot \nabla p = \bigl(r(1 - n) + 1\bigr)\, s\, p (1 - p) \Bigl(p - \frac{2s - 1}{s}\Bigr),$$
 
 $$\partial_t n - \Delta n = n \Bigl[\bigl(1 - s + s(1 - p)^2\bigr)\bigl(r(1 - n) + 1\bigr) - 1\Bigr].$$
 
-At $p = 1$ the population declines to $\max\{0, 1 - s / (r(1 - s))\}$, so the drive eradicates the population when $r < s / (1 - s)$; the frequency dynamics are bistable with threshold $(2s - 1)/s$ when $s > 1/2$.
+In a spatially homogeneous setting, at $p = 1$ the population density converges to $\max\{0, 1 - s / (r(1 - s))\}$ from every positive initial density (for every solution continuous on $[0, \infty)$), so the drive eradicates the population when $r < s / (1 - s)$.
 
-## Depends on
+The selection term per unit birth rate satisfies $p(1 - p)\bigl((1 - s)(2 - p) - (1 - p)\bigr) = s\, p (1 - p) \bigl(p - \frac{2s - 1}{s}\bigr)$ for every $p$. For $s > 1/2$, frequency selection is bistable with threshold $\frac{2s - 1}{s} \in (0, 1)$: at every density $n$ with $r(1 - n) + 1 > 0$, the reaction term $\bigl(r(1 - n) + 1\bigr) s\, p (1 - p) \bigl(p - \frac{2s - 1}{s}\bigr)$ vanishes on $[0, 1]$ exactly at $0$, at the threshold and at $1$, is negative between $0$ and the threshold and positive between the threshold and $1$, and has negative slope at $0$ and at $1$ and positive slope at the threshold.
 
-None; this page states the reaction-diffusion model directly.
+## Remarks
 
-## Expansion
-
-The source introduces the frequency form with: "Defining $n(t, x) = n_D(t, x) + n_O(t, x)$ the total population density and $p(t, x) = \frac{n_D(t, x)}{n(t, x)}$ the proportion of allele $D$, we find that the equivalent system satisfied by $(p, n)$ is" its System (3), with general birth and death rates (Section 1.3); its Section 1.6 takes "$D(n) = 1$, $B(n) = r(1 - n) + 1$". The density feedback multiplies the selection term by the wild-type birth rate $r(1 - n) + 1$, as in the source's System (10), whose frequency equation has the right-hand side $(r(1-n)+1)sp(1-p)\left(p - \frac{2s-1}{s}\right)$.
+**The source's version.** L. Girardin and F. Débarre, arXiv:2101.11255v2, Section 1.3, "Derivation of the reaction–diffusion system": "Defining $n(t,x)=n_{D}(t,x)+n_{O}(t,x)$ the total population density and $p(t,x)=\frac{n_{D}(t,x)}{n(t,x)}$ the proportion of allele $D$," and "we find that the equivalent system satisfied by $(p,n)$ is:", followed by its System (3) for general birth and death rates; Section 1.4, "Carrying capacity and gene drive typology": "In a spatially homogeneous setting, a population goes extinct if, and only if, its carrying capacity is zero."; Section 1.6, "Main results": "namely a constant death rate with logistic wild-type growth: $D(n)=1$, $B(n)=r(1-n)+1$.", followed by its Systems (9) and (10), and "For these systems, the eradication condition is $r<\frac{s}{1-s}$."
 
 ## Sources
 

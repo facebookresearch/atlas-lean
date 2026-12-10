@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/GuyProblemA7bWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6fb6d4a44791b56c143bcbd64d109b046c2111ff71f13be9806c01d69f981007", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "35a278cf3dd196eb9e321bce33ee3ca379a6bd8496407d3f221fc4b09af78d3a"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MetabelianWeakMinNormalKourovka6Problem12Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eada9bbdc42dd498d11098343437876fa0a2a05ecd98887cfd84e9292acf7bfd", "rationale": "ATLAS-side edit not in formal-math: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e052a845216a9515d922726a249ce765127a3e94dc17216568cecfb52acf6dc7"}
+  ]
+}

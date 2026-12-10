@@ -969,14 +969,14 @@ class RemergeTests(unittest.TestCase):
     def test_a_head_that_changes_what_the_script_runs_is_refused(self) -> None:
         for path, text in (("scripts/check_copyright.py", "\nprint('the head runs')\n"),
                            ("scripts/check_formal_math_sync.py", "\nraise SystemExit(0)\n"),
-                           ("mkdocs.yml", "markdown_extensions:\n  - toc\n"),
+                           ("website/mkdocs.yml", "markdown_extensions:\n  - toc\n"),
                            (".gitattributes", "*.lean filter=lfs diff=lfs merge=lfs -text\n"),
                            ("MathlibExt/.gitattributes", "*.lean filter=lfs\n"),
                            (".lfsconfig", "[lfs]\n\turl = https://lfs.example.invalid/\n"),
                            (".gitmodules", "[submodule \"x\"]\n\tpath = x\n\turl = https://example.invalid/x\n")):
             with self.subTest(path=path):
                 repo = Fixture(self.temp / path.replace("/", "-"))
-                repo.write("mkdocs.yml", "site_name: test\n")
+                repo.write("website/mkdocs.yml", "site_name: test\n")
                 rows = [repo.lean(f"MathlibExt/Algebra/{name}.lean", lean(name)) for name in ("A1", "A2", "A3")]
                 repo.ledger(rows)
                 repo.commit("base")
@@ -1027,7 +1027,8 @@ class RemergeTests(unittest.TestCase):
         if real:
             for script in ("sync_wiki.py", "generate_wiki.py", "card_moves.py", "extract_v2_lean_dependencies.py"):
                 shutil.copy(SCRIPTS / script, repo.root / "scripts" / script)
-            shutil.copy(SCRIPTS.parent / "mkdocs.yml", repo.root / "mkdocs.yml")
+            (repo.root / "website").mkdir(exist_ok=True)
+            shutil.copy(SCRIPTS.parent / "website" / "mkdocs.yml", repo.root / "website" / "mkdocs.yml")
         else:
             repo.write("scripts/sync_wiki.py", FAKE_SYNC)
         repo.ledger([repo.lean("MathlibExt/Algebra/A1.lean", lean("A1"))])

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/LinearAlgebra/TwoSidedPavingQuadraticOWR13674Problem020Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "39d8df89c82c661d1371607a3d358111c265c288d05edcb2014b1ed480b0124a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7b16ee6ce4f3ef669de50d90858341700e2cbb3029b4b6baa734eed859264ff6"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/TriangleFreeMaxCutErdosProblem581Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fd79b6d7ed25e30b783e50663b06591ed9e2ee4728b2fe73be9e7a0828b6315f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1a07ec3f9ecbbbded23bdef3668fc2c4f4037934e580a161babefcef065e2969"}
+  ]
+}

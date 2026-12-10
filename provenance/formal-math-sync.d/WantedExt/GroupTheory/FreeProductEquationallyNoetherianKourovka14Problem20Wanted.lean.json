@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FreeProductEquationallyNoetherianKourovka14Problem20Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c968a1efb92a91965c73f8f51d7f53574523b3859311de4fede671187fac8c08", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f1d961492ced2ebcd07c2b514850eddad9546513a7acb8d0b44c5d0031ebd214"}
+  ]
+}

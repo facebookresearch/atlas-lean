@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GraphTheory/OpenGardenProblem46634Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6461f789c45fc57f01aa8b687deb26576c4e5eec939f10301d75ce3ff93f392f", "rationale": "Move the proved `conjecture_refuted`, and the definition it uses, to MathlibExt/GraphTheory/OpenGardenProblem46634Wanted.lean and re-export them here.", "upstream_sha256": "d3d7312b2d694c798d8ae4daadc493e630a6ac6670850055dcbb467b9b605f10"}
+    {"path": "WantedExt/GraphTheory/OpenGardenProblem46634Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e2969207f4a745ea662893f2a3dbb4e19edfcf407e0c18cff17a96d71826400", "rationale": "Move the proved `conjecture_refuted`, and the definition it uses, to MathlibExt/GraphTheory/OpenGardenProblem46634Wanted.lean and re-export them here. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "d3d7312b2d694c798d8ae4daadc493e630a6ac6670850055dcbb467b9b605f10"}
   ]
 }

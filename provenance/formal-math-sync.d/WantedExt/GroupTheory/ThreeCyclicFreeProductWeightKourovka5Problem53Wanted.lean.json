@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ThreeCyclicFreeProductWeightKourovka5Problem53Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cea07bbbcf0e24749aabbafc948b13678e752b768d441083e6963dfbfcaa0d2e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "054419019d5c1171ea020a03f4ea8e3f80caa184203a457852d6929bd4c25fcb"}
+  ]
+}
