@@ -180,8 +180,7 @@ private noncomputable def admissibleEquivWords (S : Finset (Fin (n - 1))) :
 $s_1 < \cdots < s_k$ entries in a permutation of $n$ letters, with $1\le s_i<n$
 (the indices in $S$ are $s_i-1$). The number $\alpha_n(S)$ of permutations with no descents
 outside those cuts is the multinomial coefficient for the successive block lengths
-$s_1,s_2-s_1,\ldots,n-s_k$. If $S=\varnothing$, the count is $1$, including for the empty
-permutation.
+$s_1,s_2-s_1,\ldots,n-s_k$.
 
 Source: Stanley, *Enumerative Combinatorics*, vol. 1, 2nd ed., Proposition 1.4.1,
 equation (1.35), p. 38. -/
