@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SzeleCyclicNumber.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "81221ee03f0441f639f02f06aab3f891bb70ea42d890934047cb5ba509f5acf3", "rationale": "Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — factor out totient identity for prime divisor of squarefree (quality pass); no statement or docstring changes.", "upstream_sha256": "55ec086f7a5588db51c8621afbbbbc2caccdb51b7ef7185b588b03da1d52c6c9"}
+  ]
+}

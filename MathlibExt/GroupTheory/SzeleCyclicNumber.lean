@@ -33,6 +33,14 @@ private theorem not_isCyclic_semidirect_of_ne {N G : Type*} [Group N] [Group G] 
   simp only [map_one, mul_one, one_mul] at hleft
   exact h hleft.symm
 
+/-- If a prime `s` divides a squarefree natural number `n`, then
+`φ(n) = (s - 1) * φ(n / s)`. -/
+private theorem totient_eq_sub_one_mul_totient_div {n s : ℕ} (hn : Squarefree n)
+    (hs : s.Prime) (hsn : s ∣ n) : n.totient = (s - 1) * (n / s).totient := by
+  have hmul : Squarefree (s * (n / s)) := by rw [Nat.mul_div_cancel' hsn]; exact hn
+  have hsk : ¬ s ∣ n / s := hs.coprime_iff_not_dvd.mp (Nat.coprime_of_squarefree_mul hmul)
+  rw [← Nat.totient_mul_of_prime_of_not_dvd hs hsk, Nat.mul_div_cancel' hsn]
+
 private theorem prime_dvd_sub_one_of_dvd_totient (t m : ℕ) (hm : Squarefree m) (ht : t.Prime)
     (hdiv : t ∣ m.totient) : ∃ s, s.Prime ∧ s ∣ m ∧ t ∣ s - 1 := by
   revert hm hdiv
@@ -53,19 +61,7 @@ private theorem prime_dvd_sub_one_of_dvd_totient (t m : ℕ) (hm : Squarefree m)
       have hSq_sub : Squarefree (m / s) := by
         intro y hy
         exact hm y (dvd_trans hy hsub_dvd)
-      have hsk : s.Coprime (m / s) := by
-        rw [hsprime.coprime_iff_not_dvd]
-        intro hd
-        have hme : s * (m / s) = m := Nat.mul_div_cancel' hsdvd
-        have hmul := mul_dvd_mul_left s hd
-        rw [hme] at hmul
-        exact (Nat.squarefree_iff_prime_squarefree.mp hm) s hsprime hmul
-      have hme : s * (m / s) = m := Nat.mul_div_cancel' hsdvd
-      have hφm : m.totient = (s - 1) * (m / s).totient := by
-        have h2 : (s * (m / s)).totient = (s - 1) * (m / s).totient := by
-          rw [Nat.totient_mul hsk, Nat.totient_prime hsprime]
-        rwa [hme] at h2
-      rw [hφm] at hdiv
+      rw [totient_eq_sub_one_mul_totient_div hm hsprime hsdvd] at hdiv
       rcases (ht.dvd_mul.mp hdiv) with h | h
       · exact ⟨s, hsprime, hsdvd, h⟩
       · obtain ⟨s', hs'prime, hsdvd', hts'⟩ :=
@@ -135,25 +131,14 @@ private theorem exists_nonisCyclic_of_dvd_totient (n p : ℕ) (hn : 0 < n) (hppr
   have hp2 : 2 ≤ p := hpprime.two_le
   have hppos : 0 < p := by omega
   haveI : Fact p.Prime := Fact.mk hpprime
-  have hpm : ¬ p ∣ n / p := by
-    intro hd
-    obtain ⟨t, ht⟩ := hd
-    have hme : n / p * p = n := Nat.div_mul_cancel hpn
-    rw [ht] at hme
-    exact hsq ⟨p, hpprime, t, by rw [← hme]; ring⟩
-  have hcop_pm : p.Coprime (n / p) := (hpprime.coprime_iff_not_dvd).mpr hpm
+  have hSq : Squarefree n :=
+    Nat.squarefree_iff_prime_squarefree.mpr fun r hr hrr => hsq ⟨r, hr, hrr⟩
   have hple : p ≤ n := Nat.le_of_dvd hn hpn
   have hmpos : 0 < n / p := Nat.div_pos hple hppos
   haveI : NeZero (n / p) := ⟨by omega⟩
-  have hn_eq : n = p * (n / p) := (Nat.mul_div_cancel' hpn).symm
-  have hφn : (p * (n / p)).totient = (p - 1) * (n / p).totient := by
-    rw [Nat.totient_mul hcop_pm, Nat.totient_prime hpprime]
-  have hpφ' : p ∣ (p * (n / p)).totient := by
-    rw [← hn_eq]
-    exact hpφ
-  rw [hφn] at hpφ'
+  rw [totient_eq_sub_one_mul_totient_div hSq hpprime hpn] at hpφ
   have hpφm : p ∣ (n / p).totient := by
-    rcases (hpprime.dvd_mul.mp hpφ') with h | h
+    rcases (hpprime.dvd_mul.mp hpφ) with h | h
     · exfalso
       have hle : p ≤ p - 1 := Nat.le_of_dvd (by omega) h
       omega
@@ -279,20 +264,8 @@ theorem szele_cyclic_number_criterion
         obtain ⟨s, hsprime, hsdvd, hts⟩ := prime_dvd_sub_one_of_dvd_totient _ _ hNsq htprime htT
         have hsn : s ∣ n := dvd_trans hsdvd hN
         have htn : t ∣ n := dvd_trans htH hH
-        have hspn : ¬ s ∣ n / s := by
-          intro hd
-          have hme : s * (n / s) = n := Nat.mul_div_cancel' hsn
-          have hmul := mul_dvd_mul_left s hd
-          rw [hme] at hmul
-          exact (Nat.squarefree_iff_prime_squarefree.mp hSq) s hsprime hmul
-        have hcop_sn : s.Coprime (n / s) := (hsprime.coprime_iff_not_dvd).mpr hspn
-        have hn_eq_s : n = s * (n / s) := (Nat.mul_div_cancel' hsn).symm
         have hs1dvd : s - 1 ∣ n.totient := by
-          have hφs : (s * (n / s)).totient = (s - 1) * (n / s).totient := by
-            rw [Nat.totient_mul hcop_sn, Nat.totient_prime hsprime]
-          have hφs' : n.totient = (s - 1) * (n / s).totient := by
-            rwa [← hn_eq_s] at hφs
-          exact ⟨_, hφs'⟩
+          rw [← Nat.totient_prime hsprime]; exact Nat.totient_dvd_of_dvd hsn
         have htφ : t ∣ n.totient := dvd_trans hts hs1dvd
         have htgcd : t ∣ Nat.gcd n n.totient := Nat.dvd_gcd htn htφ
         rw [hgcd] at htgcd
