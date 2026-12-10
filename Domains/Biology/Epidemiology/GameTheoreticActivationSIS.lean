@@ -105,15 +105,16 @@ namespace Domains.Biology.Epidemiology.GameTheoreticActivationSIS
 /-- **Parameters of the activity-driven SIS epidemic under game-theoretic activation.** For a type
 `ι` of degree classes: the parameters `β` and `δ`, read as the infection probability along an edge
 and the recovery probability; the parameter `L`, read as the loss upon infection; and, for each
-class `d`, the degree `deg d` of its nodes and the parameter `m d`, read as the fraction of the
-nodes in class `d`. Any values are allowed.
+class $d$, the degree `deg d` of its nodes and the parameter `m d`, read as the fraction of the
+nodes in class $d$. Any values are allowed.
 
 Source: introduced here, for the parameters of the closed-loop dynamics (4.9) of A. R. Hota, T. Sneh
 and K. Gupta, "Impacts of game-theoretic activation on epidemic spread over dynamical networks",
 SIAM Journal on Control and Optimization 60 (2022), S92–S118, numbering of arXiv:2011.00445v2 (the
-version read), §4.3.2, which are stated there for `β, δ ∈ [0, 1]` (Definition 4.1), a loss `L ∈ ℝ₊`
-upon infection (Section 3), the set `D ⊂ {1, 2, …, d_max}` of the degrees of the nodes, and the
-proportions `m_d` of the nodes of degree `d`, with `∑_d m_d = 1` (Section 2). -/
+version read), §4.3.2, which are stated there for $\beta, \delta \in [0, 1]$ (Definition 4.1), a
+loss $L \in \mathbb{R}_+$ upon infection (Section 3), the set
+$D \subset \{1, 2, \dots, d_{\max}\}$ of the degrees of the nodes, and the proportions $m_d$ of the
+nodes of degree $d$, with $\sum_d m_d = 1$ (Section 2). -/
 structure ActivationParams (ι : Type*) where
   /-- The parameter `β`, read as the infection probability along an edge. -/
   β : ℝ
@@ -140,19 +141,21 @@ def prevalence [Fintype ι] (x : ι → ℝ) : ℝ := ∑ t, P.m t * x t
 noncomputable def threshold (d : ι) : ℝ := 1 / (P.L * P.β * P.deg d)
 
 /-- **The closed-loop DBMF dynamics under game-theoretic activation.** For parameters `P` and
-`x : ι → ℝ`, read as the infected fractions `x_d` of the classes, with prevalence
-`x̄ = ∑_t m_t x_t`, the next state has entries `(1 - δ) x_d + (1 - x_d) β deg_d x̄` if
-`x̄ ≤ 1 / (L β deg_d)` and `(1 - δ) x_d` otherwise, with `x / 0` read as `0`: the susceptible nodes
-of class `d` activate exactly when the prevalence is at most `1 / (L β deg_d)`, and infected nodes
-never activate. The map is defined on all of `ℝ^ι`.
+$x : \iota \to \mathbb{R}$, read as the infected fractions $x_d$ of the classes, with prevalence
+$\bar x = \sum_t m_t x_t$, the next state has entries
+$(1 - \delta) x_d + (1 - x_d) \beta \deg_d \bar x$ if $\bar x \le 1 / (L \beta \deg_d)$ and
+$(1 - \delta) x_d$ otherwise, with $x / 0$ read as $0$: the susceptible nodes of class $d$ activate
+exactly when the prevalence is at most $1 / (L \beta \deg_d)$, and infected nodes never activate.
+The map is defined on all of $\mathbb{R}^\iota$.
 
 Source: introduced here, for the closed-loop dynamics (4.9) of A. R. Hota, T. Sneh and K. Gupta,
 "Impacts of game-theoretic activation on epidemic spread over dynamical networks", SIAM Journal on
 Control and Optimization 60 (2022), S92–S118, numbering of arXiv:2011.00445v2 (the version read),
-§4.3.2, which is stated there for the infected proportions `x_d(k)` of the nodes of each degree
-`d ∈ D`, `β, δ ∈ [0, 1]` and `L ∈ ℝ₊`, as the dynamics the source adopts in place of the limit (4.8)
-of its quantal response dynamics (4.6) as `λ → ∞`, with an activation cost `c > 1` of the infected
-nodes; that limit activates with probability `1/2` when `x̄(k) = 1 / (L β d)`. -/
+§4.3.2, which is stated there for the infected proportions $x_d(k)$ of the nodes of each degree
+$d \in D$, $\beta, \delta \in [0, 1]$ and $L \in \mathbb{R}_+$, as the dynamics the source adopts in
+place of the limit (4.8) of its quantal response dynamics (4.6) as $\lambda \to \infty$, with an
+activation cost $c > 1$ of the infected nodes; that limit activates with probability $1/2$ when
+$\bar x(k) = 1 / (L \beta d)$. -/
 noncomputable def closedLoopMap [Fintype ι] (x : ι → ℝ) : ι → ℝ := fun d =>
   (1 - P.δ) * x d +
     if P.prevalence x ≤ P.threshold d then (1 - x d) * (P.β * P.deg d * P.prevalence x) else 0
@@ -161,29 +164,31 @@ section DecidableEq
 
 variable [DecidableEq ι]
 
-/-- **The always-active DBMF dynamics on a set of classes.** For parameters `P`, a finite set `S`
-of classes and `x : ι → ℝ`, the next state has entries
-`(1 - δ) x_d + (1 - x_d) β deg_d ∑_{t ∈ S} m_t x_t` for `d ∈ S` and `(1 - δ) x_d` for `d ∉ S`:
-the susceptible nodes of the classes in `S` always activate, those of the other classes never do,
-and infected nodes never activate.
+/-- **The always-active DBMF dynamics on a set of classes.** For parameters `P`, a finite set $S$
+of classes and $x : \iota \to \mathbb{R}$, the next state has entries
+$(1 - \delta) x_d + (1 - x_d) \beta \deg_d \sum_{t \in S} m_t x_t$ for $d \in S$ and
+$(1 - \delta) x_d$ for $d \notin S$: the susceptible nodes of the classes in $S$ always activate,
+those of the other classes never do, and infected nodes never activate.
 
 Source: introduced here, for the dynamics (4.10) of Hota, Sneh and Gupta (2022), SIAM Journal
 on Control and Optimization 60, S92–S118, numbering of arXiv:2011.00445v2 (the version read),
-§4.3.2, which is stated there on the infected proportions `x_d(k)` of the degrees `d ∈ D'` of a
-set `D' ⊆ D` alone, `x_d(k + 1) = (1 - δ) x_d(k) + (1 - x_d(k)) β d ∑_{t ∈ D'} m_t x_t(k)`. -/
+§4.3.2, which is stated there on the infected proportions $x_d(k)$ of the degrees $d \in D'$
+of a set $D' \subseteq D$ alone,
+$x_d(k + 1) = (1 - \delta) x_d(k) + (1 - x_d(k)) \beta d \sum_{t \in D'} m_t x_t(k)$. -/
 noncomputable def alwaysActiveMap (S : Finset ι) (x : ι → ℝ) : ι → ℝ := fun d =>
   (1 - P.δ) * x d + if d ∈ S then (1 - x d) * (P.β * P.deg d * ∑ t ∈ S, P.m t * x t) else 0
 
 /-- **Endemic prevalence of the always-active dynamics on a set of classes.** For parameters `P` and
-a finite set `S` of classes, the largest prevalence `∑_{t ∈ S} m_t x_t` of an equilibrium `x` in the
-box `[0, 1]^ι` of the always-active dynamics on `S` (`alwaysActiveMap`).
+a finite set $S$ of classes, the largest prevalence $\sum_{t \in S} m_t x_t$ of an equilibrium $x$
+in the box $[0, 1]^\iota$ of the always-active dynamics on $S$ (`alwaysActiveMap`).
 
-Source: introduced here, for the prevalence `x̄**(D_j)` of Hota, Sneh and Gupta (2022), SIAM Journal
-on Control and Optimization 60, S92–S118, numbering of arXiv:2011.00445v2 (the version read),
-equation (4.11), which is stated there for the sets `D_j = {d_1, …, d_j}` of the `j` smallest
-degrees, as `0` if `δ ≥ β ∑_{d ∈ D_j} m_d d` and as the prevalence
-`x̄*(D_j) = ∑_{d ∈ D_j} m_d x*_d(D_j)` of the endemic equilibrium `x*(D_j)` of (4.10) otherwise, for
-`δ, β ∈ (0, 1]` (Proposition 4.7). -/
+Source: introduced here, for the prevalence $\bar x^{**}(D_j)$ of Hota, Sneh and Gupta (2022), SIAM
+Journal on Control and Optimization 60, S92–S118, numbering of arXiv:2011.00445v2 (the version
+read), equation (4.11), which is stated there for the sets $D_j = \{d_1, \dots, d_j\}$ of the $j$
+smallest degrees, as $0$ if $\delta \ge \beta \sum_{d \in D_j} m_d d$ and as the prevalence
+$\bar x^*(D_j) = \sum_{d \in D_j} m_d x^*_d(D_j)$ of the endemic equilibrium $x^*(D_j)$ of (4.10)
+otherwise, for $\delta, \beta \in (0, 1]$ and $\beta d \sum_{t \in D_j} m_t \le 1$ for $d \in D_j$
+(Proposition 4.7). -/
 noncomputable def endemicPrevalence (S : Finset ι) : ℝ :=
   sSup ((fun x => ∑ t ∈ S, P.m t * x t) '' {x | x ∈ Icc (0 : ι → ℝ) 1 ∧ P.alwaysActiveMap S x = x})
 
@@ -576,7 +581,8 @@ other than `0`. Every such equilibrium `x*` has `0 < x*_d < 1` for `d ∈ S` and
 
 Source: Hota, Sneh and Gupta (2022), SIAM Journal on Control and Optimization 60, S92–S118,
 numbering of arXiv:2011.00445v2 (the version read), Proposition 4.7, for the dynamics (4.10) on the
-classes of `D'` alone, with `δ, β ∈ (0, 1]` and `β d ∑_{t ∈ D'} m_t ≤ 1` for `d ∈ D'`. -/
+classes of `D'` alone, with `δ, β ∈ (0, 1]` and `β d ∑_{t ∈ D'} m_t ≤ 1` for `d ∈ D'`, which states
+`x*_t(D') > 0`; the bound `x*_d < 1` is derived here. -/
 theorem alwaysActive_equilibria (hδ : 0 < P.δ) (hβ : 0 < P.β) (hdeg : ∀ d, 0 < P.deg d)
     (hm : ∀ d, 0 < P.m d) (S : Finset ι) :
     (P.β * ∑ t ∈ S, P.m t * P.deg t ≤ P.δ →
