@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/PrimitiveSetErdosSumErdosProblem164Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62ac64b95b9b211e5a2c725b39fa40a946c03251757f82f69fa876c5039c4fc2", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2f0a26bac04b9863a402d7774b515c7cbf0d1888e077776e27b38e11645a0049"}
-  ]
-}

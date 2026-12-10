@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ConsecutiveLcmCountErdosProblem440Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5ff95f4e461ed50ddd408159e6b36b4a1660f016ef5b41f5283db86034a20958", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "62dc8270ccc8ad188f2b0c4ec2de10b643b4f970d33398a6d315265c026f7855"}
-  ]
-}

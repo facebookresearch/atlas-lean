@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AllLineActionsGloballyContractingAMR120Problem0004Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "84fe02f2f159934b4cb45e46bc096928d3350d4eff88da03e3bde38b4e04edad", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "429b596d6755bbcf8f01b008e4ea427616de17a3565ad1a0fb6d46b84deda287"}
-  ]
-}
