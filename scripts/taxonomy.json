@@ -25950,6 +25950,7 @@
   "WantedExt/Biology/GeneNetworkGreedyControlWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Dominant vertices of Boolean networks"},
   "WantedExt/Biology/GeneNetworkRankOneWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Dominant vertices of Boolean networks"},
   "WantedExt/Biology/GeneTreeBranchRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
+  "WantedExt/Biology/GenealogicalFStatisticsWanted": {"to": "Biology/coalescent-theory/site-frequency-spectrum", "title": "Poisson mutation on the Kingman genealogy"},
   "WantedExt/Biology/GeneralPhylogeneticNetworkCountWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/GeneralizedEstimatingEquationsWanted": {"to": "Biology/statistical-genetics/semiparametric-and-rank-based-methods", "title": "Generalized estimating equations"},
   "Domains/Biology/PopulationGenetics/Coalescent/GenealogicalDivergenceIndex": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
