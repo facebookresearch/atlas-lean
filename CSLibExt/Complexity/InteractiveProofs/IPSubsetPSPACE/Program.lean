@@ -56,13 +56,24 @@ abbrev Cm := Cmd Reg Bool Pr
 
 open Reg
 
+/-- **Checking one message.** Pops the next message $m$ of the transcript into `MC`, asks the
+message oracle on the current prefix and leaves in `EQ` whether the answer is $m$. -/
+def consA : Cm :=
+  popBlk T2 MC Y1 ;; cp WR WR2 Y1 ;; mv WR2 W ;; .call true W O ;; clr W ;; dec3 O MO ;;
+  cp MC E Y1 ;; eqR MO E EQ
+
+/-- **Recording the check.** Clears the flag `OK` when `EQ` holds `false`. -/
+def consB : Cm := .ifh EQ .skip (neR OK) .skip ;; clr EQ
+
+/-- **Extending the prefix.** Appends the message in `MC` and the next reply of the transcript to
+the prefix, both in `WR` and in `T`. -/
+def consC : Cm :=
+  pushEnc MC WR Y1 ;; pushBlk MC T Y1 ;; popBlk T2 MC Y1 ;; pushEnc MC WR Y1 ;; pushBlk MC T Y1
+
 /-- **One message of the consistency check.** Pops the next message $m$ of the transcript, asks
 the message oracle on the current prefix, clears the flag `OK` unless the answer is $m$, and
 extends the prefix by $m$ and by the following reply. -/
-def consBody : Cm :=
-  popBlk T2 MC Y1 ;; cp WR WR2 Y1 ;; mv WR2 W ;; .call true W O ;; clr W ;; dec3 O MO ;;
-  cp MC E Y1 ;; eqR MO E EQ ;; .ifh EQ .skip (neR OK) .skip ;; clr EQ ;;
-  pushEnc MC WR Y1 ;; pushBlk MC T Y1 ;; popBlk T2 MC Y1 ;; pushEnc MC WR Y1 ;; pushBlk MC T Y1
+def consBody : Cm := consA ;; consB ;; consC
 
 /-- **Visiting a coin string.** Checks the consistency of the coin string in `C` with the
 transcript, asks the decision oracle, and increments the counter `CNT` when both succeed. -/
