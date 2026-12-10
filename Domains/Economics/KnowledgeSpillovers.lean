@@ -184,8 +184,9 @@ def percentile (α : ℝ → ℝ) (a p : ℝ) : ℝ :=
 /-! ### The steady-state growth function -/
 
 /-- **The steady-state growth function is increasing.** In the growth model with copying from
-leaders, suppose $\gamma \ge 1$. Then $\Psi$ is strictly increasing on every interval of growth
-factors $x > 0$ on which $C(x) < 1$ and $x^{(1 + \beta)(\gamma - 1)} > \rho$.
+leaders, suppose $\gamma \ge 1$. Then $\Psi$ is strictly increasing on every set of growth
+factors $x > 0$ on which $C(x) < 1$ and $x^{(1 + \beta)(\gamma - 1)} > \rho$, in particular on
+every interval of such growth factors.
 
 Source's version: Eeckhout and Jovanovic state that $\Psi$ is strictly increasing for
 $\gamma \ge 1$; their proof works where $\frac1\rho x^{(1 + \beta)(\gamma - 1)} > 1$. The proof
@@ -195,7 +196,6 @@ Source: J. Eeckhout and B. Jovanovic, "Knowledge spillovers and inequality", Ame
 Review 92(5) (2002), 1290–1307 (the version read: the typeset journal article): Section III.A,
 Lemma 1 (p. 1294), and its proof in the Appendix (p. 1306). -/
 theorem Model.strictMonoOn_growthFunction (M : Model) (hγ : 1 ≤ M.γ) {s : Set ℝ}
-    (_hs : s.OrdConnected)
     (hsub : s ⊆ {x | 0 < x ∧ M.C x < 1 ∧ M.ρ < x ^ ((1 + M.β) * (M.γ - 1))}) :
     StrictMonoOn M.growthFunction s := by
   have he : 0 ≤ (1 + M.β) * (M.γ - 1) :=
@@ -456,7 +456,7 @@ private lemma integral_eq_tailIntegral (he : M.IsEquilibrium x zm ε h) {z : ℝ
 /-- **Equilibrium percentiles rise with the ratio of elasticity to spillovers.** In the growth
 model with copying from leaders, let $\varepsilon \in (0, 1)$, let $(x, z_m, \varepsilon, h)$ be a
 steady-state equilibrium, put $a = \varepsilon/\beta$, and let $z^p(a)$ be the solution
-$z \in (0, 1]$ of $a \int_z^1 s^{-1 - a}/\alpha(s)\, ds = 1 - p$ (the helper `percentile`). Then:
+$z \in (0, 1]$ of $a \int_z^1 s^{-1 - a}/\alpha(s)\, ds = 1 - p$. Then:
 1. $a \int_{z_m}^1 z^{-1 - a}/\alpha(z)\, dz = 1$;
 2. for every $p \in [0, 1)$, $z^p(a)$ is the only $p$-th percentile of $h$; $z_m = z^0(a)$; and
    $z^p$ is strictly increasing in $a > 0$;
@@ -518,11 +518,14 @@ end Model.IsEquilibrium
 
 /-- **Vanishing spillovers give equality.** In the growth model with copying from leaders, fix
 $\varepsilon \in (0, 1)$, and for $\beta > 0$ let $z_m(\beta) = z^0(\varepsilon/\beta)$ be the lower
-end of the support of the equilibrium distribution, given by the percentile result
-(`Model.IsEquilibrium.percentile_strictMono`). Then $z_m(\beta) \to 1$ as $\beta \to 0$.
+end of the support of the equilibrium distribution, given by the percentile result. Then
+$z_m(\beta) \to 1$ as $\beta \to 0$.
+
+The bound $\varepsilon < 1$ is not used; it is kept because the source's Definition 1 takes
+$\varepsilon \in [0, 1)$.
 
 Source's version: Eeckhout and Jovanovic state this for fixed $\varepsilon$ and bounded $\alpha$,
-from (21). The proof is derived here, from the bound
+from (22). The proof is derived here, from the bound
 $z_m(\beta) \ge (1 + \alpha_{\max})^{-\beta/\varepsilon}$ for $\alpha_{\max} = \sup \alpha$.
 
 Source: J. Eeckhout and B. Jovanovic, "Knowledge spillovers and inequality", American Economic

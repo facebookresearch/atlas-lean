@@ -126,7 +126,7 @@ example : (1 / 2 : ℝ) = percentile sampleModel.α ((13 / 21) / sampleModel.β)
 
 -- The growth function of `sampleModel` is strictly increasing on `(1/2, 3/2)`.
 example : StrictMonoOn sampleModel.growthFunction (Ioo (1 / 2) (3 / 2)) := by
-  refine sampleModel.strictMonoOn_growthFunction (by norm_num [sampleModel]) ordConnected_Ioo ?_
+  refine sampleModel.strictMonoOn_growthFunction (by norm_num [sampleModel]) ?_
   intro x hx
   refine ⟨by linarith [hx.1], ?_, ?_⟩
   · show costC x < 1
