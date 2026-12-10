@@ -275,7 +275,7 @@ class BuildTrims(unittest.TestCase):
                          "scripts/data/items.json", "scripts/bump/__init__.py", "scripts/bump/pinned.py",
                          "scripts/bump/leaf.py", "scripts/pkg/__init__.py", "scripts/pkg/leaf.py",
                          ".github/workflows/ci.yml", "MathlibExt/A.lean", "MathlibExt/B.lean",
-                         "blueprint/priorities.json", "scripts/check.lean", "MathlibExt/Helper.lean"):
+                         "graph/priorities.json", "scripts/check.lean", "MathlibExt/Helper.lean"):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_text("")
             (root / "scripts/helper.py").write_text('DATA = "data.json"\n')
@@ -289,7 +289,7 @@ class BuildTrims(unittest.TestCase):
                 'TEXT = (ROOT / "CONTRIBUTING.md").read_text()\n'
                 'SAMPLE = (ROOT / "scripts" / "fixtures" / "sample.txt").read_text()\n'
                 'ITEMS = Path("scripts", "data", "items.json").read_text()\n'
-                'PRIORITIES = (Path("blueprint") / "priorities.json").read_text()\n'
+                'PRIORITIES = (Path("graph") / "priorities.json").read_text()\n'
                 "DRIVER = 'scripts/check.lean'\n"
                 'CI = ROOT.joinpath(".github", "workflows", "ci.yml").read_text()\n'
                 "RUN = ['scripts/run.sh']\nPAIR = ['MathlibExt.A']\n")
@@ -298,7 +298,7 @@ class BuildTrims(unittest.TestCase):
                 "scripts/fixtures/sample.txt", "scripts/data/items.json", ".github/workflows/ci.yml",
                 "scripts/bump/__init__.py", "scripts/bump/pinned.py", "scripts/bump/leaf.py",
                 "scripts/run.sh", "scripts/list.sh", "scripts/embedded.py", "scripts/pkg/__init__.py",
-                "scripts/pkg/leaf.py", "MathlibExt/A.lean", "MathlibExt/B.lean", "blueprint/priorities.json",
+                "scripts/pkg/leaf.py", "MathlibExt/A.lean", "MathlibExt/B.lean", "graph/priorities.json",
                 "scripts/check.lean", "MathlibExt/Helper.lean"})
 
     def test_disk_cleanup_runs_unless_60_gib_are_known_to_be_free(self):
