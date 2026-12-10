@@ -1227,6 +1227,7 @@
   "CSLibExt/Languages/RelyGuarantee": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "CSLibExt/Languages/SemanticPreservation": {"to": "ComputerScience/programming-language-semantics", "title": "Compiler correctness"},
   "Domains/Biology/Dynamics/SecantCriterion": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "Domains/Biology/Epidemiology/ConfigurationModelSIR": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "SIR epidemics on configuration-model graphs"},
   "Domains/Biology/Epidemiology/GeneralizedPropensityScoreSpatialInterference": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "Domains/Biology/Epidemiology/PropensityScore": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "Domains/Biology/StatisticalGenetics/IBDHaplotypeScorePair": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
