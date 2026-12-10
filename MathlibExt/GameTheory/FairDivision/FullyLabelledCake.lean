@@ -41,7 +41,7 @@ noncomputable def cut (x : EuclideanSpace ℝ (Fin N)) (k : ℕ) : ℝ :=
   ∑ j : Fin N with j.val < k, x j
 
 /-- **Cake piece.** Piece $j$ is the closed interval between the cuts after $j$ and $j+1$
-pieces, with indices starting at zero. Neighboring pieces may share an endpoint of value zero.
+pieces, with indices starting at zero. Neighboring pieces may share an endpoint.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §11.1.1.1, p. 195. -/
 noncomputable def piece (x : EuclideanSpace ℝ (Fin N)) (j : Fin N) : Set ℝ :=
