@@ -19,7 +19,6 @@ $I$-adic filtrations behind them, stable filtrations and the Rees algebra are us
 ## Graded pieces and their series
 
 - [Internal grading of a semiring](internal-ring-grading.md)
-- [Integer-graded module over a nonnegatively graded ring](integer-graded-module.md)
 - [Finite homogeneous algebra generators of nonzero degree](homogeneous-algebra-generators.md)
 - [Finite generation of the homogeneous pieces](finite-graded-pieces.md)
 - [Poincaré series for an additive function on graded pieces](poincare-series-of-a-graded-module.md)
