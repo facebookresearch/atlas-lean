@@ -9,6 +9,9 @@ module
 
 import CSLibExt.Complexity.InteractiveProofs.Closure
 import CSLibExt.Complexity.InteractiveProofs.PaddingPolyTime
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Combinators
+public meta import CSLibExt.Complexity.InteractiveProofs.PaddingPolyTime
+public meta import MathlibExt.Computability.Complexity
 
 open Cslib.Complexity.Classes Cslib.Complexity.InteractiveProofs
 open Cslib.Complexity.PolynomialEncoding.StreamScan
@@ -50,6 +53,21 @@ example : ipFrames [true, true, true] [true] (bitEncode [[true], [], [false, tru
     ([[true], [], [false, true]], false) := by
   rw [ipFrames_encode]
   rfl
+
+-- Direct evaluation of the frame walk on a small encoded transcript.
+#guard ipFrames [true, true] [true] (bitEncode [[true], [], [false, true]]) ==
+  ([[true], []], true)
+
+#guard ipFrames [true, true, true] [true] (bitEncode [[true], [], [false, true]]) ==
+  ([[true], [], [false, true]], false)
+
+#guard qTranscript (bitEncode (([true], [false], [[true, false], []]) :
+  List Bool × List Bool × List (List Bool))) == [[true, false], []]
+
+-- The gate keeps the rest of the string exactly when the first bit is true.
+example : Cslib.Complexity.PolynomialEncoding.scanGate [true, false, true] = [false, true] := rfl
+
+example : Cslib.Complexity.PolynomialEncoding.scanGate [false, false, true] = [] := rfl
 
 -- A length-changing reduction: `L` on the self-delimited form of the input.
 example {L : List Bool → Bool} (h : L ∈ IP) : (fun x => L (delimit x)) ∈ IP :=

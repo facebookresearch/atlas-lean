@@ -43,7 +43,9 @@ open Cslib.Complexity.Classes MetaMathlibExt.ComplexityTheory
 
 /-! ### Coin padding -/
 
-/-- Splitting a coin string of length `s + d` into its first `s` coins and the rest. -/
+/-- **Coin padding by `d` coins.** For a predicate $P$ on bit strings, the number of coin
+strings $c \in \{0,1\}^{s + d}$ for which $P$ holds of the first $s$ coins of $c$ is $2^d$
+times the number of coin strings $c \in \{0,1\}^s$ for which $P$ holds of $c$. -/
 theorem ncard_take_ofFn_add (P : List Bool → Prop) (s d : ℕ) :
     Set.ncard {coins : Fin (s + d) → Bool | P ((List.ofFn coins).take s)} =
       2 ^ d * Set.ncard {coins : Fin s → Bool | P (List.ofFn coins)} := by
@@ -83,8 +85,8 @@ theorem ncard_take_ofFn (P : List Bool → Prop) {s S : ℕ} (h : s ≤ S) :
 /-! ### Unfolding the game -/
 
 theorem ipGame_zero (cap : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
-    (Vdec : List Bool × List Bool × List (List Bool) → Bool) (P : List (List Bool) → List Bool)
-    (x coins : List Bool) (t : List (List Bool)) :
+    (Vdec : List Bool × List Bool × List (List Bool) → Bool) (x : List Bool)
+    (P : List (List Bool) → List Bool) (coins : List Bool) (t : List (List Bool)) :
     IPGame cap Vmsg Vdec P x coins 0 t = Vdec (x, coins, t) := rfl
 
 /-- **Changing the input of a game.** Running the interactive-proof game on input $x$ with
@@ -144,8 +146,9 @@ theorem padDec_append {Vdec : List Bool × List Bool × List (List Bool) → Boo
 
 /-! ### The padded game -/
 
-/-- Once the padded verifier's own rounds are over, an accepting game ends in an accepting
-decision on some extension of the transcript. -/
+/-- **The extra rounds of the padded game, soundness.** If $2\rho(x) \le |t|$ and the padded
+game with cap $Q$ and coins $c$ against a prover $P$ accepts in $e$ rounds from $t$, then the
+padded decision accepts $t \mathbin{+\!\!+} u$ for some list $u$ of entries. -/
 theorem ipGame_padded_extra {Vmsg : List Bool × List Bool × List (List Bool) → List Bool}
     {Vdec : List Bool × List Bool × List (List Bool) → Bool} {ρ σ κ : List Bool → ℕ}
     {Q : ℕ} {x c : List Bool} (P : List (List Bool) → List Bool) (e : ℕ) :
@@ -204,8 +207,10 @@ theorem ipGame_padded_sound {Vmsg : List Bool × List Bool × List (List Bool) �
       simp only [h₂, h₃, and_self, ↓reduceIte]
       exact hg
 
-/-- In the extra rounds the padded prover answers with empty replies, so the padded game
-accepts as soon as its decision accepts the transcript extended by empty entries. -/
+/-- **The extra rounds of the padded game, completeness.** If $2\rho(x) \le |t|$ and the padded
+decision accepts $t$ extended by $2e$ empty entries, then the padded game with cap $Q$ and
+coins $c$ against the padded prover of $P$ for $\rho(x)$ rounds accepts in $e$ rounds from
+$t$. -/
 theorem ipGame_padded_extra_complete
     {Vmsg : List Bool × List Bool × List (List Bool) → List Bool}
     {Vdec : List Bool × List Bool × List (List Bool) → Bool} {ρ σ κ : List Bool → ℕ}

@@ -34,7 +34,7 @@ scans `StreamScan.field` and `StreamScan.unframeBits`, bounded iteration
   in unary in polynomial time.
 -/
 
-@[expose] public section
+public section
 
 namespace Cslib.Complexity.InteractiveProofs
 
@@ -42,23 +42,19 @@ open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTh
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.StreamScan
 
-private theorem isPolyTime_constBits {α : Type} [BitstringEncoding α] (c : α) :
-    IsPolyTime (fun _ : List Bool => c) :=
-  polyDecode (polyConst (bitEncode c))
-
 /-! ### Walking the frames of an encoded transcript -/
 
 /-- **States of the frame walk.** A state $(u, k, w, a, o)$ holds a unary counter $u$ of the
 entries still to keep, a unary cap $k$, the rest $w$ of the encoded list, the list $a$ of the
 entries kept so far and the flag $o$ recording that every kept entry respects the cap. -/
-abbrev FrameState := List Bool × List Bool × List Bool × List (List Bool) × Bool
+private abbrev FrameState := List Bool × List Bool × List Bool × List (List Bool) × Bool
 
 /-- **Conditional append.** `ipAppendIf c a e` is $a \mathbin{+\!\!+} [e]$ if $c$ is true and
 $a$ otherwise. -/
-def ipAppendIf (c : Bool) (a : List (List Bool)) (e : List Bool) : List (List Bool) :=
+private def ipAppendIf (c : Bool) (a : List (List Bool)) (e : List Bool) : List (List Bool) :=
   if c then a ++ [e] else a
 
-theorem encode_ipAppendIf (c : Bool) (a : List (List Bool)) (e : List Bool) :
+private theorem encode_ipAppendIf (c : Bool) (a : List (List Bool)) (e : List Bool) :
     bitEncode (ipAppendIf c a e) = bitEncode a ++ (if c then delimit (bitEncode e) else []) := by
   cases c <;> simp [ipAppendIf, encode_append_singleton]
 
@@ -66,7 +62,7 @@ theorem encode_ipAppendIf (c : Bool) (a : List (List Bool)) (e : List Bool) :
 first frame of $w$. The next state is $(u', k, w', a', o')$, where $u'$ drops one unit of $u$,
 $w'$ is the rest of $w$ after its first frame, $a'$ is $a \mathbin{+\!\!+} [e]$ if both $u$ and
 $w$ are nonempty and $a$ otherwise, and $o'$ is $o$ and, if $u$ is nonempty, $|e| \le |k|$. -/
-def ipFramesStep : FrameState → FrameState
+private def ipFramesStep : FrameState → FrameState
   | (u, k, w, a, o) =>
     (u.tail, k, field false true w,
       ipAppendIf (!u.isEmpty && !w.isEmpty) a (unframeBits (field true false w)),
@@ -80,28 +76,30 @@ def ipFrames (u k w : List Bool) : List (List Bool) × Bool :=
     (u, k, w, [], true)).2.2.2
 
 /-- Raw view: the encoding of the first component. -/
-def frU (s : List Bool) : List Bool := field true false s
+private def frU (s : List Bool) : List Bool := field true false s
 
 /-- Raw view: the encoding of the second component. -/
-def frK (s : List Bool) : List Bool := field true false (field false true s)
+private def frK (s : List Bool) : List Bool := field true false (field false true s)
 
 /-- Raw view: the encoding of the third component. -/
-def frW (s : List Bool) : List Bool := field true false (field false true (field false true s))
+private def frW (s : List Bool) : List Bool :=
+  field true false (field false true (field false true s))
 
 /-- Raw view: the encoding of the fourth component. -/
-def frA (s : List Bool) : List Bool :=
+private def frA (s : List Bool) : List Bool :=
   field true false (field false true (field false true (field false true s)))
 
 /-- Raw view: the fifth component. -/
-def frO (s : List Bool) : Bool :=
+private def frO (s : List Bool) : Bool :=
   (field false true (field false true (field false true (field false true s)))).headD false
 
 /-- Raw view: the decoded payload of the first frame of the third component. -/
-def frE (s : List Bool) : List Bool := unframeBits (field true false (unframeBits (frW s)))
+private def frE (s : List Bool) : List Bool :=
+  unframeBits (field true false (unframeBits (frW s)))
 
 /-- **One raw step of the frame walk.** On the encoding of a state it writes the encoding of
 the next state (`ipFramesRaw_encode`). -/
-def ipFramesRaw (s : List Bool) : List Bool :=
+private def ipFramesRaw (s : List Bool) : List Bool :=
   delimit (field false true (frU s)) ++ (delimit (frK s) ++
     (delimit (bitEncode (field false true (unframeBits (frW s)))) ++
       (delimit (frA s ++ (if ((frU s).headD false && (frW s).headD false) then
@@ -109,13 +107,13 @@ def ipFramesRaw (s : List Bool) : List Bool :=
         [frO s && (!(frU s).headD false ||
           decide ((frE s).length ≤ (unframeBits (frK s)).length))])))
 
-theorem ipFramesRaw_encode (st : FrameState) :
+private theorem ipFramesRaw_encode (st : FrameState) :
     ipFramesRaw (bitEncode st) = bitEncode (ipFramesStep st) := by
   rcases st with ⟨u, k, w, a, o⟩
   simp [ipFramesRaw, frU, frK, frW, frA, frO, frE, ipFramesStep, encode_prod, encode_bool,
     field_delimit, unframeBits_encode, field_tail, head?_getD_encode_bits, encode_ipAppendIf]
 
-theorem isPolyTime_ipFramesRaw : IsPolyTime ipFramesRaw := by
+private theorem isPolyTime_ipFramesRaw : IsPolyTime ipFramesRaw := by
   have f₁ := polyField false true
   have hU : IsPolyTime frU := polyField true false
   have hK : IsPolyTime frK := f₁.comp (polyField true false)
@@ -137,10 +135,10 @@ theorem isPolyTime_ipFramesRaw : IsPolyTime ipFramesRaw := by
     (isPolyTime_length_le hE (hK.comp isPolyTime_unframeBits)))).comp isPolyTime_singleton
   exact polyAppend p₁ (polyAppend p₂ (polyAppend p₃ (polyAppend p₄ p₅)))
 
-theorem isPolyTime_ipFramesStep : IsPolyTime ipFramesStep :=
+private theorem isPolyTime_ipFramesStep : IsPolyTime ipFramesStep :=
   polyEncoded isPolyTime_ipFramesRaw ipFramesRaw_encode
 
-theorem ipFramesStep_length (st : FrameState) :
+private theorem ipFramesStep_length (st : FrameState) :
     (bitEncode (ipFramesStep st)).length ≤ (bitEncode st).length + 2 := by
   rcases st with ⟨u, k, w, a, o⟩
   have hw := field_length w
@@ -158,7 +156,7 @@ theorem ipFramesStep_length (st : FrameState) :
     length_delimit, length_encode_bits, List.length_singleton, List.length_tail]
   omega
 
-theorem ipFramesStep_iterate_nil (k : List Bool) (a : List (List Bool)) (o : Bool) :
+private theorem ipFramesStep_iterate_nil (k : List Bool) (a : List (List Bool)) (o : Bool) :
     ∀ (n : ℕ) (u : List Bool), (ipFramesStep^[n] (u, k, [], a, o)).2.2.2 = (a, o) := by
   intro n
   induction n with
@@ -170,7 +168,7 @@ theorem ipFramesStep_iterate_nil (k : List Bool) (a : List (List Bool)) (o : Boo
       simp [ipFramesStep, ipAppendIf]
     rw [hs, ih]
 
-theorem ipFramesStep_iterate (k : List Bool) (t : List (List Bool)) :
+private theorem ipFramesStep_iterate (k : List Bool) (t : List (List Bool)) :
     ∀ (u : List Bool) (a : List (List Bool)) (o : Bool) (n : ℕ), t.length ≤ n →
       (ipFramesStep^[n] (u, k, bitEncode t, a, o)).2.2.2 =
         (a ++ t.take u.length,
@@ -214,7 +212,8 @@ theorem isPolyTime_ipFrames {U K W : List Bool → List Bool} (hU : IsPolyTime U
   have hinit : IsPolyTime
       (fun s => ((U s, K s, W s, ([] : List (List Bool)), true) : FrameState)) :=
     isPolyTime_pair hU (isPolyTime_pair hK (isPolyTime_pair hW
-      (isPolyTime_pair (isPolyTime_constBits _) (isPolyTime_constBits _))))
+      (isPolyTime_pair (polyDecode (polyConst (bitEncode ([] : List (List Bool)))))
+        (polyDecode (polyConst (bitEncode true))))))
   have hiter := IsPolyTime.iterate isPolyTime_ipFramesStep 2 ipFramesStep_length
   have hproj : IsPolyTime (fun st : FrameState => st.2.2.2) :=
     polyEncoded (((polyField false true).comp (polyField false true)).comp
@@ -265,7 +264,8 @@ theorem isPolyTime_qTranscriptRaw : IsPolyTime qTranscriptRaw :=
   (polyField false true).comp (polyField false true)
 
 theorem isPolyTime_qTranscript : IsPolyTime qTranscript :=
-  (isPolyTime_ipFrames isPolyTime_qTranscriptRaw (isPolyTime_constBits []) isPolyTime_qTranscriptRaw
+  (isPolyTime_ipFrames isPolyTime_qTranscriptRaw
+    (polyDecode (polyConst (bitEncode ([] : List Bool)))) isPolyTime_qTranscriptRaw
     ).comp (isPolyTime_prod_fst (α := List (List Bool)) (β := Bool))
 
 /-! ### Polynomial time of the padded verifier -/
