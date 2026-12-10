@@ -8,7 +8,7 @@ Under the generalized stepwise mutation model (GSMM), mutations occur along each
 
 ## Depends on
 
-- [Identity in state under the stepwise mutation model](../../../../population-genetics/allelic-diversity-and-sampling-formulas/infinite-alleles-model-and-homozygosity/stepwise-mutation-model-homozygosity.md)
+- [Identity in state of two genes under the stepwise mutation model](../../../../population-genetics/allelic-diversity-and-sampling-formulas/infinite-alleles-model-and-homozygosity/identity-in-state-under-stepwise-mutation.md)
 
 ## Expansion
 

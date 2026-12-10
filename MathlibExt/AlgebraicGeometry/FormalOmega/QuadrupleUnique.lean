@@ -16,7 +16,7 @@ for `<Y>` in the list below, where `CF_` abbreviates `CerednikDrinfeld_FormalOme
 `CF_DrinfeldDatum_IsQuadrupleOf_isIsomorphic_of_N_eq`
 `CF_DrinfeldDatum_IsQuadrupleOf_of_isIsomorphic`
 `CF_DrinfeldDatum_IsQuadrupleOf_isQuadrupleOf_iff_isIsomorphic`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4

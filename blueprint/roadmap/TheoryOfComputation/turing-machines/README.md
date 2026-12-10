@@ -5,3 +5,4 @@ Definitions, semantics and programming of Turing machines (single-tape, multi-ta
 - [Single-tape Turing machines](single-tape/README.md)
 - [Multi-tape and multi-stack machines](multi-tape-and-multi-stack/README.md)
 - [Universal Turing machines](universal-machines/README.md)
+- [Deterministic state transition systems](deterministic-state-transition-systems/README.md)
