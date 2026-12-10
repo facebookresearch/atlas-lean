@@ -18,10 +18,8 @@ where $f'$ is defined except at the finitely many $\theta_i$. Equality holds if 
 
 The form for functions vanishing at both ends of $[0,\pi]$ is [Wirtinger's inequality](../../../../../Analysis/inequalities/wirtinger-inequality.md).
 
+Source: A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, [§6, Theorem (Wirtinger's inequality), with its equality case (7) and its proof by Fourier series, pp. 11–12](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=11).
+
 ## Proof depends on
 
 - [Parseval's identity on the circle](../../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
-
-## Sources
-
-- A. Treibergs, [*Inequalities that Imply the Isoperimetric Inequality*](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=11), lecture notes, University of Utah, version of March 4, 2002, §6, Theorem (Wirtinger's inequality), with its equality case (7) and its proof by Fourier series, pp. 11–12.
