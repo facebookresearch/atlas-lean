@@ -1,9 +1,12 @@
 # Log-concave sampling
 
 - [Adaptive value-and-gradient sampling of a normalized Gibbs law](first-order-sampling-model.md)
-- [Value-and-gradient query complexity of well-conditioned log-concave sampling](value-gradient-query-complexity-log-concave-sampling.md)
 - [Integrable exp neg](integrable-exp-neg.md)
+- [Statement on positivity and finiteness of the Gibbs partition function](gibbs-partition-positive-finite.md)
 - [Is Probability Measure gibbs Measure](is-probability-measure-gibbs-measure.md)
+- [Claimed subpolynomial upper bound for log-concave sampling](subpolynomial-query-upper-bound.md)
+- [Claimed logarithmic lower bound for log-concave sampling](logarithmic-query-lower-bound.md)
+- [Claimed zero dimension exponent for log-concave sampling](zero-query-dimension-exponent.md)
 - [First Order Reply eq](first-order-reply-eq.md)
 - [Measurable first Order Reply](measurable-first-order-reply.md)
 - [History zero](history-zero.md)

@@ -12,6 +12,7 @@
 
 ## Density of the whole order
 
+- [Self](self.md)
 - [The whole order has density one](univ.md)
 
 ## Basic properties of natural density

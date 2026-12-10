@@ -4,7 +4,9 @@ Let $f : \mathbb{R}^n \to \mathbb{R}$ be twice continuously differentiable on a 
 
 Proof. For $n = 0$ there is nothing to prove, since no $x$ satisfies $0 < \|x - x^*\|$. Otherwise let $\lambda > 0$ be the smallest eigenvalue of $\nabla^2 f(x^*)$. By continuity of the Hessian there is $\delta > 0$ with $\|\nabla^2 f(y) - \nabla^2 f(x^*)\| \le \lambda/2$, hence $h^{\mathsf T}\nabla^2 f(y)h \ge (\lambda/2)\|h\|^2$ for all $h$, whenever $\|y - x^*\| < \delta$. For $0 < \|h\| < \delta$, $g(s) = f(x^* + sh)$ is twice continuously differentiable on $[0, 1]$ with $g'(0) = \nabla f(x^*)^{\mathsf T}h = 0$ and $g''(s) = h^{\mathsf T}\nabla^2 f(x^* + sh)h$, so Taylor's theorem with Lagrange remainder gives $f(x^* + h) - f(x^*) = g''(\xi)/2 \ge (\lambda/4)\|h\|^2 > 0$ for some $\xi \in (0, 1)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Strict local minimum](../../differential-calculus/local-extrema-and-the-second-derivative-test/is-strict-local-min.md): strict local minimum.
 

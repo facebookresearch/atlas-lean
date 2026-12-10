@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.ElementOrderSpectrumCountKourovka13Problem63Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.63 (W. J.
-Shi). UnsolvedMath record UM-00700981 (`KOU-13.63`), dataset ulamai/UnsolvedMath v1.8.0.
+Shi). UnsolvedMath record UM-00700981 (`KOU-13.63`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `π_e(G)` is the set of element orders. `h(Γ) ≤ k` is stated as "among any `k + 1` finite groups with
 spectrum `Γ` two are isomorphic" and `h(Γ) = ∞` as "for every `n` there are `n` pairwise
