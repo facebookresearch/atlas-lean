@@ -6,7 +6,7 @@ Let $f = a_n T^n + a_{n-1} T^{n-1} + \dots + a_0 \in \mathbb{Z}[T]$ be primitive
 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Primitive polynomial over a unique factorization domain](primitive-polynomial.md)
+- [Primitive polynomial](primitive-polynomial.md)
 - [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
 
 ## Proof depends on

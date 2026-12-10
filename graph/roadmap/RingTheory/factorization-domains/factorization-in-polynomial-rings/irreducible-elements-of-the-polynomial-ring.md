@@ -9,7 +9,7 @@ Here an element of an integral domain is irreducible if it is neither zero nor a
 
 ## Depends on
 
-- [Primitive polynomial over a unique factorization domain](primitive-polynomial.md)
+- [Primitive polynomial](primitive-polynomial.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 

@@ -4,7 +4,7 @@ Let $A$ be a unique factorization domain with fraction field $F$. For $f\in F[X]
 
 ## Depends on
 
-- [Primitive polynomial over a unique factorization domain](primitive-polynomial.md)
+- [Primitive polynomial](primitive-polynomial.md)
 - [Every polynomial over the field of fractions is a constant times a primitive polynomial](content-decomposition.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 

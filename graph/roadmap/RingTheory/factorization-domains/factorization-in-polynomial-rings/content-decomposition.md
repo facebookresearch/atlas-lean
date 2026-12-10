@@ -4,7 +4,7 @@ Let $A$ be a unique factorization domain with field of fractions $F$, and regard
 
 ## Depends on
 
-- [Primitive polynomial over a unique factorization domain](primitive-polynomial.md)
+- [Primitive polynomial](primitive-polynomial.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Subring containing the identity](../../../Algebra/rings-and-fields/subring-with-identity.md)
