@@ -30,8 +30,11 @@ cost. When there are no players, no player's cost can drop, and the Pareto half 
 
 ## References
 
+* Tim Roughgarden, *Twenty Lectures on Algorithmic Game Theory*, Cambridge University Press, 2016,
+  Lecture 15, *Best-Case and Strong Nash Equilibria*, pp. 202–215 (not read).
 * Tim Roughgarden, *CS364A: Algorithmic Game Theory*, Lecture #15, *Best-Case and Strong Nash
-  Equilibria*, Stanford University, 11 November 2013, §3, Definition 3.1 and the remarks after it.
+  Equilibria*, Stanford University, 11 November 2013, §3, Definition 3.1 and the remarks after it
+  (the version read).
 -/
 
 @[expose] public section
@@ -54,9 +57,11 @@ strong Nash equilibrium is a Nash equilibrium because singleton coalitions may d
 remark that the coalition of all players may deviate too; that this makes every strong Nash
 equilibrium Pareto optimal is derived here.
 
-Source: Tim Roughgarden, "CS364A: Algorithmic Game Theory, Lecture #15: Best-Case and Strong Nash
-Equilibria", Stanford University, 11 November 2013, §3, Definition 3.1 and the remarks after it
-(read as posted on T. Roughgarden's page at Stanford University). -/
+Source: Tim Roughgarden, *Twenty Lectures on Algorithmic Game Theory*, Cambridge University Press,
+2016, Lecture 15, "Best-Case and Strong Nash Equilibria", pp. 202–215 (not read); numbering of the
+lecture notes "CS364A: Algorithmic Game Theory, Lecture #15: Best-Case and Strong Nash
+Equilibria", Stanford University, 11 November 2013, as posted on T. Roughgarden's page at Stanford
+University (the version read): §3, Definition 3.1 and the remarks after it. -/
 theorem IsStrongNashEquilibrium.isPureNash_and_paretoOptimal (h : IsStrongNashEquilibrium c s) :
     PotentialGame.IsPureNash c s ∧ ¬∃ s' : ∀ i, S i, (∀ i, c i s' ≤ c i s) ∧ ∃ i, c i s' < c i s :=
   ⟨h.isPureNash, fun ⟨s', hle, i, hlt⟩ => hlt.ne <|
