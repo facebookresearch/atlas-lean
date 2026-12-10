@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Graph/ShortestPath/BellmanFord/Correctness.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e5988b1800fe6c86c82c0c7bc066f09c0842cd4c2274ed6d367d3bddaf2a6307", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proof refactor — share Bellman-Ford predecessor trace and tightness proofs (quality pass); no statement or docstring changes.", "upstream_commit": "53178fabab88b07d108f4fd1ea4945ddc48433e1", "upstream_sha256": "ebb58dbdc669294d161db58231aaaab76912498eb920013bf452e375008fcb58"}
+  ]
+}
