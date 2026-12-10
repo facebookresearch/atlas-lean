@@ -23,7 +23,10 @@ At the last node with known state choose an attaining statewise minimizer. Condi
 ## Proof depends on
 
 - [Informed value for a finite observation](../value-of-information-for-finite-decisions/informed-value.md)
-- [Break-even price of a finite signal](break-even-price.md)
+
+## Informally uses
+
+- [Break-even price of a finite signal](break-even-price.md): the proof compares the fee with the gross saving at each sign; the Lean obtains the values $t_y m_y$ and $t_y(d+v_y)$ directly from posterior-risk minimizers instead.
 
 ## Sources
 
