@@ -140810,6 +140810,7 @@
 "Matrix.boundedFactorizationRank_two_one": "40fe78b6c9c1a5d3",
 "Matrix.boundedRootUnityFactors": "fccc05de2240ec68",
 "Matrix.branchingSplit": "b676da6602e109dc",
+"Matrix.canonical_polar_factor_properties": "5a9c46f11fce369f",
 "Matrix.card_cyclic_rel_eq_trace_pow": "38c225578ef8e524",
 "Matrix.card_filter_trace_det_le": "594a3cd8e4f9e7e4",
 "Matrix.card_le_of_le_sortedEigenvalue": "49e8da23cf8c753e",
