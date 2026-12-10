@@ -27,4 +27,5 @@ In particular, $G$ is a semidirect product of two cyclic groups.
 
 ## Sources
 
-- K. Conrad, *Semidirect products*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf> (version dated 25 April 2026), Theorem 10.2, p. 22, and the definition of squarefree at the start of Section 10, p. 21.
+- K. Conrad, [*Semidirect products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), §10, p. 21 (squarefree includes one); Theorem 10.2 and its proof, pp. 22–23, especially Step 4 (the commutator subgroup, abelianization, coprime squarefree orders and splitting); Theorem 4.1, p. 7 (the action).
+- O. Hölder, *Die Gruppen mit quadratfreier Ordnungszahl*, Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse (1895), 211–229, §4, pp. 215–218, and §5, relations (4) on [p. 218](https://gdz.p.sub.uni-goettingen.de/iiif/image/gdz:PPN252457811_1895:00000230/full/1300,/0/default.jpg), for the decomposition into two cyclic groups, not the identification of the normal factor with the commutator subgroup.

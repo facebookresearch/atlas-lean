@@ -26,5 +26,6 @@ where $\varphi\colon \{1, \tau\} \to \operatorname{Aut}(A_n)$ is conjugation, $\
 
 ## Sources
 
-- J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Example 3.9(b), p. 47, for $\tau = (1\,2)$, with Definition 3.8, p. 46, and 1.19, p. 15, for transpositions.
-- K. Conrad, *Semidirect products*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf> (version dated 25 April 2026), Example 4.2, p. 7, for an arbitrary transposition $\tau$, using Theorem 4.1, p. 7.
+- K. Conrad, [*Semidirect products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), Theorem 4.1 and Example 4.2, p. 7 (arbitrary transposition, internal product, conjugation and multiplication isomorphism); see also Example 11.3, p. 23, for the product for every transposition when $n\ge3$.
+- J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), v4.01, 1.19, p. 15; Definition 3.8 and (15), p. 46; Example 3.9(b), p. 47 (the transposition $(1\,2)$).
+- F. M. Goodman, [*Algebra: Abstract and Concrete*](https://homepage.divms.uiowa.edu/~goodman/algebrabook.dir/book.2.6.pdf), ed. 2.6, §3.2, Corollary 3.2.5 and proof, pp. 161–162, and Exercise 3.2.4, p. 162.
