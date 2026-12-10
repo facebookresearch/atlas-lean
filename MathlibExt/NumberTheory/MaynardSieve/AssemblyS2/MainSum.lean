@@ -62,15 +62,15 @@ theorem abs_sum_prod_sfWeight_sub_le_of_fintype {ι : Type*} [Fintype ι] [Decid
         (∑ v ∈ Icc 1 M, sfWeight W f v) ^ Fintype.card ι := by
   set n := Fintype.card ι
   set e : ι ≃ Fin n := Fintype.equivFin ι
-  have hre : ∀ H : (ι → ℕ) → ℝ, ∑ w ∈ divBox n M, H (w ∘ e) =
+  have hre : ∀ H : (ι → ℕ) → ℝ, ∑ w ∈ sieveBox n M, H (w ∘ e) =
       ∑ u ∈ Fintype.piFinset (fun _ : ι => Icc 1 M), H u := by
     intro H
     refine sum_nbij' (fun w => w ∘ e) (fun u => u ∘ e.symm) ?_ ?_ ?_ ?_ ?_
     · intro w hw
-      simp only [divBox, Fintype.mem_piFinset] at hw ⊢
+      simp only [sieveBox, Fintype.mem_piFinset] at hw ⊢
       exact fun i => hw (e i)
     · intro u hu
-      simp only [divBox, Fintype.mem_piFinset] at hu ⊢
+      simp only [sieveBox, Fintype.mem_piFinset] at hu ⊢
       exact fun j => hu (e.symm j)
     · intro w _
       funext j
@@ -84,11 +84,11 @@ theorem abs_sum_prod_sfWeight_sub_le_of_fintype {ι : Type*} [Fintype ι] [Decid
       ∏ j, h (w j) = ∏ i, h ((w ∘ e) i) := fun h w => (Equiv.prod_comp e (fun j => h (w j))).symm
   have main := abs_sum_prod_sfWeight_sub_le (k := n) (M := M) hWD f hf0 hfmul
     (fun w => G (w ∘ e)) GMax (fun w => hG _)
-  have h1 : ∑ w ∈ divBox n M, (∏ i, sfWeight W f (w i)) * G (w ∘ e) =
+  have h1 : ∑ w ∈ sieveBox n M, (∏ i, sfWeight W f (w i)) * G (w ∘ e) =
       ∑ u ∈ Fintype.piFinset (fun _ : ι => Icc 1 M), (∏ i, sfWeight W f (u i)) * G u := by
     rw [← hre]
     exact sum_congr rfl fun w _ => by rw [hprod (sfWeight W f) w]
-  have h2 : ∑ w ∈ divBox n M with Squarefree (∏ i, w i) ∧ Nat.Coprime (∏ i, w i) W,
+  have h2 : ∑ w ∈ sieveBox n M with Squarefree (∏ i, w i) ∧ Nat.Coprime (∏ i, w i) W,
         (∏ i, f (w i)) * G (w ∘ e) =
       ∑ u ∈ Fintype.piFinset (fun _ : ι => Icc 1 M) with
         Squarefree (∏ i, u i) ∧ Nat.Coprime (∏ i, u i) W, (∏ i, f (u i)) * G u := by

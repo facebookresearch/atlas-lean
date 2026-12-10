@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.MaynardSieve.SieveSums
+import Mathlib.Data.Nat.GCD.BigOperators
 import Mathlib.Tactic
 
 /-!
@@ -49,15 +50,6 @@ theorem squarefree_prod_iff {k : ℕ} {u : Fin k → ℕ} :
   · rintro ⟨h1, h2⟩
     exact Finset.squarefree_prod_of_pairwise_isCoprime
       (fun i _ j _ hij => Nat.coprime_iff_isRelPrime.mp (h2 i j hij)) fun i _ => h1 i
-
-/-- **A product is coprime to `W` iff every factor is.** -/
-theorem coprime_prod_iff {k W : ℕ} {u : Fin k → ℕ} :
-    Nat.Coprime (∏ i, u i) W ↔ ∀ i, Nat.Coprime (u i) W := by
-  constructor
-  · intro h i
-    exact Nat.Coprime.coprime_dvd_left (Finset.dvd_prod_of_mem u (Finset.mem_univ i)) h
-  · intro h
-    exact Nat.Coprime.prod_left fun i _ => h i
 
 /-- weight of multiples of p -/
 theorem sum_sfWeight_dvd_le {W M p : ℕ} (hp : p.Prime) (f : ℕ → ℝ) (hf0 : ∀ n, 0 ≤ f n)
@@ -101,7 +93,7 @@ theorem sfWeight_nonneg {W : ℕ} {f : ℕ → ℝ} (hf0 : ∀ n, 0 ≤ f n) (x 
 
 private theorem sum_prod_dvd_le {k M W p : ℕ} (hp : p.Prime) (f : ℕ → ℝ) (hf0 : ∀ n, 0 ≤ f n)
     (hfmul : ∀ a b, Nat.Coprime a b → f (a * b) = f a * f b) {i j : Fin k} (hij : i ≠ j) :
-    ∑ u ∈ divBox k M, (if p ∣ u i ∧ p ∣ u j then (1 : ℝ) else 0) * ∏ l, sfWeight W f (u l) ≤
+    ∑ u ∈ sieveBox k M, (if p ∣ u i ∧ p ∣ u j then (1 : ℝ) else 0) * ∏ l, sfWeight W f (u l) ≤
       f p ^ 2 * (∑ v ∈ Finset.Icc 1 M, sfWeight W f v) ^ k := by
   classical
   set S := ∑ v ∈ Finset.Icc 1 M, sfWeight W f v
@@ -128,7 +120,7 @@ private theorem sum_prod_dvd_le {k M W p : ℕ} (hp : p.Prime) (f : ℕ → ℝ)
       · exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right (by
           push Not; exact ⟨Or.inl rfl, hi⟩))
   simp_rw [hrw]
-  rw [divBox, ← Finset.prod_univ_sum (fun _ : Fin k => Finset.Icc 1 M)
+  rw [sieveBox, ← Finset.prod_univ_sum (fun _ : Fin k => Finset.Icc 1 M)
     (fun l x => (if (l = i ∨ l = j) → p ∣ x then (1 : ℝ) else 0) * sfWeight W f x)]
   have hfac : ∀ l, ∑ x ∈ Finset.Icc 1 M, (if (l = i ∨ l = j) → p ∣ x then (1 : ℝ) else 0) *
       sfWeight W f x ≤ (if l = i ∨ l = j then f p else 1) * S := by
@@ -159,8 +151,8 @@ private theorem sum_prod_dvd_le {k M W p : ℕ} (hp : p.Prime) (f : ℕ → ℝ)
 theorem abs_sum_prod_sfWeight_sub_le {k M W D : ℕ} (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W)
     (f : ℕ → ℝ) (hf0 : ∀ n, 0 ≤ f n) (hfmul : ∀ a b, Nat.Coprime a b → f (a * b) = f a * f b)
     (G : (Fin k → ℕ) → ℝ) (GMax : ℝ) (hG : ∀ u, |G u| ≤ GMax) :
-    |∑ u ∈ divBox k M, (∏ i, sfWeight W f (u i)) * G u -
-        ∑ u ∈ divBox k M with Squarefree (∏ i, u i) ∧ Nat.Coprime (∏ i, u i) W,
+    |∑ u ∈ sieveBox k M, (∏ i, sfWeight W f (u i)) * G u -
+        ∑ u ∈ sieveBox k M with Squarefree (∏ i, u i) ∧ Nat.Coprime (∏ i, u i) W,
           (∏ i, f (u i)) * G u| ≤
       GMax * (k * k) * (∑ p ∈ Finset.Icc 1 M with p.Prime ∧ D < p, f p ^ 2) *
         (∑ v ∈ Finset.Icc 1 M, sfWeight W f v) ^ k := by
@@ -170,10 +162,10 @@ theorem abs_sum_prod_sfWeight_sub_le {k M W D : ℕ} (hWD : ∀ p, p.Prime → p
   have hGM : 0 ≤ GMax := (abs_nonneg _).trans (hG 0)
   -- the difference is a sum over bad tuples
   set bad : (Fin k → ℕ) → Prop := fun u => ¬ (Squarefree (∏ i, u i) ∧ Nat.Coprime (∏ i, u i) W)
-  have hdiff : ∑ u ∈ divBox k M, (∏ i, sfWeight W f (u i)) * G u -
-      ∑ u ∈ divBox k M with Squarefree (∏ i, u i) ∧ Nat.Coprime (∏ i, u i) W,
+  have hdiff : ∑ u ∈ sieveBox k M, (∏ i, sfWeight W f (u i)) * G u -
+      ∑ u ∈ sieveBox k M with Squarefree (∏ i, u i) ∧ Nat.Coprime (∏ i, u i) W,
         (∏ i, f (u i)) * G u =
-      ∑ u ∈ divBox k M, (if bad u then (1 : ℝ) else 0) * ((∏ i, sfWeight W f (u i)) * G u) := by
+      ∑ u ∈ sieveBox k M, (if bad u then (1 : ℝ) else 0) * ((∏ i, sfWeight W f (u i)) * G u) := by
     rw [Finset.sum_filter, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun u _ => ?_
     by_cases hb : bad u
@@ -183,11 +175,12 @@ theorem abs_sum_prod_sfWeight_sub_le {k M W D : ℕ} (hWD : ∀ p, p.Prime → p
       rw [ite_eq_left hg, ite_eq_right hb]
       have : ∀ i, sfWeight W f (u i) = f (u i) := fun i => by
         unfold sfWeight
-        rw [ite_eq_left ⟨(squarefree_prod_iff.mp hg.1).1 i, coprime_prod_iff.mp hg.2 i⟩]
+        rw [ite_eq_left ⟨(squarefree_prod_iff.mp hg.1).1 i,
+          Nat.coprime_fintype_prod_left_iff.mp hg.2 i⟩]
       simp [this]
   rw [hdiff]
   -- bound the bad indicator by a sum over (i, j, p)
-  have hbad : ∀ u ∈ divBox k M, (if bad u then (1 : ℝ) else 0) * ∏ i, sfWeight W f (u i) ≤
+  have hbad : ∀ u ∈ sieveBox k M, (if bad u then (1 : ℝ) else 0) * ∏ i, sfWeight W f (u i) ≤
       ∑ i, ∑ j ∈ Finset.univ.filter (· ≠ i), ∑ p ∈ P,
         (if p ∣ u i ∧ p ∣ u j then (1 : ℝ) else 0) * ∏ l, sfWeight W f (u l) := by
     intro u hu
@@ -198,7 +191,7 @@ theorem abs_sum_prod_sfWeight_sub_le {k M W D : ℕ} (hWD : ∀ p, p.Prime → p
       · have hnc : ¬ ∀ i j, i ≠ j → Nat.Coprime (u i) (u j) := by
           intro hc
           exact hb ⟨squarefree_prod_iff.mpr ⟨fun i => (hall i).1, hc⟩,
-            coprime_prod_iff.mpr fun i => (hall i).2⟩
+            Nat.coprime_fintype_prod_left_iff.mpr fun i => (hall i).2⟩
         push Not at hnc
         obtain ⟨i, j, hij, hcop⟩ := hnc
         obtain ⟨p, hp, hpi, hpj⟩ := Nat.Prime.not_coprime_iff_dvd.mp hcop
@@ -239,18 +232,18 @@ theorem abs_sum_prod_sfWeight_sub_le {k M W D : ℕ} (hWD : ∀ p, p.Prime → p
     · rw [ite_eq_right hb, zero_mul]
       exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => Finset.sum_nonneg
         fun p _ => mul_nonneg (by positivity) hnn
-  calc |∑ u ∈ divBox k M, (if bad u then (1 : ℝ) else 0) * ((∏ i, sfWeight W f (u i)) * G u)|
-      ≤ ∑ u ∈ divBox k M, (if bad u then (1 : ℝ) else 0) * (∏ i, sfWeight W f (u i)) * GMax := by
+  calc |∑ u ∈ sieveBox k M, (if bad u then (1 : ℝ) else 0) * ((∏ i, sfWeight W f (u i)) * G u)|
+      ≤ ∑ u ∈ sieveBox k M, (if bad u then (1 : ℝ) else 0) * (∏ i, sfWeight W f (u i)) * GMax := by
         refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun u _ => ?_)
         rw [← mul_assoc, abs_mul]
         have : 0 ≤ (if bad u then (1 : ℝ) else 0) * ∏ i, sfWeight W f (u i) :=
           mul_nonneg (by positivity) (Finset.prod_nonneg fun l _ => sfWeight_nonneg hf0 _)
         rw [abs_of_nonneg this]
         exact mul_le_mul_of_nonneg_left (hG u) this
-    _ ≤ ∑ u ∈ divBox k M, (∑ i, ∑ j ∈ Finset.univ.filter (· ≠ i), ∑ p ∈ P,
+    _ ≤ ∑ u ∈ sieveBox k M, (∑ i, ∑ j ∈ Finset.univ.filter (· ≠ i), ∑ p ∈ P,
           (if p ∣ u i ∧ p ∣ u j then (1 : ℝ) else 0) * ∏ l, sfWeight W f (u l)) * GMax :=
         Finset.sum_le_sum fun u hu => mul_le_mul_of_nonneg_right (hbad u hu) hGM
-    _ = GMax * ∑ i, ∑ j ∈ Finset.univ.filter (· ≠ i), ∑ p ∈ P, ∑ u ∈ divBox k M,
+    _ = GMax * ∑ i, ∑ j ∈ Finset.univ.filter (· ≠ i), ∑ p ∈ P, ∑ u ∈ sieveBox k M,
           (if p ∣ u i ∧ p ∣ u j then (1 : ℝ) else 0) * ∏ l, sfWeight W f (u l) := by
         rw [Finset.mul_sum]
         simp only [Finset.sum_mul]

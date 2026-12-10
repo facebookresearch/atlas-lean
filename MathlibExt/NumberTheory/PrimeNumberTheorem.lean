@@ -135,7 +135,7 @@ private lemma pnt_theta_isEquivalent :
     Chebyshev.theta (Chebyshev.theta_mono.monotoneOn _) ⟨L, hL⟩
 
 /-- Step (VI) over `ℝ`. -/
-private lemma pnt_primeCounting_floor_isEquivalent :
+public lemma pnt_primeCounting_floor_isEquivalent :
     (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ)) ~[Filter.atTop]
       (fun x => x / Real.log x) :=
   Chebyshev.primeCounting_isEquivalent_of_theta_isEquivalent

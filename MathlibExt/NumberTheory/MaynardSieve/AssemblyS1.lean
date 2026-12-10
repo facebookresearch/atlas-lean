@@ -72,21 +72,12 @@ theorem prod_le_of_F_ne_zero {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     exact (Real.exp_lt_exp.mpr hlog).le
   exact Nat.le_floor this
 
-/-- **`μ(u)² = 1_{squarefree}(u)`.** -/
-theorem moebius_sq_eq_ite (u : ℕ) :
-    ((ArithmeticFunction.moebius u : ℤ) : ℝ) ^ 2 = if Squarefree u then 1 else 0 := by
-  split_ifs with hu
-  · rw [ArithmeticFunction.moebius_apply_of_squarefree hu]
-    push_cast
-    rw [← pow_mul, mul_comm, pow_mul]; simp
-  · rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hu]; simp
-
 /-- **The squarefree weight as a Möbius weight:** `sfWeight W f u = 1_{(u, W) = 1} μ(u)² f(u)`. -/
 theorem sfWeight_eq (W : ℕ) (f : ℕ → ℝ) (u : ℕ) :
     sfWeight W f u = if Nat.Coprime u W then ((ArithmeticFunction.moebius u : ℤ) : ℝ) ^ 2 * f u
       else 0 := by
   unfold sfWeight
-  rw [moebius_sq_eq_ite]
+  rw [← Int.cast_pow, ArithmeticFunction.moebius_sq]
   by_cases h1 : Squarefree u <;> by_cases h2 : Nat.Coprime u W <;> simp [h1, h2]
 
 /-- **Sums of the squarefree weight as Möbius-weighted sums over integers coprime to `W`.** -/
