@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/PartialTotalHomologyCoordinates.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "fe6a4209e8345a0dfe65ba8fd609e339b44ebc5e20bf52f8e0e3e34100df2ec3", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proof refactor — share bottom-interval cone naturality proof (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "e8d92242e40962402344b6b7c7d0519980da299614f655851f8e0b0759086491"}
+  ]
+}
