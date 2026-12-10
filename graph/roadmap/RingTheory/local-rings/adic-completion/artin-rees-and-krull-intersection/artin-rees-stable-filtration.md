@@ -9,19 +9,11 @@ $$
 N\cap F_{n+1}=I(N\cap F_n) \qquad(n\geq c).
 $$
 
-## Depends on
+## Remarks
 
-- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Submodule](../../../../Algebra/modules/submodule.md)
-- [Stable ideal filtrations](stable-filtration.md)
-
-## Proof depends on
-
-- [The Rees module criterion for stability](rees-module-finite-generation.md)
-- [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../../algebras-and-differentials/finitely-generated-algebra-noetherian.md)
-- [Finitely generated modules over a Noetherian ring are Noetherian](../../../noetherian-and-artinian-rings/finitely-generated-module-noetherian.md)
+More generally, intersecting a stable filtration of $M$ termwise with any $I$-filtration of $M$ leaves it stable. For the submodule statement take the second filtration to be constantly $N$; the resulting stages are $F_n\cap N$, with zeroth stage $N$.
 
 ## Sources
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, [September 3, 2012 version](https://web.mit.edu/18.705/www/12Nts.pdf), Lemma 20.18, p. 105.
+- Formal statement: [Ideal.Filtration.Stable.inter_right](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Filtration.lean#L374 "Ideal.Filtration.Stable.inter_right").
