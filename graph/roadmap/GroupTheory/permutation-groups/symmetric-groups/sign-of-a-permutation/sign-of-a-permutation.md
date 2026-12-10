@@ -5,5 +5,5 @@ Let $X$ be a finite set with $n$ elements, and let $\{\pm 1\}$ be the group of u
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), https://www.jmilne.org/math/CourseNotes/GT.pdf, Chapter 4, p. 64 (inversions, even and odd permutations and the signature, for $X = \{1, \dots, n\}$), p. 65 (the signature is a homomorphism $S_n \to \{\pm 1\}$), and Remark 4.25, p. 66 (for a set $X$ with $n$ elements: the parity of the number of inversions does not depend on the ordering of $X$ chosen).
-- Keith Conrad, *The sign of a permutation*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/sign.pdf> (PDF dated 23 September 2025), §2, pp. 2–4, which defines the sign through the parity of the number of transpositions in a product.
+- Keith Conrad, *The sign of a permutation*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/sign.pdf> (PDF dated 23 September 2025), §2, pp. 2–4, for the [description using transpositions](sign-of-a-product-of-transpositions.md).
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`Equiv.Perm.sign`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Sign.lean#L357 "Equiv.Perm.sign"), in `Mathlib.GroupTheory.Perm.Sign`.
