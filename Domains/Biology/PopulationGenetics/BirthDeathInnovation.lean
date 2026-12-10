@@ -79,38 +79,43 @@ open scoped Topology
 namespace Domains.Biology.PopulationGenetics.BirthDeathInnovation
 
 /-- **Right-hand side of the master birth, death and innovation model.** For a natural number
-`N`, birth rates `lam : ℕ → ℝ`, death rates `del : ℕ → ℝ`, an innovation rate `ν`, class sizes
-`f : ℕ → ℝ` and a class `i`, the number `-(lam 1 + del 1) f 1 + del 2 f 2 + ν` if `i = 1`,
-`lam (i - 1) f (i - 1) - (lam i + del i) f i + del (i + 1) f (i + 1)` if `i ≠ 1` and `i < N`, and
-`lam (N - 1) f (N - 1) - del N f N` otherwise.
+$N$, birth rates $\lambda : \mathbb{N} \to \mathbb{R}$ (`lam`), death rates
+$\delta : \mathbb{N} \to \mathbb{R}$ (`del`), an innovation rate $\nu$, class sizes
+$f : \mathbb{N} \to \mathbb{R}$ and a class $i$, the number
+$-(\lambda_1 + \delta_1) f_1 + \delta_2 f_2 + \nu$ if $i = 1$,
+$\lambda_{i-1} f_{i-1} - (\lambda_i + \delta_i) f_i + \delta_{i+1} f_{i+1}$ if $i \ne 1$ and
+$i < N$, and $\lambda_{N-1} f_{N-1} - \delta_N f_N$ otherwise.
 
 Source: introduced here, for the master BDIM of G. P. Karev, Y. I. Wolf, A. Y. Rzhetsky,
 F. S. Berezovskaya and E. V. Koonin, "Birth and death of protein domains: a simple model of
 evolution explains power law behavior", BMC Evol. Biol. 2 (2002) 18, Eq. (2.2), which is stated
-there for the classes `1 ≤ i ≤ N` of families with `i` domains, with birth rates `λᵢ`, death
-rates `δᵢ` and innovation rate `ν`. -/
+there for the classes $1 \le i \le N$ of families with $i$ domains, with birth rates $\lambda_i$,
+death rates $\delta_i$ and innovation rate $\nu$. -/
 noncomputable def bdimField (N : ℕ) (lam del : ℕ → ℝ) (ν : ℝ) (f : ℕ → ℝ) (i : ℕ) : ℝ :=
   if i = 1 then -(lam 1 + del 1) * f 1 + del 2 * f 2 + ν
   else if i < N then lam (i - 1) * f (i - 1) - (lam i + del i) * f i + del (i + 1) * f (i + 1)
   else lam (N - 1) * f (N - 1) - del N * f N
 
 /-- **Equilibrium of the master birth, death and innovation model.** For birth rates
-`lam : ℕ → ℝ`, death rates `del : ℕ → ℝ`, an innovation rate `ν` and a class `i`, the number
-`(ν / del i) ∏_{j=1}^{i-1} lam j / del j`, with `x / 0` read as `0`.
+$\lambda : \mathbb{N} \to \mathbb{R}$ (`lam`), death rates $\delta : \mathbb{N} \to \mathbb{R}$
+(`del`), an innovation rate $\nu$ and a class $i$, the number
+$(\nu / \delta_i) \prod_{j=1}^{i-1} \lambda_j / \delta_j$, with $x / 0$ read as $0$.
 
 Source: introduced here, for the equilibrium (3.2) of the master BDIM in G. P. Karev et al.,
-BMC Evol. Biol. 2 (2002) 18, Proposition 1, which is stated there for the classes `1 ≤ i ≤ N`. -/
+BMC Evol. Biol. 2 (2002) 18, Proposition 1, which is stated there for the classes
+$1 \le i \le N$. -/
 noncomputable def bdimEquilibrium (lam del : ℕ → ℝ) (ν : ℝ) (i : ℕ) : ℝ :=
   ν / del i * ∏ j ∈ Ico 1 i, lam j / del j
 
-/-- **Solution of the master birth, death and innovation model.** A function `f : ℝ → ℕ → ℝ`
-solves the master BDIM with `N` classes, birth rates `lam`, death rates `del` and innovation rate
-`ν` if, at every time `t ≥ 0` and for every class `1 ≤ i ≤ N`, the class size `s ↦ f s i` has
-derivative `bdimField N lam del ν (f t) i` within `[0, ∞)`.
+/-- **Solution of the master birth, death and innovation model.** A function
+$f : \mathbb{R} \to \mathbb{N} \to \mathbb{R}$ solves the master BDIM with $N$ classes, birth
+rates `lam`, death rates `del` and innovation rate $\nu$ if, at every time $t \ge 0$ and for
+every class $1 \le i \le N$, the class size $s \mapsto f(s)(i)$ has derivative
+`bdimField N lam del ν (f t) i` within $[0, \infty)$.
 
 Source: introduced here, for the solutions of the master BDIM (2.2) of G. P. Karev et al.,
-BMC Evol. Biol. 2 (2002) 18, which is stated there for class sizes `fᵢ(t)` that are functions of
-continuous time `t`. -/
+BMC Evol. Biol. 2 (2002) 18, which is stated there for class sizes $f_i(t)$ that are functions
+of continuous time $t$. -/
 def IsSolution (N : ℕ) (lam del : ℕ → ℝ) (ν : ℝ) (f : ℝ → ℕ → ℝ) : Prop :=
   ∀ t, 0 ≤ t → ∀ i ∈ Icc 1 N,
     HasDerivWithinAt (fun s => f s i) (bdimField N lam del ν (f t) i) (Set.Ici 0) t
