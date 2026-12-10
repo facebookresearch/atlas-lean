@@ -15,6 +15,7 @@ Critical directions at smooth boundary points, residue reduction, and coefficien
 - [Residue form at a simple hypersurface pole](simple-hypersurface-residue-form.md)
 - [Residue localisation at a strictly minimal pole](strictly-minimal-torus-surgery.md)
 - [Coefficient expansion at a strictly minimal simple pole](strictly-minimal-simple-pole-expansion.md)
+- [Coefficient expansion at a strictly minimal pole of higher order](strictly-minimal-higher-order-pole-expansion.md)
 - [Finite criticality on a log-modulus fibre](finite-criticality-on-a-fibre.md)
 - [Gauss curvature at a positive point in logarithmic coordinates](gauss-curvature-at-a-positive-log-point.md)
 - [Logarithmic curvature and saddle degeneracy](log-curvature-and-saddle-degeneracy.md)
