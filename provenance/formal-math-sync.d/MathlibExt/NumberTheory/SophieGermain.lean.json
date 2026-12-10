@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SophieGermain.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c863c1e7b191624fcd8fdd9332c667233784b64ea59cb1925296006d06a22280", "rationale": "Record the ATLAS-side changes already merged in 6eab161a95fa9dd2edc2d3d5e29a7f026e97c339 (NumberTheory: retire private copies of Mathlib lemmas (Q to Z)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — factor repeated Fermat and residue arguments in SophieGermain (quality pass); no statement or docstring changes.", "upstream_sha256": "cb4e9ed17b2505ef3692bf2cf3474c398682a79ae874a7a266870f18d40384ad"}
+  ]
+}
