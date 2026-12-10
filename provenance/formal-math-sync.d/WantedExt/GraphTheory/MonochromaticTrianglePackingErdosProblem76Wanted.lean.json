@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/MonochromaticTrianglePackingErdosProblem76Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ae43bc82e72a3d2810097d9e8ddcf7234c8cb429a7ec5087090ff01327d7d87a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fd7975a1ab7c342a7b9b09af21208e5ed7ab34a3e5655da5db5060a932e3e62f"}
-  ]
-}
