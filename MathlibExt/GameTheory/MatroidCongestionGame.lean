@@ -33,7 +33,8 @@ are exactly the bases of a matroid on the resources.
   a best-response move stays a best-response move for any delays that order the pairs of a
   resource and a load alike.
 * `CongestionGame.isPureNash_of_forall_not_bestResponseMove`: in a congestion game with finitely
-  many resources, best-response dynamics stop only at pure Nash equilibria.
+  many players and finitely many resources, best-response dynamics stop only at pure Nash
+  equilibria.
 * `CongestionGame.IsMatroidGame.bestResponse_convergence`: Theorem 2.5 of Ackermann, Röglin and
   Vöcking. In a matroid congestion game with `n` players, `m` resources and matroids of rank at
   most `rk`, every sequence of best-response moves has at most `n² m rk` moves, and at most
@@ -118,8 +119,9 @@ theorem BestResponseMove.improvingMove {s t : ∀ i, S i} (h : BestResponseMove 
 namespace CongestionGame
 
 /-- **Matroid congestion games.** For matroids `M i` on the resources, the resource sets of
-player `i`'s strategies are exactly the bases of `M i`: a finite set `B` of resources is a base
-of `M i` if and only if `B = G.uses i a` for some strategy `a` of `i`.
+player `i`'s strategies are exactly the bases of `M i`: a set `B` of resources is a base of `M i`
+if and only if `B` is the resource set `G.uses i a` of some strategy `a` of `i`. In particular
+every base of `M i` is finite.
 
 Source: introduced here, for the matroid congestion games of H. Ackermann, H. Röglin and
 B. Vöcking, "On the impact of combinatorial structure on congestion games", Journal of the ACM
@@ -128,7 +130,15 @@ Definition 2.4, which are stated there for congestion games whose strategies are
 with natural-number delays (§1.1): the strategy space `Σᵢ` of each player `i` is the set of bases
 of the matroid `(R, {I ⊆ S | S ∈ Σᵢ})` (Definition 2.4). -/
 def IsMatroidGame {R : Type*} (G : CongestionGame ι R S) (M : ι → Matroid R) : Prop :=
-  ∀ i (B : Finset R), (M i).IsBase (B : Set R) ↔ ∃ a, G.uses i a = B
+  ∀ i (B : Set R), (M i).IsBase B ↔ ∃ a, (G.uses i a : Set R) = B
+
+/- The finite sets of resources that are bases of `M i` are the resource sets of player `i`'s
+strategies. -/
+omit [DecidableEq ι] in
+private theorem IsMatroidGame.isBase_coe_iff {R : Type*} {G : CongestionGame ι R S}
+    {M : ι → Matroid R} (hM : G.IsMatroidGame M) (i : ι) (B : Finset R) :
+    (M i).IsBase (B : Set R) ↔ ∃ a, G.uses i a = B := by
+  simp only [hM i, Finset.coe_inj]
 
 variable {R : Type*} [Fintype ι] [DecidableEq R]
 
@@ -193,7 +203,7 @@ theorem IsMatroidGame.bestResponseMove_of_le_iff_le {G G' : CongestionGame ι R 
   have hmin : ∀ B : Finset R, (M i).IsBase (B : Set R) →
       ∑ e ∈ G.uses i a, w e ≤ ∑ e ∈ B, w e := by
     intro B hB
-    obtain ⟨b, rfl⟩ := (hM i B).1 hB
+    obtain ⟨b, rfl⟩ := (hM.isBase_coe_iff i B).1 hB
     have := hbest b
     rwa [hcost, hcost] at this
   have hmin' := ((hbase a).forall_sum_le_iff hw).1 hmin
@@ -213,8 +223,8 @@ variable [Fintype R]
 
 omit [Fintype R] in
 /-- **Best-response dynamics stop only at pure Nash equilibria.** In a congestion game with
-finitely many resources, a profile from which no best-response move starts is a pure Nash
-equilibrium.
+finitely many players and finitely many resources, a profile from which no best-response move
+starts is a pure Nash equilibrium.
 
 Source: derived here. -/
 theorem isPureNash_of_forall_not_bestResponseMove [Finite R] (G : CongestionGame ι R S)
