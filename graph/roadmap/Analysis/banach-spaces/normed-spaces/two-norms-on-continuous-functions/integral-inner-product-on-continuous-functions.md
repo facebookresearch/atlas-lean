@@ -16,4 +16,9 @@ $$
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=35), 2nd ed., AMS Graduate Studies in Mathematics 157, §0.2, p. 14, the convention for $C(I)$; §0.3, pp. 23–24, (0.49) and the notation following it.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=35), 2nd ed., AMS Graduate Studies in Mathematics 157, §0.2, p. 14, the convention for $C(I)$; §0.3, p. 21, (0.36)–(0.37) (scalar convention and induced norm), and pp. 23–24, (0.49) and the notation following it.
+
+## Related topics
+
+- [Compact Support Inner Product Space](../../../not-yet-classified/completion/compact-support-inner-product-space.md): the integral pairing on compactly supported continuous functions for a regular measure, without a full-support assumption.
+- [Compact Support L2 Seminorm sq](../../../not-yet-classified/completion/compact-support-l2-seminorm-sq.md)

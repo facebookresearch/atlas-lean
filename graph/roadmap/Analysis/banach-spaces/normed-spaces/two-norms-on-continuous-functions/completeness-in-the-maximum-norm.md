@@ -1,6 +1,6 @@
 # Completeness of continuous functions in the maximum norm
 
-For a compact real interval $I=[a,b]$, consider $C(I)$, the complex-valued continuous functions with norm $\|f\|_\infty=\max_{x\in I}|f(x)|$. This is a Banach space: a sequence that is Cauchy in this norm converges in the same norm to a member of $C(I)$.
+For real $a\le b$, let $I=[a,b]$ and consider $C(I)$, the complex-valued continuous functions with norm $\|f\|_\infty=\max_{x\in I}|f(x)|$. This is a Banach space: a sequence that is Cauchy in this norm converges in the same norm to a member of $C(I)$.
 
 ## Depends on
 
@@ -11,11 +11,12 @@ For a compact real interval $I=[a,b]$, consider $C(I)$, the complex-valued conti
 
 ## Proof depends on
 
+- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous modulus attains its supremum on the nonempty compact interval.
 - [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md)
 
 ## Expansion
 
-Attach the construction of the pointwise complex limit and its uniform Cauchy estimate (0.30)–(0.31) in the proof of Theorem 0.18, §0.2, p. 16.
+Attach completeness of the complex scalars and the passage from the uniform Cauchy estimate (0.30) to the uniform limit estimate (0.31) in Teschl’s proof of Theorem 0.18, §0.2, pp. 16–17.
 
 ## Sources
 
