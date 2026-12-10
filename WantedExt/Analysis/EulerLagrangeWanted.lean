@@ -36,75 +36,12 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Analysis.Calculus.EulerLagrange
 
 @[expose] public section
 
 namespace MathlibExt.Analysis.EulerLagrangeWanted
 namespace Analysis
-
-/-!
-# Euler–Lagrange equation
-
-§44 of Oliver Knill's *Some Fundamental Theorems in Mathematics* (the additional
-statement of the calculus-of-variations section). A sufficiently regular
-stationary path `x` of the action `I(y) = ∫_a^b L(t, y(t), y'(t)) dt` satisfies
-the Euler–Lagrange equation `∂L/∂x = (d/dt)(∂L/∂x')` pointwise on `(a, b)`.
-
-mathlib has the fundamental lemma of the calculus of variations
-(`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero` and neighbours), but it
-has no notion of a variational extremum of an action functional and no
-Euler–Lagrange theorem (`grep -i 'euler.*lagrange'` in mathlib finds nothing in
-the analytic sense). Here a path is a variational extremum when the first
-variation of the action vanishes against every smooth compactly supported
-perturbation, and the conclusion is the classical pointwise equation for `C²`
-data.
--/
-
-open MeasureTheory Set
-open scoped ContDiff
-
-/-- **Partial derivative of the Lagrangian in position.** For a real function $L(t, y, v)$
-of three real variables, a function $x : \mathbb{R} \to \mathbb{R}$ and a real number $t$, this
-is the value $\frac{\partial L}{\partial y}(t, x(t), x'(t))$, the derivative at $y = x(t)$ of
-the function $y \mapsto L(t, y, x'(t))$.
-
-By convention, a derivative that does not exist is taken to be $0$, both for $x'(t)$ and for
-the derivative in $y$. -/
-noncomputable def lagrangianPartialX
-    (L : ℝ → ℝ → ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
-  deriv (fun y => L t y (deriv x t)) (x t)
-
-/-- **Partial derivative of the Lagrangian in velocity.** For a real function $L(t, y, v)$
-of three real variables, a function $x : \mathbb{R} \to \mathbb{R}$ and a real number $t$, this
-is the value $\frac{\partial L}{\partial v}(t, x(t), x'(t))$, the derivative at $v = x'(t)$ of
-the function $v \mapsto L(t, x(t), v)$.
-
-By convention, a derivative that does not exist is taken to be $0$, both for $x'(t)$ and for
-the derivative in $v$. -/
-noncomputable def lagrangianPartialV
-    (L : ℝ → ℝ → ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
-  deriv (fun z => L t (x t) z) (deriv x t)
-
-/-- **Variational extremum.** Let $a, b$ be real numbers and let $L(t, y, v)$
-be a real function of three real variables. A function $x : \mathbb{R} \to \mathbb{R}$ is a
-variational extremum of the action of $L$ on $(a, b)$ if $x$ is continuously differentiable and,
-for every infinitely differentiable function $h : \mathbb{R} \to \mathbb{R}$ of compact support
-whose closed support lies in the open interval $(a, b)$, the derivative at $\varepsilon = 0$ of
-$$
-\varepsilon \mapsto \int_{(a, b)}
-L\big(t, x(t) + \varepsilon h(t), x'(t) + \varepsilon h'(t)\big)\,dt
-$$
-is $0$.
-
-By convention, a derivative that does not exist is taken to be $0$, and so is the integral of a
-function that is not integrable. -/
-def IsVariationalExtremum
-    (a b : ℝ) (L : ℝ → ℝ → ℝ → ℝ) (x : ℝ → ℝ) : Prop :=
-  ContDiff ℝ 1 x ∧
-  ∀ h : ℝ → ℝ, ContDiff ℝ ∞ h → HasCompactSupport h →
-    tsupport h ⊆ Set.Ioo a b →
-    deriv (fun ε : ℝ => ∫ t in Set.Ioo a b,
-        L t (x t + ε * h t) (deriv x t + ε * deriv h t)) 0 = 0
 
 /- **Euler–Lagrange equation** (§44). On an interval `a < b`, every `C²`
 variational extremum `x` of the action `I(y) = ∫_a^b L(t, y(t), y'(t)) dt`, with
