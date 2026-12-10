@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.RestrictedBasisSumGapsErdosProblem880
 public import Mathlib.Order.CompletePartialOrder
 public import MathlibExt.Combinatorics.Additive.Basis

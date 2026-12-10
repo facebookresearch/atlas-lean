@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Analysis.Fourier.AddCircle
 public import Mathlib.Analysis.Complex.Exponential

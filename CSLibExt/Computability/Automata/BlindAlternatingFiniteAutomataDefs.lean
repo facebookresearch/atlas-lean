@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.Language
 public import CSLibExt.Computability.Automata.BlindAlternatingFiniteAutomata
 

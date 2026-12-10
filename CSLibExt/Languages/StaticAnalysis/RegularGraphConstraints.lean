@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Finite.Defs
 public import Mathlib.Logic.Relation
 
@@ -25,8 +24,6 @@ This file defines graphs (`PointerGraph`), heaps (`PointerGraph.IsHeap`), homomo
 (`PointerGraph.IsHom`), satisfaction of a constraint (`PointerGraph.Satisfies`), and
 satisfiability and implication over a class of graphs, together with the implication problem
 (`PointerGraph.SatisfiableOver`, `PointerGraph.ImpliesOver`, `PointerGraph.implicationProblem`).
-The wanted statement `PointerGraph.regularGraphConstraints_spec` records the page's
-specification of these notions over an arbitrary class `C` of graphs and over the class of heaps.
 
 A class of graphs is a predicate on `PointerGraph`. The node type of a graph is a finite type in
 `Type`. Every finite graph is isomorphic to one on `Fin n`, so this loses no graph.
