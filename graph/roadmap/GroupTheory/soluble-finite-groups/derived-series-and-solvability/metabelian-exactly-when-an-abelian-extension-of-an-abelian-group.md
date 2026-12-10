@@ -12,8 +12,8 @@ Let $G$ be a group. Then $G$ has a [normal subgroup](../../group-basics/normal-s
 
 ## Proof depends on
 
-- [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md), for $G' \le N$ and for $G/G'$ abelian
-- [Terms of the derived series are characteristic](terms-of-the-derived-series-are-characteristic.md), so that $N = G'$ is a normal subgroup
+- [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md)
+- [Terms of the derived series are characteristic](terms-of-the-derived-series-are-characteristic.md)
 
 ## Sources
 
