@@ -12,11 +12,11 @@ the distance at which a particle aimed at the origin stops.
 
     $$\cot\frac{\varphi}{2} = \frac{2p}{b} .$$
 
-    The outgoing direction is turned through $\varphi$ away from the centre in the plane of the orbit: $e' = \cos\varphi\, e + \sin\varphi\, d/p$, where $d$ is the point of the incoming asymptote nearest the origin (Rutherford, Section 2, Eq. (1) and Fig. 1).
+    The outgoing direction is turned through $\varphi$ away from the centre in the plane of the orbit: $e' = \cos\varphi\, e + \sin\varphi\, d/p$, where $d$ is the point of the incoming asymptote nearest the origin (Rutherford, Section 2, pp. 672–673: the hyperbola with the centre as external focus, incoming and outgoing directions making equal angles with the apse line (fig. 1), and the deviation of Eq. (1)).
 
 2. The least distance from the origin is $r_{\min} = \dfrac{b}{2} + \sqrt{\dfrac{b^2}{4} + p^2} = \dfrac{b}{2}\left(1 + \csc\dfrac{\varphi}{2}\right)$, and the speed there is $u p / r_{\min} = u\sqrt{1 - b / r_{\min}}$.
 3. The map $p \mapsto \varphi$ is a decreasing bijection from $(0, \infty)$ onto $(0, \pi)$: $\varphi \to \pi$ as $p \to 0$ and $\varphi \to 0$ as $p \to \infty$.
-4. For attraction ($\kappa<0$) at the same incoming speed and impact parameter, the unsigned deflection still satisfies $\cot(\varphi/2)=2p/b$ with $b=2|\kappa|/(mu^2)$. The centre of attraction is at the **inner** focus of the occupied hyperbolic branch; the particle turns toward the centre rather than away from it, and $e' = \cos\varphi\, e - \sin\varphi\, d/p$ (Rutherford, Section 2, footnote on attractive forces). Here $b$ is a length scale, not a head-on stopping distance.
+4. For attraction ($\kappa<0$) at the same incoming speed and impact parameter, the unsigned deflection still satisfies $\cot(\varphi/2)=2p/b$ with $b=2|\kappa|/(mu^2)$. The centre of attraction is at the **inner** focus of the occupied hyperbolic branch; the particle turns toward the centre rather than away from it, and $e' = \cos\varphi\, e - \sin\varphi\, d/p$; the deflection angle is Rutherford's (Section 2, p. 673, footnote to Eq. (1): "the deflexion is unaltered if the forces are attractive instead of repulsive"). Here $b$ is a length scale, not a head-on stopping distance.
 
 The scattering centre is fixed, as for a target much heavier than the particle. For a target of finite mass $M$ the same relations hold in the centre-of-mass frame with $m$ replaced by $mM/(m + M)$, $u$ the relative speed and $\varphi$ the centre-of-mass angle.
 
