@@ -1,6 +1,6 @@
 # Splitting fields are unique up to base-field isomorphism
 
-Fix a nonconstant polynomial $f\in F[X]$ over a field $F$. If $E$ and $L$ are splitting fields of $f$ over $F$, there is an isomorphism of fields $E\to L$ that is the identity on $F$. It is the isomorphism class that is unique, not the choice of isomorphism.
+Let $f\in F[X]$ be nonconstant over a field $F$, and denote the chosen splitting field of $f$ by $S_f$. For every splitting field $E$ of $f$ over $F$, there exists a field isomorphism $E\to S_f$ whose restriction to $F$ is the identity.
 
 ## Remarks
 

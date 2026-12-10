@@ -7,6 +7,7 @@ Let $E/F$ be a finite extension of fields. Fix an embedding of $E$ in an algebra
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Subfield](../../../Algebra/rings-and-fields/subfield.md)
 - [Every field has an algebraic closure](../algebraic-closure-existence.md)
+- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
 
