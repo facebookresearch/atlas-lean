@@ -30846,6 +30846,7 @@
   "WantedExt/Probability/ShiftedGaussianTotalVariationWanted": {"to": "Probability/statistical-estimation", "title": "Minimax lower bounds"},
   "WantedExt/Probability/SignMatrixSingularityOWR17469Problem006Wanted": {"to": "Probability/high-dimensional-probability", "title": "Singularity of random sign matrices"},
   "WantedExt/Probability/SimpleRandomWalkMaximumWanted": {"to": "Probability/random-walks", "title": "Maximum of a Fair Simple Walk", "folder": "simple-walk-maximum"},
+  "WantedExt/Probability/SpaceTimeWhiteNoiseWanted": {"to": "Probability/stochastic-processes", "title": "Stochastic heat equation and KPZ universality"},
   "WantedExt/Probability/Statistics/CovarianceBandingWanted": {"to": "Probability/linear-models-multivariate", "title": "Regularized covariance estimation by banding"},
   "WantedExt/Probability/Statistics/DKWInequalityWanted": {"to": "Probability/nonparametric-survival", "title": "Glivenko–Cantelli theorem"},
   "WantedExt/Probability/Statistics/DecisionCurveNetBenefitWanted": {"to": "Probability/bayesian-statistics/decision-theory", "title": "Diagnostic ROC and decision-curve net benefit"},
