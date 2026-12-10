@@ -2,7 +2,7 @@
 
 For a class of finite **ordered graphs** $(V,E,<)$, bounded twin-width is equivalent to bounded flip-width. The latter means a separate uniform bound for each finite radius. Both widths are taken on the structure with its edge relation **and its specified total order**, not on the graph obtained by forgetting the order.
 
-For twin-width, two parts must be homogeneous for both relations in both directions to avoid a red edge. In the binary-structure flipper game a single partition into at most $k$ parts serves both relations. For each relation, its truth value can be toggled on selected ordered pairs of parts. Movement uses the undirected Gaifman graph of the previous flip: distinct vertices are neighbors when a flipped relation contains the pair in either direction. Forgetting the order before the game changes this adjacency.
+In the binary-structure flipper game a single partition into at most $k$ parts serves both relations. For each relation, its truth value can be toggled on selected ordered pairs of parts. Movement uses the undirected Gaifman graph of the previous flip: distinct vertices are neighbors when a flipped relation contains the pair in either direction. Forgetting the order before the game changes this adjacency.
 
 ## Depends on
 
