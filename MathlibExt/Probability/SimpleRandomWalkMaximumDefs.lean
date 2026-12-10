@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Order.PartialSups
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Process.HittingTime

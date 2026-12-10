@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Linkage
 public import MathlibExt.Probability.Statistics.MultipleTesting.Basic
 public import Mathlib.Probability.Independence.Basic

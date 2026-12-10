@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Streaming.Algorithm
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Data.List.Permutation

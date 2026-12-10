@@ -29,7 +29,6 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.Subgroup.Center
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.ErdosProblem1098
 
 @[expose] public section

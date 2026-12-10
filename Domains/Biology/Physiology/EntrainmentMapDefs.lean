@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Physiology.EntrainmentMap
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.ODE.Basic

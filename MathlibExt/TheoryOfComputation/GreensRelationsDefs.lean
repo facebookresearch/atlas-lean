@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Idempotent
 public import Mathlib.Algebra.Group.WithOne.Defs
 public import Mathlib.Basic.Finite.Defs
