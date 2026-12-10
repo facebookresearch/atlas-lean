@@ -16,7 +16,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.MapFirst
 
 /-!
-# Closure properties of the class IP
+# Closure under reductions and a relaxed membership criterion for IP
 
 * `mem_IP_of_unary`: a verifier whose numbers of rounds and coins and whose message-length cap
   depend on the input, each computable in unary in polynomial time, gives membership in

@@ -301,6 +301,7 @@ theorem unframeBits_encode (x : List Bool) : unframeBits (bitEncode x) = x := by
     rw [blocks_frame, ih]
     rfl
 
+/-- Reading back the frame payloads of the empty bit string gives the empty bit string. -/
 @[simp] theorem unframeBits_nil : unframeBits [] = [] := by
   simp [unframeBits]
 
