@@ -1,3 +1,4 @@
 # Observer-based prediction for delayed SIR control
 
-- [Observer-based predictor for an SIR model with delayed control and measurement](observer-based-predictor-for-sir-with-delays.md)
+- [Quadratic stability of a delay-free SIR observer](quadratic-stability-of-a-delay-free-sir-observer.md)
+- [LMI stability test for the delayed SIR predictor](lmi-stability-test-for-the-delayed-sir-predictor.md)
