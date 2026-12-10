@@ -101,9 +101,9 @@ theorem algebraBoundary_two_tensor :
       ((KaehlerDifferential.Hochschild.boundaryTwo k A).lTensor M).comp
         (algebraTwoTensorEquiv k A M).toLinearMap := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   apply LinearMap.restrictScalars_injective k
   apply ModuleCat.Algebra.Hochschild.tensorPower_ext
   intro m a

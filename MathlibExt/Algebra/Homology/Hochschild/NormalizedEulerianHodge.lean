@@ -44,10 +44,10 @@ variable (k : Type u) [CommRing k] [Algebra ℚ k]
   [SMulCommClass k A M] [IsScalarTower k A M]
 
 local instance : Module Aᵐᵒᵖ M := Module.oppositeOfCommutingAction A M
-local instance : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_actionsComm A M
+local instance : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := A)
 local instance : SMulCommClass k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := k)
 local instance : IsScalarTower k Aᵐᵒᵖ M :=
-  Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  Module.oppositeOfCommutingAction_scalarTower A M (R := k)
 
 /-- The normalized Eulerian projector in degree zero.
 

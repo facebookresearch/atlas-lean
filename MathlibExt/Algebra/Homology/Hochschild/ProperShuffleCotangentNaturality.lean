@@ -400,14 +400,14 @@ Hochschild boundary has value b_k,n(x)=algebraBoundary_n(x), the value of the A-
 on the same tensor. -/
 theorem originalBoundary_value (n : ℕ) (x : M ⊗[k] TensorPower k (n + 1) A) :
     letI := Module.oppositeOfCommutingAction A M
-    letI := Module.oppositeOfCommutingAction_actionsComm A M
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
     letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-    letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
     (ModuleCat.Algebra.Hochschild.boundary k A M n).hom x = algebraBoundary k A M n x := by
   let _ := Module.oppositeOfCommutingAction A M
-  let _ := Module.oppositeOfCommutingAction_actionsComm A M
+  let _ := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let _ := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let _ := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let _ := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   have h := congrArg ModuleCat.Hom.hom (ModuleCat.Algebra.Hochschild.chainComplex_d k A M n)
   exact (LinearMap.congr_fun h x).symm
 
@@ -421,13 +421,13 @@ theorem originalBoundary_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     algebraBoundary k B N n (linearMap g.toNonUnitalAlgHom f (n + 1) x) =
       linearMap g.toNonUnitalAlgHom f n (algebraBoundary k A M n x) := by
   let _ := Module.oppositeOfCommutingAction A M
-  let _ := Module.oppositeOfCommutingAction_actionsComm A M
+  let _ := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let _ := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let _ := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let _ := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let _ := Module.oppositeOfCommutingAction B N
-  let _ := Module.oppositeOfCommutingAction_actionsComm B N
+  let _ := Module.oppositeOfCommutingAction_smulComm B N (R := B)
   let _ := Module.oppositeOfCommutingAction_smulComm B N (R := k)
-  let _ := Module.oppositeOfCommutingAction_isScalarTower B N (R := k)
+  let _ := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   have h := LinearMap.congr_fun (linearMap_boundary_comm g.toNonUnitalAlgHom f hf
     (by intro a m; exact hf a m) n) x
   change (ModuleCat.Algebra.Hochschild.boundary k B N n).hom (linearMap g.toNonUnitalAlgHom f (n +

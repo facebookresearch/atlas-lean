@@ -45,8 +45,7 @@ local notation "V" => σ →₀ k
 
 -- Use the canonical symmetric opposite-action dictionaries locally.
 attribute [local instance] Module.oppositeOfCommutingAction
-    Module.oppositeOfCommutingAction_actionsComm
-  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_isScalarTower
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 
 /-- Let k be a commutative ℚ-algebra, A = k[σ] and M a compatible A-module with its symmetric right
 action. For n,i : ℕ and x ∈ M ⊗[k] ∧ⁿₖ(⊕ᵢ∈σ k·eᵢ), write sₙ(x) for

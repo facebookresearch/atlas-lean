@@ -9,7 +9,7 @@ module
 
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Prod
-public import Domains.Biology.CumomerCascadeEdgeCounts
+public import Domains.Biology.Dynamics.CumomerCascadeEdgeCounts
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Image
 
