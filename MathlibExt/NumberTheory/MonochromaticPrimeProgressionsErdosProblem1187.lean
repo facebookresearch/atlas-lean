@@ -61,7 +61,7 @@ public theorem monochromaticPrimeProgressions_holds : monochromaticPrimeProgress
     MathlibExt.NumberTheory.GreenTao.green_tao_monochromatic k hr (fun n : ℕ => c n)
   have hcast : ∀ n : ℕ, ((a + n * d : ℕ) : ℤ) = (a : ℤ) + n • (d : ℤ) := by
     intro n
-    simp [nsmul_eq_mul]
+    simp
   have hinj : Function.Injective (fun n : Fin k => (a : ℤ) + (n : ℕ) • (d : ℤ)) := by
     intro x y hxy
     simp only [nsmul_eq_mul] at hxy
