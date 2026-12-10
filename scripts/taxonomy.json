@@ -25714,6 +25714,7 @@
   "Domains/Biology/StatisticalGenetics/AssociationTests/BDeuExpansion": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BDeuPurityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BQuartetInferenceWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
+  "WantedExt/Biology/BackdoorAdjustmentWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/BackgroundMortalityEquivalenceWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/BackwardMigrationRatesWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
   "WantedExt/Biology/BalanceValueMetaconceptWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Tree balance metaconcepts"},
