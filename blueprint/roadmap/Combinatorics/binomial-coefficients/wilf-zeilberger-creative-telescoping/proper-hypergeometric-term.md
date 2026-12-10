@@ -14,11 +14,13 @@ The term $F(n, k)$ is **well-defined** at $(n, k)$ whenever no numerator factori
 
 ## Depends on
 
-- [Hypergeometric term and term similarity](../gosper-petkovsek-summation/hypergeometric-term.md)
+- [Hypergeometric term over a field](../gosper-petkovsek-summation/hypergeometric-term-over-a-field.md)
+- [Similar hypergeometric terms](../gosper-petkovsek-summation/similar-hypergeometric-terms.md)
 
 ## Proof depends on
 
-- [Hypergeometric term and term similarity](../gosper-petkovsek-summation/hypergeometric-term.md)
+- [Hypergeometric term over a field](../gosper-petkovsek-summation/hypergeometric-term-over-a-field.md)
+- [Similar hypergeometric terms](../gosper-petkovsek-summation/similar-hypergeometric-terms.md)
 
 ## Sources
 

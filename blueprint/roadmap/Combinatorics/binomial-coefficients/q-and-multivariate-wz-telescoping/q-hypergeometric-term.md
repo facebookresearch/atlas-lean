@@ -24,12 +24,14 @@ The coefficients of [Basic hypergeometric series](../../../Analysis/special-func
 
 ## Depends on
 
-- [Hypergeometric term and term similarity](../gosper-petkovsek-summation/hypergeometric-term.md)
+- [Hypergeometric term over a field](../gosper-petkovsek-summation/hypergeometric-term-over-a-field.md)
+- [Similar hypergeometric terms](../gosper-petkovsek-summation/similar-hypergeometric-terms.md)
 - [Finite $Q$-Pochhammer symbol](../../symmetric-functions-q-analogues/gaussian-binomial-coefficients/q-poch-fin.md)
 
 ## Proof depends on
 
-- [Hypergeometric term and term similarity](../gosper-petkovsek-summation/hypergeometric-term.md)
+- [Hypergeometric term over a field](../gosper-petkovsek-summation/hypergeometric-term-over-a-field.md)
+- [Similar hypergeometric terms](../gosper-petkovsek-summation/similar-hypergeometric-terms.md)
 - [Finite $Q$-Pochhammer symbol](../../symmetric-functions-q-analogues/gaussian-binomial-coefficients/q-poch-fin.md)
 
 ## Sources
