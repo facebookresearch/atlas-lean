@@ -211,7 +211,8 @@ def IsBlock (μ : Matching W F) (W' : Finset W) (F' : Finset F) (μ' : Matching 
 
 /-- **Core matching.** In a many-to-many matching market with workers $W$, firms $F$ and
 preferences $P$, a matching $\mu$ is a core matching if it has no block: no triple
-$\langle W', F', \mu' \rangle$ with $W' \cup F' \ne \emptyset$ and $\mu'$ a matching such that
+$\langle W', F', \mu' \rangle$ of a finite set $W' \subseteq W$, a finite set $F' \subseteq F$ and a
+matching $\mu'$, with $W' \cup F' \ne \emptyset$, such that
 every $s \in W' \cup F'$ has $\mu'(s) \subseteq W' \cup F'$ and $\mu'(s) \mathrel{R(s)} \mu(s)$,
 and some $s \in W' \cup F'$ has $\mu'(s) \mathrel{P(s)} \mu(s)$.
 
@@ -245,7 +246,8 @@ def IsSetwiseBlock (μ : Matching W F) (W' : Finset W) (F' : Finset F) (μ' : Ma
 /-- **Setwise stable matching.** In a many-to-many matching market with workers $W$, firms $F$
 and preferences $P$, a matching $\mu$ is setwise stable if it is individually rational,
 $\mu(a) = \mathrm{Ch}(\mu(a), P(a))$ for every agent $a$, and has no setwise block: no triple
-$\langle W', F', \mu' \rangle$ with $W' \cup F' \ne \emptyset$ and $\mu'$ a matching such that every
+$\langle W', F', \mu' \rangle$ of a finite set $W' \subseteq W$, a finite set $F' \subseteq F$ and a
+matching $\mu'$, with $W' \cup F' \ne \emptyset$, such that every
 $s \in W' \cup F'$ has $\mu'(s) \setminus \mu(s) \subseteq W' \cup F'$,
 $\mu'(s) \mathrel{P(s)} \mu(s)$ and $\mu'(s) = \mathrm{Ch}(\mu'(s), P(s))$.
 
