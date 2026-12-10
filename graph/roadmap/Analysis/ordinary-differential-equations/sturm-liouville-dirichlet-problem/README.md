@@ -5,4 +5,5 @@
 - [Existence for the one-dimensional Dirichlet problem](dirichlet-1d-exists.md)
 - [Uniqueness for the one-dimensional Dirichlet problem](dirichlet-1d-unique.md)
 - [Single-mode heat-equation solution](single-mode-heat-equation-solution/README.md)
+- [Green functions for second-order Dirichlet problems](green-functions-for-second-order-dirichlet-problems/README.md)
 - [Two-solution Green kernels on the line](two-solution-green-kernels-on-the-line/README.md)

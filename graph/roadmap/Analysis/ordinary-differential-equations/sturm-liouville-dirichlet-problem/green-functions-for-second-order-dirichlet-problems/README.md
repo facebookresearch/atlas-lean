@@ -1,4 +1,4 @@
-# Dirichlet Green kernels and steady heat flow in a rod
+# Green functions for second-order Dirichlet problems
 
 A Green kernel gives the response to a distributed source separately from the response to the endpoint temperatures. The steady rod with surface heat loss gives an explicit kernel.
 

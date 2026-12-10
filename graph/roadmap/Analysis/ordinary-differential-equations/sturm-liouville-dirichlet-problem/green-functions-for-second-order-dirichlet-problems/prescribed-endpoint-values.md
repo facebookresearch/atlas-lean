@@ -1,6 +1,6 @@
 # Green representation with prescribed endpoint values
 
-Let $Lu=au''+bu'+cu$ on $[0,1]$ have real continuous coefficients with $a$ nowhere zero. Suppose the homogeneous Dirichlet problem for $L$ has only the zero solution, and denote its Green function by $g$. Given a continuous real forcing $f$ and endpoint values $\alpha_0,\alpha_1\in\mathbb R$, the solution of $Lu=f$ with $u(0)=\alpha_0$ and $u(1)=\alpha_1$ is given, for $0<x<1$, by
+Let $Lu=au''+bu'+cu$ on $[0,1]$ have real continuous coefficients with $a(x)>0$ for every $x\in[0,1]$. Suppose the homogeneous Dirichlet problem for $L$ has only the zero solution, and denote its Green function by $g$. Given a continuous real forcing $f$ and endpoint values $\alpha_0,\alpha_1\in\mathbb R$, the solution of $Lu=f$ with $u(0)=\alpha_0$ and $u(1)=\alpha_1$ is given, for $0<x<1$, by
 
 $$
 u(x)=\int_0^1 g(x,y)f(y)\,dy
