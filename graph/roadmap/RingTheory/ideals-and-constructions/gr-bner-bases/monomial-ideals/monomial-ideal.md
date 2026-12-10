@@ -8,8 +8,11 @@ that $I=(x^a:a\in E)$. The generators in this definition have coefficient $1$.
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Multivariate polynomials and their coefficients](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
+
+## Expansion
+
+The statement needs a definition of a multivariate polynomial ring and its coefficient-one monomials (Moore–Rogers–Sather-Wagstaff, Appendix A.1–A.2 and Definition 1.1.1).
 
 ## Sources
 
