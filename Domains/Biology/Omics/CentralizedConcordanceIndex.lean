@@ -35,14 +35,14 @@ and “Estimate the significance of the CCI”, doi:10.1186/s12864-016-2912-y.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.CentralizedConcordanceIndex
+namespace Domains.Biology.Omics.CentralizedConcordanceIndex
 
 open Matrix Matrix.EckartYoungFrobenius
 open MathlibExt.Probability.Statistics
 open MathlibExt.Probability.Statistics.CentralizedConcordance
 
 /-- A candidate co-expression module in expression dataset `X` is a selection of `n` distinct
- genes whose profiles across the same `N` samples are nonconstant, with `2 ≤ n` and `3 ≤ N`.
+ genes whose profiles across the same `N` samples are nonconstant, with $2 \le n$ and $3 \le N$.
  Source: Han et al., Methods, Propositions 1–2; an embedding records the selected gene identities
  without replacement. -/
 abbrev GeneModule {Gene : Type*} {N : ℕ} (X : Matrix Gene (Fin N) ℝ) (n : ℕ) :=
@@ -52,8 +52,8 @@ namespace GeneModule
 
 variable {Gene : Type*} {n N : ℕ} {X : Matrix Gene (Fin N) ℝ}
 
-/-- The raw expression matrix of a candidate co-expression module: entry `(i,k)` is the
- expression of the `i`th selected gene in sample `k` of `X` (`n ≥ 2`, `N ≥ 3`, no constant
+/-- The raw expression matrix of a candidate co-expression module: entry $(i, k)$ is the
+ expression of the `i`th selected gene in sample `k` of `X` ($n \ge 2$, $N \ge 3$, no constant
  selected profile). Source: Han et al., Methods, Eq. (1). -/
 def profiles (M : GeneModule X n) : Matrix (Fin n) (Fin N) ℝ := X.submatrix M.val id
 
@@ -79,7 +79,7 @@ private theorem perfect_pair {G : Matrix (Fin n) (Fin N) ℝ} (h : Admissible G)
   · exact (congrArg abs rev).trans cross
   · exact diag 1
 
-/-- If two genes in a module (`n ≥ 2`, `N ≥ 3`, nonconstant selected profiles) have absolute
+/-- If two genes in a module ($n \ge 2$, $N \ge 3$, nonconstant selected profiles) have absolute
  Pearson correlation one, then the first raw profile is a nonzero multiple of the second plus a
  constant across samples. Source: Han et al., Methods, Eq. (3); the nonzero slope follows here
  from nonconstancy. No condition on the module's other correlations is required. -/
@@ -90,7 +90,7 @@ theorem affine_profile_of_perfect_pair (M : GeneModule X n) (i r : Fin n)
   obtain ⟨a, b, ha, he⟩ := raw_affine_of_perfect hP hcorr 1
   exact ⟨a 0, b 0, ha 0, he 0⟩
 
-/-- In a gene module with `n ≥ 2`, `N ≥ 3` and nonconstant profiles, CCI is one iff every gene
+/-- In a gene module with $n \ge 2$, $N \ge 3$ and nonconstant profiles, CCI is one iff every gene
  has absolute Pearson correlation one with the specified reference gene `r`. Derived here from
  the signed standardized-row characterization in Han et al., Methods, Proposition 2. -/
 theorem cci_eq_one_iff_reference (M : GeneModule X n) (r : Fin n) :
@@ -106,7 +106,7 @@ theorem cci_eq_one_iff_reference (M : GeneModule X n) (r : Fin n) :
   choose s hs he using row
   exact ⟨s, hs, Matrix.ext he⟩
 
-/-- For `n ≥ 2` nonconstant gene profiles across `N ≥ 3` samples with all absolute pairwise
+/-- For $n \ge 2$ nonconstant gene profiles across $N \ge 3$ samples with all absolute pairwise
  Pearson correlations one, the raw matrix is the sum of two outer products with the reference
  profile and the all-ones row (all reference-profile coefficients are nonzero). Its rank is at
  most two and its top two squared singular values exhaust its Frobenius energy. Independent
@@ -136,7 +136,7 @@ theorem perfect_raw_profiles (M : GeneModule X n) (r : Fin n)
   rw [hab]
   exact (rank_add_le A B).trans (add_le_add (rank_vecMulVec_le _ _) (rank_vecMulVec_le _ _))
 
-/-- For `n ≥ 2` nonconstant genes across `N ≥ 3` samples, subtracting each profile's mean and
+/-- For $n \ge 2$ nonconstant genes across $N \ge 3$ samples, subtracting each profile's mean and
  dividing by its centered Euclidean norm gives a matrix `U` with row Gram entries equal to the
  signed raw Pearson coefficients and squared Frobenius norm `n`. If all absolute correlations
  equal one, `U` has rank one and is an outer product of signs with any reference row `r`.
@@ -150,13 +150,14 @@ theorem standardized_profiles (M : GeneModule X n) (r : Fin n) :
   have hs := (perfect_iff_signed M.valid r).mp h
   exact ⟨(signed_iff_rank M.valid r).mp hs, hs⟩
 
-/-- For a selection of `n ≥ 2` nonconstant genes across `N ≥ 3` samples, CCI (the leading
+/-- For a selection of $n \ge 2$ nonconstant genes across $N \ge 3$ samples, CCI (the leading
  squared singular value of the row-standardized matrix `U` divided by `n`) is positive and at
- most one. It is one iff all absolute Pearson coefficients are one and equals the variance
- fraction of the first principal component of `Uᵀ`. The largest eigenvalue of the row
- correlation matrix is `n * CCI`, lies between `n / rank U` and `n`, and is `n` iff the
- correlation matrix has rank one. Source: Han et al., Methods, definition following Eq. (11);
- the bounds, equivalences and principal-component interpretation are derived here. -/
+ most one. It is one iff all absolute Pearson coefficients are one, and it equals the variance
+ fraction of the first principal component of $U^{\mathsf T}$. The largest eigenvalue of the
+ row correlation matrix is $n \cdot \mathrm{CCI}$, lies between $n / \operatorname{rank} U$
+ and `n`, and is `n` iff the correlation matrix has rank one. Source: Han et al., Methods,
+ definition following Eq. (11); the bounds, equivalences and principal-component
+ interpretation are derived here. -/
 theorem cci_spectral_characterization (M : GeneModule X n) :
     let G := M.profiles
     let U := standardized G
@@ -198,14 +199,14 @@ private theorem standardize_shuffle (G : Matrix (Fin n) (Fin N) ℝ)
   ext i k
   exact congrArg₂ (· / ·) (hc i k) (hl i)
 
-/-- For a module of `n ≥ 2` distinct nonconstant genes across `N ≥ 3` samples and a realized
+/-- For a module of $n \ge 2$ distinct nonconstant genes across $N \ge 3$ samples and a realized
  permutation of the samples for each gene, the permutation-null score is the leading squared
  singular value of the **permuted standardized** profiles divided by `n`.
  Source: Han et al., Methods, “Estimate the significance of the CCI”, first experiment. -/
 noncomputable def permutationScore (M : GeneModule X n) (π : Fin n → Equiv.Perm (Fin N)) : ℝ :=
   (toEuclideanLin (of fun i k => standardized M.profiles i (π i k))).singularValues 0 ^ 2 / n
 
-/-- For `n ≥ 2` distinct nonconstant genes across `N ≥ 3` samples, the score for any specified
+/-- For $n \ge 2$ distinct nonconstant genes across $N \ge 3$ samples, the score for any specified
  within-gene sample permutations equals the CCI computed after permuting the raw entries of
  each selected profile. Derived here from the row standardization and permutation experiment
  of Han et al., Methods, Eqs. (7)–(8) and “Estimate the significance of the CCI”. -/
@@ -215,19 +216,19 @@ theorem permutationScore_eq_raw (M : GeneModule X n) (π : Fin n → Equiv.Perm 
   rw [cci, standardize_shuffle]
   rfl
 
-/-- For a module of `n ≥ 2` distinct nonconstant genes across `N ≥ 3` samples and `B > 0`
+/-- For a module of $n \ge 2$ distinct nonconstant genes across $N \ge 3$ samples and $B > 0$
  realized rowwise shuffles, the permutation tail fraction counts shuffled CCI scores **at least**
- the observed CCI and divides by `B`, with no pseudocount. Source: Han et al., Methods,
+ the observed CCI and divides by $B$, with no pseudocount. Source: Han et al., Methods,
  “Estimate the significance of the CCI”, definition of the permutation statistic. -/
 noncomputable def permutationTailFraction (M : GeneModule X n) {b : ℕ}
     (draw : Fin (b + 1) → Fin n → Equiv.Perm (Fin N)) : ℝ :=
   ((Finset.univ.filter fun t => cci M.profiles ≤ M.permutationScore (draw t)).card : ℝ) / (b + 1)
 
-/-- For an observed module and `B ≥ 2` reference modules, each selecting `n ≥ 2` distinct
- nonconstant genes from the same expression dataset across `N ≥ 3` samples, subtract the mean
- of the `B` reference CCIs from the observed CCI and divide by their standard deviation.
+/-- For an observed module and $B \ge 2$ reference modules, each selecting $n \ge 2$ distinct
+ nonconstant genes from the same expression dataset across $N \ge 3$ samples, subtract the mean
+ of the $B$ reference CCIs from the observed CCI and divide by their standard deviation.
  Han et al., Methods, “Estimate the significance of the CCI”, give this random-gene-set z-score;
- the sample-SD divisor `B - 1` and `none` for zero reference dispersion are explicit conventions
+ the sample-SD divisor $B - 1$ and `none` for zero reference dispersion are explicit conventions
  here. The inputs are realized selections, not an assumption of a Gaussian null distribution. -/
 noncomputable def geneSetZScore (M : GeneModule X n) {b : ℕ}
     (draw : Fin (b + 2) → GeneModule X n) : Option ℝ :=
@@ -237,4 +238,4 @@ noncomputable def geneSetZScore (M : GeneModule X n) {b : ℕ}
   if sd = 0 then none else some ((cci M.profiles - mean) / sd)
 
 end GeneModule
-end Domains.Biology.Bioinformatics.CentralizedConcordanceIndex
+end Domains.Biology.Omics.CentralizedConcordanceIndex
