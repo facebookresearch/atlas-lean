@@ -22,7 +22,8 @@ which replaces $c=V$ as the third equation.
 
 ## Depends on
 
-- [Travelling waves of the proliferating–quiescent glioma model](travelling-waves-of-the-proliferating-quiescent-glioma-model.md)
+- [Reduced glioma wave system: positivity and bounds](reduced-glioma-wave-system-positivity-and-bounds.md)
+- [Heteroclinic front of the reduced glioma system](heteroclinic-front-of-the-reduced-glioma-system.md)
 
 ## Expansion
 
