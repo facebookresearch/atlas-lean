@@ -16,7 +16,7 @@ simple graph with no subgraph isomorphic to $H$.
 ## Proof depends on
 
 - [Pair-layer graphs](pair-layer-graphs.md)
-- [Extremal lower bound for pair-layer graphs along Hamming sampling orders](sampled-hamming-hosts-excluding-pair-layer-graphs.md)
+- [Extremal lower bound at the Hamming sampling orders](hamming-sampling/sampled-order-bound.md)
 - [Extremal lower bounds between sampled orders](extremal-lower-bounds-between-sampled-orders.md)
 
 ## Proof outline

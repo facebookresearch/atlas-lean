@@ -43,14 +43,15 @@ public import MathlibExt.Combinatorics.HoneycombConnectiveConstant
 namespace MathlibExt.Combinatorics.HoneycombConnectiveConstantWanted
 namespace Combinatorics.HoneycombConnectiveConstant
 
-open Filter Topology
-
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 50000000 in
+-- `decide` enumerates all `3 ^ 6` direction words in the elaborator.
 /-- **Six-step self-avoiding walks on the honeycomb lattice.** There are exactly $90$
 self-avoiding walks with $6$ steps on the honeycomb lattice starting at a fixed vertex.
 
 Six is the first length at which a walk can close a hexagon. -/
 theorem walkCount_six : walkCount 6 = 90 := by
-  decide +kernel
+  decide
 
 end Combinatorics.HoneycombConnectiveConstant
 

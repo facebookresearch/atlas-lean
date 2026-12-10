@@ -2,7 +2,7 @@
 
 Dynamic contracting with evolving private information and hidden actions: orthogonalized representation, payoff irrelevance, and implementability of monotone rules.
 
-- [The equilibrium payoff is the integral of the marginal payoff along the diagonal](equilibrium-payoff-is-the-integral-of-the-marginal-payoff.md)
+- [The payoff increment from type zero is the integral of the diagonal marginal payoff](equilibrium-payoff-is-the-integral-of-the-marginal-payoff.md)
 - [The agent's equilibrium payoff is Lipschitz under explicit bounds](equilibrium-payoff-is-lipschitz-under-explicit-bounds.md)
 - [The orthogonalized dynamic contracting model](orthogonalized-dynamic-contracting-model.md)
 - [Payoff formula of the dynamic irrelevance theorem under explicit regularity bounds](payoff-formula-under-explicit-regularity-bounds.md)

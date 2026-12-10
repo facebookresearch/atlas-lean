@@ -10,12 +10,6 @@ $$
 \sum_{y:t_y>0}t_y\min\{m_y,\ d+v_y\}.
 $$
 
-## Proof and exercise
-
-At the last node with known state choose an attaining statewise minimizer. Conditional on $y$, apply the one-stage break-even comparison to the experiment that reveals the state: stopping attains $m_y$, while buying attains $d+v_y$. Each history admits either continuation independently: pick the cheaper one, or either at equality. Every competing policy costs at least this much at each supported history. Multiplication by $t_y$ and summation give both the lower bound and a policy attaining it. No posterior or optimality condition is required at a null history.
-
-**Exercise.** Suppose the two branch masses are $7/20,13/20$, stopping costs are $4/7,2/13$, perfect-information losses are zero, and $d=1/4$. Buy only on the first branch, for loss $3/16$. If instead purchase must be decided before seeing the sign, the better fixed choice costs $\min\{1/4,3/10\}=1/4$. The timing of the decision cannot be dropped from the theorem.
-
 ## Depends on
 
 - [Informed value for a finite observation](../value-of-information-for-finite-decisions/informed-value.md)
@@ -24,6 +18,14 @@ At the last node with known state choose an attaining statewise minimizer. Condi
 
 - [Informed value for a finite observation](../value-of-information-for-finite-decisions/informed-value.md)
 - [Break-even price of a finite signal](break-even-price.md)
+
+## Expansion
+
+Derived here, not stated by the cited sources:
+
+At the last node with known state choose an attaining statewise minimizer. Conditional on $y$, apply the one-stage break-even comparison to the experiment that reveals the state: stopping attains $m_y$, while buying attains $d+v_y$. Each history admits either continuation independently: pick the cheaper one, or either at equality. Every competing policy costs at least this much at each supported history. Multiplication by $t_y$ and summation give both the lower bound and a policy attaining it. No posterior or optimality condition is required at a null history.
+
+**Exercise.** Suppose the two branch masses are $7/20,13/20$, stopping costs are $4/7,2/13$, perfect-information losses are zero, and $d=1/4$. Buy only on the first branch, for loss $3/16$. If instead purchase must be decided before seeing the sign, the better fixed choice costs $\min\{1/4,3/10\}=1/4$. The timing of the decision cannot be dropped from the theorem.
 
 ## Sources
 
