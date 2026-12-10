@@ -24,9 +24,11 @@ doi:10.1007/3-540-08342-1_20.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.MultipleChoiceMatchingBipartiteDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import WantedExt.Complexity.NPComplete.MultipleChoiceMatchingWanted
 
 @[expose] public section
 
@@ -57,24 +59,37 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **MULTIPLE CHOICE MATCHING belongs to NP for bipartite graphs, classes of at most 2 edges and
-`K = |V|/2`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time.
--/
-public theorem_wanted multipleChoiceMatchingBipartite_mem_NP :
-    multipleChoiceMatchingBipartiteDec ∈ Cslib.Complexity.NP
+/-- Well-formedness of an instance: the parent's (a simple edge list in range, each edge
+listed once with one class label, `K` positive), the graph is bipartite, every class contains
+at most 2 edges, and `K = |V|/2`. -/
+def WellFormed (i : MultipleChoiceMatchingInstance) : Prop :=
+  MultipleChoiceMatching.WellFormed i ∧ (Graph i).IsBipartite ∧
+    (∀ c, (i.2.1.filter fun e => e.2.2 = c).length ≤ 2) ∧ 2 * i.2.2 = i.1
 
-/-- **SAT reduces to MULTIPLE CHOICE MATCHING for bipartite graphs, classes of at most 2 edges and
-`K = |V|/2`.** The reduction is polynomial-time and preserves the decision on every bit string.
+open Classical in
+/-- MULTIPLE CHOICE MATCHING restricted to bipartite graphs, classes of at most 2 edges and
+`K = |V|/2`, as a decision problem over bitstrings. -/
+noncomputable def multipleChoiceMatchingBipartiteDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := MultipleChoiceMatchingInstance) x with
+  | some i => decide (WellFormed i ∧ MultipleChoiceMatchingFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT55], comment; Itai, Rodeh and
+/-- **MULTIPLE CHOICE MATCHING is NP-complete for bipartite graphs, classes of at most 2
+edges and `K = |V|/2`.** Source: Garey and Johnson (1979), [GT55], comment; Itai, Rodeh and
 Tanimoto (1978); Itai and Rodeh (1977). -/
-public theorem_wanted satDec_polyManyOneRed_multipleChoiceMatchingBipartite :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multipleChoiceMatchingBipartiteDec
+public theorem_wanted multipleChoiceMatchingBipartite_npComplete :
+    multipleChoiceMatchingBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L multipleChoiceMatchingBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipleChoiceMatchingBipartite

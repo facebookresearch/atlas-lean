@@ -83,7 +83,26 @@ private theorem entry16_aux_identity {K : Type*} [Field K] (a r x : K) : ∀ (m 
         = (∑ k ∈ Icc 1 m, (a * r * x ^ k) ^ k / (1 - a * x ^ k))
           + (a * r * x ^ (m + 1)) ^ (m + 1) / (1 - a * x ^ (m + 1)) :=
       sum_Icc_succ_top (show (1 : ℕ) ≤ m + 1 by omega) _
-    have hdiff : ∀ k ∈ Icc 1 (m + 1),
+    have hRsplit :
+        (∑ k ∈ Icc 1 (m + 1),
+          a ^ (k - 1) *
+            ((r * x ^ (k - 1)) ^ k - (r * x ^ (k - 1)) ^ (m + 1 + 1)) /
+              (1 - r * x ^ (k - 1)))
+        = (∑ k ∈ Icc 1 m,
+          a ^ (k - 1) *
+            ((r * x ^ (k - 1)) ^ k - (r * x ^ (k - 1)) ^ (m + 1 + 1)) /
+              (1 - r * x ^ (k - 1)))
+          + a ^ (m + 1 - 1) *
+            ((r * x ^ (m + 1 - 1)) ^ (m + 1)
+              - (r * x ^ (m + 1 - 1)) ^ (m + 1 + 1)) /
+              (1 - r * x ^ (m + 1 - 1)) :=
+      sum_Icc_succ_top (show (1 : ℕ) ≤ m + 1 by omega) _
+    have hSsplit :
+        (∑ k ∈ Icc 1 (m + 1), a ^ (k - 1) * (r * x ^ (k - 1)) ^ (m + 1))
+        = (∑ k ∈ Icc 1 m, a ^ (k - 1) * (r * x ^ (k - 1)) ^ (m + 1))
+          + a ^ (m + 1 - 1) * (r * x ^ (m + 1 - 1)) ^ (m + 1) :=
+      sum_Icc_succ_top (show (1 : ℕ) ≤ m + 1 by omega) _
+    have hdiff : ∀ k ∈ Icc 1 m,
         a ^ (k - 1) *
           ((r * x ^ (k - 1)) ^ k - (r * x ^ (k - 1)) ^ (m + 1 + 1)) /
             (1 - r * x ^ (k - 1))
@@ -92,14 +111,37 @@ private theorem entry16_aux_identity {K : Type*} [Field K] (a r x : K) : ∀ (m 
             (1 - r * x ^ (k - 1))
           + a ^ (k - 1) * (r * x ^ (k - 1)) ^ (m + 1) := by
       intro k hk
-      have h1y : (1 : K) - r * x ^ (k - 1) ≠ 0 := hrxm k hk
+      have h1y : (1 : K) - r * x ^ (k - 1) ≠ 0 := hrxm k (sub1 k hk)
       have hps : (r * x ^ (k - 1)) ^ (m + 1 + 1)
           = (r * x ^ (k - 1)) ^ (m + 1) * (r * x ^ (k - 1)) :=
         pow_succ _ _
       rw [hps]
       field_simp [h1y]
       ring
-    -- After `hdiff`, the `k = m + 1` term of the first sum has numerator zero.
+    have hsum :
+        (∑ k ∈ Icc 1 m,
+          a ^ (k - 1) *
+            ((r * x ^ (k - 1)) ^ k - (r * x ^ (k - 1)) ^ (m + 1 + 1)) /
+              (1 - r * x ^ (k - 1)))
+        = (∑ k ∈ Icc 1 m,
+          a ^ (k - 1) *
+            ((r * x ^ (k - 1)) ^ k - (r * x ^ (k - 1)) ^ (m + 1)) /
+              (1 - r * x ^ (k - 1)))
+          + (∑ k ∈ Icc 1 m, a ^ (k - 1) * (r * x ^ (k - 1)) ^ (m + 1)) := by
+      rw [← sum_add_distrib]
+      exact sum_congr rfl hdiff
+    have hlast :
+        a ^ (m + 1 - 1) *
+          ((r * x ^ (m + 1 - 1)) ^ (m + 1)
+            - (r * x ^ (m + 1 - 1)) ^ (m + 1 + 1)) /
+            (1 - r * x ^ (m + 1 - 1))
+        = a ^ (m + 1 - 1) * (r * x ^ (m + 1 - 1)) ^ (m + 1) := by
+      have h1y : (1 : K) - r * x ^ (m + 1 - 1) ≠ 0 := hrxm (m + 1) hmem_top
+      have hps : (r * x ^ (m + 1 - 1)) ^ (m + 1 + 1)
+          = (r * x ^ (m + 1 - 1)) ^ (m + 1) * (r * x ^ (m + 1 - 1)) :=
+        pow_succ _ _
+      rw [hps]
+      field_simp [h1y]
     have hR :
         (∑ k ∈ Icc 1 (m + 1),
           a ^ (k - 1) *
@@ -111,9 +153,8 @@ private theorem entry16_aux_identity {K : Type*} [Field K] (a r x : K) : ∀ (m 
               (1 - r * x ^ (k - 1)))
           + (∑ k ∈ Icc 1 (m + 1),
             a ^ (k - 1) * (r * x ^ (k - 1)) ^ (m + 1)) := by
-      rw [sum_congr rfl hdiff, sum_add_distrib,
-        sum_Icc_succ_top (show (1 : ℕ) ≤ m + 1 by omega), sub_self, mul_zero, zero_div,
-        add_zero]
+      rw [hRsplit, hsum, hlast, hSsplit]
+      abel
     have hterm : ∀ k ∈ Icc 1 (m + 1),
         a ^ (k - 1) * (r * x ^ (k - 1)) ^ (m + 1)
           = r ^ (m + 1) * (a * x ^ (m + 1)) ^ (k - 1) := by

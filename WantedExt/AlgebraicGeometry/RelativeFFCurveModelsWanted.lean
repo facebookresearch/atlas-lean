@@ -9,7 +9,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.GlobalFFCurveModels
-public import MathlibExt.AlgebraicGeometry.LocalFieldUniformizer
 public import MathlibExt.AlgebraicGeometry.GlobalUntiltingDivisorModels
 public import MathlibExt.AlgebraicGeometry.AnalyticBundleModifications
 
@@ -38,10 +37,8 @@ open MathlibExt.AlgebraicGeometry.RelativeFFCurveFamilies
 
 variable (p : ℕ) [Fact p.Prime] {E : MixedField p} (C : CoefficientData p E)
 
-@[deprecated MathlibExt.AlgebraicGeometry.LocalFieldUniformizer.localFieldIntegers
-  (since := "2026-12-05")]
-public alias localFieldIntegers :=
-  MathlibExt.AlgebraicGeometry.LocalFieldUniformizer.localFieldIntegers
+/-- The original complete valuation field is the actual uniformizer localization of O_E. -/
+public def_wanted localFieldIntegers : IntegerPresentation p C
 
 /-- Integrate actual annular ring/sheaf/Frobenius source maps over the original perfectoid base. -/
 public def_wanted annularSource (S : Base p C) : Source p C S

@@ -21,7 +21,7 @@ comp_algebraMap_of_ringEquiv.lean` and
 comp_algebraMap_of_ringEquiv.lean`
 in https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
-Copyright 2026 Anthropic, PBC
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source is machine-generated proof code built around a proof-extraction
 framework; the statements and proofs are reused here with that machinery

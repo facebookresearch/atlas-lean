@@ -20,9 +20,10 @@ doi:10.1145/371920.372165, Appendix B, Theorem 11.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Algorithms.Lean.Online.ListUpdate
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.KemenyScoreDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -49,23 +50,45 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **KEMENY SCORE belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted kemenyScore_mem_NP :
-    kemenyScoreDec ∈ Cslib.Complexity.NP
+/-- An instance: the number `m` of candidates (candidates `0, …, m - 1`), the voters'
+rankings, and the bound `k`. -/
+abbrev KemenyScoreInstance := ℕ × List (List ℕ) × ℕ
 
-/-- **SAT reduces to KEMENY SCORE.** The reduction is polynomial-time and preserves the decision
-on every bit string.
+/-- Well-formedness of an instance: every voter's ranking is a total order of the candidates,
+that is, a permutation of `List.range m`. -/
+def WellFormed (i : KemenyScoreInstance) : Prop :=
+  ∀ v ∈ i.2.1, v.Perm (List.range i.1)
 
-For the underlying NP-hardness result: Bartholdi, Tovey and Trick (1989); Dwork, Kumar, Naor and
-Sivakumar (2001), Theorem 11. -/
-public theorem_wanted satDec_polyManyOneRed_kemenyScore :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec kemenyScoreDec
+/-- Some ranking `π` of the candidates (a permutation of `0, …, m - 1`) has total inversion count
+`∑ ListUpdate.inv v π` at most `k` over the ballots `v`. The ballots are not required to be
+rankings here; when they are, as well-formedness requires, `inv v π` is the Kendall tau
+distance between `v` and `π`. -/
+def KemenyScoreFeasible (i : KemenyScoreInstance) : Prop :=
+  ∃ π : List ℕ, π.Perm (List.range i.1) ∧
+    (i.2.1.map fun v => Cslib.Algorithms.Lean.Online.ListUpdate.inv v π).sum ≤ i.2.2
+
+open Classical in
+/-- KEMENY SCORE as a decision problem over bitstrings. -/
+noncomputable def kemenyScoreDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := KemenyScoreInstance) x with
+  | some i => decide (WellFormed i ∧ KemenyScoreFeasible i)
+  | none => false
+
+/-- **KEMENY SCORE is NP-complete.** Source: Bartholdi, Tovey and Trick (1989); Dwork, Kumar,
+Naor and Sivakumar (2001), Theorem 11. -/
+public theorem_wanted kemenyScore_npComplete :
+    kemenyScoreDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L kemenyScoreDec
 
 end MetaMathlibExt.Complexity.NPComplete.KemenyScore

@@ -246,9 +246,8 @@ end
 /-! ## Correctness -/
 
 mutual
-/-- **Alpha-beta is correct**: for `a ≤ b`, the result of alpha-beta agrees with the minimax
-value after clamping both to the window `[a, b]`. This is equivalent, for `a < b`, to
-conditions (9) of Knuth and Moore (1975). -/
+/-- **Alpha-beta is correct** (Knuth and Moore 1975, Theorem 1): for `a ≤ b`, the result of
+alpha-beta agrees with the minimax value after clamping both to the window `[a, b]`. -/
 theorem alphaBeta_spec : ∀ (p : Bool) (a b : α) (t : GameTree α), a ≤ b →
     max a (min b (alphaBeta p a b t).ret) = max a (min b (minimax p t))
   | _, _, _, .leaf x, _ => by simp [alphaBeta, minimax]

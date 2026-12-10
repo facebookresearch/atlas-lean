@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`OWR-1452-012`), CC BY 4.0.
+Source record `OWR-1452-012`
 # Zhao's vanishing conjecture for quartic forms
 
 Oberwolfach Report 01/2007 (Affine Algebraic Geometry), abstract on the Jacobian conjecture, Section

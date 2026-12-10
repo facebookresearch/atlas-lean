@@ -122,8 +122,8 @@ theorem of_integral_le_one (hnonneg : ∀ ω, 0 ≤ E ω) (hmeas : Measurable E)
     rw [← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ hnonneg)]
     exact ENNReal.ofReal_le_one.2 hle
 
-/-- **Markov inequality for e-values.** An e-value under $P$ is a nonnegative measurable statistic
-$E$ with $\mathbb{E}[E] \le 1$. If $E$ is an e-value and $c > 0$, then $P(E \ge c) \le 1/c$. -/
+/-- **Markov's inequality for e-values.** For `c > 0`, `μ {c ≤ E} ≤ 1 / c`. With `c = 1 / α`
+the test "reject when `E ≥ 1 / α`" has type-I error at most `α`. -/
 theorem measure_ge_le (hE : IsEValue μ E) {c : ℝ} (hc : 0 < c) :
     μ {ω | c ≤ E ω} ≤ ENNReal.ofReal c⁻¹ := by
   calc μ {ω | c ≤ E ω} ≤ μ {ω | ENNReal.ofReal c ≤ ENNReal.ofReal (E ω)} :=
@@ -193,18 +193,16 @@ theorem mul_card_div_le_alpha {α : ℝ} (hα : 0 ≤ α) (H0 : Finset (Fin m)) 
   rw [div_le_iff₀ hm']
   exact mul_le_mul_of_nonneg_left (by exact_mod_cast card_finset_fin_le H0) hα
 
-/-- **E-Bonferroni procedure.** Among $m$ e-values $e_i$, the e-Bonferroni procedure at level
-$\alpha$ rejects those with $m \le \alpha e_i$; for $\alpha > 0$ this reads $e_i \ge m/\alpha$. -/
+/-- The **e-Bonferroni** rejections at level `α` among `m` e-values: those with
+`E i ≥ m / α`, written division-free as `m ≤ α E i`. -/
 noncomputable def eBonferroniRejections (α : ℝ) (e : Fin m → ℝ) : Finset (Fin m) :=
   Finset.univ.filter fun i => (m : ℝ) ≤ α * e i
 
-/-- **E-Bonferroni controls the familywise error rate.** An e-value under $P$ is a nonnegative
-measurable statistic $E$ with $\mathbb{E}[E] \le 1$. If every true-null statistic $E_i$,
-$i \in H_0$, is an e-value and $\alpha > 0$, the probability that e-Bonferroni rejects some true
-null is at most $\alpha|H_0|/m$, with no dependence assumption. For $m = 0$ the bound is $0$.
+/-- **E-Bonferroni controls the FWER.** If every true-null statistic is an e-value, the
+probability that e-Bonferroni rejects some true null is at most `α |H0| / m`. No dependence
+assumption is made.
 
-Source: Vovk and Wang (2021), §2, Proposition 2.2, for the single-e-value tail bound. The stated
-familywise bound follows here by the union bound. -/
+Source: Vovk and Wang (2021). -/
 theorem measure_exists_mem_eBonferroniRejections_le {α : ℝ} (hα : 0 < α)
     (E : Fin m → Ω → ℝ) (H0 : Finset (Fin m)) (hnull : ∀ i ∈ H0, IsEValue μ (E i)) :
     μ {ω | ∃ i ∈ H0, i ∈ eBonferroniRejections α (fun j => E j ω)} ≤
@@ -249,9 +247,8 @@ structure IsTestSupermartingale (μ : Measure Ω) (𝒢 : Filtration ℕ m0) (M 
   /-- A test supermartingale starts with expectation at most one. -/
   integral_zero_le_one : ∫ ω, M 0 ω ∂μ ≤ 1
 
-/-- **A test supermartingale is an e-process.** On a finite measure space, every test
-supermartingale (nonnegative supermartingale with $\mathbb{E}[M_0] \le 1$) is an e-process:
-$\mathbb{E}[M_\tau] \le 1$ for every bounded stopping time $\tau$. -/
+/-- **A test supermartingale is an e-process**: by bounded optional stopping,
+`E[M_τ] ≤ E[M_0] ≤ 1` for every bounded stopping time `τ`. -/
 theorem IsTestSupermartingale.isEProcess [IsFiniteMeasure μ] {𝒢 : Filtration ℕ m0}
     {M : ℕ → Ω → ℝ} (hM : IsTestSupermartingale μ 𝒢 M) : IsEProcess μ 𝒢 M where
   nonneg := hM.nonneg
@@ -312,12 +309,10 @@ theorem measure_exists_le_ge_le (hE : IsEProcess μ 𝒢 E) (N : ℕ) {c : ℝ} 
         exact stoppedValue_hittingBtwn_mem (s := Set.Ici c) ⟨n, ⟨Nat.zero_le n, hn⟩, h⟩
     _ ≤ ENNReal.ofReal c⁻¹ := (hE.isEValue_stoppedValue hτ hbdd).measure_ge_le hc
 
-/-- **Ville’s inequality for e-processes.** An e-process for a filtration under $P$ is a nonnegative
-adapted process $(E_n)$ whose value at every bounded stopping time is an e-value (nonnegative,
-expectation at most $1$). Then for every $c > 0$, $P(\exists n : E_n \ge c) \le 1/c$.
+/-- **Ville's inequality for e-processes, time-uniform.** For `c > 0`, the probability that the
+e-process *ever* reaches `c` is at most `1 / c`.
 
-Source: Ramdas, Ruf, Larsson and Koolen (2022), arXiv:2009.03167v3, §4.4, Proposition 11(2), for
-the threshold test of an e-process; here only bounded-stopping-time validity is assumed. -/
+Source: Ville (1939); Ramdas, Ruf, Larsson and Koolen (2022). -/
 theorem measure_exists_ge_le (hE : IsEProcess μ 𝒢 E) {c : ℝ} (hc : 0 < c) :
     μ {ω | ∃ n, c ≤ E n ω} ≤ ENNReal.ofReal c⁻¹ := by
   have hmono : Monotone fun N : ℕ => {ω | ∃ n ≤ N, c ≤ E n ω} := by
@@ -384,26 +379,24 @@ theorem measure_exists_mem_exists_eBonferroniRejections_le_alpha {α : ℝ} (hα
 
 /-! ### FDR: self-consistent rejection sets and e-BH -/
 
-/-- **Self-consistent rejection sets for e-values.** A rejection set $R$ is self-consistent for
-e-values $e_1, \dots, e_m$ at level $\alpha$ if every $i \in R$ has $m \le \alpha|R|e_i$. For
-$\alpha > 0$ and nonempty $R$ this reads $e_i \ge m/(\alpha|R|)$.
+/-- A rejection set `R` is **self-consistent** for e-values `e` at level `α` if every rejected
+hypothesis has `e i ≥ m / (α |R|)`, written division-free as `m ≤ α |R| e i`.
 
 Source: Wang and Ramdas (2022). -/
 def IsEBHSelfConsistent (α : ℝ) (e : Fin m → ℝ) (R : Finset (Fin m)) : Prop :=
   ∀ i ∈ R, (m : ℝ) ≤ α * R.card * e i
 
-/-- The number of e-values clearing the e-BH threshold for `k` rejections, `m ≤ α k e i`
-(for `α > 0` and `k ≥ 1`, `e i ≥ m / (α k)`). -/
+/-- The number of e-values clearing the e-BH threshold for `k` rejections, `e i ≥ m / (α k)`
+(division-free: `m ≤ α k e i`). -/
 noncomputable def eBHCount (α : ℝ) (e : Fin m → ℝ) (k : ℕ) : ℕ :=
   (Finset.univ.filter fun i => (m : ℝ) ≤ α * k * e i).card
 
 /-- The **e-BH index**: the largest `k ∈ {0, …, m}` such that at least `k` e-values satisfy
-`m ≤ α k e i` (`k = 0` always qualifies). -/
+`e i ≥ m / (α k)` (`k = 0` always qualifies). -/
 noncomputable def eBHIndex (α : ℝ) (e : Fin m → ℝ) : ℕ :=
   ((Finset.range (m + 1)).filter fun k : ℕ => k ≤ eBHCount α e k).max' ⟨0, by simp⟩
 
-/-- The **e-BH rejections**: the e-values with `m ≤ α k̂ e i`, `k̂ = eBHIndex α e` (for `α > 0`
-and `k̂ ≥ 1`, `e i ≥ m / (α k̂)`; nothing is rejected when `k̂ = 0`).
+/-- The **e-BH rejections**: the e-values with `e i ≥ m / (α k̂)`, `k̂ = eBHIndex α e`.
 
 Source: Wang and Ramdas (2022). -/
 noncomputable def eBHRejections (α : ℝ) (e : Fin m → ℝ) : Finset (Fin m) :=
@@ -427,10 +420,7 @@ theorem eBHIndex_le_card_eBHRejections (α : ℝ) (e : Fin m → ℝ) :
   simp only [Finset.mem_filter] at h
   exact h.2
 
-/-- **Maximality of the e-BH index.** For real inputs $e_1, \dots, e_m$ and a real level $\alpha$,
-let $\hat k$ be the largest $j \in \{0, \dots, m\}$ such that at least $j$ of the $e_i$ satisfy
-$m \le \alpha je_i$. If $k \le m$ and at least $k$ inputs satisfy $m \le \alpha ke_i$, then
-$k \le \hat k$. -/
+/-- The e-BH index is the largest qualifying `k ≤ m`. -/
 theorem le_eBHIndex {α : ℝ} {e : Fin m → ℝ} {k : ℕ} (hk : k ≤ m) (h : k ≤ eBHCount α e k) :
     k ≤ eBHIndex α e :=
   Finset.le_max' _ k (by simpa [Nat.lt_succ_iff] using ⟨hk, h⟩)
@@ -471,14 +461,13 @@ theorem falseDiscoveryProportion_le_of_isEBHSelfConsistent {α : ℝ} (hα : 0 �
       _ = α / m * e i * R.card := by ring
   · exact mul_nonneg (div_nonneg hα (Nat.cast_nonneg _)) (he i hi)
 
-/-- **False discovery bound for self-consistent procedures, lower-integral form.** A rejection set
-$R$ is self-consistent for e-values $e_1, \dots, e_m$ at level $\alpha$ if $m \le \alpha|R|e_i$ for
-every $i \in R$. If every true-null statistic is an e-value and $R(\omega)$ is self-consistent for
-every outcome, $\alpha \ge 0$, then the lower integral of the false discovery proportion is at most
-$\alpha|H_0|/m$, with no assumption on the joint law. For $m = 0$ the bound is $0$.
+/-- **Lower-integral FDP bound for self-consistent rejection sets under arbitrary
+dependence.** If every true-null statistic is an e-value and `R ω` is self-consistent for every
+outcome, then the lower integral of the FDP is at most `α |H0| / m`. No assumption is made on
+the joint law of the e-values. The lower integral is the FDR `E[FDP]` only for a measurable FDP;
+`integral_falseDiscoveryProportion_le_of_isEBHSelfConsistent` states the FDR bound.
 
-Source: Wang and Ramdas (2022), §5, Proposition 2 and (12), for the FDR bound and its pointwise
-argument. Here the lower-integral bound allows arbitrary rejection maps. -/
+Source: Wang and Ramdas (2022). -/
 theorem lintegral_falseDiscoveryProportion_le_of_isEBHSelfConsistent {α : ℝ} (hα : 0 ≤ α)
     (E : Fin m → Ω → ℝ) (H0 : Finset (Fin m)) (hnull : ∀ i ∈ H0, IsEValue μ (E i))
     (R : Ω → Finset (Fin m)) (hR : ∀ ω, IsEBHSelfConsistent α (fun j => E j ω) (R ω)) :
@@ -516,16 +505,12 @@ theorem integrable_and_integral_le_of_lintegral_ofReal_le {f : Ω → ℝ} (hf :
   rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hf) hi.aestronglyMeasurable]
   exact ENNReal.toReal_le_of_le_ofReal hb h
 
-/-- **False discovery rate control for self-consistent procedures.** A rejection set $R$ is
-self-consistent for real numbers $e_1, \dots, e_m$ at a real level $\alpha$ if $m \le \alpha|R|e_i$
-for every $i \in R$. If $H_0 \subseteq \{1, \dots, m\}$ is the set of true nulls and every true-null
-statistic is an e-value, $R(\omega)$ is self-consistent for every outcome, $\alpha \ge 0$, and the
-false discovery proportion is almost everywhere measurable, then it is integrable and the false
-discovery rate is at most $\alpha|H_0|/m$, under arbitrary dependence.
+/-- **FDR control for measurable self-consistent rejection procedures under arbitrary
+dependence.** If every true-null statistic is an e-value, `R ω` is self-consistent for every
+outcome, and the FDP of `R` is a.e.-measurable, then the FDP is integrable and
+`E[FDP] ≤ α |H0| / m`. No assumption is made on the joint law of the e-values.
 
-Source: R. Wang and A. Ramdas, *False discovery rate control with e-values* (2022), §5, Proposition
-2 and equation (12), stated for self-consistent e-testing procedures (Borel functions of the
-e-values); author copy https://sas.uwaterloo.ca/~wang/papers/2021Wang-Ramdas-JRSSB.pdf. -/
+Source: Wang and Ramdas (2022). -/
 theorem integral_falseDiscoveryProportion_le_of_isEBHSelfConsistent {α : ℝ} (hα : 0 ≤ α)
     (E : Fin m → Ω → ℝ) (H0 : Finset (Fin m)) (hnull : ∀ i ∈ H0, IsEValue μ (E i))
     (R : Ω → Finset (Fin m)) (hR : ∀ ω, IsEBHSelfConsistent α (fun j => E j ω) (R ω))
@@ -536,15 +521,12 @@ theorem integral_falseDiscoveryProportion_le_of_isEBHSelfConsistent {α : ℝ} (
     (fun _ => falseDiscoveryProportion_nonneg _ _) hRm (by positivity)
     (lintegral_falseDiscoveryProportion_le_of_isEBHSelfConsistent hα E H0 hnull R hR)
 
-/-- **False discovery bound for e-BH, lower-integral form.** For e-values $e_1, \dots, e_m$ and a
-level $\alpha$, let $\hat k$ be the largest $k \le m$ such that at least $k$ of the $e_i$ satisfy
-$m \le \alpha ke_i$; the e-BH procedure rejects all $i$ with $m \le \alpha\hat ke_i$ (for
-$\alpha > 0$ and $\hat k \ge 1$, $e_i \ge m/(\alpha\hat k)$; nothing when $\hat k = 0$). If every
-true-null statistic is an e-value and $\alpha \ge 0$, the lower integral of the e-BH false discovery
-proportion is at most $\alpha|H_0|/m$. For $m = 0$ the bound is $0$.
+/-- **Lower-integral FDP bound for e-BH under arbitrary dependence**: the lower integral of the
+e-BH FDP is at most `α |H0| / m`. The false-null coordinates enter the e-BH index, so this is
+the FDR `E[FDP]` only when they are measurable too;
+`integral_falseDiscoveryProportion_eBHRejections_le` states the FDR bound.
 
-Source: Wang and Ramdas (2022), §5, Proposition 2 and (12), for self-consistency and the
-probability-space FDR bound; the lower-integral formulation is an extension. -/
+Source: Wang and Ramdas (2022). -/
 theorem lintegral_falseDiscoveryProportion_eBHRejections_le {α : ℝ} (hα : 0 ≤ α)
     (E : Fin m → Ω → ℝ) (H0 : Finset (Fin m)) (hnull : ∀ i ∈ H0, IsEValue μ (E i)) :
     ∫⁻ ω, ENNReal.ofReal (falseDiscoveryProportion H0 (eBHRejections α fun j => E j ω)) ∂μ ≤
@@ -624,9 +606,9 @@ theorem measurable_falseDiscoveryProportion_eBHRejections {α : ℝ} {E : Fin m 
   rw [heq]
   exact (hcount H0).div ((hcount Finset.univ).max measurable_const)
 
-/-- **e-BH controls the FDR under arbitrary dependence.** If `α ≥ 0`, every true-null statistic
-is an e-value and every false-null statistic is measurable, the e-BH FDP is integrable and
-`E[FDP] ≤ α`.
+/-- **e-BH controls the FDR under arbitrary dependence.** If every true-null statistic is an
+e-value and every false-null statistic is measurable, the e-BH FDP is integrable and
+`E[FDP] ≤ α |H0| / m ≤ α`.
 
 Source: Wang and Ramdas (2022). -/
 theorem integral_falseDiscoveryProportion_eBHRejections_le {α : ℝ} (hα : 0 ≤ α)
@@ -641,13 +623,11 @@ theorem integral_falseDiscoveryProportion_eBHRejections_le {α : ℝ} (hα : 0 �
     (measurable_falseDiscoveryProportion_eBHRejections hmeas H0).aemeasurable
   exact ⟨hint, hle.trans (mul_card_div_le_alpha hα H0)⟩
 
-/-- **E-BH at a stopping time, lower-integral form.** For e-values $e_1, \dots, e_m$ and a level
-$\alpha$, let $\hat k$ be the largest $k \le m$ such that at least $k$ of the $e_i$ satisfy
-$m \le \alpha ke_i$; the e-BH procedure rejects all $i$ with $m \le \alpha\hat ke_i$ (for
-$\alpha > 0$ and $\hat k \ge 1$, $e_i \ge m/(\alpha\hat k)$; nothing when $\hat k = 0$). If every
-true-null endpoint carries an e-process for a common filtration, $\tau$ is a bounded stopping time
-and $\alpha \ge 0$, then e-BH applied to the stopped values $E_{i,\tau}$ has lower-integral false
-discovery proportion at most $\alpha|H_0|/m$. -/
+/-- **e-BH at a stopping time, lower-integral form.** If every true-null endpoint carries an
+e-process for a common filtration and `τ` is a bounded stopping time, the e-BH procedure
+applied to the stopped values `E i τ` has lower-integral FDP at most `α |H0| / m`. This is the
+FDR when the false-null stopped values are measurable;
+`integral_falseDiscoveryProportion_eBHRejections_stoppedValue_le` states the FDR bound. -/
 theorem lintegral_falseDiscoveryProportion_eBHRejections_stoppedValue_le {α : ℝ}
     (hα : 0 ≤ α) {𝒢 : Filtration ℕ m0} (E : Fin m → ℕ → Ω → ℝ) (H0 : Finset (Fin m))
     (hnull : ∀ i ∈ H0, IsEProcess μ 𝒢 (E i)) {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime 𝒢 τ)
@@ -660,8 +640,8 @@ theorem lintegral_falseDiscoveryProportion_eBHRejections_stoppedValue_le {α : �
 
 /-- **e-BH at a stopping time.** If every true-null endpoint carries an e-process for a common
 filtration, `τ` is a bounded stopping time, and the false-null stopped values `E i τ` are
-measurable and `α ≥ 0`, then the e-BH procedure applied to the stopped values has an integrable
-FDP and `E[FDP] ≤ α`: the analyst may choose when to stop, using all data so far, and still
+measurable, then the e-BH procedure applied to the stopped values has an integrable FDP and
+`E[FDP] ≤ α |H0| / m ≤ α`: the analyst may choose when to stop, using all data so far, and still
 control the FDR. -/
 theorem integral_falseDiscoveryProportion_eBHRejections_stoppedValue_le {α : ℝ}
     (hα : 0 ≤ α) {𝒢 : Filtration ℕ m0} (E : Fin m → ℕ → Ω → ℝ) (H0 : Finset (Fin m))

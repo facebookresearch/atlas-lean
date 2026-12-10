@@ -18,7 +18,6 @@ Graph Drawing (GD 2001), LNCS 2265 (2002), 115-123, doi:10.1007/3-540-45848-4_10
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -49,9 +48,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- An instance: the vertices of `U` in their fixed order, the vertices of `W`, the edges
@@ -83,17 +84,12 @@ noncomputable def oneSidedCrossingMinimizationDec :
   | some i => decide (WellFormed i ∧ OneSidedCrossingMinimizationFeasible i)
   | none => false
 
-/-- **ONE-SIDED CROSSING MINIMIZATION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted oneSidedCrossingMinimization_mem_NP :
-    oneSidedCrossingMinimizationDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to ONE-SIDED CROSSING MINIMIZATION.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Eades and Wormald (1994); Muñoz, Unger and Vrt'o (2002). -/
-public theorem_wanted satDec_polyManyOneRed_oneSidedCrossingMinimization :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec oneSidedCrossingMinimizationDec
+/-- **ONE-SIDED CROSSING MINIMIZATION is NP-complete.** Source: Eades and Wormald (1994); Muñoz,
+Unger and Vrt'o (2002). -/
+public theorem_wanted oneSidedCrossingMinimization_npComplete :
+    oneSidedCrossingMinimizationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L oneSidedCrossingMinimizationDec
 
 end MetaMathlibExt.Complexity.NPComplete.OneSidedCrossingMinimization

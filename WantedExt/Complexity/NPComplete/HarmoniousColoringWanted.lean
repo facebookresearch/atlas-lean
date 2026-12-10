@@ -16,7 +16,6 @@ on Algebraic and Discrete Methods 4 (1983), 306-311, doi:10.1137/0604032.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -44,9 +43,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
@@ -80,17 +81,11 @@ noncomputable def harmoniousColoringDec :
   | some i => decide (WellFormed i ∧ HarmoniousColoringFeasible i)
   | none => false
 
-/-- **HARMONIOUS COLORING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted harmoniousColoring_mem_NP :
-    harmoniousColoringDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to HARMONIOUS COLORING.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Hopcroft and Krishnamoorthy (1983). -/
-public theorem_wanted satDec_polyManyOneRed_harmoniousColoring :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec harmoniousColoringDec
+/-- **HARMONIOUS COLORING is NP-complete.** Source: Hopcroft and Krishnamoorthy (1983). -/
+public theorem_wanted harmoniousColoring_npComplete :
+    harmoniousColoringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L harmoniousColoringDec
 
 end MetaMathlibExt.Complexity.NPComplete.HarmoniousColoring

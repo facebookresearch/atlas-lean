@@ -31,8 +31,7 @@ namespace MathlibExt.NumberTheory.ErdosProblem358IntervalSumsWanted
 
 open scoped BigOperators
 
-/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`EP-358`), CC BY 4.0. -/
+/-! Source record `EP-358`. -/
 
 /-- **Interval-sum representation count.** For a sequence $a_0, a_1, a_2, \ldots$ of natural
 numbers and a natural number $n$, $f_a(n)$ is the number of pairs $(u, v)$ of natural numbers

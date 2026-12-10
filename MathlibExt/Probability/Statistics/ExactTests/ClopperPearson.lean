@@ -257,8 +257,9 @@ theorem clopperPearsonLower_le_iff {n x : ℕ} (hxn : x ≤ n) {α p : ℝ} (hα
   rcases Nat.eq_zero_or_pos x with rfl | hx
   · rw [clopperPearsonLower_zero n hα2.le, binomTail_zero]
     exact ⟨fun _ => by linarith, fun _ => hp.1⟩
-  rw [← binomTail_clopperPearsonLower hx hxn hα0 hα2]
-  exact ((strictMonoOn_binomTail hx hxn).le_iff_le (clopperPearsonLower_mem_Icc n x α) hp).symm
+  obtain ⟨q, hq, hroot⟩ := exists_binomTail_eq hx hxn (c := α / 2) (by linarith) (by linarith)
+  rw [clopperPearsonLower_eq_of_binomTail_eq hx hxn (Ioo_subset_Icc_self hq) hroot, ← hroot]
+  exact ((strictMonoOn_binomTail hx hxn).le_iff_le (Ioo_subset_Icc_self hq) hp).symm
 
 /-- **Inversion of the lower-tail test**: for `x ≤ n`, `0 < α < 2` and `p ∈ [0, 1]`,
 `p ≤ U(x) ↔ α / 2 ≤ P_p(X ≤ x)`. -/
@@ -268,9 +269,16 @@ theorem le_clopperPearsonUpper_iff {n x : ℕ} (hxn : x ≤ n) {α p : ℝ} (hα
   rcases hxn.eq_or_lt with rfl | hxn
   · rw [clopperPearsonUpper_self x hα2.le, binomTail_of_lt (Nat.lt_succ_self x)]
     exact ⟨fun _ => by linarith, fun _ => hp.2⟩
-  rw [← binomTail_clopperPearsonUpper hxn hα0 hα2, sub_le_sub_iff_left]
-  exact ((strictMonoOn_binomTail (Nat.le_add_left 1 x) hxn).le_iff_le hp
-    (clopperPearsonUpper_mem_Icc n x α)).symm
+  obtain ⟨q, hq, hroot⟩ :=
+    exists_binomTail_eq (Nat.le_add_left 1 x) hxn (c := 1 - α / 2) (by linarith) (by linarith)
+  rw [clopperPearsonUpper_eq_of_binomTail_eq hxn (Ioo_subset_Icc_self hq) (by linarith)]
+  have := (strictMonoOn_binomTail (Nat.le_add_left 1 x) hxn).le_iff_le hp
+    (Ioo_subset_Icc_self hq)
+  constructor
+  · intro h
+    linarith [this.2 h]
+  · intro h
+    exact this.1 (by linarith)
 
 /-! ### Order and monotonicity -/
 
@@ -367,24 +375,18 @@ private theorem binomial_real_clopperPearsonUpper_lt_le (n : ℕ) (p : unitInter
   by_contra h
   exact (not_le.2 hk) (le_clopperPearsonUpper_of_le p.2 (not_lt.1 h))
 
-/-- If `X ~ Bin(n, p)` and `B ⊆ ℕ` has `Bin(n, p)(B) ≤ c`, then `X ∉ B` with probability at
-least `1 - c`. -/
-private theorem one_sub_le_measureReal_notMem {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {n : ℕ} {p : unitInterval} {X : Ω → ℕ} (hX : HasLaw X (binomial n p) P) (B : Set ℕ) {c : ℝ}
-    (hB : (binomial n p).real B ≤ c) : 1 - c ≤ P.real {ω | X ω ∉ B} := by
-  rw [hX.measureReal_eq (p := fun k => k ∉ B) (.of_discrete)]
-  change 1 - c ≤ (binomial n p).real Bᶜ
-  rw [probReal_compl_eq_one_sub (.of_discrete)]
-  linarith
-
 /-- **One-sided coverage of the lower endpoint**: if `X ~ Bin(n, p)` and `0 < α < 1`, then
 `P(L(X) ≤ p) ≥ 1 - α / 2`. -/
 theorem clopperPearsonLower_coverage {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {n : ℕ} {p : unitInterval} {X : Ω → ℕ} (hX : HasLaw X (binomial n p) P) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) :
     1 - α / 2 ≤ P.real {ω | clopperPearsonLower n (X ω) α ≤ p} := by
-  simpa using one_sub_le_measureReal_notMem hX {k | (p : ℝ) < clopperPearsonLower n k α}
-    (binomial_real_lt_clopperPearsonLower_le n p hα0.le (by linarith))
+  rw [hX.measureReal_eq (p := fun k => clopperPearsonLower n k α ≤ p) (.of_discrete)]
+  have hc : {k | clopperPearsonLower n k α ≤ p} = {k | (p : ℝ) < clopperPearsonLower n k α}ᶜ := by
+    ext k
+    simp
+  rw [hc, probReal_compl_eq_one_sub (.of_discrete)]
+  linarith [binomial_real_lt_clopperPearsonLower_le n p (α := α) hα0.le (by linarith)]
 
 /-- **One-sided coverage of the upper endpoint**: if `X ~ Bin(n, p)` and `0 < α < 1`, then
 `P(p ≤ U(X)) ≥ 1 - α / 2`. -/
@@ -392,8 +394,12 @@ theorem clopperPearsonUpper_coverage {Ω : Type*} [MeasurableSpace Ω] {P : Meas
     {n : ℕ} {p : unitInterval} {X : Ω → ℕ} (hX : HasLaw X (binomial n p) P) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) :
     1 - α / 2 ≤ P.real {ω | (p : ℝ) ≤ clopperPearsonUpper n (X ω) α} := by
-  simpa using one_sub_le_measureReal_notMem hX {k | clopperPearsonUpper n k α < p}
-    (binomial_real_clopperPearsonUpper_lt_le n p hα0.le (by linarith))
+  rw [hX.measureReal_eq (p := fun k => (p : ℝ) ≤ clopperPearsonUpper n k α) (.of_discrete)]
+  have hc : {k | (p : ℝ) ≤ clopperPearsonUpper n k α} = {k | clopperPearsonUpper n k α < p}ᶜ := by
+    ext k
+    simp
+  rw [hc, probReal_compl_eq_one_sub (.of_discrete)]
+  linarith [binomial_real_clopperPearsonUpper_lt_le n p (α := α) hα0.le (by linarith)]
 
 /-- **Coverage of the Clopper–Pearson interval**: if `X ~ Bin(n, p)` and `0 < α < 1`, then
 `P(L(X) ≤ p ≤ U(X)) ≥ 1 - α`, for every `n` and every `p ∈ [0, 1]`.
@@ -407,12 +413,17 @@ theorem clopperPearson_coverage {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     (hα0 : 0 < α) (hα1 : α < 1) :
     1 - α ≤ P.real {ω | clopperPearsonLower n (X ω) α ≤ p ∧
       (p : ℝ) ≤ clopperPearsonUpper n (X ω) α} := by
-  let badLower : Set ℕ := {k | (p : ℝ) < clopperPearsonLower n k α}
-  let badUpper : Set ℕ := {k | clopperPearsonUpper n k α < p}
-  have hbad := (measureReal_union_le (μ := binomial n p) badLower badUpper).trans
-    (add_le_add (binomial_real_lt_clopperPearsonLower_le n p hα0.le (by linarith))
-      (binomial_real_clopperPearsonUpper_lt_le n p hα0.le (by linarith)))
-  simpa [badLower, badUpper] using
-    one_sub_le_measureReal_notMem hX (badLower ∪ badUpper) (hbad.trans_eq (add_halves α))
+  rw [hX.measureReal_eq
+    (p := fun k => clopperPearsonLower n k α ≤ p ∧ (p : ℝ) ≤ clopperPearsonUpper n k α)
+    (.of_discrete)]
+  have hc : {k | clopperPearsonLower n k α ≤ p ∧ (p : ℝ) ≤ clopperPearsonUpper n k α} =
+      ({k | (p : ℝ) < clopperPearsonLower n k α} ∪ {k | clopperPearsonUpper n k α < p})ᶜ := by
+    ext k
+    simp
+  rw [hc, probReal_compl_eq_one_sub (.of_discrete)]
+  linarith [measureReal_union_le (μ := binomial n p) {k | (p : ℝ) < clopperPearsonLower n k α}
+      {k | clopperPearsonUpper n k α < p},
+    binomial_real_lt_clopperPearsonLower_le n p (α := α) hα0.le (by linarith),
+    binomial_real_clopperPearsonUpper_lt_le n p (α := α) hα0.le (by linarith)]
 
 end MathlibExt.Probability.Statistics.ExactTests

@@ -27,7 +27,6 @@ vertex set": NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -64,9 +63,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance (a simple edge
@@ -82,18 +83,12 @@ noncomputable def feedbackVertexSetPlanarDec :
   | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
   | none => false
 
-/-- **FEEDBACK VERTEX SET on planar graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted feedbackVertexSetPlanar_mem_NP :
-    feedbackVertexSetPlanarDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FEEDBACK VERTEX SET on planar graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Speckenmeyer (1983, 1988), via planar graphs of maximum
-degree 4, as recorded by Munaro (2017); ISGCI, class `gc_43`. -/
-public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetPlanar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec feedbackVertexSetPlanarDec
+/-- **FEEDBACK VERTEX SET on planar graphs is NP-complete.** Source: Speckenmeyer (1983, 1988),
+via planar graphs of maximum degree 4, as recorded by Munaro (2017); ISGCI, class `gc_43`. -/
+public theorem_wanted feedbackVertexSetPlanar_npComplete :
+    feedbackVertexSetPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L feedbackVertexSetPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPlanar

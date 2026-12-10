@@ -22,9 +22,11 @@ Table 1 (HAM CIRC on CLAW-FREE: N).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitClawFreeDefs
+public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 
@@ -60,26 +62,34 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `hamiltonianCircuitClawFreeDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `hamiltonianCircuitClawFreeDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
-NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
-reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
-NP-completeness.
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **HAMILTONIAN CIRCUIT for claw-free graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianCircuitClawFree_mem_NP :
-    hamiltonianCircuitClawFreeDec ∈ Cslib.Complexity.NP
+/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance (at least one
+vertex, simple edge list on `Fin n`) whose graph is claw-free. -/
+def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
+  HamiltonianCycleUndirected.WellFormed i ∧ (Graph i).IsClawFree
 
-/-- **SAT reduces to HAMILTONIAN CIRCUIT for claw-free graphs.** The reduction is polynomial-time
-and preserves the decision on every bit string.
+open Classical in
+/-- HAMILTONIAN CIRCUIT for claw-free graphs as a decision problem
+over bitstrings. -/
+noncomputable def hamiltonianCircuitClawFreeDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := HamiltonianCycleUndirectedInstance) x with
+  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Bertossi (1981). -/
-public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitClawFree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hamiltonianCircuitClawFreeDec
+/-- **HAMILTONIAN CIRCUIT for claw-free graphs is NP-complete.**
+Source: Garey and Johnson (1979), [GT37]; Bertossi (1981). -/
+public theorem_wanted hamiltonianCircuitClawFree_npComplete :
+    hamiltonianCircuitClawFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitClawFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitClawFree

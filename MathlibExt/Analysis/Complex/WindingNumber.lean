@@ -60,7 +60,9 @@ Rubric-guided revision of the winding number of v1 ComplexVariables Lecture 13
 project-local `ClosedCurve`, a single `C¹` parametrization whose regularity used `deriv` rather
 than a derivative within the parameter interval; it is now defined on Mathlib paths through
 Mathlib's `curveIntegral`, and the integrality argument (the `exp (-∫)` trick, adapted from the
-archive) runs off a countable set so that it covers piecewise `C¹` paths.
+archive) runs off a countable set so that it covers piecewise `C¹` paths. The archived
+formalization and its original license/provenance remain in `v1/` (the original license text is
+`v1/LICENSE`).
 -/
 
 set_option autoImplicit false

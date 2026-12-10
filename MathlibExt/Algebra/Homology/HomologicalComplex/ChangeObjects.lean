@@ -10,7 +10,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.HomologicalComplex
-public import Mathlib.CategoryTheory.NatIso
 
 /-!
 # Changing degreewise coordinates of a complex
@@ -160,9 +159,14 @@ Y(A,i) and isomorphisms e(A,i):(F(A))ᵢ≅Y(A,i) for each A∈D and i∈ι. Cha
 objects of every F(A) to Y(A,i), and conjugating every map F(f) by e, defines a new
 complex-valued functor on D.
 -/
-def changeObjectsFunctor : D ⥤ HomologicalComplex C c :=
-  F.copyObj (fun A => (F.obj A).changeObjects (e A))
-    (fun A => (F.obj A).changeObjectsIso (e A))
+def changeObjectsFunctor : D ⥤ HomologicalComplex C c where
+  obj A := (F.obj A).changeObjects (e A)
+  map f := changeObjectsMap (F.map f) (e _) (e _)
+  map_id A := by
+    rw [F.map_id, changeObjectsMap_id]
+  map_comp f g := by
+    rw [F.map_comp]
+    exact changeObjectsMap_comp (F.map f) (F.map g) (e _) (e _) (e _)
 
 /--
 Let C have zero morphisms, let D be a category, and let F:D⥤Complexes(C,c). Choose objects
@@ -171,8 +175,8 @@ isomorphisms e(A,i) give a natural isomorphism from F to the functor with degree
 Y(A,i) and conjugated maps.
 -/
 def changeObjectsFunctorIso : F ≅ changeObjectsFunctor F Y' e :=
-  F.isoCopyObj (fun A => (F.obj A).changeObjects (e A))
-    (fun A => (F.obj A).changeObjectsIso (e A))
+  NatIso.ofComponents (fun A => (F.obj A).changeObjectsIso (e A))
+    (fun f => changeObjectsIso_hom_naturality (F.map f) (e _) (e _))
 
 end Functor
 

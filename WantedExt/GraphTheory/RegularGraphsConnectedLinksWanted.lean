@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`OWR-16931-008`), CC BY 4.0.
+Source record `OWR-16931-008`
 # Regular graphs with regular connected neighbourhoods (Friedgut)
 
 E. Friedgut, Regular graphs with regular connected neighborhoods, Oberwolfach Rep. 16 (2019),

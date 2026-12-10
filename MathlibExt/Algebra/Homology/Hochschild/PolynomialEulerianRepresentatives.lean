@@ -45,7 +45,8 @@ local notation "V" => σ →₀ k
 
 -- Use the canonical symmetric opposite-action dictionaries locally.
 attribute [local instance] Module.oppositeOfCommutingAction
-  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
+    Module.oppositeOfCommutingAction_actionsComm
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_isScalarTower
 
 /-- Let k be a commutative ℚ-algebra, A = k[σ] and M a compatible A-module with its symmetric right
 action. For n,i : ℕ and x ∈ M ⊗[k] ∧ⁿₖ(⊕ᵢ∈σ k·eᵢ), write sₙ(x) for
@@ -62,7 +63,7 @@ theorem polynomialSignedRepresentative_eulerian (n i : ℕ) (x : M ⊗[k] (⋀[k
       (coefficientFreeExteriorEquiv k σ M n).symm.toLinearMap = F.comp L := by
     rw [polynomialAntisymmetricCoefficientMap_free_coordinates,
       AdjacentBar.exteriorAntisymmetrizationAlong,
-      exteriorPower.toTensorPower_naturality]
+      TensorPower.exteriorAntisymmetrization_naturality]
     change TensorProduct.map (LinearMap.id : M →ₗ[k] M)
         ((exteriorPower.toTensorPower k A n).comp
           (exteriorPower.map n (polynomialGeneratorLinear k σ))) =

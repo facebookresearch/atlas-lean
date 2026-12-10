@@ -26,7 +26,6 @@ For payoffs `R = 3`, `S = 0`, `T = 5`, `P = 1`, the strategy
 -/
 
 open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
-open Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
 
 namespace DomainsTest.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
 

@@ -69,25 +69,24 @@ private lemma count_split (l : ℕ) (x : ℝ) :
   rw [heq, count_union]
   exact Set.disjoint_left.mpr fun n ho he => Nat.not_odd_iff_even.mpr he.2 ho.2
 
-/-- For `l`-free `m`, the product `2 ^ j * m` is `l`-free exactly when `2 ^ l ∤ 2 ^ j * m`. -/
-private lemma pow_two_mul_free_iff {l j m : ℕ} (hm : m.IsPowerFree l) :
-    (2 ^ j * m).IsPowerFree l ↔ ¬ 2 ^ l ∣ 2 ^ j * m := by
-  refine ⟨fun h => h.not_dvd Nat.prime_two,
-    fun h => ⟨hm.two_le, Nat.mul_pos (by positivity) hm.pos, fun p hp hd => ?_⟩⟩
-  rcases eq_or_ne p 2 with rfl | hne
-  · exact h hd
-  · have hc := ((Nat.coprime_primes hp Nat.prime_two).mpr hne).pow l j
-    exact hm.not_dvd hp (hc.dvd_of_dvd_mul_left hd)
-
 -- Doubling preserves power-freeness unless it introduces the forbidden power of two.
 private lemma double_free_iff {l m : ℕ} (hm : m.IsPowerFree l) :
     (2 * m).IsPowerFree l ↔ ¬ 2 ^ l ∣ 2 * m := by
-  simpa using pow_two_mul_free_iff (j := 1) hm
+  refine ⟨fun h => h.not_dvd Nat.prime_two, fun h => ⟨hm.two_le, by grind [hm.pos], ?_⟩⟩
+  intro p hp hd
+  rcases eq_or_ne p 2 with rfl | hne
+  · exact h hd
+  · have hc := ((Nat.coprime_primes hp Nat.prime_two).mpr hne).pow_left l
+    exact hm.not_dvd hp (hc.dvd_of_dvd_mul_left hd)
 
 private lemma free_mul_pow_two {k m : ℕ} (hm : m.IsPowerFree (k + 1)) (ho : Odd m) :
     (2 ^ k * m).IsPowerFree (k + 1) := by
-  rw [pow_two_mul_free_iff hm, pow_succ, Nat.mul_dvd_mul_iff_left (by positivity)]
-  exact ho.not_two_dvd_nat
+  refine ⟨hm.two_le, Nat.mul_pos (by positivity) hm.pos, fun p hp hd => ?_⟩
+  rcases eq_or_ne p 2 with rfl | hne
+  · rw [pow_succ, Nat.mul_dvd_mul_iff_left (by positivity : 0 < 2 ^ k)] at hd
+    exact Nat.not_even_iff_odd.mpr ho (even_iff_two_dvd.mpr hd)
+  · have hc := ((Nat.coprime_primes hp Nat.prime_two).mpr hne).pow (k + 1) k
+    exact hm.not_dvd hp (hc.dvd_of_dvd_mul_left hd)
 
 private lemma double_image (k : ℕ) :
     (2 * ·) '' free (k + 1) =
@@ -102,8 +101,11 @@ private lemma double_image (k : ℕ) :
       have hm' : m = 2 ^ k * u := by
         simpa [pow_succ', Nat.mul_assoc] using hu
       refine ⟨u, ⟨hm.of_dvd ⟨2 ^ k, hm'.trans (mul_comm ..)⟩, ?_⟩, hu.symm⟩
-      simpa [hm', pow_succ, Nat.mul_dvd_mul_iff_left (by positivity : 0 < 2 ^ k),
-        ← even_iff_two_dvd] using hm.not_dvd Nat.prime_two
+      apply Nat.not_even_iff_odd.mp
+      intro he
+      apply hm.not_dvd Nat.prime_two
+      rw [hm', pow_succ]
+      exact Nat.mul_dvd_mul_left _ (even_iff_two_dvd.mp he)
     · exact Or.inl ⟨(double_free_iff hm).mpr hd, even_iff_two_dvd.mpr (dvd_mul_right ..)⟩
   · rintro (⟨hn, he⟩ | ⟨u, ⟨hu, ho⟩, rfl⟩)
     · obtain ⟨m, rfl⟩ := even_iff_two_dvd.mp he

@@ -21,9 +21,13 @@ doi:10.1016/S0377-2217(02)00767-1 (abstract only; the full text was not availabl
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.O3UnitChainsTotalTardinessDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
+public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted
+public import WantedExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessWanted
 
 @[expose] public section
 
@@ -54,7 +58,7 @@ available. It differs from the flow shop `F3|p_ij=1;chains|ΣT_i`
 here. The instance type (the due dates `d_j` of the jobs `0, …, n - 1`, one listed number per job;
 the chain arcs `(i, j)`, job `i` immediately preceding job `j`; the bound `K`) and the
 well-formedness (the arcs form chains: they name jobs, no job has two immediate successors or two
-immediate predecessors, no cycle) are those of `F3UnitChainsLateJobsDefs`, which that module also
+immediate predecessors, no cycle) are those of `F3UnitChainsLateJobsWanted`, which that module also
 reuses. Enforcing the listed immediate precedences enforces the whole chain order, its transitive
 closure. A schedule gives each operation `O_jk` an integer start time `σ k j ∈ ℕ` and is the
 repository's unit-time open-shop schedule `UnitOpenShopOutTreeMaxLateness.IsUnitOpenShopSchedule` on
@@ -74,23 +78,35 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **OPEN SHOP `O3|p_ij=1;chains|ΣT_i` belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted o3UnitChainsTotalTardiness_mem_NP :
-    o3UnitChainsTotalTardinessDec ∈ Cslib.Complexity.NP
+/-- Some unit-time three-machine open-shop schedule obeying the chain arcs has total tardiness at
+most `K`: the sum over the jobs `j` of `C_j - d_j` truncated at `0` (natural-number subtraction),
+where `C_j` is the latest `σ k j + 1`. -/
+def O3UnitChainsTotalTardinessFeasible (i : F3UnitChainsLateJobsInstance) : Prop :=
+  ∃ σ : Fin 3 → Fin i.1.length → ℕ, IsUnitOpenShopSchedule 3 i.1.length i.2.1 σ ∧
+    ∑ j, (completionTime (fun _ _ => 1) (fun j k => σ k j) j - i.1.get j) ≤ i.2.2
 
-/-- **SAT reduces to OPEN SHOP `O3|p_ij=1;chains|ΣT_i`.** The reduction is polynomial-time and
-preserves the decision on every bit string.
+open Classical in
+/-- `O3|p_ij=1;chains|ΣT_i` as a decision problem over bitstrings. -/
+noncomputable def o3UnitChainsTotalTardinessDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := F3UnitChainsLateJobsInstance) x with
+  | some i => decide (WellFormed i ∧ O3UnitChainsTotalTardinessFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Brucker and Knust's classification (strongly NP-hard),
-citing Timkovsky (2003). -/
-public theorem_wanted satDec_polyManyOneRed_o3UnitChainsTotalTardiness :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec o3UnitChainsTotalTardinessDec
+/-- **OPEN SHOP `O3|p_ij=1;chains|ΣT_i` is NP-complete.** Source: Brucker and Knust's
+classification (strongly NP-hard), citing Timkovsky (2003). -/
+public theorem_wanted o3UnitChainsTotalTardiness_npComplete :
+    o3UnitChainsTotalTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L o3UnitChainsTotalTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.O3UnitChainsTotalTardiness

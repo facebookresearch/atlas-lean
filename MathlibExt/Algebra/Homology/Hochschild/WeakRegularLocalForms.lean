@@ -218,15 +218,24 @@ local instance leftCoefficientTower : IsScalarTower A S M :=
       _ = algebraMap A B a • m := by rw [localDiagonalHom_left_algebraMap]
       _ = a • m := IsScalarTower.algebraMap_smul B a m)
 
-local instance leftCoefficientComm : SMulCommClass A S M :=
-  IsScalarTower.to_smulCommClass
+local instance leftCoefficientComm : SMulCommClass A S M where
+  smul_comm a s m := by
+    rw [← IsScalarTower.algebraMap_smul S a (s • m),
+      ← IsScalarTower.algebraMap_smul S a m, smul_smul, smul_smul, mul_comm]
 
 local instance globalFormsSupportTower (q : ℕ) :
-    IsScalarTower S B (M ⊗[A] KaehlerDifferential.DeRham.Forms k A q) :=
-  TensorProduct.isScalarTower_left
+    IsScalarTower S B (M ⊗[A] KaehlerDifferential.DeRham.Forms k A q) where
+  smul_assoc s b x := by
+    induction x using TensorProduct.inductionOn with
+    | tmul m ω =>
+      change ((s • b) • m) ⊗ₜ[A] ω = (s • (b • m)) ⊗ₜ[A] ω
+      rw [smul_assoc]
+    | add x y hx hy => simp only [smul_add, hx, hy]
 
-local instance localFormsCoefficientComm : SMulCommClass B S M :=
-  IsScalarTower.to_smulCommClass'
+local instance localFormsCoefficientComm : SMulCommClass B S M where
+  smul_comm b s m := by
+    rw [← IsScalarTower.algebraMap_smul B s (b • m),
+      ← IsScalarTower.algebraMap_smul B s m, smul_smul, smul_smul, mul_comm]
 
 /-- The original ambient scalar acts on coefficient-valued local forms through the original coefficient module. -/
 local instance localFormsAmbientModule (q : ℕ) :
@@ -234,8 +243,13 @@ local instance localFormsAmbientModule (q : ℕ) :
   inferInstance
 
 local instance localFormsAmbientTower (q : ℕ) :
-    IsScalarTower S B (M ⊗[B] KaehlerDifferential.DeRham.Forms k B q) :=
-  TensorProduct.isScalarTower_left
+    IsScalarTower S B (M ⊗[B] KaehlerDifferential.DeRham.Forms k B q) where
+  smul_assoc s b x := by
+    induction x using TensorProduct.inductionOn with
+    | tmul m ω =>
+      change ((s • b) • m) ⊗ₜ[B] ω = (s • (b • m)) ⊗ₜ[B] ω
+      rw [smul_assoc]
+    | add x y hx hy => simp only [smul_add, hx, hy]
 
 omit [Module A M] [IsScalarTower A B M] in
 /-- The native tensor scalar is the original coefficient scalar, and equals
@@ -297,7 +311,9 @@ theorem quotientCoefficientComm :
     SMulCommClass Q S M := by
   let := quotientCoefficientModule k A p M c hker
   let := quotientCoefficientTower k A p M c hker
-  exact IsScalarTower.to_smulCommClass'
+  exact ⟨fun q s m => by
+    rw [← IsScalarTower.algebraMap_smul Q s (q • m),
+      ← IsScalarTower.algebraMap_smul Q s m, smul_smul, smul_smul, mul_comm]⟩
 
 /-- The original local conormal coefficient forms are identified
 with the original support-local relative Kähler forms. The comparison

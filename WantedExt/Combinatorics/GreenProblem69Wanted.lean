@@ -19,8 +19,7 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.GreenProblem69Wanted
 
-/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`GREEN-069`), CC BY 4.0. -/
+/-! Source record `UM-00000157-Q001`. -/
 /-- **The standard cube in $\mathbb{F}_3^n$.** For $n \in \mathbb{N}$, the standard cube is the set
 $\{0, 1\}^n \subseteq \mathbb{F}_3^n$ of vectors each of whose coordinates is $0$ or $1$. -/
 def cubeOrigin (n : ℕ) : Set (Fin n → ZMod 3) :=

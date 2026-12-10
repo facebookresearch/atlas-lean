@@ -275,9 +275,8 @@ theorem jumpProd_mul : ∀ {k : ℕ} (time : Fin k → ℝ) (_ : Monotone time)
         if_congr ⟨fun h => ⟨hT, h.2⟩, fun h => ⟨hab.trans_lt h.1, h.2⟩⟩ rfl rfl
       rw [hab', hac, mul_one, ← ih, mul_assoc]
 
-/-- For strictly increasing jump times (`StrictMono time`), a strictly sorted list containing
-every jump time in `(a, z]`, starting at `a` and ending at `z`, has chain product equal to the
-time-ordered jump product over `(a, z]`. -/
+/-- A strictly sorted list containing every jump time in `(a, z]`, starting at `a` and ending at
+`z`, has chain product equal to the time-ordered jump product over `(a, z]`. -/
 theorem chainProd_eq_jumpProd (time : Fin k → ℝ) (htime : StrictMono time)
     (A : Fin k → Matrix ι ι ℝ) :
     ∀ (l : List ℝ) (a z : ℝ), (a :: l).Pairwise (· < ·) → z ∈ a :: l →
@@ -307,7 +306,8 @@ theorem chainProd_eq_jumpProd (time : Fin k → ℝ) (htime : StrictMono time)
     · exact h
     · exact absurd hb (not_le.2 (hrest _ h))
 
-/-- The sorted list of a partition of `[s, t]` starts at `s`: it is `s :: l` for some list `l`. -/
+/-- The sorted list of a partition of `[s, t]` starts at `s`, ends at `t` and is strictly
+increasing. -/
 theorem Partition.sort_eq_cons {s t : ℝ} (P : Partition s t) :
     ∃ l, P.1.sort (· ≤ ·) = s :: l := by
   have hlt : (P.1.sort (· ≤ ·)).Pairwise (· < ·) :=

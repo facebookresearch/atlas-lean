@@ -1,3 +1,0 @@
-# Concentration
-
-Ion concentration.

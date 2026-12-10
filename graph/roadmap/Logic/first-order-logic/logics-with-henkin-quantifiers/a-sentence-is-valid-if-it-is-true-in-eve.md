@@ -1,3 +1,0 @@
-# A sentence is valid if it is true in every nonempty...
-
-A sentence is valid if it is true in every nonempty structure in the chosen model universe.

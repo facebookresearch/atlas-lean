@@ -19,8 +19,7 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Geometry.AMR37Problem2Wanted
 
-/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`AMR-037-0002`), CC BY 4.0. -/
+/-! Source record `UM-03800002-Q001`. -/
 /-- Points of `ℝ³`. -/
 abbrev Point3 := EuclideanSpace ℝ (Fin 3)
 

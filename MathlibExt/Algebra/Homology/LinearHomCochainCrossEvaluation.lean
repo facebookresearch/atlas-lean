@@ -77,7 +77,8 @@ public theorem linearHomCochainTensorEvaluation
         (𝟙 (tensorObj K₁ K₂)) mu).pairHomology p q) ⊗ₘ
       (ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K₁ K₂))
-         p q)) ≫
+        (ChainGradedPairing.homologyDescentData
+          (𝟙 (tensorObj K₁ K₂))) p q)) ≫
       linearHomCochainEvaluationHomology R (tensorObj K₁ K₂) L (p + q) =
     tensorμ
         (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) M).obj
@@ -95,7 +96,7 @@ public theorem linearHomCochainTensorEvaluation
   let cup := linearHomCochainGradedPairing R (𝟙 T) mu
   let cross : ChainGradedPairing K₁ K₂ T := 𝟙 T
   let crossH := ChainGradedPairing.pairHomology cross
-     p q
+    (ChainGradedPairing.homologyDescentData cross) p q
   let evalT := linearHomCochainEvaluationHomology R T L (p + q)
   let eval₁ := linearHomCochainEvaluationHomology R K₁ M p
   let eval₂ := linearHomCochainEvaluationHomology R K₂ N q
@@ -130,7 +131,7 @@ public theorem linearHomCochainTensorEvaluation
   rw [HomologicalComplex.CochainGradedPairing.pairHomology_π_apply R cup]
   have hCross := ConcreteCategory.congr_hom
     (ChainGradedPairing.tensor_homologyπ_comp_pairHomology cross
-       p q)
+      (ChainGradedPairing.homologyDescentData cross) p q)
     (x₀ ⊗ₜ[R] y₀)
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply,
     ModuleCat.MonoidalCategory.tensorHom_tmul] at hCross
@@ -148,7 +149,7 @@ public theorem linearHomCochainTensorEvaluation
   let yraw := (K₂.iCycles q).hom y₀
   let cupCycle := (cup.pairCycles p q).hom (alpha₀ ⊗ₜ[R] beta₀)
   let crossCycle := (ChainGradedPairing.pairCycles cross
-     p q).hom
+    (ChainGradedPairing.homologyDescentData cross) p q).hom
       (x₀ ⊗ₜ[R] y₀)
   change
     ((CT.iCycles (p + q)).hom cupCycle).hom
@@ -158,7 +159,7 @@ public theorem linearHomCochainTensorEvaluation
     (cup.pairCycles_i p q) (alpha₀ ⊗ₜ[R] beta₀)
   have hCrossCycles := ConcreteCategory.congr_hom
     (ChainGradedPairing.pairCycles_i cross
-       p q)
+      (ChainGradedPairing.homologyDescentData cross) p q)
     (x₀ ⊗ₜ[R] y₀)
   change (CT.iCycles (p + q)).hom cupCycle =
     (cup.pair p q).hom (alpha ⊗ₜ[R] beta) at hCupCycles
@@ -206,7 +207,7 @@ public theorem linearHomCochainCrossEvaluation_of_homotopy
     (M N L : ModuleCat.{u} R) (mu : M ⊗ N ⟶ L) (p q : ℕ) :
     (((linearHomCochainGradedPairing R a mu).pairHomology p q) ⊗ₘ
       (ChainGradedPairing.pairHomology sigma
-           p q ≫
+          (ChainGradedPairing.homologyDescentData sigma) p q ≫
         K₀.homologyMap c (p + q))) ≫
       linearHomCochainEvaluationHomology R K₃ L (p + q) =
     tensorμ
@@ -229,16 +230,16 @@ public theorem linearHomCochainCrossEvaluation_of_homotopy
   let eval₃ := linearHomCochainEvaluationGradedPairing R K₃ L
   have hCross :
       ChainGradedPairing.pairHomology sigma
-             p q ≫
+            (ChainGradedPairing.homologyDescentData sigma) p q ≫
           K₀.homologyMap c (p + q) =
         ChainGradedPairing.pairHomology crossS
-           p q := by
+          (ChainGradedPairing.homologyDescentData crossS) p q := by
     symm
     simpa only [s, crossS, HomologicalComplex.homologyMap_id,
       MonoidalCategory.id_tensorHom_id, Category.id_comp] using
       (ChainGradedPairing.pairHomology_naturality sigma
-         crossS
-        
+        (ChainGradedPairing.homologyDescentData sigma) crossS
+        (ChainGradedPairing.homologyDescentData crossS)
         (𝟙 K₁) (𝟙 K₂) c (fun i j => by
           dsimp only [crossS, s]
           unfold ChainGradedPairing.pair
@@ -287,19 +288,19 @@ public theorem linearHomCochainCrossEvaluation_of_homotopy
   rw [hCross]
   change (cupA.pairHomology p q ⊗ₘ
       ChainGradedPairing.pairHomology crossS
-         p q) ≫
+        (ChainGradedPairing.homologyDescentData crossS) p q) ≫
       linearHomCochainEvaluationHomology R K₃ L (p + q) = _
   have hCrossId :
       ChainGradedPairing.pairHomology crossS
-           p q =
+          (ChainGradedPairing.homologyDescentData crossS) p q =
         ChainGradedPairing.pairHomology crossId
-             p q ≫
+            (ChainGradedPairing.homologyDescentData crossId) p q ≫
           T.homologyMap s (p + q) := by
     simpa only [T, s, crossId, crossS, HomologicalComplex.homologyMap_id,
       MonoidalCategory.id_tensorHom_id, Category.id_comp] using
       (ChainGradedPairing.pairHomology_naturality crossId
-         crossS
-        
+        (ChainGradedPairing.homologyDescentData crossId) crossS
+        (ChainGradedPairing.homologyDescentData crossS)
         (𝟙 K₁) (𝟙 K₂) s (fun i j => by
           dsimp only [crossId, crossS, s]
           unfold ChainGradedPairing.pair
@@ -311,11 +312,11 @@ public theorem linearHomCochainCrossEvaluation_of_homotopy
   have hTensorRight :
       cupA.pairHomology p q ⊗ₘ
           (ChainGradedPairing.pairHomology crossId
-               p q ≫
+              (ChainGradedPairing.homologyDescentData crossId) p q ≫
             T.homologyMap s (p + q)) =
         (cupA.pairHomology p q ⊗ₘ
             ChainGradedPairing.pairHomology crossId
-               p q) ≫
+              (ChainGradedPairing.homologyDescentData crossId) p q) ≫
           (𝟙 _ ⊗ₘ T.homologyMap s (p + q)) := by
     rw [MonoidalCategory.tensorHom_comp_tensorHom]
     simp

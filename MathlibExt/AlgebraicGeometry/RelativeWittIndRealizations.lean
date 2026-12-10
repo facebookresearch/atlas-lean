@@ -10,7 +10,6 @@ module
 public import MathlibExt.AlgebraicGeometry.RelativeWittSpaceStages
 public import Mathlib.CategoryTheory.Category.Preorder
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-import Mathlib.CategoryTheory.Limits.Types.Filtered
 
 /-!
 # Normalized increasing ind-realizations of the original Witt lattices
@@ -27,8 +26,7 @@ the original bounded-lattice inclusion. No ind-Grassmannian alias or
 unrelated colimit map is assumed.
 
 Source: Zhu, arXiv:1407.8519v3, Theorems 0.1 and 1.4, pp. 3 and 9.
-The exhaustion by bounded lattices below is a colimit of presheaves; it does not require
-geometric representatives for the stages.
+Constructors and their colimit proofs remain separate Wanted requests.
 -/
 
 set_option autoImplicit false
@@ -150,28 +148,5 @@ structure IndRealization (S : IndLatticeStages p k B pi n D) where
     colimit.ι (spaceSheafDiagram S) N ≫ comparison.hom =
       (sheafification p k).map (S.stage N).points.inv ≫
         (boundedSheafCocone D).ι.app N
-
-end MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
-
-namespace MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
-
-open CategoryTheory CategoryTheory.Limits
-open MathlibExt.AlgebraicGeometry.RelativeWittLatticeModels
-
-/-- The original bounded inclusions exhaust the actual full lattice presheaf. -/
-def boundedLatticeUnion (p : ℕ) [Fact p.Prime] (k : Type) [Field k]
-    (B : Type) [CommRing B] [Algebra (WittVector p k) B] (pi : B) (n : ℕ)
-    (D : ScalarExtension p k B pi n) : IsColimit (boundedPresheafCocone D) := by
-  apply evaluationJointlyReflectsColimits
-  intro R
-  apply Types.FilteredColimit.isColimitOf
-  · intro L
-    obtain ⟨N, hN⟩ := L.down.bounded
-    exact ⟨N, ULift.up ⟨L.down, hN⟩, rfl⟩
-  · intro N M x y h
-    refine ⟨max N M, homOfLE (Nat.le_max_left N M), homOfLE (Nat.le_max_right N M), ?_⟩
-    apply ULift.ext
-    apply Subtype.ext
-    exact congrArg ULift.down h
 
 end MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations

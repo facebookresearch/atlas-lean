@@ -25,8 +25,7 @@ open MetaMathlibExt.RandomMultiplicativeFunction
 
 namespace MathlibExt.NumberTheory.RademacherLILConstantWanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-520`),
-CC BY 4.0. -/
+/-! Source record `EP-520__2155`. -/
 
 /-- **Partial sums of the Rademacher multiplicative function.** Given signs
 $X_p(\omega) \in \{-1, 1\}$ indexed by the primes $p$ and a sample point $\omega$, and given

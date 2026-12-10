@@ -103,12 +103,16 @@ private theorem counter_filter_ne (c : List (X × ℕ)) (x y : X) :
   | nil => simp [counter]
   | cons e c ih =>
     by_cases he : e.1 = x
-    · rw [List.filter_cons_of_neg (by simpa using he), ih, counter_cons]
+    · have hf : (e :: c).filter (fun e => e.1 ≠ x) = c.filter (fun e => e.1 ≠ x) := by
+        simp [he]
+      rw [hf, ih, counter_cons]
       by_cases hy : y = x
       · simp [hy]
       · have hey : e.1 ≠ y := fun h => hy (h ▸ he)
         simp [hy, hey]
-    · rw [List.filter_cons_of_pos (by simpa using he), counter_cons, ih, counter_cons]
+    · have hf : (e :: c).filter (fun e => e.1 ≠ x) = e :: c.filter (fun e => e.1 ≠ x) := by
+        simp [he]
+      rw [hf, counter_cons, ih, counter_cons]
       by_cases hy : y = x
       · subst hy
         simp [he]
@@ -129,10 +133,13 @@ private theorem mass_filter_ne_add (c : List (X × ℕ)) (x : X) :
   | nil => simp [mass, counter]
   | cons e c ih =>
     by_cases he : e.1 = x
-    · rw [List.filter_cons_of_neg (by simpa using he), counter_cons, mass_cons, ite_eq_left he]
+    · have hf : (e :: c).filter (fun e => e.1 ≠ x) = c.filter (fun e => e.1 ≠ x) := by
+        simp [he]
+      rw [hf, counter_cons, mass_cons, ite_eq_left he]
       omega
-    · rw [List.filter_cons_of_pos (by simpa using he), counter_cons, mass_cons, mass_cons,
-        ite_eq_right he]
+    · have hf : (e :: c).filter (fun e => e.1 ≠ x) = e :: c.filter (fun e => e.1 ≠ x) := by
+        simp [he]
+      rw [hf, counter_cons, mass_cons, mass_cons, ite_eq_right he]
       omega
 
 private theorem mass_incr (c : List (X × ℕ)) (x : X) :
@@ -189,23 +196,23 @@ private theorem nodup_incr {c : List (X × ℕ)} (hnd : (c.map Prod.fst).Nodup) 
   refine ⟨?_, hnd.sublist ((List.filter_sublist).map _)⟩
   simp
 
-omit [DecidableEq X] in
-/-- `decr` on a cons keeps the decremented head entry exactly when its counter stays positive. -/
-private theorem decr_cons (e : X × ℕ) (c : List (X × ℕ)) :
-    decr (e :: c) = if 0 < e.2 - 1 then (e.1, e.2 - 1) :: decr c else decr c := by
-  unfold decr
-  by_cases hp : 0 < e.2 - 1 <;> simp [hp]
-
 private theorem counter_decr_cons (e : X × ℕ) (c : List (X × ℕ)) (y : X) :
     counter (decr (e :: c)) y = (if e.1 = y then e.2 - 1 else 0) + counter (decr c) y := by
-  rw [decr_cons]
-  split_ifs <;> simp_all [counter_cons]
+  unfold decr
+  by_cases hp : 0 < e.2 - 1
+  · rw [List.map_cons, List.filter_cons_of_pos (by simpa using hp), counter_cons]
+  · rw [List.map_cons, List.filter_cons_of_neg (by simpa using hp)]
+    have h0 : e.2 - 1 = 0 := by omega
+    split_ifs <;> simp [h0]
 
 omit [DecidableEq X] in
 private theorem mass_decr_cons (e : X × ℕ) (c : List (X × ℕ)) :
     mass (decr (e :: c)) = (e.2 - 1) + mass (decr c) := by
-  rw [decr_cons]
-  split_ifs <;> simp_all [mass_cons]
+  unfold decr
+  by_cases hp : 0 < e.2 - 1
+  · rw [List.map_cons, List.filter_cons_of_pos (by simpa using hp), mass_cons]
+  · rw [List.map_cons, List.filter_cons_of_neg (by simpa using hp)]
+    omega
 
 private theorem counter_decr_le (c : List (X × ℕ)) (y : X) :
     counter (decr c) y ≤ counter c y := by

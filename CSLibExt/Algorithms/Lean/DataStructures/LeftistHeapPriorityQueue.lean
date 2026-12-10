@@ -118,8 +118,17 @@ theorem extractMin_le {α : Type u} [LinearOrder α] {h h' : LHeap α} {x y : α
   | E => simp [extractMin] at hx
   | N rk z l r =>
     simp only [extractMin, Option.some.injEq, Prod.mk.injEq] at hx
-    obtain ⟨rfl, -⟩ := hx
-    exact findMin?_le hh (rfl : findMin? (N rk z l r) = some z) hy
+    obtain ⟨rfl, rfl⟩ := hx
+    simp only [heap] at hh
+    obtain ⟨hal, har, -, -⟩ := hh
+    simp only [mset_tree] at hy
+    rcases Multiset.mem_add.mp hy with h' | hmr
+    · rcases Multiset.mem_add.mp h' with hw | hml
+      · have hyz : y = z := Multiset.mem_singleton.mp hw
+        subst hyz
+        simp
+      · exact all_le_mem_le hal hml
+    · exact all_le_mem_le har hmr
 
 theorem heap_extractMin {α : Type u} [LinearOrder α] {h h' : LHeap α} {x : α} (hh : heap h)
     (hx : extractMin h = some (x, h')) : heap h' := by

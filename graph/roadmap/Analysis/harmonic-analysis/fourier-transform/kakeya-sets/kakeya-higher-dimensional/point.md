@@ -1,3 +1,0 @@
-# Point
-
-Euclidean `n`-space.

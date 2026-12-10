@@ -100,8 +100,12 @@ theorem fsc2_reindex_setOpen {κ : Type*} [Fintype κ] [DecidableEq κ]
     (σ : κ ≃ E) (e' : κ) (ω : ConfigSpace κ) :
     (fun i : E => StatMech.setOpen e' ω (σ.symm i))
       = StatMech.setOpen (σ e') (fun i : E => ω (σ.symm i)) := by
+  funext i
   unfold StatMech.setOpen
-  exact Function.update_comp_equiv ω σ.symm e' true
+  by_cases hi : i = σ e'
+  · subst hi; rw [Equiv.symm_apply_apply, Function.update_self, Function.update_self]
+  · rw [Function.update_of_ne hi, Function.update_of_ne (by
+      intro h; exact hi (by rw [← Equiv.apply_symm_apply σ i, h]))]
 
 omit [Fintype E] in
 
@@ -109,8 +113,12 @@ theorem fsc2_reindex_setClosed {κ : Type*} [Fintype κ] [DecidableEq κ]
     (σ : κ ≃ E) (e' : κ) (ω : ConfigSpace κ) :
     (fun i : E => StatMech.setClosed e' ω (σ.symm i))
       = StatMech.setClosed (σ e') (fun i : E => ω (σ.symm i)) := by
+  funext i
   unfold StatMech.setClosed
-  exact Function.update_comp_equiv ω σ.symm e' false
+  by_cases hi : i = σ e'
+  · subst hi; rw [Equiv.symm_apply_apply, Function.update_self, Function.update_self]
+  · rw [Function.update_of_ne hi, Function.update_of_ne (by
+      intro h; exact hi (by rw [← Equiv.apply_symm_apply σ i, h]))]
 
 omit [Fintype E] in
 

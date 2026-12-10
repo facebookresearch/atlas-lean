@@ -54,10 +54,17 @@ noncomputable def single₀OpIso (X : C) :
       simp only [HomologicalComplex.op_X, CochainComplex.single₀_obj_zero,
         ChainComplex.single₀_obj_zero]
       exact Iso.refl _
-    · exact (HomologicalComplex.isZero_single_obj_X _ _ X n hn).op.iso
-        (HomologicalComplex.isZero_single_obj_X _ _ (Opposite.op X) n hn)
+    · simp only [HomologicalComplex.op_X]
+      have hX1 : ((CochainComplex.single₀ C).obj X).X n = (0 : C) := by
+        simp [CochainComplex.single₀, HomologicalComplex.single, hn]
+      have hX2 : ((ChainComplex.single₀ Cᵒᵖ).obj (Opposite.op X)).X n = (0 : Cᵒᵖ) := by
+        simp [ChainComplex.single₀, HomologicalComplex.single, hn]
+      rw [hX1, hX2]
+      exact (IsZero.op (isZero_zero C)).iso (isZero_zero Cᵒᵖ)
   · intro n m hnm
-    simp
+    have e1 : (((CochainComplex.single₀ C).obj X).op).d n m = 0 := rfl
+    have e2 : ((ChainComplex.single₀ Cᵒᵖ).obj (Opposite.op X)).d n m = 0 := rfl
+    rw [e1, e2, zero_comp, comp_zero]
 
 /-- The `single₀`/`op` iso is the identity in degree 0. -/
 theorem single₀OpIso_hom_f_zero (X : C) :
@@ -97,10 +104,17 @@ noncomputable def single₀UnopIso (X : C) :
       simp only [HomologicalComplex.unop_X, CochainComplex.single₀_obj_zero,
         ChainComplex.single₀_obj_zero]
       exact Iso.refl _
-    · exact (HomologicalComplex.isZero_single_obj_X _ _ X n hn).iso
-        (HomologicalComplex.isZero_single_obj_X _ _ (Opposite.op X) n hn).unop
+    · simp only [HomologicalComplex.unop_X]
+      have hX1 : ((CochainComplex.single₀ C).obj X).X n = (0 : C) := by
+        simp [CochainComplex.single₀, HomologicalComplex.single, hn]
+      have hX2 : ((ChainComplex.single₀ Cᵒᵖ).obj (Opposite.op X)).X n = (0 : Cᵒᵖ) := by
+        simp [ChainComplex.single₀, HomologicalComplex.single, hn]
+      rw [hX1, hX2]
+      exact (isZero_zero C).iso (IsZero.unop (isZero_zero Cᵒᵖ))
   · intro n m hnm
-    simp
+    have e1 : ((CochainComplex.single₀ C).obj X).d n m = 0 := rfl
+    have e2 : (((ChainComplex.single₀ Cᵒᵖ).obj (Opposite.op X)).unop).d n m = 0 := rfl
+    rw [e1, e2, zero_comp, comp_zero]
 
 /-- The `single₀`/`unop` iso is the identity in degree 0. -/
 theorem single₀UnopIso_hom_f_zero (X : C) :

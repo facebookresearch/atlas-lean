@@ -15,7 +15,6 @@ public import MathlibExt.Analysis.CStarAlgebra.Module.Adjointable
 
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.CStarAlgebra.Unitization
-import MathlibExt.Analysis.CStarAlgebra.SquareComplement
 
 /-!
 # Contractive star representations on possibly incomplete C-star modules
@@ -62,6 +61,7 @@ theorem norm_nonUnitalStarAlgHom_apply_le
   let Ψ : U →⋆ₐ[ℂ] End B E := Unitization.starLift φ
   let u : U := a
   let r : ℝ := ‖a‖ ^ 2
+  let d : U := algebraMap ℝ U r - star u * u
   have hu : Ψ u = φ a := by
     change Ψ (a : U) = φ a
     calc
@@ -70,12 +70,19 @@ theorem norm_nonUnitalStarAlgHom_apply_le
       _ = φ a :=
         congrArg (fun f : A →⋆ₙₐ[ℂ] End B E => f a)
           (Unitization.starLift.symm_apply_apply φ)
-  let s : U := CStarAlgebra.normSquareComplement u
-  have hs : star u * u + star s * s = algebraMap ℝ U r := by
+  have hd : 0 ≤ d := by
+    apply sub_nonneg.mpr
     have hnorm : ‖u‖ = ‖a‖ := by
       change ‖(a : Unitization ℂ A)‖ = ‖a‖
       exact Unitization.norm_inr a
-    rw [CStarAlgebra.star_mul_self_add_normSquareComplement u, hnorm]
+    have hle := CStarAlgebra.star_mul_le_algebraMap_norm_sq u
+    rw [hnorm] at hle
+    exact hle
+  let s : U := CFC.sqrt d
+  have hs : star s * s = d := by
+    dsimp only [s]
+    rw [(CFC.sqrt_nonneg d).star_eq]
+    exact CFC.sqrt_mul_sqrt_self d hd
   have hr : Ψ (algebraMap ℝ U r) =
       algebraMap ℂ (End B E) (r : ℂ) := by
     rw [IsScalarTower.algebraMap_apply ℝ ℂ U r]
@@ -83,8 +90,7 @@ theorem norm_nonUnitalStarAlgHom_apply_le
   have hSquare :
       algebraMap ℂ (End B E) (r : ℂ) - star (φ a) * φ a =
         star (Ψ s) * Ψ s := by
-    apply sub_eq_of_eq_add'
-    simpa only [map_add, map_mul, map_star, hr, hu] using
+    simpa only [d, map_sub, map_mul, map_star, hr, hu] using
       congrArg Ψ hs.symm
   have hrnorm : ‖(r : ℂ)‖ = r := by
     rw [Complex.norm_real, Real.norm_of_nonneg (sq_nonneg ‖a‖)]

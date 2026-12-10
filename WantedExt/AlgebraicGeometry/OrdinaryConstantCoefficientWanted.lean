@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.OrdinaryConstantRingNormalization
 public import MathlibExt.AlgebraicGeometry.OrdinaryConstantCoefficientModels
 public import MathlibExt.AlgebraicGeometry.OrdinaryConstantCoefficient
 
@@ -34,6 +33,10 @@ namespace MathlibExt.AlgebraicGeometry.OrdinaryConstantCoefficientModels
 open _root_.CategoryTheory
 open MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle
 open OrdinarySchemeModuleFamilies
+
+/-- Identify the native normalization of every constant ordinary ring, including zero rings. -/
+def_wanted ordinary_constant_ring_source (A : OrdinaryAlgebras) (N : ShuffleAlgebraFunctor ℤ) :
+  ConstantRingSource A N
 
 /-- Assemble the complete native ordinary-to-DG module comparison with every action and homogeneous map fixed. -/
 def_wanted ordinary_constant_module_source (A : OrdinaryAlgebras) (N : ShuffleAlgebraFunctor ℤ)

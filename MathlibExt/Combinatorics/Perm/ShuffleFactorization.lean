@@ -23,10 +23,8 @@ left and right value blocks. Then `s = γ * blockPermutation(α⁻¹,β⁻¹)` i
 and `γ = s.perm * blockPermutation(α,β)`. This decomposition is unique, including empty
 blocks.
 
-The quotient by block permutations is described by
-`AlgebraicTopology.EilenbergZilber.cosetEquiv` in
-`MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleCoset`. The
-factorization here also records the two block permutations.
+References: Stanley, *Enumerative Combinatorics*, Volume 1, Chapter 1; Loday, *Cyclic
+Homology*, Section 4.2.
 -/
 
 @[expose] public section

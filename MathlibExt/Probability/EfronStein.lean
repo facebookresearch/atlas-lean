@@ -123,8 +123,32 @@ private theorem sum_eweight_eq_one
     (p : α → ℝ)
     (hp_sum : ∑ a : α, p a = 1) :
     ∑ x : Fin n → α, (∏ i : Fin n, p (x i)) = 1 := by
-  rw [← Fintype.prod_sum]
-  simp [hp_sum]
+  induction n with
+  | zero =>
+    rw [Fintype.sum_unique]
+    simp
+  | succ n ih =>
+    rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => α))
+      (fun x => ∏ i : Fin (n + 1), p (x i))]
+    rw [Fintype.sum_prod_type]
+    have hterm : ∀ (a : α) (y : Fin n → α),
+        (∏ i : Fin (n + 1), p ((Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) i))
+          = p a * (∏ i : Fin n, p (y i)) := by
+      intro a y
+      rw [Fin.prod_univ_succ]
+      simp only [Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
+    have hsplit : (∑ a : α, ∑ y : Fin n → α,
+          (∏ i : Fin (n + 1), p ((Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) i)))
+        = (∑ a : α, ∑ y : Fin n → α, p a * (∏ i : Fin n, p (y i))) := by
+      apply Finset.sum_congr rfl
+      intro a _
+      apply Finset.sum_congr rfl
+      intro y _
+      exact hterm a y
+    have hfac : (∑ a : α, ∑ y : Fin n → α, p a * (∏ i : Fin n, p (y i)))
+        = (∑ a : α, p a) * (∑ y : Fin n → α, ∏ i : Fin n, p (y i)) := by
+      rw [Fintype.sum_mul_sum]
+    rw [hsplit, hfac, hp_sum, ih, mul_one]
 
 -- E-versions by defeq
 private theorem update_consEquiv_zero
@@ -248,18 +272,6 @@ private theorem fiber_total_variance
   exact total_variance_nested α (Fin n → α) p
     (fun y : Fin n → α => ∏ i : Fin n, p (y i))
     (fun a y => f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))) hv
-
-/-- For a finite type `α`, a natural number `n`, and a real-valued function `g` on
-`Fin (n + 1) → α`, the sum of `g` over all tuples equals the nested sum over heads `a : α` and
-tails `y : Fin n → α`, evaluating `g` at the tuple assembled by `Fin.consEquiv`. -/
-private theorem sum_consEquiv
-    (α : Type*) [Fintype α]
-    (n : ℕ)
-    (g : (Fin (n + 1) → α) → ℝ) :
-    ∑ x : Fin (n + 1) → α, g x
-      = ∑ a : α, ∑ y : Fin n → α, g (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) := by
-  rw [← Equiv.sum_comp (Fin.consEquiv _) g, Fintype.sum_prod_type]
-
 /-- Inductive core of the Efron–Stein inequality. -/
 private theorem efron_stein_aux
     (α : Type*) [Fintype α] [Nonempty α]
@@ -306,7 +318,9 @@ private theorem efron_stein_aux
     have hM : (∑ x : Fin (n + 1) → α, (∏ i : Fin (n + 1), p (x i)) * f x) =
         (∑ a : α, p a * (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
         f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) := by
-      rw [sum_consEquiv α n]
+      rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => α)) (fun x : Fin (n + 1) → α =>
+          (∏ i, p (x i)) * f x)]
+      rw [Fintype.sum_prod_type]
       apply Finset.sum_congr rfl
       intro a _
       rw [Finset.mul_sum]
@@ -320,7 +334,11 @@ private theorem efron_stein_aux
         (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) - ∑ a : α, p a *
         (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
         f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)))) ^ 2) := by
-      rw [hM, sum_consEquiv α n]
+      rw [hM]
+      rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => α)) (fun x : Fin (n + 1) → α =>
+          (∏ i, p (x i)) * (f x - (∑ a : α, p a * (∑ y : Fin n → α, (∏ i : Fin n, p (y i)) *
+          f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y))))) ^ 2)]
+      rw [Fintype.sum_prod_type]
       apply Finset.sum_congr rfl
       intro a _
       apply Finset.sum_congr rfl
@@ -413,7 +431,9 @@ private theorem efron_stein_aux
           (∑ a : α, ∑ y : Fin n → α, ∑ b : α, (p a * (∏ i : Fin n, p (y i))) * p b *
           (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
           f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, Function.update y i b))) ^ 2) := by
-        rw [sum_consEquiv α n]
+        rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => α)) (fun x : Fin (n + 1) → α =>
+            ∑ c : α, (∏ i, p (x i)) * p c * (f x - f (Function.update x i.succ c)) ^ 2)]
+        rw [Fintype.sum_prod_type]
         apply Finset.sum_congr rfl
         intro a _
         apply Finset.sum_congr rfl
@@ -495,7 +515,9 @@ private theorem efron_stein_aux
         (p a * (∏ i : Fin n, p (y i))) * p c *
         (f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) -
         f (Fin.consEquiv (fun _ : Fin (n + 1) => α) (c, y))) ^ 2) := by
-      rw [sum_consEquiv α n]
+      rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => α)) (fun x : Fin (n + 1) → α =>
+          ∑ c : α, (∏ i, p (x i)) * p c * (f x - f (Function.update x 0 c)) ^ 2)]
+      rw [Fintype.sum_prod_type]
       apply Finset.sum_congr rfl
       intro a _
       apply Finset.sum_congr rfl

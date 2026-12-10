@@ -11,7 +11,6 @@ module
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Mathlib.Order.Filter.ENNReal
 public import Mathlib.Algebra.Module.ZLattice.Basic
-public import MathlibExt.Geometry.Spherical.BallPacking
 
 @[expose] public section
 
@@ -68,7 +67,7 @@ structure Packing where
   radius : ℝ
   radius_pos : 0 < radius
   centers : Set Space
-  interior_disjoint : IsBallPacking centers radius
+  interior_disjoint : centers.PairwiseDisjoint (fun c => Metric.ball c radius)
 
 /-- **Packed ball.** For a packing $P$ in $\mathbb{R}^4$ with radius $r$ and a point
 $c \in \mathbb{R}^4$, the packed ball of $P$ at $c$ is the closed ball
@@ -92,7 +91,7 @@ quotient is taken in $[0, \infty]$.
 
 Source: CE2003 Appendix A, `vol(P ∩ B(p,R)) / vol(B(p,R))`. -/
 def finiteRadiusDensity (P : Packing) (p : Space) (R : PositiveRadius) : ENNReal :=
-  coveredBallFraction volume (packingRegion P) p R
+  volume (packingRegion P ∩ Metric.ball p (R : ℝ)) / volume (Metric.ball p (R : ℝ))
 
 /-- **Density of a packing at a fixed radius.** For a packing $P$ of congruent balls in
 $\mathbb{R}^4$ and a radius $R > 0$, the density of $P$ at radius $R$ is the supremum, over all

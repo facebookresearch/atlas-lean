@@ -123,7 +123,7 @@ private def envelopingWord : (symmetricEnvelopingTensorComplex R A A).X 1 := by
   letI := Module.oppositeOfCommutingAction A A
   letI := Module.oppositeOfCommutingAction_smulComm A A (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A A (R := R)
-  letI := Module.oppositeOfCommutingAction_scalarTower A A (R := R)
+  letI := Module.oppositeOfCommutingAction_isScalarTower A A (R := R)
   letI := EnvelopingCoefficient.rightEnvelopingModule R A A
   letI : Module R (AdjacentBar.envelopingBarDegree R A 1).carrier :=
     Module.compHom _ (algebraMap R (AdjacentBar.EnvelopingAlgebra R A))

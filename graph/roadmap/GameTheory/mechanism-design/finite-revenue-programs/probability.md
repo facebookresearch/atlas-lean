@@ -1,3 +1,0 @@
-# Probability
-
-One probability column.

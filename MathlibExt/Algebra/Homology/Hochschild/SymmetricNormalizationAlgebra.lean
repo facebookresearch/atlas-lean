@@ -18,10 +18,16 @@ public import MathlibExt.Algebra.Homology.LinearHomCochainHomotopyEquiv
 /-!
 # Algebra-linear Hochschild normalization
 
-The coefficient-head A-action makes the full raw and normalized
-Hochschild complexes A-linear. The normalization projection,
-Dold–Kan projector, section and homotopy are A-linear. The tensor
-tails A/(k·1) remain ground modules throughout.
+Let k be a commutative ring, A a commutative k-algebra and M an A-module with compatible
+k-action. The coefficient-head action makes full Hochschild chains M ⊗[k] A^{⊗n} and
+normalized chains M ⊗[k] (A/(k·1))^{⊗n} into A-module chain complexes. Factorwise quotient
+normalization, the Dold–Kan section and their chain homotopy are A-linear. Their kernel is
+contractible. Precomposition gives the full A-linear Hochschild cohomology comparison.
+The quotient tensor tails are k-modules, and no flatness or projectivity of M is required.
+
+## References
+
+* J.-L. Loday, *Cyclic Homology*, §1.1, for the normalized Hochschild complex.
 -/
 
 @[expose] public section
@@ -38,44 +44,52 @@ variable (k : Type u) [CommRing k] (A : Type v) [CommRing A] [Algebra k A]
   (M : Type w) [AddCommGroup M] [Module k M] [Module A M]
   [SMulCommClass k A M] [IsScalarTower k A M]
 
-/-- Original factorwise normalization, now as an coefficient-head A-linear map. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the factorwise quotient map M ⊗[k] A^{⊗n} → M ⊗[k] (A/(k·1))^{⊗n} is A-linear through the
+coefficient head. -/
 def algebraNormalizationLevelMap (n : ℕ) :
     M ⊗[k] TensorPower k n A →ₗ[A]
       M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A) :=
   TensorProduct.AlgebraTensorModule.lTensor A M
     (PiTensorProduct.map (fun _ : Fin n => (ModuleCat.Algebra.Hochschild.unitSubmodule k A).mkQ))
 
-/-- The A-linear map retains the original exact k-linear normalization. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+restricting this A-linear factorwise quotient map to k gives the Hochschild normalization map in
+degree n. -/
 theorem algebraNormalizationLevelMap_restrictScalars (n : ℕ) :
     (algebraNormalizationLevelMap k A M n).restrictScalars k =
       (ModuleCat.Algebra.Hochschild.normalizationLevelMap k A M n).hom := rfl
 
-/-- The native normalization projection is exactly the original A-linear level map restricted to k.
--/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the degree-n component of the Hochschild normalization projection is the factorwise quotient map,
+regarded as k-linear. -/
 theorem nativeNormalizationProjection_f (n : ℕ) :
     (normalizationProjection k A M).f n =
       ModuleCat.ofHom ((algebraNormalizationLevelMap k A M n).restrictScalars k) := by
-  letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
-  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  letI : Module Aᵐᵒᵖ M := Module.oppositeOfCommutingAction A M
+  letI : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_actionsComm A M
+  letI : SMulCommClass k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI : IsScalarTower k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.normalizationProjection_f k A M n
 
-/-- Native normalization is actually surjective in its original A-module carrier. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the factorwise quotient map M ⊗[k] A^{⊗n} → M ⊗[k] (A/(k·1))^{⊗n} is surjective. -/
 theorem algebraNormalizationLevelMap_surjective (n : ℕ) :
     Function.Surjective (algebraNormalizationLevelMap k A M n) :=
   TensorPower.coefficientQuotientMap_surjective (ModuleCat.Algebra.Hochschild.unitSubmodule k A) M n
 
-/-- The native normalized boundary retains the original normalization square on every raw tensor. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+normalization commutes with the Hochschild boundary: b̄(q(x)) = q(b(x)) for every degree-(n+1)
+chain x. -/
 theorem nativeNormalizationBoundary_apply (n : ℕ)
     (x : M ⊗[k] TensorPower k (n + 1) A) :
     ((normalizedChainComplex k A M).d (n + 1) n).hom
       (algebraNormalizationLevelMap k A M (n + 1) x) =
     algebraNormalizationLevelMap k A M n (algebraBoundary k A M n x) := by
-  letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
-  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  letI : Module Aᵐᵒᵖ M := Module.oppositeOfCommutingAction A M
+  letI : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_actionsComm A M
+  letI : SMulCommClass k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI : IsScalarTower k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   let d : (M ⊗[k] TensorPower k (n + 1) (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) →ₗ[k]
       M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A) :=
     ((normalizedChainComplex k A M).d (n + 1) n).hom
@@ -91,7 +105,9 @@ theorem nativeNormalizationBoundary_apply (n : ℕ)
     M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A) => f x)
       (h.trans (congrArg (fun f => q.comp f) hb.symm))
 
-/-- The original normalized boundary is A-linear by its surjective normalization square. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the boundary on M ⊗[k] (A/(k·1))^{⊗(n+1)} descends through the quotient normalization map and is
+A-linear. -/
 def algebraNormalizedBoundary (n : ℕ) :
     M ⊗[k] TensorPower k (n + 1) (ModuleCat.Algebra.Hochschild.quotientCarrier k A) →ₗ[A]
       M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A) := by
@@ -115,7 +131,8 @@ def algebraNormalizedBoundary (n : ℕ) :
     _ = a • d (algebraNormalizationLevelMap k A M (n + 1) x) :=
       congrArg (fun z => a • z) (nativeNormalizationBoundary_apply k A M n x).symm
 
-/-- The original normalized boundary still squares to zero in its A-module structure. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+two consecutive boundaries of the normalized Hochschild complex have zero composite. -/
 theorem algebraNormalizedBoundary_comp (n : ℕ) :
     (algebraNormalizedBoundary k A M n).comp (algebraNormalizedBoundary k A M (n + 1)) = 0 := by
   let d₀ : (M ⊗[k] TensorPower k (n + 1) (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) →ₗ[k]
@@ -133,7 +150,9 @@ theorem algebraNormalizedBoundary_comp (n : ℕ) :
       (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) →ₗ[k]
     M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A) => f x) h
 
-/-- The full normalized Hochschild complex over A, with only original ground quotient tails. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the normalized Hochschild chain complex consists of the A-modules M ⊗[k] (A/(k·1))^{⊗n} with the
+descended Hochschild boundary. -/
 def algebraNormalizedChainComplex : ChainComplex (ModuleCat.{max u v w} A) ℕ :=
   ChainComplex.of
     (fun n => ModuleCat.of A (M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k
@@ -144,7 +163,9 @@ def algebraNormalizedChainComplex : ChainComplex (ModuleCat.{max u v w} A) ℕ :
       simpa only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_zero] using
         algebraNormalizedBoundary_comp k A M n)
 
-/-- The original normalization projection is an A-linear chain map. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the factorwise quotient maps form an A-linear chain map from full Hochschild chains to normalized
+Hochschild chains. -/
 def algebraNormalizationProjection : algebraRawComplex k A M ⟶ algebraNormalizedChainComplex k A M
     :=
   ChainComplex.ofHom (fun n => ModuleCat.ofHom (algebraNormalizationLevelMap k A M n)) (by
@@ -158,35 +179,41 @@ def algebraNormalizationProjection : algebraRawComplex k A M ⟶ algebraNormaliz
       algebraNormalizationLevelMap k A M n (algebraBoundary k A M n x)
     exact nativeNormalizationBoundary_apply k A M n x)
 
-/-- The raw native normalization projector as an A-linear chain map. -/
-def algebraRawNativeNormalizationProjector : algebraRawComplex k A M ⟶ algebraRawComplex k A M :=
-  ChainComplex.ofHom (fun n => ModuleCat.ofHom
-    { toFun := rawNativeNormalizationProjector k A M n
-      map_add' := fun x y => map_add _ x y
-      map_smul' := fun a x => rawNativeNormalizationProjector_smul k A M n a x }) (by
-        intro n
-        apply ModuleCat.hom_ext
-        apply LinearMap.ext
-        intro x
-        have h := ConcreteCategory.congr_hom
-          ((rawNativeNormalizationProjectorComplex k A M).comm (n + 1) n) x
-        simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
-          rawNativeNormalizationProjectorComplex_f] at h
-        dsimp only [algebraRawComplex]
-        rw [ChainComplex.of_d]
-        change algebraBoundary k A M n (rawNativeNormalizationProjector k A M (n + 1) x) =
-          rawNativeNormalizationProjector k A M n (algebraBoundary k A M n x)
-        exact h)
+private def algebraRawNativeNormalizationLevel (n : ℕ) :
+    M ⊗[k] TensorPower k n A →ₗ[A] M ⊗[k] TensorPower k n A where
+  toFun := rawNativeNormalizationProjector k A M n
+  map_add' x y := map_add _ x y
+  map_smul' a x := rawNativeNormalizationProjector_smul k A M n a x
 
-/-- The native normalization projection followed by its inverse is the original raw native
-projector. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the Dold–Kan normalization projector on full Hochschild chains is an A-linear chain endomorphism. -/
+def algebraRawNativeNormalizationProjector : algebraRawComplex k A M ⟶ algebraRawComplex k A M :=
+  ChainComplex.ofHom (fun n => ModuleCat.ofHom (algebraRawNativeNormalizationLevel k A M n)) (by
+    intro n
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    have h := congrArg
+      (fun f : (chainComplex k A M).X (n + 1) ⟶ (chainComplex k A M).X n => f.hom x)
+      ((rawNativeNormalizationProjectorComplex k A M).comm (n + 1) n)
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
+      rawNativeNormalizationProjectorComplex_f] at h
+    dsimp only [algebraRawComplex]
+    rw [ChainComplex.of_d]
+    change algebraBoundary k A M n (rawNativeNormalizationProjector k A M (n + 1) x) =
+      rawNativeNormalizationProjector k A M n (algebraBoundary k A M n x)
+    exact h)
+
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the k-linear normalization projection followed by the Dold–Kan section equals the normalization
+projector on full Hochschild chains. -/
 theorem normalizationProjection_inverse_eq_rawNativeProjector :
     normalizationProjection k A M ≫ (normalizationHomotopyEquiv k A M).inv =
       rawNativeNormalizationProjectorComplex k A M := by
-  letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
-  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  letI : Module Aᵐᵒᵖ M := Module.oppositeOfCommutingAction A M
+  letI : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_actionsComm A M
+  letI : SMulCommClass k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI : IsScalarTower k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   let X := coefficientBar k A M
   let c : chainComplex k A M ≅
       (AlgebraicTopology.alternatingFaceMapComplex (ModuleCat.{max u v w} k)).obj X :=
@@ -211,7 +238,8 @@ theorem normalizationProjection_inverse_eq_rawNativeProjector :
     _ = c.hom ≫ AlgebraicTopology.DoldKan.PInfty ≫ c.inv :=
       congrArg (fun f => c.hom ≫ f ≫ c.inv) hpr
 
-/-- The original normalized inverse is A-linear because it factors the A-linear native projector. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the Dold–Kan section from normalized degree-n chains to full degree-n chains is A-linear. -/
 def algebraNormalizationInverseLevel (n : ℕ) :
     M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A) →ₗ[A]
       M ⊗[k] TensorPower k n A := by
@@ -244,7 +272,9 @@ def algebraNormalizationInverseLevel (n : ℕ) :
         n a x
     _ = a • i (algebraNormalizationLevelMap k A M n x) := congrArg (fun z => a • z) (hvalue x).symm
 
-/-- The normalized section in the original A-module chain category. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the A-linear Dold–Kan sections form a chain map from normalized Hochschild chains to full
+Hochschild chains. -/
 def algebraNormalizationInverse : algebraNormalizedChainComplex k A M ⟶ algebraRawComplex k A M :=
   ChainComplex.ofHom (fun n => ModuleCat.ofHom (algebraNormalizationInverseLevel k A M n)) (by
     intro n
@@ -266,12 +296,13 @@ def algebraNormalizationInverse : algebraNormalizedChainComplex k A M ⟶ algebr
     let z : M ⊗[k] TensorPower k (n + 1) (ModuleCat.Algebra.Hochschild.quotientCarrier k A) := x
     dsimp only [algebraRawComplex, algebraNormalizedChainComplex]
     rw [ChainComplex.of_d, ChainComplex.of_d]
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
     change b (i₁ z) = i₀ (d z)
     exact congrArg (fun f : (M ⊗[k] TensorPower k (n + 1)
       (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) →ₗ[k] M ⊗[k] TensorPower k n A => f z) h)
 
-/-- The A-linear inverse has the original exact normalization right-inverse law. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the section followed by the quotient normalization projection is the identity on normalized
+Hochschild chains. -/
 @[reassoc]
 theorem algebraNormalizationInverse_projection :
     algebraNormalizationInverse k A M ≫ algebraNormalizationProjection k A M =
@@ -299,7 +330,9 @@ theorem algebraNormalizationInverse_projection :
       A)) →ₗ[k]
     M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A) => f z) h
 
-/-- The A-linear projection followed by its native inverse is the raw projector. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the quotient normalization projection followed by its A-linear section equals the Dold–Kan
+projector on full Hochschild chains. -/
 theorem algebraNormalizationProjection_inverse :
     algebraNormalizationProjection k A M ≫ algebraNormalizationInverse k A M =
       algebraRawNativeNormalizationProjector k A M := by
@@ -325,14 +358,17 @@ theorem algebraNormalizationProjection_inverse :
   change i (p z) = r z
   exact congrArg (fun f : (M ⊗[k] TensorPower k n A) →ₗ[k] M ⊗[k] TensorPower k n A => f z) h
 
-/-- The original homotopy component, with its A-linearity. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the degree-(n,m) component of the normalization chain homotopy is A-linear on M ⊗[k] A^{⊗n}. -/
 def algebraNormalizationHomotopyComponent (n m : ℕ) :
     M ⊗[k] TensorPower k n A →ₗ[A] M ⊗[k] TensorPower k m A where
   toFun := rawNativeNormalizationHomotopyComponent k A M n m
   map_add' x y := map_add _ x y
   map_smul' a x := rawNativeNormalizationHomotopyComponent_smul k A M n m a x
 
-/-- The A-linear raw differential has the same value as the original k-linear differential. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the A-linear full Hochschild differential and its k-linear restriction have the same value on
+every chain in every pair of degrees. -/
 theorem algebraRawComplex_d_apply (i j : ℕ) (x : M ⊗[k] TensorPower k i A) :
     ((algebraRawComplex k A M).d i j).hom x = ((chainComplex k A M).d i j).hom x := by
   by_cases hij : i = j + 1
@@ -346,7 +382,9 @@ theorem algebraRawComplex_d_apply (i j : ℕ) (x : M ⊗[k] TensorPower k i A) :
     rw [(algebraRawComplex k A M).shape i j hrel, (chainComplex k A M).shape i j hrel]
     rfl
 
-/-- The normalization homotopy in the original A-module chain category. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the Dold–Kan normalization projector on full Hochschild chains is chain-homotopic to the identity
+through A-linear maps. -/
 def algebraRawNativeNormalizationHomotopy :
     Homotopy (algebraRawNativeNormalizationProjector k A M) (𝟙 (algebraRawComplex k A M)) where
   hom n m := ModuleCat.ofHom (algebraNormalizationHomotopyComponent k A M n m)
@@ -355,7 +393,7 @@ def algebraRawNativeNormalizationHomotopy :
     apply LinearMap.ext
     intro x
     have hx := ConcreteCategory.congr_hom ((rawNativeNormalizationHomotopy k A M).zero n m h) x
-    simp only [ModuleCat.hom_zero, LinearMap.zero_apply, rawNativeNormalizationHomotopy_hom] at hx
+    simp only [rawNativeNormalizationHomotopy_hom] at hx
     change rawNativeNormalizationHomotopyComponent k A M n m x = 0
     exact hx
   comm n := by
@@ -373,13 +411,14 @@ def algebraRawNativeNormalizationHomotopy :
     let y₂ : M ⊗[k] TensorPower k n A :=
       d ((ComplexShape.down ℕ).prev n) n
         (rawNativeNormalizationHomotopyComponent k A M n ((ComplexShape.down ℕ).prev n) z)
-    have hx := ConcreteCategory.congr_hom ((rawNativeNormalizationHomotopy k A M).comm n) z
+    have hx := congrArg
+      (fun f : (chainComplex k A M).X n ⟶ (chainComplex k A M).X n => f.hom z)
+      ((rawNativeNormalizationHomotopy k A M).comm n)
     dsimp only [dNext, prevD, AddMonoidHom.mk'] at hx
-    simp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk] at hx
-    simp only [ModuleCat.hom_add, LinearMap.add_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
-      HomologicalComplex.id_f, ModuleCat.hom_id, LinearMap.id_apply,
-      rawNativeNormalizationProjectorComplex_f, rawNativeNormalizationHomotopy_hom,
-      ModuleCat.hom_ofHom] at hx
+    simp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk, ModuleCat.hom_add,
+      ModuleCat.hom_comp, HomologicalComplex.id_f,
+      ModuleCat.hom_id, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.id_apply,
+      rawNativeNormalizationProjectorComplex_f, rawNativeNormalizationHomotopy_hom] at hx
     change rawNativeNormalizationProjector k A M n z = (y₁ + y₂) + z
     have hd (i j : ℕ) (z : M ⊗[k] TensorPower k i A) : d i j z = b i j z :=
       algebraRawComplex_d_apply k A M i j z
@@ -400,7 +439,9 @@ def algebraRawNativeNormalizationHomotopy :
               at hx
     exact hx
 
-/-- The original A-linear normalization map has a native A-linear homotopy equivalence. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+factorwise normalization and its Dold–Kan section give an A-linear homotopy equivalence between
+full and normalized Hochschild chains. -/
 def algebraNormalizationHomotopyEquiv :
     HomotopyEquiv (algebraRawComplex k A M) (algebraNormalizedChainComplex k A M) where
   hom := algebraNormalizationProjection k A M
@@ -409,21 +450,27 @@ def algebraNormalizationHomotopyEquiv :
     (algebraRawNativeNormalizationHomotopy k A M)
   homotopyInvHomId := Homotopy.ofEq (algebraNormalizationInverse_projection k A M)
 
-/-- The equivalence retains the original A-linear normalization as its forward map. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the forward map of the normalization homotopy equivalence is the factorwise quotient normalization
+projection. -/
 theorem algebraNormalizationHomotopyEquiv_hom :
     (algebraNormalizationHomotopyEquiv k A M).hom = algebraNormalizationProjection k A M := rfl
 
-/-- The equivalence retains the original A-linear section as its inverse map. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the inverse map of the normalization homotopy equivalence is the A-linear Dold–Kan section. -/
 theorem algebraNormalizationHomotopyEquiv_inv :
     (algebraNormalizationHomotopyEquiv k A M).inv = algebraNormalizationInverse k A M := rfl
 
-/-- The original A-linear full normalization is a quasi-isomorphism by its homotopy equivalence. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the A-linear normalization projection is a quasi-isomorphism, as a consequence of its
+chain-homotopy equivalence. -/
 instance algebraNormalizationProjection_quasiIso :
     _root_.QuasiIso (algebraNormalizationProjection k A M) :=
   (algebraNormalizationHomotopyEquiv k A M).quasiIso_hom
 
-/-- Restricting the A-linear native homotopy contracts the original categorical normalization
-kernel. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+restriction of the normalization homotopy gives a contracting homotopy of the categorical kernel
+of the normalization projection. -/
 def algebraNormalizationKernelContraction :
     Homotopy (𝟙 (kernel (algebraNormalizationProjection k A M))) 0 :=
   HomologicalComplex.splitHomotopyKernelContraction
@@ -431,7 +478,8 @@ def algebraNormalizationKernelContraction :
     (algebraNormalizationInverse_projection k A M)
     (algebraNormalizationHomotopyEquiv k A M).homotopyHomInvId
 
-/-- The full normalization kernel is contractible as an A-module chain complex. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the categorical kernel of the A-linear normalization projection has a contracting homotopy. -/
 theorem algebraNormalizationKernel_contractible :
     Nonempty (Homotopy (𝟙 (kernel (algebraNormalizationProjection k A M))) 0) :=
   HomologicalComplex.splitHomotopyKernel_contractible
@@ -439,7 +487,9 @@ theorem algebraNormalizationKernel_contractible :
     (algebraNormalizationInverse_projection k A M)
     (algebraNormalizationHomotopyEquiv k A M).homotopyHomInvId
 
-/-- Every original homology degree of the full A-linear normalization kernel vanishes. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the categorical kernel of the A-linear normalization projection is acyclic in every homological
+degree. -/
 theorem algebraNormalizationKernel_acyclic :
     (kernel (algebraNormalizationProjection k A M)).Acyclic :=
   HomologicalComplex.splitHomotopyKernel_acyclic
@@ -447,24 +497,31 @@ theorem algebraNormalizationKernel_acyclic :
     (algebraNormalizationInverse_projection k A M)
     (algebraNormalizationHomotopyEquiv k A M).homotopyHomInvId
 
-/-- The original regular full normalized complex is placed in the same canonical Hom_A universe. -/
+/-- For a commutative ring k and a commutative k-algebra A, the normalized Hochschild complex with
+regular coefficient A is lifted to the carrier height max(u,v,w) used for A-linear Hom. -/
 def regularAlgebraNormalizedForHom : ChainComplex (ModuleCat.{max u v w} A) ℕ :=
   ((ModuleCat.uliftFunctor.{w, max u v} A).mapHomologicalComplex (ComplexShape.down ℕ)).obj
     (algebraNormalizedChainComplex k A A)
 
-/-- Native whole-module lifting retains the A-linear normalization homotopy equivalence. -/
+/-- For a commutative ring k and a commutative k-algebra A, lifting the full-to-normalized regular
+Hochschild homotopy equivalence gives a homotopy equivalence at the carrier height used for
+A-linear Hom. -/
 def regularAlgebraNormalizationForHom :
     HomotopyEquiv (regularAlgebraRawForHom.{u, v, w} k A)
       (regularAlgebraNormalizedForHom.{u, v, w} k A) :=
   (ModuleCat.uliftFunctor.{w, max u v} A).mapHomotopyEquiv (algebraNormalizationHomotopyEquiv k A A)
 
-/-- Conventional native Hom_A of the original regular normalized full chain complex. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+the full normalized cochain complex is Hom_A of the lifted regular normalized Hochschild chains
+into the lifted coefficient module M, with differential given by precomposition. -/
 def nativeNormalizedAlgebraCochainComplex : CochainComplex (ModuleCat.{max u v w} A) ℕ :=
   (HomologicalComplex.linearHomCochainComplexFunctor A (ModuleCat.{max u v w} A)
     (ModuleCat.of A (ULift.{max u v} M))).obj
       (Opposite.op (regularAlgebraNormalizedForHom.{u, v, w} k A))
 
-/-- Actual A-linear normalization gives Hom_A homotopy invariance for arbitrary original targets. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+precomposition with normalization gives a homotopy equivalence from full normalized A-linear
+Hochschild cochains to full raw A-linear Hochschild cochains. -/
 def normalizedAlgebraCochainHomotopyEquiv :
     HomotopyEquiv (nativeNormalizedAlgebraCochainComplex k A M)
       (nativeRawAlgebraCochainComplex k A M) :=
@@ -473,7 +530,8 @@ def normalizedAlgebraCochainHomotopyEquiv :
     (ModuleCat.of A (ULift.{max u v} M))
 
 omit [Module k M] [SMulCommClass k A M] [IsScalarTower k A M] in
-/-- The Hom_A forward map is precomposition by the lifted original A-linear normalization. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M, the forward cochain
+comparison is precomposition with the lifted factorwise normalization projection. -/
 theorem normalizedAlgebraCochainHomotopyEquiv_hom :
     (normalizedAlgebraCochainHomotopyEquiv k A M).hom =
       (HomologicalComplex.linearHomCochainComplexFunctor A (ModuleCat.{max u v w} A)
@@ -482,29 +540,31 @@ theorem normalizedAlgebraCochainHomotopyEquiv_hom :
             (ComplexShape.down ℕ)).map (algebraNormalizationProjection k A A)).op := rfl
 
 omit [Module k M] [SMulCommClass k A M] [IsScalarTower k A M] in
-/-- Each Hom_A cochain is evaluated by precomposition with the original normalized representative
-map. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M, the degree-n forward
+cochain comparison sends φ to q_n ≫ φ, where q_n is the lifted normalization projection. -/
 theorem normalizedAlgebraCochainHomotopyEquiv_hom_f_apply (n : ℕ)
     (φ : (nativeNormalizedAlgebraCochainComplex k A M).X n) :
     (((normalizedAlgebraCochainHomotopyEquiv k A M).hom.f n).hom φ) =
       ((((ModuleCat.uliftFunctor.{w, max u v} A).mapHomologicalComplex
         (ComplexShape.down ℕ)).map (algebraNormalizationProjection k A A)).f n) ≫ φ := rfl
 
-/-- The original normalization-induced Hom_A map gives the all-degree full cohomology comparison. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
+normalization induces an isomorphism between full normalized and full raw A-linear Hochschild
+cohomology in every degree n. -/
 def normalizedAlgebraCohomologyIso (n : ℕ) :
     (nativeNormalizedAlgebraCochainComplex k A M).homology n ≅
       (nativeRawAlgebraCochainComplex k A M).homology n :=
   (normalizedAlgebraCochainHomotopyEquiv k A M).toHomologyIso n
 
 omit [Module k M] [SMulCommClass k A M] [IsScalarTower k A M] in
-/-- The full cohomology isomorphism keeps the normalization-induced Hom_A homology map as its
-forward map. -/
+/-- For a commutative ring k, a commutative k-algebra A and an A-module M, the forward cohomology
+comparison is the homology map induced by precomposition with normalization. -/
 theorem normalizedAlgebraCohomologyIso_hom (n : ℕ) :
     (normalizedAlgebraCohomologyIso k A M n).hom =
       HomologicalComplex.homologyMap (normalizedAlgebraCochainHomotopyEquiv k A M).hom n := rfl
 
-/-- The full Hom_A normalization comparison is natural in the original A-module coefficient object.
--/
+/-- For a commutative ring k and a commutative k-algebra A, the full normalized-to-raw Hochschild
+cohomology comparison is natural in the A-module coefficient object. -/
 def normalizedAlgebraCohomologyNatIso (n : ℕ) :
     HomologicalComplex.linearHomCochainComplexHomologyFunctor A (ModuleCat.{max u v w} A)
         (regularAlgebraNormalizedForHom.{u, v, w} k A) n ≅

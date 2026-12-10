@@ -22,7 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitRegularDefs
+public import WantedExt.Complexity.NPComplete.HamiltonianCircuitRegularWanted
 
 @[expose] public section
 

@@ -81,14 +81,6 @@ private lemma halg_of_pos (s : ℝ) (hs : 0 < s) (h1 : s ^ 2 + s - 1 ≠ 0) :
     exact div_ne_zero hDne hprod
   exact halg_core s h1 h2 hv hden
 
-/-- The arctangent subtraction formula: if `x * (-y) < 1` then
-`arctan x - arctan y = arctan ((x - y) / (1 + x * y))`. -/
-private lemma arctan_sub_of_neg_mul_lt_one {x y : ℝ} (h : x * -y < 1) :
-    Real.arctan x - Real.arctan y = Real.arctan ((x - y) / (1 + x * y)) := by
-  rw [sub_eq_add_neg (Real.arctan x), ← Real.arctan_neg, Real.arctan_add h]
-  congr 1
-  ring
-
 private lemma harctan_sub_of_pos (s : ℝ) (hs : 0 < s)
     (hd1 : 0 < s ^ 2 + s - 1) (hd2 : 0 < (s + 1) ^ 2 + (s + 1) - 1)
     (halg : (((2 * s + 1) / (s ^ 2 + s - 1) - ((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))) /
@@ -107,8 +99,18 @@ private lemma harctan_sub_of_pos (s : ℝ) (hs : 0 < s)
     have hpos : (0 : ℝ) < ((2 * s + 1) / (s ^ 2 + s - 1)) * ((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1)) :=
       mul_pos ha hb
     linarith
-  rw [← halg]
-  exact arctan_sub_of_neg_mul_lt_one hlt
+  have hadd := Real.arctan_add (x := (2 * s + 1) / (s ^ 2 + s - 1)) (y := -((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))) hlt
+  rw [Real.arctan_neg] at hadd
+  have earg : (((2 * s + 1) / (s ^ 2 + s - 1) + -((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))) /
+      (1 - (2 * s + 1) / (s ^ 2 + s - 1) * (-((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1)))))
+      = (((2 * s + 1) / (s ^ 2 + s - 1) - (2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1)) /
+        (1 + ((2 * s + 1) / (s ^ 2 + s - 1)) * ((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1)))) := by
+    congr 1 <;> ring
+  rw [earg, halg] at hadd
+  have hsub : Real.arctan ((2 * s + 1) / (s ^ 2 + s - 1)) - Real.arctan ((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))
+      = Real.arctan ((2 * s + 1) / (s ^ 2 + s - 1)) + -(Real.arctan ((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))) := by ring
+  rw [hsub]
+  exact hadd
 
 private lemma hstep_pos (s : ℝ) (hs1 : 1 < s) :
     Real.arctan (2 / (s + 1) ^ 2)
@@ -143,14 +145,6 @@ private lemma hgt_of_neg (n1 n2 d1 d2 : ℝ)
   rw [e1]
   exact (one_lt_div hneg).mpr hlt
 
-/-- The arctangent subtraction formula across the branch cut: if `x < 0` and `1 < x * (-y)` then
-`arctan x - arctan y = arctan ((x - y) / (1 + x * y)) - π`. -/
-private lemma arctan_sub_eq_sub_pi {x y : ℝ} (hx : x < 0) (h : 1 < x * -y) :
-    Real.arctan x - Real.arctan y = Real.arctan ((x - y) / (1 + x * y)) - Real.pi := by
-  rw [sub_eq_add_neg (Real.arctan x), ← Real.arctan_neg, Real.arctan_add_eq_sub_pi h hx]
-  congr 2
-  ring
-
 private lemma harctan_sub_of_neg (s : ℝ)
     (ha_neg : (2 * s + 1) / (s ^ 2 + s - 1) < 0)
     (hgt : 1 < ((2 * s + 1) / (s ^ 2 + s - 1)) * (-((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))))
@@ -160,9 +154,18 @@ private lemma harctan_sub_of_neg (s : ℝ)
     Real.arctan (2 / (s + 1) ^ 2)
       = Real.arctan ((2 * s + 1) / (s ^ 2 + s - 1)) - Real.arctan ((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))
         + Real.pi := by
-  have hsub := arctan_sub_eq_sub_pi ha_neg hgt
-  rw [halg] at hsub
-  linarith
+  have hadd := Real.arctan_add_eq_sub_pi
+    (x := (2 * s + 1) / (s ^ 2 + s - 1)) (y := -((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))) hgt ha_neg
+  rw [Real.arctan_neg] at hadd
+  have earg : (((2 * s + 1) / (s ^ 2 + s - 1) + -((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))) /
+      (1 - (2 * s + 1) / (s ^ 2 + s - 1) * (-((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1)))))
+      = (((2 * s + 1) / (s ^ 2 + s - 1) - (2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1)) /
+        (1 + ((2 * s + 1) / (s ^ 2 + s - 1)) * ((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1)))) := by
+    congr 1 <;> ring
+  rw [earg, halg] at hadd
+  have hsub : Real.arctan ((2 * s + 1) / (s ^ 2 + s - 1)) - Real.arctan ((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))
+      = Real.arctan ((2 * s + 1) / (s ^ 2 + s - 1)) + -(Real.arctan ((2 * (s + 1) + 1) / ((s + 1) ^ 2 + (s + 1) - 1))) := by ring
+  linarith [hadd, hsub]
 
 private lemma hstep_zero_neg (n : ℝ) (hn_pos : 0 < n) (hd : n ^ 2 + n - 1 < 0) :
     Real.arctan (2 / (n + 1) ^ 2)

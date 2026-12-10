@@ -47,18 +47,6 @@ theorem runTrace_append (init : ℕ) (xs ys : List (ℕ × RegOp)) :
   simp only [runTrace]
   exact List.foldl_append
 
-/-- In a shuffle `w` of `u` and `v` where every element of `u` satisfies `p`
-and no element of `v` does, filtering `w` by `p` recovers `u`. -/
-private theorem filter_isShuffle_of_forall {α : Type*} {u v w : List α} (p : α → Bool)
-    (h : IsShuffle u v w) (hu : ∀ a ∈ u, p a) (hv : ∀ a ∈ v, ¬ p a) :
-    w.filter p = u := by
-  induction h with
-  | nil => rfl
-  | left a _ ih =>
-    simp [ih (fun b hb => hu b (List.mem_cons_of_mem a hb)) hv, hu a List.mem_cons_self]
-  | right a _ ih =>
-    simp [ih hu (fun b hb => hv b (List.mem_cons_of_mem a hb)), hv a List.mem_cons_self]
-
 /-- Helper for `project_shuffle_left`: in a shuffle of a trace
 `tr₀` whose steps are all tagged `0` with a trace `tr₁` whose tags
 avoid `0`, the steps tagged `0` are exactly `tr₀`, in order. -/
@@ -66,17 +54,28 @@ theorem filter_shuffle_left {tr₀ tr₁ trace : List (ℕ × RegOp)}
     (h0 : ∀ step ∈ tr₀, step.1 = 0)
     (h1' : ∀ step ∈ tr₁, step.1 ≠ 0)
     (h : IsShuffle tr₀ tr₁ trace) :
-    (trace.filter (fun step => step.1 = 0)) = tr₀ :=
-  filter_isShuffle_of_forall (fun step => step.1 = 0) h
-    (fun step hstep => by simp [h0 step hstep]) (fun step hstep => by simp [h1' step hstep])
-
-/-- If `w` is a shuffle of `u` and `v`, it is also a shuffle of `v` and `u`. -/
-private theorem isShuffle_symm {α : Type*} {u v w : List α} (h : IsShuffle u v w) :
-    IsShuffle v u w := by
+    (trace.filter (fun step => step.1 = 0)) = tr₀ := by
+  revert h0 h1'
   induction h with
-  | nil => exact .nil
-  | left a _ ih => exact .right a ih
-  | right a _ ih => exact .left a ih
+  | nil =>
+    intro h0 h1'
+    simp only [List.filter_nil]
+  | @left xs ys zs a _ ih =>
+    intro h0 h1'
+    have ha : a.1 = 0 := h0 a List.mem_cons_self
+    have h0tail : ∀ step ∈ xs, step.1 = 0 := by
+      intro step hmem
+      exact h0 step (List.mem_cons_of_mem a hmem)
+    have ihn := ih h0tail h1'
+    simp [ha, ihn]
+  | @right xs ys zs a _ ih =>
+    intro h0 h1'
+    have ha : a.1 ≠ 0 := h1' a List.mem_cons_self
+    have h1tail : ∀ step ∈ ys, step.1 ≠ 0 := by
+      intro step hmem
+      exact h1' step (List.mem_cons_of_mem a hmem)
+    have ihn := ih h0 h1tail
+    simp [ha, ihn]
 
 /-- Helper for `project_shuffle_right`: in a shuffle of a trace
 `tr₀` whose tags avoid `1` with a trace `tr₁`, the steps tagged `1`
@@ -87,10 +86,27 @@ theorem filter_shuffle_right {tr₀ tr₁ trace : List (ℕ × RegOp)}
     (h : IsShuffle tr₀ tr₁ trace) :
     (trace.filter (fun step => step.1 = 1)) =
       tr₁.filter (fun step => step.1 = 1) := by
-  have h1p : ∀ step ∈ tr₁, decide (step.1 = 1) = true := fun step hstep => by
-    simp [h1 step hstep]
-  rw [filter_isShuffle_of_forall (fun step => step.1 = 1) (isShuffle_symm h) h1p
-    (fun step hstep => by simp [h0' step hstep]), List.filter_eq_self.mpr h1p]
+  revert h0' h1
+  induction h with
+  | nil =>
+    intro h0' h1
+    simp only [List.filter_nil]
+  | @left xs ys zs a _ ih =>
+    intro h0' h1
+    have ha : a.1 ≠ 1 := h0' a List.mem_cons_self
+    have h0tail : ∀ step ∈ xs, step.1 ≠ 1 := by
+      intro step hmem
+      exact h0' step (List.mem_cons_of_mem a hmem)
+    have ihn := ih h0tail h1
+    simp [ha, ihn]
+  | @right xs ys zs a _ ih =>
+    intro h0' h1
+    have ha : a.1 = 1 := h1 a List.mem_cons_self
+    have h1tail : ∀ step ∈ ys, step.1 = 1 := by
+      intro step hmem
+      exact h1 step (List.mem_cons_of_mem a hmem)
+    have ihn := ih h0' h1tail
+    simp [ha, ihn]
 
 /-- Interleaving projection onto thread `0`: in a shuffle of a trace
 `tr₀` whose steps are all tagged `0` with a trace `tr₁` whose tags

@@ -22,9 +22,9 @@ MINIMUM 3-DEDICATED PROCESSOR SCHEDULING.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.ThreeDedicatedProcessorSchedulingDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -56,23 +56,45 @@ The instance is decoded from a bitstring with the repository's canonical
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **3-DEDICATED PROCESSOR SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted threeDedicatedProcessorScheduling_mem_NP :
-    threeDedicatedProcessorSchedulingDec ∈ Cslib.Complexity.NP
+/-- An instance: the tasks, each with its length and its list of required processors, and the
+bound `K`. -/
+abbrev ThreeDedicatedProcessorSchedulingInstance := List (ℕ × List ℕ) × ℕ
 
-/-- **SAT reduces to 3-DEDICATED PROCESSOR SCHEDULING.** The reduction is polynomial-time and
-preserves the decision on every bit string.
+/-- Well-formedness of an instance: every task has a positive length and a nonempty set of
+required processors, listed without repetitions, all below `3`; and `0 < K`. -/
+def WellFormed (i : ThreeDedicatedProcessorSchedulingInstance) : Prop :=
+  (∀ t ∈ i.1, 0 < t.1 ∧ t.2 ≠ [] ∧ t.2.Nodup ∧ ∀ k ∈ t.2, k < 3) ∧ 0 < i.2
 
-For the underlying NP-hardness result: Hoogeveen, van de Velde and Veltman (1994), Theorem 2.3;
-Błażewicz, Dell'Olmo, Drozdowski and Speranza (1992). -/
-public theorem_wanted satDec_polyManyOneRed_threeDedicatedProcessorScheduling :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec threeDedicatedProcessorSchedulingDec
+/-- There are start times `s` with makespan at most `K` such that any two different tasks with a
+common required processor are processed in disjoint time intervals. -/
+def ThreeDedicatedProcessorSchedulingFeasible (i : ThreeDedicatedProcessorSchedulingInstance) :
+    Prop :=
+  ∃ s : Fin i.1.length → ℕ, (∀ j, s j + (i.1.get j).1 ≤ i.2) ∧
+    ∀ j j', j ≠ j' → (∃ k ∈ (i.1.get j).2, k ∈ (i.1.get j').2) →
+      s j + (i.1.get j).1 ≤ s j' ∨ s j' + (i.1.get j').1 ≤ s j
+
+open Classical in
+/-- 3-DEDICATED PROCESSOR SCHEDULING as a decision problem over bitstrings. -/
+noncomputable def threeDedicatedProcessorSchedulingDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := ThreeDedicatedProcessorSchedulingInstance) x with
+  | some i => decide (WellFormed i ∧ ThreeDedicatedProcessorSchedulingFeasible i)
+  | none => false
+
+/-- **3-DEDICATED PROCESSOR SCHEDULING is NP-complete.** Source: Hoogeveen, van de Velde and
+Veltman (1994), Theorem 2.3; Błażewicz, Dell'Olmo, Drozdowski and Speranza (1992). -/
+public theorem_wanted threeDedicatedProcessorScheduling_npComplete :
+    threeDedicatedProcessorSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L threeDedicatedProcessorSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeDedicatedProcessorScheduling

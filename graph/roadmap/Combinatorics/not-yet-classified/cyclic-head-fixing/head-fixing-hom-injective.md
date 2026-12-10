@@ -1,4 +1,0 @@
-# Head Fixing Hom injective
-
-For every `n : ℕ`, `headFixingHom n : S_n → S_(n+1)` is injective: equal fixed-head
-permutations have equal tail permutations.

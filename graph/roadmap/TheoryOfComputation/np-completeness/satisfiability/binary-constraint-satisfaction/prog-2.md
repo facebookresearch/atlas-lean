@@ -1,3 +1,0 @@
-# The BINARY CONSTRAINT SATISFACTION verifier machine
-
-**The BINARY CONSTRAINT SATISFACTION verifier machine.**

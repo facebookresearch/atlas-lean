@@ -216,9 +216,12 @@ lemma leeYangComplexPolynomial_natDegree (beta : ℝ) :
 lemma leeYangComplexPolynomial_reverse (beta : ℝ) :
     (leeYangComplexPolynomial G beta).reverse =
       leeYangComplexPolynomial G beta := by
-  rw [Polynomial.reverse, leeYangComplexPolynomial_natDegree,
-    ← leeYangPolynomial_natDegree G beta, leeYangComplexPolynomial, Polynomial.reflect_map,
-    ← Polynomial.reverse, leeYangPolynomial_reverse]
+  ext k
+  rw [Polynomial.coeff_reverse, leeYangComplexPolynomial_natDegree]
+  by_cases hk : k ≤ Fintype.card V
+  · rw [Polynomial.revAt_le hk]
+    exact (leeYangComplexPolynomial_coeff_symm G beta hk).symm
+  · rw [Polynomial.revAt_eq_self_of_lt (Nat.lt_of_not_ge hk)]
 
 /-! ## C. Inversion symmetry of the zeros -/
 

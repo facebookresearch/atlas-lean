@@ -20,9 +20,11 @@ H. Röck, "Some new results in flow shop scheduling", Zeitschrift für Operation
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.TwoProcessorNoWaitFlowShopMeanFlowTimeDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.NoWaitFlowShopMeanFlowTimeWanted
+public import WantedExt.Complexity.NPComplete.NoWaitFlowShopSchedulingWanted
 
 @[expose] public section
 
@@ -38,7 +40,7 @@ bound `K ∈ ℤ⁺`. QUESTION: is there a flow-shop schedule for `J` with the p
 `σ₂(j) + l(t₂[j])` is at most `K`?
 
 This is NO-WAIT FLOW-SHOP MEAN FLOW TIME (Garey and Johnson's comment to [SS16],
-`NoWaitFlowShopMeanFlowTimeDefs`) restricted to instances with exactly two processors
+`NoWaitFlowShopMeanFlowTimeWanted`) restricted to instances with exactly two processors
 (`F2|no-wait|∑ Cⱼ`). Garey and Johnson record the problem as open for every fixed `m ≥ 2`;
 Röck (1984) proved the two-processor case NP-hard in the strong sense. The instance type,
 `NoWaitFlowShopScheduling.WellFormed` and
@@ -50,23 +52,34 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **TWO-PROCESSOR NO-WAIT FLOW-SHOP MEAN FLOW TIME belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted twoProcessorNoWaitFlowShopMeanFlowTime_mem_NP :
-    twoProcessorNoWaitFlowShopMeanFlowTimeDec ∈ Cslib.Complexity.NP
+/-- Well-formedness of an instance: the parent's (`0 < m`, every job has `m` tasks, `0 < K`)
+and the instance has exactly `m = 2` processors. -/
+def WellFormed (i : NoWaitFlowShopScheduling.NoWaitFlowShopSchedulingInstance) : Prop :=
+  NoWaitFlowShopScheduling.WellFormed i ∧ i.1 = 2
 
-/-- **SAT reduces to TWO-PROCESSOR NO-WAIT FLOW-SHOP MEAN FLOW TIME.** The reduction is
-polynomial-time and preserves the decision on every bit string.
+open Classical in
+/-- TWO-PROCESSOR NO-WAIT FLOW-SHOP MEAN FLOW TIME as a decision problem over bitstrings. -/
+noncomputable def twoProcessorNoWaitFlowShopMeanFlowTimeDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := NoWaitFlowShopScheduling.NoWaitFlowShopSchedulingInstance) x with
+  | some i => decide (WellFormed i ∧
+      NoWaitFlowShopMeanFlowTime.NoWaitFlowShopMeanFlowTimeFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS16], comment (open for fixed
-`m ≥ 2`); Röck (1984). -/
-public theorem_wanted satDec_polyManyOneRed_twoProcessorNoWaitFlowShopMeanFlowTime :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoProcessorNoWaitFlowShopMeanFlowTimeDec
+/-- **TWO-PROCESSOR NO-WAIT FLOW-SHOP MEAN FLOW TIME is NP-complete.** Source: Garey and Johnson
+(1979), [SS16], comment (open for fixed `m ≥ 2`); Röck (1984). -/
+public theorem_wanted twoProcessorNoWaitFlowShopMeanFlowTime_npComplete :
+    twoProcessorNoWaitFlowShopMeanFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L twoProcessorNoWaitFlowShopMeanFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorNoWaitFlowShopMeanFlowTime

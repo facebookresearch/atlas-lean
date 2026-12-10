@@ -1,3 +1,0 @@
-# Site
-
-The test sites.

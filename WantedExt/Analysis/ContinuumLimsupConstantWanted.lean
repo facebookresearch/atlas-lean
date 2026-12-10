@@ -26,8 +26,7 @@ public import MathlibExt.Analysis.Complex.Wiman
 
 namespace MathlibExt.Analysis.ContinuumLimsupConstantWanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`AMR-022-2035`), CC BY 4.0. -/
+/-! Source record `AMR-022-2035`. -/
 open Filter
 
 /-- **Entire functions.** A function $f : \mathbb{C} \to \mathbb{C}$ is entire when it is complex

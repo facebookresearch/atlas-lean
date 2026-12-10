@@ -16,7 +16,6 @@ Processing 20(3) (2012), 709-712, doi:10.2197/ipsjjip.20.709, Theorem 2.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -61,9 +60,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- An instance: the clue grid, row by row from the top; entry `k` of row `y` is the clue of
@@ -73,8 +74,7 @@ abbrev TriangularSlitherLinkInstance := List (List ℕ)
 /-- The number of rows `h`. -/
 def height (i : TriangularSlitherLinkInstance) : ℕ := i.length
 
-/-- The row length `w = ⌊ℓ / 2⌋` (natural-number division) for a first row of `ℓ` entries (`0`
-when there are no rows). -/
+/-- The row length `w` (half the number of triangles in the first row). -/
 def width (i : TriangularSlitherLinkInstance) : ℕ := (i.headD []).length / 2
 
 /-- The clue entry of triangle `k` of row `y`. -/
@@ -86,9 +86,7 @@ def GridEdge (p q : ℕ × ℕ) : Prop :=
   (q.2 = p.2 ∧ q.1 = p.1 + 1) ∨
     (q.2 = p.2 + 1 ∧ (q.1 = p.1 ∨ if p.2 % 2 = 0 then p.1 = q.1 + 1 else q.1 = p.1 + 1))
 
-/-- The triangular grid with `h` rows of length `w`, as a graph on all of `ℕ × ℕ`: inside the
-rectangle `0 ≤ x ≤ w`, `0 ≤ y ≤ h` the edges are those of the triangular grid, and every vertex
-outside it is isolated. -/
+/-- The triangular grid with `h` rows of length `w`, on vertices `(x, y)`, `x ≤ w`, `y ≤ h`. -/
 def Graph (i : TriangularSlitherLinkInstance) : SimpleGraph (ℕ × ℕ) :=
   SimpleGraph.fromRel fun p q =>
     p.1 ≤ width i ∧ p.2 ≤ height i ∧ q.1 ≤ width i ∧ q.2 ≤ height i ∧ GridEdge p q
@@ -111,9 +109,7 @@ def WellFormed (i : TriangularSlitherLinkInstance) : Prop :=
   1 < height i ∧ 0 < width i ∧ ∀ row ∈ i, row.length = 2 * width i
 
 /-- Some cycle `c` of the grid has, for every clue triangle, exactly as many of the triangle's
-sides among its edges as the clue value. Only the entries `k < 2 * width i` of each row are
-checked, so when the first row has odd length `2w + 1` its last entry, at index `2w`, is never
-checked. -/
+sides among its edges as the clue value. -/
 def TriangularSlitherLinkFeasible (i : TriangularSlitherLinkInstance) : Prop :=
   ∃ u, ∃ c : (Graph i).Walk u u, c.IsCycle ∧
     ∀ y < height i, ∀ k < 2 * width i, 0 < clue i y k →
@@ -128,17 +124,11 @@ noncomputable def triangularSlitherLinkDec :
   | some i => decide (WellFormed i ∧ TriangularSlitherLinkFeasible i)
   | none => false
 
-/-- **TRIANGULAR SLITHER LINK belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted triangularSlitherLink_mem_NP :
-    triangularSlitherLinkDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to TRIANGULAR SLITHER LINK.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Kölker (2012), Theorem 2. -/
-public theorem_wanted satDec_polyManyOneRed_triangularSlitherLink :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec triangularSlitherLinkDec
+/-- **TRIANGULAR SLITHER LINK is NP-complete.** Source: Kölker (2012), Theorem 2. -/
+public theorem_wanted triangularSlitherLink_npComplete :
+    triangularSlitherLinkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L triangularSlitherLinkDec
 
 end MetaMathlibExt.Complexity.NPComplete.TriangularSlitherLink

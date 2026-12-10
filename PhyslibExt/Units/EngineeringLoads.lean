@@ -107,20 +107,13 @@ lemma forceDim_stressDim_moment_lineLoad_nodup :
 
 /-! ## B. One force balance -/
 
-/-- For a family `G : ρ → WithDim d M` indexed by a finite type `ρ`, where `d` is an ISQ
-dimension and `M : Type` is an additive commutative monoid, the underlying value of the sum is
-the sum of the underlying values. -/
-private lemma withDim_sum_val {d : Dimension ISQDimensionBase} {M : Type} [AddCommMonoid M]
-    {ρ : Type*} [Fintype ρ] (G : ρ → WithDim d M) :
-    (∑ i, G i).val = ∑ i, (G i).val :=
-  map_sum (⟨⟨WithDim.val, rfl⟩, fun _ _ => rfl⟩ : WithDim d M →+ M) G Finset.univ
-
 /-- The scalar projection of the `WithDim` resultant of a force family is the canonical
 resultant of the projected coordinates. -/
 lemma sum_force_val {ρ : Type*} [Fintype ρ] {ι : Type}
     (F : ρ → WithDim forceDim (ι → ℝ)) :
-    (∑ r, F r).val = resultantForce (fun r => (F r).val) :=
-  withDim_sum_val F
+    (∑ r, F r).val = resultantForce (fun r => (F r).val) := by
+  exact map_sum (⟨⟨WithDim.val, rfl⟩, fun _ _ => rfl⟩ :
+    WithDim forceDim (ι → ℝ) →+ (ι → ℝ)) F Finset.univ
 
 /-- A force family balances as `WithDim` quantities exactly when its projected coordinates are
 equilibrated in the canonical sense. -/
@@ -128,7 +121,13 @@ lemma sum_force_eq_zero_iff {ρ : Type*} [Fintype ρ] {ι : Type}
     (F : ρ → WithDim forceDim (ι → ℝ)) :
     ∑ r, F r = 0 ↔ IsEquilibrated (fun r => (F r).val) := by
   unfold IsEquilibrated
-  rw [WithDim.ext_iff, sum_force_val, WithDim.val_zero]
+  rw [← sum_force_val]
+  constructor
+  · intro h
+    rw [h]
+    rfl
+  · intro h
+    exact WithDim.ext _ _ h
 
 /-- Retagging at `forceDim`: the `WithDim` resultant of coordinates retagged as forces is the
 canonical resultant retagged as a force. -/
@@ -159,7 +158,11 @@ lemma forceMoment2D_val {ρ : Type*} [Fintype ρ]
     (F : ρ → WithDim forceDim (Fin 2 → ℝ)) :
     (forceMoment2D x F).val = moment2D (fun i => (x i).val) (fun i => (F i).val) := by
   unfold forceMoment2D moment2D
-  rw [withDim_sum_val]
+  have hval : ∀ G : ρ → WithDim (forceDim * single ISQDimensionBase.length) ℝ,
+      (∑ i, G i).val = ∑ i, (G i).val := fun G =>
+    map_sum (⟨⟨WithDim.val, rfl⟩, fun _ _ => rfl⟩ :
+      WithDim (forceDim * single ISQDimensionBase.length) ℝ →+ ℝ) G Finset.univ
+  rw [hval]
   apply Finset.sum_congr rfl
   intro i _
   simp only [WithDim.val_sub, WithDim.withDim_hMul_val]
@@ -180,7 +183,14 @@ lemma forceMoment2D_eq_zero_iff {ρ : Type*} [Fintype ρ]
     (x : ρ → WithDim (single ISQDimensionBase.length) (Fin 2 → ℝ))
     (F : ρ → WithDim forceDim (Fin 2 → ℝ)) :
     forceMoment2D x F = 0 ↔ moment2D (fun i => (x i).val) (fun i => (F i).val) = 0 := by
-  rw [WithDim.ext_iff, forceMoment2D_val, WithDim.val_zero]
+  constructor
+  · intro h
+    rw [← forceMoment2D_val, h]
+    rfl
+  · intro h
+    apply WithDim.ext
+    rw [forceMoment2D_val]
+    exact h
 
 /-- Main result: a planar load system with forces typed at `forceDim` and lever arms typed at
 `single .length` satisfies the typed force balance and the typed force-times-length moment

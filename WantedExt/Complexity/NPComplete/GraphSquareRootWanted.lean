@@ -18,9 +18,11 @@ theorem", arXiv:1210.7684 (2012), Section 1.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.GraphSquareRootDefs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Square
 
 @[expose] public section
 
@@ -45,22 +47,43 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **GRAPH SQUARE ROOT belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted graphSquareRoot_mem_NP :
-    graphSquareRootDec ∈ Cslib.Complexity.NP
+/-- An instance: vertex count `n` and edge list. -/
+abbrev GraphSquareRootInstance := ℕ × List (ℕ × ℕ)
 
-/-- **SAT reduces to GRAPH SQUARE ROOT.** The reduction is polynomial-time and preserves the
-decision on every bit string.
+/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
+def Graph (i : GraphSquareRootInstance) : SimpleGraph (Fin i.1) :=
+  Cslib.Complexity.Karp.edgeGraph i.1 i.2
 
-For the underlying NP-hardness result: Motwani and Sudan (1994). -/
-public theorem_wanted satDec_polyManyOneRed_graphSquareRoot :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec graphSquareRootDec
+/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
+duplicate edges in either orientation, no self-loops, endpoints in range). -/
+def WellFormed (i : GraphSquareRootInstance) : Prop :=
+  i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
+
+/-- Some graph `H` on the same vertices has square `G`. -/
+def GraphSquareRootFeasible (i : GraphSquareRootInstance) : Prop :=
+  ∃ H : SimpleGraph (Fin i.1), H.square = Graph i
+
+open Classical in
+/-- GRAPH SQUARE ROOT as a decision problem over bitstrings. -/
+noncomputable def graphSquareRootDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := GraphSquareRootInstance) x with
+  | some i => decide (WellFormed i ∧ GraphSquareRootFeasible i)
+  | none => false
+
+/-- **GRAPH SQUARE ROOT is NP-complete.** Source: Motwani and Sudan (1994). -/
+public theorem_wanted graphSquareRoot_npComplete :
+    graphSquareRootDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L graphSquareRootDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphSquareRoot

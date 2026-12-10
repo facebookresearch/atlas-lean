@@ -1,3 +1,0 @@
-# Expected Insert
-
-Expected separation.

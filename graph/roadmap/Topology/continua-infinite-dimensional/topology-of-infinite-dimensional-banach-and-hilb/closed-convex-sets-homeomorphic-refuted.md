@@ -1,8 +1,0 @@
-# Negation of Scottish Book Problem 7 on closed convex sets, as a statement
-
-There are a real Banach space $E$ and closed convex subsets
-$A, B \subseteq E$, each with infinite-dimensional linear span, that are not homeomorphic.
-
-## Sources
-
-- S. Mazur and S. Banach, Problem 7 of the Scottish Book; T. Banakh's observation as reported in the 2026 survey "90+ years of the Scottish Book" (arXiv:2603.27867). The modified classification problem was solved for Frechet spaces by Banakh-Cauty, Studia Mathematica 205 (2011) 1-11.

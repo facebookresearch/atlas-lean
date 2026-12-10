@@ -1,3 +1,0 @@
-# Root
-
-The empty history.

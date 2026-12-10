@@ -76,7 +76,12 @@ private theorem twoCycle_run {acc : Set Bool} {xs : ωSequence Unit} {ss : ωSeq
       have := h.trans n
       simp only [twoCycle] at this
       rw [this, ih]
-      simp only [Nat.odd_add_one, decide_not]
+      rcases Nat.even_or_odd n with he | ho
+      · have h1 : ¬ Odd n := Nat.not_odd_iff_even.mpr he
+        have h2 : Odd (n + 1) := he.add_one
+        simp [h1, h2]
+      · have h2 : ¬ Odd (n + 1) := Nat.not_odd_iff_even.mpr ho.add_one
+        simp [ho, h2]
 
 /-- **A two-state cyclic automaton with an accepting state accepts every word.** If `acc` is
 nonempty, the two-state cyclic automaton accepts the only infinite word over its
@@ -88,7 +93,12 @@ theorem language_twoCycle (acc : Set Bool) (hacc : acc.Nonempty) :
   refine ⟨fun _ => trivial, fun _ => ?_⟩
   refine ⟨⟨fun n => decide (Odd n)⟩, ⟨by simp [twoCycle], fun n => ?_⟩, ?_⟩
   · change decide (Odd (n + 1)) = !decide (Odd n)
-    simp only [Nat.odd_add_one, decide_not]
+    rcases Nat.even_or_odd n with he | ho
+    · have h1 : ¬ Odd n := Nat.not_odd_iff_even.mpr he
+      have h2 : Odd (n + 1) := he.add_one
+      simp [h1, h2]
+    · have h2 : ¬ Odd (n + 1) := Nat.not_odd_iff_even.mpr ho.add_one
+      simp [ho, h2]
   · obtain ⟨b, hb⟩ := hacc
     rw [frequently_atTop]
     intro a

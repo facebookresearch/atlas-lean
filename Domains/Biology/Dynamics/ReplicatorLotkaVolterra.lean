@@ -476,7 +476,9 @@ interior of the simplex, with at least two strategies, the Lotka–Volterra time
 `τ(t) < t` for every `t > 0`. -/
 theorem timeChange_lt_self [Nonempty ι] (hx : IsSolution f x) (hf : Continuous f)
     (h0 : ∀ k, 0 < x 0 k) (h1 : ∑ k, x 0 k = 1) {t : ℝ} (ht : 0 < t) : timeChange x t < t := by
-  have hlt : ∀ s, x (max s 0) none < 1 := by
+  have hd : ∀ s, HasDerivAt (fun s => s - timeChange x s) (1 - x (max s 0) none) s :=
+    fun s => (hasDerivAt_id s).sub (hasDerivAt_timeChange hx s)
+  have hpos : ∀ s, 0 < 1 - x (max s 0) none := by
     intro s
     have hs := hx.sum_eq_one hf h1 (le_max_right s 0)
     rw [Fintype.sum_option] at hs
@@ -484,9 +486,9 @@ theorem timeChange_lt_self [Nonempty ι] (hx : IsSolution f x) (hf : Continuous 
       Finset.sum_pos (fun i _ => hx.pos_of_pos hf (h0 _) (le_max_right s 0))
         Finset.univ_nonempty
     linarith
-  have := image_sub_lt_mul_sub_of_deriv_lt
-    (fun s => (hasDerivAt_timeChange hx s).differentiableAt)
-    (fun s => (hasDerivAt_timeChange hx s).deriv ▸ hlt s) ht
+  have hmono : StrictMono fun s => s - timeChange x s :=
+    strictMono_of_deriv_pos fun s => (hd s).deriv ▸ hpos s
+  have := hmono ht
   simp only [timeChange_zero, sub_zero] at this
   linarith
 
@@ -577,9 +579,12 @@ theorem le_repTimeChange_self
     (hy : ∀ i τ, 0 ≤ τ → HasDerivAt (fun σ => y σ i)
       (lvField (lvGrowth A) (lvInteraction A) (y τ) i) τ)
     (hpos : ∀ τ, 0 ≤ τ → ∀ i, 0 < y τ i) {τ : ℝ} (hτ : 0 ≤ τ) : τ ≤ repTimeChange y τ := by
-  have := mul_sub_le_image_sub_of_le_deriv
-    (fun s => (hasDerivAt_repTimeChange hy s).differentiableAt)
-    (fun s => (hasDerivAt_repTimeChange hy s).deriv ▸ one_le_repTimeChange_deriv hpos s) hτ
+  have hd : ∀ s, HasDerivAt (fun s => repTimeChange y s - s) (∑ j, y (max s 0) j) s :=
+    fun s => ((hasDerivAt_repTimeChange hy s).sub (hasDerivAt_id s)).congr_deriv (by ring)
+  have hmono : Monotone fun s => repTimeChange y s - s :=
+    monotone_of_deriv_nonneg (fun s => (hd s).differentiableAt) fun s =>
+      (hd s).deriv ▸ Finset.sum_nonneg fun j _ => (hpos _ (le_max_right s 0) j).le
+  have := hmono hτ
   simp only [repTimeChange_zero, sub_zero] at this
   linarith
 
@@ -589,10 +594,12 @@ theorem lt_repTimeChange_self [Nonempty ι]
     (hy : ∀ i τ, 0 ≤ τ → HasDerivAt (fun σ => y σ i)
       (lvField (lvGrowth A) (lvInteraction A) (y τ) i) τ)
     (hpos : ∀ τ, 0 ≤ τ → ∀ i, 0 < y τ i) {τ : ℝ} (hτ : 0 < τ) : τ < repTimeChange y τ := by
-  have := mul_sub_lt_image_sub_of_lt_deriv
-    (fun s => (hasDerivAt_repTimeChange hy s).differentiableAt)
-    (fun s => (hasDerivAt_repTimeChange hy s).deriv ▸ lt_add_of_pos_right 1
-      (Finset.sum_pos (fun j _ => hpos _ (le_max_right s 0) j) Finset.univ_nonempty)) hτ
+  have hd : ∀ s, HasDerivAt (fun s => repTimeChange y s - s) (∑ j, y (max s 0) j) s :=
+    fun s => ((hasDerivAt_repTimeChange hy s).sub (hasDerivAt_id s)).congr_deriv (by ring)
+  have hmono : StrictMono fun s => repTimeChange y s - s :=
+    strictMono_of_deriv_pos fun s => (hd s).deriv ▸
+      Finset.sum_pos (fun j _ => hpos _ (le_max_right s 0) j) Finset.univ_nonempty
+  have := hmono hτ
   simp only [repTimeChange_zero, sub_zero] at this
   linarith
 

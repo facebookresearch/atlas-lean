@@ -64,8 +64,10 @@ open scoped Classical in
 def directLimitCoconeOfFunctorIsColimit : IsColimit (directLimitCoconeOfFunctor F) where
   desc s := ModuleCat.ofHom
     (Module.DirectLimit.lift R ι (fun j => F.obj j)
-      (fun j j' h => (F.map (homOfLE h)).hom) (fun j => (s.ι.app j).hom)
-      (fun j j' h x => Cocone.w_apply s (homOfLE h) x))
+      (fun j j' h => (F.map (homOfLE h)).hom) (fun j => (s.ι.app j).hom) (by
+        intro j j' h x
+        have hw := congrArg (fun f : F.obj j ⟶ s.pt => f.hom x) (s.w (homOfLE h))
+        simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hw))
   fac s j := by
     apply ModuleCat.hom_ext
     ext x
@@ -81,11 +83,15 @@ def directLimitCoconeOfFunctorIsColimit : IsColimit (directLimitCoconeOfFunctor 
     have hj := congrArg (fun g : F.obj j ⟶ s.pt => g.hom x) (hf j)
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
       ModuleCat.hom_ofHom] at hj
+    have hg : ∀ i j hij x, (s.ι.app j).hom ((F.map (homOfLE hij)).hom x) =
+        (s.ι.app i).hom x := by
+      intro i j hij x
+      have hw := congrArg (fun g : F.obj i ⟶ s.pt => g.hom x) (s.w (homOfLE hij))
+      simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hw
     change f.hom (Module.DirectLimit.of R ι (fun j => F.obj j)
       (fun j j' h => (F.map (homOfLE h)).hom) j x) =
       Module.DirectLimit.lift R ι (fun j => F.obj j)
-        (fun j j' h => (F.map (homOfLE h)).hom) (fun j => (s.ι.app j).hom)
-          (fun i j hij x => Cocone.w_apply s (homOfLE hij) x)
+        (fun j j' h => (F.map (homOfLE h)).hom) (fun j => (s.ι.app j).hom) hg
           (Module.DirectLimit.of R ι (fun j => F.obj j)
             (fun j j' h => (F.map (homOfLE h)).hom) j x)
     rw [Module.DirectLimit.lift_of]

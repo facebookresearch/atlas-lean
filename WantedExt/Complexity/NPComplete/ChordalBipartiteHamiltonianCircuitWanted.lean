@@ -18,9 +18,13 @@ H. Müller, "Hamiltonian circuits in chordal bipartite graphs", Discrete Mathema
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.ChordalBipartiteHamiltonianCircuitDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 
@@ -48,22 +52,34 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **HAMILTONIAN CIRCUIT on chordal bipartite graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted chordalBipartiteHamiltonianCircuit_mem_NP :
-    chordalBipartiteHamiltonianCircuitDec ∈ Cslib.Complexity.NP
+/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance whose graph is
+bipartite and has no induced cycle of length at least `6`. -/
+def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
+  HamiltonianCycleUndirected.WellFormed i ∧ (Graph i).IsBipartite ∧
+    ∀ k, 6 ≤ k → ¬ (SimpleGraph.cycleGraph k).IsIndContained (Graph i)
 
-/-- **SAT reduces to HAMILTONIAN CIRCUIT on chordal bipartite graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
+open Classical in
+/-- HAMILTONIAN CIRCUIT on chordal bipartite graphs as a decision problem over bitstrings. -/
+noncomputable def chordalBipartiteHamiltonianCircuitDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := HamiltonianCycleUndirectedInstance) x with
+  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Müller (1996). -/
-public theorem_wanted satDec_polyManyOneRed_chordalBipartiteHamiltonianCircuit :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec chordalBipartiteHamiltonianCircuitDec
+/-- **HAMILTONIAN CIRCUIT on chordal bipartite graphs is NP-complete.** Source: Garey and
+Johnson (1979), [GT37]; Müller (1996). -/
+public theorem_wanted chordalBipartiteHamiltonianCircuit_npComplete :
+    chordalBipartiteHamiltonianCircuitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L chordalBipartiteHamiltonianCircuitDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChordalBipartiteHamiltonianCircuit

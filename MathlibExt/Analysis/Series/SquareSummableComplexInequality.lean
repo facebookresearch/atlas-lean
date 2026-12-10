@@ -42,8 +42,7 @@ The statement comes from the Open Problem Garden entry recorded in the comment b
 
 namespace MathlibExt.Analysis.SquareSummableComplexInequalityWanted
 
-/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`OPG-41335`), CC BY 4.0, ported from the Open Problem Garden entry
+/-! Source record `OPG-41335`, ported from the Open Problem Garden entry
 "Inequality for square summable complex series"
 (http://www.openproblemgarden.org/op/inequality_for_square_summable_complex_series).
 

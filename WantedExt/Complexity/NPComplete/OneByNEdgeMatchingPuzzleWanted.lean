@@ -22,9 +22,10 @@ doi:10.1007/978-3-642-22953-4_10 (NP-hardness for a `1 × n` target, as cited by
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.OneByNEdgeMatchingPuzzleDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.EdgeMatchingPuzzleWanted
 
 @[expose] public section
 
@@ -53,23 +54,41 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **1 × n EDGE-MATCHING PUZZLE belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted oneByNEdgeMatchingPuzzle_mem_NP :
-    oneByNEdgeMatchingPuzzleDec ∈ Cslib.Complexity.NP
+/-- An instance: the tiles `(top, right, bottom, left)`. -/
+abbrev OneByNEdgeMatchingPuzzleInstance := List (ℕ × ℕ × ℕ × ℕ)
 
-/-- **SAT reduces to 1 × n EDGE-MATCHING PUZZLE.** The reduction is polynomial-time and preserves
-the decision on every bit string.
+/-- The edge-matching instance on the `1 × n` board, `n` the number of tiles. -/
+def strip (i : OneByNEdgeMatchingPuzzleInstance) : EdgeMatchingPuzzle.EdgeMatchingPuzzleInstance :=
+  (i, 1, i.length)
 
-For the underlying NP-hardness result: Bosboom, Demaine, Demaine, Hesterberg, Manurangsi, and
-Yodpinyanee (2017), Definition 3 and Theorem 1; Ebbesen, Fischer, and Witt (2011). -/
-public theorem_wanted satDec_polyManyOneRed_oneByNEdgeMatchingPuzzle :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec oneByNEdgeMatchingPuzzleDec
+/-- Well-formedness of an instance: there is at least one tile. -/
+def WellFormed (i : OneByNEdgeMatchingPuzzleInstance) : Prop :=
+  i ≠ []
+
+open Classical in
+/-- 1 × n EDGE-MATCHING PUZZLE as a decision problem over bitstrings: the edge-matching puzzle
+on the `1 × n` board. -/
+noncomputable def oneByNEdgeMatchingPuzzleDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := OneByNEdgeMatchingPuzzleInstance) x with
+  | some i => decide (WellFormed i ∧ EdgeMatchingPuzzle.EdgeMatchingPuzzleFeasible (strip i))
+  | none => false
+
+/-- **1 × n EDGE-MATCHING PUZZLE is NP-complete.** Source: Bosboom, Demaine, Demaine,
+Hesterberg, Manurangsi, and Yodpinyanee (2017), Definition 3 and Theorem 1; Ebbesen, Fischer,
+and Witt (2011). -/
+public theorem_wanted oneByNEdgeMatchingPuzzle_npComplete :
+    oneByNEdgeMatchingPuzzleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L oneByNEdgeMatchingPuzzleDec
 
 end MetaMathlibExt.Complexity.NPComplete.OneByNEdgeMatchingPuzzle

@@ -70,15 +70,25 @@ theorem qary_johnson_bound (S : Finset (Fin n → α)) (y : Fin n → α) {d e :
     (S.card : ℤ) * (((Fintype.card α : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2 -
       ((Fintype.card α : ℤ) - 1) * n * ((n : ℤ) - d)) ≤
       ((Fintype.card α : ℤ) - 1) * n * d := by
-  -- Agreement count: `card_filter_eq` cast to `ℤ`.
+  -- Agreement count: filter-card equals `n - dist` (mirrors `card_filter_eq`).
   have hce : ∀ c₁ c₂ : Fin n → α,
       ((Finset.univ.filter (fun j => c₁ j = c₂ j)).card : ℤ) =
         (n : ℤ) - (hammingDist c₁ c₂ : ℤ) := by
     intro c₁ c₂
+    have hnat : (Finset.univ.filter (fun j => c₁ j = c₂ j)).card =
+        n - hammingDist c₁ c₂ := by
+      have hpart := Finset.card_filter_add_card_filter_not
+        (s := (Finset.univ : Finset (Fin n))) (fun j => c₁ j = c₂ j)
+      rw [Finset.card_univ, Fintype.card_fin] at hpart
+      have hdist : hammingDist c₁ c₂ =
+          (Finset.univ.filter (fun j => c₁ j ≠ c₂ j)).card := rfl
+      have hcard : (Finset.univ.filter (fun j => ¬c₁ j = c₂ j)).card =
+          (Finset.univ.filter (fun j => c₁ j ≠ c₂ j)).card := rfl
+      omega
     have hle : hammingDist c₁ c₂ ≤ n := by
       have h := hammingDist_le_card_fintype (x := c₁) (y := c₂)
       rwa [Fintype.card_fin] at h
-    rw [card_filter_eq, Nat.cast_sub hle]
+    rw [hnat, Nat.cast_sub hle]
   have hq1N : 1 ≤ Fintype.card α := by omega
   have hnn : (0 : ℤ) ≤ (n : ℤ) := Nat.cast_nonneg _
   have hq1nn : (0 : ℤ) ≤ (Fintype.card α : ℤ) - 1 := by
@@ -110,21 +120,19 @@ theorem qary_johnson_bound (S : Finset (Fin n → α)) (y : Fin n → α) {d e :
     have hnat : (∑ b ∈ (Finset.univ : Finset α),
         (S.filter (fun c => c j = b)).card) = S.card := h.symm
     exact_mod_cast hnat
-  -- Agreement sum: agreements with a word `z`, counted per coordinate, add up over codewords.
-  have hsumagree : ∀ z : Fin n → α,
-      (∑ j ∈ (Finset.univ : Finset (Fin n)), ∑ c ∈ S,
-        (if z j = c j then (1 : ℤ) else 0)) =
-        ∑ c ∈ S, ((n : ℤ) - (hammingDist z c : ℤ)) := by
-    intro z
-    rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin n)))]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    rw [← Finset.natCast_card_filter]
-    exact hce z c
+  -- Agreement sum: per-coordinate agreements add up over codewords.
   have hagree : (∑ j ∈ (Finset.univ : Finset (Fin n)),
         ((S.filter (fun c => c j = y j)).card : ℤ)) =
       ∑ c ∈ S, ((n : ℤ) - (hammingDist y c : ℤ)) := by
-    simp_rw [Finset.natCast_card_filter, eq_comm (b := y _)]
-    exact hsumagree y
+    simp_rw [Finset.natCast_card_filter]
+    rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin n)))]
+    simp_rw [← Finset.natCast_card_filter]
+    have hper : ∀ c ∈ S,
+        ((Finset.univ.filter (fun j => c j = y j)).card : ℤ) =
+          (n : ℤ) - (hammingDist y c : ℤ) := by
+      intro c _
+      rw [hce c y, hammingDist_comm c y]
+    exact Finset.sum_congr rfl hper
   -- Pair-count identity, via per-entry expansion.
   have hstep : ∀ j : Fin n, ∀ a : α,
       (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2 =
@@ -163,6 +171,20 @@ theorem qary_johnson_bound (S : Finset (Fin n → α)) (y : Fin n → α) {d e :
             = ∑ _a ∈ (Finset.univ : Finset α), (0 : ℤ) :=
               Finset.sum_congr rfl h0
         _ = 0 := Finset.sum_const_zero
+  have hinner : ∀ c₁ ∈ S,
+      (∑ j ∈ (Finset.univ : Finset (Fin n)), ∑ c₂ ∈ S,
+        (if c₁ j = c₂ j then (1 : ℤ) else 0)) =
+        ∑ c₂ ∈ S, ((n : ℤ) - (hammingDist c₁ c₂ : ℤ)) := by
+    intro c₁ _
+    rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin n)))]
+    have hper2 : ∀ c₂ ∈ S,
+        (∑ j ∈ (Finset.univ : Finset (Fin n)),
+          (if c₁ j = c₂ j then (1 : ℤ) else 0)) =
+          (n : ℤ) - (hammingDist c₁ c₂ : ℤ) := by
+      intro c₂ _
+      rw [← Finset.natCast_card_filter]
+      exact hce c₁ c₂
+    exact Finset.sum_congr rfl hper2
   have hpair : (∑ j ∈ (Finset.univ : Finset (Fin n)),
         ∑ a ∈ (Finset.univ : Finset α),
           (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) =
@@ -171,7 +193,7 @@ theorem qary_johnson_bound (S : Finset (Fin n → α)) (y : Fin n → α) {d e :
     simp_rw [Finset.sum_comm (s := (Finset.univ : Finset α))]
     simp_rw [heval]
     rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin n)))]
-    exact Finset.sum_congr rfl fun c₁ _ => hsumagree c₁
+    exact Finset.sum_congr rfl hinner
   -- Total agreements are at least `M * (n - e)`.
   have hTge : (S.card : ℤ) * ((n : ℤ) - e) ≤
       ∑ j ∈ (Finset.univ : Finset (Fin n)),
@@ -569,7 +591,9 @@ theorem isListDecodable_of_qary_johnson (C : Finset (Fin n → α)) {d e : ℕ}
   have hcap : (C ∩ Hamming.ball y e).card ≤ Fintype.card α * d * n :=
     calc (C ∩ Hamming.ball y e).card ≤ (Fintype.card α - 1) * n * d := hle
       _ ≤ Fintype.card α * d * n := by linear_combination h2
-  rwa [Hamming.ball, Finset.inter_filter, Finset.inter_univ] at hcap
+  convert hcap using 2
+  ext c
+  simp [Finset.mem_inter, Finset.mem_filter, Hamming.mem_ball, hammingDist_comm, and_comm]
 
 /-- **Real-radius to integer-conditions bridge.** If `e` is strictly below the unnormalized
 Johnson radius `J_q(d / n) * n`, then both `q * e < (q - 1) * n` and the strict integer
@@ -749,7 +773,9 @@ theorem card_inter_ball_le_of_lt_johnsonRadius (C : Finset (Fin n → α)) (y : 
     (he : (e : ℝ) < johnsonRadius (Fintype.card α) ((d : ℝ) / n) * n) :
     (C ∩ Hamming.ball y e).card ≤ Fintype.card α * d * n := by
   have h := isListDecodable_of_lt_johnsonRadius C hq hdist he y
-  rwa [Hamming.ball, Finset.inter_filter, Finset.inter_univ]
+  convert h using 2
+  ext c
+  simp [Finset.mem_inter, Finset.mem_filter, Hamming.mem_ball, hammingDist_comm, and_comm]
 
 /-- All binary words of length `n` and Hamming weight `w`. -/
 def weightCode (n w : ℕ) : Finset (Fin n → ZMod 2) :=
@@ -913,7 +939,9 @@ theorem not_isListDecodable_weightCode_three {n : ℕ} (hn : 7 ≤ n) :
   intro hcon
   have h0 := hcon 0
   have h0cap : (weightCode n 3 ∩ Hamming.ball 0 3).card ≤ 2 * 2 * n := by
-    rwa [Hamming.ball, Finset.inter_filter, Finset.inter_univ]
+    convert h0 using 2
+    ext c
+    simp [Finset.mem_inter, Finset.mem_filter, Hamming.mem_ball, hammingDist_comm, and_comm]
   have hsub : weightCode n 3 ⊆ Hamming.ball 0 3 := by
     intro c hc
     simp only [weightCode, Finset.mem_filter, Finset.mem_univ, true_and] at hc

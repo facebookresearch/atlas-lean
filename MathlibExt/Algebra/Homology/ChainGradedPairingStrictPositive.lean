@@ -10,7 +10,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.ChainGradedPairingTruncation
-public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 public import MathlibExt.Algebra.Homology.Embedding.PositiveTruncation
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 
@@ -53,7 +52,7 @@ def strictPositivePairing :
 theorem smartToStrictPositivePairing :
     tensorHom (K₁.truncLEToStupid e₊) (K₂.truncLEToStupid e₊) ≫
         strictPositivePairing P h₁ h₂ = truncationPairing e₊ P := by
-  rw [strictPositivePairing, ← Category.assoc, ← mapBifunctorMap_comp,
+  rw [strictPositivePairing, ← Category.assoc, tensorHom_comp_tensorHom,
     truncLEToStupid_comp_positiveStupidTruncInclusion,
     truncLEToStupid_comp_positiveStupidTruncInclusion]
   rfl
@@ -85,9 +84,9 @@ def truncationQuotientIsoStrictPositiveCokernel :
     { hom := tensorHom e₁.hom e₂.hom
       inv := tensorHom e₁.inv e₂.inv
       hom_inv_id := by
-        rw [← mapBifunctorMap_comp, e₁.hom_inv_id, e₂.hom_inv_id, mapBifunctorMap_id]
+        rw [tensorHom_comp_tensorHom, e₁.hom_inv_id, e₂.hom_inv_id, tensorHom_id_id]
       inv_hom_id := by
-        rw [← mapBifunctorMap_comp, e₁.inv_hom_id, e₂.inv_hom_id, mapBifunctorMap_id] }
+        rw [tensorHom_comp_tensorHom, e₁.inv_hom_id, e₂.inv_hom_id, tensorHom_id_id] }
   refine cokernel.mapIso (truncationPairing e₊ P) (strictPositivePairing P h₁ h₂)
     eT (Iso.refl K₃) ?_
   change truncationPairing e₊ P ≫ 𝟙 K₃ =

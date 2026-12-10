@@ -1,3 +1,0 @@
-# Denote omega
-
-`Ω` denotes `⊥`.

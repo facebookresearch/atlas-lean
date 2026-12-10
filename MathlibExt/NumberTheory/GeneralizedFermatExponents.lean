@@ -179,9 +179,16 @@ private theorem square_class_dual {x y : ℚ} (hx : x ≠ 0) (hy : y ≠ 0)
   · rcases square_or_three_mul_square (neg_pos.mpr hn) (by simpa using hval) with h | h
     · exact (hneg hx h he).elim
     · exact Or.inr (by simpa [div_neg, neg_div] using h)
-  · rcases square_or_three_mul_square hp hval with h | hu
+  · rcases square_or_three_mul_square hp hval with h | ⟨u, hu⟩
     · exact Or.inl h
-    have hh : IsSquare (-((-3 : ℚ) / x)) := by simpa [inv_div, neg_div] using hu.inv
+    have hu0 : u ≠ 0 := by rintro rfl; simp [hx] at hu
+    have hxu : x = 3 * u ^ 2 := by
+      rw [div_eq_iff (by norm_num : (3 : ℚ) ≠ 0), ← pow_two] at hu
+      linarith
+    have hh : IsSquare (-((-3 : ℚ) / x)) := by
+      refine ⟨u⁻¹, ?_⟩
+      rw [hxu]
+      field_simp
     exact (hneg (div_ne_zero (by norm_num) hx) hh (invert_x hx he)).elim
 
 -- Invert the 2-isogeny at a square x-coordinate by solving its defining quadratic.
@@ -250,13 +257,18 @@ private theorem descends {x y : ℚ} (hx : 0 < x) (he : OnCurve (-3) 3 x y) :
     have hYq : 2 * d * q ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) hd0) hq
     have hnorm : ∃ Q V : ℚ, Q ≠ 0 ∧ OnCurve 6 (-3) Q V ∧ IsSquare Q ∧
         Q + 6 - 3 / Q = 4 * X := by
-      rcases square_class_dual hq hYq hQ with hs | he
+      rcases square_class_dual hq hYq hQ with hs | ⟨e, he⟩
       · exact ⟨q, _, hq, hQ, hs, hXq'⟩
-      · refine ⟨-3 / q, _, div_ne_zero (by norm_num) hq, invert_x hq hQ,
-          by simpa [inv_div] using he.inv, ?_⟩
-        convert hXq' using 1
-        field_simp
-        ring
+      · have he0 : e ≠ 0 := by rintro rfl; simp [hq] at he
+        have hq' : q = -3 * e ^ 2 := by
+          rw [div_eq_iff (by norm_num : (-3 : ℚ) ≠ 0), ← pow_two] at he
+          linarith
+        refine ⟨-3 / q, _, div_ne_zero (by norm_num) hq, invert_x hq hQ, ⟨e⁻¹, ?_⟩, ?_⟩
+        · rw [hq']
+          field_simp
+        · convert hXq' using 1
+          field_simp
+          ring
     obtain ⟨Q, V, hQ0, hdual, ⟨e, he⟩, hXQ⟩ := hnorm
     rw [← pow_two] at he
     have he0 : e ≠ 0 := by rintro rfl; simp [he] at hQ0
@@ -282,10 +294,14 @@ private theorem descends {x y : ℚ} (hx : 0 < x) (he : OnCurve (-3) 3 x y) :
       X = ((r ^ 2 - 3) ^ 2 / (r * (r ^ 2 - 3 * r + 3))) / 4 :=
         (eq_div_iff (by norm_num)).2 (by linarith only [hXQ])
       _ = _ := by rw [mul_assoc, mul_comm (4 : ℚ), div_div]
-  rcases square_or_three_mul_square hx hval with h | hd
+  rcases square_or_three_mul_square hx hval with h | ⟨d, hd⟩
   · obtain ⟨r, z, hr, hR, h⟩ := hlift hx he h
     exact ⟨r, z, hr, hR, Or.inl h⟩
-  · have hs : IsSquare (3 / x) := by simpa [inv_div] using hd.inv
+  · have hd0 : d ≠ 0 := by rintro rfl; simp [hx.ne'] at hd
+    have hxd : x = 3 * d ^ 2 := by
+      rw [div_eq_iff (by norm_num : (3 : ℚ) ≠ 0), ← pow_two] at hd
+      linarith
+    have hs : IsSquare (3 / x) := by refine ⟨d⁻¹, ?_⟩; rw [hxd]; field_simp
     obtain ⟨r, z, hr, hR, h⟩ := hlift (by positivity) (invert_x hx.ne' he) hs
     exact ⟨r, z, hr, hR, Or.inr h⟩
 
@@ -479,15 +495,7 @@ private theorem curve_x {x y : ℚ} (hx : 0 < x) (he : OnCurve (-3) 3 x y) : x =
       rcases hr' with rfl | rfl <;> norm_num at h ⊢ <;> exact h
     exact h1.imp id (fun h3 ↦ by simpa using ((div_eq_iff hx.ne').mp h3).symm)
 
-end generalizedFermat_three_six_two_mul
-
-open generalizedFermat_three_six_two_mul in
-/-- **Nonzero rational points on the Mordell curve $y^2 = x^3 + 1$.** If $x$ and $y$ are
-nonzero rationals with $y^2 = x^3 + 1$, then $x = 2$.
-
-Source: Keith Conrad, *Examples of Mordell's Equation*, Example 3.6, footnote 4
-(<https://kconrad.math.uconn.edu/blurbs/gradnumthy/mordelleqn1.pdf>). -/
-public theorem eq_two_of_sq_eq_cube_add_one {x y : ℚ} (hx : x ≠ 0) (hy : y ≠ 0)
+private theorem mordell_x {x y : ℚ} (hx : x ≠ 0) (hy : y ≠ 0)
     (he : y ^ 2 = x ^ 3 + 1) : x = 2 := by
   have hcurve : OnCurve (-3) 3 (x + 1) y := by
     unfold OnCurve
@@ -501,8 +509,6 @@ public theorem eq_two_of_sq_eq_cube_add_one {x y : ℚ} (hx : x ≠ 0) (hy : y �
   rcases curve_x (curve_x_pos hxp hcurve) hcurve with h | h
   · exact (hx (by linarith)).elim
   · linarith
-
-namespace generalizedFermat_three_six_two_mul
 
 private theorem exponents_of_solution {s t w : ℕ} {x y z : ℤ} (hx : x ≠ 0) (hy : y ≠ 0)
     (hz : z ≠ 0) (he : x ^ (3 * s) + y ^ (6 * t) = z ^ (2 * w)) :
@@ -522,7 +528,7 @@ private theorem exponents_of_solution {s t w : ℕ} {x y z : ℤ} (hx : x ≠ 0)
     field_simp [hy']
     linear_combination -hcast
   -- A nonzero solution gives the x-coordinate 2 and y-coordinate ±3 on the curve.
-  have hX2 := eq_two_of_sq_eq_cube_add_one hX hY hE
+  have hX2 := mordell_x hX hY hE
   have hY9 : Y ^ 2 = (3 : ℚ) ^ 2 := by rw [hE, hX2]; norm_num
   have val_x (p : ℕ) [Fact p.Prime] : (s : ℤ) * padicValRat p (x : ℚ) =
       (if p = 2 then 1 else 0) + 2 * t * padicValRat p (y : ℚ) := by

@@ -1,5 +1,0 @@
-# Finite Subcomplex Cells
-
-- [Ambient Cells](ambient-cells.md)
-- [Ambient Cells Fun](ambient-cells-fun.md)
-- [Ambient Cells Embedding](ambient-cells-embedding.md)

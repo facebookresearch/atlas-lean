@@ -1,4 +1,0 @@
-# A finite first moment stays finite
-
-For a neutral solution `N`, if `∑ₖ k N_k(0)` converges,
-so does `∑ₖ k N_k(t)` for every `t ≥ 0`.

@@ -19,7 +19,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright 2026 Anthropic, PBC
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -121,10 +121,9 @@ public noncomputable def levelAction (ρ : GaloisRepAdic A) (I : Ideal A)
     rw [← Submodule.map_le_iff_le_comap, Submodule.map_smul'']
     exact Submodule.smul_mono le_rfl le_top)
 
-/-- An adic representation is flat at `p` when the residue field of `A` is finite and every
-finite quotient level is the points of a finite, flat, commutative and cocommutative Hopf
-algebra over the rationals whose denominator is coprime to `p`, compatibly with the group
-laws (convolution product to addition) and with the Galois actions. -/
+/-- An adic representation is flat at `p` when every finite quotient level
+is the points of a finite flat cocommutative Hopf algebra over the
+rationals localized at `p`. -/
 public def IsFlatAt (ρ : GaloisRepAdic A) (p : ℕ) : Prop :=
   Finite (IsLocalRing.ResidueField A) ∧ ∀ I : Ideal A, Finite (A ⧸ I) →
     ∃ (H : Type u) (cH : CommRing H) (hH : HopfAlgebra (Rat.localizedAt p) H),

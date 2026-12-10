@@ -31,7 +31,9 @@ Rubric-guided revision of v1 ComplexVariables target 17 (`continuousOn_dividedDi
 `v1/Atlas/ComplexVariables/code/Lecture13.lean` at commit
 `6191bf1ba03d204784385ef5be2472be88035b93`, lines 225–320). The archived declaration stated only
 continuity, with symmetry and holomorphy in each variable in separate lemmas, on its own
-`dividedDiff` wrapper; the three conclusions are now one declaration on `dslope`.
+`dividedDiff` wrapper; the three conclusions are now one declaration on `dslope`. The archived
+formalization and its original license/provenance remain in `v1/` (the original license text is
+`v1/LICENSE`).
 -/
 
 set_option autoImplicit false

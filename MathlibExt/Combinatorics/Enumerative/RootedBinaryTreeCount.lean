@@ -123,8 +123,7 @@ private theorem leaves_pos {α : Type u} (t : PlaneTree α) : 0 < t.leaves.card 
   | leaf a => simp [PlaneTree.leaves]
   | node l r hl hr => simp only [PlaneTree.leaves, Multiset.card_add]; omega
 
-/-- Exchanging two children anywhere in a drawing preserves its multiset of leaf labels. -/
-theorem swap_leaves {α : Type u} {s t : PlaneTree α}
+private theorem swap_leaves {α : Type u} {s t : PlaneTree α}
     (h : PlaneTree.Swap s t) : s.leaves = t.leaves := by
   induction h with
   | root l r => exact add_comm _ _

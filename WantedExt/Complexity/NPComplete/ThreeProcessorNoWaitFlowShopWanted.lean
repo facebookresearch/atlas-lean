@@ -19,9 +19,10 @@ H. Röck, "The three-machine no-wait flow shop is NP-complete", Journal of the A
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.ThreeProcessorNoWaitFlowShopDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.NoWaitFlowShopSchedulingWanted
 
 @[expose] public section
 
@@ -37,7 +38,7 @@ the overall deadline and has the property that, for each `j ∈ J` and `1 ≤ i 
 `σᵢ₊₁(j) = σᵢ(j) + l(tᵢ[j])`?
 
 This is the restriction of NO-WAIT FLOW-SHOP SCHEDULING ([SS16],
-`NoWaitFlowShopSchedulingDefs`) to `m = 3`, which Garey and Johnson list as open and Röck
+`NoWaitFlowShopSchedulingWanted`) to `m = 3`, which Garey and Johnson list as open and Röck
 proved NP-complete in the strong sense. The instance type,
 `NoWaitFlowShopScheduling.WellFormed` and
 `NoWaitFlowShopScheduling.NoWaitFlowShopSchedulingFeasible` are the parent's, unchanged;
@@ -49,22 +50,34 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **THREE-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULING belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted threeProcessorNoWaitFlowShop_mem_NP :
-    threeProcessorNoWaitFlowShopDec ∈ Cslib.Complexity.NP
+/-- Well-formedness of an instance: the parent's (`0 < m`, every job has `m` tasks, `0 < D`)
+and `m = 3`. -/
+def WellFormed (i : NoWaitFlowShopScheduling.NoWaitFlowShopSchedulingInstance) : Prop :=
+  NoWaitFlowShopScheduling.WellFormed i ∧ i.1 = 3
 
-/-- **SAT reduces to THREE-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULING.** The reduction is
-polynomial-time and preserves the decision on every bit string.
+open Classical in
+/-- THREE-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULING as a decision problem over bitstrings. -/
+noncomputable def threeProcessorNoWaitFlowShopDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := NoWaitFlowShopScheduling.NoWaitFlowShopSchedulingInstance) x with
+  | some i => decide (WellFormed i ∧
+      NoWaitFlowShopScheduling.NoWaitFlowShopSchedulingFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS16], comment; Röck (1984). -/
-public theorem_wanted satDec_polyManyOneRed_threeProcessorNoWaitFlowShop :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec threeProcessorNoWaitFlowShopDec
+/-- **THREE-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULING is NP-complete.** Source: Garey and Johnson
+(1979), [SS16], comment; Röck (1984). -/
+public theorem_wanted threeProcessorNoWaitFlowShop_npComplete :
+    threeProcessorNoWaitFlowShopDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L threeProcessorNoWaitFlowShopDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorNoWaitFlowShop

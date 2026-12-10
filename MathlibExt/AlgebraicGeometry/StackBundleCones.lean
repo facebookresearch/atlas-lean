@@ -146,7 +146,8 @@ structure QuotientStackModel {X : Stack S} {E F : VectorBundle X} (d : BundleMap
 def QuotientStackModel.inverseBase {X : Stack S} {E F : VectorBundle X} {d : BundleMap E F}
     (Q : QuotientStackModel d) : Q.comparison.inverse ⋙ affineMap Q.projection ≅
       quotientForget Q.diagram :=
-  Iso.inverseCompIso Q.overBase.symm
+  (Functor.isoWhiskerLeft Q.comparison.inverse Q.overBase).symm ≪≫
+    Functor.isoWhiskerRight Q.comparison.counitIso (quotientForget Q.diagram)
 
 structure BundlePointModules (R : CommRingCat.{0}) (n : ℤ) where
   degreeZero : ModuleCat.{0} R
@@ -230,7 +231,9 @@ structure LinearBundleModel {X B : Stack S} (π : StackHom B X) (n : ℤ) where
 def LinearBundleModel.inverseBase {X B : Stack S} {π : StackHom B X} {n : ℤ}
     (M : LinearBundleModel π n) : M.comparison.inverse ⋙ affineMap π ≅
       Pseudofunctor.CoGrothendieck.forget M.diagram.pseudofunctor :=
-  Iso.inverseCompIso M.overBase.symm
+  (Functor.isoWhiskerLeft M.comparison.inverse M.overBase).symm ≪≫
+    Functor.isoWhiskerRight M.comparison.counitIso
+      (Pseudofunctor.CoGrothendieck.forget M.diagram.pseudofunctor)
 
 def quotientCoefficient {X : Stack S} {E F : VectorBundle X} {d : BundleMap E F}
     (Q : QuotientDiagram d) (a : AffinePoint X) :
@@ -769,8 +772,11 @@ def ConeChartView.inverseSchemes {F G C : Stack S} {f : StackHom F G}
     (Grothendieck.forget V.diagram.functor).op ⋙ specOver Γ(c.geometry.source.U.left, ⊤) ⋙
       Over.map c.geometry.source.U.left.isoSpec.inv ⋙ Over.forget c.geometry.source.U.left := by
   letI := c.geometry.algebra
-  exact Functor.isoWhiskerRight (Iso.inverseCompIso V.overBase.symm)
-    (Over.forget c.geometry.source.U.left)
+  exact Functor.isoWhiskerRight
+    ((Functor.isoWhiskerLeft V.comparison.inverse V.overBase).symm ≪≫
+      Functor.isoWhiskerRight V.comparison.counitIso
+        ((Grothendieck.forget V.diagram.functor).op ⋙ specOver Γ(c.geometry.source.U.left, ⊤) ⋙
+          Over.map c.geometry.source.U.left.isoSpec.inv)) (Over.forget c.geometry.source.U.left)
 
 /-- A refinement is an actual native source/target chart arrow with the
 literal ambient-ring lift. Both Čech projections are such arrows; their
@@ -815,7 +821,8 @@ def ConeViewComparison.coefficientCell {F G C : Stack S} {f : StackHom F G}
     T.diagramMap.grothendieck.op ≅
       Vd.comparison.inverse ⋙ affineFibreReindex π r.source ⋙ Vc.comparison.functor := by
   letI := c.geometry.algebra; letI := d.geometry.algebra
-  exact Iso.isoInverseComp (G := Vd.comparison) T.normalized
+  exact (Functor.isoWhiskerRight Vd.comparison.counitIso T.diagramMap.grothendieck.op).symm ≪≫
+    Functor.isoWhiskerLeft Vd.comparison.inverse T.normalized
 
 def ConeViewComparison.cellTangent {F G C : Stack S} {f : StackHom F G}
     {π : StackHom C F} {c d : IntrinsicConeChart f}

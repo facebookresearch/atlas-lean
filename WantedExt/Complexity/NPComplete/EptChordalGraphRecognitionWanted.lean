@@ -20,9 +20,13 @@ recognition problem, class `gc_127`).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.EptChordalGraphRecognitionDefs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import WantedExt.Complexity.NPComplete.EptGraphRecognitionWanted
 
 @[expose] public section
 
@@ -62,22 +66,34 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **RECOGNITION OF EPT ∩ CHORDAL GRAPHS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted eptChordalGraphRecognition_mem_NP :
-    eptChordalGraphRecognitionDec ∈ Cslib.Complexity.NP
+/-- The graph of the instance is in `EPT ∩ chordal`: it has no induced cycle of length at least
+`4`, and it is an EPT graph (`EptGraphRecognitionFeasible`). -/
+def EptChordalGraphRecognitionFeasible (i : EptGraphRecognitionInstance) : Prop :=
+  (∀ k, 4 ≤ k → ¬ (SimpleGraph.cycleGraph k).IsIndContained (Graph i)) ∧
+    EptGraphRecognitionFeasible i
 
-/-- **SAT reduces to RECOGNITION OF EPT ∩ CHORDAL GRAPHS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
+open Classical in
+/-- RECOGNITION OF EPT ∩ CHORDAL GRAPHS as a decision problem over bitstrings. -/
+noncomputable def eptChordalGraphRecognitionDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := EptGraphRecognitionInstance) x with
+  | some i => decide (WellFormed i ∧ EptChordalGraphRecognitionFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Golumbic and Jamison (1985), Theorem 3; Sysło (1985). -/
-public theorem_wanted satDec_polyManyOneRed_eptChordalGraphRecognition :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec eptChordalGraphRecognitionDec
+/-- **RECOGNITION OF EPT ∩ CHORDAL GRAPHS is NP-complete.** Source: Golumbic and Jamison (1985),
+Theorem 3; Sysło (1985). -/
+public theorem_wanted eptChordalGraphRecognition_npComplete :
+    eptChordalGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L eptChordalGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.EptChordalGraphRecognition

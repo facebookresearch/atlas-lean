@@ -20,9 +20,10 @@ Combinatorial Optimization 8 (2004), 29-39, doi:10.1023/B:JOCO.0000021936.04215.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.MaximumRootedTripletsConsistencyDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 
 @[expose] public section
 
@@ -53,22 +54,46 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **MAXIMUM ROOTED TRIPLETS CONSISTENCY belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted maximumRootedTripletsConsistency_mem_NP :
-    maximumRootedTripletsConsistencyDec ∈ Cslib.Complexity.NP
+/-- An instance: the number `n` of species, the triplets `ab|c` as triples `(a, b, c)`, and the
+bound `K`. -/
+abbrev MaximumRootedTripletsConsistencyInstance := ℕ × List (ℕ × ℕ × ℕ) × ℕ
 
-/-- **SAT reduces to MAXIMUM ROOTED TRIPLETS CONSISTENCY.** The reduction is polynomial-time and
-preserves the decision on every bit string.
+/-- Well-formedness of an instance: there is at least one species, every triplet consists of
+three distinct species listed with `a < b`, and no triplet is listed twice. -/
+def WellFormed (i : MaximumRootedTripletsConsistencyInstance) : Prop :=
+  0 < i.1 ∧ (∀ t ∈ i.2.1, t.1 < t.2.1 ∧ t.2.1 < i.1 ∧ t.2.2 < i.1 ∧ t.2.2 ≠ t.1 ∧
+    t.2.2 ≠ t.2.1) ∧ i.2.1.Nodup
 
-For the underlying NP-hardness result: Jansson (2001); Bryant (1997); Wu (2004). -/
-public theorem_wanted satDec_polyManyOneRed_maximumRootedTripletsConsistency :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maximumRootedTripletsConsistencyDec
+/-- Some rooted tree with leaf set `X`, given by its hierarchy of clusters, is consistent with
+at least `K` of the triplets. -/
+def MaximumRootedTripletsConsistencyFeasible
+    (i : MaximumRootedTripletsConsistencyInstance) : Prop :=
+  ∃ H : Finset (Finset ℕ), IsHierarchy (Finset.range i.1) H ∧
+    ∃ R : List (ℕ × ℕ × ℕ), R.Sublist i.2.1 ∧ i.2.2 ≤ R.length ∧
+      ∀ t ∈ R, DisplaysTriplet H ⟨t.1, t.2.1, t.2.2⟩
+
+open Classical in
+/-- MAXIMUM ROOTED TRIPLETS CONSISTENCY as a decision problem over bitstrings. -/
+noncomputable def maximumRootedTripletsConsistencyDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := MaximumRootedTripletsConsistencyInstance) x with
+  | some i => decide (WellFormed i ∧ MaximumRootedTripletsConsistencyFeasible i)
+  | none => false
+
+/-- **MAXIMUM ROOTED TRIPLETS CONSISTENCY is NP-complete.** Source: Jansson (2001); Bryant
+(1997); Wu (2004). -/
+public theorem_wanted maximumRootedTripletsConsistency_npComplete :
+    maximumRootedTripletsConsistencyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L maximumRootedTripletsConsistencyDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumRootedTripletsConsistency

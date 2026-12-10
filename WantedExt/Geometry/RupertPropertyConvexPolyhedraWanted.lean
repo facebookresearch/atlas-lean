@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`AMR-071-0085`), CC BY 4.0.
+Source record `AMR-071-0085`
 # Rupert's property for convex polyhedra
 
 Wikipedia, List of unsolved problems in mathematics (revision 1366636767), Geometry: Rupert's

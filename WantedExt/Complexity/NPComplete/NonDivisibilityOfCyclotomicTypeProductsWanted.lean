@@ -20,9 +20,10 @@ journal version SIAM Journal on Computing 7 (1978), 458-464, doi:10.1137/0207036
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.NonDivisibilityOfCyclotomicTypeProductsDefs
+public import Mathlib.Algebra.Polynomial.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -50,23 +51,44 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted nonDivisibilityOfCyclotomicTypeProducts_mem_NP :
-    nonDivisibilityOfCyclotomicTypeProductsDec ∈ Cslib.Complexity.NP
+/-- An instance: the sequences `⟨a₁, …, aₘ⟩` and `⟨b₁, …, bₙ⟩`. -/
+abbrev NonDivisibilityOfCyclotomicTypeProductsInstance := List ℕ × List ℕ
 
-/-- **SAT reduces to NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS.** The reduction is
-polynomial-time and preserves the decision on every bit string.
+/-- The product `∏ (z^a - 1)` over the entries `a` of a list, in `ℤ[z]`. -/
+noncomputable def binomialProduct (l : List ℕ) : Polynomial ℤ :=
+  (l.map fun a => Polynomial.X ^ a - 1).prod
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [AN6], comment; Plaisted (1976).
--/
-public theorem_wanted satDec_polyManyOneRed_nonDivisibilityOfCyclotomicTypeProducts :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec nonDivisibilityOfCyclotomicTypeProductsDec
+/-- Well-formedness of an instance: every `aᵢ` and every `bⱼ` is positive. -/
+def WellFormed (i : NonDivisibilityOfCyclotomicTypeProductsInstance) : Prop :=
+  (∀ a ∈ i.1, 0 < a) ∧ ∀ b ∈ i.2, 0 < b
+
+/-- `∏ᵢ (z^{aᵢ} - 1)` does not divide `∏ⱼ (z^{bⱼ} - 1)` in `ℤ[z]`. -/
+def NonDivisibilityOfCyclotomicTypeProductsFeasible
+    (i : NonDivisibilityOfCyclotomicTypeProductsInstance) : Prop :=
+  ¬ binomialProduct i.1 ∣ binomialProduct i.2
+
+open Classical in
+/-- NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS as a decision problem over bitstrings. -/
+noncomputable def nonDivisibilityOfCyclotomicTypeProductsDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := NonDivisibilityOfCyclotomicTypeProductsInstance) x with
+  | some i => decide (WellFormed i ∧ NonDivisibilityOfCyclotomicTypeProductsFeasible i)
+  | none => false
+
+/-- **NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS is NP-complete.** Source: Garey and
+Johnson (1979), [AN6], comment; Plaisted (1976). -/
+public theorem_wanted nonDivisibilityOfCyclotomicTypeProducts_npComplete :
+    nonDivisibilityOfCyclotomicTypeProductsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L nonDivisibilityOfCyclotomicTypeProductsDec
 
 end MetaMathlibExt.Complexity.NPComplete.NonDivisibilityOfCyclotomicTypeProducts

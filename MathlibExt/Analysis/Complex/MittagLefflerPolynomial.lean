@@ -66,7 +66,8 @@ existence part dropped "poles at just the points `b ν`" (analyticity off `range
 representation part was conditional on an unasserted function with those poles and hid the
 series behind an abstract witness, so neither the correcting polynomials nor the series appeared
 in the statement; its distinct-points hypothesis was undocumented; and its singular-part
-predicate constrained the junk value `f (b ν)`.
+predicate constrained the junk value `f (b ν)`. The archived formalization and its original
+license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
 -/
 
 set_option autoImplicit false

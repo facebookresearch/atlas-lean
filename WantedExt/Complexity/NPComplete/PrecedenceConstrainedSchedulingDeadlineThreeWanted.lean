@@ -19,9 +19,10 @@ constraints", Operations Research 26 (1978), 22-35, doi:10.1287/opre.26.1.22.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingDeadlineThreeDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingWanted
 
 @[expose] public section
 
@@ -45,23 +46,36 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **PRECEDENCE CONSTRAINED SCHEDULING (deadline 3) belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted precedenceConstrainedSchedulingDeadlineThree_mem_NP :
-    precedenceConstrainedSchedulingDeadlineThreeDec ∈ Cslib.Complexity.NP
+/-- Well-formedness of an instance: a well-formed PRECEDENCE CONSTRAINED SCHEDULING instance
+whose deadline `D` is `3`. -/
+def WellFormed (i : PrecedenceConstrainedScheduling.PrecedenceConstrainedSchedulingInstance) :
+    Prop :=
+  PrecedenceConstrainedScheduling.WellFormed i ∧ i.2.2.2 = 3
 
-/-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING (deadline 3).** The reduction is
-polynomial-time and preserves the decision on every bit string.
+open Classical in
+/-- PRECEDENCE CONSTRAINED SCHEDULING (deadline 3) as a decision problem over bitstrings. -/
+noncomputable def precedenceConstrainedSchedulingDeadlineThreeDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := PrecedenceConstrainedScheduling.PrecedenceConstrainedSchedulingInstance) x with
+  | some i =>
+    decide (WellFormed i ∧
+      PrecedenceConstrainedScheduling.PrecedenceConstrainedSchedulingFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS9]; Lenstra and Rinnooy Kan
-(1978). -/
-public theorem_wanted satDec_polyManyOneRed_precedenceConstrainedSchedulingDeadlineThree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec precedenceConstrainedSchedulingDeadlineThreeDec
+/-- **PRECEDENCE CONSTRAINED SCHEDULING (deadline 3) is NP-complete.** Source: Garey and
+Johnson (1979), [SS9]; Lenstra and Rinnooy Kan (1978). -/
+public theorem_wanted precedenceConstrainedSchedulingDeadlineThree_npComplete :
+    precedenceConstrainedSchedulingDeadlineThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L precedenceConstrainedSchedulingDeadlineThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingDeadlineThree

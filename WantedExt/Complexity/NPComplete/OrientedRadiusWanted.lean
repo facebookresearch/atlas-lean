@@ -21,9 +21,10 @@ a graph admits an orientation of radius two is NP-hard).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.OrientedRadiusDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.OrientedDiameterWanted
 
 @[expose] public section
 
@@ -52,23 +53,35 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **ORIENTED RADIUS belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted orientedRadius_mem_NP :
-    orientedRadiusDec ∈ Cslib.Complexity.NP
+/-- Some orientation of the graph has radius at most `K`: some centre `c` reaches every vertex,
+and is reached from every vertex, along at most `K` arcs (hence the orientation is strongly
+connected). -/
+def OrientedRadiusFeasible (i : OrientedDiameter.OrientedDiameterInstance) : Prop :=
+  ∃ D : Digraph (Fin i.1), (OrientedDiameter.Graph i).IsOrientation D.Adj ∧
+    ∃ c, ∀ v, OrientedDiameter.ReachWithin D i.2.2 c v ∧ OrientedDiameter.ReachWithin D i.2.2 v c
 
-/-- **SAT reduces to ORIENTED RADIUS.** The reduction is polynomial-time and preserves the
-decision on every bit string.
+open Classical in
+/-- ORIENTED RADIUS as a decision problem over bitstrings. -/
+noncomputable def orientedRadiusDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := OrientedDiameter.OrientedDiameterInstance) x with
+  | some i => decide (OrientedDiameter.WellFormed i ∧ OrientedRadiusFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT64], comment; Chvátal and
-Thomassen (1978). -/
-public theorem_wanted satDec_polyManyOneRed_orientedRadius :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec orientedRadiusDec
+/-- **ORIENTED RADIUS is NP-complete.** Source: Garey and Johnson (1979), [GT64], comment;
+Chvátal and Thomassen (1978). -/
+public theorem_wanted orientedRadius_npComplete :
+    orientedRadiusDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L orientedRadiusDec
 
 end MetaMathlibExt.Complexity.NPComplete.OrientedRadius

@@ -45,8 +45,7 @@ noncomputable def Cost {n m : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
     (xb : Fin n → ℝ) (y : Fin m → ℝ) (x : Fin n → ℝ) : ℝ :=
   0.5 * ((x - xb) ⬝ᵥ B⁻¹ *ᵥ (x - xb) + (H *ᵥ x - y) ⬝ᵥ R⁻¹ *ᵥ (H *ᵥ x - y))
 
-/-- Kalman-form 3D-Var analysis formula `xa = xb + B Hᵀ (H B Hᵀ + R)⁻¹ (y - H xb)`, for any real
-matrices `B`, `R` and `H`, with the inverse of a singular matrix taken as `0`. -/
+/-- Kalman-form 3D-Var minimizer `xa = xb + B Hᵀ (H B Hᵀ + R)⁻¹ (y - H xb)`. -/
 noncomputable def Minimizer {n m : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (H : Matrix (Fin m) (Fin n) ℝ)
     (xb : Fin n → ℝ) (y : Fin m → ℝ) : Fin n → ℝ :=
@@ -97,8 +96,7 @@ theorem woodbury {n m : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
   rw [Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, hB1, e1, e3]
   abel
 
-/-- For positive definite `B` and `R`, the Kalman-form point `xa = Minimizer B R H xb y`
-satisfies the normal equations `(B⁻¹ + Hᵀ R⁻¹ H) (xa - xb) = Hᵀ R⁻¹ (y - H xb)`. -/
+/-- The Kalman-form minimizer satisfies the normal equations. -/
 theorem normal_equation {n m : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (H : Matrix (Fin m) (Fin n) ℝ)
     (xb : Fin n → ℝ) (y : Fin m → ℝ) (hB : B.PosDef) (hR : R.PosDef) :
@@ -150,9 +148,7 @@ theorem normal_equation {n m : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
   rw [hkey, eH, eRw, hdist]
   abel
 
-/-- For positive definite `B` and `R`, the Kalman-form point `xa = Minimizer B R H xb y` is the
-unique global minimizer of the cost `J = Cost B R H xb y`: `J(xa) ≤ J(x)` for every `x`, with
-equality only at `x = xa`. -/
+/-- The Kalman-form point is the unique global minimizer of `J`. -/
 theorem minimizer_isMin_unique {n m : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (H : Matrix (Fin m) (Fin n) ℝ)
     (xb : Fin n → ℝ) (y : Fin m → ℝ) (hB : B.PosDef) (hR : R.PosDef)

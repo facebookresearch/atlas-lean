@@ -24,7 +24,10 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.OutTreeUnitParallelBatchingMaxLatenessDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeLatenessWanted
+public import WantedExt.Complexity.NPComplete.UnitFlowShopOutTreeMaxLatenessWanted
 
 @[expose] public section
 
@@ -67,11 +70,11 @@ precedence constraints allow is feasible and minimizes every completion time at 
 
 The jobs are `Fin n`, one per listed due date; the precedence relation is given by a list of arcs,
 which must name jobs and form an acyclic digraph (`Prec` and `PrecWellFormed` of
-`UnitFlowShopPrecedenceMakespanDefs`), job `i` preceding job `k` when `k` is reachable from `i`
+`UnitFlowShopPrecedenceMakespanWanted`), job `i` preceding job `k` when `k` is reachable from `i`
 along arcs; the out-tree condition uses `ImmediatePredecessor` of
-`MultiprocessorTaskFlowShopTreeLatenessDefs` on the same arcs. Due dates and the bound are
+`MultiprocessorTaskFlowShopTreeLatenessWanted` on the same arcs. Due dates and the bound are
 integers, each encoded as a pair `(a, b)` standing for `a - b` (`toInt` of
-`UnitFlowShopOutTreeMaxLatenessDefs`). Membership in NP: the batch start times are a
+`UnitFlowShopOutTreeMaxLatenessWanted`). Membership in NP: the batch start times are a
 certificate; removing a time slot in which no batch runs keeps every constraint and increases no
 completion time, so some optimal schedule has all start times below `n`. Binary encoding of all
 numbers (the problem is NP-complete in the strong sense).
@@ -86,6 +89,37 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
+
+/-- An instance: the batch capacity `b`, the precedence arcs `(i, k)`, the due dates
+`d_0, …, d_{n-1}` (jobs `Fin n`), and the bound `K`; due dates and bound as pairs `(a, b)`
+standing for `a - b`. -/
+abbrev OutTreeUnitParallelBatchingMaxLatenessInstance :=
+  ℕ × List (ℕ × ℕ) × List (ℕ × ℕ) × (ℕ × ℕ)
+
+/-- Well-formedness of an instance: `0 < b < n`, the arcs name jobs and form an acyclic digraph,
+and every job has at most one immediate predecessor (an out-tree). -/
+def WellFormed (i : OutTreeUnitParallelBatchingMaxLatenessInstance) : Prop :=
+  0 < i.1 ∧ i.1 < i.2.2.1.length ∧ PrecWellFormed i.2.2.1.length i.2.1 ∧
+    ∀ k a b : Fin i.2.2.1.length, ImmediatePredecessor i.2.1 a k →
+      ImmediatePredecessor i.2.1 b k → a = b
+
+/-- Some batch schedule `σ` (batch start time of each job) puts at most `b` jobs in each batch,
+obeys the precedence arcs, and has maximum lateness at most `K`:
+`(σ(t) + 1) - d_t ≤ K` for every job `t`. -/
+def OutTreeUnitParallelBatchingMaxLatenessFeasible
+    (i : OutTreeUnitParallelBatchingMaxLatenessInstance) : Prop :=
+  ∃ σ : Fin i.2.2.1.length → ℕ, (∀ u, (Finset.univ.filter fun t => σ t = u).card ≤ i.1) ∧
+    (∀ t t', Prec i.2.1 t t' → σ t + 1 ≤ σ t') ∧
+    ∀ t, ((σ t + 1 : ℕ) : ℤ) - toInt (i.2.2.1.get t) ≤ toInt i.2.2.2
+
+open Classical in
+/-- `1|outtree;p_i=1;p-batch;b<n|L_max` as a decision problem over bitstrings. -/
+noncomputable def outTreeUnitParallelBatchingMaxLatenessDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := OutTreeUnitParallelBatchingMaxLatenessInstance) x with
+  | some i => decide (WellFormed i ∧ OutTreeUnitParallelBatchingMaxLatenessFeasible i)
+  | none => false
 
 /-- **PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max` is NP-complete.** Source: Brucker
 and Knust's classification (reduction from `P|outtree;p_i=1|L_max`, Brucker, Garey and Johnson

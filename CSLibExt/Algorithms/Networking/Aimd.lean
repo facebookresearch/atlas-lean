@@ -51,7 +51,7 @@ open Finset Filter Topology
 noncomputable def total {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   ∑ i, x i
 
-/-- Jain's fairness index `F(x) = (∑ i, x i)^2 / (n * ∑ i, (x i)^2)`, with `x / 0 = 0`
+/-- Jain's fairness index `F(x) = (∑ i, x i)^2 / (n * ∑ i, (x i)^2)`
 (Chiu--Jain Section 1.4, fairness display). -/
 noncomputable def fairness {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   (∑ i, x i) ^ 2 / ((n : ℝ) * ∑ i, (x i) ^ 2)
@@ -188,8 +188,7 @@ private theorem sum_sq_shift {n : ℕ} (x : Fin n → ℝ) (a : ℝ) :
     rw [← Finset.mul_sum]
   · simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-/-- For `n > 0` users, decrease factor `0 < b < 1` and a nonnegative load vector `x` with
-positive total, one AIMD step never decreases the fairness index
+/-- One AIMD step never decreases the fairness index
 (Chiu--Jain Section 2.3: the increase has `c = a > 0` and the decrease is
 a pure scaling). -/
 theorem aimd_fairness_mono_step {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
@@ -245,8 +244,7 @@ theorem aimd_fairness_mono_step {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
       mul_nonneg (mul_nonneg hn_nonneg hD) hP
     linarith
 
-/-- For `a > 0` and `b > 0`, nonnegativity is preserved along the AIMD orbit: from nonnegative
-loads, every iterate is nonnegative. -/
+/-- Nonnegativity is preserved along the AIMD orbit. -/
 theorem aimd_orbit_nonneg {n : ℕ} {a b goal : ℝ}
     (ha : 0 < a) (hb0 : 0 < b) (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) :
     ∀ (t : ℕ) (i : Fin n), 0 ≤ ((aimdStep a b goal)^[t] x0) i := by
@@ -264,7 +262,8 @@ theorem aimd_orbit_nonneg {n : ℕ} {a b goal : ℝ}
     · exact mul_nonneg (le_of_lt hb0) (ih i)
     · exact add_nonneg (ih i) (le_of_lt ha)
 
-/-- For `a > 0` and `b > 0`, a positive total stays positive along the AIMD orbit. -/
+/-- A positive total stays positive along the AIMD orbit, so the fairness
+denominator never degenerates from such a start. -/
 theorem aimd_orbit_total_pos {n : ℕ} {a b goal : ℝ}
     (ha : 0 < a) (hb0 : 0 < b) (x0 : Fin n → ℝ) (hxt : 0 < total x0) :
     ∀ t : ℕ, 0 < total ((aimdStep a b goal)^[t] x0) := by
@@ -282,9 +281,8 @@ theorem aimd_orbit_total_pos {n : ℕ} {a b goal : ℝ}
         mul_nonneg (Nat.cast_nonneg _) (le_of_lt ha)
       linarith
 
-/-- For `n > 0` users, additive increase `a > 0`, decrease factor `0 < b < 1` and a
-nonnegative initial load vector `x0` with positive total, fairness is nondecreasing along the
-whole AIMD orbit (orbit-level form of Chiu--Jain Section 2.3). -/
+/-- Fairness is nondecreasing along the whole AIMD orbit
+(orbit-level form of Chiu--Jain Section 2.3). -/
 theorem aimd_fairness_mono_orbit {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
     (ha : 0 < a) (hb0 : 0 < b) (hb1 : b < 1)
     (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) (hxt : 0 < total x0) :
@@ -366,10 +364,8 @@ private theorem upper_step {n : ℕ} {a b goal : ℝ} (hb1 : b < 1)
 
 /-- Eventual confinement of the AIMD total load: a derived precise form
 of the oscillation-around-the-goal claim (Chiu--Jain abstract and
-Section 2), not a verbatim theorem of the paper. For `n > 0` users,
-additive increase `a > 0`, decrease factor `0 < b < 1`, goal `goal > 0`
-and a nonnegative initial load vector `x0` with positive total, the
-total eventually stays in `[b * goal, goal + n * a]`. -/
+Section 2), not a verbatim theorem of the paper. The total eventually
+stays in `[b * goal, goal + n * a]`. -/
 theorem aimd_eventual_confined {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
     (ha : 0 < a) (hb0 : 0 < b) (hb1 : b < 1) (hg : 0 < goal)
     (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) (hxt : 0 < total x0) :
@@ -452,9 +448,8 @@ theorem aimd_eventual_confined {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
   exact ⟨max T1 T2, fun t ht => ⟨hlow t (le_trans (Nat.le_max_left _ _) ht),
     hup t (le_trans (Nat.le_max_right _ _) ht)⟩⟩
 
-/-- For `n > 0` users, additive increase `a > 0`, decrease factor `0 < b < 1`, goal `goal > 0`
-and a nonnegative initial load vector `x0` with positive total, overload steps recur infinitely
-often along the AIMD orbit (derived precise oscillation claim; see `aimd_eventual_confined`). -/
+/-- Overload steps recur infinitely often along the AIMD orbit (derived
+precise oscillation claim; see `aimd_eventual_confined`). -/
 theorem aimd_overload_frequently {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
     (ha : 0 < a) (hb0 : 0 < b) (hb1 : b < 1) (hg : 0 < goal)
     (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) (hxt : 0 < total x0) :

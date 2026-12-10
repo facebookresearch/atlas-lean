@@ -85,14 +85,12 @@ open scoped Nat
 `μ = e^η`). See `log_negBinomialReal_exp`. -/
 noncomputable def nbKernel (θ y η : ℝ) : ℝ := y * η - (y + θ) * log (θ + exp η)
 
-/-- **Negative binomial score of one observation.** For a shape $\theta$, a response $y$ and a
-linear predictor $\eta$, the negative binomial score is $\theta(y - \mu)/(\theta + \mu)$ with
-$\mu = e^\eta$. For any real $\theta$; a zero denominator $\theta + \mu = 0$ gives $0$. -/
+/-- The score of one observation with respect to the linear predictor,
+`∂ nbKernel / ∂η = θ (y - μ) / (θ + μ)` with `μ = e^η`. -/
 noncomputable def nbScore (θ y η : ℝ) : ℝ := θ * (y - exp η) / (θ + exp η)
 
-/-- **Negative binomial observed-information weight.** For a shape $\theta$, a response $y$ and a
-linear predictor $\eta$, the observed-information weight is $\theta(y + \theta)\mu/(\theta + \mu)^2$
-with $\mu = e^\eta$; it depends on $y$. For any real $\theta$; a zero denominator gives $0$. -/
+/-- The observed-information weight of one observation, `-∂² nbKernel / ∂η²
+= θ (y + θ) μ / (θ + μ)²` with `μ = e^η`. It depends on the response `y`. -/
 noncomputable def nbObsWeight (θ y η : ℝ) : ℝ := θ * (y + θ) * exp η / (θ + exp η) ^ 2
 
 /-- The expected (Fisher) information weight of one observation, `θ μ / (θ + μ)` with
@@ -212,10 +210,9 @@ theorem hasDerivAt_nbKernelMean {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 < μ) (y :
     field_simp
     ring
 
-/-- **Mean-scale negative binomial second derivative.** For $\theta > 0$, $\mu > 0$ and real $y$,
-the derivative in $\mu$ of $\theta(y - \mu)/(\mu(\theta + \mu))$ is
-$-y/\mu^2 + (y + \theta)/(\theta + \mu)^2$. For the count $y = 0$ the mean-scale kernel is not
-concave; see `not_concaveOn_nbKernelMean_zero`. -/
+/-- The mean-scale second derivative: for `θ > 0` and `μ > 0`, the derivative of
+`θ (y - μ) / (μ (θ + μ))` is `-y / μ² + (y + θ) / (θ + μ)²`. Unlike the log-link second derivative
+`-nbObsWeight θ y η` it is not sign-definite: it is positive at `y = 0`. -/
 theorem hasDerivAt_nbKernelMean_deriv {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 < μ) (y : ℝ) :
     HasDerivAt (fun μ => θ * (y - μ) / (μ * (θ + μ))) (-y / μ ^ 2 + (y + θ) / (θ + μ) ^ 2) μ := by
   have hpos : 0 < θ + μ := by linarith
@@ -225,9 +222,8 @@ theorem hasDerivAt_nbKernelMean_deriv {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 < μ
   field_simp
   ring
 
-/-- **The mean-scale negative binomial kernel is not concave.** For $\theta > 0$ and the count
-$y = 0$, the mean-scale kernel $\mu \mapsto -\theta\log(\theta + \mu)$ is not concave on
-$(0, \infty)$. Compare `strictConcaveOn_nbKernel`. -/
+/-- **The log link is what makes the kernel concave.** For `θ > 0` and the count `y = 0`, the
+mean-scale kernel `μ ↦ -θ log (θ + μ)` is not concave on `μ > 0`. -/
 theorem not_concaveOn_nbKernelMean_zero {θ : ℝ} (hθ : 0 < θ) :
     ¬ ConcaveOn ℝ (Set.Ioi 0) (nbKernelMean θ 0) := by
   intro h
@@ -243,9 +239,9 @@ theorem not_concaveOn_nbKernelMean_zero {θ : ℝ} (hθ : 0 < θ) :
 
 /-! ### Strict concavity of the scalar kernel -/
 
-/-- **Strict concavity of the log-link negative binomial kernel.** For $\theta > 0$ and
-$y > -\theta$ (every count), $\eta \mapsto y\eta - (y + \theta)\log(\theta + e^\eta)$ is strictly
-concave on $\mathbb{R}$. -/
+/-- **The log-link kernel is strictly concave** in `η` for `θ > 0` and `y > -θ` (every count
+`y ≥ 0`): its derivative `nbScore θ y` is strictly decreasing, with derivative
+`-nbObsWeight θ y η < 0`. -/
 theorem strictConcaveOn_nbKernel {θ y : ℝ} (hθ : 0 < θ) (hy : -θ < y) :
     StrictConcaveOn ℝ Set.univ (nbKernel θ y) := by
   have hd : deriv (nbKernel θ y) = nbScore θ y :=
@@ -286,13 +282,8 @@ private lemma hasFDerivAt_predictor (X : Matrix ι κ ℝ) (o : ι → ℝ) (β 
   rw [h]
   exact (Real.hasFDerivAt_dotProduct (X i) β).add_const (o i)
 
-/-- **Derivative of the negative binomial regression log-likelihood.** For a shape $\theta > 0$, a
-real design matrix $X$ with finitely many rows and columns, offset $o$, responses $y$ and
-$\eta(\beta) = X\beta + o$, let
-$\ell(\beta) = \sum_i\big(y_i\eta_i - (y_i + \theta)\log(\theta + e^{\eta_i})\big)$ be the negative
-binomial log-link log-likelihood (up to a term free of $\beta$) and
-$s_i = \theta(y_i - e^{\eta_i})/(\theta + e^{\eta_i})$. Then at every $\beta$, $\ell$ is
-differentiable with derivative $v \mapsto \langle v, X^\top s(\beta)\rangle$. -/
+/-- **The score vector.** For `θ > 0`, the Fréchet derivative of the log-likelihood at `β` is
+`v ↦ ⟪v, Xᵀ s(β)⟫` (`Real.dotL`). -/
 theorem hasFDerivAt_nbLogLik {θ : ℝ} (hθ : 0 < θ) (X : Matrix ι κ ℝ) (o y : ι → ℝ)
     (β : κ → ℝ) : HasFDerivAt (nbLogLik θ X o y) (Real.dotL (nbGradient θ X o y β)) β := by
   have h : HasFDerivAt (nbLogLik θ X o y)
@@ -308,13 +299,8 @@ theorem hasFDerivAt_nbLogLik {θ : ℝ} (hθ : 0 < θ) (X : Matrix ι κ ℝ) (o
   rw [Finset.sum_comm]
   exact sum_congr rfl fun i _ => sum_congr rfl fun k _ => by ring
 
-/-- **Gradient of the negative binomial regression log-likelihood.** For a shape $\theta > 0$, a
-real design matrix $X$ with finitely many rows and columns, offset $o$, responses $y$ and
-$\eta(\beta) = X\beta + o$, let
-$\ell(\beta) = \sum_i\big(y_i\eta_i - (y_i + \theta)\log(\theta + e^{\eta_i})\big)$ be the negative
-binomial log-link log-likelihood (up to a term free of $\beta$) and
-$s_i = \theta(y_i - e^{\eta_i})/(\theta + e^{\eta_i})$. Then at every $\beta$, the Euclidean
-gradient of $\ell$ is $X^\top s(\beta)$. -/
+/-- **The score vector is the gradient** of the log-likelihood transported to
+`EuclideanSpace ℝ κ`. -/
 theorem hasGradientAt_nbLogLik {θ : ℝ} (hθ : 0 < θ) (X : Matrix ι κ ℝ) (o y : ι → ℝ)
     (β : κ → ℝ) :
     HasGradientAt (fun b : EuclideanSpace ℝ κ => nbLogLik θ X o y b.ofLp)
@@ -395,8 +381,8 @@ theorem nbLogLik_maximizer_unique {θ : ℝ} (hθ : 0 < θ) {X : Matrix ι κ �
   have e2 := isMaxOn_iff.1 h₂ m (Set.mem_univ _)
   linarith
 
-/-- **An invertible Gram matrix gives full column rank.** If $X$ is a real matrix with finitely many
-rows and columns and $X^\top X$ is invertible, then $\beta \mapsto X\beta$ is injective. -/
+/-- An invertible Gram matrix `Xᵀ X` makes the design injective, so
+`nbLogLik_maximizer_unique` applies. -/
 theorem mulVec_injective_of_isUnit_gram [DecidableEq κ] {X : Matrix ι κ ℝ}
     (h : IsUnit (Xᵀ * X)) : Function.Injective X.mulVec := by
   intro v w hvw
@@ -405,19 +391,15 @@ theorem mulVec_injective_of_isUnit_gram [DecidableEq κ] {X : Matrix ι κ ℝ}
 
 /-! ### All-zero counts -/
 
-/-- For a shape `θ > 0`, with count `y = 0` the score is negative at every `η`:
-`θ (0 - μ) / (θ + μ) < 0`. -/
+/-- With count `y = 0` the score is negative at every `η`: `θ (0 - μ) / (θ + μ) < 0`. -/
 theorem nbScore_zero_neg {θ : ℝ} (hθ : 0 < θ) (η : ℝ) : nbScore θ 0 η < 0 := by
   unfold nbScore
   exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hθ (by linarith [exp_pos η]))
     (add_exp_pos hθ η)
 
-/-- **No root of the negative binomial score equation for all-zero counts.** For a shape
-$\theta > 0$, a real design matrix $X$ with finitely many rows and columns, offset $o$, responses
-$y$ and $\eta(\beta) = X\beta + o$, let $s_i = \theta(y_i - e^{\eta_i})/(\theta + e^{\eta_i})$. If
-every count is $0$ and some column $j$ of $X$ has nonnegative entries, not all zero (an intercept,
-say), then component $j$ of the score vector $X^\top s(\beta)$, namely $\sum_i X_{ij}s_i(\beta)$, is
-negative at every $\beta$. -/
+/-- **No root of the score equation for all-zero counts.** If every count is `0` and the design
+has a column `j` with nonnegative entries, not all zero (for example an intercept), then component
+`j` of the score vector is negative at every `β`. -/
 theorem nbGradient_zero_neg {θ : ℝ} (hθ : 0 < θ) {X : Matrix ι κ ℝ} (j : κ)
     (hX0 : ∀ i, 0 ≤ X i j) (hX : ∃ i, 0 < X i j) (o : ι → ℝ) (β : κ → ℝ) :
     nbGradient θ X o 0 β j < 0 := by

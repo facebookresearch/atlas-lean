@@ -17,16 +17,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Addition of lex-minimal extensions
 
-Lex-minimal extensions are closed under componentwise addition. The proof uses a fixed-prefix
-criterion: if the partial sums of a binomid index satisfy $s_{n+p}=s_n+s_p$ for every $n\ge N$
-and some $p>0$, then the index is the lex-minimal extension of its first $N+p$ entries.
+Lex-minimal extensions are closed under componentwise addition.
 
-## References
-
-* Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite
-  Binomid Index*, INTEGERS 24 (2024), Article A53, pp. 1–13, Corollary 1 (p. 9) and
-  Lemma 1 (p. 5) for the partial-sum criterion for binomid indices.
-  https://math.colgate.edu/~integers/y53/y53.pdf
+Source: Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite
+Binomid Index*, INTEGERS 24 (2024), Article A53, Corollary 1.
 -/
 
 namespace MetaMathlibExt.IsLexMinimalExtension
@@ -118,20 +112,13 @@ private theorem exists_period {η : ℕ → ℕ} (hη : IsLexMinimalExtension η
   change s (n + p) = s n + s p
   nlinarith
 
-end MetaMathlibExt.IsLexMinimalExtension
-
-namespace MetaMathlibExt
-
-/-- **Lex-minimality from an eventual partial-sum relation.** Let $s_n$ be the sum of the
-first $n$ entries of an infinite binomid index $\eta$. If $p>0$ and $s_{n+p}=s_n+s_p$ for
-all $n\ge N$, then $\eta$ is the lex-minimal extension of its first $N+p$ entries. -/
-public theorem isLexMinimalExtensionOf_of_sum_period {η : ℕ → ℕ} (hη : IsBinomidIndex η)
-    {p N : ℕ} (hp : 0 < p) (hperiod : ∀ n, N ≤ n →
+private theorem of_sum_period {η : ℕ → ℕ} (hη : IsBinomidIndex η) {p N : ℕ}
+    (hp : 0 < p) (hperiod : ∀ n, N ≤ n →
       ∑ i ∈ Finset.range (n + p), η i =
         (∑ i ∈ Finset.range n, η i) + ∑ i ∈ Finset.range p, η i) :
-    IsLexMinimalExtensionOf η (N + p) := by
+    IsLexMinimalExtension η := by
   classical
-  refine ⟨hη, fun γ hγ hagree => ?_⟩
+  refine ⟨N + p, hη, fun γ hγ hagree => ?_⟩
   by_cases heq : η = γ
   · exact Or.inl heq
   · have hdiff : ∃ j, η j ≠ γ j := by
@@ -151,16 +138,12 @@ public theorem isLexMinimalExtensionOf_of_sum_period {η : ℕ → ℕ} (hη : I
       apply Finset.sum_congr rfl
       intro i hi
       exact (hbefore i (lt_of_lt_of_le (Finset.mem_range.mp hi) ht)).symm
-    have hsplit := IsLexMinimalExtension.sum_superadditive hγ (j + 1 - p) p
+    have hsplit := sum_superadditive hγ (j + 1 - p) p
     rw [hsums _ (by omega), hsums _ (by omega), Nat.sub_add_cancel (by omega),
       Finset.sum_range_succ, hsums j le_rfl] at hsplit
     have hper := hperiod (j + 1 - p) (by omega)
     rw [Nat.sub_add_cancel (by omega), Finset.sum_range_succ] at hper
     exact Or.inr ⟨j, hbefore, by omega⟩
-
-end MetaMathlibExt
-
-namespace MetaMathlibExt.IsLexMinimalExtension
 
 private theorem sum_period_mul {η : ℕ → ℕ} {p N : ℕ}
     (hperiod : ∀ n, N ≤ n →
@@ -196,8 +179,7 @@ public theorem add {η₁ η₂ : ℕ → ℕ}
     intro k n hkn
     simpa only [Pi.add_apply, Finset.sum_add_distrib] using
       Nat.add_le_add (hb₁ k n hkn) (hb₂ k n hkn)
-  refine ⟨max N₁ N₂ + p₁ * p₂, ?_⟩
-  apply isLexMinimalExtensionOf_of_sum_period hb (Nat.mul_pos hp₁ hp₂)
+  apply of_sum_period hb (p := p₁ * p₂) (N := max N₁ N₂) (Nat.mul_pos hp₁ hp₂)
   intro n hn
   have hper₁' := sum_period_mul hper₁ p₂ n ((le_max_left N₁ N₂).trans hn)
   have hper₂' := sum_period_mul hper₂ p₁ n ((le_max_right N₁ N₂).trans hn)

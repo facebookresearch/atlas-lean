@@ -49,16 +49,6 @@ private theorem announce_reach {World Atom Agent : Type*} (M : Model World Atom 
       obtain ⟨_, _, hPv, _⟩ := hStep
       exact Or.inr hPv
 
-/-- If two step relations agree pointwise and two world predicates agree pointwise, then
-`p` holding at every world reachable from `w` along `r`-steps is equivalent to `q` holding
-at every world reachable from `w` along `s`-steps. -/
-private theorem reach_forall_congr {r s : World → World → Prop} {p q : World → Prop}
-    (hrs : ∀ a b, r a b ↔ s a b) (hpq : ∀ v, p v ↔ q v) (w : World) :
-    (∀ v, Relation.ReflTransGen r w v → p v) ↔
-      (∀ v, Relation.ReflTransGen s w v → q v) := by
-  obtain rfl : r = s := funext fun a => funext fun b => propext (hrs a b)
-  exact forall_congr' fun v => imp_congr_right fun _ => hpq v
-
 namespace SatAt
 
 /-- Pointwise-equivalent world predicates give the same relativized
@@ -83,12 +73,27 @@ theorem congr {World Atom Agent : Type*} {M : Model World Atom Agent}
       · intro h v hPv hrel
         exact (ih hPQ v).mpr (h v ((hPQ v).mp hPv) hrel)
   | common G φ ih =>
-      refine reach_forall_congr (fun a b => ?_) (fun v => ih hPQ v) w
+      have hrel : (fun a b => ∃ i ∈ G, P b ∧ M.rel i a b) =
+          (fun a b => ∃ i ∈ G, Q b ∧ M.rel i a b) := by
+        funext a b
+        apply propext
+        constructor
+        · rintro ⟨i, hi, hPb, hr⟩
+          exact ⟨i, hi, (hPQ b).mp hPb, hr⟩
+        · rintro ⟨i, hi, hQb, hr⟩
+          exact ⟨i, hi, (hPQ b).mpr hQb, hr⟩
+      change (∀ v, Relation.ReflTransGen
+          (fun a b => ∃ i ∈ G, P b ∧ M.rel i a b) w v →
+            SatAt M P φ v) ↔
+        (∀ v, Relation.ReflTransGen
+          (fun a b => ∃ i ∈ G, Q b ∧ M.rel i a b) w v →
+            SatAt M Q φ v)
+      rw [hrel]
       constructor
-      · rintro ⟨i, hi, hPb, hr⟩
-        exact ⟨i, hi, (hPQ b).mp hPb, hr⟩
-      · rintro ⟨i, hi, hQb, hr⟩
-        exact ⟨i, hi, (hPQ b).mpr hQb, hr⟩
+      · intro h v hrtc
+        exact (ih hPQ v).mp (h v hrtc)
+      · intro h v hrtc
+        exact (ih hPQ v).mpr (h v hrtc)
   | announce φ ψ ihφ ihψ =>
       have hPred : ∀ v, (P v ∧ SatAt M P φ v) ↔ (Q v ∧ SatAt M Q φ v) :=
         fun v => by
@@ -125,12 +130,24 @@ theorem satAt_true :
       · intro h v _ hrel
         exact (ih (w := v)).mpr (h v hrel)
   | common G φ ih =>
-      refine reach_forall_congr (s := groupRel M G) (fun a b => ?_) (fun v => ih (w := v)) w
+      have hrel : (fun a b => ∃ i ∈ G, True ∧ M.rel i a b) = groupRel M G := by
+        funext a b
+        apply propext
+        constructor
+        · rintro ⟨i, hi, _, hr⟩
+          exact ⟨i, hi, hr⟩
+        · rintro ⟨i, hi, hr⟩
+          exact ⟨i, hi, trivial, hr⟩
+      change (∀ v, Relation.ReflTransGen
+          (fun a b => ∃ i ∈ G, True ∧ M.rel i a b) w v →
+            SatAt M (fun _ => True) φ v) ↔
+        (∀ v, Relation.ReflTransGen (groupRel M G) w v → Sat M φ v)
+      rw [hrel]
       constructor
-      · rintro ⟨i, hi, _, hr⟩
-        exact ⟨i, hi, hr⟩
-      · rintro ⟨i, hi, hr⟩
-        exact ⟨i, hi, trivial, hr⟩
+      · intro h v hrtc
+        exact (ih (w := v)).mp (h v hrtc)
+      · intro h v hrtc
+        exact (ih (w := v)).mpr (h v hrtc)
   | announce φ ψ ihφ ihψ =>
       have hPred : ∀ v, (True ∧ SatAt M (fun _ => True) φ v) ↔ Sat M φ v :=
         fun v => by

@@ -100,8 +100,13 @@ private theorem hs_mapX_surjective {R : Type u} [CommRing R] {L L' : Type v}
     Function.Surjective (hs_mapX g) := by
   intro q
   obtain ⟨c, hc⟩ := Finsupp.mapRange_surjective (⇑g) (map_zero g) hg q.coeff
-  exact ⟨PolynomialModule.ofCoeff R c,
-    (PolynomialModule.coeffLinearEquiv R R).symm_apply_eq.mpr hc⟩
+  refine ⟨(PolynomialModule.coeffLinearEquiv R R).symm c, ?_⟩
+  apply PolynomialModule.coeff_injective
+  ext n
+  rw [hs_coeff_map, hs_symm_coeff]
+  have hcn := congrArg (fun r => r n) hc
+  simp only [Finsupp.mapRange_apply] at hcn
+  exact hcn
 
 /-- `hs_mapX` preserves exactness. -/
 private theorem hs_mapX_exact {R : Type u} [CommRing R] {K L L' : Type v}
@@ -128,8 +133,13 @@ private theorem hs_mapX_exact {R : Type u} [CommRing R] {K L L' : Type v}
       rw [hfg] at hmem2
       exact hmem2
     obtain ⟨c, hc⟩ := hmem
-    exact ⟨PolynomialModule.ofCoeff R c,
-      (PolynomialModule.coeffLinearEquiv R R).symm_apply_eq.mpr hc⟩
+    refine ⟨(PolynomialModule.coeffLinearEquiv R R).symm c, ?_⟩
+    apply PolynomialModule.coeff_injective
+    ext n
+    rw [hs_coeff_map, hs_symm_coeff]
+    have hcn := congrArg (fun r => r n) hc
+    simp only [Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_apply] at hcn
+    exact hcn
   · rintro ⟨p, rfl⟩
     have hzero : (hs_mapX g (hs_mapX f p)).coeff = 0 := by
       ext n

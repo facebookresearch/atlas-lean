@@ -355,31 +355,19 @@ theorem skip (P : HAssertion) : SepValid P .skip P := by
     obtain ⟨_hc, rfl, rfl⟩ := heq
     exact hP
 
-/-- Validity of a triple for an atomic command. Let $c \ne \mathtt{skip}$ be a heap command
-such that every step from any configuration $(c, s, h)$ lands at a $\mathtt{skip}$
-configuration. If $(c, s, h)$ can take a step whenever $P(s, h)$ holds, and every step from
-$(c, s, h)$ with $P(s, h)$ to $(\mathtt{skip}, s', h')$ gives $Q(s', h')$, then the triple
-$\lbrace P \rbrace\ c\ \lbrace Q \rbrace$ is valid. -/
-private theorem of_atomic {P Q : HAssertion} {c : HeapCmd} (hne : c ≠ .skip)
-    (hskip : ∀ s h cfg', HStep (c, s, h) cfg' → cfg'.1 = .skip)
-    (hex : ∀ ⦃s h⦄, P s h → ∃ cfg', HStep (c, s, h) cfg')
-    (hpost : ∀ ⦃s h s' h'⦄, P s h → HStep (c, s, h) (.skip, s', h') → Q s' h') :
-    SepValid P c Q := by
-  intro s h hP
-  refine ⟨safe_of_step_to_skip (hex hP) (hskip s h), ?_⟩
-  intro s' h' hsteps
-  exact hpost hP (step_of_steps_to_skip (hskip s h) hne hsteps)
-
 theorem assign {Q : HAssertion} (name : Nat) (value : AExp) :
     SepValid (fun s h => Q (Function.update s name (value.eval s)) h)
       (.assign name value) Q := by
-  refine of_atomic (by simp) ?_ ?_ ?_
-  · intro s h cfg' hstep
+  intro s h hpre
+  have hskip : ∀ cfg', HStep (.assign name value, s, h) cfg' →
+      cfg'.1 = .skip := by
+    intro cfg' hstep
     rw [HStep.assign_iff] at hstep
     rw [hstep]
-  · intro s h _
-    exact ⟨_, .assign s name value h⟩
-  · intro s h s' h' hpre hstep
+  refine ⟨?_, ?_⟩
+  · exact safe_of_step_to_skip ⟨_, .assign s name value h⟩ hskip
+  · intro s' h' hsteps
+    have hstep := step_of_steps_to_skip hskip (by simp) hsteps
     rw [HStep.assign_iff] at hstep
     simp only [Prod.mk.injEq] at hstep
     obtain ⟨_hc, rfl, rfl⟩ := hstep
@@ -497,15 +485,20 @@ theorem read {Q : HAssertion} (name : Nat) (addr : AExp) :
     SepValid (fun s h => ∃ v, h = Finmap.singleton (addr.eval s) v ∧
         Q (Function.update s name v) h)
       (.read name addr) Q := by
-  refine of_atomic (by simp) ?_ ?_ ?_
-  · intro s h cfg' hstep
+  intro s h hpre
+  have hskip : ∀ cfg', HStep (.read name addr, s, h) cfg' →
+      cfg'.1 = .skip := by
+    intro cfg' hstep
     rw [HStep.read_iff] at hstep
     obtain ⟨_v, -, rfl⟩ := hstep
     rfl
-  · rintro s h ⟨v, hh, -⟩
+  obtain ⟨v, hh, hQ⟩ := hpre
+  refine ⟨?_, ?_⟩
+  · apply safe_of_step_to_skip _ hskip
     exact ⟨_, .read (show h.lookup (addr.eval s) = some v by
       rw [hh]; exact Finmap.lookup_singleton_eq)⟩
-  · rintro s h s' h' ⟨v, hh, hQ⟩ hstep
+  · intro s' h' hsteps
+    have hstep := step_of_steps_to_skip hskip (by simp) hsteps
     rw [HStep.read_iff] at hstep
     obtain ⟨v', hlookup, heq⟩ := hstep
     simp only [Prod.mk.injEq] at heq
@@ -519,16 +512,21 @@ theorem write {Q : HAssertion} (addr value : AExp) :
     SepValid (fun s h => ∃ v, h = Finmap.singleton (addr.eval s) v ∧
         Q s (Finmap.singleton (addr.eval s) (value.eval s)))
       (.write addr value) Q := by
-  refine of_atomic (by simp) ?_ ?_ ?_
-  · intro s h cfg' hstep
+  intro s h hpre
+  have hskip : ∀ cfg', HStep (.write addr value, s, h) cfg' →
+      cfg'.1 = .skip := by
+    intro cfg' hstep
     rw [HStep.write_iff] at hstep
     obtain ⟨-, rfl⟩ := hstep
     rfl
-  · rintro s h ⟨v, hh, -⟩
+  obtain ⟨v, hh, hQ⟩ := hpre
+  refine ⟨?_, ?_⟩
+  · apply safe_of_step_to_skip _ hskip
     refine ⟨_, .write ?_⟩
     rw [hh]
     simp
-  · rintro s h s' h' ⟨v, hh, hQ⟩ hstep
+  · intro s' h' hsteps
+    have hstep := step_of_steps_to_skip hskip (by simp) hsteps
     rw [HStep.write_iff] at hstep
     obtain ⟨-, heq⟩ := hstep
     simp only [Prod.mk.injEq] at heq
@@ -541,15 +539,20 @@ theorem alloc {Q : HAssertion} (name : Nat) (value : AExp) :
         Q (Function.update s name a)
           (Finmap.singleton a (value.eval s)))
       (.alloc name value) Q := by
-  refine of_atomic (by simp) ?_ ?_ ?_
-  · intro s h cfg' hstep
+  intro s h hpre
+  have hskip : ∀ cfg', HStep (.alloc name value, s, h) cfg' →
+      cfg'.1 = .skip := by
+    intro cfg' hstep
     rw [HStep.alloc_iff] at hstep
     obtain ⟨_a, -, rfl⟩ := hstep
     rfl
-  · intro s h _
+  obtain ⟨hh, hQ⟩ := hpre
+  refine ⟨?_, ?_⟩
+  · apply safe_of_step_to_skip _ hskip
     obtain ⟨a, ha⟩ := Heap.exists_notMem h
     exact ⟨_, .alloc ha⟩
-  · rintro s h s' h' ⟨hh, hQ⟩ hstep
+  · intro s' h' hsteps
+    have hstep := step_of_steps_to_skip hskip (by simp) hsteps
     rw [HStep.alloc_iff] at hstep
     obtain ⟨a, -, heq⟩ := hstep
     simp only [Prod.mk.injEq] at heq
@@ -561,16 +564,21 @@ theorem free {Q : HAssertion} (addr : AExp) :
     SepValid (fun s h => ∃ v, h = Finmap.singleton (addr.eval s) v ∧
         Q s ∅)
       (.free addr) Q := by
-  refine of_atomic (by simp) ?_ ?_ ?_
-  · intro s h cfg' hstep
+  intro s h hpre
+  have hskip : ∀ cfg', HStep (.free addr, s, h) cfg' →
+      cfg'.1 = .skip := by
+    intro cfg' hstep
     rw [HStep.free_iff] at hstep
     obtain ⟨-, rfl⟩ := hstep
     rfl
-  · rintro s h ⟨v, hh, -⟩
+  obtain ⟨v, hh, hQ⟩ := hpre
+  refine ⟨?_, ?_⟩
+  · apply safe_of_step_to_skip _ hskip
     refine ⟨_, .free ?_⟩
     rw [hh]
     simp
-  · rintro s h s' h' ⟨v, hh, hQ⟩ hstep
+  · intro s' h' hsteps
+    have hstep := step_of_steps_to_skip hskip (by simp) hsteps
     rw [HStep.free_iff] at hstep
     obtain ⟨-, heq⟩ := hstep
     simp only [Prod.mk.injEq] at heq

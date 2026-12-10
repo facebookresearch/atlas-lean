@@ -19,8 +19,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.PerfectGraph
 
 namespace MathlibExt.Combinatorics.PerfectGraphNPWanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`AIM-COMBINATORICS-0270`), CC BY 4.0. -/
+/-! Source record `AIM-COMBINATORICS-0270__20001145`. -/
 
 /-!
 # AIM Combinatorics 0270: NP Description of Perfect Graphs

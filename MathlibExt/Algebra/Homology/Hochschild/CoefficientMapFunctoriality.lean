@@ -118,7 +118,8 @@ variable {k : Type u} [CommRing k]
   [IsScalarTower k A M]
 
 attribute [local instance] Module.oppositeOfCommutingAction
-  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
+    Module.oppositeOfCommutingAction_actionsComm Module.oppositeOfCommutingAction_smulComm
+    Module.oppositeOfCommutingAction_isScalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be a commutative ring, A a commutative unital k-algebra,
@@ -216,7 +217,8 @@ variable {k : Type u} [CommRing k]
   [IsScalarTower k B N]
 
 attribute [local instance] Module.oppositeOfCommutingAction
-  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
+    Module.oppositeOfCommutingAction_actionsComm Module.oppositeOfCommutingAction_smulComm
+    Module.oppositeOfCommutingAction_isScalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be a commutative ring, A,B commutative unital k-algebras,
@@ -275,7 +277,8 @@ variable {k : Type u} [CommRing k]
   [IsScalarTower k C P]
 
 attribute [local instance] Module.oppositeOfCommutingAction
-  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
+    Module.oppositeOfCommutingAction_actionsComm Module.oppositeOfCommutingAction_smulComm
+    Module.oppositeOfCommutingAction_isScalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be commutative, A,B,C commutative unital k-algebras, and M,N,P
@@ -407,7 +410,8 @@ variable {k : Type u} [CommRing k]
   [IsScalarTower k A M]
 
 attribute [local instance] Module.oppositeOfCommutingAction
-  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
+    Module.oppositeOfCommutingAction_actionsComm Module.oppositeOfCommutingAction_smulComm
+    Module.oppositeOfCommutingAction_isScalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be a commutative ring, A a commutative unital k-algebra,
@@ -460,7 +464,8 @@ variable {k : Type u} [CommRing k]
   [IsScalarTower k B N]
 
 attribute [local instance] Module.oppositeOfCommutingAction
-  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
+    Module.oppositeOfCommutingAction_actionsComm Module.oppositeOfCommutingAction_smulComm
+    Module.oppositeOfCommutingAction_isScalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be a commutative ring, A,B commutative unital k-algebras,
@@ -512,7 +517,8 @@ variable {k : Type u} [CommRing k]
   [IsScalarTower k C P]
 
 attribute [local instance] Module.oppositeOfCommutingAction
-  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
+    Module.oppositeOfCommutingAction_actionsComm Module.oppositeOfCommutingAction_smulComm
+    Module.oppositeOfCommutingAction_isScalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be a commutative ring, A,B,C commutative unital k-algebras,

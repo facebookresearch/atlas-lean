@@ -1,3 +1,0 @@
-# GAL
-
-Group announcement logic.

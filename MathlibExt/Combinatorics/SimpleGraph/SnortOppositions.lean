@@ -25,9 +25,6 @@ An opposition in the first factor also gives an opposition in six standard graph
   Sections 1, 2, and 4; in particular Theorem 2 for gluing block oppositions.
 - Keiko Kakihara, *Snort: A Combinatorial Game*, Master's thesis, California State University,
   San Bernardino, 2010, Section 3 (opposable graphs), cited by Ashmore et al.
-- `MathlibExt.Combinatorics.SimpleGraph.CompatibleOppositionProducts`: the proof of
-  `exists_compatible_opposition_iff` adapts the former `compatible_outside` helper and the
-  restriction argument in `isCompatiblyAlmostOpposable_strongProd`.
 -/
 
 namespace MetaMathlibExt
@@ -45,28 +42,6 @@ Related to SNORT*, INTEGERS 26 (2026), Article G2, Section 1 (after
 Kakihara). -/
 def IsOpposition (G : SimpleGraph V) (f : G ≃g G) : Prop :=
   ∀ v, f (f v) = v ∧ f v ≠ v ∧ ¬ G.Adj v (f v)
-
-/-- **Compatible opposition on an induced subgraph.** Let $G$ be a graph, $S$ a set of vertices,
-and $\alpha$ an involutive automorphism of $G$. There is an opposition $f$ of $G - S$ such that
-$f(x) = \alpha(x)$ for every $x \notin S$ if and only if every $x \notin S$ satisfies
-$\alpha(x) \notin S$ and $x\alpha(x) \in E(\overline{G})$. -/
-theorem exists_compatible_opposition_iff {G : SimpleGraph V} {S : Set V} {α : G ≃g G}
-    (hα : Function.Involutive α) :
-    (∃ f : G.induce Sᶜ ≃g G.induce Sᶜ, IsOpposition _ f ∧ ∀ x : ↥Sᶜ, α x = (f x : V)) ↔
-      ∀ x ∉ S, α x ∉ S ∧ Gᶜ.Adj x (α x) := by
-  constructor
-  · rintro ⟨f, hf, hagree⟩ x hx
-    let z : ↥Sᶜ := ⟨x, hx⟩
-    rw [hagree z]
-    exact ⟨(f z).property,
-      (G.compl_adj _ _).mpr ⟨fun h => (hf z).2.1 (Subtype.ext h.symm), (hf z).2.2⟩⟩
-  · intro h
-    have hmaps : Set.MapsTo α Sᶜ Sᶜ := fun x hx => (h x hx).1
-    have hinv : Set.InvOn α α Sᶜ Sᶜ := ⟨fun x _ => hα x, fun x _ => hα x⟩
-    let f := α.induce (hinv.bijOn hmaps hmaps)
-    refine ⟨f, fun x => ?_, fun _ => rfl⟩
-    obtain ⟨hne, hnadj⟩ := (G.compl_adj _ _).mp (h x x.property).2
-    exact ⟨Subtype.ext (hα x), fun he => hne (congrArg Subtype.val he.symm), hnadj⟩
 
 /-- **Opposable graphs.** A graph $G$ is opposable if it has an opposition: an automorphism $f$
 of $G$ such that for every vertex $v$, $f(f(v)) = v$, $f(v) \neq v$, and $f(v)$ is not adjacent
@@ -225,16 +200,6 @@ theorem strongProd_adj [DecidableEq V] [DecidableEq W]
   · exact fun e => h.ne (congrArg Prod.fst e)
   · exact fun e => h.ne (congrArg Prod.fst e)
 
-/-- If $f$ is an opposition of $G$, $P$ is a graph on $V \times W$, the map
-$(g, h) \mapsto (f(g), h)$ preserves adjacency and non-adjacency in $P$, and no vertex $(g, h)$
-is adjacent in $P$ to $(f(g), h)$, then $P$ is opposable. -/
-private theorem isOpposable_of_isOpposition_fst {G : SimpleGraph V} {f : G ≃g G}
-    (hf : IsOpposition G f) (P : SimpleGraph (V × W))
-    (hmap : ∀ x y, P.Adj (f x.1, x.2) (f y.1, y.2) ↔ P.Adj x y)
-    (hfar : ∀ x, ¬ P.Adj x (f x.1, x.2)) : IsOpposable P :=
-  ⟨⟨f.toEquiv.prodCongr (Equiv.refl W), hmap _ _⟩, fun x => ⟨Prod.ext (hf x.1).1 rfl,
-    fun h => (hf x.1).2.1 (congrArg Prod.fst h), hfar x⟩⟩
-
 /-- **Formula products with an opposable first factor.** Let $G$ and $H$ be graphs, let
 $\varphi$ be a Boolean function of four truth values, and let $G \varphi H$ be the formula
 product, in which distinct pairs $(g_1, h_1)$ and $(g_2, h_2)$ are adjacent when $\varphi$ is
@@ -252,15 +217,21 @@ theorem isOpposable_formulaProduct [DecidableEq V] [DecidableEq W]
       φ (G.Adj g₁ g₂) (H.Adj h h) (g₁ = g₂) (h = h) = false)
     (hG : IsOpposable G) : IsOpposable (formulaProduct φ G H) := by
   obtain ⟨f, hf⟩ := hG
-  refine isOpposable_of_isOpposition_fst hf _ ?_ ?_
+  let e := f.toEquiv.prodCongr (Equiv.refl W)
+  refine ⟨⟨e, ?_⟩, fun x => ⟨Prod.ext (hf x.1).1 rfl, ?_, ?_⟩⟩
   · intro x y
-    simp [formulaProduct, Prod.ext_iff, f.map_adj_iff, f.injective.eq_iff]
-  · intro x
-    obtain ⟨_, hne, hnonadj⟩ := hf x.1
+    simp [formulaProduct, e, Prod.ext_iff, f.map_adj_iff, f.injective.eq_iff]
+  · exact fun h => (hf x.1).2.1 (congrArg Prod.fst h)
+  · obtain ⟨_, hne, hnonadj⟩ := hf x.1
     have hforward := hφ x.1 (f x.1) x.2 hne.symm hnonadj
     have hreverse := hφ (f x.1) x.1 x.2 hne (mt G.adj_symm hnonadj)
-    rw [formulaProduct, SimpleGraph.fromRel_adj, hforward, hreverse]
-    simp
+    change ¬ (formulaProduct φ G H).Adj x (e x)
+    intro hx
+    rw [formulaProduct, SimpleGraph.fromRel_adj] at hx
+    -- `fromRel` allows the formula to hold in either orientation.
+    rcases hx.2 with h | h
+    · exact Bool.noConfusion (hforward.symm.trans h)
+    · exact Bool.noConfusion (hreverse.symm.trans h)
 
 /-- **Standard products with an opposable first factor.** If $G$ is an opposable graph, then for
 every graph $H$ the Cartesian product $G \mathbin{\square} H$, the strong product $G \boxtimes H$,
@@ -282,16 +253,21 @@ theorem isOpposable_products [DecidableEq V] [DecidableEq W]
       IsOpposable (formulaProduct (fun eG eH _ _ => eG || eH) G H) ∧
       IsOpposable (formulaProduct (fun eG eH qG _ => qG || (eG && !eH)) G H) := by
   obtain ⟨f, hf⟩ := hG
+  let e := f.toEquiv.prodCongr (Equiv.refl W)
+  have lift (P : SimpleGraph (V × W)) (hmap : ∀ x y, P.Adj (e x) (e y) ↔ P.Adj x y)
+      (hfar : ∀ x, ¬ P.Adj x (e x)) : IsOpposable P :=
+    ⟨⟨e, hmap _ _⟩, fun x => ⟨Prod.ext (hf x.1).1 rfl,
+      fun h => (hf x.1).2.1 (congrArg Prod.fst h), hfar x⟩⟩
   have formula (φ : Bool → Bool → Bool → Bool → Bool) (hφ : φ false false false true = false) :
       IsOpposable (formulaProduct φ G H) := by
     apply isOpposable_formulaProduct φ G H _ ⟨f, hf⟩
     intro g₁ g₂ h hne hnonadj
     simp [hne, hnonadj, hφ]
-  refine ⟨isOpposable_of_isOpposition_fst hf _ ?_ ?_,
-    formula _ rfl, formula _ rfl, formula _ rfl, formula _ rfl, formula _ rfl⟩
+  refine ⟨lift _ ?_ ?_, formula _ rfl, formula _ rfl, formula _ rfl, formula _ rfl, formula _ rfl⟩
   · intro x y
-    simp [SimpleGraph.boxProd_adj, f.map_adj_iff, f.injective.eq_iff]
-  · exact fun x h => (hf x.1).2.2 (SimpleGraph.boxProd_adj_left.mp h)
+    simp [SimpleGraph.boxProd_adj, e, f.map_adj_iff, f.injective.eq_iff]
+  · intro x
+    exact fun h => (hf x.1).2.2 (SimpleGraph.boxProd_adj_left.mp h)
 
 /-- **Strong products with a graph that has a universal vertex.** Let $G$ and $H$ be graphs. If
 $G$ is almost opposable and $H$ has a universal vertex, that is, a vertex adjacent to every other

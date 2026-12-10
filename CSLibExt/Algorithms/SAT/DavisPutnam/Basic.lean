@@ -83,30 +83,32 @@ theorem mem_eliminate {x : Nat} {φ : CNF} {E : CNFClause} :
         ∃ D ∈ φ, ((x, false) ∈ D ∧ (x, true) ∉ D) ∧ CNFClause.resolvent x C D = E := by
   simp [eliminate, posClauses, negClauses, and_assoc]
 
-/-- If a clause $E$ contains neither $x$ nor $\neg x$, then no literal of $E$ has variable $x$. -/
-private theorem fst_ne_of_not_mem {x : Nat} {E : CNFClause} (ht : (x, true) ∉ E)
-    (hf : (x, false) ∉ E) {l : Nat × Bool} (hl : l ∈ E) : l.1 ≠ x := by
-  obtain ⟨y, c⟩ := l
-  rintro rfl
-  cases c
-  · exact hf hl
-  · exact ht hl
-
 /-- **Resolvents do not mention the resolved variable.** Let $x$ be a variable and let $C$ and $D$
 be clauses such that $C$ does not contain $\neg x$ and $D$ does not contain $x$. Then no literal
 of the resolvent of $C$ and $D$ on $x$ has variable $x$.
 
 In particular, the resolvents added when eliminating $x$ do not mention $x$. -/
 theorem fst_ne_of_mem_resolvent {x : Nat} {C D : CNFClause} (hC : (x, false) ∉ C)
-    (hD : (x, true) ∉ D) {l : Nat × Bool} (hl : l ∈ CNFClause.resolvent x C D) : l.1 ≠ x :=
-  fst_ne_of_not_mem (by simp [CNFClause.mem_resolvent, hD]) (by simp [CNFClause.mem_resolvent, hC])
-    hl
+    (hD : (x, true) ∉ D) {l : Nat × Bool} (hl : l ∈ CNFClause.resolvent x C D) : l.1 ≠ x := by
+  obtain ⟨y, b⟩ := l
+  rintro rfl
+  rcases CNFClause.mem_resolvent.mp hl with ⟨hlC, hne⟩ | ⟨hlD, hne⟩
+  · cases b
+    · exact hC hlC
+    · exact hne rfl
+  · cases b
+    · exact hne rfl
+    · exact hD hlD
 
 theorem vars_eliminate_subset (x : Nat) (φ : CNF) : (eliminate x φ).vars ⊆ φ.vars.erase x := by
   intro y hy
   obtain ⟨E, hE, b, hyE⟩ := mem_vars.mp hy
   rcases mem_eliminate.mp hE with ⟨hEφ, hxt, hxf⟩ | ⟨C, hCφ, ⟨-, hCf⟩, D, hDφ, ⟨-, hDt⟩, rfl⟩
-  · exact Finset.mem_erase.mpr ⟨fst_ne_of_not_mem hxt hxf hyE, mem_vars.mpr ⟨E, hEφ, b, hyE⟩⟩
+  · refine Finset.mem_erase.mpr ⟨fun hyx ↦ ?_, mem_vars.mpr ⟨E, hEφ, b, hyE⟩⟩
+    subst hyx
+    cases b
+    · exact hxf hyE
+    · exact hxt hyE
   · refine Finset.mem_erase.mpr ⟨fst_ne_of_mem_resolvent hCf hDt hyE, ?_⟩
     rcases CNFClause.mem_resolvent.mp hyE with ⟨hlC, -⟩ | ⟨hlD, -⟩
     · exact mem_vars.mpr ⟨C, hCφ, b, hlC⟩
@@ -125,17 +127,13 @@ theorem satisfies_eliminate {x : Nat} {φ : CNF} {σ : Nat → Bool} (h : φ.Sat
   · exact h E hEφ
   · exact CNFClause.satisfies_resolvent (h C hCφ) (h D hDφ)
 
-/-- A literal satisfied by `σ` whose variable is not `x` stays satisfied when `x` changes. -/
-private theorem literal_satisfies_update {x : Nat} {l : Nat × Bool} {σ : Nat → Bool} (b : Bool)
-    (hl : l.1 ≠ x) (h : CNFLiteral.Satisfies σ l) :
-    CNFLiteral.Satisfies (Function.update σ x b) l := by
-  simpa [CNFLiteral.satisfies_def, Function.update_of_ne hl] using h
-
 /-- A clause satisfied by `σ` and not mentioning `x` stays satisfied when `x` changes. -/
 private theorem clause_satisfies_update {x : Nat} {C : CNFClause} {σ : Nat → Bool} (b : Bool)
     (hx : ∀ l ∈ C, l.1 ≠ x) (h : C.Satisfies σ) : C.Satisfies (Function.update σ x b) := by
   obtain ⟨l, hl, hls⟩ := h
-  exact ⟨l, hl, literal_satisfies_update b (hx l hl) hls⟩
+  refine ⟨l, hl, ?_⟩
+  simp only [CNFLiteral.satisfies_def, Function.update_of_ne (hx l hl)] at hls ⊢
+  exact hls
 
 /-- **Completeness of a Davis-Putnam step.** Let $x$ be a variable, $\varphi$ a CNF formula and
 $\sigma$ an assignment that satisfies the formula obtained from $\varphi$ by eliminating $x$. Then
@@ -149,8 +147,14 @@ theorem exists_satisfies_update_of_satisfies_eliminate {x : Nat} {φ : CNF} {σ 
   have hkeep : ∀ E ∈ φ, (x, true) ∉ E → (x, false) ∉ E → ∀ b,
       E.Satisfies (Function.update σ x b) := by
     intro E hE ht hf b
-    exact clause_satisfies_update b (fun l hl ↦ fst_ne_of_not_mem ht hf hl)
-      (h E (mem_eliminate.mpr (Or.inl ⟨hE, ht, hf⟩)))
+    refine clause_satisfies_update b (fun l hl hlx ↦ ?_) (h E (mem_eliminate.mpr
+      (Or.inl ⟨hE, ht, hf⟩)))
+    obtain ⟨y, c⟩ := l
+    simp only at hlx
+    subst hlx
+    cases c
+    · exact hf hl
+    · exact ht hl
   have htaut : ∀ E : CNFClause, (x, true) ∈ E → (x, false) ∈ E → ∀ τ : Nat → Bool,
       E.Satisfies τ := by
     intro E ht hf τ
@@ -163,11 +167,16 @@ theorem exists_satisfies_update_of_satisfies_eliminate {x : Nat} {φ : CNF} {σ 
     by_cases ht : (x, true) ∈ E <;> by_cases hf : (x, false) ∈ E
     · exact htaut E ht hf _
     · obtain ⟨l, hl, hls⟩ := hall E hE ht hf
-      obtain ⟨hlE, -⟩ := List.mem_filter.mp hl
-      -- `rest E` contains neither `x` (filtered out) nor `¬x` (absent from `E`)
-      have hlx : l.1 ≠ x :=
-        fst_ne_of_not_mem (by simp) (fun h ↦ hf (List.mem_filter.mp h).1) hl
-      exact ⟨l, hlE, literal_satisfies_update false hlx hls⟩
+      obtain ⟨hlE, hlne⟩ := List.mem_filter.mp hl
+      have hlx : l.1 ≠ x := by
+        obtain ⟨y, c⟩ := l
+        rintro rfl
+        cases c
+        · exact hf hlE
+        · simp at hlne
+      refine ⟨l, hlE, ?_⟩
+      simp only [CNFLiteral.satisfies_def, Function.update_of_ne hlx] at hls ⊢
+      exact hls
     · exact ⟨(x, false), hf, by simp⟩
     · exact hkeep E hE ht hf false
   · -- some positive clause fails without `x`: every negative clause holds without `x`
@@ -181,7 +190,10 @@ theorem exists_satisfies_update_of_satisfies_eliminate {x : Nat} {φ : CNF} {σ 
       obtain ⟨l, hl, hls⟩ := hres
       rcases CNFClause.mem_resolvent.mp hl with ⟨hlC, hne⟩ | ⟨hlE, hne⟩
       · exact absurd ⟨l, List.mem_filter.mpr ⟨hlC, by simpa using hne⟩, hls⟩ hCrest
-      · exact ⟨l, hlE, literal_satisfies_update true (fst_ne_of_mem_resolvent hCf ht hl) hls⟩
+      · refine ⟨l, hlE, ?_⟩
+        have hlx : l.1 ≠ x := fst_ne_of_mem_resolvent hCf ht hl
+        simp only [CNFLiteral.satisfies_def, Function.update_of_ne hlx] at hls ⊢
+        exact hls
     · exact hkeep E hE ht hf true
 
 /-- **Davis-Putnam elimination preserves satisfiability.** For every variable $x$ and every CNF

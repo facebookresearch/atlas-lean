@@ -12,7 +12,6 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Probability.StrongLaw
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.Analysis.Matrix.MeasurableSpace
-public import MathlibExt.LinearAlgebra.Matrix.Centering
 public import MathlibExt.Probability.Statistics.WithinEstimator
 
 import Mathlib.Topology.Instances.Matrix
@@ -62,9 +61,9 @@ open MathlibExt.Probability.Statistics.WithinEstimator (withinVec withinMat grou
   lsdv_slope_eq_within_estimator)
 
 /-- Time-demeaning matrix `Q = 1 - T⁻¹ • J`. -/
-noncomputable abbrev centering (τ : Type*) [Fintype τ] [DecidableEq τ] :
+noncomputable def centering (τ : Type*) [Fintype τ] [DecidableEq τ] :
     Matrix τ τ ℝ :=
-  Matrix.centering τ
+  1 - (Fintype.card τ : ℝ)⁻¹ • Matrix.of fun _ _ => 1
 
 /-- Centering eliminates individual (constant) effects. -/
 theorem centering_mulVec_const {τ : Type*} [Fintype τ] [DecidableEq τ]
@@ -76,7 +75,7 @@ theorem centering_mulVec_const {τ : Type*} [Fintype τ] [DecidableEq τ]
     funext i
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, one_mul,
       Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  unfold centering Matrix.centering
+  unfold centering
   rw [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, hJ]
   have hsmul : (Fintype.card τ : ℝ)⁻¹ •
       (fun _ : τ => (Fintype.card τ : ℝ) * a) = (fun _ : τ => a) := by
@@ -96,8 +95,8 @@ theorem centering_mulVec_eq_withinVec {τ : Type*} [Fintype τ] [DecidableEq τ]
   funext t
   have hJ : ((Matrix.of fun _ _ => (1 : ℝ) : Matrix τ τ ℝ) *ᵥ v) t = ∑ s, v s := by
     simp [Matrix.mulVec, dotProduct]
-  rw [centering, Matrix.centering, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
-    Pi.sub_apply, Pi.smul_apply, hJ, smul_eq_mul]
+  rw [centering, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, Pi.sub_apply,
+    Pi.smul_apply, hJ, smul_eq_mul]
   simp only [withinVec, groupMean_unit]
   ring
 
@@ -108,15 +107,15 @@ theorem centering_mul_eq_withinMat {τ k : Type*} [Fintype τ] [DecidableEq τ]
   have h := congrFun (centering_mulVec_eq_withinVec (fun s => X s j)) t
   simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, withinVec, withinMat, mul_comm] using h
 
-/-- Within Gram matrix: sum over the first `N` clusters of `Ẍᵀ Ẍ`, where `Ẍ` is the cluster's
-regressor matrix demeaned over its periods. -/
+/-- Within Gram matrix: sum over clusters of `Ẍᵀ Ẍ`, where `Ẍ` is the cluster's regressor
+matrix demeaned over its periods by `withinMat` with one group. -/
 noncomputable def withinGram {τ k Ω : Type*} [Fintype τ] [DecidableEq τ]
     (X : ℕ → Ω → Matrix τ k ℝ) (N : ℕ) (ω : Ω) : Matrix k k ℝ :=
   ∑ i ∈ Finset.range N,
     (withinMat (fun _ : τ => ()) (X i ω))ᵀ * withinMat (fun _ : τ => ()) (X i ω)
 
-/-- Within score vector: sum over the first `N` clusters of `Ẍᵀ v̈`, with `Ẍ` and `v̈` demeaned
-over the cluster's periods. -/
+/-- Within score vector: sum over clusters of `Ẍᵀ v̈`, with `Ẍ` and `v̈` demeaned over the
+cluster's periods by `withinMat` and `withinVec` with one group. -/
 noncomputable def withinScore {τ k Ω : Type*} [Fintype τ] [DecidableEq τ]
     (X : ℕ → Ω → Matrix τ k ℝ) (v : ℕ → Ω → τ → ℝ) (N : ℕ)
     (ω : Ω) : k → ℝ :=
@@ -360,9 +359,7 @@ private theorem measurable_gram_entry {τ k : Type*} [Fintype τ]
     · apply Finset.measurable_sum
       intro s _
       exact measurable_const.mul (hP1 s l)
-  have hSym : ∀ a b : τ, centering τ a b = centering τ b a := fun a b => by
-    simpa [centering] using congrFun (congrFun (Matrix.transpose_centering τ) b) a
-  simpa [Matrix.mul_apply, Matrix.transpose_apply, hSym] using hSum
+  simpa [Matrix.mul_apply, Matrix.transpose_apply] using hSum
 
 /-- Score entry map is measurable in the joint cluster variable. -/
 private theorem measurable_score_entry {τ k : Type*} [Fintype τ]

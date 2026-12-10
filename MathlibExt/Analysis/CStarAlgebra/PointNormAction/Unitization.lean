@@ -56,8 +56,8 @@ noncomputable def unitizationAction (α : PointNormCStarAction G A) :
       actionAut g x =
         Unitization.inl x.fst + Unitization.inr (α g x.snd) := by
     change Unitization.starMap (α.aut g).toNonUnitalStarAlgHom x = _
-    rw [Unitization.starMap_apply, Unitization.algebraMap_eq_inl]
-    rfl
+    induction x using Unitization.ind with
+    | inl_add_inr z a => simp [Unitization.algebraMap_eq_inl]
   exact
     { toMonoidHom :=
       { toFun := actionAut
@@ -95,8 +95,14 @@ theorem unitizationAction_apply
     α.unitizationAction g x =
       Unitization.inl x.fst + Unitization.inr (α g x.snd) := by
   change Unitization.starMap (α.aut g).toNonUnitalStarAlgHom x = _
-  rw [Unitization.starMap_apply, Unitization.algebraMap_eq_inl]
-  rfl
+  induction x using Unitization.ind with
+  | inl_add_inr z a =>
+      simp only [Unitization.fst_add, Unitization.fst_inl,
+        Unitization.fst_inr, add_zero, Unitization.snd_add,
+        Unitization.snd_inl, Unitization.snd_inr, zero_add]
+      rw [map_add, Unitization.starMap_inl, Unitization.starMap_inr,
+        Unitization.algebraMap_eq_inl]
+      rfl
 
 @[simp]
 theorem unitizationAction_inl
@@ -177,8 +183,23 @@ def unitizationMap (φ : PointNormCStarAction.Hom α β) :
       (α.unitizationAction g x) =
         β.unitizationAction g
           (Unitization.starMap φ.toNonUnitalStarAlgHom x)
-    simpa [Unitization.starMap_apply, Unitization.algebraMap_eq_inl,
-      unitizationAction_apply] using φ.equivariant' g x.snd
+    induction x using Unitization.ind with
+    | inl_add_inr z a =>
+        calc
+          Unitization.starMap φ.toNonUnitalStarAlgHom
+              (α.unitizationAction g
+                (Unitization.inl z + Unitization.inr a)) =
+              Unitization.inl z + Unitization.inr
+                (φ.toNonUnitalStarAlgHom (α g a)) := by
+            simp [unitizationAction_apply, Unitization.algebraMap_eq_inl]
+          _ = Unitization.inl z + Unitization.inr
+              (β g (φ.toNonUnitalStarAlgHom a)) :=
+            congrArg (fun b : B => Unitization.inl z + Unitization.inr b)
+              (φ.equivariant' g a)
+          _ = β.unitizationAction g
+              (Unitization.starMap φ.toNonUnitalStarAlgHom
+                (Unitization.inl z + Unitization.inr a)) := by
+            simp [unitizationAction_apply, Unitization.algebraMap_eq_inl]
 
 @[simp]
 theorem unitizationMap_apply
@@ -186,8 +207,14 @@ theorem unitizationMap_apply
     φ.unitizationMap x =
       Unitization.inl x.fst + Unitization.inr (φ x.snd) := by
   change Unitization.starMap φ.toNonUnitalStarAlgHom x = _
-  rw [Unitization.starMap_apply, Unitization.algebraMap_eq_inl]
-  rfl
+  induction x using Unitization.ind with
+  | inl_add_inr z a =>
+      simp only [Unitization.fst_add, Unitization.fst_inl,
+        Unitization.fst_inr, add_zero, Unitization.snd_add,
+        Unitization.snd_inl, Unitization.snd_inr, zero_add]
+      rw [map_add, Unitization.starMap_inl, Unitization.starMap_inr,
+        Unitization.algebraMap_eq_inl]
+      rfl
 
 @[simp]
 theorem unitizationMap_id (α : PointNormCStarAction G A) :

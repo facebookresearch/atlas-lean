@@ -11,7 +11,6 @@ module
 
 public import MathlibExt.LinearAlgebra.ExteriorAlgebra.Coalgebra
 public import MathlibExt.LinearAlgebra.ExteriorPower.Projection
-public import MathlibExt.LinearAlgebra.ExteriorPowerSemilinear
 
 /-!
 # Total-degree homogeneity of the exterior coproduct
@@ -65,6 +64,11 @@ private theorem ι_mul_mem_degree (x : M) (n : ℕ) (a : E) (ha : a ∈ ⋀[R]^n
   rw [pow_succ']
   exact Submodule.mul_mem_mul (LinearMap.mem_range_self _ x) ha
 
+private theorem one_mem_degree_zero : (1 : E) ∈ ⋀[R]^0 M := by
+  change (1 : E) ∈ (LinearMap.range (ι R : M →ₗ[R] E)) ^ 0
+  rw [pow_zero]
+  exact Submodule.mem_one.mpr ⟨(1 : R), by simp only [map_one]⟩
+
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
 exterior coproduct. For `n : ℕ`, `coproductDegree R M n` is the submodule spanned by `a⊗b`
@@ -109,8 +113,7 @@ theorem coproduct_ιMulti_mem_degree (n : ℕ) (v : Fin n → M) :
   | zero =>
       rw [ιMulti_zero_apply, coproduct_one]
       exact tmul_mem_coproductDegree R M 0 0 0 rfl 1 1
-        (ExteriorAlgebra.one_mem_exteriorPower (R := R) (M := M))
-        (ExteriorAlgebra.one_mem_exteriorPower (R := R) (M := M))
+        (one_mem_degree_zero R M) (one_mem_degree_zero R M)
   | succ n ih =>
       rw [ιMulti_succ_apply, coproduct_ι_mul]
       exact signedInsertion_mem_coproductDegree R M (v 0) n _ (ih (Matrix.vecTail v))
@@ -153,6 +156,10 @@ theorem projection_tensor_eq_zero_of_mem_degree (n p q : ℕ) (hpq : p + q ≠ n
   | add t s ht hs iht ihs => rw [map_add, iht, ihs, zero_add]
   | smul r t ht ih => rw [map_smul, ih, smul_zero]
 
+private theorem subtype_projection_of_mem (n : ℕ) (a : E) (ha : a ∈ ⋀[R]^n M) :
+    (π n a : E) = a :=
+  congrArg Subtype.val (exteriorPower.projection_subtype_apply R M n ⟨a, ha⟩)
+
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
 exterior coproduct. Write `E_r = Λ^r_R M`, `π_r : E → E_r` for degree projection, and `j_r :
@@ -186,14 +193,8 @@ theorem degreeTensorReconstruction_of_mem (n : ℕ) (t : E ⊗[R] E)
       rw [Finset.sum_eq_single r]
       · simp only [LinearMap.comp_apply, TensorProduct.map_tmul, Submodule.subtype_apply]
         change (π i a : E) ⊗ₜ[R] (π (n - i) b : E) = a ⊗ₜ[R] b
-        rw [hni]
-        have hpa : (π i a : E) = a := by
-          change (DirectSum.decompose (fun k : ℕ => ⋀[R]^k M) a i : E) = a
-          exact DirectSum.decompose_of_mem_same (fun k : ℕ => ⋀[R]^k M) ha
-        have hpb : (π j b : E) = b := by
-          change (DirectSum.decompose (fun k : ℕ => ⋀[R]^k M) b j : E) = b
-          exact DirectSum.decompose_of_mem_same (fun k : ℕ => ⋀[R]^k M) hb
-        rw [hpa, hpb]
+        rw [hni, subtype_projection_of_mem R M i a ha,
+          subtype_projection_of_mem R M j b hb]
       · intro p hp hpr
         simp only [LinearMap.comp_apply, TensorProduct.map_tmul]
         simp only [hother p hpr, map_zero, TensorProduct.zero_tmul]

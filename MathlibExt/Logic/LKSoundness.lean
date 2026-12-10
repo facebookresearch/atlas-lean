@@ -101,19 +101,6 @@ inductive Deriv : List PForm → List PForm → Prop
       (h₁ : Deriv Γ (a :: Δ)) (h₂ : Deriv (a :: Γ) Δ) :
       Deriv Γ Δ
 
-/-- If `a` evaluates to `true` under `v` and the sequent `a :: Γ ⊢ Δ` is true under `v`, then so
-is `Γ ⊢ Δ`. -/
-private theorem Valid.of_cons_left {v : ℕ → Bool} {Γ Δ : List PForm} {a : PForm}
-    (h : Valid v (a :: Γ) Δ) (ha : a.eval v = true) : Valid v Γ Δ :=
-  fun hΓ => h (List.forall_mem_cons.mpr ⟨ha, hΓ⟩)
-
-/-- If `a` evaluates to `false` under `v` and the sequent `Γ ⊢ a :: Δ` is true under `v`, then so
-is `Γ ⊢ Δ`. -/
-private theorem Valid.of_cons_right {v : ℕ → Bool} {Γ Δ : List PForm} {a : PForm}
-    (h : Valid v Γ (a :: Δ)) (ha : a.eval v = false) : Valid v Γ Δ := by
-  intro hΓ
-  simpa [List.mem_cons, ha] using (h hΓ)
-
 /-- Soundness: every derivable sequent is true under every valuation. -/
 theorem Deriv.sound {Γ Δ : List PForm} (h : Deriv Γ Δ)
     (v : ℕ → Bool) : Valid v Γ Δ := by
@@ -130,7 +117,12 @@ theorem Deriv.sound {Γ Δ : List PForm} (h : Deriv Γ Δ)
       cases ha : a.eval v
       · exact ⟨PForm.impl a b, List.mem_cons.mpr (Or.inl rfl),
           by simp [PForm.eval, ha]⟩
-      · obtain ⟨c, hc_mem, hc_true⟩ := ih.of_cons_left ha hAll
+      · have hAll' : ∀ x ∈ a :: Γ, x.eval v = true := by
+          intro x hx
+          rcases List.mem_cons.mp hx with rfl | hx
+          · exact ha
+          · exact hAll x hx
+        obtain ⟨c, hc_mem, hc_true⟩ := ih hAll'
         rcases List.mem_cons.mp hc_mem with hcb | hc_mem
         · have hb : b.eval v = true := hcb ▸ hc_true
           exact ⟨PForm.impl a b, List.mem_cons.mpr (Or.inl rfl),
@@ -140,11 +132,23 @@ theorem Deriv.sound {Γ Δ : List PForm} (h : Deriv Γ Δ)
       clear Γ Δ
       rename_i Γ Δ a b
       intro hAll
-      obtain ⟨himpl, hΓ⟩ := List.forall_mem_cons.mp hAll
+      have himpl := hAll _ (List.mem_cons.mpr (Or.inl rfl))
+      have hΓ : ∀ x ∈ Γ, x.eval v = true := by
+        intro x hx
+        exact hAll x (List.mem_cons.mpr (Or.inr hx))
       cases ha : a.eval v
-      · exact ih₁.of_cons_right ha hΓ
+      · obtain ⟨c, hc_mem, hc_true⟩ := ih₁ hΓ
+        rcases List.mem_cons.mp hc_mem with rfl | hc_mem
+        · rw [ha] at hc_true
+          cases hc_true
+        · exact ⟨c, hc_mem, hc_true⟩
       · have hb : b.eval v = true := by simpa [PForm.eval, ha] using himpl
-        exact ih₂.of_cons_left hb hΓ
+        have hAll' : ∀ x ∈ b :: Γ, x.eval v = true := by
+          intro x hx
+          rcases List.mem_cons.mp hx with rfl | hx
+          · exact hb
+          · exact hΓ x hx
+        exact ih₂ hAll'
   | conjR _h₁ _h₂ ih₁ ih₂ =>
       clear Γ Δ
       rename_i Γ Δ a b
@@ -163,11 +167,21 @@ theorem Deriv.sound {Γ Δ : List PForm} (h : Deriv Γ Δ)
       clear Γ Δ
       rename_i Γ Δ a b
       intro hAll
-      obtain ⟨hconj, hΓ⟩ := List.forall_mem_cons.mp hAll
+      have hconj := hAll _ (List.mem_cons.mpr (Or.inl rfl))
+      have hΓ : ∀ x ∈ Γ, x.eval v = true := by
+        intro x hx
+        exact hAll x (List.mem_cons.mpr (Or.inr hx))
       have hab : a.eval v = true ∧ b.eval v = true := by
         simpa [PForm.eval] using hconj
       obtain ⟨ha, hb⟩ := hab
-      exact (ih.of_cons_left ha).of_cons_left hb hΓ
+      have hAll' : ∀ x ∈ a :: b :: Γ, x.eval v = true := by
+        intro x hx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · exact ha
+        · rcases List.mem_cons.mp hx with rfl | hx
+          · exact hb
+          · exact hΓ x hx
+      exact ih hAll'
   | disjR _h ih =>
       clear Γ Δ
       rename_i Γ Δ a b
@@ -186,12 +200,25 @@ theorem Deriv.sound {Γ Δ : List PForm} (h : Deriv Γ Δ)
       clear Γ Δ
       rename_i Γ Δ a b
       intro hAll
-      obtain ⟨hdisj, hΓ⟩ := List.forall_mem_cons.mp hAll
+      have hdisj := hAll _ (List.mem_cons.mpr (Or.inl rfl))
+      have hΓ : ∀ x ∈ Γ, x.eval v = true := by
+        intro x hx
+        exact hAll x (List.mem_cons.mpr (Or.inr hx))
       have hab : a.eval v = true ∨ b.eval v = true := by
         simpa [PForm.eval] using hdisj
       rcases hab with ha | hb
-      · exact ih₁.of_cons_left ha hΓ
-      · exact ih₂.of_cons_left hb hΓ
+      · have hAll' : ∀ x ∈ a :: Γ, x.eval v = true := by
+          intro x hx
+          rcases List.mem_cons.mp hx with rfl | hx
+          · exact ha
+          · exact hΓ x hx
+        exact ih₁ hAll'
+      · have hAll' : ∀ x ∈ b :: Γ, x.eval v = true := by
+          intro x hx
+          rcases List.mem_cons.mp hx with rfl | hx
+          · exact hb
+          · exact hΓ x hx
+        exact ih₂ hAll'
   | negR _h ih =>
       clear Γ Δ
       rename_i Γ Δ a
@@ -199,15 +226,27 @@ theorem Deriv.sound {Γ Δ : List PForm} (h : Deriv Γ Δ)
       cases ha : a.eval v
       · exact ⟨PForm.neg a, List.mem_cons.mpr (Or.inl rfl),
           by simp [PForm.eval, ha]⟩
-      · obtain ⟨c, hc_mem, hc_true⟩ := ih.of_cons_left ha hAll
+      · have hAll' : ∀ x ∈ a :: Γ, x.eval v = true := by
+          intro x hx
+          rcases List.mem_cons.mp hx with rfl | hx
+          · exact ha
+          · exact hAll x hx
+        obtain ⟨c, hc_mem, hc_true⟩ := ih hAll'
         exact ⟨c, List.mem_cons.mpr (Or.inr hc_mem), hc_true⟩
   | negL _h ih =>
       clear Γ Δ
       rename_i Γ Δ a
       intro hAll
-      obtain ⟨hneg, hΓ⟩ := List.forall_mem_cons.mp hAll
+      have hneg := hAll _ (List.mem_cons.mpr (Or.inl rfl))
+      have hΓ : ∀ x ∈ Γ, x.eval v = true := by
+        intro x hx
+        exact hAll x (List.mem_cons.mpr (Or.inr hx))
       have ha : a.eval v = false := by simpa [PForm.eval] using hneg
-      exact ih.of_cons_right ha hΓ
+      obtain ⟨c, hc_mem, hc_true⟩ := ih hΓ
+      rcases List.mem_cons.mp hc_mem with rfl | hc_mem
+      · rw [ha] at hc_true
+        cases hc_true
+      · exact ⟨c, hc_mem, hc_true⟩
   | weakR _h ih =>
       clear Γ Δ
       rename_i Γ Δ a
@@ -218,7 +257,7 @@ theorem Deriv.sound {Γ Δ : List PForm} (h : Deriv Γ Δ)
       clear Γ Δ
       rename_i Γ Δ a
       intro hAll
-      exact ih (List.forall_mem_cons.mp hAll).2
+      exact ih (fun x hx => hAll x (List.mem_cons.mpr (Or.inr hx)))
   | contrR _h ih =>
       clear Γ Δ
       rename_i Γ Δ a
@@ -231,7 +270,11 @@ theorem Deriv.sound {Γ Δ : List PForm} (h : Deriv Γ Δ)
       clear Γ Δ
       rename_i Γ Δ a
       intro hAll
-      exact ih.of_cons_left (List.forall_mem_cons.mp hAll).1 hAll
+      apply ih
+      intro x hx
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact hAll _ (List.mem_cons.mpr (Or.inl rfl))
+      · exact hAll x hx
   | exchR _h hp ih =>
       intro hAll
       obtain ⟨c, hc_mem, hc_true⟩ := ih hAll
@@ -244,7 +287,16 @@ theorem Deriv.sound {Γ Δ : List PForm} (h : Deriv Γ Δ)
       rename_i Γ Δ a
       intro hAll
       cases ha : a.eval v
-      · exact ih₁.of_cons_right ha hAll
-      · exact ih₂.of_cons_left ha hAll
+      · obtain ⟨c, hc_mem, hc_true⟩ := ih₁ hAll
+        rcases List.mem_cons.mp hc_mem with rfl | hc_mem
+        · rw [ha] at hc_true
+          cases hc_true
+        · exact ⟨c, hc_mem, hc_true⟩
+      · have hAll' : ∀ x ∈ a :: Γ, x.eval v = true := by
+          intro x hx
+          rcases List.mem_cons.mp hx with rfl | hx
+          · exact ha
+          · exact hAll x hx
+        exact ih₂ hAll'
 
 end MathlibExt.Logic.LKSoundness

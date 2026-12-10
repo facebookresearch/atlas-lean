@@ -1,3 +1,0 @@
-# Star
-
-Its unique object.

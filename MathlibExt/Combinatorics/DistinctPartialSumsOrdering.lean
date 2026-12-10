@@ -75,7 +75,11 @@ private theorem prefixSumsSeparated_nil_right {lp : List ℤ} (hp : ∀ x ∈ lp
   intro u hu v hv huv
   rw [prefix_nil] at hv
   subst hv
-  exact Or.inl ⟨prefix_eq_of_sum_eq hp hu nil_prefix (by simpa using huv), rfl⟩
+  refine Or.inl ⟨?_, rfl⟩
+  by_contra hne
+  have := List.sum_pos u (fun x hx => hp x (hu.subset hx)) hne
+  simp only [sum_nil] at huv
+  omega
 
 /-- In a nonempty list of distinct integers, some element can be removed so that the sum of the
 remaining elements avoids a given nonzero value. -/

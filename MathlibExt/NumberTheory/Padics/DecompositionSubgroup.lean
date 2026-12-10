@@ -22,7 +22,7 @@ decompositionSubgroup.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright 2026 Anthropic, PBC
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -392,7 +392,7 @@ theorem ValuationSubring.decompositionSubgroup_padicPlace_le_closure_range_local
   refine exists_mem_range_localGaloisToGlobal_apply_eq p σ a ?_
   refine aeval_minpoly_map_eq_zero_of_isometry (padicEmbedding p) σ
     (fun x => ?_) a
-  rw [← coe_nnNorm, ← coe_nnNorm,
+  rw [← coe_nnnorm, ← coe_nnnorm,
     nnnorm_padicEmbedding_map_eq_of_mem_decompositionSubgroup p hσ x]
 
 end MainProof

@@ -1,3 +1,0 @@
-# Graph
-
-Global binding graphs.

@@ -10,9 +10,7 @@ module
 
 public import Mathlib.Algebra.Group.Prod
 public import Mathlib.Data.Finset.Basic
-public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Logic.Function.Iterate
-import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.List.Basic
 import Mathlib.Logic.Equiv.Fin.Basic
 
@@ -61,36 +59,6 @@ def IsCRSet (A : Set S) : Prop :=
 
 end
 
-/-- **CR-sets tested over finite column types.** A set $A$ in a commutative semigroup $(S,+)$
-is combinatorially rich if and only if for every finite column type $K$ there is a row count $r$
-such that every matrix $M : \{0,\ldots,r-1\} \times K \to S$ has a nonempty set of rows $I$
-and a shift $s \in S$ with $s + \sum_{i \in I} M(i,j) \in A$ for every $j \in K$.
-The shift is required even for $K = \emptyset$; the sum with its shift is a left fold. -/
-public theorem isCRSet_iff_fintype {S : Type*} [AddCommSemigroup S] {A : Set S} :
-    IsCRSet A ↔ ∀ (κ : Type) [Fintype κ], ∃ r : ℕ, ∀ M : Fin r → κ → S,
-      ∃ α : Finset (Fin r), α.Nonempty ∧
-        ∃ s : S, ∀ j, (α.toList.map fun i => M i j).foldl (· + ·) s ∈ A := by
-  classical
-  refine ⟨?_, fun h n => h (Fin n)⟩
-  intro h κ _
-  let e := Fintype.equivFin κ
-  obtain ⟨r, hr⟩ := h (Fintype.card κ)
-  refine ⟨r, fun M => ?_⟩
-  obtain ⟨α, hα, s, hs⟩ := hr fun i j => M i (e.symm j)
-  exact ⟨α, hα, s, fun j => by simpa only [Equiv.symm_apply_apply] using hs (e j)⟩
-
-/-- **Termwise addition of progressions.** In a commutative additive semigroup, the `i`-th
-term of the progression whose parameters are `p + q` is the sum of the respective `i`-th
-terms of the progressions with parameters `p` and `q`. -/
-public theorem add_right_iterate_add {S : Type*} [AddCommSemigroup S]
-    (i : ℕ) (p q : S × S) :
-    (· + (p + q).2)^[i] (p + q).1 = (· + p.2)^[i] p.1 + (· + q.2)^[i] q.1 := by
-  induction i with
-  | zero => rfl
-  | succ i ih =>
-    simp only [Function.iterate_succ_apply', Prod.snd_add] at ih ⊢
-    rw [ih, add_add_add_comm]
-
 /-- **Arithmetic progressions in CR-sets.** If $A$ is a CR-set in a commutative semigroup
 $(S, +)$ and $l$ is a natural number, then the set of pairs $(a, b) \in S \times S$ such that
 $a, a + b, a + 2b, \dots, a + lb$ all lie in $A$ is a CR-set in $S \times S$. Here $a + ib$ is
@@ -110,6 +78,12 @@ public theorem IsCRSet.arithmeticProgressions {S : Type*} [AddCommSemigroup S]
   refine ⟨r, fun M => ?_⟩
   let eval (i : ℕ) (p : S × S) : S := (· + p.2)^[i] p.1
   let shift (b : S) (p : S × S) : S × S := (p.1, b + p.2)
+  have eval_add (i : ℕ) (p q : S × S) : eval i (p + q) = eval i p + eval i q := by
+    induction i with
+    | zero => rfl
+    | succ i ih =>
+      simp only [eval, Function.iterate_succ_apply', Prod.snd_add] at ih ⊢
+      rw [ih, add_add_add_comm]
   let e : Fin n × Fin (l + 1) ≃ Fin (n * (l + 1)) := finProdFinEquiv
   obtain ⟨α, hα, s, hs⟩ := hr fun k c => eval (e.symm c).2 (shift t (M k (e.symm c).1))
   -- Each selected row adds one copy of `t` to the common second-coordinate shift.
@@ -128,8 +102,7 @@ public theorem IsCRSet.arithmeticProgressions {S : Type*} [AddCommSemigroup S]
       exact hc.iterate_right i _
     have hfold := List.foldl_hom₂ rows (fun p b => eval i (shift b p)) step
       (fun b _ => b + t) (fun a k => a + eval i (shift t (M k j))) p₀ t (fun p b k => by
-        rw [← show eval i (shift b p + shift t (M k j)) =
-          eval i (shift b p) + eval i (shift t (M k j)) from add_right_iterate_add i _ _]
+        rw [← eval_add]
         exact congrArg (eval i) (Prod.ext rfl (add_add_add_comm b t p.2 (M k j).2)))
     have hcol := hs (e (j, ⟨i, Nat.lt_succ_of_le hi⟩))
     simp only [Equiv.symm_apply_apply, hrows, List.foldl_map, List.foldl_cons] at hcol

@@ -16,9 +16,9 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 
 /-!
-# Finite-class ghost-sample setup (definitions for the symmetrization lemma)
+# Finite-class ghost-sample setup (frozen definitions for the symmetrization lemma)
 
-Conventions are those of
+Coordinator freeze (L5-15 gate, discharged as this definitions file). Conventions are those of
 `MathlibExt.Probability.Statistics.Learning.FiniteRisk`: hypothesis index `Fin M`, losses
 `f : Fin M → Z → ℝ` with `∀ j, Measurable (f j)` and `∀ j, ∀ᵐ z ∂μ, f j z ∈ Set.Icc 0 1`,
 empirical mean `(n : ℝ)⁻¹ * ∑ i : Fin n, f j (S i)`, population mean `∫ z, f j z ∂μ`, sample law
@@ -98,9 +98,14 @@ theorem lt_supDeviation_iff {Z : Type*} [MeasurableSpace Z] (μ : Measure Z)
     {M n : ℕ} (f : Fin M → Z → ℝ) (S : Fin n → Z) {c : ℝ} (hc : 0 ≤ c) :
     c < supDeviation μ f S ↔
       ∃ j : Fin M, c < |(n : ℝ)⁻¹ * ∑ i : Fin n, f j (S i) - ∫ z, f j z ∂μ| := by
-  rw [← not_le, supDeviation_le_iff μ f S hc]
-  push Not
-  rfl
+  rcases isEmpty_or_nonempty (Fin M) with hM | hM
+  · rw [show supDeviation μ f S = 0 from @Real.iSup_of_isEmpty _ hM _]
+    rw [@IsEmpty.exists_iff _ hM (fun j : Fin M => c < |(n : ℝ)⁻¹ * ∑ i : Fin n, f j
+        (S i) - ∫ z, f j z ∂μ|)]
+    rw [iff_false, not_lt]
+    exact hc
+  · exact @lt_ciSup_iff _ _ _ _ hM (fun j : Fin M => |(n : ℝ)⁻¹ * ∑ i : Fin n, f j
+      (S i) - ∫ z, f j z ∂μ|) (Finite.bddAbove_range _)
 
 /-- The strict uniform-deviation event lies inside the bad set of
 `measure_exists_abs_empirical_sub_integral_ge_le`. -/
@@ -115,13 +120,6 @@ theorem setOf_lt_supDeviation_subset {Z : Type*} [MeasurableSpace Z] (μ : Measu
   obtain ⟨j, hj⟩ := hS
   exact ⟨j, le_of_lt hj⟩
 
-/-- Let `Z` be a measurable space and `n : ℕ`. For a measurable function `g : Z → ℝ`, the
-empirical mean `S ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, g (S i)` is measurable on `Fin n → Z`. -/
-private theorem measurable_empiricalMean {Z : Type*} [MeasurableSpace Z] {n : ℕ} {g : Z → ℝ}
-    (hg : Measurable g) :
-    Measurable fun S : Fin n → Z => (n : ℝ)⁻¹ * ∑ i : Fin n, g (S i) :=
-  (Finset.measurable_sum Finset.univ fun i _ => hg.comp (measurable_pi_apply i)).const_mul _
-
 theorem measurable_supDeviation {Z : Type*} [MeasurableSpace Z] (μ : Measure Z)
     {M n : ℕ} (f : Fin M → Z → ℝ) (hf : ∀ j, Measurable (f j)) :
     Measurable (fun S : Fin n → Z => supDeviation μ f S) := by
@@ -129,7 +127,11 @@ theorem measurable_supDeviation {Z : Type*} [MeasurableSpace Z] (μ : Measure Z)
   apply Measurable.iSup
   intro j
   refine Measurable.comp continuous_abs.measurable ?_
-  exact (measurable_empiricalMean (hf j)).sub_const _
+  refine Measurable.sub_const ?_ _
+  refine Measurable.const_mul ?_ _
+  apply Finset.measurable_sum
+  intro i _
+  exact (hf j).comp (measurable_pi_apply i)
 
 theorem measurableSet_lt_supDeviation {Z : Type*} [MeasurableSpace Z] (μ : Measure Z)
     {M n : ℕ} (f : Fin M → Z → ℝ) (hf : ∀ j, Measurable (f j)) (c : ℝ) :
@@ -167,9 +169,14 @@ theorem lt_ghostSupDeviation_iff {Z : Type*} {M n : ℕ} (f : Fin M → Z → �
     c < ghostSupDeviation f S S' ↔
       ∃ j : Fin M,
         c < |(n : ℝ)⁻¹ * ∑ i : Fin n, f j (S i) - (n : ℝ)⁻¹ * ∑ i : Fin n, f j (S' i)| := by
-  rw [← not_le, ghostSupDeviation_le_iff f S S' hc]
-  push Not
-  rfl
+  rcases isEmpty_or_nonempty (Fin M) with hM | hM
+  · rw [show ghostSupDeviation f S S' = 0 from @Real.iSup_of_isEmpty _ hM _]
+    rw [@IsEmpty.exists_iff _ hM (fun j : Fin M => c < |(n : ℝ)⁻¹ * ∑ i : Fin n, f j (S i) -
+        (n : ℝ)⁻¹ * ∑ i : Fin n, f j (S' i)|)]
+    rw [iff_false, not_lt]
+    exact hc
+  · exact @lt_ciSup_iff _ _ _ _ hM (fun j : Fin M => |(n : ℝ)⁻¹ * ∑ i : Fin n, f j (S i) -
+      (n : ℝ)⁻¹ * ∑ i : Fin n, f j (S' i)|) (Finite.bddAbove_range _)
 
 theorem ghostSupDeviation_comm {Z : Type*} {M n : ℕ} (f : Fin M → Z → ℝ)
     (S S' : Fin n → Z) :
@@ -187,8 +194,15 @@ theorem measurable_ghostSupDeviation {Z : Type*} [MeasurableSpace Z] {M n : ℕ}
   apply Measurable.iSup
   intro j
   refine Measurable.comp continuous_abs.measurable ?_
-  exact ((measurable_empiricalMean (hf j)).comp measurable_fst).sub
-    ((measurable_empiricalMean (hf j)).comp measurable_snd)
+  refine Measurable.sub ?_ ?_
+  · refine Measurable.const_mul ?_ _
+    apply Finset.measurable_sum
+    intro i _
+    exact (hf j).comp ((measurable_pi_apply i).comp measurable_fst)
+  · refine Measurable.const_mul ?_ _
+    apply Finset.measurable_sum
+    intro i _
+    exact (hf j).comp ((measurable_pi_apply i).comp measurable_snd)
 
 theorem measurableSet_lt_ghostSupDeviation {Z : Type*} [MeasurableSpace Z] {M n : ℕ}
     (f : Fin M → Z → ℝ) (hf : ∀ j, Measurable (f j)) (c : ℝ) :
@@ -237,12 +251,15 @@ private theorem variance_empiricalMean_le {Z : Type*} [MeasurableSpace Z] (μ : 
     variance (fun S : Fin n → Z => (n : ℝ)⁻¹ * ∑ i : Fin n, g (S i))
         (Measure.pi fun _ : Fin n => μ) ≤ (4 * (n : ℝ))⁻¹ := by
   have hmem : MemLp g 2 μ := memLp_of_bounded hbd hg.aestronglyMeasurable 2
-  rw [variance_const_mul]
-  have hvar_sum : variance (fun S : Fin n → Z => ∑ i : Fin n, g (S i))
-      (Measure.pi fun _ : Fin n => μ) = ∑ i : Fin n, variance g μ := by
-    have h := variance_sum_pi (μ := fun _ : Fin n => μ) (X := fun _ : Fin n => g)
+  have hfun : (fun S : Fin n → Z => (n : ℝ)⁻¹ * ∑ i : Fin n, g (S i))
+      = fun S => (n : ℝ)⁻¹ * ((∑ i : Fin n, fun ω : Fin n → Z => g (ω i)) S) := by
+    funext S
+    simp [Finset.sum_apply]
+  rw [hfun, variance_const_mul]
+  have hvar_sum : variance (∑ i : Fin n, fun ω : Fin n → Z => g (ω i))
+      (Measure.pi fun _ : Fin n => μ) = ∑ i : Fin n, variance g μ :=
+    variance_sum_pi (μ := fun _ : Fin n => μ) (X := fun _ : Fin n => g)
       (fun _ => hmem)
-    rwa [Finset.sum_fn] at h
   rw [hvar_sum]
   have hV : variance g μ ≤ 1 / 4 := by
     calc variance g μ ≤ ((1 - 0 : ℝ) / 2) ^ 2 :=
@@ -308,7 +325,11 @@ private theorem measure_abs_empiricalMean_sub_integral_gt_half_le {Z : Type*}
         (Measure.pi fun _ : Fin n => μ) :=
       memLp_finsetSum' Finset.univ (fun i _ =>
         hmem.comp_measurePreserving (measurePreserving_eval (fun _ : Fin n => μ) i))
-    rw [Finset.sum_fn] at hsum
+    have hfun : (fun S : Fin n → Z => (n : ℝ)⁻¹ * ∑ i : Fin n, g (S i))
+        = fun S => (n : ℝ)⁻¹ * ((∑ i : Fin n, fun ω : Fin n → Z => g (ω i)) S) := by
+      funext S
+      simp [Finset.sum_apply]
+    rw [hfun]
     exact hsum.const_mul _
   have hmean : (Measure.pi fun _ : Fin n => μ)[fun S : Fin n → Z =>
       (n : ℝ)⁻¹ * ∑ i : Fin n, g (S i)] = ∫ z, g z ∂μ :=
@@ -362,7 +383,8 @@ private theorem inv_two_le_measure_ghost_section {Z : Type*} [MeasurableSpace Z]
   obtain ⟨j, hj⟩ := (lt_supDeviation_iff μ f S hε.le).mp hS
   have hmeas : Measurable fun S' : Fin n → Z =>
       (n : ℝ)⁻¹ * ∑ i : Fin n, f j (S' i) - ∫ z, f j z ∂μ :=
-    (measurable_empiricalMean (hf j)).sub_const _
+    ((Finset.measurable_sum Finset.univ
+      (fun i _ => (hf j).comp (measurable_pi_apply i))).const_mul _).sub_const _
   have hAm : MeasurableSet {S' : Fin n → Z |
       ε / 2 < |(n : ℝ)⁻¹ * ∑ i : Fin n, f j (S' i) - ∫ z, f j z ∂μ|} :=
     measurableSet_lt measurable_const (continuous_abs.measurable.comp hmeas)

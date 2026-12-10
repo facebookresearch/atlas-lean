@@ -1,3 +1,0 @@
-# Prog
-
-The verifier program.

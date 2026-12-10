@@ -23,8 +23,7 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Computation.EllipticCurvePointWanted
 
-/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`AMR-083-0028`), CC BY 4.0. -/
+/-! Source record `AMR-083-0028__8400028`. -/
 
 /-!
 # O24 — Finding a point on an elliptic curve

@@ -16,7 +16,6 @@ N. Ueda and T. Nagao, "NP-completeness results for nonogram via parsimonious red
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -36,9 +35,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- **Nonogram instances.** A nonogram instance is a pair $(R, C)$ of finite lists, the row clues
@@ -87,18 +88,15 @@ noncomputable def nonogramDec :
   | some i => decide (NonogramFeasible i)
   | none => false
 
-/-- **NONOGRAM belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted nonogram_mem_NP :
-    nonogramDec ∈ Cslib.Complexity.NP
+/-- **NONOGRAM is NP-complete.** The NONOGRAM decision problem belongs to NP, and every decision
+problem in NP reduces to NONOGRAM by a polynomial-time many-one reduction.
 
-/-- **SAT reduces to NONOGRAM.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: N. Ueda and T. Nagao, "NP-completeness results for nonogram
-via parsimonious reductions" (1996). -/
-public theorem_wanted satDec_polyManyOneRed_nonogram :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec nonogramDec
+Source: N. Ueda and T. Nagao, "NP-completeness results for
+nonogram via parsimonious reductions" (1996). -/
+public theorem_wanted nonogram_npComplete :
+    nonogramDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L nonogramDec
 
 end MetaMathlibExt.Complexity.NPComplete.Nonogram

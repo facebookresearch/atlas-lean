@@ -20,9 +20,10 @@ Verlag Anton Hain, Meisenheim (1976), 205-216.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.CostParametricLinearProgrammingFixedQDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.CostParametricLinearProgrammingWanted
 
 @[expose] public section
 
@@ -35,14 +36,14 @@ open MetaMathlibExt.Complexity.NPComplete.CostParametricLinearProgramming
 # COST-PARAMETRIC LINEAR PROGRAMMING for fixed q > 0 is NP-complete
 
 For a fixed positive rational `q`: COST-PARAMETRIC LINEAR PROGRAMMING ([MP3],
-`CostParametricLinearProgrammingDefs`) restricted to instances whose bound is `q`.
+`CostParametricLinearProgrammingWanted`) restricted to instances whose bound is `q`.
 INSTANCE: a finite set `X` of pairs `(x, b)`, where `x` is an `m`-tuple of integers and `b` is an
 integer, and a set `J ⊆ {1, 2, …, m}`. QUESTION: is there an `m`-tuple `c` with rational entries
 such that `(c · c)^{1/2} ≤ q` and such that, if `Y` is the set of all `m`-tuples `y` with
 non-negative rational entries satisfying `x · y ≥ b` for all `(x, b) ∈ X`, then the minimum of
 `∑_{j ∈ J} cⱼ yⱼ` over all `y ∈ Y` exceeds `½ max {|cⱼ| : j ∈ J} + ∑_{j ∈ J} min {0, cⱼ}`?
 
-The instance and the question are those of `CostParametricLinearProgrammingDefs`; `q` is a
+The instance and the question are those of `CostParametricLinearProgrammingWanted`; `q` is a
 parameter of the decision problem and of the theorem, and `WellFormed q` requires the encoded
 bound of the instance to equal `q` (as a rational number, whatever numerator and denominator
 encode it).
@@ -51,24 +52,34 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **COST-PARAMETRIC LINEAR PROGRAMMING belongs to NP for every fixed `q > 0`.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted costParametricLinearProgrammingFixedQ_mem_NP (q : ℚ) (hq : 0 < q) :
-    costParametricLinearProgrammingFixedQDec q ∈ Cslib.Complexity.NP
+/-- Well-formedness of an instance for the fixed bound `q`: the [MP3] well-formedness, and the
+instance's bound is `q`. -/
+def WellFormed (q : ℚ) (i : CostParametricLinearProgrammingInstance) : Prop :=
+  CostParametricLinearProgramming.WellFormed i ∧ qVal i = q
 
-/-- **SAT reduces to COST-PARAMETRIC LINEAR PROGRAMMING for every fixed `q > 0`.** The reduction
-is polynomial-time and preserves the decision on every bit string.
+open Classical in
+/-- COST-PARAMETRIC LINEAR PROGRAMMING with the bound fixed to `q` as a decision problem over
+bitstrings. -/
+noncomputable def costParametricLinearProgrammingFixedQDec (q : ℚ) :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := CostParametricLinearProgrammingInstance) x with
+  | some i => decide (WellFormed q i ∧ CostParametricLinearProgrammingFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [MP3], comment; Jeroslow (1976).
--/
-public theorem_wanted satDec_polyManyOneRed_costParametricLinearProgrammingFixedQ (q : ℚ)
-    (hq : 0 < q) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (costParametricLinearProgrammingFixedQDec q)
+/-- **COST-PARAMETRIC LINEAR PROGRAMMING is NP-complete for every fixed `q > 0`.** Source: Garey
+and Johnson (1979), [MP3], comment; Jeroslow (1976). -/
+public theorem_wanted costParametricLinearProgrammingFixedQ_npComplete (q : ℚ) (hq : 0 < q) :
+    costParametricLinearProgrammingFixedQDec q ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L (costParametricLinearProgrammingFixedQDec q)
 
 end MetaMathlibExt.Complexity.NPComplete.CostParametricLinearProgrammingFixedQ

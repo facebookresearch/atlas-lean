@@ -1,4 +1,0 @@
-# Transfer functions and realizations
-
-- [Proper rational matrices](is-proper.md)
-- [Common-denominator form of a proper rational matrix](exists-common-denom.md)

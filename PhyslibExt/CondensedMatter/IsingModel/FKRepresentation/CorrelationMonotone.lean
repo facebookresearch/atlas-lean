@@ -109,9 +109,14 @@ lemma num_hasDerivAt (h β₀ : ℝ) (A : Finset V) :
 lemma den_hasDerivAt (h β₀ : ℝ) :
     HasDerivAt (fun β => isingZ G β h)
       (∑ s, energyObs G h s * isingWeight G β₀ h s) β₀ := by
-  have := num_hasDerivAt G h β₀ ∅
-  simp only [spinProd_empty, one_mul] at this
-  exact this
+  have hp : ∀ s : ConfigSpace V,
+      HasDerivAt (fun β => isingWeight G β h s)
+        (energyObs G h s * isingWeight G β₀ h s) β₀ :=
+    fun s => weight_hasDerivAt G h β₀ s
+  have hsum := HasDerivAt.sum (fun s (_ : s ∈ (Finset.univ : Finset (ConfigSpace V))) => hp s)
+  have heq : (∑ s, fun β => isingWeight G β h s) = (fun β => isingZ G β h) := by
+    funext β; rw [Finset.sum_apply]; rfl
+  rwa [heq] at hsum
 
 /-! ## B. Covariances and the second Griffiths inequality -/
 
@@ -205,8 +210,13 @@ lemma deriv_numerator_nonneg (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h) (A : F
         - Na * ((∑ e ∈ G.edgeFinset, R e) + h * ∑ x, S x)
       = (∑ e ∈ G.edgeFinset, (P e * Z - Na * R e))
         + h * ∑ x, (Q x * Z - Na * S x) := by
-    simp only [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum]
-    ring
+    have hE : (∑ e ∈ G.edgeFinset, (P e * Z - Na * R e))
+        = (∑ e ∈ G.edgeFinset, P e) * Z - Na * (∑ e ∈ G.edgeFinset, R e) := by
+      rw [Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
+    have hW : (∑ x, (Q x * Z - Na * S x))
+        = (∑ x, Q x) * Z - Na * (∑ x, S x) := by
+      rw [Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
+    rw [hE, hW]; ring
   rw [hrearr]
   apply add_nonneg
   · apply Finset.sum_nonneg

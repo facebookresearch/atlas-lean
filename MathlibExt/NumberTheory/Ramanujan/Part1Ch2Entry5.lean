@@ -28,17 +28,22 @@ namespace MathlibExt.NumberTheory.Ramanujan.Part1Ch2
 
 namespace Entry5
 
-/-- A sum over `Finset.Icc a b` equals the sum of the shifted summand `f (a + i)` over
-`i ∈ Finset.range (b + 1 - a)`. -/
-private lemma sum_Icc_eq_sum_range (f : ℕ → ℝ) (a b : ℕ) :
-    ∑ k ∈ Finset.Icc a b, f k = ∑ i ∈ Finset.range (b + 1 - a), f (a + i) := by
-  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
-
 private lemma S2_step (n : ℕ) :
     ∑ k ∈ Finset.Icc 1 (n + 1), (1 : ℝ) / ((((n + 1 : ℕ)) : ℝ) + (k : ℝ)) =
     (∑ k ∈ Finset.Icc 1 n, (1 : ℝ) / ((n : ℝ) + (k : ℝ))) -
       1 / ((n : ℝ) + 1) + 1 / (2 * (n : ℝ) + 1) + 1 / (2 * (n : ℝ) + 2) := by
-  rw [sum_Icc_eq_sum_range, sum_Icc_eq_sum_range, Nat.add_sub_cancel, Nat.add_sub_cancel]
+  have e1 : Finset.Icc 1 (n + 1) = Finset.Ico 1 (n + 2) := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_Ico]
+    omega
+  have e2 : Finset.Icc 1 n = Finset.Ico 1 (n + 1) := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_Ico]
+    omega
+  rw [e1, e2, Finset.sum_Ico_eq_sum_range, Finset.sum_Ico_eq_sum_range]
+  have r1 : n + 2 - 1 = n + 1 := by omega
+  have r2 : n + 1 - 1 = n := by omega
+  rw [r1, r2]
   set h : ℕ → ℝ := fun i => 1 / ((n : ℝ) + 1 + (i : ℝ)) with hh
   have cL : (∑ k ∈ Finset.range (n + 1), (1 : ℝ) / ((((n + 1 : ℕ)) : ℝ) + (((1 + k : ℕ)) : ℝ))) =
       ∑ i ∈ Finset.range (n + 1), h (i + 1) := by
@@ -83,12 +88,23 @@ private lemma S3_step (n : ℕ) :
     (∑ k ∈ Finset.Icc 0 (2 * n), (1 : ℝ) / (2 * (n : ℝ) + 2 * (k : ℝ) + 1)) -
       1 / (2 * (n : ℝ) + 1) + 1 / (6 * (n : ℝ) + 3) + 1 / (6 * (n : ℝ) + 5) +
       1 / (6 * (n : ℝ) + 7) := by
-  rw [sum_Icc_eq_sum_range, sum_Icc_eq_sum_range, Nat.sub_zero, Nat.sub_zero]
+  have e1 : Finset.Icc 0 (2 * (n + 1)) = Finset.Ico 0 (2 * (n + 1) + 1) := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_Ico]
+    omega
+  have e2 : Finset.Icc 0 (2 * n) = Finset.Ico 0 (2 * n + 1) := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_Ico]
+    omega
+  rw [e1, e2, Finset.sum_Ico_eq_sum_range, Finset.sum_Ico_eq_sum_range]
+  have r1 : 2 * (n + 1) + 1 - 0 = 2 * n + 3 := by omega
+  have r2 : 2 * n + 1 - 0 = 2 * n + 1 := by omega
+  rw [r1, r2]
   set g : ℕ → ℝ := fun i => 1 / (2 * (n : ℝ) + 3 + 2 * (i : ℝ)) with hg
   set Rf : ℕ → ℝ := fun k => 1 / (2 * (n : ℝ) + 2 * (k : ℝ) + 1) with hRf
-  have cL : (∑ k ∈ Finset.range (2 * (n + 1) + 1),
+  have cL : (∑ k ∈ Finset.range (2 * n + 3),
       (1 : ℝ) / (2 * ((((n + 1 : ℕ)) : ℝ)) + 2 * ((((0 + k : ℕ))) : ℝ) + 1)) =
-      ∑ i ∈ Finset.range (2 * (n + 1) + 1), g i := by
+      ∑ i ∈ Finset.range (2 * n + 3), g i := by
     apply Finset.sum_congr rfl
     intro i _
     simp only [hg]
@@ -121,7 +137,7 @@ private lemma S3_step (n : ℕ) :
     rw [s1a, s1b, s1c]
     ring
   rw [s1]
-  have w1 : 2 * (n + 1) + 1 = (2 * n + 2) + 1 := by omega
+  have w1 : 2 * n + 3 = (2 * n + 2) + 1 := by omega
   have w2 : 2 * n + 2 = (2 * n + 1) + 1 := by omega
   have w3 : 2 * n + 1 = (2 * n) + 1 := by omega
   rw [w1, Finset.sum_range_succ, w2, Finset.sum_range_succ, w3, Finset.sum_range_succ]

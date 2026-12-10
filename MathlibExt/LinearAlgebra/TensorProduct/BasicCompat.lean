@@ -18,10 +18,7 @@ module
 -- `4d9c97ac1bb4deb8ce8e6005aca99087372c2d77`,
 -- path `Mathlib/LinearAlgebra/TensorProduct/Basic.lean`,
 -- blob `61735e82d976a6d4f826ec81222eb056720b80a1`, authors Junyan Xu.
--- It copies only `TensorProduct.liftAddEquivNat` and `TensorProduct.liftAddEquivInt`, and
--- imports the pinned module for the rest. Their proofs use a private pure-tensor
--- extensionality lemma, and the documentation is new. See
--- [BACKPORTS.md](../../BACKPORTS.md) for the removal condition.
+-- See `BACKPORTS.md` for copied surface, adaptations, and upgrade-removal steps.
 
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
 

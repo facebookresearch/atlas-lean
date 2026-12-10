@@ -109,7 +109,7 @@ theorem algebraBoundary_two_tensor :
   letI := Module.oppositeOfCommutingAction A M
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   apply LinearMap.restrictScalars_injective k
   apply ModuleCat.Algebra.Hochschild.tensorPower_ext
   intro m a

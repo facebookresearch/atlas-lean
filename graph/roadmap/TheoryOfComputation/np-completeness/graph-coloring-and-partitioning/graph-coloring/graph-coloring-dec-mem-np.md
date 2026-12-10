@@ -1,3 +1,0 @@
-# GRAPH COLORING is in NP
-
-**GRAPH COLORING is in NP.**

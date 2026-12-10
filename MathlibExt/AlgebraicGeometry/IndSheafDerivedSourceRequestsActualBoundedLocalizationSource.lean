@@ -43,14 +43,14 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 @[expose] public noncomputable section
 
-namespace MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
+namespace WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
 
 open CategoryTheory Category Limits ZeroObject Pretriangulated CochainComplex
 open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
 open MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
 
 /-- Use the zero morphisms of the abelian structure of `IndSheaf k X`. -/
-private local instance boundedLocalizationPreadditive (k : Type) [Field k] (X : TopCat.{0})
+local instance boundedLocalizationPreadditive (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X] : Preadditive (IndSheaf k X) := Abelian.toPreadditive
 
 attribute [local instance] HasDerivedCategory.standard
@@ -385,4 +385,4 @@ theorem actual_bounded_localization_source (k : Type) [Field k] (X : TopCat.{0})
     := by
   exact ⟨Functor.IsLocalization.of_iso _ (quotientCompBoundedHomotopyQIso k X R)⟩
 
-end MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
+end WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests

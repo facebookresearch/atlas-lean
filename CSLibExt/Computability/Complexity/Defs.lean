@@ -51,8 +51,7 @@ end Cslib.CookLevin
 
 namespace Cslib.Complexity
 
-/-- A decision problem is NP-hard if every language in canonical NP has a polynomial-time
-many-one reduction to it. The target need not itself belong to NP. -/
+/-- NP-hardness under canonical polynomial-time many-one reductions. -/
 def NPHard (L : DecisionProblem) : Prop :=
   ∀ A : DecisionProblem, A ∈ NP → PolyManyOneRed A L
 

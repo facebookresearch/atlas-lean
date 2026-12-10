@@ -16,7 +16,6 @@ doi:10.3233/ICG-2004-27303.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -56,9 +55,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- An instance: row tally `R`, column tally `C`, fleet `F` (`F[k]` ships of length `k + 1`),
@@ -112,17 +113,11 @@ noncomputable def battleshipsDec :
   | some i => decide (WellFormed i ∧ BattleshipsFeasible i)
   | none => false
 
-/-- **BATTLESHIPS belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted battleships_mem_NP :
-    battleshipsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to BATTLESHIPS.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Sevenster (2004) (abstract). -/
-public theorem_wanted satDec_polyManyOneRed_battleships :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec battleshipsDec
+/-- **BATTLESHIPS is NP-complete.** Source: Sevenster (2004). -/
+public theorem_wanted battleships_npComplete :
+    battleshipsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L battleshipsDec
 
 end MetaMathlibExt.Complexity.NPComplete.Battleships

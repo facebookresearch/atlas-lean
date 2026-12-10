@@ -1,3 +1,0 @@
-# Add
-
-Addition is disjunction.

@@ -19,7 +19,6 @@ E102-A(9) (2019), 1118-1125, doi:10.1587/transfun.E102.A.1118; conference versio
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -63,9 +62,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- An instance: the grid of black cells (`0`) and rooms (`k ≥ 1`), and the grid of arrow
@@ -124,17 +125,11 @@ noncomputable def makaroDec :
   | some i => decide (WellFormed i ∧ MakaroFeasible i)
   | none => false
 
-/-- **MAKARO belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted makaro_mem_NP :
-    makaroDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MAKARO.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Iwamoto, Haruishi and Ibusuki (2019). -/
-public theorem_wanted satDec_polyManyOneRed_makaro :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec makaroDec
+/-- **MAKARO is NP-complete.** Source: Iwamoto, Haruishi and Ibusuki (2019). -/
+public theorem_wanted makaro_npComplete :
+    makaroDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L makaroDec
 
 end MetaMathlibExt.Complexity.NPComplete.Makaro

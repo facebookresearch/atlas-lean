@@ -19,9 +19,10 @@ Journal on Computing 10 (1981), 692-701, doi:10.1137/0210052.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.MinimumBroadcastTimeSingleOriginatorDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.MinimumBroadcastTimeWanted
 
 @[expose] public section
 
@@ -51,23 +52,32 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **MINIMUM BROADCAST TIME belongs to NP with a single originator.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted minimumBroadcastTimeSingleOriginator_mem_NP :
-    minimumBroadcastTimeSingleOriginatorDec ∈ Cslib.Complexity.NP
+/-- Well-formedness of an instance: a well-formed MINIMUM BROADCAST TIME instance whose base set
+`V₀` is a single vertex. -/
+def WellFormed (i : MinimumBroadcastTimeInstance) : Prop :=
+  MinimumBroadcastTime.WellFormed i ∧ i.2.2.1.length = 1
 
-/-- **SAT reduces to MINIMUM BROADCAST TIME with a single originator.** The reduction is
-polynomial-time and preserves the decision on every bit string.
+open Classical in
+/-- MINIMUM BROADCAST TIME with a single originator as a decision problem over bitstrings. -/
+noncomputable def minimumBroadcastTimeSingleOriginatorDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MinimumBroadcastTimeInstance) x with
+  | some i => decide (WellFormed i ∧ MinimumBroadcastTime.MinimumBroadcastTimeFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND49], comment; Slater, Cockayne
-and Hedetniemi (1981). -/
-public theorem_wanted satDec_polyManyOneRed_minimumBroadcastTimeSingleOriginator :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumBroadcastTimeSingleOriginatorDec
+/-- **MINIMUM BROADCAST TIME is NP-complete with a single originator.** Source: Garey and
+Johnson (1979), [ND49], comment; Slater, Cockayne and Hedetniemi (1981). -/
+public theorem_wanted minimumBroadcastTimeSingleOriginator_npComplete :
+    minimumBroadcastTimeSingleOriginatorDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L minimumBroadcastTimeSingleOriginatorDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumBroadcastTimeSingleOriginator

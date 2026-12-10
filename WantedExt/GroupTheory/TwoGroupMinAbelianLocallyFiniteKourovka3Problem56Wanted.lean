@@ -26,8 +26,7 @@ namespace MathlibExt.GroupTheory.TwoGroupMinAbelianLocallyFiniteKourovka3Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.56 (S. P.
-Strunkov). UnsolvedMath record UM-00700204 (`KOU-3.56`), dataset ulamai/UnsolvedMath v1.8.0,
-CC BY 4.0.
+Strunkov). UnsolvedMath record UM-00700204 (`KOU-3.56`), dataset ulamai/UnsolvedMath v1.8.0.
 
 A `2`-group is a group in which every element has `2`-power order (Mathlib's `IsPGroup 2`), not
 necessarily finite. The minimum condition for abelian subgroups is well-foundedness of the abelian

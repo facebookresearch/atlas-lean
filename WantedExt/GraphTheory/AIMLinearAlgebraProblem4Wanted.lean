@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`AIM-LINEAR_ALGEBRA-0004`), CC BY 4.0.
+Source record `AIM-LINEAR_ALGEBRA-0004`
 # Positive and negative square energies of graphs (AimPL spectralhypergraph 1.4)
 
 AimPL: Spectral graph and hypergraph theory: connections and applications, Section 1,

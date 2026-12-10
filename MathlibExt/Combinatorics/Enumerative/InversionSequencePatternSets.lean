@@ -158,7 +158,7 @@ private def Allowed (atEnd : Bool) (x y z : ℕ) : Prop :=
   (x = z → y < x) ∧ (y = z → x ≤ y) ∧ (x < y → x ≤ z) ∧
     if atEnd then x = y → x ≤ z else x = z → x ≤ y
 
-@[expose] public def IsInversion (l : List ℕ) : Prop :=
+private def IsInversion (l : List ℕ) : Prop :=
   ∀ i (hi : i < l.length), l[i] ≤ i
 
 private def Valid (atEnd : Bool) (l : List ℕ) : Prop :=

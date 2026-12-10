@@ -21,7 +21,7 @@ product. For positive input degrees r+1 and s+1, its Hochschild boundary is the 
 first boundary plus (-1)ʳ⁺¹ times the shuffle of the second boundary. The regular first
 coefficient is ULift A; the second coefficient is M.
 
-For signed shuffle chain maps, see J.-L. Loday, Cyclic Homology, 2nd ed., §4.5.
+For signed shuffle chain maps, see J.-L. Loday, Cyclic Homology, 2nd ed., §4.2.
 -/
 
 @[expose] public section
@@ -83,14 +83,15 @@ theorem algebraShufflePairCutAt_comparison (p q n : ℕ) (h : p + q = n) :
     ModuleCat.UniverseTensor.tensorStructure.{u, max v w} (R := k)
   letI : MonoidalCategory (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalCategory.{u, max v w} (R := k)
-  letI : MonoidalPreadditive (ModuleCat.{max u v w} k) :=
+  haveI : MonoidalPreadditive (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalPreadditive.{u, max v w} (R := k)
-  letI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
+  haveI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
   subst n
   rw [algebraShufflePairCutAt_refl, HomologicalComplex.ChainGradedPairing.pairAt_rfl]
   exact algebraShufflePairCut_comparison k A M p q
 
+omit [SMulCommClass k A M] in
 private theorem nativePairAt_boundary_successors (r s : ℕ) :
   letI : MonoidalCategoryStruct (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.tensorStructure.{u, max v w} (R := k)
@@ -113,9 +114,9 @@ private theorem nativePairAt_boundary_successors (r s : ℕ) :
     ModuleCat.UniverseTensor.tensorStructure.{u, max v w} (R := k)
   letI : MonoidalCategory (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalCategory.{u, max v w} (R := k)
-  letI : MonoidalPreadditive (ModuleCat.{max u v w} k) :=
+  haveI : MonoidalPreadditive (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalPreadditive.{u, max v w} (R := k)
-  letI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
+  haveI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
   dsimp only [HomologicalComplex.ChainGradedPairing.pairAt]
   rw [Category.assoc, (pairing.{u, v, w} k A M).comm, ← Category.assoc,
@@ -123,7 +124,7 @@ private theorem nativePairAt_boundary_successors (r s : ℕ) :
   have hr : r + 1 - 1 = r := by omega
   have hs : s + 1 - 1 = s := by omega
   simp only [dite_eq_right (by omega : r + 1 ≠ 0), dite_eq_right (by omega : s + 1 ≠ 0),
-    hr, hs, Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc]
+    Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc]
   let leftTerm (i : {i : ℕ // i + (s + 1) = r + s + 1}) :=
     (((chainComplex k A (ULift.{w} A)).d (r + 1) i.val ⊗ₘ 𝟙 ((chainComplex k A M).X (s + 1))) ≫
       HomologicalComplex.ιTensorObj (chainComplex k A (ULift.{w} A)) (chainComplex k A M)
@@ -158,9 +159,9 @@ theorem algebraShufflePairCutAt_boundary_successors (r s : ℕ) :
     ModuleCat.UniverseTensor.tensorStructure.{u, max v w} (R := k)
   letI : MonoidalCategory (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalCategory.{u, max v w} (R := k)
-  letI : MonoidalPreadditive (ModuleCat.{max u v w} k) :=
+  haveI : MonoidalPreadditive (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalPreadditive.{u, max v w} (R := k)
-  letI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
+  haveI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
   apply LinearMap.restrictScalars_injective k
   apply LinearMap.ext

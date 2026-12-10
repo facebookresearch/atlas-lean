@@ -206,48 +206,58 @@ theorem wprob_slice {n : ℕ} (φ : Fin (n + 1) → Bool → ℝ) (S : Set (Conf
 lemma slice_isIncreasing {n : ℕ} {C : Set (ConfigSpace (Fin (n + 1)))} (hC : IsIncreasing C)
     (x : Bool) : IsIncreasing (slice C x) := by
   intro a b hab ha
-  exact hC (Fin.cons_le_cons.2 ⟨le_rfl, hab⟩) ha
+  simp only [slice, Set.mem_ofPred_eq] at ha ⊢
+  apply hC _ ha
+  intro i; refine Fin.cases ?_ ?_ i
+  · simp [Fin.cons_zero]
+  · intro j; simp only [Fin.cons_succ]; exact hab j
 
 /-- For an increasing event, the `false` slice is contained in the `true` slice. -/
 lemma slice_false_subset_true {n : ℕ} {C : Set (ConfigSpace (Fin (n + 1)))}
     (hC : IsIncreasing C) : slice C false ⊆ slice C true := by
   intro ω' hω'
-  exact hC (Fin.cons_le_cons.2 ⟨Bool.false_le true, le_rfl⟩) hω'
-
-/-- If `C` occurs on `K` at `Fin.cons x ω'` and `x = x'` whenever `0 ∈ K`, then the slice
-`slice C x'` occurs on `sliceSet K` at `ω'`. -/
-private lemma occursOn_slice {n : ℕ} {C : Set (ConfigSpace (Fin (n + 1)))}
-    {K : Set (Fin (n + 1))} {x x' : Bool} {ω' : ConfigSpace (Fin n)}
-    (hx : (0 : Fin (n + 1)) ∈ K → x = x') (h : OccursOn C K (Fin.cons x ω')) :
-    OccursOn (slice C x') (sliceSet K) ω' := by
-  intro τ hτ
-  simp only [slice, Set.mem_ofPred_eq]
-  apply h
-  intro i hi; refine Fin.cases ?_ ?_ i hi
-  · intro h0; simp [Fin.cons_zero, hx h0]
-  · intro j hj; simp only [Fin.cons_succ]; exact hτ j hj
+  simp only [slice, Set.mem_ofPred_eq] at hω' ⊢
+  apply hC _ hω'
+  intro i; refine Fin.cases ?_ ?_ i
+  · simp [Fin.cons_zero]
+  · intro j; simp [Fin.cons_succ]
 
 /-- Occurrence on `K` at `Fin.cons false ω'` passes to the `false` slice. -/
 lemma occursOn_slice_of_false {n : ℕ} {C : Set (ConfigSpace (Fin (n + 1)))}
     {K : Set (Fin (n + 1))} {ω' : ConfigSpace (Fin n)}
     (h : OccursOn C K (Fin.cons false ω')) :
-    OccursOn (slice C false) (sliceSet K) ω' :=
-  occursOn_slice (fun _ => rfl) h
+    OccursOn (slice C false) (sliceSet K) ω' := by
+  intro τ hτ
+  simp only [slice, Set.mem_ofPred_eq]
+  apply h
+  intro i hi; refine Fin.cases ?_ ?_ i hi
+  · intro _; simp [Fin.cons_zero]
+  · intro j hj; simp only [Fin.cons_succ]; exact hτ j hj
 
 /-- Occurrence on `K` at `Fin.cons true ω'` passes to the `true` slice. -/
 lemma occursOn_slice_true {n : ℕ} {C : Set (ConfigSpace (Fin (n + 1)))}
     {K : Set (Fin (n + 1))} {ω' : ConfigSpace (Fin n)}
     (h : OccursOn C K (Fin.cons true ω')) :
-    OccursOn (slice C true) (sliceSet K) ω' :=
-  occursOn_slice (fun _ => rfl) h
+    OccursOn (slice C true) (sliceSet K) ω' := by
+  intro τ hτ
+  simp only [slice, Set.mem_ofPred_eq]
+  apply h
+  intro i hi; refine Fin.cases ?_ ?_ i hi
+  · intro _; simp [Fin.cons_zero]
+  · intro j hj; simp only [Fin.cons_succ]; exact hτ j hj
 
 /-- If the witness set `K` avoids the first coordinate, occurrence on `K` passes to the
 `false` slice whatever the value of the first coordinate. -/
 lemma occursOn_slice_false_notmem {n : ℕ} {C : Set (ConfigSpace (Fin (n + 1)))}
     {K : Set (Fin (n + 1))} {x : Bool} {ω' : ConfigSpace (Fin n)}
     (h0 : (0 : Fin (n + 1)) ∉ K) (h : OccursOn C K (Fin.cons x ω')) :
-    OccursOn (slice C false) (sliceSet K) ω' :=
-  occursOn_slice (fun h0K => absurd h0K h0) h
+    OccursOn (slice C false) (sliceSet K) ω' := by
+  intro τ hτ
+  simp only [slice, Set.mem_ofPred_eq]
+  apply h
+  intro i hi; refine Fin.cases ?_ ?_ i hi
+  · intro hi0; exact absurd hi0 h0
+  · intro j hj; simp only [Fin.cons_succ]; exact hτ j hj
 
 /-- `sliceSet` preserves disjointness. -/
 lemma sliceSet_disjoint {n : ℕ} {K L : Set (Fin (n + 1))} (h : Disjoint K L) :

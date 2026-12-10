@@ -173,10 +173,9 @@ theorem hasLaw_increment_chiSq {E : Type*} [NormedAddCommGroup E] [InnerProductS
   rw [hfin] at hY
   exact hY.fun_comp hZ
 
-/-- **Central chi-square law of the residual**: for nested subspaces `P₀ ≤ P₁` and
-`Y = m + σ Z` with `m ∈ range(P₀)`, `σ > 0`, and `Z` standard Gaussian, with positive residual
-degrees of freedom `finrank E - finrank P₁`, the scaled squared residual norm `‖P₁ᗮ Y‖² / σ²` is
-central chi-square with that many degrees of freedom. -/
+/-- **Central chi-square law of the residual**: under the same model, with positive
+residual degrees of freedom, the scaled squared residual norm is central chi-square.
+The mean condition `m ∈ P₀ ≤ P₁` also puts the mean in `range(P₁)`, so centrality holds. -/
 theorem hasLaw_residual_chiSq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (P₀ P₁ : Submodule ℝ E) (hle : P₀ ≤ P₁)
@@ -203,9 +202,9 @@ theorem hasLaw_residual_chiSq {E : Type*} [NormedAddCommGroup E] [InnerProductSp
   rw [hfin] at hY
   exact hY.fun_comp hZ
 
-/-- **Independence of increment and residual**: for nested subspaces `P₀ ≤ P₁` and
-`Y = m + σ Z` with `m ∈ range(P₀)`, `σ > 0`, and `Z` standard Gaussian, the scaled squared
-increment and the scaled squared residual are independent. -/
+/-- **Independence of increment and residual**: the scaled squared increment and the
+scaled squared residual are independent. The increment and residual subspaces are
+pairwise orthogonal, so this is the two-subspace case of the independence law. -/
 theorem indepFun_increment_residual {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (P₀ P₁ : Submodule ℝ E) (hle : P₀ ≤ P₁)

@@ -1,3 +1,0 @@
-# Mul
-
-Multiplication is conjunction.

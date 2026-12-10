@@ -22,7 +22,6 @@ ISGCI, class "planar" (gc_43), problem Maximum bisection, NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
@@ -61,9 +60,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- Well-formedness of an instance: a well-formed MAXIMUM CUT instance (a simple edge list on
@@ -87,18 +88,12 @@ noncomputable def maxBisectionPlanarDec :
   | some i => decide (WellFormed i ∧ MaxBisectionFeasible i)
   | none => false
 
-/-- **MAXIMUM BISECTION on planar graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted maxBisectionPlanar_mem_NP :
-    maxBisectionPlanarDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MAXIMUM BISECTION on planar graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Jansen, Karpinski, Lingas, and Seidel (2005) (Jerrum); Díaz
-and Kamiński (2007); ISGCI (gc_43). -/
-public theorem_wanted satDec_polyManyOneRed_maxBisectionPlanar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maxBisectionPlanarDec
+/-- **MAXIMUM BISECTION on planar graphs is NP-complete.** Source: Jansen, Karpinski, Lingas,
+and Seidel (2005) (Jerrum); Díaz and Kamiński (2007); ISGCI (gc_43). -/
+public theorem_wanted maxBisectionPlanar_npComplete :
+    maxBisectionPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L maxBisectionPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxBisectionPlanar

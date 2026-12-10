@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Cslib.Algorithms.Lean.MergeSort.MergeSort
 public import Cslib.Algorithms.Lean.TimeM
 public import Cslib.Algorithms.Lean.Sort.Merge
 public import Mathlib.Algebra.Group.Nat.Defs
@@ -318,33 +317,34 @@ private theorem selection_time (start finish : ι → τ) (xs : List ι) :
     (selectSorted start finish xs).time = xs.length - 1 := by
   cases xs <;> simp [selectSorted, scan_time]
 
-theorem time_mergeM_le {α : Type} (xs ys : List α) (cmp : α → α → Bool) :
+private theorem generic_merge_time {α : Type} (xs ys : List α) (cmp : α → α → Bool) :
     (List.mergeM xs ys (fun a b => (⟨cmp a b, 1⟩ : TimeM Nat Bool))).time ≤
       xs.length + ys.length := by
   fun_induction List.mergeM with grind
 
-theorem timeMergeSortRec_add_two (n : Nat) : timeMergeSortRec (n + 2) =
+private theorem mergeSortRec_succ_succ (n : Nat) : timeMergeSortRec (n + 2) =
     timeMergeSortRec ((n + 2) / 2) + timeMergeSortRec ((n + 1) / 2 + 1) + (n + 2) := by
   -- The pinned CSLib module does not export this generated recurrence equation.
-  rw [timeMergeSortRec]
-  rfl
+  unfold timeMergeSortRec
+  rw [WellFounded.Nat.fix_eq]
+  congr 2
 
-theorem time_mergeSortM_le {α : Type} (xs : List α) (cmp : α → α → Bool) :
+private theorem generic_mergeSort_time {α : Type} (xs : List α) (cmp : α → α → Bool) :
     (List.mergeSortM xs (fun a b => (⟨cmp a b, 1⟩ : TimeM Nat Bool))).time ≤
       timeMergeSortRec xs.length := by
   fun_induction List.mergeSortM with
   | case1 | case2 => grind [timeMergeSortRec]
   | case3 _ _ _ _ ih2 ih1 =>
     simp only [time_bind]
-    grw [time_mergeM_le]
+    grw [generic_merge_time]
     simp only [ret_mergeSortM, List.length_mergeSort]
     simp only [List.length_cons]
-    rw [timeMergeSortRec_add_two]
+    rw [mergeSortRec_succ_succ]
     grind
 
 private theorem sortFinish_time (finish : ι → τ) (xs : List ι) :
     (sortFinish finish xs).time ≤ xs.length * Nat.clog 2 xs.length := by
-  have h := time_mergeSortM_le (List.finRange xs.toArray.size)
+  have h := generic_mergeSort_time (List.finRange xs.toArray.size)
     (fun a b => decide (finish xs.toArray[a] ≤ finish xs.toArray[b]))
   have hsize : xs.toArray.size = xs.length := by rfl
   have hcost : (sortFinish finish xs).time ≤ timeMergeSortRec xs.length := by

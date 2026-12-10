@@ -238,27 +238,21 @@ private theorem decomp (n : ℕ) (hn : 2 ≤ n) :
     ∃ t s : ℕ, s < 4 ∧ n = 4 * t + 2 + s :=
   ⟨(n - 2) / 4, (n - 2) % 4, Nat.mod_lt _ (by norm_num), by omega⟩
 
-/-- If `m! + 1 = tribonacci n ^ 2` with `2 ≤ n`, then some `t` with `n ≤ 4 * t + 5`
-satisfies `25 ^ t ≤ m! + 1`. -/
-private theorem exists_pow25_le_of_eq {m n : ℕ} (hn : 2 ≤ n)
-    (h : Nat.factorial m + 1 = tribonacci n ^ 2) :
-    ∃ t : ℕ, n ≤ 4 * t + 5 ∧ (25 : ℕ) ^ t ≤ Nat.factorial m + 1 := by
+private theorem index_le_of_eq {m n : ℕ} (hn : 2 ≤ n)
+    (h : Nat.factorial m + 1 = tribonacci n ^ 2) : n ≤ m * m + 6 := by
   obtain ⟨t, s, hs, hns⟩ := decomp n hn
   have h5 : 5 ^ t ≤ tribonacci (4 * t + 2) := trib_ge_five_pow t
   have hmono : tribonacci (4 * t + 2) ≤ tribonacci n := trib_mono (by omega)
-  have hsq : (5 ^ t) ^ 2 ≤ tribonacci n ^ 2 := Nat.pow_le_pow_left (le_trans h5 hmono) 2
-  have h25t : (25 : ℕ) ^ t = (5 ^ t) ^ 2 := by
-    rw [show (25 : ℕ) = 5 ^ 2 by norm_num]
-    exact pow_right_comm (5 : ℕ) 2 t
-  refine ⟨t, by omega, ?_⟩
-  rw [h25t, h]
-  exact hsq
-
-private theorem index_le_of_eq {m n : ℕ} (hn : 2 ≤ n)
-    (h : Nat.factorial m + 1 = tribonacci n ^ 2) : n ≤ m * m + 6 := by
-  obtain ⟨t, hnt, h25f⟩ := exists_pow25_le_of_eq hn h
   have h25 : (25 : ℕ) ^ t ≤ 2 ^ (m * m + 1) := by
-    calc (25 : ℕ) ^ t ≤ Nat.factorial m + 1 := h25f
+    have hsq : (5 ^ t) ^ 2 ≤ tribonacci n ^ 2 :=
+      Nat.pow_le_pow_left (le_trans h5 hmono) 2
+    have h25t : (25 : ℕ) ^ t = (5 ^ t) ^ 2 := by
+      rw [show (25 : ℕ) = 5 ^ 2 by norm_num, ← pow_mul, ← pow_mul]
+      congr 1
+      omega
+    rw [h25t]
+    calc (5 ^ t) ^ 2 ≤ tribonacci n ^ 2 := hsq
+      _ = Nat.factorial m + 1 := h.symm
       _ ≤ (2 : ℕ) ^ (m * m) + 1 := by
           have hf := factorial_le_two_pow_sq m
           omega
@@ -360,8 +354,17 @@ private theorem stageB {m n : ℕ} (hn : 2 ≤ n) (hm188 : m < 188)
     (h : Nat.factorial m + 1 = tribonacci n ^ 2) : m < 94 := by
   by_contra hm94
   have hm : 94 ≤ m := by omega
-  obtain ⟨t, hnt, h25f⟩ := exists_pow25_le_of_eq hn h
+  obtain ⟨t, s, hs, hns⟩ := decomp n hn
+  have h5 : 5 ^ t ≤ tribonacci (4 * t + 2) := trib_ge_five_pow t
+  have hmono : tribonacci (4 * t + 2) ≤ tribonacci n := trib_mono (by omega)
   have h25m : (25 : ℕ) ^ t ≤ 2 * m ^ m := by
+    have hsq : (5 ^ t) ^ 2 ≤ tribonacci n ^ 2 :=
+      Nat.pow_le_pow_left (le_trans h5 hmono) 2
+    have h25t : (25 : ℕ) ^ t = (5 ^ t) ^ 2 := by
+      rw [show (25 : ℕ) = 5 ^ 2 by norm_num, ← pow_mul, ← pow_mul]
+      congr 1
+      omega
+    rw [h25t]
     have hf : Nat.factorial m ≤ m ^ m := Nat.factorial_le_pow m
     have hpos : (0 : ℕ) < m ^ m := pow_pos (by omega) m
     omega

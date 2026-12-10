@@ -38,8 +38,7 @@ This file gives the definitions and basic lemmas only:
 * `ParityGame.WinsFrom.of_move`: a winning strategy keeps winning after any move it allows, so
   winning regions are closed under such moves.
 
-Positional determinacy for games with finitely many positions is proved in
-`CSLibExt.Computability.Games.ParityDeterminacy`.
+Positional determinacy (every position is in one of the two winning regions) is not proved here.
 
 ## References
 

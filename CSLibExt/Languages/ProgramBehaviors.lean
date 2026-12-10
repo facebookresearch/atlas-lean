@@ -31,8 +31,7 @@ namespace Cslib.Languages.ProgramBehaviors
 
 open Cslib.Languages.OperationalSemantics
 
-/-- Observable program behaviors over label traces: termination with a finite trace, reaction
-with an infinite trace, or going wrong with a finite trace. -/
+/-- Observable program behaviors over label traces: termination, reaction, or going wrong. -/
 inductive Behavior (Label : Type v) where
   | terminates (trace : List Label)
   | reacts (trace : Cslib.ωSequence Label)
@@ -48,31 +47,27 @@ def Beh {Config : Type u} {Label : Type v} (S : OpSem Config Label) (c : Config)
     | .reacts μs => ∃ ss : Cslib.ωSequence Config, ss 0 = c ∧ S.lts.OmegaExecution ss μs
     | .goesWrong μs => ∃ c' : Config, S.lts.MTr c μs c' ∧ S.Stuck c'}
 
-/-- `terminates μs` is a behavior of `c` iff an execution from `c` with trace exactly `μs`
-reaches a final configuration. -/
+/-- Termination membership unfolds to a multistep reaching some final configuration. -/
 theorem terminates_mem_iff {Config : Type u} {Label : Type v} (S : OpSem Config Label)
     {c : Config} {μs : List Label} :
     Behavior.terminates μs ∈ Beh S c ↔ ∃ c' : Config, S.lts.MTr c μs c' ∧ S.Final c' := by
   exact Iff.rfl
 
-/-- `reacts μs` is a behavior of `c` iff an infinite execution starting at `c` has labels
-exactly `μs`. -/
+/-- Reaction membership unfolds to an infinite omega execution. -/
 theorem reacts_mem_iff {Config : Type u} {Label : Type v} (S : OpSem Config Label)
     {c : Config} {μs : Cslib.ωSequence Label} :
     Behavior.reacts μs ∈ Beh S c ↔
       ∃ ss : Cslib.ωSequence Config, ss 0 = c ∧ S.lts.OmegaExecution ss μs := by
   exact Iff.rfl
 
-/-- `goesWrong μs` is a behavior of `c` iff an execution from `c` with trace exactly `μs`
-reaches a stuck configuration. -/
+/-- Wrong-going membership unfolds to a multistep reaching some stuck configuration. -/
 theorem goesWrong_mem_iff {Config : Type u} {Label : Type v} (S : OpSem Config Label)
     {c : Config} {μs : List Label} :
     Behavior.goesWrong μs ∈ Beh S c ↔ ∃ c' : Config, S.lts.MTr c μs c' ∧ S.Stuck c' := by
   exact Iff.rfl
 
-/-- Every configuration terminates, goes wrong, or reacts: the three cases are exhaustive. That
-they are not exclusive (a nondeterministic configuration can exhibit more than one) is not proved
-here. -/
+/-- Every configuration terminates, goes wrong, or reacts. The three cases are exhaustive but
+not exclusive: a nondeterministic configuration can exhibit more than one. -/
 theorem terminates_or_goesWrong_or_reacts {Config : Type u} {Label : Type v}
     (S : OpSem Config Label) (c : Config) :
     (∃ (μs : List Label) (c' : Config), S.lts.MTr c μs c' ∧ S.Final c') ∨
@@ -174,8 +169,7 @@ theorem Preserves2.trans {Config : Type u} {Label : Type v} {S T U : OpSem Confi
   have hsub2 := h2 hsafeT
   exact hsub2.trans hsub1
 
-/-- Configurations of the nondeterminism counterexample toy semantics: exactly `a`, `b1` and
-`b2`. -/
+/-- Configurations of the nondeterminism counterexample toy semantics. -/
 inductive NondetToyCfg where
   | a
   | b1
@@ -194,8 +188,7 @@ def detToy : OpSem NondetToyCfg Bool where
   Final := fun c => c = .b1 ∨ c = .b2
   final_terminal := by intro c hc μ s' h; cases c <;> simp_all
 
-/-- Preservation in form (1) fails from the nondeterministic to the deterministic toy, both
-starting at `a`. -/
+/-- Preservation in form (1) fails from the nondeterministic to the deterministic toy. -/
 theorem preserves1_fails_nondet_to_det :
     ¬ Preserves1 nondetToy detToy NondetToyCfg.a NondetToyCfg.a := by
   unfold Preserves1
@@ -215,8 +208,7 @@ theorem preserves1_fails_nondet_to_det :
   obtain ⟨_, hlabel, _⟩ := hTrD
   cases hlabel
 
-/-- Preservation in form (2) holds from the nondeterministic to the deterministic toy, both
-starting at `a`. -/
+/-- Preservation in form (2) holds from the nondeterministic to the deterministic toy. -/
 theorem preserves2_nondet_to_det :
     Preserves2 nondetToy detToy NondetToyCfg.a NondetToyCfg.a := by
   unfold Preserves2

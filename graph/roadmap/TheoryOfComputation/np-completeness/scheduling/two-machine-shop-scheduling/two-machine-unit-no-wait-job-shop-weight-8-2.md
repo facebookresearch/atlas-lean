@@ -1,4 +1,0 @@
-# TWO-MACHINE UNIT-TIME NO-WAIT JOB SHOP, TOTAL WEIGHTED TARDINESS, belongs to NP
-
-A
-yes-instance has a polynomially bounded certificate checkable in polynomial time.

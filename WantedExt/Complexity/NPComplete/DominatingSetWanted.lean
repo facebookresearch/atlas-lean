@@ -15,7 +15,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), DOMINATING
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -36,24 +35,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 
-/-- **DOMINATING SET belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted dominatingSet_mem_NP :
-    dominatingSetDec ∈ Cslib.Complexity.NP
+/-- **DOMINATING SET is NP-complete.** The decision problem DOMINATING SET belongs to NP, and
+every decision problem in NP reduces to DOMINATING SET by a polynomial-time many-one reduction.
 
-/-- **VERTEX COVER reduces to DOMINATING SET.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Source: M. R. Garey and D. S. Johnson, *Computers and
 Intractability* (1979), DOMINATING SET. -/
-public theorem_wanted vertexCoverDec_polyManyOneRed_dominatingSet :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.vertexCoverDec dominatingSetDec
+public theorem_wanted dominatingSet_npComplete :
+    dominatingSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L dominatingSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSet

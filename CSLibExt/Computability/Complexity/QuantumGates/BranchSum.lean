@@ -133,26 +133,6 @@ private theorem branchState_entry {m t : ℕ} (α : Fin (2 ^ t) → ℂ)
     rw [ite_eq_right (hne _), mul_zero, mul_zero]
   · simp
 
-/-- For the branch-state entry `b = branchState α ψ s`, the squared modulus
-`(conj b * b).re` is `‖α r‖² * ‖ψ r w‖²`, where `(r, w)` are the index and
-work parts of `s`. -/
-private theorem branchState_normSq_entry {m t : ℕ} (α : Fin (2 ^ t) → ℂ)
-    (ψ : Fin (2 ^ t) → (Fin (2 ^ m) → ℂ)) (s : Fin (2 ^ (m + t))) :
-    (starRingEnd ℂ (branchState α ψ s) * branchState α ψ s).re =
-      Complex.normSq (α (branchPartsEquiv m t s).1) *
-        Complex.normSq (ψ (branchPartsEquiv m t s).1 (branchPartsEquiv m t s).2) := by
-  rw [star_mul_self_re,
-    branchState_entry α ψ s (branchPartsEquiv m t s).1 (branchPartsEquiv m t s).2 rfl rfl,
-    Complex.normSq_mul]
-
-/-- A sum over the `m + t`-qubit basis is the double sum over its index part `r`
-and work part `w`. -/
-private theorem sum_branchParts {m t : ℕ} (f : Fin (2 ^ t) → Fin (2 ^ m) → ℝ) :
-    ∑ s : Fin (2 ^ (m + t)), f (branchPartsEquiv m t s).1 (branchPartsEquiv m t s).2 =
-      ∑ r, ∑ w, f r w := by
-  rw [Fintype.sum_equiv (branchPartsEquiv m t) _ (fun p => f p.1 p.2) (fun _ => rfl),
-    Fintype.sum_prod_type]
-
 /-- Entry of a branch state at the basis index with work part `w` and index
 part `r` encoded as `r * 2 ^ m + w`. -/
 theorem branchState_apply {m t : ℕ} (α : Fin (2 ^ t) → ℂ)
@@ -173,6 +153,14 @@ theorem sqNorm_branchState {m t : ℕ} (α : Fin (2 ^ t) → ℂ)
     (ψ : Fin (2 ^ t) → (Fin (2 ^ m) → ℂ)) :
     sqNorm (branchState α ψ) =
       ∑ r, Complex.normSq (α r) * sqNorm (ψ r) := by
+  have perEntry : ∀ s : Fin (2 ^ (m + t)),
+      (starRingEnd ℂ (branchState α ψ s) * branchState α ψ s).re =
+        Complex.normSq (α (branchPartsEquiv m t s).1) *
+          Complex.normSq (ψ (branchPartsEquiv m t s).1 (branchPartsEquiv m t s).2) := by
+    intro s
+    rw [star_mul_self_re,
+      branchState_entry α ψ s (branchPartsEquiv m t s).1 (branchPartsEquiv m t s).2 rfl rfl,
+      Complex.normSq_mul]
   have hsq : ∀ r : Fin (2 ^ t), sqNorm (ψ r) = ∑ w, Complex.normSq (ψ r w) := by
     intro r
     simp only [sqNorm]
@@ -181,9 +169,12 @@ theorem sqNorm_branchState {m t : ℕ} (α : Fin (2 ^ t) → ℂ)
       = ∑ s, Complex.normSq (α (branchPartsEquiv m t s).1) *
           Complex.normSq (ψ (branchPartsEquiv m t s).1 (branchPartsEquiv m t s).2) := by
         simp only [sqNorm]
-        exact Finset.sum_congr rfl (fun s _ => branchState_normSq_entry α ψ s)
+        exact Finset.sum_congr rfl (fun s _ => perEntry s)
+    _ = ∑ p : Fin (2 ^ t) × Fin (2 ^ m),
+          Complex.normSq (α p.1) * Complex.normSq (ψ p.1 p.2) :=
+        Fintype.sum_equiv (branchPartsEquiv m t) _ _ (fun s => rfl)
     _ = ∑ r, ∑ w, Complex.normSq (α r) * Complex.normSq (ψ r w) :=
-        sum_branchParts (fun r w => Complex.normSq (α r) * Complex.normSq (ψ r w))
+        Fintype.sum_prod_type _
     _ = ∑ r, Complex.normSq (α r) * sqNorm (ψ r) := by
         refine Finset.sum_congr rfl (fun r _ => ?_)
         simp only [← Finset.mul_sum, hsq r]
@@ -227,7 +218,12 @@ theorem acceptProb_branchState {m t : ℕ} (hm : 1 ≤ m) (α : Fin (2 ^ t) → 
           Complex.normSq (ψ (branchPartsEquiv (k + 1) t s).1 (branchPartsEquiv (k + 1) t s).2)
       else 0) := by
     intro s
-    rw [hq s, branchState_normSq_entry α ψ s]
+    rw [hq s]
+    by_cases h : qBit 0 (branchPartsEquiv (k + 1) t s).2.val = 1
+    · rw [ite_eq_left h, ite_eq_left h, star_mul_self_re,
+        branchState_entry α ψ s (branchPartsEquiv (k + 1) t s).1
+          (branchPartsEquiv (k + 1) t s).2 rfl rfl, Complex.normSq_mul]
+    · rw [ite_eq_right h, ite_eq_right h]
   have hacc : ∀ r : Fin (2 ^ t),
       acceptProb (ψ r) =
         ∑ w, (if qBit 0 w.val = 1 then Complex.normSq (ψ r w) else 0) := by
@@ -244,11 +240,15 @@ theorem acceptProb_branchState {m t : ℕ} (hm : 1 ≤ m) (α : Fin (2 ^ t) → 
         else 0) := by
         simp only [acceptProb]
         exact Finset.sum_congr rfl (fun s _ => perEntry s)
+    _ = ∑ p : Fin (2 ^ t) × Fin (2 ^ (k + 1)),
+          (if qBit 0 p.2.val = 1 then
+            Complex.normSq (α p.1) * Complex.normSq (ψ p.1 p.2)
+          else 0) :=
+        Fintype.sum_equiv (branchPartsEquiv (k + 1) t) _ _ (fun s => rfl)
     _ = ∑ r, ∑ w, (if qBit 0 w.val = 1 then
           Complex.normSq (α r) * Complex.normSq (ψ r w)
         else 0) :=
-        sum_branchParts (fun r w => if qBit 0 w.val = 1 then
-          Complex.normSq (α r) * Complex.normSq (ψ r w) else 0)
+        Fintype.sum_prod_type _
     _ = ∑ r, Complex.normSq (α r) * acceptProb (ψ r) := by
         refine Finset.sum_congr rfl (fun r _ => ?_)
         rw [hacc r, Finset.mul_sum]
@@ -266,7 +266,12 @@ theorem acceptProb_branchState_congr_normSq {m t : ℕ} {α α' : Fin (2 ^ t) �
       (if qBit 0 s.val = 1 then (starRingEnd ℂ (branchState α ψ s) * branchState α ψ s).re
         else 0) := by
     intro s
-    rw [branchState_normSq_entry α' ψ s, branchState_normSq_entry α ψ s, hα]
+    by_cases h : qBit 0 s.val = 1
+    · rw [ite_eq_left h, ite_eq_left h, star_mul_self_re, star_mul_self_re,
+        branchState_entry α' ψ s (branchPartsEquiv m t s).1 (branchPartsEquiv m t s).2 rfl rfl,
+        branchState_entry α ψ s (branchPartsEquiv m t s).1 (branchPartsEquiv m t s).2 rfl rfl,
+        Complex.normSq_mul, Complex.normSq_mul, hα]
+    · rw [ite_eq_right h, ite_eq_right h]
   simp only [acceptProb]
   exact Finset.sum_congr rfl (fun s _ => perS s)
 

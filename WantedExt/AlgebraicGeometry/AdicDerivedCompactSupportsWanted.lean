@@ -9,9 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.AdicModuleSectionsPushforward
 public import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupports
-public import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupportsModuleInjectives
 
 @[expose] public noncomputable section
 
@@ -42,9 +40,9 @@ open MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupports
 
 attribute [local instance] HasDerivedCategory.standard
 
-@[deprecated (since := "2026-12-03")]
-alias sectionsPushforwardNormalization :=
-  MathlibExt.AlgebraicGeometry.AdicModuleSectionsPushforward.sectionsPushforwardNormalization
+/-- Enough injectives for every scheme. -/
+public theorem_wanted moduleInjectives (E : Type) [CommRing E] [TopologicalSpace E]
+    [IsTopologicalRing E] : ModuleInjectives E
 
 /-- The derived adjunction for extension by zero along an open immersion. -/
 public def_wanted openDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpace E]
@@ -64,6 +62,11 @@ changes. -/
 public def_wanted ringedRefinementPasting (E : Type) [CommRing E] [TopologicalSpace E]
     [IsTopologicalRing E] {X S : Scheme} {f : X ⟶ S} {c d : Compactification f}
     (r : Refinement c d) : RingedRefinementPasting E r
+
+/-- Global sections of a direct image are global sections. -/
+public def_wanted sectionsPushforwardNormalization (E : Type) [CommRing E] [TopologicalSpace E]
+    [IsTopologicalRing E] {X Y : Scheme} (p : X ⟶ Y) [ModuleInjectives E] :
+    SectionsPushforwardNormalization E p
 
 /-- Derived global sections of a derived direct image. -/
 public def_wanted sectionsDerivedNormalization (E : Type) [CommRing E] [TopologicalSpace E]

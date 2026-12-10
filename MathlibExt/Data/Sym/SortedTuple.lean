@@ -24,8 +24,7 @@ function `Fin n → α`. Its inverse takes the multiset of entries of the tuple.
 For a finite alphabet `Fin m`, the number of nondecreasing tuples of length `n` is `Nat.choose
 (m+n-1) n`, using natural-number subtraction.
 
-Reference for the multiset coefficient: Stanley, *Enumerative Combinatorics*, Volume 1,
-second edition, §1.2.
+Reference: Stanley, *Enumerative Combinatorics*, Volume 1, Chapter 1.
 -/
 
 @[expose] public section

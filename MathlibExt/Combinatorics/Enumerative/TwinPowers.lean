@@ -201,22 +201,31 @@ private theorem odd_neg_pow_aux (a : PowerSeries ℝ) (l : ℕ) :
   have hodd : Odd (2 * l + 1) := ⟨l, by ring⟩
   exact hodd.neg_pow a
 
-/-- If `f ^ (2 * l + 1) = h (X ^ (2 * l + 1))` and `f`, `h` have zero constant coefficient,
-then substituting `-f` into `h (X ^ (2 * l + 1))` gives `h (-h)` evaluated at
-`X ^ (2 * l + 1)`. -/
-private theorem subst_neg_subst_X_pow (l : ℕ) (f h : PowerSeries ℝ)
+private theorem transfer_fwd_aux (l : ℕ)
+    (f h : PowerSeries ℝ)
     (hfn : f ^ (2 * l + 1) = h.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)))
     (hf0 : PowerSeries.constantCoeff f = 0)
-    (hh0 : PowerSeries.constantCoeff h = 0) :
-    PowerSeries.subst (-f) (h.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) =
-      PowerSeries.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))
-        (PowerSeries.subst (-h) h) := by
+    (hh0 : PowerSeries.constantCoeff h = 0)
+    (hff : PowerSeries.subst (-f) f = -(PowerSeries.X : PowerSeries ℝ)) :
+    PowerSeries.subst (-h) h = -(PowerSeries.X : PowerSeries ℝ) := by
+  have hn_ne : (2 * l + 1 : ℕ) ≠ 0 := by omega
+  have hXn0 : PowerSeries.constantCoeff ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) = 0 :=
+    constantCoeff_X_pow_ne_zero _ hn_ne
   have hXn : PowerSeries.HasSubst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) :=
-    PowerSeries.HasSubst.X_pow (by omega)
+    PowerSeries.HasSubst.of_constantCoeff_zero' hXn0
+  have hnegf0 : PowerSeries.constantCoeff (-f) = 0 := by simp [hf0]
   have hnegf : PowerSeries.HasSubst (-f) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' (by simp [hf0])
+    PowerSeries.HasSubst.of_constantCoeff_zero' hnegf0
+  have hnegh0 : PowerSeries.constantCoeff (-h) = 0 := by simp [hh0]
   have hnegh : PowerSeries.HasSubst (-h) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' (by simp [hh0])
+    PowerSeries.HasSubst.of_constantCoeff_zero' hnegh0
+  have hXn_ne : ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) ≠ 0 :=
+    pow_ne_zero _ PowerSeries.X_ne_zero
+  have hLHS : PowerSeries.subst (-f) (f ^ (2 * l + 1)) =
+      -(((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) := by
+    rw [PowerSeries.subst_pow hnegf, hff]
+    have hodd : Odd (2 * l + 1 : ℕ) := ⟨l, by ring⟩
+    exact hodd.neg_pow _
   have hcomp1 := PowerSeries.subst_comp_subst_apply (R := ℝ) (S := ℝ) (T := ℝ)
     (a := ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) (b := -f) hXn hnegf h
   have hXn_f : PowerSeries.subst (-f) ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) =
@@ -230,29 +239,10 @@ private theorem subst_neg_subst_X_pow (l : ℕ) (f h : PowerSeries ℝ)
     rw [subst_neg_apply _ _ hXn]
   have hcomp2 := PowerSeries.subst_comp_subst_apply (R := ℝ) (S := ℝ) (T := ℝ)
     (a := -h) (b := ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) hnegh hXn h
-  rw [hcomp1, hXn_f, hnegfn, hfn2, ← hsubXn_h, ← hcomp2]
-
-private theorem transfer_fwd_aux (l : ℕ)
-    (f h : PowerSeries ℝ)
-    (hfn : f ^ (2 * l + 1) = h.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)))
-    (hf0 : PowerSeries.constantCoeff f = 0)
-    (hh0 : PowerSeries.constantCoeff h = 0)
-    (hff : PowerSeries.subst (-f) f = -(PowerSeries.X : PowerSeries ℝ)) :
-    PowerSeries.subst (-h) h = -(PowerSeries.X : PowerSeries ℝ) := by
-  have hn_ne : (2 * l + 1 : ℕ) ≠ 0 := by omega
-  have hXn : PowerSeries.HasSubst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) :=
-    PowerSeries.HasSubst.X_pow hn_ne
-  have hnegf0 : PowerSeries.constantCoeff (-f) = 0 := by simp [hf0]
-  have hnegf : PowerSeries.HasSubst (-f) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' hnegf0
-  have hXn_ne : ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) ≠ 0 :=
-    pow_ne_zero _ PowerSeries.X_ne_zero
-  have hLHS : PowerSeries.subst (-f) (f ^ (2 * l + 1)) =
-      -(((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) := by
-    rw [PowerSeries.subst_pow hnegf, hff]
-    have hodd : Odd (2 * l + 1 : ℕ) := ⟨l, by ring⟩
-    exact hodd.neg_pow _
-  have hRHS_eq := subst_neg_subst_X_pow l f h hfn hf0 hh0
+  have hRHS_eq : PowerSeries.subst (-f) (h.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) =
+      PowerSeries.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))
+        (PowerSeries.subst (-h) h) := by
+    rw [hcomp1, hXn_f, hnegfn, hfn2, ← hsubXn_h, ← hcomp2]
   have happly := congrArg (PowerSeries.subst (-f)) hfn
   rw [hLHS] at happly
   have hsubXn_negX : PowerSeries.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))
@@ -277,11 +267,16 @@ private theorem transfer_bwd_aux (l : ℕ) (Bf : PowerSeries ℝ)
     (hhh : PowerSeries.subst (-h) h = -(PowerSeries.X : PowerSeries ℝ)) :
     PowerSeries.subst (-f) f = -(PowerSeries.X : PowerSeries ℝ) := by
   have hn_ne : (2 * l + 1 : ℕ) ≠ 0 := by omega
+  have hXn0 : PowerSeries.constantCoeff ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) = 0 :=
+    constantCoeff_X_pow_ne_zero _ hn_ne
   have hXn : PowerSeries.HasSubst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) :=
-    PowerSeries.HasSubst.X_pow hn_ne
+    PowerSeries.HasSubst.of_constantCoeff_zero' hXn0
   have hnegf0 : PowerSeries.constantCoeff (-f) = 0 := by simp [hf0]
   have hnegf : PowerSeries.HasSubst (-f) :=
     PowerSeries.HasSubst.of_constantCoeff_zero' hnegf0
+  have hnegh0 : PowerSeries.constantCoeff (-h) = 0 := by simp [hh0]
+  have hnegh : PowerSeries.HasSubst (-h) :=
+    PowerSeries.HasSubst.of_constantCoeff_zero' hnegh0
   have hXf0 : PowerSeries.constantCoeff ((PowerSeries.X : PowerSeries ℝ) * f) = 0 := by simp
   have hXf : PowerSeries.HasSubst ((PowerSeries.X : PowerSeries ℝ) * f) :=
     PowerSeries.HasSubst.of_constantCoeff_zero' hXf0
@@ -317,7 +312,23 @@ private theorem transfer_bwd_aux (l : ℕ) (Bf : PowerSeries ℝ)
       conv_lhs => rw [hfv]
       ring
     rw [hnegf_eq, ← mul_assoc]
-  have hRHS_eq := subst_neg_subst_X_pow l f h hfn hf0 hh0
+  have hcomp1 := PowerSeries.subst_comp_subst_apply (R := ℝ) (S := ℝ) (T := ℝ)
+    (a := ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) (b := -f) hXn hnegf h
+  have hXn_f : PowerSeries.subst (-f) ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) =
+      (-f) ^ (2 * l + 1) := by
+    rw [PowerSeries.subst_pow hnegf, PowerSeries.subst_X hnegf]
+  have hnegfn : (-f) ^ (2 * l + 1) = -(f ^ (2 * l + 1)) := odd_neg_pow_aux f l
+  have hfn2 : -(f ^ (2 * l + 1)) = -(h.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) := by
+    rw [hfn]
+  have hsubXn_h : PowerSeries.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) (-h) =
+      -(h.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) := by
+    rw [subst_neg_apply _ _ hXn]
+  have hcomp2 := PowerSeries.subst_comp_subst_apply (R := ℝ) (S := ℝ) (T := ℝ)
+    (a := -h) (b := ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) hnegh hXn h
+  have hRHS_eq : PowerSeries.subst (-f) (h.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) =
+      PowerSeries.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))
+        (PowerSeries.subst (-h) h) := by
+    rw [hcomp1, hXn_f, hnegfn, hfn2, ← hsubXn_h, ← hcomp2]
   have hqn : (PowerSeries.subst (-f) f) ^ (2 * l + 1) =
       -(((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) := by
     have h1 : (PowerSeries.subst (-f) f) ^ (2 * l + 1) =
@@ -515,8 +526,17 @@ private theorem Spow_2p {R : Type*} [CommRing R]
     rw [hk, pow_succ]
     ring
   rw [hcongr]
-  refine (Finset.eventually_constant_sum (N := n + 2) (fun x hx => ?_) (by omega)).symm
-  have hd0 : dCoeffNat (n + 1) x = 0 := dNat_eq_zero_of_lt (by omega)
+  have hsub : Finset.range (n + 2) ⊆ Finset.range (n + 3) := by
+    intro x hx
+    simp only [Finset.mem_range] at hx ⊢
+    omega
+  apply Finset.sum_subset hsub
+  intro x hx hnx
+  simp only [Finset.mem_range] at hx hnx
+  have hxeq : x = n + 2 := by omega
+  rw [hxeq]
+  have hd0 : dCoeffNat (n + 1) (n + 2) = 0 :=
+    dNat_eq_zero_of_lt (by omega)
   simp [hd0]
 
 private theorem Spow_p2 {R : Type*} [CommRing R]
@@ -537,7 +557,13 @@ private theorem Spow_p2 {R : Type*} [CommRing R]
     rw [hk, pow_add]
     ring
   rw [hcongr]
-  refine (Finset.eventually_constant_sum (N := n + 1) (fun x hx => ?_) (by omega)).symm
+  have hsub : Finset.range (n + 1) ⊆ Finset.range (n + 3) := by
+    intro x hx
+    simp only [Finset.mem_range] at hx ⊢
+    omega
+  apply Finset.sum_subset hsub
+  intro x hx hnx
+  simp only [Finset.mem_range] at hx hnx
   have hd0 : dCoeffNat n x = 0 := dNat_eq_zero_of_lt (by omega)
   simp [hd0]
 
@@ -760,9 +786,15 @@ private theorem Bh_subst (l : ℕ) (f h Bh : PowerSeries ℝ)
       ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) :=
     PowerSeries.HasSubst.X_pow hn
   have hXh := A_has h
+  have hA0 : PowerSeries.constantCoeff
+      ((PowerSeries.X : PowerSeries ℝ) * f) = 0 := by
+    simp only [map_mul, PowerSeries.constantCoeff_X, zero_mul]
+  have hAn0 : PowerSeries.constantCoeff
+      (((PowerSeries.X : PowerSeries ℝ) * f) ^ (2 * l + 1)) = 0 := by
+    rw [map_pow, hA0, zero_pow hn]
   have hAn : PowerSeries.HasSubst
       (((PowerSeries.X : PowerSeries ℝ) * f) ^ (2 * l + 1)) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' (by simp)
+    PowerSeries.HasSubst.of_constantCoeff_zero' hAn0
   have hcomp := PowerSeries.subst_comp_subst_apply (R := ℝ) (S := ℝ) (T := ℝ)
     (a := (PowerSeries.X : PowerSeries ℝ) * h)
     (b := (PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) hXh hXn
@@ -967,9 +999,15 @@ private theorem subst_LHS (l : ℕ) (f Bh : PowerSeries ℝ) :
       ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) :=
     PowerSeries.HasSubst.X_pow hn
   have hA := A_has f
+  have hA0 : PowerSeries.constantCoeff
+      ((PowerSeries.X : PowerSeries ℝ) * f) = 0 := by
+    simp only [map_mul, PowerSeries.constantCoeff_X, zero_mul]
+  have hAn0 : PowerSeries.constantCoeff
+      (((PowerSeries.X : PowerSeries ℝ) * f) ^ (2 * l + 1)) = 0 := by
+    rw [map_pow, hA0, zero_pow hn]
   have hAn : PowerSeries.HasSubst
       (((PowerSeries.X : PowerSeries ℝ) * f) ^ (2 * l + 1)) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' (by simp)
+    PowerSeries.HasSubst.of_constantCoeff_zero' hAn0
   have hcomp := PowerSeries.subst_comp_subst_apply (R := ℝ) (S := ℝ) (T := ℝ)
     (a := (PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))
     (b := (PowerSeries.X : PowerSeries ℝ) * f) hXn hA

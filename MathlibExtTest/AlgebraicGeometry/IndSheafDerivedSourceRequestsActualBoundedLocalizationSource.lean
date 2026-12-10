@@ -29,7 +29,7 @@ namespace IndSheafDerivedSourceRequestsActualBoundedLocalizationSource
 open CategoryTheory
 open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
 open MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
-open MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
+open WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
 
 private instance sourceAbelianPreadditive (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X] : Preadditive (IndSheaf k X) := Abelian.toPreadditive

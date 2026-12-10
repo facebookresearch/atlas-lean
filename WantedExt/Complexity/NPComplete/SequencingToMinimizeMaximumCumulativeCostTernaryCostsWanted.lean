@@ -20,13 +20,18 @@ Ph.D. thesis, University of Waterloo (1976) (not available to this formalization
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCostTernaryCostsDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCostWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCostTernaryCosts
+
+open MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCost
+  (SequencingToMinimizeMaximumCumulativeCostInstance Task cost
+    SequencingToMinimizeMaximumCumulativeCostFeasible)
 
 /-!
 # SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST with costs in {-1, 0, 1} is NP-complete
@@ -49,23 +54,36 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST belongs to NP with costs in `{-1, 0, 1}`.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted sequencingToMinimizeMaximumCumulativeCostTernaryCosts_mem_NP :
-    sequencingToMinimizeMaximumCumulativeCostTernaryCostsDec ∈ Cslib.Complexity.NP
+/-- Well-formedness of an instance: a well-formed SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST
+instance in which every cost is `-1`, `0` or `1`. -/
+def WellFormed (i : SequencingToMinimizeMaximumCumulativeCostInstance) : Prop :=
+  SequencingToMinimizeMaximumCumulativeCost.WellFormed i ∧
+    ∀ t : Task i, cost i t = -1 ∨ cost i t = 0 ∨ cost i t = 1
 
-/-- **SAT reduces to SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST with costs in `{-1, 0, 1}`.**
-The reduction is polynomial-time and preserves the decision on every bit string.
+open Classical in
+/-- SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST with costs in `{-1, 0, 1}` as a decision
+problem over bitstrings. -/
+noncomputable def sequencingToMinimizeMaximumCumulativeCostTernaryCostsDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := SequencingToMinimizeMaximumCumulativeCostInstance) x with
+  | some i => decide (WellFormed i ∧ SequencingToMinimizeMaximumCumulativeCostFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS7], comment; Abdel-Wahab
-(1976). -/
-public theorem_wanted satDec_polyManyOneRed_sequencingToMinimizeMaximumCumulativeCostTernaryCosts :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec sequencingToMinimizeMaximumCumulativeCostTernaryCostsDec
+/-- **SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST is NP-complete with costs in `{-1, 0, 1}`.**
+Source: Garey and Johnson (1979), [SS7], comment; Abdel-Wahab (1976). -/
+public theorem_wanted sequencingToMinimizeMaximumCumulativeCostTernaryCosts_npComplete :
+    sequencingToMinimizeMaximumCumulativeCostTernaryCostsDec ∈
+        MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L sequencingToMinimizeMaximumCumulativeCostTernaryCostsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCostTernaryCosts

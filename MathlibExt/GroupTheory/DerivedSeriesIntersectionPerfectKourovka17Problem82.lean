@@ -25,8 +25,7 @@ counterexample.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.82 (R.
-Mikhailov). UnsolvedMath record UM-00701384 (`KOU-17.82`), dataset ulamai/UnsolvedMath v1.8.0,
-CC BY 4.0.
+Mikhailov). UnsolvedMath record UM-00701384 (`KOU-17.82`), dataset ulamai/UnsolvedMath v1.8.0.
 
 The intersection is `D = ⨅ n, derivedSeries G n` (the `ω`-th term), trivial abelianization is `[D,
 D] = D`, and finitely presented is Mathlib's `Group.IsFinitelyPresented`; groups are taken in
@@ -433,11 +432,10 @@ private theorem intersection_eq_translations :
   le_antisymm intersection_le_translations (le_iInf translations_le_derivedSeries)
 
 /--
-**Negation of perfect derived-series intersections in finitely presented groups, as a statement.**
-There exists a finitely presented group $G$ such that the intersection $D = \bigcap_{n} G^{(n)}$ of
-the terms $G^{(n)}$ of the derived series of $G$ satisfies $[D, D] \ne D$. That is, the conjecture
-of Kourovka Problem 17.82 is false; the Kourovka Archive credits this answer to V. A. Roman'kov
-(2011).
+**The intersection of the derived series need not be perfect.** There exists a finitely presented
+group $G$ such that the intersection $D = \bigcap_{n} G^{(n)}$ of the terms $G^{(n)}$ of the
+derived series of $G$ satisfies $[D, D] \ne D$. That is, the conjecture of Kourovka Problem 17.82
+is false; the Kourovka Archive credits this answer to V. A. Roman'kov (2011).
 
 Source: E.
 I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st

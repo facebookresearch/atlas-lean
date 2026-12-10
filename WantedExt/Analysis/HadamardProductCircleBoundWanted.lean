@@ -23,8 +23,7 @@ open scoped BigOperators
 
 namespace MathlibExt.Analysis.HadamardProductCircleBoundWanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`AMR-022-6028`), CC BY 4.0. -/
+/-! Source record `AMR-022-6028__2306028`. -/
 
 /-- **Normalized univalent functions with their Taylor coefficients.** An element of the class
 $S$ is a function $f : \mathbb{C} \to \mathbb{C}$ together with a sequence $(a_m)_{m \ge 0}$ of

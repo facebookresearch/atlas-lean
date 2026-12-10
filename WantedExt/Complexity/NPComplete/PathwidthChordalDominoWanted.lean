@@ -18,7 +18,6 @@ technical report version: Computing Science Note 94/12, Eindhoven University of 
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -62,9 +61,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
 /-- Well-formedness of an instance: a well-formed instance of `PathwidthChordalGraphsWanted` (a
@@ -82,17 +83,12 @@ noncomputable def pathwidthChordalDominoDec :
   | some i => decide (WellFormed i ∧ PathwidthChordalGraphs.PathwidthChordalGraphsFeasible i)
   | none => false
 
-/-- **PATHWIDTH OF CHORDAL DOMINOES belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted pathwidthChordalDomino_mem_NP :
-    pathwidthChordalDominoDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PATHWIDTH OF CHORDAL DOMINOES.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Kloks, Kratsch and Müller (1995). -/
-public theorem_wanted satDec_polyManyOneRed_pathwidthChordalDomino :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec pathwidthChordalDominoDec
+/-- **PATHWIDTH OF CHORDAL DOMINOES is NP-complete.**
+Source: Kloks, Kratsch and Müller (1995). -/
+public theorem_wanted pathwidthChordalDomino_npComplete :
+    pathwidthChordalDominoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L pathwidthChordalDominoDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathwidthChordalDomino

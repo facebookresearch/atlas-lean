@@ -248,14 +248,6 @@ public theorem euler_odd_perfect_form (n : ℕ) (hodd : Odd n) (hperf : n.Perfec
     exact Nat.not_even_iff_odd.mpr hodd_prod hprod_even
   obtain ⟨q, hq_mem, hq_even⟩ := hexists_even
   have hq_prime : q.Prime := hprime_prime q hq_mem
-  have hprod_q : Finset.prod n.primeFactors
-      (fun r => Finset.sum (Finset.range (n.factorization r + 1))
-        (fun i => r ^ i)) =
-      Finset.sum (Finset.range (n.factorization q + 1)) (fun i => q ^ i) *
-        Finset.prod (n.primeFactors.erase q)
-          (fun r => Finset.sum (Finset.range (n.factorization r + 1))
-            (fun i => r ^ i)) :=
-    (Finset.mul_prod_erase n.primeFactors _ hq_mem).symm
   have huniq : ∀ p ∈ n.primeFactors,
       Even (Finset.sum (Finset.range (n.factorization p + 1))
         (fun i => p ^ i)) →
@@ -263,16 +255,32 @@ public theorem euler_odd_perfect_form (n : ℕ) (hodd : Odd n) (hperf : n.Perfec
     intro p hp heven_p
     by_contra hne
     have hp_ne_q : p ≠ q := hne
+    have h_ins_q : insert q (n.primeFactors.erase q) = n.primeFactors :=
+      Finset.insert_erase hq_mem
+    have hnot_q : q ∉ n.primeFactors.erase q := by
+      first | exact Finset.not_mem_erase q _ | simp
+    have hprod_q : Finset.prod n.primeFactors
+        (fun r => Finset.sum (Finset.range (n.factorization r + 1))
+          (fun i => r ^ i)) =
+        Finset.sum (Finset.range (n.factorization q + 1)) (fun i => q ^ i) *
+          Finset.prod (n.primeFactors.erase q)
+            (fun r => Finset.sum (Finset.range (n.factorization r + 1))
+              (fun i => r ^ i)) := by
+      conv_lhs => rw [← h_ins_q, Finset.prod_insert hnot_q]
     have hp_erase : p ∈ n.primeFactors.erase q :=
       Finset.mem_erase.mpr ⟨hp_ne_q, hp⟩
+    have h_ins_p : insert p ((n.primeFactors.erase q).erase p) =
+        n.primeFactors.erase q := Finset.insert_erase hp_erase
+    have hnot_p : p ∉ (n.primeFactors.erase q).erase p := by
+      first | exact Finset.not_mem_erase p _ | simp
     have hprod_p : Finset.prod (n.primeFactors.erase q)
         (fun r => Finset.sum (Finset.range (n.factorization r + 1))
           (fun i => r ^ i)) =
         Finset.sum (Finset.range (n.factorization p + 1)) (fun i => p ^ i) *
           Finset.prod ((n.primeFactors.erase q).erase p)
             (fun r => Finset.sum (Finset.range (n.factorization r + 1))
-              (fun i => r ^ i)) :=
-      (Finset.mul_prod_erase (n.primeFactors.erase q) _ hp_erase).symm
+              (fun i => r ^ i)) := by
+      conv_lhs => rw [← h_ins_p, Finset.prod_insert hnot_p]
     have hprod_eq : Finset.prod n.primeFactors
         (fun r => Finset.sum (Finset.range (n.factorization r + 1))
           (fun i => r ^ i)) =
@@ -316,8 +324,12 @@ public theorem euler_odd_perfect_form (n : ℕ) (hodd : Odd n) (hperf : n.Perfec
   have hsplit : Finset.prod n.primeFactors (fun p => p ^ n.factorization p) =
       q ^ n.factorization q *
         Finset.prod (n.primeFactors.erase q)
-          (fun p => p ^ n.factorization p) :=
-    (Finset.mul_prod_erase n.primeFactors _ hq_mem).symm
+          (fun p => p ^ n.factorization p) := by
+    have h_ins : insert q (n.primeFactors.erase q) = n.primeFactors :=
+      Finset.insert_erase hq_mem
+    have hnot : q ∉ n.primeFactors.erase q := by
+      first | exact Finset.not_mem_erase q _ | simp
+    conv_lhs => rw [← h_ins, Finset.prod_insert hnot]
   have hm2 : (Finset.prod (n.primeFactors.erase q)
       (fun p => p ^ (n.factorization p / 2))) ^ 2 =
       Finset.prod (n.primeFactors.erase q)
@@ -353,13 +365,41 @@ public theorem euler_odd_perfect_form (n : ℕ) (hodd : Odd n) (hperf : n.Perfec
       omega
     cases h02 with
     | inl h0 =>
-      have hprod4 : 4 ∣ Finset.prod n.primeFactors
+      have hdiv := Nat.div_add_mod
+        (Finset.sum (Finset.range (n.factorization q + 1)) (fun i => q ^ i)) 4
+      have hA4 : Finset.sum (Finset.range (n.factorization q + 1)) (fun i => q ^ i) =
+          4 * (Finset.sum (Finset.range (n.factorization q + 1)) (fun i => q ^ i) / 4) := by
+        omega
+      have hprod4 : (Finset.prod n.primeFactors
           (fun p => Finset.sum (Finset.range (n.factorization p + 1))
-            (fun i => p ^ i)) := by
-        rw [hprod_q]
-        exact Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero h0) _
+            (fun i => p ^ i))) % 4 = 0 := by
+        have h_ins : insert q (n.primeFactors.erase q) = n.primeFactors :=
+          Finset.insert_erase hq_mem
+        have hnot : q ∉ n.primeFactors.erase q := by
+          first | exact Finset.not_mem_erase q _ | simp
+        have hpe : Finset.prod n.primeFactors
+            (fun p => Finset.sum (Finset.range (n.factorization p + 1))
+              (fun i => p ^ i)) =
+            Finset.sum (Finset.range (n.factorization q + 1)) (fun i => q ^ i) *
+              Finset.prod (n.primeFactors.erase q)
+                (fun p => Finset.sum (Finset.range (n.factorization p + 1))
+                  (fun i => p ^ i)) := by
+          conv_lhs => rw [← h_ins, Finset.prod_insert hnot]
+        rw [hpe, hA4]
+        have hmm : (4 * (Finset.sum (Finset.range (n.factorization q + 1))
+            (fun i => q ^ i) / 4) *
+            Finset.prod (n.primeFactors.erase q)
+              (fun p => Finset.sum (Finset.range (n.factorization p + 1))
+                (fun i => p ^ i))) =
+            4 * ((Finset.sum (Finset.range (n.factorization q + 1))
+              (fun i => q ^ i) / 4) *
+              Finset.prod (n.primeFactors.erase q)
+                (fun p => Finset.sum (Finset.range (n.factorization p + 1))
+                  (fun i => p ^ i))) := by ring
+        rw [hmm]
+        omega
       rw [hprod_eq_2n] at hprod4
-      exact absurd hprod4 hnot4dvd
+      omega
     | inr h2 => exact h2
   have hq_odd := hprime_odd q hq_mem
   have hq13 : q % 4 = 1 ∨ q % 4 = 3 := by obtain ⟨k, hk⟩ := hq_odd; omega

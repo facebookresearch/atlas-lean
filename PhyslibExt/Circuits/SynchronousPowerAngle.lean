@@ -66,16 +66,13 @@ parts of `3 * V * conj I`, where the per-phase factor is the
 namespace PhyslibExt.Circuits.SynchronousPowerAngle
 
 /-- Generator current directed out toward the bus: the internal phasor at
-load angle minus the real terminal voltage, over the reactive impedance.
-With the convention `z / 0 = 0` it is `0` when `Xs = 0`; the model has
-`E, V, Xs > 0`. -/
+load angle minus the real terminal voltage, over the reactive impedance. -/
 noncomputable def synchronousCurrent (E V Xs delta : ℝ) : ℂ :=
   (((↑E : ℂ) * Complex.exp ((↑delta : ℂ) * Complex.I) - (↑V : ℂ)) /
     ((↑Xs : ℂ) * Complex.I))
 
 /-- Three-phase complex power at the terminals: three times the per-phase
-RMS complex power of the terminal voltage phasor and the current. With the generator current
-directed out toward the bus, it is the power delivered to the bus. -/
+RMS complex power of the terminal voltage phasor and the current. -/
 noncomputable def totalComplexPower (V : ℝ) (I : ℂ) : ℂ :=
   3 * PhyslibExt.Circuits.BalancedThreePhase.complexPower (↑V : ℂ) I
 
@@ -88,9 +85,9 @@ power. -/
 noncomputable def reactivePower (E V Xs delta : ℝ) : ℝ :=
   (totalComplexPower V (synchronousCurrent E V Xs delta)).im
 
-/-- Current in rectangular form, for `Xs > 0`: the sine component over the
-reactance in the real part, and the terminal-minus-cosine component over the
-reactance in the imaginary part. -/
+/-- Current in rectangular form: the sine component over the reactance in
+the real part, and the terminal-minus-cosine component over the reactance
+in the imaginary part. -/
 lemma synchronousCurrent_eq (E V Xs delta : ℝ) (hXs : 0 < Xs) :
     synchronousCurrent E V Xs delta =
       ((↑(E * Real.sin delta / Xs) : ℂ) +
@@ -112,32 +109,34 @@ lemma synchronousCurrent_eq (E V Xs delta : ℝ) (hXs : 0 < Xs) :
 
 /-! ## B. Power-angle formulas -/
 
-/-- Complex power of the synchronous current, for `Xs > 0`: real part
-`3 * V * E * sin delta / Xs` and imaginary part `3 * V * (E * cos delta - V) / Xs`. -/
-private lemma totalComplexPower_synchronousCurrent (E V Xs delta : ℝ) (hXs : 0 < Xs) :
-    totalComplexPower V (synchronousCurrent E V Xs delta) =
-      ⟨3 * V * E * Real.sin delta / Xs, 3 * V * (E * Real.cos delta - V) / Xs⟩ := by
-  unfold totalComplexPower PhyslibExt.Circuits.BalancedThreePhase.complexPower
-  rw [synchronousCurrent_eq E V Xs delta hXs]
-  apply Complex.ext <;> simp [Complex.sin_ofReal_re, Complex.cos_ofReal_re] <;> ring
-
-/-- Real power angle formula, for `E, V, Xs > 0`: three times the voltage
-product times the sine of the load angle over the synchronous reactance. -/
+/-- Real power angle formula: three times the voltage product times the
+sine of the load angle over the synchronous reactance. -/
 theorem realPower_eq (E V Xs delta : ℝ)
     (hE : 0 < E) (hV : 0 < V) (hXs : 0 < Xs) :
     realPower E V Xs delta = 3 * V * E * Real.sin delta / Xs := by
-  rw [realPower, totalComplexPower_synchronousCurrent E V Xs delta hXs]
+  have h3 : (3 : ℂ) = ((3 : ℝ) : ℂ) := (Complex.ofReal_ofNat 3).symm
+  unfold realPower totalComplexPower PhyslibExt.Circuits.BalancedThreePhase.complexPower
+  rw [synchronousCurrent_eq E V Xs delta hXs, h3]
+  simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+    Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im]
+  ring
 
-/-- Reactive power angle formula, for `E, V, Xs > 0`: three times the
-terminal voltage times the cosine term minus the terminal voltage, over the
-reactance. -/
+/-- Reactive power angle formula: three times the terminal voltage times
+the cosine term minus the terminal voltage, over the reactance. -/
 theorem reactivePower_eq (E V Xs delta : ℝ)
     (hE : 0 < E) (hV : 0 < V) (hXs : 0 < Xs) :
     reactivePower E V Xs delta = 3 * V * (E * Real.cos delta - V) / Xs := by
-  rw [reactivePower, totalComplexPower_synchronousCurrent E V Xs delta hXs]
+  have h3 : (3 : ℂ) = ((3 : ℝ) : ℂ) := (Complex.ofReal_ofNat 3).symm
+  unfold reactivePower totalComplexPower PhyslibExt.Circuits.BalancedThreePhase.complexPower
+  rw [synchronousCurrent_eq E V Xs delta hXs, h3]
+  simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+    Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im]
+  ring
 
-/-- Complex power in rectangular form, for `E, V, Xs > 0`: its real and
-imaginary parts are the two power angle formulas. -/
+/-- Complex power in rectangular form: its real and imaginary parts are
+the two power angle formulas. -/
 lemma totalComplexPower_eq (E V Xs delta : ℝ)
     (hE : 0 < E) (hV : 0 < V) (hXs : 0 < Xs) :
     (totalComplexPower V (synchronousCurrent E V Xs delta)).re =
@@ -147,10 +146,9 @@ lemma totalComplexPower_eq (E V Xs delta : ℝ)
   exact ⟨realPower_eq E V Xs delta hE hV hXs,
     reactivePower_eq E V Xs delta hE hV hXs⟩
 
-/-- Headline result: for `E, V, Xs > 0`, from the generator current model and
-the RMS complex power convention, the terminal real and reactive three-phase
-powers are the sine and cosine power angle formulas, and the generator current is
-`(E * exp (i * delta) - V) / (i * Xs)`. -/
+/-- Headline result: from the generator current model and the RMS complex
+power convention, the terminal real and reactive three-phase powers are
+the sine and cosine power angle formulas. -/
 theorem synchronousGenerator_powerAngle (E V Xs delta : ℝ)
     (hE : 0 < E) (hV : 0 < V) (hXs : 0 < Xs) :
     (totalComplexPower V (synchronousCurrent E V Xs delta)).re =
@@ -167,8 +165,8 @@ theorem synchronousGenerator_powerAngle (E V Xs delta : ℝ)
 
 /-! ## C. Validation cases -/
 
-/-- Zero load angle validation case, for `E, V, Xs > 0`: no real power is
-transferred, and the reactive power is the zero-angle cosine formula. -/
+/-- Zero load angle validation case: no real power is transferred, and the
+reactive power is the zero-angle cosine formula. -/
 lemma power_at_zero_angle (E V Xs : ℝ)
     (hE : 0 < E) (hV : 0 < V) (hXs : 0 < Xs) :
     realPower E V Xs 0 = 0 ∧
@@ -179,8 +177,8 @@ lemma power_at_zero_angle (E V Xs : ℝ)
   · rw [reactivePower_eq E V Xs 0 hE hV hXs, Real.cos_zero]
     ring
 
-/-- Positive angle validation case: for `E, V, Xs > 0` and a load angle
-strictly between zero and pi, the real power is positive. -/
+/-- Positive small angle validation case: for a load angle strictly
+between zero and pi, the real power is positive. -/
 lemma realPower_pos_of_angle_pos (E V Xs delta : ℝ)
     (hE : 0 < E) (hV : 0 < V) (hXs : 0 < Xs)
     (hd0 : 0 < delta) (hdpi : delta < Real.pi) :

@@ -11,7 +11,6 @@ module
 
 public import MathlibExt.Algebra.Homology.Hochschild.AdjacentBarEnveloping
 public import MathlibExt.LinearAlgebra.TensorPower.Antisymmetrization
-public import Mathlib.LinearAlgebra.ExteriorPower.Pairing
 public import MathlibExt.LinearAlgebra.TensorPower.Snoc
 public import MathlibExt.GroupTheory.Perm.OrderedDeletion
 
@@ -99,9 +98,9 @@ For a : Fin n → A, apply exterior antisymmetrization to
 Alt_n(a) = ∑_{π ∈ S_n} sign(π) u_n(a ∘ π). -/
 theorem unitOuterLinear_exteriorAntisymmetrization (n : ℕ) (a : Fin n → A) :
     unitOuterLinear k A n
-      (exteriorPower.toTensorPower k A n (exteriorPower.ιMulti k n a)) =
+      (TensorPower.exteriorAntisymmetrization k A n (exteriorPower.ιMulti k n a)) =
       antisymmetricBarWord k A n a := by
-  rw [exteriorPower.toTensorPower_apply_ιMulti, map_sum]
+  rw [TensorPower.exteriorAntisymmetrization_ιMulti, map_sum]
   apply Finset.sum_congr rfl
   intro π _
   change unitOuterLinear k A n ((Equiv.Perm.sign π : ℤ) • PiTensorProduct.tprod k (a ∘ π)) = _

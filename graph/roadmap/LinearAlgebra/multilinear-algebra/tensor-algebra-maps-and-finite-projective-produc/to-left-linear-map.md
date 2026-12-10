@@ -1,4 +1,0 @@
-# To Left Linear Map
-
-Over a commutative semiring k, restrict an A⊗_kB-linear map between modules with compatible
-commuting A,B-actions to an A-linear map with the same values.

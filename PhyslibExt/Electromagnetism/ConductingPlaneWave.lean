@@ -72,10 +72,10 @@ positivity assumptions are needed.
   depth is positive and reciprocal to the attenuation.
 - `neg_propagationConstant_not_forward`: the opposite root has
   nonpositive real part and negative imaginary part, so it is not the
-  forward, non-growing root.
+  forward attenuating root.
 - `abs_exp_neg_propagationConstant_mul`: the modulus of
-  `exp (-gamma * z)` at real depth `z` is `exp (-alpha * z)`, a decay
-  when `alpha > 0`.
+  `exp (-gamma * z)` at real depth `z` is the real decay
+  `exp (-alpha * z)`.
 - `planeWave_eq_re_forward_phasor_at_zero_sigma`: at zero
   conductivity the real cosine plane wave is the real part of the
   forward phasor `exp (+i * omega * t) * exp (-gamma * x)` of the
@@ -108,40 +108,33 @@ namespace PhyslibExt.Electromagnetism.ConductingPlaneWave
 
 /-! ## A. Declared propagation model -/
 
-/-- Attenuation constant `alpha` for positive medium parameters. Defined for all real inputs (with
-`x / 0 = 0` and `√x = 0` for `x < 0`), it is `0` when `omega * epsilon = 0` or
-`mu * epsilon < 0`. -/
+/-- Attenuation constant `alpha` for positive medium parameters. -/
 noncomputable def attenuationConstant (epsilon mu omega sigma : ℝ) : ℝ :=
   omega * Real.sqrt (mu * epsilon / 2) *
     Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)
 
-/-- Phase constant `beta` for positive medium parameters. Defined for all real inputs (with
-`x / 0 = 0` and `√x = 0` for `x < 0`), it is `0` when `omega * epsilon = 0` or
-`mu * epsilon < 0`. -/
+/-- Phase constant `beta` for positive medium parameters. -/
 noncomputable def phaseConstant (epsilon mu omega sigma : ℝ) : ℝ :=
   omega * Real.sqrt (mu * epsilon / 2) *
     Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)
 
-/-- Forward propagation constant `gamma = alpha + i * beta` (time dependence `exp (+i omega t)`,
-forward wave `exp (-gamma z)`). -/
+/-- Forward propagation constant `gamma = alpha + i * beta`. -/
 noncomputable def propagationConstant (epsilon mu omega sigma : ℝ) : ℂ :=
   (attenuationConstant epsilon mu omega sigma : ℂ) +
     Complex.I * (phaseConstant epsilon mu omega sigma : ℂ)
 
-/-- Skin depth `1 / alpha`, meaningful when attenuation is positive; with `1 / 0 = 0` it is `0` when
-`alpha = 0`, for instance at `sigma = 0`. -/
+/-- Skin depth `1 / alpha`, meaningful when attenuation is positive. -/
 noncomputable def skinDepth (epsilon mu omega sigma : ℝ) : ℝ :=
   1 / attenuationConstant epsilon mu omega sigma
 
-/-- The squared propagation equation in complex form, for the plane wave
-`exp (+i omega t) exp (-gamma z)`. -/
+/-- The squared propagation equation in complex form. -/
 def satisfiesDispersionEquation (epsilon mu omega sigma : ℝ) (gamma : ℂ) : Prop :=
   gamma ^ 2 = (-(omega ^ 2 * mu * epsilon) : ℂ) +
     Complex.I * (omega * mu * sigma : ℂ)
 
 /-! ## B. Root choice and dispersion verification -/
 
-/-- For `epsilon, mu, omega > 0` and `sigma ≥ 0`, attenuation is nonnegative. -/
+/-- Attenuation is nonnegative. -/
 lemma attenuationConstant_nonneg (epsilon mu omega sigma : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
     (hsigma : 0 ≤ sigma) :
@@ -152,7 +145,7 @@ lemma attenuationConstant_nonneg (epsilon mu omega sigma : ℝ)
     positivity
   · exact Real.sqrt_nonneg _
 
-/-- For `epsilon, mu, omega > 0` and `sigma ≥ 0`, the phase constant is strictly positive. -/
+/-- The phase constant is strictly positive. -/
 lemma phaseConstant_pos (epsilon mu omega sigma : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
     (hsigma : 0 ≤ sigma) :
@@ -164,7 +157,7 @@ lemma phaseConstant_pos (epsilon mu omega sigma : ℝ)
     have h := Real.sqrt_nonneg (1 + (sigma / (omega * epsilon)) ^ 2)
     linarith
 
-/-- For `epsilon, mu, omega > 0`, positive conductivity gives strictly positive attenuation. -/
+/-- Positive conductivity gives strictly positive attenuation. -/
 lemma attenuationConstant_pos_of_sigma_pos (epsilon mu omega sigma : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
     (hsigma : 0 < sigma) :
@@ -186,30 +179,8 @@ lemma propagationConstant_eq (epsilon mu omega sigma : ℝ) :
         Complex.I * (phaseConstant epsilon mu omega sigma : ℂ) := by
   rfl
 
-/-- For `epsilon, mu > 0`, the squared attenuation constant is
-`omega ^ 2 * (mu * epsilon / 2) * (√(1 + (sigma / (omega * epsilon)) ^ 2) - 1)`. -/
-private lemma attenuationConstant_sq (epsilon mu omega sigma : ℝ)
-    (hepsilon : 0 < epsilon) (hmu : 0 < mu) :
-    attenuationConstant epsilon mu omega sigma ^ 2 =
-      omega ^ 2 * (mu * epsilon / 2) * (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) := by
-  have hr_ge_one : 1 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) := by
-    rw [Real.one_le_sqrt]
-    have h := sq_nonneg (sigma / (omega * epsilon))
-    linarith
-  unfold attenuationConstant
-  rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by linarith)]
-
-/-- For `epsilon, mu > 0`, the squared phase constant is
-`omega ^ 2 * (mu * epsilon / 2) * (√(1 + (sigma / (omega * epsilon)) ^ 2) + 1)`. -/
-private lemma phaseConstant_sq (epsilon mu omega sigma : ℝ)
-    (hepsilon : 0 < epsilon) (hmu : 0 < mu) :
-    phaseConstant epsilon mu omega sigma ^ 2 =
-      omega ^ 2 * (mu * epsilon / 2) * (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1) := by
-  unfold phaseConstant
-  rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
-
-/-- Headline verification: for `epsilon, mu, omega > 0` and `sigma ≥ 0`, the forward root satisfies
-the squared propagation equation for the stated sign convention. -/
+/-- Headline verification: the forward root satisfies the squared
+propagation equation for the stated sign convention. -/
 theorem propagationConstant_sq (epsilon mu omega sigma : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
     (hsigma : 0 ≤ sigma) :
@@ -219,24 +190,110 @@ theorem propagationConstant_sq (epsilon mu omega sigma : ℝ)
   have h_diff : (attenuationConstant epsilon mu omega sigma) ^ 2 -
       (phaseConstant epsilon mu omega sigma) ^ 2 =
       -(omega ^ 2 * mu * epsilon) := by
-    rw [attenuationConstant_sq epsilon mu omega sigma hepsilon hmu,
-      phaseConstant_sq epsilon mu omega sigma hepsilon hmu]
+    unfold attenuationConstant phaseConstant
+    have hm_nonneg : 0 ≤ mu * epsilon / 2 := by positivity
+    have hr_ge_one : 1 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) := by
+      rw [Real.one_le_sqrt]
+      have h := sq_nonneg (sigma / (omega * epsilon))
+      linarith
+    have hr_sub_nonneg : 0 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1 := by
+      linarith
+    have hsq_m : (Real.sqrt (mu * epsilon / 2)) ^ 2 = mu * epsilon / 2 :=
+      Real.sq_sqrt hm_nonneg
+    have hsq_sub : (Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) ^ 2 =
+        Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1 :=
+      Real.sq_sqrt hr_sub_nonneg
+    have hr_add_nonneg : 0 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1 := by
+      have h := Real.sqrt_nonneg (1 + (sigma / (omega * epsilon)) ^ 2)
+      linarith
+    have hsq_add : (Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) ^ 2 =
+        Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1 :=
+      Real.sq_sqrt hr_add_nonneg
+    have hα : (omega * Real.sqrt (mu * epsilon / 2) *
+        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) ^ 2 =
+        omega ^ 2 * (mu * epsilon / 2) *
+          (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) := by
+      rw [mul_pow, mul_pow, hsq_m, hsq_sub]
+    have hβ : (omega * Real.sqrt (mu * epsilon / 2) *
+        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) ^ 2 =
+        omega ^ 2 * (mu * epsilon / 2) *
+          (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1) := by
+      rw [mul_pow, mul_pow, hsq_m, hsq_add]
+    rw [hα, hβ]
     ring
   have h_prod : 2 * (attenuationConstant epsilon mu omega sigma) *
       (phaseConstant epsilon mu omega sigma) =
       omega * mu * sigma := by
-    have hα := attenuationConstant_nonneg epsilon mu omega sigma hepsilon hmu homega hsigma
-    have hβ := (phaseConstant_pos epsilon mu omega sigma hepsilon hmu homega hsigma).le
+    unfold attenuationConstant phaseConstant
+    have hm_nonneg : 0 ≤ mu * epsilon / 2 := by positivity
+    have h_inner_nonneg : 0 ≤ (1 : ℝ) + (sigma / (omega * epsilon)) ^ 2 := by
+      have h := sq_nonneg (sigma / (omega * epsilon))
+      linarith
     have hr_sq : (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2)) ^ 2 =
         1 + (sigma / (omega * epsilon)) ^ 2 :=
-      Real.sq_sqrt (by positivity)
-    -- both sides are nonnegative, so it suffices to compare their squares
-    rw [← pow_left_inj₀ (by positivity) (by positivity) two_ne_zero, mul_pow, mul_pow,
-      attenuationConstant_sq epsilon mu omega sigma hepsilon hmu,
-      phaseConstant_sq epsilon mu omega sigma hepsilon hmu]
-    linear_combination (norm := skip) (omega ^ 2 * mu * epsilon) ^ 2 * hr_sq
-    field_simp
-    ring
+      Real.sq_sqrt h_inner_nonneg
+    have hr_ge_one : 1 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) := by
+      rw [Real.one_le_sqrt]
+      have h := sq_nonneg (sigma / (omega * epsilon))
+      linarith
+    have hr_sub_nonneg : 0 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1 := by
+      linarith
+    have hs_nonneg : 0 ≤ sigma / (omega * epsilon) := by positivity
+    have hsq_m : (Real.sqrt (mu * epsilon / 2)) ^ 2 = mu * epsilon / 2 :=
+      Real.sq_sqrt hm_nonneg
+    have h_sqrt_mul : Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
+        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1) =
+        Real.sqrt ((Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
+          (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) := by
+      rw [Real.sqrt_mul hr_sub_nonneg]
+    have h_mul_eq : (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
+        (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1) =
+        (sigma / (omega * epsilon)) ^ 2 := by
+      have h : (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
+          (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1) =
+          (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2)) ^ 2 - 1 := by ring
+      rw [h, hr_sq]
+      ring
+    have h_sqrt_eq : Real.sqrt ((Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
+        (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) =
+        sigma / (omega * epsilon) := by
+      rw [h_mul_eq, Real.sqrt_sq_eq_abs, abs_of_nonneg hs_nonneg]
+    have hωε_ne : omega * epsilon ≠ 0 := ne_of_gt (mul_pos homega hepsilon)
+    have hB : (omega * Real.sqrt (mu * epsilon / 2)) ^ 2 =
+        omega ^ 2 * (mu * epsilon / 2) := by
+      rw [mul_pow, hsq_m]
+    have hprod : (omega * Real.sqrt (mu * epsilon / 2) *
+        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) *
+        (omega * Real.sqrt (mu * epsilon / 2) *
+        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) =
+        (omega ^ 2 * (mu * epsilon / 2)) * (sigma / (omega * epsilon)) := by
+      calc (omega * Real.sqrt (mu * epsilon / 2) *
+          Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) *
+          (omega * Real.sqrt (mu * epsilon / 2) *
+          Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1))
+          = ((omega * Real.sqrt (mu * epsilon / 2)) *
+            (omega * Real.sqrt (mu * epsilon / 2))) *
+            (Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
+            Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) := by ring
+        _ = ((omega * Real.sqrt (mu * epsilon / 2)) ^ 2) *
+            (Real.sqrt ((Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
+            (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1))) := by
+            rw [h_sqrt_mul]
+            ring
+        _ = (omega ^ 2 * (mu * epsilon / 2)) * (sigma / (omega * epsilon)) := by
+            rw [hB, h_sqrt_eq]
+    calc 2 * (omega * Real.sqrt (mu * epsilon / 2) *
+        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) *
+        (omega * Real.sqrt (mu * epsilon / 2) *
+        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1))
+        = 2 * (((omega * Real.sqrt (mu * epsilon / 2) *
+          Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) *
+          (omega * Real.sqrt (mu * epsilon / 2) *
+          Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)))) := by ring
+      _ = 2 * ((omega ^ 2 * (mu * epsilon / 2)) * (sigma / (omega * epsilon))) := by
+          rw [hprod]
+      _ = omega * mu * sigma := by
+          field_simp
   have hz_re : (propagationConstant epsilon mu omega sigma).re =
       attenuationConstant epsilon mu omega sigma := by
     unfold propagationConstant
@@ -257,8 +314,7 @@ theorem propagationConstant_sq (epsilon mu omega sigma : ℝ)
     simp
     linear_combination h_prod
 
-/-- The same verification (for `epsilon, mu, omega > 0` and `sigma ≥ 0`), with the squared equation
-written out. -/
+/-- The same verification, with the squared equation written out. -/
 theorem propagationConstant_sq_eq (epsilon mu omega sigma : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
     (hsigma : 0 ≤ sigma) :
@@ -269,8 +325,8 @@ theorem propagationConstant_sq_eq (epsilon mu omega sigma : ℝ)
   unfold satisfiesDispersionEquation at h
   exact h
 
-/-- Bundle: for `epsilon, mu, omega > 0` and `sigma ≥ 0`, the squared equation holds and
-the chosen root is the forward, non-growing one (`alpha ≥ 0`, `beta > 0`). -/
+/-- Headline bundle: the squared equation holds and the chosen root
+is the forward attenuating one. -/
 theorem dispersion_verification (epsilon mu omega sigma : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
     (hsigma : 0 ≤ sigma) :
@@ -284,16 +340,15 @@ theorem dispersion_verification (epsilon mu omega sigma : ℝ)
 
 /-! ## C. Lossless and skin-depth reductions -/
 
-/-- Lossless reduction: for `epsilon, mu, omega > 0`, at zero conductivity there is no
-attenuation. -/
+/-- Lossless reduction: at zero conductivity there is no attenuation. -/
 lemma attenuationConstant_zero_sigma (epsilon mu omega : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega) :
     attenuationConstant epsilon mu omega 0 = 0 := by
   unfold attenuationConstant
   simp
 
-/-- Lossless reduction: for `epsilon, mu, omega > 0`, at zero conductivity the phase constant is the
-lossless wavenumber. -/
+/-- Lossless reduction: at zero conductivity the phase constant is
+the lossless wavenumber. -/
 lemma phaseConstant_zero_sigma (epsilon mu omega : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega) :
     phaseConstant epsilon mu omega 0 = omega * Real.sqrt (mu * epsilon) := by
@@ -311,7 +366,7 @@ lemma phaseConstant_zero_sigma (epsilon mu omega : ℝ)
       = omega * (Real.sqrt (mu * epsilon / 2) * Real.sqrt 2) := by ring
     _ = omega * Real.sqrt (mu * epsilon) := by rw [h_eq]
 
-/-- Lossless reduction: for `epsilon, mu, omega > 0`, at zero conductivity the propagation constant
+/-- Lossless reduction: at zero conductivity the propagation constant
 is purely imaginary with the lossless wavenumber. -/
 lemma propagationConstant_zero_sigma (epsilon mu omega : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega) :
@@ -322,7 +377,7 @@ lemma propagationConstant_zero_sigma (epsilon mu omega : ℝ)
     phaseConstant_zero_sigma epsilon mu omega hepsilon hmu homega]
   simp
 
-/-- For `epsilon, mu, omega > 0`, with positive conductivity the skin depth is positive and
+/-- With positive conductivity the skin depth is positive and
 reciprocal to the attenuation. -/
 lemma skinDepth_pos_and_mul_eq_one (epsilon mu omega sigma : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
@@ -339,8 +394,9 @@ lemma skinDepth_pos_and_mul_eq_one (epsilon mu omega sigma : ℝ)
 
 /-! ## D. Root exclusion and sign convention -/
 
-/-- The opposite root has the same square but is not the forward, non-growing root: its real part
-is nonpositive and its imaginary part is negative for `epsilon, mu, omega > 0` and `sigma ≥ 0`. -/
+/-- The opposite root has the same square but is not the forward
+attenuating root: its real part is nonpositive and its imaginary
+part is negative under the headline hypotheses. -/
 lemma neg_propagationConstant_not_forward (epsilon mu omega sigma : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
     (hsigma : 0 ≤ sigma) :
@@ -372,9 +428,9 @@ lemma opposite_sign_equation_ne (epsilon mu omega sigma : ℝ)
 
 /-! ## E. Travelling-wave and real-field consequences -/
 
-/-- Modulus of the travelling phasor: for all real parameters and real depth `z`, the
-modulus of `exp (-gamma * z)` is `exp (-alpha * z)`, with `alpha` the attenuation constant. It
-decays in `z` when `alpha > 0` (for `epsilon, mu, omega > 0` and `sigma > 0`). -/
+/-- Attenuation of the travelling phasor: for real depth `z`, the
+modulus of `exp (-gamma * z)` is the real exponential decay given by
+the attenuation constant. -/
 lemma abs_exp_neg_propagationConstant_mul (epsilon mu omega sigma : ℝ)
     (z : ℝ) :
     ‖Complex.exp
@@ -387,12 +443,15 @@ lemma abs_exp_neg_propagationConstant_mul (epsilon mu omega sigma : ℝ)
     Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
     Complex.I_re, Complex.I_im]
 
-/-- For `epsilon, mu, omega > 0` and zero conductivity, the real cosine plane wave with wavenumber
-the phase constant `beta` is the real part of `exp (i * (beta * x - omega * t)) * E0`. This is the
-complex conjugate of the forward phasor `exp (i * (omega * t - beta * x)) * E0` of the declared
-convention, that is the phasor of the opposite time convention; the two have the same real part
-because cosine is even, so this identity does not check the sign convention. The phasor of the
-declared convention is `planeWave_eq_re_forward_phasor_at_zero_sigma`. -/
+/-- At zero conductivity, the real cosine plane wave with wavenumber
+the phase constant `beta` is the real part of
+`exp (i * (beta * x - omega * t)) * E0`. This is the complex conjugate
+of the forward phasor `exp (i * (omega * t - beta * x)) * E0` of the
+declared convention, that is the phasor of the opposite time
+convention; the two have the same real part because cosine is even,
+so this identity does not check the sign convention. The phasor of
+the declared convention is
+`planeWave_eq_re_forward_phasor_at_zero_sigma`. -/
 lemma planeWave_eq_re_phasor_at_zero_sigma (E0 epsilon mu omega : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega) (x t : ℝ) :
     PhyslibExt.Electromagnetism.ElectrostaticsAndLinearWaves.planeWave
@@ -408,9 +467,10 @@ lemma planeWave_eq_re_phasor_at_zero_sigma (E0 epsilon mu omega : ℝ)
   rw [Complex.exp_ofReal_mul_I_re]
   ring
 
-/-- For `epsilon, mu, omega > 0` and zero conductivity, the real cosine plane wave with wavenumber
-the phase constant is the real part of the forward phasor of the declared convention,
-`exp (+i * omega * t) * exp (-gamma * x) * E0` with `gamma` the propagation constant. -/
+/-- At zero conductivity, the real cosine plane wave with wavenumber
+the phase constant is the real part of the forward phasor of the
+declared convention, `exp (+i * omega * t) * exp (-gamma * x) * E0`
+with `gamma` the propagation constant. -/
 lemma planeWave_eq_re_forward_phasor_at_zero_sigma (E0 epsilon mu omega : ℝ)
     (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega) (x t : ℝ) :
     PhyslibExt.Electromagnetism.ElectrostaticsAndLinearWaves.planeWave

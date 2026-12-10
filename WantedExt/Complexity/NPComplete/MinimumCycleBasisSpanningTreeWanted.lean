@@ -19,9 +19,10 @@ doi:10.1145/355984.355988.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.MinimumCycleBasisSpanningTreeDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeWanted
 
 @[expose] public section
 
@@ -54,30 +55,50 @@ edges `{u, v}` of `G` that are not edges of `T` (each edge once, as `u < v`).
 The instance (vertex count `n`, edge list, bound `B`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`), `WellFormed` (simple edge list, `0 < B`) and the
 notion of a spanning tree for `G` (a Mathlib `SimpleGraph.IsTree` on all of `V` with `T ≤ G`)
-are those of `CSLibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeDefs`
+are those of `WantedExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeWanted`
 ([ND3], the source of the transformation).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **MINIMUM CYCLE BASIS SPANNING TREE belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted minimumCycleBasisSpanningTree_mem_NP :
-    minimumCycleBasisSpanningTreeDec ∈ Cslib.Complexity.NP
+open Classical in
+/-- The sum of `T.dist u v + 1` over the edges `{u, v}` of `G` that are not edges of `T` (each
+once, as `u < v`); `T.dist` is `0` between vertices `T` does not connect. When `T` is a
+spanning tree of `G`, this is the total length of the fundamental cycles of `G` with respect
+to `T`. -/
+noncomputable def fundamentalCycleLength {n : ℕ} (G T : SimpleGraph (Fin n)) : ℕ :=
+  ∑ u : Fin n, ∑ v ∈ Finset.univ.filter (fun v => u < v ∧ G.Adj u v ∧ ¬ T.Adj u v),
+    (T.dist u v + 1)
 
-/-- **SAT reduces to MINIMUM CYCLE BASIS SPANNING TREE.** The reduction is polynomial-time and
-preserves the decision on every bit string.
+/-- A spanning tree `T ≤ G` whose fundamental cycles have total length at most `B`. -/
+def MinimumCycleBasisSpanningTreeFeasible (i : ShortestTotalPathLengthSpanningTreeInstance) :
+    Prop :=
+  ∃ T : SimpleGraph (Fin i.1), T ≤ Graph i ∧ T.IsTree ∧
+    fundamentalCycleLength (Graph i) T ≤ i.2.2
 
-For the underlying NP-hardness result: Johnson (1985), NP-completeness column 14, problem [2];
-Deo, Prabhu and Krishnamoorthy (1982). -/
-public theorem_wanted satDec_polyManyOneRed_minimumCycleBasisSpanningTree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumCycleBasisSpanningTreeDec
+open Classical in
+/-- MINIMUM CYCLE BASIS SPANNING TREE as a decision problem over bitstrings. -/
+noncomputable def minimumCycleBasisSpanningTreeDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := ShortestTotalPathLengthSpanningTreeInstance) x with
+  | some i => decide (WellFormed i ∧ MinimumCycleBasisSpanningTreeFeasible i)
+  | none => false
+
+/-- **MINIMUM CYCLE BASIS SPANNING TREE is NP-complete.** Source: Johnson (1985),
+NP-completeness column 14, problem [2]; Deo, Prabhu and Krishnamoorthy (1982). -/
+public theorem_wanted minimumCycleBasisSpanningTree_npComplete :
+    minimumCycleBasisSpanningTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L minimumCycleBasisSpanningTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCycleBasisSpanningTree

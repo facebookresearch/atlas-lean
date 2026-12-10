@@ -21,22 +21,22 @@ assignment, overloading, exceptions, generics; no soundness claim.
 set_option autoImplicit false
 namespace Cslib.FeatherweightJava
 
-/-- Class names, as natural numbers (Lecture #30 classes). -/
+/-- Class names (Lecture #30 classes). -/
 abbrev CName := Nat
 
-/-- Method names, as natural numbers (Lecture #30 methods). -/
+/-- Method names (Lecture #30 methods). -/
 abbrev MName := Nat
 
-/-- Field names, as natural numbers (Lecture #30 fields). -/
+/-- Field names (Lecture #30 fields). -/
 abbrev FName := Nat
 
-/-- Variable names, as natural numbers (Lecture #30 variables). -/
+/-- Variable names (Lecture #30 variables). -/
 abbrev VName := Nat
 
-/-- Root class Object, the name `0`; well-formed tables do not declare it (Lecture #30). -/
+/-- Predeclared root Object, never a table entry (Lecture #30). -/
 def Object : CName := 0
 
-/-- The this variable, the variable name `0` (Lecture #30). -/
+/-- The this variable (Lecture #30). -/
 def thisVar : VName := 0
 
 mutual
@@ -67,8 +67,7 @@ def Expr.Args.length : Expr.Args -> Nat
   | .cons _ tail => tail.length + 1
 
 mutual
-  /-- Class names referenced by an expression, as a list with repeats kept: receiver first, then
-  arguments; `new` and casts prepend their class (helper for WellFormed). -/
+  /-- Class names referenced by an expression (helper for WellFormed). -/
   def Expr.classRefs : Expr → List CName :=
     fun e => match e with
     | .var _ => []
@@ -77,24 +76,21 @@ mutual
     | .new cls args => cls :: Expr.Args.classRefs args
     | .cast cls expr => cls :: Expr.classRefs expr
 
-  /-- Class names referenced by an argument list, concatenated left to right with repeats kept
-  (helper for WellFormed). -/
+  /-- Class names referenced by an argument list (helper for WellFormed). -/
   def Expr.Args.classRefs : Expr.Args → List CName :=
     fun args => match args with
     | .nil => []
     | .cons head tail => Expr.classRefs head ++ Expr.Args.classRefs tail
 end
 
-/-- Method declaration: the return class, the parameters as an ordered list of (parameter class,
-variable name) pairs, and the body expression; the class pairs it with a name (Lecture #30). -/
+/-- Method declaration: return, params, body (Lecture #30). -/
 structure MethodDecl where
   ret : CName
   params : List (CName × VName)
   body : Expr
 deriving DecidableEq
 
-/-- Class declaration: name, superclass, typed fields, constructor parameters and named methods;
-no constructor body is stored (Lecture #30 classes). -/
+/-- Class declaration (Lecture #30 classes). -/
 structure ClassDecl where
   name : CName
   super : CName
@@ -103,9 +99,7 @@ structure ClassDecl where
   methods : List (MName × MethodDecl)
 deriving DecidableEq
 
-/-- Class names a class declaration references, as a list with repeats kept: superclass, field
-classes, constructor parameter classes, then each method's return, parameter and body classes
-(helper for WellFormed). -/
+/-- Class names a class declaration references (helper for WellFormed). -/
 def ClassDecl.classRefs (cd : ClassDecl) : List CName :=
   cd.super :: (cd.fields.map Prod.fst ++ cd.ctorParams.map Prod.fst ++
     cd.methods.flatMap fun p =>
@@ -136,9 +130,7 @@ def supersAux (ct : ClassTable) : Nat → CName → List CName :=
     | none => [C]
     | some cd => C :: supersAux ct fuel cd.super
 
-/-- Superclass chain from `C`, at most `ct.length + 1` names: it stops at Object, at an
-undeclared class, or at the fuel bound; a name declared twice follows its first declaration
-(helper). -/
+/-- Chain from C up to Object on acyclic tables (helper). -/
 def supers (ct : ClassTable) (C : CName) : List CName :=
   supersAux ct (ct.length + 1) C
 
@@ -157,10 +149,7 @@ def fields (ct : ClassTable) (C : CName) : Option (List (CName × FName)) :=
         | some cd => some (cd.fields ++ fs)
     (supers ct C).foldl step (some [])
 
-/-- The first method declaration named `m` found walking the superclass chain of `C` upward,
-skipping `Object` and undeclared classes and searching at each name only the method list of its
-first declaration in the table; it returns the declaration, not the class declaring it
-(MB-CLASS/MB-SUPER). -/
+/-- First defining class upward (MB-CLASS/MB-SUPER). -/
 def lookupMethod (ct : ClassTable) (m : MName) (C : CName) :
     Option MethodDecl :=
   (supers ct C).findSome? fun D =>
@@ -169,14 +158,12 @@ def lookupMethod (ct : ClassTable) (m : MName) (C : CName) :
       (lookupClass ct D).bind fun cd =>
         (cd.methods.find? fun p => p.1 == m).map Prod.snd
 
-/-- Method type lookup: the parameter classes and return class of the method found by
-`lookupMethod`, or `none` (MT-CLASS/MT-SUPER). -/
+/-- Method type lookup (MT-CLASS/MT-SUPER). -/
 def mtype (ct : ClassTable) (m : MName) (C : CName) :
     Option (List CName × CName) :=
   (lookupMethod ct m C).map fun md => (md.params.map Prod.fst, md.ret)
 
-/-- Method body lookup: the parameter names and body of the method found by `lookupMethod`, or
-`none` (MB-CLASS/MB-SUPER). -/
+/-- Method body lookup (MB-CLASS/MB-SUPER via lookupMethod). -/
 def mbody (ct : ClassTable) (m : MName) (C : CName) :
     Option (List VName × Expr) :=
   (lookupMethod ct m C).map fun md => (md.params.map Prod.snd, md.body)
@@ -247,16 +234,14 @@ def fieldValue : List (CName × FName) → Expr.Args → FName → Option Expr :
   | (_, f) :: tl, .cons v vs =>
     if f == g then some v else fieldValue tl vs g
 
-/-- Pair parameter names with argument expressions position by position, truncating to the
-shorter list; E-INVK checks that the arguments are values and that the lengths agree (helper for
-E-INVK). -/
+/-- Pair parameter names with argument values (helper for E-INVK). -/
 def zipArgs : List VName → Expr.Args → List (VName × Expr) :=
   fun xs args => match xs, args with
   | [], _ => []
   | _, .nil => []
   | x :: xtl, .cons h ttl => (x, h) :: zipArgs xtl ttl
 
-/-- Typing context mapping each variable to an optional class (Lecture #30). -/
+/-- Typing context mapping variables to types (Lecture #30). -/
 abbrev Ctx := VName → Option CName
 
 mutual
@@ -300,8 +285,7 @@ def contextOf (C : CName) (params : List (CName × VName)) : Ctx :=
   fun x => if x = thisVar then some C
     else (params.find? (fun p => p.2 == x)).map Prod.fst
 
-/-- Method well-formedness for an arbitrary class declaration and named method: body typing and
-override (METHOD-OK); `ClassOk` requires `MethodOk` for every method listed in the class. -/
+/-- Method well-formedness: body typing and override (METHOD-OK). -/
 def MethodOk (ct : ClassTable) (cd : ClassDecl) (p : MName × MethodDecl) :
     Prop :=
   (∃ A, Typing ct (contextOf cd.name p.2.params) p.2.body A ∧
@@ -351,8 +335,7 @@ mutual
   | castCongr {C : CName} {e e' : Expr} :
     Step ct e e' → Step ct (.cast C e) (.cast C e')
 
-  /-- Argument-list stepping (E-CONTEXT): the head steps with the tail unchanged, or the head is a
-  value and the tail steps. -/
+  /-- Argument-list stepping, left-to-right (E-CONTEXT). -/
   inductive ArgsStep (ct : ClassTable) : Expr.Args → Expr.Args → Prop where
   | head {e e' : Expr} {args : Expr.Args} :
     Step ct e e' → ArgsStep ct (.cons e args) (.cons e' args)
@@ -365,7 +348,7 @@ end
 def Steps (ct : ClassTable) : Expr → Expr → Prop :=
   Relation.ReflTransGen (Step ct)
 
-/-- Superclass chain length is at most the table size plus one, `ct.length + 1` (helper). -/
+/-- Superclass chain length is bounded by table size (helper). -/
 theorem supers_length_le (ct : ClassTable) (C : CName) :
     (supers ct C).length ≤ ct.length + 1 := by
   have h : ∀ (fuel : Nat) (C : CName),
@@ -399,8 +382,7 @@ theorem fields_object (ct : ClassTable) :
     fields ct Object = some [] := by
   simp [fields]
 
-/-- In a well-formed class table, the fields of a declared class `C ≠ Object` extend its
-superclass's fields, when these are defined, with its own fields (F-CLASS). -/
+/-- Fields extend super fields with own fields (F-CLASS). -/
 theorem fields_step {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {fs : List (CName × FName)} : C ≠ Object →
     lookupClass ct C = some cd → fields ct cd.super = some fs →
@@ -646,8 +628,7 @@ theorem fields_step {ct : ClassTable} (h : WellFormed ct) {C : CName}
     simp only [List.append_nil]
     exact hdistS
 
-/-- In a well-formed class table, method type finds a locally defined method of a declared class
-(MT-CLASS). -/
+/-- Method type finds locally defined method (MT-CLASS). -/
 theorem mtype_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} {md : MethodDecl} :
     lookupClass ct C = some cd → (m, md) ∈ cd.methods →
@@ -720,8 +701,7 @@ theorem mtype_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     simp only [lookupMethod, hU, List.findSome?_cons, hhead]
   simp only [mtype, hLM, Option.map_some]
 
-/-- In a well-formed class table, method type recurses to superclass when the declared class
-lacks the method (MT-SUPER). -/
+/-- Method type recurses to superclass when missing (MT-SUPER). -/
 theorem mtype_step_none {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} : lookupClass ct C = some cd →
     (∀ p ∈ cd.methods, p.1 ≠ m) → mtype ct m C = mtype ct m cd.super := by
@@ -864,8 +844,7 @@ theorem mtype_step_none {ct : ClassTable} (h : WellFormed ct) {C : CName}
     simp only [lookupMethod, hShape, List.findSome?_cons, hhead]
   simp only [mtype, hLM]
 
-/-- In a well-formed class table, method body finds a locally defined method of a declared class
-(MB-CLASS). -/
+/-- Method body finds locally defined method (MB-CLASS). -/
 theorem mbody_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} {md : MethodDecl} :
     lookupClass ct C = some cd → (m, md) ∈ cd.methods →
@@ -938,8 +917,7 @@ theorem mbody_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     simp only [lookupMethod, hU, List.findSome?_cons, hhead]
   simp only [mbody, hLM, Option.map_some]
 
-/-- In a well-formed class table, method body recurses to superclass when the declared class
-lacks the method (MB-SUPER). -/
+/-- Method body recurses to superclass when missing (MB-SUPER). -/
 theorem mbody_step_none {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} : lookupClass ct C = some cd →
     (∀ p ∈ cd.methods, p.1 ≠ m) → mbody ct m C = mbody ct m cd.super := by

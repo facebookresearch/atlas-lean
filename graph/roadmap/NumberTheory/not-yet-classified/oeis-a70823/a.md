@@ -1,3 +1,0 @@
-# A
-
-The concatenation recurrence.

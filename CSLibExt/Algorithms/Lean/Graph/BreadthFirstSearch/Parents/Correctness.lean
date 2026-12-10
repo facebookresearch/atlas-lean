@@ -122,19 +122,6 @@ public theorem predecessor_chain_unique {V : Type u} [BEq V] [Hashable V] [Lawfu
     · simpa only [bfsWithParents, TimeM.ret_bind, TimeM.ret_pure] using otherLinked
     · exact linked
 
-/-- Let $G$ be a finite directed graph given by adjacency lists and $s$, $v$ vertices. Every list
-from $s$ to $v$ in which each vertex after the first has the preceding one as its saved parent in
-the breadth-first search forest of $G$ from $s$ is also a chain of edges of $G$ from $s$ to $v$. -/
-private lemma predecessor_chain_edge {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (graph : DirectedAdjacency V) (source vertex : V) (chain : List V)
-    (linked : chain.IsChainFromTo
-      (fun parent child => (bfsWithParents graph source).ret.predecessor child = some parent)
-      source vertex) :
-    chain.IsChainFromTo graph.Edge source vertex :=
-  ⟨linked.isChain.imp (fun {parent child} edge =>
-    predecessor_edge graph source child parent edge),
-    linked.ne_nil, linked.head_eq, linked.getLast_eq⟩
-
 /-- **Saved-parent chains are simple.** Let $G$ be a finite directed graph given by adjacency
 lists and let $s$ and $v$ be vertices. If a list of vertices starts at $s$, ends at $v$, and each
 of its vertices after the first has the preceding vertex as its saved parent in the breadth-first
@@ -145,8 +132,12 @@ public theorem predecessor_chain_nodup {V : Type u} [BEq V] [Hashable V] [Lawful
       (fun parent child => (bfsWithParents graph source).ret.predecessor child = some parent)
       source vertex) :
     chain.Nodup := by
+  have graphChain : chain.IsChainFromTo graph.Edge source vertex :=
+    ⟨linked.isChain.imp (fun {parent child} edge =>
+      predecessor_edge graph source child parent edge),
+      linked.ne_nil, linked.head_eq, linked.getLast_eq⟩
   obtain ⟨distance, found⟩ := (distance_present_iff_reachable graph source vertex).mpr
-    (predecessor_chain_edge graph source vertex chain linked).reflTransGen
+    graphChain.reflTransGen
   apply parentInvariant_chain_nodup graph source
     (parentRun graph graph.vertices.length (parentInitial source).ret).ret
     (parentFinal_invariant graph source) vertex distance
@@ -291,22 +282,6 @@ private lemma followEvents_missing {V : Type u} [BEq V] [LawfulBEq V]
   | zero => omega
   | succ fuel => simp [followEvents, nonsource, missing]
 
-/-- Let $G$ be a finite directed graph given by adjacency lists and $s$, $v$ vertices. Every list
-from $s$ to $v$ in which each vertex after the first has the preceding one as its saved parent in
-the breadth-first search forest of $G$ from $s$ is no longer than that forest's discovery order. -/
-private lemma predecessor_chain_length_le_order {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (graph : DirectedAdjacency V) (source vertex : V) (chain : List V)
-    (linked : chain.IsChainFromTo
-      (fun parent child => (bfsWithParents graph source).ret.predecessor child = some parent)
-      source vertex) :
-    chain.length ≤ (bfsWithParents graph source).ret.order.length := by
-  have simple := predecessor_chain_nodup graph source vertex chain linked
-  have chainBound := simple.length_le_of_subset
-    (fun child member =>
-      (order_mem_iff_reachable graph source child).mpr
-        ((predecessor_chain_edge graph source vertex chain linked).reflTransGen_of_mem member))
-  simpa only [bfsWithParents_ret] using chainBound
-
 private lemma parentFinal_follow {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (graph : DirectedAdjacency V) (source vertex : V) (distance : Nat)
     (found : (bfs graph source).distance vertex = some distance) :
@@ -324,8 +299,19 @@ private lemma parentFinal_follow {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
       (fun parent child => (bfsWithParents graph source).ret.predecessor child = some parent)
       source vertex := by
     simpa only [bfsWithParents, TimeM.ret_bind, TimeM.ret_pure] using linked
-  have chainBound := predecessor_chain_length_le_order graph source vertex chain publicLinked
-  have decoratedBound : distance ≤ (bfsWithParents graph source).ret.order.length := by omega
+  have graphChain : chain.IsChainFromTo graph.Edge source vertex :=
+    ⟨publicLinked.isChain.imp (fun {parent child} edge =>
+      predecessor_edge graph source child parent edge),
+      publicLinked.ne_nil, publicLinked.head_eq, publicLinked.getLast_eq⟩
+  have bound : distance ≤ (bfs graph source).order.length := by
+    have simple := predecessor_chain_nodup graph source vertex chain publicLinked
+    have chainBound := simple.length_le_of_subset
+        (fun child member =>
+          (order_mem_iff_reachable graph source child).mpr
+            (graphChain.reflTransGen_of_mem member))
+    omega
+  have decoratedBound : distance ≤ (bfsWithParents graph source).ret.order.length := by
+    simpa only [bfsWithParents_ret] using bound
   obtain ⟨path, pathLinked, pathLength, actual⟩ :=
     parentInvariant_follow graph source
       (parentRun graph graph.vertices.length (parentInitial source).ret).ret
@@ -345,8 +331,11 @@ private lemma parentFinal_unreachable {V : Type u} [BEq V] [Hashable V] [LawfulB
     subst vertex
     exact unreachable (Relation.ReflTransGen.refl)
   have missing := (predecessor_eq_none_iff graph source vertex).mpr (Or.inr unreachable)
-  have decoratedPositive : 0 < (bfsWithParents graph source).ret.order.length :=
-    predecessor_chain_length_le_order graph source source [source] List.isChainFromTo_singleton
+  have positive : 0 < (bfs graph source).order.length :=
+    List.length_pos_iff.mpr (List.ne_nil_of_mem
+      ((order_mem_iff_reachable graph source source).mpr Relation.ReflTransGen.refl))
+  have decoratedPositive : 0 < (bfsWithParents graph source).ret.order.length := by
+    simpa only [bfsWithParents_ret] using positive
   exact followParents_none (bfsWithParents graph source).ret.predecessor source vertex
     (bfsWithParents graph source).ret.order.length decoratedPositive nonsource missing
 
@@ -397,8 +386,11 @@ public theorem BFSForest.pathTo?_spec {V : Type u} [BEq V] [Hashable V] [LawfulB
   rw [returned] at same
   simp only [Option.some.injEq] at same
   subst path
-  refine ⟨linked, predecessor_chain_edge graph source vertex chain linked,
-    predecessor_chain_nodup graph source vertex chain linked,
+  have graphChain : chain.IsChainFromTo graph.Edge source vertex :=
+    ⟨linked.isChain.imp (fun {parent child} edge =>
+      predecessor_edge graph source child parent edge),
+      linked.ne_nil, linked.head_eq, linked.getLast_eq⟩
+  refine ⟨linked, graphChain, predecessor_chain_nodup graph source vertex chain linked,
     ⟨distance, found, pathLength⟩, ?_⟩
   intro other otherLinked
   have walk := otherLinked.relatesInSteps
@@ -415,8 +407,18 @@ private lemma parentFinal_events {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
       (bfsWithParents graph source).ret.order.length vertex =
         ⟨distance + 1, distance, distance + 1⟩ := by
   obtain ⟨chain, linked, chainLength, _⟩ := parentFinal_follow graph source vertex distance found
-  have chainBound := predecessor_chain_length_le_order graph source vertex chain linked
-  have bound : distance ≤ (bfsWithParents graph source).ret.order.length := by omega
+  have graphChain : chain.IsChainFromTo graph.Edge source vertex :=
+    ⟨linked.isChain.imp (fun {parent child} edge =>
+      predecessor_edge graph source child parent edge),
+      linked.ne_nil, linked.head_eq, linked.getLast_eq⟩
+  have simple := predecessor_chain_nodup graph source vertex chain linked
+  have chainBound := simple.length_le_of_subset
+    (fun child member => (order_mem_iff_reachable graph source child).mpr
+      (graphChain.reflTransGen_of_mem member))
+  have bound : distance ≤ (bfsWithParents graph source).ret.order.length := by
+    have order := congrArg (fun result : BFSResult V => result.order.length)
+      (bfsWithParents_ret graph source)
+    omega
   have events := parentInvariant_followEvents graph source
     (parentRun graph graph.vertices.length (parentInitial source).ret).ret
     (parentFinal_invariant graph source) vertex distance
@@ -434,8 +436,11 @@ private lemma parentFinal_missing_events {V : Type u} [BEq V] [Hashable V] [Lawf
     subst vertex
     exact unreachable Relation.ReflTransGen.refl
   have missing := (predecessor_eq_none_iff graph source vertex).mpr (Or.inr unreachable)
-  have decoratedPositive : 0 < (bfsWithParents graph source).ret.order.length :=
-    predecessor_chain_length_le_order graph source source [source] List.isChainFromTo_singleton
+  have positive : 0 < (bfs graph source).order.length :=
+    List.length_pos_iff.mpr (List.ne_nil_of_mem
+      ((order_mem_iff_reachable graph source source).mpr Relation.ReflTransGen.refl))
+  have decoratedPositive : 0 < (bfsWithParents graph source).ret.order.length := by
+    simpa only [bfsWithParents_ret] using positive
   exact followEvents_missing (bfsWithParents graph source).ret.predecessor source vertex
     (bfsWithParents graph source).ret.order.length decoratedPositive nonsource missing
 

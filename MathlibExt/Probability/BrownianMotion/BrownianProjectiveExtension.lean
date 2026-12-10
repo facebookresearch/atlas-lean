@@ -47,14 +47,6 @@ open scoped ENNReal
 
 namespace StatMech.SLE
 
-/-- A path lies in the prefix cylinder of index `n` iff it lies in `cylinder (I k) (L k)` for
-every `k ≤ n`. -/
-private lemma mem_cylinder_cylinderPrefixBase_iff (I : Nat → Finset Real)
-    (L : ∀ k, Set (I k → Real)) (n : Nat) (x : Real → Real) :
-    x ∈ cylinder (cylinderPrefixSupport I n) (cylinderPrefixBase I L n) ↔
-      ∀ k ≤ n, x ∈ cylinder (I k) (L k) := by
-  simp only [cylinder_cylinderPrefixBase, Set.mem_iInter]
-
 /-- The Brownian content is continuous at `∅` along decreasing sequences of measurable cylinders. -/
 theorem brownianProjectiveContent_tendsto_zero
     (A : Nat → Set (Real → Real))
@@ -99,9 +91,16 @@ theorem brownianProjectiveContent_tendsto_zero
         (cylinderPrefixBase I L n).Nonempty := hnone n
     have hprefixAnti : Antitone (fun n =>
         (cylinder (cylinderPrefixSupport I n) (cylinderPrefixBase I L n) :
-          Set (Real → Real))) := fun a b hab x hx =>
-      (mem_cylinder_cylinderPrefixBase_iff I L a x).2 fun k hka =>
-        (mem_cylinder_cylinderPrefixBase_iff I L b x).1 hx k (hka.trans hab)
+          Set (Real → Real))) := by
+      intro a b hab x hx
+      change x ∈ (cylinder (cylinderPrefixSupport I b)
+        (cylinderPrefixBase I L b) : Set (Real → Real)) at hx
+      change x ∈ (cylinder (cylinderPrefixSupport I a)
+        (cylinderPrefixBase I L a) : Set (Real → Real))
+      rw [cylinder_cylinderPrefixBase] at hx ⊢
+      simp only [Set.mem_iInter] at hx ⊢
+      intro k hka
+      exact hx k (hka.trans hab)
     obtain ⟨x, hx⟩ := nonempty_iInter_cylinder_of_compact
       (cylinderPrefixSupport I) (cylinderPrefixBase I L)
       (cylinderPrefixBase_isCompact I L hLcompact) hprefixNonempty
@@ -109,8 +108,10 @@ theorem brownianProjectiveContent_tendsto_zero
     have hxA : x ∈ iInter A := by
       rw [Set.mem_iInter]
       intro k
+      have hxPrefix := Set.mem_iInter.1 hx k
+      rw [cylinder_cylinderPrefixBase] at hxPrefix
       have hxL : x ∈ (cylinder (I k) (L k) : Set (Real → Real)) :=
-        (mem_cylinder_cylinderPrefixBase_iff I L k x).1 (Set.mem_iInter.1 hx k) k le_rfl
+        Set.mem_iInter.1 (Set.mem_iInter.1 hxPrefix k) le_rfl
       rw [hAeq k]
       rw [mem_cylinder] at hxL ⊢
       exact hLsubset k hxL
@@ -136,7 +137,9 @@ theorem brownianProjectiveContent_tendsto_zero
     have hxPrefix : x ∈
         (cylinder (cylinderPrefixSupport I N) (cylinderPrefixBase I L N) :
           Set (Real → Real)) := by
-      refine (mem_cylinder_cylinderPrefixBase_iff I L N x).2 fun k hkN => ?_
+      rw [cylinder_cylinderPrefixBase]
+      simp only [Set.mem_iInter]
+      intro k hkN
       have hxAk : x ∈ A k := hanti hkN hxAN
       rw [hAeq k, mem_cylinder] at hxAk
       have hxNotDiff :

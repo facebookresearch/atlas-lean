@@ -1,3 +1,0 @@
-# Innocuous
-
-Innocuous: not sensitive.

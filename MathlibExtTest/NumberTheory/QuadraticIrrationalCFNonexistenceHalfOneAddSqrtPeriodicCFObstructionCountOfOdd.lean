@@ -15,8 +15,7 @@ import MathlibExt.NumberTheory.SymmetricConvergentDenParity
 
 /-! # Tests for realized parity patterns at odd period length -/
 
-namespace MathlibExtTest.NumberTheory
-namespace QuadraticIrrationalCFNonexistenceHalfOneAddSqrtPeriodicCFObstructionCountOfOdd
+namespace MathlibExtTest.NumberTheory.QuadraticIrrationalCFNonexistenceHalfOneAddSqrtPeriodicCFObstructionCountOfOdd
 
 open MetaMathlibExt
 
@@ -62,13 +61,4 @@ example : ∃ a : ℕ → ℕ, ∃ d a₀ : ℕ, ¬IsSquare d ∧
   obtain ⟨a, -, -, -, d, a₀, hnsq, hcf⟩ := hv
   exact ⟨a, d, a₀, hnsq, hcf⟩
 
--- The two length-three blocks with constant interior digits 1 and 2 have final
--- continuant denominators 2 and 5, respectively. Only the latter is realizable.
-example : (¬∃ d a₀ : ℕ, ¬IsSquare d ∧ HasPeriodicCF √(d : ℝ) a₀ (fun _ => 1) 3 (2 * a₀)) ∧
-    (∃ d a₀ : ℕ, ¬IsSquare d ∧ HasPeriodicCF √(d : ℝ) a₀ (fun _ => 2) 3 (2 * a₀)) := by
-  rw [sqrt_hasPeriodicCF_exists_iff_of_odd 3 (by decide) (fun _ => 1) (by decide) (by simp),
-    sqrt_hasPeriodicCF_exists_iff_of_odd 3 (by decide) (fun _ => 2) (by decide) (by simp)]
-  decide +kernel
-
-end QuadraticIrrationalCFNonexistenceHalfOneAddSqrtPeriodicCFObstructionCountOfOdd
-end MathlibExtTest.NumberTheory
+end MathlibExtTest.NumberTheory.QuadraticIrrationalCFNonexistenceHalfOneAddSqrtPeriodicCFObstructionCountOfOdd

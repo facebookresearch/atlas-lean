@@ -24,13 +24,17 @@ P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 1 (notati
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobsDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobs
+
+open MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobs
+  (UniformMachinesWeightedLateJobsInstance UniformMachinesWeightedLateJobsFeasible)
 
 /-!
 # IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs, is NP-complete
@@ -45,7 +49,7 @@ job `i`?
 
 This is `Pm||Σw_iU_i` in the notation of Brucker's *Scheduling Algorithms* and of the
 Brucker-Knust classification: the special case of `Qm||Σw_iU_i`
-(`UniformMachinesWeightedLateJobsDefs`) in which every machine has speed `1`. An instance is a
+(`UniformMachinesWeightedLateJobsWanted`) in which every machine has speed `1`. An instance is a
 `Qm||Σw_iU_i` instance whose `m` listed speeds are all `(1, 1)`, and the schedules and the
 question are those of that module (a machine and a start time `S(i) ≥ 0` per job, jobs on one
 machine occupying disjoint intervals `[S(i), S(i) + p_i)`); due dates, weights and `K` are
@@ -64,27 +68,36 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs
-to NP for every fixed number `m ≥ 1` of machines.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted parallelMachinesWeightedLateJobs_mem_NP (m : ℕ) (hm : 1 ≤ m) :
-    parallelMachinesWeightedLateJobsDec m ∈ Cslib.Complexity.NP
+/-- Well-formedness of an instance for the fixed number `m` of machines: a well-formed
+`Qm||Σw_iU_i` instance (positive processing times, due dates, weights and `K`; exactly `m`
+speeds; one due date and one weight per job) in which every speed is `(1, 1)`, that is `1`. -/
+def WellFormed (m : ℕ) (i : UniformMachinesWeightedLateJobsInstance) : Prop :=
+  UniformMachinesWeightedLateJobs.WellFormed m i ∧ ∀ s ∈ i.1.1.2.1, s = (1, 1)
 
-/-- **PARTITION reduces to IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs
-(`Pm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines.** The reduction is polynomial-time
-and preserves the decision on every bit string.
+open Classical in
+/-- IDENTICAL PARALLEL MACHINE SCHEDULING on `m` machines, weighted number of late jobs
+(`Pm||Σw_iU_i`), as a decision problem over bitstrings. -/
+noncomputable def parallelMachinesWeightedLateJobsDec (m : ℕ) :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := UniformMachinesWeightedLateJobsInstance) x with
+  | some i => decide (WellFormed m i ∧ UniformMachinesWeightedLateJobsFeasible i)
+  | none => false
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS3]; Karp (1972); Brucker and
-Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted partitionDec_polyManyOneRed_parallelMachinesWeightedLateJobs (m : ℕ)
-    (hm : 1 ≤ m) :
-    Cslib.Complexity.PolyManyOneRed
-      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec
-      (parallelMachinesWeightedLateJobsDec m)
+/-- **IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), is
+NP-complete for every fixed number `m ≥ 1` of machines.** Source: Garey and Johnson (1979),
+[SS3]; Karp (1972); Brucker and Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted parallelMachinesWeightedLateJobs_npComplete (m : ℕ) (hm : 1 ≤ m) :
+    parallelMachinesWeightedLateJobsDec m ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L (parallelMachinesWeightedLateJobsDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobs

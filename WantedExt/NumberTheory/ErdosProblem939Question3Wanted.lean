@@ -19,8 +19,7 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem939Question3Wanted
 
-/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`EP-939`), CC BY 4.0. -/
+/-! Source record `UM-00002394-Q003`. -/
 /-- `n > 0` is 3-powerful: `p ^ 3 ∣ n` for every prime `p ∣ n`. -/
 def IsThreePowerful (n : ℕ) : Prop :=
   0 < n ∧ ∀ p : ℕ, Nat.Prime p → p ∣ n → p ^ 3 ∣ n

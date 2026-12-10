@@ -21,8 +21,7 @@ open scoped Topology
 
 namespace MathlibExt.Analysis.AMR22Problem5019Wanted
 
-/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`AMR-022-5019`), CC BY 4.0. -/
+/-! Source record `AMR-022-5019`. -/
 
 namespace AMR22P5019
 
