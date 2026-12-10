@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/RelativelyPrimeSubsetCounts.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2aae548522478d8555ed335849ff1345b588e168cb18622dd9966283b544f94e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proof refactor — factor Möbius inversion out of relatively prime subset counts (quality pass); no statement or docstring changes.", "upstream_sha256": "bca68253ab85eb1d6c5c89f0cf83cad38e8683e1d40c4869c962b461b7392c6d"}
+  ]
+}
