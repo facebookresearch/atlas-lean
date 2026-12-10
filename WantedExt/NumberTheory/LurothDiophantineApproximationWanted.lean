@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDimension
 public import MathlibExt.NumberTheory.LurothDiophantineApproximation
+public import MathlibExt.NumberTheory.LurothDiophantineApproximationRpowLimsup
 public import WantedExt.NumberTheory.LurothConsecutiveDigitsWanted
 
 namespace MetaMathlibExt
@@ -192,34 +193,6 @@ public theorem_wanted hausdorffMeasure_limsup_closedBall_of_volume (c r : ℕ �
       limsup (fun n => Metric.closedBall (c n) (r n ^ s)) atTop) = 1) :
     μH[s] (limsup (fun n => Metric.closedBall (c n) (r n)) atTop) = ∞ ∧
       ENNReal.ofReal s ≤ dimH (limsup (fun n => Metric.closedBall (c n) (r n)) atTop)
-
-/-- **Lüroth $q^{-\tau}$-well approximable numbers as a limsup over convergent triples.** Let
-$\tau \ge 0$ and let $L(\tau)$ be the set of Lüroth $\psi$-well approximable numbers for
-$\psi(q) = q^{-\tau}$. For a triple $t = (c, Q, d)$ in the set $S$ of Lüroth convergent triples, put
-$B_t = (c, c + Q^{-(1+\tau)}) \cap (c, c + 1/((d - 1)Q)]$. Then $L(\tau)$ consists of the real
-numbers $x$ that lie in $B_t$ for infinitely many $t \in S$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Proposition 5. -/
-public theorem_wanted lurothWellApproximableSet_rpow_eq_limsup (τ : ℝ) (hτ : 0 ≤ τ) :
-    lurothWellApproximableSet (fun q => ((q : ℝ) ^ τ)⁻¹) =
-      {x | {t ∈ lurothTripleSet |
-        x ∈ Set.Ioo (t.1 : ℝ) (t.1 + ((t.2.1 : ℝ) ^ (1 + τ))⁻¹) ∩
-          Set.Ioc (t.1 : ℝ) (t.1 + (((t.2.2 : ℝ) - 1) * t.2.1)⁻¹)}.Infinite}
-
-/-- **Lüroth well approximable numbers as a limsup over convergent triples.** Let $\psi$ be a
-function from the natural numbers to $(0, 1]$ whose lower order at infinity $\tau_\psi$ is greater
-than $1$. Then the set $L(\psi)$ of Lüroth $\psi$-well approximable numbers consists of the real
-numbers $x$ for which there are infinitely many triples $(c, Q, d)$ in the set $S$ of Lüroth
-convergent triples with $c < x < c + \psi(Q)/Q$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Proposition 7. -/
-public theorem_wanted lurothWellApproximableSet_eq_limsup (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 < ψ q) (hψ1 : ∀ q, ψ q ≤ 1) (hτ : 1 < lowerOrderAtInfinity ψ) :
-    lurothWellApproximableSet ψ =
-      {x | {t ∈ lurothTripleSet |
-        x ∈ Set.Ioo (t.1 : ℝ) (t.1 + ψ t.2.1 / t.2.1)}.Infinite}
 
 /-- **Tan–Zhou theorem (Lüroth analogue of Khintchine's theorem).** Let $\psi$ be a non-increasing
 function from the natural numbers (including $0$) to $(0, 1]$ that is not identically $1$, that

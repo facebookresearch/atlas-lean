@@ -22,7 +22,7 @@ of_henselianLocalRing.lean`,
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -205,6 +205,19 @@ private theorem exists_section {X : Scheme.{u}}
   · rw [← Category.assoc, ← Spec.map_comp, hψπ, hπ, hy₀]
 
 end SmoothSectionsHenselianAux
+
+/-- **Points of smooth schemes lift over Henselian local rings.** Let `R` be a Henselian local ring
+with residue field `κ`, and `f : X ⟶ Spec R` a smooth morphism. Then every `κ`-point of `X` over
+`Spec R`, a morphism `x₀ : Spec κ ⟶ X` with `x₀ ≫ f` the closed point, is the restriction of a
+section `s : Spec R ⟶ X` of `f`. -/
+public theorem AlgebraicGeometry.Smooth.exists_comp_eq_id_and_specMap_comp_eq_of_henselianLocalRing
+    {R : Type u} [CommRing R] [HenselianLocalRing R] {X : Scheme.{u}}
+    (f : X ⟶ Spec (CommRingCat.of R)) [Smooth f]
+    (x₀ : Spec (CommRingCat.of (IsLocalRing.ResidueField R)) ⟶ X)
+    (hx₀ : x₀ ≫ f = Spec.map (CommRingCat.ofHom (algebraMap R (IsLocalRing.ResidueField R)))) :
+    ∃ s : Spec (CommRingCat.of R) ⟶ X, s ≫ f = 𝟙 _ ∧
+      Spec.map (CommRingCat.ofHom (algebraMap R (IsLocalRing.ResidueField R))) ≫ s = x₀ :=
+  SmoothSectionsHenselianAux.exists_section f x₀ hx₀
 
 /-- Closed-fibre points of a smooth scheme over a Henselian local ring with
 algebraically closed residue field that admit a section are dense.

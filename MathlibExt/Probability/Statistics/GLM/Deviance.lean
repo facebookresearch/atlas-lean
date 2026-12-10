@@ -134,8 +134,8 @@ theorem monotoneOn_log_sub_pade :
     field_simp
     ring
 
-/-- `2 x log x + 1 - x²` is antitone on `(0, ∞)`: its derivative `2 (log x + 1 - x)` is
-nonpositive. -/
+/-- **Monotonicity of 2x log x + 1 − x².** The function $x \mapsto 2x\log x + 1 - x^2$ is antitone
+on $(0, \infty)$. -/
 theorem antitoneOn_two_mul_mul_log_add_one_sub_sq :
     AntitoneOn (fun x : ℝ => 2 * x * log x + 1 - x ^ 2) (Set.Ioi 0) := by
   refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ioi 0)
@@ -202,7 +202,8 @@ theorem abs_two_mul_mul_log_add_one_sub_sq_le {x : ℝ} (hx : 0 ≤ x) :
 
 /-! ### Unit deviance against the Pearson term -/
 
-/-- With `x = N / E`, the unit deviance minus the Pearson term is `E (2 x log x + 1 - x²)`. -/
+/-- For `E > 0` and `x = N / E`, the unit deviance minus the Pearson term is
+`E (2 x log x + 1 - x²)`. -/
 theorem poissonDeviance_sub_sq_div_eq {N E : ℝ} (hE : 0 < E) :
     poissonDeviance N E - (N - E) ^ 2 / E =
       E * (2 * (N / E) * log (N / E) + 1 - (N / E) ^ 2) := by
@@ -295,7 +296,9 @@ theorem abs_devianceStatistic_sub_pearsonStatistic_le {n : ℕ} (hn : 0 < n) {p 
         rw [← sum_mul]
         rfl
 
-/-- The deviance is a measurable function of the cell probabilities and counts. -/
+/-- **Measurability of the deviance.** For every $n \in \mathbb{N}$, the deviance statistic of cell
+counts $N$ against cell probabilities $p$ with $n$ observations, the sum of the unit Poisson
+deviances of the counts $N$ against the means $np$, is a measurable function of $(p, N)$. -/
 theorem measurable_devianceStatistic (n : ℕ) :
     Measurable fun q : (ι → ℝ) × (ι → ℝ) => devianceStatistic n q.1 q.2 := by
   unfold devianceStatistic poissonDeviance
@@ -369,10 +372,12 @@ theorem aemeasurable_cellCount [Finite ι] [DecidableEq ι] {X : ℕ → Ω → 
     (Measurable.of_discrete (f := fun j : ι => if j = i then (1 : ℝ) else 0)).comp_aemeasurable
       (hX k)
 
-/-- **Chi-square calibration of the deviance (simple null).** For i.i.d. categorical
-observations with cell probabilities `pᵢ > 0` on `k ≥ 2` cells, the deviance
-`Dₙ = ∑ᵢ 2 (Nᵢ log (Nᵢ / (n pᵢ)) - (Nᵢ - n pᵢ)) = 2 ∑ᵢ Nᵢ log (Nᵢ / (n pᵢ))` of the cell counts
-converges in distribution to `χ²_{k-1}`. -/
+/-- **Chi-square limit of the deviance for a simple null.** Let $X_0, X_1, \dots$ be mutually
+independent, identically distributed observations on a probability space taking values in a finite
+set of $k$ cells, with $P(X_0 = i) = p_i > 0$, and let $N_i$ be the count of cell $i$ among the
+first $n$ observations. If $k \ge 2$, the deviance
+$D_n = \sum_i2\big(N_i\log(N_i/(np_i)) - (N_i - np_i)\big)$ converges in distribution to the
+chi-square law with $k - 1$ degrees of freedom. -/
 theorem tendstoInDistribution_devianceStatistic [DecidableEq ι] {X : ℕ → Ω → ι} {p : ι → ℝ}
     (hX0 : ∀ i, P.real (X 0 ⁻¹' {i}) = p i) (hpos : ∀ i, 0 < p i)
     (hindep : iIndepFun X P) (hident : ∀ k, IdentDistrib (X k) (X 0) P P)

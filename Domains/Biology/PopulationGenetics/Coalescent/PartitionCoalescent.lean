@@ -16,6 +16,7 @@ public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
 public import Mathlib.Order.Partition.Finpartition
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
 
 /-!
 # Kingman's coalescent as a partition-valued process
@@ -92,6 +93,11 @@ open KingmanBlockCounting
 
 /-- The set partitions of a sample of `n` labeled genes `{0, …, n - 1}`. -/
 abbrev SamplePartition (n : ℕ) : Type := Finpartition (univ : Finset (Fin n))
+
+/-- The set partitions of a sample carry the discrete σ-algebra. -/
+instance (n : ℕ) : MeasurableSpace (SamplePartition n) := ⊤
+
+instance (n : ℕ) : DiscreteMeasurableSpace (SamplePartition n) := ⟨fun _ => trivial⟩
 
 variable {n : ℕ}
 
@@ -813,9 +819,7 @@ private theorem splitOf_eq_of_mergeOf {π π' : SamplePartition n} {A B : Finset
   have hApart : A ∈ π.parts := hs (mem_insert_self _ _)
   have hBpart : B ∈ π.parts := hs (mem_insert_of_mem (mem_singleton_self _))
   have hdisj : Disjoint A B := π.disjoint hApart hBpart hAB
-  have hsdiff : (A ∪ B) \ A = B := by
-    rw [union_sdiff_left]
-    exact sdiff_eq_self_of_disjoint hdisj.symm
+  have hsdiff : (A ∪ B) \ A = B := Finset.union_sdiff_cancel_left hdisj
   have hsup : ({A, B} : Finset (Finset (Fin n))).sup id = A ∪ B := by
     rw [sup_insert, sup_singleton, id, id, sup_eq_union]
   have hnot : A ∪ B ∉ π.parts := by
@@ -892,6 +896,24 @@ theorem two_mul_sum_prod_factorial_isMerge (π' : SamplePartition n) :
   -- Step B: each predecessor is hit by exactly two ordered splits
   have hB : ∑ x ∈ T, F (Φ x) = 2 * ∑ π with IsMerge π π', F π := by
     rw [sum_comp, mul_sum]
+    -- if merging the blocks `A ≠ B` of `π` gives `π'`, splitting `A ∪ B` at `A` gives back `π`
+    have hsplit : ∀ {π : SamplePartition n} {A B : Finset (Fin n)} (hAB : A ≠ B)
+        (hs : {A, B} ⊆ π.parts), mergeOf π {A, B} hs (insert_nonempty _ _) = π' →
+        (⟨A ∪ B, A⟩ : Σ _ : Finset (Fin n), Finset (Fin n)) ∈ T ∧ Φ ⟨A ∪ B, A⟩ = π := by
+      intro π A B hAB hs he
+      have hC : A ∪ B ∈ π'.parts := by
+        rw [← he, parts_mergeOf]
+        refine mem_insert.2 (Or.inl ?_)
+        rw [sup_insert, sup_singleton, id, id, sup_eq_union]
+      have hApart : A ∈ π.parts := hs (mem_insert_self _ _)
+      have hBpart : B ∈ π.parts := hs (mem_insert_of_mem (mem_singleton_self _))
+      have hsdiff : (A ∪ B) \ A = B :=
+        Finset.union_sdiff_cancel_left (π.disjoint hApart hBpart hAB)
+      have hc : Cond ⟨A ∪ B, A⟩ := ⟨hC, subset_union_left, π.nonempty_of_mem_parts hApart,
+        by change ((A ∪ B) \ A).Nonempty; rw [hsdiff]; exact π.nonempty_of_mem_parts hBpart⟩
+      refine ⟨(hmemT _).2 hc, ?_⟩
+      rw [hΦ _ hc]
+      exact splitOf_eq_of_mergeOf hAB hs he _ _ _ _
     have himage : T.image Φ = univ.filter fun π => IsMerge π π' := by
       ext π
       simp only [mem_image, mem_filter, mem_univ, true_and]
@@ -903,20 +925,7 @@ theorem two_mul_sum_prod_factorial_isMerge (π' : SamplePartition n) :
       · intro hπ
         obtain ⟨s, hs, h2, he⟩ := exists_mergeOf_eq hπ
         obtain ⟨A, B, hAB, rfl⟩ := card_eq_two.1 h2
-        have hC : A ∪ B ∈ π'.parts := by
-          rw [← he, parts_mergeOf]
-          refine mem_insert.2 (Or.inl ?_)
-          rw [sup_insert, sup_singleton, id, id, sup_eq_union]
-        have hApart : A ∈ π.parts := hs (mem_insert_self _ _)
-        have hBpart : B ∈ π.parts := hs (mem_insert_of_mem (mem_singleton_self _))
-        have hsdiff : (A ∪ B) \ A = B := by
-          rw [union_sdiff_left]
-          exact sdiff_eq_self_of_disjoint (π.disjoint hApart hBpart hAB).symm
-        have hc : Cond ⟨A ∪ B, A⟩ := ⟨hC, subset_union_left, π.nonempty_of_mem_parts hApart,
-          by change ((A ∪ B) \ A).Nonempty; rw [hsdiff]; exact π.nonempty_of_mem_parts hBpart⟩
-        exact ⟨⟨A ∪ B, A⟩, (hmemT _).2 hc, by
-          rw [hΦ _ hc]
-          exact splitOf_eq_of_mergeOf hAB hs he _ _ _ _⟩
+        exact ⟨⟨A ∪ B, A⟩, hsplit hAB hs he⟩
     rw [himage]
     refine sum_congr rfl fun π hπ => ?_
     rw [smul_eq_mul]
@@ -930,24 +939,9 @@ theorem two_mul_sum_prod_factorial_isMerge (π' : SamplePartition n) :
     refine card_bij (fun A _ => (⟨s.sup id, A⟩ : Σ _ : Finset (Fin n), Finset (Fin n)))
       (fun A hA => ?_) (fun A _ B _ h => by simpa using h) (fun x hx => ?_)
     · obtain ⟨A₁, B₁, hAB, rfl⟩ := card_eq_two.1 h2
-      have hsup : ({A₁, B₁} : Finset (Finset (Fin n))).sup id = A₁ ∪ B₁ := by
-        rw [sup_insert, sup_singleton, id, id, sup_eq_union]
-      have hC : A₁ ∪ B₁ ∈ π'.parts := by
-        rw [← he, parts_mergeOf, hsup]
-        exact mem_insert_self _ _
-      have hA₁ : A₁ ∈ π.parts := hs (mem_insert_self _ _)
-      have hB₁ : B₁ ∈ π.parts := hs (mem_insert_of_mem (mem_singleton_self _))
-      have hdisj := π.disjoint hA₁ hB₁ hAB
-      rw [hsup, mem_filter]
+      rw [sup_insert, sup_singleton, id, id, sup_eq_union, mem_filter]
       rcases mem_insert.1 hA with rfl | hA
-      · have hsdiff : (A ∪ B₁) \ A = B₁ := by
-          rw [union_sdiff_left]
-          exact sdiff_eq_self_of_disjoint hdisj.symm
-        have hc : Cond ⟨A ∪ B₁, A⟩ := ⟨hC, subset_union_left, π.nonempty_of_mem_parts hA₁,
-          by change ((A ∪ B₁) \ A).Nonempty; rw [hsdiff]; exact π.nonempty_of_mem_parts hB₁⟩
-        refine ⟨(hmemT _).2 hc, ?_⟩
-        rw [hΦ _ hc]
-        exact splitOf_eq_of_mergeOf hAB hs he _ _ _ _
+      · exact hsplit hAB hs he
       · rw [mem_singleton] at hA
         subst hA
         have hs' : ({A, A₁} : Finset (Finset (Fin n))) ⊆ π.parts := by
@@ -956,17 +950,8 @@ theorem two_mul_sum_prod_factorial_isMerge (π' : SamplePartition n) :
           rw [← he]
           congr 1
           exact pair_comm _ _
-        have hC' : A ∪ A₁ ∈ π'.parts := by rw [union_comm]; exact hC
-        have hsdiff : (A ∪ A₁) \ A = A₁ := by
-          rw [union_sdiff_left]
-          exact sdiff_eq_self_of_disjoint hdisj
-        have hc : Cond ⟨A ∪ A₁, A⟩ := ⟨hC', subset_union_left, π.nonempty_of_mem_parts hB₁,
-          by change ((A ∪ A₁) \ A).Nonempty; rw [hsdiff]; exact π.nonempty_of_mem_parts hA₁⟩
-        have heq : A₁ ∪ A = A ∪ A₁ := union_comm _ _
-        rw [heq]
-        refine ⟨(hmemT _).2 hc, ?_⟩
-        rw [hΦ _ hc]
-        exact splitOf_eq_of_mergeOf (Ne.symm hAB) hs' he' _ _ _ _
+        rw [union_comm A₁ A]
+        exact hsplit (Ne.symm hAB) hs' he'
     · obtain ⟨hxT, hxπ⟩ := mem_filter.1 hx
       have hc := (hmemT x).1 hxT
       have hpair := sdiff_parts_splitOf π' hc.1 hc.2.1 hc.2.2.1 hc.2.2.2
@@ -1168,6 +1153,22 @@ theorem kingmanMatrix_last (π : SamplePartition n) :
 private theorem one_le_card_parts (hn : 1 ≤ n) (π : SamplePartition n) : 1 ≤ #π.parts :=
   π.one_le_card_parts_of_nonempty (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩)
 
+/-- A merger of `π` is different from `π`: it has one block fewer. -/
+private theorem IsMerge.ne {π π' : SamplePartition n} (h : IsMerge π π') : π ≠ π' := by
+  rintro rfl
+  have := h.2
+  omega
+
+open scoped Classical in
+/-- An entry of the partition rate matrix is the merger indicator plus the diagonal term
+`-(#π.parts).choose 2`. -/
+private theorem partitionRate_apply (π π' : SamplePartition n) :
+    partitionRate n π π' = (if IsMerge π π' then 1 else 0) +
+      (if π = π' then -(((#π.parts).choose 2 : ℕ) : ℝ) else 0) := by
+  by_cases hM : IsMerge π π'
+  · simp [partitionRate, hM, hM.ne]
+  · simp [partitionRate, hM]
+
 /-- **Kingman's formula intertwines the block-counting generator with the partition rate
 matrix**: `G * Λ = Λ * Q`. This is the backward equation `sum_kingmanProb_isMerge` in matrix
 form. -/
@@ -1181,25 +1182,10 @@ theorem blockCountingGenerator_mul_kingmanMatrix :
   · intro j hj
     simp only [kingmanMatrix, Matrix.of_apply]
     rw [ite_eq_right (fun hc => hj (Fin.ext hc.symm)), mul_zero]
-  have hsplit : ∀ π : SamplePartition n, kingmanMatrix n k π * partitionRate n π π' =
-      (if IsMerge π π' ∧ #π.parts = (k : ℕ) then kingmanProb n π else 0) +
-      (if π = π' then (if #π'.parts = (k : ℕ) then
-        -(((#π'.parts).choose 2 : ℕ) : ℝ) * kingmanProb n π' else 0) else 0) := by
-    intro π
-    simp only [kingmanMatrix, partitionRate, Matrix.of_apply]
-    by_cases hM : IsMerge π π'
-    · have hne : π ≠ π' := by
-        rintro rfl
-        have := hM.2
-        omega
-      simp [hM, hne]
-    · by_cases he : π = π'
-      · subst he
-        by_cases hk : #π.parts = (k : ℕ) <;> simp [hM, hk, mul_comm]
-      · simp [hM, he]
-  simp_rw [hsplit]
+  simp_rw [partitionRate_apply, mul_add, mul_ite, mul_one, mul_zero]
   rw [sum_add_distrib, sum_ite_eq' univ π', ← sum_filter]
   simp only [blockCountingGenerator, kingmanMatrix, Matrix.of_apply]
+  rw [← sum_filter, filter_filter]
   by_cases h1 : #π'.parts + 1 = (k : ℕ)
   · have hfilter : univ.filter (fun π : SamplePartition n => IsMerge π π' ∧ #π.parts = (k : ℕ))
         = univ.filter (fun π => IsMerge π π') := by
@@ -1220,7 +1206,7 @@ theorem blockCountingGenerator_mul_kingmanMatrix :
         have := hM.1.2
         omega
       rw [hfilter, sum_empty, ite_eq_right h1, ite_eq_left (Fin.ext h2), ite_eq_left h2, h2]
-      simp
+      simp [mul_comm (kingmanProb n π')]
     · have hfilter :
           univ.filter (fun π : SamplePartition n => IsMerge π π' ∧ #π.parts = (k : ℕ)) = ∅ := by
         refine filter_eq_empty_iff.2 fun π _ hM => ?_
@@ -1270,18 +1256,7 @@ theorem timeLaw_comap_perm (t : ℝ) (σ : Equiv.Perm (Fin n)) (π : SampleParti
 `k.choose 2` mergers (`card_isMerge`), each at rate `1`. -/
 theorem sum_partitionRate (π : SamplePartition n) : ∑ π', partitionRate n π π' = 0 := by
   classical
-  have h : ∀ π', partitionRate n π π' = (if IsMerge π π' then 1 else 0) +
-      (if π = π' then -(((#π.parts).choose 2 : ℕ) : ℝ) else 0) := by
-    intro π'
-    simp only [partitionRate, Matrix.of_apply]
-    by_cases hM : IsMerge π π'
-    · have hne : π ≠ π' := by
-        rintro rfl
-        have := hM.2
-        omega
-      simp [hM, hne]
-    · simp [hM]
-  simp_rw [h]
+  simp_rw [partitionRate_apply]
   rw [sum_add_distrib, sum_ite_eq, ← sum_filter, sum_const, card_isMerge]
   simp
 
@@ -1347,33 +1322,15 @@ theorem partitionRate_mul_restrictMatrix :
   · intro ρ' hρ'
     simp only [restrictMatrix, Matrix.of_apply]
     rw [ite_eq_right (Ne.symm hρ'), zero_mul]
-  have hsplit : ∀ π' : SamplePartition (n + 1), partitionRate (n + 1) π π' * restrictMatrix n π' ρ =
-      (if IsMerge π π' ∧ π'.comap Fin.castSucc = ρ then 1 else 0) +
-      (if π = π' then (if π.comap Fin.castSucc = ρ then -(((#π.parts).choose 2 : ℕ) : ℝ) else 0)
-        else 0) := by
-    intro π'
-    simp only [partitionRate, restrictMatrix, Matrix.of_apply]
-    by_cases hM : IsMerge π π'
-    · have hne : π ≠ π' := by
-        rintro rfl
-        have := hM.2
-        omega
-      by_cases hr : π'.comap Fin.castSucc = ρ <;> simp [hM, hne, hr]
-    · by_cases he : π = π'
-      · subst he
-        by_cases hr : π.comap Fin.castSucc = ρ <;> simp [hM, hr]
-      · simp [hM, he]
-  simp_rw [hsplit]
-  rw [sum_add_distrib, sum_ite_eq univ π, ← sum_filter, sum_const, nsmul_eq_mul, mul_one,
+  simp_rw [partitionRate_apply, add_mul, ite_mul, one_mul, zero_mul]
+  rw [sum_add_distrib, sum_ite_eq univ π, ← sum_filter]
+  simp only [restrictMatrix, Matrix.of_apply]
+  rw [← sum_filter, filter_filter, sum_const, nsmul_eq_mul, mul_one,
     card_isMerge_comap_castSucc]
-  simp only [mem_univ, ite_true, restrictMatrix, partitionRate, Matrix.of_apply, one_mul]
+  simp only [mem_univ, ite_true, one_mul]
   have hcard := card_parts_comap_castSucc π
   by_cases hM : IsMerge (π.comap Fin.castSucc) ρ
-  · have hne : π.comap Fin.castSucc ≠ ρ := by
-      rintro rfl
-      have := hM.2
-      omega
-    simp [hM, hne]
+  · simp [hM, hM.ne]
   · by_cases hρ : π.comap Fin.castSucc = ρ
     · subst hρ
       simp only [hM, ite_false, ite_true, true_and, zero_add]

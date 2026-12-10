@@ -26,7 +26,9 @@ Let `w ∈ A_inf = W(𝓞_ℂ_[p]♭)` and let `D = A_inf[w^n/n! : n ≥ 1]`
 (`PadicComplexInt.finiteDividedPowers`). A restricted power series `f = Σ aₙ Xⁿ` (with `aₙ → 0`
 `p`-adically) gives an element `PadicComplexInt.ofRestricted w hf` of the `p`-adic completion of
 `D`: the limit of the partial sums `Σ_{n<N} aₙ w^n/n! ∈ D`. Every element of the completion
-arises this way (`PadicComplexInt.exists_ofRestricted_eq`). For a generator `w` of `ker θ`, this
+arises this way (`PadicComplexInt.exists_ofRestricted_eq`). Every ring endomorphism of `D` maps
+the ideal `(p)` into itself (`PadicComplexInt.map_pIdeal_le`), and so induces an endomorphism of
+the completion. For a generator `w` of `ker θ`, this
 is the description of `A_cris` in Fontaine, *Le corps des périodes p-adiques*, Astérisque 223
 (1994), Exposé II, §4.1.2 p. 83.
 
@@ -63,6 +65,12 @@ variable (w : WittVector p (PreTilt 𝓞_ℂ_[p] p))
 completion. -/
 abbrev pIdeal : Ideal (finiteDividedPowers p w) :=
   Ideal.span ({(p : finiteDividedPowers p w)} : Set (finiteDividedPowers p w))
+
+/-- For a prime `p` and `w ∈ W(𝓞_ℂ_[p]♭)`, every ring endomorphism `f` of
+`D = W(𝓞_ℂ_[p]♭)[w^n/n!]` maps the ideal `(p)` of `D` into itself, as `f(p) = p`. -/
+theorem map_pIdeal_le (f : finiteDividedPowers p w →+* finiteDividedPowers p w) :
+    (pIdeal w).map f ≤ pIdeal w := by
+  rw [Ideal.map_span, Set.image_singleton, map_natCast]
 
 /-- An element `d` of `D = W(𝓞_ℂ_[p]♭)[w^n/n!]` lies in `(p) ^ k` if and only if `d = p ^ k e`
 for some `e ∈ D`. -/

@@ -12,3 +12,6 @@
 - [Constant-depth circuits cannot distinguish the Raz-Tal distribution from uniform](constant-depth-circuits-cannot-detect-forrelation.md)
 - [Raz-Tal: an oracle relative to which BQP is not contained in PH](oracle-separation-of-bqp-and-ph.md)
 - [Oracles relative to which P = NP yet BQP escapes the polynomial hierarchy](oracles-with-p-equal-np-but-bqp-larger.md)
+- [Normalized Walsh sum for forrelation](forrelation-eq-walsh-sum.md)
+- [The absolute value of forrelation is at most one](abs-forrelation-le-one.md)
+- [The promise determines the answer](forrelation-promise-iff.md)

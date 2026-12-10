@@ -21,9 +21,9 @@ dedicated processors", which lists the problem as minimal NP-hard with this attr
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.UnitDedicatedProcessorMakespanDefs
 
 @[expose] public section
 
@@ -49,44 +49,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `m` of processors, the processor sets `fixⱼ` of the tasks, and the
-bound `K`. -/
-abbrev UnitDedicatedProcessorInstance := ℕ × List (List ℕ) × ℕ
+/-- **UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with makespan bound (`P|fixⱼ, pⱼ = 1|C_max`)
+belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
+time. -/
+public theorem_wanted unitDedicatedProcessorMakespan_mem_NP :
+    unitDedicatedProcessorMakespanDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: there is at least one processor (`0 < m`); every task has a
-nonempty set of processors, listed without repetitions, all below `m`; and `0 < K`. -/
-def WellFormed (i : UnitDedicatedProcessorInstance) : Prop :=
-  0 < i.1 ∧ (∀ f ∈ i.2.1, f ≠ [] ∧ f.Nodup ∧ ∀ k ∈ f, k < i.1) ∧ 0 < i.2.2
+/-- **SAT reduces to UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with makespan bound (`P|fixⱼ, pⱼ =
+1|C_max`).** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- There are start times `s` with makespan at most `K` (every `s j + 1 ≤ K`) such that any two
-different tasks with a common processor are processed in disjoint unit time intervals. -/
-def UnitDedicatedProcessorMakespanFeasible (i : UnitDedicatedProcessorInstance) : Prop :=
-  ∃ s : Fin i.2.1.length → ℕ, (∀ j, s j + 1 ≤ i.2.2) ∧
-    ∀ j j', j ≠ j' → (∃ k ∈ i.2.1.get j, k ∈ i.2.1.get j') →
-      s j + 1 ≤ s j' ∨ s j' + 1 ≤ s j
-
-open Classical in
-/-- `P|fixⱼ, pⱼ = 1|C_max` as a decision problem over bitstrings. -/
-noncomputable def unitDedicatedProcessorMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitDedicatedProcessorInstance) x with
-  | some i => decide (WellFormed i ∧ UnitDedicatedProcessorMakespanFeasible i)
-  | none => false
-
-/-- **UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with makespan bound (`P|fixⱼ, pⱼ = 1|C_max`) is
-NP-complete.** Source: Hoogeveen, van de Velde and Veltman (1994), Theorem 2.5. -/
-public theorem_wanted unitDedicatedProcessorMakespan_npComplete :
-    unitDedicatedProcessorMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitDedicatedProcessorMakespanDec
+For the underlying NP-hardness result: Hoogeveen, van de Velde and Veltman (1994), Theorem 2.5. -/
+public theorem_wanted satDec_polyManyOneRed_unitDedicatedProcessorMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitDedicatedProcessorMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitDedicatedProcessorMakespan

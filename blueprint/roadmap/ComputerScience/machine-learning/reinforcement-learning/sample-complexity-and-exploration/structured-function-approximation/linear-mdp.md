@@ -1,0 +1,42 @@
+# Linear MDP
+
+A linear MDP is an episodic Markov decision process whose stage-$h$ transition kernel and reward are both linear in a known feature map $\phi(x,a) \in \mathbb{R}^d$, with unknown stage-dependent signed measures $\mu_h$ and vectors $\theta_h$.
+
+**Setting.** An episodic MDP $(\mathcal{S}, \mathcal{A}, H, \mathbb{P}, r)$ has a measurable state space $\mathcal{S}$ (possibly infinite), a measurable action space $\mathcal{A}$, a horizon $H \in \mathbb{Z}_{\ge 0}$, transition kernels $\mathbb{P}_h(\cdot \mid x, a)$, probability measures on $\mathcal{S}$ that are measurable in $(x, a)$ for the product $\sigma$-algebra on $\mathcal{S} \times \mathcal{A}$, and deterministic measurable rewards $r_h : \mathcal{S} \times \mathcal{A} \to [0,1]$ for $h \in [H]$. Transitions and rewards may differ from stage to stage.
+
+**Definition.** The MDP is a *linear MDP with feature map* $\phi : \mathcal{S} \times \mathcal{A} \to \mathbb{R}^d$ if for every $h \in [H]$ there are $d$ signed measures $\mu_h = (\mu_h^{(1)}, \dots, \mu_h^{(d)})$ on $\mathcal{S}$ and a vector $\theta_h \in \mathbb{R}^d$ such that for all $(x,a)$
+
+$$
+\mathbb{P}_h(\cdot \mid x, a) = \langle \phi(x,a), \mu_h(\cdot) \rangle, \qquad r_h(x,a) = \langle \phi(x,a), \theta_h \rangle .
+$$
+
+The feature map $\phi$ is known to the learner; $\mu_h$ and $\theta_h$ are unknown. The normalization is $\lVert \phi(x,a) \rVert_2 \le 1$ for all $(x,a)$ and $\max\{\lVert \mu_h(\mathcal{S}) \rVert_2, \lVert \theta_h \rVert_2\} \le \sqrt{d}$ for all $h$, where $\mu_h(\mathcal{S}) \in \mathbb{R}^d$ is the vector of total masses.
+
+## Remarks
+
+The source takes a finite action set $\mathcal{A}$ and a horizon $H \in \mathbb{Z}_{>0}$ (Section 2), which the definition does not use.
+
+The source leaves implicit that the rewards are measurable, which its value functions, expectations of sums of rewards, presuppose (Section 2).
+
+The source notes that in a linear MDP the action-value functions of every policy are linear in $\phi$ (Section 2.1 and Proposition 2.3; see [Action values are linear in a linear MDP](action-values-are-linear-in-a-linear-mdp.md) (for measurable policies, see that page)), and that the transition model, despite being linear, "can still have infinite degrees of freedom as the measure $\mu_h$ is unknown" (after Assumption A).
+
+Since each $\mathbb{P}_h(\cdot \mid x,a)$ is a probability measure, the source records $\phi(x,a)^{\mathsf T} \mu_h(\mathcal{S}) = 1$ and $\phi(x,a)^{\mathsf T} \mu_h(B) \ge 0$ for every measurable $B$ (Proposition A.1); it adds that the first condition requires the image of $\phi$ to be contained in a $(d-1)$-dimensional hyperplane (after Proposition A.1).
+
+The source's Example 2.1: with finitely many states and actions, tabular MDPs are the case $d = |\mathcal{S}||\mathcal{A}|$, $\phi(x,a) = e_{(x,a)}$, with $e_{(x,a)}^{\mathsf T} \mu_h = \mathbb{P}_h(\cdot \mid x,a)$ and $e_{(x,a)}^{\mathsf T} \theta_h = r_h(x,a)$.
+
+The source's Example 2.2 states that when the image of $\phi$ is a subset of the probability simplex, a linear MDP is obtained by choosing each $e_i^{\mathsf T} \mu_h$ to be an arbitrary probability measure on $\mathcal{S}$ and $\theta_h$ any vector with $\lVert \theta_h \rVert_\infty \le 1$. It leaves implicit that $\phi$ must then be measurable, for $\langle \phi(x,a), \mu_h(\cdot) \rangle$ to be a transition kernel, and its condition on $\theta_h$ allows rewards outside $[0,1]$; this fails without either, see the Expansion.
+
+Agarwal, Kakade, Krishnamurthy and Sun normalize the second embedding $\mu_h$ of a low-rank MDP by $\lVert \int_{\mathcal{S}} g(x')\, d\mu_h(x') \rVert_2 \le \sqrt d$ for every $g : \mathcal{S} \to [0,1]$ (Definition 1), and their footnote points to the proof of Jin et al.'s Lemma B.1 for this form. Some results about linear MDPs are stated under this integrated normalization, for example part 2 of [Action values are linear in a linear MDP](action-values-are-linear-in-a-linear-mdp.md).
+
+Later work gives exponential lower bounds when only the optimal action values are linearly realizable, for example the [planning lower bound under linear realizability of the optimal action values](planning-lower-bound-under-q-star-realizability.md).
+
+## Expansion
+
+The definition is Assumption A of the source. Proposition A.1's identity follows from $\phi(x,a)^{\mathsf T} \mu_h(\mathcal{S}) = \mathbb{P}_h(\mathcal{S} \mid x,a) = 1$. Bounds on value-function weights use an estimate of $\lVert \int V\, d\mu_h \rVert_2$ for bounded $V$, which the integrated normalization provides ($\le H\sqrt d$ for $0 \le V \le H$) and the total-mass bound does not.
+
+Derived here, not stated in the source. That hyperplane is $\{\psi : \psi^{\mathsf T} \mu_h(\mathcal{S}) = 1\}$ when $\mathcal{S} \times \mathcal{A}$ is nonempty, since then $\mu_h(\mathcal{S}) \ne 0$. In Example 2.2 the features must be measurable: with one action, three states $u, v, w$, the $\sigma$-algebra generated by $\{w\}$, the feature $e_2$ at $v$ and $e_1$ elsewhere, and the probability measures $\delta_u$ and $\delta_w$, the probability of $\{w\}$ is the indicator of $\{v\}$, which is not measurable, so these are not transition kernels. The condition $\lVert \theta_h \rVert_\infty \le 1$ alone allows negative rewards: for features in the simplex, $\theta_h = -(1, \dots, 1)$ gives the reward $-1$ at every pair. With measurable features in the simplex, probability measures $e_i^{\mathsf T} \mu_h$ and $\lVert \theta_h \rVert_\infty \le 1$, the process is a linear MDP when the rewards $\langle \phi, \theta_h \rangle$ lie in $[0,1]$, which $\theta_h \in [0,1]^d$ guarantees; the box is also necessary when every $e_i$ is a feature. The integrated normalization is a separate condition: with two states, one action, $H = 1$, the transitions that keep the state and the features $(3/5, 2/5)$ and $(2/5, 3/5)$, every family $\mu$ of signed measures that represents the transitions gives the first state the masses $3$ and $-2$, so the indicator of that state has integrals of norm $\sqrt{13} > \sqrt 2$, while $\mu(\mathcal{S}) = (1, 1)$ has norm $\sqrt 2 = \sqrt d$. Linear realizability of the optimal action values alone does not imply the assumption: with one state $x$, two actions $a, b$ with features $\phi(x,a) = 1$ and $\phi(x,b) = 0$ ($d = 1$) and zero rewards, $Q^\star_h \equiv 0$ is linear in $\phi$, while $\mathbb{P}_h(\cdot \mid x, b) = \delta_x$ is not $\phi(x,b)\, \mu_h = 0$.
+
+## Sources
+
+- C. Jin, Z. Yang, Z. Wang and M. I. Jordan, "Provably Efficient Reinforcement Learning with Linear Function Approximation", Conference on Learning Theory (COLT 2020), PMLR 125; journal version Mathematics of Operations Research 48(3):1496–1521, 2023, doi:10.1287/moor.2022.1309. Numbers from arXiv:1907.05388v2: Section 2 (setting), Assumption A, Examples 2.1–2.2, Proposition A.1. <https://arxiv.org/abs/1907.05388v2>
+- A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, "FLAMBE: Structural Complexity and Representation Learning of Low Rank MDPs", Advances in Neural Information Processing Systems 33 (NeurIPS 2020). Numbers from arXiv:2006.10814v2: Definition 1 and its footnote on the normalization ("See the proof of Lemma B.1 in Jin et al. (2019) for this form of the normalization assumption"). <https://arxiv.org/abs/2006.10814v2>

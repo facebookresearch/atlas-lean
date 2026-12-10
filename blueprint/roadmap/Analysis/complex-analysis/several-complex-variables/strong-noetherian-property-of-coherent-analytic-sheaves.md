@@ -25,7 +25,7 @@ Its statement uses the notions listed under Expansion.
 
 - [Weierstrass preparation theorem](weierstrass-preparation.md), for the Weierstrass polynomial $P$
   in $\mathcal{F}_{k_0}$ near a point
-- [Identity theorem for holomorphic maps](../../../Geometry/complex-and-symplectic-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md),
+- [Identity theorem for holomorphic maps](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md),
   for the analytic continuation by which a coherent ideal sheaf on a connected complex manifold with
   one nonzero stalk has all its stalks nonzero
 

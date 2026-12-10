@@ -3,7 +3,12 @@
 Trapezoidal maps built by randomized incremental construction, and Kirkpatrick's hierarchy of triangulations.
 
 - [Trapezoidal map](trapezoidal-map.md)
+- [Face membership in the trapezoidal map](mem-trapezoidal-map-iff.md)
 - [Size of a trapezoidal map](size-of-a-trapezoidal-map.md)
+- [Insertion Prefix subset](insertion-prefix-subset.md)
+- [Prefix Input](prefix-input.md)
+- [Insertion Faces](insertion-faces.md)
+- [New Trapezoids](new-trapezoids.md)
 - [Expected number of trapezoids created by an insertion](expected-number-of-trapezoids-created-by-an-insertion.md)
 - [Point location by randomized incremental trapezoidal maps](point-location-by-randomized-incremental-trapezoidal-maps.md)
 - [Low-degree independent sets in maximal planar graphs](low-degree-independent-sets-in-maximal-planar-graphs.md)
@@ -14,3 +19,9 @@ Trapezoidal maps built by randomized incremental construction, and Kirkpatrick's
 - [Number of vertices of the trapezoidal map of crossing segments](number-of-vertices-of-the-trapezoidal-map-of-crossing-segments.md)
 - [Expected number of crossings among the first r segments](expected-number-of-crossings-among-the-first-r-segments.md)
 - [Randomized incremental trapezoidal map of crossing segments](randomized-incremental-trapezoidal-map-of-crossing-segments.md)
+- [Endpoint Finset](endpoint-finset.md)
+- [Support Heights](support-heights.md)
+- [Hit Above](hit-above.md)
+- [Hit Below](hit-below.md)
+- [Rectangle Corners](rectangle-corners.md)
+- [Map Vertices](map-vertices.md)

@@ -18,7 +18,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -160,6 +160,13 @@ end Pic0
 
 variable {K F}
 
+/-- Multiplying a function by a scalar from the base field `K` does not increase its adic
+valuation at a place. -/
+private theorem Place.adicValuation_smul_le (v : Place K F) (c : K) (x : F) :
+    v.adicValuation (c • x) ≤ v.adicValuation x := by
+  rw [Algebra.smul_def, map_mul]
+  exact mul_le_of_le_one_left' (v.adicValuation_algebraMap_le_one c)
+
 /-- The Riemann-Roch space of a divisor: functions whose poles are bounded by
 the divisor at every place. -/
 def LSpace (D : Divisor K F) : Submodule K F where
@@ -172,14 +179,7 @@ def LSpace (D : Divisor K F) : Submodule K F where
     exact (Valuation.map_add _ _ _).trans (max_le (hf v) (hg v))
   smul_mem' := by
     intro c f hf v
-    change v.adicValuation (c • f) ≤ exp (D v)
-    rw [Algebra.smul_def, map_mul]
-    calc v.adicValuation (algebraMap K F c) * v.adicValuation f
-        ≤ 1 * v.adicValuation f := by
-          gcongr
-          exact v.adicValuation_algebraMap_le_one c
-      _ = v.adicValuation f := one_mul _
-      _ ≤ exp (D v) := hf v
+    exact (v.adicValuation_smul_le c f).trans (hf v)
 
 /-- The dimension of the Riemann-Roch space of a divisor. -/
 noncomputable def ell (D : Divisor K F) : ℕ := Module.finrank K (LSpace D)
@@ -243,14 +243,7 @@ def repartitionsOf (K F : Type*) [Field K] [Field F] [Algebra K F]
   smul_mem' := by
     intro c α hα v
     change v.adicValuation (c • (α : Place K F → F) v) ≤ exp (D v)
-    rw [Algebra.smul_def, map_mul]
-    calc v.adicValuation (algebraMap K F c) *
-          v.adicValuation ((α : Place K F → F) v)
-        ≤ 1 * v.adicValuation ((α : Place K F → F) v) := by
-          gcongr
-          exact v.adicValuation_algebraMap_le_one c
-      _ = v.adicValuation ((α : Place K F → F) v) := one_mul _
-      _ ≤ exp (D v) := hα v
+    exact (v.adicValuation_smul_le c ((α : Place K F → F) v)).trans (hα v)
 
 /-- Principal repartitions: the diagonally embedded function field. -/
 def principalRepartitions (K F : Type*) [Field K] [Field F] [Algebra K F] :
@@ -858,6 +851,59 @@ private theorem exists_W (hC : ConstantsAreBase K F)
   rw [sub_self, ell_zero_eq_one_of_constantsAreBase hC] at hW'
   push_cast at h0 hW'
   linarith
+
+/-- **Riemann's equality in large degree, from Riemann–Roch.** Let `F` be the function field of
+a curve over `K`, and assume the Riemann–Roch
+formula `ℓ(D) - ℓ(W - D) = deg D + 1 - g` for some divisor `W` and all `D`, with
+`g = genusFF K F` (the hypothesis `hRR` of
+`AlgebraicCurve.exists_LPolynomial_of_finite_of_riemannRoch`). Then every divisor `D` with
+`deg D > 2g - 2` has `ℓ(D) = deg D + 1 - g`.
+
+The proof: taking `D = 0` and `D = W` in the formula gives `deg W = 2g - 2`, so
+`deg (W - D) < 0` and `ℓ(W - D) = 0`.
+
+Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, author's version
+(<https://www.jmilne.org/math/Books/ectext6.pdf>), Remark I.4.7, p. 33: "moreover, $W$ has degree
+$2g - 2$, and so equality holds in (6) if $\deg D > 2g - 2$". For the degree $2g - 2$ of a
+canonical divisor, which this proof derives from the hypothesis instead: The Stacks Project,
+Lemma 53.8.4 (Tag 0C1A). -/
+public theorem ell_eq_degree_add_one_sub_genusFF_of_riemannRoch
+    (hRR : ∃ W : Divisor K F, ∀ D : Divisor K F,
+      (ell D : ℤ) - (ell (W - D) : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ))
+    {D : Divisor K F} (hD : 2 * (genusFF K F : ℤ) - 2 < Divisor.degree D) :
+    (ell D : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ) := by
+  obtain ⟨W, hW⟩ := hRR
+  have h0 := hW 0
+  have hWW := hW W
+  rw [sub_zero, map_zero] at h0
+  rw [sub_self] at hWW
+  have h1 : ell (W - D) = 0 := ell_eq_zero_of_degree_neg (by rw [map_sub]; linarith)
+  have h := hW D
+  rw [h1, Nat.cast_zero, sub_zero] at h
+  exact h
+
+/-- **In genus $1$, $\ell(D) = \deg D$ for $\deg D \ge 1$, from Riemann–Roch.** Let `F` be the
+function field of a curve over `K` of genus `genusFF K F = 1`, and assume the Riemann–Roch formula
+`ℓ(D) - ℓ(W - D) = deg D + 1 - g` for some divisor `W` and all `D`, with `g = genusFF K F` (the
+hypothesis `hRR` of `AlgebraicCurve.exists_LPolynomial_of_finite_of_riemannRoch`). Then every
+divisor `D` with `deg D ≥ 1` has `ℓ(D) = deg D`.
+
+This is the case `g = 1`, `deg D > 0 = 2g - 2`, of
+`AlgebraicCurve.ell_eq_degree_add_one_sub_genusFF_of_riemannRoch`.
+
+Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, author's version
+(<https://www.jmilne.org/math/Books/ectext6.pdf>), Remark I.4.7, p. 33, and its application to
+curves of genus $1$, p. 34. -/
+public theorem ell_eq_degree_of_genusFF_eq_one_of_riemannRoch
+    (hRR : ∃ W : Divisor K F, ∀ D : Divisor K F,
+      (ell D : ℤ) - (ell (W - D) : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ))
+    (hg : genusFF K F = 1) {D : Divisor K F} (hD : 1 ≤ Divisor.degree D) :
+    (ell D : ℤ) = Divisor.degree D := by
+  have h := ell_eq_degree_add_one_sub_genusFF_of_riemannRoch hRR (D := D)
+    (by rw [hg]; push_cast; omega)
+  rw [h, hg]
+  push_cast
+  ring
 
 variable (D₁ : {D : Divisor K F // Divisor.degree D = 1})
 

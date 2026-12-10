@@ -50,7 +50,7 @@ namespace MathlibExt.Combinatorics.KSumMultisetDeterminesSetErdosProblem494Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #494, https://www.erdosproblems.com/494 (status
-PROVED). UnsolvedMath record UM-30006901 (`EP-494`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006901 (`EP-494`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Taken with `|A|` large in terms of `k`, as erdosproblems.com/494 does: the literal question fails
 for `|A| = k` (rotations about the centroid) and `|A| = 2k` (Tao). `A_k` is a multiset, and `|A| =
@@ -864,11 +864,10 @@ private lemma moser_nonzero (k : ℕ) (hk : 2 ≤ k) :
     linarith
 
 /--
-**Large sets of complex numbers are determined by their $k$-sums.** For a finite set
-$A \subseteq \mathbb{C}$ and a natural number $k$, let $A_k$ be the multiset of the sums
-$\sum_{z \in S} z$ over the $k$-element subsets $S$ of $A$. For every natural number $k \ge 3$
-there is a natural number $n_0$ such that any two finite sets $A, B \subseteq \mathbb{C}$ with
-$|A| = |B| \ge n_0$ and $A_k = B_k$ are equal.
+**Erdős Problem 494 for large sets, as a statement.** For a finite set $A \subseteq \mathbb{C}$ and
+a natural number $k$, let $A_k$ be the multiset of the sums $\sum_{z \in S} z$ over the $k$-element
+subsets $S$ of $A$. For every natural number $k \ge 3$ there is a natural number $n_0$ such that any
+two finite sets $A, B \subseteq \mathbb{C}$ with $|A| = |B| \ge n_0$ and $A_k = B_k$ are equal.
 
 Gordon, Fraenkel and Straus proved (Section 4) that for $s > 2$ two $n$-element multisets in a
 torsion-free abelian group with the same multiset of $s$-sums are equal for all but finitely many

@@ -25,13 +25,9 @@ Series B 82(1) (2001), 102-117, doi:10.1006/jctb.2000.2026, Theorem 4.1(a).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.VertexCover
+public import CSLibExt.Complexity.NPComplete.VertexCoverPlanarMaxDegreeThreeDefs
 
 @[expose] public section
 
@@ -63,48 +59,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev VertexCoverPlanarMaxDegreeThreeInstance := ℕ × List (ℕ × ℕ) × ℕ
+/-- **VERTEX COVER on planar graphs of maximum degree 3 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted vertexCoverPlanarMaxDegreeThree_mem_NP :
+    vertexCoverPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : VertexCoverPlanarMaxDegreeThreeInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
+/-- **VERTEX COVER reduces to VERTEX COVER on planar graphs of maximum degree 3.** The reduction
+is polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`, the graph
-is planar with every vertex degree at most `3`, and `0 < K ≤ |V|`. -/
-def WellFormed (i : VertexCoverPlanarMaxDegreeThreeInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (Graph i).IsPlanar ∧ (∀ v, (Graph i).degree v ≤ 3) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-/-- Some set of at most `K` vertices is a vertex cover of `G`. -/
-def VertexCoverPlanarMaxDegreeThreeFeasible (i : VertexCoverPlanarMaxDegreeThreeInstance) :
-    Prop :=
-  ∃ s : Finset (Fin i.1), s.card ≤ i.2.2 ∧ (Graph i).IsVertexCover (s : Set (Fin i.1))
-
-open Classical in
-/-- VERTEX COVER on planar graphs of maximum degree 3 as a decision problem over bitstrings. -/
-noncomputable def vertexCoverPlanarMaxDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := VertexCoverPlanarMaxDegreeThreeInstance) x with
-  | some i => decide (WellFormed i ∧ VertexCoverPlanarMaxDegreeThreeFeasible i)
-  | none => false
-
-/-- **VERTEX COVER on planar graphs of maximum degree 3 is NP-complete.** Source: Garey and
-Johnson (1979), [GT1] and [GT20], comments; Garey, Johnson and Stockmeyer (1976); Mohar (2001),
-Theorem 4.1(a). -/
-public theorem_wanted vertexCoverPlanarMaxDegreeThree_npComplete :
-    vertexCoverPlanarMaxDegreeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L vertexCoverPlanarMaxDegreeThreeDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT1] and [GT20], comments;
+Garey, Johnson and Stockmeyer (1976); Mohar (2001), Theorem 4.1(a). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_vertexCoverPlanarMaxDegreeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec vertexCoverPlanarMaxDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.VertexCoverPlanarMaxDegreeThree

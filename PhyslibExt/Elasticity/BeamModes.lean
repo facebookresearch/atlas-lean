@@ -54,7 +54,8 @@ there. For every positive root the mode
 `β = z / L`, meets the four conditions and has a nonzero tip deflection;
 at `ω = (z / L) ^ 2 √(EI / ρA)` it solves the beam equation, and the
 frequency scales as `1 / L ^ 2`. The bracket `((2 k - 1) π / 2, k π)` for
-the `k`-th root is not used: the second root lies below `3 π / 2`. That
+the `k`-th root is not used: `cos z cosh z + 1 = 0` has a root in `(π, 3 π / 2)` and none in
+`(3 π / 2, 2 π)`. That
 every eigenfunction of the clamped-free problem lies in the family is not
 claimed.
 
@@ -77,8 +78,9 @@ claimed.
   `BeamModes.cantileverFreq_length_scaling`,
   `BeamModes.cantileverFirstMode`: the nonzero clamped-free mode, its
   frequency and the `1 / L ^ 2` scaling.
-- `BeamModes.secondRoot_lt_three_pi_div_two`: the second root lies below
-  `3 π / 2`, so the bracket `((2 k - 1) π / 2, k π)` fails at `k = 2`.
+- `BeamModes.secondRoot_lt_three_pi_div_two`: `cos z cosh z + 1 = 0` has a root in
+  `(π, 3 π / 2)` and none in `(3 π / 2, 2 π)`, so the bracket `((2 k - 1) π / 2, k π)` fails
+  at `k = 2`.
 
 
 ## iii. Table of contents
@@ -139,137 +141,50 @@ lemma beamMode_zero_right (k : ℕ+) {L : ℝ} (hL : L ≠ 0) (ω t : ℝ) :
 lemma beamMode_iteratedDeriv_two (k : ℕ+) (L ω x t : ℝ) :
     iteratedDeriv 2 (fun y : ℝ => beamMode k L ω y t) x =
       -((k : ℝ) * Real.pi / L) ^ 2 * beamMode k L ω x t := by
-  have hlin : ∀ y : ℝ, deriv (fun y : ℝ => (k : ℝ) * Real.pi * y / L) y =
-      (k : ℝ) * Real.pi / L := by
-    intro y
-    simp
-  have h1 : deriv (fun y : ℝ => beamMode k L ω y t) =
-      fun y => Real.cos ((k : ℝ) * Real.pi * y / L) * ((k : ℝ) * Real.pi / L) *
-        Real.cos (ω * t) := by
+  have harg : (fun y : ℝ => beamMode k L ω y t) =
+      fun y => Real.sin ((k : ℝ) * Real.pi / L * y) * Real.cos (ω * t) := by
     funext y
     unfold beamMode
-    rw [deriv_mul_const_field]
-    rw [deriv_sin (by fun_prop)]
-    rw [hlin y]
-  have h2 : deriv (fun y : ℝ => Real.cos ((k : ℝ) * Real.pi * y / L) *
-      ((k : ℝ) * Real.pi / L) * Real.cos (ω * t)) x =
-      -((k : ℝ) * Real.pi / L) ^ 2 * beamMode k L ω x t := by
-    rw [deriv_mul_const_field]
-    rw [deriv_mul_const_field]
-    rw [deriv_cos (by fun_prop)]
-    rw [hlin x]
-    unfold beamMode
-    ring
-  have hIter : iteratedDeriv 2 (fun y : ℝ => beamMode k L ω y t) x =
-      deriv (deriv (fun y : ℝ => beamMode k L ω y t)) x := by
-    have hsucc : iteratedDeriv 2 (fun y : ℝ => beamMode k L ω y t) =
-        deriv (iteratedDeriv 1 (fun y : ℝ => beamMode k L ω y t)) := by
-      have := iteratedDeriv_succ (n := 1) (f := fun y : ℝ => beamMode k L ω y t)
-      simpa using this
-    have hone : iteratedDeriv 1 (fun y : ℝ => beamMode k L ω y t) =
-        deriv (fun y : ℝ => beamMode k L ω y t) := iteratedDeriv_one
-    rw [hsucc, hone]
-  rw [hIter, h1]
-  exact h2
+    rw [mul_div_right_comm]
+  rw [harg, iteratedDeriv_mul_const_field, iteratedDeriv_comp_const_mul Real.contDiff_sin,
+    Real.iteratedDeriv_even_sin 1, beamMode, mul_div_right_comm _ x]
+  simp
+  ring
 
 /-- Fourth spatial derivative: `w_xxxx = (kπ / L)^4 * w`. -/
 lemma beamMode_iteratedDeriv_four (k : ℕ+) (L ω x t : ℝ) :
     iteratedDeriv 4 (fun y : ℝ => beamMode k L ω y t) x =
       ((k : ℝ) * Real.pi / L) ^ 4 * beamMode k L ω x t := by
-  have hlin : ∀ y : ℝ, deriv (fun y : ℝ => (k : ℝ) * Real.pi * y / L) y =
-      (k : ℝ) * Real.pi / L := by
-    intro y
-    simp
-  have h1 : deriv (fun y : ℝ => beamMode k L ω y t) =
-      fun y => Real.cos ((k : ℝ) * Real.pi * y / L) * ((k : ℝ) * Real.pi / L) *
-        Real.cos (ω * t) := by
+  have h22 : iteratedDeriv 4 (fun y : ℝ => beamMode k L ω y t) =
+      iteratedDeriv 2 (iteratedDeriv 2 (fun y : ℝ => beamMode k L ω y t)) := by
+    simp only [iteratedDeriv_eq_iterate, ← Function.iterate_add_apply]
+  have h2fun : iteratedDeriv 2 (fun y : ℝ => beamMode k L ω y t) =
+      fun y => -((k : ℝ) * Real.pi / L) ^ 2 * beamMode k L ω y t := by
     funext y
-    unfold beamMode
-    rw [deriv_mul_const_field]
-    rw [deriv_sin (by fun_prop)]
-    rw [hlin y]
-  have h2 : deriv (fun y : ℝ => Real.cos ((k : ℝ) * Real.pi * y / L) *
-      ((k : ℝ) * Real.pi / L) * Real.cos (ω * t)) =
-      fun y => -((k : ℝ) * Real.pi / L) ^ 2 *
-        Real.sin ((k : ℝ) * Real.pi * y / L) * Real.cos (ω * t) := by
-    funext y
-    rw [deriv_mul_const_field]
-    rw [deriv_mul_const_field]
-    rw [deriv_cos (by fun_prop)]
-    rw [hlin y]
-    ring
-  have h3 : deriv (fun y : ℝ => -((k : ℝ) * Real.pi / L) ^ 2 *
-      Real.sin ((k : ℝ) * Real.pi * y / L) * Real.cos (ω * t)) =
-      fun y => -((k : ℝ) * Real.pi / L) ^ 3 *
-        Real.cos ((k : ℝ) * Real.pi * y / L) * Real.cos (ω * t) := by
-    funext y
-    rw [deriv_mul_const_field]
-    rw [deriv_const_mul_field]
-    rw [deriv_sin (by fun_prop)]
-    rw [hlin y]
-    ring
-  have h4 : deriv (fun y : ℝ => -((k : ℝ) * Real.pi / L) ^ 3 *
-      Real.cos ((k : ℝ) * Real.pi * y / L) * Real.cos (ω * t)) x =
-      ((k : ℝ) * Real.pi / L) ^ 4 * beamMode k L ω x t := by
-    rw [deriv_mul_const_field]
-    rw [deriv_const_mul_field]
-    rw [deriv_cos (by fun_prop)]
-    rw [hlin x]
-    unfold beamMode
-    ring
-  have hIter4 : iteratedDeriv 4 (fun y : ℝ => beamMode k L ω y t) x =
-      deriv (deriv (deriv (deriv (fun y : ℝ => beamMode k L ω y t)))) x := by
-    have h4s : iteratedDeriv 4 (fun y : ℝ => beamMode k L ω y t) =
-        deriv (iteratedDeriv 3 (fun y : ℝ => beamMode k L ω y t)) := by
-      have := iteratedDeriv_succ (n := 3) (f := fun y : ℝ => beamMode k L ω y t)
-      simpa using this
-    have h3s : iteratedDeriv 3 (fun y : ℝ => beamMode k L ω y t) =
-        deriv (iteratedDeriv 2 (fun y : ℝ => beamMode k L ω y t)) := by
-      have := iteratedDeriv_succ (n := 2) (f := fun y : ℝ => beamMode k L ω y t)
-      simpa using this
-    have h2s : iteratedDeriv 2 (fun y : ℝ => beamMode k L ω y t) =
-        deriv (iteratedDeriv 1 (fun y : ℝ => beamMode k L ω y t)) := by
-      have := iteratedDeriv_succ (n := 1) (f := fun y : ℝ => beamMode k L ω y t)
-      simpa using this
-    have h1s : iteratedDeriv 1 (fun y : ℝ => beamMode k L ω y t) =
-        deriv (fun y : ℝ => beamMode k L ω y t) := iteratedDeriv_one
-    rw [h4s, h3s, h2s, h1s]
-  rw [hIter4, h1, h2, h3]
-  exact h4
+    exact beamMode_iteratedDeriv_two k L ω y t
+  rw [h22, h2fun, iteratedDeriv_const_mul_field, beamMode_iteratedDeriv_two]
+  ring
+
+/-- The second derivative of `s ↦ cos (ω s)` is `-ω ^ 2 cos (ω t)`. -/
+private lemma iteratedDeriv_two_cos_mul (ω t : ℝ) :
+    iteratedDeriv 2 (fun s : ℝ => Real.cos (ω * s)) t = -ω ^ 2 * Real.cos (ω * t) := by
+  have hl : ∀ s : ℝ, HasDerivAt (fun s : ℝ => ω * s) ω s := fun s => by
+    simpa using (hasDerivAt_id s).const_mul ω
+  have h1 : deriv (fun s : ℝ => Real.cos (ω * s)) = fun s => -Real.sin (ω * s) * ω := by
+    funext s
+    exact ((Real.hasDerivAt_cos (ω * s)).comp s (hl s)).deriv
+  have h2 : HasDerivAt (fun s : ℝ => -Real.sin (ω * s) * ω) (-(Real.cos (ω * t) * ω) * ω) t :=
+    (((Real.hasDerivAt_sin (ω * t)).comp t (hl t)).neg).mul_const ω
+  rw [iteratedDeriv_succ, iteratedDeriv_one, h1, h2.deriv]
+  ring
 
 /-- Second temporal derivative: `w_tt = -ω^2 * w`. -/
 lemma beamMode_iteratedDeriv_two_time (k : ℕ+) (L ω x t : ℝ) :
     iteratedDeriv 2 (fun s : ℝ => beamMode k L ω x s) t =
       -ω ^ 2 * beamMode k L ω x t := by
-  have hlin : ∀ s : ℝ, deriv (fun s : ℝ => ω * s) s = ω := by
-    intro s
-    simp
-  have h1 : deriv (fun s : ℝ => beamMode k L ω x s) =
-      fun s => (-Real.sin ((k : ℝ) * Real.pi * x / L) * ω) * Real.sin (ω * s) := by
-    funext s
-    unfold beamMode
-    rw [deriv_const_mul_field]
-    rw [deriv_cos (by fun_prop)]
-    rw [hlin s]
-    ring
-  have h2 : deriv (fun s : ℝ => (-Real.sin ((k : ℝ) * Real.pi * x / L) * ω) *
-      Real.sin (ω * s)) t = -ω ^ 2 * beamMode k L ω x t := by
-    rw [deriv_const_mul_field]
-    rw [deriv_sin (by fun_prop)]
-    rw [hlin t]
-    unfold beamMode
-    ring
-  have hIter : iteratedDeriv 2 (fun s : ℝ => beamMode k L ω x s) t =
-      deriv (deriv (fun s : ℝ => beamMode k L ω x s)) t := by
-    have hsucc : iteratedDeriv 2 (fun s : ℝ => beamMode k L ω x s) =
-        deriv (iteratedDeriv 1 (fun s : ℝ => beamMode k L ω x s)) := by
-      have := iteratedDeriv_succ (n := 1) (f := fun s : ℝ => beamMode k L ω x s)
-      simpa using this
-    have hone : iteratedDeriv 1 (fun s : ℝ => beamMode k L ω x s) =
-        deriv (fun s : ℝ => beamMode k L ω x s) := iteratedDeriv_one
-    rw [hsucc, hone]
-  rw [hIter, h1]
-  exact h2
+  unfold beamMode
+  rw [iteratedDeriv_const_mul_field, iteratedDeriv_two_cos_mul]
+  ring
 
 /-- Simply supported curvature conditions: `w_xx = 0` at both ends. -/
 lemma beamMode_curvature_zero (k : ℕ+) {L : ℝ} (hL : L ≠ 0) (ω t : ℝ) :
@@ -392,10 +307,7 @@ lemma beamModeEnergy_eq {EI ρA L ω : ℝ} (hL : 0 < L) (k : ℕ+) (t : ℝ) :
       (-Real.sin ((k : ℝ) * Real.pi * x / L) * ω) * Real.sin (ω * t) := by
     intro x
     unfold beamMode
-    rw [deriv_const_mul_field]
-    rw [deriv_cos (by fun_prop)]
-    have hlin' : deriv (fun s : ℝ => ω * s) t = ω := by simp
-    rw [hlin']
+    rw [deriv_const_mul_field, deriv_cos (by fun_prop), deriv_const_mul_id]
     ring
   have hWxx : ∀ x : ℝ, iteratedDeriv 2 (fun y : ℝ => beamMode k L ω y t) x =
       -((k : ℝ) * Real.pi / L) ^ 2 * Real.sin ((k : ℝ) * Real.pi * x / L) *
@@ -744,19 +656,6 @@ lemma cantileverMode_tip_ne_zero {L z : ℝ} (hL : L ≠ 0) (hz : 0 < z)
 /-- The natural frequency of the mode for the root `z`: `ω = (z / L) ^ 2 * √(EI / ρA)`. -/
 noncomputable def cantileverFreq (EI ρA L z : ℝ) : ℝ := (z / L) ^ 2 * Real.sqrt (EI / ρA)
 
-/-- The second derivative of `s ↦ cos (ω s)` is `-ω ^ 2 cos (ω t)`. -/
-private lemma iteratedDeriv_two_cos_mul (ω t : ℝ) :
-    iteratedDeriv 2 (fun s : ℝ => Real.cos (ω * s)) t = -ω ^ 2 * Real.cos (ω * t) := by
-  have hl : ∀ s : ℝ, HasDerivAt (fun s : ℝ => ω * s) ω s := fun s => by
-    simpa using (hasDerivAt_id s).const_mul ω
-  have h1 : deriv (fun s : ℝ => Real.cos (ω * s)) = fun s => -Real.sin (ω * s) * ω := by
-    funext s
-    exact ((Real.hasDerivAt_cos (ω * s)).comp s (hl s)).deriv
-  have h2 : HasDerivAt (fun s : ℝ => -Real.sin (ω * s) * ω) (-(Real.cos (ω * t) * ω) * ω) t :=
-    (((Real.hasDerivAt_sin (ω * t)).comp t (hl t)).neg).mul_const ω
-  rw [iteratedDeriv_succ, iteratedDeriv_one, h1, h2.deriv]
-  ring
-
 /-- The mode solves `W'''' = (z / L) ^ 4 W`. -/
 private lemma cantileverMode_iteratedDeriv_four (L z x : ℝ) :
     iteratedDeriv 4 (cantileverMode L z) x = (z / L) ^ 4 * cantileverMode L z x := by
@@ -814,8 +713,8 @@ lemma cantileverFirstMode {EI ρA L : ℝ} (hEI : 0 < EI) (hρ : 0 < ρA) (hL : 
 
 /-! ### B.4. The old root bracket -/
 
-/-- The second root lies below `3 π / 2` and `(3 π / 2, 2 π)` contains no root, so the bracket
-`((2 k - 1) π / 2, k π)` fails at `k = 2`. -/
+/-- The equation `cos z cosh z + 1 = 0` has a root in `(π, 3 π / 2)` and none in
+`(3 π / 2, 2 π)`, so the bracket `((2 k - 1) π / 2, k π)` fails at `k = 2`. -/
 lemma secondRoot_lt_three_pi_div_two :
     (∃ z ∈ Set.Ioo Real.pi (3 * Real.pi / 2), cantileverChar z = 0) ∧
       ∀ z ∈ Set.Ioo (3 * Real.pi / 2) (2 * Real.pi), cantileverChar z ≠ 0 := by

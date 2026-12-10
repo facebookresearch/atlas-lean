@@ -79,6 +79,8 @@ its coverage under the posterior is definitional.
 - `covariance_prod_eq_zero`, `exists_covariance_eq_zero_prob_ne` : independence gives zero
   covariance, and the converse fails.
 - `expectation_sampleVarUnbiased` : Bessel's correction for i.i.d. finite samples.
+- `sampleMean_standardize`, `sampleVar_standardize` : standardized data have mean `0` and,
+  unless constant, variance `1`.
 - `normalEquations_iff`, `ols_unique_minimizer_iff`, `eq_olsEstimator_iff`,
   `olsEstimator_designMatrix` : least squares.
 - `measure_mem_pivotInterval`, `measure_mem_zInterval`,
@@ -504,6 +506,18 @@ lemma sampleVarUnbiased_eq_sum_div {ι : Type*} [Fintype ι] (x : ι → ℝ) :
     sampleVarUnbiased x = (∑ i, (x i - sampleMean x) ^ 2) / ((Fintype.card ι : ℝ) - 1) :=
   rfl
 
+-- The divide-by-`(n - 1)` variance is `n / (n - 1)` times the divide-by-`n` one, for every `n`:
+-- for `n ≤ 1` both sides are `0`.
+lemma sampleVarUnbiased_eq_mul_sampleVar {ι : Type*} [Fintype ι] (x : ι → ℝ) :
+    sampleVarUnbiased x = Fintype.card ι / (Fintype.card ι - 1) * sampleVar x := by
+  rw [sampleVarUnbiased_eq_sum_div, sampleVar]
+  rcases eq_or_ne (Fintype.card ι : ℝ) 0 with hG | hG
+  · have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (by exact_mod_cast hG)
+    simp
+  · rw [div_mul_eq_mul_div]
+    congr 1
+    field_simp
+
 lemma card_mul_sampleMean {ι : Type*} [Fintype ι] (x : ι → ℝ) :
     (Fintype.card ι : ℝ) * sampleMean x = ∑ i, x i := by
   rw [sampleMean_eq_sum_div, ← Fintype.expect_eq_sum_div_card, Fintype.card_mul_expect]
@@ -521,6 +535,32 @@ lemma sum_sq_sub_sampleMean {ι : Type*} [Fintype ι] (x : ι → ℝ) :
   simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← card_mul_sampleMean x]
   ring
+
+/-- The standardization `(x i - x̄) / s` of data `x : ι → ℝ`, with `x̄ = sampleMean x` and
+`s = √(sampleVar x)` the standard deviation with divisor `n = card ι`. Standardized data have mean
+`0` (`sampleMean_standardize`) and, unless `x` is constant, variance `1`
+(`sampleVar_standardize`); constant data standardize to `0`, by `x / 0 = 0`. -/
+noncomputable def standardize {ι : Type*} [Fintype ι] (x : ι → ℝ) (i : ι) : ℝ :=
+  (x i - sampleMean x) / Real.sqrt (sampleVar x)
+
+/-- Standardized data have mean `0`. -/
+lemma sampleMean_standardize {ι : Type*} [Fintype ι] (x : ι → ℝ) :
+    sampleMean (standardize x) = 0 := by
+  rw [sampleMean_eq_sum_div]
+  simp only [standardize, ← Finset.sum_div, sum_sub_sampleMean, zero_div]
+
+/-- Standardized data have variance `1` (with divisor `card ι`), unless the data are constant,
+that is, unless their variance is `0`. -/
+lemma sampleVar_standardize {ι : Type*} [Fintype ι] {x : ι → ℝ} (hx : sampleVar x ≠ 0) :
+    sampleVar (standardize x) = 1 := by
+  have hv : 0 ≤ sampleVar x := by
+    unfold sampleVar
+    positivity
+  have hs : Real.sqrt (sampleVar x) ^ 2 = sampleVar x := Real.sq_sqrt hv
+  unfold sampleVar
+  simp only [sampleMean_standardize, sub_zero, standardize, div_pow, hs, ← Finset.sum_div]
+  rw [div_right_comm]
+  exact div_self hx
 
 /-- The sample mean is the expectation under the empirical weight `(card ι)⁻¹`. -/
 lemma sampleMean_eq_expectation {ι : Type*} [Fintype ι] (x : ι → ℝ) :
@@ -679,6 +719,33 @@ lemma sxy_eq_zero_of_sxy_self_eq_zero {ι : Type*} [Fintype ι] {x : ι → ℝ}
     (y : ι → ℝ) : sxy x y = 0 :=
   Finset.sum_eq_zero fun i _ => by rw [sub_sampleMean_eq_zero_of_sxy_self_eq_zero h i, zero_mul]
 
+-- Data with divide-by-`n` sample variance `0` equal their mean, as `sampleVar x = sxy x x / n`.
+lemma sub_sampleMean_eq_zero_of_sampleVar_eq_zero {ι : Type*} [Fintype ι] {x : ι → ℝ}
+    (h : sampleVar x = 0) (i : ι) : x i - sampleMean x = 0 := by
+  have : Nonempty ι := ⟨i⟩
+  rw [sampleVar, div_eq_zero_iff, or_iff_left (Nat.cast_ne_zero.mpr Fintype.card_ne_zero),
+    ← sxy_self_eq] at h
+  exact sub_sampleMean_eq_zero_of_sxy_self_eq_zero h i
+
+-- The divide-by-`n` sample variance is `0` exactly when the data are equal, the empty family
+-- included; `MathlibExt.Probability.Causality.popVar_eq_zero_iff` is the divide-by-`(n - 1)`
+-- counterpart.
+lemma sampleVar_eq_zero_iff {ι : Type*} [Fintype ι] {x : ι → ℝ} :
+    sampleVar x = 0 ↔ ∀ i j, x i = x j := by
+  constructor
+  · intro h i j
+    linarith [sub_sampleMean_eq_zero_of_sampleVar_eq_zero h i,
+      sub_sampleMean_eq_zero_of_sampleVar_eq_zero h j]
+  · intro h
+    rcases isEmpty_or_nonempty ι with hι | hι
+    · simp [sampleVar]
+    · obtain ⟨i₀⟩ := id hι
+      have hG : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+      have hmean : sampleMean x = x i₀ := by
+        rw [sampleMean_eq_sum_div, Finset.sum_congr rfl fun j _ => h j i₀, Finset.sum_const,
+          Finset.card_univ, nsmul_eq_mul, mul_div_cancel_left₀ _ hG]
+      simp [sampleVar, hmean, h _ i₀]
+
 lemma sum_resid_eq {ι : Type*} [Fintype ι] (x y : ι → ℝ) (a b : ℝ) :
     ∑ i, (y i - (a + b * x i)) =
       Fintype.card ι * (sampleMean y - a - b * sampleMean x) := by
@@ -713,16 +780,20 @@ lemma sum_mul_resid_ols {ι : Type*} [Fintype ι] (x y : ι → ℝ) :
   · rw [olsIntercept, olsSlope, div_mul_cancel₀ _ h]
     ring
 
+/-- For real-valued data `x` and `y` indexed by a finite type `ι`, if `sxy x y ≠ 0` then `ι` is
+nonempty. -/
+private lemma nonempty_of_sxy_ne_zero {ι : Type*} [Fintype ι] {x y : ι → ℝ} (h : sxy x y ≠ 0) :
+    Nonempty ι :=
+  Finset.univ_nonempty_iff.mp (Finset.nonempty_of_sum_ne_zero h)
+
 /-- **Normal equations.** If `S_xx ≠ 0`, a line `a + b x` has residuals summing to zero and
 orthogonal to `x` exactly when `a` and `b` are the least-squares intercept and slope. -/
 lemma normalEquations_iff {ι : Type*} [Fintype ι] {x : ι → ℝ} (hx : sxy x x ≠ 0)
     (y : ι → ℝ) (a b : ℝ) :
     (∑ i, (y i - (a + b * x i)) = 0 ∧ ∑ i, x i * (y i - (a + b * x i)) = 0) ↔
       a = olsIntercept x y ∧ b = olsSlope x y := by
-  have hn : (Fintype.card ι : ℝ) ≠ 0 := by
-    intro hn
-    have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (by exact_mod_cast hn)
-    exact hx (by simp [sxy])
+  have : Nonempty ι := nonempty_of_sxy_ne_zero hx
+  have hn : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   constructor
   · rintro ⟨h1, h2⟩
     rw [sum_resid_eq] at h1
@@ -826,10 +897,8 @@ lemma ols_unique_minimizer_iff {ι : Type*} [Fintype ι] (x y : ι → ℝ) :
     have hb : b = olsSlope x y := by
       have := (mul_eq_zero.mp h2).resolve_right hpos.ne'
       exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp this)
-    have hne : (Fintype.card ι : ℝ) ≠ 0 := by
-      intro hc
-      have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (by exact_mod_cast hc)
-      simp [sxy] at hpos
+    have : Nonempty ι := nonempty_of_sxy_ne_zero hpos.ne'
+    have hne : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
     have h3 : (Fintype.card ι : ℝ) *
         (a - olsIntercept x y + (b - olsSlope x y) * sampleMean x) ^ 2 = 0 := by linarith
     have ha := (mul_eq_zero.mp h3).resolve_left hne
@@ -867,10 +936,7 @@ theorem sampleMean_affine {ι : Type*} [Fintype ι] [Nonempty ι] (x : ι → �
 `S_xx ≠ 0`. -/
 theorem olsIntercept_affine {ι : Type*} [Fintype ι] {x : ι → ℝ} (hx : sxy x x ≠ 0) (b₀ b₁ : ℝ) :
     olsIntercept x (fun i => b₀ + b₁ * x i) = b₀ := by
-  have : Nonempty ι := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    exact hx (by simp [sxy])
+  have : Nonempty ι := nonempty_of_sxy_ne_zero hx
   rw [olsIntercept, olsSlope_affine hx, sampleMean_affine]
   ring
 
@@ -984,10 +1050,8 @@ lemma isUnit_gram_designMatrix_iff {ι : Type*} [Fintype ι] (x : ι → ℝ) :
   · intro h
     exact lt_of_le_of_ne (sxy_self_nonneg x) (Ne.symm (right_ne_zero_of_mul h))
   · intro h
-    refine mul_ne_zero ?_ h.ne'
-    intro hc
-    have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (by exact_mod_cast hc)
-    simp [sxy] at h
+    have : Nonempty ι := nonempty_of_sxy_ne_zero h.ne'
+    exact mul_ne_zero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero) h.ne'
 
 open MathlibExt.Probability.Statistics.LinearModel in
 /-- For the design matrix with rows `(1, x i)` and `0 < S_xx`, ATLAS's matrix least-squares

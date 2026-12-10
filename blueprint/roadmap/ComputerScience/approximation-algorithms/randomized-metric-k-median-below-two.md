@@ -6,16 +6,12 @@ Encode a natural by $\ell$ one bits then a zero then its $\ell$ low-to-high `Nat
 
 There is an absolute $\sigma>0$ such that for each real $a>0$ one such algorithm returns a feasible decoded output for every instance and seed, has probability at least $1-(|\mathrm{clients}|+|\mathrm{candidates}|+2)^{-a}$ of cost at most $(2-\sigma)\mathrm{OPT}$ on every instance, and has expected cost at most $(2-\sigma)\mathrm{OPT}$ on every instance. Both statistics are averages over the full same seed space, including unsuccessful seeds.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite-alphabet TM2 and polynomial input/output computation](../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 - Binary rational finite pseudometric input, nearest-center costs, and polynomial seed and multitape time model.
-
-## Proof outline
-
-Give the algorithm and the cost analysis over its entire seed law, not merely the successful component. Establish the binary execution bounds and compare the encoding with the deterministic k-median endpoint, which uses a strict metric and a different feasibility condition.
-
-- Uniform below-two approximation, confidence amplification preserving all-seed feasibility, and a distinct expectation guarantee.
 
 ## Sources
 

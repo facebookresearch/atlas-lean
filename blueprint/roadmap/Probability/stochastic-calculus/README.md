@@ -21,6 +21,7 @@ Continuous-time processes with continuous paths or independent increments: the c
 - [Ornstein–Uhlenbeck process](ornstein-uhlenbeck-process/README.md)
 - [Capacity-two chordal Loewner trace and Hausdorff gauge](capacity-two-sle-trace.md)
 - [Yamada–Watanabe approximating functions](yamada-watanabe-approximating-functions/README.md)
+- [One-dimensional diffusions](one-dimensional-diffusions/README.md)
 
 ## Related topics
 
@@ -39,3 +40,9 @@ Continuous-time processes with continuous paths or independent increments: the c
 - [Stochastic differential equations](stochastic-differential-equations/README.md)
 
 - [Positive critical Hausdorff gauge measure of chordal SLE segments](sle-gauge-positivity.md)
+
+- [Capacity-two chordal Loewner trace and Hausdorff gauge](capacity-two-chordal-loewner-trace-and-hausdorff/README.md)
+
+- [Ordinary integrals of progressive processes](ordinary-integrals-of-progressive-processes/README.md)
+
+- [Coalescing Brownian paths](coalescing-brownian-paths/README.md)

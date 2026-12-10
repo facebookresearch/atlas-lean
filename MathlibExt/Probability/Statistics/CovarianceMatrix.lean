@@ -28,6 +28,8 @@ variance of the weighted return `∑ i, w i * R i` is the quadratic form
 * `portfolio_variance_eq_dotProduct_mulVec`: portfolio variance is `wᵀ Σ w`.
 * `ProbabilityTheory.posSemidef_covariance_matrix`: this covariance matrix is
   positive semidefinite.
+* `ProbabilityTheory.posDef_covariance_matrix_iff`: this covariance matrix is
+  positive definite if and only if every nonzero weighting has positive variance.
 
 Atlas roadmap target FI05.T03.
 -/
@@ -101,5 +103,22 @@ theorem posSemidef_covariance_matrix {Ω ι : Type*} [MeasurableSpace Ω] [Finit
     have hnonneg := variance_nonneg (fun ω => ∑ i, x i * X i ω) μ
     rw [hv] at hnonneg
     simpa [MathlibExt.Probability.Finance.PortfolioVariance.covMatrix] using hnonneg
+
+/-- **Positive definite covariance matrix.** For real random variables `X i`, `i : ι` (`ι`
+finite), each in `L²` of a finite measure `μ`, the matrix with entries `cov[X i, X j; μ]` is
+`Matrix.PosDef` if and only if every combination `∑ i, d i * X i` with `d ≠ 0` has positive
+variance, because `∑ i, ∑ j, d i * cov[X i, X j; μ] * d j` is the variance of
+`∑ i, d i * X i`. -/
+theorem posDef_covariance_matrix_iff {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
+    {μ : Measure Ω} [IsFiniteMeasure μ] {X : ι → Ω → ℝ} (hX : ∀ i, MemLp (X i) 2 μ) :
+    (Matrix.of fun i j ↦ cov[X i, X j; μ]).PosDef ↔
+      ∀ d : ι → ℝ, d ≠ 0 → 0 < Var[fun ω ↦ ∑ i, d i * X i ω; μ] := by
+  have hv (d : ι → ℝ) : Var[fun ω ↦ ∑ i, d i * X i ω; μ] =
+      star d ⬝ᵥ ((Matrix.of fun i j ↦ cov[X i, X j; μ]) *ᵥ d) := by
+    rw [star_trivial]
+    exact
+      MathlibExt.Probability.Finance.PortfolioVariance.portfolio_variance_eq_dotProduct_mulVec hX
+  simp only [Matrix.posDef_iff_dotProduct_mulVec, (posSemidef_covariance_matrix hX).isHermitian,
+    true_and, hv]
 
 end ProbabilityTheory

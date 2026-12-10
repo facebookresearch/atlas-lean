@@ -24,14 +24,9 @@ NP-complete on `(K_4, claw, diamond)`-free graphs [Král' et al. 2001].
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
-public import Mathlib.Combinatorics.SimpleGraph.Star
-public import Mathlib.Data.Set.Card
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityLinearDominoMaxDegreeFourDefs
 
 @[expose] public section
 
@@ -86,38 +81,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed GRAPH K-COLORABILITY instance with `K = 3`
-whose graph is linear domino (no induced claw `K_{1,3}` and no induced diamond `K_4 - e`) and has
-maximum degree at most 4. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ i.2.2 = 3 ∧
-    ¬ (SimpleGraph.starGraph (0 : Fin 4)).IsIndContained (Graph i) ∧
-    ¬ ((⊤ : SimpleGraph (Fin 4)).deleteEdges {s(0, 1)}).IsIndContained (Graph i) ∧
-    ∀ v : Fin i.1, ((Graph i).neighborSet v).ncard ≤ 4
+/-- **3-COLORABILITY OF LINEAR DOMINO GRAPHS OF MAXIMUM DEGREE 4 belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityLinearDominoMaxDegreeFour_mem_NP :
+    threeColorabilityLinearDominoMaxDegreeFourDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- 3-COLORABILITY OF LINEAR DOMINO GRAPHS OF MAXIMUM DEGREE 4 as a decision problem over
-bitstrings. -/
-noncomputable def threeColorabilityLinearDominoMaxDegreeFourDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
+/-- **SAT reduces to 3-COLORABILITY OF LINEAR DOMINO GRAPHS OF MAXIMUM DEGREE 4.** The reduction
+is polynomial-time and preserves the decision on every bit string.
 
-/-- **3-COLORABILITY OF LINEAR DOMINO GRAPHS OF MAXIMUM DEGREE 4 is NP-complete.** Source: Garey
-and Johnson (1979), [GT4]; Metelsky and Tyshkevich (2003); Král', Kratochvíl, Tuza and Woeginger
-(2001). -/
-public theorem_wanted threeColorabilityLinearDominoMaxDegreeFour_npComplete :
-    threeColorabilityLinearDominoMaxDegreeFourDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityLinearDominoMaxDegreeFourDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Metelsky and Tyshkevich
+(2003); Král', Kratochvíl, Tuza and Woeginger (2001). -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityLinearDominoMaxDegreeFour :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityLinearDominoMaxDegreeFourDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityLinearDominoMaxDegreeFour

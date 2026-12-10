@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -402,8 +402,7 @@ private theorem exists_rep [Algebra.IsAlgebraic E F] (O : ValuationSubring E)
       obtain ⟨m0, hm0r, rfl⟩ := hwmem
       have hm0' : m0 < 2 * n + 1 := Finset.mem_range.mp hm0r
       rcases le_or_gt 0 ((m0 : ℤ) - (n : ℤ)) with hmnn | hmnn
-      ·
-        rw [tail_eq_neg A hx0 hrelA (le_trans hj (Nat.le_succ n)), neg_mul, Finset.sum_mul]
+      · rw [tail_eq_neg A hx0 hrelA (le_trans hj (Nat.le_succ n)), neg_mul, Finset.sum_mul]
         refine Submodule.neg_mem _ (Submodule.sum_mem _ fun i hi => ?_)
         have hi' := Finset.mem_range.mp hi
         have he : algebraMap E F (A i) * x ^ ((i : ℤ) - (j : ℤ)) * x ^ ((m0 : ℤ) - (n : ℤ))
@@ -411,8 +410,7 @@ private theorem exists_rep [Algebra.IsAlgebraic E F] (O : ValuationSubring E)
           rw [mul_assoc, ← zpow_add₀ hx0]
         rw [he, hsmul (A i) (hAmemO i (Finset.mem_range.mpr (by omega))) _]
         refine Submodule.smul_mem _ _ (hgen _ (by omega) (by omega))
-      ·
-        rw [tail, Finset.sum_mul]
+      · rw [tail, Finset.sum_mul]
         refine Submodule.sum_mem _ fun i hi => ?_
         have hi' := Finset.mem_Ico.mp hi
         have he : algebraMap E F (A i) * x ^ ((i : ℤ) - (j : ℤ)) * x ^ ((m0 : ℤ) - (n : ℤ))
@@ -617,7 +615,6 @@ private lemma isUnit_incl_iff (O : ValuationSubring K) (V : ValuationSubring L)
         simp [h0]
       rw [this] at hu
       exact not_isUnit_zero hu
-
     have hinvV : (algebraMap K L (o : K))⁻¹ ∈ V := by
       obtain ⟨u, hu'⟩ := hu
       have h1 : (((u⁻¹ : Vˣ) : V) : L) * ((u : V) : L) = 1 := by

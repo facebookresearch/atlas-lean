@@ -9,20 +9,26 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Nat.Factorization.Defs
+public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.CoveringSystem
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.Nat.Cast.Field
+import Mathlib.NumberTheory.ArithmeticFunction.Zeta
 
 /-!
-# Covering systems have reciprocal-moduli sum at least one
+# Reciprocal sums in covering systems
 
 If the residue classes `a i (mod d i)`, for `i : Fin t`, with positive moduli cover the integers,
 then `1 ≤ ∑ i, 1 / d i` (`one_le_sum_inv_moduli`). This is Lemma 2.2 of Sarosh Adenwalla's paper
 on a question of Erdős and Graham about covering systems. The paper's covering sets have distinct
 moduli greater than `1`, but neither condition is used, so the moduli here are only positive and
 may repeat; the sum runs over the indices, so a repeated class counts once for each index.
+
+Proposition 2.3 evaluates the reciprocal sum of divisors greater than one as a product of
+prime-power sums minus the term for `1` (`sum_inv_divisors_one_lt_eq`).
 
 ## Proof outline
 
@@ -34,9 +40,8 @@ residue classes modulo the least common multiple of the moduli instead of their 
 
 ## Implementation notes
 
-`one_le_sum_inv_moduli` keeps the full name and the statement it had as a wanted theorem in
-`WantedExt.NumberTheory.ErdosGrahamCoveringWanted`, so its namespace reads
-`ErdosGrahamCoveringWanted`.
+`one_le_sum_inv_moduli` and `sum_inv_divisors_one_lt_eq` keep the full names and statements they
+had as wanted theorems in `WantedExt.NumberTheory.ErdosGrahamCoveringWanted`.
 
 ## References
 
@@ -103,5 +108,52 @@ theorem one_le_sum_inv_moduli {t : ℕ}
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun i _ => (mul_one_div _ _).symm
   exact le_of_mul_le_mul_left key (Nat.cast_pos.mpr hN)
+
+/-- **Proposition 2.3** (folklore): for `n ≥ 1`,
+`∑_{d ∣ n, d > 1} 1/d = -1 + ∑_{d ∣ n} 1/d
+= -1 + ∏_i ∑_{j=0}^{α_i} 1/p_i^j`, where
+`n = ∏ p_i^{α_i}`.
+
+Source: Sarosh Adenwalla, "A Question of Erdős and
+Graham on Covering Systems", INTEGERS 26 (2026),
+Article A52, Proposition 2.3 (`integers-2026-A52-prop-2-3`). -/
+theorem sum_inv_divisors_one_lt_eq (n : ℕ) (hn : 0 < n) :
+    ∑ d ∈ n.divisors.filter (1 < ·), (1 : ℚ) / d =
+        -1 + ∑ d ∈ n.divisors, (1 : ℚ) / d ∧
+      -1 + ∑ d ∈ n.divisors, (1 : ℚ) / d =
+        -1 + ∏ p ∈ n.primeFactors,
+          ∑ j ∈ Finset.range (n.factorization p + 1), (1 : ℚ) / (p : ℚ) ^ j := by
+  constructor
+  · have hone : 1 ∈ n.divisors := Nat.mem_divisors.mpr ⟨one_dvd n, hn.ne'⟩
+    have hfilter : n.divisors.filter (1 < ·) = n.divisors.erase 1 := by
+      ext d
+      simp only [Finset.mem_filter, Finset.mem_erase]
+      constructor
+      · rintro ⟨hd, hgt⟩
+        exact ⟨by omega, hd⟩
+      · rintro ⟨hne, hd⟩
+        have hdpos := Nat.pos_of_mem_divisors hd
+        exact ⟨hd, by omega⟩
+    rw [hfilter]
+    have h := Finset.sum_erase_add n.divisors (fun d : ℕ ↦ (1 : ℚ) / d) hone
+    simp only [Nat.cast_one, div_one] at h
+    exact (eq_sub_of_add_eq h).trans (by rw [sub_eq_add_neg, add_comm])
+  · let recip : ArithmeticFunction ℚ := ⟨fun d ↦ 1 / (d : ℚ), by simp⟩
+    have hrecip : recip.IsMultiplicative := by
+      constructor
+      · simp [recip]
+      · intro a b _
+        change 1 / ((a * b : ℕ) : ℚ) = (1 / (a : ℚ)) * (1 / (b : ℚ))
+        rw [Nat.cast_mul, one_div_mul_one_div]
+    let sums : ArithmeticFunction ℚ := (ArithmeticFunction.zeta : ArithmeticFunction ℚ) * recip
+    have hmul : sums.IsMultiplicative := ArithmeticFunction.isMultiplicative_zeta.natCast.mul hrecip
+    have hsum (m : ℕ) : sums m = ∑ d ∈ m.divisors, (1 : ℚ) / d :=
+      ArithmeticFunction.coe_zeta_mul_apply
+    rw [← hsum, hmul.multiplicative_factorization sums hn.ne', Finsupp.prod,
+      Nat.support_factorization]
+    congr 1
+    refine Finset.prod_congr rfl fun p hp ↦ ?_
+    rw [hsum, Nat.divisors_prime_pow (Nat.prime_of_mem_primeFactors hp), Finset.sum_map]
+    simp [Nat.cast_pow]
 
 end MathlibExt.NumberTheory.ErdosGrahamCoveringWanted
