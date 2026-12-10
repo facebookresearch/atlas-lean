@@ -13,7 +13,7 @@ There exist triangulations that admit no crossing-free straight-line drawing in 
 
 ## Remarks
 
-The result concerns crossing-free drawings and uses the face condition in Frati's statement. It does not assert an obstruction for [drawings that allow crossings](isosceles-drawings-when-crossings-are-allowed.md).
+The result concerns crossing-free drawings and uses the face condition in Frati's statement. It does not assert an obstruction for [drawings that allow crossings](isosceles-face-realization-with-crossings.md).
 
 ## Sources
 
