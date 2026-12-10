@@ -1,0 +1,190 @@
+{
+  "source_scope": "Native Ext delta-functors, positive self-extension periodicity and Yoneda products",
+  "source_credit": "General MathlibExt APIs by toskua and collaborators using native Mathlib APIs",
+  "actual_public_parent": {
+    "repository": "facebookresearch/atlas-lean",
+    "PR": 29751,
+    "commit": "bc90095adb5d7ad35b6f1f190562203d06a1fdbe",
+    "tree": "7694d84a5c3a02969429b590ba39854f22a9c394",
+    "branch": "codex/all-degree-tor-computation-coherence-20261209"
+  },
+  "source_files": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/CovariantDeltaFunctor.lean",
+      "sha256": "ac5b9353721e32b9bc7d32040d09aa00c3a7d8d0fbf25a5a38a905b3c2b2cc80",
+      "git_blob": "317f9ce22a8aa3535ab8dc4785d8023a492417bc",
+      "lines": 126,
+      "bytes": 5480,
+      "examples": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/InjectiveDimensionShift.lean",
+      "sha256": "2fa9fb28642b21a68d7d032647542161c89421f7b3e85ffc7a7a43404b075612",
+      "git_blob": "5c14d6614f0a9010a91825f05ca3df4a99e4c102",
+      "lines": 105,
+      "bytes": 4767,
+      "examples": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/InjectiveSelfExtensionPeriodicity.lean",
+      "sha256": "473fc94722f655b69ef8c552eedc330fb8895f68e9c1d1e32455938c5b96d65a",
+      "git_blob": "99ccce68b3f8c445c4870323bda05c143464e5ee",
+      "lines": 175,
+      "bytes": 8296,
+      "examples": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/PeriodicityNaturality.lean",
+      "sha256": "b044a4317b75e567e94df6ecf0c52eeb747669d3aa6380259a6d4051f315873b",
+      "git_blob": "abe58dc674d99158f83738dcc500874f3a25cd3f",
+      "lines": 148,
+      "bytes": 7194,
+      "examples": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveDimensionShift.lean",
+      "sha256": "e5fa5f8e4e2a2b9088332fe7be106736b8d3881e6ded4c706e48b7cb8541e989",
+      "git_blob": "008b56d694ea473e4c392f487f71564482a98b6c",
+      "lines": 180,
+      "bytes": 8753,
+      "examples": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/SelfExtensionDimensionObstruction.lean",
+      "sha256": "748f47bef11a4e89d2c35ef447689196cad75ab9362524793092f77d89f9680b",
+      "git_blob": "0ca02d1e263c5cdd138f2ebf7cde6e6ffa84d2e5",
+      "lines": 79,
+      "bytes": 3327,
+      "examples": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/SelfExtensionPeriodicity.lean",
+      "sha256": "3fb840173ef9efd9d27655fa5f6102bd04ae7edca9736808d6146baef0c10817",
+      "git_blob": "ea5c6c609dccb9d0d5bfdcb06d28ba9a0f156b75",
+      "lines": 180,
+      "bytes": 8502,
+      "examples": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/SelfExtensionPowers.lean",
+      "sha256": "3d4597f46333b7553a79b0a3a865c81f91434e574d42c6e2a75c98308db11f14",
+      "git_blob": "b0ae6906dcf9f5bfac0e9b55007604fe2c691435",
+      "lines": 156,
+      "bytes": 7270,
+      "examples": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/SignedDimensionShift.lean",
+      "sha256": "080bebc786287a2cd58ce817bb6249888ad2fe28af31d58ef87fce03fd2570b2",
+      "git_blob": "ac8e026e19fedc0f18594c4dd2f42addf40b3281",
+      "lines": 107,
+      "bytes": 5066,
+      "examples": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/YonedaDeltaFunctor.lean",
+      "sha256": "6fcefce77a1cde39262fbe5f4a97767822ab5c0df7cf7114a495c97bb5daf8be",
+      "git_blob": "a820e4cd0409185817a7207bbe0487e1fd31f651",
+      "lines": 159,
+      "bytes": 7134,
+      "examples": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Abelian/Ext/ZModFourSelfExtensionPeriodicity.lean",
+      "sha256": "9950ef2f30eb85b2991c95cf803252e43e1c4210f23d073c8fbbd60470fc6e46",
+      "git_blob": "b3579a4550a5e5491a216dc43737bcd425e7ae34",
+      "lines": 224,
+      "bytes": 9793,
+      "examples": 14,
+      "role": "client"
+    }
+  ],
+  "placements": [
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/CovariantDeltaFunctor",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "Native Ext periodicity and Yoneda products"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/InjectiveDimensionShift",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "Native Ext periodicity and Yoneda products"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/InjectiveSelfExtensionPeriodicity",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "Native Ext periodicity and Yoneda products"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/PeriodicityNaturality",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "Native Ext periodicity and Yoneda products"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveDimensionShift",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "Native Ext periodicity and Yoneda products"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/SelfExtensionDimensionObstruction",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "Native Ext periodicity and Yoneda products"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/SelfExtensionPeriodicity",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "Native Ext periodicity and Yoneda products"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/SelfExtensionPowers",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "Native Ext periodicity and Yoneda products"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/SignedDimensionShift",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "Native Ext periodicity and Yoneda products"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/YonedaDeltaFunctor",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "Native Ext periodicity and Yoneda products"
+    }
+  ],
+  "Graph": "new",
+  "native_API_sources": [
+    "Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean",
+    "Mathlib/Algebra/Homology/DerivedCategory/Ext/ExactSequences.lean",
+    "Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean",
+    "Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean",
+    "Mathlib/CategoryTheory/Abelian/Projective/Dimension.lean"
+  ],
+  "reused_public_API_sources": [
+    "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/DimensionShift.lean",
+    "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Category.lean",
+    "MathlibExt/Algebra/Homology/DerivedTensor/ScalarPeriodicResolution.lean"
+  ],
+  "native_source_credit": "Imported Mathlib APIs retain upstream copyright, Apache 2.0 license and authors",
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Lean_toolchain": "leanprover/lean4:v4.36.0",
+  "public_history_note": "The complete public parent contribution, its providers and its upstream source history remain unchanged in the actual public dependency branch",
+  "native_validation": {
+    "status": "pending",
+    "compiled_acceptance": false,
+    "mathematical_qualification": "pending",
+    "producers": 10,
+    "clients": 1,
+    "Lean_lines": 1639,
+    "written_examples": 14
+  }
+}

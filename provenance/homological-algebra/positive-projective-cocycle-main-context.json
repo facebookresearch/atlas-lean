@@ -1,0 +1,363 @@
+{
+  "role": "Existing published Ext and Tor source on the captured Main tree",
+  "captured_Main": "37b550938ca511bfa6eb51bc8715f532bc6cfa80",
+  "published_source_PR": 29833,
+  "published_source_head": "29c002f4a2a65dba7afeb8ad170c8102edddb1db",
+  "published_Tor_PR": 29751,
+  "published_Tor_head": "bc90095adb5d7ad35b6f1f190562203d06a1fdbe",
+  "inherited_source": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/RegularElementExt.lean",
+      "blob": "b07c7681286c71977420443164b023aa654cd844",
+      "sha256": "3a205f7ae68d5db350268ce60a1ede456c02da36e8a1e74cd687392b7ec94038",
+      "lines": 254,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/RegularElementResolution.lean",
+      "blob": "c818133e3a5369f0ab7eb7a89f434c3e781bf75d",
+      "sha256": "2c58a9717845ce37082ce337e5da78e78ecb9b0339a0d6f7f537227011044d9a",
+      "lines": 229,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChainComplexAugmentation.lean",
+      "blob": "874c9f767b67c6787b72e3e9760beb21e521d579",
+      "sha256": "f917fb48712a0325d7a2f0b710e21489851844f1d3bb06bdec796fdb35e5bc3b",
+      "lines": 103,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ChainTensorHomology.lean",
+      "blob": "0c941671efb5055de18b2bf343bf81588f070921",
+      "sha256": "c8add0567d5f91b622ffae087ec2eb2085992d48f707dbf391eddc2d6e7fa371",
+      "lines": 147,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/Computation.lean",
+      "blob": "1c3bfe126c9c9e0419b1f874fb2e0088f33d67d7",
+      "sha256": "3069f183a5e10e6d2e46a915a05b7bfbdb4ae21f51880dad7c4ba4248863c150",
+      "lines": 215,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ExtendCoefficients.lean",
+      "blob": "2bc89f28a5de7224c3a75fcf6d45a2742c0c4278",
+      "sha256": "93b47c2984e647ee81e297696a71312844974a48534e8d585239bc899cc055a2",
+      "lines": 185,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/Homology.lean",
+      "blob": "c21f22a7805fa5f7b640099f8d6e771e1d00e2db",
+      "sha256": "5f19fb0f0c063ea912c5da1f1ffb0956f748ef45ace168f1305963f3a2366897",
+      "lines": 216,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/KFlat.lean",
+      "blob": "f891ff60f198f2de52635d0bb2e13fdd26281514",
+      "sha256": "45f5b08f7433714a793bfe7e8998857c6bcaba8ee2f8b76a85f80219708ee472",
+      "lines": 109,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/Model.lean",
+      "blob": "cf1ea9c71b92c4ac9456ad03cbba7a01744f3bff",
+      "sha256": "cc6814b19e0f156d32ef8ae3fbe2028a76be06273f672f3e22bf691573554f4a",
+      "lines": 147,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ModelComparison.lean",
+      "blob": "65b8135ce52bcca54e174cbb6440e4f3008a6d2e",
+      "sha256": "ee2809232a9a86e629d68f4ddca784159007d44d552360a94273d77beeb140e8",
+      "lines": 191,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/Naturality.lean",
+      "blob": "953cb2f636dc806ef6a3c9d497a0e75ea01363ae",
+      "sha256": "079abae50c40b08701700cceb12348ba8d8819fdc7259265b5f856c897db8693",
+      "lines": 484,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/Projective.lean",
+      "blob": "3c1f2b1dd7605fe0f1b382ef43483b88df109fe7",
+      "sha256": "1a4b5111adae901ded87e1d659ee34577417ae314fa7b9f62c616cc95dec4dc7",
+      "lines": 154,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ProjectiveComputation.lean",
+      "blob": "f12a937cdfddada48a53a7b0d2c3b72a9595bc5f",
+      "sha256": "5597f1ae30da70aa6626b7237a9866b441c63e6d263daaae651f9614941fe0cd",
+      "lines": 166,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ProjectiveTor.lean",
+      "blob": "9b53a4350fdbe65dbd090d88617420ff5695ee01",
+      "sha256": "9efa93e7f809aab541c136e80493e62842ed241e475394bd46ef427e12c07716",
+      "lines": 175,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ProjectiveTorNaturality.lean",
+      "blob": "504005c278fa7073b84441a7b33cc2f7f589eee5",
+      "sha256": "634adfac072f0c3ebbe7f66251b389c55235bae177bce06db803417cd6d4a6b1",
+      "lines": 213,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ScalarPeriodicResolution.lean",
+      "blob": "51715c1e99c28090ef86312d1468ef29926bfc58",
+      "sha256": "9d776a5b08aeec34c9d17abe0df25020592e886b974363120699fa72e8f0888c",
+      "lines": 240,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/TensorSingle.lean",
+      "blob": "d922e20cda17c8e012910ab8c2be0f5939b5c174",
+      "sha256": "633b024e2f917637d078cbd924ad84b89ff15080788a9efb7f936ba1438b1dd8",
+      "lines": 254,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/TorAmplitude.lean",
+      "blob": "7cc154cb1d1c11cba5b8a4ad674b844c0a0fc3eb",
+      "sha256": "ea0711d94589071337a160eeaa49999391e0d481aea2e3ff4bf59629fa6edd41",
+      "lines": 109,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/TorModelCoherence.lean",
+      "blob": "2a1d2d7221abc254b90fbab84a308563ece12376",
+      "sha256": "96cf7754f108ad81c8eaae18c6a98f32b00276665eb4b70e68f841b10c5d25a3",
+      "lines": 163,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Embedding/ExtendHomologyFunctor.lean",
+      "blob": "f4cb29c8c1d4d8d719811fbce953131b62d41302",
+      "sha256": "5fd7500d2edd3ecd306d5df905768466deff42d9656cc8251a09ba92f9820bd0",
+      "lines": 212,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Embedding/MapExtend.lean",
+      "blob": "2ef42fec51d5134324fae5e1f3e261797d635660",
+      "sha256": "01c195bf4180a9566576baca6025ab405d6218f9e9c4092b40211afa71f757b3",
+      "lines": 161,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendCoefficients.lean",
+      "blob": "e00d67d1c0fcb304039345085f1e4e196919687a",
+      "sha256": "0dfa7f71453cfecd4b89fe0e70319d939bcfe4d6e4c5bbba6d6c5f542eaa5154",
+      "lines": 140,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FiniteResolution.lean",
+      "blob": "3f6de9a53f766c9eeb124560049fc0b29d1d18a7",
+      "sha256": "c227441eec8562db75a5a3abdf05efd194fdcf683de825cf6eb6e1e63b14448f",
+      "lines": 321,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/HomologyDegreeTransport.lean",
+      "blob": "2b72b9e49ae7ce0cbbd6f1293b57a963b7e8c387",
+      "sha256": "8d43e0c85f83bc1f9041570fe0999de4420f79388990b1bab292145706b74247",
+      "lines": 329,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/HomologyMapSquare.lean",
+      "blob": "bbf42f30c1e7b0968f132ded0c8206b9fc38fda6",
+      "sha256": "d2046e6d42584df333b11bc138b112baaf34eb5c562e80ed3eb3758dfe81e3de",
+      "lines": 78,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Linear.lean",
+      "blob": "0d58f711b50a6d4e1e52550478821e6c99553b28",
+      "sha256": "bb06949098eace296b9340bbc707c9ac90214929089a57f10018f19184ea32e7",
+      "lines": 86,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/ShortExactSequences.lean",
+      "blob": "3899b2804f98ed5cb461d9867c4c79dd3ad1e700",
+      "sha256": "b401874679b2ec23584610d8c53172a4abacc5062a6ff863db596fb0b4986925",
+      "lines": 108,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroDifferentialHomology.lean",
+      "blob": "ad70f86e3883b7bd363c791a2bf097c330e22d8f",
+      "sha256": "311968a4265dabce4374de37a0acb83ee80f6685ea15cc5fefcc85b73ce0b20b",
+      "lines": 80,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Basic.lean",
+      "blob": "f5ec28690e539b0294c0954285ea8f9e96378de9",
+      "sha256": "5acc9b0473b67a03fcbe94efa129964692deb5adcfb377f725b6b1bd097de7eb",
+      "lines": 106,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Category.lean",
+      "blob": "a930dd5c4671202b2474f9d26bb833f65d0b4478",
+      "sha256": "99569e22f99edade67d79ac5ba33c3ed21a427c6451601da9c4a9d0ed503c392",
+      "lines": 196,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/DimensionShift.lean",
+      "blob": "86296419d69f8643128390d2ba0fb219327556f5",
+      "sha256": "12994e3ab29e9e4a956bd7fe6b439af1c3108fdabf0168acb7f8fe454748af95",
+      "lines": 161,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/CovariantDeltaFunctor.lean",
+      "blob": "317f9ce22a8aa3535ab8dc4785d8023a492417bc",
+      "sha256": "ac5b9353721e32b9bc7d32040d09aa00c3a7d8d0fbf25a5a38a905b3c2b2cc80",
+      "lines": 126,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/InjectiveDimensionShift.lean",
+      "blob": "5c14d6614f0a9010a91825f05ca3df4a99e4c102",
+      "sha256": "2fa9fb28642b21a68d7d032647542161c89421f7b3e85ffc7a7a43404b075612",
+      "lines": 105,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/InjectiveSelfExtensionPeriodicity.lean",
+      "blob": "99ccce68b3f8c445c4870323bda05c143464e5ee",
+      "sha256": "473fc94722f655b69ef8c552eedc330fb8895f68e9c1d1e32455938c5b96d65a",
+      "lines": 175,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/PeriodicityNaturality.lean",
+      "blob": "abe58dc674d99158f83738dcc500874f3a25cd3f",
+      "sha256": "b044a4317b75e567e94df6ecf0c52eeb747669d3aa6380259a6d4051f315873b",
+      "lines": 148,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveDimensionShift.lean",
+      "blob": "008b56d694ea473e4c392f487f71564482a98b6c",
+      "sha256": "e5fa5f8e4e2a2b9088332fe7be106736b8d3881e6ded4c706e48b7cb8541e989",
+      "lines": 180,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectivePresentation.lean",
+      "blob": "f9c417a2612af5100f02cad585f05949b7f847b9",
+      "sha256": "2d1286825f0e608a014d8dc20c491cf56354d359c9caf6be1fd7082d81483827",
+      "lines": 427,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/SelfExtensionDimensionObstruction.lean",
+      "blob": "0ca02d1e263c5cdd138f2ebf7cde6e6ffa84d2e5",
+      "sha256": "748f47bef11a4e89d2c35ef447689196cad75ab9362524793092f77d89f9680b",
+      "lines": 79,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/SelfExtensionPeriodicity.lean",
+      "blob": "ea5c6c609dccb9d0d5bfdcb06d28ba9a0f156b75",
+      "sha256": "3fb840173ef9efd9d27655fa5f6102bd04ae7edca9736808d6146baef0c10817",
+      "lines": 180,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/SelfExtensionPowers.lean",
+      "blob": "b0ae6906dcf9f5bfac0e9b55007604fe2c691435",
+      "sha256": "3d4597f46333b7553a79b0a3a865c81f91434e574d42c6e2a75c98308db11f14",
+      "lines": 156,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/SignedDimensionShift.lean",
+      "blob": "ac8e026e19fedc0f18594c4dd2f42addf40b3281",
+      "sha256": "080bebc786287a2cd58ce817bb6249888ad2fe28af31d58ef87fce03fd2570b2",
+      "lines": 107,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/YonedaDeltaFunctor.lean",
+      "blob": "a820e4cd0409185817a7207bbe0487e1fd31f651",
+      "sha256": "6fcefce77a1cde39262fbe5f4a97767822ab5c0df7cf7114a495c97bb5daf8be",
+      "lines": 159,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/Additive.lean",
+      "blob": "337f08d7ff71bf0fbb3d80fd003f9c091d0dd0d3",
+      "sha256": "f6f49efb3d79c5bf5a389807b1272478f7645f64fec3cc80d4f6a9a85855edea",
+      "lines": 148,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/Linear.lean",
+      "blob": "73d5ddcdaba4886fb439e56922823ee000798174",
+      "sha256": "32fa1309f07075ce61973f20492732bef8ad7012e33855c13a77e23cdc25967f",
+      "lines": 115,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerivedBifunctor.lean",
+      "blob": "4dbfee29e0c859f4a1c64a23ae8a041fe669fbb6",
+      "sha256": "1eaa71d84eed892b47cdab3164a4f0e899fe7221cdc598387ae65d860cae77e0",
+      "lines": 173,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Projective/PresentationComplex.lean",
+      "blob": "7660c839c5a202b3ea29e0fee89a1c5d6de48cab",
+      "sha256": "258d0f4cac5c3380ccd756fce2cbbb8e53633bceb9dd329176ac8bb11275d5cc",
+      "lines": 116,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Dialgebra/Basic.lean",
+      "blob": "794097cec89e52012100f2633a0daa2f9cc6d0de",
+      "sha256": "3e319c4f7886396f9b5b1bcbaab352b32fde85f7cf12881f10ced1852bf0c6d1",
+      "lines": 108,
+      "received_absent_on_Main": false
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedTensor/IntegralTorOneTests.lean",
+      "blob": "348eea3bc95c00712ea5dfec5752235b6c44fd6b",
+      "sha256": "fb22f89b9a2ff572bedc4c05cf7e1a6622dac21841ed04b4c5d02f2245fe14ef",
+      "lines": 350,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedTensor/PeriodicTorTwoNaturalityTests.lean",
+      "blob": "a72b9659080ea9ffafaab17a96b52c99080ae534",
+      "sha256": "6bce8eee802b6357f41043d657c0807ac6240067e8e5a6e38b19984690548339",
+      "lines": 323,
+      "received_absent_on_Main": true
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Abelian/Ext/ZModFourSelfExtensionPeriodicity.lean",
+      "blob": "b3579a4550a5e5491a216dc43737bcd425e7ae34",
+      "sha256": "9950ef2f30eb85b2991c95cf803252e43e1c4210f23d073c8fbbd60470fc6e46",
+      "lines": 224,
+      "received_absent_on_Main": true
+    }
+  ],
+  "new_mathematics_or_Lean_APIs": 0,
+  "all_current_Main_entries_preserved": true,
+  "source_history": "Literal published parent commits retain all original source and provenance history"
+}
