@@ -16,6 +16,7 @@ Individual decision making: preference relations and choice, ordinal utility rep
 - [Outcomes, best responses and welfare](outcomes-best-responses-and-welfare/README.md)
 - [Payoffs in the two-state offer game](payoffs-in-the-two-state-offer-game/README.md)
 - [Preference relations and choice](preference-relations-and-choice/README.md)
+- [Recursive utility for Thompson aggregators](recursive-utility-for-thompson-aggregators/README.md)
 - [Revealed preference and Afriat's theorem](revealed-preference-and-afriat-s-theorem/README.md)
 - [Revealed preference tests](revealed-preference-tests/README.md)
 - [Risk and time preferences](risk-and-time-preferences/README.md)

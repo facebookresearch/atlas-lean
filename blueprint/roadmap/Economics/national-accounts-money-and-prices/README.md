@@ -4,6 +4,7 @@ Macroeconomic measurement and its identities: the product, income and expenditur
 
 - [Fisher equation](fisher-equation/README.md)
 - [Fisher price index](fisher-price-index/README.md)
+- [Monetary and credit economies](monetary-and-credit-economies/README.md)
 - [Money growth and inflation](money-growth-and-inflation/README.md)
 - [Nominal and real values](nominal-and-real-values/README.md)
 - [Non-additivity of chain-linked volume measures](non-additivity-of-chain-linked-volume-measures/README.md)

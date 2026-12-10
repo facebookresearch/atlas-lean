@@ -1,0 +1,26 @@
+# Household choice of child quantity and quality
+
+A member $i$ of generation $t$ has one unit of time, potential income $z^i_t = w_th^i_t > 0$, a subsistence level $\tilde c > 0$, a time cost $\tau > 0$
+per child, a weight $\gamma \in (0, 1)$ on children and a valuation of child quality $\beta^i \in (0, 1]$. Children's human capital is
+$h^i_{t+1} = h(e^i_{t+1}, g_{t+1})$, where $e^i_{t+1} \ge 0$ is time invested in each child's education, $g_{t+1} \ge 0$ the rate of technological progress,
+and $h$ is twice continuously differentiable, increasing and strictly concave in $e$, decreasing and strictly convex in $g$, with $h_{eg} > 0$,
+$h(0, 0) = 1$ and $\lim_{g\to\infty}h(0, g) = 0$. The parent chooses the number of children $n^i_t \ge 0$ and $e^i_{t+1}$ to maximize
+
+$$(1-\gamma)\ln\bigl(z^i_t[1 - n^i_t(\tau + e^i_{t+1})]\bigr) + \gamma\bigl[\ln n^i_t + \beta^i\ln h(e^i_{t+1}, g_{t+1})\bigr]$$
+
+subject to $z^i_t[1 - n^i_t(\tau + e^i_{t+1})] \ge \tilde c$. Write $G(e, g; \beta) = \beta h_e(e, g) - h(e, g)/(\tau + e)$, the net marginal benefit of quality
+over quantity, and
+
+$$H(e, g; \beta) = (\tau + e)G(e, g; \beta) = \beta(\tau + e)h_e(e, g) - h(e, g).$$
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- O. Galor and O. Moav, "Natural selection and the origin of economic growth", *Quarterly Journal of Economics* 117(4):1133–1191, 2002, <https://doi.org/10.1162/003355302320935007>, Sections II.C–II.D: equations (6)–(7) and (9).
