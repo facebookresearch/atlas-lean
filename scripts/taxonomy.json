@@ -25903,6 +25903,7 @@
   "MathlibExt/Topology/TDA/SingleLinkageCharacterization": {"to": "ComputerScience/machine-learning/unsupervised-learning", "title": "Single-linkage hierarchical clustering"},
   "MathlibExt/Topology/TDA/ZeroDimensionalPersistence": {"to": "Topology/algebraic-topology/topological-data-analysis", "title": "Persistence modules and barcodes"},
   "MathlibExt/Topology/ThreeManifold": {"to": "Topology/manifolds-geometric-topology", "title": "Topological 3-manifolds"},
+  "MathlibExt/Topology/VietorisSigmaCompactNoncompactSubgroupsKourovka8Problem63": {"to": "Topology/topological-groups", "title": "Spaces of closed subgroups"},
   "PhyslibExt/Astrophysics/BinaryChirpMass": {"to": "Physics/physical-cosmology", "title": "Binary black-hole coalescence"},
   "PhyslibExt/Astrophysics/ChandrasekharMass": {"to": "Physics/astrophysics", "title": "Ideal white dwarf mass scaling"},
   "PhyslibExt/Astrophysics/ChandrasekharMass/Consequences": {"to": "Physics/astrophysics", "title": "Compact stars"},

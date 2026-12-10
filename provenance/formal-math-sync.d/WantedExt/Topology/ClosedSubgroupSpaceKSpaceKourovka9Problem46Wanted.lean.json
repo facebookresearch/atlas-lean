@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Topology/ClosedSubgroupSpaceKSpaceKourovka9Problem46Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "70740d56686c6ff6da1c54b0fba1b15c12784afc915bc13178e58986ed59f913", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ed4b3c3f61f79cdbcfc83edf204c4d632f7525233a7ad3ff3af698093cd30764"}
+    {"path": "WantedExt/Topology/ClosedSubgroupSpaceKSpaceKourovka9Problem46Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b2cf7ba0680ee9d173fe7ffcad2315b8746c747580cda4e6a1ff97b9993bc3f5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: Import vietorisTopology from its proved module MathlibExt.Topology.VietorisSigmaCompactNoncompactSubgroupsKourovka8Problem63 after its move from the 8.63 wanted module; the statements are unchanged.", "upstream_sha256": "ed4b3c3f61f79cdbcfc83edf204c4d632f7525233a7ad3ff3af698093cd30764"}
   ]
 }
