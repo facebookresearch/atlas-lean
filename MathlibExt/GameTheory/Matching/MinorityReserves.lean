@@ -42,10 +42,15 @@ that its schools already fill with minority students.
 
 ## Main statements
 
-* `Problem.isStableReserves_or_exists_paretoDominates` (Theorem 1 of the source).
-* `Problem.isStableReserves_of_isStable` (Proposition 3 of the source).
+* `Problem.isStableReserves_or_exists_paretoDominates` (Theorem 1 with the reserve-stability
+  condition used here).
+* `Problem.isStableReserves_of_isStable` (Proposition 3, whose reserve-count premise implies the
+  additional condition).
 
 ## Implementation notes
+
+In the following description each school's reserve is at most its capacity. Corresponding majority
+quotas and minority reserves sum to capacity at each school.
 
 A school `c` with reserve `r_c` chooses from a set of applicants the `r_c` minority applicants of
 highest priority (all of them if there are fewer), then the applicants of highest priority among
@@ -109,13 +114,14 @@ section Choice
 
 variable {S : Type*} [DecidableEq S]
 
--- The reserve stage: the `r` minority students of `t` of highest priority.
+-- The reserve stage chooses up to the reserve number of acceptable minority applicants in priority
+-- order.
 noncomputable def reserveStage (p : StrictTotalOrder (Option S)) (r : ℕ) (M t : Finset S) :
     Finset S :=
   responsiveChoice p r (t ∩ M)
 
--- The choice with reserve `r` and capacity `q`: the reserve stage, then the students of highest
--- priority among the rest up to the capacity.
+-- Keep the reserve stage and fill any remaining capacity from the other acceptable applicants in
+-- priority order. An oversized reserve is not clipped to capacity.
 noncomputable def reserveChoice (p : StrictTotalOrder (Option S)) (q r : ℕ) (M t : Finset S) :
     Finset S :=
   reserveStage p r M t ∪
@@ -286,7 +292,8 @@ theorem reserveChoice_irc (hacc : ∀ a : S, p.lt (some a) none) {u t : Finset S
     (reserveChoice_lad hacc h₂)).symm
 
 open Classical in
--- Not being chosen with the students `Ro` is the stability condition of the source.
+-- Rejection from the augmented roster is equivalent to the strengthened reserve-stability test used
+-- here.
 theorem not_mem_reserveChoice_iff (hacc : ∀ a : S, p.lt (some a) none) (hrq : r ≤ q)
     {Ro : Finset S} {s : S} (hcap : Ro.card ≤ q) :
     s ∉ reserveChoice p q r M (insert s Ro) ↔ Ro.card = q ∧
@@ -534,8 +541,9 @@ def ParetoDominatesForMinorities (ν μ : Assignment S C P.cap) : Prop :=
   (∀ s ∈ P.minority, ¬ (P.pref s).lt (μ.assign s) (ν.assign s)) ∧
     ∃ s ∈ P.minority, (P.pref s).lt (ν.assign s) (μ.assign s)
 
-/-- **Feasibility under majority quotas.** In a school choice problem, a matching is feasible
-under the majority quotas `qM` if every school `c` has at most `qM c` majority students.
+/-- **Feasibility under majority quotas.** In a school choice problem, a matching is feasible under
+the majority quotas `qM` if the number of majority students at every school is at most its majority
+quota.
 
 Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
 choice*, Theoretical Economics 8 (2013), Section 2. -/
@@ -546,7 +554,8 @@ def IsFeasibleQuotas (qM : C → ℕ) (μ : Assignment S C P.cap) : Prop :=
 the majority quotas `qM` if it is feasible under them and individually rational, and whenever a
 student `s` prefers a school `c` to her school at `μ`, either (i) `c` is full and every student of
 `c` has higher priority at `c` than `s`, or (ii) `s` is a majority student, every majority student
-of `c` has higher priority at `c` than `s`, and `c` has exactly `qM c` majority students.
+of `c` has higher priority at `c` than `s`, and the number of majority students at the school equals
+its majority quota.
 
 Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
 choice*, Theoretical Economics 8 (2013), Section 2. -/
@@ -560,13 +569,13 @@ def IsStableQuotas (qM : C → ℕ) (μ : Assignment S C P.cap) : Prop :=
           (roster μ.assign c \ P.minority).card = qM c)
 
 /-- **Stability under minority reserves.** In a school choice problem, a matching `μ` is stable
-under the minority reserves `rm` if it is individually rational and whenever a student `s` prefers
-a school `c` to her school at `μ`, the school `c` is full and either (i) `s` is a minority student,
-every student of `c` has higher priority at `c` than `s`, and `c` has at least `rm c` minority
-students or only minority students; or (ii) `s` is a majority student, `c` has more than `rm c`
-minority students and every student of `c` has higher priority at `c` than `s`; or (iii) `s` is a
-majority student, `c` has at most `rm c` minority students and every majority student of `c` has
-higher priority at `c` than `s`.
+under the minority reserves `rm` if it is individually rational and whenever a student `s` prefers a
+school `c` to her school at `μ`, the school `c` is full and either (i) `s` is a minority student,
+every student of `c` has higher priority at `c` than `s`, and the number of minority students at the
+school reaches its reserve or all its students are minority; or (ii) `s` is a majority student, the
+number of minority students at the school exceeds its reserve and every student of `c` has higher
+priority at `c` than `s`; or (iii) `s` is a majority student, the number of minority students at the
+school is at most its reserve and every majority student of `c` has higher priority at `c` than `s`.
 
 Source: introduced here, for the stability under minority reserves of I. E. Hafalir,
 M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school choice*, Theoretical
@@ -583,8 +592,9 @@ def IsStableReserves (rm : C → ℕ) (μ : Assignment S C P.cap) : Prop :=
           (s ∉ P.minority ∧ (roster μ.assign c ∩ P.minority).card ≤ rm c ∧
             ∀ t ∈ roster μ.assign c \ P.minority, (P.prio c).lt (some t) (some s)))
 
--- A matching is stable under minority reserves exactly when it is individually rational and no
--- student who prefers a school to her own is chosen by that school from its students and her.
+-- When each school's reserve is at most its capacity, a matching is stable under minority reserves
+-- exactly when it is individually rational and no student who prefers a school to her assignment is
+-- chosen from that school's roster together with her.
 theorem isStableReserves_iff_not_mem_reserveChoice (rm : C → ℕ) (hrm : ∀ c, rm c ≤ P.cap c)
     (μ : Assignment S C P.cap) :
     P.IsStableReserves rm μ ↔ P.IsIndividuallyRational μ ∧
@@ -653,20 +663,20 @@ theorem chooseD_reservesMarket (rm : C → ℕ) :
     (P.reservesMarket rm).chooseD = (admissionsMarket P.cap P.pref P.prio).chooseD :=
   rfl
 
-theorem mem_chooseD_reservesMarket {rm : C → ℕ} {T : Finset (S × C)} {x : S × C} :
+private theorem mem_chooseD_reservesMarket {rm : C → ℕ} {T : Finset (S × C)} {x : S × C} :
     x ∈ (P.reservesMarket rm).chooseD T ↔ x ∈ T ∧ (P.pref x.1).lt (some x.2) none ∧
       ∀ d, (x.1, d) ∈ T → ¬ (P.pref x.1).lt (some d) (some x.2) := by
   rw [chooseD_reservesMarket]
   exact mem_chooseD_admissions
 
-theorem doctorChoice_reservesMarket_eq_some_iff {rm : C → ℕ} {s : S} {T : Finset (S × C)}
+private theorem doctorChoice_reservesMarket_eq_some_iff {rm : C → ℕ} {s : S} {T : Finset (S × C)}
     {x : S × C} :
     (P.reservesMarket rm).doctorChoice s T = some x ↔ x.1 = s ∧ x ∈ T ∧
       (P.pref s).lt (some x.2) none ∧ ∀ d, (s, d) ∈ T → ¬ (P.pref s).lt (some d) (some x.2) := by
   rw [doctorChoice_reservesMarket]
   exact doctorChoice_admissions_eq_some_iff
 
-theorem doctorChoice_reservesMarket_eq_none_iff {rm : C → ℕ} {s : S} {T : Finset (S × C)} :
+private theorem doctorChoice_reservesMarket_eq_none_iff {rm : C → ℕ} {s : S} {T : Finset (S × C)} :
     (P.reservesMarket rm).doctorChoice s T = none ↔
       ∀ d, (s, d) ∈ T → ¬ (P.pref s).lt (some d) none := by
   rw [doctorChoice_reservesMarket]
@@ -709,14 +719,14 @@ theorem graph_ofStable (rm : C → ℕ) (hrm : ∀ c, rm c ≤ P.cap c) (Y : Fin
   rw [mem_graph]
   exact schoolOf_eq_some_iff hY.isAllocation
 
-/-- **Deferred acceptance with minority reserves.** In a school choice problem, the matching
-produced by the student-proposing deferred acceptance algorithm with minority reserves `rm`. A
-school `c` chooses from a set of applicants the `rm c` minority applicants of highest priority (all
-of them if there are fewer), then the applicants of highest priority among the rest, up to its
-capacity. Each student's school is that of her contract in the student-optimal stable set of the
-market with one contract per student and school in which schools choose this way: the outcome of
-the student-offering algorithm of matching with contracts, in which each school chooses from all
-the contracts offered to it so far (`Contracts.Market.doctorOptimal`).
+/-- **Deferred acceptance with minority reserves.** Assume each school's minority reserve is at most
+its capacity. In a school choice problem, the matching produced by the student-proposing deferred
+acceptance algorithm with minority reserves `rm`. A school first chooses the highest-priority
+minority applicants, up to its reserve (all of them if there are fewer), then the highest-priority
+applicants among the rest, up to its capacity. Each student's school is that of her contract in the
+student-optimal stable set of the market with one contract per student and school in which schools
+choose this way: the outcome of the student-offering algorithm of matching with contracts, in which
+each school chooses from all the contracts offered to it so far (`Contracts.Market.doctorOptimal`).
 
 Source: introduced here, for the deferred acceptance algorithm with minority reserves of
 I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school choice*,
@@ -807,9 +817,9 @@ theorem isStableReserves_daReserves (rm : C → ℕ) (hrm : ∀ c, rm c ≤ P.ca
   rw [graph_daReserves]
   exact Market.isStable_doctorOptimal (P.substitutes_reservesMarket rm)
 
--- With minority reserves `r_c = q_c - q^M_c`, every student weakly prefers her school under
--- deferred acceptance with minority reserves to her school at any matching stable under the
--- majority quotas `q^M`.
+-- When each school's minority reserve and majority quota sum to its capacity, every student weakly
+-- prefers her school under deferred acceptance with minority reserves to her school at any matching
+-- stable under the majority quotas.
 open OrderDual in
 theorem not_lt_daReserves_of_isStableQuotas {qM rm : C → ℕ} (hrm : ∀ c, rm c + qM c = P.cap c)
     {μ : Assignment S C P.cap} (hμ : P.IsStableQuotas qM μ) (s : S) :
@@ -918,18 +928,14 @@ theorem not_lt_daReserves_of_isStableQuotas {qM rm : C → ℕ} (hrm : ∀ c, rm
 /-! ### The results -/
 
 omit [DecidableEq C] in
-/-- **Minority reserves improve on majority quotas.** In a school choice problem, let the minority
-reserves `rm` and the majority quotas `qM` satisfy `rm c + qM c = q_c`, that is
-`rm c = q_c - qM c`, for every school `c`. Every matching stable under the majority quotas `qM` is
-either stable under the minority reserves `rm` or Pareto dominated by a matching stable under the
-minority reserves `rm`.
+/-- **Minority reserves improve on majority quotas.** In a school choice problem, suppose that at
+each school, its minority reserve and majority quota sum to its capacity. Every matching stable
+under the majority quotas is either stable under the minority reserves or Pareto dominated by a
+matching stable under the minority reserves.
 
-Source's version: the source's condition (i) of stability under minority reserves lacks the clause
-that the school has at least `rm c` minority students or only minority students, so its
-conclusion is weaker.
-
-Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
-choice*, Theoretical Economics 8 (2013), Theorem 1. -/
+Source: Hafalir, Yenmez and Yildirim, *Effective affirmative action in school choice*, Theoretical
+Economics 8 (2013), Theorem 1. The version with the additional minority-count condition in reserve
+stability is derived here. -/
 theorem isStableReserves_or_exists_paretoDominates (qM rm : C → ℕ)
     (hrm : ∀ c, rm c + qM c = P.cap c) {μ : Assignment S C P.cap} (hμ : P.IsStableQuotas qM μ) :
     P.IsStableReserves rm μ ∨ ∃ ν, P.IsStableReserves rm ν ∧ P.ParetoDominates ν μ := by
@@ -947,17 +953,13 @@ theorem isStableReserves_or_exists_paretoDominates (qM rm : C → ℕ)
     exact ⟨_, hν, hdom, s, lt_of_not_lt' (P.pref s) hs (hdom s)⟩
 
 omit [DecidableEq C] in
-/-- **Reserves at most the minority counts keep a stable matching stable.** In a school choice
-problem, let `μ` be a matching stable without affirmative action, and let the minority reserves
-`rm` satisfy `rm c ≤ |μ(c) ∩ S^m|` for every school `c`. Then `μ` is stable under the minority
-reserves `rm`.
+/-- **Reserves at most the minority counts keep a stable matching stable.** Suppose a matching is
+stable without affirmative action and each school's reserve is at most the number of minority
+students assigned to it. Then the same matching is stable under those reserves.
 
-Source's version: the source's condition (i) of stability under minority reserves lacks the clause
-that the school has at least `rm c` minority students or only minority students, so its
-conclusion is weaker.
-
-Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
-choice*, Theoretical Economics 8 (2013), Proposition 3. -/
+Source: Hafalir, Yenmez and Yildirim, *Effective affirmative action in school choice*, Theoretical
+Economics 8 (2013), Proposition 3. The printed stability test omits the extra condition for a
+minority applicant; here the reserve-count hypothesis already implies it at every school. -/
 theorem isStableReserves_of_isStable (rm : C → ℕ) {μ : Assignment S C P.cap}
     (hμ : IsStable P.pref P.prio μ) (hrm : ∀ c, rm c ≤ (roster μ.assign c ∩ P.minority).card) :
     P.IsStableReserves rm μ := by
@@ -989,18 +991,21 @@ Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative a
 choice*, Theoretical Economics 8 (2013), Section 2. -/
 abbrev Mechanism := MPrefsSingle S C → Assignment S C P.cap
 
-/-- **Deferred acceptance mechanism with minority reserves.** In a school choice problem, the
-matching mechanism that runs deferred acceptance with minority reserves `rm` on each profile of
-student preferences, with the problem's priorities, capacities and minority students.
+/-- **Deferred acceptance mechanism with minority reserves.** Assume each school's minority reserve
+is at most its capacity. For each reported student preference profile, use the cumulative-offer
+matching defined by `daReserves`, keeping the schools' priorities and capacities and the minority
+set fixed.
 
-Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
-choice*, Theoretical Economics 8 (2013), Section 3. -/
+Source: introduced here as the cumulative-offer counterpart of the algorithm of Hafalir, Yenmez
+and Yildirim, *Effective affirmative action in school choice*, Theoretical Economics 8 (2013),
+Section 3. Equality with that procedure is not proved here. -/
 noncomputable def daReservesMechanism (rm : C → ℕ) (hrm : ∀ c, rm c ≤ P.cap c) : P.Mechanism :=
   fun sp => { P with pref := sp }.daReserves rm hrm
 
-/-- **Strategy-proof mechanism.** A matching mechanism `φ` is strategy-proof if no student `s`,
-by reporting a preference `T` instead of her preference in a profile `sp` while the others report
-theirs, gets a school that she prefers under `sp s` to her school at `φ sp`.
+/-- **Strategy-proof mechanism.** A matching mechanism `φ` is strategy-proof if no student `s`, by
+reporting a preference `T` instead of her preference in a profile `sp` while the others report
+theirs, gets an assignment she strictly prefers under her true preference to her assignment under
+truthful reporting.
 
 Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
 choice*, Theoretical Economics 8 (2013), Section 2. -/
