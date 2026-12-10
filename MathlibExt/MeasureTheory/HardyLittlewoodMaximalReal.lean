@@ -27,9 +27,9 @@ Springer, 2020), §4A:
 * `mul_volume_setOf_lt_hlMaximal_le` and `volume_setOf_lt_hlMaximal_le`: the Hardy–Littlewood
   maximal inequality with constant 3 (Axler, result 4.8).
 
-Mathlib's Vitali covering theorems (`Vitali.exists_disjoint_subfamily_covering_enlargement_ball`)
-allow arbitrary families but need an enlargement factor τ > 3; for finite families the greedy
-choice gives the factor 3 itself.
+Mathlib's `Vitali.exists_disjoint_subfamily_covering_enlargement_ball` applies to possibly infinite
+families of open balls with uniformly bounded radii, for every enlargement factor greater than 3.
+For a finite family of balls with positive radii, the factor 3 itself suffices.
 -/
 
 @[expose] public section
@@ -136,6 +136,7 @@ private theorem lt_hlMaximal_iff {h : ℝ → ℝ} {b : ℝ} {c : ℝ≥0∞} :
 function $h : \mathbb{R} \to \mathbb{R}$ and every $c \in [0, \infty]$, the set
 $\{b \in \mathbb{R} : h^*(b) > c\}$ is open, where $h^*$ is the Hardy–Littlewood maximal function
 $h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|$.
+In the formula for $h^*(b)$, the integral is the lower Lebesgue integral over $(b-t,b+t)$.
 
 The form for arbitrary $h$ and $c \in [0,\infty]$ is derived here. The remark after Example 4.7
 (§4A, p. 104) of S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020,
@@ -175,6 +176,7 @@ where $\lvert \cdot \rvert$ is Lebesgue measure, $h^*$ is the Hardy–Littlewood
 $h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|$, both sides are computed in
 $[0, \infty]$ with $0 \cdot \infty = 0$, and $\int_{\mathbb{R}} |h|$ is the (lower) Lebesgue
 integral, possibly $\infty$.
+In the formula for $h^*(b)$, the integral is the lower Lebesgue integral over $(b-t,b+t)$.
 
 Derived here; S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020, result
 4.8 (§4A, p. 105), states the bound
