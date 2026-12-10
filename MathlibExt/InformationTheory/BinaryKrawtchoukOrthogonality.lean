@@ -119,15 +119,10 @@ is `2 ^ n * C(n, k)` when `k = l` and `0` otherwise, where `K_k = binaryKrawtcho
 
 Source: R. Koekoek and R. F. Swarttouw, *The Askey-scheme of hypergeometric orthogonal polynomials
 and its q-analogue*, arXiv:math/9602214 (1996), Section 1.10: the orthogonality relation (1.10.2) of
-the Krawtchouk polynomials `K_k(x; p, N)`, stated for `0 < p < 1` and `0 ≤ k, l ≤ N`, read at
-`p = 1/2` and `N = n`. By the generating function (1.10.5), in the form the Remarks of that section
-give for `x = 0, 1, …, N`, the value of `binaryKrawtchouk n k` at such an `x` is
-`C(n, k) K_k(x; 1/2, n)`, so (1.10.2), multiplied by `2 ^ n C(n, k) C(n, l)`, becomes this relation
-for `k, l ≤ n`. The relation for indices above `n`, where both sides vanish, and the proof, from the
-character sum `eval_binaryKrawtchouk_eq_sum`, are derived here. The page also cites F. J.
-MacWilliams and N. J. A. Sloane, *The Theory of Error-Correcting Codes*, North-Holland (1977), and
-V. I. Levenshtein, IEEE Transactions on Information Theory 41 (1995), 1303–1321; neither was
-read. -/
+the Krawtchouk polynomials $K_k(x;p,N)$ of (1.10.1), stated for $0<p<1$, read at $p=1/2$ and $N=n$
+for $k,l\le n$. The passage from the normalization of (1.10.1) to that of `binaryKrawtchouk`, the
+relation for indices above $n$, and the proof, from the character sum
+`eval_binaryKrawtchouk_eq_sum`, are derived here. -/
 theorem sum_choose_mul_eval_binaryKrawtchouk_mul (n k l : ℕ) :
     ∑ i ∈ range (n + 1), (n.choose i : ℚ) * (binaryKrawtchouk n k).eval (i : ℚ) *
         (binaryKrawtchouk n l).eval (i : ℚ) =
@@ -178,17 +173,12 @@ theorem sum_choose_mul_eval_binaryKrawtchouk_mul (n k l : ℕ) :
 where `K_k = binaryKrawtchouk n k` and `C(n, i)` is the binomial coefficient.
 
 Source: *NIST Digital Library of Mathematical Functions*, Section 18.21, Equation (18.21.2): the
-self-duality `K_k(x; p, N) = K_x(k; p, N)` of the Krawtchouk polynomials, stated for
-`k, x = 0, 1, …, N`, read at `p = 1/2` and `N = n`; the Remarks of Section 1.10 of R. Koekoek and R.
-F. Swarttouw, *The Askey-scheme of hypergeometric orthogonal polynomials and its q-analogue*,
-arXiv:math/9602214 (1996) state it too. By the generating function (1.10.5) there, in the form those
-Remarks give for `x = 0, 1, …, N`, the value of `binaryKrawtchouk n k` at such an `x` is
-`C(n, k) K_k(x; 1/2, n)`, so the self-duality, multiplied by `C(n, i) C(n, k)`, becomes this
-relation for `i, k ≤ n`. The relation for indices above `n`, where both sides vanish, and the proof,
-from the character sum `eval_binaryKrawtchouk_eq_sum`, are derived here. The page also cites F. J.
-MacWilliams and N. J. A. Sloane, *The Theory of Error-Correcting Codes*, North-Holland (1977), and
-V. I. Levenshtein, IEEE Transactions on Information Theory 41 (1995), 1303–1321; neither was
-read. -/
+self-duality $K_k(x;p,N)=K_x(k;p,N)$ of the Krawtchouk polynomials, stated for $k,x=0,1,\dots,N$,
+read at $p=1/2$ and $N=n$ for $i,k\le n$; the Remarks of Section 1.10 of R. Koekoek and R. F.
+Swarttouw, *The Askey-scheme of hypergeometric orthogonal polynomials and its q-analogue*,
+arXiv:math/9602214 (1996), state it too. The passage from the normalization of those polynomials to
+that of `binaryKrawtchouk`, the relation for indices above $n$, and the proof, from the character
+sum `eval_binaryKrawtchouk_eq_sum`, are derived here. -/
 theorem choose_mul_eval_binaryKrawtchouk_comm (n i k : ℕ) :
     (n.choose i : ℚ) * (binaryKrawtchouk n k).eval (i : ℚ) =
       (n.choose k : ℚ) * (binaryKrawtchouk n i).eval (k : ℚ) := by
@@ -327,18 +317,14 @@ with `1 ≤ k`, as polynomials,
 where `K_k = binaryKrawtchouk n k`.
 
 Source: *NIST Digital Library of Mathematical Functions*, Section 18.22, Equation (18.22.2):
-`-x p_k(x) = A_k p_{k+1}(x) - (A_k + C_k) p_k(x) + C_k p_{k-1}(x)`, with `A_k = p (N - k)` and
-`C_k = k (1 - p)` for the Krawtchouk polynomials `p_k = K_k(x; p, N)` (Table 18.22.1); R. Koekoek
-and R. F. Swarttouw, *The Askey-scheme of hypergeometric orthogonal polynomials and its q-analogue*,
-arXiv:math/9602214 (1996), Section 1.10, Equation (1.10.3), states the same recurrence for the
-`K_k(x; p, N)`, `k = 0, 1, …, N`, of its definition (1.10.1). Both are read at `p = 1/2` and
-`N = n`. By the generating function (1.10.5), in the form the Remarks of that section give for
-`x = 0, 1, …, N`, `binaryKrawtchouk n k` agrees with `C(n, k) K_k(x; 1/2, n)` at those `n + 1`
-points for `k ≤ n`, hence as polynomials, so the recurrence, multiplied by `2 C(n, k)`, becomes this
-one for `k + 1 ≤ n`. The identity for `k + 1 > n` and the proof, from the definition of
-`binaryKrawtchouk` as a convolution, are derived here. The page also cites F. J. MacWilliams and N.
-J. A. Sloane, *The Theory of Error-Correcting Codes*, North-Holland (1977), and V. I. Levenshtein,
-IEEE Transactions on Information Theory 41 (1995), 1303–1321; neither was read. -/
+$-x\,p_k(x)=A_k\,p_{k+1}(x)-(A_k+C_k)\,p_k(x)+C_k\,p_{k-1}(x)$, which holds for the Krawtchouk
+polynomials $p_k=K_k(x;p,N)$ with $A_k$ and $C_k$ as in Table 18.22.1; R. Koekoek and R. F.
+Swarttouw, *The Askey-scheme of hypergeometric orthogonal polynomials and its q-analogue*,
+arXiv:math/9602214 (1996), Section 1.10, Equation (1.10.3), the recurrence of the $K_k(x;p,N)$ of
+(1.10.1), has the coefficients $p(N-k)$ of $K_{k+1}$ and $k(1-p)$ of $K_{k-1}$. Both are read at
+$p=1/2$ and $N=n$ for $k+1\le n$. The passage from the normalization of those polynomials to that of
+`binaryKrawtchouk`, the identity for $k+1>n$, and the proof, from the definition of
+`binaryKrawtchouk` as a convolution, are derived here. -/
 theorem binaryKrawtchouk_recurrence (n : ℕ) {k : ℕ} (hk : 1 ≤ k) :
     C ((k : ℚ) + 1) * binaryKrawtchouk n (k + 1) =
       (C (n : ℚ) - 2 * X) * binaryKrawtchouk n k -
@@ -355,13 +341,10 @@ theorem binaryKrawtchouk_recurrence (n : ℕ) {k : ℕ} (hk : 1 ≤ k) :
   `binaryKrawtchouk n 0 = 1`.
 
 Source: R. Koekoek and R. F. Swarttouw, *The Askey-scheme of hypergeometric orthogonal polynomials
-and its q-analogue*, arXiv:math/9602214 (1996), Section 1.10, Equation (1.10.1), the hypergeometric
-definition of `K_k(x; p, N)`, at `k = 0`, where the series reduces to its constant term `1`, read at
-`p = 1/2` and `N = n`, with the factor `C(n, 0) = 1` of the generating function (1.10.5), in the
-form the Remarks of that section give for `x = 0, 1, …, N`. The proof, from the definition of
-`binaryKrawtchouk`, is derived here. The page also cites F. J. MacWilliams and N. J. A. Sloane, *The
-Theory of Error-Correcting Codes*, North-Holland (1977), and V. I. Levenshtein, IEEE Transactions on
-Information Theory 41 (1995), 1303–1321; neither was read. -/
+and its q-analogue*, arXiv:math/9602214 (1996), Section 1.10, Equation (1.10.1), the definition of
+$K_k(x;p,N)$, at $k=0$, read at $p=1/2$ and $N=n$ for $n\ge 1$. The passage from the normalization
+of (1.10.1) to that of `binaryKrawtchouk`, the case $n=0$, and the proof, from the definition of
+`binaryKrawtchouk`, are derived here. -/
 theorem binaryKrawtchouk_zero (n : ℕ) : binaryKrawtchouk n 0 = 1 := by
   simp [binaryKrawtchouk]
 
@@ -370,15 +353,10 @@ theorem binaryKrawtchouk_zero (n : ℕ) : binaryKrawtchouk n 0 = 1 := by
   `binaryKrawtchouk n 1 = n - 2 X`.
 
 Source: R. Koekoek and R. F. Swarttouw, *The Askey-scheme of hypergeometric orthogonal polynomials
-and its q-analogue*, arXiv:math/9602214 (1996), Section 1.10, Equation (1.10.1), the hypergeometric
-definition of `K_k(x; p, N)` for `k = 0, 1, …, N`, at `k = 1`, where the series is `1 - x / (p N)`,
-that is `1 - 2 x / N` at `p = 1/2`, for `N ≥ 1`; with the factor `C(n, 1) = n` of the generating
-function (1.10.5), in the form the Remarks of that section give for `x = 0, 1, …, N`, it becomes
-`n - 2 X` for `n ≥ 1`. The case `n = 0` and the proof, from the definition of `binaryKrawtchouk`,
-are derived here. With `binaryKrawtchouk_zero`, the identity is the three-term recurrence at `k = 0`
-read with `K_{-1} = 0`. The page also cites F. J. MacWilliams and N. J. A. Sloane, *The Theory of
-Error-Correcting Codes*, North-Holland (1977), and V. I. Levenshtein, IEEE Transactions on
-Information Theory 41 (1995), 1303–1321; neither was read. -/
+and its q-analogue*, arXiv:math/9602214 (1996), Section 1.10, Equation (1.10.1), the definition of
+$K_k(x;p,N)$ for $k=0,1,\dots,N$, at $k=1$, read at $p=1/2$ and $N=n$ for $n\ge 1$. The evaluation
+of that series, the passage from the normalization of (1.10.1) to that of `binaryKrawtchouk`, the
+case $n=0$, and the proof, from the definition of `binaryKrawtchouk`, are derived here. -/
 theorem binaryKrawtchouk_one (n : ℕ) : binaryKrawtchouk n 1 = C (n : ℚ) - 2 * X := by
   rw [binaryKrawtchouk]
   simp [Finset.sum_range_succ, descPochhammer_succ_right, descPochhammer_zero, X_comp]
