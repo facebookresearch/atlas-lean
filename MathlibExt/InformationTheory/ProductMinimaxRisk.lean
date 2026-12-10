@@ -119,10 +119,11 @@ public theorem finite_product_minimaxRisk_bounds :
   exact (sum_bayesRisk_le_product l m P Q μ ν).trans (bayesRisk_le_minimaxRisk _ _ _)
 
 /-- **Additivity when the component minimax values equal their maximal Bayes values.**
-For two finite discrete Markov experiments with nonempty parameter spaces and nonnegative
-extended losses, suppose each minimax risk equals its supremum of Bayes risks over probability
-priors. The minimax risk for independent observations and additive loss is then the sum of
-the two individual minimax risks. No maximizing prior needs to be supplied.
+For two finite discrete Markov experiments with nonempty parameter spaces, finite discrete
+action spaces and nonnegative extended losses, suppose each minimax risk equals its supremum of
+Bayes risks over probability priors. The minimax risk for independent observations and additive
+loss is then the sum of the two individual minimax risks. No maximizing prior needs to be
+supplied.
 
 Source: Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
