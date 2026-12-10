@@ -12,5 +12,5 @@ Start with the action of a point group on a translation lattice. The later artic
 - [Lattice Hom](lattice-hom.md)
 - [Extension](extension.md)
 - [Extension conj Act](extension-conj-act.md)
-- [Bieberbach's third theorem](exists-finite-family-mul-equiv.md)
-- [Bieberbach's third theorem](exists-finite-family-affine-equiv-conj.md)
+- [Bieberbach's third theorem up to group isomorphism](exists-finite-family-mul-equiv.md)
+- [Bieberbach's third theorem up to affine conjugacy](exists-finite-family-affine-equiv-conj.md)

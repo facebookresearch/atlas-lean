@@ -1,6 +1,6 @@
 # Distances under stereographic projection
 
-Compare distance formulas in stereographic coordinates and on the sphere. The articles also examine the inverse map and its behaviour near the projection pole.
+The articles compare distances in stereographic coordinates with chordal distances on the sphere. They also give a Lipschitz bound for the inverse map and a formula for the distance of its image from the pole.
 
 - [Inner stereo Inv Fun](inner-stereo-inv-fun.md)
 - [One sub inner stereo Inv Fun](one-sub-inner-stereo-inv-fun.md)

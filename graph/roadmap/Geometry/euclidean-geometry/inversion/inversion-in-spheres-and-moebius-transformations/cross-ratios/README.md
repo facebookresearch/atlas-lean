@@ -1,6 +1,6 @@
 # Cross ratios
 
-Start with distances on Euclidean space with a point at infinity, then read the definition of the distance cross ratio. The remaining articles treat repeated points, infinity and transformations of the cross ratio.
+Begin with the distance factors used in the cross ratio, including the convention when a point is at infinity. The remaining articles treat repeated points, infinity and transformations of the cross ratio.
 
 - [Extended Euclidean Distance](extended-euclidean-distance.md)
 - [Extended Euclidean Distance self](extended-euclidean-distance-self.md)

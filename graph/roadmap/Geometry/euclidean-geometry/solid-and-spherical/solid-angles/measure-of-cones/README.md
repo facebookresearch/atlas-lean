@@ -1,6 +1,6 @@
 # Gaussian and volume formulas for cones
 
-The articles give Gaussian and volume formulas for the normalised solid angle of a cone. They treat products of cones and changes of coordinates by isometries.
+The articles give Gaussian and volume formulas for measurable cones at the origin in a nonzero finite-dimensional Euclidean space. They also treat linear isometries and inverse images of cones under orthogonal projection.
 
 - [Is Cone At Origin](is-cone-at-origin.md)
 - [Gaussian Mass](gaussian-mass.md)
