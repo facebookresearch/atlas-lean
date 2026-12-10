@@ -139,6 +139,7 @@ open scoped Classical in
 /-- **Gauss's generalized Wilson theorem.** For every integer $n\ge2$, the product of all
 $1\le a<n$ coprime to $n$ is congruent to $-1$ modulo $n$ when $n=2,4,p^e$ or $2p^e$
 with $p$ an odd prime and $e\ge1$, and to $1$ modulo $n$ otherwise.
+
 Source: J. B. Cosgrave and K. Dilcher, *An Introduction to Gauss Factorials*, §2,
 Theorem 1, equation (2.1), p. 814. -/
 public theorem prod_reduced_residues (n : ℕ) (hn : 2 ≤ n) :
