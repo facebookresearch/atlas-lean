@@ -2,7 +2,7 @@
 
 **Question as posed (TOPP 76).** For a given integer $k\ge3$, classify or construct all $k$-equiprojective convex polyhedra. The common side count refers to orthogonal projections in directions not parallel to any facet plane.
 
-The [compensating-pair characterization](equiprojectivity-by-compensating-pairs.md) decides whether a given polyhedron is equiprojective. The original question asks for all polyhedra at the prescribed count rather than just recognition of equiprojectivity. For example, the [cube gives a six-sided case](six-sided-generic-projections-of-a-cube.md).
+The [compensating-pair characterization](equiprojectivity-criterion-proof/equiprojectivity-by-compensating-pairs-theorem.md) decides whether a given polyhedron is equiprojective. The original question asks for all polyhedra at the prescribed count rather than just recognition of equiprojectivity. For example, the [cube gives a six-sided case](six-sided-generic-projections-of-a-cube.md).
 
 ## Depends on
 
