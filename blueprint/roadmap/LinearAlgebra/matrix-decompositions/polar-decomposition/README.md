@@ -32,6 +32,7 @@
 - [One sub polar Newton Schulz Scalar](one-sub-polar-newton-schulz-scalar.md)
 - [Polar Newton Schulz Scalar mem Ioc](polar-newton-schulz-scalar-mem-ioc.md)
 - [Lt polar Newton Schulz Scalar](lt-polar-newton-schulz-scalar.md)
+- [Polar Factor compact svd](polar-factor-compact-svd.md)
 - [Tendsto polar Newton Schulz iterate of compact svd](tendsto-polar-newton-schulz-iterate-of-c.md)
 - [Polar Newton Schulz normalized](polar-newton-schulz-normalized.md)
 - [Odd Polar Polynomial Eval worst case](odd-polar-polynomial-eval-worst-case.md)

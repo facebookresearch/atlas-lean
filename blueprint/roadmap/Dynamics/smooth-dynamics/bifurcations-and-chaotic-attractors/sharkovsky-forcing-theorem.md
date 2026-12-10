@@ -10,25 +10,9 @@ $$
 P(f) = \bigl\{m \in \mathbb{Z}_{\ge 1} : \exists x \in I,\; f^m(x) = x \text{ and } f^k(x) \ne x \text{ for } 1 \le k < m\bigr\}.
 $$
 
-If $m \in P(f)$ and $m \succ_S n$, then $n \in P(f)$. In particular:
-
-1. Taking $m = 3$ recovers the period-forcing part of the Li–Yorke theorem ($3 \in P(f) \implies P(f) = \mathbb{Z}_{\ge 1}$).
-2. If $P(f)$ is finite and nonempty (nonemptiness is automatic when $I$ is compact), then $P(f) = \{1, 2, 4, \dots, 2^k\}$ for some integer $k \ge 0$.
+If $m \in P(f)$ and $m \succ_S n$, then $n \in P(f)$.
 
 No differentiability, monotonicity, or invertibility of $f$ is required.
-
-## Proof idea
-
-Let $[a, b] \subseteq I$ be the compact convex hull of the $m$-cycle, and work with covering relations among the $m - 1$ elementary closed subintervals formed by partitioning $[a, b]$ at the $m$ orbit points (noting $f([a, b])$ need not stay inside $[a, b]$). Form the Markov transition digraph on these subintervals, with $J_r \to J_s$ whenever $f(J_r) \supseteq J_s$. By the intermediate value theorem, every closed loop of length $n$ in this digraph produces a fixed point of $f^n$; choosing a non-repetitive loop of minimal period $n$ (first proving the odd-period case $p \succ_S n$ for $p \ge 3$ odd via Stefan orbits, then passing to even periods via $f^2$) yields a point of minimal period $n$.
-
-## Depends on
-
-- [Sharkovsky order on the positive integers](sharkovsky-order.md)
-
-## Proof depends on
-
-- [Sharkovsky order on the positive integers](sharkovsky-order.md)
-- [Li–Yorke theorem: period three implies all periods](../../low-dimensional-dynamics/li-yorke-period-three-implies-periods.md)
 
 ## Sources
 

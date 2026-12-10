@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLK
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineOddGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineModTwelve
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineThirtyTwoMulAddTwentyFive
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3DivF1CubeTwoDissection
 
 /-!
 # Congruences for `(ℓ, k)`-regular partitions
@@ -30,6 +31,8 @@ is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3SqDivF1SqTwoDissection`.
 The 2-dissection `f9_div_f1_two_dissection` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF9DivF1TwoDissection`.
+The theorem `f3_div_f1_cube_two_dissection` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3DivF1CubeTwoDissection`.
 The theorem `regularPartitionCount_four_nine_sixteen_mul_add_thirteen` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineSixteenMulAddThirteen`.
 The theorem `regularPartitionCount_four_nine_odd_generatingFunction` is proved in
@@ -51,22 +54,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **The 2-dissection of $f_3/f_1^3$.** Write $f_k = (q^k; q^k)_\infty$ for the Euler products. In
-the ring of integer power series in $q$,
-$$
-f_3 f_2^9 f_{12}^2 = f_1^3 f_4^6 f_6^3 + 3q f_1^3 f_2^2 f_4^2 f_6 f_{12}^4.
-$$
-Since each $f_k$ with $k \ge 1$ has constant term $1$ and is therefore invertible, this is the
-identity $f_3 / f_1^3 = f_4^6 f_6^3 / (f_2^9 f_{12}^2) + 3q f_4^2 f_6 f_{12}^2 / f_2^7$ with both
-sides multiplied by $f_1^3 f_2^9 f_{12}^2$.
-
-Source: Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of Kathiravan,
-Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences
-28 (2025), Article 25.6.1, Lemma 8 (`jis-2025-25.6.1-lem-8`). -/
-public theorem_wanted f3_div_f1_cube_two_dissection :
-    𝔣 3 * 𝔣 2 ^ 9 * 𝔣 12 ^ 2 =
-      𝔣 1 ^ 3 * 𝔣 4 ^ 6 * 𝔣 6 ^ 3 + 3 * X * 𝔣 1 ^ 3 * 𝔣 2 ^ 2 * 𝔣 4 ^ 2 * 𝔣 6 * 𝔣 12 ^ 4
 
 /-- **An internal congruence modulo $4$ for $b_{4,9}$.** Let $b_{4,9}(n)$ be the number of
 partitions of $n$ with no part divisible by $4$ or by $9$. For every natural number $n$,

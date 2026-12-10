@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Moments.Covariance
-public import Domains.Biology.PoissonExcessRelativeRiskSumaCovarianceComputation
+public import Domains.Biology.StatisticalGenetics.PoissonExcessRelativeRiskSumaCovarianceComputation
 
 /-! # Poisson excess relative risk and SUMA dose-error correction -/
 

@@ -78,10 +78,10 @@ theorem_wanted founderManagement_payoffs_and_monitoring
       familyWelfare α vF B φ =
         α * (1 - φ) * vF + φ * vF + (1 - α) * (1 - φ) * vF + B ∧
       familyWelfare α vF B φ = vF + B) ∧
-    (∀ φ ∈ Set.Icc 0 φbar, ∀ m ∈ Set.Icc 0 1,
+    (∀ φ ∈ Set.Icc 0 φbar, ∀ m ∈ Set.Icc 0 1, m ≤ φ → 0 ≤ vM →
       managerPayoff vM w φ m = w * vM + φ * vM - m * vM) ∧
     (∀ m ∈ Set.Icc 0 φbar,
-      (managerParticipates vM c w φbar m ↔ c ≤ (w + φbar - m) * vM) ∧
+      (0 ≤ vM → (managerParticipates vM c w φbar m ↔ c ≤ (w + φbar - m) * vM)) ∧
       (managerParticipates vM c w φbar m →
         professionalWelfare vM k w φbar m =
           α * (1 - w - φbar + m) * vM +

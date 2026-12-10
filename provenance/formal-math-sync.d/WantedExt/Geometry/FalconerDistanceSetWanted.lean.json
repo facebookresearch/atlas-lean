@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/FalconerDistanceSetWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b27f3b08e391212bb87cea2b1a36f706c7a1e7a49b887e3f44179feae4c7791e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: Move the proved `lowerBound_Falconer1985_holds` to MathlibExt/Geometry/FalconerDistanceSetLowerBound.lean and re-export it here. Keep the other wanted results and re-export the proved Falconer lattice examples at the original import path.", "upstream_sha256": "08efa0c90dd02d74746b35cf8eb8b35705c952a984b6b76d1fde7ee34a0f4396"}
-  ]
-}

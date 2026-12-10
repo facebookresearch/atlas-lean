@@ -5,6 +5,7 @@ Analytic geometry over complete nonarchimedean fields: affinoid algebras, Berkov
 - [Constant inverse images on the analytic pro-étale site](constant-inverse-image-iso.md)
 - [Berkovich spaces and non-Archimedean Banach algebras](berkovich-spaces/README.md)
 - [Skeletons, semistable models, and dual complexes](skeletons-and-semistable-models/README.md)
+- [Vertex-weighted metric graphs](vertex-weighted-metric-graphs/README.md)
 - [Tropical geometry and Payne's limit theorem](tropical-geometry/README.md)
 - [Higher-rank valuations, Zariski–Riemann spaces, and Milnor K-theory](valuations-and-milnor-k-theory/README.md)
 - [Anabelian and birational Galois geometry](anabelian-galois-theory/README.md)
