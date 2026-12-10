@@ -8,14 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Group.Nat
 public import Mathlib.Data.Int.Basic
 public import Mathlib.Data.Nat.ModEq
 public import MathlibExt.Combinatorics.Enumerative.AntiRecurrenceGaps
 public import MathlibExt.Combinatorics.Words.Automatic
-public import WantedExt.Combinatorics.Enumerative.WalnutOeisProblemsWanted
+public import MathlibExt.Combinatorics.Enumerative.AntiFibonacci
+public import MathlibExt.Combinatorics.Enumerative.AntiTribonacci
 public import MathlibExt.Combinatorics.Enumerative.AntiRecurrenceAntiJacobsthalKimberlingBounds
 public import MathlibExt.Combinatorics.Enumerative.AntiRecurrenceAntiPellKimberlingBounds
 public import MathlibExt.Combinatorics.Enumerative.AntiRecurrence
@@ -31,7 +31,9 @@ block by the mex rule, and the anti-recurrence numbers are
 
 The linear form is a list `a`, so `k = a.length` and `τ = a.sum`. The construction uses the
 positive mex `antiTribonacciMex`. For `a = [1, 1]` and `a = [1, 1, 1]` it gives the anti-Fibonacci
-and anti-Tribonacci numbers `antiFibonacciC` and `antiTribonacciD` of `WalnutOeisProblemsWanted`.
+and anti-Tribonacci numbers `antiFibonacciC` and `antiTribonacciD` of
+`MathlibExt.Combinatorics.Enumerative.AntiFibonacci` and
+`MathlibExt.Combinatorics.Enumerative.AntiTribonacci`.
 -/
 
 namespace MetaMathlibExt
