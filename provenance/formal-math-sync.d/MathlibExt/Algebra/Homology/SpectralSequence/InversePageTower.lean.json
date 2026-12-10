@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralSequence/InversePageTower.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "3c322edd0d849a537d4aca5ef5acd5ba874fe95a8ab8759611ea3cca328eabb4",
+      "rationale": "ATLAS adds its copyright notice and uses the actual native homology-projection isomorphism, original cycle-map naturality and explicit limit-map components; the final inverse-page naturality calculation applies the projection law without an extra postcomposition."
+    }
+  ]
+}
