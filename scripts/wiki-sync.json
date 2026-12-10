@@ -85817,7 +85817,7 @@
 "LinearPMap.naturalComp": "06cc835207479449",
 "LinearPMap.naturalComp_apply": "182913a4e931a4ad",
 "LinearPMap.ofLinearPMap_naturalComp": "30675ffed6c4626a",
-"LinearRecurrence.exists_unique_eq_sum_pow_of_injective": "b06a59a475e074bc",
+"LinearRecurrence.exists_unique_eq_sum_pow_of_injective": "1b96303de126b80f",
 "LinearRecurrence.isSolution_sum_mul_pow": "f127d41fd7858060",
 "LiouvilleWith.le_irrationalityExponent": "b25a50d304b0a5aa",
 "LipschitzImageCubeCount.abs_floor_sub_le_ceil": "cfd83cf4c66986d8",
