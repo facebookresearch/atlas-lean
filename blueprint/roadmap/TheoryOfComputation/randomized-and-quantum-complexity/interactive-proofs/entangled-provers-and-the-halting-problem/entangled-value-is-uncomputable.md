@@ -21,4 +21,4 @@ Proved in Lean in this form: Thomas Vidick's [`vidick/MIPRE-formalization` at co
 
 ## Sources
 
-- Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen, "MIP* = RE", Communications of the ACM 64(11) (2021); arXiv:2001.04383v4, Section 12, Theorem 12.6.
+- Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen, "MIP* = RE", arXiv:2001.04383v4, Section 12, Theorem 12.6. The arXiv listing states the paper was accepted to Annals of Mathematics (arXiv:2001.04383v4, listing read 8 December 2026). An abridged version is the Research Highlight in Communications of the ACM 64(11) (2021), 131–138, under the co-chairs' note "The following paper is unusual in that it is still under review." (emphasis not reproduced).

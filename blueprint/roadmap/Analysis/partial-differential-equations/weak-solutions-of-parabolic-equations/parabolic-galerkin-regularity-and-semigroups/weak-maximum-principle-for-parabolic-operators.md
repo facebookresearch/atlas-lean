@@ -18,8 +18,6 @@ $$
 
 where $u^+ = \max(u, 0)$.
 
-The proof perturbs $u$ to $u^\varepsilon(x, t) = u(x, t) - \varepsilon t$ (for $c \equiv 0$, or uses $e^{-\lambda t} u$ when $c \ge 0$) so that a strict interior or top-boundary maximum (positive when $c \ge 0$) at $(x_0, t_0) \in U_T$ satisfies $u^\varepsilon_t \ge 0$ and $D^2 u^\varepsilon \le 0$, contradicting $u^\varepsilon_t + L u^\varepsilon < 0$, then lets $\varepsilon \to 0^+$.
-
 ## Expansion
 
 Statement prerequisites:

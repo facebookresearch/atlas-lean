@@ -20,13 +20,13 @@ Let $f : \mathbb{R}^n \times \mathbb{R}^m \to \mathbb{R}^n$ be continuously diff
 
 **Theorem (Sontag–Wang, 1995).** The system $\dot x = f(x, d)$ is input-to-state stable if and only if it admits a smooth ISS-Lyapunov function.
 
-**Proof.** For sufficiency, on the exterior set $\{x : V(x) > \alpha_2(\chi(\|d\|_\infty))\}$ we have $\|x\|_2 \ge \chi(\|d\|_\infty) \ge \chi(\|d(t)\|_2)$ a.e., so $\dot V \le -\alpha_3(\alpha_2^{-1}(V)) < 0$; hence trajectories cannot escape every compact set, exist globally, enter the invariant sublevel set $\{V \le \alpha_2(\chi(\|d\|_\infty))\}$ at a uniform $\mathcal{KL}$ comparison rate, and remain inside $\|x\|_2 \le \alpha_1^{-1}(\alpha_2(\chi(\|d\|_\infty)))$ thereafter. Necessity follows from the converse Lyapunov theorem for robust stability of the auxiliary differential inclusion $\dot x \in \{f(x, d) : \|d\|_2 \le \rho(\|x\|_2)\}$ with sufficiently small gain margin $\rho \in \mathcal{K}_\infty$, established in Sontag and Wang (1995).
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
 

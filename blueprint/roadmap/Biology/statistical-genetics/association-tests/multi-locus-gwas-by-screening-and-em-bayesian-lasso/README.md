@@ -1,5 +1,15 @@
 # Multi-locus GWAS by screening and EM Bayesian LASSO
 
+- [Genetic Model](genetic-model.md)
+- [Phenotype](phenotype.md)
+- [Standardized Genotypes](standardized-genotypes.md)
+- [Scad Penalty](scad-penalty.md)
+- [Supported On](supported-on.md)
+- [Scad Objective](scad-objective.md)
+- [Conditioning Space](conditioning-space.md)
+- [Screen](screen.md)
+- [Fixed Effect Design](fixed-effect-design.md)
+- [Screening Run](screening-run.md)
 - [Iterative sure independence screening with the SCAD penalty](iterative-sure-independence-screening-with-the-scad-penalty.md)
 - [Conditional Phenotype Law](conditional-phenotype-law.md)
 - [Pql State](pql-state.md)

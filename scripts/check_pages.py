@@ -7,7 +7,7 @@ and the Lean declarations its pages credit, in seconds rather than the hours of 
 It checks only what the change from REV to HEAD (or --head) touches, as `git diff -M --name-status` lists it, and,
 like graph_batch.math_issues, reports only what the change introduces: what the base already had is left out. It
 reads both commits from Git's objects alone, as data, and never checks one out or runs anything of it, so a trusted
-checkout of main can check a pull request's merge commit (docs/BLUEPRINT.md, Checking a pull request's pages). It
+checkout of main can check a pull request's merge commit (docs/infra/website.md, Checking a pull request's pages). It
 never fetches a missing object either: it refuses a partial clone (`--filter=blob:none`) before reading anything, and
 exits 2, as it needs a clone that has the blobs of both commits; it runs git with lazy fetching off besides.
 --files keeps only the changed paths it lists, by their path from the repository's root, and the findings about them;
@@ -48,7 +48,7 @@ Warnings: a page or folder the change adds that its folder page does not list; a
 longer than the 48 characters of a title's slug or holds a character that is not ASCII, or that is its title's slug
 but for generate_wiki.slugify's cut at 48 characters or the letters that are not ASCII, which slugify drops, so that
 the tools would name the topic otherwise (slugify is mirrored, not imported: nothing of folder layout is); a card the
-change touches whose folder breaks the card rules that need no build (docs/cards.md: 1 to 24 statement pages and no
+change touches whose folder breaks the card rules that need no build (docs/graph/cards.md: 1 to 24 statement pages and no
 subfolder, its main statement one of them and first under `## Statements`, which lists each once, and no dependency
 section); a `_defaults.json` that differs from this checkout's; a changed page over 250 KB, or with a paragraph longer
 than 20,000 characters or with more than 3,000 links, which it does not read, nor such a page that may link to what
@@ -57,16 +57,16 @@ declaration's whole text, value, fields or constructors included, but for the pr
 value built by a tactic block aside, and names compared up to their namespaces; an alias's, what it names) or
 docstring the change edits in a Lean file of MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt, its page when the
 change leaves the page as it was ("linked page not updated": check that the page still states what the declaration
-states, and if not fix it as CONTRIBUTING.md's "Say how a pull request touches the graph" says). Only those Lean files
-are read, at both commits, with Autoform's source index of a folder holding just them; a removed name, or the target
-of an alias, is looked for in the head's other Lean files before it counts as removed or as unknown.
+states, and if not fix it as docs/contributing/working.md's "Say how a pull request touches the graph" says). Only those
+Lean files are read, at both commits, with Autoform's source index of a folder holding just them; a removed name, or the
+target of an alias, is looked for in the head's other Lean files before it counts as removed or as unknown.
 
 It prints the first 100 findings, errors first, then the time it took and what it checked; --report FILE writes them
 all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits 1 when it finds an error, 0
 otherwise, and 2 when it cannot run, as on a revision Git cannot read or a step that fails; every path and text it
 prints or reports has its control characters and bytes that are not UTF-8 escaped.
 
-It reads the rows with this checkout's tools and the site's Markdown with this checkout's mkdocs.yml, as the
+It reads the rows with this checkout's tools and the site's Markdown with this checkout's website/mkdocs.yml, as the
 graph-sync check does. Run it with a Python that has Autoform installed at .github/autoform-ref and the site's
 Markdown extensions (see blueprint-pages.yml).
 """
@@ -122,7 +122,7 @@ ROADMAP = "blueprint/roadmap/"
 LINKS = "blueprint/links/"
 DEFAULTS = LINKS + "_defaults.json"
 SCHEMA = "atlas-check-pages/v1"
-# The libraries the explorer shows (docs/BLUEPRINT.md): the Lean files whose declarations pages credit.
+# The libraries the explorer shows (docs/graph/rules.md): the Lean files whose declarations pages credit.
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
 REGULAR = ("100644", "100755")
 SYMLINK = "120000"
@@ -145,7 +145,7 @@ ARTICLE_ID = re.compile(r"af_[0-9a-f]{24}")
 OWN = "org.atlas-wiki"
 # The kinds a page with no Lean link may record (sync_wiki.KINDS); such a page is boxed on its folder's page.
 KINDS = frozenset({"theorem", "lemma", "def", "abbrev", "instance", "structure", "class", "inductive", "opaque"})
-# generate_wiki.slugify's cut, and Autoform's `overfull-container` limit on a card's statements (docs/cards.md).
+# generate_wiki.slugify's cut, and Autoform's `overfull-container` limit on a card's statements (docs/graph/cards.md).
 SLUG_LIMIT = 48
 CARD_LIMIT = 24
 CARD_FORBIDDEN = ("depends on", "proof depends on", "informally uses")
@@ -1018,7 +1018,7 @@ class Check:
 
     def left_anchors(self, side: Side) -> dict[str, set[str]]:
         """By folder address, the anchors of the statements the move ledger moves or retires out of it, which
-        hooks/card_pages.py keeps on its page."""
+        website/hooks/card_pages.py keeps on its page."""
         if side.commit not in self._left:
             found: dict[str, set[str]] = {}
             try:
@@ -1571,7 +1571,7 @@ class Check:
                         after_lines.update({path: wider_lines[path] for path in (wider[name][0], wider[name][4][0])})
         for name, (new_path, new_line, private, _keyword, _target) in sorted(after.items()):
             # The page the next graph-sync batch writes from a docstring the change adds or edits fails the site's
-            # check, or shows math as typed, as that batch's make warns or stops (docs/BLUEPRINT.md, Graph-sync
+            # check, or shows math as typed, as that batch's make warns or stops (docs/graph/maintaining.md, Graph-sync
             # batches): said here, at the Lean pull request that writes it.
             text = docstring(after_lines[new_path], new_line)
             if private or not text or "$" not in text:
@@ -1653,8 +1653,8 @@ class Check:
                     continue
                 self.warning("lean", page, f"linked page not updated: it credits {name}, whose "
                              f"{' and '.join(what)} the change edits ({where}); check that the page still states "
-                             "what the declaration states; if not, fix it as CONTRIBUTING.md's \"Say how a pull "
-                             "request touches the graph\" says", pages=(page,))
+                             "what the declaration states; if not, fix it as docs/contributing/working.md's "
+                             "\"Say how a pull request touches the graph\" says", pages=(page,))
 
     # Warnings about folders and cards.
     def check_folders(self) -> None:
@@ -1717,7 +1717,7 @@ class Check:
         self.check_cards()
 
     def check_cards(self) -> None:
-        """The card rules that need no build (docs/cards.md), on each card the change touches; a warning the base's
+        """The card rules that need no build (docs/graph/cards.md), on each card the change touches; a warning the base's
         version of the card already raised is left out, as every check leaves out what the base had."""
         folders = set()
         for path in [*self.changed_pages, *self.removed_pages]:
@@ -1952,7 +1952,7 @@ def without_proofs(text: str, data: bool = False) -> str:
 
 
 def card_warnings(side: Side, folder: str) -> list[str]:
-    """What the card rules that need no build (docs/cards.md) say of the card *folder* at *side*: nothing when it is
+    """What the card rules that need no build (docs/graph/cards.md) say of the card *folder* at *side*: nothing when it is
     no card there (its folder page's row carries no card record)."""
     readme = f"{folder}/README.md"
     row = side.row_of(readme) if side.is_file(readme) else None

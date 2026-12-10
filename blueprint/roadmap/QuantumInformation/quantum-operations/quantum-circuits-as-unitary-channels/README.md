@@ -8,3 +8,6 @@
 - [Projector onto the accepting basis states](output-proj.md)
 - [Measurement of the output qubit](output-povm.md)
 - [Born rule for the output qubit](output-povm-measure-vec-state.md)
+- [Channel eq of phase Equivalent](channel-eq-of-phase-equivalent.md)
+- [Of Unitary encoded Hadamard](of-unitary-encoded-hadamard.md)
+- [Circuit Channel eq of Legacy](circuit-channel-eq-of-legacy.md)

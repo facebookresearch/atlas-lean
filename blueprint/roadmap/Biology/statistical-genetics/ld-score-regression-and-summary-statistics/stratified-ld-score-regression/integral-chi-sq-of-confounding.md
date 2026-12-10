@@ -1,4 +1,4 @@
-# Integral chi Sq of confounding
+# Stratified LD-score regression with a confounding term
 
 **Stratified LD-score regression with a confounding term** (Gazal et al. 2017, Eq. (1)): if the
 per-SNP effect variances are linear in the annotations, `σ²_j = ∑_c τ_c a_{jc}` for every SNP `j`,

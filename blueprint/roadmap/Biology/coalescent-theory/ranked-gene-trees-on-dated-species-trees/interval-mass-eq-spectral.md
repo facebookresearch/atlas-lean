@@ -7,4 +7,4 @@ identifies the ordered waiting-time integral, including final survival, with the
 
 $$I_P(q,m,t)=\sum_{j=0}^m \frac{\exp(-r_jt)}{\prod_{0\le k\le m,\ k\ne j}(r_k-r_j)}.$$
 
-The feasible rates are distinct; $m=0$ gives ordinary survival, with denominator one.
+$m=0$ gives ordinary survival, with denominator one.

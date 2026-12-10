@@ -10,16 +10,14 @@ Let $\Sigma$ be a finite signature with set of function symbols $\Omega$, let $X
 
 Here $\succeq_{\mathrm{lpo}}$ is equality or strict LPO, and $(\succ_{\mathrm{lpo}})_{\mathrm{lex}}$ is the $m$-fold lexicographic combination of $\succ_{\mathrm{lpo}}$, comparing argument lists from left to right: $(s_1, \dots, s_m) \mathrel{(\succ_{\mathrm{lpo}})_{\mathrm{lex}}} (t_1, \dots, t_m)$ if, for some $k$, $s_i = t_i$ for all $i < k$ and $s_k \succ_{\mathrm{lpo}} t_k$. In clause 2(c), $f = g$ forces $m = n$. In clause 1, $t$ is a variable that occurs in $s$; how often it occurs is not part of the condition.
 
-## Remarks
+## Expansion
 
-This definition compares argument lists from left to right, not as multisets. In clause 2(a) the recursive comparison uses a proper child on the left; in 2(b) it uses a proper child on the right; in 2(c) it compares the whole left term to right children and compares pairs of children lexicographically. Each such call decreases the sum of the numbers of nodes of the two terms. This explains the recursion without assuming that LPO is already known to be well-founded.
-
-## Depends on
+Statement prerequisites:
 
 - [Terms over a ranked signature](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 - [Strict order associated with a partial order](../../../Order/ordered-sets/partial-order.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This page defines the ordering.
 

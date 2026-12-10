@@ -24,10 +24,6 @@ which reduces to $1 - G'(\alpha)/m$ when $z = 1$;
 
 - [Mating probability of polygamous macroparasites](mating-probability-of-polygamous-macroparasites.md)
 
-## Proof sketch
-
-Conditional on $n$ parasites and $j$ females, a host produces $j\lambda_0 z^{n-1}$ eggs. Summing over $j \sim \mathrm{Binomial}(n,\alpha)$ gives $n\alpha\lambda_0 z^{n-1}$, and averaging over $n$ gives $\lambda_0\alpha\sum_n n p_n z^{n-1} = \lambda_0\alpha G'(z)$. For fertilised eggs, remove the all-female hosts, which contribute $n\alpha^n\lambda_0 z^{n-1}$. Their average is $\lambda_0\alpha\sum_n n p_n(\alpha z)^{n-1} = \lambda_0\alpha G'(\alpha z)$. The ratios give $\psi$ and $\phi$. Density dependence enters only by evaluating the pgf derivative at $z$ and $\alpha z$ instead of $1$ and $\alpha$.
-
 ## Sources
 
-- Gonzalo Maximiliano Lopez and Juan Pablo Aparicio, "Mathematical Modeling of Mating Probability and Fertile Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131, <https://doi.org/10.1007/s11538-024-01356-3>. Preprint version: arXiv:2202.11552 (2022), Section 4 and Propositions A.2 and A.3, <https://doi.org/10.48550/arXiv.2202.11552>.
+- Gonzalo Maximiliano Lopez and Juan Pablo Aparicio, "Mathematical Modeling of Mating Probability and Fertile Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131, <https://doi.org/10.1007/s11538-024-01356-3>. Preprint version: arXiv:2202.11552 (2022), there titled "General model of sex distribution, mating probability and egg production for macroparasites with polygamous mating system", Section 4, eqs. (5)–(10), <https://doi.org/10.48550/arXiv.2202.11552>.

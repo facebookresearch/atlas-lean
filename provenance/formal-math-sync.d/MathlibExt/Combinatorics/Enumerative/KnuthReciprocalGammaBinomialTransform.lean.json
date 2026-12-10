@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/KnuthReciprocalGammaBinomialTransform.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7d551d612cbdfc852be889f3aa564795c6d7db72254cd09aa3352b30d0928aca", "rationale": "Move the exact statement and docstring of Adegoke’s Theorem 7 from KnuthOldSumWanted, and prove it by beta integration. Also: Prove Adegoke’s Theorem 16 as a binomial specialization of the reciprocal gamma-binomial transform, preserving the wanted statement and its docstring."}
-  ]
-}

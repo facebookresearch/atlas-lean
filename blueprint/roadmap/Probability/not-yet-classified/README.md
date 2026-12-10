@@ -12,10 +12,6 @@ Topics added since this subject's fields were last revised.
 
 - [Component Observations](part-02/component-observations/README.md)
 
-## [Part 4 of 17](part-04/README.md)
-
-- [De Groot](part-04/de-groot/README.md)
-
 ## [Part 5 of 17](part-05/README.md)
 
 - [Expected Consequence](part-05/expected-consequence/README.md)
@@ -148,3 +144,4 @@ Topics added since this subject's fields were last revised.
 - [Gaussian Min Expectation](part-17/integral-min-of-indep-gaussian-real.md)
 - [Markov Strict Jensen](part-17/sum-mul-map-stochastic-lt.md)
 - [Finite Independence Cross Ratio](part-17/forall-mul-eq-mul-iff-eq-marginal-mul-ma.md)
+- [Finite single-server queue occupancy from two prescribed Poisson clocks](part-17/finite-single-server-queue-models.md)

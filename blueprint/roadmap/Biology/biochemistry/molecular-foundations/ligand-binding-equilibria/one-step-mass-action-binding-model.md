@@ -16,7 +16,7 @@ $$
 
 and for $L_T > 0$ the **ligand depletion** is $\delta = [RL] / L_T$.
 
-**Kinetic model and clamped-ligand specialization.** Fix an association rate constant $k_{\mathrm{on}} > 0$ and a dissociation rate constant $k_{\mathrm{off}} > 0$, with equilibrium dissociation constant $K_d = k_{\mathrm{off}} / k_{\mathrm{on}} > 0$. Under one-step mass-action kinetics with receptor conservation $[R](t) = R_T - [RL](t)$, the complex concentration $[RL](t)$ satisfies
+**Kinetic model and clamped-ligand specialization.** Fix an association rate constant $k_{\mathrm{on}} > 0$ and a dissociation rate constant $k_{\mathrm{off}} > 0$, with equilibrium dissociation constant $K_d = k_{\mathrm{off}} / k_{\mathrm{on}} > 0$. Under one-step mass-action kinetics with receptor conservation $[R](t) = R_T - [RL](t)$ for $t \ge 0$, the complex concentration $[RL](t)$ satisfies
 
 $$
 \frac{d[RL]}{dt} = k_{\mathrm{on}}\,[R](t)\,[L](t) - k_{\mathrm{off}}\,[RL](t), \qquad t \ge 0.
@@ -28,22 +28,7 @@ $$
 \frac{d[RL]}{dt} = k_{\mathrm{on}}\,c\,R_T - (k_{\mathrm{on}}\,c + k_{\mathrm{off}})\,[RL](t), \qquad t \ge 0,
 $$
 
-with observed relaxation rate $k_{\mathrm{obs}} = k_{\mathrm{on}} c + k_{\mathrm{off}} > 0$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Related topics
-
-- [Equilibrium occupancy of one class of independent binding sites](single-class-binding-isotherm.md) solves the equilibrium model in terms of free ligand $[L]$.
-- [Exact equilibrium binding under ligand depletion](exact-binding-under-ligand-depletion.md) solves the closed-system equilibrium in terms of $R_T$ and $L_T$.
-- [Pseudo-first-order approach to binding equilibrium](pseudo-first-order-approach-to-binding-equilibrium.md) solves the clamped-ligand kinetic equation.
-- [Two-ligand competitive mass-action binding model](two-ligand-competitive-binding-model.md) extends the equilibrium model to two mutually exclusive ligands.
+with observed relaxation rate $k_{\mathrm{obs}} = k_{\mathrm{on}} c + k_{\mathrm{off}} > 0$. In both rate equations, derivatives are taken within $t \ge 0$, right-sided at $t = 0$.
 
 ## Sources
 

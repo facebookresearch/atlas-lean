@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/BinaryNilpotentProductKourovka1Problem39Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebea5778a1741410ae213ab1da1769107f373a169a6c8499557d69c4d4ecc604", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "da3907036266ef40b7b2f35bf97bd354eda2f1dcac0befb067472834f1fbf6cb"}
-  ]
-}
