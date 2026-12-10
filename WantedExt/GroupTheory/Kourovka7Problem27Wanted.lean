@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-7.27`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-7.27`), CC BY 4.0.
 # Diagonal matrices avoiding proper irreducible subgroups of SL_n(q)
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 7.27 (V. M. Levchuk).

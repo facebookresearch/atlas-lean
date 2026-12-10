@@ -249,27 +249,37 @@ as a function of `n : ℕ`. -/
 noncomputable def hilbertKernelRowSeq (M : ℝ) (n : ℕ) : ℝ :=
   hilbertKernelRow M ((n : ℝ) + 1)
 
+/-- Integral comparison for the row series: for `M > 0`, `hilbertKernelRowSeq M`
+is summable, and its tail `∑' n, hilbertKernelRowSeq M (n + 1)`, i.e. the sum of
+`hilbertKernelRow M k` over the integers `k ≥ 2`, is at most
+`∫ x in (1, ∞), hilbertKernelRow M x`. -/
+private theorem summable_hilbertKernelRowSeq_and_tsum_succ_le {M : ℝ} (hM : 0 < M) :
+    Summable (hilbertKernelRowSeq M) ∧
+      ∑' (n : ℕ), hilbertKernelRowSeq M (n + 1) ≤
+        ∫ x in Set.Ioi (1:ℝ), hilbertKernelRow M x := by
+  have hanti : AntitoneOn (hilbertKernelRow M) (Set.Ici ((1 : ℕ) : ℝ)) := by
+    exact_mod_cast hilbertKernelRow_antitoneOn hM
+  have hfi : IntegrableOn (hilbertKernelRow M) (Set.Ioi ((1 : ℕ) : ℝ)) := by
+    exact_mod_cast integrableOn_Ioi_hilbertKernelRow hM
+  have hnonneg : ∀ x ∈ Set.Ioi ((1 : ℕ) : ℝ), 0 ≤ hilbertKernelRow M x :=
+    fun x hx => hilbertKernelRow_nonneg hM (by
+      have h1x : (1:ℝ) < x := by exact_mod_cast Set.mem_Ioi.mp hx
+      linarith)
+  have hseq : ∀ n : ℕ, hilbertKernelRowSeq M n = hilbertKernelRow M ((n + 1 : ℕ) : ℝ) := by
+    intro n
+    rw [hilbertKernelRowSeq, Nat.cast_succ]
+  constructor
+  · refine ((summable_nat_add_iff 1).mpr
+      (hanti.summable_of_integrableOn_Ioi hfi hnonneg)).congr ?_
+    intro n
+    exact (hseq n).symm
+  · simp only [hseq]
+    exact_mod_cast hanti.tsum_comp_add_le_integral 1 hfi hnonneg
+
 /-- Summability of the row series. -/
 theorem summable_hilbertKernelRowSeq {M : ℝ} (hM : 0 < M) :
-    Summable (hilbertKernelRowSeq M) := by
-  have hanti : AntitoneOn (hilbertKernelRow M) (Set.Ici 1) :=
-    hilbertKernelRow_antitoneOn hM
-  have hanti1 : AntitoneOn (hilbertKernelRow M) (Set.Ici ((1 : ℕ) : ℝ)) := by
-    exact_mod_cast hanti
-  have hfi1 : IntegrableOn (hilbertKernelRow M) (Set.Ioi ((1 : ℕ) : ℝ)) := by
-    exact_mod_cast integrableOn_Ioi_hilbertKernelRow hM
-  have hsum : Summable (fun n : ℕ => hilbertKernelRow M (n : ℝ)) :=
-    hanti1.summable_of_integrableOn_Ioi (N := 1) hfi1
-      (fun x hx => hilbertKernelRow_nonneg hM (by
-        have h1x : (1:ℝ) < x := by exact_mod_cast Set.mem_Ioi.mp hx
-        linarith))
-  have h := (summable_nat_add_iff (1 : ℕ)).mpr hsum
-  refine h.congr ?_
-  intro n
-  show hilbertKernelRow M (↑(n + 1)) = hilbertKernelRow M (↑n + 1)
-  congr 1
-  push_cast
-  ring
+    Summable (hilbertKernelRowSeq M) :=
+  (summable_hilbertKernelRowSeq_and_tsum_succ_le hM).1
 
 /-- Summability of the row series in unfurled form. -/
 theorem summable_hilbertKernelRow {M : ℝ} (hM : 0 < M) :
@@ -294,11 +304,7 @@ theorem hilbertKernel_row_sum_le (m : ℕ) :
       ring
     rw [hilbertKernel, hilbertKernelRowSeq, hilbertKernelRow, mul_inv, h1]
   rw [tsum_congr hterm]
-  have hanti : AntitoneOn (hilbertKernelRow M) (Set.Ici 1) :=
-    hilbertKernelRow_antitoneOn hM
-  have hfi : IntegrableOn (hilbertKernelRow M) (Set.Ioi 1) :=
-    integrableOn_Ioi_hilbertKernelRow hM
-  have hshift : Summable (hilbertKernelRowSeq M) := summable_hilbertKernelRowSeq hM
+  obtain ⟨hshift, htail⟩ := summable_hilbertKernelRowSeq_and_tsum_succ_le hM
   have hsplit : ∑' (n : ℕ), hilbertKernelRowSeq M n =
       hilbertKernelRow M 1 + ∑' (n : ℕ), hilbertKernelRowSeq M (n + 1) := by
     have h := hshift.tsum_eq_zero_add
@@ -306,25 +312,6 @@ theorem hilbertKernel_row_sum_le (m : ℕ) :
       simp only [hilbertKernelRowSeq, Nat.cast_zero, zero_add]
     rw [h0] at h
     exact h
-  have htail : ∑' (n : ℕ), hilbertKernelRowSeq M (n + 1) ≤
-      ∫ x in Set.Ioi (1:ℝ), hilbertKernelRow M x := by
-    have hfi1 : IntegrableOn (hilbertKernelRow M) (Set.Ioi ((1 : ℕ) : ℝ)) := by
-      exact_mod_cast hfi
-    have hanti1 : AntitoneOn (hilbertKernelRow M) (Set.Ici ((1 : ℕ) : ℝ)) := by
-      exact_mod_cast hanti
-    have h := hanti1.tsum_comp_add_le_integral (N := 1) hfi1
-      (fun x hx => hilbertKernelRow_nonneg hM (by
-        have h1x : (1:ℝ) < x := by exact_mod_cast Set.mem_Ioi.mp hx
-        linarith))
-    have h2 : ∑' (n : ℕ), hilbertKernelRow M (↑(n + 1 + 1)) ≤
-        ∫ x in Set.Ioi (1:ℝ), hilbertKernelRow M x := by
-      exact_mod_cast h
-    refine le_trans (le_of_eq (tsum_congr ?_)) h2
-    intro n
-    show hilbertKernelRow M (↑(n + 1) + 1) = hilbertKernelRow M ↑(n + 1 + 1)
-    congr 1
-    push_cast
-    ring
   rw [hsplit]
   refine le_trans (by gcongr : hilbertKernelRow M 1 +
       ∑' (n : ℕ), hilbertKernelRowSeq M (n + 1) ≤ hilbertKernelRow M 1 +
@@ -379,6 +366,38 @@ theorem hilbertKernel_symm (m n : ℕ) : hilbertKernel m n = hilbertKernel n m :
   congr 1
   ring
 
+/-- The weighted second-moment bound in the Schur test: if `A m n ≥ 0`, `r n ≥ 0`,
+`c m > 0` and `∑_{n < N} A m n * r n ≤ α * c m` for every `m`, then
+`∑_{m < N} ∑_{n < N} (√(A m n * r n / c m) * a m) ^ 2 ≤ α * ∑_{m < N} (a m) ^ 2`. -/
+private theorem sum_sq_sqrt_weight_le {N : ℕ} {A : ℕ → ℕ → ℝ} {a r c : ℕ → ℝ} {α : ℝ}
+    (hA : ∀ m n, 0 ≤ A m n) (hr : ∀ n, 0 ≤ r n) (hc : ∀ m, 0 < c m)
+    (hrow : ∀ m, ∑ n ∈ Finset.range N, A m n * r n ≤ α * c m) :
+    ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N, (Real.sqrt (A m n * r n / c m) * a m) ^ 2 ≤
+      α * ∑ m ∈ Finset.range N, (a m) ^ 2 := by
+  calc ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N, (Real.sqrt (A m n * r n / c m) * a m) ^ 2
+      = ∑ m ∈ Finset.range N, ((a m) ^ 2 / c m) * (∑ n ∈ Finset.range N, A m n * r n) := by
+        apply Finset.sum_congr rfl
+        intro m _
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro n _
+        rw [mul_pow, Real.sq_sqrt (div_nonneg (mul_nonneg (hA m n) (hr n)) (hc m).le),
+          div_mul_eq_mul_div (A m n * r n) (c m) ((a m) ^ 2),
+          div_mul_eq_mul_div ((a m) ^ 2) (c m) (A m n * r n)]
+        congr 1
+        ring
+    _ ≤ ∑ m ∈ Finset.range N, ((a m) ^ 2 / c m) * (α * c m) := by
+        apply Finset.sum_le_sum
+        intro m _
+        apply mul_le_mul_of_nonneg_left (hrow m)
+        exact div_nonneg (sq_nonneg _) (hc m).le
+    _ = α * ∑ m ∈ Finset.range N, (a m) ^ 2 := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro m _
+        rw [div_mul_eq_mul_div, div_eq_iff (hc m).ne']
+        ring
+
 /-- The Schur test for finite bilinear forms: a weighted row/column bound
 implies a bound on the bilinear form with constant `√(α * β)`. -/
 theorem schurTest_finite {N : ℕ} {A : ℕ → ℕ → ℝ} {a b r c : ℕ → ℝ} {α β : ℝ}
@@ -407,65 +426,14 @@ theorem schurTest_finite {N : ℕ} {A : ℕ → ℕ → ℝ} {a b r c : ℕ → 
         = (Real.sqrt (A m n * r n / c m) * Real.sqrt (A m n * c m / r n)) *
           (a m * b n) := by rw [hX, hY]; ring
       _ = A m n * a m * b n := by rw [h1]; ring
-  have hX2 : ∀ m n, (X m n) ^ 2 = (A m n * r n / c m) * (a m) ^ 2 := by
-    intro m n
-    rw [hX, mul_pow,
-      Real.sq_sqrt (div_nonneg (mul_nonneg (hA m n) (hr n).le) (hc m).le)]
-  have hY2 : ∀ m n, (Y m n) ^ 2 = (A m n * c m / r n) * (b n) ^ 2 := by
-    intro m n
-    rw [hY, mul_pow,
-      Real.sq_sqrt (div_nonneg (mul_nonneg (hA m n) (hc m).le) (hr n).le)]
   have hsumX : ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N, (X m n) ^ 2 ≤
-      α * ∑ m ∈ Finset.range N, (a m) ^ 2 := by
-    calc ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N, (X m n) ^ 2
-        = ∑ m ∈ Finset.range N, ((a m) ^ 2 / c m) * (∑ n ∈ Finset.range N, A m n * r n) := by
-          apply Finset.sum_congr rfl
-          intro m _
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro n _
-          rw [hX2,
-            div_mul_eq_mul_div (A m n * r n) (c m) ((a m) ^ 2),
-            div_mul_eq_mul_div ((a m) ^ 2) (c m) (A m n * r n)]
-          congr 1
-          ring
-      _ ≤ ∑ m ∈ Finset.range N, ((a m) ^ 2 / c m) * (α * c m) := by
-          apply Finset.sum_le_sum
-          intro m _
-          apply mul_le_mul_of_nonneg_left (hrow m)
-          exact div_nonneg (sq_nonneg _) (hc m).le
-      _ = α * ∑ m ∈ Finset.range N, (a m) ^ 2 := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro m _
-          rw [div_mul_eq_mul_div, div_eq_iff (hc m).ne']
-          ring
+      α * ∑ m ∈ Finset.range N, (a m) ^ 2 :=
+    sum_sq_sqrt_weight_le hA (fun n => (hr n).le) hc hrow
   have hsumY : ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N, (Y m n) ^ 2 ≤
       β * ∑ n ∈ Finset.range N, (b n) ^ 2 := by
-    calc ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N, (Y m n) ^ 2
-        = ∑ n ∈ Finset.range N, ((b n) ^ 2 / r n) * (∑ m ∈ Finset.range N, A m n * c m) := by
-          rw [Finset.sum_comm]
-          apply Finset.sum_congr rfl
-          intro n _
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro m _
-          rw [hY2,
-            div_mul_eq_mul_div (A m n * c m) (r n) ((b n) ^ 2),
-            div_mul_eq_mul_div ((b n) ^ 2) (r n) (A m n * c m)]
-          congr 1
-          ring
-      _ ≤ ∑ n ∈ Finset.range N, ((b n) ^ 2 / r n) * (β * r n) := by
-          apply Finset.sum_le_sum
-          intro n _
-          apply mul_le_mul_of_nonneg_left (hcol n)
-          exact div_nonneg (sq_nonneg _) (hr n).le
-      _ = β * ∑ n ∈ Finset.range N, (b n) ^ 2 := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro n _
-          rw [div_mul_eq_mul_div, div_eq_iff (hr n).ne']
-          ring
+    rw [Finset.sum_comm]
+    exact sum_sq_sqrt_weight_le (A := fun n m => A m n) (a := b) (r := c) (c := r)
+      (fun n m => hA m n) (fun m => (hc m).le) hr hcol
   set S : ℝ := ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N, A m n * a m * b n with hS
   have hS_eq : S = ∑ p ∈ Finset.range N ×ˢ Finset.range N, X p.1 p.2 * Y p.1 p.2 := by
     rw [hS, Finset.sum_product]
@@ -519,51 +487,32 @@ theorem hilbert_inequality_finite {N : ℕ} {a b : ℕ → ℝ}
       a m * b n / ((m:ℝ) + n + 2) ≤
       Real.pi * Real.sqrt (∑ m ∈ Finset.range N, (a m) ^ 2) *
         Real.sqrt (∑ n ∈ Finset.range N, (b n) ^ 2) := by
+  have hpartial : ∀ m, ∑ n ∈ Finset.range N, hilbertKernel m n * (Real.sqrt ((n:ℝ) + 1))⁻¹ ≤
+      Real.pi * (Real.sqrt ((m:ℝ) + 1))⁻¹ := by
+    intro m
+    have hrow := hilbertKernel_row_sum_le m
+    have hsum : Summable (fun n : ℕ => hilbertKernel m n * (Real.sqrt ((n:ℝ) + 1))⁻¹) := by
+      have h := summable_hilbertKernelRow (M := (m:ℝ) + 1) (by positivity)
+      refine h.congr ?_
+      intro n
+      rw [hilbertKernel, mul_inv]
+      congr 1
+      congr 1
+      ring
+    calc ∑ n ∈ Finset.range N, hilbertKernel m n * (Real.sqrt ((n:ℝ) + 1))⁻¹
+        ≤ ∑' (n : ℕ), hilbertKernel m n * (Real.sqrt ((n:ℝ) + 1))⁻¹ :=
+          hsum.sum_le_tsum _ (fun n _ => mul_nonneg (hilbertKernel_nonneg m n)
+            (inv_nonneg.mpr (Real.sqrt_nonneg _)))
+      _ ≤ Real.pi / Real.sqrt ((m:ℝ) + 1) := hrow
+      _ = Real.pi * (Real.sqrt ((m:ℝ) + 1))⁻¹ := by rw [div_eq_mul_inv]
   have h := schurTest_finite (N := N) (A := hilbertKernel) (a := a) (b := b)
     (r := fun n => (Real.sqrt ((n:ℝ) + 1))⁻¹) (c := fun n => (Real.sqrt ((n:ℝ) + 1))⁻¹)
     (α := Real.pi) (β := Real.pi)
     (fun m n => hilbertKernel_nonneg m n) ha hb
     (fun n => inv_pos.mpr (Real.sqrt_pos.mpr (by positivity)))
     (fun n => inv_pos.mpr (Real.sqrt_pos.mpr (by positivity)))
-    Real.pi_nonneg Real.pi_nonneg
-    (by
-      intro m
-      have hrow := hilbertKernel_row_sum_le m
-      have hsum : Summable (fun n : ℕ => hilbertKernel m n * (Real.sqrt ((n:ℝ) + 1))⁻¹) := by
-        have h := summable_hilbertKernelRow (M := (m:ℝ) + 1) (by positivity)
-        refine h.congr ?_
-        intro n
-        rw [hilbertKernel, mul_inv]
-        congr 1
-        congr 1
-        ring
-      calc ∑ n ∈ Finset.range N, hilbertKernel m n * (Real.sqrt ((n:ℝ) + 1))⁻¹
-          ≤ ∑' (n : ℕ), hilbertKernel m n * (Real.sqrt ((n:ℝ) + 1))⁻¹ :=
-            hsum.sum_le_tsum _ (fun n _ => mul_nonneg (hilbertKernel_nonneg m n)
-              (inv_nonneg.mpr (Real.sqrt_nonneg _)))
-        _ ≤ Real.pi / Real.sqrt ((m:ℝ) + 1) := hrow
-        _ = Real.pi * (Real.sqrt ((m:ℝ) + 1))⁻¹ := by rw [div_eq_mul_inv])
-    (by
-      intro n
-      have hrow := hilbertKernel_row_sum_le n
-      have hsum : Summable (fun m : ℕ => hilbertKernel m n * (Real.sqrt ((m:ℝ) + 1))⁻¹) := by
-        have h := summable_hilbertKernelRow (M := (n:ℝ) + 1) (by positivity)
-        refine h.congr ?_
-        intro m
-        rw [hilbertKernel]
-        have hsym : ((m:ℝ) + n + 2) = ((n:ℝ) + m + 2) := by ring
-        rw [hsym, mul_inv]
-        congr 1
-        congr 1
-        ring
-      calc ∑ m ∈ Finset.range N, hilbertKernel m n * (Real.sqrt ((m:ℝ) + 1))⁻¹
-          ≤ ∑' (m : ℕ), hilbertKernel m n * (Real.sqrt ((m:ℝ) + 1))⁻¹ :=
-            hsum.sum_le_tsum _ (fun m _ => mul_nonneg (hilbertKernel_nonneg m n)
-              (inv_nonneg.mpr (Real.sqrt_nonneg _)))
-        _ = ∑' (m : ℕ), hilbertKernel n m * (Real.sqrt ((m:ℝ) + 1))⁻¹ :=
-            tsum_congr (fun m => by rw [hilbertKernel_symm m n])
-        _ ≤ Real.pi / Real.sqrt ((n:ℝ) + 1) := hrow
-        _ = Real.pi * (Real.sqrt ((n:ℝ) + 1))⁻¹ := by rw [div_eq_mul_inv])
+    Real.pi_nonneg Real.pi_nonneg hpartial
+    (fun n => by simpa only [hilbertKernel_symm n] using hpartial n)
   rw [Real.sqrt_mul_self Real.pi_nonneg] at h
   refine le_trans (le_of_eq ?_) h
   apply Finset.sum_congr rfl

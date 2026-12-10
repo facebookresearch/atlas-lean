@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/ExteriorPower/Kernel.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "712eb4341d59e37b460e338003841c9ea81fdc4f0afeeaf8b61b018e8d619669", "rationale": "Atlas copyright header and mathematical documentation for the kernel-slot span of a surjective exterior map and its descended quotient alternating word. Reuse native alternating-map update laws directly instead of private duplicate wrappers, preserving the quotient map, lift independence, degree-zero case, hypotheses and independent universes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "09941d9e14c54cd81ce10fb86e2d341486808db25691d5d6521330abefb68591"}
-  ]
-}

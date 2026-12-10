@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Avoid2313124.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d6374d98a56b5c8b196ca918f19fc073006f3e20ca7cf989251ef3383755a142", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/OddFibonacciWanted.lean when the position count for permutations avoiding 231 and 3124 was proved. The moved declarations retain their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/OddFibonacciWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Keep the five pattern definitions together in their original order to preserve the elaborated finite numerals. Also: Prove the total count of permutations avoiding 231 and 3124 using the position count, and document the sources. Also: Expose the 321 and 4123 occurrence characterizations beside their pattern definitions. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
