@@ -27,6 +27,14 @@ example : ∃ n : ℕ → ℕ, StrictMono n ∧
   have hs := (h (3/4) (by constructor <;> norm_num)).1
   exact ⟨n, hinc, hs _ (by constructor <;> norm_num), hs _ (by constructor <;> norm_num)⟩
 
+-- The fixed-radius theorem provides one sequence that works at both endpoints.
+example : ∃ n : ℕ → ℕ, 0 < n 0 ∧ StrictMono n ∧
+    Summable (fun k : ℕ => |(k : ℝ) * (-1 / 2 : ℝ) ^ n k|) ∧
+    Summable (fun k : ℕ => |(k : ℝ) * (1 / 2 : ℝ) ^ n k|) := by
+  obtain ⟨n, hpos, hmono, hs⟩ := exists_strictMono_exponents_summable_abs_on_Icc
+    (fun k => (k : ℝ)) (r := 1 / 2) (by constructor <;> norm_num)
+  exact ⟨n, hpos, hmono, hs _ (by constructor <;> norm_num), hs _ (by constructor <;> norm_num)⟩
+
 -- One endpoint already prevents absolute convergence on the full closed interval.
 example (n : ℕ → ℕ) : ¬ ∀ x ∈ Icc (-1 : ℝ) 1, Summable (fun k => |(1 : ℝ) * x ^ n k|) := by
   rw [summable_on_closed_unit_interval_iff]
