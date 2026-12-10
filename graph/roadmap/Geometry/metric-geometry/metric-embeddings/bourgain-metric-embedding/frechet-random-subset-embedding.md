@@ -20,7 +20,7 @@ None.
 
 ## Remarks
 
-For the related $L^1$ bi-Lipschitz distortion parameter of a metric space, see [L1 distortion of a metric space](../c1.md).
+For the related $L^1$ bi-Lipschitz distortion parameter of a metric space, see [L1 distortion of a metric space](../doubling-and-bi-lipschitz-embeddings/c1.md).
 
 ## Sources
 

@@ -1,6 +1,6 @@
-# Bourgain's metric embedding into $\ell_2$
+# Bourgain’s embedding theorem
 
-Fréchet random-subset embeddings, Bourgain's $O(\log n)$-distortion embedding of finite metric spaces into Euclidean space, and logarithmic lower bounds from expanders.
+The articles cover Fréchet random-subset embeddings, Bourgain’s theorem for finite metric spaces and the use of expanders to bound distortion in Euclidean space.
 
 - [Fréchet random-subset coordinate embedding](frechet-random-subset-embedding.md)
 - [Bourgain's $O(\log n)$-distortion metric embedding into $\ell_2$](bourgain-metric-embedding-l2.md)
