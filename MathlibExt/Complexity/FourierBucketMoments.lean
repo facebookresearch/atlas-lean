@@ -17,11 +17,13 @@ namespace BooleanCube
 open Finset
 open scoped BigOperators
 
-/-- **Moments of a restricted Fourier coefficient.** Split the input coordinates into two
-blocks, fix a set $S$ in the first block, and draw the second block uniformly. The mean of the
-restricted coefficient at $S$ is the joint coefficient at $(S,\varnothing)$. Its second moment
-is the sum of the squared joint coefficients at $(S,T)$ over all sets $T$ in the second block.
-The two blocks may have size zero.
+/-- **Moments of a restricted Fourier coefficient.** Let $f$ be a real-valued function on a finite
+Boolean cube with sign coordinates. For $f$ and each restriction, take the Fourier coefficient at a
+set of coordinates to be the uniform average of the function times the product of the signs at those
+coordinates. Split the input coordinates into two blocks, fix a set $S$ in the first block, and draw
+the second block uniformly. The mean of the restricted coefficient at $S$ is the joint coefficient
+at $(S,\varnothing)$. Its second moment is the sum of the squared joint coefficients at $(S,T)$ over
+all sets $T$ in the second block. The two blocks may have size zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §3.3, Corollary 3.22, p. 77; §3.5, equation (3.5), p. 84. -/
