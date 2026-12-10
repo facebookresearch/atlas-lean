@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Convex/HermiteHadamard.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f02eeca50cec16650c2ec0eee2f4a217fbf74c86d16a5497e3e105b288eb548c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also: proof refactor — use ConvexOn.le_max_of_mem_Icc in Hermite–Hadamard (quality pass); no statement or docstring changes.", "upstream_commit": "f47441f583997847fe893c92fa923bb14c08f557", "upstream_sha256": "2692ac78e9302dcb04be2c5bdecdc34dc5e84ec077b98afa2ab131360325eba8"}
+  ]
+}
