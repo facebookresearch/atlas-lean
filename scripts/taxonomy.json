@@ -31724,6 +31724,7 @@
   "CSLibExt/Computability/Games/QuasipolynomialUniversalTree": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
   "CSLibExt/Computability/Games/TreeProgressMeasure": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
   "CSLibExt/Computability/Machines/DenseChoice": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Counter machines"},
+  "CSLibExt/Computability/Machines/FolnerPatternEntropy": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "CSLibExt/Computability/Machines/TagSystem": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Tag systems"},
   "CSLibExt/ComputerScience/AggregateSignatureBinding": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lamport signature"},
   "CSLibExt/ComputerScience/AjtaiRelaxedBinding": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
