@@ -1,32 +1,41 @@
-# Convex-integration Reynolds-stress reduction step and $1/3$ regularity scaling
+# Convex-integration Reynolds-stress reduction step and 1/3 regularity scaling
 
-Each convex-integration stage cancels the existing Reynolds stress $\mathring{R}_q$ by adding high-frequency shear building blocks (Beltrami or Mikado flows) advected by the coarse flow, trading a frequency jump $\lambda_{q+1} \gg \lambda_q$ for a strictly smaller stress $\mathring{R}_{q+1}$ whose optimal transport-gluing balance hits the Hölder exponent $1/3$.
+In the convex-integration proof of Onsager's conjecture, each inductive step adds a localized high-frequency Mikado perturbation to an Euler–Reynolds triple at frequency $\lambda_q$ to produce a new triple at frequency $\lambda_{q+1}$ with smaller Reynolds stress and controlled $C^0$/$C^1$ increments.
 
-**Lemma (De Lellis–Székelyhidi; Isett; Buckmaster–De Lellis–Székelyhidi–Vicol).** Fix a target Hölder exponent $0 < \beta < 1/3$, a superexponential frequency sequence $\lambda_q = \lceil a^{b^q} \rceil$ ($a \gg 1$, $1 < b < \frac{1}{2\beta}(1 - \beta)$ close to $1$), and an amplitude sequence $\delta_q = \lambda_q^{-2\beta'}$ with $\beta < \beta' < 1/3$. Given a smooth solution $(v_q, p_q, \mathring{R}_q)$ of the 3D periodic Euler–Reynolds system on $\mathbb{T}^3 \times [0, T]$ satisfying the inductive bounds
-
-$$
-\|\mathring{R}_q\|_{C^0} \le \delta_{q+1}, \qquad \|v_q\|_{C^1} \le M \delta_q^{1/2} \lambda_q,
-$$
-
-there exists a high-frequency perturbation $w_{q+1} = w_{q+1}^{(p)} + w_{q+1}^{(c)}$ built from disjointly supported transported Mikado flows at frequency $\lambda_{q+1}$ (after temporal gluing to localize $\mathring{R}_q$ onto disjoint short time intervals of length $\tau_q \sim (\delta_q^{1/2} \lambda_q)^{-1}$) together with a new pressure $p_{q+1}$ and Reynolds stress $\mathring{R}_{q+1}$ such that $v_{q+1} := v_q + w_{q+1}$ solves the Euler–Reynolds system with
+**Proposition (Buckmaster–De Lellis–Székelyhidi–Vicol, Proposition 2.1).** There exists a universal constant $M > 0$ with the following property. Assume $0 < \beta < 1/3$ and
 
 $$
-\|\mathring{R}_{q+1}\|_{C^0} \le \delta_{q+2}, \qquad \|w_{q+1}\|_{C^0} \le C \delta_{q+1}^{1/2}, \qquad \|w_{q+1}\|_{C^1} \le C \delta_{q+1}^{1/2} \lambda_{q+1}.
+1 < b < \frac{1 - \beta}{2\beta}.
 $$
 
-By interpolation, $\|v_{q+1} - v_q\|_{C^\beta} \lesssim \delta_{q+1}^{1/2} \lambda_{q+1}^\beta = \lambda_{q+1}^{\beta - \beta'}$ is summable over $q \ge 0$, while the dominant transport error $\delta_{q+1}^{1/2} \delta_q^{1/2} \lambda_q / \lambda_{q+1} \ll \delta_{q+2}$ requires $3\beta' < 1$, pinpointing the exact $1/3$ barrier.
+Then there exists $\alpha_0 = \alpha_0(\beta, b) > 0$ such that for every $0 < \alpha < \alpha_0$ there exists $a_0 = a_0(\beta, b, \alpha, M) > 1$ such that for every $a \ge a_0$ the following holds. Define $\lambda_q := 2\pi \lceil a^{b^q} \rceil$ and $\delta_q := \lambda_q^{-2\beta}$ for $q \in \mathbb{N}$. Let $e : [0, T] \to (0, \infty)$ be a smooth strictly positive energy function satisfying $\sup_{t \in [0, T]} |e'(t)| \le 1$, and suppose $(v_q, p_q, \mathring{R}_q)$ is a smooth solution of the Euler–Reynolds system on $\mathbb{T}^3 \times [0, T]$ with $\operatorname{tr} \mathring{R}_q = 0$, $\int_{\mathbb{T}^3} p_q(x, t) \, dx = 0$, and the inductive spatial Hölder estimates
+
+$$
+\|\mathring{R}_q\|_0 \le \delta_{q+1} \lambda_q^{-3\alpha}, \qquad \|v_q\|_1 \le M \delta_q^{1/2} \lambda_q, \qquad \|v_q\|_0 \le 1 - \delta_q^{1/2},
+$$
+
+$$
+\delta_{q+1} \lambda_q^{-\alpha} \le e(t) - \int_{\mathbb{T}^3} |v_q(x, t)|^2 \, dx \le \delta_{q+1} \qquad (t \in [0, T]).
+$$
+
+Then there exists a smooth solution $(v_{q+1}, p_{q+1}, \mathring{R}_{q+1})$ of the Euler–Reynolds system on $\mathbb{T}^3 \times [0, T]$ with $\operatorname{tr} \mathring{R}_{q+1} = 0$ and $\int_{\mathbb{T}^3} p_{q+1}(x, t) \, dx = 0$ satisfying all four inductive estimates with $q$ replaced by $q + 1$, together with the velocity increment bound
+
+$$
+\|v_{q+1} - v_q\|_0 + \frac{1}{\lambda_{q+1}} \|v_{q+1} - v_q\|_1 \le M \delta_{q+1}^{1/2}.
+$$
 
 ## Depends on
 
-- [Euler–Reynolds system and De Lellis–Székelyhidi subsolutions](de-lellis-szekelyhidi-reynolds-stress-subsolutions.md)
-- [Hölder continuity](../holder.md)
+- [De Lellis–Székelyhidi Euler–Reynolds system and convex-integration subsolutions](de-lellis-szekelyhidi-reynolds-stress-subsolutions.md)
 
 ## Proof depends on
 
-- [Euler–Reynolds system and De Lellis–Székelyhidi subsolutions](de-lellis-szekelyhidi-reynolds-stress-subsolutions.md)
-- [Hölder continuity](../holder.md)
+- [De Lellis–Székelyhidi Euler–Reynolds system and convex-integration subsolutions](de-lellis-szekelyhidi-reynolds-stress-subsolutions.md)
+
+## Expansion
+
+A complete expansion splits Proposition 2.1 into: (1) mollification of $(v_q, \mathring{R}_q)$ to scale $\ell$ eliminating derivative loss; (2) glueing exact local Euler solutions on time intervals of length $\tau_q$ so the glued Reynolds stress $\mathring{\bar{R}}_q$ has pairwise disjoint time supports; (3) geometric decomposition of symmetric matrices into Mikado flow pipes transported along the coarse flow; (4) divergence-free correction $w_c$ and antidivergence estimates for the transport, oscillation, and Nash errors; and (5) verification of the $q+1$ bounds (2.7)–(2.10) and increment bound (2.12).
 
 ## Sources
 
-- P. Isett, *A proof of Onsager's conjecture*, Ann. of Math. (2) 188(3) (2018), 871–963, Main Lemma (Section 2), [DOI:10.4007/annals.2018.188.3.4](https://doi.org/10.4007/annals.2018.188.3.4).
-- T. Buckmaster, C. De Lellis, L. Székelyhidi Jr., and V. Vicol, *Onsager's conjecture for admissible weak solutions*, Commun. Pure Appl. Math. 72(2) (2019), 229–274, Proposition 2.1, [DOI:10.1002/cpa.21781](https://doi.org/10.1002/cpa.21781).
+- T. Buckmaster, C. De Lellis, L. Székelyhidi Jr., and V. Vicol, *Onsager's conjecture for admissible weak solutions*, Commun. Pure Appl. Math. 72(2) (2019), 229–274, Section 2.1, Proposition 2.1, Eqs. (2.1)–(2.12), [DOI:10.1002/cpa.21781](https://doi.org/10.1002/cpa.21781).

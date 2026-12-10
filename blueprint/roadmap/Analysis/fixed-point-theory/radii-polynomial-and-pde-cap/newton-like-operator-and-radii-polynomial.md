@@ -1,10 +1,10 @@
-# Newton-like fixed-point operator and radii polynomial
+# Newton-like fixed-point operator and radii polynomials
 
-Replacing the exact derivative inverse in Newton's method by a fixed bounded injective linear operator $A \approx DF(\bar{x})^{-1}$ turns root-finding for $F(x) = 0$ into a fixed-point problem for $T(x) = x - A F(x)$, whose contraction on $\overline{B_r(\bar{x})}$ is controlled by the radii polynomial $p(r) = Y_0 + (Z_0 - 1)r + Z_2 r^2$.
+Given a nonlinear map $F$ on a product Banach sequence space $X$, a numerical approximation $\bar{x}$, and an injective linear smoothing operator $A$ approximating $DF(\bar{x})^{-1}$, the Newton-like operator $T(x) = x - A F(x)$ and its radii polynomials $p_j(r) = Z_j(r) - r + Y_j$ reduce contractivity on $\overline{B_{\bar{x}}(r)}$ to finite polynomial inequalities.
 
-Let $X$ and $Y$ be Banach spaces, let $U \subseteq X$ be open, let $\bar{x} \in U$ be an approximate zero of a $C^1$ map $F : U \to Y$, and let $A \in \mathcal{B}(Y, X)$ be a fixed bounded **injective** linear operator (acting as an approximate inverse to $DF(\bar{x})$).
+Let $\nu \ge 1$, let $X = X_\nu^{k_1, k_2} := \mathbb{R}^{k_1} \times (\ell^1_\nu)^{k_2}$ with norm $\|x\|_X = \max(|x_1|, \dots, |x_{k_1}|, \|a_1\|_\nu, \dots, \|a_{k_2}\|_\nu)$, let $\bar{x} \in X$ be a finite-dimensional approximate zero of a nonlinear map $F$ on $X$, and let $A$ be an **injective** linear smoothing operator such that $A F(x) \in X$ on a neighborhood of $\bar{x}$.
 
-1. **Newton-like operator:** The **Newton-like operator** $T : U \to X$ associated with $(F, A)$ is
+1. **Newton-like operator (Hungria–Lessard–Mireles James 2016, Eq. (3.5)):** The **Newton-like operator** $T : U \subseteq X \to X$ is defined by
 
 $$
 T(x) := x - A F(x).
@@ -12,18 +12,17 @@ $$
 
 Because $A$ is injective, $T(x) = x$ if and only if $F(x) = 0$.
 
-2. **Radii-polynomial bounds and radii polynomial:** Fix $r_* > 0$ with $\overline{B_{r_*}(\bar{x})} \subseteq U$, and let $Y_0, Z_0, Z_2 \ge 0$ be constants satisfying:
-   - **Residual bound:** $\|T(\bar{x}) - \bar{x}\|_X = \|A F(\bar{x})\|_X \le Y_0$;
-   - **Linearized defect bound:** $\|DT(\bar{x})\|_{\mathcal{B}(X)} = \|I_X - A \, DF(\bar{x})\|_{\mathcal{B}(X)} \le Z_0$;
-   - **Derivative-variation (Lipschitz) bound:** $\|DT(x) - DT(\bar{x})\|_{\mathcal{B}(X)} = \|A(DF(x) - DF(\bar{x}))\|_{\mathcal{B}(X)} \le Z_2 r$ for all $r \in (0, r_*]$ and all $x \in \overline{B_r(\bar{x})}$.
-
-The **radii polynomial** associated with $(Y_0, Z_0, Z_2)$ is the quadratic polynomial
+2. **Component bounds and radii polynomials (Hungria–Lessard–Mireles James 2016, Eqs. (3.6)–(3.10), Definition 1):** Let $B(r) := \{x \in X : \|x\|_X \le r\}$ and $B_{\bar{x}}(r) := \bar{x} + B(r)$. Suppose component bounds $Y = (Y_1, \dots, Y_{k_1+k_2})$ and $Z(r) = (Z_1(r), \dots, Z_{k_1+k_2}(r))$ ($Y_j, Z_j(r) \in \mathbb{R}$ for $1 \le j \le k_1$, and $Y_j, Z_j(r) \in \ell^1_\nu$ for $k_1 + 1 \le j \le k_1 + k_2$) satisfy
 
 $$
-p(r) := Y_0 + (Z_0 - 1) r + Z_2 r^2 \qquad (r \ge 0).
+|[T(\bar{x}) - \bar{x}]_j| \le Y_j, \qquad \sup_{b, c \in B(r)} |[DT(\bar{x} + b) c]_j| \le Z_j(r) \qquad (1 \le j \le k_1),
 $$
 
-(More generally, when the linearized defect is split into finite-dimensional and tail parts $Z_0 + Z_1$, one writes $p(r) = Y_0 + (Z_0 + Z_1 - 1)r + Z_2 r^2$.)
+with analogous componentwise inequalities in $\ell^1_\nu$ for $k_1 + 1 \le j \le k_1 + k_2$, and upper bounds $\overline{Y}_j \ge \|Y_j\|_\nu$, $\overline{Z}_j(r) \ge \|Z_j(r)\|_\nu$ (polynomial in $r$ when $F$ has polynomial nonlinearities). The **radii polynomials** $\{p_j\}_{j=1}^{k_1+k_2}$ are defined by
+
+$$
+p_j(r) := Z_j(r) - r + Y_j \quad (1 \le j \le k_1), \qquad p_j(r) := \overline{Z}_j(r) - r + \overline{Y}_j \quad (k_1 + 1 \le j \le k_1 + k_2).
+$$
 
 ## Depends on
 
@@ -35,5 +34,5 @@ None.
 
 ## Sources
 
-- S. Day, J.-P. Lessard, and K. Mischaikow, *Validated continuation for equilibria of PDEs*, SIAM J. Numer. Anal. 45(4) (2007), 1398–1424, Section 2, [DOI:10.1137/050645968](https://doi.org/10.1137/050645968).
-- J. B. van den Berg and J.-P. Lessard, *Rigorous numerics in dynamics*, Notices Amer. Math. Soc. 62(9) (2015), 1057–1061, [DOI:10.1090/noti1276](https://doi.org/10.1090/noti1276).
+- A. Hungria, J.-P. Lessard, and J. D. Mireles James, *Rigorous numerics for analytic solutions of differential equations: the radii polynomial approach*, Math. Comp. 85(299) (2016), 1427–1459, Section 3, Eqs. (3.3)–(3.10), Definition 1, [DOI:10.1090/mcom/3046](https://doi.org/10.1090/mcom/3046).
+- J. B. van den Berg and R. Sheombarsing, *Rigorous numerics for ODEs using Chebyshev series and domain decomposition*, J. Comput. Dyn. 8(3) (2021), 353–401, Section 3.3, Definitions 5–6 and Proposition 5, [DOI:10.3934/jcd.2021015](https://doi.org/10.3934/jcd.2021015).

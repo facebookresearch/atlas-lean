@@ -1,55 +1,32 @@
-# Nonlinear stability bootstrap to finite-time self-similar PDE blow-up
+# Dynamic-rescaling nonlinear stability and blow-up theorem for the Hou–Luo model
 
-Once a computer-assisted proof verifies linear coercivity $c_0 > 0$ and a small residual $\varepsilon_0$ for an approximate self-similar profile with negative amplitude exponent $\bar{c}_\omega < 0$, a weighted-energy bootstrap traps rescaled perturbations globally in $\tau \in [0, \infty)$ and forces blow-up of the physical solution in finite physical time $T_* < \infty$.
+In the dynamic rescaling formulation of the one-dimensional Hou–Luo model around a computer-assisted approximate self-similar profile, weighted $L^2$ and $H^1$ stability traps small perturbations globally in rescaled time, yielding exponential convergence to a unique self-similar profile and finite-time blow-up in physical time.
 
-**Theorem (Dynamic-rescaling CAP bootstrap).** Consider a nonlinear PDE in dynamic rescaling time $\tau \in [0, \infty)$ with continuous spatial and amplitude rescaling rates $c_l(\tau), c_\omega(\tau) \in \mathbb{R}$, where a physical amplitude field $U_{\mathrm{phys}}(x, t)$ and rescaled profile $U(\xi, \tau) = \bar{U}(\xi) + \tilde{U}(\xi, \tau)$ are linked by
-
-$$
-U_{\mathrm{phys}}(x, t(\tau)) = C_\omega(\tau)^{-1} U\left( \frac{x}{C_l(\tau)}, \tau \right), \qquad C_l(\tau) := \exp\left( -\int_0^\tau c_l(s) \, ds \right) > 0, \qquad C_\omega(\tau) := \exp\left( \int_0^\tau c_\omega(s) \, ds \right), \qquad \frac{dt}{d\tau} = C_\omega(\tau) > 0,
-$$
-
-with $t(0) = 0$. Suppose a weighted Hilbert energy $E(\tau) := \|\tilde{U}(\tau)\|_H$ obeys the differential inequality
+**Theorem (Chen–Hou–Huang, Theorem 2).** Consider the dynamically rescaled Hou–Luo equations
 
 $$
-\frac{d E}{d \tau} \le -c_0 E + C_1 E^2 + \varepsilon_0, \qquad |c_\omega(\tau) - \bar{c}_\omega| \le C_2 E(\tau),
+\omega_\tau + (c_l x + u)\omega_x = c_\omega \omega + \theta_x, \qquad \theta_\tau + (c_l x + u)\theta_x = c_\theta \theta, \qquad u_x = H\omega, \qquad c_\theta = c_l + 2 c_\omega,
 $$
 
-with certified constants $c_0 > 0$, $C_1, C_2 > 0$, $\varepsilon_0 \ge 0$, and $\bar{c}_\omega < 0$, and suppose $E$ controls the supremum norm via $\|\tilde{U}(\tau)\|_{L^\infty} \le C_E E(\tau)$ with $\|\bar{U}\|_{L^\infty} > 0$. Assume the **bootstrap barrier inequalities** hold for some $E_* > 0$:
+linked to physical solutions by $\omega(x, \tau) = C_\omega(\tau) \omega_{\mathrm{phy}}(C_l(\tau) x, t(\tau))$ and $\theta(x, \tau) = C_\theta(\tau) \theta_{\mathrm{phy}}(C_l(\tau) x, t(\tau))$ with $t(\tau) = \int_0^\tau C_\omega(s) \, ds$, $C_\omega(\tau) = \exp(\int_0^\tau c_\omega(s) \, ds)$, and $C_l(\tau) = \exp(-\int_0^\tau c_l(s) \, ds)$, under the normalization conditions pinning $\theta_{xx}(\tau, 0)$ and $\omega_x(\tau, 0)$ (Eq. (2.3)). Let $(\bar{\theta}, \bar{\omega}, \bar{c}_l, \bar{c}_\omega)$ be the computer-assisted approximate self-similar profile of Section 4, let $E(f, g)$ be the singular-weight energy norm of Eq. (2.6), and set $E_* := 2.5 \times 10^{-5}$. For odd initial data $(\theta_{0,x}, \omega_0)$ with $\theta_0(0) = 0$ satisfying $E(\theta_{0,x} - \bar{\theta}_x, \omega_0 - \bar{\omega}) \le E_*$:
 
-$$
--c_0 E_* + C_1 E_*^2 + \varepsilon_0 < 0, \qquad \bar{c}_\omega + C_2 E_* \le -\delta_\omega < 0, \qquad C_E E_* \le \frac{1}{2} \|\bar{U}\|_{L^\infty}.
-$$
-
-Then for every initial perturbation satisfying $E(0) < E_*$:
-
-1. **Global-in-$\tau$ trapping:** $E(\tau) < E_*$ for all $\tau \in [0, \infty)$, and $C_\omega(\tau) \le e^{-\delta_\omega \tau} \to 0$ as $\tau \to \infty$.
-2. **Finite physical blow-up time and amplitude divergence:** The physical time converges to a finite blow-up time
-
-$$
-T_* := \int_0^\infty C_\omega(\tau) \, d\tau \le \int_0^\infty e^{-\delta_\omega \tau} \, d\tau = \frac{1}{\delta_\omega} < \infty,
-$$
-
-and along $t(\tau) \uparrow T_*$, the physical solution obeys
-
-$$
-\|U_{\mathrm{phys}}(\cdot, t(\tau))\|_{L^\infty} \ge C_\omega(\tau)^{-1} \left( \|\bar{U}\|_{L^\infty} - C_E E_* \right) \ge \frac{1}{2} \|\bar{U}\|_{L^\infty} e^{\delta_\omega \tau} \xrightarrow[\tau \to \infty]{} +\infty.
-$$
+1. **Global-in-rescaled-time trapping:** $E(\theta_x(\tau) - \bar{\theta}_x, \omega(\tau) - \bar{\omega}) \le E_*$ for all $\tau \ge 0$.
+2. **Exponential convergence and uniqueness of the self-similar profile:** $(\theta(\tau), \omega(\tau), c_l(\tau), c_\omega(\tau))$ converges exponentially fast as $\tau \to \infty$ to a steady state $(\theta_\infty, \omega_\infty, c_{l,\infty}, c_{\omega,\infty})$ that is unique in the ball $E(\theta_x - \bar{\theta}_x, \omega - \bar{\omega}) \le E_*$ under the normalization and odd-symmetry conditions.
+3. **Verified scaling ratio and Hölder regularity:** Setting $\gamma := (c_{l,\infty} + 2 c_{\omega,\infty}) / c_{l,\infty}$, the scaling ratio satisfies $|c_{l,\infty}/|c_{\omega,\infty}| - 2.99870| \le 6 \times 10^{-5}$, with $\theta_\infty \in C^\gamma$ and $\sup_{\tau \ge 0} \|\theta(\tau)\|_{C^\gamma} \lesssim 1$.
+4. **Finite-time physical blow-up:** The physical solution blows up at a finite time $T < \infty$ with $\|\theta_{\mathrm{phy}}(t)\|_{C^\beta} \gtrsim (T - t)^{-\delta}$ for every $\beta \in (\gamma, 1]$, where $\delta := \frac{2(\beta - \gamma)}{1 - \gamma} > 0$, while if $\theta_{0,x} |x|^{1-\gamma} \in L^\infty$ then $\sup_{t \in [0, T)} \|\theta_{\mathrm{phy}}(t)\|_{C^\gamma} \lesssim 1$.
 
 ## Depends on
 
-- [Computer-assisted coercivity and spectral gap of linearized PDE operators](linearized-operator-coercivity-and-spectral-gap-cap.md)
-- [Computer-assisted enclosure of self-similar fluid blow-up profiles](verified-self-similar-profile-enclosure-cap.md)
+None.
 
 ## Proof depends on
 
-- [Computer-assisted coercivity and spectral gap of linearized PDE operators](linearized-operator-coercivity-and-spectral-gap-cap.md)
-- [Computer-assisted enclosure of self-similar fluid blow-up profiles](verified-self-similar-profile-enclosure-cap.md)
+None.
 
 ## Expansion
 
-A complete expansion splits this bootstrap theorem into: (1) local well-posedness and equivalence between the dynamically rescaled PDE on $\tau \in [0, \infty)$ and the physical PDE on $[0, T_*)$; (2) differential-inequality barrier lemma showing $\frac{dE}{d\tau} \le -c_0 E + C_1 E^2 + \varepsilon_0 < 0$ on $E = E_*$ traps $E(\tau) < E_*$ globally in $\tau$; (3) integrability of $C_\omega(\tau)$ under $c_\omega(\tau) \le -\delta_\omega < 0$ giving $T_* \le 1/\delta_\omega < \infty$ and $\|U_{\mathrm{phys}}(\cdot, t(\tau))\|_{L^\infty} \to +\infty$; and (4) contraction of time-shifted rescaled trajectories yielding convergence to an exact self-similar profile $(U_\infty, c_\infty)$ as $\tau \to \infty$.
+A complete expansion splits Theorem 2 into: (1) construction and interval-arithmetic residual verification of the semi-analytic plus spline approximate profile $(\bar{\theta}, \bar{\omega})$ (Section 4); (2) singular-weight $L^2$ linear stability estimates for the linearized rescaled operator via sharp Hilbert-transform commutator and nonlocal cancellation bounds (Section 3, including the verified constant $C_{\mathrm{opt}} < 0.9930 < 1$); (3) weighted $H^1$ ($D_x = x\partial_x$) nonlinear stability estimates closing the bootstrap barrier at $E_* = 2.5 \times 10^{-5}$ (Section 5.1–5.2); and (4) time-differentiation and difference-energy contraction proving exponential convergence, uniqueness of the self-similar profile, and finite-time physical blow-up (Sections 5.3–5.4).
 
 ## Sources
 
-- J. Chen, T. Y. Hou, and D. Huang, *Asymptotically self-similar blowup of the Hou–Luo model for the 3D Euler equations*, Ann. PDE 8(2) (2022), Article 24, Section 2.3, [DOI:10.1007/s40818-022-00140-7](https://doi.org/10.1007/s40818-022-00140-7).
-- J. Chen and T. Y. Hou, *Finite time blowup of 2D Boussinesq and 3D Euler equations with $C^{1,\alpha}$ velocity and boundary*, Commun. Math. Phys. 383(3) (2021), 1559–1667, Section 2, [DOI:10.1007/s00220-021-04067-1](https://doi.org/10.1007/s00220-021-04067-1).
+- J. Chen, T. Y. Hou, and D. Huang, *Asymptotically self-similar blowup of the Hou–Luo model for the 3D Euler equations*, Ann. PDE 8(2) (2022), Article 24, Sections 2.1–2.2, Theorem 2, and Sections 3.13, 5.4, [DOI:10.1007/s40818-022-00140-7](https://doi.org/10.1007/s40818-022-00140-7).

@@ -11,7 +11,7 @@ $$
 $$
 
 (up to tangential reparameterization), which admits local-in-time $H^3$ simple closed contour solutions for every $\alpha \in (0, 1/2]$ (with uniqueness of the contour equation proved for $\alpha \in (0, 1/2)$).
-2. **Half-plane finite-time singularity (Kiselev–Ryzhik–Yao–Zlatoš 2016):** On the upper half-plane $\mathbb{R}_+^2 = \mathbb{R} \times (0, \infty)$ with the Dirichlet fractional Laplacian, for every $\alpha \in (0, 1/24)$, there exist odd-symmetric initial data $\theta_0 = \mathbf{1}_{D_1(0)} - \mathbf{1}_{D_2(0)}$ consisting of two $H^3$ patches touching the boundary $\partial\mathbb{R}_+^2$ whose unique local $H^3$ patch solution forms a finite-time singularity (loss of $H^3$ boundary regularity or patch collision) at a finite time $T_* < \infty$, in sharp contrast to global regularity of 2D Euler patches ($\alpha = 0$) on $\mathbb{R}_+^2$.
+2. **Half-plane finite-time singularity (Kiselev–Ryzhik–Yao–Zlatoš 2016, Theorem 1.3):** On the upper half-plane $\mathbb{R}_+^2 = \mathbb{R} \times (0, \infty)$ with the Dirichlet fractional Laplacian, for every $\alpha \in (0, 1/24)$, there exist odd-symmetric initial data $\theta_0 = \mathbf{1}_{D_1(0)} - \mathbf{1}_{D_2(0)}$ consisting of two $H^3$ patches touching the boundary $\partial\mathbb{R}_+^2$ whose unique local $H^3$ patch solution forms a finite-time singularity (two patches touch, a patch boundary touches itself, or a patch boundary loses $H^3$ regularity) at a finite time $T_* < \infty$, in contrast to global regularity of 2D Euler patches ($\alpha = 0$) on $\mathbb{R}_+^2$.
 
 ## Depends on
 
@@ -23,9 +23,9 @@ $$
 
 ## Expansion
 
-A complete expansion splits this node into: (1) Green–Stokes derivation of the $\alpha$-SQG contour-dynamics equation and cancellation of the non-integrable kernel singularity at $\alpha = 1/2$ via tangential subtraction; (2) $H^3$ energy estimates for the contour PDE (Gancedo 2008); (3) half-plane Dirichlet Biot–Savart kernel asymptotics and the Kiselev–Ryzhik–Yao–Zlatoš hyperbolic boundary flow barrier; and (4) monotone collision/curvature blow-up estimate forcing finite-time breakdown for $\alpha \in (0, 1/24)$.
+A complete expansion splits this node into: (1) Green–Stokes derivation of the $\alpha$-SQG contour-dynamics equation and cancellation of the non-integrable kernel singularity at $\alpha = 1/2$ via tangential subtraction; (2) $H^3$ energy estimates for the contour PDE (Gancedo 2008); (3) half-plane Dirichlet Biot–Savart kernel asymptotics and the Kiselev–Ryzhik–Yao–Zlatoš hyperbolic boundary flow barrier; and (4) finite-time breakdown estimate forcing $T_* < \infty$ for $\alpha \in (0, 1/24)$.
 
 ## Sources
 
 - F. Gancedo, *Existence for the $\alpha$-patch model and the QG sharp front in Sobolev spaces*, Adv. Math. 217(6) (2008), 2569–2598, Sections 3–4, [DOI:10.1016/j.aim.2007.10.010](https://doi.org/10.1016/j.aim.2007.10.010).
-- A. Kiselev, L. Ryzhik, Y. Yao, and A. Zlatoš, *Finite time singularity for the modified SQG patch equation*, Ann. of Math. (2) 184(3) (2016), 909–948, Theorem 1.1, [DOI:10.4007/annals.2016.184.3.7](https://doi.org/10.4007/annals.2016.184.3.7).
+- A. Kiselev, L. Ryzhik, Y. Yao, and A. Zlatoš, *Finite time singularity for the modified SQG patch equation*, Ann. of Math. (2) 184(3) (2016), 909–948, Theorems 1.1 and 1.3, [DOI:10.4007/annals.2016.184.3.7](https://doi.org/10.4007/annals.2016.184.3.7).
