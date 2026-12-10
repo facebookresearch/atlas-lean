@@ -72,10 +72,10 @@ namespace WantedExt.Biology.NondimensionalTuringWanted
 
 open Matrix MathlibExt.Biology.Dynamics.TuringPatterns
 
-/-- The Jacobian `J = [[1, 1], [-F, -G]]` of the nondimensionalized kinetics
-`(u + v, -F u - G v)` at the homogeneous steady state, with the convention of
-`MathlibExt.Biology.Dynamics.TuringPatterns.modeMatrix` (`J i j` is the partial derivative of
-the `i`-th reaction term in the `j`-th species). -/
+/-- The Jacobian $J = \begin{pmatrix} 1 & 1 \\ -F & -G \end{pmatrix}$ of the
+nondimensionalized kinetics $(u + v, -F u - G v)$ at the homogeneous steady state, with the
+convention of `MathlibExt.Biology.Dynamics.TuringPatterns.modeMatrix` ($J_{ij}$ is the partial
+derivative of the $i$-th reaction term in the $j$-th species). -/
 def nondimJacobian (F G : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![1, 1; -F, -G]
 
@@ -211,27 +211,32 @@ end Helpers
 -- The statement keeps the hypotheses `0 < F` and `0 < G` of the wanted statement; the proof does
 -- not use them (see the implementation notes).
 set_option linter.unusedVariables false in
-/-- **Nondimensional Turing conditions and the critical diffusion ratio.** Let `F, G, D > 0`
-and `J = [[1, 1], [-F, -G]]`, so that the Fourier mode of wavenumber `k` of
-`u_t = u_xx + u + v`, `v_t = D v_xx - F u - G v` evolves under `J - k² diag(1, D)`
-(`modeMatrix J 1 D k`); a mode is unstable when this matrix has an eigenvalue with positive
-real part (`IsUnstableMode`), and stability without diffusion means `J` is Hurwitz.
+/-- **Nondimensional Turing conditions and the critical diffusion ratio.** Let $F, G, D > 0$
+and $J = \begin{pmatrix} 1 & 1 \\ -F & -G \end{pmatrix}$, so that the Fourier mode of
+wavenumber $k$ of $u_t = u_{xx} + u + v$, $v_t = D v_{xx} - F u - G v$ evolves under
+$J - k^2 \operatorname{diag}(1, D)$ (`modeMatrix J 1 D k`); a mode is unstable when this
+matrix has an eigenvalue with positive real part (`IsUnstableMode`), and stability without
+diffusion means $J$ is Hurwitz (every eigenvalue of $J$ has negative real part).
 
-1. *Continuous wavenumbers.* `J` is Hurwitz and some real `k` gives an unstable mode iff
-   `F > G > 1` and `D - G > 2 √(D (F - G))`.
-2. `h(k²) = det (J - k² diag(1, D)) = D k⁴ - (D - G) k² + (F - G)`.
+1. *Continuous wavenumbers.* $J$ is Hurwitz and some real $k$ gives an unstable mode iff
+   $F > G > 1$ and $D - G > 2\sqrt{D(F - G)}$.
+2. $h(k^2) = \det\bigl(J - k^2 \operatorname{diag}(1, D)\bigr) = D k^4 - (D - G) k^2 + (F - G)$.
 3. Under these conditions the unstable wavenumbers are exactly those with
-   `k₋² < k² < k₊²`, `k_±² = (D - G ± √((D - G)² - 4 D (F - G))) / (2 D)`.
-4. *Finite domain.* For `L > 0`, `J` is Hurwitz and some Neumann mode `k = n π / L`,
-   `n ≥ 1`, of `[0, L]` is unstable iff `F > G > 1`, `D - G > 2 √(D (F - G))` and
-   `k₋² < (n π / L)² < k₊²` for some `n ≥ 1`.
-5. On every short enough interval no Neumann mode `n ≥ 1` is unstable.
-6. Given `F > G > 1`, `D - G > 2 √(D (F - G))` iff `D > D_c = (√(F - G) + √F)²`.
-7. Given `F > G > 1` (`F' = F - 1 > G' = G - 1 > 0`) and `D > D_c`, the band is nonempty
-   (`k₋² < k₊²`) and every long enough interval has an unstable Neumann mode `n ≥ 1`.
+   $k_-^2 < k^2 < k_+^2$, $k_\pm^2 = \bigl(D - G \pm \sqrt{(D - G)^2 - 4 D (F - G)}\bigr) / (2 D)$.
+4. *Finite domain.* For $L > 0$, $J$ is Hurwitz and some Neumann mode $k = n \pi / L$,
+   $n \ge 1$, of $[0, L]$ is unstable iff $F > G > 1$, $D - G > 2\sqrt{D(F - G)}$ and
+   $k_-^2 < (n \pi / L)^2 < k_+^2$ for some $n \ge 1$.
+5. On every short enough interval no Neumann mode $n \ge 1$ is unstable.
+6. Given $F > G > 1$, $D - G > 2\sqrt{D(F - G)}$ iff
+   $D > D_c = \bigl(\sqrt{F - G} + \sqrt{F}\bigr)^2$.
+7. Given $F > G > 1$ ($F' = F - 1 > G' = G - 1 > 0$) and $D > D_c$, the band is nonempty
+   ($k_-^2 < k_+^2$) and every long enough interval has an unstable Neumann mode $n \ge 1$.
 
 Source: T. E. Woolley, A. L. Krause and E. A. Gaffney, *Bespoke Turing systems*,
-Bull. Math. Biol. 83 (2021), 41, Section 2.1, Equations (4)–(19). -/
+Bull. Math. Biol. 83 (2021), 41, Section 2.1: the rescaling (12)–(16), the conditions
+(17)–(18) (part 1) and the critical ratio (19) (part 6). Parts 3 and 4 are the rescaled form
+of its conditions (4)–(7) for the dimensional system; it gives part 7 in words, and it states
+neither part 2 nor part 5. -/
 theorem nondimensional_turing_conditions {F G D : ℝ} (hF : 0 < F) (hG : 0 < G)
     (hD : 0 < D) :
     (((nondimJacobian F G).IsHurwitz ∧ ∃ k : ℝ, IsUnstableMode (nondimJacobian F G) 1 D k) ↔
