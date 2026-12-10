@@ -59,8 +59,8 @@ noncomputable def betaPosteriorExceedance (n s : ℕ) (y : unitInterval) : ℝ :
   (betaMeasure ((s : ℝ) + 1) (((n - s : ℕ) : ℝ) + 1)).real (Ioi (y : ℝ))
 
 /-- **Beta upper tail as a binomial distribution function.** For $s \le n$ and $y \in [0, 1]$,
-the mass of $(y, \infty)$ under $\mathrm{Beta}(s + 1, n - s + 1)$ is the probability that a
-binomial variable with parameters $n + 1$ and $y$ is at most $s$:
+the mass $p_n(s)$ of $(y, \infty)$ under $\mathrm{Beta}(s + 1, n - s + 1)$ is the probability
+that a binomial variable with parameters $n + 1$ and $y$ is at most $s$:
 $p_n(s) = \mathbb{P}(\mathrm{Bin}(n + 1, y) \le s)$.
 
 Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
@@ -90,8 +90,8 @@ private lemma mass_lower {n s : ℕ} (hs : s ≤ n) (y : unitInterval) :
       (sub_nonneg.mpr y.2.2))
   linarith only [hm]
 
-/-- **Positivity of the exceedance probability.** For $s \le n$ and $0 < y < 1$, the mass of
-$(y, \infty)$ under $\mathrm{Beta}(s + 1, n - s + 1)$ is positive: $p_n(s) > 0$.
+/-- **Positivity of the exceedance probability.** For $s \le n$ and $0 < y < 1$, the mass $p_n(s)$
+of $(y, \infty)$ under $\mathrm{Beta}(s + 1, n - s + 1)$ is positive: $p_n(s) > 0$.
 
 Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
 64(5), 2017, DOI 10.1145/3088510; corrected author copy
@@ -289,9 +289,8 @@ Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampli
 64(5), 2017, DOI 10.1145/3088510; corrected author copy
 http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Definition 2.2
 (p. A:7) (the smoothed empirical mean $S_i(t) / (k_i(t) + 1)$) and the proof of Lemma 2.11
-(p. A:10) (exponential bounds on these deviation probabilities at the plays of a suboptimal
-arm); the source does not state this summability over fixed sample sizes, and no constants are
-given here. -/
+(p. A:10), which bounds every partial sum of this series (indexed there by the plays of a
+suboptimal arm) by an explicit constant; no constant is given here. -/
 theorem summable_integral_binomial_smoothed_overestimate {μ x : unitInterval}
     (hμ : 0 < (μ : ℝ)) (hμx : (μ : ℝ) < x) (hx : (x : ℝ) < 1) :
     Summable fun n : ℕ ↦ ∫ s, (if (n + 1 : ℝ) * x < (s : ℝ) then (1 : ℝ) else 0)
