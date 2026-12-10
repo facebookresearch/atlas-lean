@@ -9,7 +9,7 @@ If a finite simple graph with a topological thrackle drawing contains a triangle
 
 ## Proof depends on
 
-- [A thrackle has at most one triangle](thrackles-have-at-most-one-triangle.md): removal of one edge of that triangle destroys it, and there is no other triangle.
+- [A thrackle has at most one triangle](thrackle-cycle-lemmas/fulek-pach-at-most-one-triangle.md): removal of one edge of that triangle destroys it, and there is no other triangle.
 
 ## Proof outline
 
