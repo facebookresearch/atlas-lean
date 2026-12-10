@@ -21,7 +21,7 @@ import Mathlib.Logic.Equiv.Sum
 Source: AIM workshop Recent trends in additive combinatorics (2004), problem list collected by E.
 Croot and V. F. Lev, https://aimath.org/WWN/additivecomb/additivecomb.pdf, Problem 3.5 (T. Tao) and
 Tao's comment. UnsolvedMath record UM-20001117 (`AIM-COMBINATORICS-0242`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 We use the subgroup-plus-one-point construction from Sections 1 and 3 of
 [T. Tao, *Product set estimates for non-commutative groups*](https://arxiv.org/abs/math/0601431).
@@ -136,8 +136,8 @@ private theorem witness_bounds (m : ℕ) [NeZero m] :
   exact ⟨⟨x, hx⟩, hAcard, hDouble, hTriple⟩
 
 /--
-**Small doubling does not imply small tripling.** There is no function
-$f : \mathbb{R} \to \mathbb{R}$ such that for every group $G$, every finite nonempty subset
+**Negation of Tao's small-doubling question (AIM Problem 3.5), as a statement.** There is no
+function $f : \mathbb{R} \to \mathbb{R}$ such that for every group $G$, every finite nonempty subset
 $A \subseteq G$ and every real number $K$ with $|A \cdot A| \le K |A|$ one has
 $|A \cdot A \cdot A| \le f(K) |A|$. Here $A \cdot A = \{ab : a, b \in A\}$ and
 $A \cdot A \cdot A = \{abc : a, b, c \in A\}$.

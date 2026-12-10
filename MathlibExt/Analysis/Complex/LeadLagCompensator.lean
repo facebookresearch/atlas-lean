@@ -68,6 +68,19 @@ private theorem phaseKernel_mono {c : ℝ} (hc : 0 < c) :
     have h₂ := mul_le_mul hx' hx' hr.le hxpos.le
     exact (hcross y x).2 (mul_pos_of_neg_of_neg (sub_neg.mpr hxy) (sub_neg.mpr (by nlinarith)))
 
+/-- If `0 ≤ r`, `g` is strictly increasing on `[0, r]` and strictly decreasing on `[r, ∞)`, and
+`F` is strictly monotone, then `F ∘ g` is strictly increasing on `[0, r]`, strictly decreasing
+on `[r, ∞)`, and attains its unique maximum on `[0, ∞)` at `r`. -/
+private theorem strictMono_comp_unimodal {β : Type*} [Preorder β] {F : ℝ → β} {g : ℝ → ℝ}
+    {r : ℝ} (hF : StrictMono F) (hr : 0 ≤ r) (hmono : StrictMonoOn g (Icc 0 r))
+    (hanti : StrictAntiOn g (Ici r)) :
+    StrictMonoOn (F ∘ g) (Icc 0 r) ∧ StrictAntiOn (F ∘ g) (Ici r) ∧
+      ∀ ω ≥ 0, ω ≠ r → F (g ω) < F (g r) := by
+  refine ⟨hF.comp_strictMonoOn hmono, hF.comp_strictAntiOn hanti, fun ω hω hne ↦ ?_⟩
+  rcases lt_or_gt_of_ne hne with h | h
+  · exact hF (hmono ⟨hω, h.le⟩ ⟨hr, le_rfl⟩ h)
+  · exact hF (hanti le_rfl h.le h)
+
 /-- For `k, a, b > 0`, the gain of `C(iω) = k (a + iω)/(b + iω)` is
 `k √((ω² + a²)/(ω² + b²))`, equals `ka/b` at DC and tends to `k` as `|ω| → ∞`.
 Its principal phase is `arctan (ω/a) - arctan (ω/b)` in `(-π/2, π/2)`.
@@ -163,41 +176,25 @@ theorem lead_lag_frequency_response {k a b : ℝ} (hk : 0 < k) (ha : 0 < a) (hb 
   have htan : Real.tan (φ r) = (b - a) / (2 * r) := by
     rw [harg, Real.tan_arctan, ht]
   obtain ⟨hmono, hanti⟩ := phaseKernel_mono hab
-  have hφ (ω : ℝ) : φ ω = Real.arctan ((b - a) * (ω / (a * b + ω ^ 2))) := by
-    rw [harg, mul_div_assoc]
+  have hφ : φ = fun ω ↦ Real.arctan ((b - a) * (ω / (a * b + ω ^ 2))) :=
+    funext fun ω ↦ by rw [harg, mul_div_assoc]
   refine ⟨fun ω ↦ ⟨hgain ω, (harg ω).trans (arctan_sub_div ha hb ω).symm,
     harg ω ▸ Real.arctan_mem_Ioo _⟩, hdc, hlimit, hsin, htan, ?_, ?_⟩
   · intro hlead
     have hba := sub_pos.mpr hlead
-    have h₁ : StrictMonoOn φ (Icc 0 r) := by
-      intro x hx y hy hxy
-      rw [hφ, hφ]
-      exact Real.arctan_strictMono (mul_lt_mul_of_pos_left (hmono hx hy hxy) hba)
-    have h₂ : StrictAntiOn φ (Ici r) := by
-      intro x hx y hy hxy
-      rw [hφ, hφ]
-      exact Real.arctan_strictMono (mul_lt_mul_of_pos_left (hanti hx hy hxy) hba)
-    refine ⟨fun ω hω ↦ ?_, h₁, h₂, fun ω hω hne ↦ ?_⟩
-    · rw [harg, Real.arctan_pos]
-      positivity
-    · rcases lt_or_gt_of_ne hne with h | h
-      · exact h₁ ⟨hω, h.le⟩ ⟨hr.le, le_rfl⟩ h
-      · exact h₂ le_rfl h.le h
+    obtain ⟨h₁, h₂, h₃⟩ := strictMono_comp_unimodal
+      (Real.arctan_strictMono.comp (strictMono_mul_left_of_pos hba)) hr.le hmono hanti
+    refine ⟨fun ω hω ↦ ?_, hφ ▸ h₁, hφ ▸ h₂, hφ ▸ h₃⟩
+    rw [harg, Real.arctan_pos]
+    positivity
   · intro hlag
     have hba := sub_neg.mpr hlag
-    have h₁ : StrictAntiOn φ (Icc 0 r) := by
-      intro x hx y hy hxy
-      rw [hφ, hφ]
-      exact Real.arctan_strictMono (mul_lt_mul_of_neg_left (hmono hx hy hxy) hba)
-    have h₂ : StrictMonoOn φ (Ici r) := by
-      intro x hx y hy hxy
-      rw [hφ, hφ]
-      exact Real.arctan_strictMono (mul_lt_mul_of_neg_left (hanti hx hy hxy) hba)
-    refine ⟨fun ω hω ↦ ?_, h₁, h₂, fun ω hω hne ↦ ?_⟩
-    · rw [harg, Real.arctan_lt_zero]
-      exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hba hω) (by positivity)
-    · rcases lt_or_gt_of_ne hne with h | h
-      · exact h₁ ⟨hω, h.le⟩ ⟨hr.le, le_rfl⟩ h
-      · exact h₂ le_rfl h.le h
+    -- `y ↦ arctan ((b - a) * y)` is strictly antitone, i.e. monotone into the order dual.
+    obtain ⟨h₁, h₂, h₃⟩ := strictMono_comp_unimodal
+      (Real.arctan_strictMono.comp_strictAnti (strictAnti_mul_left hba)).dual_right
+      hr.le hmono hanti
+    refine ⟨fun ω hω ↦ ?_, hφ ▸ h₁, hφ ▸ h₂, hφ ▸ h₃⟩
+    rw [harg, Real.arctan_lt_zero]
+    exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hba hω) (by positivity)
 
 end MetaMathlibExt

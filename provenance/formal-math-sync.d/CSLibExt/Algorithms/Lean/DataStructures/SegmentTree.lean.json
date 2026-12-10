@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/DataStructures/SegmentTree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebc71961d131ea6aabe8701b2556e9eb01dc45bcc258e08884d450d99929e33d", "rationale": "ATLAS-side addition in #4015: SegmentTree.nodeCount and nodeCount_build (a tree built from a list of length n has 2 * n - 1 nodes), with tests; upstream at the pin additionally uses `change` where ATLAS uses `show` in four proof lines and trims the module doc accordingly. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b17abc9b1ed64f329c8b85411861c904fe90234ba7549aab469dd5f71c66222c"}
-  ]
-}
