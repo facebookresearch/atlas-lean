@@ -40,7 +40,7 @@ namespace MathlibExt.NumberTheory.BinomialGcdGrowthErdosProblem698Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #698, https://www.erdosproblems.com/698 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006983 (`EP-698`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006983 (`EP-698`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `j ≤ n / 2` is `2 j ≤ n` (equivalent for integers); `h : ℕ → ℕ`. Compared with the
 formal-conjectures statement `ErdosProblems/698.lean` (equivalent; no code imported).
