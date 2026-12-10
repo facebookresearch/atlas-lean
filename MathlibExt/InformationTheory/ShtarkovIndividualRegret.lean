@@ -15,11 +15,12 @@ namespace InformationTheory
 open Finset
 open scoped ENNReal
 
-/-- **Shtarkov's normalized likelihood code.** Take the pointwise supremum of the source
-masses at each outcome, and let $Z$ be their sum. Normalizing these masses gives a law that
-minimizes the worst individual-sequence likelihood ratio; its value is $Z$, so the least
-worst-case logarithmic regret is $\log Z$. The model class need not be finite and reference
-laws that miss a possible outcome incur infinite regret.
+/-- **Shtarkov's normalized likelihood code.** Let $(P_\theta)_{\theta\in\Theta}$ be a nonempty,
+possibly infinite family of probability laws on a finite outcome space $A$. For $x\in A$ put
+$m(x)=\sup_{\theta\in\Theta}P_\theta(x)$, and let $Z=\sum_{x\in A}m(x)$. For a law $q$ on $A$,
+write $R(q)=\max_{x\in A}m(x)/q(x)$, with $0/0=0$ and $a/0=+\infty$ for $a>0$.
+The law $Q(x)=m(x)/Z$ attains both minima: $R(Q)=\min_q R(q)=Z$ and
+$\ln R(Q)=\min_q \ln R(q)=\ln Z$. Regret is in nats, with $\ln(+\infty)=+\infty$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §13.3, Remark 13.1, (13.11)–(13.15), p. 249, on a finite outcome space.
