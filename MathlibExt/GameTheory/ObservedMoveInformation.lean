@@ -84,8 +84,9 @@ the general security formula is defined and its attainment proved here. -/
 noncomputable def security : ℝ :=
   ∑ i, univ.inf' univ_nonempty (columnContribution p A σ i)
 
-/-- **An attained worst response.** The security of $\sigma$ is the least sender payoff among
-all randomized column policies that observe only the chosen row.
+/-- **An attained worst response.** With finitely many states, rows and columns, and at least
+one column, the security of $\sigma$ is the least sender payoff among all randomized column
+policies that observe only the chosen row.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §2.5.1, Example 2.5.5, p. 44, for the example;
@@ -107,10 +108,11 @@ theorem isLeast_security : IsLeast (Set.range (payoff p A σ)) (security p A σ)
       _ ≤ _ := sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (inf'_le _ (mem_univ j))
         ((y i).weights_nonneg j)
 
-/-- **Posterior best-response formula.** For any state-dependent row lottery $\sigma$, the least
-payoff against randomized responses is the sum, over rows, of the row probability times the
-smallest posterior expected entry in that row. On a null row the quotient used for the posterior
-is zero rather than a probability vector; its whole term is zero, regardless of the response.
+/-- **Posterior best-response formula.** With finitely many states, rows and columns, and at
+least one column: for any state-dependent row lottery $\sigma$, the least payoff against
+randomized responses is the sum, over rows, of the row probability times the smallest posterior
+expected entry in that row. On a null row the quotient used for the posterior is zero rather
+than a probability vector; its whole term is zero, regardless of the response.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §2.5.1, Example 2.5.5, p. 44 (a response to a revealed
