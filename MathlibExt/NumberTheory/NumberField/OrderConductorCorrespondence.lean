@@ -117,6 +117,26 @@ theorem map_comap_eq_of_sup_eq_top (hO : NumberField.IsOrder K O)
   exact Ideal.add_mem _ (Ideal.mul_mem_left _ x (Ideal.mem_map_of_mem ι hu))
     (Ideal.mem_map_of_mem ι hoa)
 
+/-- Let `K` be a number field and `O` an order in `K`. If an ideal `J` of `𝒪_K` is coprime to the
+conductor of `O`, then for every ideal `I` of `O` contained in `J ∩ O` the natural ring
+homomorphism `O/I → 𝒪_K/J` is surjective. -/
+private theorem quotientMap_surjective_of_sup_eq_top (hO : NumberField.IsOrder K O)
+    {J : Ideal (integralClosure ℤ K)}
+    (hJ : J ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤) {I : Ideal O}
+    (hIJ : I ≤ J.comap (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K)) :
+    Function.Surjective (Ideal.quotientMap J
+      (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K) hIJ) := by
+  intro y
+  obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y
+  obtain ⟨α, hα, γ, hγ, hαγ⟩ := Submodule.mem_sup.mp (hJ ▸ Submodule.mem_top (x := 1))
+  obtain ⟨o, ho⟩ := exists_eq_of_mem_conductor hO (Ideal.mul_mem_left _ y hγ)
+  refine ⟨Ideal.Quotient.mk _ o, ?_⟩
+  rw [Ideal.quotientMap_mk, Ideal.Quotient.eq]
+  change Subalgebra.inclusion hO.le_integralClosure o - y ∈ J
+  rw [ho]
+  convert J.neg_mem (Ideal.mul_mem_left _ y hα) using 1
+  linear_combination y * hαγ
+
 /-- **The residue ring of a contracted ideal coprime to the conductor.** In the setting of
 `NumberField.IsOrder.sup_comap_eq_top_of_sup_eq_top`, the natural ring homomorphism
 $O/(\mathfrak{a} \cap O) \to \mathcal{O}_K/\mathfrak{a}$ is bijective (Conrad, Theorem 3.8(1),
@@ -125,20 +145,8 @@ theorem quotientMap_comap_bijective (hO : NumberField.IsOrder K O)
     {a : Ideal (integralClosure ℤ K)}
     (ha : a ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤) :
     Function.Bijective (Ideal.quotientMap a
-      (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K) le_rfl) := by
-  refine ⟨Ideal.quotientMap_injective, fun y => ?_⟩
-  obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y
-  obtain ⟨α, hα, γ, hγ, hαγ⟩ := Submodule.mem_sup.mp (ha ▸ Submodule.mem_top (x := 1))
-  obtain ⟨o, ho⟩ := exists_eq_of_mem_conductor hO (Ideal.mul_mem_left _ y hγ)
-  refine ⟨Ideal.Quotient.mk _ o, ?_⟩
-  rw [Ideal.quotientMap_mk, Ideal.Quotient.eq]
-  have : (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K) o - y =
-      -(y * α) := by
-    change Subalgebra.inclusion hO.le_integralClosure o - y = _
-    rw [ho]
-    linear_combination y * hαγ
-  rw [this]
-  exact a.neg_mem (Ideal.mul_mem_left _ y hα)
+      (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K) le_rfl) :=
+  ⟨Ideal.quotientMap_injective, hO.quotientMap_surjective_of_sup_eq_top ha le_rfl⟩
 
 /-- **Extension of an ideal coprime to the conductor.** Let $O$ be an order in a number field
 $K$ with conductor $\mathfrak{c}$, and let $\mathfrak{b}$ be an ideal of $O$ with
@@ -186,21 +194,9 @@ theorem quotientMap_map_bijective (hO : NumberField.IsOrder K O) {b : Ideal O}
       (b.map (Subalgebra.inclusion hO.le_integralClosure))
       (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K)
       (by rw [Ideal.comap_coe]; exact Ideal.le_comap_map)) := by
-  refine ⟨Ideal.quotientMap_injective' ?_, fun y => ?_⟩
-  · rw [Ideal.comap_coe, hO.comap_map_eq_of_sup_eq_top hb]
-  obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y
-  obtain ⟨α, hα, γ, hγ, hαγ⟩ :=
-    Submodule.mem_sup.mp ((hO.map_sup_eq_top_of_sup_eq_top hb) ▸ Submodule.mem_top (x := 1))
-  obtain ⟨o, ho⟩ := exists_eq_of_mem_conductor hO (Ideal.mul_mem_left _ y hγ)
-  refine ⟨Ideal.Quotient.mk _ o, ?_⟩
-  rw [Ideal.quotientMap_mk, Ideal.Quotient.eq]
-  have : (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K) o - y =
-      -(y * α) := by
-    change Subalgebra.inclusion hO.le_integralClosure o - y = _
-    rw [ho]
-    linear_combination y * hαγ
-  rw [this]
-  exact neg_mem (Ideal.mul_mem_left _ y hα)
+  refine ⟨Ideal.quotientMap_injective' ?_,
+    hO.quotientMap_surjective_of_sup_eq_top (hO.map_sup_eq_top_of_sup_eq_top hb) _⟩
+  rw [Ideal.comap_coe, hO.comap_map_eq_of_sup_eq_top hb]
 
 /-- **Contraction is multiplicative on ideals coprime to the conductor.** If $\mathfrak{a}$ and
 $\mathfrak{a}'$ are ideals of $\mathcal{O}_K$ coprime to the conductor $\mathfrak{c}$ of an order

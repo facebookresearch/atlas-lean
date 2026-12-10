@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/TrianglesAboveTuranThresholdErdosProblem1010Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42c8bd1d335176b4596ab63fedcfdd2c934c1696443d85cd4a0cdf0f6dfff187", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "82f978d65d425b1db8bdfead350d02e0b2e810864ee191758b27156189a5b8e5"}
-  ]
-}
