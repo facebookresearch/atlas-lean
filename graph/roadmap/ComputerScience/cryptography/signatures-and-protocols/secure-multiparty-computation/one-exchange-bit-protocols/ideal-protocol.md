@@ -8,4 +8,4 @@ $B$. The two relays cost two table lookups, counted in the protocol.
 
 ## Sources
 
-- Derived here, as the one-party case of the ideal protocol of R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides 25–26.
+- Derived here, as the one-party case of the ideal protocol of R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 25–26.

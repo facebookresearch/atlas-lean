@@ -7,4 +7,4 @@ receives its backdoor reply bit directly.
 
 ## Sources
 
-- Derived here, as the one-exchange case of realization in R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides 26–27.
+- Derived here, as the one-exchange case of realization in R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 26–27.

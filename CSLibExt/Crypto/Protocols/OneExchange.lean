@@ -131,8 +131,8 @@ $z$, the three programs use independent randomness, and no message carries an ad
 sender. The execution law is the probability distribution of the final bit.
 
 Source: Derived here, as the one-exchange case of the protocol execution of R. Canetti,
-*Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025),
-slides 17 and 20–21. -/
+[*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
+UC/EasyUC Summer School, Boston University (2025), slides 17 and 20–21. -/
 noncomputable def exec (π : Protocol) (E : Environment) (A : Intermediary) (k : ℕ)
     (z : List Bool) : PMF Bool :=
   (E.eval k z ()).bind fun e => (A.eval k [] e.command).bind fun a =>
@@ -145,7 +145,8 @@ $k \mapsto \sup_z |\Pr[X(k, z) = 1] - \Pr[Y(k, z) = 1]|$ is negligible. Only the
 are compared.
 
 Source: Derived here, as the bit-output case of the indistinguishability of executions in R.
-Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston
+Canetti, [*Universally Composable Security: A
+Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston
 University (2025), slide 23. -/
 def Close (X Y : ℕ → List Bool → PMF Bool) : Prop :=
   NegligibleAdv (fun k => ⨆ z, advantage (X k z) (Y k z))
@@ -175,9 +176,9 @@ intermediary $A$ there is an intermediary $S$ such that for every environment $E
 laws of $\pi$ with $E$ and $A$ and of $\phi$ with $E$ and $S$ are close. Every program has a
 polynomial gate clock, and $S$ is chosen before $E$, the parameter and the auxiliary string.
 
-Source: Derived here, as the one-exchange case of protocol emulation in R. Canetti, *Universally
-Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides
-22–23. -/
+Source: Derived here, as the one-exchange case of protocol emulation in R. Canetti, [*Universally
+Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC
+Summer School, Boston University (2025), slides 22–23. -/
 def Emulates (π φ : Protocol) : Prop :=
   ∀ A : Intermediary, ∃ S : Intermediary, ∀ E : Environment, Close (exec π E A) (exec φ E S)
 
@@ -192,8 +193,8 @@ and $A$ and of $\phi$ with $E$ and $S$ at $k$ and $z$ is less than $\varepsilon(
 $\delta$ nor $\varepsilon$ need be monotone.
 
 Source: Derived here, as the one-exchange case of the quantitative formulation in R. Canetti,
-*Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025),
-slide 24. -/
+[*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
+UC/EasyUC Summer School, Boston University (2025), slide 24. -/
 def EmulatesWithin (δ : ℕ → ℕ) (ε : ℕ → ℝ) (π φ : Protocol) : Prop :=
   ∀ (A : Intermediary) (tA : ℕ → ℕ), (∀ k, A.clock.eval k + 1 ≤ tA k) →
     ∃ S : Intermediary, (∀ k, S.clock.eval k + 1 ≤ δ (tA k)) ∧
@@ -221,9 +222,9 @@ output pair of $B$ back through another: the main party relays the input bit and
 between the environment and $B$, and the backdoor bits pass directly between the intermediary and
 $B$. The two relays cost two table lookups, counted in the protocol.
 
-Source: Derived here, as the one-party case of the ideal protocol of R. Canetti, *Universally
-Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides
-25–26. -/
+Source: Derived here, as the one-party case of the ideal protocol of R. Canetti, [*Universally
+Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC
+Summer School, Boston University (2025), slides 25–26. -/
 def idealProtocol (box : Program false (Bool × Bool) (Bool × Bool)) : Protocol :=
   ((Program.table id).seq box).seq (.table id)
 
@@ -241,17 +242,18 @@ ideal protocol $I_B$ qualitatively. In $I_B$ the main party relays the environme
 $B$ and the reply bit of $B$ back, while the simulator gives the backdoor input bit of $B$ and
 receives its backdoor reply bit directly.
 
-Source: Derived here, as the one-exchange case of realization in R. Canetti, *Universally
-Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides
-26–27. -/
+Source: Derived here, as the one-exchange case of realization in R. Canetti, [*Universally
+Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC
+Summer School, Boston University (2025), slides 26–27. -/
 def Realizes (π : Protocol) (box : Program false (Bool × Bool) (Bool × Bool)) : Prop :=
   Emulates π (idealProtocol box)
 
 /-- **Two-way forwarding intermediary.** The dummy intermediary sends the environment's command
 bit unchanged to the backdoor and reports the backdoor reply bit unchanged.
 
-Source: Derived here, as the one-party case of the dummy adversary of R. Canetti, *Universally
-Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slide 50. -/
+Source: Derived here, as the one-party case of the dummy adversary of R. Canetti, [*Universally
+Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC
+Summer School, Boston University (2025), slide 50. -/
 def dummy : Intermediary := .table fun m => (m, id)
 
 -- Put A in the environment. Its return table becomes part of the environment's observation.
@@ -278,8 +280,8 @@ with $E$ and the dummy intermediary and of $\phi$ with $E$ and $D$ are close. Th
 $D$ is chosen before $E$, the parameter and the auxiliary string.
 
 Source: Derived here, as the one-exchange case of the dummy-adversary claim of R. Canetti,
-*Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025),
-slide 50, proved on slides 51–53. -/
+[*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
+UC/EasyUC Summer School, Boston University (2025), slide 50, proved on slides 51–53. -/
 theorem emulates_iff_dummy (π φ : Protocol) : Emulates π φ ↔
     ∃ D : Intermediary, ∀ E : Environment, Close (exec π E dummy) (exec φ E D) := by
   refine ⟨fun h => h dummy, ?_⟩

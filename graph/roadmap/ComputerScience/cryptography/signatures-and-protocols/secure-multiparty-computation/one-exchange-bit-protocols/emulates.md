@@ -7,4 +7,4 @@ polynomial gate clock, and $S$ is chosen before $E$, the parameter and the auxil
 
 ## Sources
 
-- Derived here, as the one-exchange case of protocol emulation in R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides 22–23.
+- Derived here, as the one-exchange case of protocol emulation in R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 22–23.
