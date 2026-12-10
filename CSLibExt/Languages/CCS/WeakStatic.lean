@@ -147,43 +147,31 @@ theorem restrictionLift_isWeakSimulation {blocked : List Name}
       exact ⟨.restriction blocked target', STr.restriction htarget' allowed,
         .restriction hrel'⟩
 
+omit [DecidableEq Name] in
+/-- Swapping the two sides of a restriction lift is the same as restriction-lifting
+the swapped relation. -/
+private theorem flip_restrictionLift {blocked : List Name}
+    {relation : StaticProcess Name → StaticProcess Name → Prop} :
+    flip (RestrictionLift blocked relation) = RestrictionLift blocked (flip relation) := by
+  ext left right
+  constructor
+  · rintro (⟨hrel⟩ | ⟨hrel⟩)
+    · exact .base hrel
+    · exact .restriction hrel
+  · rintro (⟨hrel⟩ | ⟨hrel⟩)
+    · exact .base hrel
+    · exact .restriction hrel
+
 /-- Weak bisimulation is preserved by a fixed restriction context. -/
 theorem restrictionLift_isWeakBisimulation {blocked : List Name}
     {relation : StaticProcess Name → StaticProcess Name → Prop}
     (hbisim : lts.IsHomWeakBisimulation relation) :
     lts.IsHomWeakBisimulation
       (RestrictionLift blocked relation) := by
-  apply _root_.Cslib.LTS.IsSWBisimulation.isWeakBisimulation
-  intro source target hrel action
-  constructor
-  · intro next hstep
-    cases hrel with
-    | base hrel =>
-        obtain ⟨next', hnext', hrel'⟩ :=
-          hbisim.isSimulation hrel action next (STr.single hstep)
-        exact ⟨next', hnext', .base hrel'⟩
-    | restriction hrel =>
-        change Step (.restriction blocked _) action next at hstep
-        rw [restriction_step_iff] at hstep
-        obtain ⟨source', hsource', allowed, rfl⟩ := hstep
-        obtain ⟨target', htarget', hrel'⟩ :=
-          hbisim.isSimulation hrel action source' (STr.single hsource')
-        exact ⟨.restriction blocked target', STr.restriction htarget' allowed,
-          .restriction hrel'⟩
-  · intro next hstep
-    cases hrel with
-    | base hrel =>
-        obtain ⟨next', hnext', hrel'⟩ :=
-          hbisim.flip_isSimulation hrel action next (STr.single hstep)
-        exact ⟨next', hnext', .base hrel'⟩
-    | restriction hrel =>
-        change Step (.restriction blocked _) action next at hstep
-        rw [restriction_step_iff] at hstep
-        obtain ⟨target', htarget', allowed, rfl⟩ := hstep
-        obtain ⟨source', hsource', hrel'⟩ :=
-          hbisim.flip_isSimulation hrel action target' (STr.single htarget')
-        exact ⟨.restriction blocked source', STr.restriction hsource' allowed,
-          .restriction hrel'⟩
+  refine IsBisimulation.isSimulation_iff.2
+    ⟨restrictionLift_isWeakSimulation hbisim.isSimulation, ?_⟩
+  rw [flip_restrictionLift]
+  exact restrictionLift_isWeakSimulation hbisim.flip_isSimulation
 
 /-- Restriction preserves ordinary weak bisimilarity. -/
 theorem restriction_weaklyBisimilar_congr (blocked : List Name)
@@ -213,43 +201,31 @@ theorem relabellingLift_isWeakSimulation {rename : Relabelling Name}
       exact ⟨.relabelling rename target', STr.relabelling htarget',
         .relabelling hrel'⟩
 
+omit [DecidableEq Name] in
+/-- Swapping the two sides of a relabelling lift is the same as relabelling-lifting
+the swapped relation. -/
+private theorem flip_relabellingLift {rename : Relabelling Name}
+    {relation : StaticProcess Name → StaticProcess Name → Prop} :
+    flip (RelabellingLift rename relation) = RelabellingLift rename (flip relation) := by
+  ext left right
+  constructor
+  · rintro (⟨hrel⟩ | ⟨hrel⟩)
+    · exact .base hrel
+    · exact .relabelling hrel
+  · rintro (⟨hrel⟩ | ⟨hrel⟩)
+    · exact .base hrel
+    · exact .relabelling hrel
+
 /-- Weak bisimulation is preserved by a fixed relabelling context. -/
 theorem relabellingLift_isWeakBisimulation {rename : Relabelling Name}
     {relation : StaticProcess Name → StaticProcess Name → Prop}
     (hbisim : lts.IsHomWeakBisimulation relation) :
     lts.IsHomWeakBisimulation
       (RelabellingLift rename relation) := by
-  apply _root_.Cslib.LTS.IsSWBisimulation.isWeakBisimulation
-  intro source target hrel action
-  constructor
-  · intro next hstep
-    cases hrel with
-    | base hrel =>
-        obtain ⟨next', hnext', hrel'⟩ :=
-          hbisim.isSimulation hrel action next (STr.single hstep)
-        exact ⟨next', hnext', .base hrel'⟩
-    | relabelling hrel =>
-        change Step (.relabelling rename _) action next at hstep
-        rw [relabelling_step_iff] at hstep
-        obtain ⟨sourceAction, source', hsource', rfl, rfl⟩ := hstep
-        obtain ⟨target', htarget', hrel'⟩ :=
-          hbisim.isSimulation hrel sourceAction source' (STr.single hsource')
-        exact ⟨.relabelling rename target', STr.relabelling htarget',
-          .relabelling hrel'⟩
-  · intro next hstep
-    cases hrel with
-    | base hrel =>
-        obtain ⟨next', hnext', hrel'⟩ :=
-          hbisim.flip_isSimulation hrel action next (STr.single hstep)
-        exact ⟨next', hnext', .base hrel'⟩
-    | relabelling hrel =>
-        change Step (.relabelling rename _) action next at hstep
-        rw [relabelling_step_iff] at hstep
-        obtain ⟨sourceAction, target', htarget', rfl, rfl⟩ := hstep
-        obtain ⟨source', hsource', hrel'⟩ :=
-          hbisim.flip_isSimulation hrel sourceAction target' (STr.single htarget')
-        exact ⟨.relabelling rename source', STr.relabelling hsource',
-          .relabelling hrel'⟩
+  refine IsBisimulation.isSimulation_iff.2
+    ⟨relabellingLift_isWeakSimulation hbisim.isSimulation, ?_⟩
+  rw [flip_relabellingLift]
+  exact relabellingLift_isWeakSimulation hbisim.flip_isSimulation
 
 /-- Relabelling preserves ordinary weak bisimilarity. -/
 theorem relabelling_weaklyBisimilar_congr (rename : Relabelling Name)
