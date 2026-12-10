@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Quantum/Grover/IterationBounds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4fc8a4c4c6e06dfff858567e1b9c9f0b370e33b1a807cd768c99991d698628de", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: proof refactor — factor out positivity of Grover card counts (quality pass); no statement or docstring changes.", "upstream_sha256": "d94b65935d613028aef69699b2abd4e384c2ab1fb503d3177f84244f4882fad5"}
+  ]
+}
