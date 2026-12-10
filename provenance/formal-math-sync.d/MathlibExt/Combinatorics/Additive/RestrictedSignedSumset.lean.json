@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/RestrictedSignedSumset.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f0edb4df93f5d3bc158c7a97a7fd8d2da944a5df6b6a8dc6fdf38ba805ac0a94", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Prove the initial-segment extension bound and move it and its two statement definitions from WantedExt/Combinatorics/RestrictedSignedSumsetWanted.lean without changing their statements or docstrings. Also: proof refactor — factor shared signed-sum computation into a lemma (quality pass); no statement or docstring changes.", "upstream_sha256": "2a22f7b4bf3be42281a291c0e57803850f30238e355960ef761c229867129563"}
+  ]
+}
