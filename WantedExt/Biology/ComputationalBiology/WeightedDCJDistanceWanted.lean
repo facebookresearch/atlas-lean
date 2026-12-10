@@ -35,7 +35,7 @@ evenly weighted genomes on `N` genes:
 
 1. if every cycle is balanced, the DCJ distance of the unweighted genomes, that is the `d` that
    the DCJ distance formula (`DCJDistanceWanted.dcj_distance`) provides, is the wDCJ distance,
-   and it equals `N - n_b = N - c`; the statement takes the DCJ distance formula as a hypothesis;
+   and it equals `N - n_b = N - c`;
 2. `wDCJ(g₁, g₂) = N - c + 2m`;
 3. deciding `wDCJ(g₁, g₂) ≤ K` is NP-complete, also with the intergene sizes and the bound in
    unary (strongly; the extremities stay in binary);
@@ -72,8 +72,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 public import Mathlib.Order.Partition.Finpartition
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
-import all WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
+public import CSLibExt.Bioinformatics.Rearrangement.DCJDistance
 public import WantedExt.Complexity.KeyTheorems.ParameterizedWanted
 public import WantedExt.Complexity.NPComplete.DCJMedianWanted
 
@@ -283,7 +282,7 @@ largest number of parts of a partition of the unbalanced cycles into parts of to
 (`maxZeroSumParts`). A natural number `d` is the wDCJ distance when at most `d` wDCJs transform
 `g` into `h` and no fewer do (`IsWDCJDistance`).
 
-The statement takes the DCJ distance formula (`DCJDistanceWanted.dcj_distance`) as a hypothesis.
+The statement uses the DCJ distance formula (`DCJDistanceWanted.dcj_distance`).
 For genomes `A` and `B` on the same genes it provides a `d` with `2d = 2N - 2C - I` (`C` cycles
 and `I` odd paths in the adjacency graph) such that at most `d` DCJs transform `A` into `B` and
 no fewer do: the DCJ distance. Write `d_DCJ(G, H)` for the `d` it provides for `G` and `H`. Then:
@@ -323,9 +322,9 @@ theorem_wanted wdcj_distance :
     (∀ {N : ℕ} (g h : WeightedGraph N) (hg : IsWeightedGenome g) (hh : IsWeightedGenome h),
         ∑ e, g.2 e = ∑ e, h.2 e →
       ((∀ K, IsCycleComponent g.1 h.1 K → imbalance g h K = 0) →
-          IsWDCJDistance g h (❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose ∧
-            ((❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose : ℤ) = N - numCycles g.1 h.1 ∧
-            ((❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose : ℤ) = N - (balancedCycles g h).card) ∧
+          IsWDCJDistance g h (dcj_distance g.1 h.1 hg.1 hh.1).choose ∧
+            ((dcj_distance g.1 h.1 hg.1 hh.1).choose : ℤ) = N - numCycles g.1 h.1 ∧
+            ((dcj_distance g.1 h.1 hg.1 hh.1).choose : ℤ) = N - (balancedCycles g h).card) ∧
         ∃ d : ℕ, (d : ℤ) = N - numCycles g.1 h.1 + 2 * minMerges g h ∧ IsWDCJDistance g h d) ∧
     (Cslib.Complexity.NPComplete wdcjDec ∧ Cslib.Complexity.NPComplete wdcjUnaryDec) ∧
     (∃ A : WDCJInput → ℕ, IsPolyTime A ∧ ∀ x, WellFormed x →
