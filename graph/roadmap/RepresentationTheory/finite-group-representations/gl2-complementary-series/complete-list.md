@@ -1,33 +1,35 @@
 # Counting the complete list of irreducibles of finite GL₂
 
-Let $F=\mathbb F_q$ with $q$ odd. Up to isomorphism, the irreducible complex representations of $G=\mathrm{GL}_2(F)$ consist of the following families. Write $V_{\lambda,\mu}$ for induction from the upper triangular subgroup using $\lambda$ on the first diagonal entry and $\mu$ on the second, with $\lambda,\mu$ characters of $F^\times$.
+Let $F=\mathbb F_q$ with $q$ odd. Up to isomorphism, the irreducible complex representations of $G=\mathrm{GL}_2(F)$ consist of the following families. Write $V_{\lambda,\mu}$ for induction from the upper triangular subgroup using $\lambda$ on the first diagonal entry and $\mu$ on the second, where $\lambda,\mu:F^\times\to\mathbb C^\times$ are homomorphisms.
 
 | Family | Number of classes | Dimension |
 | --- | ---: | ---: |
 | Determinant characters $\mu\circ\det$ | $q-1$ | $1$ |
 | The other constituent $W_\mu$ of $V_{\mu,\mu}$ besides $\mu\circ\det$ | $q-1$ | $q$ |
 | $V_{\lambda,\mu}$ for unequal characters, indexed by unordered pairs | $(q-1)(q-2)/2$ | $q+1$ |
-| The representations afforded by $X_\nu$ for two-element Frobenius orbits of characters of $\mathbb F_{q^2}^\times$ | $q(q-1)/2$ | $q-1$ |
+| Representations with class $X_\nu$ for two-element Frobenius orbits of homomorphisms $\mathbb F_{q^2}^\times\to\mathbb C^\times$ | $q(q-1)/2$ | $q-1$ |
 
 There are $q^2-1$ isomorphism classes in total.
 
 ## Depends on
 
-- [Irreducible realization of the complementary-series virtual class](irreducible-realization.md)
+- [The virtual representation for the complementary series](complementary-virtual-class.md)
 - [The quadratic torus in finite GL₂ of odd characteristic](quadratic-torus.md)
 - [Borel subgroup of `GL(2)`](../../../NumberTheory/not-yet-classified/induced-section/borel-subgroup.md)
+- [First diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-fst.md)
+- [Second diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-snd.md)
 - [The one-dimensional representation of a character](../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
 - [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
-- [Green's parametrization of the cuspidal characters of $\mathrm{GL}_n(\mathbb{F}_q)$](../../../GroupTheory/characters-of-finite-groups/green-cuspidal-characters-of-gl-n.md)
 
 ## Proof depends on
 
 - [Number of irreducible characters](../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md)
+- [Irreducible realization of the complementary-series virtual class](irreducible-realization.md)
 
 ## Expansion
 
-Attach [Conjugacy classes of GL₂ over a finite field of odd order](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/conjugacy-classes.md), [One-dimensional complex representations of finite GL₂ in odd characteristic](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/determinant-characters.md), [Unordered pairs classify the unequal-parameter principal series](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/unordered-parameters.md) and [The dimension-q constituent determines the repeated diagonal character](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/equal-parameter-isomorphism.md).
+Missing statement prerequisites: the Borel induction indexed by two diagonal characters and its decomposition for a repeated character. Missing proof prerequisites: the determinant-character classification, the degree and irreducibility in the unequal-parameter case, the isomorphism criteria in both cases, and the conjugacy-class count.
 
 ## Sources
 

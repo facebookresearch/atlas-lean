@@ -1,6 +1,6 @@
 # Irreducible realization of the complementary-series virtual class
 
-Let $q$ be an odd prime power. For every complex character $\nu$ of $\mathbb F_{q^2}^\times$ with $\nu^q\ne\nu$, the virtual class $X_\nu$ of $\mathrm{GL}_2(\mathbb F_q)$ is afforded by an irreducible complex representation of dimension $q-1$. Two such classes $X_\nu$ and $X_{\nu'}$ afford isomorphic representations exactly when $\nu'=\nu$ or $\nu'=\nu^q$, with $\nu^q(z)=\nu(z^q)$.
+Let $q$ be an odd prime power and $G=\mathrm{GL}_2(\mathbb F_q)$. For a homomorphism $\nu:\mathbb F_{q^2}^{\times}\to\mathbb C^{\times}$, write $\nu^q(z)=\nu(z^q)$. If $\nu^q\ne\nu$, then $X_\nu$ is the class of an irreducible complex $G$-representation of dimension $q-1$. For two such parameters $\nu,\nu'$, the corresponding representations are isomorphic exactly when $\nu'\in\{\nu,\nu^q\}$.
 
 ## Depends on
 

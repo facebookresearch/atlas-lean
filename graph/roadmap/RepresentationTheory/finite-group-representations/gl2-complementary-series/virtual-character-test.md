@@ -1,6 +1,6 @@
 # A positive-degree virtual character of norm one is irreducible
 
-Let $G$ be a finite group and let $\chi$ be a virtual complex character, that is, an integral linear combination of the characters of irreducible complex representations of $G$. If $\langle\chi,\chi\rangle_G=1$ and $\chi(1)>0$, then $\chi$ is the character of an irreducible representation of $G$. Here $1$ denotes the identity of $G$ and $\langle\ ,\ \rangle_G$ is the character inner product.
+For a finite group $G$, consider an integer combination $\chi$ of its irreducible complex characters. Suppose $\chi(1_G)>0$ and $\langle\chi,\chi\rangle_G=1$, where the pairing is the character inner product. Then some irreducible complex $G$-module $V$ has $\chi_V=\chi$.
 
 ## Depends on
 

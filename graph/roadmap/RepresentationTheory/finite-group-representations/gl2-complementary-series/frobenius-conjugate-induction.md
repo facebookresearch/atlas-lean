@@ -16,6 +16,10 @@ $$
 
 - [Character induced from the quadratic torus](torus-induced-character.md)
 
+## Expansion
+
+Missing proof prerequisite: determination of finite-dimensional complex representations of a finite group by their characters (Etingof et al., Corollary 4.2.4, p. 64).
+
 ## Sources
 
 - P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.25.4, p. 142, displayed isomorphism following the character computation; §4.2, Corollary 4.2.4, p. 64 (isomorphism from equality of characters in characteristic zero).
