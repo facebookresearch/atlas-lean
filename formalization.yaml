@@ -18,10 +18,10 @@ project:
     ATLAS is a Lean 4 library of formalized mathematics, with extensions to
     theoretical computer science, physics and applied models. It builds on
     Mathlib, CSLib and Physlib. Much of it was imported or ported from existing
-    formalizations, chiefly the Formal-Math source snapshot recorded under
-    provenance/, and it grows through pull requests in which AI agents write
-    most of the Lean, while contributors direct the work and review some of the
-    changes. MathlibExt extends Mathlib; CSLibExt holds computer-science
+    formalizations, chiefly the Formal-Math source snapshot, and it grows
+    through pull requests in which AI agents write most of the Lean, while
+    contributors direct the work and review some of the changes. MathlibExt
+    extends Mathlib; CSLibExt holds computer-science
     developments; PhyslibExt holds physics built on Physlib; Domains holds proved
     models from biology, economics and finance, operations research, materials
     science, chemistry, transport and urban planning; WantedExt records
@@ -40,8 +40,8 @@ project:
   # counted once per commit after merging aliases, in decreasing order of
   # commits as counted on 23 November 2026 (ties alphabetical); the Git history
   # is authoritative. Imported or adapted work is credited under
-  # related_formalizations, in provenance/ and, where the credit is available,
-  # in the files themselves. AI systems are credited under automation, not here.
+  # related_formalizations and, where the credit is available, in the files
+  # themselves. AI systems are credited under automation, not here.
   authors:
     - "Adam Kiezun"
     - "Vivien Cabannes"
@@ -179,39 +179,32 @@ sources:
       Describes AutoformBot and the first ATLAS release, which v1/ preserves.
 
 related_formalizations:
-  - id: "Formal-Math source snapshot (provenance/formal-math-sync.json)"
+  - id: "Formal-Math source snapshot"
     relationship: "adapts"
     note: >-
       About half of the files of MathlibExt, CSLibExt, WantedExt and their test
       libraries, including the Hasse and Kadison–Singer developments, came from
       Formal-Math, a source snapshot maintained at Meta that includes
-      third-party work. The manifest provenance/formal-math-sync.json records
-      each tracked path's status, upstream hashes where available and the
-      reasons for divergences; provenance/README.md describes the scheme. Code
-      provenance and the available author credits are recorded across that
-      manifest and the files' headers and module documentation.
+      third-party work. The files' headers and module documentation record code
+      provenance and the available author credits.
   - id: "https://github.com/facebookresearch/atlas-lean/tree/b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d/Atlas/StatisticalMechanics"
     relationship: "adapts"
     note: >-
       The Kingman, percolation-sharpness and Ising-sharpness results, with the
       modules they depend on, were ported from this archived development to the
-      root libraries; docs/provenance/statistical-mechanics-migration.md maps
-      the ported source files to their root modules.
+      root libraries.
   - id: "https://github.com/facebookresearch/atlas-lean/tree/257af1d307d1ca9a6b5fe7c96b20d70592305014/Atlas/CPythonListsort"
     relationship: "adapts"
     note: >-
       The CPython listsort development (safety, functional correctness and the
       PowerSort merge-cost bound of the list sort of a pinned CPython commit)
-      was ported from this archived development to CSLibExt;
-      docs/provenance/cpython-listsort-migration.md maps the ported source
-      files to their root modules.
+      was ported from this archived development to CSLibExt.
   - id: "https://github.com/facebookresearch/atlas-lean/tree/58bec24aac8a2424ce558edca81652a2ccb07fd0/Atlas/CDISProbability"
     relationship: "adapts"
     note: >-
       The CDIS probability development (statements of the probability chapters
       of the Mines Paris course CDIS) was ported from this archived development
-      to MathlibExt; docs/provenance/cdis-probability-migration.md maps the
-      ported source files to their root modules.
+      to MathlibExt.
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-
@@ -333,7 +326,7 @@ automation:
 fidelity:
   divergences: >-
     The Lean statements come from imported formalizations, ports and
-    agent-written code (see related_formalizations and provenance/), and not
+    agent-written code (see related_formalizations), and not
     every statement has been checked by a person against its source. Known
     discrepancies with a source may be recorded in docstrings, in blueprint
     pages or in held annotations in blueprint/links; the notes on the main
@@ -366,4 +359,4 @@ alignment:
 acknowledgements: >-
   ATLAS builds on Mathlib, Batteries, CSLib and Physlib. The provenance of
   imported or adapted code, and the author credits available for it, are
-  recorded in provenance/ and in the headers and documentation of the files.
+  recorded in the headers and documentation of the files.
