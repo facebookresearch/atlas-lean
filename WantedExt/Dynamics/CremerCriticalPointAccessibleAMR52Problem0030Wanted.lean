@@ -17,6 +17,7 @@ the complement of its Julia set?
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Dynamics.QuadraticCremerShared
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -40,30 +41,6 @@ a path `γ : [0, 1] → ℂ` with `γ t ∉ J` for `t < 1`.
 -/
 
 open Complex
-
-/-- The multiplier `λ = e^{2πiα}` of the fixed point `0`. -/
-noncomputable def multiplier (α : ℝ) : ℂ :=
-  exp (2 * Real.pi * I * α)
-
-/-- The quadratic polynomial `P_α(z) = z ^ 2 + e^{2πiα} z`, with a fixed point at `0` of
-multiplier `e^{2πiα}`. -/
-noncomputable def quadMap (α : ℝ) (z : ℂ) : ℂ :=
-  z ^ 2 + multiplier α * z
-
-/-- The filled Julia set of `P_α`: the points whose forward orbit is bounded. -/
-def filledJuliaSet (α : ℝ) : Set ℂ :=
-  {z | ∃ R : ℝ, ∀ k : ℕ, ‖(quadMap α)^[k] z‖ ≤ R}
-
-/-- The Julia set of `P_α`: the boundary of its filled Julia set. -/
-noncomputable def juliaSet (α : ℝ) : Set ℂ :=
-  frontier (filledJuliaSet α)
-
-/-- `0` is a Cremer point of `P_α`: `α` is irrational and `P_α` is not linearizable at `0`, that is,
-there is no holomorphic `φ` on a disc around `0` with `φ 0 = 0`, `φ' 0 = 1` and
-`P_α (φ z) = φ (λ z)`. -/
-def IsCremer (α : ℝ) : Prop :=
-  Irrational α ∧ ¬ ∃ (φ : ℂ → ℂ) (r : ℝ), 0 < r ∧ DifferentiableOn ℂ φ (Metric.ball 0 r) ∧
-    φ 0 = 0 ∧ deriv φ 0 = 1 ∧ ∀ z ∈ Metric.ball (0 : ℂ) r, quadMap α (φ z) = φ (multiplier α * z)
 
 /-- The point `z` is accessible from the complement of the Julia set of `P_α`: it is the endpoint
 of a path whose other points avoid the Julia set. -/
