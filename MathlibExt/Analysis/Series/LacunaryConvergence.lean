@@ -79,6 +79,18 @@ theorem exists_doubling_exponents_uniformly_convergent (c : ℕ → ℝ) :
     tendstoUniformlyOn_tsum_nat_eventually summable_geometric_two hmajor⟩
   exact hmajor.mono (fun _ hk => by simpa only [Real.norm_eq_abs, abs_abs] using hk x hx)
 
+/-- **Absolute convergence by a choice of exponents at a fixed radius.** For real coefficients
+$c_k$ and a radius $0<r<1$, there is a strictly increasing sequence of positive integer exponents
+$n_k$ such that $\sum_{k\ge 0}c_k x^{n_k}$ converges absolutely for every $x\in[-r,r]$.
+
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
+Exercise 2.6.14, p. 111 (coefficient indices shifted to start at zero). -/
+theorem exists_strictMono_exponents_summable_abs_on_Icc (c : ℕ → ℝ) {r : ℝ} (hr : r ∈ Ioo 0 1) :
+    ∃ n : ℕ → ℕ, 0 < n 0 ∧ StrictMono n ∧
+      ∀ x ∈ Icc (-r) r, Summable (fun k => |c k * x ^ n k|) := by
+  obtain ⟨n, hpos, hmono, _, h⟩ := exists_doubling_exponents_uniformly_convergent c
+  exact ⟨n, hpos, hmono, (h r ⟨hr.1.le, hr.2⟩).1⟩
+
 /-- **Absolute convergence on the full closed unit interval.** For real coefficients $c_k$ and
 any nonnegative integer exponents $n_k$, the series $\sum_k c_k x^{n_k}$ converges absolutely
 for every $x\in[-1,1]$ if and only if $\sum_k |c_k|$ converges. Indices begin at zero and
