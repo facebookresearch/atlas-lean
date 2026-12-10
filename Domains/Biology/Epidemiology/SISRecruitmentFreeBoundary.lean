@@ -38,8 +38,9 @@ disease-induced death (Peng, Wang, Zhang and Zhou 2023, Section 2). -/
 noncomputable def riskFunction (β γ η : ℝ → ℝ) : ℝ → ℝ :=
   fun x => (γ x + η x) / β x
 
-/-- The highest-risk set `Θ_h = {x ∈ [0, L] : h x = hmin}`, where the risk
-function attains its minimum. -/
+/-- The set `{x ∈ [0, L] : h x = hmin}` of the points of `[0, L]` where the risk function
+`h = (γ + η) / β` takes the value `hmin`; when `hmin` is the minimum of `h` on `[0, L]`, it is
+the highest-risk set `Θ_h`. -/
 def highRiskSet (β γ η : ℝ → ℝ) (L hmin : ℝ) : Set ℝ :=
   {x ∈ Set.Icc (0 : ℝ) L | riskFunction β γ η x = hmin}
 
