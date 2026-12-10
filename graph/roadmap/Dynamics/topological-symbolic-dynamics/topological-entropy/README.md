@@ -9,7 +9,7 @@
 
 The variational principle compares the topological entropy of a continuous self-map of a compact metric space with the entropies of its invariant Borel probability measures. The [Topological pressure](../topological-pressure/README.md) page states it, with both inequalities explained; the zero potential gives entropy.
 
-## What a finite window detects
+## Expansive maps and generators
 
 Let $(X,d)$ be a compact metric space and $f:X\to X$ a continuous map. Write $d^f_n(x,y)=\sup_{0\le i\le n-1}d(f^i(x),f^i(y))$. Let $N_{d^f_n}(\epsilon)$ be the least cardinality of a subset $F$ of $X$ whose open $d^f_n$-balls of radius $\epsilon$ cover $X$, and $N'_{d^f_n}(\epsilon)$ the largest cardinality of a subset whose distinct points are at $d^f_n$-distance at least $\epsilon$.
 
@@ -19,15 +19,7 @@ $$
 h_{\rm top}(f)=\lim_{n\to\infty}\frac1n\log N_{d^f_n}(\epsilon)=\limsup_{n\to\infty}\frac1n\log N'_{d^f_n}(\epsilon).
 $$
 
-Their exercise E.10.50 asks for a proof of the following: if $f$ is a homeomorphism of a compact metric space $X$ and $\mathcal U$ is an open cover of $X$ with $\lim_{n\to\infty}\operatorname{diam}\bigvee_{i=0}^{n}f^{-i}\mathcal U=0$, then $X$ is finite. Coven and Keane call a continuous map $f:X\to X$ *positively expansive* if there is $\epsilon>0$ such that, whenever $x\ne y$, $d(f^k(x),f^k(y))>\epsilon$ for some $k\ge0$, and prove that every compact metric space that supports a continuous, one-to-one, positively expansive map is finite.
-
-## Expansion
-
-Derived here, not stated by the cited sources.
-
-**One window computes the entropy.** Let $\epsilon$ be as in the definition of expansivity and fix $0<c<\epsilon$. For every $\eta>0$, the pairs $(x,y)$ with $d(x,y)\ge\eta$ form a compact set, and each such pair has an allowed time $t$ (in $\mathbb N$, or in $\mathbb Z$ in the invertible case) with $d(f^t(x),f^t(y))>c$, an open condition. Finitely many of these open tests therefore suffice: their times lie in $[0,m]$, or in $[-m,m]$, for some $m$. Take a finite open cover $\mathcal W$ whose members have diameter less than $c$. Two points in one member of the window join $\bigvee_t f^{-t}\mathcal W$, over $t\in[0,m]$ or $t\in[-m,m]$, stay within $c$ at every time of the window, so they are less than $\eta$ apart. As $\eta$ is arbitrary, $\mathcal W$ is a generator, and its window joins refine any prescribed open cover once $\eta$ is below a Lebesgue number of that cover. Sliding the window along an orbit segment of length $n$ costs only $m$ or $2m$ extra observations, so this one cover computes $h_{\rm top}(f)$. This is a topological generator, not a measurable generator modulo a measure.
-
-**Forward time in E.10.50.** Let $f$ and $\mathcal U$ be as there, and choose $c>0$ below a Lebesgue number of $\mathcal U$. If $d(f^t(x),f^t(y))<c$ for every $t\ge0$, then $x$ and $y$ lie in a common member of $\bigvee_{i=0}^{n}f^{-i}\mathcal U$ for every $n$, so $x=y$. Thus every pair of distinct points is more than $c'$ apart at some time $t\ge0$, for any $0<c'<c$: $f$ is positively expansive, and Coven and Keane's theorem applies. Their argument, in this setting: since $f$ is injective, a pair at distance more than $c'$ still separates by more than $c'$ at some time $t\ge1$. Compactness then gives a single $k$ such that $d(f^i(x),f^i(y))\le c'$ for $i=1,\ldots,k$ implies $d(x,y)\le c'$. Applying this backwards, distances at most $c'$ at the last $k$ times of an orbit segment force distances at most $c'$ at every earlier time. Cover $X$ by $M$ sets of diameter less than $c'$ for the metric $d^f_k$, and pull this cover back to the last $k$ times of a segment. In a finite set of points, take a segment long enough for every pair to separate by more than $c'$; each pulled-back member then contains at most one of the points. So every finite subset of $X$ has at most $M$ points, and $X$ is finite. The argument uses that $f$ is one-to-one, and that every separation happens in forward time. It does not apply to a homeomorphism that is expansive only with both time directions: the shift on two-sided sequences over a finite alphabet with at least two letters is such a homeomorphism of an infinite compact metric space.
+Their exercise E.10.50 asks for a proof of the following: if $f$ is a homeomorphism of a compact metric space $X$ and $\mathcal U$ is an open cover of $X$ with $\lim_{n\to\infty}\operatorname{diam}\bigvee_{i=0}^{n}f^{-i}\mathcal U=0$, then $X$ is finite. Coven and Keane call a continuous map $f:X\to X$ *positively expansive* when some $\epsilon>0$ has the following property: for any two distinct points, some iterate $f^k$ with $k\ge0$ maps them more than $\epsilon$ apart. Their theorem: a compact metric space carrying an injective, continuous, positively expansive self-map has only finitely many points.
 
 ## Sources
 
