@@ -138570,7 +138570,7 @@
 "MathlibExt.Quantum.RationalSnapping.stereoSnap_eq_self": "7b8146a7963ea075",
 "MathlibExt.Quantum.RationalSnapping.sum_sq_stereoSnap": "d193b5fb97922fd1",
 "MathlibExt.Quantum.RationalSnapping.toEuclid": "4a941eebaa5aaf3e",
-"MathlibExt.Quantum.RootsFilter.roots_filter": "e79ab404e094c89a",
+"MathlibExt.Quantum.RootsFilter.roots_filter": "b95fa10946c582ae",
 "MathlibExt.Quantum.UnitaryErrorBudget.circuitProd": "8092fe1c97fe6351",
 "MathlibExt.Quantum.UnitaryErrorBudget.norm_circuit_sub_le": "8596f58c0c73139f",
 "MathlibExt.Quantum.UnitaryErrorBudget.norm_inner_circuit_conj_sub_le": "bfff2dcda6049b24",
