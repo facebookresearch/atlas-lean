@@ -6,7 +6,7 @@ The combinatorial proof uses *predictable* flip-flatness at radius $2r$. Fix an 
 
 ## Depends on
 
-- [Monadic stability of a graph class](../monadically-stable-and-monadically-dependent-classes.md)
+- [Stable, dependent, monadically stable and monadically dependent classes](../monadically-stable-and-monadically-dependent-classes.md)
 - [The Flipper game at fixed radius](radius-flipper-game.md)
 
 ## Proof depends on

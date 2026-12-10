@@ -1,10 +1,10 @@
 # Flip-flatness characterizes monadic stability
 
-A class $\mathcal C$ of graphs is monadically stable if and only if it is flip-flat. In particular, to deduce monadic stability from flip-flatness one needs the scattering property at every radius, with a flip bound for that radius uniform over graphs and target set sizes.
+A class $\mathcal C$ of graphs is monadically stable if and only if it is flip-flat. Flip-flatness asks for the scattering property at every radius, with a flip bound for that radius that is uniform over graphs and target set sizes (Definition 7).
 
 ## Depends on
 
-- [Monadic stability of a graph class](../monadically-stable-and-monadically-dependent-classes.md)
+- [Stable, dependent, monadically stable and monadically dependent classes](../monadically-stable-and-monadically-dependent-classes.md)
 - [Flip-flat graph classes](flip-flatness.md)
 
 ## Expansion

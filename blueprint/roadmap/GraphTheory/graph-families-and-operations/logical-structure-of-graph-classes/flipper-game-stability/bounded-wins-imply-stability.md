@@ -7,7 +7,7 @@ A semi-induced half-graph of order $n$ has two disjoint sequences of vertices $a
 ## Depends on
 
 - [The Flipper game at fixed radius](radius-flipper-game.md)
-- [Monadic stability of a graph class](../monadically-stable-and-monadically-dependent-classes.md)
+- [Stable, dependent, monadically stable and monadically dependent classes](../monadically-stable-and-monadically-dependent-classes.md)
 
 ## Proof depends on
 
@@ -15,7 +15,7 @@ A semi-induced half-graph of order $n$ has two disjoint sequences of vertices $a
 
 ## Expansion
 
-Separate the two conclusions of Theorem 5, (6) to (2): stability of the edge relation and monadic dependence for existential formulas with two free variables. Describe how the obstructions yield long Localizer plays. To pass from (2) to full monadic stability, supply the implications through pattern-freeness, separation, the confining game and flip-flatness in Figure 2; excluding half-graphs alone does not make that passage.
+Separate the two conclusions of Theorem 5, (6) to (2): stability of the edge relation and monadic dependence for existential formulas with two free variables. Describe how the obstructions yield long Localizer plays. To pass from (2) to full monadic stability, supply the implications through pattern-freeness, separation, the confining game and flip-flatness in Figure 2.
 
 ## Sources
 
