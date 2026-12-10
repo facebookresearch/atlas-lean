@@ -1,6 +1,6 @@
 # Prime ideal of a commutative ring
 
-Let $R$ be a commutative ring with identity $1$, where the zero ring, in which $1 = 0$, is allowed. An ideal $\mathfrak p$ of $R$ is *prime* if $1 \notin \mathfrak p$ and, for all $x, y \in R$, $xy \in \mathfrak p$ implies $x \in \mathfrak p$ or $y \in \mathfrak p$. Equivalently, the complement $R \setminus \mathfrak p$ is a multiplicative subset of $R$: it contains $1$, and it contains $xy$ whenever it contains $x$ and $y$.
+Let $R$ be a commutative ring with identity $1$, where the zero ring, in which $1 = 0$, is allowed. An ideal $\mathfrak p$ of $R$ is *prime* if $1 \notin \mathfrak p$ and, for all $x, y \in R$, $xy \in \mathfrak p$ implies $x \in \mathfrak p$ or $y \in \mathfrak p$.
 
 ## Remarks
 

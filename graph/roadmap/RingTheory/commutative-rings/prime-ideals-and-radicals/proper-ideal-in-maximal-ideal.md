@@ -4,7 +4,7 @@ Let $R$ be a commutative ring with identity and $\mathfrak a$ an ideal of $R$ wi
 
 ## Remarks
 
-- The Stacks Project, revision 58aa52616ac4dd2abbe09658e4f090f126371076, Lemma 10.17.2, item (2), Tag 00E0, https://stacks.math.columbia.edu/tag/00E0, states the case $\mathfrak a = (0)$: every nonzero ring has a maximal ideal.
+- Source scope: [Stacks, Lemma 10.17.2(2), Tag 00E0](https://stacks.math.columbia.edu/tag/00E0), revision 58aa52616ac4dd2abbe09658e4f090f126371076, treats the case of the zero ideal in a nonzero ring.
 - Mathlib proves the statement for every semiring (for left ideals when the semiring is not commutative): [Ideal.exists_le_maximal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maximal.lean#L79 "Ideal.exists_le_maximal").
 
 ## Sources
