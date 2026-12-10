@@ -120,45 +120,46 @@ section General
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- **Centred quadratic stochastic operator.** For probability measures `G`, `F₁` and `F₂` on a
-finite-dimensional real inner product space `E`, the probability measure
+/-- **Centred quadratic stochastic operator.** For probability measures $G$, $F_1$ and $F_2$ on a
+finite-dimensional real inner product space $E$, the probability measure
 
-  `Q_G(F₁, F₂) = Ḟ₁ ∗ Ḟ₂ ∗ G`,
+$$Q_G(F_1, F_2) = \dot F_1 \ast \dot F_2 \ast G,$$
 
-where `Ḟ` is the image of `F` under `x ↦ x / 2` and `∗` is the convolution of measures.
+where $\dot F$ is the image of $F$ under $x \mapsto x / 2$ and $\ast$ is the
+convolution of measures.
 
 Source: introduced here, for the centred quadratic stochastic operator of K. Bartoszek, J. Domsta
 and M. Pułka, *Weak stability of centred quadratic stochastic operators*, Bull. Malays. Math. Sci.
 Soc. 42 (2019), 1813–1830, read in the preprint *Centred quadratic stochastic operators*,
-arXiv:1511.07506v1, Definition 3.1 (p. 6), where `Ḟ(A) = F(2 A)` and the operator is defined on all
-finite signed measures on `ℝ^d`. -/
+arXiv:1511.07506v1, Definition 3.1 (p. 6), where $\dot F(A) = F(2A)$ and the operator is defined on
+all finite signed measures on $\mathbb{R}^d$. -/
 noncomputable def centredQSO (G F₁ F₂ : ProbabilityMeasure E) : ProbabilityMeasure E :=
   ⟨(F₁ : Measure E).map ((2 : ℝ)⁻¹ • ·) ∗ (F₂ : Measure E).map ((2 : ℝ)⁻¹ • ·) ∗ (G : Measure E),
     inferInstance⟩
 
-/-- **Iterates of a centred quadratic stochastic operator.** For probability measures `G` and
-`F` on a finite-dimensional real inner product space, the iterates `H^n = Q_G^n(F)` of the map
-`F ↦ Q_G(F, F)`: `H^0 = F` and `H^{n+1} = Q_G(H^n, H^n)`.
+/-- **Iterates of a centred quadratic stochastic operator.** For probability measures $G$ and
+$F$ on a finite-dimensional real inner product space, the iterates $H^n = Q_G^n(F)$ of the map
+$F \mapsto Q_G(F, F)$: $H^0 = F$ and $H^{n+1} = Q_G(H^n, H^n)$.
 
 Source: introduced here, for the iterates of K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays.
 Math. Sci. Soc. 42 (2019), 1813–1830, read in the preprint arXiv:1511.07506v1, Equations (2) and (3)
-(p. 7), which are stated there on finite signed measures on `ℝ^d`. -/
+(p. 7), which are stated there on finite signed measures on $\mathbb{R}^d$. -/
 noncomputable def centredQSOIter (G F : ProbabilityMeasure E) : ℕ → ProbabilityMeasure E
   | 0 => F
   | n + 1 => centredQSO G (centredQSOIter G F n) (centredQSOIter G F n)
 
 /-- **Characteristic function of a centred quadratic stochastic operator.** For probability
-measures `G`, `F₁` and `F₂` on a finite-dimensional real inner product space and every `s`,
+measures $G$, $F_1$ and $F_2$ on a finite-dimensional real inner product space and every $s$,
 
-  `φ_{Q_G(F₁, F₂)}(s) = φ_{F₁}(s / 2) φ_{F₂}(s / 2) φ_G(s)`,
+$$\varphi_{Q_G(F_1, F_2)}(s) = \varphi_{F_1}(s / 2) \, \varphi_{F_2}(s / 2) \, \varphi_G(s),$$
 
-where `φ_μ` is the characteristic function of `μ`.
+where $\varphi_\mu$ is the characteristic function of $\mu$.
 
 Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
-read in the preprint arXiv:1511.07506v1, the computation of the characteristic function of `Q_G(F,
-F)` on p. 7, which is stated there on `ℝ^d` with `F₁ = F₂`; the proof follows the source's, by the
-characteristic functions of a convolution and of an image under `x ↦ x / 2`, and the case `F₁ ≠ F₂`
-is derived here. -/
+read in the preprint arXiv:1511.07506v1, the computation of the characteristic function of
+$Q_G(F, F)$ on p. 7, which is stated there on $\mathbb{R}^d$ with $F_1 = F_2$; the proof
+follows the source's, by the characteristic functions of a convolution and of an image under
+$x \mapsto x / 2$, and the case $F_1 \neq F_2$ is derived here. -/
 theorem charFun_centredQSO (G F₁ F₂ : ProbabilityMeasure E) (s : E) :
     charFun (centredQSO G F₁ F₂ : Measure E) s =
       charFun (F₁ : Measure E) ((2 : ℝ)⁻¹ • s) * charFun (F₂ : Measure E) ((2 : ℝ)⁻¹ • s) *
@@ -167,17 +168,17 @@ theorem charFun_centredQSO (G F₁ F₂ : ProbabilityMeasure E) (s : E) :
     (G : Measure E)) s = _
   rw [charFun_conv, charFun_conv, charFun_map_smul, charFun_map_smul, mul_assoc]
 
-/-- **Characteristic function of the iterates.** For probability measures `G` and `F` on a
-finite-dimensional real inner product space, every `n` and every `s`, the iterate `H^n = Q_G^n(F)`
-satisfies
+/-- **Characteristic function of the iterates.** For probability measures $G$ and $F$ on a
+finite-dimensional real inner product space, every $n$ and every $s$, the iterate
+$H^n = Q_G^n(F)$ satisfies
 
-  `φ_{H^n}(s) = φ_F(s / 2^n) ^ 2^n ∏_{j < n} φ_G(s / 2^j) ^ 2^j`,
+$$\varphi_{H^n}(s) = \varphi_F(s / 2^n)^{2^n} \prod_{j < n} \varphi_G(s / 2^j)^{2^j},$$
 
-where `φ_μ` is the characteristic function of `μ`.
+where $\varphi_\mu$ is the characteristic function of $\mu$.
 
 Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
-read in the preprint arXiv:1511.07506v1, Equation (4) (pp. 7–8), which is stated there on `ℝ^d`; the
-proof follows the source's induction on `n` from the one-step formula. -/
+read in the preprint arXiv:1511.07506v1, Equation (4) (pp. 7–8), which is stated there on
+$\mathbb{R}^d$; the proof follows the source's induction on $n$ from the one-step formula. -/
 theorem charFun_centredQSOIter (G F : ProbabilityMeasure E) (n : ℕ) (s : E) :
     charFun (centredQSOIter G F n : Measure E) s =
       charFun (F : Measure E) (((2 : ℝ) ^ n)⁻¹ • s) ^ 2 ^ n *
@@ -276,20 +277,24 @@ private theorem tendsto_charFun_pow_two_pow {F : ProbabilityMeasure E}
   push_cast
   rfl
 
-/-- **Weak limit of the iterates of a centred quadratic stochastic operator.** Let `F` and `G` be
-probability measures on a finite-dimensional real inner product space `E`, where `F` has a
-finite mean `m = ∫ x dF` and `G` has a finite second moment and mean `0`. Then the iterates
-`H^n = Q_G^n(F)` converge weakly to a probability measure `H` with
+/-- **Weak limit of the iterates of a centred quadratic stochastic operator.** Let $F$ and $G$ be
+probability measures on a finite-dimensional real inner product space $E$, where $F$ has a
+finite mean $m = \int x \, dF(x)$ and $G$ has a finite second moment and mean $0$. Then the
+iterates $H^n = Q_G^n(F)$ converge weakly to a probability measure $H$ with
 
-  `φ_H(s) = lim_{n → ∞} exp (i ⟪m, s⟫) ∏_{j < n} φ_G(s / 2^j) ^ 2^j`
+$$
+\varphi_H(s) = \lim_{n \to \infty} e^{i \langle m, s \rangle}
+\prod_{j < n} \varphi_G(s / 2^j)^{2^j}
+$$
 
-for every `s`, where `φ_μ` is the characteristic function of `μ`.
+for every $s$, where $\varphi_\mu$ is the characteristic function of $\mu$.
 
 Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
-read in the preprint arXiv:1511.07506v1, Theorem 4.1 (pp. 8–9), which is stated there on `ℝ^d`; the
-proof is derived here, by the first-order expansion of `φ_F` at `0`, the bound `|φ_G(t) - 1| ≤ ‖t‖ ^
-2 ∫ ‖x‖ ^ 2 dG` and Lévy's continuity theorem, in place of the source's strong law of large numbers
-and almost sure convergence of a series of independent vectors. -/
+read in the preprint arXiv:1511.07506v1, Theorem 4.1 (pp. 8–9), which is stated there on
+$\mathbb{R}^d$; the proof is derived here, by the first-order expansion of $\varphi_F$ at $0$, the
+bound $|\varphi_G(t) - 1| \le \|t\|^2 \int \|x\|^2 \, dG(x)$ and Lévy's continuity theorem, in
+place of the source's strong law of large numbers and almost sure convergence of a series of
+independent vectors. -/
 theorem exists_tendsto_centredQSOIter (F G : ProbabilityMeasure E)
     (hF : Integrable id (F : Measure E)) (hG : MemLp id 2 (G : Measure E))
     (hG0 : ∫ x, x ∂(G : Measure E) = 0) :
@@ -367,18 +372,19 @@ theorem exists_tendsto_centredQSOIter (F G : ProbabilityMeasure E)
   rw [hH]
   exact tendsto_const_nhds.mul (hL s)
 
-/-- **Fixed-point equation of a weak limit.** Let `F`, `G` and `H` be probability measures on a
-finite-dimensional real inner product space such that the iterates `H^n = Q_G^n(F)` converge
-weakly to `H`. Then for every `s`,
+/-- **Fixed-point equation of a weak limit.** Let $F$, $G$ and $H$ be probability measures on a
+finite-dimensional real inner product space such that the iterates $H^n = Q_G^n(F)$ converge
+weakly to $H$. Then for every $s$,
 
-  `φ_H(s) = φ_H(s / 2) ^ 2 φ_G(s)`,
+$$\varphi_H(s) = \varphi_H(s / 2)^2 \, \varphi_G(s),$$
 
-where `φ_μ` is the characteristic function of `μ`.
+where $\varphi_\mu$ is the characteristic function of $\mu$.
 
 Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
 read in the preprint arXiv:1511.07506v1, Theorem 4.5 (i) and Equation (8) (p. 12), which are stated
-there on `ℝ`; the proof follows the source's, passing to the limit in `φ_{H^{n+1}}(s) = φ_{H^n}(s /
-2) ^ 2 φ_G(s)`, and the statement in every finite dimension is derived here. -/
+there on $\mathbb{R}$; the proof follows the source's, passing to the limit in
+$\varphi_{H^{n+1}}(s) = \varphi_{H^n}(s / 2)^2 \, \varphi_G(s)$, and the statement in every finite
+dimension is derived here. -/
 theorem charFun_eq_of_tendsto_centredQSOIter {F G H : ProbabilityMeasure E}
     (h : Tendsto (centredQSOIter G F) atTop (𝓝 H)) (s : E) :
     charFun (H : Measure E) s =
@@ -392,19 +398,19 @@ theorem charFun_eq_of_tendsto_centredQSOIter {F G H : ProbabilityMeasure E}
   exact tendsto_nhds_unique h1 h2
 
 /-- **Weak limits of the iterates solve the fixed-point equation, and only they do.** A
-probability measure `H` on a finite-dimensional real inner product space is the weak limit of the
-iterates `Q_G^n(F)` for some probability measures `F` and `G` if and only if there is a
-probability measure `G` with
+probability measure $H$ on a finite-dimensional real inner product space is the weak limit of the
+iterates $Q_G^n(F)$ for some probability measures $F$ and $G$ if and only if there is a
+probability measure $G$ with
 
-  `φ_H(s) = φ_H(s / 2) ^ 2 φ_G(s)` for every `s`,
+$$\varphi_H(s) = \varphi_H(s / 2)^2 \, \varphi_G(s) \quad \text{for every } s,$$
 
-where `φ_μ` is the characteristic function of `μ`.
+where $\varphi_\mu$ is the characteristic function of $\mu$.
 
 Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
-read in the preprint arXiv:1511.07506v1, Theorem 4.5 (ii) (p. 12), which is stated there on `ℝ`; the
-proof follows the source's: a weak limit satisfies the equation by part (i), and a solution `H` is a
-fixed point of `Q_G`, so the iterates starting from `H` are constant. The statement in every finite
-dimension is derived here. -/
+read in the preprint arXiv:1511.07506v1, Theorem 4.5 (ii) (p. 12), which is stated there on
+$\mathbb{R}$; the proof follows the source's: a weak limit satisfies the equation by part (i),
+and a solution $H$ is a fixed point of $Q_G$, so the iterates starting from $H$ are constant. The
+statement in every finite dimension is derived here. -/
 theorem exists_tendsto_centredQSOIter_iff (H : ProbabilityMeasure E) :
     (∃ F G : ProbabilityMeasure E, Tendsto (centredQSOIter G F) atTop (𝓝 H)) ↔
       ∃ G : ProbabilityMeasure E, ∀ s : E, charFun (H : Measure E) s =
@@ -421,18 +427,19 @@ theorem exists_tendsto_centredQSOIter_iff (H : ProbabilityMeasure E) :
   exact ⟨H, G, by rw [hiter]; exact tendsto_const_nhds⟩
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
-/-- **Convergence of the infinite product under a power bound at the origin.** Let `G` be a
-probability measure on a real inner product space, and let `A`, `p > 1` and `t₀ > 0` be reals with
-`|1 - φ_G(t)| ≤ A ‖t‖ ^ p` for every `t ≠ 0` with `‖t‖ ≤ t₀`, where `φ_G` is the characteristic
-function of `G`. Then for every `s` the partial products `∏_{j < n} φ_G(s / 2^j) ^ 2^j` converge as
-`n → ∞`.
+/-- **Convergence of the infinite product under a power bound at the origin.** Let $G$ be a
+probability measure on a real inner product space, and let $A$, $p > 1$ and $t_0 > 0$ be reals
+with $|1 - \varphi_G(t)| \le A \|t\|^p$ for every $t \neq 0$ with $\|t\| \le t_0$, where
+$\varphi_G$ is the characteristic function of $G$. Then for every $s$ the partial products
+$\prod_{j < n} \varphi_G(s / 2^j)^{2^j}$ converge as $n \to \infty$.
 
 Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
 read in the preprint arXiv:1511.07506v1, Theorem 4.3 (iii) and Remark 4.4 (pp. 11–12), which give
-this convergence on `ℝ`, with `A > 0`, from the bound `|ln φ_G(s)| ≤ A |s| ^ p` for `|s| ≤ s₀`, and
-by Remark 4.4 from the same bound on `φ_G - 1`; the proof follows the source's, the factors
-`φ_G(s / 2^j) ^ 2^j` differing from `1` by amounts summable in `j`, and the statement on every real
-inner product space and for every real `A` is derived here. -/
+this convergence on $\mathbb{R}$, with $A > 0$ and $p \le 2$, from the bound
+$|\ln \varphi_G(s)| \le A |s|^p$ for $|s| \le s_0$, and by Remark 4.4 from the same bound on
+$\varphi_G - 1$; the proof follows the source's, the factors $\varphi_G(s / 2^j)^{2^j}$ differing
+from $1$ by amounts summable in $j$, and the statement for every $p > 1$, on every real inner
+product space and for every real $A$ is derived here. -/
 theorem exists_tendsto_prod_charFun_of_norm_le {G : ProbabilityMeasure E} {A p t₀ : ℝ}
     (hp : 1 < p) (ht₀ : 0 < t₀)
     (hbound : ∀ t : E, t ≠ 0 → ‖t‖ ≤ t₀ → ‖1 - charFun (G : Measure E) t‖ ≤ A * ‖t‖ ^ p)
@@ -638,20 +645,21 @@ private theorem norm_one_sub_charFun_le_of_tail_le {G : ProbabilityMeasure ℝ}
         field_simp
         ring
 
-/-- **Characteristic functions of symmetric heavy-tailed laws.** Let `G` be a symmetric
-probability measure on `ℝ`, so that `G (-∞, -x] = G [x, ∞)`, with `G [x, ∞) ≤ C x ^ (-(1 + ε))`
-for every `x > 0`, for some real `C` and some `ε ∈ (0, 1)`. Then there is `C' > 0` with
+/-- **Characteristic functions of symmetric heavy-tailed laws.** Let $G$ be a symmetric
+probability measure on $\mathbb{R}$, so that $G(-\infty, -x] = G[x, \infty)$, with
+$G[x, \infty) \le C x^{-(1 + \varepsilon)}$ for every $x > 0$, for some real $C$ and some
+$\varepsilon \in (0, 1)$. Then there is $C' > 0$ with
 
-  `|1 - φ_G(s)| < C' |s| ^ (1 + ε)` for every `s ≠ 0`,
+$$|1 - \varphi_G(s)| < C' |s|^{1 + \varepsilon} \quad \text{for every } s \neq 0,$$
 
-where `φ_G` is the characteristic function of `G`.
+where $\varphi_G$ is the characteristic function of $G$.
 
 Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
-read in the preprint arXiv:1511.07506v1, Proposition 5.1 (pp. 13–14), which assumes `C > 0` and
-states the strict bound for every real `s`; the restriction to `s ≠ 0`, since both sides vanish at
-`s = 0`, and the extension to every real `C` are derived here. The proof follows the source's split
-of `∫ (1 - cos (s x)) dG` at a multiple of `1 / |s|`, and the bound on the inner part is derived
-here, by the layer-cake formula in place of the source's integration by parts. -/
+read in the preprint arXiv:1511.07506v1, Proposition 5.1 (pp. 13–14), which assumes $C > 0$ and
+states the strict bound for every real $s$; the restriction to $s \neq 0$, since both sides vanish
+at $s = 0$, and the extension to every real $C$ are derived here. The proof follows the source's
+split of $\int (1 - \cos(s x)) \, dG(x)$ at a multiple of $1 / |s|$, and the bound on the inner
+part is derived here, by the layer-cake formula in place of the source's integration by parts. -/
 theorem exists_norm_one_sub_charFun_lt_of_tail_le {G : ProbabilityMeasure ℝ}
     (hsymm : (G : Measure ℝ).map Neg.neg = G) {C ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1)
     (htail : ∀ x : ℝ, 0 < x → (G : Measure ℝ).real (Set.Ici x) ≤ C * x ^ (-(1 + ε))) :
@@ -670,17 +678,17 @@ theorem exists_norm_one_sub_charFun_lt_of_tail_le {G : ProbabilityMeasure ℝ}
         norm_one_sub_charFun_le_of_tail_le hsymm hε₀ hε₁ htail₀ s
     _ < (C₀ * (2 / (1 - ε) + 4) + 1) * |s| ^ (1 + ε) := by nlinarith
 
-/-- **Convergence of the infinite product under symmetric heavy tails.** Let `G` be a symmetric
-probability measure on `ℝ` with `G [x, ∞) ≤ C x ^ (-(1 + ε))` for every `x > 0`, for some real
-`C` and some `ε ∈ (0, 1)`. Then for every `s` the partial products
-`∏_{j < n} φ_G(s / 2^j) ^ 2^j` converge as `n → ∞`, where `φ_G` is the characteristic function of
-`G`.
+/-- **Convergence of the infinite product under symmetric heavy tails.** Let $G$ be a symmetric
+probability measure on $\mathbb{R}$ with $G[x, \infty) \le C x^{-(1 + \varepsilon)}$ for every
+$x > 0$, for some real $C$ and some $\varepsilon \in (0, 1)$. Then for every $s$ the partial
+products $\prod_{j < n} \varphi_G(s / 2^j)^{2^j}$ converge as $n \to \infty$, where $\varphi_G$ is
+the characteristic function of $G$.
 
 Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019),
 1813–1830, read in the preprint arXiv:1511.07506v1, which derives the convergence of this product
-from the bound of Proposition 5.1 (pp. 13–14), with `C > 0`, through Theorem 4.3 (iii) and
+from the bound of Proposition 5.1 (pp. 13–14), with $C > 0$, through Theorem 4.3 (iii) and
 Remark 4.4 (pp. 11–12); the proof follows the source's, through the bound of Proposition 5.1 with
-the exponent `p = 1 + ε`, and the statement for every real `C` is derived here. -/
+the exponent $p = 1 + \varepsilon$, and the statement for every real $C$ is derived here. -/
 theorem exists_tendsto_prod_charFun_of_tail_le {G : ProbabilityMeasure ℝ}
     (hsymm : (G : Measure ℝ).map Neg.neg = G) {C ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1)
     (htail : ∀ x : ℝ, 0 < x → (G : Measure ℝ).real (Set.Ici x) ≤ C * x ^ (-(1 + ε)))
