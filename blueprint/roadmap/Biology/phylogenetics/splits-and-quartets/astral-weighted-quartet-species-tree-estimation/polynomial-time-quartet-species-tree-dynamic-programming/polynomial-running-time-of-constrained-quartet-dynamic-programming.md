@@ -24,7 +24,8 @@ for binary and multifurcating gene trees alike.
 
 ## Depends on
 
-- [Linear-time scoring of a tripartition against a polytomy](linear-time-scoring-of-a-tripartition-against-a-polytomy.md)
+- [Quartet-intersection score in linear time](quartet-intersection-score-in-linear-time.md)
+- [Tripartition weight in O(nk) time](tripartition-weight-in-o-nk-time.md)
 - [Total quartet support of a tree](../../quartet-support-and-determination-of-trees-by-qu/quartet-score.md)
 
 ## Expansion

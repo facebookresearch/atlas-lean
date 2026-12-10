@@ -6,14 +6,15 @@
 
 1. (Loss only.) If genes evolve with losses but no duplications, every bipartition induced by a gene-family tree is compatible with $T^*$.
 2. (Duplication only.) If genes evolve with duplications but no losses, then $C(M) \subseteq C(T^*)$ for every gene-family tree $M$: an internal edge is collapsed in forming $M_X$ exactly when it lies below a duplication node of the rooted gene tree, and every edge with no duplication above it reproduces a species-tree bipartition.
-3. (Optimality.) If no adversarial GDL occurs in the input profile $\mathcal{P}$, then $T^*$ is an optimal solution of the [RFS-multree problem](reduction-of-the-rf-supertree-problem-for-multi-labeled-trees.md) for $\mathcal{P}$.
+3. (Optimality.) If no adversarial GDL occurs in the input profile $\mathcal{P}$, then $T^*$ is an optimal solution of the [RFS-multree problem](reduction-of-rfs-multree-to-rf-supertrees.md) for $\mathcal{P}$.
 4. (Consistency.) FastMulRFS, which solves the RF supertree problem for $\mathcal{P}_X$ exactly within the space of trees whose bipartitions lie in a set $\Sigma$ of bipartitions drawn from the input trees, is statistically consistent under any generic GDL model in which adversarial GDL has probability zero: as the number of gene families grows, it returns $T^*$ with probability tending to $1$.
 
 The source conjectures (Conjecture 7) that consistency persists when adversarial GDL has sufficiently small positive probability.
 
 ## Depends on
 
-- [Reduction of the Robinson–Foulds supertree problem for multi-labeled trees](reduction-of-the-rf-supertree-problem-for-multi-labeled-trees.md)
+- [Reduction of RFS-multree to RF supertrees](reduction-of-rfs-multree-to-rf-supertrees.md)
+- [Reduced multree profile in O(mnk) time](reduced-multree-profile-in-o-mnk-time.md)
 
 ## Expansion
 

@@ -24,7 +24,10 @@ and Hendy's path-set identity for the symmetric model gives $\mu_A = -\tfrac12 \
 
 ## Depends on
 
-- [Even-subset determination of segregating sites and phylogenetic diversity](even-subset-determination-of-segregating-sites-and-phylogenetic-diversity.md)
+- [Even subsets determine segregation probabilities](even-subsets-determine-segregation-probabilities.md)
+- [Even subsets determine phylogenetic diversity](even-subsets-determine-phylogenetic-diversity.md)
+- [Pattern probabilities from segregating sites](pattern-probabilities-from-segregating-sites.md)
+- [Split weights from phylogenetic diversity](split-weights-from-phylogenetic-diversity.md)
 
 ## Expansion
 
