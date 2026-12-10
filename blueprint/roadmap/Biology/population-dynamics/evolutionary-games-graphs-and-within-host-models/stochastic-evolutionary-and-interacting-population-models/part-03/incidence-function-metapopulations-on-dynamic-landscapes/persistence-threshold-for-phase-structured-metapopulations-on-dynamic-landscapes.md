@@ -1,6 +1,6 @@
 # Persistence threshold for phase-structured metapopulations on dynamic landscapes
 
-Consider the [large-metapopulation limit of the incidence function model with Markovian landscape dynamics](large-metapopulation-limit-with-markovian-landscape-dynamics.md), with occupancy recursion $q_t(\theta,z)$, so $\Theta$ is finite. Assume in addition **phase structure** (extinction and colonization phases alternate, observations after extinction), i.e. the colonization function factorizes as $f(x;\theta)=s(\theta)\bar f(x;\theta)$ with $\bar f(\cdot;\theta):[0,\infty)\to[0,1]$. Let $\Theta_1=\{\theta\in\Theta : f(x;\theta)=0\text{ for all }x\ge0\}$ be the states in which a patch cannot be colonized, and assume that $\bar f(\cdot;\theta)$ is **strictly concave** for each $\theta\notin\Theta_1$ (no Allee-like effect; assumption (H) of the source's Appendix C, whose Section 4 says only "concave"), that $s(\theta)<1$ for every $\theta$, and that there are $i\in\Theta\setminus\Theta_1$ and $j\in\Theta$ with $a(j)>0$ and $P_{ij}>0$. Let $(\theta_t)_{t\ge0}$ be the stationary landscape chain and define the species-specific factor and the dispersal operator
+Consider the [large-metapopulation limit of the incidence function model with Markovian landscape dynamics](propagation-of-chaos-for-dynamic-landscape-ifm.md), with occupancy recursion $q_t(\theta,z)$, so $\Theta$ is finite. Assume in addition **phase structure** (extinction and colonization phases alternate, observations after extinction), i.e. the colonization function factorizes as $f(x;\theta)=s(\theta)\bar f(x;\theta)$ with $\bar f(\cdot;\theta):[0,\infty)\to[0,1]$. Let $\Theta_1=\{\theta\in\Theta : f(x;\theta)=0\text{ for all }x\ge0\}$ be the states in which a patch cannot be colonized, and assume that $\bar f(\cdot;\theta)$ is **strictly concave** for each $\theta\notin\Theta_1$ (no Allee-like effect; assumption (H) of the source's Appendix C, whose Section 4 says only "concave"), that $s(\theta)<1$ for every $\theta$, and that there are $i\in\Theta\setminus\Theta_1$ and $j\in\Theta$ with $a(j)>0$ and $P_{ij}>0$. Let $(\theta_t)_{t\ge0}$ be the stationary landscape chain and define the species-specific factor and the dispersal operator
 
 $$r_S=\sum_{m=1}^{\infty}\mathbb E\Bigl\{\bar f'(0;\theta_0)\Bigl[\prod_{k=0}^{m-1}s(\theta_k)\Bigr]a(\theta_m)\Bigr\},\qquad \mathcal M\phi(z)=\int_\Omega D(z,\tilde z)\,\phi(\tilde z)\,\zeta(\tilde z)\,d\tilde z,$$
 
@@ -18,7 +18,9 @@ With $\bar f$ independent of $\theta$ and constant weight $\bar a$, $r_S=\bar a\
 
 ## Depends on
 
-- [Large-metapopulation limit of the incidence function model with Markovian landscape dynamics](large-metapopulation-limit-with-markovian-landscape-dynamics.md)
+- [Propagation of chaos for dynamic-landscape IFM](propagation-of-chaos-for-dynamic-landscape-ifm.md)
+- [Occupancy probability of the IFM limit chain](occupancy-probability-of-the-ifm-limit-chain.md)
+- [Law of large numbers for dynamic-landscape IFM](law-of-large-numbers-for-dynamic-landscape-ifm.md)
 
 ## Expansion
 
