@@ -23,7 +23,7 @@ namespace Cslib.MachineLearning.Bandit
 The two variances are fixed to one in the Gaussian experiment; equal means are excluded.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models*, JMLR 17(1) (2016), Theorem 6 and equations (8)–(9), p. 11,
+Multi-Armed Bandit Models*, JMLR 17 (2016), 1–42, Theorem 6 and equations (8)–(9), p. 11,
 [publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf). -/
 abbrev GaussianMeanPair := {m : ℝ × ℝ // m.1 ≠ m.2}
 
@@ -55,7 +55,7 @@ than the second, both rewards have variance one, and the mean gap is $\Delta$. T
 characteristic time for the class of pairs with distinct real means is $8/\Delta^2$.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models*, JMLR 17(1) (2016), Theorem 6 and equations (8)–(9), p. 11,
+Multi-Armed Bandit Models*, JMLR 17 (2016), 1–42, Theorem 6 and equations (8)–(9), p. 11,
 [publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf). The paper gives the
 value for an infimum of armwise maxima, not a supremum over allocations.
 
