@@ -137,7 +137,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2019
 
-- [A Likelihood-Free Estimator of Population Structure Bridging Admixture Models and Principal Components Analysis](<https://doi.org/10.1534/genetics.119.302159>). *Genetics*. Cited on the roadmap: [Optimal projection estimator of individual allele frequencies](../admixture-model-and-the-frappe-em-algorithm/latent-subspace-estimation-of-admixture/optimal-projection-estimator-of-individual-allele-frequencies.md).
+- [A Likelihood-Free Estimator of Population Structure Bridging Admixture Models and Principal Components Analysis](<https://doi.org/10.1534/genetics.119.302159>). *Genetics*. Cited on the roadmap: [Optimal projection estimator of individual allele frequencies](../admixture-model-and-the-frappe-em-algorithm/latent-subspace-estimation-of-admixture/unbiased-projection-estimators-of-f.md).
 - [A parsimony estimator of the number of populations from a STRUCTURE‐like analysis](<https://doi.org/10.1111/1755-0998.13000>). *Molecular Ecology Resources*.
 - [Fine-Scale Inference of Ancestry Segments Without Prior Knowledge of Admixing Groups](<https://doi.org/10.1534/genetics.119.302139>). *Genetics*.
 - [A statistical model for reference-free inference of archaic local ancestry](<https://doi.org/10.1371/journal.pgen.1008175>). *PLoS Genetics*.
