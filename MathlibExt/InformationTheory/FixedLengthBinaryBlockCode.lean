@@ -23,9 +23,11 @@ open scoped NNReal ENNReal
 /-- **Fixed-length binary block code.** For a nonempty finite alphabet $X$, a positive block
 length $n$ and a bit budget $m\ge 0$, a code consists of a deterministic encoder
 $e:X^n\to\{0,1\}^m$ and decoder $d:\{0,1\}^m\to X^n$. No injectivity is required. At $m=0$
-the only binary word is the empty word. This is the binary block specialization of Polyanskiy
-and Wu, *Information Theory: From Coding to Learning*, Definition 11.1 and Remark 11.1, with
-undetected errors allowed and no erasure symbol. -/
+the only binary word is the empty word.
+
+Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, Definition 11.1 and
+Remark 11.1 (binary block specialization, with undetected errors allowed and no erasure
+symbol). -/
 structure FixedLengthBinaryBlockCode (X : Type*) [Finite X] [Nonempty X] (n : ℕ+) (m : ℕ) where
   encode : (Fin n → X) → (Fin m → Bool)
   decode : (Fin m → Bool) → (Fin n → X)
@@ -34,15 +36,18 @@ namespace FixedLengthBinaryBlockCode
 
 /-- **Block error probability.** For a fixed-length binary code with encoder $e$ and decoder $d$
 on blocks of positive length over a nonempty finite alphabet, and a block $X^n$ with law $P$,
-the error is $P\{x:d(e(x))\ne x\}$. See Polyanskiy and Wu, *Information Theory: From Coding
-to Learning*, Remark 11.1. -/
+the error is $P\{x:d(e(x))\ne x\}$.
+
+Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, Remark 11.1. -/
 noncomputable def errorProbability {X : Type*} [Finite X] [Nonempty X] {n : ℕ+} {m : ℕ}
     (C : FixedLengthBinaryBlockCode X n m) (P : PMF (Fin n → X)) : ℝ≥0∞ :=
   P.toOuterMeasure {x | C.decode (C.encode x) ≠ x}
 
 /-- **Rounded fixed-length bit budget.** For block length $n\ge 1$ and target rate $R\ge 0$
-bits per symbol, use $\lceil nR\rceil$ bits per block (ceiling convention for the fixed output
-length of Polyanskiy and Wu, *Information Theory: From Coding to Learning*, Definition 11.1). -/
+bits per symbol, use $\lceil nR\rceil$ bits per block.
+
+Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, Definition 11.1 (the
+fixed output length); the source does not state the rounding of $nR$. -/
 noncomputable def bitBudget (n : ℕ+) (R : ℝ≥0) : ℕ := ⌈(n : ℕ) * R⌉₊
 
 end FixedLengthBinaryBlockCode
