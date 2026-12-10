@@ -79,25 +79,10 @@ def outputs (i : I) (Y : Set (Ω × ℝ)) : Set (Ω × ℝ) := {y ∈ Y | N.sell
 
 variable [DecidableEq Ω]
 
-/-- **Full substitutability in trading networks.** Fix an agent `i` of a trading network, with
-inputs `Ω_{→i}`, the trades it buys, and outputs `Ω_{i→}`, those it sells. Its preferences are
-choice-language fully substitutable if, whenever `Cᵢ(Y) = {Y*}` and `Cᵢ(Z) = {Z*}`:
-* if `Y_{i→} = Z_{i→}` and `Y_{→i} ⊆ Z_{→i}`, then `Y_{→i} \ Y* ⊆ Z_{→i} \ Z*` and
-  `Y*_{i→} ⊆ Z*_{i→}`;
-* symmetrically with inputs and outputs exchanged.
-
-Beside it, in the same terms, and whenever `Dᵢ(p) = {Ψ}` and `Dᵢ(p') = {Ψ'}`:
-* the preferences are demand-language fully substitutable if, when `p` and `p'` agree on `Ω_{i→}`
-  and `p ≥ p'` on `Ω_{→i}`, every input of `Ψ'` whose price is the same at `p` and `p'` is in `Ψ`,
-  and `Ψ_{i→} ⊆ Ψ'_{i→}`; and if, when they agree on `Ω_{→i}` and `p ≤ p'` on `Ω_{i→}`, every
-  output of `Ψ'` whose price is the same at `p` and `p'` is in `Ψ`, and `Ψ_{→i} ⊆ Ψ'_{→i}`
-  (`IsDemandFullySubstitutable`);
-* they are indicator-language fully substitutable if, when `p ≤ p'`, `e_ω(Ψ) ≤ e_ω(Ψ')` for every
-  trade `ω` of `i` with `p_ω = p'_ω`, where `e(Ψ)` is `1` on `Ψ_{→i}`, `-1` on `Ψ_{i→}` and `0`
-  elsewhere (`indicator`, `IsIndicatorFullySubstitutable`);
-* the indirect utility `Vᵢ(p) = max_{Ψ ⊆ Ωᵢ} Uᵢ([Ψ; p])` (`indirectUtility`) is submodular if
-  `Vᵢ(p ⊓ p') + Vᵢ(p ⊔ p') ≤ Vᵢ(p) + Vᵢ(p')` for all `p` and `p'`
-  (`IsSubmodularIndirectUtility`).
+/-- **Choice-language full substitutability.** Fix an agent. Compare menus with a unique optimal
+choice from each. If the available inputs expand while the available outputs stay fixed, every
+previously rejected input is still rejected and every previously chosen output is still chosen.
+The same conditions hold with inputs and outputs exchanged.
 
 Source: J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and A. Westkamp, *Full
 substitutability*, Theoretical Economics 14 (2019), 1535–1590, Sections 3.1–3.3, Definitions 1–3,
@@ -115,9 +100,9 @@ def IsChoiceFullySubstitutable (i : I) : Prop :=
 
 variable [Fintype Ω]
 
--- Demand-language full substitutability: when `i`'s demand is single-valued, lowering some input
--- prices keeps every input whose price did not fall and all outputs, and raising some output
--- prices keeps every output whose price did not rise and all inputs.
+-- Assume unique demands at both price vectors and hold prices on the opposite side fixed.
+-- When input prices weakly fall, each unchanged-price input in the later demand was in the earlier
+-- demand, and every earlier output remains. When output prices weakly rise, exchange the two sides.
 def IsDemandFullySubstitutable (i : I) : Prop :=
   (∀ (p p' : Ω → ℝ) (Ψ Ψ' : Finset Ω), N.demand i p = {Ψ} → N.demand i p' = {Ψ'} →
       (∀ ω, N.seller ω = i → p ω = p' ω) → (∀ ω, N.buyer ω = i → p' ω ≤ p ω) →
