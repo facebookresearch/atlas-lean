@@ -12,9 +12,15 @@ $$
 \lim_{a\to\pi^-} T(a)=+\infty.
 $$
 
+Equivalently, for each $M>0$ there is a $\delta>0$ such that $T(a)>M$ whenever $0<a<\pi$ and $\pi-\delta<a$.
+
 ## Depends on
 
-- [Period integral for the nonlinear pendulum](period-integral-for-the-nonlinear-pendulum.md): the oscillation period $T(a)$ at each release angle below $\pi$.
+- [Oscillation period of a pendulum released from rest](oscillation-period-of-a-pendulum-released-from-rest.md)
+
+## Expansion
+
+Supply a proof of the one-sided divergence of the physical period stated in Lebl, §8.3.1, p. 367, after Figure 8.8.
 
 ## Sources
 
