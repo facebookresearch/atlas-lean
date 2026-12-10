@@ -32856,6 +32856,7 @@
   "WantedExt/Biology/PhylogenyKmerInconsistencyWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "Domains/Biology/Omics/PoissonLogConcaveModel": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Log-concave Poisson count correction"},
   "Domains/Economics/Labor/IntraFirmBargaining": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "MathlibExt/Geometry/FaryMilnorShared": {"to": "Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves", "title": "Fáry–Milnor theorem"},
   "WantedExt/Biology/ReferencePanelLDWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/RewardPosteriorWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural network dynamics, mean-field limits and plasticity"},
   "WantedExt/Biology/RidgeScreeningInteractionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
