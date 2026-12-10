@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/QEulerProductFourthTwoDissection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "342b8daa64002446783937a3e1eabee6a9f2c1e23721c67c58ed796724439bda", "rationale": "Moved from WantedExt/NumberTheory/PedOverpartitionsDissectionsWanted.lean when the wanted statement was proved; same names and statements. Also: proof refactor — share parity-split term identity in f_1^4 two-dissection (quality pass); no statement or docstring changes."}
+  ]
+}
