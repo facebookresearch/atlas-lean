@@ -13,7 +13,8 @@ For arbitrary [parsing expression grammars](parsing-expression-grammars.md):
 
 ## Proof depends on
 
-- [Closure properties of parsing expression languages](closure-properties-of-parsing-expression-languages.md)
+- [Boolean closure of parsing expression languages](boolean-closure-of-parsing-expression-languages.md)
+- [Non-context-free parsing expression languages](non-context-free-parsing-expression-languages.md)
 - [Well-formed parsing expression grammars are complete](well-formed-parsing-expression-grammars-are-comple.md)
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 

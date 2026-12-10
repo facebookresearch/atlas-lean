@@ -4,8 +4,11 @@ Recognition-based grammars with prioritized choice, greedy repetition and syntac
 
 - [Closed Under Rules](closed-under-rules.md)
 - [Parsing expression grammars](parsing-expression-grammars.md)
-- [The interpretation of a parsing expression grammar is a function](the-interpretation-of-a-parsing-expression-grammar.md)
-- [Closure properties of parsing expression languages](closure-properties-of-parsing-expression-languages.md)
+- [PEG outputs are prefixes of the input](peg-outputs-are-prefixes-of-the-input.md)
+- [PEG interpretation is a partial function](peg-interpretation-is-a-partial-function.md)
+- [The star-loop condition for PEGs](the-star-loop-condition-for-pegs.md)
+- [Boolean closure of parsing expression languages](boolean-closure-of-parsing-expression-languages.md)
+- [Non-context-free parsing expression languages](non-context-free-parsing-expression-languages.md)
 - [Undecidable problems for parsing expression grammars](undecidable-problems-for-parsing-expression-gramma.md)
 - [Well-formed parsing expression grammars are complete](well-formed-parsing-expression-grammars-are-comple.md)
 - [Linear-time parsing of parsing expression grammars](linear-time-parsing-of-parsing-expression-grammars.md)

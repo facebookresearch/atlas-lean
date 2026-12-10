@@ -18,9 +18,12 @@ For LR(1) parsers, Jourdan, Pottier and Leroy prove soundness for every automato
 
 ## Background
 
-- [Safety validation of LR(1) automata](safety-validation-of-lr-1-automata.md)
+- [Soundness of the LR(1) parser interpreter](soundness-of-the-lr-1-parser-interpreter.md)
+- [Safety of validated LR(1) automata](safety-of-validated-lr-1-automata.md)
 - [Completeness validation of LR(1) automata](completeness-validation-of-lr-1-automata.md)
-- [An unambiguous expression grammar and its abstract syntax](an-unambiguous-expression-grammar-and-its-abstract.md)
+- [The stratified expression grammar is unambiguous](the-stratified-expression-grammar-is-unambiguous.md)
+- [Stratified grammar: precedence and associativity](stratified-grammar-precedence-and-associativity.md)
+- [Parsing a printed syntax tree returns the tree](parsing-a-printed-syntax-tree-returns-the-tree.md)
 
 ## Sources
 
