@@ -83,7 +83,7 @@ namespace Domains.Biology.StatisticalGenetics.ACEModel
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- The **ACE model** of a pair of relatives. Let $P$ be a probability measure, $\rho$, $a$, $c$
+/-- **The ACE model of a pair of relatives.** Let $P$ be a probability measure, $\rho$, $a$, $c$
 and $e$ real numbers, and $A_1$, $A_2$, $C$, $E_1$, $E_2$, $y_1$, $y_2$ real random variables.
 For the two members $j = 1, 2$ of a family, $A_j$ is the additive genetic value, $C$ the
 environment shared by the family and $E_j$ the nonshared environment, measurement error included.
