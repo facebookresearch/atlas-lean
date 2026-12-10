@@ -29,7 +29,7 @@ namespace MathlibExt.Probability.HalfMassHittingTimeMixingAIMConvexGeometryProbl
 /-!
 Source: Problems from the AIM Workshop on Algorithmic Convex Geometry (compiled by N. Goyal),
 Problem 9 (Y. Peres), https://aimath.org/WWN/convexgeometry/convexgeometry.pdf. UnsolvedMath record
-UM-20001296 (`AIM-CONVEX_GEOMETRY-0028`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-20001296 (`AIM-CONVEX_GEOMETRY-0028`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Chains are irreducible on a finite state space `Fin n`, with a stochastic matrix `P`, reversible
 with respect to a probability vector `π` (detailed balance, so `π` is the stationary distribution),

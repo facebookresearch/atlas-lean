@@ -100,42 +100,21 @@ theorem two_mul_card_filter_lt (i j : Fin n) (hij : i ≠ j) :
       simp [mul_assoc]
     · intro σ _
       simp [mul_assoc]
-  have hunion : A ∪ B = Finset.univ := by
+  have hnot : (Finset.univ.filter fun σ : Equiv.Perm (Fin n) => ¬ σ j < σ i) = B := by
     ext σ
-    simp only [A, B, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
-    have hne : σ j ≠ σ i := fun h => hij (σ.injective h).symm
-    exact lt_or_gt_of_ne hne
-  have hdisj : Disjoint A B := by
-    rw [Finset.disjoint_filter]
-    intro σ _ h1 h2
-    exact lt_asymm h1 h2
-  have hcard := Finset.card_union_of_disjoint hdisj
-  rw [hunion, Finset.card_univ, Fintype.card_perm, Fintype.card_fin] at hcard
+    simp only [B, Finset.mem_filter, Finset.mem_univ, true_and, not_lt]
+    exact ⟨fun h => lt_of_le_of_ne h (σ.injective.ne hij), le_of_lt⟩
+  have hcard : A.card + B.card = n.factorial := by
+    rw [← hnot, Finset.card_filter_add_card_filter_not, Finset.card_univ, Fintype.card_perm,
+      Fintype.card_fin]
   omega
 
 /-- **Number of pairs of positions.** Twice the number of pairs of positions `i < j` in `Fin n`
 is `n (n - 1)`. -/
 theorem two_mul_card_filter_fst_lt_snd :
     2 * (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2).card = n * (n - 1) := by
-  set L := Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2
-  set G := Finset.univ.filter fun p : Fin n × Fin n => p.2 < p.1
-  have hLG : L.card = G.card := by
-    refine Finset.card_bij' (fun p _ => p.swap) (fun p _ => p.swap) ?_ ?_ ?_ ?_ <;>
-      simp [L, G]
-  have hunion : L ∪ G = (Finset.univ : Finset (Fin n)).offDiag := by
-    ext p
-    simp only [L, G, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_offDiag]
-    exact ⟨fun h => h.elim ne_of_lt (fun h => (ne_of_lt h).symm), lt_or_gt_of_ne⟩
-  have hdisj : Disjoint L G := by
-    rw [Finset.disjoint_filter]
-    intro p _ h1 h2
-    exact lt_asymm h1 h2
-  have hcard := Finset.card_union_of_disjoint hdisj
-  rw [hunion, Finset.offDiag_card, Finset.card_univ, Fintype.card_fin] at hcard
-  have : n * n - n = n * (n - 1) := by
-    rw [Nat.mul_sub, mul_one]
-  omega
+  rw [Fintype.card_product_filter_lt, Fintype.card_fin, Nat.choose_two_right]
+  exact Nat.two_mul_div_two_of_even (Nat.even_mul_pred_self n)
 
 /-- **Total number of inversions over all permutations.** For every `n`,
 `4 ∑_{σ ∈ S_n} inv(σ) = n! · n (n - 1)`. -/

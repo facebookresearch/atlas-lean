@@ -21,7 +21,11 @@ two exercise the vacuous cases. A two-element class goes through the finite
 Massart corollary with its explicit rate, and a singleton class through the
 covering corollary as an end-to-end bridge to the covering supplier. A boolean
 ERM rule exercises both ERM bounds. A rejection control shows the population
-bound fails at sample size zero without its positive-size hypothesis.
+bound fails at sample size zero without its positive-size hypothesis. The
+concentration of the uniform deviation runs on the threshold class, whose gap is
+measurable by pointwise separability, and both uniform deviations of a countable
+class are measurable, so the two-sided bound applies to it with no measurability
+hypothesis.
 -/
 
 namespace Cslib.MachineLearning.Rademacher
@@ -317,6 +321,46 @@ example : ¬ (1 - (1:ℝ) / 2 ≤
   rw [hev, measureReal_empty]
   norm_num
 
+/-! Concentration of the uniform deviations -/
+
+/-- The concentration of the uniform deviation on the uncountable threshold class. -/
+example (n : ℕ) (hn : 0 < n) (δ : ℝ) (hδ : δ ∈ Set.Ioc 0 1) : 1 - δ ≤
+    (Measure.pi fun _ : Fin n => (Measure.dirac 0 : Measure ℝ)).real
+      {S | supOneSidedGap (Measure.dirac 0 : Measure ℝ) thresholdFun S ≤
+        (∫ S', supOneSidedGap (Measure.dirac 0 : Measure ℝ) thresholdFun S'
+          ∂(Measure.pi fun _ : Fin n => (Measure.dirac 0 : Measure ℝ))) +
+          1 * √(log (1 / δ) / (2 * n))} :=
+  supOneSidedGap_le_integral_add_highProb (Measure.dirac 0 : Measure ℝ) one_pos
+    (fun t => thresholdFun_measurable t) thresholdFun_mem_Icc hn
+    (measurable_supOneSidedGap_of_pointwiseSeparable _ (fun t => thresholdFun_measurable t)
+      thresholdFun_mem_Icc MathlibExt.Probability.UniformLawsWanted.pointwiseSeparable_threshold)
+    hδ
+
+/-- Both uniform deviations of a countable class are measurable functions of the sample. -/
+private lemma measurable_uniformDeviations_of_countable {Z ι : Type*} [MeasurableSpace Z]
+    [Countable ι] (P : Measure Z) {F : ι → Z → ℝ} (hF : ∀ i, Measurable (F i)) (n : ℕ) :
+    Measurable (supOneSidedGap P F (n := n)) ∧
+      Measurable fun S : Fin n → Z => ⨆ i, ((n : ℝ)⁻¹ * ∑ k, F i (S k) - ∫ z, F i z ∂P) := by
+  have hsum : ∀ i, Measurable fun S : Fin n → Z => (n : ℝ)⁻¹ * ∑ k, F i (S k) := fun i =>
+    (Finset.measurable_sum _ fun k _ => (hF i).comp (measurable_pi_apply k)).const_mul _
+  exact ⟨Measurable.iSup fun i => measurable_const.sub (hsum i),
+    Measurable.iSup fun i => (hsum i).sub measurable_const⟩
+
+/-- The two-sided bound for a countable class, with no measurability hypothesis. -/
+example {Z ι : Type*} [MeasurableSpace Z] [Countable ι] (P : Measure Z)
+    [IsProbabilityMeasure P] {F : ι → Z → ℝ} (hF : ∀ i, Measurable (F i))
+    (hbound : ∀ i z, F i z ∈ Set.Icc 0 1) {n : ℕ} (hn : 0 < n) {δ : ℝ}
+    (hδ : δ ∈ Set.Ioc 0 1) : 1 - δ ≤ (Measure.pi fun _ : Fin n => P).real
+      {S | supOneSidedGap P F S ≤
+          (∫ S', supOneSidedGap P F S' ∂(Measure.pi fun _ : Fin n => P)) +
+            1 * √(log (2 / δ) / (2 * n)) ∧
+        (⨆ i, ((n : ℝ)⁻¹ * ∑ k, F i (S k) - ∫ z, F i z ∂P)) ≤
+          (∫ S', (⨆ i, ((n : ℝ)⁻¹ * ∑ k, F i (S' k) - ∫ z, F i z ∂P))
+            ∂(Measure.pi fun _ : Fin n => P)) + 1 * √(log (2 / δ) / (2 * n))} :=
+  supOneSidedGap_two_sided_highProb P one_pos hF hbound hn
+    (measurable_uniformDeviations_of_countable P hF n).1
+    (measurable_uniformDeviations_of_countable P hF n).2 hδ
+
 #print axioms measurable_supOneSidedGap_of_pointwiseSeparable
 #print axioms measurable_rademacherComplexity_sampleValues_of_pointwiseSeparable
 #print axioms integral_supOneSidedGap_le_two_mul_populationRademacher
@@ -327,5 +371,7 @@ example : ¬ (1 - (1:ℝ) / 2 ≤
 #print axioms rademacher_erm_excessRisk_empirical_highProb
 #print axioms rademacher_generalization_finite_highProb
 #print axioms rademacher_generalization_covering_highProb
+#print axioms supOneSidedGap_le_integral_add_highProb
+#print axioms supOneSidedGap_two_sided_highProb
 
 end Cslib.MachineLearning.Rademacher

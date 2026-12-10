@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.ProductClosedGroupClassKourovka4Problem16Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.16 (R. Baer).
-UnsolvedMath record UM-00700226 (`KOU-4.16`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00700226 (`KOU-4.16`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A class of groups is a predicate on groups in `Type`; closure under epimorphic images makes it
 closed under isomorphism. The class is read as a non-empty class of finite groups, the setting of
