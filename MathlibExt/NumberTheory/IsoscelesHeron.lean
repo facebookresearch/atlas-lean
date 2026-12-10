@@ -32,9 +32,10 @@ whose square is an integer, so it too is integral.
 
 namespace MathlibExt.NumberTheory
 
-/-- **Integral halves of an isosceles Heron triangle.** Let $a,a,b$ be positive integer sides
-and $K>0$ an integer. Heron's area equation holds exactly when $b=2t$ and there is a positive
-integer $h$ such that $t^2+h^2=a^2$ and $K=th$.
+/-- **Integral halves of an isosceles Heron triangle.** Let $a$, $b$ and $K$ be natural numbers
+with $b>0$ and $K>0$. Heron's area equation for sides $a,a,b$ and area $K$, in the form
+$16K^2+b^4=4a^2b^2$, holds if and only if there are positive integers $t$ and $h$ with $b=2t$,
+$t^2+h^2=a^2$ and $K=th$.
 
 Source: J. Fricke, *On Heron Simplices and Integer Embedding*, §1.2.2, Proposition 1.5, p. 2,
 [arXiv:math/0112239v1](https://arxiv.org/abs/math/0112239v1); the reverse direction is the
