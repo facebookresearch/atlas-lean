@@ -4,3 +4,4 @@ Real algebraic and semialgebraic geometry: semialgebraic sets and maps over orde
 
 - [Real projective quadrics](real-projective-quadrics/README.md)
 - [Undecidability in real algebraic geometry](undecidability-in-real-algebraic-geometry/README.md)
+- [Polynomial identity soundness on basic closed sets](polynomial-identity-soundness-on-basic-closed-se/README.md)

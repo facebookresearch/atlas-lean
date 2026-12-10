@@ -53,7 +53,7 @@
 - [Haugland's 1996 upper bound for the minimum-overlap constant](upper-bound-h1996-holds.md)
 - [Haugland's 2016 upper bound for the minimum-overlap constant](upper-bound-h2016-holds.md)
 - [AlphaEvolve upper bound for the minimum-overlap constant](upper-bound-ggswt2025-alpha-evolve-holds.md)
-- [TTT-Discover 2026 upper bound for the minimum-overlap constant](upper-bound-yklbmwkczgs2026-tttdiscover-2.md)
+- [TTT-Discover 2026 upper bound for the minimum overlap constant, as a statement](upper-bound-yklbmwkczgs2026-tttdiscover-2.md)
 - [Together AI's 2026 upper bound for the minimum-overlap constant](upper-bound-t2026-together-ai-holds.md)
 - [SimpleTES 2026 upper bound for the minimum-overlap constant](upper-bound-yltlystyllgdhzswzshmelczx202-2.md)
 - [Erdős's lower bound $C_{1b} \ge 1/4$](lower-bound-e1955-quarter-holds.md)

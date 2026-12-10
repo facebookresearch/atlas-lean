@@ -6,9 +6,9 @@ An even edge set has even degree at every vertex, counting edge ends. A circuit 
 
 ## Expansion
 
-Use a finite multigraph model with separately indexed edges, not a simple-graph adjacency relation that merges parallel edges. Prove that the singleton-cut test matches deletion of a bridge and that minimal nonempty even edge sets agree with simple closed walks up to their edge sets, including digons and disconnected graphs.
+Prove that a single edge forms a cut exactly when deleting it increases the number of connected components, and that the circuits are exactly the edge sets of cycles (closed walks of positive length that repeat no vertex and no edge), two parallel edges forming a cycle, also when the graph is not connected.
 
 ## Sources
 
-- [Pinned multigraph and cut definitions](https://github.com/openai/cdc-lean/blob/577e9d9ea326d520f80672ee69b830bf1d513df5/CDCLean/GeneralGraph.lean#L16-L56)
-- [Pinned even sets, circuits, and double-cover definitions](https://github.com/openai/cdc-lean/blob/577e9d9ea326d520f80672ee69b830bf1d513df5/CDCLean/CycleDecomposition.lean#L28-L106)
+- G. Szekeres, "Polyhedral decompositions of cubic graphs", Bull. Austral. Math. Soc. 8 (1973), no. 3, 367–387, <https://doi.org/10.1017/S0004972700042660>, p. 372: families of circuits in which every edge occurs exactly twice.
+- S. Oum, "A proof of the cycle double cover conjecture by OpenAI: An exposition", arXiv:2607.16356v3 (2026), preprint, §1, <https://arxiv.org/abs/2607.16356>: bridges, cycles, and a cycle double cover as a list of cycles such that every edge is in exactly two of them.

@@ -1,4 +1,4 @@
-# Nikolov's theorem: the Komlós conjecture holds for vector colorings
+# The Komlós conjecture for vector colorings, as a statement
 
 For all natural
 numbers $m$ and $n \ge 1$ and every real $m \times n$ matrix $A$ whose columns all have Euclidean

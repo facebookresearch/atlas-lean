@@ -20,12 +20,9 @@ doi:10.1007/3-540-58325-4_205).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CommonSubtreeDefs
 
 @[expose] public section
 
@@ -54,48 +51,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the trees `T₁, …, T_n` (each a vertex count and an edge list) and the bound
-`K`. -/
-abbrev CommonSubtreeInstance := List (ℕ × List (ℕ × ℕ)) × ℕ
+/-- **COMMON SUBTREE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted commonSubtree_mem_NP :
+    commonSubtreeDec ∈ Cslib.Complexity.NP
 
-/-- The graph on `Fin t.1` with edge list `t.2`. -/
-def Graph (t : ℕ × List (ℕ × ℕ)) : SimpleGraph (Fin t.1) :=
-  Cslib.Complexity.Karp.edgeGraph t.1 t.2
+/-- **SAT reduces to COMMON SUBTREE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
 
-/-- Well-formedness of an instance: the collection is nonempty, every edge list is simple and
-every graph is a tree, and `K` is positive. -/
-def WellFormed (i : CommonSubtreeInstance) : Prop :=
-  i.1 ≠ [] ∧
-    (∀ t ∈ i.1, t.2.Nodup ∧
-      (∀ e ∈ t.2, e.1 < t.1 ∧ e.2 < t.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ t.2) ∧ (Graph t).IsTree) ∧
-    0 < i.2
-
-/-- Some tree `T'` with at least `K` vertices embeds as an induced subgraph into every `Tᵢ`. -/
-def CommonSubtreeFeasible (i : CommonSubtreeInstance) : Prop :=
-  ∃ m, i.2 ≤ m ∧ ∃ T' : SimpleGraph (Fin m), T'.IsTree ∧ ∀ t ∈ i.1, Nonempty (T' ↪g Graph t)
-
-open Classical in
-/-- COMMON SUBTREE as a decision problem over bitstrings. -/
-noncomputable def commonSubtreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CommonSubtreeInstance) x with
-  | some i => decide (WellFormed i ∧ CommonSubtreeFeasible i)
-  | none => false
-
-/-- **COMMON SUBTREE is NP-complete.** Source: Crescenzi and Kann, MAXIMUM COMMON SUBTREE;
-Akutsu and Halldórsson (2000). -/
-public theorem_wanted commonSubtree_npComplete :
-    commonSubtreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L commonSubtreeDec
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM COMMON SUBTREE; Akutsu and
+Halldórsson (2000). -/
+public theorem_wanted satDec_polyManyOneRed_commonSubtree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec commonSubtreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.CommonSubtree

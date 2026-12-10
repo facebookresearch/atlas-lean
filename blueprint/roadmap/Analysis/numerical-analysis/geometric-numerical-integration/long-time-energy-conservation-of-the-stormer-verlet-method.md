@@ -1,6 +1,6 @@
 # Long-time energy conservation of the Störmer–Verlet method
 
-This node covers the following theorem. Let $H(p, q) = \tfrac12 p^{\mathsf T} M^{-1} p + U(q)$ with $M$ symmetric positive definite and $U$ infinitely differentiable, and let $(p_n, q_n)$ be computed by the [Störmer–Verlet method](stormer-verlet-method.md) with step $h \in (0, h_0]$. Suppose the numerical solution stays in a compact set $K \subset \mathbb{R}^{2d}$. Then for every positive integer $N$ there are constants $C$ and $C_N$, independent of $n$ and $h$ and depending on bounds of the derivatives of $H$ up to order $N + 1$ on a neighborhood of $K$, such that
+This node covers the following theorem. Let $H(p, q) = \tfrac12 p^{\mathsf T} M^{-1} p + U(q)$ with $M$ symmetric positive definite and $U$ infinitely differentiable, and let $(p_n, q_n)$ be computed by the [Störmer–Verlet method](stormer-verlet-method.md) with step $h \in (0, h_0]$, for some $h_0 > 0$. Suppose the numerical solution stays in a compact set $K \subset \mathbb{R}^{2d}$. Then for every positive integer $N$ there are constants $C$ and $C_N$, independent of $n$ and $h$ and depending on bounds of the derivatives of $H$ up to order $N + 1$ on a neighborhood of $K$, such that
 
 $$|H(p_n, q_n) - H(p_0, q_0)| \le C h^2 + C_N h^N t \qquad \text{for } 0 \le t = nh \le h^{-N}.$$
 

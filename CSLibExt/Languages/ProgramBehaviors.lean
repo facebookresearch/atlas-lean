@@ -70,8 +70,9 @@ theorem goesWrong_mem_iff {Config : Type u} {Label : Type v} (S : OpSem Config L
     Behavior.goesWrong μs ∈ Beh S c ↔ ∃ c' : Config, S.lts.MTr c μs c' ∧ S.Stuck c' := by
   exact Iff.rfl
 
-/-- Every configuration terminates, goes wrong, or reacts. The three cases are exhaustive but
-not exclusive: a nondeterministic configuration can exhibit more than one. -/
+/-- Every configuration terminates, goes wrong, or reacts: the three cases are exhaustive. That
+they are not exclusive (a nondeterministic configuration can exhibit more than one) is not proved
+here. -/
 theorem terminates_or_goesWrong_or_reacts {Config : Type u} {Label : Type v}
     (S : OpSem Config Label) (c : Config) :
     (∃ (μs : List Label) (c' : Config), S.lts.MTr c μs c' ∧ S.Final c') ∨
