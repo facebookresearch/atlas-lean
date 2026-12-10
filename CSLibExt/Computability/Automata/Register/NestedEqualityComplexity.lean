@@ -91,7 +91,7 @@ theorem splitSupportBound_eq_sum (k m s : ℕ) :
 /-- The polynomial
 $\mathrm{nestedRegExponent}(n) = 4n\,\big(n + 2n^2 + 4n \cdot (n \cdot 2n) + n\big)$;
 `nestedDetRegisterBound_le_singlyExp` shows that $2^{\mathrm{nestedRegExponent}(n)}$ bounds
-`nestedDetRegisterBound` for $n = $ `pairDimension` $q_1\,r_1\,q_2\,r_2$. -/
+`nestedDetRegisterBound` for $n = \mathrm{pairDimension}(q_1, r_1, q_2, r_2)$. -/
 def nestedRegExponent (n : ℕ) : ℕ :=
   4 * n * (n + 2 * n * n + 4 * n * (n * (2 * n)) + n)
 
@@ -104,8 +104,8 @@ def nestedWidthExponent (n : ℕ) : ℕ :=
 
 /-- The polynomial $\mathrm{nestedStateExponent}(n) = n + 2n^2 + 2n(2R + 2) + 2R + 2(R + 2) + 4$,
 where $R = \mathrm{nestedRegExponent}(n)$; `nestedDetStateBound_le_doublyExp` shows that
-$2^{2^{\mathrm{nestedStateExponent}(n)}}$ bounds `nestedDetStateBound` for $n = $ `pairDimension`
-$q_1\,r_1\,q_2\,r_2$. -/
+$2^{2^{\mathrm{nestedStateExponent}(n)}}$ bounds `nestedDetStateBound` for
+$n = \mathrm{pairDimension}(q_1, r_1, q_2, r_2)$. -/
 def nestedStateExponent (n : ℕ) : ℕ :=
   let regExp := nestedRegExponent n
   n + 2 * n * n + 2 * n * (2 * regExp + 2) + 2 * regExp + 2 * (regExp + 2) + 4
