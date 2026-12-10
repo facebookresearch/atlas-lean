@@ -18,7 +18,7 @@ request's base branch.
    request.
 2. **Follow [atlas-solve-issue](../atlas-solve-issue/SKILL.md) from the pick
    to the merge,** as its one author agent. For an explicitly graph-only
-   mission, pick with `python3 scripts/next_task.py --type graph --json`. Read
+   mission, pick with `python3 scripts/graph/next_task.py --type graph --json`. Read
    the page and its annotation first.
 3. **Make the change** from current upstream `main`, after
    [searching the wiki](../../../docs/graph/rules.md#searching-the-wiki) and
