@@ -5,6 +5,9 @@ Let $G \subseteq \mathbb{C}$ be a region, that is, a connected open set. A compl
 ## Depends on
 
 - [Isolated singularity, removable singularity, pole and essential singularity](isolated-singularity-and-its-types.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md)
+- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
 
 ## Sources
 

@@ -7,10 +7,14 @@ $$\operatorname{Res}_{z = z_0} \frac{f(z)}{g(z)} = \frac{f(z_0)}{g'(z_0)}.$$
 ## Depends on
 
 - [Residue of a function at a point](../residue-theorem/residue.md)
+- [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Proof depends on
 
 - [Residue at a removable singularity and at a pole of order $n$](residue-at-a-removable-singularity-or-a-pole.md)
+- [The divided differences at the base point are the Taylor coefficients](../isolated-singularities/iterate-dslope-self.md)
 
 ## Sources
 

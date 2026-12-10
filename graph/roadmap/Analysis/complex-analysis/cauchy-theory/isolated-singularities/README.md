@@ -7,6 +7,5 @@
 - [Isolated singularity, removable singularity, pole and essential singularity](isolated-singularity-and-its-types.md)
 - [Limit criteria for removable singularities and poles](limit-criteria-for-removable-singularities-and-poles.md)
 - [A pole is a quotient $g(z)/(z - z_0)^m$ with $g(z_0) \neq 0$](pole-as-quotient-by-a-power.md)
-- [Order of a pole](order-of-a-pole.md)
 - [Laurent-series classification of isolated singularities](laurent-series-classification-of-isolated-singularities.md)
 - [Meromorphic function on a region](meromorphic-function-on-a-region.md)
