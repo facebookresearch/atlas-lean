@@ -37,9 +37,9 @@ Sample `k` columns independently from `y`. For a row `i`, the `k` payoffs `A i` 
 columns are independent, lie in `[0, 1]` and have mean `(A y)ᵢ`, so by Hoeffding's inequality
 (`ProbabilityTheory.measure_sum_ge_le_of_iIndepFun` with
 `ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc`) their average is at least `ε / 2` above or below
-`(A y)ᵢ` with probability at most `exp (-k ε² / 2) ≤ n⁻⁶` each. The `2 n` such events and the null
-event that a sample lies outside the support of `y` leave some samples for which every row's
-payoff against their uniform distribution `ŷ` is within `ε / 2` of its payoff against `y`. The
+`(A y)ᵢ` with probability at most `exp (-k ε² / 2) ≤ n⁻⁶` each. These at most `2 n` tail events and
+the null event that a sample lies outside the support of `y` leave some samples for which every
+row's payoff against their uniform distribution `ŷ` is within `ε / 2` of its payoff against `y`. The
 same holds for rows sampled from `x` and the columns of `B`. Every row in the support of `x` is a
 best response to `y`, so the sampled rows earn at least `xᵀ A y - ε / 2` against `ŷ`, while no row
 earns more than `xᵀ A y + ε / 2`; the column player is treated alike. For `n ≤ 1` the game has one
@@ -346,15 +346,16 @@ Source's version: Roughgarden states it for $n \times n$ games with $O((\log n)/
 samples, notes that padding reduces strategy sets of different sizes to this case (footnote 27),
 and proves it by sampling from an exact Nash equilibrium, by Chernoff bounds for the payoff of each
 pure strategy against the sampled strategy of the other player, within $\varepsilon/2$, and by the
-best-response property of the strategies in the support. Mansour's notes state it with supports
-of size $(12/\varepsilon^2) \log n$ and prove it with the Hoeffding bound for variables in
-$[0, 1]$, which they call a Chernoff bound, and a union bound, bounding the payoff of the sampled
-pair as well. Tardos and Vazirani pose a form with supports of size $O(\log n)$, the constant
-depending on $\varepsilon$, as an exercise, without proof. Roughgarden attributes the theorem to
-Lipton, Markakis and Mehta (EC 2003, not read), whose paper Mansour's course page lists among its
-readings on general-sum games. Here the proof follows Roughgarden's route, with Hoeffding's
-inequality at accuracy $\varepsilon/2$ and a union bound over the $2n$ tail events of each player;
-the case $n \le 1$ is derived here.
+best-response property of the strategies in the support.
+Mansour's Lecture 5, Theorem 5.1 and its proof, uses sampling, a concentration bound for
+payoffs in $[0,1]$, and a union bound to obtain an approximate equilibrium with small support.
+The multisets here have exactly $k$ entries; each resulting strategy uses at most $k$ distinct
+pure strategies. The estimate below gives $12\ln n/\varepsilon^2$ as a sufficient threshold
+for $k$. Tardos and Vazirani's Exercise 1.6 asks for uniform multisets of size $O(\log n)$
+for fixed $\varepsilon$ and nonnegative payoffs, with the gain from deviating measured relative
+to the maximum payoff. Roughgarden credits Lipton, Markakis and Mehta (EC 2003, not read).
+Here the proof follows Roughgarden's route, with Hoeffding's inequality at accuracy $\varepsilon/2$
+and a union bound over at most $2n$ tail events for each player; the case $n \le 1$ is derived here.
 
 Source: T. Roughgarden, *Complexity theory, game theory, and economics: the Barbados lectures*,
 Foundations and Trends in Theoretical Computer Science 14(3–4) (2020), 222–407; numbering of
