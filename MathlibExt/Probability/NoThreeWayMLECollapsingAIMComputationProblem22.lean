@@ -32,6 +32,9 @@ the resolution note by Nicholas Eriksson. N. Eriksson, S. E. Fienberg, A. Rinald
 S. Sullivant, *Polyhedral conditions for the nonexistence of the MLE for hierarchical
 log-linear models*, J. Symbolic Comput. 41 (2006), 222-233,
 DOI 10.1016/j.jsc.2005.04.003, arXiv:math/0405044.
+
+Source: AIM workshop Computational algebraic statistics, problem list, Conjecture 8. UnsolvedMath
+record UM-20001184 (`AIM-COMPUTATION-0022`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section
@@ -42,7 +45,11 @@ open Function
 
 /-- The maximum likelihood estimate of the `I × J × K` table of counts `n` exists under the no
 3-way interaction model: some table with strictly positive real cells has the same two-way margins
-as `n` (Haberman's criterion: the margins lie in the relative interior of the marginal cone). -/
+as `n`. This is Haberman's criterion: under Poisson sampling, multinomial sampling, or product
+multinomial sampling with the fixed margins on a face of the model, the MLE exists if and only if
+such a table exists (Eriksson–Fienberg–Rinaldo–Sullivant, Theorem 2, credited there to Haberman),
+and such a table exists exactly when the margins lie in the relative interior of the marginal cone
+(not proved here; their Cor. 3 and its proof; Theorem 1 and Corollary 2 in arXiv:math/0405044). -/
 def MLEExists {I J K : ℕ} (n : Fin I → Fin J → Fin K → ℕ) : Prop :=
   ∃ m : Fin I → Fin J → Fin K → ℝ, (∀ i j k, 0 < m i j k) ∧
     (∀ i j, ∑ k, m i j k = ∑ k, (n i j k : ℝ)) ∧

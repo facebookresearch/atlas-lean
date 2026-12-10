@@ -238,6 +238,15 @@ theorem weightedShiftCLM_single (w : ℕ → 𝕜)
   | zero => simp [weightedShiftCLM_apply]
   | succ m => by_cases h : m = n <;> simp [weightedShiftCLM_apply, h]
 
+/-- **Norm of a weighted shift on a basis vector.** Let $\mathbb{K}$ be $\mathbb{R}$ or
+$\mathbb{C}$, let $w : \mathbb{N} \to \mathbb{K}$ be weights with bounded moduli, and write $e_n$
+for the $n$-th standard basis vector of $\ell^2(\mathbb{N}, \mathbb{K})$. For every $n$, the
+weighted forward shift $S_w$ satisfies $\|S_w e_n\| = |w_n|$. -/
+private theorem norm_weightedShiftCLM_single (w : ℕ → 𝕜)
+    (hw : BddAbove (Set.range fun n => ‖w n‖)) (n : ℕ) :
+    ‖weightedShiftCLM w hw (lp.single 2 n (1 : 𝕜))‖ = ‖w n‖ := by
+  rw [weightedShiftCLM_single, lp.norm_single (by norm_num)]
+
 /-- **Weighted backward shift on basis vectors.** Let $\mathbb{K}$ be $\mathbb{R}$ or
 $\mathbb{C}$, let $w : \mathbb{N} \to \mathbb{K}$ be weights with bounded moduli, and write $e_n$
 for the $n$-th standard basis vector of $\ell^2(\mathbb{N}, \mathbb{K})$. For every $n$, the
@@ -269,16 +278,12 @@ theorem norm_weightedShiftCLM {w : ℕ → 𝕜}
     (hw : BddAbove (Set.range fun n => ‖w n‖)) :
     ‖weightedShiftCLM w hw‖ = ⨆ n, ‖w n‖ := by
   apply le_antisymm
-  · rw [weightedShiftCLM]
-    exact (ContinuousLinearMap.opNorm_comp_le _ _).trans_eq (by
-      rw [LpShiftOperator.norm_shiftCLM, one_mul,
-        LpDiagonalOperator.norm_diagonalCLM])
+  · exact norm_weightedShiftCLM_le_of_forall_le hw (fun n => le_ciSup hw n)
   · apply ciSup_le
     intro n
     have h1 := ContinuousLinearMap.le_opNorm (σ₁₂ := RingHom.id 𝕜)
       (f := weightedShiftCLM w hw) (x := lp.single 2 n (1 : 𝕜))
-    rw [weightedShiftCLM_single, lp.norm_single (by norm_num),
-      lp.norm_single (by norm_num), norm_one, mul_one] at h1
+    rw [norm_weightedShiftCLM_single, lp.norm_single (by norm_num), norm_one, mul_one] at h1
     exact h1
 
 /-- **Adjoint of the weighted shift.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and let
@@ -300,18 +305,7 @@ operator norm $\|B_w\| = \sup_n |w_n|$. -/
 theorem norm_weightedBackwardCLM {w : ℕ → 𝕜}
     (hw : BddAbove (Set.range fun n => ‖w n‖)) :
     ‖weightedBackwardCLM w hw‖ = ⨆ n, ‖w n‖ := by
-  apply le_antisymm
-  · rw [weightedBackwardCLM]
-    exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-      ((mul_le_mul_of_nonneg_left LpShiftOperator.norm_backwardCLM_le (norm_nonneg _)).trans_eq
-        (by rw [LpDiagonalOperator.norm_diagonalCLM, mul_one]; simp only [norm_star]))
-  · apply ciSup_le
-    intro n
-    have h1 := ContinuousLinearMap.le_opNorm (σ₁₂ := RingHom.id 𝕜)
-      (f := weightedBackwardCLM w hw) (x := lp.single 2 (n + 1) (1 : 𝕜))
-    rw [weightedBackwardCLM_single_succ, lp.norm_single (by norm_num), RCLike.norm_conj,
-      lp.norm_single (by norm_num), norm_one, mul_one] at h1
-    exact h1
+  rw [← adjoint_weightedShiftCLM, ContinuousLinearMap.adjoint.norm_map, norm_weightedShiftCLM]
 
 /-- **Norm bound for weighted shift images.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and
 let $w : \mathbb{N} \to \mathbb{K}$ be weights with bounded moduli. For every
@@ -439,8 +433,8 @@ theorem isometry_weightedShiftCLM_iff (w : ℕ → 𝕜)
   constructor
   · intro h n
     have h1 := (isometry_iff_dist_eq.mp h) (lp.single 2 n (1 : 𝕜)) 0
-    rw [map_zero, dist_zero_right, dist_zero_right, weightedShiftCLM_single,
-      lp.norm_single (by norm_num), lp.norm_single (by norm_num), norm_one] at h1
+    rw [map_zero, dist_zero_right, dist_zero_right, norm_weightedShiftCLM_single,
+      lp.norm_single (by norm_num), norm_one] at h1
     exact h1
   · intro h; rw [isometry_iff_dist_eq]; intro x y
     rw [dist_eq_norm, dist_eq_norm, ← map_sub,

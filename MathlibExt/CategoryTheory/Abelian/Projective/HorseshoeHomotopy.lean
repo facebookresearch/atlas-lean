@@ -159,7 +159,7 @@ private theorem conjHom_hom {uu : ProjectiveResolution.Hom P₁ P₁' φ.τ₁}
     (a : ℕ) :
     conjHom sH sH' a a (Φ.hom.f a) =
       Biprod.ofComponents (uu.hom.f a) 0 (homCross sH sH' Φ a) (ww.hom.f a) := by
-  have h := (Φ.spec (sH := sH) (sH' := sH')).middle_f a
+  have h := Φ.middle_f (sH := sH) (sH' := sH') a
   simpa only [conjHom, homCross, Category.assoc] using h
 
 private theorem conjDSource_eq (a : ℕ) :

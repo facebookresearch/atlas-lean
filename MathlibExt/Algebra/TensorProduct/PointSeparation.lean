@@ -12,7 +12,8 @@ The theorem statement is adapted from
 and its paired `P2M/Sol/S_Algebra_TensorProduct_eq_zero_of_forall_lift_apply_eq_zero.lean`
 in https://github.com/anthropics/fermats-last-theorem at commit
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright (c) 2026 Anthropic, PBC. Licensed under the Apache License, Version 2.0.
+Copyright 2026 Anthropic, PBC
+Licensed under the Apache License, Version 2.0.
 The upstream NOTICE also credits Mathlib and its respective authors under Apache 2.0.
 The proof below uses tensor coordinates instead of the source's double basis sum;
 it does not require the source's finite-dimensionality assumption.

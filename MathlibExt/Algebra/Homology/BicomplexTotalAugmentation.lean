@@ -20,7 +20,7 @@ public meta import Lean.Elab.Tactic.Omega
 # Total augmentations of bicomplexes
 
 For a nonnegative chain bicomplex K in a preadditive category, the cokernel of the horizontal
-row map K₁ → K₀ receives a canonical map from Tot(K), whenever these objects exist. It is the
+column map K₁ → K₀ receives a canonical map from Tot(K), whenever these objects exist. It is the
 cokernel projection on outer column zero and vanishes on positive columns; it commutes with the
 total differential and is natural in K.
 
@@ -54,8 +54,8 @@ variable [HasCokernel (K.d 1 0)]
 
 /-- Let C be preadditive, K a bicomplex of nonnegative chain complexes, and assume the cokernel of
 its horizontal map d_K,1,0 : K₁ → K₀ exists in ChainComplex C ℕ. The first-column cokernel is
-the chain complex coker(d_K,1,0), the quotient of the outer-degree-zero row K₀ by the incoming
-row map from K₁. -/
+the chain complex coker(d_K,1,0), the quotient of the outer-degree-zero column K₀ by the incoming
+column map from K₁. -/
 abbrev firstColumnCokernel : ChainComplex C ℕ := cokernel (K.d 1 0)
 
 variable [K.HasTotal (ComplexShape.down ℕ)]
@@ -224,7 +224,7 @@ theorem firstColumnCokernelProjection_f (n : ℕ) :
 variable {K L} [HasCokernel (L.d 1 0)]
 
 /-- Let C be preadditive and f : K → L a map of nonnegative chain bicomplexes. Suppose the cokernels
-of d_K,1,0 and d_L,1,0 exist as chain complexes. The commuting square with row maps f₁ and f₀
+of d_K,1,0 and d_L,1,0 exist as chain complexes. The commuting square with column maps f₁ and f₀
 induces firstColumnCokernelMap f : coker(d_K,1,0) → coker(d_L,1,0). -/
 def firstColumnCokernelMap (f : K ⟶ L) :
     firstColumnCokernel K ⟶ firstColumnCokernel L :=
@@ -326,7 +326,12 @@ theorem ιTotal_comp_totalAugmentationDownNat_zero
         (HomologicalComplex.singleObjXSelf
           (ComplexShape.down ℕ) 0 (L.X p)).hom := by
   rw [ιTotal_comp_totalAugmentationDownNat,
-    ιTotal_comp_singleMapTotalIsoDownNat_hom_single]
+    ιTotal_comp_single₀MapTotalIso_hom]
+  let φ : (B.X p).X 0 ⟶ L.X p := (f.f p).f 0
+  have h : (HomologicalComplex.singleObjXSelf
+      (ComplexShape.down ℕ) 0 (L.X p)).hom = 𝟙 (L.X p) :=
+    congrArg Iso.hom (ChainComplex.single₀ObjXSelf (L.X p))
+  exact congrArg (fun g : L.X p ⟶ L.X p => φ ≫ g) h.symm
 
 /-- Let C be preadditive with a zero object and finite coproducts. Let e : B → B′ be a map of
 nonnegative chain bicomplexes, g : L → L′ a chain map, and f : B → S(L), f′ : B′ → S(L′) maps to
@@ -442,7 +447,12 @@ theorem ιTotal_comp_totalAugmentationUpNat_zero
         (HomologicalComplex.singleObjXSelf
           (ComplexShape.up ℕ) 0 (L.X p)).hom := by
   rw [ιTotal_comp_totalAugmentationUpNat,
-    ιTotal_comp_singleMapTotalIsoUpNat_hom_single]
+    ιTotal_comp_singleMapTotalIsoUpNat_hom]
+  let φ : (B.X p).X 0 ⟶ L.X p := (f.f p).f 0
+  have h : (HomologicalComplex.singleObjXSelf
+      (ComplexShape.up ℕ) 0 (L.X p)).hom = 𝟙 (L.X p) :=
+    congrArg Iso.hom (CochainComplex.single₀ObjXSelf (L.X p))
+  exact congrArg (fun g : L.X p ⟶ L.X p => φ ≫ g) h.symm
 
 /-- Let C be preadditive with a zero object and finite coproducts. Let e : B → B′ be a map of
 nonnegative cochain bicomplexes, g : L → L′ a cochain map, and f : B → S(L), f′ : B′ → S(L′)

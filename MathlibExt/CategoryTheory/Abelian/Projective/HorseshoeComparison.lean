@@ -18,8 +18,9 @@ public import MathlibExt.CategoryTheory.Abelian.Projective.ResolutionComparison
 Compatible maps on a short exact sequence and on its endpoint projective
 resolutions have a comparison of chosen horseshoe resolutions that is lower
 triangular in Mathlib's `Biprod.ofComponents` convention: the
-`P₁`-to-`P₃'` component vanishes and the `P₃`-to-`P₁'` cross component is
-free.  The comparison is returned only under `Nonempty`; no canonical
+`P₁`-to-`P₃'` component vanishes. The remaining `P₃`-to-`P₁'` component
+is extracted from the actual comparison and must satisfy its chain and
+augmentation equations. The comparison is returned only under `Nonempty`; no canonical
 choice or homotopy uniqueness is asserted here.  Supplied comparisons
 nevertheless have strict identity, composition, and transport
 operations, with the associated unit, associativity, and transport
@@ -36,6 +37,13 @@ compatible comparison of horseshoe middle resolutions. In chosen
 endpoint biproduct coordinates, its diagonal entries are the endpoint
 maps, its `P₁ → P₃′` corner is zero, and its `P₃ → P₁′` corner
 is the remaining comparison component.
+
+## Mathematical reference
+
+C. A. Weibel, *An Introduction to Homological Algebra*, Cambridge University
+Press, 1994: the horseshoe lemma and comparison of projective resolutions.
+Here projective lifting constructs a comparison with the supplied endpoint
+maps; its remaining corner satisfies the chain and augmentation equations.
 -/
 
 @[expose] public section
@@ -455,47 +463,6 @@ theorem assoc {S S' S'' S''' : ShortComplex C} {hS : S.ShortExact}
       F.comp (G.comp K) :=
   HorseshoeData.Hom.ext (h := Category.assoc F.hom G.hom K.hom)
 
-/- Proof implementation note.
-Coordinate specification for a horseshoe comparison, lower triangular
-in Mathlib's `Biprod.ofComponents` convention: the `P₁`-to-`P₃'` component
-vanishes and the `P₃`-to-`P₁'` cross component is free.
--/
-
-/-- In an abelian category `C`, take short exact sequences `S,S′`,
-projective endpoint resolutions `P₁,P₃` and `P₁′,P₃′`, and
-horseshoe resolutions `H,H′`. For chosen degreewise
-biproduct specifications `sH,sH′`, a comparison coordinate
-specification has diagonal entries `u_n,w_n`, zero corner
-`P₁^n → P₃′^n`, and free corner `P₃^n → P₁′^n`. -/
-structure Spec (F : HorseshoeData.Hom
-    (H := H) (H' := H') (φ := φ) (u := u) (w := w)) where
-  /-- In an abelian category `C`, take short exact sequences `S,S′`,
-projective endpoint resolutions `P₁,P₃` and `P₁′,P₃′`, and
-horseshoe resolutions `H,H′`. In the specified
-biproduct coordinates, the degree-`n` middle comparison has
-diagonal maps `u_n,w_n`, vanishing `P₁^n → P₃′^n` component,
-and the remaining `P₃^n → P₁′^n` component. -/
-  middle_f (n : ℕ) :
-    (sH.middleXIso n).inv ≫ F.hom.f n ≫ (sH'.middleXIso n).hom =
-      Biprod.ofComponents (u.hom.f n) 0
-        (biprod.inr ≫
-          ((sH.middleXIso n).inv ≫ F.hom.f n ≫
-            (sH'.middleXIso n).hom) ≫ biprod.fst)
-        (w.hom.f n)
-
-/-- In an abelian category `C`, take short exact sequences `S,S′`,
-projective endpoint resolutions `P₁,P₃` and `P₁′,P₃′`, and
-horseshoe resolutions `H,H′`. For fixed middle
-comparison `F` and fixed endpoint coordinates, any two coordinate
-specifications of `F` are equal. -/
-@[ext]
-theorem Spec.ext {F : HorseshoeData.Hom
-    (H := H) (H' := H') (φ := φ) (u := u) (w := w)}
-    {s t : F.Spec (sH := sH) (sH' := sH')} : s = t := by
-  cases s
-  cases t
-  rfl
-
 private theorem coordinate_row
     (F : HorseshoeData.Hom
       (H := H) (H' := H') (φ := φ) (u := u) (w := w)) (n : ℕ) :
@@ -528,24 +495,22 @@ private theorem coordinate_column
     _ = (sH.middleXIso n).inv ≫ H.p.f n ≫ w.hom.f n := by rw [hp]
     _ = _ := by rw [← Category.assoc, sH.p_f]
 
-/- Proof implementation note.
-Every strict horseshoe comparison has the lower-triangular coordinate
-formula (in Mathlib's `Biprod.ofComponents` convention: vanishing
-`P₁`-to-`P₃'` component, free `P₃`-to-`P₁'` cross component) forced by its
-endpoint squares.
--/
-
 /-- In an abelian category `C`, take short exact sequences `S,S′`,
 projective endpoint resolutions `P₁,P₃` and `P₁′,P₃′`, and
-horseshoe resolutions `H,H′`. Every strict
-comparison with supplied endpoint maps satisfies the coordinate
-formula with diagonal `u_n,w_n`, zero `P₁^n → P₃′^n` corner,
-and the remaining `P₃^n → P₁′^n` corner. -/
-theorem spec
+horseshoe resolutions `H,H′` with endpoint coordinates `sH,sH′`.
+Every strict comparison over `φ` with endpoint maps `u,w` has diagonal
+entries `u_n,w_n` and zero `P₁^n → P₃′^n` corner. Its remaining corner
+is `biprod.inr ≫ M ≫ biprod.fst`, where `M` is the actual middle map
+in these coordinates; the chain and augmentation equations constrain it. -/
+theorem middle_f
     (F : HorseshoeData.Hom
-      (H := H) (H' := H') (φ := φ) (u := u) (w := w)) :
-    F.Spec (sH := sH) (sH' := sH') := by
-  refine ⟨fun n => ?_⟩
+      (H := H) (H' := H') (φ := φ) (u := u) (w := w)) (n : ℕ) :
+    (sH.middleXIso n).inv ≫ F.hom.f n ≫ (sH'.middleXIso n).hom =
+      Biprod.ofComponents (u.hom.f n) 0
+        (biprod.inr ≫
+          ((sH.middleXIso n).inv ≫ F.hom.f n ≫
+            (sH'.middleXIso n).hom) ≫ biprod.fst)
+        (w.hom.f n) := by
   let M := (sH.middleXIso n).inv ≫ F.hom.f n ≫
     (sH'.middleXIso n).hom
   change M = Biprod.ofComponents (u.hom.f n) 0
@@ -868,10 +833,9 @@ private theorem horseshoeComparisonCross_comp_leftAugmentation
         P₃.complex.d 1 0 ≫
           horseshoeComparisonRightAugmentationSource (H := H) (sH := sH) = 0 := by
   let π₂ : H.middle.complex.X 0 ⟶ S.X₂ := H.middle.π.f 0
-  have hπ := H.middle.π.comm 1 0
   have hzero : H.middle.complex.d 1 0 ≫
       π₂ = 0 := by
-    simpa only [π₂, HomologicalComplex.single_obj_d, comp_zero] using hπ.symm
+    exact H.middle.complex_d_comp_π_f_zero
   let D := (sH.middleXIso 1).inv ≫ H.middle.complex.d 1 0 ≫
     (sH.middleXIso 0).hom
   have hcomponent :
@@ -1566,56 +1530,18 @@ private noncomputable def horseshoeComparisonHom :
   augmentation := horseshoeComparisonMiddleHom_augmentation
     hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w
 
-private theorem horseshoeComparisonHom_spec :
-    (horseshoeComparisonHom
-      hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w).Spec
-        (sH := sH) (sH' := sH') := by
-  refine { middle_f := ?_ }
-  intro n
-  change
-    (sH.middleXIso n).inv ≫
-        horseshoeComparisonMiddleComponent
-          hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w n ≫
-        (sH'.middleXIso n).hom =
-      Biprod.ofComponents (u.hom.f n) 0
-        (biprod.inr ≫
-          ((sH.middleXIso n).inv ≫
-            horseshoeComparisonMiddleComponent
-              hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w n ≫
-            (sH'.middleXIso n).hom) ≫ biprod.fst)
-        (w.hom.f n)
-  rw [horseshoeComparisonMiddleComponent_coordinate]
-  unfold horseshoeComparisonMiddleMatrix
-  simp
-
 /-- In an abelian category `C`, take short exact sequences `S,S′`,
 projective endpoint resolutions `P₁,P₃` and `P₁′,P₃′`, and
-horseshoe resolutions `H,H′`. Given a sequence
-map `φ`, endpoint maps `u,w`, and coordinate specifications
-for `H,H′`, there exists a strict comparison with these endpoint
-maps and the stated coordinate formula. -/
-theorem HorseshoeData.nonempty_hom_spec :
-    Nonempty { F : HorseshoeData.Hom
-      (H := H) (H' := H') (φ := φ) (u := u) (w := w) //
-      F.Spec (sH := sH) (sH' := sH') } := by
-  exact ⟨⟨horseshoeComparisonHom
-    hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w,
-    horseshoeComparisonHom_spec
-      hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w⟩⟩
-
-include sH sH' in
-/-- In an abelian category `C`, take short exact sequences `S,S′`,
-projective endpoint resolutions `P₁,P₃` and `P₁′,P₃′`, and
-horseshoe resolutions `H,H′`. Every map of the
-short exact sequences and supplied endpoint projective-resolution
-maps admit a strict comparison of `H` with `H′`. -/
+horseshoe resolutions `H,H′`. Every short-complex map `φ : S → S′`
+and supplied endpoint resolution maps over `φ.τ₁` and `φ.τ₃` admit
+a strict horseshoe comparison over `φ` inducing those endpoint maps.
+The proof obtains endpoint coordinates internally from the projective
+right terms and the short exact degree rows of `H,H′`. -/
 theorem HorseshoeData.nonempty_hom :
     Nonempty (HorseshoeData.Hom
-      (H := H) (H' := H') (φ := φ) (u := u) (w := w)) :=
-  (HorseshoeData.nonempty_hom_spec
-    (hS := hS) (hS' := hS') (P₁ := P₁) (P₃ := P₃)
-    (P₁' := P₁') (P₃' := P₃') (H := H) (H' := H')
-    (sH := sH) (sH' := sH') (φ := φ) (u := u) (w := w)).map Subtype.val
+      (H := H) (H' := H') (φ := φ) (u := u) (w := w)) := by
+  exact ⟨horseshoeComparisonHom
+    hS hS' P₁ P₃ P₁' P₃' H H' H.spec H'.spec φ u w⟩
 
 end CategoryTheory.ProjectiveResolution
 

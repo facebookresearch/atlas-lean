@@ -20,7 +20,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -79,7 +79,7 @@ homothety is reflexive, symmetric and transitive. -/
 theorem isHomothetic_equivalence : Equivalence IsHomothetic :=
   ⟨IsHomothetic.refl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
 
-/-- The period pair obtained by scaling both periods by a complex unit. -/
+/-- The period pair obtained by scaling both periods by a nonzero complex number α (a unit of ℂ). -/
 def scale (L : PeriodPair) (α : ℂˣ) : PeriodPair where
   ω₁ := (α : ℂ) * L.ω₁
   ω₂ := (α : ℂ) * L.ω₂

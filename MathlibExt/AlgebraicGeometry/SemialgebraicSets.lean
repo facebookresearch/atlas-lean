@@ -346,33 +346,29 @@ theorem IsSemialgebraic.preimage_tail {n : ℕ} {s : Set (Fin n → R)} (hs : Is
     IsSemialgebraic (Fin.tail ⁻¹' s : Set (Fin (n + 1) → R)) :=
   hs.preimage_comp Fin.succ
 
+/-- Over a commutative ring with a linear order, the inverse image of a semialgebraic
+set under the map that evaluates `Fin.cons p q` coordinatewise is semialgebraic. -/
+private theorem IsSemialgebraic.preimage_eval_cons {n : ℕ}
+    {s : Set (Fin (n + 1) → R)} (hs : IsSemialgebraic s)
+    (p : MvPolynomial σ R) (q : Fin n → MvPolynomial σ R) :
+    IsSemialgebraic ((fun x => Fin.cons (eval x p) (eval x ∘ q)) ⁻¹' s) := by
+  simp only [← Fin.comp_cons]
+  exact hs.preimage_eval (Fin.cons p q)
+
 /-- The horizontal section at height `t` of a semialgebraic subset of `Fin (n + 1) → R`, whose
 distinguished coordinate is `0`, is semialgebraic. -/
 theorem IsSemialgebraic.preimage_cons_left {n : ℕ} {s : Set (Fin (n + 1) → R)}
     (hs : IsSemialgebraic s) (t : R) :
     IsSemialgebraic {x : Fin n → R | Fin.cons t x ∈ s} := by
-  have hf : (fun x i => eval x ((Fin.cons (C t) X : Fin (n + 1) → MvPolynomial (Fin n) R) i)) =
-      fun x : Fin n → R => (Fin.cons t x : Fin (n + 1) → R) := by
-    funext x i
-    cases i using Fin.cases <;> simp
-  have h := hs.preimage_eval (Fin.cons (C t) X : Fin (n + 1) → MvPolynomial (Fin n) R)
-  rw [hf] at h
-  exact h
+  simpa [Set.preimage, Function.comp_def] using hs.preimage_eval_cons (σ := Fin n) (C t) X
 
 /-- The vertical section over a base point `x` of a semialgebraic subset of `Fin (n + 1) → R`,
 whose distinguished coordinate is `0`, is semialgebraic as a subset of `Fin 1 → R`. -/
 theorem IsSemialgebraic.preimage_cons_right {n : ℕ} {s : Set (Fin (n + 1) → R)}
     (hs : IsSemialgebraic s) (x : Fin n → R) :
     IsSemialgebraic {y : Fin 1 → R | Fin.cons (y 0) x ∈ s} := by
-  have hf : (fun y i => eval y
-      ((Fin.cons (X 0) fun j => C (x j) : Fin (n + 1) → MvPolynomial (Fin 1) R) i)) =
-      fun y : Fin 1 → R => (Fin.cons (y 0) x : Fin (n + 1) → R) := by
-    funext y i
-    cases i using Fin.cases <;> simp
-  have h := hs.preimage_eval
-    (Fin.cons (X 0) fun j => C (x j) : Fin (n + 1) → MvPolynomial (Fin 1) R)
-  rw [hf] at h
-  exact h
+  simpa [Set.preimage, Function.comp_def] using
+    hs.preimage_eval_cons (σ := Fin 1) (X 0) (fun j => C (x j))
 
 /-! ### Sign-condition normal form -/
 

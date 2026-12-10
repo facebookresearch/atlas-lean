@@ -30,6 +30,17 @@ namespace ProbabilityTheory
 
 open MeasureTheory ProbabilityTheory Real
 
+/-- If `A ⊆ B ∪ N` and `N` is `P`-null, then for a finite measure `P` the real measure of
+`A` is at most that of `B`. -/
+private theorem measureReal_le_of_subset_union_null {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsFiniteMeasure P] {A B N : Set Ω} (hsub : A ⊆ B ∪ N) (hN : P N = 0) :
+    P.real A ≤ P.real B := by
+  have hdiff : A \ B ⊆ N := by
+    intro x hx
+    exact (hsub hx.1).resolve_left hx.2
+  exact ENNReal.toReal_mono (measure_ne_top P B)
+    (measure_mono_ae (ae_subset.mpr (measure_mono_null hdiff hN)))
+
 private theorem one_sample_coverage_aux {n : ℕ} (hn : 2 ≤ n) (μ : ℝ) {v : NNReal}
     (hv : v ≠ 0) (c : ℝ) {α : ℝ}
     (hmass : (studentTMeasure (n - 1)).real (Set.Icc (-c) c) ≥ 1 - α)
@@ -79,7 +90,7 @@ private theorem one_sample_coverage_aux {n : ℕ} (hn : 2 ≤ n) (μ : ℝ) {v :
           c * √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) := by
         rw [mul_comm]; exact h1
       exact (le_div_iff₀ hsqrt_n).mpr h2
-  have hS0 : P.real
+  have hS0 : P
       {ω | √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) = 0} = 0 := by
     have hsub0 : {ω | √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) = 0} ⊆
         {ω | √(n : ℝ) * ((∑ i, X ω i) / n - μ) /
@@ -87,45 +98,20 @@ private theorem one_sample_coverage_aux {n : ℕ} (hn : 2 ≤ n) (μ : ℝ) {v :
       intro ω hω
       simp only [Set.mem_ofPred_eq] at hω ⊢
       rw [hω, div_zero]
-    have hEq0 : P.real {ω | √(n : ℝ) * ((∑ i, X ω i) / n - μ) /
-        √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) = 0} =
-        (studentTMeasure (n - 1)).real {t | t = 0} :=
-      hT.measureReal_eq (p := fun t => t = 0) (by
-        show MeasurableSet {t : ℝ | t = 0}
-        rw [Set.ofPred_eq_eq_singleton]
-        exact measurableSet_singleton 0)
-    have hnull : (studentTMeasure (n - 1)).real {t : ℝ | t = 0} = 0 := by
-      have hs : MeasurableSet {t : ℝ | t = 0} := by
-        rw [Set.ofPred_eq_eq_singleton]
-        exact measurableSet_singleton 0
-      have hvol : volume {t : ℝ | t = 0} = 0 := by
-        rw [Set.ofPred_eq_eq_singleton]
-        exact Real.volume_singleton
-      rw [studentTMeasure, measureReal_def, withDensity_apply _ hs,
-        setLIntegral_measure_zero _ _ hvol, ENNReal.toReal_zero]
-    have : IsProbabilityMeasure P := hX.isProbabilityMeasure
-    have hle0 : P.real
-        {ω | √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) = 0} ≤
-        P.real {ω | √(n : ℝ) * ((∑ i, X ω i) / n - μ) /
-          √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) = 0} :=
-      measureReal_mono hsub0 (measure_ne_top _ _)
-    rw [hEq0, hnull] at hle0
-    exact le_antisymm hle0 measureReal_nonneg
+    have hs : MeasurableSet {t : ℝ | t = 0} := by
+      rw [Set.ofPred_eq_eq_singleton]
+      exact measurableSet_singleton 0
+    have hvol : volume {t : ℝ | t = 0} = 0 := by
+      rw [Set.ofPred_eq_eq_singleton]
+      exact Real.volume_singleton
+    refine measure_mono_null hsub0 ?_
+    rw [hT.measure_eq (p := fun t => t = 0) hs, studentTMeasure]
+    exact withDensity_absolutelyContinuous _ _ hvol
   have : IsProbabilityMeasure P := hX.isProbabilityMeasure
   calc 1 - α ≤ (studentTMeasure (n - 1)).real (Set.Icc (-c) c) := hmass
     _ = P.real {ω | |√(n : ℝ) * ((∑ i, X ω i) / n - μ) /
         √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1))| ≤ c} := hEq.symm
-    _ ≤ P.real ({ω | |(∑ i, X ω i) / n - μ| ≤ c *
-          √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) / √(n : ℝ)} ∪
-        {ω | √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) = 0}) :=
-      measureReal_mono hsub (measure_ne_top _ _)
-    _ ≤ P.real {ω | |(∑ i, X ω i) / n - μ| ≤ c *
-          √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) / √(n : ℝ)} +
-        P.real {ω | √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) = 0} :=
-      measureReal_union_le _ _
-    _ = P.real {ω | |(∑ i, X ω i) / n - μ| ≤ c *
-        √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1)) / √(n : ℝ)} := by
-      rw [hS0, add_zero]
+    _ ≤ _ := measureReal_le_of_subset_union_null hsub hS0
 
 set_option linter.unusedVariables false in
 /-- **One-sample `t` interval with exact coverage**: for an i.i.d. `N(mu, v)` sample with
@@ -390,62 +376,8 @@ theorem contrast_interval_coverage {m k : Type*} [Fintype m] [DecidableEq m] [Fi
     rw [hpre0]
     exact withDensity_absolutelyContinuous _ _
       (Real.volume_singleton (a := (0 : ℝ)))
-  have hle : (μ.map fun ω => X *ᵥ β + ε ω) {y : m → ℝ | |tStatistic X a β y| ≤ c}
-      ≤ (μ.map fun ω => X *ᵥ β + ε ω)
-        {y : m → ℝ | |a ⬝ᵥ β - a ⬝ᵥ olsEstimator X y| ≤ c *
-          √(((y - X *ᵥ olsEstimator X y) ⬝ᵥ (y - X *ᵥ olsEstimator X y)) /
-            ((Fintype.card m - Fintype.card k : ℕ) : ℝ) * contrastVariance X a)} := by
-    calc (μ.map fun ω => X *ᵥ β + ε ω) {y : m → ℝ | |tStatistic X a β y| ≤ c}
-        ≤ (μ.map fun ω => X *ᵥ β + ε ω)
-          ({y : m → ℝ | |a ⬝ᵥ β - a ⬝ᵥ olsEstimator X y| ≤ c *
-            √(((y - X *ᵥ olsEstimator X y) ⬝ᵥ (y - X *ᵥ olsEstimator X y)) /
-              ((Fintype.card m - Fintype.card k : ℕ) : ℝ) * contrastVariance X a)}
-          ∪ {y : m → ℝ | (y - X *ᵥ olsEstimator X y) ⬝ᵥ
-            (y - X *ᵥ olsEstimator X y) = 0}) :=
-          measure_mono hsub
-      _ ≤ (μ.map fun ω => X *ᵥ β + ε ω)
-            {y : m → ℝ | |a ⬝ᵥ β - a ⬝ᵥ olsEstimator X y| ≤ c *
-              √(((y - X *ᵥ olsEstimator X y) ⬝ᵥ (y - X *ᵥ olsEstimator X y)) /
-                ((Fintype.card m - Fintype.card k : ℕ) : ℝ) * contrastVariance X a)}
-          + (μ.map fun ω => X *ᵥ β + ε ω)
-            {y : m → ℝ | (y - X *ᵥ olsEstimator X y) ⬝ᵥ
-              (y - X *ᵥ olsEstimator X y) = 0} :=
-          measure_union_le _ _
-      _ = (μ.map fun ω => X *ᵥ β + ε ω)
-          {y : m → ℝ | |a ⬝ᵥ β - a ⬝ᵥ olsEstimator X y| ≤ c *
-            √(((y - X *ᵥ olsEstimator X y) ⬝ᵥ (y - X *ᵥ olsEstimator X y)) /
-              ((Fintype.card m - Fintype.card k : ℕ) : ℝ) * contrastVariance X a)} := by
-          rw [hZ, add_zero]
-  have hP : IsProbabilityMeasure (μ.map fun ω => X *ᵥ β + ε ω) := by
-    have hφ : Measurable (fun v : m → ℝ => X *ᵥ β + σ • v) := by fun_prop
-    have hfg : (fun ω => X *ᵥ β + ε ω)
-        = (fun v : m → ℝ => X *ᵥ β + σ • v) ∘ (fun ω => σ⁻¹ • ε ω) := by
-      funext ω
-      simp only [Function.comp_apply]
-      rw [smul_inv_smul_eq hσ]
-    have hmapfg : (μ.map fun ω => σ⁻¹ • ε ω).map
-          (fun v : m → ℝ => X *ᵥ β + σ • v)
-        = μ.map ((fun v : m → ℝ => X *ᵥ β + σ • v) ∘ (fun ω => σ⁻¹ • ε ω)) :=
-      AEMeasurable.map_map_of_aemeasurable hφ.aemeasurable hε.aemeasurable
-    rw [hfg, ← hmapfg, hε.map_eq]
-    refine ⟨?_⟩
-    rw [Measure.map_apply hφ MeasurableSet.univ, Set.preimage_univ, measure_univ]
-  have hfin : (μ.map fun ω => X *ᵥ β + ε ω)
-      {y : m → ℝ | |a ⬝ᵥ β - a ⬝ᵥ olsEstimator X y| ≤ c *
-        √(((y - X *ᵥ olsEstimator X y) ⬝ᵥ (y - X *ᵥ olsEstimator X y)) /
-          ((Fintype.card m - Fintype.card k : ℕ) : ℝ) * contrastVariance X a)} ≠ ⊤ := by
-    exact ne_top_of_le_ne_top (b := 1) (by simp)
-      (calc (μ.map fun ω => X *ᵥ β + ε ω) _
-          ≤ (μ.map fun ω => X *ᵥ β + ε ω) Set.univ :=
-            measure_mono (Set.subset_univ _)
-        _ = 1 := hP.measure_univ)
-  have hreal : (μ.map fun ω => X *ᵥ β + ε ω).real
-        {y : m → ℝ | |tStatistic X a β y| ≤ c}
-      ≤ (μ.map fun ω => X *ᵥ β + ε ω).real
-        {y : m → ℝ | |a ⬝ᵥ β - a ⬝ᵥ olsEstimator X y| ≤ c *
-          √(((y - X *ᵥ olsEstimator X y) ⬝ᵥ (y - X *ᵥ olsEstimator X y)) /
-            ((Fintype.card m - Fintype.card k : ℕ) : ℝ) * contrastVariance X a)} :=
-    ENNReal.toReal_mono hfin hle
-  exact hSlab.trans hreal
+  have : IsProbabilityMeasure (μ.map fun ω => X *ᵥ β + ε ω) :=
+    (Measure.isProbabilityMeasure_map_iff hf).mpr hε.isProbabilityMeasure
+  exact hSlab.trans (measureReal_le_of_subset_union_null hsub hZ)
 
 end MathlibExt.Probability.Statistics.LinearModel

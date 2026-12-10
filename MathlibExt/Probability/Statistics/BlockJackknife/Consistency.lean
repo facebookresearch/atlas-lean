@@ -71,9 +71,10 @@ theorem card_smul_jackCov_apply {B : ℕ} (hB : 2 ≤ B) (z : Fin B → n → �
 
 variable [Finite n] {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-/-- **Consistency of the scaled block-jackknife covariance, entrywise.** For iid block vectors
-`Z 0, Z 1, …` (`iIndepFun` and identically distributed) with finite second moments in every
-coordinate, almost surely `B · V_jack(Z 0, …, Z (B-1)) → Cov(Z 0)` entrywise as `B → ∞`. -/
+/-- **Consistency of the scaled block-jackknife covariance, entrywise.** Under a probability
+measure `μ`, for iid block vectors `Z 0, Z 1, …` (`iIndepFun` and identically distributed) with
+finitely many coordinates (`[Finite n]`) and finite second moments in every coordinate, almost
+surely `B · V_jack(Z 0, …, Z (B-1)) → Cov(Z 0)` entrywise as `B → ∞`. -/
 theorem ae_tendsto_card_smul_jackCov_apply {Z : ℕ → Ω → n → ℝ} (hindep : iIndepFun Z μ)
     (hident : ∀ b, IdentDistrib (Z b) (Z 0) μ μ) (hL2 : ∀ i, MemLp (fun ω => Z 0 ω i) 2 μ) :
     ∀ᵐ ω ∂μ, ∀ i j, Tendsto (fun B : ℕ => ((B : ℝ) • jackCov (fun b : Fin B => Z b ω)) i j)
@@ -114,7 +115,10 @@ theorem ae_tendsto_card_smul_jackCov_apply {Z : ℕ → Ω → n → ℝ} (hinde
   rw [Fin.sum_univ_eq_sum_range (fun b => Z b ω i * Z b ω j) B,
     Fin.sum_univ_eq_sum_range (fun b => Z b ω i) B, Fin.sum_univ_eq_sum_range (fun b => Z b ω j) B]
 
-/-- **Consistency in the matrix topology**: almost surely `B · V_jack → Cov(Z 0)` as matrices. -/
+/-- **Consistency in the matrix topology**: under a probability measure `μ`, for mutually
+independent (`hindep`), identically distributed (`hident`) random vectors `Z b` with finitely
+many coordinates (`[Finite n]`), each square-integrable (`hL2`), almost surely
+`B · V_jack → Cov(Z 0)` as matrices. -/
 theorem ae_tendsto_card_smul_jackCov {Z : ℕ → Ω → n → ℝ} (hindep : iIndepFun Z μ)
     (hident : ∀ b, IdentDistrib (Z b) (Z 0) μ μ) (hL2 : ∀ i, MemLp (fun ω => Z 0 ω i) 2 μ) :
     ∀ᵐ ω ∂μ, Tendsto (fun B : ℕ => (B : ℝ) • jackCov (fun b : Fin B => Z b ω)) atTop

@@ -25,7 +25,7 @@ namespace MathlibExt.Geometry.CircleSquaringErdosProblem1124Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1124, https://www.erdosproblems.com/1124 (status
-PROVED). UnsolvedMath record UM-30007171 (`EP-1124`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007171 (`EP-1124`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The circle is the closed unit disc and the square is `[0, √π]²`, both of area `π`. Decomposition
 into congruent parts is `MathlibExt`'s `FinitelyEquidecomposableByIsometries`: finitely many

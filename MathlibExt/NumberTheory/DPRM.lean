@@ -211,33 +211,10 @@ private theorem dp_pair_graph :
     (D&1 D< D&2 D∧ D&0 D= D&2 D* D&2 D+ D&1) D∨
       (D&2 D≤ D&1 D∧ D&0 D= D&1 D* D&1 D+ D&1 D+ D&2)
   refine Dioph.ext hset fun v => ?_
-  constructor
-  · rintro (⟨hlt, heq⟩ | ⟨hle, heq⟩)
-    · have hpair : Nat.pair (v &1) (v &2) = v &2 * v &2 + v &1 := by
-        simp [Nat.pair, hlt]
-      have hgoal : Nat.pair (v &1) (v &2) = v &0 := by rw [hpair, heq]
-      exact hgoal
-    · have hneg : ¬ v &1 < v &2 := Nat.not_lt.mpr hle
-      have hpair : Nat.pair (v &1) (v &2) = v &1 * v &1 + v &1 + v &2 := by
-        simp [Nat.pair, hneg]
-      have hgoal : Nat.pair (v &1) (v &2) = v &0 := by rw [hpair, heq]
-      exact hgoal
-  · intro h
-    have heq0 : Nat.pair (v &1) (v &2) = v &0 := h
-    by_cases hlt : v &1 < v &2
-    · left
-      refine ⟨hlt, ?_⟩
-      have hpair : Nat.pair (v &1) (v &2) = v &2 * v &2 + v &1 := by
-        simp [Nat.pair, hlt]
-      rw [hpair] at heq0
-      exact heq0.symm
-    · right
-      have hle : v &2 ≤ v &1 := Nat.le_of_not_gt hlt
-      refine ⟨hle, ?_⟩
-      have hpair : Nat.pair (v &1) (v &2) = v &1 * v &1 + v &1 + v &2 := by
-        simp [Nat.pair, hlt]
-      rw [hpair] at heq0
-      exact heq0.symm
+  show _ ∨ _ ↔ Nat.pair (v &1) (v &2) = v &0
+  by_cases hlt : v &1 < v &2
+  · simp [Nat.pair, hlt, eq_comm]
+  · simp [Nat.pair, hlt, Nat.le_of_not_gt hlt, eq_comm]
 
 /-- `Nat.pair` as a Diophantine function. -/
 private theorem dp_pair_diophFn :
@@ -247,67 +224,13 @@ private theorem dp_pair_diophFn :
 /-- First unpairing projection as a Diophantine function. -/
 private theorem dp_unpair_fst_diophFn :
     Dioph.DiophFn (fun v : Vector3 ℕ 1 => (Nat.unpair (v &0)).1) := by
-  have hS : Dioph {w : Vector3 ℕ 3 | Nat.pair (w &1) (w &0) = w &2} := by
-    have hset : Dioph
-        {w : Vector3 ℕ 3 |
-          (w &1 < w &0 ∧ w &2 = w &0 * w &0 + w &1) ∨
-          (w &0 ≤ w &1 ∧ w &2 = w &1 * w &1 + w &1 + w &0)} :=
-      (D&1 D< D&0 D∧ D&2 D= D&0 D* D&0 D+ D&1) D∨
-        (D&0 D≤ D&1 D∧ D&2 D= D&1 D* D&1 D+ D&1 D+ D&0)
-    refine Dioph.ext hset fun w => ?_
-    constructor
-    · rintro (⟨hlt, heq⟩ | ⟨hle, heq⟩)
-      · have hpair : Nat.pair (w &1) (w &0) = w &0 * w &0 + w &1 := by
-          simp [Nat.pair, hlt]
-        have hgoal : Nat.pair (w &1) (w &0) = w &2 := by rw [hpair, heq]
-        exact hgoal
-      · have hneg : ¬ w &1 < w &0 := Nat.not_lt.mpr hle
-        have hpair : Nat.pair (w &1) (w &0) = w &1 * w &1 + w &1 + w &0 := by
-          simp [Nat.pair, hneg]
-        have hgoal : Nat.pair (w &1) (w &0) = w &2 := by rw [hpair, heq]
-        exact hgoal
-    · intro h
-      have heq0 : Nat.pair (w &1) (w &0) = w &2 := h
-      by_cases hlt : w &1 < w &0
-      · left
-        refine ⟨hlt, ?_⟩
-        have hpair : Nat.pair (w &1) (w &0) = w &0 * w &0 + w &1 := by
-          simp [Nat.pair, hlt]
-        rw [hpair] at heq0
-        exact heq0.symm
-      · right
-        have hle : w &0 ≤ w &1 := Nat.le_of_not_gt hlt
-        refine ⟨hle, ?_⟩
-        have hpair : Nat.pair (w &1) (w &0) = w &1 * w &1 + w &1 + w &0 := by
-          simp [Nat.pair, hlt]
-        rw [hpair] at heq0
-        exact heq0.symm
-  have hex : Dioph {v : Vector3 ℕ 2 | ∃ x, (x :: v) ∈
-      {w : Vector3 ℕ 3 | Nat.pair (w &1) (w &0) = w &2}} :=
-    Dioph.vec_ex1_dioph 2 hS
   refine (Dioph.diophFn_vec _).2 ?_
-  refine Dioph.ext hex fun v => ?_
-  simp only [Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨z, hz⟩
-    have hz' : Nat.pair (v &0) z = v &1 := hz
-    have hup := Nat.unpair_pair (v &0) z
-    rw [hz'] at hup
-    have e1 : ((v ∘ Fin2.fs) &0) = v &1 := rfl
-    have e0 : v Fin2.fz = v &0 := rfl
-    rw [e1, e0]
-    have hgoal : (Nat.unpair (v &1)).1 = v &0 := by rw [hup]
-    exact hgoal
-  · intro h
-    have e1 : ((v ∘ Fin2.fs) &0) = v &1 := rfl
-    have e0 : v Fin2.fz = v &0 := rfl
-    rw [e1, e0] at h
-    refine ⟨(Nat.unpair (v &1)).2, ?_⟩
-    have hpu := Nat.pair_unpair (v &1)
-    have hgoal : Nat.pair (v &0) (Nat.unpair (v &1)).2 = v &1 := by
-      conv_lhs => rw [← h]
-      exact hpu
-    exact hgoal
+  refine Dioph.ext (Dioph.vec_ex1_dioph 2
+    (dp_pair_graph.reindex_dioph (Fin2 3) [&2, &1, &0])) fun v => ?_
+  show (∃ z, Nat.pairEquiv (v &0, z) = v &1) ↔ (Nat.unpair (v &1)).1 = v &0
+  simp only [← Nat.pairEquiv.eq_symm_apply]
+  change (∃ z, (v &0, z) = Nat.unpair (v &1)) ↔ _
+  simp [Prod.ext_iff, eq_comm]
 
 /-- Extracting a base-`u` digit via division and modulus. -/
 private theorem dp_digit_main (u : ℕ) (hu : 2 ≤ u) (N : ℕ) (d : ℕ → ℕ)
@@ -436,67 +359,13 @@ private theorem dp_choose_diophFn :
 /-- Second unpairing projection as a Diophantine function. -/
 private theorem dp_unpair_snd_diophFn :
     Dioph.DiophFn (fun v : Vector3 ℕ 1 => (Nat.unpair (v &0)).2) := by
-  have hS : Dioph {w : Vector3 ℕ 3 | Nat.pair (w &0) (w &1) = w &2} := by
-    have hset : Dioph
-        {w : Vector3 ℕ 3 |
-          (w &0 < w &1 ∧ w &2 = w &1 * w &1 + w &0) ∨
-          (w &1 ≤ w &0 ∧ w &2 = w &0 * w &0 + w &0 + w &1)} :=
-      (D&0 D< D&1 D∧ D&2 D= D&1 D* D&1 D+ D&0) D∨
-        (D&1 D≤ D&0 D∧ D&2 D= D&0 D* D&0 D+ D&0 D+ D&1)
-    refine Dioph.ext hset fun w => ?_
-    constructor
-    · rintro (⟨hlt, heq⟩ | ⟨hle, heq⟩)
-      · have hpair : Nat.pair (w &0) (w &1) = w &1 * w &1 + w &0 := by
-          simp [Nat.pair, hlt]
-        have hgoal : Nat.pair (w &0) (w &1) = w &2 := by rw [hpair, heq]
-        exact hgoal
-      · have hneg : ¬ w &0 < w &1 := Nat.not_lt.mpr hle
-        have hpair : Nat.pair (w &0) (w &1) = w &0 * w &0 + w &0 + w &1 := by
-          simp [Nat.pair, hneg]
-        have hgoal : Nat.pair (w &0) (w &1) = w &2 := by rw [hpair, heq]
-        exact hgoal
-    · intro h
-      have heq0 : Nat.pair (w &0) (w &1) = w &2 := h
-      by_cases hlt : w &0 < w &1
-      · left
-        refine ⟨hlt, ?_⟩
-        have hpair : Nat.pair (w &0) (w &1) = w &1 * w &1 + w &0 := by
-          simp [Nat.pair, hlt]
-        rw [hpair] at heq0
-        exact heq0.symm
-      · right
-        have hle : w &1 ≤ w &0 := Nat.le_of_not_gt hlt
-        refine ⟨hle, ?_⟩
-        have hpair : Nat.pair (w &0) (w &1) = w &0 * w &0 + w &0 + w &1 := by
-          simp [Nat.pair, hlt]
-        rw [hpair] at heq0
-        exact heq0.symm
-  have hex : Dioph {v : Vector3 ℕ 2 | ∃ x, (x :: v) ∈
-      {w : Vector3 ℕ 3 | Nat.pair (w &0) (w &1) = w &2}} :=
-    Dioph.vec_ex1_dioph 2 hS
   refine (Dioph.diophFn_vec _).2 ?_
-  refine Dioph.ext hex fun v => ?_
-  simp only [Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨z, hz⟩
-    have hz' : Nat.pair z (v &0) = v &1 := hz
-    have hup := Nat.unpair_pair z (v &0)
-    rw [hz'] at hup
-    have e1 : ((v ∘ Fin2.fs) &0) = v &1 := rfl
-    have e0 : v Fin2.fz = v &0 := rfl
-    rw [e1, e0]
-    have hgoal : (Nat.unpair (v &1)).2 = v &0 := by rw [hup]
-    exact hgoal
-  · intro h
-    have e1 : ((v ∘ Fin2.fs) &0) = v &1 := rfl
-    have e0 : v Fin2.fz = v &0 := rfl
-    rw [e1, e0] at h
-    refine ⟨(Nat.unpair (v &1)).1, ?_⟩
-    have hpu := Nat.pair_unpair (v &1)
-    have hgoal : Nat.pair (Nat.unpair (v &1)).1 (v &0) = v &1 := by
-      conv_lhs => rw [← h]
-      exact hpu
-    exact hgoal
+  refine Dioph.ext (Dioph.vec_ex1_dioph 2
+    (dp_pair_graph.reindex_dioph (Fin2 3) [&2, &0, &1])) fun v => ?_
+  show (∃ z, Nat.pairEquiv (z, v &0) = v &1) ↔ (Nat.unpair (v &1)).2 = v &0
+  simp only [← Nat.pairEquiv.eq_symm_apply]
+  change (∃ z, (z, v &0) = Nat.unpair (v &1)) ↔ _
+  simp [Prod.ext_iff, eq_comm]
 
 /-- Power difference bound (avoids truncated exponents). -/
 private theorem dp_pow_le (a b n : ℕ) (h : b ≤ a) :
