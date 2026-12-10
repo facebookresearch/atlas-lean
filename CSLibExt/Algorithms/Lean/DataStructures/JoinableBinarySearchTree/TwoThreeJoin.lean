@@ -226,53 +226,54 @@ public theorem joinR23_spec (l : Tree23 α) (x : α) (r : Tree23 α)
         · simp only [height23]; omega
         · simp only [inorder23]; rw [hin]; simp [List.append_assoc, List.cons_append]
 
+/-- Consequences of the disjunctive `upi` specification shared by `joinL23_spec` and
+`joinR23_spec`: if `u` is either `Eqi t` with `t` complete of height `h` and inorder `xs`,
+or `Of t1 a t2` with `t1`, `t2` complete of height `h` and `inorder23 t1 ++ a :: inorder23 t2
+= xs`, then `hi23 u = h`, `treei u` is complete, and `inorder23 (treei u) = xs`. -/
+private theorem treei_of_upi_spec {u : Upi23 α} {h : ℕ} {xs : List α}
+    (hu : (∃ t, u = .Eqi t ∧ complete23 t ∧ height23 t = h ∧ inorder23 t = xs) ∨
+      (∃ t1 a t2, u = .Of t1 a t2 ∧ complete23 t1 ∧ complete23 t2 ∧
+        height23 t1 = h ∧ height23 t2 = h ∧ inorder23 t1 ++ a :: inorder23 t2 = xs)) :
+    hi23 u = h ∧ complete23 (treei u) ∧ inorder23 (treei u) = xs := by
+  rcases hu with ⟨t, rfl, hct, hht, hin⟩ | ⟨t1, a, t2, rfl, hct1, hct2, hht1, hht2, hin⟩
+  · exact ⟨hht, hct, hin⟩
+  · exact ⟨hht1, ⟨by omega, hct1, hct2⟩, hin⟩
+
 /-- `hi` of `joinL23`: the `upi` has the height of `r`. -/
 public theorem hi23_joinL23 (l : Tree23 α) (x : α) (r : Tree23 α)
     (hc_l : complete23 l) (hc_r : complete23 r) (hle : height23 l ≤ height23 r) :
-    hi23 (joinL23 l x r) = height23 r := by
-  rcases joinL23_spec l x r hc_l hc_r hle with ⟨t, hrec, _, hht, _⟩ | ⟨t1, _, _, hrec, _, _, hht1, _, _⟩
-  · rw [hrec]; exact hht
-  · rw [hrec]; exact hht1
+    hi23 (joinL23 l x r) = height23 r :=
+  (treei_of_upi_spec (joinL23_spec l x r hc_l hc_r hle)).1
 
 /-- `treei` of `joinL23` is complete. -/
 public theorem treei_complete_joinL23 (l : Tree23 α) (x : α) (r : Tree23 α)
     (hc_l : complete23 l) (hc_r : complete23 r) (hle : height23 l ≤ height23 r) :
-    complete23 (treei (joinL23 l x r)) := by
-  rcases joinL23_spec l x r hc_l hc_r hle with ⟨t, hrec, hct, _, _⟩ | ⟨t1, _, t2, hrec, hct1, hct2, hht1, hht2, _⟩
-  · rw [hrec]; exact hct
-  · rw [hrec]; exact ⟨by omega, hct1, hct2⟩
+    complete23 (treei (joinL23 l x r)) :=
+  (treei_of_upi_spec (joinL23_spec l x r hc_l hc_r hle)).2.1
 
 /-- `treei` of `joinL23` has the joined inorder. -/
 public theorem inorder_treei_joinL23 (l : Tree23 α) (x : α) (r : Tree23 α)
     (hc_l : complete23 l) (hc_r : complete23 r) (hle : height23 l ≤ height23 r) :
-    inorder23 (treei (joinL23 l x r)) = inorder23 l ++ x :: inorder23 r := by
-  rcases joinL23_spec l x r hc_l hc_r hle with ⟨t, hrec, _, _, hin⟩ | ⟨t1, a, t2, hrec, _, _, _, _, hin⟩
-  · rw [hrec]; exact hin
-  · rw [hrec]; exact hin
+    inorder23 (treei (joinL23 l x r)) = inorder23 l ++ x :: inorder23 r :=
+  (treei_of_upi_spec (joinL23_spec l x r hc_l hc_r hle)).2.2
 
 /-- `hi` of `joinR23`: the `upi` has the height of `l`. -/
 public theorem hi23_joinR23 (l : Tree23 α) (x : α) (r : Tree23 α)
     (hc_l : complete23 l) (hc_r : complete23 r) (hle : height23 r ≤ height23 l) :
-    hi23 (joinR23 l x r) = height23 l := by
-  rcases joinR23_spec l x r hc_l hc_r hle with ⟨t, hrec, _, hht, _⟩ | ⟨t1, _, _, hrec, _, _, hht1, _, _⟩
-  · rw [hrec]; exact hht
-  · rw [hrec]; exact hht1
+    hi23 (joinR23 l x r) = height23 l :=
+  (treei_of_upi_spec (joinR23_spec l x r hc_l hc_r hle)).1
 
 /-- `treei` of `joinR23` is complete. -/
 public theorem treei_complete_joinR23 (l : Tree23 α) (x : α) (r : Tree23 α)
     (hc_l : complete23 l) (hc_r : complete23 r) (hle : height23 r ≤ height23 l) :
-    complete23 (treei (joinR23 l x r)) := by
-  rcases joinR23_spec l x r hc_l hc_r hle with ⟨t, hrec, hct, _, _⟩ | ⟨t1, _, t2, hrec, hct1, hct2, hht1, hht2, _⟩
-  · rw [hrec]; exact hct
-  · rw [hrec]; exact ⟨by omega, hct1, hct2⟩
+    complete23 (treei (joinR23 l x r)) :=
+  (treei_of_upi_spec (joinR23_spec l x r hc_l hc_r hle)).2.1
 
 /-- `treei` of `joinR23` has the joined inorder. -/
 public theorem inorder_treei_joinR23 (l : Tree23 α) (x : α) (r : Tree23 α)
     (hc_l : complete23 l) (hc_r : complete23 r) (hle : height23 r ≤ height23 l) :
-    inorder23 (treei (joinR23 l x r)) = inorder23 l ++ x :: inorder23 r := by
-  rcases joinR23_spec l x r hc_l hc_r hle with ⟨t, hrec, _, _, hin⟩ | ⟨t1, a, t2, hrec, _, _, _, _, hin⟩
-  · rw [hrec]; exact hin
-  · rw [hrec]; exact hin
+    inorder23 (treei (joinR23 l x r)) = inorder23 l ++ x :: inorder23 r :=
+  (treei_of_upi_spec (joinR23_spec l x r hc_l hc_r hle)).2.2
 
 /-- The overall 2-3-tree `join` (Ex. 10.3): descend into the taller side,
 or build a `Node2` at equal heights. Following the general idea of the
@@ -286,34 +287,27 @@ public def join23 : Tree23 α → α → Tree23 α → Tree23 α
     else if height23 l < height23 r then treei (joinL23 l x r)
     else .Node2 l x r
 
+/-- For complete `l` and `r`, `join23 l x r` is complete and has inorder
+`inorder23 l ++ x :: inorder23 r`. -/
+private theorem join23_spec (l : Tree23 α) (x : α) (r : Tree23 α)
+    (hc_l : complete23 l) (hc_r : complete23 r) :
+    complete23 (join23 l x r) ∧ inorder23 (join23 l x r) = inorder23 l ++ x :: inorder23 r := by
+  simp only [join23]
+  split_ifs with h1 h2
+  · exact (treei_of_upi_spec (joinR23_spec l x r hc_l hc_r (by omega))).2
+  · exact (treei_of_upi_spec (joinL23_spec l x r hc_l hc_r (by omega))).2
+  · exact ⟨⟨by omega, hc_l, hc_r⟩, rfl⟩
+
 /-- `join23` preserves completeness (Ex. 10.3, first property). -/
 public theorem complete_join23 (l : Tree23 α) (x : α) (r : Tree23 α)
-    (hc_l : complete23 l) (hc_r : complete23 r) : complete23 (join23 l x r) := by
-  simp only [join23]
-  by_cases h1 : height23 l > height23 r
-  · rw [ite_eq_left h1]
-    exact treei_complete_joinR23 l x r hc_l hc_r (by omega)
-  · rw [ite_eq_right h1]
-    by_cases h2 : height23 l < height23 r
-    · rw [ite_eq_left h2]
-      exact treei_complete_joinL23 l x r hc_l hc_r (by omega)
-    · rw [ite_eq_right h2]
-      exact ⟨by omega, hc_l, hc_r⟩
+    (hc_l : complete23 l) (hc_r : complete23 r) : complete23 (join23 l x r) :=
+  (join23_spec l x r hc_l hc_r).1
 
 /-- `join23` has the joined inorder (Ex. 10.3, second property). -/
 public theorem inorder_join23 (l : Tree23 α) (x : α) (r : Tree23 α)
     (hc_l : complete23 l) (hc_r : complete23 r) :
-    inorder23 (join23 l x r) = inorder23 l ++ x :: inorder23 r := by
-  simp only [join23]
-  by_cases h1 : height23 l > height23 r
-  · rw [ite_eq_left h1]
-    exact inorder_treei_joinR23 l x r hc_l hc_r (by omega)
-  · rw [ite_eq_right h1]
-    by_cases h2 : height23 l < height23 r
-    · rw [ite_eq_left h2]
-      exact inorder_treei_joinL23 l x r hc_l hc_r (by omega)
-    · rw [ite_eq_right h2]
-      rfl
+    inorder23 (join23 l x r) = inorder23 l ++ x :: inorder23 r :=
+  (join23_spec l x r hc_l hc_r).2
 
 end JoinableBinarySearchTree
 

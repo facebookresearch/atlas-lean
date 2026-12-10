@@ -25,9 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnitLengthTreeGridEmbeddingWanted
+public import CSLibExt.Complexity.NPComplete.BinaryTreePartialGridRecognitionDefs
 
 @[expose] public section
 
@@ -70,21 +68,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed instance of `UnitLengthTreeGridEmbeddingWanted`
-(a simple edge list whose graph is a tree) in which every vertex has degree at most `3`. -/
-def WellFormed (i : UnitLengthTreeGridEmbeddingInstance) : Prop :=
-  UnitLengthTreeGridEmbedding.WellFormed i ∧ ∀ v : Fin i.1, ((Graph i).neighborSet v).ncard ≤ 3
-
-open Classical in
-/-- BINARY TREE ∩ PARTIAL GRID RECOGNITION as a decision problem over bitstrings. -/
-noncomputable def binaryTreePartialGridRecognitionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitLengthTreeGridEmbeddingInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ UnitLengthTreeGridEmbedding.UnitLengthTreeGridEmbeddingFeasible i)
-  | none => false
 
 /-- **BINARY TREE ∩ PARTIAL GRID RECOGNITION belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

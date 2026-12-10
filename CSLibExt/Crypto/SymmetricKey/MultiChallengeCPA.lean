@@ -130,8 +130,7 @@ theorem asymptoticallySecure_lrCpaExp_of_polyQueryCPASecure {M K C R : ℕ → T
     (fun _ hB => hB.elim fun p hp => ⟨p, hp, p, fun n =>
       LRCPAAdversary.toCPA_queryBounded (hp n) _⟩) hsec
 
-/-- **Multi-challenge left-or-right CPA security from single-challenge security**
-(Bellare, Desai, Jokipii and Rogaway, Theorem 4).
+/-- **Q-query multi-challenge CPA security from single-challenge security, as a statement.**
 
 1. Let `S` be a private-key encryption scheme (`SymmEncScheme`) whose message type has a default
    element, with keys and ciphertexts in any types, let `Q ≥ 1`, and let `B` be a multi-challenge

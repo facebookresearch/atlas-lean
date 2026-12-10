@@ -237,10 +237,15 @@ lies in at least $(1 + c)^r$ edges of $H$.
 Erdős and Lovász state as their Theorem 2: "A $(k + 1)$-chromatic $r$-uniform hypergraph contains an
 edge which is intersected by at least $k^{r-1}/4$ other edges. Thus, the valency of at least one
 vertex is $> k^{r-1}/4r$." With $k = 2$, a hypergraph as above has a vertex in more than
-$2^{r-1}/(4r)$ edges; the bound $(1 + c)^r$ follows from this for a small absolute $c$ once $r$ is
-large, while for every $r$ some vertex lies in two edges (pairwise disjoint edges can be
-$2$-colored). erdosproblems.com/833 states: "This was solved by Erdős and Lovász [ErLo75], who
-proved in particular that there is a vertex contained in at least $\frac{2^{r-1}}{4r}$ many edges."
+$2^{r-1}/(4r)$ edges. erdosproblems.com/833 states: "This was solved by Erdős and Lovász [ErLo75],
+who proved in particular that there is a vertex contained in at least $\frac{2^{r-1}}{4r}$ many
+edges."
+
+As of 7 December 2026, the Lean statement `threeChromaticHighDegreeVertex_holds` is proved in this
+library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee). Its refereed source, in the form quoted above, is P.
+Erdős and L. Lovász, Colloq. Math. Soc. János Bolyai 10 (1975), 609–627, Theorem 2.
 
 Source: P. Erdős and L. Lovász, Problems and results on 3-chromatic hypergraphs and some related
 questions, Infinite and finite sets (Colloq. Keszthely, 1973), Colloq. Math. Soc. János Bolyai 10
@@ -250,6 +255,9 @@ commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines 15675
 status "proved", last update 2025-08-31).
 -/
 public theorem threeChromaticHighDegreeVertex_holds : threeChromaticHighDegreeVertex := by
+  -- The bound (1 + c)^r follows from Erdős and Lovász's 2^(r-1)/(4r) for a small absolute c once r
+  -- is large, while for every r some vertex lies in two edges (pairwise disjoint edges can be
+  -- 2-colored).
   classical
   refine ⟨1 / 16, by norm_num, fun r hr n H hunif _ h₂ => ?_⟩
   rw [show (1 + 1 / 16 : ℝ) = 17 / 16 by norm_num]

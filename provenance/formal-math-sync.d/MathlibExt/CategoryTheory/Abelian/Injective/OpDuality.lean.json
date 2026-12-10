@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Abelian/Injective/OpDuality.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "6d0577a757d07f037dc1ea30d827d64a9e200144da9369c30e4e5f654919f4cc", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "66e9fcef7757316c731856bebf0286fe4f9189c2eb537953906d0aca38be0b10"}
-  ]
-}

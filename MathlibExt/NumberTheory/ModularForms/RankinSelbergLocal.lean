@@ -66,13 +66,14 @@ private lemma sq_rec (hrec : ∀ k, b (k + 2) = t * b (k + 1) - q * b k) (k : �
   rw [h3, h2]
   ring
 
--- `(Σ b_k X^k) (1 - tX + qX²) = 1`.
-private lemma mk_mul_eq_one (h0 : b 0 = 1) (h1 : b 1 = t)
-    (hrec : ∀ k, b (k + 2) = t * b (k + 1) - q * b k) :
-    mk b * (1 - C t * X + C q * X ^ 2) = 1 := by
+/-- If `c 0 = 1`, `c 1 = -a` and `c (k + 2) = -a * c (k + 1) - r * c k` for all `k`, then
+`(Σ c_k X^k) (1 + aX + rX²) = 1`. -/
+private lemma mk_mul_quad_eq_one {c : ℕ → ℂ} {a r : ℂ} (h0 : c 0 = 1) (h1 : c 1 = -a)
+    (hrec : ∀ k, c (k + 2) = -a * c (k + 1) - r * c k) :
+    mk c * (1 + C a * X + C r * X ^ 2) = 1 := by
   ext n
-  rw [mul_comm, add_mul, sub_mul, one_mul, map_add, map_sub,
-    show C t * X = C t * X ^ 1 by rw [pow_one], coeff_C_mul_X_pow_mul, coeff_C_mul_X_pow_mul,
+  rw [mul_comm, add_mul, add_mul, one_mul, map_add, map_add,
+    show C a * X = C a * X ^ 1 by rw [pow_one], coeff_C_mul_X_pow_mul, coeff_C_mul_X_pow_mul,
     coeff_one]
   rcases n with _ | _ | n
   · simp [h0]
@@ -82,37 +83,32 @@ private lemma mk_mul_eq_one (h0 : b 0 = 1) (h1 : b 1 = t)
       show n + 2 ≠ 0 by omega, hrec n]
     ring
 
+-- `(Σ b_k X^k) (1 - tX + qX²) = 1`.
+private lemma mk_mul_eq_one (h0 : b 0 = 1) (h1 : b 1 = t)
+    (hrec : ∀ k, b (k + 2) = t * b (k + 1) - q * b k) :
+    mk b * (1 - C t * X + C q * X ^ 2) = 1 := by
+  have h := mk_mul_quad_eq_one (a := -t) (r := q) h0 (by rw [h1, neg_neg])
+    fun k => by rw [hrec k, neg_neg]
+  simpa [sub_eq_add_neg] using h
+
 -- `(Σ (-1)^k b_k X^k) (1 + tX + qX²) = 1`.
 private lemma mk_neg_mul_eq_one (h0 : b 0 = 1) (h1 : b 1 = t)
     (hrec : ∀ k, b (k + 2) = t * b (k + 1) - q * b k) :
     mk (fun k => (-1) ^ k * b k) * (1 + C t * X + C q * X ^ 2) = 1 := by
-  ext n
-  rw [mul_comm, add_mul, add_mul, one_mul, map_add, map_add,
-    show C t * X = C t * X ^ 1 by rw [pow_one], coeff_C_mul_X_pow_mul, coeff_C_mul_X_pow_mul,
-    coeff_one]
-  rcases n with _ | _ | n
-  · simp [h0]
-  · simp [h0, h1]
-  · simp only [coeff_mk, show 1 ≤ n + 2 by omega, show 2 ≤ n + 2 by omega, ↓reduceIte,
-      show n + 2 - 1 = n + 1 by omega, show n + 2 - 2 = n by omega,
-      show n + 2 ≠ 0 by omega, hrec n, pow_succ]
-    ring
+  refine mk_mul_quad_eq_one (by simp [h0]) (by simp [h1]) fun k => ?_
+  rw [hrec k, pow_succ, pow_succ]
+  ring
 
 -- `(Σ q^j X^{2j}) (1 - qX²) = 1`.
 private lemma mk_even_mul_eq_one (q : ℂ) :
     mk (fun k => if Even k then q ^ (k / 2) else 0) * (1 - C q * X ^ 2) = 1 := by
-  ext n
-  rw [mul_comm, sub_mul, one_mul, map_sub, coeff_C_mul_X_pow_mul, coeff_one]
-  rcases n with _ | _ | n
-  · simp
-  · simp
-  · have he : Even (n + 2) ↔ Even n := by
-      rw [show n + 2 = n + 1 + 1 from rfl, Nat.even_add_one, Nat.even_add_one, not_not]
-    simp only [coeff_mk, show 2 ≤ n + 2 by omega, ↓reduceIte, show n + 2 - 2 = n by omega,
-      show n + 2 ≠ 0 by omega, he]
-    split_ifs with hn
-    · rw [show (n + 2) / 2 = n / 2 + 1 by omega, pow_succ]; ring
-    · ring
+  have h := mk_mul_quad_eq_one (c := fun k => if Even k then q ^ (k / 2) else 0) (a := 0)
+    (r := -q) (by simp) (by simp) fun k => by
+      simp only [Nat.even_add, even_two, iff_true, neg_zero, zero_mul, zero_sub, neg_mul, neg_neg]
+      split_ifs
+      · rw [show (k + 2) / 2 = k / 2 + 1 by omega, pow_succ]; ring
+      · ring
+  simpa [sub_eq_add_neg] using h
 
 -- `(Σ q^{2j} X^{4j}) (1 - q²X⁴) = 1`.
 private lemma mk_four_mul_eq_one (q : ℂ) :
