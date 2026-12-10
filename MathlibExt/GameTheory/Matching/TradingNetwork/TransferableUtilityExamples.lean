@@ -175,10 +175,6 @@ network with two agents `i` and `j` and two trades `χ` and `ψ`, both sold by `
 `uᵢ(Ψ) = -4` and `uⱼ(Ψ) = 3` for every nonempty `Ψ` and `uᵢ(∅) = uⱼ(∅) = 0` (`twoTrades`), the
 empty outcome is stable, but there is no competitive equilibrium, so no price vector supports it.
 
-Source's version: Hatfield et al. restrict the competitive equilibria to the form `[∅; p]` with
-their Theorem 3, which assumes full substitutability; their Theorem 2 suffices, as `∅` is the only
-efficient set of trades.
-
 Source: J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and A. Westkamp, *Stability and
 Competitive Equilibrium in Trading Networks*, Journal of Political Economy 121(5) (2013), 966–1005,
 Section III.B, Example 1, p. 982 (the published version, read). -/
@@ -605,10 +601,6 @@ network with agents `i`, `j`, `k` and `l` and four trades, `ψ` and `ψ̂` sold 
 `ω` and `0` otherwise, `uⱼ(Ψ)` is `3/4` if `Ψ` contains `ψ̂` or `ω̂` and `0` otherwise, and `k`
 and `l` value selling both of their trades at `-∞` and anything else at `0`
 (`complementaryInputs`), no outcome is stable, and so there is no competitive equilibrium.
-
-Source's version: Hatfield et al. give the example for Theorem 7 and Corollary 1, ruling out the
-outcomes in which a seller sells both of its trades and those whose trades are `{ψ, ω}`, `{ψ̂}` or
-`{ω̂}`; the proof here also rules out the other six sets of trades, by blocks of the same kinds.
 
 Source: J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and A. Westkamp, *Stability and
 Competitive Equilibrium in Trading Networks*, Journal of Political Economy 121(5) (2013), 966–1005,
