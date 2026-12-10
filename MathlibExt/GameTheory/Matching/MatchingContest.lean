@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.HellySelection
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.MeasureTheory.Measure.Stieltjes
@@ -19,9 +18,29 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Order.Monotone.Basic
 public import Mathlib.Basic.ENNReal.Basic
 
+/-!
+# Matching contests with costly signals
+
+Men and women with private attributes send costly signals and are matched assortatively by their
+signals (`matchingContest` bundles the model): the contest data and their admissibility
+(`AdmissibleMatchingContest`), the assortative matchings of given signals
+(`IsAssortativeMatching`), the interim expected payoffs of a man and of a woman
+(`interimPayoffM`, `interimPayoffW`) and Bayesian equilibrium (`IsBayesNashContest`).
+
+## Implementation notes
+
+The definitions realize the wanted definition of Matching contests with costly signals with its
+signature and docstring unchanged; the namespace is this module's.
+
+## References
+
+* H. C. Hoppe, B. Moldovanu and A. Sela, *The theory of assortative matching based on costly
+  signals*, Review of Economic Studies 76 (2009), 253–281, Section 2 and Section 3.1.
+-/
+
 @[expose] public section
 
-namespace WantedExt.GameTheory
+namespace MathlibExt.GameTheory.Matching.MatchingContest
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal BigOperators
@@ -138,11 +157,15 @@ Source: Heidrun C. Hoppe, Benny Moldovanu and Aner Sela, "The theory of assortat
 matching based on costly signals", Review of Economic Studies 76 (2009), 253–281,
 Section 2 and the opening of Section 3.1, whose maximization problem gives an unmatched
 agent `-b`. https://doi.org/10.1111/j.1467-937X.2008.00517.x -/
-public def_wanted matchingContest :
+def matchingContest :
     {IsSymm : AdmissibleMatchingContest → (ℝ → ℝ) → (ℝ → ℝ) → Prop //
       ∀ C β γ, IsSymm C β γ ↔
         (IsBayesNashContest C.val β γ ∧
         StrictMonoOn β (supportF C.val) ∧ StrictMonoOn γ (supportG C.val) ∧
-        DifferentiableOn ℝ β (supportF C.val) ∧ DifferentiableOn ℝ γ (supportG C.val))}
+        DifferentiableOn ℝ β (supportF C.val) ∧ DifferentiableOn ℝ γ (supportG C.val))} :=
+  ⟨fun C β γ => IsBayesNashContest C.val β γ ∧
+      StrictMonoOn β (supportF C.val) ∧ StrictMonoOn γ (supportG C.val) ∧
+      DifferentiableOn ℝ β (supportF C.val) ∧ DifferentiableOn ℝ γ (supportG C.val),
+    fun _ _ _ => Iff.rfl⟩
 
-end WantedExt.GameTheory
+end MathlibExt.GameTheory.Matching.MatchingContest
