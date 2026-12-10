@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/HallSubgroupPrimeSetIntersectionKourovka18Problem38Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "28b1460994a15feebf906d7cc67ffb3203ddc80946b3a957993df1a8f8f3e8a1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "244eb6cb56a2844cda717d25a8c33703ceb8f034c78ff0fc30e017230d81b0c3"}
+    {"path": "WantedExt/GroupTheory/HallSubgroupPrimeSetIntersectionKourovka18Problem38Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "610a45cb3b6e0de2a02af71a61410ebab87b9f8a9460619221bc09ec0711e81f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: Move the definition `IsPiNumber` to MathlibExt/GroupTheory/HallSubgroupPrimeSetIntersectionPiNumber.lean and import it from there.", "upstream_sha256": "244eb6cb56a2844cda717d25a8c33703ceb8f034c78ff0fc30e017230d81b0c3"}
   ]
 }
