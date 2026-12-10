@@ -1,3 +1,5 @@
-# A dominating denominator vanishes with probability zero
+# A dominating denominator vanishes on a null set
 
-If $L \ge p_{\theta^*}$ pointwise, $p_{\theta^*} \ge 0$ is measurable and $\nu$ is s-finite, then $\{z : L(D_0) = 0\}$ is null under $P_{\theta^*} \otimes \nu$.
+Suppose $p_\theta(x) \ge 0$ for every
+$\theta$ and $x$, $p_{\theta^*}$ is measurable, $\nu$ is s-finite and $L \ge p_{\theta^*}$
+pointwise. Then $\{z : L(D_0) = 0\}$ has $(P_{\theta^*} \otimes \nu)$-measure zero.

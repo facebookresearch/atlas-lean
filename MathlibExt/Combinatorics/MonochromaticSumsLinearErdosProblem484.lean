@@ -48,7 +48,7 @@ namespace MathlibExt.Combinatorics.MonochromaticSumsLinearErdosProblem484Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #484, https://www.erdosproblems.com/484 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006894 (`EP-484`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006894 (`EP-484`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A colouring is any `f : ℕ → Fin k`; only its values on `{1, …, N}` matter. `c` does not depend on
 `k`; `N₀` does. Compared with the formal-conjectures statement `ErdosProblems/484.lean` (equivalent;

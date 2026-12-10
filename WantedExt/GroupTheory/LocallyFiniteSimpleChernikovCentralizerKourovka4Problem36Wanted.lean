@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.LocallyFiniteSimpleChernikovCentralizerKourovka
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.36 (O. H.
-Kegel). UnsolvedMath record UM-00700244 (`KOU-4.36`), dataset ulamai/UnsolvedMath v1.8.0.
+Kegel). UnsolvedMath record UM-00700244 (`KOU-4.36`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A Chernikov group is a finite extension of a direct product of finitely many quasicyclic (Prüfer)
 groups: `IsChernikov` of `GroupClassesShared` (an abelian subgroup of finite index with the minimal

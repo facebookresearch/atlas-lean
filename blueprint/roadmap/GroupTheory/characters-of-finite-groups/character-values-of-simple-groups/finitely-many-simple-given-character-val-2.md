@@ -1,4 +1,4 @@
-# Kourovka Problem 11.97 has a negative answer
+# Negation of Kourovka Problem 11.97, as a statement
 
 There is a finite set $S$ of complex numbers
 such that for every natural number $N$ there is a finite non-abelian simple group $G$ with more

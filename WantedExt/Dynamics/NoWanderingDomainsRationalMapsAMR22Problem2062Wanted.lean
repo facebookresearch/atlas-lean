@@ -30,7 +30,7 @@ namespace MathlibExt.Dynamics.NoWanderingDomainsRationalMapsAMR22Problem2062Want
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 2.62 (I. N. Baker; question of Jakobson). UnsolvedMath
-record UM-02302062 (`AMR-022-2062`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-02302062 (`AMR-022-2062`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A rational map of degree at least `2` is a continuous self-map `F` of the Riemann sphere `OnePoint
 ℂ` agreeing with `p/q` off the zeros of `q`, for coprime `p`, `q` with `max (deg p) (deg q) ≥ 2`;

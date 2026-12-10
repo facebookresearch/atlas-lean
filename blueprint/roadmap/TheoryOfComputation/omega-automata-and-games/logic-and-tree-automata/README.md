@@ -1,6 +1,7 @@
 # Logic and tree automata
 
 - [Monadic second-order logic over words](monadic-second-order-logic-over-words.md)
+- [Word models and satisfaction](word-models-and-satisfaction/README.md)
 - [Büchi–Elgot–Trakhtenbrot theorem](buchielgottrakhtenbrot-theorem.md)
 - [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
 - [Determinization, closure and decision properties of regular tree languages](determinization-closure-and-decision-properties.md)
@@ -12,6 +13,14 @@
 - [The minimal deterministic tree automaton is unique](minimal-deterministic-tree-automaton.md)
 - [Universality of nondeterministic tree automata is EXPTIME-complete](universality-of-tree-automata-is-exptime-complete.md)
 - [Weak monadic second-order logic of $k$ successors](weak-monadic-second-order-logic-of-k-successors.md)
+- [WS$k$S syntax and semantics](wsks-syntax-and-semantics/README.md)
 - [The WS$k$S-definable tree languages are the recognizable ones](wsks-definable-tree-languages-are-the-recognizable-ones.md)
 - [Decidability of WS$k$S](decidability-of-wsks.md)
 - [Separability of regular tree languages by deterministic tree-walking automata is undecidable](separability-of-regular-tree-languages-by-determ.md)
+- [Finiteness of a bounded ranked alphabet](finite-ranked-symbols-of-arity-lt.md)
+- [Root states of runs](exists-run-func-iff.md)
+- [Acceptance through an accepting root state](mem-language-iff.md)
+- [Recognition by a finite tree automaton](is-recognizable-language.md)
+- [Determinism and target fibers](deterministic-iff-subsingleton-targets.md)
+- [Uniqueness of deterministic bottom-up runs](run-unique.md)
+- [The Rabin–Mostowski parity index problem for infinite-tree automata](rabin-mostowski-parity-index-problem.md)

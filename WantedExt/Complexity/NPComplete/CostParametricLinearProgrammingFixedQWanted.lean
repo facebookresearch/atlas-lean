@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.CostParametricLinearProgrammingWanted
+public import CSLibExt.Complexity.NPComplete.CostParametricLinearProgrammingFixedQDefs
 
 @[expose] public section
 
@@ -37,14 +35,14 @@ open MetaMathlibExt.Complexity.NPComplete.CostParametricLinearProgramming
 # COST-PARAMETRIC LINEAR PROGRAMMING for fixed q > 0 is NP-complete
 
 For a fixed positive rational `q`: COST-PARAMETRIC LINEAR PROGRAMMING ([MP3],
-`CostParametricLinearProgrammingWanted`) restricted to instances whose bound is `q`.
+`CostParametricLinearProgrammingDefs`) restricted to instances whose bound is `q`.
 INSTANCE: a finite set `X` of pairs `(x, b)`, where `x` is an `m`-tuple of integers and `b` is an
 integer, and a set `J ⊆ {1, 2, …, m}`. QUESTION: is there an `m`-tuple `c` with rational entries
 such that `(c · c)^{1/2} ≤ q` and such that, if `Y` is the set of all `m`-tuples `y` with
 non-negative rational entries satisfying `x · y ≥ b` for all `(x, b) ∈ X`, then the minimum of
 `∑_{j ∈ J} cⱼ yⱼ` over all `y ∈ Y` exceeds `½ max {|cⱼ| : j ∈ J} + ∑_{j ∈ J} min {0, cⱼ}`?
 
-The instance and the question are those of `CostParametricLinearProgrammingWanted`; `q` is a
+The instance and the question are those of `CostParametricLinearProgrammingDefs`; `q` is a
 parameter of the decision problem and of the theorem, and `WellFormed q` requires the encoded
 bound of the instance to equal `q` (as a rational number, whatever numerator and denominator
 encode it).
@@ -57,21 +55,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance for the fixed bound `q`: the [MP3] well-formedness, and the
-instance's bound is `q`. -/
-def WellFormed (q : ℚ) (i : CostParametricLinearProgrammingInstance) : Prop :=
-  CostParametricLinearProgramming.WellFormed i ∧ qVal i = q
-
-open Classical in
-/-- COST-PARAMETRIC LINEAR PROGRAMMING with the bound fixed to `q` as a decision problem over
-bitstrings. -/
-noncomputable def costParametricLinearProgrammingFixedQDec (q : ℚ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CostParametricLinearProgrammingInstance) x with
-  | some i => decide (WellFormed q i ∧ CostParametricLinearProgrammingFeasible i)
-  | none => false
 
 /-- **COST-PARAMETRIC LINEAR PROGRAMMING belongs to NP for every fixed `q > 0`.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/

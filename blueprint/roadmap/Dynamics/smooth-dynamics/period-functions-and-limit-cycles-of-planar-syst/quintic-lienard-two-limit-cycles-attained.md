@@ -5,7 +5,7 @@ There is a real polynomial $F$ of degree at most five such that $\dot x=y-F(x),\
 ## Depends on
 The planar solution and isolated-image definitions in the universal upper bound.
 
-- [At most two limit cycles in the quintic Liénard model](quintic-lienard-at-most-two-limit-cycles.md)
+- [At most two limit cycles in the quintic Liénard model, as a statement](quintic-lienard-at-most-two-limit-cycles.md)
 
 ## Proof depends on
 - [Quintic Liénard upper bound](quintic-lienard-at-most-two-limit-cycles.md), to exclude further cycles after a two-cycle construction.
