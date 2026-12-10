@@ -28,7 +28,7 @@ example (p : Fin 2 → I) (hp : (p 0 : ℝ) < p 1) :
     let B := 2 * gapCutoff ((p 1 : ℝ) - p 0) 2 (1 / 20)
     let r := radius 2 (1 / 20)
     19 / 20 ≤ (canonicalLaw (bernoulliBandit p) (sePolicy r) B).real
-      {h | seStopped r h ∧ seArm r h = 1 ∧ seSamples r h ≤ B} := by
+      {h | IsStopped r h ∧ seArm r h = 1 ∧ seSamples r h ≤ B} := by
   have hmean (i : Fin 2) : (bernoulliBandit p).mean i = p i := by
     change ∫ y, y ∂bernoulliMeasure (1 : ℝ) 0 (p i) = _
     rw [integral_bernoulliMeasure]
@@ -39,15 +39,9 @@ example (p : Fin 2 → I) (hp : (p 0 : ℝ) < p 1) :
     exact bernoulliMeasure_apply_of_notMem_of_notMem _ measurableSet_Icc.compl (by simp) (by simp)
   have hstrict : (bernoulliBandit p).mean 0 < (bernoulliBandit p).mean 1 := by
     simpa only [hmean] using hp
-  have hbest (i : Fin 2) (hi : i ≠ 1) :
-      (bernoulliBandit p).mean i < (bernoulliBandit p).mean 1 := by
-    fin_cases i
-    · exact hstrict
-    · exact False.elim (hi rfl)
-  have he : (univ : Finset (Fin 2)).erase 1 = {0} := by decide
   let B := 2 * gapCutoff ((p 1 : ℝ) - p 0) 2 (1 / 20)
-  have h := one_sub_le_measureReal_stopped_best (bernoulliBandit p) (δ := 1 / 20)
-    (by norm_num) (by norm_num) hsupport 1 hbest B (by simp [B, he, hmean])
-  simpa only [he, sum_singleton, hmean, show 1 - (1 / 20 : ℝ) = 19 / 20 by norm_num] using h
+  have h := one_sub_le_measureReal_stopped_best_two_arms (bernoulliBandit p) (δ := 1 / 20)
+    (by norm_num) (by norm_num) hsupport hstrict B (by simp [B, hmean])
+  simpa only [hmean, show 1 - (1 / 20 : ℝ) = 19 / 20 by norm_num] using h
 
 end CSLibExtTest.MachineLearning.SuccessiveElimination
