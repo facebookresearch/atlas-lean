@@ -8,7 +8,7 @@ $$
 
 ## Choosing the root
 
-Substituting the exponential service transform $\widetilde B(u)=\mu/(\mu+u)$ into the busy-period equation gives $\lambda x^2-(s+\lambda+\mu)x+\mu=0$. The busy period includes the strictly positive first service, so its transform must tend to $0$ as $s\to\infty$. The plus root grows without bound. The minus root, equivalently $2\mu/(s+\lambda+\mu+\sqrt{(s+\lambda+\mu)^2-4\lambda\mu})$, has the required limit and equals $1$ at $s=0$.
+Substituting the exponential service transform $\widetilde B(u)=\mu/(\mu+u)$ into the busy-period equation gives $\lambda x^2-(s+\lambda+\mu)x+\mu=0$. Adan and Resing (Example 7.9.1) keep the root with $0\le\widetilde P(s)\le 1$ for all $s\ge 0$, which is the formula above.
 
 ## Depends on
 

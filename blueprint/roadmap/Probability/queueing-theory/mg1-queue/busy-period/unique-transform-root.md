@@ -6,10 +6,6 @@ $$
 x=\widetilde B(s+\lambda-\lambda x).
 $$
 
-## Proof idea
-
-Write $T_s(x)=E[e^{-(s+\lambda-\lambda x)B}]$. It maps $[0,1]$ into itself. For fixed $b\ge 0$, the derivative in $x$ of $e^{-(s+\lambda-\lambda x)b}$ lies between $0$ and $\lambda b$ throughout this interval. Applying the mean value theorem before taking expectations gives $|T_s(x)-T_s(y)|\le\lambda E[B]|x-y|=\rho|x-y|$. Thus $T_s$ is a contraction on the complete interval $[0,1]$.
-
 ## Depends on
 
 - [Moments from generating functions and Laplace–Stieltjes transforms](../moments-from-generating-functions-and-laplace-stieltjes-transforms.md)
