@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/NumberTheory/PowerOfTwoSumFreeDensityErdosProblem1136Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8aa239c6af95bc8df68a63aa919bd3748ade2948d50b80c8466aad06172576eb", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8f28d1ec15f8ec6915c276d17c8ebe578aefae7067cf7b1d74603cfeeb5d8635"}
+    {"path": "WantedExt/NumberTheory/PowerOfTwoSumFreeDensityErdosProblem1136Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cb8924a02dcb76148ccd9c1d86ef6c457400f59f62bfdc121966e0ffaa11e9cd", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Move the proved `powerOfTwoSumFreeLowerDensityAboveThird_holds` to MathlibExt/NumberTheory/PowerOfTwoSumFreeDensityErdosProblem1136.lean and re-export it here.", "upstream_sha256": "8f28d1ec15f8ec6915c276d17c8ebe578aefae7067cf7b1d74603cfeeb5d8635"}
   ]
 }

@@ -18,6 +18,19 @@ Two-sided matching markets: stable matchings of marriage and college-admissions 
 - [Incomplete-to-complete marriage encoding](incomplete-to-complete-marriage-encoding.md)
 - [School choice: justified envy and DA](school-choice-justified-envy-and-da.md)
 
+- [School choice and priority design](school-choice-and-priority-design/README.md)
+- [Probabilistic serial with quotas](probabilistic-serial-with-quotas/README.md)
+- [Many-to-many stability](many-to-many-stability/README.md)
+- [Top coalition sequence](top-coalition-sequence/README.md)
+- [Myopic-farsighted stable sets](myopic-farsighted-stable-sets/README.md)
+- [Many-to-one matching](many-to-one-matching/README.md)
+- [Dynamic matching markets](dynamic-matching-markets/README.md)
+- [Allocation through exchange cycles](allocation-through-exchange-cycles/README.md)
+- [Constrained pseudo-market equilibrium](constrained-pseudo-market-equilibrium/README.md)
+- [Hedonic equilibria and optimal transport](hedonic-equilibria-and-optimal-transport/README.md)
+- [Assortative matching with costly signals](assortative-matching-with-costly-signals/README.md)
+- [Bibliography: matching and market design, 2001–2026](bibliography-2001-2026-matching.md)
+
 ## Related topics
 
 - [Matching markets course](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/matching-markets.md): follow the semester from blocking pairs to exchange cycles and contracts.

@@ -12,12 +12,14 @@ Proof: for $M \in S$, $A M A^{-1} = \pm M$ because Pauli operators
 [commute or anticommute](pauli-operators-commute-iff-symplectic-product-vanishes.md). If $A M A^{-1} = -M$ were in
 $S$, then $-I = (-M) M^{-1} \in S$, which is excluded. Hence $A M A^{-1} \in S$ exactly when $A$ commutes with $M$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
 - [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Pauli operators commute exactly when their symplectic product vanishes](pauli-operators-commute-iff-symplectic-product-vanishes.md)
 

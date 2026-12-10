@@ -6,16 +6,16 @@ $$
 \tilde S(s) = E[e^{-sS}] = \frac{(1 - \rho)\,\tilde B(s)\, s}{\lambda \tilde B(s) + s - \lambda}, \qquad s > 0 .
 $$
 
-Under first-come first-served service, the customers a departing customer leaves behind are exactly those that arrived during its sojourn, so the generating function of the departure queue length is $\tilde S(\lambda - \lambda z)$; the formula follows from the [Pollaczek–Khinchine formula for the queue length](pollaczek-khinchine-formula-for-the-queue-length.md) by the substitution $s = \lambda - \lambda z$. For exponential service times with rate $\mu$, $S$ is exponential with rate $\mu(1 - \rho)$.
+Under first-come first-served service, the customers a departing customer leaves behind are exactly those that arrived during its sojourn. Thus the generating function of the departure queue length is $\tilde S(\lambda - \lambda z)$; the formula follows from the [Pollaczek–Khinchine formula for the queue length](pollaczek-khinchine-queue-length-transform.md) by the substitution $s = \lambda - \lambda z$. For exponential service times with rate $\mu$, $S$ is exponential with rate $\mu(1 - \rho)$.
 
 ## Depends on
 
 - [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md)
-- [Pollaczek–Khinchine formula for the queue length](pollaczek-khinchine-formula-for-the-queue-length.md)
+- [Pollaczek–Khinchine formula for the queue length](pollaczek-khinchine-queue-length-transform.md)
 
 ## Proof depends on
 
-- [Poisson arrivals during an independent service time](poisson-arrivals-during-an-independent-service-time.md): applied to the sojourn time $S$.
+- [Poisson arrivals during an independent service time](poisson-arrivals-during-an-independent-service-time.md)
 
 ## Expansion
 

@@ -47,8 +47,9 @@ variable {α β : Type*}
 Each definition is its `BayesNet` counterpart with `u ∈ Pa v` for `b.Edge u v` and
 `Adjacent Pa` for `b.Adj`. -/
 
-/-- `j` is a descendant of `i` in `Pa` (every node is its own descendant). Mirrors
-`BayesNet.IsDescendant`. -/
+/-- **Descendants in a parent-set structure.** A vertex $j$ is a descendant of $i$ if and only if
+there is a finite sequence $i=v_0,\ldots,v_k=j$ with $v_r\in\mathrm{Pa}(v_{r+1})$ for every $r<k$.
+The case $k=0$ makes every vertex its own descendant. -/
 def IsDescendantPa {V : Type*} (Pa : V → Finset V) (i j : V) : Prop :=
   Relation.ReflTransGen (fun u w => u ∈ Pa w) i j
 
@@ -57,15 +58,16 @@ adjacent, starting at `x` and ending at `y`. Mirrors `BayesNet.IsPath`. -/
 def IsPathPa {V : Type*} (Pa : V → Finset V) (x y : V) (p : List V) : Prop :=
   p.Nodup ∧ p.IsChain (Adjacent Pa) ∧ p.head? = some x ∧ p.getLast? = some y
 
-/-- The consecutive nodes `u, m, w` of a path are blocked by `Z`: either `m` is a collider
-`u → m ← w` none of whose descendants is in `Z`, or `m` is not a collider and `m ∈ Z`. Mirrors
-`BayesNet.BlockedAt`. -/
+/-- **Blocking at three consecutive nodes.** The consecutive nodes `u, m, w` of a path are blocked
+by `Z`: either `m` is a collider `u → m ← w` such that neither `m` nor any of its proper descendants
+is in `Z`, or `m` is not a collider and `m ∈ Z`. -/
 def BlockedAtPa {V : Type*} (Pa : V → Finset V) (Z : Set V) (u m w : V) : Prop :=
   (u ∈ Pa m ∧ w ∈ Pa m ∧ ∀ d, IsDescendantPa Pa m d → d ∉ Z) ∨
     (¬(u ∈ Pa m ∧ w ∈ Pa m) ∧ m ∈ Z)
 
-/-- A path is blocked by `Z` if some three consecutive nodes of it are. Mirrors
-`BayesNet.PathBlocked`. -/
+/-- **Blocked paths in a parent-set structure.** A list of vertices is blocked by $Z$ if and only if
+it contains three consecutive entries $u,m,w$ such that $m$ is blocked by $Z$ between $u$ and $w$.
+-/
 def PathBlockedPa {V : Type*} (Pa : V → Finset V) (Z : Set V) (p : List V) : Prop :=
   ∃ (i : ℕ) (h : i + 2 < p.length), BlockedAtPa Pa Z p[i] p[i + 1] p[i + 2]
 
@@ -115,7 +117,8 @@ theorem isAcyclic_toPa {n : ℕ} (b : BayesNet α n) : IsAcyclic b.toPa := by
       exact Nat.lt_trans ih hlt2
   exact absurd (hmono hv) (lt_irrefl _)
 
-/-- (skeleton). -/
+/-- **Adjacency in the structure of a network.** Two nodes of a Bayesian network are adjacent in its
+parent-set structure if and only if they are adjacent in its graph. -/
 theorem adjacent_toPa_iff {n : ℕ} (b : BayesNet α n) {i j : Fin n} :
     Adjacent b.toPa i j ↔ b.Adj i j := by
   simp only [Adjacent, BayesNet.Adj, BayesNet.mem_toPa]
@@ -315,18 +318,22 @@ theorem dSeparatedPa_relabel {V W : Type*} {Pa : V → Finset V} {X Y Z : Set V}
       (pathBlockedPa_map e q).mpr hb_q
     rwa [hp_eq] at hb_qmap
 
-/-- (skeleton). -/
+/-- **Adjacency is invariant under relabeling.** For a bijection e, vertices u and w are adjacent in
+Pa if and only if their images are adjacent in the parent structure transported along e. -/
 theorem adjacent_relabel {V W : Type*} {Pa : V → Finset V} (e : V ≃ W) (u w : V) :
     Adjacent (relabel e Pa) (e u) (e w) ↔ Adjacent Pa u w := by
   simp only [Adjacent, mem_relabel]
 
-/-- (v-structures). -/
+/-- **V-structures are invariant under relabeling.** For a bijection e, the triple (e u, e w, e z)
+is a v-structure in the relabelled parent map if and only if (u, w, z) is a v-structure in the
+original. -/
 theorem isVStructure_relabel {V W : Type*} {Pa : V → Finset V} (e : V ≃ W) (u w z : V) :
     IsVStructure (relabel e Pa) (e u) (e w) (e z) ↔ IsVStructure Pa u w z := by
   have hne : e u ≠ e z ↔ u ≠ z := (Equiv.injective e).ne_iff
   simp only [IsVStructure, mem_relabel, adjacent_relabel, hne]
 
-/-- (acyclicity). -/
+/-- **Acyclicity is invariant under relabeling.** The transport of a parent-set structure along a
+bijection is acyclic if and only if the original structure is acyclic. -/
 theorem isAcyclic_relabel {V W : Type*} {Pa : V → Finset V} (e : V ≃ W) :
     IsAcyclic (relabel e Pa) ↔ IsAcyclic Pa := by
   constructor
@@ -370,8 +377,11 @@ theorem exists_topological_equiv {V : Type*} [Fintype V] {Pa : V → Finset V}
   have hlt : u < v := lt_of_le_of_ne hle hne
   exact (monoEquivOfFin V rfl).symm.strictMono hlt
 
-/-- (carrier). For `e` topological for `Pa`, a network with parents `paOf e Pa` (any value
-type, any tables) has structure `relabel e Pa`. -/
+/-- **The network’s parent-set structure is the relabeling of Pa.** Let $Pa$ be a structure on a
+vertex set $V$ with decidable equality and $e : V \to \{0, \dots, m-1\}$ a bijection that is
+topological for $Pa$. Every Bayesian network on $m$ nodes, with any value set and any tables, whose
+parent map is the one induced by $e$ and $Pa$ has the parent-set structure obtained by transporting
+$Pa$ along $e$. -/
 theorem toPa_eq_relabel_of_pa_eq {V : Type*} [DecidableEq V] {m : ℕ} {Pa : V → Finset V}
     (b : BayesNet α m) (e : V ≃ Fin m) (he : ∀ u v, u ∈ Pa v → e u < e v) :
     b.pa = paOf e Pa → b.toPa = relabel e Pa := by
@@ -2060,9 +2070,10 @@ theorem dSeparatedPa_iff_of_coveredReversal {V : Type*} [DecidableEq V]
           exists_unblocked_transport h hc0 x y hxy hPay hPa' p hp hnb
         exact hqnb (hDS a ha b hb q hq)
 
-/-- , the (<=) direction of Verma and Pearl (1990), Theorem 1, for d-separation: two
-acyclic structures with the same skeleton and the same v-structures have the same
-d-separations. -/
+/-- **Markov-equivalent structures have the same d-separations.** On a finite vertex set with
+decidable equality, two acyclic parent-set structures with the same skeleton and the same
+v-structures have the same d-separation statements (Verma and Pearl, §2, Theorem 1, the “if”
+direction, in its d-separation formulation). -/
 theorem dSeparatedPa_iff_of_markovEquivalent {V : Type*} [DecidableEq V] [Finite V]
     {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (h' : IsAcyclic Pa')
     (hskel : ∀ u w, Adjacent Pa u w ↔ Adjacent Pa' u w)

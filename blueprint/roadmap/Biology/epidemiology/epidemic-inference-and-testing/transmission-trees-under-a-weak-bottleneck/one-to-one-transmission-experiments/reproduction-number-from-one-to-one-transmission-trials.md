@@ -1,28 +1,26 @@
 # Reproduction number from one-to-one transmission trials
 
-**Model.** Consider a closed population of $N = 2$ individuals, one infectious and one susceptible, following the Markovian stochastic general (SIR) epidemic with time measured in units of the mean infectious period. The infectious individual recovers at rate $1$ (exponentially distributed infectious period with mean $1$), and while infectious it infects each of the other $N - 1$ individuals at rate $R_0/(N-1)$, so that over its whole infectious period it makes on average $R_0 > 0$ effective contacts; for $N = 2$ the infection rate is $R_0$. (Scaling the mass-action term by $N - 1$ rather than $N$ is what makes $R_0$ the expected number of infectious contacts when $N$ is small.)
+**Setting.** Let $n \ge 1$ and $R_0 > 0$. On a probability space, pair $i$ ($i = 1, \dots, n$) has an infection time $T_i \sim \mathrm{Exp}(R_0)$ and a recovery time $S_i \sim \mathrm{Exp}(1)$, independent of each other, and the pairs $(T_i, S_i)$ are mutually independent. Pair $i$ transmits when $T_i < S_i$, and $K$ is the number of pairs that transmit. Write $R(p) = p/(1-p)$ for $0 \le p < 1$ and $R(1) = \infty$, and, for $0 \le k \le n$, $\ell_k(r) = \binom{n}{k} \left(\frac{r}{r+1}\right)^{k} \left(\frac{1}{r+1}\right)^{n-k}$ for $0 \le r < \infty$, with $\ell_k(\infty) = 1$ if $k = n$ and $\ell_k(\infty) = 0$ otherwise.
 
-**Proposition (transmission probability).** The probability $q$ that the susceptible individual is eventually infected is
+**Proposition.** There is $q$ with $0 < q < 1$ such that:
 
-$$q = \frac{R_0}{R_0 + 1}, \qquad R_0 = \frac{q}{1 - q}.$$
+1. every pair transmits with probability $q$, $q = R_0/(R_0 + 1)$ and $R_0 = q/(1 - q)$;
+2. $K \sim \mathrm{Binomial}(n, q)$, and for $0 \le k \le n$, $\Pr(K = k) = \binom{n}{k} q^{k} (1-q)^{n-k} = \binom{n}{k} \left(\frac{R_0}{R_0 + 1}\right)^{k} \left(\frac{1}{R_0 + 1}\right)^{n-k} = \ell_k(R_0)$;
+3. $p \mapsto p/(1-p)$ is a bijection from $[0, 1)$ onto $[0, \infty)$, and $R$ is a bijection from $[0, 1]$ onto $[0, \infty]$;
+4. for $0 \le k \le n$, $\hat p = k/n$ is the unique maximiser of $p \mapsto \binom{n}{k} p^{k} (1-p)^{n-k}$ on $[0, 1]$; $R(\hat p) = k/(n-k)$ if $k < n$ and $R(\hat p) = \infty$ if $k = n$; $R(\hat p)$ is the unique maximiser of $\ell_k$ on $[0, \infty]$; and $\ell_k(r) \to \ell_k(\infty)$ as $r \to \infty$;
+5. for $0 < \alpha < 1$, with $L(k)$ and $U(k)$ the Clopper–Pearson limits at level $\alpha$ after $k$ successes in $n$ trials: for $0 \le k \le n$ and $0 \le p \le 1$, $L(k) \le p \le U(k)$ if and only if $R(L(k)) \le R(p) \le R(U(k))$; $\Pr\big(R(L(K)) \le R_0 \le R(U(K))\big) \ge 1 - \alpha$; and for $0 \le k \le n$, $R(L(k)) < \infty$, $R(L(k)) = 0$ if and only if $k = 0$, and $R(U(k)) = \infty$ if and only if $k = n$.
 
-**Binomial likelihood and estimator.** If $n$ pairs are run independently (no air exchange between pairs) with the same $R_0$, the number $K$ of pairs with successful transmission is $\mathrm{Binomial}(n, q)$:
+## Remarks
 
-$$\Pr(K = k) = \binom{n}{k} \left(\frac{R_0}{R_0 + 1}\right)^{k} \left(\frac{1}{R_0 + 1}\right)^{n-k}, \qquad k = 0, \dots, n .$$
-
-Since $q \mapsto q/(1-q)$ is a bijection $[0,1) \to [0, \infty)$, the maximum likelihood estimator of $R_0$ is obtained by equating $q$ with the observed proportion $k/n$:
-
-$$\widehat{R}_0 = \frac{k}{n - k}, \qquad 0 \le k < n,$$
-
-with $\widehat{R}_0 = \infty$ when every pair transmits ($k = n$). Confidence limits for $R_0$ are the images under $q \mapsto q/(1-q)$ of exact binomial confidence limits for $q$; in particular, when $k = n$ only a finite lower limit exists, and when $k = 0$ the lower limit is $0$.
-
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
+The source's claims beyond the statement above. Nishiura, Yen and Cowling (Materials and Methods, "Stochastic general epidemic model") model each pair by "the so-called “stochastic general epidemic” model", "where N is the total population size (N = 2 in the case of one-to-one experiment) and t represents the multiple of the mean infectious period", and note: "Here it should be noted that the mass action part has been scaled by (N−1), and not by N, because of small population size that requires us to precisely consider the impact of N on the incidence term."
 
 ## Expansion
 
 With one infective and one susceptible, the only events are infection of the susceptible (rate $R_0$) and recovery of the infective (rate $1$). The two competing exponential clocks give infection first with probability $R_0/(R_0 + 1)$; once the infective has recovered nothing further can happen, so this is the final-state probability $p_{0,0}(\infty)$ of the differential-difference (Kolmogorov) equations of the stochastic general epidemic started from one susceptible and one infective. The binomial model follows from independence of the pairs, and invariance of maximum likelihood under the reparametrization $R_0 = q/(1-q)$ gives $\widehat{R}_0$. The relation depends on the experimental design (air flow, exchange rate, inoculation dose), so values of $R_0$ are comparable only within a design.
+
+Statement prerequisites:
+
+- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 

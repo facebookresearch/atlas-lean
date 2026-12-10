@@ -8,21 +8,25 @@ $$R = R_0^{\mathrm{pre}} + c\,\big(R_0 - R_0^{\mathrm{pre}}\big).$$
 
 Contact tracing with quarantine reduces pre-detection transmission to $R_{\mathrm{pre}} \le R_0^{\mathrm{pre}}$, so
 
-$$R_q = R_{\mathrm{pre}} + c\,\big(R_0 - R_{\mathrm{pre}}\big) = (1 - c)\,R_{\mathrm{pre}} + c\,R_0 ,$$
+$$R_q = R_{\mathrm{pre}} + c\,\big(R_0 - R_{\mathrm{pre}}\big).$$
 
-and for $c < 1$, $R_q < 1 \iff R_{\mathrm{pre}} < \dfrac{1 - cR_0}{1 - c}$. With complete isolation ($c = 0$) tracing is effective iff $R_{\mathrm{pre}} < 1$.
+With complete isolation ($c = 0$), $R_q = R_{\mathrm{pre}}$, and tracing is effective if and only if $R_{\mathrm{pre}} < 1$.
 
-**Critical tracing probability.** Each contact is traceable independently with probability $p_c$, once, forwards (infector to infectee) or backwards. The critical value $p_c^*$ is the smallest $p_c$ with $R_{\mathrm{pre}} = 1$ (for $c = 0$).
+**Critical tracing probability.** As in the source's section "The Model", assume $R_0^{\mathrm{pre}} > 1$ (otherwise tracing would not be needed). Each contact is traceable independently with probability $p_c$, once, forwards (infector to infectee) or backwards. The critical tracing probability $p_c^*$ is the proportion of contacts that need to be traced to achieve $R_{\mathrm{pre}} = 1$ (for $c = 0$).
 
-**Proposition (forward-tracing bound).** If every infectee traced from its infector is quarantined before the end of its latent period, then traced infectees never transmit and
+**Proposition (forward tracing).** In the source's special cases with a short infectious period or a fixed detection time (its panels 2A, 2B and 2D), the proportion of contacts to be traced is at least $1 - 1/R_0^{\mathrm{pre}}$, that is, $p_c^* \ge 1 - 1/R_0^{\mathrm{pre}}$. The lower limit is attained through forward tracing: if every infectee that is traceable via its infector is quarantined before the end of its latent period, then
 
 $$R_{\mathrm{pre}} = (1 - p_c)\,R_0^{\mathrm{pre}}, \qquad p_c^* = 1 - \frac{1}{R_0^{\mathrm{pre}}} .$$
 
-This bound applies when detection time is fixed or the infectious period is short. With variable detection time, a long infectious period and a long latent period, backward tracing from early-detected infectees also catches highly infectious undetected infectors, and $p_c^* < 1 - 1/R_0^{\mathrm{pre}}$ is possible.
+In the source's fourth special case (its panel 2C), with a variable detection time and a long infectious period, effective contact tracing requires a proportion of contacts smaller than $1 - 1/R_0^{\mathrm{pre}}$ to be traced if the latent period is large enough.
+
+## Remarks
+
+The source's claims beyond the statement above. Klinkenberg, Fraser and Heesterbeek (2006), Introduction: "For tracing to be effective, $R_q$ should be smaller than 1, so $R_{\mathrm{pre}}$ should be smaller than $(1-c)/(1-cR_0)$, a threshold value determined by $c$ and $R_0$". The threshold does not hold as printed (see the Expansion).
 
 ## Expansion
 
-The decomposition splits each infective's offspring into those produced before and after detection; isolation scales only the second part. Rearranging $R_q = (1-c)R_{\mathrm{pre}} + cR_0 < 1$ gives the threshold. Under forward tracing with quarantine completed within the latent period, a traced infectee is removed before it can transmit, so only the untraced fraction $1 - p_c$ of offspring contributes, which yields $p_c^*$. When the latent period is short relative to the detection delay, quarantine arrives too late for some traced infectees and more than $1 - 1/R_0^{\mathrm{pre}}$ of contacts must be traced. Unlike vaccination, no single formula gives the proportion to be traced; the source maps $p_c^*$ numerically over $\tau_{\mathrm{lat}}$, detection-time variability and tracing delay, and places influenza, SARS, smallpox and foot-and-mouth disease on these maps.
+Prove (derived, not stated in the source) that, for $c < 1$, $R_q = R_{\mathrm{pre}} + c\,(R_0 - R_{\mathrm{pre}}) < 1$ holds if and only if $R_{\mathrm{pre}} < (1 - cR_0)/(1 - c)$; that this threshold is positive only when $cR_0 < 1$, so that for $cR_0 \ge 1$ no $R_{\mathrm{pre}} \ge 0$ gives $R_q < 1$; and that for $c = 1$, $R_q = R_0$ whatever $R_{\mathrm{pre}}$.
 
 ## Sources
 
