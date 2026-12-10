@@ -26,8 +26,9 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 A persistence module `V : ℕ ⥤ ModuleCat k` whose spaces are finite-dimensional and whose
 structure maps `V n ⟶ V (n + 1)` are isomorphisms for all large `n` is isomorphic to a finite
 direct sum of interval modules (`exists_iso_sigma_intervalModule_nat_of_tame`; A. Zomorodian and
-G. Carlsson, *Computing persistent homology*, Discrete Comput. Geom. 33 (2005), §3, Corollary 3.1,
-which obtains it from the structure theorem for finitely generated graded `k[t]`-modules).
+G. Carlsson, *Computing persistent homology*, Discrete Comput. Geom. 33 (2005), §3, Corollary 3.1
+(p. 8 of the authors' version), which obtains it from the structure theorem for finitely generated
+graded `k[t]`-modules).
 
 The proof here is elementary and avoids graded modules. Let `m` be the first index with
 `V m ≠ 0` and pick `v ≠ 0` in `V m`. If the images of `v` die, let `M` be the last index where
@@ -403,10 +404,10 @@ $V_n$ is finite-dimensional and the structure maps $V_n \to V_{n+1}$ are isomorp
 $n$, then $V$ is isomorphic to the direct sum of a finite family of interval modules $k_I$, each $I$
 a nonempty order-connected subset of $\mathbb{N}$, that is, a set $\{m, \dots, n\}$ with
 $m \le n$ or a ray $\{m, m + 1, \dots\}$ (A. Zomorodian and G. Carlsson, *Computing persistent
-homology*, Discrete Comput. Geom. 33 (2005), §3: Definition 3.3 defines these modules of finite
-type, and Corollary 3.1, read through the correspondence of Theorem 3.1 and the interpretation of
-§3.3, where the P-interval $(i, j)$ is the bar $\{i, \dots, j - 1\}$, classifies them by finite
-families of such bars). -/
+homology*, Discrete Comput. Geom. 33 (2005), §3, pp. 7–8 of the authors' version: Definition 3.3
+defines these modules of finite type, and Corollary 3.1, read through the correspondence of
+Theorem 3.1 and the interpretation of §3.3, where the P-interval $(i, j)$ is the bar
+$\{i, \dots, j - 1\}$, classifies them by finite families of such bars). -/
 theorem exists_iso_sigma_intervalModule_nat_of_tame (k : Type u) [Field k]
     (V : ℕ ⥤ ModuleCat.{u} k)
     (hV : ∀ n, FiniteDimensional k (V.obj n))
