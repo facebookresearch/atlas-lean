@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/LuckyParkingFunctions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "20dcda32bd0c4f0b856129652372db07c3453d575a8de3e11d0536369e1472cc", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: Expose the fixed-point fiber count by reusing the existing split and Catalan count. Also: proof refactor — deduplicate monotonicity and fixed-point arguments (quality pass); no statement or docstring changes.", "upstream_sha256": "fbe45bb7c8d529ce25824818702c91c2cd6c721e4c8f5c89e2494cddedf22ec6"}
+  ]
+}
