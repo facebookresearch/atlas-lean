@@ -1,4 +1,6 @@
-# Just infinite groups
+# Just infinite groups, heredity and growth
+
+The pages introduce just infinite and hereditarily just infinite groups and consider torsion, linearity, intermediate growth and branch actions.
 
 - [Just infinite groups](is-just-infinite.md)
 - [Residually finite groups](is-residually-finite.md)
