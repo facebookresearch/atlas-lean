@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.SupergenomeGraph
+public import Domains.Biology.ComputationalBiology.SupergenomeGraph
 
 /-!
 # Supergenome graph examples and counterexamples
@@ -22,10 +22,10 @@ The other examples isolate positional overlap and repetition of a block label, r
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.SupergenomeGraph
+namespace DomainsTest.Biology.ComputationalBiology.SupergenomeGraph
 
 open Cslib.Bioinformatics.Alignment.Supergenome
-open Domains.Biology.Bioinformatics.SupergenomeGraph
+open Domains.Biology.ComputationalBiology.SupergenomeGraph
 
 private abbrev unitRows {n m k : ℕ} (len : Fin k → ℕ) (label : Fin m → Fin n)
     (ctg : Fin m → Fin k) (start : Fin m → ℕ) (bd : ∀ r, start r < len (ctg r)) :
@@ -130,4 +130,4 @@ example : repeated.Complete ∧ repeated.Irredundant ∧ ¬ Function.Injective r
   · intro h
     exact (by decide : (0 : Fin 4) ≠ 2) (h (a₁ := 0) (a₂ := 2) rfl)
 
-end DomainsTest.Biology.Bioinformatics.SupergenomeGraph
+end DomainsTest.Biology.ComputationalBiology.SupergenomeGraph
