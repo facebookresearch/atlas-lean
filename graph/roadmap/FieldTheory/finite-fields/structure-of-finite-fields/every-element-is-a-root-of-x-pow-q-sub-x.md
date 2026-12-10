@@ -4,7 +4,7 @@ Let $F$ be a finite [field](../../../Algebra/rings-and-fields/field.md) with $q$
 
 ## Remarks
 
-The credited Mathlib declaration has weaker hypotheses: it proves $a^q = a$ for every element $a$ of a finite group with zero $K$ with $q$ elements, that is, a finite monoid with an absorbing element $0 \ne 1$ in which every nonzero element has a multiplicative inverse. Every finite field is such a structure.
+The credited Mathlib declaration has weaker hypotheses: it proves $a^q = a$ for every element $a$ of a finite group with zero $K$ with $q$ elements, that is, a finite monoid with an absorbing element $0 \ne 1$ in which every nonzero element has a multiplicative inverse.
 
 ## Sources
 

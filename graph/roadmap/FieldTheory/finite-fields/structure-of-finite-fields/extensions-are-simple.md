@@ -4,7 +4,7 @@ Let $E$ be a finite [field](../../../Algebra/rings-and-fields/field.md) and $F$ 
 
 ## Remarks
 
-For an infinite base field, the corresponding statement needs separability: [Primitive element theorem for finite separable field extensions](../../extensions-and-closure/primitive-element-theorem.md).
+Over an arbitrary base field, the [Primitive element theorem for finite separable field extensions](../../extensions-and-closure/primitive-element-theorem.md) gives the same conclusion for finite separable extensions.
 
 ## Sources
 
