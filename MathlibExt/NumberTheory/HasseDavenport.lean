@@ -50,7 +50,10 @@ variable {F R : Type*} [Field F] [CommMonoidWithZero R]
 /-- **Norm lift of a multiplicative character.** For a finite-degree extension of fields $E/F$ and a
 multiplicative character $\chi$ of $F$ with values in a commutative monoid with zero, its norm
 lift sends $x\in E$ to $\chi(N_{E/F}(x))$. See Conrad, §3, Theorem 3.1, p. 3, for the
-finite-field, complex-valued case. -/
+finite-field, complex-valued case.
+
+Source: Keith Conrad, *L-functions for Gauss and Jacobi sums*, §3, Theorem 3.1, p. 3
+([author’s PDF](https://kconrad.math.uconn.edu/blurbs/gradnumthy/LfunctionGaussJacobi.pdf)). -/
 @[expose, simps] public noncomputable def normLift (E : Type*) [Field E] [Algebra F E]
     [FiniteDimensional F E] (χ : MulChar F R) : MulChar E R where
   toFun x := χ (Algebra.norm F x)
@@ -513,7 +516,10 @@ $G(\chi,\psi)=\sum_x\chi(x)\psi(x)$.
 ## Remarks
 
 Conrad, §3, Theorem 3.1, pp. 3–4, states this identity for complex-valued characters. The
-integral-domain version is derived here. -/
+integral-domain version is derived here.
+
+Source: Keith Conrad, *L-functions for Gauss and Jacobi sums*, §3, Theorem 3.1, pp. 3–4
+([author’s PDF](https://kconrad.math.uconn.edu/blurbs/gradnumthy/LfunctionGaussJacobi.pdf)). -/
 public theorem gaussSum_hasseDavenport {F R : Type*} (E : Type*) [Field F] [Field E]
     [Fintype F] [Fintype E] [Algebra F E] [CommRing R] [IsDomain R]
     (χ : MulChar F R) (ψ : AddChar F R) (h : χ ≠ 1 ∨ ψ ≠ 1) :
@@ -601,7 +607,10 @@ $J(\chi_1,\chi_2)=\sum_x\chi_1(x)\chi_2(1-x)$.
 ## Remarks
 
 Conrad, §4, final display on p. 5, states this identity for complex-valued characters. The
-integral-domain version is derived here. -/
+integral-domain version is derived here.
+
+Source: Keith Conrad, *L-functions for Gauss and Jacobi sums*, §4, final display on p. 5
+([author’s PDF](https://kconrad.math.uconn.edu/blurbs/gradnumthy/LfunctionGaussJacobi.pdf)). -/
 public theorem jacobiSum_hasseDavenport {F R : Type*} (E : Type*) [Field F] [Field E]
     [Fintype F] [Fintype E] [Algebra F E] [CommRing R] [IsDomain R]
     (χ₁ χ₂ : MulChar F R) (h : χ₁ ≠ 1 ∨ χ₂ ≠ 1) :
