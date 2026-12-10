@@ -6,4 +6,4 @@
 - [MParam](mparam.md)
 - [Count Args In Interval](count-args-in-interval.md)
 - [Conjecture](conjecture.md)
-- [Conjecture refuted](conjecture-refuted.md)
+- [Negation of Erdős Problem 990, as a statement](conjecture-refuted.md)
