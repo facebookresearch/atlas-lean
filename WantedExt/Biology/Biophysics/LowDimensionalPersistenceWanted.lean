@@ -33,6 +33,10 @@ lower-endotactic networks, is not recorded.
 Sources: C. Pantea, "On the persistence and global stability of mass-action systems", SIAM Journal
 on Mathematical Analysis 44 (2012) 1636–1673, arXiv:1103.0603,
 Theorems 5.1 and 6.3.
+
+Both statements are proved, by an own route, in `Domains.Biology.Dynamics.LowDimMultiLinkageGAC`:
+Theorem 6.3 (`tendsto_equilibrium_of_finrank_three`) and the dimension-two persistence consequence
+of Theorem 5.1 (`persistent_of_finrank_two`, without complex balance).
 -/
 module
 
@@ -41,6 +45,7 @@ public import Domains.Biology.Dynamics.ComplexBalanced
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
+import Domains.Biology.Dynamics.LowDimMultiLinkageGAC
 
 @[expose] public section
 
@@ -63,11 +68,13 @@ orthant that is bounded on `[0, ∞)`, every species stays eventually above a po
 each `s` there is `δ > 0` with `δ ≤ x(t)_s` for all large `t`.
 
 Source: Pantea (2012), Theorem 5.1. -/
-public theorem_wanted persistent_of_finrank_two (N : ReactionNetwork S ρ)
+public theorem persistent_of_finrank_two (N : ReactionNetwork S ρ)
     (hwr : N.IsWeaklyReversible) (hdim : Module.finrank ℝ N.stoichiometricSubspace = 2)
     (k : ρ → ℝ) (hk : ∀ r, 0 < k r) (x : ℝ → S → ℝ) (hx : IsPositiveTrajectory N k x)
     (hbdd : ∃ C, ∀ t, 0 ≤ t → ∀ s, |x t s| ≤ C) :
-    ∀ s, ∃ δ > 0, ∀ᶠ t in atTop, δ ≤ x t s
+    ∀ s, ∃ δ > 0, ∀ᶠ t in atTop, δ ≤ x t s :=
+  Domains.Biology.Dynamics.LowDimMultiLinkageGAC.persistent_of_finrank_two N hwr hdim k hk x hx
+    hbdd
 
 /-- **The global attractor conjecture in dimension three** (Pantea 2012, Theorem 6.3): for a network
 on finitely many species and reactions whose stoichiometric subspace has dimension `3`, positive
@@ -78,12 +85,14 @@ trajectory `x` starting in the positive orthant, and a positive equilibrium `c`
 (`c - x 0` in the stoichiometric subspace), `x(t) → c` as `t → ∞`.
 
 Source: Pantea (2012), Theorem 6.3. -/
-public theorem_wanted tendsto_equilibrium_of_finrank_three (N : ReactionNetwork S ρ)
+public theorem tendsto_equilibrium_of_finrank_three (N : ReactionNetwork S ρ)
     (hdim : Module.finrank ℝ N.stoichiometricSubspace = 3) (k : ρ → ℝ) (hk : ∀ r, 0 < k r)
     (hcb : ∃ c₀, (∀ s, 0 < c₀ s) ∧ N.IsComplexBalanced k c₀) (x : ℝ → S → ℝ)
     (hx : IsPositiveTrajectory N k x)
     (c : S → ℝ) (hc : ∀ s, 0 < c s) (heq : N.massActionField k c = 0)
     (hclass : c - x 0 ∈ N.stoichiometricSubspace) :
-    Tendsto x atTop (𝓝 c)
+    Tendsto x atTop (𝓝 c) :=
+  Domains.Biology.Dynamics.LowDimMultiLinkageGAC.tendsto_equilibrium_of_finrank_three N hdim k hk
+    hcb x hx c hc heq hclass
 
 end WantedExt.Biology.Biophysics.LowDimensionalPersistenceWanted
