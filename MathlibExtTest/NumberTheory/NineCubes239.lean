@@ -14,4 +14,6 @@ open MathlibExt.NumberTheory WieferichNineCubesWanted.NumberTheory
 
 example : ¬ IsSumOfCubes 8 239 := fun h ↦ (by decide : ¬9 ≤ 8) (isLeast_nine_cubes_239.2 h)
 
+example : IsSumOfCubes 9 239 := isLeast_nine_cubes_239.1
+
 #print axioms isLeast_nine_cubes_239
