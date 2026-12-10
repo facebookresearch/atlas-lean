@@ -85,12 +85,13 @@ private lemma generator_bias {F : Type*} [Field F] [Fintype F] [Algebra (ZMod 2)
   have fc : (0 : ℝ) < Fintype.card F := by exact_mod_cast Fintype.card_pos
   field_simp; nlinarith only [bound,fc]
 
-/-- **Deterministic coefficient estimation from field-pair queries.** Encode a field of order
-$2^s$ by $s$ binary coordinates. For every pair of field elements $a,b$, query $f$ on the bits
-obtained by taking the binary dot products of the encodings of $a^i$ and $b$, for $0\le i<n$.
-Average the replies multiplied by the target parity. Using $2^{2s}$ queries, the additive
-error is at most $(n-1)2^{-s}\sum_T|\widehat f(T)|$, with the numerator truncated to zero
-when $n=0$.
+/-- **Deterministic coefficient estimation from field-pair queries.** Encode a field $F$ of
+order $2^s$ by $s$ binary coordinates through an $\mathbb F_2$-linear bijection. For every pair
+of field elements $a,b$, query $f$ on the bits obtained by taking the binary dot products of the
+encodings of $a^i$ and $b$, for $0\le i<n$, a bit being true exactly when its dot product is $0$.
+Average the replies multiplied by the target parity $\chi_U$ to estimate $\widehat f(U)$. Using
+$2^{2s}$ queries, the additive error is at most $(n-1)2^{-s}\sum_T|\widehat f(T)|$, with the
+numerator truncated to zero when $n=0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §6.4, Proposition 6.40, p. 157, using the generator in §6.3, Theorem
