@@ -12,10 +12,11 @@ Let $f\in C^1(\mathbb R)$ satisfy $f(0)=0$. If $uf(u)<0$ whenever $0<|u|<r$ for 
 ## Proof depends on
 
 - [Quadratic energy balance in the Liénard plane](quadratic-energy-balance.md)
+- [A function nonincreasing along an orbit is constant on its ω-limit set](../exists-forall-eq-of-mem-omega-limit.md): apply the constant-energy argument to a hypothetically confined forward orbit, with the sign of the energy reversed.
 
 ## Expansion
 
-Attach the exclusion of a nonzero orbit confined indefinitely near the origin in the increasing-energy argument after Theorem 7.5, §7.2, p. 216.
+Attach the exclusion of a confined nonzero orbit by the constant-energy argument referred to immediately after Teschl’s Theorem 7.5, §7.2, p. 216.
 
 ## Sources
 

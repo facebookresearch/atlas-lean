@@ -12,8 +12,8 @@ Consider the planar Liénard system $\dot x=y-f(x)$, $\dot y=-x$ with $f\in C^1(
 ## Proof depends on
 
 - [Quadratic energy balance in the Liénard plane](quadratic-energy-balance.md)
-- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
+- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md): the stability implication with nonpositive orbital derivative.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=227), AMS Graduate Studies in Mathematics 140, author's preliminary version, §7.2, p. 216, observation between (7.27) and Theorem 7.5; §6.5, p. 198, definition preceding (6.26).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=227), AMS Graduate Studies in Mathematics 140, author's preliminary version, §7.2, p. 216, observation between (7.27) and Theorem 7.5; §6.5, p. 198, definition preceding (6.26); §6.6, Theorem 6.13, p. 201 (Lyapunov stability criterion).
