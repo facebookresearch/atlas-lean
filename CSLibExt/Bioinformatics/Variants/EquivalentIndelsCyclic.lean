@@ -36,7 +36,7 @@ implementation uses the neighboring-deletions criterion of Assmus, Kleffe, Schmi
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.EquivalentIndelsCyclic
+namespace Cslib.Bioinformatics.Variants.EquivalentIndelsCyclic
 
 open Cslib.Bioinformatics.Variants
 
@@ -272,4 +272,4 @@ theorem placements_of_scanUPS {R : List (Fin 4)} {x : IndelCall (Fin 4)} {t : In
     exact ⟨period_of_exchange he, he, hconj⟩
   · contradiction
 
-end Domains.Biology.Bioinformatics.EquivalentIndelsCyclic
+end Cslib.Bioinformatics.Variants.EquivalentIndelsCyclic
