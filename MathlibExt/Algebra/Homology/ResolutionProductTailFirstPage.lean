@@ -13,6 +13,7 @@ Author: @toskua
 module
 
 public import MathlibExt.Algebra.Homology.ResolutionProductLayerExact
+public import MathlibExt.Algebra.Homology.ShortComplex.ComplexesOpposite
 public import MathlibExt.Algebra.Homology.ResolutionProductLayerRow
 public import MathlibExt.Algebra.Homology.ResolutionProductTailSpectralObject
 
@@ -42,7 +43,7 @@ variable {D : Type u} [Category.{v} D] [Abelian D]
 /-- The dual of the actual layer total, with the original horizontal and
 resolution degrees. -/
 def dualResolutionLayerComplex (p : ℤ) : CochainComplex D ℤ :=
-  (K.resolutionLayerTotalShortComplex p).unop.X₃
+  (K.resolutionLayerTotalShortComplex p).unopComplexes.X₃
 
 /-- The actual adjacent-tail quotient is the single-layer total by its
 native cokernel universal property. -/
@@ -50,7 +51,7 @@ def dualResolutionAdjacentQuotientIsoLayer (p : ℤ) :
     cokernel (K.dualResolutionTailMap p (p + 1) (by omega)) ≅
       K.dualResolutionLayerComplex p :=
   (cokernelIsCokernel (K.dualResolutionTailMap p (p + 1) (by omega))).coconePointUniqueUpToIso
-    (K.resolutionLayerTotalShortComplex_shortExact p).unop.gIsCokernel
+    (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.gIsCokernel
 
 /-- The actual adjacent quotient comparison retains the original
 tail-to-layer projection through the native cokernel universal property. -/
@@ -58,9 +59,9 @@ tail-to-layer projection through the native cokernel universal property. -/
 theorem dualResolutionAdjacentQuotientIsoLayer_π_hom (p : ℤ) :
     cokernel.π (K.dualResolutionTailMap p (p + 1) (by omega)) ≫
         (K.dualResolutionAdjacentQuotientIsoLayer p).hom =
-      (K.resolutionLayerTotalShortComplex p).unop.g :=
+      (K.resolutionLayerTotalShortComplex p).unopComplexes.g :=
   (cokernelIsCokernel _).comp_coconePointUniqueUpToIso_hom
-    (K.resolutionLayerTotalShortComplex_shortExact p).unop.gIsCokernel WalkingParallelPair.one
+    (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.gIsCokernel WalkingParallelPair.one
 
 /-- Transport of the two actual cutoff indices retains the same tail
 maps and cokernel, with proof irrelevance for their order witnesses. -/
