@@ -7,6 +7,6 @@ capped equal-revenue buyer with cap `4` together with an independent buyer of va
 sequential posted-price benchmark is strictly larger: at least `7 / 4`, against an anonymous reserve
 benchmark of `1` (`cappedEqualRevenue_exact_benchmarks`). The two directions are the two parts of
 exercise 2.4 of Unit 2 of the course *Simple versus optimal mechanisms*
-(`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`). The second
+([course notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md)). The second
 direction is the existing capped equal-revenue instance of `CappedEqualRevenue` at cap `4`, not a
 new calculation; the first is the two-uniform calculation of this file.

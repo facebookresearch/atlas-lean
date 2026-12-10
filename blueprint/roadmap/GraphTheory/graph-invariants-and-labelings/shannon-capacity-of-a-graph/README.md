@@ -112,4 +112,4 @@
 
 ## Research directions
 
-- [Shannon capacity of the seven-cycle](shannon-capacity-of-the-seven-cycle.md)
+- [Shannon capacity of the seven-cycle](shannon-capacity-of-the-seven-cycle.md): what is the exact value, beyond the lower bounds from codes and the upper bound from Lovász's theta function?

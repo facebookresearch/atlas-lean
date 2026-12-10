@@ -11,4 +11,4 @@ Spatial and spatio-temporal modal logics with undecidable satisfiability problem
 - [Satisfiability of LTL × S4u is Σ¹₁-complete](satisfiability-of-ltl-x-s4u-is-sigma-1-1.md)
 - [Satisfiability of the logic MS over metric spaces is undecidable](satisfiability-of-ms-over-metric-spaces-is.md)
 - [The spatio-temporal logics PTL∘S4u and PTL□×S4u are undecidable](ptl-next-and-box-fragments-of-ptl-x-s4u.md)
-- [Topological logic with connectedness is undecidable over Euclidean polyhedra](topological-logic-with-connectedness-over.md)
+- [Topological logics with connectedness over Euclidean spaces](topological-logics-with-connectedness-over-eucli/README.md)

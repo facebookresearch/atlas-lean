@@ -1,16 +1,19 @@
 # Matroid theory
 
-Matroids and their invariants: algebraic matroids, Edmonds' intersection and partition theorems, Rado's theorem, characteristic polynomials and log-concavity, the Mason conjectures, Hodge theory for matroids, Lorentzian polynomials and M-convex sets, and lines in weighted matroids.
+Matroids and their invariants: algebraic matroids, Edmonds' intersection and partition theorems, Rado's theorem, characteristic polynomials and log-concavity, the Mason conjectures, Hodge theory for matroids, Lorentzian polynomials and M-convex sets, lines in weighted matroids, and finite and infinite oriented matroids.
 
 - [Algebraic matroids](algebraic-matroids/README.md)
 - [Heron–Rota–Welsh conjecture](heron-rota-welsh-conjecture/README.md)
 - [Hodge theory for matroids](hodge-theory-for-matroids/README.md)
+- [Infinite oriented matroids and tracts](infinite-oriented-matroids-and-tracts/README.md)
 - [Lorentzian polynomials](lorentzian-polynomials/README.md)
 - [Mason's conjectures on independent sets](mason-s-conjectures-on-independent-sets/README.md)
 - [Matroid intersection theorem](matroid-intersection-theorem/README.md)
 - [Matroid partition theorem](matroid-partition-theorem/README.md)
 - [Matroid polytopes and polymatroids](matroid-polytopes-and-polymatroids/README.md)
 - [Non-negative lines in weighted matroids](non-negative-lines-in-weighted-matroids/README.md)
+- [Oriented matroid axioms and duality](oriented-matroid-axioms-and-duality/README.md)
+- [Oriented matroid geometry and LP](oriented-matroid-geometry-and-lp/README.md)
 - [Rado's theorem on independent transversals](rado-s-theorem-on-independent-transversals/README.md)
 - [Representability of matroids](representability-of-matroids/README.md)
 - [Submodular optimization](submodular-optimization/README.md)

@@ -18,6 +18,7 @@ $$L_k \preceq \eta_t \preceq U_k \quad \text{for all } t > T_k, \text{ almost su
 - [The sampled projected categorical target is conditionally unbiased](../categorical-distributional-reinforcement-learning/sampled-categorical-target-is-unbiased.md)
 - [Averaged projected iterates from the grid endpoints converge monotonically](../categorical-distributional-reinforcement-learning/monotone-averaged-projected-iterates.md)
 - [Sample-based categorical evaluation and Q-learning with mixture updates](../categorical-distributional-reinforcement-learning/categorical-evaluation-with-mixture-updates.md)
+- [Cdf](../cdf.md)
 
 ## Expansion
 

@@ -20,8 +20,8 @@ name: Bump build cache
 # build) and saves .lake/build under ci.yml's key for the new pins. The bump's
 # pull request runs, its merge group, the merge groups queued behind it and
 # main's first build after it merges find it through ci.yml's restore-keys
-# prefix. It does not run ci.yml's regression suites or lesson checks: it warms
-# the cache, it does not stand in for CI.
+# prefix. It does not run ci.yml's regression suites: it warms the cache, it
+# does not stand in for CI.
 #
 # It runs on a 64-core runner (64 vCPUs, about 250 GB of memory and 2 TB of
 # disk), which bills about $0.16 a minute. A cold build and check of main's
