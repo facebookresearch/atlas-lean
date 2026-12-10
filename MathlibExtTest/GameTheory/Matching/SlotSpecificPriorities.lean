@@ -217,4 +217,16 @@ example : ¬ IsStrategyProof agentOne worse := by
     contractOf_eq_some (agent := agentOne) (i := 0) (x := 1) (by simp) rfl (by simp)]
   decide
 
+example : Nonempty (ProposalOrder Empty Empty) :=
+  ⟨⟨fun _ _ h => Classical.choose h, fun _ _ h => Classical.choose_spec h⟩⟩
+
+example (o : ProposalOrder (Fin 2) (Fin 2)) :
+    offerStep agent2 branch2 q1 pref2 prio1 o [0, 1] = [0, 1] := by
+  classical
+  have h : ¬ (proposers agent2 branch2 q1 pref2 prio1 [0, 1].toFinset).Nonempty := by
+    rintro ⟨i, hi⟩
+    obtain ⟨m, _, hm⟩ := exists_proposal (mem_proposers.1 hi).2.2
+    exact (proposal_not_mem hi hm) ((by decide : ∀ x : Fin 2, x ∈ [0, 1].toFinset) m.val)
+  simp only [offerStep, h, ↓reduceDIte]
+
 end MathlibExtTest.GameTheory.Matching.SlotSpecificPriorities
