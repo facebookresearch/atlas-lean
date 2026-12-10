@@ -17,8 +17,8 @@ open scoped ENNReal Topology
 
 /-- **Worst distortion on rare events.** For a nonnegative integrable cost, take the supremum
 of its restricted expectations over events of probability at most $\delta$. This supremum
-vanishes as $\delta$ tends to zero. At every cutoff $b$ it is bounded by $b\delta$ plus the
-expectation in the tail above $b$.
+vanishes as $\delta$ tends to zero. For every cutoff $b \in [0,\infty]$, it is bounded by
+$b\delta$ plus the expectation restricted to the event where the cost exceeds $b$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §25.1, Lemma 25.4 and its proof, p. 497. Here the supremum may range over
