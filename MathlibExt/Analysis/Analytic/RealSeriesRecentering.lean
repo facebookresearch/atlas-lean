@@ -68,7 +68,8 @@ that the partial sums of $\sum_{k\ge0}y^k c_k$ tend to $f(a+y)$ for each real $|
 For each integer $n\ge0$, the $n$th derivative of $f$ at $a$ equals $n!c_n$, with the
 zeroth derivative understood as the function itself.
 
-Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, equation (11.1), p. 156, gives the formula
+Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/), v6.3, §11.3,
+equation (11.1), p. 156, gives the formula
 for complex coefficients and a real variable. The Banach-space version is derived here. -/
 theorem iteratedDeriv_eq_factorial_smul_of_power_series (hρ : 0 < ρ)
     (h : ∀ y : ℝ, |y| < ρ →
@@ -82,7 +83,8 @@ $c_n\in E$ for all integers $n\ge0$, $f:\mathbb R\to E$, $a\in\mathbb R$, and $\
 If the partial sums of $\sum_{n\ge0} y^n c_n$ converge to $f(a+y)$ whenever $|y|<\rho$,
 then $f$ is real analytic at each real point $b$ with $|b-a|<\rho$.
 
-Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Theorem 11.3.6, p. 158, and the discussion
+Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/), v6.3, §11.3,
+Theorem 11.3.6, p. 158, and the discussion
 after Corollary 11.3.7, p. 160, give this for scalar coefficients. The extension to a real
 Banach space is derived here. -/
 theorem analyticAt_of_power_series_partial_sums (hρ : 0 < ρ)
@@ -99,7 +101,8 @@ each real $y$ with $|y|<\rho$. If $|b-a|<\rho$ and $|x-b|<\rho-|b-a|$, the serie
 terms $(x-b)^n f^{(n)}(b)/n!$ has sum $f(x)$, with convergence over finite subsets of the
 nonnegative integers. Here $f^{(0)}=f$.
 
-Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Theorem 11.3.6, pp. 158–159, gives the
+Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/), v6.3, §11.3,
+Theorem 11.3.6, pp. 158–159, gives the
 scalar-valued expansion starting at $a=0$ and proves absolute convergence. The formulation
 for a real Banach space and an arbitrary starting center is derived here. -/
 theorem hasSum_taylor_of_power_series_partial_sums (hρ : 0 < ρ)
