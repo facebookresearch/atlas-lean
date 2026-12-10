@@ -1,6 +1,6 @@
 # Shapley transformation of an unrooted phylogenetic tree and its failure to determine topology
 
-Let $\mathcal{T}$ be an unrooted binary phylogenetic tree on leaf set $X = \{1, \dots, n\}$ with positive edge lengths, leaf edges $e_1, \dots, e_n$ and internal edges $I_1, \dots, I_{n-3}$. For $S \subseteq X$ let $PD(S)$ be the total length of the smallest subtree spanning $S$. The **phylogenetic tree game** is the cooperative game $(X, PD)$, and its Shapley value is
+Let $\mathcal{T}$ be an unrooted binary phylogenetic tree on leaf set $X = \{1, \dots, n\}$ with $n \ge 3$ (so that the leaf edges are distinct and there are $n-3$ internal edges) and positive edge lengths, leaf edges $e_1, \dots, e_n$ and internal edges $I_1, \dots, I_{n-3}$. For $S \subseteq X$ let $PD(S)$ be the total length of the smallest subtree spanning $S$. The **phylogenetic tree game** is the cooperative game $(X, PD)$, and its Shapley value is
 
 $$ SV_i = \frac{1}{n!} \sum_{S \subseteq X,\ i \in S} (|S|-1)!\,(n-|S|)!\,\bigl( PD(S) - PD(S \setminus \{i\}) \bigr). $$
 
@@ -12,11 +12,20 @@ $$ \mathbf{M}[i,k] = \frac{f(i,k)}{n\, c(i,k)}. $$
 
 Its null space has dimension $n-3$, with basis $\{w_{I_k}\}_{k=1}^{n-3}$, where $(w_{I_k})_i = -\frac{f(i,I_k) - 1}{(n-2)\, c(i,I_k)}$ for $1 \le i \le n$, $(w_{I_k})_{n+k} = 1$, and all other entries are $0$. Isomorphic trees give permutation-equivalent matrices and null spaces.
 
-**Non-identifiability.** The converse fails: there are non-isomorphic trees whose Shapley transformation matrices, and whose null spaces, are permutation-equivalent. An explicit family on at least $16$ leaves is obtained by joining four rooted subtrees $\mathcal{T}_A, \mathcal{T}_B, \mathcal{T}_C, \mathcal{T}_D$ with $|A| = |B| \ge 4$, $|C| = |D| \ge 4$, where $\mathcal{T}_A, \mathcal{T}_B$ have different shapes and $\mathcal{T}_C, \mathcal{T}_D$ have different shapes, in two different arrangements that preserve every split count. Consequently, neither the split counts nor the Shapley values of all leaves suffice to reconstruct the tree topology.
+**Non-identifiability.** The converse fails: there are non-isomorphic trees whose Shapley transformation matrices, and whose null spaces, are permutation-equivalent. Consequently, neither the split counts nor the Shapley values of all leaves suffice to reconstruct the tree topology.
 
 ## Expansion
 
 Because $PD$ is a sum of edge lengths, the Shapley value is additive over edges: edge $k$ contributes $\alpha_k$ to the marginal value of leaf $i$ exactly when, in a uniformly random order of the players, $i$ precedes every other leaf of $\mathcal{C}(i,k)$ but follows at least one leaf of $\mathcal{F}(i,k)$. This has probability $\frac{1}{c(i,k)} - \frac{1}{n} = \frac{f(i,k)}{n\,c(i,k)}$. Every column of $\mathbf{M}$ sums to $1$ (the efficiency axiom), and the leaf-edge columns are nearly diagonal, so the $n$ leaf columns are independent and the kernel is spanned by one vector per internal edge, compensating its length by leaf lengths. The non-identifiability proof checks case by case (leaf and edge in the same subtree, in different subtrees, or edge on the central part) that the two arrangements have identical split counts, so $\mathbf{M}$ coincides up to permuting leaves and edges.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Wicke and Fischer, arXiv:1707.09908v2, Theorem 5 (p. 6): "Trees of type $T_1^*$ and $T_2^*$ as in Figure 4 induce permutation-equivalent Shapley transformation matrices and permutation-equivalent null spaces, but are not isomorphic."
+- Wicke and Fischer, arXiv:1707.09908v2, proof of Theorem 5 (p. 6), the conditions on the four rooted subtrees $T_A, T_B, T_C, T_D$ of $T_1^*$ and $T_2^*$: "$|A| = |B|$, but $T_A$ and $T_B$ are of different shape" and "$|C| = |D|$, but $T_C$ and $T_D$ are of different shape."
+
+The locators refer to the arXiv version; the published version was not read.
 
 ## Sources
 
