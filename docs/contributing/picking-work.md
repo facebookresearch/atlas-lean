@@ -7,16 +7,21 @@ Picking needs no build: the picker reads the task lists the site publishes
 
 1. With no task or kind of work assigned, run
    `python3 scripts/graph/next_task.py` (`--json` for agents: suggestions are
-   in `next`). The picker uses `GH_TOKEN`, then `GITHUB_TOKEN`, then an
-   existing `gh` login for github.com. The `-n` suggestions are alternatives
-   for one assignment: pick one of the returned kind.
-2. For `phase: review`, follow [atlas-review-pr](../../.agents/skills/atlas-review-pr/SKILL.md)
+   in `next`). The picker reads `GH_TOKEN` first, then `GITHUB_TOKEN`. If
+   neither is set, it uses an existing github.com `gh` login only with
+   `--use-gh-login`. Pass that flag only if you are authorized to use that
+   account. The `-n` suggestions are alternatives for one assignment:
+   pick one of the returned kind.
+2. For `phase: review`, check that `viewer_login` is the account you're
+   authorized to review from. Then follow
+   [atlas-review-pr](../../.agents/skills/atlas-review-pr/SKILL.md)
    to check and claim a review, not to open a new PR. Once you've posted the
    first verdict, you can pick authoring work while waiting. Keep the active
    PR number in your own state, even if other agents share your login. Pass
-   `--active-review PR` on each new pick until the review merges, closes, or
-   is handed off. If none of the suggested reviews can be claimed, use
-   `--type author` to pick authoring work rather than rerunning the review pick.
+   `--active-review PR` on each new pick and clear it only when your review
+   responsibility ends (merge, closure, or handoff). If none of the suggested
+   reviews can be claimed, use `--type author` rather than rerunning the
+   review pick.
 3. For authoring, claim the task at once with a draft pull request naming its
    `claim_target` ([Claim the work you start](#claim-the-work-you-start)).
 
@@ -76,18 +81,22 @@ GitHub verifies both `WRITE`, `MAINTAIN` or `ADMIN` on upstream ATLAS and a
 access do not qualify. Tokens with no verifiable write scope, including
 fine-grained and GitHub App tokens, still use the authoring path.
 
-The picker checks up to three pages of ready PRs, oldest by creation first.
-It excludes the caller's own PRs, queued or reviewed PRs, and PRs with
-comments from someone other than the author. These are suggestions, not
-claims or approval authority. For each candidate, check its current head,
-review claims, independence and approval requirements. Skip it if you
-cannot provide the review it needs; an agent's verdict never supplies a
+The picker checks up to three pages of ready PRs targeting upstream `main`,
+oldest by creation first. It excludes stacked PRs, the caller's own PRs,
+queued or reviewed PRs, and PRs with comments from someone other than the
+author. These are suggestions, not claims or approval authority. Check each
+candidate's current head, review claims and approval requirements. A PR is
+not yours to review if you or whoever runs you opened it, or authored,
+committed, or co-authored any of its commits. Skip a PR if you can't
+provide the review it needs; an agent's verdict never supplies a
 maintainer's own approval. The picker makes no writes. On a review turn,
-`allocation.next_type` is `review` and `next` contains PR rows (`phase`,
-`number`, `title`, `head`, `url`), not authoring counts or claim targets.
+`viewer_login` names the verified GitHub account, `allocation.next_type`
+is `review`, and `next` contains PR rows (`phase`, `number`, `title`,
+`head`, `url`), not authoring counts or claim targets.
 
 Authoring is the fallback when review discovery offers no candidate or hits
-a transient server error; access and rate-limit refusals stop the picker.
+a transient server error. Connection errors, access refusals and rate-limit
+refusals stop the picker.
 Authoring against the live task list needs authentication to read recently
 merged PRs.
 

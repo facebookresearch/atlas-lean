@@ -2093,7 +2093,7 @@ class Allocation(unittest.TestCase):
 def review_pr(number: int, **changes) -> dict:
     """A ready, apparently unclaimed PR in the review search, not a claimed assignment."""
     return {"number": number, "title": f"PR {number}", "state": "OPEN", "isDraft": False,
-            "viewerDidAuthor": False, "headRefOid": "a" * 40, "author": {"login": "someone-else"},
+            "viewerDidAuthor": False, "headRefOid": "a" * 40, "baseRefName": "main", "author": {"login": "someone-else"},
             "repository": {"nameWithOwner": REPO}, "mergeQueueEntry": None, "reviewDecision": "REVIEW_REQUIRED",
             "reviews": {"totalCount": 0}, "comments": {"pageInfo": {"hasNextPage": False}, "nodes": []},
             **changes}
@@ -2108,12 +2108,15 @@ class ReviewFirst(unittest.TestCase):
             self.assertEqual((code, err), (0, ""))
             self.assertEqual(json.loads(out), {
                 "allocation": {"next_type": "review", "reason": "review_first"},
+                "viewer_login": "test-reviewer",
                 "next": [{"phase": "review", "number": 12, "head": "a" * 40, "title": "PR 12",
                           "url": f"https://github.com/{REPO}/pull/12"}],
             })
             self.assertEqual(site.read, [(next_task.GRAPHQL, "secret")] * 2)
             search = site.review_reads[1]["variables"]
-            self.assertIn(f"repo:{REPO} is:pr is:open draft:false review:none -author:test-reviewer", search["query"])
+            self.assertIn(f"repo:{REPO} is:pr is:open base:main draft:false review:none -author:test-reviewer",
+                          search["query"])
+            self.assertIn("baseRefName", site.review_reads[1]["query"])
             self.assertLessEqual(search["first"], 50)
             for request in site.review_reads:
                 self.assertTrue(request["query"].startswith("query("))
@@ -2160,6 +2163,15 @@ class ReviewFirst(unittest.TestCase):
         code, out, err = run(site, "--json", env=TOKEN)
         self.assertEqual((code, err), (0, ""))
         self.assertEqual([row["number"] for row in json.loads(out)["next"]], [12, 13])
+
+    def test_stacked_or_missing_bases_cannot_be_offered_by_search(self) -> None:
+        missing_base = review_pr(2)
+        del missing_base["baseRefName"]
+        site = Site(permission="WRITE", review_nodes=[review_pr(1, baseRefName="topic/parent"), missing_base,
+                                                     review_pr(3)])
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([row["number"] for row in json.loads(out)["next"]], [3])
 
     def test_no_review_candidates_preserves_the_authoring_result(self) -> None:
         site = Site(permission="WRITE", review_nodes=[review_pr(12, isDraft=True)])
@@ -2249,20 +2261,42 @@ class ReviewFirst(unittest.TestCase):
         with mock.patch.object(next_task.subprocess, "run", side_effect=FileNotFoundError):
             self.assertIsNone(LOCAL_GH_TOKEN())
 
-    def test_token_precedence_and_existing_gh_login(self) -> None:
-        with mock.patch.object(next_task, "gh_token", return_value="existing_login") as gh:
+    def test_token_precedence_does_not_consult_gh_when_an_environment_token_is_set(self) -> None:
+        with mock.patch.object(next_task, "gh_token") as gh:
             for env, token in (({"GH_TOKEN": "first", "GITHUB_TOKEN": "second"}, "first"),
-                               ({"GITHUB_TOKEN": "second"}, "second"), ({}, "existing_login")):
+                               ({"GITHUB_TOKEN": "second"}, "second")):
                 with mock.patch.dict(os.environ, env, clear=True):
-                    self.assertEqual(next_task.github_token(), token)
-            gh.assert_called_once_with()
-        with mock.patch.dict(os.environ, {}, clear=True), \
-                mock.patch.object(next_task, "gh_token", return_value="existing_login"), \
-                mock.patch.object(next_task, "request", Site(permission="WRITE", review_nodes=[review_pr(12)])) as _:
-            out = io.StringIO()
-            with redirect_stdout(out):
-                self.assertEqual(next_task.main(["--json"]), 0)
-            self.assertEqual(json.loads(out.getvalue())["next"][0]["phase"], "review")
+                    self.assertEqual(next_task.github_token(True), token)
+            gh.assert_not_called()
+
+    def test_main_uses_the_existing_gh_login_only_with_explicit_opt_in(self) -> None:
+        for more, expects_review in (([], True), (["--type", "proof"], False), (["--active-review", "12"], False)):
+            with self.subTest(args=more):
+                for flag in ([], ["--use-gh-login"]):
+                    site = Site(permission="WRITE", review_nodes=[review_pr(12)])
+                    out, err = io.StringIO(), io.StringIO()
+                    # Override the module-wide stub to exercise main and the real token helper.
+                    child = mock.Mock(stdout="local_token\n")
+                    with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(next_task, "request", site), \
+                            mock.patch.object(next_task, "gh_token", LOCAL_GH_TOKEN), \
+                            mock.patch.object(next_task.subprocess, "run", return_value=child) as gh, \
+                            redirect_stdout(out), redirect_stderr(err):
+                        self.assertEqual(next_task.main(["--json", *flag, *more]), 0 if flag else 1, err.getvalue())
+                    if not flag:
+                        gh.assert_not_called()
+                        self.assertEqual(out.getvalue(), "")
+                        self.assertIn("GitHub token", err.getvalue())
+                        self.assertFalse(any(url.startswith(next_task.API) for url, _ in site.read))
+                        continue
+                    gh.assert_called_once()
+                    self.assertEqual(gh.call_args.args[0], ["gh", "auth", "token", "--hostname", "github.com"])
+                    self.assertEqual(err.getvalue(), "")
+                    self.assertTrue(all(token == "local_token" for url, token in site.read if url.startswith(next_task.API)))
+                    result = json.loads(out.getvalue())
+                    self.assertEqual(result["next"][0]["phase"] == "review", expects_review)
+                    if expects_review:
+                        self.assertEqual(result["viewer_login"], "test-reviewer")
+                    self.assertNotIn("local_token", out.getvalue())
 
 
 class WorkerProfile(unittest.TestCase):

@@ -20,7 +20,7 @@ public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Order.CompletePartialOrder
-public import WantedExt.Analysis.SeveralComplexVariablesShared
+public import MathlibExt.Analysis.SeveralComplexVariablesShared
 
 @[expose] public section
 

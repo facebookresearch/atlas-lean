@@ -3,7 +3,7 @@
 
     python3 scripts/graph/next_task.py [-n N] [--json] [--tasks FILE_OR_URL] [--priorities FILE_OR_URL]
                                        [--repo OWNER/NAME] [--domain NODE_ID_START]... [--active-review PR]
-                                       [--type statement|proof|formalization|graph|author|all] [--graph]
+                                       [--type statement|proof|formalization|graph|author|all] [--graph] [--use-gh-login]
 
 An unassigned caller with verified upstream GitHub write access and no active review gets review suggestions first.
 A review turn lists only PR candidates (phase "review") in next. Follow atlas-review-pr to check eligibility, claim
@@ -86,13 +86,14 @@ work); the existing global counts continue to describe their respective pools. W
 stays formalization-only, since Atlas's graph must not be matched against another repository's PRs. --t still names
 --tasks, as it did before --type began with the same letter.
 
-Reading authoring claims uses GitHub GraphQL with a token: GH_TOKEN, GITHUB_TOKEN, then an existing github.com gh
-login. Without a token, a dated task list stops before any API reads. An undated list can use REST pagination,
-which stops before the later pages if the first response shows too little unauthenticated quota. The token goes
-only to the GitHub API; redirects away drop it. Automatic reviews require a named GitHub viewer, WRITE, MAINTAIN
-or ADMIN on upstream Atlas, and an OAuth/classic token whose scopes include repo or public_repo. Read-only APIs
-do not prove that other token types can post reviews, so those still pick authoring work. The picker uses the
-Python standard library; gh is optional.
+The picker reads GH_TOKEN or GITHUB_TOKEN. Only --use-gh-login allows it to look up an existing github.com gh
+login if neither variable supplies a token. The token goes only to the GitHub API; redirects away drop it.
+Authenticated authoring reads open pull requests through GitHub GraphQL, so one closing on a previous page does
+not shift the later pages. Without a token, a dated task list stops before any API reads. An undated list can
+use REST pagination, which stops before the later pages if the first response shows too little quota.
+Automatic reviews require a named GitHub viewer, WRITE, MAINTAIN or ADMIN on upstream Atlas, and an OAuth/classic
+token whose scopes include repo or public_repo. Other token types cannot qualify by this check. A review result
+names that viewer in viewer_login. The picker uses the Python standard library; gh is optional.
 """
 
 from __future__ import annotations
@@ -933,8 +934,8 @@ def gh_token() -> str | None:
     return token if re.fullmatch(r"[A-Za-z0-9_]+", token) else None
 
 
-def github_token() -> str | None:
-    return os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or gh_token()
+def github_token(use_gh_login: bool = False) -> str | None:
+    return os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or (gh_token() if use_gh_login else None)
 
 
 def review_data(query: str, variables: dict, token: str, received: dict | None = None) -> dict:
@@ -982,7 +983,7 @@ def review_candidate(pr: dict, login: str) -> dict | None:
         if (type(number) is not int or number <= 0 or not isinstance(head, str)
                 or not re.fullmatch(r"[0-9a-f]{40}", head) or not isinstance(author, str) or not author
                 or author.casefold() == login.casefold() or pr["viewerDidAuthor"] is not False
-                or pr["repository"]["nameWithOwner"] != REPOSITORY or pr["state"] != "OPEN"
+                or pr["repository"]["nameWithOwner"] != REPOSITORY or pr["baseRefName"] != MAIN or pr["state"] != "OPEN"
                 or pr["isDraft"] is not False or pr["mergeQueueEntry"] is not None
                 or pr["reviewDecision"] not in (None, "REVIEW_REQUIRED")
                 or type(prior_reviews) is not int or prior_reviews != 0
@@ -1001,10 +1002,11 @@ def review_candidates(login: str, token: str, count: int) -> list[dict]:
     query = ("query($query: String!, $first: Int!, $after: String) { "
              "search(query: $query, type: ISSUE, first: $first, after: $after) { "
              "pageInfo { hasNextPage endCursor } "
-             "nodes { ... on PullRequest { number title state isDraft viewerDidAuthor headRefOid author { login } "
-             "repository { nameWithOwner } mergeQueueEntry { id } reviewDecision reviews(first: 1) { totalCount } "
+             "nodes { ... on PullRequest { number title state isDraft viewerDidAuthor headRefOid baseRefName "
+             "author { login } repository { nameWithOwner } mergeQueueEntry { id } reviewDecision "
+             "reviews(first: 1) { totalCount } "
              "comments(first: 10) { pageInfo { hasNextPage } nodes { author { login } } } } } } }")
-    terms = f"repo:{REPOSITORY} is:pr is:open draft:false review:none -author:{login} sort:created-asc"
+    terms = f"repo:{REPOSITORY} is:pr is:open base:{MAIN} draft:false review:none -author:{login} sort:created-asc"
     first = min(50, max(20, count * 3))
     found: dict[int, dict] = {}
     cursor = None
@@ -1041,6 +1043,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-n", "--count", type=positive, default=5, help="how many tasks to print (default 5)")
     parser.add_argument("--json", action="store_true", help="print JSON for agents")
+    parser.add_argument("--use-gh-login", action="store_true",
+                        help="use the existing github.com gh login only if no environment token is set")
     # --t is named as well: it abbreviated --tasks until --type also began with it.
     parser.add_argument("--tasks", "--t", default=TASKS, metavar="FILE_OR_URL",
                         help=f"the task list (default {TASKS})")
@@ -1080,7 +1084,7 @@ def main(argv: list[str] | None = None) -> int:
         if all(name.casefold() != other.casefold() for other in domains):
             domains.append(name)
     phases = {"statement": ("statement",), "proof": ("proof",), "graph": ()}.get(kind, ("statement", "proof"))
-    token = github_token()
+    token = github_token(args.use_gh_login)
     source = args.priorities if args.priorities is not None else str(PRIORITIES) if PRIORITIES.is_file() else None
     try:
         if kind == "all" and args.active_review is None and token:
@@ -1093,9 +1097,9 @@ def main(argv: list[str] | None = None) -> int:
             if reviews:
                 if args.json:
                     print(json.dumps({"allocation": {"next_type": "review", "reason": "review_first"},
-                                      "next": reviews}, indent=2))
+                                      "viewer_login": login, "next": reviews}, indent=2))
                 else:
-                    print("Next: review. Check and claim one PR with atlas-review-pr.")
+                    print(f"Next: review as {login}. Check and claim one PR with atlas-review-pr.")
                     for pr in reviews:
                         print(f"\nPR #{pr['number']}: {shown(pr['title'])}\n  {pr['url']}")
                     print("\nAfter your first verdict, pass --active-review PR to pick authoring work while waiting.")

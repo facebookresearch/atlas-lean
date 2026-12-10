@@ -86,6 +86,52 @@ class TitleLead(unittest.TestCase):
             self.assertEqual(sync.without_title_lead(title, body), body, body)
 
 
+class CitationKeys(unittest.TestCase):
+    def test_parentheses_that_hold_only_keys_go_with_the_space_before_them(self) -> None:
+        for text, stripped in (
+                ("Article A41, Lemma 7 (`integers-2025-A41-lem-7`), with the circuit definition preceding it.",
+                 "Article A41, Lemma 7, with the circuit definition preceding it."),
+                # At the end of a sentence, and of the text.
+                ("Article 26.4.4, Proposition 3.2 (`jis-2026-26.4.4-prop-7`).", "Article 26.4.4, Proposition 3.2."),
+                ("Corollary 5.1, p. 110 (`fq-2024-florez11012023-cor-5.1`)", "Corollary 5.1, p. 110"),
+                ("Lemma 2 (`integers-2025-A16-sec-2-lem-2`) and Theorem 1 (`jis-2024-24.3.2-thm-unnumbered-2`).",
+                 "Lemma 2 and Theorem 1."),
+                # Two keys, or three, in one pair of parentheses.
+                ("Lemmas 1 and 2 (`integers-2026-A58-lem-1`, `integers-2026-A58-lem-2`).", "Lemmas 1 and 2."),
+                ("Lemmas 1, 2 and 3 (`integers-2026-A58-lem-1`, `integers-2026-A58-lem-2`, and "
+                 "`integers-2026-A58-lem-3`).", "Lemmas 1, 2 and 3."),
+                # Parentheses that open a line of a paragraph take its line break; after a blank line, they do not.
+                ("Article A41, Lemma 7\n(`integers-2025-A41-lem-7`), and Lemma 8.", "Article A41, Lemma 7, and Lemma 8."),
+                ("A paragraph.\n\n(`integers-2025-A41-lem-7`) Lemma 7.", "A paragraph.\n\n Lemma 7.")):
+            with self.subTest(text=text):
+                self.assertEqual(sync.without_citation_keys(text), stripped)
+
+    def test_a_key_beside_other_text_goes_with_its_separator(self) -> None:
+        self.assertEqual(sync.without_citation_keys("Lemma 1 (`integers-2026-A31-lem-1`; arXiv:2504.01234)."),
+                         "Lemma 1 (arXiv:2504.01234).")
+        self.assertEqual(sync.without_citation_keys("Theorem 2 (p. 5; `jis-2024-24.8.6-thm-2`)."), "Theorem 2 (p. 5).")
+        self.assertEqual(sync.without_citation_keys(
+            "Theorem 1, Equation (1) (`integers-2025-A25-thm-1`; arXiv:2402.00001)."),
+            "Theorem 1, Equation (1) (arXiv:2402.00001).")
+        for text in ("(`integers-2026-A58-lem-1`, `integers-2026-A58-lem-2`; arXiv:2504.01234)",
+                     "(`integers-2026-A58-lem-1` and `integers-2026-A58-lem-2`; arXiv:2504.01234)"):
+            with self.subTest(text=text):
+                self.assertEqual(sync.without_citation_keys(text), "(arXiv:2504.01234)")
+        self.assertEqual(sync.without_citation_keys("(p. 5; `jis-2024-24.8.6-thm-2`, `jis-2024-24.8.6-thm-3`)"),
+                         "(p. 5)")
+
+    def test_other_parentheses_and_code_stay(self) -> None:
+        for text in ("Theorem 1, Equation (1), p. 5 (2024).", "Replacement of equivalents (`O-RE`).",
+                     "Fiber cards from the case table (`lemma-mult`).", "Problem 6.85 ([AMR-022-6085]).",
+                     "Hayman's list (`AMR-022-6085`).", "The key `integers-2025-A41-lem-7` names the result.",
+                     "A year (2025-A41) and a span (`integers`).", "(`integers-2025`)", "(`jis-24.3.2-thm-1`)",
+                     # A key that prose introduces.
+                     "Theorem 3.4 (stated in record `integers-2026-A12-thm-3-3`).",
+                     "Lemma 2, eq. (41) (merged into the record `integers-2024-A80-lem-1`)."):
+            with self.subTest(text=text):
+                self.assertEqual(sync.without_citation_keys(text), text)
+
+
 class Vault(unittest.TestCase):
     """A temporary graph/ the module's paths point into."""
 
@@ -1802,6 +1848,18 @@ def declaration(name: str | None, short: str, title: str, text: str, module=("Ex
                        path=wiki.ROADMAP / "Algebra" / "elsewhere" / f"{short}.md")
 
 
+class SourceClaimsPage(unittest.TestCase):
+    def test_a_page_written_from_a_docstring_keeps_its_remarks(self) -> None:
+        target = declaration("Ext.old", "old", "Old", "First.")
+        target.remarks = ["A claim (p. 1)."]
+        text, _ = sync.page_text(target)
+        self.assertEqual(text, "# Old\n\nFirst.\n\n## Remarks\n\nThe source's claims beyond the statement above. "
+                               "A claim (p. 1).\n")
+
+    def test_a_page_without_remarks_is_written_as_before(self) -> None:
+        self.assertEqual(sync.page_text(declaration("Ext.old", "old", "Old", "First."))[0], "# Old\n\nFirst.\n")
+
+
 class UncompiledArticles(unittest.TestCase):
     def test_a_declared_article_without_a_compiled_row_is_reported(self) -> None:
         extracted = {"missing_articles": {"MathlibExt": ["Ext.declared", "Ext.removed"]}, "articles": {}}
@@ -2621,6 +2679,68 @@ class Declarations(Vault):
                                            "Ext.lagrange -> Algebra/groups/part-02/lagrange.md"])
         self.assertEqual((groups / "part-01" / "README.md").read_text(), "# Part 1 of 2\n\n- [Sylow theorems](sylow/README.md)\n- [Old](old.md)\n")
         self.assertEqual((groups / "part-02" / "README.md").read_text(), "# Part 2 of 2\n\n- [Late](late.md)\n- [Lagrange](lagrange.md)\n")
+
+    def test_a_topic_held_by_a_part_that_carries_its_title_takes_its_new_pages(self) -> None:
+        # The topic "Sylow theorems" has no folder of its title's slug: a part whose page carries the title holds it,
+        # and a new module placed there puts its pages in that part rather than in a new folder of the slug.
+        groups = wiki.ROADMAP / "Algebra" / "groups"
+        taxonomy = self.tmp / "taxonomy.json"
+        taxonomy.write_text(json.dumps({"placements": {"Ext/Fresh": {"to": "Algebra/groups", "title": "Sylow theorems"}}}))
+        for second, expected in (("Sylow theorems", "Algebra/groups/part-02/counting.md"),
+                                 ("Part 2 of 2", "Algebra/groups/part-02/sylow-theorems/counting.md")):
+            with self.subTest(second=second):
+                if wiki.ROADMAP.exists():
+                    shutil.rmtree(wiki.ROADMAP)
+                if sync.LINKS.exists():
+                    shutil.rmtree(sync.LINKS)
+                self.page("Algebra/groups/README.md", "# Groups\n\n## [Part 1 of 2](part-01/README.md)\n\n- [Old](part-01/old.md)\n\n"
+                          f"## [{second}](part-02/README.md)\n\n- [Late](part-02/late.md)\n")
+                self.page("Algebra/groups/part-01/README.md", "# Part 1 of 2\n\n- [Old](old.md)\n")
+                self.page("Algebra/groups/part-02/README.md", f"# {second}\n\n- [Late](late.md)\n")
+                sync.LINKS.mkdir(parents=True)
+                counting = declaration("Ext.counting", "counting", "Counting", "Counting.", module=("Ext", "Fresh"))
+                counting.path = groups / "sylow-theorems" / "counting.md"
+                with patch.object(wiki, "TAXONOMY", taxonomy):
+                    report = sync.apply_declarations(
+                        [counting], SimpleNamespace(declarations={"Ext.counting": None}),
+                        generated={groups / "sylow-theorems" / "README.md": "# Sylow theorems\n\n- [Counting](counting.md)\n"})
+                self.assertEqual(report["added"], [f"Ext.counting -> {expected}"])
+                self.assertEqual((groups / "part-02" / "sylow-theorems").exists(), second != "Sylow theorems")
+
+    def test_no_field_subfield_or_card_folder_takes_a_topic_s_pages_by_its_title(self) -> None:
+        # A folder whose page carries the topic's title is its home only when it is no subfield's folder and no card:
+        # else the new page goes where it went before, in a new folder of the title's slug.
+        groups = wiki.ROADMAP / "Algebra" / "groups"
+        for case, expected in (("plain", "Algebra/groups/sylow/counting.md"),
+                               ("subfield", "Algebra/groups/sylow-theorems/counting.md"),
+                               ("card", "Algebra/groups/sylow-theorems/counting.md")):
+            with self.subTest(case=case):
+                for folder in (wiki.ROADMAP, sync.LINKS):
+                    if folder.exists():
+                        shutil.rmtree(folder)
+                taxonomy = self.tmp / "taxonomy.json"
+                subfields = [{"slug": "sylow", "title": "Sylow theorems"}] if case == "subfield" else []
+                taxonomy.write_text(json.dumps({
+                    "subjects": {"Algebra": {"title": "Algebra", "fields": [
+                        {"slug": "groups", "title": "Groups", "subfields": subfields}]}},
+                    "placements": {"Ext/Fresh": {"to": "Algebra/groups", "title": "Sylow theorems"}}}))
+                self.page("Algebra/groups/README.md", "# Groups\n\n- [Sylow theorems](sylow/README.md)\n")
+                self.page("Algebra/groups/sylow/README.md", "# Sylow theorems\n\n- [Sylow](sylow.md)\n")
+                self.page("Algebra/groups/sylow/sylow.md", "# Sylow\n\nText.\n")
+                rows = [self.about("Algebra/groups/sylow/sylow.md", id="af_000000000000000000000001",
+                                   object=[{"location": {"declaration": "Ext.sylow"}}])]
+                if case == "card":
+                    rows.append(self.about("Algebra/groups/sylow/README.md", id="af_000000000000000000000002",
+                                           extensions={sync.OWN: {"card": {"main": "af_000000000000000000000001"}}}))
+                self.annotate(rows)
+                counting = declaration("Ext.counting", "counting", "Counting", "Counting.", module=("Ext", "Fresh"))
+                counting.path = groups / "sylow-theorems" / "counting.md"
+                with patch.object(wiki, "TAXONOMY", taxonomy):
+                    report = sync.apply_declarations(
+                        [declaration("Ext.sylow", "sylow", "Sylow", "Text.", module=("Ext", "Old")), counting],
+                        SimpleNamespace(declarations={"Ext.sylow": None, "Ext.counting": None}),
+                        generated={groups / "sylow-theorems" / "README.md": "# Sylow theorems\n\n- [Counting](counting.md)\n"})
+                self.assertEqual(report["added"], [f"Ext.counting -> {expected}"])
 
     def test_a_folder_page_split_into_parts_lists_what_its_parts_list(self) -> None:
         groups = wiki.ROADMAP / "Algebra" / "groups"
@@ -3459,6 +3579,28 @@ class DocstringReport(Vault):
     def test_a_docstring_without_sources_keeps_its_digest(self) -> None:
         self.assertEqual(sync.docstring_digest(declaration("Ext.old", "old", "Old", "First.")), sync.digest("First."))
 
+    def test_a_bulleted_sources_list_keeps_its_digest(self) -> None:
+        # The page lists one source per item, but the digest reads the list joined, as earlier baselines have it.
+        parts = wiki.docstring_parts("First.\n\nSources:\n- Book, p. 1.\n- Paper, p. 2.")
+        target = declaration("Ext.old", "old", "Old", "First.")
+        target.citations = parts.citations
+        target.digest_citations = None if parts.joined_citations == parts.citations else parts.joined_citations
+        self.assertEqual(target.citations, ["Book, p. 1.", "Paper, p. 2."])
+        self.assertEqual(sync.docstring_digest(target), sync.digest("First.\n\nSource: - Book, p. 1. - Paper, p. 2."))
+
+    def test_a_docstring_without_source_claims_keeps_its_digest(self) -> None:
+        target = declaration("Ext.old", "old", "Old", "First.")
+        target.citations = ["Book, p. 1."]
+        self.assertEqual(sync.docstring_digest(target), sync.digest("First.\n\nSource: Book, p. 1."))
+
+    def test_a_source_claims_edit_is_reported(self) -> None:
+        target = declaration("Ext.old", "old", "Old", "First.")
+        target.remarks = ['A claim (p. 1).']
+        self.assertNotEqual(sync.docstring_digest(target), sync.digest("First."))
+        self.assertEqual(sync.apply_declarations([target], self.index)["changed"], [])
+        target.remarks = ['A claim (p. 2).']
+        self.assertEqual(sync.apply_declarations([target], self.index)["changed"], ["Ext.old (Algebra/groups/old.md)"])
+
     def test_a_removed_docstring_is_reported_until_it_returns(self) -> None:
         self.assertEqual(sync.apply_declarations([declaration("Ext.old", "old", "Old", "First.")], self.index)["changed"], [])
         self.source.write_text("theorem old : True := trivial\n")
@@ -3630,6 +3772,30 @@ class UnindexedDeclarations(Vault):
         self.assertEqual((target.title, target.slug, target.description, target.shown),
                          ("The lower bound is false", "lower-bound-refuted", "**The lower bound is false.**", None))
         self.assertIn("# The lower bound is false\n\n**The lower bound is false.**\n", wiki.render_target(target, None))
+
+    def test_a_page_leaves_out_the_docstrings_citation_keys_and_its_digest_keeps_them(self) -> None:
+        source = self.tmp / "MathlibExt" / "NumberTheory" / "Cited.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace CitedWanted\n/-- Every $n$ is cited (`integers-2026-A80-prop-4`), case $h = 1$.\n\n"
+                          "Source: A. Author, *A paper*, Integers 25 (2025), Article A41, Lemma 7\n"
+                          "(`integers-2025-A41-lem-7`; arXiv:2504.01234), and Corollary 4 (`integers-2025-A41-cor-4`).\n"
+                          "-/\ntheorem_wanted cited : True\nend CitedWanted\n")
+        name = "CitedWanted.cited"
+        index = SimpleNamespace(declarations={name: SimpleNamespace(
+            path=Path("MathlibExt/NumberTheory/Cited.lean"), line=7, keyword="theorem_wanted", name=name)})
+        (target,), _ = wiki.load_library("MathlibExt", index, {"subjects": {"NumberTheory": {}}, "placements": {}})
+        target.path = wiki.ROADMAP / "NumberTheory" / f"{target.slug}.md"
+        digest = sync.docstring_digest(target)
+        text, _ = sync.page_text(target)
+        self.assertNotIn("integers-", text)
+        self.assertIn("Every $n$ is cited, case $h = 1$.", text.split("\n## ")[0])
+        self.assertIn("\n## Sources\n\n- A. Author, *A paper*, Integers 25 (2025), Article A41, Lemma 7 (arXiv:2504.01234), "
+                      "and Corollary 4.\n", text)
+        # The docstring's digest, which detects a changed docstring, still reads the keys: no docstring is reported
+        # as changed.
+        self.assertIn("integers-2026-A80-prop-4", target.description)
+        self.assertIn("integers-2025-A41-lem-7", target.citations[0])
+        self.assertEqual(sync.docstring_digest(target), digest)
 
     def test_a_verdict_spelling_that_a_sentence_goes_on_from_stays_in_it(self) -> None:
         # A bold run that spells out the verdict name never titles the page, but the page leaves it out only when it
