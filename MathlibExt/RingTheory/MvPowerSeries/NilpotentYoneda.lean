@@ -342,21 +342,23 @@ private theorem transition_mem {N M : ℕ} (h : N ≤ M) {q : TestRing R σ M}
   rw [transition_mk]
   exact Ideal.mem_map_of_mem _ hp
 
+/-- For a commutative ring `R` and a commutative `R`-algebra `C`, evaluation at `x : σ → C`
+maps the ideal of variables into `J : Ideal C` if every coordinate `x s` belongs to `J`. -/
+private theorem map_aeval_idealOfVars_le {C : Type u} [CommRing C] [Algebra R C]
+    (J : Ideal C) (x : σ → C) (hx : ∀ s, x s ∈ J) :
+    (idealOfVars σ R).map (MvPolynomial.aeval x) ≤ J := by
+  rw [Ideal.map_le_iff_le_comap, idealOfVars, Ideal.span_le, Set.range_subset_iff]
+  intro s
+  simpa using hx s
+
 private noncomputable def evalAt {C : Type u} [CommRing C] [Algebra R C]
     (J : Ideal C) {M : ℕ} (hM : J ^ M = ⊥) (x : σ → C) (hx : ∀ s, x s ∈ J) :
     TestRing R σ M →ₐ[R] C :=
   Ideal.Quotient.liftₐ (idealOfVars σ R ^ M) (MvPolynomial.aeval x) (by
-    have hle : (idealOfVars σ R).map (MvPolynomial.aeval x) ≤ J := by
-      rw [Ideal.map_span]
-      refine Ideal.span_le.mpr ?_
-      rintro _ ⟨_, ⟨s, rfl⟩, rfl⟩
-      simpa using hx s
     intro a ha
-    have hmem : MvPolynomial.aeval x a ∈
-        ((idealOfVars σ R) ^ M).map (MvPolynomial.aeval x) :=
-      Ideal.mem_map_of_mem _ ha
+    have hmem := Ideal.mem_map_of_mem (MvPolynomial.aeval x) ha
     rw [Ideal.map_pow] at hmem
-    have := (Ideal.pow_right_mono hle M) hmem
+    have := Ideal.pow_right_mono (map_aeval_idealOfVars_le J x hx) M hmem
     rwa [hM, Submodule.mem_bot] at this)
 
 private theorem evalAt_mk {C : Type u} [CommRing C] [Algebra R C] (J : Ideal C)
@@ -378,12 +380,7 @@ private theorem evalAt_mem {C : Type u} [CommRing C] [Algebra R C] (J : Ideal C)
   obtain ⟨p, hp, rfl⟩ :=
     (Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective).mp hq
   rw [evalAt_mk]
-  have hle : (idealOfVars σ R).map (MvPolynomial.aeval x) ≤ J := by
-    rw [Ideal.map_span]
-    refine Ideal.span_le.mpr ?_
-    rintro _ ⟨_, ⟨s, rfl⟩, rfl⟩
-    simpa using hx s
-  exact hle (Ideal.mem_map_of_mem _ hp)
+  exact map_aeval_idealOfVars_le J x hx (Ideal.mem_map_of_mem _ hp)
 
 end TestPairs
 
