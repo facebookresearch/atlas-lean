@@ -46,10 +46,10 @@ For one sphere $S$, with $s(S)$ the number of cells it meets, the
 number of same-cell pairs on $S$ is at least $|A\cap S|-s(S)$. The total
 of the first term is $n(n-1)$. Strong sphere–cell intersections contribute
 at most $C_d n t r^{(d-1)/d}$ for a constant $C_d$ depending only on $d$.
-At a fixed center and cell, only the innermost and outermost radii of
-spheres meeting that cell can meet it without points on both sides;
-these weak intersections contribute at most $2nr$ altogether. Thus the
-same-cell pair count is at least
+If a sphere at a fixed center meets a cell weakly, the cell lies in the
+closed ball or outside the open ball. Thus at most two spheres at that
+center meet that cell weakly, as in (29), giving at most $2nr$ weak
+intersections altogether. The same-cell pair count is therefore at least
 
 $$
 \frac{n(n-1)-C_d n t r^{(d-1)/d}-2nr}{m}.

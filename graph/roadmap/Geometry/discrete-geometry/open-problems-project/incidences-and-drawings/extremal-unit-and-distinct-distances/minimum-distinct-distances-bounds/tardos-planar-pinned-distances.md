@@ -39,5 +39,5 @@ pairs of points, not the number of distances from one point.
 
 ## Sources
 
-- G. Tardos, [*On distinct sums and distinct distances*](https://doi.org/10.1016/S0001-8708(03)00004-5), *Advances in Mathematics* 180 (2003), 275–289; [author's copy](https://www.renyi.hu/~tardos/distinctsums.pdf), §4, Corollary 15 (statement), and Theorem 13 and Corollary 14; §1, Corollary 2.
+- G. Tardos, [*On distinct sums and distinct distances*](https://doi.org/10.1016/S0001-8708(03)00004-5), *Advances in Mathematics* 180 (2003), 275–289; in the [author's copy](https://www.renyi.hu/~tardos/distinctsums.pdf), §4, Corollary 15 (statement), and Theorem 13 and Corollary 14; §1, Corollary 2.
 - J. Solymosi and V. H. Vu, [*Near optimal bounds for the Erdős distinct distances problem in high dimensions*](https://doi.org/10.1007/s00493-008-2099-1), *Combinatorica* 28 (2008), 113–125, p. 114, paragraph after Theorem 1.2.
