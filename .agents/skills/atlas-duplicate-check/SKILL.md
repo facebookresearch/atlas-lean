@@ -84,14 +84,23 @@ with a capable model.
    overlap that rests on such a step is a lead to check, not a finding. A
    private result of another file cannot be cited: the rubric says when to
    make one copy public and when to keep both.
-   - As a reviewer, report a duplication finding only when the existing result
-     replaces the new one (`exact`, `equivalent`, `target_from_candidate`):
-     name it, with its page and article id, and show that its assumptions and
-     result replace the new API or page. When only the existing result follows
-     from the new one (`candidate_from_target`), or the two share a core, the
-     existing result cannot replace the new one: suggest reuse instead, such
-     as deriving the old result from the new one, factoring the shared lemma
-     or recording a counterpart, as a note. File a declaration's finding under
+   - As a reviewer, call a pair a duplicate, and report a duplication
+     finding, only when the existing result states the new one's result by
+     the test in
+     [API and proof quality](../../../docs/contributing/reviewing.md#api-and-proof-quality):
+     read in the pinned source with its section variables and instance
+     arguments, its conclusion is the new result's, under hypotheses the new
+     result gives or implies. That can hold for `exact`, `equivalent` or
+     `target_from_candidate`, never for `candidate_from_target` or
+     `shared_core`; apply the same test, clause by clause, before linking a
+     page or listing a declaration under `duplicates`. Name the existing
+     result, with its page and article id, and show that its assumptions and
+     result replace the new API or page. Every other level-3 overlap, such as
+     an existing result that only follows from the new one, a shared core or a
+     pair that fails the test, is no duplicate and no reuse by that test:
+     suggest the rubric's action, such as deriving the old result from the new
+     one, factoring the shared lemma or recording a counterpart, as a note. File
+     a declaration's finding under
      [API and proof quality](../../../docs/contributing/reviewing.md#api-and-proof-quality),
      and a page's, or a declaration that states a planned page, under the
      Duplicates row of

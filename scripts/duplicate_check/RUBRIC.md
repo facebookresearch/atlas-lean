@@ -109,8 +109,13 @@ A judge command returns exactly one assessment for every candidate shown, as one
 
 Only level-3 overlaps are reported. For each, name the existing result (a theorem with its page or "no page" and any
 page that holds it back, a page with its article id), its relation and the decisive reason, and give the suggested
-action, which follows the graph rules of docs/graph/rules.md. Take the first row that applies, in this order. The script
-picks the action itself and leaves this section out of the prompt it gives a judge command.
+action, which follows the graph rules of docs/graph/rules.md. Call the pair a duplicate only when the existing result
+states the target's result by the test of docs/contributing/reviewing.md (API and proof quality): read in the pinned
+source with its section variables and instance arguments, its conclusion is the target's under hypotheses the target
+gives or implies. Every other level-3 overlap, such as an existing result that only follows from the target, a shared
+core or a pair that fails the test, is neither a duplicate nor a reuse of the existing result: it is a lead to check,
+with its own action below. Take the first row that applies, in this order. The script picks the action itself and leaves
+this section out of the prompt it gives a judge command.
 
 | Target | Existing result | Relation | Suggested action |
 | --- | --- | --- | --- |
@@ -169,10 +174,13 @@ exactly what its declaration states (docs/graph/rules.md, Writing pages), so `eq
 batch links a page that a `Graph:` line names when the pull request has exactly one fitting candidate in the page's
 module or topic and the page lists no prerequisites of its own, without comparing statements (docs/graph/maintaining.md,
 Linking planned pages), so name a page only if the declaration states it exactly. A `duplicates` entry is for
-declarations that state the same result (One page per result), so an equivalent one needs the same clause-by-clause
-check. It names a declaration that no other row links: a new one goes on the list in its own pull request, which then is
-a graph pull request, as before the merge the entry would name a declaration `main` lacks and after it the batch has
-given the declaration a page; for a declaration the target branch already has, a graph pull request lists it and retires
-its own page. A hold sits only on a planned row that links nothing. A linked page has no dependency sections of its own
-(docs/graph/rules.md, Leave no gaps), a wanted statement has no proof and so no proof edges, and a Lean pull
+declarations that state the same result (One page per result). A declaration states a result only when, read in the
+pinned source with its section variables and instance arguments, its conclusion is the result's under hypotheses the
+result gives or implies (docs/contributing/reviewing.md, API and proof quality): apply that test, clause by clause,
+before linking a page, listing a declaration under `duplicates` or calling a pair a duplicate, as an equivalent pair may
+fail it. The entry names a declaration that no other row links: a new one goes on the list in its own pull request,
+which then is a graph pull request, as before the merge the entry would name a declaration `main` lacks and after it the
+batch has given the declaration a page; for a declaration the target branch already has, a graph pull request lists it
+and retires its own page. A hold sits only on a planned row that links nothing. A linked page has no dependency sections
+of its own (docs/graph/rules.md, Leave no gaps), a wanted statement has no proof and so no proof edges, and a Lean pull
 request leaves retiring pages to a graph pull request.
