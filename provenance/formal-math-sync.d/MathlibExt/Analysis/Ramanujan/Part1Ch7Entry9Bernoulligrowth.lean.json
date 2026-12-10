@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch7Entry9Bernoulligrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "89e7abaea645307969cd3e5fbd2afc47567fe0a37a8d1628a3336270d457bd62", "rationale": "Record the ATLAS-side changes already merged in a795867a1b8c20598f67e3949f71177acbac4bfd (Restate Ramanujan docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proof refactor — factor out tail majorant in Ramanujan Ch7 Entry 9 (quality pass); no statement or docstring changes.", "upstream_sha256": "ba26c0a9c0d89a1f351562d87e906f68fc3ecb4dc4efc202e0c4a04eb53d2942"}
+  ]
+}
