@@ -33,8 +33,8 @@ regret `0` and swap regret `3m` over `6m` rounds.
   regret `1` and swap regret `N - 1`.
 * `exists_externalRegret_eq_zero_swapRegret_eq`: on three actions, external regret `0` and swap
   regret `3m` over `6m` rounds.
-* `exists_externalRegret_pos_lt_swapRegret_div`: on three actions, positive external regret with
-  swap regret more than any given multiple of it.
+* `exists_externalRegret_pos_lt_swapRegret_div`: on three actions, the ratio of swap to external
+  regret is unbounded.
 * `not_exists_swapRegret_le_externalRegret`: no function of the external regret bounds the swap
   regret.
 
@@ -51,6 +51,9 @@ does.
 
 * A. Blum and Y. Mansour, "From External to Internal Regret", *Journal of Machine Learning
   Research* 8 (2007), 1307–1324, Section 2.
+* A. Blum and Y. Mansour, "Learning, Regret Minimization, and Equilibria", in N. Nisan,
+  T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge
+  University Press, 2007, Chapter 4, Section 4.1 and Exercises 4.1 and 4.2.
 -/
 
 @[expose] public section
@@ -67,15 +70,16 @@ variable {K : Type*} [Fintype K] [DecidableEq K] [Nonempty K] {T : ℕ}
 
 /-- **Swap regret is at most $N$ times internal regret.** Let $K$ be a nonempty finite set of $N$
 actions, $T$ a number of rounds, and $p_t(i)$ real weights and $\ell_t(i)$ real losses, for rounds
-$t < T$ and actions $i \in K$. Then the swap regret (`swapRegret`) is at most $N$ times the
-internal regret (`internalRegret`):
+$t < T$ and actions $i \in K$. Then the swap regret is at most $N$ times the internal regret:
 
 $$R_{\mathrm{swap}}^T \le N \cdot R_{\mathrm{in}}^T.$$
 
 Source: derived here, for the comparison of swap and internal regret of A. Blum and Y. Mansour,
 "From External to Internal Regret", *Journal of Machine Learning Research* 8 (2007), 1307–1324
-(read in the published article), Section 2, p. 1311, which is stated there for probability
-distributions $p_t$ and losses in $[0, 1]$. -/
+(read in the published article), Section 2, p. 1311, and of their "Learning, Regret Minimization,
+and Equilibria", Chapter 4 of *Algorithmic Game Theory*, Cambridge University Press, 2007
+(numbering of the authors' copy, the version read), Exercise 4.1 (p. 28), which is stated there
+for probability distributions $p_t$ and losses in $[0, 1]$. -/
 theorem swapRegret_le_card_mul_internalRegret (play loss : Fin T → K → ℝ) :
     swapRegret play loss ≤ Fintype.card K * internalRegret play loss := by
   rw [← modificationRegret_id_eq_swapRegret, modificationRegret]
@@ -175,12 +179,12 @@ private theorem swapRegret_uniformPlay_zeroOneLoss :
 /-- **Swap regret can be $N - 1$ times internal regret.** Let $N \ge 2$. Over $T = N$ rounds on
 $N$ actions, uniform play, $p_t(i) = 1/N$, against the loss vector $(0, 1, \dots, 1)$ in every
 round, with loss $0$ on the action $0$ and loss $1$ on the others, plays a probability
-distribution in every round and has internal regret (`internalRegret`) exactly $1$ and swap regret
-(`swapRegret`) exactly $N - 1$.
+distribution in every round and has internal regret exactly $1$ and swap regret exactly $N - 1$.
 
-Source: derived here. A. Blum and Y. Mansour, "From External to Internal Regret", *Journal of
-Machine Learning Research* 8 (2007), 1307–1324 (read in the published article), Section 2,
-p. 1311, compare swap and internal regret by the factor $N$ without an example. -/
+Source: derived here. A. Blum and Y. Mansour, "Learning, Regret Minimization, and Equilibria",
+Chapter 4 of *Algorithmic Game Theory*, Cambridge University Press, 2007 (numbering of the
+authors' copy, the version read), Section 4.1 (p. 6), note that swap regret can exceed internal
+regret by up to a factor $N$, without an example. -/
 theorem internalRegret_eq_one_swapRegret_eq_of_uniform (hN : 2 ≤ N) :
     IsSimplex (fun _ : Fin N => 1 / (N : ℝ)) ∧
       internalRegret (fun (_ : Fin N) (_ : Fin N) => 1 / (N : ℝ))
@@ -277,12 +281,13 @@ private theorem mem_zero_one_nonneg {x : ℝ} (h : x = 0 ∨ x = 1) : 0 ≤ x :=
 
 /-- **Zero external regret with swap regret $3m$.** On three actions, for every $m \in \mathbb{N}$
 there are deterministic plays, each round's weights being the point mass at one action, and
-binary losses $\ell_t \in \{0, 1\}^3$ over $T = 6m$ rounds with external regret
-(`externalRegret`) $0$ and swap regret (`swapRegret`) $3m$.
+binary losses $\ell_t \in \{0, 1\}^3$ over $T = 6m$ rounds with external regret $0$ and swap
+regret $3m$.
 
-Source: derived here. A. Blum and Y. Mansour, "From External to Internal Regret", *Journal of
-Machine Learning Research* 8 (2007), 1307–1324 (read in the published article), Section 2,
-p. 1311, mention that simple examples on three actions separate internal and external regret. -/
+Source: derived here, for Exercise 4.2 of A. Blum and Y. Mansour, "Learning, Regret Minimization,
+and Equilibria", Chapter 4 of *Algorithmic Game Theory*, Cambridge University Press, 2007
+(numbering of the authors' copy, the version read), p. 28, which asks for an example, even with
+three actions, in which the ratio of swap to external regret is unbounded, and gives no proof. -/
 theorem exists_externalRegret_eq_zero_swapRegret_eq (m : ℕ) :
     ∃ play loss : Fin (6 * m) → Fin 3 → ℝ, (∀ t, ∃ a, play t = Pi.single a 1) ∧
       (∀ t i, loss t i = 0 ∨ loss t i = 1) ∧ externalRegret play loss = 0 ∧
@@ -333,15 +338,16 @@ private theorem sum_tail (m : ℕ) (f : Fin (6 * m + 1) → ℝ) :
     ∑ t, f t = ∑ t : Fin (6 * m), f t.castSucc + f (Fin.last _) :=
   Fin.sum_univ_castSucc f
 
-/-- **External regret does not bound the ratio of swap to external regret.** On three actions, for
-every real $M$ there are a horizon $T$, deterministic plays, each round's weights being the point
-mass at one action, and binary losses $\ell_t \in \{0, 1\}^3$ over $T$ rounds with external
-regret (`externalRegret`) $R_{\mathrm{ext}}^T > 0$ and swap regret (`swapRegret`) with
+/-- **The ratio of swap to external regret is unbounded.** On three actions, for every real $M$
+there are a horizon $T$, deterministic plays, each round's weights being the point mass at one
+action, and binary losses $\ell_t \in \{0, 1\}^3$ over $T$ rounds with external regret
+$R_{\mathrm{ext}}^T > 0$ and swap regret $R_{\mathrm{swap}}^T$ with
 $R_{\mathrm{swap}}^T / R_{\mathrm{ext}}^T > M$.
 
-Source: derived here. A. Blum and Y. Mansour, "From External to Internal Regret", *Journal of
-Machine Learning Research* 8 (2007), 1307–1324 (read in the published article), Section 2,
-p. 1311, mention that simple examples on three actions separate internal and external regret. -/
+Source: derived here, for Exercise 4.2 of A. Blum and Y. Mansour, "Learning, Regret Minimization,
+and Equilibria", Chapter 4 of *Algorithmic Game Theory*, Cambridge University Press, 2007
+(numbering of the authors' copy, the version read), p. 28, which asks for an example, even with
+three actions, in which the ratio of swap to external regret is unbounded, and gives no proof. -/
 theorem exists_externalRegret_pos_lt_swapRegret_div (M : ℝ) :
     ∃ (T : ℕ) (play loss : Fin T → Fin 3 → ℝ), (∀ t, ∃ a, play t = Pi.single a 1) ∧
       (∀ t i, loss t i = 0 ∨ loss t i = 1) ∧ 0 < externalRegret play loss ∧
@@ -386,12 +392,13 @@ theorem exists_externalRegret_pos_lt_swapRegret_div (M : ℝ) :
 /-- **No bound on swap regret in terms of external regret.** On three actions, there is no function
 $f : \mathbb{R} \to \mathbb{R}$ with $R_{\mathrm{swap}}^T \le f(R_{\mathrm{ext}}^T)$ for every
 horizon $T$, all deterministic plays, each round's weights being the point mass at one action,
-and all binary losses $\ell_t \in \{0, 1\}^3$, where $R_{\mathrm{swap}}^T$ is the swap regret
-(`swapRegret`) and $R_{\mathrm{ext}}^T$ the external regret (`externalRegret`).
+and all binary losses $\ell_t \in \{0, 1\}^3$, where $R_{\mathrm{swap}}^T$ is the swap regret and
+$R_{\mathrm{ext}}^T$ the external regret.
 
-Source: derived here. A. Blum and Y. Mansour, "From External to Internal Regret", *Journal of
-Machine Learning Research* 8 (2007), 1307–1324 (read in the published article), Section 2,
-p. 1311, mention that simple examples on three actions separate internal and external regret. -/
+Source: derived here, for Exercise 4.2 of A. Blum and Y. Mansour, "Learning, Regret Minimization,
+and Equilibria", Chapter 4 of *Algorithmic Game Theory*, Cambridge University Press, 2007
+(numbering of the authors' copy, the version read), p. 28, which asks for an example, even with
+three actions, in which the ratio of swap to external regret is unbounded, and gives no proof. -/
 theorem not_exists_swapRegret_le_externalRegret :
     ¬ ∃ f : ℝ → ℝ, ∀ (T : ℕ) (play loss : Fin T → Fin 3 → ℝ),
       (∀ t, ∃ a, play t = Pi.single a 1) → (∀ t i, loss t i = 0 ∨ loss t i = 1) →
