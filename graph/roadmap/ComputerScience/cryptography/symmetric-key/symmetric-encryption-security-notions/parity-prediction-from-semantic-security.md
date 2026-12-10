@@ -6,7 +6,9 @@ Let a cipher with message space $\{0,1\}^{L}$, where $L \ge 1$, be one-time sema
 
 Submit a uniform message of parity $0$ and a uniform message of parity $1$ and output the predicted parity; the two challenge distributions together form a uniform message whose parity is the challenge bit.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Semantic security with error $\varepsilon$](../../security-games/semantic-security-and-indistinguishability/semantically-secure.md)
 
