@@ -18,7 +18,7 @@ open Cslib.MachineLearning.Bandit Cslib.MachineLearning.Bandit.TrackAndStop
 open Cslib.MachineLearning.Bandit.BernoulliIdentificationInstance
 open scoped ENNReal Topology
 
-namespace CSLibExtTest.TrackAndStopOptimality
+namespace CSLibExtTest.MachineLearning.Bandit.TrackAndStopOptimalityTests
 
 private noncomputable def twoVariants : BernoulliIdentificationInstance 2 where
   prob := ![⟨1 / 3, by norm_num, by norm_num⟩, ⟨2 / 3, by norm_num, by norm_num⟩]
@@ -51,6 +51,12 @@ example : limsup (fun δ : ℝ =>
     (∫⁻ ω, ENat.toENNReal (chernoffTime 2 δ ω)
       ∂trajectoryLaw twoVariants.bandit (optimalTrackingPolicy 2)).toReal / Real.log (1 / δ))
       (𝓝[>] 0) ≤ twoVariants.characteristicTime.toReal :=
-  (optimalTracking_expected_sampleComplexity (by decide) twoVariants).2
+  (optimalTracking_expected_sampleComplexity (by decide) twoVariants).2.1
 
-end CSLibExtTest.TrackAndStopOptimality
+-- The same two-arm ratio also has an eventual real upper bound, independently of its limsup.
+example : IsBoundedUnder (· ≤ ·) (𝓝[>] (0 : ℝ)) (fun δ : ℝ =>
+    (∫⁻ ω, ENat.toENNReal (chernoffTime 2 δ ω)
+      ∂trajectoryLaw twoVariants.bandit (optimalTrackingPolicy 2)).toReal / Real.log (1 / δ)) :=
+  (optimalTracking_expected_sampleComplexity (by decide) twoVariants).2.2
+
+end CSLibExtTest.MachineLearning.Bandit.TrackAndStopOptimalityTests

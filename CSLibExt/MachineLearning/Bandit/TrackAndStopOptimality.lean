@@ -31,16 +31,18 @@ means in $(0,1)$ and a unique best arm. Use optimal-allocation direct tracking w
 forced exploration and the Chernoff rule with threshold $\log(2t(k-1)/\delta)$ at round $t$.
 For every $0<\delta<1$, its stopping time $\tau_\delta$ is finite almost surely, has finite
 expectation, and its probability of returning a suboptimal arm is at most $\delta$.
-Writing $T^*(\mu)$ for the reciprocal of the best achievable worst-alternative information rate,
-$\limsup_{\delta\downarrow0}\mathbb E_\mu[\tau_\delta]/\log(1/\delta)\le T^*(\mu)$.
+The ratio $\mathbb E_\mu[\tau_\delta]/\log(1/\delta)$ is bounded above for all sufficiently
+small positive $\delta$, and its upper limit as $\delta\downarrow0$ is at most $T^*(\mu)$.
+Here $T^*(\mu)$ is the reciprocal of the best achievable worst-alternative information rate.
 The allocation is evaluated on empirical means; at a tie or boundary estimate its target is
 the point mass on arm zero before the forced-exploration rule is applied.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
 29th Annual Conference on Learning Theory, PMLR 49:998–1027 (2016),
 [publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Theorem 10 (PDF p. 10),
-Proposition 13 (PDF pp. 11–12), and §5.2, Theorem 14 and its Bernoulli specialization
-(PDF p. 13). Only the Bernoulli direct-tracking algorithm is considered here. -/
+Proposition 13 (PDF pp. 11–12; only the almost-sure finiteness statement), and §5.2,
+Theorem 14 (PDF p. 13), specialized to Bernoulli direct tracking with $r(t)=2(k-1)t$
+and $\alpha=1$. -/
 theorem optimalTracking_expected_sampleComplexity {k : ℕ} [NeZero k] (hk : 2 ≤ k)
     (μ : BernoulliIdentificationInstance k) :
     (∀ δ : ℝ, δ ∈ Set.Ioo 0 1 →
@@ -51,7 +53,10 @@ theorem optimalTracking_expected_sampleComplexity {k : ℕ} [NeZero k] (hk : 2 �
         {ω | ∃ a : Fin k, a ≠ μ.best ∧ chernoffRecommendation δ ω = some a} ≤ δ) ∧
     limsup (fun δ : ℝ =>
       (∫⁻ ω, ENat.toENNReal (chernoffTime k δ ω) ∂trajectoryLaw μ.bandit (optimalTrackingPolicy k)
-        ).toReal / Real.log (1 / δ)) (𝓝[>] 0) ≤ μ.characteristicTime.toReal := by
+        ).toReal / Real.log (1 / δ)) (𝓝[>] 0) ≤ μ.characteristicTime.toReal ∧
+    IsBoundedUnder (· ≤ ·) (𝓝[>] 0) (fun δ : ℝ =>
+      (∫⁻ ω, ENat.toENNReal (chernoffTime k δ ω) ∂trajectoryLaw μ.bandit (optimalTrackingPolicy k)
+        ).toReal / Real.log (1 / δ)) := by
   let P := trajectoryLaw μ.bandit (optimalTrackingPolicy k)
   let C : ℝ := 2 * ((k - 1 : ℕ) : ℝ)
   have hC : 0 < C := mul_pos (by norm_num) (Nat.cast_pos.mpr (by omega))
@@ -65,7 +70,7 @@ theorem optimalTracking_expected_sampleComplexity {k : ℕ} [NeZero k] (hk : 2 �
       ∀ᶠ t : ℕ in atTop, ∀ δ : ℝ, δ ∈ Set.Ioo 0 1 → Real.log (C * t / δ) < (t : ℝ) * r →
         P.real {ω | (t : WithTop ℕ) < chernoffTime k δ ω} ≤ b t :=
     fun _ _ hr => optimalTracking_summable_stopTail μ hr
-  constructor
+  refine ⟨?_, ?_, isBoundedUnder_lintegral_div_log_of_summable_tail (chernoffTime k) hC hI ht hm⟩
   · intro δ hδ
     exact ⟨ae_lt_top_of_summable_tail (chernoffTime k) hC hI ht hδ,
       lintegral_lt_top_of_summable_tail (chernoffTime k) hC hI ht hm hδ,
