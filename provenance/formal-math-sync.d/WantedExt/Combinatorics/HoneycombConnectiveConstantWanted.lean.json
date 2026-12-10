@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/HoneycombConnectiveConstantWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ff37825cf158597d9ff4e583fac19a8340f793ac404f4685f379c15f8eae989f", "rationale": "Proof terms restated so that no public declaration of the module refers to a private auxiliary constant; statements and meaning unchanged.", "upstream_sha256": "27b6031c4eb937dfba9ae26289fcc285c700fd9df387ae143f5af6b104b6ffae"}
+  ]
+}
