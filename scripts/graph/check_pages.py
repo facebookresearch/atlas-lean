@@ -107,7 +107,7 @@ else:
 # to them fails the tests rather than this check.
 IMPORTED = {
     "sync_wiki": ("renderer", "published", "rendered", "merged", "subject_of", "split_frontmatter", "listed_links",
-                  "held_name", "LINKS", "LINKS_FILE", "template_of", "page_owner", "CreditError"),
+                  "masked_item", "held_name", "LINKS", "LINKS_FILE", "template_of", "page_owner", "CreditError"),
     "graph_batch": ("math_findings",),
     "generate_wiki": ("ROOT", "VAULT", "docstring_before", "safe_math_markdown"),
     "card_moves": ("FROZEN", "FRAGMENTS", "MOVES", "read_revision", "base_at", "check", "live_folders"),
@@ -2014,8 +2014,11 @@ def card_warnings(side: Side, folder: str) -> list[str]:
     if statements is None:
         found.append("the card has no `## Statements` section listing its pages")
     else:
-        linked = [posixpath.normpath(posixpath.join(folder, unquote(match.group(1))))
-                  for match in re.finditer(r"(?m)^- \[[^\]]*\]\(([^()\s#]+\.md)\)", statements)]
+        # Each item read as the sync reads one (masked_item), so that a bracket in a code span or a formula of its
+        # label, which the site reads before the link, ends no link's text.
+        linked = [posixpath.normpath(posixpath.join(folder, unquote(line[match.start(1):match.end(1)])))
+                  for line in statements.split("\n")
+                  if (match := re.match(r"- \[[^\]]*\]\(([^()\s#]+\.md)\)", sync.masked_item(line)))]
         counts = Counter(linked)
         for page in sorted(set(pages) - set(counts)):
             found.append(f"the card's `## Statements` does not list {posixpath.basename(page)}")
