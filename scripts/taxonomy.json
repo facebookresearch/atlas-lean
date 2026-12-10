@@ -15737,6 +15737,7 @@
   "Domains/Biology/ComputationalBiology/StringCorrelation": {"to": "Combinatorics/combinatorics-on-words", "title": "String correlations and pattern occurrences"},
   "Domains/Biology/ComputationalBiology/StringToGraphMatching": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "Safe walks in metagenomic assembly"},
   "Domains/Biology/ComputationalBiology/SymmetricBestHits": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Assembly graph repeat resolution"},
+  "Domains/Biology/ComputationalBiology/TBRDistanceShared": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Kernelization of maximum agreement forests"},
   "Domains/Biology/ComputationalBiology/TensorHaplotypeAssembly": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Read-based single-individual haplotyping"},
   "Domains/Biology/ComputationalBiology/TopologicalRNAStructures": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "RNA and protein structure combinatorics"},
   "Domains/Biology/ComputationalBiology/TreeDiet": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Tree-diet treewidth reduction"},
