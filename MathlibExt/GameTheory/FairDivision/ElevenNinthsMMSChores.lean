@@ -1360,8 +1360,8 @@ noncomputable def choreMaximinShare (c : ι → γ → ℝ) (i : ι) : ℝ :=
       (Finset.image_nonempty.mpr Finset.univ_nonempty))).min'
     (Finset.image_nonempty.mpr Finset.univ_nonempty)
 
-/-- An allocation all of whose bundles cost agent `i` at most `t` shows that her chores maximin
-share is at most `t`. -/
+/-- **An allocation bounds the chores maximin share.** An allocation all of whose bundles cost
+agent `i` at most `t` shows that her chores maximin share is at most `t`. -/
 theorem choreMaximinShare_le_of_forall_le (c : ι → γ → ℝ) (i : ι) (A : γ → ι) {t : ℝ}
     (h : ∀ j, bundleValue c i (bundle A j) ≤ t) : choreMaximinShare c i ≤ t := by
   unfold choreMaximinShare
@@ -1371,7 +1371,8 @@ theorem choreMaximinShare_le_of_forall_le (c : ι → γ → ℝ) (i : ι) (A : 
   obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hy
   exact h j
 
-/-- Some allocation gives agent `i` at most her chores maximin share in every bundle. -/
+/-- **The chores maximin share is attained.** Some allocation gives agent `i` at most her chores
+maximin share in every bundle. -/
 theorem exists_forall_le_choreMaximinShare (c : ι → γ → ℝ) (i : ι) :
     ∃ A : γ → ι, ∀ j, bundleValue c i (bundle A j) ≤ choreMaximinShare c i := by
   have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
@@ -1410,7 +1411,8 @@ private theorem exists_forall_maximinShare_le (v : ι → γ → ℝ) (i : ι) :
   rw [← hA]
   exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))
 
-/-- The chores maximin share for costs `c` is minus the maximin share for the values `-c`. -/
+/-- **The chores maximin share is minus the maximin share of the negated costs.** The chores
+maximin share for costs `c` is minus the maximin share for the values `-c`. -/
 theorem choreMaximinShare_eq_neg_maximinShare (c : ι → γ → ℝ) (i : ι) :
     choreMaximinShare c i = -maximinShare (fun j g => -c j g) i := by
   have hneg : ∀ (A : γ → ι) j, bundleValue (fun j g => -c j g) i (bundle A j) =
@@ -1435,8 +1437,8 @@ in which all agents rank the chores alike (their Lemma 1, proved in Appendix A w
 and Lemma 9). On those they run Algorithm 1 with thresholds `11/9` times the maximin shares
 (Lemma 2) and show that it allocates every chore. Chores costing the last agent at most `2/9` of
 her maximin share are handled by Lemma 3. Lemma 4 handles the larger ones by keeping them in good
-bundles, rearranged by swaps and moves (Claims 1 and 2, Appendix B). Here the reduction is
-`ordered_instance_reduction` for the values `-c`. Derived here: in the cases of Claim 1 the
+bundles, rearranged by swaps and moves (Claims 1 and 2, Appendix B). Here the reduction to
+ordered instances is applied to the values `-c`. Derived here: in the cases of Claim 1 the
 rearrangement is replaced by a comparison of sets of chores by counting and a splitting lemma.
 
 Source: X. Huang and P. Lu, *An algorithmic framework for approximating maximin share allocation
