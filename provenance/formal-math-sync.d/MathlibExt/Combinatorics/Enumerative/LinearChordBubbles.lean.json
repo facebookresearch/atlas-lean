@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/LinearChordBubbles.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b1f38a5e7a97c557032de1914cd8ace6463b8d590ac5980d6ee8a85bfac55ddb", "rationale": "Moved the diagram definitions, small counts and mean bubble size statement from WantedExt/Combinatorics/Enumerative/LinearChordBubblesWanted.lean when the mean was proved, preserving the names and statements. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #977). Also: Moved `sum_mul_bubbleCount` from WantedExt/Combinatorics/Enumerative/LinearChordBubblesWanted.lean when proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/LinearChordBubblesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove Young's total bubble count `sum_bubbleCount` and move it here unchanged in statement and docstring. Also: Document the published source in the module and share the bubble-start count with the mean-size proof."}
-  ]
-}

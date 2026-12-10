@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/EvenDegreeWeightedLaguerreRealZeroAMR21Problem0019Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e5780d3718483385169de10cbd674da9bda615a749d7f1f40f668f0f2b0580f8", "rationale": "Move the proposition `evenDegreeWeightedLaguerreRealZero` and the proved refutation to `MathlibExt/Algebra/EvenDegreeWeightedLaguerreRealZero.lean` and publicly re-export both under their existing qualified names. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a362adaaaaf7c2d73dc1a059bbc7e1dbe94725e65bb20ffc5f7fce33af5c2e7d"}
-  ]
-}

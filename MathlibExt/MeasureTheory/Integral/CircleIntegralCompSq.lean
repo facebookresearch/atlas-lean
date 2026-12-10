@@ -23,7 +23,7 @@ integrand is not integrable both sides are `0` by convention. The book states th
 Code-derived port of `circleIntegral_comp_sq_eq_zero` from
 `v1/Atlas/ComplexVariables/code/Lecture8.lean` at commit
 `6191bf1ba03d204784385ef5be2472be88035b93`, lines 43–92. The archived formalization and its
-original license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+original license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false

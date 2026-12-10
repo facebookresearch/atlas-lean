@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/EuclidGameContinuedFraction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fef2e18ee7b5447221c64f1a078d82d6e4aa5f007ca8dfcfca055f7dfe415a20", "rationale": "Move and prove continued_fraction_max_remoteness from WantedExt/GameTheory/EuclidGameCalkinWilfWanted.lean, preserving its name, statement and docstring."}
-  ]
-}

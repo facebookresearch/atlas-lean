@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/DelannoyHarmonicCongruence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a966ddc87c84f8c4f6beabc02667577cd6988f33157152f3197da2ecb5c6ec79", "rationale": "Prove the two Delannoy harmonic power-sum congruences from the wanted module without changing their statement or docstring."}
-  ]
-}
