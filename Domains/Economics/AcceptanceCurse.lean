@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 # The acceptance curse
 
 In the marriage market with noisy signals of H. Chade, "Matching with noise and the acceptance
-curse", Journal of Economic Theory 129(1) (2006), 81–113, let the women follow reservation-signal
+curse", *Journal of Economic Theory* 129(1) (2006), 81–113, let the women follow reservation-signal
 strategies. Then a man's probability of being accepted grows with his type, and when the women's
 thresholds grow with their types, so do his payoff of marriage given acceptance and his value of
 continuing the search, while that payoff stays below the expected value of his partner given the
@@ -654,16 +654,13 @@ Source's version: Chade states this as Proposition 4, with "increasing" for nond
 $\Psi(y)$ the value of the man's functional equation. His Appendix proves 1 by differentiating
 $a$ in $y$, the monotonicity in 2 by Lemma 1 applied to the derivative of the acceptance
 probability in $y$, the bound in 2 by a lemma of N. Persico, "Information acquisition in
-auctions", Econometrica 68 (2000) 135–148, Lemma 1 (not read), and 3 by differentiating his
-equation (4) for the optimal threshold in $y$. Derived here: no derivative is used. Item 1
-follows from first-order stochastic dominance of the signal, both parts of 2 from Lemma 1 applied
-to differences of acceptance probabilities, and 3, for every solution of the functional equation,
-from $(1 - \beta)\, \Psi(y) = \int a(\theta, y) \max\{\gamma(\theta, y) - \beta \Psi(y), 0\}\,
-m(\theta)\, d\theta$, whose right side increases with $y$ and decreases with $\Psi(y)$.
+auctions", *Econometrica* 68 (2000) 135–148, Lemma 1 (not read), and 3 by differentiating his
+equation (4) for the optimal threshold in $y$. Derived here: item 3 for every solution of the
+functional equation, not only for its value.
 
-Source: H. Chade, "Matching with noise and the acceptance curse", Journal of Economic Theory
-129(1) (2006), 81–113 (the version read): Section 3.3, Proposition 4, and its proof in the
-Appendix, which uses Lemma 1. -/
+Source: H. Chade, "Matching with noise and the acceptance curse", *Journal of Economic Theory*
+129(1) (2006), 81–113 (the published version, the version read): Section 3.3, Proposition 4, and
+its proof in the Appendix, which uses Lemma 1. -/
 theorem acceptance_curse (p : Market) (W : StationaryProfile) (ωhat : ℝ → ℝ)
     (hW : IsReservationProfile p.women p.men W ωhat) :
     (∀ θ ∈ p.women.signals,
