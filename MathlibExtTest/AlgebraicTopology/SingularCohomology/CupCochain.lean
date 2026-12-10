@@ -17,13 +17,13 @@ open scoped Simplicial
 
 universe u
 
-variable {X : TopCat.{u}} {R : Type u} [Ring R]
+variable {X : TopCat.{u}} {R : Type u}
 
 private noncomputable abbrev generator {n : ℕ} (σ : (TopCat.toSSet.obj X) _⦋n⦌) :=
   (TopCat.toSSet.obj X).ιChainComplex (R := singularIntegralCoefficients) σ (ULift.up (1 : ℤ))
 
 -- A triangle uses the edges 01 and 12 in that order, even for noncommutative coefficients.
-example (a b : (singularIntegralChainFunctor.obj X).X 1 ⟶ AddCommGrpCat.of R)
+example [NonUnitalRing R] (a b : (singularIntegralChainFunctor.obj X).X 1 ⟶ AddCommGrpCat.of R)
     (σ : (TopCat.toSSet.obj X) _⦋2⦌) :
     let S := TopCat.toSSet.obj X
     singularCochainCup a b (generator σ) = a (generator (S.δ 2 σ)) * b (generator (S.δ 0 σ)) := by
@@ -35,7 +35,7 @@ example (a b : (singularIntegralChainFunctor.obj X).X 1 ⟶ AddCommGrpCat.of R)
     singularCochainCup_apply_simplex a b σ
 
 -- Both zero-cochains see the same vertex; in particular a value of one is a pointwise unit.
-example (a b : (singularIntegralChainFunctor.obj X).X 0 ⟶ AddCommGrpCat.of R)
+example [Ring R] (a b : (singularIntegralChainFunctor.obj X).X 0 ⟶ AddCommGrpCat.of R)
     (σ : (TopCat.toSSet.obj X) _⦋0⦌) (hb : b (generator σ) = 1) :
     singularCochainCup a b (generator σ) = a (generator σ) := by
   have hf : AlexanderWhitney.frontInclusion 0 0 0 rfl = 𝟙 _ := by ext i; rfl
@@ -46,7 +46,7 @@ example (a b : (singularIntegralChainFunctor.obj X).X 0 ⟶ AddCommGrpCat.of R)
     (AlexanderWhitney.backInclusion 0 0 0 rfl).op σ)) at e
   simpa [hf, hb', hb] using e
 
-example (a b : (singularIntegralChainFunctor.obj X).X 1 ⟶ AddCommGrpCat.of R) :
+example [NonUnitalRing R] (a b : (singularIntegralChainFunctor.obj X).X 1 ⟶ AddCommGrpCat.of R) :
     let K := (singularCochainComplexFunctor (AddCommGrpCat.of R)).obj (op X)
     K.d 2 3 (singularCochainCup a b) =
       (singularCochainCup (K.d 1 2 a) b : K.X 3) - (singularCochainCup a (K.d 1 2 b) : K.X 3) := by

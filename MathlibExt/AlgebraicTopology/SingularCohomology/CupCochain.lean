@@ -38,16 +38,16 @@ namespace AlgebraicTopology
 
 open AlexanderWhitney
 
-variable {R : Type u} [Ring R] {X : TopCat.{u}} {p q n : ℕ}
+variable {R : Type u} [NonUnitalRing R] {X : TopCat.{u}} {p q n : ℕ}
 
 private abbrev gen (σ : (TopCat.toSSet.obj X) _⦋n⦌) :=
   (TopCat.toSSet.obj X).ιChainComplex (R := singularIntegralCoefficients) σ (ULift.up (1 : ℤ))
 
-/-- **Cup product of singular cochains.** For a space $X$, a ring $R$ with unit,
-and singular cochains $a$ and $b$ with coefficients in $R$ in degrees $p$ and $q$, their cup
-product is the degree-$(p+q)$ cochain obtained as follows: evaluate $a$ on the first $p+1$
-vertices of a singular simplex and $b$ on the last $q+1$, then multiply the two values in $R$
-in that order. The two faces share vertex $p$.
+/-- **Cup product of singular cochains.** For a space $X$, an associative ring $R$ (not
+necessarily unital), and singular cochains $a$ and $b$ with coefficients in $R$ in degrees $p$
+and $q$, their cup product has degree $p+q$. On a singular $(p+q)$-simplex, evaluate $a$ on
+the face spanned by the first $p+1$ vertices and $b$ on the face spanned by the last $q+1$,
+then multiply those values in that order. The two faces share vertex $p$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.2, definition before Lemma 3.6, p. 206. -/
@@ -75,7 +75,7 @@ lemma singularCochainCup_apply_simplex
     (Sigma.ι (fun _ : S _⦋p + q⦌ => singularIntegralCoefficients) σ ≫ Sigma.desc _) = _
   rw [Sigma.ι_comp_desc, AddEquiv.apply_symm_apply]
 
-private abbrev C (X : TopCat.{u}) (R : Type u) [Ring R] :=
+private abbrev C (X : TopCat.{u}) (R : Type u) [NonUnitalRing R] :=
   (singularCochainComplexFunctor (AddCommGrpCat.of R)).obj (op X)
 
 private abbrev value (a : (singularIntegralChainFunctor.obj X).X n ⟶ AddCommGrpCat.of R)
@@ -125,8 +125,9 @@ private lemma sum_faces {A : Type*} [AddCommGroup A]
   abel
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Coboundary of the singular cup product.** For singular cochains $a$ and $b$ on a space
-$X$ with values in a ring $R$ with unit, of degrees $p$ and $q$, respectively,
+/-- **Coboundary of the singular cup product.** Let $a$ and $b$ be singular cochains on a
+space $X$, of respective degrees $p$ and $q$, with coefficients in an associative ring $R$
+(not necessarily unital). Then
 $\delta(a\smile b)=(\delta a)\smile b+(-1)^p a\smile(\delta b)$ in degree $p+q+1$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
