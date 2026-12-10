@@ -2,7 +2,7 @@
 
 Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. The size of a face is the length of its facial walk, counting repeated edge traversals. Start with charge equal to size and transfer $1/6$ across each edge that separates a face of size at least $8$ from a face of size $6$, from the larger face to the smaller one. Call the resulting charge the first charge.
 
-If a face $F$ of size $8$ has first charge $7$, exactly two faces of size $6$ share edges with it. The numbers of shared edges are either $3$ and $3$ or $2$ and $4$, in either order. If another face of size $8$ shares an edge $uv$ with $F$, each endpoint of $uv$ is incident to a face of size $6$.
+If a face $F$ of size $8$ has first charge $7$, exactly two faces of size $6$ share edges with it. The numbers of shared edges are either $3$ and $3$ or $2$ and $4$, in either order. Every other face of size $8$ that shares an edge with $F$ shares with it an edge $uv$ both of whose endpoints are incident to faces of size $6$.
 
 ## Depends on
 
@@ -22,7 +22,7 @@ If a face $F$ of size $8$ has first charge $7$, exactly two faces of size $6$ sh
 
 Record the exclusion of a $4$-cycle (Lovász, Pach and Szegedy, Lemma 2.1(i)).
 
-Derived here, not stated by the cited sources: justify why the size-$6$ faces used in the count cannot have the same boundary cycle; count the runs of edges next to size-$6$ faces on the size-$8$ boundary. Distinguish the edge count for a single neighbor from the distribution among distinct neighbors, and prove the endpoint assertion for each shared edge.
+Derived here, not stated by the cited sources: justify why the size-$6$ faces used in the count cannot have the same boundary cycle; count the runs of edges next to size-$6$ faces on the size-$8$ boundary. Distinguish the edge count for a single neighbor from the distribution among distinct neighbors.
 
 ## Sources
 
