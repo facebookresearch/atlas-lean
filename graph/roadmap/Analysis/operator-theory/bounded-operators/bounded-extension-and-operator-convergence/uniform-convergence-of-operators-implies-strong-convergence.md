@@ -5,6 +5,8 @@ Let $X$ and $Y$ be normed spaces over the same field $\mathbb{R}$ or $\mathbb{C}
 ## Depends on
 
 - [Uniform and strong convergence of bounded operators](uniform-and-strong-convergence-of-operators.md)
+- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md)
 
 ## Sources
 
