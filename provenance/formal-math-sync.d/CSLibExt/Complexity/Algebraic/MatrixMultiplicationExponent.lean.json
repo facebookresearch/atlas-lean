@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/Algebraic/MatrixMultiplicationExponent.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b9540afd43c17b0f41c716831a9b202ddf0d8eb2564eb0acdc79f5560eacfccd", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proof refactor — derive direct matrix-multiplication rank bound from coefficients (quality pass); no statement or docstring changes.", "upstream_sha256": "7918bb36099ab5856b6de28475e6a5c2434554fb8655a6af87a8489d8e24cf4d"}
+  ]
+}
