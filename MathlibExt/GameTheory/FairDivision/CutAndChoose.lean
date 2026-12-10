@@ -68,9 +68,9 @@ it is envy-free, $V_i(A_j) \le V_i(A_i)$ for all agents $i$ and $j$.
 Source: derived here, for the two-agent equivalence of A. D. Procaccia, *Cake Cutting
 Algorithms*, in F. Brandt, V. Conitzer, U. Endriss, J. Lang and A. D. Procaccia (eds.),
 *Handbook of Computational Social Choice*, Cambridge University Press, 2016, Chapter 13 (not
-read); read as posted by A. D. Procaccia at Carnegie Mellon University: §13.2 (p. 3), which is
-stated there for additive, normalized, divisible and non-negative valuations on the cake
-$[0, 1]$ and for allocations that partition the cake.
+read); read as posted by A. D. Procaccia: §13.2 (p. 3), which is stated there for additive,
+normalized, divisible and non-negative valuations on the cake $[0, 1]$ and for allocations that
+partition the cake.
 -/
 theorem proportional_iff_envyFree_of_fin_two {α : Type*} (V : Fin 2 → Set α → ℝ)
     (A : Fin 2 → Set α) (hA : ∀ i, V i (A 0) + V i (A 1) = 1) :
@@ -93,8 +93,7 @@ theorem proportional_iff_envyFree_of_fin_two {α : Type*} (V : Fin 2 → Set α 
 a cake $\alpha$ by real functions $V_0$ and $V_1$ that vanish on the empty set, as additive
 valuations do. The allocation $A$ of two empty pieces is envy-free, $V_i(A_j) \le V_i(A_i)$ for
 all agents $i$ and $j$, but it is not proportional: not every agent $i$ has
-$V_i(A_i) \ge 1/2$. So the completeness hypothesis of `proportional_iff_envyFree_of_fin_two`
-cannot be dropped.
+$V_i(A_i) \ge 1/2$. Completeness is needed for proportionality and envy-freeness to coincide.
 
 Source: derived here.
 -/
