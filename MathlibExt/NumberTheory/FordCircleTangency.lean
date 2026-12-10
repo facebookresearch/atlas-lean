@@ -36,9 +36,10 @@ Source: A. Hatcher, *Topology of Numbers*, §1.2, p. 33,
 <https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf>. -/
 public noncomputable def fordRadius (x : ℚ) : ℝ := 1 / (2 * (x.den : ℝ)^2)
 
-/-- **Ford center.** The center at a rational $x$ is the point $(x,r_x)$ in the upper half-plane.
+/-- **Ford center.** For a rational number $a/b$ in lowest terms with $b>0$, the Ford circle
+has center $(a/b,1/(2b^2))$ in the upper half-plane.
 
-Source: A. Hatcher, *Topology of Numbers*, §1.2, pp. 32–33,
+Source: A. Hatcher, *Topology of Numbers*, September 2024 revision, §1.2, pp. 32–33,
 <https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf>. -/
 public noncomputable def fordCenter (x : ℚ) : ℂ := ⟨x, fordRadius x⟩
 
