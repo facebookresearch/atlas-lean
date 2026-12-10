@@ -42,9 +42,9 @@ measurable set `E` of paths (`measureReal_preimage_shiftPath_one`), obtained by 
 `markov_property_full` at time `1`. Iterating it gives the law `ℙ_x(X_n = z) = Pⁿ(x, z)` of the
 chain at time `n` (`measureReal_eval_eq_matPow`). The probabilities `q_n(x) = ℙ_x(T > n)` satisfy
 `q_{n+1}(x) = ∑_y P(x, y) q_n(y)` outside `A` and vanish on `A`, which gives the geometric tail.
-The mean of `T` is the sum of the tail probabilities. Uniqueness for both boundary problems is the
-maximum principle `Matrix.eq_of_harmonic`, for which almost sure entry gives a power of `P` with a
-positive entry from every state outside `A` into `A`.
+The mean of $T$ is the sum of its tail probabilities. For uniqueness in both boundary problems we
+use `Matrix.eq_of_harmonic`. Almost-sure entry gives its reachability hypothesis: for each state
+$x\notin A$, there are a time $n$ and a state $a\in A$ such that $P^n(x,a)>0$.
 
 No closedness of `A` is needed: the first entry time and the first state visited in `A` only depend
 on the path up to its entry into `A`, so only on the rows of `P` indexed outside `A`. The uniqueness
@@ -346,11 +346,12 @@ entry probability, and his Exercise 5.2.11 uses the mean entry time. Levin and P
 estimate and the finite mean for a visit at a positive time to one state of a finite irreducible
 chain.
 
-Source: derived here, from R. Durrett, *Probability: Theory and Examples*, 5th ed. (2019) (the
-version read: the author's PDF of 11 January 2019), Exercises 5.2.6 and 5.2.11, and the proof of
-D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, *Markov Chains and Mixing Times*,
-2nd ed. (2017) (the version read: the authors' PDF of the second edition), Lemma 1.13,
-equations (1.17) and (1.18). -/
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed. (2019), Exercises 5.2.6 and 5.2.11,
+pp. 280–281 (author's PDF, 11 January 2019). These exercises treat the tail and the mean entry time.
+
+Source: D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, *Markov Chains and Mixing
+Times*, 2nd ed. (2017), proof of Lemma 1.13, pp. 10–11, (1.17)–(1.18) (authors' PDF). The
+block estimate here adapts their argument for a single target state. -/
 theorem exists_measure_lt_hittingAfter_le_pow (P : StochasticMatrix M) (A : Set (Fin (M + 1)))
     (hA : ∀ x ∉ A, 0 < ℙ[P, x]
       {ω | hittingAfter (fun n (ω : ℕ → Fin (M + 1)) => ω n) A 0 ω < ⊤}) :
