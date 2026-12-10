@@ -18,10 +18,10 @@ open Finset Real
 open MathlibExt.Quantum.ClassicalFuchsVanDeGraaf (bhattacharyyaCoeff)
 
 /-- **Binary-channel error from the code's weight spectrum.** For a fixed binary linear code,
-maximum-likelihood decoding on independent binary symmetric coordinates has conditional block
-error at most the sum of $A(w)\beta^w$ over positive weights, where $A(w)$ counts codewords
-of weight $w$ and $\beta=2\sqrt{f(1-f)}$. The bound holds for every transmitted codeword and
-for every resolution of likelihood ties.
+maximum-likelihood decoding on independent uses of a binary symmetric channel with common crossover
+probability $f\in[0,1]$ has conditional block error at most the sum of $A(w)\beta^w$ over positive
+weights, where $A(w)$ counts codewords of weight $w$ and $\beta=2\sqrt{f(1-f)}$. The bound holds for
+every transmitted codeword and for every resolution of likelihood ties.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, online
 Version 7.2, fourth printing March 28, 2005, §§13.8–13.9, (13.24)–(13.25), pp. 215–216.
