@@ -204742,6 +204742,7 @@
 "WantedExt.Probability.FunctionalANOVA.functionalANOVA": "11e880c0de89a074",
 "WantedExt.Probability.GeneralizedExtremeValue.generalizedExtremeValueDistribution": "ef583ce6937c23a5",
 "WantedExt.Probability.GeneralizedPareto.generalizedParetoDistributionFunction": "5e76dde0df15897a",
+"WantedExt.Probability.GirkoHermitization.girko_hermitization": "a04a987634ac9b79",
 "WantedExt.Probability.HistoryMatchingNullspace.historyMatchingNullspaceAmbiguity": "942678feb5b445a1",
 "WantedExt.Probability.IsRandomizedPlayTheWinner": "19da8a80b191a638",
 "WantedExt.Probability.LeCamFirstLemmaWanted.leCam_first_lemma": "7ea580959cecbfb7",
