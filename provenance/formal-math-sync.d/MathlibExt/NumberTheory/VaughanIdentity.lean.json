@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/VaughanIdentity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "01683dbf62faf1a8b97f4e2e0aa85af6de6c336f98f28012c40b15da85a70717", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — use Finset.sum_comm' in Vaughan identity divisor swap (quality pass); no statement or docstring changes.", "upstream_sha256": "c1ac9936b2cd9e83f4dc00f577943e75f0e0d1863ab95f2eb0cfd09b3461e769"}
+  ]
+}

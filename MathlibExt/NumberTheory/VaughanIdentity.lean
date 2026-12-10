@@ -136,39 +136,21 @@ private lemma filter_div_eq (b n : ℕ) (hbn : b ∣ n)
     (P : ℕ → Prop) [DecidablePred P] :
     ((Finset.range (n / b + 1)).filter (fun c => c ∣ n / b)).filter P
     = (Finset.range (n + 1)).filter (fun c => P c ∧ b * c ∣ n) := by
-  have hbnb : b * (n / b) = n := Nat.mul_div_cancel' hbn
   ext c
   simp only [Finset.mem_filter, Finset.mem_range]
   constructor
-  · intro h
-    obtain ⟨⟨hlt, hcdvd⟩, hP⟩ := h
+  · rintro ⟨⟨hlt, hcdvd⟩, hP⟩
     have hle : n / b ≤ n := Nat.div_le_self n b
-    obtain ⟨k, hk⟩ := hcdvd
-    exact ⟨by omega, hP, ⟨k, by rw [← hbnb, hk]; ring⟩⟩
-  · intro h
-    obtain ⟨hlt, hP, hbc⟩ := h
-    have hbc' := hbc
-    obtain ⟨k, hk⟩ := hbc
-    by_cases hn0 : n = 0
-    · subst hn0
-      rw [Nat.zero_div]
-      exact ⟨⟨hlt, dvd_zero c⟩, hP⟩
-    · have hn1 : 1 ≤ n := Nat.pos_of_ne_zero hn0
-      have hb0 : b ≠ 0 := by
-        intro hb0
-        apply hn0
-        rw [hb0, zero_mul, zero_mul] at hk
-        exact hk
-      have hb1' : 1 ≤ b := Nat.pos_of_ne_zero hb0
-      have hc1 : 1 ≤ c :=
-        Nat.pos_of_dvd_of_pos (dvd_trans (dvd_mul_left c b) hbc') hn1
-      have hkdvd : k ∣ n := ⟨b * c, by rw [hk]; ring⟩
-      have hk1 : 1 ≤ k := Nat.pos_of_dvd_of_pos hkdvd hn1
-      have hdiv : n / b = c * k :=
-        Nat.div_eq_of_eq_mul_right hb1' (by rw [hk]; ring)
-      have hcle : c ≤ c * k := Nat.le_mul_of_pos_right c hk1
-      refine ⟨⟨by omega, ?_⟩, hP⟩
-      · rw [hdiv]; exact ⟨k, rfl⟩
+    exact ⟨by omega, hP, (Nat.dvd_div_iff_mul_dvd hbn).1 hcdvd⟩
+  · rintro ⟨hlt, hP, hbc⟩
+    have hcdvd : c ∣ n / b := (Nat.dvd_div_iff_mul_dvd hbn).2 hbc
+    refine ⟨⟨?_, hcdvd⟩, hP⟩
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simpa using hlt
+    · have hnb : 0 < n / b :=
+        Nat.div_pos (Nat.le_of_dvd hn hbn) (Nat.pos_of_dvd_of_pos hbn hn)
+      have hcle : c ≤ n / b := Nat.le_of_dvd hnb hcdvd
+      omega
 
 private lemma inner_le_eq (b n V : ℕ) (hbn : b ∣ n) :
     ((Finset.range (n / b + 1)).filter (fun c => c ∣ n / b)).filter
@@ -192,75 +174,29 @@ private lemma double_swap {R : Type*} [CommRing R] (μ Λ : ArithmeticFunction R
         (fun c => c ≤ V),
       ∑ b ∈ (Finset.range (n / c + 1)).filter (fun b => b ∣ n / c),
         μ b * Λ c := by
-  rw [Finset.sum_sigma', Finset.sum_sigma']
-  refine Finset.sum_bij'
-    (fun a _ => (⟨a.2, a.1⟩ : Sigma fun _ => ℕ))
-    (fun a _ => (⟨a.2, a.1⟩ : Sigma fun _ => ℕ)) ?_ ?_ ?_ ?_ ?_
-  · intro a ha
-    obtain ⟨b, c⟩ := a
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at ha ⊢
-    have hbdvd : b ∣ n := ha.1.2
-    have hcdvd : c ∣ n / b := (ha.2.1).2
-    have hcV : c ≤ V := ha.2.2
-    have hb1 : 1 ≤ b := Nat.pos_of_dvd_of_pos hbdvd hn1
-    have hnb : 1 ≤ n / b := Nat.div_pos (Nat.le_of_dvd (by omega) hbdvd) hb1
-    have hc1 : 1 ≤ c := Nat.pos_of_dvd_of_pos hcdvd hnb
-    have hcle : c ≤ n / b := Nat.le_of_dvd hnb hcdvd
-    obtain ⟨k, hk⟩ := hcdvd
-    have hcn : c ∣ n := ⟨b * k, by rw [← Nat.mul_div_cancel' hbdvd, hk]; ring⟩
-    have hbcn : b * c ∣ n := ⟨k, by rw [← Nat.mul_div_cancel' hbdvd, hk]; ring⟩
-    obtain ⟨j, hj⟩ := hbcn
-    have hbnc : b ∣ n / c :=
-      ⟨j, Nat.div_eq_of_eq_mul_right hc1 (by rw [hj]; ring)⟩
-    have hjdvd : j ∣ n := ⟨b * c, by rw [hj]; ring⟩
-    have hj1 : 1 ≤ j := Nat.pos_of_dvd_of_pos hjdvd hn1
-    have hdiv : n / c = b * j :=
-      Nat.div_eq_of_eq_mul_right hc1 (by rw [hj]; ring)
-    have hle2 : n / b ≤ n := Nat.div_le_self n b
-    have hble : b ≤ b * j := Nat.le_mul_of_pos_right b hj1
-    have hle3 : n / c ≤ n := Nat.div_le_self n c
-    refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_, ?_⟩
-    · omega
-    · exact hcn
-    · exact hcV
-    · omega
-    · exact hbnc
-  · intro a ha
-    obtain ⟨c, e⟩ := a
-    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_range] at ha ⊢
-    have hcdvd : c ∣ n := (ha.1.1).2
-    have hcV : c ≤ V := ha.1.2
-    have hedvd : e ∣ n / c := ha.2.2
-    have hc1 : 1 ≤ c := Nat.pos_of_dvd_of_pos hcdvd hn1
-    have hnc : 1 ≤ n / c := Nat.div_pos (Nat.le_of_dvd (by omega) hcdvd) hc1
-    have he1 : 1 ≤ e := Nat.pos_of_dvd_of_pos hedvd hnc
-    have hele : e ≤ n / c := Nat.le_of_dvd hnc hedvd
-    obtain ⟨k, hk⟩ := hedvd
-    have hen : e ∣ n := ⟨c * k, by rw [← Nat.mul_div_cancel' hcdvd, hk]; ring⟩
-    have hecn : e * c ∣ n := ⟨k, by rw [← Nat.mul_div_cancel' hcdvd, hk]; ring⟩
-    obtain ⟨j, hj⟩ := hecn
-    have hecn2 : c ∣ n / e :=
-      ⟨j, Nat.div_eq_of_eq_mul_right he1 (by rw [hj]; ring)⟩
-    have hjdvd : j ∣ n := ⟨e * c, by rw [hj]; ring⟩
-    have hj1 : 1 ≤ j := Nat.pos_of_dvd_of_pos hjdvd hn1
-    have hdiv : n / e = c * j :=
-      Nat.div_eq_of_eq_mul_right he1 (by rw [hj]; ring)
-    have hle2 : n / c ≤ n := Nat.div_le_self n c
-    have hcle : c ≤ c * j := Nat.le_mul_of_pos_right c hj1
-    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
-    · omega
-    · exact hen
-    · omega
-    · exact hecn2
-    · exact hcV
-  · intro a ha
-    obtain ⟨x, y⟩ := a
-    rfl
-  · intro a ha
-    obtain ⟨x, y⟩ := a
-    rfl
-  · intro a ha
-    rfl
+  refine Finset.sum_comm' fun b c => ?_
+  have hmem : ∀ {d}, d ∣ n → d ∈ Finset.range (n + 1) := fun hd =>
+    Finset.mem_range.2 (Nat.lt_succ_of_le (Nat.le_of_dvd hn1 hd))
+  have hright : ∀ {c}, c ∣ n →
+      (b ∈ (Finset.range (n / c + 1)).filter (fun b => b ∣ n / c) ↔ b * c ∣ n) := by
+    intro c hcn
+    have h := filter_div_eq c n hcn (fun _ => True)
+    rw [Finset.filter_true] at h
+    rw [h, Finset.mem_filter, true_and, mul_comm c b]
+    exact and_iff_right_of_imp fun hbc => hmem (dvd_of_mul_right_dvd hbc)
+  constructor
+  · rintro ⟨hb, hc⟩
+    rw [inner_le_eq b n V (Finset.mem_filter.1 hb).2, Finset.mem_filter] at hc
+    obtain ⟨-, hcV, hbc⟩ := hc
+    have hcn : c ∣ n := dvd_of_mul_left_dvd hbc
+    exact ⟨(hright hcn).2 hbc, Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨hmem hcn, hcn⟩, hcV⟩⟩
+  · rintro ⟨hb, hc⟩
+    obtain ⟨hcD, hcV⟩ := Finset.mem_filter.1 hc
+    have hcn : c ∣ n := (Finset.mem_filter.1 hcD).2
+    have hbc : b * c ∣ n := (hright hcn).1 hb
+    have hbn : b ∣ n := dvd_of_mul_right_dvd hbc
+    rw [inner_le_eq b n V hbn]
+    exact ⟨Finset.mem_filter.2 ⟨hmem hbn, hbn⟩, Finset.mem_filter.2 ⟨hmem hcn, hcV, hbc⟩⟩
 
 /-- **Vaughan's identity in a commutative ring.** Let $R$ be a commutative ring, let $\mu$ and
 $\Lambda$ be arithmetic functions with values in $R$ (so $\mu(0) = \Lambda(0) = 0$), and let
@@ -356,54 +292,14 @@ theorem vaughan_identity_general {R : Type*} [CommRing R]
           ∑ c ∈ (Finset.range (n + 1)).filter (fun c => c ≤ V ∧ b * c ∣ n),
             μ b * Λ c)
       = 0 := by
-    have e1 : (∑ b ∈ (Finset.range (n + 1)).filter (fun b => b ∣ n ∧ U < b),
-            ∑ c ∈ (Finset.range (n + 1)).filter (fun c => c ≤ V ∧ b * c ∣ n),
-              μ b * Λ c)
-        = ∑ b ∈ ((Finset.range (n + 1)).filter
-            (fun b => b ∣ n)).filter (fun b => U < b),
-          ∑ c ∈ ((Finset.range (n / b + 1)).filter
-            (fun c => c ∣ n / b)).filter (fun c => c ≤ V),
-            μ b * Λ c := by
-      rw [← hTset]
-      refine Finset.sum_congr rfl ?_
+    have hinner : ∀ b ∈ (Finset.range (n + 1)).filter (fun b => b ∣ n),
+        (∑ c ∈ (Finset.range (n + 1)).filter (fun c => c ≤ V ∧ b * c ∣ n), μ b * Λ c)
+        = ∑ c ∈ ((Finset.range (n / b + 1)).filter
+            (fun c => c ∣ n / b)).filter (fun c => c ≤ V), μ b * Λ c := by
       intro b hb
-      rw [Finset.mem_filter] at hb
-      obtain ⟨hbD, -⟩ := hb
-      rw [Finset.mem_filter, Finset.mem_range] at hbD
-      obtain ⟨-, hbdvd⟩ := hbD
-      rw [← inner_le_eq b n V hbdvd]
-    have e2 : (∑ b ∈ (Finset.range (n + 1)).filter (fun b => b ∣ n ∧ b ≤ U),
-            ∑ c ∈ (Finset.range (n + 1)).filter (fun c => c ≤ V ∧ b * c ∣ n),
-              μ b * Λ c)
-        = ∑ b ∈ ((Finset.range (n + 1)).filter
-            (fun b => b ∣ n)).filter (fun b => ¬ U < b),
-          ∑ c ∈ ((Finset.range (n / b + 1)).filter
-            (fun c => c ∣ n / b)).filter (fun c => c ≤ V),
-            μ b * Λ c := by
-      rw [← hS1]
-      refine Finset.sum_congr rfl ?_
-      intro b hb
-      rw [Finset.mem_filter] at hb
-      obtain ⟨hbD, -⟩ := hb
-      rw [Finset.mem_filter, Finset.mem_range] at hbD
-      obtain ⟨-, hbdvd⟩ := hbD
-      rw [← inner_le_eq b n V hbdvd]
-    have hcomb : (∑ b ∈ ((Finset.range (n + 1)).filter
-            (fun b => b ∣ n)).filter (fun b => U < b),
-          ∑ c ∈ ((Finset.range (n / b + 1)).filter
-            (fun c => c ∣ n / b)).filter (fun c => c ≤ V),
-            μ b * Λ c)
-        + (∑ b ∈ ((Finset.range (n + 1)).filter
-            (fun b => b ∣ n)).filter (fun b => ¬ U < b),
-          ∑ c ∈ ((Finset.range (n / b + 1)).filter
-            (fun c => c ∣ n / b)).filter (fun c => c ≤ V),
-            μ b * Λ c)
-        = ∑ b ∈ (Finset.range (n + 1)).filter (fun b => b ∣ n),
-          ∑ c ∈ ((Finset.range (n / b + 1)).filter
-            (fun c => c ∣ n / b)).filter (fun c => c ≤ V),
-            μ b * Λ c :=
-      Finset.sum_filter_add_sum_filter_not _ _ _
-    rw [e1, e2, hcomb, double_swap μ Λ n V hn1]
+      rw [inner_le_eq b n V (Finset.mem_filter.1 hb).2]
+    rw [← hTset, ← hS1, Finset.sum_filter_add_sum_filter_not, Finset.sum_congr rfl hinner,
+      double_swap μ Λ n V hn1]
     refine Finset.sum_eq_zero ?_
     intro c hc
     rw [Finset.mem_filter] at hc
