@@ -1744,13 +1744,16 @@ def test_retarget_links_retargets_a_definition_whose_label_holds_a_quote_below_a
     ("source", "text", "uncounted"),
     [
         # A '](' that ends its line takes no destination past a blank line, or a line of quote markers alone, where the
-        # paragraph ends: the definition below is placed and rewritten, and the image's destination is named.
+        # paragraph ends, nor from a definition on the next line, which the site reads as one: the definition is placed
+        # and rewritten, and the image's destination is named.
         ("See [A][o].\n\nSee [x](\n\n[o]: old.md\n", "See [A][o].\n\nSee [x](\n\n[o]: new.md\n", ()),
+        ("See [A][o] and [x](\n[o]: old.md\n", "See [A][o] and [x](\n[o]: new.md\n", ()),
+        ("- See [A][o] and ![x](\n  [o]: old.md\n", "- See [A][o] and ![x](\n  [o]: new.md\n", ()),
         ("> See [A][o] and [x](\n>\n> [o]: old.md\n", "> See [A][o] and [x](\n>\n> [o]: new.md\n", ()),
         ("> See [x](\n>\n> ![b](old.md)\n", "> See [x](\n>\n> ![b](old.md)\n", ((3, "old.md"),)),
     ],
 )
-def test_retarget_links_reads_no_destination_past_the_end_of_a_paragraph(
+def test_retarget_links_reads_no_destination_past_a_paragraph_s_end_or_from_a_definition(
     source: str, text: str, uncounted: tuple[tuple[int, str], ...]
 ) -> None:
     moved = retarget_links(source, lambda destination: "new.md" if destination == "old.md" else None)
@@ -1819,6 +1822,9 @@ def test_retarget_links_names_a_link_only_the_site_shows_stale_where_its_place_c
         # site drops: no mark places the link, so it is named on its own line.
         ("See [the lemma][l].\n\n- [l]: <!-- the lemma --> lemma.md\n", "lemma.md", 1),
         ("See [the lemma](<!-- the lemma,\nproved below -->\nlemma.md).\n", "lemma.md", 1),
+        # Below the '](', past a line of no-break or ideographic spaces, which the site takes for no blank line.
+        ("See [the lemma](\n\u00a0\nlemma.md).\n", "lemma.md", 3),
+        ("- See [the lemma](\n\u3000\n  lemma.md).\n", "lemma.md", 3),
     ],
 )
 def test_retarget_links_names_a_link_the_graphs_readers_read_otherwise_stale(source: str, old: str, line: int) -> None:
@@ -1925,7 +1931,7 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
 @pytest.mark.parametrize(
     ("source", "new", "text", "stale", "uncounted"),
     [
-        # The page is read again with a name for each place's first word, so a line no reader takes for a definition,
+        # The page is read again with a name for each place's last word, so a line no reader takes for a definition,
         # one with a blank in its destination, still takes none: both links are named on the definition they read.
         (
             "<div>\n[A][o]\n</div>\n\n[o]: old.md\n\n<div>\n[o]: <my old.md>\n</div>\n",
@@ -1988,6 +1994,33 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             "# T\n\n<div>\n[A][o]\n</div>\n\n[o]: old.md\n\nSee [x](\n<math>).\n",
             ((7, "old.md"),),
             ((10, "math"),),
+        ),
+        # The same where what that name makes the readers read is also read from another place on its line: they read
+        # it there twice, not once as on the page.
+        (
+            "<div>\n[b](group/) and [a](\n<group/>).\n</div>\n",
+            {"group/": "../group/"},
+            "<div>\n[b](group/) and [a](\n<group/>).\n</div>\n",
+            ((2, "group/"),),
+            ((3, "group/"),),
+        ),
+        # A place holding a link's text and label keeps them, so the readers read the link through its label's
+        # definition, which is named, and not through the one its text would name.
+        (
+            "<div>\nSee [x](\n[A][o] here.\n</div>\n\n[o]: old.md\n[a]: old.md\n",
+            {"old.md": "../a/old.md", "[A][o]": "../a/[A][o]"},
+            "<div>\nSee [x](\n[A][o] here.\n</div>\n\n[o]: old.md\n[a]: old.md\n",
+            ((6, "old.md"),),
+            ((3, "[A][o]"), (7, "old.md")),
+        ),
+        # Of two links on a line to one destination, the readers read one from a place whose last word they do not
+        # read, past a comment the readers drop: it is asked with its first word, and named there.
+        (
+            "<div>\n[A](old.md) and [B][o]\n</div>\n\n[o]: old.md<!--TODO-->\n",
+            {"old.md": "../a/old.md", "old.md<!--TODO-->": "../a/old.md<!--TODO-->"},
+            "<div>\n[A](old.md) and [B][o]\n</div>\n\n[o]: old.md<!--TODO-->\n",
+            ((2, "old.md"), (5, "old.md")),
+            (),
         ),
     ],
 )
