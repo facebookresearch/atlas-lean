@@ -1,0 +1,29 @@
+# Modular representations of finite groups
+
+For a finite group $G$ and a field $k$, the group algebra $k[G]$ is semisimple exactly when $|G|$ is nonzero in $k$. This includes characteristic zero. See [Semisimple representations](../semisimple-representations/README.md) for the semisimple case, and [Maschke's theorem](../../finite-group-representations/maschke-decomposition.md) for complex representations. The group sum below gives the obstruction in positive characteristic (Webb, Theorem 1.2.1, pp. 6–7; §2.1, p. 15; §6.6, Exercise 2(a–c), p. 97).
+
+- [Group algebra of a finite group](group-algebra-of-a-finite-group.md)
+- [Augmentation ideal of a group algebra](group-algebra-augmentation-ideal.md)
+- [When the ideal spanned by the group sum is nilpotent](nilpotence-of-the-group-sum-ideal.md)
+
+## Finite p-groups in characteristic p
+
+- [The only simple module of a finite p-group in characteristic p](only-simple-module-of-a-p-group.md)
+- [The Jacobson radical is the intersection of the maximal left ideals](jacobson-radical-as-intersection-of-maximal-left-ideals.md)
+- [Simple modules are the quotients by maximal left ideals](simple-modules-and-maximal-left-ideals.md)
+- [The radical consists of the elements annihilating every simple module](radical-annihilates-all-simple-modules.md)
+- [The augmentation ideal annihilates the trivial module and is its full annihilator](annihilator-of-the-trivial-group-module.md)
+- [The radical of a finite p-group algebra is the augmentation ideal](radical-of-a-p-group-algebra.md)
+- [The augmentation ideal of a finite p-group in characteristic p is nilpotent](augmentation-ideal-of-a-p-group-is-nilpotent.md)
+- [A unital ring is local precisely when its radical quotient is a division ring](locality-and-the-radical-quotient.md)
+- [The group algebra of a finite p-group in characteristic p is local](group-algebra-of-a-p-group-is-local.md)
+
+## Counting simple modules
+
+- [Splitting field for representations of a finite group](splitting-field-of-a-finite-group.md)
+- [Conjugacy-class coefficient sums detect the commutator subspace](commutator-subspace-of-a-group-algebra.md)
+- [Brauer’s count of simple modules in characteristic p](brauer-count-of-simple-modules.md)
+
+## Source
+
+- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016.
