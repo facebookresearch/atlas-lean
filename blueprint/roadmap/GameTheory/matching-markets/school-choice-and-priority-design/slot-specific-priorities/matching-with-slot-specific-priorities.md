@@ -6,6 +6,16 @@ Agents have unit demand: `$C_i(Y)$` is the `$P_i$`-best contract of `$Y \cap X_i
 
 An _outcome_ is a set `$Y \subseteq X$` with at most one contract per agent and at most `$q_b$` contracts per branch. It is _stable_ if (i) `$C_i(Y) = Y_i$` for every agent and `$C_b(Y) = Y_b$` for every branch (individual rationality), and (ii) there are no branch `$b$` and set `$Z \ne C_b(Y)$` with `$Z = C_b(Y \cup Z)$` and `$Z_i = C_i(Y \cup Z)$` for every agent `$i$` with a contract in `$Z$` (no blocking).
 
+## Expansion
+
+Statement prerequisites:
+
+None: the model uses only finite sets of contracts, linear orders and the choice rules defined here.
+
+Proof prerequisites:
+
+None: a definition has no proof.
+
 ## Sources
 
 - Scott Duke Kominers and Tayfun Sönmez, "Matching with slot-specific priorities: Theory", Theoretical Economics 11 (2016), 683–710, Section 2. <https://doi.org/10.3982/TE1839>

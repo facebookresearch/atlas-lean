@@ -5,6 +5,16 @@ A firm can employ $n \ge 1$ identical workers. With $j$ employees it produces $F
 
 The *firm–worker game* is the transferable-utility game on the firm and the $n$ workers in which a coalition consisting of the firm and $k$ workers is worth $F(k)$, and a coalition of $k$ workers without the firm is worth $k \underline w$.
 
+## Expansion
+
+Statement prerequisites:
+
+None: the definition is stated directly in terms of real numbers and a transferable-utility game; it uses no other page of the graph.
+
+Proof prerequisites:
+
+None: this page is a definition and states no result to prove.
+
 ## Remarks
 
 The source's claims beyond the statement above. Brügemann, Gautier and Menzio (§2.1, p. 568) assume that $F(j)$ is “strictly positive, strictly increasing, and strictly concave in $j$” and give the inequalities “for $j=0,1,2\ldots$”.

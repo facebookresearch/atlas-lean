@@ -2,6 +2,10 @@
 
 An uncountable cardinal $\kappa$ is [measurable](../measurable-cardinal.md) if and only if there is a [normal measure](normal-ultrafilter.md) on $\kappa$: a normal, nonprincipal, $\kappa$-complete ultrafilter on $\kappa$. Principal ultrafilters are normal too, so the measure must be nonprincipal.
 
+## Expansion
+
+The construction uses well-foundedness of $<_U$ for a countably complete ultrafilter and a function of $U$-rank exactly $\kappa$ (Koepke, §21, Lemmas 172 and 174).
+
 ## Sources
 
 - P. Koepke, *Set Theory*, lecture notes, University of Bonn, winter semester 2018/19, <https://www.math.uni-bonn.de/ag/logik/teaching/2018WS/set_theory/current_scriptum.pdf>: Section 21, Lemma 170, Definition 171, Lemmas 172 and 174, Definition 175 and Theorem 176, with the proof of the claims (1)–(4) before it.
