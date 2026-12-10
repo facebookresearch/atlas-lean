@@ -1,4 +1,4 @@
-# Oeis A000108
+# Fractional parts of sums of Catalan-number reciprocals
 
 - [A Rat](a-rat.md)
 - [Catalan Reciprocal Sum](catalan-reciprocal-sum.md)

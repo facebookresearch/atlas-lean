@@ -24,11 +24,11 @@ The source's claims beyond the statement above. Davies et al. (2021), Materials 
 
 Statement prerequisites:
 
-- [Logistic growth curve](../../../population-dynamics/logistic-growth-equation/logistic.md)
+- [Logistic growth curve](../../population-dynamics/logistic-growth-equation/logistic.md)
 
 Proof prerequisites:
 
-- [Logit of the logistic curve](../../../population-dynamics/logistic-growth-equation/logit-logistic.md)
+- [Logit of the logistic curve](../../population-dynamics/logistic-growth-equation/logit-logistic.md)
 
 ## Sources
 
