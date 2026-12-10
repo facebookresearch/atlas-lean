@@ -10,17 +10,13 @@ The divergence of $F$ is $4(x^2+y^2)-2$, strictly positive throughout $R$. Never
 
 ## Depends on
 
-- [Divergence of a vector field](../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
-- [Is Periodic Orbit](../is-periodic-orbit.md)
-- [Unit circle in the plane](../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md)
-
-## Proof depends on
-
-- [For $m, k > 0$, $A \cos(\omega t)$ solves the oscillator with energy $k A^2 / 2$](../../../../Physics/classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/oscillator-explicit-solution.md): on the circle the system reduces to $x'=y$, $y'=-x$.
+- [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Unit circle in the plane](../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md)
 
 ## Expansion
 
-Attach the trigonometric parametrization of the full unit circle used to exhibit the periodic orbit in Lebl, §8.4, Examples 8.4.2 and 8.4.5, pp. 374–375 and 377.
+Attach the check that $x=\sin t$, $y=\cos t$ solves the system on the unit circle, where it reduces to $x'=y$, $y'=-x$, as in Lebl, §8.4, Example 8.4.2, p. 374.
 
 ## Related topics
 
