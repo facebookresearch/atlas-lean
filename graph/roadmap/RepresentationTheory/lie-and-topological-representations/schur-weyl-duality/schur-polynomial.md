@@ -11,7 +11,7 @@ The **Schur polynomial** $s_\lambda(x_1,\ldots,x_N)$ is the polynomial quotient 
 ## Depends on
 
 - [Young's lattice](../../../Order/lattices-boolean-algebras/young-s-lattice/young-s-lattice.md)
-- [The determinant of a linear map is the determinant of its matrix in any basis](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det-to-matrix.md)
+- [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Sources
 

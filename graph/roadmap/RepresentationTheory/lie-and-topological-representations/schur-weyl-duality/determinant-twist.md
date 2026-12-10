@@ -18,6 +18,7 @@ $$
 
 - [Schur–Weyl decomposition of a tensor power](tensor-space-decomposition.md)
 - [Schur modules: vanishing and the Weyl character formula](weyl-character-formula.md)
+- [Schur functors of a single row and a single column](row-and-column-schur-functors.md)
 
 ## Sources
 

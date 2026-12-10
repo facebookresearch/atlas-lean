@@ -22,9 +22,8 @@ $$
 - [Trace of a permutation followed by a diagonal tensor action](trace-on-permuted-tensors.md)
 - [Expansion of a product of power sums in Schur polynomials](power-sums-in-schur-polynomials.md)
 - [Principal specialization of a Schur polynomial](principal-specialization.md)
-- [Irreducible characters are linearly independent](../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/linear-independent-irr-characters.md)
-- [Irreducible characters span the class functions](../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/mem-span-irr-characters-of-is-class-func.md)
+- [The characters of non-isomorphic simple modules are linearly independent](../../../Algebra/modules/simple-and-semisimple-modules/linear-independent-trace-of-is-simple-mo.md)
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.22, Theorem 5.22.1 and its preceding trace comparison, p. 132.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.22, Theorem 5.22.1 and its preceding trace comparison, p. 132. For the character table over the stated field, see §4.2, Theorem 4.2.1, p. 63.
