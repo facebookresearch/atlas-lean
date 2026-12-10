@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/RascalNumberIdentities.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7d55fe065d6afcf53d6596760ed5e2174dc2f7ccc89c9d96cc09257d159906c2", "rationale": "Moved the identities that follow from the closed form of `rascalZ` from WantedExt/Combinatorics/Enumerative/RascalNumbersWanted.lean when they were proved, preserving their names, statements and docstrings. The moved docstrings keep ATLAS-side text from WantedExt/Combinatorics/Enumerative/RascalNumbersWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proof refactor — share alternating Rascal row rewrite between odd and even (quality pass); no statement or docstring changes."}
+  ]
+}
