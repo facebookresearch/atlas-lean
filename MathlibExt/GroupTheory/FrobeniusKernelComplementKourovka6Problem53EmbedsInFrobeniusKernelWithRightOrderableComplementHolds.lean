@@ -23,6 +23,7 @@ Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theor
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.53 (V. P.
 Shunkov); resolution: V. V. Bludov, On Frobenius groups, Siberian Math. J. 38, no. 6 (1997),
 1054-1056, zbMATH review Zbl 0941.20027, https://doi.org/10.1007/BF02675933.
+UnsolvedMath record UM-00700395 (`KOU-6.53`), dataset ulamai/UnsolvedMath v1.8.0.
 -/
 
 @[expose] public section
