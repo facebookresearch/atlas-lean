@@ -89,11 +89,11 @@ open Finset Filter Topology
 open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation moranUp moranDown moranProb
   moranFixation_eq_firstStep moranFixation_self moranFixation_zero sum_moranProb_mul)
 
-/-- **Moran process with environment-dependent fitness.** A population of fixed size `N ≥ 1`
-occupies the sites `0, …, N - 1`, split into `m` environments: `env v` is the environment of site
-`v`, and every environment holds at least one site. An individual of type `A` (mutant) on a site
-of environment `i` has reproductive rate `a_i > 0` (`mutantRate i`), and an individual of type `B`
-(resident) there has rate `b_i > 0` (`residentRate i`).
+/-- **Moran process with environment-dependent fitness.** A population of fixed size $N \ge 1$
+occupies the sites $0, \dots, N - 1$, split into $m$ environments: `env v` is the environment of
+site $v$, and every environment holds at least one site. An individual of type $A$ (mutant) on a
+site of environment $i$ has reproductive rate $a_i > 0$ (`mutantRate i`), and an individual of
+type $B$ (resident) there has rate $b_i > 0$ (`residentRate i`).
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Environmental fitness heterogeneity in the Moran
 process, Royal Society Open Science 6 (2019), 181661, Section 2. -/
@@ -117,49 +117,49 @@ namespace Environment
 
 variable {N m : ℕ} (E : Environment N m)
 
-/-- **Number of sites in an environment.** `N_i`, the number of sites of environment `i` of the
-environment `E`.
+/-- **Number of sites in an environment.** $N_i$, the number of sites of environment $i$ of the
+environment $E$.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2. -/
 def siteCount (i : Fin m) : ℕ :=
   (univ.filter fun v => E.env v = i).card
 
-/-- **Mass function of the mutant rates.** For the environment `E` with `N` sites,
-`f_N(a) = ∑_{i : a_i = a} N_i / N`, the fraction of the sites on which a mutant has rate `a`.
+/-- **Mass function of the mutant rates.** For the environment $E$ with $N$ sites,
+$f_N(a) = \sum_{i : a_i = a} N_i / N$, the fraction of the sites on which a mutant has rate $a$.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2, Eq. (2.1a). -/
 noncomputable def mutantMass (x : ℝ) : ℝ :=
   ∑ i ∈ univ.filter (fun i => E.mutantRate i = x), (E.siteCount i : ℝ) / N
 
-/-- **Mass function of the resident rates.** For the environment `E` with `N` sites,
-`g_N(b) = ∑_{i : b_i = b} N_i / N`, the fraction of the sites on which a resident has rate `b`.
+/-- **Mass function of the resident rates.** For the environment $E$ with $N$ sites,
+$g_N(b) = \sum_{i : b_i = b} N_i / N$, the fraction of the sites on which a resident has rate $b$.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2, Eq. (2.1b). -/
 noncomputable def residentMass (x : ℝ) : ℝ :=
   ∑ i ∈ univ.filter (fun i => E.residentRate i = x), (E.siteCount i : ℝ) / N
 
-/-- **Mean mutant rate.** For the environment `E` with `N` sites,
-`ā = (1 / N) ∑_i N_i a_i`, the mean rate of a mutant on a uniformly chosen site.
+/-- **Mean mutant rate.** For the environment $E$ with $N$ sites,
+$\bar a = (1 / N) \sum_i N_i a_i$, the mean rate of a mutant on a uniformly chosen site.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2. -/
 noncomputable def meanMutantRate : ℝ :=
   (∑ i, (E.siteCount i : ℝ) * E.mutantRate i) / N
 
-/-- **Mean resident rate.** For the environment `E` with `N` sites,
-`b̄ = (1 / N) ∑_i N_i b_i`, the mean rate of a resident on a uniformly chosen site.
+/-- **Mean resident rate.** For the environment $E$ with $N$ sites,
+$\bar b = (1 / N) \sum_i N_i b_i$, the mean rate of a resident on a uniformly chosen site.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2. -/
 noncomputable def meanResidentRate : ℝ :=
   (∑ i, (E.siteCount i : ℝ) * E.residentRate i) / N
 
-/-- **Reproductive rate at a site.** In the environment `E`, when the mutants occupy the set `S`
-of sites, the individual at site `u` has rate `a_i` if it is a mutant (`u ∈ S`) and `b_i` if it is
-a resident, where `i` is the environment of `u`.
+/-- **Reproductive rate at a site.** In the environment $E$, when the mutants occupy the set $S$
+of sites, the individual at site $u$ has rate $a_i$ if it is a mutant ($u \in S$) and $b_i$ if it
+is a resident, where $i$ is the environment of $u$.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2. -/
@@ -167,12 +167,12 @@ def rate (S : Finset (Fin N)) (u : Fin N) : ℝ :=
   if u ∈ S then E.mutantRate (E.env u) else E.residentRate (E.env u)
 
 /-- **Transition probabilities of the Moran process with environment-dependent fitness.** The
-state of the population is the set `S` of sites that hold mutants. In one step, the individual at
-site `u` is chosen to reproduce with probability `w_S(u) / ∑_x w_S(x)`, where `w_S(u)` is its rate
-(`rate`), and its offspring replaces the individual at a site `v` chosen uniformly among the `N`
-sites, the parent's included. The offspring has its parent's type, and its rate is that of its
-type in the environment of `v`. The next state is `S ∪ {v}` if the parent is a mutant and
-`S \ {v}` if it is a resident, and `P(S, T)` is the probability that it is `T`.
+state of the population is the set $S$ of sites that hold mutants. In one step, the individual at
+site $u$ is chosen to reproduce with probability $w_S(u) / \sum_x w_S(x)$, where $w_S(u)$ is its
+rate (`rate`), and its offspring replaces the individual at a site $v$ chosen uniformly among the
+$N$ sites, the parent's included. The offspring has its parent's type, and its rate is that of its
+type in the environment of $v$. The next state is $S \cup \{v\}$ if the parent is a mutant and
+$S \setminus \{v\}$ if it is a resident, and $P(S, T)$ is the probability that it is $T$.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2 and Figure 1. -/
@@ -180,29 +180,29 @@ noncomputable def transition : Matrix (Finset (Fin N)) (Finset (Fin N)) ℝ :=
   fun S T => ∑ u, ∑ v, if (if u ∈ S then insert v S else S.erase v) = T then
     E.rate S u / (∑ x, E.rate S x) / N else 0
 
-/-- **Fixation probability from a set of mutants.** In the environment `E`, the probability that
-the mutant type `A` takes over the population when the mutants start on the sites of `S`: the
-limit as `n → ∞` of the probability `Pⁿ(S, all sites)` that after `n` steps every site holds a
-mutant.
+/-- **Fixation probability from a set of mutants.** In the environment $E$, the probability that
+the mutant type $A$ takes over the population when the mutants start on the sites of $S$: the
+limit as $n \to \infty$ of the probability $P^n(S, \text{all sites})$ that after $n$ steps every
+site holds a mutant.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2. -/
 noncomputable def fixationProbFrom (S : Finset (Fin N)) : ℝ :=
   limUnder atTop fun n => (E.transition ^ n) S univ
 
-/-- **Fixation probability of a single mutant in an environment.** `ρ_{e_i,A}`: in the
-environment `E`, the probability that the mutant type `A` takes over the population when a single
-mutant starts on a site of environment `i` and every other site holds a resident.
+/-- **Fixation probability of a single mutant in an environment.** $\rho_{e_i,A}$: in the
+environment $E$, the probability that the mutant type $A$ takes over the population when a single
+mutant starts on a site of environment $i$ and every other site holds a resident.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2. -/
 noncomputable def envFixation (i : Fin m) : ℝ :=
   E.fixationProbFrom {Function.surjInv E.env_surjective i}
 
-/-- **Fixation probability of a randomly placed mutant.** For the environment `E` with `N`
-sites, `ρ_A^N = (1 / N) ∑_i N_i ρ_{e_i,A}`, where `N_i` is the number of sites of environment `i`
-(`siteCount`) and `ρ_{e_i,A}` is the fixation probability of a single mutant in environment `i`
-(`envFixation`).
+/-- **Fixation probability of a randomly placed mutant.** For the environment $E$ with $N$
+sites, $\rho_A^N = (1 / N) \sum_i N_i \rho_{e_i,A}$, where $N_i$ is the number of sites of
+environment $i$ (`siteCount`) and $\rho_{e_i,A}$ is the fixation probability of a single mutant in
+environment $i$ (`envFixation`).
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2, Eq. (2.3). -/
@@ -210,8 +210,8 @@ noncomputable def fixationProb : ℝ :=
   (∑ i, (E.siteCount i : ℝ) * E.envFixation i) / N
 
 /-- **The environment with the rates of the two types exchanged.** In `E.swap`, a mutant on a site
-of environment `i` has the resident rate `b_i` of `E`, and a resident has the mutant rate `a_i`.
-The fixation probability written `ρ_A^N(g_N, f_N)` is `E.swap.fixationProb`.
+of environment $i$ has the resident rate $b_i$ of $E$, and a resident has the mutant rate $a_i$.
+The fixation probability written $\rho_A^N(g_N, f_N)$ is `E.swap.fixationProb`.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2. -/
@@ -224,10 +224,10 @@ def swap : Environment N m where
   mutantRate_pos := E.residentRate_pos
   residentRate_pos := E.mutantRate_pos
 
-/-- **Neutrality.** In the environment `E`, the mutant type `A` is neutral relative to the resident
-type `B` when `ρ_A^N(f_N, g_N) = ρ_A^N(g_N, f_N)`: the fixation probability of a randomly placed
-mutant (`fixationProb`) equals that of the environment with the rates of the two types exchanged
-(`swap`).
+/-- **Neutrality.** In the environment $E$, the mutant type $A$ is neutral relative to the resident
+type $B$ when $\rho_A^N(f_N, g_N) = \rho_A^N(g_N, f_N)$: the fixation probability of a randomly
+placed mutant (`fixationProb`) equals that of the environment with the rates of the two types
+exchanged (`swap`).
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2. -/
@@ -465,20 +465,21 @@ private theorem fixationProbFrom_singleton_eq {v w : Fin N} (h : E.env v = E.env
   rw [← hvw, E.fixationProbFrom_map _ hσ]
 
 /-- **The fixation probability of a single mutant depends only on its environment.** In the
-environment `E`, the probability that the mutant type takes over when a single mutant starts on
-site `v` and every other site holds a resident is `ρ_{e_i,A}` (`envFixation`), where `i` is the
-environment of `v`: it is the same for all the sites of an environment.
+environment $E$, the probability that the mutant type takes over when a single mutant starts on
+site $v$ and every other site holds a resident is $\rho_{e_i,A}$ (`envFixation`), where $i$ is the
+environment of $v$: it is the same for all the sites of an environment.
 
 Source: derived here, by exchanging two sites of the same environment, which preserves the
 transition probabilities; K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019),
-181661, Section 2, define `ρ_{e_i,A}` for a single mutant in environment `i`. -/
+181661, Section 2, define $\rho_{e_i,A}$ for a single mutant in environment $i$. -/
 theorem fixationProbFrom_singleton (v : Fin N) :
     E.fixationProbFrom {v} = E.envFixation (E.env v) :=
   E.fixationProbFrom_singleton_eq (Function.surjInv_eq E.env_surjective (E.env v)).symm
 
-/-- **The fixation probability of a uniformly placed mutant.** For the environment `E` with `N`
-sites, `ρ_A^N` (`fixationProb`) is the average over the `N` sites `v` of the probability that the
-mutant type takes over when a single mutant starts on `v` and every other site holds a resident.
+/-- **The fixation probability of a uniformly placed mutant.** For the environment $E$ with $N$
+sites, $\rho_A^N$ (`fixationProb`) is the average over the $N$ sites $v$ of the probability that
+the mutant type takes over when a single mutant starts on $v$ and every other site holds a
+resident.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2, Eq. (2.3) and the sentence before it. -/
@@ -525,17 +526,17 @@ private theorem pow_swap (n : ℕ) (S T : Finset (Fin N)) :
       _ = ∑ U, E.transition Sᶜ U * (E.transition ^ n) U Tᶜ :=
           Fintype.sum_equiv (compl_involutive.toPerm _) _ _ fun _ => rfl
 
-/-- **Fixation probability with the types exchanged.** For the environment `E` with `N` sites,
-`ρ_A^N(g_N, f_N)`, the fixation probability `E.swap.fixationProb` of the environment with the
-rates of the two types exchanged, is the average over the `N` sites `v` of the probability that,
-in `E`, the resident type takes over when a single resident starts on `v` and every other site
-holds a mutant: the limit as `n → ∞` of the probability that after `n` steps no site holds a
-mutant.
+/-- **Fixation probability with the types exchanged.** For the environment $E$ with $N$ sites,
+$\rho_A^N(g_N, f_N)$, the fixation probability `E.swap.fixationProb` of the environment with the
+rates of the two types exchanged, is the average over the $N$ sites $v$ of the probability that,
+in $E$, the resident type takes over when a single resident starts on $v$ and every other site
+holds a mutant: the limit as $n \to \infty$ of the probability that after $n$ steps no site holds
+a mutant.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
-Section 2, which notes `ρ_B^N(ā, b̄) = ρ_A^N(b̄, ā)` for homogeneous rates, "since A and B are
-distinguished by only their fitness"; the statement for heterogeneous rates is derived here, by
-exchanging the labels of the two types. -/
+Section 2, which notes $\rho_B^N(\bar a, \bar b) = \rho_A^N(\bar b, \bar a)$ for homogeneous
+rates, "since A and B are distinguished by only their fitness"; the statement for heterogeneous
+rates is derived here, by exchanging the labels of the two types. -/
 theorem swap_fixationProb : E.swap.fixationProb =
     (∑ v, limUnder atTop fun n => (E.transition ^ n) (univ.erase v) ∅) / N := by
   rw [E.swap.fixationProb_eq_average]
@@ -544,15 +545,15 @@ theorem swap_fixationProb : E.swap.fixationProb =
   unfold fixationProbFrom
   simp only [E.pow_swap, Finset.compl_univ, Finset.compl_singleton]
 
-/-- **Neutrality compares a single mutant with a single resident.** In the environment `E`, the
+/-- **Neutrality compares a single mutant with a single resident.** In the environment $E$, the
 mutant type is neutral relative to the resident type (`IsNeutral`) exactly when a single mutant,
 placed on a uniformly chosen site of a population of residents, takes over as often as a single
 resident placed on a uniformly chosen site of a population of mutants.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
-Section 2, which defines neutrality as `ρ_A^N = ρ_B^N`, the equality of the fixation probabilities
-of a randomly placed mutant and of a randomly placed resident; the equivalence of this condition
-with `IsNeutral` for heterogeneous rates is derived here. -/
+Section 2, which defines neutrality as $\rho_A^N = \rho_B^N$, the equality of the fixation
+probabilities of a randomly placed mutant and of a randomly placed resident; the equivalence of
+this condition with `IsNeutral` for heterogeneous rates is derived here. -/
 theorem isNeutral_iff : E.IsNeutral ↔ ∑ v, E.fixationProbFrom {v} =
     ∑ v, limUnder atTop fun n => (E.transition ^ n) (univ.erase v) ∅ := by
   unfold IsNeutral
@@ -658,14 +659,14 @@ private theorem sum_transition_mul_card (hA : ∀ i, E.mutantRate i = E.meanMuta
   ring
 
 /-- **With homogeneous rates the number of mutants is the classical Moran process.** If in the
-environment `E` every mutant rate equals the mean mutant rate `ā` and every resident rate equals
-the mean resident rate `b̄`, then from any set `S` of mutants the probability that the next state
-has `j` mutants is the transition probability from `#S` to `j` of the Moran process with `N`
-individuals and mutant relative fitness `ā / b̄` (`moranProb`).
+environment $E$ every mutant rate equals the mean mutant rate $\bar a$ and every resident rate
+equals the mean resident rate $\bar b$, then from any set $S$ of mutants the probability that the
+next state has $j$ mutants is the transition probability from $|S|$ to $j$ of the Moran process
+with $N$ individuals and mutant relative fitness $\bar a / \bar b$ (`moranProb`).
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
-Section 2 ("The classical Moran process is recovered when `a_i = ā` and `b_i = b̄` for every
-`i`"). -/
+Section 2 ("The classical Moran process is recovered when $a_i = \bar a$ and $b_i = \bar b$ for
+every $i$"). -/
 theorem sum_transition_card_eq_moranProb (hA : ∀ i, E.mutantRate i = E.meanMutantRate)
     (hB : ∀ i, E.residentRate i = E.meanResidentRate) (S : Finset (Fin N)) (j : Fin (N + 1)) :
     ∑ T ∈ univ.filter (fun T : Finset (Fin N) => T.card = j), E.transition S T =
@@ -682,11 +683,11 @@ theorem sum_transition_card_eq_moranProb (hA : ∀ i, E.mutantRate i = E.meanMut
   rw [h1, ← h2]
   simp only [Fin.val_inj, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-/-- **Fixation probabilities with homogeneous rates.** If in the environment `E` every mutant
-rate equals the mean mutant rate `ā` and every resident rate equals the mean resident rate `b̄`,
-then the probability that the mutant type takes over from a set `S` of mutants is the fixation
-probability of the Moran process with `N` individuals and mutant relative fitness `ā / b̄`, started
-from `#S` mutants (`moranFixation`).
+/-- **Fixation probabilities with homogeneous rates.** If in the environment $E$ every mutant
+rate equals the mean mutant rate $\bar a$ and every resident rate equals the mean resident rate
+$\bar b$, then the probability that the mutant type takes over from a set $S$ of mutants is the
+fixation probability of the Moran process with $N$ individuals and mutant relative fitness
+$\bar a / \bar b$, started from $|S|$ mutants (`moranFixation`).
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2, Eq. (2.2), stated there for a single mutant; the statement for any set of mutants is
@@ -706,9 +707,10 @@ theorem fixationProbFrom_eq_moranFixation (hA : ∀ i, E.mutantRate i = E.meanMu
   · simp
 
 /-- **Fixation probability of a randomly placed mutant with homogeneous rates.** If in the
-environment `E` with `N` sites every mutant rate equals the mean mutant rate `ā` and every resident
-rate equals the mean resident rate `b̄`, then
-`ρ_A^N = (1 - b̄ / ā) / (1 - (b̄ / ā)^N)` for `ā ≠ b̄`, and `ρ_A^N = 1 / N` for `ā = b̄`.
+environment $E$ with $N$ sites every mutant rate equals the mean mutant rate $\bar a$ and every
+resident rate equals the mean resident rate $\bar b$, then
+$\rho_A^N = (1 - \bar b / \bar a) / (1 - (\bar b / \bar a)^N)$ for $\bar a \ne \bar b$, and
+$\rho_A^N = 1 / N$ for $\bar a = \bar b$.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2, Eq. (2.2). -/
@@ -751,11 +753,12 @@ private theorem ratio_ne {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) {N : ℕ} (hN : 
   have hp : x ^ (n + 1) = 1 := mul_right_cancel₀ hF.ne' h'
   exact hx1 ((pow_eq_one_iff_of_nonneg hx.le (by omega)).1 hp)
 
-/-- **Neutrality with homogeneous rates.** If in the environment `E` with `N ≥ 2` sites every
-mutant rate equals the mean mutant rate `ā` and every resident rate equals the mean resident rate
-`b̄`, then the mutant type is neutral relative to the resident type exactly when `ā = b̄`.
+/-- **Neutrality with homogeneous rates.** If in the environment $E$ with $N \ge 2$ sites every
+mutant rate equals the mean mutant rate $\bar a$ and every resident rate equals the mean resident
+rate $\bar b$, then the mutant type is neutral relative to the resident type exactly when
+$\bar a = \bar b$.
 
-Source's version: the equivalence is stated there with no bound on `N`.
+Source's version: the equivalence is stated there with no bound on $N$.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2, after Eq. (2.2). -/
@@ -837,12 +840,12 @@ private theorem fixationProbFrom_two_sites (E : Environment 2 2) :
   have hfix := E.fixationProbFrom_eq_of_harmonic hharm hφu hφe
   exact ⟨(hfix {0}).trans hφ0, (hfix {1}).trans hφ1⟩
 
-/-- **Fixation probability with two sites.** For a population of `N = 2` individuals with one
-site in each of `m = 2` environments, numbered `0` and `1`, the fixation probability of a randomly
-placed mutant is `ρ_A^2 = (a_0 / (a_0 + b_1) + a_1 / (a_1 + b_0)) / 2`.
+/-- **Fixation probability with two sites.** For a population of $N = 2$ individuals with one
+site in each of $m = 2$ environments, numbered $0$ and $1$, the fixation probability of a randomly
+placed mutant is $\rho_A^2 = (a_0 / (a_0 + b_1) + a_1 / (a_1 + b_0)) / 2$.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
-Section 2.1, Eq. (2.4a), with the environments numbered `1` and `2`. -/
+Section 2.1, Eq. (2.4a), with the environments numbered $1$ and $2$. -/
 theorem fixationProb_two_sites (E : Environment 2 2) :
     E.fixationProb = (E.mutantRate 0 / (E.mutantRate 0 + E.residentRate 1) +
       E.mutantRate 1 / (E.mutantRate 1 + E.residentRate 0)) / 2 := by
@@ -856,21 +859,21 @@ theorem fixationProb_two_sites (E : Environment 2 2) :
   · rw [e0, e1]; norm_num
   · rw [e0, e1]; norm_num; ring
 
-/-- **Fixation probability with two sites, types exchanged.** For a population of `N = 2`
-individuals with one site in each of `m = 2` environments, numbered `0` and `1`, the fixation
+/-- **Fixation probability with two sites, types exchanged.** For a population of $N = 2$
+individuals with one site in each of $m = 2$ environments, numbered $0$ and $1$, the fixation
 probability with the rates of the two types exchanged is
-`ρ_A^2(g, f) = (b_0 / (b_0 + a_1) + b_1 / (b_1 + a_0)) / 2`.
+$\rho_A^2(g, f) = (b_0 / (b_0 + a_1) + b_1 / (b_1 + a_0)) / 2$.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
-Section 2.1, Eq. (2.4b), with the environments numbered `1` and `2`. -/
+Section 2.1, Eq. (2.4b), with the environments numbered $1$ and $2$. -/
 theorem swap_fixationProb_two_sites (E : Environment 2 2) :
     E.swap.fixationProb = (E.residentRate 0 / (E.residentRate 0 + E.mutantRate 1) +
       E.residentRate 1 / (E.residentRate 1 + E.mutantRate 0)) / 2 :=
   E.swap.fixationProb_two_sites
 
-/-- **Neutrality with two sites.** For a population of `N = 2` individuals with one site in each
-of `m = 2` environments, numbered `0` and `1`, the mutant type is neutral relative to the resident
-type exactly when `a_0 a_1 = b_0 b_1`.
+/-- **Neutrality with two sites.** For a population of $N = 2$ individuals with one site in each
+of $m = 2$ environments, numbered $0$ and $1$, the mutant type is neutral relative to the resident
+type exactly when $a_0 a_1 = b_0 b_1$.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2.1, after Eq. (2.4b). -/
@@ -900,12 +903,13 @@ theorem isNeutral_iff_two_sites (E : Environment 2 2) :
     rw [← sub_eq_zero, key, h, sub_self, zero_div]
 
 /-- **Equal mean rates are not the neutrality condition with two sites.** There are environments
-with `N = 2` sites, one in each of `m = 2` environments, in which the mean rates `ā` and `b̄` are
-equal but the mutant type is not neutral (`a = (1, 3)` and `b = (2, 2)`), and environments in which
-the mutant type is neutral but `ā ≠ b̄` (`a = (1, 4)` and `b = (2, 2)`).
+with $N = 2$ sites, one in each of $m = 2$ environments, in which the mean rates $\bar a$ and
+$\bar b$ are equal but the mutant type is not neutral ($a = (1, 3)$ and $b = (2, 2)$), and
+environments in which the mutant type is neutral but $\bar a \ne \bar b$ ($a = (1, 4)$ and
+$b = (2, 2)$).
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
-Section 2.1, which states the neutrality condition `a_1 a_2 = b_1 b_2` for two sites; the
+Section 2.1, which states the neutrality condition $a_1 a_2 = b_1 b_2$ for two sites; the
 examples are derived here. -/
 theorem exists_two_sites_meanRate_eq_and_not_isNeutral :
     (∃ E : Environment 2 2, E.meanMutantRate = E.meanResidentRate ∧ ¬ E.IsNeutral) ∧
