@@ -687,11 +687,10 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
 
 
 DATA = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
-        "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl", "graph/links/*.jsonl", "NOTICE", "LICENSE",
-        "LICENSE-v1")
+        "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl", "graph/links/*.jsonl", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
 taxonomy, the wiki map, the mathgraph map, the card-move ledger and its fragments, the wiki's
-links (in blueprint/ or, since the move, graph/), and the attribution notice and licences. Proofs and graph changes
+links (in blueprint/ or, since the move, graph/), and the attribution notice and licence. Proofs and graph changes
 edit them, and main changes
 some of them with almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
 read, not records: code. Documentation (`.md`) and Lean modules

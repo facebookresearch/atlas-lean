@@ -62,8 +62,7 @@ project:
   responsible_maintainers:
     - "Vivien Cabannes"
   # The root LICENSE is the Apache License 2.0, preceded by a notice that the
-  # codebase is not intended for developing ML models; v1/ at revision 618041f2
-  # keeps its own license, whose text is in LICENSE-v1.
+  # codebase is not intended for developing ML models.
   license: "Apache-2.0"
 
 classification:
@@ -228,8 +227,7 @@ related_formalizations:
     relationship: "other"
     note: >-
       The first ATLAS release, generated with AutoformBot from open-access
-      textbooks, archived in v1/ at revision 618041f2 under its own license,
-      whose text is in LICENSE-v1.
+      textbooks, archived in v1/ at revision 618041f2.
 
 status:
   scope: >-
