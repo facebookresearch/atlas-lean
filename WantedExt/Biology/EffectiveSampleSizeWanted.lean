@@ -16,7 +16,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.CDF
 public import Mathlib.Analysis.Matrix.PosDef
-public import WantedExt.Biology.SibPairHasemanElstonWanted
+public import Domains.Biology.StatisticalGenetics.SibPairHasemanElstonWald
 
 @[expose] public section
 
