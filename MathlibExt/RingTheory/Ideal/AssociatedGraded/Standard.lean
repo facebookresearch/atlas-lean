@@ -44,8 +44,10 @@ variable {R : Type u} [CommRing R]
 
 -- The standard presentation uses the algebra-induced action on the same coordinate ranges.
 private noncomputable def canonicalInternalGradedAlgebra (I : Ideal R) :
-    GradedAlgebra (DirectSum.internalGrade (R ⧸ I) ℕ I.adicGradedPiece) := by
-  change GradedAlgebra (DirectSum.algebraInternalGrade (R ⧸ I) I.adicGradedPiece)
+    GradedAlgebra (R := R ⧸ I) (A := I.adicAssociatedGraded)
+      (DirectSum.internalGrade (R ⧸ I) ℕ I.adicGradedPiece) := by
+  change GradedAlgebra (R := R ⧸ I) (A := I.adicAssociatedGraded)
+    (DirectSum.algebraInternalGrade (R ⧸ I) I.adicGradedPiece)
   exact DirectSum.algebraInternalGradeGradedAlgebra (R ⧸ I) I.adicGradedPiece
 
 attribute [local instance] canonicalInternalGradedAlgebra
