@@ -75,7 +75,7 @@ instance oddCore_normal (G : Type*) [Group G] : (oddCore G).Normal where
     · -- `g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹)`
       show g * (x * y) * g⁻¹ ∈ oddCore G
       have h_distr : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by
-        group
+        simp only [mul_assoc, inv_mul_cancel_left]
       rw [h_distr]
       exact mul_mem hx hy
 
