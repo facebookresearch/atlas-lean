@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeCounting/WeightedHilbert.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bbfc8f96fa9810b1df154244af32d816d6edbb67d1592b7d242e5c53728ab27c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — factor repeated circle and sine arguments in WeightedHilbert (quality pass); no statement or docstring changes.", "upstream_sha256": "c2fe039e997381b1480b87a5f76316a566c0535a02b4e6d8689acf662c11dc44"}
+  ]
+}
