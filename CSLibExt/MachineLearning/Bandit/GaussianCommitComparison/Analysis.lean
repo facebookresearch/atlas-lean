@@ -15,8 +15,8 @@ public import Mathlib.Topology.Order.LiminfLimsup
 # Counting pulls under the horizon-dependent UCB$^\ast$ rule
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
-This auxiliary inequality is not stated in the main paper.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
+UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 
@@ -32,15 +32,16 @@ variable {ν : StochasticBandit 2}
 /-- **Expected pulls of a horizon-index arm.** Fix a two-arm bandit, a horizon $T$, arms $a,i$,
 a positive count $u$, and thresholds $b,\theta$. Let $M_{j,s}$ be the average of the first $s$
 stack rewards of arm $j$, and $B_s=\sqrt{2\log(T/s)/s}$. If $B_s\le b-\theta$ for $u\le s\le T$,
-the canonical expected pull count of arm $i$ obeys
+the expected pull count of arm $i$ when the $\mathrm{UCB}^{\ast}$ policy with horizon $T$ is run
+for $T$ rounds, under the canonical law of that policy and bandit, obeys
 
 $$\mathbb E N_i(T)\le u+\sum_{s=1}^T\bigl[\Pr(M_{i,s}\ge\theta)+T\Pr(M_{a,s}+B_s\le b)\bigr].$$
 
 The probabilities on the right are under the independent reward-stack law.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
-This auxiliary inequality is not stated in the main paper.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
+UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem integral_pullCount_star_le (T : ℕ) (a i : Fin 2) {u : ℕ} (hu : 0 < u) (b θ : ℝ)

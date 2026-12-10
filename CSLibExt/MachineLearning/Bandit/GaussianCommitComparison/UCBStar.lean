@@ -109,14 +109,17 @@ private theorem index_run (T t : ℕ) (X : ℕ → Fin 2 → ℝ) (i : Fin 2) :
   simp only [horizonIndex, starRun, UCB.rewardSum_detRun, UCB.empMean]
 
 /-- **Pathwise count of high empirical scores.** Fix two reward stacks, a horizon $T$, arms $a,i$,
-a positive integer $m$ and thresholds $b,\theta$. Suppose the fixed-count index of arm $a$ is
-strictly above $b$ for every count $1\le s\le T$, and the horizon bonus at $m\le s\le T$ is at
-most $b-\theta$. Then arm $i$ is played at most $m$ plus the number of counts $1\le s\le T$
-at which its own stack average is at least $\theta$.
+a positive integer $m$ and thresholds $b,\theta$. The horizon-index rule is UCB$^\ast$ with
+horizon $T$. Suppose the fixed-count index of arm $a$ is strictly above $b$ for every count
+$1\le s\le T$, and the horizon bonus at $m\le s\le T$ is at
+most $b-\theta$. Then, in the first $T$ rounds of the horizon-index rule run on these reward
+stacks (each round taking the chosen arm's next unused reward, ties to arm zero), arm $i$ is
+played at most $m$ plus the number of counts $1\le s\le T$ at which its own stack average is at
+least $\theta$.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
-This auxiliary inequality is not stated in the main paper.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
+UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem pullCount_starRun_le_of_good (T : ℕ) (X : ℕ → Fin 2 → ℝ) (a i : Fin 2)

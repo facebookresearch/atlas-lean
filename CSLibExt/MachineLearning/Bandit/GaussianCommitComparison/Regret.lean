@@ -141,7 +141,7 @@ are therefore excluded. Finitely many horizons with zero logarithm do not affect
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
 Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
 The main paper states a limsup equality as well as finite-time and minimax bounds; this theorem
-states only the upper direction of the equality. The supplementary proof was not consulted.
+states only the upper direction of the equality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem limsup_regret_ucbStar_div_log (μ : Fin 2 → ℝ) (hgap : μ 0 ≠ μ 1)
