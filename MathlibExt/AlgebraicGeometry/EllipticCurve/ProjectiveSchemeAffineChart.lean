@@ -172,17 +172,20 @@ noncomputable def yZ : W.AwayZ :=
   Away.mk _ W.projectiveCoordinate_two_mem 1 (W.projectiveCoordinate 1)
     (W.projectiveCoordinate_mem_one_smul 1)
 
-theorem val_xZ : W.xZ.val = algebraMap _ W.LocZ (W.projectiveCoordinate 0) * W.invZ := by
-  rw [xZ, Away.val_mk, Localization.mk_eq_mk', IsLocalization.mk'_eq_mul_mk'_one, invZ,
-    IsLocalization.Away.invSelf]
+/-- For `a` of degree `n`, `a / Z^n ∈ S_(Z)` is `a * (1 / Z)^n` in `S_W[1/Z]`. -/
+private theorem val_away_mk (n : ℕ) (a : W.HomogeneousCoordinateRing)
+    (ha : a ∈ W.projectiveGrading (n • 1)) :
+    (Away.mk _ W.projectiveCoordinate_two_mem n a ha).val = algebraMap _ W.LocZ a * W.invZ ^ n := by
+  rw [Away.val_mk, Localization.mk_eq_mk', IsLocalization.mk'_eq_mul_mk'_one, invZ,
+    IsLocalization.Away.invSelf, ← IsLocalization.mk'_pow]
   congr
   simp
 
+theorem val_xZ : W.xZ.val = algebraMap _ W.LocZ (W.projectiveCoordinate 0) * W.invZ := by
+  rw [xZ, val_away_mk, pow_one]
+
 theorem val_yZ : W.yZ.val = algebraMap _ W.LocZ (W.projectiveCoordinate 1) * W.invZ := by
-  rw [yZ, Away.val_mk, Localization.mk_eq_mk', IsLocalization.mk'_eq_mul_mk'_one, invZ,
-    IsLocalization.Away.invSelf]
-  congr
-  simp
+  rw [yZ, val_away_mk, pow_one]
 
 theorem eval₂_yZ_polynomial :
     Polynomial.eval₂ (Polynomial.eval₂RingHom W.constZ W.xZ) W.yZ W.toAffine.polynomial = 0 := by
@@ -283,13 +286,8 @@ theorem affineToAwayZ_comp_awayZToAffine :
   have hp' : p.IsHomogeneous n := by simpa using (mem_homogeneousSubmodule _ _).mp hp
   have hpa' : a = Ideal.Quotient.mk _ p := hpa.symm
   simp only [RingHom.comp_apply, RingHom.id_apply]
-  rw [awayZToAffine_mk, Away.val_mk, hpa', val_affineToAwayZ_dehomogenizeZ W hp',
-    Localization.mk_eq_mk',
-    IsLocalization.mk'_eq_mul_mk'_one, mul_comm]
-  congr 1
-  rw [invZ, IsLocalization.Away.invSelf, ← IsLocalization.mk'_pow]
-  congr 1
-  · simp
+  rw [awayZToAffine_mk, val_away_mk, hpa', val_affineToAwayZ_dehomogenizeZ W hp',
+    mul_comm (W.invZ ^ n)]
 
 
 /-- **The chart `Z ≠ 0` of the homogeneous coordinate ring.** Let `W` be a Weierstrass curve over
