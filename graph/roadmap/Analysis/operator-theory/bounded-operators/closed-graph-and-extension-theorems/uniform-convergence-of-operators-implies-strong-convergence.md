@@ -1,0 +1,11 @@
+# Uniform convergence of operators implies strong convergence
+
+Let $X$ and $Y$ be normed spaces over the same field $\mathbb{R}$ or $\mathbb{C}$, let $(T_n)$ be a sequence of bounded linear maps $X \to Y$ and let $T \colon X \to Y$ be a bounded linear map. If $T_n \to T$ uniformly, that is, $\|T_n - T\| \to 0$ in the operator norm, then $T_n \to T$ strongly: $T_n x \to T x$ in $Y$ for every $x \in X$.
+
+## Depends on
+
+- [Uniform and strong convergence of bounded operators](uniform-and-strong-convergence-of-operators.md)
+
+## Sources
+
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Theorem 5.45, §5.5, p. 111, in the [authors' chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf).
