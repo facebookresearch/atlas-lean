@@ -24,8 +24,8 @@ The central theorems of the algebraic theory of persistence, stated with the def
 `MathlibExt.Topology.TDA.PersistenceModule`; their proofs are deferred.
 
 * Interval decomposition of pointwise finite-dimensional modules over `ℝ`
-  (Crawley-Boevey 2015, Thm. 1.1) and of tame modules over `ℕ` into finitely many bars
-  (Carlsson, *Topology and data*, Prop. 2.12; Zomorodian–Carlsson 2005).
+  (Crawley-Boevey 2015, Thm. 1.1). The decomposition of tame modules over `ℕ` into finitely many
+  bars is proved in `MathlibExt.Topology.TDA.PersistenceNatDecomposition`.
 * Algebraic stability (`d_b ≤ d_i`, Chazal–de Silva–Glisse–Oudot, Thm. 4.11).
 -/
 
@@ -48,20 +48,6 @@ countable dense subset; here the index set is `ℝ`). The family of intervals is
 theorem_wanted exists_iso_sigma_intervalModule (V : ℝ ⥤ ModuleCat.{u} k)
     (hV : ∀ t, FiniteDimensional k (V.obj t)) :
     ∃ (ι : Type u) (I : ι → Set ℝ) (hI : ∀ i, (I i).Nonempty ∧ (I i).OrdConnected),
-      Nonempty (V ≅ ∐ fun i => intervalModule k (I i) (hI i).2)
-
-/-- **Barcodes of tame `ℕ`-persistence modules (Zomorodian–Carlsson).** A tame `ℕ`-persistence
-module (every `V n` finite-dimensional and the structure maps `V n ⟶ V (n + 1)` isomorphisms for
-all large `n`) is isomorphic to a finite direct sum of interval modules `U(m, n)`, `m ≤ n ≤ ∞`,
-i.e. of interval modules of nonempty order-connected subsets of `ℕ` (G. Carlsson, *Topology and
-data*, Bull. AMS 46 (2009), Prop. 2.12, from Prop. 2.11 and the structure theorem for finitely
-generated graded `k[t]`-modules, Thm. 2.10; A. Zomorodian and G. Carlsson, *Computing persistent
-homology*, Discrete Comput. Geom. 33 (2005)). -/
-theorem_wanted exists_iso_sigma_intervalModule_nat_of_tame (V : ℕ ⥤ ModuleCat.{u} k)
-    (hV : ∀ n, FiniteDimensional k (V.obj n))
-    (htame : ∃ N, ∀ n, N ≤ n → IsIso (V.map (homOfLE (Nat.le_succ n)))) :
-    ∃ (ι : Type u) (_ : Finite ι) (I : ι → Set ℕ)
-      (hI : ∀ i, (I i).Nonempty ∧ (I i).OrdConnected),
       Nonempty (V ≅ ∐ fun i => intervalModule k (I i) (hI i).2)
 
 /-- **Algebraic stability theorem.** Let `U, V : ℝ ⥤ ModuleCat k` be pointwise
