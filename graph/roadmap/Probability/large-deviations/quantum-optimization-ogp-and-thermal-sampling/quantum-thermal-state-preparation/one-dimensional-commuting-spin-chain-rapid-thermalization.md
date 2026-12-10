@@ -1,32 +1,39 @@
-# All-temperature rapid thermalization of 1D commuting quantum spin chains
+# Rapid thermalization of 1D commuting quantum spin chains at all temperatures
 
-Every finite-range, translation-invariant commuting local Hamiltonian on a one-dimensional spin chain satisfies a modified logarithmic Sobolev inequality with constant $\Omega_\beta(1/\log N)$ at all positive temperatures, yielding $O_\beta(\log^2 N)$ rapid thermalization.
+For any one-dimensional short-range translation-invariant commuting quantum spin-chain Hamiltonian at any inverse temperature $\beta > 0$, the Davies semigroup satisfies a modified logarithmic Sobolev inequality with constant $\alpha_n = \Omega((\ln n)^{-1})$ and mixes rapidly in time $t_{\mathrm{mix}}(\varepsilon) \le O\bigl((\ln(1/\varepsilon) + \ln n) / \alpha_n\bigr)$.
 
-Let $H = \sum_{x} h_x$ be a finite-range, bounded-strength, **translation-invariant** commuting local Hamiltonian on a one-dimensional spin chain $\Lambda = \{1, \dots, N\}$ ($N \ge 2$), and fix any finite inverse temperature $\beta \in (0, \infty)$ (no high-temperature restriction). Let $\mathcal{L}_D^{(\Lambda)}$ be the local Davies quantum Gibbs generator for $\sigma_\beta = e^{-\beta H} / Z(\beta)$ with strictly positive bath spectral densities on all Bohr frequencies.
+Let $H_\Lambda = \sum_{i} h_i$ be a one-dimensional, short-range, translation-invariant, commuting local Hamiltonian on a spin chain $\Lambda$ of length $n$, let $\sigma_\Lambda = e^{-\beta H_\Lambda} / Z_\Lambda$ be its Gibbs state at any inverse temperature $\beta > 0$, and let $(e^{t \mathcal{L}_\Lambda^D})_{t \ge 0}$ be the associated Davies quantum Markov semigroup (with Schrödinger dual $e^{t \mathcal{L}_\Lambda^{D*}}$).
 
-Then the modified logarithmic Sobolev constant of $\mathcal{L}_D^{(\Lambda)}$ satisfies $\alpha_1(\Lambda, \beta) \ge c(\beta) / \log N$ for a strictly positive constant $c(\beta) > 0$ independent of $N$ (via a logarithmic-overhead quantum Holley–Stroock perturbation bound). Consequently, for every initial state $\rho$ on $\Lambda$ and every $\varepsilon \in (0, 1)$, the trace-distance mixing time satisfies
+1. (Modified logarithmic Sobolev inequality, Bardet, Capel, Gao, Lucia, Pérez-García, and Rouzé 2023/2024, Theorem 1.1, Eq. (4)) For any inverse temperature $\beta > 0$ and all states $\rho \in \mathcal{D}(\mathcal{H}_\Lambda)$,
 
 $$
-t_{\mathrm{mix}}(\varepsilon) = O_\beta\!\left(\log N \cdot \log \frac{N}{\varepsilon^2}\right).
+D\bigl(e^{t \mathcal{L}_\Lambda^{D*}}(\rho) \,\|\, \sigma_\Lambda\bigr) \le e^{-4 \alpha_n t} \, D(\rho \,\|\, \sigma_\Lambda),
+$$
+
+where the MLSI constant satisfies $\alpha_n = \Omega\bigl((\ln n)^{-1}\bigr)$ and scales exponentially with $\beta$.
+
+2. (Rapid mixing, Corollary 1.2) For any $\beta > 0$ and $\varepsilon \in (0, 1)$, the trace-distance mixing time $t_{\mathrm{mix}}(\varepsilon)$ of $(e^{t \mathcal{L}_\Lambda^D})_{t \ge 0}$ satisfies
+
+$$
+t_{\mathrm{mix}}(\varepsilon) \le O\!\left(\frac{\ln(1/\varepsilon) + \ln n}{\alpha_n}\right).
 $$
 
 ## Depends on
 
-- [Davies weak-coupling thermal generator](davies-generator-for-thermal-relaxation.md)
+- [Davies generator for quantum thermal relaxation](davies-generator-for-thermal-relaxation.md)
 - [Quantum modified logarithmic Sobolev inequality and rapid mixing](quantum-modified-log-sobolev-inequality-mixing.md)
-- [Kastoryano–Brandão rapid mixing for commuting local quantum Gibbs samplers](commuting-local-hamiltonian-gibbs-rapid-mixing.md)
+- [Quantum Gibbs-state clustering of correlations and Markov property](quantum-gibbs-state-clustering-and-markov-property.md)
 
 ## Proof depends on
 
+- [Davies generator for quantum thermal relaxation](davies-generator-for-thermal-relaxation.md)
 - [Quantum modified logarithmic Sobolev inequality and rapid mixing](quantum-modified-log-sobolev-inequality-mixing.md)
-- [Kastoryano–Brandão rapid mixing for commuting local quantum Gibbs samplers](commuting-local-hamiltonian-gibbs-rapid-mixing.md)
-- [High-temperature quantum Gibbs clustering and approximate Markov property](quantum-gibbs-state-clustering-and-markov-property.md)
+- [Quantum Gibbs-state clustering of correlations and Markov property](quantum-gibbs-state-clustering-and-markov-property.md)
 
 ## Expansion
 
-Decompose into: (a) quasi-factorization of quantum relative entropy across overlapping intervals $A, B$ with multiplicative error controlled by a conditional-expectation mixing coefficient; (b) Araki's 1D transfer-operator exponential decay of correlations at every $\beta > 0$ under translation invariance; (c) complete logarithmic Sobolev inequality (CLSI) on finite blocks via conditional expectations; and (d) multiscale block-decimation induction yielding the $\Omega_\beta(1 / \log N)$ MLSI constant and $O_\beta(\log N \log(N/\varepsilon^2))$ rapid mixing.
+Decompose into: (a) quasi-factorization of quantum relative entropy for 1D commuting Gibbs states using correlation clustering; (b) complete modified logarithmic Sobolev inequality (CLSI) via the operator-space structure of amalgamated $L_p$ spaces; (c) geometric recursion over overlapping intervals yielding $\alpha_n = \Omega((\ln n)^{-1})$ at any $\beta > 0$ (Theorem 1.1); and (d) the Pinsker-inequality rapid-mixing bound $t_{\mathrm{mix}}(\varepsilon) \le O((\ln(1/\varepsilon) + \ln n) / \alpha_n)$ (Corollary 1.2).
 
 ## Sources
 
-- I. Bardet, Á. Capel, L. Gao, A. Lucia, D. Pérez-García, and C. Rouzé, *Rapid thermalization of spin chain commuting Hamiltonians*, Physical Review Letters 130(6) (2023), 060401, Theorem 1, [DOI:10.1103/PhysRevLett.130.060401](https://doi.org/10.1103/PhysRevLett.130.060401).
-- I. Bardet, Á. Capel, L. Gao, A. Lucia, D. Pérez-García, and C. Rouzé, *Entropy decay for Davies semigroups of a one dimensional quantum lattice*, Communications in Mathematical Physics 405 (2024), 42, [DOI:10.1007/s00220-023-04869-5](https://doi.org/10.1007/s00220-023-04869-5).
+- I. Bardet, Á. Capel, L. Gao, A. Lucia, D. Pérez-García, and C. Rouzé, *Rapid thermalization of spin chain commuting Hamiltonians*, Physical Review Letters 130(6) (2023), 060401, [DOI:10.1103/PhysRevLett.130.060401](https://doi.org/10.1103/PhysRevLett.130.060401), and *Entropy decay for Davies semigroups of a one dimensional quantum lattice*, Communications in Mathematical Physics 405 (2024), 42, Theorem 1.1 and Corollary 1.2, [DOI:10.1007/s00220-023-04905-4](https://doi.org/10.1007/s00220-023-04905-4), [arXiv:2112.00601](https://arxiv.org/abs/2112.00601).

@@ -1,29 +1,28 @@
-# Kastoryano–Brandão rapid mixing for commuting local quantum Gibbs samplers
+# Rapid mixing of quantum Gibbs samplers for commuting local Hamiltonians
 
-For a commuting local Hamiltonian on a $D$-dimensional lattice, the Davies quantum Gibbs sampler has a system-size-independent positive spectral gap if and only if the Gibbs state satisfies strong spatial decay of correlations, implying efficient thermal-state preparation.
+For commuting local lattice Hamiltonians, a uniformly positive spectral gap of the KMS-reversible local Davies or heat-bath Gibbs sampler is equivalent to uniform exponential clustering of correlations in the Gibbs state, ensuring polynomial-time thermal-state preparation at high temperature.
 
-Let $H = \sum_{X} h_X$ be a finite-range, bounded-strength, **commuting** local Hamiltonian ($[h_X, h_Y] = 0$ for all $X, Y$) on a finite box $\Lambda \subset \mathbb{Z}^D$ with Gibbs state $\sigma_\beta = e^{-\beta H} / Z(\beta)$ at inverse temperature $\beta > 0$, and let $\mathcal{L}_\Lambda = \sum_{x \in \Lambda} \mathcal{L}_x$ be the local Davies (or Heat-Bath) quantum Gibbs generator satisfying GNS detailed balance for $\sigma_\beta$.
+Let $H_\Lambda = \sum_{x \in \Lambda} h_x$ be a finite-range commuting local Hamiltonian on a $D$-dimensional cubic lattice $\Lambda \subset \mathbb{Z}^D$ with $[h_x, h_y] = 0$ for all $x, y \in \Lambda$, Gibbs state $\sigma_\Lambda = e^{-\beta H_\Lambda} / Z_\Lambda$ at inverse temperature $\beta > 0$, and associated local Davies or heat-bath Gibbs sampler generator $\mathcal{L}_\Lambda = \sum_{x \in \Lambda} \mathcal{L}_x$ satisfying KMS detailed balance with respect to $\sigma_\Lambda$.
 
-1. (Equivalence of uniform spectral gap and correlation clustering) The family of generators $(\mathcal{L}_\Lambda)_\Lambda$ admits a uniformly positive spectral gap $\inf_\Lambda \lambda(\mathcal{L}_\Lambda) > 0$ (independent of $|\Lambda|$) if and only if the Gibbs state $\sigma_\beta$ satisfies a uniform strong spatial clustering condition on conditional expectations across regions.
-2. (High-temperature regime) Above an explicit critical temperature (i.e., for $\beta < \beta_c$ depending only on lattice dimension $D$, interaction range, and $\|h_X\|$), strong clustering holds, so $\lambda(\mathcal{L}_\Lambda) = \Omega(1)$ and the Gibbs sampler mixes in time $t_{\mathrm{mix}}(\varepsilon) = O(|\Lambda| + \log(1/\varepsilon))$.
+1. (Equivalence of uniform spectral gap and correlation clustering, Kastoryano and Brandão 2016, Theorem 1 and Theorems 30–31) For regular lattices $\Lambda$, the local Gibbs sampler family $\{\mathcal{L}_\Lambda\}$ has a uniformly positive spectral gap $\inf_\Lambda \lambda(\mathcal{L}_\Lambda) \ge \gamma > 0$ if and only if the Gibbs states $\{\sigma_\Lambda\}$ satisfy uniform exponential clustering of correlations (a finite correlation length $\xi < \infty$ uniformly over subregions).
+2. (High-temperature spectral gap and polynomial-time preparation, Corollary 2) There exists a critical inverse temperature $\beta_c > 0$ depending only on the lattice dimension, interaction range, and local operator norm bound such that for all $\beta < \beta_c$, uniform exponential clustering holds, so $\lambda(\mathcal{L}_\Lambda) = \Omega(1)$ uniformly in $\Lambda$ and the Gibbs state can be prepared in time polynomial in $|\Lambda|$.
 
 ## Depends on
 
-- [Davies weak-coupling thermal generator](davies-generator-for-thermal-relaxation.md)
-- [Quantum spectral gap and chi-square mixing time bound](quantum-spectral-gap-and-chi-square-mixing.md)
-- [High-temperature quantum Gibbs clustering and approximate Markov property](quantum-gibbs-state-clustering-and-markov-property.md)
-- [Finite-range and exponentially decaying quantum lattice spin systems](../../../../QuantumInformation/quantum-states-distances-and-entropy/lieb-robinson-bounds-and-area-laws/finite-range-quantum-lattice-spin-system.md)
+- [Davies generator for quantum thermal relaxation](davies-generator-for-thermal-relaxation.md)
+- [Quantum spectral gap and chi-square mixing time](quantum-spectral-gap-and-chi-square-mixing.md)
+- [Quantum Gibbs-state clustering of correlations and Markov property](quantum-gibbs-state-clustering-and-markov-property.md)
 
 ## Proof depends on
 
-- [Davies weak-coupling thermal generator](davies-generator-for-thermal-relaxation.md)
-- [Quantum spectral gap and chi-square mixing time bound](quantum-spectral-gap-and-chi-square-mixing.md)
-- [High-temperature quantum Gibbs clustering and approximate Markov property](quantum-gibbs-state-clustering-and-markov-property.md)
+- [Davies generator for quantum thermal relaxation](davies-generator-for-thermal-relaxation.md)
+- [Quantum spectral gap and chi-square mixing time](quantum-spectral-gap-and-chi-square-mixing.md)
+- [Quantum Gibbs-state clustering of correlations and Markov property](quantum-gibbs-state-clustering-and-markov-property.md)
 
 ## Expansion
 
-Decompose into: (a) local conditional expectations $E_A$ onto fixed-point algebras of commuting local Davies generators; (b) quantum Martinelli–Olivieri martingale-method induction relating global spectral gap to overlap norms $\|E_A E_B - E_{A \cup B}\|$ of overlapping blocks; (c) proof that strong clustering bounds those overlap norms exponentially in region separation; and (d) high-temperature cluster expansion verifying strong clustering for $\beta < \beta_c$.
+Decompose into: (a) local KMS-reversibility and frustration-free parent-Hamiltonian mapping for the commuting Davies/heat-bath generator; (b) Martingale method (Lu–Yau / Nachtergaele) showing uniform exponential clustering implies a uniform spectral gap (Kastoryano–Brandão, Theorem 30); (c) reverse implication from uniform gap to exponential clustering via the detectability lemma / quasi-adiabatic continuation (Theorem 31); and (d) high-temperature gap via the frustration-free mapping and Knabe's method, yielding polynomial-time preparation (Corollary 2).
 
 ## Sources
 
-- M. J. Kastoryano and F. G. S. L. Brandão, *Quantum Gibbs samplers: the commuting case*, Communications in Mathematical Physics 344(3) (2016), 915–957, Theorems 2 and 11, [DOI:10.1007/s00220-016-2641-8](https://doi.org/10.1007/s00220-016-2641-8).
+- M. J. Kastoryano and F. G. S. L. Brandão, *Quantum Gibbs samplers: the commuting case*, Communications in Mathematical Physics 346(3) (2016), 915–957, Theorem 1, Corollary 2, and Theorems 30–31 (arXiv numbering), [DOI:10.1007/s00220-016-2641-8](https://doi.org/10.1007/s00220-016-2641-8), [arXiv:1409.3435](https://arxiv.org/abs/1409.3435).

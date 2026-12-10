@@ -10,8 +10,6 @@ Let $(H_N)_{N \ge 1}$ be a sequence of random Hamiltonians $H_N : \{-1, +1\}^N \
 ## Depends on
 
 - [Sherrington–Kirkpatrick Hamiltonian](../../../../StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/hamiltonian.md)
-- [Free energy of the SK model](../../../../StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/free-energy.md)
-- [The Parisi formula for the SK model](../../../../StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/tendsto-free-energy-parisi.md)
 
 ## Proof depends on
 
@@ -21,4 +19,5 @@ Let $(H_N)_{N \ge 1}$ be a sequence of random Hamiltonians $H_N : \{-1, +1\}^N \
 ## Sources
 
 - D. Gamarnik, *The overlap gap property: A topological barrier to optimizing over random structures*, Proceedings of the National Academy of Sciences 118(41) (2021), e2108492118, §2–§3, [DOI:10.1073/pnas.2108492118](https://doi.org/10.1073/pnas.2108492118).
-- D. Gamarnik and A. Jagannath, *The overlap gap property and approximate message passing algorithms for $p$-spin models*, Annals of Probability 49(1) (2021), 180–205, Definition 2.1, [DOI:10.1214/20-AOP1448](https://doi.org/10.1214/20-AOP1448).
+- D. Gamarnik and A. Jagannath, *The overlap gap property and approximate message passing algorithms for $p$-spin models*, Annals of Probability 49(1) (2021), 180–205, Definition 3.1 (arXiv), [DOI:10.1214/20-AOP1448](https://doi.org/10.1214/20-AOP1448).
+- W.-K. Chen, D. Gamarnik, D. Panchenko, and M. Rahman, *Suboptimality of local algorithms for a class of max-cut problems*, Annals of Probability 47(3) (2019), 1587–1618, §1–§2, [DOI:10.1214/18-AOP1291](https://doi.org/10.1214/18-AOP1291), [arXiv:1707.05386](https://arxiv.org/abs/1707.05386).

@@ -18,10 +18,6 @@ $$
 
 which equals $\frac{1}{2} + \frac{1}{3\sqrt{3}} \approx 0.69245$ when $d = 3$.
 
-## Proof sketch
-
-Apply the light-cone locality theorem to reduce $\langle \gamma, \beta | Z_u Z_v | \gamma, \beta \rangle$ to the $2d$-vertex double-star neighborhood of $\{u, v\}$. Conjugating $Z_u$ by $e^{i\beta X_u}$ produces $\cos(2\beta) Z_u + \sin(2\beta) Y_u$. Evaluating the $e^{i\gamma C}$ conjugation in the $|+\rangle^{\otimes 2d}$ state cancels the $Y_u Y_v$ cross-term because $u$ and $v$ share no common neighbors, while the $Z_u Y_v + Y_u Z_v$ terms yield $-\sin(4\beta)\sin(\gamma)\cos^{d-1}(\gamma)$. Differentiating $\sin(\gamma)\cos^{d-1}(\gamma)$ locates the exact maximum at $\tan^2(\gamma) = 1/(d-1)$.
-
 ## Depends on
 
 - [Light-cone locality theorem for depth-p QAOA](qaoa-light-cone-locality-theorem.md)
@@ -35,5 +31,5 @@ Apply the light-cone locality theorem to reduce $\langle \gamma, \beta | Z_u Z_v
 
 ## Sources
 
-- Z. Wang, S. Hadfield, Z. Jiang, and E. G. Rieffel, *Quantum approximate optimization algorithm for MaxCut: A fermionic view*, Physical Review A 97(2) (2018), 022304, §III, Eq. (17)–(19), [DOI:10.1103/PhysRevA.97.022304](https://doi.org/10.1103/PhysRevA.97.022304).
+- Z. Wang, S. Hadfield, Z. Jiang, and E. G. Rieffel, *Quantum approximate optimization algorithm for MaxCut: A fermionic view*, Physical Review A 97(2) (2018), 022304, §III, Corollary 1, Eqs. (15)–(16), [DOI:10.1103/PhysRevA.97.022304](https://doi.org/10.1103/PhysRevA.97.022304).
 - J. Basso, E. Farhi, K. Marwaha, B. Villalonga, and L. Zhou, *The Quantum Approximate Optimization Algorithm at High Depth for MaxCut on Large-Girth Regular Graphs and the Sherrington-Kirkpatrick Model*, TQC 2022, LIPIcs 232 (2022), 7:1–7:21, §2, [DOI:10.4230/LIPIcs.TQC.2022.7](https://doi.org/10.4230/LIPIcs.TQC.2022.7).

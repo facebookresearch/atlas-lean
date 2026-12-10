@@ -1,26 +1,16 @@
-# High-temperature quantum Gibbs clustering and approximate Markov property
+# Quantum Gibbs-state clustering of correlations and Markov property
 
-Above a universal temperature threshold determined by the lattice interaction degree and norm, every local quantum lattice Gibbs state has exponentially decaying connected correlations, and in 1D (or under clustering) exhibits an approximate quantum Markov property.
+Above a universal critical temperature $\beta < \beta^*$ on any finite-growth interaction hypergraph, quantum Gibbs states exhibit exponential decay of generalized covariances, while one-dimensional finite-range quantum Gibbs states satisfy sub-exponential decay of conditional mutual information at every positive temperature.
 
-Let $H = \sum_{\lambda \in E} h_\lambda$ be a local Hamiltonian on a finite interaction (hyper)graph $(V, E)$ with local interaction strength $J := \max_{\lambda \in E} \|h_\lambda\|_\infty < \infty$ and interaction-graph growth constant $\alpha > 0$ (bounding the number of connected edge animals of size $m$ containing a given edge by $\alpha^m$). Let $\sigma_\beta = e^{-\beta H} / \operatorname{Tr}(e^{-\beta H})$ be its Gibbs state at inverse temperature $\beta > 0$.
+Let $H = \sum_{\lambda \in E} h_\lambda$ be a local Hamiltonian on a finite interaction hypergraph $(V, E)$ with growth constant $\alpha$ and local interaction strength $J := \max_{\lambda \in E} \|h_\lambda\|_\infty$, and let $g(\beta) = e^{-\beta H} / \operatorname{Tr}(e^{-\beta H})$ be its Gibbs state at inverse temperature $\beta$.
 
-1. (High-temperature exponential clustering, Kliesch et al. Theorem 2) Define the universal critical inverse temperature and thermal correlation length
-
-$$
-\beta_* := \frac{1}{2 J} \ln\!\left(\frac{1 + \sqrt{1 + 4/\alpha}}{2}\right) > 0, \qquad \xi(\beta) := \Bigl(-\ln\bigl(\alpha \, e^{2|\beta|J}(e^{2|\beta|J} - 1)\bigr)\Bigr)^{-1} > 0 \quad (|\beta| < \beta_*).
-$$
-
-Then for every $|\beta| < \beta_*$, every $\tau \in [0, 1]$, and all observables $O_A, O_B$ supported on disjoint regions $A, B \subset V$ with $a := \min(|\partial A|, |\partial B|)$ and $\operatorname{dist}(A, B) \ge L_0(\beta, a) := \xi(\beta) \ln\!\bigl(\frac{a}{\ln(3)(1 - e^{-1/\xi(\beta)})}\bigr)$, the generalized covariance $\operatorname{cov}_\tau^{\sigma_\beta}(O_A, O_B) := \operatorname{Tr}(\sigma_\beta^\tau O_A \sigma_\beta^{1-\tau} O_B) - \operatorname{Tr}(\sigma_\beta O_A)\operatorname{Tr}(\sigma_\beta O_B)$ (which reduces at $\tau = 0$ to the standard connected correlation) satisfies
+1. (High-temperature exponential clustering, Kliesch, Gogolin, Kastoryano, Riera, and Eisert 2014, Theorem 2, Eqs. (9)–(11)) Define $\beta^* := \frac{1}{2J} \ln\!\bigl(\frac{1 + \sqrt{1 + 4/\alpha}}{2}\bigr)$ and $\xi(\beta) := \bigl|\ln\!\bigl(\alpha e^{2|\beta| J}(e^{2|\beta| J} - 1)\bigr)\bigr|^{-1}$. For every $|\beta| < \beta^*$, every $\tau \in [0, 1]$, and every pair of operators $A, B$ with $a := \min\{|\partial A|, |\partial B|\}$ and graph distance $\mathrm{d}(A, B) \ge L_0(\beta, a)$, the generalized covariance $\operatorname{cov}_{g(\beta)}^{\tau}(A, B) := \operatorname{Tr}\bigl(g(\beta)^\tau A g(\beta)^{1 - \tau} B\bigr) - \operatorname{Tr}(g(\beta) A) \operatorname{Tr}(g(\beta) B)$ (which at $\tau = 0$ equals $\operatorname{Tr}(g(\beta) B A) - \operatorname{Tr}(g(\beta) A)\operatorname{Tr}(g(\beta) B)$, agreeing with $\operatorname{Tr}(g(\beta) A B) - \operatorname{Tr}(g(\beta) A)\operatorname{Tr}(g(\beta) B)$ whenever $A$ and $B$ have disjoint supports and hence commute) satisfies
 
 $$
-\bigl|\operatorname{cov}_\tau^{\sigma_\beta}(O_A, O_B)\bigr| \le \frac{4 a}{\ln(3)\bigl(1 - e^{-1/\xi(\beta)}\bigr)} \, \|O_A\|_\infty \, \|O_B\|_\infty \, \exp\!\left(-\frac{\operatorname{dist}(A, B)}{\xi(\beta)}\right).
+\bigl|\operatorname{cov}_{g(\beta)}^{\tau}(A, B)\bigr| \le \frac{4 a \, \|A\|_\infty \|B\|_\infty}{\ln(3) \bigl(1 - e^{-1/\xi(\beta)}\bigr)} \, e^{-\mathrm{d}(A, B) / \xi(\beta)}.
 $$
 
-2. (Quantum approximate Markov characterization) For a $1$D finite-range lattice Hamiltonian at any $\beta > 0$, the conditional mutual information $I(A : C \mid B)_{\sigma_\beta}$ decays sub-exponentially (and exponentially for commuting Hamiltonians) in the width of the shielding region $B$, characterizing thermal states as quantum approximate Markov chains.
-
-## Proof sketch
-
-For part 1, expand $\log \operatorname{Tr}(e^{-\beta H(\lambda)})$ via the Kotecký–Preiss abstract-polymer cluster expansion applied to the Dyson / Taylor expansion of $e^{-\beta H}$; when $\alpha e^{2|\beta|J}(e^{2|\beta|J} - 1) < 1$ (equivalently $|\beta| < \beta_*$), the series converges absolutely and only connected edge animals spanning from $A$ to $B$ contribute to the connected correlator, yielding the decay $e^{-\operatorname{dist}(A,B)/\xi(\beta)}$. Part 2 combines quantum belief propagation with Araki's transfer-matrix bounds on $1$D Gibbs states.
+2. (1D quantum approximate Markov property at all temperatures, Kato and Brandão 2019, Theorem 4 and Corollary 5) For a finite-range Hamiltonian on a one-dimensional spin chain split into contiguous intervals $A, B, C$ with $B$ separating $A$ from $C$, at every inverse temperature $\beta > 0$ the conditional mutual information $I(A : C \mid B)_{g(\beta)} := S(AB) + S(BC) - S(B) - S(ABC)$ decays sub-exponentially in $|B|$: $I(A : C \mid B)_{g(\beta)} \le c \exp(-c' |B|^{1/2})$ (for constants $c, c' > 0$ depending on $\beta$ and interaction parameters).
 
 ## Depends on
 
@@ -34,5 +24,5 @@ For part 1, expand $\log \operatorname{Tr}(e^{-\beta H(\lambda)})$ via the Kotec
 
 ## Sources
 
-- M. Kliesch, C. Gogolin, M. J. Kastoryano, A. Riera, and J. Eisert, *Locality of temperature*, Physical Review X 4(3) (2014), 031019, Theorem 2, [DOI:10.1103/PhysRevX.4.031019](https://doi.org/10.1103/PhysRevX.4.031019).
-- K. Kato and F. G. S. L. Brandão, *Quantum approximate Markov chains are thermal*, Communications in Mathematical Physics 370(1) (2019), 117–149, Theorems 2 and 5, [DOI:10.1007/s00220-019-03485-6](https://doi.org/10.1007/s00220-019-03485-6).
+- M. Kliesch, C. Gogolin, M. J. Kastoryano, A. Riera, and J. Eisert, *Locality of temperature*, Physical Review X 4(3) (2014), 031019, Theorem 2 (Eqs. (9)–(11)), [DOI:10.1103/PhysRevX.4.031019](https://doi.org/10.1103/PhysRevX.4.031019), [arXiv:1309.0816](https://arxiv.org/abs/1309.0816).
+- K. Kato and F. G. S. L. Brandão, *Quantum approximate Markov chains are thermal*, Communications in Mathematical Physics 370(1) (2019), 117–149, Theorem 4 and Corollary 5, [DOI:10.1007/s00220-019-03485-6](https://doi.org/10.1007/s00220-019-03485-6), [arXiv:1609.06636](https://arxiv.org/abs/1609.06636).

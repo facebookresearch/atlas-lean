@@ -1,29 +1,30 @@
-# OGP barrier for classical local algorithms and factors of i.i.d.
+# Factors-of-i.i.d. and local classical algorithm barrier from OGP
 
-Any classical $r$-local algorithm (or factor of i.i.d.) on sparse random graphs or hypergraphs exhibiting the overlap-gap property is strictly bounded away from the optimal cut or independent-set density, paralleling the low-depth QAOA obstruction.
+Classical local (factors-of-i.i.d.) algorithms on sparse random graphs and hypergraphs face sharp OGP barriers: at most $(1 + 1/\sqrt{2}) \frac{\ln d}{d}$ (and $(1 + o(1)) \frac{\ln d}{d}$ by multi-OGP) for independent sets on $d$-regular graphs, and strictly below $P(q)$ on random even-$q$ hypergraphs $\mathrm{ER}(q, \lambda, N)$.
 
-Let $G_N$ be a sparse random $D$-regular graph or $q$-uniform hypergraph on $N$ vertices ($D \ge 3$). A **classical $r$-local randomized algorithm** assigns each vertex $v \in V(G_N)$ an i.i.d. label $\omega_v \sim \mathrm{Unif}[0, 1]$ and outputs a spin $z_v = f(B_r(v; G_N, \omega)) \in \{-1, +1\}$ determined purely by the labeled radius-$r$ neighborhood of $v$ (its infinite-tree limit is a **factor of i.i.d.** on the $D$-regular tree).
+A **radius-$r$ local (block factor-of-i.i.d.) algorithm** assigns each vertex $v \in V$ an i.i.d. random label $X_v \sim \mathrm{Unif}[0, 1]$ and outputs a spin $\sigma_v = f(B_r(v), (X_u)_{u \in B_r(v)})$ determined solely by the rooted radius-$r$ neighborhood $B_r(v)$ and its labels, independently of the remainder of the graph.
 
-1. (Max independent set OGP barrier) On random $D$-regular graphs with $D$ sufficiently large, Gamarnik and Sudan (2017) proved that every factor-of-i.i.d. independent set has density at most $(\frac{1}{2} + \frac{1}{2\sqrt{2}} + o_D(1)) \cdot \frac{2\log D}{D}$, and Rahman and Virág (2017) sharpened this via multi-overlap gaps to $(1 + o_D(1)) \frac{\log D}{D}$, a strict factor $1/2$ below the true maximum independent-set density $(2 - o_D(1)) \frac{\log D}{D}$.
-2. (MaxCut and $q$-spin hypergraph barrier) Whenever the $q$-uniform random hypergraph MaxCut model ($q \ge 4$ even, large $D$) satisfies the ensemble OGP at threshold $\mu < E_*$, every fixed-radius $r$-local classical algorithm ($r \ge 1$ fixed as $N \to \infty$) achieves objective value at most $\mu + o_N(1)$ asymptotically almost surely.
+1. (Independent sets on sparse random $d$-regular graphs, Gamarnik–Sudan 2014 and Rahman–Virág 2017) For random $d$-regular graphs (with $d$ large), the maximum independent-set density is $(2 + o_d(1)) \frac{\ln d}{d}$, whereas every factor-of-i.i.d. algorithm outputs independent sets of density at most $(1 + 1/\sqrt{2}) \frac{\ln d}{d}$ by the 2-overlap OGP (Gamarnik and Sudan 2014) and at most $(1 + o_d(1)) \frac{\ln d}{d}$ (half-optimality) by the multi-overlap OGP (Rahman and Virág 2017, Theorem 1.2).
+2. (Hypergraph max-cut barrier, Chen–Gamarnik–Panchenko–Rahman 2019, Theorem 4) For every even $q \ge 4$ there exists $\eta > 0$ such that on the sparse Erdős–Rényi $q$-uniform hypergraph $\mathrm{ER}(q, \lambda, N)$,
 
-## Proof sketch
+$$
+\limsup_{\lambda \to \infty} \sup_{r \ge 1} \sup_{f \in \mathcal{F}_r} \limsup_{N \to \infty} \frac{\mathbb{E}\bigl[H_{\lambda, N}(\sigma(f, X))\bigr]}{\sqrt{\lambda} \, N} \le P(q) - \eta,
+$$
 
-For $r$-local algorithms, two vertices at graph distance exceeding $2r$ have independent outputs, ensuring $O(D^{2r}/N)$ variance concentration and continuous overlap interpolation along an edge-resampling sequence connecting independent copies of $G_N$. Assuming the algorithm beats the OGP threshold $\mu$ produces a tuple of high-value solutions whose pairwise overlaps fall inside the forbidden OGP gap, a contradiction.
+where $P(q)$ is the ground-state energy density of the mean-field $q$-spin model.
 
 ## Depends on
 
-- [Overlap-gap property (OGP) and symmetric m-OGP for random spin models](overlap-gap-property-for-random-spin-models.md)
-- [Existence of the overlap-gap property in even p-spin models](multi-ogp-in-even-p-spin-models.md)
-- [Weight of a cut](../../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/cut-weight.md)
+- [Overlap-gap property (OGP) for random spin models](overlap-gap-property-for-random-spin-models.md)
+- [Multi-overlap-gap property (m-OGP) in even p-spin models](multi-ogp-in-even-p-spin-models.md)
 
 ## Proof depends on
 
-- [Overlap-gap property (OGP) and symmetric m-OGP for random spin models](overlap-gap-property-for-random-spin-models.md)
-- [Existence of the overlap-gap property in even p-spin models](multi-ogp-in-even-p-spin-models.md)
+- [Overlap-gap property (OGP) for random spin models](overlap-gap-property-for-random-spin-models.md)
+- [Multi-overlap-gap property (m-OGP) in even p-spin models](multi-ogp-in-even-p-spin-models.md)
 
 ## Sources
 
-- D. Gamarnik and M. Sudan, *Limits of local algorithms over sparse random graphs*, Annals of Probability 45(4) (2017), 2353–2376, Theorem 2.5, [DOI:10.1214/16-AOP1114](https://doi.org/10.1214/16-AOP1114).
-- M. Rahman and B. Virág, *Local algorithms for independent sets are half-optimal*, Annals of Probability 45(3) (2017), 1543–1577, Theorem 1.1, [DOI:10.1214/16-AOP1094](https://doi.org/10.1214/16-AOP1094).
-- W.-K. Chen, D. Gamarnik, D. Panchenko, and M. Rahman, *Suboptimality of local algorithms for a class of max-cut problems*, Annals of Probability 47(3) (2019), 1587–1618, Theorem 2.5, [DOI:10.1214/18-AOP1291](https://doi.org/10.1214/18-AOP1291).
+- D. Gamarnik and M. Sudan, *Limits of local algorithms over sparse random graphs*, in Proceedings of the 5th Conference on Innovations in Theoretical Computer Science (ITCS 2014), 369–376, [DOI:10.1145/2554797.2554831](https://doi.org/10.1145/2554797.2554831), [arXiv:1304.1831](https://arxiv.org/abs/1304.1831).
+- M. Rahman and B. Virág, *Local algorithms for independent sets are half-optimal*, Annals of Probability 45(3) (2017), 1543–1577, Theorem 1.2, [DOI:10.1214/16-AOP1094](https://doi.org/10.1214/16-AOP1094), [arXiv:1402.0485](https://arxiv.org/abs/1402.0485).
+- W.-K. Chen, D. Gamarnik, D. Panchenko, and M. Rahman, *Suboptimality of local algorithms for a class of max-cut problems*, Annals of Probability 47(3) (2019), 1587–1618, Theorem 4 (arXiv), [DOI:10.1214/18-AOP1291](https://doi.org/10.1214/18-AOP1291), [arXiv:1707.05386](https://arxiv.org/abs/1707.05386).

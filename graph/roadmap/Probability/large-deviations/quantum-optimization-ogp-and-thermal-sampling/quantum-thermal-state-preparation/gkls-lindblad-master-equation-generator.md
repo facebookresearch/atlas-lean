@@ -24,3 +24,4 @@ The Heisenberg-picture dual generator $\mathcal{L}^\dagger$ defined by $\operato
 
 - V. Gorini, A. Kossakowski, and E. C. G. Sudarshan, *Completely positive dynamical semigroups of $N$-level systems*, Journal of Mathematical Physics 17(5) (1976), 821–825, Theorem 2.2, [DOI:10.1063/1.522979](https://doi.org/10.1063/1.522979).
 - G. Lindblad, *On the generators of quantum dynamical semigroups*, Communications in Mathematical Physics 48(2) (1976), 119–130, Theorem 2, [DOI:10.1007/BF01608499](https://doi.org/10.1007/BF01608499).
+- M. J. Kastoryano and K. Temme, *Quantum logarithmic Sobolev inequalities and rapid mixing*, Journal of Mathematical Physics 54(5) (2013), 052202, §II.A (Eq. (23)), [DOI:10.1063/1.4804995](https://doi.org/10.1063/1.4804995), [arXiv:1207.3261](https://arxiv.org/abs/1207.3261).

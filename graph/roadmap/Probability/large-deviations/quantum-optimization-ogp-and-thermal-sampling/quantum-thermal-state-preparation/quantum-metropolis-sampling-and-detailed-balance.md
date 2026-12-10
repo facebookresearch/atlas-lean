@@ -6,7 +6,7 @@ Let $H = \sum_i E_i |\psi_i\rangle\langle\psi_i|$ be a finite-dimensional Hermit
 
 1. Selecting a random proposal $C_k$, producing energy transition weights $q_{i \to j}^{(k)} = |\langle \psi_j | C_k | \psi_i \rangle|^2$.
 2. Applying quantum phase estimation and a coherent acceptance rotation with Metropolis probability $f_{ij} = \min(1, e^{-\beta(E_j - E_i)})$, accepting the transition to $|\psi_j\rangle$ when the acceptance flag measures $1$.
-3. Upon rejection (flag $0$), applying a coherent Marriott–Watrous amplification/reflection recovery map that restores the state to the original energy eigenspace $E_i$ without collapsing coherent superpositions across degenerate eigenstates.
+3. Upon rejection (flag $0$), applying a coherent Marriott–Watrous amplification/reflection recovery map that restores the state to the original energy eigenspace $E_i$ with probability tending to $1$ (with degenerate energies, ensuring only return to the same energy subspace).
 
 Because $q_{i \to j}^{(k)} = q_{j \to i}^{(k')}$ for the conjugate move $C_{k'} = C_k^\dagger$ and $e^{-\beta E_i} f_{ij} = e^{-\beta E_j} f_{ji}$, the ideal quantum Metropolis channel satisfies $\mathcal{M}_\beta(\sigma_\beta) = \sigma_\beta$.
 
