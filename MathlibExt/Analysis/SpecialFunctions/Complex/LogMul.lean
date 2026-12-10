@@ -43,9 +43,7 @@ Rubric-guided revision of v1 ComplexVariables target 4 (`Complex.log_mul_eq_add_
 `6191bf1ba03d204784385ef5be2472be88035b93`, lines 56–88). The archived statement proved
 `n ∈ {-1, 0, 1}` but dropped the source's clauses that `n = 0` when `-π < Arg z₁ + Arg z₂ < π`
 and when `z₁ > 0`, and replaced the slit-plane hypotheses by `z ≠ 0`. The source's statement now
-has its own hypotheses, and the `z ≠ 0` version is kept as the general form it follows from. The
-archived formalization and its original license/provenance remain in `v1/` (the original license
-text is `v1/LICENSE`).
+has its own hypotheses, and the `z ≠ 0` version is kept as the general form it follows from.
 -/
 
 set_option autoImplicit false

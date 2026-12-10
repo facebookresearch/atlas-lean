@@ -23,9 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnitLengthTreeGridEmbeddingWanted
+public import CSLibExt.Complexity.NPComplete.PartialGridRecognitionDefs
 
 @[expose] public section
 
@@ -67,21 +65,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range); the graph need not be
-a tree. -/
-def WellFormed (i : UnitLengthTreeGridEmbeddingInstance) : Prop :=
-  i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
-
-open Classical in
-/-- PARTIAL GRID GRAPH RECOGNITION as a decision problem over bitstrings. -/
-noncomputable def partialGridRecognitionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitLengthTreeGridEmbeddingInstance) x with
-  | some i => decide (WellFormed i ∧ UnitLengthTreeGridEmbeddingFeasible i)
-  | none => false
-
 /-- **PARTIAL GRID GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem_wanted partialGridRecognition_mem_NP :
@@ -90,8 +73,9 @@ public theorem_wanted partialGridRecognition_mem_NP :
 /-- **SAT reduces to PARTIAL GRID GRAPH RECOGNITION.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 
-For the underlying NP-hardness result: de Sá, da Fonseca, Machado and de Figueiredo (2011); Bhatt
-and Cosmadakis (1987). -/
+For the general recognition problem, see de Sá, da Fonseca, Machado and de Figueiredo (2011), §1 and
+Table 1; for the tree hardness reduction of Bhatt and Cosmadakis (1987), see the account in de Sá et
+al., §2. -/
 public theorem_wanted satDec_polyManyOneRed_partialGridRecognition :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec partialGridRecognitionDec

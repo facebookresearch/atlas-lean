@@ -33,6 +33,8 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.Notation
+public import Domains.Biology.Biophysics.WormLikeChainIntegralIntegralExpAbs
+public import Domains.Biology.Biophysics.WormLikeChainTendstoMeanSquareEndToEnd
 
 @[expose] public section
 
@@ -40,23 +42,6 @@ namespace WantedExt.Biology.Biophysics.WormLikeChainWanted
 
 open MeasureTheory Filter Topology
 open scoped RealInnerProductSpace
-
-/-- The Kratky–Porod expression `2 ℓ_p L - 2 ℓ_p² (1 - e^{-L/ℓ_p})`, for arbitrary real `ℓ_p`
-and `L`. For `ℓ_p > 0` and `L ≥ 0` it is the mean-square end-to-end distance of a worm-like chain
-of contour length `L` and persistence length `ℓ_p` (`integral_norm_endToEnd_sq`). -/
-noncomputable def meanSquareEndToEnd (ℓp L : ℝ) : ℝ :=
-  2 * ℓp * L - 2 * ℓp ^ 2 * (1 - Real.exp (-L / ℓp))
-
-/-- **The double-integral identity** (Kratky and Porod 1949). For `ℓ_p > 0` and `L ≥ 0`,
-`∫_0^L ∫_0^L e^{-|s - s'|/ℓ_p} ds' ds = 2 ℓ_p L - 2 ℓ_p² (1 - e^{-L/ℓ_p})`. Tokmakoff,
-Section 9.2, defines the tangent correlation as `g(s) = ⟨t(0) · t(s)⟩ = exp[-|s|/ℓ_p]`
-(Eq. (9.2.1)) and gives this value for `⟨R²⟩`; only the middle line of its derivation prints the
-integrand as `e^{-(s - s')/ℓ_p}`, without the absolute value.
-
-Source: Kratky and Porod (1949); Tokmakoff, Section 9.2. -/
-theorem_wanted integral_integral_exp_abs (ℓp L : ℝ) (hℓp : 0 < ℓp) (hL : 0 ≤ L) :
-    ∫ s in (0 : ℝ)..L, ∫ s' in (0 : ℝ)..L, Real.exp (-|s - s'| / ℓp) =
-      meanSquareEndToEnd ℓp L
 
 /-- **Mean-square end-to-end distance** (Kratky and Porod 1949). Let `(Ω, P)` be a probability
 space and `u : Ω → ℝ → ℝ³` a random tangent field that is jointly measurable, has unit length
@@ -72,14 +57,5 @@ theorem_wanted integral_norm_endToEnd_sq {Ω : Type*} [MeasurableSpace Ω] (P : 
     (hcorr : ∀ s ∈ Set.Icc 0 L, ∀ s' ∈ Set.Icc 0 L,
       ∫ ω, ⟪u ω s, u ω s'⟫ ∂P = Real.exp (-|s - s'| / ℓp)) :
     ∫ ω, ‖∫ s in (0 : ℝ)..L, u ω s‖ ^ 2 ∂P = meanSquareEndToEnd ℓp L
-
-/-- **Rod and coil limits** (Kratky and Porod 1949). For `ℓ_p > 0`:
-`⟨R²⟩ / L² → 1` as `L → 0⁺` (rigid rod), and `⟨R²⟩ / (2 ℓ_p L) → 1` as `L → ∞`
-(random coil), where `⟨R²⟩ = meanSquareEndToEnd ℓ_p L`.
-
-Source: Kratky and Porod (1949); Tokmakoff, Section 9.2. -/
-theorem_wanted tendsto_meanSquareEndToEnd (ℓp : ℝ) (hℓp : 0 < ℓp) :
-    Tendsto (fun L => meanSquareEndToEnd ℓp L / L ^ 2) (𝓝[>] 0) (𝓝 1) ∧
-      Tendsto (fun L => meanSquareEndToEnd ℓp L / (2 * ℓp * L)) atTop (𝓝 1)
 
 end WantedExt.Biology.Biophysics.WormLikeChainWanted

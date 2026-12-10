@@ -143,6 +143,15 @@ private theorem lucasU_cast_back (m : ℕ) (params : LucasSequenceParams)
   rw [hi0, lucasU_cast_zero] at hfin
   exact hfin.symm
 
+/-- If `e = 2 * u + 1` and `2 * k + 1 = e * j`, then `j = 2 * i + 1` and `k = u + e * i` for
+some `i`. -/
+private theorem odd_mul_decomp {e u j k : ℕ} (hu : e = 2 * u + 1) (hj : 2 * k + 1 = e * j) :
+    ∃ i, j = 2 * i + 1 ∧ k = u + e * i := by
+  have hOdd : Odd (e * j) := by rw [← hj]; exact ⟨k, rfl⟩
+  obtain ⟨i, rfl⟩ := (Nat.odd_mul.mp hOdd).2
+  have hexp : e * (2 * i + 1) = 2 * (u + e * i) + 1 := by rw [hu]; ring
+  exact ⟨i, rfl, by omega⟩
+
 /-- **Zero indices of a generalized bi-periodic Fibonacci sequence with $c = d$.** Let
 $a, b, c, d$ be natural numbers with $c = d$, and let $m \ge 2$ be a natural number coprime to $a$
 and to $c$. Let $(F_n)_{n \ge 0}$ be a sequence of natural numbers with $F_0 = 0$, $F_1 = 1$,
@@ -357,16 +366,7 @@ theorem generalized_biperiodic_fibonacci_zero_indices_general
     obtain ⟨u, hu⟩ := hOdde
     have he2 : Nat.Coprime e 2 := Odd.coprime_two_right ⟨u, hu⟩
     obtain ⟨j', hj'⟩ := hdvd
-    have hOj' : Odd (e * j') := by rw [← hj']; exact ⟨t0, rfl⟩
-    have hoddj' : Odd j' := by
-      rcases Nat.even_or_odd j' with hevj | hodj
-      · exfalso
-        exact (Nat.not_even_iff_odd.mpr hOj') (hevj.mul_left e)
-      · exact hodj
-    obtain ⟨i0, rfl⟩ := hoddj'
-    have hexp : e * (2 * i0 + 1) = 2 * (u + e * i0) + 1 := by rw [hu]; ring
-    rw [hexp] at hj'
-    have htu : t0 = u + e * i0 := by omega
+    obtain ⟨i0, rfl, htu⟩ := odd_mul_decomp hu hj'
     have hOshift : ∀ i : ℕ, ((F (2 * (u + e * i) + 1) : ℕ) : ZMod m)
         = (lucasU params (e + 1) : ZMod m) ^ i
           * ((F (2 * u + 1) : ℕ) : ZMod m) := by
@@ -399,16 +399,7 @@ theorem generalized_biperiodic_fibonacci_zero_indices_general
           exact (hUchar (2 * k + 1)).mp (hdouble k h)
         · intro h
           obtain ⟨j, hj⟩ := h
-          have hOj : Odd (e * j) := by rw [← hj]; exact ⟨k, rfl⟩
-          have hoddj : Odd j := by
-            rcases Nat.even_or_odd j with hevj | hodj
-            · exfalso
-              exact (Nat.not_even_iff_odd.mpr hOj) (hevj.mul_left e)
-            · exact hodj
-          obtain ⟨j1, rfl⟩ := hoddj
-          have hexp2 : e * (2 * j1 + 1) = 2 * (u + e * j1) + 1 := by rw [hu]; ring
-          rw [hexp2] at hj
-          have hkj : k = u + e * j1 := by omega
+          obtain ⟨j1, rfl, hkj⟩ := odd_mul_decomp hu hj
           have hOj1 := hOshift j1
           rw [hOu0, mul_zero] at hOj1
           rw [hkj]
