@@ -20,6 +20,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.OrderOfElement
+public import MathlibExt.GroupTheory.DenseTorsionFreeGroupsKourovka1Problem63ExistsDenseTorsionFreeNotLocallyCyclicHolds
 
 @[expose] public section
 
@@ -36,39 +37,12 @@ torsion-free is Mathlib's `IsMulTorsionFree` (for a group: no element other than
 order, `isMulTorsionFree_iff_not_isOfFinOrder`).
 -/
 
-/-- The subgroup `H` is isolated: `xⁿ ∈ H` with `n ≥ 1` implies `x ∈ H`. -/
-def IsIsolated {G : Type} [Group G] (H : Subgroup G) : Prop :=
-  ∀ (x : G) (n : ℕ), 0 < n → x ^ n ∈ H → x ∈ H
-
-/-- `G` is dense: its only isolated subgroups are the trivial subgroup and `G` itself. -/
-def IsDense (G : Type) [Group G] : Prop :=
-  ∀ H : Subgroup G, IsIsolated H → H = ⊥ ∨ H = ⊤
-
-/-- `G` is locally cyclic: every finitely generated subgroup is cyclic. -/
-def IsLocallyCyclic (G : Type) [Group G] : Prop :=
-  ∀ s : Finset G, IsCyclic (Subgroup.closure (s : Set G))
-
-/-- Kourovka 1.63(a) (P. G. Kontorovich): there is a dense torsion-free group that is not locally
-cyclic. -/
-def existsDenseTorsionFreeNotLocallyCyclic : Prop :=
-  ∃ (G : Type) (_ : Group G), IsMulTorsionFree G ∧ IsDense G ∧ ¬ IsLocallyCyclic G
-
 /-- Kourovka 1.63(b) (P. G. Kontorovich): a torsion-free group in which any two nontrivial elements
 `x`, `y` satisfy `x ^ k = y ^ l` for some nonzero integers `k`, `l` is abelian. -/
 def commensurablePowersImpliesAbelian : Prop :=
   ∀ (G : Type) [Group G], IsMulTorsionFree G →
     (∀ x y : G, x ≠ 1 → y ≠ 1 → ∃ k l : ℤ, k ≠ 0 ∧ l ≠ 0 ∧ x ^ k = y ^ l) →
       ∀ a b : G, a * b = b * a
-
-/--
-Resolved true: the Kourovka Archive answers 1.63(a) "Yes, such groups do exist", citing Adian
-(1971). Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
-Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.63
-(P. G. Kontorovich); resolution: S. I. Adian, On some torsion-free groups, Math. USSR-Izv. 5 (1971),
-475-484, Kourovka Archive, Problem 1.63 (a) Yes, such groups do exist; (b) Not necessarily.
--/
-public theorem_wanted existsDenseTorsionFreeNotLocallyCyclic_holds :
-    existsDenseTorsionFreeNotLocallyCyclic
 
 /--
 Resolved false: the Kourovka Archive answers 1.63(b) "Not necessarily", citing Adian (1971): some
