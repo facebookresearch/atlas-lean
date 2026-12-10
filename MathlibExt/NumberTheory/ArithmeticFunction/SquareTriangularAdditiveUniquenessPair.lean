@@ -40,12 +40,11 @@ The proof follows Kim and Park's. The values `f 1, …, f 10` come from the addi
   and with `c = M - N` the identity `c ^ 2 + N c = c M`, in which `N c` is a triangular number,
   gives `f N = N`.
 
-An odd power `2 ^ (2 k - 1)` is handled as in the paper's Lemma 3, under the bound
-`2 ^ k ≤ N - 2`: that proof takes `f (2 ^ (2 k)) = 2 ^ (2 k)` from Lemma 2, which needs
-`2 ^ k ≤ N - 2`, while the paper states the lemma under `2 k ≤ N - 2`. The theorem uses it only
-where `2 ^ k ≤ N - 2` holds. The paper reduces to prime powers `N = p ^ s`; the split by the
-parity of `N` used here covers the same cases, since its argument for odd `p` uses only that `N`
-is odd.
+An odd power `2 ^ (2 k - 1)` is handled by the paper's Lemma 3, which assumes `2 ^ k ≤ N - 2`;
+the private helper below states and proves it in that form. Under the weaker hypothesis
+`2 k ≤ N - 2` the conclusion still holds, by the theorem itself. The paper reduces to prime
+powers `N = p ^ s`; the split by the parity of `N` used here covers the same cases, since its
+argument for odd `p` uses only that `N` is odd.
 
 ## References
 
@@ -57,7 +56,7 @@ namespace MetaMathlibExt
 
 open ArithmeticFunction
 
--- The paper's Lemma 3 under the bound `2 ^ k ≤ N - 2` that its proof uses.
+-- The paper's Lemma 3, as it is stated and proved there: for `0 < k` with `2 ^ k ≤ N - 2`.
 private theorem two_pow_odd_of_two_pow_le (f : ArithmeticFunction ℂ) (hf : f.IsMultiplicative)
     (hadd : ∀ u v : ℕ, 0 < u → 0 < v →
       f (u ^ 2 + v * (v + 1) / 2) = f (u ^ 2) + f (v * (v + 1) / 2))
