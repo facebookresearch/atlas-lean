@@ -30,8 +30,10 @@ closed disk by the Tietze extension theorem.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, online edition, Appendix,
-  "Topology of Cell Complexes", Proposition A.3, p. 522.
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022),
+  Appendix, “Topology of Cell Complexes”, Proposition A.3, p. 522. Page numbers here are those of
+  that edition.
 -/
 
 @[expose] public section
@@ -264,9 +266,10 @@ private lemma exists_continuousOn_sep [T2Space X] [CWComplex C] {A B : Set X}
 induced from $X$, is a normal space: any two disjoint closed subsets of $C$ have disjoint open
 neighbourhoods in $C$.
 
-This is the normality assertion of Proposition A.3 of A. Hatcher, *Algebraic Topology*,
-Appendix, "Topology of Cell Complexes", p. 522; that proposition also shows that a CW complex is
-Hausdorff, which is assumed here of the ambient space $X$. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+Proposition A.3, Appendix, "Topology of Cell Complexes", p. 522 (normality assertion); that
+proposition also shows that a CW complex is Hausdorff, which is assumed here of the ambient space
+$X$. -/
 instance normalSpace [T2Space X] [CWComplex C] : NormalSpace C := by
   refine ⟨fun s t hs ht hst ↦ ?_⟩
   have hC : IsClosed C := RelCWComplex.isClosed
@@ -287,9 +290,9 @@ instance normalSpace [T2Space X] [CWComplex C] : NormalSpace C := by
 /-- **CW complexes are normal.** A Hausdorff space $X$ that is a CW complex (the cells cover
 all of $X$) is a normal space.
 
-This is the normality assertion of Proposition A.3 of A. Hatcher, *Algebraic Topology*,
-Appendix, "Topology of Cell Complexes", p. 522; that proposition also shows that a CW complex is
-Hausdorff, which is assumed here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+Proposition A.3, Appendix, "Topology of Cell Complexes", p. 522 (normality assertion); that
+proposition also shows that a CW complex is Hausdorff, which is assumed here. -/
 theorem normalSpace_of_univ [T2Space X] [CWComplex (univ : Set X)] : NormalSpace X :=
   (Homeomorph.Set.univ X).symm.isClosedEmbedding.normalSpace
 
