@@ -33,7 +33,8 @@ namespace MathlibExt.GroupTheory.AutomorphismGroupPrimePowerKourovka18Problem82W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.82 (R. M.
-Patne). UnsolvedMath record UM-00701511 (`KOU-18.82`), dataset ulamai/UnsolvedMath v1.8.0.
+Patne). UnsolvedMath record UM-00701511 (`KOU-18.82`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `Aut G` is `MulAut G`; `f` does not depend on `p`.
 -/

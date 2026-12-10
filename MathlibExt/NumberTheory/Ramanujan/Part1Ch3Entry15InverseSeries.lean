@@ -36,23 +36,20 @@ open Filter Topology
 
 private noncomputable def hfun (t : ℝ) : ℝ := t - Real.log (1 + t)
 
+/-- For `a + t ≠ 0`, the function `s ↦ s - log (a + s)` has derivative `1 - (a + t)⁻¹` at `t`. -/
+private theorem hasDerivAt_sub_log_add {a t : ℝ} (ht : a + t ≠ 0) :
+    HasDerivAt (fun s => s - Real.log (a + s)) (1 - (a + t)⁻¹) t := by
+  have hShift := (hasDerivAt_id' t).const_add a
+  simpa only [one_div] using (hasDerivAt_id' t).fun_sub (hShift.log ht)
+
 private theorem hfun_id2 : iteratedDeriv 2 hfun 0 = 1 := by
   have hev : deriv hfun =ᶠ[𝓝 0] fun t => 1 - (1+t)⁻¹ := by
-    have hmem : Set.Ioi (-1:ℝ) ∈ 𝓝 (0:ℝ) := Ioi_mem_nhds (by norm_num)
-    filter_upwards [hmem] with t ht
-    have htne : (1:ℝ) + t ≠ 0 := by intro h; have : (-1:ℝ) < t := ht; linarith
-    have h1 : HasDerivAt (fun s : ℝ => (1:ℝ)+s) 1 t := by simpa using (hasDerivAt_id t).const_add 1
-    have hl0 := (Real.hasDerivAt_log htne).comp t h1
-    have hl : HasDerivAt (fun s : ℝ => Real.log (1+s)) ((1+t)⁻¹) t := by
-      convert hl0 using 1 <;> first | rfl | ring
-    have hH : HasDerivAt hfun (1 - (1+t)⁻¹) t := by
-      have := (hasDerivAt_id t).sub hl; convert this using 1; ext s; simp [hfun]
-    exact hH.deriv
+    filter_upwards [Ioi_mem_nhds (by norm_num : (-1:ℝ) < 0)] with t (ht : -1 < t)
+    exact (hasDerivAt_sub_log_add (by linarith : (0:ℝ) < 1 + t).ne').deriv
   rw [iteratedDeriv_succ, iteratedDeriv_one, hev.deriv_eq]
-  have h1 : HasDerivAt (fun s : ℝ => (1:ℝ)+s) 1
-      0 := by simpa using (hasDerivAt_id (0:ℝ)).const_add 1
   have hinv : HasDerivAt (fun t : ℝ => (1+t)⁻¹) (-1) 0 := by
-    have := h1.inv (by norm_num : (fun s : ℝ => (1:ℝ)+s) 0 ≠ 0); convert this using 1; norm_num
+    have := ((hasDerivAt_id' (0:ℝ)).const_add 1).fun_inv (by norm_num)
+    convert this using 1; norm_num
   have hfin : HasDerivAt (fun t : ℝ => 1 - (1+t)⁻¹) 1 0 := by
     have := (hasDerivAt_const (0:ℝ) (1:ℝ)).sub hinv; convert this using 1; norm_num
   exact hfin.deriv
@@ -60,13 +57,7 @@ private theorem hfun_id2 : iteratedDeriv 2 hfun 0 = 1 := by
 private theorem hfun_analytic : AnalyticAt ℝ hfun 0 := by unfold hfun; fun_prop (disch := norm_num)
 
 private theorem hfun_deriv0 : HasDerivAt hfun 0 0 := by
-  have h1' : HasDerivAt (fun s : ℝ => (1:ℝ)+s) 1
-      0 := by simpa using (hasDerivAt_id (0:ℝ)).const_add 1
-  have hl0 := (Real.hasDerivAt_log (by norm_num : (1:ℝ)+0 ≠ 0)).comp 0 h1'
-  have hl : HasDerivAt (fun s : ℝ => Real.log (1+s)) ((1+(0:ℝ))⁻¹) 0 := by
-    convert hl0 using 1 <;> first | rfl | ring
-  have := (hasDerivAt_id (0:ℝ)).sub hl
-  convert this using 1 <;> first | (ext s; simp [hfun]) | norm_num
+  unfold hfun; simpa using hasDerivAt_sub_log_add (a := 1) (t := 0) (by norm_num)
 
 private theorem F_props : ∃ F : ℝ → ℝ, AnalyticAt ℝ F 0 ∧ (∀ t, hfun t = t^2 * F t) ∧ F 0 =
     1/2 := by
@@ -116,99 +107,30 @@ private theorem Ucascade (U : ℝ → ℝ) (hana : ∀ᶠ x in 𝓝 (0 : ℝ), A
     filter_upwards [hODE0] with x h; rw [← h]; ring
   have hL1 : (fun x => deriv (deriv U) x * U x + deriv U x * deriv U x - deriv (deriv U) x)
       =ᶠ[𝓝 0] (fun x => U x + x * deriv U x) := by
-    have e1 : deriv (fun x => deriv U x * U x - deriv U x)
-        =ᶠ[𝓝 0] (fun x => deriv (deriv U) x * U x + deriv U x * deriv U x - deriv (deriv U) x) := by
-      filter_upwards [hAU, hAU1] with x hx hx1
-      have d0 : DifferentiableAt ℝ U x := hx.differentiableAt
-      have d1 : DifferentiableAt ℝ (deriv U) x := hx1.differentiableAt
-      rw [deriv_fun_sub (by fun_prop) (by fun_prop), deriv_fun_mul (by fun_prop) (by fun_prop)]
-      try ring
-    have e2 : deriv (fun x => x * U x) =ᶠ[𝓝 0] (fun x => U x + x * deriv U x) := by
-      filter_upwards [hAU] with x hx
-      have d0 : DifferentiableAt ℝ U x := hx.differentiableAt
-      rw [deriv_fun_mul (by fun_prop) (by fun_prop)]; simp only [deriv_id'']; try ring
-    exact (e1.symm.trans hODE.deriv).trans e2
+    filter_upwards [hODE.deriv, hAU, hAU1] with x h hx hx1
+    simp (disch := fun_prop) [deriv_fun_sub, deriv_fun_mul] at h
+    linear_combination h
   have hL2 : (fun x => deriv (deriv (deriv U)) x * U x + 3 * (deriv U x * deriv (deriv U) x)
         - deriv (deriv (deriv U)) x)
       =ᶠ[𝓝 0] (fun x => 2 * deriv U x + x * deriv (deriv U) x) := by
-    have e1 : deriv (fun x => deriv (deriv U) x * U x + deriv U x * deriv U x - deriv (deriv U) x)
-        =ᶠ[𝓝 0] (fun x => deriv (deriv (deriv U)) x * U x + 3 * (deriv U x * deriv (deriv U) x)
-          - deriv (deriv (deriv U)) x) := by
-      filter_upwards [hAU, hAU1, hAU2] with x hx hx1 hx2
-      have d0 : DifferentiableAt ℝ U x := hx.differentiableAt
-      have d1 : DifferentiableAt ℝ (deriv U) x := hx1.differentiableAt
-      have d2 : DifferentiableAt ℝ (deriv (deriv U)) x := hx2.differentiableAt
-      rw [deriv_fun_sub (by fun_prop) (by fun_prop), deriv_fun_add (by fun_prop) (by fun_prop),
-        deriv_fun_mul (by fun_prop) (by fun_prop), deriv_fun_mul (by fun_prop) (by fun_prop)]
-      try ring
-    have e2 : deriv (fun x => U x + x * deriv U x)
-        =ᶠ[𝓝 0] (fun x => 2 * deriv U x + x * deriv (deriv U) x) := by
-      filter_upwards [hAU, hAU1] with x hx hx1
-      have d0 : DifferentiableAt ℝ U x := hx.differentiableAt
-      have d1 : DifferentiableAt ℝ (deriv U) x := hx1.differentiableAt
-      rw [deriv_fun_add (by fun_prop) (by fun_prop), deriv_fun_mul (by fun_prop) (by fun_prop)]
-      simp only [deriv_id'']; try ring
-    exact (e1.symm.trans hL1.deriv).trans e2
+    filter_upwards [hL1.deriv, hAU, hAU1, hAU2] with x h hx hx1 hx2
+    simp (disch := fun_prop) [deriv_fun_sub, deriv_fun_add, deriv_fun_mul] at h
+    linear_combination h
   have hL3 : (fun x => deriv (deriv (deriv (deriv U))) x * U x + 4 *
       (deriv U x * deriv (deriv (deriv U)) x)
         + 3 * (deriv (deriv U) x * deriv (deriv U) x) - deriv (deriv (deriv (deriv U))) x)
       =ᶠ[𝓝 0] (fun x => 3 * deriv (deriv U) x + x * deriv (deriv (deriv U)) x) := by
-    have e1 : deriv (fun x => deriv (deriv (deriv U)) x * U x + 3 * (deriv U x * deriv (deriv U) x)
-          - deriv (deriv (deriv U)) x)
-        =ᶠ[𝓝 0] (fun x => deriv (deriv (deriv (deriv U))) x * U x + 4 *
-            (deriv U x * deriv (deriv (deriv U)) x)
-          + 3 * (deriv (deriv U) x * deriv (deriv U) x) - deriv (deriv (deriv (deriv U))) x) := by
-      filter_upwards [hAU, hAU1, hAU2, hAU3] with x hx hx1 hx2 hx3
-      have d0 : DifferentiableAt ℝ U x := hx.differentiableAt
-      have d1 : DifferentiableAt ℝ (deriv U) x := hx1.differentiableAt
-      have d2 : DifferentiableAt ℝ (deriv (deriv U)) x := hx2.differentiableAt
-      have d3 : DifferentiableAt ℝ (deriv (deriv (deriv U))) x := hx3.differentiableAt
-      rw [deriv_fun_sub (by fun_prop) (by fun_prop), deriv_fun_add (by fun_prop) (by fun_prop),
-        deriv_fun_mul (by fun_prop) (by fun_prop), deriv_const_mul_field,
-        deriv_fun_mul (by fun_prop) (by fun_prop)]
-      try ring
-    have e2 : deriv (fun x => 2 * deriv U x + x * deriv (deriv U) x)
-        =ᶠ[𝓝 0] (fun x => 3 * deriv (deriv U) x + x * deriv (deriv (deriv U)) x) := by
-      filter_upwards [hAU1, hAU2] with x hx1 hx2
-      have d1 : DifferentiableAt ℝ (deriv U) x := hx1.differentiableAt
-      have d2 : DifferentiableAt ℝ (deriv (deriv U)) x := hx2.differentiableAt
-      rw [deriv_fun_add (by fun_prop) (by fun_prop), deriv_const_mul_field,
-        deriv_fun_mul (by fun_prop) (by fun_prop)]
-      simp only [deriv_id'']; try ring
-    exact (e1.symm.trans hL2.deriv).trans e2
+    filter_upwards [hL2.deriv, hAU, hAU1, hAU2, hAU3] with x h hx hx1 hx2 hx3
+    simp (disch := fun_prop) [deriv_fun_sub, deriv_fun_add, deriv_fun_mul] at h
+    linear_combination h
   have hL4 : (fun x => deriv (deriv (deriv (deriv (deriv U)))) x * U x
         + 5 * (deriv U x * deriv (deriv (deriv (deriv U))) x)
         + 10 * (deriv (deriv U) x * deriv (deriv (deriv U)) x)
         - deriv (deriv (deriv (deriv (deriv U)))) x)
       =ᶠ[𝓝 0] (fun x => 4 * deriv (deriv (deriv U)) x + x * deriv (deriv (deriv (deriv U))) x) := by
-    have e1 : deriv (fun x => deriv (deriv (deriv (deriv U))) x * U x + 4 *
-        (deriv U x * deriv (deriv (deriv U)) x)
-          + 3 * (deriv (deriv U) x * deriv (deriv U) x) - deriv (deriv (deriv (deriv U))) x)
-        =ᶠ[𝓝 0] (fun x => deriv (deriv (deriv (deriv (deriv U)))) x * U x
-          + 5 * (deriv U x * deriv (deriv (deriv (deriv U))) x)
-          + 10 * (deriv (deriv U) x * deriv (deriv (deriv U)) x)
-          - deriv (deriv (deriv (deriv (deriv U)))) x) := by
-      filter_upwards [hAU, hAU1, hAU2, hAU3, hAU4] with x hx hx1 hx2 hx3 hx4
-      have d0 : DifferentiableAt ℝ U x := hx.differentiableAt
-      have d1 : DifferentiableAt ℝ (deriv U) x := hx1.differentiableAt
-      have d2 : DifferentiableAt ℝ (deriv (deriv U)) x := hx2.differentiableAt
-      have d3 : DifferentiableAt ℝ (deriv (deriv (deriv U))) x := hx3.differentiableAt
-      have d4 : DifferentiableAt ℝ (deriv (deriv (deriv (deriv U)))) x := hx4.differentiableAt
-      rw [deriv_fun_sub (by fun_prop) (by fun_prop), deriv_fun_add (by fun_prop) (by fun_prop),
-        deriv_fun_add (by fun_prop) (by fun_prop), deriv_fun_mul (by fun_prop) (by fun_prop),
-        deriv_const_mul_field, deriv_fun_mul (by fun_prop) (by fun_prop),
-        deriv_const_mul_field, deriv_fun_mul (by fun_prop) (by fun_prop)]
-      try ring
-    have e2 : deriv (fun x => 3 * deriv (deriv U) x + x * deriv (deriv (deriv U)) x)
-        =ᶠ[𝓝 0] (fun x => 4 * deriv (deriv (deriv U)) x + x * deriv (deriv (deriv (deriv U)))
-            x) := by
-      filter_upwards [hAU2, hAU3] with x hx2 hx3
-      have d2 : DifferentiableAt ℝ (deriv (deriv U)) x := hx2.differentiableAt
-      have d3 : DifferentiableAt ℝ (deriv (deriv (deriv U))) x := hx3.differentiableAt
-      rw [deriv_fun_add (by fun_prop) (by fun_prop), deriv_const_mul_field,
-        deriv_fun_mul (by fun_prop) (by fun_prop)]
-      simp only [deriv_id'']; try ring
-    exact (e1.symm.trans hL3.deriv).trans e2
+    filter_upwards [hL3.deriv, hAU, hAU1, hAU2, hAU3, hAU4] with x h hx hx1 hx2 hx3 hx4
+    simp (disch := fun_prop) [deriv_fun_sub, deriv_fun_add, deriv_fun_mul] at h
+    linear_combination h
   have E2 := hL2.eq_of_nhds; rw [hU0, hD10] at E2
   have hD2 : deriv (deriv U) 0 = 2/3 := by nlinarith [E2]
   have E3 := hL3.eq_of_nhds; rw [hU0, hD10, hD2] at E3
@@ -297,10 +219,10 @@ theorem ramanujan_part1_ch3_entry15_inverse_series :
     filter_upwards [hFE.eventually_nhds, hana, hUpos] with x hFEx hax hpx
     have hdU : HasDerivAt U (deriv U x) x := hax.differentiableAt.hasDerivAt
     have hUne : U x ≠ 0 := ne_of_gt hpx
-    have hdlog : HasDerivAt (fun y => Real.log (U y)) ((U x)⁻¹ * deriv U x) x :=
-      (Real.hasDerivAt_log hUne).comp x hdU
-    have hdLHS : HasDerivAt (fun y => U y - Real.log (U y)) (deriv U x - (U x)⁻¹ * deriv U x) x :=
-      hdU.sub hdlog
+    have hdLHS : HasDerivAt (fun y => U y - Real.log (U y))
+        (deriv U x - (U x)⁻¹ * deriv U x) x := by
+      have h := (hasDerivAt_sub_log_add (a := 0) (by rwa [zero_add])).comp x hdU
+      simpa only [Function.comp_def, zero_add, sub_mul, one_mul] using h
     have hdRHS : HasDerivAt (fun y:ℝ => 1 + y^2/2) x x := by
       have h := ((hasDerivAt_pow 2 x).div_const 2).const_add 1; convert h using 1; ring
     have key : deriv U x - (U x)⁻¹ * deriv U x = x := by

@@ -335,7 +335,12 @@ theorem trainErr_le_prod_sqrt (hm : 0 < m) {γ : ℝ} (hγ : 0 ≤ γ) (hwl : We
   change eps y wl t ≤ 1 / 2 - γ at h1
   exact ⟨h0, by linarith⟩
 
-/-- AdaBoost's exponential bound requires the edge only on the rounds it executes. -/
+/-- **AdaBoost training error under a uniform edge on the executed rounds.** Run AdaBoost on $m > 0$
+training points with labels $y$ and a weak learner that maps weights on the training points to
+predictions, and let $\varepsilon_t$ be the weighted error of the weak hypothesis of round $t$. If
+$\gamma \ge 0$ and $0 < \varepsilon_t \le 1/2 - \gamma$ for every round $t < T$, then the training
+error of the combined classifier after $T$ rounds is at most $\exp(-2\gamma^2 T)$. The edge
+condition is needed only for the $T$ rounds that are executed. -/
 theorem trainErr_le_exp_of_round_errors (hm : 0 < m) {γ : ℝ} (hγ : 0 ≤ γ) (T : ℕ)
     (hε : ∀ t < T, 0 < eps y wl t ∧ eps y wl t ≤ 1 / 2 - γ) :
     trainErr y wl T ≤ exp (-2 * γ ^ 2 * T) := by

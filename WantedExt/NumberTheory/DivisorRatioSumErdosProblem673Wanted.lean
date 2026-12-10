@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.DivisorRatioSumErdosProblem673Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #673, https://www.erdosproblems.com/673 (status
-PROVED). UnsolvedMath record UM-30006977 (`EP-673`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006977 (`EP-673`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Almost all" means natural density `1` (`Set.HasDensity`, MathlibExt). `G(n) → ∞` for almost all `n`
 is read as: for every `K` the set of `n` with `G(n) > K` has density `1`. Only the first question is
