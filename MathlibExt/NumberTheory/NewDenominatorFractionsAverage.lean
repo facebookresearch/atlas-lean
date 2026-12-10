@@ -37,8 +37,7 @@ fractions. The proof uses sorted blocks of scaled divisors of squarefree integer
   topics*, PhD thesis. Haight's thesis was not consulted.
 
 Statement provenance: UnsolvedMath Contributors, record UM-30007118 (`EP-1000`), dataset
-ulamai/UnsolvedMath v1.8.0, CC BY 4.0. The external formalization in `plby/lean-proofs`,
-`src/v4.29.1/ErdosProblems/Erdos1000.lean`, was not used for the proof.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.NewDenominatorFractionsAverageErdosProblem1000Wanted
@@ -333,16 +332,22 @@ private theorem average_tendsto : Tendsto (newFractionAverage sequence) atTop (�
   nlinarith [mul_le_mul_of_nonneg_left hsmall hε.le]
 
 /--
-Resolved true: Haight proved that some sequence has `(1 / N) ∑_{k ≤ N} φ_A(k) / n_k → 0`, contrary
-to Erdős' expectation; erdosproblems.com/1000 lists the problem as proved, with a formal proof of
-this statement in plby/lean-proofs (`Erdos1000.lean`).
+Some strictly increasing sequence $n_0 < n_1 < \cdots$ of positive integers has
+$\frac1N \sum_{k < N} \varphi_A(k)/n_k \to 0$ as $N \to \infty$, where for a sequence
+$n_0, n_1, \dots$ of positive integers and a natural number $k$, $\varphi_A(k)$ is the number
+of $m \in \{1, \dots, n_k\}$ such that $m/n_k$ cannot be written with denominator $n_j$ for any
+$j < k$: the reduced denominator $n_k/\gcd(m, n_k)$ divides no $n_j$ with $j < k$.
 
-Source: T. F. Bloom, Erdős Problems, Problem
-#1000, https://www.erdosproblems.com/1000 (status PROVED (LEAN)); resolution: J. A. Haight, Metric
-Diophantine approximation and related topics, PhD thesis; formal proof plby/lean-proofs,
-src/v4.29.1/ErdosProblems/Erdos1000.lean, erdosproblems.com/1000: Haight proved that such a sequence
-exists (contrary to Erdős' expectation),
-https://github.com/plby/lean-proofs/blob/main/src/v4.29.1/ErdosProblems/Erdos1000.lean.
+This proves [Erdős Problem 1000](https://www.erdosproblems.com/1000) in the original
+representability formulation of Erdős's paper (the definition preceding (20)). The Erdős Problems
+record (page read 10 December 2026) states the problem with the reduced denominator required to
+differ from every earlier $n_j$, and notes that Haight proved that such a sequence exists, contrary
+to Erdős's expectation; it does not state the representability formulation used here.
+
+Source: T. F. Bloom, Erdős Problems, Problem #1000, https://www.erdosproblems.com/1000.
+
+Source: P. Erdős, Problems and results on diophantine approximations, Compositio Math. 16 (1964),
+52–65, definition preceding (20), https://www.numdam.org/item/CM_1964__16__52_0/.
 -/
 public theorem newFractionAverageTendsToZero_holds : newFractionAverageTendsToZero :=
   ⟨sequence, increasing, by simp [sequence_zero], average_tendsto⟩
