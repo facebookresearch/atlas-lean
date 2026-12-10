@@ -52,8 +52,8 @@ public def IsTwoBodyCoulombIncoming (m M κ u p : ℝ)
   Tendsto (fun t => r t ⬝ᵥ e) atBot atBot ∧
   Tendsto (fun t => r t - (r t ⬝ᵥ e) • e) atBot (𝓝 d)
 
-/-- The outgoing direction, occupied hyperbolic branch, and attained closest approach
-for Coulomb scattering, with signed coupling `κ` and unsigned deflection. -/
+/-- The outgoing direction, occupied hyperbolic branch, and, for repulsion, attained closest
+approach for Coulomb scattering, with signed coupling `κ` and unsigned deflection. -/
 public def CoulombScatteringOrbit (m κ u p : ℝ) (x v : ℝ → Fin 3 → ℝ)
     (e d e' : Fin 3 → ℝ) : Prop :=
   let b := 2 * |κ| / (m * u ^ 2)
@@ -74,15 +74,13 @@ public def CoulombScatteringOrbit (m κ u p : ℝ) (x v : ℝ → Fin 3 → ℝ)
       (c + σ * a * Real.cosh s) • n + (p * Real.sinh s) • w) ∧
     (∀ t, OrbitalPorts.radius (x t) -
       OrbitalPorts.radius (x t - (2 * c) • n) = σ * b) ∧
-    (∀ t, OrbitalPorts.eccentricityVector (-κ / m) (x t) (v t) =
-      (-(σ * c / a)) • n) ∧
-    0 < rmin ∧ x tmin = rmin • n ∧ v tmin ⬝ᵥ n = 0 ∧
-    OrbitalPorts.radius (x tmin) = rmin ∧
-    (∀ t, rmin ≤ OrbitalPorts.radius (x t)) ∧
-    Real.sqrt (OrbitalPorts.speedSq (v tmin)) = u * p / rmin ∧
-    Real.sqrt (OrbitalPorts.speedSq (v tmin)) =
-      u * Real.sqrt (1 - σ * b / rmin) ∧
-    (0 < κ → rmin = b / 2 + Real.sqrt (b ^ 2 / 4 + p ^ 2) ∧
+    (0 < κ → 0 < rmin ∧ x tmin = rmin • n ∧ v tmin ⬝ᵥ n = 0 ∧
+      OrbitalPorts.radius (x tmin) = rmin ∧
+      (∀ t, rmin ≤ OrbitalPorts.radius (x t)) ∧
+      Real.sqrt (OrbitalPorts.speedSq (v tmin)) = u * p / rmin ∧
+      Real.sqrt (OrbitalPorts.speedSq (v tmin)) =
+        u * Real.sqrt (1 - σ * b / rmin) ∧
+      rmin = b / 2 + Real.sqrt (b ^ 2 / 4 + p ^ 2) ∧
       rmin = (b / 2) * (1 + 1 / Real.sin (φ / 2)))
 
 /-- The scattering law over all positive impact parameters, its endpoint limits,
@@ -112,12 +110,10 @@ at infinity.
 With `a = b/2`, `c = √(a² + p²)` and `σ = 1` for repulsion or `-1` for attraction,
 the whole orbit is the branch `(c + σ a cosh s) n + p sinh s w` for orthonormal axes `n, w`.
 The foci are `0` and `2c n`, with signed difference of distances `σ b`: the origin is the
-outer focus for repulsion and the inner focus for attraction. The existing eccentricity vector
-with gravitational parameter `-κ/m` is the constant `-(σ c/a) n`. The outgoing transverse
-component has sign `σ`, so repulsion turns away from the centre and attraction toward it.
-The least radius `rmin = c + σ a` is attained, with speed
-`u p / rmin = u √(1 - σ b/rmin)`. For repulsion,
-`rmin = b/2 + √(b²/4 + p²) = (b/2)(1 + 1/sin (φ/2))`;
+outer focus for repulsion and the inner focus for attraction. The outgoing direction is
+`e' = cos φ e + (σ sin φ / p) d`, so repulsion turns away from the centre and attraction
+toward it. For repulsion the least radius `rmin = c + a` is attained, with speed
+`u p / rmin = u √(1 - b/rmin)`, and `rmin = b/2 + √(b²/4 + p²) = (b/2)(1 + 1/sin (φ/2))`;
 a head-on trajectory stops at radius `b`. For attraction `b` is only a length scale.
 
 For two particles of positive masses `m, M`, the separate Newton momentum equations imply
