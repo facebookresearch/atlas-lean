@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/CyclicCentreTwoGroupAbelianRankKourovka3Problem28Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3ea160a475eb6e724d013db755d77db536a25774163c7a97023e188bf34357ce", "rationale": "Also: Move the proved `cyclicCentreTwoGroupAbelianThreeGenerated_refuted` to MathlibExt/GroupTheory/CyclicCentreTwoGroupAbelianRankKourovka3Problem28.lean and re-export it here.", "upstream_sha256": "565e2719659439b02d156c4a8ea6028b73a5992f6e112f0d15d9e16d4ccbed72"}
-  ]
-}

@@ -4,7 +4,7 @@ A robust constraint $\max_{u \in U} f(x, u) \le t$ is equivalent to $f(x, u_s) \
 
 ## Proof depends on
 
-- [Strong linear programming duality](../../linear-programming/strong-linear-programming-duality.md): strong duality for the inner linear program, after writing free variables as differences of nonnegative ones and equalities as pairs of inequalities.
+- [Strong linear programming duality](../linear-programming/strong-linear-programming-duality.md): strong duality for the inner linear program, after writing free variables as differences of nonnegative ones and equalities as pairs of inequalities.
 
 ## Background
 

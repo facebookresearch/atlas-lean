@@ -1207,7 +1207,7 @@ class Progress(Vault):
         self.assertEqual((card["supporting"]["total"], card["supporting"]["fully_proved"]), (1, 1))
 
     def test_a_planned_statement_with_a_kind_reads_as_its_state(self) -> None:
-        # A planned page that counts as a statement not yet in Lean has the kind lean-facts gave it (docs/BLUEPRINT.md,
+        # A planned page that counts as a statement not yet in Lean has the kind lean-facts gave it (docs/graph/rules.md,
         # Writing pages): a task once ready, it reads as Autoform's state, not as page only.
         g = "Algebra/groups"
         self.leaf(f"{g}/a/helper.md", 11)
@@ -1982,7 +1982,7 @@ class EmptiedFolders(FolderRemoval):
     """A plain folder's page whose folder is emptied, holding no page at any depth, may go with the change that empties
     it or after it, when nothing else holds its address, a row of the ledger leaves an address below it, and the site
     hook keeps a route for its old address: the check then says where that route leads, as the hook's own replay of
-    the ledger gives it (docs/cards.md#move-ledger). Otherwise its folder page stays."""
+    the ledger gives it (docs/graph/cards.md#move-ledger). Otherwise its folder page stays."""
 
     def moved_out_of_q(self) -> list[dict]:
         """The folder p/q/r and its page moved to s by an earlier change, leaving p/q with its folder page alone (the
@@ -2518,7 +2518,7 @@ class InMathlib(Vault):
 
 
 class Counterparts(Vault):
-    """A planned statement page may record its counterparts (docs/cards.md#counterparts): data only, which the check
+    """A planned statement page may record its counterparts (docs/graph/cards.md#counterparts): data only, which the check
     verifies in form and place and nothing else reads."""
 
     RECORDS = [{"mathlib": "MeasureTheory.dominated", "relation": "weaker",
@@ -2663,7 +2663,7 @@ class Counterparts(Vault):
         self.row("a/README.md")["extensions"]["org.atlas-wiki"]["card"]["counterpart"] = self.RECORDS[:1]
         errors = self.run_check()[0]
         self.assertIn(f"{self.g}/a: a card records no counterpart; a counterpart belongs on a planned statement page's "
-                      "annotation (docs/cards.md#counterparts)", errors)
+                      "annotation (docs/graph/cards.md#counterparts)", errors)
         self.assertFalse(any("unknown card key `counterpart`" in error for error in errors), errors)
 
     def test_names_are_compared_as_lean_reads_them(self) -> None:
@@ -2827,7 +2827,7 @@ class SiteData(Vault):
 class LedgerCheck(Vault):
     """`scripts/cards.py moves` checks the move ledger alone, with check_moves and no base, and on success writes the
     receipt website/hooks/card_pages.py keeps the moved addresses with: the commit, digests of the very ledger and
-    annotation bytes it checked, and the cards it can list (docs/cards.md#move-ledger). A history of every kind: a
+    annotation bytes it checked, and the cards it can list (docs/graph/cards.md#move-ledger). A history of every kind: a
     folder renamed with its page, and a page moved out of card 7, which is retired in favour of card 1."""
 
     def setUp(self) -> None:
@@ -3132,7 +3132,7 @@ class LedgerCheck(Vault):
 
 class StatementRetirement(Vault):
     """A statement page an expansion replaces is retired by a row of its own, `{"statement": <its id>, "page": <its
-    last address>, "replaced_by": <the id of a live statement page or folder page>}` (docs/cards.md#move-ledger),
+    last address>, "replaced_by": <the id of a live statement page or folder page>}` (docs/graph/cards.md#move-ledger),
     which the ledger check follows to the live article that replaces it. The history: the node g/node, af_...014,
     expanded into g/node-a (af_...015) and g/node-b (af_...016), beside card 1 at g/c."""
 
@@ -3376,7 +3376,7 @@ class StatementRetirement(Vault):
 
 
 class Fragments(Vault):
-    """The move ledger as its frozen file and one fragment per change (docs/cards.md#move-ledger): read as one logical
+    """The move ledger as its frozen file and one fragment per change (docs/graph/cards.md#move-ledger): read as one logical
     ledger, the frozen file's rows then each fragment's, by name; held to the base commit's ledger file for file; its
     new fragments found by path, never by count, and checked for independence where nothing orders them. In a real Git
     repository, where a pull request's merge commit has its base as first parent, as GitHub makes it. The base: card 1
@@ -4820,7 +4820,7 @@ class RequiredCheckClosure(unittest.TestCase):
 class NewMoves(Vault):
     """`scripts/card_moves.py new-moves` starts a fragment named with the current UTC time; with --take-appended it
     moves the rows a branch appended to the frozen file into it, and with --restamp it renames a fragment the base does
-    not have to the current time (docs/cards.md#move-ledger). None of them writes over a file."""
+    not have to the current time (docs/graph/cards.md#move-ledger). None of them writes over a file."""
 
     git = LedgerCheck.git
     NOW = datetime(2026, 11, 24, 12, 30, 5, tzinfo=timezone.utc)
