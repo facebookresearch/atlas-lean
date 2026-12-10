@@ -32039,7 +32039,7 @@
   "Domains/Biology/Neuroscience/BCMRule": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "Domains/Biology/Neuroscience/BinaryBTSPProbabilities": {"to": "Biology/mathematical-neuroscience", "title": "Behavioral time scale synaptic plasticity"},
   "Domains/Biology/Neuroscience/DoubleExponentialSigmoid": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
-  "Domains/Biology/Neuroscience/FeedbackLinearizableUniversality": {"to": "Biology/mathematical-neuroscience", "title": "Neural network dynamics, mean-field limits and plasticity"},
+  "Domains/Biology/Neuroscience/FeedbackLinearizableUniversality": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Computational universality of feedback in neural circuits", "folder": "computational-universality-of-feedback-in-neural-circuits"},
   "Domains/Biology/Neuroscience/HierarchicalTimescales": {"to": "Biology/mathematical-neuroscience", "title": "Timescale hierarchy in multiareal cortex"},
   "Domains/Biology/Neuroscience/LinearHebbian": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "Domains/Biology/Neuroscience/NestedSubclassAccuracy": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Neurons, channels and neural coding"},
