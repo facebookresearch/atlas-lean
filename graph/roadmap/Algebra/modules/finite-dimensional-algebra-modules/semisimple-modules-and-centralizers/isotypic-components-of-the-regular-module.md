@@ -4,10 +4,10 @@ Let $A$ be a finite-dimensional semisimple algebra over a field $F$. In the regu
 
 ## Depends on
 
-- [Module over a semiring](../module.md)
-- [Simple module over a ring](../simple-module.md)
-- [Submodule](../submodule.md)
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Module over a semiring](../../module.md)
+- [Simple module over a ring](../../simple-module.md)
+- [Submodule](../../submodule.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
 

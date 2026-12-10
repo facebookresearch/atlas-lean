@@ -4,9 +4,9 @@ Let $A$ be a nonzero simple finite-dimensional unital algebra over a field $F$, 
 
 ## Depends on
 
-- [Module over a semiring](../module.md)
-- [Simple module over a ring](../simple-module.md)
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Module over a semiring](../../module.md)
+- [Simple module over a ring](../../simple-module.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Expansion
 
