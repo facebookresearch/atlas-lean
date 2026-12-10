@@ -63,7 +63,7 @@ The forward ideal point $\xi=c(+\infty)$ recovers the sign even **off** the axis
 
 - [Centraliser of a subset of a group](../../../GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/centralizer.md), for the centraliser of a single element.
 - [Flat triangle equality](when-a-comparison-triangle-is-flat.md): the triangle rigidity used by the cited flat-strip lemma; the triangle article alone does not state the strip theorem.
-- [Shortest geodesics in a free homotopy class](../../riemannian-geometry/geodesic-flow/shortest-geodesics-in-a-free-homotopy-class.md): compact-quotient attainment by minimising loops.
+- [Shortest geodesics in a free homotopy class](../../differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/shortest-geodesics-in-a-free-homotopy-class.md): compact-quotient attainment by minimising loops.
 - [Centralisers in word-hyperbolic groups](../../../GroupTheory/geometric-group-theory/hyperbolic-groups/centralizers-in-hyperbolic-groups.md): virtual cyclicity by a coarse argument, not the signed translation on an exact axis.
 
 ## Sources
