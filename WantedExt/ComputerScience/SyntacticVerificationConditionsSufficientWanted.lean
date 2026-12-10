@@ -33,12 +33,14 @@ inductive Cmd (L : Language.{u, v}) (Var : Type w) where
 /-- **Erasing annotations of properly annotated while commands.** The unannotated command underlying
 a properly annotated command: assignments, guards and bodies are kept; loop invariants and sequence
 assertions are dropped; each appended command becomes a binary sequence. -/
-def erase {L : Language.{u, v}} {Var : Type w} : {b : Bool} → AnnotatedCmd L Var b → Cmd L Var
-  | _, .assign name value => .assign name value
-  | _, .ite guard thenBranch elseBranch => .ite guard (erase thenBranch) (erase elseBranch)
-  | _, .whileLoop guard _ body => .whileLoop guard (erase body)
-  | _, .seqAssign first name value => .seq (erase first) (.assign name value)
-  | _, .seq first _ last => .seq (erase first) (erase last)
+noncomputable def erase {L : Language.{u, v}} {Var : Type w} :
+    {b : Bool} → AnnotatedCmd L Var b → Cmd L Var :=
+  @AnnotatedCmd.rec L Var (fun _ _ => Cmd L Var)
+    (fun name value => .assign name value)
+    (fun guard _ _ thenErased elseErased => .ite guard thenErased elseErased)
+    (fun guard _ _ bodyErased => .whileLoop guard bodyErased)
+    (fun _ name value firstErased => .seq firstErased (.assign name value))
+    (fun _ _ _ firstErased lastErased => .seq firstErased lastErased)
 
 /-- **Derivability in Hoare logic over an assertion proof system.** Let `T` map each formula of a
 first-order language `L` over `Var` to the proposition that it is provable in the assertion proof
