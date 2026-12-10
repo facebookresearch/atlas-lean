@@ -1,8 +1,6 @@
 # Every algebraically independent set extends to a transcendence basis
 
-Let $\Omega$ be a field containing a field $F$. Every subset $S$ of $\Omega$ that is algebraically independent over
-$F$ is contained in a transcendence basis for $\Omega$ over $F$. In particular, $\Omega$ has a transcendence basis
-over $F$.
+Assume Zorn's lemma and let $\Omega/F$ be a field extension. Given an algebraically independent subset $S$ of $\Omega$ over $F$, one can choose a transcendence basis $B$ of $\Omega/F$ with $S\subseteq B$. In particular, the extension admits a transcendence basis.
 
 ## Depends on
 

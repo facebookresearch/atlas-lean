@@ -10,6 +10,7 @@ over $F$ have the same cardinality, whether they are finite or infinite.
 ## Proof depends on
 
 - [A transcendence basis between an independent set and a generating set](transcendence-basis-between-an-independent-set-and-a-generating-set.md)
+- [Transitivity of integrality](../../../RingTheory/integral-extensions/integrality-transitive.md)
 
 ## Remarks
 

@@ -12,8 +12,7 @@ subfield.
 
 ## Remarks
 
-- Milne states the definition for a set: a transcendence basis for $\Omega$ over $F$ is an algebraically independent
-  subset $A$ of $\Omega$ such that $\Omega$ is algebraic over $F(A)$ (Definition 9.8).
+- Definition 9.8 in Milne uses a subset of the extension field rather than a separately indexed family: the elements of that subset serve as their own indices.
 - Mathlib's [`IsTranscendenceBasis`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/Defs.lean#L172 "IsTranscendenceBasis")
   is defined differently, for algebras over commutative rings: an algebraically independent family whose range is
   contained in no strictly larger algebraically independent set.
