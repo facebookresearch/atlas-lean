@@ -3,8 +3,6 @@
 - [Harmonicity of the real and imaginary parts of a holomorphic function](harmonicity-of-real-and-imaginary-parts.md)
 - [Harmonic conjugate](harmonic-conjugate.md)
 - [Integral formula for a harmonic conjugate on the plane](integral-formula-for-a-harmonic-conjugate.md)
-- [Smoothness of planar harmonic functions](smoothness-of-planar-harmonic-functions.md)
-- [Vanishing boundary values for a planar harmonic function](vanishing-boundary-values.md)
 - [Circle averages of harmonic functions on an annulus](exists-circle-average-eq-mul-log-add.md)
 - [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md)
 
@@ -12,4 +10,5 @@
 
 - [Mean-value property of harmonic functions, and its converse](../maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md)
 - [Strong maximum principle for planar harmonic functions](../maximum-principle-for-harmonic-functions/eq-on-of-is-max-on-complex.md)
+- [Uniqueness for the Dirichlet problem for Poisson's equation](../maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md): a harmonic function with zero boundary values agrees with the zero solution.
 - [A harmonic function vanishing on a set of positive measure is zero](../eq-zero-of-harmonic-on-nhd-of-vanishing.md)
