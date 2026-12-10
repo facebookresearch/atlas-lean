@@ -147,6 +147,11 @@ private lemma exists_shiftedAt {𝓕 : Finset (Finset ℕ)}
           (intersecting_compression him.ne hint)
       exact ⟨𝓑, h𝓑, hint𝓑, hcard.trans (UV.card_compression _ _ _), hsh⟩
 
+/-- A subset of `range (m + 1)` that does not contain `m` is a subset of `range m`. -/
+private lemma subset_range_of_notMem {m : ℕ} {A : Finset ℕ} (h : A ⊆ range (m + 1))
+    (hm : m ∉ A) : A ⊆ range m :=
+  (subset_insert_iff_of_notMem hm).1 (range_add_one ▸ h)
+
 /-- In a family shifted at `m` whose members lie in `{0, ..., m}`, two members containing `m`
 that meet only in `m` together cover `{0, ..., m}`. -/
 private lemma union_eq_range_of_disjoint {m : ℕ} {𝓑 : Finset (Finset ℕ)}
@@ -155,9 +160,8 @@ private lemma union_eq_range_of_disjoint {m : ℕ} {𝓑 : Finset (Finset ℕ)}
     (hX : X ∈ 𝓑.memberSubfamily m) (hY : Y ∈ 𝓑.memberSubfamily m) (hXY : Disjoint X Y) :
     X ∪ Y = range m := by
   rw [mem_memberSubfamily] at hX hY
-  have hsub : ∀ Z, insert m Z ∈ 𝓑 → m ∉ Z → Z ⊆ range m := fun Z hZ hmZ x hx => by
-    have hx' := mem_range.1 (hbd _ hZ (mem_insert_of_mem hx))
-    exact mem_range.2 (lt_of_le_of_ne (Nat.lt_succ_iff.1 hx') fun h => hmZ (h ▸ hx))
+  have hsub : ∀ Z, insert m Z ∈ 𝓑 → m ∉ Z → Z ⊆ range m := fun Z hZ hmZ =>
+    subset_range_of_notMem ((subset_insert m Z).trans (hbd _ hZ)) hmZ
   refine Subset.antisymm (union_subset (hsub X hX.1 hX.2) (hsub Y hY.1 hY.2)) fun i hi => ?_
   by_contra hiXY
   rw [mem_union, not_or] at hiXY
@@ -195,12 +199,11 @@ private lemma shift_memberSubfamily {m : ℕ} {𝓕 : Finset (Finset ℕ)}
       insert i (A.erase j) ∈ 𝓕.memberSubfamily m := by
   intro A hA j hj i hij hiA
   rw [mem_memberSubfamily] at hA ⊢
-  have hjm : j ≠ m := fun h => hA.2 (h ▸ hj)
   have hjm' : j < m :=
-    lt_of_le_of_ne (Nat.lt_succ_iff.1 (mem_range.1 (hbd _ hA.1 (mem_insert_of_mem hj)))) hjm
+    mem_range.1 (subset_range_of_notMem ((subset_insert m A).trans (hbd _ hA.1)) hA.2 hj)
   have him : i ≠ m := (hij.trans hjm').ne
   have h := hshift _ hA.1 j (mem_insert_of_mem hj) i hij (by simp [him, hiA])
-  rw [erase_insert_of_ne (Ne.symm hjm), insert_comm] at h
+  rw [erase_insert_of_ne hjm'.ne.symm, insert_comm] at h
   refine ⟨h, ?_⟩
   simp [him.symm, hA.2]
 
@@ -211,25 +214,22 @@ private lemma shift_nonMemberSubfamily {m : ℕ} {𝓕 : Finset (Finset ℕ)}
       insert i (A.erase j) ∈ 𝓕.nonMemberSubfamily m := by
   intro A hA j hj i hij hiA
   rw [mem_nonMemberSubfamily] at hA ⊢
-  have hjm : j ≠ m := fun h => hA.2 (h ▸ hj)
-  have hjm' : j < m := lt_of_le_of_ne (Nat.lt_succ_iff.1 (mem_range.1 (hbd _ hA.1 hj))) hjm
+  have hjm' : j < m := mem_range.1 (subset_range_of_notMem (hbd A hA.1) hA.2 hj)
   have him : i ≠ m := (hij.trans hjm').ne
   refine ⟨hshift _ hA.1 j hj i hij hiA, ?_⟩
   simp [him.symm, hA.2]
 
 private lemma subset_range_memberSubfamily {m : ℕ} {𝓕 : Finset (Finset ℕ)}
     (hbd : ∀ A ∈ 𝓕, A ⊆ range (m + 1)) : ∀ A ∈ 𝓕.memberSubfamily m, A ⊆ range m := by
-  intro A hA x hx
+  intro A hA
   rw [mem_memberSubfamily] at hA
-  have hx' := mem_range.1 (hbd _ hA.1 (mem_insert_of_mem hx))
-  exact mem_range.2 (lt_of_le_of_ne (Nat.lt_succ_iff.1 hx') fun h => hA.2 (h ▸ hx))
+  exact subset_range_of_notMem ((subset_insert m A).trans (hbd _ hA.1)) hA.2
 
 private lemma subset_range_nonMemberSubfamily {m : ℕ} {𝓕 : Finset (Finset ℕ)}
     (hbd : ∀ A ∈ 𝓕, A ⊆ range (m + 1)) : ∀ A ∈ 𝓕.nonMemberSubfamily m, A ⊆ range m := by
-  intro A hA x hx
+  intro A hA
   rw [mem_nonMemberSubfamily] at hA
-  have hx' := mem_range.1 (hbd _ hA.1 hx)
-  exact mem_range.2 (lt_of_le_of_ne (Nat.lt_succ_iff.1 hx') fun h => hA.2 (h ▸ hx))
+  exact subset_range_of_notMem (hbd _ hA.1) hA.2
 
 /-- Chvátal's bound for families whose members lie in `{0, ..., n - 1}`, by induction on `n`. -/
 private lemma card_le_aux (n : ℕ) :

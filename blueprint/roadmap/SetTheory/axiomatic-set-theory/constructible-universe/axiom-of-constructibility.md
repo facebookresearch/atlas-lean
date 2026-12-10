@@ -12,6 +12,10 @@ constructible hierarchy.
 
 - [The constructible hierarchy and the constructible universe L](constructible-hierarchy.md)
 
+## Proof depends on
+
+None for the definition.
+
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,

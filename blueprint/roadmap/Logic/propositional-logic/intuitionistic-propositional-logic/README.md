@@ -2,6 +2,14 @@
 
 Natural deduction for intuitionistic propositional logic and its two semantics: Heyting algebras, with soundness and completeness through the Lindenbaum algebra, and Kripke models over partial orders, with soundness, completeness through the representation of Heyting algebras by prime filters, and the disjunction property. Minimal logic, without ex falso, is a different system.
 
+- [Connective Rules](connective-rules.md)
+- [Derives](derives.md)
+- [Set Derives](set-derives.md)
+- [Encode](encode.md)
+- [Encode Ctx](encode-ctx.md)
+- [Minimal Derives](minimal-derives.md)
+- [Minimal Set Derives](minimal-set-derives.md)
+- [Subst Ctx](subst-ctx.md)
 - [Natural deduction for intuitionistic propositional logic](natural-deduction-for-intuitionistic-propositional-logic.md)
 - [Heyting algebra semantics of intuitionistic propositional logic](heyting-algebra-semantics-of-ipc.md)
 - [Soundness and completeness of IPC for Heyting algebras](soundness-and-completeness-of-ipc-for-heyting-algebras.md)
