@@ -1,6 +1,6 @@
 # Cycle: a nonidentity permutation whose moved points form one orbit
 
-Let $X$ be a set, finite or not, and let $f$ be a permutation of $X$. Then $f$ is a *cycle* if there is an element $x \in X$ with $f(x) \ne x$ such that every $y \in X$ with $f(y) \ne y$ is equal to $f^i(x)$ for some integer $i$ (positive, negative or zero). A cycle moves at least one point, so the identity permutation is not a cycle.
+Let $X$ be a set, finite or not, and let $f$ be a permutation of $X$. Then $f$ is a *cycle* if there is an element $x \in X$ with $f(x) \ne x$ such that every $y \in X$ with $f(y) \ne y$ is equal to $f^i(x)$ for some integer $i$ (positive, negative or zero).
 
 ## Sources
 
