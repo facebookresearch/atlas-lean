@@ -1,6 +1,6 @@
 # Tensoring a module with a quotient of its base ring
 
-Let $R$ be a commutative ring with identity. Let $I$ be an ideal of $R$ and let $M$ be an $R$-module. Write $IM$ for the submodule of finite sums of elements $am$ with $a\in I$ and $m\in M$. There is a unique $R$-linear isomorphism
+Let $R$ be a commutative ring with identity. Let $I$ be an ideal of $R$ and let $M$ be an $R$-module. Write $IM$ for the submodule of finite sums of elements $am$ with $a\in I$ and $m\in M$. There is an $R$-linear isomorphism
 
 $$
 (R/I)\otimes_R M\longrightarrow M/IM,\qquad (r+I)\otimes m\longmapsto rm+IM.
