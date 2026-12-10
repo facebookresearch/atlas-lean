@@ -25,8 +25,9 @@ second marginal is the law `P_W` of the learned hypothesis (`hypothesisLaw`). Fo
 and `empiricalRisk`, and the expected generalization error is
 `gen(μ, κ) = E_{(S, W) ~ P_{S,W}}[L_μ(W) - L_S(W)]` (`expectedGeneralizationError`).
 
-The empirical risk of a fixed hypothesis is an unbiased estimate of its population risk
-(`integral_empiricalRisk_pi`). Hence, for an independent pair `(S̄, W̄) ~ μ^{⊗n} ⊗ P_W`, Fubini's
+For a fixed hypothesis whose loss is integrable under the data law, the empirical risk is an
+unbiased estimate of the population risk (`integral_empiricalRisk_pi`).
+Hence, for an independent pair `(S̄, W̄) ~ μ^{⊗n} ⊗ P_W`, Fubini's
 theorem gives `E[L_μ(W)] = E[L_S̄(W̄)]` (`integral_risk_eq_integral_empiricalRisk_prod`), and the
 expected generalization error is `E[L_S̄(W̄)] - E[L_S(W)]`
 (`expectedGeneralizationError_eq_sub`): it compares the empirical risk of the learned hypothesis
@@ -52,11 +53,11 @@ independent sample. No uniform convergence over `𝒲` enters.
 
 ## Implementation notes
 
-The integrability hypotheses are those of the definition: `(w, z) ↦ ℓ w z` is integrable under
-`P_W ⊗ μ`, and each `(s, w) ↦ ℓ w (s i)` is integrable under `P_{S,W}`. They give the
-measurability needed, so no separate measurability of `ℓ` is assumed. Without them the Bochner
-integral in `expectedGeneralizationError` takes the value `0`. The sample size is positive
-(`NeZero n`), as for `empiricalRisk`, and the loss may take any real values.
+The decomposition and ghost-sample difference assume integrability of the loss under the product
+of the hypothesis law and the data law, and of each training-coordinate loss under the joint law.
+These are sufficient hypotheses for the identities, not requirements of the definition. If the risk
+difference itself is not integrable under the joint law, its Bochner integral is zero. The sample
+size is positive, and the loss may take any real values.
 
 ## References
 
