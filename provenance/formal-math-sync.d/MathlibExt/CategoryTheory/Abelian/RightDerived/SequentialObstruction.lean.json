@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/SequentialObstruction.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "6210189f832ebae500fe6214b7baedac97463c956b416520c1a5249502a6d64c",
+      "rationale": "For two successive short-exact inverse systems, vanishing of the first derived limit of the first kernel earns the intermediate derived isomorphism. Native snake exactness identifies the original limit cokernel with the kernel of the resulting derived map."
+    }
+  ]
+}

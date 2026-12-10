@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/LinearAlgebra/Sequential/FinsuppShift.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "af8bcf505d927222d796d3f305df02e27b74056de11b5164edcd12380104d890",
+      "rationale": "Prove the finite-support nonlifting obstruction for the prepend-zero tower, retain explicit lifts of every finite prefix, and commute these constructions with arbitrary coefficient maps."
+    }
+  ]
+}

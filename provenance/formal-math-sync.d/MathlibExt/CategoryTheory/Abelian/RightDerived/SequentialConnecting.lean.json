@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/SequentialConnecting.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "e9eeefe5bad4d783b37ae412ffbc9c20979b28bae728990b37474ae7314c8f42",
+      "rationale": "Apply the native snake lemma to the original product differences of a short-exact inverse system. Chosen limits and actual first-derived cokernels supply the kernel and cokernel rows, with lift, naturality, image and kernel equations."
+    }
+  ]
+}

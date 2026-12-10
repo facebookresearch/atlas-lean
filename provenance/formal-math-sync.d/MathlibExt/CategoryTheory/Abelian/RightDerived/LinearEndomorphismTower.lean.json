@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/LinearEndomorphismTower.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "5c3f13252124ff71509bb6c5188defdfcd0d473c0a2eb26d21a705ad979bf934",
+      "rationale": "Compare the native categorical product with the tuple module through its projections. Negate the reverse difference and use triangular elimination to identify the actual first derived limit, preserving extraction and quotient equations."
+    }
+  ]
+}

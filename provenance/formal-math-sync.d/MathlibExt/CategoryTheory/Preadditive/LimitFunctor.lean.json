@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Preadditive/LimitFunctor.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "53652f18cfc52f43412aacab82fff36331c96709d6b0a89f1484540f80f23864",
+      "rationale": "Prove additivity of the native limit functor using its actual projection equations, retaining arbitrary category and diagram universes."
+    }
+  ]
+}

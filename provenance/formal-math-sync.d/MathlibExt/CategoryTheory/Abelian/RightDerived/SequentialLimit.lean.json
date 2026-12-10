@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/SequentialLimit.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a556ddb4b8984be2446e7ff4570054536b16503488519365ab9d00162dd01c70",
+      "rationale": "Compute the actual first right-derived limit from a chosen injective resolution and identify it naturally with the original product-difference cokernel. Split resolution transitions supply the required epimorphism."
+    }
+  ]
+}
