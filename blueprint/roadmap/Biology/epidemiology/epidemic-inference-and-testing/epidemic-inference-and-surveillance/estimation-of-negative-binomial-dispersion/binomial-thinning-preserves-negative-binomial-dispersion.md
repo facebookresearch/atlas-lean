@@ -12,10 +12,9 @@ $$\mathbb{P}(Y' = 0) = \frac{(1 - p_z)\, \pi_0}{1 - p_z \pi_0}, \qquad \mathbb{P
 
 a zero-deflated negative binomial law, which for $m > 0$ and $p_z > 0$ is not of the form $\mathrm{NB}(m', k)$ with the original $k$. (For $m = 0$, $\pi_0 = 1$ and $Y' \equiv 0$, which is $\mathrm{NB}(0, k)$.)
 
-## Depends on
+## Informally uses
 
 - [Negative-binomial probability generating function](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-pgf.md)
-- [Negative-binomial offspring distribution](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-offspring.md)
 
 ## Expansion
 
