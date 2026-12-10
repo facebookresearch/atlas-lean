@@ -14,6 +14,7 @@ The lognormal cone at $p$ for $B$ is $N_B(p)=\{\sum_{j=1}^k s_j n_j:s_j\ge0\}$. 
 
 - [Multiple points of a pole hypersurface](multiple-points-of-a-pole-hypersurface.md)
 - [Minimal points of a Laurent expansion](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/minimal-point-of-a-laurent-expansion.md)
+- [Stratified critical point of logarithmic height](../../diagonals-amoebas-and-minimal-points/effective-critical-and-minimal-points/stratified-critical-point-of-logarithmic-height.md)
 
 ## Sources
 
