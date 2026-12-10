@@ -19,3 +19,9 @@ Root heights describe the eigenvalues of the principal Cartan element on the adj
 
 - [The type A vector representation on the principal sl₂](principal-vector-type-a.md)
 - [Degrees of the irreducible finite Coxeter groups](../../../../Combinatorics/symmetric-functions-q-analogues/q-fuss-catalan-numbers-of-coxeter-groups/degrees.md)
+
+## Invariant forms
+
+- [Symmetry types of irreducible complex Lie modules](symmetry-types.md)
+- [Symmetry of the invariant form on an irreducible sl₂-module](rank-one-parity.md)
+- [The parity test for a self-dual highest-weight module](self-dual-parity.md)
