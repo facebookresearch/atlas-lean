@@ -9,4 +9,4 @@ where $\operatorname{null} T = \{v \in V : Tv = 0\}$ is the null space of $T$, a
 
 ## Sources
 
-- S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 3.21, p. 62, for vector spaces over $\mathbb R$ or $\mathbb C$ (version read: the open-access PDF dated 4 November 2026); the extension to any division ring is derived here.
+- S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 3.21, p. 62, for vector spaces over $\mathbb R$ or $\mathbb C$ (version read: the open-access PDF dated 4 November 2026; open-access copy: <https://linear.axler.net/LADR4e.pdf>); the extension to any division ring is derived here.

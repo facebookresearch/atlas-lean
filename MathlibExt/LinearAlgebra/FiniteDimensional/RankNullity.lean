@@ -34,9 +34,10 @@ $\operatorname{range} T = \{Tv : v \in V\}$ is finite-dimensional, and
 $\dim V = \dim \operatorname{null} T + \dim \operatorname{range} T$, where
 $\operatorname{null} T = \{v \in V : Tv = 0\}$ is the null space of $T$, a subspace of $V$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 3.21, p. 62, proves this
-for vector spaces over $\mathbb R$ or $\mathbb C$ (chapter assumptions, p. 51). The extension to
-any division ring $K$ is derived here. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 3.21, p. 62
+(https://linear.axler.net/LADR4e.pdf), proves this for vector spaces over $\mathbb R$ or
+$\mathbb C$ (chapter assumptions, p. 51). The extension to any division ring $K$ is derived
+here. -/
 theorem finiteDimensional_range_and_finrank_eq_finrank_ker_add_finrank_range
     {K V W : Type*} [DivisionRing K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
     [FiniteDimensional K V] (T : V →ₗ[K] W) :
