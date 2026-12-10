@@ -97,7 +97,8 @@ theorem exists_trajectoryLaw : ∃ μ : Measure (Trajectory k),
 
 /-- **Infinite bandit observation law.** For a stochastic bandit with $k$ arms and a policy
 that selects an arm from a probability kernel on the observed past, this is the probability
-law of the infinite sequence of selected arms and rewards.
+law of the infinite sequence of selected arms and rewards. Its finite marginals characterize
+this law: for every natural number $n$, the first $n$ observations have the canonical $n$-round law.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), Theorem 3.3 and
 Exercise 15.7. -/

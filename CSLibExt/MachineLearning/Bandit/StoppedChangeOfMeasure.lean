@@ -342,17 +342,22 @@ private lemma truncated_bound (hτ : IsStoppingTime (observationFiltration k) τ
     (switched_cost_le ν ν' π hτ n)
   simpa only [Measure.real_def, switched_decided ν ν' π hτ hE, he] using h
 
-/-- **Information bound for a bounded stopped bandit experiment.** Fix a common randomized sampling
-policy in two stochastic environments with $k>0$ arms. Suppose the stopping time $\tau$ for the
-arm–reward observation filtration is at most a deterministic natural number $n$ on every path.
-For an event $E$ observable at $\tau$, the binary relative entropy between its two probabilities
-is at most the sum over arms of the expected stopped pull count in the first environment times
-the relative entropy of that arm's two reward laws. All divergences are in nats, allowing
-$+\infty$, with $0\cdot\infty=0$.
+/-- **Information bound for a bounded stopped bandit experiment.** Fix a randomized sampling
+policy and two stochastic bandits $\nu=(\nu_a)$ and $\nu'=(\nu'_a)$ on the same $k>0$ arms,
+and let $\mathbb P_\nu$ and $\mathbb P_{\nu'}$ be the laws of the infinite arm–reward sequence
+under that policy. Let $\tau$ be a stopping time for the arm–reward observation filtration with
+$\tau\le n$ on every path, for a natural number $n$, and let $N_a(\tau)$ be the number of pulls
+of arm $a$ in the first $\tau$ rounds. Then every event $E$ observable at $\tau$ satisfies
+$d(\mathbb P_\nu(E),\mathbb P_{\nu'}(E))\le\sum_a\mathbb E_\nu[N_a(\tau)]\,D(\nu_a\Vert\nu'_a)$.
+Here $d(x,y)$ is the relative entropy of the Bernoulli law of mean $x$ to that of mean $y$, and
+$D$ is relative entropy; both are in nats, may be $+\infty$, and $0\cdot\infty=0$.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
 Multi-Armed Bandit Models*, JMLR 17 (2016), Lemma 1 (assumes mutually absolutely continuous
-arm laws and permits almost surely finite stopping times). -/
+arm laws and permits almost surely finite stopping times).
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), Exercise 15.7 states the
+measurable-output form in a finite-horizon experiment. -/
 theorem binaryRelativeEntropy_le_stoppedPullCount_of_bounded
     (hτ : IsStoppingTime (observationFiltration k) τ) {n : ℕ} (hcap : ∀ ω, τ ω ≤ n)
     {E : Set (Trajectory k)} (hE : MeasurableSet[hτ.measurableSpace] E) :
@@ -390,12 +395,16 @@ private lemma binary_limit {p q : unitInterval} {p' q' : ℕ → unitInterval} {
   simpa only [MathlibExt.InformationTheory.binaryRelativeEntropy, av, g, Function.comp_apply,
     integral_bernoulliMeasure, smul_eq_mul] using b
 
-/-- **Change of measure at a bandit stopping time.** Consider two stochastic environments on the
-same $k>0$ arms, with a common possibly randomized sampling policy. Let $\tau$ be a stopping time
-for the observed arm–reward pairs, finite almost surely under both trajectory laws. For every
-event $E$ observable at $\tau$, the binary relative entropy between its probabilities is bounded
-by the sum over arms of the expected number of pulls up to $\tau$ under the first law times the
-relative entropy of that arm's reward laws. Divergences may be infinite, with $0\cdot\infty=0$.
+/-- **Change of measure at a bandit stopping time.** Fix a randomized sampling
+policy and two stochastic bandits $\nu=(\nu_a)$ and $\nu'=(\nu'_a)$ on the same $k>0$ arms,
+and let $\mathbb P_\nu$ and $\mathbb P_{\nu'}$ be the laws of the infinite arm–reward sequence
+under that policy. Let $\tau$ be a stopping time for the arm–reward observation filtration,
+finite almost surely under both $\mathbb P_\nu$ and $\mathbb P_{\nu'}$, and let $N_a(\tau)$ be the
+number of pulls of arm $a$ in the first $\tau$ rounds. Then every event $E$ observable at $\tau$
+satisfies
+$d(\mathbb P_\nu(E),\mathbb P_{\nu'}(E))\le\sum_a\mathbb E_\nu[N_a(\tau)]\,D(\nu_a\Vert\nu'_a)$.
+Here $d(x,y)$ is the relative entropy of the Bernoulli law of mean $x$ to that of mean $y$, and
+$D$ is relative entropy; both are in nats, may be $+\infty$, and $0\cdot\infty=0$.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
 Multi-Armed Bandit Models*, JMLR 17 (2016), Lemma 1. The paper also assumes mutual absolute
