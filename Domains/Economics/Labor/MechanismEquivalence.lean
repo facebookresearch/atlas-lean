@@ -23,7 +23,7 @@ probability `P_n(λ)`, and a buyer is in a meeting with exactly `n` buyers with 
 `Q_n(λ)`. A selling mechanism gives, in a meeting with `n` buyers, an expected payoff `π_n` to the
 seller and `u_n` to each buyer, splitting at most the surplus `1`; a full-trade mechanism splits
 all of it. Every full-trade mechanism earns the seller `1 - P_0(λ) - λ U`, where `U` is the
-expected payoff it gives each buyer, so two full-trade mechanisms that give buyers the same
+expected payoff it gives each buyer, and two full-trade mechanisms that give buyers the same
 payoff give the seller the same payoff.
 
 ## Main definitions
@@ -64,12 +64,11 @@ open Set Finset
 namespace MathlibExt.Economics.MechanismEquivalence
 
 /-- **Meeting technology.** In a market with buyer–seller ratio $\lambda > 0$, a seller meets
-exactly $n$ buyers with probability $P_n(\lambda)$ ($n = 0, 1, 2, \dots$), so that the
-$P_n(\lambda)$ are nonnegative and sum to $1$, and a buyer is in a meeting with exactly $n$ buyers
-(himself included) with probability $Q_n(\lambda)$ ($n \ge 1$), where
-$Q_0(\lambda) = 1 - \sum_{n \ge 1} Q_n(\lambda)$ is the probability that he meets no seller, so
-that the $Q_n(\lambda)$ are nonnegative and sum to $1$. A meeting technology satisfies, for every
-$\lambda > 0$:
+exactly $n$ buyers with probability $P_n(\lambda)$ ($n = 0, 1, 2, \dots$), and a buyer is in a
+meeting with exactly $n$ buyers (himself included) with probability $Q_n(\lambda)$ ($n \ge 1$),
+where $Q_0(\lambda) = 1 - \sum_{n \ge 1} Q_n(\lambda)$ is the probability that he meets no
+seller. The $P_n(\lambda)$ are nonnegative and sum to $1$, and the $Q_n(\lambda)$ are
+nonnegative and sum to $1$. A meeting technology satisfies, for every $\lambda > 0$:
 - the consistency condition $n P_n(\lambda) = \lambda Q_n(\lambda)$ for $n \ge 1$;
 - $0 < P_0(\lambda) < 1$;
 - each $P_n$ is twice differentiable on $(0, \infty)$;
@@ -77,11 +76,12 @@ $\lambda > 0$:
   $\sum_{n = 0}^{N} P_n'(\lambda) \le 0$ for every $N$;
 - $P_0$ is strictly convex on $(0, \infty)$.
 
-Source: J. Eeckhout and P. Kircher, "Sorting versus screening: Search frictions and competing
-mechanisms", *Journal of Economic Theory* 145(4) (2010), 1354–1385, read as posted by CREI:
-Section 2.1, the meetings, the consistency condition (1), the first-order stochastic dominance
-conditions (2) and the convexity condition (3). The source also assumes a first-order stochastic
-dominance condition on the $Q_n$, and states the convexity of $P_0$ on $[0, \infty)$. -/
+Source: introduced here, for the meeting technologies of J. Eeckhout and P. Kircher, "Sorting
+versus screening: Search frictions and competing mechanisms", *Journal of Economic Theory* 145(4)
+(2010), 1354–1385, read as posted by CREI: Section 2.1, the meetings, the consistency
+condition (1), the first-order stochastic dominance conditions (2) and the convexity
+condition (3), which is stated there with also a first-order stochastic dominance condition on
+the $Q_n$ and with $P_0$ strictly convex on $[0, \infty)$. -/
 structure MeetingTechnology where
   /-- `P n ℓ`: the probability that a seller meets exactly `n` buyers at ratio `ℓ`. -/
   P : ℕ → ℝ → ℝ
@@ -188,13 +188,13 @@ $\Pi(m, \lambda) = \sum_{n \ge 1} P_n(\lambda)\, \pi^m_n$ and
 $U(m, \lambda) = \sum_{n \ge 1} Q_n(\lambda)\, u^m_n$, where the series defining
 $U(m, \lambda)$ converges absolutely.
 
-Source's version: the source states the equality of the seller's payoffs for a ratio $\lambda$
-that gives the buyers their market utility, and proves the identity for $\Pi(m, \lambda)$ along
-the way.
+Source's version: the proof of Proposition 1 derives the identity for $\Pi(m, \lambda)$, and
+the equality of the seller's payoffs follows from it.
 
-Source: J. Eeckhout and P. Kircher, "Sorting versus screening: Search frictions and competing
-mechanisms", *Journal of Economic Theory* 145(4) (2010), 1354–1385, read as posted by CREI:
-Section 2.2, Proposition 1 and its proof. -/
+Source: derived here, for Proposition 1 of J. Eeckhout and P. Kircher, "Sorting versus
+screening: Search frictions and competing mechanisms", *Journal of Economic Theory* 145(4) (2010),
+1354–1385, read as posted by CREI: Section 2.2, and its proof, which is stated there for a ratio
+$\lambda$ feasible for a given market utility. -/
 theorem sellerPayoff_eq_of_isFullTrade {ℓ : ℝ} (hℓ : 0 < ℓ) :
     (∀ m : Mechanism, m.IsFullTrade →
       Summable (fun n : ℕ => M.Q (n + 1) ℓ * m.buyer (n + 1)) →
