@@ -15293,6 +15293,7 @@
   "Domains/Biology/ComputationalBiology/ValidPlaneTreeGreedy": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "RNA and protein structure combinatorics"},
   "Domains/Biology/ComputationalBiology/ValidPlaneTrees": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "RNA and protein structure combinatorics"},
   "Domains/Biology/ComputationalBiology/VariableOrderBOSS": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "De Bruijn graph genome assembly"},
+  "Domains/Biology/ComputationalBiology/WeightedGenomes": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Weighted double-cut-and-join distance"},
   "Domains/Biology/ComputationalBiology/WeightedInversionRewriting": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Weighted double-cut-and-join distance"},
   "Domains/Biology/ComputationalBiology/WholeGenomeDuplicationRandomLoss": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Duplication–random loss model of genome rearrangement", "folder": "duplication-random-loss-model-of-genome-rearrangement"},
   "Domains/Biology/Demography/FiniteLifeTable": {"to": "Economics/actuarial-mathematics", "title": "Life contingencies"},
