@@ -1,6 +1,6 @@
 # Planar point-group matrices
 
-A half-turn, a quarter-turn, a sixfold rotation and a reflection give concrete examples of planar point-group elements. Their orders, traces and determinants can be read in suitable bases.
+Compare the matrices for a half-turn, a quarter-turn, a hexagonal lattice rotation and a mirror reflection. The articles give their orders, traces and determinants.
 
 - [The planar half-turn matrix](c2.md)
 - [The planar half-turn is orthogonal](c2-orthogonal.md)

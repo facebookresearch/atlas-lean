@@ -1,6 +1,6 @@
 # Wallpaper groups and space groups
 
-Counting wallpaper groups or space groups requires specifying what it means for two groups to be equivalent. A screw motion illustrates the extra possibilities in three dimensions.
+The articles compare the conventions for counting wallpaper groups and space groups, including equivalence by orientation-preserving maps. Screw groups provide a spatial example.
 
 - [Euclidean space $\mathbb{R}^d$](e.md)
 - [Euclidean space for wallpaper groups](e-3.md)

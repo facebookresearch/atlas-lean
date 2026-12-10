@@ -1,6 +1,6 @@
 # Volumes of simplices and Cayley–Menger determinants
 
-The volume of a simplex as a determinant of its edge vectors, its expression through the squared edge lengths alone (the Cayley–Menger determinant), and the circumradius of a simplex in terms of its edge lengths.
+The articles give determinant formulas for simplex volume in terms of edge vectors and squared edge lengths. They also treat the circumradius in terms of edge lengths.
 
 - [Volume of a simplex as a determinant](simplex-volume-determinant.md)
 - [Cayley–Menger formula for the volume of a simplex](cayley-menger-volume-formula.md)

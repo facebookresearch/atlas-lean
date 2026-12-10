@@ -1,6 +1,6 @@
 # Existence and congruence from angle data
 
-A Gram matrix describes when prescribed angle data can be realised by a spherical triangle. On the unit sphere the angles determine a nondegenerate spherical triangle up to congruence, not just up to similarity as in the plane.
+Which angle data specify a spherical triangle, and when are two such triangles congruent? The articles treat Gram matrices, existence and congruence on the unit sphere.
 
 - [Exists inner eq of gram pos](exists-inner-eq-of-gram-pos.md)
 - [Triangles with prescribed angles](exists-of-angles.md)

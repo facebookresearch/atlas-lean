@@ -1,6 +1,6 @@
 # Affine rigidity
 
-An isomorphism between crystallographic groups preserves their translation subgroups. Bieberbach’s rigidity theorem realises the isomorphism by conjugation with an affine transformation.
+Bieberbach’s rigidity theorem is the focus here. The articles follow translations under isomorphisms of crystallographic groups and study conjugation by affine maps.
 
 - [Linear Isometry Equiv map eq refl](linear-isometry-equiv-map-eq-refl.md)
 - [Isomorphic crystallographic groups are affinely conjugate](exists-affine-equiv-apply-eq.md)

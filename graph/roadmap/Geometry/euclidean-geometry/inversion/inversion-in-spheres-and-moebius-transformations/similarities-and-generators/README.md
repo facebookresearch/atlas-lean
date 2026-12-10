@@ -1,6 +1,6 @@
 # Similarities among the Möbius transformations
 
-Translations, orthogonal maps and dilations relate inversion in an arbitrary sphere to inversion in the unit sphere. Compositions of inversions also give familiar similarities.
+These articles examine translations, orthogonal maps and dilations alongside sphere inversions. They compare inversion in an arbitrary sphere with inversion in the unit sphere.
 
 - [Dilation as two inversions](dilation-as-two-inversions.md)
 - [Add SMul Homeomorph](add-smul-homeomorph.md)

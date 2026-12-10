@@ -1,6 +1,6 @@
 # The action on generalised spheres
 
-A Möbius transformation can send a sphere to a hyperplane as well as to another sphere. Tracking their equations under the generating transformations describes the action on all generalised spheres.
+Follow generalised spheres under inversion, orthogonal maps, translations and dilations. The articles consider the action on their equations and the question of carrying one generalised sphere to another.
 
 - [Unit Inversion coefficient Sphere image](unit-inversion-coefficient-sphere-image.md)
 - [Unit Inversion preserves coefficient Sphere](unit-inversion-preserves-coefficient-sph.md)

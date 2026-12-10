@@ -1,6 +1,6 @@
 # The Descartes form
 
-The signed curvatures of four mutually tangent circles give a zero of the Descartes quadratic form. Its polar form describes the reflections that replace one curvature while keeping the other three fixed.
+The articles define the Descartes quadratic form on curvature quadruples and its polar form. They also examine how signed curvatures from tangent circles enter the Descartes relation.
 
 - [Descartes quadratic form](descartes-form.md)
 - [Descartes relation as a vanishing quadratic form](descartes-form-eq-zero-iff.md)

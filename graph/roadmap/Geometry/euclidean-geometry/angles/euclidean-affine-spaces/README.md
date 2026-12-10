@@ -1,6 +1,6 @@
 # Angles in Euclidean vector and affine spaces
 
-Angles in real inner product spaces distinguish two operations: measuring a rotation modulo a full turn, and choosing a real number to represent that class.
+Compare unoriented angles of vectors and rays with oriented angles in the plane. The article on a principal real representative explains a separate convention for expressing a turn.
 
 - [Unoriented angles](unoriented-angles/README.md)
 - [The principal real representative of an angle](principal-real-angle.md)

@@ -1,20 +1,6 @@
-# Apollonian circle packings
+# Tangent circles and counting in Apollonian packings
 
-An Apollonian circle packing starts from four mutually tangent circles and keeps adding, for every three mutually
-tangent circles already present, the other circle tangent to all three (by the theorem of Apollonius there are exactly
-two such generalised circles, one of which may be a line). Here a packing is generated from a Descartes configuration
-by swaps, and circles have positive radius: lines are not included. By Descartes' circle theorem the signed
-curvatures (negative for an enclosing circle) transform under the
-[Apollonian group](../apollonian-group/README.md), and the products signed curvature × center obey the same relation
-(the complex Descartes theorem). Geometrically the Apollonian group is a geometrically finite Kleinian group of infinite
-covolume whose limit set is the residual set of the packing (Oh, Section 2); the mixing of its frame flow on
-hyperbolic 3-space gives, for a bounded packing $P$, the asymptotic count $N_P(T) \sim c \cdot T^{\alpha}$ of circles of
-curvature at most $T$,
-with $\alpha \approx 1.30568$ the Hausdorff dimension of the residual set (Kontorovich and Oh).
-
-Tangency of two circles here means that they meet in exactly one point. The Descartes theorems on these pages are
-stated with centre distances, for circles whose centres are at distance the sum (external tangency) or the
-difference (internal tangency) of their radii.
+The articles follow Descartes configurations from tangent circles and signed curvatures to the action of the [Apollonian group](../apollonian-group/README.md), residual sets and circle counts. They use circles of positive radius rather than lines, distinguish the sign convention for enclosing circles, and treat centre distances for internal and external tangency. For background on the residual set and circle counting, see Oh, Section 2, and Kontorovich and Oh.
 
 - [Circle in the plane](plane-circle.md)
 - [Curvature of a plane circle](curvature.md)

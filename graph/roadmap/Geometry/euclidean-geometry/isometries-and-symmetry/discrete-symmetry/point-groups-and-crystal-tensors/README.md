@@ -1,5 +1,7 @@
 # Crystallographic restriction, point groups and elastic constants
 
+Start with lattice symmetries and planar and spatial rotation orders. The later articles examine concrete point-group matrices and the symmetries of elastic stiffness tensors.
+
 ## A. Lattice endomorphisms, lattice symmetries, and trace integrality
 
 - [Lattice symmetries and integer trace](lattice-symmetries/README.md)
@@ -10,7 +12,7 @@
 
 ## C. The three-dimensional restriction by planar reduction
 
-In three dimensions, the [restriction on rotation orders](rotation-orders/crystallographic-restriction-three.md) follows by considering the rotation in the plane perpendicular to its axis.
+For rotations in space, see the [spatial crystallographic restriction](rotation-orders/crystallographic-restriction-three.md).
 
 ## D. Point groups: concrete matrices
 

@@ -1,6 +1,6 @@
 # Lattice symmetries and integer trace
 
-Relative to a lattice basis, a linear map that preserves the lattice has integer matrix entries and hence integer trace. For a lattice symmetry, the inverse preserves the lattice as well.
+The articles define a lattice from a basis, distinguish endomorphisms from symmetries, and study their traces in planar and spatial examples.
 
 - [Lattice spanned by a basis matrix](basis-lattice.md)
 - [Lattice endomorphism](is-lattice-endomorphism.md)

@@ -1,6 +1,6 @@
 # The crystallographic restriction
 
-The trace of a planar rotation relates its angle to the integrality imposed by a lattice. Restricting orders of rotations in space also uses the directions perpendicular to a rotation axis.
+The articles examine lattice rotation orders and the traces of rotation matrices. The planar restriction comes before the reduction used for rotations in space.
 
 - [Trace of a planar rotation](exists-angle-of-trace-two.md)
 - [Crystallographic restriction in the plane](crystallographic-restriction-two.md)

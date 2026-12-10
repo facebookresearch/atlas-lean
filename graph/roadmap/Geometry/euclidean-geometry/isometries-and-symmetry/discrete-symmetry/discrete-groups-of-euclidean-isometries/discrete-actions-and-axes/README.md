@@ -1,6 +1,6 @@
 # Discreteness, fixed points and translation axes
 
-Discreteness can be studied by counting the isometries that move a point only a bounded distance. Fixed points and invariant lines describe two ways an individual isometry can act.
+These articles treat bounded displacement and proper discontinuity for groups of Euclidean isometries. They also examine fixed points, invariant lines and cyclic actions.
 
 - [Is Compact set Of dist le](is-compact-set-of-dist-le.md)
 - [Discrete Topology iff finite dist le](discrete-topology-iff-finite-dist-le.md)

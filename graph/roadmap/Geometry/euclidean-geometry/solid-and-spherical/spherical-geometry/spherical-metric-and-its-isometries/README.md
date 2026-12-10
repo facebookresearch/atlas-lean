@@ -1,5 +1,7 @@
 # Spherical metric and its isometries
 
+The articles examine angular and chordal distance on the sphere, its metric topology and the extension of angle-preserving maps. They also describe the group of spherical isometries.
+
 - [Sphere Angle Metric Space](sphere-angle-metric-space.md)
 - [Norm sub le angle](norm-sub-le-angle.md)
 - [Angle le mul norm sub](angle-le-mul-norm-sub.md)

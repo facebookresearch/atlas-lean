@@ -1,7 +1,7 @@
 # Sides, angles and similarity
 
-Side lengths and angles determine when triangles are congruent or similar. The intercept, angle bisector and hinge theorems relate these data to ratios and inequalities.
+The topics cover side and angle data in triangle congruence and similarity. The articles treat intercepts, internal angle bisectors and the hinge comparison.
 
 - [Intercept theorem](intercept-theorem.md)
 - [Angle bisectors of a triangle](angle-bisector-theorem/README.md)
-- [Hinge theorem](hinge-theorem/README.md)
+- [Comparison of triangles by their included angles](hinge-theorem/README.md)

@@ -1,6 +1,6 @@
-# Euclidean congruence of quadratic equations
+# Quadratic equations under Euclidean motions
 
-Two quadratic equations are congruent when a Euclidean change of coordinates takes one to a nonzero multiple of the other. The quadratic and linear parts describe the role of centres and of directions in the kernel of the quadratic part.
+These articles compare quadratic equations under Euclidean changes of coordinates and nonzero rescaling of the equation. They treat centres and the part of a linear term along the kernel of its quadratic part.
 
 - [Quadratic Polynomial](quadratic-polynomial.md)
 - [Is Centre](is-centre.md)

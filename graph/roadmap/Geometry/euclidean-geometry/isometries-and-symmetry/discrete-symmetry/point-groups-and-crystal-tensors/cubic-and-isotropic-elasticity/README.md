@@ -1,6 +1,6 @@
 # Cubic and isotropic elastic constants
 
-Cubic symmetry leaves three independent elastic constants. Isotropy imposes one further relation, leaving two independent constants.
+The articles compare the independent elastic constants for cubic and isotropic stiffness tensors. They treat the corresponding matrix forms, symmetry conditions and Lamé constants.
 
 - [Cubic Voigt stiffness matrix](cubic-voigt.md)
 - [A Voigt matrix with cubic invariances is cubic](eq-cubic-voigt-of-voigt-invariance.md)

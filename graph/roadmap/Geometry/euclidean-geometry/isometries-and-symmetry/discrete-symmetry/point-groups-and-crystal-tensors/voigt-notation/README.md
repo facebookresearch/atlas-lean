@@ -1,6 +1,6 @@
 # Voigt notation for elasticity
 
-Voigt notation replaces a symmetric pair of coordinate indices by a single index. It represents elastic stiffness by a matrix and allows rotations of the coordinate axes to be written in matrix form.
+Begin with Voigt indices for symmetric pairs and coordinates for stiffness matrices. Then follow the action of coordinate permutations and rotations on these matrices.
 
 - [Voigt index of a symmetric index pair](voigt-index.md)
 - [First axis of a Voigt index](voigt-fst.md)

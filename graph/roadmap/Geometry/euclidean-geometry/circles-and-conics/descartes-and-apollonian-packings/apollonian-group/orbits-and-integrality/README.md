@@ -1,6 +1,6 @@
 # Orbits and integral packings
 
-Successive Apollonian reflections produce the orbit of a curvature quadruple. Because the reflections preserve integrality, an integral starting quadruple gives integral curvatures throughout the packing.
+Follow a curvature quadruple under Apollonian reflections. The articles treat its orbit, the Descartes form on that orbit and the arithmetic of integral packings.
 
 - [Apollonian orbit of a quadruple](apollonian-orbit.md)
 - [A quadruple belongs to its Apollonian orbit](self-mem-apollonian-orbit.md)

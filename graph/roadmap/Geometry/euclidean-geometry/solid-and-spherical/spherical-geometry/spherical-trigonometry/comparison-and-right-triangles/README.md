@@ -1,6 +1,6 @@
 # Comparison and right spherical triangles
 
-In a spherical triangle, the order of the side lengths agrees with the order of the opposite angles. When one angle is a right angle, the trigonometric laws give simpler relations among the other angles and sides.
+The articles compare the order of side lengths and opposite angles in a spherical triangle and examine the trigonometric formulas for right spherical triangles.
 
 - [The longer side faces the larger angle](a-le-b-iff-alpha-le-beta.md)
 - [Sides le iff angles le](sides-le-iff-angles-le.md)

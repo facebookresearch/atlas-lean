@@ -1,4 +1,6 @@
-# Morley's trisector theorem
+# Angle trisectors in Morley’s triangle construction
+
+Begin with points in a closed triangle and intersections of adjacent angle trisectors, then read Morley’s theorem for that configuration.
 
 - [Euclidean plane for Morley's theorem](plane.md)
 - [Point in a closed triangle](lies-in-triangle.md)

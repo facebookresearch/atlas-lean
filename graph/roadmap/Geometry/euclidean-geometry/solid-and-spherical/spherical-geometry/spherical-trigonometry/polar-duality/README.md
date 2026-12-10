@@ -1,6 +1,6 @@
 # Polar triangles and dual trigonometry
 
-Normals to the planes of a spherical triangle’s sides define its polar triangle. Polarity exchanges side lengths with supplements of angles and gives dual forms of the trigonometric laws.
+The articles construct the polar triangle from side normals, compare its sides and angles with those of the original triangle, and give the dual cosine laws.
 
 - [Polar](polar.md)
 - [Polar sides](polar-sides.md)

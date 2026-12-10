@@ -1,6 +1,6 @@
 # Foci, directrices and circumscribed hexagons
 
-Metric properties of conics: the focus–directrix description and the reflection property of the ellipse, Dandelin's spheres, and Brianchon's theorem for hexagons circumscribed about a circle, the dual of [Pascal's theorem](../pascal-s-and-pappus-s-hexagon-theorems/pascal-theorem.md).
+The articles treat the foci, directrices and reflection properties of ellipses, Dandelin spheres and Brianchon’s theorem for a hexagon circumscribed about a circle. See also [Pascal's theorem](../pascal-s-and-pappus-s-hexagon-theorems/pascal-theorem.md).
 
 - [Ellipse Semi Major](ellipse-semi-major.md)
 - [Ellipse Directrix](ellipse-directrix.md)

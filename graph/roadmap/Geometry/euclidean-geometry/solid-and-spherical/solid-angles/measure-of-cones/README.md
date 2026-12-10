@@ -1,6 +1,6 @@
 # Gaussian and volume formulas for cones
 
-The solid angle of a cone measures the fraction of directions it occupies. Gaussian mass and volume ratios provide two ways of computing that fraction.
+The articles give Gaussian and volume formulas for the normalised solid angle of a cone. They treat products of cones and changes of coordinates by isometries.
 
 - [Is Cone At Origin](is-cone-at-origin.md)
 - [Gaussian Mass](gaussian-mass.md)

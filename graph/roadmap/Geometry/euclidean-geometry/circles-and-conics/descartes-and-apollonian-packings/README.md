@@ -1,8 +1,8 @@
 # Descartes configurations and circle packings
 
-Four mutually tangent circles satisfy a quadratic relation between their signed curvatures. Replacing one circle by the other solution gives an Apollonian packing and a group action on curvature quadruples.
+Start with Descartes’ signed curvatures for tangent circles. The later articles treat circle swaps, Apollonian packings, the action on curvature quadruples and lens sequences.
 
 - [Descartes' circle theorem](descartes-circle-theorem.md)
-- [Apollonian circle packings](apollonian-circle-packings/README.md)
+- [Tangent circles and counting in Apollonian packings](apollonian-circle-packings/README.md)
 - [Apollonian group](apollonian-group/README.md)
 - [Lens curvature recurrence](is-lens-curvature-recurrence.md)

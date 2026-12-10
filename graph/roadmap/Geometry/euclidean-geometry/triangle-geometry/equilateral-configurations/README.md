@@ -1,9 +1,9 @@
 # Equilateral triangles and constructions
 
-An equilateral triangle has special distance and altitude relations. Conversely, the constructions of Napoleon and Morley produce equilateral triangles from a triangle that need not be equilateral.
+The articles on Viviani, Pompeiu and Van Schooten begin with a given equilateral triangle. Those on Napoleon and Morley begin with a construction on a general triangle.
 
-- [Viviani's theorem](viviani-s-theorem/README.md)
-- [Pompeiu's theorem](pompeiu-s-theorem/README.md)
-- [Van Schooten's theorem](van-schooten-s-theorem/README.md)
-- [Napoleon's theorem](napoleon-s-theorem/README.md)
-- [Morley's trisector theorem](morley-s-trisector-theorem/README.md)
+- [Viviani’s distances to the sides of an equilateral triangle](viviani-s-theorem/README.md)
+- [Pompeiu’s distance inequalities for an equilateral triangle](pompeiu-s-theorem/README.md)
+- [Van Schooten’s circumcircle configuration](van-schooten-s-theorem/README.md)
+- [Centroids in Napoleon’s triangle construction](napoleon-s-theorem/README.md)
+- [Angle trisectors in Morley’s triangle construction](morley-s-trisector-theorem/README.md)

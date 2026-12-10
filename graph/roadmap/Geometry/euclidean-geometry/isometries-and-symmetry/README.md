@@ -10,5 +10,5 @@ Distance-preserving maps of Euclidean space, their classification, and discrete 
 - [Isometries of three-dimensional space](rigid-motions-of-space/README.md)
 - [Orthogonal 3 × 3 matrices preserve the squared radius](rotation-preserves-radius-sq.md)
 - [Differentiating rotations](differentiating-rotations/README.md)
-- [Euclidean congruence of quadratic equations](euclidean-congruence-of-quadratic-equations/README.md)
+- [Quadratic equations under Euclidean motions](euclidean-congruence-of-quadratic-equations/README.md)
 - [Discrete groups and crystallography](discrete-symmetry/README.md)

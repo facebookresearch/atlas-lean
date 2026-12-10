@@ -1,6 +1,6 @@
 # Translation lattices and finite point groups
 
-The translations in a crystallographic group form a lattice of full rank. The quotient by these translations is the finite point group.
+The articles identify the translation subgroup in examples and relate its lattice to the point group. They examine compactness, rank and index for crystallographic actions.
 
 - [Mem translation Subgroup iff](mem-translation-subgroup-iff.md)
 - [Exists is Compact of finite Index](exists-is-compact-of-finite-index.md)

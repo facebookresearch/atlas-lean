@@ -1,5 +1,7 @@
 # Discrete groups of plane isometries
 
+The articles study the translation and linear parts of plane isometries, their point groups and their translation lattices.
+
 - [The Euclidean plane for discrete isometry groups](e2.md)
 - [Isometry group of the Euclidean plane](m.md)
 - [Linear part of a plane isometry](linear-part.md)

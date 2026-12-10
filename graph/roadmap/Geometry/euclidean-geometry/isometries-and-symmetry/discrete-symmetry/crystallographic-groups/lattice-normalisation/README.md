@@ -1,6 +1,6 @@
 # Normalisation of lattices and groups
 
-A change of scale in orthogonal directions puts a lattice in a position where unit vectors span the space. Conjugating the crystallographic group relates its action before and after this normalisation.
+The articles examine scaling in orthogonal directions, the span of unit lattice vectors and the normalisation of crystallographic groups by conjugation.
 
 - [Orthogonal Scaling](orthogonal-scaling.md)
 - [Orthogonal Scaling Equiv](orthogonal-scaling-equiv.md)

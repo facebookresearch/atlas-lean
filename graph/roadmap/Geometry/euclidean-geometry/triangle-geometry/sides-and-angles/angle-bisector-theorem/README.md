@@ -1,5 +1,7 @@
 # Angle bisectors of a triangle
 
+The articles treat the internal angle bisector theorem and its converse, the bisector length formula and the Steiner–Lehmus theorem.
+
 - [Angle bisector theorem](angle-bisector-theorem.md)
 - [Converse of the angle bisector theorem](angle-bisector-converse.md)
 - [Angle bisector theorem without distinctness hypotheses](angle-bisector-theorem-general.md)

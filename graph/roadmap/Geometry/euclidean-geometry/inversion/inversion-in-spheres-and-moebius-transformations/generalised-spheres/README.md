@@ -1,6 +1,6 @@
 # Generalised spheres and their equations
 
-Spheres and hyperplanes can be treated together in Euclidean space with a point at infinity adjoined. A quadratic equation, linear in the hyperplane case, describes both kinds of set.
+The articles compare Euclidean spheres with hyperplanes in the space obtained by adjoining a point at infinity. They present equations and coefficient descriptions for these sets.
 
 - [Is Generalized Sphere](is-generalized-sphere.md)
 - [Sphere Equation](sphere-equation.md)
