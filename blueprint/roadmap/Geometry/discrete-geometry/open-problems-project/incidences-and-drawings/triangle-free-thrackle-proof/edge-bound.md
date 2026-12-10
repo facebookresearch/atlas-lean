@@ -14,19 +14,9 @@ $$
 ## Proof depends on
 
 - [A vertex-minimal counterexample is 2-connected](vertex-minimal-counterexample.md).
-- [Generalized thrackles and parity embeddings](../generalized-thrackles-and-parity-embeddings.md): Corollary 1 supplies the parity embedding in both cases.
+- [Generalized thrackles and parity embeddings](../generalized-thrackles-and-parity-embeddings.md): when G is bipartite the proof uses a plane embedding; otherwise Corollary 1 supplies a parity embedding in the projective plane (as in the source's proof, p. 162).
 - [Final face charges in the thrackle edge bound](final-face-charge.md): the lower bound on each final face charge and total charge $2m$.
 - [Euler’s inequality for the parity embedding](projective-plane-euler-inequality.md).
-
-## Proof outline
-
-Take a vertex-minimal counterexample and use Corollary 1 to choose a parity embedding in the real projective plane. For the bipartite case, Fulek and Pach’s proof of Corollary 1 (p. 162) says that the graph is planar, “in which case it can be embedded in the projective plane so that every cycle is two-sided”. The discharging argument and Euler’s inequality (1) are applied in the projective plane.
-
-The proof treats the case $(n,m)=(12,14)$ separately. Otherwise, if $f$ is the number of faces, the final face-charge estimate gives $2m\ge (7+1/48)f$. The proof combines this with $m+1\le n+f$ from (1) to obtain
-
-$$
-m\le \frac{7+1/48}{5+1/48}(n-1)\le 1.3984(n-1).
-$$
 
 ## Sources
 

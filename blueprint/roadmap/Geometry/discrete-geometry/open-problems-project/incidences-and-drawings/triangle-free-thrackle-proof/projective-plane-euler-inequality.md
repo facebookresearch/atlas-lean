@@ -20,7 +20,7 @@ The proof of Lemma 2 invokes Euler’s formula for the embedding.
 
 ## Expansion
 
-Derive (1) from $n-m+f\ge 1$ for a connected graph embedded in the real projective plane. Record why equality holds exactly for cellular embeddings (those whose faces are open discs), including nonbipartite parity embeddings, and why a bipartite plane embedding placed in a disc of the projective plane instead gives $n-m+f=2$.
+Derived here, not stated by the cited sources: derive (1) from $n-m+f\ge 1$ for a connected graph embedded in the real projective plane. Record why equality holds exactly for cellular embeddings (those whose faces are open discs), including nonbipartite parity embeddings, and why a bipartite plane embedding placed in a disc of the projective plane instead gives $n-m+f=2$.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # The triangle-free thrackle bound: proof steps
 
-Fulek and Pach’s Lemma 2 in [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14) bounds the edges of triangle-free thrackles on more than three vertices. The proof first reduces to a $2$-connected counterexample. Corollary 1 supplies a parity embedding in the real projective plane, including when the graph is bipartite. The proof uses three charge transfers and combines the resulting estimate with Euler’s inequality (1).
+Fulek and Pach’s Lemma 2 in [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14) bounds the edges of triangle-free thrackles on more than three vertices. The proof first reduces to a $2$-connected counterexample. When the graph is bipartite the proof uses a plane embedding; otherwise Corollary 1 supplies a parity embedding in the real projective plane (as in the source's proof, p. 162). The proof uses three charge transfers and combines the resulting estimate with Euler’s inequality (1).
 
 ## Proof steps
 
