@@ -127,85 +127,89 @@ variable {V E : Type*}
 
 /-- **Vector field of a Kuramoto network.** For a coupling matrix `A`, natural frequencies `ω` and
 phases `θ` of oscillators indexed by `V`, the vector with entries
-`ω_i + ∑_j A_ij sin(θ_j - θ_i)`.
+$\omega_i + \sum_j A_{ij} \sin(\theta_j - \theta_i)$.
 
 Source: introduced here, for the Kuramoto network (1) of T. Menara, G. Baggio, D. S. Bassett and
 F. Pasqualetti, "Functional control of oscillator networks", Nature Communications 13 (2022),
-4721, which is stated there for `n` oscillators with natural frequencies `ω_i ∈ ℝ`, phases
-`θ_i ∈ S¹` and the weighted adjacency matrix `A` of an undirected graph. -/
+4721, which is stated there for $n$ oscillators with natural frequencies $\omega_i \in \mathbb{R}$,
+phases $\theta_i \in \mathbb{S}^1$ and the weighted adjacency matrix $A$ of an undirected graph. -/
 noncomputable def kuramotoNetworkField [Fintype V] (A : Matrix V V ℝ) (ω θ : V → ℝ) : V → ℝ :=
   fun i => ω i + ∑ j, A i j * Real.sin (θ j - θ i)
 
 /-- **Coupling matrix of edge weights.** For a multigraph whose edges `e` run from `tail e` to
-`head e`, with weights `δ`, the matrix whose entry `(i, j)` is the sum of `δ_e` over the edges `e`
-joining `i` and `j`, in either direction.
+`head e`, with weights `δ`, the matrix whose entry $(i, j)$ is the sum of $\delta_e$ over the
+edges $e$ joining $i$ and $j$, in either direction.
 
 Source: introduced here, for the weights of T. Menara, G. Baggio, D. S. Bassett and
 F. Pasqualetti, "Functional control of oscillator networks", Nature Communications 13 (2022),
-4721, Eq. (3), which are stated there as the vector `δ` of the weights `A_ij`, `i < j`, of the
-edges `(i, j)` of an undirected graph. -/
+4721, Eq. (3), which are stated there as the vector $\delta$ of the weights $A_{ij}$, $i < j$,
+of the edges $(i, j)$ of an undirected graph. -/
 def edgeCouplingMatrix [Fintype E] [DecidableEq V] (head tail : E → V) (δ : E → ℝ) :
     Matrix V V ℝ :=
   Matrix.of fun i j =>
     ∑ e, if (tail e = i ∧ head e = j) ∨ (head e = i ∧ tail e = j) then δ e else 0
 
 /-- **Sine matrix of phase differences.** For phase differences `x` on the edges `E`, the
-diagonal matrix `D(x) = diag(sin x_e)`.
+diagonal matrix $D(x) = \mathrm{diag}(\sin x_e)$.
 
-Source: introduced here, for the matrix `D(x)` of T. Menara, G. Baggio, D. S. Bassett and
+Source: introduced here, for the matrix $D(x)$ of T. Menara, G. Baggio, D. S. Bassett and
 F. Pasqualetti, "Functional control of oscillator networks", Nature Communications 13 (2022),
 4721, Eq. (3), which is stated there as the diagonal matrix of the sines of the phase differences
-`x_ij = θ_j - θ_i` over the edges `(i, j)`, `i < j`, of an undirected graph. -/
+$x_{ij} = \theta_j - \theta_i$ over the edges $(i, j)$, $i < j$, of an undirected graph. -/
 noncomputable def phaseSineMatrix [DecidableEq E] (x : E → ℝ) : Matrix E E ℝ :=
   Matrix.diagonal fun e => Real.sin (x e)
 
 /-- **Sign-adjusted incidence matrix.** For a matrix `B` with columns indexed by the edges `E` and
-phase differences `x`, the matrix `B̄ = B diag(sign(sin x_e))`: the column of `e` is multiplied by
-the sign of `sin x_e`, so it vanishes when `sin x_e = 0`.
+phase differences `x`, the matrix $\bar B = B \, \mathrm{diag}(\mathrm{sign}(\sin x_e))$: the
+column of $e$ is multiplied by the sign of $\sin x_e$, so it vanishes when $\sin x_e = 0$.
 
-Source: introduced here, for the matrix `B̄ = B sign(D(x))` of T. Menara, G. Baggio,
-D. S. Bassett and F. Pasqualetti, "Functional control of oscillator networks", Nature
+Source: introduced here, for the matrix $\bar B = B \, \mathrm{sign}(D(x))$ of T. Menara,
+G. Baggio, D. S. Bassett and F. Pasqualetti, "Functional control of oscillator networks", Nature
 Communications 13 (2022), 4721, Results, "Feasible functional patterns in positive networks",
-which is stated there for the oriented incidence matrix `B` of an undirected graph. -/
+which is stated there for the oriented incidence matrix $B$ of an undirected graph. -/
 noncomputable def signedIncidenceMatrix [Fintype E] [DecidableEq E] (B : Matrix V E ℝ)
     (x : E → ℝ) : Matrix V E ℝ :=
   B * Matrix.diagonal fun e => Real.sign (Real.sin (x e))
 
-/-- **Centered natural frequencies.** For natural frequencies `ω` of `n` oscillators, the vector
-`ω̃` with entries `ω_i - (1/n) ∑_j ω_j`, with `x / 0` read as `0`.
+/-- **Centered natural frequencies.** For natural frequencies `ω` of $n$ oscillators, the vector
+$\tilde\omega$ with entries $\omega_i - \frac{1}{n} \sum_j \omega_j$, with $x / 0$ read as $0$.
 
-Source: introduced here, for the vector `ω = [ω_1 - ω_mean ⋯ ω_n - ω_mean]ᵀ` of T. Menara,
-G. Baggio, D. S. Bassett and F. Pasqualetti, "Functional control of oscillator networks", Nature
-Communications 13 (2022), 4721, before Eq. (4), which is stated there for the mean
-`ω_mean = (1/n) ∑_i ω_i` of the natural frequencies of `n` oscillators. -/
+Source: introduced here, for the vector $\boldsymbol{\omega}$ of T. Menara, G. Baggio,
+D. S. Bassett and F. Pasqualetti, "Functional control of oscillator networks", Nature
+Communications 13 (2022), 4721, before Eq. (4), which is stated there as
+$[\omega_1 - \omega_{\mathrm{mean}} \cdots \omega_n - \omega_{\mathrm{mean}}]^{\mathsf{T}}$ for the
+mean $\omega_{\mathrm{mean}} = \frac{1}{n} \sum_i \omega_i$ of the natural frequencies of $n$
+oscillators. -/
 noncomputable def centeredFrequencies [Fintype V] (ω : V → ℝ) : V → ℝ :=
   fun i => ω i - (∑ j, ω j) / Fintype.card V
 
 /-- **Directed Hamiltonian path in the graph of an incidence matrix.** For a matrix `M` with rows
-indexed by the vertices `V` and columns by the edges `E`, an ordering `order` of the `k + 1`
-vertices and edges `arcs i`, `i < k`: the column of `arcs i` is `1` at `order (i + 1)`, `-1` at
-`order i` and `0` elsewhere. Reading each nonzero column of `M` as an arc from its `-1` entry to
-its `+1` entry, the arcs `arcs 0, …, arcs (k - 1)` form a directed path through all the vertices,
-in the order `order 0, …, order k`.
+indexed by the vertices `V` and columns by the edges `E`, an ordering `order` of the $k + 1$
+vertices and edges `arcs i`, $i < k$: the column of `arcs i` is $1$ at `order (i + 1)`, $-1$ at
+`order i` and $0$ elsewhere. Reading each nonzero column of `M` as an arc from its $-1$ entry to
+its $+1$ entry, the arcs `arcs 0`, …, `arcs (k - 1)` form a directed path through all the
+vertices, in the order `order 0`, …, `order k`.
 
 Source: introduced here, for the directed Hamiltonian paths of T. Menara, G. Baggio,
 D. S. Bassett and F. Pasqualetti, "Functional control of oscillator networks", Nature
 Communications 13 (2022), 4721, Results, condition (ii.a), which are stated there for the network
-with incidence matrix `B̄`, as directed paths visiting all the oscillators exactly once. -/
+with incidence matrix $\bar B$, as directed paths visiting all the oscillators exactly once. -/
 def IsIncidenceHamiltonianPath [DecidableEq V] {k : ℕ} (M : Matrix V E ℝ)
     (order : Fin (k + 1) ≃ V) (arcs : Fin k → E) : Prop :=
   ∀ i v, M v (arcs i) = (if v = order i.succ then 1 else 0) - if v = order i.castSucc then 1 else 0
 
 /-- **Optimal weight corrections.** For a matrix `B`, phase differences `x`, a target `w` and
-current weights `δ`, a correction `α` is optimal when `B D(x) (δ + α) = w`, `δ + α ≥ 0`, and
-`∑_e α_e² ≤ ∑_e β_e²` for every `β` with `B D(x) (δ + β) = w` and `δ + β ≥ 0`, where `D(x)` is
-the sine matrix (`phaseSineMatrix`).
+current weights `δ`, a correction `α` is optimal when $B D(x) (\delta + \alpha) = w$,
+$\delta + \alpha \ge 0$, and $\sum_e \alpha_e^2 \le \sum_e \beta_e^2$ for every $\beta$ with
+$B D(x) (\delta + \beta) = w$ and $\delta + \beta \ge 0$, where $D(x)$ is the sine matrix
+(`phaseSineMatrix`).
 
 Source: introduced here, for the minimizers of Problem (11) of T. Menara, G. Baggio,
 D. S. Bassett and F. Pasqualetti, "Functional control of oscillator networks", Nature
 Communications 13 (2022), 4721, Results, "Optimal interventions for desired functional patterns",
-which is stated there as minimizing `‖α‖₂` subject to `B D(x) (δ + α) = ω` and `δ + α ≥ 0`, for the
-oriented incidence matrix `B` and the centered natural frequencies `ω`. -/
+which is stated there as minimizing $\|\alpha\|_2$ subject to $B D(x) (\delta + \alpha) = \omega$
+and $\delta + \alpha \ge 0$, for the oriented incidence matrix $B$ and the centered natural
+frequencies $\omega$. -/
 def IsOptimalWeightCorrection [Fintype E] [DecidableEq E] (B : Matrix V E ℝ) (x : E → ℝ)
     (w : V → ℝ) (δ α : E → ℝ) : Prop :=
   B *ᵥ (phaseSineMatrix x *ᵥ (δ + α)) = w ∧ 0 ≤ δ + α ∧
