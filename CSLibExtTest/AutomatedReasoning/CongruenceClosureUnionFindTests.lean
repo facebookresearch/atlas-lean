@@ -14,9 +14,10 @@ public import CSLibExt.AutomatedReasoning.CongruenceClosureUnionFind
 # Tests for congruence closure by union-find
 
 For the equations `c₀ = c₁`, `app(c₀, c₂) = c₃` and `app(c₁, c₂) = c₄`, the tests read off
-`congruenceClosure_unionFind_correct`: the algorithm ends at a fixpoint of the congruence
-sweep, it puts `c₃` and `c₄` in one class (by congruence from `c₀ = c₁`), and it keeps `c₂` and
-`c₃` apart (an interpretation satisfying the equations separates them).
+`congruenceClosure_unionFind_correct`: one more congruence sweep leaves the induced
+equivalence relation unchanged, it puts `c₃` and `c₄` in one class (by congruence from
+`c₀ = c₁`), and it keeps `c₂` and `c₃` apart (an interpretation satisfying the equations
+separates them).
 -/
 
 set_option autoImplicit false

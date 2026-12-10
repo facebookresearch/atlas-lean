@@ -19,6 +19,7 @@ public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Logic.Function.Iterate
 
 import all Batteries.Data.UnionFind.Basic
+import CSLibExt.Algorithms.Lean.DataStructures.UnionFind.Rank
 
 /-!
 # Congruence closure by union-find
@@ -29,11 +30,12 @@ subterms `S` of a finite set of equations `E`, it merges the two sides of each e
 then sweeps `|S|² + 1` times over the pairs of terms of `S`, merging two applications whose
 arguments are pairwise equivalent.
 
-The algorithm terminates: its result is a fixpoint of the sweep, since each sweep that merges
-classes adds an equivalent pair of nodes, and there are at most `|S|²` of them. It is sound:
-every merge it makes follows from `E` by the rules of the congruence closure. It is complete:
-the classes of the fixpoint are a model of `E` (with one extra value for the applications
-outside `S`), so every semantic consequence of `E` between terms of `S` holds in them.
+The algorithm terminates: one more sweep leaves the induced equivalence relation unchanged,
+since each sweep that merges classes adds an equivalent pair of nodes, and there are at most
+`|S|²` of them. It is sound: every merge it makes follows from `E` by the rules of the
+congruence closure. It is complete: the classes of the result are a model of `E` (with a
+default value for pairs of argument classes not represented by any application in the subterm
+set), so every semantic consequence of `E` between terms of `S` holds in them.
 
 ## Main definitions
 
@@ -148,19 +150,6 @@ open Batteries
 private theorem equiv_iff_rootD (uf : UnionFind) (a b : ℕ) :
     uf.Equiv a b ↔ uf.rootD a = uf.rootD b := Iff.rfl
 
-private theorem size_push (uf : UnionFind) : uf.push.size = uf.size + 1 := by
-  simp [UnionFind.size]
-
-private theorem size_union (uf : UnionFind) (x y : Fin uf.size) :
-    (uf.union x y).size = uf.size := by
-  unfold UnionFind.union
-  split
-  rename_i s₁ rx ex _
-  dsimp only
-  change (UnionFind.link _ _ _ _).arr.size = uf.size
-  rw [UnionFind.arr_link, UnionFind.linkAux_size]
-  exact (UnionFind.find_size _ _).trans ex
-
 /-- `union!` on two nodes in range unites their classes and keeps the size. -/
 private theorem union!_spec {uf : UnionFind} {x y : ℕ} (hx : x < uf.size) (hy : y < uf.size) :
     (uf.union! x y).size = uf.size ∧ ∀ a b, (uf.union! x y).Equiv a b ↔
@@ -168,7 +157,7 @@ private theorem union!_spec {uf : UnionFind} {x y : ℕ} (hx : x < uf.size) (hy 
   have h : uf.union! x y = uf.union ⟨x, hx⟩ ⟨y, hy⟩ := by
     simp [UnionFind.union!, hx, hy]
   rw [h]
-  exact ⟨size_union _ _ _, fun a b => UnionFind.equiv_union⟩
+  exact ⟨Cslib.Algorithms.Lean.UnionByRank.size_union _ _ _, fun a b => UnionFind.equiv_union⟩
 
 private theorem findD_spec (uf : UnionFind) (x : ℕ) :
     (uf.findD x).1.size = uf.size ∧ (∀ i, (uf.findD x).1.rootD i = uf.rootD i) ∧
@@ -519,7 +508,8 @@ private theorem initUF_spec (E : Finset (GTerm × GTerm)) :
       intro uf
       obtain ⟨h₁, h₂⟩ := ih uf.push
       refine ⟨?_, fun a b => ?_⟩
-      · rw [List.foldl_cons, h₁, size_push, List.length_cons]; omega
+      · rw [List.foldl_cons, h₁, Cslib.Algorithms.Lean.UnionByRank.size_push,
+          List.length_cons]; omega
       · rw [List.foldl_cons, h₂, UnionFind.equiv_push]
   obtain ⟨h₁, h₂⟩ := key (List.range (ufSize E)) Batteries.UnionFind.empty
   refine ⟨?_, fun a b => ?_⟩
@@ -748,8 +738,9 @@ that it preserves entailment) and `S` the finite set of their subterms
 (`subtermClosure`). The algorithm starts from singleton classes on `S` (`initUF`),
 merges the classes of `s` and `t` for each equation (`unionEquations`), and
 repeatedly merges `app`-terms with pairwise equivalent arguments (`congrStep`),
-for `ufSize E * ufSize E + 1` sweeps. It terminates: the result
-`congruenceClosureUF` is a fixpoint of `congrStep`. It computes the least
+for `ufSize E * ufSize E + 1` sweeps. It terminates: for the result
+`congruenceClosureUF`, one more sweep leaves the induced equivalence relation unchanged.
+It computes the least
 congruence on `S` containing `E`: for `s, t ∈ S`, ending in the same class is
 equivalent to the proved congruence closure `CongClosure` (least by
 `congClosure_least`), and hence to semantic entailment `E ⊨ s = t` (`entails`).
