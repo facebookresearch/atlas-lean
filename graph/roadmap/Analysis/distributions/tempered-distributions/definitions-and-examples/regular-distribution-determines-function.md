@@ -6,7 +6,7 @@ Let $f_1,f_2\colon\mathbb R^n\to\mathbb C$ each satisfy the hypotheses of [Regul
 
 - [Regular tempered distributions of polynomially weighted integrable functions](regular-tempered-distribution.md)
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
-- [Schwartz space](schwartz-space.md)
+- [Schwartz functions and their seminorm topology](schwartz-space.md)
 - [Tempered distribution](tempered-distribution.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 

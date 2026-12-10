@@ -4,7 +4,7 @@ Give the Schwartz space $\mathcal S(\mathbb R^n)$ its topology, defined by the q
 
 ## Depends on
 
-- [Schwartz space](schwartz-space.md)
+- [Schwartz functions and their seminorm topology](schwartz-space.md)
 - [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
 
 ## Proof depends on

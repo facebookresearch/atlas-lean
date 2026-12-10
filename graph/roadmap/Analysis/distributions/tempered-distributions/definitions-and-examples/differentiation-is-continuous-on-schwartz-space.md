@@ -4,7 +4,7 @@ Give the Schwartz space $\mathcal S(\mathbb R^n)$ its topology, defined by the q
 
 ## Depends on
 
-- [Schwartz space](schwartz-space.md)
+- [Schwartz functions and their seminorm topology](schwartz-space.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 

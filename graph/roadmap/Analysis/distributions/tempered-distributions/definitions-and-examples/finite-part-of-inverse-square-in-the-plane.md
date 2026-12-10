@@ -11,7 +11,7 @@ where $|x|$ is the Euclidean norm and both integrals are Lebesgue integrals over
 ## Depends on
 
 - [Tempered distribution](tempered-distribution.md)
-- [Schwartz space](schwartz-space.md)
+- [Schwartz functions and their seminorm topology](schwartz-space.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Sources

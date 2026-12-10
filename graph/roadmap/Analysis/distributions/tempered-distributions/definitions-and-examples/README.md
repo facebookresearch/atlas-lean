@@ -1,4 +1,4 @@
-# Tempered distribution
+# Tempered distributions: definitions and examples
 
 A tempered distribution on $\mathbb R^n$ is a continuous linear functional $T\colon\mathcal S(\mathbb R^n)\to\mathbb C$ on the Schwartz space: the smooth complex-valued functions $\varphi$ on $\mathbb R^n$ for which every $\sup_{x}|x^\alpha\partial^\beta\varphi(x)|$, with $\alpha,\beta$ multi-indices, is finite, with the topology these quantities define.
 
@@ -9,7 +9,7 @@ Testing against Schwartz functions, which decay faster than any polynomial toget
 ## Statements
 
 - [Tempered distribution](tempered-distribution.md)
-- [Schwartz space](schwartz-space.md)
+- [Schwartz functions and their seminorm topology](schwartz-space.md)
 - [The Schwartz space is complete](schwartz-space-is-complete.md)
 - [Partial derivatives are continuous linear operators on the Schwartz space](differentiation-is-continuous-on-schwartz-space.md)
 - [Delta distribution](delta-distribution.md)

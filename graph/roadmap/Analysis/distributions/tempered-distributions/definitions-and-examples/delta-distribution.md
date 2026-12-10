@@ -11,7 +11,7 @@ which is a continuous linear functional on the Schwartz space. The *delta functi
 ## Depends on
 
 - [Tempered distribution](tempered-distribution.md)
-- [Schwartz space](schwartz-space.md)
+- [Schwartz functions and their seminorm topology](schwartz-space.md)
 
 ## Sources
 
