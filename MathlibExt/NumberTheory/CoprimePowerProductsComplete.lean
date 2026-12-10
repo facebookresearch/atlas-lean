@@ -52,7 +52,7 @@ namespace MathlibExt.NumberTheory.CoprimePowerProductsCompleteErdosProblem246Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #246, https://www.erdosproblems.com/246 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006791 (`EP-246`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006791 (`EP-246`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The statement assumes `a, b ≥ 2`, implicit in the source: for `a = 1` and `b = 3` the sums of
 distinct powers of `3` miss every integer with a digit `2` in base `3`. Compared with the

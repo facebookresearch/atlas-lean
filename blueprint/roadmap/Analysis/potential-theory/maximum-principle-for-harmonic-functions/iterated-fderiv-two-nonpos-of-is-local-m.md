@@ -1,6 +1,6 @@
 # Nonpositive second derivatives at a local maximum
 
-Let $E$ be a real inner product space and let $f : E \to \mathbb{R}$ be $C^2$ at a local maximum
+Let $E$ be a real normed space and let $f : E \to \mathbb{R}$ be $C^2$ at a local maximum
 $z$. Then $D^2 f(z)(e, e) \le 0$ for every direction $e$: the second derivative of $f$ at $z$ is
 negative semidefinite.
 

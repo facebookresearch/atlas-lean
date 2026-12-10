@@ -1,4 +1,4 @@
-# Radical hereditary formations need not be composition formations
+# Negation of Kourovka 12.7 on radical hereditary formations, as a statement
 
 It is not true that every
 radical hereditary formation of finite groups is a composition formation: some class of groups

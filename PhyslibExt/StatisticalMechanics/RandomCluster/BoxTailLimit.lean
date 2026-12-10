@@ -110,16 +110,8 @@ lemma wiredFiniteMeasure_real_boxBdryConnEvent (d n : ℕ) {p : ℝ}
         : Measure (ConfigSpace (Sym2 (Site d)))).real (boxBdryConnEvent d n)
       = wiredConnToBdryProb (boxGraph d n) (boxBoundary d n) p (IsingFK.boxOrigin d n) := by
   classical
-  have hA : MeasurableSet (boxBdryConnEvent d n) := measurableSet_boxBdryConnEvent d n
-  have hw : (wiredFiniteMeasure d n hp hp1 (by norm_num : (0 : ℝ) < 2) : Measure _).real
-        (boxBdryConnEvent d n)
-      = ((wiredFkPMF (boxGraph d n) (boxBoundary d n) hp hp1 (by norm_num : (0 : ℝ) < 2)).toMeasure
-          (extendEdge d n ⁻¹' (boxBdryConnEvent d n))).toReal := by
-    unfold wiredFiniteMeasure Measure.real
-    simp only [ProbabilityMeasure.coe_mk]
-    rw [Measure.map_apply (measurable_extendEdge d n) hA]
-  rw [hw, extendEdge_preimage_boxBdryConnEvent,
-    wiredFkPMF_toMeasure_toReal d n hp hp1 (by norm_num : (0 : ℝ) < 2)]
+  rw [wiredFiniteMeasure_real_eq n hp hp1 (by norm_num : (0 : ℝ) < 2) (boxBdryConnEvent d n)
+      (measurableSet_boxBdryConnEvent d n), extendEdge_preimage_boxBdryConnEvent]
   rw [wiredConnToBdryProb_eq_wiredFkProb_sum (boxGraph d n) (boxBoundary d n) p
     (IsingFK.boxOrigin d n)]
   rw [Finset.sum_filter]

@@ -13,21 +13,7 @@ $$
 \operatorname{PPL}=2^{H(q,D)},\qquad 2^{+\infty}=+\infty.
 $$
 
-Equivalently, for positive corpus likelihood $L$ (the product of the observed next-token probabilities), the score is $L^{-1/N}$. If any scored token receives probability zero, the score is infinite. There is no per-token score for zero scored positions. For the two-token stream *birds watch*, both the initial probability of *birds* and the conditional probability of *watch* contribute; the latter alone is not the perplexity of that text.
-
-## Expansion
-
-Because the loss is nonnegative, perplexity is at least one. To recover a corpus score from pieces, group the **already computed** token probabilities into nonempty blocks. Write $n_j$ for a block's token count, $L_j>0$ for the product of its probabilities, and $P_j=L_j^{-1/n_j}$. Then $N=\sum_j n_j$ and $L=\prod_j L_j$. Substituting $L_j=P_j^{-n_j}$ into $L^{-1/N}$ gives $\prod_j P_j^{n_j/N}$. These are summaries of the original evaluation; cutting a stream and predicting a block from an empty history generally changes it. The corpus log-likelihood is the **sum** of log probabilities; dividing by $N$ gives the **average log-likelihood per token**.
-
-For example, suppose *birds watch boats* gets successive probabilities $1/2,1/4,1/4$. Its likelihood is $1/32$ and its perplexity is $32^{1/3}$. Grouping the first factor separately gives block summaries $2$ and $4$, with weights $1/3$ and $2/3$; their arithmetic mean, $3$, is not the corpus score. The second block still uses the prefix *birds* for *watch*. Only observed-token probabilities enter this calculation, not gold or predicted tags.
-
-## Depends on
-
-- [Cross-entropy loss](cross-entropy-loss.md), with the actual prefixes as inputs and their next tokens as labels.
-
-## Proof depends on
-
-None (definition).
+Equivalently, for positive corpus likelihood $L$ (the product of the observed next-token probabilities), the score is $L^{-1/N}$. If any scored token receives probability zero, the score is infinite. There is no per-token score for zero scored positions.
 
 ## Sources
 
