@@ -28,17 +28,18 @@ chi-square test on it is `jointLRTRejects`.
   the codon likelihood is a reversible model computed by pruning; the site models are mixtures
   with 2 and 4 free parameters of the `ω` distribution; M1a is M2a and M7 is M8 with an empty
   selected class, so each alternative has a positive-likelihood fit and a joint maximum at least
-  that of its null model; every joint log-likelihood is at most `0`; only M2a and M8 have a class
-  with `ω > 1`; both tests have 2 degrees of freedom, with critical values `5.99` at `5%` and
-  `9.21` at `1%`; and M0 with `ω ≤ 1` is a case of M1a.
+  that of its null model; the joint log-likelihoods of the four models are bounded above; only
+  M2a and M8 have a class with `ω > 1`; both tests have 2 degrees of freedom, with critical
+  values `5.99` at `5%` and `9.21` at `1%`; and M0 with `ω ≤ 1` is a case of M1a.
 
 ## Implementation notes
 
 The declarations keep the names they had as wanted statements. The facts for a fixed tree,
 `κ` and codon frequencies are those of `Domains.Biology.Phylogenetics.SiteModelLRT`. The joint
 versions are derived here: a joint fit of M1a or M7 with its nuisance parameters gives a joint
-fit of M2a or M8 with the same nuisance parameters and the same site likelihoods, and every
-joint log-likelihood is at most `0` because each fit has admissible codon model data.
+fit of M2a or M8 with the same nuisance parameters and the same site likelihoods, and the joint
+log-likelihoods are bounded above, since each fit has admissible codon model data and
+`SiteModel.logLik_nonpos` bounds its log-likelihood by `0`.
 
 ## References
 
@@ -141,7 +142,7 @@ private theorem jointSpace_m7_to_m8 {K : ℕ} {D : CodonModelData Lf ι A} {esti
   · rw [logLik_eq_sum, logLik_eq_sum]
     simp only [siteLik_m8_extend]
 
-/-- The joint log-likelihoods of an admissible site model are at most `0`. -/
+/-- The joint log-likelihoods of an admissible site model are bounded above. -/
 private theorem bddAbove_joint {M : SiteModel} (hM : M.IsAdmissible) (D : CodonModelData Lf ι A)
     (estimateFreq : Bool) {n : ℕ} (X : Fin n → Lf → ι) :
     BddAbove ((fun p => M.logLik p.2 p.1 X) '' jointSpace M D estimateFreq X) := by
