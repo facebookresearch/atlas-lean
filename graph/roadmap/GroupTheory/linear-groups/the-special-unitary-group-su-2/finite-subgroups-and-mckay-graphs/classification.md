@@ -15,6 +15,7 @@ Let $p:\mathrm{SU}(2)\to\mathrm{SO}(3)$ be the double cover with kernel $\{I,-I\
 - [Characterization of $\mathrm{SU}(2)$](../mem-special-unitary-group-fin-two-iff.md)
 - [Low-dimensional isomorphism Spin(3) ≅ SU(2)](../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/low-dimensional-isomorphism-spin3-su2.md)
 - [Finite subgroups of the rotation group](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/rigid-motions-of-space/finite-subgroups-of-so3.md)
+- [Unit quaternions represent rotations](../../../../ComputerScience/computational-geometry/geometric-modeling-and-rendering/unit-quaternions-represent-rotations.md)
 - [Conjugate Subgroups](../../../conjugacy-classes/conjugation-and-the-class-equation/conjugate-subgroups.md)
 - [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
 - [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
