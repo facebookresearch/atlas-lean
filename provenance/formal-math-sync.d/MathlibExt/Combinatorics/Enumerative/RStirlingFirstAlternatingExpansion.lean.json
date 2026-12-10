@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/RStirlingFirstAlternatingExpansion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d01f85a04ef8e463b604a6fac75e2e8b83fca67e3f0552078d84c1f81b0af41d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proof refactor — factor out vanishing alternating Stirling sum (quality pass); no statement or docstring changes.", "upstream_sha256": "22b56fb87d9bf90fc1efc0dc520b36ea4d288304a70f9c3051ddba7c55a9413b"}
+  ]
+}
