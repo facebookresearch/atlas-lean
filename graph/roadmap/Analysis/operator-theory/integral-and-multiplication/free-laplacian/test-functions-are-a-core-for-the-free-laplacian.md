@@ -11,7 +11,7 @@ Let $H_0=-\Delta$ on the domain $H^2(\mathbb R^n)$ in complex $L^2(\mathbb R^n)$
 
 ## Proof depends on
 
-- [Spectrum and spectral density of the free Laplacian](spectrum-and-spectral-density-of-the-free-laplacian.md)
+- [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
 - [Schwartz space](../../../distributions/schwartz-space/README.md)
 - [Smooth partitions of unity subordinate to a finite open cover](../../../distributions/test-function-partition-of-unity.md)
 

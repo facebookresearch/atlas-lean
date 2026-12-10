@@ -8,20 +8,24 @@ $$
 
 ## Depends on
 
+- [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
-- [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../../../harmonic-analysis/dispersive-equations-and-bourgain-spaces/free-schrodinger-propagator-dispersive-decay.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
 ## Proof depends on
 
-- [Spectrum and spectral density of the free Laplacian](spectrum-and-spectral-density-of-the-free-laplacian.md)
 - [Compactness of products of multiplication and Fourier multipliers](products-of-position-and-fourier-multipliers.md)
 
 ## Expansion
 
-Attach the decay theorem for a relatively compact observation on the absolutely continuous spectral subspace (Teschl, §5.2, Theorem 5.7, p. 152).
+Attach absolute continuity of each scalar spectral measure of $H_0$ (§7.3, Theorem 7.17, p. 198) and the decay theorem for relatively compact observations on such vectors (§5.2, Theorem 5.7, p. 152).
 
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §7.4, (7.46)–(7.47), p. 201; §5.2, Theorem 5.7, (5.18), p. 152.
+
+## Related topics
+
+- [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../../../harmonic-analysis/dispersive-equations-and-bourgain-spaces/free-schrodinger-propagator-dispersive-decay.md)
