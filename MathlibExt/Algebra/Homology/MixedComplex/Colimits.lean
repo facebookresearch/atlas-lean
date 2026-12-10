@@ -13,9 +13,9 @@ public import MathlibExt.Algebra.Homology.MixedComplex.Limits
 /-!
 # Colimits of mixed complexes
 
-The native pointwise colimit chain complex carries the colimit of the
-original B maps. Coprojection formulas prove the mixed identities.
-Evaluation and forgetting B preserve and reflect every available colimit.
+The native pointwise colimit chain complex carries the colimit of the original B maps.
+Coprojection formulas prove the mixed identities. All degree evaluations jointly detect colimits.
+Evaluation and forgetting B preserve colimits, and forgetting B reflects them.
 -/
 
 @[expose] public section
