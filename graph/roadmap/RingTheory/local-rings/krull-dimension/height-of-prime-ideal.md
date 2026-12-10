@@ -8,18 +8,14 @@ $$
 
 ending at $\mathfrak p$. Length counts strict inclusions, so a one-term chain has length $0$. The supremum is taken in $\{0,1,2,\ldots,\infty\}$, with value $\infty$ for unbounded lengths. A height-$h$ prime means one whose height is $h$.
 
-## Depends on
-
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-
 ## Remarks
 
-- Altman and Kleiman note that the height of $\mathfrak p$ is the Krull dimension of the localization $R_{\mathfrak p}$; see [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../height-equals-dimension-localization.md). The Stacks Project takes this as its definition of the height (Definition 10.60.3, Tag 00KF).
+- [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../height-equals-dimension-localization.md).
 - Gathmann calls the same number the codimension of $\mathfrak p$ and also writes $\operatorname{codim} \mathfrak p$.
-- Mathlib's [Ideal.height](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Height.lean#L35 "Ideal.height") is defined for every ideal of a commutative ring, as the infimum of the heights of the prime ideals minimal over it, so it defines more than this page; for a prime ideal it is the supremum above.
+- Mathlib's [Ideal.height](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Height.lean#L35 "Ideal.height") is defined for every ideal of a commutative ring, as the infimum of the heights of the prime ideals minimal over it, so it defines more than this page; for a prime ideal it is the [order height](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Height.lean#L43 "PrimeSpectrum.height_eq_orderHeight"), the supremum above.
 
 ## Sources
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, author-hosted at https://web.mit.edu/18.705/www/13Ed.pdf, Section 21 (Dimension), (21.7) (Height), including formula (21.7.1).
 - Andreas Gathmann, *Commutative Algebra*, class notes, TU Kaiserslautern, 2013/14, https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf, Chapter 11 (Dimension), Definition 11.1 (b) and the convention following Definition 11.1.
-- The Stacks Project, version 58aa526 (9 December 2026), Section 10.60 (Dimension), Definition 10.60.3, <https://stacks.math.columbia.edu/tag/00KF>.
+- The Stacks Project, version 58aa526 (9 December 2026), Section 10.60 (Dimension), Definition 10.60.3 (height via localization), <https://stacks.math.columbia.edu/tag/00KF>.
