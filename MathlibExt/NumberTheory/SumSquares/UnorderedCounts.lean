@@ -164,7 +164,7 @@ $(x, y) \in \mathbb{Z}^2$ with $x^2 + y^2 = c^2$, counted with order and signs. 
 $t(c) = \lfloor \max(r_2(c^2) - 4, 0)/8 \rfloor$.
 
 Source: E. W. Weisstein, [*Pythagorean Triple*](https://mathworld.wolfram.com/PythagoreanTriple.html),
-MathWorld, equations (30)–(32); the expression through $r_2(c^2)$ is derived here. -/
+MathWorld, equations (30)–(32). -/
 public theorem card_triangles_with_hypotenuse {c : ℕ} (hc : 0 < c) :
     Nat.card {z : ℕ × ℕ // 0 < z.1 ∧ z.1 < z.2 ∧ z.1 ^ 2 + z.2 ^ 2 = c ^ 2} =
       (representationNumber 2 (c ^ 2) - 4) / 8 := by
