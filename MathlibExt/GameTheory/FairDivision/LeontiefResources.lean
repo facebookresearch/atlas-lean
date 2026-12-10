@@ -250,17 +250,18 @@ theorem normalized_eq_of_isDominant {i : ι} {r₀ : ρ} (h : D.IsDominant i r�
     D.normalized i r = D.demand i r / D.demand i r₀ := by
   rw [normalized, D.maxDemand_eq_of_isDominant h]
 
-/-- **Normalized demands lie in the unit interval.** For task demands `D` of the Leontief model
-with normalized demands `d i r = D i r / max_r' D i r'`:
-1. `0 ≤ d i r ≤ 1` for every agent `i` and resource `r`;
-2. `d i r = 1` exactly when `r` is a dominant resource of `i`, one of which a task of `i` needs
+/-- **Normalized demands lie in the unit interval.** For task demands $D$ of the Leontief model
+with normalized demands $d_{ir} = D_{ir} / \max_{r'} D_{ir'}$:
+1. $0 \le d_{ir} \le 1$ for every agent $i$ and resource $r$;
+2. $d_{ir} = 1$ exactly when $r$ is a dominant resource of $i$, one of which a task of $i$ needs
    the largest fraction;
 3. every agent has a dominant resource.
 
 Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
-Article 3 (2015), Section 2.1 (normalization by the largest fraction, so that `d i r = 1` on the
-dominant resource) and Section 2.2 (`0 ≤ d i r ≤ 1`) (the authors' copy of the journal version,
-the version read); derived here: that `d i r = 1` only on dominant resources, and item 3. -/
+Article 3 (2015), Section 2.1 (normalization by the largest fraction, so that $d_{ir} = 1$ on
+the dominant resource) and Section 2.2 ($0 \le d_{ir} \le 1$) (the authors' copy of the journal
+version, the version read); derived here: that $d_{ir} = 1$ only on dominant resources, and
+item 3. -/
 theorem normalized_spec (i : ι) :
     (∀ r, 0 ≤ D.normalized i r ∧ D.normalized i r ≤ 1) ∧
       (∀ r, D.normalized i r = 1 ↔ D.IsDominant i r) ∧ ∃ r, D.IsDominant i r := by
@@ -283,13 +284,13 @@ private theorem exists_normalized_pos (i : ι) : ∃ r, 0 < D.normalized i r := 
   obtain ⟨r, hr⟩ := (D.normalized_spec i).2.2
   exact ⟨r, by rw [((D.normalized_spec i).2.1 r).2 hr]; exact one_pos⟩
 
-/-- **Leontief utilities are maxima, and dominant shares are utilities.** For task demands `D` of
-the Leontief model with normalized demands `d`, and an agent `i`:
-1. for a bundle `a` with `a r ≥ 0` for every resource `r`, the utility `u i a` is the largest
-   `y ≥ 0` with `a r ≥ y * d i r` for every `r`;
-2. for every `y ≥ 0`, the bundle `y • d i`, holding the fraction `y * d i r` of each resource
-   `r` (the bundle of an agent with dominant share `y` in a non-wasteful allocation), has utility
-   `u i (y • d i) = y`.
+/-- **Leontief utilities are maxima, and dominant shares are utilities.** For task demands $D$ of
+the Leontief model with normalized demands $d$, and an agent $i$:
+1. for a bundle $a$ with $a_r \ge 0$ for every resource $r$, the utility $u_i(a)$ is the largest
+   $y \ge 0$ with $a_r \ge y\,d_{ir}$ for every $r$;
+2. for every $y \ge 0$, the bundle $y\,d_i$, holding the fraction $y\,d_{ir}$ of each resource
+   $r$ (the bundle of an agent with dominant share $y$ in a non-wasteful allocation), has utility
+   $u_i(y\,d_i) = y$.
 
 Source: derived here, for the utility and the non-wasteful allocations of Parkes, Procaccia and
 Shah, ACM Transactions on Economics and Computation 3(1), Article 3 (2015), Section 2.2 (the
@@ -302,13 +303,13 @@ theorem utility_spec (i : ι) :
   exact ⟨fun a ha => isGreatest_leontiefLevel hr₀ ha,
     fun y hy => leontiefLevel_smul hr₀ hy⟩
 
-/-- **Number of tasks and utility.** For task demands `D` of the Leontief model, given as
-fractions of totals `Ω r > 0` of the resources, let `δ i r = Ω r * D i r` be the absolute amount
-of resource `r` one task of agent `i` needs. For every bundle `A`, holding the fraction `A r` of
-each resource `r`, the number of tasks agent `i` can run with the absolute amounts
-`Ω r * A r` is `t i (Ω • A) = u i A / max_r D i r`, where `u` is the Leontief utility, and
-`max_r D i r > 0`; so for fixed totals the number of tasks and the utility differ by a positive
-factor.
+/-- **Number of tasks and utility.** For task demands $D$ of the Leontief model, given as
+fractions of totals $\Omega_r > 0$ of the resources, let $\delta_{ir} = \Omega_r D_{ir}$ be the
+absolute amount of resource $r$ one task of agent $i$ needs. For every bundle $A$, holding the
+fraction $A_r$ of each resource $r$, the number of tasks agent $i$ can run with the absolute
+amounts $\Omega_r A_r$ is $t_i(\Omega \cdot A) = u_i(A) / \max_r D_{ir}$, where $u$ is the
+Leontief utility, and $\max_r D_{ir} > 0$; so for fixed totals the number of tasks and the
+utility differ by a positive factor.
 
 Source: derived here, for the model of Parkes, Procaccia and Shah, ACM Transactions on Economics
 and Computation 3(1), Article 3 (2015), Sections 2.1 and 2.2 (the authors' copy of the journal
