@@ -12,7 +12,7 @@ where the sum is zero if nobody arrives during the first service. The count need
 
 ## Proof idea
 
-Label the arrivals during the first service in order. After the first customer leaves, serve the first labeled customer and all arrivals generated during that family's services before turning to the next label. This work-conserving order leaves the end of the original busy period unchanged. The switch to the next family occurs at a random time. The proof uses Poisson regeneration there, together with the independence of the unused service requirements, to give the next family's duration the law of a one-customer busy period independently of the earlier families.
+Following Adan and Resing (§7.9, the argument for relation (7.19)): label the arrivals during the first service in order. After the first customer leaves, serve the first labeled customer and all arrivals generated during that family's services before turning to the next label. This work-conserving order leaves the end of the original busy period unchanged.
 
 ## Depends on
 
