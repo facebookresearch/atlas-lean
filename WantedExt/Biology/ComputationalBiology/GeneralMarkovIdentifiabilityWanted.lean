@@ -45,7 +45,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Biology.ComputationalBiology.GeneralMarkovFlatteningWanted
-public import WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
+public import Domains.Biology.ComputationalBiology.UnrootedPhyloTree
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 @[expose] public section

@@ -57,6 +57,7 @@ Theorems 1, 5 and 6.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.ComputationalBiology.UnrootedPhyloTree
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -65,31 +66,6 @@ public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsG
 @[expose] public section
 
 namespace WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
-
-/-- An **unrooted phylogenetic tree** on the taxa `X`: a finite tree whose leaves (degree-one
-vertices) are exactly the labelled vertices, distinct taxa getting distinct leaves, and whose
-other vertices have degree at least three. -/
-structure UnrootedPhyloTree (X : Type) : Type 1 where
-  /-- The vertex type. -/
-  V : Type
-  /-- The vertex type is finite. -/
-  [fintype : Fintype V]
-  /-- The tree. -/
-  G : SimpleGraph V
-  /-- Adjacency is decidable (so that degrees are defined). -/
-  [decRel : DecidableRel G.Adj]
-  /-- `G` is a tree. -/
-  isTree : G.IsTree
-  /-- The leaf of each taxon. -/
-  label : X → V
-  /-- Distinct taxa have distinct leaves. -/
-  label_injective : Function.Injective label
-  /-- The leaves are exactly the labelled vertices. -/
-  degree_eq_one_iff : ∀ v, G.degree v = 1 ↔ v ∈ Set.range label
-  /-- Every unlabelled vertex has degree at least three. -/
-  three_le_degree : ∀ v ∉ Set.range label, 3 ≤ G.degree v
-
-attribute [instance] UnrootedPhyloTree.fintype UnrootedPhyloTree.decRel
 
 section Model
 
