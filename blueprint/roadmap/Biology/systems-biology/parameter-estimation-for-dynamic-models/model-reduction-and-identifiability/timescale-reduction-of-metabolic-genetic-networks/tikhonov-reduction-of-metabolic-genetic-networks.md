@@ -1,0 +1,25 @@
+# Tikhonov reduction of metabolic–genetic networks
+
+This page is about metabolic–genetic networks in which metabolism is much faster than gene expression. It asks when the intracellular metabolites can be replaced by their quasi steady state, so that only the nutrients and the macromolecules have dynamics.
+
+**Model.** A metabolic–genetic network has extracellular nutrients $Y$ (concentrations $y = Y/\vartheta_e$, where $\vartheta_e$ is the extracellular volume), intracellular metabolites $X$ (molar amounts) and macromolecules (enzymes and other gene products) $P$. These are linked by uptake reactions with flux vector $V_y$, metabolic reactions with flux vector $V_x$ and biomass-producing reactions with flux vector $V_p$. The stoichiometric matrices $S^y_y$, $S^x_y$, $S^x_x$, $S^x_p$ and $S^p_p$ give how the reactions of the class in the subscript change the species of the class in the superscript. Each rate is enzyme amount times a kinetic term. Metabolism is much faster than gene expression. Let $\varepsilon \ll 1$ be the timescale ratio, $t$ the original time, $T = \varepsilon t$ the long time, $\alpha$ the metabolite cost of biomass (the large stoichiometric coefficient in a biomass reaction such as $\alpha X \to P$) and $\tilde\vartheta_c(T, P)$ the cellular volume on the long time scale. One takes the limit $\varepsilon \to 0$ with $\alpha \to \infty$ and $\vartheta_e \to \infty$ such that $\alpha\varepsilon$ and $\varepsilon\vartheta_e$ stay fixed. The prefactor $1/(\varepsilon\vartheta_e)$ below is then of order one, so $y$ is a slow variable. With a prime for the derivative with respect to $T$, the scaled system (the full model) is
+
+$$y' = -\frac{1}{\varepsilon\vartheta_e}S^y_y\tilde V_y, \qquad \varepsilon X' = S^x_y\tilde V_y + S^x_x\tilde V_x - \alpha\varepsilon S^x_p\tilde V_p, \qquad P' = S^p_p\tilde V_p,$$
+
+where $\tilde V_y = \tilde V_y(T, y, X/\tilde\vartheta_c(T,P), P)$, $\tilde V_x = \tilde V_x(T, X/\tilde\vartheta_c(T,P), P)$ and $\tilde V_p = \tilde V_p(T, X/\tilde\vartheta_c(T,P), P)$ are the reaction rates written as functions of the long time $T$ and evaluated at the intracellular concentrations $X/\tilde\vartheta_c(T,P)$. Growth is chosen by dynamic optimization of the enzyme production fluxes (for example time-minimal growth to a target or a discounted biomass integral).
+
+**Definitions.** The *quasi-steady-state equation* is $S^x_y\tilde V_y + S^x_x\tilde V_x - \alpha\varepsilon S^x_p\tilde V_p = 0$, solved for $X$ with $T$, $y$ and $P$ held fixed. The *fast (boundary-layer) system* is $\mathrm{d}X/\mathrm{d}\tau = S^x_y\tilde V_y + S^x_x\tilde V_x - \alpha\varepsilon S^x_p\tilde V_p$ on the short time scale $\tau$, with $T$, $y$ and $P$ held constant. The *reduced model* is obtained by substituting $X = q(T,y,P)$ into the $y'$ and $P'$ equations of the full model. Solutions of the full model are written $(y(T,\varepsilon), X(T,\varepsilon), P(T,\varepsilon))$, and solutions of the reduced model $(y(T,0), P(T,0))$. $\|\cdot\|$ is a vector norm.
+
+**Theorem (quasi-steady-state reduction).** Suppose
+1. (Condition 1) the quasi-steady-state equation obtained by setting the right-hand side of the $X$ equation to zero at $\varepsilon = 0$ has a locally unique solution $X = q(T, y, P)$ for all admissible $T, y, P$; and
+2. (Condition 2) this solution is an exponentially stable equilibrium of the fast (boundary-layer) system, uniformly in $(T, y, P)$;
+
+and the reduced model, obtained by substituting $X = q(T,y,P)$, has a unique solution $(y(T,0), P(T,0))$. Then there is $\varepsilon^* > 0$ such that for every $\varepsilon < \varepsilon^*$ the full model has a unique solution $(y(T,\varepsilon), X(T,\varepsilon), P(T,\varepsilon))$ on a finite time interval $0 \le T \le T^*(\varepsilon)$, and on that interval $\|y(T,\varepsilon) - y(T,0)\| + \|P(T,\varepsilon) - P(T,0)\| = O(\varepsilon)$. In addition, for every $T^{**} > 0$ there is $\varepsilon^{**} \in (0, \varepsilon^*)$ such that the fast variable satisfies $\|X(T,\varepsilon) - q(T, y(T,0), P(T,0))\| = O(\varepsilon)$ for all $T \in [T^{**}, T^*(\varepsilon)]$ and $\varepsilon < \varepsilon^{**}$: after an initial layer the metabolites track the quasi-steady state. This justifies replacing the metabolite dynamics by the flux-balance constraint $S^x_y V_y + S^x_x V_x = \alpha\varepsilon S^x_p V_p$ inside the dynamic optimization.
+
+## Proof sketch
+
+The theorem is Tikhonov's singular perturbation theorem applied to the slow variables $(y, P)$ and fast variables $X$: Condition 1 gives the slow manifold and Condition 2 its attractivity, so after an initial layer of duration $O(\varepsilon)$ the trajectory tracks the slow manifold.
+
+## Sources
+
+- Steffen Waldherr, Diego A. Oyarzún and Alexander Bockmayr, "Dynamic optimization of metabolic networks coupled with gene expression", *Journal of Theoretical Biology* 365 (2015), 469–485, <https://doi.org/10.1016/j.jtbi.2014.10.035>. Preprint version: arXiv:1309.4936 (2013), Theorem 1 (Tikhonov reduction theorem with Conditions 1–2, in the section on the rigorous derivation of the quasi steady state), <https://doi.org/10.48550/arXiv.1309.4936>.
