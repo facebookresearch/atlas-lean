@@ -35,9 +35,11 @@ variable {p : ℝ≥0} {f g : X → E}
 almost everywhere strongly measurable functions $f,g$ into a normed abelian group. For
 $0<p<\infty$, their extended $L^p$ sizes satisfy
 $\|f+g\|_p^p\le 2^{\max(p-1,0)}(\|f\|_p^p+\|g\|_p^p)$, allowing infinite integrals.
-Derived here: Axler, *Measure, Integration & Real Analysis*, §7A, result 7.5(a), p. 195,
-gives the factor $2^p$ for scalar $L^p$ functions; §7B, exercise 6, p. 208, asks for the
-factor one for measurable scalar functions when $0<p<1$. -/
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, result 7.5(a),
+p. 195, and §7B, exercise 6, p. 208, https://measure.axler.net/. The book gives the factor
+$2^p$ for scalar $L^p$ functions and asks for the factor one for measurable scalar functions
+when $0<p<1$; the displayed bound for group-valued functions is derived here. -/
 theorem eLpNorm_add_rpow_le_two_rpow_max (hp : p ≠ 0) (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) :
     eLpNorm (f + g) p μ ^ (p : ℝ) ≤
@@ -56,9 +58,11 @@ theorem eLpNorm_add_rpow_le_two_rpow_max (hp : p ≠ 0) (hf : AEStronglyMeasurab
 
 /-- **The elementary $p$-power sum estimate.** If $0<p<\infty$ and $f,g$ belong to $L^p$ of
 an arbitrary measure with values in a normed abelian group, then
-$\|f+g\|_p^p\le 2^p(\|f\|_p^p+\|g\|_p^p)$. Axler, *Measure, Integration & Real Analysis*,
-§7A, result 7.5(a), p. 195, proves the real and complex cases; the group-valued form is
-derived here. -/
+$\|f+g\|_p^p\le 2^p(\|f\|_p^p+\|g\|_p^p)$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, result 7.5(a),
+p. 195, https://measure.axler.net/. The book proves the real and complex measurable cases;
+the group-valued, almost everywhere strongly measurable form is derived here. -/
 theorem MemLp.lpNorm_add_rpow_le_two_rpow (hp : p ≠ 0) (hf : MemLp f p μ) (hg : MemLp g p μ) :
     lpNorm (f + g) p μ ^ (p : ℝ) ≤
       (2 : ℝ) ^ (p : ℝ) * (lpNorm f p μ ^ (p : ℝ) + lpNorm g p μ ^ (p : ℝ)) := by
@@ -77,9 +81,11 @@ theorem MemLp.lpNorm_add_rpow_le_two_rpow (hp : p ≠ 0) (hf : MemLp f p μ) (hg
 /-- **Power additivity for functions supported on disjoint sets.** Let $0<p<\infty$ and
 let $f,g$ be almost everywhere strongly measurable functions into a normed abelian group.
 If almost everywhere at least one of $f,g$ is zero, then
-$\|f+g\|_p^p=\|f\|_p^p+\|g\|_p^p$ in the extended nonnegative reals. Derived here from
-the power integral in Axler, *Measure, Integration & Real Analysis*, §7A, definition 7.1,
-p. 194; no integrability of the powers is assumed. -/
+$\|f+g\|_p^p=\|f\|_p^p+\|g\|_p^p$ in the extended nonnegative reals. No
+integrability of the powers is assumed.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, definition 7.1,
+p. 194, https://measure.axler.net/. The equality is derived here from the power integral. -/
 theorem eLpNorm_add_rpow_eq_of_ae_disjoint (hp : p ≠ 0) (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) (hfg : ∀ᵐ x ∂μ, f x = 0 ∨ g x = 0) :
     eLpNorm (f + g) p μ ^ (p : ℝ) = eLpNorm f p μ ^ (p : ℝ) + eLpNorm g p μ ^ (p : ℝ) := by
