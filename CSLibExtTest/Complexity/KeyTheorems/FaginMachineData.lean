@@ -10,7 +10,7 @@ module
 
 import CSLibExt.Complexity.KeyTheorems.Fagin.MachineData
 
-namespace MetaMathlibExt.Complexity.KeyTheorems.FaginMachineDataTest
+namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.MachineData
 
 open MetaMathlibExt.Complexity.KeyTheorems.Fagin Sentence Polynomial
 
@@ -24,4 +24,4 @@ example : hornerVal [1, 2, 1] 3 = 16 := rfl
 example : hornerVal [5, 0, 1] 2 = ∑ i ∈ Finset.range 3, [5, 0, 1].getD i 0 * 2 ^ i :=
   hornerVal_eq_sum _ _
 
-end MetaMathlibExt.Complexity.KeyTheorems.FaginMachineDataTest
+end MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.MachineData

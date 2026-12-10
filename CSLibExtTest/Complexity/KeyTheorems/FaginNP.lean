@@ -10,7 +10,7 @@ module
 
 import CSLibExt.Complexity.KeyTheorems.Fagin.NP.Decode
 
-namespace MetaMathlibExt.Complexity.KeyTheorems.FaginNPTest
+namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.NP
 
 open MetaMathlibExt.Complexity.KeyTheorems.Fagin MetaMathlibExt.Complexity.KeyTheorems.Fagin.NP
 open MetaMathlibExt.BitstringEncoding
@@ -52,4 +52,4 @@ example : (bitDecode (bitEncode ((1, [true]) : ℕ × List Bool)) : Option (ℕ 
 
 example : readNat (bitEncode ((1, [true]) : ℕ × List Bool)) 1 = some [true, true, false] := rfl
 
-end MetaMathlibExt.Complexity.KeyTheorems.FaginNPTest
+end MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.NP

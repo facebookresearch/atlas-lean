@@ -10,7 +10,7 @@ module
 
 import CSLibExt.Complexity.KeyTheorems.Fagin.Bounds
 
-namespace MetaMathlibExt.Complexity.KeyTheorems.FaginBoundsTest
+namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.Bounds
 
 open MetaMathlibExt.Complexity.KeyTheorems.Fagin Polynomial
 
@@ -22,4 +22,4 @@ example : ∃ k1 n0 : ℕ, 1 ≤ k1 ∧ ∀ n, n0 ≤ n → 5 < n ∧
   obtain ⟨k1, _k2, n0, hk1, _hk2, h⟩ := exists_params (X ^ 2) (X ^ 3) 0 [5]
   exact ⟨k1, n0, hk1, fun n hn => ⟨(h n hn).2.2.1 5 (by simp), (h n hn).2.2.2.1⟩⟩
 
-end MetaMathlibExt.Complexity.KeyTheorems.FaginBoundsTest
+end MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.Bounds

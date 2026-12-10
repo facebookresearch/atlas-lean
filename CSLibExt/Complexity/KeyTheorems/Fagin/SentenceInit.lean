@@ -114,8 +114,6 @@ theorem nb_ne_nil (hk : 0 < D.k2) (j : ℕ) : D.nb j ≠ [] := blk_ne_nil hk
 
 theorem length_nb (j : ℕ) : (D.nb j).length = D.k2 := length_blk _ _
 
-theorem length_τ : D.τ.length = D.k1 := length_blk _ _
-
 theorem eval_exs_nb {S : ℕ → List α → Prop} (j : ℕ) (φ : NFO) :
     Eval S (exs (D.nb j) φ) ρ ↔ ∃ v : List α, v.length = D.k2 ∧ Eval S φ (upds ρ (D.nb j) v) := by
   unfold Data.nb; exact eval_exs_blk _ _ _ _

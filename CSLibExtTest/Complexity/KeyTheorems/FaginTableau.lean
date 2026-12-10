@@ -11,7 +11,7 @@ module
 import CSLibExt.Complexity.KeyTheorems.Fagin.Tableau
 import CSLibExtTest.Computability.Complexity.CookLevinSituationTests
 
-namespace MetaMathlibExt.Complexity.KeyTheorems.FaginTableauTest
+namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.Tableau
 
 open Turing Cslib.Complexity.CookLevin.Situation MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tableau
@@ -67,4 +67,4 @@ example : ¬ StepOK exE 16
   revert h1
   decide
 
-end MetaMathlibExt.Complexity.KeyTheorems.FaginTableauTest
+end MetaMathlibExt.Complexity.KeyTheorems.Fagin.Tests.Tableau

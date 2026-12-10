@@ -142,12 +142,6 @@ theorem cellF_eq (hF : FunOK D S) {t s j : ℕ} (ht : t < n ^ D.k1) (hs : s < D.
   · exact hu _ h1 _ hc hlt ⟨h2, h⟩
   · exact hu _ hc _ h1 hlt ⟨h, h2⟩
 
-theorem forall_tval_eq {m c : ℕ} (hc : c < n ^ m) (P : List (Fin n) → Prop) :
-    (∀ w : List (Fin n), w.length = m → tval n w = c → P w) ↔ P (tup n m c) := by
-  constructor
-  · intro h; exact h _ (length_tup hc) (tval_tup hc)
-  · intro h w hw hwc; rw [← tup_tval hw, hwc]; exact h
-
 theorem lt_pow_of_lt {m c : ℕ} (hL : Large D (n := n)) (hm : 1 ≤ m) (hc : c < n) : c < n ^ m :=
   lt_of_lt_of_le hc (by
     calc n = n ^ 1 := (pow_one n).symm
