@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.AhoTreeCharacterizationWanted
+public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import Domains.Biology.Phylogenetics.AhoTreeCharacterization
 
 /-! # Edge contraction preserves least resolved trees of best match graphs -/
 
