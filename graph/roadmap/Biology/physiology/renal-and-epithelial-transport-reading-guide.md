@@ -188,4 +188,4 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 ### 2026
 
 - [An approach based on linear programming to build experimentally driven pump-leak models](<https://doi.org/10.1016/j.bpj.2026.01.021>). *Biophysical Journal*.
-- [Stability and Robustness of a Generalized Pump-Leak Model for Epithelial Vesicles](<https://doi.org/10.1007/s11538-026-01683-7>). *Bulletin of Mathematical Biology*. Cited on the roadmap: [Passive Donnan equilibrium of the two-compartment pump–leak model](../systems-biology/two-compartment-pump-leak-model/passive-donnan-equilibrium-of-the-two-compartment-pump-leak-model.md).
+- [Stability and Robustness of a Generalized Pump-Leak Model for Epithelial Vesicles](<https://doi.org/10.1007/s11538-026-01683-7>). *Bulletin of Mathematical Biology*. Cited on the roadmap: [Passive Donnan equilibrium of the two-compartment pump–leak model](../systems-biology/membrane-transport/two-compartment-pump-leak-model/passive-donnan-equilibrium-of-the-two-compartment-pump-leak-model.md).

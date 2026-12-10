@@ -22,7 +22,7 @@ Generically (one input parameter), infinitesimal homeostasis occurs through exac
 
 ## Depends on
 
-- [Perfect adaptation](../../integral-feedback-and-perfect-adaptation/has-perfect-adaptation.md)
+- [Perfect adaptation](../../receptor-signaling-and-adaptation/integral-feedback-and-perfect-adaptation/has-perfect-adaptation.md)
 
 ## Expansion
 

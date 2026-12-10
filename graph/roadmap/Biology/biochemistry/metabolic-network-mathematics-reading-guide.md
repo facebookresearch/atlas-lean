@@ -2,12 +2,12 @@
 
 Suppose that $P=\{v:Sv=0,\;\ell\leq v\leq u\}$ is nonempty and the coordinate bounds are finite. Maximizing a linear objective $c^\mathsf{T}v$ gives a value $z^*$, but not necessarily a unique vector. To ask whether coordinate $j$ is determined at the optimum, minimize and maximize $v_j$ on $P\cap\{v:c^\mathsf{T}v=z^*\}$. Different endpoints exhibit alternate optima. These are coordinate ranges, not independent choices: endpoints for two coordinates need not be attainable together.
 
-The [Feasible fluxes of flux balance analysis](../systems-biology/stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md) and the [Optimal value of flux balance analysis](../systems-biology/stochastic-mass-action-metabolic-control-and-flu/fba-value.md) distinguish the input set from the number returned by optimization. Thermodynamic estimation supplies different information. Component contribution estimates consistent standard reaction Gibbs energies; those estimates are not measurements of the individual fluxes. The first question is about a feasible set, the second about energetic data constraining a model.
+The [Feasible fluxes of flux balance analysis](../systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md) and the [Optimal value of flux balance analysis](../systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fba-value.md) distinguish the input set from the number returned by optimization. Thermodynamic estimation supplies different information. Component contribution estimates consistent standard reaction Gibbs energies; those estimates are not measurements of the individual fluxes. The first question is about a feasible set, the second about energetic data constraining a model.
 
 ## Depends on
 
-- [Feasible fluxes of flux balance analysis](../systems-biology/stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
-- [Optimal value of flux balance analysis](../systems-biology/stochastic-mass-action-metabolic-control-and-flu/fba-value.md)
+- [Feasible fluxes of flux balance analysis](../systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
+- [Optimal value of flux balance analysis](../systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fba-value.md)
 
 ## Sources
 
@@ -63,7 +63,7 @@ These 88 publications are ordered by year. A link to a mathematical article iden
 - [Modular metabolic control analysis of large responses](<https://doi.org/10.1111/j.1742-4658.2006.05575.x>). *The FEBS Journal*.
 - [Putative regulatory sites unraveled by network‐embedded thermodynamic analysis of metabolome data](<https://doi.org/10.1038/msb4100074>). *Molecular Systems Biology*.
 - [Structural kinetic modeling of metabolic networks](<https://doi.org/10.1073/pnas.0600013103>). *Proceedings of the National Academy of Sciences*.
-- [Systematic assignment of thermodynamic constraints in metabolic network models](<https://doi.org/10.1186/1471-2105-7-512>). *BMC Bioinformatics*. Cited on the roadmap: [Flux balance with fixed chemical potentials is a bounded linear program](../systems-biology/stochastic-mass-action-metabolic-control-and-flu/thermodynamic-flux-balance/fixed-potential-flux-balance-bounds.md).
+- [Systematic assignment of thermodynamic constraints in metabolic network models](<https://doi.org/10.1186/1471-2105-7-512>). *BMC Bioinformatics*. Cited on the roadmap: [Flux balance with fixed chemical potentials is a bounded linear program](../systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/thermodynamic-flux-balance/fixed-potential-flux-balance-bounds.md).
 
 ### 2007
 

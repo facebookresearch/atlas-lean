@@ -4,7 +4,7 @@ Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polyn
 $\rho$ of reactions, $\kappa \in \mathbb{R}^\rho$ with $\kappa_r \ge 0$ for every $r$, and
 $c \in \mathbb{R}^S$ with $c_s \ge 0$ for every $s$ that is
 [complex balanced](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md) for $\kappa$. Let $\lambda_r$ be the
-[mass-action propensities](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/propensity.md) and consider the
+[mass-action propensities](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/propensity.md) and consider the
 [stochastic mass-action network](mass-action.md) of $N$ and $\kappa$, with
 [generator](../non-explosion-of-stochastic-reaction-networks/generator.md)
 $L V(x) = \sum_r \lambda_r(x) \bigl(V(x - \mathrm{src}(r) + \mathrm{prod}(r)) - V(x)\bigr)$,
@@ -16,7 +16,7 @@ $L V(x) \le a V(x) + b$ and $\sum_s x_s \le V(x)$ for every $x \in \mathbb{N}^S$
 then does not explode from any state.
 
 Then for every $g : \mathbb{N}^S \to \mathbb{R}$ with $0 \le g \le 1$ and every $\theta > 0$, with
-the [product-form Poisson weights](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
+the [product-form Poisson weights](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
 $\pi_c(x) = \prod_{s \in S} c_s^{x_s} e^{-c_s} / x_s!$ (with $0^0 = 1$),
 
 $$\sum_{x \in \mathbb{N}^S} \pi_c(x)\, \mathbb{E}\Bigl[\int_0^\infty \theta e^{-\theta t}\,

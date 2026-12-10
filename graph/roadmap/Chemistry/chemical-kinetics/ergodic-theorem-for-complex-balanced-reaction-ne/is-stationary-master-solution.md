@@ -3,7 +3,7 @@
 Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 with finite species set `S` and finite reaction set `ρ`, let `κ ∈ ℝ^ρ`, and let
 `λ_r(x) = κ_r ∏_s x_s (x_s - 1) ⋯ (x_s - src(r)_s + 1)` be the
-[stochastic mass-action propensities](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
+[stochastic mass-action propensities](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
 with rate constants `κ`. A function `p : ℕ^S → ℝ` solves the stationary chemical master equation
 with rate constants `κ` when, at every state `x ∈ ℕ^S`,
 

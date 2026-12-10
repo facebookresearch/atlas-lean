@@ -20,7 +20,7 @@ where the weights $\lambda = (\lambda_0, \dots, \lambda_{L-1})$ form the station
 
 ## Depends on
 
-- [Non-explosivity of complex-balanced stochastic reaction networks](../../../stochastic-reaction-networks/non-explosivity-of-complex-balanced-stochastic-reaction-networks.md)
+- [Non-explosivity of complex-balanced stochastic reaction networks](../../../stochastic-reaction-networks-and-simulation/stochastic-reaction-networks/non-explosivity-of-complex-balanced-stochastic-reaction-networks.md)
 
 ## Expansion
 

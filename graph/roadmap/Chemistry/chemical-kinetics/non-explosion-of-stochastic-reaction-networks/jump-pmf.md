@@ -6,7 +6,7 @@ $\lambda$. Its jump kernel gives, for each state $x \in \mathbb{N}^S$, a probabi
 $P(x, \cdot)$ on $\mathbb{N}^S$, the law of the next state. At a state with $\lambda(x) = 0$ (an
 absorbing state) it is the point mass at $x$. At a state with $\lambda(x) > 0$ it is the image of
 the [law of the next reaction](reaction-pmf.md) under $r \mapsto x - \mathrm{src}(r) + \mathrm{prod}(r)$,
-the [state after $r$ fires](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/fire.md):
+the [state after $r$ fires](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fire.md):
 for $y \in \mathbb{N}^S$,
 
 $$

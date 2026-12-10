@@ -18,12 +18,12 @@ so both $v_1$ and $v_2$ have FVA range $[0, 1]$, yet the product-box corner $(1,
 
 - [Flux balance analysis as a linear program](../flux-balance-analysis/flux-balance-analysis-as-a-linear-program.md)
 - [Flux variability analysis and optimal FBA face](flux-variability-analysis-optimal-face.md)
-- [Feasible flux balance problem attains its optimum](../../../stochastic-mass-action-metabolic-control-and-flu/exists-fba-value-eq.md)
+- [Feasible flux balance problem attains its optimum](../../../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/exists-fba-value-eq.md)
 
 ## Proof depends on
 
 - [Flux variability analysis and optimal FBA face](flux-variability-analysis-optimal-face.md)
-- [Feasible flux balance problem attains its optimum](../../../stochastic-mass-action-metabolic-control-and-flu/exists-fba-value-eq.md)
+- [Feasible flux balance problem attains its optimum](../../../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/exists-fba-value-eq.md)
 
 ## Sources
 
