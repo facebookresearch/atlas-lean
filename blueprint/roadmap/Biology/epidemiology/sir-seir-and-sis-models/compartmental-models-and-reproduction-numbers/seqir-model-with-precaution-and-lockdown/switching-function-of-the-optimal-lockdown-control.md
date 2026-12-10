@@ -24,7 +24,10 @@ $M^*(t) = b$ where $\Phi(t) < 0$, $M^*(t) = a$ where $\Phi(t) > 0$, and on any i
 
 ## Depends on
 
-- [Basic reproduction number and endemic equilibrium of the SEQIR model](basic-reproduction-number-and-endemic-equilibrium-of-the-seqir-model.md)
+- [Basic reproduction number of the SEQIR model](basic-reproduction-number-of-the-seqir-model.md)
+- [Endemic equilibrium of the SEQIR model](endemic-equilibrium-of-the-seqir-model.md)
+- [Stability of the disease-free SEQIR equilibrium](stability-of-the-disease-free-seqir-equilibrium.md)
+- [Transcritical bifurcation of the SEQIR model](transcritical-bifurcation-of-the-seqir-model.md)
 
 ## Expansion
 

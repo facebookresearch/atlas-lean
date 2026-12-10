@@ -4,7 +4,10 @@
 - [Conservation of the SIS population](total-eq.md)
 - [Threshold theorem for the SIS model](deriv-infected-pos-iff.md)
 - [Reduction of the SIS model to the logistic equation](has-deriv-at-infected-logistic.md)
-- [Global phase portrait of the SIS model on the Poincaré disc](global-phase-portrait-of-the-sis-model-on-the-poincare-disc.md)
+- [Invariant lines of the SIS model](invariant-lines-of-the-sis-model.md)
+- [Finite equilibria of the SIS model](finite-equilibria-of-the-sis-model.md)
+- [Infinite singular points of the SIS model](infinite-singular-points-of-the-sis-model.md)
+- [Two global phase portraits of the SIS model](two-global-phase-portraits-of-the-sis-model.md)
 
 ## The explicit solution
 
