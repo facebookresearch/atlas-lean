@@ -11,7 +11,6 @@ Linear and branching-time temporal logics interpreted over infinite words and tr
 - [Linear-time μ-calculus](linear-time-calculus/README.md)
 - [Model checking for computation tree logic](model-checking-for-computation-tree-logic/README.md)
 - [Model checking for linear temporal logic](model-checking-for-linear-temporal-logic/README.md)
-- [Model-checking algorithms](model-checking-algorithms-2/README.md)
 - [Temporal induction and invariant principles for LTL](temporal-induction-and-invariant-principles-for/README.md)
 - [The run semantics of LTL agrees with the ω-word semantics](the-run-semantics-of-ltl-agrees-with-the-word-se/README.md)
 - [Universal CTL* and state-run semantics](universal-ctl-and-state-run-semantics/README.md)

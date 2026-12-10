@@ -22,15 +22,7 @@ Then the control reproduction number is
 
 $$\mathcal R_v=\sum_{j=1}^{4}\sum_{k=1}^{N}\sum_{m=k}^{N}\alpha_{jk}A_k\,\tilde c_{jm}\,\beta_{jm}\,d_{jm}\Big(\prod_{s=k}^{m-1}\pi_{js}\Big)\frac{\tilde T_{jk}}{\tilde T_{jm}} .$$
 
-Here $\tilde c_{jm}/\tilde T_{jm}$ stands for $A_m/\sum_rA_r\tilde P_r$, so the terms of a class that is empty at the disease-free equilibrium ($\tilde T_{jk}=0$) vanish. Without vaccination ($\rho_{in}\equiv0$) only the naive class is populated at the disease-free equilibrium, and $\mathcal R_v$ reduces to the basic reproduction number $\mathcal R_0$, the same sum restricted to $j=1$.
-
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Expansion
-
-An individual infected in class $(j,k)$ stays infectious in age group $m\ge k$ for mean time $d_{jm}$ and survives, still infectious, from group $s$ to $s+1$ with probability $\pi_{js}$. While in $(j,m)$ it infects members of $(j,k)$ at rate $\alpha_{jk}A_k\beta_{jm}\tilde c_{jm}/\tilde T_{jm}$ per susceptible, and there are $\tilde T_{jk}$ of them; summing over ages $m\ge k$, entry classes $(j,k)$ and immune classes gives $\mathcal R_v$. Formally, solving $I_{jm}=d_{jm}(\Lambda_{jm}S_{jm}+\tau_{m-1}I_{j,m-1})$ recursively gives $I_{jm}=Q_{jm}\lambda$, and substituting into the definition of $\lambda$ and dividing by $\lambda$ gives the endemic threshold $1=\sum_{j,m}A_m\beta_{jm}Q_{jm}/\sum_rA_rP_r$; evaluating at the disease-free equilibrium gives the formula, which is confirmed as the dominant eigenvalue of the next-generation matrix.
+Here $\mathcal R_v=\rho(FV^{-1})$ is the spectral radius of the next-generation matrix of the infected equations at the disease-free equilibrium, with $F$ the matrix of new infections and $V$ the matrix of removal and aging. All rates, contact rates, susceptibilities, infectivities and class sizes are nonnegative, every infected exit rate $\tau_m+\mu_m+\gamma_{jm}$ and the sum $\sum_rA_r\tilde P_r$ are positive, and $\tilde c_{jm}/\tilde T_{jm}$ stands for $A_m/\sum_rA_r\tilde P_r$, so the terms of a class that is empty at the disease-free equilibrium ($\tilde T_{jk}=0$) vanish. If moreover there is no vaccination ($\rho_{in}\equiv0$) and every non-naive susceptible class has a positive exit rate $\tau_n+\mu_n+\omega_{in}>0$ ($2\le i\le5$), then only the naive class is populated at the disease-free equilibrium, and $\mathcal R_v$ equals the basic reproduction number $\mathcal R_0=\rho(F_1V_1^{-1})$ of the naive-only subsystem ($F_1$, $V_1$ the blocks of $F$ and $V$ for $j=1$), which is the same sum restricted to $j=1$.
 
 ## Sources
 

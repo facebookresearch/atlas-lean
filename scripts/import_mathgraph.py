@@ -7,7 +7,7 @@
     python scripts/import_mathgraph.py --check-map [--base REV]
 
 The manifest is an allowlist: each JSON line authorises one page, planned or credited to one Mathlib declaration
-(docs/BLUEPRINT.md, "Mathlib-credited pages"), its annotation and its row of scripts/mathgraph-map.jsonl. Nothing else
+(docs/graph/maintaining.md, "Mathlib-credited pages"), its annotation and its row of scripts/mathgraph-map.jsonl. Nothing else
 of mathgraph is read. The file must have the SHA-256 given, which the review approved, every row must match
 MANIFEST_SCHEMA and pass the checks docs/mathgraph-import.md lists, and the whole change is laid out and checked before
 anything is written: a check that fails stops the run, writes nothing, names the problems found and exits 1. --check
@@ -71,7 +71,7 @@ MAP = wiki.ROOT / "scripts" / "mathgraph-map.jsonl"
 # Manifest paths are relative to the repository, under this folder.
 PREFIX = "blueprint/roadmap/"
 SKETCH = "Proof sketch"
-# CONTRIBUTING.md, Graph PRs: under 3,000 changed files, the most GitHub shows in one diff.
+# docs/contributing/working.md, Graph PRs: under 3,000 changed files, the most GitHub shows in one diff.
 MAX_CHANGED_FILES = 2999
 # Autoform's audit (overfull-container) reports an article above 24 direct children, and a `navigation: module` page
 # above wiki.MAX_MODULE_CHILDREN; generate_wiki splits a listing into parts of wiki.MAX_CHILDREN.
@@ -143,7 +143,7 @@ MANIFEST_SCHEMA = {
         },
     },
     # A Mathlib-credited row states what its declaration states, with no sketch and no prerequisite of its own: the
-    # build derives its edges (docs/BLUEPRINT.md, "Mathlib-credited pages"). Only such a row names a declaration.
+    # build derives its edges (docs/graph/maintaining.md, "Mathlib-credited pages"). Only such a row names a declaration.
     "if": {"required": ["kind"], "properties": {"kind": {"const": "mathlib"}}},
     "then": {
         "required": ["mathlib"],
@@ -277,7 +277,7 @@ class Page(wiki.Target):
 @dataclass
 class Wiki:
     """What the checks read of the wiki: each page's annotation and the pages that have more than one, the annotation
-    ids, the card folders (docs/cards.md), the addresses the card move ledger records and the keys the map holds, each
+    ids, the card folders (docs/graph/cards.md), the addresses the card move ledger records and the keys the map holds, each
     with its line of the map and the page it was imported at."""
 
     owners: dict[Path, dict]
@@ -619,7 +619,7 @@ def read_wiki(problems: list[str]) -> Wiki:
 
 def annotation_owners() -> tuple[dict[Path, dict], set[Path], set[str], set[Path]]:
     """Each page's annotation, as the sync reads the rows (sync_wiki.read_annotations), by the page's resolved path; the
-    pages with more than one; the annotation ids; and the card folders (docs/cards.md)."""
+    pages with more than one; the annotation ids; and the card folders (docs/graph/cards.md)."""
     owners: dict[Path, dict] = {}
     doubled: set[Path] = set()
     ids: set[str] = set()
@@ -760,7 +760,7 @@ def claim_problems(name: str, claims: list[tuple[Path, str]], own: Path | None =
 
 def mathlib_problems(rows: list[Row]) -> list[str]:
     """What keeps the manifest's Mathlib-credited rows from crediting their declarations as sync_wiki reads credit
-    (docs/BLUEPRINT.md, "Mathlib-credited pages"): the links folder's credits are ambiguous, which `sync_wiki.py
+    (docs/graph/maintaining.md, "Mathlib-credited pages"): the links folder's credits are ambiguous, which `sync_wiki.py
     mathlib-names` refuses too (credited_mathlib); a declaration two rows name, or that a page already credits, to
     Mathlib or as a declaration of this project (claimants), while a declaration has one page; or lake-manifest.json
     pins no Mathlib revision, which the map records (pinned_mathlib). A row an earlier sync wrote with a module and a
@@ -843,8 +843,8 @@ def page_identity(target: str, known: Wiki) -> tuple[dict | None, list[str]]:
         problems.append(f"{target} has more than one annotation row, so no one identity to bind")
     own = annotation.get("extensions", {}).get(sync.OWN)
     if isinstance(own, dict) and "held" in own:
-        problems.append(f"{target} is held back, and unlinked until its declaration is fixed (docs/BLUEPRINT.md, "
-                        "Maintaining articles); a held page is no dependency of an imported page")
+        problems.append(f"{target} is held back, and unlinked until its declaration is fixed (docs/graph/maintaining.md); "
+                        "a held page is no dependency of an imported page")
     identity = {"path": target, "statement_sha256": statement_sha256(page),
                 "annotation_sha256": annotation_sha256(annotation)}
     return identity, problems
@@ -954,18 +954,13 @@ def check_planned(row: Row, problems: list[str]) -> None:
 
 
 def field_folders(taxonomy: dict) -> dict[str, dict]:
-    """Each field and subfield of the taxonomy, by its folder below blueprint/roadmap."""
-    folders = {}
-    for subject, entry in taxonomy["subjects"].items():
-        for spec in entry["fields"]:
-            folders[f"{subject}/{spec['slug']}"] = spec
-            for sub in spec["subfields"]:
-                folders[f"{subject}/{spec['slug']}/{sub['slug']}"] = sub
-    return folders
+    """Each field and subfield of the taxonomy, at any depth, by its folder below blueprint/roadmap."""
+    return {f"{subject}/{path}": spec for subject, entry in taxonomy["subjects"].items()
+            for path, spec in wiki.taxonomy_folders(entry["fields"])}
 
 
 def field_kind(folder: str) -> str:
-    return "subfield" if folder.count("/") == 2 else "field"
+    return "subfield" if folder.count("/") >= 2 else "field"
 
 
 def topic_folders(taxonomy: dict) -> dict[str, tuple[str, str, str]]:
@@ -1020,13 +1015,12 @@ def home(row: Row, fields: dict, topics: dict, count: Counter, problems: list[st
 
 def generator_order(folder: str, title: str, kids: list, fields: dict) -> list:
     """The children of a folder the importer makes, in the order generate_wiki.subject_tree gives a folder's: a field's
-    subfields first, in the taxonomy's order; then its other children, as a subfield's and a topic's children, each
+    or subfield's subfields first, in the taxonomy's order; then its other children, as a topic's children, each
     after the siblings whose pages its pages use (generate_wiki.dependency_order), the rest by title, titles equal up
     to case by file name; and a child folder
     titled like the folder is flattened into it, its pages leading (generate_wiki.namesake_first). The child folders
     hold their own children already (see make_plan's build), as subject_tree's do, so that the order sees them."""
-    field = folder in fields and field_kind(folder) == "field"
-    order = [sub["slug"] for sub in fields[folder]["subfields"]] if field else []
+    order = [sub["slug"] for sub in fields[folder].get("subfields", [])] if folder in fields else []
     subfields = sorted((kid for kid in kids if isinstance(kid, wiki.Container) and kid.slug in order
                         and f"{folder}/{kid.slug}" in fields), key=lambda kid: order.index(kid.slug))
     rest = [kid for kid in kids if all(kid is not subfield for subfield in subfields)]
@@ -1037,7 +1031,7 @@ def generator_order(folder: str, title: str, kids: list, fields: dict) -> list:
 
 
 def card_holding(folder: Path, cards: set[Path]) -> Path | None:
-    """The card a folder is or lies in (docs/cards.md), found as sync_wiki.apply_declarations finds it; None if none."""
+    """The card a folder is or lies in (docs/graph/cards.md), found as sync_wiki.apply_declarations finds it; None if none."""
     roadmap = wiki.ROADMAP.resolve()
     for up in (folder.resolve(), *folder.resolve().parents):
         if up in cards:
@@ -1122,7 +1116,7 @@ def lay_out(directory: Path, kids: list, taken: dict[str, str], retired: set[str
     the names their pages and subfolders have, existing and new (see existing_names). A new part (`part-NN`) is
     numbered after the parts its folder has, by generate_wiki.chunk or grouped, and is refused if its path is taken;
     any other new folder takes the name the taxonomy gives it, which may not have a part's form, and is refused if its
-    folder's list has that name. A folder whose address the card move ledger records (docs/cards.md) is refused
+    folder's list has that name. A folder whose address the card move ledger records (docs/graph/cards.md) is refused
     too."""
     here = directory.relative_to(wiki.ROADMAP).as_posix()
     for kid in kids:
@@ -1313,7 +1307,7 @@ def read_as_written(page: Page, text: str, sections: list[tuple[str, str]]) -> b
 def page_annotation(row: Row, path: Path) -> dict:
     """The annotation of a row's page at *path*: its fresh id and seed; the pending prerequisites and `not_ready` flag
     of a page that has any; and for a Mathlib-credited row, its Lean link to Mathlib's repository with the declaration
-    and its module, and Autoform's `mathlib` flag (docs/BLUEPRINT.md, "Mathlib-credited pages"). Never a `kind` or a
+    and its module, and Autoform's `mathlib` flag (docs/graph/maintaining.md, "Mathlib-credited pages"). Never a `kind` or a
     `status`, which lean-facts derives."""
     data = row.data
     annotation: dict = {"subject": [{"type": "generic", "uri": "../" + path.relative_to(wiki.VAULT).as_posix()}],
@@ -1536,7 +1530,7 @@ def make_plan(manifest: Path, digest: str) -> Plan:
         holder = card_holding(wiki.ROADMAP / found[0], known.cards) if found else None
         if holder is not None:
             problems.append(f"{row.where()}: its folder {PREFIX}{found[0]} is in the card {repo_path(holder)}/, which "
-                            "holds only the statements its editors place in it (docs/cards.md)")
+                            "holds only the statements its editors place in it (docs/graph/cards.md)")
         elif found and make(found[0]):
             pages[row.key] = Page.of(row, found[1])
             children[found[0]].append(pages[row.key])

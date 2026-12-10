@@ -47,6 +47,5 @@ concern inverse images and change of group.
   §4, pp. 225–228 (principal bundles over any base scheme, Définition 4.1, Proposition 4.2,
   Corollaire 4.3, the associated bundles and Définition 4.4), and §5, pp. 230–231 (over a connected
   base, principal bundles under a finite constant group are principal coverings).
-- J. S. Milne, *Lectures on Étale Cohomology*, course notes, version 2.21 (2013),
-  <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: Proposition 10.6, p. 73; §11, the definition of
+- J. S. Milne, *Lectures on Étale Cohomology*, course notes, version 2.21 (2013), <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: Proposition 10.6, p. 73; §11, the definition of
   principal homogeneous spaces, p. 76, Proposition 11.1, p. 77, Remark 11.2 and Example 11.3, p. 78.

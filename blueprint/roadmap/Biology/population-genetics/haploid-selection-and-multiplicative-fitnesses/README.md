@@ -7,6 +7,9 @@
 - [Diploid selection with multiplicative fitnesses as haploid selection](diploid-eq-haploid-of-mul.md)
 - [Multiplicative haploid selection preserves linkage equilibrium](recombine-select-eq-mul.md)
 - [Multiplicative selection and recombination create no disequilibrium](linkage-diseq-recombine-select-of-mul.md)
+- [Haploid two-locus selection](select-haplotypes.md)
+- [Allele-frequency update in linkage equilibrium](allele-update.md)
+- [Haploid two-locus selection converges, and almost always to a loss of diversity](haploid-two-locus-convergence-and-loss-o.md)
 
 - [Haploid selection and the crossproduct ratio: epistasis generates linkage disequilibrium](epistasis-generates-linkage-disequilibrium.md)
 

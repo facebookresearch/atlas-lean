@@ -1,4 +1,4 @@
-# No non-exponential solution of the Rényi–Vincze conditions
+# Negation of a non-exponential Rényi–Vincze solution (Hayman Problem 2.32), as a statement
 
 There are no function
 $f : \mathbb{C} \to \mathbb{C}$ and real numbers $a_0, a_1, a_2, \dots$ such that $f$ is not the

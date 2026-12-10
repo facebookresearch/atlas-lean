@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/RepresentationTheory/Rep/ZModRestrict.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6b4c8404a12e169c5ec7b5d234a3c2d3563205e237b4bb7135724497831c4661", "rationale": "Atlas presents residue-to-integer restriction of representations, morphisms and isomorphisms, with the original carriers, actions, independent universes and every source modulus, including zero. The representation object reuses the existing Rep.toZMod construction at target modulus zero and its evaluation law from the small shared Rep.ToZMod module, selecting the canonical integer-module structure on the same carrier. Morphism and isomorphism maps retain their original values; unused scalar-action restatements are omitted. No algebraic hypothesis is added, and the original legal credits remain.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "d1d3f35ed88fb982a98771b509322f999d058b1e3bf7307b75233e58ca98160c"}
-  ]
-}
