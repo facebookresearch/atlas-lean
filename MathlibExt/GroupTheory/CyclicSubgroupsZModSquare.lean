@@ -19,7 +19,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -131,9 +131,17 @@ private theorem nsmul_eq_zero_of_dvd_mul_val {m : ℕ} {z : ZMod N} [NeZero N]
 
 variable [NeZero N]
 
+theorem eq_of_mul_unimodularRow_eq {a c : ZMod N} (h : IsUnimodularRow a c)
+    {r s : ZMod N} (h1 : r * a = s * a) (h2 : r * c = s * c) : r = s := by
+  obtain ⟨x, y, hxy⟩ := h
+  calc r = r * (x * a + y * c) := by rw [hxy, mul_one]
+    _ = x * (r * a) + y * (r * c) := by ring
+    _ = x * (s * a) + y * (s * c) := by rw [h1, h2]
+    _ = s * (x * a + y * c) := by ring
+    _ = s := by rw [hxy, mul_one]
+
 theorem IsUnimodularRow.addOrderOf_eq {a c : ZMod N} (h : IsUnimodularRow a c) :
     addOrderOf ((a, c) : ZMod N × ZMod N) = N := by
-  obtain ⟨x, y, hxy⟩ := h
   have hdvdN : addOrderOf ((a, c) : ZMod N × ZMod N) ∣ N := by
     refine addOrderOf_dvd_iff_nsmul_eq_zero.mpr ?_
     rw [nsmul_pair]
@@ -148,13 +156,8 @@ theorem IsUnimodularRow.addOrderOf_eq {a c : ZMod N} (h : IsUnimodularRow a c) :
     have ha : addOrderOf ((a, c) : ZMod N × ZMod N) • a = 0 := congrArg Prod.fst hsmul
     have hc : addOrderOf ((a, c) : ZMod N × ZMod N) • c = 0 := congrArg Prod.snd hsmul
     rw [nsmul_eq_mul] at ha hc
-    have hzero : ((addOrderOf ((a, c) : ZMod N × ZMod N) : ℕ) : ZMod N) = 0 := by
-      calc ((addOrderOf ((a, c) : ZMod N × ZMod N) : ℕ) : ZMod N)
-          = (addOrderOf ((a, c) : ZMod N × ZMod N) : ZMod N) * (x * a + y * c) := by
-            rw [hxy, mul_one]
-        _ = x * ((addOrderOf ((a, c) : ZMod N × ZMod N) : ZMod N) * a)
-              + y * ((addOrderOf ((a, c) : ZMod N × ZMod N) : ZMod N) * c) := by ring
-        _ = 0 := by rw [ha, hc, mul_zero, mul_zero, add_zero]
+    have hzero : ((addOrderOf ((a, c) : ZMod N × ZMod N) : ℕ) : ZMod N) = 0 :=
+      eq_of_mul_unimodularRow_eq N h (by rw [ha, zero_mul]) (by rw [hc, zero_mul])
     exact (ZMod.natCast_eq_zero_iff _ _).mp hzero
   exact Nat.dvd_antisymm hdvdN hN
 
@@ -246,15 +249,6 @@ theorem zmultiples_unit_mul (u : (ZMod N)ˣ) (x : ZMod N × ZMod N) :
       rw [← mul_assoc, u.inv_mul, one_mul]
     exact Prod.ext h1 h2
   rwa [hx] at hmem
-
-theorem eq_of_mul_unimodularRow_eq {a c : ZMod N} (h : IsUnimodularRow a c)
-    {r s : ZMod N} (h1 : r * a = s * a) (h2 : r * c = s * c) : r = s := by
-  obtain ⟨x, y, hxy⟩ := h
-  calc r = r * (x * a + y * c) := by rw [hxy, mul_one]
-    _ = x * (r * a) + y * (r * c) := by ring
-    _ = x * (s * a) + y * (s * c) := by rw [h1, h2]
-    _ = s * (x * a + y * c) := by ring
-    _ = s := by rw [hxy, mul_one]
 
 theorem IsUnimodularRow.unit_mul {a c : ZMod N} (h : IsUnimodularRow a c)
     (u : (ZMod N)ˣ) :

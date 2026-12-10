@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.FourEngelGroupsKourovka9Problem50Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.50 (Yu. P.
-Razmyslov). UnsolvedMath record UM-00700583 (`KOU-9.50`), dataset ulamai/UnsolvedMath v1.8.0.
+Razmyslov). UnsolvedMath record UM-00700583 (`KOU-9.50`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A group is `4`-Engel if `[x, y, y, y, y] = 1` for all `x, y`, with left-normed commutators and `[u,
 v] = u⁻¹ v⁻¹ u v` (`engelComm` of the 11.88 entry). "Without elements of order `2` and `5`" means no

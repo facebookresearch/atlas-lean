@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.OneRelatorSurfaceGroupKourovka20Problem22Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.22 (B. Fine, G. Rosenberger, L. Wienke).
-UnsolvedMath record UM-00701680 (`KOU-20.22`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701680 (`KOU-20.22`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A one-relator group is isomorphic to `⟨x₁, …, xₙ | r⟩` (`PresentedGroup {r}`); free is Mathlib's
 `IsFreeGroup`; infinite index is `Subgroup.index = 0`. A surface group is the fundamental group of a
