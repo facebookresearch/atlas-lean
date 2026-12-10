@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Asymptotics/NoncrossingChordDiagramNormalLimit.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "5fee3d5576c96316d09141777536ea02e43f70ef16244a6ef1e378830e817d8f", "rationale": "Moved the short-chord normal limit from WantedExt/Analysis/Asymptotics/NoncrossingChordDiagramNormalLimitWanted.lean when it was proved, preserving the declaration name and statement. Also: proof refactor — share (k-1)/k ratio facts in chord diagram normal limit (quality pass); no statement or docstring changes."}
+  ]
+}
