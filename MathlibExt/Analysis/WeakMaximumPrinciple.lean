@@ -14,7 +14,6 @@ public import Mathlib.Topology.Order.Compact
 import MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Weak maximum principle for nondivergence-form uniformly elliptic operators
@@ -53,55 +52,6 @@ open MathlibExt.Analysis.PDE.NondivergenceFormElliptic (IsUniformlyElliptic)
 open MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple
 
 namespace MathlibExt.Analysis.WeakMaximumPrincipleWanted
-
-private theorem weighted_hessian_nonpos {n : ℕ} {f : E n → ℝ} {x : E n}
-    (hf : ContDiffAt ℝ 2 f x) (hmax : IsLocalMax f x)
-    {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosSemidef) :
-    (∑ i, ∑ j, A i j *
-      iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]) ≤ 0 := by
-  classical
-  obtain ⟨m, v, hv⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.mp hA
-  have hsum (w : E n) : ∑ i, w i • EuclideanSpace.single i 1 = w := by
-    simpa using (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr w
-  have hquad (w : E n) :
-      (∑ i, ∑ j, w i * w j *
-        iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]) =
-      iteratedFDeriv ℝ 2 f x ![w, w] := by
-    simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-    calc
-      _ = (fderiv ℝ (fderiv ℝ f) x)
-          (∑ i, w i • EuclideanSpace.single i 1)
-          (∑ j, w j • EuclideanSpace.single j 1) := by
-        simp only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul, Finset.mul_sum,
-          mul_assoc]
-        rw [Finset.sum_comm]
-        apply Finset.sum_congr rfl
-        intro i _
-        apply Finset.sum_congr rfl
-        intro j _
-        ring
-      _ = _ := by rw [hsum]
-  have heq : (∑ i, ∑ j, A i j *
-      iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]) =
-      ∑ k, iteratedFDeriv ℝ 2 f x ![WithLp.toLp 2 (v k), WithLp.toLp 2 (v k)] := by
-    rw [hv]
-    simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, star_trivial, Finset.sum_mul]
-    calc
-      _ = ∑ i, ∑ k, ∑ j, v k i * v k j *
-          iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1] := by
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [Finset.sum_comm]
-      _ = ∑ k, ∑ i, ∑ j, v k i * v k j *
-          iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1] :=
-        Finset.sum_comm
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro k _
-        exact hquad (WithLp.toLp 2 (v k))
-  rw [heq]
-  exact Finset.sum_nonpos fun k _ =>
-    iteratedFDeriv_two_nonpos_of_isLocalMax hf hmax (WithLp.toLp 2 (v k))
 
 private theorem partialDeriv_partialDeriv_eq {n : ℕ} {f : E n → ℝ} {x : E n}
     (hf : ContDiffAt ℝ 2 f x) (i j : Fin n) :
@@ -265,6 +215,8 @@ private theorem le_of_frontier_le {n : ℕ} (hn : 0 < n) {V : Set (E n)} (hV : I
   have hMy := hM y hyF
   nlinarith [mul_le_mul_of_nonneg_left hvyR hε.le, mul_pos hε hvx]
 
+-- Check tactic references as well as the resulting term, so the explicit `clear` is recognized.
+set_option linter.unusedVariables.analyzeTactics true in
 /-- **Weak maximum principle for nondivergence-form uniformly elliptic operators.**
 Let `U ⊆ ℝⁿ` be a nonempty bounded open set, with `n > 0`, and let
 `L u = -∑ᵢⱼ aⁱʲ ∂ᵢ∂ⱼu + ∑ᵢ bⁱ ∂ᵢu + c u` be uniformly elliptic on `U`, with continuous
@@ -297,11 +249,8 @@ theorem weak_maximum_principle {n : ℕ} (hn : 0 < n) {U : Set (E n)}
         ∃ y ∈ frontier U, IsMaxOn (fun x => max (u x) 0) (frontier U) y ∧
           ∀ x ∈ closure U, u x ≤ max (u y) 0) := by
   classical
-  have _ := ha_cont
-  have _ := ha_bdd
-  have _ := hb_cont
-  have _ := hc_cont
-  have _ := hc_bdd
+  -- Of the coefficient regularity and boundedness assumptions, only the drift bound is needed.
+  clear ha_cont ha_bdd hb_cont hc_cont hc_bdd
   obtain ⟨⟨hU, hsymm, hform⟩, hθ, hell⟩ := hL
   choose Mb hMb using hb_bdd
   have hb : ∀ x ∈ U, ∀ i, |b i x| ≤ ∑ j, |Mb j| := fun x hx i =>
@@ -344,7 +293,7 @@ theorem weak_maximum_principle {n : ℕ} (hn : 0 < n) {U : Set (E n)}
     by_cases hux' : u x ≤ 0
     · exact hux'.trans (le_max_right _ _)
     have hux : 0 < u x := lt_of_not_ge hux'
-    set V := U ∩ u ⁻¹' Ioi 0 with hV_def
+    let V := U ∩ u ⁻¹' Ioi 0
     have hVo : IsOpen V := hu_C2.continuousOn.isOpen_inter_preimage hU isOpen_Ioi
     have hVU : V ⊆ U := inter_subset_left
     refine le_of_frontier_le hn hVo (hUb.subset hVU) a b hθ (fun z hz => hsymm' z (hVU hz))
