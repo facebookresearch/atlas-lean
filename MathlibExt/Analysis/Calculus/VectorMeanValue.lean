@@ -30,9 +30,11 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- **Two-curve mean value inequality.** Let $a<b$. Suppose that $f$ takes values in a real
 normed space and $g$ is real-valued, both are continuous on $[a,b]$, and they have derivatives
 $v(t)$ and $w(t)$, respectively, for every $a<t<b$. At some $c$ strictly between $a$ and $b$,
-$|w(c)|\,\|f(b)-f(a)\|\le |g(b)-g(a)|\,\|v(c)\|$. This comparison with a scalar curve is
-derived here from the projection argument of Lebl, *Basic Analysis II*, v6.3, §8.4,
-Lemma 8.4.1, p. 46, which treats $g(t)=t$ and a Euclidean target. -/
+$|w(c)|\,\|f(b)-f(a)\|\le |g(b)-g(a)|\,\|v(c)\|$.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Lemma 8.4.1, p.
+46, treats the identity scalar curve and a Euclidean target. The two-curve comparison is derived
+here from its projection argument. -/
 theorem exists_abs_mul_norm_sub_le_of_hasDerivAt {a b : ℝ} {f v : ℝ → E} {g w : ℝ → ℝ}
     (hab : a < b) (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc a b))
     (hv : ∀ t ∈ Ioo a b, HasDerivAt f (v t) t) (hw : ∀ t ∈ Ioo a b, HasDerivAt g (w t) t) :
@@ -53,8 +55,10 @@ theorem exists_abs_mul_norm_sub_le_of_hasDerivAt {a b : ℝ} {f v : ℝ → E} {
 
 /-- **Interior speed bound for a chord.** Let $a<b$ and let $f$ be a curve in a real normed
 space, continuous on $[a,b]$ and having derivative $v(t)$ for every $a<t<b$. For some $c$ in
-$(a,b)$ one has $\|f(b)-f(a)\|\le (b-a)\|v(c)\|$. Lebl, *Basic Analysis II*, v6.3, §8.4,
-Lemma 8.4.1, p. 46, states the Euclidean case; the normed-space form is derived here. -/
+$(a,b)$ one has $\|f(b)-f(a)\|\le (b-a)\|v(c)\|$.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Lemma 8.4.1, p.
+46, states the Euclidean case; the normed-space form is derived here. -/
 theorem exists_norm_sub_le_mul_norm_of_hasDerivAt {a b : ℝ} {f v : ℝ → E} (hab : a < b)
     (hf : ContinuousOn f (Icc a b)) (hv : ∀ t ∈ Ioo a b, HasDerivAt f (v t) t) :
     ∃ c ∈ Ioo a b, ‖f b - f a‖ ≤ (b - a) * ‖v c‖ := by
@@ -67,8 +71,9 @@ and let $f$ take values in another real normed space. Suppose $f$ is continuous 
 segment from $x$ to $y$ and has Fréchet derivative $A(z)$ at each point of its open segment.
 There exists $0<t<1$ such that, writing $z=(1-t)x+ty$, one has
 $\|f(y)-f(x)\|\le\|A(z)(y-x)\|$. When $x=y$, both segments mean the singleton $\{x\}$.
-Derived here in normed spaces from the segment argument in the proof of Lebl, *Basic Analysis II*,
-v6.3, §8.4, Proposition 8.4.2, p. 46. -/
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, proof of
+Proposition 8.4.2, p. 46. The normed-space conclusion is derived here from its segment argument. -/
 theorem exists_norm_sub_le_norm_fderiv_apply_lineMap {x y : E} {f : E → F} {A : E → E →L[ℝ] F}
     (hf : ContinuousOn f (segment ℝ x y))
     (hA : ∀ z ∈ openSegment ℝ x y, HasFDerivAt f (A z) z) :
