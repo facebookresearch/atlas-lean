@@ -26,8 +26,9 @@ namespace MathlibExt.GraphTheory.EvenHoleFreeChromaticAIMCombinatoricsProblem276
 /-!
 Source: AIM workshop The perfect graph conjecture, problem list,
 https://aimath.org/WWN/perfectgraph/perfectgraph.pdf, section G.4 Even-hole-free graphs, Conjecture
-3 (Hoàng). UnsolvedMath record UM-20001151 (`AIM-COMBINATORICS-0276`), dataset ulamai/UnsolvedMath
-v1.8.0.
+3 (Hoàng). UnsolvedMath record UM-20001151 (`AIM-COMBINATORICS-0276`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Graphs are finite, simple and nonempty (so `ω ≥ 1`); even-hole-free means no induced copy of
 `cycleGraph (2k)` with `k ≥ 2`, as in the module of Conjecture 4. `χ` is Mathlib's `chromaticNumber`

@@ -357,11 +357,11 @@ private lemma lift_progressions {q k : ℕ} [NeZero q] (hk : 2 ≤ k)
 private lemma card_katzSumset (A : Finset ℤ) : (katzSumset A).card = (A + A).card := rfl
 
 /--
-**Sets of small doubling contain many arithmetic progressions.** For a finite set
+**Katz's question on progressions in sets of small doubling, as a statement.** For a finite set
 $A \subseteq \mathbb{Z}$ write $A + A = \{a + b : a, b \in A\}$. For every natural number $k \ge 3$
 and every real number $C \ge 2$ there is a real number $c > 0$ such that every finite set
-$A \subseteq \mathbb{Z}$ with $|A + A| < C|A|$ has at least $c|A|^2$ pairs $(a, d)$ of integers
-with $a + i d \in A$ for all natural numbers $i < k$.
+$A \subseteq \mathbb{Z}$ with $|A + A| < C|A|$ has at least $c|A|^2$ pairs $(a, d)$ of integers with
+$a + i d \in A$ for all natural numbers $i < k$.
 
 This answers Katz's Problem 1.5 affirmatively. On the AIM additive-combinatorics list B. Green
 observes that a large subset of $A$ is Freiman-isomorphic to a dense subset of
