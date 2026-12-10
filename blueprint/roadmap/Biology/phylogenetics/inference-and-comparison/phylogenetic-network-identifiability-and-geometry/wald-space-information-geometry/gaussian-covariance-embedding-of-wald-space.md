@@ -6,14 +6,16 @@ $$S_F = \bigl(\exp(-\ell_{uv})\bigr)_{u,v=1}^{N},$$
 
 where $\ell_{uv}$ is the path length between leaves $u$ and $v$ ($\ell_{uu} = 0$, and $\ell_{uv} = \infty$, i.e. $(S_F)_{uv} = 0$, for leaves in different components). Then:
 
-1. $S_F$ is positive definite for every forest $F$ satisfying the three conditions that define [wald space](leaf-covariances-of-the-two-state-symmetric-process.md) (exactly $N$ labelled leaves, no unlabelled vertex of degree at most $2$, and no two leaves joined by a path of zero length);
+1. $S_F$ is positive definite for every forest $F$ satisfying the three conditions that define [wald space](moments-of-the-two-state-symmetric-process.md) (exactly $N$ labelled leaves, no unlabelled vertex of degree at most $2$, and no two leaves joined by a path of zero length);
 2. $S_F$ depends only on the class $[F]$ under the BHV and boundary-at-infinity rules, and the map $[F] \mapsto S_F$ is injective on the quotient $\mathcal W_N$, hence embeds wald space in the cone $\mathcal{S}_N^+$ of positive definite matrices.
 
 Pulling back the affine-invariant metric $\langle X, Y \rangle_S = \tfrac12 \operatorname{tr}(S^{-1} X S^{-1} Y)$, the Fisher metric of zero-mean Gaussians, gives an intrinsic metric on wald space that is finite between any two points (Theorem 5.1). This Gaussian Fisher metric is a different metric from the [Fisher metric of the two-state process](f-divergences-induce-the-fisher-metric-on-tree-space.md) on the same forests, which is a comparison here and not a prerequisite.
 
 ## Depends on
 
-- [Leaf covariances of the two-state symmetric process on a tree](leaf-covariances-of-the-two-state-symmetric-process.md)
+- [Moments of the two-state symmetric process](moments-of-the-two-state-symmetric-process.md)
+- [Wald space](wald-space.md)
+- [Wald classes are fibres of the leaf distribution](wald-classes-are-fibres-of-the-leaf-distribution.md)
 
 ## Expansion
 

@@ -1,3 +1,5 @@
 # Posterior consistency of Bayesian phylogenetics
 
-- [Posterior contraction of Bayesian tree reconstruction without branch-length bounds](posterior-contraction-of-bayesian-tree-reconstruction-without-branch-length-bounds.md)
+- [Sieve criteria for tree posterior contraction](sieve-criteria-for-tree-posterior-contraction.md)
+- [Kingman coalescent prior contraction rate](kingman-coalescent-prior-contraction-rate.md)
+- [Uniform topology prior contraction rate](uniform-topology-prior-contraction-rate.md)
