@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Matroid/MixedDegrees.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "188ffc9e8b1b2a41479c5dcf473f06357e2bd364fce135a6e1092b8319a1deee", "rationale": "Proves reducedCharPolyCoeff_eq_deg, moved with its original name and statement from WantedExt/Combinatorics/MatroidHodgeTheoryWanted.lean, using rank and coefficient definitions moved from WantedExt/Combinatorics/MatroidCharacteristicPolynomialLogConcaveAMR156Problem0026Wanted.lean into MathlibExt/Combinatorics/Matroid/CharacteristicPolynomial.lean. Also: proof refactor — factor proper-flat sum restriction into sum_proper_ite (quality pass); no statement or docstring changes."}
+  ]
+}
