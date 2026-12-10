@@ -1,4 +1,4 @@
-# Erdos Problem1028
+# Discrepancy of two-colourings of pairs
 
 - [Imbalance](imbalance.md)
 - [H](h.md)
