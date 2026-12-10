@@ -31769,6 +31769,7 @@
 "Cslib.Algorithms.NumericalLinearAlgebra.GMRES.gmres_residual_bound_normal": "1b7731a84f402066",
 "Cslib.Algorithms.NumericalLinearAlgebra.GMRES.krylovMatrix": "6c4958ff992e2ff8",
 "Cslib.Algorithms.NumericalLinearAlgebra.GMRES.mem_krylov_iff": "590801f4db6be978",
+"Cslib.Algorithms.NumericalLinearAlgebra.GMRES.minres_relativeResidual_le_condNum": "31da55b37d11d3d1",
 "Cslib.Algorithms.NumericalLinearAlgebra.GMRES.mulVec_eq_of_isGMRESIterate_dim": "56ccee157033f69c",
 "Cslib.Algorithms.NumericalLinearAlgebra.GMRES.residual_norm_le_of_isGMRESIterate": "cc70550778736abc",
 "Cslib.Algorithms.NumericalLinearAlgebra.GMRES.rss_le_of_isGMRESIterate": "b2329d5fb324c1f4",
