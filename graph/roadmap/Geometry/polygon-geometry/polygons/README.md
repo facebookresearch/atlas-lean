@@ -2,6 +2,8 @@
 
 Theorems about quadrilaterals, cyclic polygons and squares erected on polygon sides.
 
+- [British flag theorem](british-flag-theorem/README.md)
+- [Ptolemy's theorem](ptolemy-s-theorem/README.md)
 - [Finsler–Hadwiger theorem](finsler-hadwiger-theorem/README.md)
 - [Van Aubel's theorem](van-aubel-s-theorem/README.md)
 - [Brahmagupta's formula](brahmagupta-area.md)
