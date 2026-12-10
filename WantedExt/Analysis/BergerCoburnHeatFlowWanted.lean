@@ -30,6 +30,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.InnerProductSpace.BergerCoburnSum
 
 @[expose] public section
 
@@ -97,6 +98,7 @@ https://arxiv.org/abs/2601.20859; Jani A. Virtanen, The critical Schatten expone
 Berger-Coburn endpoint problem, arXiv:2609.11853 (2026), https://arxiv.org/abs/2609.11853. Moved
 from `OpenConjectures/Analysis/BergerCoburnHeatFlow`.
 -/
-public theorem_wanted conjecture_refuted : ¬ conjecture
+public theorem conjecture_refuted : ¬ conjecture :=
+  MathlibExt.Analysis.InnerProductSpace.BergerCoburnSum.conjecture_refuted
 
 end MathlibExt.Analysis.BergerCoburnHeatFlowWanted
