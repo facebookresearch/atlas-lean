@@ -8,7 +8,7 @@ Consider a linear program in two variables with $n$ constraints. Include fixed b
 
 ## Proof depends on
 
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Expansion
 

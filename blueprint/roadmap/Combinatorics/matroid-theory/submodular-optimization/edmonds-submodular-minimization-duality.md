@@ -29,7 +29,7 @@ with an integral maximizer $y^* \in P(f) \cap \mathbb{Z}_{\le 0}^E$ when $f$ is 
 - [Lovász's convexity characterization of submodularity](lovasz-extension-convexity-theorem.md)
 - [Edmonds' polymatroid greedy theorem](../matroid-polytopes-and-polymatroids/edmonds-polymatroid-greedy-theorem.md)
 - [Edmonds' polymatroid intersection theorem](../matroid-polytopes-and-polymatroids/edmonds-polymatroid-intersection-theorem.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 
