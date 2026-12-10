@@ -113,6 +113,22 @@ public theorem man_favorite_iff {M W : Type*} (mp : MPrefsSingle M W) (wp : WPre
       · exact hq (hrej v hlt)
     exact favorite_unique (mp m) hp hsmem hbest hopt
 
+/-- Let `wp` give each receiver a strict total order on `Option M`. Given a set of proposals
+`P`, receiver `w` does not reject proposer `m` if and only if `w` strictly prefers no option
+in `offers P w` to `some m`. Those options are `none` (remaining single) and `some t` for
+each proposal `(t, w) ∈ P`. -/
+private theorem not_rejects_iff {M W : Type*} (wp : WPrefsSingle M W) {P : Set (M × W)}
+    {m : M} {w : W} : ¬ rejects wp P m w ↔ ∀ q ∈ offers P w, ¬ (wp w).lt q (some m) := by
+  constructor
+  · rintro hre (_ | t) hq hlt
+    · exact hre (Or.inl fun h => (wp w).irrefl none ((wp w).trans hlt h))
+    · exact hre (Or.inr ⟨t, hq, hlt⟩)
+  · rintro h (hacc | ⟨t, ht, hlt⟩)
+    · rcases (wp w).total (Option.some_ne_none m) with h2 | h2
+      · exact hacc h2
+      · exact h none trivial h2
+    · exact h (some t) ht hlt
+
 /-- A receiver's most preferred offer is `some m` if and only if `(m, w)` is a
 proposal that `w` has not rejected. -/
 public theorem woman_favorite_iff {M W : Type*} (wp : WPrefsSingle M W) {P : Set (M × W)}
@@ -122,24 +138,10 @@ public theorem woman_favorite_iff {M W : Type*} (wp : WPrefsSingle M W) {P : Set
   constructor
   · rintro rfl
     have hmem : (m, w) ∈ P := hp
-    refine ⟨hmem, ?_⟩
-    rintro (hacc | ⟨t, ht, hlt⟩)
-    · have hnone : (none : Option M) ∈ offers P w := trivial
-      have h1 := hbest none hnone
-      rcases (wp w).total (Option.some_ne_none m) with h2 | h2
-      · exact hacc h2
-      · exact h1 h2
-    · have htmem : (some t : Option M) ∈ offers P w := ht
-      exact hbest (some t) htmem hlt
+    exact ⟨hmem, (not_rejects_iff wp).2 hbest⟩
   · rintro ⟨hmem, hre⟩
     have hsmem : (some m : Option M) ∈ offers P w := hmem
-    have hopt : ∀ q ∈ offers P w, ¬ (wp w).lt q (some m) := by
-      rintro (_ | t) hq hlt
-      · by_cases hacc : (wp w).lt (some m) none
-        · exact (wp w).irrefl none ((wp w).trans hlt hacc)
-        · exact hre (Or.inl hacc)
-      · exact hre (Or.inr ⟨t, hq, hlt⟩)
-    exact favorite_unique (wp w) hp hsmem hbest hopt
+    exact favorite_unique (wp w) hp hsmem hbest ((not_rejects_iff wp).1 hre)
 
 /-- Every finite strict marriage market, with possibly unequal sides and unacceptable
 partners, has an individually rational and unblocked partial matching. This is the strict
@@ -165,12 +167,8 @@ public theorem exists_isStableSingle {M W : Type*} [Finite M] [Finite W]
     exact (hfW w).2 none trivial
   · intro m w hblock
     obtain ⟨hm, hw⟩ := hblock
-    have hrej : ¬ rejects wp P m w := by
-      rintro (hacc | ⟨t, ht, hlt⟩)
-      · rcases (wp w).total (fun e => Option.some_ne_none m e.symm) with h2 | h2
-        · exact (hfW w).2 none trivial ((wp w).trans h2 hw)
-        · exact hacc h2
-      · exact (hfW w).2 (some t) ht ((wp w).trans hlt hw)
+    have hrej : ¬ rejects wp P m w := (not_rejects_iff wp).2 fun q hq hlt =>
+      (hfW w).2 q hq ((wp w).trans hlt hw)
     exact (hfM m).2 (some w) hrej hm
 
 end MathlibExt.GameTheory.Matching.RuralHospitals
