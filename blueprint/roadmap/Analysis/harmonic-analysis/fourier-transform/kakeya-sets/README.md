@@ -1,5 +1,8 @@
 # Kakeya sets
 
+- [Higher Dimensional Kakeya Dimension](higher-dimensional-kakeya-dimension/README.md)
+- [Kakeya Direction Dimension](kakeya-direction-dimension/README.md)
+- [Kakeya Higher Dimensional](kakeya-higher-dimensional/README.md)
 - [Besicovitch's Kakeya set of measure zero](besicovitch-kakeya-compact-measure-zero.md)
 - [Three-dimensional Euclidean space](space.md)
 - [Kakeya set](is-kakeya.md)
