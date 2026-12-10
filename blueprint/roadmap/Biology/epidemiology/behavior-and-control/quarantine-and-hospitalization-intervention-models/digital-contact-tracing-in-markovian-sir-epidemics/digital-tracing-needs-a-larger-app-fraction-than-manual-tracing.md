@@ -16,7 +16,9 @@ In the Markovian SIR epidemic with contact rate $\beta$, recovery rate $\gamma$,
 
 ## Depends on
 
-- [Reproduction number of app-based digital contact tracing](reproduction-number-of-app-based-digital-contact-tracing.md)
+- [Convergence to the digital-tracing limit process](convergence-to-the-digital-tracing-limit-process.md)
+- [Branching structure of the digital-tracing limit](branching-structure-of-the-digital-tracing-limit.md)
+- [Reproduction number of app-based digital tracing](reproduction-number-of-app-based-digital-tracing.md)
 
 ## Expansion
 
