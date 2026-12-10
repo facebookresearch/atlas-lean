@@ -150,9 +150,11 @@ end Split
 
 variable {I : Set R} {J : Set C} {A : Matrix R C ℝ} {b : R → ℝ} {c : C → ℝ}
 
-/-- **Weak LP duality in mixed form.** For any feasible primal vector $x$ and dual multiplier
-$y$, the primal maximization objective $c^\top x$ is at most the dual minimization objective
-$b^\top y$. The choices of inequality rows $I$ and nonnegative columns $J$ are arbitrary.
+/-- **Weak LP duality in mixed form.** Let $A$ be a real matrix with finitely many rows and
+columns, $b$ a real vector indexed by its rows and $c$ one indexed by its columns, and fix any
+set $I$ of inequality rows and any set $J$ of nonnegative columns. For any feasible primal
+vector $x$ and dual multiplier $y$, the primal maximization objective $c^\top x$ is at most the
+dual minimization objective $b^\top y$.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
 lecture notes of 8 September 2016, §7.5, Theorem 7.5(a), pp. 190–191, (7.18)–(7.21). -/
@@ -162,9 +164,11 @@ theorem mixed_weak_duality {x : C → ℝ} {y : R → ℝ} (hx : x ∈ mixedPrim
     (parts_nonneg x) (primal_encode hx) (parts_nonneg y) (dual_encode hy)
   simpa only [expand_dot, collapse_parts hx.1, collapse_parts hy.1] using h
 
-/-- **Strong LP duality in mixed form.** If both mixed feasible sets are nonempty, the primal
-maximum and dual minimum are attained and equal: there are feasible optimizers $x,y$ with
-$c^\top x=b^\top y$. Equality rows and free primal variables are allowed independently.
+/-- **Strong LP duality in mixed form.** Let $A$ be a real matrix with finitely many rows and
+columns, with real vectors $b$ and $c$ indexed by its rows and columns. If both mixed feasible
+sets are nonempty, the primal maximum and dual minimum are attained and equal: there are
+feasible optimizers $x,y$ with $c^\top x=b^\top y$. Equality rows and free primal variables
+are allowed independently.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
 lecture notes of 8 September 2016, §7.5, Theorem 7.5(b), pp. 190–191, (7.18)–(7.21). -/
