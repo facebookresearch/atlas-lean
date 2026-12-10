@@ -95,30 +95,31 @@ open Finset Polynomial
 
 namespace Domains.Biology.Dynamics.ReplicatorMutator
 
-/-- **Average payoff of a strategy in a `d`-player game.** For a natural number `d`, a real
-sequence `a` and a real `x`,
+/-- **Average payoff of a strategy in a $d$-player game.** For a natural number $d$, a real
+sequence $(a_k)$ and a real $x$, the average payoff is
 
-  `payoffAvg d a x = ∑_{k<d} a k * C(d-1, k) * x ^ k * (1 - x) ^ (d - 1 - k)`.
+$$\sum_{k=0}^{d-1} a_k \binom{d-1}{k} x^k (1 - x)^{d-1-k}.$$
 
 Source: introduced here, for the average payoff of M. H. Duong and T. A. Han, *On equilibrium
 properties of the replicator–mutator equation in deterministic and random games*, Dynamic Games
 and Applications 10 (2020) 641–663, Section 2.3, Equation (12) in the numbering of
-arXiv:1904.09805v2, which is stated there for a frequency `0 ≤ x ≤ 1`, a group size `d ≥ 2` and
-the payoffs `a 0, …, a (d-1)` of a focal player against `k` co-players of its own strategy. -/
+arXiv:1904.09805v2, which is stated there for a frequency $0 \le x \le 1$, a group size
+$d \ge 2$ and the payoff $a_k$ of a focal player facing $k$ co-players of its own strategy,
+$0 \le k \le d - 1$. -/
 noncomputable def payoffAvg (d : ℕ) (a : ℕ → ℝ) (x : ℝ) : ℝ :=
   ∑ k ∈ range d, a k * ((d - 1).choose k : ℝ) * x ^ k * (1 - x) ^ (d - 1 - k)
 
-/-- **Replicator–mutator field of a `d`-player two-strategy game.** For a natural number `d`
-and reals `q` and `x`, with `f₁ = payoffAvg d a` and `f₂ = payoffAvg d b`,
+/-- **Replicator–mutator field of a $d$-player two-strategy game.** For a natural number $d$,
+reals $q$ and $x$ and real sequences $a$ and $b$, with $f_1(x)$ and $f_2(x)$ the average payoffs
+(`payoffAvg`) of $a$ and $b$ in a $d$-player game, the field at $x$ is
 
-  `replicatorMutatorField d q a b x =
-    q ((1 - x) f₂ x - x f₁ x) + x (1 - x) (f₁ x - f₂ x)`.
+$$q \big((1 - x) f_2(x) - x f_1(x)\big) + x (1 - x) \big(f_1(x) - f_2(x)\big).$$
 
-Source: introduced here, for the right-hand side of the replicator–mutator equation of M. H. Duong
-and T. A. Han, *On equilibrium properties of the replicator–mutator equation in deterministic and
-random games*, Dynamic Games and Applications 10 (2020) 641–663, Section 2.3, Equation (13) in the
-numbering of arXiv:1904.09805v2, which is stated there for a frequency `0 ≤ x ≤ 1`, a group size
-`d ≥ 2` and a mutation probability `0 ≤ q ≤ 1/2`. -/
+Source: introduced here, for the right-hand side of the replicator–mutator equation of
+M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation in
+deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663, Section 2.3,
+Equation (13) in the numbering of arXiv:1904.09805v2, which is stated there for a frequency
+$0 \le x \le 1$, a group size $d \ge 2$ and a mutation probability $0 \le q \le 1/2$. -/
 noncomputable def replicatorMutatorField (d : ℕ) (q : ℝ) (a b : ℕ → ℝ) (x : ℝ) : ℝ :=
   q * ((1 - x) * payoffAvg d b x - x * payoffAvg d a x) +
     x * (1 - x) * (payoffAvg d a x - payoffAvg d b x)
@@ -128,18 +129,19 @@ noncomputable def replicatorMutatorField (d : ℕ) (q : ℝ) (a b : ℕ → ℝ)
 noncomputable def payoffPoly (d : ℕ) (a : ℕ → ℝ) : Polynomial ℝ :=
   ∑ k ∈ range d, C (a k * ((d - 1).choose k : ℝ)) * X ^ k
 
-/-- **Equilibrium polynomial of the `d`-player two-strategy replicator–mutator dynamics.** For
-a natural number `d`, a real `q` and real sequences `a` and `b`,
+/-- **Equilibrium polynomial of the $d$-player two-strategy replicator–mutator dynamics.** For
+a natural number $d$, a real $q$ and real sequences $a$ and $b$, the polynomial
 
-  `equilibriumPoly d q a b = q (1 + X) (X A - B) - X (A - B)`,
+$$q (1 + X) (X A - B) - X (A - B),$$
 
-where `A = ∑_{k<d} a k C(d-1, k) X ^ k` and `B = ∑_{k<d} b k C(d-1, k) X ^ k`.
+where $A = \sum_{k=0}^{d-1} a_k \binom{d-1}{k} X^k$ and
+$B = \sum_{k=0}^{d-1} b_k \binom{d-1}{k} X^k$.
 
 Source: introduced here, for the polynomial of M. H. Duong and T. A. Han, *On equilibrium
 properties of the replicator–mutator equation in deterministic and random games*, Dynamic Games
 and Applications 10 (2020) 641–663, Section 2.3, Equations (17) and (18) in the numbering of
-arXiv:1904.09805v2, which is stated there through its coefficients `c 0, …, c (d+1)`, for a group
-size `d ≥ 2` and a mutation probability `0 ≤ q ≤ 1/2`. -/
+arXiv:1904.09805v2, which is stated there through its coefficients $c_0, \dots, c_{d+1}$, for a
+group size $d \ge 2$ and a mutation probability $0 \le q \le 1/2$. -/
 noncomputable def equilibriumPoly (d : ℕ) (q : ℝ) (a b : ℕ → ℝ) : Polynomial ℝ :=
   C q * (1 + X) * (X * payoffPoly d a - payoffPoly d b) -
     X * (payoffPoly d a - payoffPoly d b)

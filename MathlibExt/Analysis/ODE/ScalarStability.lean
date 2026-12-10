@@ -235,13 +235,13 @@ private theorem escape_of_hasDerivAt_pos {f : ℝ → ℝ} {c : ℝ} (hf0 : f 0 
   rw [hexp, mul_div_cancel₀ _ (ne_of_gt hx0.1)] at hge
   linarith [hlt t₀ ht₀0]
 
-/-- **A scalar equilibrium with positive derivative repels forward solutions.** Let `f : ℝ → ℝ`
-satisfy `f xstar = 0` and have derivative `f' > 0` at `xstar`. Then there is `δ > 0` such that
-every solution `x` of `x' = f(x)` defined for all `t ≥ 0` (`HasDerivAt x (f (x t)) t` for every
-`t ≥ 0`) satisfies:
+/-- **A scalar equilibrium with positive derivative repels forward solutions.** Let
+$f : \mathbb{R} \to \mathbb{R}$ have a zero at a point $x^\star$ and a positive derivative at
+$x^\star$. Then there is $\delta > 0$ such that every solution $x$ of $\dot x = f(x)$ defined for
+all $t \ge 0$, that is, with derivative $f(x(t))$ at every $t \ge 0$, satisfies:
 
-* if `x 0 ∈ (xstar, xstar + δ)`, then `xstar + δ ≤ x t` for some `t ≥ 0`;
-* if `x 0 ∈ (xstar - δ, xstar)`, then `x t ≤ xstar - δ` for some `t ≥ 0`.
+* if $x(0) \in (x^\star, x^\star + \delta)$, then $x(t) \ge x^\star + \delta$ for some $t \ge 0$;
+* if $x(0) \in (x^\star - \delta, x^\star)$, then $x(t) \le x^\star - \delta$ for some $t \ge 0$.
 
 The statement is conditional: it does not assert that such solutions exist.
 
