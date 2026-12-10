@@ -65,8 +65,13 @@ the binary switch model (4), a five-parameter family in place of the thirteen ra
   `MathlibExt.Biology.Dynamics.Logistic`, with `ρ = r (1 - α)` and `K = 1 - α`, whose explicit
   solution `MathlibExt.Biology.Dynamics.Logistic.logistic` then applies.
 * Not proved here: the source's analysis of the equilibria in `(0, 1]` (Section 2, Cases 1–3):
-  that there are at most three of them, and that the switch gives rise to logistic growth, the
-  weak Allee effect, extinction, the strong Allee effect and the hyper-Allee effect.
+  that, except for the parameters for which the per-capita growth rate vanishes identically,
+  there are at most three of them, and that the switch gives rise to logistic growth, the weak
+  Allee effect, extinction, the strong Allee effect and the hyper-Allee effect. Nor that the rate
+  vanishes identically exactly when `r = R = 0`, when `r = 0`, `M = 5` and `β = 0`, or when
+  `R = 0`, `M = 0` and `α = 1`, which follows as its coefficients in the basis
+  `C^j (1 - C)^(6 - j)`, `j = 0, …, 6`, of the polynomials of degree at most six are those of (4);
+  the tests check that it vanishes for these three families.
 
 ## References
 
@@ -82,9 +87,11 @@ namespace Domains.Biology.Ecology.BinarySwitchAllee
 
 open Finset
 
-/-- **Binary switch model.** For a threshold $M \in \{0, \dots, 5\}$, proliferation rates $r$ and
-$R$ and death fractions $\alpha$ and $\beta$, the per-capita growth rate
-$\frac{1}{C}\frac{dC}{dt}$ of the binary switch model at density $C$ is
+/-- **Binary switch model.** Let $r$, $R$, $\alpha$, $\beta$ and $C$ be real numbers and
+$M \in \{0, \dots, 5\}$ a threshold (in the model, proliferation rates $r, R \ge 0$, death
+fractions $\alpha, \beta \in [0, 1]$ and density $C \in [0, 1]$). The per-capita growth rate of
+the binary switch model with threshold $M$, proliferation rates $r$ and $R$ and death fractions
+$\alpha$ and $\beta$ at $C$, which is $\frac{1}{C}\frac{dC}{dt}$ in the model, is
 
 $$r \sum_{j=0}^{M} \binom{5}{j} C^j (1 - C)^{6-j} \Bigl[1 - \frac{6\alpha}{6-j}\Bigr] +
 \mathbf 1(M \le 4)\, R \sum_{j=M+1}^{5} \binom{5}{j} C^j (1 - C)^{6-j}
@@ -92,10 +99,11 @@ $$r \sum_{j=0}^{M} \binom{5}{j} C^j (1 - C)^{6-j} \Bigl[1 - \frac{6\alpha}{6-j}\
 
 where $\mathbf 1(M \le 4)$ is $1$ for $M \le 4$ and $0$ for $M = 5$.
 
-Source: N. T. Fadai and M. J. Simpson, "Population dynamics with threshold effects give rise to a
-diverse family of Allee effects", Bulletin of Mathematical Biology 82(6) (2020), 74,
-https://doi.org/10.1007/s11538-020-00756-5, Section 2, equations (4) and (5), which are stated
-there for rates $r, R \ge 0$ and death fractions $\alpha, \beta \in [0, 1]$. -/
+Source: introduced here, for the binary switch model of N. T. Fadai and M. J. Simpson,
+"Population dynamics with threshold effects give rise to a diverse family of Allee effects",
+Bulletin of Mathematical Biology 82(6) (2020), 74, https://doi.org/10.1007/s11538-020-00756-5,
+Section 2, equations (4) and (5), which is stated there for rates $r, R \ge 0$, death fractions
+$\alpha, \beta \in [0, 1]$ and densities $C \in [0, 1]$. -/
 noncomputable def perCapitaRate (r R α β : ℝ) (M : Fin 6) (C : ℝ) : ℝ :=
   r * ∑ j ∈ range ((M : ℕ) + 1),
       (Nat.choose 5 j : ℝ) * C ^ j * (1 - C) ^ (6 - j) * (1 - 6 * α / (6 - j)) +
@@ -115,14 +123,15 @@ private theorem perCapitaRate_eq_range (r R α β : ℝ) (M : Fin 6) (C : ℝ) :
       R * β * C ^ 6 := by
   rw [perCapitaRate, ← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
 
-/-- **Binary switch model as a mean-field lattice model.** Let individuals with $n$ occupied
-neighbours proliferate at rate $p_n$ and die at rate $d_n$ ($n = 0, \dots, 6$), and let the
-mean-field per-capita growth rate at density $C$ be
+/-- **Binary switch model as a mean-field lattice model.** Let $r$, $R$, $\alpha$, $\beta$ and
+$C$ be real numbers, $M \in \{0, \dots, 5\}$ a threshold, and $p_n$ and $d_n$ real numbers for
+$n = 0, \dots, 6$ (in the model, the proliferation and death rates of individuals with $n$
+occupied neighbours). Let the mean-field per-capita growth rate at $C$ be
 $(1 - C) \sum_{n=0}^{5} \gamma_n \binom{5}{n} C^n (1 - C)^{5-n} - \gamma_6 C^6$, where
 $\gamma_n = p_n - \frac{6 d_n}{6 - n}$ for $n \le 5$ and $\gamma_6 = d_6$. If $p_n = r$ and
 $d_n = r\alpha$ for $n \le M$, and $p_n = R$ and $d_n = R\beta$ for $M < n \le 6$, then this
 rate is the per-capita growth rate of the binary switch model with threshold $M$, proliferation
-rates $r$ and $R$ and death fractions $\alpha$ and $\beta$.
+rates $r$ and $R$ and death fractions $\alpha$ and $\beta$ at $C$.
 
 Source: N. T. Fadai and M. J. Simpson, "Population dynamics with threshold effects give rise to a
 diverse family of Allee effects", Bulletin of Mathematical Biology 82(6) (2020), 74,
@@ -143,19 +152,21 @@ theorem meanField_eq_perCapitaRate (r R α β : ℝ) (M : Fin 6) (C : ℝ) (p d 
     simp [Finset.sum_range_succ, Nat.choose] <;>
     ring
 
-/-- **Logistic growth without a switch.** If $r = R$ and $\alpha = \beta$, then for every
-threshold $M$ the per-capita growth rate of the binary switch model at density $C$ is
-$r(1 - \alpha - C)$, so that $\frac{dC}{dt} = rC(1 - \alpha - C)$. For $\alpha \ne 1$ this is
-$\frac{dC}{dt} = r(1 - \alpha)\, C \bigl(1 - \frac{C}{1 - \alpha}\bigr)$, logistic growth with
-growth rate $r(1 - \alpha)$ and carrying capacity $1 - \alpha$; for $\alpha = 1$ it is
-$\frac{dC}{dt} = -rC^2$; and for $r = 0$ the per-capita growth rate vanishes.
+/-- **Logistic growth without a switch.** For all real numbers $r$, $\alpha$ and $C$ and every
+threshold $M$, the per-capita growth rate of the binary switch model with proliferation rates
+$r = R$ and death fractions $\alpha = \beta$ at $C$ is $r(1 - \alpha - C)$, so that $C$ times
+it, which is $\frac{dC}{dt}$ in the model, is $rC(1 - \alpha - C)$. For $\alpha \ne 1$ this is
+$r(1 - \alpha)\, C \bigl(1 - \frac{C}{1 - \alpha}\bigr)$, the right-hand side of the logistic
+equation with growth rate $r(1 - \alpha)$ and carrying capacity $1 - \alpha$; for $\alpha = 1$
+it is $-rC^2$; and for $r = 0$ the per-capita growth rate is $0$.
 
 Source: N. T. Fadai and M. J. Simpson, "Population dynamics with threshold effects give rise to a
 diverse family of Allee effects", Bulletin of Mathematical Biology 82(6) (2020), 74,
 https://doi.org/10.1007/s11538-020-00756-5, Section 2, before equation (4).
 
 Source's version: the source states that the model relaxes to the classical logistic growth
-model for any choice of $M$ by setting $r = R$ and $\alpha = \beta$, without the formula. -/
+model for any choice of $M$ by setting $r = R$ and $\alpha = \beta$; the formula, and its forms
+for $\alpha \ne 1$, for $\alpha = 1$ and for $r = 0$, are derived here. -/
 theorem perCapitaRate_no_switch (r α : ℝ) (M : Fin 6) (C : ℝ) :
     perCapitaRate r r α α M C = r * (1 - α - C) ∧
       C * perCapitaRate r r α α M C = r * C * (1 - α - C) ∧
@@ -173,16 +184,17 @@ theorem perCapitaRate_no_switch (r α : ℝ) (M : Fin 6) (C : ℝ) :
   rw [h]
   field_simp
 
-/-- **Polynomial per-capita growth rate.** For every threshold, proliferation rates and death
-fractions, the per-capita growth rate of the binary switch model is a polynomial function of the
-density $C$ of degree at most six; the right-hand side of $\frac{dC}{dt}$ is $C$ times it.
+/-- **Polynomial per-capita growth rate.** For all real numbers $r$, $R$, $\alpha$ and $\beta$
+and every threshold $M$, the per-capita growth rate of the binary switch model with threshold $M$,
+proliferation rates $r$ and $R$ and death fractions $\alpha$ and $\beta$ is, as a function of the
+real number $C$, a polynomial of degree at most six.
 
 Source: N. T. Fadai and M. J. Simpson, "Population dynamics with threshold effects give rise to a
 diverse family of Allee effects", Bulletin of Mathematical Biology 82(6) (2020), 74,
 https://doi.org/10.1007/s11538-020-00756-5, Section 2, before Case 1.
 
-Source's version: the source calls the right-hand side of (4) a sixth-degree polynomial; its
-degree is at most six, and is lower for some parameters, as in the logistic case. -/
+Source's version: the source calls the right-hand side of (4) a sixth-degree polynomial; the
+degree is bounded by six, as it is lower for some parameters. -/
 theorem exists_polynomial_perCapitaRate (r R α β : ℝ) (M : Fin 6) :
     ∃ q : Polynomial ℝ, q.natDegree ≤ 6 ∧ ∀ C, perCapitaRate r R α β M C = q.eval C := by
   open Polynomial in

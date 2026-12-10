@@ -20,8 +20,8 @@ import Mathlib.Tactic.Ring
 * The source's switching rates, as functions of the number of occupied neighbours, in the
   mean-field rate.
 * Logistic growth without a switch, for concrete parameters.
-* The two parameter choices for which the per-capita growth rate vanishes identically, and one
-  for which it has degree six.
+* The three families of parameters for which the per-capita growth rate vanishes identically,
+  and one choice for which it has degree six.
 * The degree bound, as a usage example.
 -/
 
@@ -59,9 +59,13 @@ example (r C : ℝ) (M : Fin 6) : C * perCapitaRate r r 1 1 M C = -r * C ^ 2 :=
 example (α β C : ℝ) (M : Fin 6) : perCapitaRate 0 0 α β M C = 0 := by
   simp [perCapitaRate]
 
--- … and when `r = 0`, the threshold is `5` and `β = 0`, for every `R`.
+-- … when `r = 0`, the threshold is `5` and `β = 0`, for every `R` …
 example (R α C : ℝ) : perCapitaRate 0 R α 0 5 C = 0 := by
   simp [perCapitaRate]
+
+-- … and when `R = 0`, the threshold is `0` and `α = 1`, for every `r`.
+example (r β C : ℝ) : perCapitaRate r 0 1 β 0 C = 0 := by
+  norm_num [perCapitaRate]
 
 -- With `r = 0` and threshold `4`, the per-capita growth rate is `R C⁵ ((1 - 6 β) - (1 - 5 β) C)`.
 example (R α β C : ℝ) :
