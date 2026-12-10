@@ -8,7 +8,7 @@ $$
 \quad(k\in\mathbb Z).
 $$
 
-The solution of $\partial_t u=\tfrac12\partial_x^2u$ with initial value $f$ in $L^2$ has the following two representations for $t>0$ and $x\in\mathbb R/P\mathbb Z$:
+For $t>0$ and $x\in\mathbb R/P\mathbb Z$ the two expressions below are equal, and they define a solution $u$ of $\partial_t u=\tfrac12\partial_x^2u$ for $t>0$ whose value at $t=0$, the Fourier series of $f$, is $f$ in $L^2$:
 
 $$
 u(t,x)=\sum_{k\in\mathbb Z}\widehat f(k)e^{-t\omega_k^2/2}e^{i\omega_k x}
@@ -21,12 +21,13 @@ where $K_P$ is the circle heat kernel with respect to arclength.
 
 - [Heat kernel on the circle](heat-kernel-on-the-circle.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Convolution of a function with a Fourier character](../fej-r-kernel-and-fej-r-s-theorem/fourier-integral-convolution.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 - [Periodic convolution](../periodic-convolution.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
+
+- [Convolution of a function with a Fourier character](../fej-r-kernel-and-fej-r-s-theorem/fourier-integral-convolution.md)
 
 - [Fourier series of a square-integrable function converge in L²](../convergence-of-fourier-series/fourier-series-converges-in-l2.md)
 - [Second derivative of a circle Fourier character](second-derivative-of-a-circle-fourier-character.md)

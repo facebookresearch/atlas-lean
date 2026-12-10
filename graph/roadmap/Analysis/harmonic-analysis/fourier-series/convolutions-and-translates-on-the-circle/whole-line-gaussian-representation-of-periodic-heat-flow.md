@@ -1,6 +1,6 @@
 # Whole-line Gaussian representation of periodic heat flow
 
-Let $P>0$ and let $f$ be complex-valued and $P$-periodic on $\mathbb R$, with $f\in L^2([-P/2,P/2],dy/P)$. Write $u$ for the circle heat solution with diffusivity $1/2$ and initial value $f$. For $t>0$ put $g_t(z)=(2\pi t)^{-1/2}\exp(-z^2/(2t))$. Then for every $x\in\mathbb R$ the periodic lift of the solution satisfies
+Let $P>0$ and let $f$ be complex-valued and $P$-periodic on $\mathbb R$, with $f\in L^2([-P/2,P/2],dy/P)$. Let $u$ be the periodic heat flow of $f$, defined by the Fourier series in [Periodic heat flow for square-integrable data](periodic-heat-flow-for-square-integrable-data.md). For $t>0$ put $g_t(z)=(2\pi t)^{-1/2}\exp(-z^2/(2t))$. Then for every $x\in\mathbb R$ the periodic lift of the solution satisfies
 
 $$
 \begin{aligned}
