@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6422d5241fa8add292a1bc8582da8e66e1cb3cefa407cfd567f888948807737e", "rationale": "Moved `oozT`, `stuffleComb` from WantedExt/NumberTheory/QMultipleZetaValuesWanted.lean when `oozQMZV_mul_eq_of_oozT_eq_stuffleComb` was proved, preserving their names, definitions and statements."}
-  ]
-}
