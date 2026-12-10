@@ -32,3 +32,7 @@ example [Fact (Nat.Prime 3)] (ζ : rootsOfUnity 2 ℤ_[3])
     (v : IsLocalRing.principalUnits ℤ_[3] 1) :
     PadicInt.rootsOfUnityProdPrincipalUnitsMulEquivUnits (ζ, v) = (ζ : ℤ_[3]ˣ) * v :=
   rfl
+
+example (ζ : rootsOfUnity 2 ℤ_[2]) (v : IsLocalRing.principalUnits ℤ_[2] 2) :
+    PadicInt.rootsOfUnityTwoProdPrincipalUnitsMulEquivUnits (ζ, v) = (ζ : ℤ_[2]ˣ) * v :=
+  rfl
