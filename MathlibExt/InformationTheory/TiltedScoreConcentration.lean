@@ -52,14 +52,15 @@ private lemma upper_tilt {A : Type*} [MeasurableSpace A] (P : Measure A) [IsProb
   · exact Eventually.of_forall fun _ => measureReal_nonneg
   · filter_upwards [eventually_ge_atTop (0:ℝ)] with t ht using bound t ht
 
-/-- **Exponential tilts favor the extreme scores.** If a score exceeds $b$ with positive
-probability, large positive tilts drive the probability of scores at most $a$ to zero for
-every $a<b$. In the opposite direction, mass below $a$ forces the probability of scores at
-least $b$ to vanish as the tilt tends to negative infinity.
+/-- **Exponential tilts favor the extreme scores.** Let $X$ be a measurable real-valued score on a
+probability space with law $P$ on the sample space. Suppose $Z(t)=\mathbb{E}_P[e^{tX}]$ is finite
+for every real $t$, and let $P_t$ have density $e^{tX}/Z(t)$ with respect to $P$.
+For real $a<b$, if $P(X>b)>0$, then $P_t(X\le a)\to 0$ as $t\to+\infty$.
+If $P(X<a)>0$, then $P_t(X\ge b)\to 0$ as $t\to-\infty$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Theorem 15.8(d), pp. 298–299. Exponential moments are taken finite at all
-real parameters. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, Theorem 15.8(d), pp. 298–299 (the two tail limits for the law of a real
+random variable). <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem tilted_score_concentration {A : Type*} [MeasurableSpace A] (P : Measure A)
     [IsProbabilityMeasure P] (X : A → ℝ) (hm : Measurable X)
     (hi : ∀ t : ℝ, Integrable (fun x => exp (t*X x)) P) {a b : ℝ} (hab : a < b) :
