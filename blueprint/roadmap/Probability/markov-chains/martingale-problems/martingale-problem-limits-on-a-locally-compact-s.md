@@ -1,6 +1,6 @@
 # Martingale-problem limits on a locally compact state space
 
-Let $E$ be a locally compact Polish space, $T>0$, and $\mathcal G$ a countable set of pairs $(f,Af)$ with $f\in C_c(E)$ and $Af$ bounded continuous, such that every pair of the graph of $A$ is the bounded-pointwise limit of a sequence in $\mathcal G$ ([countable core lemma](countable-bounded-pointwise-graph-core-for-marti.md)). Let $X^N$ be càdlàg processes in $E$ and $A_N$ operators such that:
+Let $E$ be a locally compact Polish space, $T>0$, and $\mathcal G$ a countable set of pairs $(f,Af)$ with $f\in C_c(E)$ and $Af$ bounded continuous, such that every pair of the graph of $A$ is the bounded-pointwise limit of a sequence in $\mathcal G$ ([countable core lemma](martingale-problems-are-closed-under-bounded-pointwise-limits.md)). Let $X^N$ be càdlàg processes in $E$ and $A_N$ operators such that:
 
 1. for every $(f,Af)\in\mathcal G$, $f(X^N_t)-f(X^N_0)-\int_0^tA_Nf(X^N_s)\,ds$ is a martingale with respect to the natural filtration of $X^N$;
 2. for every $(f,Af)\in\mathcal G$, $\sup_N\sup_{x\in E}|A_Nf(x)|<\infty$ and $\sup_{x\in K}|A_Nf(x)-Af(x)|\to0$ for every compact $K\subseteq E$;
@@ -13,7 +13,7 @@ The convergence in hypothesis 2 cannot be dropped: constant processes $X^N_t=x$ 
 
 ## Depends on
 
-- [A countable bounded-pointwise core of the graph suffices for a martingale problem](countable-bounded-pointwise-graph-core-for-marti.md)
+- [A countable bounded-pointwise core of the graph suffices for a martingale problem](martingale-problems-are-closed-under-bounded-pointwise-limits.md)
 - [Aldous tightness criterion in D([0,T],E) with initial and compact-containment conditions](../../convergence-of-measures/skorokhod-space/aldous-tightness-criterion-in-d-0-t-e-with-initi.md)
 - [Martingale problems](martingale-problems-generic-definition.md)
 

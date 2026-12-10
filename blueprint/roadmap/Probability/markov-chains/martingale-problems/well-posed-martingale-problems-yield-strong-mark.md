@@ -1,6 +1,6 @@
 # Well-posed martingale problems give strong Markov families
 
-Let $E$ be a Polish space and $A$ a set of pairs of bounded measurable functions on $E$ with a countable bounded-pointwise core $\{(f_k,g_k)\}$ whose $f_k$ are bounded continuous, as in [the countable core lemma](countable-bounded-pointwise-graph-core-for-marti.md). Suppose that for every $x\in E$ the $(A,\delta_x)$ [martingale problem](martingale-problems-generic-definition.md) has exactly one solution law $\mathbb P_x$ on $C([0,\infty),E)$, and that $x\mapsto\mathbb P_x(\Gamma)$ is measurable for every Borel set $\Gamma$ of path space. Let $Y$ be the coordinate process with its natural filtration $(\mathcal F_t)$. Then $(\mathbb P_x)_{x\in E}$ is a strong Markov family: for every $x$, every $\mathbb P_x$-almost surely finite $(\mathcal F_t)$-stopping time $\tau$ and every Borel set $\Gamma$ of path space,
+Let $E$ be a Polish space and $A$ a set of pairs of bounded measurable functions on $E$ with a countable bounded-pointwise core $\{(f_k,g_k)\}$ whose $f_k$ are bounded continuous, as in [the countable core lemma](martingale-problems-are-closed-under-bounded-pointwise-limits.md). Suppose that for every $x\in E$ the $(A,\delta_x)$ [martingale problem](martingale-problems-generic-definition.md) has exactly one solution law $\mathbb P_x$ on $C([0,\infty),E)$, and that $x\mapsto\mathbb P_x(\Gamma)$ is measurable for every Borel set $\Gamma$ of path space. Let $Y$ be the coordinate process with its natural filtration $(\mathcal F_t)$. Then $(\mathbb P_x)_{x\in E}$ is a strong Markov family: for every $x$, every $\mathbb P_x$-almost surely finite $(\mathcal F_t)$-stopping time $\tau$ and every Borel set $\Gamma$ of path space,
 
 $$\mathbb P_x\bigl((Y_{\tau+t})_{t\ge0}\in\Gamma\bigm|\mathcal F_\tau\bigr)=\mathbb P_{Y_\tau}(\Gamma)\qquad\mathbb P_x\text{-a.s.}$$
 
@@ -8,7 +8,7 @@ $$\mathbb P_x\bigl((Y_{\tau+t})_{t\ge0}\in\Gamma\bigm|\mathcal F_\tau\bigr)=\mat
 
 - [Regular conditional laws of a martingale-problem solution at a stopping time](regular-conditional-laws-of-a-martingale-problem.md)
 - [Martingale problems](martingale-problems-generic-definition.md)
-- [A countable bounded-pointwise core of the graph suffices for a martingale problem](countable-bounded-pointwise-graph-core-for-marti.md)
+- [A countable bounded-pointwise core of the graph suffices for a martingale problem](martingale-problems-are-closed-under-bounded-pointwise-limits.md)
 
 ## Proof depends on
 
