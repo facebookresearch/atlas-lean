@@ -18,9 +18,9 @@ The classification uses the degree-sum formula for finite simple graphs and the 
 
 ## Expansion
 
-Derived here, not stated by the cited sources: use the degree-sum formula to show that the degree excess over two is two. Record the decomposition into paths with degree-two internal vertices, retaining paths that return to the same branching vertex and distinct paths with the same endpoints. The three shapes do not require a drawing of $G$.
+Derived here, not stated by the cited sources: in the classification by Sun, Gao, and Du, no nontrivial tree can be attached to the base in the leafless case, since such a tree has a leaf other than its attachment vertex. For a direct proof, use the degree-sum formula to show that the degree excess over two is two. Record the decomposition into paths with degree-two internal vertices, retaining paths that return to the same branching vertex and distinct paths with the same endpoints.
 
 ## Sources
 
-- X. Sun, Y. Gao, and J. Du, [*On symmetric division deg index of unicyclic graphs and bicyclic graphs with given matching number*](https://doi.org/10.3934/math.2021523), *AIMS Mathematics* 6(8) (2021), 9020–9035, §1, p. 9021, Figure 1 and the classification of bases of bicyclic graphs. There are no attached trees in the case without degree-one vertices.
+- X. Sun, Y. Gao, and J. Du, [*On symmetric division deg index of unicyclic graphs and bicyclic graphs with given matching number*](https://doi.org/10.3934/math.2021523), *AIMS Mathematics* 6(8) (2021), 9020–9035, §1, p. 9021, the definition of bicyclic graphs, Figure 1, and the classification by attachment of trees to the bases.
 - R. Fulek, [*Intersection Patterns of Edges in Topological Graphs*](https://doi.org/10.5075/epfl-thesis-5334), EPFL thesis 5334 (2012), §3, p. 12, Figure 2 and the definition of the three dumbbell types; §3.1, pp. 15–16, for the application to a minimal counterexample.
