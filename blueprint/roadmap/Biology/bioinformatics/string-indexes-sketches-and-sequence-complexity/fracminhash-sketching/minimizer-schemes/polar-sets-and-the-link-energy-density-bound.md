@@ -16,7 +16,12 @@ Since $D(S)$ and $X(S)$ are negligible for most sequences, $L(S, A)$ is almost e
 
 ## Depends on
 
-- [Charged contexts and the energy of a random minimizer](charged-contexts-and-the-energy-of-a-random-minimizer.md)
+- [Counting selected positions by charged contexts](counting-selected-positions-by-charged-contexts.md)
+- [Closed formula for the energy of a context](closed-formula-for-the-energy-of-a-context.md)
+- [Expected selections of a random minimizer](expected-selections-of-a-random-minimizer.md)
+- [Density of a random minimizer when context k-mers are distinct](density-of-a-random-minimizer-when-context-k-mer.md)
+- [Probability bound for energy saver contexts](probability-bound-for-energy-saver-contexts.md)
+- [Probability bound for energy spender contexts](probability-bound-for-energy-spender-contexts.md)
 
 ## Expansion
 
