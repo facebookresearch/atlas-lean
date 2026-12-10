@@ -56,10 +56,12 @@ private lemma tiltedMass_le (n j : ℕ) (hjn : j ≤ n) {x y : ℝ} (hx : 0 < x)
 /-- **Upper tail of an integer-shape Beta posterior.** Let $s,f$ be nonnegative integers and
 put $m=s+f+1$. For $0<x<y<1$ and $s\le mx$, the probability that a
 $\mathrm{Beta}(s+1,f+1)$ draw is strictly above $y$ is at most $\exp[-m d(x,y)]$,
-where $d$ is Bernoulli relative entropy in nats.
+where $d(x,y)=x\log(x/y)+(1-x)\log((1-x)/(1-y))$ is Bernoulli relative entropy in nats.
 
 Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
-proof of Lemma 2.12, following (6). -/
+J. ACM 64(5), 2017, doi:10.1145/3088510. In the
+[corrected author copy](http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf), see p. A:11,
+proof of Lemma 2.12 after (6), and p. A:23, Facts 1 and 3. -/
 theorem betaMeasure_nat_real_Ioi_le_exp_binaryRelativeEntropy (s f : ℕ) {x y : unitInterval}
     (hx : 0 < (x : ℝ)) (hxy : (x : ℝ) < y) (hy : (y : ℝ) < 1)
     (hs : (s : ℝ) ≤ ((s + f + 1 : ℕ) : ℝ) * x) :
@@ -91,13 +93,17 @@ theorem betaMeasure_nat_real_Ioi_le_exp_binaryRelativeEntropy (s f : ℕ) {x y :
           (pow_nonneg (sub_nonneg.mpr x.2.2) _)
       nlinarith [exp_pos (-(m : ℝ) * D), mul_nonneg (exp_pos (-(m : ℝ) * D)).le hn]
 
-/-- **A traffic threshold for a large Beta draw.** Suppose an arm has $s$ successes and $f$
+/-- **Horizon threshold for a Beta upper tail.** Suppose an arm has $s$ successes and $f$
 failures, with $m=s+f+1$. Let $0<x<y<1$, assume $s\le mx$, and fix a positive horizon $T$.
 Once $m d(x,y)\ge\log T$, a $\mathrm{Beta}(s+1,f+1)$ draw exceeds $y$ with probability at
-most $1/T$, where $d$ is Bernoulli relative entropy in nats.
+most $1/T$, where $d(x,y)=x\log(x/y)+(1-x)\log((1-x)/(1-y))$ in nats.
 
-Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, proof of
-Lemma 2.12, following (6). -/
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
+J. ACM 64(5), 2017, doi:10.1145/3088510. In the
+[corrected author copy](http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf), see p. A:11,
+proof of Lemma 2.12 after (6), and p. A:23, Facts 1 and 3. The source applies the bound to arms
+played more than $L(T)=\log T/d(x,y)$ times; the weaker condition $m d(x,y)\ge\log T$ here
+comes from its displayed inequality chain. -/
 theorem betaMeasure_nat_real_Ioi_le_inv_horizon (s f T : ℕ) (hT : 0 < T) {x y : unitInterval}
     (hx : 0 < (x : ℝ)) (hxy : (x : ℝ) < y) (hy : (y : ℝ) < 1)
     (hs : (s : ℝ) ≤ ((s + f + 1 : ℕ) : ℝ) * x)
