@@ -1,6 +1,6 @@
 # The sum of a solvable ideal and a solvable subalgebra is solvable
 
-Let $k$ be a field, $\mathfrak g$ a finite-dimensional [Lie algebra](lie-algebra.md) over $k$, $\mathfrak n$ an [ideal](../../lie-algebra-ideal.md) of $\mathfrak g$ and $\mathfrak h$ a [Lie subalgebra](lie-subalgebra.md) of $\mathfrak g$. If $\mathfrak n$ and $\mathfrak h$ are both [solvable](../../solvable-lie-algebra.md), then the Lie subalgebra $\mathfrak h + \mathfrak n = \{ y + z : y \in \mathfrak h, z \in \mathfrak n \}$ of $\mathfrak g$ is solvable.
+Let $k$ be a field, $\mathfrak g$ a finite-dimensional [Lie algebra](lie-algebra.md) over $k$, $\mathfrak n$ an [ideal](../../lie-algebra-ideal.md) of $\mathfrak g$ and $\mathfrak h$ a [Lie subalgebra](lie-subalgebra.md) of $\mathfrak g$. If $\mathfrak n$ and $\mathfrak h$ are both [solvable](solvable-lie-algebra.md), then the Lie subalgebra $\mathfrak h + \mathfrak n = \{ y + z : y \in \mathfrak h, z \in \mathfrak n \}$ of $\mathfrak g$ is solvable.
 
 ## Depends on
 
@@ -9,7 +9,7 @@ Let $k$ be a field, $\mathfrak g$ a finite-dimensional [Lie algebra](lie-algebra
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Ideal of a Lie algebra](../../lie-algebra-ideal.md)
 - [Lie subalgebra](lie-subalgebra.md)
-- [Solvable Lie algebra](../../solvable-lie-algebra.md)
+- [Solvable Lie algebra](solvable-lie-algebra.md)
 
 ## Proof depends on
 

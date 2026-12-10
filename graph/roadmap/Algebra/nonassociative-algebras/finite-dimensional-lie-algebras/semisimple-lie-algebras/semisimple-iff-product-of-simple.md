@@ -13,6 +13,7 @@ Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional 
 ## Proof depends on
 
 - [Decomposition of a semisimple Lie algebra into its minimal ideals](minimal-ideals-of-a-semisimple-lie-algebra.md)
+- [The image of a solvable Lie algebra under a surjective homomorphism is solvable](../solvable-and-nilpotent-lie-algebras/solvable-image.md), applied to the map from a solvable ideal onto its projection in each simple factor
 
 ## Sources
 

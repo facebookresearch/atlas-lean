@@ -17,6 +17,10 @@ does not depend on the choice of the basis $e_1, \dots, e_n$, and it lies in the
 - [Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra.md)
 - [Dual basis with respect to a perfect pairing](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis.md)
 
+## Expansion
+
+Attach the finite-dimensional tensor–endomorphism identification that sends the tensor of a basis and its dual, summed over the basis, to the identity (Milne, equation (37), p. 51).
+
 ## Sources
 
 - J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §5, subsection "Casimir operators", the setting on p. 50 and Proposition 5.17 with its proof, p. 51; invariant forms are symmetric by the definition on p. 41.

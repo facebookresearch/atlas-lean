@@ -10,7 +10,7 @@ be the *Casimir operator* of $(V, \rho)$. Then:
 
 1. $c_V$ depends only on $(V, \rho)$, not on the choice of the basis $e_1, \dots, e_n$;
 2. $c_V$ is a homomorphism of $\mathfrak g$-modules: $c_V \circ \rho(x) = \rho(x) \circ c_V$ for all $x \in \mathfrak g$;
-3. $\operatorname{tr}_V(c_V) = n = \dim \mathfrak g$.
+3. $\operatorname{tr}_V(c_V)=n\cdot 1_k$, where $n=\dim_k\mathfrak g$.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Lie's theorem: a solvable Lie algebra acts by upper triangular matrices
 
-Let $k$ be an algebraically closed field of characteristic $0$, $\mathfrak g$ a finite-dimensional [solvable](../../solvable-lie-algebra.md) [Lie algebra](lie-algebra.md) over $k$, $V$ a finite-dimensional vector space over $k$ of dimension $n$, and $\rho \colon \mathfrak g \to \mathfrak{gl}_V$ a [representation](lie-algebra-representation.md) of $\mathfrak g$ on $V$. Then $V$ has a basis $e_1, \dots, e_n$ such that
+Let $k$ be an algebraically closed field of characteristic $0$, $\mathfrak g$ a finite-dimensional [solvable](solvable-lie-algebra.md) [Lie algebra](lie-algebra.md) over $k$, $V$ a finite-dimensional vector space over $k$ of dimension $n$, and $\rho \colon \mathfrak g \to \mathfrak{gl}_V$ a [representation](lie-algebra-representation.md) of $\mathfrak g$ on $V$. Then $V$ has a basis $e_1, \dots, e_n$ such that
 
 $$
 \rho(x)(e_i) \in \operatorname{span}(e_1, \dots, e_i) \quad \text{for all } x \in \mathfrak g \text{ and } 1 \le i \le n.
@@ -17,7 +17,7 @@ For $V\ne0$, Milne obtains a common eigenvector (Corollary 3.8, p. 35). This is 
 - [Lie algebra](lie-algebra.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Solvable Lie algebra](../../solvable-lie-algebra.md)
+- [Solvable Lie algebra](solvable-lie-algebra.md)
 - [Representation of a Lie algebra](lie-algebra-representation.md)
 
 ## Proof depends on

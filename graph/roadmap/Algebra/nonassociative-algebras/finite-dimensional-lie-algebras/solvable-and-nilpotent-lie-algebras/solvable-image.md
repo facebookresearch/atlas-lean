@@ -1,6 +1,6 @@
 # The image of a solvable Lie algebra under a surjective homomorphism is solvable
 
-Let $R$ be a commutative ring and let $L$ and $L'$ be [Lie algebras](lie-algebra.md) over $R$. If $L'$ is [solvable](../../solvable-lie-algebra.md) and $f \colon L' \to L$ is a surjective homomorphism of Lie algebras, that is, a surjective $R$-linear map with $f([x, y]) = [f(x), f(y)]$ for all $x, y \in L'$, then $L$ is solvable. No finiteness is assumed.
+Let $R$ be a commutative ring and let $L$ and $L'$ be [Lie algebras](lie-algebra.md) over $R$. If $L'$ is [solvable](solvable-lie-algebra.md) and $f \colon L' \to L$ is a surjective homomorphism of Lie algebras, that is, a surjective $R$-linear map with $f([x, y]) = [f(x), f(y)]$ for all $x, y \in L'$, then $L$ is solvable. No finiteness is assumed.
 
 ## Remarks
 
