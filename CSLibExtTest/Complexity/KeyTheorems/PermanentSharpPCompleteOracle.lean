@@ -11,7 +11,6 @@ import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Oracle.Answer
 import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Oracle.Reverse
 import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Oracle.Slice
 import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Oracle.Stats
-import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Oracle.Transport
 import Mathlib.Tactic.NormNum
 
 /-!

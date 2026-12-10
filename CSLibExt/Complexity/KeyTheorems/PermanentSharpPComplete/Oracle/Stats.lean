@@ -52,11 +52,11 @@ def firstStep : FirstQ → Bool → FirstQ × List Bool
   | .one, _ => (.start, [true])
   | .done, _ => (.done, [])
 
-/-- **Unary statistics of an encoded CNF formula.** For a bit list $s$, two `true`s for each
-two-bit code of $s$ that starts with `true`, followed by `false` and one `true` for each two-bit
-code of $s$ up to and including the first code `00`. On the dense encoding of a nonempty formula
-whose first clause has $V$ slots this is $1^{2X} \, 0 \, 1^{V+1}$, where $X$ is the number of
-literal slots (`stats_encodeCNF`). -/
+/-- **Unary statistics of an encoded CNF formula.** Read a bit list $s$ as consecutive two-bit
+codes, a dangling last bit being ignored: two `true`s for each code that starts with `true`;
+then, when $s$ is nonempty, `false` followed by one `true` for each code up to and including the
+first code `00` (for each code if there is none). Its value on dense encodings is
+`stats_encodeCNF`. -/
 def stats (s : List Bool) : List Bool :=
   scan litStep (fun _ => []) none s ++ scan firstStep (fun _ => []) .init s
 

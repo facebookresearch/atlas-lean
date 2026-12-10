@@ -92,12 +92,12 @@ theorem rest_run (A₁ A₂ A₃ : ℕ) (l : List Bool) (v : Bool) (w : W) (hJ :
 
 /-! ### One outer item -/
 
-/-- The row of pair bits of an outer item against the inner items `ys`. -/
+/- The row of pair bits of an outer item against the inner items `ys`. -/
 def row (x : ℕ × ℕ × ℕ × ℕ) (ys : List (ℕ × ℕ × ℕ × ℕ)) : List Bool :=
   ys.map fun y =>
     f x.1 y.1 (cmpCoord x.2.1 y.2.1) (cmpCoord x.2.2.1 y.2.2.1) (cmpCoord x.2.2.2 y.2.2.2)
 
-/-- Stacks after one outer item. -/
+/- Stacks after one outer item. -/
 def oitemW (w : W) (l J₀ : List Bool) : W :=
   { w with
     I := irest l

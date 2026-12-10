@@ -79,13 +79,12 @@ def frameStep (left right : Bool) : Option Bool → Bool → Option Bool × List
   | some false, b => (if b then some true else none, [])
   | some true, b => (some false, if left then [b] else [])
 
-/-- **Fields of the first frame.** The payload of the first self-delimiting frame of a bit list
-(when `left` holds) followed by the bits after it (when `right` holds); the empty list gives the
-empty list. -/
+/-- **Fields of the first frame.** Read a bit list as marker-payload pairs `true, b` up to the
+first marker `false`: the payload bits `b` read before that marker (when `left` holds) followed
+by all bits after it (when `right` holds). On a list without such a marker, the payload bits of
+its complete pairs (when `left` holds) and nothing else. -/
 def frameField (left right : Bool) : List Bool → List Bool :=
   scan (frameStep left right) (fun _ => []) (some false)
-
-theorem frameField_nil (left right : Bool) : frameField left right [] = [] := rfl
 
 theorem frameField_delimit (left right : Bool) (p r : List Bool) :
     frameField left right (delimit p ++ r) =
@@ -106,7 +105,8 @@ theorem isPolyTime_frameField (left right : Bool) : IsPolyTime (frameField left 
 /-- **Transitions of the bit-list encoder.** Each bit `b` is written as `true, b, false`. -/
 def frameBitsStep (_ : Unit) (b : Bool) : Unit × List Bool := ((), [true, b, false])
 
-/-- **Canonical encoding of a bit list as a scan.** Each bit `b` is written as `true, b, false`. -/
+/-- **Bit-list encoder as a scan.** Each bit `b` is written as `true, b, false`, and nothing
+is written at the end. -/
 def frameBits : List Bool → List Bool := scan frameBitsStep (fun _ => []) ()
 
 theorem frameBits_eq (r : List Bool) : frameBits r = bitEncode r := by

@@ -29,8 +29,9 @@ theorem gridLv_inl (φ : CNF) {m V k : ℕ} (o : (Fin (m + 1) × Fin (V + 1)) ×
     gridLv φ o ((r, s, .inl i) : Vtx m V k) = none := by
   unfold gridLv; split_ifs <;> rfl
 
-/-- Entries of `gridInt` between fixed vertices: those of `gridMat`, plus `2 ^ k - 1` on the two
-ladder edges of each literal cell. -/
+/-- Entries of `gridInt` between fixed vertices: the entry from `(r, s, inl i)` to
+`(r', s', inl i')` is that of `gridMat`, plus $2^k - 1$ when cell $(r, s)$ holds a literal,
+$(r', s') = (r, s)$ and $(i, i')$ is $(4, 6)$ or $(5, 4)$. -/
 theorem gridInt_inl (φ : CNF) {m V k : ℕ} (r r' : Fin (m + 1)) (s s' : Fin (V + 1))
     (i i' : Fin 9) :
     (gridInt φ m V k : Matrix _ _ R) (r, s, .inl i) (r', s', .inl i') =
@@ -75,7 +76,9 @@ theorem gridLadders_isolated_iff (φ : CNF) {m V k : ℕ} (r : Fin (m + 1)) (s :
     · rfl
     · omega
 
-/-- Entries of `gridInt` into a ladder offset. -/
+/-- Entries of `gridInt` into a ladder offset: the entry from `(r, s, inl i)` to
+`(r', s', inr (ℓ, j))` is $0$ when cell $(r', s')$ holds a literal, and that of `gridMat`
+otherwise. -/
 theorem gridInt_inl_inr (φ : CNF) {m V k : ℕ} (r r' : Fin (m + 1)) (s s' : Fin (V + 1))
     (i : Fin 9) (ℓ : Fin 4) (j : Fin k) :
     (gridInt φ m V k : Matrix _ _ R) (r, s, .inl i) (r', s', .inr (ℓ, j)) =
@@ -92,7 +95,8 @@ theorem gridInt_inl_inr (φ : CNF) {m V k : ℕ} (r r' : Fin (m + 1)) (s s' : Fi
     intro o _
     simp [gridLq]
 
-/-- Entries of `gridInt` out of a ladder offset. -/
+/-- Entries of `gridInt` out of a ladder offset: the entry from `(r', s', inr (ℓ, j))` to
+`(r, s, inl i)` is $0$ when cell $(r', s')$ holds a literal, and that of `gridMat` otherwise. -/
 theorem gridInt_inr_inl (φ : CNF) {m V k : ℕ} (r r' : Fin (m + 1)) (s s' : Fin (V + 1))
     (i : Fin 9) (ℓ : Fin 4) (j : Fin k) :
     (gridInt φ m V k : Matrix _ _ R) (r', s', .inr (ℓ, j)) (r, s, .inl i) =
@@ -113,7 +117,7 @@ section CellSpec
 
 variable (φ : CNF) {m V k : ℕ} (r : Fin (m + 1)) (s : Fin (V + 1)) (b : Bool)
 
-/-- The gadget vertices of cell `(r, s)`. -/
+/-- Vertex $a$ of the exclusive-or gadget of cell $(r, s)$: fixed vertex $3 + a$. -/
 abbrev cellG (a : Fin 4) : Vtx m V k := (r, s, .inl ⟨3 + a, by omega⟩)
 
 set_option linter.flexible false in

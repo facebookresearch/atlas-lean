@@ -20,7 +20,8 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets
 
 open Grid Cslib.Complexity.DenseSAT
 
-/-- The number of slots of a clause holding a literal, as a sum over the slot positions. -/
+/-- The number of slots of a clause $c$ that hold a literal is the number of positions
+$s < |c|$ whose slot holds a literal, written as a sum over $s < |c|$ of $1$ or $0$. -/
 theorem countP_isSome_eq_sum (c : List (Option Bool)) :
     c.countP Option.isSome =
       ∑ s ∈ Finset.range c.length, if (c.getD s none).isSome then 1 else 0 := by
@@ -30,7 +31,8 @@ theorem countP_isSome_eq_sum (c : List (Option Bool)) :
     rw [List.countP_cons, List.length_cons, Finset.sum_range_succ', ih]
     simp only [List.getD_cons_succ, List.getD_cons_zero]
 
-/-- The number of literal slots of `φ`, as a sum over the clause positions. -/
+/-- `numLits φ` is the sum, over the clauses $r < |\varphi|$, of the number of slots of clause
+$r$ that hold a literal. -/
 theorem numLits_eq_sum (φ : CNF) :
     numLits φ = ∑ r ∈ Finset.range φ.length, (φ.getD r []).countP Option.isSome := by
   induction φ with
@@ -42,7 +44,8 @@ theorem numLits_eq_sum (φ : CNF) :
     simp only [numLits, List.map_cons, List.sum_cons]
     omega
 
-/-- The literal cells are as many as the literal slots. -/
+/-- If every clause of $\varphi$ has length $V$, the number of literal cells `litCells φ V` is
+`numLits φ`. -/
 theorem card_litCells (φ : CNF) (V : ℕ) (hV : ∀ c ∈ φ, c.length = V) :
     (litCells φ V).card = numLits φ := by
   rw [numLits_eq_sum, litCells, Finset.card_filter, Finset.sum_product]
@@ -54,8 +57,11 @@ theorem card_litCells (φ : CNF) (V : ℕ) (hV : ∀ c ∈ φ, c.length = V) :
   rw [countP_isSome_eq_sum, hlen]
   rfl
 
-/-- **The entry sum of the grid rule modulo `2 ^ k`** is determined by the permanent of the
-structured grid matrix over `ZMod (2 ^ k)`. -/
+/-- **From the permanent over `ZMod (2 ^ k)` to the entry sum.** If the permanent of
+`gridMat φ m V k` over `ZMod (2 ^ k)` is the image of the natural number $n$, then the sum, over
+the permutations $\sigma$ of $\{0, \dots, N - 1\}$ with $N$ = `valiantRule.size m V k`, of the
+products over $i < N$ of $1$ when `valiantRule.entry φ m V k i (σ i)` holds and $0$ otherwise,
+is congruent to $n$ modulo $2^k$. -/
 theorem entrySum_mod_eq (φ : CNF) (m V k n : ℕ)
     (h : pm (gridMat φ m V k : Matrix _ _ (ZMod (2 ^ k))) = (n : ZMod (2 ^ k))) :
     (∑ σ : Equiv.Perm (Fin (valiantRule.size m V k)),

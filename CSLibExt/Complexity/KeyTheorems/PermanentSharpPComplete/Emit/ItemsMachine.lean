@@ -72,7 +72,8 @@ theorem gridItems_length (m V k : ℕ) (c : ℕ → ℕ → ℕ) :
   rw [List.length_append, List.length_map, List.length_range,
     length_flatMap_const _ _ k (fun _ _ => by simp), List.length_range]
 
-/-- A bound on descriptor codes. -/
+/-- **Bound on descriptor codes.** The descriptor code `descCode 2 3 3 (B₀ + B₁) 3` of the grid
+rule `g`, that is $2 + 3(3 + 4(3 + 4(B_0 + B_1 + 3K)))$ with $K$ the number of offset kinds. -/
 def descMax : ℕ := 2 + 3 * (3 + 4 * (3 + 4 * (g.B₀ + g.B₁ + g.nKinds * 3)))
 
 theorem descCode_le {p fr fs κ fj : ℕ} (hp : p ≤ 2) (hfr : fr ≤ 3) (hfs : fs ≤ 3)
@@ -108,7 +109,8 @@ theorem gridItems_bits_le (x : List Bool) (m V k : ℕ) :
 
 /-! ### The time bound -/
 
-/-- The constant of the time bound. -/
+/-- **Constant of the time bound.** The number
+$34 + (11 + 15 B_0 + 85 B_1) + (B_0 + 3 B_1)(D + 9)$ with $D$ = `descMax g`. -/
 def cpoly : ℕ := 34 + (11 + 15 * g.B₀ + 85 * g.B₁) + (g.B₀ + 3 * g.B₁) * (descMax g + 9)
 
 theorem bound_arith (B₀ B₁ D n m V k cb rb out : ℕ) (hm : m ≤ n) (hV : V ≤ n)
@@ -183,7 +185,8 @@ theorem totalB_le (x : List Bool) : totalB g x ≤ cpoly g * (x.length + 1) ^ 4 
   rw [gridItems_length] at hb
   exact hb
 
-/-- The items machine as a component of the host. -/
+/-- **The items machine as a host component:** the Boolean stacks `K`, the labels
+`Lab g.nKinds`, the program `prog g`, and the list of all fifteen stacks. -/
 abbrev component : Cslib.Complexity.Host.Comp where
   K := K
   Γ := Γ
@@ -197,7 +200,9 @@ abbrev component : Cslib.Complexity.Host.Comp where
 end ItemsMachine
 
 open ItemsMachine in
-/-- **The items map is polynomial-time computable** for every grid rule. -/
+/-- **The items map is polynomial-time computable.** For every grid rule $g$, the function
+`itemsMap g` from bit lists to bit lists is polynomial-time computable for the canonical
+bitstring encodings. -/
 theorem isPolyTime_itemsMap (g : GridRule) : ComplexityTheory.IsPolyTime (itemsMap g) := by
   apply Cslib.Complexity.Host.isPolyTime_reduction (c := component g)
     (cX := K.X) (cO := K.O) (gX := id) (start := Lab.rev) (done := Lab.done)

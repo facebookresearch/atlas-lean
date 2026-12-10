@@ -27,11 +27,21 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets
 
 variable {R : Type*} [CommRing R]
 
-/-- The predecessor on path `b` of position `r`: the hub for `r = 0`. -/
+/-- The predecessor on path $b$ of a position $r$ of `Fin m`: `none` (the hub) if $r = 0$, and
+`some (b, r - 1)` otherwise. -/
 def varPrev {m : ℕ} (b : Bool) (r : Fin m) : Option (Bool × Fin m) :=
   if h : (r : ℕ) = 0 then none else some (b, ⟨r - 1, by omega⟩)
 
-/-- **The variable gadget.** Entry `(x, y)` is the weight of the edge `x → y`. -/
+/-- **The variable gadget.** For a length $m$ and occurrences `occ` from `Fin m` to
+`Option (Bool × Bool)`, the square matrix indexed by `Option (Bool × Fin m)` whose entry
+$(x, y)$, read as the weight of the edge $x \to y$, is as follows; write $(b, r)$ for
+`some (b, r)`, $\mathrm{prev}(b, r)$ for `varPrev b r` and $[P]$ for $1$ if $P$ holds and $0$
+otherwise. If $x = \mathrm{prev}(b, r)$ for some $b, r$ with
+$\mathrm{occ}(r) = (b, \mathrm{true})$, the entry is $1$ if $y = (b, r)$ for some such $b, r$ and
+$0$ otherwise. Otherwise it is $[x = y \wedge x \ne \mathrm{none}] +
+[\exists b, r,\ x = \mathrm{prev}(b, r) \wedge y = (b, r) \wedge
+\mathrm{occ}(r) \ne (b, \mathrm{false})] +
+[\exists b, r,\ x = (b, r) \wedge r + 1 = m \wedge y = \mathrm{none}]$. -/
 def varMat (m : ℕ) (occ : Fin m → Option (Bool × Bool)) :
     Matrix (Option (Bool × Fin m)) (Option (Bool × Fin m)) R :=
   Matrix.of fun x y =>
@@ -75,9 +85,9 @@ theorem val_eq_of_varPrev_eq {b c : Bool} {r s : Fin m} (h : varPrev b r = varPr
     rw [varPrev_eq_some] at hr
     exact Fin.ext (by omega)
 
-/-- The successor map of the cover of the variable gadget through path `b`: the hub goes to the
-first vertex of path `b`, each vertex of path `b` to the next one and the last one to the hub,
-and every vertex of the other path is fixed. -/
+/-- For $0 < m$ and a path $b$, the successor map of the cover of the variable gadget through
+path $b$: the hub `none` goes to `some (b, 0)`; `some (b, r)` goes to `some (b, r + 1)` if
+$r + 1 < m$ and to `none` otherwise; and `some (c, r)` with $c \ne b$ is fixed. -/
 def varCyc (hm : 0 < m) (b : Bool) : Option (Bool × Fin m) → Option (Bool × Fin m)
   | none => some (b, ⟨0, hm⟩)
   | some (c, r) =>
@@ -125,14 +135,15 @@ theorem varCyc_injective (hm : 0 < m) (b : Bool) : Function.Injective (varCyc hm
     split_ifs at h <;> simp_all [Fin.ext_iff]
     omega
 
-/-- The cover of the variable gadget through path `b`, as a permutation. -/
+/-- For $0 < m$ and a path $b$, the map `varCyc` of the cover through path $b$, as a permutation
+of `Option (Bool × Fin m)`. -/
 noncomputable def varCycPerm (hm : 0 < m) (b : Bool) : Equiv.Perm (Option (Bool × Fin m)) :=
   Equiv.ofBijective (varCyc hm b) (varCyc_injective hm b).bijective_of_finite
 
 theorem varCycPerm_apply (hm : 0 < m) (b : Bool) (x : Option (Bool × Fin m)) :
     varCycPerm hm b x = varCyc hm b x := rfl
 
-/-- The edges of the variable gadget: a nonzero entry is a self-loop at a path vertex, an edge
+/- The edges of the variable gadget: a nonzero entry is a self-loop at a path vertex, an edge
 into a path vertex from its predecessor, or an edge from the last vertex of a path to the hub. -/
 theorem varMat_ne_zero {occ : Fin m → Option (Bool × Bool)} {x y : Option (Bool × Fin m)}
     (h : (varMat m occ : Matrix _ _ R) x y ≠ 0) :
@@ -157,7 +168,7 @@ theorem varMat_ne_zero {occ : Fin m → Option (Bool × Bool)} {x y : Option (Bo
     rw [ite_eq_right hC, ite_eq_right hD, ite_eq_right hE] at h
     simp at h
 
-/-- A permutation using only edges of the variable gadget is one of the two covers. -/
+/- A permutation using only edges of the variable gadget is one of the two covers. -/
 theorem eq_varCyc_of_adj (hm : 0 < m) (σ : Equiv.Perm (Option (Bool × Fin m)))
     (H : ∀ x, (x = σ x ∧ x.isSome) ∨ (∃ b r, varPrev b r = x ∧ σ x = some (b, r)) ∨
       (∃ b r, x = some (b, r) ∧ (r : ℕ) + 1 = m ∧ σ x = none)) :
@@ -242,7 +253,7 @@ theorem eq_varCyc_of_adj (hm : 0 < m) (σ : Equiv.Perm (Option (Bool × Fin m)))
     · subst hc; exact hb' r
     · rw [varCyc_other hm hc, hother c hc (m - 1 - r) r (by omega)]
 
-/-- Every edge of the cover through path `b` has weight one when the occurrences are consistent
+/- Every edge of the cover through path `b` has weight one when the occurrences are consistent
 with `b`. -/
 theorem varMat_varCyc_eq_one (hm : 0 < m) (occ : Fin m → Option (Bool × Bool)) (b : Bool)
     (hg : ∀ r, occ r ≠ some (b, false) ∧ occ r ≠ some (!b, true))
@@ -277,7 +288,7 @@ theorem varMat_varCyc_eq_one (hm : 0 < m) (occ : Fin m → Option (Bool × Bool)
           rw [h2] at h1
           exact varPrev_ne_some_self _ _ _ h1
 
-/-- The weight of the cover through path `b`. -/
+/- The weight of the cover through path `b`. -/
 theorem prod_varCyc (hm : 0 < m) (occ : Fin m → Option (Bool × Bool)) (b : Bool) :
     ∏ x, (varMat m occ : Matrix _ _ R) x (varCycPerm hm b x) =
       if ∀ r, occ r ≠ some (b, false) ∧ occ r ≠ some (!b, true) then 1 else 0 := by
@@ -326,9 +337,11 @@ theorem varCyc_cond_iff (occ : Fin m → Option (Bool × Bool)) (b : Bool) :
 
 end Cover
 
-/-- **The variable gadget has two covers**: the true cycle, counted when every occurrence on the
-true path has its coupled edge used and every occurrence on the false path has it unused, and the
-false cycle, counted in the opposite case. -/
+/-- **The variable gadget has two covers.** For $0 < m$ and occurrences `occ`, the permanent of
+`varMat m occ` is $[A] + [B]$, where $A$ says that every position $r$ with
+$\mathrm{occ}(r) = $ `some (true, u)` has $u$ true and every position with
+$\mathrm{occ}(r) = $ `some (false, u)` has $u$ false, $B$ says the same with the two values of
+$u$ exchanged, and $[P]$ is $1$ if $P$ holds and $0$ otherwise. -/
 theorem pm_varMat (m : ℕ) (hm : 0 < m) (occ : Fin m → Option (Bool × Bool)) :
     pm (varMat m occ : Matrix _ _ R) =
       (if (∀ r u, occ r = some (true, u) → u = true) ∧

@@ -25,23 +25,27 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets
 
 open Grid Cslib.Complexity.DenseSAT
 
-/-- Offsets of a cell: nine fixed vertices and four ladders of length `k`. -/
+/-- Offsets of a cell: a fixed vertex `Sum.inl i` with $i < 9$, or `Sum.inr (ℓ, j)`, vertex
+$j < k$ of ladder $\ell < 4$. -/
 abbrev Off (k : ℕ) := Fin 9 ⊕ Fin 4 × Fin k
 
-/-- Vertices of the grid: row, column, offset. -/
+/-- Vertices of the grid: triples $(r, s, o)$ of a row $r \le m$, a column $s \le V$ and an
+offset $o$ (`Off k`). -/
 abbrev Vtx (m V k : ℕ) := Fin (m + 1) × Fin (V + 1) × Off k
 
-/-- The kind of an offset. -/
+/-- The kind of an offset: $i$ for the fixed vertex $i$, and $9 + \ell$ for a vertex of
+ladder $\ell$. -/
 def offKind {k : ℕ} : Off k → Fin 14
   | .inl i => ⟨i, by omega⟩
   | .inr (ℓ, _) => ⟨9 + ℓ, by omega⟩
 
-/-- The ladder index of an offset (`0` for fixed vertices). -/
+/-- The ladder index of an offset: $j$ for vertex $j$ of a ladder, $0$ for a fixed vertex. -/
 def offIdx {k : ℕ} : Off k → ℕ
   | .inl _ => 0
   | .inr (_, j) => j
 
-/-- The numbering of offsets inside a cell. -/
+/-- The numbering of the offsets of a cell by $\{0, \dots, 8 + 4k\}$: the fixed vertex $i$ gets
+$i$, and vertex $j$ of ladder $\ell$ gets $9 + j + k \ell$. -/
 def offEquiv (k : ℕ) : Off k ≃ Fin (9 + 4 * k) :=
   (Equiv.sumCongr (Equiv.refl _) finProdFinEquiv).trans finSumFinEquiv
 
@@ -85,7 +89,8 @@ theorem ladderIdx_offEquiv (k : ℕ) (o : Off k) :
       show 9 + (↑j + k * ↑ℓ) - 9 = ↑j + k * ↑ℓ by omega, Nat.add_mul_mod_self_left,
       Nat.mod_eq_of_lt hj]
 
-/-- The row-major numbering of the grid vertices. -/
+/-- The row-major numbering of the grid vertices: $(r, s, o)$ gets
+$n + (9 + 4k)(s + (V + 1) r)$, where $n$ is the number of the offset $o$ under `offEquiv`. -/
 def vtxEquiv (m V k : ℕ) : Vtx m V k ≃ Fin (valiantRule.size m V k) :=
   (Equiv.prodAssoc _ _ _).symm.trans
     ((Equiv.prodCongr finProdFinEquiv (offEquiv k)).trans finProdFinEquiv)
@@ -96,7 +101,10 @@ theorem vtxEquiv_val (m V k : ℕ) (x : Vtx m V k) :
   simp [vtxEquiv]
   rfl
 
-/-- **The grid matrix on structured vertices.** -/
+/-- **The grid matrix on structured vertices.** The Boolean entry from $x = (r, s, o)$ to
+$y = (r', s', o')$ is `valRule` applied to the slots `cellSlot φ r s` and `cellSlot φ r' s'`, the
+row features `feat (m + 1) r r'`, the column features `feat (V + 1) s s'`, the kinds of $o$ and
+$o'$, and the features `feat k` of the ladder indices of $o$ and $o'$. -/
 def vadj (φ : CNF) (m V k : ℕ) (x y : Vtx m V k) : Bool :=
   valRule (cellSlot φ x.1 x.2.1) (cellSlot φ y.1 y.2.1) (feat (m + 1) x.1 y.1)
     (feat (V + 1) x.2.1 y.2.1) (offKind x.2.2) (offKind y.2.2)

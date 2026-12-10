@@ -41,8 +41,8 @@ def negUnit (V p : ℕ) : Clause := Family.denseClause V [(p, false)]
 /-- **Pair clauses of a block.** For $V, b, z \in \mathbb{N}$, the list, for $i = 0, \dots,
 z^2 - 1$ in order, of the negative pair clause over $V$ variables
 $\lnot x_{b + \lfloor i / z \rfloor} \lor \lnot x_{b + (i \bmod z)}$ when
-$\lfloor i / z \rfloor < i \bmod z$, and of no clause otherwise. Together the clauses say that at
-most one of the variables $x_b, \dots, x_{b + z - 1}$ is true. -/
+$\lfloor i / z \rfloor < i \bmod z$, and of no clause otherwise; that is, the clauses
+$\lnot x_{b + a} \lor \lnot x_{b + c}$ for $0 \le a < c < z$. -/
 def blockPairs (V b z : ℕ) : CNF :=
   (List.range (z * z)).flatMap fun i =>
     if i / z < i % z then [negPair V (b + i / z) (b + i % z)] else []

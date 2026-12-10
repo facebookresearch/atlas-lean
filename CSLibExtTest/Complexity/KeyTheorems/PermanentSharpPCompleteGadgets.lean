@@ -12,6 +12,13 @@ import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets.Clause
 import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets.Xor
 import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets.Rule
 
+/-!
+# Tests for the gadgets of the permanent's `#P`-hardness
+
+Permanents of small gadget matrices (the all-ones block, the exclusive-or gadget with and without
+its ports used, clause chains) and entries of the grid rule `valiantRule` on small formulas.
+-/
+
 namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPCompleteGadgetsTest
 
 open MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets

@@ -71,8 +71,8 @@ namespace CL
 variable {A0 N g : ℕ}
 
 /-- **Base counter of a clause kind.** The counter holding the start of the block of the
-clause: $RB$ for the (label, state) and situation blocks, $CB$ for cell blocks, $ZR$ (always
-empty) for the situation units and $CU$ for the certificate unit. -/
+clause: $RB$ for the (label, state) and situation blocks, $CB$ for cell blocks, $ZR$ for the
+situation units and $CU$ for the certificate unit. -/
 def bc : CL A0 N g → CK
   | lab _ => .RB
   | sit _ => .RB
@@ -80,7 +80,8 @@ def bc : CL A0 N g → CK
   | su _ => .ZR
   | cu => .CU
 
-/-- **Pair clause kinds.** The kinds whose clauses have two literals: the three block kinds. -/
+/-- **Pair clause kinds.** `true` on the pair indices of the three block kinds (`lab`, `sit`,
+`cel`) and `false` on the situation units and the certificate unit. -/
 def two : CL A0 N g → Bool
   | su _ => false
   | cu => false
@@ -104,8 +105,9 @@ def lo : CL A0 N g → ℕ
   | cel i => i.1 / g
   | _ => 0
 
-/-- **Emitted clause kinds.** A pair index $i$ of a block of size $z$ emits a clause when
-$\lfloor i / z \rfloor < i \bmod z$; the unit kinds always emit. -/
+/-- **Emitted clause kinds.** On a pair index $i$ of a block of size $z$ ($z = A_0$, $N$ or $g$
+for `lab`, `sit` or `cel`), `true` exactly when $\lfloor i / z \rfloor < i \bmod z$; `true` on
+the situation units and the certificate unit. -/
 def ok : CL A0 N g → Bool
   | lab i => decide (i.1 / A0 < i.1 % A0)
   | sit i => decide (i.1 / N < i.1 % N)
@@ -123,13 +125,20 @@ theorem bc_ne' (c : CL A0 N g) : c.bc ≠ .Vc := by
 
 end CL
 
-/-- **Stages of the literal routine.** As in the accept generator: copy the base counter, add
-the offset, compare and emit the gap, emit the slot, clear. -/
+/-- **Stages of the literal routine.** The stages of `litP`: `cp1` and `cp2` (copy the base
+counter onto $Q$), `eo` (add the offset), `dec`, `cmp`, `r o`, `rB o` and `emL` for
+$o \in \{<, =, >\}$ (compare $P$ with $Q$ and emit the gap), `bad` (halt), `slot` (emit the
+negative slot) and `dq` (clear $Q$). -/
 inductive LS
   | cp1 | cp2 | eo | dec | cmp | r (o : Ordering) | rB (o : Ordering) | emL | bad | slot | dq
   deriving DecidableEq, Fintype
 
-/-- **Multiplication sites of the generator.** -/
+/-- **Multiplication sites of the generator.** The ten places where `prog` runs the
+multiplication routine `mulS`, which adds a product $a \cdot b$ of counters to a counter $c$:
+`ml` ($D_d \cdot T_c$ to $H_s$), `hg` ($H_s \cdot G_c$ to $HG$), `w` ($K_c \cdot HG$ to $W_c$),
+`kh` ($K_c \cdot H_s$ to $KH$), `v` ($T_c \cdot W_c$ to $V_c$), `y` ($K_0 \cdot H_s$ to $Y$),
+`zb` ($Y \cdot G_c$ to $ZB$), `cm` ($P_n \cdot G_c$ to $CU$), `rm` ($T_c \cdot W_c$ to $RB$) and
+`bm` ($KH \cdot G_c$ to $CB$). -/
 inductive MSite
   | ml | hg | w | kh | v | y | zb | cm | rm | bm
   deriving DecidableEq
@@ -139,7 +148,9 @@ instance MSite.instFintypeEnumFix : Fintype MSite where
       MSite.rm, MSite.bm], by decide⟩
   complete := fun x => by cases x <;> decide
 
-/-- **Plain precomputation stages of the generator.** -/
+/-- **Plain precomputation stages of the generator.** The twenty-three labels `p1`, `x1a`, …,
+`x11b`, `g1`, …, `g6`, `y2a`, `y2b` of the single-instruction stages of the precomputation of
+`prog` (those that are not Horner, power-loop or multiplication stages). -/
 inductive PL
   | p1 | x1a | x1b | x2 | x3 | x4 | x5a | x5b | x6 | x7 | x8 | x9 | x10 | x11a | x11b
   | g1 | g2 | g3 | g4 | g5 | y2a | y2b | g6
@@ -178,31 +189,34 @@ variable {D A0 N g : ℕ}
 /-- **Horner labels indexed by naturals.** Stage $s$ of round $i$ if $i < D$, else `x1a`. -/
 def hlab (i : ℕ) (s : HW) : GL D A0 N g := if h : i < D then .hr ⟨i, h⟩ s else .pre .x1a
 
-/-- Entry label of (label, state) pair $i$, or `rdr` past the end. -/
+/-- **Entry of a (label, state) pair.** `e00 (lab i)` if $i < A_0^2$, else `rdr`. -/
 def labFrom (i : ℕ) : GL D A0 N g := if h : i < A0 * A0 then .e00 (.lab ⟨i, h⟩) else .rdr
 
-/-- Start of the (label, state) pair chain (the last pair first). -/
+/-- **Start of the (label, state) chain.** `rdr` if $A_0^2 = 0$, else
+`labFrom` $(A_0^2 - 1)$. -/
 def labStart : GL D A0 N g := if A0 * A0 = 0 then .rdr else labFrom (A0 * A0 - 1)
 
-/-- Entry label of situation pair $i$, or the start of the label chain past the end. -/
+/-- **Entry of a situation pair.** `e00 (sit i)` if $i < N^2$, else `labStart`. -/
 def sitFrom (i : ℕ) : GL D A0 N g := if h : i < N * N then .e00 (.sit ⟨i, h⟩) else labStart
 
-/-- Start of the situation pair chain. -/
+/-- **Start of the situation chain.** `labStart` if $N^2 = 0$, else `sitFrom` $(N^2 - 1)$. -/
 def sitStart : GL D A0 N g := if N * N = 0 then labStart else sitFrom (N * N - 1)
 
-/-- Entry label of cell pair $i$, or `bdr` past the end. -/
+/-- **Entry of a cell pair.** `e00 (cel i)` if $i < g^2$, else `bdr`. -/
 def celFrom (i : ℕ) : GL D A0 N g := if h : i < g * g then .e00 (.cel ⟨i, h⟩) else .bdr
 
-/-- Start of the cell pair chain. -/
+/-- **Start of the cell chain.** `bdr` if $g^2 = 0$, else `celFrom` $(g^2 - 1)$. -/
 def celStart : GL D A0 N g := if g * g = 0 then .bdr else celFrom (g * g - 1)
 
-/-- Entry label of situation unit $i$, or `rhd` past the end. -/
+/-- **Entry of a situation unit.** `e00 (su i)` if $i < N$, else `rhd`. -/
 def suFrom (i : ℕ) : GL D A0 N g := if h : i < N then .e00 (.su ⟨i, h⟩) else .rhd
 
-/-- Start of the situation unit chain. -/
+/-- **Start of the situation-unit chain.** `rhd` if $N = 0$, else `suFrom` $(N - 1)$. -/
 def suStart : GL D A0 N g := if N = 0 then .rhd else suFrom (N - 1)
 
-/-- **Label after a clause.** The previous clause of the same chain, or the chain's exit. -/
+/-- **Label after a clause.** For a pair or unit kind of index $i > 0$, the entry label of index
+$i - 1$ of the same kind (`labFrom`, `sitFrom`, `celFrom`, `suFrom`); for index $0$, `rdr`,
+`labStart`, `bdr` or `rhd` for `lab`, `sit`, `cel` or `su`; for the certificate unit, `cdr`. -/
 def nextC : CL A0 N g → GL D A0 N g
   | .lab i => if i.1 = 0 then .rdr else labFrom (i.1 - 1)
   | .sit i => if i.1 = 0 then labStart else sitFrom (i.1 - 1)
@@ -210,8 +224,8 @@ def nextC : CL A0 N g → GL D A0 N g
   | .su i => if i.1 = 0 then .rhd else suFrom (i.1 - 1)
   | .cu => .cdr
 
-/-- **Label after a literal.** After the upper literal of a pair clause, the lower literal;
-otherwise the final stage of the clause. -/
+/-- **Label after a literal.** `lit c false cp1` if $w$ is `true` and $c$ is a pair kind, and
+`fin c` otherwise. -/
 def afterLit (c : CL A0 N g) (w : Bool) : GL D A0 N g :=
   if w && c.two then .lit c false .cp1 else .fin c
 
@@ -225,7 +239,7 @@ structure Par where
   L : Layout
   /-- The number of (label, state) codes. -/
   A0 : ℕ
-  /-- The number of the input stack. -/
+  /-- The index of the input stack. -/
   k0 : ℕ
   /-- The certificate-length polynomial. -/
   p : Polynomial ℕ
@@ -236,16 +250,19 @@ structure Par where
   /-- The window depth. -/
   d : ℕ
 
-/-- Number of Horner rounds. -/
+/-- **Number of Horner rounds.** The length of the coefficient list `coeffs` of $p$. -/
 noncomputable abbrev Par.D (P : Par) : ℕ := (coeffs P.p).length
 
-/-- Number of situation variables per row. -/
+/-- **Number of situation variables per row.** $A - A_0$, for the label/state block size $A$ of
+the layout. -/
 abbrev Par.N (P : Par) : ℕ := P.L.A - P.A0
 
-/-- Labels of the generator for parameters $P$. -/
+/-- **Labels of the generator for parameters $P$.** `GL D A₀ N g` for the number $D$ of Horner
+rounds, $A_0$, $N = A - A_0$ and the number $g$ of symbol codes of $P$. -/
 abbrev Lab (P : Par) := GL P.D P.A0 P.N P.L.g
 
-/-- Clause kinds of the generator for parameters $P$. -/
+/-- **Clause kinds of the generator for parameters $P$.** `CL A₀ N g` for $A_0$,
+$N = A - A_0$ and the number $g$ of symbol codes of $P$. -/
 abbrev Cls (P : Par) := CL P.A0 P.N P.L.g
 
 /-! ## The program -/

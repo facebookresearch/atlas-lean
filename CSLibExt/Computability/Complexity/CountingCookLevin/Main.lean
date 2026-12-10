@@ -34,7 +34,6 @@ namespace Cslib.Complexity.CountingCookLevin
 open MetaMathlibExt ComplexityTheory Cslib.Complexity.DenseSAT Cslib.Complexity.CookLevin
   Cslib.Complexity.CookLevin.Situation Cslib.Complexity.CookLevin.Assembly
   Cslib.Complexity.CookLevin.Precompute Cslib.Complexity.CookLevin.Hardness _root_.Turing
-  MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete
 
 section Ver
 
@@ -42,8 +41,9 @@ variable {fv : List Bool × List Bool → Bool}
   (V : TM2ComputableInPolyTime Verifier.pairEncode (fun b : Bool => [b]) fv)
 
 /-- **Generator parameters of a verifier.** For a polynomial-time verifier $V$ and a polynomial
-$p$, the layout, number of (label, state) codes and input-stack number of the tableau encoding of
-$V$, the polynomial $p$, the constants $c$, $e$ of $V$'s time bound and the window depth of $V$. -/
+$p$, the parameters made of the layout, the number of (label, state) codes and the index of the
+input stack of the tableau encoding of $V$, the polynomial $p$, the constants $c$, $e$ of the time
+bound $(m + c)^e$ of $V$ and the window depth of $V$. -/
 noncomputable def genPar (p : Polynomial ℕ) : Gen.Par :=
   ⟨(vE V).layout, (vE V).A0, (vE V).kc V.tm.k₀, p, vc V, ve V, depth V.tm⟩
 
@@ -57,7 +57,8 @@ theorem isPolyTime_countRed (p : Polynomial ℕ) : IsPolyTime (countRed V p) :=
   PolynomialEncoding.StreamScan.polyAppend (isPolyTime_red V p)
     (Gen.isPolyTime_extraOf (genPar V p) (Nat.le_add_right _ _) ((vE V).kc_lt _) (vE V).g_pos)
 
-/-- **Tableau input prefix.** The input symbols of the bits of $x$ followed by the separator. -/
+/-- **Tableau input prefix.** For a bit string $x$, the list of the input symbols of $V$ for the
+bits of $x$, in order, followed by the separator symbol. -/
 noncomputable def xsOf (x : List Bool) : List (V.tm.Γ V.tm.k₀) :=
   (x.map veqv.invFun).map (vι V) ++ [vsep V]
 

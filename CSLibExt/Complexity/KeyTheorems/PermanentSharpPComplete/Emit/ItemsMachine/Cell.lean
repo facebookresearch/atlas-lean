@@ -12,8 +12,8 @@ public import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Emit.Items
 /-!
 # The items machine: ladders, stations and cells
 
-Runs of the items machine over a ladder, the reset of the ladder counters, the stations of a
-cell, and a whole cell from reading its flags and slot to its last item.
+Runs of the items machine over a ladder, the reset of the ladder counters, the fixed vertices
+and the ladders of a cell, and all the stations of a cell, from its first item to its end.
 -/
 
 @[expose] public section
@@ -31,13 +31,14 @@ theorem after_fixed {c : Ctx} {κ : Fin g.nKinds} (h : κ.val < g.B₀) :
     after g c κ = station g c (nextK g κ) := by
   simp [after, h]
 
-/-- The item of ladder index `j` in a ladder of kind `κ`. -/
+/-- **Ladder item:** the item `(descCode p fr fs κ (bflags k j), r, s, j)` of ladder index `j`
+in a ladder of kind `κ`, for the context `c = (p, fr, fs)`. -/
 def ladItem (c : Ctx) (κ k r s j : ℕ) : ℕ × ℕ × ℕ × ℕ :=
   (g.descCode c.1.val c.2.1.val c.2.2.val κ (bflags k j), r, s, j)
 
 /-! ### A ladder -/
 
-/-- **A ladder.** From the first remaining item at index `j` with `t` indices left, the items
+/- **A ladder.** From the first remaining item at index `j` with `t` indices left, the items
 `j, …, j + t` are written and the machine reaches the reset of the ladder counters. -/
 theorem ladder_run (c : Ctx) (κ : Fin g.nKinds) (hκ : g.B₀ ≤ κ.val) :
     ∀ (t : ℕ) (σ : MS) (v : Bool), σ.jr = t → σ.j + t + 1 = σ.k →
@@ -89,7 +90,7 @@ theorem ladder_run (c : Ctx) (κ : Fin g.nKinds) (hκ : g.B₀ ≤ κ.val) :
 
 /-! ### Resetting the ladder counters -/
 
-/-- **Reset of the ladder counters.** `J := 0` and `Jr := k - 1`, then the station `κ`. -/
+/- **Reset of the ladder counters.** `J := 0` and `Jr := k - 1`, then the station `κ`. -/
 theorem jinit_run (c : Ctx) (κ : Fin g.nKinds) (σ : MS) (v : Bool) (hjr : σ.jr = 0)
     (hk : 1 ≤ σ.k) :
     ∃ v', RunLe (prog g) (σ.j + 2 * σ.k + 4) ⟨some (.ji0 c κ), v, σ.stk⟩
@@ -115,11 +116,12 @@ theorem jinit_run (c : Ctx) (κ : Fin g.nKinds) (σ : MS) (v : Bool) (hjr : σ.j
 
 /-! ### The stations of a cell -/
 
-/-- The item of fixed vertex `a`. -/
+/-- **Fixed-vertex item:** the item `(descCode p fr fs a (bflags k 0), r, s, 0)` of fixed
+vertex `a`, for the context `c = (p, fr, fs)`. -/
 def fixItem (c : Ctx) (k r s a : ℕ) : ℕ × ℕ × ℕ × ℕ :=
   (g.descCode c.1.val c.2.1.val c.2.2.val a (bflags k 0), r, s, 0)
 
-/-- **Fixed vertices.** From station `a` to station `B₀`, the items of the fixed vertices
+/- **Fixed vertices.** From station `a` to station `B₀`, the items of the fixed vertices
 `a, …, B₀ - 1`. -/
 theorem fixed_run (c : Ctx) : ∀ (t a : ℕ) (σ : MS) (v : Bool) (κ κ' : Fin g.nKinds),
     a + t = g.B₀ → κ.val = a → κ'.val = g.B₀ → σ.j = 0 → σ.jr + 1 = σ.k →
@@ -154,10 +156,11 @@ theorem fixed_run (c : Ctx) : ∀ (t a : ℕ) (σ : MS) (v : Bool) (κ κ' : Fin
       refine congrArg MS.stk ?_
       apply MS.ext <;> simp [σ₁, List.range'_succ, itemsBits_cons, fixItem, hj, hκ]
 
-/-- The per-ladder step bound. -/
+/-- **Per-ladder step bound:** $k(2(r + s + k) + 14) + 3k + 4$ for the ladder length, row and
+column of a main-phase configuration. -/
 def ladBound (σ : MS) : ℕ := σ.k * (2 * (σ.r + σ.s + σ.k) + 14) + 3 * σ.k + 4
 
-/-- **Ladders.** From the station of ladder `ℓ` to the end of the cell, the items of the
+/- **Ladders.** From the station of ladder `ℓ` to the end of the cell, the items of the
 ladders `ℓ, …, B₁ - 1`. -/
 theorem ladders_run (c : Ctx) : ∀ (t ℓ : ℕ) (σ : MS) (v : Bool) (κ : Fin g.nKinds),
     ℓ + t = g.B₁ → κ.val = g.B₀ + ℓ → σ.j = 0 → σ.jr + 1 = σ.k →
@@ -202,18 +205,18 @@ theorem cellItems_eq (c : Ctx) (k r s : ℕ) : g.cellItems k c.1.val c.2.1.val c
       (List.range g.B₁).flatMap fun ℓ => (List.range k).map (ladItem g c (g.B₀ + ℓ) k r s) :=
   rfl
 
-/-- **The stations of a cell.** From station `0` to the end of the cell, the items of the cell
+/- **The stations of a cell.** From station `0` to the end of the cell, the items of the cell
 with the slot code and flags of the context. -/
 theorem stations_run (c : Ctx) (σ : MS) (v : Bool) (hj : σ.j = 0) (hjr : σ.jr + 1 = σ.k) :
     ∃ v', RunLe (prog g) (g.B₀ * (2 * (σ.r + σ.s) + 11) + g.B₁ * ladBound σ)
       ⟨some (station g c (κ0 g)), v, σ.stk⟩
       ⟨some .ce, v', {σ with buf := (itemsBits (g.cellItems σ.k c.1.val c.2.1.val c.2.2.val
         σ.r σ.s)).reverse ++ σ.buf}.stk⟩ := by
-  obtain ⟨v₁, r₁⟩ := fixed_run g c g.B₀ 0 σ v (κ0 g) ⟨g.B₀, by simp [GridRule.nKinds]⟩
+  obtain ⟨v₁, r₁⟩ := fixed_run g c g.B₀ 0 σ v (κ0 g) ⟨g.B₀, by simp only [GridRule.nKinds]; omega⟩
     (by omega) rfl rfl hj hjr
   set σ₁ : MS := {σ with buf :=
     (itemsBits ((List.range' 0 g.B₀).map (fixItem g c σ.k σ.r σ.s))).reverse ++ σ.buf}
-  obtain ⟨v₂, r₂⟩ := ladders_run g c g.B₁ 0 σ₁ v₁ ⟨g.B₀, by simp [GridRule.nKinds]⟩
+  obtain ⟨v₂, r₂⟩ := ladders_run g c g.B₁ 0 σ₁ v₁ ⟨g.B₀, by simp only [GridRule.nKinds]; omega⟩
     (by omega) (by simp) (by simp [σ₁, hj]) (by simp [σ₁, hjr])
   refine ⟨v₂, runLe_cfg g ((r₁.trans r₂).mono ?_) ?_⟩
   · simp [σ₁, ladBound]

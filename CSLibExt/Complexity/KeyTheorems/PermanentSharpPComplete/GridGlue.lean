@@ -68,7 +68,8 @@ namespace GridRule
 
 variable (g : GridRule)
 
-/-- **Bound on descriptor codes.** -/
+/-- **Bound on descriptor codes.** For a grid rule with $K$ offset kinds, the number
+$3 \cdot 4 \cdot 4 \cdot K \cdot 4$. -/
 def descBound : ℕ := 3 * 4 * 4 * g.nKinds * 4
 
 theorem descCode_lt {p fr fs κ fj : ℕ} (hp : p < 3) (hr : fr < 4) (hs : fs < 4)

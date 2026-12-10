@@ -15,7 +15,6 @@ public import CSLibExt.Computability.Complexity.CountingCookLevin.Main
 namespace Cslib.Complexity.CountingCookLevinMainTests
 
 open Cslib.Complexity.CountingCookLevin Cslib.Complexity.CountingCookLevin.Gen
-  MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete
 
 /-- For every #P function and input, the reduction's output is the encoding of a formula with the
 right number of satisfying assignments. -/

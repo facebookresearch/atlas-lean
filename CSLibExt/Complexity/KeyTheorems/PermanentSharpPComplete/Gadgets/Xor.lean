@@ -22,8 +22,9 @@ open Equiv Finset Matrix
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {R : Type*} [CommRing R]
 
-/-- **The exclusive-or gadget.** A four-vertex weighted digraph with entries in `{-1, 0, 1}`;
-entry `(a, b)` is the weight of the edge `a → b`. -/
+/-- **The exclusive-or gadget.** The $4 \times 4$ matrix indexed by `Fin 4` with rows
+$(0, 0, 1, 0)$, $(1, 1, 1, -1)$, $(1, -1, 1, 1)$ and $(0, 1, 0, 0)$; entry $(a, b)$ is read as
+the weight of the edge $a \to b$. -/
 def xorGadget : Matrix (Fin 4) (Fin 4) R :=
   !![0, 0, 1, 0; 1, 1, 1, -1; 1, -1, 1, 1; 0, 1, 0, 0]
 
@@ -53,13 +54,16 @@ theorem pm_xorGadget_updateRow_0_0_3_3 :
       (Pi.single 3 1)) = 0 := by
   simp [pm_fin_expand, Fin.sum_univ_succ, pm_fin_zero, xorGadget, Fin.succ, Matrix.updateRow_apply]
 
-/-- **Splitting a row.** -/
+/-- **Splitting a row.** If row $r$ of a square matrix $A$ equals $x + y$, then
+$\operatorname{pm}(A) =
+\operatorname{pm}(A[r \leftarrow x]) + \operatorname{pm}(A[r \leftarrow y])$, where
+$A[r \leftarrow z]$ is $A$ with row $r$ replaced by $z$. -/
 theorem pm_split_row (A : Matrix ι ι R) (r : ι) (x y : ι → R) (h : A r = x + y) :
     pm A = pm (A.updateRow r x) + pm (A.updateRow r y) := by
   rw [← pm_updateRow_add, ← h, Matrix.updateRow_eq_self]
 
-/-- **Conservation of crossings.** A permutation maps as many elements of `s` outside `s` as it
-maps elements outside `s` into `s`. -/
+/-- **Conservation of crossings.** For a permutation $\sigma$ of a finite type and a finite set
+$s$, $|\{i \in s \mid \sigma(i) \notin s\}| = |\{i \notin s \mid \sigma(i) \in s\}|$. -/
 theorem card_filter_out_eq (σ : Perm ι) (s : Finset ι) :
     (s.filter fun i => σ i ∉ s).card = (sᶜ.filter fun i => σ i ∈ s).card := by
   have h1 := Finset.card_filter_add_card_filter_not (s := s) (fun i => σ i ∈ s)
@@ -85,7 +89,7 @@ theorem pm_split_bool (A : Matrix ι ι R) (r : ι) (f : Bool → ι → R) (h :
   rw [Fintype.sum_bool, add_comm, ← pm_split_row A r _ _ h]
 
 omit [DecidableEq ι] in
-/-- **A balanced term splits.** If permuting the rows of `Y` by `τ` gives a matrix with no edge
+/- **A balanced term splits.** If permuting the rows of `Y` by `τ` gives a matrix with no edge
 out of the image of `g`, whose block on the image of `g` is `Xg` and which agrees with a matrix
 `E` (equal to the identity at every entry in a row or column of the image) elsewhere, then the
 permanent of `Y` is `pm Xg * pm E`. -/
@@ -113,12 +117,19 @@ section XorLemma
 
 variable (M : Matrix ι ι R) (g : Fin 4 → ι) (u v u' v' : ι)
 
-/-- The matrix obtained from `M` by making the vertices `g 0, …, g 3` isolated vertices with a
-self-loop of weight one. -/
+/-- For a square matrix $M$ indexed by $\iota$ and a map $g$ from `Fin 4` to $\iota$, the matrix
+with entry $(i, j)$ equal to $\delta_{ij}$ (one if $i = j$, zero otherwise) when $i$ or $j$ is
+one of $g(0), \dots, g(3)$, and to $M_{ij}$ otherwise. -/
 def xorRest : Matrix ι ι R :=
   Matrix.of fun i j => if (∃ a, g a = i) ∨ (∃ a, g a = j) then (if i = j then 1 else 0) else M i j
 
-/-- The sixteen matrices of the expansion of the four connection entries of the gadget. -/
+/-- For Booleans $a, b, c, d$, the matrix obtained from $M$ by replacing four rows, in this order,
+a later replacement overriding an earlier one of the same row: row $u$ by the unit row at $g(0)$
+if $a$ is true, and otherwise by row $u$ of $M$ with entry $g(0)$ set to zero; row $v$ by the
+unit row at $g(3)$ if $b$ is true, and otherwise by row $v$ of $M$ with entry $g(3)$ set to zero;
+row $g(0)$ by the unit row at $v'$ if $c$ is true, and otherwise by row $g(0)$ of $M$ with entry
+$v'$ set to zero; and row $g(3)$ by the unit row at $u'$ if $d$ is true, and otherwise by row
+$g(3)$ of $M$ with entry $u'$ set to zero. -/
 def xorTerm (a b c d : Bool) : Matrix ι ι R :=
   (((M.updateRow u (if a then Pi.single (g 0) 1 else Function.update (M u) (g 0) 0)).updateRow v
     (if b then Pi.single (g 3) 1 else Function.update (M v) (g 3) 0)).updateRow (g 0)
@@ -127,9 +138,13 @@ def xorTerm (a b c d : Bool) : Matrix ι ι R :=
 
 variable {M g u v u' v'}
 
-/-- The hypotheses of the exclusive-or lemma: `g` embeds the gadget, the gadget's only edges to
-the rest are `u → g 0`, `g 3 → u'`, `v → g 3` and `g 0 → v'`, all of weight one, and the edges
-`u → u'` and `v → v'` are absent. -/
+/-- **Hypotheses of the exclusive-or lemma.** For a square matrix $M$ indexed by $\iota$, a map $g$
+from `Fin 4` to $\iota$ and vertices $u, v, u', v'$: $g$ is injective; none of $u, v, u', v'$ is
+a value of $g$; $u \ne v$ and $u' \ne v'$; $M_{g(a), g(b)}$ is entry $(a, b)$ of `xorGadget` for
+all $a, b$; for every $j$ that is not a value of $g$,
+$M_{g(a), j} = [a = 0 \wedge j = v'] + [a = 3 \wedge j = u']$; for every $i$ that is not a value
+of $g$, $M_{i, g(b)} = [i = u \wedge b = 0] + [i = v \wedge b = 3]$; and
+$M_{uu'} = M_{vv'} = 0$. Here $[P]$ is $1$ if $P$ holds and $0$ otherwise. -/
 structure XorSpec (M : Matrix ι ι R) (g : Fin 4 → ι) (u v u' v' : ι) : Prop where
   inj : Function.Injective g
   hu : ∀ a, g a ≠ u
@@ -201,8 +216,9 @@ theorem xorTerm_apply (a b c d : Bool) (i j : ι) :
   simp only [xorTerm, Matrix.updateRow_apply]
   split_ifs <;> simp_all
 
-/-- **Unbalanced terms vanish.** If the number of chosen edges into the gadget differs from the
-number of chosen edges out of it, the term has permanent zero. -/
+/-- **Unbalanced terms vanish.** Under `XorSpec M g u v u' v'`, for Booleans $a, b, c, d$ with
+$[a] + [b] \ne [c] + [d]$, where $[x]$ is $1$ if $x$ is true and $0$ otherwise, the matrix
+`xorTerm M g u v u' v' a b c d` has permanent zero. -/
 theorem pm_xorTerm_eq_zero (h : XorSpec M g u v u' v') (a b c d : Bool)
     (hne : a.toNat + b.toNat ≠ c.toNat + d.toNat) :
     pm (xorTerm M g u v u' v' a b c d) = 0 := by
@@ -507,11 +523,14 @@ theorem pm_xorTerm_tttt (h : XorSpec M g u v u' v') :
   · exact updateRow_identity _ (updateRow_identity _ xorRest_identity u v' h.hu h.hv') v u'
       h.hv h.hu'
 
-/-- **The exclusive-or lemma.** Let the gadget `xorGadget` be embedded by `g`, with its only
-connections the edges `u → g 0`, `g 3 → u'`, `v → g 3` and `g 0 → v'` of weight one, and let the
-edges `u → u'` and `v → v'` be absent. Then the permanent equals twice the sum of the permanents
-of the two matrices obtained by isolating the gadget and forcing exactly one of the edges
-`u → u'` (replacing row `u` by the unit row at `u'`) or `v → v'`. -/
+/-- **The exclusive-or lemma.** Let $M$, $g$ and $u, v, u', v'$ satisfy `XorSpec`: $g$ embeds
+`xorGadget`, whose only edges to and from the other vertices are $u \to g(0)$, $g(3) \to u'$,
+$v \to g(3)$ and $g(0) \to v'$, all of weight one, with $u \ne v$, $u' \ne v'$ and
+$M_{uu'} = M_{vv'} = 0$. Let $R$ be `xorRest M g`, the matrix equal to the identity in the rows
+and columns of $g(0), \dots, g(3)$ and to $M$ elsewhere, and let $R[r \leftarrow e_t]$ be $R$
+with row $r$ replaced by the unit row at $t$. Then
+$\operatorname{pm}(M) = 2 \operatorname{pm}(R[u \leftarrow e_{u'}]) +
+2 \operatorname{pm}(R[v \leftarrow e_{v'}])$. -/
 theorem pm_xor (h : XorSpec M g u v u' v') :
     pm M = 2 * pm ((xorRest M g).updateRow u (Pi.single u' 1)) +
       2 * pm ((xorRest M g).updateRow v (Pi.single v' 1)) := by

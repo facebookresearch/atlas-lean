@@ -38,13 +38,16 @@ def F0 (n : ℕ) : CK → ℕ
   | .N => n
   | _ => 0
 
-/-- Counters after the Horner rounds: $N = n$, $P_n = p(n)$. -/
+/-- **Counters after the Horner rounds.** For parameters $P$ and $n \in \mathbb{N}$: $N = n$,
+$P_n = p(n)$ and every other counter $0$. -/
 noncomputable def F1 (P : Par) (n : ℕ) : CK → ℕ
   | .N => n
   | .Pn => P.p.eval n
   | _ => 0
 
-/-- Counters before the power loop. -/
+/-- **Counters before the power loop.** For parameters $P$ and $n \in \mathbb{N}$, with
+$m = n + 1 + p(n)$: $P_n = p(n)$, $M_c = m$, $N_X = n + 1$, $B = m + c$, $KC = e$, $T_c = 1$ and
+every other counter $0$. -/
 noncomputable def F2 (P : Par) (n : ℕ) : CK → ℕ
   | .Pn => P.p.eval n
   | .Mc => mOf P.p n
@@ -54,7 +57,9 @@ noncomputable def F2 (P : Par) (n : ℕ) : CK → ℕ
   | .Tc => 1
   | _ => 0
 
-/-- Counters after the power loop. -/
+/-- **Counters after the power loop.** For parameters $P$ and $n \in \mathbb{N}$, with
+$m = n + 1 + p(n)$: $P_n = p(n)$, $M_c = m$, $N_X = n + 1$, $B = m + c$, $T_c = (m + c)^e$ and
+every other counter $0$. -/
 noncomputable def F3 (P : Par) (n : ℕ) : CK → ℕ
   | .Pn => P.p.eval n
   | .Mc => mOf P.p n
@@ -63,13 +68,20 @@ noncomputable def F3 (P : Par) (n : ℕ) : CK → ℕ
   | .Tc => TOf P.p P.c P.e n
   | _ => 0
 
-/-- Time bound of the tableau for input length $n$. -/
+/-- **Time bound of the tableau.** For parameters $P$ and an input length $n$,
+$T = (m + c)^e$ where $m = n + 1 + p(n)$. -/
 noncomputable abbrev Par.T (P : Par) (n : ℕ) : ℕ := TOf P.p P.c P.e n
 
-/-- Stack cap of the tableau for input length $n$. -/
+/-- **Stack cap of the tableau.** For parameters $P$ and an input length $n$,
+$H = m + (T + 1) d + 1$ where $m = n + 1 + p(n)$ and $T$ is the time bound `P.T n`. -/
 noncomputable abbrev Par.H (P : Par) (n : ℕ) : ℕ := capH (mOf P.p n) (P.T n) P.d
 
-/-- **Counters at the end of the precomputation.** -/
+/-- **Counters at the end of the precomputation.** For parameters $P$ with layout of
+label/state block size $A$, $K$ stacks and $g$ symbol codes, and $n \in \mathbb{N}$, with
+$m = n + 1 + p(n)$, $T$ = `P.T n`, $H$ = `P.H n` and $W = A + K H g$: $P_n = p(n)$, $M_c = m$,
+$N_X = n + 1$, $B = m + c$, $T_c = T + 1$, $D_d = d$, $H_s = H$, $G_c = g$, $HG = H g$,
+$W_c = W$, $K_c = K$, $KH = K H$, $V_c = (T + 1) W$, $K_0 = k_0$, $Y = k_0 H + n + 1$,
+$ZB = A + (k_0 H + n + 1) g$ and every other counter $0$. -/
 noncomputable def preF (P : Par) (n : ℕ) : CK → ℕ
   | .Pn => P.p.eval n
   | .Mc => mOf P.p n
@@ -89,7 +101,14 @@ noncomputable def preF (P : Par) (n : ℕ) : CK → ℕ
   | .ZB => P.L.A + (P.k0 * P.H n + (n + 1)) * P.L.g
   | _ => 0
 
-/-- **Step budget of the precomputation.** -/
+/-- **Step budget of the precomputation.** For parameters $P$ and $n \in \mathbb{N}$, with $m$,
+$T$, $H$, $W$, $K$, $g$ as in `preF` and $Y = k_0 H + n + 1$, the sum of the step budgets of the
+precomputation stages in program order:
+$1 + \mathrm{hornT}(\mathrm{coeffs}(p), n, 0) + (2 p(n) + 2) + (n + 1) + 2 + (2 m + 2) + 3
++ \mathrm{powB}(e, 1, m + c) + 1 + (d (2 T + 3) + d + 2) + 1 + (2 m + 2) + 1
++ (H (2 g + 3) + H + 2) + 2 + (K (2 H g + 3) + K + 2) + (K (2 H + 3) + K + 2) + 1
++ ((T + 1)(2 W + 3) + T + 3) + 1 + (k_0 (2 H + 3) + k_0 + 2) + (2 (n + 1) + 2) + 1
++ (Y (2 g + 3) + Y + 2)$. -/
 noncomputable def preB (P : Par) (n : ℕ) : ℕ :=
   1 + hornT (coeffs P.p) n 0 + (2 * P.p.eval n + 2) + (n + 1) + 1 + 1 + (2 * mOf P.p n + 2) +
     1 + 1 + 1 + powB P.e 1 (mOf P.p n + P.c) + 1 + (P.d * (2 * P.T n + 3) + P.d + 2) + 1 +

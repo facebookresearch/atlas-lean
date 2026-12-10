@@ -35,12 +35,6 @@ theorem upd_n (w : W) (l : List Bool) : update w.S .n l = {w with n := l}.S := b
   funext k; cases k <;> rfl
 theorem upd_buf (w : W) (l : List Bool) : update w.S .buf l = {w with buf := l}.S := by
   funext k; cases k <;> rfl
-theorem upd_out (w : W) (l : List Bool) : update w.S .out l = {w with out := l}.S := by
-  funext k; cases k <;> rfl
-theorem upd_ta (w : W) (l : List Bool) : update w.S .ta l = {w with ta := l}.S := by
-  funext k; cases k <;> rfl
-theorem upd_tb (w : W) (l : List Bool) : update w.S .tb l = {w with tb := l}.S := by
-  funext k; cases k <;> rfl
 theorem upd_cn (w : W) (x : Co) (l : List Bool) :
     update w.S (.cn x) l = {w with cn := update w.cn x l}.S := by
   funext k; cases k <;> simp [W.S, update]
@@ -57,11 +51,11 @@ theorem satAdd_sat (i : Fin (D + 1)) (n : ℕ) : satAdd (sat i) n = satAdd i (n 
 
 /-! ### Reading a unary block -/
 
-/-- Stacks after reading a block of `I` into counter `x`. -/
+/- Stacks after reading a block of `I` into counter `x`. -/
 def ocW (w : W) (x : Co) (l : List Bool) : W :=
   {w with I := urest l, cn := update w.cn x (List.replicate (uval l) true ++ w.cn x)}
 
-/-- Stacks after reading a block of `J` into counter `x`. -/
+/- Stacks after reading a block of `J` into counter `x`. -/
 def wcW (w : W) (x : Co) (l : List Bool) : W :=
   { w with
     J := urest l

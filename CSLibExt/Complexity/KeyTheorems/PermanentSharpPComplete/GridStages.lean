@@ -43,12 +43,14 @@ def unary (n : ℕ) : List Bool := List.replicate n true ++ [false]
 def itemBits (x : ℕ × ℕ × ℕ × ℕ) : List Bool :=
   unary x.1 ++ unary x.2.1 ++ unary x.2.2.1 ++ unary x.2.2.2
 
-/-- **Bits of a list of items.** -/
+/-- **Bits of a list of items.** The concatenation, in order, of the bits of the items of the
+list. -/
 def itemsBits (xs : List (ℕ × ℕ × ℕ × ℕ)) : List Bool := xs.flatMap itemBits
 
 /-! ### Pairwise bits -/
 
-/-- **Comparison of a second coordinate with a first.** -/
+/-- **Comparison of a second coordinate with a first.** The four outcomes of comparing a natural
+number $b$ with a natural number $a$: $b < a$, $b = a$, $b = a + 1$ and $b > a + 1$. -/
 inductive Cmp
   /-- The second is smaller. -/
   | lt
@@ -60,7 +62,8 @@ inductive Cmp
   | gt
   deriving DecidableEq
 
-/-- **The comparison of `b` with `a`.** -/
+/-- **The comparison of `b` with `a`.** For $a, b \in \mathbb{N}$, the outcome `lt` if
+$b < a$, `eq` if $b = a$, `succ` if $b = a + 1$ and `gt` if $b > a + 1$. -/
 def cmpCoord (a b : ℕ) : Cmp :=
   if b < a then .lt else if b = a then .eq else if b = a + 1 then .succ else .gt
 
@@ -93,7 +96,8 @@ def slotCode : Option Bool → ℕ
   | some true => 1
   | some false => 2
 
-/-- **Decoding a slot code.** -/
+/-- **Decoding a slot code.** The slot $x_j = \mathrm{true}$ for the code $1$, the slot
+$x_j = \mathrm{false}$ for the code $2$, and the empty slot for every other natural number. -/
 def slotOfCode (n : ℕ) : Option Bool :=
   if n = 1 then some true else if n = 2 then some false else none
 
@@ -109,7 +113,12 @@ offset kind `κ` and ladder flags `fj`: `p + 3 (fr + 4 (fs + 4 (κ + K fj)))` wi
 of offset kinds. -/
 def descCode (p fr fs κ fj : ℕ) : ℕ := p + 3 * (fr + 4 * (fs + 4 * (κ + g.nKinds * fj)))
 
-/-- **The item of vertex `i`** of the grid matrix. -/
+/-- **The item of a vertex of the grid matrix.** For a grid rule $g$, a dense CNF formula
+$\varphi$, $m, V, k \in \mathbb{N}$ and a vertex index $i$, write $i = (r (V + 1) + s) B + \alpha$
+with $B$ the block size and $\alpha < B$, $s \le V$. The item of $i$ is the quadruple of the
+descriptor code of the slot code of cell $(r, s)$, the boundary flags of $r$ below $m + 1$ and of
+$s$ below $V + 1$, the offset kind of $\alpha$ and the boundary flags of the ladder index of
+$\alpha$ below $k$; the row $r$; the column $s$; and the ladder index of $\alpha$. -/
 def item (φ : CNF) (m V k i : ℕ) : ℕ × ℕ × ℕ × ℕ :=
   let B := g.blockSize k
   let α := i % B
@@ -118,19 +127,29 @@ def item (φ : CNF) (m V k i : ℕ) : ℕ × ℕ × ℕ × ℕ :=
   (g.descCode (slotCode (cellSlot φ r s)) (bflags (m + 1) r) (bflags (V + 1) s)
     (g.kind k α).val (bflags k (g.ladderIdx k α)), r, s, g.ladderIdx k α)
 
-/-- **The items of the grid matrix**, one per vertex in order. -/
+/-- **The items of the grid matrix.** The items of the vertices $0, 1, \dots, N - 1$ of the
+grid matrix of size $N$, in this order. -/
 def items (φ : CNF) (m V k : ℕ) : List (ℕ × ℕ × ℕ × ℕ) :=
   (List.range (g.size m V k)).map (g.item φ m V k)
 
-/-- **Features from a comparison and two boundary-flag codes.** -/
+/-- **Features from a comparison and two boundary-flag codes.** For an outcome $c$ of a
+comparison and natural numbers $f, f'$, the features whose first three components say whether
+$c$ is `lt`, `eq` or `succ`, and whose last four components are bit $0$ of $f$, bit $1$ of $f$,
+bit $0$ of $f'$ and bit $1$ of $f'$. -/
 def featOf (c : Cmp) (f f' : ℕ) : Feat :=
   ⟨c = .lt, c = .eq, c = .succ, f % 2 = 1, f / 2 % 2 = 1, f' % 2 = 1, f' / 2 % 2 = 1⟩
 
-/-- **Offset kind from a descriptor code.** -/
+/-- **Offset kind from a descriptor code.** For a grid rule with $K$ offset kinds and a natural
+number $d$, the kind $\lfloor d / 48 \rfloor \bmod K$. -/
 def kindOf (d : ℕ) : Fin g.nKinds :=
   ⟨d / 3 / 4 / 4 % g.nKinds, Nat.mod_lt _ (by simp [nKinds])⟩
 
-/-- **The finite rule of the pair stage** for a grid rule. -/
+/-- **The finite rule of the pair stage.** For a grid rule $g$, two descriptor codes $d, d'$ and
+the outcomes $c_r, c_s, c_j$ of comparing the rows, the columns and the ladder indices of two
+vertices, the entry rule of $g$ applied to the slots decoded from $d \bmod 3$ and $d' \bmod 3$,
+the row features of $c_r$ with the row flags of $d$ and $d'$, the column features of $c_s$ with
+their column flags, the offset kinds of $d$ and $d'$, and the ladder features of $c_j$ with their
+ladder flags. -/
 def pairRule (d d' : ℕ) (cr cs cj : Cmp) : Bool :=
   g.rule (slotOfCode (d % 3)) (slotOfCode (d' % 3)) (featOf cr (d / 3 % 4) (d' / 3 % 4))
     (featOf cs (d / 3 / 4 % 4) (d' / 3 / 4 % 4)) (g.kindOf d) (g.kindOf d')

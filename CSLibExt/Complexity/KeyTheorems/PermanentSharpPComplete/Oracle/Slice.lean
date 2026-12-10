@@ -58,17 +58,19 @@ def selStep : Option Bool → Bool → Option Bool × List Bool
   | none, m => (some m, [])
   | some m, b => (none, if m then [b] else [])
 
-/-- **Selected bits.** For a mask $m$ and a bit list $v$: interleave the bits of the mask
-pattern of $m$ with the bits of $v$ (by bitwise exclusive or of their spread forms) and keep the
-bits of $v$ whose mask bit is `true`. -/
+/-- **Selected bits.** For a mask $m$ and a bit list $v$: the mask scan writes `false, false`
+for each `true` of $m$ before its first `false` and `true, false` for each `true` after it, the
+spreading scan writes `false, b` for each bit `b` of $v$, the two are combined by bitwise
+exclusive or up to the shorter length, and of the resulting pairs `μ, b` the bits `b` with
+`μ = true` are kept, in order. -/
 def sliceBits (p : List Bool × List Bool) : List Bool :=
   scan selStep (fun _ => []) none
     (List.zipWith xor (scan maskStep (fun _ => []) false p.1)
       (scan spreadStep (fun _ => []) () p.2))
 
-/-- **Window of a binary number.** For a mask $m$ and a bit list $v$, the value, least
-significant bit first, of the bits of $v$ selected by $m$. On the mask $1^{2X} \, 0 \, 1^W$ and
-the binary code of $a$ it is $\lfloor a / 4^X \rfloor \bmod 2^W$ (`slice_mask`). -/
+/-- **Window of a binary number.** For a mask $m$ and a bit list $v$, the value `bitsVal`,
+least significant bit first, of the bits `sliceBits (m, v)` of $v$ selected by $m$. Its value on
+the masks $1^{2X} \, 0 \, 1^W$ is `slice_mask`. -/
 def slice (p : List Bool × List Bool) : ℕ := bitsVal (sliceBits p)
 
 /-- **Transitions of the leading-zero scan.** The state records whether a `true` has been read;
@@ -107,7 +109,9 @@ theorem isPolyTime_sliceBits : IsPolyTime sliceBits := by
     Cslib.Complexity.PolynomialEncoding.ZipXor.isPolyTime_zipWith_xor).comp hc)
   exact h
 
-/-- **The window is polynomial-time.** -/
+/-- **The window is polynomial-time.** The map `slice`, sending a mask and a bit list to the
+value of the bits that the mask selects, is polynomial-time computable for the canonical
+encodings of pairs of bit lists and of natural numbers. -/
 theorem isPolyTime_slice : IsPolyTime slice :=
   isPolyTime_sliceBits.comp isPolyTime_bitsVal
 

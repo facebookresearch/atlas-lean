@@ -186,7 +186,8 @@ theorem dec_spec {c : List Bool} (hc : Canon c) (hne : c ≠ []) :
 
 /-! ### The syntax check -/
 
-/-- **States of the syntax check.** The states of the automaton `stepV`. -/
+/-- **States of the syntax check.** The six states `a`, `b`, `e0`, `e1`, `e2` and `dead` of the
+automaton `stepV`. -/
 inductive QV
   | a | b | e0 | e1 | e2 | dead
   deriving DecidableEq

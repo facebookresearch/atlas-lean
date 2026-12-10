@@ -12,10 +12,10 @@ public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Linarith
 
 /-!
-# The items machine: one cell
+# The items machine: one item
 
-Runs of the items machine within one cell: writing one item, a ladder, resetting the ladder
-counters, the stations of a cell, and the whole cell from its flags.
+Facts about the bits of items and about the labels of the items machine, and its run that
+writes one item.
 -/
 
 @[expose] public section
@@ -48,7 +48,8 @@ theorem itemsBits_cons (x : ℕ × ℕ × ℕ × ℕ) (xs : List (ℕ × ℕ × 
     itemsBits (x :: xs) = itemBits x ++ itemsBits xs := by
   simp [itemsBits]
 
-/-- The value of the counter copied by phase `w`. -/
+/-- **The value copied in copy phase `w`:** the row `r` for $w = 0$, the column `s` for
+$w = 1$, and the ladder index `j` otherwise. -/
 def MS.w (σ : MS) (w : Fin 3) : ℕ := if w.val = 0 then σ.r else if w.val = 1 then σ.s else σ.j
 
 theorem nextK_val {κ : Fin g.nKinds} (h : κ.val + 1 < g.nKinds) : (nextK g κ).val = κ.val + 1 := by
@@ -121,7 +122,7 @@ theorem dOf_eq (c : Ctx) (κ : Fin g.nKinds) {j jr k : ℕ} (h : j + jr + 1 = k)
   have hjr : (jr = 0) ↔ (j + 1 = k) := by omega
   simp only [dOf, flagsOf, bflags, decide_eq_true_eq, hjr]
 
-/-- **Writing one item.** From `itA c κ`, the item `(d, r, s, j)` is appended to the reversed
+/- **Writing one item.** From `itA c κ`, the item `(d, r, s, j)` is appended to the reversed
 output, with `d` the descriptor code of the context, kind `κ` and ladder flags of `j`. -/
 theorem item_run (c : Ctx) (κ : Fin g.nKinds) (σ : MS) (v : Bool) (hk : σ.j + σ.jr + 1 = σ.k) :
     Run (prog g) (2 * (σ.r + σ.s + σ.j) + 11) ⟨some (.itA c κ), v, σ.stk⟩

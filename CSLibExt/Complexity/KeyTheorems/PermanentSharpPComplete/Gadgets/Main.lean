@@ -28,8 +28,12 @@ The proof eliminates the ladders (`pm_gridMat_eq`), then the exclusive-or gadget
 namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets
 
 open Grid Cslib.Complexity.DenseSAT
+open Cslib.Complexity.CountingCookLevin (satCount)
 
-/-- **The permanent of the grid matrix over `ZMod (2 ^ k)`.** -/
+/-- **The permanent of the grid matrix over `ZMod (2 ^ k)`.** For a nonempty dense CNF formula
+$\varphi$ whose clauses all have length $V$ and every $k$, the permanent of the zero-one matrix
+`gridMat φ φ.length V k` over `ZMod (2 ^ k)` is the image of the natural number
+$4^n \cdot c$, where $n$ = `numLits φ` and $c$ = `satCount V φ`. -/
 theorem pm_gridMat_zmod (φ : CNF) (V : ℕ) (hφ : φ ≠ []) (hV : ∀ c ∈ φ, c.length = V) (k : ℕ) :
     pm (gridMat φ φ.length V k : Matrix _ _ (ZMod (2 ^ k))) =
       ((4 ^ numLits φ * satCount V φ : ℕ) : ZMod (2 ^ k)) := by
@@ -43,10 +47,15 @@ theorem pm_gridMat_zmod (φ : CNF) (V : ℕ) (hφ : φ ≠ []) (hV : ∀ c ∈ �
   rw [show (4 : ZMod (2 ^ k)) = 2 * 2 by norm_num, mul_pow]
   ring
 
-/-- **Valiant's reduction.** For a nonempty dense CNF formula `φ` whose clauses all have length
-`V` and every `k`, the sum over permutations `σ` of the products of the zero-one entries
-`valiantRule.entry φ φ.length V k i (σ i)` is congruent modulo `2 ^ k` to
-`4 ^ numLits φ * satCount V φ`. -/
+/-- **Valiant's reduction.** Let $\varphi$ be a nonempty dense CNF formula whose clauses all have
+length $V$, let $k$ be a natural number, and let $N$ = `valiantRule.size φ.length V k`
+$= (|\varphi| + 1)(V + 1)(9 + 4k)$. Let $A$ be the $N \times N$ zero-one matrix whose entry
+$(i, j)$ is $1$ when `valiantRule.entry φ φ.length V k i j` holds and $0$ otherwise. Then the
+permanent of $A$, the natural number $\sum_\sigma \prod_{i < N} A_{i, \sigma(i)}$ over the
+permutations $\sigma$ of $\{0, \dots, N - 1\}$, is congruent modulo $2^k$ to $4^n \cdot c$,
+where $n$ = `numLits φ` is the number of slots of $\varphi$ that hold a literal and
+$c$ = `satCount V φ` is the number of assignments of $x_0, \dots, x_{V - 1}$ that satisfy every
+clause of $\varphi$. -/
 theorem valiantRule_entrySum_mod (φ : CNF) (V : ℕ) (hφ : φ ≠ []) (hV : ∀ c ∈ φ, c.length = V)
     (k : ℕ) :
     (∑ σ : Equiv.Perm (Fin (valiantRule.size φ.length V k)),

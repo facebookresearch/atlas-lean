@@ -21,20 +21,20 @@ open Turing Function MetaMathlibExt MetaMathlibExt.TM2Program
 
 variable {D : ℕ} (f : ℕ → ℕ → Cmp → Cmp → Cmp → Bool)
 
-/-- The bits of one item: the four consumed unary blocks. -/
+/- The bits of one item: the four consumed unary blocks. -/
 def ipre (l : List Bool) : List Bool :=
   upre l ++ upre (urest l) ++ upre (urest (urest l)) ++ upre (urest (urest (urest l)))
 
 theorem ipre_append_irest (l : List Bool) : ipre l ++ irest l = l := by
   simp only [ipre, irest, List.append_assoc, upre_append_urest]
 
-/-- The outer coordinates as a function. -/
+/- The outer coordinates as a function. -/
 def coords (A₁ A₂ A₃ : ℕ) : Co → List Bool
   | .a => List.replicate A₁ true
   | .b => List.replicate A₂ true
   | .c => List.replicate A₃ true
 
-/-- The bit of the pair of an outer item with descriptor `d` and coordinates `A` and an inner
+/- The bit of the pair of an outer item with descriptor `d` and coordinates `A` and an inner
 item `y`. -/
 def pbit (d : Fin (D + 1)) (A₁ A₂ A₃ : ℕ) (y : ℕ × ℕ × ℕ × ℕ) : Bool :=
   f d.val y.1 (cmpCoord A₁ y.2.1) (cmpCoord A₂ y.2.2.1) (cmpCoord A₃ y.2.2.2)
@@ -57,7 +57,7 @@ theorem wc_cs (d e : Fin (D + 1)) (x : Co) (p q : Cmp) (A : ℕ) (l : List Bool)
   exact ((r1.le le_rfl).trans r2).mono (by omega)
 
 
-/-- The first item of a nonempty bit list, as `parseItems` reads it. -/
+/- The first item of a nonempty bit list, as `parseItems` reads it. -/
 def item1 (D : ℕ) (l : List Bool) : ℕ × ℕ × ℕ × ℕ :=
   (min (uval l) D, uval (urest l), uval (urest (urest l)), uval (urest (urest (urest l))))
 
@@ -70,7 +70,7 @@ theorem uval_sum_le (l : List Bool) :
   have h4 := uval_add_length_urest (urest (urest (urest l)))
   omega
 
-/-- Stacks after the inner walk passed one item. -/
+/- Stacks after the inner walk passed one item. -/
 def itemW (d : Fin (D + 1)) (A₁ A₂ A₃ : ℕ) (w : W) (l : List Bool) : W :=
   { w with
     J := irest l
@@ -119,7 +119,7 @@ theorem item_run (d : Fin (D + 1)) (A₁ A₂ A₃ : ℕ) (l : List Bool) (hl : 
     (r5.le le_rfl)).mono (by simp only [l₁, l₂, l₃] at *; omega)
 
 
-/-- Stacks after the whole inner walk. -/
+/- Stacks after the whole inner walk. -/
 def walkW (d : Fin (D + 1)) (A₁ A₂ A₃ : ℕ) (w : W) (l : List Bool) : W :=
   { w with
     J := []

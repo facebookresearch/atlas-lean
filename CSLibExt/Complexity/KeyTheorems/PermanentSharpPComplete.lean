@@ -73,7 +73,7 @@ Source: L. G. Valiant, "The complexity of computing the permanent", Theoretical 
 Science 8 (1979), 189-201. -/
 public theorem permanent_sharpP_complete :
     SharpPComplete permFun :=
-  sharpPComplete_permBody_of permValue_mem_sharpP
+  sharpPComplete_permValue_of permValue_mem_sharpP
     Cslib.Complexity.CountingCookLevin.exists_parsimonious_red Gadgets.valiantRule
     (fun φ V hφ hV => Gadgets.valiantRule_entrySum_mod φ V hφ hV _)
     (Grid.itemsMap Gadgets.valiantRule) (Grid.isPolyTime_itemsMap Gadgets.valiantRule)

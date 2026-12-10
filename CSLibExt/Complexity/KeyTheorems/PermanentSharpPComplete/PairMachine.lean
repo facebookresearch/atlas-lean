@@ -30,13 +30,13 @@ open Turing Function MetaMathlibExt MetaMathlibExt.TM2Program
 
 instance : Fintype Cmp := ⟨{.lt, .eq, .succ, .gt}, by intro c; cases c <;> simp⟩
 
-/-- Coordinates of an item. -/
+/- Coordinates of an item. -/
 inductive Co | a | b | c
   deriving DecidableEq
 
 instance : Fintype Co := ⟨{.a, .b, .c}, by intro x; cases x <;> simp⟩
 
-/-- Stacks. -/
+/- Stacks. -/
 inductive K | inp | tmp | I | J | Jb | cn (x : Co) | cm (x : Co) | ta | tb | n | buf | out
   deriving DecidableEq
 
@@ -45,7 +45,7 @@ instance : Fintype K where
     .buf, .out}
   complete k := by rcases k with _ | _ | _ | _ | _ | x | x | _ <;> (try cases x) <;> simp
 
-/-- Labels; `D` bounds the descriptor codes read into the finite control. -/
+/- Labels; `D` bounds the descriptor codes read into the finite control. -/
 inductive Lab (D : ℕ)
   | cp1 | cp2 | top
   | od (i : Fin (D + 1))
@@ -71,10 +71,10 @@ inductive Lab (D : ℕ)
 
 variable {D : ℕ}
 
-/-- Parameters of a label. -/
+/- Parameters of a label. -/
 abbrev LabArgs (D : ℕ) := Fin 25 × Fin (D + 1) × Fin (D + 1) × Co × Cmp × Cmp × Cmp × Ordering
 
-/-- Every label from its tag and parameters. -/
+/- Every label from its tag and parameters. -/
 def ofArgs : LabArgs D → Lab D
   | (t, d, e, x, p, q, r, o) =>
     match t.val with
@@ -116,60 +116,60 @@ theorem ofArgs_surjective : Function.Surjective (ofArgs (D := D)) := by
 
 noncomputable instance : Fintype (Lab D) := Fintype.ofSurjective ofArgs ofArgs_surjective
 
-/-- Saturating successor in `Fin (D + 1)`. -/
+/- Saturating successor in `Fin (D + 1)`. -/
 def sat (i : Fin (D + 1)) : Fin (D + 1) := ⟨min (i.val + 1) D, by omega⟩
 
-/-- Saturating addition of a natural number. -/
+/- Saturating addition of a natural number. -/
 def satAdd (i : Fin (D + 1)) (n : ℕ) : Fin (D + 1) := ⟨min (i.val + n) D, by omega⟩
 
-/-- Pop a bit of `src`: on a one go to `t`, otherwise (a zero or an empty stack) to `nx`. -/
+/- Pop a bit of `src`: on a one go to `t`, otherwise (a zero or an empty stack) to `nx`. -/
 def rdL (src : K) (t nx : Lab D) : TM2.Stmt (fun _ : K => Bool) (Lab D) Bool :=
   .pop src (fun _ o => o == some true) (.branch id (.goto fun _ => t) (.goto fun _ => nx))
 
-/-- As `rdL`, pushing a one onto `k` for every one read. -/
+/- As `rdL`, pushing a one onto `k` for every one read. -/
 def rdC (src k : K) (t nx : Lab D) : TM2.Stmt (fun _ : K => Bool) (Lab D) Bool :=
   .pop src (fun _ o => o == some true)
     (.branch id (.push k (fun _ => true) (.goto fun _ => t)) (.goto fun _ => nx))
 
-/-- Pop a bit of `J`, keeping it on `Jb`: on a one go to `t`, otherwise to `nx`. -/
+/- Pop a bit of `J`, keeping it on `Jb`: on a one go to `t`, otherwise to `nx`. -/
 def rdJL (t nx : Lab D) : TM2.Stmt (fun _ : K => Bool) (Lab D) Bool :=
   .peek .J (fun _ o => o.isSome) (.branch id
     (.pop .J (fun _ o => o.getD false) (.push .Jb id
       (.branch id (.goto fun _ => t) (.goto fun _ => nx))))
     (.goto fun _ => nx))
 
-/-- As `rdJL`, pushing a one onto `k` for every one read. -/
+/- As `rdJL`, pushing a one onto `k` for every one read. -/
 def rdJC (k : K) (t nx : Lab D) : TM2.Stmt (fun _ : K => Bool) (Lab D) Bool :=
   .peek .J (fun _ o => o.isSome) (.branch id
     (.pop .J (fun _ o => o.getD false) (.push .Jb id
       (.branch id (.push k (fun _ => true) (.goto fun _ => t)) (.goto fun _ => nx))))
     (.goto fun _ => nx))
 
-/-- The next outer coordinate. -/
+/- The next outer coordinate. -/
 def nextO (d : Fin (D + 1)) : Co → Lab D
   | .a => .oc d .b
   | .b => .oc d .c
   | .c => .inc d
 
-/-- After comparing coordinate `x` with result `r`. -/
+/- After comparing coordinate `x` with result `r`. -/
 def nextC (d e : Fin (D + 1)) (p q r : Cmp) : Co → Lab D
   | .a => .wc d e .b r q
   | .b => .wc d e .c p r
   | .c => .em d e p q r
 
-/-- After clearing counter `x`. -/
+/- After clearing counter `x`. -/
 def nextCl : Co → Lab D
   | .a => .cl .b
   | .b => .cl .c
   | .c => .top
 
-/-- The result of the second comparison (coordinate minus one against the first). -/
+/- The result of the second comparison (coordinate minus one against the first). -/
 def succCmp : Ordering → Cmp
   | .lt => .lt
   | .eq => .succ
   | .gt => .gt
 
-/-- The program, for a rule `f`. -/
+/- The program, for a rule `f`. -/
 def prog (f : ℕ → ℕ → Cmp → Cmp → Cmp → Bool) : Lab D → TM2.Stmt (fun _ : K => Bool) (Lab D) Bool
   | .cp1 => moveB .inp .tmp some id .cp1 .cp2
   | .cp2 => .peek .tmp (fun _ o => o.isSome) (.branch id
@@ -207,34 +207,34 @@ def prog (f : ℕ → ℕ → Cmp → Cmp → Cmp → Bool) : Lab D → TM2.Stmt
 
 /-! ### Stack contents -/
 
-/-- The contents of all stacks. -/
+/- The contents of all stacks. -/
 structure W where
-  /-- Input. -/
+  /- Input. -/
   inp : List Bool
-  /-- Copy buffer. -/
+  /- Copy buffer. -/
   tmp : List Bool
-  /-- Outer items. -/
+  /- Outer items. -/
   I : List Bool
-  /-- Inner items. -/
+  /- Inner items. -/
   J : List Bool
-  /-- Walked inner bits. -/
+  /- Walked inner bits. -/
   Jb : List Bool
-  /-- Outer coordinates. -/
+  /- Outer coordinates. -/
   cn : Co → List Bool
-  /-- Inner coordinates. -/
+  /- Inner coordinates. -/
   cm : Co → List Bool
-  /-- Comparison scratch. -/
+  /- Comparison scratch. -/
   ta : List Bool
-  /-- Comparison scratch. -/
+  /- Comparison scratch. -/
   tb : List Bool
-  /-- Item count. -/
+  /- Item count. -/
   n : List Bool
-  /-- Pair bits, last first. -/
+  /- Pair bits, last first. -/
   buf : List Bool
-  /-- Output. -/
+  /- Output. -/
   out : List Bool
 
-/-- The stack function of a `W`. -/
+/- The stack function of a `W`. -/
 def W.S (w : W) : ∀ _ : K, List Bool
   | .inp => w.inp
   | .tmp => w.tmp

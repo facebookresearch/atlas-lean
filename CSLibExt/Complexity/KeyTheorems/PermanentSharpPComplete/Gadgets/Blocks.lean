@@ -20,9 +20,10 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 variable {R : Type*} [CommRing R]
 
-/-- **A principal submatrix along an injection.** If `e : α → ι` is injective with image the
-vertices satisfying `p`, the permanent of the principal submatrix on `p` is that of `M` pulled
-back along `e`. -/
+/-- **A principal submatrix along an injection.** Let $p$ be a decidable predicate on $\iota$ and
+$e : \alpha \to \iota$ an injective map from a finite type whose values are exactly the $x$ with
+$p(x)$. Then for every square matrix $M$ indexed by $\iota$, the principal submatrix of $M$ on
+$\{x \mid p(x)\}$ and the matrix $(M_{e(a), e(b)})_{a, b \in \alpha}$ have the same permanent. -/
 theorem pm_submatrix_subtype_eq_of_injective {α : Type*} [Fintype α] [DecidableEq α]
     (p : ι → Prop) [DecidablePred p] (e : α → ι) (he : Function.Injective e)
     (hr : ∀ x, p x ↔ ∃ a, e a = x) (M : Matrix ι ι R) :
@@ -33,9 +34,11 @@ theorem pm_submatrix_subtype_eq_of_injective {α : Type*} [Fintype α] [Decidabl
       exact ⟨a, Subtype.ext ha⟩⟩
   exact (pm_reindex E _).symm
 
-/-- **Block-diagonal matrices, over a finite set of fibres.** If no edge joins vertices in
-different fibres of `β`, the permanent of the principal submatrix on the vertices whose fibre lies
-in `S` is the product over `b ∈ S` of the permanents of the fibre submatrices. -/
+/-- **Block-diagonal matrices, over a finite set of fibres.** Let $\beta : \iota \to B$ and let
+$M$ be a square matrix indexed by $\iota$ with $M_{xy} = 0$ whenever $\beta(x) \ne \beta(y)$.
+Then for every finite set $S \subseteq B$, the permanent of the principal submatrix of $M$ on
+$\{x \mid \beta(x) \in S\}$ is $\prod_{b \in S} \operatorname{pm}(M_b)$, where $M_b$ is the
+principal submatrix of $M$ on $\{x \mid \beta(x) = b\}$. -/
 theorem pm_submatrix_fibers_finset {B : Type*} [DecidableEq B] (β : ι → B)
     (M : Matrix ι ι R) (h : ∀ x y, β x ≠ β y → M x y = 0) (S : Finset B) :
     pm (M.submatrix (Subtype.val : {x // β x ∈ S} → ι) Subtype.val) =
@@ -69,17 +72,20 @@ theorem pm_submatrix_fibers_finset {B : Type*} [DecidableEq B] (β : ι → B)
         · exact absurd hyb y.2
         · exact hyS
 
-/-- **Block-diagonal matrices.** If no edge joins vertices in different fibres of `β`, the
-permanent is the product over the fibres of the permanents of the principal submatrices. -/
+/-- **Block-diagonal matrices.** Let $B$ be a finite type, $\beta : \iota \to B$, and $M$ a square
+matrix indexed by $\iota$ with $M_{xy} = 0$ whenever $\beta(x) \ne \beta(y)$. Then
+$\operatorname{pm}(M) = \prod_{b \in B} \operatorname{pm}(M_b)$, where $M_b$ is the principal
+submatrix of $M$ on $\{x \mid \beta(x) = b\}$. -/
 theorem pm_eq_prod_fibers {B : Type*} [Fintype B] [DecidableEq B] (β : ι → B)
     (M : Matrix ι ι R) (h : ∀ x y, β x ≠ β y → M x y = 0) :
     pm M = ∏ b, pm (M.submatrix (Subtype.val : {x // β x = b} → ι) Subtype.val) := by
   rw [← pm_submatrix_fibers_finset β M h Finset.univ]
   exact (pm_reindex (Equiv.subtypeUnivEquiv (fun x => Finset.mem_univ (β x))) M).symm
 
-/-- **A principal submatrix along an embedding.** If `e` is injective with image the vertices
-satisfying `p`, the permanent of the principal submatrix on `p` is that of `M` pulled back
-along `e`. -/
+/-- **A principal submatrix along an embedding.** Let $p$ be a decidable predicate on $\iota$ and
+$e : \kappa \to \iota$ an injective map whose values are exactly the $x$ with $p(x)$. Then for
+every square matrix $M$ indexed by $\iota$, the principal submatrix of $M$ on $\{x \mid p(x)\}$
+and the matrix $(M_{e(a), e(b)})_{a, b \in \kappa}$ have the same permanent. -/
 theorem pm_submatrix_subtype_eq (p : ι → Prop) [DecidablePred p] (e : κ → ι)
     (he : Function.Injective e) (hr : ∀ x, p x ↔ ∃ a, e a = x) (M : Matrix ι ι R) :
     pm (M.submatrix (Subtype.val : {x // p x} → ι) Subtype.val) = pm (M.submatrix e e) :=

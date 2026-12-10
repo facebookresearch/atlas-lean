@@ -35,7 +35,9 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Grid.Ite
 
 open Turing Function MetaMathlibExt.TM2Program
 
-/-- The stacks. -/
+/-- **Stacks of the items machine:** the input `X`, the reversal stack `T`, the slot stack
+`P`, the unary counters `M`, `V`, `Kc`, `R`, `Rr`, `S`, `Sr`, `J` and `Jr`, the scratch stack
+`Tmp`, the reversed output buffer `Buf` and the output `O`. -/
 inductive K | X | T | P | M | V | Kc | R | Rr | S | Sr | J | Jr | Tmp | Buf | O
   deriving DecidableEq
 
@@ -43,13 +45,17 @@ instance : Fintype K where
   elems := ⟨↑[K.X, .T, .P, .M, .V, .Kc, .R, .Rr, .S, .Sr, .J, .Jr, .Tmp, .Buf, .O], by decide⟩
   complete k := by cases k <;> decide
 
-/-- All stacks hold bits. -/
+/-- **Stack alphabets:** every stack holds bits. -/
 abbrev Γ : K → Type := fun _ => Bool
 
-/-- Cell context in finite control: slot code, row flags, column flags. -/
+/-- **Cell context in finite control:** a slot code below $3$, a row-flags code below $4$ and
+a column-flags code below $4$. -/
 abbrev Ctx := Fin 3 × Fin 4 × Fin 4
 
-/-- Control labels without parameters. -/
+/-- **Control labels without parameters:** copying the input (`rev`, `dup`), setting up the
+counters (`fin1`, `mi*`, `mj*`), starting a row (`ri*`), reading a cell (`c1`), ending a cell
+(`ce`, `cn`), ending a row (`re*`, `rn`, `rinc`), moving the buffer to the output (`fin`) and the
+halt (`done`). -/
 inductive Base | rev | dup | fin1 | mi1 | mi2 | mj1 | mj2 | mj3 | ri1 | ri2 | ri3 | c1 | ce | cn
   | re1 | re2 | rn | rinc | fin | done
   deriving DecidableEq
@@ -58,26 +64,34 @@ instance : Fintype Base :=
   Fintype.ofList [.rev, .dup, .fin1, .mi1, .mi2, .mj1, .mj2, .mj3, .ri1, .ri2, .ri3, .c1, .ce,
     .cn, .re1, .re2, .rn, .rinc, .fin, .done] (by intro x; cases x <;> decide)
 
-/-- Phases of reading a bit pair. -/
+/-- **Phases of reading a bit pair** in the counting pass: before its first bit (`head`), after
+a first bit `true` (`lit`) and after a first bit `false` (`other`). -/
 inductive Ph | head | lit | other
   deriving DecidableEq
 
 instance : Fintype Ph := Fintype.ofList [.head, .lit, .other] (by intro x; cases x <;> decide)
 
-/-- Item and ladder labels without further parameters. -/
+/-- **Item and ladder labels** that carry only a cell context and an offset kind: the start of
+an item (`itA`), the ladder step (`ls`, `lj`) and the reset of the ladder counters (`ji*`). -/
 inductive ItE | itA | ls | lj | ji0 | ji1 | ji2 | ji3
   deriving DecidableEq
 
 instance : Fintype ItE :=
   Fintype.ofList [.itA, .ls, .lj, .ji0, .ji1, .ji2, .ji3] (by intro x; cases x <;> decide)
 
-/-- Phases of copying a counter. -/
+/-- **Phases of copying a unary counter** into the buffer: moving it onto the buffer and the
+scratch stack (`drain`), moving the scratch copy back (`back`) and writing the closing `false`
+(`stop`). -/
 inductive Cp | drain | back | stop
   deriving DecidableEq
 
 instance : Fintype Cp := Fintype.ofList [.drain, .back, .stop] (by intro x; cases x <;> decide)
 
-/-- Labels, for `n` offset kinds. -/
+/-- **Labels of the items machine** for `n` offset kinds: the labels without parameters, the
+counting pass with its phase and first-clause flag, the cell-reading labels with the flags and
+bit read so far, the item and ladder labels with a cell context and an offset kind, the item
+label that also carries whether the ladder index is $0$, and the counter-copy labels with
+phase, counter, context and kind. -/
 inductive Lab (n : ℕ)
   | base (l : Base)
   | pass (ph : Ph) (f : Bool)
@@ -89,7 +103,8 @@ inductive Lab (n : ℕ)
   | cp (ph : Cp) (w : Fin 3) (c : Ctx) (κ : Fin n)
   deriving DecidableEq
 
-/-- The labels as a sum of finite types. -/
+/-- **The labels as a sum of finite types:** the bijection sending each constructor of `Lab n`
+to the tuple of its arguments in the summand of that constructor, in constructor order. -/
 def Lab.equiv (n : ℕ) : Lab n ≃ Base ⊕ (Ph × Bool) ⊕ Bool ⊕ (Fin 4 × Option Bool) ⊕
     (Fin 4 × Fin 4 × Option Bool) ⊕ (ItE × Ctx × Fin n) ⊕ (Ctx × Fin n × Bool) ⊕
     (Cp × Fin 3 × Ctx × Fin n) where
@@ -162,43 +177,53 @@ variable {n : ℕ}
 
 end Lab
 
-/-- Two flags as a code `[z₀] + 2 [z₁]`. -/
+/-- **Two flags as a code:** $[z_0] + 2 [z_1]$ in `Fin 4`, where $[z]$ is $1$ for `true` and
+$0$ for `false`. -/
 def flagsOf (z₀ z₁ : Bool) : Fin 4 := ⟨(if z₀ then 1 else 0) + (if z₁ then 2 else 0), by
   cases z₀ <;> cases z₁ <;> decide⟩
 
-/-- Slot code of a bit pair, in finite control. -/
+/-- **Slot code of a bit pair in finite control:** `pairCode (a, b)` as an element of
+`Fin 3`. -/
 def codeOf (a b : Bool) : Fin 3 := ⟨pairCode (a, b), by cases a <;> cases b <;> decide⟩
 
-/-- The counter copied by phase `w` of an item: `R`, `S`, then `J`. -/
+/-- **The counter copied in copy phase `w`** of an item: `R` for $w = 0$, `S` for $w = 1$ and
+`J` for $w = 2$. -/
 def wStack (w : Fin 3) : K := if w.val = 0 then .R else if w.val = 1 then .S else .J
 
 variable (g : GridRule)
 
-/-- Offset kind `0`. -/
+/-- **Offset kind $0$**, as an element of `Fin g.nKinds`. -/
 def κ0 : Fin g.nKinds := ⟨0, by simp [GridRule.nKinds]⟩
 
-/-- The next offset kind (the last one stays). -/
+/-- **The next offset kind:** $\kappa + 1$ when it is below the number of offset kinds, and
+$\kappa$ otherwise. -/
 def nextK (κ : Fin g.nKinds) : Fin g.nKinds :=
   if h : κ.val + 1 < g.nKinds then ⟨κ.val + 1, h⟩ else κ
 
-/-- Station `κ` of a cell: the item of a fixed vertex or the first item of a ladder, or the end
-of the cell after the last kind. -/
+/-- **Station `κ` of a cell** with context `c`: the item label `itA c κ` when
+$\kappa < B_0 + B_1$, and the end-of-cell label `ce` otherwise. -/
 def station (c : Ctx) (κ : Fin g.nKinds) : Lab g.nKinds :=
   if κ.val < g.B₀ + g.B₁ then .itA c κ else .ce
 
-/-- Where an item continues: the next station after a fixed vertex, the ladder step otherwise. -/
+/-- **The label after an item** of kind `κ`: the station of the next kind when $\kappa < B_0$
+(a fixed vertex), and the ladder step `ls c κ` otherwise. -/
 def after (c : Ctx) (κ : Fin g.nKinds) : Lab g.nKinds :=
   if κ.val < g.B₀ then station g c (nextK g κ) else .ls c κ
 
-/-- Where the copy phase `w` continues. -/
+/-- **The label after copy phase `w`:** the copy of `S` for $w = 0$, the copy of `J` for
+$w = 1$, and `after g c κ` for $w = 2$. -/
 def cpNext (w : Fin 3) (c : Ctx) (κ : Fin g.nKinds) : Lab g.nKinds :=
   if w.val = 0 then .cp0 1 c κ else if w.val = 1 then .cp0 2 c κ else after g c κ
 
-/-- The descriptor code written for an item with ladder flags `[jz] + 2 [jrz]`. -/
+/-- **Descriptor code of an item:** `descCode` with the slot code, row flags and column flags
+of `c`, the offset kind `κ` and the ladder flags `flagsOf jz jrz`. -/
 def dOf (c : Ctx) (κ : Fin g.nKinds) (jz jrz : Bool) : ℕ :=
   g.descCode c.1.val c.2.1.val c.2.2.val κ.val (flagsOf jz jrz).val
 
-/-- The program. -/
+/-- **The items machine.** The program, for the grid rule `g`, whose phases are listed in the
+module documentation: it copies the input onto `P`, counts the clauses, the slots of the first
+clause and the literal slots, writes the items of the grid cell by cell, reversed, onto `Buf`,
+moves `Buf` onto `O` and halts at `done`. -/
 def prog : Lab g.nKinds → TM2.Stmt Γ (Lab g.nKinds) Bool
   | .rev => moveB K.X K.T some id .rev .dup
   | .dup =>
@@ -279,33 +304,34 @@ def prog : Lab g.nKinds → TM2.Stmt Γ (Lab g.nKinds) Bool
 
 /-! ### The main-phase configuration -/
 
-/-- Main-phase contents: slot stack, the counters, and the reversed output buffer; the input,
-reversal, scratch and output stacks are empty. -/
+/-- **Main-phase contents:** the slot stack, the values of the nine counters and the reversed
+output buffer; the input, reversal, scratch and output stacks are empty (`MS.stk`). -/
 @[ext] structure MS where
-  /-- Remaining slot bits. -/
+  /-- Remaining slot bits, on `P`. -/
   P : List Bool
-  /-- Number of clauses. -/
+  /-- Number of clauses, on `M`. -/
   m : ℕ
-  /-- Slots per clause. -/
+  /-- Slots per clause, on `V`. -/
   V : ℕ
-  /-- Ladder length. -/
+  /-- Ladder length, on `Kc`. -/
   k : ℕ
-  /-- Row. -/
+  /-- Current row, on `R`. -/
   r : ℕ
-  /-- Rows left. -/
+  /-- Rows left after the current one, on `Rr`. -/
   rr : ℕ
-  /-- Column. -/
+  /-- Current column, on `S`. -/
   s : ℕ
-  /-- Columns left. -/
+  /-- Columns left after the current one, on `Sr`. -/
   sr : ℕ
-  /-- Ladder index. -/
+  /-- Current ladder index, on `J`. -/
   j : ℕ
-  /-- Ladder indices left. -/
+  /-- Ladder indices left after the current one, on `Jr`. -/
   jr : ℕ
-  /-- Reversed output so far. -/
+  /-- Reversed output so far, on `Buf`. -/
   buf : List Bool
 
-/-- The stacks of a main-phase configuration. -/
+/-- **The stacks of a main-phase configuration:** `P` on `P`, each counter in unary
+(`cnt true`) on its stack, the buffer on `Buf`, and the other stacks empty. -/
 def MS.stk (σ : MS) : (k : K) → List (Γ k)
   | .X => []
   | .T => []

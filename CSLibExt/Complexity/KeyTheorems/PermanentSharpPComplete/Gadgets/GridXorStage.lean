@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets.GridXorSpec2
+public import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets.GridXorColumns
 
 /-!
 # Eliminating the exclusive-or gadgets of the grid
@@ -43,7 +43,15 @@ theorem cellSlot_succ_succ (φ : CNF) (i j : ℕ) : cellSlot φ (i + 1) (j + 1) 
 theorem pathOff_some (b : Bool) : pathOff (some b) = if b then 1 else 2 := by
   cases b <;> rfl
 
-/-- **The exclusive-or specification of a literal cell.** -/
+/-- **The exclusive-or specification of a literal cell.** Over a commutative ring in which
+$2^k = 0$, for every literal cell `o` of `litCells φ V`, the matrix `gridInt φ φ.length V k`
+satisfies `XorSpec` with gadget `xorG o` and ports `xorU o`, `xorV φ o`, `xorU' o` and
+`xorV' φ o`: the four gadget vertices are distinct and differ from the ports,
+`xorU o ≠ xorV φ o` and `xorU' o ≠ xorV' φ o`; the entries among the gadget vertices are those
+of `xorGadget`; the only other nonzero entries out of the gadget are $1$ from gadget vertex $0$
+to `xorV' φ o` and from gadget vertex $3$ to `xorU' o`; the only other nonzero entries into it
+are $1$ from `xorU o` to gadget vertex $0$ and from `xorV φ o` to gadget vertex $3$; and the
+entries from `xorU o` to `xorU' o` and from `xorV φ o` to `xorV' φ o` are $0$. -/
 theorem gridInt_xorSpec (φ : CNF) (V k : ℕ) (h2 : (2 : R) ^ k = 0) (o : ℕ × ℕ)
     (ho : o ∈ litCells φ V) :
     XorSpec (gridInt φ φ.length V k : Matrix _ _ R) (xorG o) (xorU o) (xorV φ o) (xorU' o)
@@ -139,7 +147,10 @@ theorem litCells_cell_inj {φ : CNF} {V : ℕ} {o o' : ℕ × ℕ} (ho : o ∈ l
   rw [colOf_val_of_lt a2, colOf_val_of_lt b2] at h2
   exact Prod.ext (by omega) (by omega)
 
-/-- **The exclusive-or gadgets of the grid eliminated.** -/
+/-- **The exclusive-or gadgets of the grid eliminated.** Over a commutative ring in which
+$2^k = 0$, the permanent of `gridInt φ φ.length V k` equals $2^n$ times the sum, over the subsets
+$T$ of the set `litCells φ V` of literal cells, of the permanent of `gridW φ φ.length V k T`,
+where $n$ is the number of literal cells. -/
 theorem pm_gridInt_eq (φ : CNF) (V k : ℕ) (h2 : (2 : R) ^ k = 0) :
     pm (gridInt φ φ.length V k : Matrix _ _ R) =
       2 ^ (litCells φ V).card * ∑ T ∈ (litCells φ V).powerset,

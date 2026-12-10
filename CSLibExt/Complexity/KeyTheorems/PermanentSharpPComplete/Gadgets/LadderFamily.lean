@@ -24,8 +24,10 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets
 variable {ι O : Type*} [Fintype ι] [DecidableEq ι]
 variable {R : Type*} [CommRing R]
 
-/-- The matrix with the ladders of `S` isolated and each entry `(p o, q o)`, `o ∈ S`, increased
-by `2 ^ k - 1`. -/
+/-- For a matrix $M$, labellings $\ell_o$ indexed by $o$, a length $k$, vertices $p(o), q(o)$ and
+a finite set $S$ of indices, the matrix whose entry $(x, y)$ is $\delta_{xy}$ (one if $x = y$,
+zero otherwise) if $\ell_o(x)$ or $\ell_o(y)$ is not `none` for some $o \in S$, and otherwise
+$M_{xy} + (2^k - 1) \cdot |\{o \in S \mid (x, y) = (p(o), q(o))\}|$. -/
 def ladderFamilyResult (M : Matrix ι ι R) (lv : O → ι → Option (ℕ × Bool)) (k : ℕ)
     (p q : O → ι) (S : Finset O) : Matrix ι ι R :=
   Matrix.of fun x y =>
@@ -36,21 +38,27 @@ variable {M : Matrix ι ι R} {lv : O → ι → Option (ℕ × Bool)} {k : ℕ}
   {S : Finset O} {x y : ι}
 
 omit [Fintype ι] in
-/-- An entry in a row or a column of a ladder of `S` is that of the identity. -/
+/-- If $\ell_o(x)$ or $\ell_o(y)$ is not `none` for some $o \in S$, then entry $(x, y)$ of
+`ladderFamilyResult M lv k p q S` is $\delta_{xy}$ (one if $x = y$, zero otherwise), where
+$\ell_o$ is `lv o`. -/
 theorem ladderFamilyResult_of_exists (h : ∃ o ∈ S, (lv o x).isSome ∨ (lv o y).isSome) :
     ladderFamilyResult M lv k p q S x y = if x = y then 1 else 0 := by
   simp only [ladderFamilyResult, Matrix.of_apply, ite_eq_left h]
 
 omit [Fintype ι] in
-/-- An entry outside the rows and columns of the ladders of `S`. -/
+/-- If $\ell_o(x)$ and $\ell_o(y)$ are `none` for every $o \in S$, where $\ell_o$ is `lv o`, then
+entry $(x, y)$ of `ladderFamilyResult M lv k p q S` is
+$M_{xy} + \sum_{o \in S} [x = p(o) \wedge y = q(o)] (2^k - 1)$, where $[P]$ is $1$ if $P$ holds
+and $0$ otherwise. -/
 theorem ladderFamilyResult_of_not_exists (h : ¬ ∃ o ∈ S, (lv o x).isSome ∨ (lv o y).isSome) :
     ladderFamilyResult M lv k p q S x y =
       M x y + ∑ o ∈ S, (if x = p o ∧ y = q o then (2 : R) ^ k - 1 else 0) := by
   simp only [ladderFamilyResult, Matrix.of_apply, ite_eq_right h]
 
 omit [Fintype ι] in
-/-- An entry outside the rows and columns of the ladders of `S` and distinct from every
-`(p o, q o)`, `o ∈ S`, is that of `M`. -/
+/-- If $\ell_o(x)$ and $\ell_o(y)$ are `none` for every $o \in S$, where $\ell_o$ is `lv o`, and
+$(x, y) \ne (p(o), q(o))$ for every $o \in S$, then entry $(x, y)$ of
+`ladderFamilyResult M lv k p q S` is $M_{xy}$. -/
 theorem ladderFamilyResult_eq_of_not_exists
     (h : ¬ ∃ o ∈ S, (lv o x).isSome ∨ (lv o y).isSome) (h' : ∀ o ∈ S, ¬ (x = p o ∧ y = q o)) :
     ladderFamilyResult M lv k p q S x y = M x y := by
@@ -58,7 +66,7 @@ theorem ladderFamilyResult_eq_of_not_exists
     add_zero]
 
 omit [Fintype ι] in
-/-- A ladder `a` whose vertices are disjoint from those of the ladders of `S`, and from their
+/- A ladder `a` whose vertices are disjoint from those of the ladders of `S`, and from their
 ends, remains a ladder in the matrix with the ladders of `S` isolated. -/
 theorem LadderSpec.family {a : O} (h : LadderSpec M (lv a) k (p a) (q a))
     (hA : ∀ o ∈ S, ∀ x, (lv a x).isSome → lv o x = none)
@@ -122,7 +130,7 @@ theorem LadderSpec.family {a : O} (h : LadderSpec M (lv a) k (p a) (q a))
       exact (ladderFamilyResult_eq_of_not_exists h1 h2).trans (h.col x y j c hx hy)
 
 omit [Fintype ι] in
-/-- Isolating one more ladder `a ∉ S`, whose ends are not vertices of the ladders of `S`. -/
+/- Isolating one more ladder `a ∉ S`, whose ends are not vertices of the ladders of `S`. -/
 theorem ladderResult_ladderFamilyResult [DecidableEq O] {a : O} (ha : a ∉ S)
     (hpa : ∀ o ∈ S, lv o (p a) = none ∧ lv o (q a) = none) :
     ladderResult (ladderFamilyResult M lv k p q S) (lv a) k (p a) (q a) =
@@ -153,7 +161,15 @@ theorem ladderResult_ladderFamilyResult [DecidableEq O] {a : O} (ha : a ∉ S)
         ring
       · rw [ite_eq_right hxy, ite_eq_right hxy, ladderFamilyResult_of_not_exists h2, zero_add]
 
-/-- **A family of ladders.** -/
+/-- **A family of ladders.** Let $S$ be a finite set of indices and write $\ell_o$ for `lv o`.
+Suppose that `LadderSpec M (lv o) k (p o) (q o)` holds for every $o \in S$; that for distinct
+$o, o' \in S$, no vertex with a label under $\ell_o$ has one under $\ell_{o'}$; that for all
+$o, o' \in S$, $\ell_{o'}(p(o))$ and $\ell_{o'}(q(o))$ are `none`; and that
+$(p(o), q(o)) = (p(o'), q(o'))$ implies $o = o'$. Then
+$\operatorname{pm}(M) = \operatorname{pm}(N)$, where $N$ is `ladderFamilyResult M lv k p q S`:
+equal to the identity in the rows and columns of the ladder vertices of $S$, with entry
+$(p(o), q(o))$ equal to $M_{p(o) q(o)} + 2^k - 1$ for each $o \in S$, and equal to $M$
+elsewhere. -/
 theorem pm_ladder_family (M : Matrix ι ι R) (lv : O → ι → Option (ℕ × Bool)) (k : ℕ)
     (p q : O → ι) (S : Finset O)
     (hspec : ∀ o ∈ S, LadderSpec M (lv o) k (p o) (q o))

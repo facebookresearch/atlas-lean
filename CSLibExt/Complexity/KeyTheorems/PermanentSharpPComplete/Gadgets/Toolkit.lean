@@ -45,15 +45,18 @@ open Equiv Finset Matrix
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 variable {R : Type*} [CommRing R]
 
-/-- **Permanent in successor form.** For a square matrix `M`, the sum over all permutations `σ`
-of `∏ i, M i (σ i)`. -/
+/-- **Permanent in successor form.** For a square matrix $M$ over a commutative ring, indexed by
+a finite type $\iota$, $\operatorname{pm}(M) = \sum_{\sigma} \prod_{i \in \iota} M_{i, \sigma(i)}$,
+the sum over all permutations $\sigma$ of $\iota$. -/
 def pm (M : Matrix ι ι R) : R := ∑ σ : Perm ι, ∏ i, M i (σ i)
 
-/-- `pm M` is Mathlib's permanent of the transpose of `M`. -/
+/-- For every square matrix $M$ over a commutative ring, $\operatorname{pm}(M)$ is Mathlib's
+permanent `Matrix.permanent` of the transpose $M^{\top}$. -/
 theorem pm_eq_permanent_transpose (M : Matrix ι ι R) : pm M = Mᵀ.permanent := rfl
 
-/-- **Reindexing.** For an equivalence `e : κ ≃ ι`, the permanent of `M` composed with `e` on
-both sides equals the permanent of `M`. -/
+/-- **Reindexing.** For finite types $\kappa$ and $\iota$, an equivalence $e : \kappa \simeq \iota$
+and a square matrix $M$ indexed by $\iota$, the matrix $(M_{e(a), e(b)})_{a, b \in \kappa}$ has
+the same permanent as $M$. -/
 theorem pm_reindex (e : κ ≃ ι) (M : Matrix ι ι R) :
     pm (M.submatrix e e) = pm M := by
   unfold pm
@@ -61,8 +64,9 @@ theorem pm_reindex (e : κ ≃ ι) (M : Matrix ι ι R) :
   refine Fintype.prod_equiv e _ _ fun a => ?_
   simp [Equiv.permCongr_apply]
 
-/-- **Permuting rows.** For a permutation `τ`, the permanent of `M` with its rows permuted by `τ`
-equals the permanent of `M`. -/
+/-- **Permuting rows.** For a permutation $\tau$ of $\iota$ and a square matrix $M$ indexed by
+$\iota$, the matrix $(M_{\tau(i), j})_{i, j \in \iota}$ obtained by permuting the rows of $M$ by
+$\tau$ has the same permanent as $M$. -/
 theorem pm_permute_rows (τ : Perm ι) (M : Matrix ι ι R) :
     pm (M.submatrix τ id) = pm M := by
   unfold pm
@@ -80,7 +84,10 @@ theorem prod_updateRow (M : Matrix ι ι R) (r : ι) (x : ι → R) (σ : Perm �
     simp only [Finset.mem_compl, Finset.mem_singleton] at hi
     simp [Matrix.updateRow_ne hi]
 
-/-- **Additivity in a row.** -/
+/-- **Additivity in a row.** For a square matrix $M$, a row index $r$ and vectors $x, y$, write
+$M[r \leftarrow z]$ for $M$ with row $r$ replaced by $z$. Then
+$\operatorname{pm}(M[r \leftarrow x + y]) =
+\operatorname{pm}(M[r \leftarrow x]) + \operatorname{pm}(M[r \leftarrow y])$. -/
 theorem pm_updateRow_add (M : Matrix ι ι R) (r : ι) (x y : ι → R) :
     pm (M.updateRow r (x + y)) = pm (M.updateRow r x) + pm (M.updateRow r y) := by
   unfold pm
@@ -88,7 +95,9 @@ theorem pm_updateRow_add (M : Matrix ι ι R) (r : ι) (x y : ι → R) :
   refine Finset.sum_congr rfl fun σ _ => ?_
   simp only [prod_updateRow, Pi.add_apply, add_mul]
 
-/-- **Homogeneity in a row.** -/
+/-- **Homogeneity in a row.** For a square matrix $M$, a row index $r$, a scalar $c$ and a vector
+$x$, write $M[r \leftarrow z]$ for $M$ with row $r$ replaced by $z$. Then
+$\operatorname{pm}(M[r \leftarrow c x]) = c \cdot \operatorname{pm}(M[r \leftarrow x])$. -/
 theorem pm_updateRow_smul (M : Matrix ι ι R) (r : ι) (c : R) (x : ι → R) :
     pm (M.updateRow r (c • x)) = c * pm (M.updateRow r x) := by
   unfold pm
@@ -96,22 +105,10 @@ theorem pm_updateRow_smul (M : Matrix ι ι R) (r : ι) (c : R) (x : ι → R) :
   refine Finset.sum_congr rfl fun σ _ => ?_
   simp only [prod_updateRow, Pi.smul_apply, smul_eq_mul, mul_assoc]
 
-/-- **Expansion along one entry.** The permanent of `M` is the permanent with entry `(r, c)`
-set to zero plus `M r c` times the permanent with row `r` replaced by the unit row at `c`. -/
-theorem pm_expand_entry (M : Matrix ι ι R) (r c : ι) :
-    pm M = pm (M.updateRow r (Function.update (M r) c 0)) +
-      M r c * pm (M.updateRow r (Pi.single c 1)) := by
-  rw [← pm_updateRow_smul, ← pm_updateRow_add]
-  congr 1
-  ext i j
-  by_cases hi : i = r
-  · subst hi
-    by_cases hj : j = c
-    · subst hj; simp
-    · simp [hj]
-  · simp [Matrix.updateRow_ne hi]
-
-/-- **Block-triangular matrices.** -/
+/-- **Block-triangular matrices.** For square matrices $A$ indexed by $\iota$ and $D$ indexed by
+$\kappa$, and any matrix $C$ with rows indexed by $\kappa$ and columns indexed by $\iota$, the
+block matrix $\begin{pmatrix} A & 0 \\ C & D \end{pmatrix}$ indexed by $\iota \oplus \kappa$ has
+permanent $\operatorname{pm}(A) \operatorname{pm}(D)$. -/
 theorem pm_fromBlocks_zero₁₂ (A : Matrix ι ι R) (C : Matrix κ ι R) (D : Matrix κ κ R) :
     pm (Matrix.fromBlocks A 0 C D) = pm A * pm D := by
   classical
@@ -158,9 +155,10 @@ theorem pm_fromBlocks_zero₁₂ (A : Matrix ι ι R) (C : Matrix κ ι R) (D : 
     · rw [Finset.prod_eq_zero (Finset.mem_univ (Sum.inl a))]
       rw [hx, fromBlocks_apply₁₂, Matrix.zero_apply]
 
-/-- **Splitting along a set of vertices closed under out-edges.** If no edge leaves the set of
-vertices satisfying `p`, the permanent is the product of the permanents of the two principal
-submatrices. -/
+/-- **Splitting along a set of vertices closed under out-edges.** Let $p$ be a decidable predicate
+on $\iota$ and $M$ a square matrix indexed by $\iota$ with $M_{ij} = 0$ whenever $p(i)$ holds and
+$p(j)$ fails. Then $\operatorname{pm}(M)$ is the product of the permanents of the principal
+submatrices of $M$ on $\{i \mid p(i)\}$ and on $\{i \mid \neg p(i)\}$. -/
 theorem pm_split (p : ι → Prop) [DecidablePred p] (M : Matrix ι ι R)
     (h : ∀ i j, p i → ¬ p j → M i j = 0) :
     pm M = pm (M.submatrix (Subtype.val : {i // p i} → ι) Subtype.val) *
@@ -174,12 +172,15 @@ theorem pm_split (p : ι → Prop) [DecidablePred p] (M : Matrix ι ι R)
   · rfl
   · rfl
 
-/-- **The identity matrix has permanent one.** -/
+/-- **The identity matrix has permanent one.** For every finite type $\iota$, the identity matrix
+indexed by $\iota$ has $\operatorname{pm}(1) = 1$. -/
 theorem pm_one : pm (1 : Matrix ι ι R) = 1 := by
   rw [pm_eq_permanent_transpose, Matrix.transpose_one, Matrix.permanent_one]
 
-/-- **A matrix that is the identity outside a set.** If `M` agrees with the identity at every
-entry in a row or a column outside `p`, its permanent is that of its principal submatrix on `p`. -/
+/-- **A matrix that is the identity outside a set.** Let $p$ be a decidable predicate on $\iota$
+and $M$ a square matrix indexed by $\iota$ with $M_{ij} = \delta_{ij}$ (one if $i = j$, zero
+otherwise) whenever $p(i)$ fails or $p(j)$ fails. Then $\operatorname{pm}(M)$ is the permanent of
+the principal submatrix of $M$ on $\{i \mid p(i)\}$. -/
 theorem pm_eq_pm_subtype (p : ι → Prop) [DecidablePred p] (M : Matrix ι ι R)
     (h : ∀ i j, (¬ p i ∨ ¬ p j) → M i j = if i = j then 1 else 0) :
     pm M = pm (M.submatrix (Subtype.val : {i // p i} → ι) Subtype.val) := by
@@ -191,20 +192,6 @@ theorem pm_eq_pm_subtype (p : ι → Prop) [DecidablePred p] (M : Matrix ι ι R
     rw [Matrix.submatrix_apply, h _ _ (Or.inl a.2), Matrix.one_apply]
     exact if_congr Subtype.ext_iff.symm rfl rfl
   rw [this, pm_one, mul_one]
-
-/-- **Zero by counting.** If a finite set `S` of rows has all its nonzero entries in a set `T` of
-columns with fewer elements, the permanent is zero. -/
-theorem pm_eq_zero_of_card_lt (M : Matrix ι ι R) (S T : Finset ι) (hST : T.card < S.card)
-    (h : ∀ i ∈ S, ∀ j ∉ T, M i j = 0) : pm M = 0 := by
-  unfold pm
-  refine Finset.sum_eq_zero fun σ _ => ?_
-  have : ∃ i ∈ S, σ i ∉ T := by
-    by_contra hc
-    push Not at hc
-    have := Finset.card_le_card_of_injOn σ hc (fun a _ b _ hab => σ.injective hab)
-    omega
-  obtain ⟨i, hi, hσ⟩ := this
-  exact Finset.prod_eq_zero (Finset.mem_univ i) (h i hi _ hσ)
 
 theorem prod_ite_perm_eq (τ : Perm κ) (q : κ) (A B C : κ → R) (d w : R) :
     ∏ i, (if τ i = q then d * A i + w * B i else C i) =
@@ -222,10 +209,11 @@ theorem prod_ite_perm_eq (τ : Perm κ) (q : κ) (A B C : κ → R) (d w : R) :
   rw [h1, h1, h1]
   ring
 
-/-- **Vertex elimination over `Option`.** If the only out-edges of the vertex `none` are its
-self-loop and an edge to `some q`, the permanent equals the permanent of the matrix on `κ`
-obtained by deleting `none` and replacing column `q` by `M none none • col q + M none (some q) •
-col none`. -/
+/-- **Vertex elimination over `Option`.** Let $M$ be a square matrix indexed by `Option κ`, write
+$\ast$ for `none` and $j$ for `some j`, and let $q \in \kappa$ be such that $M_{\ast j} = 0$ for
+every $j \in \kappa$ with $j \ne q$. Then $\operatorname{pm}(M) = \operatorname{pm}(N)$ for the
+matrix $N$ indexed by $\kappa$ with $N_{ij} = M_{ij}$ for $j \ne q$ and
+$N_{iq} = M_{\ast\ast} M_{iq} + M_{\ast q} M_{i\ast}$. -/
 theorem pm_option_elim (M : Matrix (Option κ) (Option κ) R) (q : κ)
     (hrow : ∀ j : κ, j ≠ q → M none (some j) = 0) :
     pm M = pm (Matrix.of fun i j : κ => if j = q then
@@ -258,11 +246,11 @@ theorem pm_option_elim (M : Matrix (Option κ) (Option κ) R) (q : κ)
       Equiv.optionCongr_apply, Option.map_none, Equiv.swap_apply_left]
     exact hrow j (Finset.ne_of_mem_erase hj)
 
-/-- **Vertex elimination in place.** Let `x ≠ q` be vertices such that the only out-edges of `x`
-are its self-loop, of weight `d = M x x`, and the edge `x → q`, of weight `w = M x q`. Then the
-permanent of `M` equals the permanent of the matrix that agrees with the identity in row and
-column `x`, has column `q` replaced by `d • col q + w • col x` elsewhere, and agrees with `M`
-elsewhere. -/
+/-- **Vertex elimination in place.** Let $x \ne q$ be indices of a square matrix $M$ such that
+$M_{xj} = 0$ for every $j \notin \{x, q\}$. Then $\operatorname{pm}(M) = \operatorname{pm}(N)$ for
+the matrix $N$ with $N_{ij} = \delta_{ij}$ (one if $i = j$, zero otherwise) when $i = x$ or
+$j = x$, and otherwise $N_{iq} = M_{xx} M_{iq} + M_{xq} M_{ix}$ and $N_{ij} = M_{ij}$ for
+$j \ne q$. -/
 theorem pm_elim (M : Matrix ι ι R) (x q : ι) (hxq : x ≠ q)
     (hrow : ∀ j, j ≠ x → j ≠ q → M x j = 0) :
     pm M = pm (Matrix.of fun i j => if i = x ∨ j = x then (if i = j then 1 else 0) else
@@ -282,7 +270,12 @@ theorem pm_elim (M : Matrix ι ι R) (x q : ι) (hxq : x ≠ q)
   simp only [hij, ↓reduceIte, Equiv.optionSubtypeNe_none, Equiv.optionSubtypeNe_some,
     Subtype.ext_iff]
 
-/-- **Expansion along the row of `none`.** -/
+/-- **Expansion along the row of `none`.** Let $M$ be a square matrix indexed by `Option κ`, and
+write $\ast$ for `none` and $j$ for `some j`. Then
+$\operatorname{pm}(M) = M_{\ast\ast} \operatorname{pm}(M') +
+\sum_{j \in \kappa} M_{\ast j} \operatorname{pm}(N^{(j)})$, where $M'$ is the principal
+submatrix of $M$ on $\kappa$ and $N^{(j)}$ is the matrix indexed by $\kappa$ with
+$N^{(j)}_{il} = M_{i\ast}$ for $l = j$ and $N^{(j)}_{il} = M_{il}$ for $l \ne j$. -/
 theorem pm_option_expand (M : Matrix (Option κ) (Option κ) R) :
     pm M = M none none * pm (M.submatrix some some) + ∑ j : κ, M none (some j) *
       pm (Matrix.of fun i l : κ => if l = j then M (some i) none else M (some i) (some l)) := by
@@ -306,7 +299,11 @@ theorem pm_option_expand (M : Matrix (Option κ) (Option κ) R) :
     · simp only [h, ↓reduceIte]
       rw [Equiv.swap_apply_of_ne_of_ne (by simp) (by simpa using h)]
 
-/-- **Expansion along the first row**, for matrices indexed by `Fin (n + 1)`. -/
+/-- **Expansion along the first row.** For a square matrix $M$ indexed by `Fin (n + 1)`,
+$\operatorname{pm}(M) = M_{00} \operatorname{pm}((M_{i+1, l+1})_{i, l < n}) +
+\sum_{j < n} M_{0, j+1} \operatorname{pm}(N^{(j)})$, where $N^{(j)}$ is the matrix indexed by
+`Fin n` with $N^{(j)}_{il} = M_{i+1, 0}$ for $l = j$ and $N^{(j)}_{il} = M_{i+1, l+1}$ for
+$l \ne j$. -/
 theorem pm_fin_expand {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
     pm M = M 0 0 * pm (M.submatrix Fin.succ Fin.succ) + ∑ j : Fin n, M 0 j.succ *
       pm (Matrix.of fun i l : Fin n => if l = j then M i.succ 0 else M i.succ l.succ) := by
@@ -316,7 +313,11 @@ theorem pm_fin_expand {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
 theorem pm_fin_zero (M : Matrix (Fin 0) (Fin 0) R) : pm M = 1 := by
   simp [pm]
 
-/-- **Vertex elimination, entrywise form.** -/
+/-- **Vertex elimination, entrywise form.** Let $x \ne q$ be indices of square matrices $M$ and
+$N$ such that $M_{xj} = 0$ for every $j \notin \{x, q\}$; $N_{ij} = \delta_{ij}$ (one if $i = j$,
+zero otherwise) whenever $i = x$ or $j = x$; $N_{iq} = M_{xx} M_{iq} + M_{xq} M_{ix}$ for every
+$i \ne x$; and $N_{ij} = M_{ij}$ whenever $i \ne x$ and $j \notin \{x, q\}$. Then
+$\operatorname{pm}(M) = \operatorname{pm}(N)$. -/
 theorem pm_elim_eq (M N : Matrix ι ι R) (x q : ι) (hxq : x ≠ q)
     (hrow : ∀ j, j ≠ x → j ≠ q → M x j = 0)
     (hN1 : ∀ i j, (i = x ∨ j = x) → N i j = if i = j then 1 else 0)
@@ -334,14 +335,16 @@ theorem pm_elim_eq (M N : Matrix ι ι R) (x q : ι) (hxq : x ≠ q)
     · rw [ite_eq_left h2, h2, hN2 i h1.1]
     · rw [ite_eq_right h2, hN3 i j h1.1 h1.2 h2]
 
-/-- **Transposition.** -/
+/-- **Transposition.** For every square matrix $M$,
+$\operatorname{pm}(M^{\top}) = \operatorname{pm}(M)$. -/
 theorem pm_transpose (M : Matrix ι ι R) : pm Mᵀ = pm M := by
   rw [pm_eq_permanent_transpose, pm_eq_permanent_transpose, Matrix.permanent_transpose]
 
-/-- **Vertex elimination along a column, entrywise form.** Let `x ≠ p` be vertices such that the
-only in-edges of `x` are its self-loop and the edge `p → x`. If `N` agrees with the identity in
-row and column `x`, has row `p` equal to `M x x • row p + M p x • row x` outside column `x`, and
-agrees with `M` elsewhere, then `pm M = pm N`. -/
+/-- **Vertex elimination along a column, entrywise form.** Let $x \ne p$ be indices of square
+matrices $M$ and $N$ such that $M_{ix} = 0$ for every $i \notin \{x, p\}$; $N_{ij} = \delta_{ij}$
+(one if $i = j$, zero otherwise) whenever $i = x$ or $j = x$;
+$N_{pj} = M_{xx} M_{pj} + M_{px} M_{xj}$ for every $j \ne x$; and $N_{ij} = M_{ij}$ whenever
+$i \notin \{x, p\}$ and $j \ne x$. Then $\operatorname{pm}(M) = \operatorname{pm}(N)$. -/
 theorem pm_elim_row_eq (M N : Matrix ι ι R) (x p : ι) (hxp : x ≠ p)
     (hcol : ∀ i, i ≠ x → i ≠ p → M i x = 0)
     (hN1 : ∀ i j, (i = x ∨ j = x) → N i j = if i = j then 1 else 0)
@@ -357,9 +360,11 @@ theorem pm_elim_row_eq (M N : Matrix ι ι R) (x p : ι) (hxp : x ≠ p)
   · simp only [Matrix.transpose_apply]
     rw [hN2 i hi]
 
-/-- **Vertex elimination over `Option`, along a column.** If the only in-edges of the vertex
-`none` are its self-loop and an edge from `some u`, the permanent equals that of the matrix on
-`κ` with row `u` replaced by `M none none • row u + M (some u) none • row none`. -/
+/-- **Vertex elimination over `Option`, along a column.** Let $M$ be a square matrix indexed by
+`Option κ`, write $\ast$ for `none` and $i$ for `some i`, and let $u \in \kappa$ be such that
+$M_{i\ast} = 0$ for every $i \in \kappa$ with $i \ne u$. Then
+$\operatorname{pm}(M) = \operatorname{pm}(N)$ for the matrix $N$ indexed by $\kappa$ with
+$N_{ij} = M_{ij}$ for $i \ne u$ and $N_{uj} = M_{\ast\ast} M_{uj} + M_{u\ast} M_{\ast j}$. -/
 theorem pm_option_elim_col (M : Matrix (Option κ) (Option κ) R) (u : κ)
     (hcol : ∀ i : κ, i ≠ u → M (some i) none = 0) :
     pm M = pm (Matrix.of fun i j : κ => if i = u then

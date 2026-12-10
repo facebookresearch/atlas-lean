@@ -10,7 +10,7 @@ module
 public import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets.GridXorSpec
 
 /-!
-# The exclusive-or specification of the grid gadgets: columns and assembly
+# The exclusive-or specification of the grid gadgets: entries into the gadget vertices
 -/
 
 @[expose] public section

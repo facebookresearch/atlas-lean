@@ -27,9 +27,12 @@ open Cslib.Complexity.CookLevin.Family (Layout)
 open Cslib.Complexity.CookLevin.CounterView (SK SΓ st st_c st_out emitS incS drainS copyS
   mulS_run bud_st stLoop)
 
-/-- **Counters at the start of the emission phase.** For bounds $T$, $H$, the input-prefix length
-$n_x$ and the certificate length $p_n$: the scratch and loop counters are empty, $P_n = p_n$,
-$T_c = T + 1$, $G_c = g$, $W_c = W$, $KH = K H$, $V_c = V$ and $ZB = A + (k_0 H + n_x) g$. -/
+/-- **Counters at the start of the emission phase.** Let $P$ be parameters whose layout has
+label/state block size $A$, $K$ stacks and $g$ symbol codes, and let $T, H, n_x, p_n \in
+\mathbb{N}$; write $W = A + K H g$. Counter values $f$ satisfy the condition when the counters
+$Q$, $AD$, $TMP$, $c_1$, $c_2$, $P$, $RB$, $T_d$, $CB$, $BD$, $ZR$, $CU$ and $PD$ are $0$,
+$P_n = p_n$, $T_c = T + 1$, $G_c = g$, $W_c = W$, $KH = K H$, $V_c = (T + 1) W$ and
+$ZB = A + (k_0 H + n_x) g$; the other counters are arbitrary. -/
 structure MainOK (P : Par) (T H nx pn : ℕ) (f : CK → ℕ) : Prop where
   rest : Rest f
   RB : f .RB = 0
@@ -47,8 +50,9 @@ structure MainOK (P : Par) (T H nx pn : ℕ) (f : CK → ℕ) : Prop where
   Vc : f .Vc = P.L.numVars T H
   ZB : f .ZB = P.L.A + (P.k0 * H + nx) * P.L.g
 
-/-- **Layout conditions of the emission phase.** $A_0 \le A$, $k_0 < K$, $g > 0$ and
-$n_x + p_n \le H$. -/
+/-- **Layout conditions of the emission phase.** For parameters $P$ whose layout has
+label/state block size $A$, $K$ stacks and $g$ symbol codes, and $H, n_x, p_n \in \mathbb{N}$:
+$A_0 \le A$, $k_0 < K$, $g > 0$ and $n_x + p_n \le H$. -/
 structure LayOK (P : Par) (H nx pn : ℕ) : Prop where
   A0 : P.A0 ≤ P.L.A
   k0 : P.k0 < P.L.KK
@@ -75,14 +79,18 @@ theorem cert_lt {L : Layout} {T H k0 j : ℕ} (hk : k0 < L.KK) (hj : j < H) (hg 
 theorem encodeCNF_append (φ ψ : CNF) : encodeCNF (φ ++ ψ) = encodeCNF φ ++ encodeCNF ψ :=
   List.flatMap_append
 
-/-- Step budget of one round of the certificate loop. -/
+/-- **Step budget of one round of the certificate loop.** For $V, p_n, g \in \mathbb{N}$,
+$2 V + 2 + (p_n (2 g + 3) + p_n + 2) + \mathrm{clB}(V) + (V + 1)$. -/
 def certB (V pn g : ℕ) : ℕ := 2 * V + 2 + (pn * (2 * g + 3) + pn + 2) + clB V + (V + 1)
 
-/-- Step budget of one round of the cell loop. -/
+/-- **Step budget of one round of the cell loop.** For $V, KH, g \in \mathbb{N}$,
+$2 V + 3 + (KH (2 g + 3) + KH + 2) + g^2 \, \mathrm{clB}(V) + (V + 1)$. -/
 def cellB (V KH g : ℕ) : ℕ :=
   2 * V + 2 + 1 + (KH * (2 * g + 3) + KH + 2) + g * g * clB V + (V + 1)
 
-/-- Step budget of one round of the row loop. -/
+/-- **Step budget of one round of the row loop.** For $V, T, W, KH, g, N, A_0 \in \mathbb{N}$,
+$(T + 1)(2 W + 3) + T + 3 + (KH (\mathrm{cellB}(V, KH, g) + 1) + KH + 2)
++ (N^2 + A_0^2) \, \mathrm{clB}(V) + (V + 1)$. -/
 def rowB (V T W KH g N A0 : ℕ) : ℕ :=
   (T + 1) * (2 * W + 3) + (T + 1) + 2 + (KH * (cellB V KH g + 1) + KH + 2) +
     N * N * clB V + A0 * A0 * clB V + (V + 1)
@@ -264,15 +272,21 @@ theorem row_loop {T H nx pn : ℕ} {f : CK → ℕ} (hm : MainOK P T H nx pn f)
     (rest := .rrest) (next := .done) rfl rfl (by decide) (T + 1) _ _ f hm.Tc hm.Td
     (fun t ht o => ⟨false, row_body hm hl (by omega) o⟩) v o
 
-/-- **Step budget of the emission phase.** -/
+/-- **Step budget of the emission phase.** For $V, T, W, KH, g, N, A_0, p_n \in \mathbb{N}$,
+$p_n (\mathrm{certB}(V, p_n, g) + 1) + p_n + 2 + N \, \mathrm{clB}(V)
++ (T + 1)(\mathrm{rowB}(V, T, W, KH, g, N, A_0) + 1) + T + 3$. -/
 def mainB (V T W KH g N A0 pn : ℕ) : ℕ :=
   pn * (certB V pn g + 1) + pn + 2 + N * clB V + ((T + 1) * (rowB V T W KH g N A0 + 1) +
     (T + 1) + 2)
 
-/-- **Run of the emission phase.** From counters satisfying `MainOK` and a layout satisfying
-`LayOK`, the generator reaches `done` within the emission budget, with the same counters and the
-dense encoding of the uniqueness clauses for $T$, $H$, $n_x$ and $p_n$ followed by the old output
-on its output stack. -/
+/-- **Run of the emission phase.** Let $P$ be parameters whose layout has label/state block size
+$A$, $K$ stacks and $g$ symbol codes, let $T, H, n_x, p_n \in \mathbb{N}$ satisfy `LayOK`, and
+let counter values $f$ satisfy `MainOK` for $T$, $H$, $n_x$, $p_n$; write $W = A + K H g$ and
+$V = (T + 1) W$. Then for every output list $o$ and flag $v$, the generator `prog P` runs within
+$\mathrm{mainB}(V, T, W, K H, g, A - A_0, A_0, p_n)$ steps from label `chd` with flag $v$,
+counters $f$ and output $o$ to label `done` with flag `false`, counters $f$ and output the dense
+encoding of the uniqueness clauses `extra` of the layout for $A_0$, $k_0$, $T$, $H$, $n_x$, $p_n$
+followed by $o$. -/
 theorem main_run {T H nx pn : ℕ} {f : CK → ℕ} (hm : MainOK P T H nx pn f)
     (hl : LayOK P H nx pn) (o : List Bool) (v : Bool) :
     RunLe (prog P) (mainB (P.L.numVars T H) T (P.L.rowW H) (P.L.KK * H) P.L.g P.N P.A0 pn)

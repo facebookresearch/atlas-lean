@@ -29,10 +29,17 @@ open Equiv Finset Matrix
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {R : Type*} [CommRing R]
 
-/-- **Ladder specification.** The function `lv` locates the ladder vertices: `lv x = some (j,
-false)` for `x = a j` and `lv x = some (j, true)` for `x = b j`, with `j < k`; `p` and `q` are not
-ladder vertices. The rows of the ladder vertices and their columns outside the ladder are those
-of a ladder of length `k` from `p` to `q`. -/
+/-- **Ladder specification.** Let $M$ be a square matrix indexed by $\iota$, $\ell$ a labelling of
+$\iota$ by `Option (ℕ × Bool)`, $k$ a length and $p, q$ vertices; write $\ell(x) = (j, c)$ for
+$\ell(x) = $ `some (j, c)`, where $(j, \mathrm{false})$ labels the vertex $a_j$ and
+$(j, \mathrm{true})$ the vertex $b_j$. The specification says: every label $(j, c)$ has $j < k$;
+each $(j, c)$ with $j < k$ labels exactly one vertex; $\ell(p)$ and $\ell(q)$ are `none`; if
+$\ell(x) = (j, \mathrm{false})$, then for every $y$, $M_{xy} = [y = x] + [y = q] +
+[\ell(y) = (j + 1, \mathrm{false})] + [\ell(y) = (j, \mathrm{true}) \wedge j + 1 < k]$; if
+$\ell(x) = (j, \mathrm{true})$, then for every $y$,
+$M_{xy} = [y = x] + [\ell(y) = (j + 1, \mathrm{false})]$; and if $\ell(x)$ is `none` and
+$\ell(y) = (j, c)$, then $M_{xy} = [x = p \wedge c = \mathrm{false} \wedge j = 0]$. Here $[P]$ is
+$1$ if $P$ holds and $0$ otherwise. -/
 structure LadderSpec (M : Matrix ι ι R) (lv : ι → Option (ℕ × Bool)) (k : ℕ) (p q : ι) :
     Prop where
   lt : ∀ x j c, lv x = some (j, c) → j < k
@@ -49,8 +56,11 @@ structure LadderSpec (M : Matrix ι ι R) (lv : ι → Option (ℕ × Bool)) (k 
   col : ∀ x y j c, lv x = none → lv y = some (j, c) →
     M x y = if x = p ∧ c = false ∧ j = 0 then 1 else 0
 
-/-- Ladder vertices eliminated after `n` steps, in the order `a 0, b 0, a 1, b 1, …`: the vertex
-`a i` has rank `2 i`, the vertex `b i` rank `2 i + 1`. -/
+/-- For a labelling $\ell$ of $\iota$ by `Option (ℕ × Bool)` and $n \in \mathbb{N}$, the vertex
+$x$ is gone after $n$ steps when $\ell(x) = $ `some (i, c)` with $2i + [c] < n$, where $[c]$ is
+$1$ if $c$ is true and $0$ otherwise; a vertex labelled `none` is never gone. The labelled
+vertices are thus gone in the order $(0, \mathrm{false}), (0, \mathrm{true}),
+(1, \mathrm{false}), (1, \mathrm{true}), \dots$. -/
 def ladderGone (lv : ι → Option (ℕ × Bool)) (n : ℕ) (x : ι) : Prop :=
   match lv x with
   | none => False
@@ -71,22 +81,29 @@ theorem ladderGone_some {n i : ℕ} {c : Bool} {x : ι} (hx : lv x = some (i, c)
     ladderGone lv n x ↔ 2 * i + (if c then 1 else 0) < n := by
   unfold ladderGone; rw [hx]
 
-/-- **Row of `p` before eliminating `a j`:** weight `2 ^ j` to `a j` and `M p q + 2 ^ j - 1` to
-`q`. -/
+/-- **Row of `p` before eliminating $a_j$.** For a matrix $M$, a labelling $\ell$, vertices
+$p, q$ and $j \in \mathbb{N}$, the vector whose entry at $y$ is $M_{pq} + 2^j - 1$ if $y = q$,
+and otherwise $M_{py}$ if $\ell(y)$ is `none`, $2^j$ if $\ell(y) = $ `some (j, false)`, and $0$
+for every other label. -/
 def ladderRowA (M : Matrix ι ι R) (lv : ι → Option (ℕ × Bool)) (p q : ι) (j : ℕ) (y : ι) : R :=
   if y = q then M p q + ((2 : R) ^ j - 1) else
     (lv y).elim (M p y) fun ic => if ic = (j, false) then (2 : R) ^ j else 0
 
-/-- **Row of `p` before eliminating `b j`:** weight `2 ^ j` to `a (j + 1)` and to `b j`, and
-`M p q + 2 ^ (j + 1) - 1` to `q`. -/
+/-- **Row of `p` before eliminating $b_j$.** For a matrix $M$, a labelling $\ell$, a length $k$,
+vertices $p, q$ and $j \in \mathbb{N}$, the vector whose entry at $y$ is
+$M_{pq} + 2^{j+1} - 1$ if $y = q$, and otherwise $M_{py}$ if $\ell(y)$ is `none`, $2^j$ if
+$\ell(y) = $ `some (j + 1, false)` or ($\ell(y) = $ `some (j, true)` and $j + 1 < k$), and $0$
+for every other label. -/
 def ladderRowB (M : Matrix ι ι R) (lv : ι → Option (ℕ × Bool)) (k : ℕ) (p q : ι) (j : ℕ)
     (y : ι) : R :=
   if y = q then M p q + ((2 : R) ^ (j + 1) - 1) else
     (lv y).elim (M p y) fun ic =>
       if ic = (j + 1, false) ∨ (ic = (j, true) ∧ j + 1 < k) then (2 : R) ^ j else 0
 
-/-- **Stage `n` of the elimination:** the eliminated ladder vertices are isolated, row `p` is `r`
-outside them, and the other entries are those of `M`. -/
+/-- **Stage $n$ of the elimination.** For a matrix $M$, a labelling $\ell$, a vertex $p$,
+$n \in \mathbb{N}$ and a vector $r$, the matrix whose entry $(x, y)$ is $\delta_{xy}$ (one if
+$x = y$, zero otherwise) if $x$ or $y$ is gone after $n$ steps (`ladderGone`), and otherwise
+$r_y$ if $x = p$ and $M_{xy}$ if $x \ne p$. -/
 def ladderStage (M : Matrix ι ι R) (lv : ι → Option (ℕ × Bool)) (p : ι) (n : ℕ) (r : ι → R) :
     Matrix ι ι R :=
   Matrix.of fun x y => if ladderGone lv n x ∨ ladderGone lv n y then (if x = y then 1 else 0)
@@ -252,7 +269,10 @@ theorem LadderSpec.stepB (h : LadderSpec M lv k p q) (j : ℕ) (hj : j < k) :
           omega
   · simp only [ladderStage, Matrix.of_apply, gs, hy, hi, or_false, hip, ↓reduceIte]
 
-/-- The matrix with the ladder isolated and the entry `(p, q)` increased by `2 ^ k - 1`. -/
+/-- For a matrix $M$, a labelling $\ell$, a length $k$ and vertices $p, q$, the matrix whose entry
+$(x, y)$ is $\delta_{xy}$ (one if $x = y$, zero otherwise) if $\ell(x)$ or $\ell(y)$ is not
+`none`, and otherwise $M_{pq} + 2^k - 1$ if $(x, y) = (p, q)$ and $M_{xy}$ if
+$(x, y) \ne (p, q)$. -/
 def ladderResult (M : Matrix ι ι R) (lv : ι → Option (ℕ × Bool)) (k : ℕ) (p q : ι) :
     Matrix ι ι R :=
   Matrix.of fun x y => if (lv x).isSome ∨ (lv y).isSome then (if x = y then 1 else 0)
@@ -282,7 +302,11 @@ theorem LadderSpec.finish (h : LadderSpec M lv k p q) :
         simp [ladderRowA, hyq, h1.2]
     · rw [ite_eq_right hxp, ite_eq_right (fun e => hxp e.1)]
 
-/-- **The ladder lemma.** -/
+/-- **The ladder lemma.** If the matrix $M$, the labelling $\ell$, the length $k$ and the vertices
+$p, q$ satisfy `LadderSpec`, then $\operatorname{pm}(M) = \operatorname{pm}(N)$, where $N$ is
+the matrix `ladderResult` of the same data: equal to the identity in the rows and columns of the
+labelled (ladder) vertices, with entry $(p, q)$ equal to $M_{pq} + 2^k - 1$, and equal to $M$
+elsewhere. -/
 theorem pm_ladder (h : LadderSpec M lv k p q) : pm M = pm (ladderResult M lv k p q) := by
   have key : ∀ j, j ≤ k → pm M = pm (ladderStage M lv p (2 * j) (ladderRowA M lv p q j)) := by
     intro j

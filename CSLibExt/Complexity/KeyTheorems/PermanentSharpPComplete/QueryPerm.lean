@@ -8,15 +8,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.GridGlue
-public import Mathlib.Data.Fintype.Perm
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # The permanent of an encoded grid matrix
 
-`permBody` is the value of the permanent function on a bitstring (a verbatim copy of the body of
-the function of the statement). On the query of a grid matrix it is the permanent of the 0-1
-matrix of the grid rule (`permBody_query`).
+On the oracle query of a grid matrix, the permanent function `permValue` takes the value of the
+permanent of the 0-1 matrix of the grid rule (`permValue_query`).
 -/
 
 @[expose] public section
@@ -25,19 +22,13 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete
 
 open Grid
 
-/-- **Permanent of an encoded 0-1 matrix** (the body of the permanent function). -/
-noncomputable def permBody (x : List Bool) : ℕ :=
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := ℕ × List ℕ) x with
-  | some (n, entries) =>
-    if entries.length = n * n ∧ ∀ e ∈ entries, e ≤ 1 then
-      (Finset.univ : Finset (Equiv.Perm (Fin n))).sum (fun σ =>
-        (Finset.univ : Finset (Fin n)).prod
-          (fun i => entries.getD (i.val * n + (σ i).val) 0))
-    else 0
-  | none => 0
-
-theorem permBody_query (g : GridRule) (φ : Cslib.Complexity.DenseSAT.CNF) (m V k : ℕ) :
-    permBody (g.query φ m V k) =
+/-- **The permanent of a grid query.** For a grid rule $g$, a dense CNF formula $\varphi$ and
+$m, V, k \in \mathbb{N}$, let $N$ be the size of the grid matrix of $g$ for $\varphi$, $m$, $V$,
+$k$ and $E(i, j) \in \{0, 1\}$ its entries. The permanent function at the oracle query of this
+matrix is $\sum_{\sigma} \prod_{i < N} E(i, \sigma(i))$, the sum over all permutations $\sigma$ of
+$\{0, \dots, N - 1\}$. -/
+theorem permValue_query (g : GridRule) (φ : Cslib.Complexity.DenseSAT.CNF) (m V k : ℕ) :
+    permValue (g.query φ m V k) =
       ∑ σ : Equiv.Perm (Fin (g.size m V k)), ∏ i : Fin (g.size m V k),
         (if g.entry φ m V k i (σ i) then 1 else 0) := by
   set N := g.size m V k
@@ -47,7 +38,7 @@ theorem permBody_query (g : GridRule) (φ : Cslib.Complexity.DenseSAT.CNF) (m V 
     simp only [GridRule.entries, List.mem_map] at he
     obtain ⟨t, -, rfl⟩ := he
     split_ifs <;> omega
-  simp only [permBody, GridRule.query, MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode]
+  simp only [permValue, GridRule.query, MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode]
   split_ifs with hc
   swap
   · exact absurd ⟨hlen, hle⟩ hc

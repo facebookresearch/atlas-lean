@@ -51,8 +51,10 @@ def firstAns (l : List (List Bool × ℕ)) : ℕ := (l.head?.map Prod.snd).getD 
 @[simp] theorem firstAns_cons (q : List Bool × ℕ) (l : List (List Bool × ℕ)) :
     firstAns (q :: l) = q.2 := rfl
 
-/-- The raw form of `isPolyTime_firstAns`: keep the first frame framed, and re-encode the binary
-code found after the framed query inside the second frame. -/
+/-- **Bit-level form of the first answer.** For a bit list $s$: the payload of the first frame
+of $s$, delimited again, followed by the canonical encoding `frameBits` of the bits that follow
+the first frame inside the payload of the first frame of the rest of $s$ after its first frame.
+-/
 def ansRaw (s : List Bool) : List Bool :=
   delimit (frameField true false s) ++
     frameBits (frameField false true (frameField true false (frameField false true s)))

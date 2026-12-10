@@ -10,6 +10,14 @@ module
 
 import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Membership
 
+/-!
+# Tests for the membership of the permanent in `#P`
+
+The membership theorem at its type, the syntax check on well-formed and malformed matrix
+encodings, and the verifier on the `2 × 2` identity matrix with accepted and rejected
+certificates.
+-/
+
 namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPCompleteMembershipTest
 
 open MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete

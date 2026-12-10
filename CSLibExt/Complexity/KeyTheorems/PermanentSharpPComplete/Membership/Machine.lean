@@ -32,8 +32,10 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Membersh
 open Cslib.Complexity.PolynomialEncoding.StreamScan (scan)
 
 /-- If a state $q$ goes back to $q$ on every bit symbol `some b` and outputs `some b`, then from
-$q$ a block of bit symbols followed by `none` is output unchanged, followed by the output of the
-transition from $q$ on `none` and by the output from the state that transition reaches. -/
+$q$ a block of bit symbols followed by `none` and a list $r$ of symbols is output as the block
+unchanged, followed by the output of the transition from $q$ on `none` and by the output on $r$
+from the state $q'$ that transition reaches, and the final state is the one reached from $q'$ on
+$r$. -/
 theorem sout_block {Q : Type} {step : Q → Option Bool → Q × List (Option Bool)} {q : Q}
     (h : ∀ b, step q (some b) = (q, [some b])) (l : List Bool) (r : List (Option Bool)) :
     sout step q (l.map some ++ none :: r) =
@@ -157,11 +159,11 @@ theorem stepB_bound (q : QB) (s : Option Bool) :
   cases q <;> rcases s with _ | _ | _ <;> simp [stepB, potB, rl]
 
 /-- **One entry of loop B.** On a verifier state whose entry string `E` is empty, the identity.
-Otherwise, with $e$ the first entry bit: the first bit $m$ of `M` (taken as $\mathrm{false}$ if
-`M` is empty), the first bit $c$ of `Y` (taken as $\mathrm{false}$ if `Y` is empty) and the first
-bit $x$ of `X` are removed; $c$ is appended to `Y` and $x \vee m$ to `X` when those are nonempty;
-`c` is kept; and `ok`, `seen` become `flagsB m b c ok seen`, where $b$ is true when $m \wedge
-\neg e$, when $m \wedge x$, or when `M`, `Y` or `X` is empty. -/
+Otherwise the first bit $e$ of `E`, the first bit $m$ of `M` (taken as $\mathrm{false}$ if `M` is
+empty), the first bit $y$ of `Y` (taken as $\mathrm{false}$ if `Y` is empty) and the first bit $x$
+of `X` are removed; $y$ is appended to `Y` and $x \vee m$ to `X` when those are nonempty; the
+counter is unchanged; and `ok`, `seen` become `flagsB m b y ok seen`, where $b$ is true when
+$m \wedge \neg e$, when $m \wedge x$, or when `M`, `Y` or `X` is empty. -/
 def absB (st : St) : St :=
   match st.E with
   | [] => st
@@ -438,8 +440,8 @@ separator. It reads the bits of $x$ in pairs `true, b` (emitting `some b`, state
 until a bit `false`, which emits the symbols of `fix l`, with `l` the last bit emitted, and a
 separator. It then reads entry blocks: `false` emits `some false`, the bits `true, true, false`
 emit `some true`, and a separator emits a separator. The certificate bits are copied, and the
-separator after them is emitted followed by the symbols `none, none, none, some true, some false,
-none`. Every other input leads to `junk`; `junk` and `tail` emit nothing. -/
+separator after them emits the symbols `none, none, none, some true, some false, none`. Every
+other input leads to `junk`; `junk` and `tail` emit nothing. -/
 def step1 : Q1 → Option Bool → Q1 × List (Option Bool)
   | .n0 l, some true => (.n1 l, [])
   | .n0 l, some false => (.g0, (fix l).map some ++ [none])
@@ -551,8 +553,9 @@ inductive QF
 
 /-- **Transitions of the final check.** The transition function of a symbol transducer with no
 output. From `k0` and `k1` a separator moves to the next state; in `k2` bits `false` are read and a
-separator moves to `k3 none`; `k3` records the last bit read, and a separator moves to `k4` unless
-that bit is `false`; in `k4` bits `true` are read and a separator moves to `k5`; in `k5` a bit $b$
+separator moves to `k3 none`; `k3` records the last bit read, and a separator moves to `k4`, or
+to `rej` if that bit is `false`; in `k4` bits `true` are read and a separator moves to `k5`; in
+`k5` a bit $b$
 moves to `k6 b`, which reads every symbol. Every other transition moves to `rej`. -/
 def stepF : QF → Option Bool → QF × List (Option Bool)
   | .k0, none => (.k1, [])
@@ -588,11 +591,6 @@ theorem sF_out (q : QF) (l : List (Option Bool)) : sout stepF q l = [] := by
   | cons s l ih => cases q <;> cases s <;> simp [stepF, ih] <;> split <;> simp
 
 theorem sF_rej (l : List (Option Bool)) : sfin stepF .rej l = .rej := by
-  induction l with
-  | nil => rfl
-  | cons s l ih => simpa [stepF] using ih
-
-theorem sF_k6 (ok : Bool) (l : List (Option Bool)) : sfin stepF (.k6 ok) l = .k6 ok := by
   induction l with
   | nil => rfl
   | cons s l ih => simpa [stepF] using ih

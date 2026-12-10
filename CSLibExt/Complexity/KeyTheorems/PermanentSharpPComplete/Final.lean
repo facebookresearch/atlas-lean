@@ -18,7 +18,7 @@ public import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Oracle.Sli
 /-!
 # `#P`-completeness of the permanent from its four ingredients
 
-`sharpPComplete_permBody_of`: the permanent function is `#P`-complete given its membership in
+`sharpPComplete_permValue_of`: the permanent function is `#P`-complete given its membership in
 `#P`, a parsimonious reduction of every `#P` function to dense CNF formulas, a grid rule whose
 0-1 matrix has permanent congruent to `4 ^ numLits φ * satCount V φ` modulo `2 ^ k` for
 `k = 2 numLits φ + V + 1`, and a polynomial-time map writing the items of that grid matrix. The
@@ -30,6 +30,7 @@ query is written by the three emitter stages; one oracle query suffices.
 namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete
 
 open Cslib.Complexity.Classes MetaMathlibExt.ComplexityTheory Cslib.Complexity.DenseSAT Grid
+open Cslib.Complexity.CountingCookLevin (satCount)
 
 theorem emitter_spec (G : GridRule) (itemsMap : List Bool → List Bool)
     (hItφ : ∀ (φ : CNF) (V : ℕ), φ ≠ [] → (∀ c ∈ φ, c.length = V) →
@@ -41,8 +42,17 @@ theorem emitter_spec (G : GridRule) (itemsMap : List Bool → List Bool)
     parseItems_itemsBits _ _ (G.items_desc_le φ _ _ _), G.pairStage_items,
     frameMap_unary_append, G.frame_pairStage_items]
 
-/-- **`#P`-completeness of the permanent from its ingredients.** -/
-theorem sharpPComplete_permBody_of (hmem : permBody ∈ SharpP)
+/-- **`#P`-completeness of the permanent from its ingredients.** Suppose that the permanent
+function is in $\#P$; that for every $g \in \#P$ some polynomial-time map sends every bitstring
+$x$ to the dense encoding of a nonempty CNF formula $\varphi_x$ whose clauses all have one length
+$V$ and with $\mathrm{satCount}\ V\ \varphi_x = g(x)$; that $G$ is a grid rule such that, for
+every nonempty dense CNF formula $\varphi$ with all clauses of length $V$ and $k = 2X + V + 1$,
+where $X$ is the number of literal slots of $\varphi$, the permanent of the 0-1 grid matrix of $G$
+for $\varphi$, its number of clauses, $V$ and $k$ is congruent to $4^X \cdot
+\mathrm{satCount}\ V\ \varphi$ modulo $2^k$; and that a polynomial-time map sends the dense
+encoding of every such $\varphi$ to the bits of the items of that grid matrix. Then the permanent
+function is $\#P$-complete. -/
+theorem sharpPComplete_permValue_of (hmem : permValue ∈ SharpP)
     (hred : ∀ g ∈ SharpP, ∃ red : List Bool → List Bool, IsPolyTime red ∧ ∀ x,
       ∃ (φ : CNF) (V : ℕ), red x = encodeCNF φ ∧ φ ≠ [] ∧ (∀ c ∈ φ, c.length = V) ∧
         satCount V φ = g x)
@@ -56,15 +66,15 @@ theorem sharpPComplete_permBody_of (hmem : permBody ∈ SharpP)
     (itemsMap : List Bool → List Bool) (hIt : IsPolyTime itemsMap)
     (hItφ : ∀ (φ : CNF) (V : ℕ), φ ≠ [] → (∀ c ∈ φ, c.length = V) →
       itemsMap (encodeCNF φ) = itemsBits (G.items φ φ.length V (GridRule.ladderLen φ V))) :
-    SharpPComplete permBody := by
-  refine sharpPComplete_of_parts permBody hmem hred
+    SharpPComplete permValue := by
+  refine sharpPComplete_of_parts permValue hmem hred
     (frameMap ∘ (fun x => pairStage G.pairRule (parseItems G.descBound x)) ∘ itemsMap)
     ((hIt.comp (PairMachine.isPolyTime_pairStage G.pairRule)).comp isPolyTime_frameMap) ?_
     Oracle.stats Oracle.isPolyTime_stats Oracle.stats_encodeCNF Oracle.firstAns
     (fun q a => rfl) Oracle.isPolyTime_firstAns Oracle.isPolyTime_historyInput
     Oracle.slice Oracle.isPolyTime_slice Oracle.slice_mask
   intro φ V hφ hV
-  rw [emitter_spec G itemsMap hItφ φ V hφ hV, permBody_query]
+  rw [emitter_spec G itemsMap hItφ φ V hφ hV, permValue_query]
   have h := hG φ V hφ hV
   rwa [show GridRule.ladderLen φ V = 2 * numLits φ + (V + 1) by
     simp [GridRule.ladderLen]; omega] at h

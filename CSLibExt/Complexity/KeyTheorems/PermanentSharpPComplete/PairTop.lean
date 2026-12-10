@@ -24,14 +24,14 @@ open Turing Function MetaMathlibExt MetaMathlibExt.TM2Program
 
 variable {D : ℕ} (f : ℕ → ℕ → Cmp → Cmp → Cmp → Bool)
 
-/-- Stacks after the outer walk. -/
+/- Stacks after the outer walk. -/
 def owalkW (w : W) (l J₀ : List Bool) : W :=
   { w with
     I := []
     n := List.replicate (parseItems D l).length true ++ w.n
     buf := ((parseItems D l).flatMap fun x => row f x (parseItems D J₀)).reverse ++ w.buf }
 
-/-- The cost of one outer item. -/
+/- The cost of one outer item. -/
 def ocost (L J : ℕ) : ℕ := J * (40 * (L + J) + 101) + 2 * L + J + 20
 
 theorem ocost_mono {L L' J : ℕ} (h : L ≤ L') : ocost L J ≤ ocost L' J := by
@@ -99,7 +99,7 @@ theorem dup_run : ∀ (t : List Bool) (v : Bool) (w : W), w.tmp = t →
     simpa using r
 
 
-/-- The initial stacks. -/
+/- The initial stacks. -/
 def W₀ (x : List Bool) : W :=
   ⟨x, [], [], [], [], fun _ => [], fun _ => [], [], [], [], [], []⟩
 

@@ -50,7 +50,9 @@ structure Feat where
   last' : Bool
   deriving DecidableEq
 
-/-- **The comparison features of `a` and `b` below `n`.** -/
+/-- **The comparison features of `a` and `b` below `n`.** For $n, a, b \in \mathbb{N}$, the
+features whose components are, in order, the truth values of $b < a$, $b = a$, $b = a + 1$,
+$a = 0$, $a + 1 = n$, $b = 0$ and $b + 1 = n$. -/
 def feat (n a b : ℕ) : Feat :=
   ⟨decide (b < a), decide (b = a), decide (b = a + 1), decide (a = 0), decide (a + 1 = n),
     decide (b = 0), decide (b + 1 = n)⟩

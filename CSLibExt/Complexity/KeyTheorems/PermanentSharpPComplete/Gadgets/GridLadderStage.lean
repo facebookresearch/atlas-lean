@@ -22,7 +22,8 @@ open Grid Cslib.Complexity.DenseSAT
 
 variable {R : Type*} [CommRing R]
 
-/-- The ladders of the grid: two per literal cell. -/
+/-- The ladders of the grid: the pairs `((r, s), e)`, $e \in \{0, 1\}$, whose cell $(r, s)$
+holds a literal. -/
 def gridLadders (φ : CNF) (m V : ℕ) : Finset ((Fin (m + 1) × Fin (V + 1)) × Fin 2) :=
   Finset.univ.filter fun o => (cellSlot φ o.1.1 o.1.2).isSome
 
@@ -71,7 +72,11 @@ theorem gridLv_spec (φ : CNF) {m V k : ℕ} (o : (Fin (m + 1) × Fin (V + 1)) �
   rowB x j h y := gridMat_ladder_rowB φ o x j h y
   col x y j c hx hy := gridMat_ladder_col φ o x y j c hx hy
 
-/-- **The ladders of the grid eliminated.** -/
+/-- **The ladders of the grid eliminated.** Over every commutative ring, the permanent of
+`gridMat φ m V k` equals the permanent of the matrix `ladderFamilyResult` obtained from it by
+isolating the vertices of every ladder `o` of `gridLadders φ m V` (their rows and columns become
+those of the identity matrix) and adding $2^k - 1$ to the entry from the source `gridLp o` to
+the target `gridLq o` of each such ladder. -/
 theorem pm_gridMat_eq (φ : CNF) (m V k : ℕ) :
     pm (gridMat φ m V k : Matrix _ _ R) =
       pm (ladderFamilyResult (gridMat φ m V k) (gridLv φ) k gridLp gridLq (gridLadders φ m V)) :=

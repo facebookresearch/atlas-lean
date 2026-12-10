@@ -38,7 +38,8 @@ theorem ofFn_certFun {n : ℕ} (L : ℕ) (hL : n * n ≤ L) (σ : Equiv.Perm (Fi
   simp [certFun, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2]
 
 /-- **Counting accepted certificates.** If $E$ has $n^2$ bits and $n^2 \le L$, the number of
-certificates of length $L$ accepted for $n$ and $E$ is the number of permutations $\sigma$ of
+functions $w : \{0, \dots, L - 1\} \to \{\mathrm{true}, \mathrm{false}\}$ whose bit string
+$w_0 \dots w_{L-1}$ satisfies `Target n E` is the number of permutations $\sigma$ of
 $\{0, \dots, n - 1\}$ with $E$ true at position $i n + \sigma(i)$ for every $i < n$. -/
 theorem ncard_target (n : ℕ) (E : List Bool) (L : ℕ) (hE : E.length = n * n) (hL : n * n ≤ L) :
     Set.ncard {w : Fin L → Bool | Target n E (List.ofFn w)} =

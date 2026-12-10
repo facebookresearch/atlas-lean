@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Defs
+public import CSLibExt.Computability.Complexity.CountingCookLevin.SatCount
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Computability.Complexity.MapFirst
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -29,8 +30,11 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete
 
 open Cslib.Complexity.Classes MetaMathlibExt.ComplexityTheory MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.DenseSAT
+open Cslib.Complexity.CountingCookLevin (satCount)
 
-/-- **At most $2^V$ satisfying assignments.** -/
+/-- **Fewer than $2^{V+1}$ satisfying assignments.** For every $V \in \mathbb{N}$ and every
+dense CNF formula $\varphi$, the number of assignments of $V$ variables that satisfy $\varphi$ is
+less than $2^{V + 1}$. -/
 theorem satCount_lt (V : ℕ) (φ : CNF) : satCount V φ < 2 ^ (V + 1) := by
   have h : satCount V φ ≤ 2 ^ V := by
     unfold satCount
@@ -40,8 +44,8 @@ theorem satCount_lt (V : ℕ) (φ : CNF) : satCount V φ < 2 ^ (V + 1) := by
   have : 2 ^ V < 2 ^ (V + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
   omega
 
-/-- **Recovering the count from the sliced answer.** If $a \equiv 4^X s \pmod{2^{2X + W}}$ and
-$s < 2^W$, then $\lfloor a / 4^X \rfloor \bmod 2^W = s$. -/
+/-- **Recovering the count from the sliced answer.** For natural numbers $a, s, X, W$, if
+$a \equiv 4^X s \pmod{2^{2X + W}}$ and $s < 2^W$, then $\lfloor a / 4^X \rfloor \bmod 2^W = s$. -/
 theorem div_mod_eq_of_mod_eq {a s X W : ℕ} (h : a % 2 ^ (2 * X + W) = (4 ^ X * s) % 2 ^ (2 * X + W))
     (hs : s < 2 ^ W) : (a / 4 ^ X) % 2 ^ W = s := by
   have h4 : (4 : ℕ) ^ X = 2 ^ (2 * X) := by rw [pow_mul]; norm_num

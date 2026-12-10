@@ -44,7 +44,10 @@ theorem layOK (P : Par) (hA : P.A0 ≤ P.L.A) (hk : P.k0 < P.L.KK) (hg : 0 < P.L
     LayOK P (P.H n) (n + 1) (P.p.eval n) :=
   ⟨hA, hk, hg, by simp only [Par.H, capH, mOf]; omega⟩
 
-/-- **Step budget of the whole generator.** -/
+/-- **Step budget of the whole generator.** For parameters $P$ whose layout has label/state block
+size $A$, $K$ stacks and $g$ symbol codes, and $n \in \mathbb{N}$, with $T$ = `P.T n`,
+$H$ = `P.H n` and $W = A + K H g$: $\mathrm{preB}(P, n) + \mathrm{mainB}((T + 1) W, T, W, K H,
+g, A - A_0, A_0, p(n))$. -/
 noncomputable def genB (P : Par) (n : ℕ) : ℕ :=
   preB P n + mainB (P.L.numVars (P.T n) (P.H n)) (P.T n) (P.L.rowW (P.H n)) (P.L.KK * P.H n)
     P.L.g P.N P.A0 (P.p.eval n)
@@ -76,7 +79,10 @@ theorem genB_poly (P : Par) : IsPoly (genB P) := by
     | with_reducible apply IsPoly.mul
     | with_reducible apply IsPoly.pow
 
-/-- **The generator as a component machine.** -/
+/-- **The generator as a component machine.** For parameters $P$, the component of `Host` with
+the stacks and alphabets of the counter view of the counters `CK` (Boolean symbols on the output
+stack, the unit symbol on each counter stack), the labels `Lab P`, the program `prog P` and the
+list of all its stacks. -/
 noncomputable abbrev comp (P : Par) : Host.Comp where
   K := SK CK
   Γ := SΓ CK

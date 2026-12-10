@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Defs
 public import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Membership.Count
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -22,13 +23,13 @@ import Mathlib.Tactic.Linarith
 /-!
 # The permanent of a 0-1 matrix is in #P
 
-`permValue` sends a bit string decoding to a dimension `n` and `n²` entries `0` or `1` to the
-permanent of that matrix, and every other bit string to `0`; its body is that of `permFun` in the
-statement of Valiant's theorem. It is in `#P` (`permValue_mem_sharpP`): with certificates of the
-input's length, the verifier `Membership.verifier` accepts exactly the permutation matrices of the
-permutations `σ` with every entry `(i, σ i)` equal to `1`, padded with `false`
-(`Membership.verifier_iff`, `Membership.permValue_eq_ncard`). The verifier is a composition of
-finite-state scans and two bounded iterations of finite-state scans, so it runs in polynomial time
+`permValue` (from `Defs`) sends a bit string decoding to a dimension `n` and `n²` entries `0`
+or `1` to the permanent of that matrix, and every other bit string to `0`. It is in `#P`
+(`permValue_mem_sharpP`): with certificates of the input's length, the verifier
+`Membership.verifier` accepts exactly the permutation matrices of the permutations `σ` with every
+entry `(i, σ i)` equal to `1`, padded with `false` (`Membership.verifier_iff`,
+`Membership.permValue_eq_ncard`). The verifier is a composition of finite-state scans and two
+bounded iterations of finite-state scans, so it runs in polynomial time
 (`Membership.isPolyTime_verifier`).
 -/
 
@@ -37,22 +38,6 @@ finite-state scans and two bounded iterations of finite-state scans, so it runs 
 namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete
 
 open Cslib.Complexity.Classes MetaMathlibExt.ComplexityTheory
-
-/-- **Permanent of an encoded 0-1 matrix.** For a bitstring $x$ that decodes to a pair $(n, e)$ of
-a natural number $n$ and a list $e = (e_0, \dots, e_{m-1})$ of natural numbers with $m = n^2$
-and every $e_j \le 1$, the value at $x$ is the permanent
-$\sum_{\sigma} \prod_{i < n} e_{in + \sigma(i)}$ of the $n \times n$ matrix with entries $e$ in
-row-major order, the sum running over all permutations $\sigma$ of $\{0, \dots, n - 1\}$. For
-every other bitstring the value is $0$. -/
-noncomputable def permValue (x : List Bool) : ℕ :=
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := ℕ × List ℕ) x with
-  | some (n, entries) =>
-    if entries.length = n * n ∧ ∀ e ∈ entries, e ≤ 1 then
-      (Finset.univ : Finset (Equiv.Perm (Fin n))).sum (fun σ =>
-        (Finset.univ : Finset (Fin n)).prod
-          (fun i => entries.getD (i.val * n + (σ i).val) 0))
-    else 0
-  | none => 0
 
 namespace Membership
 
@@ -92,10 +77,13 @@ theorem getD_decode (bs : List (List Bool)) (hbs : ∀ b ∈ bs, b = [] ∨ b = 
     List.getElem?_eq_getElem hk]
   rcases hbs _ (List.getElem_mem hk) with h | h <;> simp [h] <;> rfl
 
-/-- **The permanent counts accepted certificates.** If a test $V$ on bit strings accepts a bit
-string $w$ as long as $x$ exactly when $x$ is a 0-1 matrix input and $w$ is accepted for its
-dimension and entry bits, then the value of `permValue` at $x$ is the number of bit strings of
-length $|x|$ that $V$ accepts. -/
+/-- **The permanent counts accepted certificates.** Let $x$ be a bit string and $V$ a Boolean
+test on bit strings such that for every bit string $w$ with $|w| = |x|$, $V(w)$ is true exactly
+when there are a dimension block `nb` and entry blocks `bs` with $x$ a 0-1 matrix input for them
+(`Valid`) and $w$ accepted (`Target`) for the binary value of `nb` and the entry bits of `bs`
+(`true` for `[true]`, `false` for `[]`). Then `permValue` $x$ is the number of functions
+$w : \{0, \dots, |x| - 1\} \to \{\mathrm{true}, \mathrm{false}\}$ with $V(w_0 \dots w_{|x|-1})$
+true. -/
 theorem permValue_eq_ncard (x : List Bool) (V : List Bool → Bool)
     (hV : ∀ w : List Bool, w.length = x.length → (V w = true ↔ ∃ nb bs, Valid x nb bs ∧
       Target (Computability.decodeNat nb) (bs.map fun b => !b.isEmpty) w)) :
@@ -169,8 +157,9 @@ theorem length_bitEncode_list (l : List Bool) : (bitEncode l).length = 3 * l.len
     simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil] at ih ⊢
     omega
 
-/-- **Unpacking a pair.** The self-delimited form of the bits of the first field of a bit string,
-followed by the self-delimited form of the bits of the rest, both read through `unframeBits`. -/
+/-- **Unpacking a pair.** For a bit string $s$, the self-delimited form of
+`unframeBits (field true false s)` followed by the self-delimited form of
+`unframeBits (field false true s)`. -/
 def unpack (s : List Bool) : List Bool :=
   delimit (unframeBits (field true false s)) ++ delimit (unframeBits (field false true s))
 
@@ -266,10 +255,11 @@ theorem isPolyTime_verifier : IsPolyTime verifier :=
   polyCombinePair (Cslib.Complexity.isPolyTime_fst.comp isPolyTime_syntaxOk) isPolyTime_core
 
 /-- **Certificates accepted by the verifier.** For bit strings $x$ and $w$ of the same length, the
-verifier accepts $(x, w)$ exactly when $x$ is a 0-1 matrix input with dimension block `nb` and
-entry blocks `bs`, and $w$ is the permutation matrix of a permutation $\sigma$ of
-$\{0, \dots, n - 1\}$, followed by bits `false`, where $n$ is the binary value of `nb` and the
-matrix has $n^2$ entries, all $(i, \sigma(i))$ equal to $1$. -/
+verifier accepts $(x, w)$ exactly when there are a dimension block `nb` and entry blocks `bs` such
+that $x$ is a 0-1 matrix input for them and, with $n$ the binary value of `nb` and $E$ the entry
+bits of `bs` (`true` for `[true]`), $E$ has $n^2$ bits and $w$ is the row-major permutation matrix
+of a permutation $\sigma$ of $\{0, \dots, n - 1\}$ with $E$ true at position $i n + \sigma(i)$ for
+every $i < n$, followed by bits `false` (`Target`). -/
 theorem verifier_iff (x w : List Bool) (hw : w.length = x.length) :
     verifier (x, w) = true ↔ ∃ nb bs, Valid x nb bs ∧
       Target (Computability.decodeNat nb) (bs.map fun b => !b.isEmpty) w := by
@@ -302,8 +292,12 @@ theorem verifier_iff (x w : List Bool) (hw : w.length = x.length) :
 
 end Membership
 
-/-- **The permanent of a 0-1 matrix is in #P.** The function `permValue`, which sends a bitstring
-encoding a square 0-1 matrix to its permanent and every other bitstring to $0$, is in $\#P$. -/
+/-- **The permanent of a 0-1 matrix is in #P.** The function `permValue` is in $\#\mathsf{P}$.
+It sends a bitstring $x$ that decodes, in the canonical bitstring encoding of
+$\mathbb{N} \times \mathrm{List}\,\mathbb{N}$, to a pair $(n, e)$ with $|e| = n^2$ and every
+entry of $e$ at most $1$ to the permanent
+$\sum_{\sigma \in S_n} \prod_{i < n} e_{i n + \sigma(i)}$ of the $n \times n$ matrix with
+row-major entries $e$, and every other bitstring to $0$. -/
 theorem permValue_mem_sharpP : permValue ∈ SharpP :=
   ⟨Polynomial.X, Membership.verifier, Membership.isPolyTime_verifier, fun x => by
     rw [Polynomial.eval_X]

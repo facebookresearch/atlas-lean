@@ -9,7 +9,7 @@ module
 
 public import CSLibExt.Computability.Complexity.CountingCookLevin.Extra
 public import CSLibExt.Computability.Complexity.CookLevin.Assembly
-public import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Defs
+public import CSLibExt.Computability.Complexity.CountingCookLevin.SatCount
 
 /-!
 # Counting Cook–Levin: parsimony of the tableau formula with uniqueness clauses
@@ -33,7 +33,6 @@ namespace Cslib.Complexity.CountingCookLevin
 
 open MetaMathlibExt Turing Cslib.Complexity.DenseSAT Cslib.Complexity.CookLevin
   Cslib.Complexity.CookLevin.Situation Cslib.Complexity.CookLevin.Assembly
-  MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete
 
 /-! ## Clause semantics -/
 
@@ -221,7 +220,6 @@ namespace Cslib.Complexity.CookLevin.Situation.Enc
 
 open MetaMathlibExt Turing Cslib.Complexity.DenseSAT Cslib.Complexity.CookLevin
   Cslib.Complexity.CookLevin.Situation Cslib.Complexity.CookLevin.Assembly
-  MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete
 open Cslib.Complexity.CountingCookLevin
 
 variable {M : FinTM2} (E : Enc M)
@@ -347,7 +345,6 @@ namespace Cslib.Complexity.CountingCookLevin
 
 open MetaMathlibExt Turing Cslib.Complexity.DenseSAT Cslib.Complexity.CookLevin
   Cslib.Complexity.CookLevin.Situation Cslib.Complexity.CookLevin.Assembly
-  MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete
 
 /-! ## The counting formula -/
 

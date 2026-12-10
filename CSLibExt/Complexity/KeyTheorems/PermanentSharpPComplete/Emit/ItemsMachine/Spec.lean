@@ -38,18 +38,21 @@ open Cslib.Complexity.DenseSAT
 
 /-! ### Reading a raw bit list -/
 
-/-- **Bit pairs of a bit list**, in order; a dangling last bit is paired with `false`. -/
+/-- **Bit pairs of a bit list.** The consecutive pairs of bits of the list, in order; a
+dangling last bit `a` gives the pair `(a, false)`. -/
 def pairsOf : List Bool → List (Bool × Bool)
   | [] => []
   | [a] => [(a, false)]
   | a :: b :: r => (a, b) :: pairsOf r
 
-/-- **Slot code of a bit pair:** `0` for `0·`, `1` for `10`, `2` for `11`. -/
+/-- **Slot code of a bit pair:** `0` when its first bit is `false`, `1` for `(true, false)`
+and `2` for `(true, true)`. -/
 def pairCode (p : Bool × Bool) : ℕ := if p.1 then (if p.2 then 2 else 1) else 0
 
-/-- **Statistics of a list of bit pairs:** the number of pairs `00`, the number of other pairs
-before the first `00` (all of them while the flag `f` is set and no `00` has been met), and the
-number of pairs whose first bit is `true`. -/
+/-- **Statistics of a list of bit pairs.** The triple of the number of pairs `(false, false)`;
+when the flag `f` is `true`, the number of other pairs before the first `(false, false)` (all
+other pairs if there is none), and $0$ when `f` is `false`; and the number of pairs whose first
+bit is `true`. -/
 def pstats : Bool → List (Bool × Bool) → ℕ × ℕ × ℕ
   | _, [] => (0, 0, 0)
   | f, p :: ps =>
@@ -59,7 +62,9 @@ def pstats : Bool → List (Bool × Bool) → ℕ × ℕ × ℕ
       ((pstats f ps).1, (pstats f ps).2.1 + (if f then 1 else 0),
         (pstats f ps).2.2 + (if p.1 then 1 else 0))
 
-/-- **Slot code of cell `(r, s)` read from a raw bit list** with `V` slots per clause. -/
+/-- **Slot code of cell `(r, s)` read from a raw bit list** `x` with `V` slots per clause: $0$
+when $r = 0$ or $s = 0$, and otherwise the slot code `pairCode` of the pair at index
+$(r - 1)(V + 1) + (s - 1)$ of `pairsOf x`, a missing pair counting as `(false, false)`. -/
 def rawCode (x : List Bool) (V r s : ℕ) : ℕ :=
   if r = 0 ∨ s = 0 then 0
   else pairCode ((pairsOf x).getD ((r - 1) * (V + 1) + (s - 1)) (false, false))
@@ -71,13 +76,17 @@ namespace GridRule
 variable (g : GridRule)
 
 /-- **The items of one cell** with slot code `p`, row flags `fr` and column flags `fs`, at row
-`r` and column `s`: the `B₀` fixed vertices, then the `B₁` ladders of `k` vertices. -/
+`r` and column `s`: first the item `(descCode p fr fs a (bflags k 0), r, s, 0)` for each
+$a < B_0$, then, for each $\ell < B_1$ and within it each $j < k$, the item
+`(descCode p fr fs (B₀ + ℓ) (bflags k j), r, s, j)`. -/
 def cellItems (k p fr fs r s : ℕ) : List (ℕ × ℕ × ℕ × ℕ) :=
   (List.range g.B₀).map (fun a => (g.descCode p fr fs a (bflags k 0), r, s, 0)) ++
     (List.range g.B₁).flatMap fun ℓ =>
       (List.range k).map fun j => (g.descCode p fr fs (g.B₀ + ℓ) (bflags k j), r, s, j)
 
-/-- **The items of the grid, cell by cell**, for slot codes `code r s`. -/
+/-- **The items of the grid, cell by cell.** The concatenation, over the rows $r \le m$ and
+within each row the columns $s \le V$, of the cell items
+`cellItems k (code r s) (bflags (m + 1) r) (bflags (V + 1) s) r s`. -/
 def gridItems (m V k : ℕ) (code : ℕ → ℕ → ℕ) : List (ℕ × ℕ × ℕ × ℕ) :=
   (List.range (m + 1)).flatMap fun r => (List.range (V + 1)).flatMap fun s =>
     g.cellItems k (code r s) (bflags (m + 1) r) (bflags (V + 1) s) r s
@@ -91,19 +100,21 @@ theorem gridItems_congr {m V k : ℕ} {c c' : ℕ → ℕ → ℕ}
 
 end GridRule
 
-/-- **Items from statistics** `(m, V, X)` and slot codes read from `x`, with
-`k = 2 X + V + 1`. -/
+/-- **Items from statistics.** For a triple `(m, V, X)`, the bit encoding `itemsBits` of the
+grid items `gridItems m V k (rawCode x V)` with $k = 2X + V + 1$. -/
 def itemsOfStats (g : GridRule) (x : List Bool) (t : ℕ × ℕ × ℕ) : List Bool :=
   itemsBits (g.gridItems t.1 t.2.1 (2 * t.2.2 + t.2.1 + 1) (rawCode x t.2.1))
 
-/-- **The items map.** The items of the grid read off a raw bit list: `m`, `V` and the number
-`X` of literal pairs from `pstats`, `k = 2 X + V + 1`, and the slot codes `rawCode`. -/
+/-- **The items map.** For a bit list $x$ with `pstats true (pairsOf x) = (m, V, X)`, the bit
+encoding `itemsBits` of the grid items `gridItems m V k (rawCode x V)` with
+$k = 2X + V + 1$. -/
 def itemsMap (g : GridRule) (x : List Bool) : List Bool :=
   itemsOfStats g x (pstats true (pairsOf x))
 
 /-! ### Correctness on dense encodings -/
 
-/-- **Bit pair of a slot.** -/
+/-- **Bit pair of a slot:** `(false, true)` for the empty slot `none` and `(true, !b)` for the
+literal slot `some b`. -/
 def slotPair : Option Bool → Bool × Bool
   | none => (false, true)
   | some b => (true, !b)
@@ -170,7 +181,10 @@ theorem pstats_encodeCNF (c : Clause) (φ : CNF) :
   simp
   omega
 
-/-- **Indexing a concatenation of blocks of equal length.** -/
+/-- **Indexing a concatenation of blocks of equal length.** Let `f : α → List β`, `n : ℕ`,
+`d : β` and `a₀ : α`, and let `L` be a list such that `f a` has length $n$ for every `a ∈ L`.
+Then for all $i < |L|$ and $j < n$, entry $i n + j$ of `L.flatMap f` is entry $j$ of
+`f (L.getD i a₀)`, both read with default `d`. -/
 theorem getD_flatMap_of_length {α β : Type} (f : α → List β) (n : ℕ) (d : β) (a₀ : α) :
     ∀ (L : List α), (∀ a ∈ L, (f a).length = n) → ∀ i j, i < L.length → j < n →
       (L.flatMap f).getD (i * n + j) d = (f (L.getD i a₀)).getD j d := by
@@ -209,7 +223,8 @@ theorem rawCode_encodeCNF {φ : CNF} {V : ℕ} (hV : ∀ c ∈ φ, c.length = V)
 
 /-! ### The grid items cell by cell -/
 
-/-- **Ranges of products.** `range (a b)` lists `i b + j` for `i < a`, `j < b`. -/
+/-- **Ranges of products.** For natural numbers $a$ and $b$, `List.range (a * b)` is the list
+of the numbers $i b + j$ for $i < a$ and, within each $i$, $j < b$, in increasing order. -/
 theorem range_mul_eq (a b : ℕ) :
     List.range (a * b) = (List.range a).flatMap fun i => (List.range b).map fun j => i * b + j := by
   induction a with
@@ -280,10 +295,11 @@ theorem items_eq (φ : CNF) (m V k : ℕ) :
 
 end GridRule
 
-/-- **The items map on dense encodings.** For a nonempty dense CNF formula `φ` whose clauses all
-have `V` slots, the items map applied to the dense encoding of `φ` is the bit encoding of the
-items of the grid matrix of `φ` with `m = |φ|` and ladder length `k = 2 X + V + 1`, where `X` is
-the number of literal slots. -/
+/-- **The items map on dense encodings.** Let $g$ be a grid rule and $\varphi$ a nonempty dense
+CNF formula all of whose clauses have $V$ slots. Then `itemsMap g` sends the dense encoding of
+$\varphi$ to the bit encoding `itemsBits` of the items `g.items φ m V k` of the grid matrix of
+$\varphi$ with $m = |\varphi|$ and ladder length $k = 2X + V + 1$ (`GridRule.ladderLen φ V`),
+where $X$ is the number of literal slots of $\varphi$. -/
 theorem itemsMap_encodeCNF (g : GridRule) (φ : CNF) (V : ℕ) (hφ : φ ≠ [])
     (hV : ∀ c ∈ φ, c.length = V) :
     itemsMap g (encodeCNF φ) = itemsBits (g.items φ φ.length V (GridRule.ladderLen φ V)) := by
