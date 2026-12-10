@@ -35,7 +35,7 @@ phylosymmetric algebra is `𝒬_𝒯 = span_ℝ {Q_α}` (`phylosymmetricAlgebra`
 
 Following Hendriksen and Shore (2020):
 
-* `rateGraph_isCompleteMultipartite`: with a different rate at each non-leaf vertex, the α-mrca
+* `rateGraph_adj_iff_mem_children`: with a different rate at each non-leaf vertex, the α-mrca
   graph of the rate of a vertex `u` is the complete multipartite graph on the leaves below `u`,
   with one part per child of `u`, plus isolated vertices;
 * `modelRateMatrix_eq_sum`: the rate matrix of the model is `Q = ∑_α α Q_α`;
@@ -87,10 +87,10 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 
 /-! ### The tree as a hierarchy -/
 
-/-- **Tree-induced rates: most recent common ancestor.** Let `H` be the hierarchy of a rooted tree
-whose leaves are the states `X`: the set of its clusters, the sets of leaves below its vertices. The
-most recent common ancestor `mrca(x, y)` of two states `x` and `y`, represented by its cluster, is
-the intersection of all the clusters of `H` that contain both `x` and `y`.
+/-- **Tree-induced rates: most recent common ancestor.** Let $H$ be the hierarchy of a rooted tree
+whose leaves are the states $X$: the set of its clusters, the sets of leaves below its vertices. The
+most recent common ancestor $\mathrm{mrca}(x, y)$ of two states $x$ and $y$, represented by its
+cluster, is the intersection of all the clusters of $H$ that contain both $x$ and $y$.
 
 Source: introduced here, for the most recent common ancestor in M. Hendriksen and J. A. Shore,
 "Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics", Bulletin of
@@ -255,10 +255,11 @@ def vertexGraph (H : Finset (Finset X)) (C : Finset X) : SimpleGraph X where
 instance (H : Finset (Finset X)) (C : Finset X) : DecidableRel (vertexGraph H C).Adj :=
   fun x y => inferInstanceAs (Decidable (x ≠ y ∧ mrca H x y = C))
 
-/-- **Tree-induced rates: the α-mrca graph.** Let `H` be the hierarchy of a rooted tree whose leaves
-are the states `X`, with a rate `ω(u)` at each vertex `u`, given as a function of the cluster of
-`u`. For a real number `α`, the α-mrca graph `G_α` is the graph on `X` with an edge `{x, y}` exactly
-when `x ≠ y` and the rate at the most recent common ancestor of `x` and `y` is `α`.
+/-- **Tree-induced rates: the α-mrca graph.** Let $H$ be the hierarchy of a rooted tree whose leaves
+are the states $X$, with a rate $\omega(u)$ at each vertex $u$, given as a function of the cluster
+of $u$. For a real number $\alpha$, the α-mrca graph $G_\alpha$ is the graph on $X$ with an edge
+$\{x, y\}$ exactly when $x \ne y$ and the rate at the most recent common ancestor of $x$ and $y$ is
+$\alpha$.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
 tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
@@ -273,16 +274,17 @@ noncomputable instance (H : Finset (Finset X)) (ω : Finset X → ℝ) (α : ℝ
     DecidableRel (rateGraph H ω α).Adj :=
   fun x y => inferInstanceAs (Decidable (x ≠ y ∧ ω (mrca H x y) = α))
 
-/-- **Tree-induced rates: the rate matrix of a rate.** Let `H` be the hierarchy of a rooted tree
-whose leaves are the states `X`, with rates `ω` at its vertices. For a real number `α`, the matrix
-`Q_α = -L(G_α) = A(G_α) - D(G_α)` is minus the Laplacian of the α-mrca graph `G_α`, where `A` is the
-adjacency matrix and `D` the diagonal matrix of the degrees.
+/-- **Tree-induced rates: the rate matrix of a rate.** Let $H$ be the hierarchy of a rooted tree
+whose leaves are the states $X$, with rates $\omega$ at its vertices. For a real number $\alpha$,
+the matrix $Q_\alpha = -L(G_\alpha) = A(G_\alpha) - D(G_\alpha)$ is minus the Laplacian of the
+α-mrca graph $G_\alpha$, where $A$ is the adjacency matrix and $D$ the diagonal matrix of the
+degrees.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
 tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
 https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
-read), Section 2 (the rate matrix `Q_α`) and Section 3, Definition 6 and Theorem 2
-(`Q_α = -L(G_α)`). -/
+read), Section 2 (the rate matrix $Q_\alpha$) and Section 3, Definition 6 and Theorem 2
+($Q_\alpha = -L(G_\alpha)$). -/
 noncomputable def rateMatrix (H : Finset (Finset X)) (ω : Finset X → ℝ) (α : ℝ) : Matrix X X ℝ :=
   -(rateGraph H ω α).lapMatrix ℝ
 
@@ -290,10 +292,11 @@ noncomputable def rateMatrix (H : Finset (Finset X)) (ω : Finset X → ℝ) (α
 noncomputable def rates (H : Finset (Finset X)) (ω : Finset X → ℝ) : Finset ℝ :=
   (internalNodes H).image ω
 
-/-- **Tree-induced rates: the rate matrix of the model.** Let `H` be the hierarchy of a rooted tree
-whose leaves are the states `X`, with rates `ω` at its vertices. The rate matrix `Q` of the model
-has entry `Q_{xy} = ω(mrca(x, y))`, the rate at the most recent common ancestor of `x` and `y`, for
-states `x ≠ y`, and each diagonal entry is minus the sum of the other entries of its row.
+/-- **Tree-induced rates: the rate matrix of the model.** Let $H$ be the hierarchy of a rooted tree
+whose leaves are the states $X$, with rates $\omega$ at its vertices. The rate matrix $Q$ of the
+model has entry $Q_{xy} = \omega(\mathrm{mrca}(x, y))$, the rate at the most recent common ancestor
+of $x$ and $y$, for states $x \ne y$, and each diagonal entry is minus the sum of the other entries
+of its row.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
 tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
@@ -304,10 +307,10 @@ Example 1). -/
 noncomputable def modelRateMatrix (H : Finset (Finset X)) (ω : Finset X → ℝ) : Matrix X X ℝ :=
   fun x y => if x = y then -∑ z ∈ univ.erase x, ω (mrca H x z) else ω (mrca H x y)
 
-/-- **Phylosymmetric algebra of a tree with rates.** Let `H` be the hierarchy of a rooted tree whose
-leaves are the states `X`, with rates `ω` at its vertices. Its phylosymmetric algebra
-`𝒬_𝒯 = span_ℝ {Q_α}` is the real span of the rate matrices `Q_α` of the rates `α` of its non-leaf
-vertices.
+/-- **Phylosymmetric algebra of a tree with rates.** Let $H$ be the hierarchy of a rooted tree whose
+leaves are the states $X$, with rates $\omega$ at its vertices. Its phylosymmetric algebra
+$\mathcal Q_{\mathcal T} = \operatorname{span}_{\mathbb R}\{Q_\alpha\}$ is the real span of the rate
+matrices $Q_\alpha$ of the rates $\alpha$ of its non-leaf vertices.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
 tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
@@ -537,18 +540,18 @@ private theorem rateGraph_eq_vertexGraph (hH : IsHierarchy univ H)
   simp only [rateGraph, vertexGraph]
   exact ⟨fun h => ⟨h.1, hω (mrca_mem_internal hH h.1) hC h.2⟩, fun h => ⟨h.1, h.2 ▸ rfl⟩⟩
 
-/-- **Tree-induced rates: the α-mrca graph is complete multipartite.** Let `H` be the hierarchy of a
-rooted tree whose leaves are the states `X`, with a different rate at each non-leaf vertex, and let
-`u` be a non-leaf vertex with cluster `C` and rate `α`. Then every state of `C` lies in exactly one
-child of `u`, and the α-mrca graph `G_α` has an edge `{x, y}` exactly when `x` and `y` lie in
-different children of `u`: `G_α` is the complete multipartite graph on the leaves below `u`, with
-one part per child of `u`, plus isolated vertices.
+/-- **Tree-induced rates: the $\alpha$-mrca graph is complete multipartite below its vertex.** Let
+$H$ be the hierarchy of a rooted tree whose leaves are the states $X$, with a different rate at each
+non-leaf vertex, and let $u$ be a non-leaf vertex with cluster $C$ and rate $\alpha$. Then every
+state of $C$ lies in exactly one child of $u$, and the α-mrca graph $G_\alpha$ has an edge
+$\{x, y\}$ exactly when $x$ and $y$ lie in different children of $u$: $G_\alpha$ is the complete
+multipartite graph on the leaves below $u$, with one part per child of $u$, plus isolated vertices.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
 tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
 https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
 read), Section 3, proof of Theorem 1 and the remark after Definition 5. -/
-theorem rateGraph_isCompleteMultipartite (hH : IsHierarchy univ H)
+theorem rateGraph_adj_iff_mem_children (hH : IsHierarchy univ H)
     (hω : Set.InjOn ω ↑(internalNodes H)) {C : Finset X} (hC : C ∈ internalNodes H) :
     (∀ x ∈ C, ∃! E, E ∈ children H C ∧ x ∈ E) ∧
       ∀ x y, (rateGraph H ω (ω C)).Adj x y ↔
@@ -571,12 +574,12 @@ theorem rateGraph_isCompleteMultipartite (hH : IsHierarchy univ H)
     exact hne ((eq_of_mem_children hH hE hE₁ hxE hxE₁).symm.trans
       (eq_of_mem_children hH hE hE₂ hyE hyE₂))
 
-/-- **Phylosymmetric algebra: products of the rate matrices of nested vertices.** Let `H` be the
-hierarchy of a rooted tree whose leaves are the states `X`, with a different rate at each non-leaf
-vertex, and let `u` and `v` be non-leaf vertices with clusters `C` and `D` and rates `α` and `β`. If
-`v` is a descendant of the child of `u` with cluster `E`, so that the subtree `T^α_β` at that child
-has `|E|` leaves and the subtree `T^α` at `u` has `|C|` leaves, then
-`Q_α Q_β = (|T^α_β| - |T^α|) Q_β = Q_β Q_α`.
+/-- **Phylosymmetric algebra: products of the rate matrices of nested vertices.** Let $H$ be the
+hierarchy of a rooted tree whose leaves are the states $X$, with a different rate at each non-leaf
+vertex, and let $u$ and $v$ be non-leaf vertices with clusters $C$ and $D$ and rates $\alpha$ and
+$\beta$. If $v$ is a descendant of the child of $u$ with cluster $E$, so that the subtree
+$T^\alpha_\beta$ at that child has $|E|$ leaves and the subtree $T^\alpha$ at $u$ has $|C|$ leaves,
+then $Q_\alpha Q_\beta = (|T^\alpha_\beta| - |T^\alpha|) Q_\beta = Q_\beta Q_\alpha$.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
 tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
@@ -603,10 +606,10 @@ theorem disjoint_of_not_subset (hH : IsHierarchy univ H) {C D : Finset X} (hC : 
   · exact absurd h hDC
   · exact h
 
-/-- **Phylosymmetric algebra: products of rate matrices of incomparable vertices vanish.** Let `H`
-be the hierarchy of a rooted tree whose leaves are the states `X`, with a different rate at each
-non-leaf vertex, and let `u` and `v` be non-leaf vertices with rates `α` and `β`. If neither of `u`
-and `v` is a descendant of the other, then `Q_α Q_β = 0`.
+/-- **Phylosymmetric algebra: products of rate matrices of incomparable vertices vanish.** Let $H$
+be the hierarchy of a rooted tree whose leaves are the states $X$, with a different rate at each
+non-leaf vertex, and let $u$ and $v$ be non-leaf vertices with rates $\alpha$ and $\beta$. If
+neither of $u$ and $v$ is a descendant of the other, then $Q_\alpha Q_\beta = 0$.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
 tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
@@ -638,13 +641,13 @@ private theorem vmat_apply_self_of_notMem (hH : IsHierarchy univ H) {C : Finset 
       simp [cmat_apply, this]]
   simp [hx]
 
-/-- **Phylosymmetric algebra: entries of the square of a rate matrix.** Let `H` be the hierarchy of
-a rooted tree whose leaves are the states `X`, with a different rate at each non-leaf vertex, let
-`u` be a non-leaf vertex with rate `α`, let `|T^α|` be the number of leaves of the subtree `T^α` at
-`u`, and let `d_i` be the degree of the state `i` in the α-mrca graph `G_α`. Then
-`(Q_α²)_{ii} = d_i (d_i + 1)` for every state `i`; `(Q_α²)_{ij} = -|T^α|` when `i` and `j` lie in
-different parts of `G_α`, that is in different children of `u`; and `(Q_α²)_{ij} = d_i` when `i ≠ j`
-lie in the same part, the same child of `u`.
+/-- **Phylosymmetric algebra: entries of the square of a rate matrix.** Let $H$ be the hierarchy of
+a rooted tree whose leaves are the states $X$, with a different rate at each non-leaf vertex, let
+$u$ be a non-leaf vertex with rate $\alpha$, let $|T^\alpha|$ be the number of leaves of the subtree
+$T^\alpha$ at $u$, and let $d_i$ be the degree of the state $i$ in the α-mrca graph $G_\alpha$. Then
+$(Q_\alpha^2)_{ii} = d_i (d_i + 1)$ for every state $i$; $(Q_\alpha^2)_{ij} = -|T^\alpha|$ when $i$
+and $j$ lie in different parts of $G_\alpha$, that is in different children of $u$; and
+$(Q_\alpha^2)_{ij} = d_i$ when $i \ne j$ lie in the same part, the same child of $u$.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
 tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
@@ -781,10 +784,10 @@ private theorem phylosymmetricAlgebra_eq (hH : IsHierarchy univ H)
     (hω : Set.InjOn ω ↑(internalNodes H)) : phylosymmetricAlgebra H ω = vspan H := by
   rw [phylosymmetricAlgebra, vspan, rateMatrix_image_eq hH hω]
 
-/-- **Phylosymmetric algebra: a commutative matrix algebra.** Let `H` be the hierarchy of a rooted
-tree whose leaves are the states `X`, with a different rate at each non-leaf vertex. Then its
-phylosymmetric algebra `𝒬_𝒯` is closed under matrix multiplication, and any two of its elements
-commute.
+/-- **Phylosymmetric algebra: a commutative matrix algebra.** Let $H$ be the hierarchy of a rooted
+tree whose leaves are the states $X$, with a different rate at each non-leaf vertex. Then its
+phylosymmetric algebra $\mathcal Q_{\mathcal T}$ is closed under matrix multiplication, and any two
+of its elements commute.
 
 Source's version: stated there for binary trees; the results it rests on, Theorems 5–7 there, are
 stated for every tree, and so is this one.
@@ -820,14 +823,14 @@ theorem modelRateMatrix_mulVec_one : modelRateMatrix H ω *ᵥ 1 = 0 := by
   rw [Finset.sum_congr rfl this]
   simp [modelRateMatrix]
 
-/-- **Tree-induced rates: the rate matrix of the model is `Q = ∑_α α Q_α`.** Let `H` be the
-hierarchy of a rooted tree whose leaves are the states `X`, with rates `ω` at its vertices. Then the
-rate matrix `Q` of the model is `Q = ∑_α α Q_α`, the sum over the rates `α` of the non-leaf
-vertices.
+/-- **Tree-induced rates: the rate matrix of the model is $Q = \sum_\alpha \alpha Q_\alpha$.** Let
+$H$ be the hierarchy of a rooted tree whose leaves are the states $X$, with rates $\omega$ at its
+vertices. Then the rate matrix $Q$ of the model is $Q = \sum_\alpha \alpha Q_\alpha$, the sum over
+the rates $\alpha$ of the non-leaf vertices.
 
-Source: derived here, for the model and the rate matrices `Q_α` of M. Hendriksen and J. A. Shore,
-"Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics", Bulletin of
-Mathematical Biology 82 (2020), 151, https://doi.org/10.1007/s11538-020-00832-w; numbering of
+Source: derived here, for the model and the rate matrices $Q_\alpha$ of M. Hendriksen and J. A.
+Shore, "Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics", Bulletin
+of Mathematical Biology 82 (2020), 151, https://doi.org/10.1007/s11538-020-00832-w; numbering of
 arXiv:2009.11599v1 (2020) (the version read), Section 1 and Section 2. -/
 theorem modelRateMatrix_eq_sum (hH : IsHierarchy univ H) :
     modelRateMatrix H ω = ∑ α ∈ rates H ω, α • rateMatrix H ω α := by
@@ -860,16 +863,18 @@ private theorem hasSum_exp_sub_one (A : Matrix X X ℝ) :
     inv_one, one_smul] at h1
   exact h1
 
-/-- **Phylosymmetric algebra: the transition matrices lie in `I + 𝒬_𝒯`.** Let `H` be the hierarchy
-of a rooted tree whose leaves are the states `X`, with a different rate at each non-leaf vertex, and
-let `Q` be the rate matrix of the model. Then for every real number `t`, the transition matrix
-`e^{tQ}` lies in `I + 𝒬_𝒯`: `e^{tQ} - I` belongs to the phylosymmetric algebra `𝒬_𝒯`.
+/-- **Phylosymmetric algebra: the transition matrices lie in $I + \mathcal Q_{\mathcal T}$.** Let
+$H$ be the hierarchy of a rooted tree whose leaves are the states $X$, with a different rate at each
+non-leaf vertex, and let $Q$ be the rate matrix of the model. Then for every real number $t$, the
+transition matrix $e^{tQ}$ lies in $I + \mathcal Q_{\mathcal T}$: $e^{tQ} - I$ belongs to the
+phylosymmetric algebra $\mathcal Q_{\mathcal T}$.
 
 Source: derived here, for the statement in M. Hendriksen and J. A. Shore, "Phylosymmetric algebras:
 mathematical properties of a new tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020),
 151, https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
 read), Section 1, attributed there to J. A. Shore (2015), that the transition matrices of a rate
-matrix set that forms a matrix algebra `𝒬` are of the form `I + Q` with `Q ∈ 𝒬`. -/
+matrix set that forms a matrix algebra $\mathcal Q$ are of the form $I + Q$ with $Q \in \mathcal Q$.
+-/
 theorem exp_smul_modelRateMatrix_sub_one_mem (hH : IsHierarchy univ H)
     (hω : Set.InjOn ω ↑(internalNodes H)) (t : ℝ) :
     NormedSpace.exp (t • modelRateMatrix H ω) - 1 ∈ phylosymmetricAlgebra H ω := by
@@ -894,10 +899,10 @@ end Algebra
 
 section GraphSets
 
-/-- **Tree-induced graph set of a rooted tree.** Let `H` be the hierarchy of a rooted tree whose
-leaves are the states `X`. Its tree-induced graph set is the set of the mrca graphs of its non-leaf
-vertices, where the mrca graph of a non-leaf vertex `u` is the graph on `X` with an edge `{x, y}`
-exactly when `x ≠ y` and `u` is the most recent common ancestor of `x` and `y`.
+/-- **Tree-induced graph set of a rooted tree.** Let $H$ be the hierarchy of a rooted tree whose
+leaves are the states $X$. Its tree-induced graph set is the set of the mrca graphs of its non-leaf
+vertices, where the mrca graph of a non-leaf vertex $u$ is the graph on $X$ with an edge $\{x, y\}$
+exactly when $x \ne y$ and $u$ is the most recent common ancestor of $x$ and $y$.
 
 Source: introduced here, for the tree-induced graph sets of M. Hendriksen and J. A. Shore,
 "Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics", Bulletin of
@@ -944,8 +949,8 @@ private theorem mem_iff_treeInducedGraphSet (hH : IsHierarchy univ H) (C : Finse
       exact hCD ▸ (mem_internal.1 hD).1
 
 /-- **Tree-induced graph sets: hierarchies are in bijection with them.** The map sending a hierarchy
-`H` on the states `X` to its tree-induced graph set is injective, so it is a bijection from the
-hierarchies on `X` onto the tree-induced graph sets of hierarchies on `X`: a tree-induced graph set
+$H$ on the states $X$ to its tree-induced graph set is injective, so it is a bijection from the
+hierarchies on $X$ onto the tree-induced graph sets of hierarchies on $X$: a tree-induced graph set
 determines its hierarchy.
 
 Source's version: there the bijection is onto the tree-induced graph sets defined by intrinsic
@@ -1490,14 +1495,14 @@ private theorem phylosymmetricAlgebra_update_eq (hH : IsHierarchy univ H) {ω : 
     · simp only [Finset.mem_erase] at hC
       exact ⟨ω C, ⟨C, hC.2.2, hω'C _ hC.1⟩, hsingle C hC.2.2 hC.2.1 hC.1⟩
 
-/-- **Phylosymmetric algebra: equal rates at two vertices.** Let `H` be the hierarchy of a rooted
-tree whose leaves are the states `X`, with a different rate at each non-leaf vertex, and let `u ≠ v`
-be non-leaf vertices. Giving `v` the rate of `u`, so that `u` and `v` share one rate and the other
-rates stay distinct, keeps the phylosymmetric algebra closed under matrix multiplication if and only
-if `u` is the parent of `v`, or `v` is the parent of `u`, or `u` and `v` are siblings (children of
-one vertex) with the same number of leaves below them.
+/-- **Phylosymmetric algebra: equal rates at two vertices.** Let $H$ be the hierarchy of a rooted
+tree whose leaves are the states $X$, with a different rate at each non-leaf vertex, and let
+$u \ne v$ be non-leaf vertices. Giving $v$ the rate of $u$, so that $u$ and $v$ share one rate and
+the other rates stay distinct, keeps the phylosymmetric algebra closed under matrix multiplication
+if and only if $u$ is the parent of $v$, or $v$ is the parent of $u$, or $u$ and $v$ are siblings
+(children of one vertex) with the same number of leaves below them.
 
-Source's version: stated there for interior vertices; here `u` and `v` may be any two non-leaf
+Source's version: stated there for interior vertices; here $u$ and $v$ may be any two non-leaf
 vertices, the root included.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
