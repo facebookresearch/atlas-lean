@@ -34,7 +34,7 @@ request's base branch.
      leave alone what the tools own
      ([What the tools own](../../../docs/graph/rules.md#what-the-tools-own)), and
      keep unrelated sync changes and build output out of the pull request.
-4. **Check** with `autoform check blueprint --lean-root .` from the
+4. **Check** with `autoform check graph --lean-root .` from the
    [documented checkout](../../../docs/infra/website.md#local-environment-and-tests),
    reading its warnings as well as its failures, and run the card checks or
    Lean tests that your change touches. Say in the pull request what it
