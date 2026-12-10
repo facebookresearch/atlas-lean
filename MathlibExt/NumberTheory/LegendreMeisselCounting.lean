@@ -75,7 +75,8 @@ private lemma partition (x y : ℕ) (hx : 0 < x) (hy : y ≤ x) :
     card_sdiff_of_subset (Nat.primesLE_mono hy),Nat.primesLE_card_eq_primeCounting,
     Nat.primesLE_card_eq_primeCounting]; omega
 
-/-- **Legendre’s exact prime-counting identity.** For $x\ge1$ let $s=\lfloor\sqrt{x}\rfloor$
+/-- **Legendre’s exact prime-counting identity.** For a positive integer $x$, let
+$s=\lfloor\sqrt{x}\rfloor$
 and $P$ be the product of the primes up to $s$. Then $\pi(x)-\pi(s)+1$ equals the sum of
 $\mu(d)\lfloor x/d\rfloor$ over positive divisors $d$ of $P$.
 
@@ -105,8 +106,10 @@ public theorem legendre_prime_count_floor_sum {x : ℕ} (hx : 0 < x) :
     ext j; simp only [mem_filter,mem_Icc,mem_range]; omega
   rw [eqn,Nat.card_multiples']
 
-/-- **One step of the exact partial sieve.** For a prime $p$ and a natural $x$, sieving by
-primes below $p$ leaves the survivors at cutoff $p$ together with as many additional numbers
+/-- **One step of the exact partial sieve.** For a prime $p$
+and a natural $x$, sieving the positive integers
+up to $x$ by primes below $p$ leaves the survivors at cutoff $p$
+together with as many additional numbers
 as survive at cutoff $p-1$ up to $\lfloor x/p\rfloor$.
 
 Source: J. C. Lagarias, V. S. Miller and A. M. Odlyzko,
@@ -212,8 +215,8 @@ private lemma semiprime_count {x y : ℕ} (hx : x < (y + 1) ^ 3) :
     · exact Nat.le_sqrt.mpr ((Nat.mul_le_mul_left p hpq).trans (hprod.le.trans hnx))
     · exact (Nat.le_div_iff_mul_le hp.pos).mpr (by simpa [mul_comm] using hprod.le.trans hnx)
 
-/-- **Meissel’s semiprime correction.** For positive $x$ and $y\le x$ satisfying
-$x<(y+1)^3$, the partial-sieve count is one plus $\pi(x)-\pi(y)$ plus the sum, over
+/-- **Meissel’s semiprime correction.** Let $x,y$ be natural numbers with $0<x$, $y\le x$ and
+$x<(y+1)^3$. The partial-sieve count is one plus $\pi(x)-\pi(y)$ plus the sum, over
 primes $y<p\le\lfloor\sqrt x\rfloor$, of $\pi(\lfloor x/p\rfloor)-\pi(p-1)$.
 Thus each surviving semiprime is counted once, including a square of a prime.
 
