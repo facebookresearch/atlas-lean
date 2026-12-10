@@ -9,11 +9,11 @@ Let $P\subseteq\mathbb{R}^2$ be a magic configuration with $n\ge 2$ points. Supp
 
 ## Proof depends on
 
-- [Kelly–Moser lower bound for ordinary lines](kelly-moser-ordinary-lines-bound.md), applied to $P\setminus\{p\}$ and $P$.
+- [Kelly–Moser lower bound for ordinary lines](kelly-moser-affine-ordinary-line-bound.md), applied to $P\setminus\{p\}$ and $P$.
 
 ## Expansion
 
-Formalize the cited §1 argument, which applies the [Kelly–Moser lower bound for ordinary lines](kelly-moser-ordinary-lines-bound.md) to $P\setminus\{p\}$ and to $P$. Source to read: Ackerman–Buchin–Knauer–Pinchasi–Rote, §1, the claim following the invocation of Sylvester–Gallai.
+Formalize the cited §1 argument, which applies the [Kelly–Moser lower bound for ordinary lines](kelly-moser-affine-ordinary-line-bound.md) to $P\setminus\{p\}$ and to $P$. Source to read: Ackerman–Buchin–Knauer–Pinchasi–Rote, §1, the claim following the invocation of Sylvester–Gallai.
 
 ## Sources
 
