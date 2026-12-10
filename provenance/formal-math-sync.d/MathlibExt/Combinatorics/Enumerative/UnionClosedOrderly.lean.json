@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/UnionClosedOrderly.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0148af7995b755b93c6b75ef717cec7fc86bf1e210771351e3726c50ff51cfec", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proof refactor — reuse orderly_setLT_key_lt in setLT_iff_setKey_lt (quality pass); no statement or docstring changes.", "upstream_sha256": "e214d98bd3c573bc4948bef7f3d2010c2404608753db3b58732215c43f487387"}
+  ]
+}
