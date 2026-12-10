@@ -5,10 +5,19 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 ## Depends on
 
 - [Ideal of a ring](../ideal.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+
+## Proof depends on
+
+- [Ideal of a ring](../ideal.md)
+
+## Expansion
+
+The construction uses unital ring homomorphisms (Altman and Kleiman, (1.1)).
 
 ## Remarks
 
-- Mathlib defines both for homomorphisms of semirings: the extension as the ideal spanned by the image, [Ideal.map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L43 "Ideal.map"), and the contraction as the preimage, [Ideal.comap](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L47 "Ideal.comap").
+- For semirings, the extension used here is the ideal spanned by the image. This construction accepts any function between the underlying types, [Ideal.map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L43 "Ideal.map"), whereas the preimage construction requires a unital semiring homomorphism, [Ideal.comap](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L47 "Ideal.comap").
 
 ## Sources
 

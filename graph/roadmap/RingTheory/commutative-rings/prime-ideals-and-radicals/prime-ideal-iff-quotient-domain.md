@@ -1,16 +1,6 @@
 # An ideal is prime if and only if its quotient ring is an integral domain
 
-Let $R$ be a commutative ring with identity and $\mathfrak p$ an ideal of $R$. Then $\mathfrak p$ is a [prime ideal](prime-ideal.md) if and only if the quotient ring $R/\mathfrak p$ is an integral domain: $R/\mathfrak p$ is not the zero ring and, for all $x, y \in R/\mathfrak p$, $xy = 0$ implies $x = 0$ or $y = 0$.
-
-## Depends on
-
-- [Prime ideal of a commutative ring](prime-ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
-
-## Proof depends on
-
-- [The preimage of a prime ideal under a ring homomorphism is prime](preimage-of-prime-ideal.md)
+Let $R$ be a commutative ring with identity and $\mathfrak p$ an ideal of $R$. Then $\mathfrak p$ is a prime ideal if and only if the quotient ring $R/\mathfrak p$ is an integral domain: $R/\mathfrak p$ is not the zero ring and, for all $x, y \in R/\mathfrak p$, $xy = 0$ implies $x = 0$ or $y = 0$.
 
 ## Remarks
 

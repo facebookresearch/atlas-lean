@@ -1,16 +1,6 @@
 # Every maximal ideal of a commutative ring is prime
 
-Let $R$ be a commutative ring with identity. Every [maximal ideal](maximal-ideal.md) of $R$ is a [prime ideal](prime-ideal.md) of $R$.
-
-## Depends on
-
-- [Maximal ideal of a commutative ring](maximal-ideal.md)
-- [Prime ideal of a commutative ring](prime-ideal.md)
-
-## Proof depends on
-
-- [An ideal is prime if and only if its quotient ring is an integral domain](prime-ideal-iff-quotient-domain.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../maximal-ideal-field.md)
+Let $R$ be a commutative ring with identity. Every maximal ideal of $R$ is a prime ideal of $R$.
 
 ## Remarks
 

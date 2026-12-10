@@ -1,10 +1,6 @@
 # Jacobson radical of a commutative ring
 
-Let $R$ be a commutative ring with identity. The *Jacobson radical* $\operatorname{rad}(R)$ of $R$ is the intersection of all [maximal ideals](maximal-ideal.md) of $R$.
-
-## Depends on
-
-- [Maximal ideal of a commutative ring](maximal-ideal.md)
+Let $R$ be a commutative ring with identity. The *Jacobson radical* $\operatorname{rad}(R)$ of $R$ is the intersection of all maximal ideals of $R$.
 
 ## Remarks
 
@@ -15,4 +11,4 @@ Let $R$ be a commutative ring with identity. The *Jacobson radical* $\operatorna
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, https://web.mit.edu/18.705/www/13Ed.pdf, Definition (3.1), p. 11.
 - J. S. Milne, *A Primer of Commutative Algebra*, version 4.03, 2020, https://www.jmilne.org/math/xnotes/CA.pdf, Section 2, Definition 2.6, p. 6.
-- The Stacks Project Authors, *The Stacks Project*, Section 10.3, Basic notions, Tag 00AR, https://stacks.math.columbia.edu/tag/00AR, the item on the Jacobson radical.
+- The Stacks Project Authors, *The Stacks Project*, revision 58aa52616ac4dd2abbe09658e4f090f126371076, Section 10.3, Basic notions, Tag 00AR, https://stacks.math.columbia.edu/tag/00AR, the item on the Jacobson radical.
