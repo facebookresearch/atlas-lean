@@ -23,10 +23,11 @@ Thus $u$, with initial values $u(0,x)=f(x)$, solves $\partial_t u=\tfrac12\Delta
 
 - [Short-time heat convolution for data of Gaussian growth](short-time-heat-convolution-for-gaussian-growth-data.md)
 - [The heat kernel has total mass one](../integral-heat-kernel.md)
+- [The heat kernel is positive](../heat-kernel-pos.md)
 
 ## Expansion
 
-Attach uniform continuity on compact sets and the Gaussian tail estimate in Driver’s Lemma 45.5 (§45.1, pp. 952–953), the two localization inputs to Proposition 45.6.
+Attach uniform continuity of continuous functions on compact sets, used in the proof of Driver’s Proposition 45.6 (p. 953), and the Gaussian tail bound of Lemma 45.5 (pp. 952–953).
 
 ## Sources
 

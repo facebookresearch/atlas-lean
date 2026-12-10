@@ -14,7 +14,7 @@ Prescribing $f$ determines at most one solution among those with at most Gaussia
 - [Classical time derivative](../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [The class $C^{2,1}(\overline{\Omega}\times(0,\infty))$](../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/is-c21.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Expansion
 

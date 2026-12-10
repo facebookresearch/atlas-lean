@@ -10,7 +10,7 @@ where $|x|$ is the Euclidean norm. For a field $u(t,x)$ the bound is uniform on 
 
 ## Depends on
 
-- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
+- [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 - [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 
 ## Sources

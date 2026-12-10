@@ -15,11 +15,14 @@ defines a smooth function on $\mathbb R^2$. It satisfies $\partial_t u=\partial_
 - [Partial derivative](../../../function-spaces/sobolev-embedding-theorem/partial-deriv.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Convergence of a series in order](../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
-- [Cauchy's estimate for the coefficients of the Cauchy power series](../../../complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative $1/z$](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Cauchy estimates along a complex line](../../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-apply-diag-le.md)
 - [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 - [Interchange of limits and derivatives at interior points](../../../real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md)
 
