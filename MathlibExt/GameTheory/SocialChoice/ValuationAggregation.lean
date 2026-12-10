@@ -8,13 +8,33 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Fin.Basic
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Valuation aggregation in Post's many-valued logic
+
+Pauly and van Hees's model of judgement aggregation. Propositions are formulas over a type of
+atoms built with negation and conjunction; a valuation gives every atom one of the truth values
+`0, …, t - 1` and extends to formulas, negation adding `1` modulo `t` and conjunction taking the
+minimum (Post's many-valued logic). An aggregation function maps every profile of the
+individuals' valuations to a collective valuation, and the conditions on it (independence of
+irrelevant alternatives, responsiveness, anonymity, systematicity, weak responsiveness and
+dictatorship) and the agenda condition of atomic closure are the propositions recorded by
+`valuationAggregationPredicates`.
+
+## Main definitions
+
+* `Formula`, `literal`, `atoms`, `Valuation`, `Profile`, `evaluate`, `Agenda`, `atomicAgenda`:
+  the language, valuations and agendas.
+* `valuationAggregationPredicates`: the seven conditions, each given by its defining
+  equivalence.
+
+## References
+
+* M. Pauly and M. van Hees, *Logical Constraints on Judgement Aggregation*, Journal of
+  Philosophical Logic 35(6) (2006), 569–585, Sections 3 and 4.
 -/
 
 @[expose] public section
@@ -89,7 +109,7 @@ structure AggregationPredicates where
  Source: M. Pauly and M. van Hees, *Logical Constraints on Judgement Aggregation*,
  Journal of Philosophical Logic 35(6) (2006), 569–585,
  https://doi.org/10.1007/s10992-005-9011-x, Sections 3–4. -/
-def_wanted valuationAggregationPredicates {Atom : Type u} (n t : ℕ)
+def valuationAggregationPredicates {Atom : Type u} (n t : ℕ)
     (_hn : 1 ≤ n) (ht : 2 ≤ t) (Y : Agenda Atom)
     (A : Profile Atom n t → Valuation Atom t) :
     { P : AggregationPredicates //
@@ -120,6 +140,35 @@ def_wanted valuationAggregationPredicates {Atom : Type u} (n t : ℕ)
           evaluate ht (A v) φ ≠ evaluate ht (A w) φ) ∧
       (P.dictatorship ↔
         ∃ i : Fin n, ∀ v : Profile Atom n t, ∀ φ ∈ Y.val,
-          evaluate ht (A v) φ = evaluate ht (v i) φ) }
+          evaluate ht (A v) φ = evaluate ht (v i) φ) } :=
+  ⟨{ atomicallyClosed :=
+        (∀ φ ∈ Y.val, ∀ p ∈ atoms φ, p ∈ atomicAgenda Y) ∧
+        (∀ p ∈ atomicAgenda Y, ∀ k : ℕ, k < t → literal p k ∈ Y.val) ∧
+        (∀ (p q : Atom) (k m : ℕ), literal p k ∈ Y.val → literal q m ∈ Y.val →
+          Formula.conj (literal p k) (literal q m) ∈ Y.val),
+      independent :=
+        ∀ φ ∈ Y.val, ∀ v w : Profile Atom n t,
+          (∀ i, evaluate ht (v i) φ = evaluate ht (w i) φ) →
+          evaluate ht (A v) φ = evaluate ht (A w) φ,
+      responsive :=
+        ∃ (p q : Atom) (k m : ℕ), p ≠ q ∧
+          literal p k ∈ Y.val ∧ literal q m ∈ Y.val ∧
+          (∃ v : Profile Atom n t, (evaluate ht (A v) (literal p k)).val = 0) ∧
+          (∃ v : Profile Atom n t, (evaluate ht (A v) (literal p k)).val ≠ 0) ∧
+          (∃ v : Profile Atom n t, (evaluate ht (A v) (literal q m)).val = 0) ∧
+          (∃ v : Profile Atom n t, (evaluate ht (A v) (literal q m)).val ≠ 0),
+      anonymous :=
+        ∀ (σ : Equiv.Perm (Fin n)) (v : Profile Atom n t), ∀ φ ∈ Y.val,
+          evaluate ht (A v) φ = evaluate ht (A (fun i => v (σ i))) φ,
+      systematic :=
+        ∃ D : (Fin n → Fin t) → Fin t, ∀ v : Profile Atom n t, ∀ φ ∈ Y.val,
+          evaluate ht (A v) φ = D (fun i => evaluate ht (v i) φ),
+      weaklyResponsive :=
+        ∃ (v w : Profile Atom n t) (φ : Formula Atom), φ ∈ Y.val ∧
+          evaluate ht (A v) φ ≠ evaluate ht (A w) φ,
+      dictatorship :=
+        ∃ i : Fin n, ∀ v : Profile Atom n t, ∀ φ ∈ Y.val,
+          evaluate ht (A v) φ = evaluate ht (v i) φ },
+    Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl⟩
 
 end MathlibExt.GameTheory.PostLogic
