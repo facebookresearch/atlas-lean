@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/RCyclePermCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8977199cace93bd3e38b403eb32fe8bfa1c85bcbe9c124a669c4d47f64c3149a", "rationale": "Prove and move card_rCyclePerm (Rakotoson–Rakotondrajao, Corollary 25) from WantedExt/Combinatorics/Enumerative/AssociatedStirlingEulerianWanted.lean, preserving its statement and docstring. The moved docstring retains the legacy module’s pending editorial backport."}
-  ]
-}

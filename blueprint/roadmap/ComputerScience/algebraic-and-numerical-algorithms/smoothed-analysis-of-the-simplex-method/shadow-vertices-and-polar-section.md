@@ -13,7 +13,7 @@ A vertex of $\pi_W(P)$ is the image of a vertex $x$ of $P$ that maximizes some o
 ## Proof depends on
 
 - [Polar of a set](../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/AlgebraicGeometry/SmoothProperCurveGenus.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "29a83d39b54a3d48659e62ebdf7b1d9440c47d306a69abb5a8c3ca4f4f7c0faa", "rationale": "Give the smooth proper curve genus from JacobianChallengeWanted its coherent cohomology definition under the original hypotheses, deriving constant global sections from geometric integrality. Also: Restate the adapted-portions notice in the copyright-header form of CONTRIBUTING.md."}
-  ]
-}

@@ -8,7 +8,7 @@ Santos, who lets "$H(n,d)$ denote the maximum possible diameter of the graph of 
 
 ## Depends on
 
-- [Simplex algorithm and the polytope model](../../../convex-geometry/linear-programming/simplex-algorithm.md)
+- [Simplex algorithm and the polytope model](../../../convex-geometry/linear-and-integer-optimization/linear-programming/simplex-algorithm.md)
 - Bridge the finite rational half-space and finite convex-hull models; incidence of faces and distance in the graph with permitted moves.
 
 ## Proof depends on

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/AignerMotzkinInequality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ec8ffad9f0a97df5c5361a4695aabbd05b21c85ba294841e3e3b7070fba3a040", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "704336c6f652ee4812f7e1cb60828c9b91af221f404b25bf36c47f67f89759d8"}
-  ]
-}
