@@ -32,4 +32,4 @@ None: the value formula is checked above, and the rest are definitions.
 
 ## Sources
 
-- D. Bergemann, A. Bonatti and A. Smolin, "The design and price of information", *American Economic Review* 108(1) (2018), 1–49, <https://doi.org/10.1257/aer.20161079>: Section III, the binary environment, the indifferent type (13), binary experiments (14) and their value (15), the two-type setting of Section III.B with (16) and congruence, and the continuum of Section III.C with the parametrization by $q$ and (21). The normalization $u_{12} = u_{21} = 0$ is the one the source adopts without loss of generality.
+- D. Bergemann, A. Bonatti and A. Smolin, "The design and price of information", *American Economic Review* 108(1) (2018), 1–48, <https://doi.org/10.1257/aer.20161079>: Section III, the binary environment, the indifferent type (13), binary experiments (14) and their value (15), the two-type setting of Section III.B with (16) and congruence, and the continuum of Section III.C with the parametrization by $q$ and (21). The normalization $u_{12} = u_{21} = 0$ is the one the source adopts without loss of generality.

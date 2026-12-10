@@ -10,7 +10,7 @@ The first inequality holds because every chosen set is tight and each element li
 
 ## Depends on
 
-- [Linear program](../../../Geometry/convex-geometry/linear-programming/linear-program.md)
+- [Linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md)
 
 ## Proof depends on
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/PrimitiveDerangementMappingPointKourovka8Problem75Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a69963a18f006477fc7d558fa609fc201c0922035cb2e0fcc7d60d705471c41b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "85ca5215a744af05c10a8983673f654089c23f87eb6c1837f5a88575180ee94e"}
-  ]
-}

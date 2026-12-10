@@ -7,7 +7,8 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 - [Kato–Temple inequality](kato-temple-inequality.md)
 - [Rayleigh quotient error and the spectral gap](rayleigh-quotient-error-and-the-spectral-gap.md)
 - [Residual bound on the angle to an eigenspace](eigenvector-angle-residual-bound.md)
-- [An isolated union of Gerschgorin discs holds as many eigenvalues as discs](gerschgorin-discs-isolated-union-counts-eigenvalues.md)
+- [Eigenvalue multisets depend continuously on the matrix](eigenvalue-multisets-depend-continuously-on-the-matrix.md)
+- [An isolated union of Gerschgorin discs holds as many eigenvalues as discs](eigenvalue-count-in-isolated-gerschgorin-discs.md)
 - [Davis–Kahan sin θ theorem with a population eigengap](davis-kahan-sin-theta-theorem.md)
 
 ## The power method

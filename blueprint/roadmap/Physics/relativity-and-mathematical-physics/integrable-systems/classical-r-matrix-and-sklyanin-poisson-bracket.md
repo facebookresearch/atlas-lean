@@ -32,8 +32,8 @@ When $n$ functionally independent spectral invariants exist on a $2n$-dimensiona
 ## Depends on
 
 - [Lax pairs and isospectral evolution](lax-pair-and-isospectral-flow.md)
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md)
-- [Liouville–Arnold theorem](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/liouville-arnold.md)
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md)
+- [Liouville–Arnold theorem](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/liouville-arnold.md)
 
 ## Proof depends on
 

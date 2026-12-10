@@ -1207,7 +1207,7 @@ class Progress(Vault):
         self.assertEqual((card["supporting"]["total"], card["supporting"]["fully_proved"]), (1, 1))
 
     def test_a_planned_statement_with_a_kind_reads_as_its_state(self) -> None:
-        # A planned page that counts as a statement not yet in Lean has the kind lean-facts gave it (docs/BLUEPRINT.md,
+        # A planned page that counts as a statement not yet in Lean has the kind lean-facts gave it (docs/graph/rules.md,
         # Writing pages): a task once ready, it reads as Autoform's state, not as page only.
         g = "Algebra/groups"
         self.leaf(f"{g}/a/helper.md", 11)
@@ -1982,7 +1982,7 @@ class EmptiedFolders(FolderRemoval):
     """A plain folder's page whose folder is emptied, holding no page at any depth, may go with the change that empties
     it or after it, when nothing else holds its address, a row of the ledger leaves an address below it, and the site
     hook keeps a route for its old address: the check then says where that route leads, as the hook's own replay of
-    the ledger gives it (docs/cards.md#move-ledger). Otherwise its folder page stays."""
+    the ledger gives it (docs/graph/cards.md#move-ledger). Otherwise its folder page stays."""
 
     def moved_out_of_q(self) -> list[dict]:
         """The folder p/q/r and its page moved to s by an earlier change, leaving p/q with its folder page alone (the
@@ -2518,7 +2518,7 @@ class InMathlib(Vault):
 
 
 class Counterparts(Vault):
-    """A planned statement page may record its counterparts (docs/cards.md#counterparts): data only, which the check
+    """A planned statement page may record its counterparts (docs/graph/cards.md#counterparts): data only, which the check
     verifies in form and place and nothing else reads."""
 
     RECORDS = [{"mathlib": "MeasureTheory.dominated", "relation": "weaker",
@@ -2663,7 +2663,7 @@ class Counterparts(Vault):
         self.row("a/README.md")["extensions"]["org.atlas-wiki"]["card"]["counterpart"] = self.RECORDS[:1]
         errors = self.run_check()[0]
         self.assertIn(f"{self.g}/a: a card records no counterpart; a counterpart belongs on a planned statement page's "
-                      "annotation (docs/cards.md#counterparts)", errors)
+                      "annotation (docs/graph/cards.md#counterparts)", errors)
         self.assertFalse(any("unknown card key `counterpart`" in error for error in errors), errors)
 
     def test_names_are_compared_as_lean_reads_them(self) -> None:
@@ -2827,7 +2827,7 @@ class SiteData(Vault):
 class LedgerCheck(Vault):
     """`scripts/cards.py moves` checks the move ledger alone, with check_moves and no base, and on success writes the
     receipt website/hooks/card_pages.py keeps the moved addresses with: the commit, digests of the very ledger and
-    annotation bytes it checked, and the cards it can list (docs/cards.md#move-ledger). A history of every kind: a
+    annotation bytes it checked, and the cards it can list (docs/graph/cards.md#move-ledger). A history of every kind: a
     folder renamed with its page, and a page moved out of card 7, which is retired in favour of card 1."""
 
     def setUp(self) -> None:
@@ -3132,7 +3132,7 @@ class LedgerCheck(Vault):
 
 class StatementRetirement(Vault):
     """A statement page an expansion replaces is retired by a row of its own, `{"statement": <its id>, "page": <its
-    last address>, "replaced_by": <the id of a live statement page or folder page>}` (docs/cards.md#move-ledger),
+    last address>, "replaced_by": <the id of a live statement page or folder page>}` (docs/graph/cards.md#move-ledger),
     which the ledger check follows to the live article that replaces it. The history: the node g/node, af_...014,
     expanded into g/node-a (af_...015) and g/node-b (af_...016), beside card 1 at g/c."""
 
@@ -3322,9 +3322,61 @@ class StatementRetirement(Vault):
         self.assertTrue(any(f"{g}/node was {af(20)} and now holds {af(24)}" in error
                             for error in cards.check(base_annotations=base)[0]))
 
+    def test_a_replacement_moves_out_of_the_retired_address_only_after_the_retirement(self) -> None:
+        # Statement 20 was retired in place at g/node, replaced by 24; later 24 moves out of g/node to g/moved.
+        # Moving out as 24 after the retirement is accepted (and both old and new resolve to g/moved); moving before
+        # the retirement or moving another article out of g/node is refused.
+        g = self.g
+        self.leaf(f"{g}/moved.md", 24, facts=None)
+        self.write()
+        retire = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(24)}
+        move = {"page": f"{g}/node", "to": f"{g}/moved", "article_id": af(24)}
+        status, errors, made = self.check(retire, move)
+        self.assertEqual((status, errors), (0, ""))
+        self.assertEqual(made["replacements"], {af(24): {"kind": "page", "node": f"{g}/moved"}})
+        # Reversing order is refused by order_problems.
+        status, errors, _ = self.check(move, retire)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{cards.MOVES}:1: it builds on line 2, below it; a file's rows come in the order they happened",
+                      errors)
+        # Moving a different article out of g/node stays refused.
+        self.assertRefused(retire, {"page": f"{g}/node", "to": f"{g}/moved", "article_id": af(22)},
+                           error=f"{g}/node is the last address of the retired statement {af(20)} and moved")
+        # A statement that moved into g/node before being retired there also lets its replacement move out later.
+        prior_move = {"page": f"{g}/earlier", "to": f"{g}/node", "article_id": af(20)}
+        status, errors, made = self.check(prior_move, retire, move)
+        self.assertEqual((status, errors), (0, ""))
+        self.assertEqual(made["replacements"], {af(24): {"kind": "page", "node": f"{g}/moved"}})
+
+    def test_a_final_replacement_moves_out_only_after_the_retirement_that_freed_the_address(self) -> None:
+        # 20 is retired at g/node for 21, 21 at g/node-a for 24; 24 lives at g/node, then moves to g/moved.
+        g = self.g
+        self.remove(f"{g}/node-a.md")
+        self.leaf(f"{g}/moved.md", 24, facts=None)
+        first = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(21)}
+        second = {"statement": af(21), "page": f"{g}/node-a", "replaced_by": af(24)}
+        move = {"page": f"{g}/node", "to": f"{g}/moved", "article_id": af(24)}
+        self.assertEqual(self.check(first, second, move)[:2], (0, ""))
+        status, errors, _ = self.check(move, first, second)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{cards.MOVES}:1: it builds on line 2, below it", errors)
+
+    def test_replacements_that_go_round_leave_no_final_replacement_to_move_out(self) -> None:
+        # 20 is retired at g/node for 21 and 21 at g/node-a for 20: the replacements go round, so the node has no
+        # final replacement, and a page move out of g/node is refused besides the round, whatever article moves.
+        g = self.g
+        self.remove(f"{g}/node-a.md")
+        first = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(21)}
+        back = {"statement": af(21), "page": f"{g}/node-a", "replaced_by": af(20)}
+        move = {"page": f"{g}/node", "to": f"{g}/node-b", "article_id": af(22)}
+        status, errors, made = self.check(first, back, move)
+        self.assertEqual((status, made), (1, None), errors)
+        self.assertIn(f"the replacements of {af(20)} go round", errors)
+        self.assertIn(f"{g}/node is the last address of the retired statement {af(20)} and moved", errors)
+
 
 class Fragments(Vault):
-    """The move ledger as its frozen file and one fragment per change (docs/cards.md#move-ledger): read as one logical
+    """The move ledger as its frozen file and one fragment per change (docs/graph/cards.md#move-ledger): read as one logical
     ledger, the frozen file's rows then each fragment's, by name; held to the base commit's ledger file for file; its
     new fragments found by path, never by count, and checked for independence where nothing orders them. In a real Git
     repository, where a pull request's merge commit has its base as first parent, as GitHub makes it. The base: card 1
@@ -3752,6 +3804,38 @@ class Fragments(Vault):
         self.assertEqual(status, 1)
         self.assertIn(reason, errors)
         self.assertIn(reason, self.strict(base))
+
+    def test_a_final_replacement_moves_out_of_an_address_retired_in_the_base(self) -> None:
+        # A published change retired p (20) in place for a new statement at g/p (25); this change moves 25 out of g/p
+        # to g/moved, in a new fragment. The required step (moves --base) and the card check both pass it; a move of
+        # another article out of g/p stays refused.
+        g = self.g
+        self.branch("first", self.base)
+        self.remove(f"{g}/p.md")
+        self.leaf(f"{g}/p.md", 25, facts=None)
+        self.fragment("20260101T000000Z-retire-p.jsonl",
+                      {"statement": af(20), "page": f"{g}/p", "replaced_by": af(25)})
+        self.commit("retire p in place")
+        published = self.merge("main", "first")
+        at_published = copy.deepcopy(self.rows)
+        self.branch("pr", published, at_published)
+        self.relocate(f"{g}/p.md", f"{g}/moved.md")
+        self.fragment("20260102T000000Z-move-out.jsonl", {"page": f"{g}/p", "to": f"{g}/moved", "article_id": af(25)})
+        self.commit("move the replacement out")
+        self.merge("main", "pr")
+        base = self.git("rev-parse", "HEAD^1").strip()
+        self.assertEqual(base, published)
+        self.assertEqual(self.moves("--base", base), (0, ""))
+        self.assertEqual(self.strict(base), [])
+        self.git("checkout", "-q", "-B", "other", published)
+        self.rows = copy.deepcopy(at_published)
+        self.relocate(f"{g}/q.md", f"{g}/elsewhere.md")
+        self.fragment("20260102T000000Z-move-out.jsonl",
+                      {"page": f"{g}/p", "to": f"{g}/elsewhere", "article_id": af(21)})
+        self.commit("move another article out")
+        status, errors = self.moves("--base", published)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{g}/p is the last address of the retired statement {af(20)} and moved", errors)
 
     def test_an_article_moves_into_an_address_once(self) -> None:
         # The base's frozen file moves p (20) from older to p. A later fragment moves it into p again, from second-old,
@@ -4736,7 +4820,7 @@ class RequiredCheckClosure(unittest.TestCase):
 class NewMoves(Vault):
     """`scripts/card_moves.py new-moves` starts a fragment named with the current UTC time; with --take-appended it
     moves the rows a branch appended to the frozen file into it, and with --restamp it renames a fragment the base does
-    not have to the current time (docs/cards.md#move-ledger). None of them writes over a file."""
+    not have to the current time (docs/graph/cards.md#move-ledger). None of them writes over a file."""
 
     git = LedgerCheck.git
     NOW = datetime(2026, 11, 24, 12, 30, 5, tzinfo=timezone.utc)

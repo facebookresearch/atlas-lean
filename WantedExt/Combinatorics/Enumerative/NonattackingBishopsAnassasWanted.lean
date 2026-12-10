@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.Enumerative.AnassasBelowDiagonal
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasSumAnassasBelowEq
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasBishopsWhiteEqQuasi
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasSumAnassasBelowEqPoly
+public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasChooseMulChooseEqSumSantosBeta
 
 /-!
 # Counting nonattacking placements of bishops and anassas
@@ -52,18 +53,6 @@ open Finset
 /-! Theorem 1.2 (`jis-2025-25.8.6-thm-2`) is not stated: see the audit table. -/
 
 /-! ## The bishop -/
-
-/-- **Santos's expansion of a product of binomial coefficients.** For natural numbers $p$, $q$
-and complex numbers $x$, $z$,
-$$\binom{2x + z - q}{p} \binom{x}{q} = \sum_{i=0}^{p+q} \beta_i(p, q, z) \binom{2x + z}{i},$$
-where $\beta_i(p, q, z)$ are Santos's coefficients and, for complex $w$ and natural $n$,
-$\binom{w}{n} = w(w-1)\cdots(w-n+1)/n!$.
-
-Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Lemma 9 (`jis-2025-25.8.6-lem-9`). -/
-public theorem_wanted choose_mul_choose_eq_sum_santosBeta (p q : ℕ) (x z : ℂ) :
-    Ring.choose (2 * x + z - q) p * Ring.choose x q =
-      ∑ i ∈ range (p + q + 1), santosBeta i p q z * Ring.choose (2 * x + z) i
 
 /-- **Quasi-polynomial formula for bishops on the black squares.** Let $R_K(m, k)$ be the
 number of nonattacking placements of $k$ bishops on the black squares $(i, j)$, with $i + j$

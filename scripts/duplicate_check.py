@@ -8,10 +8,10 @@ What is new comes from the diff between `--base` (default: the merge base of `--
 statement (without comments) or applicable `variable` binders it changes, its new `theorem_wanted` statements, and the
 planned pages it adds or whose statement it changes. A statement is compared and shown with its string and character
 literals as written. A page is matched by its article id (a moved page keeps its id), and is planned when its row in
-blueprint/links/ credits no existing declaration (docs/BLUEPRINT.md: a page's own declaration is its Lean link to this
-project with role `states`, or its only such link when none has a role, or the one declaration that the module and name
-an earlier sync wrote give; a row is about a page only when its subject names that one page whole). A declaration a
-page holds back has no page, and the hold is shown with it. What
+blueprint/links/ credits no existing declaration (docs/graph/maintaining.md: a page's own declaration is its Lean link
+to this project with role `states`, or its only such link when none has a role, or the one declaration that the module
+and name an earlier sync wrote give; a row is about a page only when its subject names that one page whole). A
+declaration a page holds back has no page, and the hold is shown with it. What
 is available comes from the tip of `--main` (default origin/main), the branch the pull request targets, without what
 the branch deletes. Both revisions are printed. A branch with more than `--max-targets` targets (default 200) is
 refused before the library is read, and again once pages' owners are resolved, and a changed file over 1 MiB at either
@@ -28,7 +28,7 @@ branch's other new items, what the branch deletes, theorems the new proof (witho
 prerequisites and, for a restated theorem, the theorems whose proofs use it are left out; a target that changes an
 existing theorem or page is left out of its own query only. The row reader mirrors sync_wiki's, so that listing
 needs only Python and Git, and `MirrorTest` holds it to the original where Autoform is installed: run it, as
-docs/BLUEPRINT.md (Local environment and tests) says, after a change to `row_state`, `local`, `is_project`,
+docs/infra/website.md (Local environment and tests) says, after a change to `row_state`, `local`, `is_project`,
 `subject_page`, `legacy_name`, `field_names`, or to `sync_wiki.page_owner`, `sync_wiki.read_subject`,
 `sync_wiki.legacy_lean_name` or Autoform's index. A page's statement and prerequisites are read with a small reader of
 its own.
@@ -132,7 +132,8 @@ HOLD_DECLARATION = (HOLD + ". If the declaration is the hold's repair and states
                     "on the `Graph:` line, so that the batch leaves it to an editor rather than giving the declaration "
                     "a second page")
 STALE_LINK = ("The page's row names a Lean declaration but credits none: relink the row to a declaration that states "
-              "the page, or remove the link it names, before recording a counterpart (docs/cards.md, Counterparts)")
+              "the page, or remove the link it names, before recording a counterpart (docs/graph/cards.md, "
+              "Counterparts)")
 PAGE_TWICE = ("The declaration already has a page, so two pages state one result (One page per result): keep its own "
               "page true in this pull request, and retire one of the two in a graph pull request with a move-ledger "
               "row (`replaced_by`), or open a page-problem issue for it")

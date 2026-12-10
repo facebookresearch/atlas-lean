@@ -12,8 +12,8 @@ Shift $M$ by a constant so all entries are positive; then the row player's probl
 
 ## Proof depends on
 
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
-- [Exists nonneg mul Vec eq iff](../../../Geometry/convex-geometry/linear-programming/exists-nonneg-mul-vec-eq-iff.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
+- [Exists nonneg mul Vec eq iff](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/exists-nonneg-mul-vec-eq-iff.md)
 
 ## Sources
 

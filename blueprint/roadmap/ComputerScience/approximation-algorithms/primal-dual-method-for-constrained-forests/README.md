@@ -23,7 +23,7 @@ paper extend it (for example §4, where the algorithm also returns a vertex set)
 
 - [Weighted vertex cover by the pricing method](../weighted-vertex-cover-by-the-pricing-method/README.md):
   the primal–dual (pricing) method on its simplest example.
-- [Linear programming](../../../Geometry/convex-geometry/linear-programming/README.md): the relaxation
+- [Linear programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md): the relaxation
   and its dual.
 - [Steiner tree](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/steiner-tree/README.md):
   NP-completeness of a special case.

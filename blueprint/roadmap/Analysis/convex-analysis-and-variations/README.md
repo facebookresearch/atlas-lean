@@ -50,9 +50,11 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Carathéodory's convexity theorem](caratheodory-convexity-theorem.md)
 - [Subdifferential calculus](subdifferential-calculus/README.md)
 
+- [Performance estimation and verifiable modeling](performance-estimation-and-verifiable-modeling/README.md)
+
 ## Related topics
 
-- [Linear programming](../../Geometry/convex-geometry/linear-programming/README.md)
+- [Linear programming](../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md)
 - [Least squares, ridge and lasso regression](../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/README.md)
 - [Newton's method](../numerical-analysis/newton-s-method/README.md)
 - [Conjugate gradient method](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md)
