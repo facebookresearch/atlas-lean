@@ -17,8 +17,12 @@ unreduced suspension of $S^m$, identified with $S^{m+1}$. We show that suspensio
 the degree endomorphism, that the reflection of $S^n$ negating one coordinate of
 $\mathbb{R}^{n+1}$ has degree $-1$, and that the antipodal map of $S^n$ has degree
 $(-1)^{n+1}$, for reduced singular homology with coefficients in any abelian group.
-These are Proposition 2.33 and properties (e) and (f) of degree in Section 2.2 of Hatcher,
-*Algebraic Topology*.
+
+## References
+
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.2, properties
+  (e) and (f), p. 134 and Proposition 2.33, p. 137. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -76,8 +80,8 @@ namespace TopCat
 self-map $Sf$ of $S^{m+1}$ obtained from the induced map of the unreduced suspension of $S^m$
 through the standard homeomorphism of that suspension with $S^{m+1}$.
 
-Allen Hatcher, *Algebraic Topology*, Section 2.2, the suspension $Sf$ of Proposition 2.33,
-p. 137. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, the suspension in Proposition 2.33, p. 137. -/
 noncomputable def sphereSuspensionHom (m : ℕ) (f : TopCat.sphere.{u} m ⟶ TopCat.sphere.{u} m) :
     TopCat.sphere.{u} (m + 1) ⟶ TopCat.sphere.{u} (m + 1) :=
   (suspensionSphereIso.{u} m).inv ≫ (suspensionFunctor.map f).right ≫
@@ -154,9 +158,10 @@ private theorem sphereSuspensionHom_eq_of_cylinder (m : ℕ)
     (by rw [suspensionSphereIso_hom]; exact suspensionCylinder_suspensionSphereMap m) h
 
 /-- **Self-map of a sphere induced by a linear isometry.** For a linear isometry
-$L$ of $\mathbb{R}^{n+1}$, the self-map $x \mapsto L(x)$ of the unit sphere $S^n$. The reflections
-and the antipodal map of Allen Hatcher, *Algebraic Topology*, Section 2.2, p. 134, are maps of
-this form. -/
+$L$ of $\mathbb{R}^{n+1}$, the self-map $x \mapsto L(x)$ of the unit sphere $S^n$.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, properties (e) and (f), p. 134, for reflections and the antipodal map. -/
 noncomputable def sphereMapOfLinearIsometry (n : ℕ)
     (L : EuclideanSpace ℝ (Fin (n + 1)) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1))) :
     TopCat.sphere.{u} n ⟶ TopCat.sphere.{u} n :=
@@ -177,8 +182,10 @@ private theorem sphereMapOfLinearIsometry_apply (n : ℕ)
 
 /-- **Negation of a set of coordinates.** For a set $S$ of indices in $\{0, \dots, n\}$, the linear
 isometry of $\mathbb{R}^{n+1}$ that negates the coordinates with index in $S$ and fixes the
-others. For a single index it is one of the reflections in Allen Hatcher, *Algebraic Topology*,
-Section 2.2, property (f) of degree, p. 134. -/
+others.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, proof of property (f), p. 134, for the single-coordinate reflections. -/
 noncomputable def coordinateNegation (n : ℕ) (S : Finset (Fin (n + 1))) :
     EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1)) :=
   LinearIsometryEquiv.piLpCongrRight 2
@@ -430,7 +437,8 @@ continuous map $f \colon S^m \to S^m$, the suspension $Sf \colon S^{m+1} \to S^{
 $\tilde H_{m+1}(S^{m+1}; R) \cong R$ the same endomorphism of $R$ as $f$ induces on
 $\tilde H_m(S^m; R) \cong R$.
 
-Allen Hatcher, *Algebraic Topology*, Section 2.2, Proposition 2.33, p. 137. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, Proposition 2.33, p. 137, for integral degree. -/
 theorem reducedSphereDegreeEndomorphism_sphereSuspensionHom (R : AddCommGrpCat.{0}) (m : ℕ)
     (f : TopCat.sphere.{0} m ⟶ TopCat.sphere.{0} m) :
     reducedSphereDegreeEndomorphism R (m + 1) (TopCat.sphereSuspensionHom m f) =
@@ -461,7 +469,8 @@ private theorem reducedSphereDegreeEndomorphism_negation_zero (R : AddCommGrpCat
 and every index $i \in \{0, \dots, n\}$, the reflection of $S^n \subset \mathbb{R}^{n+1}$ that
 negates the $i$-th coordinate induces $-1$ on $\tilde H_n(S^n; R) \cong R$.
 
-Allen Hatcher, *Algebraic Topology*, Section 2.2, property (e) of degree, p. 134. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, property (e), p. 134, for integral degree in positive dimensions. -/
 theorem reducedSphereDegreeEndomorphism_coordinateReflection (R : AddCommGrpCat.{0}) (n : ℕ)
     (i : Fin (n + 1)) :
     reducedSphereDegreeEndomorphism R n
@@ -492,7 +501,8 @@ private theorem reducedSphereDegreeEndomorphism_negation (R : AddCommGrpCat.{0})
 $n \ge 0$, the antipodal map $x \mapsto -x$ of $S^n$ induces multiplication by $(-1)^{n+1}$ on
 $\tilde H_n(S^n; R) \cong R$.
 
-Allen Hatcher, *Algebraic Topology*, Section 2.2, property (f) of degree, p. 134. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, property (f), p. 134, for integral degree in positive dimensions. -/
 theorem reducedSphereDegreeEndomorphism_sphereAntipodalMap (R : AddCommGrpCat.{0}) (n : ℕ) :
     reducedSphereDegreeEndomorphism R n (sphereAntipodalMap.{0} n) = (-1 : ℤ) ^ (n + 1) • 𝟙 R := by
   rw [← TopCat.sphereMapOfLinearIsometry_negation_univ, reducedSphereDegreeEndomorphism_negation,
