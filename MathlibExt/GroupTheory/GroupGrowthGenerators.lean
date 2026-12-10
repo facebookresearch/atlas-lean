@@ -75,15 +75,10 @@ theorem growth_le_growth_mul [Finite ι] (P : Generators G ι) (Q : Generators G
 theorem HasPolynomialGrowth.of_generators [Finite ι] (P : Generators G ι) {Q : Generators G κ}
     (hQ : Q.HasPolynomialGrowth) : P.HasPolynomialGrowth := by
   obtain ⟨hfin, C, d, hCd⟩ := hQ
-  obtain ⟨K, hK⟩ := exists_wordLength_le_mul Q P
-  have hinj : ∀ n, Function.Injective (fun g : {g : G // P.wordLength g ≤ n} =>
-      (⟨g.1, (hK g.1).trans (Nat.mul_le_mul_left K g.2)⟩ : {g : G // Q.wordLength g ≤ K * n})) :=
-    fun n a b h => Subtype.ext (by simpa using congrArg Subtype.val h)
-  refine ⟨fun n => Finite.of_injective _ (hinj n), C * (K + 1) ^ d, d, fun n => ?_⟩
-  have := hfin (K * n)
-  have h1 : P.growth n ≤ Q.growth (K * n) := Nat.card_le_card_of_injective _ (hinj n)
+  obtain ⟨K, hK⟩ := growth_le_growth_mul P Q hfin
+  refine ⟨finite_wordLength_le P, C * (K + 1) ^ d, d, fun n => ?_⟩
   have h2 : K * n + 1 ≤ (K + 1) * (n + 1) := by nlinarith
-  calc P.growth n ≤ Q.growth (K * n) := h1
+  calc P.growth n ≤ Q.growth (K * n) := hK n
     _ ≤ C * (K * n + 1) ^ d := hCd _
     _ ≤ C * ((K + 1) * (n + 1)) ^ d := by gcongr
     _ = C * (K + 1) ^ d * (n + 1) ^ d := by rw [mul_pow]; ring
