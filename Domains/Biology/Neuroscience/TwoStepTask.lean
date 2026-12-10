@@ -173,11 +173,11 @@ noncomputable def twoStepChoiceProb (β w : ℝ) (P : TwoStepAction → TwoStepS
 
 /-! ### The model-free learner -/
 
-/-- **The prediction errors of a trial.** Let `α` and `λ` be real, let `Q` be action values, and
-let a trial choose `a₁` in `s_A`, reach a second-stage state `s₂`, choose `a₂` there and receive
-the reward `r₂`, the first-stage reward being `0`. Then the SARSA(λ) errors of the trial
-(`sarsaLambdaErrors`, from traces `0`) are `δ₁ = Q(s₂, a₂) - Q(s_A, a₁)` and
-`δ₂ = r₂ - Q(s₂, a₂)`.
+/-- **The prediction errors of a trial.** Let $\alpha$ and $\lambda$ be real, let $Q$ be action
+values, and let a trial choose $a_1$ in $s_A$, reach a second-stage state $s_2$, choose $a_2$ there
+and receive the reward $r_2$, the first-stage reward being $0$. Then the SARSA(λ) errors of the
+trial (`sarsaLambdaErrors`, from traces $0$) are $\delta_1 = Q(s_2, a_2) - Q(s_A, a_1)$ and
+$\delta_2 = r_2 - Q(s_2, a_2)$.
 
 Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
 Computational Biology 12(8) (2016), e1005090, Methods, "Computational model". -/
@@ -187,17 +187,17 @@ theorem sarsaLambdaErrors_twoStep (α decay : ℝ) (a₁ : TwoStepAction) {s₂ 
       [Q (s₂, a₂) - Q (.sA, a₁), r₂ - Q (s₂, a₂)] := by
   rw [sarsaLambdaErrors_pair α decay (fun h => hs₂ (Prod.mk.inj h).1.symm), zero_add]
 
-/-- **The updates of a trial in closed form.** Let `α` and `λ` be real, let `Q` be action values,
-and let a trial choose `a₁` in `s_A`, reach a second-stage state `s₂`, choose `a₂` there and
-receive the reward `r₂`, the first-stage reward being `0`. With `δ₁ = Q(s₂, a₂) - Q(s_A, a₁)` and
-`δ₂ = r₂ - Q(s₂, a₂)`, the trial's SARSA(λ) updates (`sarsaLambdaTrial`) give
-`Q(s_A, a₁) + α δ₁ + α λ δ₂` at `(s_A, a₁)`, `Q(s₂, a₂) + α δ₂` at `(s₂, a₂)`, and `Q(s, a)` at
-every other pair.
+/-- **The updates of a trial in closed form.** Let $\alpha$ and $\lambda$ be real, let $Q$ be action
+values, and let a trial choose $a_1$ in $s_A$, reach a second-stage state $s_2$, choose $a_2$ there
+and receive the reward $r_2$, the first-stage reward being $0$. With
+$\delta_1 = Q(s_2, a_2) - Q(s_A, a_1)$ and $\delta_2 = r_2 - Q(s_2, a_2)$, the trial's SARSA(λ)
+updates (`sarsaLambdaTrial`) give $Q(s_A, a_1) + \alpha\delta_1 + \alpha\lambda\delta_2$ at
+$(s_A, a_1)$, $Q(s_2, a_2) + \alpha\delta_2$ at $(s_2, a_2)$, and $Q(s, a)$ at every other pair.
 
 Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
-Computational Biology 12(8) (2016), e1005090, Methods, "Computational model", which states that
-both values are updated at the second stage, the first-stage value with the second-stage error
-weighted by `λ`. -/
+Computational Biology 12(8) (2016), e1005090, Methods, "Computational model", which states that both
+values are updated at the second stage, the first-stage value with the second-stage error weighted
+by $\lambda$. -/
 theorem sarsaLambdaTrial_twoStep (α decay : ℝ) (a₁ : TwoStepAction) {s₂ : TwoStepState}
     (hs₂ : s₂ ≠ .sA) (a₂ : TwoStepAction) (r₂ : ℝ) (Q : TwoStepState × TwoStepAction → ℝ) :
     sarsaLambdaTrial α decay [(.sA, a₁, 0), (s₂, a₂, r₂)] Q = fun p =>
@@ -210,10 +210,10 @@ theorem sarsaLambdaTrial_twoStep (α decay : ℝ) (a₁ : TwoStepAction) {s₂ :
 
 /-! ### The model-based learner -/
 
-/-- **The model-based value is a Bellman backup.** For transition weights `P`, model-free
-action values `Q` and an action `a`, the model-based value `Q_MB(s_A, a)`
-(`twoStepModelBasedValue`) is the undiscounted Q-form Bellman backup (`qBellman`) of `Q` at
-`(s_A, a)` in the task's Markov decision process (`twoStepMDP`).
+/-- **The model-based value is a Bellman backup.** For transition weights $P$, model-free action
+values $Q$ and an action $a$, the model-based value $Q_{\mathrm{MB}}(s_A, a)$
+(`twoStepModelBasedValue`) is the undiscounted Q-form Bellman backup (`qBellman`) of $Q$ at
+$(s_A, a)$ in the task's Markov decision process (`twoStepMDP`).
 
 Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
 Computational Biology 12(8) (2016), e1005090, Methods, "Computational model", which defines the
@@ -228,14 +228,14 @@ theorem twoStepModelBasedValue_eq_qBellman (P : TwoStepAction → TwoStepState �
 
 /-! ### The choice rule at the limits of the inverse temperature -/
 
-/-- **Greedy choice at a large inverse temperature.** For a weight `w`, transition weights `P`,
-model-free action values `Q`, a state `s` and an action `a`, let `m` be the number of actions of
-largest hybrid value `Q_net(s, ·)` (`twoStepNetValue`). As the inverse temperature `β` tends to
-`∞`, the probability of choosing `a` in `s` (`twoStepChoiceProb`) tends to `1 / m` if `a` has the
-largest hybrid value, and to `0` otherwise.
+/-- **Greedy choice at a large inverse temperature.** For a weight $w$, transition weights $P$,
+model-free action values $Q$, a state $s$ and an action $a$, let $m$ be the number of actions of
+largest hybrid value $Q_{\mathrm{net}}(s, \cdot)$ (`twoStepNetValue`). As the inverse temperature
+$\beta$ tends to $\infty$, the probability of choosing $a$ in $s$ (`twoStepChoiceProb`) tends to
+$1/m$ if $a$ has the largest hybrid value, and to $0$ otherwise.
 
-Source's version: when `β → ∞` the probability of the action with the highest expected value tends
-to `1`.
+Source's version: when $\beta \to \infty$ the probability of the action with the highest expected
+value tends to $1$.
 
 Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
 Computational Biology 12(8) (2016), e1005090, Methods, "Computational model". -/
@@ -259,13 +259,13 @@ theorem tendsto_twoStepChoiceProb_atTop (w : ℝ) (P : TwoStepAction → TwoStep
   refine h.congr fun β => ?_
   simp only [Function.comp_apply, neg_neg, div_inv_eq_mul, mul_comm, twoStepChoiceProb, hq]
 
-/-- **Uniform choice at a small inverse temperature.** For a weight `w`, transition weights `P`,
-model-free action values `Q`, a state `s` and an action `a`, the probability of choosing `a` in `s`
-(`twoStepChoiceProb`) tends to `1/2` as the inverse temperature `β` tends to `0`.
+/-- **Uniform choice at a small inverse temperature.** For a weight $w$, transition weights $P$,
+model-free action values $Q$, a state $s$ and an action $a$, the probability of choosing $a$ in $s$
+(`twoStepChoiceProb`) tends to $1/2$ as the inverse temperature $\beta$ tends to $0$.
 
 Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
 Computational Biology 12(8) (2016), e1005090, Methods, "Computational model", which states that for
-`β → 0` the probabilities over actions become uniform. -/
+$\beta \to 0$ the probabilities over actions become uniform. -/
 theorem tendsto_twoStepChoiceProb_nhds_zero (w : ℝ) (P : TwoStepAction → TwoStepState → ℝ)
     (Q : TwoStepState × TwoStepAction → ℝ) (s : TwoStepState) (a : TwoStepAction) :
     Tendsto (fun β => twoStepChoiceProb β w P Q s a) (𝓝 0) (𝓝 (1 / 2)) := by
