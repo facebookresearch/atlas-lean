@@ -35,8 +35,9 @@ $|h|<\sqrt{1+a^2}$, put $d=(a-i)^{-1}$, where $i^2=-1$. The real series with ter
 $\operatorname{Im}((-1)^n d^{n+1})h^n$, starting at $n=0$, sums to
 $1/(1+(a+h)^2)$.
 
-Derived here as an explicit solution to Jiří Lebl, *Basic Analysis II*, v6.3, §11.3,
-Exercise 11.3.2(a), p. 161, which asks for an expansion at every real center. -/
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.2(a), p. 161,
+https://www.jirka.org/ra/. The coefficient formula and the explicit interval are derived
+here in answering the exercise. -/
 theorem hasSum_inv_one_add_sq_at_center {a h : ℝ} (hh : |h| < √(1 + a ^ 2)) :
     HasSum (fun n : ℕ ↦ (((-1 : ℂ) ^ n * ((a : ℂ) - Complex.I)⁻¹ ^ (n + 1)).im * h ^ n))
       (1 + (a + h) ^ 2)⁻¹ := by
@@ -71,12 +72,39 @@ theorem hasSum_inv_one_add_sq_at_center {a h : ℝ} (hh : |h| < √(1 + a ^ 2)) 
   rw [heq]
   simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_add, z]
 
-/-- **Real analyticity of the reciprocal quadratic.** The function
-$x\mapsto 1/(1+x^2)$ is real analytic at every $a\in\mathbb R$.
+/-- **The coefficient series of the reciprocal quadratic on a real ball.** Given a real center
+$a$, write $d=(a-i)^{-1}$, where $i^2=-1$. The power series with real coefficients
+$c_n=\operatorname{Im}((-1)^n d^{n+1})$, for $n\ge0$, has radius at least $\sqrt{1+a^2}$.
+It represents $x\mapsto 1/(1+x^2)$ about $a$ throughout $|x-a|<\sqrt{1+a^2}$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.2(a), p. 161. -/
-theorem analyticAt_inv_one_add_sq (a : ℝ) : AnalyticAt ℝ (fun x : ℝ ↦ (1 + x ^ 2)⁻¹) a := by
-  exact (analyticAt_const.add (analyticAt_id.pow 2)).inv (by change 1 + a ^ 2 ≠ 0; positivity)
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.2(a), p. 161,
+https://www.jirka.org/ra/. The exercise asks for an expansion at every real center; these
+coefficients and the stated interval of convergence are derived here. -/
+theorem hasFPowerSeriesOnBall_inv_one_add_sq (a : ℝ) :
+    HasFPowerSeriesOnBall (fun x : ℝ ↦ (1 + x ^ 2)⁻¹)
+      (ofScalars ℝ fun n ↦ (((-1 : ℂ) ^ n) * ((a : ℂ) - Complex.I)⁻¹ ^ (n + 1)).im)
+      a ‖(a : ℂ) - Complex.I‖₊ := by
+  let z : ℂ := (a : ℂ) - Complex.I
+  have hz : z ≠ 0 := by
+    intro heq
+    simpa [z] using congrArg Complex.im heq
+  have hr : 0 < ‖z‖ := norm_pos_iff.mpr hz
+  refine ⟨?_, by exact_mod_cast (show 0 < ‖z‖₊ from hr), fun {h} hh ↦ ?_⟩
+  · apply FormalMultilinearSeries.le_radius_of_bound _ ‖z‖⁻¹
+    intro n
+    rw [ofScalars_norm, Real.norm_eq_abs]
+    calc
+      _ ≤ ‖(-1 : ℂ) ^ n * z⁻¹ ^ (n + 1)‖ * ‖z‖ ^ n :=
+        mul_le_mul_of_nonneg_right (Complex.abs_im_le_norm _) (by positivity)
+      _ = ‖z‖⁻¹ := by
+        simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, norm_inv, pow_succ]
+        field_simp
+        rw [← mul_pow]
+        simp [hr.ne']
+  · have hn : ‖z‖ = √(1 + a ^ 2) := by
+      simp [z, Complex.norm_def, Complex.normSq_apply, sq, add_comm]
+    have hh' : |h| < ‖z‖ := by simpa [Metric.eball_coe, Real.dist_eq, z] using hh
+    simpa only [ofScalars_apply_eq, smul_eq_mul] using hasSum_inv_one_add_sq_at_center (hn ▸ hh')
 
 private noncomputable def reciprocalQuadraticOrigin : FormalMultilinearSeries ℝ ℝ ℝ :=
   ofScalars ℝ fun n ↦ if Even n then (-1 : ℝ) ^ (n / 2) else 0
@@ -113,7 +141,8 @@ private lemma origin_hasSeries : HasFPowerSeriesOnBall (fun x : ℝ ↦ (1 + x ^
 /-- **Taylor radius of the reciprocal quadratic at zero.** Any real power series representing
 $x\mapsto 1/(1+x^2)$ on a neighborhood of zero and centered there has radius of convergence $1$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.2(b), p. 161. -/
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.2(b), p. 161,
+https://www.jirka.org/ra/. -/
 theorem radius_eq_one_of_hasFPowerSeriesAt_inv_one_add_sq {p : FormalMultilinearSeries ℝ ℝ ℝ}
     (hp : HasFPowerSeriesAt (fun x : ℝ ↦ (1 + x ^ 2)⁻¹) p 0) : p.radius = 1 := by
   rw [hp.eq_formalMultilinearSeries origin_hasSeries.hasFPowerSeriesAt]
