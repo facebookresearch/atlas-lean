@@ -44,10 +44,9 @@ map with no pools when `p = 0`.
 
 The dynamic clause is stated on every closed interval `[a, b]`, with `a ≤ b` and the ODE
 holding almost everywhere with respect to Lebesgue measure. Concentrations range over
-all of `ℝ^M`; no positivity or nonempty-index assumption is imposed.
-
-Smallbone et al. build the link matrix from the linearly independent rows of `N ε'` and
-report Reder's stoichiometric version `N = L' N_r'`, with `N_r'` the linearly independent
+all of `ℝ^M`; no positivity or nonempty-index assumption is imposed. Smallbone et al. build
+their link matrix, which plays the role of `B`, from the linearly independent rows of `N ε'`
+and report Reder's stoichiometric version `N = L' N_r'`, with `N_r'` the linearly independent
 rows of `N`; here `B` is any basis of `im N` and `L` any basis of the left kernel.
 
 Source: K. Smallbone, E. Simeonidis, N. Swainston and P. Mendes,
