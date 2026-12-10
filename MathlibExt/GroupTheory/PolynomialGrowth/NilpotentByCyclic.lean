@@ -8,13 +8,55 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.Nilpotent
 public import MathlibExt.GroupTheory.GroupGrowth
-public import MathlibExt.GroupTheory.PolynomialGrowth.NilpotentByCyclicKronecker
-public import MathlibExt.GroupTheory.PolynomialGrowth.NilpotentByCyclicFG
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.GroupTheory.Schreier
+import Mathlib.Tactic.Group
+import MathlibExt.GroupTheory.PolynomialGrowth.NilpotentByCyclicFG
+import MathlibExt.GroupTheory.PolynomialGrowth.NilpotentByCyclicKronecker
 
 /-!
 # Nilpotent-by-cyclic groups of polynomial growth
+
+Let `G` be a group with a finite generating family of polynomial growth and `φ : G → ℤ` a
+surjective homomorphism whose kernel `K` is finitely generated and has a nilpotent subgroup `N` of
+finite index. We show that `G` has a nilpotent subgroup of finite index. This is the last step of
+the induction on the growth degree in the proofs of Gromov's theorem by B. Kleiner and by
+Y. Shalom and T. Tao; the argument is J. Wolf's.
+
+Let `t ∈ G` with `φ t = 1`.
+
+1. A finitely generated group has only finitely many subgroups of a given finite index, so some
+   power `s = t ^ c` (`c ≥ 1`) normalizes `N`.
+2. *Wolf's step.* On each factor `A = γᵢ(N) / γᵢ₊₁(N)` of the lower central series of `N`, a
+   finitely generated abelian group, conjugation by `s` acts by an injective endomorphism `T`.
+   Polynomial growth gives, for each `a ≥ 1` and `v ∈ A`, two distinct `0`/`1` sequences `ε, ε'`
+   of the same length with `∏ⱼ s^{aj} x^{εⱼ} s^{-aj} = ∏ⱼ s^{aj} x^{ε'ⱼ} s^{-aj}` (there are `2ⁿ`
+   such words of length `O(n)`), that is, a relation `p (T ^ a) v = 0` with `p ≠ 0` and
+   coefficients in `{-1, 0, 1}`. By Kronecker's theorem
+   (`MathlibExt.GroupTheory.PolynomialGrowth.exists_pow_sub_one_pow_eq_zero`) some power of `T`
+   is unipotent.
+3. With `u` a common power of `s` acting unipotently on every factor, iterated commutators with
+   the subgroup `N ⟨u⟩ = {n uᵏ}` descend through the factors, so `N ⟨u⟩` is nilpotent; it has
+   finite index in `G`.
+
+## Main results
+
+* `MathlibExt.GroupTheory.PolynomialGrowth.exists_finiteIndex_isNilpotent_of_ker`: a group of
+  polynomial growth with a surjection onto `ℤ` whose finitely generated kernel is virtually
+  nilpotent is virtually nilpotent.
+
+## References
+
+* J. Wolf, *Growth of finitely generated solvable groups and curvature of Riemannian manifolds*,
+  J. Differential Geom. 2 (1968), 421–446.
+* B. Kleiner, *A new proof of Gromov's theorem on groups of polynomial growth*,
+  J. Amer. Math. Soc. 23 (2010), 815–829.
+* Y. Shalom and T. Tao, *A finitary version of Gromov's polynomial growth theorem*,
+  Geom. Funct. Anal. 20 (2010), 1502–1547.
+* T. Tao, *A proof of Gromov's theorem*, What's new (blog), 2010.
 -/
 
 @[expose] public section
