@@ -8,7 +8,7 @@ Let $\Theta$ and $A$ be open intervals and $X$ an open interval of decisions. Le
 4. $f_{aa}\, f_\theta \le f_a\, f_{a\theta}$;
 5. $\tilde u_{\theta x}\, f_a \ge \tilde u_{a x}\, f_\theta$.
 
-Let $D = \{(\theta, y) : y = f(\theta, a) \text{ for some } a \in A\}$. For $(\theta, y) \in D$ let $a(\theta, y)$ be the action with $f(\theta, a(\theta, y)) = y$, which is unique by assumption 1, and let
+Let $D = \{(\theta, y) : y = f(\theta, a) \text{ for some } a \in A\}$. For $(\theta, y) \in D$ let $a(\theta, y) \in A$ be a chosen action with $f(\theta, a(\theta, y)) = y$, and let
 
 $$
 w(\theta, y, x) = \tilde u\big(\theta, a(\theta, y), x\big) .
@@ -20,33 +20,13 @@ Then $D$ is open, $a$ is twice continuously differentiable on $D$, and on $D \ti
 - $w_{\theta y} \ge 0$ (single crossing in type and summary statistic);
 - $w_{\theta x} \ge 0$ (single crossing in type and decision).
 
-## Proof sketch
+## Expansion
 
-The map $(\theta, a) \mapsto (\theta, f(\theta, a))$ is $C^2$ with Jacobian determinant $f_a > 0$ and is injective, so by the inverse function theorem its image $D$ is open and its inverse $(\theta, y) \mapsto (\theta, a(\theta, y))$ is $C^2$. Differentiating $f(\theta, a(\theta, y)) = y$ gives
-
-$$
-a_y = \frac{1}{f_a}, \qquad a_\theta = -\frac{f_\theta}{f_a}, \qquad a_{\theta y} = \frac{f_{aa} f_\theta - f_a f_{a\theta}}{f_a^3},
-$$
-
-with the derivatives of $f$ evaluated at $(\theta, a(\theta, y))$. Then $w_\theta = \tilde u_\theta + \tilde u_a a_\theta > 0$, because $\tilde u_\theta > 0$ and $\tilde u_a a_\theta > 0$. Next,
-
-$$
-w_{\theta y} = \tilde u_{\theta a}\, a_y + \tilde u_{aa}\, a_\theta a_y + \tilde u_a\, a_{\theta y} ,
-$$
-
-and each term is nonnegative: the first by $\tilde u_{\theta a} \ge 0$ and $a_y > 0$; the second because $\tilde u_{aa} \le 0$ and $a_\theta a_y < 0$; the third because $\tilde u_a < 0$ and $a_{\theta y} \le 0$ by assumption 4. Finally
-
-$$
-w_{\theta x} = \tilde u_{\theta x} + \tilde u_{a x} a_\theta = \big(\tilde u_{\theta x} f_a - \tilde u_{a x} f_\theta\big)/f_a \ge 0
-$$
-
-by assumption 5.
-
-## Depends on
+Statement prerequisites:
 
 None: the statement introduces every object it uses.
 
-## Proof depends on
+Proof prerequisites:
 
 None: the proof uses only the inverse function theorem and the chain rule.
 

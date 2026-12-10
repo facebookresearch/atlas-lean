@@ -16110,6 +16110,7 @@
   "Domains/Economics/ScreeningOptimality": {"to": "GameTheory/mechanism-design", "title": "Screening with two types"},
   "Domains/Economics/SecondWelfareTheorem": {"to": "Economics/general-equilibrium", "title": "Second welfare theorem"},
   "Domains/Economics/SignalStrengthening": {"to": "Economics/information-economics-and-contracts", "title": "Comparisons of signals"},
+  "Domains/Economics/SummaryStatistic": {"to": "Economics/information-economics-and-contracts", "title": "Dynamic contracts"},
   "Domains/Economics/TeamContracts": {"to": "GameTheory/mechanism-design", "title": "Contracts and Rational Cryptography"},
   "Domains/Economics/Trade/Ricardian": {"to": "Economics/international-economics", "title": "Ricardian gains from trade"},
   "Domains/Economics/Trade/StolperSamuelson": {"to": "Economics/international-economics", "title": "Stolper–Samuelson theorem"},
