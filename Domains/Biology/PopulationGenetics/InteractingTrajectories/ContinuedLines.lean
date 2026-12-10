@@ -99,15 +99,15 @@ noncomputable def linesUpTo : ℕ → ℕ → Line
     Function.update ℓ (k + 1)
       ⟨t (k + 1), env ℓ k (t (k + 1)) - 1, envSlope ℓ k (t (k + 1)) + a (k + 1)⟩
 
-/-- **Continued lines of interacting trajectories.** The lines `ℓ_0, ℓ_1, …` of the continued-lines
-representation: `ℓ_0` passes through `(0, 1)` with slope `0`, and `ℓ_{k+1}` passes through
-`(t (k + 1), ℓ^r_k(t (k + 1)) - 1)` with slope `σ_k(t (k + 1)) + a (k + 1)`, where `ℓ^r_k` is the
-upper envelope of `ℓ_0, …, ℓ_k` and `σ_k` its right slope.
+/-- **Continued lines of interacting trajectories.** The lines $\ell_0, \ell_1, \ldots$ of the
+continued-lines representation: $\ell_0$ passes through $(0, 1)$ with slope $0$, and $\ell_{k+1}$
+passes through $(t_{k+1}, \ell^r_k(t_{k+1}) - 1)$ with slope $\sigma_k(t_{k+1}) + a_{k+1}$, where
+$\ell^r_k$ is the upper envelope of $\ell_0, \ldots, \ell_k$ and $\sigma_k$ its right slope.
 
 Source: introduced here, for the half-lines of Friedl, Nemkin and Tóbiás (Random Structures &
 Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Section 2.1; numbering of
 arXiv:2502.11561v4 (the version read)), which are stated there for a non-degenerate input, with the
-derivative `(ℓ^r_k)'(t_{k+1})` in place of the right slope. -/
+derivative $(\ell^r_k)'(t_{k+1})$ in place of the right slope. -/
 noncomputable def line (j : ℕ) : Line := linesUpTo t a j j
 
 private theorem linesUpTo_of_le {j k : ℕ} (h : j ≤ k) : linesUpTo t a k j = line t a j := by
