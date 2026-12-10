@@ -424,7 +424,8 @@ deduces $\theta(x) \sim x$ from $\pi(x) \sim x / \log x$ and uses
 $\psi(x) - \theta(x) = O(\sqrt{x}) = o(x)$. -/
 private theorem psi_isEquivalent_id : Chebyshev.psi ~[atTop] fun x : ℝ => x := by
   have h := (Chebyshev.theta_isEquivalent_of_primeCounting_isEquivalent
-    pnt_primeCounting_floor_isEquivalent).add_isLittleO Chebyshev.isLittleO_psi_sub_theta_id
+    MathlibExt.NumberTheory.PrimeNumberTheoremWanted.primeCounting_floor_isEquivalent).add_isLittleO
+    Chebyshev.isLittleO_psi_sub_theta_id
   refine h.congr_left (Eventually.of_forall fun x => ?_)
   simp
 

@@ -52,18 +52,14 @@ conclusion of his Proposition 4.1, proved by building his weights) and the reduc
 /-!
 ## Maynard's sieve: from the asymptotics to prime-rich admissible tuples
 
-The combinatorial and limiting glue between Maynard's sieve asymptotics, recorded as the hypothesis
-`MathlibExt.NumberTheory.MaynardSieve.MaynardAsymptotics θ`, and the theorems of Maynard's paper:
-
-* `infinite_lt_primeShiftCount_of_maynardAsymptotics`: if `ρ < θ M_k / 2` and `H` is an admissible
-  set of `k` shifts, infinitely many `n` have more than `ρ` of the `n + h`, `h ∈ H`, prime
-  (Maynard's Proposition 4.2, with a smooth profile approximating `M_k`);
-* `exists_lt_maynardM`: `M_k → ∞`;
-* `maynardAsymptotics_half_of_bombieriVinogradovBound`: the Bombieri–Vinogradov theorem gives level
-  `1/2`;
-* subsets and translates of admissible sets are admissible, `primeShiftCount` is monotone in the
-  set of shifts, and infinitely many prime-rich translates give one `m`-subset with infinitely
-  many prime translates.
+The combinatorial and limiting steps between weights with Maynard's sieve asymptotics
+(`MathlibExt.NumberTheory.MaynardSieve.MaynardAsymptotics θ`) and the theorems of Maynard's paper:
+if `ρ < θ M_k / 2` and `H` is an admissible set of `k` shifts, infinitely many `n` have more than
+`ρ` of the `n + h`, `h ∈ H`, prime (Maynard's Proposition 4.2, with a smooth profile approximating
+`M_k`); `M_k → ∞`; the Bombieri–Vinogradov theorem gives level `1/2`; subsets and translates of
+admissible sets are admissible, the number of prime translates is monotone in the set of shifts,
+and infinitely many prime-rich translates give one `m`-subset with infinitely many prime
+translates.
 
 Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering of
 arXiv:1311.4600v3), Propositions 4.1-4.3 and Section 4.
@@ -196,24 +192,15 @@ end
 /-!
 ## Small gaps between primes: Maynard's and GPY's theorems from the sieve asymptotics
 
-The theorems of `WantedExt.NumberTheory.MaynardSmallGaps`, proved from two hypotheses: the
-Bombieri–Vinogradov bound `MetaMathlibExt.NumberTheory.PrimeCounting.BombieriVinogradovBound`, and
-weights with Maynard's sieve asymptotics,
-`MathlibExt.NumberTheory.MaynardSieve.MaynardAsymptotics θ`, at every level `θ ≤ 1` at which the
-primes have level of distribution `θ'` for all `θ' < θ`.
-
-* `frequently_nth_prime_add_sub_le_of_exists_of_bombieriVinogradovBound`:
-  `lim inf (p_{n+m} - p_n) < ∞`;
-* `frequently_nth_prime_add_sub_le_cube_mul_exp_of_bombieriVinogradovBound`:
-  `lim inf (p_{n+m} - p_n) ≪ m³ e^{4m}` (Maynard's Theorem 1.1);
-* `exists_pos_mul_choose_le_ncard_prime_translates_of_bombieriVinogradovBound`: a positive
-  proportion of the `m`-subsets of any large finite set of integers have infinitely many prime
-  translates (Maynard's Theorem 1.2);
-* `elliottHalberstam_frequently_nth_prime_add_two_sub_le_600_of_maynardAsymptotics`:
-  `lim inf (p_{n+2} - p_n) ≤ 600` under Elliott–Halberstam (Maynard's Theorem 1.4);
-* `exists_card_two_le_primeShiftCount_of_level_gt_half_of_maynardAsymptotics` and
-  `two_le_primeShiftCount_infinite_of_level_ge_of_maynardAsymptotics`: the two sentences of
-  Goldston, Pintz and Yıldırım's Theorem 1.
+The theorems below are first proved from two hypotheses, the Bombieri–Vinogradov bound
+`MetaMathlibExt.NumberTheory.PrimeCounting.BombieriVinogradovBound` and weights with Maynard's sieve
+asymptotics `MathlibExt.NumberTheory.MaynardSieve.MaynardAsymptotics θ` at every level `θ ≤ 1` at
+which the primes have level of distribution `θ'` for all `θ' < θ`, and then unconditionally, since
+both hypotheses are theorems: bounded gaps between `m + 1` primes and Maynard's Theorem 1.1
+(`lim inf (p_{n+m} - p_n) ≪ m³ e^{4m}`); his Theorem 1.2 (a positive proportion of the `m`-subsets
+of any large finite set of integers have infinitely many prime translates); his Theorem 1.4
+(`lim inf (p_{n+2} - p_n) ≤ 600` under Elliott–Halberstam); and the two sentences of Goldston,
+Pintz and Yıldırım's Theorem 1.
 
 Sources: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (numbering
 of arXiv:1311.4600v3), Theorems 1.1, 1.2 and 1.4 and Section 4; D. A. Goldston, J. Pintz and
