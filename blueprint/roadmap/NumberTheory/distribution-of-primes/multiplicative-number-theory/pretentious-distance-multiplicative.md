@@ -1,6 +1,6 @@
 # Pretentious distance between $1$-bounded multiplicative functions
 
-Let $f, g \colon \mathbb{N} \to \mathbb{C}$ and let $X$ be a real number. The Granville–Soundararajan pretentious distance between $f$ and $g$ up to $X$ is
+Granville and Soundararajan give the distance for characters in (2.2) and for prime-indexed sequences in the closed unit disc at the start of Section 3. For arbitrary $f, g \colon \mathbb{N} \to \mathbb{C}$ and $X \in \mathbb{R}$, extend their formula by taking the half-power of a negative real number to be $0$:
 
 $$
 \mathbb{D}(f, g; X) := \left(\sum_{p \le X} \frac{1 - \operatorname{Re}\bigl(f(p)\overline{g(p)}\bigr)}{p}\right)^{1/2},
