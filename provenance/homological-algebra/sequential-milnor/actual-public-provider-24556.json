@@ -1,0 +1,16 @@
+{
+  "actual_public_provider": {
+    "repository": "https://github.com/facebookresearch/atlas-lean",
+    "pr": 24556,
+    "commit": "610aa183cf1c876022687ccdb865f9ed3f494461",
+    "branch": "codex/cochain-tower-holim-comparisons-20261207"
+  },
+  "retained_authored_milnor_source_commit": "8443f78294d3b834a9332ca6b74cbe6b8c4b3f69",
+  "retained_original_source_parent": "703779000445412edffb07b5b123f5bfc27c4b5f",
+  "source_Lean_lines": 1748,
+  "original_canonical_rows_not_replaced": true,
+  "source_blobs_statements_worlds_and_clients_unchanged": true,
+  "consumed_provider_code_unchanged_from_original_source_input": true,
+  "Native": "UNPERFORMED",
+  "ABI": "UNPERFORMED"
+}

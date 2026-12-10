@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorSplit.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "7d8e283e16ed889e6dfe83c1d7849c8807739da649e374b5838207209350269a",
+      "upstream_sha256": "5525821089b91234c8dbb096b035abcc560555fe9cc01af96d0e53c0f9a81eff",
+      "upstream_commit": "463783ffea0e91418907560307fc31cb6a4e3384",
+      "rationale": "Receive the exact committed Formal-Math source with its original author and license notice preserved. Only the Meta legal wrapper is added; the mathematical body is byte-exact. The captured upstream pin is unchanged and backport reconciliation is pending."
+    }
+  ]
+}
