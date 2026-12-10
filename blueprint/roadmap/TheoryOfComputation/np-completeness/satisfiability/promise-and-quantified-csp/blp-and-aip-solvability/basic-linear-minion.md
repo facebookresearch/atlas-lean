@@ -6,7 +6,7 @@ $$
 b^\pi_j=\sum_{i\, :\, \pi(i)=j}b_i\qquad(j\in[m]).
 $$
 
-Here $[n]=\{1,\ldots,n\}$ and an empty fiber has mass zero. Because the entries are nonnegative, a fiber has mass zero exactly when all its entries are zero.
+Here $[n]=\{1,\ldots,n\}$ and an empty fiber has mass zero.
 
 ## Depends on
 
@@ -14,4 +14,4 @@ Here $[n]=\{1,\ldots,n\}$ and an empty fiber has mass zero. Because the entries 
 
 ## Sources
 
-- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, §2, “Minions,” before Theorem 2.1.
+- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” arXiv:2504.04639v4 (25 May 2026; listed among the accepted papers of FOCS 2025), §2, “Minions,” before Theorem 2.1.
