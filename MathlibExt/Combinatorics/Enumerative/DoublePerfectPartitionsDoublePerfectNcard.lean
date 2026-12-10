@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitions
 public import Mathlib.Data.Set.Card
 import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDoublePerfectLeeForms
+import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsTypeADoublePerfectForms
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
 import Mathlib.Tactic.Abel
 
@@ -41,8 +42,6 @@ there are $f((n-1)/4)$ such pairs when $4$ divides $n - 1$ and none otherwise.
   equal to the product of the earlier factors.
 * `isPerfectPartition_perfectPartitionOfFactorization`: MacMahon's partition of an ordered
   factorization into factors at least $2$ is a perfect partition of the product minus $1$.
-* `count_one_perfectPartitionOfFactorization_cons`: a first factor at least $2$ is one more than
-  the number of parts $1$.
 * `perfectPartitionOfFactorization_inj`: MacMahon's map is injective on factorizations into
   factors at least $2$.
 * `finite_and_ncard_factorizations`: the ordered factorizations of $m$ into factors at least $2$
@@ -140,23 +139,6 @@ theorem isPerfectPartition_perfectPartitionOfFactorization (as : List ℕ)
     rw [hn]
     exact h
 
--- If the first factor of a factorization is at least `2`, it is one more than the number of parts
--- `1` of its MacMahon partition.
-theorem count_one_perfectPartitionOfFactorization_cons (b : ℕ) (hb : 2 ≤ b) (bs : List ℕ) :
-    (perfectPartitionOfFactorization (b :: bs)).count 1 = b - 1 := by
-  simp only [perfectPartitionOfFactorization, Multiset.count_add, Multiset.count_replicate_self]
-  have hnone : ((perfectPartitionOfFactorization bs).map (b * ·)).count 1 = 0 := by
-    apply Multiset.count_eq_zero_of_notMem
-    intro hmem
-    obtain ⟨x, _, hx⟩ := Multiset.mem_map.mp hmem
-    rcases x with _ | x
-    · simp at hx
-    · have hle : 2 ≤ b * (x + 1) := by
-        rw [mul_add, mul_one]
-        exact le_add_left hb
-      omega
-  rw [hnone, add_zero]
-
 -- MacMahon's map is injective on ordered factorizations into factors at least `2`.
 theorem perfectPartitionOfFactorization_inj {as bs : List ℕ} (has : ∀ a ∈ as, 2 ≤ a)
     (hbs : ∀ b ∈ bs, 2 ≤ b)
@@ -167,7 +149,7 @@ theorem perfectPartitionOfFactorization_inj {as bs : List ℕ} (has : ∀ a ∈ 
     | nil => rfl
     | cons b bs =>
       have hc := congrArg (Multiset.count 1) h
-      rw [count_one_perfectPartitionOfFactorization_cons b (hbs b (by simp)) bs] at hc
+      rw [count_one_perfectPartitionOfFactorization b (hbs b (by simp)) bs] at hc
       have := hbs b (by simp)
       simp [perfectPartitionOfFactorization] at hc
       omega
@@ -175,7 +157,7 @@ theorem perfectPartitionOfFactorization_inj {as bs : List ℕ} (has : ∀ a ∈ 
     cases bs with
     | nil =>
       have hc := congrArg (Multiset.count 1) h
-      rw [count_one_perfectPartitionOfFactorization_cons a (has a (by simp)) as] at hc
+      rw [count_one_perfectPartitionOfFactorization a (has a (by simp)) as] at hc
       have := has a (by simp)
       simp [perfectPartitionOfFactorization] at hc
       omega
@@ -183,8 +165,8 @@ theorem perfectPartitionOfFactorization_inj {as bs : List ℕ} (has : ∀ a ∈ 
       have ha := has a (by simp)
       have hb := hbs b (by simp)
       have hc := congrArg (Multiset.count 1) h
-      rw [count_one_perfectPartitionOfFactorization_cons a ha,
-        count_one_perfectPartitionOfFactorization_cons b hb] at hc
+      rw [count_one_perfectPartitionOfFactorization a ha,
+        count_one_perfectPartitionOfFactorization b hb] at hc
       obtain rfl : a = b := by omega
       simp only [perfectPartitionOfFactorization] at h
       have hmap := add_left_cancel h
@@ -368,8 +350,8 @@ private theorem exists_eq_two_two_of_add_eq {as bs : List ℕ} (has : ∀ a ∈ 
   have hb' : 2 ≤ b := hbs b (by simp)
   have h1 := congrArg (Multiset.count 1) h
   rw [Multiset.count_add, Multiset.count_add,
-    count_one_perfectPartitionOfFactorization_cons 2 le_rfl t,
-    count_one_perfectPartitionOfFactorization_cons b hb' u] at h1
+    count_one_perfectPartitionOfFactorization 2 le_rfl t,
+    count_one_perfectPartitionOfFactorization b hb' u] at h1
   have h11 : ({1, 1} : Multiset ℕ).count 1 = 2 := by decide
   have h12 : ({2} : Multiset ℕ).count 1 = 0 := by decide
   rw [h11, h12] at h1
@@ -396,7 +378,7 @@ private theorem exists_eq_two_two_of_add_eq {as bs : List ℕ} (has : ∀ a ∈ 
   | nil => simp [perfectPartitionOfFactorization] at h2
   | cons c w =>
     have hc := has c (by simp)
-    rw [count_one_perfectPartitionOfFactorization_cons c hc w] at h2
+    rw [count_one_perfectPartitionOfFactorization c hc w] at h2
     obtain rfl : c = 2 := by omega
     exact ⟨w, rfl⟩
 
@@ -420,7 +402,7 @@ private theorem isDoublePerfect_one_of_factorization {n : ℕ} (hn : 4 ≤ n) {a
     by_cases ha : a = 2
     · subst ha
       left
-      exact ⟨count_one_perfectPartitionOfFactorization_cons 2 le_rfl t, by simp⟩
+      exact ⟨count_one_perfectPartitionOfFactorization 2 le_rfl t, by simp⟩
     · right
       have ha3 : 3 ≤ a := by
         have := has a (by simp)
@@ -472,7 +454,7 @@ theorem doublePerfect_ncard (n : ℕ) (hn : 4 ≤ n) :
         | nil => simp [perfectPartitionOfFactorization] at hc1
         | cons a t =>
           have ha : a = 2 := by
-            have := count_one_perfectPartitionOfFactorization_cons a (has a (by simp)) t
+            have := count_one_perfectPartitionOfFactorization a (has a (by simp)) t
             omega
           subst ha
           by_cases ht : ∃ u, t = 2 :: u
@@ -509,7 +491,7 @@ theorem doublePerfect_ncard (n : ℕ) (hn : 4 ≤ n) :
           apply h2
           rw [perfectPartitionOfFactorization.eq_2]
           refine Multiset.mem_add.mpr (Or.inr (Multiset.mem_map.mpr ⟨1, ?_, rfl⟩))
-          rw [← Multiset.count_pos, count_one_perfectPartitionOfFactorization_cons 2 le_rfl w]
+          rw [← Multiset.count_pos, count_one_perfectPartitionOfFactorization 2 le_rfl w]
           omega
         · have hhead : as.head? ≠ some 2 := by
             intro hh
@@ -527,7 +509,7 @@ theorem doublePerfect_ncard (n : ℕ) (hn : 4 ≤ n) :
                 have hb := has b (by simp)
                 rw [perfectPartitionOfFactorization.eq_2]
                 refine Multiset.mem_add.mpr (Or.inr (Multiset.mem_map.mpr ⟨1, ?_, rfl⟩))
-                rw [← Multiset.count_pos, count_one_perfectPartitionOfFactorization_cons b hb u]
+                rw [← Multiset.count_pos, count_one_perfectPartitionOfFactorization b hb u]
                 omega
           simp [Φ, hhead]
     · rintro ⟨as, ⟨⟨has, hprod⟩, _⟩, rfl⟩
