@@ -44,8 +44,8 @@ namespace MathlibExt.Probability.Combinatorics.RandomSubset
 variable {n : ℕ}
 
 /-- **First element of a subset of `Fin n`.** For `ω : Fin n → Bool`, the indicator of the subset
-`{i | ω i = true}` of `{0, …, n - 1}`, the least `i` with `ω i = true`, as `some i`, and `none`
-when there is no such `i`.
+`{i | ω i = true}` of $\{0, \dots, n - 1\}$, the least $i$ with `ω i = true`, as `some i`, and
+`none` when there is no such $i$.
 
 Source: introduced here. -/
 def firstElem (ω : Fin n → Bool) : Option (Fin n) :=
@@ -85,15 +85,15 @@ private lemma setOf_firstElem_eq_some (i : Fin n) :
   · intro h
     refine ⟨by simpa using h i, fun j hj => by simpa [hj] using h j⟩
 
-/-- **Law of the least element of a random subset.** Let a random subset `R` of
-`{0, …, n - 1}` contain each `i` independently with probability `p i ∈ [0, 1]`. Then `i` is the
-least element of `R` with probability `p i ∏_{j < i} (1 - p j)`, and `R` is empty with probability
-`∏_j (1 - p j)`.
+/-- **Law of the least element of a random subset.** Let a random subset $R$ of
+$\{0, \dots, n - 1\}$ contain each $i$ independently with probability $p_i \in [0, 1]$. Then $i$ is
+the least element of $R$ with probability $p_i \prod_{j < i} (1 - p_j)$, and $R$ is empty with
+probability $\prod_j (1 - p_j)$.
 
-Source: derived here. For `p j = μ l j`, the first part is the probability, given by I. Jurić,
-S. Aeschbacher and G. Coop, *The strength of selection against Neanderthal introgression*, PLoS
-Genetics 12 (2016) e1006340, Methods ("Model"), that the `i`-th nearest exon of length `l i`
-holds the nearest selected site. -/
+Source: derived here. For $p_j = \mu l_j$, the first part is the probability, given by I. Jurić, S.
+Aeschbacher and G. Coop, *The strength of selection against Neanderthal introgression*, PLoS
+Genetics 12 (2016) e1006340, Methods ("Model"), that the $i$-th nearest exon of length $l_i$ holds
+the nearest selected site. -/
 theorem randomSubsetLaw_real_firstElem (p : Fin n → I) :
     (∀ i, (randomSubsetLaw p).real {ω | firstElem ω = some i} =
       (p i : ℝ) * ∏ j ∈ Iio i, (1 - (p j : ℝ))) ∧
@@ -126,11 +126,12 @@ theorem randomSubsetLaw_real_firstElem (p : Fin n → I) :
       simp [firstElem_eq_none_iff, avoidEvent]
     rw [hset, randomSubsetLaw_real_avoidEvent]
 
-/-- **Expectation of a function of the least element of a random subset.** Let a random subset
-`R` of `{0, …, n - 1}` contain each `i` independently with probability `p i ∈ [0, 1]`, and let
-`F` be a real function of the least element of `R`, given as `F (some i)` when the least element
-is `i` and `F none` when `R` is empty. Then
-`E F = ∑ᵢ p i ∏_{j < i} (1 - p j) F (some i) + ∏_j (1 - p j) F none`.
+/-- **Expectation of a function of the least element of a random subset.** Let a random subset $R$
+of $\{0, \dots, n - 1\}$ contain each $i$ independently with probability $p_i \in [0, 1]$, and let
+$F$ be a real function of the least element of $R$, given as `F (some i)` when the least element is
+$i$ and `F none` when $R$ is empty. Then
+$\mathbb{E}[F] = \sum_i p_i \prod_{j < i} (1 - p_j)\,F(\mathrm{some}\ i) +
+\prod_j (1 - p_j)\,F(\mathrm{none})$.
 
 Source: derived here, from `randomSubsetLaw_real_firstElem`. -/
 theorem integral_comp_firstElem (p : Fin n → I) (F : Option (Fin n) → ℝ) :
