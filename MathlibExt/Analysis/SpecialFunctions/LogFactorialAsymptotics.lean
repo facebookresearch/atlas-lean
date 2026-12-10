@@ -53,12 +53,12 @@ private lemma tendsto_log_div_self_nat :
   refine h.congr fun n => ?_
   simp
 
-/-- **`log n!` is `n log n - n + o(n)`.** For natural numbers `n`,
-`log n! / n - log n → -1` as `n → ∞`; equivalently `(1/n) ∑_{k=1}^{n} log (k/n) → -1`, the
-integral of `log` over `(0, 1]`.
+/-- **$\log n!$ is $n \log n - n + o(n)$.** For natural numbers $n$,
+$\log n! / n - \log n \to -1$ as $n \to \infty$; equivalently
+$\frac{1}{n} \sum_{k=1}^{n} \log (k/n) \to -1$, the integral of $\log$ over $(0, 1]$.
 
 Source: derived here, from the bounds
-`n log n - n - log n + 1 ≤ log n! ≤ n log n - n + log n + 1` (`n ≥ 1`) of Mathlib's
+$n \log n - n - \log n + 1 \le \log n! \le n \log n - n + \log n + 1$ ($n \ge 1$) of Mathlib's
 `Real.le_sum_log` and `Real.sum_log_le`. -/
 theorem tendsto_log_factorial_div_sub_log :
     Tendsto (fun n : ℕ => Real.log (n ! : ℝ) / n - Real.log n) atTop (𝓝 (-1)) := by
@@ -93,12 +93,13 @@ theorem tendsto_log_factorial_div_sub_log :
       div_le_div_of_nonneg_right h2 hpos.le
     linarith
 
-/-- **The average of `log (1 + k/n)` tends to `2 log 2 - 1`.** For natural numbers `n`,
-`(log (2n)! - log n!) / n - log n → 2 log 2 - 1` as `n → ∞`; equivalently
-`(1/n) ∑_{k=1}^{n} log (1 + k/n) → 2 log 2 - 1`, the integral of `log` over `[1, 2]`.
+/-- **The average of $\log (1 + k/n)$ tends to $2 \log 2 - 1$.** For natural numbers $n$,
+$(\log (2n)! - \log n!) / n - \log n \to 2 \log 2 - 1$ as $n \to \infty$; equivalently
+$\frac{1}{n} \sum_{k=1}^{n} \log (1 + k/n) \to 2 \log 2 - 1$, the integral of $\log$ over
+$[1, 2]$.
 
-Source: derived here from `tendsto_log_factorial_div_sub_log`, since for `n ≥ 1` the expression
-is `2 f(2n) - f(n) + 2 log 2` with `f(m) = log m! / m - log m`. -/
+Source: derived here from `tendsto_log_factorial_div_sub_log`, since for $n \ge 1$ the
+expression is $2 f(2n) - f(n) + 2 \log 2$ with $f(m) = \log m! / m - \log m$. -/
 theorem tendsto_log_factorial_two_mul_sub_div_sub_log :
     Tendsto (fun n : ℕ => (Real.log ((2 * n) ! : ℝ) - Real.log (n ! : ℝ)) / n - Real.log n)
       atTop (𝓝 (2 * Real.log 2 - 1)) := by
