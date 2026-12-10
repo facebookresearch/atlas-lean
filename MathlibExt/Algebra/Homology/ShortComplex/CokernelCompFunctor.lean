@@ -36,10 +36,11 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasCokernels C]
 
 namespace ShortComplex
 
-/-- For a category `C` with zero morphisms and cokernels, sending a composable
-pair `X₀ → X₁ → X₂` to `coker(f) → coker(f ≫ g) → coker(g)` defines a functor
-from pairs of composable arrows to short complexes in `C`. The first map is induced
-by `g`, the second by the identity of `X₂`, and their composite is zero. -/
+/-- For a category $C$ with zero morphisms and cokernels, sending a composable pair $X_0
+\xrightarrow{f} X_1 \xrightarrow{g} X_2$ to $\operatorname{coker}(f) \to \operatorname{coker}(g
+\circ f) \to \operatorname{coker}(g)$ defines a functor from pairs of composable arrows to short
+complexes in $C$. The first map is induced by $g$, the second by the identity of $X_2$, and
+their composite is zero. -/
 noncomputable def cokernelCompFunctor : ComposableArrows C 2 ⥤ ShortComplex C :=
   let coker01Functor : ComposableArrows C 2 ⥤ C :=
     ComposableArrows.functorArrows C 0 1 2 ⋙ ComposableArrows.arrowFunctor ⋙ coker C
@@ -123,30 +124,30 @@ noncomputable def cokernelCompFunctor : ComposableArrows C 2 ⥤ ShortComplex C 
         exact (cancel_epi (cokernel.π f01)).1 h_eq }
   (ShortComplex.functorEquivalence (ComposableArrows C 2) C).functor.obj cokerCompAsFunctorCategory
 
-/-- For a composable pair `S` in a category with zero morphisms and cokernels,
-the first object of its cokernel short complex is the cokernel of `S₀ → S₁`. -/
+/-- For a composable pair $S$ in a category with zero morphisms and cokernels, the first object of
+its cokernel short complex is the cokernel of $S_0 \to S_1$. -/
 @[simp]
 lemma cokernelCompFunctor_obj_X₁ (S : ComposableArrows C 2) :
     (cokernelCompFunctor (C := C).obj S).X₁ = cokernel (S.map' 0 1) := rfl
 
-/-- For a composable pair `S` in a category with zero morphisms and cokernels,
-the middle object of its cokernel short complex is the cokernel of the composite
-`S₀ → S₂`. -/
+/-- For a composable pair $S$ in a category with zero morphisms and cokernels, the middle object of
+its cokernel short complex is the cokernel of the composite $S_0 \to S_2$. -/
 @[simp]
 lemma cokernelCompFunctor_obj_X₂ (S : ComposableArrows C 2) :
     (cokernelCompFunctor (C := C).obj S).X₂ = cokernel (S.map' 0 2) := rfl
 
-/-- For a composable pair `S` in a category with zero morphisms and cokernels,
-the final object of its cokernel short complex is the cokernel of `S₁ → S₂`. -/
+/-- For a composable pair $S$ in a category with zero morphisms and cokernels, the final object of
+its cokernel short complex is the cokernel of $S_1 \to S_2$. -/
 @[simp]
 lemma cokernelCompFunctor_obj_X₃ (S : ComposableArrows C 2) :
     (cokernelCompFunctor (C := C).obj S).X₃ = cokernel (S.map' 1 2) := rfl
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in
-/-- Let `φ : S → T` be a commuting diagram of composable pairs in a category
-with zero morphisms and cokernels. The first component of the induced cokernel-complex
-map satisfies `π(S₀ → S₁) ≫ τ₁ = φ₁ ≫ π(T₀ → T₁)`. -/
+/-- Let $\varphi : S \to T$ be a commuting diagram of composable pairs in a category with zero
+morphisms and cokernels, and write $\pi$ for cokernel projections. The first component of the
+induced cokernel-complex map satisfies $\tau_1 \circ \pi_{S_0 \to S_1} = \pi_{T_0 \to T_1} \circ
+\varphi_1$. -/
 @[reassoc]
 lemma cokernelCompFunctor_map_τ₁
     {S T : ComposableArrows C 2} (φ : S ⟶ T) :
@@ -161,9 +162,10 @@ lemma cokernelCompFunctor_map_τ₁
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in
-/-- Let `φ : S → T` be a commuting diagram of composable pairs in a category
-with zero morphisms and cokernels. The third component of the induced cokernel-complex
-map satisfies `π(S₁ → S₂) ≫ τ₃ = φ₂ ≫ π(T₁ → T₂)`. -/
+/-- Let $\varphi : S \to T$ be a commuting diagram of composable pairs in a category with zero
+morphisms and cokernels, and write $\pi$ for cokernel projections. The third component of the
+induced cokernel-complex map satisfies $\tau_3 \circ \pi_{S_1 \to S_2} = \pi_{T_1 \to T_2} \circ
+\varphi_2$. -/
 @[reassoc]
 lemma cokernelCompFunctor_map_τ₃
     {S T : ComposableArrows C 2} (φ : S ⟶ T) :
@@ -176,9 +178,9 @@ lemma cokernelCompFunctor_map_τ₃
         (ComposableArrows.naturality' φ 1 2) = _
   rw [cokernel.π_desc]
 
-/-- For a composable pair `S₀ → S₁ → S₂` with arrows `f`, `g` in a category
-with zero morphisms and cokernels, the first arrow `a` of its cokernel short complex
-is characterized on cokernel representatives by `π(f) ≫ a = g ≫ π(f ≫ g)`. -/
+/-- For a composable pair $S_0 \xrightarrow{f} S_1 \xrightarrow{g} S_2$ in a category with zero
+morphisms and cokernels, the first arrow $a$ of its cokernel short complex is characterized on
+cokernel representatives by $a \circ \pi_f = \pi_{g \circ f} \circ g$. -/
 lemma cokernelCompFunctor_obj_f (S : ComposableArrows C 2) :
     cokernel.π (S.map' 0 1) ≫ (cokernelCompFunctor (C := C).obj S).f =
       S.map' 1 2 ≫ cokernel.π (S.map' 0 2) := by
@@ -199,9 +201,9 @@ lemma cokernelCompFunctor_obj_f (S : ComposableArrows C 2) :
     cokernel.π_desc _ _ _
   exact this
 
-/-- For a composable pair `S₀ → S₁ → S₂` with arrows `f`, `g` in a category
-with zero morphisms and cokernels, the second arrow `b` of its cokernel short complex
-satisfies `π(f ≫ g) ≫ b = π(g)`. -/
+/-- For a composable pair $S_0 \xrightarrow{f} S_1 \xrightarrow{g} S_2$ in a category with zero
+morphisms and cokernels, the second arrow $b$ of its cokernel short complex satisfies $b \circ
+\pi_{g \circ f} = \pi_g$. -/
 lemma cokernelCompFunctor_obj_g (S : ComposableArrows C 2) :
     cokernel.π (S.map' 0 2) ≫ (cokernelCompFunctor (C := C).obj S).g =
       cokernel.π (S.map' 1 2) := by

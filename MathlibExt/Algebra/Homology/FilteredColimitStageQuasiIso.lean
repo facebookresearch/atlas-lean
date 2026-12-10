@@ -38,10 +38,12 @@ variable {I : Type t} {c : ComplexShape I}
 variable [HasColimitsOfShape J C]
 variable [(colim (J := J) (C := C)).PreservesHomology]
 
-/-- Every filtered colimit leg is a quasi-isomorphism.
+/-- Quasi-isomorphic legs of a filtered colimit of complexes.
 
-For an actual colimit cocone of K, homology-preserving colimits and quasi-isomorphic diagram
-transitions imply that its leg from every stage is a quasi-isomorphism. -/
+Let $C$ be an abelian category and $J$ a filtered category such that $C$ has colimits of shape
+$J$ and the colimit functor preserves homology. Let $K$ be a $J$-diagram of complexes of shape
+$c$ whose transition maps are all quasi-isomorphisms. Then for every colimit cocone $s$ of $K$,
+the leg $s.\iota_j$ from every stage $j$ is a quasi-isomorphism. -/
 theorem quasiIso_ι_of_isColimit_of_quasiIso_maps
     (K : J ⥤ HomologicalComplex C c) (s : Cocone K) (hs : IsColimit s)
     (hK : ∀ {i j : J} (f : i ⟶ j), QuasiIso (K.map f)) (j : J) :
