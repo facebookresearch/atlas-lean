@@ -6,7 +6,7 @@ $$
 \chi_{W_\ell}(\varphi)=1+2\sum_{j=1}^{\ell}\cos(j\varphi).
 $$
 
-The angle here is the angle in three-dimensional space: the diagonal element of $\mathrm{SU}(2)$ with entries $e^{i\theta},e^{-i\theta}$ maps to a rotation with angle $2\theta$.
+In Teleman’s coordinates, the image of $\operatorname{diag}(e^{i\theta},e^{-i\theta})$ fixes the first coordinate axis and rotates the other two coordinates through the oriented angle $\varphi=2\theta\pmod{2\pi}$.
 
 ## Depends on
 
@@ -19,7 +19,6 @@ The angle here is the angle in three-dimensional space: the diagonal element of 
 
 - [The SU(2) character at eigenangle θ](su2-character.md)
 - [Descent of a continuous SU(2) representation to SO(3)](descent.md)
-- [Worked Cl(3, 0) capstone: unit rotor action and explicit 2-to-1 double cover Spin(3) -> SO(3)](../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/worked-cl30-rotor-double-cover-so3.md)
 
 ## Sources
 

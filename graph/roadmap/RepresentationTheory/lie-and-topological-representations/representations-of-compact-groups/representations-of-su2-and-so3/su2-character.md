@@ -10,7 +10,7 @@ When $\sin\theta\ne0$, the same value is $\sin((n+1)\theta)/\sin\theta$. The sum
 
 ## Depends on
 
-- [The irreducible continuous representations of SU(2)](su2-classification.md)
+- [Characterization of $\mathrm{SU}(2)$](../../../../GroupTheory/linear-groups/the-special-unitary-group-su-2/mem-special-unitary-group-fin-two-iff.md)
 - [Diagonal rotation](../../../../GroupTheory/linear-groups/the-special-unitary-group-su-2/diag-rotation.md)
 - [Character of a representation](../../../finite-group-representations/characters-of-representations/representation-character.md)
 - [The center of $\mathrm{SU}(2)$](../../../../GroupTheory/linear-groups/the-special-unitary-group-su-2/mem-center-special-unitary-group-fin-two.md)
@@ -18,7 +18,6 @@ When $\sin\theta\ne0$, the same value is $\sin((n+1)\theta)/\sin\theta$. The sum
 ## Proof depends on
 
 - [Diagonalization in $\mathrm{SU}(2)$ up to conjugacy](../../../../GroupTheory/linear-groups/the-special-unitary-group-su-2/su2-conj-to-diag.md)
-- [Binary forms of degree n](../../../../NumberTheory/modular-forms-q-series/modular-forms/eichler-integrals/binary-form.md)
 
 ## Sources
 

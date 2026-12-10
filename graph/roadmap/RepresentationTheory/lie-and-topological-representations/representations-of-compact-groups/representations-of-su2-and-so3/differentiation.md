@@ -6,7 +6,8 @@ Differentiation at the identity followed by complex-linear extension gives an eq
 
 - [Characterization of $\mathrm{SU}(2)$](../../../../GroupTheory/linear-groups/the-special-unitary-group-su-2/mem-special-unitary-group-fin-two-iff.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Continuous semilinear representation](../../is-continuous-semilinear-representation.md)
+- [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Lie Module Cat](../../the-linear-category-of-lie-modules/lie-module-cat.md)
 - [Hom](../../the-linear-category-of-lie-modules/hom.md)
 - [Equivalence of categories](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
@@ -19,7 +20,7 @@ Differentiation at the identity followed by complex-linear extension gives an eq
 
 ## Expansion
 
-Attach integration of Lie algebra homomorphisms with simply connected source (Etingof, Theorem 9.12, p. 51, proved in §10.2.2, p. 58).
+Attach the Lie subgroup–subalgebra correspondence and the integration theorem for Lie algebra homomorphisms with simply connected source (Etingof, §9.3, Theorems 9.11–9.12, p. 51; §11.1, Corollary 11.2, p. 59).
 
 ## Sources
 

@@ -14,8 +14,7 @@ Let $p:\mathrm{SU}(2)\to\mathrm{SO}(3)$ be the rotation double cover and let $V_
 
 ## Proof depends on
 
-- [The center of $\mathrm{SU}(2)$](../../../../GroupTheory/linear-groups/the-special-unitary-group-su-2/mem-center-special-unitary-group-fin-two.md)
-- [The SU(2) character at eigenangle θ](su2-character.md)
+None.
 
 ## Sources
 

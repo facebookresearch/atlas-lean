@@ -7,7 +7,8 @@ Let $p:\mathrm{SU}(2)\to\mathrm{SO}(3)$ be the rotation double cover. Pullback a
 - [Low-dimensional isomorphism Spin(3) ≅ SU(2)](../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/low-dimensional-isomorphism-spin3-su2.md)
 - [The center of $\mathrm{SU}(2)$](../../../../GroupTheory/linear-groups/the-special-unitary-group-su-2/mem-center-special-unitary-group-fin-two.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Continuous semilinear representation](../../is-continuous-semilinear-representation.md)
+- [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Kernel of a homomorphism from a group](../../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
 
 ## Proof depends on
