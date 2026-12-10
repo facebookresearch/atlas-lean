@@ -22,18 +22,18 @@ namespace WantedExt.Combinatorics.UnimodularMatrixDiagonalWanted
 
 def lastIdx {d : ℕ} (hd : 1 ≤ d) : Fin d := ⟨d - 1, by omega⟩
 
-/-- **Generalized diagonal specified by a unimodular matrix** (Robin Pemantle, Mark C. Wilson
-and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded 2nd ed., Cambridge
-University Press, 2024, §2.1, p. 33 (coefficient field) and Definition 2.40, p. 66,
-https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=66). Let $d \ge 1$ and let
-$H(\boldsymbol{x}, y) = \sum_{(\boldsymbol{k}, j) \in \mathbb{N}^d \times \mathbb{N}}
-h_{\boldsymbol{k}, j} \boldsymbol{x}^{\boldsymbol{k}} y^j$ be a formal power series over
-$\mathbb{C}$. Let $M$ be a $d \times d$ integer matrix with $\det M = 1$ or $\det M = -1$
-(unimodular) and all entries nonnegative. Treating multi-indices as column vectors, the
-$M$-diagonal of $H$ is the $d$-variable series $G$ with coefficient $h_{\boldsymbol{k}, k_d}$
-at $\boldsymbol{x}^{\boldsymbol{r}}$ for each $\boldsymbol{r} \in \mathbb{N}^d$, where
-$\boldsymbol{k} = M\boldsymbol{r}$; the nonnegative entries keep $M\boldsymbol{r}$ in
-$\mathbb{N}^d$. -/
+/-- **Generalized diagonal specified by a unimodular matrix**
+
+Let $d\ge 1$ and let $H$ be a formal power series over $\mathbb C$ in $d+1$ variables.
+Write $h_{\boldsymbol k,j}$ for the coefficient of $\boldsymbol x^{\boldsymbol k}y^j$ in $H$.
+Let $M$ be an integer $d\times d$ matrix with determinant $\pm1$ and nonnegative entries.
+For each column vector $\boldsymbol r\in\mathbb N^d$, put $\boldsymbol k=M\boldsymbol r$.
+The $M$-diagonal of $H$ is the $d$-variable series whose coefficient at
+$\boldsymbol x^{\boldsymbol r}$ is $h_{\boldsymbol k,k_d}$.
+
+Source: Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several
+Variables*, expanded 2nd ed., Cambridge University Press, 2024, §2.1, p. 33 (coefficient field),
+and Definition 2.40, p. 66, https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=66 -/
 public def_wanted mDiagonal {d : ℕ} (hd : 1 ≤ d)
     (M : Matrix (Fin d) (Fin d) ℤ)
     (hMdet : M.det = 1 ∨ M.det = -1)
