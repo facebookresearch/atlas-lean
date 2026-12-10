@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.BDeuExpansion
+public import Domains.Biology.StatisticalGenetics.AssociationTests.BDeuExpansion
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Tactic.NormNum
 
@@ -27,7 +27,7 @@ set_option autoImplicit false
 open WantedExt.Biology.BDeuPurityWanted
 open WantedExt.Biology.BDeuExpansionWanted
 
-namespace DomainsTest.Biology.BDeuExpansion
+namespace DomainsTest.Biology.StatisticalGenetics.AssociationTests.BDeuExpansion
 
 /-- The original counts: one case and one control in the single instantiation. -/
 def counts : Fin 1 → Fin 2 → ℕ := fun _ _ => 1
@@ -66,4 +66,4 @@ example : bdeuLocalScore 4 (fun i => ∑ k, split i k) split = 1 / 4 := by
   simp only [bdeuLocalScore, split, Fin.prod_univ_two, Fin.sum_univ_two]
   norm_num [gamma_two, Real.Gamma_one, gamma_three]
 
-end DomainsTest.Biology.BDeuExpansion
+end DomainsTest.Biology.StatisticalGenetics.AssociationTests.BDeuExpansion
