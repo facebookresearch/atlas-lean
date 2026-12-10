@@ -80,8 +80,9 @@ theorem PolyManyOneRed.exists_oneQuery {L K : DecisionProblem} (h : PolyManyOneR
   simp [evalOracle, hq, answer_single, hcorrect]
 
 /-- **Many-one reduction implies Cook reduction.** Every polynomial-time many-one reduction of
-binary languages is a polynomial-time Turing reduction. Derived by using the reduction value
-as a single oracle query (Arora and Barak, Chapter 2, Definition 2.7 and Exercise 12). -/
+binary languages is a polynomial-time Turing reduction.
+
+Source: Arora and Barak, Chapter 2, Definition 2.7 and Exercise 12 (2007 web draft). -/
 theorem PolyManyOneRed.polyTuringRed {L K : DecisionProblem} (h : PolyManyOneRed L K) :
     PolyTuringRed L K := by
   obtain ⟨f, q, final, hf, hg, _, hrun⟩ := h.exists_oneQuery
