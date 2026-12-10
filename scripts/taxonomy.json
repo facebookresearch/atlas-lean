@@ -542,7 +542,9 @@
    "title": "Geometry",
    "description": "Geometry studies shapes, spaces, transformations, curvature, and the invariants preserved by geometric equivalence.",
    "fields": [
-    {"slug": "affine-and-projective-geometry", "title": "Affine and projective geometry", "description": "Affine spaces over modules: affine maps and equivalences, affine subspaces, affine combinations and barycentric coordinates, affine independence and simplices; and projective spaces of vector spaces with their subspaces, independence and collinearity. Metric notions are under Euclidean geometry.", "msc": ["51A05", "51A15", "51M05", "51N10"], "subfields": []},
+    {"slug": "affine-and-projective-geometry", "title": "Affine and projective geometry", "description": "Incidence in affine and projective planes, projective completion, configurations and coordinates, transformations, the projective line and conics; ruled graphs and multiple-view geometry. For affine bases, combinations and maps, or the linear algebra of projectivization, see Linear algebra.", "msc": ["51A05", "51A15", "51M05", "51N10"], "subfields": [
+     {"slug": "projective-line", "title": "The projective line", "description": "Cross-ratios, harmonic conjugates and the topology of the projective line over proper nontrivially normed fields.", "msc": ["51N30", "51A25"]}
+    ]},
     {"slug": "euclidean-geometry", "title": "Euclidean geometry", "description": "Classical synthetic and metric geometry of the Euclidean plane and space: triangles, circles, conics, polygons, isometries and the foundations of geometry.", "msc": ["51M04", "51M05", "51M09", "51M15", "51N20", "20H15"], "subfields": [
      {"slug": "angles", "title": "Euclidean angles", "description": "Angles between vectors or rays, and the rotations, bisectors and right triangles they describe.", "subfields": [{"slug": "euclidean-affine-spaces", "title": "Euclidean affine spaces", "description": "Real inner product spaces and Euclidean affine spaces of any dimension: unoriented and oriented angles, orthogonal projections onto affine subspaces, signed distances, and volumes of simplices. Plane rotations and other Euclidean isometries are under isometries and symmetry."}]},
      {"slug": "area-and-volume", "title": "Euclidean area and volume", "description": "Areas and volumes in Euclidean space, from explicit simplex formulas to bounds for sets of given diameter."},
@@ -13990,7 +13992,7 @@
   "MathlibExt/Analysis/Calculus/PowerGrowthBadSet": {"to": "Analysis/complex-analysis/entire-functions", "title": "Wiman–Valiron theory"},
   "MathlibExt/Analysis/Calculus/ReciprocalDifferenceSqrtBound": {"to": "Analysis/inequalities", "title": "Bound on a difference of reciprocals"},
   "MathlibExt/Analysis/Calculus/SaturatingArgmin": {"to": "Analysis/real-functions/differential-calculus", "title": "Local extrema and the second-derivative test"},
-  "MathlibExt/Analysis/Calculus/ScottishBook44": {"to": "Geometry/affine-and-projective-geometry", "title": "Doubly ruled surfaces"},
+  "MathlibExt/Analysis/Calculus/ScottishBook44": {"to": "Geometry/affine-and-projective-geometry", "title": "Doubly ruled graphs in affine three-space", "folder": "doubly-ruled-surfaces"},
   "MathlibExt/Analysis/Calculus/ScottishBook66": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Existence of mixed partial derivatives"},
   "MathlibExt/Analysis/Calculus/ScottishBook83": {"to": "Analysis/real-functions/continuity-and-functional-equations", "title": "Pointwise and uniform Hölder conditions"},
   "MathlibExt/Analysis/Calculus/SignedRadialNotDifferentiable": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Continuity and differentiability at the origin in the plane"},
@@ -24785,7 +24787,7 @@
   "MathlibExt/Topology/ChabautySpaceDisconnectedRealSubgroup": {"to": "Topology/topological-groups", "title": "Spaces of closed subgroups"},
   "MathlibExt/Topology/ClosedSubsetDescent": {"to": "Topology/topological-spaces", "title": "Open covers"},
   "MathlibExt/Topology/Compactification/OnePoint/Inversion": {"to": "Topology/compactness", "title": "One-point compactification"},
-  "MathlibExt/Topology/Compactification/OnePoint/ProjectiveLineHomeomorph": {"to": "Geometry/affine-and-projective-geometry", "title": "The projective line as a line with a point at infinity"},
+  "MathlibExt/Topology/Compactification/OnePoint/ProjectiveLineHomeomorph": {"to": "Geometry/affine-and-projective-geometry/projective-line", "title": "The projective line as a line with a point at infinity", "folder": "one-point-compactification"},
   "MathlibExt/Topology/Compactification/OnePoint/ProjectiveLineThreePoints": {"to": "AlgebraicGeometry/algebraic-curves", "title": "Javanpeykar's bound for Belyi curves"},
   "MathlibExt/Topology/Compactification/OnePoint/ThreePointReduction": {"to": "AlgebraicGeometry/algebraic-curves", "title": "Javanpeykar's bound for Belyi curves"},
   "MathlibExt/Topology/Connected/Frontier": {"to": "Topology/general-topology", "title": "Connectedness"},

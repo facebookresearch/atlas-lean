@@ -12,13 +12,13 @@ Then $(\mathcal{A}, \mathcal{L}_c)$ is an affine plane, its projective completio
 
 ## Depends on
 
-- [Projective completion of an affine plane](projective-completion-of-an-affine-plane.md)
+- [Projective completion of an affine plane](../projective-completion-of-an-affine-plane.md)
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
-- [Synthetic projective plane](synthetic-projective-plane.md)
+- [Synthetic projective plane](../synthetic-projective-plane.md)
 
 ## Proof depends on
 
-- [Projective completion of an affine plane](projective-completion-of-an-affine-plane.md)
+- [Projective completion of an affine plane](../projective-completion-of-an-affine-plane.md)
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
 
 ## Sources

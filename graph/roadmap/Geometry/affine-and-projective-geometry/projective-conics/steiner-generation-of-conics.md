@@ -12,14 +12,14 @@ In particular, five points in $\mathbb{P}(V)$ with no three collinear determine 
 ## Depends on
 
 - [Nondegenerate projective conic and pole-polar duality](nondegenerate-projective-conic.md)
-- [Projectivity and projective linear group](projectivity-and-projective-linear-group.md)
-- [Projective invariance and characterization of cross-ratio](projective-invariance-of-cross-ratio.md)
+- [Projectivity and projective linear group](../projective-transformations-and-cross-ratio/projectivity-and-projective-linear-group.md)
+- [Projective invariance and characterization of cross-ratio](../projective-line/projective-invariance-of-cross-ratio.md)
 
 ## Proof depends on
 
 - [Nondegenerate projective conic and pole-polar duality](nondegenerate-projective-conic.md)
-- [Existence and uniqueness of a projectivity on projective frames](fundamental-theorem-of-projective-frames.md)
-- [Projective invariance and characterization of cross-ratio](projective-invariance-of-cross-ratio.md)
+- [Existence and uniqueness of a projectivity on projective frames](../projective-transformations-and-cross-ratio/fundamental-theorem-of-projective-frames.md)
+- [Projective invariance and characterization of cross-ratio](../projective-line/projective-invariance-of-cross-ratio.md)
 
 ## Sources
 
