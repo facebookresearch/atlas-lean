@@ -126,7 +126,7 @@ variable (E : Environment)
 noncomputable def vacancyFilling (θ : ℝ) : ℝ := E.f θ / θ
 
 /-- The Beveridge curve: steady-state employment $N(\theta) = 1/\bigl((1 - s) + s/f(\theta)\bigr)$
-at tightness $\theta$, for job-finding probability $f$ and job-destruction probability $s$.
+at tightness $\theta > 0$, for job-finding probability $f$ and job-destruction probability $s$.
 
 Source: P. Michaillat, "Do Matching Frictions Explain Unemployment? Not in Bad Times", *American
 Economic Review* 102(4) (2012), 1721–1750, read as posted on the author's site: Section I.A,
@@ -278,8 +278,8 @@ theorem f_lt_one {θ : ℝ} (hθ : 0 ≤ θ) : E.f θ < 1 := by
       linarith) (le_max_right _ _)
   linarith
 
-/-- **The recruiting-expense factor lies in $(0, 1)$.** For a job-destruction probability
-$s \in (0, 1)$ and a discount factor $\delta \in (0, 1)$, the factor
+/-- **The recruiting-expense factor lies in $(0, 1)$.** In a matching environment with
+job-destruction probability $s \in (0, 1)$ and discount factor $\delta \in (0, 1)$, the factor
 $\kappa = 1 - \delta (1 - s)$ satisfies $0 < \kappa < 1$.
 
 Source: derived here, for the factor $1 - (1 - s)\,\delta$ in condition (14) of P. Michaillat,
@@ -363,13 +363,16 @@ theorem tendsto_beveridge_atTop : Tendsto E.beveridge atTop (𝓝 1) := by
   rw [div_one, sub_add_cancel, div_one] at h
   exact h
 
-/-- **The Beveridge curve increases continuously from $0$ to $1$.** For a job-finding
-probability $f$ and a job-destruction probability $s$, the Beveridge curve
+/-- **The Beveridge curve increases continuously from $0$ to $1$.** In a matching environment
+with job-finding probability $f$ and job-destruction probability $s$, the Beveridge curve
 $N(\theta) = 1/\bigl((1 - s) + s/f(\theta)\bigr)$ is strictly increasing and continuous on
 $(0, \infty)$, tends to $0$ as $\theta \to 0^+$, and tends to $1$ as $\theta \to \infty$.
 
-Here $f$ is continuously differentiable on $[0, \infty)$ with $f' > 0$, $f(0) = 0$ and
-$f(\theta) \to 1$ as $\theta \to \infty$, and $s \in (0, 1)$.
+Here a matching environment has a job-finding probability $f$, continuously differentiable on
+$[0, \infty)$ with $f' > 0$, $f(0) = 0$ and $f(\theta) \to 1$ as $\theta \to \infty$, a
+vacancy-filling probability $q(\theta) = f(\theta)/\theta$, continuously differentiable,
+positive and nonincreasing on $(0, \infty)$, a job-destruction probability $s \in (0, 1)$ and
+a discount factor $\delta \in (0, 1)$.
 
 Source: derived here, for the Beveridge curve (3) of P. Michaillat, "Do Matching Frictions Explain
 Unemployment? Not in Bad Times", *American Economic Review* 102(4) (2012), 1721–1750, read as
