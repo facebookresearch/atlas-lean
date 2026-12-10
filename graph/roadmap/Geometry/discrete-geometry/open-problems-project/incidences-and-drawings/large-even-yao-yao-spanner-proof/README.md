@@ -11,4 +11,5 @@ This chapter separates the intermediate graphs and their stretch bounds from the
 - [Trapezoidal Yao graphs](trapezoidal-yao-graph.md)
 - [Stretch bound for the trapezoidal Yao graph away from grid rays](trapezoidal-yao-spanners.md)
 - [A short trapezoidal path below an empty curved trapezoid](short-path-below-empty-trapezoid.md)
-- [The large-even Yao–Yao graph spans trapezoidal Yao edges away from grid rays](yao-yao-spans-trapezoidal-edges.md)
+- [Bounds for a retained sender below the baseline](retained-sender-below-trapezoid.md)
+- [The large-even Yao–Yao graph spans trapezoidal Yao edges away from grid rays](yao-yao-stretch-on-trapezoidal-arcs.md)
