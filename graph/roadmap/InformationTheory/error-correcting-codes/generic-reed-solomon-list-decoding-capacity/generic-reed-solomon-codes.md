@@ -8,5 +8,5 @@ For a field $\mathbb{F}$ and evaluation points $\alpha = (\alpha_1, \dots, \alph
 
 ## Sources
 
-- Joshua Brakensiek, Sivakanth Gopi, Visu Makam, "Generic Reed-Solomon codes achieve list-decoding capacity", STOC (2023), SIAM Journal on Computing (2024); arXiv:2206.05256, Section 1.1 and its footnote 3 (genericity).
+- Joshua Brakensiek, Sivakanth Gopi, Visu Makam, "Generic Reed-Solomon codes achieve list-decoding capacity", STOC (2023), SIAM Journal on Computing (2024); arXiv:2206.05256v2, Section 1.1 and its footnote 3 (genericity).
 - Zeyu Guo, Zihan Zhang, "Randomly punctured Reed-Solomon codes achieve the list decoding capacity over polynomial-size alphabets", FOCS (2023); arXiv:2304.01403.
