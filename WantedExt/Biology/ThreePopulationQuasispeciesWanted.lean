@@ -26,7 +26,9 @@ open Filter Topology Polynomial
 open MathlibExt.Biology.Dynamics.Quasispecies
 open Domains.Biology.CancerGenomics.ThreeClassQuasispecies
 
-/-- Stable anomalous, genetically unstable, and malignant mutant fractions, in that order. -/
+/-- Vectors $(x_0, x_1, x_2) \in \mathbb{R}^3$, read as the fractions of stable anomalous,
+genetically unstable and malignant mutant cells; coordinates may be negative and need not sum to
+one. -/
 abbrev State := Fin 3 → ℝ
 
 /-- Nonnegative cell fractions of total mass one. -/
@@ -37,19 +39,25 @@ def simplex : Set State :=
 /-- The affine plane containing the population simplex, allowing signed coordinates. -/
 def massPlane : Set State := {x | ∑ i, x i = 1}
 
-/-- The weighted sum `∑ i, f i * x i`; on the simplex it is the population mean fitness. -/
+/-- For $f, x \in \mathbb{R}^3$, the sum $f_0x_0 + f_1x_1 + f_2x_2$; for $x$ in the simplex it is
+the population mean fitness. -/
 def meanFitness (f x : State) : ℝ := ∑ i, f i * x i
 
 def malignantPoint : State := ![0, 0, 1]
 
-/-- Lyapunov stability relative to `S`, quantified over every finite forward solution. -/
+/-- For a set $S \subseteq \mathbb{R}^3$, a vector field $F$ on $\mathbb{R}^3$ and a point $p$: for
+every $\varepsilon > 0$ there is $\delta > 0$ such that every solution $x$ of $x' = F(x)$ on an
+interval $[0, T]$, $T > 0$, with $x(0) \in S$ and $\|x(0) - p\| < \delta$ satisfies
+$\|x(t) - p\| < \varepsilon$ for all $t \in [0, T]$ (maximum norm). -/
 def StableOn (S : Set State) (F : State → State) (p : State) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ (T : ℝ) (x : ℝ → State), 0 < T →
     IsIntegralCurveOn x (fun _ ↦ F) (Set.Icc 0 T) →
     x 0 ∈ S → dist (x 0) p < δ → ∀ t ∈ Set.Icc 0 T, dist (x t) p < ε
 
-/-- Local attraction includes forward existence and convergence for every solution;
-it is relative to the specified set of initial states. -/
+/-- For a set $S \subseteq \mathbb{R}^3$, a vector field $F$ on $\mathbb{R}^3$ and a point $p$:
+there is $\delta > 0$ such that every $y \in S$ with $\|y - p\| < \delta$ is the initial value of
+a solution of $x' = F(x)$ on $[0, \infty)$, and every solution on $[0, \infty)$ with
+$x(0) \in S$ and $\|x(0) - p\| < \delta$ converges to $p$ (maximum norm). -/
 def AttractsOn (S : Set State) (F : State → State) (p : State) : Prop :=
   ∃ δ > 0,
     (∀ y ∈ S, dist y p < δ → ∃ x : ℝ → State, x 0 = y ∧
@@ -60,13 +68,21 @@ def AttractsOn (S : Set State) (F : State → State) (p : State) : Prop :=
 def AsymptoticallyStableOn (S : Set State) (F : State → State) (p : State) : Prop :=
   StableOn S F p ∧ AttractsOn S F p
 
-/-- Along the fidelity path `s ↦ (Q s, R s)`, with field `field f (Q s) (R s)`, the equilibrium
-branches `p` and `v` exchange stability at `s = c`: on an interval around `c` both branches are
-`C²`, lie in the affine mass plane and are equilibria; they meet at `c` with distinct slopes; at
-`c` the tangent matrix has the eigenvalue `0` and one negative eigenvalue; near the crossing
-point they are the only equilibria of the mass plane; and `p` is asymptotically stable and `v`
-unstable on the mass plane below `c`, the reverse above `c`. The invading branch may have
-signed coordinates on one side of the crossing. -/
+/-- For fitnesses $f \in \mathbb{R}^3$, fidelities $s \mapsto (Q(s), R(s))$, curves $p, v$ in
+$\mathbb{R}^3$ and $c \in \mathbb{R}$: for some $\varepsilon, \eta > 0$,
+- $p$ and $v$ are $C^2$ on $(c - \varepsilon, c + \varepsilon)$, and for $|s - c| < \varepsilon$
+  the points $p(s)$ and $v(s)$ lie on the plane $x_0 + x_1 + x_2 = 1$ and are equilibria of the
+  model with fidelities $Q(s), R(s)$;
+- $p(c) = v(c)$ and $p'(c) \ne v'(c)$;
+- at $s = c$, the derivative of the field at $p(c)$, restricted to that plane, has eigenvalues $0$
+  and $a$ for some $a < 0$;
+- for $|s - c| < \varepsilon$, the only equilibria on the plane within $\eta$ of $p(c)$ are $p(s)$
+  and $v(s)$;
+- relative to the plane, for $c - \varepsilon < s < c$ the point $p(s)$ is asymptotically stable
+  (stable and attracting, in the senses of the stability and attraction pages of this topic) and
+  $v(s)$ is not stable, and for $c < s < c + \varepsilon$ the reverse holds.
+
+One of the two branches may have negative coordinates on one side of the crossing. -/
 def TranscriticalExchange (f : State) (Q R : ℝ → ℝ) (p v : ℝ → State) (c : ℝ) : Prop :=
   ∃ ε > 0, ∃ η > 0,
     ContDiffOn ℝ 2 p (Set.Ioo (c - ε) (c + ε)) ∧

@@ -25,7 +25,7 @@ $$x_0^\ast = \frac{(f_0Q - f_1Q')(f_0Q - f_2)}{\varphi}, \quad x_1^\ast = \frac{
 
 with $\varphi = (f_0Q - f_1Q')(f_0Q - f_2) + f_0(1-Q)(f_0Q - f_2) + f_1(1-Q')f_0(1-Q)$, admissible when these are positive.
 
-If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Four crossings are transcritical exchanges of stability, with stability taken on the affine plane $x_0 + x_1 + x_2 = 1$, where coordinates may be signed:
+If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Four crossings are transcritical exchanges of stability, with stability taken on the affine plane $x_0 + x_1 + x_2 = 1$, where coordinates may be signed. At each such crossing the two branches named meet with distinct slopes; along the plane the linearization at the meeting point has eigenvalues $0$ and one negative value; no other equilibrium lies nearby; and the branch stable before the crossing becomes unstable after it while the other becomes asymptotically stable:
 
 | Crossing | Side condition | Branches | Stable before the crossing |
 | --- | --- | --- | --- |
