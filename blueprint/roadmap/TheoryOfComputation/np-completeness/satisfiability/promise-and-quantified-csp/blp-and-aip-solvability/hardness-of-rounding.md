@@ -8,7 +8,7 @@ $$
 (\mathcal Q,k)=(\mathrm{AIP},4),\quad(\mathrm{BLP},5),\quad\text{or}\quad(\mathrm{BLP+AIP},5).
 $$
 
-This is the statement that, for every total NP search problem $\Lambda$, there is a template $(\mathbb A,\mathbb B)\in\mathcal S^{\mathcal Q}_k$ such that $\Lambda$ many-one reduces in polynomial time to $\mathrm{sPCSP}_{\mathcal Q}(\mathbb A,\mathbb B)$. The reduction builds an accepted instance and recovers a solution to the original input from **any** homomorphism returned. For AIP and BLP the same assertion holds with $k=2$ when $\Lambda$ ranges only over tally TFNP (unary inputs). Larrauri proves this in arXiv:2504.04639v4, Theorems 3.1(1–2), 3.2(1–2) and 3.3(1); Theorem 1.1 (p. 3) is its informal summary.
+This is the statement that, for every total NP search problem $\Lambda$, there is a template $(\mathbb A,\mathbb B)\in\mathcal S^{\mathcal Q}_k$ such that $\Lambda$ many-one reduces in polynomial time to $\mathrm{sPCSP}_{\mathcal Q}(\mathbb A,\mathbb B)$. The reduction builds an accepted instance and recovers a solution to the original input from **any** homomorphism returned. It also states that, for AIP and BLP, the same holds with $k=2$ when $\Lambda$ ranges only over tally TFNP (unary inputs). Larrauri proves this in arXiv:2504.04639v4, Theorems 3.1(1–2), 3.2(1–2) and 3.3(1); Theorem 1.1 (p. 3) is its informal summary.
 
 These are hardness statements about *families*: the template may depend on $\Lambda$. They do not give one TFNP-complete template or separate decision PCSP from ordinary search PCSP.
 

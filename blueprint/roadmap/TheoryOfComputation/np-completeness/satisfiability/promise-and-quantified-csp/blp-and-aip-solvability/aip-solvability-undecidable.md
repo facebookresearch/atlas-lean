@@ -1,6 +1,6 @@
 # AIP solvability is undecidable on left domains of size at most two, as a statement
 
-This is the statement that there is no algorithm that, given a finite promise template $(\mathbb A,\mathbb B)$ with $|A|\le2$, decides whether AIP solves $\mathrm{PCSP}(\mathbb A,\mathbb B)$. Equivalently, the family $\mathcal S^{\mathrm{AIP}}_2$ is undecidable. The input here is the template, not an instance of the affine integer system. No two-element bound is imposed on $B$. Larrauri proves this as Theorem 3.1(3) of arXiv:2504.04639v4 (p. 8).
+This is the statement that there is no algorithm that, given a finite promise template $(\mathbb A,\mathbb B)$ with $|A|\le2$, decides whether AIP solves $\mathrm{PCSP}(\mathbb A,\mathbb B)$. Equivalently, it states that the family $\mathcal S^{\mathrm{AIP}}_2$ is undecidable. The input here is the template, not an instance of the affine integer system. No two-element bound is imposed on $B$. Larrauri proves this as Theorem 3.1(3) of arXiv:2504.04639v4 (p. 8).
 
 ## Expansion
 
