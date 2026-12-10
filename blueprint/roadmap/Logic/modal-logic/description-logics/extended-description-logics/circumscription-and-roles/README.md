@@ -28,3 +28,9 @@ When only concept names are minimized or fixed, instance checking, satisfiabilit
 ## Sources
 
 - P. A. Bonatti, C. Lutz and F. Wolter, [*The Complexity of Circumscription in Description Logic*](https://jair.org/index.php/jair/article/download/10620/25399), *Journal of Artificial Intelligence Research* 35 (2009), 717–773, doi:10.1613/jair.2763: the introduction (pp. 719–720), §2.2 (p. 726), Proposition 7 (p. 728), Theorems 10 and 15 and the paragraph after Theorem 10 (pp. 731–732, 739), §5 (pp. 745–747), §6 (pp. 747–754), Table 2 and §8 (p. 757), and Appendix C (pp. 767–769).
+
+- [Alc Frame](alc-frame.md)
+
+- [Frame Consequence Data](frame-consequence-data.md)
+
+- [Is Based On](is-based-on.md)
