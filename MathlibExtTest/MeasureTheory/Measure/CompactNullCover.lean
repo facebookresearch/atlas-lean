@@ -33,3 +33,15 @@ example : ∃ (r : ℝ) (P : Finset (Fin 2 → ℝ)), 0 < r ∧ r < 1 ∧ 0 ∈ 
     (δ := 1) (by norm_num) one_pos
   obtain ⟨p, hp, _⟩ := mem_iUnion₂.mp (hc (mem_singleton (0 : Fin 2 → ℝ)))
   exact ⟨r, P, hr, hr', (mem_singleton_iff.mp (hP hp)) ▸ hp, hsum⟩
+
+-- Both kinds of covers in the textbook statement apply to the same singleton in the Euclidean plane.
+example : (∃ (k : ℕ) (l u : Fin k → Fin 2 → ℝ),
+    (∃ j, ∀ i, (0 : ℝ) ∈ Ioo (l j i) (u j i)) ∧ ∑ j, ∏ i, (u j i - l j i) < 1) ∧
+    (∃ (k : ℕ) (c : Fin k → EuclideanSpace ℝ (Fin 2)) (r : Fin k → ℝ),
+    (∃ j, 0 ∈ ball (c j) (r j)) ∧ (∀ j, 0 < r j ∧ r j < 1 / 2) ∧ ∑ j, (r j) ^ 2 < 1) := by
+  obtain ⟨hbox, hball⟩ := exists_finite_rectangle_and_ball_covers
+    (K := ({0} : Set (EuclideanSpace ℝ (Fin 2)))) isCompact_singleton (measure_singleton _)
+  obtain ⟨k, l, u, _, hcov, hsum⟩ := hbox 1 one_pos
+  obtain ⟨m, c, r, hr, hc, hcost⟩ := hball 1 one_pos (1 / 2) (by norm_num)
+  exact ⟨⟨k, l, u, mem_iUnion.mp (hcov (mem_singleton _)), hsum⟩,
+    ⟨m, c, r, mem_iUnion.mp (hc (mem_singleton _)), hr, hcost⟩⟩

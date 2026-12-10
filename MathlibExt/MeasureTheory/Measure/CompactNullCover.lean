@@ -147,4 +147,48 @@ theorem exists_cube_cover_card_mul_pow_lt {n : ℕ} {K : Set (Fin n → ℝ)} (h
   · simpa [measureReal_def, Real.volume_pi_ball _ hr, hr.le, Finset.sum_const, nsmul_eq_mul,
       ENNReal.toReal_ofReal (pow_nonneg (by positivity : 0 ≤ 2 * r) n)] using hsum
 
+/-- **Finite rectangle and ball coverings of a compact null set.** Let $K\subseteq\mathbb R^n$
+be compact and of measure zero. Given $\varepsilon>0$, there is a finite cover of $K$ by open
+rectangles such that the sum of their volumes is less than $\varepsilon$. Here a rectangle is a
+product of open intervals, and its volume is the product of their lengths. Given also $\delta>0$,
+there is a finite cover of $K$ by open Euclidean balls with positive radii $r_j<\delta$ such that
+$\sum_j r_j^n<\varepsilon$.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.3, Proposition
+10.3.7, p. 112. Measure zero is expressed using Lebesgue volume. -/
+theorem exists_finite_rectangle_and_ball_covers {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))}
+    (hK : IsCompact K) (hnull : volume K = 0) :
+    (∀ ε > 0, ∃ (k : ℕ) (l u : Fin k → Fin n → ℝ), (∀ j i, l j i < u j i) ∧
+      K ⊆ ⋃ j, {x | ∀ i, x i ∈ Ioo (l j i) (u j i)} ∧
+      ∑ j, ∏ i, (u j i - l j i) < ε) ∧
+    (∀ ε > 0, ∀ δ > 0, ∃ (k : ℕ) (c : Fin k → EuclideanSpace ℝ (Fin n)) (r : Fin k → ℝ),
+      (∀ j, 0 < r j ∧ r j < δ) ∧ K ⊆ ⋃ j, ball (c j) (r j) ∧ ∑ j, (r j) ^ n < ε) := by
+  classical
+  constructor
+  · intro ε hε
+    let S := WithLp.ofLp '' K
+    have hS : IsCompact S := hK.image (PiLp.continuous_ofLp 2 (fun _ : Fin n => ℝ))
+    have hz : volume S = 0 := by
+      rw [← (PiLp.volume_preserving_ofLp (Fin n)).measure_preimage
+        hS.measurableSet.nullMeasurableSet]
+      simpa [S, Set.preimage_image_eq _ (WithLp.ofLp_injective 2)] using hnull
+    obtain ⟨r, P, hr, _, _, hcov, hsum⟩ := exists_cube_cover_card_mul_pow_lt hS hz hε one_pos
+    let e := Fintype.equivFin (↥P)
+    refine ⟨Fintype.card (↥P), fun j i => (e.symm j).val i - r,
+      fun j i => (e.symm j).val i + r, fun _ _ => by linarith, ?_, ?_⟩
+    · intro x hx
+      obtain ⟨p, hp, hxp⟩ := mem_iUnion₂.mp (hcov (mem_image_of_mem _ hx))
+      refine mem_iUnion.mpr ⟨e ⟨p, hp⟩, ?_⟩
+      simpa [Set.mem_pi] using hxp
+    · simpa [show ∀ a : ℝ, a + r - (a - r) = 2 * r by intro; ring] using hsum
+  · intro ε hε δ hδ
+    obtain ⟨r, P, hr, hrd, _, hcov, hsum⟩ :=
+      exists_euclidean_ball_cover_card_mul_pow_lt hK hnull hε hδ
+    let e := Fintype.equivFin (↥P)
+    refine ⟨Fintype.card (↥P), fun j => (e.symm j).val, fun _ => r, fun _ => ⟨hr, hrd⟩, ?_, ?_⟩
+    · intro x hx
+      obtain ⟨p, hp, hxp⟩ := mem_iUnion₂.mp (hcov hx)
+      exact mem_iUnion.mpr ⟨e ⟨p, hp⟩, by simpa using hxp⟩
+    · simpa using hsum
+
 end CompactNullCover
