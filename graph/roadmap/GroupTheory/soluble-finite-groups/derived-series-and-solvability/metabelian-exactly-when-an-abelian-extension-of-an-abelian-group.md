@@ -17,4 +17,4 @@ Let $G$ be a group. Then $G$ has a [normal subgroup](../../group-basics/normal-s
 
 ## Sources
 
-- K. Conrad, *Subgroup series II*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries2.pdf>, Remark 3.9, p. 7 (metabelian groups are those of solvable length at most $2$).
+- K. Conrad, *Subgroup series II*, author’s PDF generated 24 November 2024, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries2.pdf>, Remark 3.9, p. 7 (metabelian groups are those of solvable length at most $2$).

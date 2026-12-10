@@ -1,4 +1,4 @@
-# The commutator subgroup of a symmetric group on at least five points is the alternating group
+# The commutator subgroup of a symmetric group on a finite set of at least five points is the alternating group
 
 Let $X$ be a finite set with at least $5$ elements. Then the [commutator subgroup](../../../commutators-and-engel-conditions/commutator-subgroup.md) of the [symmetric group](../../../automorphisms/automorphism-groups/symmetric-group.md) $S_X$ of permutations of $X$ is the [alternating group](../../../permutation-groups/symmetric-groups/alternating-group.md) $A_X$: $[S_X, S_X] = A_X$.
 

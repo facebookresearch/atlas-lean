@@ -16,4 +16,4 @@ Let $G$ be a group and let $H$ and $K$ be normal subgroups of $G$. If $H$ and $K
 
 ## Sources
 
-- K. Conrad, *Subgroup series I*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf>, Corollary 5.13(2), p. 17.
+- K. Conrad, *Subgroup series I*, author’s PDF generated 18 June 2025, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf>, Corollary 5.13(2), p. 17.
