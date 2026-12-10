@@ -6,7 +6,7 @@ Let $(G,\sigma)$ be an undirected vertex-coloured graph. For vertex-disjoint col
 - (K2) $(G,\sigma) = (H,\sigma_H) \nabla (H',\sigma_{H'})$ with $\sigma(V(H)) \cap \sigma(V(H')) = \emptyset$; or
 - (K3) $(G,\sigma) = (H,\sigma_H) \,\dot\cup\, (H',\sigma_{H'})$ with $\sigma(V(H)) \cap \sigma(V(H')) \in \{\sigma(V(H)), \sigma(V(H'))\}$,
 
-where $(H,\sigma_H)$ and $(H',\sigma_{H'})$ are hc-cographs. A *co-RBMG* is a graph that is both a cograph and a [reciprocal best match graph](connected-components-of-a-reciprocal-best-match-graph.md).
+where $(H,\sigma_H)$ and $(H',\sigma_{H'})$ are hc-cographs. A *co-RBMG* is a graph that is both a cograph and a [reciprocal best match graph](restricted-trees-explain-rbmg-components.md).
 
 **Theorem.**
 
@@ -16,7 +16,8 @@ where $(H,\sigma_H)$ and $(H',\sigma_{H'})$ are hc-cographs. A *co-RBMG* is a gr
 
 ## Depends on
 
-- [Connected components of a reciprocal best match graph](connected-components-of-a-reciprocal-best-match-graph.md)
+- [Restricted trees explain RBMG components](restricted-trees-explain-rbmg-components.md)
+- [RBMGs characterized by connected components](rbmgs-characterized-by-connected-components.md)
 
 ## Expansion
 
