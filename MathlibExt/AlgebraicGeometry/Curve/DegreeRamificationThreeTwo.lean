@@ -20,7 +20,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -109,14 +109,6 @@ private theorem ord_sub_algebraMap_eq_of_ord_neg {t : F} (ht : t ≠ 0) (c : K)
     lt_of_le_of_lt (w.adicValuation_algebraMap_le_one c) ((ord_neg_iff w ht).1 h)
   rw [Place.ord, Place.ord, Valuation.map_sub_eq_of_lt_left _ hv]
 
-private theorem ord_eq_zero_of_ord_sub_algebraMap_pos {t : F} {c : K} (hc : c ≠ 0)
-    (htc : t - algebraMap K F c ≠ 0) (h : 0 < w.ord (t - algebraMap K F c)) : w.ord t = 0 := by
-  have hv : w.adicValuation (t - algebraMap K F c) < w.adicValuation (algebraMap K F c) := by
-    rw [adicValuation_algebraMap w hc]; exact (ord_pos_iff w htc).1 h
-  have : t = (t - algebraMap K F c) + algebraMap K F c := by ring
-  rw [Place.ord, this, Valuation.map_add_eq_of_lt_right _ hv, adicValuation_algebraMap w hc,
-    WithZero.log_one, neg_zero]
-
 private theorem ord_eq_of_ord_sub_algebraMap_neg {t : F} (c : K) (htc : t - algebraMap K F c ≠ 0)
     (h : w.ord (t - algebraMap K F c) < 0) : w.ord t = w.ord (t - algebraMap K F c) := by
   have := ord_sub_algebraMap_eq_of_ord_neg w htc (-c) h
@@ -204,6 +196,42 @@ theorem Divisor.degree_eq_finrank_adjoin_of_eq_max_neg_ord_of_isSeparable {K F :
 
 end PoleDivisor
 
+/-- If every place of `F / K` has degree `1`, then the degree of a divisor is the sum of its
+coefficients over its support. -/
+private theorem degree_eq_sum_support {K F : Type*} [Field K] [Field F] [Algebra K F]
+    (hdeg : ∀ v : Place K F, v.deg = 1) (E : Divisor K F) :
+    Divisor.degree E = ∑ v ∈ E.support, E v :=
+  calc Divisor.degree E = ∑ v ∈ E.support, E v * (v.deg : ℤ) :=
+        Finsupp.liftAddHom_apply (fun v : Place K F => AddMonoidHom.mulRight (v.deg : ℤ)) E
+    _ = _ := by simp only [hdeg, Nat.cast_one, mul_one]
+
+/-- Let `F / K` have principal divisors and every place of degree `1`, and let `f : F` be nonzero.
+Then the zeros `S` and the poles `T` of `f` form finite sets, and the orders of `f` over `S` and
+over `T` add up to `0`. -/
+private theorem exists_zeros_poles_sum_ord_eq_zero {K F : Type*} [Field K] [Field F]
+    [Algebra K F] [HasPrincipalDivisors K F] (hdeg : ∀ v : Place K F, v.deg = 1) {f : F}
+    (hf : f ≠ 0) :
+    ∃ S T : Finset (Place K F), (∀ v, v ∈ S ↔ 0 < v.ord f) ∧ (∀ v, v ∈ T ↔ v.ord f < 0) ∧
+      ∑ v ∈ S, v.ord f + ∑ v ∈ T, v.ord f = 0 := by
+  classical
+  obtain ⟨D, hD, hD0⟩ := HasPrincipalDivisors.exists_divisor (K := K) f hf
+  set S := D.support.filter (fun v => 0 < v.ord f) with hSdef
+  set T := D.support.filter (fun v => v.ord f < 0) with hTdef
+  have hS : ∀ v, v ∈ S ↔ 0 < v.ord f := fun v => by
+    rw [hSdef, Finset.mem_filter, Finsupp.mem_support_iff, hD v]; omega
+  have hT : ∀ v, v ∈ T ↔ v.ord f < 0 := fun v => by
+    rw [hTdef, Finset.mem_filter, Finsupp.mem_support_iff, hD v]; omega
+  have hsupp : D.support = S ∪ T := by
+    ext v
+    rw [Finset.mem_union, hS, hT, Finsupp.mem_support_iff, hD v]
+    omega
+  have hdisj : Disjoint S T := Finset.disjoint_filter.2 fun _ _ h => h.asymm
+  refine ⟨S, T, hS, hT, ?_⟩
+  have h := degree_eq_sum_support hdeg D
+  rw [hD0, hsupp, Finset.sum_union hdisj] at h
+  simp only [hD] at h
+  linarith
+
 /-- **Degrees of divisors with ramification orders three and two.** Let `k` be algebraically
 closed and `y : F` transcendental over `k` with `F` finite and separable over `k(y)`, such that
 every zero of `y` has order `3` and every zero of `y - 1728` has order `2`. Let `m` be a
@@ -236,21 +264,8 @@ theorem six_mul_degree_eq_mul_finrank_of_forall_eq_weightFloor_of_ord_eq_three_t
   have hy0 : y ≠ 0 := fun h => hy (h ▸ isAlgebraic_zero)
   have hyc : y - algebraMap k F 1728 ≠ 0 := fun h => hy (by
     rw [sub_eq_zero] at h; rw [h]; exact isAlgebraic_algebraMap (1728 : k))
-  obtain ⟨Dj, hDj, hDj0⟩ := HasPrincipalDivisors.exists_divisor (K := k) (F := F) y hy0
-  obtain ⟨Dc, hDc, hDc0⟩ :=
-    HasPrincipalDivisors.exists_divisor (K := k) (F := F) (y - algebraMap k F 1728) hyc
-  set S0 := Dj.support.filter (fun v => 0 < v.ord y) with hS0def
-  set S1 := Dc.support.filter (fun v => 0 < v.ord (y - algebraMap k F 1728)) with hS1def
-  set T := Dj.support.filter (fun v => v.ord y < 0) with hTdef
-  have hS0 : ∀ v, v ∈ S0 ↔ 0 < v.ord y := fun v => by
-    rw [hS0def, Finset.mem_filter, Finsupp.mem_support_iff, hDj v]
-    exact ⟨And.right, fun h => ⟨ne_of_gt h, h⟩⟩
-  have hS1 : ∀ v, v ∈ S1 ↔ 0 < v.ord (y - algebraMap k F 1728) := fun v => by
-    rw [hS1def, Finset.mem_filter, Finsupp.mem_support_iff, hDc v]
-    exact ⟨And.right, fun h => ⟨ne_of_gt h, h⟩⟩
-  have hT : ∀ v, v ∈ T ↔ v.ord y < 0 := fun v => by
-    rw [hTdef, Finset.mem_filter, Finsupp.mem_support_iff, hDj v]
-    exact ⟨And.right, fun h => ⟨ne_of_lt h, h⟩⟩
+  obtain ⟨S0, T, hS0, hT, hsum_j⟩ := exists_zeros_poles_sum_ord_eq_zero hdeg1 hy0
+  obtain ⟨S1, T', hS1, hT', hsum_c⟩ := exists_zeros_poles_sum_ord_eq_zero hdeg1 hyc
   let P : Divisor k F := ∑ v ∈ T, Finsupp.single v (-(v.ord y))
   have hP : ∀ v : Place k F, P v = max 0 (-v.ord y) := by
     intro v
@@ -266,28 +281,7 @@ theorem six_mul_degree_eq_mul_finrank_of_forall_eq_weightFloor_of_ord_eq_three_t
     have : ∑ v ∈ T, -(v.ord y) = n := hPdeg'.symm.trans hPdeg
     rw [Finset.sum_neg_distrib] at this
     linarith
-  have hdegsum : ∀ E : Divisor k F, Divisor.degree E = ∑ v ∈ E.support, E v := by
-    intro E
-    conv_lhs => rw [← Finsupp.sum_single E]
-    rw [Finsupp.sum, map_sum]
-    simp only [Divisor.degree_single, hdeg1, Nat.cast_one, mul_one]
-  have hsupp_j : Dj.support = S0 ∪ T := by
-    ext v
-    rw [Finset.mem_union, hS0, hT, Finsupp.mem_support_iff, hDj v]
-    constructor
-    · intro h; rcases lt_trichotomy (v.ord y) 0 with h' | h' | h'
-      · exact Or.inr h'
-      · exact absurd h' h
-      · exact Or.inl h'
-    · rintro (h | h) <;> omega
-  have hdisj_0T : Disjoint S0 T := by
-    rw [Finset.disjoint_left]; intro v h0' hT'
-    have := (hS0 v).1 h0'; have := (hT v).1 hT'; omega
-  have hS0sum : ∑ v ∈ S0, v.ord y = n := by
-    have h := hdegsum Dj
-    rw [hDj0, hsupp_j, Finset.sum_union hdisj_0T] at h
-    simp only [hDj] at h
-    linarith
+  have hS0sum : ∑ v ∈ S0, v.ord y = n := by linarith [hsum_j, hTsum]
   have hnpos : 0 < n := by
     have : 0 < Module.finrank k⟮y⟯ F := Module.finrank_pos
     rw [hn]; exact_mod_cast this
@@ -308,29 +302,17 @@ theorem six_mul_degree_eq_mul_finrank_of_forall_eq_weightFloor_of_ord_eq_three_t
     fun v hv => ord_sub_algebraMap_eq_zero_of_ord_pos v hy0 hk hv
   have hpole_c : ∀ v : Place k F, v.ord y < 0 → v.ord (y - algebraMap k F 1728) = v.ord y :=
     fun v hv => ord_sub_algebraMap_eq_of_ord_neg v hy0 1728 hv
-  have hzero_j : ∀ v : Place k F, 0 < v.ord (y - algebraMap k F 1728) → v.ord y = 0 :=
-    fun v hv => ord_eq_zero_of_ord_sub_algebraMap_pos v hk hyc hv
   have hpole_j : ∀ v : Place k F, v.ord (y - algebraMap k F 1728) < 0 →
       v.ord y = v.ord (y - algebraMap k F 1728) :=
     fun v hv => ord_eq_of_ord_sub_algebraMap_neg v 1728 hyc hv
-  have hsupp_c : Dc.support = S1 ∪ T := by
+  have hT'T : T' = T := by
     ext v
-    rw [Finset.mem_union, hS1, hT, Finsupp.mem_support_iff, hDc v]
+    rw [hT', hT]
     constructor
-    · intro h; rcases lt_trichotomy (v.ord (y - algebraMap k F 1728)) 0 with h' | h' | h'
-      · right; rw [hpole_j v h']; exact h'
-      · exact absurd h' h
-      · exact Or.inl h'
-    · rintro (h | h)
-      · exact ne_of_gt h
-      · rw [hpole_c v h]; exact ne_of_lt h
-  have hdisj_1T : Disjoint S1 T := by
-    rw [Finset.disjoint_left]; intro v h1 hT'
-    have := (hS1 v).1 h1; have := hzero_j v this; have := (hT v).1 hT'; omega
+    · intro h; rw [hpole_j v h]; exact h
+    · intro h; rw [hpole_c v h]; exact h
   have hS1sum : ∑ v ∈ S1, v.ord (y - algebraMap k F 1728) = n := by
-    have h := hdegsum Dc
-    rw [hDc0, hsupp_c, Finset.sum_union hdisj_1T] at h
-    simp only [hDc] at h
+    rw [hT'T] at hsum_c
     have : ∑ v ∈ T, v.ord (y - algebraMap k F 1728) = ∑ v ∈ T, v.ord y :=
       Finset.sum_congr rfl fun v hv => hpole_c v ((hT v).1 hv)
     linarith
@@ -367,7 +349,7 @@ theorem six_mul_degree_eq_mul_finrank_of_forall_eq_weightFloor_of_ord_eq_three_t
     rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3] at hv
     exact hv (by ring)
   have hDdeg : Divisor.degree D = ∑ v ∈ S0 ∪ S1 ∪ T, D v := by
-    rw [hdegsum D]
+    rw [degree_eq_sum_support hdeg1 D]
     exact Finset.sum_subset hDsupp (fun v _ hv => by rwa [Finsupp.mem_support_iff, not_not] at hv)
   have hsumD : ∑ v ∈ S0 ∪ S1 ∪ T, D v =
       ∑ v ∈ S0 ∪ S1 ∪ T, ((if v ∈ S0 then 2 * (m : ℤ) else 0) + (if v ∈ S1 then (m : ℤ) else 0) +

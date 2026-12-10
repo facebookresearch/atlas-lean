@@ -9,9 +9,11 @@ Water at and below the land surface and the materials it moves through: catchmen
 - [Unit hydrograph](part-01/unit-hydrograph/README.md)
 - [Flood frequency and return period](part-01/flood-frequency-and-return-period/README.md)
 - [Muskingum flood routing](part-01/muskingum-flood-routing/README.md)
+- [Level-pool reservoir routing](part-01/level-pool-routing/README.md)
 - [Reservoir storage capacity by the sequent-peak method](part-01/reservoir-storage-capacity-by-the-sequent-peak-m/README.md)
 - [Green–Ampt infiltration](part-01/green-ampt-infiltration/README.md)
 - [Latent heat flux and evaporation](part-01/latent-heat-flux-and-evaporation/README.md)
+- [Glaciology: from snow layers to glacier-wide surface balance](part-01/glaciology/README.md)
 - [Manning's equation](part-01/manning-s-equation/README.md)
 - [Specific energy and critical depth in open channels](part-01/specific-energy-and-critical-depth-in-open-chann/README.md)
 - [Gradually varied flow profiles](part-01/gradually-varied-flow-profiles/README.md)
@@ -19,6 +21,8 @@ Water at and below the land surface and the materials it moves through: catchmen
 - [Streeter–Phelps oxygen deficit](part-01/streeter-phelps-oxygen-deficit/README.md)
 - [Steady diffusive hillslope](part-01/steady-diffusive-hillslope/README.md)
 - [Agricultural water and nutrient budgets](part-01/agricultural-water-and-nutrient-budgets/README.md)
+- [Highway runoff monitoring](part-01/highway-runoff-monitoring/README.md)
+- [Limnology and freshwater monitoring](part-01/limnology-and-freshwater-monitoring/README.md)
 
 ## [Groundwater, solute transport and soil mechanics](part-02/README.md)
 
@@ -39,5 +43,6 @@ Water at and below the land surface and the materials it moves through: catchmen
 - [Infinite-slope stability](part-02/infinite-slope-stability/README.md)
 - [Rankine earth pressure](part-02/rankine-earth-pressure/README.md)
 - [Modified Cam-Clay yield surface](part-02/modified-cam-clay-yield-surface/README.md)
+- [Multispecies reactive transport conservation](part-02/multispecies-reactive-transport-conservation/README.md)
 - [Unsaturated flow](part-02/unsaturated-flow/README.md)
 - [Reactive transport](part-02/reactive-transport/README.md)

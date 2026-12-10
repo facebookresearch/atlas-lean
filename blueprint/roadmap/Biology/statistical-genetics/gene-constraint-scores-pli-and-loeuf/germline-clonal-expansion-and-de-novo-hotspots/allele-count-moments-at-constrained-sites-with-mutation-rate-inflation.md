@@ -12,21 +12,21 @@ $$\mathbb E(k) = \kappa\,\frac{n\,\mathbb E(\mu)}{s},\qquad \operatorname{Var}(k
 
 Thus population allele counts at constrained sites scale linearly in $\kappa$ in the mean, and comparing observed counts with the rate-model expectation estimates the expansion factor.
 
-## Depends on
+## Expansion
+
+A gamma variable with shape $4N_e\mu$ and scale $1/(4N_e s)$ has mean $\mu/s$ (the deterministic mutation–selection equilibrium) and variance $\mu/(4N_e s^2)$ (drift around it). For fixed $\mu$, the Poisson–gamma mixture gives $\mathbb E(k\mid\mu) = n\mu/s$ and $\operatorname{Var}(k\mid\mu) = n\mu/s + n^2\mu/(4N_e s^2)$. The law of total variance then gives $\operatorname{Var}(k) = \mathbb E_\mu[\operatorname{Var}(k\mid\mu)] + \operatorname{Var}_\mu[\mathbb E(k\mid\mu)]$, which is the sum of the three displayed terms. Replacing $\mu$ by $\kappa\mu$ multiplies the first two terms by $\kappa$ and the third by $\kappa^2$. The rate-heterogeneity term can be estimated from the residual dispersion of the mutation-rate model, separating CES-driven excess from ordinary rate variation among sites. The same study reports that CES raises the average mutation rate of candidate loss-of-function driver genes roughly $17$-fold.
+
+Statement prerequisites:
 
 - [Mean PTV count at mutation-selection balance](../../posterior-of-the-heterozygous-selection-coeffici/balance-mean.md): the mean count $n\mu/s$
 - [Marginal mass of a Poisson mixture](../../../../Probability/bayesian-statistics/empirical-bayes-and-tweedie-s-formula/poisson-mixture-mass.md): the Poisson–gamma sampling model
 
-## Proof depends on
+Proof prerequisites:
 
 - [Mean of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
 - [Variance of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
 - [Mean of the Poisson distribution](../../../population-genetics/haldane-s-survival-probability-of-a-beneficial-m/mean-poisson-measure.md)
-- [Total variance splits into true-score and error variance](../../../../Probability/not-yet-classified/part-15/true-score/variance-eq-variance-cond-exp-add-varian.md): the law of total variance
-
-## Expansion
-
-A gamma variable with shape $4N_e\mu$ and scale $1/(4N_e s)$ has mean $\mu/s$ (the deterministic mutation–selection equilibrium) and variance $\mu/(4N_e s^2)$ (drift around it). For fixed $\mu$, the Poisson–gamma mixture gives $\mathbb E(k\mid\mu) = n\mu/s$ and $\operatorname{Var}(k\mid\mu) = n\mu/s + n^2\mu/(4N_e s^2)$. The law of total variance then gives $\operatorname{Var}(k) = \mathbb E_\mu[\operatorname{Var}(k\mid\mu)] + \operatorname{Var}_\mu[\mathbb E(k\mid\mu)]$, which is the sum of the three displayed terms. Replacing $\mu$ by $\kappa\mu$ multiplies the first two terms by $\kappa$ and the third by $\kappa^2$. The rate-heterogeneity term can be estimated from the residual dispersion of the mutation-rate model, separating CES-driven excess from ordinary rate variation among sites. The same study reports that CES raises the average mutation rate of candidate loss-of-function driver genes roughly $17$-fold.
+- [Total variance splits into true-score and error variance](../../../../Probability/statistical-estimation/item-response-models/reliability-and-generalizability/variance-eq-variance-cond-exp-add-varian.md): the law of total variance
 
 ## Sources
 

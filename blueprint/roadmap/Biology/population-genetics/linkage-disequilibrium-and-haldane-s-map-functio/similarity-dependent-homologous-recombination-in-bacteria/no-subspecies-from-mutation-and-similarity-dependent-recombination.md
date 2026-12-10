@@ -10,6 +10,10 @@ which is the exact large-population limit of the corresponding individual-based 
 
 Consequently, in a finite population of $N$ bacteria at stationarity the genome frequencies converge in probability to $q_\Lambda$ as $N\to\infty$, and sampled genomes are asymptotically independent: similarity-dependent homologous recombination alone cannot split an infinite population into stable subspecies; any clustering must come from drift, selection or other asymmetries.
 
+## Proof depends on
+
+- [LaSalle's invariance principle](../../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
+
 ## Expansion
 
 The Lyapunov function is the relative entropy $H(\mu_\Lambda\,\|\,q_\Lambda)=\sum_x\mu_\Lambda(x)\ln\bigl(\mu_\Lambda(x)/q_\Lambda(x)\bigr)$. For a finite stochastic matrix $P$ with an invariant positive measure $\hat\mu$, relative entropy to $\hat\mu$ cannot increase under $\mu\mapsto\mu P$. Over a short time $dt$, mutation is a linear Markov step with invariant law $q_\Lambda$, so it does not increase $H(\cdot\,\|\,q_\Lambda)$. Recombination on $I$, for the current $\mu$ frozen, is a linear Markov step whose invariant law is the product $\mu_{\Lambda\setminus I}\otimes\mu_I$ (this uses the symmetry of $\varphi$) and which preserves both marginals; combining the entropy inequality for this step with the chain rule for relative entropy and the product form of $q_\Lambda$ shows that recombination does not increase $H(\cdot\,\|\,q_\Lambda)$ either. Hence $H$ is non-increasing along trajectories, and a LaSalle argument, using irreducibility of mutation to show that $H$ strictly decreases unless $\mu=q_\Lambda$, yields uniqueness of the fixed point and global convergence.

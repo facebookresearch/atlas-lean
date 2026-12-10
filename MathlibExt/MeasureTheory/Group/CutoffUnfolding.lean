@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 Portions adapted from `anthropics/fermats-last-theorem`, commit
 6e837e75355538c7f80bab5b956861e86c4eacc2, in
 https://github.com/anthropics/fermats-last-theorem/blob/6e837e75355538c7f80bab5b956861e86c4eacc2/P2M/Sol/S_MeasureTheory_integral_mul_eq_integral_integral_subgroup_mul_mul_of_forall_integral_translate_eq_one.lean
-Copyright (c) 2026 Anthropic, PBC. Licensed under Apache 2.0:
+Copyright 2026 Anthropic, PBC
+Licensed under Apache 2.0:
 https://www.apache.org/licenses/LICENSE-2.0.
 The source NOTICE also credits the respective Mathlib authors, Apache 2.0.
 -/
@@ -61,7 +62,7 @@ private theorem integrable_normalized_kernel {g : X → ℂ} {w : X → ℝ}
       (Complex.measurable_ofReal.comp
         (hw.comp (hact.comp (measurable_snd.prodMk measurable_fst))))
   refine ⟨hm.aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm, lintegral_prod _ hm.enorm.aemeasurable]
+  rw [hasFiniteIntegral_iff_enorm, lintegral_prod _ hm.eNorm.aemeasurable]
   have hn (x : X) (a : A) :
       ‖g x * (w (a • x) : ℂ)‖ₑ = ‖g x‖ₑ * ENNReal.ofReal (w (a • x)) := by
     rw [enorm_mul]

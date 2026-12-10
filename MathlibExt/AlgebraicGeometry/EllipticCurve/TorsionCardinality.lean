@@ -16,7 +16,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -116,8 +116,7 @@ private theorem smul_formula_or_zero [W.IsElliptic] {n : ℕ} (_hn : 0 < n) {x�
   have heq : (W.baseChange K).toAffine.Equation x₀ y₀ := h.left
   have hψsq := (W.baseChange K).evalEval_ψ_sq heq (n : ℤ)
   constructor
-  ·
-    intro hΨ
+  · intro hΨ
     have hψ : ((W.baseChange K).ψ (n : ℤ)).evalEval x₀ y₀ ≠ 0 := by
       intro h0
       exact hΨ (by rw [← hψsq, h0]; exact zero_pow two_ne_zero)
@@ -145,8 +144,7 @@ private theorem smul_formula_or_zero [W.IsElliptic] {n : ℕ} (_hn : 0 < n) {x�
           ((W.baseChange K).Φ (n : ℤ)).eval x₀
       rw [← hψsq, div_mul_cancel₀ _ (pow_ne_zero 2 hψ),
         (W.baseChange K).evalEval_φ heq]
-  ·
-    intro hΨ
+  · intro hΨ
     have hψ0 : ((W.baseChange K).ψ (n : ℤ)).evalEval x₀ y₀ = 0 :=
       sq_eq_zero_iff.mp (hψsq.trans hΨ)
     rw [← natCast_zsmul]
@@ -324,7 +322,7 @@ private theorem finite_not_squarefree_fiber [IsAlgClosed K] [W.IsElliptic] {n : 
     finite_setOf_isRoot hWr
   refine Set.Finite.subset (hroots.image (fun x => F'.eval x / G.eval x)) ?_
   intro c hc
-  rw [Set.mem_setOf_eq] at hc
+  rw [Set.mem_ofPred_eq] at hc
   unfold Squarefree at hc
   push Not at hc
   obtain ⟨q, hq2, hqu⟩ := hc
@@ -769,8 +767,7 @@ private theorem card_nTorsion_odd_fibers [W.IsElliptic] {n : ℕ} (hodd : Odd n)
   have hn0 : n ≠ 0 := by rintro rfl; simp at hn
   obtain ⟨Q, hQ⟩ := exists_double_fiber_card W hodd hn
   by_cases hQQ : Q = -Q
-  ·
-    exfalso
+  · exfalso
     simp only [← hQQ, or_self] at hQ
     rw [card_smul_fiber W hodd hn Q] at hQ
     have hfin : Finite (nTorsion W (K := K) n) := by
@@ -789,8 +786,7 @@ private theorem card_nTorsion_odd_fibers [W.IsElliptic] {n : ℕ} (hodd : Odd n)
     rw [hcoe] at hdvdn
     have hodd' := Nat.odd_iff.mp hodd
     omega
-  ·
-    have hdisj : Disjoint (fun P : W.toAffine⟮K⟯ => n • P = Q)
+  · have hdisj : Disjoint (fun P : W.toAffine⟮K⟯ => n • P = Q)
         (fun P : W.toAffine⟮K⟯ => n • P = -Q) := by
       rw [Pi.disjoint_iff]
       intro P
@@ -1147,8 +1143,7 @@ private theorem card_nTorsion_mul_of_coprime {m n : ℕ} (hmn : Nat.Coprime m n)
         ⟨((m : ℤ) * a) • (P : W.toAffine⟮K⟯), ?_⟩),
       fun x => ⟨(x.1 : W.toAffine⟮K⟯) + (x.2 : W.toAffine⟮K⟯), ?_⟩,
       fun P => ?_, fun x => ?_⟩
-    ·
-      show m • (((n : ℤ) * b) • (P : W.toAffine⟮K⟯)) = 0
+    · show m • (((n : ℤ) * b) • (P : W.toAffine⟮K⟯)) = 0
       have hP : ((m : ℤ) * (n : ℤ)) • (P : W.toAffine⟮K⟯) = 0 := by
         have h := P.2
         show _ = _
@@ -1158,8 +1153,7 @@ private theorem card_nTorsion_mul_of_coprime {m n : ℕ} (hmn : Nat.Coprime m n)
       rw [← natCast_zsmul, smul_smul,
         show (m : ℤ) * ((n : ℤ) * b) = b * ((m : ℤ) * (n : ℤ)) by ring,
         ← smul_smul, hP, smul_zero]
-    ·
-      show n • (((m : ℤ) * a) • (P : W.toAffine⟮K⟯)) = 0
+    · show n • (((m : ℤ) * a) • (P : W.toAffine⟮K⟯)) = 0
       have hP : ((m : ℤ) * (n : ℤ)) • (P : W.toAffine⟮K⟯) = 0 := by
         have h := P.2
         rw [show (m : ℤ) * (n : ℤ) = ((m * n : ℕ) : ℤ) by push_cast; ring,
@@ -1168,8 +1162,7 @@ private theorem card_nTorsion_mul_of_coprime {m n : ℕ} (hmn : Nat.Coprime m n)
       rw [← natCast_zsmul, smul_smul,
         show (n : ℤ) * ((m : ℤ) * a) = a * ((m : ℤ) * (n : ℤ)) by ring,
         ← smul_smul, hP, smul_zero]
-    ·
-      show (m * n) • ((x.1 : W.toAffine⟮K⟯) + (x.2 : W.toAffine⟮K⟯)) = 0
+    · show (m * n) • ((x.1 : W.toAffine⟮K⟯) + (x.2 : W.toAffine⟮K⟯)) = 0
       have hx1 : m • (x.1 : W.toAffine⟮K⟯) = 0 := x.1.2
       have hx2 : n • (x.2 : W.toAffine⟮K⟯) = 0 := x.2.2
       rw [smul_add]
@@ -1178,13 +1171,11 @@ private theorem card_nTorsion_mul_of_coprime {m n : ℕ} (hmn : Nat.Coprime m n)
       have h2 : (m * n) • (x.2 : W.toAffine⟮K⟯) = 0 := by
         rw [← smul_smul, hx2, smul_zero]
       rw [h1, h2, add_zero]
-    ·
-      apply Subtype.ext
+    · apply Subtype.ext
       show ((n : ℤ) * b) • (P : W.toAffine⟮K⟯) + ((m : ℤ) * a) • (P : W.toAffine⟮K⟯) =
         (P : W.toAffine⟮K⟯)
       rw [← add_zsmul, show (n : ℤ) * b + (m : ℤ) * a = 1 by linarith [hBez], one_zsmul]
-    ·
-      have hm1 : (m : ℤ) • (x.1 : W.toAffine⟮K⟯) = 0 := by
+    · have hm1 : (m : ℤ) • (x.1 : W.toAffine⟮K⟯) = 0 := by
         rw [natCast_zsmul]; exact x.1.2
       have hn2 : (n : ℤ) • (x.2 : W.toAffine⟮K⟯) = 0 := by
         rw [natCast_zsmul]; exact x.2.2
