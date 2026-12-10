@@ -50,14 +50,17 @@ inductive Stk (R : ℕ)
 /-- **All stacks, listed.** -/
 def Stk.all (R : ℕ) : List (Stk R) := .X :: .O :: .A :: .B :: .T :: (List.finRange R).map .reg
 
+/-- **No stack is listed twice.** -/
 theorem Stk.all_nodup (R : ℕ) : (Stk.all R).Nodup := by
   have h : ((List.finRange R).map Stk.reg).Nodup :=
     (List.nodup_finRange R).map fun _ _ h => Stk.reg.inj h
   simp [Stk.all, h]
 
+/-- **Every stack is listed.** -/
 theorem Stk.mem_all {R : ℕ} (k : Stk R) : k ∈ Stk.all R := by
   cases k <;> simp [Stk.all]
 
+/-- **Finitely many stacks.** -/
 instance (R : ℕ) : Fintype (Stk R) := Fintype.ofList (Stk.all R) Stk.mem_all
 
 /-- **Labels of the register machine.** Three input labels, the labels of the instruction at
@@ -76,6 +79,7 @@ variable {R : ℕ} (N : ℕ)
 /-- **Addresses as labels.** An address, cut off at `N`. -/
 def toPc (n : ℕ) : Fin (N + 1) := ⟨min n N, by omega⟩
 
+/-- **Addresses up to `N` are kept.** -/
 theorem toPc_val {n : ℕ} (h : n ≤ N) : (toPc N n).val = n := by simp [toPc, h]
 
 variable {N}

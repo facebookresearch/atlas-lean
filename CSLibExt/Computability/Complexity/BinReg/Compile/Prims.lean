@@ -50,6 +50,8 @@ def move2 (a b c : K) (self next : Λ) : TM2.Stmt (BΓ K) Λ Bool :=
       (.push b (fun _ => false) <| .push c (fun _ => false) <| .goto fun _ => self))
     (.goto fun _ => next)
 
+/-- **Running `move2`.** From `self` with `a` holding `p`, the machine reaches `next` in `|p| + 1`
+steps with `a` empty and `p` reversed on top of `b` and of `c`, every other stack unchanged. -/
 theorem move2_run {M : Λ → TM2.Stmt (BΓ K) Λ Bool} {a b c : K} {self next : Λ}
     (hM : M self = move2 a b c self next) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     ∀ (p : List Bool) (v : Bool) (S : ∀ k, List (BΓ K k)), S a = p →
@@ -80,6 +82,8 @@ theorem move2_run {M : Λ → TM2.Stmt (BΓ K) Λ Bool} {a b c : K} {self next :
 def drain (a : K) (self next : Λ) : TM2.Stmt (BΓ K) Λ Bool :=
   .pop a (fun _ o => o.isSome) <| .branch id (.goto fun _ => self) (.goto fun _ => next)
 
+/-- **Running `drain`.** From `self` with `a` holding `p`, the machine reaches `next` in `|p| + 1`
+steps with `a` empty, every other stack unchanged. -/
 theorem drain_run {M : Λ → TM2.Stmt (BΓ K) Λ Bool} {a : K} {self next : Λ}
     (hM : M self = drain a self next) :
     ∀ (p : List Bool) (v : Bool) (S : ∀ k, List (BΓ K k)), S a = p →
@@ -110,6 +114,9 @@ def scanS (a o : K) (self next : Λ) : TM2.Stmt (BΓ K) Λ Bool :=
       (.goto fun _ => self))
     (.push o (fun _ => false) <| .goto fun _ => next)
 
+/-- **Running `scanS`.** From `self` with `a` holding `p`, the machine reaches `next` within `|p| +
+1` steps with whether `p` contains `true` pushed onto `o`, every stack other than `a` and `o`
+unchanged. -/
 theorem scanS_run {M : Λ → TM2.Stmt (BΓ K) Λ Bool} {a o : K} {self next : Λ}
     (hM : M self = scanS a o self next) (hao : a ≠ o) :
     ∀ (p : List Bool) (v : Bool) (S : ∀ k, List (BΓ K k)), S a = p →
@@ -156,6 +163,8 @@ def readAB (A B : K) (act : Option Bool → Option Bool → TM2.Stmt (BΓ K) Λ 
       (readB B act (some true)) (readB B act (some false)))
     (readB B act none)
 
+/-- **One read of `A` and `B`.** Executing `readAB` pops one bit of each of `A` and `B` (none from
+an empty stack) and continues with `act` on the bits read. -/
 theorem stepAux_readAB {A B : K} (hAB : A ≠ B)
     (act : Option Bool → Option Bool → TM2.Stmt (BΓ K) Λ Bool) (v : Bool)
     (S : ∀ k, List (BΓ K k)) : ∃ v',
@@ -188,12 +197,16 @@ def trAct (op : Op) (q : Q) (T : K) (fin : Bool → Λ) (next : Q → Λ) (x y :
   | none, none => pushList T (Compile.fin op q).1 (.goto fun _ => fin (Compile.fin op q).2)
   | x, y => pushList T (step op q x y).1 (.goto fun _ => next (step op q x y).2)
 
+/-- **The last transducer step.** With both operands exhausted, the step writes the last output bits
+onto `T` and goes to `fin` of the final Boolean. -/
 theorem stepAux_trAct_nn (op : Op) (q : Q) (T : K) (fin : Bool → Λ) (next : Q → Λ) (v : Bool)
     (S : ∀ k, List (BΓ K k)) :
     TM2.stepAux (trAct op q T fin next none none) v S =
       ⟨some (fin (Compile.fin op q).2), v, update S T ((Compile.fin op q).1.reverse ++ S T)⟩ := by
   simp only [trAct, stepAux_pushList]; rfl
 
+/-- **An inner transducer step.** With a bit read from some operand, the step writes its output bits
+onto `T` and goes to the next state. -/
 theorem stepAux_trAct {op : Op} {q : Q} {T : K} {fin : Bool → Λ} {next : Q → Λ}
     {x y : Option Bool} (hxy : x.isSome ∨ y.isSome) (v : Bool) (S : ∀ k, List (BΓ K k)) :
     TM2.stepAux (trAct op q T fin next x y) v S =
@@ -202,9 +215,12 @@ theorem stepAux_trAct {op : Op} {q : Q} {T : K} {fin : Bool → Λ} {next : Q �
   · simp at hxy
   all_goals simp only [trAct, stepAux_pushList]; rfl
 
+/-- **No positions to read.** Only two empty operands zip to nothing. -/
 theorem zipO_eq_nil {a b : List Bool} (h : zipO a b = []) : a = [] ∧ b = [] := by
   cases a <;> cases b <;> simp_all [zipO]
 
+/-- **The first position read.** If the zipped operands start with `(x, y)`, the operands start with
+`x` and `y` (an absent bit marking an exhausted operand). -/
 theorem zipO_eq_cons {a b : List Bool} {x y : Option Bool} {r : List (Option Bool × Option Bool)}
     (h : zipO a b = (x, y) :: r) :
     ∃ a' b', a = x.toList ++ a' ∧ b = y.toList ++ b' ∧ zipO a' b' = r ∧ (x.isSome ∨ y.isSome) ∧

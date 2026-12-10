@@ -46,8 +46,10 @@ def bv : List Bool → ℕ
   | [] => 0
   | b :: l => b.toNat + 2 * bv l
 
+/-- **Value of the empty bit list.** It is zero. -/
 @[simp] theorem bv_nil : bv [] = 0 := rfl
 
+/-- **Value of a bit list with a first bit.** $\mathrm{bv}(b :: l) = b + 2\,\mathrm{bv}(l)$. -/
 @[simp] theorem bv_cons (b : Bool) (l : List Bool) : bv (b :: l) = b.toNat + 2 * bv l := rfl
 
 /-- **Bit lists are short.** A bit list of length $n$ has value less than $2^n$. -/
@@ -102,6 +104,8 @@ def zipO : List Bool → List Bool → List (Option Bool × Option Bool)
   | [], y :: b => (none, some y) :: zipO [] b
   | x :: a, y :: b => (some x, some y) :: zipO a b
 
+/-- **Length of zipped operands.** The operands read in parallel take as many positions as the
+longer operand. -/
 theorem length_zipO : ∀ a b : List Bool, (zipO a b).length = max a.length b.length
   | [], [] => by simp [zipO]
   | x :: a, [] => by simp [zipO, length_zipO a []]
@@ -149,16 +153,22 @@ def trun (op : Op) : Q → List (Option Bool × Option Bool) → List Bool × Bo
   | q, (x, y) :: r =>
       ((step op q x y).1 ++ (trun op (step op q x y).2 r).1, (trun op (step op q x y).2 r).2)
 
+/-- **Transducer at the end of its input.** It returns the last output bits and final Boolean of
+`fin`. -/
 @[simp] theorem trun_nil (op : Op) (q : Q) : trun op q [] = fin op q := rfl
 
+/-- **Transducer on a further position.** It writes the output of one step, then runs on from the
+next state. -/
 theorem trun_cons (op : Op) (q : Q) (x y : Option Bool) (r : List (Option Bool × Option Bool)) :
     trun op q ((x, y) :: r) =
       ((step op q x y).1 ++ (trun op (step op q x y).2 r).1, (trun op (step op q x y).2 r).2) :=
   rfl
 
+/-- **One step writes at most one bit.** -/
 theorem length_step_le (op : Op) (q : Q) (x y : Option Bool) : (step op q x y).1.length ≤ 1 := by
   cases op <;> simp only [step] <;> (try split) <;> simp
 
+/-- **The end of a run writes at most one bit.** -/
 theorem length_fin_le (op : Op) (q : Q) : (fin op q).1.length ≤ 1 := by
   cases op <;> simp only [fin] <;> (try split) <;> simp
 
@@ -175,10 +185,13 @@ theorem length_trun_le (op : Op) :
 
 /-! ### Correctness of the transducers -/
 
+/-- **Clearing transducer.** It writes nothing and accepts, so the target becomes zero. -/
 theorem trun_zero : ∀ (q : Q) (zs : List (Option Bool × Option Bool)), trun .zero q zs = ([], true)
   | q, [] => rfl
   | q, (x, y) :: r => by rw [trun_cons]; simp [step, trun_zero _ r]
 
+/-- **Copying transducer.** It writes the first operand, padded with zeros to the length of the
+second, and accepts. -/
 theorem trun_copy (q : Q) : ∀ a b : List Bool, trun .copy q (zipO a b) = (a ++
     List.replicate (b.length - a.length) false, true)
   | [], [] => by simp [zipO, fin]
@@ -189,15 +202,20 @@ theorem trun_copy (q : Q) : ∀ a b : List Bool, trun .copy q (zipO a b) = (a ++
   | x :: a, y :: b => by
       rw [zipO, trun_cons]; simp [step, trun_copy q a b]
 
+/-- **Zero bits have value zero.** -/
 theorem bv_replicate_false (n : ℕ) : bv (List.replicate n false) = 0 := by
   induction n with
   | zero => rfl
   | succ n ih => simp [List.replicate_succ, ih]
 
+/-- **Value of a copy.** The copying transducer writes a bit list of the value of its first operand
+and accepts. -/
 theorem bv_trun_copy (q : Q) (a b : List Bool) : bv (trun .copy q (zipO a b)).1 = bv a ∧
     (trun .copy q (zipO a b)).2 = true := by
   rw [trun_copy]; simp [bv_append, bv_replicate_false]
 
+/-- **Increment transducer.** From carry $c$, it writes the value of its first operand plus $c$ and
+accepts. -/
 theorem trun_inc : ∀ (c d : Bool) (a b : List Bool),
     bv (trun .inc (c, d) (zipO a b)).1 = bv a + c.toNat ∧ (trun .inc (c, d) (zipO a b)).2 = true
   | c, d, [], [] => by cases c <;> simp [zipO, fin]
@@ -226,6 +244,7 @@ private theorem add_bits (x y c : Bool) :
       x.toNat + y.toNat + c.toNat := by
   cases x <;> cases y <;> cases c <;> rfl
 
+/-- **Addition transducer.** From carry $c$, it writes $a + b + c$ and accepts. -/
 theorem trun_add : ∀ (c d : Bool) (a b : List Bool),
     bv (trun .add (c, d) (zipO a b)).1 = bv a + bv b + c.toNat ∧
       (trun .add (c, d) (zipO a b)).2 = true
@@ -262,6 +281,7 @@ private theorem sub_bits (x y c : Bool) :
       x.toNat + 2 * (if x then y && c else y || c).toNat := by
   cases x <;> cases y <;> cases c <;> rfl
 
+/-- **Length of a difference.** The subtraction transducer writes one bit per position. -/
 theorem length_trun_sub : ∀ (q : Q) (a b : List Bool),
     (trun .sub q (zipO a b)).1.length = max a.length b.length
   | q, [], [] => by simp [zipO, fin]
@@ -272,6 +292,9 @@ theorem length_trun_sub : ∀ (q : Q) (a b : List Bool),
   | q, x :: a, y :: b => by
       rw [zipO, trun_cons]; simp [step, length_trun_sub _ a b, Nat.succ_max_succ]
 
+/-- **Subtraction transducer invariant.** From borrow $c$, the output $d$ satisfies $d + b + c = a +
+2^n$ if the run ends with a borrow (final Boolean false), and $d + b + c = a$ otherwise, where $n$
+is the number of positions. -/
 theorem trun_sub_inv : ∀ (c d : Bool) (a b : List Bool),
     bv (trun .sub (c, d) (zipO a b)).1 + bv b + c.toNat =
       bv a + (!(trun .sub (c, d) (zipO a b)).2).toNat * 2 ^ max a.length b.length
@@ -321,6 +344,7 @@ theorem trun_sub (d : Bool) (a b : List Bool) :
   · rw [hr] at h; simp only [Bool.not_true, Bool.toNat_false, zero_mul, add_zero] at h
     simp only [↓reduceIte]; omega
 
+/-- **Doubling transducer.** With pending bit $p$, it writes $p + 2a$ and accepts. -/
 theorem trun_dbl : ∀ (p d : Bool) (a b : List Bool),
     bv (trun .dbl (p, d) (zipO a b)).1 = p.toNat + 2 * bv a ∧
       (trun .dbl (p, d) (zipO a b)).2 = true
@@ -341,6 +365,8 @@ theorem trun_dbl : ∀ (p d : Bool) (a b : List Bool),
       simp only [step, Option.getD_some, List.cons_append, List.nil_append, bv_cons] at h1 h2 ⊢
       exact ⟨by rw [h1], h2⟩
 
+/-- **Halving transducer after the first bit.** It copies the rest of its first operand and accepts.
+-/
 theorem trun_half_seen : ∀ (d : Bool) (a b : List Bool),
     bv (trun .half (true, d) (zipO a b)).1 = bv a ∧ (trun .half (true, d) (zipO a b)).2 = true
   | d, [], [] => by simp [zipO, fin]
@@ -363,6 +389,7 @@ theorem trun_half_seen : ∀ (d : Bool) (a b : List Bool),
         bv_cons] at h1 h2 ⊢
       exact ⟨by rw [h1], h2⟩
 
+/-- **Halving transducer.** It writes $\lfloor a / 2 \rfloor$ and accepts. -/
 theorem trun_half (d : Bool) (a b : List Bool) :
     bv (trun .half (false, d) (zipO a b)).1 = bv a / 2 ∧
       (trun .half (false, d) (zipO a b)).2 = true := by
@@ -390,6 +417,8 @@ theorem trun_half (d : Bool) (a b : List Bool) :
       cases x <;> simp
       omega
 
+/-- **Comparison transducer.** From the verdict `q.1` on the lower bits, it writes nothing and ends
+with $a < b$, or with `q.1` when $a = b$. -/
 theorem trun_lt : ∀ (q : Q) (a b : List Bool),
     trun .lt q (zipO a b) =
       ([], if bv a < bv b then true else if bv a = bv b then q.1 else false)
@@ -414,11 +443,14 @@ theorem trun_lt : ∀ (q : Q) (a b : List Bool),
         simp only [Bool.toNat_false, Bool.toNat_true, ↓reduceIte] <;> split_ifs <;> simp_all <;>
         omega
 
+/-- **Parity transducer after the first bit.** It writes nothing and ends with the parity it
+recorded. -/
 theorem trun_odd_seen : ∀ (p : Bool) (zs : List (Option Bool × Option Bool)),
     trun .odd (true, p) zs = ([], p)
   | p, [] => rfl
   | p, (x, y) :: r => by rw [trun_cons]; simp [step, trun_odd_seen p r]
 
+/-- **Parity transducer.** It writes nothing and ends with whether $a$ is odd. -/
 theorem trun_odd (a b : List Bool) :
     trun .odd (false, false) (zipO a b) = ([], bv a % 2 == 1) := by
   rw [bv_mod_two]
@@ -436,6 +468,7 @@ contents are the list itself, followed by an explicit `true` when it ends in `fa
 def inRep (x : List Bool) : List Bool :=
   x ++ if x.getLast? = some false then [true] else []
 
+/-- **Length of the decoded input.** It is at most one bit longer than the input. -/
 theorem length_inRep_le (x : List Bool) : (inRep x).length ≤ x.length + 1 := by
   unfold inRep; split <;> simp
 

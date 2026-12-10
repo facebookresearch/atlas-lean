@@ -57,6 +57,7 @@ def size : Stmt R → ℕ
   | .loop _ b => 1 + size b
   | _ => 1
 
+/-- **Every program has an instruction.** -/
 theorem one_le_size : ∀ s : Stmt R, 1 ≤ size s
   | .seq s u => by have := one_le_size s; simp only [size]; omega
   | .ite _ s u => by simp only [size]; omega

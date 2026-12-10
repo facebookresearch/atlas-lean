@@ -31,6 +31,7 @@ open Turing Function MetaMathlibExt.TM2Program
 registers of at most `B` bits. -/
 def cost (t B : ℕ) : ℕ := t * (8 * (B + t) + 8)
 
+/-- **The cost grows with the register length.** -/
 theorem cost_mono_left {t B B' : ℕ} (h : B ≤ B') : cost t B ≤ cost t B' :=
   Nat.mul_le_mul_left _ (by omega)
 

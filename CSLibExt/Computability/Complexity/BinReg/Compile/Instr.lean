@@ -41,6 +41,8 @@ structure Good (S : Stks R) (σ : Regs R) (B : ℕ) : Prop where
   eX : S .X = []
   eO : S .O = []
 
+/-- **Representations allow longer registers.** A representation with registers of at most `B` bits
+has registers of at most any `B' ≥ B` bits. -/
 theorem Good.mono {S : Stks R} {σ : Regs R} {B B' : ℕ} (h : Good S σ B) (hB : B ≤ B') :
     Good S σ B' :=
   ⟨h.val, fun i => (h.len i).trans hB, h.eA, h.eB, h.eT, h.eX, h.eO⟩
@@ -51,24 +53,29 @@ section Eqns
 
 variable {p : Fin (N + 1)} {ins : Ins R}
 
+/-- **Copying the first operand, first pass.** -/
 theorem mprog_cpA1 (hG : G p.val = some ins) :
     mprog N G iIn iOut (.cpA1 p) =
       moveB (Γ := BΓ (Stk R)) (.reg ins.j) .T some id (.cpA1 p) (.cpA2 p) := by
   simp [mprog, hG]
 
+/-- **Copying the first operand, second pass.** -/
 theorem mprog_cpA2 (hG : G p.val = some ins) :
     mprog N G iIn iOut (.cpA2 p) = move2 .T (.reg ins.j) .A (.cpA2 p) (.cpB1 p) := by
   simp [mprog, hG]
 
+/-- **Copying the second operand, first pass.** -/
 theorem mprog_cpB1 (hG : G p.val = some ins) :
     mprog N G iIn iOut (.cpB1 p) =
       moveB (Γ := BΓ (Stk R)) (.reg ins.k) .T some id (.cpB1 p) (.cpB2 p) := by
   simp [mprog, hG]
 
+/-- **Copying the second operand, second pass.** -/
 theorem mprog_cpB2 (hG : G p.val = some ins) :
     mprog N G iIn iOut (.cpB2 p) = move2 .T (.reg ins.k) .B (.cpB2 p) (.tr p (start ins.op)) := by
   simp [mprog, hG]
 
+/-- **The transducer of an instruction.** -/
 theorem mprog_tr (hG : G p.val = some ins) (q : Q) :
     mprog N G iIn iOut (.tr p q) = readAB .A .B (trAct ins.op q .T (exitL p ins) (Lab.tr p)) := by
   simp [mprog, hG]
@@ -123,15 +130,18 @@ section Prim
 
 variable {p : Fin (N + 1)} {op : Op} {i j k : Fin R} {next : ℕ}
 
+/-- **Clearing the target register of a statement.** -/
 theorem mprog_clr (hG : G p.val = some (.prim op i j k next)) (r : Bool) :
     mprog N G iIn iOut (.clr p r) = drain (.reg i) (.clr p r) (if r then .mv p else .drT p) := by
   simp [mprog, hG]
 
+/-- **Writing the result of a statement into its target register.** -/
 theorem mprog_mv (hG : G p.val = some (.prim op i j k next)) :
     mprog N G iIn iOut (.mv p) =
       moveB (Γ := BΓ (Stk R)) .T (.reg i) some id (.mv p) (.cpA1 (toPc N next)) := by
   simp [mprog, hG]
 
+/-- **Dropping a rejected result.** -/
 theorem mprog_drT (hG : G p.val = some (.prim op i j k next)) :
     mprog N G iIn iOut (.drT p) = drain .T (.drT p) (.cpA1 (toPc N next)) := by
   simp [mprog, hG]
