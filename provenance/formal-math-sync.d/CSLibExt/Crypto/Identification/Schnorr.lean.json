@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Crypto/Identification/Schnorr.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0e6c31d5024dadd19e46703b24d25245f5a378a9fbec3c1d4fde0bd94ef26881", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proof refactor — reuse accepts_honest in Schnorr transcript_eq_simulate (quality pass); no statement or docstring changes.", "upstream_sha256": "38f70d83ee2e59baaffb14a8461fe6a5b592f2e5cc5985c8ab207eaa745bd91e"}
+  ]
+}
