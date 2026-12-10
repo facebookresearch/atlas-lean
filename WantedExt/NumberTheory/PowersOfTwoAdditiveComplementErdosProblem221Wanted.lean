@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.PowersOfTwoAdditiveComplementErdosProblem221Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #221, https://www.erdosproblems.com/221 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006774 (`EP-221`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006774 (`EP-221`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `≪ N / log N` is a constant `C` with `|A ∩ [1, N]| ≤ C N / log N` for all large `N`. Compared with
 the formal-conjectures statement `ErdosProblems/221.lean` (equivalent; no code imported).

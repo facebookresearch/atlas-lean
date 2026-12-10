@@ -19,7 +19,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.FreeGroup.Reduce
 public import Mathlib.GroupTheory.PresentedGroup
 public import Mathlib.Order.Lattice.Nat
-public import WantedExt.GroupTheory.OutFreeGroupShared
+public import MathlibExt.GroupTheory.OutFreeGroupSharedDefs
 
 @[expose] public section
 
@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.AutFreeGroupDehnFunctionAMR109Problem0300Wanted
 /-!
 Source: B. Farb (ed.), Problems on Mapping Class Groups and Related Topics (2006), Ch. 20 (M.
 Bridson and K. Vogtmann), Question 7.1. UnsolvedMath record UM-11000300 (`AMR-109-0300`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The answer (exponential) is stated for every finite presentation: Dehn functions of different finite
 presentations of a group are equivalent, so the class is a group invariant; the statement also
@@ -37,8 +37,8 @@ generators `α`, a finite set of relators `R ⊆ F(α)` and an isomorphism `⟨�
 relation `w` is the least number of conjugates `u r^{±1} u⁻¹` (`r ∈ R`) with product `w`, and `δ(m)`
 is the largest area of a relation of reduced length at most `m`. Equivalence is the usual `f ≼ g ⟺ f
 m ≤ C g(Cm + C) + Cm + C` both ways, and exponential means equivalent to `2^m`. `Out(F_n) =
-Aut(F_n)/Inn(F_n)` is the `OutFreeGroup` of `WantedExt/GroupTheory/OutFreeGroupShared.lean` (the
-quotient by the normal closure of the inner automorphisms, already normal).
+Aut(F_n)/Inn(F_n)` is the `OutFreeGroup` of `MathlibExt/GroupTheory/OutFreeGroupSharedDefs.lean`
+(the quotient by the normal closure of the inner automorphisms, already normal).
 -/
 
 open MathlibExt.GroupTheory.OutFreeGroupShared

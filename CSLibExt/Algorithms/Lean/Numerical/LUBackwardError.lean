@@ -233,6 +233,27 @@ theorem sum_fin_eq_sum_range_add {n m : ℕ} (hm : m < n) (f : Fin n → K)
   rw [h1, h2, sum_range_succ]
   simp [g, hm]
 
+omit [FloorRing K] in
+/-- **Splitting an entry of `L U` at a cutoff index.** Let `L` and `U` be `n × n` matrices over a
+linearly ordered field, and let `i`, `j`, `m : Fin n`. If `L(i, k) U(k, j) = 0` for every `k > m`,
+then `∑ₖ L(i, k) U(k, j)` is the sum over `k < m` of `rowSeq L i k * colSeq U j k` plus
+`L i m * U m j`, and `∑ₖ |L(i, k)| |U(k, j)|` is the sum over `k < m` of
+`|rowSeq L i k * colSeq U j k|` plus `|L i m| * |U m j|`. -/
+private theorem sum_mul_eq_sum_range_rowSeq_colSeq_add {n : ℕ} (L U : Matrix (Fin n) (Fin n) K)
+    (i j m : Fin n) (hz : ∀ k, m < k → L i k * U k j = 0) :
+    ∑ k, L i k * U k j = ∑ k ∈ range m, rowSeq L i k * colSeq U j k + L i m * U m j ∧
+      ∑ k, |L i k| * |U k j| =
+        ∑ k ∈ range m, |rowSeq L i k * colSeq U j k| + |L i m| * |U m j| := by
+  have hk : ∀ k ∈ range m, k < n := fun k hk => (mem_range.1 hk).trans m.isLt
+  constructor
+  · rw [sum_fin_eq_sum_range_add m.isLt (fun k => L i k * U k j) hz]
+    congr 1
+    exact sum_congr rfl fun k hk' => by simp [rowSeq, colSeq, hk k hk']
+  · rw [sum_fin_eq_sum_range_add m.isLt (fun k => |L i k| * |U k j|) fun k hk' => by
+      rw [← abs_mul, hz k hk', abs_zero]]
+    congr 1
+    exact sum_congr rfl fun k hk' => by simp [rowSeq, colSeq, hk k hk', abs_mul]
+
 /-- **Backward error of floating-point LU factorization.** Let `L̂` and `Û` be the factors of an
 `n × n` matrix `A` computed by Gaussian elimination without pivoting in `p`-bit floating point
 (`IsFlLU`), with nonzero pivots `Û(j, j)` for `j < n - 1` (the last pivot is never divided by),
@@ -262,22 +283,10 @@ theorem exists_mul_eq_add_abs_le_gamma {n : ℕ} (hn : (n : K) * 2 ^ (-(p : ℤ)
   · -- an entry of `U`: `m = i`
     set m : ℕ := (i : ℕ)
     have hm : m < n := i.isLt
-    have hsum := sum_fin_eq_sum_range_add hm (fun k => L i k * U k j) fun k hk => by
-      simp [hLU.L_upper_zero i k (by exact_mod_cast hk)]
-    have habs := sum_fin_eq_sum_range_add hm (fun k => |L i k| * |U k j|) fun k hk => by
-      simp [hLU.L_upper_zero i k (by exact_mod_cast hk)]
-    have hi : (⟨m, hm⟩ : Fin n) = i := rfl
-    simp only [hi, hLU.diag_L i, one_mul, abs_one] at hsum habs
+    obtain ⟨hsum, habs⟩ := sum_mul_eq_sum_range_rowSeq_colSeq_add L U i j i fun k hk => by
+      simp [hLU.L_upper_zero i k hk]
+    simp only [hLU.diag_L i, one_mul, abs_one] at hsum habs
     rw [hsum, habs, hLU.U_eq i j hij]
-    have hr : ∀ k ∈ range m, (if h : k < n then L i ⟨k, h⟩ * U ⟨k, h⟩ j else 0) =
-        rowSeq L i k * colSeq U j k := fun k hk => by
-      have : k < n := (mem_range.1 hk).trans hm
-      simp [rowSeq, colSeq, this]
-    have hra : ∀ k ∈ range m, (if h : k < n then |L i ⟨k, h⟩| * |U ⟨k, h⟩ j| else 0) =
-        |rowSeq L i k * colSeq U j k| := fun k hk => by
-      have : k < n := (mem_range.1 hk).trans hm
-      simp [rowSeq, colSeq, this, abs_mul]
-    rw [sum_congr rfl hr, sum_congr rfl hra]
     have key := abs_subDotFl_add_sum_sub_le (p := p) (A i j) (rowSeq L i) (colSeq U j) m
       (hcast m hm)
     have hmono := gamma_mono (K := K) (p := p) hm.le hn
@@ -292,22 +301,9 @@ theorem exists_mul_eq_add_abs_le_gamma {n : ℕ} (hn : (n : K) * 2 ^ (-(p : ℤ)
   · -- an entry of `L`: `m = j`
     set m : ℕ := (j : ℕ)
     have hm : m < n := j.isLt
-    have hsum := sum_fin_eq_sum_range_add hm (fun k => L i k * U k j) fun k hk => by
-      simp [hLU.U_lower_zero k j (by exact_mod_cast hk)]
-    have habs := sum_fin_eq_sum_range_add hm (fun k => |L i k| * |U k j|) fun k hk => by
-      simp [hLU.U_lower_zero k j (by exact_mod_cast hk)]
-    have hj : (⟨m, hm⟩ : Fin n) = j := rfl
-    simp only [hj] at hsum habs
+    obtain ⟨hsum, habs⟩ := sum_mul_eq_sum_range_rowSeq_colSeq_add L U i j j fun k hk => by
+      simp [hLU.U_lower_zero k j hk]
     rw [hsum, habs]
-    have hr : ∀ k ∈ range m, (if h : k < n then L i ⟨k, h⟩ * U ⟨k, h⟩ j else 0) =
-        rowSeq L i k * colSeq U j k := fun k hk => by
-      have : k < n := (mem_range.1 hk).trans hm
-      simp [rowSeq, colSeq, this]
-    have hra : ∀ k ∈ range m, (if h : k < n then |L i ⟨k, h⟩| * |U ⟨k, h⟩ j| else 0) =
-        |rowSeq L i k * colSeq U j k| := fun k hk => by
-      have : k < n := (mem_range.1 hk).trans hm
-      simp [rowSeq, colSeq, this, abs_mul]
-    rw [sum_congr rfl hr, sum_congr rfl hra]
     set sj := subDotFl p (A i j) (rowSeq L i) (colSeq U j) m
     set P := ∑ k ∈ range m, |rowSeq L i k * colSeq U j k|
     set S := ∑ k ∈ range m, rowSeq L i k * colSeq U j k
