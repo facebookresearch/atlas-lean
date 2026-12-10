@@ -32028,6 +32028,7 @@
   "Domains/Biology/Epidemiology/AverageCausalEffects": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "Domains/Biology/Epidemiology/AwarenessSISThreshold": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "Domains/Biology/Epidemiology/CoarsenedSignalEquilibrium": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Antibiotic treatment games with resistance depletion", "folder": "antibiotic-treatment-games-with-resistance-depletion"},
+  "Domains/Biology/Epidemiology/ConfigurationModelSIR": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "SIR epidemics on configuration-model graphs"},
   "Domains/Biology/Epidemiology/CrossBasisExposureLagResponse": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "Domains/Biology/Epidemiology/DengueAdjointGradient": {"to": "Biology/epidemiology/vector-borne-disease-models", "title": "Optimal timing of dengue vector control"},
   "Domains/Biology/Epidemiology/DynamicVaccineSupplyESS": {"to": "Biology/epidemiology/epidemic-games", "title": "Vaccination strategies and epidemic games"},
