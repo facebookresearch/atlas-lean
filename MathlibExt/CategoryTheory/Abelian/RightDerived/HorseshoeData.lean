@@ -51,11 +51,11 @@ variable {D : Type u₂} [Category.{v₂} D] [Abelian D]
 
 namespace Functor.RightDerived
 
-/-- For a short exact sequence `S : X₁ → X₂ → X₃` in an abelian
+/-- For a short exact sequence $S : X_1 \to X_2 \to X_3$ in an abelian
 category `C`, compatible horseshoe data consists of injective resolutions
 `I₁,I₂,I₃`, cochain maps lifting the two sequence maps and preserving
 their coaugmentations, a zero composite, and a splitting of
-`I₁^n → I₂^n → I₃^n` for every `n ∈ ℕ`. -/
+$I_1^n \to I_2^n \to I_3^n$ for every $n \in \mathbb{N}$. -/
 @[ext]
 structure HorseshoeData (S : ShortComplex C) (hS : S.ShortExact) where
   /-- For a short exact sequence `S : X₁ → X₂ → X₃` in an abelian
@@ -99,9 +99,9 @@ splitting in `C` for every nonnegative degree `n`. -/
 variable {S : ShortComplex C} {hS : S.ShortExact}
 
 /-- Let `C` be abelian and `H` be compatible injective horseshoe
-data for short exact `S : X₁ → X₂ → X₃`, with degreewise split
-resolution diagram `I₁ → I₂ → I₃`. The chosen cochain lifts and their zero composite form the
-short complex of nonnegative cochain complexes `I₁ → I₂ → I₃`. -/
+data for short exact $S : X_1 \to X_2 \to X_3$, with degreewise split
+resolution diagram $I_1 \to I_2 \to I_3$. The chosen cochain lifts and their zero composite form the
+short complex of nonnegative cochain complexes $I_1 \to I_2 \to I_3$. -/
 noncomputable def HorseshoeData.diagram (H : HorseshoeData S hS) :
     ShortComplex (CochainComplex C ℕ) :=
   ShortComplex.mk H.φf H.φg H.w
@@ -117,18 +117,18 @@ lemma HorseshoeData.diagram_g (H : HorseshoeData S hS) : H.diagram.g = H.φg :=
   rfl
 
 /-- Let `C` be abelian and `H` be compatible injective horseshoe
-data for short exact `S : X₁ → X₂ → X₃`, with degreewise split
-resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. Applying `F` to
+data for short exact $S : X_1 \to X_2 \to X_3$, with degreewise split
+resolution diagram $I_1 \to I_2 \to I_3$. Let `D` be abelian and `F : C → D` additive. Applying `F` to
 each term and differential gives the short
-complex `F(I₁) → F(I₂) → F(I₃)` of nonnegative cochain complexes in `D`. -/
+complex $F(I_1) \to F(I_2) \to F(I_3)$ of nonnegative cochain complexes in `D`. -/
 noncomputable def HorseshoeData.mapped (H : HorseshoeData S hS)
     (F : C ⥤ D) [F.Additive] : ShortComplex (CochainComplex D ℕ) :=
   H.diagram.map (F.mapHomologicalComplex (ComplexShape.up ℕ))
 
 omit [HasInjectiveResolutions C] in
 /-- Let `C` be abelian and `H` be compatible injective horseshoe
-data for short exact `S : X₁ → X₂ → X₃`, with degreewise split
-resolution diagram `I₁ → I₂ → I₃`. The diagram `I₁ → I₂ → I₃` is a short exact sequence of
+data for short exact $S : X_1 \to X_2 \to X_3$, with degreewise split
+resolution diagram $I_1 \to I_2 \to I_3$. The diagram $I_1 \to I_2 \to I_3$ is a short exact sequence of
 complexes because each of its degree rows is split exact. -/
 lemma HorseshoeData.diagram_shortExact (H : HorseshoeData S hS) :
     H.diagram.ShortExact := by
@@ -139,9 +139,9 @@ lemma HorseshoeData.diagram_shortExact (H : HorseshoeData S hS) :
 
 omit [HasInjectiveResolutions C] in
 /-- Let `C` be abelian and `H` be compatible injective horseshoe
-data for short exact `S : X₁ → X₂ → X₃`, with degreewise split
-resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. The diagram
-`F(I₁) → F(I₂) → F(I₃)` is short exact because
+data for short exact $S : X_1 \to X_2 \to X_3$, with degreewise split
+resolution diagram $I_1 \to I_2 \to I_3$. Let `D` be abelian and `F : C → D` additive. The diagram
+$F(I_1) \to F(I_2) \to F(I_3)$ is short exact because
 additivity preserves its splitting in every degree. -/
 lemma HorseshoeData.mapped_shortExact (H : HorseshoeData S hS)
     (F : C ⥤ D) [F.Additive] : (H.mapped F).ShortExact := by
@@ -160,8 +160,8 @@ lemma HorseshoeData.mapped_shortExact (H : HorseshoeData S hS)
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive, and `H` compatible injective horseshoe data
-for short exact `S : X₁ → X₂ → X₃`. For `n₁=n₀+1`, its cohomology boundary transported by the
-resolution comparisons gives `R^n₀F(X₃) → R^n₁F(X₁)`. -/
+for short exact $S : X_1 \to X_2 \to X_3$. For $n_1 = n_0 + 1$, its cohomology boundary transported by the
+resolution comparisons gives $R^{n_0}F(X_3) \to R^{n_1}F(X_1)$. -/
 noncomputable def HorseshoeData.delta (H : HorseshoeData S hS)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
     (F.rightDerived n₀).obj S.X₃ ⟶ (F.rightDerived n₁).obj S.X₁ :=
@@ -170,11 +170,11 @@ noncomputable def HorseshoeData.delta (H : HorseshoeData S hS)
       (H.res₁.isoRightDerivedObj F n₁).inv
 
 /-- Let `C` be abelian and `H` be compatible injective horseshoe
-data for short exact `S : X₁ → X₂ → X₃`, with degreewise split
-resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. For `n₁=n₀+1`,
+data for short exact $S : X_1 \to X_2 \to X_3$, with degreewise split
+resolution diagram $I_1 \to I_2 \to I_3$. Let `D` be abelian and `F : C → D` additive. For $n_1 = n_0 + 1$,
 the cohomology sequence has the five-arrow
-window `H^n₀F(I₁) → H^n₀F(I₂) → H^n₀F(I₃) → H^n₁F(I₁) →
-H^n₁F(I₂) → H^n₁F(I₃)`, with its middle map the connecting morphism. -/
+window $H^{n_0}F(I_1) \to H^{n_0}F(I_2) \to H^{n_0}F(I_3) \to
+H^{n_1}F(I_1) \to H^{n_1}F(I_2) \to H^{n_1}F(I_3)$, with its middle map the connecting morphism. -/
 noncomputable def HorseshoeData.homologySequence (H : HorseshoeData S hS)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
     ComposableArrows D 5 :=
@@ -182,11 +182,11 @@ noncomputable def HorseshoeData.homologySequence (H : HorseshoeData S hS)
 
 omit [HasInjectiveResolutions C] in
 /-- Let `C` be abelian and `H` be compatible injective horseshoe
-data for short exact `S : X₁ → X₂ → X₃`, with degreewise split
-resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. For `n₁=n₀+1`,
+data for short exact $S : X_1 \to X_2 \to X_3$, with degreewise split
+resolution diagram $I_1 \to I_2 \to I_3$. Let `D` be abelian and `F : C → D` additive. For $n_1 = n_0 + 1$,
 the five-arrow cohomology window of the mapped
 horseshoe is exact. Its middle map is the cohomology connecting morphism
-from `H^n₀F(I₃)` to `H^n₁F(I₁)`. -/
+from $H^{n_0}F(I_3)$ to $H^{n_1}F(I_1)$. -/
 lemma HorseshoeData.homologySequence_exact (H : HorseshoeData S hS)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
     (H.homologySequence F n₀ n₁ h).Exact :=
@@ -194,9 +194,9 @@ lemma HorseshoeData.homologySequence_exact (H : HorseshoeData S hS)
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive, and `H` compatible injective horseshoe data
-for short exact `S : X₁ → X₂ → X₃`. For `n₁=n₀+1`, the derived long sequence has the window
-`R^n₀F(X₁) → R^n₀F(X₂) → R^n₀F(X₃) → R^n₁F(X₁) →
-R^n₁F(X₂) → R^n₁F(X₃)`. -/
+for short exact $S : X_1 \to X_2 \to X_3$. For $n_1 = n_0 + 1$, the derived long sequence has the window
+$R^{n_0}F(X_1) \to R^{n_0}F(X_2) \to R^{n_0}F(X_3) \to
+R^{n_1}F(X_1) \to R^{n_1}F(X_2) \to R^{n_1}F(X_3)$. -/
 noncomputable def HorseshoeData.longSequence (H : HorseshoeData S hS)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
     ComposableArrows D 5 :=
@@ -206,9 +206,9 @@ noncomputable def HorseshoeData.longSequence (H : HorseshoeData S hS)
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive, and `H` compatible injective horseshoe data
-for short exact `S : X₁ → X₂ → X₃`. For `n₁=n₀+1`, the three resolution comparisons in both
+for short exact $S : X_1 \to X_2 \to X_3$. For $n_1 = n_0 + 1$, the three resolution comparisons in both
 degrees give an isomorphism from the five-arrow cohomology window of
-`F(I₁) → F(I₂) → F(I₃)` to its right-derived window. -/
+$F(I_1) \to F(I_2) \to F(I_3)$ to its right-derived window. -/
 noncomputable def HorseshoeData.sequenceIso (H : HorseshoeData S hS)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
     H.homologySequence F n₀ n₁ h ≅ H.longSequence F n₀ n₁ h := by
@@ -258,7 +258,7 @@ noncomputable def HorseshoeData.sequenceIso (H : HorseshoeData S hS)
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive, and `H` compatible injective horseshoe data
-for short exact `S : X₁ → X₂ → X₃`. For `n₁=n₀+1`, its five-arrow window in right-derived terms
+for short exact $S : X_1 \to X_2 \to X_3$. For $n_1 = n_0 + 1$, its five-arrow window in right-derived terms
 is exact, by transport of the cohomology long exact sequence. -/
 lemma HorseshoeData.longSequence_exact (H : HorseshoeData S hS)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
@@ -348,7 +348,7 @@ noncomputable def HorseshoeData.Hom.mappedHom
 abelian category `C` over short exact sequences `S₁,S₂` and a
 sequence map `α : S₁ → S₂`, with `C` admitting injective resolutions and additive
 `F : C → D` into abelian `D`, its boundary squares satisfy
-`δ_H₁ ≫ R^n₁F(α₁) = R^n₀F(α₃) ≫ δ_H₂` for `n₁=n₀+1`. -/
+$R^{n_1}F(\alpha_1) \circ \delta_{H_1} = \delta_{H_2} \circ R^{n_0}F(\alpha_3)$ for $n_1 = n_0 + 1$. -/
 lemma HorseshoeData.Hom.delta_naturality
     (e : HorseshoeData.Hom H₁ H₂ α)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
@@ -434,7 +434,7 @@ lemma HorseshoeData.Hom.delta_naturality
 abelian category `C` over short exact sequences `S₁,S₂` and a
 sequence map `α : S₁ → S₂`, with `C` admitting injective resolutions and additive
 `F : C → D` into abelian `D`, the induced morphism between the
-five-arrow derived windows has component `R^nF(α_k)` at each
+five-arrow derived windows has component $R^nF(\alpha_k)$ at each
 endpoint and degree. -/
 noncomputable def HorseshoeData.Hom.longSequenceHom
     (e : HorseshoeData.Hom H₁ H₂ α)
@@ -460,42 +460,42 @@ noncomputable def HorseshoeData.Hom.longSequenceHom
       (F.rightDerived n₁).map α.τ₂ ≫ (F.rightDerived n₁).map S₂.g
     rw [← Functor.map_comp, ← Functor.map_comp, α.comm₂₃]
 
-/-- Slot 0 of the induced window map is the actual right-derived endpoint map. -/
+/-- Slot 0 of `e.longSequenceHom F n₀ n₁ h` is $R^{n_0}F$ applied to `α.τ₁`. -/
 @[simp]
 lemma HorseshoeData.Hom.longSequenceHom_app_0
     (e : HorseshoeData.Hom H₁ H₂ α)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
     (e.longSequenceHom F n₀ n₁ h).app 0 = (F.rightDerived n₀).map α.τ₁ := rfl
 
-/-- Slot 1 of the induced window map is the actual right-derived endpoint map. -/
+/-- Slot 1 of `e.longSequenceHom F n₀ n₁ h` is $R^{n_0}F$ applied to `α.τ₂`. -/
 @[simp]
 lemma HorseshoeData.Hom.longSequenceHom_app_1
     (e : HorseshoeData.Hom H₁ H₂ α)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
     (e.longSequenceHom F n₀ n₁ h).app 1 = (F.rightDerived n₀).map α.τ₂ := rfl
 
-/-- Slot 2 of the induced window map is the actual right-derived endpoint map. -/
+/-- Slot 2 of `e.longSequenceHom F n₀ n₁ h` is $R^{n_0}F$ applied to `α.τ₃`. -/
 @[simp]
 lemma HorseshoeData.Hom.longSequenceHom_app_2
     (e : HorseshoeData.Hom H₁ H₂ α)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
     (e.longSequenceHom F n₀ n₁ h).app 2 = (F.rightDerived n₀).map α.τ₃ := rfl
 
-/-- Slot 3 of the induced window map is the actual right-derived endpoint map. -/
+/-- Slot 3 of `e.longSequenceHom F n₀ n₁ h` is $R^{n_1}F$ applied to `α.τ₁`. -/
 @[simp]
 lemma HorseshoeData.Hom.longSequenceHom_app_3
     (e : HorseshoeData.Hom H₁ H₂ α)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
     (e.longSequenceHom F n₀ n₁ h).app 3 = (F.rightDerived n₁).map α.τ₁ := rfl
 
-/-- Slot 4 of the induced window map is the actual right-derived endpoint map. -/
+/-- Slot 4 of `e.longSequenceHom F n₀ n₁ h` is $R^{n_1}F$ applied to `α.τ₂`. -/
 @[simp]
 lemma HorseshoeData.Hom.longSequenceHom_app_4
     (e : HorseshoeData.Hom H₁ H₂ α)
     (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
     (e.longSequenceHom F n₀ n₁ h).app 4 = (F.rightDerived n₁).map α.τ₂ := rfl
 
-/-- Slot 5 of the induced window map is the actual right-derived endpoint map. -/
+/-- Slot 5 of `e.longSequenceHom F n₀ n₁ h` is $R^{n_1}F$ applied to `α.τ₃`. -/
 @[simp]
 lemma HorseshoeData.Hom.longSequenceHom_app_5
     (e : HorseshoeData.Hom H₁ H₂ α)
@@ -507,7 +507,7 @@ section Endpoints
 variable (S : ShortComplex C) (hS : S.ShortExact)
   (I₁ : InjectiveResolution S.X₁) (I₃ : InjectiveResolution S.X₃)
 
-/-- In an abelian category `C`, let `S : X₁ → X₂ → X₃` be short exact
+/-- In an abelian category `C`, let $S : X_1 \to X_2 \to X_3$ be short exact
 and fix injective resolutions `I₁,I₃` of its endpoints. The injective
 horseshoe construction supplies compatible data with those endpoint
 resolutions, a middle resolution of `X₂`, and split degree rows. -/

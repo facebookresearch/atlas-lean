@@ -92,7 +92,7 @@ followed by `.unop`) so all endpoint shapes are syntactically
 resolution of `S.X₁`. The chain complex of the opposite projective resolution
 `opProjRight I₁`, transported from `Cᵒᵖ` back to `C` by the complex opposite
 equivalence, is canonically isomorphic to `I₁.cocomplex`. The comparison is
-between cochain complexes indexed by `ℕ`, with differential `n → n + 1`. -/
+between cochain complexes indexed by `ℕ`, with differential $n \to n + 1$. -/
 noncomputable def unopObjIsoR {S : ShortComplex C} (I₁ : InjectiveResolution S.X₁) :
     (HomologicalComplex.unopFunctor C (ComplexShape.down ℕ)).obj
       (Opposite.op (opProjRight I₁).complex) ≅ I₁.cocomplex :=
@@ -101,16 +101,16 @@ noncomputable def unopObjIsoR {S : ShortComplex C} (I₁ : InjectiveResolution S
 /-- Let `C` be abelian, `S` a short complex in `C`, and `I₃` an injective
 resolution of `S.X₃`. Transporting the chain complex of `opProjLeft I₃` from
 `Cᵒᵖ` back to `C` gives a cochain complex canonically isomorphic to
-`I₃.cocomplex`, with the natural-index cochain shape `n → n + 1`. -/
+`I₃.cocomplex`, with the natural-index cochain shape $n \to n + 1$. -/
 noncomputable def unopObjIsoL {S : ShortComplex C} (I₃ : InjectiveResolution S.X₃) :
     (HomologicalComplex.unopFunctor C (ComplexShape.down ℕ)).obj
       (Opposite.op (opProjLeft I₃).complex) ≅ I₃.cocomplex :=
   Iso.refl _
 
-/-- For a short exact sequence `S : X₁ → X₂ → X₃` in an abelian category
+/-- For a short exact sequence $S : X_1 \to X_2 \to X_3$ in an abelian category
 `C` and injective endpoint resolutions `I₁` and `I₃`, horseshoe data consist
 of an injective resolution of `X₂`, a short exact sequence of natural-index
-cochain complexes `I₁ → middle → I₃`, and compatibility with both augmentations. -/
+cochain complexes $I_1 \to \mathrm{middle} \to I_3$, and compatibility with both augmentations. -/
 structure HorseshoeData {S : ShortComplex C} (hS : S.ShortExact)
     (I₁ : InjectiveResolution S.X₁) (I₃ : InjectiveResolution S.X₃) where
   /-- For horseshoe data attached to a short exact sequence `S` in an abelian
@@ -154,7 +154,7 @@ variable {S : ShortComplex C} {hS : S.ShortExact}
 
 /-- For a short exact sequence `S` in an abelian category `C` with endpoint
 injective resolutions `I₁`, `I₃`, apply the projective horseshoe lemma in
-`Cᵒᵖ` to the reversed sequence `op X₃ → op X₂ → op X₁`. The opposite of
+`Cᵒᵖ` to the reversed sequence $X_3^{\mathrm{op}} \to X_2^{\mathrm{op}} \to X_1^{\mathrm{op}}$. The opposite of
 `I₃` supplies its left projective endpoint and the opposite of `I₁` its right endpoint. -/
 noncomputable def opHorseshoe : ProjectiveResolution.HorseshoeData hS.op
     (opProjLeft I₃)
@@ -344,7 +344,7 @@ noncomputable def transportedIso :
 
 /-- For a short exact sequence `S` in an abelian category `C` and injective
 resolutions `I₁`, `I₃`, the transported inclusion and projection form a short
-exact sequence `I₁.cocomplex → middle → I₃.cocomplex` of cochain complexes
+exact sequence $I_1 \to \mathrm{middle} \to I_3$ of cochain complexes
 indexed by `ℕ`. -/
 theorem horseshoe_shortExact :
     (ShortComplex.mk (horseshoeI (hS := hS) (I₁ := I₁) (I₃ := I₃))
@@ -517,10 +517,10 @@ are the unop'd op-side ones; the proofs need `single₀`-naturality of
 `single₀UnopIso` through `op` (`HorseshoeData.single₀UnopIso_naturality`).
 -/
 
-/-- For a short exact sequence `S : X₁ → X₂ → X₃` in an abelian category
+/-- For a short exact sequence $S : X_1 \to X_2 \to X_3$ in an abelian category
 `C`, and injective resolutions `I₁` of `X₁`, `I₃` of `X₃`, the horseshoe
 construction supplies an injective resolution of `X₂`. Its resolution complex
-fits into a short exact sequence `I₁ → middle → I₃`, and both maps commute
+fits into a short exact sequence $I_1 \to \mathrm{middle} \to I_3$, and both maps commute
 with the endpoint and middle augmentations. -/
 noncomputable def horseshoe : HorseshoeData hS I₁ I₃ where
   middle := projectiveResolutionUnopInj
@@ -771,9 +771,9 @@ namespace HorseshoeData
 
 /-- For horseshoe data `H` over a short exact sequence `S` in an abelian
 category `C` and injective endpoints `I₁`, `I₃`, a coordinate specification
-chooses `Hⁿ ≅ I₁ⁿ ⊞ I₃ⁿ` in each degree. The inclusion and projection are
-the biproduct maps, and the degree `n → n + 1` differential has matrix
-`[[d₁, κ], [0, d₃]]`. -/
+chooses $H^n \cong I_1^n \oplus I_3^n$ in each degree. The inclusion and projection are
+the biproduct maps, and the degree $n \to n + 1$ differential has matrix
+$[[d_1, \kappa], [0, d_3]]$. -/
 structure Spec (H : HorseshoeData hS I₁ I₃) where
   /-- For a coordinate specification of horseshoe data `H` in an abelian
 category `C`, the middle resolution object in degree `n : ℕ` is isomorphic
@@ -830,7 +830,7 @@ noncomputable def horseshoeMiddleXIso (n : ℕ) :
 /-- For the injective horseshoe of a short exact sequence `S` in an abelian
 category `C`, with endpoint resolutions `I₁`, `I₃`, its degree-`n` inclusion
 followed by `horseshoeMiddleXIso n` is the left biproduct inclusion
-`I₁ⁿ → I₁ⁿ ⊞ I₃ⁿ`. -/
+$I_1^n \to I_1^n \oplus I_3^n$. -/
 @[simp]
 theorem horseshoe_i_f (n : ℕ) :
     (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).i.f n ≫
@@ -956,7 +956,7 @@ theorem horseshoe_i_f (n : ℕ) :
 /-- For the injective horseshoe of a short exact sequence `S` in an abelian
 category `C`, with endpoint resolutions `I₁`, `I₃`, the inverse of
 `horseshoeMiddleXIso n` followed by its degree-`n` projection is the right
-biproduct projection `I₁ⁿ ⊞ I₃ⁿ → I₃ⁿ`. -/
+biproduct projection $I_1^n \oplus I_3^n \to I_3^n$. -/
 @[simp]
 theorem horseshoe_p_f (n : ℕ) :
     (horseshoeMiddleXIso (hS := hS) (I₁ := I₁) (I₃ := I₃) n).inv ≫
@@ -1131,7 +1131,7 @@ theorem horseshoe_p_f (n : ℕ) :
 /-- For a short exact sequence `S` in an abelian category `C` and endpoint
 injective resolutions `I₁`, `I₃`, the constructed injective horseshoe has
 its canonical degreewise biproduct specification. Its differential has
-matrix `[[d₁, κ], [0, d₃]]` and its resolution maps are the corresponding
+matrix $[[d_1, \kappa], [0, d_3]]$ and its resolution maps are the corresponding
 biproduct inclusion and projection. -/
 noncomputable def horseshoeSpec :
     (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).Spec where
@@ -1489,7 +1489,7 @@ noncomputable def horseshoeSpec :
 
 /-- For a short exact sequence `S` in an abelian category `C` and injective
 endpoint resolutions `I₁`, `I₃`, the degree-zero horseshoe inclusion respects
-the augmentation: `I₁.ι₀ ≫ i₀ = S.f ≫ middle.ι₀`. -/
+the augmentation: $i^0 \circ \iota^0_{I_1} = \iota^0_{\mathrm{middle}} \circ S.f$. -/
 theorem horseshoe_i_comm :
     I₁.ι.f 0 ≫ (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).i.f 0 =
       S.f ≫ (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).middle.ι.f 0 := by
@@ -1501,7 +1501,7 @@ theorem horseshoe_i_comm :
 
 /-- For a short exact sequence `S` in an abelian category `C` and injective
 endpoint resolutions `I₁`, `I₃`, the degree-zero horseshoe projection respects
-the augmentation: `middle.ι₀ ≫ p₀ = S.g ≫ I₃.ι₀`. -/
+the augmentation: $p^0 \circ \iota^0_{\mathrm{middle}} = \iota^0_{I_3} \circ S.g$. -/
 theorem horseshoe_p_comm :
     (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).middle.ι.f 0 ≫
         (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).p.f 0 =
