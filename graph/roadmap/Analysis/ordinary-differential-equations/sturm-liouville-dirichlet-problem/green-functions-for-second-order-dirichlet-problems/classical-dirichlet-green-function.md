@@ -24,4 +24,4 @@ Let $I=[0,1]$ and $Lu=au''+bu'+cu$, with continuous coefficients $a,b,c:I\to\mat
 ## Related topics
 
 - [Green's kernel of the Dirichlet Laplacian on $(0, 1)$](../../green-s-operator-of-the-dirichlet-laplacian-on-0/greens-kernel.md)
-- [Derivative jump of the Green kernel at the diagonal](../../sturm-liouville-dirichlet-problem/two-solution-green-kernels-on-the-line/deriv-within-kernel-jump.md)
+- [Derivative jump of the Green kernel at the diagonal](../two-solution-green-kernels-on-the-line/deriv-within-kernel-jump.md)
