@@ -22,9 +22,10 @@ import Mathlib.Algebra.BigOperators.Associated
 
 namespace Nat
 
-/-- **Pratt certificate tree.** A certificate for $n>1$ gives a base modulo $n$, a complete
-list of factors of $n-1$ with a subcertificate for each factor, and the Lucas power tests for
-that base. No node assumes primality of its factors. At $n=2$ the factor list can be empty.
+/-- **Pratt certificate tree.** A node for a natural number $n>1$ carries a residue $a$ modulo $n$
+and a finite list of natural numbers whose product is $n-1$. It requires $a^{n-1}=1$ modulo $n$.
+For every entry $q$ of the list it requires both $a^{(n-1)/q}\ne 1$ modulo $n$ and a Pratt
+certificate for $q$. No node assumes primality of its factors. At $n=2$ the list can be empty.
 
 Source: S. Wimmer and L. Noschinski, [*A Formalization of Pratt's Primality Certificates*](https://www.isa-afp.org/browser_info/devel/AFP/Pratt_Certificate/document.pdf), §1, pp. 1–2. The factor steps and their subproofs are grouped in a tree rather than a list of inferences. -/
 public inductive PrattCertificate : ℕ → Type where
