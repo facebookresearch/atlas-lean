@@ -1,0 +1,29 @@
+# Avoidable sequences with no triple sex run
+
+This page asks whether a sequence of fathers and mothers can be biologically avoidable even when it never stays with one sex for long, that is, when each of its runs of consecutive equal sexes has length at most two.
+
+An **infinite $n$-gendered population** (pedigree) is a directed graph $G = (V,E)$, with an edge $(v,u)$ meaning "$v$ is a parent of $u$", together with birthdates $t : V \to \mathbb R$ and edge genders $g : E \to \{1,\dots,n\}$, such that:
+
+1. there are finitely many parentless vertices (roots);
+2. each vertex has finitely many children;
+3. for each $r \in \mathbb R$ only finitely many vertices have $t(v) \le r$, and $t(u) < t(v)$ for every edge $(u,v)$;
+4. $|V| = \infty$;
+5. every non-root $u$ has, for each $i \in \{1,\dots,n\}$, a parent $v$ with $g(v,u) = i$.
+
+(For $n = 2$: every individual other than the founders has a mother and a father.) A sequence $s = (s_1, s_2, \dots) \in \{1,\dots,n\}^{\mathbb N}$ is **realized** in $G$ if there is an infinite descending line $v_1, v_2, \dots$ with $v_i$ a parent of $v_{i+1}$ and $g(v_i,v_{i+1}) = s_i$. It is **biologically unavoidable** if every infinite $n$-gendered population realizes it, and **biologically avoidable** if it is not biologically unavoidable.
+
+For $n = 2$, write the two genders as $M$ (male) and $F$ (female), so $\{M,F\} = \{1,2\}$ and $\{M,F\}^{\mathbb N}$ is the set of infinite sequences of sexes. A sex occurs three times in a row in $s$ if $s_i = s_{i+1} = s_{i+2}$ for some $i$.
+
+**Theorem.** There is a biologically avoidable sequence $s \in \{M,F\}^{\mathbb N}$ in which no sex occurs three times in a row.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- Samuel Alexander, "Biologically Unavoidable Sequences", *Electronic Journal of Combinatorics* 20 (2013), P31, <https://doi.org/10.37236/3035>; preprint arXiv:1212.0186, <https://doi.org/10.48550/arXiv.1212.0186>. Numbering of the arXiv version: Section 4, the corollary on blocks of length at most 2.
