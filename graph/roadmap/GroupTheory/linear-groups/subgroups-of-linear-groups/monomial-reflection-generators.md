@@ -7,9 +7,9 @@ The complex reflections in $G(m,p,n)$ are precisely the following transformation
 - Multiply one basis vector $e_i$ by $\eta\in\mu_{m/p}\setminus\{1\}$ and fix every other basis vector. The fixed hyperplane is $x_i=0$.
 - For $i<j$ and $z\in\mu_m$, send $e_i$ to $z e_j$ and $e_j$ to $z^{-1}e_i$, leaving the other basis vectors fixed. The fixed hyperplane is $x_j=z x_i$.
 
-For example, let $\omega$ be a primitive cube root of unity. In $G(6,2,2)$ the matrix $\operatorname{diag}(\omega,1)$ is a reflection of order three. The ordinary swap also belongs: its nonzero entries have product $1$, though its determinant $-1$ is not a cube root of unity.
+## Expansion
 
-## Proof
+Derived here, not stated by the cited sources: the following proof, with the order of the group and the number of its reflections, and the example after it.
 
 The permutation of the axes gives a homomorphism onto $S_n$, split by permutation matrices. Its kernel $D$ consists of the allowed diagonals, so $G(m,p,n)=D\rtimes S_n$. For $k\ge1$, polar form gives precisely the $k$ distinct roots $\exp(2\pi i j/k)$, $0\le j<k$, in $\mu_k$. Choose the first $n-1$ diagonal entries in $\mu_m$ and the total product in $\mu_{m/p}$; these choices determine the last entry. There are $n!$ permutations, by choosing successive images without replacement. Thus $|G(m,p,n)|=m^n n!/p$.
 
@@ -18,6 +18,8 @@ To find the reflections, follow a fixed vector along one permutation cycle. Its 
 For generation, first undo the permutation with ordinary adjacent swaps. If the remaining diagonal has product $c\ne1$, multiply its first coordinate by $c^{-1}$, an allowed single-coordinate reflection. It remains to generate all diagonals of product $1$. Apply the phased swap on $i,j$ and **then** the ordinary swap on those axes: the composite multiplies $e_i$ by $z$ and $e_j$ by $z^{-1}$. Taking $i=1$ and $z$ equal to the current $j$th entry sets each entry $j=2,\ldots,n$ to $1$ in turn. The product condition then forces the first entry to be $1$ as well.
 
 At $p=1$ the product constraint is automatic. At $p=m$ there are no single-coordinate reflections, but the reciprocal pairs still generate the entire diagonal kernel. At $n=1$ there are no swaps and the group is just $\mu_{m/p}$, possibly trivial.
+
+For example, let $\omega$ be a primitive cube root of unity. In $G(6,2,2)$ the matrix $\operatorname{diag}(\omega,1)$ is a reflection of order three. The ordinary swap also belongs: its nonzero entries have product $1$, though its determinant $-1$ is not a cube root of unity.
 
 ## Depends on
 
@@ -32,7 +34,5 @@ At $p=1$ the product constraint is automatic. At $p=m$ there are no single-coord
 
 ## Sources
 
-- Frédéric Paulin, [*Cours d’agrégation : algèbre et géométrie euclidienne et hermitienne*, E.56(3–4), pp. 142–143](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_Agregation.pdf#page=142), Paris-Saclay, 2025–26. Paulin poses the order and generation problems with $m=de$ and $p=e$.
-- Theo Douvropoulos, Joel Brewster Lewis and Alejandro H. Morales, [*Hurwitz numbers for reflection groups III: Uniform formulas*, §2.2, p. 5](https://arxiv.org/pdf/2308.04751v1#page=5), for both families and their fixed hyperplanes.
-- Jian-yi Shi, [*Congruence classes of presentations for the complex reflection groups $G(m,p,n)$*, §§1.3–1.5 and 4.1](https://cfc.nankai.edu.cn/_upload/article/files/33/c9/99a45e764e18b406dc60b6f33ed6/2f32ecb1-2b2c-41d8-833e-512d99981db2.pdf#page=15), *Journal of Algebra* **284** (2005), 392–414. For $n\ge2$ and $1<p<m$ with $p\mid m$, the generating set in §4.1 uses the ordinary adjacent swaps, one phased swap and one diagonal generator of order $m/p$.
-- The mathlib Community, *mathlib4*: [The group of roots of unity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RootsOfUnity/Basic.lean#L59 "rootsOfUnity"), [Disjoint cycles of a finite permutation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Cycle/Factors.lean#L509 "Equiv.Perm.cycleFactorsFinset_eq_finset"), [Transpositions generate the finite symmetric group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Sign.lean#L121 "Equiv.Perm.closure_isSwap"), [The number of complex roots of unity of a given exponent](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RootsOfUnity/Complex.lean#L129 "Complex.card_rootsOfUnity"), [The order of a finite symmetric group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Fintype/Perm.lean#L155 "Fintype.card_perm"). These are prerequisites for the count and the permutation argument.
+- Frédéric Paulin, *Cours d’agrégation : algèbre et géométrie euclidienne et hermitienne*, Université Paris-Saclay, 2025–2026, [Exercise E.56 (3)–(4), pp. 142–143](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_Agregation.pdf#page=142). The exercise asks for the order of the group generated by the permutation matrices and the diagonal matrices whose entries $\xi_1,\dots,\xi_n$ satisfy $(\xi_1\cdots\xi_n)^d=1$ and $\xi_i^{de}=1$, which is $G(de,e,n)$, and for complex reflections generating it.
+- Theo Douvropoulos, Joel Brewster Lewis and Alejandro H. Morales, [*Hurwitz numbers for reflection groups III: Uniform formulas*, arXiv:2308.04751v1, §2.2, p. 5](https://arxiv.org/pdf/2308.04751v1#page=5), for $G(m,p,n)$ as a complex reflection group, both families of reflections and their fixed hyperplanes. The arXiv listing gives the journal reference J. London Math. Soc. 111 (2025), Paper e70102 (listing read 10 December 2026).
