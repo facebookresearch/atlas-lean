@@ -29,8 +29,9 @@ private lemma vanished {n} (h : BoolCube n → ℝ) (J : Finset (Fin n))
   have t := boolFourierCoeff_comp_flipCoord h i S
   rw [e] at t; simp only [hS,ite_true] at t; linarith
 
-/-- **Covariance tests for Fourier regularity.** Suppose the nonconstant Fourier coefficients
-of $f$ through degree $k$ have magnitude at most $\varepsilon$. Its absolute covariance with a
+/-- **Covariance tests for Fourier regularity.** Let $\varepsilon\ge0$ and suppose the
+nonconstant Fourier coefficients of $f$ through degree $k$ have magnitude at most
+$\varepsilon$. Its absolute covariance with a
 real test of degree at most $k$ is at most $\varepsilon$ times the test's Fourier one-norm;
 for a sign-valued test depending on at most $k$ bits the bound is $\sqrt{2^k}\varepsilon$.
 If regularity fails, some sign-valued test on at most $k$ bits has covariance greater than
