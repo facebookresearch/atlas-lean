@@ -57,19 +57,28 @@ open BigOperators
 
 /-! ## A. Turning products under surgery -/
 
-lemma ons_turnProduct_surgery_sign
-    {E : Type*} [Fintype E] [DecidableEq E]
+/-- Let `E` have decidable equality, let `n ≠ 0`, let `rev : E → E` be an involution, and let
+`dir : E → Fin 4` satisfy `dir (rev x) = dir x + 2`. Let `loop : Fin n → E` visit both `e` and
+`rev e`. For any `g : E → E → M` into a commutative monoid, the cyclic product over `k : Fin n` of
+`g (surgery k) (surgery (k + 1))`, with `surgery = ons_surgery e rev loop`, splits into two parts:
+the product of `g (rev (loop (k + 1))) (rev (loop k))` over the reversed segment
+`ons_l e rev loop ≤ k < ons_m e rev loop`, times the product of `g (loop k) (loop (k + 1))`
+over the remaining indices. -/
+private lemma ons_surgery_prod_split
+    {E : Type*} [DecidableEq E]
     {n : ℕ} [NeZero n]
     (rev : E → E) (hrev : Function.Involutive rev)
     (dir : E → Fin 4) (hdir : ∀ e, dir (rev e) = dir e + 2)
-    (omega : ℂ) (homega : omega ≠ 0)
-    (hI : omega ^ 2 = Complex.I)
     (e : E) (loop : Fin n → E)
-    (hloop : (∃ i, loop i = e) ∧ (∃ j, loop j = rev e)) :
-    (∏ k, ons_turnW omega
-        (dir (ons_surgery e rev loop (k + 1)))
-        (dir (ons_surgery e rev loop k))) =
-      -∏ k, ons_turnW omega (dir (loop (k + 1))) (dir (loop k)) := by
+    (hloop : (∃ i, loop i = e) ∧ (∃ j, loop j = rev e))
+    {M : Type*} [CommMonoid M] (g : E → E → M) :
+    (∏ k, g (ons_surgery e rev loop k) (ons_surgery e rev loop (k + 1))) =
+      (∏ k ∈ Finset.univ.filter
+          (fun k ↦ ons_l e rev loop ≤ k ∧ k < ons_m e rev loop),
+          g (rev (loop (k + 1))) (rev (loop k))) *
+        ∏ k ∈ Finset.univ.filter
+          (fun k ↦ ¬ (ons_l e rev loop ≤ k ∧ k < ons_m e rev loop)),
+          g (loop k) (loop (k + 1)) := by
   let l := ons_l e rev loop
   let m := ons_m e rev loop
   have hlm : l ≤ m := ons_l_le_m hrev hloop
@@ -89,19 +98,10 @@ lemma ons_turnProduct_surgery_sign
     ons_surgery_eq_revSeg hloop
   let T : Finset (Fin n) :=
     Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m)
-  let original : Fin n → ℂ := fun k ↦
-    ons_turnW omega (dir (loop (k + 1))) (dir (loop k))
-  let reversed : Fin n → ℂ := fun k ↦
-    ons_turnW omega (dir (surgery (k + 1))) (dir (surgery k))
-  let Q : ℂ := ∏ k ∈ T, original k
+  let reversed : Fin n → M := fun k ↦ g (rev (loop (k + 1))) (rev (loop k))
   have hlmv : l.val < m.val := hlm'
   have hmn : m.val < n := m.isLt
   have hn2 : 2 ≤ n := by omega
-  have hadd1 : ∀ k : Fin n, k.val + 1 < n →
-      ((k + 1 : Fin n)).val = k.val + 1 := by
-    intro k hk
-    rw [Fin.val_add, Fin.val_one',
-      Nat.mod_eq_of_lt (by omega : (1 : ℕ) < n), Nat.mod_eq_of_lt hk]
   have soff : ∀ p : Fin n, ¬ (l < p ∧ p < m) →
       surgery p = loop p := by
     intro p hp
@@ -120,7 +120,7 @@ lemma ons_turnProduct_surgery_sign
         exact (ons_v_m hrev hloop).symm
     · exact ons_revSeg_outside rev loop hin
   have factor_off : ∀ k : Fin n, ¬ (l ≤ k ∧ k < m) →
-      reversed k = original k := by
+      g (surgery k) (surgery (k + 1)) = g (loop k) (loop (k + 1)) := by
     intro k hk
     have h0 : surgery k = loop k := by
       apply soff
@@ -131,7 +131,7 @@ lemma ons_turnProduct_surgery_sign
       rintro ⟨hlk, hkm⟩
       apply hk
       by_cases hkn : k.val + 1 < n
-      · have hv : (k + 1 : Fin n).val = k.val + 1 := hadd1 k hkn
+      · have hv : (k + 1 : Fin n).val = k.val + 1 := Fin.val_add_one_of_lt' hkn
         have hlkv : l.val < (k + 1 : Fin n).val := hlk
         have hkmv : (k + 1 : Fin n).val < m.val := hkm
         rw [hv] at hlkv hkmv
@@ -144,12 +144,12 @@ lemma ons_turnProduct_surgery_sign
         have hlkv : l.val < (k + 1 : Fin n).val := hlk
         rw [hwrap] at hlkv
         omega
-    simp [reversed, original, h0, h1]
+    rw [h0, h1]
   have hsigmaMem : ∀ k ∈ T, ons_mir l m (k + 1) ∈ T := by
     intro k hk
     rw [show T = Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) from rfl,
       Finset.mem_filter] at hk ⊢
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 := hadd1 k (by omega)
+    have hk1 : (k + 1 : Fin n).val = k.val + 1 := Fin.val_add_one_of_lt' (by omega)
     have hval : (ons_mir l m (k + 1)).val =
         l.val + m.val - (k.val + 1) := by
       rw [ons_mir_val (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
@@ -161,32 +161,32 @@ lemma ons_turnProduct_surgery_sign
     intro k hk
     rw [show T = Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) from rfl,
       Finset.mem_filter] at hk
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 := hadd1 k (by omega)
+    have hk1 : (k + 1 : Fin n).val = k.val + 1 := Fin.val_add_one_of_lt' (by omega)
     have hsig : (ons_mir l m (k + 1)).val =
         l.val + m.val - (k.val + 1) := by
       rw [ons_mir_val (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
         (by change (k + 1).val ≤ m.val; rw [hk1]; omega), hk1]
     have hsig1 : (ons_mir l m (k + 1) + 1 : Fin n).val =
         l.val + m.val - k.val := by
-      rw [hadd1 _ (by rw [hsig]; omega), hsig]
+      rw [Fin.val_add_one_of_lt' (by rw [hsig]; omega), hsig]
       omega
     apply Fin.ext
     rw [ons_mir_val (by change l.val ≤ _; rw [hsig1]; omega)
       (by change _ ≤ m.val; rw [hsig1]; omega), hsig1]
     omega
   have hreindex :
-      (∏ k ∈ T, original (ons_mir l m (k + 1))) = Q := by
-    rw [show Q = ∏ k ∈ T, original k from rfl]
+      (∏ k ∈ T, reversed (ons_mir l m (k + 1))) =
+        ∏ k ∈ T, reversed k := by
     exact Finset.prod_bij'
       (fun k _ ↦ ons_mir l m (k + 1))
       (fun k _ ↦ ons_mir l m (k + 1))
       hsigmaMem hsigmaMem hsigmaInv hsigmaInv (fun k hk ↦ rfl)
   have factor_in : ∀ k ∈ T,
-      reversed k = (original (ons_mir l m (k + 1)))⁻¹ := by
+      g (surgery k) (surgery (k + 1)) = reversed (ons_mir l m (k + 1)) := by
     intro k hk
     rw [show T = Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) from rfl,
       Finset.mem_filter] at hk
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 := hadd1 k (by omega)
+    have hk1 : (k + 1 : Fin n).val = k.val + 1 := Fin.val_add_one_of_lt' (by omega)
     have hmk : (ons_mir l m k).val = l.val + m.val - k.val :=
       ons_mir_val hk.2.1 (le_of_lt hk.2.2)
     have hmk1 : (ons_mir l m (k + 1)).val =
@@ -195,7 +195,7 @@ lemma ons_turnProduct_surgery_sign
         (by change (k + 1).val ≤ m.val; rw [hk1]; omega), hk1]
     have hnext : ons_mir l m (k + 1) + 1 = ons_mir l m k := by
       apply Fin.ext
-      rw [hadd1 _ (by rw [hmk1]; omega), hmk1, hmk]
+      rw [Fin.val_add_one_of_lt' (by rw [hmk1]; omega), hmk1, hmk]
       omega
     have hsk : surgery k = rev (loop (ons_mir l m k)) := by
       rw [hs]
@@ -206,11 +206,47 @@ lemma ons_turnProduct_surgery_sign
       exact ons_revSeg_inside rev loop
         (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
         (by change (k + 1).val ≤ m.val; rw [hk1]; omega)
-    simp only [reversed, original, hsk, hsk1, hdir, hnext]
-    exact ons_turnW_rev omega _ _
+    simp only [reversed, hsk, hsk1, hnext]
+  rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ
+      (fun k ↦ l ≤ k ∧ k < m),
+    show Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) = T from rfl,
+    Finset.prod_congr rfl factor_in, hreindex]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro k hk
+  exact factor_off k (Finset.mem_filter.mp hk).2
+
+lemma ons_turnProduct_surgery_sign
+    {E : Type*} [Fintype E] [DecidableEq E]
+    {n : ℕ} [NeZero n]
+    (rev : E → E) (hrev : Function.Involutive rev)
+    (dir : E → Fin 4) (hdir : ∀ e, dir (rev e) = dir e + 2)
+    (omega : ℂ) (homega : omega ≠ 0)
+    (hI : omega ^ 2 = Complex.I)
+    (e : E) (loop : Fin n → E)
+    (hloop : (∃ i, loop i = e) ∧ (∃ j, loop j = rev e)) :
+    (∏ k, ons_turnW omega
+        (dir (ons_surgery e rev loop (k + 1)))
+        (dir (ons_surgery e rev loop k))) =
+      -∏ k, ons_turnW omega (dir (loop (k + 1))) (dir (loop k)) := by
+  let l := ons_l e rev loop
+  let m := ons_m e rev loop
+  have hlm : l ≤ m := ons_l_le_m hrev hloop
+  let T : Finset (Fin n) :=
+    Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m)
+  let original : Fin n → ℂ := fun k ↦
+    ons_turnW omega (dir (loop (k + 1))) (dir (loop k))
+  let reversed : Fin n → ℂ := fun k ↦
+    ons_turnW omega (dir (rev (loop k))) (dir (rev (loop (k + 1))))
+  let Q : ℂ := ∏ k ∈ T, original k
+  have hlmv : l.val ≤ m.val := hlm
+  have hmn : m.val < n := m.isLt
   have hinside : (∏ k ∈ T, reversed k) = Q⁻¹ := by
-    rw [Finset.prod_congr rfl factor_in, Finset.prod_inv_distrib,
-      hreindex]
+    rw [← Finset.prod_inv_distrib]
+    apply Finset.prod_congr rfl
+    intro k hk
+    simp only [reversed, original, hdir]
+    exact ons_turnW_rev omega _ _
   have hQsq : Q ≠ 0 → Q ^ 2 = -1 := by
     intro hQ
     set N : ℕ := m.val - l.val with hN_def
@@ -236,7 +272,7 @@ lemma ons_turnProduct_surgery_sign
         ((⟨l.val + j.val, hpbound j⟩ : Fin n) + 1).val =
           l.val + j.val + 1 := by
       intro j
-      rw [hadd1 (⟨l.val + j.val, hpbound j⟩ : Fin n)
+      rw [Fin.val_add_one_of_lt'
         (by change l.val + j.val + 1 < n; have := j.isLt; omega)]
     have hdc : ∀ j : Fin N,
         d j.castSucc = dir (loop ⟨l.val + j.val, hpbound j⟩) := by
@@ -336,20 +372,12 @@ lemma ons_turnProduct_surgery_sign
         _ = Q⁻¹ * (-(Q ^ 2)) := by rw [hsq]; ring
         _ = -(Q⁻¹ * Q) * Q := by rw [pow_two]; ring
         _ = -Q := by rw [inv_mul_cancel₀ hQ]; ring
-  rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ
-      (fun k ↦ l ≤ k ∧ k < m) reversed,
+  rw [ons_surgery_prod_split rev hrev dir hdir e loop hloop
+      (fun x y ↦ ons_turnW omega (dir y) (dir x)),
     ← Finset.prod_filter_mul_prod_filter_not Finset.univ
       (fun k ↦ l ≤ k ∧ k < m) original]
-  have houtside :
-      (∏ k ∈ Finset.univ.filter (fun k ↦ ¬ (l ≤ k ∧ k < m)),
-          reversed k) =
-        ∏ k ∈ Finset.univ.filter (fun k ↦ ¬ (l ≤ k ∧ k < m)),
-          original k := by
-    apply Finset.prod_congr rfl
-    intro k hk
-    exact factor_off k (Finset.mem_filter.mp hk).2
   rw [show Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) = T from rfl,
-    hinsideSign, houtside]
+    hinsideSign]
   ring
 
 /-! ## B. Reversible factors -/
@@ -366,158 +394,13 @@ lemma ons_reversibleFactorProduct_surgery
     (∏ k, q (ons_surgery e rev loop k)
         (ons_surgery e rev loop (k + 1))) =
       ∏ k, q (loop k) (loop (k + 1)) := by
-  let l := ons_l e rev loop
-  let m := ons_m e rev loop
-  have hlm : l ≤ m := ons_l_le_m hrev hloop
-  have hlm' : l < m := by
-    rcases lt_or_eq_of_le hlm with h | h
-    · exact h
-    · have hvm := ons_v_m hrev hloop
-      have heq : loop m = loop l := congrArg loop h.symm
-      rw [heq] at hvm
-      have hfix : rev (loop l) = loop l := hvm.symm
-      have hdirs := congrArg dir hfix
-      rw [hdir] at hdirs
-      generalize hmu : dir (loop l) = mu at hdirs
-      fin_cases mu <;> simp at hdirs
-  let surgery := ons_surgery e rev loop
-  have hs : surgery = ons_revSeg rev l m loop :=
-    ons_surgery_eq_revSeg hloop
-  let T : Finset (Fin n) :=
-    Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m)
-  let original : Fin n → ℂ := fun k ↦ q (loop k) (loop (k + 1))
-  let reversed : Fin n → ℂ := fun k ↦
-    q (surgery k) (surgery (k + 1))
-  have hlmv : l.val < m.val := hlm'
-  have hmn : m.val < n := m.isLt
-  have hn2 : 2 ≤ n := by omega
-  have hadd1 : ∀ k : Fin n, k.val + 1 < n →
-      ((k + 1 : Fin n)).val = k.val + 1 := by
-    intro k hk
-    rw [Fin.val_add, Fin.val_one',
-      Nat.mod_eq_of_lt (by omega : (1 : ℕ) < n), Nat.mod_eq_of_lt hk]
-  have soff : ∀ p : Fin n, ¬ (l < p ∧ p < m) →
-      surgery p = loop p := by
-    intro p hp
-    rw [hs]
-    by_cases hin : l ≤ p ∧ p ≤ m
-    · have hple : p = l ∨ p = m := by
-        by_contra hc
-        rw [not_or] at hc
-        exact hp ⟨lt_of_le_of_ne hin.1 (Ne.symm hc.1),
-          lt_of_le_of_ne hin.2 hc.2⟩
-      rcases hple with rfl | rfl
-      · rw [ons_revSeg_inside rev loop (le_refl _) hlm,
-          ons_mir_l hlm, ons_v_m hrev hloop, hrev]
-      · rw [ons_revSeg_inside rev loop hlm (le_refl _),
-          ons_mir_m hlm]
-        exact (ons_v_m hrev hloop).symm
-    · exact ons_revSeg_outside rev loop hin
-  have factor_off : ∀ k : Fin n, ¬ (l ≤ k ∧ k < m) →
-      reversed k = original k := by
-    intro k hk
-    have h0 : surgery k = loop k := by
-      apply soff
-      rintro ⟨hlk, hkm⟩
-      exact hk ⟨le_of_lt hlk, hkm⟩
-    have h1 : surgery (k + 1) = loop (k + 1) := by
-      apply soff
-      rintro ⟨hlk, hkm⟩
-      apply hk
-      by_cases hkn : k.val + 1 < n
-      · have hv : (k + 1 : Fin n).val = k.val + 1 := hadd1 k hkn
-        have hlkv : l.val < (k + 1 : Fin n).val := hlk
-        have hkmv : (k + 1 : Fin n).val < m.val := hkm
-        rw [hv] at hlkv hkmv
-        exact ⟨by change l.val ≤ k.val; omega,
-          by change k.val < m.val; omega⟩
-      · have hwrap : (k + 1 : Fin n).val = 0 := by
-          have heq : k.val + 1 = n := by have := k.isLt; omega
-          rw [Fin.val_add, Fin.val_one',
-            Nat.mod_eq_of_lt (by omega : (1 : ℕ) < n), heq, Nat.mod_self]
-        have hlkv : l.val < (k + 1 : Fin n).val := hlk
-        rw [hwrap] at hlkv
-        omega
-    simp [reversed, original, h0, h1]
-  have hsigmaMem : ∀ k ∈ T, ons_mir l m (k + 1) ∈ T := by
-    intro k hk
-    rw [show T = Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) from rfl,
-      Finset.mem_filter] at hk ⊢
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 := hadd1 k (by omega)
-    have hval : (ons_mir l m (k + 1)).val =
-        l.val + m.val - (k.val + 1) := by
-      rw [ons_mir_val (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
-        (by change (k + 1).val ≤ m.val; rw [hk1]; omega), hk1]
-    exact ⟨Finset.mem_univ _, by change l.val ≤ _; rw [hval]; omega,
-      by change _ < m.val; rw [hval]; omega⟩
-  have hsigmaInv : ∀ k ∈ T,
-      ons_mir l m (ons_mir l m (k + 1) + 1) = k := by
-    intro k hk
-    rw [show T = Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) from rfl,
-      Finset.mem_filter] at hk
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 := hadd1 k (by omega)
-    have hsig : (ons_mir l m (k + 1)).val =
-        l.val + m.val - (k.val + 1) := by
-      rw [ons_mir_val (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
-        (by change (k + 1).val ≤ m.val; rw [hk1]; omega), hk1]
-    have hsig1 : (ons_mir l m (k + 1) + 1 : Fin n).val =
-        l.val + m.val - k.val := by
-      rw [hadd1 _ (by rw [hsig]; omega), hsig]
-      omega
-    apply Fin.ext
-    rw [ons_mir_val (by change l.val ≤ _; rw [hsig1]; omega)
-      (by change _ ≤ m.val; rw [hsig1]; omega), hsig1]
-    omega
-  have hreindex :
-      (∏ k ∈ T, original (ons_mir l m (k + 1))) =
-        ∏ k ∈ T, original k := by
-    exact Finset.prod_bij'
-      (fun k _ ↦ ons_mir l m (k + 1))
-      (fun k _ ↦ ons_mir l m (k + 1))
-      hsigmaMem hsigmaMem hsigmaInv hsigmaInv (fun k hk ↦ rfl)
-  have factor_in : ∀ k ∈ T,
-      reversed k = original (ons_mir l m (k + 1)) := by
-    intro k hk
-    rw [show T = Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) from rfl,
-      Finset.mem_filter] at hk
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 := hadd1 k (by omega)
-    have hmk : (ons_mir l m k).val = l.val + m.val - k.val :=
-      ons_mir_val hk.2.1 (le_of_lt hk.2.2)
-    have hmk1 : (ons_mir l m (k + 1)).val =
-        l.val + m.val - (k.val + 1) := by
-      rw [ons_mir_val (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
-        (by change (k + 1).val ≤ m.val; rw [hk1]; omega), hk1]
-    have hnext : ons_mir l m (k + 1) + 1 = ons_mir l m k := by
-      apply Fin.ext
-      rw [hadd1 _ (by rw [hmk1]; omega), hmk1, hmk]
-      omega
-    have hsk : surgery k = rev (loop (ons_mir l m k)) := by
-      rw [hs]
-      exact ons_revSeg_inside rev loop hk.2.1 (le_of_lt hk.2.2)
-    have hsk1 : surgery (k + 1) =
-        rev (loop (ons_mir l m (k + 1))) := by
-      rw [hs]
-      exact ons_revSeg_inside rev loop
-        (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
-        (by change (k + 1).val ≤ m.val; rw [hk1]; omega)
-    simp only [reversed, original, hsk, hsk1, hnext]
-    exact hq _ _
-  rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ
-      (fun k ↦ l ≤ k ∧ k < m) reversed,
+  rw [ons_surgery_prod_split rev hrev dir hdir e loop hloop q,
     ← Finset.prod_filter_mul_prod_filter_not Finset.univ
-      (fun k ↦ l ≤ k ∧ k < m) original]
-  have hinside : (∏ k ∈ T, reversed k) = ∏ k ∈ T, original k := by
-    rw [Finset.prod_congr rfl factor_in, hreindex]
-  have houtside :
-      (∏ k ∈ Finset.univ.filter (fun k ↦ ¬ (l ≤ k ∧ k < m)),
-          reversed k) =
-        ∏ k ∈ Finset.univ.filter (fun k ↦ ¬ (l ≤ k ∧ k < m)),
-          original k := by
-    apply Finset.prod_congr rfl
-    intro k hk
-    exact factor_off k (Finset.mem_filter.mp hk).2
-  rw [show Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) = T from rfl,
-    hinside, houtside]
+      (fun k ↦ ons_l e rev loop ≤ k ∧ k < ons_m e rev loop)]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro k hk
+  exact hq (loop k) (loop (k + 1))
 
 /-! ## C. Reversible turn matrices -/
 
@@ -827,6 +710,23 @@ lemma ons_visits_involutiveLoopRev
     simp only [ons_involutiveLoopRev, neg_neg, hi]
     exact hrev e
 
+/-- For `n ≠ 0` and a function `g : Fin n → Fin n → M` into a commutative monoid `M`, reindexing
+by `k ↦ -(k + 1)` gives `∏ k, g (-(k + 1)) (-k) = ∏ k, g k (k + 1)`. -/
+private lemma ons_prod_cyclicRev
+    {M : Type*} [CommMonoid M] {n : ℕ} [NeZero n] (g : Fin n → Fin n → M) :
+    ∏ k : Fin n, g (-(k + 1)) (-k) = ∏ k : Fin n, g k (k + 1) := by
+  rw [← Equiv.prod_comp
+    ((Equiv.addRight (1 : Fin n)).trans (Equiv.neg (Fin n)))
+    (fun j ↦ g j (j + 1))]
+  apply Finset.prod_congr rfl
+  intro k hk
+  have hrho :
+      ((Equiv.addRight (1 : Fin n)).trans
+        (Equiv.neg (Fin n))) k = -(k + 1) := rfl
+  rw [hrho]
+  have hk1 : (-(k + 1) + 1 : Fin n) = -k := by abel
+  rw [hk1]
+
 lemma ons_loopWeight_stateWeightedReversibleTurnMatrix_loopRev
     {E : Type*} [Fintype E] [DecidableEq E]
     {n : ℕ} [NeZero n]
@@ -874,18 +774,8 @@ lemma ons_loopWeight_stateWeightedReversibleTurnMatrix_loopRev
         apply Finset.prod_congr rfl
         intro k hk
         exact hq _ _
-      _ = ∏ k, q (loop k) (loop (k + 1)) := by
-        rw [← Equiv.prod_comp
-          ((Equiv.addRight (1 : Fin n)).trans (Equiv.neg (Fin n)))
-          (fun j ↦ q (loop j) (loop (j + 1)))]
-        apply Finset.prod_congr rfl
-        intro k hk
-        have hrho :
-            ((Equiv.addRight (1 : Fin n)).trans
-              (Equiv.neg (Fin n))) k = -(k + 1) := rfl
-        rw [hrho]
-        have hk1 : (-(k + 1) + 1 : Fin n) = -k := by abel
-        rw [hk1]
+      _ = ∏ k, q (loop k) (loop (k + 1)) :=
+        ons_prod_cyclicRev (fun a b ↦ q (loop a) (loop b))
   have hturn :
       (∏ k, ons_turnW omega
           (dir (ons_involutiveLoopRev rev loop (k + 1)))
@@ -902,19 +792,9 @@ lemma ons_loopWeight_stateWeightedReversibleTurnMatrix_loopRev
         simp only [ons_involutiveLoopRev, hdir]
         rw [ons_turnW_rev, ons_turnW_omega_inv]
       _ = ∏ k, ons_turnW omega⁻¹
-          (dir (loop (k + 1))) (dir (loop k)) := by
-        rw [← Equiv.prod_comp
-          ((Equiv.addRight (1 : Fin n)).trans (Equiv.neg (Fin n)))
-          (fun j ↦ ons_turnW omega⁻¹
-            (dir (loop (j + 1))) (dir (loop j)))]
-        apply Finset.prod_congr rfl
-        intro k hk
-        have hrho :
-            ((Equiv.addRight (1 : Fin n)).trans
-              (Equiv.neg (Fin n))) k = -(k + 1) := rfl
-        rw [hrho]
-        have hk1 : (-(k + 1) + 1 : Fin n) = -k := by abel
-        rw [hk1]
+          (dir (loop (k + 1))) (dir (loop k)) :=
+        ons_prod_cyclicRev
+          (fun a b ↦ ons_turnW omega⁻¹ (dir (loop b)) (dir (loop a)))
       _ = _ := ons_cyclicTurnProduct_omega_inv omega homega hI
         (fun k ↦ dir (loop k))
   rw [hstate, hqprod, hturn]
