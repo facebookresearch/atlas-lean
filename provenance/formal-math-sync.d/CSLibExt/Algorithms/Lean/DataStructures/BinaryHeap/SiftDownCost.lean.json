@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/BinaryHeap/SiftDownCost.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c11542156dc849c9bc1e025acad789b0864f6fdf883ca9ea5c30c2e492cf0481", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #961). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proof refactor — factor sift-down induction and unfolding out of cost proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "605dc51c618b1f92796c719a3ffd8c3e5e2533fc9d50d54403998eb10ad3ba94"}
+  ]
+}
