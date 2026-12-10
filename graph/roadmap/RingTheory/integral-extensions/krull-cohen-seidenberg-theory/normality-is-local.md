@@ -2,9 +2,9 @@
 
 Let $R$ be an integral domain. For a prime ideal $\mathfrak p$ of $R$, write $R_{\mathfrak p}$ for the localization of $R$ at the multiplicative subset $R \setminus \mathfrak p$. The following conditions are equivalent:
 
-1. $R$ is a normal domain: every element of its field of fractions that is integral over $R$ lies in $R$;
-2. for every prime ideal $\mathfrak p$ of $R$, the local ring $R_{\mathfrak p}$ is a normal domain;
-3. for every maximal ideal $\mathfrak m$ of $R$, the local ring $R_{\mathfrak m}$ is a normal domain.
+1. $R$ contains every element of its fraction field integral over $R$;
+2. all localizations of $R$ at prime ideals are normal domains;
+3. the same condition holds for all localizations at maximal ideals of $R$.
 
 ## Depends on
 

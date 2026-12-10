@@ -1,6 +1,6 @@
 # Integral closure commutes with localization
 
-Let $A \to B$ be a homomorphism of commutative rings with identity, let $S \subseteq A$ be a multiplicative subset, so that $1 \in S$ and $st \in S$ whenever $s, t \in S$, and let $B' \subseteq B$ be the integral closure of $A$ in $B$, the subring of elements of $B$ that are roots of monic polynomials with coefficients in $A$, mapped to $B$. View $S^{-1}B'$ inside $S^{-1}B$ via the natural map, localizing both rings at the image of $S$. Then the integral closure of $S^{-1}A$ in $S^{-1}B$ is $S^{-1}B'$.
+Let $A \to B$ be a homomorphism of commutative rings with identity, let $S \subseteq A$ be a multiplicative subset, so that $1 \in S$ and $st \in S$ whenever $s, t \in S$, and let $B' \subseteq B$ be the integral closure of $A$ in $B$, the subring of elements of $B$ that are roots of monic polynomials with coefficients in $A$, mapped to $B$. View $S^{-1}B'$ inside $S^{-1}B$ via the natural map, localizing both rings at the image of $S$. Inside $S^{-1}B$, the elements integral over $S^{-1}A$ form precisely the image of $S^{-1}B'$.
 
 ## Remarks
 

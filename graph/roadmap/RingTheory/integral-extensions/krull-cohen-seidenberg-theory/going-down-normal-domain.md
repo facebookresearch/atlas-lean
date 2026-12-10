@@ -9,4 +9,4 @@ Mathlib's [Ideal.exists_ideal_le_liesOver_of_le](https://github.com/leanprover-c
 ## Sources
 
 - The Stacks Project Authors, *The Stacks Project*, Proposition 10.38.7, Tag 00H8, https://stacks.math.columbia.edu/tag/00H8 (version 58aa526; read 10 December 2026).
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Theorem (14.9), pp. 85–86, stated for strictly nested primes $\mathfrak p \subsetneq \mathfrak p'$. Its proof uses Theorem (10.28), p. 64, the Determinant Trick (10.2), p. 60, Lemma (14.7) and Proposition (14.8), p. 85, on the minimal polynomial of an element integral over a normal domain, and Corollary (11.20)(2), p. 69, for the primes of a localization.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Theorem (14.9), pp. 85–86, stated for strictly nested primes $\mathfrak p \subsetneq \mathfrak p'$.
