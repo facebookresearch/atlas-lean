@@ -38,6 +38,6 @@ example (G : Type u) [AddCommGroup G] (i : ℤ) (v : G) :
   have hz : K.iCycles 1 z = b := S.abCyclesIso_inv_apply_iCycles ⟨b, hb⟩
   refine ⟨z, hz, ?_⟩
   have h := ConcreteCategory.congr_hom (cohomologyOneIso_on_cycles G) z
-  change (cohomologyOneIso G).hom (K.homologyπ 1 z) = edgeSum G (K.iCycles 1 z) at h
+  change (cohomologyOneIso G).hom (K.homologyπ 1 z) = Finsupp.degree (K.iCycles 1 z) at h
   rw [hz] at h
-  exact h.trans (edgeSum_single G i v)
+  exact h.trans (Finsupp.degree_single i v)

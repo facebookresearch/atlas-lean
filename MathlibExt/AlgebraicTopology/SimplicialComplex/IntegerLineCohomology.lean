@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Data.Finsupp.Weight
 public import MathlibExt.Algebra.Homology.TwoTermComplex
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.Category.Grp.EpiMono
@@ -97,24 +97,12 @@ private lemma coboundary_injective : Function.Injective (coboundary G) := by
   exact (Finsupp.mem_support_iff.mp hmem) ((sub_eq_zero.mp he).symm.trans
     (Finsupp.notMem_support_iff.mp hout))
 
-/-- **Sum over the oriented edges.** A compactly supported simplicial one-cochain on the
-integer triangulation of $\mathbb R$ with values in an abelian group $G$ has a total in $G$,
-the sum of its finitely many nonzero edge values.
-
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, Example 3.32, p. 242. -/
-def edgeSum : (ℤ →₀ G) →+ G := Finsupp.liftAddHom fun _ => AddMonoidHom.id G
-
-@[simp]
-lemma edgeSum_single (i : ℤ) (v : G) : edgeSum G (Finsupp.single i v) = v :=
-  Finsupp.liftAddHom_apply_single ..
-
 private lemma coboundary_comp_edgeSum :
-    AddCommGrpCat.ofHom (coboundary G) ≫ AddCommGrpCat.ofHom (edgeSum G) = 0 := by
+    AddCommGrpCat.ofHom (coboundary G) ≫ AddCommGrpCat.ofHom Finsupp.degree = 0 := by
   apply AddCommGrpCat.hom_ext
   apply Finsupp.addHom_ext
   intro i v
-  change edgeSum G (coboundary G (Finsupp.single i v)) = 0
+  change Finsupp.degree (coboundary G (Finsupp.single i v)) = 0
   simp [coboundary_single]
 
 -- A homomorphism killing coboundaries takes the same value on a point mass on every edge.
@@ -133,21 +121,21 @@ private lemma single_eq_at_zero {T : AddCommGrpCat.{u}}
   | pred n ih => exact (step (-(n : ℤ))).trans ih
 
 private def sumIsCokernel : IsColimit (CokernelCofork.ofπ
-    (AddCommGrpCat.ofHom (edgeSum G)) (coboundary_comp_edgeSum G)) := by
+    (AddCommGrpCat.ofHom (Finsupp.degree (σ := ℤ) (R := G))) (coboundary_comp_edgeSum G)) := by
   refine CokernelCofork.IsColimit.ofπ _ _
     (fun f _ => AddCommGrpCat.ofHom (f.hom.comp (Finsupp.singleAddHom (0 : ℤ)))) ?_ ?_
   · intro T f hf
     apply AddCommGrpCat.hom_ext
     apply Finsupp.addHom_ext
     intro i v
-    change f (Finsupp.single 0 (edgeSum G (Finsupp.single i v))) = f (Finsupp.single i v)
-    rw [edgeSum_single]
+    change f (Finsupp.single 0 (Finsupp.degree (Finsupp.single i v))) = f (Finsupp.single i v)
+    rw [Finsupp.degree_single]
     exact (single_eq_at_zero G f hf v i).symm
   · intro T f hf m hm
     ext v
     have he := ConcreteCategory.congr_hom hm (Finsupp.single 0 v)
-    change m (edgeSum G (Finsupp.single 0 v)) = f (Finsupp.single 0 v) at he
-    rw [edgeSum_single] at he
+    change m (Finsupp.degree (Finsupp.single 0 v)) = f (Finsupp.single 0 v) at he
+    rw [Finsupp.degree_single] at he
     exact he
 
 /-- **Compactly supported simplicial cochains of the integer triangulation.** For an abelian
@@ -182,7 +170,7 @@ private def oneData : ((cochains G).sc' 0 1 2).LeftHomologyData := by
   let S := (cochains G).sc' 0 1 2
   have hg : S.g = 0 := (Limits.isZero_zero _).eq_of_tgt _ _
   have hf : S.f = AddCommGrpCat.ofHom (coboundary G) := twoTermComplex_d_zero _
-  let g := AddCommGrpCat.ofHom (edgeSum G)
+  let g := AddCommGrpCat.ofHom (Finsupp.degree (σ := ℤ) (R := G))
   have w : S.f ≫ g = 0 := hf ▸ coboundary_comp_edgeSum G
   refine ShortComplex.LeftHomologyData.ofIsColimitCokernelCofork S hg (CokernelCofork.ofπ g w) ?_
   exact sumIsCokernel G
@@ -200,7 +188,7 @@ set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 lemma cohomologyOneIso_on_cycles :
     (cochains G).homologyπ 1 ≫ (cohomologyOneIso G).hom =
-      (cochains G).iCycles 1 ≫ AddCommGrpCat.ofHom (edgeSum G) := by
+      (cochains G).iCycles 1 ≫ AddCommGrpCat.ofHom (Finsupp.degree (σ := ℤ) (R := G)) := by
   let K := cochains G
   let S := K.sc' 0 1 2
   let h := oneData G
