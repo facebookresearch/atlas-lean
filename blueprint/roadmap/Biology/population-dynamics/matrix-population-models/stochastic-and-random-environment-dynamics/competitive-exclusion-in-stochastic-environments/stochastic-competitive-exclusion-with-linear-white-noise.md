@@ -4,7 +4,7 @@ Let $n$ species with densities $x_i$ compete for $m$ abiotic resources $R_j(x) =
 
 $$dx_i(t) = x_i(t)\Big(-\alpha_i + \sum_{j=1}^m b_{ij} R_j(x(t))\Big)dt + x_i(t) g_i(x(t))\, dE_i(t), \qquad i = 1, \dots, n,$$
 
-where $E(t) = \Gamma^T B(t)$ for a standard Brownian motion $B$ in $\mathbb{R}^n$ and $\Gamma^T\Gamma = \Sigma = (\sigma_{ij})$.
+where $-\alpha_i \le 0$ is the rate of death in the absence of any resource, $E(t) = \Gamma^T B(t)$ for a standard Brownian motion $B$ in $\mathbb{R}^n$ and $\Gamma^T\Gamma = \Sigma = (\sigma_{ij})$.
 
 **Definition** (the source's Definition 3.1). *At least one species goes extinct* means: there is $\alpha > 0$ such that for every $x(0) \in (0, \infty)^n$, almost surely
 
@@ -14,21 +14,21 @@ $$\limsup_{t \to \infty} \frac{\ln \min_i x_i(t)}{t} \le -\alpha.$$
 
 $$0 < r_m \le \liminf_{\|x\| \to \infty} \frac{|R_j(x)|}{|R_1(x)|} \le r_M < \infty, \qquad j = 1, \dots, m.$$
 
-Let $c \ne 0$ solve $\sum_{i=1}^n c_i b_{ij} = 0$ for $j = 1, \dots, m$ (such $c$ exists because $n > m$), and assume the corrected drift in this resource-null direction is nonzero:
+Let $c = (c_1, \dots, c_n)$ be a nontrivial solution of $\sum_{i=1}^n c_i b_{ij} = 0$ for $j = 1, \dots, m$ (one exists because $n > m$), and assume
 
-$$K := \Big|\sum_{i=1}^n c_i \Big(\alpha_i + \frac{\sigma_{ii}}{2}\Big)\Big| > 0.$$
+$$\sum_{i=1}^n c_i \Big(\alpha_i + \frac{\sigma_{ii}}{2}\Big) \ne 0.$$
 
-Replace $c$ by $-c$ if needed so that $\sum_i c_i(\alpha_i + \sigma_{ii}/2) = K$. Then $\sum_{i : c_i > 0} c_i > 0$, and for every $x(0) \in (0, \infty)^n$, almost surely
+Then for every $x(0) \in (0, \infty)^n$, almost surely
 
-$$\limsup_{t \to \infty} \frac{\ln \min_i x_i(t)}{t} \le -\alpha, \qquad \alpha = \frac{K}{\sum_{i : c_i > 0} c_i} > 0;$$
-
-that is, at least one species goes extinct. The conclusion bounds the minimum density; it does not say which species is lost, which can depend on the path.
+$$\limsup_{t \to \infty} \frac{\ln \min_i x_i(t)}{t} < 0.$$
 
 ## Remarks
 
-The source's claims beyond the statement above. Hening and Nguyen introduce the model with the words "where $-\alpha_i \le 0$ is the rate of death in the absence of any resource, $R_k \ge 0$ is the abundance of the $k$th resource, and the coefficients $b_{ik}$ describe the efficiency of the $i$th species in using the $k$th resource" (Section 2, equation (2.1)). Their Theorem 4.1 reads: "Suppose $n$ species compete with each other according to (4.3), the number of species is greater than the number of resources $n > m$, the resources depend on the species densities according to (2.2) so that they eventually get exhausted and the random temporal environmental variation is linear, i.e. $g_i(x) = 1$ for all $x \in [0,\infty)^n$ and all $i = 1, \dots, n$. Then for any initial species densities $x(0) \in (0,\infty)^n$ with probability one at least one species will go extinct." Their Theorem A.1 adds the assumption that "$\sum_{i=1}^n c_i\left(\alpha_i + \frac{\sigma_{ii}}{2}\right) \ne 0$", and its proof ends: "In view of (A.2) this implies that with probability 1 $\limsup_{t\to\infty} \frac{\ln(\min\{x_1(t), \dots, x_n(t)\})}{t} < 0$." (Appendix A.)
+The source's claims beyond the statement above. Hening and Nguyen's Theorem 4.1 reads: "Suppose $n$ species compete with each other according to (4.3), the number of species is greater than the number of resources $n > m$, the resources depend on the species densities according to (2.2) so that they eventually get exhausted and the random temporal environmental variation is linear, i.e. $g_i(x) = 1$ for all $x \in [0,\infty)^n$ and all $i = 1, \dots, n$. Then for any initial species densities $x(0) \in (0,\infty)^n$ with probability one at least one species will go extinct." (Theorem 4.1.)
 
 ## Expansion
+
+(Derived, not stated in the source; a conjectured sharpening.) The death rates $\alpha_i$ may have any sign. With $c$ as above, set $K := \big|\sum_{i=1}^n c_i(\alpha_i + \sigma_{ii}/2)\big| > 0$ and replace $c$ by $-c$ if needed so that $\sum_i c_i(\alpha_i + \sigma_{ii}/2) = K$. Then $\sum_{i : c_i > 0} c_i > 0$, and for every $x(0) \in (0, \infty)^n$, almost surely $\limsup_{t \to \infty} t^{-1}\ln \min_i x_i(t) \le -\alpha$ with $\alpha = K / \sum_{i : c_i > 0} c_i > 0$, independent of $x(0)$, so that at least one species goes extinct in the sense of Definition 3.1. The bound concerns the minimum density; it does not say which species is lost, which can depend on the path.
 
 Derived here, following the source's Appendix A, which concludes only that the limit superior is negative; the explicit rate is derived. Since $n > m$, there is a nonzero $c \in \mathbb{R}^n$ with $\sum_i c_i b_{ij} = 0$ for every resource $j$. By Itô's formula, with $g_i \equiv 1$,
 
