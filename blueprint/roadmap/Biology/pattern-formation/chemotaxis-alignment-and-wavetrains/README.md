@@ -13,3 +13,4 @@ Chemotactic search and reaction enhancement, kinetic alignment models, bistable 
 - [Chemotaxis systems: analysis and inverse problems](part-01/README.md)
 - [Kinetic and transport models of cell motion](part-02/README.md)
 - [Eikonal activation maps and earliest activation sites](eikonal-activation-maps-and-earliest-activation-sites/README.md)
+- [Keller–Segel critical mass and blow-up thresholds](keller-segel-critical-mass-and-blow-up/README.md)

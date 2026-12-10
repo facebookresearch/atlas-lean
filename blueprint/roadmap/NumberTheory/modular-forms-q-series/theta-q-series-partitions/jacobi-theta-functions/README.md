@@ -121,3 +121,5 @@
 - [Translating the normalized theta function in `(p, q)`](tsum-normalized-theta-term-add-int-cast.md)
 - [Condition S. 3 bounds the off-diagonal entries of `Im τ`](two-mul-abs-im-le.md)
 - [The inversion of the duplication formula](two-pow-mul-riemann-theta-char-two-smul.md)
+- [Autissier's invariant of a period matrix](autissier-invariant.md)
+- [Autissier's invariant through the normalized theta function](autissier-invariant-eq-neg-integral-log.md)

@@ -34,6 +34,10 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetCo
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsNonsquareEvenTwoValuation
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetOddSquareLeNine
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetOddSquareLargePrime
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetLargePrimePowerLeFive
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetFivePowerLeSeven
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetSquareDivisibleFiveFourth
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetSquareOddSquarefree
 
 namespace MetaMathlibExt
 
@@ -99,58 +103,6 @@ public theorem_wanted weightedDavenport_squareSet_even_twoValuation_lowerBound (
     (hn : 2 ≤ n) (hvalEven : Even (n.factorization 2))
     (hval : 2 ≤ n.factorization 2) :
     3 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
-
-/-- **Square-weighted consecutive constant of $p^r$ for prime $p \ge 7$ and even $r \ge 4$ is at
-most five.** Let $p \ge 7$ be a prime and $r \ge 4$ an even natural number. Write $S(p^r)$ for the
-set of nonzero squares in $\mathbb{Z}_{p^r} = \mathbb{Z}/p^r\mathbb{Z}$ and $C_{S(p^r)}$ for the
-$S(p^r)$-weighted consecutive constant of $\mathbb{Z}_{p^r}$. Then $C_{S(p^r)} \le 5$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 34. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_largePrimePower_le_five
-    (p r : ℕ) (hp : p.Prime) (hpSeven : 7 ≤ p) (hrEven : Even r)
-    (hrFour : 4 ≤ r) :
-    weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r)) ≤ 5
-
-/-- **Square-weighted consecutive constant of $5^r$ for even $r \ge 4$ is at most seven.** Let
-$r \ge 4$ be an even natural number. Write $S(5^r)$ for the set of nonzero squares in
-$\mathbb{Z}_{5^r} = \mathbb{Z}/5^r\mathbb{Z}$ and $C_{S(5^r)}$ for the $S(5^r)$-weighted consecutive
-constant of $\mathbb{Z}_{5^r}$. Then $C_{S(5^r)} \le 7$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 37. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_fivePower_le_seven (r : ℕ)
-    (hrEven : Even r) (hrFour : 4 ≤ r) :
-    weightedConsecutiveConstant (5 ^ r) (squareSet (5 ^ r)) ≤ 7
-
-/-- **Square-weighted consecutive constant of squares divisible by 625 is at most seven.** Let
-$n \ge 2$ be a perfect square with $5^4 \mid n$. Write $S(n)$ for the set of nonzero squares in
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ and $C_{S(n)}$ for the $S(n)$-weighted consecutive constant
-of $\mathbb{Z}_n$. Then $C_{S(n)} \le 7$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 38. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_square_divisible_fiveFourth
-    (n : ℕ) (hn : 2 ≤ n) (hnSquare : IsSquare n) (hdiv : 5 ^ 4 ∣ n) :
-    weightedConsecutiveConstant n (squareSet n) ≤ 7
-
-/-- **Consecutive square-weighted constant of the square of an odd squarefree number.** Let $m$
-be an odd squarefree natural number and let $n = m^2$ with $n \ge 2$. Write $S(n)$ for the set
-of nonzero squares of $\mathbb{Z}/n\mathbb{Z}$. Then there is a positive length $k$ such that
-every sequence $x_1, \dots, x_k$ in $\mathbb{Z}/n\mathbb{Z}$ has a nonempty block of
-consecutive terms $x_i, \dots, x_j$ and weights $a_i, \dots, a_j \in S(n)$ with
-$a_i x_i + \dots + a_j x_j = 0$, and the consecutive $S(n)$-weighted zero-sum constant
-$C_{S(n)}$, the least such $k$, equals $9$.
-
-The hypothesis $n \ge 2$ is the paper's standing convention.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 39. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_square_oddSquarefree
-    (n m : ℕ) (hn : 2 ≤ n) (hnm : n = m ^ 2) (hmOdd : Odd m)
-    (hmSquarefree : Squarefree m) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedConsecutiveConstant n (squareSet n) = 9
 
 end
 

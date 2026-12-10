@@ -12,7 +12,9 @@ Equivalently, $v_i(g)\,\bigl(v_j(X_j) - v_j(g)\bigr) \le v_i(X_i)\, v_j(g)$. In 
 
 Moving $g$ from $X_j$ to $X_i$ produces another allocation; its Nash product differs from that of $X$ only in the factors of $i$ and $j$, which become $v_i(X_i) + v_i(g)$ and $v_j(X_j) - v_j(g)$. If $v_j(X_j) - v_j(g) = 0$ the inequality is trivial. Otherwise both agents stay positive, so optimality of $X$ gives the inequality directly; expanding the product gives the equivalent form, and dividing by $v_j(g)\,(v_j(X_j) - v_j(g))$ when both are positive gives the ratio form.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Maximum Nash welfare allocation](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-pareto-optimality/is-max-nash-welfare.md)
 - [Nash Welfare](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/nash-welfare.md)

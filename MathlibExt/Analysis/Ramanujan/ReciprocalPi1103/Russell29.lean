@@ -206,12 +206,15 @@ private theorem Pvv_u₀ :
 
 /-! ### Derivatives of any branch through `(u₀, v₀)` -/
 
+private lemma deriv_eq_of_eventuallyEq {F G : ℝ → ℝ} {F' G' x : ℝ} (hF : HasDerivAt F F' x)
+    (hG : HasDerivAt G G' x) (h : ∀ᶠ y in 𝓝 x, F y = G y) : F' = G' :=
+  hF.unique (hG.congr_of_eventuallyEq h)
+
 /- Differentiating `P(u, v(u)) = 0` once, at any point. -/
 private theorem deriv_relation (v : ℝ → ℝ) (x v₁ : ℝ) (hv : HasDerivAt v v₁ x)
     (hP : ∀ᶠ y in 𝓝 x, P y (v y) = 0) :
     evalM (dU monos) x (v x) + evalM (dV monos) x (v x) * v₁ = 0 :=
-  (hasDerivAt_evalM monos hv).unique
-    ((hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq (hP.mono fun _ hy => hy))
+  deriv_eq_of_eventuallyEq (hasDerivAt_evalM monos hv) (hasDerivAt_const x 0) hP
 
 /- `v′(u₀) = -1` for every branch differentiable at `u₀`. -/
 private theorem branch_deriv (v : ℝ → ℝ) (v₁ : ℝ) (h₀ : v u₀ = u₀) (hv : HasDerivAt v v₁ u₀)
@@ -235,7 +238,7 @@ private theorem branch_second (v w : ℝ → ℝ) (v₂ : ℝ) (h₀ : v u₀ = 
     exact deriv_relation v u (w u) hu hPu
   have hv₀ := hvw.self_of_nhds
   have hd := (hasDerivAt_evalM (dU monos) hv₀).add ((hasDerivAt_evalM (dV monos) hv₀).mul hw)
-  have h := hd.unique ((hasDerivAt_const u₀ (0 : ℝ)).congr_of_eventuallyEq hg)
+  have h := deriv_eq_of_eventuallyEq hd (hasDerivAt_const u₀ 0) hg
   rw [h₀, hw₀, Puu_u₀, Pvu_u₀, Puv_u₀, Pvv_u₀, Pv_u₀] at h
   linear_combination
     ((2276213437463821360197862916793720792678400000000 /
@@ -257,10 +260,6 @@ theorem α₀_mul_β₀ : α₀ * β₀ = u₀ ^ 2 := by
   unfold α₀ β₀ u₀; linear_combination (-(910 / 9801 : ℝ) ^ 2) * sq29
 
 theorem one_sub_α₀ : 1 - α₀ = β₀ := by unfold α₀ β₀; ring
-
-private lemma deriv_eq_of_eventuallyEq {F G : ℝ → ℝ} {F' G' x : ℝ} (hF : HasDerivAt F F' x)
-    (hG : HasDerivAt G G' x) (h : ∀ᶠ y in 𝓝 x, F y = G y) : F' = G' :=
-  hF.unique (hG.congr_of_eventuallyEq h)
 
 private lemma eventually_deriv_eq {F G F' G' : ℝ → ℝ} {x : ℝ}
     (hF : ∀ᶠ y in 𝓝 x, HasDerivAt F (F' y) y) (hG : ∀ᶠ y in 𝓝 x, HasDerivAt G (G' y) y)

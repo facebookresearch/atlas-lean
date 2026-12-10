@@ -142,18 +142,9 @@ private theorem pi_absolutelyContinuous_fin :
     rw [heq]
   | succ n ih =>
     intro Y _ ν μ _ _ h
-    set e := MeasurableEquiv.piFinSuccAbove Y 0 with he
-    have hμ : Measure.pi μ
-        = ((μ 0).prod (Measure.pi fun j => μ (Fin.succAbove 0 j))).map e.symm := by
-      rw [← (measurePreserving_piFinSuccAbove μ 0).map_eq, ← he,
-        Measure.map_map e.symm.measurable e.measurable, MeasurableEquiv.symm_comp_self,
-        Measure.map_id]
-    have hν : Measure.pi ν
-        = ((ν 0).prod (Measure.pi fun j => ν (Fin.succAbove 0 j))).map e.symm := by
-      rw [← (measurePreserving_piFinSuccAbove ν 0).map_eq, ← he,
-        Measure.map_map e.symm.measurable e.measurable, MeasurableEquiv.symm_comp_self,
-        Measure.map_id]
-    rw [hμ, hν]
+    set e := MeasurableEquiv.piFinSuccAbove Y 0
+    rw [← ((measurePreserving_piFinSuccAbove μ 0).symm e).map_eq,
+      ← ((measurePreserving_piFinSuccAbove ν 0).symm e).map_eq]
     exact (Measure.AbsolutelyContinuous.prod (h 0)
       (ih (fun j => ν (Fin.succAbove 0 j)) (fun j => μ (Fin.succAbove 0 j))
         (fun j => h _))).map e.symm.measurable
