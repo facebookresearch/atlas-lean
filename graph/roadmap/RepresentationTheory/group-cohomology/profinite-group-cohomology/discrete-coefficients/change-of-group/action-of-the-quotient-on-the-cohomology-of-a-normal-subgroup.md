@@ -13,12 +13,12 @@ every $\sigma \in G$.
 
 ## Proof depends on
 
-- [Induced modules are cohomologically trivial](../induced-modules-are-cohomologically-trivial.md), for $H^n(H, \operatorname{Ind}_G(A)) = 0$ in the dimension shifting
+- [Induced modules are cohomologically trivial](../induced-modules-and-shapiro-s-lemma/induced-modules-are-cohomologically-trivial.md), for $H^n(H, \operatorname{Ind}_G(A)) = 0$ in the dimension shifting
 - [Functoriality and the connecting homomorphisms](functoriality-and-connecting-homomorphisms.md), for
   $\delta \circ \sigma_* = \sigma_* \circ \delta$, along which the statement shifts from $H^0(H, A) = A^H$, where it
   is clear, to all $n$
 - [The long exact cohomology sequence](../long-exact-cohomology-sequence.md) and
-  [Induced modules are acyclic](../induced-modules-are-acyclic.md), for the dimension shifting
+  [Induced modules are acyclic](../induced-modules-and-shapiro-s-lemma/induced-modules-are-acyclic.md), for the dimension shifting
 
 ## Sources
 

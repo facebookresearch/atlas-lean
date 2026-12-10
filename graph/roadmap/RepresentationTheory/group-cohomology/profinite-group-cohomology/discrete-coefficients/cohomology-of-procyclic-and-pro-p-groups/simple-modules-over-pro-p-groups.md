@@ -11,7 +11,7 @@ action, since the factors of a composition series are simple.
 
 ## Depends on
 
-- [Continuous Module](../../../not-yet-classified/discrete-gmodules/continuous-module.md), for the discrete
+- [Continuous Module](../../../../not-yet-classified/discrete-gmodules/continuous-module.md), for the discrete
   $G$-modules
 
 ## Proof depends on

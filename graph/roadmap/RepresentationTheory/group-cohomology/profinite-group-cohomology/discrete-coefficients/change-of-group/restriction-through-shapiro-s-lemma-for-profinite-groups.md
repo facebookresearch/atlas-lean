@@ -2,7 +2,7 @@
 
 Let $G$ be a profinite group, $H$ a closed subgroup and $A$ a discrete $G$-module. Let
 $i \colon A \to \operatorname{Ind}_G^H(A)$ be the injective $G$-homomorphism $(ia)(\sigma) = \sigma a$, into the
-induced module of [Shapiro's lemma](../shapiro-s-lemma.md). Then for every $n \ge 0$ the
+induced module of [Shapiro's lemma](../induced-modules-and-shapiro-s-lemma/shapiro-s-lemma.md). Then for every $n \ge 0$ the
 [restriction](inflation-restriction-and-conjugation.md) is the composite
 
 $$
@@ -19,11 +19,11 @@ For abstract groups this is [Restriction through Shapiro's lemma](restriction-th
 
 - [Inflation, restriction and conjugation](inflation-restriction-and-conjugation.md), for
   $\operatorname{res}^G_H$
-- [Shapiro's lemma for profinite groups](../shapiro-s-lemma.md), for $\operatorname{Ind}_G^H(A)$ and $\mathrm{sh}$
+- [Shapiro's lemma for profinite groups](../induced-modules-and-shapiro-s-lemma/shapiro-s-lemma.md), for $\operatorname{Ind}_G^H(A)$ and $\mathrm{sh}$
 
 ## Proof depends on
 
-- [Shapiro's lemma for profinite groups](../shapiro-s-lemma.md), for the cochain-level description of
+- [Shapiro's lemma for profinite groups](../induced-modules-and-shapiro-s-lemma/shapiro-s-lemma.md), for the cochain-level description of
   $\mathrm{sh}$, by which $\mathrm{sh} \circ i_*$ sends a cochain $x$ of $G$ to its restriction to $H$
 
 ## Sources

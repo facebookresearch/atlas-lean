@@ -64,7 +64,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Proof depends on
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron model $\mathcal{A}$, its identity component and its special fibre
-- [Cohomology of torsion-free procyclic groups](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-of-torsion-free-procyclic-groups.md), for the cohomology of $G_v/I_v \cong \hat{\mathbb{Z}}$
+- [Cohomology of torsion-free procyclic groups](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-of-procyclic-and-pro-p-groups/cohomology-of-torsion-free-procyclic-groups.md), for the cohomology of $G_v/I_v \cong \hat{\mathbb{Z}}$
 - [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](../../../../AlgebraicGeometry/abelian-varieties/good-reduction-l-power-torsion-unramified.md), for clause 1
 
 ## Sources
