@@ -1274,22 +1274,14 @@ factor. Then:
    private history of signals and independent uniform draws to accepting or rejecting, and
    admissible means measurable in the history.
 
-Source's version: Chade states this as Proposition 1, with nonempty $\Lambda_x$ in 2. He proves 1
-by Blackwell's sufficient conditions and the contraction mapping theorem on the nonnegative
-bounded functions with the sup norm, and 2 from the functional equation: the marriage payoff
-$\gamma$ is strictly increasing in $\theta$ by the strict monotone likelihood ratio property of the
-conditional density of the partner's type given the signal and acceptance (citing P. Milgrom,
-"Good news and bad news: representation theorems and applications", Bell J. Econ. 12 (1981),
-380–391, Proposition 4 (not read)), continuous in $\theta$ by dominated convergence, and largest
-at $\bar\theta$. Derived here: no contraction is used. For each $y$, the continuation value
-$E[v(\cdot, y)]$ of every solution is the unique root $c$ of
-$(1 - \beta)\, c = \int a(\theta, y) \max\{\gamma(\theta, y) - \beta c, 0\}\, m(\theta)\, d\theta$,
-which exists by the intermediate value theorem, and determines $v$. In 2, optimality is verified
-over finite horizons: each period's expected payoff plus $\beta^{t + 1} c$ times the probability
-of being still unmarried after it is at most $\beta^t c$ times that probability before it, with
-equality for the reservation-signal strategy. The strict monotonicity of $\gamma$ in $\theta$
-follows from Lemma 1, and no continuity of $\gamma$ is needed: a single signal has probability
-zero.
+Source's version: Chade states this as Proposition 1, with nonempty $\Lambda_x$ in 2. He proves 1 by
+Blackwell's sufficient conditions and the contraction mapping theorem on the nonnegative bounded
+functions with the sup norm, and 2 from the functional equation: the marriage payoff $\gamma$ is
+strictly increasing in $\theta$ by the strict monotone likelihood ratio property of the conditional
+density of the partner's type given the signal and acceptance (citing P. Milgrom, "Good news and bad
+news: representation theorems and applications", Bell J. Econ. 12 (1981), 380–391, Proposition 4
+(not read)), continuous in $\theta$ by dominated convergence, and largest at $\bar\theta$. The
+proofs are derived here.
 
 Source: H. Chade, "Matching with noise and the acceptance curse", *Journal of Economic Theory*
 129(1) (2006), 81–113 (the published version, the version read): Section 3.1, the functional

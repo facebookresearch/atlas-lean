@@ -68,4 +68,18 @@ example : ∀ y ∈ pop.types, ∃ θhat ∈ Ico (0 : ℝ) 1, ∀ H : Stationary
           expectedUtility pop pop (1 / 2) (above (1 / 2)) y (stationaryPolicy H y) :=
   (reservationSignal_optimal market (above (1 / 2))).2 acceptsSome_above
 
+-- When the women accept only the top signal, no man is ever accepted, and item 1's solution is
+-- zero: `0` solves the functional equation, so the uniqueness of item 1 makes the solution vanish.
+example : ∃ v : ℝ → ℝ → ℝ, (∀ θ ∈ pop.signals, ∀ y ∈ pop.types, 0 ≤ v θ y) ∧
+    ∀ θ ∈ pop.signals, ∀ y ∈ pop.types, v θ y = 0 := by
+  obtain ⟨v, ⟨hv0, -, -⟩, huniq⟩ := (reservationSignal_optimal market (above 1)).1
+  refine ⟨v, hv0, fun θ hθ y hy => (huniq (fun _ _ => 0) (fun _ _ _ _ => le_rfl)
+    ⟨0, fun _ _ _ _ => by simp⟩ (fun y' _ => ⟨integrableOn_zero.congr_fun (fun _ _ => by simp)
+      measurableSet_Icc, fun θ' _ => ?_⟩) θ hθ y hy).symm⟩
+  change (0 : ℝ) = max (acceptanceProbability pop pop (above 1) θ' y' * _ +
+    (1 - acceptanceProbability pop pop (above 1) θ' y') * (1 / 2) *
+      ∫ s in pop.signals, (0 : ℝ) * pop.marginal s) ((1 / 2) * ∫ s in pop.signals,
+        (0 : ℝ) * pop.marginal s)
+  simp [acceptanceProbability_above_one]
+
 end DomainsTest.Economics.ReservationSignal
