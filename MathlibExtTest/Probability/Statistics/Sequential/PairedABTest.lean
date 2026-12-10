@@ -9,18 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.Sequential.PairedABTest
-import Mathlib.Probability.BorelCantelli
-import Mathlib.Probability.ConditionalExpectation
-import Mathlib.Probability.Independence.InfinitePi
+public import MathlibExtTest.Probability.Statistics.Sequential.PairedModel
 
 /-!
 # Tests for the always-valid paired A/B test
 
 The confidence set at time `0` is the whole line; rejection is `|S n|` exceeding the radius; the
-interval form at time `1`; the bounded-observation corollaries at a random time; a concrete
-model with fluctuating contrasts (independent rounds, each a pair with a common law on the unit
-square, the two observations of a pair possibly dependent) satisfies the hypotheses of the
-bounded coverage theorem; the e-process starts at `1`; and every axiom report is pinned.
+interval form at time `1`; the bounded-observation corollaries at a random time; the e-process
+starts at `1`; and every axiom report is pinned. Each of the twelve theorems is also applied to
+the concrete paired model of `MathlibExtTest.PairedModel`: independent rounds, each a pair drawn
+from a law on the unit square under which the two observations of a pair may be dependent, so
+that the contrasts fluctuate; and, for the null, the coin pairs, where a fair coin chooses which
+variant converts. The random inspection time `stopAfterWin` stops after one round when variant
+`A` won it and after five rounds otherwise.
 -/
 
 @[expose] public section
@@ -80,52 +81,136 @@ example (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B)
   pairedContrastConfSeq_coverage_at hA hB
     (hasCondSubgaussianMGF_pairedContrast_of_mem_Icc hA hB hA01 hB01 hmean) ht hα T
 
-/-- A concrete model with fluctuating contrasts: the rounds are independent, and round `i` is a
-pair `ω i = (A i, B i)` with a common law `ν` on the unit square, under which the two
-observations of a pair may be dependent. With the natural filtration of the rounds, coverage of
-the mean contrast `∫ (x.1 - x.2) dν` holds at every time simultaneously. -/
-example (ν : Measure (ℝ × ℝ)) [IsProbabilityMeasure ν]
-    (hν : ∀ᵐ x ∂ν, x ∈ Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1) {t α : ℝ} (ht : 0 < t)
-    (hα : 0 < α) :
-    1 - α ≤ (Measure.infinitePi fun _ : ℕ ↦ ν).real
-      {ω | ∀ n, (∫ x, (x.1 - x.2) ∂ν) ∈
-        pairedContrastConfSeq 1 t α (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2) n ω} := by
-  set μ := Measure.infinitePi fun _ : ℕ ↦ ν with hμ
-  have hcoord : ∀ i, StronglyMeasurable (fun ω : ℕ → ℝ × ℝ ↦ ω i) :=
-    fun i ↦ (measurable_pi_apply i).stronglyMeasurable
-  have hadp : StronglyAdapted (Filtration.natural (fun i (ω : ℕ → ℝ × ℝ) ↦ ω i) hcoord)
-      (fun i (ω : ℕ → ℝ × ℝ) ↦ ω i) :=
-    Filtration.stronglyAdapted_natural hcoord
-  have hindep : iIndepFun (fun i (ω : ℕ → ℝ × ℝ) ↦ ω i) μ :=
-    iIndepFun_infinitePi (P := fun _ ↦ ν) (X := fun _ x ↦ x) (fun _ ↦ measurable_id)
-  have hmap : ∀ j, μ.map (fun ω ↦ ω j) = ν := fun j ↦ Measure.infinitePi_map_eval _ j
-  have hsq : ∀ j, ∀ᵐ ω ∂μ, ω j ∈ Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1 := by
-    intro j
-    have h : ∀ᵐ y ∂(μ.map fun ω ↦ ω j), y ∈ Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1 := by
-      rw [hmap j]
-      exact hν
-    exact ae_of_ae_map (measurable_pi_apply j).aemeasurable h
-  refine pairedContrastConfSeq_coverage_of_mem_Icc
-    (ℱ := Filtration.natural (fun i (ω : ℕ → ℝ × ℝ) ↦ ω i) hcoord)
-    (fun i ↦ (hadp i).fst) (fun i ↦ (hadp i).snd) ?_ ?_ ?_ ht hα
-  · intro i
-    filter_upwards [hsq (i + 1)] with ω hω
-    exact hω.1
-  · intro i
-    filter_upwards [hsq (i + 1)] with ω hω
-    exact hω.2
-  · intro i
-    have hind := hindep.indep_comap_natural_of_lt hcoord (Nat.lt_succ_self i)
-    have hf : StronglyMeasurable[MeasurableSpace.comap (fun ω : ℕ → ℝ × ℝ ↦ ω (i + 1))
-        inferInstance] (fun ω : ℕ → ℝ × ℝ ↦ (ω (i + 1)).1 - (ω (i + 1)).2) :=
-      ((continuous_fst.sub continuous_snd).measurable.comp
-        (comap_measurable (fun ω : ℕ → ℝ × ℝ ↦ ω (i + 1)))).stronglyMeasurable
-    have hint : ∫ ω, ((ω (i + 1)).1 - (ω (i + 1)).2) ∂μ = ∫ x, (x.1 - x.2) ∂ν := by
-      rw [← hmap (i + 1), integral_map (measurable_pi_apply (i + 1)).aemeasurable
-        (continuous_fst.sub continuous_snd).aestronglyMeasurable]
-    refine (condExp_indep_eq (measurable_pi_apply (i + 1)).comap_le
-      (Filtration.le _ i) hf hind).trans ?_
-    exact Filter.Eventually.of_forall fun _ ↦ hint
+section ConcreteModel
+
+open MathlibExtTest.PairedModel
+
+/-- A data-dependent inspection time: stop after one round if variant `A` won it, and after five
+rounds otherwise. -/
+noncomputable def stopAfterWin (ω : ℕ → ℝ × ℝ) : ℕ := if (ω 1).2 < (ω 1).1 then 1 else 5
+
+/-- Concrete instance: after one round in which variant `A` converted and `B` did not, the
+confidence set is the interval of half-width `t / 2 + log (2 / α) / t` around `1`. -/
+example {t : ℝ} (ht : 0 < t) (α : ℝ) (ω : ℕ → ℝ × ℝ) (h1 : ω 1 = (1, 0)) :
+    pairedContrastConfSeq 1 t α (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2) 1 ω =
+      Set.Icc (1 - (t / 2 + log (2 / α) / t)) (1 + (t / 2 + log (2 / α) / t)) := by
+  rw [pairedContrastConfSeq_eq_Icc 1 ht α _ _ le_rfl ω]
+  simp [h1]
+
+variable (ν : Measure (ℝ × ℝ)) [IsProbabilityMeasure ν]
+  (hν : ∀ᵐ x ∂ν, x ∈ Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1)
+
+include hν in
+/-- Concrete instance: in the paired model the mean contrast `∫ (x.1 - x.2) dν` ever leaves the
+confidence sequence with probability at most `α`. -/
+example {t α : ℝ} (ht : 0 < t) (hα : 0 < α) :
+    (Measure.infinitePi fun _ : ℕ ↦ ν).real {ω | ∃ n, (∫ x, (x.1 - x.2) ∂ν) ∉
+      pairedContrastConfSeq 1 t α (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2) n ω} ≤ α :=
+  measureReal_exists_not_mem_pairedContrastConfSeq_le stronglyAdapted_fst stronglyAdapted_snd
+    (hasCondSubgaussianMGF_centred ν hν) ht hα
+
+include hν in
+/-- Concrete instance: in the paired model the confidence sequence covers the mean contrast at
+every time simultaneously with probability at least `1 - α`. -/
+example {t α : ℝ} (ht : 0 < t) (hα : 0 < α) :
+    1 - α ≤ (Measure.infinitePi fun _ : ℕ ↦ ν).real {ω | ∀ n, (∫ x, (x.1 - x.2) ∂ν) ∈
+      pairedContrastConfSeq 1 t α (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2) n ω} :=
+  pairedContrastConfSeq_coverage stronglyAdapted_fst stronglyAdapted_snd
+    (hasCondSubgaussianMGF_centred ν hν) ht hα
+
+include hν in
+/-- Concrete instance: in the paired model the confidence set at the data-dependent time
+`stopAfterWin` covers the mean contrast with probability at least `1 - α`. -/
+example {t α : ℝ} (ht : 0 < t) (hα : 0 < α) :
+    1 - α ≤ (Measure.infinitePi fun _ : ℕ ↦ ν).real {ω | (∫ x, (x.1 - x.2) ∂ν) ∈
+      pairedContrastConfSeq 1 t α (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2) (stopAfterWin ω) ω} :=
+  pairedContrastConfSeq_coverage_at stronglyAdapted_fst stronglyAdapted_snd
+    (hasCondSubgaussianMGF_centred ν hν) ht hα stopAfterWin
+
+include hν in
+/-- Concrete instance: the paired model with a law on the unit square satisfies the hypotheses
+of the bounded coverage theorem for its mean contrast. -/
+example {t α : ℝ} (ht : 0 < t) (hα : 0 < α) :
+    1 - α ≤ (Measure.infinitePi fun _ : ℕ ↦ ν).real {ω | ∀ n, (∫ x, (x.1 - x.2) ∂ν) ∈
+      pairedContrastConfSeq 1 t α (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2) n ω} :=
+  pairedContrastConfSeq_coverage_of_mem_Icc stronglyAdapted_fst stronglyAdapted_snd
+    (fun i ↦ by filter_upwards [ae_mem_unitSquare ν hν (i + 1)] with ω hω using hω.1)
+    (fun i ↦ by filter_upwards [ae_mem_unitSquare ν hν (i + 1)] with ω hω using hω.2)
+    (condExp_contrast ν) ht hα
+
+/-- Concrete instance: under the coin pairs, the contrasts centred at `0` are conditionally
+sub-Gaussian with variance proxy `1`, from the bounded-contrast lemma. -/
+example (i : ℕ) :
+    HasCondSubgaussianMGF (roundsFiltration i) (roundsFiltration.le i)
+      (fun ω : ℕ → ℝ × ℝ ↦ (ω (i + 1)).1 - (ω (i + 1)).2 - 0) 1
+      (Measure.infinitePi fun _ : ℕ ↦ coinPairs) :=
+  hasCondSubgaussianMGF_pairedContrast_of_mem_Icc stronglyAdapted_fst stronglyAdapted_snd
+    (fun i ↦ by
+      filter_upwards [ae_mem_unitSquare coinPairs coinPairs_ae_mem (i + 1)] with ω hω using hω.1)
+    (fun i ↦ by
+      filter_upwards [ae_mem_unitSquare coinPairs coinPairs_ae_mem (i + 1)] with ω hω using hω.2)
+    (fun i ↦ by simpa only [integral_contrast_coinPairs] using condExp_contrast coinPairs i) i
+
+/-- Concrete instance: under the coin pairs (equal conversion rates), the two-sided test ever
+rejects with probability at most `α`. -/
+example {t α : ℝ} (ht : 0 < t) (hα : 0 < α) :
+    (Measure.infinitePi fun _ : ℕ ↦ coinPairs).real {ω | ∃ n, (0 : ℝ) ∉
+      pairedContrastConfSeq 1 t α (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2) n ω} ≤ α :=
+  pairedABTest_typeI stronglyAdapted_fst stronglyAdapted_snd hasCondSubgaussianMGF_coinPairs ht hα
+
+/-- Concrete instance: under the coin pairs, the two-sided test inspected at the data-dependent
+time `stopAfterWin` rejects with probability at most `α`. -/
+example {t α : ℝ} (ht : 0 < t) (hα : 0 < α) :
+    (Measure.infinitePi fun _ : ℕ ↦ coinPairs).real {ω | (0 : ℝ) ∉
+      pairedContrastConfSeq 1 t α (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2) (stopAfterWin ω) ω}
+      ≤ α :=
+  pairedABTest_typeI_at stronglyAdapted_fst stronglyAdapted_snd hasCondSubgaussianMGF_coinPairs
+    ht hα stopAfterWin
+
+/-- Concrete instance: under the coin pairs, the contrast sum ever reaches the one-sided
+boundary `t n / 2 + log (1 / α) / t` with probability at most `α`. -/
+example {t α : ℝ} (ht : 0 < t) (hα : 0 < α) :
+    (Measure.infinitePi fun _ : ℕ ↦ coinPairs).real {ω | ∃ n : ℕ, t * n / 2 + log (1 / α) / t
+      ≤ ∑ i ∈ Finset.range n, ((ω (i + 1)).1 - (ω (i + 1)).2)} ≤ α := by
+  simpa only [NNReal.coe_one, mul_one] using
+    pairedABTest_oneSided_typeI stronglyAdapted_fst stronglyAdapted_snd
+      hasCondSubgaussianMGF_coinPairs ht hα
+
+/-- Concrete instance: the coin pairs satisfy the hypotheses of the bounded test (values in the
+unit square, conditional mean contrast `0`), so the test ever rejects with probability at most
+`α`. -/
+example {t α : ℝ} (ht : 0 < t) (hα : 0 < α) :
+    (Measure.infinitePi fun _ : ℕ ↦ coinPairs).real {ω | ∃ n, (0 : ℝ) ∉
+      pairedContrastConfSeq 1 t α (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2) n ω} ≤ α :=
+  pairedABTest_typeI_of_mem_Icc stronglyAdapted_fst stronglyAdapted_snd
+    (fun i ↦ by
+      filter_upwards [ae_mem_unitSquare coinPairs coinPairs_ae_mem (i + 1)] with ω hω using hω.1)
+    (fun i ↦ by
+      filter_upwards [ae_mem_unitSquare coinPairs coinPairs_ae_mem (i + 1)] with ω hω using hω.2)
+    (fun i ↦ by
+      have h := condExp_contrast coinPairs i
+      rw [integral_contrast_coinPairs] at h
+      exact h) ht hα
+
+/-- Concrete instance: under the coin pairs the two-sided e-process is a test supermartingale
+for the natural filtration of the rounds. -/
+example (t : ℝ) :
+    MultipleTesting.IsTestSupermartingale (Measure.infinitePi fun _ : ℕ ↦ coinPairs)
+      roundsFiltration
+      (pairedContrastEProcess 1 t (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2)) :=
+  isTestSupermartingale_pairedContrastEProcess stronglyAdapted_fst stronglyAdapted_snd
+    hasCondSubgaussianMGF_coinPairs t
+
+/-- Concrete instance: under the coin pairs, the e-process p-value read at the data-dependent
+time `stopAfterWin` is a valid p-value. -/
+example (t : ℝ) :
+    MultipleTesting.IsValidPValue (Measure.infinitePi fun _ : ℕ ↦ coinPairs)
+      (fun ω ↦ (max (pairedContrastEProcess 1 t (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2)
+        (stopAfterWin ω) ω) 1)⁻¹) :=
+  pairedABTest_isValidPValue_at stronglyAdapted_fst stronglyAdapted_snd
+    hasCondSubgaussianMGF_coinPairs t stopAfterWin
+
+end ConcreteModel
 
 /-- The paired-contrast e-process starts at `1`. -/
 example (c : ℝ≥0) (t : ℝ) (ω : Ω) : pairedContrastEProcess c t A B 0 ω = 1 := by
