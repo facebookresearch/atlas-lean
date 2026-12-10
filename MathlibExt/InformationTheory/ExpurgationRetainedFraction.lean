@@ -14,14 +14,16 @@ namespace InformationTheory
 
 open Finset
 
-/-- **Expurgating a code from average to maximal error.** For a code of $M>0$ equiprobable
-messages, average error at most $(1-\tau)\epsilon$, with $0<\tau<1$ and $\epsilon\ge0$,
-permits retaining at least $\tau M$ messages with maximal error at most $\epsilon$. The
-retained messages use their original encoder and a decoder taking values in the retained
-set. Conversely any maximal-error guarantee also bounds average error at the same size.
+/-- **Expurgating a code from average to maximal error.** Consider $M>0$ equiprobable messages,
+a deterministic encoder, a channel with a probability mass function on outputs for each input,
+and a decoder that returns one of the messages. For $0<\tau<1$ and $\epsilon\ge0$, if the
+average error is at most $(1-\tau)\epsilon$, at least $\tau M$ messages can be retained using
+their original encoder and a decoder into the retained set, with error at most $\epsilon$ for
+each retained message. For the original code, if every message has error at most $\epsilon$,
+then its average error is also at most $\epsilon$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §19.2, Theorem 19.4, pp. 374–375, in its per-code expurgation form.
+of August 16, 2024, §19.1, Theorem 19.4, pp. 374–375, in its per-code expurgation form.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
