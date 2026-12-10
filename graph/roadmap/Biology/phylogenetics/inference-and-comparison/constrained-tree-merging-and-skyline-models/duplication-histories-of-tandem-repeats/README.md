@@ -1,0 +1,28 @@
+# Duplication histories of tandem repeats
+
+When two orthologous sequences consist of tandem copies of a repeat unit, each aligned column relates two paralogous copies in two species, and Fitch's small-parsimony rule on the resulting four-leaf duplication–speciation tree apportions mutations between the periods before and after speciation. Comparing sequences with one extra copy also locates a duplication or loss.
+
+- [Nucleotide](nucleotide.md)
+- [F Tree](f-tree.md)
+- [F Tree fitch score eq](f-tree-fitch-score-eq.md)
+- [Leaf Sets](leaf-sets.md)
+- [Merge](merge.md)
+- [Fitch Data](fitch-data.md)
+- [Mutation Score](mutation-score.md)
+- [Complete Labeling](complete-labeling.md)
+- [Leaf States](leaf-states.md)
+- [Allowed](allowed.md)
+- [Before Mutations](before-mutations.md)
+- [After Mutations](after-mutations.md)
+- [Optimal Labelings](optimal-labelings.md)
+- [Expected Before](expected-before.md)
+- [Expected After](expected-after.md)
+- [Motif Class](motif-class.md)
+- [Motif Class](motif-class-2.md)
+- [Class Score](class-score.md)
+- [Class Labeling Count](class-labeling-count.md)
+- [Class Expected Before](class-expected-before.md)
+- [Motif Count](motif-count.md)
+- [Expected pre-speciation mutations on a four-leaf duplication–speciation tree](expected-pre-speciation-mutations-on-a-duplication-speciation-tree.md)
+- [Segmentwise Hamming Dist](segmentwise-hamming-dist.md)
+- [Locating a duplication or loss by minimum Hamming distance](locating-a-duplication-or-loss-by-minimum-hamming-distance.md)

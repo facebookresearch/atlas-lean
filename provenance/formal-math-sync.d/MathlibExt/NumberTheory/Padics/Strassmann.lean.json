@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Padics/Strassmann.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b38a0f390365c7dcaaa82f7891232186c77ce66c1e4a080fa91084b5d838c00b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "107e7fc12db4341f95724aac43fe8fc38f2699e0c66d0bd916158234d373a6d4"}
-  ]
-}

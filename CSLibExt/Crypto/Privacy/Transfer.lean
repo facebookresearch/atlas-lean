@@ -41,9 +41,7 @@ private theorem integrable_bounded {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
 private theorem integral_mem_Icc {P : Measure 𝒳} [IsProbabilityMeasure P] {f : 𝒳 → ℝ}
     (hf : Measurable f) (h : ∀ x, f x ∈ Icc (0 : ℝ) 1) : (∫ x, f x ∂P) ∈ Icc (0 : ℝ) 1 := by
   refine ⟨integral_nonneg fun x ↦ (h x).1, ?_⟩
-  have hi := integrable_bounded (μ := P) hf fun x ↦ by
-    rw [abs_of_nonneg (h x).1]
-    exact (h x).2
+  have hi := Integrable.of_mem_Icc (μ := P) 0 1 hf.aemeasurable (ae_of_all _ h)
   simpa using integral_mono hi (integrable_const (1 : ℝ)) fun x ↦ (h x).2
 
 private theorem integral_one_sub {P : Measure 𝒳} [IsProbabilityMeasure P] {f : 𝒳 → ℝ}
@@ -82,6 +80,14 @@ private theorem indep_le_joint {P : Measure 𝒳} [IsProbabilityMeasure P]
   rw [← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add,
     neg_add_cancel, Real.exp_zero, ENNReal.ofReal_one, one_mul]
 
+/-- A `[0, 1]`-valued measurable function differs from its mean under a probability
+measure by at most `1` at every point. -/
+private theorem abs_sub_integral_le_one {P : Measure 𝒳} [IsProbabilityMeasure P] {f : 𝒳 → ℝ}
+    (hf : Measurable f) (h : ∀ x, f x ∈ Icc (0 : ℝ) 1) (x : 𝒳) :
+    |f x - ∫ y, f y ∂P| ≤ 1 := by
+  have hm := integral_mem_Icc (P := P) hf h
+  exact abs_le.mpr ⟨by linarith [(h x).1, hm.2], by linarith [(h x).2, hm.1]⟩
+
 private theorem row_moment_le {P : Measure 𝒳} [IsProbabilityMeasure P]
     (B : Kernel 𝒳 Q) [IsMarkovKernel B] {φ : Q → 𝒳 → ℝ}
     (hφ : Measurable (Function.uncurry φ)) (hφ01 : ∀ q z, φ q z ∈ Icc (0 : ℝ) 1)
@@ -112,8 +118,7 @@ private theorem row_moment_le {P : Measure 𝒳} [IsProbabilityMeasure P]
   have hLm : Measurable L := hg.mul (measurable_const.sub hm)
   have hHm : Measurable H := hGm.mul (measurable_const.sub hfm)
   have hG₀ p : 0 ≤ G p := hg₀ _
-  have hD p : |D p| ≤ 1 := abs_le.mpr ⟨by linarith [(hf01 p).1, (hm01 p.2).2],
-    by linarith [(hf01 p).2, (hm01 p.2).1]⟩
+  have hD p : |D p| ≤ 1 := abs_sub_integral_le_one (hφq p.2) (hφ01 p.2) p.1
   have hH₀ p : 0 ≤ H p := mul_nonneg (hG₀ p) (sub_nonneg.mpr (hf01 p).2)
   have hH p : |H p| ≤ C := by
     rw [abs_of_nonneg (hH₀ p)]
@@ -143,9 +148,8 @@ private theorem row_moment_le {P : Measure 𝒳} [IsProbabilityMeasure P]
     rw [← integral_map_of_stronglyMeasurable measurable_snd hLm.stronglyMeasurable, hmarg]
     apply integral_congr_ae
     filter_upwards with q
-    have hφi : Integrable (φ q) P := integrable_bounded (hφq q) fun x ↦ by
-      rw [abs_of_nonneg (hφ01 q x).1]
-      exact (hφ01 q x).2
+    have hφi : Integrable (φ q) P :=
+      Integrable.of_mem_Icc 0 1 (hφq q).aemeasurable (ae_of_all _ (hφ01 q))
     change (∫ x, g q * (1 - φ q x) ∂P) = L q
     rw [integral_const_mul, integral_one_sub hφi]
   have hcomp := integral_mono_measure (indep_le_joint B hB)
@@ -234,8 +238,6 @@ private theorem exponential_sum_bound {P : Measure 𝒳} [IsProbabilityMeasure P
     Real.exp (t * ∑ i ∈ s, D i p)
   let c := t * ε + (3 / 4) * t ^ 2
   have hm : Measurable m := hφ.stronglyMeasurable.integral_prod_right'.measurable
-  have hm01 q : m q ∈ Icc (0 : ℝ) 1 :=
-    integral_mem_Icc (hφ.comp (measurable_prodMk_left (x := q))) (hφ01 q)
   have hDm i : Measurable (D i) :=
     (hφ.comp (measurable_snd.prodMk ((measurable_pi_apply i).comp measurable_fst))).sub
       (hm.comp measurable_snd)
@@ -249,8 +251,7 @@ private theorem exponential_sum_bound {P : Measure 𝒳} [IsProbabilityMeasure P
       _ ≤ ∑ _i ∈ s, (1 : ℝ) := by
         apply Finset.sum_le_sum
         intro i _
-        dsimp [D]
-        linarith [(hφ01 p.2 (p.1 i)).2, (hm01 p.2).1]
+        exact (abs_le.mp (abs_sub_integral_le_one hφ.of_uncurry_left (hφ01 p.2) (p.1 i))).2
       _ = _ := by simp
   refine ⟨integrable_bounded (hFm s) (hFC s), ?_⟩
   change (∫ p, F s p ∂μ) ≤ Real.exp ((s.card : ℝ) * c)
@@ -406,9 +407,7 @@ theorem differentiallyPrivate_transfer.{u_2, u_3} {𝒳 : Type u_2} {Q : Type u_
     have hneg (p : (Fin (n + 1) → 𝒳) × Q) :
         (∑ i, (ψ p.2 (p.1 i) - ∫ z, ψ p.2 z ∂P)) = -X p := by
       have hφi : Integrable (φ p.2) P :=
-        integrable_bounded (hφ.comp (measurable_prodMk_left (x := p.2))) fun z ↦ by
-          rw [abs_of_nonneg (hφ01 p.2 z).1]
-          exact (hφ01 p.2 z).2
+        Integrable.of_mem_Icc 0 1 hφ.of_uncurry_left.aemeasurable (ae_of_all _ (hφ01 p.2))
       have hmean : (∫ z, ψ p.2 z ∂P) = 1 - m p.2 := integral_one_sub hφi
       dsimp only [X]
       rw [← Finset.sum_neg_distrib]
@@ -435,13 +434,10 @@ theorem differentiallyPrivate_transfer.{u_2, u_3} {𝒳 : Type u_2} {Q : Type u_
   · have hempty : {p | τ < |X p| / N} = ∅ := by
       apply eq_empty_iff_forall_notMem.mpr
       intro p hp
-      have hm : m p.2 ∈ Icc (0 : ℝ) 1 :=
-        integral_mem_Icc (hφ.comp (measurable_prodMk_left (x := p.2))) (hφ01 p.2)
       have hX : |X p| ≤ N := calc
         _ ≤ ∑ i, |φ p.2 (p.1 i) - m p.2| := Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ _i : Fin (n + 1), (1 : ℝ) := Finset.sum_le_sum fun i _ ↦
-          abs_le.mpr ⟨by linarith [(hφ01 p.2 (p.1 i)).1, hm.2],
-            by linarith [(hφ01 p.2 (p.1 i)).2, hm.1]⟩
+          abs_sub_integral_le_one hφ.of_uncurry_left (hφ01 p.2) (p.1 i)
         _ = _ := by simp [N]
       have hle : |X p| / N ≤ 1 := (div_le_iff₀ hN).mpr (by simpa using hX)
       exact hτ' (hp.trans_le hle).le
