@@ -13,20 +13,6 @@ When they hold, $h = nh_0$, and $G_{h_0}$ bisects the angle between $-\mathbf k$
 
 The integer $n$ is the order of the reflection; $d_{nh_0} = d_{h_0}/n$, so an $n$-th order reflection from the planes $h_0$ is the first-order reflection of the index $nh_0$. The equivalence is geometric and does not decide intensities.
 
-## Depends on
-
-- [Interplanar spacing](../../../Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/interplanar-spacing.md)
-- [Crystallographic and physical reciprocal vectors](../../../Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/reciprocal-vector-eq-phys-smul.md)
-
-## Proof depends on
-
-- [Interplanar spacing](../../../Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/interplanar-spacing.md)
-- [Crystallographic and physical reciprocal vectors](../../../Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/reciprocal-vector-eq-phys-smul.md)
-
-## Expansion
-
-For two vectors of equal length $2\pi/\lambda$ at angle $2\theta$, $\lVert\mathbf k' - \mathbf k\rVert = (4\pi/\lambda)\sin\theta$, and $\mathbf k' - \mathbf k = \mathbf k' + (-\mathbf k)$, a sum of two vectors of equal length, bisects their angle. Every nonzero $h$ is $nh_0$ with $n = \gcd$ of its components and $h_0$ primitive, and $G_h = nG_{h_0}$ by linearity. Then $\mathbf k' - \mathbf k = 2\pi nG_{h_0}$ holds exactly when the directions agree and the lengths agree, $(4\pi/\lambda)\sin\theta = 2\pi n/d_{h_0}$, which is Bragg's law.
-
 ## Sources
 
 - W. H. Bragg and W. L. Bragg, *The reflection of X-rays by crystals*, Proceedings of the Royal Society of London A 88(605), 428–438 (1913), [doi:10.1098/rspa.1913.0040](https://doi.org/10.1098/rspa.1913.0040).

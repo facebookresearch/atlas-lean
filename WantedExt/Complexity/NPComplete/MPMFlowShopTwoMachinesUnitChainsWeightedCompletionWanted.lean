@@ -27,11 +27,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsWeightedCompletionWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesUnitChainsWeightedCompletionDefs
 
 @[expose] public section
 
@@ -58,14 +54,14 @@ The MPM flow shop is Brucker's (*Scheduling Algorithms*, Chapter 10): each job h
 operations, the `j`-th operation of every job is processed by one machine of the same set `μ_j`, the
 machine sets are different, and the operations of a job are processed in the order of the stages.
 The instance and its well-formedness are those of the two-machine MPM open shop
-`OMPM2|chains;p_ij=1|Σw_iC_i` (`MPMOpenShopTwoMachinesUnitChainsWeightedCompletionWanted`):
+`OMPM2|chains;p_ij=1|Σw_iC_i` (`MPMOpenShopTwoMachinesUnitChainsWeightedCompletionDefs`):
 the instance type `MPMOpenShopTwoMachinesUnitChainsWeightedCompletionInstance` (the machine
 sets as lists of machine indices `0, 1`, one weight per job, so `n` is the length of that list
 and all processing times are `1`, the chain arcs, and `K`) and
 `MPMOpenShopTwoMachinesUnitChainsWeightedCompletion.WellFormed` (at least one stage, machine indices
 below `2`, pairwise different nonempty sets, and chain arcs on the jobs). The schedule predicate is
 `MultipurposeFlowShopPrecedenceMakespan.IsPrecedenceSchedule` of
-`MultipurposeFlowShopPrecedenceMakespanWanted` (`FMPM|prec;p_ij=1|C_max`) for the chain arcs: unit
+`MultipurposeFlowShopPrecedenceMakespanDefs` (`FMPM|prec;p_ij=1|C_max`) for the chain arcs: unit
 operations `(j, s)` with start times `σ j s` and machines `a j s ∈ μ_s`, operation `(j, s + 1)`
 starting no earlier than operation `(j, s)` is completed, operations on one machine at different
 times, and, for an arc `(i, k)`, every operation of `k` starting no earlier than `C_i`; `C_j` is
@@ -87,24 +83,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some MPM flow-shop schedule of the unit-time jobs on the two machines obeying the chain arcs has
-total weighted completion time `Σ_j w_j C_j ≤ K`. -/
-def MPMFlowShopTwoMachinesUnitChainsWeightedCompletionFeasible
-    (i : MPMOpenShopTwoMachinesUnitChainsWeightedCompletionInstance) : Prop :=
-  ∃ σ : Fin i.2.1.length → Fin i.1.length → ℕ, ∃ a : Fin i.2.1.length → Fin i.1.length → Fin 2,
-    IsPrecedenceSchedule 2 i.1 i.2.2.1 σ a ∧
-      ∑ j, i.2.1.get j * completionTime (fun _ _ => 1) σ j ≤ i.2.2.2
-
-open Classical in
-/-- `FMPM2|chains;p_ij=1|Σw_iC_i` as a decision problem over bitstrings. -/
-noncomputable def mpmFlowShopTwoMachinesUnitChainsWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MPMOpenShopTwoMachinesUnitChainsWeightedCompletionInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ MPMFlowShopTwoMachinesUnitChainsWeightedCompletionFeasible i)
-  | none => false
 
 /-- **MPM FLOW SHOP FMPM2|chains;p_ij=1|Σw_iC_i belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

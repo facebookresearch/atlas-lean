@@ -22,7 +22,12 @@ $\beta^2 + (\pi/a)^2 = \omega^2\epsilon\mu$.
 
 - [Maxwell's equations in a homogeneous linear medium](maxwell-equations-in-a-homogeneous-linear-medium.md)
 
+## Proof depends on
+
+- [Maxwell's equations in a homogeneous linear medium](maxwell-equations-in-a-homogeneous-linear-medium.md)
+
 ## Sources
 
+- D. H. Staelin, [*Electromagnetics and Applications*, §9.3, “Waves guided within Cartesian boundaries”](https://phys.libretexts.org/Bookshelves/Electricity_and_Magnetism/Electromagnetics_and_Applications_%28Staelin%29/09%3A_Electromagnetic_Waves/9.03%3A_Waves_guided_within_Cartesian_boundaries), Eq. (9.3.22), rectangular-guide cutoff: take the indices $(1,0)$ and the wave speed $1/\sqrt{\epsilon\mu}$ of the filling medium.
 - J. D. Jackson, *Classical Electrodynamics*, 3rd edition, Wiley, 1999, Section 8.1 (fields at the surface of a good conductor) and Section 8.4 (modes in a rectangular waveguide).
 - D. M. Pozar, *Microwave Engineering*, 4th edition, Wiley, 2012, Section 3.3 (rectangular waveguide).

@@ -25,8 +25,10 @@ https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361
 The exponential estimate here also covers `x = 0`; the source's version in `SparsifyCount`
 assumes `0 < x`. The sum and its summands are represented directly using Mathlib APIs.
 
-Attribution notice: eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT".
-Copyright 2026 Anthropic, PBC. Licensed under Apache 2.0 (see LICENSE).
+Attribution notice:
+eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT"
+Copyright 2026 Anthropic, PBC
+Licensed under Apache 2.0 (see LICENSE).
 -/
 
 @[expose] public section
@@ -62,28 +64,6 @@ theorem pow_mul_sum_choose_le_exp {D r : ℕ} (hr : r ≤ D) {x : ℝ}
     _ ≤ exp x ^ D := pow_le_pow_left₀ (by positivity) (add_one_le_exp x) D
     _ = exp ((D : ℝ) * x) := (exp_nat_mul x D).symm
 
-/-- For `1 ≤ r ≤ D`, the number of subsets of size at most `r` is at most `(3 * D / r) ^ r`. -/
-theorem sum_choose_le_pow {D r : ℕ} (hr0 : 1 ≤ r) (hrD : r ≤ D) :
-    (∑ j ∈ range (r + 1), (D.choose j : ℝ)) ≤ (3 * D / r) ^ r := by
-  have hr : (0 : ℝ) < r := by exact_mod_cast hr0
-  have hD : (0 : ℝ) < D := by exact_mod_cast lt_of_lt_of_le (by omega : 0 < r) hrD
-  have hx0 : (0 : ℝ) < r / D := by positivity
-  have hx1 : (r : ℝ) / D ≤ 1 := (div_le_one hD).mpr (by exact_mod_cast hrD)
-  have hbound : ((r : ℝ) / D + 1) ^ D ≤ 3 ^ r := by
-    calc
-      ((r : ℝ) / D + 1) ^ D ≤ exp ((r : ℝ) / D) ^ D :=
-        pow_le_pow_left₀ (by positivity) (add_one_le_exp _) D
-      _ = exp 1 ^ r := by
-        rw [← exp_nat_mul, ← exp_nat_mul, mul_one, mul_div_cancel₀ _ hD.ne']
-      _ ≤ 3 ^ r := pow_le_pow_left₀ (exp_pos 1).le exp_one_lt_three.le r
-  have h := (pow_mul_sum_choose_le hrD hx0.le hx1).trans hbound
-  have heq : (3 * (D : ℝ) / r) ^ r = 3 ^ r / ((r : ℝ) / D) ^ r := by
-    rw [← div_pow]
-    congr 1
-    field_simp
-  rw [heq, le_div_iff₀ (by positivity), mul_comm]
-  exact h
-
 /-- **Partial binomial sums are at most `(e D / r) ^ r`.** For `1 ≤ r ≤ D`,
 `∑_{j ≤ r} C(D, j) ≤ (e D / r) ^ r`, the sharp form of `sum_choose_le_pow` (which has `3` in
 place of `e`), from `pow_mul_sum_choose_le_exp` with the weight `x = r / D`. Shalev-Shwartz and
@@ -101,5 +81,13 @@ theorem sum_choose_le_exp_mul_div_pow {D r : ℕ} (hr0 : 1 ≤ r) (hrD : r ≤ D
     congr 1; field_simp
   rw [heq, le_div_iff₀ (by positivity), mul_comm]
   exact h
+
+/-- For `1 ≤ r ≤ D`, the number of subsets of size at most `r` is at most `(3 * D / r) ^ r`. -/
+theorem sum_choose_le_pow {D r : ℕ} (hr0 : 1 ≤ r) (hrD : r ≤ D) :
+    (∑ j ∈ range (r + 1), (D.choose j : ℝ)) ≤ (3 * D / r) ^ r := by
+  calc
+    (∑ j ∈ range (r + 1), (D.choose j : ℝ)) ≤ (exp 1 * D / r) ^ r :=
+      sum_choose_le_exp_mul_div_pow hr0 hrD
+    _ ≤ (3 * D / r) ^ r := by gcongr; exact exp_one_lt_three.le
 
 end Real

@@ -1,22 +1,22 @@
 # Borel law for breakpoint-graph cycles under random DCJs
 
-**Setting (fragile breakage model).** Genomes $P_n$ and $Q_n$ consist of $n$ solid regions separated by $n$ fragile regions (adjacencies; linear chromosomes are circularised by one artificial adjacency). $Q_n$ is obtained from $P_n$ by $k$ random double-cut-and-join operations (DCJs), each choosing two adjacencies uniformly at random and rejoining them in one of the two other ways. In the breakpoint graph $G(P_n,Q_n)$ (black adjacencies of $P$, red adjacencies of $Q$), an $\ell$-cycle is an alternating cycle with $\ell$ black edges, and $c_\ell$ counts them. Only non-trivial cycles ($\ell\ge 2$) are observable from the synteny blocks of $P,Q$: the observable quantities are $c_\ell$ for $\ell\ge2$, the number of broken fragile regions $b=\sum_{\ell\ge2}\ell c_\ell$ and the DCJ distance $d=b-\sum_{\ell\ge2}c_\ell$, while $n$, $c_1$ and the true distance $k$ are hidden.
+**Setting.** Let $\gamma>0$. For each $n$ let $P_n$ be a circular genome with $n$ adjacencies (the fragile regions separating its $n$ solid regions), let $k_n=\lfloor\gamma n/2\rfloor$, and let $Q_n$ be obtained from $P_n$ by $k_n$ random double-cut-and-join operations (DCJs), the uniform law on DCJ scenarios of length $k_n$. Each DCJ chooses two adjacencies $\{x,y\},\{u,v\}$ and rejoins them as $\{x,u\},\{y,v\}$ or as $\{x,v\},\{y,u\}$. In the breakpoint graph $G(P_n,Q_n)$, an $\ell$-cycle is an alternating cycle with $\ell$ adjacencies of $P_n$ and $\ell$ of $Q_n$. Let $c_\ell$ be the number of $\ell$-cycles, $\tilde c_\ell$ the number of those produced entirely by $\ell-1$ merging DCJs, and
 
-**Theorem 1.** If $k=\lfloor\gamma n/2\rfloor$ for fixed $\gamma>0$, then for every fixed $\ell\ge1$, as $n\to\infty$,
+$$p_\ell=\frac{e^{-\gamma\ell}(\gamma\ell)^{\ell-1}}{\ell!}.$$
 
-$$\frac{\ell\,c_\ell}{n}=p_\ell+O_p\!\big(n^{-1/2}\big),\qquad p_\ell=\frac{e^{-\gamma\ell}(\gamma\ell)^{\ell-1}}{\ell!}.$$
+A step of a scenario is *$M$-splitting* if it splits a cycle and one of the two new cycles is an $i$-cycle with $i\le M$, and *$M$-preserving* if it preserves the cycle structure and operates on an $m$-cycle with $m\le M$.
 
-**Lemma 1.** The number $\tilde c_\ell$ of $\ell$-cycles produced entirely by $\ell-1$ merging DCJs has mean $\mathbb E\tilde c_\ell=\frac{n}{\ell}\,p_\ell+O(1)$. **Lemma 2.** $\operatorname{Var}\tilde c_\ell=O(n)$. **Lemma 3.** Each DCJ of the transformation $\mathcal D$ of $P_n$ into $Q_n$ merges two cycles, splits one cycle into two, or preserves the cycle structure. For a positive integer $M$, call a splitting DCJ $M$-splitting if it splits some $m$-cycle into an $i$-cycle and an $(m-i)$-cycle for some $i\le M$, and a preserving DCJ $M$-preserving if it operates on an $m$-cycle for some $m\le M$. Then, for every integer $j\ge0$, (i) $\limsup_{n\to\infty}\Pr(\text{at least } j \text{ DCJs of } \mathcal D \text{ are } M\text{-splitting})\le\Pr(Z\ge j)$ for a Poisson random variable $Z$ with parameter $\gamma M/2$, and (ii) the same holds for $M$-preserving DCJs, with a Poisson random variable of parameter $\gamma M^2/4$. As used in the proof of Theorem 1, $c_\ell-\tilde c_\ell$ is at most twice the number of $\ell$-splitting and $\ell$-preserving DCJs, so $c_\ell-\tilde c_\ell=O_p(1)$.
+**Theorem 1.** For every $\ell\ge1$, $\ell c_\ell/n=p_\ell+O_p(n^{-1/2})$: for every $\varepsilon>0$ there is $C$ with $\Pr\big(\sqrt n\,|\ell c_\ell/n-p_\ell|>C\big)<\varepsilon$ for all $n$.
 
-**Borel distribution and the parsimony phase.** For $\gamma<1$, $(p_\ell)_{\ell\ge1}$ is the Borel distribution with parameter $\gamma$: the length of the cycle containing a random black edge is asymptotically Borel. Moreover $1-\sum_{\ell\ge1}p_\ell/\ell=\gamma/2$ for $\gamma<1$, so $d=k(1+o(1))$: the DCJ distance is asymptotically exact (the parsimony phase).
+**Lemma 1.** For every $\ell\ge1$, $\mathbb E\tilde c_\ell=\frac{n}{\ell}\,p_\ell+O(1)$ as $n\to\infty$. **Lemma 2.** For every $\ell\ge1$, $\operatorname{Var}\tilde c_\ell=O(n)$. **Lemma 3.** In every DCJ scenario from $P_n$, of any length, each step merges two cycles (and the number of cycles of the breakpoint graph drops by one), splits one cycle into two (and the number rises by one), or preserves the cycle structure (and the cycles keep their extremities). For every $M\ge1$ and every $j$, the limit superior as $n\to\infty$ of the probability that at least $j$ steps are $M$-splitting is at most the probability that a Poisson variable with mean $\gamma M/2$ is at least $j$, and likewise for $M$-preserving steps with mean $\gamma M^2/4$.
 
-## Expansion
+**Merged cycles.** In every DCJ scenario from $P_n$, of any length, $c_\ell\le\tilde c_\ell+2(s+t)$, where $s$ and $t$ are the numbers of $\ell$-splitting and $\ell$-preserving steps; and for every $\ell\ge1$, $c_\ell-\tilde c_\ell=O_p(1)$: for every $\varepsilon>0$ there is $C$ with $\Pr(c_\ell-\tilde c_\ell>C)<\varepsilon$ for all $n$.
 
-Choose a set $A$ of $\ell$ black edges. There are $2^{\ell-1}(\ell-1)!$ ways to arrange them into an alternating $\ell$-cycle, and $\ell^{\ell-2}$ ways to build a given $\ell$-cycle from $\ell-1$ merging DCJs (a Cayley-type count). Placing those $\ell-1$ operations among the $k$ steps and letting the other $k-\ell+1$ DCJs act on the remaining $n-\ell$ red edges gives the probability that $A$ is "proper"; multiplying by $\binom n\ell$ and using $(1-\ell/n)^{2k}\to e^{-\gamma\ell}$ yields Lemma 1. A second-moment computation over pairs of edge sets gives the variance bound, and Chebyshev's inequality turns mean and variance into Theorem 1. The structure is that of the Erdős–Rényi random graph with $n$ vertices and $k$ edges: merging DCJs act like edges joining components, cycles of length $\ell$ correspond to tree components of size $\ell$, and the giant component appears at $\gamma=1$, which is where breakpoint reuse becomes macroscopic. For $\gamma>1$ the source's simulations (Fig. 3) show the DCJ distance falling below $k$; this is a numerical observation of the source, not part of the statement.
-
-## Depends on
-
-- [Double-cut-and-join distance formula](../double-cut-and-join-distance/dcj-distance.md)
+**Borel distribution and the parsimony phase.** If $\gamma<1$:
+- the weights $p_\ell$, $\ell\ge1$, sum to $1$ (the Borel distribution with parameter $\gamma$);
+- for every $\ell\ge1$, the probability $\mathbb E[\ell c_\ell/n]$ that a uniformly random adjacency of $P_n$ lies in an $\ell$-cycle tends to $p_\ell$;
+- $1-\sum_{\ell\ge1}p_\ell/\ell=\gamma/2$;
+- the [DCJ distance](../double-cut-and-join-distance/dcj-distance.md) $d$ of $P_n$ and $Q_n$ is $k_n(1+o_p(1))$: for every $\varepsilon>0$, $\Pr(|d-k_n|>\varepsilon k_n)\to0$.
 
 ## Sources
 

@@ -101,9 +101,8 @@ real $x$, the sum of the coefficients of $X^j$ in $Q_n$ over the indices $0 \le 
 with $(j - \mu_n) / \sigma_n \le x$, divided by $Q_n(1)$, tends to $\Phi(x)$ as $n \to \infty$,
 where $\Phi$ is the distribution function of the standard normal distribution.
 
-The source asks for negative zeros; zeros at $0$ are also allowed here, since $Q_n = X^m R_n$ only
-shifts the coefficient distribution by $m$ and leaves $\sigma_n^2$ unchanged. The local limit
-theorem that accompanies this result in the source is not stated.
+The source asks for negative zeros; zeros at $0$ are also allowed here. The local limit theorem
+that accompanies this result in the source is not stated.
 
 Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
 INTEGERS 24 (2024), Article A54, Theorem 5 (`integers-2024-A54-thm-5`). -/
@@ -117,18 +116,6 @@ public theorem_wanted coeff_tendsto_gaussian_cdf_of_neg_real_roots (Q : ℕ → 
       Tendsto (fun n => (∑ j ∈ Finset.range ((Q n).natDegree + 1) with
           (((j : ℕ) : ℝ) - μ n) / Real.sqrt (σ2 n) ≤ x, (Q n).coeff j) / (Q n).eval 1)
         atTop (𝓝 (ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x))
-
-/-- **Real zeros of the fixed-point polynomial.** Write $a(n, k, j)$ for the number of permutations
-of an $n$-element set with exactly $k$ cycles (fixed points counted as cycles of length one) and
-exactly $j$ fixed points. If $1 \le k \le n$, then the real polynomial
-$P(x) = \sum_{j=0}^{k} a(n, k, j) x^j$ has only real zeros.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Theorem 4 (`integers-2024-A54-thm-4`). -/
-public theorem_wanted kPermFixedPointPolynomial_real_roots {n k : ℕ} (hk : 1 ≤ k)
-    (hkn : k ≤ n) :
-    let P : ℝ[X] := ∑ j ∈ Finset.range (k + 1), C (kPermFixedPointCount n k j : ℝ) * X ^ j
-    P.Splits
 
 end
 

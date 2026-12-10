@@ -1050,29 +1050,31 @@ private theorem eIndex_range (i : ℕ) :
   · have h0 : (0 : ℤ) ≤ (((i + 1) / 2 : ℕ) : ℤ) := by positivity
     constructor <;> omega
 
+/-- The signed index of the even step `2 * j` is `j`. -/
+private theorem eIndex_two_mul (j : ℕ) : eIndex (2 * j) = (j : ℤ) := by
+  unfold eIndex
+  rw [ite_eq_left (even_two_mul j)]
+  norm_cast
+  omega
+
+/-- The signed index of the odd step `2 * j + 1` is `-(j + 1)`. -/
+private theorem eIndex_two_mul_add_one (j : ℕ) : eIndex (2 * j + 1) = -((j + 1 : ℕ) : ℤ) := by
+  unfold eIndex
+  rw [ite_eq_right (Nat.not_even_two_mul_add_one j)]
+  congr 1
+  norm_cast
+  omega
+
 /-- The signed coordinate of every point of the billiard path. -/
 private theorem kval_billiardPath (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
     (h2m : 2 * m < p) (i : ℕ) :
     kval p m (billiardPath p m i) =
       (2 * (m : ZMod p)) * ((eIndex i : ℤ) : ZMod p) := by
-  rcases Nat.even_or_odd i with ⟨j, hj⟩ | ⟨j, hj⟩
-  · have hi2 : i = 2 * j := by omega
-    have he : eIndex i = (j : ℤ) := by
-      unfold eIndex
-      rw [ite_eq_left ⟨j, by omega⟩]
-      norm_cast
-      omega
-    rw [he, hi2, kval_billiardPath_even p m hp4 hm h2m j]
+  obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' i
+  · rw [eIndex_two_mul, kval_billiardPath_even p m hp4 hm h2m j]
     push_cast
     ring
-  · have hi2 : i = 2 * j + 1 := by omega
-    have he : eIndex i = -((j + 1 : ℕ) : ℤ) := by
-      unfold eIndex
-      rw [ite_eq_right (by intro hEv; obtain ⟨k, hk⟩ := hEv; omega)]
-      congr 1
-      norm_cast
-      omega
-    rw [he, hi2, kval_billiardPath_odd p m hp4 hm h2m j]
+  · rw [eIndex_two_mul_add_one, kval_billiardPath_odd p m hp4 hm h2m j]
     push_cast
     ring
 
@@ -1097,59 +1099,15 @@ private theorem billiardPath_injective (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 =
       have ht2 : ((i + 1) / 2 : ℕ) ≤ t := by omega
       have ht2' : ((i' + 1) / 2 : ℕ) ≤ t := by omega
       omega
-  rcases Nat.even_or_odd i with ⟨a, ha⟩ | ⟨a, ha⟩ <;>
-    rcases Nat.even_or_odd i' with ⟨b, hb⟩ | ⟨b, hb⟩
-  · have heiA : eIndex i = (a : ℤ) := by
-      unfold eIndex
-      rw [ite_eq_left ⟨a, ha⟩]
-      norm_cast
-      omega
-    have heiB : eIndex i' = (b : ℤ) := by
-      unfold eIndex
-      rw [ite_eq_left ⟨b, hb⟩]
-      norm_cast
-      omega
-    rw [heiA, heiB] at hei
+  obtain ⟨a, rfl | rfl⟩ := Nat.even_or_odd' i <;>
+    obtain ⟨b, rfl | rfl⟩ := Nat.even_or_odd' i'
+  · rw [eIndex_two_mul, eIndex_two_mul] at hei
     omega
-  · have heiA : eIndex i = (a : ℤ) := by
-      unfold eIndex
-      rw [ite_eq_left ⟨a, ha⟩]
-      norm_cast
-      omega
-    have heiB : eIndex i' = -((b + 1 : ℕ) : ℤ) := by
-      unfold eIndex
-      rw [ite_eq_right (by intro hEv; obtain ⟨k, hk⟩ := hEv; omega)]
-      congr 1
-      norm_cast
-      omega
-    rw [heiA, heiB] at hei
+  · rw [eIndex_two_mul, eIndex_two_mul_add_one] at hei
     omega
-  · have heiA : eIndex i = -((a + 1 : ℕ) : ℤ) := by
-      unfold eIndex
-      rw [ite_eq_right (by intro hEv; obtain ⟨k, hk⟩ := hEv; omega)]
-      congr 1
-      norm_cast
-      omega
-    have heiB : eIndex i' = (b : ℤ) := by
-      unfold eIndex
-      rw [ite_eq_left ⟨b, hb⟩]
-      norm_cast
-      omega
-    rw [heiA, heiB] at hei
+  · rw [eIndex_two_mul_add_one, eIndex_two_mul] at hei
     omega
-  · have heiA : eIndex i = -((a + 1 : ℕ) : ℤ) := by
-      unfold eIndex
-      rw [ite_eq_right (by intro hEv; obtain ⟨k, hk⟩ := hEv; omega)]
-      congr 1
-      norm_cast
-      omega
-    have heiB : eIndex i' = -((b + 1 : ℕ) : ℤ) := by
-      unfold eIndex
-      rw [ite_eq_right (by intro hEv; obtain ⟨k, hk⟩ := hEv; omega)]
-      congr 1
-      norm_cast
-      omega
-    rw [heiA, heiB] at hei
+  · rw [eIndex_two_mul_add_one, eIndex_two_mul_add_one] at hei
     omega
 
 /-- Every boundary point other than the two corners is visited by the billiard

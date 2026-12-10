@@ -16,7 +16,7 @@ This is the [multi-population diffusion with migration](../diffusion-theory/pois
 
 - **Drift** in subgenome $i$ is multiplied by $2/k_i$ relative to a diploid population, so a tetraploid subgenome ($k_i=4$) drifts at half the diploid rate. Mutation influx into subgenome $i$ carries the same factor.
 - **Exchange** acts like symmetric migration, but its effect on subgenome $i$ carries the factor $2/k_i$. A symmetric exchange between subgenomes of unequal ploidy therefore changes allele frequencies asymmetrically. For $k_i=2$ the per-generation fraction of exchanged chromosomes is $m=e_{i\leftrightarrow j}/2$, the diploid scaled migration rate is $M=2Nm=Ne_{i\leftrightarrow j}=E_{i\leftrightarrow j}$, and the term is the diploid migration term with $M=E_{i\leftrightarrow j}$.
-- $E_{i\leftrightarrow j}=0$ gives a disomic **allopolyploid**: independent subgenome diffusions that share only the demography $\nu(t)$. Intermediate $E$ gives a **segmental allopolyploid**. Very large $E$ mixes the subgenomes into an effectively single pool, as in a tetrasomic **autopolyploid** (compare [autotetraploid segregation](../hardy-weinberg-law/autopolyploid-segregation.md)).
+- $E_{i\leftrightarrow j}=0$ gives a disomic **allopolyploid**: independent subgenome diffusions that share only the demography $\nu(t)$. Intermediate $E$ gives a **segmental allopolyploid**. Very large $E$ mixes the subgenomes into an effectively single pool, as in a tetrasomic **autopolyploid** (compare [autotetraploid segregation](../hardy-weinberg-law/autotetraploid-approach-to-equilibrium.md)).
 
 ## Depends on
 

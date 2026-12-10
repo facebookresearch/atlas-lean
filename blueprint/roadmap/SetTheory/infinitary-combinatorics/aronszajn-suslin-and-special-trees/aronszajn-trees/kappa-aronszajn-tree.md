@@ -1,3 +1,3 @@
 # $\kappa$-Aronszajn tree
 
-A κ-Aronszajn tree is a κ-tree such that there are no cofinal branch through the tree.
+A *$\kappa$-Aronszajn tree* is a [$\kappa$-tree](../trees-in-set-theory/tree-at-a-cardinal.md) in which every chain has cardinality less than $\kappa$.
