@@ -2604,6 +2604,15 @@
       "upstream_sha256": "20dee7612612daaaa825376d27c972e34b40b47c71ce8253e44709265338d665"
     },
     {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/CyclicHomologyOne.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ad3fb3e342fbce902178657a8bf2c13aaac79268acaf374cf390ee08e0da3c24",
+      "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Replace vague Hochschild/bar/mixed-complex descriptions with exact mathematical module/declaration docs and readable titles, retaining every code, import, option, privacy and legal token. State the actual coefficient actions, normalized/unnormalized signs, quotient and ground-projective hypotheses.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a18433bf34f551a58eaf51fe9697b6a88e98ee6038a60ea3bea34f6bfc858b9e"
+    },
+    {
       "path": "MathlibExt/Algebra/Homology/Hochschild/DifferentialFormAlgebraNaturality.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -2962,6 +2971,15 @@
       "rationale": "Preserve all original polynomial coefficient comparison hypotheses, universes, balanced transport maps and proof bodies. Escape the scalar-type argument name R in four opposite-action factory calls so it is parsed as the named binder rather than the local restriction-functor notation. The independent-world ZMod6 client pins its original native lifted ground-module instance before the target scalar-tower declarations; all equations and nonzero constant-two control are retained. Native compilation is pending.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "d3d97952f622e5581eb337fc83f751445d7498b3f8b0c7ac510b846a2f700d6c"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialConnesExterior.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "b1e0d55b11581b13427c3b578f59fb055e2ae5b03ffaf59ffc6212d1b7a48b7d",
+      "rationale": "Reuse the canonical symmetric-coefficient opposite module, commuting-action, and scalar-tower instances locally; remove duplicate anonymous wrappers while preserving integral and rational theorem assumptions and maps. Replace vague prerequisite/polynomial Hochschild prose with self-contained mathematical docstrings and faithful signs, formulas, hypotheses and universes. Preserve all noncomment Lean tokens, names, privacy, imports, options and legal text; correct scoped-notation/local-instance doc attachment only.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "0b4c26c1de6f7650f113cf252046eddf3d240e9d61dd880fedd2c1342a3f0c90"
     },
     {
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialDiagonalAlgebraHomotopy.lean",
