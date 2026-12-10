@@ -20,7 +20,7 @@ public import Mathlib.Data.Nat.Prime.Factorial
 
 For a prime `p` and a nonempty `A ⊆ ℤ_p`, the sums `a + a'` of two distinct elements of `A` take at
 least `min(p, 2|A| - 3)` values. Erdős and Heilbronn conjectured this; Dias da Silva and Hamidoune
-proved it (for `h`-fold sums of distinct elements in general, stated as the wanted
+proved it (for `h`-fold sums of distinct elements in general, stated as
 `MetaMathlibExt.dias_da_silva_hamidoune`; this file proves its case `h = 2`), and Alon, Nathanson
 and Ruzsa found the polynomial proof presented in N. Alon,
 "Combinatorial Nullstellensatz", Combin. Probab. Comput. 8 (1999), Section 4, which is the proof
@@ -298,7 +298,7 @@ theorem min_le_card_restrictedSumset {p : ℕ} (hp : p.Prime) {A : Finset (ZMod 
       · simp [hS, ht, Finset.card_erase_of_mem ha]; omega)
   exact hne (hvanish s hs)
 
-/-- **Dias da Silva–Hamidoune theorem for `h = 2`.** The case `h = 2` of the wanted
+/-- **Dias da Silva–Hamidoune theorem for `h = 2`.** The case `h = 2` of
 `MetaMathlibExt.dias_da_silva_hamidoune`, in its form: for a prime `p` and `A ⊆ ℤ_p` with
 `2 ≤ |A|`, `|2^∧ A| ≥ min(p, 2|A| - 2² + 1)` (J. Bhanja, *Sumsets with a Minimum Number of
 Distinct Terms*, INTEGERS 25 (2025), Article A12, Theorem 2 with `h = 2`; N. Alon, "Combinatorial
