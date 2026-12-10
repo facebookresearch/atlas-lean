@@ -8,9 +8,6 @@ not.
 
 ## Remarks
 
-- Milne first gives the definition for finitely many elements $\alpha_1, \dots, \alpha_n$ of a field $\Omega$
-  containing $F$, through the kernel of the evaluation map $F[X_1, \dots, X_n] \to \Omega$, and then calls an
-  infinite set algebraically independent when each of its finite subsets is.
 - Mathlib's [`AlgebraicIndependent`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/Defs.lean#L53 "AlgebraicIndependent")
   defines the same injectivity condition more generally, for a family in a commutative algebra over a commutative
   ring.
