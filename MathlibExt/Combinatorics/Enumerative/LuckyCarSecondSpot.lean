@@ -43,7 +43,7 @@ exactly when `a` or `b` prefers spot `1`. Group these parking functions by the s
 that prefer spot `0` or `1`, of size `ℓ ≥ 2`: the preferences in `S` can be chosen in
 `3 · 2^(ℓ - 2) - 1` ways (some car prefers spot `0`, and `a` and `b` do not both prefer it), and
 the others, lowered by `2`, form a partial parking function on `n - 2` spots, counted by Pollak's
-formula.
+formula. This fiber count adapts the zero-set fibers of `LuckyCarBoundaryCounts` to two spots.
 The binomial theorem and its derivative evaluate the resulting sum over `S`.
 
 ## References
