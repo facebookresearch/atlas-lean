@@ -20,7 +20,9 @@ $k$ over a field $F$, say that $C$ is $\mathrm{LD}$-$\mathrm{MDS}(L)$ if for eac
 $y\in F^n$ and each choice of $L+1$ distinct codewords the sum of their Hamming distances
 from $y$ exceeds $L(n-k)$. The property concerns the sum, not the maximum of those distances.
 
-Brakensiek, Gopi and Makam, [*Generic Reed–Solomon codes achieve list-decoding capacity*](https://arxiv.org/abs/2206.05256), Definitions 1.2 and 1.9, following Roth. -/
+Source: J. Brakensiek, S. Gopi and V. Makam, [*Generic Reed–Solomon Codes Achieve List-decoding
+Capacity*](https://arxiv.org/pdf/2206.05256v4), version of August 28, 2024, Definitions 1.2 and
+1.9, following Roth. -/
 def IsListDecodingMDS {F : Type*} [Field F] [DecidableEq F] {n : ℕ}
     (C : LinearCode F (Fin n)) (L : ℕ) : Prop :=
   ∀ (y : Fin n → F) (c : Fin (L + 1) ↪ C),
@@ -28,7 +30,10 @@ def IsListDecodingMDS {F : Type*} [Field F] [DecidableEq F] {n : ℕ}
 
 /-- **List-decoding MDS through order $L$.** A linear code is $\mathrm{LD}$-$\mathrm{MDS}(\le L)$
 when it satisfies the average-radius generalized Singleton condition at each positive order
-up to $L$. Source: Brakensiek, Gopi and Makam, [*Generic Reed–Solomon codes achieve list-decoding capacity*](https://arxiv.org/abs/2206.05256), Definition 1.9. -/
+up to $L$.
+
+Source: J. Brakensiek, S. Gopi and V. Makam, [*Generic Reed–Solomon Codes Achieve List-decoding
+Capacity*](https://arxiv.org/pdf/2206.05256v4), version of August 28, 2024, Definition 1.9. -/
 def IsListDecodingMDSUpTo {F : Type*} [Field F] [DecidableEq F] {n : ℕ}
     (C : LinearCode F (Fin n)) (L : ℕ) : Prop :=
   ∀ l, 1 ≤ l → l ≤ L → C.IsListDecodingMDS l
@@ -36,7 +41,10 @@ def IsListDecodingMDSUpTo {F : Type*} [Field F] [DecidableEq F] {n : ℕ}
 /-- **Ordinary list-decoding consequence.** If a linear code of length $n$ and dimension $k$
 is $\mathrm{LD}$-$\mathrm{MDS}(L)$, then among any $L+1$ distinct codewords at least one lies
 outside the closed ball of radius $L(n-k)/(L+1)$ about any specified centre.
-See Brakensiek, Gopi and Makam, [*Generic Reed–Solomon codes achieve list-decoding capacity*](https://arxiv.org/abs/2206.05256), after Definition 1.2. -/
+
+Source: J. Brakensiek, S. Gopi and V. Makam, [*Generic Reed–Solomon Codes Achieve List-decoding
+Capacity*](https://arxiv.org/pdf/2206.05256v4), version of August 28, 2024, after Definition
+1.2. -/
 theorem exists_outside_ball_of_isListDecodingMDS {F : Type*} [Field F] [DecidableEq F] {n L : ℕ}
     {C : LinearCode F (Fin n)} (h : C.IsListDecodingMDS L) (y : Fin n → F) (c : Fin (L + 1) ↪ C) :
     ∃ j, L * (n - Module.finrank F C) < (L + 1) * hammingDist (c j).val y := by
