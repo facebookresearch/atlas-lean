@@ -58,8 +58,9 @@ private theorem weak_duality [Finite V] {M : G.Subgraph} {C : Set V} (hm : M.IsM
 representing the marked entries of a zero-one matrix, any minimum vertex cover has as many
 vertices as any maximum matching has edges. This also holds for a matrix without marked cells.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Lemma 3.2.5. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Lemma 3.2.5. -/
 theorem cover_card_eq_matching_card [Finite V] (hb : G.IsBipartite)
     (C : Set V) (hc : G.IsVertexCover C) (hmin : ∀ D, G.IsVertexCover D → C.ncard ≤ D.ncard)
     (M : G.Subgraph) (hm : M.IsMatching) (hmax : ∀ N : G.Subgraph, N.IsMatching →
@@ -76,8 +77,9 @@ $C$ guarantees at least $1/|C|$ against any mixed hiding strategy. Uniform play 
 matching $M$ concedes at most $1/|M|$ against any mixed seeking strategy. Since $|C|=|M|$, the
 guarantees meet and both strategies are optimal.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Lemma 3.2.5 and Corollary 3.2.6. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Lemma 3.2.5 and Corollary 3.2.6. -/
 theorem uniform_optimal [Fintype G.edgeSet] (hb : G.IsBipartite) (hne : G.edgeSet.Nonempty)
     (C : Set V) (hc : G.IsVertexCover C) (hmin : ∀ D, G.IsVertexCover D → C.ncard ≤ D.ncard)
     (M : G.Subgraph) (hm : M.IsMatching) (hmax : ∀ N : G.Subgraph, N.IsMatching →
