@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Topology.Homotopy.BorsukUlam
+import Mathlib.Analysis.Normed.Module.Ball.Action
 
 /-!
 # Antipodal pairs in closed covers of spheres
@@ -29,8 +30,10 @@ Two consequences of the Borsuk–Ulam theorem for the unit sphere $S^n$ of $\mat
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Section 1.1: Theorem 1.10 (p. 32), the remarks after it and
-  Corollary 1.11 with the remarks after it (p. 33); Section 2.B: Corollary 2B.7 (p. 175).
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §1.1,
+  Theorem 1.10, p. 32, Corollary 1.11 and surrounding remarks, p. 33; §2.B,
+  Corollary 2B.7, p. 176. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -45,10 +48,10 @@ number and let $S^n$ be the unit sphere in the Euclidean space $\mathbb{R}^{n+1}
 $S^n = A_0 \cup \dots \cup A_n$ with each $A_i$ closed in $S^n$, then some $A_i$ contains a pair
 of antipodal points $x$ and $-x$.
 
-For $n = 2$ this is Corollary 1.11 of A. Hatcher, *Algebraic Topology* (p. 33); Hatcher notes
-there that, given the Borsuk–Ulam theorem in every dimension (his Corollary 2B.7, p. 175), the same
-argument gives the statement for every $n$, and that for $n = 1$ it says that one of two closed
-sets covering the circle contains a pair of antipodal points. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, Corollary 1.11 and the remarks following it, p. 33. The corollary treats the
+two-dimensional sphere; the remarks give the closed-cover result in general dimension using
+Corollary 2B.7, p. 176. -/
 theorem exists_antipodal_mem_of_isClosed_cover {n : ℕ}
     (A : Fin (n + 1) → Set (sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1))
     (hA : ∀ i, IsClosed (A i)) (hcover : ⋃ i, A i = Set.univ) :
@@ -84,34 +87,24 @@ theorem exists_antipodal_mem_of_isClosed_cover {n : ℕ}
 $S^n$ be the unit sphere in the Euclidean space $\mathbb{R}^{n+1}$. No continuous map
 $f \colon S^n \to \mathbb{R}^n$ is injective.
 
-A. Hatcher, *Algebraic Topology*, p. 33, states the case $n = 2$ as a consequence of the
-Borsuk–Ulam theorem in dimension two (Theorem 1.10, p. 32); the Borsuk–Ulam theorem in every
-dimension is his Corollary 2B.7 (p. 175). -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, remark on p. 33 following Theorem 1.10 (p. 32), for the case $n=2$.
+The all-dimensional consequence is derived here from Corollary 2B.7, p. 176. -/
 theorem not_injective_of_continuous {n : ℕ}
     (f : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 → EuclideanSpace ℝ (Fin n))
     (hf : Continuous f) : ¬ Function.Injective f := by
   intro hinj
   obtain ⟨x, hx⟩ := borsukUlam f hf
-  have hxx : (x : EuclideanSpace ℝ (Fin (n + 1))) = -(x : EuclideanSpace ℝ (Fin (n + 1))) :=
-    congrArg Subtype.val (hinj hx)
-  have h0 : (x : EuclideanSpace ℝ (Fin (n + 1))) = 0 := by
-    have h2 : (2 : ℝ) • (x : EuclideanSpace ℝ (Fin (n + 1))) = 0 := by
-      rw [two_smul]
-      nth_rewrite 2 [hxx]
-      exact add_neg_cancel _
-    simpa using h2
-  have hx1 := x.2
-  rw [mem_sphere_zero_iff_norm, h0, norm_zero] at hx1
-  exact zero_ne_one hx1
+  exact ne_neg_of_mem_unit_sphere ℝ x (hinj hx)
 
 /-- **No subspace of $\mathbb{R}^n$ is homeomorphic to $S^n$.** Let $n$ be a natural number and
 let $S^n$ be the unit sphere in the Euclidean space $\mathbb{R}^{n+1}$. For every subset
 $s \subseteq \mathbb{R}^n$, with the subspace topology, there is no homeomorphism from $S^n$ onto
 $s$.
 
-A. Hatcher, *Algebraic Topology*, p. 33, states the case $n = 2$ as a consequence of the
-Borsuk–Ulam theorem in dimension two (Theorem 1.10, p. 32); the Borsuk–Ulam theorem in every
-dimension is his Corollary 2B.7 (p. 175). -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, remark on p. 33 following Theorem 1.10 (p. 32), for the case $n=2$.
+The all-dimensional consequence is derived here from Corollary 2B.7, p. 176. -/
 theorem isEmpty_homeomorph_sphere {n : ℕ} (s : Set (EuclideanSpace ℝ (Fin n))) :
     IsEmpty (sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 ≃ₜ s) :=
   ⟨fun e => not_injective_of_continuous (fun x => (e x : EuclideanSpace ℝ (Fin n)))
