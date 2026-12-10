@@ -348,22 +348,15 @@ private theorem ne_of_lt_period (hL : 0 < L) (hper : Function.Periodic z L)
     (hinj : InjOn z (Ico 0 L))
     {s t : ℝ} (h1 : 0 < t - s) (h2 : t - s < L) : z t ≠ z s := by
   intro h
-  have hs := toIcoMod_mem_Ico hL 0 s
-  have ht := toIcoMod_mem_Ico hL 0 t
-  rw [zero_add] at hs ht
-  have es : toIcoMod hL 0 s = s - toIcoDiv hL 0 s • L := by
-    rw [← self_sub_toIcoMod]; ring
-  have et : toIcoMod hL 0 t = t - toIcoDiv hL 0 t • L := by
-    rw [← self_sub_toIcoMod]; ring
-  have hzs : z (toIcoMod hL 0 s) = z s := by rw [es, hper.sub_zsmul_eq]
-  have hzt : z (toIcoMod hL 0 t) = z t := by rw [et, hper.sub_zsmul_eq]
-  have heq : toIcoMod hL 0 t = toIcoMod hL 0 s := hinj ht hs (by rw [hzs, hzt, h])
-  have hdiff : t - s = ((toIcoDiv hL 0 t - toIcoDiv hL 0 s : ℤ) : ℝ) * L := by
-    rw [es, et] at heq
+  obtain ⟨a, ha⟩ := (existsUnique_sub_zsmul_mem_Ico hL s 0).exists
+  obtain ⟨b, hb⟩ := (existsUnique_sub_zsmul_mem_Ico hL t 0).exists
+  rw [zero_add] at ha hb
+  have heq : t - b • L = s - a • L := hinj hb ha (by rw [hper.sub_zsmul_eq, hper.sub_zsmul_eq, h])
+  have hdiff : t - s = ((b - a : ℤ) : ℝ) * L := by
     push_cast
     simp only [zsmul_eq_mul] at heq
     linarith
-  set n : ℤ := toIcoDiv hL 0 t - toIcoDiv hL 0 s
+  set n : ℤ := b - a
   rw [hdiff] at h1 h2
   have hn1 : (0 : ℝ) < n := pos_of_mul_pos_left h1 hL.le
   have hn2 : (n : ℝ) < 1 := by nlinarith
@@ -665,12 +658,10 @@ private theorem CurveHyp.exists_closest (h : CurveHyp z L α) (p : ℂ) :
     (nonempty_Icc.2 h.pos.le) (f := fun t => ‖z t - p‖)
     ((h.diff.continuous.sub continuous_const).norm.continuousOn)
   refine ⟨t₁, fun t => ?_⟩
-  have hm := toIcoMod_mem_Ico h.pos 0 t
-  rw [zero_add] at hm
-  have e : toIcoMod h.pos 0 t = t - toIcoDiv h.pos 0 t • L := by rw [← self_sub_toIcoMod]; ring
-  have := ht₁ (Ico_subset_Icc_self hm)
+  obtain ⟨s, hs, hzs⟩ := h.periodic.exists_mem_Ico₀ h.pos t
+  have := ht₁ (Ico_subset_Icc_self hs)
   simp only [mem_ofPred_eq] at this
-  rw [e, h.periodic.sub_zsmul_eq] at this
+  rw [hzs]
   exact this
 
 private theorem CurveHyp.re_eq_zero_of_closest (h : CurveHyp z L α) {p : ℂ} {t₁ : ℝ}
@@ -1191,11 +1182,9 @@ theorem hopf_umlaufsatz
     hz_diff.continuous.continuousOn
   have hbound : ∀ t, ‖z t‖ ≤ M := by
     intro t
-    have hm := toIcoMod_mem_Ico hL 0 t
-    rw [zero_add] at hm
-    have e' : toIcoMod hL 0 t = t - toIcoDiv hL 0 t • L := by rw [← self_sub_toIcoMod]; ring
-    have := hM _ (Ico_subset_Icc_self hm)
-    rwa [e', hC.periodic.sub_zsmul_eq] at this
+    obtain ⟨s, hs, hzs⟩ := hC.periodic.exists_mem_Ico₀ hL t
+    rw [hzs]
+    exact hM s (Ico_subset_Icc_self hs)
   set R := |M| + 1 with hR
   have hzR : ∀ t, ‖z t‖ < R := fun t => by
     have := hbound t; have := le_abs_self M; linarith

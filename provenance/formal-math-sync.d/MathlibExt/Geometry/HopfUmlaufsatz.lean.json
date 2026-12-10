@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/HopfUmlaufsatz.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4e9f92fe86cc1a3385ec645893894909693e8e71eba217262ca48249b4f99a79", "rationale": "Moved from WantedExt/Geometry/HopfUmlaufsatzWanted.lean (retired row) when its theorem_wanted hopf_umlaufsatz was proved: same declaration names, statements and docstrings for Plane, period, velocity, det2, signedArea, IsPositiveSimpleClosedUnitSpeedCurve, IsTangentAngleLift, signedCurvature, totalCurvature and hopf_umlaufsatz, narrower Mathlib imports instead of Batteries.Util.ProofWanted and Mathlib, the lean-eval attribution restated for the adapted portions, scoped linter options, and the proof. Also: proof refactor — use Mathlib's periodic reduction lemmas in HopfUmlaufsatz (quality pass); no statement or docstring changes."}
+  ]
+}
