@@ -11,6 +11,9 @@ Here $\mathbb C_\lambda$ is the line on which $h\in B$ acts by multiplication by
 
 ## Depends on
 
+- [Borel subgroup of `GL(2)`](../../../NumberTheory/not-yet-classified/induced-section/borel-subgroup.md).
+- [First diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-fst.md).
+- [Second diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-snd.md).
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md).
 - [The one-dimensional representation of a character](../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md).
 

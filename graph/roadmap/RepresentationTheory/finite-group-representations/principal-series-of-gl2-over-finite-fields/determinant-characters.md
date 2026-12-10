@@ -10,7 +10,7 @@ Let $F=\mathbb{F}_q$ be a finite field of odd order and $G=\mathrm{GL}_2(F)$. Th
 
 - [The commutator subgroup of GL₂ over a finite field of odd order](commutator-subgroup.md).
 - [Abelianization of a group](../../../GroupTheory/commutators-and-engel-conditions/abelianization.md).
-- [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md).
+- [A finite abelian group is isomorphic to its dual group](../../../GroupTheory/abelian-groups/dual-groups-of-finite-abelian-groups/finite-abelian-dual-iso.md).
 
 ## Sources
 
