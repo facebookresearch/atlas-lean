@@ -82,46 +82,46 @@ def strategyFractions (f : ℝ) : Fin 2 → ℝ := ![f, 1 - f]
 def strategyR (Rm Rr : ℝ) : Fin 2 → ℝ := ![Rm, Rr]
 
 /-- **Dimorphic prevalence of the good contagion.** The endemic prevalences under proportionate
-mixing (`endemicPrevalence`) of mutants (`i = 0`) and residents (`i = 1`), for the weights
-`(f, 1 - f)` and the good-contagion reproduction numbers `(R_m, R_r)`.
+mixing (`endemicPrevalence`) of mutants ($i = 0$) and residents ($i = 1$), for the weights
+$(f, 1 - f)$ and the good-contagion reproduction numbers $(R_m, R_r)$.
 
-Source: introduced here, for the equilibrium prevalences `Î^(g)_m, Î^(g)_r` of the good contagion
-of D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of
-sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670,
-after Eq. (10), which is stated there for a mutant frequency `f ∈ [0, 1]` and nonnegative
-reproduction numbers. -/
+Source: introduced here, for the equilibrium prevalences $\hat I^{(g)}_m, \hat I^{(g)}_r$ of the
+good contagion of D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk,
+"Social dilemmas of sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11)
+(2022), e1010670, after Eq. (10), which is stated there for a mutant frequency $f \in [0, 1]$ and
+nonnegative reproduction numbers. -/
 noncomputable def goodPrevalence (Rm Rr f : ℝ) (i : Fin 2) : ℝ :=
   endemicPrevalence (strategyFractions f) (strategyR Rm Rr) i
 
 /-- **Dimorphic prevalence of the bad contagion.** The endemic prevalences under proportionate
-mixing (`endemicPrevalence`) of mutants (`i = 0`) and residents (`i = 1`), for the weights
-`(f, 1 - f)` and the bad-contagion reproduction numbers `(c R_m, c R_r)`.
+mixing (`endemicPrevalence`) of mutants ($i = 0$) and residents ($i = 1$), for the weights
+$(f, 1 - f)$ and the bad-contagion reproduction numbers $(c R_m, c R_r)$.
 
-Source: introduced here, for the equilibrium prevalences `Î^(b)_m, Î^(b)_r` of the bad contagion
-of D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of
-sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670,
-after Eq. (10), which is stated there for a mutant frequency `f ∈ [0, 1]`, nonnegative reproduction
-numbers and `c > 0`. -/
+Source: introduced here, for the equilibrium prevalences $\hat I^{(b)}_m, \hat I^{(b)}_r$ of the bad
+contagion of D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social
+dilemmas of sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022),
+e1010670, after Eq. (10), which is stated there for a mutant frequency $f \in [0, 1]$, nonnegative
+reproduction numbers and $c > 0$. -/
 noncomputable def badPrevalence (c Rm Rr f : ℝ) (i : Fin 2) : ℝ :=
   endemicPrevalence (strategyFractions f) (strategyR (c * Rm) (c * Rr)) i
 
 /-- **Utility of a strategy in a dimorphic population.** The Cobb–Douglas utility
-`U_i(f) = (Î^(g)_i)^α (1 - Î^(b)_i)^{1 - α}` of mutants (`i = 0`) and residents (`i = 1`), with
-the dimorphic prevalences for the weights `(f, 1 - f)`.
+$U_i(f) = (\hat I^{(g)}_i)^{\alpha} (1 - \hat I^{(b)}_i)^{1 - \alpha}$ of mutants ($i = 0$) and
+residents ($i = 1$), with the dimorphic prevalences for the weights $(f, 1 - f)$.
 
-Source: introduced here, for the utilities `U_m(f), U_r(f)` of D. B. Cooney, D. H. Morris,
+Source: introduced here, for the utilities $U_m(f), U_r(f)$ of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
 costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (11), which is stated there for
-a mutant frequency `f ∈ [0, 1]`. -/
+a mutant frequency $f \in [0, 1]$. -/
 noncomputable def strategyUtility (α c Rm Rr f : ℝ) (i : Fin 2) : ℝ :=
   cobbDouglasUtility α (goodPrevalence Rm Rr f i) (1 - badPrevalence c Rm Rr f i)
 
-/-- **Replicator equation for sociality.** The field `f ↦ f (1 - f) (U_m(f) - U_r(f))`.
+/-- **Replicator equation for sociality.** The field $f \mapsto f (1 - f) (U_m(f) - U_r(f))$.
 
 Source: introduced here, for the replicator equation of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
 contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (12), which is stated there for the
-mutant frequency `f ∈ [0, 1]`. -/
+mutant frequency $f \in [0, 1]$. -/
 noncomputable def replicatorField (α c Rm Rr f : ℝ) : ℝ :=
   f * (1 - f) * (strategyUtility α c Rm Rr f 0 - strategyUtility α c Rm Rr f 1)
 
