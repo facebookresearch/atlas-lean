@@ -130,8 +130,9 @@ field $K$, let $k$ be a natural number with $k \ne 0$ in $K$, and let $N$ be a n
 operator on $V$. Then there is a linear operator $R$ on $V$ with $R^k = I + N$.
 
 Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 8.39, p. 319, proves the
-case $k = 2$ for finite-dimensional real and complex vector spaces; the statement for every $k$
-with $k \ne 0$ in $K$, over any field and in any dimension, is derived here. -/
+case $k = 2$ on nonzero finite-dimensional real or complex vector spaces (chapter assumptions,
+p. 297). The extension to arbitrary dimension, including the zero space, over any field $K$ and
+for any natural number $k$ nonzero in $K$ is derived here. -/
 theorem exists_pow_eq_one_add_of_isNilpotent {N : Module.End K V} (hN : IsNilpotent N) {k : ℕ}
     (hk : (k : K) ≠ 0) : ∃ R : Module.End K V, R ^ k = 1 + N :=
   operatorRoots_exists_pow_eq_one_add hN hk
@@ -140,9 +141,10 @@ theorem exists_pow_eq_one_add_of_isNilpotent {N : Module.End K V} (hN : IsNilpot
 field $K$ in which $2 \ne 0$, and let $N$ be a nilpotent linear operator on $V$. Then there is a
 linear operator $R$ on $V$ with $R^2 = I + N$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 8.39, p. 319, for
-finite-dimensional real and complex vector spaces; the statement over any field in which
-$2 \ne 0$, and in any dimension, is derived here. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 8.39, p. 319, proves this
+on nonzero finite-dimensional real or complex vector spaces (chapter assumptions, p. 297). The
+extension to arbitrary dimension, including the zero space, over any field $K$ in which
+$2 \ne 0$ is derived here. -/
 theorem exists_sq_eq_one_add_of_isNilpotent {N : Module.End K V} (hN : IsNilpotent N)
     (h2 : (2 : K) ≠ 0) : ∃ R : Module.End K V, R ^ 2 = 1 + N :=
   exists_pow_eq_one_add_of_isNilpotent hN (k := 2) (by exact_mod_cast h2)
