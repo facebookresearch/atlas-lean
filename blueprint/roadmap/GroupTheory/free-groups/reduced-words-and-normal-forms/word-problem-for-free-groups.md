@@ -6,12 +6,14 @@ Let $n$ be a natural number and let $F_n$ be the free group on $n$ generators $x
 
 **Remark (not part of the statement).** More generally, the word problem of a free group with respect to a finite free generating set is solvable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Solvable word problem](../../presentations-and-decision-problems/word-problem-for-groups/word-problem-solvable.md)
 - [Free group](../free-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Reduced-word normal form of an element of a free group](normal-form-for-free-groups.md)
 

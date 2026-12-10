@@ -1,6 +1,6 @@
 # Dominance and interaction logistic models for multi-allelic loci
 
-At a locus with $m$ alleles or haplotypes, let $x_{i,j} \in [0, 2]$ be the dosage of allele $j$ in individual $i$ and let $C_i$ collect the covariate terms (cohort indicators, principal components, sex). Consider the nested logistic models
+At a locus with $m$ alleles or haplotypes, let $x_{i,j} \in [0, 2]$ be the dosage of allele $j$ in individual $i$ and let $C_i$ collect the covariate terms (cohort indicators, principal components, sex). Consider the logistic models
 
 $$\text{additive:}\quad \log(\mathrm{odds}_i) = \theta + \sum_{j=1}^{m-1} a_j x_{i,j} + C_i,$$
 
@@ -8,7 +8,7 @@ $$\text{dominance:}\quad \log(\mathrm{odds}_i) = \theta + \sum_{j=1}^{m-1} a_j x
 
 $$\text{interaction:}\quad \log(\mathrm{odds}_i) = \theta + \sum_{j=1}^{m-1} a_j x_{i,j} + \sum_{j=1}^{m} \sum_{h=j+1}^{m} \phi_{j,h}\, x_{i,j} x_{i,h} + C_i,$$
 
-where allele $m$ is the reference, $\delta_{i,j} = 1 - |1 - x_{i,j}|$ is the heterozygosity indicator for allele $j$ (equal to $1$ exactly when $x_{i,j} = 1$ for hard calls), $d_j$ is the dominance effect and $\phi_{j,h}$ the interaction effect. On the log-odds scale a heterozygote for allele $j$ has effect $a_j + d_j$ and a homozygote $2a_j$. Models are compared by the deviance change $-2(\ell_0 - \ell_1)$, referred to a $\chi^2$ law whose degrees of freedom equal the number of added parameters: $m$ for dominance over additive, and $m(m-1)/2 - m$ for interaction over dominance.
+where allele $m$ is the reference, $\delta_{i,j} = 1 - |1 - x_{i,j}|$ is the heterozygosity indicator for allele $j$ (equal to $1$ exactly when $x_{i,j} = 1$ for hard calls), $d_j$ is the dominance effect and $\phi_{j,h}$ the interaction effect. On the log-odds scale a heterozygote for allele $j$ has effect $a_j + d_j$ and a homozygote $2a_j$. The additive model is the dominance model with all $d_j = 0$; on diploid hard-call genotypes (each $x_{i,j} \in \{0,1,2\}$ and $\sum_j x_{i,j} = 2$) the dominance model is the interaction model with $\phi_{j,h} = d_j + d_h$. Models are compared by the deviance change $-2(\ell_0 - \ell_1)$, referred, when the difference in parameter counts is positive, to the upper tail of a $\chi^2$ law with that many degrees of freedom: $m$ for dominance over additive, and the integer $m(m-1)/2 - m$ for interaction over dominance.
 
 ## Expansion
 

@@ -13,6 +13,8 @@ $$
 m^d \, \mathrm{opx}(\lceil \lceil n / c_1 \rceil / m \rceil \, c_1, P, d).
 $$
 
+When $m = 0$, the quotient $\lceil n / c_1 \rceil / m$ is interpreted as zero.
+
 ## Sources
 
 - Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 5.10.

@@ -25,5 +25,5 @@ Ergodic theory studies measure-preserving transformations and their statistical 
 - [Poincaré recurrence theorem](ae-frequently-mem-of-mem.md)
 - [Return maps and excursion sums](return-maps-and-excursions/README.md)
 
-- [Simple Lebesgue spectrum on the smooth three-torus](simple-lebesgue-spectrum-on-the-three-torus.md)
-- [A finite-entropy system with no smooth positive-density model](finite-entropy-without-smooth-positive-density-model.md)
+- [Simple Lebesgue spectrum on the smooth three-torus, as a statement](simple-lebesgue-spectrum-on-the-three-torus.md)
+- [A finite-entropy system with no smooth positive-density model, as a statement](finite-entropy-without-smooth-positive-density-model.md)

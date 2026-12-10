@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.PerfectLocallyNilpotentPGroupKourovka14Problem8
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.86 (J.
-Wiegold). UnsolvedMath record UM-00701071 (`KOU-14.86`), dataset ulamai/UnsolvedMath v1.8.0.
+Wiegold). UnsolvedMath record UM-00701071 (`KOU-14.86`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Locally nilpotent means that every finitely generated subgroup is nilpotent, and a `p`-group is a
 group all of whose elements have `p`-power order (`IsPGroup`). The target asks for such a group for

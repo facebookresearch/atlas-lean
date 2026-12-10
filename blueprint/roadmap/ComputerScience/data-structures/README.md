@@ -10,6 +10,7 @@ Representations of collections with their invariants, operations and costs (wors
 - [Tries, suffix structures and integer dictionaries](tries-and-integer-dictionaries/README.md)
 - [Disjoint sets and dynamic trees](disjoint-sets-and-dynamic-trees/README.md)
 - [Amortized analysis](amortized-analysis/README.md)
+- [Specification of the reference retroactive-history machine, as a statement](run-spec.md)
 - [Kinetic data structures](kinetic-data-structures/README.md)
 - [Retroactive data structures](retroactive-data-structures/README.md)
 - [Boolean Dynamic Lower Bounds and the Multiphase Problem](boolean-dynamic-lower-bounds-and-multiphase/README.md)

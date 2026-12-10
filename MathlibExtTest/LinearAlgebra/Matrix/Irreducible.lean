@@ -11,6 +11,7 @@ module
 import MathlibExt.LinearAlgebra.Matrix.Irreducible
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -100,3 +101,12 @@ example : ¬ IsSupportIrreducible oneWay.transpose := by
   fin_cases j
   change oneWay 0 1 = 0
   rfl
+
+-- The positive matrix `!![1, 2; 3, 4]` is irreducible in Mathlib's sense (every entry is a path
+-- of length one), so it is support-irreducible.
+example : IsSupportIrreducible (!![1, 2; 3, 4] : Matrix (Fin 2) (Fin 2) ℝ) := by
+  refine Matrix.IsIrreducible.isSupportIrreducible ⟨fun i j => by
+    fin_cases i <;> fin_cases j <;> norm_num, fun i j => ?_⟩
+  let : Quiver (Fin 2) := Matrix.toQuiver (!![1, 2; 3, 4] : Matrix (Fin 2) (Fin 2) ℝ)
+  have he : ∀ a b : Fin 2, (a ⟶ b) := fun a b => ⟨by fin_cases a <;> fin_cases b <;> norm_num⟩
+  exact ⟨(Quiver.Path.nil.cons (he i j)), by simp⟩

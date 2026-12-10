@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundBernoull
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelFermatQuotientTwo
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundFermatQuotientIffFiniteIInter
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelReversal
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelTwoMulColoredFiniteMZVTwelve
 
 /-!
 # Regular primes, non-Wieferich primes and finite multiple zeta values of level `N`
@@ -27,6 +28,8 @@ Statements from Shin-ichiro Seki, *Regular Primes, Non-Wieferich Primes, and Fin
 Multiple Zeta Values of Level N*, INTEGERS 24 (2024), Article A22 (arXiv:2310.06809).
 The statement `exists_bound_bernoulli_iff_finite_iInter` is proved in
 `MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundBernoulliIffFiniteIInter`.
+The statement `two_mul_coloredFiniteMZV_twelve` is proved in
+`MathlibExt.NumberTheory.FiniteMultipleZetaLevelTwoMulColoredFiniteMZVTwelve`.
 
 The paper works in `𝒜 = (∏_p ℤ/pℤ) / (⊕_p ℤ/pℤ)`. An identity "holds in `𝒜`" exactly
 when it holds modulo `p` for all but finitely many primes `p`; it is stated here as
@@ -60,27 +63,6 @@ theorem coloredFiniteMZV_zero (p N : ℕ) (k : Fin 0 → ℕ) (α : Fin 0 → ZM
     ⟨fun a => Fin.elim0 a, fun i => Fin.elim0 i⟩]
   simp
 
-
-/-- **Level-$12$ colored finite zeta values and Bernoulli numbers.** Let $k \ge 3$ be odd. For a
-prime $p > k$ write $Z_p(k) = B_{p-k}/k \in \mathbb{Z}/p\mathbb{Z}$, where $B_n$ is the $n$-th
-Bernoulli number, and for $\alpha \in \mathbb{Z}/12\mathbb{Z}$ let
-$\zeta^{\alpha}_{p,12}(k) \in \mathbb{Z}/p\mathbb{Z}$ be the sum of $m^{-k}$ over $0 < m < p$ with
-$m \equiv \alpha \pmod{12}$. Then for all but finitely many primes $p$, in $\mathbb{Z}/p\mathbb{Z}$,
-$2\zeta^{-2p}_{p,12}(k) = (2^{-k} - 3^{-k} - 4^{-k} + 12^{-k}) Z_p(k)$ and
-$2\zeta^{-3p}_{p,12}(k) = (3^{-k} - 4^{-k} - 6^{-k} + 12^{-k}) Z_p(k)$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Proposition 3 (`integers-2024-A22-prop-3`). -/
-public theorem_wanted two_mul_coloredFiniteMZV_twelve {k : ℕ} (hk : Odd k) (hk3 : 3 ≤ k) :
-    ∀ᶠ p in atTop, p.Prime →
-      let Z : ZMod p := ((bernoulli' (p - k)).num : ZMod p) *
-        ((bernoulli' (p - k)).den : ZMod p)⁻¹ * (k : ZMod p)⁻¹
-      2 * coloredFiniteMZV p 12 ![k] ![-(2 : ZMod 12) * p] =
-          (((2 : ZMod p) ^ k)⁻¹ - ((3 : ZMod p) ^ k)⁻¹ - ((4 : ZMod p) ^ k)⁻¹ +
-            ((12 : ZMod p) ^ k)⁻¹) * Z ∧
-        2 * coloredFiniteMZV p 12 ![k] ![-(3 : ZMod 12) * p] =
-          (((3 : ZMod p) ^ k)⁻¹ - ((4 : ZMod p) ^ k)⁻¹ - ((6 : ZMod p) ^ k)⁻¹ +
-            ((12 : ZMod p) ^ k)⁻¹) * Z
 
 /-- **Wieferich's criterion for the first case of Fermat's Last Theorem.** Let $p$ be a prime
 that is not a Wieferich prime, that is, $p^2 \nmid 2^{p-1} - 1$. Then there are no integers

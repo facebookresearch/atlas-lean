@@ -8,7 +8,7 @@
 - [Packing by a matroid family](family-packing.md)
 - [Separate covering criterion](covering-criterion.md)
 - [Separate packing criterion](packing-criterion.md)
-- [Self-dual infinite matroids without a packing-covering partition](self-dual-infinite-matroid-packing-covering-counterexample.md)
+- [Two self-dual matroids with no packing-covering partition, as a statement to prove](self-dual-infinite-matroid-packing-covering-counterexample.md)
 - [Partitional infinite matroids without an intersection witness](partitional-infinite-matroid-intersection-counterexample.md)
 - [Separate counterexamples to infinite matroid covering and packing criteria](separate-infinite-matroid-covering-packing-failures.md)
 - [Packing and covering on complementary parts of a matroid ground set](infinite-matroid-packing-covering.md)

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/BinomidPrimeDivisibility.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f34d93badf052e25efce6844969f734dd2d9af36e06b17b2274616a4215ee57d", "rationale": "Moved the prime divisibility theorem for nomid coefficients from WantedExt/NumberTheory/BinomidIndexWanted.lean when proved, preserving its name, statement, and docstring. Also: Prove `IsLexMinimalExtensionOf.exists_nomid_eq_one` and use public partial-sum and factorial lemmas for both parts of Corollary 2. Also: Use the signed prime-power coefficient formula in both proofs of Corollary 2."}
-  ]
-}
