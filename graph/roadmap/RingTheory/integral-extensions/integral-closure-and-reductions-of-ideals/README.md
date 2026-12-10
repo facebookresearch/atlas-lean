@@ -1,0 +1,30 @@
+# Integral closure and reductions of ideals
+
+Integral dependence over an ideal keeps track of which **power** of the ideal contains each coefficient of a monic equation. Reductions give a second test, through an equality of ideal powers. For example, if $a,b$ belong to a commutative ring, $ab$ is integral over $(a^2,b^2)$ (Swanson–Huneke, Example 1.1.2, p. 2).
+
+## Equations and the Rees algebra
+
+- [Integral dependence over an ideal](integral-over-an-ideal.md)
+- [Testing integral dependence over an ideal in its Rees algebra](rees-criterion.md)
+- [Elements integral over an ideal form a submodule of the target algebra](relative-submodule.md)
+- [Power bounds on the coefficients of an equation for an extended-ideal element](extended-ideal.md)
+
+## Reductions and the finite-module test
+
+- [Reduction of an ideal](reduction.md)
+- [The reduction test for adjoining one element to an ideal](one-element.md)
+- [A finite-module test for integral dependence over an ideal](module-test.md)
+- [Reductions in a chain of three ideals](chains.md)
+- [Reductions of a finitely generated ideal and integral dependence](finite-ideal.md)
+
+## Closure and local tests
+
+- [The integral closure of an ideal is an integrally closed ideal](closed-ideal.md)
+- [Integral closure of ideals commutes with localization](localization.md)
+- [Testing integral closure of an ideal modulo minimal primes](minimal-primes.md)
+
+## Sources
+
+- I. Swanson and C. Huneke, [*Integral Closure of Ideals, Rings, and Modules*](https://www.math.purdue.edu/~iswanso/book/SwansonHuneke.pdf), London Mathematical Society Lecture Note Series 336, author-hosted PDF of July 5, 2024, Chapter 1, §§1.1–1.3, especially Example 1.1.2, p. 2.
+- The Stacks Project Authors, [Tag 00H2](https://stacks.math.columbia.edu/tag/00H2), definition and the paragraph immediately following it; [versioned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L8347-L8362).
+- The Stacks Project Authors, [Tag 00H3](https://stacks.math.columbia.edu/tag/00H3), graded criterion and proof; [versioned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L8364-L8396).
