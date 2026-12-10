@@ -132,8 +132,7 @@ https://doi.org/10.1007/s00285-023-02013-4; preprint arXiv:2301.01012v1, under t
 Mass Action Infection Mechanism and Small Movement Rate for the Infected Individuals".
 Journal version: Theorem 2.3 (i)-(iii), equations (2.9)-(2.21) (equations (2.15)-(2.27) in the
 arXiv preprint). The interior singleton notation in the source is interpreted as a density
-according to the weak formulation of Theorem 2.2. The source does not prove that the boundary
-masses are positive. -/
+according to the weak formulation of Theorem 2.2. -/
 theorem_wanted explicit_infection_profiles
     (L Λ dS : ℝ) (hL : 0 < L) (hΛ : 0 < Λ) (hdS : 0 < dS)
     (β γ η : ℝ → ℝ)
