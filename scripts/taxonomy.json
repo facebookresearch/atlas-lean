@@ -28755,7 +28755,7 @@
   "WantedExt/GameTheory/PotentialMethodPriceOfStabilityWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
   "WantedExt/GameTheory/RainbowCycleNumberWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
-  "WantedExt/GameTheory/RefugeeMatchingWanted": {"to": "GameTheory/matching-markets", "title": "Many-to-one matching"},
+  "MathlibExt/GameTheory/Matching/RefugeeMatching": {"to": "GameTheory/matching-markets", "title": "Many-to-one matching"},
   "WantedExt/GameTheory/SingleMindedBiddersWanted": {"to": "GameTheory/mechanism-design", "title": "Combinatorial Auctions"},
   "WantedExt/GameTheory/StableStrategyproofMenOptimalWanted": {"to": "GameTheory/matching-markets", "title": "Stable matching mechanisms and incentives"},
   "WantedExt/GameTheory/SymmetricNetworkCongestionWanted": {"to": "GameTheory/noncooperative-games", "title": "Atomic congestion games with affine delays"},
