@@ -259,6 +259,77 @@ theorem isPolyTime_replicate_false {n : α → ℕ} (hn : UPoly n) :
   isPolyTime_congr (isPolyTime_map (g := fun _ _ => false) hn (isPolyTime_fun_const false))
     (fun a => by simp)
 
+/-- **Right folds with bounded values are `UPoly`.** If `l` is polynomial-time, the step
+`(a, acc, x) ↦ f a x |acc|` and the start are `UPoly`, and every value of the step and the start
+is at most a `UPoly` bound, then `a ↦ (l a).foldr (f a) (init a)` is `UPoly`. -/
+theorem upoly_foldr {γ : Type} [BitstringEncoding γ] [Inhabited γ] [PolyDecode γ]
+    {l : α → List γ} {f : α → γ → ℕ → ℕ} {init b : α → ℕ} (hl : IsPolyTime l)
+    (hf : UPoly fun q : α × List Unit × γ => f q.1 q.2.2 q.2.1.length) (hi : UPoly init)
+    (hb : UPoly b) (hinit : ∀ a, init a ≤ b a) (hfb : ∀ a x n, f a x n ≤ b a) :
+    UPoly fun a => (l a).foldr (f a) (init a) := by
+  obtain ⟨qb, hqb⟩ := hb.length_bound
+  have hfold : ∀ a (r : List γ) (n : ℕ),
+      r.foldl (fun acc x => List.replicate (f a x acc.length) ()) (List.replicate n ()) =
+        List.replicate (r.foldl (fun n x => f a x n) n) () := by
+    intro a r
+    induction r with
+    | nil => intro n; rfl
+    | cons x r ih =>
+      intro n
+      simp only [List.foldl_cons, List.length_replicate]
+      exact ih _
+  refine isPolyTime_congr (isPolyTime_foldl (init := fun a => List.replicate (init a) ())
+    (step := fun a acc x => List.replicate (f a x acc.length) ()) (isPolyTime_reverse hl) hi hf
+    qb (fun a k => ?_)) (fun a => ?_)
+  · rw [hfold, length_encode_unit_list, List.length_replicate]
+    have : ∀ (r : List γ) (n : ℕ), n ≤ b a → r.foldl (fun n x => f a x n) n ≤ b a := by
+      intro r
+      induction r with
+      | nil => intro n h; exact h
+      | cons x r ih => intro n _; exact ih _ (hfb a x n)
+    exact (this _ _ (hinit a)).trans (hqb a)
+  · rw [hfold, List.foldl_reverse]
+
+/-- **Replacing an element at a unary index is polynomial-time.** -/
+theorem isPolyTime_set {γ : Type} [BitstringEncoding γ] [Inhabited γ] [PolyDecode γ]
+    {l : α → List γ} {n : α → List Unit} {x : α → γ} (hl : IsPolyTime l) (hn : IsPolyTime n)
+    (hx : IsPolyTime x) : IsPolyTime fun a => (l a).set (n a).length (x a) := by
+  have hn1 : IsPolyTime fun a => n a ++ [()] :=
+    (isPolyTime_fun_pair hn (isPolyTime_fun_const ())).comp isPolyTime_list_concat
+  have hA : IsPolyTime fun a => (l a).take (n a).length ++ x a :: (l a).drop (n a ++ [()]).length :=
+    (isPolyTime_fun_pair (isPolyTime_take hl hn) ((isPolyTime_fun_pair hx
+      (isPolyTime_drop hl hn1)).comp isPolyTime_list_cons)).comp isPolyTime_list_append
+  refine isPolyTime_congr (isPolyTime_fun_ite (isPolyTime_ult (upoly_of_unit hn)
+    (upoly_length hl)) hA hl) (fun a => ?_)
+  rw [List.set_eq_take_append_cons_drop]
+  simp
+
+/-- **Right folds with bounded suffix values are `UPoly`.** As `upoly_foldr`, with the bound
+required only of the folds `((l a).drop j).foldr (f a) (init a)` over the suffixes of `l a`. -/
+theorem upoly_foldr_drop {γ : Type} [BitstringEncoding γ] [Inhabited γ] [PolyDecode γ]
+    {l : α → List γ} {f : α → γ → ℕ → ℕ} {init b : α → ℕ} (hl : IsPolyTime l)
+    (hf : UPoly fun q : α × List Unit × γ => f q.1 q.2.2 q.2.1.length) (hi : UPoly init)
+    (hb : UPoly b) (hB : ∀ a j, ((l a).drop j).foldr (f a) (init a) ≤ b a) :
+    UPoly fun a => (l a).foldr (f a) (init a) := by
+  obtain ⟨qb, hqb⟩ := hb.length_bound
+  have hfold : ∀ a (r : List γ) (n : ℕ),
+      r.foldl (fun acc x => List.replicate (f a x acc.length) ()) (List.replicate n ()) =
+        List.replicate (r.foldl (fun n x => f a x n) n) () := by
+    intro a r
+    induction r with
+    | nil => intro n; rfl
+    | cons x r ih =>
+      intro n
+      simp only [List.foldl_cons, List.length_replicate]
+      exact ih _
+  refine isPolyTime_congr (isPolyTime_foldl (init := fun a => List.replicate (init a) ())
+    (step := fun a acc x => List.replicate (f a x acc.length) ()) (isPolyTime_reverse hl) hi hf
+    qb (fun a k => ?_)) (fun a => ?_)
+  · rw [hfold, length_encode_unit_list, List.length_replicate, List.take_reverse,
+      List.foldl_reverse]
+    exact (hB a _).trans (hqb a)
+  · rw [hfold, List.foldl_reverse]
+
 end basic
 
 /-! ### Bit strings -/

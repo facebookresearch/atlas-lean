@@ -387,6 +387,63 @@ theorem isPolyTime_find_getD {l : α → List γ} {p : α → γ → Bool} {d : 
       omega
   · exact hfalse a (l a) (d a)
 
+/-- **Zipping is polynomial-time.** -/
+theorem isPolyTime_zip {l₁ : α → List γ} {l₂ : α → List δ} (h₁ : IsPolyTime l₁)
+    (h₂ : IsPolyTime l₂) : IsPolyTime fun a => (l₁ a).zip (l₂ a) := by
+  obtain ⟨q₁, hq₁⟩ := PolyDecode.length_bound h₁
+  obtain ⟨q₂, hq₂⟩ := PolyDecode.length_bound h₂
+  let step : α → List δ × List (γ × δ) → γ → List δ × List (γ × δ) := fun _ st x =>
+    if st.1.isEmpty then st else (st.1.tail, st.2 ++ [(x, listHead st.1)])
+  have hst : IsPolyTime fun q : α × (List δ × List (γ × δ)) × γ => step q.1 q.2.1 q.2.2 := by
+    have h21 : IsPolyTime fun q : α × (List δ × List (γ × δ)) × γ => q.2.1 :=
+      isPolyTime_snd.comp isPolyTime_fst
+    have hr : IsPolyTime fun q : α × (List δ × List (γ × δ)) × γ => q.2.1.1 :=
+      h21.comp isPolyTime_fst
+    exact isPolyTime_fun_ite (hr.comp isPolyTime_list_isEmpty) h21
+      (isPolyTime_fun_pair (hr.comp isPolyTime_list_tail) ((isPolyTime_fun_pair
+        (h21.comp isPolyTime_snd) (isPolyTime_fun_pair (isPolyTime_snd.comp isPolyTime_snd)
+          (hr.comp isPolyTime_listHead))).comp isPolyTime_list_concat))
+  have hfold : ∀ a (r : List γ) (rest : List δ) (acc : List (γ × δ)),
+      r.foldl (step a) (rest, acc) = (rest.drop r.length, acc ++ r.zip rest) := by
+    intro a r
+    induction r with
+    | nil => intro rest acc; simp
+    | cons x r ih =>
+      intro rest acc
+      rcases rest with _ | ⟨y, rest⟩
+      · simpa [step] using ih [] acc
+      · simp only [List.foldl_cons, step, List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte,
+          List.tail_cons, listHead_cons]
+        rw [ih]
+        simp
+  refine isPolyTime_congr ((isPolyTime_foldl (init := fun a => ((l₂ a, []) : List δ × List (γ × δ)))
+    (step := step) h₁ (isPolyTime_fun_pair h₂ (isPolyTime_fun_const [])) hst
+    (Polynomial.C 2 * q₂ + q₁ * (Polynomial.C 2 * (Polynomial.C 2 * q₁ + Polynomial.C 1 + q₂) +
+      Polynomial.C 1) + Polynomial.C 1) (fun a k => ?_)).comp isPolyTime_snd) (fun a => ?_)
+  · rw [hfold a]
+    simp only [encode_prod, List.length_append, length_delimit, List.nil_append,
+      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C]
+    have h1 := (length_encode_drop_le (l₂ a) (((l₁ a).take k).length)).trans (hq₂ a)
+    have h2 := length_encode_list_le (((l₁ a).take k).zip (l₂ a))
+      (2 * q₁.eval (bitEncode a).length + 1 + q₂.eval (bitEncode a).length) (by
+        intro y hy
+        obtain ⟨hx, hy'⟩ := List.of_mem_zip hy
+        have e1 := (length_encode_le_of_mem (List.mem_of_mem_take hx)).trans (hq₁ a)
+        have e2 := (length_encode_le_of_mem hy').trans (hq₂ a)
+        rcases y with ⟨u, v⟩
+        simp only [encode_prod, List.length_append, length_delimit] at e1 e2 ⊢
+        omega)
+    have h3 : (((l₁ a).take k).zip (l₂ a)).length ≤ q₁.eval (bitEncode a).length := by
+      rw [List.length_zip]
+      exact (Nat.min_le_left _ _).trans ((List.length_take_le' _ _).trans
+        ((length_le_encode_list _).trans (hq₁ a)))
+    have h4 := Nat.mul_le_mul_right
+      (2 * (2 * q₁.eval (bitEncode a).length + 1 + q₂.eval (bitEncode a).length) + 1) h3
+    omega
+  · simp only [Function.comp_apply]
+    rw [hfold a]
+    simp
+
 end fold
 
 /-! ### Operations at a unary index -/
