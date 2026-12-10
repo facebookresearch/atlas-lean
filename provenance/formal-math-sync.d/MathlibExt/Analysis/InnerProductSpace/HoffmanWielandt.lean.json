@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/InnerProductSpace/HoffmanWielandt.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27914ead184046274207431618d90e67d1c3aac7e111a4d13eaf510222e5a7fb", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 80abacf31 (Analysis/InnerProductSpace: retire theorems Mathlib already proves (pilot for #1083)) Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proof refactor — derive unitary column normSq sums from the row lemma (quality pass); no statement or docstring changes.", "upstream_sha256": "170403e1842fac5acacbaee13e844cc550b5b6f31606c9d35ad089e90a91c25a"}
+  ]
+}
