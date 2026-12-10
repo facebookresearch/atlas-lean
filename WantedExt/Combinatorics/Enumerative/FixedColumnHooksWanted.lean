@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.Enumerative.FixedFirstColumnHook
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookDistinctGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookOddGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookPartOddGenFun
+public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookPartDistinctGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookOddDistinctGenFunEven
 
 namespace MetaMathlibExt
@@ -174,39 +175,6 @@ public theorem_wanted fixedColumnHook_part_genFun (n m k : ℕ) (h : ℤ) (hm : 
         X ^ ((s : ℤ) * (k + m) + k * (k - h - m + 1)).toNat *
           (qPochFin (X : ℚ⟦X⟧) ((s : ℤ) + k - h - m).toNat * qPochFin X (m - 1))⁻¹ *
           gaussBinom X (s + k - m) (k - m))
-
-/-- **Fixed column hooks from a part of size $k$ in distinct partitions.** Let $n$, $m \ge 1$
-and $k \ge m$ be natural numbers and let $h$ be an integer with $h + m \le k$.
-For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part ($0$ if it has fewer
-than $r$ parts), $\lambda'_m$ for the number of its parts that are at least $m$, and
-$h_{r,m}(\lambda) = \lambda_r + \lambda'_m - r - m + 1$ for the hook length of the square $(r, m)$.
-The partition $\lambda$ has an $h$-fixed hook in column $m$ at row $r$ when $r \ge 1$,
-$m \le \lambda_r$ and $h_{r,m}(\lambda) = r + h$.
-The number of partitions $\lambda$ of $n$ into distinct parts that have an $h$-fixed hook in
-column $m$ at some row $r \le n$ with $\lambda_r = k$ equals the coefficient of $q^n$ in
-$$
-\sum_{s=0}^{k-m} q^{s(k+m) + k(k-h-m+1) + \binom{s+k-m+1-h}{2} + \binom{s}{2}}
-\frac{(-q;q)_{m-1}}{(q;q)_{s+k-h-m}} \binom{k-m}{s}_q,
-$$
-where $(q;q)_j = \prod_{i=1}^{j} (1 - q^i)$, $(-q;q)_j = \prod_{i=1}^{j} (1 + q^i)$ and
-$\binom{a}{b}_q$ is the Gaussian binomial coefficient.
-
-The denominator $(q;q)_{s+k-h-m}$ follows the journal version. The arXiv version
-(arXiv:2406.08609) prints $(q;q)_{k-h-1}$, which is false: for $m = 1$, $k = 2$, $h = 0$ the
-number of such partitions of $12$ is $3$, but the coefficient of $q^{12}$ is $2$.
-
-Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
-(2025), Article A28, Theorem 9 (`integers-2025-A28-thm-9`). -/
-public theorem_wanted fixedColumnHook_part_distinct_genFun (n m k : ℕ) (h : ℤ) (hm : 1 ≤ m)
-    (hmk : m ≤ k) (hh : h + m ≤ k) :
-    (((Nat.Partition.distincts n).filter (fun p =>
-        ((Finset.Icc 1 n).filter (fun s =>
-          IsFixedColumnHook p m s h ∧ partitionRowLen p s = k)).Nonempty)).card : ℚ) =
-      coeff n (∑ s ∈ Finset.range (k - m + 1),
-        X ^ ((s : ℤ) * (k + m) + k * (k - h - m + 1) +
-            (((s : ℤ) + k - m + 1 - h).toNat.choose 2 : ℕ) + (s.choose 2 : ℕ)).toNat *
-          (∏ i ∈ Finset.range (m - 1), (1 + (X : ℚ⟦X⟧) ^ (i + 1))) *
-          (qPochFin (X : ℚ⟦X⟧) ((s : ℤ) + k - h - m).toNat)⁻¹ * gaussBinom X (k - m) s)
 
 /-- **Partitions with a fixed first-column hook of given size.** Let $n$ and $k$ be natural numbers
 with $k \ge 1$ and let $h < k$ be an integer. The number of partitions $\lambda$ of $n$ that have an
