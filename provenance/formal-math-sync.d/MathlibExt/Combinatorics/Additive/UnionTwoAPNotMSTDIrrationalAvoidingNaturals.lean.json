@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/UnionTwoAPNotMSTDIrrationalAvoidingNaturals.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d5034015cf4c7ac1cddcc12b479ba3c4f6d6df36080dd57ed6e10fa0b8399728", "rationale": "Move the irrational-step interval union statement for progressions avoiding the naturals from WantedExt/Combinatorics/Additive/UnionTwoAPNotMSTDWanted.lean and prove it by the counting argument of Kumar, Mohan, and Pandey, Lemma 7, preserving its name, statement and docstring. Also: Reuse the existing public sumset upper bound and signed difference lower bound instead of local proofs. Also: proof refactor — reuse eq_of_add_mul_irrational_mem_nat for cross differences (quality pass); no statement or docstring changes."}
+  ]
+}
