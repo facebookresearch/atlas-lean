@@ -2728,6 +2728,7 @@
   "WantedExt/TheoryOfComputation/SubwordHistoryWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Words, morphisms and patterns"},
   "WantedExt/TheoryOfComputation/SupInterpretationWanted": {"to": "TheoryOfComputation/computability", "title": "Recursive upper bounds of partial recursive functions", "folder": "recursive-upper-bounds-of-partial-functions"},
   "WantedExt/TheoryOfComputation/TalagrandVarianceWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Query and communication measures"},
+  "WantedExt/TheoryOfComputation/ThreeCounterSimulationWanted": {"to": "TheoryOfComputation/turing-machines/universal-machines", "title": "Post Tag Systems, Bi-Tag Systems and Counter-Machine Universality", "folder": "tag-and-counter-universality"},
   "WantedExt/TheoryOfComputation/ThreeXorToExactThreeCNFWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "The Long Code and Håstad's Optimal Inapproximability"},
   "WantedExt/TheoryOfComputation/TranslationalTilingsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
   "WantedExt/TheoryOfComputation/TrapdoorClawFreeWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
