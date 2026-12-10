@@ -1,6 +1,6 @@
 # When the resultant over a field vanishes
 
-Let $f,g\in K[X]$ for a field $K$. Compute the resultant at the natural degrees, using $d(0)=0$. Then $\operatorname{Res}(f,g)=0$ if and only if at least one of $f,g$ is nonzero and $f,g$ are not coprime. Here coprimality means that some polynomial combination of $f$ and $g$ equals $1$. The condition excluding two zero inputs matters: with these sizes their resultant is $1$.
+Let $f,g\in K[X]$ for a field $K$. Compute the resultant at the natural degrees, using $d(0)=0$. Then $\operatorname{Res}(f,g)=0$ if and only if at least one of $f,g$ is nonzero and $f,g$ are not coprime. Here coprimality means that some polynomial combination of $f$ and $g$ equals $1$. The nonzero-input condition is a disjunction: one of the polynomials may be zero.
 
 ## Sources
 

@@ -18,6 +18,10 @@ Let $k$ be an algebraically closed field and $m,n$ positive integers. Write $f=\
 - [Sylvester matrix of two polynomials](sylvester-matrix-of-two-polynomials.md)
 - [The determinant of a linear map is the determinant of its matrix in any basis](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det-to-matrix.md)
 
+## Expansion
+
+The proof needs the criterion that a square coefficient matrix over a field has zero determinant exactly when its homogeneous linear system has a nonzero solution (Milne, Proposition 7.27, p. 166).
+
 ## Sources
 
 - J. S. Milne, [*Algebraic Geometry*](https://www.jmilne.org/math/CourseNotes/AG.pdf), v6.10 (11 November 2024), Chapter 7, §d, Proposition 7.27 and proof, p. 166, with the standing algebraically closed ground field; the discussion and Proposition 7.28, p. 167, identify the simultaneous leading-coefficient drop.

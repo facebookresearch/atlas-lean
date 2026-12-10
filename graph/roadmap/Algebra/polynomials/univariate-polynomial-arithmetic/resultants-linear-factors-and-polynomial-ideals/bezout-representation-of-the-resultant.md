@@ -10,5 +10,5 @@ as polynomials, with the right-hand side constant. In the strict degree bounds o
 
 ## Sources
 
-- B. Hassett, [*Introduction to Resultants*](https://www.math.brown.edu/bhassett/teaching/465spring02/465lec11.pdf), Math 465, Lecture 11 (8 February 2002), Corollary 11.5 and its proof, p. 3, for representing the universal resultant in the ideal of its input polynomials and specializing over a field. The two strict bounds on the multipliers and the arbitrary-ring statement are not asserted there.
+- B. Hassett, [*Introduction to Resultants*](https://www.math.brown.edu/bhassett/teaching/465spring02/465lec11.pdf), Math 465, Lecture 11 (8 February 2002), Corollary 11.5 and its proof, pp. 3–4, for representing the universal resultant in the ideal of its input polynomials and specializing over a field. The two strict bounds on the multipliers and the arbitrary-ring statement are not asserted there.
 - Pinned Mathlib: [Polynomial.exists_mul_add_mul_eq_C_resultant](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Resultant/Basic.lean#L878 "Polynomial.exists_mul_add_mul_eq_C_resultant").
