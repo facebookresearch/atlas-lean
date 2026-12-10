@@ -28,14 +28,18 @@ open scoped ENNReal
 
 variable {Θ Z A : Type*} [Fintype Z]
 
-/-- **Risk of a prediction rule.** After $k$ observations from row $P_\theta$, draw an action
-from the rule and score it on a fresh observation from that row. The nonnegative loss may also
-depend on the parameter, so parameter-dependent estimation losses are included.
+/-- **Risk of a prediction rule.** Let $P_\theta$ be a probability distribution on a finite
+observation alphabet, indexed by a parameter $\theta$. A rule maps $k$ past observations to a
+probability mass function on actions. Its risk at $\theta$ is the expected loss when the $k$
+observations are independent draws from $P_\theta$, an action is drawn from the rule's output and
+scored on a further independent observation from $P_\theta$. The loss takes values in $[0, \infty]$
+and may also depend on $\theta$, so parameter-dependent estimation losses are included.
 
-Source: Y. Polyanskiy and Y. Wu,
+Source: adapted from Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §32.1, Proposition 32.7, equation (32.25), pp.
-611–612 (prediction-risk setup). -/
+prepublication version of August 16, 2024, §32.1.4, (32.23) and (32.24), p. 611, where the
+estimators take values in distributions on the observation space and the loss is a function of the
+true and the estimated distribution. -/
 @[expose] noncomputable def iidPredictionRisk (P : Θ → PMF Z) (loss : Θ → A → Z → ℝ≥0∞)
     {k : ℕ} (q : (Fin k → Z) → PMF A) (θ : Θ) : ℝ≥0∞ :=
   ((P θ).iidTuple k).expectENN fun w ↦ (q w).expectENN fun a ↦ (P θ).expectENN (loss θ a)
@@ -43,21 +47,24 @@ prepublication version of August 16, 2024, §32.1, Proposition 32.7, equation (3
 /-- **Individual minimax risk.** $R_n$ is the least worst-case risk of predicting observation
 $n$ using $n-1$ past observations. Stages are numbered starting at one.
 
-Source: Y. Polyanskiy and Y. Wu,
+Source: adapted from Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §32.1, Proposition 32.7, equation (32.25), pp.
-611–612 (individual value). -/
+prepublication version of August 16, 2024, §32.1.4, (32.24), p. 611 (one-step minimax risk), where
+the estimators take values in distributions on the observation space and the loss is a function of
+the true and the estimated distribution. -/
 @[expose] noncomputable def individualRisk (P : Θ → PMF Z) (loss : Θ → A → Z → ℝ≥0∞)
     (n : ℕ) : ℝ≥0∞ :=
   ⨅ q : (Fin (n-1) → Z) → PMF A, ⨆ θ, iidPredictionRisk P loss q θ
 
-/-- **Cumulative minimax risk.** $C_n$ minimizes over sequential rules the worst parameter's
-sum of expected stage losses. Stage $i+1$ can read precisely the first $i$ observations.
+/-- **Cumulative minimax risk.** $C_n$ is the infimum, over sequential randomized rules for $n$
+stages, of the worst case over the parameter of the sum of the stages' risks. For $i < n$, stage
+$i + 1$ reads exactly the first $i$ observations.
 
-Source: Y. Polyanskiy and Y. Wu,
+Source: adapted from Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §32.1, Proposition 32.7, equation (32.25), pp.
-611–612 (cumulative value). -/
+prepublication version of August 16, 2024, §32.1.4, (32.23), p. 611 (cumulative minimax risk),
+where the estimators take values in distributions on the observation space and the loss is a
+function of the true and the estimated distribution. -/
 @[expose] noncomputable def cumulativeRisk (P : Θ → PMF Z) (loss : Θ → A → Z → ℝ≥0∞)
     (n : ℕ) : ℝ≥0∞ :=
   ⨅ q : (i : Fin n) → (Fin i.val → Z) → PMF A, ⨆ θ, ∑ i, iidPredictionRisk P loss (q i) θ
@@ -93,10 +100,11 @@ private abbrev Strategy (Z A : Type*) (n : ℕ) := (i : Fin n) → (Fin i.val �
 /-- **Random-time prefix predictor.** Given $n$ observations and an $(n + 1)$-stage strategy,
 choose a stage uniformly and apply its decision rule to just the prefix it would have seen.
 
-Source: Y. Polyanskiy and Y. Wu,
+Source: adapted from Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §32.1, Proposition 32.7, equation (32.25), pp.
-611–612 (lower-bound construction). -/
+prepublication version of August 16, 2024, §32.1.4, proof of Proposition 32.7, p. 611 (the
+randomized predictor for the first inequality of (32.25)), stated there for estimators with values
+in distributions on the observation space. -/
 @[expose] noncomputable def randomTimeRule {n : ℕ}
     (q : (i : Fin (n + 1)) → (Fin i.val → Z) → PMF A) (w : Fin n → Z) : PMF A :=
   (PMF.uniformFintype (Fin (n + 1))).bind fun i ↦ q i (w ∘ Fin.castLE (Nat.le_of_lt_succ i.isLt))
@@ -154,14 +162,21 @@ private theorem cumulative_le_sum (P : Θ → PMF Z) (loss : Θ → A → Z → 
     rw [sum_range_succ]
     exact (extend_le P loss n).trans (add_le_add ih le_rfl)
 
-/-- **Comparison of minimax prediction values.** For $N=n+1$ stages,
-$N R_N\le C_N\le C_{N-1}+R_N\le\sum_{t=1}^{N}R_t$. Each decision can be randomized,
-with no requirement that a minimizing strategy exist.
+/-- **Comparison of minimax prediction values.** Let $(P_\theta)_{\theta \in \Theta}$ be probability
+distributions on a finite observation alphabet, and let the loss, with values in $[0, \infty]$,
+depend on the parameter, the action and the observation. For $t \ge 1$ let $R_t$ be the individual
+minimax risk of predicting observation $t$ from $t - 1$ past observations, and for $t \ge 0$ let
+$C_t$ be the cumulative minimax risk of $t$ sequential predictions. For every $N \ge 1$,
+$N R_N \le C_N \le C_{N-1} + R_N \le \sum_{t=1}^{N} R_t$. Each decision can be randomized, with no
+requirement that a minimizing strategy exist.
 
-Source: Y. Polyanskiy and Y. Wu,
+Source: adapted from Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §32.1, Proposition 32.7, equation (32.25), pp.
-611–612 (finite observation alphabet, nonnegative loss). -/
+prepublication version of August 16, 2024, §32.1.4, Proposition 32.7, (32.25), p. 611, which states
+it for estimators with values in distributions on the observation space and a loss of the true and
+the estimated distribution with values in the extended reals; here the observation alphabet is
+finite, the loss takes values in $[0, \infty]$ and the rules return probability mass functions on
+actions. -/
 theorem minimax_prediction_chain (P : Θ → PMF Z) (loss : Θ → A → Z → ℝ≥0∞) (n : ℕ) :
     let R := individualRisk P loss
     let C := cumulativeRisk P loss
