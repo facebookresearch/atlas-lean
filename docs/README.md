@@ -2,8 +2,6 @@
 
 ## How the project runs
 
-- [how-atlas-works.md](how-atlas-works.md): the life of a pull request, from
-  pick to merge, in one diagram.
 - [contributing/](contributing/): one guide per step of the
   [typical workflow](../CONTRIBUTING.md#a-typical-workflow):
   [picking work](contributing/picking-work.md),
