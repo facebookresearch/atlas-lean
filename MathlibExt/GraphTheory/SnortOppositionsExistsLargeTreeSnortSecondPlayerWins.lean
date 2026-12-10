@@ -112,6 +112,11 @@ private theorem winning_iff {V : Type*} [Fintype V] [DecidableEq V]
       ∃ v, v ∉ A ∧ v ∉ B ∧ (∀ w ∈ B, ¬ G.Adj v w) ∧
         snortMoverWins G k B (insert v A) = false := by
   simp [snortMoverWins]
+private theorem colored_card_insert {V : Type*} [DecidableEq V]
+    (A B : Finset V) (v : V) (ha : v ∉ A) (hb : v ∉ B) :
+    (B ∪ insert v A).card = (A ∪ B).card + 1 := by
+  rw [Finset.union_insert, Finset.union_comm B A, Finset.card_insert_of_notMem]
+  simp [ha, hb]
 private theorem fuel_stable {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (A B : Finset V)
     (h : Fintype.card V ≤ k + (A ∪ B).card) :
@@ -127,20 +132,18 @@ private theorem fuel_stable {V : Type*} [Fintype V] [DecidableEq V]
     have hv : v ∈ A ∪ B := hab ▸ Finset.mem_univ v
     simp [ha, hb] at hv
   | succ k ih =>
+    have hnext (v : V) (ha : v ∉ A) (hb : v ∉ B) :
+        snortMoverWins G k B (insert v A) = snortMoverWins G (k + 1) B (insert v A) := by
+      have hc := colored_card_insert A B v ha hb
+      exact ih B (insert v A) (by omega)
     rw [snortMoverWins, snortMoverWins]
     congr 1
     apply propext
     constructor <;> rintro ⟨v, ha, hb, hadj, hwin⟩ <;>
       refine ⟨v, ha, hb, hadj, ?_⟩
-    · have hc : (B ∪ insert v A).card = (A ∪ B).card + 1 := by
-        rw [Finset.union_insert, Finset.union_comm B A, Finset.card_insert_of_notMem]
-        simp [ha, hb]
-      rw [← ih B (insert v A) (by omega)]
+    · rw [← hnext v ha hb]
       exact hwin
-    · have hc : (B ∪ insert v A).card = (A ∪ B).card + 1 := by
-        rw [Finset.union_insert, Finset.union_comm B A, Finset.card_insert_of_notMem]
-        simp [ha, hb]
-      rw [ih B (insert v A) (by omega)]
+    · rw [hnext v ha hb]
       exact hwin
 private theorem base_move (m : ℕ) (b : Bool) (A B : Finset (Fin 14))
     (S T : Finset (Fin m)) (v : Fin 14) :
@@ -188,11 +191,6 @@ private theorem insert_leaf (m : ℕ) (b : Bool) (A : Finset (Fin 14))
     insert (Sum.inr (i, b)) (position m b A S) = position m b A (insert i S) := by
   simp [position, Finset.union_insert]
 
-private theorem colored_card_insert {V : Type*} [DecidableEq V]
-    (A B : Finset V) (v : V) (ha : v ∉ A) (hb : v ∉ B) :
-    (B ∪ insert v A).card = (A ∪ B).card + 1 := by
-  rw [Finset.union_insert, Finset.union_comm B A, Finset.card_insert_of_notMem]
-  simp [ha, hb]
 private theorem paired_extension (m : ℕ) (b : Bool) (k : ℕ)
     (A B : Finset (Fin 14)) (S T : Finset (Fin m))
     (hu : hub b ∈ A) (hv : hub (!b) ∈ B) (hd : Disjoint A B)
@@ -438,12 +436,13 @@ private theorem reserve_from_hubs (m : ℕ) (hm : 15 ≤ m) (b : Bool) (t : ℕ)
         ¬ Legal (extension m) B A (Sum.inl (hub (!b))))) :
     snortMoverWins (extension m) (2 * t) A B = false := by
   let C := (Finset.univ.image (Sum.inl : Fin 14 → Fin 14 ⊕ (Fin m × Bool))) \ (A ∪ B)
-  let R : Finset (Fin 14 ⊕ (Fin m × Bool)) := Finset.univ.image (fun i : Fin m => Sum.inr (i, b))
+  let R : Finset (Fin 14 ⊕ (Fin m × Bool)) :=
+    Finset.univ.map ((Function.Embedding.sectL (Fin m) b).trans Function.Embedding.inr)
   let U : Finset (Fin 14 ⊕ (Fin m × Bool)) := if Sum.inl (hub (!b)) ∈ B then ∅ else
     (Finset.univ.image (fun i : Fin m => Sum.inr (i, !b))) \ (A ∪ B)
   have memC (x) : x ∈ C ↔ x ∉ A ∧ x ∉ B ∧ ∃ v, x = Sum.inl v := by
     simp [C, and_comm, and_assoc, eq_comm]
-  have memR (x) : x ∈ R ↔ ∃ i, x = Sum.inr (i, b) := by simp [R, eq_comm]
+  have memR (x) : x ∈ R ↔ ∃ i, x = Sum.inr (i, b) := by simp [R, Finset.mem_map, eq_comm]
   have memU (x) : x ∈ U ↔ Sum.inl (hub (!b)) ∉ B ∧ x ∉ A ∧ x ∉ B ∧
       ∃ i, x = Sum.inr (i, !b) := by
     by_cases h : Sum.inl (hub (!b)) ∈ B <;> simp [U, h, and_comm, and_assoc, eq_comm]
@@ -515,10 +514,7 @@ private theorem reserve_from_hubs (m : ℕ) (hm : 15 ≤ m) (b : Bool) (t : ℕ)
       C.card ≤ (Finset.univ.image (Sum.inl : Fin 14 → Fin 14 ⊕ (Fin m × Bool))).card :=
         Finset.card_le_card Finset.sdiff_subset
       _ = 14 := by simp [Finset.card_image_of_injective _ Sum.inl_injective]
-  have hR : R.card = m := by
-    have hinj : Function.Injective (fun i : Fin m => (Sum.inr (i, b) : Fin 14 ⊕ (Fin m × Bool))) :=
-      fun i j h => congrArg Prod.fst (Sum.inr.inj h)
-    simp [R, Finset.card_image_of_injective _ hinj]
+  have hR : R.card = m := by simp [R]
   apply reservoir_loses (extension m) t A B C R U hgeom
   omega
 private theorem fuel_ge {V : Type*} [Fintype V] [DecidableEq V]
@@ -667,17 +663,13 @@ private theorem loses_after_reply (m : ℕ) (hm : 15 ≤ m) (b : Bool)
         have hfuel : 2 * (5 + m) = 2 * m + 10 := by omega
         simpa only [hfuel] using h
       · let P : Finset (Fin 14 ⊕ (Fin m × Bool)) :=
-          Finset.univ.image (fun i : Fin m => Sum.inr (i, !b))
-        have hP : P.card = m := by
-          have hinj : Function.Injective
-              (fun i : Fin m => (Sum.inr (i, !b) : Fin 14 ⊕ (Fin m × Bool))) :=
-            fun i j h => congrArg Prod.fst (Sum.inr.inj h)
-          simp [P, Finset.card_image_of_injective _ hinj]
+          Finset.univ.map ((Function.Embedding.sectL (Fin m) (!b)).trans Function.Embedding.inr)
+        have hP : P.card = m := by simp [P]
         have hA : (insert y {x} : Finset (Fin 14 ⊕ (Fin m × Bool))).card ≤ 2 := by
           simpa using Finset.card_insert_le y {x}
         obtain ⟨w, hwP, hwA⟩ := Finset.exists_mem_notMem_of_card_lt_card
           (show (insert y {x} : Finset (Fin 14 ⊕ (Fin m × Bool))).card < P.card by omega)
-        obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hwP
+        obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hwP
         have hw : Legal (extension m) {Sum.inl (hub b)} (insert y {x}) (Sum.inr (i, !b)) :=
           (legal_leaf_any m (!b) _ _ i).mpr ⟨by simp, hwA, hnotA⟩
         refine ⟨Sum.inr (i, !b), hw.1, hw.2.1, hw.2.2, ?_⟩
