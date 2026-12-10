@@ -136,6 +136,9 @@ the [review guide](docs/contributing/reviewing.md) says what a review checks.
 
 ATLAS is licensed under the [Apache License 2.0](LICENSE). The license file
 opens with a notice that the codebase is not intended for use to train,
-fine-tune, distill, evaluate or otherwise develop ML models. Files inside the
-archived `v1/` directory remain subject to their
-[original license](v1/LICENSE) and are not relicensed by the root license.
+fine-tune, distill, evaluate or otherwise develop ML models. The files of the
+earlier ATLAS v1 library are kept at
+[revision 618041f2](https://github.com/facebookresearch/atlas-lean/tree/618041f21d0137d0fcc8b16141a8d57d2d5ccfb1/v1).
+They remain subject to their [original license](LICENSE-v1) and are not
+relicensed by the root license. The `v1/` paths that docstrings cite refer to
+that revision.
