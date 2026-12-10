@@ -20,7 +20,7 @@ that is, every element of $G$ is a product $h n$ with $h \in H$ and $n$ in the [
 
 ## Remarks
 
-Mathlib proves a more general form, for an arbitrary group $G$ whose normal subgroup $H$ has only finitely many Sylow $p$-subgroups, stated as $N_G(P) \vee H = G$ in the lattice of subgroups: [`Sylow.normalizer_sup_eq_top`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Sylow.lean#L534 "Sylow.normalizer_sup_eq_top") (mathlib4 at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842).
+For an arbitrary group $G$ with a normal subgroup $H$ having only finitely many Sylow $p$-subgroups, Mathlib proves the lattice equality $N_G(P) \vee H = G$ for each Sylow $p$-subgroup $P$ of $H$: [`Sylow.normalizer_sup_eq_top`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Sylow.lean#L534 "Sylow.normalizer_sup_eq_top") (mathlib4 at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842).
 
 ## Sources
 
