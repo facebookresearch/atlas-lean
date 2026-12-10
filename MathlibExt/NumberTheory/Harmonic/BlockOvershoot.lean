@@ -485,16 +485,17 @@ private theorem overshoot_le {n m : ℕ} (h : 1 ≤ harmonicBlock n m) :
     (fun _ _ _ => by positivity)
 
 /--
-Resolved true: Lim and Steinerberger (Theorem 1) proved that for every `c > 0` there are infinitely
-many `(m, n)` with `1 ≤ ∑_{ℓ = n}^{m} 1/ℓ ≤ 1 + c/n²`, hence `ε(n) ≤ c/n²` for those `n`.
-erdosproblems.com/314 lists the problem as proved.
+**Harmonic blocks can exceed one by o(1/n²).** For every real $\delta > 0$ there are infinitely
+many $n$ with $n^2 \varepsilon(n) < \delta$, where $\varepsilon(n) = \sum_{k=n}^{m(n)} 1/k - 1$ and
+$m(n)$ is the least $m$ with $\sum_{k=n}^{m} 1/k \ge 1$.
 
-Source: T. F. Bloom, Erdős Problems, Problem
-#314, https://www.erdosproblems.com/314 (status PROVED (LEAN)); P. Erdős and R. L. Graham, Old and
-new problems and results in combinatorial number theory (1980), p. 41; resolution: J. Lim and S.
-Steinerberger, On differences of two harmonic numbers, arXiv:2405.11354 (2024), Theorem 1: for any c
-> 0 there are infinitely many (m, n) with 1 ≤ ∑_{ℓ=n}^{m} 1/ℓ ≤ 1 + c/n²,
-https://arxiv.org/abs/2405.11354.
+Recorded as proved in T. F. Bloom, Erdős Problems, Problem #314 (page last edited 23 January
+2026), which credits J. Lim and S. Steinerberger.
+
+Source: T. F. Bloom, Erdős Problems, Problem #314, https://www.erdosproblems.com/314;
+P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
+(1980), p. 41; J. Lim and S. Steinerberger, On differences of two harmonic numbers,
+arXiv:2405.11354v3 (2024), Theorem 1, https://arxiv.org/abs/2405.11354v3.
 -/
 public theorem liminfSquaredOvershootZero_holds : liminfSquaredOvershootZero := by
   intro δ hδ
