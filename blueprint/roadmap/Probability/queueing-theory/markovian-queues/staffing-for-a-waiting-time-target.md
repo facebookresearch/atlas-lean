@@ -6,7 +6,8 @@ Proof. $C(c, a)$ is strictly decreasing in $c$, and so are $e^{-(c\mu - \lambda)
 
 ## Depends on
 
-- [The Erlang-C delay probability and the mean wait in the M/M/s queue](erlang-c-delay-probability-and-mean-wait.md): the Erlang-C delay probability and the mean wait.
+- [Erlang-C probability that an arriving customer waits](erlang-c-arrival-delay-probability.md): the delay-probability criterion.
+- [Mean wait before service in the M/M/s queue](mean-wait-before-service-in-the-mms-queue.md): the mean-wait criterion.
 
 ## Proof depends on
 
