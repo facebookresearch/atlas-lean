@@ -41,23 +41,43 @@ threshold slope. Independence and second Borel--Cantelli give
 $\limsup X_n/n=\infty$ almost surely.
 
 Let $I_n=Z_n-1$ be the off-spine immigration process under $Q_*$, starting
-with $I_0=0$. Condition on the entire immigration sequence $Y=(Y_k)$.
-It is independent of the ordinary offspring arrays. In the finite-log
-case, apply the preceding tail argument to $\log^+Y_k$: for a sufficiently
-small $\epsilon>0$ with $e^\epsilon<m$, eventually $Y_k\le e^{\epsilon k}$,
-so $S=\sum_{k\ge1}Y_k/m^k<\infty$ almost surely. Conditional on such a
-sequence, the process
+with $I_0=0$. The immigration sequence $Y=(Y_k)$ is independent of the
+ordinary offspring arrays. In the finite-log case, apply the preceding
+tail argument to $\log^+Y_k$: for a sufficiently small $\epsilon>0$ with
+$e^\epsilon<m$, eventually $Y_k\le e^{\epsilon k}$, so
+$S(Y)=\sum_{k\ge1}Y_k/m^k<\infty$ almost surely.
 
-$$R_n=I_n/m^n+\sum_{k>n}Y_k/m^k$$
+Fix a deterministic stream $y=(y_k)$ with $S(y)<\infty$ and write
+$\mathbb E_y$ for expectation over the independent ordinary offspring
+arrays. Let $\mathcal G_n$ be the sigma-field of the reproduction rows
+used before generation $n$ reproduces. The count $I_n$ is
+$\mathcal G_n$-measurable, and the next row $(L_{n,i})_{i\ge1}$ is
+independent of $\mathcal G_n$. Conditional on $\mathcal G_n$, its first
+$I_n$ entries have expected sum $mI_n$. Adding the fixed immigration
+$y_{n+1}$ gives the following identity, initially for nonnegative variables:
 
-is a nonnegative martingale for the off-spine reproduction filtration,
-with expectation $S$. This follows by conditioning the recurrence
-$I_{n+1}=\sum_{i=1}^{I_n}L_{n,i}+Y_{n+1}$.
-Martingale convergence gives a finite limit for $R_n$. Its deterministic
-tail term tends to zero, hence $I_n/m^n$ and
-$W_n=I_n/m^n+m^{-n}$ converge finitely. This supplies the conditional
-convergence argument; bounded expectations alone would not control a
-sequence's limsup without its martingale structure.
+$$
+\mathbb E_y[I_{n+1}\mid\mathcal G_n]=mI_n+y_{n+1}.
+$$
+
+Starting from $I_0=0$, taking expectations after normalization gives
+$\mathbb E_y[I_n/m^n]=\sum_{k=1}^n y_k/m^k<\infty$ by induction. In
+particular, the normalized counts are integrable under the fixed stream. Set
+
+$$
+R_n=I_n/m^n+\sum_{k>n}y_k/m^k.
+$$
+
+The conditional increment $y_{n+1}/m^{n+1}$ of the normalized count
+cancels the drop of the same size in the deterministic tail. Thus $R_n$
+is a nonnegative martingale of mean $S(y)$. It converges to a finite
+limit, and the tail tends to zero, so $I_n/m^n$ converges finitely under
+the fixed stream. The counts are measurable functions of the stream and
+the arrays by the countable recurrence, and finite convergence is a
+measurable event. Fubini combines the fixed-stream conclusions over the
+full-measure set $S(Y)<\infty$, without requiring a finite unconditional
+immigration mean. Since $W_n=(I_n+1)/m^n=Z_n/m^n$ depends only on the tree,
+its finite convergence passes from $Q_*$ to the tree projection $Q$.
 
 In the infinite-log case, for every integer $a>\log m$ there are infinitely
 many $n$ with $Y_n>e^{an}$, almost surely. Since $I_n\ge Y_n$, the limsup
