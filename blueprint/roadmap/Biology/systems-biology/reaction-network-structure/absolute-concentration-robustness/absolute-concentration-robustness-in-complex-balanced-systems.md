@@ -24,7 +24,10 @@ Each (B) statement implies each (A) statement. If the positive steady states of 
 
 ## Depends on
 
-- [Static and dynamic absolute concentration robustness](static-and-dynamic-absolute-concentration-robustness.md)
+- [Uniqueness of the ACR value](uniqueness-of-the-acr-value.md)
+- [Unique positive steady state and static ACR](unique-positive-steady-state-and-static-acr.md)
+- [Global attraction and full basin dynamic ACR](global-attraction-and-full-basin-dynamic-acr.md)
+- [When dynamic ACR implies static ACR](when-dynamic-acr-implies-static-acr.md)
 - [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 - [Complex-balanced concentrations](../complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)

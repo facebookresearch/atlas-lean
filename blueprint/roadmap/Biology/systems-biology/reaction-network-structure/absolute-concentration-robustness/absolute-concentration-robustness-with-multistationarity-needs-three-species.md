@@ -20,7 +20,7 @@ If moreover $G$ is full-dimensional, then
 - [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 - [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
-- [Static absolute concentration robustness](static-and-dynamic-absolute-concentration-robustness.md), including the existence of a positive steady state
+- [Static absolute concentration robustness](uniqueness-of-the-acr-value.md), including the existence of a positive steady state
 
 ## Proof depends on
 
