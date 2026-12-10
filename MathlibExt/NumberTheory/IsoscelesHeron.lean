@@ -65,7 +65,8 @@ public theorem isosceles_heron_iff {a b K : ℕ} (hb : 0 < b) (hK : 0 < K) :
       ht, hsq, harea⟩
   · rintro ⟨t, h, _, _, rfl, htri, rfl⟩; rw [← htri]; ring
 
-/-- **No equilateral Heron triangle.** Equal positive integer sides cannot have integer area.
+/-- **No equilateral Heron triangle.** Let $a$ and $K$ be natural numbers with $a>0$. Heron's area
+equation for sides $a,a,a$ and area $K$, in the form $16K^2=3a^4$, does not hold.
 
 Source: J. Fricke, *On Heron Simplices and Integer Embedding*, §1.1, Proposition 1.1, p. 1,
 [arXiv:math/0112239v1](https://arxiv.org/abs/math/0112239v1); the nonexistence of equilateral
