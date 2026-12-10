@@ -68,7 +68,7 @@ $\alpha(x)vx^{-1}$ is a vector for every $v\in V$, where $\alpha$ is the grade i
 These units form a subgroup; the quadratic form need not be nondegenerate.
 
 Source: D. Lundholm and L. Svensson, *Clifford algebra, geometric algebra, and applications*,
-§6.1, Definition 6.1, p. 58 (https://arxiv.org/pdf/0907.5356), for nondegenerate real spaces.
+§6.1, Definition 6.1, p. 58 (https://arxiv.org/pdf/0907.5356v1), for nondegenerate real spaces.
 The extension to arbitrary forms over fields of characteristic different from two is
 derived here. -/
 @[expose] noncomputable def twistedLipschitzGroup : Subgroup (CliffordAlgebra Q)ˣ where
@@ -99,7 +99,7 @@ Clifford values lie in the even subalgebra form its even subgroup.
 
 Source: D. Lundholm and L. Svensson, *Clifford algebra, geometric algebra, and applications*,
 §6.1, Definitions 6.1–6.2 and the discussion after Definition 6.2, pp. 58–59
-(https://arxiv.org/pdf/0907.5356), for the real nondegenerate stabilizer and the subgroup of
+(https://arxiv.org/pdf/0907.5356v1), for the real nondegenerate stabilizer and the subgroup of
 even units. Their intersection for arbitrary forms in characteristic different from two is
 derived here. -/
 @[expose] noncomputable def evenTwistedLipschitzGroup : Subgroup (twistedLipschitzGroup Q) where
@@ -119,7 +119,7 @@ on the left and $x^{-1}$ on the right.
 
 Source: D. Lundholm and L. Svensson, *Clifford algebra, geometric algebra, and applications*,
 §6.1, Definition 6.2 and Exercise 6.2, pp. 59–60, and §6.3, Lemma 6.7, p. 63
-(https://arxiv.org/pdf/0907.5356), for the action on nondegenerate real spaces. The extension to
+(https://arxiv.org/pdf/0907.5356v1), for the action on nondegenerate real spaces. The extension to
 arbitrary forms over fields of characteristic different from two is derived here. -/
 noncomputable def twistedLipschitzRepresentation : twistedLipschitzGroup Q →* (V ≃ₗ[K] V) where
   toFun x := onVectors Q x.val x.property
@@ -141,7 +141,7 @@ noncomputable def twistedLipschitzRepresentation : twistedLipschitzGroup Q →* 
 algebra gives $\alpha(x)\,v\,x^{-1}$.
 
 Source: D. Lundholm and L. Svensson, *Clifford algebra, geometric algebra, and applications*,
-§6.1, Definition 6.2, p. 59 (https://arxiv.org/pdf/0907.5356), for nondegenerate real spaces.
+§6.1, Definition 6.2, p. 59 (https://arxiv.org/pdf/0907.5356v1), for nondegenerate real spaces.
 The extension to arbitrary forms over fields of characteristic different from two is
 derived here. -/
 theorem ι_twistedLipschitzRepresentation (x : twistedLipschitzGroup Q) (v : V) :
