@@ -4,7 +4,7 @@ Let $k$ be a field and $R$ a commutative ring with identity together with a ring
 
 ## Remarks
 
-- Altman–Kleiman state the same setting as Exercise (16.28), p. 100, and conclude that $R$ is also Noetherian; that every Artinian ring is Noetherian is part of the [Akizuki–Hopkins theorem](akizuki-hopkins-theorem.md).
+- The source's claims beyond the statement above. Altman–Kleiman, Exercise (16.28), p. 100: “Prove that $R$ is Noetherian and Artinian.” See also [Akizuki–Hopkins theorem](akizuki-hopkins-theorem.md).
 - Mathlib also allows noncommutative rings: let $A$ be a left Artinian ring and $B$ a ring that is finitely generated as a left $A$-module. If $(a\cdot b)c=a\cdot(bc)$ for all $a\in A$ and $b,c\in B$, then $B$ is left Artinian. See [the scalar-tower theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Artinian/Module.lean#L392 "IsArtinianRing.of_finite").
 
 ## Sources

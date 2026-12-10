@@ -10,7 +10,7 @@ whose successive quotients $M_{i-1}/M_i$, $1 \le i \le m$, are simple modules. T
 
 ## Remarks
 
-- The source defines the length $\ell(M)$ as the least length of a composition series of $M$, with $\ell(M) = \infty$ when there is none (19.1), p. 112; by its Jordan–Hölder theorem (19.3), p. 112, all composition series of $M$ have the same length. The page [Length of a module](../../local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/module-length.md) defines length as a supremum of lengths of chains of submodules and records that it is finite exactly when $M$ has a composition series.
+- The source's claims beyond the statement above. Altman–Kleiman, Theorem (19.3), p. 112: “every composition series is of the same length $\ell(M)$.” For the convention on length see [Length of a module](../../local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/module-length.md) and Altman–Kleiman (19.1), p. 112.
 - Mathlib proves the equivalence for modules over rings that need not be commutative: [finite length iff Noetherian and Artinian](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/FiniteLength.lean#L76 "isFiniteLength_iff_isNoetherian_isArtinian").
 
 ## Sources
