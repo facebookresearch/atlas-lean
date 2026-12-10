@@ -20,6 +20,7 @@ import MathlibExt.Analysis.Fourier.FiniteAbelianDFT
 Every unit is a signed group element (`conjecture_refuted`). Character evaluations lie in
 the Eisenstein integers, so a unit has squared norm one at every character. Plancherel then
 shows that the integer coefficients of the unit have sum of squares one.
+UnsolvedMath record `OWR-11129-005`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section
