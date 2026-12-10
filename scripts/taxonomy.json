@@ -2724,6 +2724,7 @@
   "WantedExt/TheoryOfComputation/ShoupCompositionWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Inaccessible Entropy and Universal One-Way Hashing"},
   "WantedExt/TheoryOfComputation/SimpleSetExistence": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
   "WantedExt/TheoryOfComputation/SmallSetExpansionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "SDP Optimality and Approximation Resistance"},
+  "WantedExt/TheoryOfComputation/SolomonoffPriorWanted": {"to": "TheoryOfComputation/kolmogorov-complexity", "title": "Computability of Solomonoff induction"},
   "WantedExt/TheoryOfComputation/StrassenAsymptoticSpectrumWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Laser Method and Tensor Barriers"},
   "WantedExt/TheoryOfComputation/SubwordHistoryWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Words, morphisms and patterns"},
   "WantedExt/TheoryOfComputation/SupInterpretationWanted": {"to": "TheoryOfComputation/computability", "title": "Recursive upper bounds of partial recursive functions", "folder": "recursive-upper-bounds-of-partial-functions"},
