@@ -6,7 +6,7 @@ over $k$.
 
 ## Remarks
 
-The credited Mathlib declaration assumes $\alpha$ integral over $k$, which for an element of a field extension is the same as algebraic.
+The credited Mathlib declaration assumes $\alpha$ integral over $k$, which for an element of a field extension is the same as algebraic ([`isAlgebraic_iff_isIntegral`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Algebraic/Integral.lean#L68 "isAlgebraic_iff_isIntegral")).
 
 ## Sources
 

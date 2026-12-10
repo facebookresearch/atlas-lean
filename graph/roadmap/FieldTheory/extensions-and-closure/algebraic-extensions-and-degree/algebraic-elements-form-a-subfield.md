@@ -6,7 +6,7 @@ element by a nonzero one.
 
 ## Depends on
 
-- [Algebraic element and algebraic extension](algebraic-element-and-algebraic-extension.md)
+- [Algebraic element](algebraic-element-and-algebraic-extension.md)
 - [Subfield](../../../Algebra/rings-and-fields/subfield.md)
 
 ## Proof depends on

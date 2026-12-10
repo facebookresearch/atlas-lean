@@ -4,7 +4,7 @@ Let $E$ be a field extension of a field $k$ and let $\alpha \in E$ be algebraic 
 
 ## Remarks
 
-The credited Mathlib declaration is defined for an element $x$ of any algebra over a commutative ring $A$: a monic polynomial of smallest degree with $x$ as a root when $x$ is integral over $A$, and $0$ otherwise. Over a field the minimal polynomial generates the ideal of polynomials vanishing at $\alpha$, the kernel of $k[x] \to E$, $x \mapsto \alpha$ ([`minpoly.ker_aeval_eq_span_minpoly`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Minpoly/Field.lean#L127 "minpoly.ker_aeval_eq_span_minpoly")); this is how the Stacks Project introduces it (Tag 09GL).
+The credited Mathlib declaration is defined for an element $x$ of any algebra over a commutative ring $A$: a monic polynomial of smallest degree with $x$ as a root when $x$ is integral over $A$, and $0$ otherwise. Over a field the minimal polynomial generates the ideal of polynomials vanishing at $\alpha$, the kernel of $k[x] \to E$, $x \mapsto \alpha$ ([`minpoly.ker_aeval_eq_span_minpoly`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Minpoly/Field.lean#L127 "minpoly.ker_aeval_eq_span_minpoly")).
 
 ## Sources
 

@@ -1,9 +1,6 @@
 # Degree of a field extension
 
-Let $F$ be a field. An *extension* of $F$ is a field $E$ that contains $F$ as a subfield; equivalently, it is an
-$F$-algebra whose underlying ring is a field. Multiplication in $E$ makes $E$ a vector space over $F$. The *degree* of
-the extension, written $[E : F]$, is the dimension of $E$ as an $F$-vector space. The extension is *finite* if
-$[E : F]$ is finite, and *quadratic* or *cubic* if $[E : F]$ is $2$ or $3$.
+Let $F$ be a field and $E$ a field containing $F$ as a subfield, an *extension* of $F$. Multiplication in $E$ makes $E$ a vector space over $F$, and the *degree* $[E : F]$ of the extension is the dimension of this vector space.
 
 ## Remarks
 

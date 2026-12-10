@@ -1,15 +1,10 @@
-# Characteristic and prime subfield of a field
+# Characteristic of a field
 
-Let $F$ be a field and let $\iota \colon \mathbb{Z} \to F$ be the ring homomorphism $n \mapsto n \cdot 1_F$; its kernel is
-$(0)$ or $(p)$ for a prime number $p$. The *characteristic* of $F$ is $0$ when the kernel is $(0)$, that is, when
-$\iota$ is injective and $\mathbb{Z}$ may be regarded as a subring of $F$; it is the prime $p$ when the kernel is $(p)$,
-that is, when $p \cdot 1_F = 1_F + \dots + 1_F$ ($p$ terms) is $0$ in $F$. Equivalently, the characteristic is the unique natural number $p$ such that, for every natural number $n$, $n \cdot 1_F = 0$ exactly when $p$ divides $n$. The *prime subfield* of $F$ is the smallest
-subfield of $F$: a copy of $\mathbb{Q}$ when the characteristic is $0$, and a copy of $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$
-when the characteristic is $p$.
+Let $F$ be a field and, for a natural number $n$, write $n \cdot 1_F = 1_F + \dots + 1_F$ ($n$ terms). The *characteristic* of $F$ is the unique natural number $p$ such that, for every natural number $n$, $n \cdot 1_F = 0$ if and only if $p$ divides $n$.
 
 ## Remarks
 
-The credited Mathlib declaration is that natural number, defined for every semiring. Mathlib has no separate name for the prime subfield, which is the smallest subfield of $F$.
+The credited Mathlib declaration is this natural number, defined in the same way for every semiring. The smallest subfield is the subject of [Every field has a smallest subfield, a copy of the rationals or of a prime field](smallest-subfield-of-a-field.md).
 
 ## Sources
 
