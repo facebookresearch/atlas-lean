@@ -2,10 +2,6 @@
 
 Let $A$ be a unique factorization domain. If $f, g \in A[X]$ are primitive polynomials, then their product $fg$ is primitive.
 
-## Depends on
-
-- [Primitive polynomial over a unique factorization domain](primitive-polynomial.md)
-
 ## Remarks
 
 - Mathlib proves this more generally for polynomials over a commutative ring with a normalized gcd structure, with primitivity in the sense of its own definition ([Polynomial.IsPrimitive.mul](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Content.lean#L370 "Polynomial.IsPrimitive.mul")).
