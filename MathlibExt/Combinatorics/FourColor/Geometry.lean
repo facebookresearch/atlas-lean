@@ -50,13 +50,26 @@ four colour theorem: face bands and kernels of dart sequences, face-simple paths
 namespace MetaMathlibExt.FourColor
 
 /-- `CyclePath e p` (Gonthier's `cycle`): the list `p` is `e`-cyclic, i.e. `p = []`, or
-`p = x :: q` and `x :: q ++ [x]` is an `e`-chain. -/
+`p = x :: q` and `x :: q ++ [x]` is an `e`-chain. This is Mathlib's `Cycle.Chain e p` on lists
+(`cyclePath_iff_cycle_chain`), kept in list form for the ported proofs. -/
 def CyclePath {α : Type*} (e : α → α → Prop) : List α → Prop
   | [] => True
   | x :: q => List.IsChain e (x :: q ++ [x])
 
 /-- `UCycle e p` (Gonthier's `ucycle`): `p` is `e`-cyclic and duplicate-free. -/
 def UCycle {α : Type*} (e : α → α → Prop) (p : List α) : Prop := CyclePath e p ∧ p.Nodup
+
+/-- `CyclePath R l` is Mathlib's `Cycle.Chain R l`, unfolded on lists. -/
+lemma cyclePath_iff_cycle_chain {α : Type*} (R : α → α → Prop) (l : List α) :
+    CyclePath R l ↔ Cycle.Chain R (l : Cycle α) := by
+  cases l with
+  | nil => simp [CyclePath]
+  | cons a l => exact (Cycle.chain_coe_cons R a l).symm
+
+/-- `UCycle R l` is Mathlib's `Cycle.Chain R l` together with `Cycle.Nodup l`. -/
+lemma uCycle_iff {α : Type*} (R : α → α → Prop) (l : List α) :
+    UCycle R l ↔ Cycle.Chain R (l : Cycle α) ∧ (l : Cycle α).Nodup := by
+  rw [UCycle, cyclePath_iff_cycle_chain, Cycle.nodup_coe_iff]
 
 namespace Hypermap
 
@@ -145,11 +158,13 @@ lemma quasicubic_of_cubic (h : G.Cubic) (r : List G.Dart) : G.Quasicubic r :=
 
 /-! ### Mirror symmetry of the special geometries -/
 
+/-- `mirror G` is precubic iff `G` is precubic. -/
 theorem precubic_mirror : Precubic G.mirror ↔ Precubic G := by
   have h : ∀ x, Function.minimalPeriod G.mirror.node x = Function.minimalPeriod G.node x :=
     fun x => minimalPeriod_inv G.nodePerm x
   simp only [Precubic, h]
 
+/-- `mirror G` has the arities of `G`: `arity (mirror G) x = arity G x`. -/
 lemma arity_mirror (x : G.Dart) : G.mirror.arity x = G.arity x :=
   minimalPeriod_inv G.facePerm x
 
@@ -163,6 +178,7 @@ private lemma cubic_inv {σ : Equiv.Perm G.Dart} (h : ∀ x, σ (σ (σ x)) = x 
   · conv_lhs => rw [← e]
     simp
 
+/-- `mirror G` is cubic iff `G` is cubic. -/
 theorem cubic_mirror : Cubic G.mirror ↔ Cubic G := by
   have hC : ∀ H : Hypermap, H.Cubic ↔
       ∀ x, H.nodePerm (H.nodePerm (H.nodePerm x)) = x ∧ H.nodePerm x ≠ x := fun H => Iff.rfl

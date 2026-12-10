@@ -60,12 +60,17 @@ namespace MetaMathlibExt.FourColor
 /-- Gonthier's hypermap: a finite set of darts with three functions `edge`, `node`, `face`
 satisfying `node (face (edge x)) = x` for every dart `x`. -/
 structure Hypermap where
+  /-- The darts of the hypermap. -/
   Dart : Type
   [instFintype : Fintype Dart]
   [instDecEq : DecidableEq Dart]
+  /-- The edge function. -/
   edge : Dart → Dart
+  /-- The node function. -/
   node : Dart → Dart
+  /-- The face function. -/
   face : Dart → Dart
+  /-- The three functions compose to the identity: `node (face (edge x)) = x`. -/
   node_face_edge : ∀ x, node (face (edge x)) = x
 
 attribute [instance] Hypermap.instFintype Hypermap.instDecEq
@@ -209,7 +214,7 @@ lemma nat_card_quotient_le_merge_add_one [Finite α] (t : Setoid α) (a b : α) 
         · exact Or.inr (Or.inl (Quotient.sound hx))
 
 /-- Merging the classes of two equivalent points changes nothing. -/
-lemma nat_card_quotient_merge_of_rel [Finite α] (t : Setoid α) {a b : α} (hab : t a b) :
+lemma nat_card_quotient_merge_of_rel (t : Setoid α) {a b : α} (hab : t a b) :
     Nat.card (Quotient (mergeSetoid t a b)) = Nat.card (Quotient t) := by
   have heq : mergeSetoid t a b = t := by
     ext x y
@@ -287,9 +292,9 @@ lemma numOrbits_eq_of_equiv {β : Type*} (e : α ≃ β) (σ : Perm α) (τ : Pe
 
 variable [DecidableEq α]
 
-/-- If `σ` takes `x` to `σ⁻¹ a` in `n` steps, with `n` minimal, and `a`, `b` lie in different
-cycles of `σ`, then `swap a b * σ` agrees with `σ` along that walk. -/
-private lemma swap_mul_pow_apply_of_lt [Finite α] {σ : Perm α} {a b : α}
+/-- If no power `σ ^ k a` with `k < n` is `σ⁻¹ a`, and `a`, `b` lie in different cycles of `σ`,
+then `(swap a b * σ) ^ k a = σ ^ k a` for every `k ≤ n`. -/
+private lemma swap_mul_pow_apply_of_lt {σ : Perm α} {a b : α}
     (hab : ¬ σ.SameCycle a b) (n : ℕ) (hn : ∀ k < n, (σ ^ k) a ≠ σ⁻¹ a) :
     ∀ k ≤ n, ((swap a b * σ) ^ k) a = (σ ^ k) a := by
   intro k
@@ -397,6 +402,26 @@ lemma sameCycle_swap_mul_iff [Finite α] {σ : Perm α} {a b : α} (hab : ¬ σ.
         · exact hsub _ _ h
         · exact (hsub _ _ h).trans hτab.symm
       exact hx'.trans hy'.symm
+
+omit [DecidableEq α] in
+/-- A set closed under a permutation of a finite type is closed under its inverse. -/
+lemma apply_mem_iff_of_closed [Finite α] (σ : Perm α) {P : α → Prop}
+    (h : ∀ x, P x → P (σ x)) (x : α) : P (σ x) ↔ P x := by
+  refine ⟨fun hx => ?_, h x⟩
+  have hiter : ∀ (j : ℕ) (w : α), P w → P ((σ ^ j) w) := by
+    intro j
+    induction j with
+    | zero => exact fun w hw => hw
+    | succ j ih =>
+      intro w hw
+      rw [pow_succ', Perm.mul_apply]
+      exact h _ (ih w hw)
+  have hk : 0 < orderOf σ := orderOf_pos σ
+  have hy : (σ ^ (orderOf σ - 1)) (σ x) = x := by
+    rw [← Perm.mul_apply, ← pow_succ, Nat.sub_add_cancel hk, pow_orderOf_eq_one]
+    rfl
+  rw [← hy]
+  exact hiter _ _ hx
 
 omit [DecidableEq α] in
 /-- A permutation without fixed points has at most half as many orbits as points. -/
@@ -536,15 +561,16 @@ theorem numOrbits_swap_mul_of_sameCycle [Finite α] {σ : Perm α} {a b : α}
   rw [swap_mul_self_mul] at h
   exact h.symm
 
-/-- The transposition lemma with the transposition applied first:
-`σ * swap a b = swap (σ a) (σ b) * σ`. -/
+/-- Multiplying on the right by a transposition of two distinct darts of one cycle splits that
+cycle: `numOrbits (σ * swap a b) = numOrbits σ + 1`. -/
 theorem numOrbits_mul_swap_of_sameCycle [Finite α] {σ : Perm α} {a b : α}
     (hab : σ.SameCycle a b) (hne : a ≠ b) : numOrbits (σ * swap a b) = numOrbits σ + 1 := by
   rw [mul_swap_eq_swap_mul]
   exact numOrbits_swap_mul_of_sameCycle (hab.apply_left.apply_right)
     (fun h => hne (σ.injective h))
 
-/-- See `numOrbits_mul_swap_of_sameCycle`. -/
+/-- If `a` and `b` lie in different cycles of `σ`, then
+`numOrbits (σ * swap a b) + 1 = numOrbits σ`. -/
 theorem numOrbits_mul_swap_of_not_sameCycle [Finite α] {σ : Perm α} {a b : α}
     (hab : ¬ σ.SameCycle a b) : numOrbits (σ * swap a b) + 1 = numOrbits σ := by
   rw [mul_swap_eq_swap_mul]
@@ -828,7 +854,8 @@ def FourColorable : Prop :=
 /-! ### The dual hypermap -/
 
 /-- The dual hypermap (Gonthier's `dual`): same darts, `edge' = edge⁻¹`, `node' = face⁻¹`
-and `face' = node⁻¹`. It is reducible, so that `G.dual.Dart` is `G.Dart` for rewriting. -/
+and `face' = node⁻¹`. -/
+-- Reducible, so that `G.dual.Dart` is `G.Dart` for rewriting.
 noncomputable abbrev dual : Hypermap where
   Dart := G.Dart
   edge := G.edgePerm.symm
@@ -899,9 +926,11 @@ lemma eulerRhs_dual : G.dual.eulerRhs = G.eulerRhs := by
     numOrbits_inv, numOrbits_inv]
   omega
 
+/-- The dual hypermap has the same genus: `genus (dual G) = genus G`. -/
 lemma genus_dual : G.dual.genus = G.genus := by
   rw [genus, genus, eulerLhs_dual, eulerRhs_dual]
 
+/-- `dual G` is planar iff `G` is planar. -/
 theorem planar_dual : Planar G.dual ↔ Planar G := by
   rw [Planar, Planar, genus_dual]
 
@@ -915,6 +944,7 @@ lemma dual_cnode (x y : G.Dart) : G.dual.cnode x y ↔ G.cface x y := by
     rw [dual_nodePerm]
   exact h.trans Equiv.Perm.sameCycle_inv
 
+/-- `dual G` is bridgeless iff `G` is loopless. -/
 theorem bridgeless_dual : Bridgeless G.dual ↔ Loopless G := by
   constructor
   · intro h x hx
@@ -959,9 +989,11 @@ lemma eulerRhs_eq : G.eulerRhs = H.eulerRhs := by
     numOrbits_eq_of_equiv e.toEquiv G.nodePerm H.nodePerm e.node_comm,
     numOrbits_eq_of_equiv e.toEquiv G.facePerm H.facePerm e.face_comm]
 
+/-- Isomorphic hypermaps have the same genus. -/
 lemma genus_eq : G.genus = H.genus := by
   rw [genus, genus, e.eulerLhs_eq, e.eulerRhs_eq]
 
+/-- Isomorphic hypermaps are planar together. -/
 lemma planar_iff : G.Planar ↔ H.Planar := by
   rw [Planar, Planar, e.genus_eq]
 
@@ -1033,20 +1065,24 @@ lemma permF_edgePerm : G.permF.edgePerm = G.facePerm := by ext; rfl
 lemma permF_nodePerm : G.permF.nodePerm = G.edgePerm := by ext; rfl
 lemma permF_facePerm : G.permF.facePerm = G.nodePerm := by ext; rfl
 
+/-- `genus (permN G) = genus G`. -/
 lemma genus_permN : G.permN.genus = G.genus := by
   simp only [genus, eulerLhs, eulerRhs, numComponents_permN, permN_edgePerm, permN_nodePerm,
     permN_facePerm]
   congr 1
   omega
 
+/-- `genus (permF G) = genus G`. -/
 lemma genus_permF : G.permF.genus = G.genus := by
   simp only [genus, eulerLhs, eulerRhs, numComponents_permF, permF_edgePerm, permF_nodePerm,
     permF_facePerm]
   congr 1
   omega
 
+/-- `permN G` is planar iff `G` is planar. -/
 theorem planar_permN : Planar G.permN ↔ Planar G := by rw [Planar, Planar, genus_permN]
 
+/-- `permF G` is planar iff `G` is planar. -/
 theorem planar_permF : Planar G.permF ↔ Planar G := by rw [Planar, Planar, genus_permF]
 
 /-! ### The Euler inequality and the parity of the genus
@@ -1220,7 +1256,8 @@ private lemma swapMove_connected {c d : G.Dart}
       (Relation.EqvGen.symm _ _ (Relation.EqvGen.rel _ _ h2)))
 
 /-- A swap move at two distinct darts of one edge cycle or of one face cycle lowers the Euler
-defect by `0` or `2`. -/
+defect by a nonnegative even integer: `eulerDefect G = eulerDefect (swapMove c d) + 2 * j` with
+`0 ≤ j`. -/
 lemma eulerDefect_swapMove {c d : G.Dart} (hne : c ≠ d)
     (h : G.edgePerm.SameCycle c d ∨ G.facePerm.SameCycle c d) :
     ∃ j : ℤ, 0 ≤ j ∧ G.eulerDefect = (G.swapMove c d).eulerDefect + 2 * j := by
@@ -1349,8 +1386,8 @@ lemma eulerDefect_eq_two_mul_genus : G.eulerDefect = 2 * G.genus := by
   unfold eulerDefect
   omega
 
-/-- A swap move at two distinct darts of one edge cycle or of one face cycle does not increase
-the genus. -/
+/-- A swap move at two darts of one edge cycle or of one face cycle does not increase the genus:
+`genus (swapMove c d) ≤ genus G`. -/
 theorem genus_swapMove_le {c d : G.Dart}
     (h : G.edgePerm.SameCycle c d ∨ G.facePerm.SameCycle c d) :
     (G.swapMove c d).genus ≤ G.genus := by
@@ -1432,6 +1469,7 @@ lemma numComponents_mirror : G.mirror.numComponents = G.numComponents := by
     Setoid.ext fun x y => G.eqvGen_mirror_glink x y
   exact congrArg (fun s => Nat.card (Quotient s)) h
 
+/-- `genus (mirror G) = genus G`. -/
 lemma genus_mirror : G.mirror.genus = G.genus := by
   have hE : numOrbits G.mirror.edgePerm = numOrbits G.edgePerm := by
     rw [mirror_edgePerm, numOrbits_conj, numOrbits_inv]
@@ -1441,6 +1479,7 @@ lemma genus_mirror : G.mirror.genus = G.genus := by
     rw [mirror_facePerm, numOrbits_inv]
   simp only [genus, eulerLhs, eulerRhs, numComponents_mirror, hE, hN, hF]
 
+/-- `mirror G` is planar iff `G` is planar. -/
 theorem planar_mirror : Planar G.mirror ↔ Planar G := by
   rw [Planar, Planar, genus_mirror]
 
@@ -1454,6 +1493,7 @@ lemma mirror_cnode (x y : G.Dart) : G.mirror.cnode x y ↔ G.cnode x y := by
   rw [mirror_nodePerm]
   exact Equiv.Perm.sameCycle_inv
 
+/-- `mirror G` is bridgeless iff `G` is bridgeless. -/
 theorem bridgeless_mirror : Bridgeless G.mirror ↔ Bridgeless G := by
   have key : ∀ x, G.mirror.cface x (G.mirror.edge x) ↔ G.cface (G.node x) (G.edge (G.node x)) := by
     intro x
@@ -1489,6 +1529,7 @@ private lemma involutive_free_inv {σ : Equiv.Perm G.Dart} (h : ∀ x, σ (σ x)
   rw [hs]
   exact h
 
+/-- `mirror G` is plain iff `G` is plain. -/
 theorem plain_mirror : Plain G.mirror ↔ Plain G := by
   have hP : ∀ H : Hypermap, H.Plain ↔ ∀ x, H.edgePerm (H.edgePerm x) = x ∧ H.edgePerm x ≠ x :=
     fun H => Iff.rfl
@@ -1557,6 +1598,7 @@ lemma genus_sum : (G.sum H).genus = G.genus + H.genus := by
   rw [eulerLhs_sum, eulerRhs_sum] at hS
   omega
 
+/-- A disjoint union is planar iff both parts are planar. -/
 theorem planar_sum : Planar (G.sum H) ↔ Planar G ∧ Planar H := by
   simp only [Planar, genus_sum]
   omega
@@ -1640,6 +1682,7 @@ lemma genus_restrict_le : (G.restrict P he hn hf).genus ≤ G.genus := by
   rw [(G.restrictIso P he hn hf).genus_eq, genus_sum]
   omega
 
+/-- The restriction of a planar hypermap to an invariant set of darts is planar. -/
 lemma planar_restrict (h : G.Planar) : (G.restrict P he hn hf).Planar := by
   have := G.genus_restrict_le P he hn hf
   rw [Planar] at h ⊢

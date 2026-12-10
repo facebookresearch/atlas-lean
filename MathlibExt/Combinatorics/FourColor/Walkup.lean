@@ -340,6 +340,7 @@ theorem genus_WalkupE_le : (G.WalkupE z).genus ≤ G.genus := by
   rw [← this]
   exact G.genus_isolate_le z
 
+/-- `WalkupE z` of a planar hypermap is planar. -/
 theorem planar_WalkupE (h : G.Planar) : (G.WalkupE z).Planar := by
   have := G.genus_WalkupE_le z
   rw [Planar] at h ⊢
@@ -351,9 +352,11 @@ noncomputable abbrev WalkupN : Hypermap := (G.permN.WalkupE z).permF
 /-- Gonthier's `WalkupF z`: skip `z` in `edge` and `node`. -/
 noncomputable abbrev WalkupF : Hypermap := (G.permF.WalkupE z).permN
 
+/-- `WalkupN z` of a planar hypermap is planar. -/
 theorem planar_WalkupN (h : G.Planar) : (G.WalkupN z).Planar :=
   (planar_permF _).mpr (planar_WalkupE G.permN z ((planar_permN G).mpr h))
 
+/-- `WalkupF z` of a planar hypermap is planar. -/
 theorem planar_WalkupF (h : G.Planar) : (G.WalkupF z).Planar :=
   (planar_permN _).mpr (planar_WalkupE G.permF z ((planar_permF G).mpr h))
 
