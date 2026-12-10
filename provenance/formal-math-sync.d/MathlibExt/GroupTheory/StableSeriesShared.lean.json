@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/StableSeriesShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3f882138572981f34d3c186ae2f8ca4bf3c4dd7ac1b7d0a4f5109251abb2a7bb", "rationale": "The shared stable-series definition moved from WantedExt/GroupTheory/StableSeriesShared.lean to MathlibExt/GroupTheory/StableSeriesShared.lean, its proved library, with the same name, statement and docstring; the three entries that use it import it from there."}
+  ]
+}

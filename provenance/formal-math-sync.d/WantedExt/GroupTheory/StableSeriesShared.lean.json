@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/StableSeriesShared.lean", "disposition": "retired", "line_fingerprint": ["0358a599c862", "0fab65a789f0", "21f29224bb65", "2d83173f0662", "38ef1f9abecf", "3dff840b8298", "3e5fcbb55f73", "579f84ab0c8d", "6739b678c6d9", "6db1e68a575f", "78bfe05ccf29", "7cf58eb27207", "7ffdd3426b0b", "8303b0ca4b3b", "89ba98817993", "ac05099122ac", "c49565bd4d41", "d8dcf3c69353", "dfeeccd49914", "e88d2e05a9bc", "ec24a407b058", "ee5aa5c46fe1", "f167d72c0f7e", "f28184b95557"], "published_sha256": "3f882138572981f34d3c186ae2f8ca4bf3c4dd7ac1b7d0a4f5109251abb2a7bb", "upstream_sha256": "9e48dfcd354a11166a66a88e1f539de79ccd2dec60bc60a4182eb3f04681cd5a"}
+  ]
+}
