@@ -42,4 +42,51 @@ example (μ : BernoulliIdentificationInstance 2) (a : Fin 2) :
   filter_upwards [μ.ae_proportions_tendsto_optimalAllocation] with ω hω
   exact ⟨_, half_pos hp, (hω a).eventually_const_le (half_lt_self hp)⟩
 
+private noncomputable def interiorPair : BernoulliIdentificationInstance 2 where
+  prob := ![⟨3 / 4, by constructor <;> norm_num⟩, ⟨1 / 4, by constructor <;> norm_num⟩]
+  interior i := by fin_cases i <;> norm_num
+  best := 0
+  uniqueBest i hi := by fin_cases i <;> norm_num at *
+
+-- This completion is not a constant function: regular estimates target arm one, but an
+-- invalid estimate (as tested above) targets arm zero.
+private noncomputable def targetOne (_ : BernoulliIdentificationInstance 2) := PMF.pure (1 : Fin 2)
+private lemma targetContinuous (μ : BernoulliIdentificationInstance 2) (a : Fin 2) :
+    Filter.Tendsto (fun v ↦ (targetOne v a).toReal)
+      (Filter.comap (fun v i ↦ (v.prob i : ℝ)) (nhds (fun i ↦ (μ.prob i : ℝ))))
+      (nhds (targetOne μ a).toReal) := by
+  unfold targetOne; exact tendsto_const_nhds
+
+example : BernoulliIdentificationInstance.completeAllocation targetOne interiorPair.bandit.mean =
+    PMF.pure (1 : Fin 2) := BernoulliIdentificationInstance.completeAllocation_mean _ _
+
+example : Measurable fun x ↦
+    (BernoulliIdentificationInstance.completeAllocation targetOne x 1).toReal :=
+  BernoulliIdentificationInstance.measurable_completeAllocation targetOne targetContinuous 1
+
+example : ContinuousAt (fun x ↦ (BernoulliIdentificationInstance.completeAllocation
+    BernoulliIdentificationInstance.optimalAllocation x (1 : Fin 2)).toReal)
+    (fun i ↦ (interiorPair.prob i : ℝ)) :=
+  interiorPair.continuousAt_completeAllocation_optimalAllocation 1
+
+example : Filter.Tendsto
+    (fun v : BernoulliIdentificationInstance 2 ↦ (v.optimalAllocation 1).toReal)
+    (Filter.comap (fun v i ↦ (v.prob i : ℝ)) (nhds (fun i ↦ (interiorPair.prob i : ℝ))))
+    (nhds (interiorPair.optimalAllocation 1).toReal) :=
+  interiorPair.tendsto_toReal_optimalAllocation 1
+
+example : ∀ᵐ ω ∂trajectoryLaw interiorPair.bandit
+    (BernoulliIdentificationInstance.pluginTrackingPolicy targetOne targetContinuous),
+    Filter.Tendsto (fun t ↦ (pullCount 1 (Trajectory.prefix t ω) : ℝ) / t) Filter.atTop
+      (nhds 1) := by
+  filter_upwards [BernoulliIdentificationInstance.ae_pluginTrackingPolicy_proportions
+    targetOne targetContinuous interiorPair] with ω hw
+  simpa [targetOne] using hw 1
+
+example : ∀ᵐ ω ∂trajectoryLaw interiorPair.bandit
+    (BernoulliIdentificationInstance.optimalTrackingPolicy 2),
+    Filter.Tendsto (fun t ↦ (pullCount 0 (Trajectory.prefix t ω) : ℝ) / t) Filter.atTop
+      (nhds (interiorPair.optimalAllocation 0).toReal) := by
+  filter_upwards [interiorPair.ae_proportions_tendsto_optimalAllocation] with ω hw; exact hw 0
+
 end CSLibExtTest.MachineLearning.Bandit.TrackAndStopPluginTests
