@@ -8,7 +8,8 @@ Consequently the **support** of an event, the fraction of reconciliations in the
 
 ## Depends on
 
-- [Pareto-optimal versus parsimonious DTL reconciliations](pareto-optimal-versus-parsimonious-dtl-reconciliations.md)
+- [Parsimony implies Pareto-optimality, not converse](parsimony-implies-pareto-optimality-not-converse.md)
+- [Computing event count vectors for a cost range](computing-event-count-vectors-for-a-cost-range.md)
 
 ## Expansion
 

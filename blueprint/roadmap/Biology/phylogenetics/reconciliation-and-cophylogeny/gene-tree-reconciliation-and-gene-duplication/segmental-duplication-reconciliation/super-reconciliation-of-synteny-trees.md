@@ -16,7 +16,9 @@ at a duplication the cost is $1$ plus the better of the two assignments in which
 
 ## Depends on
 
-- [Multi-gene reconciliation with segmental duplications](multi-gene-reconciliation-with-segmental-duplications.md)
+- [Optimality of the LCA mapping for MPRST-SD](optimality-of-the-lca-mapping-for-mprst-sd.md)
+- [NP-hardness of MPRST-SD with cheap losses](np-hardness-of-mprst-sd-with-cheap-losses.md)
+- [Fixed-parameter algorithm for MPRST-SD](fixed-parameter-algorithm-for-mprst-sd.md)
 - [Topological order](../../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/is-topological-order.md)
 
 ## Expansion
