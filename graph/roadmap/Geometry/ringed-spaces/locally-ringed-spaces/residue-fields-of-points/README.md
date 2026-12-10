@@ -17,7 +17,7 @@ The germ of a section remembers its behaviour on a neighbourhood. Reducing the g
 
 ## Background
 
-- [Ringed spaces with local stalks](../local-stalks/README.md)
+- [Ringed spaces with local stalks](../ringed-spaces-with-local-stalks/README.md)
 - [Morphisms of locally ringed spaces](../morphisms/README.md)
 
 ## In Mathlib

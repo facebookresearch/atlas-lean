@@ -15,7 +15,7 @@ Points travel from $X$ to $Y$, but a section near the image point pulls back to 
 
 ## Background
 
-- [Ringed spaces with local stalks](../local-stalks/README.md)
+- [Ringed spaces with local stalks](../ringed-spaces-with-local-stalks/README.md)
 
 ## In Mathlib
 
