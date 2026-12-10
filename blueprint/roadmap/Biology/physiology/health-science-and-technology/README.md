@@ -27,5 +27,12 @@ How does a physiological quantity become a number on a device, and what evidence
 **8. Capstone: can two flow meters be used interchangeably?** Use the [paired-device difference plot](paired-device-differences.md) and [limits of agreement](device-agreement-limits.md). In [Bland and Altman, Table 1](https://www-users.york.ac.uk/~mb55/meas/ba.pdf), first reproduce the published comparison using the **first** Wright and first mini-Wright reading for each of the 17 subjects. Then analyze the **second** Wright and second mini-Wright readings as a separate set of 17 pairs. Do not pool both sets as 34 independent subjects. These are peak flows (L/min), not spirometric volumes (L). Define the difference as Wright minus mini-Wright. Before examining the second readings, record a maximum tolerable discrepancy and justify it for a hypothetical engineering use. Distinguish the quantity the meter senses from forced expiratory volume: a peak rate alone does not tell you the volume expired over one second.
 
 Use the worked first-reading comparison to check your method: subject 1 gives (503, −18) L/min. For the **second-reading assessment**, submit a 17-point difference-versus-mean plot, the mean difference, the sample standard deviation and the estimated limits. Explain whether the plot supports constant bias and spread. Compare both endpoints with the tolerance you recorded, explain why a small mean difference is insufficient, and state why this illustrative convenience sample cannot certify a device for a patient population.
+- [Forced expiratory volumes from a volume–time trace](forced-expiratory-volumes.md)
 
 - [A difference-versus-mean plot for two clinical devices](paired-device-differences.md)
+
+- [The reflectance vanishes exactly at an impedance match](intensity-reflectance-eq-zero-iff.md)
+
+- [The reflectance of positive impedances is a fraction below one](intensity-reflectance-mem-ico.md)
+
+- [Matched impedances reflect nothing](intensity-reflectance-self.md)

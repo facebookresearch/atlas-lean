@@ -12,20 +12,7 @@ and there is an orthogonal $d \times d$ matrix $\hat O$ with
 
 $$\|\hat V \hat O - V\|_F \le \frac{2^{3/2} \min\bigl(d^{1/2}\|\hat\Sigma - \Sigma\|_{\mathrm{op}},\ \|\hat\Sigma - \Sigma\|_F\bigr)}{\delta}.$$
 
-Here $\|\cdot\|_{\mathrm{op}}$ is the spectral norm and $\|\cdot\|_F$ the Frobenius norm. Only the eigenvalues of $\Sigma$ enter the gap condition, unlike the classical form of the theorem, whose gap separates eigenvalues of $\Sigma$ from those of $\hat\Sigma$. For a single eigenvector, $r = s = j$, it bounds the sine of the angle between $v_j$ and $\hat v_j$ by $2\|\hat\Sigma - \Sigma\|_{\mathrm{op}} / \min(\lambda_{j-1} - \lambda_j, \lambda_j - \lambda_{j+1})$ (Corollary 3 of the preprint). The constants are sharp (Example in Section 2 of the source).
-
-The proof bounds $\|\hat V \Lambda - \Sigma \hat V\|_F$, with $\Lambda = \operatorname{diag}(\lambda_r, \dots, \lambda_s)$, by $2 d^{1/2}\|\hat\Sigma - \Sigma\|_{\mathrm{op}}$ using Weyl's inequality and by $2\|\hat\Sigma - \Sigma\|_F$ using the Hoffman–Wielandt inequality, and bounds it from below by $\delta \|\sin\Theta(\hat V, V)\|_F$ in an eigenbasis of $\Sigma$. For the second bound, a singular value decomposition $\hat O_1^{\mathsf T} \hat V^{\mathsf T} V \hat O_2 = \operatorname{diag}(\cos\theta_1, \dots, \cos\theta_d)$ with orthogonal $\hat O_1, \hat O_2$ and $\hat O = \hat O_1 \hat O_2^{\mathsf T}$ gives $\|\hat V \hat O - V\|_F^2 = 2\sum_j (1 - \cos\theta_j) \le 2\sum_j \sin^2\theta_j = 2\|\sin\Theta(\hat V, V)\|_F^2$.
-
-## Depends on
-
-- [Singular values of a linear map](../../../LinearAlgebra/matrix-decompositions/singular-values/singular-values.md)
-
-## Proof depends on
-
-- [Weyl's perturbation inequality](../../operator-theory/eigenvalue-inequalities/weyl-s-eigenvalue-inequalities/weyl-eigenvalue-perturbation-le.md)
-- [Hoffman–Wielandt inequality for Hermitian matrices](../../../LinearAlgebra/positive-definite-matrices/hoffman-wielandt-inequality/hoffman-wielandt-hermitian.md)
-- [Spectral theorem for normal matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
-- [Real singular value decomposition](../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+Here $\|\cdot\|_{\mathrm{op}}$ is the spectral norm and $\|\cdot\|_F$ the Frobenius norm. For a single eigenvector, $r = s = j$, it bounds the sine of the angle between $v_j$ and $\hat v_j$ by $2\|\hat\Sigma - \Sigma\|_{\mathrm{op}} / \min(\lambda_{j-1} - \lambda_j, \lambda_j - \lambda_{j+1})$ (Corollary 3 of the preprint). The constants are sharp (Example in Section 2 of the source).
 
 ## Related topics
 

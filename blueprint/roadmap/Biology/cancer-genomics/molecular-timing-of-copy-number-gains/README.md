@@ -203,3 +203,11 @@
 - [Detection Prob allele State pos](detection-prob-allele-state-pos.md)
 - [Normalization of the allele-state conditioned read law](sum-detected-pmf-allele-state.md)
 - [Allele State Log Likelihood nonpos](allele-state-log-likelihood-nonpos.md)
+
+## Copy Number Gain Timing
+
+- [Copy-number gain timing for singular and mixed-length histories](copy-number-gain-timing-bounds.md)
+
+## Hard-assignment fitting of SNVMix1
+
+- [Nonnegative Beta exponents of a hard M-step](powers-indicators-outcomes-nonneg.md)

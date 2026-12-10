@@ -75,15 +75,13 @@ noncomputable def invertedDirichletDensity {L : ℕ} (Θ : Fin (L + 1) → ℝ)
       (1 + ∑ i, x i) ^ (-(∑ i, Θ i)))
   else 0
 
-/-- **Inverted Dirichlet law of adaptive allele-frequency ratios.**
-For finitely many loci with positive mutation parameters `Θ i = 2 * Nₑ * μ i`,
-the Yule establishment approximation, initialized with no immortal lineages,
-has joint ratio limit given by independent gamma ratios and the displayed
-inverted Dirichlet density. The reference count tends to infinity almost surely;
-convergence holds both by event number and at its successive reference-count
-hitting times. The event chain and limit law are independent of positive selection
-strength. This is an unbounded approximation, not a limit of counts in a fixed
-finite population.
+/-- **Inverted Dirichlet limit of Yule lineage-count ratios and their preservation.** For finitely
+many loci with positive mutation parameters `Θ i = 2 * Nₑ * μ i`, the Yule establishment
+approximation, initialized with no immortal lineages, has joint ratio limit given by independent
+gamma ratios and the displayed inverted Dirichlet density. The reference count tends to infinity
+almost surely; convergence holds both by event number and at its successive reference-count hitting
+times. The event chain and limit law are independent of positive selection strength. This is an
+unbounded approximation, not a limit of counts in a fixed finite population.
 
 The biological interpretation is a panmictic haploid population with forward
 mutation only, complete redundancy of derived alleles and fitness `s_b * Z`.

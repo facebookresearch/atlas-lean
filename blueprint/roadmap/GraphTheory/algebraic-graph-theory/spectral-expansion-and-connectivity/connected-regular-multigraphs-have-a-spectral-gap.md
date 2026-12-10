@@ -14,7 +14,7 @@ For (1), every set of at most half the vertices of a connected graph has a leavi
 
 ## Depends on
 
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](../../graph-families-and-operations/expander-graph-operations/spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md)
 
 ## Proof depends on
 

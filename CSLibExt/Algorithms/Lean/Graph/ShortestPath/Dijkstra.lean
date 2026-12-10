@@ -1202,6 +1202,14 @@ private structure RelaxResult {n : Nat} (graph : DirectedAdjacency (Fin n))
     ∃ targetDistance, after.1.get target = some targetDistance ∧
       targetDistance ≤ previousDistance + weight previous target
 
+/-- If a distance `left` is at most the finite distance `bound`, then `left` is finite: it equals
+`some distance` for a natural number `distance ≤ bound`. -/
+private lemma DistanceLE.exists_eq_some_le {left : Option Nat} {bound : Nat}
+    (h : DistanceLE left (some bound)) : ∃ distance, left = some distance ∧ distance ≤ bound := by
+  cases left with
+  | none => exact h.elim
+  | some distance => exact ⟨distance, rfl, h⟩
+
 private lemma relaxLoop_result {n : Nat} (graph : DirectedAdjacency (Fin n))
     (weight : Fin n → Fin n → Nat) (source previous : Fin n)
     (nextRank previousDistance : Nat) (vertices : List (Fin n))
@@ -1257,14 +1265,8 @@ private lemma relaxLoop_result {n : Nat} (graph : DirectedAdjacency (Fin n))
               (by simpa [hsettledNext] using hnextUnsettled) hpreviousDistance
           have hdecrease := htail.decreases vertex
           rw [hmiddleDistance] at hdecrease
-          cases hfinal :
-              (dijkstra.relaxLoop (relaxOneCore weight) previous vertices nextState).ret.1.get
-                vertex with
-          | none => simp [DistanceLE, hfinal] at hdecrease
-          | some finalDistance =>
-              exact ⟨finalDistance, rfl, by
-                simp only [DistanceLE, hfinal] at hdecrease
-                omega⟩
+          obtain ⟨finalDistance, hfinal, hfinalBound⟩ := DistanceLE.exists_eq_some_le hdecrease
+          exact ⟨finalDistance, hfinal, by omega⟩
         · exact htail.bounds vertex hmem hvertexUnsettled
 
 private lemma relaxLoop_eq_of_previous_none {n : Nat} (weight : Fin n → Fin n → Nat)
@@ -1367,18 +1369,10 @@ private lemma relaxAfterSettle_invariant {n : Nat} (graph : DirectedAdjacency (F
           hinvariant.frontier previous target previousDistance hpreviousOld htargetOld hedge
             hpreviousDistanceOld
         have hdecrease := hresult.decreases target
-        change DistanceLE
-          ((dijkstra.relaxLoop (relaxOneCore weight) selected (graph.adjacency selected)
-            settledState).ret.1.get target) (state.1.get target) at hdecrease
+        change DistanceLE _ (state.1.get target) at hdecrease
         rw [hmiddleDistance] at hdecrease
-        cases hfinal :
-            (dijkstra.relaxLoop (relaxOneCore weight) selected (graph.adjacency selected)
-              settledState).ret.1.get target with
-        | none => simp [DistanceLE, hfinal] at hdecrease
-        | some finalDistance =>
-            exact ⟨finalDistance, rfl, by
-              simp only [DistanceLE, hfinal] at hdecrease
-              omega⟩
+        obtain ⟨finalDistance, hfinal, hfinalBound⟩ := DistanceLE.exists_eq_some_le hdecrease
+        exact ⟨finalDistance, hfinal, by omega⟩
 
 private def initialCore {n : Nat} (source : Fin n) : DijkstraState n :=
   (Vector.ofFn fun vertex => if vertex = source then some 0 else none,
@@ -1513,14 +1507,21 @@ private lemma firstRound_rank {n : Nat} (graph : DirectedAdjacency (Fin n))
     (settleCore (initialCore source) source 0) hsettled
   simp [settleCore]
 
-private lemma runRounds_invariant {n : Nat} (graph : DirectedAdjacency (Fin n))
+/-- Running `remaining` rounds from a state satisfying the algorithm invariant at rank `nextRank`,
+where `nextRank + remaining ≤ n`, gives a state satisfying it at rank `nextRank + remaining`; if
+the starting state also satisfies the rank invariant at `nextRank`, the result satisfies it at
+rank `nextRank + remaining`. -/
+private lemma runRounds_invariants {n : Nat} (graph : DirectedAdjacency (Fin n))
     (weight : Fin n → Fin n → Nat) (source : Fin n)
     (remaining nextRank : Nat) (state : DijkstraState n)
     (hbound : nextRank + remaining ≤ n)
     (hinvariant : AlgorithmInvariant graph weight source nextRank state) :
     AlgorithmInvariant graph weight source (nextRank + remaining)
-      (dijkstra.runRounds graph updateVector considerCore (relaxOneCore weight)
-        remaining nextRank state).ret := by
+        (dijkstra.runRounds graph updateVector considerCore (relaxOneCore weight)
+          remaining nextRank state).ret ∧
+      (RankInvariant nextRank state → RankInvariant (nextRank + remaining)
+        (dijkstra.runRounds graph updateVector considerCore (relaxOneCore weight)
+          remaining nextRank state).ret) := by
   induction remaining generalizing nextRank state with
   | zero => simpa [dijkstra.runRounds] using hinvariant
   | succ remaining induction =>
@@ -1537,7 +1538,21 @@ private lemma runRounds_invariant {n : Nat} (graph : DirectedAdjacency (Fin n))
       have hrecursive := induction (nextRank + 1)
         (dijkstra.relaxLoop (relaxOneCore weight) selected (graph.adjacency selected)
           (settleCore state selected nextRank)).ret (by omega) hnextInvariant
-      simpa [settleCore, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hrecursive
+      rw [← Nat.add_assoc, ← Nat.add_right_comm nextRank 1 remaining]
+      refine ⟨hrecursive.1, fun hrank => hrecursive.2 ?_⟩
+      exact relaxLoop_rank weight selected (graph.adjacency selected)
+        (settleCore state selected nextRank) (settleCore_rank hrank hselectedUnsettled)
+        (by simp [settleCore])
+
+private lemma runRounds_invariant {n : Nat} (graph : DirectedAdjacency (Fin n))
+    (weight : Fin n → Fin n → Nat) (source : Fin n)
+    (remaining nextRank : Nat) (state : DijkstraState n)
+    (hbound : nextRank + remaining ≤ n)
+    (hinvariant : AlgorithmInvariant graph weight source nextRank state) :
+    AlgorithmInvariant graph weight source (nextRank + remaining)
+      (dijkstra.runRounds graph updateVector considerCore (relaxOneCore weight)
+        remaining nextRank state).ret :=
+  (runRounds_invariants graph weight source remaining nextRank state hbound hinvariant).1
 
 private lemma runRounds_rank {n : Nat} (graph : DirectedAdjacency (Fin n))
     (weight : Fin n → Fin n → Nat) (source : Fin n)
@@ -1547,27 +1562,8 @@ private lemma runRounds_rank {n : Nat} (graph : DirectedAdjacency (Fin n))
     (hrank : RankInvariant nextRank state) :
     RankInvariant (nextRank + remaining)
       (dijkstra.runRounds graph updateVector considerCore (relaxOneCore weight)
-        remaining nextRank state).ret := by
-  induction remaining generalizing nextRank state with
-  | zero => simpa [dijkstra.runRounds] using hrank
-  | succ remaining induction =>
-      have hnext : nextRank < n := by omega
-      obtain ⟨selected, hselected, hselectedUnsettled⟩ :=
-        selectMinimum_some graph halgorithm.order hnext
-      have hselection := selectMinimum_result graph state hselected
-      have hselectedSpec := selected_settledSpec graph weight source selected state
-        halgorithm.sourceSettled halgorithm.settled halgorithm.frontier
-        hselection.1 hselection.2
-      have hnextAlgorithm := relaxAfterSettle_invariant graph weight source selected nextRank state
-        halgorithm hselectedUnsettled hselectedSpec
-      have hsettledRank := settleCore_rank hrank hselectedUnsettled
-      have hnextRank := relaxLoop_rank weight selected (graph.adjacency selected)
-        (settleCore state selected nextRank) hsettledRank (by simp [settleCore])
-      simp only [dijkstra.runRounds, TimeM.ret_bind, hselected]
-      have hrecursive := induction (nextRank + 1)
-        (dijkstra.relaxLoop (relaxOneCore weight) selected (graph.adjacency selected)
-          (settleCore state selected nextRank)).ret (by omega) hnextAlgorithm hnextRank
-      simpa [settleCore, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hrecursive
+        remaining nextRank state).ret :=
+  (runRounds_invariants graph weight source remaining nextRank state hbound halgorithm).2 hrank
 
 private def finalCore {n : Nat} (graph : DirectedAdjacency (Fin n))
     (weight : Fin n → Fin n → Nat) (source : Fin n) : DijkstraState n :=

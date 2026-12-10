@@ -1,28 +1,34 @@
 # Limiting behaviour of the MWC model
 
-In the Monod–Wyman–Changeux model the fraction of molecules in the relaxed state runs from $1/(1+L)$ without ligand to $1/(1+Lc^n)$ at saturating ligand, and the saturation curve reduces to a hyperbola when the allosteric equilibrium is frozen ($L\to0$ or $L\to\infty$), when the two affinities coincide ($c=1$), or when there is one site.
+In the Monod–Wyman–Changeux model, the relaxed-state fraction runs from $1/(1 + L)$ at zero ligand to $1/(1 + L c^n)$ at saturating ligand, and the saturation curve reduces to a single-site hyperbolic isotherm when $L \to 0^+$, when $L \to \infty$, when $c = 1$, or when $n = 1$.
 
-**Setting.** The [MWC model](mwc-concerted-allosteric-model.md) with $n\ge1$, $L>0$, finite $K_R,K_T>0$ (so $c=K_R/K_T>0$), $\alpha=x/K_R\ge0$, saturation $Y(\alpha)$ and relaxed-state fraction $p_R(\alpha)$.
+**Setting.** Work in the [Monod–Wyman–Changeux concerted allosteric model](mwc-concerted-allosteric-model.md) with $n \ge 1$, $L > 0$, $K_R, K_T > 0$, $c = K_R / K_T > 0$, free ligand $x \ge 0$, $\alpha = x / K_R \ge 0$, saturation $Y(\alpha)$, and relaxed-state fraction $p_R(\alpha)$.
 
-**Statement.**
+**Lemma.**
 
-1. $Y(0)=0$ and $Y(\alpha)\to1$ as $\alpha\to\infty$.
-2. The relaxed-state fraction has the limits
+1. *Saturation endpoints.* $Y(0) = 0$ and $\lim_{\alpha \to \infty} Y(\alpha) = 1$.
 
-$$p_R(0)=\frac{1}{1+L},\qquad \lim_{\alpha\to\infty}p_R(\alpha)=\frac{1}{1+Lc^{\,n}}.$$
+2. *Relaxed-state endpoints and dynamic range.*
 
-When $0<c<1$ and $R$ is the active state, the two limits are the basal activity ("leakiness") and the maximal activity, and their difference $\frac{1}{1+Lc^n}-\frac{1}{1+L}>0$ is the dynamic range of a single molecule; for $c>1$ the roles of minimum and maximum are exchanged and the signed difference is negative.
-3. For each fixed $\alpha\ge0$: as $L\to0$, $Y\to\alpha/(1+\alpha)=x/(K_R+x)$; as $L\to\infty$, $Y\to c\alpha/(1+c\alpha)=x/(K_T+x)$.
-4. If $c=1$, then $Y=\alpha/(1+\alpha)$ for every $L$: with equal affinities the binding curve carries no information about $L$ and shows no cooperativity.
-5. If $n=1$, then
+    $$
+    p_R(0) = \frac{1}{1 + L}, \qquad \lim_{\alpha \to \infty} p_R(\alpha) = \frac{1}{1 + L c^n}.
+    $$
 
-$$Y=\frac{\alpha(1+Lc)}{(1+\alpha)+L(1+c\alpha)},$$
+    When $0 < c < 1$ and $R$ is the active state, these limits are the basal and maximal activities, and the single-molecule dynamic range is $\frac{1}{1 + L c^n} - \frac{1}{1 + L} > 0$ (for $c > 1$ the sign is reversed).
 
-a hyperbolic function of $\alpha$, so sigmoidal saturation needs $n\ge2$.
+3. *Frozen allosteric equilibrium.* For each fixed $x \ge 0$ ($\alpha = x / K_R$):
 
-## Context
+    $$
+    \lim_{L \to 0^+} Y(\alpha) = \frac{\alpha}{1 + \alpha} = \frac{x}{K_R + x}, \qquad \lim_{L \to \infty} Y(\alpha) = \frac{c\alpha}{1 + c\alpha} = \frac{x}{K_T + x}.
+    $$
 
-Undergraduate to graduate. These limits are the quickest checks on any fitted allosteric model and isolate the parameters that set basal activity, maximal activity and switching range. Marzen, Garcia and Phillips use the two activity limits of an open-favoured ligand-gated channel to define its dynamic range (multiplied by the number of receptors for a population).
+4. *Equal conformational affinities ($c = 1$).* If $c = 1$, then $Y(\alpha) = \alpha / (1 + \alpha) = x / (K_R + x)$ and $p_R(\alpha) = 1 / (1 + L)$ for every $L > 0$ and $\alpha \ge 0$.
+
+5. *Single-site reduction ($n = 1$).* If $n = 1$, then $Y$ is the hyperbolic isotherm
+
+    $$
+    Y(\alpha) = \frac{\alpha(1 + L c)}{(1 + \alpha) + L(1 + c\alpha)} = \frac{x}{K_{\mathrm{eff}} + x}, \qquad K_{\mathrm{eff}} = \frac{1 + L}{1 + L c}\,K_R > 0.
+    $$
 
 ## Depends on
 
@@ -30,15 +36,20 @@ Undergraduate to graduate. These limits are the quickest checks on any fitted al
 
 ## Proof depends on
 
-None.
+- [Monod–Wyman–Changeux concerted allosteric model](mwc-concerted-allosteric-model.md)
+- [MWC Adair representation and saturation identity](mwc-adair-representation-and-saturation-identity.md)
 
-## Expansion
+## Proof sketch
 
-Proof: for item 2, write $1/p_R=1+L\big((1+c\alpha)/(1+\alpha)\big)^n$; the ratio $(1+c\alpha)/(1+\alpha)$ starts at $1$, tends to $c$, and has derivative $(c-1)/(1+\alpha)^2$, which gives the limits. Derived here and not stated in the cited sources: by the sign of that derivative $p_R$ is strictly increasing in $\alpha$ if $0<c<1$, constant if $c=1$ and strictly decreasing if $c>1$. For item 1 divide $Y$ by $\alpha^n$: numerator and denominator both tend to $1+Lc^n$. Items 3–5 follow by direct substitution, using $\alpha(1+\alpha)^{n-1}/(1+\alpha)^n=\alpha/(1+\alpha)$; item 5 is a ratio of affine functions of $\alpha$, hence hyperbolic. All items follow from Marzen et al.'s Eq. 8 (and the corresponding binding curve) by direct computation; they state item 2 for a two-site channel (their Eqs. 14–16, with $L=e^{-\beta\varepsilon}$ and $c=K_d^{(O)}/K_d^{(C)}$).
+Substituting $\alpha = 0$ gives $Y(0) = 0$ and $p_R(0) = 1/(1 + L)$. For $\alpha > 0$, dividing numerator and denominator of $Y(\alpha)$ by $\alpha^n$ gives
 
-Remaining decomposition before the page can be marked ready: each item is elementary, but the page relies on the MWC definition page, whose own decomposition (see its Expansion) must be completed first; "hyperbolic" in item 5 should be stated as an explicit Möbius form.
+$$
+Y(\alpha) = \frac{(1 + \alpha^{-1})^{n-1} + L c(c + \alpha^{-1})^{n-1}}{(1 + \alpha^{-1})^n + L(c + \alpha^{-1})^n} \xrightarrow{\alpha \to \infty} \frac{1 + L c^n}{1 + L c^n} = 1,
+$$
+
+and writing $p_R(\alpha) = \big(1 + L((1 + c\alpha)/(1 + \alpha))^n\big)^{-1}$ gives $\lim_{\alpha \to \infty} p_R(\alpha) = (1 + L c^n)^{-1}$ since $(1 + c\alpha)/(1 + \alpha) \to c$, proving parts 1 and 2 (where $0 < c < 1$ implies $c^n < 1$ and $1 + L c^n < 1 + L$). For part 3, fixing $\alpha \ge 0$ and letting $L \to 0^+$ yields $\alpha(1 + \alpha)^{n-1}/(1 + \alpha)^n = \alpha/(1 + \alpha)$, while dividing numerator and denominator by $L$ and letting $L \to \infty$ yields $c\alpha(1 + c\alpha)^{n-1}/(1 + c\alpha)^n = c\alpha/(1 + c\alpha)$. Setting $c = 1$ cancels $(1 + L)$ from numerator and denominator of $Y(\alpha)$ and $(1 + \alpha)^n$ from $p_R(\alpha)$, giving part 4. Setting $n = 1$ and $\alpha = x/K_R$ gives $Y = (1 + L c)x / \big((1 + L)K_R + (1 + L c)x\big)$, which equals $x / (K_{\mathrm{eff}} + x)$, proving part 5.
 
 ## Sources
 
-- S. Marzen, H. G. Garcia and R. Phillips, "Statistical mechanics of Monod–Wyman–Changeux (MWC) models", *Journal of Molecular Biology* (2013); author manuscript read at [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC3786005/), Eq. 8 ($n$-site activity), Eqs. 14–16 (open probability of a two-site channel and its limits $p_{\mathrm{open}}^{\min}=1/(1+e^{-\beta\varepsilon})$ and $p_{\mathrm{open}}^{\max}=1/(1+e^{-\beta\varepsilon}(K_d^{(O)}/K_d^{(C)})^2)$) and Eq. 18 (population dynamic range).
-- H. Jakubowski and P. Flatt, *Fundamentals of Biochemistry*, LibreTexts, Section 5.11 "Derivation of the MWC Equation", subsection "Limiting-cases" (a)–(f) (teaching reference only: the page states that it was written largely with an AI model), [bio.libretexts.org](https://bio.libretexts.org/Bookshelves/Biochemistry/Fundamentals_of_Biochemistry_%28Jakubowski_and_Flatt%29/01%3A_Unit_I-_Structure_and_Catalysis/05%3A_Protein_Function/5.11%3A_Derivation_of_the_MWC_Equation).
+- S. Marzen, H. G. Garcia and R. Phillips, "Statistical mechanics of Monod–Wyman–Changeux (MWC) models", *Journal of Molecular Biology* 425(9) (2013), 1433–1460, <https://doi.org/10.1016/j.jmb.2013.03.013> (PMC3786005): section "States and weights in the MWC setting", Eqs. (4)–(5) (one-site MWC activity and occupancy); section "MWC and bacterial chemotaxis", Eq. (8) ($n$-site activity); and section "Model system: nACh receptors", Eqs. (14)–(16) and (18) (two-site basal/maximal open probabilities and dynamic range).
+- M. I. Stefan and N. Le Novère, "Cooperative binding", *PLoS Computational Biology* 9(6) (2013), e1003106, <https://doi.org/10.1371/journal.pcbi.1003106> (PMC3699289): section "The MWC Model" (equal-affinity $c = 1$ and $L$-limit behaviour).

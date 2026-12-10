@@ -1,3 +1,4 @@
 # The copy cycle has two solutions
 
-The two solutions of `x = y`, `y = x` are distinct, so the solution is not unique.
+The assignments `x = y = false` and `x = y = true` both
+solve `x = y`, `y = x`, and they are distinct, so the solution is not unique.

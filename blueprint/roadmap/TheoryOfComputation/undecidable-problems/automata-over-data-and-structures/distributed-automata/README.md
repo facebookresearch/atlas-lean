@@ -4,6 +4,13 @@ Distributed automata run one finite-state machine on every node of a directed gr
 rounds from the states of their incoming neighbors. Their emptiness problem is undecidable, already on directed paths and for
 automata whose state diagram has no cycles except self-loops, while it is decidable for forgetful automata.
 
+- [Graph](graph.md)
+- [Pointed Graph Data](pointed-graph-data.md)
+- [Isomorphic](isomorphic.md)
+- [Pointed Graph](pointed-graph.md)
+- [Automaton](automaton.md)
+- [Initialized Automaton](initialized-automaton.md)
+- [Distributed Automata Data](distributed-automata-data.md)
 - [Distributed automata](distributed-automata.md)
 - [Emptiness of distributed automata is undecidable, already on directed paths](emptiness-of-distributed-automata-is-undecidable.md)
 - [Emptiness of quasi-acyclic distributed automata is undecidable](emptiness-of-quasi-acyclic-distributed-automata.md)
