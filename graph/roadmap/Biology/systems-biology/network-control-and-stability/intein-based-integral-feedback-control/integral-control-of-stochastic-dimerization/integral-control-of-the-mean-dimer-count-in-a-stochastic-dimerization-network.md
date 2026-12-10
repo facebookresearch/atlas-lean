@@ -30,7 +30,7 @@ $$v^* \in \Bigl(0, \frac{2\gamma_2 \mu}{b} + \frac14\Bigr].$$
 
 ## Depends on
 
-- [The integral-feedback loop as a linear system and its equilibrium](../../../integral-feedback-and-perfect-adaptation/the-integral-feedback-loop-as-a-linear-system-and-its-equilibrium.md)
+- [The integral-feedback loop as a linear system and its equilibrium](../../../receptor-signaling-and-adaptation/integral-feedback-and-perfect-adaptation/the-integral-feedback-loop-as-a-linear-system-and-its-equilibrium.md)
 
 ## Proof sketch
 

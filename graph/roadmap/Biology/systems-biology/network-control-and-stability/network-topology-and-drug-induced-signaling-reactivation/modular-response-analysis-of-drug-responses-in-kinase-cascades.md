@@ -18,7 +18,7 @@ which is positive (paradoxical activation by an inhibitor) whenever the inhibito
 
 ## Depends on
 
-- [Kinetic pairing and the RPA polynomial of reaction networks](../../integral-feedback-and-perfect-adaptation/kinetic-pairing-and-the-rpa-polynomial-of-reaction-networks.md)
+- [Kinetic pairing and the RPA polynomial of reaction networks](../../receptor-signaling-and-adaptation/integral-feedback-and-perfect-adaptation/kinetic-pairing-and-the-rpa-polynomial-of-reaction-networks.md)
 
 ## Expansion
 

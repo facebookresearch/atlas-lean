@@ -30,7 +30,7 @@ the disease-free equilibrium is asymptotically stable when $R_0 \le 1$, and the 
 
 ## Proof depends on
 
-- [Generalized Volterra estimate for Caputo derivatives](../../../../systems-biology/cell-and-tissue-dynamics/cellular-and-biochemical-dynamics/lyapunov-functions-for-caputo-fractional-biological-models/generalized-volterra-estimate-for-caputo-derivatives.md)
+- [Generalized Volterra estimate for Caputo derivatives](../../../../systems-biology/cell-structure-and-cytoskeleton/cell-and-tissue-dynamics/cellular-and-biochemical-dynamics/lyapunov-functions-for-caputo-fractional-biological-models/generalized-volterra-estimate-for-caputo-derivatives.md)
 
 ## Proof sketch
 

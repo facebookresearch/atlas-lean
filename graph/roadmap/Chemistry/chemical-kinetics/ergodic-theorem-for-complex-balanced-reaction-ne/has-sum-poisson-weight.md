@@ -1,7 +1,7 @@
 # For nonnegative means, the Poisson weights sum to one over all states
 
 Let `S` be a finite set and `c ∈ ℝ^S` with `c_s ≥ 0` for every `s`. Then the
-[product-form Poisson weights](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
+[product-form Poisson weights](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
 `π_c(x) = ∏_s c_s^{x_s} e^{-c_s} / x_s!` (natural powers, with `0^0 = 1`) are summable over the
 whole infinite state space `ℕ^S`, with
 

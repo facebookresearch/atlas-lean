@@ -7,7 +7,7 @@ finite species set $S$ and reaction set $\rho$, let $\kappa \in \mathbb{R}^\rho$
 and $N$ a natural number, the system size. For a reaction $r$ with source complex
 $k = \mathrm{src}(r)$, the stochastic mass-action propensity of $r$ at system size $N$ in a state
 $z \in \mathbb{N}^S$ is the
-[falling-factorial mass-action propensity](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
+[falling-factorial mass-action propensity](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
 $\lambda_r(z) = \kappa_r \prod_{s \in S} z_s^{\underline{k_s}}$ scaled by the volume:
 
 $$\lambda^N_r(z) = \frac{N\, \lambda_r(z)}{N^{|k|}}, \qquad |k| = \sum_{s \in S} k_s.$$

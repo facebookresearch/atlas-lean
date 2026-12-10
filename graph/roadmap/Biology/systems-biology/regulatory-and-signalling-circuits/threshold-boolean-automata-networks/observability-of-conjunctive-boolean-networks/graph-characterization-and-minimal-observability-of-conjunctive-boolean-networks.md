@@ -24,7 +24,7 @@ If $X_j$ has the single in-neighbour $X_i$, then $X_j(k+1) = X_i(k)$, so observi
 
 ## Related topics
 
-- [Gene regulatory network dynamics](../../../gene-regulatory-network-dynamics/README.md)
+- [Gene regulatory network dynamics](../../../gene-expression-and-protein-aggregation/gene-regulatory-network-dynamics/README.md)
 
 ## Sources
 

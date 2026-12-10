@@ -19,12 +19,12 @@ A sound expansion has separate pages for:
 ## Depends on
 
 - [Chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
-- [Stochastic mass-action propensity](../stochastic-mass-action-metabolic-control-and-flu/propensity.md)
-- [State after one reaction firing](../stochastic-mass-action-metabolic-control-and-flu/fire.md)
+- [Stochastic mass-action propensity](../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
+- [State after one reaction firing](../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fire.md)
 
 ## Related topics
 
-- [Generator of the mass-action chain on a finite state class](../stochastic-mass-action-metabolic-control-and-flu/class-generator.md)
+- [Generator of the mass-action chain on a finite state class](../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/class-generator.md)
 
 ## Sources
 

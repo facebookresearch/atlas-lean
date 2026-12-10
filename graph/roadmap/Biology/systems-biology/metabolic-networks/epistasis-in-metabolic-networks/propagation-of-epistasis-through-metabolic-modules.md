@@ -55,7 +55,7 @@ positive epistasis at a higher level, whereas the converse is possible.
 
 Statement prerequisites:
 
-- [Flux control coefficient](../../stochastic-mass-action-metabolic-control-and-flu/flux-control.md)
+- [Flux control coefficient](../../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/flux-control.md)
 
 ## Sources
 

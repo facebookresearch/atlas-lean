@@ -9,7 +9,7 @@ so $x^*$ is globally asymptotically stable in the open positive orthant: it is s
 ## Depends on
 
 - [Generalized Lotka–Volterra vector field](../../replicator-and-lotka-volterra-equivalence/lv-field.md)
-- [Diagonally stable matrix](../../../systems-biology/gene-regulatory-network-dynamics/is-diagonally-stable.md)
+- [Diagonally stable matrix](../../../systems-biology/gene-expression-and-protein-aggregation/gene-regulatory-network-dynamics/is-diagonally-stable.md)
 
 ## Proof depends on
 

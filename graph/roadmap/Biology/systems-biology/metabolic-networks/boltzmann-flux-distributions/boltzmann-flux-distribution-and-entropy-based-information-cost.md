@@ -28,7 +28,7 @@ Here $\log$ is the logarithm to base $2$, so $S$ and $I$ are measured in bits, t
 
 ## Expansion
 
-*Prerequisite.* $P$ is the set of [feasible fluxes of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md) with right-hand side $b=0$.
+*Prerequisite.* $P$ is the set of [feasible fluxes of flux balance analysis](../../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md) with right-hand side $b=0$.
 
 *Origin.* The source cites earlier work by A. De Martino and coauthors (2016) for both the Boltzmann formalism and the information cost in Eq. (10).
 
@@ -36,7 +36,7 @@ Here $\log$ is the logarithm to base $2$, so $S$ and $I$ are measured in bits, t
 
 Statement prerequisites:
 
-- [Feasible fluxes of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
+- [Feasible fluxes of flux balance analysis](../../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
 
 ## Sources
 

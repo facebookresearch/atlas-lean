@@ -2,7 +2,7 @@
 
 Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with finite sets $S$ of species and
 $\rho$ of reactions, $\kappa \in \mathbb{R}^\rho$ with $\kappa_r \ge 0$ for every $r$,
-$\lambda_r$ the [mass-action propensities](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/propensity.md), and
+$\lambda_r$ the [mass-action propensities](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/propensity.md), and
 $u, v \in \mathbb{N}^S$. Suppose that
 $v$ is reachable from $u$ along reactions with positive propensity: there are states
 $u = u_0, u_1, \dots, u_m = v$ ($m \ge 0$) and reactions $r_1, \dots, r_m$ with

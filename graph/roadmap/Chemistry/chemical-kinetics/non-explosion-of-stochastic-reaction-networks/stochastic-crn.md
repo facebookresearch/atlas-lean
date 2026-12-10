@@ -15,6 +15,6 @@ $x \in \mathbb{N}^S$ (molecule counts):
 In the model, reaction $r$ fires at rate $\lambda_r(x)$ in state $x$ and moves the state to
 $x - \mathrm{src}(r) + \mathrm{prod}(r)$; by the second condition this subtraction is exact
 whenever $\lambda_r(x) > 0$ (Anderson–Kurtz 2015, ch. 2). With finitely many species, the
-[stochastic mass-action propensities](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
+[stochastic mass-action propensities](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
 $\lambda_r(x) = \kappa_r \prod_s x_s (x_s - 1) \cdots (x_s - \mathrm{src}(r)_s + 1)$ with rate
 constants $\kappa_r \ge 0$ satisfy both conditions.

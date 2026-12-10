@@ -5,7 +5,7 @@ with finite species set `S` and finite reaction set `ρ`, let `κ ∈ ℝ^ρ` wi
 `r`, and let `c ∈ ℝ^S`, with `c_s > 0` for every `s`, be
 [complex balanced](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
 for `κ`. Write `π_c` for the
-[product-form Poisson weights](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
+[product-form Poisson weights](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
 and `μ_p` for the [measure with mass function](count-law.md) `p`. Let `(Ω, P)` be a probability
 space and `X : ℝ × Ω → ℕ^S` a jointly measurable process such that:
 
@@ -25,7 +25,7 @@ an absolutely convergent series; the exceptional null set may depend on `f`. "Er
 these two conclusions. The statement concerns bounded observables only, and says nothing about
 the convergence of `P(X_t = x)`.
 
-By the [Anderson–Craciun–Kurtz theorem](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/poisson-weight-mul-sum-propensity.md) and
+By the [Anderson–Craciun–Kurtz theorem](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/poisson-weight-mul-sum-propensity.md) and
 [normalisation](has-sum-poisson-weight.md), `π_c` is a probability mass function solving the
 stationary master equation, and `π_c(x₀) > 0` because `c > 0`. Given the first and third
 hypotheses, the second holds if and only if `X_t` has law `μ_{π_c}` for every `t ≥ 0`: it is used
@@ -37,7 +37,7 @@ jump rates must be.
 
 In the intended application `X` is the stochastic mass-action chain of `N`: the continuous-time
 Markov chain on `ℕ^S` that jumps from `x` to `x - src(r) + prod(r)` at rate `λ_r(x)`, the
-[propensity](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
+[propensity](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
 of `r`, with initial state independent of its jump mechanism. For that chain the second hypothesis
 is the forward-equation step from `π Q = 0` to `π P(t) = π` (Norris 1997, Theorem 3.5.5), which can
 fail for explosive chains; and when the chain enters `x₀` almost surely, with `x₀` recurrent and not
