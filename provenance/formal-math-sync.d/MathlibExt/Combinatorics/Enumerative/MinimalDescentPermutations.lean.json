@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/MinimalDescentPermutations.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a730761f1a4b881c2ea686ec1af4f70a208cc5b9f24b06ae901025e81759f6f2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proof refactor — share the skipIndex bijection in minimal descent proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "580456437c52221d6f6b1599a5587e6340a84f85decea814f0fd45df0cdaa34c"}
+  ]
+}
