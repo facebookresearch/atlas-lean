@@ -4,7 +4,7 @@ Let $B$ be a commutative algebra over a commutative ring $A$ with identity, and 
 
 ## Remarks
 
-The ambient ring in this statement consists of polynomials, not rational functions. The coefficient maps on both polynomial rings use the given map $A	o B$.
+The ambient algebra is $B[T]$, not a field of rational functions. The map $A[T]\to B[T]$ sends each coefficient through the given homomorphism $A\to B$ and fixes $T$.
 
 ## Sources
 

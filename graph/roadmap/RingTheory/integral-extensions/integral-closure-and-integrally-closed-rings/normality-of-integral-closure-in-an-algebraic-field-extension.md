@@ -1,12 +1,12 @@
-# The integral closure in an algebraic field extension is a normal domain
+# A ring integrally closed in an ambient field is integrally closed in its fraction field
 
-Let $A$ be an integral domain with fraction field $K$, let $L/K$ be an algebraic extension, and let $C$ be the integral closure of $A$ in $L$. Then $C$ is integrally closed in its own field of fractions: a fraction of elements of $C$ integral over $C$ belongs to $C$.
+Let $R$ be a commutative ring with identity embedded in a field $L$. Assume that every element of $L$ satisfying a monic polynomial over $R$ belongs to the image of $R$. Then $R$ is integrally closed in its own field of fractions: every such integral fraction lies in $R$.
 
 ## Remarks
 
-The formal theorem applies to a subring of a field that is integrally closed in that field. For $C\subseteq L$, the relative condition is [integralClosure_idem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IsIntegralClosure/Basic.lean#L698 "integralClosure_idem"). The separate [integralClosure.isIntegrallyClosedOfFiniteExtension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegrallyClosed.lean#L368 "integralClosure.isIntegrallyClosedOfFiniteExtension") assumes finite extension degree.
+For relative integral closure itself, see [Taking integral closure twice in the same algebra](relative-integral-closure-is-idempotent.md).
 
 ## Sources
 
-- J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), v3.08 (July 19, 2020), Chapter 2, Corollary 2.16 and proof, p. 30.
+- J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), v3.08 (July 19, 2020), Chapter 2, Corollary 2.16 and proof, p. 30, for the integral closure of a domain in an algebraic extension of its fraction field; this is a specialization of the credited result.
 - Mathlib: [IsIntegrallyClosed.of_isIntegrallyClosedIn](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegrallyClosed.lean#L277 "IsIntegrallyClosed.of_isIntegrallyClosedIn").

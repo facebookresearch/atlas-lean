@@ -7,11 +7,11 @@ Start with [The elements integral over a commutative ring form a subalgebra](../
 - [Taking integral closure twice in the same algebra](relative-integral-closure-is-idempotent.md)
 - [Unique factorization domains are integrally closed](unique-factorization-implies-integral-closedness.md)
 
-## Algebraic extensions of the fraction field
+## Algebraicity and passage to fraction fields
 
-- [An algebraic element has a nonzero integral multiple](integral-multiple-of-an-algebraic-element.md)
+- [Multiplication by a nonzero scalar makes an algebraic element integral](integral-multiple-of-an-algebraic-element.md)
 - [Fraction field of the integral closure in an algebraic extension](fraction-field-of-the-integral-closure.md)
-- [The integral closure in an algebraic field extension is a normal domain](normality-of-integral-closure-in-an-algebraic-field-extension.md)
+- [A ring integrally closed in an ambient field is integrally closed in its fraction field](normality-of-integral-closure-in-an-algebraic-field-extension.md)
 
 ## Polynomial rings
 
