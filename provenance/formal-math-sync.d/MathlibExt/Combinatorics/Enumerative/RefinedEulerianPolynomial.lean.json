@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/RefinedEulerianPolynomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c9a310a4a35427fddc3f90d1a9b1f34932fe37e601967e1b9d13cbb2afaa9ceb", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proof refactor — reuse Fp_odd_symm and pow_sub₀ in palindromic refinement (quality pass); no statement or docstring changes.", "upstream_sha256": "880ec403939a3accc111e1749848fbd9c4bb934efa7ef6fb01fe56801ca4850f"}
+  ]
+}
