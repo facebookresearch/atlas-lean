@@ -1213,4 +1213,66 @@ theorem exec_main4 {n L sv a : ℕ} {u : Regs Reg} (hS : u .S = List.replicate s
   funext r
   cases r <;> simp [Function.update_apply, hTHv, *]
 
+include hmsg hdec in
+theorem exec_mainC {L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
+    (g : GB Vmsg x (hv cs x.length) (hv cq x.length) (hv cr x.length) (hv cs x.length + 2) L)
+    (hL : L + 20 ≤ B)
+    (hn : 40 + dOpt (hv cq x.length) (hv cs x.length) (hv cr x.length) ≤ B)
+    (hcs : cs.sum * (x.length + 1) ^ cs.length ≤ L)
+    (hcq : cq.sum * (x.length + 1) ^ cq.length ≤ L)
+    (hcr : cr.sum * (x.length + 1) ^ cr.length ≤ L) :
+    ∃ s', Exec body Ω.Ret B 0 (mainC cs cq cr) (update (fun _ => []) .X x.reverse) s' ∧
+      (s' .RES).head? = some (decide (2 * 2 ^ hv cs x.length ≤
+        3 * optC (hv cq x.length) (hv cs x.length) Vmsg Vdec x [] (hv cr x.length))) := by
+  set sv := hv cs x.length with hsv
+  set cap := hv cq x.length with hcap
+  set rnd := hv cr x.length with hrnd
+  have hWdL := g.hWdL
+  have h1L := g.h1L
+  have hm1 := exec_main1 (Ω := Ω) (B := B) (n := 1) (L := L) (x := x) (cs := cs) (cq := cq)
+    (cr := cr) (by omega) hL (by omega) hcs hcq hcr
+  set s1 := update (update (update (update (update (fun _ => ([] : List Bool)) Reg.X x.reverse)
+    .NN (List.replicate x.length true)) .S (List.replicate sv true)) .CAP
+    (List.replicate cap true)) .RND (List.replicate rnd true) with hs1
+  have hb1 : Bd L s1 := by
+    intro r; cases r <;> simp [s1, Function.update_apply] <;> omega
+  have hm2 := exec_main2 (Ω := Ω) (B := B) (n := 1) (L := L) (u := s1) (sv := sv) (rnd := rnd)
+    (by simp [s1]) (by simp [s1]) (by simp [s1]) (by simp [s1]) (by simp [s1]) (by simp [s1])
+    (by omega) hL (by omega) (by omega) hb1
+  set s2 := update (update (update s1 .WID (List.replicate (sv + 2) true)) .ONE
+    (bin (sv + 2) 1)) .K (List.replicate rnd true) with hs2
+  have hst : OptSt x sv cap rnd (sv + 2) L s2 [] rnd := by
+    refine ⟨by simp [s2, s1], by simp [s2, s1], by simp [s2, s1], by simp [s2],
+      by simp [s2], by simp [s2], by simp [s2, s1, rep], by simp [s2, s1], ?_, ?_,
+      by simp, by simp⟩
+    · intro r hr
+      cases r <;> simp [scratchO] at hr <;> simp [s2, s1, Function.update_apply]
+    · intro r; cases r <;> simp [s2, s1, Function.update_apply] <;> omega
+  have hO := exec_OPT hmsg hdec g hL rnd [] s2 1 hst (by omega)
+  set v := optC cap sv Vmsg Vdec x [] rnd with hvdef
+  have hvle : v ≤ 2 ^ sv := optC_le _ _ _ _ _ _ _
+  have hb3 : Bd L (update s2 .VAL (bin (sv + 2) v)) := by
+    intro r; cases r <;> simp [s2, s1, Function.update_apply] <;> omega
+  have hm3 := exec_main3 (Ω := Ω) (B := B) (n := 1) (L := L) (Wd := sv + 2) (v := v)
+    (u := update s2 .VAL (bin (sv + 2) v)) (by simp) (by simp [s2, s1]) (by simp [s2, s1])
+    (by simp [s2, s1]) (by simp [s2, s1]) (by omega) hL h1L hb3
+  have hb4 : Bd L (update (update s2 .VAL (bin (sv + 2) v)) .V3 (bin (sv + 2) (v + v + v))) := by
+    intro r; cases r <;> simp [s2, s1, Function.update_apply] <;> omega
+  have hm4 := exec_main4 (Ω := Ω) (B := B) (n := 0) (L := L) (sv := sv) (a := v + v + v)
+    (u := update (update s2 .VAL (bin (sv + 2) v)) .V3 (bin (sv + 2) (v + v + v)))
+    (by simp [s2, s1]) (by simp) (by simp [s2, s1]) (by simp [s2, s1]) (by simp [s2, s1])
+    (by simp [s2, s1]) (by simp [s2, s1]) (by omega) hL (by omega) hb4
+  refine ⟨_, .seq hm1 (.seq hm2 (.seq hO (.seq hm3 hm4))), ?_⟩
+  have hp1 : 2 ^ (sv + 1) < 2 ^ (sv + 2) := Nat.pow_lt_pow_right (by omega) (by omega)
+  have hp2 : 2 ^ (sv + 2) = 4 * 2 ^ sv := by rw [pow_add]; ring
+  have hp3 : 2 ^ (sv + 1) = 2 * 2 ^ sv := by rw [pow_succ]; ring
+  simp only [update_self, List.head?_cons]
+  rw [geAux_bin _ _ _ _ (by omega) hp1]
+  congr 1
+  by_cases h : v + v + v = 2 ^ (sv + 1)
+  · simp [h]; omega
+  · simp only [h, if_false]
+    rw [Bool.eq_iff_iff, decide_eq_true_iff, decide_eq_true_iff]
+    omega
+
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
