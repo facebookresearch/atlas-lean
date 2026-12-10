@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Approximation/WeightedVertexCover.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "40a9fd9ea94cc499124de154d525d4a7c99b7fe9d9fb526890e6b7204787a037", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #961). Also: proof refactor — factor out pricing-step nonnegativity in weighted vertex cover (quality pass); no statement or docstring changes.", "upstream_sha256": "e7e0919cf408979f17f84755fd0023b2aa11a6dcf062dfe5e007e60bcec5a456"}
+  ]
+}
