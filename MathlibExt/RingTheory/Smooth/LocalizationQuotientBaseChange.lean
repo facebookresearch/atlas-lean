@@ -48,12 +48,9 @@ theorem formallySmooth_localization_away_map (f g : MvPolynomial σ A)
   -- the comparison map `S → SL` over `A`
   have key : ∀ p : MvPolynomial σ L,
       aeval (fun i => algebraMap BL SL (Ideal.Quotient.mk _ (X i))) p =
-        algebraMap BL SL (Ideal.Quotient.mk _ p) := by
-    intro p
-    induction p using MvPolynomial.induction_on with
-    | C a => rw [aeval_C, IsScalarTower.algebraMap_apply L BL SL]; rfl
-    | add p q hp hq => rw [map_add, hp, hq, map_add, map_add]
-    | mul_X p i hp => rw [map_mul, hp, aeval_X, ← map_mul, ← map_mul]
+        algebraMap BL SL (Ideal.Quotient.mk _ p) := fun p =>
+    (DFunLike.congr_fun (aeval_unique
+      ((IsScalarTower.toAlgHom L BL SL).comp (Ideal.Quotient.mkₐ L (Ideal.span {fL})))) p).symm
   let ψ₀ : MvPolynomial σ A →ₐ[A] SL :=
     aeval fun i => algebraMap BL SL (Ideal.Quotient.mk _ (X i))
   have hψ₀ : ∀ p, ψ₀ p = algebraMap BL SL (Ideal.Quotient.mk _ (map (algebraMap A L) p)) :=
@@ -77,12 +74,9 @@ theorem formallySmooth_localization_away_map (f g : MvPolynomial σ A)
   obtain ⟨ℓ, hℓ⟩ := Algebra.FormallySmooth.comp_surjective A S I hI
     ((χ.restrictScalars A).comp ι)
   set c : σ → C := fun i => ℓ (algebraMap B S (Ideal.Quotient.mk _ (X i)))
-  have hc : ∀ p : MvPolynomial σ A, aeval c p = ℓ (algebraMap B S (Ideal.Quotient.mk _ p)) := by
-    intro p
-    induction p using MvPolynomial.induction_on with
-    | C a => rw [aeval_C, ← ℓ.commutes a, IsScalarTower.algebraMap_apply A B S]; rfl
-    | add p q hp hq => rw [map_add, hp, hq, map_add, map_add, map_add]
-    | mul_X p i hp => rw [map_mul, hp, aeval_X, map_mul, map_mul, map_mul]
+  have hc : ∀ p : MvPolynomial σ A, aeval c p = ℓ (algebraMap B S (Ideal.Quotient.mk _ p)) :=
+    fun p => (DFunLike.congr_fun (aeval_unique (ℓ.comp
+      ((IsScalarTower.toAlgHom A B S).comp (Ideal.Quotient.mkₐ A (Ideal.span {f}))))) p).symm
   let χ₁ : BL →ₐ[L] C := Ideal.Quotient.liftₐ _ (aeval c) fun a ha => by
     obtain ⟨d, rfl⟩ := Ideal.mem_span_singleton'.mp ha
     rw [map_mul, aeval_map_algebraMap, hc,
