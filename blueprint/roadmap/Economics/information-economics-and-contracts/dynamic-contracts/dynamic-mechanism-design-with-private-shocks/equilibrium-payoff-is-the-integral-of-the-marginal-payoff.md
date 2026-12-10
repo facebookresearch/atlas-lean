@@ -24,7 +24,7 @@ None: the statement introduces every object it uses.
 
 ## Remarks
 
-The source's claims beyond the statement above. Eső and Szentes, after the proof of Proposition 1 (Section 3.1): "By Proposition 1, for a given decision–action rule, incentive compatibility constraints pin down the expected payments conditional on $\varepsilon_0$ uniquely up to a constant".
+The source's claims beyond the statement above. Eső and Szentes, after the proof of Proposition 1 (Section 3.1): "By Proposition 1, for a given decision–action rule, incentive compatibility constraints pin down the expected payments conditional on $\varepsilon_0$ uniquely up to a constant in both the benchmark case and the original model".
 
 ## Expansion
 
