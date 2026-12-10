@@ -2,6 +2,7 @@
 
 The automorphism group as an object: orders of automorphism groups, realizing groups as (outer) automorphism groups, class-preserving and inner automorphisms, automorphism orbits, endomorphism counts.
 
+- [Elementary examples and holomorphs](elementary-examples-and-holomorphs/README.md)
 - [Algebraic automorphisms of groups](algebraic-automorphisms-of-groups/README.md)
 - [Automorphism groups of 2-groups transitive on involutions](automorphism-groups-of-2-groups-transitive-on-in/README.md)
 - [Automorphism groups of class-two groups of prime exponent](automorphism-groups-of-class-two-groups-of-prime/README.md)
