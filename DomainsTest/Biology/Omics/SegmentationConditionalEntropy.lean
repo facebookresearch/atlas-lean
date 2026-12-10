@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.SegmentationConditionalEntropy
+public import Domains.Biology.Omics.SegmentationConditionalEntropy
 
 /-!
 # Cutting the same DNA word in two ways
@@ -23,9 +23,9 @@ checks that many missing boundaries need not contribute much entropy distance.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.SegmentationConditionalEntropy
+namespace DomainsTest.Biology.Omics.SegmentationConditionalEntropy
 
-open Domains.Biology.Bioinformatics.SegmentationConditionalEntropy
+open Domains.Biology.Omics.SegmentationConditionalEntropy
 open Composition Composition.Segmentation Cslib.Algorithms.Lean.SegmentationEntropy
 
 private abbrev dna : List (Fin 4) := [0, 1, 2, 3]
@@ -107,4 +107,4 @@ example : (tracts 16 2016).flatten.length - (paired 16 2016).layout.length = 16 
   · rw [paired_distance]
     norm_num
 
-end DomainsTest.Biology.Bioinformatics.SegmentationConditionalEntropy
+end DomainsTest.Biology.Omics.SegmentationConditionalEntropy
