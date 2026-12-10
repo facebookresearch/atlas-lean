@@ -15463,6 +15463,7 @@
   "Domains/Biology/Neuroscience/OttAntonsenAnsatz": {"to": "Biology/mathematical-neuroscience", "title": "Ott–Antonsen ansatz for the continuum Kuramoto model"},
   "Domains/Biology/Neuroscience/OttAntonsenDensity": {"to": "Biology/mathematical-neuroscience", "title": "Ott–Antonsen ansatz for the continuum Kuramoto model"},
   "Domains/Biology/Neuroscience/OttAntonsenOrder": {"to": "Biology/mathematical-neuroscience", "title": "Ott–Antonsen ansatz for the continuum Kuramoto model"},
+  "Domains/Biology/Neuroscience/PoissonSpikeCountEncoding": {"to": "Biology/mathematical-neuroscience", "title": "Brain and cognitive science"},
   "Domains/Biology/Neuroscience/PredictiveCodingAmplification": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Predictive-coding Fourier modes"},
   "Domains/Biology/Neuroscience/SpatialBalanceFredholm": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Spatially extended balanced networks"},
   "Domains/Biology/Neuroscience/SpikeTriggeredAverageTendstoSpikeTriggeredAverage": {"to": "Biology/mathematical-neuroscience", "title": "Consistency of the spike-triggered average"},
