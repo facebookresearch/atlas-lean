@@ -8,10 +8,6 @@ Let $R$ be a ring. Two ideals $\mathfrak a$ and $\mathfrak b$ of $R$ are *comaxi
 
 The Stacks Project states the same condition as $I_a + I_b = R$ for $a \neq b$ in its Chinese remainder lemma, without naming it. Mathlib phrases it through the predicate of being coprime in a commutative semiring, which for two ideals $I$ and $J$ holds exactly when $I + J = R$: [Ideal.isCoprime_iff_sup_eq](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L728 "Ideal.isCoprime_iff_sup_eq").
 
-## Depends on
-
-- [Sum, intersection and product of two ideals](sum-intersection-product-of-ideals.md)
-
 ## Sources
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of 1 September 2013 (13Ed1), author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf, Section 1, Exercise (1.14) (Chinese Remainder Theorem), parts (1) and (4), p. 5, which define comaximal ideals by $\mathfrak a + \mathfrak b = R$ and use pairwise comaximal families.
