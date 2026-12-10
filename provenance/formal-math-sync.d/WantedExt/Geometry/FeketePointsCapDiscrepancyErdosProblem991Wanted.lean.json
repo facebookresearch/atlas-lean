@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Geometry/FeketePointsCapDiscrepancyErdosProblem991Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c65b0e2d16a628e6f610239ae001b6a0bf2a420e8264caae5fe7c77b3b76c42b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7656fcf46762611f57972d611d28ab34699cd9d265612f11d11468e132dc49ff"}
+    {"path": "WantedExt/Geometry/FeketePointsCapDiscrepancyErdosProblem991Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b421b4ad2a343b209453c467b58b947f46b2caace9608d4641198cdecac1771", "rationale": "Import the spherical cap definitions from MathlibExt.Geometry.SphericalCap after their move out of the wanted module; the statements are unchanged.", "upstream_sha256": "7656fcf46762611f57972d611d28ab34699cd9d265612f11d11468e132dc49ff"}
   ]
 }

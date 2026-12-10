@@ -2412,6 +2412,7 @@
   "MathlibExt/Geometry/SegmentVisibilityShared": {"to": "Geometry/discrete-geometry", "title": "Visibility among disjoint segments"},
   "WantedExt/Geometry/SmallTrianglesUnitDiskWanted": {"to": "Geometry/discrete-geometry", "title": "Small Triangles Unit Disk"},
   "WantedExt/Geometry/SpherePackingEightTwentyFourAIMGeometryProblem280Wanted": {"to": "Geometry/packings-and-coverings", "title": "Sphere packing in dimensions 8 and 24"},
+  "MathlibExt/Geometry/SphericalCap": {"to": "Geometry/discrete-geometry", "title": "Spherical cap discrepancy"},
   "WantedExt/Geometry/SphericalCapDiscrepancyErdosProblem988Wanted": {"to": "Geometry/discrete-geometry", "title": "Spherical cap discrepancy"},
   "WantedExt/Geometry/SquarePackingSideSumErdosProblem106Wanted": {"to": "Geometry/packings-and-coverings", "title": "Sum of side lengths of squares packed in a square"},
   "WantedExt/Geometry/StaircaseDistanceMultiplicitiesErdosProblem958Wanted": {"to": "Geometry/discrete-geometry", "title": "Distance multiplicities of staircase point sets"},
