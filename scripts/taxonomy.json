@@ -1226,6 +1226,7 @@
   "CSLibExt/Languages/ProgramBehaviors": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "CSLibExt/Languages/RelyGuarantee": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "CSLibExt/Languages/SemanticPreservation": {"to": "ComputerScience/programming-language-semantics", "title": "Compiler correctness"},
+  "Domains/Biology/Dynamics/EpistasisPropagation": {"to": "Biology/systems-biology/metabolic-networks", "title": "Epistasis in metabolic networks"},
   "Domains/Biology/Dynamics/SecantCriterion": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "Domains/Biology/Epidemiology/GeneralizedPropensityScoreSpatialInterference": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "Domains/Biology/Epidemiology/PropensityScore": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
