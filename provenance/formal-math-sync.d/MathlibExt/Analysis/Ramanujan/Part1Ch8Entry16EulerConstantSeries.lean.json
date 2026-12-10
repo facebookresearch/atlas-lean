@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch8Entry16EulerConstantSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6dac456e9ed233f62c8ea0b5e45872ddf63c4906243db33c18fae856f9f4bab5", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 7fde6eb18 (Analysis: tidy up after retiring Mathlib duplicates); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — factor shared bounds out of Ramanujan Euler-constant proof (quality pass); no statement or docstring changes.", "upstream_sha256": "fefb9ae497fbf9f6450b79f3467035d43fd615da8199898803d8a5955eb02883"}
+  ]
+}
