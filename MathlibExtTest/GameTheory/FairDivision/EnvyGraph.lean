@@ -23,9 +23,11 @@ unallocated.
   and nobody envies `∅`. Agent `0` is a most envious agent of `{1, 2}`, and agent `1` is not, as
   it values each good of `{1, 2}` at `1`, the value of its own bundle. So agent `0` champions good
   `2` with respect to agent `1`, and agent `1` does not.
-* `X` is EFX, each bundle having one good. Rotating along `[0, 1]` swaps the two bundles: by
-  `rotate_spec` the result is EFX and both agents gain, and its envy graph has no arc.
+* `X` is EFX, each bundle having one good, and its envy graph is not acyclic. Rotating along
+  `[0, 1]` swaps the two bundles: by `rotate_spec` the result is EFX and both agents gain, and its
+  envy graph has no arc, so it is acyclic.
 * `exists_reflTransGen_isRotationStep` applies to `X`.
+* The smallest envied size of a set that nobody envies, here the empty set, is `0`.
 -/
 
 namespace MathlibExtTest.GameTheory.FairDivision.EnvyGraph
@@ -67,8 +69,9 @@ theorem adj_one_zero : (envyGraph v X).Adj 1 0 := by
   simp [v_apply, w, X]
 
 -- `[0, 1]` is a directed cycle of the envy graph.
-theorem isDirectedCycle_zero_one : IsDirectedCycle (envyGraph v X) [0, 1] := by
-  refine ⟨by decide, by simp, fun i hi => ?_⟩
+theorem cycle_zero_one :
+    [(0 : Fin 2), 1].Nodup ∧ ∀ i ∈ [(0 : Fin 2), 1], (envyGraph v X).Adj i ([0, 1].formPerm i) := by
+  refine ⟨by decide, fun i hi => ?_⟩
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
   rcases hi with rfl | rfl
   · rw [formPerm_zero]
@@ -128,11 +131,15 @@ theorem X_efx : (partialEFXPredicate v X).1 := by
 example : (partialEFXPredicate v (rotate X [0, 1])).1 ∧
     v.val 0 (X.val 0) < v.val 0 ((rotate X [0, 1]).val 0) ∧
     v.val 1 (X.val 1) < v.val 1 ((rotate X [0, 1]).val 1) := by
-  obtain ⟨h1, -, h3, -, -⟩ := rotate_spec X_efx isDirectedCycle_zero_one
+  obtain ⟨h1, -, h3, -, -⟩ := rotate_spec X_efx cycle_zero_one
   exact ⟨h1, h3 0 (by simp), h3 1 (by simp)⟩
 
--- After the rotation, nobody envies anybody.
-example : ∀ i j : Fin 2, ¬ (envyGraph v (rotate X [0, 1])).Adj i j := by
+-- So the envy graph of `X` is not acyclic: agent `0` reaches itself through agent `1`.
+example : ¬ (envyGraph v X).IsAcyclic := fun h =>
+  h 0 (Relation.TransGen.tail (Relation.TransGen.single adj_zero_one) adj_one_zero)
+
+-- After the rotation, nobody envies anybody, so the envy graph is acyclic.
+theorem not_adj_rotate : ∀ i j : Fin 2, ¬ (envyGraph v (rotate X [0, 1])).Adj i j := by
   have h0 : (rotate X [0, 1]).val 0 = X.val 1 := by rw [rotate_val, formPerm_zero]
   have h1 : (rotate X [0, 1]).val 1 = X.val 0 := by rw [rotate_val, formPerm_one]
   have key : ∀ i j : Fin 2,
@@ -141,9 +148,20 @@ example : ∀ i j : Fin 2, ¬ (envyGraph v (rotate X [0, 1])).Adj i j := by
     simp [v_apply, w, X]
   exact key
 
+example : (envyGraph v (rotate X [0, 1])).IsAcyclic := fun i h => by
+  obtain ⟨j, hj, -⟩ := Relation.TransGen.head'_iff.1 h
+  exact not_adj_rotate i j hj
+
 -- From `X`, rotations reach an EFX allocation with an acyclic envy graph.
 example : ∃ Y, Relation.ReflTransGen (IsRotationStep v) X Y ∧ (partialEFXPredicate v Y).1 ∧
-    (∀ c, ¬ IsDirectedCycle (envyGraph v Y) c) ∧ ∀ i, v.val i (X.val i) ≤ v.val i (Y.val i) :=
+    (envyGraph v Y).IsAcyclic ∧ ∀ i, v.val i (X.val i) ≤ v.val i (Y.val i) :=
   exists_reflTransGen_isRotationStep X_efx
+
+-- The smallest envied size is `0` for a set that nobody envies, here the empty set.
+example : minEnviedCard v X ∅ = 0 := by
+  refine Nat.sInf_eq_zero.2 (Or.inr (Set.eq_empty_of_forall_notMem fun n hn => ?_))
+  obtain ⟨Z, hZ, -, k, hk⟩ := hn
+  rw [Finset.subset_empty.1 hZ, v.property.2 k] at hk
+  exact absurd hk (by simp)
 
 end MathlibExtTest.GameTheory.FairDivision.EnvyGraph
