@@ -16,8 +16,8 @@ public import Mathlib.Data.Nat.Log
 
 Peterson's basic unidirectional algorithm elects the process with the largest value on an
 asynchronous ring. It is modelled here in the style of `ChangRoberts`: a FIFO channel into each
-process, and one labelled transition for each delivery. Its correctness, phase and message bounds
-are stated as wanted.
+process, and one labelled transition for each delivery. Its correctness, its termination, and its
+phase, message and delivery bounds are stated as wanted.
 -/
 
 @[expose] public section
@@ -26,13 +26,10 @@ namespace Cslib.Distributed.PetersonElection
 
 open ChangRoberts (succ pred)
 
-/-- **Modes of a process in Peterson's ring election.** In Peterson's basic algorithm every
-process starts active, holding a temporary value `tid`, its initial value. In each phase an
-active process sends `tid` to its successor and waits for a value `ntid` (mode `waitFirst tid`);
-it then sends the larger of `tid` and `ntid` and waits for a second value `nntid` (mode
-`waitSecond tid ntid`). A process that leaves the active part becomes a relay, which passes every
-value it receives on to its successor, and a process that receives its own initial value is
-elected and stops.
+/-- **Modes of a process in Peterson's ring election.** A process in mode `waitFirst tid` waits
+for the first value of a phase and stores its temporary value `tid`. A process in mode
+`waitSecond tid ntid` waits for the second value and stores both `tid` and the first value
+received, `ntid`. The other two modes are `relay` and `elected`.
 
 Source: introduced here, for the basic algorithm of G. L. Peterson, "An O(n log n) unidirectional
 algorithm for the circular extrema problem", ACM Transactions on Programming Languages and Systems
@@ -68,13 +65,13 @@ each process $0, \dots, n$. Delivering at a process $k$ that is not elected remo
 value $x$ from the channel into $k$, if there is one, and $k$ acts as in Peterson's basic
 algorithm:
 
-* if $x = v(k)$, process $k$ is elected;
-* otherwise, in mode `waitFirst tid` it sends $\max(\mathrm{tid}, x)$ and waits for a second
-  value, keeping $x$ as `ntid`;
-* in mode `waitSecond tid ntid`, if $\max(\mathrm{tid}, x) \le \mathrm{ntid}$ it survives the
-  phase: it takes `ntid` as its new `tid`, starts the next phase and sends the new `tid`;
-  otherwise it becomes a relay;
-* a relay sends $x$ on.
+* if $x = v(k)$, process $k$ is elected, whatever its mode, and sends nothing;
+* if $x \ne v(k)$ and $k$ is in mode `waitFirst tid`, it sends $\max(\mathrm{tid}, x)$ and
+  waits for a second value, keeping $x$ as `ntid`;
+* if $x \ne v(k)$ and $k$ is in mode `waitSecond tid ntid`, it survives the phase when
+  $\max(\mathrm{tid}, x) \le \mathrm{ntid}$: it takes `ntid` as its new `tid`, starts the next
+  phase and sends the new `tid`; otherwise it becomes a relay;
+* if $x \ne v(k)$ and $k$ is a relay, it forwards $x$ to its successor.
 
 Each sending appends a value to the channel into the successor of $k$ and adds one to the number
 of messages sent.
@@ -153,6 +150,15 @@ reachable state of Peterson's basic algorithm:
 4. every process has started at most $\lfloor \log_2 N \rfloor + 1$ phases;
 5. at most $2N \lfloor \log_2 N \rfloor + N$ messages have been sent.
 
+Moreover:
+
+6. every execution, a sequence of deliveries from the initial state, has at most
+   $2N \lfloor \log_2 N \rfloor + N$ deliveries.
+
+So every run of deliveries stops within that many deliveries, in a state that admits none, and
+there, by 2, 1 and the distinctness of the values, exactly the process with the largest initial
+value is elected.
+
 Source's version: Peterson argues phase by phase. An active process survives a phase only if the
 active process to its left does not, so at most $\lfloor m/2 \rfloor$ of $m > 1$ active
 processes survive a phase, and one active process remains after at most $\lfloor \log n \rfloor$
@@ -160,7 +166,9 @@ phases. During each of these phases every process sends two messages, and in the
 one active process sends one message, which is relayed around to the maximum: at most
 $2n \lfloor \log n \rfloor + n$ messages in all. No process except the maximum sees its own
 initial value. Stated here for every reachable state of the asynchronous ring, with the
-processes that have started each phase in place of the active processes of that phase.
+processes that have started each phase in place of the active processes of that phase. Added
+here: the bound 6 on the deliveries of an execution, each of which receives a message sent before
+it.
 
 Source: G. L. Peterson, "An O(n log n) unidirectional algorithm for the circular extrema
 problem", ACM Transactions on Programming Languages and Systems 4(4) (1982), 758–762: the basic
@@ -173,6 +181,8 @@ theorem_wanted peterson_message_complexity {n : ℕ} {v : Fin (n + 1) → ℕ}
       2 * (Finset.univ.filter fun k => p + 1 ≤ s.phase k).card ≤
         (Finset.univ.filter fun k => p ≤ s.phase k).card) ∧
     (∀ s, Reachable v s → ∀ k, s.phase k ≤ Nat.log 2 (n + 1) + 1) ∧
-    (∀ s, Reachable v s → s.sent ≤ 2 * (n + 1) * Nat.log 2 (n + 1) + (n + 1))
+    (∀ s, Reachable v s → s.sent ≤ 2 * (n + 1) * Nat.log 2 (n + 1) + (n + 1)) ∧
+    (∀ ks t, (lts v).MTr (initial v) ks t →
+      ks.length ≤ 2 * (n + 1) * Nat.log 2 (n + 1) + (n + 1))
 
 end Cslib.Distributed.PetersonElection
