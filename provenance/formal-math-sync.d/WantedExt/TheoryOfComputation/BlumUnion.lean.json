@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/BlumUnion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d2762a1dfe0819628c48366819de3e8de28565331f28affac145c2da2cd0997", "rationale": "Also: Move the proved `blum_union` to CSLibExt/TheoryOfComputation/BlumUnion.lean and re-export it here.", "upstream_sha256": "eb9ab1faa165703afd3d0e1d0977083a459c2f9260c5203f9a0ac6c40457756a"}
+  ]
+}
