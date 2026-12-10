@@ -141,11 +141,10 @@ of the Laplace law of location `0` and scale `b` under `x ↦ |x|` is the expone
 
 Source: N. Baumgarten, L. Rumpf, T. Kessler and M. H. Schulz, *A statistical approach for
 identifying single nucleotide variants that affect transcription factor binding*, iScience 27
-(2024) 109765, read in the PubMed Central version (PMC11088338): STAR Methods, Equations 3
-to 5, which give the Laplace density, the density of its absolute value and the distribution
-function `1 - e^{-|x|/b}` of that absolute value. The proof is derived here: for `t ≥ 0` the
-Laplace law gives `[-t, t]` the mass `1 - e^{-t/b}`, which is the exponential distribution
-function of rate `1 / b`. -/
+(2024) 109765, read in the PubMed Central version (PMC11088338): STAR Methods, Equations 3 to 5.
+The distribution function of the absolute value is $0$ for $x<0$ and $1-e^{-x/b}$ for $x\ge 0$.
+The proof is derived here: for `t ≥ 0` the Laplace law gives `[-t, t]` the mass `1 - e^{-t/b}`,
+which is the exponential distribution function of rate `1 / b`. -/
 theorem map_abs_laplaceMeasure (hb : 0 < b) :
     (laplaceMeasure 0 b).map (fun x => |x|) = expMeasure b⁻¹ := by
   have hp := isProbabilityMeasure_laplaceMeasure hb 0
