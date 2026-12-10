@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SelbergSieve.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cf75c176af6797166e990f3c20cfeecbf8564bba17d14ea5839720a3c078fdb0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proof refactor — derive Selberg weighted weight bound from the filtered bound (quality pass); no statement or docstring changes.", "upstream_sha256": "df1d3440f0b08533ef51287dc8a4af2186a1738eb4504bad1fc4984751457879"}
+  ]
+}
