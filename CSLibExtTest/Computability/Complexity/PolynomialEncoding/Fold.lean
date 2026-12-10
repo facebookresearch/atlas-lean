@@ -26,10 +26,10 @@ example : listHead [(3 : ℕ), 4] = 3 := listHead_cons _ _
 example : IsPolyTime fun l : List ℕ => l.reverse := isPolyTime_reverse isPolyTime_fun_id
 
 example : IsPolyTime fun q : List ℕ × List Bool => q.1.zip q.2 :=
-  isPolyTime_zip isPolyTime_fun_fst isPolyTime_fun_snd
+  isPolyTime_zip isPolyTime_prod_fst isPolyTime_prod_snd
 
 example : IsPolyTime fun q : List Bool × List Unit => q.1.drop q.2.length :=
-  isPolyTime_drop isPolyTime_fun_fst isPolyTime_fun_snd
+  isPolyTime_drop isPolyTime_prod_fst isPolyTime_prod_snd
 
 example : IsPolyTime fun q : List Bool × List Unit => q.1.getD q.2.length false :=
-  isPolyTime_getD isPolyTime_fun_fst isPolyTime_fun_snd (isPolyTime_fun_const false)
+  isPolyTime_getD isPolyTime_prod_fst isPolyTime_prod_snd (isPolyTime_fun_const false)

@@ -11,6 +11,7 @@ module
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.Fold
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.MapFirst
+public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -22,8 +23,9 @@ $k$ bits. `UPoly f` says that $a \mapsto$ `List.replicate (f a) ()` is polynomia
 with polynomial-time decoding, `UPoly` is closed under constants, addition, truncated subtraction,
 multiplication, division and remainder, `max` and conditionals, and comparisons of `UPoly`
 functions are polynomial-time. Lengths of polynomial-time lists are `UPoly`, and so are the value
-of a bit string (least significant bit first) modulo a `UPoly` number and its value capped at one.
-Binary numbers are bit strings (`bitsVal_encodeNat`).
+`MetaMathlibExt.TM2Recursive.bitsVal` of a bit string (least significant bit first) modulo a
+`UPoly` number and that value capped at a `UPoly` bound. A binary natural number capped at a
+`UPoly` bound is `UPoly` (`upoly_min_nat`).
 -/
 
 @[expose] public section
@@ -129,8 +131,8 @@ theorem UPoly.mul {f g : α → ℕ} (hf : UPoly f) (hg : UPoly g) : UPoly fun a
   obtain ⟨qf, hqf⟩ := hf.length_bound
   obtain ⟨qg, hqg⟩ := hg.length_bound
   have hs : IsPolyTime fun q : α × List Unit × Unit => q.2.1 ++ List.replicate (f q.1) () :=
-    (isPolyTime_fun_pair (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
-      (isPolyTime_fun_fst.comp hf)).comp isPolyTime_list_append
+    (isPolyTime_fun_pair (isPolyTime_prod_snd.comp isPolyTime_prod_fst)
+      (isPolyTime_prod_fst.comp hf)).comp isPolyTime_list_append
   have hfold : ∀ a (r : List Unit) (acc : List Unit),
       r.foldl (fun acc (_ : Unit) => acc ++ List.replicate (f a) ()) acc =
         acc ++ List.replicate (r.length * f a) () := by
@@ -187,13 +189,13 @@ theorem upoly_divmod {f m : α → ℕ} (hf : UPoly f) (hm : UPoly m) :
   obtain ⟨qf, hqf⟩ := hf.length_bound
   have hs : IsPolyTime fun q : α × (List Unit × List Unit) × Unit => udivStep (m q.1) q.2.1 := by
     have h21 : IsPolyTime fun q : α × (List Unit × List Unit) × Unit => q.2.1 :=
-      isPolyTime_fun_snd.comp isPolyTime_fun_fst
+      isPolyTime_prod_snd.comp isPolyTime_prod_fst
     have hr : IsPolyTime fun q : α × (List Unit × List Unit) × Unit => q.2.1.1 :=
-      h21.comp isPolyTime_fun_fst
+      h21.comp isPolyTime_prod_fst
     have hq : IsPolyTime fun q : α × (List Unit × List Unit) × Unit => q.2.1.2 :=
-      h21.comp isPolyTime_fun_snd
+      h21.comp isPolyTime_prod_snd
     refine isPolyTime_congr (isPolyTime_fun_ite (isPolyTime_ueq
-      ((upoly_of_unit hr).add (upoly_const 1)) (isPolyTime_fun_fst.comp hm))
+      ((upoly_of_unit hr).add (upoly_const 1)) (isPolyTime_prod_fst.comp hm))
       (isPolyTime_fun_pair (isPolyTime_fun_const []) ((isPolyTime_fun_pair hq
         (isPolyTime_fun_const ())).comp isPolyTime_list_concat))
       (isPolyTime_fun_pair ((isPolyTime_fun_pair hr (isPolyTime_fun_const ())).comp
@@ -213,10 +215,10 @@ theorem upoly_divmod {f m : α → ℕ} (hf : UPoly f) (hm : UPoly m) :
   · exact udivStep_foldl (m a) (f a)
 
 theorem UPoly.mod {f m : α → ℕ} (hf : UPoly f) (hm : UPoly m) : UPoly fun a => f a % m a :=
-  (upoly_divmod hf hm).comp isPolyTime_fun_fst
+  (upoly_divmod hf hm).comp isPolyTime_prod_fst
 
 theorem UPoly.div {f m : α → ℕ} (hf : UPoly f) (hm : UPoly m) : UPoly fun a => f a / m a :=
-  (upoly_divmod hf hm).comp isPolyTime_fun_snd
+  (upoly_divmod hf hm).comp isPolyTime_prod_snd
 
 /-- **Unary ranges are polynomial-time.** For a `UPoly` number $n$, the list
 $[0, 1, \dots, n - 1]$ of unary numbers. -/
@@ -224,7 +226,7 @@ theorem isPolyTime_urange {n : α → ℕ} (hn : UPoly n) :
     IsPolyTime fun a => (List.range (n a)).map fun k => List.replicate k () := by
   obtain ⟨qn, hqn⟩ := hn.length_bound
   have hacc : IsPolyTime fun q : α × List (List Unit) × Unit => q.2.1 :=
-    isPolyTime_fun_snd.comp isPolyTime_fun_fst
+    isPolyTime_prod_snd.comp isPolyTime_prod_fst
   have hs : IsPolyTime fun q : α × List (List Unit) × Unit =>
       q.2.1 ++ [List.replicate q.2.1.length ()] :=
     (isPolyTime_fun_pair hacc (upoly_length hacc)).comp isPolyTime_list_concat
@@ -253,44 +255,16 @@ theorem isPolyTime_urange {n : α → ℕ} (hn : UPoly n) :
     have h1 := hqn a
     exact Nat.mul_le_mul ((Nat.min_le_right _ _).trans h1) (by omega)
 
-/-- The unary number $n$ as a list of `false`, `List.replicate n false`. -/
+/-- **Unary numbers as bit strings.** If $n : \alpha \to \mathbb{N}$ is `UPoly`, then
+$a \mapsto$ `List.replicate (n a) false` is polynomial-time. -/
 theorem isPolyTime_replicate_false {n : α → ℕ} (hn : UPoly n) :
     IsPolyTime fun a => List.replicate (n a) false :=
   isPolyTime_congr (isPolyTime_map (g := fun _ _ => false) hn (isPolyTime_fun_const false))
     (fun a => by simp)
 
-/-- **Right folds with bounded values are `UPoly`.** If `l` is polynomial-time, the step
-`(a, acc, x) ↦ f a x |acc|` and the start are `UPoly`, and every value of the step and the start
-is at most a `UPoly` bound, then `a ↦ (l a).foldr (f a) (init a)` is `UPoly`. -/
-theorem upoly_foldr {γ : Type} [BitstringEncoding γ] [Inhabited γ] [PolyDecode γ]
-    {l : α → List γ} {f : α → γ → ℕ → ℕ} {init b : α → ℕ} (hl : IsPolyTime l)
-    (hf : UPoly fun q : α × List Unit × γ => f q.1 q.2.2 q.2.1.length) (hi : UPoly init)
-    (hb : UPoly b) (hinit : ∀ a, init a ≤ b a) (hfb : ∀ a x n, f a x n ≤ b a) :
-    UPoly fun a => (l a).foldr (f a) (init a) := by
-  obtain ⟨qb, hqb⟩ := hb.length_bound
-  have hfold : ∀ a (r : List γ) (n : ℕ),
-      r.foldl (fun acc x => List.replicate (f a x acc.length) ()) (List.replicate n ()) =
-        List.replicate (r.foldl (fun n x => f a x n) n) () := by
-    intro a r
-    induction r with
-    | nil => intro n; rfl
-    | cons x r ih =>
-      intro n
-      simp only [List.foldl_cons, List.length_replicate]
-      exact ih _
-  refine isPolyTime_congr (isPolyTime_foldl (init := fun a => List.replicate (init a) ())
-    (step := fun a acc x => List.replicate (f a x acc.length) ()) (isPolyTime_reverse hl) hi hf
-    qb (fun a k => ?_)) (fun a => ?_)
-  · rw [hfold, length_encode_unit_list, List.length_replicate]
-    have : ∀ (r : List γ) (n : ℕ), n ≤ b a → r.foldl (fun n x => f a x n) n ≤ b a := by
-      intro r
-      induction r with
-      | nil => intro n h; exact h
-      | cons x r ih => intro n _; exact ih _ (hfb a x n)
-    exact (this _ _ (hinit a)).trans (hqb a)
-  · rw [hfold, List.foldl_reverse]
-
-/-- **Replacing an element at a unary index is polynomial-time.** -/
+/-- **Replacing an element at a unary index is polynomial-time.** If `l : α → List γ`, the
+unary index `n : α → List Unit` and the new element `x : α → γ` are polynomial-time, then
+`a ↦ (l a).set (n a).length (x a)` is polynomial-time. -/
 theorem isPolyTime_set {γ : Type} [BitstringEncoding γ] [Inhabited γ] [PolyDecode γ]
     {l : α → List γ} {n : α → List Unit} {x : α → γ} (hl : IsPolyTime l) (hn : IsPolyTime n)
     (hx : IsPolyTime x) : IsPolyTime fun a => (l a).set (n a).length (x a) := by
@@ -330,56 +304,48 @@ theorem upoly_foldr_drop {γ : Type} [BitstringEncoding γ] [Inhabited γ] [Poly
     exact (hB a _).trans (hqb a)
   · rw [hfold, List.foldl_reverse]
 
+/-- **Right folds with bounded values are `UPoly`.** If `l` is polynomial-time, the step
+`(a, acc, x) ↦ f a x |acc|` and the start are `UPoly`, and every value of the step and the start
+is at most a `UPoly` bound, then `a ↦ (l a).foldr (f a) (init a)` is `UPoly`. -/
+theorem upoly_foldr {γ : Type} [BitstringEncoding γ] [Inhabited γ] [PolyDecode γ]
+    {l : α → List γ} {f : α → γ → ℕ → ℕ} {init b : α → ℕ} (hl : IsPolyTime l)
+    (hf : UPoly fun q : α × List Unit × γ => f q.1 q.2.2 q.2.1.length) (hi : UPoly init)
+    (hb : UPoly b) (hinit : ∀ a, init a ≤ b a) (hfb : ∀ a x n, f a x n ≤ b a) :
+    UPoly fun a => (l a).foldr (f a) (init a) :=
+  upoly_foldr_drop hl hf hi hb (fun a j => by
+    cases (l a).drop j with
+    | nil => exact hinit a
+    | cons x r => exact hfb a x _)
+
 end basic
 
 /-! ### Bit strings -/
 
-/-- **Value of a bit string.** For bits $b_0, b_1, \dots$ (least significant first),
-`bitsVal [] = 0` and `bitsVal (b :: bs) = b.toNat + 2 * bitsVal bs`. -/
-def bitsVal : List Bool → ℕ
-  | [] => 0
-  | b :: bs => b.toNat + 2 * bitsVal bs
-
-theorem bitsVal_encodePosNum : ∀ p : PosNum, bitsVal (Computability.encodePosNum p) = p
-  | .one => rfl
-  | .bit0 p => by
-    simp only [Computability.encodePosNum, bitsVal, bitsVal_encodePosNum p, PosNum.cast_bit0,
-      Bool.toNat_false]
-    ring
-  | .bit1 p => by
-    simp only [Computability.encodePosNum, bitsVal, bitsVal_encodePosNum p, PosNum.cast_bit1,
-      Bool.toNat_true]
-    ring
-
-/-- Mathlib's binary encoding of a natural number lists its bits, least significant first. -/
-theorem bitsVal_encodeNat (n : ℕ) : bitsVal (Computability.encodeNat n) = n := by
-  rw [Computability.encodeNat]
-  rcases h : (n : Num) with _ | p
-  · have : n = 0 := by simpa using congrArg (fun x : Num => (x : ℕ)) h
-    simp [Computability.encodeNum, bitsVal, this]
-  · have : n = (p : ℕ) := by simpa using congrArg (fun x : Num => (x : ℕ)) h
-    simp [Computability.encodeNum, bitsVal_encodePosNum, this]
+private theorem bitsVal_cons (b : Bool) (l : List Bool) :
+    TM2Recursive.bitsVal (b :: l) = b.toNat + 2 * TM2Recursive.bitsVal l := by
+  cases b <;> simp [TM2Recursive.bitsVal]; omega
 
 theorem foldl_reverse_mod (m : ℕ) (l : List Bool) :
-    l.reverse.foldl (fun acc b => (2 * acc + b.toNat) % m) 0 = bitsVal l % m := by
+    l.reverse.foldl (fun acc b => (2 * acc + b.toNat) % m) 0 =
+      TM2Recursive.bitsVal l % m := by
   rw [List.foldl_reverse]
   induction l with
-  | nil => simp [bitsVal]
+  | nil => simp [TM2Recursive.bitsVal]
   | cons b bs ih =>
-    rw [List.foldr_cons, ih, bitsVal]
-    have h : 2 * bitsVal bs + b.toNat =
-        (2 * (bitsVal bs % m) + b.toNat) + m * (2 * (bitsVal bs / m)) := by
-      linarith [Nat.div_add_mod (bitsVal bs) m]
-    rw [show b.toNat + 2 * bitsVal bs = 2 * bitsVal bs + b.toNat by ring, h,
-      Nat.add_mul_mod_self_left]
+    rw [List.foldr_cons, ih, bitsVal_cons]
+    generalize TM2Recursive.bitsVal bs = v
+    have h : 2 * v + b.toNat = (2 * (v % m) + b.toNat) + m * (2 * (v / m)) := by
+      linarith [Nat.div_add_mod v m]
+    rw [show b.toNat + 2 * v = 2 * v + b.toNat by ring, h, Nat.add_mul_mod_self_left]
 
 theorem foldl_reverse_min (c : ℕ) (l : List Bool) :
-    l.reverse.foldl (fun acc b => min (2 * acc + b.toNat) c) 0 = min (bitsVal l) c := by
+    l.reverse.foldl (fun acc b => min (2 * acc + b.toNat) c) 0 =
+      min (TM2Recursive.bitsVal l) c := by
   rw [List.foldl_reverse]
   induction l with
-  | nil => simp [bitsVal]
+  | nil => simp [TM2Recursive.bitsVal]
   | cons b bs ih =>
-    rw [List.foldr_cons, ih, bitsVal]
+    rw [List.foldr_cons, ih, bitsVal_cons]
     have := Bool.toNat_le b
     omega
 
@@ -388,19 +354,19 @@ section bits
 variable {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
 
 theorem upoly_bitsVal_mod {l : α → List Bool} {m : α → ℕ} (hl : IsPolyTime l) (hm : UPoly m)
-    (hpos : ∀ a, 0 < m a) : UPoly fun a => bitsVal (l a) % m a := by
+    (hpos : ∀ a, 0 < m a) : UPoly fun a => TM2Recursive.bitsVal (l a) % m a := by
   obtain ⟨qm, hqm⟩ := hm.length_bound
   have hacc : UPoly fun q : α × List Unit × Bool => q.2.1.length :=
-    upoly_of_unit (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
+    upoly_of_unit (isPolyTime_prod_snd.comp isPolyTime_prod_fst)
   have hb : UPoly fun q : α × List Unit × Bool => q.2.2.toNat :=
-    UPoly.congr (UPoly.ite (isPolyTime_fun_snd.comp isPolyTime_fun_snd) (upoly_const 1)
+    UPoly.congr (UPoly.ite (isPolyTime_prod_snd.comp isPolyTime_prod_snd) (upoly_const 1)
       (upoly_const 0)) (fun q => by
       rcases q with ⟨x, y, b⟩
       cases b <;> rfl)
   have hs : UPoly fun q : α × List Unit × Bool => (2 * q.2.1.length + q.2.2.toNat) % m q.1 := by
     have h2 : UPoly fun q : α × List Unit × Bool => 2 * q.2.1.length :=
       UPoly.congr (hacc.add hacc) (fun q => (two_mul _).symm)
-    exact (h2.add hb).mod (hm.comp isPolyTime_fun_fst)
+    exact (h2.add hb).mod (hm.comp isPolyTime_prod_fst)
   have hfold : ∀ a (r : List Bool) (n : ℕ),
       r.foldl (fun acc b => List.replicate ((2 * acc.length + b.toNat) % m a) ())
         (List.replicate n ()) =
@@ -424,12 +390,12 @@ theorem upoly_bitsVal_mod {l : α → List Bool} {m : α → ℕ} (hl : IsPolyTi
   · rw [show ([] : List Unit) = List.replicate 0 () from rfl, hfold, foldl_reverse_mod]
 
 theorem upoly_bitsVal_min {l : α → List Bool} {c : α → ℕ} (hl : IsPolyTime l) (hc : UPoly c) :
-    UPoly fun a => min (bitsVal (l a)) (c a) := by
+    UPoly fun a => min (TM2Recursive.bitsVal (l a)) (c a) := by
   obtain ⟨qc, hqc⟩ := hc.length_bound
   have hacc : UPoly fun q : α × List Unit × Bool => q.2.1.length :=
-    upoly_of_unit (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
+    upoly_of_unit (isPolyTime_prod_snd.comp isPolyTime_prod_fst)
   have hb : UPoly fun q : α × List Unit × Bool => q.2.2.toNat :=
-    UPoly.congr (UPoly.ite (isPolyTime_fun_snd.comp isPolyTime_fun_snd) (upoly_const 1)
+    UPoly.congr (UPoly.ite (isPolyTime_prod_snd.comp isPolyTime_prod_snd) (upoly_const 1)
       (upoly_const 0)) (fun q => by
       rcases q with ⟨x, y, b⟩
       cases b <;> rfl)
@@ -437,7 +403,7 @@ theorem upoly_bitsVal_min {l : α → List Bool} {c : α → ℕ} (hl : IsPolyTi
       min (2 * q.2.1.length + q.2.2.toNat) (c q.1) := by
     have h2 : UPoly fun q : α × List Unit × Bool => 2 * q.2.1.length :=
       UPoly.congr (hacc.add hacc) (fun q => (two_mul _).symm)
-    exact (h2.add hb).min (hc.comp isPolyTime_fun_fst)
+    exact (h2.add hb).min (hc.comp isPolyTime_prod_fst)
   have hfold : ∀ a (r : List Bool) (n : ℕ),
       r.foldl (fun acc b => List.replicate (min (2 * acc.length + b.toNat) (c a)) ())
         (List.replicate n ()) =
@@ -460,11 +426,12 @@ theorem upoly_bitsVal_min {l : α → List Bool} {c : α → ℕ} (hl : IsPolyTi
     exact (hle _ 0 (Nat.zero_le _)).trans (hqc a)
   · rw [show ([] : List Unit) = List.replicate 0 () from rfl, hfold, foldl_reverse_min]
 
-/-- A binary natural number capped at a `UPoly` bound is `UPoly`. -/
+/-- **A binary number capped at a unary bound.** If `v : α → ℕ` is polynomial-time (for the
+binary encoding of `ℕ`) and `c` is `UPoly`, then `a ↦ min (v a) (c a)` is `UPoly`. -/
 theorem upoly_min_nat {v : α → ℕ} {c : α → ℕ} (hv : IsPolyTime v) (hc : UPoly c) :
     UPoly fun a => min (v a) (c a) :=
   isPolyTime_congr (upoly_bitsVal_min (hv.comp polyEncode) hc) (fun a => by
-    simp [bitEncode_nat, bitsVal_encodeNat])
+    simp [bitEncode_nat, TM2Recursive.bitsVal_encodeNat])
 
 end bits
 

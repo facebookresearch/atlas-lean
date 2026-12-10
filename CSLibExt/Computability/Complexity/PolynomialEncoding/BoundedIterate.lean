@@ -42,11 +42,11 @@ variable {β βΓ : Type} {eβ : β → List βΓ} {f : β → β} (h : TM2Compu
 
 /-- **Time bound of the bounded iteration.** For a machine with time bound $T$ and a bound $B$ on
 the lengths of the values reached, the polynomial $4X + 2 + (X + 1)(T \circ B + 4B + 3)$. -/
-noncomputable def boundedIterTime (B : Polynomial ℕ) : Polynomial ℕ :=
+private noncomputable def boundedIterTime (B : Polynomial ℕ) : Polynomial ℕ :=
   Polynomial.C 4 * Polynomial.X + Polynomial.C 2 + (Polynomial.X + 1) *
     (h.time.comp B + Polynomial.C 4 * B + Polynomial.C 3)
 
-theorem boundedIter_run (B : Polynomial ℕ) (b : β)
+private theorem boundedIter_run (B : Polynomial ℕ) (b : β)
     (hB : ∀ i ≤ (eβ b).length + 1, (eβ (f^[i] b)).length ≤ B.eval (eβ b).length) :
     ∃ s ≤ (boundedIterTime h B).eval (eβ b).length,
       (flip bind (iterTM h.tm (glue h h)).step)^[s]
@@ -83,7 +83,7 @@ $B$ bounding, for every $a$, the lengths of the encodings of the first $n + 1$ i
 from $g(a)$, where $n$ is the length of the encoding of $g(a)$: the computation of
 $a \mapsto f^{n+1}(g(a))$ with the input encoded as the encoding of $g(a)$, by the iterated
 machine of $h$ with time bound `boundedIterTime h B`. -/
-noncomputable def boundedIterComputable {α : Type} (g : α → β) (B : Polynomial ℕ)
+private noncomputable def boundedIterComputable {α : Type} (g : α → β) (B : Polynomial ℕ)
     (hB : ∀ a, ∀ i ≤ (eβ (g a)).length + 1,
       (eβ (f^[i] (g a))).length ≤ B.eval (eβ (g a)).length) :
     TM2ComputableInPolyTime (fun a => eβ (g a)) eβ
