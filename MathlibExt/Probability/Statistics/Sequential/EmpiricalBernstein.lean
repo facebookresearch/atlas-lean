@@ -74,9 +74,9 @@ the target is the running average conditional mean, which need not be constant.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
 nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
-DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
-§4.1,
-Theorem 4, equation (23). -/
+DOI 10.1214/20-AOS1991,
+[publisher PDF](https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf),
+§4.1, Theorem 4, (4.1), p. 1069. -/
 theorem empiricalBernstein_confidenceSequence (hab : a < b)
     (hX : ∀ i, StronglyMeasurable[ℱ (i + 1)] (X i))
     (hP : ∀ i, StronglyMeasurable[ℱ i] (P i))

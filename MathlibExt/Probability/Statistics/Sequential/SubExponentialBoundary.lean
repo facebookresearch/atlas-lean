@@ -40,9 +40,10 @@ real-valued measure zero to any set of infinite measure.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
 nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
-DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
-§2,
-Definitions 1 and 2, (4)–(6), with initial mean bound one. -/
+DOI 10.1214/20-AOS1991,
+[publisher PDF](https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf),
+§2, Definition 1, (2.2)–(2.3), p. 1059, and Definition 2, (2.4), p. 1060, with initial
+mean bound one. -/
 def IsSubExponentialBoundary (μ : Measure Ω) (ℱ : Filtration ℕ m) (c α : ℝ)
     (u : ℝ → ℝ) : Prop :=
   Measurable u ∧ ∀ S V : ℕ → Ω → ℝ,
@@ -63,10 +64,10 @@ at zero scale and $\psi_{E,c}(\lambda)=(-\log(1-c\lambda)-c\lambda)/c^2$ otherwi
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
 nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
-DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
-§2,
-Lemma 1, equation (7), for the scaled exponential cumulant and initial mean bound one
-(the source states the bound for $0<\alpha<1$). -/
+DOI 10.1214/20-AOS1991,
+[publisher PDF](https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf),
+§2, Lemma 1, (2.5), p. 1061, for the scaled exponential cumulant and initial mean bound
+one (the source states the bound for $0<\alpha<1$). -/
 theorem isSubExponentialBoundary_linear {c l α : ℝ}
     (hl : 0 < l) (hlc : c * l < 1) (hα : 0 < α) :
     IsSubExponentialBoundary μ ℱ c α
