@@ -163,6 +163,12 @@ private theorem norm_sq_sqrtVec {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) :
   rw [EuclideanSpace.norm_sq_eq]
   simp [sqrtVec, Real.sq_sqrt (hp _)]
 
+/-- For nonnegative `p` on a finite index type with `∑ᵢ pᵢ = 1`, the vector `(√pᵢ)ᵢ` has
+norm `1`. -/
+private theorem norm_sqrtVec_of_sum_eq_one {p : ι → ℝ} (hp₀ : ∀ i, 0 ≤ p i)
+    (hp₁ : ∑ i, p i = 1) : ‖sqrtVec p‖ = 1 :=
+  (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 ((norm_sq_sqrtVec hp₀).trans hp₁)
+
 /-- The orthogonal projection onto the complement of a unit vector `u` has squared norm
 `‖t‖² - ⟪u, t⟫²`. -/
 private theorem norm_sq_starProjection_orthogonal_unit {E : Type*} [NormedAddCommGroup E]
@@ -286,19 +292,12 @@ theorem hasLaw_inner_starProjection_orthogonal_sqrt {p : ι → ℝ} (hp₀ : �
       (gaussianReal 0
         (‖t‖ ^ 2 - ⟪(WithLp.toLp 2 fun i => √(p i) : EuclideanSpace ℝ ι), t⟫ ^ 2).toNNReal)
       (stdGaussian (EuclideanSpace ℝ ι)) := by
-  have h := norm_sq_sqrtVec hp₀
-  rw [hp₁] at h
-  have hu : ‖sqrtVec p‖ = 1 := (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h
-  change HasLaw (fun z => ⟪(ℝ ∙ sqrtVec p)ᗮ.starProjection z, t⟫)
-    (gaussianReal 0 (‖t‖ ^ 2 - ⟪sqrtVec p, t⟫ ^ 2).toNNReal) _
-  rw [← norm_sq_starProjection_orthogonal_unit hu t]
-  exact hasLaw_inner_starProjection _ t
+  simpa only [norm_sq_starProjection_orthogonal_unit (norm_sqrtVec_of_sum_eq_one hp₀ hp₁) t]
+    using! hasLaw_inner_starProjection (ℝ ∙ sqrtVec p)ᗮ t
 
 private theorem norm_sqrtVec {Y : Ω → ι} (hY : AEMeasurable Y P) {p : ι → ℝ}
-    (hp : ∀ i, P.real (Y ⁻¹' {i}) = p i) : ‖sqrtVec p‖ = 1 := by
-  have h := norm_sq_sqrtVec (p := p) fun i => (hp i) ▸ measureReal_nonneg
-  rw [sum_eq_one hY hp] at h
-  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h
+    (hp : ∀ i, P.real (Y ⁻¹' {i}) = p i) : ‖sqrtVec p‖ = 1 :=
+  norm_sqrtVec_of_sum_eq_one (fun i => (hp i) ▸ measureReal_nonneg) (sum_eq_one hY hp)
 
 omit [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
 private theorem finrank_orthogonal_sqrtVec {p : ι → ℝ} (hu : ‖sqrtVec p‖ = 1) :
@@ -321,15 +320,13 @@ theorem tendstoInDistribution_pearsonResidual [DecidableEq ι] {X : ℕ → Ω �
       (fun z => (ℝ ∙ (WithLp.toLp 2 fun i => √(p i) : EuclideanSpace ℝ ι))ᗮ.starProjection z)
       (fun _ => P) (stdGaussian (EuclideanSpace ℝ ι)) := by
   have hY : AEMeasurable (X 0) P := (hident 0).aemeasurable_fst
-  have hu : ‖sqrtVec p‖ = 1 := norm_sqrtVec hY hX0
   have hlaw : ∀ t : EuclideanSpace ℝ ι,
       HasLaw (fun z => ⟪(ℝ ∙ sqrtVec p)ᗮ.starProjection z, t⟫)
         (gaussianReal 0 (Var[fun ω => ⟪increment p (X 0 ω), t⟫; P]).toNNReal)
         (stdGaussian (EuclideanSpace ℝ ι)) := by
     intro t
-    rw [variance_inner_increment hY hX0 hpos t,
-      ← norm_sq_starProjection_orthogonal_unit hu t]
-    exact hasLaw_inner_starProjection _ t
+    rw [variance_inner_increment hY hX0 hpos t]
+    exact hasLaw_inner_starProjection_orthogonal_sqrt (fun i => (hpos i).le) (sum_eq_one hY hX0) t
   have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub
     (X := fun k ω => increment p (X k ω)) (by fun_prop) hlaw (memLp_comp_of_discrete hY _)
     (hindep.comp (fun _ => increment p) fun _ => Measurable.of_discrete)
