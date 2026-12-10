@@ -164,17 +164,31 @@ private lemma lower_bound (t : ℕ) : t ≤ representableCount (2 ^ (8 * t + 4))
   simpa only [hc, representableCount] using Set.ncard_le_ncard h (finite_representable _)
 
 /--
-Resolved false: Yokota's bound `F(N) ≥ log N - O(log log N)` shows `F(N)` is not `o(log N)`.
-erdosproblems.com/309 lists the problem as disproved.
+The number $F(N)$ of positive integers that are sums of distinct unit fractions with
+denominators in $\{1, \ldots, N\}$ is not $o(\log N)$ as $N \to \infty$ (Erdős Problem 309,
+second question).
 
-Source: T. F. Bloom, Erdős Problems, Problem
-#309, https://www.erdosproblems.com/309 (status DISPROVED (LEAN)); P. Erdős and R. L. Graham, Old
-and new problems and results in combinatorial number theory (1980); resolution: H. Yokota, On number
-of integers representable as a sum of unit fractions. II, J. Number Theory (1997), 162-169; E. S.
-Croot III, On some questions of Erdős and Graham about Egyptian fractions, Mathematika (1999),
-359-372, erdosproblems.com/309: trivially F(N) ≤ log N + O(1); Yokota proved F(N) ≥ log N - O(log
-log N); Croot showed every integer up to ∑_{n≤N} 1/n - (9/2 + o(1))(log log N)^2/log N is
-representable, https://www.erdosproblems.com/309.
+The Erdős Problems record (page read 10 December 2026) notes that trivially
+$F(N) \le \log N + O(1)$, that Yokota (1997) proved $F(N) \ge \log N - O(\log \log N)$, and that
+Croot (1999) proved that every integer at most
+$\sum_{n \le N} 1/n - (9/2 + o(1))(\log \log N)^2/\log N$ can be so represented.
+
+Source: T. F. Bloom, Erdős Problem #309, <https://www.erdosproblems.com/309> (page read
+10 December 2026).
+
+Source: P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number
+theory (1980).
+
+Source: H. Yokota, On number of integers representable as sums of unit fractions, Canad. Math.
+Bull. 33 (1990), §1, p. 235, <https://doi.org/10.4153/CMB-1990-037-0> (states that the number of
+such integers is at least $(1/2 - \varepsilon(N)) \log N$, where
+$\varepsilon(N) = \log \log N / \log N \to 0$).
+
+Source: H. Yokota, On number of integers representable as a sum of unit fractions. II, J. Number
+Theory (1997), 162-169.
+
+Source: E. S. Croot III, On some questions of Erdős and Graham about Egyptian fractions,
+Mathematika (1999), 359-372.
 -/
 public theorem representableCountLittleO_refuted : ¬ representableCountLittleO := by
   intro h
