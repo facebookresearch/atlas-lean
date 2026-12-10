@@ -38,6 +38,21 @@ def rendered(text: str) -> str:
                      for part in paragraphs)
 
 
+class RunSync(unittest.TestCase):
+    def test_a_checkout_from_before_the_regroup_runs_its_copy_at_the_root_of_scripts(self) -> None:
+        # An earlier batch's checkout has sync_wiki.py at scripts/, where it was before scripts/ was regrouped by
+        # mechanism; a later checkout's copy is at scripts/graph/, and that one runs.
+        script = "import pathlib, sys\npathlib.Path(sys.argv[sys.argv.index('--report') + 1]).write_text(__file__)\n"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            report = root / "report.json"
+            for copy in (root / "scripts" / "sync_wiki.py", root / "scripts" / "graph" / "sync_wiki.py"):
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                copy.write_text(script)
+                status, output = batch.run_sync(root, "a" * 40, report, check=True)
+                self.assertEqual((status, Path(report.read_text()).resolve()), (0, copy), output)
+
+
 class Trailers(unittest.TestCase):
     def test_both_trailers_once_each(self) -> None:
         base, through = "a" * 40, "b" * 40
