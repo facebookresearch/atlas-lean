@@ -81,9 +81,9 @@ open MeasureTheory (exists_measure_Icc_mul_pos_of_measure_Ioi_pos)
 variable {n : ℕ}
 
 /-- **Row-normalized random weights.** For raw weights `x : Fin n × Fin n → ℝ`, the matrix with
-`w_ij = x_ij / ∑_{k ≠ i} x_ik` for `i ≠ j` and `w_ii = 0`, except that a row with
-`∑_{k ≠ i} x_ik = 0` has `w_ii = 1` and `w_ij = 0` for `j ≠ i`; the diagonal raw weights `x_ii`
-are not used, and `x / 0` is read as `0`.
+$w_{ij} = x_{ij} / \sum_{k \ne i} x_{ik}$ for $i \ne j$ and $w_{ii} = 0$, except that a row with
+$\sum_{k \ne i} x_{ik} = 0$ has $w_{ii} = 1$ and $w_{ij} = 0$ for $j \ne i$; the diagonal raw
+weights $x_{ii}$ are not used, and $x / 0$ is read as $0$.
 
 Source: introduced here, for the row-normalized weights of B. Adlam and M. A. Nowak, "Universality
 of fixation probabilities in randomly structured populations", Sci. Rep. 4 (2014) 6692,
@@ -1019,23 +1019,25 @@ private theorem not_transient_one {S : Finset (Fin 1)} (hS0 : S ≠ ∅) : S = u
   simp only [mem_univ, iff_true]
   rwa [Subsingleton.elim w v]
 
-/-- **Universality of Moran fixation on random graphs, row-normalized weights.** Let `μ` be a
-probability measure on `ℝ` with `μ((-∞, 0)) = 0` and `μ((0, ∞)) > 0`, whose tail satisfies
-`μ((x, ∞)) ≤ C₀ e^{-x^{1/C₀}}` for every `x > 0`, for some `C₀ > 0`. For each `n ≥ 1` let the raw
-weights `x_ij`, for `i, j ∈ {0, …, n - 1}`, be independent with law `μ` (the diagonal ones are not
-used), and let `W` be their row-normalized matrix (`normalizedWeights`). Then there are
-`C, ξ, ν > 0`, independent of `n`, such that for every `n ≥ 1` there is a measurable set of raw
-weights, of probability greater than `1 - exp(-ν (log n)^{1 + ξ})`, on which, for every mutant
-fitness `r > 0`, the absorption equations of the Moran process on `W` (`IsFixationFunction r W`)
-have a solution, and every solution `φ` satisfies
-`|(1 / n) ∑_v φ {v} - ρ_n(r)| ≤ C (log n)^{C + C ξ} / √n`, where `ρ_n(r) = (1 - r⁻¹) / (1 - r⁻ⁿ)`,
-with `ρ_n(1) = 1 / n`, is the fixation probability of a single mutant in a well-mixed population
-(`moranFixation r n 1`).
+/-- **Universality of Moran fixation on random graphs, row-normalized weights.** Let $\mu$ be a
+probability measure on $\mathbb{R}$ with $\mu((-\infty, 0)) = 0$ and $\mu((0, \infty)) > 0$, whose
+tail satisfies $\mu((x, \infty)) \le C_0 e^{-x^{1/C_0}}$ for every $x > 0$, for some $C_0 > 0$. For
+each $n \ge 1$ let the raw weights $x_{ij}$, for $i, j \in \lbrace 0, \dots, n - 1 \rbrace$, be
+independent with law $\mu$ (the diagonal ones are not used), and let $W$ be their row-normalized
+matrix (`normalizedWeights`). Then there are $C, \xi, \nu > 0$, independent of $n$, such that for
+every $n \ge 1$ there is a measurable set of raw weights, of probability greater than
+$1 - \exp(-\nu (\log n)^{1 + \xi})$, on which, for every mutant fitness $r > 0$, the absorption
+equations of the Moran process on $W$ (`IsFixationFunction r W`) have a solution, and every
+solution $\varphi$ satisfies
+$|\frac{1}{n} \sum_v \varphi(\lbrace v \rbrace) - \rho_n(r)| \le C (\log n)^{C + C \xi} / \sqrt{n}$,
+where $\rho_n(r) = (1 - r^{-1}) / (1 - r^{-n})$, with $\rho_n(1) = 1 / n$, is the fixation
+probability of a single mutant in a well-mixed population (`moranFixation r n 1`).
 
 Source's version: Adlam and Nowak state the bound, with probability greater than
-`1 - exp(-ν (log n)^{1 + ξ})`, for a mutant placed at a uniformly random vertex (Theorem 2.1); its
-proof works with events of high probability, which Remark 2.3 defines for `n ≥ n₀(ν, ξ)`. The
-statement for every `n ≥ 1` and the existence of a solution are derived here.
+$1 - \exp(-\nu (\log n)^{1 + \xi})$, for a mutant placed at a uniformly random vertex
+(Theorem 2.1); its proof works with events of high probability, which Remark 2.3 defines for
+$n \ge n_0(\nu, \xi)$. The statement for every $n \ge 1$ and the existence of a solution are
+derived here.
 
 Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
 populations", Sci. Rep. 4 (2014) 6692, main text (the universality theorem) and Supplementary
@@ -1243,28 +1245,29 @@ theorem universality_normalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.
     have := mul_le_mul_of_nonneg_right hν14 (sq_nonneg ℓ)
     linarith
 
-/-- **Universality of Moran fixation on random graphs, unnormalized weights.** Let `μ` be a
-probability measure on `ℝ` with `μ((-∞, 0)) = 0` and `μ((0, ∞)) > 0`, whose tail satisfies
-`μ((x, ∞)) ≤ C₀ e^{-x^{1/C₀}}` for every `x > 0`, for some `C₀ > 0`. For each `n ≥ 1` let the
-weights `w_ij = x_ij`, for `i, j ∈ {0, …, n - 1}`, be independent with law `μ`, unnormalized, and
-let the Moran process choose the edge `(i, j)` with probability `w_ij r_i / ∑_{k,l} w_kl r_k`, where
-`r_i` is the fitness of `i` (`IsEdgeFixationFunction`). Then there are `C, ξ, ν > 0`, independent of
-`n`, such that for every `n ≥ 1` there is a measurable set of weights, of probability greater than
-`1 - exp(-ν (log n)^{1 + ξ})`, on which, for every mutant fitness `r > 0`, the absorption equations
-have a solution, and every solution `φ` satisfies
-`|(1 / n) ∑_v φ {v} - ρ_n(r)| ≤ C (log n)^{C + C ξ} / √n`, where `ρ_n(r) = (1 - r⁻¹) / (1 - r⁻ⁿ)`,
-with `ρ_n(1) = 1 / n`, is the fixation probability of a single mutant in a well-mixed population
-(`moranFixation r n 1`).
+/-- **Universality of Moran fixation on random graphs, unnormalized weights.** Let $\mu$ be a
+probability measure on $\mathbb{R}$ with $\mu((-\infty, 0)) = 0$ and $\mu((0, \infty)) > 0$, whose
+tail satisfies $\mu((x, \infty)) \le C_0 e^{-x^{1/C_0}}$ for every $x > 0$, for some $C_0 > 0$. For
+each $n \ge 1$ let the weights $w_{ij} = x_{ij}$, for $i, j \in \lbrace 0, \dots, n - 1 \rbrace$,
+be independent with law $\mu$, unnormalized, and let the Moran process choose the edge $(i, j)$
+with probability $w_{ij} r_i / \sum_{k,l} w_{kl} r_k$, where $r_i$ is the fitness of $i$
+(`IsEdgeFixationFunction`). Then there are $C, \xi, \nu > 0$, independent of $n$, such that for
+every $n \ge 1$ there is a measurable set of weights, of probability greater than
+$1 - \exp(-\nu (\log n)^{1 + \xi})$, on which, for every mutant fitness $r > 0$, the absorption
+equations have a solution, and every solution $\varphi$ satisfies
+$|\frac{1}{n} \sum_v \varphi(\lbrace v \rbrace) - \rho_n(r)| \le C (\log n)^{C + C \xi} / \sqrt{n}$,
+where $\rho_n(r) = (1 - r^{-1}) / (1 - r^{-n})$, with $\rho_n(1) = 1 / n$, is the fixation
+probability of a single mutant in a well-mixed population (`moranFixation r n 1`).
 
 Source's version: Adlam and Nowak state the bound for these graphs, with probability greater than
-`1 - exp(-ν (log n)^{1 + ξ})`, for a mutant placed at a uniformly random vertex (Theorem 4.2); its
-proof, like that of Theorem 2.1, works with events of high probability, which Remark 2.3 defines
-for `n ≥ n₀(ν, ξ)`. The statement for every `n ≥ 1` and the existence of a solution are derived
-here.
+$1 - \exp(-\nu (\log n)^{1 + \xi})$, for a mutant placed at a uniformly random vertex
+(Theorem 4.2); its proof, like that of Theorem 2.1, works with events of high probability, which
+Remark 2.3 defines for $n \ge n_0(\nu, \xi)$. The statement for every $n \ge 1$ and the existence
+of a solution are derived here.
 
 Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
 populations", Sci. Rep. 4 (2014) 6692, main text (the universality theorem, for edge weights
-normalized to sum to `1` or not) and Supplementary Information, Section 4, Definition 4.1 and
+normalized to sum to $1$ or not) and Supplementary Information, Section 4, Definition 4.1 and
 Theorem 4.2 (the version read: the published article and its Supplementary Information file). -/
 theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.Ioi 0)) {C₀ : ℝ}
     (hC₀ : 0 < C₀)
