@@ -860,6 +860,43 @@ class GitHubReadTests(unittest.TestCase):
         self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]]),
                          ([], ["Bob-B wrote one of its commits"]))
 
+    def test_a_co_author_line_in_any_other_form_leaves_its_commit_unattributed(self):
+        # A line that names a co-author, however it is spaced or ended, is read: one in any form but the noreply address
+        # of a GitHub account names no one preflight can tell, so its commit is unattributed, never a co-author ignored.
+        def commit(sha: str, message: str) -> dict:
+            return {"sha": sha * 40, "author": {"login": "alice"}, "committer": {"login": "alice"},
+                    "commit": {"message": message}}
+
+        for sha, message in (("1", "Prove it\r\n\r\nCo-authored-by: Dan <dan@example.org>\r\n"),  # CRLF line ends
+                             ("2", "Prove it\r\rCo-authored-by: Dan <dan@example.org>\r"),  # CR line ends
+                             ("3", "Prove it\n\nCo-authored-by: Dan\n"),  # no address
+                             ("4", "Prove it\n\n Co-authored-by: Dan <dan@example.org>\n"),  # a space before it
+                             ("5", "Prove it\n\n\tco-authored-by:Dan <dan@example.org>\n"),  # a tab before it
+                             ("6", "Prove it\n\nCo-authored-by\t: Dan <dan@example.org>\n"),  # a tab before the colon
+                             ("7", "Prove it\n\nCo-authored-by Dan <dan@example.org>\n"),  # no colon
+                             ("8", "Prove it\n\nCo-authored-by: Dan <>\n"),  # an empty address
+                             ("9", "Prove it\n\nCo-authored-by: Dan dan@example.org\n"),  # no angle brackets
+                             # Two co-authors on one line, the second by a noreply address.
+                             ("a", "Prove it\n\nCo-authored-by: Dan <dan@example.org>, "
+                                   "Bob <bob@users.noreply.github.com>"),
+                             # A bot's noreply address, whose login is no person's.
+                             ("b", "Prove it\n\nCo-authored-by: d <1+dependabot[bot]@users.noreply.github.com>\n")):
+            with self.subTest(message=message):
+                self.assertEqual(preflight.commit_writers([commit(sha, message)])["unattributed"], [sha * 40])
+        # By the noreply address of a GitHub account, such a line names that account, however it is spaced or ended.
+        for message in ("Prove it\r\n\r\nCo-authored-by: Bob <bob@users.noreply.github.com>\r\n",
+                        "Prove it\n\n Co-authored-by: Bob <bob@users.noreply.github.com>\n",
+                        "Prove it\n\nCO-AUTHORED-BY\t:\tBob\t< 123+bob@users.noreply.github.com >  \n"):
+            with self.subTest(message=message):
+                self.assertEqual(preflight.commit_writers([commit("c", message)]),
+                                 {"writers": ["alice", "bob"], "unattributed": [], "listed_in_part": False,
+                                  "listed_none": False})
+        # A line that only mentions the trailer, or another key, names no co-author.
+        for message in ("Read Co-authored-by: trailers too\n", "> Co-authored-by: Dan <dan@example.org>\n",
+                        "Signed-off-by: Dan <dan@example.org>\n"):
+            with self.subTest(message=message):
+                self.assertEqual(preflight.commit_writers([commit("d", message)])["unattributed"], [])
+
     def test_change_requests_and_approvals(self):
         head = self.head
         # #6650's only review is github-actions[bot]'s approval, which counts for nothing.

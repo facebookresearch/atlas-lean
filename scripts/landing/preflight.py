@@ -167,9 +167,14 @@ APPROVAL_RULES = "docs/infra/merging.md, Who may approve"
 # The author_association of an owner, member or collaborator of the repository: only their approvals count.
 APPROVER_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR")
 LISTED_COMMITS = 250  # the most commits GitHub lists for a pull request (/pulls/N/commits)
-# A commit message's Co-authored-by trailer, and the noreply address of a GitHub account, which names its login.
-CO_AUTHOR = re.compile(r"^co-authored-by:[ \t]*(.*?)[ \t]*<([^<>]*)>[ \t]*$", re.I | re.M)
-NOREPLY = re.compile(r"(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)@users\.noreply\.github\.com", re.I)
+# A line of a commit message that names a co-author: one that starts, after any blank space, with "co-authored-by" in
+# any case, however it goes on (a Co-authored-by trailer, well formed or not).
+CO_AUTHOR_LINE = re.compile(r"\s*co-authored-by\b", re.I)
+# The one form of such a line whose co-author preflight can name: "Co-authored-by:", a name, and the noreply address of
+# the co-author's GitHub account in angle brackets, `[<id>+]<login>@users.noreply.github.com`, which names its login;
+# with any blank space around them.
+CO_AUTHOR = re.compile(r"\s*co-authored-by\s*:[^<>@]*<\s*(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)"
+                       r"@users\.noreply\.github\.com\s*>\s*", re.I)
 DEFAULT_MAX_AGE_HOURS = 6.0
 # A build this long, or this many times the recent median, is a heavy rebuild: every merge group behind
 # the pull request includes its changes, so each waits for that rebuild and does it again.
@@ -548,16 +553,18 @@ def is_bot(login: str) -> bool:
 def commit_writers(commits: list[dict]) -> dict:
     """Who wrote the pull request's `commits`, as /pulls/N/commits lists them: the logins of the GitHub accounts that
     authored, committed or co-authored one (`writers`, sorted), a co-author by the noreply address of their account in a
-    Co-authored-by line of its message; the commits with an author or committer that is no GitHub account, or a
-    co-author by another address, whose writers preflight cannot name (`unattributed`); whether GitHub listed as many as
-    it lists, so possibly not all (`listed_in_part`); and whether it listed none (`listed_none`), which a pull request
-    never has, so that who wrote its commits is unknown, never "nobody"."""
+    Co-authored-by line of its message (CO_AUTHOR); the commits with an author or committer that is no GitHub account,
+    or a line naming a co-author (CO_AUTHOR_LINE) in any other form, by another address, by none or malformed, whose
+    writers preflight cannot name (`unattributed`); whether GitHub listed as many as it lists, so possibly not all
+    (`listed_in_part`); and whether it listed none (`listed_none`), which a pull request never has, so that who wrote
+    its commits is unknown, never "nobody"."""
     writers, unattributed = set(), []
     for commit in commits:
         logins = [(commit.get(role) or {}).get("login") for role in ("author", "committer")]
         writers.update(login for login in logins if login)
         message = str((commit.get("commit") or {}).get("message") or "")
-        co_authors = [NOREPLY.fullmatch(address.strip()) for _, address in CO_AUTHOR.findall(message)]
+        # Every line that names a co-author, whatever ends the lines (str.splitlines): one in another form is no one.
+        co_authors = [CO_AUTHOR.fullmatch(line) for line in message.splitlines() if CO_AUTHOR_LINE.match(line)]
         writers.update(match.group(1) for match in co_authors if match)
         if not all(logins) or not all(co_authors):
             unattributed.append(str(commit.get("sha") or "?"))
