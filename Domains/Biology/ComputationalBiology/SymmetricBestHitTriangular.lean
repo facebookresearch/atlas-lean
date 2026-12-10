@@ -36,7 +36,7 @@ set_option linter.mathlibStandardSet true
 
 open SimpleGraph Domains.Biology.ComputationalBiology.SymmetricBestHits
 
-namespace Domains.Biology.Bioinformatics.SymmetricBestHitTriangular
+namespace Domains.Biology.ComputationalBiology.SymmetricBestHitTriangular
 
 variable {V : Type*} {G : SimpleGraph V}
 
@@ -190,4 +190,4 @@ theorem isBigO_of_le_genome_bound (f : ℕ → ℕ) (p k : ℕ)
   rw [Nat.mul_comm] at h
   exact_mod_cast h
 
-end Domains.Biology.Bioinformatics.SymmetricBestHitTriangular
+end Domains.Biology.ComputationalBiology.SymmetricBestHitTriangular
