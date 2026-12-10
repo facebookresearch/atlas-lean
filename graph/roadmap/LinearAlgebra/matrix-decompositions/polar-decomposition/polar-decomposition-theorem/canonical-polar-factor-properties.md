@@ -28,6 +28,7 @@ Amsel, Persson, Musco and Gower define $\operatorname{polar}(M) = U V^{\mathsf{T
 closest semi-orthogonal matrix to $M$; that description is exact only when $M$ has full rank
 $r = k$. When $r < k$, $P(G)$ is not semi-orthogonal, and the nearest semi-orthogonal matrices,
 treated in this section, are not unique.
+Here "nearest" means minimizing the Frobenius distance.
 
 ## Sources
 
