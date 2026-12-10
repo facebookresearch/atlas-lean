@@ -16,7 +16,7 @@ Missing proof prerequisite: the canonical isomorphism $H_n(M, M \setminus \{x\};
 ## Proof depends on
 
 - [An R-orientation is a continuous section of $M_R \to M$ with generator values](orientation-is-section.md)
-- [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-double-cover-is-covering.md)
+- [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-cover/orientation-double-cover-is-covering.md)
 - [Local homology of a topological $n$-manifold $M$ at a point: $H_n(M, M - \{x\}; R)$ is a free $R$-module of rank one for every $x \in M$ and every commutative ring $R$ with identity](manifold-local-homology-rank-one.md)
 
 ## Sources

@@ -5,14 +5,14 @@ Let $M$ be an $n$-manifold (a Hausdorff space in which every point has an open n
 ## Depends on
 
 - [The orientation cover $\widetilde M \to M$ of a manifold](orientation-double-cover.md)
-- [R-orientation of a topological manifold](homological-orientation.md)
-- [Hausdorff space](../../general-topology/hausdorff-separation/hausdorff-space.md)
-- [Homeomorphism](../../topological-spaces/homeomorphism.md)
+- [R-orientation of a topological manifold](../homological-orientation.md)
+- [Hausdorff space](../../../general-topology/hausdorff-separation/hausdorff-space.md)
+- [Homeomorphism](../../../topological-spaces/homeomorphism.md)
 
 ## Proof depends on
 
 - [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-double-cover-is-covering.md)
-- [Excision in relative singular homology](../homology-cohomology/excision.md)
+- [Excision in relative singular homology](../../homology-cohomology/excision.md)
 
 ## Sources
 

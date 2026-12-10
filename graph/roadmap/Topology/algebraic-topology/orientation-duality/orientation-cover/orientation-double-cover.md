@@ -6,12 +6,12 @@ As a set, $\widetilde M$ consists of the local orientations $\mu_x$ of $M$ at al
 
 ## Depends on
 
-- [Local orientation of a manifold at a point](local-orientation.md)
-- [Relative singular homology of a pair of spaces](../homology-cohomology/singular-homology/relative-homology.md)
-- [Homomorphisms $f_*\colon H_n(X, A; G) \to H_n(Y, B; G)$ induced on relative singular homology by a continuous map of pairs $f\colon (X, A) \to (Y, B)$](../homology-cohomology/singular-homology/relative-homology-induced-homomorphism.md)
-- [Open ball in a pseudometric space](../../metric-spaces/metric-open-ball.md)
-- [Homeomorphism](../../topological-spaces/homeomorphism.md)
-- [Topological space](../../topological-spaces/topological-space.md)
+- [Local orientation of a manifold at a point](../local-orientation.md)
+- [Relative singular homology of a pair of spaces](../../homology-cohomology/singular-homology/relative-homology.md)
+- [Homomorphisms $f_*\colon H_n(X, A; G) \to H_n(Y, B; G)$ induced on relative singular homology by a continuous map of pairs $f\colon (X, A) \to (Y, B)$](../../homology-cohomology/singular-homology/relative-homology-induced-homomorphism.md)
+- [Open ball in a pseudometric space](../../../metric-spaces/metric-open-ball.md)
+- [Homeomorphism](../../../topological-spaces/homeomorphism.md)
+- [Topological space](../../../topological-spaces/topological-space.md)
 
 ## Sources
 
