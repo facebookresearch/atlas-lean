@@ -7,13 +7,13 @@ Suppose moreover that all capacities are integers. Cycle canceling, started from
 ## Proof depends on
 
 - [Edmonds-Karp computes a maximum flow and a minimum cut](../spanning-trees-flows-matchings/edmonds-karp-algorithm/edmonds-karp-max-flow-min-cut.md)
+- [Negative-cycle optimality criterion for minimum-cost flows](../../../GraphTheory/matchings-and-flows/t-joins-dijoins-and-network-flows/negative-cycle-optimality-for-min-cost-flow.md)
 
 ## Expansion
 
 This page becomes ready once these prerequisites are stated:
 
 - Single-source shortest paths (proof prerequisite; not yet stated)
-- The negative-cycle optimality condition for minimum-cost flows, as a page of its own
 - Correctness of cycle canceling, as a page of its own
 - Correctness of successive shortest paths, as a page of its own
 

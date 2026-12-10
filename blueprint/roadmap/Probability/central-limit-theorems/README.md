@@ -27,3 +27,10 @@ Convergence in law of normalized sums and their error terms: central limit theor
 - [Brownian adapter](exists-measurable-brownian-path-gaussian.md)
 - [Donsker conditions under uniform bracketing entropy](donsker-conditions-under-uniform-bracketing-entr/README.md)
 - [Chen–Stein Poisson approximation](chen-stein-poisson-approximation/README.md)
+
+
+
+
+- [Poisson limit of binomial point probabilities](tendsto-binomial-real-singleton-poisson.md)
+
+- [De Moivre–Laplace for `0`/`1` variables with a common probability of `0`](de-moivre-laplace-tendsto-in-distributio-2.md)

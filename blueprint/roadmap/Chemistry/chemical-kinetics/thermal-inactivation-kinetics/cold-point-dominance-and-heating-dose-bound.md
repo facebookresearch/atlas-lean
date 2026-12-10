@@ -1,19 +1,14 @@
 # Cold-point dominance and heating dose bound
 
-Under log-linear inactivation, if $T(x, s) \ge T_{\mathrm{cold}}(s)$ at every point and time considered, the decimal reduction at each
-point is at least that at the cold point. For Newton heating $T(t) = T_m - (T_m - T_0)e^{-ht}$ with $h > 0$ and $T_m \ge T_0$, the
-temperature is nondecreasing and, for $t \ge 0$,
+Fix a reference temperature $T_{\rm ref}$ and $z>0$. For a temperature history $U$, write $F_U(t)=\int_0^t 10^{(U(s)-T_{\rm ref})/z}\,ds$. Let $D_{\rm ref}>0$ and $N_0>0$, put $k(\theta)=(\ln 10/D_{\rm ref})10^{(\theta-T_{\rm ref})/z}$, and write $N_U(t)=N_0\exp(-\int_0^t k(U(s))\,ds)$. If $T$ and $T_{\rm cold}$ are continuous on $[0,t_f]$ and $T_{\rm cold}(s)\le T(s)$ there, then for every $t\in[0,t_f]$, both $F_{T_{\rm cold}}(t)\le F_T(t)$ and $\log_{10}(N_0/N_{T_{\rm cold}}(t))\le\log_{10}(N_0/N_T(t))$.
 
-$$F(t) \ge \frac{t}{2}\,10^{(T(t/2) - T_{\mathrm{ref}})/z},$$
+For $h>0$ and $T_0\le T_m$, the Newton history $H(s)=T_m-(T_m-T_0)e^{-hs}$ is nondecreasing on $\mathbb R$. For every $t\ge0$, $F_H(t)\ge(t/2)10^{(H(t/2)-T_{\rm ref})/z}$.
 
-by integrating over $[t/2, t]$ only. The bound uses monotone heating and does not apply unchanged to cooling. Conduction problems are
-outside this result.
+## Expansion
 
-## Depends on
+Related model theorem:
 
 - [Log-linear inactivation under time-varying temperature](log-linear-inactivation-under-time-varying-temperature.md)
-
-## Proof depends on
 
 ## Sources
 
