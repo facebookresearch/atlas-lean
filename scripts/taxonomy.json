@@ -30486,6 +30486,7 @@
   "WantedExt/NumberTheory/PrimeCounting/ConjectureAFourSquarePrimeValuesWanted": {"to": "NumberTheory/distribution-of-primes/prime-patterns", "title": "Prime values of polynomials"},
   "WantedExt/NumberTheory/PrimeCounting/Dusart2010": {"to": "NumberTheory/distribution-of-primes/prime-number-theorem", "title": "Explicit bounds for the prime-counting function"},
   "WantedExt/NumberTheory/PrimeCounting/Dusart2016TailWanted": {"to": "NumberTheory/distribution-of-primes/prime-number-theorem", "title": "Error term in the prime number theorem"},
+  "MathlibExt/NumberTheory/PrimeCounting/DusartMertensLogSumDefs": {"to": "NumberTheory/distribution-of-primes/prime-number-theorem", "title": "Mertens' theorems"},
   "WantedExt/NumberTheory/PrimeCounting/DusartMertensLogSumWanted": {"to": "NumberTheory/distribution-of-primes/prime-number-theorem", "title": "Mertens' theorems"},
   "WantedExt/NumberTheory/PrimeCounting/DusartMertensReciprocalSumWanted": {"to": "NumberTheory/distribution-of-primes/prime-number-theorem", "title": "Mertens' theorems"},
   "WantedExt/NumberTheory/PrimeCounting/DusartPiAsymptoticExpansionWanted": {"to": "NumberTheory/distribution-of-primes/prime-number-theorem", "title": "Explicit bounds for the prime-counting function"},

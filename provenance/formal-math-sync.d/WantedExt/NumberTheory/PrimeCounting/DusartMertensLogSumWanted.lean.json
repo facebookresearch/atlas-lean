@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/PrimeCounting/DusartMertensLogSumWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f5d8c48b65e972ddb3fdd71f7bf0a7b320dcbe6b37ad0a2a3388b00561ab5f4", "rationale": "Import the definitions from their new proved module after their move out of the wanted module; the statements are unchanged.", "upstream_sha256": "cc2d45b075a690f29d302e318fe1016a15b65cdf4ae7c1e3f7a867e2b52a0ccf"}
+  ]
+}
