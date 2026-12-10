@@ -6,8 +6,8 @@ The **LP relaxation** drops those integrality requirements while keeping the obj
 
 ## Depends on
 
-- [Linear program](../../../linear-programming/linear-program.md)
-- [Feasible region of a linear program](../../../linear-programming/feasible.md)
+- [Linear program](../../linear-programming/linear-program.md)
+- [Feasible region of a linear program](../../linear-programming/feasible.md)
 
 ## Proof depends on
 
