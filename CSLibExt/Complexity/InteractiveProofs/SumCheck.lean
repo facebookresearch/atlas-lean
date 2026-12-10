@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Algebra.Polynomial.Roots
+public import MathlibExt.Complexity.SumCheck
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Fintype.BigOperators
 
@@ -17,10 +17,11 @@ public import Mathlib.Data.Fintype.BigOperators
 # Operator-by-operator (sum-check style) protocols
 
 A generic `k`-round interactive protocol in the style of the sum-check protocol of Lund, Fortnow,
-Karloff and Nisan and of Shamir's protocol for TQBF, over a commutative ring `F` (in applications a
-finite field). The prover sends one univariate polynomial per round; the verifier checks it against
-the current claim through a round-dependent operator, draws a challenge and continues with the
-polynomial's value at the challenge as the new claim.
+Karloff and Nisan and of Shamir's protocol for TQBF. The prover sends one univariate polynomial
+per round; the verifier checks it against the current claim through a round-dependent operator,
+draws a challenge and continues with the polynomial's value at the challenge as the new claim.
+The protocol is defined over any semiring `F`; completeness holds there, and soundness needs `F`
+to be a finite integral domain (in applications a finite field).
 
 ## Conventions
 
@@ -45,8 +46,8 @@ polynomial's value at the challenge as the new claim.
 
 ## Main results
 
-* `card_filter_eval_eq_le`: two distinct polynomials of degree at most `d` over a domain agree on
-  at most `d` points.
+* `card_filter_eval_eq_le`: two distinct polynomials of degree at most `d` over a finite integral
+  domain agree on at most `d` points (`MathlibExt.Complexity.SumCheck.card_agree_le`).
 * `accepts_honest`: completeness, the honest prover from the true claim is always accepted.
 * `card_accepts_le`: soundness, from a false claim every prover is accepted on at most
   `k * d * |F| ^ (k - 1)` challenge vectors; `card_accepts_mul_le` is the same bound in the form
@@ -58,7 +59,7 @@ polynomial's value at the challenge as the new claim.
   systems", J. ACM 39 (1992) 859-868.
 * A. Shamir, "IP = PSPACE", J. ACM 39 (1992) 869-877.
 * S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University
-  Press, 2009, Sections 8.3-8.4.
+  Press, 2009, Section 8.3.
 -/
 
 @[expose] public section
@@ -71,21 +72,12 @@ section RootBound
 
 variable {F : Type*} [CommRing F] [IsDomain F] [Fintype F] [DecidableEq F]
 
-/-- **Root bound.** If $g \ne h$ are polynomials over a domain $F$ with
+/-- **Root bound.** If $g \ne h$ are polynomials over a finite integral domain $F$ with
 $\deg g \le d$ and $\deg h \le d$, then $\#\{r \in F \mid g(r) = h(r)\} \le d$. -/
 theorem card_filter_eval_eq_le {d : ℕ} {g h : F[X]} (hgh : g ≠ h) (hg : g.natDegree ≤ d)
     (hh : h.natDegree ≤ d) :
-    (Finset.univ.filter fun r => g.eval r = h.eval r).card ≤ d := by
-  have hne : g - h ≠ 0 := sub_ne_zero.mpr hgh
-  calc (Finset.univ.filter fun r => g.eval r = h.eval r).card
-      ≤ (g - h).roots.toFinset.card := by
-        apply Finset.card_le_card
-        intro r hr
-        rw [Finset.mem_filter] at hr
-        rw [Multiset.mem_toFinset, mem_roots hne, IsRoot.def, eval_sub, hr.2, sub_self]
-    _ ≤ Multiset.card (g - h).roots := Multiset.toFinset_card_le _
-    _ ≤ (g - h).natDegree := card_roots' _
-    _ ≤ d := (natDegree_sub_le g h).trans (max_le hg hh)
+    (Finset.univ.filter fun r => g.eval r = h.eval r).card ≤ d :=
+  MathlibExt.Complexity.SumCheck.card_agree_le h g d hh hg hgh
 
 end RootBound
 
@@ -203,7 +195,7 @@ private theorem card_filter_verify_succ (P : List F → F[X]) (rs : List F) (c :
 
 /-- Soundness from an arbitrary state: from a state $rs$ with $|rs| + m = k$ and a false claim
 $c \ne T_{|rs|}(rs)$, every prover $P$ is accepted on at most $m \cdot d \cdot |F|^{m-1}$ of the
-vectors of remaining challenges $Fin\ m \to F$. -/
+vectors of remaining challenges $\mathrm{Fin}\ m \to F$. -/
 theorem card_verify_le (hH : IsHonest k d Op T H) (P : List F → F[X]) (m : ℕ) (rs : List F)
     (c : F) (hk : rs.length + m = k) (hc : c ≠ T rs.length rs) :
     (Finset.univ.filter fun rest : Fin m → F =>
