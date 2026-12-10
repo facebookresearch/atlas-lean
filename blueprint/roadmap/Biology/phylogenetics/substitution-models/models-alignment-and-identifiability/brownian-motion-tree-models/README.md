@@ -1,3 +1,4 @@
 # Brownian motion tree models
 
-- [Toric reciprocal varieties of leaf-colored Brownian motion tree models](toric-reciprocal-varieties-of-leaf-colored-brownian-motion-tree-models.md)
+- [Vertex-regular leaf-colored BMT-derived graphs](vertex-regular-leaf-colored-bmt-derived-graphs.md)
+- [Toric vertex-regular leaf-colored BMT varieties](toric-vertex-regular-leaf-colored-bmt-varieties.md)
