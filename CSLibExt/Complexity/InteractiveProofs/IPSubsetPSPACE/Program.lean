@@ -98,17 +98,27 @@ def visitC : Cm := visA ;; .whl T2 true true consBody ;; visB ;; visD
 def leaf : Cm :=
   fill false WID CNT Y1 ;; cp S DC Y1 ;; .proc .ENC ;; clr DC ;; mvo CNT VAL Y1
 
+/-- **Entering a reply, first half.** Extends the transcript by the current message and reply
+and saves the sum and the maximum on `SV`. -/
+def visA1a : Cm := cpBlk M T Y1 ;; cpBlk A T Y1 ;; pushBlk SUM SV Y1 ;; pushBlk MX SV Y1
+
+/-- **Entering a reply, second half.** Saves the depths, the message and the reply on `SV`. -/
+def visA1b : Cm := pushBlk DM SV Y1 ;; pushBlk DA SV Y1 ;; pushBlk M SV Y1 ;; pushBlk A SV Y1
+
 /-- **Entering a reply.** Extends the transcript by the current message and reply and saves the
 locals on `SV`. -/
-def visA1 : Cm :=
-  cpBlk M T Y1 ;; cpBlk A T Y1 ;; pushBlk SUM SV Y1 ;; pushBlk MX SV Y1 ;; pushBlk DM SV Y1 ;;
-  pushBlk DA SV Y1 ;; pushBlk M SV Y1 ;; pushBlk A SV Y1
+def visA1 : Cm := visA1a ;; visA1b
+
+/-- **Leaving a reply, first half.** Restores the reply, the message and the depths from `SV`. -/
+def visA2a : Cm := popBlk SV A Y1 ;; popBlk SV M Y1 ;; popBlk SV DA Y1 ;; popBlk SV DM Y1
+
+/-- **Leaving a reply, second half.** Restores the maximum and the sum from `SV` and drops the
+current message and reply from the transcript. -/
+def visA2b : Cm := popBlk SV MX Y1 ;; popBlk SV SUM Y1 ;; dropBlk T ;; dropBlk T
 
 /-- **Leaving a reply.** Restores the locals from `SV` and drops the current message and reply
 from the transcript. -/
-def visA2 : Cm :=
-  popBlk SV A Y1 ;; popBlk SV M Y1 ;; popBlk SV DA Y1 ;; popBlk SV DM Y1 ;; popBlk SV MX Y1 ;;
-  popBlk SV SUM Y1 ;; dropBlk T ;; dropBlk T
+def visA2 : Cm := visA2a ;; visA2b
 
 /-- **Visiting a reply.** Extends the transcript by the current message and reply, saves the
 locals, evaluates the remaining rounds, restores the locals and updates the maximum `MX`. -/

@@ -572,4 +572,62 @@ theorem exec_leaf {n L sv cap rnd Wd : ℕ} {x : List Bool} {u : Regs Reg}
   funext r
   cases r <;> simp [Function.update_apply, optC, *]
 
+/-- **Locals of a round.** The state `u` with the sum, the maximum, the two enumeration depths,
+the message and the reply of the current round set. -/
+def locs (u : Regs Reg) (Wd sm mx dm da : ℕ) (m a : List Bool) : Regs Reg :=
+  update (update (update (update (update (update u .SUM (bin Wd sm)) .MX (bin Wd mx)) .DM
+    (List.replicate dm true)) .DA (List.replicate da true)) .M m) .A a
+
+/-- **Saved locals of a round.** -/
+def svBlk (Wd sm mx dm da : ℕ) (m a : List Bool) : List Bool :=
+  delimit a ++ delimit m ++ delimit (List.replicate da true) ++
+    delimit (List.replicate dm true) ++ delimit (bin Wd mx) ++ delimit (bin Wd sm)
+
+theorem length_svBlk (Wd sm mx dm da : ℕ) (m a : List Bool) :
+    (svBlk Wd sm mx dm da m a).length = 2 * a.length + 2 * m.length + 2 * da + 2 * dm +
+      4 * Wd + 6 := by
+  simp [svBlk]; omega
+
+theorem exec_visA1a {n L : ℕ} {v : Regs Reg} {m a sm mx t sv0 : List Bool}
+    (hT : v .T = t) (hSV : v .SV = sv0) (hM : v .M = m) (hA : v .A = a) (hSUM : v .SUM = sm)
+    (hMX : v .MX = mx) (hY1 : v .Y1 = []) (hn : n + 20 ≤ B) (hL : L + 20 ≤ B) (hs : Bd L v)
+    (hT' : (delimit a ++ delimit m ++ t).length ≤ L)
+    (hSV' : (delimit mx ++ delimit sm ++ sv0).length ≤ L) :
+    Exec body Ω.Ret B n visA1a v
+      (update (update (update (update v .T (delimit a ++ delimit m ++ t)) .SUM []) .MX [])
+        .SV (delimit mx ++ delimit sm ++ sv0)) := by
+  simp only [List.length_append, length_delimit] at hT' hSV'
+  refine Exec.seq (exec_cpBlk (B := B) (by decide) (by decide) (by decide)
+    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono hs (by omega))
+    (Bd.mono (by bdt) (by omega))) ?_
+  refine Exec.seq (exec_cpBlk (B := B) (by decide) (by decide) (by decide)
+    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (Bd.mono (by bdt) (by omega))) ?_
+  refine Exec.seq (exec_pushBlk (B := B) (by decide) (by decide) (by decide)
+    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (Bd.mono (by bdt) (by omega))) ?_
+  refine (exec_pushBlk (B := B) (by decide) (by decide) (by decide)
+    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (Bd.mono (by bdt) (by omega))).cast ?_
+  funext r
+  cases r <;> simp [Function.update_apply, *]
+
+theorem exec_visA1b {n L : ℕ} {v : Regs Reg} {m a dm da sv0 : List Bool}
+    (hSV : v .SV = sv0) (hM : v .M = m) (hA : v .A = a) (hDM : v .DM = dm)
+    (hDA : v .DA = da) (hY1 : v .Y1 = []) (hn : n + 20 ≤ B) (hL : L + 20 ≤ B) (hs : Bd L v)
+    (hSV' : (delimit a ++ delimit m ++ delimit da ++ delimit dm ++ sv0).length ≤ L) :
+    Exec body Ω.Ret B n visA1b v
+      (update (update (update (update (update v .DM []) .DA []) .M []) .A [])
+        .SV (delimit a ++ delimit m ++ delimit da ++ delimit dm ++ sv0)) := by
+  simp only [List.length_append, length_delimit] at hSV'
+  iterate 3
+    refine Exec.seq (exec_pushBlk (B := B) (by decide) (by decide) (by decide)
+      (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+      (Bd.mono (by bdt) (by omega))) ?_
+  refine (exec_pushBlk (B := B) (by decide) (by decide) (by decide)
+    (by simp [Function.update_apply, hY1]) (by omega) (Bd.mono (by bdt) (by omega))
+    (Bd.mono (by bdt) (by omega))).cast ?_
+  funext r
+  cases r <;> simp [Function.update_apply, *]
+
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
