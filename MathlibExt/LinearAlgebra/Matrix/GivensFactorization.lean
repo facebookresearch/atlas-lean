@@ -19,7 +19,22 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! # Factorization by coordinate-plane rotations -/
+/-!
+# Factorization by coordinate-plane rotations
+
+A Givens rotation changes two standard coordinates and fixes the rest. Applying these rotations
+one column at a time makes a real square matrix upper triangular. For a special orthogonal
+matrix the resulting triangular matrix is the identity, giving a factorization of the original
+matrix into at most $n(n-1)/2$ rotations.
+
+## Main results
+
+- `Matrix.exists_givens_prod_mulVec`: rotate a vector onto the nonnegative first axis.
+- `Matrix.exists_givens_prod_mul_isUpperTriangular`: triangularize a real square matrix, with
+  nonnegative diagonal entries before the last.
+- `Matrix.exists_givens_prod_of_mem_specialOrthogonalGroup`: factor a real rotation into a
+  bounded number of coordinate-plane rotations.
+-/
 
 @[expose] public section
 
@@ -28,9 +43,10 @@ namespace Matrix
 variable {n : ℕ}
 
 /-- **Coordinate-plane rotation parameters.** Choose two distinct coordinates $i,j$ of
-$\mathbb R^n$ and two real coefficients $c,s$ with $c^2+s^2=1$. These are the data of
-Treil's elementary rotation, *Linear Algebra Done Wrong* (2017), Ch. 6, §5, definition
-before Theorem 5.3, p. 191. -/
+$\mathbb R^n$ and two real coefficients $c,s$ with $c^2+s^2=1$.
+
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, §5, the definition of an elementary
+rotation before Theorem 5.3, p. 191 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). -/
 structure GivensRotation (n : ℕ) where
   i : Fin n
   j : Fin n
@@ -43,8 +59,9 @@ namespace GivensRotation
 
 /-- **Matrix of a coordinate-plane rotation.** The $i,j$ coordinates change from $a,b$ to
 $ca+sb,-sa+cb$, while all other coordinates are fixed. Here $i\ne j$ and $c^2+s^2=1$.
-Source: Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, §5, definition before Theorem 5.3,
-p. 191, with the angle chosen in the clockwise convention. -/
+
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, §5, the definition of an elementary
+rotation before Theorem 5.3, p. 191 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). -/
 def toMatrix (r : GivensRotation n) : Matrix (Fin n) (Fin n) ℝ :=
   let I : Matrix (Fin n) (Fin n) ℝ := 1
   (I.updateRow r.i (r.c • I r.i + r.s • I r.j)).updateRow r.j (-r.s • I r.i + r.c • I r.j)
@@ -181,9 +198,10 @@ open GivensRotation
 
 /-- **Reduction of a vector to the first axis.** In $\mathbb R^n$ for $n\ge 2$, exactly $n-1$
 coordinate-plane rotations suffice to send a vector $x$ to the first coordinate vector scaled
-by $\sqrt{\sum_j x_j^2}$. Source: Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, Lemma 5.5,
-p. 191 (proof continues on p. 192). The restriction $n\ge 2$ corrects the dimension-one
-case of the printed statement. -/
+by $\sqrt{\sum_j x_j^2}$.
+
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, Lemma 5.5, p. 191, proof pp. 191–192
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), here for $n\ge 2$. -/
 theorem exists_givens_prod_mulVec (x : Fin (n + 2) → ℝ) :
     ∃ l : List (GivensRotation (n + 2)), l.length = n + 1 ∧
       (l.map toMatrix).prod *ᵥ x = Pi.single 0 (Real.sqrt (∑ j, x j ^ 2)) := by
@@ -253,9 +271,11 @@ private lemma clearColumns (A : Matrix (Fin n) (Fin n) ℝ) (k : ℕ) (hk : k �
 
 /-- **Triangularization by coordinate-plane rotations.** For every real $n\times n$ matrix $A$,
 there is a product $Q$ of at most $n(n-1)/2$ coordinate-plane rotations such that $QA$ is
-upper triangular and each diagonal entry before the last is nonnegative. Source: Treil,
-*Linear Algebra Done Wrong* (2017), Ch. 6, Lemma 5.6, p. 192, for $n\ge 1$. The extension to
-the empty matrix is derived here. -/
+upper triangular and each diagonal entry before the last is nonnegative.
+
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, Lemma 5.6, p. 192
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for $n\ge 1$. The extension
+to the empty matrix is derived here. -/
 theorem exists_givens_prod_mul_isUpperTriangular (A : Matrix (Fin n) (Fin n) ℝ) :
     ∃ l : List (GivensRotation n), l.length ≤ n * (n - 1) / 2 ∧
       let B := (l.map toMatrix).prod * A
@@ -305,9 +325,11 @@ private lemma product_reverse_opposite (l : List (GivensRotation n)) :
 
 /-- **Factorization of a rotation into coordinate-plane rotations.** Every real orthogonal
 $n\times n$ matrix of determinant $1$ is a product of at most $n(n-1)/2$ rotations, each in a
-plane spanned by two standard coordinate vectors. Source: Treil, *Linear Algebra Done Wrong*
-(2017), Ch. 6, Theorem 5.3, p. 191 (proof on p. 193), for $n\ge 1$. The extension to the empty
-matrix is derived here. -/
+plane spanned by two standard coordinate vectors.
+
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, Theorem 5.3, p. 191, proof p. 193
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for $n\ge 1$. The extension
+to the empty matrix is derived here. -/
 theorem exists_givens_prod_of_mem_specialOrthogonalGroup {A : Matrix (Fin n) (Fin n) ℝ}
     (hA : A ∈ specialOrthogonalGroup (Fin n) ℝ) :
     ∃ l : List (GivensRotation n), l.length ≤ n * (n - 1) / 2 ∧ (l.map toMatrix).prod = A := by
