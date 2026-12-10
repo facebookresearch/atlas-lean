@@ -1,3 +1,4 @@
 # Quasispecies with time lags and periodic replication
 
-- [Periodic solutions of the delayed two-class quasispecies model with periodic replication](periodic-solutions-of-the-delayed-two-class-quasispecies-model.md)
+- [Delayed quasispecies: periodic solutions exist](delayed-quasispecies-periodic-solutions-exist.md)
+- [Delayed quasispecies: periodic solution bounds](delayed-quasispecies-periodic-solution-bounds.md)
