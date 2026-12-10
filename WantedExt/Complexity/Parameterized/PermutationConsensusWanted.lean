@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockInterchange
 public import CSLibExt.Computability.Complexity.Classes
+public import CSLibExt.Complexity.Parameterized.PermutationConsensusAdjacency
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
 public import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian
@@ -82,25 +83,6 @@ number of input permutations except that imposed by the actual encoding. The sou
 this for its four move metrics and its own breakpoint distance; for `.breakpoint`, whose
 count differs from the source's, it is stated here without a source. -/
 public theorem_wanted median_polynomialKernel (m : Metric) : HasPolynomialKernel m .median
-
-/-- A common framed adjacency is retained by some median under block interchange or
-transposition. The rows are well formed (`wellFormed`): a nonempty list of permutations of
-$1, \dots, n$, where $n$ is the length of the first row. Each permutation $x$ is framed by the
-sentinels $0$ and $n + 1$ (`frame x`, the list `0 :: (x ++ [n + 1])`), and an ordered pair
-$(a, b)$ is an ordered adjacency of $x$ when $b$ immediately follows $a$ in `frame x`. If an
-ordered pair $e$ is an ordered adjacency of every row, then some median $s$ of the rows, a
-permutation of $1, \dots, n$ whose total distance to the rows under the chosen move is least
-(`IsOptimal`), also has $e$ as an ordered adjacency. The existential is not a claim about
-*every* median.
-
-Source: L. Cunha, I. Sau and U. Souza, "On the parameterized complexity of the median and closest
-problems under some permutation metrics", Algorithms Mol. Biol. 19 (2024),
-doi:10.1186/s13015-024-00269-z, Lemma 4.1. -/
-public theorem_wanted exists_median_preserving_adjacency (m : Move)
-    (hm : m = .blockInterchange ∨ m = .transposition) (rows : List (List ℕ))
-    (hrows : wellFormed rows = true) (e : ℕ × ℕ)
-    (he : ∀ x ∈ rows, e ∈ (frame x).zip (frame x).tail) :
-    ∃ s, IsOptimal (.moves m) .median s rows ∧ e ∈ (frame s).zip (frame s).tail
 
 /-- One finite-state deterministic machine decides CLOSEST on every word within
 `poly(|w|) * (d+2)^(c*(d+1))` steps, for a constant `c` and the encoded radius `d`.
