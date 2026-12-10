@@ -20,8 +20,8 @@ import Mathlib.Tactic.Linarith
 
 On a finite vertex set with `n` vertices and edge price `α`, every graph has network cost at
 least `α|E| + 2n(n - 1) - 2|E|`, with equality exactly for the graphs of diameter at most `2`.
-Hence the complete graph is the unique optimum for `α < 2`, the stars are the optima for `α > 2`,
-and the connected graphs of diameter at most `2` are the optima for `α = 2`.
+The complete graph is the unique optimum for `α < 2`, the stars are the optima for `α > 2`, and
+the connected graphs of diameter at most `2` are the optima for `α = 2`.
 
 ## Main results
 
@@ -48,8 +48,8 @@ The other declarations are private helpers.
 
 * É. Tardos and T. Wexler, *Network Formation Games and the Potential Function Method*, in
   N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
-  Cambridge University Press, 2007, Chapter 19, pp. 487–516, read as posted by É. Tardos at
-  Cornell University: §19.2.2, Lemma 19.1 and its proof.
+  Cambridge University Press, 2007, Chapter 19, read as posted by É. Tardos at Cornell
+  University: §19.2.2, Lemma 19.1 and its proof.
 * A. Fabrikant, A. Luthra, E. Maneva, C. H. Papadimitriou and S. Shenker, *On a Network
   Creation Game*, Proceedings of the Twenty-Second Annual Symposium on Principles of Distributed
   Computing (PODC 2003), ACM, 2003, 347–351 (not read).
@@ -366,11 +366,11 @@ end Star
 
 /-- **Social optima of the local connection game.** Let $n = |V| \ge 1$. For $\alpha \ge 2$ the
 star minimizes network cost, with cost $\alpha (n-1) + 2(n-1)^2$; for $0 \le \alpha \le 2$ the
-complete graph minimizes network cost. More precisely, every graph has network cost at least
-$\alpha|E| + 2n(n-1) - 2|E|$, and a graph attains this lower bound iff its diameter is at most $2$;
-hence for $0 \le \alpha < 2$ the complete graph is the unique optimum, for $\alpha > 2$ the optima
-are exactly the stars, and for $\alpha = 2$ the optima are exactly the connected graphs of diameter
-at most $2$.
+complete graph minimizes network cost. Every graph has network cost at least
+$\alpha|E| + 2n(n-1) - 2|E|$, and a graph attains this lower bound iff its diameter is at most $2$.
+For $0 \le \alpha < 2$ the complete graph is the unique optimum; for $\alpha > 2$ the optima are
+exactly the stars; for $\alpha = 2$ the optima are exactly the connected graphs of diameter at
+most $2$.
 
 Here, with edge price $\alpha \ge 0$, the network cost of a graph $H$ on the finite vertex set $V$
 is $\alpha|E(H)| + \sum_{u,v} d_H(u,v)$, summed over ordered pairs, with distance $+\infty$ between
@@ -385,10 +385,10 @@ attain.
 
 Source: derived here, for Lemma 19.1 of É. Tardos and T. Wexler, "Network Formation Games and the
 Potential Function Method", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.),
-*Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 19, pp. 487–516, read as
-posted by É. Tardos at Cornell University: §19.2.2, Lemma 19.1 and its proof, which is stated there
-as the optimality of every star when $\alpha \ge 2$ and of the complete graph when
-$\alpha \le 2$, without the case of equality in the lower bound or a description of all optima.
+*Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 19, read as posted by
+É. Tardos at Cornell University: §19.2.2, Lemma 19.1 and its proof, which is stated there as the
+optimality of every star when $\alpha \ge 2$ and of the complete graph when $\alpha \le 2$,
+without the case of equality in the lower bound or a description of all optima.
 
 Source: A. Fabrikant, A. Luthra, E. Maneva, C. H. Papadimitriou and S. Shenker, "On a Network
 Creation Game", Proceedings of the Twenty-Second Annual Symposium on Principles of Distributed
