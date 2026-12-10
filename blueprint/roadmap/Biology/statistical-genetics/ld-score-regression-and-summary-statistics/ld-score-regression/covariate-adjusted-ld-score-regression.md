@@ -6,14 +6,14 @@ $$\tilde Y = \tilde X \beta + \tilde\epsilon, \qquad \tilde Y = PY,\ \tilde X = 
 
 cov-LDSC computes **covariate-adjusted in-sample LD scores** $\tilde\ell(j) = \sum_k \tilde R_{jk}^2$ from $\tilde X$ (or a random subsample of individuals), where $\tilde R_{jk}$ is the correlation between SNPs $j$ and $k$ in the covariate-adjusted genotypes, instead of taking LD scores from an external reference panel. As in [LD-score regression](integral-chi-sq-of-standardized.md), $h_g^2$ is then estimated by weighted regression of the association statistics on these LD scores with a block jackknife.
 
-## Depends on
-
-- [LD score of a marker](ld-score.md)
-- [Random-effects model of LD-score regression](model.md)
-
 ## Expansion
 
 In a homogeneous population the adjusted LD is close to the unadjusted LD and a reference panel is adequate. In an admixed population, ancestry-correlated allele frequencies create long-range LD that the principal components partly remove, so neither unadjusted nor reference-panel LD matches $\tilde X$; in simulations unadjusted LDSC underestimated $h_g^2$ by 10–60% in admixed populations while cov-LDSC was accurate. Because LD scores are computed from genotyped SNPs, cov-LDSC targets the same estimand as GREML on genotyped SNPs rather than the common-variant heritability of reference-panel LDSC, and partitioned estimates are recommended only for annotations made of large contiguous regions such as gene sets.
+
+Statement prerequisites:
+
+- [LD score of a marker](ld-score.md)
+- [Random-effects model of LD-score regression](model.md)
 
 ## Sources
 
