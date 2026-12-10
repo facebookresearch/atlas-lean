@@ -349,12 +349,12 @@ Here $C$ is written with `Sum.elim`, Nash equilibria are `IsBimatrixNash`, and a
 equilibrium of $(C, C^\top)$ is `IsSymmetricBimatrixNash C`: a strategy $z$ such that $(z, z)$ is
 a Nash equilibrium.
 
-Source's version: Savani and von Stengel state the correspondence for games in which $A$ and
-$B^\top$ are nonnegative without zero columns, which they assume without loss of generality, for
-the points of their best-response polytopes, which are equilibria up to scaling; they note that
-the symmetrization was observed for zero-sum games by Gale, Kuhn and Tucker (1950), not read. The
-form with positive payoffs and normalized blocks, and the reduction by a constant, are derived
-here.
+Source's version: Savani and von Stengel assume without loss of generality that $A$ and
+$B^\top$ are nonnegative and have no zero columns. They represent Nash equilibria by nonzero,
+completely labelled pairs in the best-response polytopes and give the symmetrization
+correspondence up to scaling. They credit Gale, Kuhn and Tucker (1950), not read here, with the
+zero-sum case. The positive-payoff formulation with normalized blocks and the common payoff
+shift are proved here.
 
 Source: R. Savani and B. von Stengel, *Unit vector games*, International Journal of Economic
 Theory 12 (2016), 7–27; numbering of arXiv:1501.02243v3 (the version read),
