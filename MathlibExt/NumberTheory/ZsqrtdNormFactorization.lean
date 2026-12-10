@@ -160,6 +160,20 @@ public theorem dvd_of_coprime_norms [IsDomain (ℤ√d)] [UniqueFactorizationMon
       have h4 : (Zsqrtd.norm ϖ).natAbs = 1 := Nat.dvd_one.mp h3
       exact hϖprime.not_isUnit (Zsqrtd.norm_eq_one_iff.mp h4)
 
+/-- **Divisors of an element divide its norm.** Let $d < 0$ be an integer and let
+$N(a + b\sqrt{d}) = a^2 - db^2$ be the norm on the ring $\mathbb{Z}[\sqrt{d}]$ of numbers
+$a + b\sqrt{d}$ with $a, b \in \mathbb{Z}$. If $\varpi$ divides $\alpha$ in $\mathbb{Z}[\sqrt{d}]$
+and $|N(\alpha)| = n$ for a natural number $n$, then $\varpi$ divides $n$ in
+$\mathbb{Z}[\sqrt{d}]$. -/
+private theorem dvd_natCast_of_dvd_of_natAbs_norm_eq (hd : d < 0) {α ϖ : ℤ√d} {N : ℕ}
+    (hα : (Zsqrtd.norm α).natAbs = N) (h : ϖ ∣ α) : ϖ ∣ (N : ℤ√d) := by
+  have hαnorm : Zsqrtd.norm α = (N : ℤ) := by
+    rw [← hα, Int.natAbs_of_nonneg (Zsqrtd.norm_nonneg hd.le α)]
+  have hconj : α * star α = (N : ℤ√d) := by
+    rw [← Zsqrtd.norm_eq_mul_conj, hαnorm, Int.cast_natCast]
+  rw [← hconj]
+  exact dvd_mul_of_dvd_left h _
+
 /-- **Primes of $\mathbb{Z}[\sqrt{d}]$ have prime-power norm.** Let $d < 0$ be an integer and let
 $N(a + b\sqrt{d}) = a^2 - db^2$ be the norm on the ring $\mathbb{Z}[\sqrt{d}]$ of numbers
 $a + b\sqrt{d}$ with $a, b \in \mathbb{Z}$. For every prime $\varpi$ of $\mathbb{Z}[\sqrt{d}]$
@@ -173,17 +187,8 @@ public theorem prime_pow_norm_of_prime (hd : d < 0) {ϖ : ℤ√d} (hprime : Pri
     fun hz => hϖ0 (eq_zero_of_norm_natAbs_eq_zero hd hz)
   have hn1 : (Zsqrtd.norm ϖ).natAbs ≠ 1 :=
     fun h1 => hprime.not_isUnit (Zsqrtd.norm_eq_one_iff.mp h1)
-  have hϖdvd : ϖ ∣ (((Zsqrtd.norm ϖ).natAbs : ℕ) : ℤ√d) := by
-    have hnn := Zsqrtd.norm_nonneg hd.le ϖ
-    have hnc : (((Zsqrtd.norm ϖ).natAbs : ℕ) : ℤ) = Zsqrtd.norm ϖ :=
-      Int.natAbs_of_nonneg hnn
-    have hnc2 : (((Zsqrtd.norm ϖ).natAbs : ℕ) : ℤ√d)
-        = (Zsqrtd.norm ϖ : ℤ√d) := by
-      have h2 := congrArg (Int.cast : ℤ → ℤ√d) hnc
-      simp only [Int.cast_natCast] at h2
-      exact h2
-    rw [hnc2, Zsqrtd.norm_eq_mul_conj]
-    exact dvd_mul_right ϖ _
+  have hϖdvd : ϖ ∣ (((Zsqrtd.norm ϖ).natAbs : ℕ) : ℤ√d) :=
+    dvd_natCast_of_dvd_of_natAbs_norm_eq hd rfl dvd_rfl
   have hfac := Nat.prod_factorization_pow_eq_self hn0
   have hcast : (((Zsqrtd.norm ϖ).natAbs : ℕ) : ℤ√d)
       = ∏ ℓ ∈ (Zsqrtd.norm ϖ).natAbs.factorization.support,
@@ -235,14 +240,8 @@ public theorem exists_factor_of_coprime [UniqueFactorizationMonoid (ℤ√d)]
         (UniqueFactorizationMonoid.irreducible_iff_prime.mp (hirr ϖ hϖ))
     exact ⟨ℓ, s, hℓ, hs0, hseq⟩
   have hassoc_norm : (Zsqrtd.norm f.prod).natAbs
-      = (Zsqrtd.norm α).natAbs := by
-    obtain ⟨w, hw⟩ := hassoc
-    have hcon := congrArg (fun x => (Zsqrtd.norm x).natAbs) hw
-    rw [Zsqrtd.norm_mul, Int.natAbs_mul] at hcon
-    have hw1 : (Zsqrtd.norm (w : ℤ√d)).natAbs = 1 :=
-      Zsqrtd.norm_eq_one_iff.mpr w.isUnit
-    rw [hw1, mul_one] at hcon
-    exact hcon
+      = (Zsqrtd.norm α).natAbs :=
+    congrArg Int.natAbs (Zsqrtd.norm_eq_of_associated hd.le hassoc)
   have hnorm_prod : ∀ s : Multiset (ℤ√d),
       (Zsqrtd.norm s.prod).natAbs
         = (s.map (fun ϖ => (Zsqrtd.norm ϖ).natAbs)).prod := by
@@ -564,6 +563,20 @@ $N(x^n) = N(x)^n$ for every $x \in \mathbb{Z}[\sqrt{d}]$ and every natural numbe
 public theorem norm_pow (x : ℤ√d) (n : ℕ) : Zsqrtd.norm (x ^ n) = Zsqrtd.norm x ^ n :=
   map_pow Zsqrtd.normMonoidHom x n
 
+/-- An element of $\mathbb{Z}[\sqrt{d}]$ whose norm satisfies $|N(\alpha)| = q^f$ for a prime
+number $q$ and a natural number $f \ne 0$ is nonzero and not a unit. -/
+private theorem ne_zero_and_not_isUnit_of_natAbs_norm_eq_pow {q f : ℕ} (hq : q.Prime)
+    (hf : f ≠ 0) {α : ℤ√d} (hα : (Zsqrtd.norm α).natAbs = q ^ f) : α ≠ 0 ∧ ¬ IsUnit α := by
+  constructor
+  · rintro rfl
+    rw [Zsqrtd.norm_zero, Int.natAbs_zero] at hα
+    exact pow_ne_zero f hq.ne_zero hα.symm
+  · intro hu
+    have h1 := Zsqrtd.norm_eq_one_iff.mpr hu
+    rw [hα] at h1
+    have hdvd : q ∣ 1 := h1 ▸ dvd_pow_self q hf
+    exact hq.ne_one (Nat.dvd_one.mp hdvd)
+
 /-- **Elements whose norm is a power of a ramified two.** Let $d < 0$ be an integer such that the
 ring $\mathbb{Z}[\sqrt d]$ of elements $a + b\sqrt d$ ($a, b \in \mathbb{Z}$) is a unique
 factorization domain, and let $N(a + b\sqrt d) = a^2 - db^2$ be the norm. Suppose
@@ -584,36 +597,15 @@ public theorem exists_unit_mul_pow_of_norm_two_pow
     simpa using hα
   | succ e ih =>
     intro α hα
-    have h2e : (2 : ℕ) ^ (e + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
-    have hα0 : α ≠ 0 := by
-      rintro rfl
-      rw [Zsqrtd.norm_zero,
-        Int.natAbs_zero] at hα
-      exact h2e hα.symm
-    have hαnu : ¬ IsUnit α := by
-      intro hu
-      have h1 := Zsqrtd.norm_eq_one_iff.mpr hu
-      rw [hα] at h1
-      have hlt := (e + 1).lt_two_pow_self
-      omega
+    obtain ⟨hα0, hαnu⟩ :=
+      ne_zero_and_not_isUnit_of_natAbs_norm_eq_pow Nat.prime_two (Nat.succ_ne_zero e) hα
     obtain ⟨ϖ, hϖirr, hϖα⟩ :=
       WfDvdMonoid.exists_irreducible_factor hαnu hα0
     have hϖprime : Prime ϖ :=
       UniqueFactorizationMonoid.irreducible_iff_prime.mp hϖirr
+    have hϖdvd : ϖ ∣ ((2 ^ (e + 1) : ℕ) : ℤ√d) :=
+      dvd_natCast_of_dvd_of_natAbs_norm_eq hd hα hϖα
     obtain ⟨β, rfl⟩ := hϖα
-    have hϖdvd : ϖ ∣ ((2 ^ (e + 1) : ℕ) : ℤ√d) := by
-      have hαnorm : Zsqrtd.norm (ϖ * β) = ((2 ^ (e + 1) : ℕ) : ℤ) := by
-        have hnn := Zsqrtd.norm_nonneg hd.le (ϖ * β)
-        have h := Int.natAbs_of_nonneg hnn
-        rw [hα] at h
-        exact h.symm
-      have h2 : ϖ * β * star (ϖ * β) = ((2 ^ (e + 1) : ℕ) : ℤ√d) := by
-        have h := (Zsqrtd.norm_eq_mul_conj (ϖ * β)).symm
-        rw [hαnorm] at h
-        exact_mod_cast h
-      have h1 : ϖ ∣ ϖ * β * star (ϖ * β) :=
-        dvd_mul_of_dvd_left (dvd_mul_right ϖ β) _
-      rwa [h2] at h1
     have hcast : ((2 ^ (e + 1) : ℕ) : ℤ√d) = (2 : ℤ√d) ^ (e + 1) := by
       norm_cast
     rw [hcast, htwo, mul_pow] at hϖdvd
@@ -627,13 +619,7 @@ public theorem exists_unit_mul_pow_of_norm_two_pow
       have hass : Associated ϖ ρ :=
         hϖprime.associated_of_dvd hρ hdvd
       have hϖnorm : (Zsqrtd.norm ϖ).natAbs = 2 := by
-        obtain ⟨w, hw⟩ := hass
-        have hcon := congrArg (fun x => (Zsqrtd.norm x).natAbs) hw
-        rw [Zsqrtd.norm_mul, Int.natAbs_mul] at hcon
-        have hw1 : (Zsqrtd.norm (w : ℤ√d)).natAbs = 1 :=
-          Zsqrtd.norm_eq_one_iff.mpr w.isUnit
-        rw [hw1, mul_one] at hcon
-        rwa [hρnorm] at hcon
+        rw [Zsqrtd.norm_eq_of_associated hd.le hass, hρnorm]
       have hβ : (Zsqrtd.norm β).natAbs = 2 ^ e := by
         have hα2 := hα
         rw [Zsqrtd.norm_mul, Int.natAbs_mul, hϖnorm, pow_succ'] at hα2
@@ -682,38 +668,21 @@ public theorem inert_peel [IsDomain (ℤ√d)] [UniqueFactorizationMonoid (ℤ�
     WfDvdMonoid.exists_irreducible_factor hαnu hα0
   have hϖprime : Prime ϖ :=
     UniqueFactorizationMonoid.irreducible_iff_prime.mp hϖirr
+  have hϖdvd : ϖ ∣ ((q ^ f : ℕ) : ℤ√d) :=
+    dvd_natCast_of_dvd_of_natAbs_norm_eq hd hα hϖα
   obtain ⟨β, rfl⟩ := hϖα
-  have hϖdvd : ϖ ∣ ((q ^ f : ℕ) : ℤ√d) := by
-    have hαnorm : Zsqrtd.norm (ϖ * β) = ((q ^ f : ℕ) : ℤ) := by
-      have hnn := Zsqrtd.norm_nonneg hd.le (ϖ * β)
-      have h := Int.natAbs_of_nonneg hnn
-      rw [hα] at h
-      exact h.symm
-    have h2 : ϖ * β * star (ϖ * β) = ((q ^ f : ℕ) : ℤ√d) := by
-      have h := (Zsqrtd.norm_eq_mul_conj (ϖ * β)).symm
-      rw [hαnorm] at h
-      exact_mod_cast h
-    have h1 : ϖ ∣ ϖ * β * star (ϖ * β) :=
-      dvd_mul_of_dvd_left (dvd_mul_right ϖ β) _
-    rwa [h2] at h1
   have hcast : ((q ^ f : ℕ) : ℤ√d) = (q : ℤ√d) ^ f := by norm_cast
   rw [hcast] at hϖdvd
   have hdvd : ϖ ∣ (q : ℤ√d) := hϖprime.dvd_of_dvd_pow hϖdvd
   have hass : Associated ϖ (q : ℤ√d) :=
     hϖprime.associated_of_dvd hqprime hdvd
+  have hϖnorm : (Zsqrtd.norm ϖ).natAbs = q * q := by
+    rw [Zsqrtd.norm_eq_of_associated hd.le hass, Zsqrtd.norm_natCast, Int.natAbs_mul,
+      Int.natAbs_natCast]
   obtain ⟨w, hw⟩ := hass
   have hϖ : ϖ = (q : ℤ√d) * ((w⁻¹ : (ℤ√d)ˣ) : ℤ√d) := by
     rw [← hw]
     simp [mul_assoc, Units.mul_inv]
-  have hϖnorm : (Zsqrtd.norm ϖ).natAbs = q * q := by
-    have hcon := congrArg (fun x => (Zsqrtd.norm x).natAbs) hw
-    rw [Zsqrtd.norm_mul, Int.natAbs_mul] at hcon
-    have hw1 : (Zsqrtd.norm (w : ℤ√d)).natAbs = 1 :=
-      Zsqrtd.norm_eq_one_iff.mpr w.isUnit
-    rw [hw1, mul_one] at hcon
-    have hqq : (Zsqrtd.norm (q : ℤ√d)).natAbs = q * q := by
-      rw [Zsqrtd.norm_natCast, Int.natAbs_mul, Int.natAbs_natCast]
-    rwa [hqq] at hcon
   refine ⟨β, w⁻¹, ?_, ?_⟩
   · rw [hϖ]
     ring
@@ -742,21 +711,7 @@ public theorem inert_even [IsDomain (ℤ√d)] [UniqueFactorizationMonoid (ℤ�
     have hq : q.Prime := Fact.out
     have hq0 : q ≠ 0 := hq.ne_zero
     have hexp : 2 * (n + 1) ≠ 0 := by omega
-    have hqf0 : q ^ (2 * (n + 1)) ≠ 0 := pow_ne_zero _ hq0
-    have hqf1 : q ^ (2 * (n + 1)) ≠ 1 := by
-      intro hz
-      have hdvd : q ∣ 1 := hz ▸ dvd_pow_self q hexp
-      exact hq.ne_one (Nat.dvd_one.mp hdvd)
-    have hα0 : α ≠ 0 := by
-      rintro rfl
-      rw [Zsqrtd.norm_zero,
-        Int.natAbs_zero] at hα
-      exact hqf0 hα.symm
-    have hαnu : ¬ IsUnit α := by
-      intro hu
-      have h1 := Zsqrtd.norm_eq_one_iff.mpr hu
-      rw [hα] at h1
-      exact hqf1 h1
+    obtain ⟨hα0, hαnu⟩ := ne_zero_and_not_isUnit_of_natAbs_norm_eq_pow hq hexp hα
     obtain ⟨β, w, hαeq, hnormβ⟩ := inert_peel hd hqprime hα hαnu hα0
     have hexpand : q ^ (2 * (n + 1)) = (q * q) * q ^ (2 * n) := by
       rw [show 2 * (n + 1) = 2 + 2 * n from by omega, pow_add, pow_two]
@@ -783,20 +738,7 @@ public theorem inert_odd [IsDomain (ℤ√d)] [UniqueFactorizationMonoid (ℤ√
   have hq : q.Prime := Fact.out
   have hq0 : q ≠ 0 := hq.ne_zero
   have hexp : 2 * n + 1 ≠ 0 := by omega
-  have hqf0 : q ^ (2 * n + 1) ≠ 0 := pow_ne_zero _ hq0
-  have hqf1 : q ^ (2 * n + 1) ≠ 1 := by
-    intro hz
-    have hdvd : q ∣ 1 := hz ▸ dvd_pow_self q hexp
-    exact hq.ne_one (Nat.dvd_one.mp hdvd)
-  have hα0 : α ≠ 0 := by
-    rintro rfl
-    rw [Zsqrtd.norm_zero, Int.natAbs_zero] at hα
-    exact hqf0 hα.symm
-  have hαnu : ¬ IsUnit α := by
-    intro hu
-    have h1 := Zsqrtd.norm_eq_one_iff.mpr hu
-    rw [hα] at h1
-    exact hqf1 h1
+  obtain ⟨hα0, hαnu⟩ := ne_zero_and_not_isUnit_of_natAbs_norm_eq_pow hq hexp hα
   obtain ⟨β, w, hαeq, hnormβ⟩ := inert_peel hd hqprime hα hαnu hα0
   rcases Nat.eq_zero_or_pos n with rfl | hpos
   · have hdvd : q * q ∣ q := by
@@ -887,16 +829,6 @@ public theorem exists_unit_mul_split_pow [IsDomain (ℤ√d)] [UniqueFactorizati
   have hπ0 : π ≠ 0 := hprime.ne_zero
   have hnorm_bar : Zsqrtd.norm (star π) = (p : ℤ) := by
     rw [Zsqrtd.norm_conj, hnorm]
-  have hassoc_norm : ∀ {a b : ℤ√d}, Associated a b →
-      (Zsqrtd.norm a).natAbs = (Zsqrtd.norm b).natAbs := by
-    intro a b hass
-    obtain ⟨w, hw⟩ := hass
-    have hcon := congrArg (fun x => (Zsqrtd.norm x).natAbs) hw
-    rw [Zsqrtd.norm_mul, Int.natAbs_mul] at hcon
-    have hw1 : (Zsqrtd.norm (w : ℤ√d)).natAbs = 1 :=
-      Zsqrtd.norm_eq_one_iff.mpr w.isUnit
-    rw [hw1, mul_one] at hcon
-    exact hcon
   intro e'
   induction e' with
   | zero =>
@@ -905,33 +837,13 @@ public theorem exists_unit_mul_split_pow [IsDomain (ℤ√d)] [UniqueFactorizati
     exact ⟨α, hu, 0, 0, rfl, by simp⟩
   | succ e ih =>
     intro α hα
-    have hα0 : α ≠ 0 := by
-      rintro rfl
-      have h0 : Zsqrtd.norm (0 : ℤ√d) = 0 := Zsqrtd.norm_zero
-      rw [h0, Int.natAbs_zero] at hα
-      exact pow_ne_zero _ hp.ne_zero hα.symm
-    have hαnu : ¬ IsUnit α := by
-      intro hu
-      have h1 : (Zsqrtd.norm α).natAbs = 1 := Zsqrtd.norm_eq_one_iff.mpr hu
-      rw [hα] at h1
-      have hdvd : p ∣ 1 := h1 ▸ dvd_pow_self p (Nat.succ_ne_zero e)
-      exact hp.ne_one (Nat.dvd_one.mp hdvd)
+    obtain ⟨hα0, hαnu⟩ :=
+      ne_zero_and_not_isUnit_of_natAbs_norm_eq_pow hp (Nat.succ_ne_zero e) hα
     obtain ⟨ϖ, hϖirr, hϖα⟩ := WfDvdMonoid.exists_irreducible_factor hαnu hα0
     have hϖprime : Prime ϖ := UniqueFactorizationMonoid.irreducible_iff_prime.mp hϖirr
+    have hϖ_dvd_pe : ϖ ∣ ((p ^ (e + 1) : ℕ) : ℤ√d) :=
+      dvd_natCast_of_dvd_of_natAbs_norm_eq hd hα hϖα
     obtain ⟨β, rfl⟩ := hϖα
-    have hϖ_dvd_pe : ϖ ∣ ((p ^ (e + 1) : ℕ) : ℤ√d) := by
-      have hαnorm : Zsqrtd.norm (ϖ * β) = ((p ^ (e + 1) : ℕ) : ℤ) := by
-        have hnn := Zsqrtd.norm_nonneg hd.le (ϖ * β)
-        have h := Int.natAbs_of_nonneg hnn
-        rw [hα] at h
-        exact h.symm
-      have h2 : ϖ * β * star (ϖ * β) = ((p ^ (e + 1) : ℕ) : ℤ√d) := by
-        have h := (Zsqrtd.norm_eq_mul_conj (ϖ * β)).symm
-        rw [hαnorm] at h
-        exact_mod_cast h
-      have h1 : ϖ ∣ ϖ * β * star (ϖ * β) :=
-        dvd_mul_of_dvd_left (dvd_mul_right ϖ β) _
-      rwa [h2] at h1
     have hpe : ((p ^ (e + 1) : ℕ) : ℤ√d) = π ^ (e + 1) * star π ^ (e + 1) := by
       rw [Nat.cast_pow, hmul, mul_pow]
     rw [hpe] at hϖ_dvd_pe
@@ -944,7 +856,7 @@ public theorem exists_unit_mul_split_pow [IsDomain (ℤ√d)] [UniqueFactorizati
     · have hdvd : ϖ ∣ π := hϖprime.dvd_of_dvd_pow h
       have hass : Associated ϖ π := hϖprime.associated_of_dvd hprime hdvd
       have hϖnorm : (Zsqrtd.norm ϖ).natAbs = p := by
-        rw [hassoc_norm hass, hnorm, Int.natAbs_natCast]
+        rw [Zsqrtd.norm_eq_of_associated hd.le hass, hnorm, Int.natAbs_natCast]
       have hβ : (Zsqrtd.norm β).natAbs = p ^ e := by
         have hmul := hβnorm hϖnorm
         rw [pow_succ'] at hmul
@@ -962,7 +874,7 @@ public theorem exists_unit_mul_split_pow [IsDomain (ℤ√d)] [UniqueFactorizati
       have hass : Associated ϖ (star π) :=
         hϖprime.associated_of_dvd hπbar_prime hdvd
       have hϖnorm : (Zsqrtd.norm ϖ).natAbs = p := by
-        rw [hassoc_norm hass, hnorm_bar, Int.natAbs_natCast]
+        rw [Zsqrtd.norm_eq_of_associated hd.le hass, hnorm_bar, Int.natAbs_natCast]
       have hβ : (Zsqrtd.norm β).natAbs = p ^ e := by
         have hmul := hβnorm hϖnorm
         rw [pow_succ'] at hmul

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ZsqrtdNormFactorization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c7842720e6939687da7826dfc24759c0fd5baff73416d2689651f16575455a2b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — factor shared norm arguments in ZsqrtdNormFactorization (quality pass); no statement or docstring changes.", "upstream_sha256": "2202290ef699e5c6cc90a6a51447ac128094690e6d3fe2e92da51147e7c6f032"}
+  ]
+}
