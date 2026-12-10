@@ -1,12 +1,12 @@
 # Improper Riemann integral at a finite singularity
 
-Let $a<b$ be real numbers and $f$ a real-valued function. At a singular right endpoint, with $f$ continuous on $[a,b)$, the improper integral has value
+Let $a<b$ be real numbers and $f$ a real-valued function. If $f$ is continuous on $[a,b)$, define the integral by approaching $b$ from below:
 
 $$
 \int_a^b f(x)\,dx=\lim_{t\to b^-}\int_a^t f(x)\,dx.
 $$
 
-At a singular left endpoint, with $f$ continuous on $(a,b]$, its value is
+If $f$ is continuous on $(a,b]$, define it by approaching $a$ from above:
 
 $$
 \int_a^b f(x)\,dx=\lim_{t\to a^+}\int_t^b f(x)\,dx.
@@ -28,6 +28,7 @@ The improper integral from $a$ to $b$ converges precisely when $L$ and $R$ both 
 - [Rs Integral](../the-riemann-stieltjes-integral/rs-integral.md): the truncated intervals carry the proper integral with identity integrator.
 - [Rs Sum id](../the-riemann-stieltjes-integral/rs-sum-id.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md): a left or right limit is the value that makes the truncated integral continuous at the endpoint when approached only from the indicated side.
 
 ## Sources
 
