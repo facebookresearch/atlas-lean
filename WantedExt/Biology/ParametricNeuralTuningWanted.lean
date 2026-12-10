@@ -14,7 +14,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import MathlibExt.Probability.Statistics.PoissonLikelihood
-public import WantedExt.Biology.PoissonSpikeCountEncodingWanted
+public import Domains.Biology.Neuroscience.PoissonSpikeCountEncoding
 
 @[expose] public section
 

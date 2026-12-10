@@ -46,6 +46,10 @@ Erdős Problem 666.
   Journal of Graph Theory 16 (1992), 273–286, independent resolution.
 * A separate formalization of the four-color proof by Aristotle and Boris Alexeev appears in
   Lean Proofs, https://github.com/plby/lean-proofs/blob/main/src/v4.29.1/ErdosProblems/Erdos666.lean.
+
+Source: T. F. Bloom, Erdős Problems, Problem #666, https://www.erdosproblems.com/666 (status
+DISPROVED (LEAN)). UnsolvedMath record UM-30006975 (`EP-666`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose]

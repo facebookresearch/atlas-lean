@@ -53,6 +53,9 @@ Their full reciprocal sum is exactly one, so none of the pure moduli can be omit
 * An earlier formalization using the same witness family and a fibre obstruction is
   `Erdos1189.infinite_irreducible_divisor_sets` in
   <https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos1189/SunDivisors.lean>.
+
+Source: T. F. Bloom, Erdős Problems, Problem #1189, https://www.erdosproblems.com/1189 (status
+OPEN). UnsolvedMath record UM-30007230 (`EP-1189`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section
