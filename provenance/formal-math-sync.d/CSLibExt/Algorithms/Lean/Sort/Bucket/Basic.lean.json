@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Sort/Bucket/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a961cd505328ce37fcc142f7497cd7abd63ef24934c4720263d9c7375af8bb0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: proof refactor — factor Vector.mapM result bridge out of bucket sort proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "934a0ba138bbb39d21e0d1218af4febe963473ab320a611846bf063f812d3951"}
+  ]
+}
