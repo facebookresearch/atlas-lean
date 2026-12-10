@@ -1,0 +1,23 @@
+# Compression lowers a proportional default threshold
+
+Consider a payment system $(L, b)$ and its $\mu$-compressed version $(L^{\mathcal{C}, \mu}, b^{\mathcal{C}, \mu, \gamma})$, with a valuation function $\mathbb{V}$ with parameter $k \ge 0$, so that a node $i$ defaults when its greatest re-evaluated equity is below $k \bar L_i$, respectively $k \bar L^{\mathcal{C}, \mu}_i$, as in [portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md).
+
+**Theorem.**
+
+1. For every node $i$, $k \bar L^{\mathcal{C}, \mu}_i \le k \bar L_i$.
+2. For a node with $E^*_i + \bar L_i > 0$, the leverage condition $E^*_i / (E^*_i + \bar L_i) \ge 0.03$ holds if and only if $E^*_i \ge k \bar L_i$ with $k = 3/97$.
+
+
+With $k = 0$ the threshold is $0$ in both systems, so compression does not change it.
+
+## Depends on
+
+- [Portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md): default with parameter $k$.
+
+## Proof depends on
+
+- [Compression reduces obligations and gross positions](compression-reduces-obligations-and-gross-positions.md): the compressed total obligations (part 3).
+
+## Sources
+
+- L. A. M. Veraart, “When does portfolio compression reduce systemic risk?”, *Mathematical Finance* 32(3) (2022), 727–778, <https://doi.org/10.1111/mafi.12346>; published open-access version in the LSE repository: <https://researchonline.lse.ac.uk/id/eprint/113638/3/Mathematical_Finance_2022_Veraart_When_does_portfolio_compression_reduce_systemic_risk.pdf>: Appendix A, Remark A.1, where the threshold $k = 3/97$ models a minimum leverage ratio of $3\%$ with $E^*$ standing for tier 1 capital and $E^* + \bar L$ for exposures.

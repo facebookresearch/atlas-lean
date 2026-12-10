@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.ChernikovMaximalSubgroupAlmostSolubleKourovka8P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.80 (B.
-Hartley). UnsolvedMath record UM-00700528 (`KOU-8.80`), dataset ulamai/UnsolvedMath v1.8.0.
+Hartley). UnsolvedMath record UM-00700528 (`KOU-8.80`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Locally finite is `IsLocallyFinite` of `GroupClassesShared`: every finite subset generates a finite
 subgroup, i.e. every finitely generated subgroup is finite. A maximal subgroup is a coatom of the

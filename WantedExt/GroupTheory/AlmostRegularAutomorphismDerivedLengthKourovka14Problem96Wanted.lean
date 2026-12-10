@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.AlmostRegularAutomorphismDerivedLengthKourovka1
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.96 (E. I.
-Khukhro). UnsolvedMath record UM-00701080 (`KOU-14.96`), dataset ulamai/UnsolvedMath v1.8.0.
+Khukhro). UnsolvedMath record UM-00701080 (`KOU-14.96`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Bounded in terms of" is made explicit by functions `f(p, n, m)` and `g(m)` chosen before `P`, so
 the derived-length bound depends on `m` only. Derived length at most `g(m)` is

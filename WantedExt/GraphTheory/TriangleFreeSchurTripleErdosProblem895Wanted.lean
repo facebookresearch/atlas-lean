@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.TriangleFreeSchurTripleErdosProblem895Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #895, https://www.erdosproblems.com/895 (status
-PROVED). UnsolvedMath record UM-30007073 (`EP-895`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007073 (`EP-895`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The three points are distinct, so `a ≠ b` (and `a, b ≥ 1`). The graph is a triangle-free graph on
 `ℕ`; only its vertices in `{1, …, n}` matter, so this is equivalent to a triangle-free graph on `{1,
