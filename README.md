@@ -7,7 +7,7 @@
   <a href="https://github.com/leanprover/lean4/releases/tag/v4.36.0"><img src="https://img.shields.io/badge/Lean-v4.36.0-blue" alt="Lean v4.36.0" /></a>
 </p>
 
-> [!NOTE]
+> [!IMPORTANT]
 > Explore ATLAS on its website:
 > [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
 
@@ -15,7 +15,7 @@
 
 ATLAS has two goals.
 
-- **Automated research in applied mathematics.** Give AI a foundation for
+- **Automated research.** Give AI a foundation for
   research that can be made quantitative and expressed in mathematics and
   formal languages, with a particular focus on science and engineering. We
   want to state many important problems in simple, precise terms, so that
