@@ -20,7 +20,7 @@ Blumrosen and Nisan, Lemma 11.9 (Lemma 1.9 in the authors' copy of the chapter, 
 
 ## Expansion
 
-*(derived, not stated in the source; the source proves sufficiency only)*
+*(Necessity: derived, not stated in the source. Sufficiency: the source's proof of Lemma 1.9, adapted here to strict-value monotonicity and the infimum payment.)*
 
 **Necessity.** For fixed $S$, two winning reports must pay the same amount: either winning type could submit the other's bid and receive the same award. Call the amount $p$. Individual rationality gives $p\le b$ for every winning bid $b$. A losing type $z$ cannot gain by obtaining $S$ at price $p$, so $z\le p$. On the full nonnegative real domain these inequalities force $p=\inf D(S)$ when $D(S)$ is nonempty. If $(S,b)$ wins but $(S',b')$ loses with $S'\subseteq S$ and $b'>b$, the latter true type can obtain an award containing $S'$ for at most $b$, a strict gain.
 

@@ -32,7 +32,7 @@ None.
 
 *(derived, not stated in the source)*
 
-Ghodsi et al. state their Theorem 7 informally, and its bound is for their procedure under these hypotheses only. Weighted versions scale demands by agents' contributions. The throughput and fairness improvements measured in a cluster manager are empirical results, not consequences of the definition.
+Ghodsi et al. state their Theorem 7 informally, and its bound is for their procedure under these hypotheses only. The throughput and fairness improvements measured in a cluster manager are empirical results, not consequences of the definition.
 
 ## Sources
 
