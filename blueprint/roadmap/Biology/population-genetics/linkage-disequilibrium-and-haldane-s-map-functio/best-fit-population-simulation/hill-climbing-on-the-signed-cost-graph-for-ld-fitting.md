@@ -8,7 +8,7 @@
 
 1. For every $k$, the signed cost graph is acyclic (Lemma 1).
 2. Every move preserves $f(Z) + t(Z)$ for each $Z$ and $\sum_Z t(Z) = n_1$, so the minor allele frequency of the new column always equals its input exactly (Lemma 2, Corollary 1).
-3. Each problem instance, handling one marker, is solved in time $O(n)$ (Lemma 3).
+3. Each problem instance, handling one marker, is optimized in time $O(n)$ (Lemma 3).
 
 ## Depends on
 
@@ -16,7 +16,7 @@
 
 ## Expansion
 
-Along an edge with nonpositive cost the move turns $0 \to 1$ only towards $-1$ and $1 \to 0$ only towards $+1$; once a coordinate changes sign it cannot change back, so no directed cycle exists. Acyclicity means no move is ever undone, every cell of the new column is touched at most twice, and with hashing each candidate cell is found in constant time. The number of ones moved is bounded by $p_{k+1}n$ because $|D^{\mathrm{target}}_l| \le p_{k+1}$.
+(Derived, not stated in the source.) Along an edge with nonpositive cost the move turns $0 \to 1$ only towards $-1$ and $1 \to 0$ only towards $+1$; once a coordinate changes sign it cannot change back, so no directed cycle exists. Acyclicity means no move is ever undone, every cell of the new column is touched at most twice, and with hashing each candidate cell is found in constant time. The number of ones moved is bounded by $p_{k+1}n$ because $|D^{\mathrm{target}}_l| \le p_{k+1}$.
 
 ## Sources
 

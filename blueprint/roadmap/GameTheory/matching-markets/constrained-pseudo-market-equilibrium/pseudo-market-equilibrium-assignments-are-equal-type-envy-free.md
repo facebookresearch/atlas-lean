@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-Proof sketch (derived): agents of equal type have the same consumption space and, by the definition of personalized prices, the same prices and the same budget, so each can afford the other's bundle.
+The source's own argument (Section 9, "Proof of Theorem 1"): "Equal-type envy-freeness follows the fact that agents of equal type have equal consumption spaces and equal budgets, and face equal personalized prices."
 
 ## Sources
 
