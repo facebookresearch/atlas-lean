@@ -81,7 +81,7 @@ public theorem_wanted arndtGF_le_mul (ℓ : ℕ) :
 
 /-! ### Palindromic Arndt compositions (Section 3) -/
 
-/-- The last index `k - 1` of a tuple with `k > 0` parts lies in `Fin k`. -/
+/-- The last index $k - 1$ of a tuple with $k > 0$ parts lies in `Fin k`, that is, $k - 1 < k$. -/
 theorem downUpCompositionCount_last_lt {k : ℕ} (h : 0 < k) : k - 1 < k :=
   Nat.sub_lt h Nat.one_pos
 
@@ -218,7 +218,8 @@ public theorem_wanted downUpOddGF_eq :
           ![MvPowerSeries.X 0, MvPowerSeries.X 1, MvPowerSeries.X 0 * MvPowerSeries.X 2]
           downUpEvenGF
 
-/-- The middle index `⌊k/2⌋` of a tuple with `k > 0` parts lies in `Fin k`. -/
+/-- The middle index $\lfloor k/2 \rfloor$ of a tuple with $k > 0$ parts lies in `Fin k`, that is,
+$\lfloor k/2 \rfloor < k$. -/
 theorem palindromicArndtCount_middle_lt {k : ℕ} (h : 0 < k) : k / 2 < k :=
   Nat.div_lt_self h Nat.one_lt_two
 
