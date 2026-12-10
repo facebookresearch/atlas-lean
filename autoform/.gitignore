@@ -1,0 +1,13 @@
+.DS_Store
+**/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/develop-plugin/
+.zuliprc
+.venv/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+dist/
+node_modules/
