@@ -134,7 +134,9 @@ private lemma pnt_theta_isEquivalent :
   exact Asymptotics.isEquivalent_id_of_monotoneOn_of_tendsto_integral_sub_div_sq
     Chebyshev.theta (Chebyshev.theta_mono.monotoneOn _) ⟨L, hL⟩
 
-/-- Step (VI) over `ℝ`. -/
+/-- **Prime number theorem for real arguments.** The prime-counting function at the integer
+part of a real number $x$ is asymptotic to $x / \log x$ as $x \to \infty$:
+$\pi(\lfloor x \rfloor) \sim x / \log x$. -/
 public lemma pnt_primeCounting_floor_isEquivalent :
     (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ)) ~[Filter.atTop]
       (fun x => x / Real.log x) :=
