@@ -60,8 +60,9 @@ let $q$ be the output marginal. As $n$ tends to infinity, the block information 
 by $n$, the average of $\log_2(W(Y_j|X_j)/q(Y_j))$, converges in probability to the mutual
 information in bits. The ratio is needed only on the support of the joint law.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author draft of
-August 16, 2024, Definition 18.1, Proposition 18.2, and the proof of Theorem 19.8. -/
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, Definition 18.1, Proposition 18.2, and the proof of Theorem 19.8. -/
 theorem informationDensity_tendstoInMeasure {α β Ω : Type*} [Finite α] [Finite β]
     [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] [MeasurableSpace α] [MeasurableSingletonClass α]
