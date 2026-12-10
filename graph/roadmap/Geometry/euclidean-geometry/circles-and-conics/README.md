@@ -1,6 +1,6 @@
 # Circles and conics
 
-Configurations of circles and conics, tangency, chains of circles, lunes, and mathematical billiards in elliptic and polygonal tables.
+Configurations of circles and conics, tangency, Descartes configurations and Apollonian packings, and mathematical billiards in elliptic and polygonal tables.
 
 - [Reading guide: circles and conics](reading-guide.md)
 - [Homothety and spiral similarity](similarity-and-homothety/README.md)

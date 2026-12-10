@@ -1,6 +1,6 @@
 # Generalised spheres and their equations
 
-The articles compare Euclidean spheres with hyperplanes in the space obtained by adjoining a point at infinity. They present equations and coefficient descriptions for these sets.
+The articles describe positive-radius Euclidean spheres and affine hyperplanes with the point at infinity adjoined to them.
 
 - [Is Generalized Sphere](is-generalized-sphere.md)
 - [Sphere Equation](sphere-equation.md)

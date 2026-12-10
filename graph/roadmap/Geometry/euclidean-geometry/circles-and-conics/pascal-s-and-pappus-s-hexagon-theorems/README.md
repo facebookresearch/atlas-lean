@@ -1,6 +1,6 @@
 # Pascal's and Pappus's hexagon theorems
 
-Begin with intersections of projective lines and collinearity, then compare projective and affine formulations of Pascal’s theorem for a hexagon.
+Begin with intersections of projective lines and collinearity, then compare projective and affine formulations of Pascal’s theorem for a hexagon. For the configuration on two lines, see [Pappus's hexagon theorem](../../../affine-and-projective-geometry/projective-spaces-and-incidence/pappus-hexagon-theorem.md).
 
 - [Same projective point](same-point.md)
 - [Meet of two lines](meet.md)
