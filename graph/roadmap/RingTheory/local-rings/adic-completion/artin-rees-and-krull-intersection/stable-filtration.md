@@ -1,8 +1,6 @@
 # Stable ideal filtrations
 
-Let $(F_n)_{n\geq0}$ be an $I$-filtration of a module over a commutative ring with identity,
-where $I$ is an ideal of the ring. The filtration is **stable** if there is an index $c\geq 0$
-such that $F_{n+1}=I F_n$ for every $n\geq c$.
+Let $I$ be an ideal of a commutative ring $A$ with identity, $M$ an $A$-module, and $(F_n)_{n\geq0}$ a decreasing sequence of submodules of $M$ with $IF_n\subseteq F_{n+1}$ for every $n$ (here $F_0$ need not equal $M$). The filtration is **stable** if there is an index $c\geq 0$ such that $F_{n+1}=I F_n$ for every $n\geq c$.
 
 ## Remarks
 

@@ -1,7 +1,6 @@
 # The Rees module of an ideal filtration
 
-Let $(F_n)_{n\geq0}$ be an $I$-filtration of an $A$-module $M$, for an ideal $I$ in a
-commutative ring $A$ with identity. Write $t$ for a degree-one indeterminate. The Rees algebra
+Let $I$ be an ideal in a commutative ring $A$ with identity, $M$ an $A$-module, and $(F_n)_{n\geq0}$ a sequence of submodules of $M$ with $IF_n\subseteq F_{n+1}\subseteq F_n$ for all $n\geq0$ (an $I$-filtration, except that $F_0=M$ is not required here). Write $t$ for a degree-one indeterminate. The Rees algebra
 of $I$ and the Rees module of the filtration are, respectively,
 
 $$
