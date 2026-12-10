@@ -88,7 +88,7 @@ Pages runs them. Rules: [the website](../docs/infra/website.md), [Mathlib pages]
 [merging](../docs/infra/merging.md).
 
 For a pull request that conflicts with `main` only in bookkeeping files, `remerge_bookkeeping.py` merges `main` into
-its head in a temporary worktree and resolves those files mechanically. It merges `blueprint/links/*.jsonl` row by row,
+its head in a temporary worktree and resolves those files mechanically. It merges `graph/links/*.jsonl` row by row,
 keyed by article id, and the placements of `scripts/taxonomy.json` keyed by module; it regenerates
 `scripts/wiki-sync.json` with the scoped sync and lists the head's items on conflicting folder pages, each in its own
 section, with the sync's own helpers (these two need Autoform). It refuses any other conflict, and does nothing when the

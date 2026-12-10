@@ -17,7 +17,7 @@ inductive type's constructors, are part of what it states; a theorem's proof, a 
 included (it compiles to a theorem), and an `opaque` body give proof edges only; uses reach through constants
 that are not nodes (through what a hidden constant states, for statement edges); and statement edges inside a
 mutual group are left out and the group is listed. `bridge` adds the edges from ATLAS's articles (the Lean names
-that blueprint/links annotations link, as Autoform reads them) to the Mathlib nodes they use, from a dump of the
+that graph/links annotations link, as Autoform reads them) to the Mathlib nodes they use, from a dump of the
 v2 modules that keeps Mathlib constants. `join` gives every node the topic of its module in the taxonomy's
 `placements` (its own key, else its nearest placed directory), or the reason in `mathlib_exclusions`. `stats`
 summarises the outputs in stats.json. docs/mathlib-layer.md describes the rules and the files; the build

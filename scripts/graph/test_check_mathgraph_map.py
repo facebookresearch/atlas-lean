@@ -27,7 +27,7 @@ NO_EDGES = hashlib.sha256(b"[]").hexdigest()  # edges_sha256 of a result with no
 GROUPS = ("# Groups\n\nGroups and their actions.\n\n- [Cosets](cosets.md)\n- [Lagrange's theorem](lagrange.md)\n")
 COSETS = "The left cosets of a subgroup partition the group."
 LAGRANGE = "The order of a subgroup of a finite group divides the order of the group."
-# Each page of the wiki, below blueprint/roadmap, with what its annotation holds besides its subject and its id,
+# Each page of the wiki, below graph/roadmap, with what its annotation holds besides its subject and its id,
 # `af_` and its position in 24 hex digits.
 PAGES = {
     "README.md": ("# ATLAS roadmap\n\n## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n", {}),
@@ -56,7 +56,7 @@ def map_row(key: str, page: str | None = None, **fields) -> dict:
     """A line of the map for the result *key*, as the importer wrote one: its page *page*, by default the page of
     that name in the groups field."""
     row = {"key": key, "node": checker.mathgraph_id(key), "revision": REVISION,
-           "page": page or f"blueprint/roadmap/Algebra/groups/{key}.md",
+           "page": page or f"graph/roadmap/Algebra/groups/{key}.md",
            **{name: digest(f"{name} of {key}") for name in checker.MAP_FIELDS if name.endswith("_sha256")},
            "pending": [missing("p-group")]}
     row.update(fields)
@@ -71,7 +71,7 @@ class Fixture(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        vault = self.tmp / "blueprint"
+        vault = self.tmp / "graph"
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
                     patch.object(wiki, "TAXONOMY", self.tmp / "scripts" / "taxonomy.json"),
@@ -79,9 +79,9 @@ class Fixture(unittest.TestCase):
                     patch.object(checker, "MAP", self.tmp / "scripts" / "mathgraph-map.jsonl")):
             one.start()
             self.addCleanup(one.stop)
-        self.write("blueprint/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
+        self.write("graph/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
         for number, (path, (text, fields)) in enumerate(PAGES.items()):
-            self.write(f"blueprint/roadmap/{path}", text)
+            self.write(f"graph/roadmap/{path}", text)
             self.annotate(path, id=f"af_{number:024x}", **fields)
 
     def write(self, relative: str, text: str) -> Path:
@@ -98,7 +98,7 @@ class Fixture(unittest.TestCase):
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     def imported(self, key: str, sketch: str | None = None, pending: list | None = None,
-                 mathlib: dict | None = None, folder: str = "blueprint") -> dict:
+                 mathlib: dict | None = None, folder: str = "graph") -> dict:
         """A result recorded as an import wrote it: its page in the groups field, with its statement, its sketch,
         under `## Expansion` what its pending prerequisites leave missing, and its source; its annotation, with the id
         its seed gives, its pending list and `not_ready` when it has one, and, with *mathlib*, its Lean link to that
@@ -219,11 +219,11 @@ class Map(Fixture):
             "a key pending twice": ([checker.map_line({**alpha, "pending": [missing("p-group"),
                                                                             missing("p-group", "proof")]})],
                                     f"{line} 1: pending/1: p-group is pending twice"),
-            **{f"a page named {name}": ([checker.map_line({**alpha, "page": f"blueprint/roadmap/Algebra/groups/{name}"})],
+            **{f"a page named {name}": ([checker.map_line({**alpha, "page": f"graph/roadmap/Algebra/groups/{name}"})],
                                         f"{line} 1: page: its file name {name} is a name reserved for folder pages and "
                                         "parts") for name in ("part-02.md", "index.md", "readme.md")},
-            "a page in a subject folder": ([checker.map_line({**alpha, "page": "blueprint/roadmap/Algebra/alpha.md"})],
-                                           f"{line} 1: page: its folder blueprint/roadmap/Algebra is no folder a "
+            "a page in a subject folder": ([checker.map_line({**alpha, "page": "graph/roadmap/Algebra/alpha.md"})],
+                                           f"{line} 1: page: its folder graph/roadmap/Algebra is no folder a "
                                            "manifest's page_dir can name"),
         }
         for name, (lines, message) in cases.items():
@@ -291,7 +291,7 @@ class Map(Fixture):
                 ("reordered", (beta, alpha), f"line 1: not line 1 of the map at {base}: that line is now line 2; {rule}"),
                 ("invalid line appended", (alpha, beta, gamma.replace('"gamma"', '"Gamma"', 1)),
                  "scripts/mathgraph-map.jsonl line 3: key: 'Gamma' does not match"),
-                ("base key repeated", (alpha, beta, checker.map_line(map_row("alpha", page="blueprint/roadmap/Algebra/"
+                ("base key repeated", (alpha, beta, checker.map_line(map_row("alpha", page="graph/roadmap/Algebra/"
                                                                              "groups/other.md"))),
                  "scripts/mathgraph-map.jsonl line 3: its key alpha is line 1's too")):
             with self.subTest(name):
@@ -385,11 +385,11 @@ class AppendedLines(Fixture):
         # Without --base, the lines alone are checked.
         code, out, err = self.check_map()
         self.assertEqual((code, err), (0, ""))
-        self.map_refused(f"{self.where(base)}: its page blueprint/roadmap/Algebra/groups/alpha.md is no file in the "
+        self.map_refused(f"{self.where(base)}: its page graph/roadmap/Algebra/groups/alpha.md is no file in the "
                          "worktree, so this change did not add it", "--base", base)
-        self.write_map(checker.map_line(map_row("lagrange", page="blueprint/roadmap/Algebra/groups/lagrange.md",
+        self.write_map(checker.map_line(map_row("lagrange", page="graph/roadmap/Algebra/groups/lagrange.md",
                                                 pending=[])))
-        self.map_refused(f"{self.where(base, key='lagrange')}: its page blueprint/roadmap/Algebra/groups/lagrange.md is "
+        self.map_refused(f"{self.where(base, key='lagrange')}: its page graph/roadmap/Algebra/groups/lagrange.md is "
                          f"in the tree of {base} already, so this change did not add it", "--base", base)
 
     def test_a_line_whose_digests_seed_or_pending_list_differ_from_its_page(self) -> None:
@@ -422,7 +422,7 @@ class AppendedLines(Fixture):
         self.map_refused(f"{where}: its page has more than one `## Proof sketch` section", "--base", base)
         page.unlink()
         page.symlink_to(self.write("elsewhere.md", text))
-        self.map_refused(f"{where}: blueprint/roadmap/Algebra/groups/alpha.md is a symbolic link", "--base", base)
+        self.map_refused(f"{where}: graph/roadmap/Algebra/groups/alpha.md is a symbolic link", "--base", base)
 
     def test_a_line_whose_page_has_no_matching_annotation(self) -> None:
         base, line, links, text = self.appended()
@@ -445,9 +445,9 @@ class AppendedLines(Fixture):
                            f"{where}: its page's annotation id is \"af_{'0' * 24}\", not {mine['id']}, which the line's "
                            "seed gives"),
             "no annotation": (with_rows(*[row for row in rows if row is not mine]),
-                              f"{where}: its page blueprint/roadmap/Algebra/groups/alpha.md has no annotation"),
+                              f"{where}: its page graph/roadmap/Algebra/groups/alpha.md has no annotation"),
             "two annotations": (text + with_rows(mine),
-                                f"{where}: its page blueprint/roadmap/Algebra/groups/alpha.md has more than one "
+                                f"{where}: its page graph/roadmap/Algebra/groups/alpha.md has more than one "
                                 "annotation row"),
         }
         for name, (written, message) in cases.items():
@@ -482,7 +482,7 @@ class MathlibLines(Fixture):
     def setUp(self) -> None:
         super().setUp()
         self.write("lake-manifest.json", json.dumps({"version": 7, "packages": [{"name": "mathlib", "rev": MATHLIB_REV}]}))
-        self.write("blueprint/roadmap/Algebra/groups/card-dvd.md",
+        self.write("graph/roadmap/Algebra/groups/card-dvd.md",
                    "# The order of a subgroup\n\nThe order of a subgroup divides the order of the group.\n")
         self.annotate("Algebra/groups/card-dvd.md", id="af_" + "c" * 24, object=[
             {"type": "lean", "uri": sync.MATHLIB, "location": {"declaration": "Subgroup.card_subgroup_dvd_card",
@@ -511,14 +511,14 @@ class MathlibLines(Fixture):
             {**cosets, "object": [{"location": {"declaration": "irrational_sqrt_two"}}]}, ensure_ascii=False), 1))
         self.assertEqual(sync.page_owner(self.row_of("Algebra/groups/cosets.md")), ("atlas", "irrational_sqrt_two", None))
         self.map_refused(f"scripts/mathgraph-map.jsonl line 1 (sqrt-two-irrational), appended since {base}: "
-                         "blueprint/roadmap/Algebra/groups/cosets.md credits irrational_sqrt_two as a declaration of "
+                         "graph/roadmap/Algebra/groups/cosets.md credits irrational_sqrt_two as a declaration of "
                          "this project too; a declaration has one page", "--base", base)
 
     def test_a_mathlib_link_without_the_flag_is_a_reference_not_a_claim(self) -> None:
         # A Mathlib link on a row without the `mathlib` flag, and with no role `states`, is a reference
         # (docs/graph/maintaining.md, "Mathlib-credited pages"): it credits nothing, so the declaration may still have
         # its page.
-        self.write("blueprint/roadmap/Algebra/groups/notes.md", "# Notes\n\nThe square root of 2 is irrational.\n")
+        self.write("graph/roadmap/Algebra/groups/notes.md", "# Notes\n\nThe square root of 2 is irrational.\n")
         self.annotate("Algebra/groups/notes.md", id="af_" + "f" * 24, object=[
             {"type": "lean", "uri": sync.MATHLIB, "location": SQRT_TWO}])
         self.assertEqual(sync.page_owner(self.row_of("Algebra/groups/notes.md")), ("none", None, None))
@@ -583,7 +583,7 @@ class MathlibLines(Fixture):
         cosets = self.row_of("Algebra/groups/cosets.md")
         links.write_text("".join(json.dumps({**cosets, "object": mine["object"], "extensions": {
             "org.autoform": {"mathlib": True}}} if row == cosets else row, ensure_ascii=False) + "\n" for row in rows))
-        self.map_refused(f"{where(1, 'sqrt-two-irrational')}: blueprint/roadmap/Algebra/groups/cosets.md credits "
+        self.map_refused(f"{where(1, 'sqrt-two-irrational')}: graph/roadmap/Algebra/groups/cosets.md credits "
                          "irrational_sqrt_two to Mathlib too; a declaration has one page", "--base", base)
         links.write_text(text)
         self.write("lake-manifest.json", json.dumps({"version": 7, "packages": [{"name": "mathlib", "rev": "f" * 40}]}))

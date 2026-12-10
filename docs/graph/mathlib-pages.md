@@ -73,7 +73,7 @@ pin.
   per Mathlib page.
 
 The build reads ATLAS only from the built website, through its catalog
-`dependencies/index.json`, never from `blueprint/`: a page the website does not
+`dependencies/index.json`, never from `graph/`: a page the website does not
 publish is never named, credited or counted. `check` requires each changed ATLAS
 page to restore to its original bytes, and every link the Mathlib pages hold or
 the build adds to lead to an existing file and anchor.

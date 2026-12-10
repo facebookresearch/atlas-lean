@@ -8,7 +8,7 @@
     python scripts/graph/cards.py moves OUTPUT.json [--base REVISION]      check the move ledger alone, then write its receipt
 
 A card is one idea a reader navigates by: a concept card (a definition that a textbook would give its own
-paragraph) or a result card (a theorem worth naming or citing). It is a folder below blueprint/roadmap/ whose
+paragraph) or a result card (a theorem worth naming or citing). It is a folder below graph/roadmap/ whose
 folder page's annotation carries a card record, `extensions["org.atlas-wiki"]["card"]`; its statement pages are
 the pages of that folder, and one of them is its main statement. The folder page credits no declaration, so
 Autoform's counts, readiness and work list are unchanged: the statement pages stay the formal layer.
@@ -33,8 +33,8 @@ committed rows' credited names and find exactly the declarations the build's pag
 with the registry's kind and the declaration its committed row credits, and a Mathlib main heads a result card
 exactly when its type is a proposition; so every derived edge is `compiled`, `bridge` or `mathlib` (checked) or, from a page-only
 page, `planned`. With --base-ledger (a folder holding the base commit's card-moves.jsonl and card-moves.d/, as
-scripts/ does), --base-links (the base commit's blueprint/links/) and --renames (`git diff --name-status -M BASE HEAD
--- blueprint/roadmap`), the ledger is held to the base's (base_problems, guard) and every change since the base commit
+scripts/ does), --base-links (the base commit's graph/links/) and --renames (`git diff --name-status -M BASE HEAD
+-- graph/roadmap`), the ledger is held to the base's (base_problems, guard) and every change since the base commit
 is checked against the rows of the fragments the base does not have. Run with a Python that has Autoform and the
 site's Markdown extensions installed (see blueprint-pages.yml).
 
@@ -185,7 +185,7 @@ def by_page(rows_by_file: dict[str, list[dict]]) -> dict[Path, dict]:
 
 
 def read_annotations() -> dict[Path, dict]:
-    """Every annotation of blueprint/links/*.jsonl in the checkout, by the page it names, as sync_wiki reads them."""
+    """Every annotation of graph/links/*.jsonl in the checkout, by the page it names, as sync_wiki reads them."""
     return by_page({path.name: parse_rows(path.read_text()) for path in sorted(links_dir().glob("*.jsonl"))})
 
 

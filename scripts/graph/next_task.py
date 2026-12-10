@@ -31,7 +31,7 @@ GitHub shows as code: an HTML comment, a link's title, or a block that GitHub sh
 or a full declaration counts wherever the body's Markdown holds it, though, and counts as written there.
 
 Formalization tasks keep their order: statements to write first, then proofs; within each phase, higher
-priorities first, with ties in tasks.json's order. blueprint/priorities.json weighs the graph's subjects and fields
+priorities first, with ties in tasks.json's order. graph/priorities.json weighs the graph's subjects and fields
 (docs/contributing/picking-work.md, Which areas come first). A longer node-id prefix overrides a shorter one, and
 default weighs the rest. --priorities reads another file or URL; without one all tasks have the same priority. Graph
 tasks use the same priorities, with ties in graph-tasks.json's order.
@@ -293,7 +293,7 @@ def area_name(text: str) -> bool:
 
 
 def load_priorities(source: str | os.PathLike) -> dict:
-    """blueprint/priorities.json from a URL or a file, checked: its schema, an optional `about` text, the `default`
+    """graph/priorities.json from a URL or a file, checked: its schema, an optional `about` text, the `default`
     priority and the `weights`, each a priority for a subject, a field or a page, named as a node id or as the start
     of one that ends before a slash. Each priority is a positive number."""
     source = os.fspath(source)
@@ -793,7 +793,7 @@ def claim_lines(body: str, ids: set[str]) -> tuple[set[str], str]:
 def graph_taken(items: list[dict], pulls: list[dict]) -> dict[str, list[int]]:
     """The pull requests that take each node to expand, by node id: those whose body names its node id exactly on a
     `Nodes:` line (the claim_target), and those whose title, body or branch name holds its node id as a whole word,
-    as in its page's path (`blueprint/roadmap/<node id>.md`). Node ids are matched against the complete inventory as
+    as in its page's path (`graph/roadmap/<node id>.md`). Node ids are matched against the complete inventory as
     whole strings on a `Nodes:` line, so an id written with other characters (`Algebra/part.v2`) is taken by its
     claim line, and that line does not also take a shorter id it starts with (`Algebra/part`)."""
     ids = {item["node_id"] for item in items}
