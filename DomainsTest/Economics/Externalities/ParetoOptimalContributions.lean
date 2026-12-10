@@ -16,7 +16,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! A profile that changes some player's weighted payoff leaves some player strictly worse off. On
+/-! Tests for the optimal-contribution theorem and its strict-loss form. On
 two players with benefits `2 Q`, costs shared in proportion to contributions (`c i q = q i * Q`,
 so the total cost is `Q ^ 2`) and the optimum `QStar = 2`, contributing `1` each keeps the total
 at the optimum; contributing `1 / 2` and `1` instead raises player `0`'s weighted payoff and lowers
