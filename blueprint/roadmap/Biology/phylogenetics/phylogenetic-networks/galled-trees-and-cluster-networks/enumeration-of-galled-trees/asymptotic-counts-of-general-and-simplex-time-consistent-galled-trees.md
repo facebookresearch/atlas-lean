@@ -10,7 +10,7 @@ and by singularity analysis, as $n\to\infty$,
 
 $$E^1_{n,g}\sim\rho^{g}\,E_{n,g},\qquad \tilde E_{n,g}\sim E_{n,g},$$
 
-where the asymptotics of the time-consistent count $E_{n,g}$ are those of [Asymptotic counts of time-consistent galled trees](../enumeration-of-time-consistent-galled-trees/asymptotic-counts-of-time-consistent-galled-trees.md). So for fixed $g$ general and time-consistent galled trees are asymptotically equinumerous, while the simplex restriction costs a constant factor $\rho^{g}$.
+where the asymptotics of the time-consistent count $E_{n,g}$ are those of [Asymptotic counts of time-consistent galled trees](../enumeration-of-time-consistent-galled-trees/asymptotic-count-of-unlabeled-time-consistent-ga.md). So for fixed $g$ general and time-consistent galled trees are asymptotically equinumerous, while the simplex restriction costs a constant factor $\rho^{g}$.
 
 **Leaf-labeled, fixed number of reticulations $k\ge1$.** Relative to the labeled time-consistent count $e_{n,k}$ of the same article,
 
@@ -24,7 +24,8 @@ the last expression being the common asymptotic count of general, tree-child, no
 
 ## Depends on
 
-- [Asymptotic counts of time-consistent galled trees](../enumeration-of-time-consistent-galled-trees/asymptotic-counts-of-time-consistent-galled-trees.md)
+- [Asymptotic count of unlabeled time-consistent galled trees with g galls](../enumeration-of-time-consistent-galled-trees/asymptotic-count-of-unlabeled-time-consistent-ga.md)
+- [Asymptotic count of labeled time-consistent galled trees with g galls](../enumeration-of-time-consistent-galled-trees/asymptotic-count-of-labeled-time-consistent-gall.md)
 
 ## Expansion
 

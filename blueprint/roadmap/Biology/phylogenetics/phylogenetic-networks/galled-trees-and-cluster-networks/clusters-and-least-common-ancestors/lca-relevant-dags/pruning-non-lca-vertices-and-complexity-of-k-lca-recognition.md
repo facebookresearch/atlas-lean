@@ -13,7 +13,12 @@
 
 ## Depends on
 
-- [Characterization of lca-relevant DAGs by clusters](characterization-of-lca-relevant-dags-by-clusters.md)
+- [LCA and lca vertices via their own cluster](lca-and-lca-vertices-via-their-own-cluster.md)
+- [LCA-relevance via clusters of adjacent vertices](lca-relevance-via-clusters-of-adjacent-vertices.md)
+- [Equivalent conditions for lca-relevant DAGs](equivalent-conditions-for-lca-relevant-dags.md)
+- [Strong (CL) DAGs are Hasse diagrams plus shortcuts](strong-cl-dags-are-hasse-diagrams-plus-shortcuts.md)
+- [Regular DAGs as shortcut-free lca-relevant DAGs](regular-dags-as-shortcut-free-lca-relevant-dags.md)
+- [Each grounded set system has an lca-relevant DAG](each-grounded-set-system-has-an-lca-relevant-dag.md)
 
 ## Expansion
 
