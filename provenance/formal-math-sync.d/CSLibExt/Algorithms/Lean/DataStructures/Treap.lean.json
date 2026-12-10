@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/Treap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eaa2c5b8f05b7e49df50327f0f813ee74fd7f59f8d33586550b1033cd2ce5998", "rationale": "Removes internal tracking references from comments and docstrings; formal-math needs the same cleanup. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proof refactor — derive treap valid_insert/valid_erase from ordered_* lemmas (quality pass); no statement or docstring changes.", "upstream_sha256": "1adc756409cb7c7f53c5762357c5a53111aa943cb808fae433097a5a3f20834a"}
+  ]
+}
