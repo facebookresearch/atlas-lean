@@ -26,8 +26,9 @@ private lemma borda_eq_sum_support {A I : Type*} [Fintype A] [Fintype I] (P : Pr
 
 /-- **A Condorcet loser cannot win the Borda count.** In a finite election with strict rankings
 and at least two alternatives, a candidate who loses every head-to-head contest by strict
-majority is not among the candidates with maximum Borda score. Points on a ballot count the
-candidates ranked lower; awarding one extra point to everyone gives the same winners.
+majority is not among the candidates with maximum Borda score. Here a ballot gives a candidate
+one point for each alternative ranked below that candidate. Karlin and Peres instead assign one
+point to the last-ranked alternative.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), version dated December 13, 2016, §13.6, p. 222. -/
 theorem notMem_bordaWinners_of_condorcetLoser {A I : Type*} [Fintype A] [Nontrivial A]
