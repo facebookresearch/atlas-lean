@@ -24,7 +24,10 @@ $\Gamma\models_{\mathrm{Pac}}A$ iff every valuation giving every member of $\Gam
 
 ## Depends on
 
-- [Paraconsistent logics and logics of formal inconsistency](paraconsistent-logic-and-logics-of-formal-inconsistency.md)
+- [Paraconsistent logic](paraconsistent-logic.md)
+- [Logics of formal inconsistency](logics-of-formal-inconsistency.md)
+- [C-systems based on a logic](c-systems-based-on-a-logic.md)
+- [Bottom particles make paraconsistent logics LFIs](bottom-particles-make-paraconsistent-logics-lfis.md)
 
 ## Proof depends on
 
