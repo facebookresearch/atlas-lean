@@ -15,6 +15,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 /-!
 # Swap regret bounds the weight on ε-strictly dominated actions
 
+Fix a positive margin `ε > 0` and a positive number of rounds `T > 0`.
 A player of a finite game who plays mixed strategies for `T` rounds with swap regret at most `R`,
 against the expected costs that the other players' mixed strategies give each of its actions,
 puts on actions that are `ε`-strictly dominated by mixed strategies a time-averaged weight of at
