@@ -92,10 +92,13 @@ every real $z$, the inequality $z < S_n / \sqrt{n}$ holds for infinitely many $n
 Source: R. Durrett, *Probability: Theory and Examples*, version 5 of January 11, 2019,
 Exercise 3.4.2(a) (states $\limsup_{n \to \infty} S_n / \sqrt{n} = \infty$ almost surely for
 i.i.d. $X_1, X_2, \dots$ with $\mathbb{E} X_i = 0$ and $0 < \operatorname{var}(X_i) < \infty$,
-where $S_n = X_1 + \dots + X_n$); H. Robbins, Some aspects of the sequential design of
-experiments, Bull. Amer. Math. Soc. 58 (1952), 527–535, Section 4, p. 534 (states, for
-independent normal observations with mean $0$ and variance $1$, that with probability $1$ the
-inequality $S_n > a n^{1/2}$ holds for infinitely many $n$, however large the constant $a$).
+where $S_n = X_1 + \dots + X_n$).
+
+Source: H. Robbins, Some aspects of the sequential design of experiments, Bull. Amer. Math. Soc.
+58 (1952), 527–535, Section 4, p. 534 (states, as a consequence of the law of the iterated
+logarithm, for independent normal observations with mean $0$ and variance $1$, that with
+probability $1$ the inequality $S_n > a n^{1/2}$ holds for infinitely many $n$, however large the
+constant $a$).
 -/
 theorem ae_forall_frequently_lt_sum_div_sqrt
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -136,9 +139,11 @@ let $S_n = X_0 + \dots + X_{n-1}$. Then for every real $z$, the event that $z < 
 for some $n \ge 1$ has probability $1$.
 
 Source: H. Robbins, Some aspects of the sequential design of experiments, Bull. Amer. Math. Soc.
-58 (1952), 527–535, Section 4, p. 534 (states, for independent normal observations with mean $0$
-and variance $1$, that an experimenter who samples until $S_n > a n^{1/2}$ is sure to reach such
-an $n$, with probability $1$, however large the constant $a$).
+58 (1952), 527–535, Section 4, p. 534 (states, as a consequence of the law of the iterated
+logarithm, for independent normal observations with mean $0$ and variance $1$, that an
+experimenter who samples until $S_n > a n^{1/2}$ is sure to reach such an $n$, with probability
+$1$, however large the constant $a$); the source does not state the case of other laws or
+variances.
 -/
 theorem measure_exists_lt_sum_div_sqrt_eq_one
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
