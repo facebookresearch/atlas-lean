@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.PassengerMutationFixation
+public import Domains.Biology.CancerGenomics.PassengerMutationFixation
 
 /-! # Tests for fixation of neutral passengers during clonal expansion -/
 
@@ -20,7 +20,7 @@ set_option linter.mathlibStandardSet true
 open MeasureTheory ProbabilityTheory Set
 open Domains.Biology.CancerGenomics.PassengerMutationFraction
 open Domains.Biology.CancerGenomics.SurvivingPassengerFixation
-open Domains.Biology.Bioinformatics.PassengerMutationFixation
+open Domains.Biology.CancerGenomics.PassengerMutationFixation
 
 -- At the same positive rate, zero and three surviving competitors give opposite fixation events.
 example : (∀ᵐ x ∂conditionalFractionLaw 0.28 0, x = 1) ∧
