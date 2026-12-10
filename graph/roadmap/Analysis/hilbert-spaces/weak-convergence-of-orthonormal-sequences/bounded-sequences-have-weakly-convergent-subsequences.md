@@ -14,6 +14,10 @@ Let $H$ be a separable complex Hilbert space, with inner product $\langle \cdot,
 - [Characterizations of a maximal orthonormal family](../separable-hilbert-spaces/characterizations-of-a-maximal-orthonormal-family.md): with the bound on $\|\psi_n\|$, convergence of the coefficients makes the subsequence a weak Cauchy sequence.
 - [Weak Cauchy sequences in a separable Hilbert space converge weakly](weak-cauchy-sequences-converge-weakly.md)
 
+## Expansion
+
+Attach the diagonal subsequence lemma for countably many bounded sequences of complex numbers used in Teschl, §1.6, proof of Lemma 1.13.
+
 ## Sources
 
 - G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, American Mathematical Society, 2014, §1.6, Lemma 1.13, p. 56. The book assumes all Hilbert spaces to be separable from §1.2, p. 48, on.

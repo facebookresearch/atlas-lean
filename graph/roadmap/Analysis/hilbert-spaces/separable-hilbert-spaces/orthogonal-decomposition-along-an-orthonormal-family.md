@@ -26,6 +26,10 @@ are well defined: they converge, in $\mathbb{R}$ and in $H$ respectively, to a v
 - [Fourier coefficients along an orthonormal family tend to $0$](../weak-convergence-of-orthonormal-sequences/tendsto-inner-cofinite-zero.md): for each $\varepsilon > 0$ only finitely many coefficients have absolute value at least $\varepsilon$.
 - [Cauchy–Schwarz inequality in an inner product space](../inner-product-spaces-and-their-completions/cauchy-schwarz.md): continuity of the inner product.
 
+## Expansion
+
+Attach the finite orthogonal decomposition of Teschl, Lemma 1.1, p. 44, and the finite Pythagoras identity (1.15), p. 46, used in the proof of Theorem 1.2.
+
 ## Sources
 
 - G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, American Mathematical Society, 2014, §1.2, Theorem 1.2, p. 46, with the discussion (1.14)–(1.17) on p. 46 that makes the sums well defined; the finite case is Lemma 1.1, p. 44.

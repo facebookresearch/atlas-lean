@@ -15,6 +15,10 @@ Let $H$ be a separable complex Hilbert space, with inner product $\langle \cdot,
 - [Weak Cauchy sequences in a separable Hilbert space are bounded](weak-cauchy-sequences-are-bounded.md)
 - [Bessel's inequality](../separable-hilbert-spaces/bessel-inequality.md): applied to each finite set of basis vectors before passing to the limits of the coefficients, it bounds the finite partial sums of their squares.
 
+## Expansion
+
+Attach the convergence of an orthogonal series with square-summable coefficients, from the finite Pythagoras identity (1.15) in Teschl, §1.2, p. 46, used in the proof of Lemma 1.12 (iii).
+
 ## Sources
 
 - G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, American Mathematical Society, 2014, §1.6, Lemma 1.12 (iii), p. 56, with the definition of a weak Cauchy sequence on p. 56. The book assumes all Hilbert spaces to be separable from §1.2, p. 48, on.
