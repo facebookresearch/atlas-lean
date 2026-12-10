@@ -1,3 +1,4 @@
 # Monte Carlo estimation for stochastic reaction networks
 
-- [Conditional Monte Carlo estimator of reaction-network distributions](conditional-monte-carlo-estimator-of-reaction-network-distributions.md)
+- [MISE of the conditional Monte Carlo estimator](mise-of-the-conditional-monte-carlo-estimator.md)
+- [Expected cost of conditional Monte Carlo](expected-cost-of-conditional-monte-carlo.md)

@@ -4,7 +4,7 @@
 
 $$\frac{dX}{dt} = f(X) := \eta\frac{X^n}{\theta^n + X^n} - \delta X, \qquad X(\tau_k^+) = (1+\alpha_k)X(\tau_k^-),$$
 
-with $n, \eta, \theta, \delta > 0$. This is a special case of the [scalar impulsive equation](periodic-solutions-of-a-scalar-impulsive-differential-equation.md); let $\varphi_\omega$ and $\Gamma_\omega(X_0) = X_0/\varphi_\omega(X_0) - 1$ be as there.
+with $n, \eta, \theta, \delta > 0$. This is a special case of the [scalar impulsive equation](periodicity-criterion-for-impulsive-equations.md); let $\varphi_\omega$ and $\Gamma_\omega(X_0) = X_0/\varphi_\omega(X_0) - 1$ be as there.
 
 **Proposition (steady states without impulses).** Let $n > 1$. $f$ is convex on $[0,\Theta)$ and concave on $(\Theta,\infty)$ with $\Theta = \theta\sqrt[n]{(n-1)/(n+1)}$, and:
 
@@ -23,7 +23,9 @@ with $n, \eta, \theta, \delta > 0$. This is a special case of the [scalar impuls
 
 ## Depends on
 
-- [Periodic solutions of a scalar impulsive differential equation](periodic-solutions-of-a-scalar-impulsive-differential-equation.md)
+- [Periodicity criterion for impulsive equations](periodicity-criterion-for-impulsive-equations.md)
+- [Convergence to the nearest periodic solution](convergence-to-the-nearest-periodic-solution.md)
+- [Local convexity of the flow of a scalar ODE](local-convexity-of-the-flow-of-a-scalar-ode.md)
 
 ## Expansion
 
