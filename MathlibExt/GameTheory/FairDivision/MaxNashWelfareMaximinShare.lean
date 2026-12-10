@@ -592,15 +592,10 @@ Nash welfare allocation: no allocation gives more agents a positive value, and n
 gives as many agents a positive value gives them a larger product of their values. Then
 $$v_i(A_i) \ge \frac{2}{1 + \sqrt{4n - 3}}\,\mu_i \quad \text{for every agent } i.$$
 
-Source's version: Caragiannis et al. state the bound for their maximum Nash welfare solution,
-which first chooses a largest set $S$ of agents that some allocation makes simultaneously
-positive, and then an allocation of all the goods to the agents of $S$ with the largest product
-of their values (Definition 3.1 and Algorithm 1). The rule here instead compares the products of
-all allocations with as many positive agents, whichever agents these are; the two rules differ,
-in both directions. Derived here: the bound for this rule. As in the
-source, an agent with no positive value has maximin share $0$; the goods of the agents with no
-positive value are worth nothing to a positive agent, who could otherwise take them, which the
-source's rule need not show, since it gives these agents no goods.
+Source's version: Caragiannis et al. first choose a largest set of agents who can all receive
+positive value, then allocate all goods among that set to maximise the product of its members'
+values (Definition 3.1 and Algorithm 1). The bound here is proved for the rule that compares
+products across all allocations with the maximum number of positive agents.
 
 Source: I. Caragiannis, D. Kurokawa, H. Moulin, A. D. Procaccia, N. Shah and J. Wang, *The
 unreasonable fairness of maximum Nash welfare*, ACM Transactions on Economics and Computation
