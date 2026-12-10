@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.FreeGroupIsolatedBiOrderKourovka12Problem51Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 12.51 (S. McCleary). UnsolvedMath record
-UM-00700870 (`KOU-12.51`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700870 (`KOU-12.51`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The total orders are bi-invariant (two-sided) orders, as the equivalent formulation with the free
 representable `l`-group shows (the right-order analogue is mentioned separately in the problem):

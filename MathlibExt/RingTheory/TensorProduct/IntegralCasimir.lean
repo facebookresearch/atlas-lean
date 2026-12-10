@@ -11,7 +11,7 @@ Portions adapted from Fermat's Last Theorem in Lean 4:
 Theorems/Thm_RingHom_exists_casimir_map_mul_eq_one_of_surjective_of_forall_map_eq_zero_iff.lean
 P2M/Sol/S_RingHom_exists_casimir_map_mul_eq_one_of_surjective_of_forall_map_eq_zero_iff.lean
 Commit: 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright 2026 Anthropic, PBC.
+Copyright 2026 Anthropic, PBC
 Released under the Apache License, Version 2.0.
 No individual author is named for these results in the frozen source files
 or project attribution table.

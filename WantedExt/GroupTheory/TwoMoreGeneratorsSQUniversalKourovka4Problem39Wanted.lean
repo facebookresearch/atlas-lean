@@ -30,8 +30,9 @@ namespace MathlibExt.GroupTheory.TwoMoreGeneratorsSQUniversalKourovka4Problem39W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.39 (A. M.
-Macbeath, P. M. Neumann). UnsolvedMath record UM-00700247 (`KOU-4.39`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Macbeath, P. M. Neumann). UnsolvedMath record UM-00700247 (`KOU-4.39`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The presentation is `⟨x₁, …, x_r | R₁, …, R_m⟩` with `m + 2 ≤ r` (which forces `r ≥ 2`).
 SQ-universality is the batch's shared `SQUniversalShared.IsSQUniversal`: every countable group

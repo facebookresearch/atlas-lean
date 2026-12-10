@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.UniqueProductNotLeftOrderableKourovka15Problem4
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.49 (P.
-Linnell). UnsolvedMath record UM-00701137 (`KOU-15.49`), dataset ulamai/UnsolvedMath v1.8.0.
+Linnell). UnsolvedMath record UM-00701137 (`KOU-15.49`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The unique product property is Mathlib's `UniqueProds`: for finite nonempty `A, B` some `a₀ ∈ A`,
 `b₀ ∈ B` form the only pair with product `a₀ b₀`. Left-orderable means a linear order invariant

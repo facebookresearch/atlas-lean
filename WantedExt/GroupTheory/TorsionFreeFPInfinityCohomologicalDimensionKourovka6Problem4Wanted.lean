@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.TorsionFreeFPInfinityCohomologicalDimensionKour
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.4 (R. Bieri).
-UnsolvedMath record UM-00700351 (`KOU-6.4`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00700351 (`KOU-6.4`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The trivial module is `ℤ` as a `MonoidAlgebra ℤ G`-module (via Mathlib's
 `Rep.toModuleMonoidAlgebra`). Type `(FP)_∞` is the existence of a projective resolution with

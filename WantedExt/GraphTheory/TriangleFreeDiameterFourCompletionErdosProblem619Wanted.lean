@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.TriangleFreeDiameterFourCompletionErdosProblem6
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #619, https://www.erdosproblems.com/619 (status SOLVED
-(LEAN)). UnsolvedMath record UM-00002215 (`EP-619`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-00002215 (`EP-619`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Diameter `r` is read as diameter at most `r` (`SimpleGraph.ediam ≤ r`; a disconnected graph has
 infinite diameter); graphs are on `Fin n`, and the hypothesis that `G` is triangle-free, implicit in
