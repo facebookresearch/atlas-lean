@@ -41,7 +41,7 @@ Shamir's arithmetization of a quantified CNF formula over a commutative ring `R`
   (`two_mul_length_shamirOps`, `length_shamirOps_le`).
 
 Sources: A. Shamir, "IP = PSPACE", Journal of the ACM 39 (1992), 869-877; S. Arora and B. Barak,
-Computational Complexity: A Modern Approach, Cambridge University Press, 2009, Section 8.4.
+Computational Complexity: A Modern Approach, Cambridge University Press, 2009, Section 8.3.
 -/
 
 @[expose] public section
