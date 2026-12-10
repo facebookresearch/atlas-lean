@@ -12,8 +12,6 @@ Then:
 
 3. **Optimality preservation over safe policies.** Every deterministic or stochastic policy that guarantees safety from $W$ takes actions exclusively inside $A_{\mathrm{safe}}(q)$ on reachable states, so restricting to a preemptive shield does not eliminate any safe optimal policy.
 
-**Proof.** By induction on $k$, if $q_k \in W$ then both shields output an action $a_k \in A_{\mathrm{safe}}(q_k)$, so every possible successor $q_{k+1} \in \Delta(q_k, a_k)$ lies in $W \subseteq F_{\mathrm{safe}}$. Minimal interference holds directly by definition of $A_{\mathrm{safe}}(q)$. For (3), if a policy ever chose $a \notin A_{\mathrm{safe}}(q)$ at a reachable state $q \in W$, some successor $q' \in \Delta(q, a)$ lies outside $W$, from which the environment has a strategy to leave $F_{\mathrm{safe}}$ by maximality of $W$.
-
 ## Depends on
 
 - [Preemptive and post-posed safety shields for reinforcement learning](preemptive-and-postposed-safety-shields-for-rl.md)
