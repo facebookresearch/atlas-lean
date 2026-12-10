@@ -20680,6 +20680,7 @@
   "MathlibExt/GroupTheory/MassiveIndependentSetFreeGroupKourovka10Problem13": {"to": "GroupTheory/free-groups/subgroups-of-free-groups", "title": "Normally independent sets in free groups"},
   "MathlibExt/GroupTheory/MaximalCentralizerNilpotentSubgroupKourovka14Problem67": {"to": "GroupTheory/conjugacy-classes", "title": "Centralizers of maximal order"},
   "MathlibExt/GroupTheory/OddExponentCosetFreePartition": {"to": "GroupTheory/combinatorics-in-groups", "title": "Coset-free partitions of groups"},
+  "MathlibExt/GroupTheory/OnPropertyT": {"to": "GroupTheory/geometric-group-theory", "title": "Property (T) for automorphism groups of free groups"},
   "MathlibExt/GroupTheory/OneRelatorLocallyEmbeddableFiniteKourovka3Problem15": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
   "MathlibExt/GroupTheory/OrderedGroupThreeClassesEmbeddingKourovka11Problem68": {"to": "GroupTheory/orderable-groups", "title": "Ordered groups with three conjugacy classes"},
   "MathlibExt/GroupTheory/OutFreeGroupSharedDefs": {"to": "GroupTheory/free-groups/automorphisms-of-free-groups", "title": "Outer automorphism groups of free groups"},
