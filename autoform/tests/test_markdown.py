@@ -39,6 +39,7 @@ from autoform_cli.markdown import (
     published_page,
     PublishedTable,
     QuotedDestination,
+    SiteReadingError,
     published_tables,
     quoted_destinations,
     render_html,
@@ -48,6 +49,7 @@ from autoform_cli.markdown import (
     retarget_links,
     only_links,
     site_converter,
+    site_links,
     statement_code,
     strip_line_comments,
     visible_prose,
@@ -1422,9 +1424,10 @@ def test_retarget_links_leaves_what_no_reader_counts_and_names_it() -> None:
 
     moved = retarget_links(source, lambda destination: "new.md" if destination == "old.md" else None)
 
-    assert moved.text == source.replace("\n- [Old](old.md)", "\n- [Old](new.md)")
+    # The site links [Old][o] through the definition in the list item, so it is retargeted there.
+    assert moved.text == source.replace("\n- [Old](old.md)", "\n- [Old](new.md)").replace("[o]: old.md", "[o]: new.md")
     assert (moved.stale, moved.unshown) == ((), ())
-    assert moved.uncounted == tuple((line, "old.md") for line in (7, 9, 11, 14, 15, 18, 20, 21, 25))
+    assert moved.uncounted == tuple((line, "old.md") for line in (7, 9, 11, 14, 15, 18, 20, 21))
 
 
 @pytest.mark.parametrize("new", ["moved/x.md", "new one.md"])
@@ -1507,16 +1510,15 @@ def test_retarget_links_retargets_a_link_once(
     assert (moved.uncounted, moved.unshown) == ((), ())
 
 
-def test_retarget_links_retargets_a_link_in_wrapped_code_and_names_it() -> None:
-    # The site shows the link as code, while the loader reads each line alone, as check always has (#325), so the
-    # edge it counts follows the article, and the caller hears of it.
+def test_retarget_links_names_a_link_in_wrapped_code_stale() -> None:
+    # The site shows the link as code, while the loader reads each line alone, as check always has (#325): no place
+    # the site shows can take the new destination, so the edge the graph counts would no longer follow the article.
     source = "## Depends on\n\nA `code span\n[hides](old.md) this` link\n"
 
     moved = retarget_links(source, lambda destination: "new.md" if destination == "old.md" else None)
 
     assert markdown_links(source) == [(4, 0, "old.md", False)]
-    assert moved.text == source.replace("(old.md)", "(new.md)")
-    assert (moved.stale, moved.uncounted, moved.unshown) == ((), (), ((4, "old.md"),))
+    assert (moved.text, moved.stale, moved.uncounted, moved.unshown) == (source, ((4, "old.md"),), (), ())
 
 
 @pytest.mark.parametrize(
@@ -1550,11 +1552,11 @@ def test_retarget_links_retargets_a_link_only_the_loader_reads(source: str) -> N
         ("[old]: old.md\n\n<div>\n[A][old] and\n[B][old]\n</div>\n", 1),
     ],
 )
-def test_retarget_links_names_a_place_the_page_shows_no_link_from(source: str, line: int) -> None:
+def test_retarget_links_names_a_link_the_page_shows_none_for_stale(source: str, line: int) -> None:
+    # The site places no link there, so the place is not rewritten, though the graph's readers still count it.
     moved = retarget_links(source, lambda destination: "new.md" if destination == "old.md" else None)
 
-    assert moved.text == source.replace("old.md", "new.md")
-    assert (moved.stale, moved.uncounted, moved.unshown) == ((), (), ((line, "old.md"),))
+    assert (moved.text, moved.stale, moved.uncounted, moved.unshown) == (source, ((line, "old.md"),), (), ())
 
 
 @pytest.mark.parametrize(
@@ -1575,19 +1577,20 @@ def test_retarget_links_leaves_a_display_formula_as_written(source: str, old: st
     assert moved.uncounted == tuple((line, old) for line in lines)
 
 
-def test_retarget_links_names_every_place_on_a_page_too_deep_for_the_converter(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Render shows such a page as typed, so it shows no link.
+def test_retarget_links_names_every_link_on_a_page_too_deep_for_the_converter_stale(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Render shows such a page as typed, so it shows no link, and no place is rewritten.
     import autoform_cli.markdown as markdown_module
 
-    def too_deep(text: str) -> str:
-        raise RecursionError
+    def too_deep(text: str) -> list[object]:
+        raise SiteReadingError("too deep")
 
-    monkeypatch.setattr(markdown_module, "render_html", too_deep)
+    monkeypatch.setattr(markdown_module, "site_links", too_deep)
 
     moved = retarget_links("[Old](old.md)\n", lambda destination: "new.md" if destination == "old.md" else None)
 
-    assert moved.text == "[Old](new.md)\n"
-    assert moved.unshown == ((1, "old.md"),)
+    assert (moved.text, moved.stale, moved.unshown) == ("[Old](old.md)\n", ((1, "old.md"),), ())
 
 
 @pytest.mark.parametrize(
@@ -1642,6 +1645,37 @@ def test_retarget_links_retargets_a_definition_whose_destination_is_on_the_next_
     assert (moved.stale, moved.uncounted, moved.unshown) == ((), (), ())
 
 
+@pytest.mark.parametrize(
+    "source",
+    [
+        # The site reads a definition in a quote or a list item, which the graph's readers do not.
+        "See [Old][o].\n\n> [o]: old.md\n",
+        "See [Old][o].\n\n- [o]: old.md\n",
+    ],
+)
+def test_retarget_links_retargets_a_link_only_the_site_shows(source: str) -> None:
+    moved = retarget_links(source, lambda destination: "new.md" if destination == "old.md" else None)
+
+    assert [link.href for link in site_links(moved.text)] == ["new.md"]
+    assert (moved.text, moved.stale, moved.uncounted, moved.unshown) == (source.replace("old.md", "new.md"), (), (), ())
+
+
+def test_retarget_links_rewrites_a_destination_the_page_spells_with_an_escape() -> None:
+    # The site links lecture_notes.md: the place it read the destination from is rewritten whole.
+    source = "See [the notes](../sources/lecture\\_notes.md).\n"
+    asked: list[str] = []
+
+    def retarget(destination: str) -> str | None:
+        asked.append(destination)
+        return "../../sources/lecture_notes.md" if "notes" in destination else None
+
+    moved = retarget_links(source, retarget)
+
+    assert moved.text == "See [the notes](../../sources/lecture_notes.md).\n"
+    assert (moved.stale, moved.uncounted, moved.unshown) == ((), (), ())
+    assert "../sources/lecture\\_notes.md" in asked
+
+
 @pytest.mark.parametrize(("definition", "line"), [("[o]: old.md", 3), ("[o]:\n  old.md", 4)])
 def test_retarget_links_names_a_definition_no_link_takes_its_target_from(definition: str, line: int) -> None:
     # The site shows no link there, wherever the target stands, so no reader counts it.
@@ -1656,36 +1690,38 @@ def test_retarget_links_names_a_definition_no_link_takes_its_target_from(definit
 @pytest.mark.parametrize(
     "source",
     [
-        # A hundred places, two of each destination, in two groups.
+        # A hundred places, two of each destination.
         "".join(f"- [A{number}](a{number}.md), and [again](a{number}.md)\n" for number in range(50)),
-        # A link to each destination, and each again in code, which no reader counts: a group of each.
+        # A link to each destination, and each again in code, which no reader counts.
         "".join(f"- [A{number}](a{number}.md)\n" for number in range(50))
         + "\n```\n"
         + "".join(f"[A{number}](a{number}.md)\n" for number in range(50))
         + "```\n",
     ],
 )
-def test_retarget_links_reads_the_page_once_for_each_group_of_places(
-    monkeypatch: pytest.MonkeyPatch, source: str
-) -> None:
+def test_retarget_links_reads_the_page_again_once(monkeypatch: pytest.MonkeyPatch, source: str) -> None:
     import autoform_cli.markdown as markdown_module
 
-    readings = 0
-    counted_links = markdown_module._counted_links
+    readings = {"site": 0, "graph": 0}
+    counted_links, read_site = markdown_module._counted_links, markdown_module.site_links
 
     def counted(text: str) -> object:
-        nonlocal readings
-        readings += 1
+        readings["graph"] += 1
         return counted_links(text)
 
+    def site(text: str) -> object:
+        readings["site"] += 1
+        return read_site(text)
+
     monkeypatch.setattr(markdown_module, "_counted_links", counted)
+    monkeypatch.setattr(markdown_module, "site_links", site)
 
     moved = retarget_links(source, lambda destination: f"moved/{destination}")
 
     lines = source.splitlines(keepends=True)
     assert moved.text == "".join(line.replace("](a", "](moved/a") if line[0] == "-" else line for line in lines)
-    # The page as given, then each group.
-    assert readings == 3
+    # The page as given, then rewritten, by the site and by the graph's readers.
+    assert readings == {"site": 2, "graph": 2}
 
 
 def test_retarget_links_tries_each_place_of_a_group_the_readers_find_otherwise_alone() -> None:
