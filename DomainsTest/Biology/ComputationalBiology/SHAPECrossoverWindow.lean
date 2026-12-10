@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.SHAPECrossoverWindow
+public import Domains.Biology.ComputationalBiology.SHAPECrossoverWindow
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -24,9 +24,9 @@ leaves all sites unpaired. Competitors, when present, are separately labeled sta
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.SHAPECrossoverWindow
+namespace DomainsTest.Biology.ComputationalBiology.SHAPECrossoverWindow
 
-open Domains.Biology.Bioinformatics.SHAPECrossoverWindow Set
+open Domains.Biology.ComputationalBiology.SHAPECrossoverWindow Set
 
 private def folded : Profile 4 := endpointProfile 4 {(0, 3)}
 private def openStrand : Profile 4 := fun _ => false
@@ -97,4 +97,4 @@ example : window 2 (1 / Real.log 9) folded openStrand [] = Icc (1/8) (3/8) := by
 example : pairMean (1/3) 1 (fun A B => if A 0 = B 0 then 0 else 1) = 4/9 := by
   norm_num [pairMean, siteMean]
 
-end DomainsTest.Biology.Bioinformatics.SHAPECrossoverWindow
+end DomainsTest.Biology.ComputationalBiology.SHAPECrossoverWindow
