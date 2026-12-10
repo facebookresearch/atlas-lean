@@ -6,7 +6,7 @@ Here the shadow area is equivalently intended as Euclidean-normalized Hausdorff 
 
 ## Depends on
 
-- [Convex body](../../../../packings-and-coverings/hadwiger-covering-and-illumination-problem/is-convex-body.md)
+- [Convex body](../../../../discrete-geometry/packings-and-coverings/hadwiger-covering-and-illumination-problem/is-convex-body.md)
 - Euclidean Hausdorff shadow measure and its comparison with induced hyperplane volume.
 
 ## Proof depends on

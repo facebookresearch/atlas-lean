@@ -21,7 +21,7 @@ $$b_{2m+1}(X) = 2 \sum_{p=0}^m h^{p, 2m+1-p}(X) \in 2\mathbb{Z}.$$
 - [Equality of Laplacians on Kähler manifolds](equality-of-kahler-laplacians.md)
 - [Hodge isomorphism theorem](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-isomorphism-theorem.md)
 - [De Rham's theorem](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md)
-- [Pure Hodge Structure](../../../Geometry/not-yet-classified/rational-hodge-structures/pure-hodge-structure.md)
+- [Pure Hodge Structure](../rational-hodge-structures/pure-hodge-structure.md)
 
 ## Proof depends on
 
@@ -29,7 +29,7 @@ $$b_{2m+1}(X) = 2 \sum_{p=0}^m h^{p, 2m+1-p}(X) \in 2\mathbb{Z}.$$
 - [Hermitian Laplacians and the Dolbeault Hodge theorem](hermitian-laplacians-and-dolbeault-hodge-theorem.md)
 - [Hodge isomorphism theorem](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-isomorphism-theorem.md)
 - [De Rham's theorem](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md)
-- [Pure Hodge Structure](../../../Geometry/not-yet-classified/rational-hodge-structures/pure-hodge-structure.md)
+- [Pure Hodge Structure](../rational-hodge-structures/pure-hodge-structure.md)
 
 ## Sources
 
