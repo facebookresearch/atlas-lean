@@ -19,6 +19,7 @@ canonical topologies, hypercovers, points of sites and sheaf cohomology.
 - [Limits and colimits of sheaves](limits-and-colimits-of-sheaves/README.md)
 - [Local injectivity and surjectivity of presheaf morphisms](local-injectivity-and-surjectivity-of-presheaf-m/README.md)
 - [Pullback of sheaves along functors of sites](pullback-of-sheaves-along-functors-of-sites/README.md)
+- [Sheafification and its left exactness](sheafification-and-its-left-exactness/README.md)
 - [Slice sites and their categories of sheaves](slice-sites-and-their-categories-of-sheaves/README.md)
 - [Subsheaves and sheafification of subpresheaves](subsheaves-and-sheafification-of-subpresheaves/README.md)
 - [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules/README.md)

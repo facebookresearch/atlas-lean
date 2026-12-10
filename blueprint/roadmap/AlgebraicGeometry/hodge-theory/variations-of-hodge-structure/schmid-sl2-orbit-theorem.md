@@ -26,13 +26,13 @@ A full expansion should break this theorem into:
 
 - [Schmid's nilpotent orbit theorem](schmid-nilpotent-orbit-theorem.md)
 - [Monodromy theorem and monodromy weight filtration](monodromy-theorem-and-weight-filtration.md)
-- [Mixed Hodge Structure](../../../Geometry/not-yet-classified/rational-hodge-structures/mixed-hodge-structure.md)
+- [Mixed Hodge Structure](../rational-hodge-structures/mixed-hodge-structure.md)
 
 ## Proof depends on
 
 - [Schmid's nilpotent orbit theorem](schmid-nilpotent-orbit-theorem.md)
 - [Monodromy theorem and monodromy weight filtration](monodromy-theorem-and-weight-filtration.md)
-- [Mixed Hodge Structure](../../../Geometry/not-yet-classified/rational-hodge-structures/mixed-hodge-structure.md)
+- [Mixed Hodge Structure](../rational-hodge-structures/mixed-hodge-structure.md)
 
 ## Sources
 

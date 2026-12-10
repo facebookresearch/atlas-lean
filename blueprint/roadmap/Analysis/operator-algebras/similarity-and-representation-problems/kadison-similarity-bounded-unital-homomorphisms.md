@@ -7,7 +7,7 @@ Bounded unital complex algebra homomorphisms, units of the bounded operator alge
 
 ## Proof depends on
 
-- [Universal amplified commutator estimate](../norm-estimates-stability-and-cohomology/uniform-matrix-commutator-bound.md).
+- [Universal bound for amplified von Neumann algebra commutators, as a statement](../norm-estimates-stability-and-cohomology/uniform-matrix-commutator-bound.md).
 
 A finite-cyclic reduction from uniform inner-derivation control to a completely bounded homomorphism, and the Paulsen similarity theorem turning complete boundedness into a star representation.
 

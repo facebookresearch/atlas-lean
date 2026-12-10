@@ -10,13 +10,6 @@ $$
 
 The exponent is the parity bit interpreted as 0 or 1. Both zero masks are allowed. Thus $C_S(u,v)$ is the normalized Fourier coefficient at the support of $u$ of the real sign function $x\mapsto(-1)^{v\cdot S(x)}$, with the rational result viewed in the reals. Equivalently, if $p$ is the probability that the parities agree under uniform input, the signed correlation is $2p-1$ and the signed bias is $p-1/2$. No output distribution or invertibility assumption is imposed.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Parity](../piling-up-lemma-and-toy-substitution-permutation/parity.md)
-- [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
-
 ## Sources
 
 - [Joan Daemen, René Govaerts and Joos Vandewalle, “Correlation Matrices”](https://doi.org/10.1007/3-540-60590-8_21), Definition 1 and §4 (signed correlation and the matrix, indexed output-mask first).

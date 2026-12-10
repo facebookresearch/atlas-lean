@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/OrderedGroupConjugatingEmbeddingKourovka5Problem4Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6b1678524fb7d1a075bed5bd0db59521197f342011984adf149d96979b45c8ee", "rationale": "Move the proposition and the proved refutation to MathlibExt/GroupTheory/OrderedGroupThreeClassesEmbeddingKourovka11Problem68.lean and publicly re-export them under their existing qualified names. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "719dbe0050486774d524d583e1af380e1fe5e420c604e481c6b7d7251c3ca346"}
-  ]
-}
