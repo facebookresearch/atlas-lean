@@ -53,7 +53,8 @@ example :
     intro i j hij
     fin_cases i <;> fin_cases j <;> norm_num [A, Matrix.cons_val_fin_one] at *
   have hχ : f.charpoly = X ^ 2 * (X - C 2) := by
-    rw [show f.charpoly = A.charpoly from Matrix.charpoly_toLin' _, A.charpoly_of_isUpperTriangular htri]
+    rw [show f.charpoly = A.charpoly from Matrix.charpoly_toLin' _,
+      A.charpoly_of_isUpperTriangular htri]
     simp [A, Fin.prod_univ_three, pow_two]
   have hf : f.charpoly.Splits := by rw [hχ]; exact (Splits.X.pow 2).mul (Splits.X_sub_C _)
   let z : f.charpoly.roots.toFinset := ⟨0, by simp [mem_roots', hχ, IsRoot.def, X_sub_C_ne_zero]⟩
