@@ -12,6 +12,7 @@ For a curve $\gamma$ through $x$ with velocity $v$, the curve $f\circ\gamma$ has
 
 - [Chain rule for the derivative](chain-rule-for-the-derivative.md) — the main statement.
 - [Chain rule for given derivatives](chain-rule-for-given-derivatives.md) — the same rule stated for maps known to have given derivatives.
+- [The tangent map of a composite](tangent-map-of-a-composite.md)
 
 ## Sources
 

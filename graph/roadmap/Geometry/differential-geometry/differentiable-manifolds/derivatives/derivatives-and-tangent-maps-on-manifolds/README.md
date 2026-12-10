@@ -2,6 +2,9 @@
 
 - [Derivative of a map between manifolds](derivative-of-a-map-between-manifolds/README.md)
 - [Chain rule on manifolds](chain-rule-on-manifolds/README.md)
+- [Differentiating maps between normed spaces](differentiating-maps-between-normed-spaces/README.md)
+- [Tangent maps of charts](tangent-maps-of-charts/README.md)
+- [Images of sets with unique differentials](images-of-sets-with-unique-differentials/README.md)
 - [Every tangent vector is the velocity of a curve](exists-cont-mdiff-curve-mfderiv-eq.md)
 - [Fermat's theorem](mfderiv-eq-zero.md)
 - [Fermat's theorem](mfderiv-eq-zero-2.md)

@@ -15,6 +15,7 @@ For example, between two normed spaces with their trivial charts, this derivativ
 - [The derivative of a map at a point](the-derivative-of-a-map-at-a-point.md) — the main definition.
 - [Differentiability of a map at a point](differentiability-of-a-map-at-a-point.md) — the condition under which the derivative is the chart derivative.
 - [Differentiable maps between manifolds](differentiable-maps-between-manifolds.md) — differentiability at every point.
+- [Differentiability at a point within a subset](differentiability-within-a-subset.md)
 - [The derivative within a set](the-derivative-within-a-set.md) — the variant that only looks at a subset, as for maps on a closed region.
 - [Having a given derivative at a point](having-a-given-derivative-at-a-point.md) — the relational form, saying a given linear map is a derivative.
 - [The tangent map of a map](the-tangent-map-of-a-map.md) — all derivatives at once, as a map of tangent bundles.
