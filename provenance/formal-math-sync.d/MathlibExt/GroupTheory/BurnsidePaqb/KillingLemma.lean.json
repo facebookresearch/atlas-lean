@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/BurnsidePaqb/KillingLemma.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f83eb26bfeba221c01c5616b65d7dccdc11db17912c4fa1edb2b90361ff64d25", "rationale": "Removes internal tracking references from comments and docstrings; formal-math needs the same cleanup. The Authors line also names the AI as Meta Muse. Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — factor out norm bound for sums of unit complex multisets (quality pass); no statement or docstring changes.", "upstream_sha256": "920c4fb80f12adc31385ac0c58cece9bda9b55b24579052e1686fadf999a9ccf"}
+  ]
+}
