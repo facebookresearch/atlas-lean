@@ -35,7 +35,7 @@ None.
 
 ## Expansion
 
-Balbiani and Tinchev introduced the logic and several variants that differ in the conditions imposed on $\ast$; satisfiability of PRSPDL is undecidable. Regular PDL is EXPTIME-complete and PDL with intersection 2EXPTIME-complete, and for all three logics the variable-free fragment is as hard as the whole logic.
+The logic was introduced by Benevides et al., as reported in Balbiani and Tinchev (p. 17); several variants differ in the conditions imposed on $\ast$, and satisfiability of PRSPDL is undecidable. Regular PDL is EXPTIME-complete and PDL with intersection 2EXPTIME-complete, and for all three logics the variable-free fragment is as hard as the whole logic.
 
 ## Sources
 
