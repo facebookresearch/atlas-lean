@@ -37,19 +37,33 @@ open scoped BigOperators Topology
 
 Sources: M. Costa, arXiv:1503.02492v5, §2.1, equations (1)–(2). -/
 structure Parameters where
-  /-- Prey birth rate. -/
+  /-- Per-capita prey birth rate `b > 0`.
+
+Sources: M. Costa, arXiv:1503.02492v5, §2.1, (2). -/
   b : ℝ
-  /-- Prey background mortality. -/
+  /-- Per-capita background mortality of prey `d ≥ 0`.
+
+Sources: M. Costa, arXiv:1503.02492v5, §2.1, (2). -/
   d : ℝ
-  /-- Prey competition. -/
+  /-- Intraspecific competition coefficient among prey `c > 0`.
+
+Sources: M. Costa, arXiv:1503.02492v5, §2.1, (2). -/
   c : ℝ
-  /-- Predation intensity. -/
+  /-- Predation intensity coefficient `B > 0`.
+
+Sources: M. Costa, arXiv:1503.02492v5, §2.1, (1)–(2). -/
   B : ℝ
-  /-- Conversion efficiency. -/
+  /-- Efficiency of converting prey biomass into predator biomass, `0 < r < 1`.
+
+Sources: M. Costa, arXiv:1503.02492v5, §2.1, (1). -/
   r : ℝ
-  /-- Predator background mortality. -/
+  /-- Per-capita background mortality of predators `D ≥ 0`.
+
+Sources: M. Costa, arXiv:1503.02492v5, §2.1, (1). -/
   D : ℝ
-  /-- Predator competition. -/
+  /-- Intraspecific competition coefficient among predators `C > 0`.
+
+Sources: M. Costa, arXiv:1503.02492v5, §2.1, (1). -/
   C : ℝ
   hb : 0 < b
   hd : 0 ≤ d
@@ -67,8 +81,9 @@ Sources: M. Costa, arXiv:1503.02492v5, §2.1, (1). -/
 noncomputable def Parameters.growth (p : Parameters) (k : ℕ) : ℝ :=
   p.r * p.B * (k + 1 : ℝ) - p.D
 
-/-- For demographic parameters `p` and `k+1` prey, the nonnegative predator equilibrium
-is `max ((rB(k+1) − D)/C) 0`.
+/-- For demographic parameters `p` and a fixed count of `k+1` prey, the predator equilibrium
+approached from strictly positive initial density is `max ((rB(k+1) − D)/C) 0`.
+A trajectory starting at zero stays at zero even when this equilibrium is positive.
 
 Sources: M. Costa, arXiv:1503.02492v5, §2.1, (5). -/
 noncomputable def Parameters.equilibrium (p : Parameters) (k : ℕ) : ℝ :=
