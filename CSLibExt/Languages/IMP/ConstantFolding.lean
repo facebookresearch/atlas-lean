@@ -115,52 +115,10 @@ theorem afold_eval (t : ConstTable) (a : AExp) (s : State)
   | sub l r ihl ihr =>
       cases hl : afold t l with
       | const m =>
-          cases hr : afold t r with
-          | const _n => simp_all [afold]
-          | var _x =>
-              cases Decidable.em (m = 0) with
-              | inl hm =>
-                  subst hm
-                  have hl0 : l.eval s = 0 := by
-                    have hh := ihl
-                    rw [hl] at hh
-                    simp only [AExp.eval_const] at hh
-                    exact hh.symm
-                  simp [afold, hl, hr, hl0]
-              | inr _hm => simp_all [afold]
-          | add _a _b =>
-              cases Decidable.em (m = 0) with
-              | inl hm =>
-                  subst hm
-                  have hl0 : l.eval s = 0 := by
-                    have hh := ihl
-                    rw [hl] at hh
-                    simp only [AExp.eval_const] at hh
-                    exact hh.symm
-                  simp [afold, hl, hr, hl0]
-              | inr _hm => simp_all [afold]
-          | sub _a _b =>
-              cases Decidable.em (m = 0) with
-              | inl hm =>
-                  subst hm
-                  have hl0 : l.eval s = 0 := by
-                    have hh := ihl
-                    rw [hl] at hh
-                    simp only [AExp.eval_const] at hh
-                    exact hh.symm
-                  simp [afold, hl, hr, hl0]
-              | inr _hm => simp_all [afold]
-          | mul _a _b =>
-              cases Decidable.em (m = 0) with
-              | inl hm =>
-                  subst hm
-                  have hl0 : l.eval s = 0 := by
-                    have hh := ihl
-                    rw [hl] at hh
-                    simp only [AExp.eval_const] at hh
-                    exact hh.symm
-                  simp [afold, hl, hr, hl0]
-              | inr _hm => simp_all [afold]
+          have hl0 : l.eval s = m := by
+            rw [hl, AExp.eval_const] at ihl
+            exact ihl.symm
+          cases hr : afold t r <;> by_cases hm : m = 0 <;> simp_all [afold]
       | var _x => cases hr : afold t r <;> simp_all [afold]
       | add _a _b => cases hr : afold t r <;> simp_all [afold]
       | sub _a _b => cases hr : afold t r <;> simp_all [afold]
@@ -589,27 +547,8 @@ private theorem merge_approx_right {t t1 t2 : ConstTable} {f : State} {c1 c2 : C
     ConstApprox
       (fun x => if x ∈ assignedVars c1 ++ assignedVars c2 then
         (if t1 x = t2 x then t1 x else none) else t x) f := by
-  intro x n hx
-  have hx' : (if x ∈ assignedVars c1 ++ assignedVars c2 then
-      (if t1 x = t2 x then t1 x else none) else t x) =
-      some n := hx
-  cases Decidable.em (x ∈ assignedVars c1 ++ assignedVars c2) with
-  | inl hm =>
-      simp only [hm, ↓reduceIte] at hx'
-      cases Decidable.em (t1 x = t2 x) with
-      | inl heq2 =>
-          simp only [heq2, ↓reduceIte] at hx'
-          have hx2 : t2 x = some n := hx'
-          have _hx1 : t1 x = some n := by
-            rw [heq2]
-            exact hx2
-          exact h2 x n hx2
-      | inr heq2 =>
-          simp only [heq2, ↓reduceIte] at hx'
-          cases hx'
-  | inr hm =>
-      simp only [hm, ↓reduceIte] at hx'
-      exact h2 x n ((heq x hm).trans hx')
+  refine ConstApprox_congr (fun x => ?_) (merge_approx (t1 := t2) (t2 := t1) h2 heq)
+  by_cases h12 : t1 x = t2 x <;> simp [h12, eq_comm]
 
 private theorem forward_skip (t : ConstTable) (s : State)
     (h : ConstApprox t s) :
@@ -646,6 +585,17 @@ private theorem forward_seq (t : ConstTable) (c1 c2 : Cmd)
   obtain ⟨h2, a2⟩ := ih2 _ a1
   exact ⟨.seq h1 h2, a2⟩
 
+/-- If the table after either branch `c1` or `c2` approximates `f`, so does the joined
+table after `ite g c1 c2`. -/
+private theorem join_approx {t : ConstTable} {g : BExp} {c1 c2 : Cmd} {f : State}
+    (h : ConstApprox (foldCmd t c1).2 f ∨ ConstApprox (foldCmd t c2).2 f) :
+    ConstApprox (foldCmd t (.ite g c1 c2)).2 f := by
+  rw [foldCmd_snd_ite]
+  refine ConstApprox_congr (materialized_join_apply (c1 := c1) (c2 := c2)) ?_
+  rcases h with h1 | h2
+  · exact merge_approx h1 fun x hx => foldCmd_snd_of_not_mem (not_mem_append_left hx)
+  · exact merge_approx_right h2 fun x hx => foldCmd_snd_of_not_mem (not_mem_append_right hx)
+
 private theorem forward_iteTrue (t : ConstTable) (g : BExp)
     (c1 c2 : Cmd) (s f : State) (h : ConstApprox t s)
     (gT : g.eval s = true)
@@ -654,21 +604,12 @@ private theorem forward_iteTrue (t : ConstTable) (g : BExp)
         ConstApprox (foldCmd t' c1).2 f) :
     BigStep (foldCmd t (.ite g c1 c2)).1 s f ∧
       ConstApprox (foldCmd t (.ite g c1 c2)).2 f := by
-  rw [foldCmd_fst_ite, foldCmd_snd_ite]
+  rw [foldCmd_fst_ite]
   have hg : (bfold t g).eval s = true := by
     rw [bfold_eval t g s h]
     exact gT
   obtain ⟨hb, ab⟩ := ih t h
-  have heq : ∀ x, x ∉ assignedVars c1 ++ assignedVars c2 →
-      (foldCmd t c1).2 x = t x := by
-    intro x hx
-    exact foldCmd_snd_of_not_mem (not_mem_append_left hx)
-  have hmerge := merge_approx (t := t) (t1 := (foldCmd t c1).2)
-    (t2 := (foldCmd t c2).2) ab heq
-  refine ⟨.iteTrue hg hb, ConstApprox_congr ?_ hmerge⟩
-  intro x
-  exact materialized_join_apply (t := t) (t1 := (foldCmd t c1).2)
-    (t2 := (foldCmd t c2).2) (c1 := c1) (c2 := c2) x
+  exact ⟨.iteTrue hg hb, join_approx (.inl ab)⟩
 
 private theorem forward_iteFalse (t : ConstTable) (g : BExp)
     (c1 c2 : Cmd) (s f : State) (h : ConstApprox t s)
@@ -678,21 +619,12 @@ private theorem forward_iteFalse (t : ConstTable) (g : BExp)
         ConstApprox (foldCmd t' c2).2 f) :
     BigStep (foldCmd t (.ite g c1 c2)).1 s f ∧
       ConstApprox (foldCmd t (.ite g c1 c2)).2 f := by
-  rw [foldCmd_fst_ite, foldCmd_snd_ite]
+  rw [foldCmd_fst_ite]
   have hg : (bfold t g).eval s = false := by
     rw [bfold_eval t g s h]
     exact gF
   obtain ⟨hb, ab⟩ := ih t h
-  have heq : ∀ x, x ∉ assignedVars c1 ++ assignedVars c2 →
-      (foldCmd t c2).2 x = t x := by
-    intro x hx
-    exact foldCmd_snd_of_not_mem (not_mem_append_right hx)
-  have hmerge := merge_approx_right (t := t) (t1 := (foldCmd t c1).2)
-    (t2 := (foldCmd t c2).2) ab heq
-  refine ⟨.iteFalse hg hb, ConstApprox_congr ?_ hmerge⟩
-  intro x
-  exact materialized_join_apply (t := t) (t1 := (foldCmd t c1).2)
-    (t2 := (foldCmd t c2).2) (c1 := c1) (c2 := c2) x
+  exact ⟨.iteFalse hg hb, join_approx (.inr ab)⟩
 
 private theorem forward_whileFalse (t : ConstTable) (g : BExp)
     (b : Cmd) (s : State) (h : ConstApprox t s)
@@ -822,7 +754,6 @@ private theorem backward_ite (t : ConstTable) (g : BExp)
       ConstApprox (foldCmd t (.ite g c1 c2)).2 f := by
   rw [foldCmd_fst_ite] at hf
   rw [BigStep.ite_iff] at hf
-  rw [foldCmd_snd_ite]
   cases hf with
   | inl hT =>
       obtain ⟨gT, b1⟩ := hT
@@ -830,32 +761,14 @@ private theorem backward_ite (t : ConstTable) (g : BExp)
         rw [← bfold_eval t g s h]
         exact gT
       obtain ⟨e1, a1⟩ := ih1 t s f h b1
-      have heq : ∀ x, x ∉ assignedVars c1 ++ assignedVars c2 →
-          (foldCmd t c1).2 x = t x := by
-        intro x hx
-        exact foldCmd_snd_of_not_mem (not_mem_append_left hx)
-      have hmerge := merge_approx (t := t) (t1 := (foldCmd t c1).2)
-        (t2 := (foldCmd t c2).2) a1 heq
-      refine ⟨.iteTrue gT' e1, ConstApprox_congr ?_ hmerge⟩
-      intro x
-      exact materialized_join_apply (t := t) (t1 := (foldCmd t c1).2)
-        (t2 := (foldCmd t c2).2) (c1 := c1) (c2 := c2) x
+      exact ⟨.iteTrue gT' e1, join_approx (.inl a1)⟩
   | inr hF =>
       obtain ⟨gF, b2⟩ := hF
       have gF' : g.eval s = false := by
         rw [← bfold_eval t g s h]
         exact gF
       obtain ⟨e2, a2⟩ := ih2 t s f h b2
-      have heq : ∀ x, x ∉ assignedVars c1 ++ assignedVars c2 →
-          (foldCmd t c2).2 x = t x := by
-        intro x hx
-        exact foldCmd_snd_of_not_mem (not_mem_append_right hx)
-      have hmerge := merge_approx_right (t := t) (t1 := (foldCmd t c1).2)
-        (t2 := (foldCmd t c2).2) a2 heq
-      refine ⟨.iteFalse gF' e2, ConstApprox_congr ?_ hmerge⟩
-      intro x
-      exact materialized_join_apply (t := t) (t1 := (foldCmd t c1).2)
-        (t2 := (foldCmd t c2).2) (c1 := c1) (c2 := c2) x
+      exact ⟨.iteFalse gF' e2, join_approx (.inr a2)⟩
 
 private theorem backward_while_aux (t : ConstTable) (g : BExp)
     (b : Cmd)
