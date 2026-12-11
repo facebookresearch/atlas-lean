@@ -147,7 +147,21 @@ private noncomputable def bottomPath :
     have inI : x ∈ Set.Icc (0 : ℝ) 1 := by
       fin_cases i <;> norm_num [pos] at hx <;> constructor <;> linarith
     simp only [strip, bottom, Set.projIcc_of_mem _ inI]
-    fin_cases i <;> norm_num [pos] at hx ⊢ <;> split_ifs <;> first | decide | linarith
+    fin_cases i <;> norm_num [pos] at hx
+    · have h₃ : 5 * x < 3 := by linarith
+      by_cases h₂ : 5 * x < 2
+      · exact Or.inl (if_pos h₂)
+      · exact Or.inr (by simp only [if_neg h₂, if_pos h₃])
+    · have h₂ : ¬ 5 * x < 2 := by linarith
+      have h₄ : 5 * x < 4 := by linarith
+      by_cases h₃ : 5 * x < 3
+      · exact Or.inl (by simp only [if_neg h₂, if_pos h₃])
+      · exact Or.inr (by simp only [if_neg h₂, if_neg h₃, if_pos h₄])
+    · have h₂ : ¬ 5 * x < 2 := by linarith
+      have h₃ : ¬ 5 * x < 3 := by linarith
+      by_cases h₄ : 5 * x < 4
+      · exact Or.inl (by simp only [if_neg h₂, if_neg h₃, if_pos h₄])
+      · exact Or.inr (by simp only [if_neg h₂, if_neg h₃, if_neg h₄])
   refine ⟨fun i => bottom (pos i), fun u v => {p | strip p = u ∨ strip p = v}, ?_, ?_, ?_⟩
   · intro u; left; fin_cases u <;> norm_num [strip, bottom, pos, Set.coe_projIcc]
   · intro u v h

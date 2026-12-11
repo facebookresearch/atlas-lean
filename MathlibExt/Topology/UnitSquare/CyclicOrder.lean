@@ -46,7 +46,7 @@ Sources: elementary Cartesian description of the square boundary. -/
 def boundary : Set (I × I) := {p | p.1 = 0 ∨ p.2 = 0 ∨ p.1 = 1 ∨ p.2 = 1}
 
 /-- The counterclockwise unit-speed boundary walk starts at the upper left corner. At arclength
-`t` its coordinates on successive unit intervals of `[0,4]` are `(0,1-t)`, `(t-1,0)`, `(1,t-2)`,
+`t` its coordinates on successive unit intervals of `[0,4]` are `(0,1-t)`, `(t-1,0)`, `(1, t-2)`,
 and `(4-t,1)`. Outside `[0,4]` it stays at the starting corner.
 Sources: elementary arclength parametrization of the four sides of a square, derived here. -/
 noncomputable def perimeter (t : ℝ) : I × I :=
@@ -101,12 +101,12 @@ private lemma perimeter_fiber {t u : J} (h : perimeter t = perimeter u) :
   change ((perimeter t).1 : ℝ) = (perimeter u).1 at ex
   change ((perimeter t).2 : ℝ) = (perimeter u).2 at ey
   suffices (t : ℝ) = u ∨ ((t : ℝ) = 0 ∧ (u : ℝ) = 4) ∨ ((t : ℝ) = 4 ∧ (u : ℝ) = 0) by
-    rcases this with h | ⟨h,k⟩ | ⟨h,k⟩
+    rcases this with h | ⟨h, k⟩ | ⟨h, k⟩
     · exact .inl (Subtype.ext h)
     · exact .inr (.inl ⟨Subtype.ext h, Subtype.ext k⟩)
     · exact .inr (.inr ⟨Subtype.ext h, Subtype.ext k⟩)
-  rcases sectors t with ⟨h₁,h₂⟩ | ⟨h₁,h₂⟩ | ⟨h₁,h₂⟩ | ⟨h₁,h₂⟩ <;>
-    rcases sectors u with ⟨h₃,h₄⟩ | ⟨h₃,h₄⟩ | ⟨h₃,h₄⟩ | ⟨h₃,h₄⟩ <;> grind
+  rcases sectors t with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
+    rcases sectors u with ⟨h₃, h₄⟩ | ⟨h₃, h₄⟩ | ⟨h₃, h₄⟩ | ⟨h₃, h₄⟩ <;> grind
 
 private lemma perimeter_covers {p : Sq} (hp : p ∈ boundary) : ∃ t : J, perimeter t = p := by
   have hxy {t : ℝ} (hx : ((perimeter t).1 : ℝ) = p.1) (hy : ((perimeter t).2 : ℝ) = p.2) :
@@ -115,16 +115,16 @@ private lemma perimeter_covers {p : Sq} (hp : p ∈ boundary) : ∃ t : J, perim
   obtain ⟨hy, hy'⟩ := p.2.property
   rcases hp with h | h | h | h
   · refine ⟨⟨1 - (p.2 : ℝ), by constructor <;> linarith⟩, ?_⟩
-    obtain ⟨h₁,h₂⟩ := left_side (t := 1 - (p.2 : ℝ)) (by linarith) (by linarith)
+    obtain ⟨h₁, h₂⟩ := left_side (t := 1 - (p.2 : ℝ)) (by linarith) (by linarith)
     exact hxy (by simpa [h] using h₁) (by linarith)
   · refine ⟨⟨1 + (p.1 : ℝ), by constructor <;> linarith⟩, ?_⟩
-    obtain ⟨h₁,h₂⟩ := bottom_side (t := 1 + (p.1 : ℝ)) (by linarith) (by linarith)
+    obtain ⟨h₁, h₂⟩ := bottom_side (t := 1 + (p.1 : ℝ)) (by linarith) (by linarith)
     exact hxy (by linarith) (by simpa [h] using h₂)
   · refine ⟨⟨2 + (p.2 : ℝ), by constructor <;> linarith⟩, ?_⟩
-    obtain ⟨h₁,h₂⟩ := right_side (t := 2 + (p.2 : ℝ)) (by linarith) (by linarith)
+    obtain ⟨h₁, h₂⟩ := right_side (t := 2 + (p.2 : ℝ)) (by linarith) (by linarith)
     exact hxy (by simpa [h] using h₁) (by linarith)
   · refine ⟨⟨4 - (p.1 : ℝ), by constructor <;> linarith⟩, ?_⟩
-    obtain ⟨h₁,h₂⟩ := top_side (t := 4 - (p.1 : ℝ)) (by linarith) (by linarith)
+    obtain ⟨h₁, h₂⟩ := top_side (t := 4 - (p.1 : ℝ)) (by linarith) (by linarith)
     exact hxy (by linarith) (by simpa [h] using h₂)
 
 private noncomputable def radius (p : Sq) : ℝ := max |2 * (p.1 : ℝ) - 1| |2 * (p.2 : ℝ) - 1|
@@ -167,7 +167,7 @@ private noncomputable def cone (x : I × J) := ray x.1 (perimeter x.2)
 
 private lemma cone_radius (x : I × J) : radius (cone x) = x.1 := by
   rw [cone, ray_radius, (radius_one_iff _).2, mul_one]
-  rcases sectors x.2 with ⟨h,-⟩ | ⟨-,h⟩ | ⟨h,-⟩ | ⟨-,h⟩
+  rcases sectors x.2 with ⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩ | ⟨-, h⟩
   · exact Or.inl (Subtype.ext h)
   · exact Or.inr (.inl (Subtype.ext h))
   · exact Or.inr (.inr (.inl (Subtype.ext h)))
@@ -185,7 +185,7 @@ private lemma cone_onto : Surjective cone := by
   have pos : 0 < (k : ℝ) := lt_of_le_of_ne k.2.1 (Ne.symm hk)
   let lift (i : I) (h : |2 * (i : ℝ) - 1| ≤ (k : ℝ)) : I :=
     ⟨((2 * (i : ℝ) - 1) / k + 1) / 2, by
-      obtain ⟨h₁,h₂⟩ := bound i h
+      obtain ⟨h₁, h₂⟩ := bound i h
       have h₃ : -(1 : ℝ) ≤ (2 * (i : ℝ) - 1) / k := (le_div_iff₀ pos).2 (by linarith)
       have h₄ : (2 * (i : ℝ) - 1) / k ≤ 1 := (div_le_iff₀ pos).2 (by linarith)
       constructor <;> linarith⟩
@@ -204,10 +204,10 @@ private def liftParam (e : J ≃o J) (x : I × J) := (x.1, e x.2)
 
 private lemma respects_fiber (e : J ≃o J) {x y : I × J} (h : cone x = cone y) :
     cone (liftParam e x) = cone (liftParam e y) := by
-  obtain ⟨k,t⟩ := x
-  obtain ⟨m,u⟩ := y
-  have hkm : k = m := Subtype.ext ((cone_radius (k,t)).symm.trans
-    ((congrArg radius h).trans (cone_radius (m,u))))
+  obtain ⟨k, t⟩ := x
+  obtain ⟨m, u⟩ := y
+  have hkm : k = m := Subtype.ext ((cone_radius (k, t)).symm.trans
+    ((congrArg radius h).trans (cone_radius (m, u))))
   subst m
   change ray k (perimeter (e t)) = ray k (perimeter (e u))
   by_cases hk : k = 0
@@ -220,7 +220,7 @@ private lemma respects_fiber (e : J ≃o J) {x y : I × J} (h : cone x = cone y)
     exact mul_left_cancel₀ hn (add_left_cancel hh)
   have same : perimeter (t : ℝ) = perimeter (u : ℝ) :=
     Prod.ext (cancel _ _ (congrArg Prod.fst h)) (cancel _ _ (congrArg Prod.snd h))
-  rcases perimeter_fiber same with h | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+  rcases perimeter_fiber same with h | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · rw [h]
   · rw [e.map_bot, e.map_top]; exact congrArg (ray k) endpoints
   · rw [e.map_top, e.map_bot]; exact congrArg (ray k) endpoints.symm
@@ -233,7 +233,7 @@ private lemma radial_extension (e : J ≃o J) : ∃ g : Sq ≃ₜ Sq,
   have eval (g : J ≃o J) (x : I × J) : f g (cone x) = cone (liftParam g x) :=
     respects_fiber g (cone_onto (cone x)).choose_spec
   have inv (g : J ≃o J) (z : Sq) : f g.symm (f g z) = z := by
-    obtain ⟨x,rfl⟩ := cone_onto z
+    obtain ⟨x, rfl⟩ := cone_onto z
     rw [eval g x, eval g.symm (liftParam g x)]
     simp [liftParam]
   let E : Sq ≃ Sq := ⟨f e, f e.symm, inv e, inv e.symm⟩
@@ -243,7 +243,7 @@ private lemma radial_extension (e : J ≃o J) : ∃ g : Sq ≃ₜ Sq,
     convert hc.comp he using 1
     exact funext (eval e)
   refine ⟨Continuous.homeoOfEquivCompactToT2 (f := E) cont, eval e, ?_⟩
-  intro z; obtain ⟨x,rfl⟩ := cone_onto z
+  intro z; obtain ⟨x, rfl⟩ := cone_onto z
   change radius (f e (cone x)) = _
   rw [eval, cone_radius, cone_radius]; rfl
 
@@ -287,8 +287,8 @@ private lemma spread {s t u v : ℝ} (hs : 0 ≤ s) (hst : s < t) (htu : t < u) 
   have onto : Surjective f := by
     intro y
     have hm : (y : ℝ) ∈ Icc (F 0) (F 4) := by simp [f0, f4]
-    obtain ⟨x,hx,he⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 4) cf.continuousOn hm
-    exact ⟨⟨x,hx⟩, Subtype.ext he⟩
+    obtain ⟨x, hx, he⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 4) cf.continuousOn hm
+    exact ⟨⟨x, hx⟩, Subtype.ext he⟩
   let e := StrictMono.orderIsoOfSurjective f (fun _ _ h => strict h) onto
   refine ⟨e, fun {x} => ?_⟩
   change ((x : ℝ) = s → F x ∈ _) ∧ _
@@ -296,10 +296,10 @@ private lemma spread {s t u v : ℝ} (hs : 0 ≤ s) (hst : s < t) (htu : t < u) 
       (z ≤ a → ramp a b z = 0) ∧ (b ≤ z → ramp a b z = 1) := ⟨ramp_low hab, ramp_high hab⟩
   change ((x : ℝ) = s → F x ∈ _) ∧ ((x : ℝ) = t → F x ∈ _) ∧
     ((x : ℝ) = u → F x ∈ _) ∧ ((x : ℝ) = v → F x ∈ _)
-  rcases key s t x hst with ⟨l₁,h₁⟩
-  rcases key t u x htu with ⟨l₂,h₂⟩
-  rcases key u v x huv with ⟨l₃,h₃⟩
-  rcases key v 4 x hv with ⟨l₄,-⟩
+  rcases key s t x hst with ⟨l₁, h₁⟩
+  rcases key t u x htu with ⟨l₂, h₂⟩
+  rcases key u v x huv with ⟨l₃, h₃⟩
+  rcases key v 4 x hv with ⟨l₄, -⟩
   dsimp only [F, mem_Icc]; grind
 
 private abbrev Normalizes (a b c d : Sq) := ∃ g : Sq ≃ₜ Sq,
@@ -317,10 +317,10 @@ private lemma normalize_sorted {s t u v : ℝ} (hs : 0 ≤ s) (hst : s < t) (htu
   let t' : J := ⟨t, by constructor <;> linarith⟩
   let u' : J := ⟨u, by constructor <;> linarith⟩
   let v' : J := ⟨v, by constructor <;> linarith⟩
-  obtain ⟨s₀,s₁⟩ := (he (x := s')).1 rfl
-  obtain ⟨t₀,t₁⟩ := (he (x := t')).2.1 rfl
-  obtain ⟨u₀,u₁⟩ := (he (x := u')).2.2.1 rfl
-  obtain ⟨v₀,v₁⟩ := (he (x := v')).2.2.2 rfl
+  obtain ⟨s₀, s₁⟩ := (he (x := s')).1 rfl
+  obtain ⟨t₀, t₁⟩ := (he (x := t')).2.1 rfl
+  obtain ⟨u₀, u₁⟩ := (he (x := u')).2.2.1 rfl
+  obtain ⟨v₀, v₁⟩ := (he (x := v')).2.2.2 rfl
   refine ⟨g, fun z => by rw [← radius_one_iff, ← radius_one_iff, rad], ?_⟩
   change (g (perimeter s')).1 = 0 ∧ (g (perimeter t')).2 = 0 ∧
     (g (perimeter u')).1 = 1 ∧ (g (perimeter v')).2 = 1
@@ -348,10 +348,10 @@ for the cyclic-order hypothesis in Gorbounov and Kazakov, Theorem 3.9. -/
 theorem BoundaryCyclic.exists_homeomorph_sides {a b c d : I × I} (h : BoundaryCyclic a b c d) :
     ∃ g : (I × I) ≃ₜ (I × I), (∀ z, g z ∈ boundary ↔ z ∈ boundary) ∧
       (g a).1 = 0 ∧ (g b).2 = 0 ∧ (g c).1 = 1 ∧ (g d).2 = 1 := by
-  obtain ⟨s,t,u,v,hs,hst,htu,huv,hv,h⟩ := h
+  obtain ⟨s, t, u, v, hs, hst, htu, huv, hv, h⟩ := h
   have ok := normalize_sorted hs hst htu huv hv
   rcases h with h | h | h | h <;> simp only [Prod.mk.injEq] at h <;>
-    obtain ⟨rfl,rfl,rfl,rfl⟩ := h
+    obtain ⟨rfl, rfl, rfl, rfl⟩ := h
   · exact ok
   · exact rotate (rotate (rotate ok))
   · exact rotate (rotate ok)
