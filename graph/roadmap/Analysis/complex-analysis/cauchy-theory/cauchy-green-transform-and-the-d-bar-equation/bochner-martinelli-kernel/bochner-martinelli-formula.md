@@ -24,7 +24,7 @@ The boundary is positively oriented. In particular, for the same up-to-boundary 
 
 ## Expansion
 
-Attach the small-sphere remainder estimate on p. 159 and the application of local integrability to the shrinking-ball volume term in Theorem 5.1.1 and Exercise 5.1.1, pp. 157–159.
+Attach the small-sphere remainder estimate proved on p. 159 and the shrinking-ball limit on p. 158, where the integrability justification is assigned in Exercise 5.1.1.
 
 ## Related topics
 
@@ -32,4 +32,4 @@ Attach the small-sphere remainder estimate on p. 159 and the application of loca
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §5.1, Theorem 5.1.1, pp. 157–159; Exercise 5.1.1 on p. 158 isolates integrability; the nonholomorphic-kernel qualification is on pp. 159–160. For the power bound in real dimension $2n$, pinned Mathlib gives [local integrability below the dimension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Pow/Integral.lean#L110 "MeasureTheory.integrableOn_ball_of_norm_le_rpow").
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §5.1, Theorem 5.1.1, pp. 157–159; the proof on p. 158 invokes integrability of the volume term, whose verification is posed as an exercise in Exercise 5.1.1 on that page; the nonholomorphic-kernel qualification is on pp. 159–160. Given the coefficient bound read off from the kernel, in real dimension $2n$, pinned Mathlib gives [local integrability below the dimension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Pow/Integral.lean#L110 "MeasureTheory.integrableOn_ball_of_norm_le_rpow").
