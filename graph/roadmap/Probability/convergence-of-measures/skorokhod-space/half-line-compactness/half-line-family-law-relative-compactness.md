@@ -1,12 +1,14 @@
 # Relative compactness of families of laws on half-line Skorokhod space
 
-Let $(E,r)$ be complete and separable, and let $(X_\alpha)_\alpha$ be a nonempty family of processes with paths in $D_E[0,\infty)$. Consider their path laws on the local $J_1$ Borel space with the weak topology on probability measures. The laws have compact closure if and only if:
+Let $(E,r)$ be complete and separable, and let $(X_\alpha)_\alpha$ be a family of processes with paths in $D_E[0,\infty)$. Consider their path laws on the local $J_1$ Borel space with the weak topology on probability measures. The laws have compact closure if and only if:
 
 1. For every $\eta>0$ and rational $t\ge0$, some compact $\Gamma_{\eta,t}\subseteq E$ satisfies
 
     $$
-    \inf_\alpha \mathbb P\bigl(X_\alpha(t)\in\Gamma_{\eta,t}\bigr)\ge1-\eta.
+    \inf_\alpha \mathbb P\bigl(X_\alpha(t)\in\Gamma_{\eta,t}^{\eta}\bigr)\ge1-\eta,
     $$
+
+    where $\Gamma^{\eta}=\{x\in E:\inf_{y\in\Gamma}r(x,y)<\eta\}$ is the open $\eta$-neighbourhood of a set $\Gamma\subseteq E$.
 
 2. For every $\eta>0$ and $S>0$, some $\delta>0$ satisfies
 
@@ -15,6 +17,10 @@ Let $(E,r)$ be complete and separable, and let $(X_\alpha)_\alpha$ be a nonempty
     $$
 
 For an empty family the relative compactness and both uniform conditions are vacuous.
+
+## Remarks
+
+The source's claims beyond the statement above. Conditions 1 and 2 are (a) and (b) of Theorem 7.2, condition 1 being (7.7). From the proof of Theorem 7.2 (p. 129): “If $\{X_\alpha\}$ is relatively compact, then Theorems 5.6, 2.2, and 6.3 immediately yield (a) and (b); in fact, $\Gamma_{\eta,t}^{\eta}$ can be replaced by $\Gamma_{\eta,t}$ in (7.7).”
 
 ## Depends on
 
@@ -35,4 +41,4 @@ Link the half-line coordinate Borel characterization (Proposition 7.1), the comp
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Theorem 7.2, (7.7)–(7.8), and proof, pp. 128–129 ([page image](https://www.cmat.edu.uy/~mordecki/digital-library/Ethier-Kurtz-Markov-Processes-Characterization-and-Convergence%282005%29.pdf#page=138)).
+- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Theorem 7.2, (7.7)–(7.8), and proof, pp. 128–129; §1, (1.2), for the notation $\Gamma^{\eta}$.

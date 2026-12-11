@@ -16,4 +16,4 @@ Link the diagonal extraction of jump times and post-jump values, and convergence
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Lemma 6.1 and (6.1), p. 122 ([page image](https://www.cmat.edu.uy/~mordecki/digital-library/Ethier-Kurtz-Markov-Processes-Characterization-and-Convergence%282005%29.pdf#page=132)).
+- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Lemma 6.1 and (6.1), p. 122.

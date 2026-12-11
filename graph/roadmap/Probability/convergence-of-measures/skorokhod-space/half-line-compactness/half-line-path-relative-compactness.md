@@ -9,7 +9,7 @@ Let $(E,r)$ be a complete metric space and $A\subseteq D_E[0,\infty)$. The closu
     \lim_{\delta\downarrow0}\sup_{x\in A} w'_{\rm EK}(x,\delta,S)=0.
     $$
 
-The supremum here is of nonnegative oscillations, with value zero for an empty family. The criterion is for the half-line modulus, not the modulus that closes the final interval at a prescribed terminal jump time.
+The supremum here is of nonnegative oscillations, with value zero for an empty family. The criterion is for the half-line modulus, not the [endpoint-aware modulus](../endpoint-aware-modulus-w-t-of-finite-valued-cadl.md), whose last interval is closed at a prescribed terminal time.
 
 ## Depends on
 
@@ -28,4 +28,4 @@ Link the compact containment of the values of a compact path family (Remark 6.4 
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Theorem 6.3, (6.7), and proof, pp. 123–124 ([page image](https://www.cmat.edu.uy/~mordecki/digital-library/Ethier-Kurtz-Markov-Processes-Characterization-and-Convergence%282005%29.pdf#page=133)).
+- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Theorem 6.3, (6.7), and proof, pp. 123–124.

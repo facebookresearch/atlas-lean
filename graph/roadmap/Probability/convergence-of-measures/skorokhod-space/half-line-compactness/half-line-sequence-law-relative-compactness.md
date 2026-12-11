@@ -5,8 +5,10 @@ Let $(E,r)$ be complete and separable, and let $(X_m)_{m\ge1}$ be a sequence of 
 1. For every $\eta>0$ and rational $t\ge0$, some compact $\Gamma_{\eta,t}\subseteq E$ satisfies
 
     $$
-    \liminf_{m\to\infty}\mathbb P\bigl(X_m(t)\in\Gamma_{\eta,t}\bigr)\ge1-\eta.
+    \liminf_{m\to\infty}\mathbb P\bigl(X_m(t)\in\Gamma_{\eta,t}^{\eta}\bigr)\ge1-\eta,
     $$
+
+    where $\Gamma^{\eta}=\{x\in E:\inf_{y\in\Gamma}r(x,y)<\eta\}$ is the open $\eta$-neighbourhood of a set $\Gamma\subseteq E$.
 
 2. For every $\eta>0$ and $S>0$, some $\delta>0$ satisfies
 
@@ -30,4 +32,4 @@ Link tightness of the individual coordinate laws and the finite-initial-segment 
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Corollary 7.4, (7.13)–(7.14), pp. 129–130 ([page image](https://www.cmat.edu.uy/~mordecki/digital-library/Ethier-Kurtz-Markov-Processes-Characterization-and-Convergence%282005%29.pdf#page=139)).
+- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Corollary 7.4, (7.13)–(7.14), pp. 129–130; §1, (1.2), for the notation $\Gamma^{\eta}$.
