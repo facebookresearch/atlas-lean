@@ -27,7 +27,9 @@ $d$. Thus the two-query test has perfect completeness and rejection rate one wit
 distance from the nearer constant word.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.2, Example 7.12, p. 179; §7.5, Exercise 7.4, p. 195. -/
+May 2021 edition, Example 7.12, p. 179, states the two-query test and its rejection
+probability in squared-bias form. Exercise 7.4, p. 195, asks for verification. The equivalent
+expression $2d(1-d)$ and guarantee are proved here. -/
 theorem repetition_pair_test {I : Type*} [Fintype I] [Nonempty I] (w : I → Bool) :
     let dist := min (𝔼 i, if w i then (1 : ℝ) else 0) (𝔼 i, if w i then (0 : ℝ) else 1)
     let reject := 𝔼 i, 𝔼 j, if w i ≠ w j then (1 : ℝ) else 0
