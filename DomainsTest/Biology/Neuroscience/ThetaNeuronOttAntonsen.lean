@@ -17,6 +17,24 @@ open Complex MeasureTheory
 open scoped Real
 open Domains.Biology.Neuroscience.ThetaNeuronOttAntonsen
 
+-- Reuse the existing first-moment theorem at the density's conjugate parameter.
+example {z : ℂ} (hz : ‖z‖ < 1) :
+    localOrder (WantedExt.Biology.Neuroscience.OttAntonsenWanted.poissonDensity
+      ((starRingEnd ℂ) z)) = z := by
+  simpa only [localOrder, conj_conj] using
+    (Domains.Biology.Neuroscience.OttAntonsenDensity.poissonDensity_moments
+      ((starRingEnd ℂ) z) (by simpa using hz)).2.2
+
+-- An analytic frequency profile with a nonconstant boundary trace averages to its center.
+example (b : ℝ) (γ : {r : ℝ // 0 < r}) :
+    populationOrder b γ (fun w ↦ 1 + w ^ 2) = 1 := by
+  have h : Differentiable ℂ (fun w : ℂ ↦ 1 + w ^ 2) := by fun_prop
+  rw [populationOrder_eq_upper_pole b γ h.diffContOnCl]
+  simp [frequencyDisk]
+
+-- Outside the disk the algebraic real component is negative, not a physical firing rate.
+example : (rateVoltage 2).re = -(1 / 3) := by norm_num [rateVoltage]
+
 -- One cell at rest sees its own phase through the kernel at zero.
 example (A θ : ℝ) : ringInput (cosineKernel A) 1 (fun _ : Fin 1 ↦ θ) 0 =
     (1 + A) * pulse 1 θ := by
