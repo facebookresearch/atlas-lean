@@ -12,6 +12,7 @@ There is no linear-independence or finite-dimensionality assumption on the space
 ## Depends on
 
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Leibniz formula for the matrix determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Proof depends on
 

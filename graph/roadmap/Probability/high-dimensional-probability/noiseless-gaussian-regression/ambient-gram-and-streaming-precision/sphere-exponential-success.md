@@ -16,6 +16,8 @@ There is no upper bound on $M$ in this finite-horizon probability inequality. Th
 - [Completed-rule Gaussian policies and prior-dependent admissibility](../models/completed-early-stopping-policy.md)
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Angular error](../angular-error.md)
 
 ## Proof depends on
 

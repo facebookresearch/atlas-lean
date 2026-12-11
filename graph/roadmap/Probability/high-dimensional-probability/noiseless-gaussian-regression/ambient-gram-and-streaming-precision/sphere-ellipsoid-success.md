@@ -20,6 +20,8 @@ The angular event is contained in the chord event at the same tolerance.
 - [Completed-rule Gaussian policies and prior-dependent admissibility](../models/completed-early-stopping-policy.md)
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Angular error](../angular-error.md)
 
 ## Proof depends on
 

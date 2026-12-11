@@ -6,6 +6,8 @@ Let $d,m$ be natural numbers with $d\ge2$ and $m<d$. Let $A:\mathbb R^d\to\mathb
 
 - [Sphere Law](../sphere-law.md)
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
+- [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
 
