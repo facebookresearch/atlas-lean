@@ -1,6 +1,10 @@
-# Finiteness of lossy reachability from zero is undecidable
+# Proof obligation: finiteness from zero under the guarded zero-test convention
 
-Given a lossy counter machine $M$ and a location $\ell_0$, it is undecidable whether the reachability set of $\langle\ell_0,(0,\ldots,0)\rangle$ is finite. The location is part of the input; all counters start at zero.
+The input to $0$-Finite-Reach is a lossy counter machine $M$ and a location $\ell_0$. The question is whether the reachability set of $\langle\ell_0,(0,\ldots,0)\rangle$ is finite.
+
+## Expansion
+
+Appendix A.2 starts from finiteness for an arbitrary initial configuration and prefixes a path of increments to initialize the counters. The transfer to a zero start needs justification for the precise step convention in §4: on a zero test the tested counter must already be zero before the step. The outstanding obligation is to establish the undecidability transfer for this convention, not merely for a model that allows a loss before testing.
 
 ## Depends on
 
@@ -14,4 +18,4 @@ Given a lossy counter machine $M$ and a location $\ell_0$, it is undecidable whe
 
 ## Sources
 
-- Shaull Almagor and Asaf Yeshurun, [*Determinization of One-Counter Nets*](https://doi.org/10.4230/LIPIcs.CONCUR.2022.18), CONCUR 2022, §4, Lemma 3, p. 18:5; Appendix A.2, pp. 18:18–18:19 (reduction from finiteness for an arbitrary initial configuration).
+- Shaull Almagor and Asaf Yeshurun, [*Determinization of One-Counter Nets*](https://doi.org/10.4230/LIPIcs.CONCUR.2022.18), CONCUR 2022, §4, step convention and Lemma 3, p. 18:5; Appendix A.2, pp. 18:18–18:19 (proposed initialization from zero).

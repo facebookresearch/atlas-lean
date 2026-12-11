@@ -1,20 +1,20 @@
 # Determinization of one-counter nets
 
-Whether a nondeterministic one-counter net has an equivalent deterministic one depends on how the initial counter is quantified. The deterministic net starts at zero in each of the following three undecidable problems; in the all-counter problem it may be chosen separately for each initial counter.
+Whether a nondeterministic one-counter net has an equivalent deterministic one depends on how the initial counter is quantified. The deterministic net starts at zero in each of the following three decision problems; in the all-counter problem it may be chosen separately for each initial counter.
 
 - [Determinization notions for one-counter nets](determinization-notions-for-one-counter-nets.md)
-- [Zero-determinizability of one-counter nets is undecidable](zero-determinizability-is-undecidable.md)
-- [Determinizability for every initial counter is undecidable](all-counters-determinizability-is-undecidable.md)
+- [Undecidability of zero-determinizability: proof obligation](zero-determinizability-is-undecidable.md)
+- [Undecidability of all-counter determinizability: proof obligation](all-counters-determinizability-is-undecidable.md)
 - [Determinizability for some initial counter is undecidable](some-counter-determinizability-is-undecidable.md)
 
 ## The reductions
 
-The zero-counter proof uses finiteness of a lossy machine's reachability set, via a net that reads its runs backwards. A fresh initial letter then reduces the zero-counter problem to the all-counter problem.
+The zero-counter argument in §4.1 starts from finiteness of lossy reachability and requires a net for invalid reversed runs. The proof obligations below distinguish the zero-start convention, the recognition problem, and the comparison with deterministic nets. The fresh-letter reduction in §4.2 relates the zero-counter and all-counter problems independently of those obligations.
 
 - [Reachability from zero in a lossy counter machine](zero-start-reachability-set.md)
-- [Finiteness of lossy reachability from zero is undecidable](zero-start-finiteness-is-undecidable.md)
-- [A one-counter net recognizes invalid reversed runs](net-for-invalid-reversed-runs.md)
-- [Finite reachability characterizes zero-determinizability of the reversed-run net](finite-reachability-and-zero-determinization.md)
+- [Finiteness from zero under the guarded zero-test convention: proof obligation](zero-start-finiteness-is-undecidable.md)
+- [Recognition of invalid reversed runs: proof obligation](net-for-invalid-reversed-runs.md)
+- [Correctness of the reduction to zero-determinizability: proof obligation](finite-reachability-and-zero-determinization.md)
 - [A fresh initial letter reduces zero-determinizability to all-counter determinizability](prefix-reduction-to-all-counters.md)
 
 The some-counter proof instead starts from halting of a two-counter machine.
