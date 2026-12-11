@@ -35,7 +35,7 @@ private theorem unit_integral_conj : (∮ z in C(0, 1), conj z) = 2 * π * I := 
 
 /-- **The best polynomial error for conjugation on the unit circle is one.**
 There exists a complex polynomial $p$ with $|\overline z-p(z)|\le E$ at every point of the unit
-circle if and only if $E\ge1$. In particular the zero polynomial attains the best possible error.
+circle if and only if $E\ge1$. Thus the minimum uniform error is one, and it is attained.
 
 Source: Non-density of the polynomials on the unit circle is posed as an exercise in Jiří Lebl,
 [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.9(d),
