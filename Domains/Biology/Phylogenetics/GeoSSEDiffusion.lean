@@ -107,7 +107,9 @@ Inapplicable mechanisms have zero rate and zero jump.
 Hypothesis: All four families of per-lineage rates are nonnegative.
 Hypothesis: All component counts are nonnegative.
 Hypothesis: Equality of regions is decidable.
-Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4, Eqs. (13)–(15), Fig. 3. -/
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4, Fig. 3 and Eqs. (13)–(15).
+For dispersal we use the stated rule that the destination must be new to the parental range.
+The printed loss sum in Eq. (14) excludes only the source region, not all occupied regions. -/
 noncomputable def channel {R : Type*} [DecidableEq R] (r : Rates R) (n : Range R → ℝ≥0)
     (e : Range R × Mechanism R) : Channel (Range R) :=
   let p := e.1
@@ -193,15 +195,13 @@ theorem count_moments (c : E → Channel S) (i : S) :
     intro e _
     cases (c e).jump i <;> norm_num
 
-/-- For any finite set of states and finite family of nonnegative-intensity channels, the full
-count covariance is positive semidefinite, even when its off-diagonal entries are negative.
-Hypothesis: The set of states is finite.
+/-- For a finite family of nonnegative-intensity channels, the full count covariance is positive
+semidefinite on any state type, even when off-diagonal entries are negative.
 Hypothesis: The event family is finite.
 Hypothesis: Channel intensities are nonnegative, and each coordinate increment is −1, 0, or 1.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4; derived here by factorization. -/
-theorem countCov_posSemidef [Finite S] (c : E → Channel S) : (countCov c).PosSemidef := by
+theorem countCov_posSemidef (c : E → Channel S) : (countCov c).PosSemidef := by
   classical
-  let := Fintype.ofFinite S
   let D : Matrix S E ℝ := Matrix.of fun i e => ((c e).jump i : ℝ)
   let r : E → ℝ := fun e => (c e).intensity
   have h : (Matrix.diagonal r).PosSemidef := .diagonal fun e => (c e).intensity.coe_nonneg
@@ -597,6 +597,77 @@ theorem twoRegion_balanced_frequencies (r : Rates Bool) (x : LivingPopulation (R
   · linear_combination (u true + v true) * h false - v false * h true
   · linear_combination (u false + v false) * h true - v true * h false
   · linear_combination -u true * h false - u false * h true
+
+/-- Let `uₖ=eₖ+dₖₗ−wₖ` and `vₖ=wₖ+b+eₗ` for the other region `l`. Normalize the three
+weights `(vₐuᵦ, vᵦuₐ, uₐuᵦ)` by their sum. The resulting nonnegative counts sum to one,
+and all three count drifts vanish if and only if
+`dₐᵦ vₐuᵦ + dᵦₐ vᵦuₐ = (b+eₐ+eᵦ)uₐuᵦ`. The two endemic drifts vanish independently of this
+last equation: the compatibility condition is precisely the widespread state's balance.
+Hypothesis: The geography consists of two regions.
+Hypothesis: All four families of per-lineage rates are nonnegative.
+Hypothesis: Both endemic deficits `uₐ` and `uᵦ` are strictly positive.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (29)–(31), (44)–(46);
+the compatibility equivalence is derived here from the three count drifts. -/
+theorem twoRegion_full_balance_iff (r : Rates Bool) :
+    let b : ℝ := r.vicariance (Sym2.mk {false} {true})
+    let u := fun k => (r.extinction k : ℝ) + r.dispersal k (!k) - r.withinRegion k
+    let v := fun k => (r.withinRegion k : ℝ) + b + r.extinction (!k)
+    let D := u false * u true + v false * u true + v true * u false
+    let w := fun i : Range Bool => if i = endemic false then v false * u true
+      else if i = endemic true then v true * u false else u false * u true
+    let n := fun i => (w i / D).toNNReal
+    (∀ k, 0 < u k) → (∑ i, (n i : ℝ)) = 1 ∧
+      (∀ k, countDrift (channel r n) (endemic k) = 0) ∧
+      ((∀ i, countDrift (channel r n) i = 0) ↔
+        r.dispersal false true * (v false * u true) + r.dispersal true false * (v true * u false) =
+          (b + r.extinction false + r.extinction true) * (u false * u true)) := by
+  intro b u v D w n hu
+  have hv (k : Bool) : 0 ≤ v k := by dsimp [v, b]; positivity
+  have hD : 0 < D := add_pos_of_pos_of_nonneg
+    (add_pos_of_pos_of_nonneg (mul_pos (hu false) (hu true)) (mul_nonneg (hv false) (hu true).le))
+    (mul_nonneg (hv true) (hu false).le)
+  have hk (k : Bool) : (n (endemic k) : ℝ) = v k * u (!k) / D := by
+    have h : w (endemic k) = v k * u (!k) := by
+      cases k <;> simp (config := {decide := true}) [w]
+    change ((w (endemic k) / D).toNNReal : ℝ) = _
+    rw [h, Real.coe_toNNReal _ (div_nonneg (mul_nonneg (hv k) (hu (!k)).le) hD.le)]
+  have ha : (n (endemic false) : ℝ) = v false * u true / D := hk false
+  have hb : (n (endemic true) : ℝ) = v true * u false / D := hk true
+  have hz : (n widespread : ℝ) = u false * u true / D := by
+    have h : w widespread = u false * u true := by simp (config := {decide := true}) [w]
+    change ((w widespread / D).toNNReal : ℝ) = _
+    rw [h, Real.coe_toNNReal _ (div_nonneg (mul_nonneg (hu false).le (hu true).le) hD.le)]
+  have he (k : Bool) : countDrift (channel r n) (endemic k) = 0 := by
+    rw [(twoRegion_countDrift r n).1, hk, hz]
+    have heq : (r.withinRegion k : ℝ) - r.extinction k - r.dispersal k (!k) = -u k := by
+      dsimp [u]; ring
+    rw [heq]
+    change v k * u (!k) / D * (-u k) + u false * u true / D * v k = 0
+    have hprod : u false * u true = u k * u (!k) := by cases k <;> simp [mul_comm]
+    rw [hprod]; ring
+  have hw : countDrift (channel r n) widespread =
+      (r.dispersal false true * (v false * u true) + r.dispersal true false * (v true * u false) -
+        (b + r.extinction false + r.extinction true) * (u false * u true)) / D := by
+    rw [(twoRegion_countDrift r n).2, ha, hb, hz]
+    dsimp only [b]
+    ring
+  constructor
+  · rw [sum_ranges, ha, hb, hz, ← add_div, ← add_div]
+    apply (div_eq_iff hD.ne').2
+    dsimp only [D]
+    ring
+  · refine ⟨he, ?_⟩
+    constructor
+    · intro h
+      have hzero := div_eq_zero_iff.mp (hw.symm.trans (h widespread))
+      exact sub_eq_zero.mp (hzero.resolve_right hD.ne')
+    · intro h i
+      have allRanges : ∀ j : Range Bool, j = endemic false ∨ j = endemic true ∨ j = widespread := by
+        decide
+      rcases allRanges i with hi | hi | hi
+      · exact hi ▸ he false
+      · exact hi ▸ he true
+      · rw [hi, hw, h, sub_self, zero_div]
 
 /-- For two regions with within-region rates 1, loss rates 1/10, and dispersal and split rates
 1/2, there is a positive frequency vector with zero leading-order frequency drift in all three
