@@ -25,9 +25,9 @@ namespace LinearMap
 An endomorphism $T$ of a finite-dimensional complex inner product space is normal if and only
 if there exists a complex polynomial $p$ such that $T^*=p(T)$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§7B, exercise 9, p. 248](https://linear.axler.net/LADR4e.pdf#page=262), for nonzero complex
-spaces (chapter assumptions, p. 227). The zero-dimensional case is included here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§7B, Exercise 9, p. 248](https://linear.axler.net/LADR4e.pdf#page=262), for nonzero complex
+inner product spaces. The zero-dimensional case is derived here. -/
 public theorem isStarNormal_iff_exists_adjoint_eq_aeval {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] (T : E →ₗ[ℂ] E) :
     IsStarNormal T ↔ ∃ p : ℂ[X], adjoint T = aeval T p := by
