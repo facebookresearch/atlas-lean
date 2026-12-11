@@ -28,10 +28,12 @@ For $s_i>0$ put $w_i=T b_i/s_i$. These $w_i$ form an orthonormal family in $F$, 
 $Tx=\sum_{i:s_i>0}s_i\langle b_i,x\rangle w_i$ for every $x$, with the inner product linear
 in its second argument.
 
-Source: S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 6, §3.3, Proposition 3.6 and
-equations (3.1)–(3.2), p. 174
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=184), for a basis with
-the positive slots listed first. Arbitrary finite labels and their order are derived here. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), §7E, proof of 7.70,
+(7.71)–(7.73), p. 273 (https://linear.axler.net/LADR4e.pdf#page=287), constructs the orthonormal
+image vectors and the expansion from a Gram eigenbasis with positive slots listed first. The
+formulation for an arbitrary prescribed finite labeling, selecting positive slots, is derived
+here.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §3.3. -/
 theorem schmidt_expansion_of_gram_eigenbasis {𝕜 E F ι : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [FiniteDimensional 𝕜 E]
     [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F] [Fintype ι]
