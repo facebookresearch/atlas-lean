@@ -463,8 +463,10 @@ private theorem wittWord_eq_root_power {α : Type*} [DecidableEq α]
   · exact wittHasPeriod_of_rotate_eq (wittPeriod_le_length w hw)
       (wittRotate_period w hw)
 
-private theorem wittRotate_injective_of_period_eq_length {α : Type*} [DecidableEq α]
-    {w : List α} (hw : w ≠ []) (hperiod : wittPeriod w hw = w.length)
+/-- If no rotation of `w` by `k` with `0 < k < w.length` equals `w`, then for
+`i, j < w.length` the rotations of `w` by `i` and by `j` are equal only when `i = j`. -/
+private theorem wittRotate_injective_of_rotate_ne {α : Type*} {w : List α}
+    (hfixed : ∀ k, 0 < k → k < w.length → w.rotate k ≠ w)
     {i j : ℕ} (hi : i < w.length) (hj : j < w.length)
     (hrotate : w.rotate i = w.rotate j) : i = j := by
   have aux : ∀ {a b : ℕ}, a < b → b < w.length →
@@ -483,13 +485,20 @@ private theorem wittRotate_injective_of_period_eq_length {α : Type*} [Decidable
         _ = (w.rotate a).rotate (w.length - a) := by rw [hrot]
         _ = w.rotate (a + (w.length - a)) := w.rotate_rotate _ _
         _ = w := by rw [heq₁, w.rotate_length]
-    have hle := wittPeriod_min w hw (q := b - a) (by omega) hfix
-    rw [hperiod] at hle
-    omega
+    exact hfixed (b - a) (by omega) (by omega) hfix
   by_contra hne
   rcases lt_or_gt_of_ne hne with hij | hji
   · exact aux hij hj hrotate
   · exact aux hji hi hrotate.symm
+
+private theorem wittRotate_injective_of_period_eq_length {α : Type*} [DecidableEq α]
+    {w : List α} (hw : w ≠ []) (hperiod : wittPeriod w hw = w.length)
+    {i j : ℕ} (hi : i < w.length) (hj : j < w.length)
+    (hrotate : w.rotate i = w.rotate j) : i = j := by
+  refine wittRotate_injective_of_rotate_ne (fun k hk0 hk hfix => ?_) hi hj hrotate
+  have hle := wittPeriod_min w hw hk0 hfix
+  rw [hperiod] at hle
+  omega
 
 private theorem wittWordPower_succ {α : Type*} (u : List α) (d : ℕ) :
     wittWordPower u (d + 1) = u ++ wittWordPower u d := by
@@ -573,6 +582,22 @@ private theorem wittRotate_ne_of_nodup_cyclicPermutations {α : Type*} {w : List
   simp [i, j] at hval
   omega
 
+/-- Let `w` be a nonempty word. If for `i, j < w.length` the rotations of `w` by `i` and by `j`
+are equal only when `i = j`, then the cyclic permutations of `w` are pairwise distinct. -/
+private theorem wittNodup_cyclicPermutations_of_rotate_injective {α : Type*} {w : List α}
+    (hw : w ≠ [])
+    (hinj : ∀ {i j : ℕ}, i < w.length → j < w.length → w.rotate i = w.rotate j → i = j) :
+    w.cyclicPermutations.Nodup := by
+  refine List.nodup_iff_injective_get.mpr ?_
+  intro i j hget
+  apply Fin.ext
+  apply hinj
+  · rw [← List.length_cyclicPermutations_of_ne_nil w hw]
+    exact i.2
+  · rw [← List.length_cyclicPermutations_of_ne_nil w hw]
+    exact j.2
+  · simpa only [List.get_cyclicPermutations] using hget
+
 /-- **Primitivity via distinct rotations.** Let $w$ be a word of length $n$, and for
 $0 \le k < n$ let $w_k$ be the rotation of $w$ by $k$, obtained by moving the first $k$ letters
 of $w$ to the end. Then $w$ is primitive if and only if $w$ is nonempty and the $n$ words
@@ -582,16 +607,9 @@ theorem isPrimitiveWord_iff_nodup_cyclicPermutations {α : Type*} {w : List α} 
   classical
   constructor
   · intro hw
-    refine ⟨hw.1, List.nodup_iff_injective_get.mpr ?_⟩
-    intro i j hget
-    apply Fin.ext
-    apply wittRotate_injective_of_period_eq_length hw.1
+    refine ⟨hw.1, wittNodup_cyclicPermutations_of_rotate_injective hw.1 ?_⟩
+    exact wittRotate_injective_of_period_eq_length hw.1
       ((wittIsPrimitiveWord_iff_period_eq_length hw.1).mp hw)
-    · rw [← List.length_cyclicPermutations_of_ne_nil w hw.1]
-      exact i.2
-    · rw [← List.length_cyclicPermutations_of_ne_nil w hw.1]
-      exact j.2
-    · simpa only [List.get_cyclicPermutations] using hget
   · rintro ⟨hw0, hw⟩
     apply (wittIsPrimitiveWord_iff_period_eq_length hw0).2
     apply le_antisymm (wittPeriod_le_length w hw0)
@@ -775,44 +793,17 @@ noncomputable instance {r : ℕ} (degree : Fin r → ℕ) :
 private theorem wittRotate_injective {α : Type*} [LinearOrder α] {w : List α}
     (hw : IsLyndonWord w) {i j : ℕ} (hi : i < w.length) (hj : j < w.length)
     (hrotate : w.rotate i = w.rotate j) : i = j := by
-  have aux : ∀ {a b : ℕ}, a < b → b < w.length →
-      w.rotate a = w.rotate b → False := by
-    intro a b hab hb hrot
-    have ha : a ≤ w.length := (hab.trans hb).le
-    have heq₁ : a + (w.length - a) = w.length := Nat.add_sub_of_le ha
-    have heq₂ : b + (w.length - a) = w.length + (b - a) := by omega
-    have hfix : w.rotate (b - a) = w := by
-      calc
-        w.rotate (b - a) = (w.rotate w.length).rotate (b - a) := by
-          rw [w.rotate_length]
-        _ = w.rotate (w.length + (b - a)) := w.rotate_rotate _ _
-        _ = w.rotate (b + (w.length - a)) := by rw [heq₂]
-        _ = (w.rotate b).rotate (w.length - a) := (w.rotate_rotate _ _).symm
-        _ = (w.rotate a).rotate (w.length - a) := by rw [hrot]
-        _ = w.rotate (a + (w.length - a)) := w.rotate_rotate _ _
-        _ = w := by rw [heq₁, w.rotate_length]
-    have hlt := hw.2 (b - a) (by omega) (by omega)
-    rw [hfix] at hlt
-    exact (lt_irrefl _ hlt)
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hij | hji
-  · exact aux hij hj hrotate
-  · exact aux hji hi hrotate.symm
+  refine wittRotate_injective_of_rotate_ne (fun k hk0 hk hfix => ?_) hi hj hrotate
+  have hlt := hw.2 k hk0 hk
+  rw [hfix] at hlt
+  exact lt_irrefl _ hlt
 
 /-- **Lyndon words are primitive.** Every Lyndon word over a linearly ordered alphabet is
 primitive. -/
 theorem isPrimitiveWord_of_isLyndonWord {α : Type*} [LinearOrder α] {w : List α}
     (hw : IsLyndonWord w) : IsPrimitiveWord w := by
   apply isPrimitiveWord_iff_nodup_cyclicPermutations.mpr
-  refine ⟨hw.1, List.nodup_iff_injective_get.mpr ?_⟩
-  intro i j hget
-  apply Fin.ext
-  apply wittRotate_injective hw
-  · rw [← List.length_cyclicPermutations_of_ne_nil w hw.1]
-    exact i.2
-  · rw [← List.length_cyclicPermutations_of_ne_nil w hw.1]
-    exact j.2
-  · simpa only [List.get_cyclicPermutations] using hget
+  exact ⟨hw.1, wittNodup_cyclicPermutations_of_rotate_injective hw.1 (wittRotate_injective hw)⟩
 
 private def wittMinRotation {α : Type*} [LinearOrder α] (w : List α) : List α :=
   w.cyclicPermutations.min (List.cyclicPermutations_ne_nil w)
@@ -822,16 +813,20 @@ private theorem wittMinRotation_isRotated {α : Type*} [LinearOrder α] (w : Lis
   rw [← List.mem_cyclicPermutations_iff]
   exact List.min_mem (List.cyclicPermutations_ne_nil w)
 
-private theorem wittMinRotation_isPrimitive {α : Type*} [LinearOrder α] {w : List α}
-    (hw : IsPrimitiveWord w) : IsPrimitiveWord (wittMinRotation w) := by
-  let hrot := wittMinRotation_isRotated w
+private theorem isPrimitiveWord_rotate {α : Type*} {w : List α}
+    (hw : IsPrimitiveWord w) (k : ℕ) : IsPrimitiveWord (w.rotate k) := by
+  let hrot := List.IsRotated.forall w k
   apply isPrimitiveWord_iff_nodup_cyclicPermutations.mpr
   constructor
-  · intro hnil
-    have hwrot : w ~r [] := by simpa [hnil] using hrot.symm
-    exact hw.1 (List.isRotated_nil_iff.mp hwrot)
+  · exact List.rotate_eq_nil_iff.not.mpr hw.1
   · exact hrot.cyclicPermutations.nodup_iff.mpr
       (isPrimitiveWord_iff_nodup_cyclicPermutations.mp hw).2
+
+private theorem wittMinRotation_isPrimitive {α : Type*} [LinearOrder α] {w : List α}
+    (hw : IsPrimitiveWord w) : IsPrimitiveWord (wittMinRotation w) := by
+  obtain ⟨k, hk⟩ := (wittMinRotation_isRotated w).symm
+  rw [← hk]
+  exact isPrimitiveWord_rotate hw k
 
 private theorem wittMinRotation_isLyndon {α : Type*} [LinearOrder α] {w : List α}
     (hw : IsPrimitiveWord w) : IsLyndonWord (wittMinRotation w) := by
@@ -874,15 +869,6 @@ private theorem wittWordContent_rotate {r : ℕ} (w : List (Fin r)) (k : ℕ) :
     wittWordContent (w.rotate k) = wittWordContent w := by
   funext i
   exact (List.rotate_perm w k).count_eq i
-
-private theorem isPrimitiveWord_rotate {α : Type*} {w : List α}
-    (hw : IsPrimitiveWord w) (k : ℕ) : IsPrimitiveWord (w.rotate k) := by
-  let hrot := List.IsRotated.forall w k
-  apply isPrimitiveWord_iff_nodup_cyclicPermutations.mpr
-  constructor
-  · exact List.rotate_eq_nil_iff.not.mpr hw.1
-  · exact hrot.cyclicPermutations.nodup_iff.mpr
-      (isPrimitiveWord_iff_nodup_cyclicPermutations.mp hw).2
 
 private def wittRotateLyndon {r : ℕ} (degree : Fin r → ℕ) :
     LyndonWordsOfContent degree × Fin (∑ i, degree i) →
