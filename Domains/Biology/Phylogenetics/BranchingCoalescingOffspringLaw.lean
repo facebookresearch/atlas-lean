@@ -53,22 +53,22 @@ Sources: Bienvenu and Duchamps, *A branching process with coalescence to model r
 phylogenetic networks*, arXiv:2211.02407v2, §1.2. -/
 structure Rates where
   /-- Positive death rate per lineage.
-  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   death : ℝ
   /-- Positive half-rate of merging per unordered same-color pair.
-  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   coal : ℝ
   /-- Positive rate of mutation to a previously unseen color, per lineage.
-  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   mutation : ℝ
   /-- The death rate is strictly positive.
-  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   death_pos : 0 < death
   /-- The same-color pair coalescence parameter is strictly positive.
-  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   coal_pos : 0 < coal
   /-- The mutation rate is strictly positive.
-  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   mutation_pos : 0 < mutation
 
 namespace Rates
@@ -932,7 +932,7 @@ theorem offspring_pgf_pole : ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.off
     exact he a ⟨x, le_of_lt hx⟩ hxR
   have hnorm (z : ℂ) : z ∈ U ‖z‖₊ := by
     change dist z 0 < (b ‖z‖₊ : ℝ)
-    simp only [dist_zero_right, b, NNReal.coe_add, NNReal.coe_one, coe_nnnorm]
+    simp only [dist_zero_right, b, NNReal.coe_add, NNReal.coe_one, coe_nnNorm]
     linarith
   let F (z : ℂ) := toMeromorphicNFAt (g ‖z‖₊) z z
   have hloc (a : NNReal) {x : ℂ} (hx : x ∈ U a) :
@@ -942,8 +942,10 @@ theorem offspring_pgf_pole : ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.off
     have hpos : 0 < D := lt_min (hp.trans (hb a)) (hp.trans (hb ‖z‖₊))
     have hboth := same_germ hpos ((hg ‖z‖₊).mono_set (Metric.ball_subset_ball (min_le_right ..)))
       ((hg a).mono_set (Metric.ball_subset_ball (min_le_left ..)))
-      ((hreal ‖z‖₊).trans (hreal a).symm)
-      (show z ∈ Metric.ball (0 : ℂ) D from lt_min hz (hnorm z))
+      (by filter_upwards [hreal ‖z‖₊, hreal a] with y hy hy' using hy.trans hy'.symm)
+      (show z ∈ Metric.ball (0 : ℂ) D by
+        apply Metric.mem_ball.mpr
+        exact lt_min (Metric.mem_ball.mp hz) (Metric.mem_ball.mp (hnorm z)))
     exact (toMeromorphicNFAt_eventuallyEq_nhds_congr hboth).eq_of_nhds.trans
       (toMeromorphicNFOn_eq_toMeromorphicNFAt (hg a) hz).symm
   have hmer (x : ℂ) : MeromorphicAt F x := (hg ‖x‖₊ x (hnorm x)).congr
