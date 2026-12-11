@@ -80,10 +80,11 @@ private theorem exists_order_with_top {X : Type*} [Finite X] (top : X) :
   rw [rank_top]
   exact rank_lt x hx
 
-/-- Every full-domain choice function on `X` is rationalized by `Fintype.card X` orders.
-Source: Kalai, Rubinstein and Spiegler, *Rationalizing choice functions by multiple rationales*,
-§2, opening paragraph. -/
-theorem exists_rationalizes_card {X : Type*} [Fintype X] (c : Choice X) :
+/-- Every single-valued choice on a family of nonempty menus of `X` is rationalized by
+`Fintype.card X` orders. Source: Kalai, Rubinstein and Spiegler, *Rationalizing choice functions
+by multiple rationales*, §2, opening paragraph, for a choice function on all nonempty menus; the
+claim for a restricted family of menus is derived here. -/
+theorem exists_rationalizes_card {X : Type*} [Fintype X] {D : Set (Menu X)} (c : ChoiceOn D) :
     ∃ orders : Fin (Fintype.card X) → StrictTotalOrder X, Rationalizes c orders := by
   classical
   let e := Fintype.equivFin X
@@ -94,16 +95,18 @@ theorem exists_rationalizes_card {X : Type*} [Fintype X] (c : Choice X) :
     (exists_order_with_top (c A).val).choose_spec x hx
 
 open Classical in
-/-- The rationalization number is the least size of a family that rationalizes the full-domain
-choice. Source: Kalai, Rubinstein and Spiegler, *Rationalizing choice functions by multiple
-rationales*, §1. -/
-noncomputable def rationalizationNumber {X : Type*} [Fintype X] (c : Choice X) : ℕ :=
+/-- The rationalization number is the least size of a family that rationalizes the choice. The
+choice may be defined on all nonempty menus or only on a restricted family of them. Source: Kalai,
+Rubinstein and Spiegler, *Rationalizing choice functions by multiple rationales*, §1, and §3.2 for
+a choice on a restricted family of menus. -/
+noncomputable def rationalizationNumber {X : Type*} [Fintype X] {D : Set (Menu X)}
+    (c : ChoiceOn D) : ℕ :=
   Nat.find (show ∃ K, ∃ orders : Fin K → StrictTotalOrder X, Rationalizes c orders from
     ⟨Fintype.card X, exists_rationalizes_card c⟩)
 
 /-- Some family of size `rationalizationNumber c` rationalizes the choice, and every family that
 rationalizes it has at least that size. -/
-theorem rationalizationNumber_spec {X : Type*} [Fintype X] (c : Choice X) :
+theorem rationalizationNumber_spec {X : Type*} [Fintype X] {D : Set (Menu X)} (c : ChoiceOn D) :
     (∃ orders : Fin (rationalizationNumber c) → StrictTotalOrder X, Rationalizes c orders) ∧
       ∀ {K : ℕ} (orders : Fin K → StrictTotalOrder X),
         Rationalizes c orders → rationalizationNumber c ≤ K := by

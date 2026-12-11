@@ -24,6 +24,11 @@ example (c : ChoiceOn (∅ : Set (Menu (Fin 3)))) :
   intro A
   exact A.property.elim
 
+-- The rationalization number is defined on a restricted domain; with no observed menus it is zero.
+example (c : ChoiceOn (∅ : Set (Menu (Fin 3)))) : rationalizationNumber c = 0 :=
+  Nat.eq_zero_of_le_zero ((rationalizationNumber_spec c).2
+    (Fin.elim0 : Fin 0 → StrictTotalOrder (Fin 3)) fun A => A.property.elim)
+
 -- A singleton universe has exactly one rationale, not zero.
 example (c : Choice (Fin 1)) : rationalizationNumber c = 1 := by
   obtain ⟨h₁, h₂⟩ := rationalizationNumber_bounds c
