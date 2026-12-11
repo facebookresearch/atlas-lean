@@ -195,7 +195,8 @@ theorem Layout.flatten_heads (o : Layout E) : o.heads.flatten = o.arcs := by
 /-- Every accepted word on an ordered layout has precisely as many bits as there are arcs.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, equation (1), https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, arXiv:1811.05849v4, equation (1),
+https://arxiv.org/abs/1811.05849v4. -/
 theorem Layout.length_of_accepts (o : Layout E) {w : List Bool} (h : o.shape.Accepts w) :
     w.length = o.arcs.length := by
   cases o with

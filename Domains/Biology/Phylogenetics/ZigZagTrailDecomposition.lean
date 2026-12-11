@@ -32,15 +32,35 @@ with root `r` if it is acyclic, `r ∉ X` has degree pair `(0,1)` or `(0,2)`, ea
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
 implications for tree-based networks*, Definition 2.1, https://doi.org/10.1137/19M1297403. -/
 structure IsBinaryOn [Finite V] (r : V) (X : Set V) : Prop where
-  /-- There is no directed cycle. -/
+  /-- There is no directed cycle.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Definition 2.1,
+https://doi.org/10.1137/19M1297403. -/
   acyclic : G.IsAcyclic
-  /-- The root is not a taxon. -/
+  /-- The root is not a taxon.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Definition 2.1,
+https://doi.org/10.1137/19M1297403. -/
   root_not_leaf : r ∉ X
-  /-- The root has no parent and has one or two children. -/
+  /-- The root has no parent and has one or two children.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Definition 2.1,
+https://doi.org/10.1137/19M1297403. -/
   root_degree : (G.incoming r).ncard = 0 ∧ (G.outgoing r).ncard ∈ ({1, 2} : Set ℕ)
-  /-- Each taxon has one incoming arc and no outgoing arc. -/
+  /-- Each taxon has one incoming arc and no outgoing arc.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Definition 2.1,
+https://doi.org/10.1137/19M1297403. -/
   leaf_degree : ∀ v ∈ X, (G.incoming v).ncard = 1 ∧ (G.outgoing v).ncard = 0
-  /-- The internal vertices other than the root are tree vertices or reticulations. -/
+  /-- The internal vertices other than the root are tree vertices or reticulations.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Definition 2.1,
+https://doi.org/10.1137/19M1297403. -/
   internal_degree : ∀ v, v ≠ r → v ∉ X →
     ((G.incoming v).ncard = 1 ∧ (G.outgoing v).ncard = 2) ∨
     ((G.incoming v).ncard = 2 ∧ (G.outgoing v).ncard = 1)
@@ -262,15 +282,35 @@ corresponding blocks of its layout. These conditions refer only to arcs and endp
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
 implications for tree-based networks*, §4.1 and §4.3, https://doi.org/10.1137/19M1297403. -/
 structure TrailOrder (C : G.zigZagGraph.ConnectedComponent) where
-  /-- The arc order, including its fence endpoints or its cyclic cut. -/
+  /-- The arc order, including its fence endpoints or its cyclic cut.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, §4.1 and §4.3,
+https://doi.org/10.1137/19M1297403. -/
   layout : Layout G.Arc
-  /-- Arcs are not repeated, even when vertices of the network are repeated. -/
+  /-- Arcs are not repeated, even when vertices of the network are repeated.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, §4.1, definition of a zig-zag trail,
+https://doi.org/10.1137/19M1297403. -/
   distinct : layout.arcs.Nodup
-  /-- All and only the arcs in this component appear. -/
+  /-- All and only the arcs in this component appear.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Theorem 4.2,
+https://doi.org/10.1137/19M1297403. -/
   covers : ∀ e, e ∈ layout.arcs ↔ e ∈ C.supp
-  /-- The head blocks are the full incoming fibers. -/
+  /-- The head blocks are the full incoming fibers.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Definition 2.4 and Lemma 4.3,
+https://doi.org/10.1137/19M1297403. -/
   heads : RecordsFibers C.supp (fun e : G.Arc => e.val.2) layout.heads
-  /-- The tail blocks are the full outgoing fibers. -/
+  /-- The tail blocks are the full outgoing fibers.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Definition 2.4 and Lemma 4.3,
+https://doi.org/10.1137/19M1297403. -/
   tails : RecordsFibers C.supp (fun e : G.Arc => e.val.1) layout.tails
 
 private theorem records_all {E W : Type*} {C : Set E} {key : E → W} {bs : List (List E)}
@@ -382,8 +422,8 @@ fibers, mapping membership over the arc order bijects its locally admissible sub
 all and only the accepted words of the geometric shape.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, equation (1) and Theorem 4.8,
-https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, arXiv:1811.05849v4, equation (1) and Theorem 4.8,
+https://arxiv.org/abs/1811.05849v4. -/
 noncomputable def TrailOrder.wordEquiv {C : G.zigZagGraph.ConnectedComponent}
     (o : TrailOrder G C) : LocalChoice G C ≃ {w // o.layout.shape.Accepts w} :=
   Equiv.ofBijective (o.encode G) (o.bijective_encode G)
@@ -394,8 +434,9 @@ these orders is a bijection onto the product of the shape-specific admissible wo
 the empty factor for a W-fence.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, equations (1)–(2), Theorem 4.8,
-https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, arXiv:1811.05849v4, equations (1)–(2),
+Theorem 4.8,
+https://arxiv.org/abs/1811.05849v4. -/
 noncomputable def subdivisionTreeWordEquiv [Finite V] {r : V} {X : Set V} (h : IsBinaryOn G r X)
     (o : ∀ C, TrailOrder G C) : {S : Set G.Arc // IsSubdivisionTree G r X S} ≃
     (∀ C, {w // (o C).layout.shape.Accepts w}) :=
@@ -435,8 +476,8 @@ order recording its actual incidence fibers. The number of subdivision trees is 
 of `2` on crowns, `1` on N-fences, `0` on W-fences, and `k+1` on M-fences of `2(k+1)` arcs.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, Corollary 5.7, equation (3),
-https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, arXiv:1811.05849v4, Corollary 5.7, equation (3),
+https://arxiv.org/abs/1811.05849v4. -/
 theorem card_subdivisionTrees_of_orders [Finite V] {r : V} {X : Set V} (h : IsBinaryOn G r X)
     [Fintype G.zigZagGraph.ConnectedComponent] (o : ∀ C, TrailOrder G C) :
     Nat.card {S : Set G.Arc // IsSubdivisionTree G r X S} =

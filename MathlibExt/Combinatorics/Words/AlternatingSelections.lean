@@ -19,7 +19,8 @@ namespace AlternatingSelections
 /-- `pairs b n` is the concatenation of `n` copies of the pair `(b,!b)`, in that order.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, equation (1), https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, arXiv:1811.05849v4, equation (1),
+https://arxiv.org/abs/1811.05849v4. -/
 def pairs (b : Bool) : ℕ → List Bool
   | 0 => []
   | n + 1 => b :: (!b) :: pairs b n
@@ -135,7 +136,8 @@ def Shape.Accepts : Shape → List Bool → Prop
 `k+1` possible transitions for an M-fence with `2(k+1)` arcs, and no parameter on a W-fence.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, equations (1) and (3), https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, arXiv:1811.05849v4, equations (1) and (3),
+https://arxiv.org/abs/1811.05849v4. -/
 def Shape.Index : Shape → Type
   | .crown _ => Bool
   | .nFence _ => Unit
@@ -146,7 +148,8 @@ def Shape.Index : Shape → Type
 for an N-fence; `1(01)^p(10)^(k-p)1` for an M-fence. There is no W-fence word.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, equation (1), https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, arXiv:1811.05849v4, equation (1),
+https://arxiv.org/abs/1811.05849v4. -/
 def Shape.word : (s : Shape) → s.Index → List Bool
   | .crown k, b => pairs b (k + 2)
   | .nFence k, _ => pairs true k ++ [true]
@@ -186,8 +189,9 @@ private theorem fit_right (k : ℕ) (u : List Bool) (hl : u.length = 2 * k) :
 parameter for that shape. The length and endpoint conventions are built into the four shapes.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, equation (1), Theorem 4.8 and Corollary 4.6,
-https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, arXiv:1811.05849v4, equation (1),
+Theorem 4.8 and Corollary 4.6,
+https://arxiv.org/abs/1811.05849v4. -/
 theorem Shape.accepts_iff (s : Shape) (w : List Bool) : s.Accepts w ↔ ∃ i, w = s.word i := by
   cases s with
   | crown k =>
@@ -253,8 +257,8 @@ theorem Shape.word_injective (s : Shape) : Function.Injective s.word := by
 on an M-fence, and zero on a W-fence, for every admissible shape length.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, Corollary 5.7, equation (3),
-https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, arXiv:1811.05849v4, Corollary 5.7, equation (3),
+https://arxiv.org/abs/1811.05849v4. -/
 theorem Shape.card_words (s : Shape) : Nat.card {w // s.Accepts w} =
     match s with | .crown _ => 2 | .nFence _ => 1 | .mFence k => k + 1 | .wFence _ => 0 := by
   let f : s.Index → {w // s.Accepts w} := fun i => ⟨_, (s.accepts_iff _).mpr ⟨i, rfl⟩⟩

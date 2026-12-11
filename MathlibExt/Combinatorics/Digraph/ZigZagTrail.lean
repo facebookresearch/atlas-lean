@@ -136,15 +136,6 @@ private lemma alternate_from [Finite V] (hi : ∀ v, (G.incoming v).ncard ≤ 2)
       · exact False.elim ((one_of_two (fun e : G.Arc => e.val.2) hi hab' hab (hab.trans h)).elim
           hac' hbc')
 
-private lemma chain_support {A : Type*} {J : SimpleGraph A} {a b : A} (p : J.Walk a b) :
-    p.support.IsChain J.Adj := by
-  induction p with
-  | nil => simp
-  | cons h p ih =>
-    cases p with
-    | nil => simpa using h
-    | cons h' q => exact List.isChain_cons_cons.mpr ⟨h, ih⟩
-
 /-- Every zig-zag component in a finite digraph with at most two incoming and two outgoing
 arcs per vertex has a duplicate-free list of exactly its arcs in which consecutive junctions
 alternate strictly between equal heads and equal tails. The ambient vertices may repeat.
@@ -157,7 +148,7 @@ theorem exists_alternating_order [Finite V] (hi : ∀ v, (G.incoming v).ncard �
     ∃ (l : List G.Arc) (head : Bool), l.Nodup ∧ (∀ e, e ∈ l ↔ e ∈ C.supp) ∧
       G.Alternates head l := by
   obtain ⟨a, b, p, hp, he⟩ := ((G.maximal_zigZag_iff hi ho _).mpr ⟨C, rfl⟩).1
-  have hc := chain_support p
+  have hc := p.isChain_adj_support
   have hd := hp.support_nodup
   have hmem (e : G.Arc) : e ∈ p.support ↔ e ∈ C.supp := he ▸ p.mem_verts_toSubgraph.symm
   generalize hl : p.support = l at hc hd hmem
