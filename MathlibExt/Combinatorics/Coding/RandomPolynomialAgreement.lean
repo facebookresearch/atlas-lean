@@ -20,9 +20,12 @@ import Mathlib.Tactic.Linarith
 /-!
 # First moment for agreements with independent uniform point pairs
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §21.3, Lemma 21.3.2, p. 411.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §21.3.1, Lemma 21.3.2, p. 411. The lemma gives an expected-count
+lower bound for polynomials matching exactly t of n independent random point pairs. Here the
+ensemble mean is computed exactly and a sufficient finite range is given for the simplified
+bound.
 -/
 
 @[expose] public section
@@ -79,9 +82,12 @@ degree-below-$k$ polynomials whose values agree with exactly $t$ ordinates in a 
 $n$ point pairs in $F^2$ is $q^k\binom{n}{t}q^{-t}(1-1/q)^{\max\{n-t,0\}}$. Repetitions are
 allowed; the binomial coefficient is zero if $t>n$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §21.3, Lemma 21.3.2, p. 411 (binomial first moment). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §21.3.1, Lemma 21.3.2, p. 411. The proof gives the exact-t binomial
+probability for one polynomial and counts q^k candidate polynomials to obtain its lower bound.
+Here the resulting product is stated as an exact finite mean, including repeated pairs and zero
+count for t>n. -/
 theorem meanCount_eq (F : Type*) [Field F] [Fintype F] [DecidableEq F] (n k t : ℕ) :
     let q : ℝ := Fintype.card F
     meanCount F n k t = q^k * n.choose t * (1/q)^t * (1-1/q)^(n-t) := by
