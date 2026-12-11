@@ -22,11 +22,13 @@ the EU functions representing the same preference over lotteries as some member 
 
 **Theorem.** If $(u, \mu)$ and $(\bar u, \bar\mu)$ are random Strotz representations of the same preference, then $\bar u = a u + b\mathbf 1$ for some $a > 0$, $b \in \mathbb R$, and $\mu$ and $\bar\mu$ are ordinally equivalent.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 The source's proof (Appendix B, pp. 1289–1295) runs as follows.
 
