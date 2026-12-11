@@ -51,8 +51,9 @@ family. The proof constructs a cover using minimal fragments of weight witnesses
 counts the fragments under an enlarged Bernoulli sample, and applies Markov's inequality.
 
 The tail of the supremum of a positive empirical process at a universal multiple of its
-expectation is covered by half-space events of small total probability. The proof, in
-`MathlibExt.Probability.PositiveEmpiricalProcess`, runs the same argument on count multisets.
+expectation is covered by half-space events of small total probability. The proof, in the
+modules `MathlibExt.Probability.PositiveEmpiricalProcess.*`, runs the same argument on count
+multisets.
 -/
 
 open Finset MeasureTheory ProbabilityTheory unitInterval
@@ -747,7 +748,8 @@ public theorem theorem_1_3 : ∃ L : ℝ≥0, 0 < L ∧ ∀ (N : ℕ), 0 < N →
     ∃ 𝓒 : Finset ({g : 𝕋 → ℝ≥0 // Measurable g} × {t : ℝ≥0 | t > 0}),
       {ω | ⨆ f ∈ 𝓕, Z N Y f ω ≥ L * 𝔼⁻[⨆ f ∈ 𝓕, (Z N Y f ·); P]} ⊆ ⋃ c ∈ 𝓒, {ω | c.2 ≤ Z N Y c.1 ω}
       ∧ ∑ c : 𝓒, P {ω | c.val.2 ≤ Z N Y c.val.1 ω} ≤ 2⁻¹ :=
-  MathlibExt.PositiveEmpiricalProcess.exists_halfSpace_cover
+  ⟨1025, by norm_num, fun _ hN _ _ _ _ _ _ _ _ _ _ _ hind hlaw _ _ hpos htop ↦
+    MathlibExt.PositiveEmpiricalProcess.exists_halfSpace_cover hN hind hlaw hpos htop⟩
 
 end SupremumOfSelectorProcesses
 end MathlibExt.Analysis.SupremumOfSelectorProcessesWanted

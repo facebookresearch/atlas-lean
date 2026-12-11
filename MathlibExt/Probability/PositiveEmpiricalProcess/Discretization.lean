@@ -5,6 +5,7 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -21,10 +22,10 @@ import MathlibExt.Probability.PositiveEmpiricalProcess.TupleLaw
 /-!
 # Tails of positive empirical processes
 
-Park and Pham's theorem on positive empirical processes (Section 3.2): quantize a finite class of
-essentially bounded functions into finitely many cells, cover the large scores of the count
-multiset of the cells with cheap multisets, and replace each multiset by a half-space event of
-the empirical process.
+Park and Pham's theorem on positive empirical processes (Theorem 1.3, proved in Section 3.2):
+quantize a finite class of essentially bounded functions into finitely many cells, cover the
+large scores of the count multiset of the cells with cheap multisets, and replace each multiset
+by a half-space event of the empirical process.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -356,32 +357,32 @@ private lemma cover_of_finset {𝕋 Ω : Type*} [MeasurableSpace 𝕋] [Measurab
 local macro "𝔼⁻[" X:term "; " P:term "]" : term => `(∫⁻ ω, ↑($X ω) ∂$P)
 
 open Classical in
-/-- **Half-space covers of large empirical suprema.** There is $L > 0$ such that for $N > 0$,
-independent random variables $Y_1, \dots, Y_N$ with law $\nu$ on a Polish space $\mathbb{T}$,
-and a finite set $\mathcal{F}$ of measurable essentially bounded functions
-$\mathbb{T} \to [0, \infty)$ with
-$E = \mathbb{E}[\sup_{f \in \mathcal{F}} Z_f] \in (0, \infty)$,
-where $Z_f = \frac{1}{N} \sum_i f(Y_i)$, the event $\sup_{f \in \mathcal{F}} Z_f \ge L E$ is
-covered by finitely many events $\{Z_g \ge t\}$ with $g$ measurable and $t > 0$ whose
-probabilities sum to at most $1/2$. -/
-public theorem exists_halfSpace_cover : ∃ L : ℝ≥0, 0 < L ∧ ∀ (N : ℕ), 0 < N →
-    ∀ (𝕋 : Type*) [TopologicalSpace 𝕋] [PolishSpace 𝕋]
-    [MeasurableSpace 𝕋] [BorelSpace 𝕋] (ν : Measure 𝕋) [IsProbabilityMeasure ν]
-    (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) (Y : Fin N → Ω → 𝕋),
-    iIndepFun Y P → (∀ i, HasLaw (Y i) ν P) →
-    ∀ (𝓕 : Set {f : 𝕋 → ℝ≥0 // Measurable f ∧ MemLp f ∞ ν}), Finite 𝓕 →
-    0 < 𝔼⁻[⨆ f ∈ 𝓕, (fun ω' ↦ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (f : 𝕋 → ℝ≥0) (Y i ω'));
-      P] →
-    𝔼⁻[⨆ f ∈ 𝓕, (fun ω' ↦ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (f : 𝕋 → ℝ≥0) (Y i ω'));
-      P] < ∞ →
+/-- **Half-space covers of large empirical suprema** (Park and Pham, Theorem 1.3, with
+$L = 1025$). Let $N > 0$, let $Y_1, \dots, Y_N$ be independent random variables on a measure
+space $(\Omega, P)$ with values in a measurable space $\mathbb{T}$, each with law a probability
+measure $\nu$, and let $\mathcal{F}$ be a finite set of measurable functions
+$\mathbb{T} \to [0, \infty)$ that are essentially bounded with respect to $\nu$. For
+$f : \mathbb{T} \to [0, \infty)$ let $Z_f = \frac{1}{N} \sum_{i=1}^{N} f(Y_i)$, and suppose
+$E = \mathbb{E}[\sup_{f \in \mathcal{F}} Z_f]$, computed in $[0, \infty]$, satisfies
+$0 < E < \infty$. Then there is a finite set $\mathcal{C}$ of pairs $(g, t)$ with
+$g : \mathbb{T} \to [0, \infty)$ measurable and $t > 0$ such that every $\omega$ with
+$\sup_{f \in \mathcal{F}} Z_f(\omega) \ge 1025 E$ satisfies $Z_g(\omega) \ge t$ for some
+$(g, t) \in \mathcal{C}$, and $\sum_{(g, t) \in \mathcal{C}} P(Z_g \ge t) \le 1/2$. -/
+public theorem exists_halfSpace_cover {N : ℕ} (hN : 0 < N) {𝕋 : Type*} [MeasurableSpace 𝕋]
+    {ν : Measure 𝕋} [IsProbabilityMeasure ν] {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {Y : Fin N → Ω → 𝕋} (hind : iIndepFun Y P) (hlaw : ∀ i, HasLaw (Y i) ν P)
+    {𝓕 : Set {f : 𝕋 → ℝ≥0 // Measurable f ∧ MemLp f ∞ ν}} [Finite 𝓕]
+    (hpos : 0 < 𝔼⁻[⨆ f ∈ 𝓕, (fun ω' ↦ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (f : 𝕋 → ℝ≥0) (Y i ω'));
+      P])
+    (htop : 𝔼⁻[⨆ f ∈ 𝓕, (fun ω' ↦ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (f : 𝕋 → ℝ≥0) (Y i ω'));
+      P] < ∞) :
     ∃ 𝓒 : Finset ({g : 𝕋 → ℝ≥0 // Measurable g} × {t : ℝ≥0 | t > 0}),
       {ω | ⨆ f ∈ 𝓕, (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (f : 𝕋 → ℝ≥0) (Y i ω) ≥
-          L * 𝔼⁻[⨆ f ∈ 𝓕, (fun ω' ↦ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (f : 𝕋 → ℝ≥0) (Y i ω'));
-            P]} ⊆
+          (1025 : ℝ≥0) *
+            𝔼⁻[⨆ f ∈ 𝓕, (fun ω' ↦ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (f : 𝕋 → ℝ≥0) (Y i ω')); P]} ⊆
         ⋃ c ∈ 𝓒, {ω | c.2 ≤ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (c.1 : 𝕋 → ℝ≥0) (Y i ω)}
       ∧ ∑ c : 𝓒, P {ω | c.val.2 ≤ (N : ℝ≥0)⁻¹ * ∑ i : Fin N, (c.val.1 : 𝕋 → ℝ≥0) (Y i ω)} ≤
         2⁻¹ := by
-  refine ⟨1025, by norm_num, fun N hN 𝕋 _ _ _ _ ν _ Ω _ P Y hind hlaw 𝓕 h𝓕 hpos htop ↦ ?_⟩
   have : IsProbabilityMeasure P := (hlaw ⟨0, hN⟩).isProbabilityMeasure_iff.2 inferInstance
   have hfin : 𝓕.Finite := Set.toFinite 𝓕
   set F₀ := hfin.toFinset

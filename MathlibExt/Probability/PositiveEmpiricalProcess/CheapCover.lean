@@ -34,7 +34,10 @@ $\theta > 0$ with
 $\sum_{y \in \Omega^N} \prod_j \mu(y_j) \operatorname{score}(\operatorname{count} y) \le \theta$.
 Then there is a finite set $\mathcal{G}$ of multisets such that the count multiset
 of every $y \in \Omega^N$ with score at least $1024 \theta$ contains a member of $\mathcal{G}$,
-and $\sum_{G \in \mathcal{G}} \prod_x (e N \mu(x))^{G(x)} / G(x)! \le 1/2$. -/
+and $\sum_{G \in \mathcal{G}} \prod_x (e N \mu(x))^{G(x)} / G(x)! \le 1/2$.
+
+This is Park and Pham's Theorem 3.1 (Section 3.1) for count multisets of size $N$, with
+$L = 1024$; the paper's theorem covers all multisets with a large score. -/
 public theorem exists_cheap_cover {μ : Ω → ℝ} (hμ0 : ∀ x, 0 ≤ μ x) (hμ1 : ∑ x, μ x = 1)
     {N : ℕ} (hN : 0 < N) (Λ : Finset (Ω → ℝ≥0)) {θ : ℝ} (hθ : 0 < θ)
     (hE : ∑ y : Fin N → Ω, (∏ j, μ (y j)) * (score Λ (count y) : ℝ) ≤ θ) :

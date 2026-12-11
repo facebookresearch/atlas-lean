@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Order.Antidiag.Pi
 public import MathlibExt.Probability.PositiveEmpiricalProcess.Basic
 
 import Mathlib.Algebra.BigOperators.Fin
@@ -117,7 +118,7 @@ private theorem sum_prod_eq_one {μ : Ω → ℝ} (hμ1 : ∑ x, μ x = 1) (m : 
     ∑ y : Fin m → Ω, ∏ j, μ (y j) = 1 := by
   rw [← Fintype.sum_pow, hμ1, one_pow]
 
-/-- The $\mu$-average of a nonnegative subadditive $F$ over count multisets of tuples of length
+/-- The $\mu$-average of a subadditive $F$ over count multisets of tuples of length
 $a + b$ is at most the sum of the averages over lengths $a$ and $b$. -/
 private theorem sum_prod_mul_count_add_le {μ : Ω → ℝ} (hμ0 : ∀ x, 0 ≤ μ x)
     (hμ1 : ∑ x, μ x = 1) (F : (Ω → ℕ) → ℝ) (hF : ∀ A B, F (A + B) ≤ F A + F B) (a b : ℕ) :
