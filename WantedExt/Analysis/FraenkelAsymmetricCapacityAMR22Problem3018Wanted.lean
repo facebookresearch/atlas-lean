@@ -31,7 +31,7 @@ namespace MathlibExt.Analysis.FraenkelAsymmetricCapacityAMR22Problem3018Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 3.18 (E. Fraenkel). UnsolvedMath record UM-02303018
-(`AMR-022-3018`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-3018`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Dimension `N ≥ 3` with the Newtonian capacity `cap(E) = inf ∫ ‖∇u‖²` over smooth compactly supported
 `u ≥ 1` on `E` (De Philippis–Marini–Mukoseeva, arXiv:1901.11309, (1.1)); `C = cap(B_r)` for a ball

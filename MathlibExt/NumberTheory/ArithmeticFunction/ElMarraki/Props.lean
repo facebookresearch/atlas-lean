@@ -49,6 +49,7 @@ namespace MetaMathlibExt.ElMarraki
 
 open scoped ArithmeticFunction.Moebius ArithmeticFunction.vonMangoldt
 open MeasureTheory
+open MetaMathlibExt.BalazardBordelles (mertensSum)
 
 private lemma measurable_natFloor : Measurable (fun u : ℝ => ⌊u⌋₊) :=
   Nat.measurable_floor
@@ -75,7 +76,7 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
     (hA : 0 < A) (hB : 0 < B)
     (hg_pos : ∀ u, x / y ≤ u → 0 < g u) (hg_mono : MonotoneOn g (Set.Ici (x / y)))
     (hh_pos : ∀ v, y ≤ v → 0 < h v) (hh_mono : MonotoneOn h (Set.Ici y))
-    (hM : ∀ u, x / y ≤ u → |M u| ≤ A * u / g u)
+    (hM : ∀ u, x / y ≤ u → |mertensSum u| ≤ A * u / g u)
     (hrho : ∀ v, y ≤ v → |rho v| ≤ B * v / h v) :
     |N x| < 2 * x * (A * Real.log y / g (x / y) +
       3 * B * Real.log (x / y) / (Real.pi ^ 2 * h y) -
@@ -94,9 +95,9 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
   have hlem3 := el_marraki_lemma3 hx1 hy_pos
   -- Bound `|N x|` via `|N x| ≤ |-N x - 1| + 1`
   have hN_tri : |N x| ≤
-      |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)| +
+      |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)| +
       |∑ j ∈ Finset.Icc 1 ⌊x / y⌋₊, (μ j : ℝ) * rho (x / j)| +
-      |rho y * M (x / y)| + 1 := by
+      |rho y * mertensSum (x / y)| + 1 := by
     have h1 : N x = -(-N x - 1) - 1 := by ring
     have h2 : |N x| ≤ |-N x - 1| + 1 := by
       calc |N x| = |-(-N x - 1) - 1| := by conv_lhs => rw [h1]
@@ -104,18 +105,18 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
         _ = |-N x - 1| + 1 := by rw [abs_neg, abs_one]
     rw [hlem3] at h2
     have h3 := abs_sub
-      ((∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)) +
+      ((∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)) +
         ∑ j ∈ Finset.Icc 1 ⌊x / y⌋₊, (μ j : ℝ) * rho (x / j))
-      (rho y * M (x / y))
+      (rho y * mertensSum (x / y))
     have h4 := abs_add_le
-      (∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k))
+      (∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k))
       (∑ j ∈ Finset.Icc 1 ⌊x / y⌋₊, (μ j : ℝ) * rho (x / j))
     linarith
   -- Sum 1: `∑_{k ≤ y} (Λ k - 1) M(x/k)`
-  have hS1 : |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)| ≤
+  have hS1 : |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)| ≤
       (A * x / g (x / y)) * ∑ k ∈ Finset.Icc 1 ⌊y⌋₊, |Λ k - 1| / (k : ℝ) := by
-    calc |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)|
-        ≤ ∑ k ∈ Finset.Icc 1 ⌊y⌋₊, |(Λ k - 1) * M (x / k)| := Finset.abs_sum_le_sum_abs _ _
+    calc |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)|
+        ≤ ∑ k ∈ Finset.Icc 1 ⌊y⌋₊, |(Λ k - 1) * mertensSum (x / k)| := Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (A * x / g (x / y)) * (|Λ k - 1| / (k : ℝ)) := by
           refine Finset.sum_le_sum fun k hk => ?_
           have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
@@ -124,11 +125,11 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
           have hxk_ge : x / y ≤ x / (k : ℝ) := div_le_div_of_nonneg_left hx_pos.le hk0 hky
           have hg_le : g (x / y) ≤ g (x / (k : ℝ)) :=
             hg_mono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hxk_ge) hxk_ge
-          have hMk : |M (x / k)| ≤ A * (x / k) / g (x / y) :=
+          have hMk : |mertensSum (x / k)| ≤ A * (x / k) / g (x / y) :=
             (hM (x / k) hxk_ge).trans
               (div_le_div_of_nonneg_left (by positivity) hgxy_pos hg_le)
           rw [abs_mul]
-          calc |Λ k - 1| * |M (x / k)|
+          calc |Λ k - 1| * |mertensSum (x / k)|
               ≤ |Λ k - 1| * (A * (x / k) / g (x / y)) :=
                 mul_le_mul_of_nonneg_left hMk (abs_nonneg _)
             _ = (A * x / g (x / y)) * (|Λ k - 1| / (k : ℝ)) := by ring
@@ -162,18 +163,18 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
       _ = (B * x / h y) * ∑ j ∈ Finset.Icc 1 ⌊x / y⌋₊, |(μ j : ℝ)| / (j : ℝ) := by
           rw [← Finset.mul_sum]
   -- Cross term `|ρ(y) M(x/y)|`
-  have hS3 : |rho y * M (x / y)| ≤ A * B * x / (h y * g (x / y)) := by
+  have hS3 : |rho y * mertensSum (x / y)| ≤ A * B * x / (h y * g (x / y)) := by
     rw [abs_mul]
     have h1 := hrho y le_rfl
     have h2 := hM (x / y) le_rfl
-    calc |rho y| * |M (x / y)|
+    calc |rho y| * |mertensSum (x / y)|
         ≤ (B * y / h y) * (A * (x / y) / g (x / y)) :=
           mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
       _ = A * B * x / (h y * g (x / y)) := by field_simp
   -- Plug in eq. (3.1) and Lemma 1 (2.1)
   have h31 := sum_abs_vonMangoldt_sub_one_div_lt hy20
   have h21 := sum_abs_moebius_div_lt hxy1600
-  have hS1_lt : |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)| <
+  have hS1_lt : |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)| <
       (A * x / g (x / y)) * (2 * Real.log y - 2 * Real.log (Real.log y)) := by
     have hmul := mul_lt_mul_of_pos_left h31 (by positivity : 0 < A * x / g (x / y))
     exact lt_of_le_of_lt hS1 hmul
@@ -199,7 +200,7 @@ private theorem el_marraki_lemma4_v2 {x y A B : ℝ} {g h : ℝ → ℝ}
     (hA : 0 < A) (hB : 0 < B)
     (hg_pos : ∀ u, x / y ≤ u → 0 < g u) (hg_mono : MonotoneOn g (Set.Ici (x / y)))
     (hh_pos : ∀ v, y ≤ v → 0 < h v) (hh_mono : MonotoneOn h (Set.Ici y))
-    (hM : ∀ u, x / y ≤ u → |M u| ≤ A * u / g u)
+    (hM : ∀ u, x / y ≤ u → |mertensSum u| ≤ A * u / g u)
     (hrho : ∀ v, y ≤ v → |rho v| ≤ B * v / h v)
     (h1 : 1 / (2 * x) < 0.017 * B / h y)
     (h2 : 2.5 * A ≤ g (x / y)) :
@@ -252,7 +253,7 @@ private theorem el_marraki_lemma4_drop_k0 {x y A B : ℝ} {g h : ℝ → ℝ}
     (hA : 0 < A) (hB : 0 < B)
     (hg_pos : ∀ u, x / y ≤ u → 0 < g u) (hg_mono : MonotoneOn g (Set.Ici (x / y)))
     (hh_pos : ∀ v, y ≤ v → 0 < h v) (hh_mono : MonotoneOn h (Set.Ici y))
-    (hM : ∀ u, x / y ≤ u → |M u| ≤ A * u / g u)
+    (hM : ∀ u, x / y ≤ u → |mertensSum u| ≤ A * u / g u)
     (hrho : ∀ v, y ≤ v → |rho v| ≤ B * v / h v)
     (h1 : 1 / (2 * x) < 0.017 * B / h y)
     (h2 : 2.5 * A ≤ g (x / y))
@@ -366,7 +367,7 @@ effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 5 and Lemm
 public theorem el_marraki_prop5 {α β A B D u0 v0 T x : ℝ}
     (hα : 0 ≤ α) (hβ : 0 < β) (hαβ : α < β)
     (hA : 0 < A) (hB : 0 < B) (hD1 : 1 < D)
-    (hM : ∀ u, u0 ≤ u → |M u| ≤ A * u / (Real.log u) ^ α)
+    (hM : ∀ u, u0 ≤ u → |mertensSum u| ≤ A * u / (Real.log u) ^ α)
     (hrho : ∀ v, v0 ≤ v → |rho v| ≤ B * v / (Real.log v) ^ β)
     (hTe : Real.exp 1 < T)
     (hTmin : 0.8 * B ≤ A * D ^ β * Real.log D * T ^ ((β - α) / (β + 1)))
@@ -607,11 +608,11 @@ effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 7, eq. (4.
 public theorem el_marraki_prop7 {a C K_C eps0 eps T x : ℝ}
     (ha : -1 < a) (hC : 1 < C) (hKC : 0 ≤ K_C) (heps0 : 0 < eps0) (_heps : 0 < eps)
     (hCT : Real.log C ≤ 0.9 * T) (haT : 10 * (a + 1) ≤ T)
-    (hMC : |M C| ≤ K_C * C)
+    (hMC : |mertensSum C| ≤ K_C * C)
     (hN_C : ∀ u, C ≤ u → |N u| ≤ eps0 * u / (Real.log u) ^ a)
     (hN_T : ∀ u, Real.exp T ≤ u → |N u| ≤ eps * u / (Real.log u) ^ a)
     (hxT : Real.exp T ≤ x) :
-    |M x| ≤
+    |mertensSum x| ≤
       (eps + (K_C + eps0 / (Real.log C) ^ (a + 1)) * (C * T ^ (a + 1) / Real.exp T) +
         eps0 * T ^ (a + 1) / ((Real.log C) ^ (a + 2) * Real.exp (T / 10)) +
         eps0 / (T * (0.9 : ℝ) ^ (a + 2))) * x / (Real.log x) ^ (a + 1) := by
@@ -763,17 +764,17 @@ public theorem el_marraki_prop7 {a C K_C eps0 eps T x : ℝ}
           div_le_div_of_nonneg_right h1 hlogx_pos.le
       _ = eps * x / ((Real.log x) ^ a * Real.log x) := by ring
       _ = eps * x / (Real.log x) ^ (a + 1) := by rw [hpow]
-  have hM_bound : |M x| ≤ (K_C + eps0 / (Real.log C) ^ (a + 1)) * C +
+  have hM_bound : |mertensSum x| ≤ (K_C + eps0 / (Real.log C) ^ (a + 1)) * C +
       eps * x / (Real.log x) ^ (a + 1) +
       eps0 * x9 / (Real.log C) ^ (a + 2) +
       eps0 * x / (0.9 * Real.log x) ^ (a + 2) := by
-    have htri : |M x| ≤ |M C| + |N C| / Real.log C + |N x| / Real.log x +
+    have htri : |mertensSum x| ≤ |mertensSum C| + |N C| / Real.log C + |N x| / Real.log x +
         |∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)| := by
       rw [heq35]
-      have h1 := abs_add_le (M C - N C / Real.log C + N x / Real.log x)
+      have h1 := abs_add_le (mertensSum C - N C / Real.log C + N x / Real.log x)
         (∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2))
-      have h2 := abs_add_le (M C - N C / Real.log C) (N x / Real.log x)
-      have h3 := abs_sub (M C) (N C / Real.log C)
+      have h2 := abs_add_le (mertensSum C - N C / Real.log C) (N x / Real.log x)
+      have h3 := abs_sub (mertensSum C) (N C / Real.log C)
       rw [abs_div, abs_of_pos hlogC_pos] at h3
       rw [abs_div, abs_of_pos hlogx_pos] at h2
       linarith
@@ -845,7 +846,7 @@ public theorem el_marraki_prop7 {a C K_C eps0 eps T x : ℝ}
     have hrhs : eps0 * x / ((0.9 : ℝ) ^ (a + 2) * (Real.log x) ^ (a + 1)) * (1 / T) =
         (eps0 / (T * (0.9 : ℝ) ^ (a + 2))) * x / (Real.log x) ^ (a + 1) := by ring
     linarith
-  calc |M x|
+  calc |mertensSum x|
       ≤ (K_C + eps0 / (Real.log C) ^ (a + 1)) * C +
           eps * x / (Real.log x) ^ (a + 1) +
           eps0 * x9 / (Real.log C) ^ (a + 2) +
@@ -1126,7 +1127,8 @@ Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majora
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 8 and Lemma 9, eq. (5.2). -/
 public theorem el_marraki_prop8 {α : ℕ} {A B R u0 v0 T x : ℝ}
     (hA : 0 < A) (hB : 0 < B) (hR : 1 < R)
-    (hM : ∀ u, u0 ≤ u → |M u| ≤ A * u * (Real.log (Real.log u)) ^ (2 * α) / (Real.log u) ^ α)
+    (hM : ∀ u, u0 ≤ u →
+      |mertensSum u| ≤ A * u * (Real.log (Real.log u)) ^ (2 * α) / (Real.log u) ^ α)
     (hrho : ∀ v, v0 ≤ v →
       |rho v| ≤ B * v * (Real.log v / R) ^ (1 / 4 : ℝ) / Real.exp (Real.sqrt (Real.log v / R)))
     (hT1 : 4 * R ^ 2 * ((α : ℝ) + 1) ^ 4 ≤ T)
@@ -1436,7 +1438,7 @@ public theorem el_marraki_prop8 {α : ℕ} {A B R u0 v0 T x : ℝ}
       simp only [h]; rw [hsqrt_eq, hpow14, Real.sqrt_eq_rpow]
     rw [hhy_eq, div_div_eq_mul_div]
     exact h1
-  have hM' : ∀ u, x / y ≤ u → |M u| ≤ A * u / g u := by
+  have hM' : ∀ u, x / y ≤ u → |mertensSum u| ≤ A * u / g u := by
     intro u hu
     have hMu := hM u (hu0.trans hu)
     simpa only [g, div_div_eq_mul_div, mul_assoc] using hMu
@@ -1573,13 +1575,13 @@ effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 10, eq. (5
 public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
     (hC : Real.exp (Real.exp 2) ≤ C) (hKC : 0 ≤ K_C) (heps0 : 0 < eps0) (_heps : 0 < eps)
     (hCT : Real.log C ≤ 0.9 * T) (haT : 10 * ((α : ℝ) + 1) ≤ T)
-    (hMC : |M C| ≤ K_C * C)
+    (hMC : |mertensSum C| ≤ K_C * C)
     (hN_C : ∀ u, C ≤ u → |N u| ≤
       eps0 * u * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ α)
     (hN_T : ∀ u, Real.exp T ≤ u →
       |N u| ≤ eps * u * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ α)
     (hxT : Real.exp T ≤ x) :
-    |M x| ≤
+    |mertensSum x| ≤
       (eps + (K_C + eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 1)) *
           (C * T ^ (α + 1) / (Real.exp T * (Real.log T) ^ (2 * α + 2))) +
         eps0 * T ^ (α + 1) * (Real.log (Real.log C)) ^ (2 * α + 2) /
@@ -1800,13 +1802,13 @@ public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
           div_le_div_of_nonneg_right h1 hlogx_pos.le
       _ = eps * x * (Real.log (Real.log x)) ^ (2 * α + 2) / (Real.log x) ^ (α + 1) := by
           rw [pow_succ]; ring
-  have htri : |M x| ≤ |M C| + |N C| / Real.log C + |N x| / Real.log x +
+  have htri : |mertensSum x| ≤ |mertensSum C| + |N C| / Real.log C + |N x| / Real.log x +
       |∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)| := by
     rw [heq35]
-    have h1 := abs_add_le (M C - N C / Real.log C + N x / Real.log x)
+    have h1 := abs_add_le (mertensSum C - N C / Real.log C + N x / Real.log x)
       (∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2))
-    have h2 := abs_add_le (M C - N C / Real.log C) (N x / Real.log x)
-    have h3 := abs_sub (M C) (N C / Real.log C)
+    have h2 := abs_add_le (mertensSum C - N C / Real.log C) (N x / Real.log x)
+    have h3 := abs_sub (mertensSum C) (N C / Real.log C)
     rw [abs_div, abs_of_pos hlogC_pos] at h3
     rw [abs_div, abs_of_pos hlogx_pos] at h2
     linarith
@@ -1875,7 +1877,7 @@ public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
     have hrhs : (eps0 / (0.9 : ℝ) ^ (α + 2)) * W * (1 / T) =
         (eps0 / ((0.9 : ℝ) ^ (α + 2) * T)) * W := by ring
     linarith
-  have hfinal : |M x| ≤
+  have hfinal : |mertensSum x| ≤
       (eps + (K_C + eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 1)) *
           (C * T ^ (α + 1) / (Real.exp T * (Real.log T) ^ (2 * α + 2))) +
         eps0 * T ^ (α + 1) * (Real.log (Real.log C)) ^ (2 * α + 2) /

@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.HallSubgroupAutomorphismCentralizerKourovka3Pro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.61 (L. A.
-Shemetkov). UnsolvedMath record UM-00700209 (`KOU-3.61`), dataset ulamai/UnsolvedMath v1.8.0.
+Shemetkov). UnsolvedMath record UM-00700209 (`KOU-3.61`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Hall `π`-subgroups are the `IsHallPiSubgroup` of the Kourovka 18.31 entry (order a `π`-number, index
 with no prime divisor in `π`), reused here. `C_G(σ)` is the fixed-point subgroup `{g | σ g = g}`

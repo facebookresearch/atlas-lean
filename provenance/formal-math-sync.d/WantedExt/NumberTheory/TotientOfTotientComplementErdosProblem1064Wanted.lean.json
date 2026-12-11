@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/TotientOfTotientComplementErdosProblem1064Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d77d7bc77da0e26a598c53fc8cc615167e6b808166ec68ab0b164d124e065712", "rationale": "Move the totient deficit predicate and its proved theorem to MathlibExt/NumberTheory/TotientOfTotientComplement.lean and re-export them, leaving the density-one statement unchanged. Also: Move the proved `totientExceedsAlmostAll_holds` to MathlibExt/NumberTheory/TotientOfTotientComplementErdosProblem1064.lean and re-export it here.", "upstream_sha256": "6c8985a843f14e3be99ce1f9d89b60a28463cb7bb0ee60158f0a26fbc674af27"}
-  ]
-}

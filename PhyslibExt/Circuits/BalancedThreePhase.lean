@@ -195,20 +195,16 @@ private lemma one_sub_alpha_sq : 1 - alpha ^ 2
       Complex.exp_ofReal_mul_I_im, Real.cos_pi_div_six, Real.sin_pi_div_six]
     ring
 
+/-- Complex conjugation negates the angle of a unit phasor: for every real `t`,
+`conj (e^{i t}) = e^{-i t}`. -/
+private lemma conj_exp_ofReal_mul_I (t : ℝ) :
+    conj (Complex.exp ((t : ℂ) * Complex.I)) = Complex.exp (((-t : ℝ) : ℂ) * Complex.I) := by
+  simpa only [Real.probChar_apply] using (Circle.starRingEnd_addChar (e := Real.probChar) t)
+
 private lemma one_sub_alpha : 1 - alpha
     = (Real.sqrt 3 : ℂ) * Complex.exp ((-(Real.pi / 6) : ℝ) * Complex.I) := by
-  refine Complex.ext ?_ ?_
-  · simp only [Complex.sub_re, Complex.one_re, alpha_re, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.exp_ofReal_mul_I_re,
-      Complex.exp_ofReal_mul_I_im, Real.cos_neg, Real.sin_neg, Real.cos_pi_div_six,
-      Real.sin_pi_div_six]
-    have h33 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-    linear_combination (-1 / 2) * h33
-  · simp only [Complex.sub_im, Complex.one_im, alpha_im, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.exp_ofReal_mul_I_re,
-      Complex.exp_ofReal_mul_I_im, Real.cos_neg, Real.sin_neg, Real.cos_pi_div_six,
-      Real.sin_pi_div_six]
-    ring
+  rw [← conj_alpha_sq, ← map_one (starRingEnd ℂ), ← map_sub, one_sub_alpha_sq, map_mul,
+    Complex.conj_ofReal, conj_exp_ofReal_mul_I]
 
 private lemma norm_sqrt3 : ‖(Real.sqrt 3 : ℂ)‖ = Real.sqrt 3 := by
   have h : ‖(Real.sqrt 3 : ℂ)‖ = |Real.sqrt 3| := by simp
@@ -237,6 +233,24 @@ private lemma norm_balancedPhases (X : ℂ) (p : ZMod 3) :
   · rw [balancedPhases_one, norm_mul, norm_pow, norm_alpha, one_pow, one_mul]
   · rw [balancedPhases_two, norm_mul, norm_alpha, one_mul]
 
+private lemma deltaLineCurrent_balancedPhases_apply (J : ℂ) (p : ZMod 3) :
+    deltaLineCurrent (balancedPhases J) p
+      = balancedPhases ((Real.sqrt 3 : ℂ) *
+        Complex.exp ((-(Real.pi / 6) : ℝ) * Complex.I) * J) p := by
+  rcases zmod3_cases p with rfl | rfl | rfl
+  · simp only [deltaLineCurrent, zmod3_sub1_0, balancedPhases_zero, balancedPhases_two]
+    linear_combination J * one_sub_alpha
+  · simp only [deltaLineCurrent, zmod3_sub1_1, balancedPhases_one, balancedPhases_zero]
+    linear_combination (J * alpha ^ 2) * one_sub_alpha + J * alpha_cubed
+  · simp only [deltaLineCurrent, zmod3_sub1_2, balancedPhases_two, balancedPhases_one]
+    linear_combination (J * alpha) * one_sub_alpha
+
+/-- The negative-sequence set is the positive-sequence set read at the negated index:
+`reversedPhases X p = balancedPhases X (-p)` for every `X` and every `p : ZMod 3`. -/
+private lemma reversedPhases_eq_balancedPhases_neg (X : ℂ) (p : ZMod 3) :
+    reversedPhases X p = balancedPhases X (-p) := by
+  rcases zmod3_cases p with rfl | rfl | rfl <;> rfl
+
 private lemma lineVoltage_balancedPhases_apply (V : ℂ) (p : ZMod 3) :
     lineVoltage (balancedPhases V) p
       = balancedPhases ((Real.sqrt 3 : ℂ) *
@@ -253,38 +267,16 @@ private lemma lineVoltage_reversedPhases_apply (V : ℂ) (p : ZMod 3) :
     lineVoltage (reversedPhases V) p
       = reversedPhases ((Real.sqrt 3 : ℂ) *
         Complex.exp ((-(Real.pi / 6) : ℝ) * Complex.I) * V) p := by
-  rcases zmod3_cases p with rfl | rfl | rfl
-  · simp only [lineVoltage, zmod3_add1_0, reversedPhases_zero, reversedPhases_one]
-    linear_combination V * one_sub_alpha
-  · simp only [lineVoltage, zmod3_add1_1, reversedPhases_one, reversedPhases_two]
-    linear_combination (V * alpha) * one_sub_alpha
-  · simp only [lineVoltage, zmod3_add1_2, reversedPhases_two, reversedPhases_zero]
-    linear_combination (V * alpha ^ 2) * one_sub_alpha + V * alpha_cubed
-
-private lemma deltaLineCurrent_balancedPhases_apply (J : ℂ) (p : ZMod 3) :
-    deltaLineCurrent (balancedPhases J) p
-      = balancedPhases ((Real.sqrt 3 : ℂ) *
-        Complex.exp ((-(Real.pi / 6) : ℝ) * Complex.I) * J) p := by
-  rcases zmod3_cases p with rfl | rfl | rfl
-  · simp only [deltaLineCurrent, zmod3_sub1_0, balancedPhases_zero, balancedPhases_two]
-    linear_combination J * one_sub_alpha
-  · simp only [deltaLineCurrent, zmod3_sub1_1, balancedPhases_one, balancedPhases_zero]
-    linear_combination (J * alpha ^ 2) * one_sub_alpha + J * alpha_cubed
-  · simp only [deltaLineCurrent, zmod3_sub1_2, balancedPhases_two, balancedPhases_one]
-    linear_combination (J * alpha) * one_sub_alpha
+  simp only [lineVoltage, reversedPhases_eq_balancedPhases_neg, neg_add']
+  exact deltaLineCurrent_balancedPhases_apply V (-p)
 
 private lemma alpha_sq_exp :
     alpha ^ 2 = Complex.exp (-(2 * Real.pi * Complex.I / 3)) := by
   have h1 : (alpha : ℂ) = Complex.exp (2 * Real.pi * Complex.I / 3) := rfl
-  have h2 : conj (Complex.exp (2 * Real.pi * Complex.I / 3))
-      = Complex.exp (-(2 * Real.pi * Complex.I / 3)) := by
-    rw [← Complex.exp_conj]
-    congr 1
-    rw [alpha_arg, map_mul, Complex.conj_ofReal, Complex.conj_I]
-    push_cast
-    ring
-  rw [← conj_alpha, h1]
-  exact h2
+  rw [← conj_alpha, h1, alpha_arg, conj_exp_ofReal_mul_I]
+  congr 1
+  push_cast
+  ring
 
 private lemma alpha_def_exp :
     (alpha : ℂ) = Complex.exp (2 * Real.pi * Complex.I / 3) := rfl
@@ -304,14 +296,7 @@ private lemma polar_mul_conj (Vm Im θ φ : ℝ) :
     ((Vm : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
         * conj ((Im : ℂ) * Complex.exp (((θ - φ : ℝ) : ℂ) * Complex.I))
       = ((Vm * Im : ℝ) : ℂ) * Complex.exp ((φ : ℂ) * Complex.I) := by
-  have hexp : conj (Complex.exp (((θ - φ : ℝ) : ℂ) * Complex.I))
-      = Complex.exp (((-(θ - φ) : ℝ) : ℂ) * Complex.I) := by
-    rw [← Complex.exp_conj]
-    congr 1
-    rw [map_mul, Complex.conj_ofReal, Complex.conj_I]
-    push_cast
-    ring
-  rw [map_mul, Complex.conj_ofReal, hexp]
+  rw [map_mul, Complex.conj_ofReal, conj_exp_ofReal_mul_I]
   have e : (Vm : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)
         * ((Im : ℂ) * Complex.exp (((-(θ - φ) : ℝ) : ℂ) * Complex.I))
       = ((Vm * Im : ℝ) : ℂ)

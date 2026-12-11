@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/TotientOfTotientComplementErdosProblem1064.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9dd0b22bf53348a89a296a704035c5dafc82dfbf3deb063d471a3a58df5a8c6c", "rationale": "Moved `totientExceedsProportion`, `totientExceedsAlmostAll` from WantedExt/NumberTheory/TotientOfTotientComplementErdosProblem1064Wanted.lean when `totientExceedsAlmostAll_holds` was proved, preserving their names, definitions and statements."}
-  ]
-}

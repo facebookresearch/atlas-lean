@@ -41,7 +41,7 @@ open scoped Topology
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1064, https://www.erdosproblems.com/1064 (status
-PROVED). UnsolvedMath record UM-30007150 (`EP-1064`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007150 (`EP-1064`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Almost all" is natural density `1`, written as the proportion of `n < N` tending to `1`. `n - φ(n)`
 is truncated subtraction, harmless since `φ(n) ≤ n`. Compared

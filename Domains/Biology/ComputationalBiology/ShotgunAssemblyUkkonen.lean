@@ -47,10 +47,13 @@ data set the same value (`exists_readLikelihood_eq_of_interleaved`). The source 
 resulting read-length bound as `L > L_crit := max{ℓ_interleaved, ℓ_triple} + 1`.
 
 For read lengths above that bound the same exchange still applies whenever every copy of the
-repeats is unbridged, which is the bridging form of the condition recorded as a wanted statement
-in `WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted`. The inequality
-behind the source's coverage bound, Eq. (4), is `reads_ge_of_error_prob_le`: for `0 < G`,
-`0 < L - ℓ - 1` and `0 < ε`, the hypothesis `unbridgedProb N G L ℓ ^ 2 / 2 ≤ ε` gives
+repeats is unbridged, which is the bridging form of the condition, proved for triple repeats
+in
+`Domains.Biology.ComputationalBiology.ShotgunAssemblyBridgingExistsConfusableOfUnbridgedTripleRepeat`;
+the case of an interleaved pair of repeats is recorded as a wanted statement in
+`WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted`.
+The inequality behind the source's coverage bound, Eq. (4), is `reads_ge_of_error_prob_le`: for
+`0 < G`, `0 < L - ℓ - 1` and `0 < ε`, the hypothesis `unbridgedProb N G L ℓ ^ 2 / 2 ≤ ε` gives
 `G / (2 (L - ℓ - 1)) · log (1 / (2 ε)) ≤ N`.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
