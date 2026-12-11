@@ -47,7 +47,7 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 online edition, §1.3, Example 1.42, p. 74 (the translation subgroup and the glide reflection). -/
 @[expose] public def KleinBottle : Type :=
   Quot (fun u v : AddCircle (1 : ℝ) × AddCircle (2 : ℝ) ↦
-    u = v ∨ u = (-v.1, v.2 + ((1 : ℝ) : AddCircle (2 : ℝ))))
+    ∃ k : ZMod 2, (if k = 0 then v else (-v.1, v.2 + ((1 : ℝ) : AddCircle (2 : ℝ)))) = u)
 
 namespace KleinBottle
 
@@ -82,11 +82,12 @@ private lemma shift_shift : shift + shift = 0 := by
   exact AddCircle.coe_period (2 : ℝ)
 
 private lemma shift_ne : shift ≠ 0 := by
-  intro h
-  obtain ⟨k, hk⟩ := (AddCircle.coe_eq_zero_iff (2 : ℝ)).mp h
-  rw [zsmul_eq_mul] at hk
-  have he : k * 2 = (1 : ℤ) := by exact_mod_cast hk
-  omega
+  intro hz
+  have : Fact (0 < (2 : ℝ)) := ⟨by norm_num⟩
+  have h : addOrderOf shift = 2 := by
+    simpa only [Nat.cast_ofNat, div_self (by norm_num : (2 : ℝ) ≠ 0)] using
+      AddCircle.addOrderOf_period_div (p := (2 : ℝ)) (n := 2) (by decide)
+  simp [hz] at h
 
 private lemma flip_flip (v : T) : flip (flip v) = v := Prod.ext (neg_neg _) (by
   change v.2 + shift + shift = v.2
@@ -109,24 +110,6 @@ private def act₂ (g : G₂) (u : T) := if g.toAdd = 0 then u else flip u
     rcases cases₂ g.toAdd with hg | hg <;> rcases cases₂ h.toAdd with hh | hh <;>
       simp [act₂, hg, hh, show (1 : ZMod 2) + 1 = 0 by decide, flip_flip]
 
-private def flipRel : Setoid T where
-  r x y := x = y ∨ x = flip y
-  iseqv := {
-    refl := fun _ ↦ Or.inl rfl
-    symm := fun {x y} ↦ by
-      rintro (rfl | rfl)
-      · exact Or.inl rfl
-      · exact Or.inr (flip_flip y).symm
-    trans := fun {x y z} h k ↦ by
-      rcases h with rfl | rfl
-      · exact k
-      · rcases k with rfl | rfl
-        · exact Or.inr rfl
-        · exact Or.inl (flip_flip z) }
-
-private lemma double_eq (u v : T) : doubleProjection u = doubleProjection v ↔ u = v ∨ u = flip v :=
-  (Quotient.eq : Quotient.mk flipRel u = Quotient.mk flipRel v ↔ _)
-
 private lemma double_cover : letI := action₂; IsQuotientCoveringMap doubleProjection G₂ := by
   let := action₂
   have : ContinuousConstSMul G₂ T := ⟨fun g ↦ by
@@ -139,20 +122,20 @@ private lemma double_cover : letI := action₂; IsQuotientCoveringMap doubleProj
     · exact Multiplicative.toAdd.injective hg
     · change act₂ g v = v at h
       exact (flip_ne v (by simpa [act₂, hg] using h)).elim)
-  have hq : IsQuotientMap doubleProjection := isQuotientMap_quot_mk
-  apply hq.isQuotientCoveringMap_of_properlyDiscontinuousSMul
-  intro x y
-  rw [double_eq]
+  exact isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul (G := G₂) (E := T)
+
+private lemma double_eq (u v : T) :
+    doubleProjection u = doubleProjection v ↔ u = v ∨ u = flip v := by
+  let := action₂
+  rw [double_cover.apply_eq_iff_mem_orbit]
   constructor
-  · rintro (rfl | rfl)
-    · exact ⟨1, one_smul _ _⟩
-    · refine ⟨Multiplicative.ofAdd 1, ?_⟩
-      change (if (1 : ZMod 2) = 0 then y else flip y) = flip y
-      simp
   · rintro ⟨g, rfl⟩
-    change act₂ g y = y ∨ act₂ g y = flip y
+    change act₂ g v = v ∨ act₂ g v = flip v
     unfold act₂
     split_ifs <;> simp
+  · rintro (rfl | rfl)
+    · exact ⟨1, one_smul _ _⟩
+    · exact ⟨Multiplicative.ofAdd 1, by change (if (1 : ZMod 2) = 0 then v else flip v) = _; simp⟩
 
 private def grid (g : DeckZ) (v : Plane) : Plane :=
   ((g.left.toAdd : ℝ) + (-1 : ℝ) ^ g.right.toAdd * v.1, (g.right.toAdd : ℝ) + v.2)
