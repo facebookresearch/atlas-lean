@@ -18,7 +18,7 @@ On complex $L^2([0,1],dx)$, let $M$ be multiplication by the coordinate $x$. It 
 
 ## Expansion
 
-Attach the inner-product calculation for the real coordinate multiplier and the nullity of its zero level set in Example 8.20, p. 196, with the closed-range requirement of Definition 8.22, pp. 196–197.
+Attach proofs of self-adjointness and injectivity for the coordinate multiplier, stated in Example 8.20, p. 196; see Example 9.5, p. 219, for the almost-everywhere eigenvector argument, and Definition 8.22, pp. 196–197, for closed range.
 
 ## Sources
 
