@@ -66,9 +66,10 @@ is the mask's probability of flipping coordinate $i$. This includes independent 
 noise and does not require that the original queries be distinct.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.4, Theorems 7.41–7.42, pp. 192–195; §7.5, Exercises 7.23–7.25, p.
-200.
-This is the local-test transformation, not a hardness reduction. -/
+May 2021 edition, Exercises 7.23–7.25, pp. 199–200, ask about sign folding and smoothing a
+local test by the usual cube noise. The single transformation for arbitrary finite mask laws,
+its conditional acceptance identity and coordinate-specific dictator guarantee are proved
+here. -/
 theorem smooth_fold_local_test {n q : ℕ} {R U : Type*} [Fintype U] [Nonempty U]
     (T : LocalTest (BoolCube n) Bool R (Fin q)) (mask : U → BoolCube n) (r : R) :
     let query := fun (i : Fin q) (v : Bool × U) => cubeMul
