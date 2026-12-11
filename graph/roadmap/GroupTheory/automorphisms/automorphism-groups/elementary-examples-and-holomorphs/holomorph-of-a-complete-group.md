@@ -15,4 +15,4 @@ If $G$ is a complete group, its holomorph is isomorphic to the direct product $G
 
 ## Sources
 
-- Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, Exercise 3.5, p. 78, and its solution on pp. 98–99.
+- Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013. The isomorphism is posed in Exercise 3.5, p. 78, and proved in the solution, pp. 98–99.
