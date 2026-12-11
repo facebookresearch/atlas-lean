@@ -15,10 +15,9 @@ Fix $m,k,c,F_0>0$ in $m x''+c x'+kx=F_0\cos(\omega t)$, and let $C(\omega)$ deno
 ## Proof depends on
 
 - [Frequency derivative of the steady displacement amplitude](frequency-derivative-of-the-amplitude.md): its sign distinguishes the interior peak from the maximum at the boundary.
-
-## Expansion
-
-Attach the first derivative test for the amplitude maximum and continuity of the square root for the limit of the peak frequency as damping vanishes in Lebl, §2.6.2, p. 116.
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): the derivative sign gives strict increase or decrease between any two frequencies on the corresponding side of the peak.
+- [Unique minimizer at a turning point](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/is-min-on-icc-iff-of-strict-anti-on-of-s.md): applied to $-C$ on a finite interval containing the interior peak and the comparison frequency.
+- [Derivatives and integrals of power laws](../../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): exponent $1/2$ gives continuity of the square root at the positive limit $\omega_0^2$.
 
 ## Related topics
 
