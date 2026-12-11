@@ -176,4 +176,49 @@ theorem integrableOn_pow_div_affinePerturbation {F : ℝ → ℝ} {c b k α p : 
     _ ≤ x ^ j * ((x ^ p)⁻¹ * (α / 2)⁻¹) := mul_le_mul_of_nonneg_left hinv (pow_nonneg hx0.le _)
     _ = _ := by ring
 
+/-- Suppose `s < B` and `v` is continuous and strictly increasing on `[s,B)`, tending to
+positive infinity on approach to `B` from the left. Its image is exactly `[v(s),∞)`, and the
+inverse on that interval sends the filter at positive infinity to the entire left-neighborhood
+filter of `B`. In particular inverse time tends to `B`, and composition with the inverse preserves
+and reflects every limit of a second coordinate at the spike, including an infinite limit.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, Theorem 2(ii); the filter identity is derived here. -/
+theorem image_and_map_invFunOn_of_blowup {v : ℝ → ℝ} {s B : ℝ} (hs : s < B)
+    (hc : ContinuousOn v (Ico s B)) (hm : StrictMonoOn v (Ico s B))
+    (hv : Tendsto v (𝓝[<] B) atTop) : v '' Ico s B = Ici (v s) ∧
+      Filter.map (Function.invFunOn v (Ico s B)) atTop = 𝓝[<] B := by
+  let S := Ico s B
+  let T := Function.invFunOn v S
+  have hsS : s ∈ S := ⟨le_rfl, hs⟩
+  have hsurj : v '' S = Ici (v s) := by
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩; exact hm.monotoneOn hsS hx hx.1
+    · intro hy
+      obtain ⟨r, hr, hyr⟩ := ((show ∀ᶠ r in 𝓝[<] B, r ∈ Ioo s B from Ioo_mem_nhdsLT hs).and
+        (hv.eventually_ge_atTop y)).exists
+      have hsub : Icc s r ⊆ S := fun x hx ↦ ⟨hx.1, hx.2.trans_lt hr.2⟩
+      obtain ⟨x, hx, he⟩ := intermediate_value_Icc hr.1.le (hc.mono hsub) ⟨hy, hyr⟩
+      exact ⟨x, hsub hx, he⟩
+  have hIm (y : ℝ) (hy : v s ≤ y) : y ∈ v '' S := by rw [hsurj]; exact hy
+  have hT (y : ℝ) (hy : v s ≤ y) : T y ∈ S ∧ v (T y) = y := Function.invFunOn_pos (hIm y hy)
+  have hlt : ∀ᶠ y in atTop, T y < B := (eventually_ge_atTop (v s)).mono fun y hy ↦ (hT y hy).1.2
+  have hlim : Tendsto T atTop (𝓝[<] B) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_order.mpr ⟨?_, ?_⟩, hlt⟩
+    · intro r hr
+      obtain ⟨u, hu, huB⟩ := exists_between (max_lt hr hs)
+      have huS : u ∈ S := ⟨(lt_of_le_of_lt (le_max_right r s) hu).le, huB⟩
+      filter_upwards [eventually_ge_atTop (v s), eventually_ge_atTop (v u)] with y hy huy
+      have hle := (hm.le_iff_le huS (hT y hy).1).mp ((hT y hy).2.symm ▸ huy)
+      exact lt_of_lt_of_le ((le_max_left r s).trans_lt hu) hle
+    · exact fun r hr ↦ hlt.mono fun _ hy ↦ hy.trans hr
+  refine ⟨hsurj, le_antisymm hlim ?_⟩
+  have heq : T ∘ v =ᶠ[𝓝[<] B] id := (show ∀ᶠ t in 𝓝[<] B, t ∈ Ioo s B from
+    Ioo_mem_nhdsLT hs).mono fun t ht ↦ hm.injOn.leftInvOn_invFunOn ⟨ht.1.le, ht.2⟩
+  calc
+    𝓝[<] B = Filter.map (T ∘ v) (𝓝[<] B) := by rw [Filter.map_congr heq, Filter.map_id]
+    _ = Filter.map T (Filter.map v (𝓝[<] B)) := Filter.map_map.symm
+    _ ≤ Filter.map T atTop := Filter.map_mono hv
+
 end MathlibExt.Analysis.ODE

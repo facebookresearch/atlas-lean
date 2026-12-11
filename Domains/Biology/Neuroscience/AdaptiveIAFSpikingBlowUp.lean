@@ -366,6 +366,42 @@ theorem exists_finite_spike {F I : ℝ → ℝ} {a b I₀ s v₀ w₀ α p : ℝ
     ⟨hm.monotoneOn hl hr' ht.1.le, hM.le⟩, hwm hl hr' ht.1.le,
     (hz t hr').1.1.trans (mul_le_mul_of_nonneg_left hM.le hb)⟩
 
+/-- Let `s < B` and let `v,w` solve the model ODEs on `[s,B)`, with initial state in the strict
+spiking zone, `b ≥ 0`, and `I ≥ I₀` on that interval. If `v` tends to positive infinity at `B`
+from the left, all voltages from `v(s)` onwards are attained. The inverse `T` on `[s,B)` sends
+positive infinity exactly to the left-neighborhood filter at `B`. At every voltage `z > v(s)`,
+`T` and `W = w ∘ T` satisfy equation (6), with the current evaluated at `T(z)`.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, §3, equation (6), Theorem 2(ii). -/
+theorem coordinates_at_spike {v w F I : ℝ → ℝ} {a b I₀ s B : ℝ} (hs : s < B) (hb : 0 ≤ b)
+    (h0 : InSpikingZone F b I₀ (v s) (w s)) (hI : ∀ x ∈ Ico s B, I₀ ≤ I x)
+    (hv : ∀ x ∈ Ico s B, HasDerivAt v (F (v x) - w x + I x) x)
+    (hw : ∀ x ∈ Ico s B, HasDerivAt w (a * (b * v x - w x)) x) (hl : Tendsto v (𝓝[<] B) atTop) :
+    let T := Function.invFunOn v (Ico s B)
+    let W := w ∘ T
+    v '' Ico s B = Ici (v s) ∧ Filter.map T atTop = 𝓝[<] B ∧ ∀ z, v s < z →
+      HasDerivAt T (1 / (F z - W z + I (T z))) z ∧
+      HasDerivAt W (a * (b * z - W z) / (F z - W z + I (T z))) z := by
+  let S := Ico s B
+  have hc : ContinuousOn v S := fun x hx ↦ (hv x hx).continuousAt.continuousWithinAt
+  have hinterval (r : ℝ) (hr : r ∈ S) := spikingZone_invariant (s := s) (t := r) hb h0
+    (fun x hx ↦ hI x ⟨hx.1, hx.2.trans_lt hr.2⟩) (fun x hx ↦ hv x ⟨hx.1, hx.2.trans_lt hr.2⟩)
+    (fun x hx ↦ hw x ⟨hx.1, hx.2.trans_lt hr.2⟩)
+  have hm : StrictMonoOn v S := fun x hx y hy hxy ↦
+    (hinterval y hy).2 ⟨hx.1, hxy.le⟩ ⟨hy.1, le_rfl⟩ hxy
+  obtain ⟨himage, hmap⟩ := MathlibExt.Analysis.ODE.image_and_map_invFunOn_of_blowup hs hc hm hl
+  refine ⟨himage, hmap, fun z hz ↦ ?_⟩
+  have hz' : z ∈ v '' S := by rw [himage]; exact hz.le
+  obtain ⟨t, ht, rfl⟩ := hz'
+  have hpos := ((hinterval t ht).1 t (right_mem_Icc.mpr ht.1)).2
+  obtain ⟨hT, hW⟩ := MathlibExt.Analysis.ODE.hasDerivWithinAt_reparametrize ht hc hm
+    (hv t ht).hasDerivWithinAt (hw t ht).hasDerivWithinAt hpos.ne'
+  have hn : v '' S ∈ 𝓝 (v t) := by rw [himage]; exact Ici_mem_nhds hz
+  dsimp only
+  simpa only [Function.comp_apply, hm.injOn.leftInvOn_invFunOn ht] using
+    And.intro (hT.hasDerivAt hn) (hW.hasDerivAt hn)
+
 private theorem euler_step {F : ℝ → ℝ} {a b I₀ i h v w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hh : 0 < h) (hha : h * a ≤ 1) (hi : I₀ ≤ i) (hz : InSpikingZone F b I₀ v w) :
     let V := v + h * (F v - w + i)
