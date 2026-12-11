@@ -65,7 +65,8 @@ theorem IsFirstArc.secondDeriv {f q : ℝ → ℝ} {U x : ℝ}
     filter_upwards [Ioo_mem_nhds hx.1 hx.2] with z hz using (slope hz).deriv
   rw [(hd.congr_of_eventuallyEq he).deriv]
   simp only [Pi.neg_apply, Pi.add_apply, id_eq]
-  field_simp [hs] <;> ring
+  field_simp [hs]
+  ring
 
 /-- If `f` is differentiable, `f'` is continuous, with `f'(u) < 2` beyond some real `R`,
 there is a height above which **every** first rightward arc has strictly negative second

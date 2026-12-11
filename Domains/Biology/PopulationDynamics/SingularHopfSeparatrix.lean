@@ -54,10 +54,15 @@ theorem preyFold_iff {β₁ β₂ x y z : ℝ} (hx : x ≠ 0) (h₁ : β₁ + x 
   have hi := hasDerivAt_id x
   have hφ' := ((hi.const_sub 1).sub ((hasDerivAt_const x y).fun_div (hi.const_add β₁) h₁)).sub
     ((hasDerivAt_const x z).fun_div (hi.const_add β₂) h₂)
-  rw [(hi.mul hφ').deriv]
-  change 1 * preyGrowth β₁ β₂ x y z + x * _ = 0 ↔ _
-  simp only [hφ, mul_zero, zero_add, zero_mul, mul_one, zero_sub, sub_neg_eq_add,
-    neg_div, mul_eq_zero, hx, false_or]
+  have hg : HasDerivAt (fun a => preyGrowth β₁ β₂ a y z)
+      (-1 + y / (β₁ + x) ^ 2 + z / (β₂ + x) ^ 2) x := by
+    simpa only [preyGrowth, Pi.sub_apply, id_eq, zero_mul, mul_one, zero_sub,
+      neg_div, sub_neg_eq_add] using hφ'
+  have hd : HasDerivAt (fun a => a * preyGrowth β₁ β₂ a y z)
+      (1 * preyGrowth β₁ β₂ x y z + x * (-1 + y / (β₁ + x) ^ 2 + z / (β₂ + x) ^ 2)) x :=
+    hi.mul hg
+  rw [hd.deriv, hφ]
+  simp only [mul_zero, zero_add, mul_eq_zero, hx, false_or]
   constructor <;> intro h <;> linarith
 
 /-- The frozen cubic drift is `f(u) = δ(α+F₁₃λ)u + u²/2 + (δ F₁₁₁/6)u³`.
@@ -95,6 +100,7 @@ theorem layerFirstIntegral {u v : ℝ → ℝ} {t : ℝ}
     (hu : HasDerivAt u (v t + u t ^ 2 / 2) t) (hv : HasDerivAt v (-u t) t) :
     HasDerivAt (fun s => (u s ^ 2 + 2 * v s - 2) * Real.exp (v s)) 0 t := by
   apply ((((hu.pow 2).add (hv.const_mul 2)).sub_const 2).mul hv.exp).congr_deriv
+  simp only [Pi.add_apply, Pi.pow_apply]
   ring
 
 /-- For any real arguments the derivative of the frozen drift is
