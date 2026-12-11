@@ -47,7 +47,7 @@ divides the product of the minimal polynomial of the restriction to $U$ and that
 operator on $V/U$. Here an operator annihilated by no nonzero polynomial has minimal polynomial
 zero.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5B, Exercise 25(b), p. 153](https://linear.axler.net/LADR4e.pdf#page=167), for
 finite-dimensional real or complex vector spaces. The extension to arbitrary fields and to
 spaces of any dimension is derived here. -/
