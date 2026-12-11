@@ -314,13 +314,8 @@ private lemma relative_test (P : TopPair.{0}) (R : Ab₀) :
   let S := (singularPairShortComplexFunctor Ab₀ R).obj P
   have hs : S.ShortExact := singularPairShortComplex_shortExact Ab₀ R P
   change (∀ n, IsZero (S.X₃.homology n)) ↔ QuasiIso S.f
-  constructor
-  · intro h; rw [quasiIso_iff]; intro n; rw [quasiIsoAt_iff_isIso_homologyMap]
-    have : Mono (homologyMap S.f n) :=
-      (hs.homology_exact₁ (n + 1) n rfl).mono_g ((h (n + 1)).eq_of_src _ _)
-    have : Epi (homologyMap S.f n) := (hs.homology_exact₂ n).epi_f ((h n).eq_of_tgt _ _)
-    exact isIso_of_mono_of_epi _
-  · intro h n; exact (exactAt_iff_isZero_homology _ _).mp (hs.acyclic_X₃ h n)
+  rw [hs.quasiIso_f_iff]
+  exact forall_congr' fun n ↦ (exactAt_iff_isZero_homology S.X₃ n).symm
 
 /-- **Rational and prime-field coefficients detect relative acyclicity.**
 For a topological pair $(X,A)$, all relative integral singular homology groups vanish if and only
