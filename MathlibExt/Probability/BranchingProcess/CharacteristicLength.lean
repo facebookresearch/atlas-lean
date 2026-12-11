@@ -84,8 +84,10 @@ private lemma log_weight_nat {S : ℝ → ℝ} {α β : ℝ} (hS : HasShiftExpon
       simp only [w, Function.comp_apply, Nat.cast_add, Nat.cast_one, Real.log_div hn'.ne' hn.ne']
       ring
     · simp
-  have hc := hd.cesaro
-  simpa [Finset.sum_range_sub, w, hzero, div_eq_inv_mul] using hc
+  apply hd.cesaro.congr
+  intro n
+  rw [Finset.sum_range_sub w n]
+  simp [w, hzero, div_eq_inv_mul]
 
 /-- For a nonincreasing tail `S` with `S(0) = 1`, positive tail on `[0,∞)`, shift exponent
 `β ≥ 0` and growth rate `α > 0`, the characteristic length satisfies `ℓ(t)/t → α/(α+β)`.
@@ -123,7 +125,8 @@ theorem tendsto_characteristicLength_div {S : ℝ → ℝ} {α β : ℝ} (hα : 
       (tendsto_nat_floor_mul_div_atTop hr.le).eventually_const_lt
         (lt_of_le_of_lt (le_max_left a 0) hr₁), eventually_gt_atTop (0 : ℝ)] with t hwt hat ht
     apply lt_of_lt_of_le hat (div_le_div_of_nonneg_right _ ht.le)
-    apply le_csInf (show ∃ x, 0 < x ∧ _ from ⟨t, ht, hmem t ht⟩)
+    apply le_csInf (s := {x : ℝ | 0 < x ∧ Real.exp (-α * x) * S x ≤ Real.exp (-α * t)})
+      ⟨t, ht, hmem t ht⟩
     intro x hx
     by_contra! hltx
     have hw := hwm hx.1.le (Nat.cast_nonneg _) hltx.le
@@ -152,7 +155,7 @@ private lemma weighted_shift {S : ℝ → ℝ} {α β : ℝ} (hS : HasShiftExpon
   intro x
   dsimp
   rw [mul_add, Real.exp_add]
-  field_simp [Real.exp_ne_zero] <;> ring
+  field_simp [Real.exp_ne_zero]
 
 /-- For `α > 0` and a nonincreasing tail `S` equal to one at zero, positive at nonnegative
 arguments, with all shift ratios `S(t+a)/S(t) → exp(-βa)` for `a ≥ 0` and `β ≥ 0`, the
@@ -188,8 +191,8 @@ theorem tendsto_characteristicLength_balance {S : ℝ → ℝ} {α β : ℝ} (h�
           (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
     have hi := hn.inv₀ one_ne_zero
     rw [inv_one] at hi
-    exact ((self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0).and
-      ((hn.eventually_const_lt hb).and (hi.eventually_lt_const hc))).exists
+    have hp : ∀ᶠ a : ℝ in 𝓝[>] 0, 0 < a := self_mem_nhdsWithin
+    exact (hp.and ((hn.eventually_const_lt hb).and (hi.eventually_lt_const hc))).exists
   apply tendsto_order.mpr
   constructor
   · intro b hb
