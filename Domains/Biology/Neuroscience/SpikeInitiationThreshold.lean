@@ -119,11 +119,12 @@ private theorem sodiumCurrent_eq (p : Parameters ι) (V : ℝ) :
   have harg : (V - spikeThreshold p) / p.kA =
       (V - p.vA) / p.kA + Real.log a - Real.log b + Real.log p.h := by
     change (V - (p.vA - p.kA * Real.log a + p.kA * Real.log b - p.kA * Real.log p.h)) / p.kA = _
-    field_simp [p.kA_pos.ne'] <;> ring
+    field_simp [p.kA_pos.ne']
+    ring
   rw [harg, Real.exp_add, Real.exp_sub, Real.exp_add, Real.exp_log ha, Real.exp_log hb,
     Real.exp_log p.h_mem.1]
   dsimp [a, b]
-  field_simp [p.gL_pos.ne', p.kA_pos.ne', (gTot_pos p).ne'] <;> ring
+  field_simp [p.gL_pos.ne', p.kA_pos.ne', (gTot_pos p).ne']
 
 private theorem current_hasDerivAt (p : Parameters ι) (V : ℝ) :
     HasDerivAt (eifCurrentVoltage p)
@@ -132,7 +133,8 @@ private theorem current_hasDerivAt (p : Parameters ι) (V : ℝ) :
   have hpass := (hid.const_sub (effectiveReversal p)).const_mul (gTot p)
   have hexp := (((hid.sub_const (spikeThreshold p)).div_const p.kA).exp).const_mul (gTot p * p.kA)
   apply (hpass.add hexp).congr_deriv
-  field_simp [p.kA_pos.ne'] <;> ring
+  field_simp [p.kA_pos.ne']
+  ring
 
 /-- **Threshold equation for spike initiation** (Platkiewicz and Brette, 2010, “Exponential
 approximation”). Freeze `0 < h ≤ 1` and the finite family `gᵢ ≥ 0`, with `g_L, g_Na, k_a > 0`

@@ -40,7 +40,8 @@ example : gTot cell = 4 ∧ effectiveReversal cell = 2 := by
 
 -- Doubling the total conductance and halving availability each adds 2 log 2 to the baseline.
 example : spikeThreshold cell = -4 + 4 * Real.log 2 := by
-  norm_num [spikeThreshold, baselineThreshold, gTot, cell, Real.log_div] <;> ring
+  norm_num [spikeThreshold, baselineThreshold, gTot, cell, Real.log_div]
+  ring
 
 -- At the activation midpoint the passive currents, sodium term and applied current sum to 29.
 example : eifMembraneRHS cell (-4) 3 = 29 := by
