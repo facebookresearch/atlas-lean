@@ -517,6 +517,7 @@ private theorem inside_triplet {ρ a b c : Y} {T U : UnrootedBinaryTree Y} {A : 
   · exact (h₃ (h₄ hc)).elim
   · exact (Finset.disjoint_left.mp h₄ h₁ ha).elim
 
+omit [Fintype Y] [DecidableEq Y] in
 private theorem outside_triplet {a b c : Y} {H K : Set (Set Y)} {A : Set Y}
     (he : prunedClusters H A = prunedClusters K A) (ha : a ∉ A) (hb : b ∉ A) (hc : c ∉ A)
     (h : TripletIn H a b c) : TripletIn K a b c := by
@@ -566,7 +567,8 @@ theorem rsprDist_eq_one_of_clusterSPRGraph_adj {ρ : Y} {T U : UnrootedBinaryTre
       exact ⟨inside_triplet ⟨A', hA₀, rfl⟩ (fun D hD => (hsub D hD).mp) ha hc,
         inside_triplet ⟨A', hA₁, rfl⟩ (fun D hD => (hsub D hD).mpr) ha hc⟩
   have h1 : RSPRReachIn ρ 1 T U := by
-    refine ⟨![T, U], rfl, ⟨SimpleGraph.Iso.refl _, fun _ => rfl⟩, ?_⟩
+    refine ⟨fun i : Fin 2 => if i = 0 then T else U, rfl,
+      ⟨SimpleGraph.Iso.refl _, fun _ => rfl⟩, ?_⟩
     intro i
     have hi : i = 0 := Subsingleton.elim _ _
     subst i
