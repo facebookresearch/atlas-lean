@@ -17,9 +17,12 @@ import Mathlib.Tactic
 /-!
 # Hash agreement lists and bounded advice
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §20.4.1, Theorem 20.4.3 and Algorithm 20.4.4, pp. 401–403.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §20.4.1, proof of Theorem 20.4.3, (20.1), and Algorithm 20.4.4, pp.
+401–403. The storage theorem uses list enumeration and an advice index in its proof. Here only
+the finite list and recovery mechanism are formalized, with a strict agreement test and an
+alphabet-independent cap.
 -/
 
 @[expose] public section
@@ -37,9 +40,12 @@ matches with $A(s,\cdot)$ exceeds $\sqrt\varepsilon$ at state $s$. The intended 
 $m>0$ and $\varepsilon\ge0$; by convention the quotient at $m=0$ and the real square root of a
 negative number are both zero. The output alphabet and state space need not be finite.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §20.4, Theorem 20.4.3, pp. 401–403 (finite list mechanism). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §20.4.1, proof of Theorem 20.4.3, (20.1), and Algorithm 20.4.4, pp.
+401–403. The book enumerates hash words near a response vector in a closed ball. Here
+membership requires strictly more than a √ε fraction of matches; the zero-denominator and
+negative-square-root conventions belong to this definition. -/
 noncomputable def agreementList (H : K → X → Y) (A : S → K → Y) (ε : ℝ) (s : S) : Finset X := by
   classical
   exact univ.filter fun x ↦ √ε < ((univ.filter fun k ↦ A s k = H k x).card : ℝ) / Fintype.card K
@@ -51,10 +57,12 @@ with a finite ordinal. An index among $m^2$ possibilities selects the correspond
 returns `none` if out of range. The quotient for $m=0$ and square root for $\varepsilon<0$ are
 zero by convention. Neither the target input nor an efficiency assumption is used.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §20.4, Algorithm 20.4.4 and Theorem 20.4.3, pp. 401–403 (finite
-advice selection). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §20.4.1, proof of Theorem 20.4.3, (20.1), and Algorithm 20.4.4, pp.
+401–403. The book selects a list entry using advice in its decompression argument. Here a fixed
+finite enumeration, strict agreement and an index below m² define a partial decoder, returning
+none for an out-of-range entry. -/
 noncomputable def adviceDecode (H : K → X → Y) (A : S → K → Y) (ε : ℝ) (s : S)
     (a : Fin (Fintype.card K ^ 2)) : Option X :=
   let L := agreementList H A ε s
@@ -71,9 +79,11 @@ at most that fraction of the keys. At any state the number of inputs agreeing wi
 responses on strictly more than a $\sqrt\varepsilon$ fraction is at most $m^2$, where $m$ is
 the number of keys. There is no alphabet-size factor and no required margin above the cutoff.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §20.4, Theorem 20.4.3, pp. 401–403 (finite Johnson list bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §20.4.1, proof of Theorem 20.4.3, (20.1), and Algorithm 20.4.4, pp.
+401–403. The proof quotes a Johnson list bound of qm² for its q-ary code. Here strict agreement
+above √ε yields the sharper count m² without an alphabet factor; this bound is proved here. -/
 theorem card_agreementList_le {H : K → X → Y} {ε : ℝ} (hH : IsBoundedUniversal H ε)
     (A : S → K → Y) (s : S) : (agreementList H A ε s).card ≤ Fintype.card K ^ 2 := by
   classical
@@ -143,9 +153,12 @@ key. For a state $s$ and input $x$, suppose the fraction of responses matching i
 exceeds $\sqrt\varepsilon$. The same decoder, given $s$ and a suitable natural index below
 $m^2$, returns $x$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §20.4, Theorem 20.4.3, pp. 401–403 (finite advice conclusion). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §20.4.1, proof of Theorem 20.4.3, (20.1), and Algorithm 20.4.4, pp.
+401–403. The proof of the storage theorem selects the correct message by its list index. Here
+for a deterministic response state and strict agreement above √ε, some index below m² suffices;
+the conclusion is finite recovery, not a description-length lower bound. -/
 theorem exists_advice_of_agreement {H : K → X → Y} {ε : ℝ} (hH : IsBoundedUniversal H ε)
     (A : S → K → Y) (s : S) (x : X)
     (hx : √ε < ((univ.filter fun k ↦ A s k = H k x).card : ℝ) / Fintype.card K) :
