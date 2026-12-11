@@ -71,7 +71,7 @@ private noncomputable def stemStar (b : ℝ) (hb : 0 ≤ b) (hb₁ : b < 1) : Li
 
 example : (stemStar 0 le_rfl zero_lt_one).BigBang := by
   classical
-  apply LineageTree.bigBang_iff_infinite_cut.mpr
+  apply (LineageTree.bigBang_iff_infinite_cut _).mpr
   intro s hs
   have hi : Function.Injective (fun i ↦ (stemStar 0 le_rfl zero_lt_one).path i s) := by
     intro i j h
@@ -83,7 +83,7 @@ example : (stemStar 0 le_rfl zero_lt_one).BigBang := by
 
 example : ¬(stemStar (1 / 2) (by norm_num) (by norm_num)).BigBang := by
   intro h
-  have hi := (LineageTree.bigBang_iff_infinite_cut.mp h) (1 / 2) (by norm_num)
+  have hi := (LineageTree.bigBang_iff_infinite_cut _).mp h (1 / 2) (by norm_num)
   apply hi
   apply (Set.finite_singleton ((1 / 2 : ℝ), (0 : ℕ))).subset
   rintro _ ⟨i, rfl⟩
