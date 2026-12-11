@@ -1,0 +1,27 @@
+# Interior heat forcing with a homogeneous half-line wall
+
+Let $u$ be a classical solution of $u_t-ku_{xx}=f$ on $x>0$ with initial temperature $g$ and homogeneous Dirichlet or Neumann data at zero. Take $u$ and $g$ in the sub-Gaussian growth class and $f$ continuous with the same spatial growth bound uniformly on each finite time interval. With $G=G_D$ for the Dirichlet wall and $G=G_N$ for the Neumann wall, for $x,t>0$ one has
+
+$$u(x,t)=\int_0^\infty G(x,y,t)g(y)\,dy+\int_0^t\!\int_0^\infty G(x,y,t-\tau)f(y,\tau)\,dy\,d\tau.$$
+
+The elapsed time in the source kernel is $t-\tau$, and both spatial integrals use only the positive half-line.
+
+## Depends on
+
+- [Heat data at the left end of a half-line](heat-data-at-the-left-end-of-a-half-line.md)
+- [Reflected heat kernels on the positive half-line](reflected-heat-kernels-on-the-positive-half-line.md)
+- [Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+
+## Proof depends on
+
+- [Heat Duhamel](../../../heat-kernel-duhamel-integral/heat-duhamel.md): evolve each time slice of the forcing for its remaining time.
+- [Boundary values and masses of the reflected kernels](boundary-values-and-masses-of-the-reflected-kernels.md)
+
+## Expansion
+
+Attach the odd or even continuation of the source in the whole-line Duhamel representation (3.1.20) to obtain Theorem 3.2.1 on the half-line, pp. 105, 107, 110.
+
+## Sources
+
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=120), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.3, Theorem 3.2.1, (3.2.16)–(3.2.17), p. 110; §3.2.1, (3.2.4)–(3.2.5), p. 107; whole-line Duhamel formula (3.1.20), p. 105.
