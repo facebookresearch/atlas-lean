@@ -13,9 +13,9 @@ Fix $b\in\mathbb C\setminus\mathbb Z$ and $z\ne0$. The values of $z^b$ are $\exp
 
 ## Expansion
 
-Attach the exponential period test, $\exp w=1$ exactly when $w\in2\pi i\mathbb Z$, used for the factor $\exp(2\pi i b)$ in chapter 3, "The Complex Power Function".
+Attach the period test for the exponential in chapter 2, “The Logarithmic Function,” Example 2; applied to $2\pi i b$, it rules out multiplier $1$ when $b\notin\mathbb Z$.
 
 ## Sources
 
-- Juan Carlos Ponce Campuzano, [*Complex Analysis: A Visual and Interactive Introduction*](https://complex-analysis.com/), English web edition, site version released in 2024, read 11 December 2026 (ISBN 978-0-6485736-0-9), chapter 3, [“The Complex Power Function”](https://complex-analysis.com/content/power_function.html), the branch-point assertion immediately after the opening generalized-power definition and its following integer-indexed display.
-- The same text and version, chapter 2, [“The Logarithmic Function,” subsection “Branches of logarithms”](https://complex-analysis.com/content/logarithmic_function.html#section2), the definitions of an analytic branch and a branch point.
+- Juan Carlos Ponce Campuzano, [*Complex Analysis: A Visual and Interactive Introduction*](https://complex-analysis.com/), English web edition, site version released in 2024, read 11 December 2026 (ISBN 978-0-6485736-0-9), chapter 3, [“The Complex Power Function”](https://complex-analysis.com/content/power_function.html), for the integer-indexed power values and multivaluedness when the exponent is not an integer; chapter 2, [“The Logarithmic Function,” Example 2](https://complex-analysis.com/content/logarithmic_function.html#section1), for all logarithms of $1$.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*, ed. 1.6, §3.4, Proposition 3.4.2(a), p. 48](https://matthbeck.github.io/papers/complex.pdf#page=58), for the exponential addition law. Its specialization to consecutive exponents in Ponce Campuzano’s display gives the factor $\exp(2\pi i b)$; the display does not separately state that comparison.
