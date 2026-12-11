@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/DescendingWaveColoringErdosProblem781.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7c706e4df4c8d53664c64b3b84016978e6739632e59944efd8be53b3889462c1", "rationale": "Moved the wave definitions and quadratic refutation from WantedExt/Combinatorics/DescendingWaveColoringErdosProblem781Wanted.lean when the quadratic statement was proved, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/DescendingWaveColoringErdosProblem781Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the theorem's docstring adds a dated status line. Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}

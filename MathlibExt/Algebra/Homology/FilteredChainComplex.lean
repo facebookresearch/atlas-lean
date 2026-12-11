@@ -78,16 +78,20 @@ theorem gradedD_mk (p i j : ℤ) (x : F.level p i) :
       (F.previous p j).mkQ (F.levelD p i j x) :=
   Submodule.mapQ_apply _ _ _ _
 
+private theorem ambient_d_d (i j k : ℤ) (x : C.X i) :
+    (C.d j k).hom ((C.d i j).hom x) = 0 :=
+  congrArg (fun f : C.X i ⟶ C.X k => f.hom x) (C.d_comp_d i j k)
+
 /-- Two successive differentials on the associated graded vanish. -/
 theorem gradedD_comp_apply (p i j k : ℤ) (x : F.GradedPiece p i) :
     F.gradedD p j k (F.gradedD p i j x) = 0 := by
-  refine Submodule.Quotient.induction_on (F.previous p i) x ?_
-  intro y
-  have hy : F.levelD p j k (F.levelD p i j y) = 0 := by
-    apply Subtype.ext
-    exact congrArg (fun f : C.X i ⟶ C.X k => f.hom (y : C.X i)) (C.d_comp_d i j k)
-  change F.gradedD p j k (F.gradedD p i j ((F.previous p i).mkQ y)) = 0
-  rw [F.gradedD_mk, F.gradedD_mk, hy, map_zero]
+  have hd : (F.levelD p j k).comp (F.levelD p i j) = 0 :=
+    LinearMap.ext fun y => Subtype.ext (ambient_d_d i j k y.val)
+  have hcomp := Submodule.mapQ_comp (F.previous p i) (F.previous p j) (F.previous p k)
+    (F.levelD p i j) (F.levelD p j k) (fun _ hx => F.d_mem (p - 1) i j hx)
+    (fun _ hx => F.d_mem (p - 1) j k hx)
+  rw [gradedD, gradedD, ← LinearMap.comp_apply, ← hcomp]
+  simp [hd]
 
 /-- The complex at a single filtration quotient `F_p C / F_{p-1} C`, with the
 homological grading of the original complex. -/
@@ -95,17 +99,9 @@ homological grading of the original complex. -/
   X n := ModuleCat.of R (F.GradedPiece p n)
   d i j := ModuleCat.ofHom (F.gradedD p i j)
   shape i j hij := by
-    have hd : F.gradedD p i j = 0 := by
-      apply LinearMap.ext
-      intro z
-      refine Submodule.Quotient.induction_on (F.previous p i) z ?_
-      intro y
-      have hy : F.levelD p i j y = 0 := by
-        apply Subtype.ext
-        exact congrArg (fun f : C.X i ⟶ C.X j => f.hom (y : C.X i)) (C.shape i j hij)
-      change F.gradedD p i j ((F.previous p i).mkQ y) = 0
-      rw [F.gradedD_mk, hy, map_zero]
-    exact congrArg ModuleCat.ofHom hd
+    have hd : F.levelD p i j = 0 := LinearMap.ext fun y =>
+      Subtype.ext (congrArg (fun f : C.X i ⟶ C.X j => f.hom y.val) (C.shape i j hij))
+    simp [gradedD, hd]
   d_comp_d' i j k _ _ := by
     have hd : (F.gradedD p j k).comp (F.gradedD p i j) = 0 :=
       LinearMap.ext (F.gradedD_comp_apply p i j k)
@@ -202,10 +198,6 @@ theorem exists_classOf (p n : ℤ) (a : F.GradedHomology p n) :
     exact z.property
   have hcy : F.gradedCycle p n x hx = z := Subtype.ext hrep
   exact ⟨x, hx, (congrArg (F.toCycles p n).range.mkQ hcy).trans hz⟩
-
-private theorem ambient_d_d (i j k : ℤ) (x : C.X i) :
-    (C.d j k).hom ((C.d i j).hom x) = 0 :=
-  congrArg (fun f : C.X i ⟶ C.X k => f.hom x) (C.d_comp_d i j k)
 
 private def representatives (p n : ℤ) : Submodule R (F.level p n) :=
   (F.previous p (n - 1)).comap (F.levelD p n (n - 1))
