@@ -179,7 +179,8 @@ theorem dominance_regimes {a b u : ℝ} (hu : u ∈ Ioo 0 1) :
 private noncomputable def potential (a b x : ℝ) : ℝ :=
   a / 2 * x ^ 2 + (b - 2 * a) / 3 * x ^ 3 - (b - a) / 4 * x ^ 4
 
-private theorem potential_hasDerivAt (a b x : ℝ) : HasDerivAt (potential a b) (reaction a b x) x := by
+private theorem potential_hasDerivAt (a b x : ℝ) :
+    HasDerivAt (potential a b) (reaction a b x) x := by
   convert! ((((hasDerivAt_id' x).pow 2).const_mul (a / 2)).add
     (((hasDerivAt_id' x).pow 3).const_mul ((b - 2 * a) / 3))).sub
     (((hasDerivAt_id' x).pow 4).const_mul ((b - a) / 4)) using 1
@@ -256,7 +257,8 @@ private theorem sampled_slopes {U : ℝ → ℝ} (hU : Differentiable ℝ U) :
   have hm (x : ℝ) := exists_deriv_eq_slope U (show x < x + 1 by linarith)
     hU.continuous.continuousOn hU.differentiableOn
   choose z hz he using hm
-  refine ⟨z, tendsto_atBot_mono (fun x => (hz x).2.le) (tendsto_atBot_add_const_right atBot 1 tendsto_id),
+  refine ⟨z, tendsto_atBot_mono (fun x => (hz x).2.le)
+    (tendsto_atBot_add_const_right atBot 1 tendsto_id),
     tendsto_atTop_mono (fun x => (hz x).1.le) tendsto_id, ?_⟩
   simpa using he
 
@@ -286,7 +288,7 @@ theorem front_speed_sign {a b D c : ℝ} {U : ℝ → ℝ} (hU : Differentiable 
     have hzero : Tendsto (fun x => deriv U (z x)) l (𝓝 0) := by
       simp_rw [hz]
       simpa only [Function.comp_def, sub_self] using (hw.comp hshift).sub hw
-    simpa only [zero_pow (by decide : 2 ≠ 0), mul_zero, zero_add] using
+    simpa only [E, Function.comp_apply, zero_pow (by decide : 2 ≠ 0), mul_zero, zero_add] using
       ((hzero.pow 2).const_mul (D / 2)).add
         ((potential_hasDerivAt a b w).continuousAt.tendsto.comp (hw.comp hs))
   have hL := hend hleft hzL (tendsto_atBot_add_const_right atBot 1 tendsto_id)
@@ -322,7 +324,9 @@ theorem front_speed_sign {a b D c : ℝ} {U : ℝ → ℝ} (hU : Differentiable 
       have hs : deriv U (z 0) < 0 := by simpa [hz] using sub_neg.mpr (hdec (zero_lt_one' ℝ))
       exact (sq_pos_of_ne_zero (mul_ne_zero hc hs.ne)).ne' (by linarith only [hd])
     rcases lt_or_gt_of_ne hc with hn | hp
-    · rw [Real.sign_of_neg hn, Real.sign_of_neg (sub_neg.mpr ((mul_lt_mul_left_of_neg hn).mp hstrict))]
-    · rw [Real.sign_of_pos hp, Real.sign_of_pos (sub_pos.mpr ((mul_lt_mul_left₀ hp).mp hstrict))]
+    · have h := (mul_lt_mul_left_of_neg hn).mp hstrict
+      rw [Real.sign_of_neg hn, Real.sign_of_neg (sub_neg.mpr h)]
+    · have h := lt_of_mul_lt_mul_left hstrict hp.le
+      rw [Real.sign_of_pos hp, Real.sign_of_pos (sub_pos.mpr h)]
 
 end SpatialEvolutionaryGame
