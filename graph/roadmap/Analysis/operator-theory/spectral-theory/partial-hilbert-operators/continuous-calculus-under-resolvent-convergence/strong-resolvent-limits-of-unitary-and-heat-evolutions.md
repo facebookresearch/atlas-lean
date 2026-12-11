@@ -12,9 +12,9 @@ If $A$ and all the $A_n$ are bounded below by a single real number $c$, then for
 - [Lower bound for a symmetric Hilbert-space operator](../unitary-evolution-and-product-formulas/lower-bound-of-a-symmetric-operator.md)
 - [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md)
 
-## Proof depends on
+## Expansion
 
-- [Strong calculus for all bounded continuous functions](strong-calculus-for-all-bounded-continuous-functions.md): for the unitary evolution use $f(\lambda)=e^{it\lambda}$, which is bounded without a limit at infinity. For heat evolution use $e^{-t\lambda}$ on the common spectral half-line $[c,\infty)$, where it is bounded by $e^{-tc}$. At time zero the embedded identity is $P_n$.
+Attach the strong-resolvent clause of Theorem 6.31 (pp. 179–180): under strong resolvent convergence, with the subspace convention of (6.49), $f(A_n)P_n\to f(A)$ strongly for every bounded continuous $f$ on the spectral set. For the unitary evolution use $f(\lambda)=e^{it\lambda}$; for heat evolution use $e^{-t\lambda}$ on the common spectral half-line $[c,\infty)$, bounded by $e^{-tc}$. At time zero the embedded identity is $P_n$.
 
 ## Sources
 
