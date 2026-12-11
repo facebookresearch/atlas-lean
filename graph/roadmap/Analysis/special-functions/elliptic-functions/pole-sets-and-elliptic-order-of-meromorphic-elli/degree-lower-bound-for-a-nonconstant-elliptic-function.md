@@ -20,7 +20,7 @@ The bound counts multiplicities, not distinct pole locations.
 
 - [Sum of residues in an elliptic fundamental region](sum-of-residues-in-an-elliptic-fundamental-region.md): a single pole representative cannot have a nonzero total residue.
 - [The normal form of a pole-free elliptic function is constant](../elliptic-functions-without-poles-are-constant.md): a pole-free elliptic function would be constant, excluding degree zero.
-- [Laurent coefficients from a log-modulus fibre](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md): the one-variable coefficient formula extracts the coefficient of exponent $-1$ on a small circle; this coefficient is nonzero at a simple pole.
+- [Circle integrals of functions with simple poles](../../../complex-analysis/cauchy-theory/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): at a simple pole $a$, write $f(z)=u(z)/(z-a)$ with $u$ holomorphic and $u(a)\ne0$. Subtracting $u(a)/(z-a)$ leaves a holomorphic remainder, so on a small circle the normalized integral is $u(a)\ne0$.
 - [The residue as a circle integral](../../../complex-analysis/cauchy-theory/residue-theorem/residue-eq-circle-integral.md): the normalized circle integral computing that coefficient is the residue.
 
 ## Sources
