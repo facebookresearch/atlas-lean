@@ -83,13 +83,15 @@ Hypotheses: for every strictly positive vector `x` and coordinate `i`, `F(tx)ᵢ
  decreasing for `t > 0`.
 Hypotheses: `w` is strictly positive; for each `i`, `F(tw)ᵢ/t → r wᵢ` as `t ↓ 0`.
 Sources: doi:10.1007/s00285-021-01701-3, §§5.2–5.3; abstract fixed-point argument derived here. -/
-theorem exists_pos_fixed_iff {ι : Type*} [Fintype ι] [Nonempty ι] (F : (ι → ℝ) → ι → ℝ)
+theorem exists_pos_fixed_iff {ι : Type*} [Finite ι] [Nonempty ι] (F : (ι → ℝ) → ι → ℝ)
     (hm : MonotoneOn F (Ici 0)) (hU : ∃ U, ∀ x, 0 ≤ x → F x ≤ U)
     (hs : ∀ x, (∀ i, 0 < x i) → ∀ i, StrictAntiOn (fun t : ℝ => F (t • x) i / t) (Ioi 0))
     (w : ι → ℝ) (hw : ∀ i, 0 < w i) (r : ℝ)
     (hr : ∀ i, Tendsto (fun t : ℝ => F (t • w) i / t) (𝓝[>] 0) (𝓝 (r * w i))) :
     ((∃ x, (∀ i, 0 < x i) ∧ F x = x) ↔ 1 < r) ∧
       ((∃! x, (∀ i, 0 < x i) ∧ F x = x) ↔ 1 < r) := by
+  classical
+  letI := Fintype.ofFinite ι
   have he : (∃ x, (∀ i, 0 < x i) ∧ F x = x) ↔ 1 < r := by
     constructor
     · rintro ⟨x, hx, hFx⟩
@@ -97,7 +99,7 @@ theorem exists_pos_fixed_iff {ι : Type*} [Fintype ι] [Nonempty ι] (F : (ι �
       have hc2 : 0 < c / 2 := half_pos hc
       have ha := hs w hw j hc2 hc (half_lt_self hc)
       have hb : F ((c/2) • w) j / (c/2) ≤ r * w j := by
-        apply le_of_tendsto (hr j)
+        apply ge_of_tendsto (hr j)
         filter_upwards [self_mem_nhdsWithin,
           mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hc2)] with t ht htc
         exact (hs w hw j ht hc2 htc).le
@@ -105,13 +107,14 @@ theorem exists_pos_fixed_iff {ι : Type*} [Fintype ι] [Nonempty ι] (F : (ι �
       rw [hFx, hj] at hmj
       have hl := (div_lt_iff₀ hc).mp (ha.trans_le hb)
       by_contra! hn
-      have := mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (hw j).le hn) hc.le
-      nlinarith
+      have hend := mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (hw j).le hn) hc.le
+      exact (not_lt_of_ge (hend.trans_eq (mul_comm _ _))) (lt_of_le_of_lt hmj hl)
     · intro h
       have H : ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ i, w i < F (t • w) i / t := by
         apply Filter.eventually_all.mpr
         exact fun i => (hr i).eventually (Ioi_mem_nhds (lt_mul_of_one_lt_left (hw i) h))
-      obtain ⟨t, ht, htF⟩ := ((self_mem_nhdsWithin : ∀ᶠ t in 𝓝[>] (0 : ℝ), t ∈ Ioi 0).and H).exists
+      have hpast : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
+      obtain ⟨t, ht, htF⟩ := (Filter.Eventually.and hpast H).exists
       have hp (i : ι) : 0 < (t • w) i := mul_pos ht (hw i)
       have hl : t • w ≤ F (t • w) := fun i => by
         simpa [mul_comm] using ((lt_div_iff₀ (show 0 < t from ht)).mp (htF i)).le
