@@ -42,3 +42,23 @@ example : gaussianKernel 1 1 ((0 : ℝ), unitT) (0, -unitT) = Real.exp (-4) := b
 -- Zero speed has zero mass, even at different positions.
 example : gaussianDistance 1 1 0 1 (fun _ : ℝ => (3 : ℝ)) (fun _ => 8) = 0 := by
   simp [gaussianDistance, arcIntegral, density]
+
+-- A zero spatial bandwidth loses all spatial separation under real division by zero.
+example : gaussianKernel 0 1 ((0 : ℝ), unitT) (3, unitT) = 1 := by simp [gaussianKernel]
+
+-- One directed segment from 0 to 2 puts mass 2 at midpoint 1 with positive tangent.
+example : polygonalAtoms (fun _ : Unit => (0 : ℝ)) (fun _ => 2) =
+    Finsupp.single (1, unitT) 2 := by
+  norm_num [polygonalAtoms, direction, unitT, NormedSpace.normalize, Real.norm_eq_abs]
+
+-- Additivity applies to disconnected images carrying opposite orientations.
+open MeasureTheory Set in
+example : liftedLength (Icc (0 : ℝ) 1 ∪ Icc 2 3)
+      ((Icc (0 : ℝ) 1).piecewise (fun _ => unitT) (fun _ => -unitT)) =
+    liftedLength (Icc 0 1) (fun _ => unitT) + liftedLength (Icc 2 3) (fun _ => -unitT) := by
+  apply liftedLength_union measurableSet_Icc measurableSet_Icc _ measurable_const measurable_const
+  have h : Icc (0 : ℝ) 1 ∩ Icc 2 3 = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    intro x hx
+    exact (by norm_num : ¬ (2 : ℝ) ≤ 1) (hx.2.1.trans hx.1.2)
+  simp [h]

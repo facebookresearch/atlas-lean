@@ -199,6 +199,8 @@ private theorem map_arcIntegral [CompleteSpace F] [CompleteSpace G]
 
 section GeometricUnion
 
+omit [NormedSpace ℝ E]
+
 open scoped MeasureTheory
 
 variable [MeasurableSpace E] [BorelSpace E]
@@ -221,7 +223,8 @@ theorem liftedLength_union {S U : Set E} (hS : MeasurableSet S) (hU : Measurable
     (hnull : μH[1] (S ∩ U) = 0) {T R : E → sphere (0 : E) 1} (hT : Measurable T)
     (hR : Measurable R) [DecidablePred (· ∈ S)] :
     liftedLength (S ∪ U) (S.piecewise T R) = liftedLength S T + liftedLength U R := by
-  have hm := measurable_id.prodMk (hT.piecewise hS hR)
+  have hm : Measurable (fun x : E => (x, S.piecewise T R x)) :=
+    measurable_id.prodMk (hT.piecewise hS hR)
   simp only [liftedLength, Measure.restrict_union₀ hnull hU.nullMeasurableSet,
     Measure.map_add _ _ hm]
   congr 1
@@ -353,7 +356,7 @@ private theorem fullGaussian_factor (σx σt : ℝ) (p q : V × V) :
     fullGaussian σx σt p q = radialWeight σx σt p *
       character σx σt p (Multiplicative.ofAdd q) * radialWeight σx σt q := by
   simp only [fullGaussian, radialWeight, character, MonoidHom.coe_mk, OneHom.coe_mk,
-    Multiplicative.toAdd_ofAdd, ← Real.exp_add, norm_sub_sq_real]
+    toAdd_ofAdd, ← Real.exp_add, norm_sub_sq_real]
   congr 1
   ring
 
@@ -377,8 +380,9 @@ theorem gaussianKernel_strictPosDef {σx σt : ℝ} (hx : 0 < σx) (ht : 0 < σt
         (character σx σt j : Multiplicative (V × V) → ℝ) = 0 := by
       funext z
       have h0 := congrArg (fun v : H => ⟪v, φ z.toAdd⟫) hw
-      simp only [sum_inner, real_inner_smul_left, zero_inner, ← hφ, fullGaussian_factor] at h0
-      change ∑ j ∈ s, (w j * radialWeight σx σt j) * character σx σt j z = 0
+      simp only [sum_inner, real_inner_smul_left, inner_zero_left, ← hφ, fullGaussian_factor,
+        ofAdd_toAdd] at h0
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
       apply (mul_eq_zero.mp ?_).resolve_right (Real.exp_ne_zero _ : radialWeight σx σt z.toAdd ≠ 0)
       rw [Finset.sum_mul]
       simpa only [mul_assoc] using h0
@@ -388,7 +392,8 @@ theorem gaussianKernel_strictPosDef {σx σt : ℝ} (hx : 0 < σx) (ht : 0 < σt
     simpa only [Matrix.gram, ← hφ] using Matrix.posDef_gram_of_linearIndependent hlin
   let lift (p : V × sphere (0 : V) 1) : V × V := (p.1, p.2.val)
   exact hp.submatrix (e := lift) (fun p q e =>
-    Prod.ext (congrArg Prod.fst e) (Subtype.ext (congrArg Prod.snd e)))
+    Prod.ext (congrArg (fun t : V × V => t.1) e)
+      (Subtype.ext (congrArg (fun t : V × V => t.2) e)))
 
 /-- The length-weighted midpoint quadrature for a finite family of directed segments `xᵢ → yᵢ`
 assigns mass `‖yᵢ-xᵢ‖` to the midpoint with tangent `(yᵢ-xᵢ)/‖yᵢ-xᵢ‖`. A zero-length segment
@@ -440,6 +445,16 @@ theorem varifold_apply (c : ℝ → E) (a b : ℝ) (w : H)
   rw [varifold, InnerProductSpace.toDual_apply_apply, real_inner_comm]
   simpa [Function.comp_def, inner_featureMap] using
     map_arcIntegral (innerSL ℝ w) c a b (featureMap H) hc
+
+/-- On ordered endpoints `a ≤ b`, if the kernel-section density is integrable on `(a,b]`,
+the continuous linear functional on a real RKHS is integration of the speed-weighted test
+against positive Lebesgue measure on `(a,b]`.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (3). -/
+theorem varifold_apply_of_le (c : ℝ → E) {a b : ℝ} (hab : a ≤ b) (w : H)
+    (hc : IntegrableOn (fun s => density (featureMap H) (c s) (deriv c s)) (Ioc a b)) :
+    varifold H c a b w = ∫ s in Ioc a b, density (fun p => w p) (c s) (deriv c s) := by
+  rw [varifold_apply H c a b w ((intervalIntegrable_iff_integrableOn_Ioc_of_le hab).2 hc)]
+  exact intervalIntegral.integral_of_le hab
 
 /-- For arcs `c,d` with interval-integrable kernel-section densities on `[a,b]` and `[u,v]`,
 the inner product of their Riesz representatives equals the double arc-length integral of the
@@ -646,6 +661,58 @@ theorem tendsto_dist_sq_gaussian (σx σt : ℝ)
     (InnerProductSpace.toDual ℝ H).continuous.continuousAt.tendsto.comp hI
   simpa only [dist_eq_norm] using
     ((tendsto_const_nhds (x := varifold H x a b)).sub hμ).norm.pow 2
+
+/-- On an ordered compact interval, deform a regular `C¹` arc `d` by ambient `C¹` maps `Φ n`.
+Assume their derivatives are injective on the arc, their values converge to the identity there,
+and their derivatives converge uniformly to the identity operator there. For each fixed arc `x`
+and each real Gaussian RKHS of the specified widths, the squared distance from `x` to `Φ n ∘ d`
+converges to that from `x` to `d`. In particular no bound away from zero on the deformed speeds
+is required in addition to regularity. Distances here use the RKHS dual norm.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, equation (7); the chain rule gives the criterion on the image of the arc. -/
+theorem tendsto_dist_sq_deformation {σx σt : ℝ}
+    (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
+    (Φ : ℕ → V → V) (d x : ℝ → V) {a b : ℝ} (hab : a ≤ b)
+    (hd : ∀ s ∈ Icc a b, DifferentiableAt ℝ d s) (hv : ContinuousOn (deriv d) (Icc a b))
+    (hr : ∀ s ∈ Icc a b, deriv d s ≠ 0) (hΦ : ∀ n, ContDiff ℝ 1 (Φ n))
+    (hinj : ∀ n z, z ∈ d '' Icc a b → Function.Injective (fderiv ℝ (Φ n) z))
+    (hp : ∀ z ∈ d '' Icc a b, Tendsto (fun n => Φ n z) atTop (𝓝 z))
+    (hD : TendstoUniformlyOn (fun n => fderiv ℝ (Φ n)) (fun _ => ContinuousLinearMap.id ℝ V)
+      atTop (d '' Icc a b)) :
+    Tendsto (fun n => ((pseudoMetric H a b).dist x (Φ n ∘ d)) ^ 2) atTop
+      (𝓝 (((pseudoMetric H a b).dist x d) ^ 2)) := by
+  have hdc : ContinuousOn d (Icc a b) := fun s hs => (hd s hs).continuousAt.continuousWithinAt
+  have chain n s (hs : s ∈ Icc a b) : deriv (Φ n ∘ d) s = fderiv ℝ (Φ n) (d s) (deriv d s) :=
+    (((hΦ n).differentiable (by decide) (d s)).hasFDerivAt.comp_hasDerivAt s
+      (hd s hs).hasDerivAt).deriv
+  apply tendsto_dist_sq_gaussian σx σt hk (fun n => Φ n ∘ d) d x a b hab
+  · exact fun n => (hΦ n).continuous.comp_continuousOn hdc
+  · intro n
+    apply (((hΦ n).continuous_fderiv_apply (by decide)).comp_continuousOn (hdc.prodMk hv)).congr
+    exact fun s hs => chain n s hs
+  · intro n s hs h0
+    apply hr s hs
+    apply hinj n (d s) (mem_image_of_mem d hs)
+    simpa only [map_zero, ← chain n s hs] using h0
+  · exact hv
+  · exact hr
+  · exact fun s hs => hp (d s) (mem_image_of_mem d hs)
+  · obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hv
+    let B := max C 1
+    have hB : 0 < B := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+    rw [Metric.tendstoUniformlyOn_iff] at hD ⊢
+    intro ε hε
+    filter_upwards [hD (ε / B) (div_pos hε hB)] with n hn
+    intro s hs
+    rw [chain n s hs]
+    let A := fderiv ℝ (Φ n) (d s)
+    let I := ContinuousLinearMap.id ℝ V
+    have he : dist I A < ε / B := hn (d s) (mem_image_of_mem d hs)
+    calc
+      dist (deriv d s) (A (deriv d s)) ≤ dist I A * ‖deriv d s‖ :=
+        (I - A).le_opNorm _
+      _ ≤ dist I A * B := mul_le_mul_of_nonneg_left ((hC s hs).trans (le_max_left _ _)) dist_nonneg
+      _ < ε := (lt_div_iff₀ hB).mp he
 
 end GaussianPairing
 
