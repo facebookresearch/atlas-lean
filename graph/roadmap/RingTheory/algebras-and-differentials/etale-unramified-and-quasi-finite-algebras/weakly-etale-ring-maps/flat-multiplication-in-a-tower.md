@@ -19,7 +19,7 @@ Let $A\to B\to C$ be unital maps of commutative rings. Assume the multiplication
 
 ## Expansion
 
-The missing comparison identifies $C\otimes_B C$ with the base change of $B$ along $B\otimes_A B\to C\otimes_A C$. The proof needs flatness of this first step and of its composite with multiplication over $B$. Relevant formal inputs are [RingHom.Flat.mapOfCompatibleSMul](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RingHom/Flat.lean#L249 "RingHom.Flat.mapOfCompatibleSMul") and [RingHom.Flat.comp](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RingHom/Flat.lean#L45 "RingHom.Flat.comp").
+Identify $C\otimes_B C$ with $(C\otimes_A C)\otimes_{B\otimes_A B}B$. Then $C\otimes_A C\to C\otimes_B C$ is flat by base change of the assumed-flat multiplication map for $B/A$, and $C\otimes_B C\to C$ is flat by the hypothesis for $C/B$. Their composite is multiplication over $A$, hence is flat. Relevant formal inputs are [RingHom.Flat.mapOfCompatibleSMul](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RingHom/Flat.lean#L249 "RingHom.Flat.mapOfCompatibleSMul") and [RingHom.Flat.comp](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RingHom/Flat.lean#L45 "RingHom.Flat.comp").
 
 ## Related results
 
