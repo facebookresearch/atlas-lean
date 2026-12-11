@@ -46,9 +46,9 @@ namespace Phylogenetics.ConvexCharacter
 
 open Finset Polynomial
 
-/-- A nonempty set of leaf positions in a planar binary tree. `tip` selects the sole taxon
-at a leaf; `left` and `right` select a nonempty set within just one child; `both` selects
-nonempty sets on both sides. Thus a block records its taxa, not paths chosen to connect them.
+/-- A nonempty set of leaf addresses: `tip` is the singleton empty address, `left` and `right`
+prefix every address by one child direction, and `both` takes the union of two such prefixed
+sets. The type is independent of a tree; only blocks on the given leaves occur in a character.
 Sources: Kelk and Stamoulis (2017), §2 (states as blocks of a taxon partition). -/
 inductive Block where
   /-- The unique leaf at this position.
@@ -145,7 +145,10 @@ equal partitions only once. If `singletons` is false, retain only partitions who
 contains at least two taxa. The one-leaf drawing is allowed as a boundary case.
 Sources: Kelk and Stamoulis (2017), §2, definitions of convexity and of `g₁` and `g₂`. -/
 def characters (t : BinaryTree Unit) (singletons : Bool) : Finset (Multiset Block) :=
-  ((edgeCutDrawings t).image cutPartition).filter (fun p => singletons = true ∨ ∀ b ∈ p, 2 ≤ b.numTaxa)
+  ((edgeCutDrawings t).image cutPartition).filter
+    (fun p => singletons = true ∨ ∀ b ∈ p, 2 ≤ b.numTaxa)
+
+/-! ### The partition tables enumerate exactly the images of edge cuts -/
 
 private abbrev Packet := Parts × Option Block
 
@@ -277,6 +280,8 @@ private lemma raw_eq_tables (t : BinaryTree Unit) :
     exact (cuts_represented t d hd).1
   · exact fun h => mem_image.mpr ((realize_tables t).1 p h)
 
+/-! ### Restricting completed states to at least two taxa -/
+
 private def Good (p : Parts) : Prop := ∀ b ∈ p, 2 ≤ b.numTaxa
 private instance (p : Parts) : Decidable (Good p) := inferInstanceAs (Decidable (∀ b ∈ p, _))
 
@@ -339,6 +344,8 @@ private lemma characters_eq (t : BinaryTree Unit) (s : Bool) :
     rw [characters, raw_eq_tables, ← tables_false]
     ext p
     simp [restrict, Good]
+
+/-! ### Unique recovery of child partitions from each entry at a branch -/
 
 private def projL : Block → Option Block
   | .left a => some a
@@ -420,6 +427,8 @@ private lemma disjoint_pairs {α β γ δ ε : Type} [DecidableEq ε] {f : α ×
   obtain ⟨b, -, hb⟩ := Finset.mem_image.mp hy
   exact h a b hb.symm
 
+/-! ### State-count generating polynomials -/
+
 private abbrev Poly := Polynomial ℕ
 private noncomputable def mass {α : Type} (s : Finset α) (size : α → ℕ) : Poly :=
   ∑ a ∈ s, X ^ size a
@@ -492,7 +501,8 @@ private lemma eval_powers (n : ℕ) : (powers (n + 1)).1.eval 1 = Nat.fib n ∧
   induction n with
   | zero => simp [powers]
   | succ n ih =>
-    change (X * (powers (n + 1)).2).eval 1 = _ ∧ ((powers (n + 1)).1 + (powers (n + 1)).2).eval 1 = _
+    change (X * (powers (n + 1)).2).eval 1 = _ ∧
+      ((powers (n + 1)).1 + (powers (n + 1)).2).eval 1 = _
     simp [ih.1, ih.2, Nat.fib_add_two]
 
 private lemma total (s : Bool) (t : BinaryTree Unit) :
