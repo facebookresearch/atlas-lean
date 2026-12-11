@@ -102,8 +102,8 @@ private theorem norm_wtFunctional : ‖wtFunctional‖ = 1 := by
   exact le_of_tendsto' hlim hk
 
 /-- **A functional on $\ell^1$ that does not attain its norm.** On the Banach space $\ell^1$ of
-real summable sequences, the bounded linear functional $\varphi(f)=\sum_{k\ge0}(1-1/(k+2))f_k$
-satisfies $|\varphi(f)|<\|\varphi\|\,\|f\|$ for every nonzero $f$; here $\|\varphi\|=1$.
+real summable sequences there is a bounded linear functional $\varphi$ such that
+$|\varphi(f)|<\|\varphi\|\,\|f\|$ for every nonzero $f$.
 
 Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
 https://measure.axler.net/. -/
@@ -150,19 +150,8 @@ omit [CompleteSpace V] in
 /-- Equality in the triangle inequality forces a vector to be a nonnegative multiple. -/
 private theorem norm_smul_eq_of_norm_add_eq {x y : V} (h : ‖x + y‖ = ‖x‖ + ‖y‖) :
     (‖y‖ : 𝕜) • x = (‖x‖ : 𝕜) • y := by
-  have hre : re ⟪x, y⟫ = ‖x‖ * ‖y‖ := by
-    have h2 := norm_add_sq (𝕜 := 𝕜) x y
-    rw [h] at h2
-    nlinarith [h2]
-  have hcs : ‖⟪x, y⟫‖ ≤ ‖x‖ * ‖y‖ := norm_inner_le_norm x y
-  have him : im ⟪x, y⟫ = 0 := by
-    have hsq := RCLike.norm_sq_eq_def (z := ⟪x, y⟫)
-    have h0 : 0 ≤ ‖⟪x, y⟫‖ := norm_nonneg _
-    nlinarith [sq_nonneg (im ⟪x, y⟫), mul_self_le_mul_self h0 hcs]
-  refine (inner_eq_norm_mul_iff (𝕜 := 𝕜)).mp ?_
-  apply RCLike.ext
-  · rw [hre, ← ofReal_mul, ofReal_re]
-  · rw [him, ← ofReal_mul, ofReal_im]
+  let := InnerProductSpace.rclikeToReal 𝕜 V
+  exact norm_add_eq_iff_real.mp h
 
 /-- **Equality in the triangle inequality for functionals on a Hilbert space.** Let $V$ be a
 Hilbert space over $\mathbb R$ or $\mathbb C$ and $\varphi,\psi$ bounded linear functionals on $V$
@@ -197,9 +186,9 @@ theorem exists_smul_of_norm_add_eq {φ ψ : StrongDual 𝕜 V} (h : ‖φ + ψ�
     rw [eψ, hdy, ← eφ]
 
 /-- **For the max norm, triangle equality does not align two functionals.**
-On the Banach space $\mathbb R^2$ with $\|(x,y)\|=\max\{|x|,|y|\}$, the coordinate
-functionals $\varphi(x,y)=x$ and $\psi(x,y)=y$ satisfy $\|\varphi+\psi\|=\|\varphi\|+\|\psi\|=2$,
-yet neither is a scalar multiple of the other.
+On the Banach space $\mathbb R^2$ with $\|(x,y)\|=\max\{|x|,|y|\}$ there are bounded
+linear functionals $\varphi,\psi$ with $\|\varphi+\psi\|=\|\varphi\|+\|\psi\|$ such that
+neither is a scalar multiple of the other.
 
 Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
 https://measure.axler.net/. -/
@@ -209,16 +198,8 @@ theorem exists_norm_add_eq_not_smul :
   set φ := ContinuousLinearMap.fst ℝ ℝ ℝ
   set ψ := ContinuousLinearMap.snd ℝ ℝ ℝ
   have h11 : ‖((1 : ℝ), (1 : ℝ))‖ = 1 := by simp [Prod.norm_def]
-  have hφ : ‖φ‖ = 1 := by
-    refine le_antisymm (ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun p ↦ ?_) ?_
-    · simpa [φ] using norm_fst_le p
-    · have := φ.le_opNorm ((1 : ℝ), (1 : ℝ))
-      simp [φ, h11] at this ⊢
-  have hψ : ‖ψ‖ = 1 := by
-    refine le_antisymm (ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun p ↦ ?_) ?_
-    · simpa [ψ] using norm_snd_le p
-    · have := ψ.le_opNorm ((1 : ℝ), (1 : ℝ))
-      simp [ψ, h11] at this ⊢
+  have hφ : ‖φ‖ = 1 := by simp [φ]
+  have hψ : ‖ψ‖ = 1 := by simp [ψ]
   refine ⟨φ, ψ, le_antisymm ((norm_add_le _ _).trans_eq rfl) ?_, ?_, ?_⟩
   · have := (φ + ψ).le_opNorm ((1 : ℝ), (1 : ℝ))
     rw [hφ, hψ]
