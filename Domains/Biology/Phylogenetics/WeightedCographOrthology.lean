@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.CographEditingDefs
-public import Mathlib.Data.ENNReal.BigOperators
+public import Domains.Biology.ComputationalBiology.LCAReconciliationLcaOptimal
+public import Mathlib.Basic.ENNReal.BigOperators
 public import Mathlib.Data.Finset.Sym
 
 /-!
@@ -24,7 +25,8 @@ names and pair weights: only pairs with both ends in the chosen block contribute
 
 namespace OrthologyEditing
 
-open scoped symmDiff
+open scoped ENNReal symmDiff
+open WantedExt.Biology.ComputationalBiology.LCAReconciliationWanted
 open MetaMathlibExt.Complexity.NPComplete.CographEditing
 
 open Classical in
@@ -72,7 +74,7 @@ theorem cographEditingFeasible_iff_unitCost (i : CographEditingInstance) :
 
 Sources: Dondi, Lafond and El-Mabrouk (2017), “Minimum weighted editing for satisfiability” and
  the notation preceding Lemma 4, doi:10.1186/s13015-017-0096-x. -/
-noncomputable def minWES {V Σ : Type*} (species : V → Σ) (R : SimpleGraph V)
+noncomputable def minWES {V S : Type*} (species : V → S) (R : SimpleGraph V)
     (w : Sym2 V → ℝ≥0∞) (Z : Finset V) : ℝ≥0∞ :=
   ⨅ H : SimpleGraph V, ⨅ (_ : (¬ (SimpleGraph.pathGraph 4).IsIndContained (H.induce (Z : Set V))) ∧
     ∀ x ∈ Z, ∀ y ∈ Z, H.Adj x y → species x ≠ species y), editCost R H w Z
@@ -83,7 +85,7 @@ noncomputable def minWES {V Σ : Type*} (species : V → Σ) (R : SimpleGraph V)
  weights; the inequality does not need any further restrictions on the input.
 
 Sources: Dondi, Lafond and El-Mabrouk (2017), Lemma 5, doi:10.1186/s13015-017-0096-x. -/
-theorem minWES_superadditive {V Σ : Type*} [DecidableEq V] (species : V → Σ) (R : SimpleGraph V)
+theorem minWES_superadditive {V S : Type*} [DecidableEq V] (species : V → S) (R : SimpleGraph V)
     (w : Sym2 V → ℝ≥0∞) {X Y : Finset V} (hXY : Disjoint X Y) :
     minWES species R w X + minWES species R w Y ≤ minWES species R w (X ∪ Y) := by
   classical
@@ -112,7 +114,7 @@ theorem minWES_superadditive {V Σ : Type*} [DecidableEq V] (species : V → Σ)
 
 Sources: Derived here from the definition of a relation graph and MinWES in Dondi, Lafond and
  El-Mabrouk (2017), “Relation graphs” and “Problem statements”, doi:10.1186/s13015-017-0096-x. -/
-theorem minWES_eq_zero_of_one_species {V Σ : Type*} (species : V → Σ) (R : SimpleGraph V)
+theorem minWES_eq_zero_of_one_species {V S : Type*} (species : V → S) (R : SimpleGraph V)
     (w : Sym2 V → ℝ≥0∞) (Z : Finset V) (hs : ∀ x ∈ Z, ∀ y ∈ Z, species x = species y)
     (hr : ∀ x ∈ Z, ∀ y ∈ Z, R.Adj x y → species x ≠ species y) : minWES species R w Z = 0 := by
   classical
@@ -123,5 +125,44 @@ theorem minWES_eq_zero_of_one_species {V Σ : Type*} (species : V → Σ) (R : S
     exact hr _ (f 0).property _ (f 1).property (f.map_rel_iff.mpr h)
       (hs _ (f 0).property _ (f 1).property)
   · simp [editCost]
+
+/-- A rooted binary gene tree `T`, with its leaves in bijection `gene` with the vertices of a
+ simple graph `H`, displays `H` with speciation nodes `spec` if all such nodes are internal and,
+ for distinct genes, adjacency is exactly having a lowest common ancestor in `spec`. The other
+ internal nodes represent duplications. The ancestor order includes equality.
+
+Sources: Dondi, Lafond and El-Mabrouk (2017), “Trees” and “Relation graphs”,
+ doi:10.1186/s13015-017-0096-x. -/
+def DisplaysOrthology {V N : Type*} [Fintype N] (H : SimpleGraph V) (T : RootedBinTree N)
+    (gene : V ≃ {v // T.IsLeaf v}) (spec : Set N) : Prop :=
+  (∀ u ∈ spec, ¬ T.IsLeaf u) ∧ ∀ x y, H.Adj x y ↔ x ≠ y ∧
+    ∃ u ∈ spec, T.Le (gene x) u ∧ T.Le (gene y) u ∧
+      ∀ v, T.Le (gene x) v → T.Le (gene y) v → T.Le u v
+
+/-- A relation graph `H` is consistent with a finite rooted binary species tree `T` and an
+ assignment `species` of genes to species leaves when some finite event-labelled rooted binary
+ gene tree displays `H` and is consistent at every speciation. Its LCA reconciliation maps each
+ gene leaf to its assigned species leaf, and the images of the two children of every speciation
+ node are incomparable in the inclusive species-tree ancestor order.
+
+Sources: Dondi, Lafond and El-Mabrouk (2017), Definitions 1–2, doi:10.1186/s13015-017-0096-x. -/
+def ConsistentWithSpecies {V S : Type*} [Fintype S] (T : RootedBinTree S)
+    (species : V → {v // T.IsLeaf v}) (H : SimpleGraph V) : Prop :=
+  ∃ n : ℕ, ∃ G : RootedBinTree (Fin n), ∃ gene : V ≃ {v // G.IsLeaf v}, ∃ spec : Set (Fin n),
+    DisplaysOrthology H G gene spec ∧ ∃ lab M : Fin n → S,
+      (∀ x, lab (gene x) = species x) ∧ IsLCAReconciliation G T lab M ∧
+      ∀ u ∈ spec, ∀ a ∈ G.children u, ∀ b ∈ G.children u, a ≠ b → ¬ T.Le (M a) (M b)
+
+/-- For a finite nonempty gene family, a rooted binary species tree, a species assignment to its
+ leaves, a relation graph `R` and unordered-pair weights `w`, the MinWEC optimum is the infimum
+ of edit costs to graphs displayed by a species-consistent gene tree. On biological inputs,
+ same-species pairs are nonedges of infinite weight. The formula uses all gene pairs once and
+ extends to arbitrary extended nonnegative weights; an empty feasible set has infimum infinity.
+
+Sources: Dondi, Lafond and El-Mabrouk (2017), “Minimum weighted editing for consistency”,
+ doi:10.1186/s13015-017-0096-x. -/
+noncomputable def minWEC {V S : Type*} [Fintype V] [Fintype S] (T : RootedBinTree S)
+    (species : V → {v // T.IsLeaf v}) (R : SimpleGraph V) (w : Sym2 V → ℝ≥0∞) : ℝ≥0∞ :=
+  ⨅ H : SimpleGraph V, ⨅ (_ : ConsistentWithSpecies T species H), editCost R H w Finset.univ
 
 end OrthologyEditing
