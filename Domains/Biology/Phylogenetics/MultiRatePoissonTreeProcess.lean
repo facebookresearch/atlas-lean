@@ -10,7 +10,9 @@ module
 
 public import CSLibExt.Bioinformatics.Phylogenetics.BranchLengthTree
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Finset.Prod
 import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.FieldSimp
@@ -28,7 +30,10 @@ species, or the speciation block of a root stop) contribute likelihood one and i
 
 The likelihoods are densities for positive branch lengths in expected substitutions per site.
 The optimization below is exact **for a fixed delimitation**: it does not assert that a greedy
-search finds the best cut. Model comparison counts fitted rates on nonempty blocks; the
+search finds the best cut. The default penalty counts only nonempty blocks; an explicit parameter count can instead charge
+for singleton species even though their lengths identify no rate. Section 2.1 does not specify
+this choice. The §2.2 proposal below holds when its chosen move type has no eligible node;
+that boundary convention is also explicit rather than attributed to the article. The
 small-sample correction is defined only when the branch count exceeds the parameter count plus one.
 
 ## References
@@ -363,8 +368,10 @@ theorem single_profile_le_multi (d : Delimitation T) (hT : T.LengthsPos) :
   simpa [profile, blocks] using add_le_add_left h (blockProfile d.speciation)
 
 /-- Number of estimable rates: count the nonempty likelihood blocks and no others.
-A singleton species and an empty speciation process do not supply a parameter estimate.
-Sources: Kapli et al. (2017), §2.1; nonempty-block parameter-count convention made explicit. -/
+A singleton species and an empty speciation block identify no rate. This is one penalty
+convention, not a rule fixed by §2.1: the paper does not say whether a zero-branch species
+counts in `K`. Use `aiccAtCount` for a different parameter count.
+Sources: Kapli et al. (2017), §2.1, Eqs. (1)–(2); nonempty-block convention specified here. -/
 def rateCount (d : Delimitation T) (m : RateModel) : ℕ :=
   ((d.blocks m).filter (fun B => 0 < B.card)).length
 
@@ -375,7 +382,8 @@ noncomputable def aic (d : Delimitation T) (m : RateModel) : ℝ :=
   2 * (d.rateCount m : ℝ) - 2 * d.profile m
 
 /-- mPTP has strictly smaller AIC than PTP on a fixed cut exactly when its gain in profile
-log-likelihood exceeds the increase in the number of estimable rate parameters.
+score exceeds the additional parameter count. This identity is algebraic. The scores are
+maximized log-likelihoods when `T.LengthsPos`, i.e. every branch length is strictly positive.
 Sources: Kapli et al. (2017), §2.1 and Burnham and Anderson (2002), ch. 2; derived here. -/
 theorem aic_multi_lt_single_iff (d : Delimitation T) : d.aic .multi < d.aic .single ↔
     (d.rateCount .multi : ℝ) - d.rateCount .single < d.profile .multi - d.profile .single := by
@@ -423,8 +431,25 @@ Sources: Burnham and Anderson (2002), ch. 2; Kapli et al. (2017), §2.1, root-en
 noncomputable def aicc (d : Delimitation T) (m : RateModel) : Option ℝ :=
   if d.rateCount m + 1 < (branchLengths T).card then some (d.aic m + 2 * d.correction m) else none
 
-/-- On one cut, mPTP has lower AICc exactly when its gain in maximized log-likelihood
-exceeds the extra parameter count plus the difference of the half-corrections.
+/-- Small-sample score at an explicit parameter count `k`, for profile score `ℓ` and branch
+count `n`: `2k − 2ℓ + 2k(k+1)/(n−k−1)` if `k+1 < n`, and no score otherwise. In particular,
+using `(d.blocks m).length` charges for every listed block, even an empty one. Counting only
+nonempty blocks instead gives `aicc`. The main paper does not specify singleton counting.
+Sources: Burnham and Anderson (2002), ch. 2; Kapli et al. (2017), §2.1 (criterion selection). -/
+noncomputable def aiccAtCount (d : Delimitation T) (m : RateModel) (k : ℕ) : Option ℝ :=
+  let n := (branchLengths T).card
+  let x : ℝ := k
+  if k + 1 < n then some (2 * x - 2 * d.profile m + 2 * (x * (x + 1) / (n - x - 1))) else none
+
+/-- The default corrected score is exactly the explicit-count score with one parameter per
+nonempty block, including when both scores are undefined for lack of observations.
+Sources: Kapli et al. (2017), §2.1; equality for the stated counting convention derived here. -/
+theorem aiccAtCount_rateCount (d : Delimitation T) (m : RateModel) :
+    d.aiccAtCount m (d.rateCount m) = d.aicc m := rfl
+
+/-- On one cut, mPTP has lower AICc exactly when its gain in profile score exceeds the
+extra parameter count plus the difference of the half-corrections. This is algebraic; the
+profile scores are maximized log-likelihoods when `T.LengthsPos` (all lengths are positive).
 Hypothesis: The single-rate corrected score is defined and equals `s`.
 Hypothesis: The multi-rate corrected score is defined and equals `m`.
 Sources: Kapli et al. (2017), §2.1; Burnham and Anderson (2002), ch. 2; derived here. -/
@@ -474,6 +499,109 @@ Sources: Kapli et al. (2017), §2.2, doi:10.1093/bioinformatics/btx025. -/
   | right {a b : ℝ} {l r : BranchLengthTree α} (w : Delimitation l) {u v : Delimitation r} :
       SplitMove u v → SplitMove (split (a := a) (b := b) w u) (.split w v)
 
+/-- All rooted binary cuts on a fixed finite tree. A leaf permits only a stop. A fork
+permits a stop or any pair of cuts on its daughters joined by a split.
+Sources: Kapli et al. (2017), §§2.1–2.2, finite state space of delimitations. -/
+noncomputable def allCuts : (t : BranchLengthTree α) → Finset (Delimitation t)
+  | .leaf _ => {.stop _}
+  | .node a l b r => by
+    classical
+    exact insert (.stop _) (((allCuts l) ×ˢ (allCuts r)).image fun p =>
+      split (a := a) (b := b) p.1 p.2)
+
+/-- Every delimitation of the fixed rooted tree occurs in its finite cut set.
+Sources: Kapli et al. (2017), §2.2, state space; exhaustiveness derived here. -/
+theorem mem_allCuts (d : Delimitation T) : d ∈ allCuts T := by
+  classical
+  induction d with
+  | stop t => cases t <;> simp [allCuts]
+  | split l r hl hr =>
+    rw [allCuts]
+    exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨(l, r), Finset.mk_mem_product hl hr, rfl⟩)
+
+/-- Targets for one move type. A split (`true`) chooses among cuts obtained by splitting a
+single eligible coalescent root; a merge (`false`) chooses among the reverse neighbors. If no
+such target exists, the sole target is the current cut: an unavailable move holds rather than
+resampling the move type. The holding rule is a boundary convention, not specified in §2.2.
+Sources: Kapli et al. (2017), §2.2, split/merge moves; boundary convention specified here. -/
+noncomputable def moveTargets (d : Delimitation T) (forward : Bool) : Finset (Delimitation T) := by
+  classical
+  let s := (allCuts T).filter (fun e => if forward then SplitMove d e else SplitMove e d)
+  exact if s.Nonempty then s else {d}
+
+private theorem targets_nonempty (d : Delimitation T) (b : Bool) : (d.moveTargets b).Nonempty := by
+  classical
+  unfold moveTargets
+  split <;> simp_all
+
+private noncomputable def moveMass (s : Finset (Delimitation T)) (e : Delimitation T) : ℝ := by
+  classical
+  exact if e ∈ s then (s.card : ℝ)⁻¹ else 0
+
+private theorem mass_nonneg (s : Finset (Delimitation T)) (e : Delimitation T) :
+    0 ≤ moveMass s e := by
+  classical
+  unfold moveMass
+  split <;> positivity
+
+private theorem mass_sum (s : Finset (Delimitation T)) (hs : s.Nonempty) :
+    ∑ e ∈ allCuts T, moveMass s e = 1 := by
+  classical
+  have hsub : s ⊆ allCuts T := fun e _ => mem_allCuts e
+  have hc : (s.card : ℝ) ≠ 0 := (Nat.cast_pos.mpr hs.card_pos).ne'
+  simp only [moveMass, ← Finset.sum_filter, Finset.filter_mem_eq_of_subset hsub, Finset.sum_const,
+    nsmul_eq_mul, mul_inv_cancel₀ hc]
+
+/-- **Split/merge proposal kernel.** Flip a fair coin for split versus merge, then choose a
+uniform target of that type. A root-only cut holds on an unavailable merge; a fully split cut
+holds on an unavailable split. If neither type is possible (one tip), the cut stays put.
+Sources: Kapli et al. (2017), §2.2; holding on unavailable move types is a stated convention. -/
+noncomputable def proposal (d e : Delimitation T) : ℝ :=
+  (moveMass (d.moveTargets true) e + moveMass (d.moveTargets false) e) / 2
+
+/-- The concrete split/merge proposal has nonnegative entries and each row sums to one,
+including rows at the root-only and fully split boundaries.
+Sources: Kapli et al. (2017), §2.2; normalization under the holding convention derived here. -/
+theorem proposal_stochastic (d : Delimitation T) :
+    (∀ e, 0 ≤ d.proposal e) ∧ ∑ e ∈ allCuts T, d.proposal e = 1 := by
+  refine ⟨fun e => div_nonneg (add_nonneg (mass_nonneg _ _) (mass_nonneg _ _)) (by norm_num), ?_⟩
+  simp only [proposal, ← Finset.sum_div, Finset.sum_add_distrib, mass_sum _ (targets_nonempty _ _)]
+  norm_num
+
+/-- A legal one-step split or merge has positive forward proposal probability.
+Hypothesis: One of the two cuts is obtained from the other by exactly one split.
+Sources: Kapli et al. (2017), §2.2, uniform choice among eligible nodes; positivity derived here. -/
+theorem proposal_pos_of_neighbor {d e : Delimitation T} (h : SplitMove d e ∨ SplitMove e d) :
+    0 < d.proposal e := by
+  classical
+  have pos (b : Bool) (hm : if b then SplitMove d e else SplitMove e d) :
+      0 < moveMass (d.moveTargets b) e := by
+    have he : e ∈ (allCuts T).filter (fun f => if b then SplitMove d f else SplitMove f d) :=
+      Finset.mem_filter.mpr ⟨mem_allCuts _, hm⟩
+    have hs : ((allCuts T).filter (fun f => if b then SplitMove d f else SplitMove f d)).Nonempty :=
+      ⟨e, he⟩
+    have ht : e ∈ d.moveTargets b := by simpa only [moveTargets, ite_eq_left hs] using he
+    simpa [moveMass, ht] using (Nat.cast_pos (α := ℝ)).mpr (targets_nonempty d b).card_pos
+  unfold proposal
+  rcases h with h | h
+  · exact div_pos (add_pos_of_pos_of_nonneg (pos true h) (mass_nonneg _ _)) (by norm_num)
+  · exact div_pos (add_pos_of_nonneg_of_pos (mass_nonneg _ _) (pos false h)) (by norm_num)
+
+/-- Distinct non-neighbor cuts have zero proposal probability.
+Hypothesis: The proposed cut differs from the current cut.
+Hypothesis: There is no single split from the current cut to the proposal.
+Hypothesis: There is no single split from the proposal to the current cut.
+Sources: Kapli et al. (2017), §2.2, split/merge proposal support; derived here. -/
+theorem proposal_eq_zero_of_non_neighbor {d e : Delimitation T} (hne : e ≠ d)
+    (hf : ¬ SplitMove d e) (hr : ¬ SplitMove e d) : d.proposal e = 0 := by
+  classical
+  have hm (b : Bool) : e ∉ d.moveTargets b := by
+    unfold moveTargets
+    split
+    · cases b <;> simp [hf, hr]
+    · simpa using hne
+  simp [proposal, moveMass, hm]
+
 /-- Unnormalized corrected likelihood `exp(−AICc/2)` for an admissible multi-rate cut.
 Set the weight to zero when the small-sample score is undefined. A common positive factor
 in these weights cancels on normalization and in ratios.
@@ -505,14 +633,20 @@ theorem nodeSupport_mem_unitInterval (candidates : Finset (Delimitation T)) (p :
     candidates) (fun d _ _ => h d)
   exact ⟨div_nonneg hn hd, div_le_one_of_le₀ hle hd⟩
 
-/-- For a proposed split or reverse merge from `d` to `e`, under the uniform prior and
-positive current weight and forward proposal probability, acceptance is the lesser of one
-and `(w(e)/w(d)) (g(e,d)/g(d,e))`, where `w` is the AICc-corrected likelihood. The function
-expects a proposal kernel; outside these conditions it is just a totalized real expression.
-Sources: Kapli et al. (2017), §2.2, displayed Metropolis–Hastings acceptance ratio. -/
-noncomputable def acceptance (g : Delimitation T → Delimitation T → ℝ)
-    (d e : Delimitation T) : ℝ :=
-  min 1 (e.correctedWeight / d.correctedWeight * (g e d / g d e))
+/-- Metropolis–Hastings acceptance using the concrete split/merge proposal `g = proposal`
+and corrected likelihood `w`: `min 1 ((w(e)/w(d)) (g(e,d)/g(d,e)))`. For a chain step the
+current weight must be positive; off the forward support the totalized ratio is zero.
+Sources: Kapli et al. (2017), §2.2, displayed acceptance ratio under the uniform prior. -/
+noncomputable def acceptance (d e : Delimitation T) : ℝ :=
+  min 1 (e.correctedWeight / d.correctedWeight * (e.proposal d / d.proposal e))
+
+/-- A proposed jump to a distinct cut that is neither a split nor a merge is not accepted.
+Hypothesis: The proposed cut differs from the current cut.
+Hypothesis: Neither direction is a single split.
+Sources: Kapli et al. (2017), §2.2, acceptance on the move graph; derived here. -/
+theorem acceptance_eq_zero_of_non_neighbor {d e : Delimitation T} (hne : e ≠ d)
+    (h : ¬ SplitMove d e ∧ ¬ SplitMove e d) : d.acceptance e = 0 := by
+  simp [acceptance, proposal_eq_zero_of_non_neighbor hne h.1 h.2]
 
 end Delimitation
 end Phylogenetics.PoissonTreeProcess

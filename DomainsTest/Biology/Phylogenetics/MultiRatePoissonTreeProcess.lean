@@ -70,13 +70,32 @@ example : (Delimitation.stop (cherry 1)).correctedWeight = 0 := by
   norm_num [Delimitation.correctedWeight, cherry, Delimitation.aicc, Delimitation.rateCount,
     Delimitation.blocks, Delimitation.speciation, Delimitation.species, branchLengths]
 
-example : cut.acceptance (fun _ _ => 1) cut = 1 := by
-  have h : 0 < cut.correctedWeight := by
-    have hk : cut.rateCount .multi = 3 := by
-      norm_num [cut, tree, cherry, Delimitation.rateCount, Delimitation.blocks,
-        Delimitation.speciation, Delimitation.species, branchLengths]
-    have hn : (branchLengths tree).card = 6 := by norm_num [tree, cherry, branchLengths]
-    simp [Delimitation.correctedWeight, Delimitation.aicc, hk, hn, Real.exp_pos]
-  simp [Delimitation.acceptance, h.ne']
+-- A singleton + cherry delimitation of three tips: four unit-length edges, three blocks,
+-- but just two identifiable rates. The criterion genuinely changes under block counting.
+private def triplet : BranchLengthTree Unit := .node 1 (.leaf ()) 1 (cherry 1)
+private def singletonCherry : Delimitation triplet := .split (.stop _) (.stop _)
+
+example : (singletonCherry.blocks .multi).map Multiset.card = [2, 0, 2] ∧
+    singletonCherry.rateCount .multi = 2 ∧ singletonCherry.aicc .multi = some 24 ∧
+    singletonCherry.aiccAtCount .multi (singletonCherry.blocks .multi).length = none := by
+  norm_num [singletonCherry, triplet, cherry, Delimitation.aiccAtCount, Delimitation.aicc,
+    Delimitation.aic, Delimitation.correction, Delimitation.rateCount, Delimitation.profile,
+    blockProfile, Delimitation.blocks, Delimitation.speciation, Delimitation.species, branchLengths]
+
+-- The root stop can split to `cut`; the reverse merge is also proposed with positive mass.
+example : 0 < (Delimitation.stop tree).proposal cut ∧ 0 < cut.proposal (.stop tree) :=
+  ⟨Delimitation.proposal_pos_of_neighbor (.inl .root),
+    Delimitation.proposal_pos_of_neighbor (.inr .root)⟩
+
+-- Skipping the intermediate cut and splitting a grandchild too is not a single move.
+private def twoSplits : Delimitation tree := .split (.split (.stop _) (.stop _)) (.stop _)
+
+example : (Delimitation.stop tree).proposal twoSplits = 0 ∧
+    (Delimitation.stop tree).acceptance twoSplits = 0 := by
+  have hf : ¬ Delimitation.SplitMove (.stop tree) twoSplits := by intro h; cases h
+  have hr : ¬ Delimitation.SplitMove twoSplits (.stop tree) := by intro h; cases h
+  have hne : twoSplits ≠ .stop tree := by intro h; cases h
+  exact ⟨Delimitation.proposal_eq_zero_of_non_neighbor hne hf hr,
+    Delimitation.acceptance_eq_zero_of_non_neighbor hne ⟨hf, hr⟩⟩
 
 end MultiRatePoissonTreeProcessTest
