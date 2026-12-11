@@ -24,25 +24,37 @@ open scoped BigOperators
 
 namespace FusionRingAndRules
 
-/-- The specification returned by `fusionRingAndRules`. For representatives `X` and
-`N a b c = dim Hom (X a ⊗ X b) (X c)`, its values are a ring structure on `Fin r → ℤ`, where
-`r = Fusion.Rank F C`, an index map `dual` and a ring homomorphism `represent` into integer
-matrices, subject to these conditions:
+/-- **Fusion-ring specification.** Let $F$ be a field and $\mathcal C$ a fusion category over
+$F$, of rank $r \ge 1$. Here a fusion category is an abelian, $F$-linear, rigid monoidal,
+semisimple category with finite-dimensional Hom spaces, finitely many isomorphism classes of
+simple objects and a simple unit (`Fusion F C`), and its rank is the number of those classes
+(`Fusion.Rank F C`). Fix a family $(X_a)_a$ of objects of $\mathcal C$ indexed by $0 \le a < r$.
+`Data` assumes neither that the $X_a$ are simple nor that they represent every simple object;
+those hypotheses belong to the wanted constructor `fusionRingAndRules`. Write
+$N_{ab}^c = \dim_F \operatorname{Hom}(X_a \otimes X_b, X_c)$, a natural number, $e_a$ for the
+$a$-th standard basis vector of $\mathbb Z^r$, whose coordinates are indexed by $0 \le a < r$,
+and $\delta$ for the Kronecker delta.
 
-- The Hom dimensions between representatives are Kronecker deltas.
-- `N a b c` is also the dimension of `Hom (X c) (X a ⊗ X b)` and the multiplicity of `X c` in a
-  biproduct decomposition of `X a ⊗ X b`.
-- The ring has coordinatewise zero, addition and negation, the index-zero basis vector as unit,
-  and the bilinear product with coefficients `N`.
-- `X (dual a)` is isomorphic to the left and the right dual of `X a`, `dual` is involutive, and
-  reindexing coordinates by `dual` reverses products.
-- `N` satisfies the associativity identity, the three duality equalities, the unit laws at index
-  zero, and `N a b 0 = δ_{a, dual b}`.
-- `represent` sends each basis vector `a` to its fusion matrix, with row `c`, column `b` entry
-  `N a b c`, and acts by left multiplication.
+An element of `Data` consists of a ring structure on $\mathbb Z^r$, a map $a \mapsto a^*$ of the
+indices (`dual`) and a ring homomorphism $\rho$ (`represent`) from that ring to the ring of
+$r \times r$ integer matrices, such that for all indices $a, b, c, d$ and all
+$x, y \in \mathbb Z^r$:
 
-Index zero is only the ring's unit index here; that the representative there is the monoidal unit
-is the hypothesis `hUnit` of `fusionRingAndRules`. -/
+- $\dim_F \operatorname{Hom}(X_a, X_b) = \delta_{ab}$;
+- $N_{ab}^c = \dim_F \operatorname{Hom}(X_c, X_a \otimes X_b)$, and $X_a \otimes X_b$ is
+  isomorphic to the biproduct of $N_{ab}^c$ copies of $X_c$, over all $c$;
+- the ring's zero, addition and negation are those of coordinates, its unit is $e_0$, and its
+  product is given by $(xy)_c = \sum_{a,b} x_a y_b N_{ab}^c$;
+- $X_{a^*}$ is isomorphic to the left dual and to the right dual of $X_a$, $a^{**} = a$, and the
+  map $x \mapsto x^*$ given by $(x^*)_c = x_{c^*}$ satisfies $(xy)^* = y^* x^*$;
+- $\sum_e N_{ab}^e N_{ec}^d = \sum_e N_{bc}^e N_{ae}^d$;
+- $N_{ab}^c = N_{b c^*}^{a^*} = N_{a^* c}^{b} = N_{b^* a^*}^{c^*}$;
+- $N_{0a}^b = N_{a0}^b = \delta_{ab}$ and $N_{ab}^0 = \delta_{a b^*}$;
+- $\rho(e_a)$ is the matrix whose entry in row $c$ and column $b$ is $N_{ab}^c$, and
+  $\rho(x)\,y = xy$, where a matrix acts on $\mathbb Z^r$ by multiplying column vectors.
+
+Index $0$ is only the ring's unit index here: that $X_0$ is the monoidal unit is the hypothesis
+`hUnit` of `fusionRingAndRules`. -/
 abbrev Data (F : Type*) [Field F] (C : Type*) [Category C] [Fusion F C]
     (hRank : 1 ≤ Fusion.Rank F C) (X : Fin (Fusion.Rank F C) → C) : Type _ :=
     let I := Fin (Fusion.Rank F C)
@@ -92,7 +104,13 @@ local notation "N" => fun a b c : ι => Module.finrank F ((X a ⊗ X b) ⟶ X c)
 
 variable (w : Data F C hRank X)
 
-/-- The product of two simple basis elements has the fusion multiplicities as its coordinates.
+/-- In the setting of `Data`, take a field $F$, a fusion category $\mathcal C$ over $F$ of rank
+$r \ge 1$, objects $X_a$ of $\mathcal C$ for $0 \le a < r$, and write
+$N_{ab}^c = \dim_F \operatorname{Hom}(X_a \otimes X_b, X_c)$ and $e_a$ for the standard basis
+vectors of $\mathbb Z^r$. For every element of `Data` and all indices $a, b$, the product in its
+ring structure on $\mathbb Z^r$ is $e_a e_b = \sum_c N_{ab}^c e_c$: the vector with coordinates
+$N_{ab}^c$.
+
 Source: Etingof, Gelaki, Nikshych and Ostrik, *Tensor Categories* (2015), Eq. (4.7). -/
 theorem basis_mul (w : Data F C hRank X) (a b : ι) :
     letI : Ring K := w.val.1
@@ -105,7 +123,11 @@ theorem basis_mul (w : Data F C hRank X) (a b : ι) :
   funext c
   simp [Pi.single_apply, Finset.sum_ite_eq']
 
-/-- Reindexing coordinates by the duality index is involutive.
+/-- In the setting of `Data`, take a field $F$, a fusion category $\mathcal C$ over $F$ of rank
+$r \ge 1$ and objects $X_a$ of $\mathcal C$ for $0 \le a < r$. For every element of `Data`, with
+index map $a \mapsto a^*$, the map $x \mapsto x^*$ on $\mathbb Z^r$ given by
+$(x^*)_c = x_{c^*}$ is an involution: $(x^*)^* = x$ for every $x \in \mathbb Z^r$.
+
 Source: Etingof, Gelaki, Nikshych and Ostrik, *Tensor Categories* (2015), Definition 3.1.3. -/
 theorem star_involutive : Function.Involutive (fun (x : K) c => x (w.val.2.1 c)) := by
   have hw := w.property
@@ -115,7 +137,11 @@ theorem star_involutive : Function.Involutive (fun (x : K) c => x (w.val.2.1 c))
   funext c
   exact congrArg x (hdual c)
 
-/-- The coordinate anti-involution sends a simple basis element to the basis element of its dual.
+/-- In the setting of `Data`, take a field $F$, a fusion category $\mathcal C$ over $F$ of rank
+$r \ge 1$ and objects $X_a$ of $\mathcal C$ for $0 \le a < r$, and write $e_a$ for the standard
+basis vectors of $\mathbb Z^r$. For every element of `Data`, with index map $a \mapsto a^*$, the
+map $x \mapsto x^*$ given by $(x^*)_c = x_{c^*}$ sends $e_a$ to $e_{a^*}$ for every index $a$.
+
 Source: Etingof, Gelaki, Nikshych and Ostrik, *Tensor Categories* (2015), Definition 3.1.3
 and Proposition 4.9.1. -/
 theorem star_basis (a : ι) :
@@ -128,8 +154,14 @@ theorem star_basis (a : ι) :
     ⟨fun h => by rw [← h, hdual c], fun h => by rw [h, hdual a]⟩
   simp [Pi.single_apply, heq]
 
-/-- The product of two left fusion matrices is the fusion combination of the basis matrices.
-Derived here for the integer matrices of the left regular representation. -/
+/-- In the setting of `Data`, take a field $F$, a fusion category $\mathcal C$ over $F$ of rank
+$r \ge 1$ and objects $X_a$ of $\mathcal C$ for $0 \le a < r$, write
+$N_{ab}^c = \dim_F \operatorname{Hom}(X_a \otimes X_b, X_c)$, and let $N_a$ be the $r \times r$
+integer matrix whose entry in row $c$ and column $b$ is $N_{ab}^c$. (`Data` requires its ring
+homomorphism to send the $a$-th standard basis vector of $\mathbb Z^r$ to $N_a$.) If `Data` has
+an element, then $N_a N_b = \sum_c N_{ab}^c N_c$ for all indices $a, b$.
+
+Derived here, for the integer matrices of the left regular representation. -/
 theorem matrix_mul (w : Data F C hRank X) (a b : ι) :
     let M (v : ι) : Matrix ι ι ℤ := Matrix.of fun c j => (N v j c : ℤ)
     M a * M b = ∑ c, (N a b c : ℤ) • M c := by
@@ -146,27 +178,44 @@ theorem matrix_mul (w : Data F C hRank X) (a b : ι) :
 
 end FusionRingAndRules
 
-/-- **Fusion ring and fusion rules of a fusion category.** Over an algebraically closed field,
-fix an enumeration `X` of the simple isomorphism classes of a fusion category of positive rank,
-with the unit itself at index zero. The Hom dimensions between representatives are the Kronecker
-deltas. The coefficient `N a b c` is the dimension of `Hom (X a ⊗ X b) (X c)`; it is also the
-dimension of the reverse Hom space and the multiplicity in the finite biproduct decomposition.
+/-- **Fusion ring and fusion rules of a fusion category.** Let $F$ be an algebraically closed
+field and $\mathcal C$ a fusion category over $F$ of rank $r \ge 1$: an abelian, $F$-linear,
+rigid monoidal, semisimple category with finite-dimensional Hom spaces, finitely many
+isomorphism classes of simple objects and a simple unit (`Fusion F C`), whose rank is the number
+of those classes (`Fusion.Rank F C`). Let $(X_a)_a$, indexed by $0 \le a < r$, be simple objects
+of $\mathcal C$ such that every simple object is isomorphic to exactly one $X_a$, and such that
+$X_0$ is the monoidal unit $\mathbf 1$ itself. Write
+$N_{ab}^c = \dim_F \operatorname{Hom}(X_a \otimes X_b, X_c)$, a natural number, $e_a$ for the
+$a$-th standard basis vector of $\mathbb Z^r$, and $\delta$ for the Kronecker delta.
 
-The free integer group has one coordinate per representative, with `Pi.single` basis vectors.
-Its ring has ordinary coordinate addition, zero and negation, the zero-index basis vector as unit,
-and the bilinear product with coefficients `N`. The duality index represents both the left and the
-right dual and is involutive, and reindexing the coordinates by it reverses products. The
-coefficient identities are associativity, the three duality equalities and the two unit laws. The
-coefficient of the unit in a basis product is the Kronecker delta between the first factor and the
-dual of the second. The left regular ring homomorphism acts on coordinates by left multiplication,
-and its basis matrix for `a` has row `c`, column `b` entry `N a b c`. The coefficients are natural
-numbers embedded in integer matrices, with no commutativity assumption on the ring.
+The construction gives an element of `FusionRingAndRules.Data`: a ring structure on
+$\mathbb Z^r$, a map $a \mapsto a^*$ of the indices and a ring homomorphism $\rho$ from that ring
+to the ring of $r \times r$ integer matrices, such that for all indices $a, b, c, d$ and all
+$x, y \in \mathbb Z^r$:
 
-The basis product, the involution and its action on basis vectors, and the matrix product law are
-stated explicitly by the proved accessors in `FusionRingAndRules`.
+- $\dim_F \operatorname{Hom}(X_a, X_b) = \delta_{ab}$;
+- $N_{ab}^c = \dim_F \operatorname{Hom}(X_c, X_a \otimes X_b)$, and $X_a \otimes X_b$ is
+  isomorphic to the biproduct of $N_{ab}^c$ copies of $X_c$, over all $c$;
+- the ring's zero, addition and negation are those of coordinates, its unit is $e_0$, and its
+  product is given by $(xy)_c = \sum_{a,b} x_a y_b N_{ab}^c$;
+- $X_{a^*}$ is isomorphic to the left dual and to the right dual of $X_a$, $a^{**} = a$, and the
+  map $x \mapsto x^*$ given by $(x^*)_c = x_{c^*}$ satisfies $(xy)^* = y^* x^*$;
+- $\sum_e N_{ab}^e N_{ec}^d = \sum_e N_{bc}^e N_{ae}^d$;
+- $N_{ab}^c = N_{b c^*}^{a^*} = N_{a^* c}^{b} = N_{b^* a^*}^{c^*}$;
+- $N_{0a}^b = N_{a0}^b = \delta_{ab}$ and $N_{ab}^0 = \delta_{a b^*}$;
+- $\rho(e_a)$ is the matrix whose entry in row $c$ and column $b$ is $N_{ab}^c$, and
+  $\rho(x)\,y = xy$, where a matrix acts on $\mathbb Z^r$ by multiplying column vectors.
 
-The hypothesis `_hSimple` is the page's and carries a leading underscore: it follows from
-`hComplete`, since `Fusion.Rank F C` counts the isomorphism classes of simple objects.
+The coefficients are natural numbers, viewed as integers in the ring and in the matrices, and the
+ring is not assumed commutative. The theorems `FusionRingAndRules.basis_mul`,
+`FusionRingAndRules.star_involutive`, `FusionRingAndRules.star_basis` and
+`FusionRingAndRules.matrix_mul` show that every such element satisfies
+$e_a e_b = \sum_c N_{ab}^c e_c$, $(x^*)^* = x$, $e_a^* = e_{a^*}$ and
+$N_a N_b = \sum_c N_{ab}^c N_c$, where $N_a = \rho(e_a)$.
+
+The hypothesis `_hSimple`, that each $X_a$ is simple, is the page's and carries a leading
+underscore: it follows from `hComplete`, since `Fusion.Rank F C` counts the isomorphism classes
+of simple objects.
 
 Source: P. Etingof, S. Gelaki, D. Nikshych and V. Ostrik, *Tensor Categories*, AMS (2015),
 §3.1 (unital based rings), §4.5, Eq. (4.7) and Lemma 4.5.1 (multiplication and associativity),
