@@ -10,7 +10,10 @@ module
 
 import Domains.Biology.PopulationDynamics.DegeneratePeriodicVolterra
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-! # Checks for the order of seasons and the first Volterra subharmonic -/
@@ -36,8 +39,50 @@ example (r : ℝ) (α β : ℝ → ℝ) : IsPositiveSolution r α β (fun _ => (
 -- The equilibrium is excluded from nontrivial data; a single symbol does not give a horseshoe.
 example (r T : ℝ) (α β : ℝ → ℝ) : (1, 1) ∉ periodicData r α β T := fun h => h.1 rfl
 
-example (r T : ℝ) (α β f g : ℝ → ℝ) (Q : Set (ℝ × ℝ)) :
-    ¬ HasSymbolicDynamics r T α β f g 1 Q := fun h => (by decide : ¬ 2 ≤ 1) h.1
+example (P : (ℝ × ℝ) ≃ₜ (ℝ × ℝ)) (Q : Set (ℝ × ℝ)) :
+    ¬ HasSymbolicDynamics P 1 Q := fun h => (by decide : ¬ 2 ≤ 1) h.1
+
+-- An identity return map cannot encode the word which changes from 0 to 1.
+example (Q : Set (ℝ × ℝ)) : ¬ HasSymbolicDynamics (1 : (ℝ × ℝ) ≃ₜ (ℝ × ℝ)) 2 Q := by
+  rintro ⟨_, H, _, hd, words⟩
+  let s : ℤ → Fin 2 := fun k => if k = 0 then 0 else 1
+  obtain ⟨p, _, hp⟩ := (words s).1
+  have h₀ : p ∈ H 0 := by simpa [s] using hp (0 : ℤ)
+  have h₁ : p ∈ H 1 := by simpa [s] using hp (1 : ℤ)
+  exact Set.disjoint_left.mp (hd 0 1 (by decide)) h₀ h₁
+
+-- Two solutions from the same initial pair cannot choose different endpoints for one return map.
+example {r T : ℝ} {α β f g : ℝ → ℝ} {P : (ℝ × ℝ) ≃ₜ (ℝ × ℝ)}
+    (hP : IsPoincareMap r T α β f g P) {z w : ℝ → ℝ × ℝ}
+    (hz : IsPlanarSolutionOn r α β f g (Icc 0 T) z)
+    (hw : IsPlanarSolutionOn r α β f g (Icc 0 T) w) (h₀ : z 0 = w 0) : z T = w T :=
+  ((hP.2 _ _).mpr ⟨z, h₀, rfl, hz⟩).symm.trans ((hP.2 _ _).mpr ⟨w, rfl, rfl, hw⟩)
+
+-- All coefficient and schedule assumptions also hold for one season with zero predator mass.
+example : SeasonalWeights 1 (fun _ => 1) (fun _ => 0) ∧
+    HasSeasons (fun _ => 1) (fun _ => 0) 0 1 [(true, 1)] ∧
+    [(true, (1 : ℝ))].IsChain (fun s t => s.1 ≠ t.1) ∧
+    HasCyclicMass [(true, 1)] 1 ∧ ¬ 2 ≤ [(true, (1 : ℝ))].length := by
+  refine ⟨?_, ⟨1, ⟨zero_lt_one, le_rfl⟩, zero_lt_one, ⟨fun _ _ => rfl, ?_⟩, rfl⟩,
+    by simp, Or.inr (Or.inl ⟨true, rfl⟩), by decide⟩
+  · refine ⟨zero_lt_one, continuous_const, continuous_const, fun _ => rfl, fun _ => rfl,
+      fun _ => ⟨zero_le_one, le_rfl⟩, ?_⟩
+    change MeasureTheory.volume (tsupport (fun _ : ℝ => (1 : ℝ)) ∩ tsupport (0 : ℝ → ℝ)) = 0
+    simp
+  · simp
+
+-- Relative to T = 3π, cosine has forcing order two but the shorter real period 2π.
+example : HasForcingOrder Real.cos (3 * π) 2 ∧ Function.Periodic Real.cos (2 * π) ∧
+    2 * π < (2 : ℝ) * (3 * π) := by
+  refine ⟨⟨by positivity, by decide, ?_, ?_⟩, Real.cos_periodic, by linarith [Real.pi_pos]⟩
+  · have h := Real.cos_periodic.nat_mul 3
+    norm_num only [Nat.cast_ofNat] at h ⊢
+    rwa [show (2 : ℝ) * (3 * π) = 3 * (2 * π) by ring]
+  · intro j hj hj₂ h
+    have hj₁ : j = 1 := by omega
+    subst j
+    have he := h 0
+    norm_num [show 3 * π = π + 2 * π by ring, Real.cos_add_two_pi] at he
 
 -- Two pieces of the same season at the period boundary contribute together, not separately.
 example : HasCyclicMass [(true, 1), (false, 3), (true, 2)] 3 := by

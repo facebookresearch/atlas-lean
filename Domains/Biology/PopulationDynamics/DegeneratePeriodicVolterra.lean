@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.Algebra.Support
+public import Mathlib.Topology.Homeomorph.Defs
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
@@ -246,14 +247,24 @@ theorem periodic_initial_eq_one {r A B T : ℝ} {α β : ℝ → ℝ} {z : ℝ �
   rw [← solution_end_eq_seasonMap hα hβ hz hw]
   simpa using hT 0
 
-/-- The planar weighted Hamiltonian equations for parameter `r`, time weights `α, β`,
-and responses `f,g` are `x' = -r α(t) f(y)` and `y' = r β(t) g(x)` at every real time.
-No signs are imposed on the planar coordinates.
+/-- On a time set `I`, a trajectory `z = (x,y)` solves the planar equations when its
+derivatives within `I` are `x' = -r α(t) f(y)` and `y' = r β(t) g(x)` at every `t ∈ I`.
+At the ends of a closed interval the derivatives are one-sided.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, (3.3). -/
-def IsPlanarSolution (r : ℝ) (α β f g : ℝ → ℝ) (z : ℝ → ℝ × ℝ) : Prop :=
-  ∀ t, HasDerivAt (fun s => (z s).1) (-r * α t * f (z t).2) t ∧
-    HasDerivAt (fun s => (z s).2) (r * β t * g (z t).1) t
+def IsPlanarSolutionOn (r : ℝ) (α β f g : ℝ → ℝ) (I : Set ℝ) (z : ℝ → ℝ × ℝ) : Prop :=
+  ∀ t ∈ I, HasDerivWithinAt (fun s => (z s).1) (-r * α t * f (z t).2) I t ∧
+    HasDerivWithinAt (fun s => (z s).2) (r * β t * g (z t).1) I t
+
+/-- The time-`T` map, at initial time zero, of `x' = -r α(t) f(y)`, `y' = r β(t) g(x)`.
+For `T > 0`, the graph of the specified planar homeomorphism `P` must equal the graph of
+initial and final pairs of solutions on `[0,T]`: `P(p) = q` if and only if such a solution
+starts at `p` and ends at `q`. In particular, both existence and a unique endpoint are required.
+
+Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Section 1 before (1.12),
+and Section 3, (3.3). -/
+def IsPoincareMap (r T : ℝ) (α β f g : ℝ → ℝ) (P : (ℝ × ℝ) ≃ₜ (ℝ × ℝ)) : Prop :=
+  0 < T ∧ ∀ p q, P p = q ↔ ∃ z, z 0 = p ∧ z T = q ∧ IsPlanarSolutionOn r α β f g (Icc 0 T) z
 
 /-- **Logarithmic coordinates for positive trajectories.**
 
@@ -265,9 +276,10 @@ The componentwise logarithms solve the planar system with both responses `s ↦ 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, (3.1)–(3.3). -/
 theorem log_isPlanarSolution {r : ℝ} {α β : ℝ → ℝ} {z : ℝ → ℝ × ℝ}
     (hz : IsPositiveSolution r α β z) :
-    IsPlanarSolution r α β (fun s => exp s - 1) (fun s => exp s - 1)
+    IsPlanarSolutionOn r α β (fun s => exp s - 1) (fun s => exp s - 1) univ
       (fun t => (log (z t).1, log (z t).2)) := by
-  intro t
+  intro t _
+  simp only [hasDerivWithinAt_univ]
   obtain ⟨hu, hv, hd₁, hd₂⟩ := hz t
   constructor
   · convert hd₁.log hu.ne' using 1
@@ -323,15 +335,31 @@ theorem periodic_solution_eq_one {r A B T : ℝ} {α β : ℝ → ℝ} {z : ℝ 
   · exact hprey s ⟨hs.1, h⟩
   · exact hpred s ⟨h, hs.2.le⟩
 
+/-- A seasonal weight pair has period `T > 0`, continuous nonnegative `T`-periodic weights,
+and a Lebesgue-null intersection of their closed supports. Either weight may vanish identically.
+
+Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, (2.1) and Lemma 2.2(i). -/
+def SeasonalWeights (T : ℝ) (α β : ℝ → ℝ) : Prop :=
+  0 < T ∧ Continuous α ∧ Continuous β ∧ Function.Periodic α T ∧ Function.Periodic β T ∧
+    (∀ t, 0 ≤ α t ∧ 0 ≤ β t) ∧ volume (tsupport α ∩ tsupport β) = 0
+
 /-- A degenerate weight pair of period `T > 0` consists of two continuous, nonnegative,
 `T`-periodic real weights with positive integrals over `[0,T]` whose closed supports have
 intersection of Lebesgue measure zero.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Section 2, (2.1). -/
 def DegenerateWeights (T : ℝ) (α β : ℝ → ℝ) : Prop :=
-  0 < T ∧ Continuous α ∧ Continuous β ∧ Function.Periodic α T ∧ Function.Periodic β T ∧
-    (∀ t, 0 ≤ α t ∧ 0 ≤ β t) ∧ (0 < ∫ t in 0..T, α t) ∧ (0 < ∫ t in 0..T, β t) ∧
-    volume (tsupport α ∩ tsupport β) = 0
+  SeasonalWeights T α β ∧ (0 < ∫ t in 0..T, α t) ∧ (0 < ∫ t in 0..T, β t)
+
+/-- A trajectory has forcing order `n` at period `T > 0` if `n` is a positive integer,
+`nT` is a period and `jT` is not a period for any positive integer `j < n`. This compares
+only integer multiples of the forcing period, not arbitrary positive real periods.
+
+Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Section 2.3, p. 27,
+immediately before (2.28). -/
+def HasForcingOrder {X : Type*} (z : ℝ → X) (T : ℝ) (n : ℕ) : Prop :=
+  0 < T ∧ 0 < n ∧ Function.Periodic z (n * T) ∧
+    ∀ j : ℕ, 0 < j → j < n → ¬ Function.Periodic z (j * T)
 
 /-- For real `r` and period parameter `P`, the nontrivial periodic data consist of initial
 pairs other than `(1,1)` of strictly positive solutions of the `r,α,β` Volterra equations
@@ -353,18 +381,18 @@ def HasCyclicMass (w : List (Bool × ℝ)) (A : ℝ) : Prop :=
       w = first :: (middle ++ [last]) ∧ (∀ s ∈ middle, s.2 = A) ∧
         (if first.1 = last.1 then first.2 + last.2 = A else first.2 = A ∧ last.2 = A)
 
-/-- For the time-`T` dynamics of the planar equations `x' = -r α f(y)`, `y' = r β g(x)`,
-a horseshoe on `L` symbols in `Q` means `L ≥ 2` nonempty pairwise disjoint compact subsets
-of `Q` realize every bi-infinite symbol sequence at times `kT`, `k ∈ ℤ`. For each positive
-integer `n`, an `n`-periodic code has a realizing `nT`-periodic trajectory.
+/-- A horseshoe for one specified planar homeomorphism `P` in `Q` on `L ≥ 2` symbols:
+there are `L` pairwise disjoint, nonempty compact sets in `Q`. Each two-sided word `s` is
+realized by a point `p ∈ Q` whose integer iterates `Pᵏ(p)` lie in the sets labeled `s(k)`.
+For every positive integer `n` for which `s` is `n`-periodic, a realizing point can be
+chosen with `Pⁿ(p) = p`. Negative iterates use the inverse of the same homeomorphism.
 
-Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Definition 1.1 and (3.3). -/
-def HasSymbolicDynamics (r T : ℝ) (α β f g : ℝ → ℝ) (L : ℕ) (Q : Set (ℝ × ℝ)) : Prop :=
+Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Definition 1.1. -/
+def HasSymbolicDynamics (P : (ℝ × ℝ) ≃ₜ (ℝ × ℝ)) (L : ℕ) (Q : Set (ℝ × ℝ)) : Prop :=
   2 ≤ L ∧ ∃ H : Fin L → Set (ℝ × ℝ), (∀ i, (H i).Nonempty ∧ IsCompact (H i) ∧ H i ⊆ Q) ∧
     (∀ i j, i ≠ j → Disjoint (H i) (H j)) ∧ ∀ s : ℤ → Fin L,
-    let realizes := fun z : ℝ → ℝ × ℝ => IsPlanarSolution r α β f g z ∧
-      ∀ k : ℤ, z (k * T) ∈ H (s k)
-    (∃ z, realizes z) ∧ ∀ n : ℕ, 0 < n → Function.Periodic s (n : ℤ) →
-      ∃ z, realizes z ∧ Function.Periodic z (n * T)
+    let realizes := fun p : ℝ × ℝ => ∀ k : ℤ, (P ^ k) p ∈ H (s k)
+    (∃ p ∈ Q, realizes p) ∧ ∀ n : ℕ, 0 < n → Function.Periodic s (n : ℤ) →
+      ∃ p ∈ Q, realizes p ∧ (P ^ n) p = p
 
 end DegeneratePeriodicVolterra

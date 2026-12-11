@@ -65,31 +65,30 @@ theorem_wanted diagonal_periodic_multiplicity {T A r : ℝ} {α β : ℝ → ℝ
     Nonempty (Fin (if Even n then n else n - 1) ↪
       {p : ℝ × ℝ // p ∈ periodicData r α β (n * T) ∧ p.1 = p.2})
 
-/-- **Multiplicity at the least real period.**
+/-- **Multiplicity at a given subharmonic order.**
 
 * `T > 0`.
 * `α` and `β` are continuous, nonnegative, and `T`-periodic.
 * Both weights have positive integral over `[0,T]`; their closed supports intersect in a null set.
-* `T` is the least common positive period of the two weights.
 * There are `m ≥ 1` alternating pairs, starting with either type; all masses equal `A > 0`.
 * `r > 0` and `r > 2/A`.
 * The natural numbers `n,m` satisfy `n m > 2`.
 
 At least `φ(n m)` positive non-equilibrium solutions with distinct diagonal initial data have
-least positive real period `nT`. When `m = 1` and `n m` is odd, these solutions can be chosen
-in distinct classes modulo shifts by integer multiples of `T`.
+period `nT` and no period `jT` for positive integers `j < n`. This is minimality among integer
+multiples of `T`. When `m = 1` and `n m` is odd, the solutions can be chosen in distinct classes
+modulo shifts by integer multiples of `T`.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, (2.22)–(2.24),
-Theorem 2.4 and Proposition 2.3; the period convention is in Section 1 following (1.7). -/
+Theorem 2.4 and Proposition 2.3; the period convention is on p. 27 before (2.28). -/
 theorem_wanted totient_minimal_period {T A r : ℝ} {α β : ℝ → ℝ} {n m : ℕ} (prey : Bool)
     (hw : DegenerateWeights T α β)
-    (hT : IsLeast {p : ℝ | 0 < p ∧ Function.Periodic α p ∧ Function.Periodic β p} T)
     (hm : 1 ≤ m) (hnm : 2 < n * m)
     (hs : HasSeasons α β 0 T (List.replicate m [(prey, A), (!prey, A)]).flatten)
     (hr : 0 < r) (hcrit : 2 / A < r) :
     ∃ z : Fin (n * m).totient → ℝ → ℝ × ℝ, Function.Injective (fun i => z i 0) ∧
       (∀ i, IsPositiveSolution r α β (z i) ∧ z i 0 ≠ (1, 1) ∧ (z i 0).1 = (z i 0).2 ∧
-        IsLeast {p : ℝ | 0 < p ∧ Function.Periodic (z i) p} (n * T)) ∧
+        HasForcingOrder (z i) T n) ∧
       (m = 1 → Odd (n * m) → ∀ i j, i ≠ j → ∀ k : ℤ, z i (k * T) ≠ z j 0)
 
 /-- **Existence of harmonics by season count.**
@@ -113,22 +112,23 @@ theorem_wanted harmonic_iff_four_seasons {T : ℝ} {α β : ℝ → ℝ} {w : Li
 
 * `T > 0`.
 * `α` and `β` are continuous, nonnegative, and `T`-periodic.
-* Both weights have positive integral over `[0,T]`; their closed supports intersect in a null set.
+* The closed supports intersect in a Lebesgue-null set. Either weight may vanish identically.
 * The seasons in `w` alternate on `[0,T]` and each has positive mass.
 * After joining the first and last seasons if of the same type, all masses equal `A > 0`.
 * `r > 0` and `r > 2/A`.
 
 Solutions of every subharmonic order `n ≥ 2` exist exactly when `w` has at least two seasons.
-An order-`n` solution repeats after `nT` but not after `jT` for `1 ≤ j < n`. The two positive
-weight integrals already exclude the case of a missing species season here.
+An order-`n` solution repeats after `nT` but not after `jT` for `1 ≤ j < n`. A single prey
+or predator season is admissible in the hypotheses; it does not support all orders.
 
-Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 2.6. -/
+Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Lemma 2.2(i) and
+Theorem 2.6. -/
 theorem_wanted all_orders_iff_two_seasons {T A r : ℝ} {α β : ℝ → ℝ}
-    {w : List (Bool × ℝ)} (hw : DegenerateWeights T α β) (hs : HasSeasons α β 0 T w)
+    {w : List (Bool × ℝ)} (hw : SeasonalWeights T α β) (hs : HasSeasons α β 0 T w)
     (ha : w.IsChain (fun s t => s.1 ≠ t.1)) (hm : HasCyclicMass w A)
     (hr : 0 < r) (hcrit : 2 / A < r) :
     (∀ n : ℕ, 2 ≤ n → ∃ z, IsPositiveSolution r α β z ∧ z 0 ≠ (1, 1) ∧
-      Function.Periodic z (n * T) ∧ ∀ j : ℕ, 0 < j → j < n → ¬ Function.Periodic z (j * T)) ↔
+      HasForcingOrder z T n) ↔
       2 ≤ w.length
 
 /-- **Harmonics for two seasons of each type.**
@@ -163,8 +163,9 @@ theorem_wanted two_pair_harmonics {T A₁ A₂ B₁ B₂ r : ℝ} {α β : ℝ �
 
 There is `R ≥ 0` such that for each `r > R` there is `K ≥ 0`, uniform over continuous,
 nonnegative, `T`-periodic extensions `β` of `b` from `[0,T₀]`. If `∫_[T₀,T] β > K`, the
-time-`T` dynamics of `x′ = -r α f(y)`, `y′ = r β g(x)` realizes every two-sided `L`-symbol
-code, with periodic realizations for periodic codes, on a compact set in the closed first quadrant.
+return homeomorphism `P` of `x′ = -r α f(y)`, `y′ = r β g(x)` has a horseshoe on a compact
+set in the closed first quadrant. Integer iterates of that same `P` realize all two-sided
+`L`-symbol codes, with periodic realizations for periodic codes.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 3.1,
 conditions (c1), (c2), and the choice of the threshold in (3.19). -/
@@ -179,7 +180,7 @@ theorem_wanted chaotic_time_map {T T₀ : ℝ} {f g α b : ℝ → ℝ} {L : ℕ
     (hb₀ : ∀ t ∈ Icc 0 T₀, 0 ≤ b t) (hov : ∃ t ∈ Icc 0 T₀, 0 < α t * b t) :
     ∃ R ≥ (0 : ℝ), ∀ r > R, ∃ K ≥ (0 : ℝ), ∀ β : ℝ → ℝ,
       Continuous β → Function.Periodic β T → (∀ t, 0 ≤ β t) → EqOn β b (Icc 0 T₀) →
-      K < (∫ t in T₀..T, β t) → ∃ Q : Set (ℝ × ℝ), IsCompact Q ∧
-        Q ⊆ Ici 0 ×ˢ Ici 0 ∧ HasSymbolicDynamics r T α β f g L Q
+      K < (∫ t in T₀..T, β t) → ∃ P : (ℝ × ℝ) ≃ₜ (ℝ × ℝ), IsPoincareMap r T α β f g P ∧
+        ∃ Q : Set (ℝ × ℝ), IsCompact Q ∧ Q ⊆ Ici 0 ×ˢ Ici 0 ∧ HasSymbolicDynamics P L Q
 
 end DegeneratePeriodicVolterra
