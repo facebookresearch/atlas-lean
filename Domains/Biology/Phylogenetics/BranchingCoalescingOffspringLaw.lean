@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Analytic.OfScalars
 public import Mathlib.Analysis.Meromorphic.Order
 import Mathlib.Analysis.Normed.Group.FunctionSeries
+import Mathlib.Topology.Order.DenselyOrdered
 public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -633,7 +634,8 @@ private theorem sum_iff_integrable (k : ℕ) {z : ℝ} (hz : 0 ≤ z) : Summable
   simp_rw [hw] at h
   exact (ENNReal.summable_toReal h.ne).congr fun t => ENNReal.toReal_ofReal (hn t)
 
-private theorem sum_below_radius (k : ℕ) (x : NNReal) (hx : (x : ℝ≥0∞) < (r.offspringSeries k).radius) :
+private theorem sum_below_radius (k : ℕ) (x : NNReal)
+    (hx : (x : ℝ≥0∞) < (r.offspringSeries k).radius) :
     Summable (r.gfTerm k x) := by
   apply (r.sum_iff_integrable k x.2).2
   rw [← Measure.sum_smul_dirac (r.offspring k).toMeasure]
@@ -683,7 +685,7 @@ private theorem series_eq_real_of_sum (k : ℕ) (z : ℝ) (hz : 0 ≤ z) (hs : S
   rw [(r.offspring k).integral_eq_tsum _ hi, Complex.ofReal_tsum]
   change FormalMultilinearSeries.ofScalarsSum _ _ = _
   rw [FormalMultilinearSeries.ofScalars_sum_eq]
-  simp only [smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_pow, id_eq]
+  simp only [smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_pow]
 
 private theorem disk_extension (R : NNReal) :
     ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 R) ∧ ∀ z : ℝ, 0 ≤ z →
@@ -750,7 +752,8 @@ private theorem comb_lower (n : ℕ) : r.weight (.down false) 0 *
   apply (ENNReal.toReal_le_toReal ENNReal.ofReal_ne_top ((r.offspring 0).apply_ne_top n)).2
   rw [offspring, PMF.map_apply]
   classical
-  let f (t : Excursion) : ℝ≥0∞ := if n = marks t then r.historyLaw 0 t else 0
+  let f (t : Excursion) : ℝ≥0∞ :=
+    @ite ℝ≥0∞ (n = marks t) (Classical.propDecidable _) (r.historyLaw 0 t) 0
   change ENNReal.ofReal (r.weight (markedComb n) 0) ≤ ∑' t, f t
   calc
     _ = f (markedComb n) := by simp only [f, comb_marks, ite_true]; rfl
@@ -788,6 +791,7 @@ private theorem sum_right_step (k : ℕ) {x : ℝ} (hx : 0 < x) (hs : Summable (
   obtain ⟨b, hb, hsum⟩ := h
   have hmaj (t : Excursion) (y : ℝ) (hy : y ∈ Set.Icc 0 b) :
       ‖r.gfTerm (k + 1) y t‖ ≤ r.gfTerm (k + 1) b t := by
+    unfold gfTerm
     rw [Real.norm_of_nonneg (mul_nonneg (r.weight_nonneg _ _) (pow_nonneg hy.1 _))]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hy.1 hy.2 _) (r.weight_nonneg _ _)
   have hc : ContinuousAt (r.gen (k + 1)) x := by
@@ -830,7 +834,7 @@ private theorem not_sum_at_radius (R : NNReal) (hR : 0 < (R : ℝ))
   obtain ⟨K, hK⟩ := r.high_radius (R + 2)
   have hbase : ∃ b > (R : ℝ), Summable (r.gfTerm K b) := by
     refine ⟨((R + 1 : NNReal) : ℝ), by simp, r.sum_below_radius K _ (lt_of_lt_of_le ?_ hK)⟩
-    exact ENNReal.coe_lt_coe.mpr (by linarith : R + 1 < R + 2)
+    exact ENNReal.coe_lt_coe.mpr (add_lt_add_right (by norm_num : (1 : NNReal) < 2) R)
   have hdown (d k : ℕ) (hk : k + d = K) : ∃ b > (R : ℝ), Summable (r.gfTerm k b) := by
     induction d generalizing k with
     | zero => exact (show k = K by omega) ▸ hbase
@@ -876,7 +880,8 @@ theorem offspring_pgf_pole : ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.off
   apply r.sum_of_partial_bound 0 R.2 (C := ‖c‖)
   intro d
   have hcont : Continuous (fun y : ℝ => r.partialG d 0 y) := by unfold partialG gfTerm; fun_prop
-  refine le_of_tendsto_of_tendsto hcont.continuousWithinAt (hc.comp ht).norm ?_
+  have hnb : (𝓝[<] (R : ℝ)).NeBot := nhdsLT_neBot (R : ℝ)
+  refine le_of_tendsto_of_tendsto (b := 𝓝[<] (R : ℝ)) hcont.continuousWithinAt (hc.comp ht).norm ?_
   filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds hp)] with y hy hy₀
   let x : NNReal := ⟨y, le_of_lt hy₀⟩
   have hs := hxs x (show x < R from hy)
