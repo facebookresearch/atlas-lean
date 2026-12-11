@@ -1,6 +1,6 @@
 # Weak lower semicontinuity and minimisation in Hilbert space
 
-The pages here define convex and coercive functionals and weak lower semicontinuity on a Hilbert space, relate norm and weak lower semicontinuity for convex functions, and give the existence of minimisers on bounded and on weakly closed sets.
+The pages here define convex and strictly convex functions, together with norm and weak sequential lower semicontinuity and coercivity for functionals on a Hilbert space, relate the two kinds of lower semicontinuity for convex functions, and give the existence of minimisers on weakly closed bounded sets, on norm-closed bounded convex sets and, for coercive convex functionals, on the whole space.
 
 ## Minimisation
 
