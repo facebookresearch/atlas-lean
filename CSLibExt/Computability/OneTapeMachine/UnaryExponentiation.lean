@@ -196,8 +196,8 @@ private theorem initialTape (n : ℕ) : (initial M (List.replicate n true)).tape
     · simp [initial, ones, work, layout, hz, hi, le_of_not_gt hz, List.getElem?_replicate,
         show ¬z.toNat < n by omega]
 
-/-- **Exact unary exponentiation on one tape.** On `n` one bits this machine accepts with its head
-at cell zero. Its entire tape then matches the blank-padded unary word of length `2 ^ n`; in
+/-- **Exact unary exponentiation on one tape.** On $n$ one bits this machine accepts with its head
+at cell zero. Its entire tape then matches the blank-padded unary word of length $2^n$; in
 particular an empty input produces one bit, not an empty word.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
