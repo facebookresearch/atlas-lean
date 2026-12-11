@@ -62,6 +62,58 @@ Sources: Devadoss and Petti, *A Space of Phylogenetic Networks*, §§2.3 and 3.2
 def chamberSplits {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) : Finset (Finset (Fin (m + 1))) :=
   (cycleGraph (m + 1))ᶜ.edgeFinset.image (chordSide π)
 
+private theorem diagonal_rep {m : ℕ} {d : Sym2 (Fin (m + 1))}
+    (hd : d ∈ (cycleGraph (m + 1))ᶜ.edgeFinset) : ∃ a b, a < b ∧ d = s(a, b) := by
+  induction d using Sym2.inductionOn with
+  | _ a b =>
+    have hab := ((cycleGraph (m + 1)).compl_adj a b).mp (mem_edgeFinset.mp hd)
+    rcases lt_or_gt_of_ne hab.1 with h | h
+    · exact ⟨a, b, h, rfl⟩
+    · exact ⟨b, a, h, Sym2.eq_swap⟩
+
+private theorem chordSide_ordered {m : ℕ} (π : Equiv.Perm (Fin (m + 1)))
+    {a b : Fin (m + 1)} (h : a < b) :
+    chordSide π s(a, b) = let t := (Finset.Ioc a b).map π.toEmbedding
+                         if 0 ∈ t then tᶜ else t := by
+  simp [chordSide, min_eq_left h.le, max_eq_right h.le]
+
+private theorem chordSide_injOn {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) :
+    Set.InjOn (chordSide π) (cycleGraph (m + 1))ᶜ.edgeSet := by
+  intro d hd e he h
+  obtain ⟨a, b, hab, rfl⟩ := diagonal_rep (mem_edgeFinset.mpr hd)
+  obtain ⟨u, v, huv, rfl⟩ := diagonal_rep (mem_edgeFinset.mpr he)
+  rw [chordSide_ordered π hab, chordSide_ordered π huv] at h
+  let A := (Finset.Ioc a b).map π.toEmbedding
+  let B := (Finset.Ioc u v).map π.toEmbedding
+  change (if 0 ∈ A then Aᶜ else A) = (if 0 ∈ B then Bᶜ else B) at h
+  have hA : π 0 ∉ A := by simp [A, mem_map_equiv]
+  have hB : π 0 ∉ B := by simp [B, mem_map_equiv]
+  have hAB : A = B := by
+    split at h <;> split at h
+    · simpa using congrArg Compl.compl h
+    · exact False.elim (hB (h ▸ Finset.mem_compl.mpr hA))
+    · exact False.elim (hA (h.symm ▸ Finset.mem_compl.mpr hB))
+    · exact h
+  have hi := Finset.map_injective π.toEmbedding hAB
+  have hb : b = v := le_antisymm
+    (Finset.mem_Ioc.mp (hi ▸ Finset.mem_Ioc.mpr ⟨hab, le_rfl⟩)).2
+    (Finset.mem_Ioc.mp (hi.symm ▸ Finset.mem_Ioc.mpr ⟨huv, le_rfl⟩)).2
+  subst v
+  have hc := congrArg Finset.card hi
+  simp only [Fin.card_Ioc] at hc
+  have ha : a = u := Fin.ext (by omega)
+  subst u
+  rfl
+
+/-- For any side labelling of an `(m + 1)`-gon with `m + 1 ≥ 3`, its diagonal splits are
+all distinct and their number is `(m + 1) * (m + 1 - 3) / 2`.
+
+Sources: Devadoss and Petti, *A Space of Phylogenetic Networks*, §§2.3 and 3.2. -/
+theorem card_chamberSplits {m : ℕ} (hm : 2 ≤ m) (π : Equiv.Perm (Fin (m + 1))) :
+    (chamberSplits π).card = (m + 1) * (m + 1 - 3) / 2 := by
+  rw [chamberSplits, Finset.card_image_of_injOn (by simpa using chordSide_injOn π)]
+  exact card_edgeFinset_compl_cycleGraph (by omega)
+
 /-- For the side labelling `π` of an `(m + 1)`-gon the closed orthant consists of the
 nonnegative real split weights which vanish off the internal splits of that polygon.
 

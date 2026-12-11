@@ -23,6 +23,13 @@ example : chordSide (Equiv.refl (Fin 4)) s(0, 2) = {1, 2} := by decide
 -- the same convention keeps the opposite side rather than counting the split twice.
 example : chordSide (Equiv.swap (0 : Fin 4) 1) s(0, 2) = {1, 3} := by decide
 
+-- The same vertex occurs in two distinct pentagon chambers: {1, 2} is shared,
+-- whereas {2, 3} occurs only in the first of these two labellings.
+example : let A := chamberSplits (Equiv.refl (Fin 5))
+          let B := chamberSplits (Equiv.swap (3 : Fin 5) 4)
+          ({1, 2} : Finset (Fin 5)) ∈ A ∩ B ∧ ({2, 3} : Finset (Fin 5)) ∈ A \ B := by
+  decide
+
 example (x : Space 3) : (Finset.univ.filter fun s => coordinates x s ≠ 0).card ≤ 2 :=
   card_support_le (m := 3) (by decide) x
 
