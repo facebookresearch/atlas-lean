@@ -31,7 +31,10 @@ namespace DomainsTest.Biology.Phylogenetics.QuartetInference
 
 open Domains.Biology.Phylogenetics.QuartetInference
 
-private def seeds : Finset (ProfileData (Fin 10)) :=
+/-- The seven profiles for two joined four-cycles with one reticulation leaf and two neighboring
+cherries on each side, with taxa indexed and ties broken as described above.
+Sources: Frohn et al., doi:10.1007/s00026-026-00830-0, Def. 3.4, specialized here. -/
+def seeds : Finset (ProfileData (Fin 10)) :=
   {cycleProfile 5 1 0 3, cycleProfile 0 6 5 8, treeProfile 1 3 6 8,
    treeProfile 1 2 0 5, treeProfile 3 4 0 5, treeProfile 6 7 0 5, treeProfile 8 9 0 5}
 

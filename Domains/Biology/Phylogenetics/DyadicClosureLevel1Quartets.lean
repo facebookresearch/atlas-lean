@@ -52,7 +52,8 @@ private theorem tree_within {X : Type*} [DecidableEq X] {a b c d : X} {s : Finse
 
 private theorem cycle_within {X : Type*} [DecidableEq X] {a b c d : X} {s : Finset X} :
     Within (cycleProfile a b c d) s ↔ a ∈ s ∧ b ∈ s ∧ c ∈ s ∧ d ∈ s := by
-  simp [Within, cycleProfile, Finset.insert_subset_iff] <;> tauto
+  simp [Within, cycleProfile, Finset.insert_subset_iff]
+  tauto
 
 /-- Single conclusions of the four dyadic rules: R1 and R3 each have two conclusions;
 R2 and R4 each have one. The triadic rule R4* is not included.
