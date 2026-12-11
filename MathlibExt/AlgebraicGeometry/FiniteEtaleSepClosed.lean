@@ -16,7 +16,7 @@ Let `k` be a separably closed field. The functor of `k`-points
 `fintypeFibreFunctor (𝟙 (Spec k))`, which sends a finite étale scheme `Y` over `Spec k` to the
 finite set of morphisms `Spec k ⟶ Y` over `Spec k`, is an equivalence from the category of finite
 étale schemes over `Spec k` to the category of finite sets
-(`MathlibExt.AlgebraicGeometry.EtaleFibreFrobenius.finiteEtalePointsEquivalence`).
+(`WantedExt.AlgebraicGeometry.FiniteEtaleSepClosedWanted.finiteEtalePointsEquivalence`).
 
 The proof writes a finite étale `k`-scheme as the constant scheme `∐_P Spec k` on a finite set `P`
 (`AlgebraicGeometry.Scheme.finiteEtaleIsoConstant`): its `k`-points are the inclusions of the
@@ -197,19 +197,23 @@ private theorem pointsFunctor_full : (fintypeFibreFunctor (𝟙 (Spec (.of k))))
     rw [Category.assoc, ← Category.assoc (isoConstant Y).inv.left, ← Over.comp_left,
       Iso.inv_hom_id, Over.id_left, Category.id_comp, constantι_constantDesc]
 
-/-- **Finite étale schemes over a separably closed field.** Let `k` be a separably closed field.
-There is an equivalence `F` from the category of finite étale schemes over `Spec k` to the
-category of finite sets, including the empty set, whose composite with the inclusion of finite
-sets into types is naturally isomorphic to `fibreFunctor` at the identity of `Spec k`: the functor
-sending `Y` to its `k`-points `{s : Spec k ⟶ Y.left // s ≫ Y.hom = 𝟙 (Spec k)}`, with morphisms
-acting by postcomposition. The equivalence is `fintypeFibreFunctor (𝟙 (Spec k))`.
+end MathlibExt.AlgebraicGeometry.EtaleFibreFrobenius
 
-Source: The Stacks Project, Example 58.5.1
-([Tag 0BN8](https://stacks.math.columbia.edu/tag/0BN8)): for `k` separably algebraically closed,
-the category of finite étale schemes over `Spec k` is equivalent to the category of finite sets,
-since a scheme étale over `k` is a disjoint union of spectra of finite separable field extensions
-of `k` (Lemma 29.37.7, [Tag 02GL](https://stacks.math.columbia.edu/tag/02GL)). That the functor of
-`k`-points is such an equivalence, and its comparison with `fibreFunctor`, are derived here. -/
+namespace WantedExt.AlgebraicGeometry.FiniteEtaleSepClosedWanted
+
+open MathlibExt.AlgebraicGeometry.EtaleFibreFrobenius
+
+/-- Over a separably closed field `k`, the functor of `k`-points is an equivalence from finite
+étale schemes over `Spec k` to finite sets, including the empty set. Its inclusion into `Type`
+is naturally isomorphic to `fibreFunctor` at the identity of `Spec k`, whose objects are
+`{s : Spec k ⟶ Y.left // s ≫ Y.hom = 𝟙 (Spec k)}` and whose morphisms act by postcomposition.
+
+The constant-scheme classification `finiteEtaleIsoConstant` and the identification of its
+points `pointsEquivOfIsoConstant` explain this equivalence.
+
+Sources: Stacks Project, Example 58.5.1 (Tag 0BN8),
+https://stacks.math.columbia.edu/tag/0BN8, and Lemma 29.37.7 (Tag 02GL),
+https://stacks.math.columbia.edu/tag/02GL. -/
 theorem finiteEtalePointsEquivalence (k : Type u) [Field k] [IsSepClosed k] :
     ∃ F : FiniteEtaleOver (Spec (.of k)) ⥤ FintypeCat.{u},
       F.IsEquivalence ∧
@@ -218,4 +222,4 @@ theorem finiteEtalePointsEquivalence (k : Type u) [Field k] [IsSepClosed k] :
     Functor.IsEquivalence.mk pointsFunctor_faithful pointsFunctor_full pointsFunctor_essSurj,
     ⟨Iso.refl _⟩⟩
 
-end MathlibExt.AlgebraicGeometry.EtaleFibreFrobenius
+end WantedExt.AlgebraicGeometry.FiniteEtaleSepClosedWanted
