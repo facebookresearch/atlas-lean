@@ -59,7 +59,6 @@ theorem IsFirstArc.secondDeriv {f q : ℝ → ℝ} {U x : ℝ}
   have he : deriv q =ᶠ[𝓝 x] fun z => -z / (q z + f z) := by
     filter_upwards [Ioo_mem_nhds hx.1 hx.2] with z hz using (slope hz).deriv
   rw [(hd.congr_of_eventuallyEq he).deriv]
-  dsimp only [id_eq]
   field_simp [hs] <;> ring
 
 /-- If `f` is differentiable, `f'` is continuous, with `f'(u) < 2` beyond some real `R`,
@@ -83,7 +82,8 @@ theorem eventually_concave_firstArc {f : ℝ → ℝ} (hf : Differentiable ℝ f
   · have low {z : ℝ} (hz : z ∈ Icc 0 x) : m ≤ f z :=
       hm (mem_image_of_mem f ⟨hz.1, hz.2.trans hnear⟩)
     have fence : ∀ ⦃z⦄, z ∈ Icc 0 x → -q z ≤ z - q 0 := by
-      apply image_le_of_deriv_right_lt_deriv_boundary
+      apply image_le_of_deriv_right_lt_deriv_boundary (f := fun z => -q z)
+        (B := fun z => z - q 0) (a := 0) (b := x)
         (f' := fun z => -(-z / (q z + f z))) (B' := fun _ => 1)
       · exact (arc.continuousOn.mono (Icc_subset_Icc_right hx.2.le)).neg
       · intro z hz
@@ -94,7 +94,9 @@ theorem eventually_concave_firstArc {f : ℝ → ℝ} (hf : Differentiable ℝ f
       · intro z hz he
         have hmz := low ⟨hz.1, hz.2.le⟩
         have hzR := hz.2.le.trans hnear
-        have hzS : z < q z + f z := by linarith [le_max_left R M]
+        have hzS : z < q z + f z := by
+          dsimp [B] at hH
+          linarith [le_max_left R M]
         rw [neg_div, neg_neg, div_lt_one (hz.1.trans_lt hzS)]
         exact hzS
     have hxq := fence ⟨hx.1.le, le_rfl⟩
