@@ -22,7 +22,7 @@ Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networ
 implications for tree-based networks*, equation (1), https://doi.org/10.1137/19M1297403. -/
 def pairs (b : Bool) : ℕ → List Bool
   | 0 => []
-  | n + 1 => b :: !b :: pairs b n
+  | n + 1 => b :: (!b) :: pairs b n
 
 /-- An even word is read in pairs. Within each pair exactly one bit is set; at every join
 at least one bit is set. The extra bits `l` and `r` supply the outside bits at its two ends.
@@ -39,20 +39,20 @@ def Fits (l r : Bool) : List Bool → Prop
 private theorem length_pairs (b : Bool) (n : ℕ) : (pairs b n).length = 2 * n := by
   induction n with
   | zero => rfl
-  | succ n ih => simp [pairs, ih]; omega
+  | succ n ih => simp only [pairs, List.length_cons, ih]; omega
 
 private theorem true_run (l r : Bool) (q : ℕ) : Fits l r (pairs true q) ↔
     (q = 0 ∨ r = true) ∧ (l = true ∨ r = true) := by
   induction q generalizing l with
   | zero => simp [pairs, Fits]
-  | succ q ih => cases l <;> cases r <;> simp [pairs, Fits, ih]
+  | succ q ih => cases l <;> cases r <;> simp [pairs.eq_2, Fits.eq_3, ih]
 
 private theorem fit_runs (l r : Bool) (p q : ℕ) :
     Fits l r (pairs false p ++ pairs true q) ↔
     (p = 0 ∨ l = true) ∧ (q = 0 ∨ r = true) ∧ (l = true ∨ r = true) := by
   induction p generalizing l with
-  | zero => simp [pairs, true_run]
-  | succ p ih => cases l <;> cases r <;> simp [pairs, Fits, ih]
+  | zero => simp [pairs.eq_1, true_run]
+  | succ p ih => cases l <;> cases r <;> simp [pairs.eq_2, Fits.eq_3, ih]
 
 private theorem runs_of_fit (l r : Bool) (w : List Bool) (h : Fits l r w) :
     ∃ p q, w = pairs false p ++ pairs true q := by
@@ -63,11 +63,11 @@ private theorem runs_of_fit (l r : Bool) (w : List Bool) (h : Fits l r w) :
     obtain ⟨_, hab, ht⟩ := h
     obtain ⟨p, q, he⟩ := runs_of_fit b r w ht
     cases a <;> cases b <;> try exact False.elim (hab rfl)
-    · exact ⟨p + 1, q, by simp [pairs, he]⟩
+    · exact ⟨p + 1, q, by rw [he]; rfl⟩
     · have hz := ((fit_runs false r p q).mp (he ▸ ht)).1
       have hp : p = 0 := hz.resolve_right (by decide)
       subst p
-      exact ⟨0, q + 1, by simp [pairs] at he ⊢; exact he⟩
+      exact ⟨0, q + 1, by change true :: false :: w = true :: false :: pairs true q; rw [he]; rfl⟩
 
 /-- A binary word with two extra endpoint bits `l,r` satisfies the alternating constraints iff
 it is `(01)^p(10)^q`, with a set left endpoint when `p>0`, a set right endpoint when `q>0`,
@@ -100,7 +100,9 @@ private theorem runs_inj {p q p' q' : ℕ}
     cases p' with
     | zero => cases q' <;> simp [pairs] at h
     | succ m =>
-      simp only [pairs, List.cons_append, List.cons.injEq, true_and] at h
+      change false :: true :: (pairs false n ++ pairs true q) =
+        false :: true :: (pairs false m ++ pairs true q') at h
+      have h := (List.cons.inj (List.cons.inj h).2).2
       obtain ⟨rfl, rfl⟩ := ih h
       exact ⟨rfl, rfl⟩
 
@@ -121,7 +123,8 @@ requires one of its two bits, a paired tail at least one, and each unpaired end 
 For a crown the last and first bits share a tail, giving the disjunction at the cut.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, Definition 2.4 and §4.3, https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, Definition 2.4 and §4.3,
+https://doi.org/10.1137/19M1297403. -/
 def Shape.Accepts : Shape → List Bool → Prop
   | .crown k, w => w.length = 2 * (k + 2) ∧ (Fits false true w ∨ Fits true false w)
   | .nFence k, w => ∃ u, w = u ++ [true] ∧ u.length = 2 * k ∧ Fits false true u
@@ -157,8 +160,11 @@ private theorem fit_left (k : ℕ) (u : List Bool) (hl : u.length = 2 * k) :
   · rintro ⟨p, q, rfl, hp, _, _⟩
     have : p = 0 := hp.resolve_right (by decide)
     subst p
-    simp only [pairs, List.nil_append, length_pairs] at hl ⊢
-    congr 1 <;> omega
+    change (pairs true q).length = 2 * k at hl
+    rw [length_pairs] at hl
+    have : q = k := by omega
+    subst q
+    rfl
   · rintro rfl
     exact ⟨0, k, rfl, Or.inl rfl, Or.inr rfl, Or.inr rfl⟩
 
@@ -169,8 +175,10 @@ private theorem fit_right (k : ℕ) (u : List Bool) (hl : u.length = 2 * k) :
   · rintro ⟨p, q, rfl, _, hq, _⟩
     have : q = 0 := hq.resolve_right (by decide)
     subst q
-    simp only [pairs, List.append_nil, length_pairs] at hl ⊢
-    congr 1 <;> omega
+    simp only [pairs.eq_1, List.append_nil, length_pairs] at hl
+    have : p = k := by omega
+    subst p
+    exact List.append_nil _
   · rintro rfl
     exact ⟨k, 0, by simp [pairs], Or.inr rfl, Or.inl rfl, Or.inl rfl⟩
 
@@ -190,8 +198,10 @@ theorem Shape.accepts_iff (s : Shape) (w : List Bool) : s.Accepts w ↔ ∃ i, w
     · rintro ⟨i, rfl⟩
       change Bool at i
       cases i
-      · exact ⟨length_pairs _ _, Or.inr ((fit_right _ _ (length_pairs _ _)).mpr rfl)⟩
-      · exact ⟨length_pairs _ _, Or.inl ((fit_left _ _ (length_pairs _ _)).mpr rfl)⟩
+      · exact ⟨length_pairs false (k + 2),
+          Or.inr ((fit_right _ _ (length_pairs false (k + 2))).mpr rfl)⟩
+      · exact ⟨length_pairs true (k + 2),
+          Or.inl ((fit_left _ _ (length_pairs true (k + 2))).mpr rfl)⟩
   | nFence k =>
     constructor
     · rintro ⟨u, rfl, hl, h⟩
@@ -229,7 +239,8 @@ theorem Shape.word_injective (s : Shape) : Function.Injective s.word := by
   | crown k =>
     intro a b h
     change Bool at a b
-    cases a <;> cases b <;> simp_all [Shape.word, pairs]
+    change pairs a (k + 2) = pairs b (k + 2) at h
+    exact (List.cons.inj h).1
   | nFence k => intro a b _; exact Subsingleton.elim (α := Unit) a b
   | wFence k => intro a; exact nomatch a
   | mFence k =>
