@@ -72,8 +72,10 @@ Fixing coordinates means the restricted table simply ignores their previous valu
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §4.4, Lemma 4.21, p. 101, using Corollary 3.22, pp. 76–77.
-This is the half-retention case with degree in place of decision-tree depth; the binomial
-symmetry gives the stated finite cutoff. -/
+The source states the corresponding bound for $\delta$-random restrictions with $\delta > 0$
+and $k \ge 1$, with decision-tree depth in place of degree, weight above degree $3k/\delta$
+and factor $3$; the source does not state the degree form, the cutoff $\max\{2k-1,0\}$ or
+the factor $2$. -/
 theorem restriction_degree_tail {n k : ℕ} (f : BoolCube n → ℝ)
     (hf : ∀ x, f x = 1 ∨ f x = -1) :
     let g := fun (J : Finset (Fin n)) (z x : BoolCube n) => f (fun i => if i ∈ J then x i else z i)
