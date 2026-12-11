@@ -28,9 +28,12 @@ open MeasureTheory Real Set Filter Topology
 
 namespace EulerLotka
 
-/-- For a measurable, integrable, nonnegative and nonincreasing density on the positive
-half-line with strictly positive mass, and a positive discount `r`, the integral of
-`ψ(a) exp(-ra/v)` is strictly concave in the speed `v > 0`. Normalization is not necessary.
+/-- The integral of `ψ(a) exp(-ra/v)` is strictly concave in the speed `v > 0`.
+
+* The density `ψ` is measurable on `ℝ` and integrable on the positive half-line.
+* It is nonnegative and nonincreasing on the positive half-line.
+* Its integral on the positive half-line is strictly positive; it need not equal one.
+* The discount rate `r` is positive.
 
 Sources: A. Olivier, arXiv:1602.06970v2, Theorem 4(i), pp. 8–9; nonsmooth extension here. -/
 theorem strictConcaveOn_speedLaplace {ψ : ℝ → ℝ} (hm : Measurable ψ)

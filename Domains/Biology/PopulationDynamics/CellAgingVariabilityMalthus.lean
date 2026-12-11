@@ -47,10 +47,13 @@ private theorem positiveTime {μ ρ : Measure ℝ}
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae ha,
     Measure.quasiMeasurePreserving_snd.ae hv] with p hp hq using div_pos hp hq
 
-/-- For an s-finite age measure, suppose the age weight is integrable, almost everywhere
-nonnegative, has integral one, and ages are positive almost everywhere. For an independent probability law on speeds with
-almost surely positive speeds, the renewal transform is strictly decreasing on nonnegative
-rates and the Euler–Lotka equation has exactly one positive solution.
+/-- The binary renewal transform is strictly decreasing on nonnegative rates, and the
+Euler–Lotka equation has exactly one positive solution.
+
+* The age measure is s-finite.
+* The age weight is integrable, almost everywhere nonnegative, and has integral one.
+* Age is strictly positive almost everywhere for the age measure.
+* The independent speed law is a probability measure and speeds are almost surely positive.
 
 Sources: A. Olivier, arXiv:1602.06970v2, equations (10)–(11) and proof of Theorem 4, pp. 8–9. -/
 theorem renewal_roots {μ ρ : Measure ℝ} [SFinite μ] [IsProbabilityMeasure ρ] {ψ : ℝ → ℝ}
@@ -93,11 +96,14 @@ private theorem fixed_eq {μ : Measure ℝ} [SFinite μ] {ψ : ℝ → ℝ} (hi 
   rw [asProduct, integral_prod _ (kernelInt hi hn ha (by simpa using hv) hr)]
   simp
 
-/-- For a measurable nonnegative nonincreasing age density of integral one on the positive
-half-line, variability strictly lowers the positive Euler–Lotka root. Speeds have a probability
-law supported in a closed interval with positive lower endpoint, are integrable, and are not
-almost surely equal to their mean. The two rates solve the fixed-mean and mixed equations,
-respectively. A finite-age density may be extended by zero past its last age.
+/-- Variability in the aging speed strictly lowers the positive Euler–Lotka root.
+A finite-age density may be extended by zero past its last age.
+
+* The division-age density is measurable on `ℝ` and integrable on `(0,∞)` with integral one.
+* It is nonnegative and nonincreasing on `(0,∞)`.
+* The independent speed law is a probability measure supported almost surely in `[l,u]`, `l > 0`.
+* Speed is integrable and is not almost surely equal to its mean.
+* The positive rates `r` and `q` solve the fixed-mean and mixed equations, respectively.
 
 Sources: A. Olivier, arXiv:1602.06970v2, Theorem 4(i), pp. 8–9; density formulation here. -/
 theorem malthus_lt_of_antitone_density {ψ : ℝ → ℝ} (hs : Measurable ψ)

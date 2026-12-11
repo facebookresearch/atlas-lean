@@ -38,10 +38,11 @@ private theorem tilt_bound {r t z : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) (hz : 0 �
   rw [Real.norm_of_nonneg (mul_nonneg hz (exp_pos _).le)]
   exact mul_le_of_le_one_right hz (exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg hr ht)))
 
-/-- For an integrable, almost everywhere nonnegative weight of positive total mass and an
-almost everywhere measurable, almost everywhere strictly positive waiting time, discounted mass
-is strictly decreasing on the nonnegative rates. For each positive level below the total mass
-there is exactly one positive rate attaining that level.
+/-- Discounted mass is strictly decreasing on nonnegative rates. Every positive level below
+the total mass is attained at exactly one positive rate.
+
+* The weight is integrable and almost everywhere nonnegative, with positive integral.
+* The waiting time is almost everywhere measurable and almost everywhere strictly positive.
 
 Sources: A. Olivier, arXiv:1602.06970v2, proof of Theorem 4, p. 9; generalization here. -/
 theorem discountedMass_roots {α : Type*} [MeasurableSpace α] {μ : Measure α} {w T : α → ℝ}
@@ -96,12 +97,14 @@ theorem discountedMass_roots {α : Type*} [MeasurableSpace α] {μ : Measure α}
   rintro rfl
   exact hc.2.ne (hrc.symm.trans h0)
 
-/-- If a probability law gives an integrable speed in a closed set almost surely, the speed is
-not almost surely its mean, and the response at a reference rate is continuous and strictly
-concave there with integrable values, its average is strictly below the response at the mean.
-Consequently a variable-rate response decreasing on the nonnegative axis attains the latter
-level at a smaller rate, provided the reference and variable rates are both nonnegative and
-the responses satisfy the displayed average and level identities.
+/-- Strict Jensen comparison of roots: the variable rate `q` is smaller than the reference
+rate `r` under the following hypotheses.
+
+* Speed `v` is integrable for a probability measure and almost surely belongs to a closed set `s`.
+* Speed does not almost surely equal its mean.
+* The response `g` is continuous and strictly concave on `s`, and `g ∘ v` is integrable.
+* The variable-population response `H` is nonincreasing on `[0,∞)`, and `q,r ≥ 0`.
+* At `r`, `H` equals the average of `g(v)`; at `q`, it equals `g` evaluated at the mean speed.
 
 Sources: A. Olivier, arXiv:1602.06970v2, proof of Theorem 4, p. 9 (strict Jensen argument). -/
 theorem root_lt_of_strictConcaveOn {α : Type*} [MeasurableSpace α] {μ : Measure α}
