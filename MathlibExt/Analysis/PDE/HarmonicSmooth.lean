@@ -27,10 +27,10 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 A locally integrable function with the ball mean value property equals, near each point, its
 convolution with a smooth radial kernel. The kernel is $k(y)=\int_{|y|}^\infty w(s)\,ds$ for a
-smooth bump $w$ supported in $(r/4,r/2)$. By Fubini, $\int u(x-y)k(y)\,dy$ is the integral in $s$
-of $w(s)$ times the integral of $u$ over the ball of radius $s$ about $x$, which the mean value
-property turns into $u(x)\int k$. The convolution of a locally integrable function with a smooth
-compactly supported kernel is smooth.
+smooth bump $w$ vanishing outside $(r/4,r/2)$. By Fubini, $\int u(x-y)k(y)\,dy$ is the integral
+in $s$ of $w(s)$ times the integral of $u$ over the ball of radius $s$ about $x$, which the mean
+value property turns into $u(x)\int k$. The convolution of a locally integrable function with a
+smooth compactly supported kernel is smooth.
 -/
 
 public section
@@ -75,21 +75,15 @@ private theorem integral_mul_kernel {F : E → ℝ} {x : E} {r : ℝ}
   simp_rw [hGF]
   -- Fubini
   set g : E → ℝ → ℝ := fun y s ↦ G y * (Ici ‖y‖).indicator w s
-  have hmeas : AEStronglyMeasurable (Function.uncurry g) (volume.prod volume) := by
-    refine (hG.aestronglyMeasurable.comp_fst (ν := volume)).mul ?_
-    have hset : MeasurableSet {p : E × ℝ | ‖p.1‖ ≤ p.2} :=
-      measurableSet_le (continuous_norm.comp continuous_fst).measurable continuous_snd.measurable
-    have : (fun p : E × ℝ ↦ (Ici ‖p.1‖).indicator w p.2) =
-        {p : E × ℝ | ‖p.1‖ ≤ p.2}.indicator (fun p ↦ w p.2) := by
-      ext p; simp [indicator, mem_Ici]
-    rw [this]
-    exact ((hw.measurable.comp measurable_snd).indicator hset).aestronglyMeasurable
   have hint : Integrable (Function.uncurry g) (volume.prod volume) := by
-    refine Integrable.mono' (hG.norm.mul_prod hwi.norm) hmeas (ae_of_all _ fun p ↦ ?_)
-    simp only [Function.uncurry, g, norm_mul]
-    gcongr
-    simp only [indicator]
-    split_ifs <;> simp
+    let S : Set (E × ℝ) := {p | ‖p.1‖ ≤ p.2}
+    have hS : MeasurableSet S :=
+      measurableSet_le (continuous_norm.comp continuous_fst).measurable continuous_snd.measurable
+    have heq : Function.uncurry g = S.indicator (fun p => G p.1 * w p.2) := by
+      funext p
+      by_cases hp : ‖p.1‖ ≤ p.2 <;> simp [Function.uncurry, g, S, Set.indicator, hp]
+    rw [heq]
+    exact (hG.mul_prod hwi).indicator hS
   have hswap := integral_integral_swap hint
   have hin : ∀ y : E, ∫ s in Ici ‖y‖, w s = ∫ s, (Ici ‖y‖).indicator w s := fun y ↦
     (integral_indicator measurableSet_Ici).symm
@@ -114,7 +108,8 @@ private theorem integral_mul_kernel {F : E → ℝ} {x : E} {r : ℝ}
     integral_indicator measurableSet_closedBall, hmv s hs0 hsr]
   ring
 
-/-- A smooth radial kernel `y ↦ ∫_{|y|}^∞ w` with `w` a smooth bump supported in `(r/4, r/2)`. -/
+/-- A smooth radial kernel `y ↦ ∫_{|y|}^∞ w` with `w` a smooth bump vanishing outside
+`(r/4, r/2)`. -/
 private theorem exists_kernel {r : ℝ} (hr : 0 < r) :
     ∃ w : ℝ → ℝ, Continuous w ∧ (∀ s, w s ≠ 0 → 0 < s ∧ s ≤ r) ∧
       ContDiff ℝ ∞ (fun y : E ↦ ∫ s in Ici ‖y‖, w s) ∧
@@ -194,10 +189,10 @@ $U\subseteq E$ be open in a finite-dimensional real inner product space and let 
 be locally integrable. Suppose $u(x)$ equals the average of $u$ over $\overline B(x,r)$ whenever
 $r>0$ and $\overline B(x,r)\subseteq U$. Then $u$ is $C^\infty$ on $U$.
 
-Source: Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, Theorem 22.4,
-p. 328, for bounded $u$ on a domain in $\mathbb R^n$, https://bass.math.uconn.edu/. The
-locally integrable form and the proof by convolution with a smooth radial kernel are derived
-here. -/
+Source: Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, Theorem 22.4 and
+Remark 22.5, p. 328, for bounded, and then locally bounded, $u$ on a domain in $\mathbb R^n$,
+https://bass.math.uconn.edu/. The locally integrable form and the proof by convolution with a
+smooth radial kernel are derived here. -/
 theorem contDiffOn_of_forall_average_closedBall {U : Set E} (hU : IsOpen U) {u : E → ℝ}
     (hu : LocallyIntegrableOn u U (volume : Measure E))
     (hmv : ∀ x : E, ∀ r : ℝ, 0 < r → closedBall x r ⊆ U → ⨍ y in closedBall x r, u y = u x) :
@@ -264,13 +259,14 @@ theorem contDiffOn_of_harmonicOnNhd {U : Set E} (hU : IsOpen U) {u : E → ℝ}
     (hu.continuousOn.locallyIntegrableOn hU.measurableSet)
     ((harmonicOnNhd_iff_forall_average_closedBall hU hu.contDiffOn).mp hu)
 
-/-- **Harmonic functions are smooth.** Let $\Omega\subseteq\mathbb R^n$ be open and let
+/-- **Harmonic functions are smooth.**
+Let $n\ge 1$, let $\Omega\subseteq\mathbb R^n$ be open, and let
 $u\in C^2(\Omega)$ satisfy $\Delta u=0$ on $\Omega$. Then $u\in C^\infty(\Omega)$.
 
 Source: Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §22.4, p. 328, the
 remark after Theorem 22.4, https://bass.math.uconn.edu/. The proof is derived here. -/
-theorem contDiffOn_of_laplacian_eq_zero {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
-    (hΩ : IsOpen Ω) {u : EuclideanSpace ℝ (Fin n) → ℝ} (hu : ContDiffOn ℝ 2 u Ω)
+theorem contDiffOn_of_laplacian_eq_zero {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin (n + 1)))}
+    (hΩ : IsOpen Ω) {u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ} (hu : ContDiffOn ℝ 2 u Ω)
     (hΔ : ∀ x ∈ Ω, Δ u x = 0) : ContDiffOn ℝ ∞ u Ω :=
   contDiffOn_of_harmonicOnNhd hΩ fun x hx ↦
     ⟨hu.contDiffAt (hΩ.mem_nhds hx), by
