@@ -42,7 +42,7 @@ private theorem signedUnit_injective (d : ℕ) : Function.Injective (@signedUnit
   have e := congrFun h i
   by_cases hij : i = j
   · subst j; cases b <;> cases c <;> simp_all [signedUnit]
-  · cases b <;> cases c <;> simp [signedUnit, Pi.single_apply, hij, Ne.symm hij] at e
+  · cases b <;> cases c <;> simp [signedUnit, hij] at e
 
 /-- The nearest-neighbor displacements on the integer lattice of dimension `d` are the positive
 and negative coordinate unit vectors. In dimension zero this set is empty.
@@ -69,7 +69,7 @@ private theorem lattice_neg_mem {d : ℕ} {v : Fin d → ℤ} (hv : v ∈ lattic
   obtain ⟨⟨i, b⟩, -, rfl⟩ := mem_image.mp hv
   apply mem_image.mpr
   refine ⟨(i, !b), mem_univ _, ?_⟩
-  ext j; cases b <;> by_cases h : j = i <;> simp [Pi.single_apply, *]
+  ext j; cases b <;> by_cases h : j = i <;> simp [*]
 
 variable {V : Type*} [AddCommGroup V] [DecidableEq V]
 
@@ -182,9 +182,18 @@ theorem survive_first_jump (d : ℕ) (hd : 0 < d) {r : ℝ} (hr : 0 < r) :
   simp only [sum_const, nsmul_eq_mul, hn]
   have hD : 0 < 2 * (d : ℝ) := by linarith
   have hw : 0 < 2 * (d : ℝ) - 1 + r := by linarith
-  have hp : 0 < r / (2 * (d : ℝ) - 1 + r) + 1 / (2 * d) := by positivity
-  have hs : 0 < (2 * (d : ℝ) - 1) + (2 * d + 1) * r := by nlinarith
-  field_simp [ne_of_gt hD, ne_of_gt hw, ne_of_gt hp, ne_of_gt hs] <;> ring
+  let m : ℝ := 2 * d
+  change 1 - m * (1 / m) / (m * (r / (m - 1 + r) + 1 / m)) = m * r / (m - 1 + (m + 1) * r)
+  have hm : m * (1 / m) = 1 := by rw [one_div, mul_inv_cancel₀ hD.ne']
+  have hs : 0 < m - 1 + (m + 1) * r := by dsimp [m]; nlinarith
+  have ht : m * (r / (m - 1 + r) + 1 / m) = (m - 1 + (m + 1) * r) / (m - 1 + r) := by
+    apply (eq_div_iff hw.ne').2
+    rw [mul_add, hm, add_mul, mul_assoc, div_mul_cancel₀ _ hw.ne', one_mul]
+    ring
+  rw [hm, ht, one_div_div]
+  apply (eq_div_iff hs.ne').2
+  rw [sub_mul, one_mul, div_mul_cancel₀ _ hs.ne']
+  ring
 
 /-- On the integer line the two nearest-neighbor steps are `-1` and `1`.
 
