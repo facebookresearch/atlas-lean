@@ -14,3 +14,4 @@
 - [Weierstrass division theorem, existence](exists-weierstrass-division.md)
 - [Weierstrass division theorem, uniqueness](weierstrass-division-unique.md)
 - [Weierstrass division theorem](exists-unique-weierstrass-division.md)
+- [A linear remainder that is not a Weierstrass polynomial](a-linear-remainder-that-is-not-a-weierstrass-polynomial.md)
