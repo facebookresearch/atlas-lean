@@ -35,7 +35,7 @@ $0<p<1$, and for $a\in\mathbb F^n$ put $N(a)=\bigl(\sum_i|a_i|^p\bigr)^{1/p}$, w
 $\mathbb F$ is $\mathbb R$ or $\mathbb C$. Then $N(a+b)\le N(a)+N(b)$ fails for some $a,b$, so
 $N$ is not a norm on $\mathbb F^n$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7B, Exercise 1, p. 208,
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
 https://measure.axler.net/. -/
 theorem not_triangle_rpow_sum {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} (hn : 2 ≤ n) {p : ℝ}
     (hp0 : 0 < p) (hp1 : p < 1) :
@@ -73,8 +73,8 @@ theorem not_triangle_rpow_sum {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} (hn : 2 ≤
 $\mathbb C$. For $1\le p\le\infty$, the set of $(a_1,a_2,\dots)\in\ell^p$ with entries in
 $\mathbb F$ and $a_k\ne0$ for every $k$ is not open in $\ell^p$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7B, Exercise 11,
-p. 208, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem not_isOpen_setOf_forall_ne_zero {𝕜 : Type*} [RCLike 𝕜] {p : ℝ≥0∞} [Fact (1 ≤ p)] :
     ¬ IsOpen {a : lp (fun _ : ℕ ↦ 𝕜) p | ∀ k, a k ≠ 0} := by
   have hp : 0 < p := lt_of_lt_of_le one_pos (Fact.out : 1 ≤ p)
@@ -124,8 +124,8 @@ $f,g$ integrable real-valued functions. Then
 $\int|f+g|\,d\mu=\int|f|\,d\mu+\int|g|\,d\mu$ if and only if $f(x)g(x)\ge0$ for almost every
 $x$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, Exercise 21, p. 201,
-https://measure.axler.net/; this is the real case, where $f\bar g=fg$. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem integral_abs_add_eq_iff {f g : X → ℝ} (hf : Integrable f μ) (hg : Integrable g μ) :
     ∫ x, |f x + g x| ∂μ = ∫ x, |f x| ∂μ + ∫ x, |g x| ∂μ ↔ ∀ᵐ x ∂μ, 0 ≤ f x * g x := by
   have hint : Integrable (fun x ↦ |f x| + |g x| - |f x + g x|) μ :=
@@ -177,7 +177,7 @@ $f,g$ integrable complex-valued functions. Then
 $\int|f+g|\,d\mu=\int|f|\,d\mu+\int|g|\,d\mu$ if and only if $f(x)\overline{g(x)}$ is a
 nonnegative real number for almost every $x$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, Exercise 21, p. 201,
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
 https://measure.axler.net/. -/
 theorem integral_norm_add_eq_iff {f g : X → ℂ} (hf : Integrable f μ) (hg : Integrable g μ) :
     ∫ x, ‖f x + g x‖ ∂μ = ∫ x, ‖f x‖ ∂μ + ∫ x, ‖g x‖ ∂μ ↔
