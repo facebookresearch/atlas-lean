@@ -13,9 +13,11 @@ public import CSLibExt.Coding.LinearCode
 /-!
 # Correctness of decoding with error-locator pairs
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.12(1),(3)–(5), pp. 268–269.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.12(1), (3)–(5), pp. 268–269. The book sets up a
+coordinatewise locator equation and asks for its correctness; here the existence and uniqueness
+arguments are proved, not the runtime requested separately in part (2).
 -/
 
 public section
@@ -62,10 +64,12 @@ positions, the equation $a r=b$ has a solution with $0\ne a\in E$ and $b\in N$. 
 solution satisfies $a c=b$. The unique word of $C$ giving that product is $c$; equivalently,
 $c$ is the unique word agreeing with $r$ wherever $a$ is nonzero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.12(1), (3)–(5), pp. 268–269, for the key equation
-and decoding correctness. No running-time bound is asserted here. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.12(1), (3)–(5), pp. 268–269. The exercise asks
+to justify the two-stage locator and erasure procedure. Here the four algebraic hypotheses give
+a nonzero locator and show that every valid locator uniquely identifies the nearby codeword on
+its nonzero positions; no computational cost is proved. -/
 theorem errorLocatorPairs_correct (E C N : LinearCode F ι) {e : ℕ}
     (hprod : ∀ a ∈ E, ∀ u ∈ C, a * u ∈ N) (hdim : e < Module.finrank F E)
     (hN : (e : ℕ∞) < N.minDist) (hC : (Fintype.card ι : ℕ∞) - E.minDist < C.minDist)
