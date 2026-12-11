@@ -65,10 +65,12 @@ $\|K^n(x)-K^n(y)\|\le\theta_n\|x-y\|$ for every $n\ge 1$ and all $x,y\in C$, whe
 is the $n$-fold iterate. There is exactly one $p\in C$ with $K(p)=p$. For every $x\in C$
 and $n\ge 1$ the error satisfies $\|K^n(x)-p\|\le(\sum_{j=n}^\infty\theta_j)\|K(x)-x\|$.
 
-Source: Existence and uniqueness for strictly positive summable iterate bounds on a nonempty
-complete metric space are posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
-§7.6, Exercise 7.6.11, p. 300, https://www.jirka.org/ra/. The closed-subset formulation with
-nonnegative bounds and the estimate by the series tail are derived here. -/
+Source: G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, §2.3, Theorem 2.4,
+p. 39, https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf, states the closed-subset theorem
+and its series-tail estimate. The Banach-space setting matches
+that statement; the proof only needs a complete metric space. Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.6, Exercise 7.6.11, p. 300, https://www.jirka.org/ra/, poses existence and uniqueness for
+strictly positive summable iterate bounds in a complete metric space. -/
 theorem exists_unique_fixedPoint_with_tail_bound {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
     [_space : NormedSpace 𝕜 E] [CompleteSpace E] {C : Set E} (hC : IsClosed C) (hne : C.Nonempty)
     (K : C → C) (θ : ℕ → ℝ≥0) (hs : Summable fun i : ℕ ↦ (θ (i + 1) : ℝ))
