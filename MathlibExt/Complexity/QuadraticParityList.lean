@@ -34,10 +34,10 @@ nonzero uniform parity correlation has square $|R|/2^n$. In particular the numbe
 parities having nonzero correlation with $f$, times $|R|$, is exactly $2^n$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.3, Propositions 6.27–6.28, p. 152; §6.6, Exercise 6.19, p. 165; §6.5,
-Proposition 6.50, p. 162.
-The characterization is stated by the derivative condition, without assuming a normal form
-or computing it algorithmically. -/
+May 2021 edition, Propositions 6.27–6.28, p. 152, concern preservation of bentness;
+Proposition 6.50, p. 162, gives the degree drop under translation differences. Exercise 6.19,
+p. 165, asks for a bentness characterization from quadratic normal form. The exact parity list
+size under the translation-derivative hypothesis is proved here. -/
 theorem quadratic_parity_list {n : ℕ} (f : BoolCube n → ℝ) (sg : ∀ x, f x = 1 ∨ f x = -1)
     (quadratic : ∀ y, ∃ (b : Bool) (T : Finset (Fin n)), ∀ x,
       f x * f (cubeMul x y) = cubeVal b * cubeChi n T x) :
