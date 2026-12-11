@@ -12,6 +12,7 @@ The left side is the infimum of the Euclidean distances to the boundary. The rig
 
 - [Euclidean space $\mathbb{R}^n$](../e.md): the distance and displacement are Euclidean.
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): a continuous path connects each starting point to the same center.
+- [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): the distance in the path condition is to the topological boundary of the domain.
 
 ## Sources
 
