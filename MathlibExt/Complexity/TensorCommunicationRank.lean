@@ -26,11 +26,11 @@ The column rank of this combined table is the product of the original column ran
 Empty row or column sets are allowed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22,
-Fact 2.6, p. 34, for ranks of a Kronecker product in the discussion of real
-communication matrices. The version for finite rectangular tables over an arbitrary
-field, including empty index sets, is proved here. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+K. B. Petersen and M. S. Pedersen, [*The Matrix
+Cookbook*](https://www2.imm.dtu.dk/pubdb/edoc/imm3274.pdf), 15 November 2012, Eq. (514), p.
+60, gives rank multiplicativity for Kronecker products. The arbitrary-field column-rank
+formulation with finite row and column index types, including empty ones, is proved here. -/
 theorem tensor_communication_rank {K I J U V : Type*} [Field K]
     [Finite I] [Fintype J] [Finite U] [Fintype V]
     (A : Matrix I J K) (B : Matrix U V K) : (A ⊗ₖ B).rank = A.rank * B.rank := by
