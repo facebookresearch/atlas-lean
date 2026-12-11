@@ -1,13 +1,10 @@
 # Weak strategies on the deterministic λ-fragment
 
-In the deterministic fragment of the named λ-calculus the terms and values have grammar $t ::= v \mid t\,v$ and $v ::= x \mid \lambda x.\,t$. A weak step contracts $(\lambda x.\,t)\,v$ by capture-avoiding substitution, in a context $E ::= [\,] \mid E\,v$; it does not descend beneath a λ.
-
-A term of this fragment has at most one weak β-redex. All weak evaluation strategies therefore agree on the reduction. On the closed terms of the machine encoding this includes weak call-by-value with abstractions as values.
+A term of the deterministic λ-fragment has at most one weak β-redex. All weak evaluation strategies therefore agree on the reduction. On the closed terms of the machine encoding this includes weak call-by-value with abstractions as values.
 
 ## Depends on
 
-- [Named, de Bruijn and locally nameless lambda terms](../../../ComputerScience/type-systems-and-lambda-calculi/syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
-- [β-reduction](../../../ComputerScience/type-systems-and-lambda-calculi/untyped-lambda-calculus/beta-reduction-and-confluence/beta-reduction.md)
+- [Terms and weak reduction of the deterministic λ-fragment](terms-and-weak-reduction-of-the-deterministic-lambda-fragment.md)
 - [The weak call-by-value λ-calculus and its time and space measures](weak-call-by-value-lambda-calculus-and-its-cost-measures.md)
 
 ## Proof depends on

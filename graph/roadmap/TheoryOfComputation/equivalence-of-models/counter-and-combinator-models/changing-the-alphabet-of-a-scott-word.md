@@ -14,10 +14,11 @@ Each conversion takes time linear in $|w|$, measured in β-steps up to the displ
 ## Depends on
 
 - [Scott encoding of symbols and words](scott-encoding-of-symbols-and-words.md)
-- [Weak strategies on the deterministic λ-fragment](weak-strategies-on-the-deterministic-lambda-fragment.md)
+- [Terms and weak reduction of the deterministic λ-fragment](terms-and-weak-reduction-of-the-deterministic-lambda-fragment.md)
 
 ## Proof depends on
 
+- [Bounded unfolding of the call-by-value fixpoint](bounded-unfolding-of-the-call-by-value-fixpoint.md)
 - [Prefixing a Scott word in constant time](prefixing-a-scott-word-in-constant-time.md)
 
 ## Sources

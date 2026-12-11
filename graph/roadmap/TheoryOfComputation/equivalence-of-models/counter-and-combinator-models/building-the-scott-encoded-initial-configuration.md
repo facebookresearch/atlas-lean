@@ -7,7 +7,7 @@ Fix a machine $M$ and its input alphabet $A$. Write $C_{\mathrm{in}}(w)$ for its
 - [Input, output and resources of the single-tape simulation](input-output-and-resources-of-the-single-tape-simulation.md)
 - [Scott encoding of symbols and words](scott-encoding-of-symbols-and-words.md)
 - [Scott encoding of a tape configuration](scott-encoding-of-a-tape-configuration.md)
-- [Weak strategies on the deterministic λ-fragment](weak-strategies-on-the-deterministic-lambda-fragment.md)
+- [Terms and weak reduction of the deterministic λ-fragment](terms-and-weak-reduction-of-the-deterministic-lambda-fragment.md)
 
 ## Proof depends on
 

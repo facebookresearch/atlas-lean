@@ -17,6 +17,7 @@ The simulator belongs to the deterministic λ-fragment. Here the words are Scott
 
 ## Depends on
 
+- [Terms and weak reduction of the deterministic λ-fragment](terms-and-weak-reduction-of-the-deterministic-lambda-fragment.md)
 - [Input, output and resources of the single-tape simulation](input-output-and-resources-of-the-single-tape-simulation.md)
 - [Scott encoding of symbols and words](scott-encoding-of-symbols-and-words.md)
 - [The weak call-by-value λ-calculus and its time and space measures](weak-call-by-value-lambda-calculus-and-its-cost-measures.md)
@@ -27,6 +28,7 @@ The simulator belongs to the deterministic λ-fragment. Here the words are Scott
 - [Building the Scott-encoded initial configuration](building-the-scott-encoded-initial-configuration.md)
 - [Executing the encoded machine to its final configuration](executing-the-encoded-machine-to-its-final-configuration.md)
 - [Extracting a Scott word from a final configuration](extracting-a-scott-word-from-a-final-configuration.md)
+- [Input, output and resources of the single-tape simulation](input-output-and-resources-of-the-single-tape-simulation.md) — the final-configuration size bound used to charge extraction to $O(n+T(n))$.
 - [Space accounting for intermediate simulation terms](space-accounting-for-intermediate-simulation-terms.md)
 
 ## Sources

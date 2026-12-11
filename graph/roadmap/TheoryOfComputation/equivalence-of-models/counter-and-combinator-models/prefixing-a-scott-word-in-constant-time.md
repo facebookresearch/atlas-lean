@@ -5,7 +5,7 @@ Fix a finite alphabet $A$ and a symbol $a\in A$. There is a λ-term for prefixin
 ## Depends on
 
 - [Scott encoding of symbols and words](scott-encoding-of-symbols-and-words.md)
-- [Weak strategies on the deterministic λ-fragment](weak-strategies-on-the-deterministic-lambda-fragment.md)
+- [Terms and weak reduction of the deterministic λ-fragment](terms-and-weak-reduction-of-the-deterministic-lambda-fragment.md)
 
 ## Proof depends on
 
