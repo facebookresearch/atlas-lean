@@ -2,7 +2,7 @@
 
 Let $X = [0,1]^{\mathbb{N}}$ be the set of infinite utility streams $x = (x_0, x_1, \dots)$ with each $x_n \in [0,1]$, where $\mathbb{N} = \{0, 1, 2, \dots\}$ (generations indexed from $0$) and $x_n$ is the utility of generation $n$. For streams $x, y$ write $y \ge x$ if $y_n \ge x_n$ for every $n$, $y > x$ if $y \ge x$ and $y \ne x$, and $y \gg x$ if $y_n > x_n$ for every $n$.
 
-A _finite permutation_ is a bijection $\sigma : \mathbb{N} \to \mathbb{N}$ with $\sigma(n) = n$ for all but finitely many $n$; they form a group $\mathbb{F}$ under composition, since compositions and inverses of finite permutations again fix all but finitely many $n$, and $\mathbb{F}$ is countable as the union over $n$ of the finite groups of permutations moving only $0, \dots, n$. For $\sigma \in \mathbb{F}$ let $T_\sigma : X \to X$ be the map $(T_\sigma x)_n = x_{\sigma(n)}$.
+A _finite permutation_ is a bijection $\sigma : \mathbb{N} \to \mathbb{N}$ with $\sigma(n) = n$ for all but finitely many $n$; they form a group $\mathbb{F}$ under composition. For $\sigma \in \mathbb{F}$ let $T_\sigma : X \to X$ be the map $(T_\sigma x)_n = x_{\sigma(n)}$.
 
 A _preference relation_ on $X$ is a complete and transitive binary relation $\succeq$ on $X$; $\succ$ denotes its asymmetric part and $\sim$ its symmetric part.
 
@@ -12,9 +12,7 @@ A _preference relation_ on $X$ is a complete and transitive binary relation $\su
 
 Give $[0,1]$ Lebesgue measure $\lambda$, give $X$ the infinite product measure $\Lambda = \lambda^{\mathbb{N}}$ on its Borel sets, and give $X \times X$ the product measure $\Lambda \times \Lambda$. A preference relation $\succeq$ is _measurable_ if its graph $\{(x, y) \in X \times X : y \succeq x\}$ is measurable for $\Lambda \times \Lambda$, that is, its inner and outer measures (supremum of the measures of Borel subsets, infimum of the measures of Borel supersets) coincide.
 
-The same notions are used on the binary domain $Z = \{0,1\}^{\mathbb{N}}$, with $\{0,1\}$ given the uniform probability and $Z$ and $Z \times Z$ the corresponding product measures. On $Z$ the weak Pareto ordering is almost empty ($w \gg z$ forces $w = (1,1,\dots)$ and $z = (0,0,\dots)$), so there a preference relation is called _ethical_ when it displays intergenerational equity and respects the _strong_ Pareto ordering.
-
-Here $\{0,1\}$ is represented by $\mathrm{Fin}\,2$. Measurability uses the canonical subtype, function and product measurable spaces, which are the Borel spaces on the $[0,1]$ side.
+The same notions are used on the binary domain $Z = \{0,1\}^{\mathbb{N}}$, with $\{0,1\}$ given the uniform probability and $Z$ and $Z \times Z$ the corresponding product measures. On $Z$ the weak Pareto ordering is almost empty, so there a preference relation is called _ethical_ when it displays intergenerational equity and respects the _strong_ Pareto ordering.
 
 ## Sources
 
