@@ -9,9 +9,9 @@ Second-order linear hyperbolic initial-boundary-value problems, Faedo–Galerkin
 - [Friedrichs symmetric hyperbolic first-order system](symmetric-hyperbolic-first-order-system.md)
 - [L² energy estimate and uniqueness for symmetric hyperbolic systems](energy-estimate-for-symmetric-hyperbolic-systems.md)
 - [Global existence in Sobolev spaces for linear symmetric hyperbolic systems](existence-for-symmetric-hyperbolic-systems.md)
+- [Wave profiles at a receding boundary](wave-profiles-at-a-receding-boundary/README.md)
 
 ## Sources
 
 - [L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010](https://doi.org/10.1090/gsm/019), Chapters 2 and 7.
 - [K. O. Friedrichs, Symmetric hyperbolic linear differential equations, *Comm. Pure Appl. Math.* 7 (1954), 345–392](https://doi.org/10.1002/cpa.3160070206).
-- [Wave profiles at a receding boundary](wave-profiles-at-a-receding-boundary/README.md)
