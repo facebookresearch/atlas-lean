@@ -17,6 +17,11 @@ These are separate identities; they do not identify the two nullspaces with each
 
 - [Polar decomposition of a closed densely defined operator](../../polar-decomposition-of-closed-operators.md): apply the nonnegative-product and norm identities to the closed operator and its adjoint; the latter is densely defined and its adjoint is the original closed operator.
 
+## Expansion
+
+Attach Lemma 2.4(i–ii), pp. 73–74: for closed densely defined $A$, its adjoint is closed and densely defined and $A^{**}=A$, allowing the polar product theorem to be used for $A^*$ as well as $A$.
+
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=226), 2nd ed., AMS Graduate Studies in Mathematics 157, §8.4, paragraph immediately before Theorem 8.6, p. 214, stating self-adjointness and both kernel identities; §4.3, (4.30)–(4.32), pp. 138–139; §2.2, natural product domain after (2.14), p. 66; §1.2, separability convention, p. 48.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=226), 2nd ed., AMS Graduate Studies in Mathematics 157, §8.4, paragraph immediately before Theorem 8.6, p. 214, stating self-adjointness and both kernel identities; §4.3, (4.30)–(4.32), pp. 138–139; §2.2, natural product domain after (2.14), p. 66; §1.2, separability convention, p. 48. See also §2.2, Lemma 2.4(i–ii) and proof, pp. 73–74.
+- Pinned Mathlib proves the [two kernel identities for bounded, everywhere-defined Hilbert operators](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Adjoint.lean#L228-L234). These are bounded special cases, not the closed-operator product theorem.
