@@ -70,7 +70,6 @@ namespace WantedExt.Biology.ComputationalBiology.BatchedDNASynthesisWanted
 open MeasureTheory ProbabilityTheory
 open Cslib.Combinatorics.ShortestCommonSupersequence
 open Domains.Biology.ComputationalBiology.ArrayDNASynthesis
-open scoped List
 
 -- Every set of bases is an event, so that the uniform probability on a finite set of strands
 -- gives each event the proportion of the set's strands that it contains.
@@ -167,7 +166,8 @@ after Theorem 1.3 (parts 5 and 6), with Theorem 6.1 for the range of $k$ in part
 source states its upper bounds for a partition computed efficiently, which its proof (Section 5)
 takes sorted by cost, and states part 1 for every $n$. It states parts 4 and 6 for
 $k \le \frac1{10} \sqrt{\log M / \log \log M}$, while its proof (Theorem 6.1) covers only
-$k \le K$. It states the consequence with probability $1 - o(1)$. -/
+$k \le K$. It states the consequence with probability $1 - o(1)$, not in the form $1 - C/M$
+used here, which parts 1–4 give by a union bound. -/
 public theorem_wanted batched_synthesis_cost_random_strands :
     ∃ C₁ : ℝ, 0 < C₁ ∧ ∃ C₂ c₁ c₂ c₃ C : ℝ, 0 < c₂ ∧ 0 < c₃ ∧ ∃ n₀ : ℕ,
       (∀ n M k : ℕ, n₀ ≤ n → 3 ≤ k → (k : ℝ) ≤ Real.sqrt (M / Real.log M) / 4 → k ∣ M →

@@ -29,8 +29,8 @@ of `B`.
 
 ## Main results
 
-* `exists_commonSupersequence`: a finite set of words has a common supersequence, the
-  concatenation of its words.
+* `exists_commonSupersequence`: a finite set of words has a common supersequence.
+* `not_exists_commonSupersequence_of_infinite`: an infinite set of words has none.
 * `shortestCommonSupersequenceLength_le`: the length of every common supersequence bounds it.
 * `exists_length_eq_shortestCommonSupersequenceLength`: a finite set of words has a common
   supersequence of exactly that length.
@@ -39,8 +39,7 @@ of `B`.
 * `shortestCommonSupersequenceLength_mono`: it grows with the set, among finite sets.
 * `shortestCommonSupersequenceLength_empty`, `shortestCommonSupersequenceLength_singleton`: it is
   `0` for the empty set and the length of `S` for `{S}`.
-* `shortestCommonSupersequenceLength_of_infinite`: an infinite set of words has no common
-  supersequence, and its value is then `0`.
+* `shortestCommonSupersequenceLength_of_infinite`: for an infinite set of words it is `0`.
 -/
 
 @[expose] public section
@@ -56,13 +55,12 @@ set $B$ of words over an alphabet $\alpha$: the least length of a word $R$ over 
 every word of $B$ is a subsequence of $R$ (obtained from $R$ by deleting letters). It is $0$ when
 $B$ is empty or consists of the empty word, and also, by Lean's convention for an empty set of
 lengths, when no word has every word of $B$ as a subsequence, which happens exactly when $B$ is
-infinite. -/
+infinite (`exists_commonSupersequence`, `not_exists_commonSupersequence_of_infinite`). -/
 noncomputable def shortestCommonSupersequenceLength (B : Set (List α)) : ℕ :=
   sInf {m | ∃ R : List α, R.length = m ∧ ∀ S ∈ B, S <+ R}
 
 /-- **A finite set of words has a common supersequence.** For a finite set $B$ of words, some
-word $R$ has every word of $B$ as a subsequence: the concatenation of the words of $B$, in any
-order. -/
+word $R$ has every word of $B$ as a subsequence. -/
 theorem exists_commonSupersequence {B : Set (List α)} (hB : B.Finite) :
     ∃ R : List α, ∀ S ∈ B, S <+ R :=
   ⟨hB.toFinset.toList.flatten, fun _ hS =>
@@ -76,8 +74,8 @@ theorem shortestCommonSupersequenceLength_le {B : Set (List α)} {R : List α}
   Nat.sInf_le ⟨R, rfl, h⟩
 
 /-- **A shortest common supersequence exists.** For a finite set $B$ of words, some word $R$ of
-which every word of $B$ is a subsequence has length exactly
-`shortestCommonSupersequenceLength B`. -/
+which every word of $B$ is a subsequence has length exactly the length of a shortest common
+supersequence of $B$. -/
 theorem exists_length_eq_shortestCommonSupersequenceLength {B : Set (List α)} (hB : B.Finite) :
     ∃ R : List α, R.length = shortestCommonSupersequenceLength B ∧ ∀ S ∈ B, S <+ R := by
   obtain ⟨R, hR⟩ := exists_commonSupersequence hB
@@ -114,12 +112,17 @@ theorem shortestCommonSupersequenceLength_singleton (S : List α) :
   le_antisymm (shortestCommonSupersequenceLength_le fun _ h => h ▸ List.Sublist.refl _)
     (length_le_shortestCommonSupersequenceLength (Set.finite_singleton S) rfl)
 
-/-- **Infinite sets.** An infinite set $B$ of words has no common supersequence, since a word has
-finitely many subsequences, and the length of a shortest common supersequence of $B$ is then $0$
-by Lean's convention for an empty set of lengths. -/
+/-- **An infinite set of words has no common supersequence.** For an infinite set $B$ of words,
+no word $R$ has every word of $B$ as a subsequence. -/
+theorem not_exists_commonSupersequence_of_infinite {B : Set (List α)} (hB : B.Infinite) :
+    ¬ ∃ R : List α, ∀ S ∈ B, S <+ R := fun ⟨R, hR⟩ =>
+  hB ((R.sublists.finite_toSet).subset fun S hS => List.mem_sublists.2 (hR S hS))
+
+/-- **Infinite sets.** For an infinite set $B$ of words, the length of a shortest common
+supersequence of $B$ is $0$. -/
 theorem shortestCommonSupersequenceLength_of_infinite {B : Set (List α)} (hB : B.Infinite) :
-    shortestCommonSupersequenceLength B = 0 := by
-  refine Nat.sInf_eq_zero.2 (Or.inr (Set.eq_empty_of_forall_notMem fun m ⟨R, _, hR⟩ => hB ?_))
-  exact (R.sublists.finite_toSet).subset fun S hS => List.mem_sublists.2 (hR S hS)
+    shortestCommonSupersequenceLength B = 0 :=
+  Nat.sInf_eq_zero.2 (Or.inr (Set.eq_empty_of_forall_notMem fun _ ⟨R, _, hR⟩ =>
+    not_exists_commonSupersequence_of_infinite hB ⟨R, hR⟩))
 
 end Cslib.Combinatorics.ShortestCommonSupersequence
