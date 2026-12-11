@@ -4,7 +4,7 @@ For a sector with zero Dirichlet values on its radial edges, put $\nu_n=n\pi/\al
 
 $$u(r,\theta)=\sum_{n=1}^{\infty}\left(A_n r^{\nu_n}+B_n r^{-\nu_n}\right)\sin(\nu_n\theta).$$
 
-Here $\nu_n^2$ is the eigenvalue of the **angular** equation $-\Theta''=\nu_n^2\Theta$ with $\Theta(0)=\Theta(\alpha)=0$. For each such mode the radial equation is $r^2R''+rR'-\nu_n^2R=0$. Boundedness at the vertex in an interior sector excludes $B_n$; boundedness at infinity in an exterior sector excludes $A_n$. In an annular sector both powers are available, and the two circular boundary conditions determine their coefficients.
+Here $\nu_n^2$ is the eigenvalue of the **angular** equation $-\Theta''=\nu_n^2\Theta$ with $\Theta(0)=\Theta(\alpha)=0$. For each such mode the radial equation is $r^2R''+rR'-\nu_n^2R=0$. Boundedness at the vertex in an interior sector excludes $B_n$; boundedness at infinity in an exterior sector excludes $A_n$. In an annular sector neither radial power is discarded; Example 6.5.1 matches their coefficients on the two semicircles for the stated half-annulus data.
 
 ## Depends on
 

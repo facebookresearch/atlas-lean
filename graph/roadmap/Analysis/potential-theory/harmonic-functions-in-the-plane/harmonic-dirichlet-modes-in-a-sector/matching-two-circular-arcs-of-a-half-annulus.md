@@ -15,7 +15,7 @@ Thus $A_n=-B_n=2/[n(2^n-2^{-n})]$. The coefficients come from a sine expansion o
 
 - [Separated harmonic expansion on a sector](separated-harmonic-expansion-on-a-sector.md)
 - [Orthonormality of the sine basis on the unit interval](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md): after rescaling to $(0,\pi)$ the squared sine norm is $\pi/2$.
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): evaluate the sine coefficient using the primitive $-(\pi-\phi)\cos(n\phi)/n-\sin(n\phi)/n^2$.
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): a calculus input for checking the coefficient integral evaluated on p. 234; the example gives its value without displaying a primitive.
 
 ## Sources
 
