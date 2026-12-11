@@ -682,7 +682,8 @@ $$
 $$
 
 Source: Victor Manuel R. Aricheta, Judy Ann L. Donato, *A Minimal Excludant over Overpartitions*,
-Journal of Integer Sequences 27 (2024), Article 24.7.1, Theorem 6.
+Journal of Integer Sequences 27 (2024), Article 24.7.1, Theorem 6, stated there as an identity of
+$q$-series; the evaluation at complex $q$ with $|q| < 1$ is proved here.
 -/
 public theorem sigmaMexOverpartition_generating_function
     (r : ℕ) (hr : 0 < r) (q : ℂ) (hq : ‖q‖ < 1) :
