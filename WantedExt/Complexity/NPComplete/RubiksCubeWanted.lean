@@ -76,10 +76,16 @@ abbrev Config (n : ℕ) := Fin 3 → Bool → Fin n → Fin n → ℕ
 
 variable {n : ℕ}
 
+theorem stickerCoord_lt (u : Fin n) (s : Bool) : (if s then n - 1 else 0) < n := by
+  have hpos : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) u.isLt
+  split
+  · exact Nat.pred_lt (ne_of_gt hpos)
+  · exact hpos
+
 /-- The cubie carrying the sticker `(a, s, u, v)`: coordinate `n - 1` (if `s`) or `0` (if not)
 along axis `a`, `u` along axis `a + 1` and `v` along axis `a + 2`. -/
 def stickerCubie (a : Fin 3) (s : Bool) (u v : Fin n) : Fin 3 → Fin n := fun c =>
-  if c = a then ⟨if s then n - 1 else 0, by have := u.isLt; split <;> omega⟩
+  if c = a then ⟨if s then n - 1 else 0, stickerCoord_lt u s⟩
   else if c = a + 1 then u else v
 
 /-- The quarter turn about axis `b` of a sticker, given by its normal and its face coordinates:
