@@ -9,6 +9,8 @@ module
 
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import MathlibExt.Probability.Distributions.CochranTheorem
+public import MathlibExt.Probability.Distributions.ChiSquareCriticalValue
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic
@@ -115,5 +117,58 @@ theorem coverage_le_interval {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     exact abs_lt.mp (by simpa only [abs_of_nonneg hr] using sq_lt_sq.mp hsq)
   exact (measureReal_mono hsub).trans_eq (congrArg ENNReal.toReal
     (hY.measure_eq (p := fun y => y ∈ Ioo (-r) r) measurableSet_Ioo))
+
+
+/-- Multiplication by an invertible covariance factor `L` preserves the squared Euclidean
+length when measured with the matching precision `(L Lᵀ)⁻¹`.
+Hypothesis: `L` is a square real matrix with nonzero determinant.
+Inputs: `x` is a real vector on the same finite coordinate set.
+Sources: derived here by matrix inversion; Cochran (1934), pp. 178–191, Gaussian quadratic forms. -/
+theorem statistic_covariance_factor {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (L : Matrix ι ι ℝ) (hL : L.det ≠ 0) (x : ι → ℝ) :
+    statistic (L * L.transpose) (L *ᵥ x) = ∑ i, x i ^ 2 := by
+  have hu : IsUnit L.det := isUnit_iff_ne_zero.mpr hL
+  have ht : IsUnit L.transpose.det := by simpa using hu
+  rw [statistic, Matrix.mul_inv_rev, Matrix.mulVec_mulVec, Matrix.mul_assoc,
+    L.nonsing_inv_mul hu, Matrix.mul_one, Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec,
+    Matrix.mul_nonsing_inv _ ht, Matrix.vecMul_one]
+  simp [dotProduct, sq]
+
+/-- The correctly standardized Gaussian Wald statistic has the chi-square law in the full
+coordinate dimension, not just its expectation.
+Hypothesis: `L` is a square real matrix with nonzero determinant.
+Hypothesis: the finite coordinate set is nonempty.
+The input vector has independent standard normal coordinates, and `L` is applied before testing.
+Sources: Cochran (1934), *The distribution of quadratic forms in a normal system*, pp. 178–191;
+the nonsingular covariance-factor version is derived here. -/
+theorem map_statistic_covariance_factor {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (L : Matrix ι ι ℝ) (hL : L.det ≠ 0) :
+    (Measure.pi fun _ : ι => gaussianReal 0 1).map
+      (fun x => statistic (L * L.transpose) (L *ᵥ x)) = chiSquareMeasure (Fintype.card ι) := by
+  simp_rw [statistic_covariance_factor L hL]
+  simpa using pi_gaussianReal_map_sum_sq (ι := ι) Finset.univ_nonempty
+
+/-- The correct Gaussian Wald ellipsoid has exact open-set probability `1-α`.
+Hypothesis: `L` has nonzero determinant and the finite coordinate set is nonempty.
+Hypothesis: the tail level `α` lies strictly between zero and one.
+The data are `L` times independent standard normal coordinates and the covariance is `L Lᵀ`.
+Sources: Cochran (1934), pp. 178–191, and the chi-square quantile definition; derived here. -/
+theorem coverage_covariance_factor {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (L : Matrix ι ι ℝ) (hL : L.det ≠ 0) {α : ℝ} (hα : α ∈ Ioo (0:ℝ) 1) :
+    (Measure.pi fun _ : ι => gaussianReal 0 1).real {x | statistic (L * L.transpose) (L *ᵥ x) <
+      chiSquareCriticalValue (Fintype.card ι) α} = 1 - α := by
+  let p := Fintype.card ι
+  have hp : 0 < p := Fintype.card_pos
+  letI := isProbabilityMeasure_chiSquareMeasure hp
+  have hl : HasLaw (fun x => statistic (L * L.transpose) (L *ᵥ x)) (chiSquareMeasure p)
+      (Measure.pi fun _ : ι => gaussianReal 0 1) := by
+    refine ⟨?_, map_statistic_covariance_factor L hL⟩
+    simp_rw [statistic_covariance_factor L hL]
+    fun_prop
+  rw [hl.measureReal_eq (p := fun s => s < chiSquareCriticalValue p α) measurableSet_Iio]
+  change (chiSquareMeasure p).real (Iio _) = _
+  rw [measureReal_congr Iio_ae_eq_Iic, ← cdf_eq_real, chiSquareCriticalValue]
+  apply cdf_cdfQuantile_eq_of_continuous _ (continuous_cdf_chiSquareMeasure hp)
+  exact ⟨by linarith [hα.2], by linarith [hα.1]⟩
 
 end ProbabilityTheory.GaussianWald

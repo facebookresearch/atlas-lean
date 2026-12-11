@@ -11,6 +11,11 @@ public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceDefs
 public import MathlibExt.Probability.Statistics.GaussianWaldCoverage
 public import MathlibExt.Probability.Distributions.ChiSquareCriticalValue
 public import MathlibExt.Probability.Distributions.SnedecorF
+public import MathlibExt.Probability.Statistics.MultivariateCLTCovarianceMatrix
+import Mathlib.Probability.StrongLaw
+import MathlibExt.Probability.Statistics.Slutsky
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic
 
@@ -473,5 +478,268 @@ noncomputable def confidenceSet (n : ℕ) (φ : TreeSpace 4 → Plane) (z : Plan
     (S : Matrix (Fin 2) (Fin 2) ℝ) (α : ℝ) : Set (TreeSpace 4) :=
   {T | GaussianWald.statistic S (z - φ T) <
     2 * ((n : ℝ) - 1) / ((n : ℝ) * (n - 2 : ℝ)) * cdfQuantile (snedecorFMeasure 2 (n-2)) (1-α)}
+
+
+/-- For weights `p`, take their two same-orthant trees' weighted coordinate sum and subtract the
+opposite tree's weighted radius in its radial direction. This gives the fitted coordinates when
+the resulting point is interior to the first orthant.
+Inputs: `p` is any real weight triple. The formula uses zero inverse at zero; the minimizer
+interpretation requires probability weights and an interior result.
+Sources: Barden, Le and Owen, arXiv:1409.7602, Lemma 3; solution of (10) derived here. -/
+noncomputable def fitted (p : Fin 3 → ℝ) : Plane :=
+  let a := p 0 • coords false (tree 0) + p 1 • coords false (tree 1)
+  (1 - p 2 * ‖coords true (tree 2)‖ / ‖a‖) • a
+
+private lemma coord_zero : coords false (tree 0) = plane (1000 / 499) (1999 / 499) := by
+  simp [tree, coords_chart]
+
+private lemma coord_one : coords false (tree 1) = plane 1000 1 := by simp [tree, coords_chart]
+
+private lemma coord_two : coords true (tree 2) = plane 2 2 := by simp [tree, coords_chart]
+
+private lemma same_weighted : mass 0 • coords false (tree 0) + mass 1 • coords false (tree 1) =
+    plane 2 2 := by
+  rw [coord_zero, coord_one]; ext i; fin_cases i <;> norm_num [mass]
+
+/-- Fitting the population weights gives the interior mean coordinates `(1,1)`.
+Sources: derived here from Barden, Le and Owen, arXiv:1409.7602, Lemma 3, (10). -/
+theorem fitted_mass : fitted mass = plane 1 1 := by
+  simp only [fitted, same_weighted, coord_two, norm_diag 2 (by norm_num)]
+  have h : (2 : ℝ) * √2 ≠ 0 := by positivity
+  rw [mul_div_cancel_right₀ _ h]
+  ext i; fin_cases i <;> norm_num [mass]
+
+private lemma continuousAt_fitted : ContinuousAt fitted mass := by
+  unfold fitted
+  fun_prop (disch := first | (rw [same_weighted, norm_diag 2 (by norm_num)]; positivity))
+
+/-- Weighted sample covariance of the estimated projections: the outer products of the
+self-centered projected observations, with Bessel factor `n/(n-1)`.
+Inputs: `n` is the sample size and `p` the empirical atom proportions. For arbitrary real weights
+the displayed algebraic function is defined using the same formula and totalized division.
+Sources: Willis, arXiv:1607.08288v2, §3.3, equation (3). -/
+noncomputable def sampleCov (n : ℕ) (p : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ := fun i j =>
+  (n : ℝ) / (n - 1 : ℝ) * ∑ k, p k * (projected (fitted p) k i - fitted p i) *
+    (projected (fitted p) k j - fitted p j)
+
+/-- If the empirical proportions converge to their three population probabilities, the
+sample covariance of the fitted-base projections converges entrywise to `V`, not `Aᵀ V A`.
+Hypothesis: the sequence of real weight triples tends to `mass`.
+Sources: Willis, arXiv:1607.08288v2, §3.3, (3); this sample-covariance limit is derived here. -/
+theorem sampleCov_tendsto {p : ℕ → Fin 3 → ℝ} (hp : Tendsto p atTop (𝓝 mass)) :
+    Tendsto (fun n => sampleCov n (p n)) atTop (𝓝 logCov) := by
+  have hf := continuousAt_fitted.tendsto.comp hp
+  rw [fitted_mass] at hf
+  have hproj (k : Fin 3) := (projected_continuousAt k).tendsto.comp hf
+  have hfac : Tendsto (fun n : ℕ => (n : ℝ) / (n - 1 : ℝ)) atTop (𝓝 1) := by
+    have hn : Tendsto (fun n : ℕ => (n : ℝ) - 1) atTop atTop := tendsto_natCast_atTop_atTop.sub_const 1
+    have h := tendsto_const_nhds.add (tendsto_inv_atTop_zero.comp hn)
+    change Tendsto (fun n : ℕ => (n : ℝ) / (n - 1 : ℝ)) atTop (𝓝 1)
+    have hh : Tendsto (fun n : ℕ => 1 + ((n : ℝ) - 1)⁻¹) atTop (𝓝 1) := by simpa using
+      (show Tendsto (fun n : ℕ => (1 : ℝ) + ((n : ℝ) - 1)⁻¹) atTop (𝓝 (1+0)) from h)
+    refine hh.congr' ?_
+    filter_upwards [eventually_gt_atTop 1] with n hn
+    have hpos : (1:ℝ) < n := by exact_mod_cast hn
+    field_simp
+  apply tendsto_pi_nhds.mpr; intro i
+  apply tendsto_pi_nhds.mpr; intro j
+  have hs : Tendsto (fun n => ∑ k, p n k * (projected (fitted (p n)) k i - fitted (p n) i) *
+      (projected (fitted (p n)) k j - fitted (p n) j)) atTop (𝓝 (logCov i j)) := by
+    apply tendsto_finsetSum; intro k _
+    exact ((tendsto_pi_nhds.mp hp k).mul (((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp
+      (hproj k)).sub ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hf))).mul
+      (((EuclideanSpace.proj j).continuous.continuousAt.tendsto.comp (hproj k)).sub
+        ((EuclideanSpace.proj j).continuous.continuousAt.tendsto.comp hf))
+  simpa only [one_mul, sampleCov] using hfac.mul hs
+
+
+private lemma derivative_radial_log (h : Plane) :
+    HasDerivAt (fun t : ℝ => ∑ k, mass k • projected (plane 1 1 + t • h) k)
+      (plane ((h 1 - h 0) / 2) ((h 0 - h 1) / 2)) 0 := by
+  let e : Plane := plane 1 1
+  have hs : (√(2 : ℝ)) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs0 : √(2 : ℝ) ≠ 0 := by positivity
+  have hn : ‖e‖ = √2 := by simpa [e] using norm_diag 1 (by norm_num)
+  have hv : HasDerivAt (fun t : ℝ => e + t • h) h 0 := by
+    simpa using ((hasDerivAt_id (0:ℝ)).smul_const h).const_add e
+  have hinner : inner ℝ e h = h 0 + h 1 := by
+    simp [e, PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, mul_comm]
+  have hd : HasDerivAt (fun t : ℝ => ‖e + t • h‖) ((h 0 + h 1) / √2) 0 := by
+    have hz : ‖e + (0:ℝ) • h‖ ^ 2 ≠ 0 := by simp [hn, hs0]
+    convert (hv.norm_sq.sqrt hz) using 1 <;>
+      simp [Real.sqrt_sq (norm_nonneg _), hn, hinner, real_inner_comm] <;> field_simp <;> ring
+  have hslope := ((hasDerivAt_const (0:ℝ) (-(2 * √2))).div hd (by simp [hn, hs0])).smul hv
+  have hfun : (fun t : ℝ => ∑ k, mass k • projected (plane 1 1 + t • h) k) =
+      fun t => plane 2 2 + (1/2:ℝ) • ((-(2*√2) / ‖e + t • h‖) • (e + t • h)) := by
+    funext t
+    simp only [Fin.sum_univ_succ, Fin.isValue, projected, ↓reduceIte, Fin.succ_zero_eq_one,
+      Fin.succ_one_eq_two, Finset.univ_eq_empty, Finset.sum_empty, add_zero, coord_two,
+      norm_diag 2 (by norm_num)]
+    rw [← add_assoc, same_weighted]; rfl
+  rw [hfun]
+  convert (hslope.const_smul (1/2:ℝ)).const_add (plane 2 2) using 1
+  ext i; fin_cases i <;> simp [e, hn, smul_eq_mul] <;> field_simp <;> nlinarith [hs]
+
+/-- The inverse of `I−E DΦ` in the mean CLT is the matrix with diagonal `3/4` and off-diagonal
+`1/4`. In every direction, applying `I−E DΦ` to the adjusted direction gives back that direction.
+Inputs: `h` is an arbitrary direction in the two-dimensional interior mean chart.
+Sources: Barden, Le and Owen, arXiv:1409.7602, Lemma 4 and Theorem 2, (13); entries derived here. -/
+theorem inverse_hessian (h : Plane) :
+    let a := WithLp.toLp 2 (adjustment *ᵥ h)
+    HasDerivAt (fun t : ℝ => ∑ k, mass k • projected (plane 1 1 + t • a) k) (a - h) 0 := by
+  dsimp only
+  convert derivative_radial_log (WithLp.toLp 2 (adjustment *ᵥ h)) using 1
+  ext i; fin_cases i <;> simp [adjustment, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+
+
+/-- The probability measure on the three atom indices is the weighted sum of three Dirac masses.
+Sources: the finite law constructed here for the hypotheses of Barden, Le and Owen,
+arXiv:1409.7602, Theorem 2. -/
+noncomputable def atomLaw : Measure (Fin 3) :=
+  ∑ k, ENNReal.ofReal (mass k) • Measure.dirac k
+
+instance : IsProbabilityMeasure atomLaw := by
+  constructor
+  norm_num [atomLaw, Fin.sum_univ_succ, mass, Measure.add_apply, Measure.smul_apply,
+    ← ENNReal.ofReal_add, ENNReal.ofReal_div_of_pos]
+
+private lemma int_atoms {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : Fin 3 → E) :
+    ∫ k, f k ∂atomLaw = ∑ k, mass k • f k := by
+  rw [atomLaw, integral_finsetSum_measure]
+  · simp only [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (probability_weights.1 _).le]
+  · intro i _
+    exact (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
+
+private lemma atom_lp (f : Fin 3 → Plane) : MemLp f 2 atomLaw :=
+  MemLp.of_bound (measurable_of_finite f).aestronglyMeasurable (∑ k, ‖f k‖)
+    (ae_of_all _ fun i => Finset.single_le_sum (fun k _ => norm_nonneg (f k)) (Finset.mem_univ i))
+
+/-- In an i.i.d. sample of atom indices, the empirical frequency of each atom is its indicator
+sum divided by the sample size, with value zero for the empty sample.
+Inputs: `X` is a sequence of atom indices, `n` the number used, and `k` the atom counted.
+Sources: the empirical distribution in Willis, arXiv:1607.08288v2, §3.3, equation (3). -/
+noncomputable def frequencies (X : ℕ → Fin 3) (n : ℕ) (k : Fin 3) : ℝ :=
+  (∑ i ∈ Finset.range n, if X i = k then (1:ℝ) else 0) / n
+
+private theorem freq_slln {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → Fin 3} (hi : iIndepFun X P) (hl : ∀ i, HasLaw (X i) atomLaw P) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => frequencies (fun i => X i ω) n) atTop (𝓝 mass) := by
+  apply (ae_all_iff.mpr (fun k => ?_)).mono (fun ω h => tendsto_pi_nhds.mpr h)
+  let g : Fin 3 → ℝ := fun j => if j = k then 1 else 0
+  have hg := measurable_of_finite g
+  have hident (i : ℕ) := ((hl i).identDistrib (hl 0)).comp hg
+  have hind := hi.comp (fun _ => g) fun _ => hg
+  have hmem : Integrable (g ∘ X 0) P := ((hl 0).memLp_comp (p := 1)
+    (MemLp.of_bound hg.aestronglyMeasurable 1 (ae_of_all _ fun j => by simp [g]; split_ifs <;> norm_num))).integrable le_rfl
+  have h := strong_law_ae_real (fun i => g ∘ X i) hmem (fun _ _ hij => hind.indepFun hij) hident
+  rw [(hl 0).integral_comp hg.aestronglyMeasurable, int_atoms] at h
+  simpa [frequencies, g, smul_eq_mul, Function.comp_def] using h
+
+/-- Almost surely the empirical proportions give a fitted base tending to `(1,1)`, all three
+estimated modified log images converge, and the estimated covariance converges to `V`.
+Hypothesis: the atom indices form an independent sequence on a probability space.
+Hypothesis: every index has the specified three-point law.
+Sources: Willis, arXiv:1607.08288v2, Proposition 1 and (3); the finite-support covariance limit
+is derived here using the strong law. -/
+theorem almostSure_consistency {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : ℕ → Ω → Fin 3} (hi : iIndepFun X P)
+    (hl : ∀ i, HasLaw (X i) atomLaw P) :
+    ∀ᵐ ω ∂P, let p := fun n => frequencies (fun i => X i ω) n
+      Tendsto (fun n => fitted (p n)) atTop (𝓝 (plane 1 1)) ∧
+      (∀ k, Tendsto (fun n => projected (fitted (p n)) k) atTop (𝓝 (projected (plane 1 1) k))) ∧
+      Tendsto (fun n => sampleCov n (p n)) atTop (𝓝 logCov) := by
+  filter_upwards [freq_slln hi hl] with ω hp
+  have hf := continuousAt_fitted.tendsto.comp hp
+  rw [fitted_mass] at hf
+  exact ⟨hf, fun k => (projected_continuousAt k).tendsto.comp hf, sampleCov_tendsto hp⟩
+
+
+private noncomputable def adjScore (k : Fin 3) : Plane :=
+  WithLp.toLp 2 (adjustment *ᵥ (projected (plane 1 1) k - plane 1 1).ofLp)
+
+private lemma adjScore_values (k : Fin 3) : adjScore k =
+    ![plane (3003/1996) (5001/1996), plane (2997/4) (999/4), plane (-3) (-3)] k := by
+  simp only [adjScore, projected_base]
+  ext i; fin_cases i <;> fin_cases k <;>
+    norm_num [adjustment, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+private lemma adjScore_zero_mean : ∫ k, adjScore k ∂atomLaw = 0 := by
+  rw [int_atoms]; simp_rw [adjScore_values]; ext i; fin_cases i <;> norm_num [mass, Fin.sum_univ_succ]
+
+private lemma adjScore_cov (i j : Fin 2) :
+    covariance (fun k => adjScore k i) (fun k => adjScore k j) atomLaw = transformedCov i j := by
+  rw [covariance, int_atoms, int_atoms, int_atoms]
+  simp_rw [adjScore_values]
+  fin_cases i <;> fin_cases j <;> norm_num [mass, transformedCov, adjustment, logCov_eq,
+    Matrix.mul_apply, Fin.sum_univ_succ, smul_eq_mul]
+
+private lemma score_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → Fin 3} (hi : iIndepFun X P) (hl : ∀ i, HasLaw (X i) atomLaw P) :
+    TendstoInDistribution (fun (n : ℕ) ω => (√(n:ℝ))⁻¹ • ∑ i ∈ Finset.range n, adjScore (X i ω))
+      atTop id (fun _ => P) (multivariateGaussian (0 : Plane) transformedCov) := by
+  let Y := fun i => adjScore ∘ X i
+  have hm := measurable_of_finite adjScore
+  have h2 : MemLp (Y 0) 2 P := (hl 0).memLp_comp (atom_lp _)
+  have hcov : CDIS.covMatrix (fun i ω => Y 0 ω i) P = transformedCov := by
+    ext i j
+    change covariance (fun ω => adjScore (X 0 ω) i) (fun ω => adjScore (X 0 ω) j) P = _
+    rw [(hl 0).covariance_fun_comp (measurable_of_finite _).aemeasurable
+      (measurable_of_finite _).aemeasurable, adjScore_cov]
+  have h := CDIS.tendstoInDistribution_multivariate_clt (X := Y) h2
+    (hi.comp (fun _ => adjScore) fun _ => hm) (fun i => ((hl i).identDistrib (hl 0)).comp hm)
+    (Z := id) (P' := multivariateGaussian (0 : Plane) transformedCov) (by rw [hcov]; exact HasLaw.id)
+  have hmean : ∫ ω, Y 0 ω ∂P = 0 := (hl 0).integral_comp hm.aestronglyMeasurable |>.trans
+    adjScore_zero_mean
+  simpa only [Y, hmean, smul_zero, sub_zero, Function.comp_apply] using h
+
+private noncomputable def raw (p : Fin 3 → ℝ) : Plane := p 0 • coords false (tree 0) + p 1 • coords false (tree 1)
+
+private noncomputable def back (z : Plane) : Plane := plane ((3*z 0-z 1)/2) ((3*z 1-z 0)/2)
+
+private noncomputable def linearize (p : Fin 3 → ℝ) (z : Plane) : Plane :=
+  let a := raw p
+  let c := 2 * p 2
+  let y := back z
+  (1-c*√2/‖a‖) • y + (c * (y 0*(a 0+1+c) + y 1*(a 1+1+c)) /
+    (‖a‖ * (‖a‖ + (1+c)*√2))) • plane 1 1
+
+private lemma linearize_limit (z : Plane) : linearize mass z = z := by
+  have hs := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+  have hn : √(2:ℝ) ≠ 0 := by positivity
+  simp only [linearize, raw, same_weighted, norm_diag 2 (by norm_num)]
+  ext i; fin_cases i <;> simp [mass, back] <;> field_simp <;> nlinarith [hs]
+
+private lemma frequencies_expectation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (ω : ℕ → Fin 3) (n : ℕ) (g : Fin 3 → E) :
+    ∑ k, frequencies ω n k • g k = (n:ℝ)⁻¹ • ∑ i ∈ Finset.range n, g (ω i) := by
+  simp only [frequencies, div_eq_inv_mul, mul_smul, ← Finset.smul_sum, Finset.sum_smul]
+  congr 1
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl; intro i _
+  simp [ite_smul]
+
+private lemma score_back (p : Fin 3 → ℝ) (hs : ∑ k, p k = 1) :
+    back (∑ k, p k • adjScore k) = raw p - (1 + 2*p 2) • plane 1 1 := by
+  simp only [Fin.sum_univ_succ] at hs ⊢
+  simp_rw [adjScore_values]
+  ext i; fin_cases i <;> simp [back, raw, coord_zero, coord_one, smul_eq_mul] <;> linarith
+
+private lemma fitted_linearize (p : Fin 3 → ℝ) (hs : ∑ k, p k = 1) (hp : ∀ k, 0 ≤ p k)
+    (ha : raw p ≠ 0) : fitted p - plane 1 1 = linearize p (∑ k, p k • adjScore k) := by
+  have hn := norm_pos_iff.mpr ha
+  let c := 2 * p 2
+  have hc : 0 ≤ c := by dsimp [c]; exact mul_nonneg (by norm_num) (hp 2)
+  have hden : 0 < ‖raw p‖ + (1+c)*√2 := by positivity
+  have he : (‖raw p‖ - (1+c)*√2) * (‖raw p‖ + (1+c)*√2) =
+      (raw p 0-(1+c))*(raw p 0+1+c) + (raw p 1-(1+c))*(raw p 1+1+c) := by
+    have hn2 := EuclideanSpace.real_norm_sq_eq (raw p)
+    rw [Fin.sum_univ_two] at hn2
+    have hroot := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+    calc _ = ‖raw p‖^2 - (1+c)^2 * √2^2 := by ring
+         _ = _ := by rw [hn2, hroot]; ring
+  have he' := (eq_div_iff hden.ne').2 he
+  simp only [fitted, ← raw, coord_two, norm_diag 2 (by norm_num), linearize, score_back p hs]
+  ext i; fin_cases i <;> simp [smul_eq_mul] <;>
+    change _ = _ <;> dsimp [c] at hden he' <;> field_simp [hn.ne', hden.ne'] at * <;> linear_combination he
 
 end BHVFrechetConfidence
