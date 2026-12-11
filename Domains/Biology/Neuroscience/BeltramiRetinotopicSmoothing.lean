@@ -12,6 +12,8 @@ public import MathlibExt.Analysis.Complex.Beltrami
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+import Mathlib.Analysis.Convex.Measure
+import Mathlib.Analysis.Calculus.FDeriv.Congr
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Data.Finset.Lattice.Fold
@@ -132,6 +134,8 @@ def faceMap {V T : Type*} (M : Mesh V T) (v : V → ℂ) (t : T) (z : ℂ) : ℂ
 /-- On every corner of a source mesh face, its affine extension returns the proposed
 visual coordinate at that shared vertex, including for degenerate target triangles.
 
+Hypothesis: the source triangle has strictly positive signed area (`M.positive t`).
+
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, S3 Text, Eq. (S1). -/
 theorem faceMap_corner {V T : Type*} (M : Mesh V T) (v : V → ℂ) (t : T) (i : Fin 3) :
     M.faceMap v t (M.u (M.corner t i)) = v (M.corner t i) := by
@@ -142,6 +146,8 @@ theorem faceMap_corner {V T : Type*} (M : Mesh V T) (v : V → ℂ) (t : T) (i :
 
 /-- At every point of the affine face extension, its real derivative is the same face
 matrix. In particular its Beltrami coefficient, wherever defined, is constant on the face.
+
+Hypothesis: the source triangle has strictly positive signed area (`M.positive t`).
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Discrete Beltrami coefficient
 computation and S3 Text, Eq. (S2). -/
@@ -214,19 +220,85 @@ theorem admissible_iff {V T : Type*} [Fintype T] (M : Mesh V T) (v : V → ℂ) 
       (det_pos_iff _).1 ((mul_pos_iff_of_pos_right (M.positive t)).1 (M.det_target v t ▸ hd t))
     exact ⟨fun t => (hc t).1, fun t => (hc t).2⟩
 
+/-- The closed cortical triangle of a face is the convex hull of its three planar vertices.
+
+Hypothesis: the source vertices are ordered with strictly positive signed area (`M.positive t`).
+
+Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Fig. 5A and S3 Text, Eq. (S1). -/
+def face {V T : Type*} (M : Mesh V T) (t : T) : Set ℂ := convexHull ℝ (Set.range (M.u ∘ M.corner t))
+
 /-- On a finite mesh, sum over face triangles the area integral of `w |f-data|² + s |∇f|²`
 for the affine fit `f` determined by the proposed visual vertices `v`. Here `|∇f|²` is the
 sum of squared norms along the two unit coordinate directions, `w` is a nonnegative confidence
-weight, and `s` is strictly positive. For measurable data and weights this is the nonnegative
-area integral; it may be infinite. For other inputs `∫⁻` denotes the lower integral.
+weight, and `s` is strictly positive. Overlapping faces count with multiplicity. On a partition
+the sum is the patch integral for the glued fit (`energy_eq_patchIntegral`). For measurable
+data and weights each term is a nonnegative integral; otherwise `∫⁻` is the lower integral.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eq. (4) and S3 Text. -/
 def energy {V T : Type*}
     [Fintype T] (M : Mesh V T) (data : ℂ → ℂ) (w : ℂ → ℝ≥0) (s : {r : ℝ // 0 < r})
     (v : V → ℂ) : ℝ≥0∞ :=
-  ∑ t : T, ∫⁻ z in convexHull ℝ (Set.range (M.u ∘ M.corner t)),
+  ∑ t : T, ∫⁻ z in M.face t,
     ENNReal.ofReal (w z * ‖M.faceMap v t z - data z‖ ^ 2 +
       s.val * (‖M.faceDifferential v t 1‖ ^ 2 + ‖M.faceDifferential v t I‖ ^ 2))
+
+/-- The patch fit chooses an incident closed triangle and evaluates its affine extension,
+returning zero off the union of the faces. Agreement on intersections makes the choice immaterial.
+
+Hypothesis: `M` has positively oriented source triangles; there is no choice of a preferred face.
+
+Sources: Derived here from the piecewise affine interpolation of Tu et al. (2021),
+doi:10.1371/journal.pcbi.1009216, S3 Text, Eq. (S1). -/
+def patchMap {V T : Type*} (M : Mesh V T) (v : V → ℂ) (z : ℂ) : ℂ := by
+  classical
+  exact if h : ∃ t, z ∈ M.face t then M.faceMap v h.choose z else 0
+
+/-- When the affine fits coincide on shared points, the patch fit agrees with the affine
+extension on each entire closed triangle, including its edges and corners.
+
+Hypotheses: all source faces have positive signed area and face values agree on intersections.
+
+Sources: Derived here from Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, S3 Text. -/
+theorem patchMap_eqOn {V T : Type*} (M : Mesh V T) (v : V → ℂ)
+    (hcompat : ∀ i j, Set.EqOn (M.faceMap v i) (M.faceMap v j) (M.face i ∩ M.face j))
+    (t : T) : Set.EqOn (M.patchMap v) (M.faceMap v t) (M.face t) := by
+  intro z hz
+  have h : ∃ i, z ∈ M.face i := ⟨t, hz⟩
+  simpa [patchMap, h] using hcompat h.choose t ⟨h.choose_spec, hz⟩
+
+/-- The mesh sum equals the area integral over the patch of the confidence-weighted squared
+residual plus the Dirichlet density of the *single* fit `f`. The two coordinate derivatives
+are taken from its real Fréchet derivative; their values on triangle boundaries do not matter.
+For nonmeasurable inputs both sides use lower integrals, and infinity is permitted.
+
+Hypotheses: finitely many positively oriented source triangles cover `P`; distinct closed
+triangles intersect in sets of area zero; `f` agrees with the affine fit on every closed
+triangle. Pairwise agreement on shared points supplies such an `f` by `patchMap_eqOn`.
+Confidence weights are nonnegative and the smoothing parameter is strictly positive.
+
+Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eq. (4) and S3 Text, Eqs. (S1)–(S2);
+the partition identity is derived here. -/
+theorem energy_eq_patchIntegral {V T : Type*} [Fintype T] (M : Mesh V T) (data : ℂ → ℂ)
+    (w : ℂ → ℝ≥0) (s : {r : ℝ // 0 < r}) (v : V → ℂ) (P : Set ℂ) (f : ℂ → ℂ)
+    (hcover : P = ⋃ t, M.face t)
+    (hdisj : Pairwise fun i j => AEDisjoint volume (M.face i) (M.face j))
+    (hfit : ∀ t, Set.EqOn f (M.faceMap v t) (M.face t)) :
+    M.energy data w s v = ∫⁻ z in P, ENNReal.ofReal ((w z : ℝ) * ‖f z - data z‖ ^ 2 +
+      s.val * (‖fderiv ℝ f z 1‖ ^ 2 + ‖fderiv ℝ f z I‖ ^ 2)) := by
+  have hc (t : T) : Convex ℝ (M.face t) := convex_convexHull _ _
+  rw [energy, hcover, lintegral_iUnion₀ (fun t => (hc t).nullMeasurableSet volume) hdisj,
+    tsum_fintype]
+  apply Finset.sum_congr rfl
+  intro t _
+  apply setLIntegral_congr_fun_ae₀ ((hc t).nullMeasurableSet volume)
+  filter_upwards [measure_eq_zero_iff_ae_notMem.mp ((hc t).addHaar_frontier volume)] with z hz
+  intro hzt
+  have hi : z ∈ interior (M.face t) := by
+    by_contra hn
+    exact hz ⟨subset_closure hzt, hn⟩
+  have he : Filter.EventuallyEq (nhds z) f (M.faceMap v t) :=
+    Filter.mem_of_superset (mem_interior_iff_mem_nhds.mp hi) (fun _ hy => hfit t hy)
+  rw [hfit t hzt, he.fderiv_eq, M.fderiv_faceMap]
 
 /-- A smoothed mesh map is an admissible choice of visual vertex coordinates of finite
 energy, with energy no greater than that of any other admissible choice, for the given
