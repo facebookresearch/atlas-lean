@@ -13,14 +13,15 @@ public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 
 /-!
-# Consistency of the sample mean under summable autocovariances
+# Consistency of the sample mean under covariance conditions
 
 For a second-order stationary real sequence with mean `m` and absolutely summable
 autocovariances, the variance of the sample mean is at most
 `(γ 0 + 2 ∑_{h ≥ 1} |γ h|) / L`. Hence the sample mean tends to `m` in mean square and in
 probability. In fixed finite dimension the same holds coordinatewise.
 
-This is a weak law only: no central limit theorem and no mixing hypothesis are claimed.
+`ProbabilityTheory.l2_weak_law_of_uncorrelated` gives both modes of convergence for uncorrelated
+variables with a common mean and bounded, not necessarily equal, variances.
 
 ## References
 
@@ -217,5 +218,51 @@ theorem tendstoInMeasure_mean_pi {d : ℕ} {Z : ℕ → Ω → (Fin d → ℝ)}
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsum'
     (Eventually.of_forall fun _ => bot_le) (Eventually.of_forall fun L => ?_)
   exact (measure_mono (hsub L)).trans (measure_iUnion_fintype_le _ _)
+
+private lemma variance_mean_le_of_uncorrelated {X : ℕ → Ω → ℝ} (hX : ∀ i, MemLp (X i) 2 P)
+    (hu : ∀ i j, i ≠ j → P[X i * X j] = P[X i] * P[X j]) {C : ℝ}
+    (hC : ∀ i, Var[X i; P] ≤ C) {n : ℕ} (hn : n ≠ 0) :
+    Var[fun ω ↦ (n : ℝ)⁻¹ * ∑ i ∈ range n, X i ω; P] ≤ C / n := by
+  rw [variance_const_mul, variance_fun_sum' (fun i _ ↦ hX i)]
+  have hrow (i) (hi : i ∈ range n) : (∑ j ∈ range n, cov[X i, X j; P]) = Var[X i; P] := by
+    rw [sum_eq_single_of_mem i hi, covariance_self (hX i).aemeasurable]
+    intro j _ hji
+    rw [covariance_eq_sub (hX i) (hX j), hu i j hji.symm, sub_self]
+  calc
+    _ ≤ ((n : ℝ)⁻¹) ^ 2 * ∑ _i ∈ range n, C := by
+      gcongr with i hi
+      exact (hrow i hi).le.trans (hC i)
+    _ = C / n := by simp only [sum_const, card_range, nsmul_eq_mul]; field_simp
+
+/-- **The $L^2$ weak law of large numbers.** Let $X_1,X_2,\ldots$ be square-integrable real
+random variables on a probability space. Assume that distinct variables are uncorrelated,
+all have mean $m$, and their variances are bounded by a common finite constant. Then the
+averages $A_n=(X_1+\cdots+X_n)/n$ converge to $m$ both in mean square,
+$\mathbb E[(A_n-m)^2]\to 0$, and in probability.
+
+Source: Durrett, *Probability: Theory and Examples*, 5th ed.,
+[§2.2.1, Theorem 2.2.3, p. 57](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=65). -/
+theorem _root_.ProbabilityTheory.l2_weak_law_of_uncorrelated {X : ℕ → Ω → ℝ}
+    (hX : ∀ i, MemLp (X i) 2 P) (hu : ∀ i j, i ≠ j → P[X i * X j] = P[X i] * P[X j])
+    {m C : ℝ} (hm : ∀ i, P[X i] = m) (hC : ∀ i, Var[X i; P] ≤ C) :
+    let A := fun (n : ℕ) ω ↦ (n : ℝ)⁻¹ * ∑ i ∈ range n, X i ω
+    Tendsto (fun n ↦ ∫ ω, (A n ω - m) ^ 2 ∂P) atTop (𝓝 0) ∧
+      TendstoInMeasure P A atTop (fun _ ↦ m) := by
+  intro A
+  have hsq : Tendsto (fun n ↦ ∫ ω, (A n ω - m) ^ 2 ∂P) atTop (𝓝 0) := by
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (tendsto_const_div_atTop_nhds_zero_nat C)
+      (.of_forall fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _)
+    filter_upwards [eventually_ne_atTop 0] with n hn
+    have h := variance_mean_le_of_uncorrelated hX hu hC hn
+    rwa [variance_eq_integral (memLp_mean hX n).aemeasurable, integral_mean hX hm hn] at h
+  refine ⟨hsq, tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero ?_⟩
+  have he (n : ℕ) : eLpNorm (A n - fun _ ↦ m) 2 P =
+      ENNReal.ofReal (Real.sqrt (∫ ω, (A n ω - m) ^ 2 ∂P)) := by
+    rw [((memLp_mean hX n).sub (memLp_const m)).eLpNorm_eq_integral_rpow_norm
+      two_ne_zero ENNReal.ofNat_ne_top]
+    simp only [ENNReal.toReal_ofNat, Real.norm_eq_abs, Real.rpow_two, sq_abs, Pi.sub_apply,
+      Real.sqrt_eq_rpow, one_div, A]
+  simpa only [he, Real.sqrt_zero, ENNReal.ofReal_zero] using ENNReal.tendsto_ofReal hsq.sqrt
 
 end MathlibExt.Probability.Statistics.SummableCovarianceMean
