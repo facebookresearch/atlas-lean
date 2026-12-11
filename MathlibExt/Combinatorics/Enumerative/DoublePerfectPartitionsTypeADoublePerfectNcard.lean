@@ -119,19 +119,6 @@ private theorem append_inj_of_prod_eq {u v u' v' : List ℕ} (h2 : ∀ a ∈ u +
     rw [eq_nil_of_prod_eq_one hw h1, List.nil_append] at hv'
     exact ⟨hu, hv'.symm⟩
 
--- The parts of MacMahon's partition of a factorization into factors at least `2` are positive.
-private theorem pos_of_mem_perfectPartitionOfFactorization {as : List ℕ}
-    (has : ∀ a ∈ as, 2 ≤ a) {x : ℕ} (hx : x ∈ perfectPartitionOfFactorization as) : 0 < x := by
-  induction as generalizing x with
-  | nil => simp [perfectPartitionOfFactorization] at hx
-  | cons a t ih =>
-    have ha := has a (by simp)
-    simp only [perfectPartitionOfFactorization, Multiset.mem_add, Multiset.mem_replicate,
-      Multiset.mem_map] at hx
-    rcases hx with ⟨_, rfl⟩ | ⟨y, hy, rfl⟩
-    · omega
-    · exact Nat.mul_pos (by omega) (ih (fun b hb => has b (by simp [hb])) hy)
-
 -- A factorization that begins with a factor at least `2` has a part `1`.
 private theorem one_mem_perfectPartitionOfFactorization_cons {b : ℕ} (hb : 2 ≤ b) (bs : List ℕ) :
     1 ∈ perfectPartitionOfFactorization (b :: bs) := by
@@ -163,7 +150,7 @@ theorem mem_perfectPartitionOfFactorization_iff {as : List ℕ} (has : ∀ a ∈
           refine ⟨[a], t, by simp, ?_, by simp⟩
           rintro rfl
           simp [perfectPartitionOfFactorization] at hy
-        · have hy0 := pos_of_mem_perfectPartitionOfFactorization ht hy
+        · have hy0 := (isPerfectPartition_perfectPartitionOfFactorization t ht).1 y hy
           obtain ⟨u, v, rfl, hv, hu⟩ := (ih ht (by omega : 2 ≤ y)).mp hy
           exact ⟨a :: u, v, rfl, hv, by simp [hu]⟩
     · rintro ⟨u, v, huv, hv, hu⟩
@@ -340,11 +327,11 @@ private theorem perfectPartitionOfFactorization_succ_two_add (r : ℕ) (t : List
   abel
 
 -- If adding `r + 1` parts `1` to MacMahon's partition of a factorization that begins with `r + 1`,
--- and adding a part `r + 1` to that of a nonempty factorization that does not, give the same
--- partition, then the first factorization begins with `r + 1, 2`: these are the only duplicates
--- (part (i) of the proof of Munagi's Theorem 3).
+-- and adding a part `r + 1` to that of a nonempty factorization, give the same partition, then
+-- the first factorization begins with `r + 1, 2`: these are the only duplicates (part (i) of the
+-- proof of Munagi's Theorem 3).
 private theorem exists_eq_succ_two_of_add_eq {r : ℕ} (hr : 1 ≤ r) {t bs : List ℕ}
-    (ht : ∀ a ∈ t, 2 ≤ a) (hbs : ∀ b ∈ bs, 2 ≤ b) (hb : bs.head? ≠ some (r + 1)) (hbne : bs ≠ [])
+    (ht : ∀ a ∈ t, 2 ≤ a) (hbs : ∀ b ∈ bs, 2 ≤ b) (hbne : bs ≠ [])
     (h : perfectPartitionOfFactorization ((r + 1) :: t) + Multiset.replicate (r + 1) 1 =
       perfectPartitionOfFactorization bs + {r + 1}) :
     ∃ t', t = 2 :: t' := by
@@ -529,7 +516,7 @@ theorem typeADoublePerfect_ncard (r N : ℕ) (hr : 1 ≤ r) (hN : 2 * (r + 1) �
       simp only [List.head?_cons, Option.some.injEq] at ha
       subst ha
       obtain ⟨t', rfl⟩ := exists_eq_succ_two_of_add_eq (t := t) hr
-        (fun x hx => has x (List.mem_cons_of_mem _ hx)) hbs hb (hne _ hprodb) h
+        (fun x hx => has x (List.mem_cons_of_mem _ hx)) hbs (hne _ hprodb) h
       exact ⟨t', rfl⟩
     · exfalso
       apply hbadb
@@ -538,7 +525,7 @@ theorem typeADoublePerfect_ncard (r N : ℕ) (hr : 1 ≤ r) (hN : 2 * (r + 1) �
       simp only [List.head?_cons, Option.some.injEq] at hb
       subst hb
       obtain ⟨t', rfl⟩ := exists_eq_succ_two_of_add_eq (t := t) hr
-        (fun x hx => hbs x (List.mem_cons_of_mem _ hx)) has ha (hne _ hprod) h.symm
+        (fun x hx => hbs x (List.mem_cons_of_mem _ hx)) has (hne _ hprod) h.symm
       exact ⟨t', rfl⟩
     · exact perfectPartitionOfFactorization_inj has hbs (add_right_cancel h)
   have hfin : S.Finite := (finite_and_ncard_factorizations (N - r)).1
