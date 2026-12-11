@@ -36,20 +36,22 @@ private theorem projection_lifts (W : TopCat.{0}) : HasLiftingProperty (ι₀ (X
 
 -- The two points over 1 give distinct components of the actual homotopy fiber; in both
 -- cases the stored path is genuinely the constant path at 1.
-example : let e := fiberHomotopyEquiv p projection_lifts (1 : ℝ)
+example : let e := fiberEquivHomotopyFiber p projection_lifts (1 : ℝ)
     let a : p ⁻¹' {(1 : ℝ)} := ⟨(false, 1), rfl⟩
     let b : p ⁻¹' {(1 : ℝ)} := ⟨(true, 1), rfl⟩
     homotopyFiberPath p 1 (e a) = ContinuousMap.const TopCat.I 1 ∧
     ¬ Joined (e a) (e b) := by
-  intro e a b; refine ⟨fiberHomotopyEquiv_path .., ?_⟩; rintro ⟨q⟩
+  intro e a b; refine ⟨fiberEquivHomotopyFiber_path .., ?_⟩; rintro ⟨q⟩
   let bit : C(homotopyFiber p 1, Bool) := ContinuousMap.fst.comp (homotopyFiberToTotal p 1).hom
   let w := q.map bit.continuous
   have h := (isPreconnected_range w.continuous).subsingleton
     (Set.mem_range_self (f := ⇑w) 0) (Set.mem_range_self (f := ⇑w) 1)
   have he : bit (e a) = bit (e b) := w.source.symm.trans (h.trans w.target)
   change (homotopyFiberToTotal p 1 (e a)).1 = (homotopyFiberToTotal p 1 (e b)).1 at he
-  have ha := congrArg (fun k : Bool × ℝ ↦ k.1) (fiberHomotopyEquiv_total p projection_lifts 1 a)
-  have hb := congrArg (fun k : Bool × ℝ ↦ k.1) (fiberHomotopyEquiv_total p projection_lifts 1 b)
+  have ha := congrArg (fun k : Bool × ℝ ↦ k.1)
+    (fiberEquivHomotopyFiber_total p projection_lifts 1 a)
+  have hb := congrArg (fun k : Bool × ℝ ↦ k.1)
+    (fiberEquivHomotopyFiber_total p projection_lifts 1 b)
   exact Bool.noConfusion (show false = true from ha.symm.trans (he.trans hb))
 
 -- Lifting cannot be omitted: the constant map from a point to 0 in the interval has no

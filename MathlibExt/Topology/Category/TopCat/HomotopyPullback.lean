@@ -165,6 +165,12 @@ theorem homotopyPullback_hom_ext {W X Y B : TopCat.{u}}
 
 section Coordinates
 
+/-!
+`homotopyPullbackLift` assembles a family from its coordinates. The lemmas
+`homotopyPullbackLift_left`, `homotopyPullbackLift_right`, and `homotopyPullbackLift_path`
+recover them. `homotopyPullback_point_ext` proves equality from equality of all three coordinates.
+-/
+
 variable {X Y B W : TopCat.{u}} (f : X ⟶ B) (g : Y ⟶ B)
 
 /-- **Constructing a map into a homotopy pullback.** Given maps $a:W\to X$ and $b:W\to Y$
@@ -188,28 +194,28 @@ def homotopyPullbackLift (a : W ⟶ X) (b : W ⟶ Y) (p : W ⟶ pathObject B)
 variable (a : W ⟶ X) (b : W ⟶ Y) (p : W ⟶ pathObject B)
     (h₀ : ∀ w, p w 0 = f (a w)) (h₁ : ∀ w, p w 1 = g (b w))
 
-/-- The left projection of the lifted family at $w$ is its specified point $a(w)$ in $X$. -/
+-- The left projection of the lifted family at $w$ is its specified point $a(w)$ in $X$.
 theorem homotopyPullbackLift_left (w : W) :
     homotopyPullbackLeft f g (homotopyPullbackLift f g a b p h₀ h₁ w) = a w := by
   have h : homotopyPullbackLift f g a b p h₀ h₁ ≫ homotopyPullbackLeft f g = a := by
     simp [homotopyPullbackLift, homotopyPullbackLeft]
   exact ConcreteCategory.congr_hom h w
 
-/-- The right projection of the lifted family at $w$ is its specified point $b(w)$ in $Y$. -/
+-- The right projection of the lifted family at $w$ is its specified point $b(w)$ in $Y$.
 theorem homotopyPullbackLift_right (w : W) :
     homotopyPullbackRight f g (homotopyPullbackLift f g a b p h₀ h₁ w) = b w := by
   have h : homotopyPullbackLift f g a b p h₀ h₁ ≫ homotopyPullbackRight f g = b := by
     simp [homotopyPullbackLift, homotopyPullbackRight]
   exact ConcreteCategory.congr_hom h w
 
-/-- The path projection of the lifted family at $w$ is its specified path $p_w$ in $B$. -/
+-- The path projection of the lifted family at $w$ is its specified path $p_w$ in $B$.
 theorem homotopyPullbackLift_path (w : W) :
     homotopyPullbackPath f g (homotopyPullbackLift f g a b p h₀ h₁ w) = p w := by
   have h : homotopyPullbackLift f g a b p h₀ h₁ ≫ homotopyPullbackPath f g = p := by
     simp [homotopyPullbackLift, homotopyPullbackPath]
   exact ConcreteCategory.congr_hom h w
 
-/-- Two homotopy-pullback points are equal if their left points, right points and paths agree. -/
+-- Two homotopy-pullback points are equal if their left points, right points and paths agree.
 theorem homotopyPullback_point_ext {v w : homotopyPullback f g}
     (ha : homotopyPullbackLeft f g v = homotopyPullbackLeft f g w)
     (hb : homotopyPullbackRight f g v = homotopyPullbackRight f g w)
