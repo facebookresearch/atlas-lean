@@ -30,7 +30,7 @@ For one-cut regular $C^4$ $\beta$-ensembles ($\beta \ge 1$) and generalized Wign
 
 - [Dyson Brownian motion stochastic differential equation](../spectral-laws-and-dyson-bm/dyson-brownian-motion-sde.md)
 - [Strong well-posedness and non-collision of Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-non-collision-and-matrix-brownian-motion.md)
-- [Hydrodynamic limit of Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-hydrodynamic-limit-and-free-convolution.md)
+- [Hydrodynamic limit of drift-free Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-hydrodynamic-limit-drift-free.md)
 - [Optimal eigenvalue rigidity for generalized Wigner matrices](../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 - [Dyson Brownian motion coupling and discrete parabolic Hölder regularity](dyson-bm-coupling-and-parabolic-holder-regularity.md)
 - [Green function comparison theorem for Wigner matrices](green-function-comparison-theorem.md)
