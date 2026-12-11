@@ -62,7 +62,7 @@ Sources: Chan, Li and Scornavacca, J. Math. Biol. 85 (2022), 22, Equation (1),
 https://doi.org/10.1007/s00285-022-01786-4. -/
 noncomputable def tieFrequency (p : ℝ) : ℝ := 1 / (2 + √((1 - p) / (2 * p)))
 
-/-- For `1/3 < p < 1`, the multinomial log-weight per draw on the boundary `(x,x,1-2x)`
+/-- For `1/3 < p < 1`, the multinomial asymptotic log-mass per draw on the boundary `(x,x,1-2x)`
 with `0 < x < 1/2` is `-2x log x - (1-2x) log(1-2x) + x log p + (1-x) log((1-p)/2)`.
 The formula uses the total real logarithm, including `log 0 = 0` at an endpoint.
 Sources: Chan, Li and Scornavacca, J. Math. Biol. 85 (2022), 22, Definition 1 and Theorem 3,
@@ -222,9 +222,10 @@ theorem errorProbability_bounds {p : ℝ} (hp : 1 / 3 < p) (hp1 : p < 1) (n : �
         rw [countSum_add, countSum_pow, countSum_pow, show s + q + s = s + s + q by ring]
         ring
 
-/-- For `1/3 < p < 1` and `q=(1-p)/2`, the source's multinomial exponent evaluated at
+/-- For `1/3 < p < 1` and `q=(1-p)/2`, the asymptotic log-mass per draw at
 `c=1/(2+√(q/p))` equals `log(2√(pq)+q)` and is strictly negative.
-Sources: Chan, Li and Scornavacca, J. Math. Biol. 85 (2022), 22, Definition 1 and Theorem 1,
+Sources: the closed form `log(2√(pq)+q)` is derived here from Definition 1 of Chan, Li and
+Scornavacca, J. Math. Biol. 85 (2022), 22; see also Theorem 1,
 https://doi.org/10.1007/s00285-022-01786-4. -/
 theorem boundaryRate_at_tieFrequency {p : ℝ} (hp : 1 / 3 < p) (hp1 : p < 1) :
     let q := (1 - p) / 2
@@ -335,11 +336,13 @@ noncomputable def stirlingLower (n : ℕ) (p : ℝ) : ℝ :=
     (2 - 3*x) / (12*x*(1-2*x)) / n + 1 / (12*(n : ℝ)+1)
 
 /-- At `n=2`, `p=32/33` and rival probabilities `q=1/66`, the uniform-tie error is `1/33`.
-Equation (1) gives `c=8/17`, its nearest half-integer is `c'=1/2`, and `1-2c'=0`.
-Even with total real operations the printed lower expression is strictly greater than the
-actual log-error: it would require `1/25 ≤ log(33/32)`, whereas `log(33/32) < 1/25`.
-Sources: counterexample derived here to Chan, Li and Scornavacca, J. Math. Biol. 85 (2022),
-22, Theorem 3 and Appendix A, https://doi.org/10.1007/s00285-022-01786-4. -/
+Equation (1) gives `c=8/17`, whose nearest half-integer is `c'=1/2`. Thus `1-2c'=0`, and the
+printed lower bound in Theorem 3 is undefined: it takes the logarithm of zero and divides by zero.
+Under Lean's conventions `log 0 = 0` and `a / 0 = 0`, the resulting expression strictly exceeds
+the actual log-error, since `log(33/32) < 1/25`. This inequality concerns the totalized expression.
+Sources: the example and the comparison under totalized arithmetic are derived here from Chan, Li
+and Scornavacca, J. Math. Biol. 85 (2022), 22, Theorem 3 and Appendix A,
+https://doi.org/10.1007/s00285-022-01786-4. -/
 theorem two_draw_counterexample :
     let p : ℝ := 32/33
     let x := (round (2 * tieFrequency p) : ℝ) / 2
