@@ -36,11 +36,13 @@ ring. For each label $i$ let $v_{i,0},\ldots,v_{i,d_i}$ satisfy $Tv_{i,0}=0$ and
 $Tv_{i,j+1}=v_{i,j}$. If the initial vectors $v_{i,0}$ are linearly independent, the vectors
 $v_{i,j}$ are linearly independent as a family indexed by all pairs $(i,j)$.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 9, Theorem 4.1, p. 267
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for finitely many chains
-of a nilpotent operator in a finite-dimensional real or complex vector space. Arbitrary families
-of finite chains, division rings, and the absence of ambient dimension and nilpotence assumptions
-are derived here. -/
+Source: The single-chain case on a nonzero finite-dimensional real or complex space is posed as
+an exercise in S. Axler, [*Linear Algebra Done Right*, 4th ed.](https://linear.axler.net/LADR4e.pdf)
+(§8A, Exercise 2, p. 306). The result for arbitrary families of finite chains over a division ring,
+without a dimension bound, is proved here.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §4.
+-/
 theorem linearIndependent_of_jordanChains (T : Module.End K V) {d : ι → ℕ}
     (v : (Σ i, Fin (d i + 1)) → V) (hzero : ∀ i, T (v ⟨i, 0⟩) = 0)
     (hstep : ∀ i (j : Fin (d i)), T (v ⟨i, j.succ⟩) = v ⟨i, j.castSucc⟩)
