@@ -108,9 +108,10 @@ private theorem yields_surround (a : Bool) {w : List Bool}
 /-- **Exact language of the nested-run grammar.** A word is generated precisely if it consists
 of $i$ zeros, $j$ ones, $j$ zeros, then $i$ ones for some $i,j\ge 0$.
 
-Source: Grammar chosen here for Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(o), p. 19 (PDF p. 100). -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Exercise 1(o), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise specifies the nested four-block language and asks for a grammar. The two-stage
+grammar is defined here; both inclusions in its language equation are proved here. -/
 theorem nestedRunGrammar_language : nestedRunGrammar.language = nestedRunLanguage := by
   refine le_antisymm (language_le_of_valuation runVal_sound) ?_
   intro w hw
@@ -125,9 +126,10 @@ theorem nestedRunGrammar_language : nestedRunGrammar.language = nestedRunLanguag
 /-- **Matched inner and outer runs are context-free.** There is a context-free grammar
 whose terminal language consists precisely of the binary strings $0^i1^j0^j1^i$, $i,j\ge 0$.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(o), p. 19 (PDF p. 100). -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Exercise 1(o), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a grammar for the binary four-block language. Its context-freeness is
+proved here using the explicit grammar. -/
 theorem nestedRunLanguage_isContextFree : nestedRunLanguage.IsContextFree :=
   ⟨nestedRunGrammar, nestedRunGrammar_language⟩
 
