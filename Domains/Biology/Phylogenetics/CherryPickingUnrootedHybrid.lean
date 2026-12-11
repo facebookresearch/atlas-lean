@@ -272,6 +272,8 @@ Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, Proposition 3.2. -/
 theorem exists_picking (S : Finset α) (F G : Drawing α) (hne : S.Nonempty)
     (hf : labels F = S.val) (hg : labels G = S.val) : ∃ xs z, Picking S F G xs z := by
   classical
+  have memTaxon {R : Drawing α} {x : α} (hr : labels R = S.val) (hx : x ∈ labels R) : x ∈ S :=
+    show x ∈ S.val from hr ▸ hx
   by_cases hcard : S.card = 1
   · obtain ⟨x, rfl⟩ := Finset.card_eq_one.mp hcard
     exact ⟨[], x, by rw [forest_of_singleton hf, forest_of_singleton hg]; exact .last x⟩
@@ -290,14 +292,14 @@ theorem exists_picking (S : Finset α) (F G : Drawing α) (hne : S.Nonempty)
   · obtain ⟨x, hx⟩ := hi
     apply del x _ (.inr hx)
     rcases hx with hl | hr
-    · exact hf ▸ isolated_mem hl
-    · exact hg ▸ isolated_mem hr
+    · exact memTaxon hf (isolated_mem hl)
+    · exact memTaxon hg (isolated_mem hr)
   obtain ⟨x, y, hxy⟩ := (isolated_or_cherry hf hne).resolve_left fun ⟨x, hx⟩ => hi ⟨x, .inl hx⟩
   by_cases hboth : IsCherry G x y
-  · exact del x (hf ▸ cherry_mem hxy) (.inl ⟨y, hxy, hboth⟩)
+  · exact del x (memTaxon hf (cherry_mem hxy)) (.inl ⟨y, hxy, hboth⟩)
   have doCut (a b : α) (hab : IsCherry F a b) (ha : conflict G a b ∨ unpaired G a b) :
       ∃ xs z, Picking S F G xs z := by
-    have hx : a ∈ S := hf ▸ cherry_mem hab
+    have hx : a ∈ S := memTaxon hf (cherry_mem hab)
     obtain ⟨xs, z, tail⟩ := shrink a hx (cutPendant F a) G (labels_cutPendant hf hx) hg
     have cut : CherryCut F G a (cutPendant F a) G := ⟨b, hab, .inl ⟨ha, rfl, .inl rfl⟩⟩
     exact ⟨_, z, .cut hx (.inl cut) (.delete hx (.inr (.inl (Multiset.mem_cons_self ..))) tail)⟩
