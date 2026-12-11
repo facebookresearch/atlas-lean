@@ -30,10 +30,8 @@ nonzero coefficients. In particular no sign or positivity condition is needed. W
 score is Boolean, the identity determines the rank used in the log-rank lower bound.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Fact 2.1, p. 33, Theorem 2.11, p. 35, and the
-disjointness and bounded-cardinality examples, pp. 36–37.
-The source uses the rank method for disjointness; the formula covers arbitrary scores. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem intersection_table_rank (n : ℕ) (a : Finset (Fin n) → ℝ) :
     let score := fun S : Finset (Fin n) => ∑ U ∈ S.powerset, a U
     (Matrix.of (fun X Y => score (X ∩ Y))).rank = (univ.filter fun U => a U ≠ 0).card := by
