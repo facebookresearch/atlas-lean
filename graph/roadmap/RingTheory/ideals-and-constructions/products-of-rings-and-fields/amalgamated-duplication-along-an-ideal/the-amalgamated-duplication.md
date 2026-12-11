@@ -8,7 +8,7 @@ Let $R$ be a commutative ring with identity and $I$ an ideal. The **amalgamated 
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [The pullback subring of two ring homomorphisms](subring-of-compatible-pairs.md)
+- [The pullback subring of two ring homomorphisms](../../../local-rings/local-rings-and-residue-fields/subring-of-compatible-pairs.md)
 
 ## Remarks
 

@@ -16,7 +16,7 @@ Let $D=R\bowtie I$ for a commutative ring $R$ with identity and a nonzero proper
 
 ## Proof depends on
 
-- [The pullback subring of two ring homomorphisms](subring-of-compatible-pairs.md)
+- [The pullback subring of two ring homomorphisms](../../../local-rings/local-rings-and-residue-fields/subring-of-compatible-pairs.md)
 - [Projection kernels of the amalgamated duplication](the-two-projections-and-their-kernels.md)
 - [The integral embeddings on either side of the duplication](the-two-integral-embeddings.md)
 - [One or two primes over a prime of the base ring](the-primes-over-a-base-prime.md)

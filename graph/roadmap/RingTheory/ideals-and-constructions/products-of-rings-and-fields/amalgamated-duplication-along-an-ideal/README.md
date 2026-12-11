@@ -2,7 +2,7 @@
 
 ## The construction and its two projections
 
-- [The pullback subring of two ring homomorphisms](subring-of-compatible-pairs.md)
+- [The pullback subring of two ring homomorphisms](../../../local-rings/local-rings-and-residue-fields/subring-of-compatible-pairs.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
 - [Multiplication in difference coordinates](multiplication-in-difference-coordinates.md)
 - [Projection kernels of the amalgamated duplication](the-two-projections-and-their-kernels.md)

@@ -4,7 +4,7 @@ Let $R$ and $S$ be rings with identity, let $T$ be a semiring with identity, and
 
 ## Related results
 
-- [Milnor squares of ideals with zero intersection](../../injective-quotient-mk-prod-and-exists-of.md)
+- [Milnor squares of ideals with zero intersection](../../ideals-and-constructions/injective-quotient-mk-prod-and-exists-of.md)
 
 ## Sources
 
