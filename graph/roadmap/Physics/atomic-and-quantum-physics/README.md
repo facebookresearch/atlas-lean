@@ -4,6 +4,7 @@ Physical models and experimental observables of atoms, radiation and matter, inc
 
 - [Bohr's one-electron atom](bohr-atom/README.md)
 - [Deflection and scattering of charged particles](charged-particle-deflection-and-scattering/README.md)
+- [Far-electron cutoffs and IMS localization](far-electron-cutoffs-and-ims-localization/README.md)
 - [Radioactive change and counting statistics](radioactive-change/README.md)
 
 - [Uncertainty estimate of the hydrogen ground state](uncertainty-estimate-of-the-hydrogen-ground-state.md)
