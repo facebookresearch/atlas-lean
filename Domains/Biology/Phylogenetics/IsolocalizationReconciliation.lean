@@ -14,7 +14,7 @@ public import Domains.Biology.ComputationalBiology.LCAReconciliationLcaOptimal
 # Isolocalization confounds gene tree reconciliation
 
 Isorthology is measured in the true history, not in the gene tree being reconciled. A mutant
-edge below a surviving speciation separates two extant functional lineages in the same clade.
+edge at a surviving duplication below a surviving speciation separates extant functional lineages.
 The global obstruction does not require the speciation and duplication to share a witness gene.
 
 Sources: K. M. Swenson and N. El-Mabrouk, *Gene trees and species trees: irreconcilable
