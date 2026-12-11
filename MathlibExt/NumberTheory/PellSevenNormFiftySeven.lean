@@ -27,7 +27,8 @@ private def s (i : Fin 4) : ℤ := ![1,-1,4,-4] i
 private lemma rs (i : Fin 4) : r i^2-7*s i^2=57 := by fin_cases i <;> decide
 private def ok (i : Fin 4) (x y : ZMod 57) :=
   (r i:ZMod 57)*x-7*(s i:ZMod 57)*y=0 ∧ (r i:ZMod 57)*y-(s i:ZMod 57)*x=0
-private instance (i : Fin 4) (x y : ZMod 57) : Decidable (ok i x y) := by unfold ok; infer_instance
+private instance psnfsInst1 (i : Fin 4) (x y : ZMod 57) : Decidable (ok i x y) :=
+  by unfold ok; infer_instance
 private abbrev signed (e : Bool) (k : ℤ) : Solution₁ 7 := if e then -(unitSeven^k) else unitSeven^k
 private def orbit (i : Fin 4) (v : Solution₁ 7) : ℤ × ℤ :=
   (r i*v.x+7*s i*v.y,s i*v.x+r i*v.y)
