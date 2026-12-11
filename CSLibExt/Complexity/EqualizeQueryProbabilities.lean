@@ -49,9 +49,10 @@ every input. For identically distributed independent input bits, the probability
 given coordinate is the original sum of reading probabilities divided by the variable count.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, discussion after Example 8.65, p. 231; §8.7, Exercise 8.37(a), p.
-241.
-This is the binary-input case, for a finitely supported distribution on trees. -/
+May 2021 edition, The discussion after Example 8.65, p. 231, describes equalizing revealments.
+Exercise 8.37(a), p. 241, asks for an exact tree preserving mean cost with equal
+coordinate-query probabilities and suggests randomizing over symmetries. The finite
+transitive-group relabeling and the stated binary-input probabilities are proved here. -/
 theorem equalize_query_probabilities {E G : Type*} [Fintype E] [Nonempty E] [DecidableEq E]
     [Group G] [Fintype G] (ρ : G →* Equiv.Perm E) (trans : ∀ i j, ∃ g, ρ g i = j)
     (p : Set.Icc (0 : ℝ) 1) (f : ConfigSpace E → Bool) (inv : ∀ g x, f (x ∘ ρ g) = f x)
