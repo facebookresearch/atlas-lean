@@ -8,16 +8,6 @@ $$
 \mathbb{P}_{X \sim P}\bigl(|f(X) - g(X)| \ge \kappa \|f - g\|_{L^2(P)}\bigr) \ge \eta.
 $$
 
-## Expansion
-
-Statement prerequisites:
-
-- [The Paley–Zygmund inequality](../../../../../Probability/concentration-inequalities/paley-zygmund.md)
-
-Proof prerequisites:
-
-- [The Paley–Zygmund inequality](../../../../../Probability/concentration-inequalities/paley-zygmund.md)
-
 ## Sources
 
 - S. Mendelson, *Learning without concentration*, Journal of the ACM 62(3) (2015), Article 21, 1–25, Assumption 3.1 and Section 4. <https://doi.org/10.1145/2699439>
