@@ -26,7 +26,11 @@ law, the identical bound holds for Pearson divergence. Here $D_f(p\Vert q)=\sum 
 and Pearson uses the generator $(u-1)^2$. Only the behavior near one drives the comparison.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §33.4, (33.13), p. 638, in the finite positive-reference setting.
+of August 16, 2024, §33.4, (33.13), p. 638, states the fixed-input Pearson coefficient bound for
+twice continuously differentiable divergence generators with positive second derivative at one.
+For finite channels with positive reference input and output masses, this formalization proves
+the comparison from the stated quadratic expansion, without assuming global smoothness or
+convexity.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem pearson_floor_contraction {X Y : Type u} [Fintype X] [Fintype Y] (q : X → ℝ)
     (W : X → Y → ℝ) (q0 : ∀ x, 0 < q x) (qn : ∑ x, q x = 1)
