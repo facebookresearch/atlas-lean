@@ -15,13 +15,13 @@ The comparison is with the background operator $H_{q_1}$, not necessarily with t
 ## Proof depends on
 
 - [Whole-line potential form from unit-interval masses](whole-line-potential-form-from-unit-interval-masses.md)
-- [Vanishing cell masses preserve the free essential spectrum](vanishing-cell-masses-preserve-the-free-essential-spectrum.md): use the vanishing-tail estimates from the proof, not equality of the two essential spectra in its conclusion alone.
+- [Vanishing cell masses preserve the free essential spectrum](vanishing-cell-masses-preserve-the-free-essential-spectrum.md): the truncation argument controls the form operator of a distant tail in norm; equality of essential spectra alone does not imply relative form compactness.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): on a unit-length cell the squared-mass bound implies the absolute-mass bound by (9.122).
 
 ## Expansion
 
-Attach the change-of-background argument for the relatively compact form perturbation in Corollaries 6.27 and 9.36, pp. 177 and 252, rather than comparing both operators separately to the free one.
+Attach the compact-interior approximation and small-tail bound for the form operator of $q_2$ needed to apply the change-of-background result (6.45), Corollary 6.27 and Corollary 9.36, pp. 176–177, 251–252.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=264), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.7, Corollary 9.36 and the paragraph following it, p. 252, with (9.120)–(9.123), pp. 250–251; §6.4, Lemma 6.23, p. 173, and §6.5, Corollary 6.27, p. 177.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=264), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.7, Corollary 9.36 and the paragraph following it, p. 252, with (9.120)–(9.123), pp. 250–251; §6.4, Lemma 6.23, p. 173, and §6.5, Corollary 6.27, p. 177. The text invokes the operator or form change-of-background result; for an absolute-mass perturbation the relevant hypothesis in Corollary 6.27 is relative form compactness.

@@ -12,11 +12,12 @@ Let $q\in L^1(\mathbb R)$ be real. Let $H_q$ be the form sum of $-d^2/dx^2$ and 
 
 - [Whole-line potential form from unit-interval masses](whole-line-potential-form-from-unit-interval-masses.md)
 - [Operators determined by square-integrable kernels](../../integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../spectral-theory/trace-class-ideal-and-cyclic-trace.md): multiplying a trace-class difference on the left and right by bounded factors preserves trace class.
 
 ## Expansion
 
-Attach the diagonal Hilbert–Schmidt test for $|q|^{1/2}R_{H_0}(z)$ and its trace-class form-resolvent implication in Lemmas 9.12 and 6.29, pp. 229 and 178, as used in Lemma 9.34, p. 251.
+Attach the diagonal Hilbert–Schmidt test at a nonreal point ((9.32), (9.35), pp. 227, 229), the trace-class implication of Lemma 6.29 (p. 178), and the change of resolvent point using the bounded-factor identity in the proof of Lemma 6.21 (p. 172).
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=263), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.7, Lemma 9.34 and proof, p. 251; §9.2, free-line kernel (9.32), p. 227, and Lemma 9.12, (9.35), p. 229; §6.5, Lemma 6.29, p. 178.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=263), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.7, Lemma 9.34 and proof, p. 251; §9.2, free-line kernel (9.32), p. 227, and Lemma 9.12, (9.35), p. 229; §6.5, Lemma 6.29, p. 178. Lemma 6.21, p. 172, states the compact case; its displayed change-of-parameter identity also applies to differences in a two-sided operator ideal.
