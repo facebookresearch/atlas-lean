@@ -14,8 +14,12 @@ public import Mathlib.InformationTheory.Hamming
 /-!
 # Almost universal hashing and code distance
 
-Reference: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-Definition 20.2.2, Definition 20.3.1 and Proposition 20.3.2.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §§20.2–20.3, Definition 20.2.2, p. 396, and Definition 20.3.1 and
+Proposition 20.3.2, p. 398. The book relates collisions under a uniform key to separation of
+coordinate words for positive almost-universality parameter. Here the two bounds are expressed
+as an equivalence, including zero collision probability.
 -/
 
 public section
