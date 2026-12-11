@@ -4,12 +4,6 @@ Let $f$ be a real signal on $[0,\infty)$, let $a\ge0$, and delay its start by $a
 
 $$\mathcal Lg(s)=e^{-as}F(s).$$
 
-Indeed, for $R>a$, the part before $a$ contributes nothing. Translating $t=a+v$ gives
-
-$$\int_0^R e^{-st}g(t)\,dt=e^{-as}\int_0^{R-a}e^{-sv}f(v)\,dv.$$
-
-The upper limit on the right tends to infinity with $R$.
-
 ## Depends on
 
 - [Time shift of a signal](../../../../control-theory/signals-and-linear-systems/shift.md): apply the shift to the signal extended by zero to negative time, not to an arbitrary extension.
