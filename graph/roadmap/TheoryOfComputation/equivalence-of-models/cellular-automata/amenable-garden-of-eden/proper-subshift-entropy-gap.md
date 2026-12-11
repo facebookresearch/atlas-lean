@@ -20,7 +20,7 @@ Choose $y\notin X$. Closedness and the cylinder basis give a finite set $E$ with
 
 - [Finite patterns and cylinders](../group-foundations/finite-patterns-and-cylinders.md)
 - [Product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
-- [Existence of $E$-tilings](../../../../GroupTheory/geometric-group-theory/amenable-groups/existence-of-separated-coverings.md)
+- [Existence of $E$-tilings](../../../../Geometry/geometric-group-theory/amenable-groups/existence-of-separated-coverings.md)
 - [A missing pattern on each tile forces an entropy gap](missing-pattern-entropy-gap.md)
 
 ## Sources

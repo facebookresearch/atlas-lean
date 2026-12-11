@@ -12,9 +12,9 @@
 
 - [Depth of coverage of a base](../../coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/depth.md)
 
-## Proof sketch
+## Expansion
 
-Each copy of the sequence independently attracts reads at rate $D$ per base, and collapsing $k_x$ copies sums their coverage, giving $k_x D$ by linearity of expectation. If $|d_x/D - k_x| < 1/4$ and $|\hat D/D - 1| < \varepsilon$ with $\varepsilon$ small enough for $k_x$, then $|d_x/\hat D - k_x| < 1/2$ and the rounding returns $k_x$; both events have probability tending to $1$ under the stated assumptions. To resolve the copy-number ambiguity the source combines depth with graph structure: repeat contigs usually have several connections at each end, single-copy contigs at most one. It seeds multiplicity $1$ on contigs near the median depth with at most one connection per end, then propagates multiplicities greedily wherever depth and connections agree. The resulting single-copy contigs are the anchors that paired-end and long-read bridges connect.
+*The source's procedure* (Design and implementation, "Multiplicity" and "Bridges"). To resolve the copy-number ambiguity the source combines depth with graph structure: repeat contigs usually have several connections at each end, single-copy contigs at most one. It seeds multiplicity $1$ on contigs near the median depth with at most one connection per end, then propagates multiplicities greedily wherever depth and connections agree. The resulting single-copy contigs are the anchors that paired-end and long-read bridges connect.
 
 ## Sources
 
