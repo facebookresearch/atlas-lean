@@ -109,7 +109,9 @@ profile each user receives $1/(k+1)^2$. With $k>1$, splitting half the channel e
 $1/(4k)$ to each, strictly more than at that equilibrium. The improved profile is not Nash.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §4.5, Example 4.5.1, p. 90. -/
+authors' version of December 13, 2016, §4.5, Example 4.5.1, p. 90, gives the two symmetric rates
+and their payoffs and describes half-capacity sharing as non-equilibrium. The strict comparison
+and non-equilibrium statement here are restricted to $k>1$. -/
 theorem equal_sharing_comparison (hk : 1 < k) (x y : Fin k → unitInterval)
     (hx : ∀ i, (x i : ℝ) = 1 / (k + 1 : ℝ)) (hy : ∀ i, (y i : ℝ) = 1 / (2 * (k : ℝ))) :
     (game k).IsNash x ∧ ¬(game k).IsNash y ∧ ∀ i,
