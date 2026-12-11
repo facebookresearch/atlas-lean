@@ -16,9 +16,8 @@ import Mathlib.Tactic
 # Tests for separate sales under comonotonic values
 
 * In the monopoly environment, the sure allocation of the good gives the value as utility.
-* Values uniform on `[0, 1]` have the density `1`, which is continuous and positive; the
-  distribution function is `F(θ) = θ`, the quantile is the identity, and the virtual valuation
-  `2θ - 1` crosses zero at `1/2`.
+* Values uniform on `[0, 1]` have the density `1`, which is continuous and positive, and the
+  virtual valuation `2θ - 1`, which crosses zero at `1/2`.
 * With two goods of uniform values, the theorem applies: under the comonotonic distribution, the
   law of `(V, V)` for `V` uniform, it has the uniform marginals, and no mechanism of the joint
   environment earns more than `R*`. Posting the price `1/2` earns `1/4` for each good, so
@@ -54,15 +53,13 @@ theorem map_uniformValue :
   rw [ENNReal.ofReal_one]
   exact unitInterval.measurePreserving_coe.map_eq.trans withDensity_one.symm
 
-theorem cumulative_one (θ : ℝ) : cumulative (fun _ => 1) θ = θ := by
-  simp [cumulative]
-
 theorem integral_one : ∫ _ in (0 : ℝ)..1, (1 : ℝ) = 1 := by
   simp
 
 theorem virtualValue_one (θ : ℝ) :
     SingleParameter.virtualValue (fun _ => 1) 0 1 integral_one θ = 2 * θ - 1 := by
-  rw [virtualValue_eq, cumulative_one]
+  simp only [SingleParameter.virtualValue, intervalIntegral.integral_const, sub_zero, smul_eq_mul,
+    mul_one, div_one]
   ring
 
 theorem virtualValue_one_crossing (θ : ℝ) :
@@ -70,12 +67,6 @@ theorem virtualValue_one_crossing (θ : ℝ) :
       (1 / 2 < θ → 0 < SingleParameter.virtualValue (fun _ => 1) 0 1 integral_one θ) := by
   rw [virtualValue_one]
   constructor <;> intro h <;> linarith
-
--- The quantile of the uniform distribution is the identity on `[0, 1]`.
-example {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) : quantile 1 (fun _ => 1) z = z := by
-  have h := quantile_cumulative (π := uniformValue) continuousOn_const (fun _ _ => one_pos)
-    map_uniformValue hz
-  rwa [cumulative_one] at h
 
 -- Posting the price `1/2` earns `1/4`.
 example : 1 / 4 ≤ (monopolyEnvironment 1).optimalRevenue uniformValue := by
@@ -109,7 +100,7 @@ example : ∃ μ : ProbabilityMeasure (Fin 2 → Icc (0 : ℝ) 1),
   have h := comonotonic_mem_marginalSet_and_integral_le_separateOptimalRevenue
     (G := Fin 2) (θb := fun _ => 1) (π := fun _ => uniformValue) (f := fun _ _ => 1)
     (fun _ => continuousOn_const) (fun _ _ _ => one_pos) (fun _ => map_uniformValue)
-    (fun _ => integral_one) (fun _ => ⟨1 / 2, fun θ _ => virtualValue_one_crossing θ⟩)
+    (fun _ => ⟨1 / 2, fun θ _ => virtualValue_one_crossing θ⟩)
   obtain ⟨⟨μ, hμ⟩, hall⟩ := h
   exact ⟨μ, hall μ hμ⟩
 

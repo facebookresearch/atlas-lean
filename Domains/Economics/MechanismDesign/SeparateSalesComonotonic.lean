@@ -10,6 +10,7 @@ module
 
 public import Domains.Economics.MechanismDesign.RobustScreening
 public import MathlibExt.GameTheory.MechanismDesign.VirtualValuation
+public import MathlibExt.Probability.Quantile
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -35,11 +36,14 @@ mechanism of the joint environment earns more than `R* = ∑_g R^{*g}` under it
 * `X^g = {0, 1}` is the subset `GoodAlloc` of `ℝ`, with the distance of `ℝ`. A random allocation
   is a probability distribution on it, and `probGood` is its probability of the good.
 * The density hypothesis says that `π^g`, as a distribution on `ℝ`, is Lebesgue measure on
-  `[0, θ̄^g]` with density `f^g`. `cumulative f θ = ∫_0^θ f` is the distribution function, and
-  `quantile` is its inverse on `[0, 1]`. The virtual value is `main`'s virtual valuation
-  `SingleParameter.virtualValue` with support `[0, θ̄^g]`, which takes the normalisation
-  `∫_0^θ̄ f^g = 1` as an argument; the theorem takes that normalisation as a hypothesis, which the
-  density hypothesis implies.
+  `[0, θ̄^g]` with density `f^g`. It implies the normalisation `∫_0^θ̄ f^g = 1`
+  (`integral_eq_one`), which the virtual valuation `SingleParameter.virtualValue`
+  (`VirtualValuation`), with support `[0, θ̄^g]`, takes as an argument.
+* The comonotonic distribution is stated with the quantile function
+  `ProbabilityTheory.cdfQuantile` (`Quantile`) of each `π^g`, and its marginals come from inverse
+  transform sampling (`map_cdfQuantile_restrict_Icc`). The proof uses the inverse of the
+  distribution function `F^g(θ) = ∫_0^θ f^g` on `[0, 1]`, which is the quantile function on
+  `(0, 1)` and has the derivative `1 / f^g((F^g)⁻¹(z))` there.
 * The comonotonic distribution is stated through its image in `ℝ^G`: a distribution on
   `∏_g Θ^g` with that image exists, and every one has the marginals `π^g` and the bound. There is
   only one, as the inclusion of `∏_g Θ^g` in `ℝ^G` is a measurable embedding.
@@ -49,9 +53,14 @@ mechanism of the joint environment earns more than `R* = ∑_g R^{*g}` under it
   `y ↦ U(y) - ∑_g (F^g)⁻¹(y) x^g(z)`, so the payment plus `U` minus `(1 - z) U'` is the virtual
   surplus `∑_g v^g x^g`. The fundamental theorem of calculus for the absolutely continuous
   `(1 - z) U(z)` and individual rationality bound the profit by `∫_0^1 ∑_g max(v^g, 0)`; for each
-  `g`, this integral is the revenue `θ^{*g} (1 - F^g(θ^{*g}))` of the posted price `θ^{*g}`
-  (`integral_max_virtualValue_le`). The allocation rule of a mechanism need not be measurable:
-  only the payment, `U` and `U'` are integrated.
+  `g`, this integral is the revenue `θ^{*g} (1 - F^g(θ^{*g}))` of the posted price `θ^{*g}`.
+  The allocation rule of a mechanism need not be measurable: only the payment, `U` and `U'` are
+  integrated.
+
+## References
+
+* G. Carroll, *Robustness and separation in multidimensional screening*, Econometrica 85(2)
+  (2017), 453–488 (the published version, on the author's page, the version read).
 -/
 
 @[expose] public section
@@ -195,18 +204,16 @@ theorem mul_measureReal_le_optimalRevenue (θb r : ℝ) (π : ProbabilityMeasure
 /-! ### A value distribution with a continuous positive density -/
 
 -- The distribution function `F(θ) = ∫_0^θ f` of a density `f`.
-@[nolint docBlame]
-noncomputable def cumulative (f : ℝ → ℝ) (θ : ℝ) : ℝ := ∫ s in (0 : ℝ)..θ, f s
+private noncomputable def cumulative (f : ℝ → ℝ) (θ : ℝ) : ℝ := ∫ s in (0 : ℝ)..θ, f s
 
 -- The quantile `F⁻¹(z)` of the distribution function `F` of a density on `[0, θ̄]`: a value
 -- `θ ∈ [0, θ̄]` with `F(θ) = z` when there is one, and `0` otherwise.
-@[nolint docBlame]
-noncomputable def quantile (θb : ℝ) (f : ℝ → ℝ) (z : ℝ) : ℝ :=
+private noncomputable def quantile (θb : ℝ) (f : ℝ → ℝ) (z : ℝ) : ℝ :=
   open scoped Classical in if h : ∃ θ ∈ Icc (0 : ℝ) θb, cumulative f θ = z then h.choose else 0
 
--- `main`'s virtual valuation `θ - (1 - F(θ)) / f(θ)` of a density `f` on `[0, θ̄]`, with
+-- The virtual valuation `θ - (1 - F(θ)) / f(θ)` of a density `f` on `[0, θ̄]`, with
 -- `F(θ) = ∫_0^θ f`.
-theorem virtualValue_eq {θb : ℝ} {f : ℝ → ℝ} (hf1 : ∫ t in (0 : ℝ)..θb, f t = 1) (θ : ℝ) :
+private theorem virtualValue_eq {θb : ℝ} {f : ℝ → ℝ} (hf1 : ∫ t in (0 : ℝ)..θb, f t = 1) (θ : ℝ) :
     SingleParameter.virtualValue f 0 θb hf1 θ = θ - (1 - cumulative f θ) / f θ := rfl
 
 section Density
@@ -267,6 +274,11 @@ private theorem cumulative_top : 0 ≤ θb ∧ cumulative f θb = 1 := by
   rw [cumulative, ← h]
 
 include hf hpos hπ in
+-- The density integrates to `1` over `[0, θ̄]`.
+theorem integral_eq_one : ∫ t in (0 : ℝ)..θb, f t = 1 :=
+  (cumulative_top hf hpos hπ).2
+
+include hf hpos hπ in
 private theorem pos_top : 0 < θb := by
   obtain ⟨h0, h1⟩ := cumulative_top hf hpos hπ
   rcases h0.lt_or_eq with h | h
@@ -314,7 +326,7 @@ private theorem exists_cumulative_eq {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
 
 include hf hpos hπ in
 -- For `z ∈ [0, 1]`, `F⁻¹(z)` is a value in `[0, θ̄]` at which `F` equals `z`.
-theorem quantile_spec {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
+private theorem quantile_spec {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
     quantile θb f z ∈ Icc (0 : ℝ) θb ∧ cumulative f (quantile θb f z) = z := by
   have h := exists_cumulative_eq hf hpos hπ hz
   rw [quantile]
@@ -337,7 +349,7 @@ private theorem quantile_le_iff {z θ : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) (hθ :
 
 include hf hpos hπ in
 -- `F⁻¹(F(θ)) = θ` for every value `θ ∈ [0, θ̄]`.
-theorem quantile_cumulative {θ : ℝ} (hθ : θ ∈ Icc (0 : ℝ) θb) :
+private theorem quantile_cumulative {θ : ℝ} (hθ : θ ∈ Icc (0 : ℝ) θb) :
     quantile θb f (cumulative f θ) = θ := by
   have hz : cumulative f θ ∈ Icc (0 : ℝ) 1 := by
     obtain ⟨h0, h1⟩ := cumulative_top hf hpos hπ
@@ -372,12 +384,57 @@ private theorem exists_lipschitzOnWith_quantile :
     linarith
 
 include hf hpos hπ in
+-- On `(0, 1)`, the quantile is the quantile function `ProbabilityTheory.cdfQuantile` of the value
+-- distribution on `ℝ`.
+private theorem cdfQuantile_eq_quantile {z : ℝ} (hz : z ∈ Ioo (0 : ℝ) 1) :
+    ProbabilityTheory.cdfQuantile ((π : Measure (Icc (0 : ℝ) θb)).map Subtype.val) z =
+      quantile θb f z := by
+  obtain ⟨hmem, heq⟩ := quantile_spec hf hpos hπ (Ioo_subset_Icc_self hz)
+  set μ : Measure ℝ := (π : Measure (Icc (0 : ℝ) θb)).map Subtype.val with hμ
+  have hcdf : ∀ x ∈ Icc (0 : ℝ) θb, ProbabilityTheory.cdf μ x = cumulative f x := by
+    intro x hx
+    have hset : Iic x ∩ Icc 0 θb = Icc 0 x := by
+      ext y
+      simp only [mem_inter_iff, mem_Iic, mem_Icc]
+      constructor
+      · rintro ⟨h1, h2, _⟩
+        exact ⟨h2, h1⟩
+      · rintro ⟨h1, h2⟩
+        exact ⟨h2, h1, h2.trans hx.2⟩
+    rw [ProbabilityTheory.cdf_eq_real, measureReal_def, hπ, withDensity_apply _ measurableSet_Iic,
+      Measure.restrict_restrict measurableSet_Iic, hset, cumulative,
+      intervalIntegral.integral_of_le hx.1, ← integral_Icc_eq_integral_Ioc,
+      integral_eq_lintegral_of_nonneg_ae ?_
+        ((integrableOn_Icc hf).mono_set (Icc_subset_Icc_right hx.2)).aestronglyMeasurable]
+    filter_upwards [ae_restrict_mem measurableSet_Icc] with y hy
+    exact (hpos y ⟨hy.1, hy.2.trans hx.2⟩).le
+  have hneg : ∀ x < 0, ProbabilityTheory.cdf μ x = 0 := by
+    intro x hx
+    have hempty : (Subtype.val ⁻¹' Iic x : Set (Icc (0 : ℝ) θb)) = ∅ :=
+      eq_empty_of_forall_notMem fun θ hθ =>
+        absurd (θ.2.1.trans (show (θ : ℝ) ≤ x from hθ)) (not_le.mpr hx)
+    rw [ProbabilityTheory.cdf_eq_real, measureReal_def, hμ,
+      Measure.map_apply measurable_subtype_coe measurableSet_Iic, hempty, measure_empty,
+      ENNReal.toReal_zero]
+  apply le_antisymm
+  · exact (ProbabilityTheory.cdfQuantile_le_iff μ hz).mpr ((hcdf _ hmem).trans heq).ge
+  · by_contra hlt
+    rw [not_le] at hlt
+    have hy := ProbabilityTheory.cdfQuantile_mem μ hz
+    rcases lt_or_ge (ProbabilityTheory.cdfQuantile μ z) 0 with hy0 | hy0
+    · rw [hneg _ hy0] at hy
+      linarith [hz.1]
+    · have hyI : ProbabilityTheory.cdfQuantile μ z ∈ Icc (0 : ℝ) θb := ⟨hy0, hlt.le.trans hmem.2⟩
+      rw [hcdf _ hyI] at hy
+      have := strictMonoOn_cumulative hf hpos hyI hmem hlt
+      linarith
+
+include hf hpos hπ in
 private theorem continuousOn_quantile : ContinuousOn (quantile θb f) (Icc 0 1) :=
   (exists_lipschitzOnWith_quantile hf hpos hπ).choose_spec.continuousOn
 
 -- The quantile at the point of `[0, 1]` nearest to `z`.
-@[nolint docBlame]
-noncomputable def clampedQuantile (θb : ℝ) (f : ℝ → ℝ) (z : ℝ) : ℝ :=
+private noncomputable def clampedQuantile (θb : ℝ) (f : ℝ → ℝ) (z : ℝ) : ℝ :=
   quantile θb f (projIcc 0 1 zero_le_one z)
 
 include hf hpos hπ in
@@ -431,9 +488,11 @@ private theorem hasDerivAt_clampedQuantile {z : ℝ} (hz : z ∈ Ioo (0 : ℝ) 1
 
 include hf hpos hπ in
 -- The virtual value along the quantile is continuous.
-private theorem continuous_virtualValue_clampedQuantile (hf1 : ∫ t in (0 : ℝ)..θb, f t = 1) :
-    Continuous fun z => SingleParameter.virtualValue f 0 θb hf1 (clampedQuantile θb f z) := by
-  have hv : ContinuousOn (SingleParameter.virtualValue f 0 θb hf1) (Icc 0 θb) :=
+private theorem continuous_virtualValue_clampedQuantile :
+    Continuous fun z => SingleParameter.virtualValue f 0 θb (integral_eq_one hf hpos hπ)
+      (clampedQuantile θb f z) := by
+  have hv : ContinuousOn (SingleParameter.virtualValue f 0 θb (integral_eq_one hf hpos hπ))
+      (Icc 0 θb) :=
     continuousOn_id.sub ((continuousOn_const.sub (continuousOn_cumulative hf)).div hf
       fun θ hθ => (hpos θ hθ).ne')
   exact hv.comp_continuous (continuous_clampedQuantile hf hpos hπ)
@@ -457,10 +516,13 @@ include hf hpos hπ in
 -- With a virtual value that crosses zero once, at `θ*`, the positive part of the virtual value
 -- along the quantile integrates to at most the optimal revenue: it integrates to the revenue
 -- `θ* (1 - F(θ*))` of the posted price `θ*`.
-theorem integral_max_virtualValue_le (hf1 : ∫ t in (0 : ℝ)..θb, f t = 1) {θs : ℝ}
-    (hs : ∀ θ ∈ Icc (0 : ℝ) θb, (θ < θs → SingleParameter.virtualValue f 0 θb hf1 θ < 0) ∧
-      (θs < θ → 0 < SingleParameter.virtualValue f 0 θb hf1 θ)) :
-    ∫ z in (0 : ℝ)..1, max (SingleParameter.virtualValue f 0 θb hf1 (clampedQuantile θb f z)) 0 ≤
+private theorem integral_max_virtualValue_le {θs : ℝ}
+    (hs : ∀ θ ∈ Icc (0 : ℝ) θb,
+      (θ < θs → SingleParameter.virtualValue f 0 θb (integral_eq_one hf hpos hπ) θ < 0) ∧
+        (θs < θ → 0 < SingleParameter.virtualValue f 0 θb (integral_eq_one hf hpos hπ) θ)) :
+    ∫ z in (0 : ℝ)..1,
+        max (SingleParameter.virtualValue f 0 θb (integral_eq_one hf hpos hπ)
+          (clampedQuantile θb f z)) 0 ≤
       (monopolyEnvironment θb).optimalRevenue π := by
   obtain ⟨h0, h1⟩ := cumulative_top hf hpos hπ
   have htop := pos_top hf hpos hπ
@@ -479,7 +541,8 @@ theorem integral_max_virtualValue_le (hf1 : ∫ t in (0 : ℝ)..θb, f t = 1) {�
     refine ⟨?_, ?_⟩
     · rw [hzs, ← cumulative_zero (f := f)]; exact hm ⟨le_rfl, h0⟩ hθs hθs.1
     · rw [hzs, ← h1]; exact hm hθs ⟨h0, le_rfl⟩ hθs.2
-  have hcont := continuous_virtualValue_clampedQuantile hf hpos hπ hf1
+  have hf1 := integral_eq_one hf hpos hπ
+  have hcont := continuous_virtualValue_clampedQuantile hf hpos hπ
   have hint : ∀ a b : ℝ, IntervalIntegrable
       (fun z => max (SingleParameter.virtualValue f 0 θb hf1 (clampedQuantile θb f z)) 0)
         volume a b :=
@@ -576,12 +639,14 @@ private theorem integral_payment_comonotonicPoint_le
     {x : ((g : G) → Icc (0 : ℝ) (θb g)) → (g : G) → ProbabilityMeasure GoodAlloc}
     {t : ((g : G) → Icc (0 : ℝ) (θb g)) → ℝ}
     (h : IsJointMechanism (fun g => monopolyEnvironment (θb g)) x t)
-    (hf1 : ∀ g, ∫ t in (0 : ℝ)..θb g, f g t = 1)
     (hs : ∀ g, ∃ θs, ∀ θ ∈ Icc (0 : ℝ) (θb g),
-      (θ < θs → SingleParameter.virtualValue (f g) 0 (θb g) (hf1 g) θ < 0) ∧
-        (θs < θ → 0 < SingleParameter.virtualValue (f g) 0 (θb g) (hf1 g) θ)) :
+      (θ < θs → SingleParameter.virtualValue (f g) 0 (θb g)
+        (integral_eq_one (hf g) (hpos g) (hπ g)) θ < 0) ∧
+        (θs < θ → 0 < SingleParameter.virtualValue (f g) 0 (θb g)
+          (integral_eq_one (hf g) (hpos g) (hπ g)) θ)) :
     ∫ z in (0 : ℝ)..1, t (comonotonicPoint hf hpos hπ z) ≤
       separateOptimalRevenue (fun g => monopolyEnvironment (θb g)) π := by
+  have hf1 : ∀ g, ∫ t in (0 : ℝ)..θb g, f g t = 1 := fun g => integral_eq_one (hf g) (hpos g) (hπ g)
   set Q := comonotonicPoint hf hpos hπ with hQ
   set q : G → ℝ → ℝ := fun g => clampedQuantile (θb g) (f g) with hq
   set a : G → ℝ → ℝ := fun g z => probGood (x (Q z) g) with ha
@@ -696,7 +761,7 @@ private theorem integral_payment_comonotonicPoint_le
     hmulint.sub (hUcont.intervalIntegrable 0 1)
   have hVcont : ∀ g, Continuous fun z =>
       max (SingleParameter.virtualValue (f g) 0 (θb g) (hf1 g) (q g z)) 0 := fun g =>
-    (continuous_virtualValue_clampedQuantile (hf g) (hpos g) (hπ g) (hf1 g)).max continuous_const
+    (continuous_virtualValue_clampedQuantile (hf g) (hpos g) (hπ g)).max continuous_const
   have hsplit : ∫ z in (0 : ℝ)..1, t (Q z) =
       (∫ z in (0 : ℝ)..1, (t (Q z) + U z - (1 - z) * deriv U z)) +
         ∫ z in (0 : ℝ)..1, ((1 - z) * deriv U z - U z) := by
@@ -736,7 +801,7 @@ private theorem integral_payment_comonotonicPoint_le
       separateOptimalRevenue]
     refine Finset.sum_le_sum fun g _ => ?_
     obtain ⟨θs, hθs⟩ := hs g
-    exact integral_max_virtualValue_le (hf g) (hpos g) (hπ g) (hf1 g) hθs
+    exact integral_max_virtualValue_le (hf g) (hpos g) (hπ g) hθs
   rw [hsplit, hB]
   have := hIR 0
   linarith
@@ -751,47 +816,36 @@ private instance isProbabilityMeasure_restrict_unitInterval :
     IsProbabilityMeasure ((volume : Measure ℝ).restrict (Icc 0 1)) :=
   ⟨by rw [Measure.restrict_apply_univ, Real.volume_Icc, sub_zero, ENNReal.ofReal_one]⟩
 
+include hf hpos hπ in
 omit [Fintype G] in
--- The comonotonic distribution has the marginal `π^g` on each `Θ^g`.
+-- On `(0, 1)`, the coordinates of the curve are the quantile functions of the `π^g`.
+private theorem clampedQuantile_ae_eq_cdfQuantile (g : G) :
+    (fun z => clampedQuantile (θb g) (f g) z) =ᵐ[volume.restrict (Icc (0 : ℝ) 1)]
+      ProbabilityTheory.cdfQuantile ((π g : Measure (Icc (0 : ℝ) (θb g))).map Subtype.val) := by
+  rw [← Measure.restrict_congr_set Ioo_ae_eq_Icc]
+  filter_upwards [ae_restrict_mem measurableSet_Ioo] with z hz
+  rw [clampedQuantile_eq (Ioo_subset_Icc_self hz),
+    cdfQuantile_eq_quantile (hf g) (hpos g) (hπ g) hz]
+
+omit [Fintype G] in
+-- The comonotonic distribution has the marginal `π^g` on each `Θ^g`, by inverse transform
+-- sampling.
 private theorem map_comonotonicPoint_eval [Countable G] (g : G) :
     ((volume.restrict (Icc (0 : ℝ) 1)).map (comonotonicPoint hf hpos hπ)).map (fun θ => θ g) =
       (π g : Measure (Icc (0 : ℝ) (θb g))) := by
   have hQ := (continuous_comonotonicPoint hf hpos hπ).measurable
-  rw [Measure.map_map (measurable_pi_apply g) hQ]
-  refine Measure.ext_of_Iic _ _ fun s => ?_
-  have hs : (s : ℝ) ∈ Icc (0 : ℝ) (θb g) := s.2
-  obtain ⟨h0, h1⟩ := cumulative_top (hf g) (hpos g) (hπ g)
-  have hFs : cumulative (f g) s ∈ Icc (0 : ℝ) 1 := by
-    have hm := (strictMonoOn_cumulative (hf g) (hpos g)).monotoneOn
-    refine ⟨?_, ?_⟩
-    · have := hm ⟨le_rfl, h0⟩ hs hs.1
-      rwa [cumulative_zero] at this
-    · have := hm hs ⟨h0, le_rfl⟩ hs.2
-      rwa [h1] at this
-  have hmeas : MeasurableSet ((fun θ => θ g) ∘ comonotonicPoint hf hpos hπ ⁻¹' Iic s) :=
-    ((measurable_pi_apply g).comp hQ) measurableSet_Iic
-  rw [Measure.map_apply ((measurable_pi_apply g).comp hQ) measurableSet_Iic,
-    Measure.restrict_apply hmeas]
-  have hset : (fun θ => θ g) ∘ comonotonicPoint hf hpos hπ ⁻¹' Iic s ∩ Icc 0 1 =
-      Icc 0 (cumulative (f g) s) := by
-    ext z
-    simp only [mem_inter_iff, mem_preimage, Function.comp_apply, mem_Iic, mem_Icc]
-    constructor
-    · rintro ⟨hz, hz0, hz1⟩
-      have hle : quantile (θb g) (f g) z ≤ s := by
-        rw [← clampedQuantile_eq ⟨hz0, hz1⟩]; exact hz
-      exact ⟨hz0, (quantile_le_iff (hf g) (hpos g) (hπ g) ⟨hz0, hz1⟩ hs).mp hle⟩
-    · rintro ⟨hz0, hz⟩
-      have hz01 : z ∈ Icc (0 : ℝ) 1 := ⟨hz0, hz.trans hFs.2⟩
-      refine ⟨?_, hz0, hz01.2⟩
-      change clampedQuantile (θb g) (f g) z ≤ s
-      rw [clampedQuantile_eq hz01]
-      exact (quantile_le_iff (hf g) (hpos g) (hπ g) hz01 hs).mpr hz
-  rw [hset, Real.volume_Icc, sub_zero]
-  have hπs := measure_Icc_eq (hf g) (hpos g) (hπ g) le_rfl hs.1 hs.2
-  have hIic : Iic s = {θ : Icc (0 : ℝ) (θb g) | 0 ≤ (θ : ℝ) ∧ (θ : ℝ) ≤ s} :=
-    Set.ext fun θ => ⟨fun h => ⟨θ.2.1, h⟩, fun h => h.2⟩
-  rw [hIic, ← ofReal_measureReal, hπs]
+  have hemb : MeasurableEmbedding (Subtype.val : Icc (0 : ℝ) (θb g) → ℝ) :=
+    MeasurableEmbedding.subtype_coe measurableSet_Icc
+  have hval : ((volume.restrict (Icc (0 : ℝ) 1)).map
+      (fun z => comonotonicPoint hf hpos hπ z g)).map Subtype.val =
+        (π g : Measure (Icc (0 : ℝ) (θb g))).map Subtype.val := by
+    rw [Measure.map_map hemb.measurable (measurable_pi_iff.mp hQ g)]
+    calc _ = (volume.restrict (Icc (0 : ℝ) 1)).map (ProbabilityTheory.cdfQuantile
+            ((π g : Measure (Icc (0 : ℝ) (θb g))).map Subtype.val)) :=
+          Measure.map_congr (clampedQuantile_ae_eq_cdfQuantile hf hpos hπ g)
+      _ = _ := ProbabilityTheory.map_cdfQuantile_restrict_Icc _
+  rw [Measure.map_map (measurable_pi_apply g) hQ,
+    ← hemb.comap_map (π g : Measure (Icc (0 : ℝ) (θb g))), ← hval, hemb.comap_map]
   rfl
 
 include hf hpos hπ in
@@ -799,9 +853,8 @@ include hf hpos hπ in
 for each good $g$ consider the monopoly application of joint screening with known marginals:
 values $\theta^g \in \Theta^g = [0, \bar\theta^g]$, allocations $x^g \in X^g = \{0, 1\}$ and the
 utility $u^g(x^g, \theta^g) = \theta^g x^g$. Let $\pi^g$ be a probability distribution on
-$\Theta^g$ with a density $f^g$ that is continuous and positive on $[0, \bar\theta^g]$, so that
-$\int_0^{\bar\theta^g} f^g = 1$, with distribution function $F^g(\theta) = \int_0^\theta f^g$,
-and suppose that there is
+$\Theta^g$ with a density $f^g$ that is continuous and positive on $[0, \bar\theta^g]$, with
+distribution function $F^g(\theta) = \int_0^\theta f^g$, and suppose that there is
 $\theta^{\ast g}$ such that the virtual value $\theta^g - (1 - F^g(\theta^g))/f^g(\theta^g)$ is
 negative for $\theta^g < \theta^{\ast g}$ and positive for $\theta^g > \theta^{\ast g}$. Let $\Pi$
 be the set of probability distributions on $\Theta = \prod_g \Theta^g$ with marginal $\pi^g$ on
@@ -813,27 +866,32 @@ payment rule $t$, with incentive compatibility and individual rationality for th
 $\sum_g u^g(x^g, \theta^g)$; it earns $\mathbb{E}_\pi[t(\theta)]$ under $\pi$.
 
 Then under the comonotonic joint distribution $\pi \in \Pi$, the distribution of
-$((F^1)^{-1}(V), \dots, (F^G)^{-1}(V))$ for $V$ uniform on $[0, 1]$, no mechanism of the joint
-environment earns more than $R^\ast$. Here $\pi$ is the probability distribution on $\Theta$ whose
+$((F^1)^{-1}(V), \dots, (F^G)^{-1}(V))$ for $V$ uniform on $[0, 1]$, with
+$(F^g)^{-1}(V) = \inf \{\theta : V \le F^g(\theta)\}$, no mechanism of the joint environment earns
+more than $R^\ast$. Here $\pi$ is the probability distribution on $\Theta$ whose
 image in $\mathbb{R}^G$ is that distribution: one exists, and each one lies in $\Pi$ and satisfies
 the bound.
 
 Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica*
 85(2) (2017), 453–488 (the version read: the published version, on the author's page),
-Section 2.3, the benchmark monopoly application, and Section 3, Proposition 3.1, with its proof
-in the Appendix, which is stated there for that application, with continuous positive densities
+Section 2.3, the benchmark monopoly application, and Section 3.2, the comonotonic distribution and
+Proposition 3.1, with its proof in the Appendix, which is stated there for that application,
+with continuous positive densities
 and virtual values that cross zero once. -/
 theorem comonotonic_mem_marginalSet_and_integral_le_separateOptimalRevenue
-    (hf1 : ∀ g, ∫ t in (0 : ℝ)..θb g, f g t = 1)
     (hs : ∀ g, ∃ θs, ∀ θ ∈ Icc (0 : ℝ) (θb g),
-      (θ < θs → SingleParameter.virtualValue (f g) 0 (θb g) (hf1 g) θ < 0) ∧
-        (θs < θ → 0 < SingleParameter.virtualValue (f g) 0 (θb g) (hf1 g) θ)) :
+      (θ < θs → SingleParameter.virtualValue (f g) 0 (θb g)
+        (integral_eq_one (hf g) (hpos g) (hπ g)) θ < 0) ∧
+        (θs < θ → 0 < SingleParameter.virtualValue (f g) 0 (θb g)
+          (integral_eq_one (hf g) (hpos g) (hπ g)) θ)) :
     (∃ μ : ProbabilityMeasure ((g : G) → Icc (0 : ℝ) (θb g)),
         (μ : Measure ((g : G) → Icc (0 : ℝ) (θb g))).map (fun θ g => (θ g : ℝ)) =
-          (volume.restrict (Icc (0 : ℝ) 1)).map fun z g => quantile (θb g) (f g) z) ∧
+          (volume.restrict (Icc (0 : ℝ) 1)).map fun z g => ProbabilityTheory.cdfQuantile
+            ((π g : Measure (Icc (0 : ℝ) (θb g))).map Subtype.val) z) ∧
     ∀ μ : ProbabilityMeasure ((g : G) → Icc (0 : ℝ) (θb g)),
       (μ : Measure ((g : G) → Icc (0 : ℝ) (θb g))).map (fun θ g => (θ g : ℝ)) =
-          (volume.restrict (Icc (0 : ℝ) 1)).map (fun z g => quantile (θb g) (f g) z) →
+          (volume.restrict (Icc (0 : ℝ) 1)).map (fun z g => ProbabilityTheory.cdfQuantile
+            ((π g : Measure (Icc (0 : ℝ) (θb g))).map Subtype.val) z) →
         μ ∈ marginalSet π ∧
         ∀ x t, IsJointMechanism (fun g => monopolyEnvironment (θb g)) x t →
           ∫ θ, t θ ∂(μ : Measure ((g : G) → Icc (0 : ℝ) (θb g))) ≤
@@ -844,12 +902,14 @@ theorem comonotonic_mem_marginalSet_and_integral_le_separateOptimalRevenue
   have hprob : IsProbabilityMeasure μ₀ :=
     (Measure.isProbabilityMeasure_map_iff hQ.aemeasurable).mpr inferInstance
   have hlaw : μ₀.map (fun θ g => (θ g : ℝ)) =
-      (volume.restrict (Icc (0 : ℝ) 1)).map fun z g => quantile (θb g) (f g) z := by
+      (volume.restrict (Icc (0 : ℝ) 1)).map fun z g =>
+        ProbabilityTheory.cdfQuantile ((π g : Measure (Icc (0 : ℝ) (θb g))).map Subtype.val) z := by
     rw [hμ₀, Measure.map_map measurableEmbedding_coe.measurable hQ]
     refine Measure.map_congr ?_
-    filter_upwards [ae_restrict_mem measurableSet_Icc] with z hz
+    filter_upwards [ae_all_iff.mpr fun g => clampedQuantile_ae_eq_cdfQuantile hf hpos hπ g]
+      with z hz
     funext g
-    exact clampedQuantile_eq hz
+    exact hz g
   refine ⟨⟨⟨μ₀, hprob⟩, hlaw⟩, fun μ hμ => ?_⟩
   have heq : (μ : Measure ((g : G) → Icc (0 : ℝ) (θb g))) = μ₀ := by
     rw [← measurableEmbedding_coe.comap_map (μ : Measure ((g : G) → Icc (0 : ℝ) (θb g))), hμ,
@@ -864,7 +924,7 @@ theorem comonotonic_mem_marginalSet_and_integral_le_separateOptimalRevenue
         ∫ z in (0 : ℝ)..1, t (comonotonicPoint hf hpos hπ z) := by
       rw [intervalIntegral.integral_of_le zero_le_one, integral_Icc_eq_integral_Ioc]
     rw [heq, h1, h2]
-    exact integral_payment_comonotonicPoint_le hf hpos hπ h hf1 hs
+    exact integral_payment_comonotonicPoint_le hf hpos hπ h hs
 
 end Joint
 
