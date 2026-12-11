@@ -29,7 +29,7 @@ has [tight laws on the real line](../../../../convergence-of-measures/tightness-
 
 ## Remarks
 
-For the original prediction, see the [Fyodorov–Hiary–Keating maximum conjecture](fyodorov-hiary-keating-maximum-conjecture.md). For the later distributional limit, see [Paquette–Zeitouni convergence in law of the CUE and CbetaE maximum](paquette-zeitouni-extremal-landscape-cbe.md).
+For the original prediction, see the [Fyodorov–Hiary–Keating maximum conjecture](fyodorov-hiary-keating-maximum-conjecture.md). For the later distributional limit, see [Paquette–Zeitouni convergence in law of the CUE and CbetaE maximum](cbe-characteristic-polynomial-maximum-limit-law.md).
 
 Related pages are the [Fisher–Hartwig asymptotics for CUE moments](fisher-hartwig-toeplitz-asymptotics-for-cue-moments.md) and the [Bramson–Aïdékon branching-random-walk maximum](bramson-aidekon-maximum-of-branching-random-walk.md).
 
