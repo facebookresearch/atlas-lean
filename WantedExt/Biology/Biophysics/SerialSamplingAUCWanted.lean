@@ -46,20 +46,30 @@ the terminal time mean, and $u_j=a_j/\sum_{l>K}a_l^2$. The construction specifie
   The population output is absent otherwise. Common expectations are represented by the
   expectations of the first subject in each nonempty group.
 
+The index bounds `_hK` and `_hTerminal`, the time conditions `_hZero` and `_hTimes`, the
+positivity `_hPos` and the common law `_hSameLaw` state the page's design; the construction
+does not use them. It uses the finite variance `hVariance` only for the measurability of the
+measurements.
+
 Source: M. J. Wolfsegger and T. Jaki, *Estimation of AUC from 0 to Infinity in Serial Sacrifice
 Designs*, J. Pharmacokinet. Pharmacodyn. 32 (2005), 757–766,
 https://doi.org/10.1007/s10928-005-0044-0; authors' manuscript at
 https://eprints.lancs.ac.uk/id/eprint/740/1/AUC.pdf, “Area Estimation” and “Elimination Rate”,
 equations (1)–(7) and (10). The page's formulation uses arbitrary deterministic shifts instead of
-the specific shift in (5) and omits the separate bias correction (15) from (3). -/
+the specific shift in (5) and omits the separate bias correction (15) from (3). The source does
+not prove that $\hat\lambda$ is independent of the vector of early means; it states the
+independence only for the trapezoidal sum $\sum_{j\le K}w_j\bar x_j$ (“Area Estimation”). The
+source does not prove the tail-integral identity. Its theoretical area (1) uses
+$\mu_{\hat\lambda}=-\sum_{j>K}u_j\ln\mu_j$ from (10); the population output here uses
+$\lambda=-\sum_{j>K}u_j\mathbb E[y_{ij}]$ instead, as the page does. -/
 public def_wanted serialSamplingAUC {Ω : Type*} [MeasurableSpace Ω] {J : ℕ}
     (K : Fin J) (_hK : 0 < K.val) (_hTerminal : K.val + 2 < J)
     (t : Fin J → ℝ) (_hZero : t ⟨0, Nat.zero_lt_of_lt K.isLt⟩ = 0)
     (_hTimes : StrictMono t) (n : Fin J → ℕ) (hn : ∀ j, 0 < n j) (P : Measure Ω)
     (X : (j : Fin J) → Fin (n j) → Ω → ℝ) (c : Fin J → ℝ)
-    (_hPos : ∀ j i ω, 0 < X j i ω) (_hVariance : ∀ j i, MemLp (X j i) 2 P)
+    (_hPos : ∀ j i ω, 0 < X j i ω) (hVariance : ∀ j i, MemLp (X j i) 2 P)
     (_hSameLaw : ∀ j i i', IdentDistrib (X j i) (X j i') P P)
-    (_hIndependent : iIndepFun (fun p : Sigma (fun j : Fin J => Fin (n j)) => X p.1 p.2) P) :
+    (hIndependent : iIndepFun (fun p : Sigma (fun j : Fin J => Fin (n j)) => X p.1 p.2) P) :
     let early := Finset.univ.filter fun j : Fin J => j ≤ K
     let beforeK := Finset.univ.filter fun j : Fin J => j < K
     let terminal := Finset.univ.filter fun j : Fin J => K < j
