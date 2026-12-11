@@ -1,0 +1,25 @@
+# Harmonic response to a ramp on the outer semicircle
+
+In the upper half-annulus $1<r<2$, $0<\theta<\pi$, a harmonic solution with boundary values $0$ on the open inner semicircle and on both open radial edges, and $\pi-\theta$ on the open outer semicircle, is
+
+$$u(r,\theta)=\sum_{n=1}^{\infty}\frac{2(r^n-r^{-n})}{n(2^n-2^{-n})}\sin(n\theta).$$
+
+The outer value is prescribed for $0<\theta<\pi$ only. The formula makes no assertion of continuity at the corner $(r,\theta)=(2,0)$.
+
+## Depends on
+
+- [Zero-edge Dirichlet data in a sector](zero-edge-dirichlet-data-in-a-sector.md)
+
+## Proof depends on
+
+- [Separated harmonic expansion on a sector](separated-harmonic-expansion-on-a-sector.md)
+- [Matching two circular arcs of a half-annulus](matching-two-circular-arcs-of-a-half-annulus.md)
+- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): the odd periodic extension of the outer data is continuous at every point of the open arc.
+
+## Expansion
+
+Attach the compact-interior termwise differentiation and the passage to the open outer-arc trace for the Fourier solution of Example 6.5.1, pp. 233–234.
+
+## Sources
+
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=244), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5.2, Example 6.5.1, pp. 233–234, including the open half-ring, the boundary values and the final series; the open-edge convention in (6.5.11)–(6.5.12), p. 232.
