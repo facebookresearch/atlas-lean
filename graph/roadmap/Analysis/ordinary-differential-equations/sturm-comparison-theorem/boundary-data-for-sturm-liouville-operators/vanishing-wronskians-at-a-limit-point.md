@@ -14,8 +14,7 @@ $$
 
 ## Proof depends on
 
-- [Modified Wronskian in quasi-derivatives](modified-wronskian-in-quasi-derivatives.md)
-- [Limit-circle and limit-point endpoints](limit-circle-and-limit-point-by-endpoint-data.md)
+- [Modified Wronskian in quasi-derivatives](modified-wronskian-in-quasi-derivatives.md): bilinearity and conjugation with real coefficients allow the test vector to be replaced by its real or imaginary part.
 
 ## Sources
 

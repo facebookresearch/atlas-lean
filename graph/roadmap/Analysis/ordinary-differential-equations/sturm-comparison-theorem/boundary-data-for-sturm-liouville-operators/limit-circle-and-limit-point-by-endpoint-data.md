@@ -1,13 +1,10 @@
 # Limit-circle and limit-point endpoints
 
-At an endpoint $e$ of the interval of a Sturm–Liouville expression $\tau$, the *limit-circle* case means that some $v\in D(\tau)$ satisfies both conditions
+The endpoint classification of a Sturm–Liouville expression $\tau$ at $e$ is *limit circle* if the following test succeeds, and *limit point* otherwise:
 
 $$
-W_e(\overline v,v)=0,
-\qquad W_e(v,f)\ne0\quad\text{for some } f\in D(\tau).
+\exists v,f\in D(\tau):\qquad W_e(\overline v,v)=0\quad\text{and}\quad W_e(v,f)\ne0.
 $$
-
-The endpoint is *limit point* when there is no such $v$.
 
 ## Depends on
 

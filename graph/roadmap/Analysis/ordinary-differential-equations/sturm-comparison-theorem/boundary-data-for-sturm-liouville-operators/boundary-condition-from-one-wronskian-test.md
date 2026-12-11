@@ -1,6 +1,6 @@
 # One Wronskian test and the boundary pairing
 
-At the left endpoint $a$, suppose $v\in D(\tau)$ satisfies $W_a(\overline v,v)=0$, and there exists $h\in D(\tau)$ with $W_a(v,h)\ne0$. Then for every $f\in D(\tau)$,
+At the left endpoint $a$, suppose $v\in D(\tau)$ satisfies $W_a(\overline v,v)=0$, and there exists $h\in D(\tau)$ with $W_a(\overline v,h)\ne0$. Then for every $f\in D(\tau)$,
 
 $$
 W_a(v,f)=0\quad\Longleftrightarrow\quad W_a(v,\overline f)=0.
