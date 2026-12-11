@@ -18,6 +18,8 @@ where $\Phi_q^+(\xi) = \mathbb{E}[e^{i \xi \overline{X}_{\mathbf{e}_q}}]$ and $\
 ## Proof depends on
 
 - [Lévy process and characteristic exponent](levy-process-definition.md)
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Complex Gamma-type integral](../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/integral-pow-mul-cexp-neg-mul.md)
 - [Splitting a Lévy process at its supremum at an independent exponential time](splitting-at-the-supremum-at-an-exponential-time.md)
 - [Characteristic function of a sum of independent random vectors](../../characteristic-functions/independence-and-characteristic-functions/char-fun-map-add-eq-mul.md)
 
