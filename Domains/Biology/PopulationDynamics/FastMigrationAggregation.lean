@@ -242,7 +242,7 @@ private theorem tilt_pow {A : Type*} [Fintype A] [DecidableEq A]
     {B C : Matrix A A ℝ} (f : A → ℝ) (h : ∀ i j, B i j = C i j * Real.exp (f i - f j))
     (k : ℕ) : ∀ i j, (B ^ k) i j = (C ^ k) i j * Real.exp (f i - f j) := by
   induction k with
-  | zero => intro i j; by_cases hi : i = j <;> simp [Matrix.one_apply, hi]
+  | zero => intro i j; by_cases hi : i = j <;> simp [hi]
   | succ k ih =>
     intro i j
     simp only [pow_succ, Matrix.mul_apply, Finset.sum_mul]
@@ -272,7 +272,7 @@ private theorem row_normalized_limit {A : Type*} [Fintype A] [DecidableEq A] [No
     ⟨fun a b => div_nonneg (hC k a b) (hs0 k a).le, fun a => by
       simp only [Q, of_apply, ← Finset.sum_div, hs, div_self (hs0 k a).ne']⟩
   have hq : Tendsto Q atTop (𝓝 R) := tendsto_pi_nhds.mpr fun a => tendsto_pi_nhds.mpr fun b => by
-    simpa only [div_one] using
+    simpa only [Q, of_apply, Pi.div_def, div_one] using
       (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hCR a) b).div (hs1 a) one_ne_zero
   have hqk := varying_migration Q R v hQ hq hmix i j
   choose lo _ hlo using fun k => Finset.univ.exists_mem_eq_inf' Finset.univ_nonempty (s k)
@@ -388,8 +388,8 @@ theorem rescaled_migration_limit {A : Type*} [Fintype A] [DecidableEq A] [Nonemp
   have hfac := (Real.continuous_exp.tendsto _).comp ((ht.mul_const (h i)).sub (ht.mul_const (h j)))
   have hres := (hlim i j).mul hfac
   simpa only [Function.comp_def, ← he, B, ← transpose_pow, transpose_apply, zero_mul, sub_self,
-    Real.exp_zero, mul_one, Matrix.smul_apply, smul_eq_mul, vecMulVec_apply, Pi.one_apply]
-    using hres
+    Real.exp_zero, mul_one, Matrix.smul_apply, smul_eq_mul, vecMulVec_apply, Pi.one_apply,
+    a, dotProduct, w] using hres
 
 /-- With finitely many classes and nonempty finite patches, take primitive column-stochastic
 migration in each class, normalized nonnegative stationary profiles `vᵢ`, and positive patch
