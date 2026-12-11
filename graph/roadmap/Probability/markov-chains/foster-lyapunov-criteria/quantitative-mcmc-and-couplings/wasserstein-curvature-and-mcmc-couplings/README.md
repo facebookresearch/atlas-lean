@@ -12,4 +12,6 @@ Wasserstein contraction of Markov kernels, Ollivier–Ricci coarse curvature and
 - [Hamiltonian Monte Carlo and the leapfrog transition kernel](hamiltonian-monte-carlo-and-leapfrog-kernel.md)
 - [Symplecticity, volume preservation, and reversibility of Metropolis-adjusted HMC](leapfrog-volume-preservation-and-hmc-reversibility.md)
 - [Bou-Rabee–Eberle–Zimmer Wasserstein contraction for Hamiltonian Monte Carlo](hmc-synchronous-and-reflection-coupling-contraction.md)
-- [Reflection-coupling Wasserstein contraction for Langevin diffusions and unadjusted Langevin chains](reflection-coupling-contraction-for-langevin-chains.md)
+- [Radial distance of reflection-coupled Langevin diffusions](langevin-reflection-radial-distance.md)
+- [Wasserstein contraction for reflected Langevin diffusions](langevin-diffusion-reflection-contraction.md)
+- [Wasserstein contraction for reflection-coupled Langevin Euler steps](langevin-euler-reflection-contraction.md)
