@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
-public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
+public import MathlibExt.AlgebraicTopology.SimplicialSet.RelativeCellChains
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Nondegenerate
 import Mathlib.CategoryTheory.Limits.Preserves.SigmaConst
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
@@ -90,15 +90,6 @@ private abbrev π (n : ℕ) : (X.layer (n + 1)).chainComplex R ⟶ X.K R n :=
   (X.skeletalPair n).chainComplexπ R
 private abbrev normalized := X.normalizedChainComplex R
 
-private def coords (n k : ℕ) : (X.K R n).X k ≅ ∐ fun _ : X.idx n k => R :=
-  ((X.skeletalPair n).isColimitCokernelCoforkChainComplexX R k).coconePointUniqueUpToIso
-    (isColimitSigmaConstCokernelCofork R (X.inc n k))
-
-private lemma quot_coords (n k : ℕ) : (X.π R n).f k ≫ (X.coords R n k).hom =
-    (sigmaConstCokernelCofork R (X.inc n k)).π :=
-  ((X.skeletalPair n).isColimitCokernelCoforkChainComplexX R k).comp_coconePointUniqueUpToIso_hom
-    (isColimitSigmaConstCokernelCofork R (X.inc n k)) WalkingParallelPair.one
-
 private def fromCoproduct (n : ℕ) : (∐ fun _ : X.nonDegenerate n => R) ≅ (X.normalized R).X n :=
   IsColimit.coconePointUniqueUpToIso (t := X.cofanNormalizedChainComplex R n)
     (coproductIsCoproduct _) (X.isColimitCofanNormalizedChainComplex R n)
@@ -121,14 +112,15 @@ of a CW skeletal pair. The simplicial chain identification for coefficient objec
 here. -/
 def skeletalTopChainIso (n : ℕ) : ((X.skeletalPair n).chainComplex R).X n ≅
     (X.normalizedChainComplex R).X n :=
-  X.coords R n n ≪≫ Sigma.reindex (X.cells n) (fun _ => R) ≪≫ X.fromCoproduct R n
+  (X.skeletalPair n).outsideChainIso R n ≪≫ Sigma.reindex (X.cells n) (fun _ => R) ≪≫
+    X.fromCoproduct R n
 
 theorem skeletalTopChainIso_ι (n : ℕ) (x : (X.skeleton (n + 1) : SSet) _⦋n⦌) :
     (X.skeleton (n + 1) : SSet).ιChainComplex x ≫ ((X.skeletalPair n).chainComplexπ R).f n ≫
         (X.skeletalTopChainIso R n).hom = X.ιNormalizedChainComplex x.val := by
   let f := X.inc n n
-  change _ ≫ (X.π R n).f n ≫ (X.coords R n n).hom ≫ _ ≫ _ = _
-  erw [← Category.assoc ((X.π R n).f n), quot_coords, ← Category.assoc]
+  change _ ≫ (X.π R n).f n ≫ ((X.skeletalPair n).outsideChainIso R n).hom ≫ _ ≫ _ = _
+  erw [← Category.assoc ((X.π R n).f n), SSetPair.quotient_outsideChainIso, ← Category.assoc]
   by_cases h : x ∈ Set.range f
   · obtain ⟨y, rfl⟩ := h
     erw [ι_sigmaConstCokernelCofork_π_eq_zero, zero_comp, X.ιNormalizedChainComplex_eq_zero _
@@ -138,16 +130,8 @@ theorem skeletalTopChainIso_ι (n : ℕ) (x : (X.skeleton (n + 1) : SSet) _⦋n�
     exact (congrArg (· ≫ (X.fromCoproduct R n).hom)
       (Sigma.ι_reindex_hom (X.cells n) (fun _ => R) a)).trans (X.fromCoproduct_ι R n _)
 
-private lemma term_zero_of_onto (P : SSetPair.{u}) (k : ℕ)
-    (h : Function.Surjective (P.hom.app (op ⦋k⦌))) : IsZero ((P.chainComplex R).X k) := by
-  let f := P.hom.app (op ⦋k⦌)
-  have : IsIso f := (isIso_iff_bijective f).mpr ⟨(mono_iff_injective f).mp inferInstance, h⟩
-  have : Epi ((SSet.chainComplexMap P.hom R).f k) :=
-    inferInstanceAs (Epi ((sigmaConst.obj R).map f))
-  exact CokernelCofork.IsColimit.isZero_of_epi (P.isColimitCokernelCoforkChainComplexX R k)
-
 private theorem term_zero {n k : ℕ} (hk : k < n) : IsZero ((X.K R n).X k) :=
-  term_zero_of_onto R (X.skeletalPair n) k (fun x => ⟨⟨_, X.mem_skeleton x.val hk⟩, rfl⟩)
+  (X.skeletalPair n).isZero_chainX_of_surjective R k (fun x => ⟨⟨_, X.mem_skeleton x.val hk⟩, rfl⟩)
 
 private def normMap (n : ℕ) : (X.layer (n + 1)).chainComplex R ⟶ X.normalized R :=
   SSet.chainComplexMap (X.skeleton (n + 1)).ι R ≫ X.toNormalizedChainComplex R
@@ -235,10 +219,11 @@ theorem isZero_skeletonHomology {n k : ℕ} (hk : n < k) :
 
 private lemma relative_zero {n k : ℕ} (hk : k < n) :
     IsZero ((X.skeleton n).pair.homology R k) :=
-  (exactAt_iff_isZero_homology ..).mp (.of_isZero (term_zero_of_onto R (X.skeleton n).pair k
-    (fun x => ⟨⟨x, X.mem_skeleton x hk⟩, rfl⟩)))
+  (exactAt_iff_isZero_homology ..).mp (.of_isZero
+    ((X.skeleton n).pair.isZero_chainX_of_surjective R k
+      (fun x => ⟨⟨x, X.mem_skeleton x hk⟩, rfl⟩)))
 
-/-- **At the dimension of a simplicial skeleton the inclusion surjects on homology.**
+/-- **Skeletal inclusion induces an epimorphism through the skeleton's dimension.**
 For a simplicial set $X$, the inclusion of its $n$-skeleton induces an epimorphism to the
 homology of $X$ in degree $k\le n$. Coefficients are any object of an abelian category
 admitting the coproducts needed for simplicial chains.
@@ -280,18 +265,7 @@ private abbrev simplexInLayer {n : ℕ} (x : X _⦋n⦌) : X.layer (n + 1) _⦋n
   ⟨x, X.mem_skeleton x⟩
 
 private abbrev sumFaces {n : ℕ} (x : X _⦋n + 1⦌) : R ⟶ ((X.layer (n + 1)).chainComplex R).X n :=
-  ∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val •
-    (X.layer (n + 1)).ιChainComplex (X.simplexInLayer (X.δ i x))
-
-private lemma sumFaces_incl {n : ℕ} (x : X _⦋n + 1⦌) :
-    X.sumFaces R x ≫ (SSet.chainComplexMap (X.skeletalPair (n + 1)).hom R).f n =
-      (X.layer (n + 2)).ιChainComplex (X.simplexInLayer x) ≫
-        ((X.layer (n + 2)).chainComplex R).d (n + 1) n := by
-  erw [ιChainComplex_d, sumFaces, sum_comp]
-  apply Finset.sum_congr rfl
-  intro i _
-  erw [zsmul_comp, ι_chainComplexMap_f]
-  rfl
+  (X.skeletalPair (n + 1)).liftedFaceSum R (fun i ↦ X.simplexInLayer (X.δ i x))
 
 /-- **The cellular differential between simplicial skeleta is the normalized boundary.**
 For a simplicial set $X$ with coefficients in an object $R$ of an abelian category admitting
@@ -319,10 +293,7 @@ theorem skeletalTopHomologyIso_boundary (n : ℕ) :
   let b := X.sumFaces R x
   let L := (X.layer (n + 1)).chainComplex R
   have hb : b ≫ L.d n ((ComplexShape.down ℕ).next n) = 0 := by
-    let j := SSet.chainComplexMap (X.skeletalPair (n + 1)).hom R
-    apply (cancel_mono (j.f _)).mp
-    erw [zero_comp, Category.assoc, ← j.comm, ← Category.assoc, sumFaces_incl, Category.assoc,
-      d_comp_d, comp_zero]
+    exact (X.skeletalPair (n + 1)).liftedFaceSum_d R (X.simplexInLayer x) _ (fun _ ↦ rfl)
   have e : X.ιNormalizedChainComplex x ≫ (X.skeletalTopHomologyIso R (n + 1)).inv =
       (X.K R (n + 1)).liftCycles c n (by simp) hc ≫ (X.K R (n + 1)).homologyπ (n + 1) := by
     apply (cancel_mono (X.skeletalTopHomologyIso R (n + 1)).hom).mp
@@ -330,7 +301,8 @@ theorem skeletalTopHomologyIso_boundary (n : ℕ) :
     exact (X.skeletalTopChainIso_ι R (n + 1) (X.simplexInLayer x)).symm.trans
       (Category.assoc ..).symm
   have δ := ((X.skeletalPair (n + 1)).shortExact_chainComplexShortComplex R).δ_eq
-    (n + 1) n rfl c hc y rfl b (X.sumFaces_incl R x) _ rfl
+    (n + 1) n rfl c hc y rfl b
+    ((X.skeletalPair (n + 1)).liftedFaceSum_incl R (X.simplexInLayer x) _ (fun _ ↦ rfl)) _ rfl
   have step : X.ιNormalizedChainComplex x ≫ (X.skeletalTopHomologyIso R (n + 1)).inv ≫
       (X.skeletalPair (n + 1)).homologyδ R (n + 1) n = L.liftCycles b _ rfl hb ≫ L.homologyπ n := by
     rw [← Category.assoc, e, Category.assoc]; exact δ
@@ -339,7 +311,9 @@ theorem skeletalTopHomologyIso_boundary (n : ℕ) :
   change _ ≫ L.homologyπ n ≫ HomologicalComplex.homologyMap (X.π R n) n ≫ _ = _
   rw [homologyπ_naturality_assoc, ← Category.assoc, liftCycles_comp_cyclesMap, represent,
     Category.assoc, top_compare, ιNormalizedChainComplex_d]
-  dsimp only [b, sumFaces]
+  dsimp only [b, sumFaces, SSetPair.liftedFaceSum]
+  change (∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val •
+    (X.layer (n + 1)).ιChainComplex (X.simplexInLayer (X.δ i x))) ≫ (X.normMap R n).f n = _
   rw [sum_comp]
   apply Finset.sum_congr rfl
   intro i _
