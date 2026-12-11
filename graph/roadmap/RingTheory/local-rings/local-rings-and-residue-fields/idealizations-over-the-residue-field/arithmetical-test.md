@@ -7,7 +7,10 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 - [Idealization by a residue-field vector space](construction.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Any two bases are indexed by sets of the same cardinality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 - [Local ring](../local-ring.md)
 - [Residue field of a local ring](../residue-field-local-ring.md)
 
@@ -20,7 +23,7 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 
 ## Expansion
 
-Necessity uses principality of two-generator ideals in the local extension, first with a nonzero element of the maximal ideal and then with two nonzero vectors. For sufficiency the field idealized by a one-dimensional space is a principal ideal ring.
+The missing proof prerequisites are the two-generator principality test in a local arithmetical ring and the fact that idealizing a field by a one-dimensional vector space gives a principal ideal ring.
 
 ## Sources
 

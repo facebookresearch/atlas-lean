@@ -6,7 +6,9 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 
 - [Idealization by a residue-field vector space](construction.md)
 - [Total Quotient](../../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
-- [Nonzero zero divisors](../../../ideals-and-constructions/zero-divisor-graph/vertex.md)
+- [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 
 ## Proof depends on

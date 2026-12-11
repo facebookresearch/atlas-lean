@@ -17,7 +17,7 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 
 ## Expansion
 
-The proof requires descent of Gaussianity to the base and the calculation of product content when coefficients have their base components in the maximal ideal and that ideal annihilates the module.
+The missing proof inputs are descent of Gaussianity along the first projection, Gaussianity of a polynomial with unit content, and the product-content calculation when both polynomials have all first coordinates in the maximal ideal and that ideal annihilates the vector space.
 
 ## Related results
 

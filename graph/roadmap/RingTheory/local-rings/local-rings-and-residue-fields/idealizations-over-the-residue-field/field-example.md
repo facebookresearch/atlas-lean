@@ -7,6 +7,7 @@ Let $K$ be a field and let $E$ be a $K$-vector space with $\dim_K E\geq2$. Then 
 - [Idealization by a residue-field vector space](construction.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Any two bases are indexed by sets of the same cardinality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
 - [Total Quotient](../../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
 - [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
 - [When the residue-field idealization is arithmetical](arithmetical-test.md)
