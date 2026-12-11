@@ -2,6 +2,7 @@
 
 ## Orders of polynomials and rational functions
 
+- [Runge approximation on open plane sets](runge-exhaustions/README.md)
 - [Meromorphic Order At eval](meromorphic-order-at-eval.md)
 - [Meromorphic Order At eval div](meromorphic-order-at-eval-div.md)
 - [Eval inv eq zpow mul eval reverse](eval-inv-eq-zpow-mul-eval-reverse.md)
