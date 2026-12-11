@@ -19,12 +19,11 @@ $$
 ## Depends on
 
 - [Infinitely divisible measures](../infinitely-divisible-distributions/is-infinitely-divisible.md)
-- [Skorokhod space D\[0,T\] with J1 metric](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-with-j1-metric.md)
+- [Càdlàg paths with values in a metric space](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md)
 
 ## Proof depends on
 
 - [Infinitely divisible measures](../infinitely-divisible-distributions/is-infinitely-divisible.md)
-- [Skorokhod space D\[0,T\] with J1 metric](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-with-j1-metric.md)
 
 ## Sources
 
