@@ -79,8 +79,7 @@ private theorem prefix_detect (xs : List (List α)) (hx : xs.Nodup) (y : List α
 
 /-- **State cost of remembering distinct fields.** Suppose a DFA with finitely many states
 recognizes records that have a repeated field. For any catalogue of $n$ distinct possible
-field words, at least $2^n$ states are necessary, even if the inputs used to distinguish those
-states draw only on that catalogue.
+field words, at least $2^n$ states are necessary.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(v), p.
 23 (PDF p. 58),
