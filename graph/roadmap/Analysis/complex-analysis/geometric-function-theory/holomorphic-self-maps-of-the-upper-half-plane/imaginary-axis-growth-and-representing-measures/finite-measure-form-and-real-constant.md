@@ -16,7 +16,11 @@ $$
 
 - [Real-line representing data of a Herglotz–Nevanlinna function](representing-data-on-the-real-line.md)
 - [Measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): linearity on integrable functions permits splitting off the real compensator.
+
+## Proof depends on
+
+- [Integrability of bounded test functions](../../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/integrable-of-bounded.md): $\lambda/(1+\lambda^2)$ is bounded and continuous, and the representing measure here has finite total mass.
 
 ## Sources
 

@@ -11,9 +11,9 @@ $$
 - [Real-line representing data of a Herglotz–Nevanlinna function](representing-data-on-the-real-line.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
-## Expansion
+## Proof depends on
 
-Attach extraction of the imaginary part of the compensated integral in (3.96) at $z=iy$ to obtain (3.101), §3.4, pp. 121, 123.
+- [Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md): take the imaginary part inside the integral of the compensated complex kernel at $z=iy$.
 
 ## Sources
 
