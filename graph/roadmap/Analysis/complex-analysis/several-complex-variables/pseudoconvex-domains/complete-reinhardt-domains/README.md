@@ -1,6 +1,6 @@
 # Complete Reinhardt domains
 
-These pages cover coordinatewise rotation and contraction, convexity in logarithmic coordinates, and Lebl’s criteria for a complete Reinhardt domain to be a domain of holomorphy.
+These pages cover coordinatewise rotation and contraction, convexity in logarithmic coordinates, and equivalent criteria for a complete Reinhardt domain to be a domain of holomorphy.
 
 ## Notions
 
