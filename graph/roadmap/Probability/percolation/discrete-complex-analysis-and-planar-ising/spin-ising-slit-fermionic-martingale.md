@@ -9,6 +9,8 @@ For a fixed observation point $z^\delta$ in the interior of the diamond domain (
 - [Smirnov's fermionic Ising observables](smirnov-fermionic-ising-observable.md)
 - [Martingale](../../martingales/martingales-submartingales-and-supermartingales/martingale.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
+- [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 
 ## Proof depends on
 

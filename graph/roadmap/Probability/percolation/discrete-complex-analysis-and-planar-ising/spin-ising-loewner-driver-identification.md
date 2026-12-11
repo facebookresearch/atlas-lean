@@ -12,6 +12,10 @@ Map the discrete domains to the upper half-plane with the ends at $0,\infty$. Us
 - [Half-plane capacity](../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/has-half-plane-capacity.md)
 - [Standard real Brownian motion](../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Normalized Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md)
+- [Biholomorphic maps between open sets of the plane](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
+- [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
 
 ## Proof depends on
 
