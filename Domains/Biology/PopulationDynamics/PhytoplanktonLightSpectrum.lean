@@ -41,6 +41,9 @@ namespace PhytoplanktonLightSpectrum
 
 open MeasureTheory Set Filter
 open scoped Topology
+open MathlibExt.Biology.Biophysics.SaturableElimination
+  (steadyConc steadyConc_nonneg mmRate_steadyConc eq_steadyConc_of_mmRate_eq)
+open MathlibExt.Biology.Dynamics.MichaelisMenten (mmRate mmRate_strictMono)
 
 /-- Real coefficients of the autonomous two-species water column: depth `L`, incident spectrum,
 background attenuation, and each species' absorption spectrum, growth law, depth-dependent death
@@ -124,26 +127,26 @@ At the given depth the death rate is nonnegative and strictly below `V`.
 The absorbed flux is nonnegative.
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, derived here from equations (5) and (6). -/
 theorem Column.monod_critical_flux (m : Column) (i : Bool) (x : ℝ) (p : Bool → ℝ) {V K : ℝ}
-    (hg : m.growth i = MathlibExt.Biology.Dynamics.MichaelisMenten.mmRate V K) (hK : 0 < K)
+    (hg : m.growth i = mmRate V K) (hK : 0 < K)
     (hd : 0 ≤ m.death i x) (hV : m.death i x < V) (hs : 0 ≤ m.photons i x p) :
     (0 < m.netGrowth i x p ↔ m.death i x * K / (V - m.death i x) < m.photons i x p) ∧
     (m.netGrowth i x p = 0 ↔ m.photons i x p = m.death i x * K / (V - m.death i x)) := by
   let d := m.death i x
-  let c := MathlibExt.Biology.Biophysics.SaturableElimination.steadyConc V K d
-  have hc : 0 ≤ c := MathlibExt.Biology.Biophysics.SaturableElimination.steadyConc_nonneg hK.le hd hV
-  have he := MathlibExt.Biology.Biophysics.SaturableElimination.mmRate_steadyConc (hd.trans_lt hV) hK hV
-  have hm := MathlibExt.Biology.Dynamics.MichaelisMenten.mmRate_strictMono (hd.trans_lt hV) hK
+  let c := steadyConc V K d
+  have hc : 0 ≤ c := steadyConc_nonneg hK.le hd hV
+  have he : mmRate V K c = m.death i x := mmRate_steadyConc (hd.trans_lt hV) hK hV
+  have hm := mmRate_strictMono (hd.trans_lt hV) hK
   rw [Column.netGrowth, hg, sub_pos, sub_eq_zero]
   exact ⟨by simpa only [he] using hm.lt_iff_lt (show c ∈ Ici 0 from hc) hs,
-    ⟨fun h => MathlibExt.Biology.Biophysics.SaturableElimination.eq_steadyConc_of_mmRate_eq hK hV hs h,
+    ⟨fun h => eq_steadyConc_of_mmRate_eq hK hV hs h,
       fun h => h ▸ he⟩⟩
 
 /-- Spectral niche differentiation: the visible-band integral of `|a-b|` divided by the sum of
 the integrals of `|a|` and `|b|`. The ecological index uses integrable spectra and a positive
 denominator; Lean's total division assigns zero at zero denominator.
 
-Hypotheses: no restrictions for the totalized formula; a positive denominator for the ecological ratio.
-Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Definition 4.1, equation (22), preprint version. -/
+Hypotheses: no restrictions for the formula; the ecological ratio assumes positive total mass.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Definition 4.1, equation (22). -/
 noncomputable def nicheIndex (a b : ℝ → ℝ) : ℝ :=
   (∫ l, |a l - b l| ∂visible) / ((∫ l, |a l| ∂visible) + ∫ l, |b l| ∂visible)
 
@@ -294,7 +297,7 @@ theorem IsPrincipal.neg_of_weighted_integral_pos {L D α μ : ℝ} {h : ℝ → 
     have h₃ : HasDerivAt w (w x * (α / D)) x := by
       simpa [w] using (((hasDerivAt_id x).const_mul (α / D)).exp)
     apply (((h₃.mul h₂).div h₁ (hφ x (Ioo_subset_Icc_self hx)).ne').neg).congr_deriv
-    dsimp only [R]
+    dsimp only [R, Pi.mul_apply]
     field_simp [hD.ne', (hφ x (Ioo_subset_Icc_self hx)).ne']
     <;> ring
   by_contra! hμ
@@ -341,12 +344,13 @@ theorem Column.monoculture_equilibrium_iff (m : Column) (i : Bool) (v : ℝ → 
       (fun j => if j = i then ∫ y in 0..x, v y else 0) := by
     funext j
     by_cases hj : j = i <;> simp [monoculture, hj]
+  have hself : monoculture i v i = v := by simp [monoculture]
   constructor
   · intro h
     rcases h.2 i with hz | he
     · obtain ⟨x, hx, hne'⟩ := hne
       exact (hne' (by simpa [monoculture] using hz hx)).elim
-    · simpa only [hm, monoculture, if_pos rfl] using he
+    · simpa only [hm, hself] using he
   · intro he
     refine ⟨?_, ?_⟩
     · intro j x hx
@@ -354,7 +358,7 @@ theorem Column.monoculture_equilibrium_iff (m : Column) (i : Bool) (v : ℝ → 
     · intro j
       by_cases hj : j = i
       · subst j
-        exact Or.inr (by simpa only [hm, monoculture, if_pos rfl] using he)
+        exact Or.inr (by simpa only [hm, hself] using he)
       · exact Or.inl (by simp [monoculture, hj, EqOn])
 
 /-- Regular coefficient regime: positive depth and diffusivities, continuous strictly positive
@@ -395,7 +399,7 @@ at `0,L` (one-sided spatial derivatives there). In the interior `∂ₜu=J'+fu`,
 both cumulative profiles from the surface to the current depth. The values at time zero are
 the initial conditions; no equation is imposed there.
 
-Hypotheses: the solution is defined by the displayed regularity, sign, boundary and evolution conditions.
+Hypotheses: the defining conditions are regularity, nonnegativity, zero flux and the PDE.
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, system (1) and equations (3), (6). -/
 def Column.Solution (m : Column) (u : ℝ → Bool → ℝ → ℝ) : Prop := ∀ i,
   ContinuousOn (fun z : ℝ × ℝ => u z.1 i z.2) (Ici 0 ×ˢ Icc 0 m.L) ∧
@@ -409,7 +413,7 @@ def Column.Solution (m : Column) (u : ℝ → Bool → ℝ → ℝ) : Prop := �
 /-- Condition (P): in the absence of both species each species' net growth potential has a
 strictly negative principal Robin eigenvalue, at its own diffusivity and advection.
 
-Hypotheses: the empty-column eigenvalues belong to the Robin problems at each species’ own transport rates.
+Hypotheses: each empty-column eigenvalue uses the transport coefficients of that species.
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Proposition 3.2, condition (P). -/
 def Column.Viable (m : Column) : Prop := ∀ i, ∃ μ < 0,
   IsPrincipal m.L (m.diffusion i) (m.drift i) (fun x => m.netGrowth i x 0) μ

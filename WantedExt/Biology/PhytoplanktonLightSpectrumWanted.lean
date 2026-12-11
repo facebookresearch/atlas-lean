@@ -18,7 +18,7 @@ Only the nonlinear parabolic conclusions are deferred. Species `false` is specie
 coordinate comes first, and inequalities and uniform convergence concern the closed water column,
 not extensions of profiles off it. Initial data need not satisfy a flux condition at time zero.
 
-The regular model below specifies positive mortality and the differentiability of the net rates
+The regular model specifies positive mortality and the differentiability of the net rates
 used in the comparison arguments. Strict cross-shading is *not* imposed for disjoint spectra:
 then the two equations decouple. Neither extinction from an initially empty winning species nor
 persistence of an initially absent species is asserted.
@@ -44,8 +44,9 @@ Hypotheses: the column is regular.
 Both species satisfy the negative empty-column eigenvalue condition (P).
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Proposition 3.2; Jiang et al. (2019),
 Proposition 3.11. -/
-theorem_wanted Column.monoculture_attractor {m : Column} (hm : m.Regular) (hp : m.Viable) (i : Bool) :
-  ∃ v, (∀ x ∈ Icc 0 m.L, 0 < v x) ∧ m.Equilibrium (monoculture i v) ∧
+theorem_wanted Column.monoculture_attractor {m : Column} (hm : m.Regular) (hp : m.Viable)
+    (i : Bool) :
+    ∃ v, (∀ x ∈ Icc 0 m.L, 0 < v x) ∧ m.Equilibrium (monoculture i v) ∧
     (∀ w, m.Equilibrium (monoculture i w) → (∃ x ∈ Icc 0 m.L, w x ≠ 0) → EqOn w v (Icc 0 m.L)) ∧
     ∀ u, m.Solution u → (∃ x ∈ Icc 0 m.L, 0 < u 0 i x) → EqOn (u 0 (!i)) 0 (Icc 0 m.L) →
       Approaches m.L u (monoculture i v)

@@ -12,6 +12,8 @@ import Domains.Biology.PopulationDynamics.PhytoplanktonLightSpectrum
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic.NormNum
 
+@[expose] public section
+
 open PhytoplanktonLightSpectrum MeasureTheory Set
 
 -- Proportional spectra of different mass distinguish (22) from separately normalized spectra.
@@ -40,7 +42,7 @@ example (c : ℝ) : RobinMode 1 1 0 (fun _ => c) (-c) (fun _ => 1) := by
 example (m : Column) : m.Equilibrium 0 := by
   exact ⟨fun _ _ _ => le_rfl, fun _ => Or.inl (fun _ _ => rfl)⟩
 
--- The local derivative vanishes for the balanced Monod flux, even at zero mortality and flux.
+-- The local net growth vanishes for the balanced Monod flux, even at zero mortality and flux.
 example (m : Column) (p : Bool → ℝ) (x : ℝ)
     (hg : m.growth false = MathlibExt.Biology.Dynamics.MichaelisMenten.mmRate 3 2)
     (hd : m.death false x = 0) (hs : m.photons false x p = 0) : m.netGrowth false x p = 0 := by
