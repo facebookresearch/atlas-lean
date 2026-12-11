@@ -106,6 +106,32 @@ theorem scalarField_eq_zero_iff (f g : ℝ → ℝ → ℝ) (u v l : ℝ) :
     funext i
     fin_cases i <;> simp [scalarField, vectorField, hu, hv, hl]
 
+/-- At fixed parameters, given the set `A` of stable LPA equilibria in `(u,v,l)` coordinates,
+the stable regime means that every member is global (`l=u`). This universal condition alone
+does not assert that `A` is nonempty. Stability is supplied for the state space being studied.
+
+Sources: Liu, Rens and Edelstein-Keshet, J. Math. Biol. 82 (2021), 28, §3.2 and Table 1,
+https://doi.org/10.1007/s00285-021-01550-0. -/
+def OnlyGlobalStable (A : Set (Fin 3 → ℝ)) : Prop := ∀ x ∈ A, x 2 = x 0
+
+/-- At fixed parameters, given the set `A` of stable LPA equilibria, the polarizable regime
+means that `A` contains both a global state (`l=u`) and a local state (`l≠u`). This definition
+does not require both states to have the same background, nor does it specify a PDE basin.
+
+Sources: Liu, Rens and Edelstein-Keshet, J. Math. Biol. 82 (2021), 28, §3.2 and Table 1,
+https://doi.org/10.1007/s00285-021-01550-0. -/
+def Polarizable (A : Set (Fin 3 → ℝ)) : Prop :=
+  (∃ x ∈ A, x 2 = x 0) ∧ ∃ x ∈ A, x 2 ≠ x 0
+
+/-- At fixed parameters, given sets `E` of admissible LPA equilibria and `U` of unstable ones,
+the unstable regime means that each global equilibrium in `E` belongs to `U`. This universal
+condition does not assert existence. `U` is supplied, not defined as the complement of strict
+linear stability, so a neutral mode need not be counted as growing.
+
+Sources: Liu, Rens and Edelstein-Keshet, J. Math. Biol. 82 (2021), 28, §3.2 and Table 1,
+https://doi.org/10.1007/s00285-021-01550-0. -/
+def AllGlobalUnstable (E U : Set (Fin 3 → ℝ)) : Prop := ∀ x ∈ E, x 2 = x 0 → x ∈ U
+
 /-- On `[a,b]` let `(u,v,l)` solve the scalar LPA equations at every instant and let `l(a)=u(a)`.
 Suppose both slow trajectories lie in a set `s` and, for each `t ∈ [a,b)`, the slow rate at
 `v(t)` is Lipschitz on `s` with the same constant `K`. Then `l=u` throughout `[a,b]`.
@@ -136,8 +162,8 @@ theorem mass_eq_initial {f : ℝ → ℝ → ℝ} {u v l : ℝ → ℝ} {a b : �
       (scalarField f (fun y z => -f y z) ![u t, v t, l t]) t) :
     ∀ t ∈ Icc a b, u t + v t = u a + v a := by
   have hd (t : ℝ) (ht : t ∈ Icc a b) : HasDerivAt (fun r => u r + v r) 0 t := by
-    obtain ⟨hu, hv, -⟩ := (hasDerivAt_scalarField_iff ..).mp (hsol t ht)
-    simpa using hu.add hv
+    obtain ⟨hu, hv, -⟩ := (hasDerivAt_scalarField_iff f (fun y z => -f y z) u v l t).mp (hsol t ht)
+    simpa only [add_neg_cancel] using hu.fun_add hv
   exact constant_of_has_deriv_right_zero (fun t ht => (hd t ht).continuousAt.continuousWithinAt)
     (fun t ht => (hd t (Ico_subset_Icc_self ht)).hasDerivWithinAt)
 
@@ -173,13 +199,12 @@ theorem jacobianMatrix_scalarField (f g : ℝ → ℝ → ℝ) (u v l : ℝ) :
     jacobianMatrix (scalarField f g) ![u, v, l] =
       pulseBlock (jacobianMatrix (fun y => ![f (y 0) (y 1), g (y 0) (y 1)]) ![u, v])
         (deriv (fun y => f y v) l) (deriv (f l) v) := by
+  have hslow : deriv (fun s => f (l + s) v) 0 = deriv (fun y => f y v) l := by
+    simpa only [add_zero] using deriv_comp_const_add (fun y => f y v) l 0
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [MetaMathlibExt.jacobianMatrix_apply, scalarField, vectorField, pulseBlock,
-      deriv_comp_const_add]
-  all_goals first
-    | simpa using deriv_comp_const_add (fun y => f y v) l 0
-    | simpa using deriv_comp_const_add (f l) v 0
+      deriv_comp_const_add, hslow]
 
 /-- For any real planar block `J` and local partials `a,b`, a complex number `z` belongs to the
 spectrum of the complexified LPA matrix iff it belongs to the complex spectrum of `J` or equals
@@ -195,7 +220,7 @@ theorem mem_spectrum_pulseBlock_iff (J : Matrix (Fin 2) (Fin 2) ℝ) (a b : ℝ)
       (pulseBlock J a b).map (algebraMap ℝ ℂ)).det =
       (algebraMap ℂ (Matrix (Fin 2) (Fin 2) ℂ) z - J.map (algebraMap ℝ ℂ)).det * (z - a) := by
     simp [Algebra.algebraMap_eq_smul_one, Matrix.det_fin_three, Matrix.det_fin_two, pulseBlock]
-    <;> ring
+    ring
   rw [h, mul_eq_zero, sub_eq_zero]
 
 /-- For any `J,a,b`, the scalar LPA block matrix is Hurwitz (all complex eigenvalues have strictly

@@ -55,11 +55,23 @@ private theorem backgroundHurwitz : (!![-2, 1; 0, -1] : Matrix (Fin 2) (Fin 2) �
   rw [isHurwitz_iff_trace_neg_and_det_pos]
   norm_num [Matrix.trace_fin_two, Matrix.det_fin_two]
 
-example (l : ℝ) (hl : l = 0 ∨ l = 2) :
+private theorem stableCubic (l : ℝ) (hl : l = 0 ∨ l = 2) :
     scalarField cubic (fun _ v => -v) ![0, 0, l] = 0 ∧
       (jacobianMatrix (scalarField cubic (fun _ v => -v)) ![0, 0, l]).IsHurwitz := by
   rw [stable_equilibrium_iff, backgroundJacobian, (cubic_deriv l 0).deriv]
   rcases hl with rfl | rfl <;> norm_num [cubic, backgroundHurwitz]
+
+example : Polarizable {x | scalarField cubic (fun _ v => -v) x = 0 ∧
+    (jacobianMatrix (scalarField cubic (fun _ v => -v)) x).IsHurwitz} := by
+  refine ⟨⟨![0, 0, 0], stableCubic 0 (Or.inl rfl), rfl⟩,
+    ⟨![0, 0, 2], stableCubic 2 (Or.inr rfl), ?_⟩⟩
+  change (2 : ℝ) ≠ 0
+  norm_num
+
+-- A neutral homogeneous equilibrium need not belong to the unstable set.
+example : OnlyGlobalStable ({![0, 0, 0]} : Set (Fin 3 → ℝ)) ∧
+    ¬ AllGlobalUnstable {![0, 0, 0]} ∅ := by
+  simp [OnlyGlobalStable, AllGlobalUnstable]
 
 example : scalarField cubic (fun _ v => -v) ![0, 0, 1] = 0 ∧
     ∃ z ∈ spectrum ℂ ((jacobianMatrix (scalarField cubic (fun _ v => -v)) ![0, 0, 1]).map
