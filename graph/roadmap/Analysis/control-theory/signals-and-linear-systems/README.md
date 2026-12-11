@@ -12,6 +12,12 @@ Three further topics treat counterexamples for signal systems, the zero extensio
 - [Modulation rule for the Fourier transform](fourier-modulation.md)
 - [Time-shift rule for the angular Fourier transform](fourier-angular-shift.md)
 
+## Causal oscillator response
+
+- [Causal impulse response of a scalar differential equation](causal-impulse-response-of-a-scalar-equation.md)
+- [Unit-impulse response of an undamped oscillator](undamped-oscillator-impulse-response.md)
+- [Zero-state displacement from the oscillator impulse response](zero-state-displacement-of-an-undamped-oscillator.md)
+
 ## Subtopics
 
 - [Signal-system counterexamples](signal-system-counterexamples/README.md)

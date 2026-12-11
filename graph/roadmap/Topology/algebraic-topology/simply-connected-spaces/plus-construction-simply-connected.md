@@ -24,4 +24,4 @@ Missing proof prerequisite: attaching 2-cells to a path-connected space $X$ alon
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition), [§4.2, Proposition 4.40, p. 374](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=383).
+- Allen Hatcher, *Algebraic Topology*, the author's online edition (PDF dated 26 October 2022), [§4.2, Proposition 4.40, p. 374](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=383).

@@ -24,4 +24,4 @@ Missing proof prerequisite: Whitehead's theorem, that a map of connected CW comp
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition), [§4.2, Corollary 4.33, p. 367](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=376).
+- Allen Hatcher, *Algebraic Topology*, the author's online edition (PDF dated 26 October 2022), [§4.2, Corollary 4.33, p. 367](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=376).

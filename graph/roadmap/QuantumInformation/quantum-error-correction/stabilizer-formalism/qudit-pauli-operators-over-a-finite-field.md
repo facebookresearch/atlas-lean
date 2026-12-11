@@ -6,11 +6,7 @@ the field trace and $\omega = e^{2\pi i / p}$. On $\mathbb{C}^q$ with basis $|x\
 $$X(a) |x\rangle = |x + a\rangle, \qquad Z(b) |x\rangle = \omega^{\operatorname{tr}(b x)} |x\rangle \qquad (a, b \in \mathbb{F}_q),$$
 
 and on $(\mathbb{C}^q)^{\otimes n}$ let $X(\mathbf a) Z(\mathbf b) = X(a_1) Z(b_1) \otimes \cdots \otimes X(a_n) Z(b_n)$ for
-$\mathbf a, \mathbf b \in \mathbb{F}_q^n$. The error group $G_n$ consists of the $\omega^c X(\mathbf a) Z(\mathbf b)$. For $q = 2$ these are the qubit
-Pauli operators $X^a Z^b$ up to phase. When $p = 2$ the phases $\omega^c = \pm 1$ do not suffice to build stabilizers: for
-$n = 1$ and $q = 2$ the vector $(1, 1)$ lifts only to $\pm XZ$, which square to $-I$. Stabilizer codes in characteristic
-$2$ therefore use the extension $\tilde G_n$ of $G_n$ by the phases $i^c$, which contains $iXZ = Y$; this extension is a
-convention of this page, not part of Ketkar et al.'s definition of $G_n$.
+$\mathbf a, \mathbf b \in \mathbb{F}_q^n$. The error group $G_n$ consists of the $\omega^c X(\mathbf a) Z(\mathbf b)$ with $c \in \mathbb{F}_p$.
 
 ## Remarks
 

@@ -1,4 +1,4 @@
-# Conditional convergence of the Dirichlet integral on $(1, \infty)$
+# Conditional convergence of the Dirichlet integral on $[1, \infty)$
 
 The function
 $x \mapsto \sin x / x$ is interval integrable on $[1, b]$ for every real $b \ge 1$, the integrals

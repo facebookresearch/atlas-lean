@@ -35,13 +35,6 @@ on this model, the basic reproduction number, …, the average number of cells i
 infected cell at the beginning of the infection, is" (symbol elided: $R_0$; citation numbers omitted) $R_0 = p\beta T_0/(\delta(c+\beta T_0))$
 (Eq. 2).
 
-## Expansion
-
-Statement prerequisites:
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-- [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
-
 ## Sources
 
 - A. Gonçalves, J. Bertrand, R. Ke, E. Comets, X. de Lamballerie, D. Malvy, A. Pizzorno,

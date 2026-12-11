@@ -44,6 +44,7 @@ public import MathlibExt.Analysis.NorlundSeriesTsumCentralBinomDivChooseMulCentr
 public import MathlibExt.Analysis.NorlundSeriesTsumOddHarmonicDivAndCatalanMulHarmonicSpecial
 public import MathlibExt.Analysis.NorlundSeriesTsumNatMulCatalanMulHarmonicSpecial
 public import MathlibExt.Analysis.NorlundSeriesTsumOddMulCatalanMulHarmonicDivFourPowMulBinom
+public import MathlibExt.Analysis.NorlundSeriesTsumNatMulCatalanMulHarmonicDivFourPowMulBinom
 
 namespace MetaMathlibExt
 
@@ -83,28 +84,6 @@ public theorem_wanted tsum_catalan_mul_harmonic_div_four_pow_mul_binom {z : ℂ}
       2 * (Complex.digamma z - Complex.digamma (z + 1 / 2)) *
           (1 - z * (Complex.digamma (z + 1) + Real.eulerMascheroniConstant)) +
         2 * z * ∑' j : ℕ, (1 / ((j : ℂ) + z) ^ 2 - 1 / ((j : ℂ) + z + 1 / 2) ^ 2)
-
-/-- **Digamma evaluation of the $n$-weighted Catalan–harmonic series with binomial
-denominators.** Let $C_n$ be the $n$-th Catalan number, $\psi$ the digamma function and $\gamma$
-the Euler–Mascheroni constant; for complex $w$ write $H_w = \psi(w + 1) + \gamma$, and for complex
-$z$ write $\binom{n+z}{n} = \prod_{j=1}^{n} (z+j)/j$. For every complex number $z$ with
-$\operatorname{Re} z > 1/2$,
-$$\sum_{n=0}^{\infty} \frac{n\,C_n H_{n+z}}{4^n \binom{n+z}{n}} =
-(z H_z - 1)\bigl(2\psi(z) - \psi(z + \tfrac12) - \psi(z - \tfrac12)\bigr) +
-z \sum_{j=0}^{\infty} \Bigl(\frac{1}{(j + z + \frac12)^2} + \frac{1}{(j + z - \frac12)^2} -
-\frac{2}{(j + z)^2}\Bigr).$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 7, identity (15)
-(`integers-2025-A18-thm-7`). -/
-public theorem_wanted tsum_nat_mul_catalan_mul_harmonic_div_four_pow_mul_binom {z : ℂ}
-    (hz : 1 / 2 < z.re) :
-    ∑' n : ℕ, (n : ℂ) * catalan n * (Complex.digamma (n + z + 1) + Real.eulerMascheroniConstant) /
-        (4 ^ n * ∏ j ∈ Finset.Icc 1 n, (z + j) / j) =
-      (z * (Complex.digamma (z + 1) + Real.eulerMascheroniConstant) - 1) *
-          (2 * Complex.digamma z - Complex.digamma (z + 1 / 2) - Complex.digamma (z - 1 / 2)) +
-        z * ∑' j : ℕ, (1 / ((j : ℂ) + z + 1 / 2) ^ 2 + 1 / ((j : ℂ) + z - 1 / 2) ^ 2 -
-          2 / ((j : ℂ) + z) ^ 2)
 
 /-- **A shifted central binomial series with odd harmonic numbers.** For every natural number $h$,
 write $H_h = \sum_{j=1}^{h} \frac{1}{j}$, $H^{(2)}_h = \sum_{j=1}^{h} \frac{1}{j^2}$ and

@@ -11,8 +11,8 @@ Let $n \ge 0$ and let $M$ be an $n$-manifold, that is, a Hausdorff space in whic
 
 ## Proof depends on
 
-- [A connected manifold whose fundamental group has no subgroup of index two is orientable](../orientation-duality/orientable-if-no-index-two-subgroup.md)
+- [A connected manifold whose fundamental group has no subgroup of index two is orientable](../orientation-duality/orientation-cover/orientable-if-no-index-two-subgroup.md)
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition), [§3.3, Proposition 3.25, the statement for simply-connected manifolds, p. 234](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=243).
+- Allen Hatcher, *Algebraic Topology*, the author's online edition (PDF dated 26 October 2022), [§3.3, Proposition 3.25, the statement for simply-connected manifolds, p. 234](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=243).

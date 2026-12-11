@@ -19,7 +19,7 @@ namespace HomogeneousLinearLoop
 
 /-- The simultaneous update `x := Ax` satisfies every strict guard inequality at every
 iteration, including iteration zero. -/
-public def RunsForever {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] public def RunsForever {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ) : Prop :=
   ∀ k : ℕ, ∀ i : Fin m, 0 < (B.mulVec ((A.toLin' ^ k) x)) i
 
