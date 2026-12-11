@@ -18,6 +18,10 @@ with its usual self-adjoint realization on the whole plane. Its spectrum is pure
 - [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): for square-integrable plane states, integrate the squared norm of the vertical section over the horizontal frequency. Its Hermite coefficients are independent functions of $\xi$, not scalar constants.
 - [Orthonormality of harmonic oscillator eigenstates](eigenstates-orthonormal-of-one-dim.md): use the one-dimensional Hermite family in $z$. Its normalized states are orthogonal, and the oscillator equation and completeness identify one independent copy of $L^2(\mathbb R_\xi)$ at each energy.
 
+## Expansion
+
+Attach the completeness of the one-dimensional Hermite functions in $L^2(\mathbb R)$ (Ivrii, Theorem 4.C.1(iv), pp. 174–175), and the self-adjoint realization of $H_B$ on $L^2(\mathbb R^2)$ together with its unitary equivalence, through the Fourier transform in $x$ and the fiberwise change of variables, to the direct integral over $\xi$ of the scaled one-dimensional oscillator (p. 387).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=397), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.4.2, Example 13.4.3, pp. 384–385, and §13.4.3, Landau levels, p. 387 (the displayed gauge-transformed operator and reduction to the one-dimensional oscillator); for the oscillator see §4.C, Theorem 4.C.1, pp. 174–175.
