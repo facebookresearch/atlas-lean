@@ -42,10 +42,8 @@ if $n\le m(2e+1)$. For nonempty input sets and uniform Bob input, the error boun
 conditionally on every Alice input. The decoder need not itself be a comparison rule.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, greater-than discussion and Theorem 1.24, p. 25;
-Exercise 3.3, p. 52.
-This is a rowwise one-way tradeoff, not the draft's two-party distributional upper bound. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem one_way_comparison_radius (n m e : ℕ) :
     (∃ (send : Fin n → Fin m) (g : Fin m → Fin n → Bool), ∀ x : Fin n,
       (univ.filter fun y : Fin n => decide (y<x) ≠ g (send x) y).card ≤ e) ↔ n ≤ m*(2*e+1) := by
