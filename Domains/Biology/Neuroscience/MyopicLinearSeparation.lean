@@ -10,7 +10,6 @@ module
 public import MathlibExt.Probability.Moments.CovarianceMatrix
 public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -152,9 +151,12 @@ theorem isMinOn_linear_cost_iff {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} {P
     simpa only [conjTranspose_eq_transpose_of_trivial] using posSemidef_conjTranspose_mul_self B
   have hH : H.PosDef := (PosDef.one.smul hγ).add_posSemidef hGram
   have hnormal : H *ᵥ k = g := by
-    rw [k, mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det H).mp hH.isUnit), one_mulVec]
+    change H *ᵥ (H⁻¹ *ᵥ g) = g
+    rw [mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det H).mp hH.isUnit), one_mulVec]
   have expansion (v) : J v = c + 2 * (v ⬝ᵥ g) + v ⬝ᵥ (H *ᵥ v) := by
-    have hcross : v ⬝ᵥ g = (B *ᵥ v) ⬝ᵥ d := by rw [g, dotProduct_mulVec, vecMul_transpose]
+    have hcross : v ⬝ᵥ g = (B *ᵥ v) ⬝ᵥ d := by
+      change v ⬝ᵥ (Bᵀ *ᵥ d) = _
+      rw [dotProduct_mulVec, vecMul_transpose]
     have hquad : v ⬝ᵥ ((Bᵀ * B) *ᵥ v) = (B *ᵥ v) ⬝ᵥ (B *ᵥ v) := by
       rw [← mulVec_mulVec, dotProduct_mulVec v Bᵀ, vecMul_transpose]
     rw [show J v = _ from linear_cost_eq hX A T B γ v]
