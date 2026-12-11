@@ -32,9 +32,10 @@ Suppose $f:\mathbb R\to\mathbb R$ is continuous and $x+a\le f(x)\le x+b$ for eve
 For each $y\in\mathbb R$, its fiber $f^{-1}(\{y\})$ is nonempty and compact, and lies
 in the closed interval $[y-b,y-a]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.12, p. 137,
-https://www.jirka.org/ra/. The exercise asks for the range with $a=0$ and $b=1$;
-the general bounds and the compactness and location of each fiber are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.3, Exercise 3.3.12, p. 137, https://www.jirka.org/ra/. The exercise asks for the range with
+$a=0$ and $b=1$; the general bounds and the compactness and location of each fiber are derived
+here. -/
 theorem nonempty_compact_fiber_of_bounded_displacement (hf : Continuous f)
     (h : ∀ x, x + a ≤ f x ∧ f x ≤ x + b) (y : ℝ) :
     (f ⁻¹' {y}).Nonempty ∧ IsCompact (f ⁻¹' {y}) ∧ f ⁻¹' {y} ⊆ Icc (y - b) (y - a) := by
@@ -53,8 +54,9 @@ theorem nonempty_compact_fiber_of_bounded_displacement (hf : Continuous f)
 If $f:\mathbb R\to\mathbb R$ is continuous and $x\le f(x)\le x+1$ for every real $x$,
 then the range of $f$ is all of $\mathbb R$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.12, p. 137,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.3, Exercise 3.3.12, p. 137, https://www.jirka.org/ra/. The exercise asks for the range; the
+full-range answer is derived here. -/
 theorem range_eq_univ_of_between_self_and_add_one (hf : Continuous f)
     (h : ∀ x, x ≤ f x ∧ f x ≤ x + 1) : range f = univ := by
   apply range_eq_univ.mpr
@@ -69,9 +71,10 @@ There exist strictly increasing functions $l,r:\mathbb R\to\mathbb R$ such that
 $f(l(y))=f(r(y))=y$ for every $y$, with $l(y)$ the least preimage of $y$ and $r(y)$
 its greatest preimage. No monotonicity of $f$ is assumed.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.12, p. 137,
-https://www.jirka.org/ra/. The exercise asks which levels are attained; the extremal
-right inverses, their strict increase, and the general displacement bounds are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.3, Exercise 3.3.12, p. 137, https://www.jirka.org/ra/. The exercise asks which levels are
+attained; the extremal right inverses, their strict increase, and the general displacement
+bounds are derived here. -/
 theorem exists_strictMono_extremal_rightInverses_of_bounded_displacement (hf : Continuous f)
     (h : ∀ x, x + a ≤ f x ∧ f x ≤ x + b) :
     ∃ l r : ℝ → ℝ, StrictMono l ∧ StrictMono r ∧ Function.RightInverse l f ∧
