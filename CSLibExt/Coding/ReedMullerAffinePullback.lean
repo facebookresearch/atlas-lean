@@ -15,9 +15,12 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 /-!
 # Affine pullbacks of Reed–Muller polynomials and evaluation tables
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.1, Definition 13.1.2 and Proposition 13.1.3, p. 272.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.1, Definition 13.1.2 and Proposition 13.1.3, p. 272. The book
+defines affine substitution over finite fields in finitely many variables and proves that it
+does not raise total degree. Here formal pullback is defined over any field with finitely many
+input coordinates, and closure of Reed–Muller evaluation tables is deduced.
 -/
 
 @[expose] public section
