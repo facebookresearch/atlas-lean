@@ -15,12 +15,13 @@ $$
 
 ## Proof depends on
 
+- [Midpoints of distinct $\ell^p$ unit vectors in $\mathbb{R}^2$ have norm less than one](../../../banach-spaces/sequence-spaces/geometry-of-finite-dimensional-p-spaces/pi-lp-two-strict-convex.md): use the Euclidean norm on the complex plane for the unit vectors $1$ and $w$.
 - [Polynomial Map continuous](../../../../AlgebraicGeometry/not-yet-classified/semialgebraic-triviality/polynomial-map-continuous.md): in real coordinates the substitution is a polynomial map, so the preimage of the union of the two discs is open.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the closed unit disc in that preimage is compact.
 
 ## Expansion
 
-Attach the equality condition $|1+w|=2\Rightarrow w=1$ for $|w|\le1$ and the fact that an open neighborhood of the closed unit disc contains a concentric open disc of radius greater than one, as used in Lemma 4.9.4 (p. 39).
+Attach the fact that an open neighborhood of the closed unit disc contains a concentric open disc of radius greater than one, as used in Ash–Novinger’s proof of Lemma 4.9.4 (p. 39).
 
 ## Sources
 
