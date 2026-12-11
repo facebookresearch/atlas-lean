@@ -1,11 +1,11 @@
 # Free solutions for rotated initial data
 
-For nonreal $z$, put $t=\sqrt z$ using the principal square root. The two free half-line solutions with boundary data rotated by $\alpha$ are
+For $z\ne0$, choose $t$ with $t^2=z$. The two free half-line solutions with boundary data rotated by $\alpha$ are
 
 $$c_\alpha(z,x)=\cos\alpha\cos(tx)-\sin\alpha\frac{\sin(tx)}{t},\qquad
 s_\alpha(z,x)=\sin\alpha\cos(tx)+\cos\alpha\frac{\sin(tx)}{t}.$$
 
-Changing the sign of $t$ leaves both expressions unchanged.
+Changing the sign of $t$ leaves both expressions unchanged. At $z=0$, the factor $\sin(tx)/t$ is read by continuity as $x$.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ Changing the sign of $t$ leaves both expressions unchanged.
 ## Proof depends on
 
 - [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [Global existence and uniqueness for homogeneous linear ODEs](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): write the complex value and slope as a first-order system on a real four-dimensional space.
+- [Variation of constants on a compact interval](../../../../ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): on each $[0,R]$ apply interval uniqueness with zero forcing to the constant first-order system for the complex value and slope, viewed as four real coordinates.
 
 ## Sources
 
