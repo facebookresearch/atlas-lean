@@ -68,7 +68,7 @@ theorem compact_invariant_attracting_iInter_nat_image {X : Type*} [TopologicalSp
       have cl (n : ℕ) : IsClosed (F n) :=
         (compact n).isClosed.inter (isClosed_singleton.preimage (φ.continuous_toFun s))
       obtain ⟨z, hz⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed F
-        (fun n => inter_subset_inter_right _ (dec (Nat.le_succ n))) fiber
+        (fun n => inter_subset_inter_left _ (dec (Nat.le_succ n))) fiber
         ((compact (0 : ℕ)).of_isClosed_subset (cl 0) inter_subset_left) cl
       exact ⟨z, mem_iInter.mpr fun n => (mem_iInter.mp hz n).1, (mem_iInter.mp hz 0).2⟩
   · intro U hU
