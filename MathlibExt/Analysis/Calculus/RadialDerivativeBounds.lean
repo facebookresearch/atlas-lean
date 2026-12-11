@@ -33,9 +33,9 @@ $t\mapsto f(tu)$ is differentiable on the real line with derivative at most $M$,
 $|f(x)-f(0)|\le M\|x\|$ for all $x$, and $f$ is continuous at zero. Both orientations of each
 line are included in the hypothesis.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise 8.4.6(a),
-p. 50. The bound for each increment and the extension from the Euclidean plane to a real normed
-space are derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.4, Exercise 8.4.6(a), p. 50. The bound for each increment and the extension from the Euclidean
+plane to a real normed space are derived here. -/
 theorem continuousAt_zero_of_radial_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} {M : ℝ} (hd : ∀ u : E, ‖u‖ = 1 → Differentiable ℝ (fun t : ℝ => f (t • u)))
     (hM : ∀ u : E, ‖u‖ = 1 → ∀ t : ℝ, deriv (fun s : ℝ => f (s • u)) t ≤ M) :
@@ -70,8 +70,9 @@ private abbrev active (p : ℝ × ℝ) := p.1 ≠ 0 ∧ ¬Irrational (p.2 / p.1)
 For $(x,y)$ with $x\ne0$ and rational $y/x$, set $F(x,y)$ equal to $x$ when $|y|\le|x|$, and to
 $y$ otherwise. Set $F=0$ at all remaining points. In particular its value at the origin is zero.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise 8.4.6(b),
-p. 50. This explicit construction is given here for the requested example. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.4, Exercise 8.4.6(b), p. 50. This explicit construction is given here for the requested example.
+-/
 noncomputable def rationalSlopeDominantCoord (p : ℝ × ℝ) : ℝ := by
   classical
   exact if p.1 ≠ 0 ∧ ¬Irrational (p.2 / p.1) then (if |p.2| ≤ |p.1| then p.1 else p.2) else 0
@@ -112,8 +113,9 @@ nonvertical rational slopes and zero elsewhere, the derivative of $t\mapsto F(tu
 every real $t$ and equals $F(u)$. If $u=(x,y)$ obeys $x^2+y^2=1$, this derivative has absolute
 value at most one. Ties between coordinates are resolved by choosing $x$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise 8.4.6(b),
-p. 50. The linear restrictions and uniform bound are verified here for the explicit example. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.4, Exercise 8.4.6(b), p. 50. The linear restrictions and uniform bound are verified here for the
+explicit example. -/
 theorem example_radial_deriv (u : ℝ × ℝ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => rationalSlopeDominantCoord (s • u)) (rationalSlopeDominantCoord u) t ∧
       (u.1 ^ 2 + u.2 ^ 2 = 1 → |rationalSlopeDominantCoord u| ≤ 1) := by
@@ -155,8 +157,9 @@ For the rational-slope function $F$ equal to the larger-magnitude signed coordin
 in a tie) on nonvertical rational slopes and zero elsewhere, $F$ is continuous at $p$ if and
 only if $p=(0,0)$. Thus no other point of the plane is a continuity point.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise 8.4.6,
-p. 50. The continuity classification is proved here for the explicit example solving part (b). -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.4, Exercise 8.4.6, p. 50. The continuity classification is proved here for the explicit example
+solving part (b). -/
 theorem example_continuousAt_iff (p : ℝ × ℝ) :
     ContinuousAt rationalSlopeDominantCoord p ↔ p = 0 := by
   classical
@@ -186,8 +189,8 @@ $(x,y)$ with $x^2+y^2=1$ the function $t\mapsto f(xt,yt)$ is differentiable on $
 its derivative has absolute value at most $M$ everywhere, yet $f$ is discontinuous at every
 point of the plane other than the origin.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise
-8.4.6(b), p. 50. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.4, Exercise 8.4.6(b), p. 50. -/
 theorem exists_bounded_radial_derivatives_discontinuous_off_zero :
     ∃ (f : ℝ × ℝ → ℝ) (M : ℝ), (∀ x y : ℝ, x ^ 2 + y ^ 2 = 1 →
       Differentiable ℝ (fun t : ℝ => f (x * t, y * t)) ∧
