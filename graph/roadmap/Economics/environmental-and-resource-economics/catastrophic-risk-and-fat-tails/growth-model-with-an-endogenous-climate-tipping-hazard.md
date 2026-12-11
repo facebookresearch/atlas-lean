@@ -16,14 +16,6 @@ $$
 
 with initial values $K(0) = K_0$ and $P(0) = P_0$ and carbon decay rate $\gamma > 0$. Here fossil fuel use is measured in carbon, and emissions per unit fall at the rate $\bar g$ along the balanced growth trajectory. The planner maximizes the expected value of $W = \int_0^\infty e^{-\bar\rho t} U(C(t))\, dt$, with pure time preference $\bar\rho > 0$ and $U$ concave with constant elasticity of intertemporal substitution $1/\eta > 0$. The *social cost of carbon* is the present value of all future global warming damages caused by emitting one more ton of carbon now.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - F. van der Ploeg and A. de Zeeuw, "Climate tipping and economic growth: precautionary capital and the price of carbon", *Journal of the European Economic Association* 16(5):1577–1617, 2018, <https://doi.org/10.1093/jeea/jvx036>; author's accepted manuscript (Oxford repository, labelled accepted manuscript, third revision June 2017), read from page images: Section 2, equations (1)–(4) and footnote 9, and the definition of the social cost of carbon in Section 3.
