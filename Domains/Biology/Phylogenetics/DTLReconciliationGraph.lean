@@ -58,25 +58,37 @@ occurrences with the same data are one node of the graph, even across different 
 Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation graph”. -/
 abbrev Event := Mapping × Action
 
-private def addresses (p : List Bool) : BinaryTree Unit → List (List Bool)
+/-- Addresses of all vertices of a binary tree below path `p`, including the root at `p`.
+Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”; path encoding. -/
+def addresses (p : List Bool) : BinaryTree Unit → List (List Bool)
   | .nil => [p]
   | .node _ l r => p :: (addresses (p ++ [false]) l ++ addresses (p ++ [true]) r)
 
-private def leaves (p : List Bool) : BinaryTree Unit → List (List Bool)
+/-- Addresses of just the leaves of the binary subtree with root address `p`.
+Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”; path encoding. -/
+def leaves (p : List Bool) : BinaryTree Unit → List (List Bool)
   | .nil => [p]
   | .node _ l r => leaves (p ++ [false]) l ++ leaves (p ++ [true]) r
 
-private def labellings (species : List (List Bool)) : BinaryTree Unit → List (BinaryTree (List Bool))
+/-- All assignments of the supplied species vertices to the internal vertices of a binary gene
+subtree, with no constraints imposed yet. A leaf has exactly one empty internal labelling.
+Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”; enumeration. -/
+def labellings (species : List (List Bool)) : BinaryTree Unit → List (BinaryTree (List Bool))
   | .nil => [.nil]
   | .node _ l r => species.flatMap fun s => (labellings species l).flatMap fun a =>
       (labellings species r).map fun b => .node s a b
 
-private def rootImage (leafMap : List Bool → List Bool) (g : List Bool) :
+/-- Image of a gene subtree root at `g`: its internal label, or its prescribed species at a leaf.
+Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”. -/
+def rootImage (leafMap : List Bool → List Bool) (g : List Bool) :
     BinaryTree (List Bool) → List Bool
   | .nil => leafMap g
   | .node s _ _ => s
 
-private def lossPath (g s : List Bool) : List Bool → List Event
+/-- Follow a word of child directions from species `s` for gene `g`, emitting one loss at each
+step's start and none at the final endpoint. The empty word induces no losses.
+Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”. -/
+def lossPath (g s : List Bool) : List Bool → List Event
   | [] => []
   | b :: rest => ((g, s), .loss b) :: lossPath g (s ++ [b]) rest
 
@@ -97,7 +109,11 @@ def classify (s a b : List Bool) : Option (ForkKind × List Bool × List Bool) :
   else if s.isPrefixOf b && !(a.isPrefixOf s) then some (.transfer, a, s)
   else none
 
-private def eventsAt (speciesLeaves : List (List Bool)) (leafMap : List Bool → List Bool)
+/-- The induced preorder event list of a labelled gene subtree at `g`. Reject a leaf image not
+among the supplied species leaves or any inadmissible internal placement. Branch events precede
+the loss paths and event lists of first the left then the right child.
+Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation graphs and traversals”. -/
+def eventsAt (speciesLeaves : List (List Bool)) (leafMap : List Bool → List Bool)
     (g : List Bool) : BinaryTree (List Bool) → Option (List Event)
   | .nil => if leafMap g ∈ speciesLeaves then some [((g, leafMap g), .leaf)] else none
   | .node s l r => do
@@ -170,8 +186,8 @@ inductive Arc (es : List Event) : Vertex → Vertex → Prop where
       Arc es (.event ((g, s), .fork k u v)) (.mapping (g ++ [true], v))
 
 private def rank : Vertex → ℕ × ℕ
-  | .mapping (g, s) => (g.length, 2 * s.length)
-  | .event ((g, s), _) => (g.length, 2 * s.length + 1)
+  | .mapping m => (m.1.length, 2 * m.2.length)
+  | .event e => (e.1.1.length, 2 * e.1.2.length + 1)
 
 private def before (x y : Vertex) : Prop :=
   (rank x).1 < (rank y).1 ∨ ((rank x).1 = (rank y).1 ∧ (rank x).2 < (rank y).2)
@@ -194,10 +210,16 @@ theorem graph_acyclic (es : List Event) (v : Vertex) : ¬ Relation.TransGen (Arc
   intro cycle
   simpa [before] using grow cycle
 
-private def choices (es : List Event) (m : Mapping) : List Action :=
+/-- The outgoing event alternatives of a particular mapping, read from the graph's event list.
+Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation graph”. -/
+def choices (es : List Event) (m : Mapping) : List Action :=
   es.filterMap fun e => if e.1 = m then some e.2 else none
 
-private def extend (m : Mapping) (next : Mapping → List (List Event)) (a : Action) :
+/-- Extend the child traversal lists supplied by `next` at mapping `m` under one chosen event:
+prepend a leaf, prepend a loss to each child traversal, or join each ordered pair of branching
+child traversals below its parent event.
+Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation traversal”; expansion derived here. -/
+def extend (m : Mapping) (next : Mapping → List (List Event)) (a : Action) :
     List (List Event) :=
   match a with
   | .leaf => [[(m, .leaf)]]
@@ -216,7 +238,10 @@ def traversals (es : List Event) : ℕ → Mapping → List (List Event)
   | 0, _ => []
   | h + 1, m => (choices es m).flatMap (extend m (traversals es h))
 
-private def weight (m : Mapping) (next : Mapping → ℕ) : Action → ℕ
+/-- For one event choice at `m`, use a supplied table of child counts: a leaf contributes one,
+a loss its unique child count, and a branching event the product for its two children.
+Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation traversal”; recurrence derived here. -/
+def weight (m : Mapping) (next : Mapping → ℕ) : Action → ℕ
   | .leaf => 1
   | .loss b => next (m.1, m.2 ++ [b])
   | .fork _ u v => next (m.1 ++ [false], u) * next (m.1 ++ [true], v)
@@ -231,7 +256,12 @@ def traversalCount (es : List Event) : ℕ → Mapping → ℕ
 
 private theorem extend_length (m : Mapping) (next : Mapping → List (List Event)) (a : Action) :
     (extend m next a).length = weight m (fun n => (next n).length) a := by
-  cases a <;> simp [extend, weight, List.length_product, SProd.sprod]
+  cases a with
+  | leaf => rfl
+  | loss b => simp only [extend, weight, List.length_map]
+  | fork k u v =>
+    simp only [extend, weight, List.length_map]
+    exact List.length_product _ _
 
 /-- For every event collection, height and starting mapping, the sum-product count equals the
 length of the independently expanded list of event-choice traversals. For the duplicate-free
@@ -241,15 +271,7 @@ theorem length_traversals (es : List Event) (h : ℕ) (m : Mapping) :
     (traversals es h m).length = traversalCount es h m := by
   induction h generalizing m with
   | zero => rfl
-  | succ h ih =>
-    simp only [traversals, traversalCount]
-    generalize choices es m = as
-    induction as with
-    | nil => rfl
-    | cons a as hi =>
-      simp only [List.flatMap_cons, List.length_append, List.map_cons, List.sum_cons, hi]
-      rw [extend_length]
-      simp only [ih]
+  | succ h ih => simp only [traversals, traversalCount, List.length_flatMap, extend_length, ih]
 
 /-- `exhausts es h m` checks that every event path from `m` terminates within `h` event levels:
 at height zero no outgoing event is permitted; at positive height check every child of every
