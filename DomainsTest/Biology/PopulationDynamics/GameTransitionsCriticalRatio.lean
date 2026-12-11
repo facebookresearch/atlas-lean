@@ -69,6 +69,13 @@ example : 1 - cooperatorFixation feedback .deathBirth 500 8 (1 / 1000) (1 - 1 / 
     (by decide) (by decide) (by norm_num)).2
   norm_num [feedback]
 
+-- In the pair approximation birth–death runs twice as fast as pairwise comparison locally;
+-- both the drift and the variance change, leaving their ratio invariant.
+example : pairMoments .birthDeath 500 4 (1 / 1000) 3 (-1) 2 (1 / 2) =
+    (2 * (pairMoments .pairwiseComparison 500 4 (1 / 1000) 3 (-1) 2 (1 / 2)).1,
+     2 * (pairMoments .pairwiseComparison 500 4 (1 / 1000) 3 (-1) 2 (1 / 2)).2) := by
+  norm_num [pairMoments]
+
 -- The same feedback is exactly at the strict pairwise-comparison threshold, not above it.
 example : ¬ 1 - cooperatorFixation feedback .pairwiseComparison 500 8 (1 / 1000) (1 - 1 / 500) <
     cooperatorFixation feedback .pairwiseComparison 500 8 (1 / 1000) (1 / 500) := by

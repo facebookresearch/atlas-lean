@@ -101,7 +101,13 @@ Sources: Su et al., *Evolutionary dynamics with game transitions*, SI Eq. 66. -/
   | pairwiseComparison
   deriving DecidableEq
 
-private noncomputable def edgeBenefit {n : ℕ} (G : DonationGame n) (s : Fin 3) : ℝ :=
+/-- Expected benefit on an edge with `s` cooperators after fast equilibration: the limit as
+`t → ∞` of `∑ᵢ P(s)^t(0,i) bᵢ`. The common-row-limit hypothesis of `DonationGame` makes the
+choice of the reference starting game immaterial.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, SI Appendix §3B, Eq. 88,
+https://doi.org/10.1073/pnas.1908936116. -/
+noncomputable def edgeBenefit {n : ℕ} (G : DonationGame n) (s : Fin 3) : ℝ :=
   limUnder atTop fun t : ℕ => ∑ i, (G.transition s).matPow t 0 i * G.benefit i
 
 private theorem edgeBenefit_eq {n : ℕ} (G : DonationGame n) (s : Fin 3) :
@@ -117,6 +123,43 @@ private noncomputable def gradient (r : UpdateRule) (k R S T x : ℝ) : ℝ :=
   | .birthDeath | .pairwiseComparison =>
       (1 + (k - 2) * x) * R + (1 + (k - 2) * (1 - x)) * S - (1 + (k - 2) * x) * T
 
+/-- Drift and variance rate in the weak-selection pair approximation on a random regular graph
+(`N` large, `k > 2`, `δ > 0` small). For cooperator frequency `x`, put `q=((k-2)x+1)/(k-1)`,
+`A=xq`, `B=(k-2)x(1-x)/(k-1)` (oriented CC and CD frequencies). The effective payoffs are
+`R,S,T,0`. For death–birth the drift is `δ/(kN)` times
+`(k-2)(k+1)(1-x)AR + (k²-k-1-(k-2)(k+1)x)BS - (1+(k-2)(k+1)x)BT`, with variance `2B/N²`.
+On mixed edges the cooperator's mean payoff minus the defector's is
+`D=(k-1)(qR+(1-q)S)+S-((k-2)x+1)T`. Birth–death gives `(δBD/N,2B/N²)`, pairwise comparison
+half these rates. The analytic expressions use real division, including division by zero as zero
+outside the model regime.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, SI Appendix Eqs. 3, 39,
+44–45, 66–68, 88. The birth–death drift subtracts the payoffs of the two possible parents across
+a mixed edge; its neutral copying probability is twice that of pairwise comparison. -/
+noncomputable def pairMoments (r : UpdateRule) (N k δ R S T x : ℝ) : ℝ × ℝ :=
+  let q := ((k - 2) * x + 1) / (k - 1)
+  let A := x * q
+  let B := (k - 2) * x * (1 - x) / (k - 1)
+  let D := (k - 1) * (q * R + (1 - q) * S) + S - ((k - 2) * x + 1) * T
+  match r with
+  | .deathBirth => (δ / (k * N) * ((k - 2) * (k + 1) * (1 - x) * A * R +
+      (k ^ 2 - k - 1 - (k - 2) * (k + 1) * x) * B * S -
+      (1 + (k - 2) * (k + 1) * x) * B * T), 2 * B / N ^ 2)
+  | .birthDeath => (δ / N * B * D, 2 * B / N ^ 2)
+  | .pairwiseComparison => (δ / (2 * N) * B * D, B / N ^ 2)
+
+private theorem drift_ratio (r : UpdateRule) {N k : ℝ} (hN : 0 < N) (hk : 2 < k)
+    (δ R S T : ℝ) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
+    let m := pairMoments r N k δ R S T t
+    2 * m.1 / m.2 = N * δ * gradient r k R S T t := by
+  intro m
+  have hk₀ : k ≠ 0 := by linarith
+  have hk₁ : k - 1 ≠ 0 := by linarith
+  have hk₂ : k - 2 ≠ 0 := by linarith
+  have ht₁ := (sub_pos.mpr ht.2).ne'
+  cases r <;> dsimp [m, pairMoments, gradient] <;>
+    field_simp [hN.ne', hk₀, hk₁, hk₂, ht.1.ne', ht₁] <;> ring
+
 /-- Analytic cooperator fixation function in the large-population, first-order diffusion of the
 regular-graph model with `N` players, degree `k > 2`, selection intensity `δ > 0` small, and
 global game transitions. Write `R = E₂[b]-c`, `S = -c`, `T = E₁[b]`, `P = 0`, where `Eₛ[b]`
@@ -131,31 +174,31 @@ Sources: Su, McAvoy, Wang and Nowak, *Evolutionary dynamics with game transition
 Eqs. 39, 44–50, 67–68, 88–94, https://doi.org/10.1073/pnas.1908936116. -/
 noncomputable def cooperatorFixation {n : ℕ} (G : DonationGame n) (r : UpdateRule)
     (N k : ℕ) (δ x : ℝ) : ℝ :=
-  fixationProb (fun t => t * (1 - t) * (N * δ / 2) *
-    gradient r k (edgeBenefit G 2 - G.cost) (-G.cost) (edgeBenefit G 1) t)
-    (fun t => t * (1 - t)) x
+  let M := pairMoments r N k δ (edgeBenefit G 2 - G.cost) (-G.cost) (edgeBenefit G 1)
+  fixationProb (fun t => (M t).1) (fun t => (M t).2) x
 
 private theorem fixation_iff_gradient {n N k : ℕ} (G : DonationGame n) (r : UpdateRule)
-    (hN : 2 ≤ N) {δ : ℝ} (hδ : 0 < δ) :
-    let L := gradient r k (edgeBenefit G 2 - G.cost) (-G.cost) (edgeBenefit G 1)
+    (hN : 2 ≤ N) (hk : 2 < k) {δ : ℝ} (hδ : 0 < δ) :
     1 - cooperatorFixation G r N k δ (1 - 1 / N) < cooperatorFixation G r N k δ (1 / N) ↔
-      0 < L 0 + L 1 := by
-  intro L
+      0 < gradient r k (edgeBenefit G 2 - G.cost) (-G.cost) (edgeBenefit G 1) 0 +
+        gradient r k (edgeBenefit G 2 - G.cost) (-G.cost) (edgeBenefit G 1) 1 := by
+  let M := pairMoments r N k δ (edgeBenefit G 2 - G.cost) (-G.cost) (edgeBenefit G 1)
+  let L := gradient r k (edgeBenefit G 2 - G.cost) (-G.cost) (edgeBenefit G 1)
   have hn : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hp : 0 < (N : ℝ) := by linarith
+  have hkr : (2 : ℝ) < k := by exact_mod_cast hk
   have ha (t : ℝ) : L t = L 0 * (1 - t) + L 1 * t := by
     cases r <;> dsimp [L, gradient] <;> ring
   have h := intervalIntegral.one_sub_scaleRatio_lt_iff_of_affine
-    (g := fun t => 2 * (t * (1 - t) * (N * δ / 2) * L t) / (t * (1 - t)))
+    (g := fun t => 2 * (M t).1 / (M t).2)
     (a := N * δ * L 0) (b := N * δ * L 1) (x := 1 / N) (by
       intro t ht
-      have ht₀ := ht.1.ne'
-      have ht₁ := (sub_pos.mpr ht.2).ne'
       calc
-        _ = N * δ * L t := by field_simp [ht₀, ht₁] <;> ring
+        _ = N * δ * L t := drift_ratio r hp hkr δ _ _ _ ht
         _ = _ := by rw [ha t]; ring)
     (one_div_pos.mpr hp) ((div_le_div_iff₀ hp (by norm_num : (0 : ℝ) < 2)).2 (by linarith))
-  change (1 - cooperatorFixation G r N k δ (1 - 1 / N) < cooperatorFixation G r N k δ (1 / N)) ↔ _ at h
+  change (1 - cooperatorFixation G r N k δ (1 - 1 / N) < cooperatorFixation G r N k δ (1 / N)) ↔
+    0 < N * δ * L 0 + N * δ * L 1 at h
   exact h.trans (by rw [← mul_add, mul_pos_iff_of_pos_left (mul_pos hp hδ)])
 
 private theorem weighted_gap {n : ℕ} (u : StochasticMatrix.Distribution n)
@@ -192,7 +235,7 @@ theorem deathBirth_critical_ratio {n N k : ℕ} (G : DonationGame n) (hN : 2 ≤
       k - ∑ i : Fin n, (((k : ℝ) - 1) / 2 * (G.law 1).val i.succ -
         ((k : ℝ) + 1) / 2 * (G.law 2).val i.succ) * ((G.benefit 0 - G.benefit i.succ) / G.cost) <
         G.benefit 0 / G.cost := by
-  rw [fixation_iff_gradient G .deathBirth hN hδ, correction_eq]
+  rw [fixation_iff_gradient G .deathBirth hN hk hδ, correction_eq]
   have hkp : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   have he (U V C : ℝ) : gradient .deathBirth k (V - C) (-C) U 0 +
       gradient .deathBirth k (V - C) (-C) U 1 = (k + 1 : ℝ) * V - (k - 1 : ℝ) * U - 2 * k * C := by
@@ -215,7 +258,7 @@ theorem birthDeath_or_pairwise_critical_ratio {n N k : ℕ} (G : DonationGame n)
     1 - cooperatorFixation G r N k δ (1 - 1 / N) < cooperatorFixation G r N k δ (1 / N) ↔
       1 < ∑ i : Fin n, (((G.law 1).val i.succ - (G.law 2).val i.succ) / 2) *
         ((G.benefit 0 - G.benefit i.succ) / G.cost) := by
-  rw [fixation_iff_gradient G r hN hδ]
+  rw [fixation_iff_gradient G r hN hk hδ]
   have he (i : Fin n) : ((G.law 1).val i.succ - (G.law 2).val i.succ) / 2 =
       1 / 2 * (G.law 1).val i.succ - 1 / 2 * (G.law 2).val i.succ := by ring
   simp_rw [he]
@@ -251,6 +294,7 @@ theorem deathBirth_two_state_independent {N k : ℕ} (G : DonationGame 1) {p q �
   rw [deathBirth_critical_ratio G hN hk hδ, Fin.sum_univ_one]
   change (_ - (_ * (G.law 1).val 1 - _ * (G.law 2).val 1) * _ < _) ↔ _
   rw [second_mass_of_reset G 1 hq, second_mass_of_reset G 2 hp]
+  rfl
 
 /-- **Deterministic feedback threshold for birth–death or pairwise comparison.** For `N ≥ 2`,
 `k > 2`, positive `δ` and a two-state global donation game with `b₀ ≥ b₁ > c > 0` and common
