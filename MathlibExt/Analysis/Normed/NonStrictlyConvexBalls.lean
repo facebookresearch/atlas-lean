@@ -67,12 +67,6 @@ private theorem norm_indicator_le {p : ENNReal} {S : Set ℝ} (hS : MeasurableSe
 private theorem mem_A_not_B {z : ℝ} (hz : z ∈ Icc (0 : ℝ) (1 / 2)) : z ∉ Ioc (1 / 2 : ℝ) 1 :=
   fun h ↦ absurd hz.2 (not_le.mpr h.1)
 
-private theorem mem_A_or_B {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
-    z ∈ Icc (0 : ℝ) (1 / 2) ∨ z ∈ Ioc (1 / 2 : ℝ) 1 := by
-  rcases le_or_gt z (1 / 2) with h | h
-  · exact Or.inl ⟨hz.1, h⟩
-  · exact Or.inr ⟨h, hz.2⟩
-
 /-- **The unit ball of $L^1([0,1])$ is not strictly convex.** For Lebesgue measure on $[0,1]$
 there are $x\ne y$ in $L^1$ with $\|x\|=\|y\|=1$ and some $0<\lambda<1$ such that
 $\|\lambda x+(1-\lambda)y\|$ is not less than one.
@@ -91,40 +85,23 @@ theorem not_strictlyConvex_unitBall_L1 :
   have hy : ‖y‖ = 1 := by
     rw [norm_indicatorConstLp one_ne_zero ENNReal.one_ne_top, measureReal_def, mu_Ioc_half]
     norm_num
+  have hd : Disjoint (Icc (0 : ℝ) (1 / 2)) (Ioc (1 / 2 : ℝ) 1) :=
+    Set.disjoint_left.mpr fun _ hA ↦ mem_A_not_B hA
   have hxy : x ≠ y := by
-    intro hxy
-    have hle := norm_indicator_le measurableSet_Icc (mu_ne_top (Icc (0 : ℝ) (1 / 2))) 2 (x - y)
-      (by
-        filter_upwards [Lp.coeFn_sub x y, indicatorConstLp_coeFn_mem (p := 1)
-          (hs := measurableSet_Icc) (hμs := mu_ne_top (Icc (0 : ℝ) (1 / 2))) (c := (2 : ℝ)),
-          indicatorConstLp_coeFn_notMem (p := 1) (hs := measurableSet_Ioc)
-          (hμs := mu_ne_top (Ioc (1 / 2 : ℝ) 1)) (c := (2 : ℝ))] with z h1 h2 h3 hz
-        rw [h1, Pi.sub_apply, h2 hz, h3 (mem_A_not_B hz), sub_zero])
-    rw [hxy, sub_self, norm_zero, norm_indicatorConstLp one_ne_zero ENNReal.one_ne_top,
-      measureReal_def, mu_Icc_half] at hle
-    norm_num at hle
+    intro he
+    have hdiff :=
+      (ae_eq_set.mp ((indicatorConstLp_inj _ _ _ _ (by norm_num : (2 : ℝ) ≠ 0)).mp he)).1
+    rw [sdiff_eq_left.mpr hd, mu_Icc_half] at hdiff
+    norm_num at hdiff
+  have hsum : ‖x + y‖ = 2 := by
+    rw [hxdef, hydef, ← indicatorConstLp_disjoint_union (p := 1) measurableSet_Icc
+        measurableSet_Ioc _ _ hd (2 : ℝ),
+      norm_indicatorConstLp one_ne_zero ENNReal.one_ne_top, measureReal_def,
+      Icc_union_Ioc_eq_Icc (by norm_num) (by norm_num), mu_Icc]
+    norm_num
   have hm := h x y hx hy hxy (1 / 2) ⟨by norm_num, by norm_num⟩
-  have hle := norm_indicator_le measurableSet_Icc (mu_ne_top (Icc (0 : ℝ) 1)) 1
-    ((1 / 2 : ℝ) • x + (1 - 1 / 2 : ℝ) • y)
-    (by
-      filter_upwards [Lp.coeFn_add ((1 / 2 : ℝ) • x) ((1 - 1 / 2 : ℝ) • y),
-        Lp.coeFn_smul (1 / 2 : ℝ) x, Lp.coeFn_smul (1 - 1 / 2 : ℝ) y,
-        indicatorConstLp_coeFn_mem (p := 1) (hs := measurableSet_Icc)
-          (hμs := mu_ne_top (Icc (0 : ℝ) (1 / 2))) (c := (2 : ℝ)),
-        indicatorConstLp_coeFn_notMem (p := 1) (hs := measurableSet_Icc)
-          (hμs := mu_ne_top (Icc (0 : ℝ) (1 / 2))) (c := (2 : ℝ)),
-        indicatorConstLp_coeFn_mem (p := 1) (hs := measurableSet_Ioc)
-          (hμs := mu_ne_top (Ioc (1 / 2 : ℝ) 1)) (c := (2 : ℝ)),
-        indicatorConstLp_coeFn_notMem (p := 1) (hs := measurableSet_Ioc)
-          (hμs := mu_ne_top (Ioc (1 / 2 : ℝ) 1)) (c := (2 : ℝ))]
-        with z h1 h2 h3 hxA hxA' hyB hyB' hz
-      rw [h1, Pi.add_apply, h2, h3, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
-      rcases mem_A_or_B hz with hA | hB
-      · rw [hxA hA, hyB' (mem_A_not_B hA)]; norm_num
-      · rw [hxA' (fun hA ↦ mem_A_not_B hA hB), hyB hB]; norm_num)
-  rw [norm_indicatorConstLp one_ne_zero ENNReal.one_ne_top, measureReal_def, mu_Icc] at hle
-  norm_num at hle
-  linarith
+  rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num, ← smul_add, norm_smul, hsum] at hm
+  norm_num at hm
 
 /-- **The unit ball of $L^\infty([0,1])$ is not strictly convex.** For Lebesgue measure on
 $[0,1]$ there are $x\ne y$ in $L^\infty$ with $\|x\|=\|y\|=1$ and some $0<\lambda<1$ such that
@@ -138,23 +115,16 @@ theorem not_strictlyConvex_unitBall_Linfty :
   intro h
   have hI : μ (Icc 0 1) ≠ 0 := by rw [mu_Icc]; exact one_ne_zero
   have hA : μ (Icc 0 (1 / 2)) ≠ 0 := by rw [mu_Icc_half]; norm_num
-  have hB : μ (Ioc (1 / 2) 1) ≠ 0 := by rw [mu_Ioc_half]; norm_num
   set x := indicatorConstLp ⊤ measurableSet_Icc (mu_ne_top (Icc 0 1)) (1 : ℝ) with hxdef
   set y := indicatorConstLp ⊤ measurableSet_Icc (mu_ne_top (Icc 0 (1 / 2))) (1 : ℝ) with hydef
   have hx : ‖x‖ = 1 := by rw [norm_indicatorConstLp_top hI, norm_one]
   have hy : ‖y‖ = 1 := by rw [norm_indicatorConstLp_top hA, norm_one]
   have hxy : x ≠ y := by
-    intro hxy
-    have hle := norm_indicator_le measurableSet_Ioc (mu_ne_top (Ioc (1 / 2 : ℝ) 1)) 1 (x - y)
-      (by
-        filter_upwards [Lp.coeFn_sub x y, indicatorConstLp_coeFn_mem (p := ⊤)
-          (hs := measurableSet_Icc) (hμs := mu_ne_top (Icc (0 : ℝ) 1)) (c := (1 : ℝ)),
-          indicatorConstLp_coeFn_notMem (p := ⊤) (hs := measurableSet_Icc)
-          (hμs := mu_ne_top (Icc (0 : ℝ) (1 / 2))) (c := (1 : ℝ))] with z h1 h2 h3 hz
-        rw [h1, Pi.sub_apply, h2 (Ioc_subset_Icc_self.trans (Icc_subset_Icc (by norm_num) le_rfl)
-          hz), h3 (fun hA ↦ mem_A_not_B hA hz), sub_zero])
-    rw [hxy, sub_self, norm_zero, norm_indicatorConstLp_top hB, norm_one] at hle
-    norm_num at hle
+    intro he
+    have hm := measure_congr ((indicatorConstLp_inj _ _ _ _ (by norm_num : (1 : ℝ) ≠ 0)).mp he)
+    rw [mu_Icc, mu_Icc_half] at hm
+    have := congrArg ENNReal.toReal hm
+    norm_num at this
   have hm := h x y hx hy hxy (1 / 2) ⟨by norm_num, by norm_num⟩
   have hle := norm_indicator_le measurableSet_Icc (mu_ne_top (Icc (0 : ℝ) (1 / 2))) 1
     ((1 / 2 : ℝ) • x + (1 - 1 / 2 : ℝ) • y)
