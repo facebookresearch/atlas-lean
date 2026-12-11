@@ -140,8 +140,12 @@ $N(c)=q^{2m}+q^m\chi((-1)^mDc)$; if $n=2m$ with $m\ge 1$, then
 $N(c)=q^{2m-1}+q^{m-1}\chi((-1)^mD)\nu(c)$.
 
 Source: M. Hubenthal, [*Maximal subspaces of zeros of quadratic forms over finite fields*](https://www.whitman.edu/documents/Academics/Mathematics/hubentjm.pdf),
-§6, Theorem 6, pp. 13–16; B. Casselman, [*Quadratic forms over finite fields*](https://personal.math.ubc.ca/~cass/siegel/FiniteFields.pdf),
-Proposition 5.5, p. 10, for the determinant convention. -/
+§6, Lemma 4 and Theorem 6, pp. 13–16 (Lemma 4 states the case $n=2$; Theorem 6 states the counts
+for each of its three normal forms, not in terms of $D$); B. Casselman,
+[*Quadratic forms over finite fields*](https://personal.math.ubc.ca/~cass/siegel/FiniteFields.pdf),
+Proposition 5.5, p. 10 (states that in odd characteristic a nondegenerate form is determined by
+its dimension and determinant). Neither source states the formulas in terms of $D$; they are
+proved here. -/
 public theorem diagonal_representation_numbers (hF : ringChar F ≠ 2) (m : ℕ) :
     (∀ (a : Fin (2*m+1) → Fˣ) (c : F),
       (Nat.card {v : Fin (2*m+1) → F // ∑ i, (a i : F)*v i^2 = c} : ℤ) =
@@ -179,8 +183,9 @@ $q^{n-1}+q^{n/2-1}\chi\bigl((-1)^{n/2}D\bigr)\nu(c)$, where $\nu(0)=q-1$ and $\n
 $c\neq0$; if $n$ is odd, it is $q^{n-1}+q^{(n-1)/2}\chi\bigl((-1)^{(n-1)/2}Dc\bigr)$.
 
 Source: M. Hubenthal, [*Maximal subspaces of zeros of quadratic forms over finite fields*](https://www.whitman.edu/documents/Academics/Mathematics/hubentjm.pdf),
-§6, Theorem 6, pp. 13–16, and B. Casselman, [*Quadratic forms over finite fields*](https://personal.math.ubc.ca/~cass/siegel/FiniteFields.pdf),
-Proposition 5.5, p. 10. -/
+§6, Theorem 6, pp. 13–16 (the counts by type), and B. Casselman,
+[*Quadratic forms over finite fields*](https://personal.math.ubc.ca/~cass/siegel/FiniteFields.pdf),
+Proposition 5.5, p. 10 (the type from dimension and determinant). -/
 public theorem quadraticForm_representation_number {V : Type*} [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] [Invertible (2 : F)] (Q : QuadraticForm F V)
     (hQ : (associated (R := F) Q).SeparatingLeft) (hn : 0 < Module.finrank F V)
