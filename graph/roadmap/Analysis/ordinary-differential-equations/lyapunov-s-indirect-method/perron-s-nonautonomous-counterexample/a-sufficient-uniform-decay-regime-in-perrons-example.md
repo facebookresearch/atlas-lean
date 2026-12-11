@@ -17,7 +17,7 @@ Here the bound $|h(t)-h(s)|\le\sqrt2\,|t-s|$ controls the linear propagator for 
 
 ## Expansion
 
-Attach the bootstrap in Theorem 3.26, (3.166)–(3.168), using $|u|^2\le\delta\|(u,v)\|$ on the ball of radius $\delta$ and the uniform two-time bound to control small solutions, pp. 101–102.
+Attach the local estimate $|u|^2\le\delta\|(u,v)\|$ for the quadratic term, and apply Theorem 3.26, (3.166)–(3.168), p. 101, with the uniform propagator bound from the Perron example on p. 102. For the variation-of-constants and Grönwall argument Teschl refers back to the proof of Theorem 3.20, p. 98.
 
 ## Sources
 
