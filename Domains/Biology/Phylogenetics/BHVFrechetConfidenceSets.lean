@@ -42,12 +42,6 @@ def edge (opposite : Bool) : Fin 2 → Clade :=
 
 private theorem edge_ne (s : Bool) : edge s 0 ≠ edge s 1 := by cases s <;> decide
 
-private theorem thick_edge (s : Bool) (i : Fin 2) : IsThick 4 (edge s i) := by
-  cases s <;> fin_cases i <;> unfold IsThick <;> decide
-
-private theorem compat_edge (s : Bool) (i j : Fin 2) : Compatible (edge s i) (edge s j) := by
-  cases s <;> fin_cases i <;> fin_cases j <;> unfold Compatible <;> decide
-
 private theorem incompat_edge (i j : Fin 2) : ¬ Compatible (edge false i) (edge true j) := by
   fin_cases i <;> fin_cases j <;> unfold Compatible <;> decide
 
@@ -65,10 +59,14 @@ noncomputable def onOrthant (s : Bool) (x y : ℝ≥0) : TreeSpace 4 := by
   refine ⟨f, fun C => ?_, fun C h => ?_, fun C D hC hD => ?_⟩
   · dsimp [f]; split_ifs <;> positivity
   · obtain ⟨i, rfl⟩ := supp C h
-    exact thick_edge s i
+    cases s <;> fin_cases i <;> unfold IsThick <;> decide
   · obtain ⟨i, rfl⟩ := supp C hC
     obtain ⟨j, rfl⟩ := supp D hD
-    exact compat_edge s i j
+    cases s <;> fin_cases i <;> fin_cases j <;> unfold Compatible <;> decide
+
+private lemma onOrthant_eval (s : Bool) (x y : ℝ≥0) (C : Clade) :
+    (onOrthant s x y).val C = if C = edge s 0 then x.val else if C = edge s 1 then y.val else 0 :=
+  rfl
 
 /-- The five-leaf base tree has length one on splits `12` and `34`, and zero elsewhere.
 Sources: example derived here in Billera, Holmes and Vogtmann (2001), §3.2, split coordinates. -/
@@ -118,7 +116,7 @@ private lemma coords_chart (b s : Bool) (x y : ℝ≥0) :
     coords b (onOrthant s x y) = if b = s then plane x y else 0 := by
   by_cases h : b = s
   · subst b
-    simp only [ite_true, ↓reduceIte]
+    simp only [↓reduceIte]
     ext i; fin_cases i
     · change (onOrthant s x y).val (edge s 0) = x.val
       simp [onOrthant_eval]
@@ -263,10 +261,6 @@ theorem gaussian_undercoverage :
   linarith
 
 
-private lemma onOrthant_eval (s : Bool) (x y : ℝ≥0) (C : Clade) :
-    (onOrthant s x y).val C = if C = edge s 0 then x.val else if C = edge s 1 then y.val else 0 :=
-  rfl
-
 private def starTree : TreeSpace 4 := ⟨0, by simp, by simp, by simp⟩
 
 private lemma same_star (T : TreeSpace 4) : SameOrthant T starTree := by
@@ -288,7 +282,7 @@ private lemma same_chart (s : Bool) (x y a b : ℝ≥0) :
   intro C D hC hD
   obtain ⟨i, rfl⟩ := hC.elim (supp C) (supp C)
   obtain ⟨j, rfl⟩ := hD.elim (supp D) (supp D)
-  exact compat_edge s i j
+  cases s <;> fin_cases i <;> fin_cases j <;> unfold Compatible <;> decide
 
 private lemma segment_chart (s : Bool) (x y a b : ℝ≥0) :
     segmentLength (onOrthant s x y) (onOrthant s a b) =
