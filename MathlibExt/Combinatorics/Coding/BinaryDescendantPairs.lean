@@ -14,9 +14,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Parent identification for binary descendants
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(1),(2),(4), pp. 299–300.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.5(1),(2),(4), pp. 299–300, asks for a
+single-parent obstruction and a short list using code and decoder hypotheses. Here the finite
+combinatorial hitting statements are proved; no polynomial-time or explicit-code construction
+is claimed.
 -/
 
 public section
@@ -29,10 +30,9 @@ open Finset
 For an encoding $E$ into length-$n$ binary words, $r$ is a descendant of $a,b$ if at every
 coordinate it takes its bit from $E(a)$ or $E(b)$. No injectivity of $E$ is presumed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(1)–(2), pp. 299–300; §14.5 attributes the
-exercise to Alon, Guruswami, Kaufmann and Sudan. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.5(1)–(2), pp. 299–300, models each response as
+either secret’s answer. Here this is a descendant relation for arbitrary encoded labels.
+Section 14.5 credits work of Alon, Guruswami, Kaufman and Sudan [4]. -/
 abbrev Desc {M : Type*} {n : ℕ} (E : M → Fin n → Bool) (a b : M) (r : Fin n → Bool) :=
   ∀ i, r i = E a i ∨ r i = E b i
 
@@ -40,9 +40,10 @@ abbrev Desc {M : Type*} {n : ℕ} (E : M → Fin n → Bool) (a b : M) (r : Fin 
 For three labels $a,b,c$ encoded by $E$ into $n$ binary positions, return the bit occurring
 at least twice in each column. The construction needs no order on the labels.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(1), pp. 299–300. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §14.4, Exercise 14.5(1), p. 300, asks for impossibility of certain
+recovery. Coordinatewise majority of three encoded words is the witness constructed here. -/
 @[expose] def majority {M : Type*} {n : ℕ} (E : M → Fin n → Bool) (a b c : M) : Fin n → Bool :=
   fun i ↦ (E a i && E b i) || (E b i && E c i) || (E a i && E c i)
 
@@ -50,9 +51,9 @@ version of August 26, 2025, §14.4, Exercise 14.5(1), pp. 299–300. -/
 For any three encoded labels, their majority word $r$ is compatible with each of the three
 pairs taken from those labels, whether or not their encoded words are distinct.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(1), pp. 299–300. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.5(1), p. 300, asks for adversarial responses.
+Here it is proved that three pairs share their coordinatewise majority, even if some of the
+encoded words coincide. -/
 theorem majority_desc {M : Type*} {n : ℕ} (E : M → Fin n → Bool) (a b c : M) :
     let r := majority E a b c
     Desc E a b r ∧ Desc E a c r ∧ Desc E b c r := by
@@ -65,9 +66,9 @@ Fix three distinct labels in any binary encoding and any deterministic label-val
 On their common majority word, there are distinct parents from these three labels such that
 neither equals the decoder's output. The encoder can have arbitrary block length.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(1), pp. 299–300. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.5(1), p. 300, asks for impossibility for secrets
+in the $k$-bit cube, $k>1$. The proof here works for any encoding with three distinct labels
+and any deterministic output rule. -/
 theorem single_fails {M : Type*} {n : ℕ} (E : M → Fin n → Bool) (a b c : M)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (D : (Fin n → Bool) → M) :
     let r := majority E a b c
@@ -84,9 +85,9 @@ theorem single_fails {M : Type*} {n : ℕ} (E : M → Fin n → Bool) (a b c : M
 For a descendant $r$ of binary labels $a,b$, its distances to $E(a)$ and $E(b)$ sum to the
 distance between their words. Equal-parent columns contribute zero and differing columns one.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(2), p. 300. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.5(2), p. 300, asks for list recovery of a parent
+under agreement and algorithmic assumptions. The exact distance-sum identity for every
+descendant is proved here as a supporting step. -/
 theorem dist_split {M : Type*} {n : ℕ} (E : M → Fin n → Bool) {a b : M} {r : Fin n → Bool}
     (h : Desc E a b r) : hammingDist r (E a) + hammingDist r (E b) = hammingDist (E a) (E b) := by
   have count (u v : Fin n → Bool) : hammingDist u v = ∑ i, if u i ≠ v i then 1 else 0 := by
@@ -100,9 +101,9 @@ For any finite label alphabet and any descendant $r$ of $a,b$, the list of all l
 integer radius $\lfloor\Delta(E(a),E(b))/2\rfloor$ of $r$ contains at least one parent.
 The encoded words need not be distinct for this statement.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(2), p. 300. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.5(2), p. 300, asks for a small list using an
+efficient list decoder. Here the Hamming list at half the actual parent distance is proved to
+hit a parent; no bound on its cardinality or computation is asserted. -/
 theorem parent_in_ball_list {M : Type*} [Fintype M] {n : ℕ} (E : M → Fin n → Bool)
     {a b : M} {r : Fin n → Bool} (h : Desc E a b r) :
     let L := univ.filter fun x ↦ hammingDist r (E x) ≤ hammingDist (E a) (E b) / 2
@@ -140,9 +141,11 @@ theorem decoder_hits {M : Type*} {n : ℕ} (E : M → Fin n → Bool) (ε : ℝ)
 For a finite roster $U$ of labels and an observed binary word $r$, enumerate all two-element
 subsets $P$ of $U$ for which each symbol of $r$ occurs in some parent word from $P$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(4), p. 300. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §14.4, Exercise 14.5(4), p. 300, asks to prune to a two-label
+hitting set. Enumeration of all consistent two-element parent sets on a given finite roster is
+defined here. -/
 @[expose] def family {M : Type*} {n : ℕ} (E : M → Fin n → Bool)
     (U : Finset M) (r : Fin n → Bool) := (U.powersetCard 2).filter fun P ↦ ∀ i, ∃ a ∈ P, r i = E a i
 
@@ -151,9 +154,9 @@ For labels $a,b$, finite roster $U$, and a received word $r$, the set $\{a,b\}$ 
 of the consistent family exactly when both labels occur in $U$, they differ, and $r$ is their
 descendant.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(4), p. 300 (finite consistency check). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.5(4), p. 300, asks about pruning a list of
+possible secrets. The exact test for membership of an unordered pair in this finite consistent
+family is proved here. -/
 theorem pair_mem_family {M : Type*} [DecidableEq M] {n : ℕ} (E : M → Fin n → Bool)
     (U : Finset M) (r : Fin n → Bool) (a b : M) :
     {a, b} ∈ family E U r ↔ a ∈ U ∧ b ∈ U ∧ a ≠ b ∧ Desc E a b r := by
@@ -201,9 +204,9 @@ Assume $E$ separates disjoint pairs on a finite roster $U$. Two parent pairs con
 the same binary word $r$ share at least one label: an opposing constant column would otherwise
 force two different colors at one position of $r$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(4), p. 300. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.5(4), p. 300, asks for pruning under four-label
+separation. Here the key pairwise-intersection property is proved for all consistent pairs on
+the roster. -/
 theorem intersect {M : Type*} [DecidableEq M] {n : ℕ} (E : M → Fin n → Bool) (U : Finset M)
     (sep : Separates E U) (r : Fin n → Bool) {P Q : Finset M}
     (hp : P ∈ family E U r) (hq : Q ∈ family E U r) : (P ∩ Q).Nonempty := by
@@ -262,9 +265,10 @@ Suppose a binary encoder separates disjoint pairs on the roster `xs`. If no pair
 with $r$ the decoder returns nothing. Otherwise it returns a consistent two-label set which
 meets every possible parent pair for $r$. The returned labels need not both be actual parents.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(4), p. 300 (parent-set guarantee). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.5(4), p. 300, asks for a two-secret hitting list
+under the code hypotheses of part (2) plus separation. Here exhaustive finite-roster
+consistency gives a hitting pair, or no output when inconsistent; this is not the source’s
+efficient list-pruning procedure. -/
 theorem decode_spec {M : Type*} [DecidableEq M] {n : ℕ} (E : M → Fin n → Bool) (xs : List M)
     (sep : Separates E xs.toFinset) (r : Fin n → Bool) :
     let C := family E xs.toFinset r
@@ -283,9 +287,9 @@ For a separating binary encoder on a roster `xs`, let distinct roster members $a
 a descendant $r$. The finite decoder returns two labels and includes $a$ or $b$. This is a
 hitting set for the parents, not a claim that the output identifies their exact pair.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(4), p. 300. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.5(4), p. 300, asks for at most two labels
+retaining a parent from the part-(2) list. Here separation alone suffices when searching the
+whole given roster for a consistent pair; only the hitting guarantee is asserted. -/
 theorem decode_hits {M : Type*} [DecidableEq M] {n : ℕ} (E : M → Fin n → Bool) (xs : List M)
     (sep : Separates E xs.toFinset) {a b : M} (ha : a ∈ xs) (hb : b ∈ xs) (hne : a ≠ b)
     (r : Fin n → Bool) (h : Desc E a b r) :
