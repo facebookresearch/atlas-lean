@@ -25,7 +25,7 @@ switching function makes the Hamiltonian independent of its dose.
 
 ## Main results
 
-* `Domains.Biology.CancerGenomics.BangBangChemoImmunotherapy.controlAffineHamiltonian_bangBang`:
+* `WantedExt.Biology.BangBangChemoImmunotherapyWanted.controlAffineHamiltonian_bangBang`:
   the affine identity, endpoint selection for positive and negative switching functions,
   the endpoint alternative for nonzero switching functions, and dose independence at zero.
 
@@ -149,9 +149,3 @@ public theorem controlAffineHamiltonian_bangBang (n : ℕ)
     simp only [hzero, zero_mul]
 
 end WantedExt.Biology.BangBangChemoImmunotherapyWanted
-
-namespace Domains.Biology.CancerGenomics.BangBangChemoImmunotherapy
-
-export WantedExt.Biology.BangBangChemoImmunotherapyWanted (controlAffineHamiltonian_bangBang)
-
-end Domains.Biology.CancerGenomics.BangBangChemoImmunotherapy
