@@ -340,25 +340,25 @@ theorem IsConstrainedOrientation.isAcyclic_induce {N : RootEdgeNetwork X G} {d :
     apply Subtype.ext
     by_cases hx : s(z.val, x.val) = s(N.a, N.b) <;> by_cases hy : s(z.val, y.val) = s(N.a, N.b)
     · exact Sym2.congr_right.mp (hx.trans hy.symm)
-    · simp [lift, hx, hy] at eqn
-    · simp [lift, hx, hy] at eqn
-    · simpa [lift, hx, hy] using eqn
+    · simp only [lift, ite_eq_left hx, ite_eq_right hy, reduceCtorEq] at eqn
+    · simp only [lift, ite_eq_right hx, ite_eq_left hy, reduceCtorEq] at eqn
+    · exact Option.some.inj ((ite_eq_right hx).symm.trans (eqn.trans (ite_eq_right hy)))
   have parent (w : {v // d v < 2}) (hw : w ∈ p.toSubgraph.neighborSet z) :
       lift w ∈ arcPredecessors D (some z.val) := by
     apply mem_arcPredecessors.mpr
     have adj : G.Adj z.val w.val := p.toSubgraph.adj_sub hw
     by_cases e : s(z.val, w.val) = s(N.a, N.b)
-    · rw [show lift w = none by simp [lift, e]]
+    · rw [show lift w = none from ite_eq_left e]
       have a := (root_adj N z.val).2 ((Sym2.eq_iff.mp e).imp And.left And.left)
       rcases h.1.1.2 _ _ a with q | q
       · exact q.1
       · have pos := Finset.card_pos.mpr ⟨some z.val, mem_arcPredecessors.mpr q.1⟩
         rw [h.1.2.2] at pos
         exact False.elim ((Nat.not_lt_zero _) pos)
-    · rw [show lift w = some w.val by simp [lift, e]]
+    · rw [show lift w = some w.val from ite_eq_right e]
       have a := (old_adj N z.val w.val).2 ⟨adj, e⟩
       rcases h.1.1.2 _ _ a with q | q
-      · have mem := p.mem_support_of_adj_toSubgraph (p.toSubgraph.symm hw)
+      · have mem := p.mem_support_of_adj_toSubgraph (p.toSubgraph.symm.symm _ _ hw)
         exact False.elim ((not_lt_of_ge (peak w (List.mem_toFinset.mpr mem)))
           (WellFounded.rank_lt_of_rel q.1))
       · exact q.1
@@ -396,6 +396,8 @@ private theorem ten_connected : tenGraph.Preconnected := by
         exact (ih u lt).trans adj.reachable
   exact fun u v => (reach u).symm.trans (reach v)
 
+-- In vertex order: leaf x, tree vertices a and b, leaf y, reticulation r,
+-- tree vertices d and f, leaf u, reticulation s, and leaf w. Insert the root on x–a.
 private def tenNetwork : RootEdgeNetwork {v // tenGraph.degree v = 1} tenGraph where
   a := 0
   b := 1
