@@ -16,7 +16,7 @@ In place of the first limit one may require, for each rational $t\in[0,S]$, that
 - [Half-line oscillation modulus for Euclidean-valued paths](half-line-oscillation-modulus.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
-- [Prokhorov’s theorem: tight sets of probability measures are relatively compact](../../prokhorov-theorem-on-a-polish-space.md) (the definition of tightness)
+- [Tight family of probability measures](../../tightness-of-probability-measures/is-tight-family.md)
 
 ## Proof depends on
 

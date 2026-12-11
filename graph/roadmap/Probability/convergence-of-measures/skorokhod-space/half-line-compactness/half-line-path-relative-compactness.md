@@ -11,6 +11,7 @@ In condition 1 one may instead require that $\sup_{x\in A}|x(t)|<\infty$ for eac
 
 - [Local Skorokhod J1 topology on the half-line](local-j1-metric.md)
 - [Half-line oscillation modulus for Euclidean-valued paths](half-line-oscillation-modulus.md)
+- [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on

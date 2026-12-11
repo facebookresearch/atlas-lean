@@ -7,6 +7,7 @@ Let $d\ge1$ be an integer, and give $D([0,\infty),\mathbb R^d)$ the local $J_1$ 
 - [Local Skorokhod J1 topology on the half-line](local-j1-metric.md)
 - [Half-line oscillation modulus for Euclidean-valued paths](half-line-oscillation-modulus.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Proof depends on
 
