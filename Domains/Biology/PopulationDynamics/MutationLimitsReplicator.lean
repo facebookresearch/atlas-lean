@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Analysis.Convex.SimplexInwardField
 import Mathlib.Topology.Connected.TotallyDisconnected
+import Mathlib.Topology.UrysohnsLemma
+import MathlibExt.Topology.Continuum.MinimalTransversal
 
 /-!
 # Multi-population replicator dynamics with mutation toward a fixed profile
@@ -54,6 +56,24 @@ private theorem continuous_meanPayoff (hf : ∀ i h, Continuous fun y => f y i h
   continuous_finsetSum _ fun h _ =>
     (((StdSimplex.continuous_weights_apply ℝ h).comp (continuous_apply i)).mul (hf i h))
 
+private theorem exists_interior_equilibrium_variable [Finite ι] [∀ i, Nonempty (S i)]
+    (hf : ∀ i h, Continuous fun y => f y i h)
+    (d : (∀ i, StdSimplex ℝ (S i)) → ∀ i, StdSimplex ℝ (S i)) (hd : Continuous d)
+    (hc : ∀ y i h, 0 < (d y i).weights h) (hM : 0 < M) :
+    ∃ x, (∀ i h, 0 < (x i).weights h) ∧ ∀ i h, field f (d x) M x i h = 0 := by
+  apply StdSimplex.exists_interior_zero_of_inward
+  · intro i h
+    have hw : Continuous fun y : ∀ j, StdSimplex ℝ (S j) => (y i).weights h :=
+      (StdSimplex.continuous_weights_apply ℝ h).comp (continuous_apply i)
+    exact (hw.mul ((hf i h).sub (continuous_meanPayoff hf i))).add
+      (continuous_const.mul ((hw.comp hd).sub hw))
+  · intro y i
+    simp only [field, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+      ← Finset.sum_mul, ← Finset.mul_sum, (y i).total_of_fintype, (d y i).total_of_fintype,
+      one_mul, mul_one, sub_self, add_zero, meanPayoff]
+  · intro y i h hy
+    simpa [field, hy] using mul_pos hM (hc y i h)
+
 /-- In finitely many populations with finite nonempty strategy sets, for coordinatewise
 continuous payoffs, strictly positive reference weights and a positive mutation rate, the field
 has a rest point with every weight strictly positive.
@@ -61,19 +81,8 @@ has a rest point with every weight strictly positive.
 Sources: Bauer, Broom and Alonso, arXiv:1905.07839v2, Lemma 3.3; continuity suffices here. -/
 theorem exists_interior_equilibrium [Finite ι] [∀ i, Nonempty (S i)]
     (hf : ∀ i h, Continuous fun y => f y i h) (hc : ∀ i h, 0 < (c i).weights h) (hM : 0 < M) :
-    ∃ x, (∀ i h, 0 < (x i).weights h) ∧ ∀ i h, field f c M x i h = 0 := by
-  apply StdSimplex.exists_interior_zero_of_inward
-  · intro i h
-    have hw : Continuous fun y : ∀ j, StdSimplex ℝ (S j) => (y i).weights h :=
-      (StdSimplex.continuous_weights_apply ℝ h).comp (continuous_apply i)
-    exact (hw.mul ((hf i h).sub (continuous_meanPayoff hf i))).add
-      (continuous_const.mul (continuous_const.sub hw))
-  · intro y i
-    simp only [field, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-      ← Finset.sum_mul, ← Finset.mul_sum, (y i).total_of_fintype, (c i).total_of_fintype,
-      one_mul, mul_one, sub_self, add_zero, meanPayoff]
-  · intro y i h hy
-    simpa [field, hy] using mul_pos hM (hc i h)
+    ∃ x, (∀ i h, 0 < (x i).weights h) ∧ ∀ i h, field f c M x i h = 0 :=
+  exists_interior_equilibrium_variable hf (fun _ => c) continuous_const (fun _ => hc) hM
 
 /-- With finite strategy sets, strictly positive reference weights and rate `M > 0`, at any
 rest point every frequency is positive and each strategy's excess over its population mean is

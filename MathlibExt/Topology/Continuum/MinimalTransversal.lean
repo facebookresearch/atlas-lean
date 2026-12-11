@@ -20,7 +20,9 @@ open Set
 
 namespace IsCompact
 
-variable {A : Type*} [TopologicalSpace A] [CompactSpace A] [T2Space A]
+universe u
+
+variable {A : Type u} [TopologicalSpace A] [CompactSpace A] [T2Space A]
 
 private theorem connected_intersection {J : Type*} [Nonempty J] {s : J → Set A}
     (hd : Directed (· ⊇ ·) s) (hs : ∀ j, IsClosed (s j)) (hc : ∀ j, IsConnected (s j)) :
@@ -49,7 +51,7 @@ private theorem connected_intersection {J : Type*} [Nonempty J] {s : J → Set A
     exact disjoint_left.mp hUV (hU ⟨hx, hux⟩) (H (mem_iInter.mp hx j))
 
 private theorem minimal_transversal {J : Type*} (F : J → Set A) (hF : ∀ j, IsClosed (F j))
-    (P : Set A → Prop) (hP : ∀ {T : Type*} [Nonempty T] (s : T → Set A),
+    (P : Set A → Prop) (hP : ∀ {T : Type u} [Nonempty T] (s : T → Set A),
       Directed (· ⊇ ·) s → (∀ i, IsClosed (s i)) → (∀ i, P (s i)) → P (⋂ i, s i))
     {K : Set A} (hK : IsCompact K) (hp : P K) (hm : ∀ j, (K ∩ F j).Nonempty) :
     ∃ k ⊆ K, Minimal (fun t => IsCompact t ∧ P t ∧ ∀ j, (t ∩ F j).Nonempty) k := by
@@ -57,9 +59,12 @@ private theorem minimal_transversal {J : Type*} (F : J → Set A) (hF : ∀ j, I
   apply zorn_superset_nonempty {t | IsCompact t ∧ P t ∧ ∀ j, (t ∩ F j).Nonempty} _ K
     ⟨hK, hp, hm⟩
   intro C hC hch hne
-  letI : Nonempty C := hne.to_subtype
+  have : Nonempty C := hne.to_subtype
   let s (i : C) : Set A := i.1
-  have hd : Directed (· ⊇ ·) s := directedOn_iff_directed.mp hch.symm.directedOn
+  have hd : Directed (· ⊇ ·) s := fun i j => by
+    obtain hij | hji := hch.total i.2 j.2
+    · exact ⟨i, Subset.rfl, hij⟩
+    · exact ⟨j, hji, Subset.rfl⟩
   have hs (i : C) : IsClosed (s i) := (hC i.2).1.isClosed
   refine ⟨⋂ i, s i, ⟨(isClosed_iInter hs).isCompact, hP s hd hs (fun i => (hC i.2).2.1), ?_⟩,
     fun t ht => iInter_subset s ⟨t, ht⟩⟩
@@ -94,5 +99,38 @@ theorem exists_minimal_connected_meeting_closed {J : Type*} (F : J → Set A)
     (hm : ∀ j, (K ∩ F j).Nonempty) :
     ∃ k ⊆ K, Minimal (fun t => IsCompact t ∧ IsConnected t ∧ ∀ j, (t ∩ F j).Nonempty) k :=
   minimal_transversal F hF IsConnected (fun _ => connected_intersection) hK hc hm
+
+/-- In a Hausdorff space, suppose a nonempty family `F` of sets admits the following patching:
+for disjoint compact `s,t` and any indices `j,k`, there is an index `l` such that on `s`, `F l`
+is contained in `F j`, and on `t`, in `F k`. Then any compact set minimal among compact sets
+meeting every `F j` is connected.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Appendix B, Lemma B.4
+and Corollary B.5; the local patching property is abstracted here. -/
+theorem connected_of_minimal_meeting_of_patch {A J : Type*} [TopologicalSpace A] [T2Space A]
+    [Nonempty J] (F : J → Set A)
+    (patch : ∀ s t : Set A, IsCompact s → IsCompact t → Disjoint s t →
+      ∀ j k, ∃ l, s ∩ F l ⊆ F j ∧ t ∩ F l ⊆ F k)
+    {K : Set A} (hm : Minimal (fun s => IsCompact s ∧ ∀ j, (s ∩ F j).Nonempty) K) :
+    IsConnected K := by
+  classical
+  obtain ⟨hK, hit⟩ := hm.1
+  refine ⟨(hit (Classical.choice ‹Nonempty J›)).mono inter_subset_left, isPreconnected_closed_iff.2 ?_⟩
+  intro u v hu hv huv hKu hKv
+  by_contra hn
+  have hd : Disjoint (K ∩ u) (K ∩ v) := disjoint_left.2 fun x h h' => hn ⟨x, h.1, h.2, h'.2⟩
+  have missing (s t : Set A) (hs : IsClosed s) (ht : (K ∩ t).Nonempty)
+      (hst : Disjoint (K ∩ s) (K ∩ t)) : ∃ j, ¬ ((K ∩ s) ∩ F j).Nonempty := by
+    by_contra! hall
+    have H := hm.2 ⟨hK.inter_right hs, hall⟩ inter_subset_left
+    obtain ⟨x, hx⟩ := ht
+    exact disjoint_left.mp hst (H hx.1) hx
+  obtain ⟨j, hj⟩ := missing u v hu hKv hd
+  obtain ⟨k, hk⟩ := missing v u hv hKu hd.symm
+  obtain ⟨l, h₁, h₂⟩ := patch _ _ (hK.inter_right hu) (hK.inter_right hv) hd j k
+  obtain ⟨x, hx, hxl⟩ := hit l
+  rcases huv hx with h | h
+  · exact hj ⟨x, ⟨hx, h⟩, h₁ ⟨⟨hx, h⟩, hxl⟩⟩
+  · exact hk ⟨x, ⟨hx, h⟩, h₂ ⟨⟨hx, h⟩, hxl⟩⟩
 
 end IsCompact

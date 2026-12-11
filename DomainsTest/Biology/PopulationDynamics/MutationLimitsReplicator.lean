@@ -28,7 +28,8 @@ example (c x : Profile) {M : ℝ} (hM : 0 < M) :
     funext i
     apply StdSimplex.ext
     ext b
-    have hb := h i b
-    simpa [field, meanPayoff, hM.ne', sub_eq_zero, eq_comm] using hb
+    have hb : (c i).weights b - (x i).weights b = 0 := by
+      simpa [field, meanPayoff, hM.ne'] using h i b
+    exact (sub_eq_zero.mp hb).symm
   · rintro rfl
     simp [field, meanPayoff]
