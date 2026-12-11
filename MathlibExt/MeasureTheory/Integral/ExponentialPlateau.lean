@@ -193,4 +193,81 @@ theorem hasDerivAt_tilt_mass (hw : Integrable w μ) (hg : Measurable g)
     filter_upwards [hwp, hgap] with x hx h
     exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hx (Real.exp_pos _).le) (neg_nonpos.mpr h.1)
 
+/-- For an integrable weight `w` and a measurable gap in `[0,1]` almost everywhere, the
+negative gap times the weight is integrable. This is the initial derivative weight.
+Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eq. (13); bounded multiplication. -/
+theorem integrable_gap_weight (hw : Integrable w μ) (hg : Measurable g)
+    (hgap : ∀ᵐ x ∂μ, g x ∈ Icc 0 1) : Integrable (fun x => -g x * w x) μ := by
+  apply hw.abs.mono' (hg.neg.aestronglyMeasurable.mul hw.aestronglyMeasurable)
+  filter_upwards [hgap] with x hx
+  simp only [Real.norm_eq_abs, abs_mul, abs_neg, abs_of_nonneg hx.1]
+  exact mul_le_of_le_one_left (abs_nonneg _) hx.2
+
+/-- At each nonnegative real time, with a right derivative at zero, the derivative in
+`L¹(μ)` of a tilted integrable real weight is the tilt of its negative gap-weight. The gap
+is measurable and lies in `[0,1]` almost everywhere.
+Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eq. (13); the norm derivative is
+derived here by applying dominated convergence to the difference quotients. -/
+theorem hasDerivWithinAt_tilt (hw : Integrable w μ) (hg : Measurable g)
+    (hgap : ∀ᵐ x ∂μ, g x ∈ Icc 0 1) {s : ℝ} (hs : 0 ≤ s) :
+    let hn := hgap.mono fun _ hx => hx.1
+    HasDerivWithinAt (tilt hw hg hn) (tilt (integrable_gap_weight hw hg hgap) hg hn s)
+      (Ici 0) s := by
+  let hn := hgap.mono fun _ hx => hx.1
+  let F := tilt hw hg hn
+  let G := tilt (integrable_gap_weight hw hg hgap) hg hn s
+  let f (x : α) (r : ℝ) := w x * Real.exp (-g x * r)
+  let h x := -g x * f x s
+  have hF (r : ℝ) (hr : 0 ≤ r) : ⇑(F r) =ᵐ[μ] fun x => f x r := by
+    simpa only [F, tilt, f, max_eq_left hr] using (integrable_tilt hw hg hn r).coeFn_toL1
+  have hG : ⇑G =ᵐ[μ] h := by
+    simpa only [G, tilt, h, f, max_eq_left hs, mul_assoc] using
+      (integrable_tilt (integrable_gap_weight hw hg hgap) hg hn s).coeFn_toL1
+  have hfd (x : α) (r : ℝ) : HasDerivAt (f x) (-g x * f x r) r := by
+    convert (((hasDerivAt_id r).const_mul (-g x)).exp).const_mul (w x) using 1
+    dsimp [f]; ring
+  let l := 𝓝[Ici 0 \ {s}] s
+  let H (r : ℝ) (x : α) := dist (slope (f x) s r) (h x)
+  have hlim : Tendsto (fun r => ∫ x, H r x ∂μ) l (𝓝 0) := by
+    rw [← integral_zero α ℝ (μ := μ)]
+    apply tendsto_integral_filter_of_dominated_convergence (fun x => 2 * |w x|)
+    · apply Eventually.of_forall
+      intro r
+      have hm (q : ℝ) : AEStronglyMeasurable (fun x => f x q) μ :=
+        hw.aestronglyMeasurable.mul ((hg.neg.mul_const q).exp.aestronglyMeasurable)
+      simp only [H, slope_def_field, h]
+      exact (((hm r).sub (hm s)).div_const _).dist (hg.neg.aestronglyMeasurable.mul (hm s))
+    · filter_upwards [self_mem_nhdsWithin (s := Ici 0 \ {s})] with r hr
+      filter_upwards [hgap] with x hx
+      have hbd (q : ℝ) (hq : 0 ≤ q) : ‖-g x * f x q‖ ≤ |w x| := by
+        have he := Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hx.1) hq)
+        simp only [f, Real.norm_eq_abs, abs_mul, abs_neg, abs_of_nonneg hx.1,
+          abs_of_pos (Real.exp_pos _)]
+        exact (mul_le_of_le_one_left (by positivity) hx.2).trans
+          (mul_le_of_le_one_right (abs_nonneg _) he)
+      have hlip : LipschitzOnWith (Real.nnabs (w x)) (f x) (Ici 0) :=
+        (convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
+          (fun q _ => (hfd x q).hasDerivWithinAt) (fun q hq => by exact_mod_cast hbd q hq)
+      have hd := hlip.dist_le_mul r hr.1 s hs
+      simp only [Real.dist_eq, Real.coe_nnabs] at hd
+      have hsl : ‖slope (f x) s r‖ ≤ |w x| := by
+        rw [slope_def_field, Real.norm_eq_abs, abs_div]
+        exact (div_le_iff₀ (abs_pos.mpr (sub_ne_zero.mpr hr.2))).mpr hd
+      rw [Real.norm_eq_abs, abs_of_nonneg dist_nonneg]
+      exact (dist_le_norm_add_norm _ _).trans (by linarith only [hsl, hbd s hs])
+    · exact hw.abs.const_mul _
+    · apply Eventually.of_forall
+      intro x
+      have hh := (hasDerivWithinAt_iff_tendsto_slope.mp ((hfd x s).hasDerivWithinAt (s := Ici 0)))
+      simpa only [H, h, dist_self] using hh.dist (tendsto_const_nhds (x := -g x * f x s))
+  rw [hasDerivWithinAt_iff_tendsto_slope, tendsto_iff_dist_tendsto_zero]
+  apply hlim.congr'
+  filter_upwards [self_mem_nhdsWithin (s := Ici 0 \ {s})] with r hr
+  rw [L1.dist_eq_integral_dist, slope_def_module]
+  apply integral_congr_ae
+  filter_upwards [Lp.coeFn_smul ((r - s)⁻¹) (F r - F s), Lp.coeFn_sub (F r) (F s),
+    hF r hr.1, hF s hs, hG] with x hsm hsub hrx hsx hgx
+  simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul] at hsm hsub
+  simp only [H, slope_def_field, hsm, hsub, hrx, hsx, hgx, div_eq_inv_mul]
+
 end MeasureTheory.ExponentialPlateau
