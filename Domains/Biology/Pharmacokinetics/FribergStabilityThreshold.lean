@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 public import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Tactic.FinCases
@@ -103,7 +104,7 @@ private theorem feedback_deriv {c : ℝ} (hc : 0 < c) (γ : ℝ) :
   change -γ / c = (0 * c - c * 1) / c ^ 2 * γ * (c / c) ^ (γ - 1)
   rw [div_self hc.ne', Real.one_rpow]
   field_simp
-  <;> ring
+  ring
 
 /-- At the constant state of positive baseline `c`, without drug, the field with real common
 rate `k` and exponent `γ` has Fréchet derivative given by multiplication by the homeostatic
@@ -405,15 +406,14 @@ theorem critical_crossing {k : ℝ} (hk : 0 < k) {s : ℝ} (hs : s ∈ ({-1, 1} 
     rw [hy]; linear_combination -Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
   have hquart : y ^ 4 - 6 * y ^ 2 + 1 = 0 := by
     have H := congrArg (fun a : ℝ => a ^ 2) hratio
-    dsimp only at H
     linear_combination H + 4 * (hy.symm)
   have hb : y ^ 2 < 1 / 4 := by
     rw [hy, ← offset_zero]
     nlinarith [offset_zero_bounds.2, offset_nonneg 0]
   have hre : D.re = -1 + 18 * y ^ 2 - 5 * y ^ 4 := by
     simp only [D, z, pow_succ, pow_zero, Complex.neg_re, Complex.mul_re, Complex.mul_im,
-      Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im, Complex.ofNat_re,
-      Complex.ofNat_im]
+      Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im,
+      show (5 : ℂ).re = 5 by rfl, show (5 : ℂ).im = 0 by rfl]
     ring
   have hD : 0 < D.re := by linarith [hre, hquart]
   have hn : D ≠ 0 := fun h => (ne_of_gt hD) (by rw [h, Complex.zero_re])
@@ -422,7 +422,7 @@ theorem critical_crossing {k : ℝ} (hk : 0 < k) {s : ℝ} (hs : s ∈ ({-1, 1} 
   have hright : ∀ᶠ u in 𝓝 (f z), f (b u) = u := hd.eventually_right_inverse hn
   have hder : HasStrictDerivAt b D⁻¹ (f z) := hd.to_localInverse hn
   rw [hfz] at hleft hright hder
-  refine ⟨fun g => (k : ℂ) * b g, by rw [hleft], ?_, k * (D⁻¹).re, ?_, ?_⟩
+  refine ⟨fun g => (k : ℂ) * b g, congrArg ((k : ℂ) * ·) hleft, ?_, k * (D⁻¹).re, ?_, ?_⟩
   · filter_upwards [Complex.continuous_ofReal.continuousAt.eventually hright] with g hg
     apply (scaled_spec hk _).2
     change -(b g * (b g + 1) ^ 4) = (g : ℂ) at hg
