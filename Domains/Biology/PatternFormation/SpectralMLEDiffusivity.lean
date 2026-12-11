@@ -92,7 +92,7 @@ theorem maximizes_iff (lam b : ℕ → ℝ) (α T : ℝ) (N : ℕ) (x f : ℕ �
   have gap (u : ℝ) : L (A / D) - L u = D * (u - A / D) ^ 2 / 2 := by
     change (A / D * A - (A / D) ^ 2 * D / 2) - (u * A - u ^ 2 * D / 2) = _
     field_simp [hD.ne']
-    <;> ring
+    ring
   constructor
   · intro h
     by_contra hn
@@ -128,7 +128,7 @@ theorem error_decomposition (lam b w : ℕ → ℝ) (θ α T : ℝ) (N : ℕ)
   unfold estimate
   rw [hs]
   field_simp [hD]
-  <;> ring
+  ring
 
 /-- In the zero-start linear heat model with known reaction (zero), mode `k` has decay
 `θ λₖ` and noise amplitude `bₖ ≠ 0`. For `θ, λₖ, T > 0`, the instantaneous expected
@@ -163,7 +163,6 @@ theorem heatInformation_eq_integrated_variance {Ω : Type*} [MeasurableSpace Ω]
     ouCovariance_self, Real.coe_toNNReal _ ht.1]
   rw [show -2 * (θ * lam k) * t = -2 * θ * lam k * t by ring]
   field_simp [hθ.ne', (hl k hkn).ne', hb k hkn]
-  <;> ring
 
 private theorem mode_information {l θ T : ℝ} (hθ : 0 < θ) :
     (∫ t in 0..T, l / (2 * θ) * (1 - Real.exp (-2 * θ * l * t))) =
@@ -176,11 +175,11 @@ private theorem mode_information {l θ T : ℝ} (hθ : 0 < θ) :
     · rfl
     · simp only [id_eq, one_mul, mul_one]
       field_simp [hθ.ne']
-      <;> ring
+      ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ h t)
     (by apply Continuous.intervalIntegrable; fun_prop)]
   simp [F]
-  <;> ring
+  ring
 
 private theorem increment_limit {p : ℝ} :
     Tendsto (fun n : ℕ ↦ (((n : ℝ) + 1) ^ (p + 1) - (n : ℝ) ^ (p + 1)) / (n : ℝ) ^ p)

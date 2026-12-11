@@ -150,7 +150,7 @@ theorem_wanted estimate_asymptotically_normal {Ω : Type*} [MeasurableSpace Ω]
     (F : (Fin K → ℝ) → (ℕ → ℝ → ℝ) → ℕ → ℝ → ℝ) (q : Fin K → ℝ)
     (fit : ℕ → Ω → Fin K → ℝ) (h : regularExperiment P d K θ σ γ α η s₀ T Λ lam x F q fit)
     (hη : 1 + (d : ℝ) / 2 < η) (hα : γ - (d : ℝ) / 8 - 1 / 4 < α) :
-    TendstoInDistribution (fun N ω ↦ (N : ℝ) ^ (1 / 2 + 1 / (d : ℝ)) *
+    TendstoInDistribution (fun (N : ℕ) ω ↦ (N : ℝ) ^ (1 / 2 + 1 / (d : ℝ)) *
       (estimate lam (fun k ↦ σ * lam k ^ (-γ)) α T N (x ω) (F (fit N ω) (x ω)) - θ))
       atTop id (fun _ ↦ P) (gaussianReal 0
         (2 * θ * (4 * α - 4 * γ + d + 2) ^ 2 / (T * d * Λ * (8 * α - 8 * γ + d + 2))).toNNReal)
