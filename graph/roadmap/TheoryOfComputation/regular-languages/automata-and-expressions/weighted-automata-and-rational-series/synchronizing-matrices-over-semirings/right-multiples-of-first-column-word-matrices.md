@@ -10,7 +10,8 @@ Let $\mathbb K$ be a semiring with the semigroup of binary words embedded in its
 
 ## Proof depends on
 
-None beyond the definitions above.
+- [Synchronization test for the two word-pair matrices](word-pair-matrix-synchronization-test.md)
+- [Right cancellation of word concatenation](right-cancellation-of-word-concatenation.md)
 
 ## Sources
 

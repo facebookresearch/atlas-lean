@@ -17,6 +17,8 @@ The set $\mathcal M$ is synchronizable if and only if the correspondence instanc
 
 ## Proof depends on
 
+- [Multiplication of diagonal word-pair matrices](diagonal-word-matrix-product.md)
+- [Synchronization test for the two word-pair matrices](word-pair-matrix-synchronization-test.md)
 - [Right multiples of a first-column word matrix](right-multiples-of-first-column-word-matrices.md)
 
 ## Sources

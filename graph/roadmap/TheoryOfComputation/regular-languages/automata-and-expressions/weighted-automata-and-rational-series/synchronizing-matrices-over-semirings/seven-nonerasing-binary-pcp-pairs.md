@@ -15,6 +15,8 @@ $$
 ## Proof depends on
 
 - [A three-rule semi-Thue system has an undecidable individual word problem](../../../../undecidable-problems/string-rewriting-systems/a-three-rule-semi-thue-system-has-undecidable.md)
+- [Claus’s theorem for accessibility and nonerasing correspondence instances](claus-accessibility-implication.md)
+- [The unary code of an injective indexing is uniquely decodable](../../../../undecidable-problems/post-correspondence-problem/unary-hom-injective.md)
 
 ## See also
 
