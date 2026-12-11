@@ -25,10 +25,13 @@ $p_0\prod_i p_i$. Thus a Dirichlet density proportional to $\prod_j p_j^{\alpha_
 proportional to $\prod_j p_j^{\alpha_j}$ in these coordinates. The shapes are positive for
 a Dirichlet law; the pointwise density-factor identity also holds for real exponents.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms* (2003),
-online version 7.2, fourth printing (March 28, 2005), §23.5, (23.30)–(23.34), pp. 316–317,
-using reference logits rather than the equivalent centered-logit gauge.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, §13.4, (13.16), p. 250, gives the Dirichlet
+density in simplex coordinates for positive shapes. The reference-logit Jacobian and the
+transformed power identity, including the pointwise real-exponent form, are proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement and proof here
+are this formalization’s own. -/
 public theorem dirichlet_logit_volume {I : Type*} [Fintype I] [DecidableEq I] (z : I → ℝ)
     (α : I → ℝ) (a : ℝ) :
     let Z := fun (v : I → ℝ) => 1 + ∑ i, exp (v i)
