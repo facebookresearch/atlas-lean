@@ -16,9 +16,11 @@ import Mathlib.Algebra.Order.Ring.Basic
 /-!
 # Distance amplification by all ordered tuples
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.18(4)–(5), p. 48.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.18(4)–(5), p. 48, asks for existence of two codes
+with amplified distance, the second for odd arity. Here explicit ordered-tuple and parity maps
+give pairwise as well as code-level formulas.
 -/
 
 set_option linter.style.whitespace true
@@ -37,9 +39,11 @@ For a word of length $n$ on any alphabet and any natural $m$, the symbol at orde
 is the $m$-tuple of letters read at $u(0),\ldots,u(m-1)$. Indices may repeat. There are $n^m$
 output positions and, on an alphabet of size $q$, $q^m$ possible output symbols.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.18(4), p. 48 (tuple construction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.18(4), p. 48, asks for the parameters at $m\ge1$.
+Reading every ordered tuple with repetition is the construction used here, also defined at zero
+arity. -/
 def tuple (m : ℕ) (x : Fin n → A) (u : Fin m → Fin n) : Fin m → A := x ∘ u
 
 private lemma tuple_inj (hm : 0 < m) : Function.Injective (tuple (n := n) (A := A) m) := by
@@ -52,9 +56,10 @@ For any two length-$n$ words over an alphabet with decidable equality, let $h$ c
 differing positions and put $a=\max\{n-h,0\}$. For any natural $m$, two tuple encodings differ
 on exactly $\max\{n^m-a^m,0\}$ ordered coordinate tuples. This includes arity zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.18(4), p. 48 (distance). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.18(4), p. 48, asks for code distance after
+amplification. Here the stronger pairwise count $n^m-(n-h)^m$ is proved, including $m=0$. -/
 theorem tuple_distance [DecidableEq A] (m : ℕ) (x y : Fin n → A) :
     hammingDist (tuple m x) (tuple m y) = n ^ m - (n - hammingDist x y) ^ m := by
   let E := univ.filter fun i ↦ x i = y i
@@ -73,9 +78,10 @@ theorem tuple_distance [DecidableEq A] (m : ℕ) (x y : Fin n → A) :
 For a finite code on a finite coordinate set, collect all Hamming distances between distinct
 members. A code with fewer than two words has no realized distance.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.18(4), p. 48 (minimum-distance convention). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.18(4), p. 48, asks for code parameters. The finite
+set of attained distances and empty-set convention are introduced here. -/
 def distances {I : Type*} [Fintype I] [DecidableEq A] (C : Finset (I → A)) : Set ℕ :=
   {k | ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ hammingDist x y = k}
 
@@ -85,9 +91,11 @@ reading all length-$m$ ordered coordinate tuples preserves its cardinality. If i
 attained distance is $d$, set $a=\max\{n-d,0\}$. The smallest distance attained by two
 distinct encoded words is $\max\{n^m-a^m,0\}$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.18(4), p. 48 (code parameters). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.18(4), p. 48, asks for a code on the enlarged
+alphabet from a linear input. Here cardinality and smallest attained distance are proved for
+any finite input code when $m>0$. -/
 theorem tuple_parameters [DecidableEq A] (hm : 0 < m) (C : Finset (Fin n → A)) :
     (C.image (tuple m)).card = C.card ∧
       ∀ d, IsLeast (distances C) d →
@@ -110,9 +118,11 @@ For a binary word of length $n$ and natural $m$, form a new binary word indexed 
 ordered coordinate tuples. Each symbol is the sum modulo two of the $m$ sampled bits. This is
 a linear map over the two-element field, including when positions repeat.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.18(5), p. 48 (linear construction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.18(5), p. 48, asks for binary linear parameters at
+odd arity. Summing each ordered tuple modulo two is the linear map defined here for all
+arities. -/
 def parity (n m : ℕ) : (Fin n → ZMod 2) →ₗ[ZMod 2] ((Fin m → Fin n) → ZMod 2) where
   toFun x u := ∑ j, x (u j)
   map_add' x y := by funext u; simp [sum_add_distrib]
@@ -144,9 +154,10 @@ For two length-$n$ binary words at distance $h$ and any natural $m$, twice the H
 of their parity encodings equals $n^m-(n-2h)^m$ in the integers. In particular the sign of the
 base $n-2h$ is retained when $h>n/2$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.18(5), p. 48 (distance identity). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.18(5), p. 48, asks for an odd-arity minimum
+distance. The signed pairwise formula for every natural arity is proved here. -/
 theorem parity_distance (m : ℕ) (x y : Fin n → ZMod 2) :
     2 * (hammingDist (parity n m x) (parity n m y) : ℤ) =
       (n : ℤ) ^ m - ((n : ℤ) - 2 * hammingDist x y) ^ m := by
@@ -163,9 +174,11 @@ theorem parity_distance (m : ℕ) (x y : Fin n → ZMod 2) :
 For two pairs of binary words of the same length $n$ and any odd arity $m$, the first pair is
 closer than the second after parity encoding exactly when it was closer before encoding.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.18(5), p. 48 (monotonicity for fixed arity). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.18(5), p. 48, asks for the odd-arity code
+parameters. Preservation and reflection of strict pairwise distance order is an auxiliary
+result here. -/
 theorem parity_distance_lt_iff (hm : Odd m) (x y a b : Fin n → ZMod 2) :
     hammingDist (parity n m x) (parity n m y) < hammingDist (parity n m a) (parity n m b) ↔
       hammingDist x y < hammingDist a b := by
