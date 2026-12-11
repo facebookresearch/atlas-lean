@@ -45,7 +45,8 @@ corresponding boundary simplices and keeping the two interiors separate.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, Example 2.5, p. 107, for the two-simplex model of the sphere. -/
-@[expose] def obj (n : ℕ) : SSet.{u} := pushout (boundary.{u} n).ι (boundary n).ι
+@[expose]
+def obj (n : ℕ) : SSet.{u} := pushout (boundary.{u} n).ι (boundary n).ι
 
 abbrev upper (n : ℕ) : (Δ[n] : SSet.{u}) ⟶ obj n := pushout.inl _ _
 abbrev lower (n : ℕ) : (Δ[n] : SSet.{u}) ⟶ obj n := pushout.inr _ _
