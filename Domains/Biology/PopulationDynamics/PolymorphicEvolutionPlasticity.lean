@@ -10,7 +10,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-public import Mathlib.Data.NNReal.Basic
+public import Mathlib.Basic.NNReal.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -174,5 +174,52 @@ theorem lt_one_of_switch {I : Type*} [Fintype I] (b d : I → ℝ) (s : I → I 
     (fun k _ => mul_nonpos_of_nonneg_of_nonpos (hs k) (sub_nonpos.mpr (hy k)))
     ⟨j, Finset.mem_univ j, mul_neg_of_pos_of_neg hij (sub_neg.mpr hj)⟩
   exact (ne_of_lt hneg) hroot
+
+/-- For a finite class of mutant phenotypes with birth rates `b`, effective death rates `d`
+and switching rates `s` in the fixed resident environment, the complexified mean generator
+has off-diagonal entries `sᵢⱼ`. Its diagonal entry is `bᵢ−dᵢ−∑ⱼ≠ᵢ sᵢⱼ`; a self switch is not
+a loss. The entry formulas extend to arbitrary real coefficients.
+
+Sources: Baar and Bovier, (3.40) and (3.70)–(3.72), https://doi.org/10.1214/18-EJP194. -/
+def branchingMeanMatrix {I : Type*} [Fintype I] (b d : I → ℝ) (s : I → I → ℝ) :
+    Matrix I I ℂ := by
+  classical
+  exact fun i j => if i = j then ((b i - d i - ∑ k ∈ Finset.univ.erase i, s i k : ℝ) : ℂ)
+    else (s i j : ℂ)
+
+/-- In a finite nonempty communicating mutant phenotype class, with nonnegative birth rates `b`,
+effective death rates `d`, and switch rates `s` frozen in a resident equilibrium, invasion
+fitness is the largest real part of an eigenvalue of the branching mean generator, not the
+growth of the founding phenotype in isolation. The formula takes the real supremum of the
+real parts of the complex roots of its characteristic polynomial (zero for the empty class).
+
+Sources: Baar and Bovier, (3.70)–(3.72), https://doi.org/10.1214/18-EJP194. -/
+def invasionFitness {I : Type*} [Fintype I] (b d : I → ℝ) (s : I → I → ℝ) : ℝ :=
+  sSup {r : ℝ | ∃ z : ℂ, (branchingMeanMatrix b d s).charpoly.IsRoot z ∧ z.re = r}
+
+/-- In a one-phenotype class, for any real birth, effective death and switching coefficients,
+the class invasion fitness equals birth minus effective death. Even a nonzero self-switch rate
+does not affect it.
+
+Sources: derived here from Baar and Bovier, (3.2) and (3.70)–(3.72),
+https://doi.org/10.1214/18-EJP194. -/
+theorem invasionFitness_singleton (b d : Unit → ℝ) (s : Unit → Unit → ℝ) :
+    invasionFitness b d s = b () - d () := by
+  classical
+  have hm : branchingMeanMatrix b d s = Matrix.diagonal (fun _ : Unit =>
+      ((b () - d () : ℝ) : ℂ)) := by
+    ext i j
+    cases i
+    cases j
+    simp [branchingMeanMatrix]
+  have hr (z : ℂ) : (branchingMeanMatrix b d s).charpoly.IsRoot z ↔
+      z = ((b () - d () : ℝ) : ℂ) := by
+    rw [hm, Matrix.charpoly_diagonal]
+    simp [Polynomial.IsRoot, sub_eq_zero]
+  have hset : {r : ℝ | ∃ z : ℂ, (branchingMeanMatrix b d s).charpoly.IsRoot z ∧ z.re = r} =
+      {b () - d ()} := by
+    ext r
+    simp [hr, eq_comm]
+  rw [invasionFitness, hset, csSup_singleton]
 
 end PhenotypicPlasticity

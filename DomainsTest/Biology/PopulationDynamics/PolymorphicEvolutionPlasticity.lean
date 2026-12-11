@@ -38,6 +38,11 @@ example : branchingPolynomial (fun _ : Unit => 3) (fun _ => 1) (fun _ _ => 0)
     (fun _ => 1 / 3) () = 0 := by
   norm_num [branchingPolynomial]
 
+-- Self switches, however frequent, cannot alter the singleton class's net growth.
+example : invasionFitness (fun _ : Unit => 5) (fun _ => 2) (fun _ _ => 11) = 3 := by
+  rw [invasionFitness_singleton]
+  norm_num
+
 -- A positive switch to a type with positive survival rules out certain extinction at its source.
 example (b d : Bool → ℝ) (y : Bool → ℝ) (hy : ∀ p, y p ≤ 1)
     (hs : branchingPolynomial b d (fun p q => if !p && q then 2 else 0) y false = 0)
