@@ -13,9 +13,11 @@ public import CSLibExt.Coding.LinearCode
 /-!
 # Puncturing at a free or a recoverable coordinate
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §19.6, Exercises 19.1 and 19.3, pp. 387–388.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §19.6, Exercises 19.1 and 19.3, pp. 387–388, ask for a dual-check
+alternative and locality at most the dimension. Here the free-coordinate obstruction is
+explicit; the all-coordinate repair result assumes minimum distance at least two.
 -/
 
 @[expose] public section
@@ -88,10 +90,12 @@ entries can determine the deleted value on all codewords. Otherwise puncturing i
 preserves dimension, and the deleted symbol is a fixed linear combination of at most $k$
 distinct other coordinates. An empty combination is permitted for a coordinate identically zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §19.6, Exercises 19.1 and 19.3, pp. 387–388. The repair conclusion
-applies to the nonfree case. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §19.6, Exercises 19.1 and 19.3, pp. 387–388. The book asks for a
+dual-check-or-free alternative and a locality bound. Here the punctured dimensions and exact
+repair obstruction are proved over any field; the fixed linear repair applies only to nonfree
+coordinates. -/
 theorem freeCoordinate_dichotomy (C : LinearCode F ι) (i : ι) :
     let p := punctureAt C i
     let k := finrank F C
