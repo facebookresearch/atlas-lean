@@ -78,8 +78,9 @@ def pick (G : Finset (V × V)) (e f : V × V) : Finset (V × V) :=
   if e.1 = f.1 then suppress (G.erase e) e.1
   else suppress (suppress (G.erase (f.1, e.1)) e.1) f.1
 
-/-- Orchardness: finitely many effective ordered picks reduce the network to the single arc
-from the root to a leaf. Ineffective pairs can be omitted from any sequence.
+/-- Orchardness means that finitely many effective ordered picks reach the planted single-leaf
+**tree**: the entire terminal arc set is `{(ρ, x)}` for some `x ≠ ρ`. A network with one leaf
+but additional arcs is not itself terminal. Ineffective pairs can be omitted from any sequence.
 Hypotheses: `ρ` is the planted root and the input arc set represents a phylogenetic network.
 Sources: van Iersel et al. (2021), doi:10.1016/j.aam.2021.102222, Definition 2.16 and the
 induction basis of Theorem 4.3. -/
@@ -137,9 +138,11 @@ private theorem not_orchard_contracted : ¬ Orchard 0 contractedExample := by
 
 set_option maxRecDepth 16000 in
 /-- A binary orchard network on three leaves admits three internal contractions, through
-phylogenetic networks on the same leaves, to a non-orchard network. The last contracted arc
-runs from a tree vertex to a reticulation. Thus a binary orchard resolution need not have an
-orchard quotient under the published definition of contraction.
+phylogenetic networks on the same leaves, to a non-orchard network. In the quotient the only
+legal first picks are the two orders of the cherry on `11` and `12`. Either order leaves exactly
+two leaves (`10` and the retained cherry leaf) and no legal pick, so even a terminal convention
+allowing any one-leaf network cannot succeed. The last contraction is from a tree vertex to a
+reticulation, as allowed by the published definition of a binary resolution.
 Hypotheses: none. The root is `0`, and the taxon labels are the leaf names `10`, `11`, `12`.
 Sources: van Iersel et al. (2021), doi:10.1016/j.aam.2021.102222, p. 4 (contractions and
 resolutions), Definition 2.16, and Lemma 4.4 (the implication tested). -/
@@ -152,8 +155,13 @@ theorem exists_binary_orchard_resolution_of_non_orchard :
        InternalArc 0 Q 3 7 ∧ 2 ≤ (children Q 3).card ∧ 2 ≤ (parents Q 7).card ∧
        contract Q 3 7 = N ∧ ∀ G ∈ [M, P, Q, N],
          G.image Prod.snd \ G.image Prod.fst = {10, 11, 12}) ∧
-      IsNetwork 0 N ∧ ¬ Orchard 0 N := by
-  refine ⟨binaryExample, contractedExample, ?_, ?_, ?_, ?_, ?_, not_orchard_contracted⟩
+      IsNetwork 0 N ∧ picks N = {((3, 11), (3, 12)), ((3, 12), (3, 11))} ∧
+      (∀ m ∈ picks N,
+        let H := pick N m.1 m.2
+        let leaves := H.image Prod.snd \ H.image Prod.fst
+        leaves = {10, m.2.2} ∧ leaves.card = 2 ∧ picks H = ∅) ∧ ¬ Orchard 0 N := by
+  refine ⟨binaryExample, contractedExample, ?_, ?_, ?_, ?_, ?_, by decide, ?_,
+    not_orchard_contracted⟩
   · exact ⟨⟨id, by decide⟩, by decide⟩
   · decide
   · apply Orchard.step (e := (7, 12)) (f := (5, 11)) (by decide)
@@ -166,6 +174,7 @@ theorem exists_binary_orchard_resolution_of_non_orchard :
       by unfold InternalArc; decide, ⟨⟨id, by decide⟩, by decide⟩,
       by unfold InternalArc; decide, by decide, by decide, by decide, by decide⟩
   · exact ⟨⟨id, by decide⟩, by decide⟩
+  · decide
 
 /-- A proposed cherry cover in coordinates that do not name the parallel copies: `ordinary`
 records (parent, unordered endpoint pair), and `middle` records the middle arc of each
@@ -786,8 +795,8 @@ ordinary shapes can be rebuilt from that same tree. Suppression is not assumed i
 Hypotheses: `G` is a finite rooted phylogenetic network with acyclic cover `P`.
 Hypotheses: `H` contains every arc outside `P.middle`, is a subgraph of `G`, and is itself a
 phylogenetic network with the same root `ρ`.
-Sources: van Iersel et al. (2021), doi:10.1016/j.aam.2021.102222, Definitions 2.10 and 2.13;
-the middle-arc deletion in §2.2 and Theorem 4.3. -/
+Sources: derived here from Definitions 2.10 and 2.13 of van Iersel et al. (2021),
+doi:10.1016/j.aam.2021.102222. Section 2.2 describes deletion of a single middle arc. -/
 theorem exists_acyclicCover_of_delete_middle {ρ : V} {G H : Finset (V × V)} {P : CoverData V}
     (hG : IsNetwork ρ G) (hP : IsAcyclicCover ρ G P) (hkeep : G \ P.middle ⊆ H)
     (hsub : H ⊆ G) (hH : IsNetwork ρ H) : ∃ Q, IsAcyclicCover ρ H Q := by
