@@ -43,7 +43,7 @@ private theorem upper_sum (U V : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
   have reindex (f : Fin n → ℝ) : (∑ j : Fin n, f j.rev) = ∑ j, f j := Equiv.sum_comp Fin.revPerm f
   change (∑ j, (U i j + V i.rev j.rev) / 2) +
     (∑ j : Fin n, (fun k : Fin n => (U i k - V i.rev k.rev) / 2) j.rev) = _
-  rw [reindex, ← Finset.sum_add_distrib]
+  rw [reindex (fun k : Fin n => (U i k - V i.rev k.rev) / 2), ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j _
   ring
@@ -69,10 +69,10 @@ theorem isRateMatrix_iff (U V : Matrix (Fin n) (Fin n) ℝ) :
       (∀ i j, 0 ≤ U i j.rev - V i.rev j) := by
   constructor
   · intro h
-    have hA (i j : Fin n) (hne : i ≠ j) : 0 ≤ U i j + V i.rev j.rev := by
+    have hA (i j : Fin n) (hne : i ≠ j) : 0 ≤ (U i j + V i.rev j.rev) / 2 := by
       simpa [substitutionMatrix, ofBlocks] using
         h.nonneg_of_ne (i := Sum.inl i) (j := Sum.inl j) (fun e => hne (Sum.inl.inj e))
-    have hB (i j : Fin n) : 0 ≤ U i j.rev - V i.rev j := by
+    have hB (i j : Fin n) : 0 ≤ (U i j.rev - V i.rev j) / 2 := by
       simpa [substitutionMatrix, ofBlocks] using
         h.nonneg_of_ne (i := Sum.inl i) (j := Sum.inr j) (by simp)
     refine ⟨⟨?_, fun i => (upper_sum U V i) ▸ h.sum_row (.inl i)⟩, ?_, ?_⟩
@@ -110,9 +110,9 @@ theorem rowStochastic_iff (U V : Matrix (Fin n) (Fin n) ℝ) :
   simp only [mem_rowStochastic_iff_sum]
   constructor
   · rintro ⟨h, hs⟩
-    have hA (i j : Fin n) : 0 ≤ U i j + V i.rev j.rev := by
+    have hA (i j : Fin n) : 0 ≤ (U i j + V i.rev j.rev) / 2 := by
       simpa [substitutionMatrix, ofBlocks] using h (.inl i) (.inl j)
-    have hB (i j : Fin n) : 0 ≤ U i j.rev - V i.rev j := by
+    have hB (i j : Fin n) : 0 ≤ (U i j.rev - V i.rev j) / 2 := by
       simpa [substitutionMatrix, ofBlocks] using h (.inl i) (.inr j)
     refine ⟨⟨?_, fun i => (upper_sum U V i) ▸ hs (.inl i)⟩, ?_, ?_⟩
     · intro i j
