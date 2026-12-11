@@ -20,7 +20,7 @@ $$
 
 These distributions determine the law of $\mathcal A_2$ on $\mathbb R^{\mathbb R}$ with its product $\sigma$-algebra.
 
-**Conventions.** Johansson writes the determinant as $\det(I+f^{1/2}Kf^{1/2})$ with $f=-\chi$. Prähofer and Spohn introduced the process as the top line of their Airy field, whose space-time correlations are given by the same kernel, and call it the Airy process.
+**Conventions.** Johansson writes the determinant as $\det(I+f^{1/2}Kf^{1/2})$ with $f=-\chi$. Prähofer and Spohn introduced the process as the top line of their Airy field and call it the Airy process.
 
 ## Depends on
 
