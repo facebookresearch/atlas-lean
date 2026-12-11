@@ -25,7 +25,9 @@ the original coefficients whose frequencies intersect $J$ in its index. Neither 
 one-norm nor the number of nonzero coefficients can increase under this operation.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.3, Proposition 3.21, p. 76; §3.6, Exercise 3.7, p. 86. -/
+May 2021 edition, Proposition 3.21, p. 76, gives the restriction formula for Fourier
+coefficients. Exercise 3.7, p. 86, asks for monotonicity of Fourier sparsity and spectral
+one-norm under restriction. Those two inequalities are proved here. -/
 theorem restriction_spectral_complexity {n : ℕ} (f : BoolCube n → ℝ) (J : Finset (Fin n))
     (z : BoolCube n) :
     let g := fun x : BoolCube n => f (fun i => if i ∈ J then x i else z i)
