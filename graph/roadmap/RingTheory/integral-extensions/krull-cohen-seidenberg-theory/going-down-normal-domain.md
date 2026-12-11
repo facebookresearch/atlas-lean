@@ -4,7 +4,7 @@ Let $R \subseteq S$ be an inclusion of integral domains, with $R$ a subring of $
 
 ## Remarks
 
-Mathlib's [Ideal.exists_ideal_le_liesOver_of_le](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/GoingDown.lean#L49 "Ideal.exists_ideal_le_liesOver_of_le") lifts the smaller prime below the specified upstairs prime, including when the two base primes are equal. The [going-down instance for integral extensions of integrally closed domains](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/GoingDown.lean#L47) supplies the going-down hypothesis: the upper ring is a domain, the inclusion gives a faithful scalar action, the extension is integral, and the base is integrally closed.
+Mathlib states this as the [going-down instance for integral extensions of integrally closed domains](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/GoingDown.lean#L47 "instHasGoingDownOfIsDomainOfFaithfulSMulOfIsIntegralOfIsIntegrallyClosed"), with hypotheses that $S$ is a domain, the algebra map is injective, $S$ is integral over $R$, and $R$ is integrally closed. The going-down class asks for the smaller prime strictly below the contraction; the case $\mathfrak p=\mathfrak p'$ is immediate with $\mathfrak q=\mathfrak q'$, and [Ideal.exists_ideal_le_liesOver_of_le](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/GoingDown.lean#L49 "Ideal.exists_ideal_le_liesOver_of_le") packages both cases.
 
 ## Sources
 
