@@ -99,7 +99,7 @@ public theorem short_weierstrass_fixed_discriminant_trace_cancellation {p : ℕ}
   change ∑ q : S, t q = 0
   have HH := e.sum_comp t; simp_rw [ht] at HH; rw [Finset.sum_neg_distrib] at HH; omega
 
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance swtfInst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 private abbrev F := ZMod 5
 private def good : Finset (F × F) := Finset.univ.filter fun q ↦ disc q.1 q.2 ≠ 0
 private def computed (q : F × F) : ℕ :=
