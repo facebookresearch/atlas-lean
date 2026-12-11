@@ -16,8 +16,8 @@ A point is outside the support of a distribution if the distribution vanishes on
 
 ## Expansion
 
-Attach closedness of a sum of a closed set and a compact set, posed as an exercise in Dyatlov’s §6.3, Exercise 6.1(a), p. 75.
+Attach the disjoint-support pairing from Dyatlov’s Proposition 4.2, pp. 45–46: outside the closed sum the test $k(x-\cdot)$ has support disjoint from $\operatorname{supp}T$, so the convolution vanishes on that open complement. Closedness and this compact-kernel argument are posed as an exercise in Exercise 6.1(a,c).
 
 ## Sources
 
-- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=71), 1 December 2026, §6.1.2, Proposition 6.6(1), (6.15), p. 71; the compactly supported test-function case is posed as an exercise in §6.3, Exercise 6.1(c), p. 75. For the supports see §4.1, Definition 4.1 and the preceding recall of Definition 1.5, p. 45.
+- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=71), 1 December 2026, §6.1.2, Proposition 6.6(1), (6.15), p. 71; the compactly supported test-function case is posed as an exercise in §6.3, Exercise 6.1(c), p. 75. For the supports see §4.1, Definition 4.1 and the preceding recall of Definition 1.5, p. 45. For closedness of the sum, see the [pinned closed-plus-compact result](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Group/Pointwise.lean#L236-L240) in its additive form.
