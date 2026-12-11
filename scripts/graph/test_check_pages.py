@@ -885,6 +885,15 @@ class Lean(Fixture):
         self.assertFound(self.check(head, base=base), "lean", "linked page not updated: it credits MathlibExt.Foo.g, "
                                                               "whose docstring the change edits", "warning")
 
+    def test_a_docstring_only_edit_of_a_row_the_change_feeds_from_the_docstring_is_a_warning(self) -> None:
+        # Linked by hand at the base and fed from the docstring at the head, the page left as it was is what the
+        # docstring renders from now on.
+        lines = rows_with(groups__g_md=row("Algebra/groups/g.md", af(6), "MathlibExt.Foo.g", **{"from": "docstring"}))
+        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
+                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        self.assertFound(self.check(head), "lean", "linked page not updated: it credits MathlibExt.Foo.g, whose "
+                                                   "docstring the change edits", "warning")
+
     def test_a_statement_and_docstring_edit_of_a_hand_linked_declaration_is_a_warning(self) -> None:
         head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again")
                                  .replace("1 = 1 := rfl", "2 = 2 := rfl")})
