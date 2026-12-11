@@ -60,7 +60,7 @@ abbrev Tripod := {x : EuclideanSpace ℝ (Fin 3) // ∀ i, x i ∈ Icc 0 2}
 
 /-- The two resolved tripods with pendant vectors `(1,2,1)` and `(2,1,2)`.
 Hypotheses: `false` selects the first vector and `true` the second.
-Sources: construction in the three-leaf orthant of Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+Sources: three-leaf orthant, Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
 noncomputable def tripod (b : Bool) : Tripod :=
   ⟨WithLp.toLp 2 (fun i : Fin 3 => if decide (i = 1) == b then 1 else 2), by
     intro i; change (if decide (i = 1) == b then (1 : ℝ) else 2) ∈ Icc 0 2
@@ -129,7 +129,10 @@ private theorem length_mem (T : Tripod) (L : Finset (Fin 3)) (j : edgeSet L) :
   · calc ∑ i ∈ L, T.1 i ≤ ∑ _i ∈ L, (2 : ℝ) := sum_le_sum fun i _ => (T.2 i).2
          _ = 4 := by norm_num [hc]
 
-private def weight (s : ℝ) : ℝ := 1 / 4 + s / 8
+/-- The lower-bin mass `1/4+s/8`.
+Hypotheses: the generating edge length lies in `[0,4]` for a probability interpretation.
+Sources: two-bin construction for Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+def weight (s : ℝ) : ℝ := 1 / 4 + s / 8
 
 private theorem weight_mem {s : ℝ} (hs : s ∈ Icc 0 4) : weight s ∈ Icc (1 / 4) (3 / 4) := by
   obtain ⟨h₀, h₁⟩ := hs
@@ -151,8 +154,9 @@ noncomputable def edgeLaw (s : ℝ) : Measure ℝ :=
 private theorem law_prob {s : ℝ} (hs : s ∈ Icc 0 4) : IsProbabilityMeasure (edgeLaw s) := by
   obtain ⟨h₀, h₁⟩ := weight_mem hs
   constructor
-  simp [edgeLaw, Measure.add_apply, Measure.smul_apply, Real.volume_Ioc,
-    ← ENNReal.ofReal_add (show 0 ≤ weight s by linarith) (show 0 ≤ 1 - weight s by linarith)]
+  have hp : 0 ≤ weight s := by linarith
+  have hq : 0 ≤ 1 - weight s := by linarith
+  norm_num [edgeLaw, Real.volume_Ioc, ← ENNReal.ofReal_add hp hq]
 
 private theorem density_bound {s : ℝ} (hs : s ∈ Icc 0 4) (y : ℝ) : 1 / 4 ≤ edgeDensity s y := by
   obtain ⟨h₀, h₁⟩ := weight_mem hs
@@ -172,12 +176,14 @@ private theorem log_le {a b : ℝ} (ha : 1/4 ≤ a) (hb : 1/4 ≤ b) :
 
 /-- The edge density is positive and its log changes by at most half the parameter displacement.
 Hypotheses: `s,t ∈ [0,4]`; the bound is uniform in the observed length `y`.
-Sources: explicit two-bin model for Dinh and Ho (2021), doi:10.3934/math.2021513, Assumption 2.3(a). -/
+Sources: two-bin model for Dinh and Ho (2021), doi:10.3934/math.2021513, Assumption 2.3(a). -/
 theorem edgeDensity_regular {s t : ℝ} (hs : s ∈ Icc 0 4) (ht : t ∈ Icc 0 4) (y : ℝ) :
-    0 < edgeDensity s y ∧ |Real.log (edgeDensity s y) - Real.log (edgeDensity t y)| ≤ |s-t| / 2 := by
+    0 < edgeDensity s y ∧
+      |Real.log (edgeDensity s y) - Real.log (edgeDensity t y)| ≤ |s-t| / 2 := by
   have hab (u v : ℝ) : |edgeDensity u y - edgeDensity v y| = |u-v| / 8 := by
     by_cases h : y ≤ 1 <;> simp only [edgeDensity, h, if_true, if_false, weight]
-    · rw [show 1/4 + u/8 - (1/4 + v/8) = (u-v)/8 by ring, abs_div, abs_of_pos (by norm_num : (0:ℝ)<8)]
+    · rw [show 1/4 + u/8 - (1/4 + v/8) = (u-v)/8 by ring, abs_div,
+        abs_of_pos (by norm_num : (0:ℝ)<8)]
     · rw [show 1-(1/4+u/8)-(1-(1/4+v/8)) = -((u-v)/8) by ring, abs_neg, abs_div,
         abs_of_pos (by norm_num : (0:ℝ)<8)]
   have hst := log_le (density_bound hs y) (density_bound ht y)
@@ -210,14 +216,14 @@ private theorem mass_left {s : ℝ} (hs : s ∈ Icc 0 4) : (edgeLaw s).real (Iic
   have h₂ : Iic (1:ℝ) ∩ Ioc 1 2 = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun _ hx =>
     hx.2.1.not_ge hx.1
   have hw := (weight_mem hs).1
-  simp [measureReal_def, edgeLaw, Measure.add_apply, Measure.smul_apply,
+  simp [measureReal_def, edgeLaw,
     Measure.restrict_apply measurableSet_Iic, h₁, h₂, Real.volume_Ioc,
     ENNReal.toReal_ofReal (show 0 ≤ weight s by linarith)]
 
 /-- The edge-law KL in nats is at least `(s-t)²/32` (hence also `(s-t)²/128`), by the mass
 of the lower unit interval and Pinsker's inequality.
 Hypotheses: both true lengths lie in `[0,4]`.
-Sources: two-bin specialization of Pinsker's inequality; Dinh and Ho (2021), §2, Assumption 2.3(b). -/
+Sources: Pinsker’s inequality; Dinh and Ho (2021), doi:10.3934/math.2021513, Assumption 2.3(b). -/
 theorem edgeLaw_kl {s t : ℝ} (hs : s ∈ Icc 0 4) (ht : t ∈ Icc 0 4) :
     ENNReal.ofReal ((s-t)^2 / 32) ≤ InformationTheory.klDiv (edgeLaw s) (edgeLaw t) := by
   let _ := law_prob hs
@@ -241,16 +247,18 @@ noncomputable def restrictionLaw (T : Tripod) (L : Finset (Fin 3)) : Measure (ed
 /-- The law of the first `k` independent observations of the alternating pair experiment.
 Hypotheses: a bounded tripod and any finite observation count, including zero.
 Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2 (product likelihood). -/
-noncomputable def sampleLaw (T : Tripod) (k : ℕ) : Measure ((i : Fin k) → edgeSet (alternatingPairs i) → ℝ) :=
+noncomputable def sampleLaw (T : Tripod) (k : ℕ) :
+    Measure ((i : Fin k) → edgeSet (alternatingPairs i) → ℝ) :=
   Measure.pi fun i : Fin k => restrictionLaw T (alternatingPairs i)
 
 /-- Independent samples at the two separated tripods have exactly the same joint law.
 Hypotheses: any finite number of loci from the alternating schedule, including zero.
-Sources: three-leaf counterexample to dropping quartet existence in Dinh and Ho (2021), Lemma 3.1. -/
+Sources: construction for Dinh and Ho (2021), doi:10.3934/math.2021513, Lemma 3.1. -/
 theorem sampleLaw_eq (k : ℕ) : sampleLaw (tripod false) k = sampleLaw (tripod true) k := by
   simp only [sampleLaw, restrictionLaw, lengthOn_alternating]
 
-private instance restriction_prob (T : Tripod) (L : Finset (Fin 3)) : IsProbabilityMeasure (restrictionLaw T L) := by
+private instance restriction_prob (T : Tripod) (L : Finset (Fin 3)) :
+    IsProbabilityMeasure (restrictionLaw T L) := by
   let _ (j : edgeSet L) : IsProbabilityMeasure (edgeLaw (lengthOn T L j)) :=
     law_prob (length_mem T L j)
   unfold restrictionLaw
