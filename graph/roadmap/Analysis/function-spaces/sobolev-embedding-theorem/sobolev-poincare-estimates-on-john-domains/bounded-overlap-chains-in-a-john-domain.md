@@ -1,0 +1,25 @@
+# Bounded-overlap chains in a John domain
+
+Let $n\ge1$ and let $\Omega\subset\mathbb R^n$ be a bounded John domain with center $x_0$ and constant $c_J$. Put $r_0=\tfrac14\operatorname{dist}(x_0,\partial\Omega)$. A single number $M=M(n,c_J)$ works for all $x\in\Omega$: starting with $B_0=B(x_0,r_0)$ one can choose open balls $B_i=B(x_i,r_i)\subset\Omega$, $i\ge0$, of positive radii, such that
+
+- $|B_i\cup B_{i+1}|\le M|B_i\cap B_{i+1}|$ for consecutive balls;
+- $\operatorname{dist}(x,B_i)\le Mr_i$, with $x_i\to x$ and $r_i\to0$;
+- each point of $\Omega$ belongs to at most $M$ of the balls.
+
+Here $|A|$ is Lebesgue measure and $\operatorname{dist}(x,B)=\inf_{z\in B}|x-z|$. The chain approaches $x$; its balls need not contain $x$.
+
+## Depends on
+
+- [Bounded John domain](bounded-john-domain.md): the center lies inside the domain and the paths obey the displacement condition.
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the initial ball and every successor lie in the domain.
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md): overlap compares Lebesgue measures of unions and intersections.
+
+## Proof depends on
+
+- [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): when the endpoint lies outside the initial doubled ball, the path toward it crosses each current sphere.
+- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the set of crossing times is compact, so the last crossing supplies the next center; its new radius is $|x-x_{i+1}|/(4c_J)$.
+- [Volumetric covering bound for Euclidean balls](../../../banach-spaces/geometry-of-banach-spaces/metric-and-nonlinear-geometry/euclidean-ball-net.md): at a common point the relevant radii are comparable, and later centers avoid earlier balls. A cover of the resulting bounded cluster by balls smaller than half the separation bounds its cardinality.
+
+## Sources
+
+- Juha Kinnunen, [*Sobolev Spaces*, §5.4, “Sobolev inequalities on domains”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=144), Department of Mathematics, Aalto University, 2026, chain with properties (1)–(3) in the proof of Theorem 5.33, printed pp. 141–142.
