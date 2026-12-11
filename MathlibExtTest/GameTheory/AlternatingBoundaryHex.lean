@@ -12,7 +12,12 @@ import MathlibExt.GameTheory.AlternatingBoundaryHex
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic
 
-/-! # A six-arc disk with one subdivided rim arc -/
+/-! # A six-arc disk with one subdivided rim arc
+
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.4, Example 1.2.10 and Theorem 1.2.11, p. 26,
+discuss six-sided Hex and boards with multiple boundary segments. The seven-vertex rim,
+central cone and incidence and path checks are an independent example here. -/
 
 open MathlibExt.GameTheory.AlternatingBoundaryHex
 
