@@ -1,37 +1,22 @@
-# Radial harmonic function between two concentric spheres
+# Radial harmonic profile between two isothermal spheres
 
-Fix $n\ge 3$ and $R>0$. On the Euclidean annulus $R/2<|x|<R$ in $\mathbb R^n$, the harmonic function with continuous boundary values $1$ on the inner sphere and $0$ on the outer sphere is
-
-$$
-h(x)=\frac{(R/|x|)^{n-2}-1}{2^{n-2}-1}.
-$$
-
-At each $x$ on the outer sphere, with outward unit normal $\nu=x/R$, its normal derivative is
+Consider a three-dimensional spherical shell with inner radius $a$ and outer radius $b$, where $0<a<b$. The two boundary temperatures are constant: $T_i$ at $r=a$ and $T_o$ at $r=b$. For steady, purely radial heat conduction, the harmonic temperature profile at $r=|x|$ in the shell is
 
 $$
-\partial_\nu h(x)=-\frac{n-2}{(2^{n-2}-1)R}.
+T(r)=T_i+(T_i-T_o)\left(\frac{ab}{r(b-a)}-\frac{b}{b-a}\right),\qquad a<r<b.
 $$
 
 ## Depends on
 
+- [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
+- [Radial functions on $\mathbb{R}^n$](../../function-spaces/radial-sobolev-embedding/is-radial.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
-- [Mean-value property of harmonic functions, and its converse](harmonic-on-nhd-iff-forall-average-close.md)
-- [Is Outward Unit Normal](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md)
-- [Normal Derivative](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 
-## Proof depends on
+## Expansion
 
-- [The Newtonian kernel is harmonic away from the origin](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-one-div-norm-pow-sub-two.md)
-- [Linear combinations of harmonic functions are harmonic](../harmonic-functions-in-the-plane/laplacian-linear-combination-eq-zero.md)
-- [Uniqueness for the Dirichlet problem for Poisson's equation](eq-on-closure-of-neg-laplacian-eq.md)
-- [Derivatives and integrals of power laws](../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): the derivative with exponent $2-n$ at the positive radius $R$.
-- [Derivative of the norm in a real space applied to a vector](../../hilbert-spaces/derivatives-of-the-norm/fderiv-norm-apply-real.md): the radius has derivative one in the outward unit normal direction.
-- [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+Attach the general three-dimensional radial steady-state solution used at the start of the worked solution to Example 5.10, p. 243.
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014, §2.3.2, proof of Lemma 2.21, printed p. 30, first two displays (harmonic profile for $n\ge3$ and its outer normal derivative).
-
-## Related topics
-
-- [Hopf's boundary-point lemma](../../partial-differential-equations/weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/hopf-boundary-point-lemma.md)
+- John H. Lienhard V and John H. Lienhard IV, [*A Heat Transfer Textbook*](https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf#page=257), sixth edition, version 6.00 (19 April 2024), §5.7, Example 5.10, printed p. 243: spherical shell, two isothermal boundaries, and the final displayed temperature profile; see p. 244 for the steady Laplace equation.
