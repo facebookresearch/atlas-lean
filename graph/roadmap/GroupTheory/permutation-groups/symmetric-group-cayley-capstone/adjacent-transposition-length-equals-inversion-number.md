@@ -9,12 +9,12 @@ $$\ell_{S_{\mathrm{adj}}}(\pi) = \mathrm{inv}(\pi).$$
 ## Depends on
 
 - [Number of inversions of a permutation](../../../Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-inversion-count.md)
-- [Word distance of a finite subset of a group](../../geometric-group-theory/hilbert-space-compression/word-dist.md)
+- [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/hilbert-space-compression/word-dist.md)
 
 ## Proof depends on
 
 - [Number of inversions of a permutation](../../../Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-inversion-count.md)
-- [Word distance of a finite subset of a group](../../geometric-group-theory/hilbert-space-compression/word-dist.md)
+- [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/hilbert-space-compression/word-dist.md)
 
 ## Sources
 
