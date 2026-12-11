@@ -1,4 +1,14 @@
 # Harmonic functions in the plane
 
+- [Harmonicity of the real and imaginary parts of a holomorphic function](harmonicity-of-real-and-imaginary-parts.md)
+- [Harmonic conjugate](harmonic-conjugate.md)
+- [Integral formula for a harmonic conjugate on the plane](integral-formula-for-a-harmonic-conjugate.md)
 - [Circle averages of harmonic functions on an annulus](exists-circle-average-eq-mul-log-add.md)
 - [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md)
+
+## Related topics
+
+- [Mean-value property of harmonic functions, and its converse](../maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md)
+- [Strong maximum principle for planar harmonic functions](../maximum-principle-for-harmonic-functions/eq-on-of-is-max-on-complex.md)
+- [Uniqueness for the Dirichlet problem for Poisson's equation](../maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md): on a bounded planar domain, a harmonic function continuous on the closure and zero on the boundary is zero throughout the domain.
+- [A harmonic function vanishing on a set of positive measure is zero](../eq-zero-of-harmonic-on-nhd-of-vanishing.md)
