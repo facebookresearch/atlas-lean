@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.CircularRegression
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import MathlibExt.Probability.Diffusion.LangevinFlux
 
 /-!
@@ -32,7 +35,7 @@ theorem vonMises_zeroFlux (α σ μ θ : ℝ) (hσ : σ ≠ 0) :
     α * Real.sin (μ - θ) * vonMisesDensity μ (2 * α / σ ^ 2) θ -
       σ ^ 2 / 2 * deriv (vonMisesDensity μ (2 * α / σ ^ 2)) θ = 0 := by
   have hd : Differentiable ℝ (vonMisesDensity μ (2 * α / σ ^ 2)) := by
-    unfold vonMisesDensity
+    simp only [vonMisesDensity, div_eq_mul_inv]
     fun_prop
   apply ((MathlibExt.Probability.FokkerPlanck.vonMisesDrift_zeroFlux_iff _ hd α σ μ hσ).2 ?_) θ
   refine ⟨(2 * Real.pi * besselI0 (2 * α / σ ^ 2))⁻¹, fun y => ?_⟩

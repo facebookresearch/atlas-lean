@@ -16,7 +16,10 @@ open scoped ENNReal
 example {p : ℕ} (μ : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ} (hC : C.PosDef) :
     wrappedNormalDensity μ C μ = ((Real.sqrt (2 * Real.pi)) ^ p)⁻¹ *
       hC.inv.periodizedGaussian (2 * Real.pi) 0 := by
-  simpa only [sub_self, zero_div] using wrappedNormalDensity_eq_periodizedGaussian μ μ hC
+  have hz : (fun i => (μ i - μ i) / (2 * Real.pi)) = (0 : Fin p → ℝ) := by
+    ext i
+    simp
+  simpa only [hz] using wrappedNormalDensity_eq_periodizedGaussian μ μ hC
 
 -- The periodic representation must have total mass one on the half-open cell.
 example {p : ℕ} (μ : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ} (hC : C.PosDef) :
