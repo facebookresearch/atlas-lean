@@ -14,7 +14,7 @@ Erdős Problem 183, as its record on the Erdős Problems site states it, asks to
 
 ## Sources
 
-- OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (2026), an unrefereed preprint.
+- [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 9](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), an unrefereed preprint
 - S. P. Radziszowski, [*Small Ramsey Numbers*](https://www.cs.rit.edu/~spr/ElJC/ejcram18.pdf), *Electronic Journal of Combinatorics*, Dynamic Survey DS1.18 (revision #18, 24 April 2026), §6.2(c),(e).
 - [Erdős Problem 183](https://www.erdosproblems.com/183), read 9 December 2026.
 - [Claimed statement: `erdos_183`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/I_MulticolorTriangleRamsey.lean)
