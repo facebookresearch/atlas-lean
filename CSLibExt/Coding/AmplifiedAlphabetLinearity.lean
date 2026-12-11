@@ -96,10 +96,12 @@ input words. Two output positions each read both coordinates, the first in the o
 and the second in reverse. The resulting pairs of $E$-symbols form a binary linear space,
 but are not the words of any $E$-linear subspace of $E^2$. This holds for every such $\phi$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.17, p. 232, with the grouping construction of
-Definition 11.5.1, p. 219. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.5, Definition 11.5.1, p. 219; §11.7, Exercise 11.17, p. 232.
+The exercise asks for failure of extension-field linearity in an amplified binary code. The
+opposite-order two-block counterexample for every binary coordinate bijection is constructed
+here. -/
 theorem reversed_blocks {F : Type*} [Field F] [CharP F 2] [Algebra (ZMod 2) F]
     (φ : (Bool → ZMod 2) ≃ₗ[ZMod 2] F) :
     let slot (j d : Bool) := if j then !d else d
