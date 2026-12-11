@@ -15,9 +15,12 @@ import Mathlib.Tactic
 /-!
 # Linearized polynomial coordinates for finite-field endomorphisms
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.4, Exercise 13.13, p. 288.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Proposition 13.3.2, pp. 281–282, and §13.4, Exercise 13.13,
+p. 288. The source describes trace coordinates of a linear identification with a base-field
+vector space and asks about linearized bijections. Here normalized extension-valued polynomials
+instead represent all base-linear endomorphisms of the extension.
 -/
 
 namespace Cslib.CodingTheory.LinearizedEndomorphism
@@ -29,10 +32,12 @@ variable {K : Type*} [Field K] {m : ℕ}
 /-- **Linearized polynomial from coefficients.** For a field $K$, a base size $q$ and an
 $m$-tuple of coefficients in $K$, form $\sum_{j<m}a_jX^{q^j}$ as a formal polynomial in $K[X]$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.3, Proposition 13.3.2, pp. 281–282 and §13.4, Exercise 13.13,
-p. 288 (linearized form). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Proposition 13.3.2, pp. 281–282, and §13.4, Exercise 13.13,
+p. 288. The proposition writes each base-field coordinate as a trace polynomial in powers q^j.
+Here arbitrary extension-field coefficients are used to define a formal polynomial, without
+requiring trace-coordinate relations. -/
 @[expose] public noncomputable def form (q : ℕ) (a : Fin m → K) : K[X] :=
   ∑ j, C (a j) * X ^ (q ^ j.val)
 
@@ -46,9 +51,12 @@ private lemma coeff_form {q : ℕ} (hq : 2 ≤ q) (a : Fin m → K) (j : Fin m) 
 $K$, the natural degree of the polynomial with exponents $q^j$ for $j<m$ is at most
 $q^{\max(0,m-1)}$, with natural degree zero for the zero polynomial.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.4, Exercise 13.13, p. 288 (degree bound for an endomorphism).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Proposition 13.3.2, pp. 281–282, and §13.4, Exercise 13.13,
+p. 288. The exact degree in the proposition concerns its nonzero trace coordinates. Here
+q^(m−1) is only an upper bound on the normalized extension-valued form for m>0, with the zero
+polynomial and empty tuple included by convention.
 -/
 public theorem natDegree_form_le {q : ℕ} (hq : 2 ≤ q) (a : Fin m → K) :
     (form q a).natDegree ≤ q ^ (m - 1) := by
@@ -97,10 +105,12 @@ $K$ a finite extension of dimension $m$ over $F$. The map from coefficient vecto
 to $F$-linear endomorphisms of $K$ given by $a↦(x↦\sum_j a_j x^{q^j})$ is a $K$-linear
 bijection, with $K$ acting on the outputs of endomorphisms.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.3, Proposition 13.3.2 and §13.4, Exercise 13.13, p. 288
-(endomorphism form, not a claim that each bijection attains the maximum degree). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Proposition 13.3.2, pp. 281–282, and §13.4, Exercise 13.13,
+p. 288. The proposition concerns the individual trace coordinates of an identification with
+F_q^m. Here evaluation gives a K-linear equivalence from K^m to the space of F-linear maps K→K,
+including nonbijective maps; their degrees need not be maximal. -/
 public noncomputable def linearizedEquiv : (Fin (finrank F K) → K) ≃ₗ[K] (K →ₗ[F] K) :=
   LinearEquiv.ofBijective (toEnd F K) ⟨toEnd_injective F K,
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (by
@@ -112,10 +122,12 @@ coordinate equivalence at every point of $K$. Each $F$-linear endomorphism is re
 by precisely one such coefficient tuple. The endomorphism space has dimension $m^2$ over
 $F$ and cardinality $q^{m^2}$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.3 and §13.4, Exercise 13.13, p. 288 (finite-dimensional
-endomorphism representation and count). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Proposition 13.3.2, pp. 281–282, and §13.4, Exercise 13.13,
+p. 288. The book discusses linearized representations in finite-field coordinates. Here
+uniqueness of the normalized coefficient tuple for every extension-valued endomorphism yields
+base-field dimension m² and cardinality q^(m²). -/
 public theorem representation :
     let q := Fintype.card F
     let m := finrank F K
@@ -137,9 +149,12 @@ public theorem representation :
 $F⊆K$ of extension degree $m$ and any normalized coefficient vector $a∈K^m$, the associated
 map on $K$ is bijective exactly when its polynomial has no nonzero root in $K$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.4, Exercise 13.13, p. 288 (invertible endomorphisms). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Proposition 13.3.2, pp. 281–282, and §13.4, Exercise 13.13,
+p. 288. The exercise asks about linearized bijections in the coordinate setting. For the
+normalized K-valued endomorphism polynomial, the equivalence of bijectivity with having no
+nonzero root in K is deduced here. -/
 public theorem bijective_iff (a : Fin (finrank F K) → K) :
     Function.Bijective ((form (Fintype.card F) a).eval ·) ↔
       ∀ x : K, (form (Fintype.card F) a).eval x = 0 → x = 0 := by
@@ -154,10 +169,12 @@ fields with $q=|F|$ and $m=[K:F]$. For each $j<m$, the coefficient vector with j
 $j$ represents the bijection $x↦x^{q^j}$ by the formal polynomial $X^{q^j}$, of degree $q^j$.
 Thus the last power attains the degree bound, while the zeroth power represents the identity.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.3 and §13.4, Exercise 13.13, p. 288 (degree examples for the
-endomorphism formulation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Proposition 13.3.2, pp. 281–282, and §13.4, Exercise 13.13,
+p. 288. The proposition gives exact degrees for trace coordinates, not for every K-valued
+bijection. Here individual Frobenius monomials show both attainment of the endomorphism degree
+bound and the smaller-degree identity when m>1. -/
 public theorem frobenius_coordinate (j : Fin (finrank F K)) :
     let q := Fintype.card F
     let a := Pi.single (M := fun _ : Fin (finrank F K) ↦ K) j 1
@@ -182,10 +199,12 @@ unique representative of their endomorphism composition (apply $b$ first) is the
 of the formal composition modulo $X^{|K|}-X$. Thus polynomial equality after reduction,
 not merely equality of the resulting functions, determines the new representative.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.3 and §13.4, Exercise 13.13, p. 288 (composition consequence
-of the endomorphism representation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Proposition 13.3.2, pp. 281–282, and §13.4, Exercise 13.13,
+p. 288. The source concerns a linearized-polynomial representation, not a composition algorithm
+for all endomorphisms. Here ordinary polynomial composition reduced modulo X^|K|−X gives the
+normalized composite. -/
 public theorem form_comp (a b : Fin (finrank F K) → K) :
     let q := Fintype.card F
     let e := linearizedEquiv F K
