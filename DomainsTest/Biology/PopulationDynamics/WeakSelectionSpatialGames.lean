@@ -30,9 +30,10 @@ example (u : ℝ) (hu : u ∈ Ioo 0 1) : reaction 2 2 u ≠ 0 ∧ reaction 0 0 u
 example {u : ℝ} (hu : u ∈ Ioo 0 1) :
     (reaction (-1) 3 u = 0 ↔ u = 1 / 4) ∧ (0 < reaction (-1) 3 u ↔ 1 / 4 < u) := by
   constructor
-  · convert interior_root_iff (a := -1) (b := 3) (by norm_num) hu using 2 <;> norm_num
-  · convert ((bistable_regime (a := -1) (b := 3) (by norm_num) (by norm_num)).2 u hu).1
-      using 2 <;> norm_num
+  · convert interior_root_iff (a := -1) (b := 3) (by norm_num) hu using 2
+    norm_num
+  · convert ((bistable_regime (a := -1) (b := 3) (by norm_num) (by norm_num)).2 u hu).1 using 2
+    norm_num
 
 -- Both orientations of imbalance and the standing-front boundary are distinguished.
 example : (∫ u in (0 : ℝ)..1, reaction (-1) 3 u) = 1 / 6 ∧

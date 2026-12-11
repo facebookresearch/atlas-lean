@@ -13,6 +13,7 @@ public import Mathlib.Basic.Real.Sign
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Tactic.FieldSimp
@@ -175,21 +176,24 @@ theorem dominance_regimes {a b u : ℝ} (hu : u ∈ Ioo 0 1) :
     (add_neg (mul_neg_of_pos_of_neg hv ha) (mul_neg_of_pos_of_neg hu.1 hb)),
     fun ha hb => mul_pos (mul_pos hu.1 hv) (add_pos (mul_pos hv ha) (mul_pos hu.1 hb))⟩
 
+private noncomputable def potential (a b x : ℝ) : ℝ :=
+  a / 2 * x ^ 2 + (b - 2 * a) / 3 * x ^ 3 - (b - a) / 4 * x ^ 4
+
+private theorem potential_hasDerivAt (a b x : ℝ) : HasDerivAt (potential a b) (reaction a b x) x := by
+  convert! ((((hasDerivAt_id' x).pow 2).const_mul (a / 2)).add
+    (((hasDerivAt_id' x).pow 3).const_mul ((b - 2 * a) / 3))).sub
+    (((hasDerivAt_id' x).pow 4).const_mul ((b - a) / 4)) using 1
+  simp [reaction]
+  ring
+
 /-- **Signed area of the reaction.** For arbitrary real endpoint advantages `a,b`, integrating
 from zero to one gives `(a+b)/12`.
 
 Sources: derived here by integrating R. Durrett, arXiv:1406.5876, (6.2). -/
 theorem integral_reaction (a b : ℝ) : (∫ u in (0 : ℝ)..1, reaction a b u) = (a + b) / 12 := by
-  let F := fun x : ℝ => a / 2 * x ^ 2 + (b - 2 * a) / 3 * x ^ 3 - (b - a) / 4 * x ^ 4
-  have hF (x : ℝ) : HasDerivAt F (reaction a b x) x := by
-    convert! ((((hasDerivAt_id' x).pow 2).const_mul (a / 2)).add
-      (((hasDerivAt_id' x).pow 3).const_mul ((b - 2 * a) / 3))).sub
-      (((hasDerivAt_id' x).pow 4).const_mul ((b - a) / 4)) using 1
-    simp [reaction]
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hF x)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => potential_hasDerivAt a b x)
     ((show Continuous (reaction a b) by unfold reaction; fun_prop).intervalIntegrable ..)]
-  dsimp [F]
+  unfold potential
   ring
 
 /-- **Bistable front and speed sign.** For diffusivity `D>0` and endpoint advantages `a<0<b`,
@@ -245,5 +249,80 @@ theorem bistable_front {a b D : ℝ} (ha : a < 0) (hb : 0 < b) (hD : 0 < D) :
     have hpos : 0 < 2 * k := by positivity
     have hg : 0 < 2 * (b - a) := mul_pos (by norm_num) (sub_pos.mpr (ha.trans hb))
     simp [c, Real.sign, div_lt_iff₀ hpos, lt_div_iff₀ hpos, div_lt_iff₀ hg, lt_div_iff₀ hg]
+
+private theorem sampled_slopes {U : ℝ → ℝ} (hU : Differentiable ℝ U) :
+    ∃ z : ℝ → ℝ, Tendsto z atBot atBot ∧ Tendsto z atTop atTop ∧
+      ∀ x, deriv U (z x) = U (x + 1) - U x := by
+  have hm (x : ℝ) := exists_deriv_eq_slope U (show x < x + 1 by linarith)
+    hU.continuous.continuousOn hU.differentiableOn
+  choose z hz he using hm
+  refine ⟨z, tendsto_atBot_mono (fun x => (hz x).2.le) (tendsto_atBot_add_const_right atBot 1 tendsto_id),
+    tendsto_atTop_mono (fun x => (hz x).1.le) tendsto_id, ?_⟩
+  simpa using he
+
+/-- **Every decreasing front has the signed-area speed criterion.** For real `a,b,D,c`, let
+`U` and its derivative be everywhere differentiable, `U` strictly decreasing from limit one at
+`-∞` to zero at `+∞`, and `D U'' + c U' + reaction a b U = 0` everywhere. The sign of `c`
+is the sign of the integral of the reaction from zero to one. Neither decay of `U'` nor finite
+energy is a hypothesis. In particular, this applies to any such bistable front, not only to
+the explicit sigmoid profile.
+
+Sources: R. Durrett, arXiv:1406.5876, §§6.1 and 13.2 (front direction); the energy argument
+for the signed-area identity of signs is derived here. -/
+theorem front_speed_sign {a b D c : ℝ} {U : ℝ → ℝ} (hU : Differentiable ℝ U)
+    (hV : Differentiable ℝ (deriv U)) (hdec : StrictAnti U)
+    (hleft : Tendsto U atBot (𝓝 1)) (hright : Tendsto U atTop (𝓝 0))
+    (hode : ∀ x, D * deriv (deriv U) x + c * deriv U x + reaction a b (U x) = 0) :
+    Real.sign c = Real.sign (∫ u in (0 : ℝ)..1, reaction a b u) := by
+  let E := fun x => D / 2 * deriv U x ^ 2 + potential a b (U x)
+  have hE (x : ℝ) : HasDerivAt E (-c * deriv U x ^ 2) x := by
+    convert! ((((hV x).hasDerivAt.pow 2).const_mul (D / 2)).add
+      ((potential_hasDerivAt a b (U x)).comp x (hU x).hasDerivAt)) using 1
+    linear_combination -(deriv U x) * hode x
+  obtain ⟨z, hzL, hzR, hz⟩ := sampled_slopes hU
+  have hend {l : Filter ℝ} {w : ℝ} (hw : Tendsto U l (𝓝 w)) (hs : Tendsto z l l)
+      (hshift : Tendsto (fun x : ℝ => x + 1) l l) :
+      Tendsto (fun x => E (z x)) l (𝓝 (potential a b w)) := by
+    have hzero : Tendsto (fun x => deriv U (z x)) l (𝓝 0) := by
+      simp_rw [hz]
+      simpa only [Function.comp_def, sub_self] using (hw.comp hshift).sub hw
+    simpa only [zero_pow (by decide : 2 ≠ 0), mul_zero, zero_add] using
+      ((hzero.pow 2).const_mul (D / 2)).add
+        ((potential_hasDerivAt a b w).continuousAt.tendsto.comp (hw.comp hs))
+  have hL := hend hleft hzL (tendsto_atBot_add_const_right atBot 1 tendsto_id)
+  have hR := hend hright hzR (tendsto_atTop_add_const_right atTop 1 tendsto_id)
+  have harea : potential a b 1 - potential a b 0 = ∫ u in (0 : ℝ)..1, reaction a b u := by
+    rw [integral_reaction]
+    unfold potential
+    ring
+  rw [← harea]
+  by_cases hc : c = 0
+  · subst c
+    have hconst := is_const_of_deriv_eq_zero (fun x => (hE x).differentiableAt)
+      (fun x => by simpa using (hE x).deriv)
+    have heq : (fun x => E (z x)) = fun _ => E 0 := funext fun x => hconst _ _
+    rw [heq] at hL hR
+    rw [tendsto_nhds_unique hL tendsto_const_nhds, tendsto_nhds_unique hR tendsto_const_nhds,
+      sub_self]
+  · let H := fun x => c * E x
+    have hH (x : ℝ) : HasDerivAt H (-(c * deriv U x) ^ 2) x := by
+      convert! (hE x).const_mul c using 1
+      ring
+    have hanti := antitone_of_deriv_nonpos (fun x => (hH x).differentiableAt)
+      (fun x => (hH x).deriv.trans_le (neg_nonpos.mpr (sq_nonneg _)))
+    have hbounds (x : ℝ) : c * potential a b 0 ≤ H x ∧ H x ≤ c * potential a b 1 :=
+      ⟨le_of_tendsto (hR.const_mul c) ((hzR.eventually_ge_atTop x).mono fun _ h => hanti h),
+       ge_of_tendsto (hL.const_mul c) ((hzL.eventually_le_atBot x).mono fun _ h => hanti h)⟩
+    have hstrict : c * potential a b 0 < c * potential a b 1 := by
+      refine lt_of_le_of_ne ((hbounds 0).1.trans (hbounds 0).2) fun he => ?_
+      have hconst : H = fun _ => c * potential a b 0 := funext fun x =>
+        le_antisymm ((hbounds x).2.trans he.ge) (hbounds x).1
+      have hd := (hH (z 0)).deriv
+      rw [hconst, deriv_const] at hd
+      have hs : deriv U (z 0) < 0 := by simpa [hz] using sub_neg.mpr (hdec (zero_lt_one' ℝ))
+      exact (sq_pos_of_ne_zero (mul_ne_zero hc hs.ne)).ne' (by linarith only [hd])
+    rcases lt_or_gt_of_ne hc with hn | hp
+    · rw [Real.sign_of_neg hn, Real.sign_of_neg (sub_neg.mpr ((mul_lt_mul_left_of_neg hn).mp hstrict))]
+    · rw [Real.sign_of_pos hp, Real.sign_of_pos (sub_pos.mpr ((mul_lt_mul_left₀ hp).mp hstrict))]
 
 end SpatialEvolutionaryGame
