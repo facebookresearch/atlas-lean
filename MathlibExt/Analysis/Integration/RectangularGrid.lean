@@ -70,9 +70,9 @@ coordinate intervals $(a_i+j_i w_i,a_i+(j_i+1)w_i]$, where $w_i=(b_i-a_i)/m_i$ a
 over all index tuples with $0\le j_i<m_i$. Their closures cover the entire closed rectangle.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.1, partition
-construction following Definition 10.1.1, pp. 91–92, and §10.7, Exercise 10.7.4, p. 138. The
-prescribed-count formula and the half-open grid with closed-face coverage are derived here
-for nondegenerate sides. -/
+construction following Definition 10.1.1, pp. 91–92, and posed as an exercise in §10.7, Exercise
+10.7.4, p. 138. The prescribed-count formula and the half-open grid with closed-face coverage are
+derived here for nondegenerate sides. -/
 theorem exists_partition_of_counts [Fintype ι] (I : Box ι) (m : ι → ℕ) (hm : ∀ i, 0 < m i) :
     ∃ π : Prepartition I, π.IsPartition ∧ (π.boxes : Set (Box ι)) = range (gridCell I m) ∧
       π.boxes.card = ∏ i, m i ∧
@@ -150,10 +150,10 @@ inclusive. For some positive counts $m_i$, its cells are exactly the products of
 spaced coordinate intervals. The closed cells cover the closed rectangle; the half-open cells
 partition the half-open rectangle exactly.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.7, Exercise
-10.7.4, p. 138, with the partition convention of §10.1. The explicit sufficient threshold and
-equally spaced cuts for nondegenerate sides, with half-open representatives and closed-face
-coverage, are derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.7, Exercise 10.7.4, p. 138, with the partition convention of §10.1. The explicit sufficient
+threshold and equally spaced cuts for nondegenerate sides, with half-open representatives and
+closed-face coverage, are derived here. -/
 theorem exists_partition_side_between (I : Box ι) {δ : ℝ} (hδ : 0 < δ)
     (hle : ∀ i, δ ≤ I.upper i - I.lower i) : ∃ π : Prepartition I, π.IsPartition ∧
       (∃ m : ι → ℕ, (∀ i, 0 < m i) ∧ (π.boxes : Set (Box ι)) = range (gridCell I m)) ∧
@@ -186,10 +186,10 @@ with pairwise disjoint interiors. Its cells are exactly the products formed by d
 into $m_i>0$ equal intervals for each $i$. Every side of every cell has length in
 $[\delta/2,\delta]$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.7, Exercise
-10.7.4, p. 138. The side lengths of the original rectangle are positive, as is necessary to
-partition it into subrectangles with a positive lower bound on each side. Equally spaced
-subdivisions in each coordinate are obtained here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.7, Exercise 10.7.4, p. 138. The side lengths of the original rectangle are positive, as is
+necessary to partition it into subrectangles with a positive lower bound on each side. Equally
+spaced subdivisions in each coordinate are derived here. -/
 theorem eventually_closed_rectangle_partition (I : Box ι) :
     ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∃ s : Finset (Box ι),
       (∃ m : ι → ℕ, (∀ i, 0 < m i) ∧ (s : Set (Box ι)) = range (gridCell I m)) ∧
