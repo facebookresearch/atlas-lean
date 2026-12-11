@@ -272,12 +272,13 @@ For a vector $a$ and a homogeneous $X$ of grade $r$, one has $aX=a\lrcorner X+a\
 with no components in other grades. The contraction is $(aX-(-1)^r Xa)/2$ in grade $r-1$
 (zero for $r=0$); the outer product is $(aX+(-1)^r Xa)/2$ in grade $r+1$.
 
-Source: D. Hestenes, H. Li and A. Rockwood, *New Algebraic Tools for Classical Geometry*,
-§1.2, (1.4)–(1.13), (1.26) and (1.29), pp. 3–6 of the
-[authors’ copy](https://davidhestenes.net/geocalc/pdf/CompGeom-ch1.pdf), for finite-dimensional
-real geometric algebra. The field-general formulas with no dimension bound, their identification
-with transported exterior multiplication and contraction, and the two equivalences for vectors
-are derived here. -/
+Source: D. Hestenes, H. Li and A. Rockwood, *New Algebraic Tools for Classical Geometry*, [§1.2,
+pp. 3–7](https://davidhestenes.net/geocalc/pdf/CompGeom-ch1.pdf), for finite-dimensional real
+geometric algebra. See (1.4)–(1.13) for the decomposition and grade projections, (1.26) and
+(1.29) for the parity signs, and the paragraph after Fig. 1.1 for the exterior product and
+linear dependence. The formulas over any field with two invertible and no dimension bound, their
+identification with transported exterior multiplication and contraction, and the two
+equivalences for vectors in this generality are derived here. -/
 theorem inner_outer_decomposition {K V : Type*} [Field K] [Invertible (2 : K)]
     [AddCommGroup V] [Module K V] (Q : QuadraticForm K V) :
     let Φ := equivExterior Q
