@@ -131159,6 +131159,8 @@
 "MathlibExt.InformationTheory.TraceReconstruction.traceLaw_one": "377e17d740046554",
 "MathlibExt.InformationTheory.TraceReconstruction.traceLaw_zero": "5a4e3f2dcf64fc5c",
 "MathlibExt.InformationTheory.TraceReconstruction.traceOfMask": "c4b00c7d1767c91b",
+"MathlibExt.InformationTheory.UniformIntegerExtractor.blockEquiv": "da541ede85acb4d5",
+"MathlibExt.InformationTheory.UniformIntegerExtractor.extract": "7eadf13593a11fb2",
 "MathlibExt.InformationTheory.VectorGaussianKL.integrable_llr_multivariateGaussian": "f3d177a4e5a55f9e",
 "MathlibExt.InformationTheory.VectorGaussianKL.integrable_quadratic_multivariateGaussian": "9fa1528ec60ce8b9",
 "MathlibExt.InformationTheory.VectorGaussianKL.integral_quadratic_multivariateGaussian": "f250d268b822f351",
