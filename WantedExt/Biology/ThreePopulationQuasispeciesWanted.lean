@@ -70,6 +70,7 @@ def AsymptoticallyStableOn (S : Set State) (F : State → State) (p : State) : P
 
 /-- For fitnesses $f \in \mathbb{R}^3$, fidelities $s \mapsto (Q(s), R(s))$, curves $p, v$ in
 $\mathbb{R}^3$ and $c \in \mathbb{R}$: for some $\varepsilon, \eta > 0$,
+
 - $p$ and $v$ are $C^2$ on $(c - \varepsilon, c + \varepsilon)$, and for $|s - c| < \varepsilon$
   the points $p(s)$ and $v(s)$ lie on the plane $x_0 + x_1 + x_2 = 1$ and are equilibria of the
   model with fidelities $Q(s), R(s)$;
