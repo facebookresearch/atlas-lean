@@ -1,6 +1,6 @@
 # First-order logic on process executions
 
-An execution $w=(a_1,p_1)(a_2,p_2)\cdots$ determines a first-order structure with universe the **disjoint union** of its positions and the whole population of processes. The three unary type predicates select the system-only, environment-only and shared processes, respectively. For each action $a$, the unary predicate $a(x)$ holds exactly at positions labelled $a$. Equality is identity in this universe.
+A population $\mathbb{P}$ and a $\mathbb{P}$-execution $w=(a_1,p_1)(a_2,p_2)\cdots$ together determine a first-order structure whose universe is the **disjoint union** of the processes in $\mathbb{P}$ and the positions of $w$. The three unary type predicates select the system-only, environment-only and shared processes, respectively. For each action $a$, the unary predicate $a(x)$ holds exactly at positions labelled $a$. Equality is identity in this universe.
 
 The equivalence classes of $\sim$ are the sets consisting of one process $p$ together with all positions $i$ for which $p_i=p$. In particular, an idle process forms a singleton class. The relations $<$ and $+1$ hold only between positions: they are their strict order and the relation from a position to its immediate successor.
 
