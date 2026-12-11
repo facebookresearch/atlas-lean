@@ -1031,7 +1031,8 @@ private theorem crosses_shortcut (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimple
     · exact har he.symm
     · have he := N.unique_entering hw (N.switched_incoming s r)
       exact hap (N.full_antisymm
-        ((congrArg (fun k => Relation.ReflTransGen N.toDigraph.Adj a k) he).mp (N.ancestor_full haw))
+        ((congrArg (fun k => Relation.ReflTransGen N.toDigraph.Adj a k) he).mp
+          (N.ancestor_full haw))
         hpa)
   exact ⟨a, aC, q, hqC, x, z, y, (hx s).head (av s),
     Set.disjoint_left.mp (N.siblings_disjoint (av t) (aq t) hbq) (hx t),
@@ -1058,5 +1059,113 @@ theorem IsLevelOne.displayedClusters_ne_of_nontrivial {N : RootedBinaryNetwork X
     (hst : s r ≠ t r) : N.displayedClusters s ≠ N.displayedClusters t := by
   obtain ⟨_, c, hc, hm, hlen⟩ := hr
   exact N.ne_of_crosses (N.crosses_nontrivial hN hc hlen r hm s t hst)
+
+private abbrev bridgeSide (u v : V) : Set V := {w | (N.toGraph.toSimpleGraph.deleteEdges
+  {s(N.vertex u, N.vertex v)}).Reachable (N.vertex v) (N.vertex w)}
+
+private theorem crossing_cut (hN : N.IsLevelOne) {s t : N.Switching} {S T : Set V}
+    (hS : N.CrossesAt s t S) (hT : N.CrossesAt s t T) {u v : V} (huv : N.toDigraph.Adj u v)
+    (hbr : N.toGraph.toSimpleGraph.IsBridge s(N.vertex u, N.vertex v))
+    (hIn : S ⊆ N.bridgeSide u v) (hOut : ∀ w ∈ T, w ∉ N.bridgeSide u v) :
+    ∃ B ∈ N.displayedClusters s,
+      CrossingClustersOn (N.displayedClusters s) (N.displayedClusters t) B ∧
+      ∀ b ∈ B, CrossingClustersOn (N.displayedClusters s) (N.displayedClusters t)
+        (insert b Bᶜ) := by
+  let B : Set X := {x | N.leaf x ∈ N.bridgeSide u v}
+  have cone (σ : N.Switching) : N.switchedCluster σ v = B :=
+    N.switchedCluster_eq_bridgeSide huv hbr σ
+  obtain ⟨a₀, ha₀⟩ := hN.isTreeChild.exists_persistent_leaf v
+  have hB : B.Nonempty := ⟨a₀, (cone s) ▸ ha₀ s⟩
+  refine ⟨B, ⟨hB, v, cone s⟩, ?_, ?_⟩
+  · obtain ⟨p, hp, q, hq, x, y, z, hx, hx', hy, hy', hz, hz'⟩ := hS
+    have below (σ : N.Switching) {w : V} (hw : w ∈ S) : N.switchedCluster σ w ⊆ B := by
+      intro j hj
+      exact (N.bridge_reach huv hbr σ _).mp (((N.bridge_reach huv hbr σ w).mpr (hIn hw)).trans hj)
+    exact ⟨_, ⟨⟨x, hx⟩, p, rfl⟩, _, ⟨⟨y, hy'⟩, q, rfl⟩,
+      x, below s hp hx, y, below t hq hy', z, below s hp hz, hx, hx', hy, hy', hz, hz'⟩
+  · intro b hb
+    obtain ⟨p, hp, q, hq, x, y, z, hx, hx', hy, hy', hz, hz'⟩ := hT
+    classical
+    let rep (j : X) := if j ∈ B then b else j
+    have mem (j : X) : rep j ∈ insert b Bᶜ := by by_cases hj : j ∈ B <;> simp [rep, hj]
+    have constant (σ : N.Switching) {w : V} (hw : w ∈ T) {i j : X} (hi : i ∈ B) (hj : j ∈ B)
+        (hm : i ∈ N.switchedCluster σ w) : j ∈ N.switchedCluster σ w := by
+      have hvi : i ∈ N.switchedCluster σ v := (cone σ).symm ▸ hi
+      rcases N.ancestors_comparable σ hm hvi with reach | reach
+      · exact reach.trans (show j ∈ N.switchedCluster σ v from (cone σ).symm ▸ hj)
+      · exact (hOut w hw ((N.bridge_reach huv hbr σ w).mp reach)).elim
+    have keep (σ : N.Switching) {w : V} (hw : w ∈ T) (j : X) :
+        rep j ∈ N.switchedCluster σ w ↔ j ∈ N.switchedCluster σ w := by
+      by_cases hj : j ∈ B
+      · simpa [rep, hj] using (Iff.intro (constant σ hw hb hj) (constant σ hw hj hb))
+      · simp [rep, hj]
+    exact ⟨_, ⟨⟨x, hx⟩, p, rfl⟩, _, ⟨⟨y, hy'⟩, q, rfl⟩,
+      rep x, mem x, rep y, mem y, rep z, mem z, (keep s hp x).mpr hx,
+      fun h => hx' ((keep t hq x).mp h), fun h => hy ((keep s hp y).mp h),
+      (keep t hq y).mpr hy', (keep s hp z).mpr hz, (keep t hq z).mpr hz'⟩
+
+private theorem separate_cycles (hN : N.IsLevelOne) {s t : N.Switching}
+    {r j : N.Reticulation} (hrj : r ≠ j) (hr : N.IsNontrivialReticulation r)
+    (hj : N.IsNontrivialReticulation j) (ds : s r ≠ t r) (dt : s j ≠ t j) :
+    ∃ B ∈ N.displayedClusters s,
+      CrossingClustersOn (N.displayedClusters s) (N.displayedClusters t) B ∧
+      ∀ b ∈ B, CrossingClustersOn (N.displayedClusters s) (N.displayedClusters t)
+        (insert b Bᶜ) := by
+  obtain ⟨a, c, hc, hrc, hl⟩ := hr
+  obtain ⟨b, d, hd, hjd, hl'⟩ := hj
+  have dis : ∀ v ∈ c.support, v ∉ d.support := by
+    intro v hv hv'
+    have he := hN.2 d c hd hc ⟨v, hv', hv⟩
+    obtain ⟨e, hej, hj⟩ := (Walk.mem_support_iff_exists_mem_edges_of_not_nil hd.not_nil).mp hjd
+    exact hrj (hN.eq_reticulation_of_mem_cycle hc r j hrc
+      ((Walk.mem_support_iff_exists_mem_edges_of_not_nil hc.not_nil).mpr ⟨e, (he e).mp hej, hj⟩))
+  have cs := N.crosses_nontrivial hN hc hl r hrc s t ds
+  have ct := N.crosses_nontrivial hN hd hl' j hjd s t dt
+  obtain ⟨x, hx, y, hy, hxy, left, right⟩ := c.exists_exit_between_disjoint_supports d dis
+    (N.connected.preconnected a b)
+  have hbr := hN.isBridge_of_incident_cycle c hc hx hxy
+    (fun he => hy (c.snd_mem_support_of_mem_edges he))
+  have hu : N.toDigraph.Adj x.1 y.1 ∨ N.toDigraph.Adj y.1 x.1 := by
+    obtain ⟨e, h | h⟩ := hxy.2
+    · exact Or.inl ⟨e, h.1, h.2⟩
+    · exact Or.inr ⟨e, h.1, h.2⟩
+  rcases hu with hu | hu
+  · refine N.crossing_cut hN ct cs hu hbr (fun w hw => right _ hw) ?_
+    intro w hw hside
+    exact (SimpleGraph.isBridge_iff.mp hbr) ((left _ hw).trans hside.symm)
+  · have hb' : N.toGraph.toSimpleGraph.IsBridge s(y, x) := Sym2.eq_swap ▸ hbr
+    refine N.crossing_cut hN cs ct hu hb' ?_ ?_
+    · intro w hw
+      change (N.toGraph.toSimpleGraph.deleteEdges {s(y, x)}).Reachable x (N.vertex w)
+      rw [Sym2.eq_swap (a := y) (b := x)]; exact left _ hw
+    · intro w hw hside
+      change (N.toGraph.toSimpleGraph.deleteEdges {s(y, x)}).Reachable x (N.vertex w) at hside
+      rw [Sym2.eq_swap (a := y) (b := x)] at hside
+      exact (SimpleGraph.isBridge_iff.mp hbr) (hside.trans (right _ hw).symm)
+
+private theorem displayed_laminar (s : N.Switching) : ∀ A ∈ N.displayedClusters s,
+    ∀ B ∈ N.displayedClusters s, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B := by
+  rintro _ ⟨_, u, rfl⟩ _ ⟨_, v, rfl⟩
+  by_cases h : Disjoint (N.switchedCluster s u) (N.switchedCluster s v)
+  · exact Or.inr (Or.inr h)
+  obtain ⟨x, hu, hv⟩ := Set.not_disjoint_iff.mp h
+  rcases N.ancestors_comparable s hu hv with h | h
+  · exact Or.inr (Or.inl (fun j hj => h.trans hj))
+  · exact Or.inl (fun j hj => h.trans hj)
+
+/-- In a finite rooted binary level-1 network, suppose two switchings disagree at two distinct
+non-trivial reticulations. Their displayed trees are not related by one rooted subtree prune and
+regraft. This includes nested cycles: replacing an entire pendant region by a representative leaf
+preserves the conflicting rooted triple on the other side of the separating bridge.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Lemma 5.5, exclusion of nonpartner edges. -/
+theorem IsLevelOne.not_adj_of_two_nontrivial {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOne)
+    (s t : N.Switching) {r j : N.Reticulation} (hrj : r ≠ j) (hr : N.IsNontrivialReticulation r)
+    (hj : N.IsNontrivialReticulation j) (ds : s r ≠ t r) (dt : s j ≠ t j) :
+    ¬ (clusterSPRGraph (Set.range N.displayedClusters)).Adj
+      ⟨_, Set.mem_range_self s⟩ ⟨_, Set.mem_range_self t⟩ := by
+  obtain ⟨B, hB, h₁, h₂⟩ := N.separate_cycles hN hrj hr hj ds dt
+  exact not_clusterSPRGraph_adj_of_crossings (N.displayed_laminar s)
+    (N.displayed_laminar t) hB h₁ h₂
 
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
