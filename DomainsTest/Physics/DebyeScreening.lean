@@ -15,7 +15,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 # Numerical checks for Debye screening near a charged plane
 
 The examples in `DomainsTest.Physics.DebyeScreening` instantiate
-`Domains.Physics.debye_screening` at bulk densities `n₀ = 1`, charge `qₑ = 1`,
+`WantedExt.Physics.debye_screening` at bulk densities `n₀ = 1`, charge `qₑ = 1`,
 temperature `T = 1`, Boltzmann constant `k = 1`, permittivity `ε = 2` and surface charge
 `σ = 3`, where the Debye length is `debye 1 2 1 1 1 = 1`. They check the Debye-length value,
 the oddness of the nonlinear right-hand side, both directions of the general-solution
@@ -35,7 +35,7 @@ https://www.feynmanlectures.caltech.edu/II_07.html.
 namespace DomainsTest.Physics.DebyeScreening
 
 open Filter Set Topology
-open Domains.Physics
+open WantedExt.Physics
 open WantedExt.Biology.Biophysics.GouyChapmanWanted
 
 /-- The screened system at `n₀ = qₑ = T = k = 1`, `ε = 2`, `σ = 3`. -/
