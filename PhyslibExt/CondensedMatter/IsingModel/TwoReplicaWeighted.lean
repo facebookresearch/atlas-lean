@@ -63,24 +63,27 @@ lemma sources_edgeFinset_eq (n : Current V) : sources G.edgeFinset n = Sharpness
 
 /-! ## B. Reflection preserves split weights -/
 
+omit [DecidableEq V] in
+/-- For a graph `G` on a finite vertex type with decidable adjacency, suppose `K e ≤ m e` for every
+unordered vertex pair `e`. Then `w(K) w(m - K) = (∏_{e ∈ E(G)} binom(m_e, K_e)) w(m)`. -/
+private lemma weight_split_eq (β : ℝ) (J : Sym2 V → ℝ) {m K : Current V} (hK : ∀ e, K e ≤ m e) :
+    Sharpness.weight G β J K * Sharpness.weight G β J (fun e => m e - K e)
+      = (∏ e ∈ G.edgeFinset, (Nat.choose (m e) (K e) : ℝ)) * Sharpness.weight G β J m := by
+  have hcompl : (fun e => K e + (m e - K e)) = m := funext fun e => Nat.add_sub_cancel' (hK e)
+  rw [Sharpness.weight_mul_eq G β J K (fun e => m e - K e), hcompl]
+  congr 1
+  refine Finset.prod_congr rfl (fun e _ => ?_)
+  rw [Nat.add_sub_cancel' (hK e)]
+
 lemma weight_reflect_split_eq (β : ℝ) (J : Sym2 V → ℝ) (m : Current V) (P : Finset (Sym2 V))
     {K : Current V} (hK : ∀ e, K e ≤ m e) :
     Sharpness.weight G β J (reflect m P K)
         * Sharpness.weight G β J (fun e => m e - reflect m P K e)
       = Sharpness.weight G β J K * Sharpness.weight G β J (fun e => m e - K e) := by
-  have hcompl_K : (fun e => K e + (m e - K e)) = m := by
-    funext e; exact Nat.add_sub_cancel' (hK e)
-  have hRle := reflect_le m P hK
-  have hcompl_R : (fun e => reflect m P K e + (m e - reflect m P K e)) = m := by
-    funext e; exact Nat.add_sub_cancel' (hRle e)
-  rw [Sharpness.weight_mul_eq G β J (reflect m P K) (fun e => m e - reflect m P K e),
-      Sharpness.weight_mul_eq G β J K (fun e => m e - K e), hcompl_R, hcompl_K]
+  rw [weight_split_eq G β J (reflect_le m P hK), weight_split_eq G β J hK]
   congr 1
   refine Finset.prod_congr rfl (fun e _ => ?_)
   congr 1
-  have hr : reflect m P K e + (m e - reflect m P K e) = m e := Nat.add_sub_cancel' (hRle e)
-  have hk : K e + (m e - K e) = m e := Nat.add_sub_cancel' (hK e)
-  rw [hr, hk]
   unfold reflect
   by_cases h : e ∈ P
   · simp only [ite_eq_left h]; rw [Nat.choose_symm (hK e)]
@@ -189,14 +192,7 @@ lemma ising_two_point_switching (β : ℝ) (J : Sym2 V → ℝ) (m : Current V) 
   refine Finset.sum_congr rfl (fun K _ => ?_)
   by_cases hA : Sharpness.sources G K.1 = A
   · simp only [ite_eq_left hA]
-    have hcompl : (fun e => K.1 e + (m e - K.1 e)) = m := by
-      funext e; exact Nat.add_sub_cancel' (K.2 e)
-    rw [Sharpness.weight_mul_eq G β J K.1 (fun e => m e - K.1 e), hcompl]
-    have hbin : (∏ e ∈ G.edgeFinset, ((K.1 e + (m e - K.1 e)).choose (K.1 e) : ℝ))
-        = ∏ e ∈ G.edgeFinset, ((m e).choose (K.1 e) : ℝ) := by
-      refine Finset.prod_congr rfl (fun e _ => ?_)
-      rw [Nat.add_sub_cancel' (K.2 e)]
-    rw [hbin]; ring
+    rw [weight_split_eq G β J K.2]; ring
   · simp only [ite_eq_right hA, mul_zero]
 
 end Ising
