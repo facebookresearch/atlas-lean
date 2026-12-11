@@ -21,6 +21,15 @@ example (x : ℝ) : seasonStep 3 2 1 1 1 (Measure.dirac 1) (Measure.dirac (-1))
     (fun y => y) (fun _ => 1) x = ((x - 1) ^ 2 - (x - 1), 3 - (x + 1) ^ 2) := by
   simp [seasonStep, reaction, Prod.ext_iff] <;> ring
 
+-- For water initially equal to x², a jump of −√T transports a value T to the origin.
+-- The water residual there is T − 1, not zero: consistency is a limit, not exact at finite T.
+example {T : ℝ} (hT : 0 < T) :
+    seasonResidual 0 0 T (Measure.dirac 0) (Measure.dirac (-1))
+      (fun _ _ => 0) (fun _ x => x ^ 2) 0 0 = (0, T - 1) := by
+  simp [seasonResidual, seasonStep, reaction, Real.sq_sqrt hT.le, Prod.ext_iff]
+  field_simp
+  <;> ring
+
 -- At the rainfall threshold the two non-desert roots coalesce.
 example (u w : ℝ) : reaction 4 2 u w = 0 ↔ (u = 0 ∧ w = 4) ∨ (u = 1 ∧ w = 2) := by
   rw [reaction_eq_zero_iff (by norm_num) (by norm_num)]

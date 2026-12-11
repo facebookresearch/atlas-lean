@@ -237,25 +237,32 @@ private theorem avg_bound (μ : Measure ℝ) [IsProbabilityMeasure μ]
   refine ⟨hfi, ?_⟩
   have h := norm_integral_le_of_norm_le ((hm k).const_mul (s ^ 3 * C)) hbound
   dsimp [e] at h
-  rw [integral_sub hfi hq, hIq, integral_const_mul, Real.norm_eq_abs, mul_assoc] at h
-  exact h
+  rw [integral_sub hfi hq, hIq, integral_const_mul, Real.norm_eq_abs] at h
+  simpa only [avg, mul_assoc] using h
 
 private theorem avg_asymptotic (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (hm : ∀ k : ℕ, Integrable (fun z : ℝ => (1 + |z|) ^ k) μ)
     {f : ℝ → ℝ} (hf : f.HasTemperateGrowth) (x : ℝ) :
     Tendsto (fun T => (avg μ (√T) f x - approx μ (√T) f x) / T) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨K, _, hK⟩ := avg_bound μ hm hf x
+  have hsqrt : Tendsto Real.sqrt (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    simpa only [Real.sqrt_zero] using
+      (Real.continuous_sqrt.tendsto (0 : ℝ)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
   have hlim : Tendsto (fun T : ℝ => √T * K) (𝓝[>] 0) (𝓝 0) := by
-    simpa using (Real.continuous_sqrt.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).mul_const K
-  apply tendsto_zero_iff_abs_tendsto_zero.mpr
+    simpa only [zero_mul] using hsqrt.mul_const K
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  simp only [Real.norm_eq_abs]
   refine squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) ?_ hlim
-  filter_upwards [self_mem_nhdsWithin, eventually_lt_nhdsWithin_of_lt (show (0 : ℝ) < 1 by norm_num)] with T hT hT1
+  filter_upwards [self_mem_nhdsWithin, (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num)).filter_mono
+    nhdsWithin_le_nhds] with T hT hT1
   have ht : 0 < T := hT
-  have hs : √T ∈ Icc (0 : ℝ) 1 := ⟨Real.sqrt_nonneg _, by simpa using Real.sqrt_le_sqrt hT1.le⟩
+  have hs : √T ∈ Icc (0 : ℝ) 1 := ⟨Real.sqrt_nonneg _, by
+    simpa using Real.sqrt_le_sqrt (le_of_lt (show T < 1 from hT1))⟩
   rw [abs_div, abs_of_pos ht, div_le_iff₀ ht]
   calc
     _ ≤ _ := (hK (√T) hs).2
-    _ = _ := by nlinarith [Real.sq_sqrt ht.le, show (√T) ^ 3 * K = √T * K * (√T) ^ 2 by ring]
+    _ = √T * K * (√T) ^ 2 := by ring
+    _ = _ := by rw [Real.sq_sqrt ht.le]
 
 private theorem avg_tendsto (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (hm : ∀ k : ℕ, Integrable (fun z : ℝ => (1 + |z|) ^ k) μ)
@@ -277,8 +284,8 @@ private theorem time_slope {v : ℝ → ℝ} {t : ℝ} (hv : DifferentiableWithi
   have ha : Tendsto (fun T : ℝ => t + T) (𝓝[>] 0) (𝓝[>] t) := by
     apply tendsto_nhdsWithin_iff.mpr
     refine ⟨?_, ?_⟩
-    · simpa using (continuous_const.add continuous_id |>.continuousAt.tendsto.mono_left nhdsWithin_le_nhds :
-        Tendsto (fun T : ℝ => t + T) (𝓝[>] 0) (𝓝 (t + 0)))
+    · have hc : Continuous (fun T : ℝ => t + T) := by fun_prop
+      simpa only [add_zero] using (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
     · filter_upwards [self_mem_nhdsWithin] with T hT using lt_add_of_pos_right _ hT
   simpa [Function.comp_def, slope_def_module, smul_eq_mul, div_eq_inv_mul] using hs.comp ha
 
@@ -294,20 +301,20 @@ private theorem component_limit (μ : Measure ℝ) [IsProbabilityMeasure μ]
   obtain ⟨_, _, hj⟩ := avg_bound μ hm hr x
   have hh := ((tendsto_const_nhds (x := derivWithin v (Ici t) t)).sub (time_slope hv)).add
     (avg_asymptotic μ hm hf x) |>.add ((avg_tendsto μ hm hr x).sub_const (r x))
-  simp only [sub_self, zero_add, add_zero] at hh
+  simp only [sub_self, add_zero] at hh
   apply hh.congr'
-  filter_upwards [h₁, self_mem_nhdsWithin, eventually_lt_nhdsWithin_of_lt (show (0 : ℝ) < 1 by norm_num)] with T hmean hT hsmall
+  filter_upwards [h₁, self_mem_nhdsWithin, (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num)).filter_mono
+    nhdsWithin_le_nhds] with T hmean hT hsmall
   have ht : 0 < T := hT
-  have hs : √T ∈ Icc (0 : ℝ) 1 := ⟨Real.sqrt_nonneg _, by simpa using Real.sqrt_le_sqrt hsmall.le⟩
+  have hs : √T ∈ Icc (0 : ℝ) 1 := ⟨Real.sqrt_nonneg _, by
+    simpa using Real.sqrt_le_sqrt (le_of_lt (show T < 1 from hsmall))⟩
   have he : approx μ (√T) f x = f x + T * (b T * deriv f x + d * iteratedDeriv 2 f x) := by
     unfold approx
     rw [Real.sq_sqrt ht.le, h₂]
     linear_combination -(deriv f x) * hmean
-  dsimp only
   rw [integral_add (hi _ hs).1 ((hj _ hs).1.const_mul T), integral_const_mul, hx, he]
   unfold avg
-  field_simp
-  <;> ring
+  field_simp [ht.ne'] <;> ring
 
 /-- Equation-level consistency: at a site `x` and time `t`, the PDE residual minus the
 seasonal residual tends to zero as `T → 0⁺` (not a convergence theorem for solutions).
@@ -344,6 +351,7 @@ theorem residual_consistency (A B d : ℝ) (ν : ℝ → ℝ) (μ κ : Measure �
   have h₁ := component_limit μ hμ (fun _ => 0) 1 (by simp [hp]) (by simpa using hp₂)
     hu hr₁ x t htu rfl
   have h₂ := component_limit κ hκ ν d hw hw₂ hv hr₂ x t htw rfl
+  change Tendsto _ _ (𝓝 ((0 : ℝ), (0 : ℝ)))
   simpa [pdeResidual, seasonResidual, seasonStep] using h₁.prodMk_nhds h₂
 
 end
