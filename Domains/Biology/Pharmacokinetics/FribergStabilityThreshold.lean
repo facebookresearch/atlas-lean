@@ -382,8 +382,9 @@ theorem critical_pair {k : ℝ} (hk : 0 < k) :
 open Filter Topology in
 /-- For a positive transit rate `k`, each of the two imaginary modes at the critical gain
 continues locally as an eigenvalue branch from real gains to complex eigenvalues. At the
-critical gain the branch has a complex-valued derivative whose real part is strictly positive. This is a transverse spectral crossing; it makes
-no assertion about the existence or stability of nonlinear periodic orbits.
+critical gain the branch has a complex-valued derivative whose real part is strictly positive.
+This is a transverse spectral crossing; it makes no assertion about the existence or stability of
+nonlinear periodic orbits.
 
 Sources: Fornari, Pin, Yates, Mettetal & Collins (2020), Results, classical Friberg model,
 Fig. 2, https://doi.org/10.1002/psp4.12514; transversality derived here. -/
