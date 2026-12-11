@@ -26,9 +26,11 @@ variable {V W : Type*} {G H : SimpleGraph V} {k : ℕ} {r : ℕ∞}
 to the image of any vertex injection, pulled back along that injection, are again related by a
 $k$-flip.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Lemma 5.7, p. 20](https://arxiv.org/pdf/2302.00352v3#page=21), which is stated there without
-proof; this restriction step is not in the source and is proved here. -/
+Source: K. Drabik, M. Dumas, N. Mählmann, W. Przybyszewski and S. Toruńczyk, *Flips and
+Merge-Width in Sparse Graphs*,
+[§2, Lemma 2.1(3), p. 6](https://arxiv.org/pdf/2602.12926v2#page=6),
+for restricting a $k$-flip to the same vertex subset in both graphs. The pullback formulation
+for arbitrary injections and vertex types is not stated there and is proved here. -/
 public theorem IsKFlip.comap (h : G.IsKFlip H k) (f : W ↪ V) :
     (G.comap f).IsKFlip (H.comap f) k := by
   obtain ⟨part, t, hs, h⟩ := h
@@ -51,8 +53,11 @@ private lemma restrict_strategy {old : SimpleGraph V} {x : V} (h : G.FlipWinning
 as an induced subgraph of $G$, its radius-$r$ flip-width is at most that of $G$ for every
 $r\in\mathbb N\cup\{\infty\}$, including zero.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Lemma 5.7, p. 20](https://arxiv.org/pdf/2302.00352v3#page=21). -/
+Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
+flip-width at most 2*,
+[§1, p. 2](https://arxiv.org/pdf/2306.15206v3#page=2),
+for monotonicity on induced subgraphs at positive finite radius or infinite radius. The
+extension to radius zero is not stated there and is proved here. -/
 public theorem Embedding.flipWidth_le [Finite V] [Finite W] {H : SimpleGraph W}
     (f : H ↪g G) (r : ℕ∞) : H.flipWidth r ≤ G.flipWidth r := by
   have h := (G.flipWidth_isLeast r).1
@@ -71,8 +76,9 @@ attribute [local instance] fin
 /-- **Hereditary closure of a class of finite graphs.** The hereditary closure consists of the
 finite simple graphs admitting an induced embedding into some member of the class.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§2, “Flip-width,” p. 5](https://arxiv.org/pdf/2302.00352v3#page=6). -/
+Source: H. Hatami and P. Hatami, *The Implicit Graph Conjecture is False*,
+[§1, p. 2](https://arxiv.org/pdf/2111.13198v2#page=2),
+for closure under induced subgraphs up to graph isomorphism. -/
 @[expose] public def hereditaryClosure (C : Set FinGraph.{u}) : Set FinGraph.{u} :=
   {H | ∃ G ∈ C, Nonempty (H.G ↪g G.G)}
 
@@ -80,8 +86,12 @@ Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
 simple graphs has bounded flip-width if and only if its hereditary closure does, with bounds
 at each finite radius.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Lemma 5.7, p. 20](https://arxiv.org/pdf/2302.00352v3#page=21). -/
+Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
+flip-width at most 2*,
+[§1, pp. 1–2](https://arxiv.org/pdf/2306.15206v3#page=1),
+for the per-radius class bound and induced-subgraph monotonicity at positive radii. The
+equivalence for the hereditary closure, with radius zero included, is not stated there and is
+proved here. -/
 public theorem boundedFlipWidth_iff_hereditaryClosure (C : Set FinGraph) :
     BoundedFlipWidth C ↔ BoundedFlipWidth (hereditaryClosure C) := by
   constructor
