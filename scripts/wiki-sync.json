@@ -115353,6 +115353,7 @@
 "MathlibExt.Computability.CommunicationComplexity.lt_depth_of_computes_eqFn": "b762e1be6864cc46",
 "MathlibExt.Computability.CommunicationComplexity.lt_depth_of_computes_greaterThan": "dbd8166e5fb85536",
 "MathlibExt.Computability.CommunicationComplexity.newman_private_coins": "d7e4f59437d9cce3",
+"MathlibExt.Computability.CommunicationComplexity.polynomial_forehead_protocol": "b89f1b7d0e773f42",
 "MathlibExt.Computability.CommunicationComplexity.prefixBits": "54f650760d312fed",
 "MathlibExt.Computability.CommunicationComplexity.prefixHashBranch": "257abd6211ef6ff2",
 "MathlibExt.Computability.CommunicationComplexity.prefixHash_collision_count": "44ca8a19c4020338",
