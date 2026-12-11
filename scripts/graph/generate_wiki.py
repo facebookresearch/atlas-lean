@@ -139,8 +139,10 @@ V2_DECLARATION = re.compile(
     r"\s*(?P<name>[^\s:(\[{]*)"
 )
 WANTED = {"theorem_wanted": "theorem", "def_wanted": "def"}
-# A bold name may hold a lone asterisk, as in "A\* search" or "$c_0^*$"; it ends at the first "**".
-BOLD_TITLE = re.compile(r"^\*\*(?P<title>(?:[^*]|\*(?!\*))+)\*\*")
+# A bold run, as the site reads one: it may hold a lone asterisk, as in "A\* search" or "$c_0^*$", and wrap over the
+# lines of its paragraph; it ends at the first "**", and a blank line leaves it unclosed. A bold name is one.
+BOLD_RUN = r"(?:[^*\n]|\*(?!\*)|\n(?![ \t]*(?:\n|\Z)))+"
+BOLD_TITLE = re.compile(rf"^\*\*(?P<title>{BOLD_RUN})\*\*")
 ARTICLE_ID = re.compile(r"^article_id: (af_[0-9a-f]{24})$", re.M)
 COMMENT_DELIMITER = re.compile(r"/-|-/")
 LINK_SYNTAX = re.compile(r"\[([^\]\n]*)\]\(([^)\n]*)\)")

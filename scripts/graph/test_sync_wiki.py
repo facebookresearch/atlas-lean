@@ -79,6 +79,13 @@ class TitleLead(unittest.TestCase):
         for body in ("**Hasse bound**: the bound holds.\n", "**Hasse bound:** the bound holds.\n"):
             self.assertEqual(sync.without_title_lead("Hasse bound", body), "The bound holds.\n", body)
 
+    def test_a_bold_title_wrapped_over_the_lines_of_its_paragraph_goes_whole(self) -> None:
+        # As generate_wiki reads a bold title (BOLD_RUN); a blank line leaves the run unclosed, as the site reads it.
+        for body in ("**Hasse\nbound.** The bound holds.\n", "**Hasse\n    bound**: the bound holds.\n"):
+            self.assertEqual(sync.without_title_lead("Hasse bound", body), "The bound holds.\n", body)
+        body = "**Hasse\n\nbound.** The bound holds.\n"
+        self.assertEqual(sync.without_title_lead("Hasse bound", body), body)
+
     def test_anything_else_stays_as_written(self) -> None:
         for title, body in (("Hasse bound", "**Hasse bound** is a bound.\n"), ("Hasse bound", "**Weil bound.** It holds.\n"),
                             ("Hasse bound", "**Hasse bound.** and more.\n"), ("Hasse bound", "**Hasse bound.**\n\n## Sources\n"),
@@ -3832,6 +3839,37 @@ class UnindexedDeclarations(Vault):
                     self.assertEqual("".join(links[0].itertext()), "".join(next(tree.iter("li")).itertext()))
                     self.assertEqual("".join(links[0].itertext()), shown[name] if name != "hoeffding"
                                      else "Bound on [0, 1] ([Hoeffding](https://example.org/h))")
+
+    def test_a_bold_title_that_wraps_shows_once_the_same_in_its_heading_and_its_label(self) -> None:
+        # A bold title that wraps over the lines of its paragraph is joined (BOLD_RUN), and the page leaves it out of
+        # its statement (page_text), as it does one on a single line: the title shows once, in the heading, and a
+        # folder page's item shows the same text. A bold run that a blank line breaks is no title: the site shows it
+        # as no bold run, and the page keeps it as written.
+        source = self.tmp / "MathlibExt" / "Algebra" / "Wrapped.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace Wrapped\n/-- **A bound whose title wraps\n    over two lines.** It holds. -/\n"
+                          "theorem wraps : True := trivial\n/-- **Not a title\n\nat all.** It holds. -/\n"
+                          "theorem broken : True := trivial\nend Wrapped\n")
+        path = Path("MathlibExt/Algebra/Wrapped.lean")
+        index = SimpleNamespace(declarations={
+            f"Wrapped.{name}": SimpleNamespace(path=path, line=line, keyword="theorem", name=f"Wrapped.{name}")
+            for name, line in (("wraps", 4), ("broken", 8))})
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        by_name = {target.lean.removeprefix("Wrapped."): target for target in targets}
+        self.assertEqual({name: target.title for name, target in by_name.items()},
+                         {"wraps": "A bound whose title wraps over two lines", "broken": "Broken"})
+        pages = {}
+        for target in targets:
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+            pages[target.path] = sync.page_text(target)[0]
+        self.assertEqual(pages[by_name["wraps"].path], "# A bound whose title wraps over two lines\n\nIt holds.\n")
+        self.assertEqual(pages[by_name["broken"].path], "# Broken\n\n**Not a title\n\nat all.** It holds.\n")
+        folder = wiki.Container("Algebra", "Algebra", targets)
+        folder.path = wiki.ROADMAP / "Algebra" / "README.md"
+        written = sync.folder_page(folder.path, wiki.render_container(folder, None).split("---\n\n")[-1],
+                                   lambda page: sync.page_heading(pages[page]) if page in pages else None)
+        for readme in (wiki.render_container(folder, None), written):
+            self.assertIn(f"- [A bound whose title wraps over two lines]({by_name['wraps'].path.name})\n", readme)
 
     def test_a_verdict_title_meets_its_folder_and_a_lonely_module(self) -> None:
         # The fallback compares with the module folder's own title (its placement's, or its name's), spaces and case
