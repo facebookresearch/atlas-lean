@@ -24,11 +24,20 @@ proved via a greedy list-coloring helper for simple graphs (a private helper): t
 proved by induction on the finite set of vertices colored so far, and is applied to the line
 graph with all edges. Then `Nat.find` gives leastness.
 
-The sources give the definition; existence, the bound and the empty-edge value are derived here.
-Sources: O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings
-of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1,
-p. 185, doi:10.1006/jctb.1997.1780; J. McDonald, "On Galvin orientations of line graphs and
-list-edge-colouring", arXiv:1508.01820v1 (2015), Section 1, p. 1.
+The finite-edge bound and the empty-edge value are proved here.
+
+Sources:
+- Fred Galvin, *The List Chromatic Index of a Bipartite Multigraph*,
+  [abstract, p. 153](https://www.sciencedirect.com/science/article/pii/S0095895685710118),
+  defines the list chromatic index for multigraphs using a prescribed list at each edge.
+- Reinhard Diestel, *Graph Theory*, 6th ed.,
+  [§5.4, p. 134](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=12),
+  defines the list index via the line graph for simple graphs.
+- O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings
+  of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1,
+  p. 185, doi:10.1006/jctb.1997.1780.
+- J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring",
+  arXiv:1508.01820v1 (2015), Section 1, p. 1.
 -/
 
 @[expose] public section
@@ -139,11 +148,20 @@ graph are edge identities, so distinct edges sharing an endpoint, including para
 receive distinct colours. Looplessness is part of `EdgeIndexedMultigraph`; the vertex type
 need not be finite.
 
-The sources give the definition; existence, the bound and the empty-edge value are derived here.
-Sources: O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings
-of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1,
-p. 185, doi:10.1006/jctb.1997.1780; J. McDonald, "On Galvin orientations of line graphs and
-list-edge-colouring", arXiv:1508.01820v1 (2015), Section 1, p. 1. -/
+Existence, the finite-edge bound and the empty-edge value are proved here.
+
+Sources:
+- Fred Galvin, *The List Chromatic Index of a Bipartite Multigraph*,
+  [abstract, p. 153](https://www.sciencedirect.com/science/article/pii/S0095895685710118),
+  defines the list chromatic index for multigraphs using a prescribed list at each edge.
+- Reinhard Diestel, *Graph Theory*, 6th ed.,
+  [§5.4, p. 134](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=12),
+  defines the list index via the line graph for simple graphs.
+- O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings
+  of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1,
+  p. 185, doi:10.1006/jctb.1997.1780.
+- J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring",
+  arXiv:1508.01820v1 (2015), Section 1, p. 1. -/
 public theorem exists_listChromaticIndex {V E : Type*} [Finite E]
     (M : SimpleGraph.EdgeIndexedMultigraph V E) :
     M.lineGraph.IsListColorable (Nat.card E) ∧
