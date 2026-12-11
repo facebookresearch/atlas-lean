@@ -12,6 +12,8 @@ So, as $\tilde x$ runs through $p^{-1}(x_0)$, the subgroups $H_{\tilde x}$ run t
 - [Covering map](covering-map.md)
 - [Conjugate subgroup](../../../GroupTheory/subgroup-embedding/polynormal-and-paranormal-subgroups/conj-subgroup.md)
 - [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
+- [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md): $\pi_1(X, x_0)$ is the group of its arrows from $x_0$ to itself, and a map induces homomorphisms of these groups.
+- [Path in a topological space](../homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
 
 ## Proof depends on
 

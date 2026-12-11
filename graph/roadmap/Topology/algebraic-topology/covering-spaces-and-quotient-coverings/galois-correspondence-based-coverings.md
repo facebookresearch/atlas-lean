@@ -9,12 +9,14 @@ Let $X$ be a path-connected, locally path-connected and semilocally simply conne
 - [Semilocally simply connected space](semilocally-simply-connected-space.md)
 - [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
 - [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
+- [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md): $\pi_1(X, x_0)$ is the group of its arrows from $x_0$ to itself, and a map induces homomorphisms of these groups.
+- [Path in a topological space](../homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
 
 ## Proof depends on
 
-- [Every subgroup of the fundamental group is realized by a covering space](covering-space-realizing-subgroup.md): Hatcher’s realizing cover is a quotient of the path-connected universal cover, so its total space is path-connected (proof of Proposition 1.36, pp. 66–67; path-connectedness of the universal cover, p. 65).
+- [Every subgroup of the fundamental group is realized by a covering space](covering-space-realizing-subgroup.md): the assignment is surjective.
 - [Based path-connected covering spaces with the same subgroup are isomorphic](based-covering-isomorphism-criterion.md): the assignment is well defined on classes and injective.
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), the author's online edition, §1.3, Theorem 1.38 (first statement), p. 67; proof of Proposition 1.36, pp. 66–67, and path-connectedness of the universal cover, p. 65.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), the author's online edition, §1.3, Theorem 1.38 (first statement), p. 67, whose first half Hatcher proves by Propositions 1.36 and 1.37 (p. 67: "We have proved the first half of the following classification theorem").

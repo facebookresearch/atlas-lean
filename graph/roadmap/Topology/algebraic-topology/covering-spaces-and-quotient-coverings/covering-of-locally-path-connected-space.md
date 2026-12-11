@@ -1,10 +1,6 @@
 # A covering space of a locally path-connected space is locally path-connected
 
-Let $p\colon \widetilde X \to X$ be a covering space of a locally path-connected space $X$, that is, for every point $x \in X$ and every neighbourhood $U$ of $x$ there is a path-connected open set $V$ with $x \in V \subseteq U$. Then $\widetilde X$ is locally path-connected.
-
-## Depends on
-
-- [Covering map](covering-map.md)
+Let $p\colon E \to X$ be a [covering map](covering-map.md), and suppose that $X$ is locally path-connected: for every point $x \in X$, every neighbourhood of $x$ contains a path-connected neighbourhood of $x$, where a set is path-connected when it is nonempty and any two of its points are joined by a path inside it. Then $E$ is locally path-connected in the same sense.
 
 ## Sources
 

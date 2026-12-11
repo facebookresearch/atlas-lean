@@ -10,6 +10,8 @@ Let $X$ be a path-connected, locally path-connected and semilocally simply conne
 - [Conjugate subgroup](../../../GroupTheory/subgroup-embedding/polynormal-and-paranormal-subgroups/conj-subgroup.md)
 - [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
 - [Conjugacy class of a subgroup](../../../GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/conjugate-subgroups.md)
+- [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md): $\pi_1(X, x_0)$ is the group of its arrows from $x_0$ to itself, and a map induces homomorphisms of these groups.
+- [Path in a topological space](../homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
 
 ## Proof depends on
 
