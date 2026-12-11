@@ -10,15 +10,16 @@ A zero denominator means the projective point at infinity. This is a subsequence
 
 - [Endpoint normalization of the Weyl solution](endpoint-normalization-of-the-weyl-solution.md)
 - [Truncated norms and sequential subordinacy](truncated-norms-and-sequential-subordinacy.md)
+- [The projective line is the one-point compactification](../../../../../Geometry/affine-and-projective-geometry/the-projective-line-as-a-line-with-a-point-at-in/homeomorph-projectivization.md): for real directions the real boundary together with the single point at infinity is the real projective line.
 
 ## Proof depends on
 
-- [Two-sided estimate at the matching norm scale](two-sided-estimate-at-the-matching-norm-scale.md): in the basis adapted to a real solution direction, a subsequence of norm ratios approaching zero corresponds to unbounded modulus along the matching heights.
+- [Two-sided estimate at the matching norm scale](two-sided-estimate-at-the-matching-norm-scale.md): for the real direction represented by $s_\beta$, match the heights using the norms of $s_\beta,c_\beta$. Along these heights, a norm ratio tending to zero is equivalent to $|m_\beta|$ tending to infinity; the angle change then gives the corresponding cluster value of $m_\alpha$.
 
 ## Expansion
 
-Attach the boundary-angle change used in the proof of Lemma 9.24, p. 243; (9.52), p. 235, gives the quotient of the endpoint data, and the change-of-angle identity is used explicitly in that proof.
+Attach the reduction to a real solution direction and the fractional-linear angle change (9.72) used in Lemma 9.24; the endpoint quotient for the fixed angle is (9.52).
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=255), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.5, Lemma 9.24 and (9.93), p. 243; §9.3, boundary quotient (9.52), p. 235; §9.5, sequential convention (9.92), p. 243.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=255), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.5, Lemma 9.24 and (9.93), p. 243; §9.3, boundary quotient (9.52), p. 235; §9.5, sequential convention (9.92), p. 243. The angle-change identity (9.72) is posed as an exercise in Problem 9.10, p. 238, and used explicitly in the proof of Lemma 9.24, p. 243; the displayed endpoint value here is (9.93).

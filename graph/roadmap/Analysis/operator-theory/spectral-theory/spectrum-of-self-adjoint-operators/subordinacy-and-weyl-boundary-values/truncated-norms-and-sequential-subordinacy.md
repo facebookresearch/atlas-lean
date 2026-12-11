@@ -4,7 +4,7 @@ For the weighted problem with regular $a$ and limit-point $b$, put $\|f\|_x=(\in
 
 $$\liminf_{x\uparrow b}\frac{\|u\|_x}{\|v\|_x}=0.$$
 
-The definition with an ordinary limit instead of a lower limit is subordinacy without the sequential qualification. The boundary-value tests here use the lower-limit convention.
+We call $u$ sequentially subordinate at $b$ if the displayed condition holds for some solution $v$ independent of $u$; it then holds for every such $v$. Replacing the lower limit by an ordinary limit gives the nonsequential definition. The boundary tests below use the sequential definition.
 
 ## Depends on
 
