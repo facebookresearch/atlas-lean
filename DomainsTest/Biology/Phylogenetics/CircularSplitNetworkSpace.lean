@@ -1,0 +1,29 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import Domains.Biology.Phylogenetics.CircularSplitNetworkSpace
+
+/-! # Split-coordinate checks -/
+
+open CircularSplitNetwork
+open scoped Sym2
+
+example : Fintype.card (Split 4) = 10 := card_split (m := 4) (by decide)
+
+-- This diagonal cuts off labels 1 and 2 in the square with the identity labelling.
+example : chordSide (Equiv.refl (Fin 4)) s(0, 2) = {1, 2} := by decide
+
+-- Swapping two labels makes the interval contain label zero;
+-- the same convention keeps the opposite side rather than counting the split twice.
+example : chordSide (Equiv.swap (0 : Fin 4) 1) s(0, 2) = {1, 3} := by decide
+
+example (x : Space 3) : (Finset.univ.filter fun s => coordinates x s ≠ 0).card ≤ 2 :=
+  card_support_le (m := 3) (by decide) x
+
+example (x : Space 2) : x ∉ normalizedLink 2 := by simp [normalizedLink_three]
