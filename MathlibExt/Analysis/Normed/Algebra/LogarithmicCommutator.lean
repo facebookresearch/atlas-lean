@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Normed.Algebra.Logarithm
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.LinearCombination
@@ -85,7 +86,8 @@ private lemma expSlope (a : A) : Tendsto (fun t : ℝ => t⁻¹ • (exp (t • 
 
 private lemma expProdDeriv (a b : A) : HasDerivAt (fun t : ℝ => exp (t • a) * exp (t • b))
     (a + b) 0 := by
-  simpa [Pi.mul_def] using (hasDerivAt_exp_smul_const a (0 : ℝ)).mul (hasDerivAt_exp_smul_const b (0 : ℝ))
+  simpa [Pi.mul_def] using
+    (hasDerivAt_exp_smul_const a (0 : ℝ)).mul (hasDerivAt_exp_smul_const b (0 : ℝ))
 
 private lemma expCommSlope (a b : A) : Tendsto
     (fun t : ℝ => (t ^ 2)⁻¹ •
@@ -100,7 +102,8 @@ private lemma expCommSlope (a b : A) : Tendsto
 Hypothesis: The ambient algebra is a complete real normed algebra.
 Hypothesis: The two generators are arbitrary; the time parameter approaches zero from above.
 Sources: J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
-ANZIAM J. 59, 240–246, Theorem 2.4, doi:10.1017/S1446181117000359. First-order limit in the forward implication, generalized here. -/
+ANZIAM J. 59, 240–246, Theorem 2.4, doi:10.1017/S1446181117000359.
+First-order limit in the forward implication, generalized here. -/
 theorem tendsto_inv_smul_log_exp_mul_exp (a b : A) :
     Tendsto (fun t : ℝ => t⁻¹ • log (exp (t • a) * exp (t • b))) (𝓝[>] 0) (𝓝 (a + b)) := by
   have hd := expProdDeriv a b
@@ -113,14 +116,15 @@ theorem tendsto_inv_smul_log_exp_mul_exp (a b : A) :
 Hypothesis: The ambient algebra is a complete real normed algebra.
 Hypothesis: Both generators are arbitrary and time approaches zero from above.
 Sources: J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
-ANZIAM J. 59, 240–246, Theorem 2.4, doi:10.1017/S1446181117000359. Antisymmetrized local limit derived here. -/
+ANZIAM J. 59, 240–246, Theorem 2.4, doi:10.1017/S1446181117000359.
+Antisymmetrized local limit derived here. -/
 theorem tendsto_inv_sq_smul_log_exp_swap (a b : A) :
     Tendsto (fun t : ℝ => (t ^ 2)⁻¹ • (log (exp (t • a) * exp (t • b)) -
       log (exp (t • b) * exp (t • a)))) (𝓝[>] 0) (𝓝 (a * b - b * a)) := by
   apply logSwap (s := fun t : ℝ => t ^ 2) _ _ _ (expCommSlope a b)
   · simpa using (expProdDeriv a b).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
   · simpa using (expProdDeriv b a).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t) using pow_ne_zero 2 ht.ne' 
+  · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t) using pow_ne_zero 2 ht.ne'
 
 omit [CompleteSpace A] in
 set_option maxHeartbeats 800000 in
@@ -146,6 +150,7 @@ theorem hasSum_log_on_idempotent {e : A} (he : IsIdempotentElem e) {d : ℝ}
       congr 1
       have hh : (-1 : ℝ) ^ (n+1) * (-1) ^ (n+1) = 1 := by rw [← mul_pow]; norm_num
       linear_combination (norm := ring) -( (1-d)^(n+1) / (n+1)) * hh
-  simpa using (hasSum_nat_add_iff (f := fun n : ℕ => ((-1) ^ (n + 1) / n : ℝ) • ((d - 1) • e) ^ n) 1).mp hs
+  simpa using (hasSum_nat_add_iff
+    (f := fun n : ℕ => ((-1) ^ (n + 1) / n : ℝ) • ((d - 1) • e) ^ n) 1).mp hs
 
 end NormedSpace
