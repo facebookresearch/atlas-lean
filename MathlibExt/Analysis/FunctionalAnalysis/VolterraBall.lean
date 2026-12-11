@@ -66,7 +66,8 @@ The bounded complex-linear operator $V$ on $C([0,1],\mathbb C)$ with its supremu
 $f$ to its primitive $x\mapsto\int_0^x f(t)\,dt$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.4, p. 177. -/
+Exercise 11.6.4, p. 177. Lebl specifies this integral operator in the problem; its packaging as a
+bounded complex-linear map is derived here. -/
 noncomputable def complexVolterra : VSpace →L[ℂ] VSpace :=
   LinearMap.mkContinuous (𝕜 := ℂ) (⟨⟨prim, by
     intro f g
@@ -82,7 +83,8 @@ For $f\in C([0,1],\mathbb C)$ and $x\in[0,1]$, $(Vf)(x)$ is the integral from ze
 $t\mapsto f(\max(0,\min(t,1)))$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.4, p. 177; clamping the argument gives a total representative on the real line. -/
+Exercise 11.6.4, p. 177. The integral formula on the unit interval is given in the exercise; the
+clamped real-line representative is derived here. -/
 theorem complexVolterra_apply (f : VSpace) (x : I) :
     complexVolterra f x = ∫ t in 0..(x : ℝ), f (projIcc 0 1 zero_le_one t) := by
   unfold complexVolterra prim extI
@@ -92,8 +94,9 @@ theorem complexVolterra_apply (f : VSpace) (x : I) :
 For $f\in C([0,1],\mathbb C)$ and $x,y\in[0,1]$,
 $|(Vf)(x)-(Vf)(y)|\le\|f\|_\infty|x-y|$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.4(a), p. 177; this quantitative equicontinuity estimate is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6, Exercise 11.6.4(a), p. 177; this
+quantitative equicontinuity estimate is derived here. -/
 theorem dist_complexVolterra_le (f : VSpace) (x y : I) :
     dist (complexVolterra f x) (complexVolterra f y) ≤ ‖f‖ * dist x y := prim_dist f x y
 
@@ -215,8 +218,8 @@ For complex continuous functions on $[0,1]$ with the supremum norm, the indefini
 operator $V$ is compact: the image of the open unit ball has compact closure. The image of the
 closed unit ball under $V$ is not closed.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.4(a,b), p. 177. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6, Exercise 11.6.4(a,b), p. 177. -/
 theorem complexVolterra_compact_not_closed_ball : IsCompactOperator complexVolterra ∧
     IsCompact (closure (complexVolterra '' ball 0 1)) ∧
     ¬ IsClosed (complexVolterra '' closedBall 0 1) := by
