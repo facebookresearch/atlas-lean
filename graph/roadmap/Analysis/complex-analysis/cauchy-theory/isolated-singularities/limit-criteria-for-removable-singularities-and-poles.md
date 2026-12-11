@@ -17,4 +17,4 @@ Let $z_0$ be an [isolated singularity](isolated-singularity-and-its-types.md) of
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Proposition 9.1.6 with its proof, §9.1, pp. 139–141.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §9.1, Proposition 9.1.6(a)–(b), pp. 139–141, for the two limit criteria. The proof uses a Taylor series with its first two coefficients zero and, for a pole, applies the zero factorization of Theorem 8.2.1 (§8.2, p. 125) to the extended reciprocal.

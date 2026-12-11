@@ -18,4 +18,4 @@ $$\operatorname{Res}_{z = z_0} \frac{f(z)}{g(z)} = \frac{f(z_0)}{g'(z_0)}.$$
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Proposition 9.2.7 with its proof, §9.2, p. 146 (multiplicity of a zero: Theorem 8.2.1, §8.2, p. 125).
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §9.2, Proposition 9.2.7, p. 146, for the residue formula; §8.2, Theorem 8.2.1, p. 125, for zero multiplicity. The proof on p. 146 uses Proposition 9.2.4, p. 145, and identifies the first Taylor coefficient of the denominator by Corollary 8.1.5, p. 122.

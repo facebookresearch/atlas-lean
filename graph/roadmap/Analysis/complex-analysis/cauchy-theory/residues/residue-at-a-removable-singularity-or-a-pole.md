@@ -29,4 +29,4 @@ Let $z_0$ be an [isolated singularity](../isolated-singularities/isolated-singul
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Proposition 9.2.4 and proof, §9.2, p. 145; Definition 9.2.1, §9.2, p. 144 (residue); Corollary 8.3.9, §8.3, p. 131 (circle integral); Corollary 8.1.5, §8.1, p. 122 (Taylor coefficients).
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §9.2, Definition 9.2.1, p. 144, and Proposition 9.2.4(a)–(b), p. 145, for the residue, its vanishing in the removable case, and the derivative formula at a pole of order $n$. The proof uses the Laurent classification (Proposition 9.1.10, pp. 142–143) and Taylor’s coefficient formula (Corollary 8.1.5, p. 122).
