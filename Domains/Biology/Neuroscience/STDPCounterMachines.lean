@@ -1871,7 +1871,7 @@ def runPeriod {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
     Option ((Option (Option Bool) × QuietFrame m k) × ℕ) := do
   let period := 18 + max 5 (3 * m)
   let (out, left) ← timedBlock M lo hi η s period
-  let eps := (clockedProbe M lo hi η s none).length == 1
+  let eps := out.any fun p => p.1.isNone
   let x := clockInputDuring eps (period - left) s.input
   let active := { (out.map Prod.snd).getD s with input := x }
   let (f, remaining) ← ticks (idleTick lo hi η) left (quietStart m active) left
@@ -1894,5 +1894,88 @@ private lemma pad_snapshot {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo 
       some (quietStart m (snapshot lo η c (Bool.not^[n] b)), 0) := by
   have h := runs_ticks (idleTick lo hi η) n (quietStart m (snapshot lo η c b)) 0
   simpa only [Nat.add_zero, idle_many hη hh] using h
+
+private lemma unread_step {m k : ℕ} (M : Machine m k) (c d : Config m k) (a : Option Bool)
+    (h : machineStep M c = some (a, d)) :
+    d.unread = (if a.isNone then c.unread else c.unread.tail) := by
+  unfold machineStep at h
+  split at h
+  · cases h; rfl
+  · split at h
+    · contradiction
+    · rename_i bit tail hw
+      cases hr : lookup M c (some bit) with
+      | none => simp [hr] at h
+      | some r => simp only [hr, Option.map_some, Option.some.injEq] at h; cases h; simp [move, hw]
+
+private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
+    (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi)
+    (c : Config m k) (b : Bool) :
+    let s := snapshot lo η c b
+    let used := (circuitBlock M lo hi η s).2
+    let period := 18 + max 5 (3*m)
+    let left := period - used
+    match machineStep M c with
+    | some (a,d) => runPeriod M lo hi η s = some ((some a, quietStart m (snapshot lo η d
+        (if a.isNone then Bool.not^[period] b else Bool.not^[left] (Bool.not^[used-11] true)))), 0)
+    | none => ∃ f, runPeriod M lo hi η s = some ((none, f), 0) ∧ ∀ r, f.probe.out r = false := by
+  let s := snapshot lo η c b
+  let used := (circuitBlock M lo hi η s).2
+  let period := 18 + max 5 (3*m)
+  let left := period - used
+  have cap : used ≤ period := circuitBlock_bound _ _ _ _ _
+  have hx : s.input = readyInput (stackWeight c.unread) b := rfl
+  have act := budget_snapshot M h₀ h₁ hη hh c b
+  change timedBlock M lo hi η s period = some ((circuitBlock M lo hi η s).1, left) at act
+  rw [circuit_eq M h₀ h₁ hη hh, block_snapshot M hη hh] at act
+  dsimp only
+  cases ht : machineStep M c with
+  | none =>
+    have hcopy := copy_read c.unread b used
+    let q := Bool.not^[used-11] true
+    let d : Config m k := {c with unread := c.unread.tail}
+    have ha : {s with input := clockInputDuring false used s.input} = snapshot lo η d q := by
+      rw [hx, hcopy]; rfl
+    have rp : runPeriod M lo hi η s = some ((none, quietStart m (snapshot lo η d
+        (Bool.not^[left] q))), 0) := by
+      unfold runPeriod
+      change (timedBlock M lo hi η s period).bind _ = _
+      rw [ht] at act
+      rw [act]
+      have el : period - left = used := by dsimp [left]; omega
+      change ((ticks (idleTick lo hi η) left (quietStart m {s with input :=
+        clockInputDuring false (period-left) s.input}) left).bind _) = _
+      rw [el, ha, pad_snapshot hη hh]
+      rfl
+    exact ⟨_, rp, fun _ => rfl⟩
+  | some p =>
+    obtain ⟨a,d⟩ := p
+    have hud := unread_step M c d a ht
+    rw [ht] at act
+    cases a with
+    | none =>
+      have hu : d.unread = c.unread := hud
+      have he : {snapshot lo η d (!b) with input := clockInputDuring true used s.input} =
+          snapshot lo η d (Bool.not^[used] b) := by rw [hx, copy_eps, ← hu]; rfl
+      unfold runPeriod
+      change (timedBlock M lo hi η s period).bind _ = _
+      rw [act]
+      change (ticks (idleTick lo hi η) left (quietStart m {snapshot lo η d (!b) with input :=
+        clockInputDuring true (period-left) s.input}) left).bind _ = _
+      rw [show period-left = used by dsimp [left]; omega, he, pad_snapshot hη hh]
+      have it : Bool.not^[left] (Bool.not^[used] b) = Bool.not^[period] b := by
+        rw [← Function.iterate_add_apply, show left + used = period by dsimp [left]; omega]
+      simp only [Option.bind_some, it]; rfl
+    | some bit =>
+      have hu : d.unread = c.unread.tail := hud
+      have he : {snapshot lo η d true with input := clockInputDuring false used s.input} =
+          snapshot lo η d (Bool.not^[used-11] true) := by rw [hx, copy_read, ← hu]; rfl
+      unfold runPeriod
+      change (timedBlock M lo hi η s period).bind _ = _
+      rw [act]
+      change (ticks (idleTick lo hi η) left (quietStart m {snapshot lo η d true with input :=
+        clockInputDuring false (period-left) s.input}) left).bind _ = _
+      rw [show period-left = used by dsimp [left]; omega, he, pad_snapshot hη hh]
+      rfl
 
 end STDPCounterMachine
