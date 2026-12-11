@@ -55,4 +55,16 @@ theorem_wanted common_cycle_encircles {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (h
         IsForwardSolution (field H r k) x → omegaLimit atTop (fun t (_ : Unit) => x t) univ = range c) :
     coexistence H r ∉ range c ∧ IsBounded (connectedComponentIn (range c)ᶜ (coexistence H r))
 
+/-- For fixed `0 < r < 1` and `k > 0`, periodic orbits bifurcate from coexistence on the side
+`H < Hc`. For every `ε > 0` there is a left neighborhood `(Hc-η,Hc)` with `0 < η < Hc` such that
+at each `H` in it a positive nonconstant periodic solution stays within `ε` of coexistence.
+This is the small-amplitude orbit conclusion, not merely a pair of imaginary eigenvalues.
+
+Sources: Feng and Li, arXiv:1104.4355v2, §7.3, immediately after (7.6). -/
+theorem_wanted periodic_orbits_at_hopf {r k : ℝ} (hr : 0 < r) (hr' : r < 1) (hk : 0 < k) :
+    ∀ ε > 0, ∃ η ∈ Ioo 0 (hopfThreshold r), ∀ H ∈ Ioo (hopfThreshold r - η) (hopfThreshold r),
+      ∃ c : ℝ → Fin 2 → ℝ, (∀ t, HasDerivAt c (field H r k (c t)) t) ∧
+        (∀ t i, 0 < c t i) ∧ (∃ T > 0, Function.Periodic c T) ∧ (∃ t, c t ≠ c 0) ∧
+        ∀ t, dist (c t) (coexistence H r) < ε
+
 end WantedExt.Biology.PopulationDynamics.RosenzweigMacArthur

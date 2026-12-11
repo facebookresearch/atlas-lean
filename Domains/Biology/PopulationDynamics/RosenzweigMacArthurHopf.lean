@@ -13,6 +13,11 @@ public import Domains.Biology.Ecology.RosenzweigMacArthur
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 public import Mathlib.Analysis.RCLike.Sqrt
 import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Tactic.FinCases
@@ -103,7 +108,7 @@ private theorem prey_pos {H r : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) :
     0 < preyStar H r := div_pos (mul_pos hr hH) (sub_pos.mpr hr')
 
 private theorem prey_lt_one {H r : ℝ} (hr : 0 < r) (hr' : r < 1) :
-    preyStar H r < 1 ↔ H < (1-r)/r := by
+    preyStar H r < 1 ↔ H < (1 - r) / r := by
   rw [preyStar, div_lt_iff₀ (sub_pos.mpr hr'), lt_div_iff₀ hr]
   simp [mul_comm]
 
@@ -112,9 +117,9 @@ exactly when `H < (1-r)/r`; equality is the collision with the prey-only equilib
 
 Sources: Feng and Li, arXiv:1104.4355v2, §4, (4.3); the strict equivalence is derived here. -/
 theorem coexistence_pos_iff {H r : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) :
-    (0 < coexistence H r 0 ∧ 0 < coexistence H r 1) ↔ H < (1-r)/r := by
+    (0 < coexistence H r 0 ∧ 0 < coexistence H r 1) ↔ H < (1 - r) / r := by
   have hu := prey_pos hH hr hr'
-  change (0 < preyStar H r ∧ 0 < (1-preyStar H r)*(preyStar H r+H)) ↔ _
+  change (0 < preyStar H r ∧ 0 < (1 - preyStar H r) * (preyStar H r + H)) ↔ _
   rw [and_iff_right hu, mul_pos_iff_of_pos_right (add_pos hu hH), sub_pos, prey_lt_one hr hr']
 
 private theorem field_star {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) :
@@ -122,7 +127,8 @@ private theorem field_star {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1)
   have hd := (add_pos (prey_pos hH hr hr') hH).ne'
   have hq : preyStar H r / (preyStar H r + H) = r := (div_eq_iff hd).2 (balance hr').symm
   funext i
-  fin_cases i <;> simp [field, coexistence, hq] <;> nlinarith [balance (H := H) hr']
+  fin_cases i <;> simp [field, coexistence, hq]
+  linear_combination - (1 - preyStar H r) * balance (H := H) hr'
 
 /-- For `H,k > 0`, `0 < r < 1`, and a state with nonnegative prey density, the zeros of the
 field are exactly the origin, the prey-only state, and the point `(u*, (1-u*)(u*+H))`.
@@ -147,8 +153,8 @@ theorem equilibrium_iff {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) (h
         rw [h] at h₀
         apply mul_left_cancel₀ hr.ne'
         calc r * x 1 = x 0 * (1 - x 0) := by linarith
-             _ = r * ((1 - x 0) * (x 0 + H)) := by conv_lhs => lhs; rw [he]
-                                                    ring
+             _ = r * ((1 - x 0) * (x 0 + H)) := by
+               linear_combination (1 - x 0) * he
       right; right
       funext i
       fin_cases i <;> simp [coexistence, hv, hx]
@@ -169,8 +175,8 @@ theorem equilibrium_iff {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) (h
 Sources: Feng and Li, arXiv:1104.4355v2, (4.1)–(4.2), (7.1)–(7.2), differentiated here. -/
 def jacobian (H r k : ℝ) (x : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let q := x 0 / (x 0 + H)
-  let d := H / (x 0 + H)^2
-  !![1 - 2*x 0 - d*x 1, -q; k*d*x 1, k*(q-r)]
+  let d := H / (x 0 + H) ^ 2
+  !![1 - 2 * x 0 - d * x 1, -q; k * d * x 1, k * (q - r)]
 
 /-- For real `H,r,k` and any state with `u+H ≠ 0`, the Fréchet derivative of the dimensionless
 vector field acts by the displayed Jacobian matrix.
@@ -180,7 +186,7 @@ theorem hasFDerivAt_field (H r k : ℝ) (x : Fin 2 → ℝ) (hd : x 0 + H ≠ 0)
     HasFDerivAt (field H r k) (LinearMap.toContinuousLinearMap (toLin' (jacobian H r k x))) x := by
   have hu := hasFDerivAt_apply (𝕜 := ℝ) (0 : Fin 2) x
   have hv := hasFDerivAt_apply (𝕜 := ℝ) (1 : Fin 2) x
-  have hdq : HasDerivAt (fun u : ℝ => u / (u + H)) (H / (x 0 + H)^2) (x 0) := by
+  have hdq : HasDerivAt (fun u : ℝ => u / (u + H)) (H / (x 0 + H) ^ 2) (x 0) := by
     convert (hasDerivAt_id (x 0)).div ((hasDerivAt_id (x 0)).add_const H) hd using 1 <;> simp
   have hq := hdq.comp_hasFDerivAt x hu
   apply hasFDerivAt_pi'.2
@@ -200,47 +206,48 @@ if `1/r-1 < H`, a saddle if `H < 1/r-1`, and degenerate at equality.
 
 Sources: Feng and Li, arXiv:1104.4355v2, §4 preceding (4.3); equality derived here. -/
 theorem boundary_types {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hk : 0 < k) :
-    let J₀ := jacobian H r k ![0,0]
-    let J₁ := jacobian H r k ![1,0]
+    let J₀ := jacobian H r k ![0, 0]
+    let J₁ := jacobian H r k ![1, 0]
     linearType J₀.trace J₀.det = .saddle ∧
-      (1/r-1 < H → linearType J₁.trace J₁.det = .stableNode) ∧
-      (H < 1/r-1 → linearType J₁.trace J₁.det = .saddle) ∧
-      (H = 1/r-1 → linearType J₁.trace J₁.det = .degenerate) := by
+      (1 / r - 1 < H → linearType J₁.trace J₁.det = .stableNode) ∧
+      (H < 1 / r - 1 → linearType J₁.trace J₁.det = .saddle) ∧
+      (H = 1 / r - 1 → linearType J₁.trace J₁.det = .degenerate) := by
   dsimp only
-  have h₀ := linearType_of_triangular (M := jacobian H r k ![0,0]) (Or.inr (by simp [jacobian]))
-  have h₁ := linearType_of_triangular (M := jacobian H r k ![1,0]) (Or.inr (by simp [jacobian]))
+  have h₀ := linearType_of_triangular (M := jacobian H r k ![0, 0]) (Or.inr (by simp [jacobian]))
+  have h₁ := linearType_of_triangular (M := jacobian H r k ![1, 0]) (Or.inr (by simp [jacobian]))
   have ha : 0 < 1 + H := by linarith
   refine ⟨h₀.2.2.1 (by simpa [jacobian] using neg_neg_of_pos (mul_pos hk hr)), ?_, ?_, ?_⟩
   · intro h
     apply h₁.1 (by norm_num [jacobian])
-    change k * (1 / (1+H) - r) < 0
+    change k * (1 / (1 + H) - r) < 0
     apply mul_neg_of_pos_of_neg hk
     rw [sub_neg, div_lt_iff₀ ha]
-    have := (div_lt_iff₀ hr).mp (show 1/r < H+1 by linarith)
+    have := (div_lt_iff₀ hr).mp (show 1 / r < H + 1 by linarith)
     nlinarith
   · intro h
     apply h₁.2.2.1
-    have hs : 0 < 1 / (1+H) - r := by
+    have hs : 0 < 1 / (1 + H) - r := by
       rw [sub_pos, lt_div_iff₀ ha]
-      have := (lt_div_iff₀ hr).mp (show H+1 < 1/r by linarith)
+      have := (lt_div_iff₀ hr).mp (show H + 1 < 1 / r by linarith)
       nlinarith
     simpa [jacobian] using neg_neg_of_pos (mul_pos hk hs)
   · intro h
     apply h₁.2.2.2
-    have hs : 1/(1+H) = r := (div_eq_iff ha.ne').2 (by
-      have := (div_eq_iff hr.ne').mp (show 1/r = H+1 by linarith)
+    have hs : 1 / (1 + H) = r := (div_eq_iff ha.ne').2 (by
+      have := (div_eq_iff hr.ne').mp (show 1 / r = H + 1 by linarith)
       nlinarith)
-    simp [jacobian, hs, one_div] at *
+    change (1 - 2 * 1 - H / (1 + H) ^ 2 * 0) * (k * (1 / (1 + H) - r)) = 0
+    rw [hs]; ring
 
 private theorem jacobian_star {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) :
     jacobian H r k (coexistence H r) =
-      !![r*(1-2*preyStar H r-H), -r; k*(1-r)*(1-preyStar H r), 0] := by
+      !![r * (1 - 2 * preyStar H r - H), -r; k * (1 - r) * (1 - preyStar H r), 0] := by
   have hp := prey_pos hH hr hr'
   have hd := (add_pos hp hH).ne'
   have hq := (div_eq_iff hd).2 (balance (H := H) hr').symm
-  have hd' : H / (preyStar H r + H) = 1-r := (div_eq_iff hd).2 (by linarith [balance (H := H) hr'])
-  have hc : H / (preyStar H r + H)^2 * ((1-preyStar H r)*(preyStar H r+H)) =
-      (1-r)*(1-preyStar H r) := by rw [← hd']; field_simp
+  have hd' : H / (preyStar H r + H) = 1 - r := (div_eq_iff hd).2 (by linarith [balance (H := H) hr'])
+  have hc : H / (preyStar H r + H) ^ 2 * ((1 - preyStar H r) * (preyStar H r + H)) =
+      (1 - r) * (1 - preyStar H r) := by rw [← hd']; field_simp
   ext i j
   fin_cases i <;> fin_cases j <;> simp [jacobian, coexistence, hq, hc, mul_assoc k] <;>
     first | nlinarith [balance (H := H) hr'] | field_simp [hd] <;> nlinarith [balance (H := H) hr']
@@ -252,16 +259,18 @@ Sources: Feng and Li, arXiv:1104.4355v2, displayed linearization after (4.3) and
 spatial frequency; the factor `r` follows from `u*/(u*+H)=r`. -/
 theorem trace_det_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) :
     let J := jacobian H r k (coexistence H r)
-    J.trace = r*(1-2*preyStar H r-H) ∧ J.det = k*r*(1-r)*(1-preyStar H r) := by
+    J.trace = r * (1 - 2 * preyStar H r - H) ∧ J.det = k * r * (1 - r) * (1 - preyStar H r) := by
   dsimp only
   rw [jacobian_star hH hr hr']
-  simp [trace_fin_two, det_fin_two] <;> ring
+  simp [trace_fin_two, det_fin_two]
+  ring
 
 private theorem trace_factor {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) :
     (jacobian H r k (coexistence H r)).trace =
-      r*(1+r)/(1-r) * (hopfThreshold r-H) := by
+      r * (1 + r) / (1 - r) * (hopfThreshold r - H) := by
   rw [(trace_det_coexistence hH hr hr').1, preyStar, hopfThreshold]
-  field_simp [(sub_pos.mpr hr').ne', (show 0 < 1+r by linarith).ne'] <;> ring
+  field_simp [(sub_pos.mpr hr').ne', (show 0 < 1 + r by linarith).ne']
+  ring
 
 /-- For `0<r<1`, `k>0`, and `0<H<(1-r)/r`, the coexistence determinant is positive.
 Its Jacobian is Hurwitz exactly when `Hc<H`, and every eigenvalue has positive real part when
@@ -269,27 +278,27 @@ Its Jacobian is Hurwitz exactly when `Hc<H`, and every eigenvalue has positive r
 
 Sources: Feng and Li, arXiv:1104.4355v2, §4, (4.3)–(4.5); matrix tests derived here. -/
 theorem enrichment_switch {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) (hk : 0 < k)
-    (hco : H < (1-r)/r) :
+    (hco : H < (1 - r) / r) :
     let J := jacobian H r k (coexistence H r)
     0 < J.det ∧ (J.IsHurwitz ↔ hopfThreshold r < H) ∧
       (H < hopfThreshold r → ∀ z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)), 0 < z.re) ∧
-      (preyStar H r = (1-H)/2 ↔ H = hopfThreshold r) := by
+      (preyStar H r = (1 - H) / 2 ↔ H = hopfThreshold r) := by
   dsimp only
   have hD := (trace_det_coexistence (k := k) hH hr hr').2
   have hT := trace_factor (k := k) hH hr hr'
-  have hcoef : 0 < r*(1+r)/(1-r) := by apply div_pos _ (sub_pos.mpr hr'); positivity
+  have hcoef : 0 < r * (1 + r) / (1 - r) := by apply div_pos _ (sub_pos.mpr hr'); positivity
   have hd : 0 < (jacobian H r k (coexistence H r)).det := by
     rw [hD]; exact mul_pos (mul_pos (mul_pos hk hr) (sub_pos.mpr hr'))
       (sub_pos.mpr ((prey_lt_one hr hr').2 hco))
   refine ⟨hd, ?_, ?_, ?_⟩
-  · rw [isHurwitz_iff_trace_neg_and_det_pos, and_iff_left hd, hT,
-      mul_neg_iff_of_pos_left hcoef, sub_neg]
+  · rw [isHurwitz_iff_trace_neg_and_det_pos, and_iff_left hd, hT]
+    simpa [mul_neg_iff, hcoef, hcoef.not_gt]
   · intro h z hz
     exact ((mem_spectrum_iff_isCharRoot _ _).1 hz).re_pos (hT ▸ mul_pos hcoef (sub_pos.mpr h)) hd
   · have h := (trace_det_coexistence (k := k) hH hr hr').1.symm.trans hT
     constructor
     · intro hv
-      have hz : r*(1-2*preyStar H r-H) = 0 := by rw [hv]; ring
+      have hz : r * (1 - 2 * preyStar H r - H) = 0 := by rw [hv]; ring
       exact (sub_eq_zero.mp ((mul_eq_zero.mp (h.symm.trans hz)).resolve_left hcoef.ne')).symm
     · intro he
       rw [← he, sub_self, mul_zero] at h
@@ -306,12 +315,12 @@ theorem hopf_crossing {r k : ℝ} (hr : 0 < r) (hr' : r < 1) (hk : 0 < k) :
     let J := jacobian c r k (coexistence c r)
     0 < J.det ∧ J.trace = 0 ∧
       (∀ z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)), z.re = 0 ∧ z.im ≠ 0) ∧
-      HasDerivAt (fun H => (jacobian H r k (coexistence H r)).trace) (-(r*(1+r)/(1-r))) c ∧
-      -(r*(1+r)/(1-r)) < 0 := by
+      HasDerivAt (fun H => (jacobian H r k (coexistence H r)).trace) (-(r * (1 + r) / (1 - r))) c ∧
+      -(r * (1 + r) / (1 - r)) < 0 := by
   dsimp only
-  have hp : 0 < 1+r := by linarith
+  have hp : 0 < 1 + r := by linarith
   have hc : 0 < hopfThreshold r := div_pos (sub_pos.mpr hr') hp
-  have hc' : hopfThreshold r < (1-r)/r :=
+  have hc' : hopfThreshold r < (1 - r) / r :=
     div_lt_div_of_pos_left (sub_pos.mpr hr') hr (by linarith)
   have hd := (enrichment_switch hc hr hr' hk hc').1
   have ht := trace_factor (k := k) hc hr hr'
@@ -320,9 +329,9 @@ theorem hopf_crossing {r k : ℝ} (hr : 0 < r) (hr' : r < 1) (hk : 0 < k) :
   · have h := (mem_spectrum_iff_isCharRoot _ _).1 hz
     exact ⟨h.re_eq_zero ht hd, h.im_ne_zero (by rw [ht]; nlinarith)⟩
   · have h := (((hasDerivAt_id (hopfThreshold r)).const_sub (hopfThreshold r)).const_mul
-      (r*(1+r)/(1-r)))
-    apply (show HasDerivAt (fun H : ℝ => r*(1+r)/(1-r)*(hopfThreshold r-H))
-      (-(r*(1+r)/(1-r))) (hopfThreshold r) by simpa using h).congr_of_eventuallyEq
+      (r * (1 + r) / (1 - r)))
+    apply (show HasDerivAt (fun H : ℝ => r * (1 + r) / (1 - r) * (hopfThreshold r - H))
+      (-(r * (1 + r) / (1 - r))) (hopfThreshold r) by simpa using h).congr_of_eventuallyEq
     filter_upwards [lt_mem_nhds hc] with H hH using trace_factor (k := k) hH hr hr'
 
 /-- For positive `h,b` and `0<r<1`, `h/b<Hc` exactly when `b>h(1+r)/(1-r)`.
@@ -330,11 +339,13 @@ Increasing `b` and decreasing `h` strictly decrease the same capacity–predatio
 
 Sources: Feng and Li, arXiv:1104.4355v2, (2.5), §4 after (4.5); capacity threshold derived here. -/
 theorem enrichment_iff {h b r : ℝ} (hh : 0 < h) (hb : 0 < b) (hr : 0 < r) (hr' : r < 1) :
-    (capacityPredation h b < hopfThreshold r ↔ h*(1+r)/(1-r) < b) ∧
+    (capacityPredation h b < hopfThreshold r ↔ h * (1 + r) / (1 - r) < b) ∧
       (∀ b' > b, capacityPredation h b' < capacityPredation h b) ∧
       ∀ h' < h, capacityPredation h' b < capacityPredation h b := by
-  refine ⟨?_, fun _ hb' => div_lt_div_of_pos_left hh hb hb', fun _ hh' => div_lt_div_of_pos_right hh' hb⟩
-  rw [capacityPredation, hopfThreshold, div_lt_div_iff₀ hb (by linarith), div_lt_iff₀ (sub_pos.mpr hr')]
+  refine ⟨?_, fun _ hb' => div_lt_div_of_pos_left hh hb hb',
+    fun _ hh' => div_lt_div_of_pos_right hh' hb⟩
+  rw [capacityPredation, hopfThreshold, div_lt_div_iff₀ hb (by linarith),
+    div_lt_iff₀ (sub_pos.mpr hr')]
   constructor <;> intro h' <;> nlinarith
 
 /-- For `H>0`, `0<r<1` and real `k`, the two complex eigenvalues at the coexistence candidate
@@ -344,31 +355,32 @@ Sources: Feng and Li, arXiv:1104.4355v2, the linearization following (4.3) and (
 spatial frequency. The factor `r` in the roots is derived here from that linearization. -/
 theorem eigenvalues_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) (z : ℂ) :
     let u := preyStar H r
-    let A : ℂ := ((1-2*u-H)/2 : ℝ)
-    let B : ℂ := (k*H*(1-u)/u : ℝ)
+    let A : ℂ := ((1 - 2 * u - H) / 2 : ℝ)
+    let B : ℂ := (k * H * (1 - u) / u : ℝ)
     z ∈ spectrum ℂ ((jacobian H r k (coexistence H r)).map (algebraMap ℝ ℂ)) ↔
-      z = r*(A + Complex.sqrt (A^2-B)) ∨ z = r*(A - Complex.sqrt (A^2-B)) := by
+      z = r * (A + Complex.sqrt (A ^ 2 - B)) ∨ z = r * (A - Complex.sqrt (A ^ 2 - B)) := by
   let u := preyStar H r
-  let a := (1-2*u-H)/2
-  let b := k*H*(1-u)/u
+  let a := (1 - 2 * u - H) / 2
+  let b := k * H * (1 - u) / u
   have hu : 0 < u := prey_pos hH hr hr'
-  have hru : (1-r)*u = r*H := by dsimp [u, preyStar]; field_simp [(sub_pos.mpr hr').ne']
+  have hru : (1 - r) * u = r * H := by dsimp [u, preyStar]; field_simp [(sub_pos.mpr hr').ne']
   obtain ⟨ht, hd⟩ := trace_det_coexistence (k := k) hH hr hr'
-  have hta : (jacobian H r k (coexistence H r)).trace = 2*r*a := by rw [ht]; dsimp [a,u]; ring
-  have hdb : (jacobian H r k (coexistence H r)).det = r^2*b := by
-    rw [hd]; change k*r*(1-r)*(1-u) = r^2*(k*H*(1-u)/u)
-    field_simp [hu.ne']
-    linear_combination k*r*(1-u)*hru
-  let w := Complex.sqrt ((a : ℂ)^2-b)
-  have hw : w^2 = (a : ℂ)^2-b := by
+  have hta : (jacobian H r k (coexistence H r)).trace = 2 * r * a := by rw [ht]; dsimp [a, u]; ring
+  have hdb : (jacobian H r k (coexistence H r)).det = r ^ 2 * b := by
+    rw [hd]; change k * r * (1 - r) * (1 - u) = r ^ 2 * (k * H * (1 - u) / u)
+    calc
+      _ = k * r * (1 - u) * ((1 - r) * u) / u := by field_simp [hu.ne'] <;> ring
+      _ = _ := by rw [hru]; ring
+  let w := Complex.sqrt ((a : ℂ) ^ 2 - b)
+  have hw : w ^ 2 = (a : ℂ) ^ 2 - b := by
     dsimp only [w, Complex.sqrt]
     rw [← Complex.cpow_mul_nat]
     norm_num
-  change _ ↔ z = r*((a : ℂ)+w) ∨ z = r*((a : ℂ)-w)
+  change _ ↔ z = r * ((a : ℂ) + w) ∨ z = r * ((a : ℂ) - w)
   rw [mem_spectrum_iff_isCharRoot, IsCharRoot, hta, hdb]
   push_cast
-  have hfac : (z-r*((a : ℂ)+w))*(z-r*((a : ℂ)-w)) =
-      z^2-2*r*a*z+(r:ℂ)^2*b := by linear_combination -(r:ℂ)^2*hw
+  have hfac : (z - r * ((a : ℂ) + w)) * (z - r * ((a : ℂ) - w)) =
+      z ^ 2 - 2 * r * a * z + (r:ℂ) ^ 2 * b := by linear_combination - (r:ℂ) ^ 2 * hw
   rw [← hfac, mul_eq_zero, sub_eq_zero, sub_eq_zero]
 
 private theorem smooth_field {H r k : ℝ} {x : Fin 2 → ℝ} (hd : x 0 + H ≠ 0) :
@@ -382,11 +394,11 @@ private theorem stable_of_matrix {F : (Fin 2 → ℝ) → Fin 2 → ℝ} {e : Fi
     (hD : HasFDerivAt F (LinearMap.toContinuousLinearMap (toLin' J)) e)
     (hJ : J.IsHurwitz) (hC : ContDiffAt ℝ 1 F e) :
     IsLocallyExponentiallyStable F e ∧
-      ∃ δ > 0, ∀ y, ‖y-e‖ < δ → ∃ x, x 0 = y ∧ IsForwardSolution F x := by
+      ∃ δ > 0, ∀ y, ‖y - e‖ < δ → ∃ x, x 0 = y ∧ IsForwardSolution F x := by
   obtain ⟨δ, C, α, hδ, hC', hα, h⟩ :=
     LinearizedStability.exists_solution_and_decay_of_contDiffAt h0 hD hJ hC
-  exact ⟨⟨δ,C,α,hδ,hC',hα,fun x hx hx₀ => (h _ hx₀).2 x hx rfl⟩,
-    δ,hδ,fun y hy => (h y hy).1⟩
+  exact ⟨⟨δ, C, α, hδ, hC', hα, fun x hx hx₀ => (h _ hx₀).2 x hx rfl⟩,
+    δ, hδ, fun y hy => (h y hy).1⟩
 
 /-- For `0<r<1`, `k>0` and `Hc<H<(1-r)/r`, coexistence is locally exponentially stable:
 all forward solutions starting sufficiently near it decay exponentially to it, and a forward
@@ -395,11 +407,11 @@ solution exists for every sufficiently near initial condition.
 Sources: Feng and Li, arXiv:1104.4355v2, §4; nonlinear exponential estimate and local existence
 derived here by Lyapunov's indirect method. -/
 theorem stable_coexistence {H r k : ℝ} (hr : 0 < r) (hr' : r < 1) (hk : 0 < k)
-    (h : hopfThreshold r < H) (hco : H < (1-r)/r) :
+    (h : hopfThreshold r < H) (hco : H < (1 - r) / r) :
     IsLocallyExponentiallyStable (field H r k) (coexistence H r) ∧
-      ∃ δ > 0, ∀ y, ‖y-coexistence H r‖ < δ →
+      ∃ δ > 0, ∀ y, ‖y - coexistence H r‖ < δ →
         ∃ x, x 0 = y ∧ IsForwardSolution (field H r k) x := by
-  have hH : 0 < H := lt_trans (div_pos (sub_pos.mpr hr') (by linarith : 0 < 1+r)) h
+  have hH : 0 < H := lt_trans (div_pos (sub_pos.mpr hr') (by linarith : 0 < 1 + r)) h
   have hd : coexistence H r 0 + H ≠ 0 := (add_pos (prey_pos hH hr hr') hH).ne'
   exact stable_of_matrix (field_star hH hr hr') (hasFDerivAt_field _ _ _ _ hd)
     ((enrichment_switch hH hr hr' hk hco).2.1.2 h) (smooth_field hd)
@@ -413,9 +425,9 @@ estimate derived here by Lyapunov's indirect method. -/
 theorem repelling_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1)
     (hk : 0 < k) (h : H < hopfThreshold r) :
     IsLocallyExponentiallyStable (-(field H r k)) (coexistence H r) ∧
-      ∃ δ > 0, ∀ y, ‖y-coexistence H r‖ < δ →
+      ∃ δ > 0, ∀ y, ‖y - coexistence H r‖ < δ →
         ∃ x, x 0 = y ∧ IsForwardSolution (-(field H r k)) x := by
-  have hco : H < (1-r)/r := h.trans (div_lt_div_of_pos_left (sub_pos.mpr hr') hr (by linarith))
+  have hco : H < (1 - r) / r := h.trans (div_lt_div_of_pos_left (sub_pos.mpr hr') hr (by linarith))
   have hd : coexistence H r 0 + H ≠ 0 := (add_pos (prey_pos hH hr hr') hH).ne'
   let J := jacobian H r k (coexistence H r)
   have htr : 0 < J.trace := by
@@ -426,8 +438,8 @@ theorem repelling_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r <
   · exact (hasFDerivAt_field H r k _ hd).neg.congr_fderiv (ContinuousLinearMap.ext fun v => by
       simp [J, toLin'_apply])
   · apply (isHurwitz_iff_trace_neg_and_det_pos _).2
-    exact ⟨by simpa, by simpa [Matrix.det_neg] using hdet⟩
-
-end
+    exact ⟨by simpa using htr, by simpa [J, Matrix.det_neg] using hdet⟩
 
 end Domains.Biology.PopulationDynamics.RosenzweigMacArthur
+
+end
