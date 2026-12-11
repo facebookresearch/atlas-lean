@@ -5,18 +5,18 @@ Let $H_0=-d^2/dx^2$ on complex $L^2(\mathbb R,dx)$ with domain $H^2(\mathbb R)$ 
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Completeness of Sobolev spaces on open domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md)
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): use dimensions and exponents $n=1$, $p=2$, at orders one and two, on real and imaginary parts.
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [Representation of a densely defined closed nonnegative form](../../spectral-theory/closed-nonnegative-form-representation.md): apply closed nonnegative form representation after a lower shift; the relative form estimate and KLMN give the required closedness.
+- [Representation of a densely defined closed nonnegative form](../../spectral-theory/closed-nonnegative-form-representation.md): after KLMN gives closedness and semiboundedness on the free form domain, a lower shift permits nonnegative form representation.
 
 ## Expansion
 
-Attach the unit-interval supremum estimate (9.119), Lemma 9.32, p. 250, and its summation with multiplier $|q|^{1/2}$ in the proof of Lemma 9.33, p. 251.
+Attach the translated unit-cell estimate (9.119) and its summation with $|q|^{1/2}$ (Lemmas 9.32–9.33, pp. 250–251), and the KLMN closure step for the form sum (Theorem 6.24, p. 175).
 
 ## Sources
 

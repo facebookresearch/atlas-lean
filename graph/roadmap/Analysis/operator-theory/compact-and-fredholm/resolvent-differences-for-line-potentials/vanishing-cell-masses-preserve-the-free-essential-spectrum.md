@@ -17,12 +17,12 @@ For the corresponding form sum $H_q$ and free operator $H_0=-d^2/dx^2$ on $L^2(\
 
 - [Whole-line potential form from unit-interval masses](whole-line-potential-form-from-unit-interval-masses.md)
 - [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): the limit in operator norm of the compact resolvent differences is compact.
-- [The trace-class ideal and its basis-independent cyclic trace](../../spectral-theory/trace-class-ideal-and-cyclic-trace.md): the differences produced by dropping a compactly supported portion are trace class and hence compact.
+- [The trace-class ideal and its basis-independent cyclic trace](../../spectral-theory/trace-class-ideal-and-cyclic-trace.md): the compact-interior comparison in Lemma 9.35 yields a trace-class difference; this link gives compactness once trace class is established.
 
 ## Expansion
 
-Attach the compact-interior trace-class comparison, small-tail form-resolvent bound and Weyl essential-spectrum theorem used in Lemma 9.35, pp. 251–252, with (6.44) and (6.35)–(6.36).
+Attach the compact-interior trace-class comparison and small-tail estimate at a common negative point (Lemma 9.35, pp. 251–252; (6.44)), transport to other common points (Lemma 6.21), and Weyl’s theorem (6.35)–(6.36).
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=263), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.7, Lemma 9.35, (9.123), and its truncation proof, pp. 251–252; §6.4, discrete and essential spectra, p. 170, and Theorem 6.19, (6.35)–(6.36), pp. 171–172; compare the form-resolvent formula (6.44), p. 176.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=263), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.7, Lemma 9.35, (9.123), and its truncation proof, pp. 251–252; §6.4, discrete and essential spectra, p. 170, and Theorem 6.19, (6.35)–(6.36), pp. 171–172; compare the form-resolvent formula (6.44), p. 176. See also §6.4, Lemma 6.21, p. 172.
