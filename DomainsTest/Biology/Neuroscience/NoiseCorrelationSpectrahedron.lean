@@ -40,8 +40,10 @@ example : let S := noiseCovariancesWithFloor (fun _ : Fin 1 => 1) (1 / 2)
       fin_cases j
       simpa using congrFun h.1 0
     · rintro rfl
-      exact ⟨by simp, hshift ▸ Matrix.PosSemidef.one.smul (by norm_num)⟩
-  rw [heq, Set.extremePoints_singleton, hshift, det_fin_one]
+      refine ⟨by funext i; exact Matrix.one_apply_eq i, ?_⟩
+      rw [hshift]
+      exact Matrix.PosSemidef.one.smul (show 0 ≤ (1 / 2 : ℝ) by norm_num)
+  rw [heq, extremePoints_singleton, hshift, det_fin_one]
   norm_num
 
 private lemma pair_posDef {r : ℝ} (hr : r ∈ Ioo (-1 : ℝ) 1) : (pair r).PosDef := by
@@ -117,11 +119,8 @@ private theorem triple_posDef {r : ℝ} (hr : r ∈ Ioo (-(1 / 2)) 1) : (triple 
     fin_cases i <;> fin_cases j <;> simp [triple]
   · intro x hx
     have hpos : 0 < (x 0) ^ 2 + (x 1) ^ 2 + (x 2) ^ 2 := by
-      by_contra! hn
-      apply hx
-      funext i
-      fin_cases i <;> simp only [Pi.zero_apply] <;>
-        nlinarith [sq_nonneg (x 0), sq_nonneg (x 1), sq_nonneg (x 2)]
+      simpa only [star_trivial, dotProduct, Fin.sum_univ_three, pow_two] using
+        (dotProduct_self_star_pos_iff.mpr hx)
     have hdiff := add_nonneg (add_nonneg (sq_nonneg (x 0 - x 1)) (sq_nonneg (x 1 - x 2)))
       (sq_nonneg (x 2 - x 0))
     simp [triple, dotProduct, mulVec, Fin.sum_univ_three, star_trivial]

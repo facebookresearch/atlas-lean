@@ -15,8 +15,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # Where a convex function attains its maximum
 
-The maximum level set is extreme, though not generally convex. Applying the Krein–Milman
-lemma to that level set gives the continuous case of Bauer's maximum principle. The boundary
+The maximum level set is extreme, though not generally convex. The Krein–Milman lemma applied
+to that level set gives the continuous case of Bauer's maximum principle. The boundary
 conclusion is intrinsic, so it applies even when the whole feasible set lies in a hyperplane.
 -/
 

@@ -24,6 +24,13 @@ import Mathlib.Algebra.Order.Star.Real
 Fixing single-neuron variances cuts the positive semidefinite cone by affine constraints.
 Linear Fisher information uses an ordinary inverse on the positive definite part. On a smaller
 admissible region the boundary is that of the region, not necessarily the singular locus.
+
+* `linearFisherInformation_boundary_optimality` gives extreme-point attainment and the
+  intrinsic-boundary alternative on a nonempty compact convex positive definite region.
+* `exists_fisher_max_with_saturated_floor` shows that an extreme optimizer saturates the
+  spectral floor on the entire fixed-diagonal region when there are at least two neurons.
+* `exists_singular_fisher_maximizing_sequence` lets that floor tend to zero without assigning
+  Fisher information to the limiting singular covariance.
 -/
 
 @[expose] public section
@@ -131,6 +138,8 @@ theorem linearFisherInformation_boundary_optimality {n : ℕ} (d : Fin n → ℝ
   exact ⟨hf.exists_isMaxOn_extremePoint ((continuousOn_fisher d).mono sub) hk hne,
     fun _ hA hm hn => hf.isMaxOn_mem_intrinsicFrontier hA hm hn⟩
 
+-- Give one pair of neurons correlation +1 or −1, leaving all other pairs independent.
+-- The independent unit covariance is the midpoint of the two resulting matrices.
 private theorem unitNoise_chord {n : ℕ} [Nontrivial (Fin n)] :
     ∃ P ∈ noiseCovariances (fun _ : Fin n => 1), ∃ Q ∈ noiseCovariances (fun _ => 1),
       P + Q = (2 : ℝ) • 1 ∧ P ≠ 1 := by
