@@ -351,4 +351,53 @@ example : (count 2 2 3 : ℝ) < sourceLower 2 2 3 := by
 example : lowerBound 2 2 3 ≤ (count 2 2 3 : ℝ) :=
   ((count_null_recursion_integral_bounds 2 (by norm_num)).2.2.2.2.2.2 2 3 (by norm_num)).1
 
+/-! ### Power bands of the upper bound -/
+
+/-- An interior threshold splits at `6 / 3 = 2`, leaving both integrals nonempty. -/
+example : upperBound 3 2 6 = upperBoundOnBand 3 1 1 6 +
+    ((∫ r in (1 : ℝ)..2, upperBoundOnBand 3 1 1 (6 / r)) +
+      ∫ r in (2 : ℝ)..3, upperBoundOnBand 3 1 0 (6 / r)) := by
+  have h := upperBound_succ_eq_add_band_integrals 3 1 0 (by norm_num) (ρ := 6)
+    (by norm_num) (by norm_num)
+  norm_num at h
+  exact h
+
+/-- Saturation includes the exact power threshold, not just values strictly beyond it. -/
+example : upperBound 2 3 8 = 8 := by
+  have h := upperBound_eq_pow_of_pow_le 2 (by norm_num) 3 (ρ := 8) (by norm_num)
+  norm_num at h
+  exact h
+
+/-- At the shared endpoint, the two adjacent pieces give the same value. -/
+example : upperBoundOnBand 3 2 0 3 = upperBoundOnBand 3 2 1 3 := by
+  have h₀ : upperBoundOnBand 3 2 0 3 = upperBound 3 2 3 :=
+    upperBoundOnBand_eq (by norm_num) (by norm_num)
+  have h₁ : upperBoundOnBand 3 2 1 3 = upperBound 3 2 3 :=
+    upperBoundOnBand_eq (by norm_num) (by norm_num)
+  exact h₀.trans h₁.symm
+
+/-- At the lower end of the second band, the first of the two integrals vanishes. -/
+example : upperBound 3 2 3 = upperBoundOnBand 3 1 1 3 +
+    ∫ r in (1 : ℝ)..3, upperBoundOnBand 3 1 0 (3 / r) := by
+  have h := upperBound_succ_eq_add_band_integrals 3 1 0 (by norm_num) (ρ := 3)
+    (by norm_num) (by norm_num)
+  norm_num [intervalIntegral.integral_same] at h
+  exact h
+
+/-- At threshold one, the bottom-band integral vanishes. -/
+example : upperBound 3 2 1 = upperBound 3 1 1 := by
+  have h := upperBound_succ_eq_add_bottom_band 3 1 (ρ := 1) (by norm_num) (by norm_num)
+  have hb : upperBoundOnBand 3 1 0 1 = upperBound 3 1 1 :=
+    upperBoundOnBand_eq (by norm_num) (by norm_num)
+  simpa only [hb, intervalIntegral.integral_same, add_zero] using h
+
+/-- Below the band `[1, 3]`, the piece evaluates the upper recursion at `1`, not at `0`. -/
+example : upperBoundOnBand 3 1 0 0 = 1 := by
+  convert upperBound_one 3 (by norm_num) (ρ := 1) (by norm_num) using 1 <;>
+    norm_num [upperBoundOnBand, max_def, min_def]
+
+/-- Above the band `[1, 3]`, the piece evaluates at `3`, not at the threshold `9`. -/
+example : upperBoundOnBand 3 2 0 9 = upperBound 3 2 3 := by
+  norm_num [upperBoundOnBand, max_def, min_def]
+
 end MathlibExt.Probability.Statistics.RankProduct.Test
