@@ -6,7 +6,7 @@ $$
 L'=K\,\#\,A^*\;\cup\;A^*\,\#\,L
 $$
 
-is piecewise testable over $A\cup\{\#\}$ if and only if $L=A^*$. A rational transduction representing $L'$ in the same trio can be computed from transductions representing $K$ and $L$.
+belongs to the generated trio and is piecewise testable over $A\cup\{\#\}$ if and only if $L=A^*$.
 
 ## Depends on
 
@@ -16,28 +16,15 @@ is piecewise testable over $A\cup\{\#\}$ if and only if $L=A^*$. A rational tran
 
 ## Proof depends on
 
+- [Representations and alphabets in the marked-language test](marked-language-representation-and-alphabets.md)
 - [Effective union in a generated full trio](union-in-a-generated-full-trio.md)
-- [Piecewise testable languages are closed under right quotients by words](right-quotients-of-piecewise-testable-languages.md)
 - [The language of words with exactly one marker is piecewise testable](language-with-exactly-one-marker.md)
-- [Rational relations and transducers](../../../regular-languages/automata-and-expressions/rational-relations-and-transductions/rational-relations-and-transducers.md)
-- [Transducers realize exactly the rational transductions](../../../regular-languages/automata-and-expressions/rational-relations-and-transductions/transducers-realize-exactly-the-rational-transductions.md)
-- [Elgot–Mezei composition theorem](../../../regular-languages/automata-and-expressions/rational-relations-and-transductions/elgot-mezei-composition-theorem.md)
-- [Simon's theorem on piecewise testable languages](../../../regular-languages/syntactic-monoids/varieties-and-algebraic-characterizations/simon-s-theorem-on-piecewise-testable-languages.md)
-- [Varieties of languages](../../../regular-languages/syntactic-monoids/varieties-and-algebraic-characterizations/varieties-of-languages.md)
+- [Piecewise testable languages are closed under right quotients by words](right-quotients-of-piecewise-testable-languages.md)
 
 ## Proof
 
-Write $K=R_K(L_{ab})$ and $L=R_L(L_{ab})$, where $R_K$ and $R_L$ are the input transductions. The suffix and prefix transductions send $x\in A^*$ to the following sets of outputs:
-
-$$
-S(x)=\{x\,\#\,y:y\in A^*\},\qquad P(x)=\{y\,\#\,x:y\in A^*\}.
-$$
-
-Thus a representation of the marked language is $(S\circ R_K)\cup(P\circ R_L)$. The first summand represents $K\,\#\,A^*$ and the second represents $A^*\,\#\,L$.
-
-If $L=A^*$, then $L'=A^*\,\#\,A^*$, which is piecewise testable. Otherwise choose $w\in A^*\setminus L$. Put $D=A\cup\{\#\}$ and let $i:A^*\hookrightarrow D^*$ be the alphabet inclusion. The right quotient $Q=L'(\#w)^{-1}$ is a language over $D$; its inverse image $i^{-1}(Q)$ is $K$ over $A$. If $L'$ were piecewise testable over $D$, so would be $Q$ by closure under right quotients. Closure under inverse morphisms would then make $K$ piecewise testable over $A$.
+If $L=A^*$, the marked language is $A^*\,\#\,A^*$. Otherwise the source takes a word $w\in A^*\setminus L$, recovers $K$ by the right quotient of $L'$ by $\#w$, and uses closure of piecewise testable languages under residuals.
 
 ## Sources
 
 - W. Czerwiński, W. Martens, L. van Rooijen, M. Zeitoun and G. Zetzsche, “A characterization for decidable separability by piecewise testable languages”, *Discrete Mathematics & Theoretical Computer Science* 19(4), article 1 (2017), [doi:10.23638/DMTCS-19-4-1](https://doi.org/10.23638/DMTCS-19-4-1), [arXiv:1410.1042v4](https://arxiv.org/abs/1410.1042v4), proof of Proposition 6.2, pp. 22–23.
-- J.-É. Pin, “Syntactic semigroups”, in *Handbook of Formal Languages*, vol. 1 (1997), [author’s copy](https://www.irif.fr/~jep/PDF/HandBook.pdf), §§1 and 4.2 (inverse morphisms between free monoids on different alphabets).
