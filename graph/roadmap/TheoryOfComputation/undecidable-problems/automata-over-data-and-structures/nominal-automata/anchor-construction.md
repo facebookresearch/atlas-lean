@@ -19,6 +19,10 @@ The construction is effective on finite descriptions: its operations range over 
 
 - [Nominal automata and residual nominal automata](nominal-automata-and-residual-nominal-automata.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Joshua Moerman and Matteo Sammartino, [“Residuality and learning for nondeterministic nominal automata”](https://arxiv.org/pdf/1910.11666v7#page=16), *Logical Methods in Computer Science* 18(1):29 (2022), Construction 5.2, p. 29:16.

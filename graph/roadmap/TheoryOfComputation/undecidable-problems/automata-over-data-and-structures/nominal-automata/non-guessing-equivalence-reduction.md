@@ -5,13 +5,19 @@ whether they accept the same finite words. The restricted problem takes both aut
 **non-guessing**: each initial state has empty support, and on each transition $q\xrightarrow{a}q'$
 we have $\operatorname{supp}(q')\subseteq\operatorname{supp}(q)\cup\operatorname{supp}(a)$.
 
+## Remarks
+
+The source's claims beyond the statement above. Moerman and Sammartino write after Proposition 5.4
+(p. 29:18): “These results also hold for the subclass of non-guessing automata, as the constructions
+do not introduce any guessing and universality for non-guessing nondeterministic nominal
+automata is undecidable.”
+
 ## Expansion
 
-The remark after Proposition 5.4 also treats equivalence in this subclass. To establish the restricted
-lower bound, give a sourced reduction from universality of non-guessing nondeterministic nominal
-automata to equivalence of two residual automata that satisfy **both** non-guessing conditions.
-Account for the initial states as well as the transitions, and identify the accepted languages used
-in the comparison.
+To establish the restricted lower bound, give a sourced reduction from universality of non-guessing
+nondeterministic nominal automata to equivalence of two residual automata that satisfy **both**
+non-guessing conditions. Account for the initial states as well as the transitions, and identify the
+accepted languages used in the comparison.
 
 ## Depends on
 
