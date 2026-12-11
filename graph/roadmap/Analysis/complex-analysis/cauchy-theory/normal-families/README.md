@@ -8,6 +8,6 @@
 
 ## Boundedness and compactness
 
-- [Boundedness of a function family on compact subsets](boundedness-on-compact-subsets.md)
-- [Equicontinuity of analytic families bounded on compact subsets](equicontinuity-of-compactly-bounded-analytic-families.md)
-- [Compact closure of a family of analytic functions](relatively-compact-families-of-analytic-functions.md)
+- [Local boundedness of a family of functions](boundedness-on-compact-subsets.md)
+- [Equicontinuity of locally bounded holomorphic families](equicontinuity-of-compactly-bounded-analytic-families.md)
+- [Relative compactness of locally bounded holomorphic families](relatively-compact-families-of-analytic-functions.md)
