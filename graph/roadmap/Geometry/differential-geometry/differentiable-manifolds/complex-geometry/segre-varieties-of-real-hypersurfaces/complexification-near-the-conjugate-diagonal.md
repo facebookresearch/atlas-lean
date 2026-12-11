@@ -1,12 +1,13 @@
 # Holomorphic complexification of a real-analytic function of complex coordinates
 
-Let $U\subseteq\mathbb C^n$ be a domain and let $f:U\to\mathbb C$ be real-analytic, i.e. locally given by convergent power series in real coordinates. There is a domain $V\subseteq\mathbb C^n\times\mathbb C^n$ containing $\{(z,\bar z):z\in U\}$ on which there is a unique holomorphic $R$ satisfying $R(z,\bar z)=f(z)$ for all $z\in U$. The neighborhood $V$ is not prescribed to be all of $U\times\overline U$; uniqueness is on the chosen domain.
+Let $U\subseteq\mathbb C^n$ be a domain and let $f:U\to\mathbb C$ be real-analytic, i.e. locally given by convergent power series in real coordinates. There is a domain $V\subseteq\mathbb C^n\times\mathbb C^n$ containing $\{(z,\bar z):z\in U\}$ on which there is a unique holomorphic $R$ satisfying $R(z,\bar z)=f(z)$ for all $z\in U$. The domain $V$ is a neighborhood of this diagonal; no extension to the entire product with $U^*=\{\zeta:\bar\zeta\in U\}$ is asserted. Uniqueness is on the chosen $V$.
 
 ## Depends on
 
 - [Fréchet derivative at a point](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
+- [Continuous differentiability on a set](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): use analytic order $\omega$ over $\mathbb R$ on the open set of real coordinates, not merely $C^\infty$.
 
 ## Proof depends on
 

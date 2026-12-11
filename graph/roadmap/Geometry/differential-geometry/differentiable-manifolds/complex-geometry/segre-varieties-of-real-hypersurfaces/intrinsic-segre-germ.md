@@ -9,11 +9,12 @@ For a real-analytic hypersurface $M$ and $p\in M$, the local Segre representativ
 ## Proof depends on
 
 - [Holomorphic complexification of a real-analytic function of complex coordinates](complexification-near-the-conjugate-diagonal.md): choose compatible local holomorphic complexifications of the real-analytic defining functions.
+- [Inverse function theorem as a statement about local diffeomorphisms of normed spaces](../../diffeomorphisms-and-local-diffeomorphisms/is-local-diffeomorph-at-2.md): over $\mathbb C$, apply the theorem to the independent coordinates together with the defining equation to solve for the final coordinate when its partial derivative is nonzero.
 
 ## Expansion
 
-Attach the uniqueness of the connected hypersurface complexification in Proposition 3.2.8 used to identify the zero sets before taking the common slice in §6.8, p. 199.
+Attach the vanishing-on-the-complexification assertion and the resulting local equality of the two regular zero hypersurfaces before slicing (Proposition 3.2.8 and the discussion after its proof, pp. 112–114; §6.8, p. 199).
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.8, pp. 198–199, discussion before Figure 6.11; §3.2, Proposition 3.2.8, pp. 112–113.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.8, pp. 198–199, discussion before Figure 6.11; §3.2, Proposition 3.2.8, pp. 112–114.
