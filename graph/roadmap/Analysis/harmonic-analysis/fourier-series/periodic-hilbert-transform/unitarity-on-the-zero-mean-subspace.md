@@ -20,7 +20,7 @@ the restriction of $H$ is unitary: it is a complex-linear bijection from $Z$ ont
 
 ## Proof depends on
 
-- [Parseval's identity on the circle](../convergence-of-fourier-series/parseval-identity-on-the-circle.md)
+- [Parseval's identity on the circle](../convergence-of-fourier-series/parseval-identity-on-the-circle.md): zero mean means the zeroth coefficient vanishes. All remaining multipliers have modulus one, so Parseval gives norm preservation, hence inner-product preservation by complex linearity and polarization. On these modes $H^2=-I$, so $-H$ is the inverse on this subspace.
 
 ## Sources
 
