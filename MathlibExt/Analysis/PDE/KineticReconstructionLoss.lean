@@ -126,7 +126,8 @@ theorem det_hessian_eq_zero_of_repeated_gradient {κ : Type*} [Fintype κ] [Deci
     ext i j
     change hessian _ k i j = (Fintype.card κ : ℝ)⁻¹ * (Jᵀ * J) i j
     rw [hessian_loss_apply M _ k i j h (fun l => h' l j), Matrix.mul_apply]
-    simp only [sub_self, zero_mul, add_zero, Matrix.transpose_apply, J]
+    simp only [sub_self, zero_mul, add_zero]
+    rfl
   rw [he, Matrix.det_smul, Matrix.det_mul, Matrix.det_transpose,
     Matrix.det_zero_of_row_eq hab (show J a = J b from funext heq)]
   simp
