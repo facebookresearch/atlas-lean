@@ -35,8 +35,10 @@ namespace ProbabilityTheory
 variable {ι : Type*}
 
 /-- The canonical jump path, extended to real times by `toNNReal`, is locally constant to
-its right at every time, for every input sequence. This follows directly from the first
-jump time strictly after the observation time in the definition of `ctmcPath`. -/
+its right at every time, for every input sequence. The state is unchanged until the first strictly
+later jump; if there is none (as can happen with zero clocks), the fallback state stays constant.
+
+Sources: derived here from the definition of `ProbabilityTheory.ctmcPath`. -/
 theorem ctmcPath_eventuallyEq_right (Q : Matrix ι ι ℝ) (i : ι) (ω : ℕ → (ι → ι) × ℝ) (s : ℝ) :
     ∀ᶠ u in 𝓝[≥] s, ctmcPath Q i ω u.toNNReal = ctmcPath Q i ω s.toNNReal := by
   classical
