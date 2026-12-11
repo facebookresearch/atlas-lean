@@ -8,10 +8,6 @@ $$
 
 where $u^m$ is the value labelled by $m$ in the multiplicative copy of $\mathbb Z$.
 
-## Depends on
-
-- [The degree valuation at infinity](degree-valuation.md)
-
 ## Sources
 
 - Peter Stevenhagen, [*Local Fields*](https://websites.math.leidenuniv.nl/algebra/localfields.pdf), Universiteit Leiden, 2026 edition (PDF of 23 September 2026), Theorem 1.22, p. 15, final paragraph of the proof for the value of the reciprocal variable. The displayed assertion for every integer exponent is the pinned declaration.
