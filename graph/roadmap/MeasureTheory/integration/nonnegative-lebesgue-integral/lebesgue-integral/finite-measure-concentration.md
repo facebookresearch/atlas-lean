@@ -4,5 +4,5 @@ Let $\mu$ be a measure on a measurable space $X$, and suppose $f:X\to[0,\infty]$
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §3B, result 3.29, p. 91, for a measurable integrand and positive real tolerance; the general lower-integral result is covered by Mathlib.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 - [Mathlib, `MeasureTheory.exists_setLIntegral_compl_lt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Lebesgue/Sub.lean#L157-L164).
