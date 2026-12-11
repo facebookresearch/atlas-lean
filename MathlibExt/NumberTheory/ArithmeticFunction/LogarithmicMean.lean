@@ -174,7 +174,7 @@ private lemma term_div_succ {f : ℕ → ℂ} {A : ℂ} (h : Tendsto (avg f) atT
 
 /-- **A logarithmic mean without an ordinary mean.** There is a complex-valued arithmetic function
 whose logarithmic mean exists and equals $1/\log 2$, but whose ordinary mean does not exist.
-Hildebrand, §2.3.3, Theorem 2.14 and its counterexample, p. 62. -/
+Hildebrand, §2.3.3, Theorem 2.14, p. 62. -/
 public theorem exists_logarithmicMean_not_mean : ∃ f : ℕ → ℂ,
     Tendsto (fun x : ℝ ↦ (∑ i ∈ range ⌊x⌋₊, f (i + 1) / (i + 1)) / (Real.log x : ℂ))
       atTop (𝓝 (1 / (Real.log 2 : ℂ))) ∧
