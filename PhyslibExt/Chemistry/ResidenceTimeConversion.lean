@@ -13,24 +13,32 @@ public import PhyslibExt.Chemistry.Kinetics.RateLaws
 /-!
 # Conversion from a residence-time distribution
 
-This module proves `MathlibExt.Chemistry.residenceTimeConversion_segregation`: for steady
-flow at constant density with eventual exit and a common positive inlet concentration, the
-outlet conversion is the flow-weighted mean of the batch conversions over the
-residence-time law, with the first-order exponential special case and finite convex mixing
+This module proves `MathlibExt.Chemistry.residenceTimeConversion_segregation`. Let `P` be a
+probability law on residence times with `0 ≤ t` almost surely, let `c₀ > 0` be the common inlet
+concentration, and let the batch conversion `X_b` be almost-everywhere measurable with
+`0 ≤ X_b ≤ 1` almost surely. Under the segregation model with common batch kinetics
+(`hsegregation`: the outlet concentration `c_out` is `∫ t in Ici 0, c₀ * (1 - X_b t) ∂P`), the
+outlet conversion `X_out = 1 - c_out / c₀` is the mean of the batch conversions over `P`. The
+module also proves the first-order exponential special case and finite convex mixing
 independence for `Chemistry.Kinetics.firstOrderSol`.
 
 ## i. Overview
 
-The outlet conversion is the mean of the batch conversions over the residence-time law;
-for first-order loss the survival fraction is the mean exponential, and finite convex
-mixing commutes with first-order evolution.
+Under these hypotheses, the outlet conversion is the mean of the batch conversions over the
+residence-time law. For a rate `0 ≤ k` and a batch concentration `c_b` with
+`c_b' = -k * c_b` for `t ≥ 0`, `c_b 0 = c₀`, and `c_b t = c₀ * (1 - X_b t)` for `P`-almost every
+`t`, the survival fraction is the mean exponential. Finite convex mixing commutes with
+first-order evolution.
 
 ## ii. Key results
 
-- `MathlibExt.Chemistry.residenceTimeConversion_segregation`: the outlet conversion equals
-  `∫ t in Ici 0, X_b t ∂P`; for first-order loss `1 - X_out = ∫ t in Ici 0, exp (-k t) ∂P`
-  (hence `X_out = 0` at `k = 0`); mixing a finite convex mixture at an intermediate age
-  commutes with first-order evolution.
+- `MathlibExt.Chemistry.residenceTimeConversion_segregation`: given `0 ≤ t` `P`-almost surely,
+  `c₀ > 0`, `X_b` almost-everywhere measurable with `0 ≤ X_b ≤ 1` almost surely,
+  `hsegregation`, and `X_out = 1 - c_out / c₀`, the outlet conversion equals
+  `∫ t in Ici 0, X_b t ∂P`. For `0 ≤ k` and a batch concentration `c_b` as above,
+  `1 - X_out = ∫ t in Ici 0, exp (-k t) ∂P` (hence `X_out = 0` at `k = 0`). For nonnegative
+  weights summing to one, nonnegative concentrations and `0 ≤ s ≤ t`, mixing at age `s` commutes
+  with first-order evolution to age `t`.
 
 ## iii. Table of contents
 
