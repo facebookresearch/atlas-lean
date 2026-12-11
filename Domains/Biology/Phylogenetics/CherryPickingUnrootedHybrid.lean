@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
 public import MathlibExt.Combinatorics.Enumerative.UnrootedBinaryTreeCount
 public import Mathlib.Data.Multiset.Bind
+public import Domains.Biology.ComputationalBiology.TBRDistanceShared
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Order.Lattice.Nat
 import Mathlib.Data.Finset.Card
@@ -637,5 +638,90 @@ theorem Network.reticulation_ne_one_two_taxa (N : Network Bool) : N.reticulation
     have hu := (N.graph.degree_eq_card_sub_one v).mp (by omega)
     exact (N.graph.mem_neighborFinset x v).mpr ((hu (by rintro rfl; omega)).symm)
   exact hab ((Finset.card_le_one.mp hx) a (adj a ha) b (adj b hb))
+
+
+open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount (UnrootedBinaryTree)
+
+/-- An unrooted binary phylogenetic tree on `X`, including the isolated vertex when `X` has
+just one taxon. Otherwise this is the existing graph tree with degree-one labeled leaves.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
+inductive PhyloTree (X : Type) : Type 1 where
+  /-- A single isolated vertex labeled by the only taxon `x`.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
+  | singleton (x : X) (only : ∀ y, y = x)
+  /-- A finite graph tree with degree-one labeled leaves and all other vertices of degree three.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
+  | ofGraph (T : UnrootedBinaryTree X)
+
+/-- If `x` is the only taxon, no tree with degree-one labeled leaves and degree-three internal
+vertices exists. Such a graph has a neighbor of its labeled leaf and therefore at least two
+leaves. The isolated one-taxon tree instead has degree zero.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2; derived here from the
+two-leaf property of finite nontrivial trees. -/
+theorem PhyloTree.isEmpty_graph_on_singleton {X : Type} (x : X) (only : ∀ y, y = x) :
+    IsEmpty (UnrootedBinaryTree X) := by
+  classical
+  refine ⟨fun T => ?_⟩
+  have d := (T.label x).property
+  obtain ⟨w, hw⟩ := (T.G.degree_pos_iff_exists_adj (T.label x).val).mp (by omega)
+  let _ : Nontrivial T.V := ⟨⟨_, w, hw.ne⟩⟩
+  obtain ⟨u, v, huv, du, dv⟩ := T.isTree.exists_ne_and_degree_eq_one
+  have h : T.label.symm ⟨u, du⟩ = T.label.symm ⟨v, dv⟩ := (only _).trans (only _).symm
+  exact huv (congrArg Subtype.val (T.label.symm.injective h))
+
+/-- TBR distance on the full domain of binary phylogenetic trees with the same finite label set
+`X`. For two graph trees it is their usual minimum number of bisections and reconnections. On a
+one-taxon set there is only the isolated vertex, hence the distance is zero; a singleton and a
+graph tree cannot coexist on the same labels.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 and Theorem 4.2;
+B. L. Allen and M. Steel, doi:10.1007/s00026-001-8006-8, Definition 2.6. -/
+noncomputable def PhyloTree.tbrDist {X : Type} [Fintype X] [DecidableEq X] :
+    PhyloTree X → PhyloTree X → ℕ
+  | .ofGraph T, .ofGraph U =>
+    WantedExt.Biology.ComputationalBiology.TBRAgreementForestWanted.tbrDist T U
+  | .singleton _ _, .singleton _ _ => 0
+  | .singleton x hx, .ofGraph T | .ofGraph T, .singleton x hx =>
+    False.elim ((PhyloTree.isEmpty_graph_on_singleton x hx).false T)
+
+/-- Two graph trees on the same finite taxon set retain exactly their original TBR distance
+when regarded as trees in the enlarged domain.
+
+Sources: Allen and Steel, doi:10.1007/s00026-001-8006-8, Definition 2.6. -/
+theorem PhyloTree.tbrDist_ofGraph {X : Type} [Fintype X] [DecidableEq X]
+    (T U : UnrootedBinaryTree X) :
+    (ofGraph T).tbrDist (ofGraph U) =
+      WantedExt.Biology.ComputationalBiology.TBRAgreementForestWanted.tbrDist T U := rfl
+
+/-- A drawing of a singleton is its sole labeled leaf. A drawing of a graph tree is identified
+with that tree by a label-preserving component image spanning the entire graph.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
+def PhyloTree.Draws {X : Type} : PhyloTree X → PlaneTree X → Prop
+  | .singleton x _, t => t = .leaf x
+  | .ofGraph T, t => (Network.ofTree T).ComponentImage t Set.univ
+
+/-- For any two presentations of the one-taxon tree on a finite `X`, the TBR distance equals
+the minimum cherry-picking weight for their leaf drawings. Both are zero: no move is necessary
+and the last leaf costs nothing.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 and Theorem 4.2. -/
+theorem PhyloTree.tbrDist_singleton_eq_minimumWeight {X : Type} [Fintype X] [DecidableEq X]
+    (x y : X) (hx : ∀ z, z = x) (hy : ∀ z, z = y) :
+    (singleton x hx).tbrDist (singleton y hy) =
+      minimumWeight Finset.univ ({.leaf x} : Drawing X) {.leaf y} := by
+  have hyx := hx y
+  subst y
+  have hu : (Finset.univ : Finset X) = {x} := Finset.ext fun z => by simp [hx z]
+  rw [hu]
+  change 0 = minimumWeight {x} _ _
+  symm
+  apply Nat.eq_zero_of_le_zero
+  apply Nat.sInf_le
+  exact ⟨[], x, Picking.last x, rfl⟩
 
 end Phylogenetics.CherryPicking

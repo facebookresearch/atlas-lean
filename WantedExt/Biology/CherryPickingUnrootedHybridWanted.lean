@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.CherryPickingUnrootedHybrid
-public import Domains.Biology.ComputationalBiology.TBRDistanceShared
 
 /-!
 # Cherry picking and the unrooted hybrid number
@@ -18,8 +17,8 @@ public import Domains.Biology.ComputationalBiology.TBRDistanceShared
 The network and the sequence are independent witnesses. Their costs are, respectively, the
 cycle rank of the graph and the number of (C2) cuts in a legal reduction trace. The two witness
 bounds are stated separately from the optimum equality. All forest statements include the
-one-taxon case. The TBR statement pairs each graph in the existing TBR metric with a drawing
-of that very tree, not with an arbitrary drawing on the same taxa.
+one-taxon case. The TBR statement ranges over the isolated one-taxon tree as well as the
+usual graph trees, with the latter retaining their original metric.
 
 Sources: K. T. Huber, S. Linz and V. Moulton, *Cherry picking in forests: A new characterization
 for the unrooted hybrid number of two phylogenetic trees*, doi:10.46298/dmtcs.11633,
@@ -32,8 +31,6 @@ namespace WantedExt.Biology.CherryPickingUnrootedHybrid
 
 open Phylogenetics.CherryPicking
 open MathlibExt.Biology.Phylogenetics.TreeCount (PlaneTree)
-open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount (UnrootedBinaryTree)
-open WantedExt.Biology.ComputationalBiology.TBRAgreementForestWanted (tbrDist)
 
 variable {X : Type} [Fintype X] [DecidableEq X]
 
@@ -75,18 +72,16 @@ public theorem_wanted exists_picking_of_network (F G : Drawing X) :
 
 /-- For two unrooted binary phylogenetic trees `T,T'` on the same finite nonempty set of taxa,
 their TBR distance equals the minimum number of cuts for their one-component forest drawings.
-Each drawing has every label exactly once and has a label-preserving image spanning the whole
-of its respective graph tree. The graph type used by `tbrDist` labels degree-one vertices;
-the one-vertex tree with a degree-zero leaf is not an input of that metric.
+Each drawing has every label exactly once. It is the unique labeled leaf for a singleton tree,
+or has a label-preserving image spanning its graph tree. For graph trees the distance is the
+original TBR distance; for the isolated one-taxon tree it is zero.
 
 Sources: K. T. Huber, S. Linz and V. Moulton, doi:10.46298/dmtcs.11633, Theorem 4.2;
 L. van Iersel et al., *Algorithmica* 80 (2018), 2993–3022, Theorem 3. -/
-public theorem_wanted tbrDist_eq_minimumWeight (T T' : UnrootedBinaryTree X)
+public theorem_wanted tbrDist_eq_minimumWeight (T T' : PhyloTree X)
     (t t' : PlaneTree X) :
     Nonempty X → t.leaves = (Finset.univ : Finset X).val →
       t'.leaves = (Finset.univ : Finset X).val →
-      (Network.ofTree T).ComponentImage t Set.univ →
-      (Network.ofTree T').ComponentImage t' Set.univ →
-      tbrDist T T' = minimumWeight Finset.univ {t} {t'}
+      T.Draws t → T'.Draws t' → T.tbrDist T' = minimumWeight Finset.univ {t} {t'}
 
 end WantedExt.Biology.CherryPickingUnrootedHybrid
