@@ -18,7 +18,7 @@ public import Domains.Biology.PopulationDynamics.ImpulseHarvestingBetaGamma
 namespace ImpulseHarvesting
 
 open Filter Set MeasureTheory
-open scoped NNReal ENNReal Topology Classical
+open scoped NNReal ENNReal Topology
 
 /-- **Existence and payoff of a beta–gamma harvesting strategy.** For every positive initial
 stock an admissible band exists. At or above the trigger it immediately resets to `γ`.
@@ -61,6 +61,7 @@ public theorem_wanted band_payoff {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : M
             payoff P r h k c x ζ X =
               ((Rh x + N * (Rh γ - Rh β + (∫ y in γ..β, k y) - c) : ℝ) : EReal))
 
+open Classical in
 /-- **Optimality of beta–gamma impulse harvesting strategies.** Assume the following data.
 
 * The probability space is filtered, complete and right-continuous.
