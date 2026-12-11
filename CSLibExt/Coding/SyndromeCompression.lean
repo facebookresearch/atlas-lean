@@ -13,9 +13,12 @@ public import CSLibExt.Coding.BoundedDistanceBSC
 /-!
 # Syndrome compression gives a decoder for the binary symmetric channel
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.2, Proposition 16.2.1, p. 313.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.2, Proposition 16.2.1, p. 313. The source gives the per-message
+error bound for $m$ syndrome bits and message length $n-m$, using binary matrices with $GH=0$
+and $GG^*=I$. The version proved here uses $k$ for the syndrome width and $\max\{n-k,0\}$
+message bits, including the empty message when $k>n$; it asserts no running time.
 -/
 
 public section
@@ -30,10 +33,12 @@ most $\tau$. Let $G$ and $R$ satisfy $GH=0$ and $GR=I$. Encode each $\max\{n-k,0
 $m$ as $mG$ and decode the received word $y$ as $(y-D(yH))R$. For every $m$, the probability that
 this decoder returns a different message is at most $\tau$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.2, Proposition 16.2.1, p. 313, for the error guarantee with
-supplied matrices and a decompressor; no runtime bound is asserted here. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.2, Proposition 16.2.1, p. 313. The source gives the per-message
+error bound for $m$ syndrome bits and message length $n-m$, using binary matrices with $GH=0$
+and $GG^*=I$. The version proved here uses $k$ for the syndrome width and $\max\{n-k,0\}$
+message bits, including the empty message when $k>n$; it asserts no running time. -/
 theorem bsc_error_le_of_syndrome_compression {n k : ℕ}
     (H : Matrix (Fin n) (Fin k) (ZMod 2)) (G : Matrix (Fin (n - k)) (Fin n) (ZMod 2))
     (R : Matrix (Fin n) (Fin (n - k)) (ZMod 2)) (hH : G * H = 0) (hR : G * R = 1)
