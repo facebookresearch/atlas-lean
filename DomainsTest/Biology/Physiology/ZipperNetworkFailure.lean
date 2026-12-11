@@ -79,27 +79,66 @@ example (ts : Tips) (i : Fin 10) :
   rintro ⟨j, _, _, hturn⟩
   simp [Bond.ends] at hturn
 
--- Even with zero energy change, the fixed stream moves its chosen free joint. The first ten
--- trials qualify, and the unchanged start cannot be a second valid output for that same stream.
-example (r p : Position) (a : Trial) (hmoved : a.proposal ≠ p a.pin.val) :
-    Anneals tips r ∅ 1 (fun _ => a) p (Function.update p a.pin.val a.proposal) ∧
-      ¬ Anneals tips r ∅ 1 (fun _ => a) p p := by
+-- For an axial coordinate at 2 with its equilibrated target at 1, every proposed coordinate
+-- lies in [1, 2). It cannot jump to 4, even when the temperature or cap is large.
+example (a : Trial) (x : EuclideanSpace ℝ (Fin 2)) (hx : x 0 = 2) (ht : a.target 0 = 1) :
+    1 ≤ a.proposal x 0 ∧ a.proposal x 0 < 2 := by
+  simp only [Trial.proposal, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, hx, ht]
+  constructor <;> linarith [a.fraction.property.1, a.fraction.property.2]
+
+-- An over-cap displacement aborts, rather than masquerading as a quiet Metropolis rejection.
+example (r p : Position) (s : Finset Bond) (cap : {h : ℝ // 0 < h}) (v : FreePin) (a : Trial)
+    (h : cap.val < dist (a.proposal (p v.val)) (p v.val)) :
+    annealTrial tips r s cap p v a = none := by
+  classical
+  have bad : ¬ a.Admissible tips r s cap p v := fun ha => (not_le_of_gt h) ha.2.2
+  simp [annealTrial, bad]
+
+-- A large downhill change is not quiet just because the signed ΔE/E is negative. At zero
+-- preceding energy the zero-to-zero transition is quiet and a positive gain is not.
+example : ¬ QuietSweepChange (1/10) 4 2 ∧ QuietSweepChange (1/10) 0 0 ∧
+    ¬ QuietSweepChange (1/10) 0 1 := by norm_num [QuietSweepChange]
+
+private def stay (p : Position) (v : FreePin) : Trial where
+  target := p v.val
+  fraction := ⟨1, by norm_num⟩
+  temperature := ⟨1, by norm_num⟩
+  draw := ⟨0, by norm_num⟩
+
+private noncomputable def restSweep (p : Position) : Sweep where
+  order := (Fintype.equivFin FreePin).symm
+  trial := stay p
+
+-- On an empty intact set a sweep across every pin can complete: all one-pin energies are
+-- constant, the current positions are equilibria, and the ten-sweep zero-energy window stops.
+example (r p : Position) (cap : {h : ℝ // 0 < h}) :
+    Anneals tips r ∅ cap 1 (fun _ => restSweep p) p p := by
+  classical
   have hm : modes ∅ = ∅ := by decide
   have he (z : Position) : energy tips r ∅ z = 0 := by simp [energy, hm]
-  have update (z : Position) : annealTrial tips r ∅ z a =
-      Function.update z a.pin.val a.proposal := by
-    simp [annealTrial, he, a.draw.property.2]
-  have path (n : ℕ) : annealPath tips r ∅ p (fun _ => a) (n + 1) =
-      Function.update p a.pin.val a.proposal := by
+  have one (v : FreePin) : annealTrial tips r ∅ cap p v (stay p v) = some p := by
+    have eqm : IsPinEquilibrium tips r ∅ p v (p v.val) := by
+      simp only [IsPinEquilibrium, he]
+      exact ⟨isLocalMin_const, hasFDerivAt_const _ _⟩
+    have valid : (stay p v).Admissible tips r ∅ cap p v := by
+      refine ⟨eqm, fun _ => rfl, ?_⟩
+      simpa [Trial.proposal, stay] using cap.property.le
+    simp [annealTrial, valid, Trial.proposal, stay, Function.update_eq_self]
+  have visits (l : List FreePin) : l.foldlM
+      (fun z v => annealTrial tips r ∅ cap z v (stay p v)) p = some p := by
+    induction l with
+    | nil => rfl
+    | cons v l ih =>
+      rw [List.foldlM_cons, one]
+      exact ih
+  have path (n : ℕ) : annealPath tips r ∅ cap p (fun _ => restSweep p) n = some p := by
     induction n with
-    | zero => exact update p
-    | succ n ih => rw [annealPath, ih, update, Function.update_idem]
-  have good : Anneals tips r ∅ 1 (fun _ => a) p (Function.update p a.pin.val a.proposal) := by
-    refine ⟨by norm_num, 10, ⟨⟨le_rfl, ?_⟩, ?_⟩, path 9⟩
-    · simp [he]
-    · exact fun _ hk => hk.1
-  refine ⟨good, fun h => hmoved ?_⟩
-  simpa using congrFun (good.deterministic h) a.pin.val
+    | zero => rfl
+    | succ n ih => rw [annealPath, ih]; exact visits _
+  refine ⟨by norm_num, 10, ⟨⟨le_rfl, ?_⟩, ?_⟩, path 10⟩
+  · intro j
+    exact ⟨p, p, path _, path _, by simp [he, QuietSweepChange]⟩
+  · exact fun _ hk => hk.1
 
 private noncomputable def freePath (u : ℝ → ℝ) (t : ℝ) : Position := stretch (1 + (u t) ^ 2)
 

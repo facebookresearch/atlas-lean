@@ -16,6 +16,7 @@ public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Affine
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Data.List.FinRange
 import Mathlib.Tactic.DeriveFintype
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -26,9 +27,9 @@ import Mathlib.Tactic.Ring
 We index the honeycomb strip by zigzag rows. The longitudinal springs in the eight inner rows
 form alternating left- and right-anchored fibers; transverse springs are proteoglycans. This is a
 coordinate realization of the topology, not a reconstruction of measured joint coordinates.
-Rest positions, fiber tips, annealing proposals, draws and stopping tolerance are inputs. The
-paper does not publish individual realizations or an annealing schedule. Local force balance is a
-consequence for an *exact* differentiable minimum, not an assertion about the annealer's output.
+Rest positions, fiber tips, sweep orders, targets, step cap, draws and stopping tolerance are
+inputs. The paper does not publish individual realizations or an annealing schedule. Local force
+balance holds at an *exact* differentiable minimum; the annealer need not reach one.
 A discrete failure test supplies energy secants. The derivative results instead take an entire
 loading path as input; matching two recorded configurations does not determine its derivative.
 
@@ -242,80 +243,155 @@ Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network 
 noncomputable def clamp (r p : Position) (w ε : ℝ) : Position := fun v =>
   if v.2 = 0 then r v else if v.2 = 20 then r v + EuclideanSpace.single 0 (ε * w) else p v
 
-/-- One numerical trial supplies a free pin, a proposed position, a positive temperature and a
-realization `0 ≤ u < 1` of the uniform acceptance draw. The proposal and schedule are inputs.
+/-- A free pin is any joint outside the two clamped columns, including the ungripped top and
+bottom boundary joints.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
+abbrev FreePin := {v : Site // v.2 ≠ 0 ∧ v.2 ≠ 20}
+
+/-- With all other pins frozen at `p`, a regular stable equilibrium target `x` for free pin `v`
+is a local minimum of the intact energy as a function of that pin, with zero Fréchet derivative.
+This gives a precise meaning to the direction of the node's equilibrium; it is not an equilibrium
+condition on the accepted network or a claim that every input has such a target.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
+one-pin target convention. -/
+def IsPinEquilibrium (tips : Tips) (r : Position) (s : Finset Bond) (p : Position)
+    (v : FreePin) (x : EuclideanSpace ℝ (Fin 2)) : Prop :=
+  let U := fun y => energy tips r s (Function.update p v.val y)
+  IsLocalMin U x ∧ HasFDerivAt U (0 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ) x
+
+/-- Supplied data for one attempt at a free pin: a candidate equilibrium target, a fraction
+`0 < λ ≤ 1` of the way to that target, positive temperature and an acceptance draw `0 ≤ u < 1`.
+The target and the absolute step cap are checked at the actual intermediate configuration.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
+the source does not specify a numerical step size. -/
 structure Trial where
-  pin : {v : Site // v.2 ≠ 0 ∧ v.2 ≠ 20}
-  proposal : EuclideanSpace ℝ (Fin 2)
+  target : EuclideanSpace ℝ (Fin 2)
+  fraction : {x : ℝ // 0 < x ∧ x ≤ 1}
   temperature : {t : ℝ // 0 < t}
   draw : {u : ℝ // 0 ≤ u ∧ u < 1}
 
-/-- For an energy change `d`, accept downhill moves; otherwise accept the proposed free-joint
-move exactly when the supplied uniform draw is below `exp (−d/T)`, with positive temperature.
+/-- From position `x`, propose `x + λ (target − x)`, with the supplied `0 < λ ≤ 1`. Thus an
+attempt at a distinct target moves towards it, never past it or in the opposite direction.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
+interpolation convention. -/
+noncomputable def Trial.proposal (a : Trial) (x : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) := x + a.fraction.val • (a.target - x)
+
+/-- An attempt is admissible when its target is a one-pin equilibrium for the current frozen
+neighbors and its proposed displacement is at most the supplied positive length cap. At a pin
+already in equilibrium the target must be its current position (no drift along a flat minimum).
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
+step-cap and equilibrium tie conventions. -/
+def Trial.Admissible (a : Trial) (tips : Tips) (r : Position) (s : Finset Bond)
+    (cap : {h : ℝ // 0 < h}) (p : Position) (v : FreePin) : Prop :=
+  IsPinEquilibrium tips r s p v a.target ∧
+    (IsPinEquilibrium tips r s p v (p v.val) → a.target = p v.val) ∧
+    dist (a.proposal (p v.val)) (p v.val) ≤ cap.val
+
+/-- An inadmissible attempt yields `none`, invalidating the run rather than counting it as a
+quiet rejection. For an admissible attempt, update just the chosen pin if its energy change `d`
+is negative or its draw is below `exp (−d/T)`; otherwise retain the current configuration.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
 noncomputable def annealTrial (tips : Tips) (r : Position) (s : Finset Bond)
-    (p : Position) (a : Trial) : Position :=
-  let q := Function.update p a.pin.val a.proposal
-  let d := energy tips r s q - energy tips r s p
-  if d < 0 ∨ a.draw.val < Real.exp (-d / a.temperature.val) then q else p
+    (cap : {h : ℝ // 0 < h}) (p : Position) (v : FreePin) (a : Trial) : Option Position := by
+  classical
+  exact if a.Admissible tips r s cap p v then
+    let q := Function.update p v.val (a.proposal (p v.val))
+    let d := energy tips r s q - energy tips r s p
+    some (if d < 0 ∨ a.draw.val < Real.exp (-d / a.temperature.val) then q else p)
+  else none
 
-/-- Starting from `p`, apply the first `n` trials of the supplied stream in order, accepting or
-rejecting each proposal by the energy rule for the current coordinates and intact set.
+/-- One sweep supplies an ordering in bijection with **all** free pins and one trial per pin.
+An annealing iteration is one complete sweep, not one proposal. The order is not prescribed.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
+full-sweep iteration convention. -/
+structure Sweep where
+  order : Fin (Fintype.card FreePin) ≃ FreePin
+  trial : FreePin → Trial
+
+/-- Apply one sweep's trials sequentially in the supplied order. Each is tested at the state
+left by its predecessor. An invalid trial invalidates the sweep; a valid Metropolis rejection
+leaves only that proposal unapplied and the sweep continues.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
+noncomputable def Sweep.run (sw : Sweep) (tips : Tips) (r : Position) (s : Finset Bond)
+    (cap : {h : ℝ // 0 < h}) (p : Position) : Option Position :=
+  (List.ofFn sw.order).foldlM (fun z v => annealTrial tips r s cap z v (sw.trial v)) p
+
+/-- Starting from `p`, execute the first `n` complete sweeps in the supplied stream. A `none`
+state persists: a later sweep cannot repair or conceal an invalid earlier proposal.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
 noncomputable def annealPath (tips : Tips) (r : Position) (s : Finset Bond)
-    (p : Position) (trials : ℕ → Trial) : ℕ → Position
-  | 0 => p
-  | n + 1 => annealTrial tips r s (annealPath tips r s p trials n) (trials n)
+    (cap : {h : ℝ // 0 < h}) (p : Position) (sweeps : ℕ → Sweep) : ℕ → Option Position
+  | 0 => some p
+  | n + 1 => (annealPath tips r s cap p sweeps n).bind ((sweeps n).run tips r s cap)
 
-/-- With positive tolerance, `q` is the actual state at the first iteration ending ten consecutive
-quiet steps of the given trial stream, starting from `p`. Quiet means a relative energy-change
-magnitude below tolerance; at zero preceding energy it means unchanged energy. The stream is
-fixed before the run. It need not stop or return an exact minimum.
+/-- For any sweep and any free pin its list of visits contains that pin exactly once.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
+derived for the full-sweep convention. -/
+theorem Sweep.count_visits (sw : Sweep) (v : FreePin) : (List.ofFn sw.order).count v = 1 := by
+  apply List.count_eq_one_of_mem (List.nodup_ofFn_ofInjective sw.order.injective)
+  exact List.mem_ofFn.mpr ⟨sw.order.symm v, sw.order.apply_symm_apply v⟩
+
+/-- Whether the energy change between complete sweeps is quiet: for nonzero preceding energy
+`old`, require `|(new − old)/old| < tol`; for zero preceding energy, require `new = 0`.
+The source prints `ΔE/E`; the absolute value and zero-energy rule are conventions of this model.
+The run separately requires positive tolerance.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
-def Anneals (tips : Tips) (r : Position) (s : Finset Bond) (tol : ℝ) (trials : ℕ → Trial)
-    (p q : Position) : Prop :=
-  let path := annealPath tips r s p trials
-  let quiet := fun i =>
-    let old := energy tips r s (path i)
-    let new := energy tips r s (path (i + 1))
-    if old = 0 then new = 0 else |(new - old) / old| < tol
-  0 < tol ∧ ∃ n, IsLeast {k : ℕ | 10 ≤ k ∧ ∀ j : Fin 10, quiet (k - 10 + j.val)} n ∧ path n = q
+def QuietSweepChange (tol old new : ℝ) : Prop :=
+  if old = 0 then new = 0 else |(new - old) / old| < tol
 
-/-- Two completed annealings with the same intact network, rest and starting positions, fiber tips,
-positive tolerance and trial stream have the same endpoint. No termination assumption for other
-streams is made.
+/-- With positive tolerance, `q` is the endpoint of the first ten consecutive quiet *complete
+sweeps* of the supplied stream, starting from `p` with a positive displacement cap. The paper
+prints `ΔE/E` below a threshold for ten iterations. We use `|ΔE/E|` with the preceding sweep's
+energy as denominator; if that energy is zero, only a new energy of zero counts as quiet. These
+are modeling conventions, not additional rules attributed to the paper. Neither a rejected
+invalid sweep nor a single pin visit counts as an iteration. No exact minimum is asserted.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
+def Anneals (tips : Tips) (r : Position) (s : Finset Bond) (cap : {h : ℝ // 0 < h})
+    (tol : ℝ) (sweeps : ℕ → Sweep) (p q : Position) : Prop :=
+  let path := annealPath tips r s cap p sweeps
+  let quiet := fun i => ∃ old new, path i = some old ∧ path (i + 1) = some new ∧
+    QuietSweepChange tol (energy tips r s old) (energy tips r s new)
+  0 < tol ∧ ∃ n, IsLeast {k : ℕ | 10 ≤ k ∧ ∀ j : Fin 10, quiet (k - 10 + j.val)} n ∧
+    path n = some q
+
+/-- Two completed annealings with identical network, starting positions, positive cap and
+tolerance, and the same stream of complete sweeps have identical endpoints. This does not
+assert termination or existence of eligible moves for any other inputs.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
 derived here. -/
-theorem Anneals.deterministic {tips : Tips} {r p q z : Position} {s : Finset Bond} {tol : ℝ}
-    {trials : ℕ → Trial} (hq : Anneals tips r s tol trials p q)
-    (hz : Anneals tips r s tol trials p z) : q = z := by
-  obtain ⟨_, n, hn, rfl⟩ := hq
-  obtain ⟨_, m, hm, rfl⟩ := hz
-  rw [hn.unique hm]
+theorem Anneals.deterministic {tips : Tips} {r p q z : Position} {s : Finset Bond}
+    {cap : {h : ℝ // 0 < h}} {tol : ℝ} {sweeps : ℕ → Sweep}
+    (hq : Anneals tips r s cap tol sweeps p q) (hz : Anneals tips r s cap tol sweeps p z) :
+    q = z := by
+  obtain ⟨_, n, hn, hq⟩ := hq
+  obtain ⟨_, m, hm, hz⟩ := hz
+  obtain rfl := hn.unique hm
+  exact Option.some.inj (hq.symm.trans hz)
 
 /-- A fixed-strain avalanche alternates full annealing and simultaneous threshold removal. Its
-input schedule is indexed by relaxation round and trial number. It stops with no break; otherwise
-it restarts from the relaxed positions with the strictly smaller intact set and the next round's
-stream. The final natural-number index counts rounds with at least one rupture.
+schedule is indexed by relaxation round and sweep number; the positive cap is held fixed. It
+stops with no break; otherwise it restarts from the relaxed positions with the strictly smaller
+intact set and the next round's sweeps. The final index counts rounds with at least one rupture.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Testing the ZNM”. -/
-inductive Avalanche (tips : Tips) (r : Position) (tol : ℝ) :
-    (ℕ → ℕ → Trial) → Finset Bond → Position → Finset Bond → Position → ℕ → Prop where
-  | stop {schedule s p q} (relax : Anneals tips r s tol (schedule 0) p q)
-      (stable : survivors tips r q s = s) : Avalanche tips r tol schedule s p s q 0
-  | step {schedule s p q t z n} (relax : Anneals tips r s tol (schedule 0) p q)
+inductive Avalanche (tips : Tips) (r : Position) (cap : {h : ℝ // 0 < h}) (tol : ℝ) :
+    (ℕ → ℕ → Sweep) → Finset Bond → Position → Finset Bond → Position → ℕ → Prop where
+  | stop {schedule s p q} (relax : Anneals tips r s cap tol (schedule 0) p q)
+      (stable : survivors tips r q s = s) : Avalanche tips r cap tol schedule s p s q 0
+  | step {schedule s p q t z n} (relax : Anneals tips r s cap tol (schedule 0) p q)
       (broken : survivors tips r q s ≠ s)
-      (next : Avalanche tips r tol (fun k => schedule (k + 1)) (survivors tips r q s) q t z n) :
-      Avalanche tips r tol schedule s p t z (n + 1)
+      (next : Avalanche tips r cap tol (fun k => schedule (k + 1)) (survivors tips r q s) q t z n) :
+      Avalanche tips r cap tol schedule s p t z (n + 1)
 
-/-- For any completed avalanche with supplied trial streams, the number of breaking rounds plus
-the final number of bonds is at most the initial number, and the final configuration has no
-over-threshold intact bond. This bounds cascades, not annealing iterations or global failure strain.
+/-- For any completed avalanche with a positive step cap and supplied sweep streams, the number of
+breaking rounds plus the final number of bonds is at most the initial number, and the final
+configuration has no over-threshold intact bond. This bounds cascades, not annealing iterations
+or global failure strain.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Testing the ZNM”;
 derived here. -/
 theorem Avalanche.bound_and_stability {tips : Tips} {r : Position} {tol : ℝ} {s t : Finset Bond}
-    {schedule : ℕ → ℕ → Trial} {p q : Position} {n : ℕ}
-    (h : Avalanche tips r tol schedule s p t q n) :
+    {cap : {h : ℝ // 0 < h}} {schedule : ℕ → ℕ → Sweep} {p q : Position} {n : ℕ}
+    (h : Avalanche tips r cap tol schedule s p t q n) :
     n + t.card ≤ s.card ∧ survivors tips r q t = t := by
   induction h with
   | stop _ stable => exact ⟨by simp, stable⟩
@@ -352,15 +428,18 @@ is fixed and the right grip translated by strain times the positive initial widt
 `δ ∈ [0, 1/4)` specifies what counts as approximately three quarters of the width for each
 fiber's horizontal reach. The rest mesh is noncrossing with increasing abscissae along each row;
 each of the eight elastin fibers contains a nonstraight pair of adjacent bonds. At each step the
-supplied schedule (load-step index, rupture round, then trial index, all zero-based) determines
-each annealing run. Remove all bonds strictly above threshold and repeat at the same strain until
+supplied schedule selects entire sweeps by load step, rupture round and sweep index (zero-based).
+Each free pin is visited once per sweep; proposals towards a regular one-pin energy minimum are
+limited by the supplied positive length cap. Ten consecutive quiet complete sweeps stop the run
+under the absolute-relative-change and zero-energy conventions of `Anneals`. Remove all bonds
+strictly above threshold and repeat at the same strain until
 stable. The source estimates stress by numerical differentiation. Here `intervalEstimate i j` is
 only the energy secant across distinct observed strains. No path between them, point stress at
 either endpoint, or choice of differentiation stencil is part of this discrete history.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”, “ZNM”,
 “Testing the ZNM”; Fig. 1. -/
-def IsFailureTest (tips : Tips) (r : Position) (w δ tol : ℝ) (steps : ℕ)
-    (schedule : ℕ → ℕ → ℕ → Trial) (intact : ℕ → Finset Bond) (pos : ℕ → Position)
+def IsFailureTest (tips : Tips) (r : Position) (w δ tol : ℝ) (cap : {h : ℝ // 0 < h})
+    (steps : ℕ) (schedule : ℕ → ℕ → ℕ → Sweep) (intact : ℕ → Finset Bond) (pos : ℕ → Position)
     (intervalEstimate : ℕ → ℕ → ℝ) : Prop :=
   0 < w ∧ 0 ≤ δ ∧ δ < 1 / 4 ∧ 0 < tol ∧ Function.Injective r ∧
     (∀ i j : Fin 10, (r (j, 20)) 0 - (r (i, 0)) 0 = w) ∧
@@ -376,7 +455,7 @@ def IsFailureTest (tips : Tips) (r : Position) (w δ tol : ℝ) (steps : ℕ)
       let grip : Fin 21 := if row.val % 2 = 1 then 0 else 20
       HasRestBend tips r row ∧ |(|r (row, tip) 0 - r (row, grip) 0| / w) - 3 / 4| ≤ δ) ∧
     intact 0 = Finset.univ ∧ pos 0 = r ∧
-    (∀ i < steps, ∃ n, Avalanche tips r tol (schedule i) (intact i)
+    (∀ i < steps, ∃ n, Avalanche tips r cap tol (schedule i) (intact i)
       (clamp r (pos i) w (((i + 1 : ℕ) : ℝ) / 20)) (intact (i + 1)) (pos (i + 1)) n) ∧
     ∀ i j : ℕ, i < j → j ≤ steps → intervalEstimate i j =
       (energy tips r (intact j) (pos j) - energy tips r (intact i) (pos i)) /
@@ -407,9 +486,10 @@ the endpoints are used; paths with the same endpoints can have different energy 
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
 derived here. -/
 theorem IsFailureTest.intervalEstimate_eq_slope {tips : Tips} {r : Position}
-    {w : {x : ℝ // 0 < x}} {δ tol : ℝ} {steps : ℕ} {sched : ℕ → ℕ → ℕ → Trial}
+    {w : {x : ℝ // 0 < x}} {δ tol : ℝ} {cap : {h : ℝ // 0 < h}} {steps : ℕ}
+    {sched : ℕ → ℕ → ℕ → Sweep}
     {intact : ℕ → Finset Bond} {pos : ℕ → Position} {est : ℕ → ℕ → ℝ}
-    (h : IsFailureTest tips r w.val δ tol steps sched intact pos est) {i j : ℕ}
+    (h : IsFailureTest tips r w.val δ tol cap steps sched intact pos est) {i j : ℕ}
     (hij : i < j) (hj : j ≤ steps) (s : Finset Bond) (free : ℝ → Position)
     (hsi : intact i = s) (hsj : intact j = s)
     (hpi : clamp r (free ((i : ℝ) / 20)) w.val ((i : ℝ) / 20) = pos i)
