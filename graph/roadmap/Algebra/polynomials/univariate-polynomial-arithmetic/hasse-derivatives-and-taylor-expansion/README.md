@@ -8,6 +8,13 @@ Hasse derivatives describe how the coefficients of a polynomial change when its 
 - [The Hasse derivative of a monomial](monomials.md)
 - [Reading an individual coefficient of a Hasse derivative](coefficients.md)
 
+## Degree and vanishing
+
+- [Hasse derivatives vanish above the natural degree](above-the-degree.md)
+- [An upper bound for the degree of a Hasse derivative](degree-bound.md)
+- [The top Hasse derivative recovers the leading coefficient](leading-coefficient.md)
+- [The exact degree of a Hasse derivative when repeated addition is injective](exact-degree.md)
+
 ## Operations
 
 - [Comparing repeated ordinary differentiation with a Hasse derivative](iterated-ordinary-derivative.md)
