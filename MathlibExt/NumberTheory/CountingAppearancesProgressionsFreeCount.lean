@@ -29,6 +29,10 @@ pair of remainders in that interval.
 * Florian Pausinger, *Counting Appearances of Integers in Sets of Arithmetic Progressions*,
   INTEGERS **26** (2026), Article A50, pp. 1–10, Lemmas 1 and 5 and Section 5.
   <https://math.colgate.edu/~integers/aa50/aa50.pdf>
+
+Source: Florian Pausinger, "Counting Appearances of Integers in Sets of Arithmetic
+Progressions", *INTEGERS* 26 (2026), Article A50
+(<https://math.colgate.edu/~integers/aa50/aa50.pdf>), DOI `10.5281/zenodo.19949416`.
 -/
 
 set_option autoImplicit false

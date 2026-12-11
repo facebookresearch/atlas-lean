@@ -160,18 +160,6 @@ lemma PeriodicPlaneEmbedding.exists_uniformTemplate_deepGridPreference_crossing_
       PreferenceGridVertex (width n) (height n) → Finset V := fun n v =>
     (template n).image (P.shift (base n + preferenceGridSite v))
   let z : Nat → Site 2 := fun n => base n + preferenceGridSite (x n)
-  have hzV (n : Nat) :
-      z n + preferenceKingOffset (ijV n) =
-        base n + preferenceGridSite (xVertical n) := by
-    dsimp only [z]
-    rw [hijV n]
-    simp only [add_assoc]
-  have hzH (n : Nat) :
-      z n + preferenceKingOffset (ijH n) =
-        base n + preferenceGridSite (xHorizontal n) := by
-    dsimp only [z]
-    rw [hijH n]
-    simp only [add_assoc]
   have hneighbor (n : Nat) (ij : Fin 3 × Fin 3) :
       (neighbor n ij).image (P.shift (z n)) =
         (template n).image
@@ -187,18 +175,26 @@ lemma PeriodicPlaneEmbedding.exists_uniformTemplate_deepGridPreference_crossing_
           E.rectVertices (a n) (b n) (c n) (d n) := by
     exact hconnector n (x n) (hxLeft n) (hxRight n)
       (hxBottom n) (hxTop n)
-  have hMv0 := hmerge z ijV a b c d hrectZ
-  have hMh0 := hmerge z ijH a b c d hrectZ
+  have neighborMergeError_tendsto_zero
+      (y : (n : Nat) → PreferenceGridVertex (width n) (height n))
+      (ij : Nat → Fin 3 × Fin 3)
+      (hoffset : ∀ n, preferenceGridSite (y n) =
+        preferenceGridSite (x n) + preferenceKingOffset (ij n)) :
+      Tendsto (fun n => mu.real
+        (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
+          (source n (x n)) (source n (y n)))) atTop (nhds 0) := by
+    simpa only [source, z, hneighbor, add_assoc, ← hoffset] using
+      hmerge z ij a b c d hrectZ
   let Mv : Nat → Real := fun n => mu.real
     (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
       (source n (x n)) (source n (xVertical n)))
   let Mh : Nat → Real := fun n => mu.real
     (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
       (source n (x n)) (source n (xHorizontal n)))
-  have hMv : Tendsto Mv atTop (nhds 0) := by
-    simpa only [Mv, source, z, hneighbor, hzV] using hMv0
-  have hMh : Tendsto Mh atTop (nhds 0) := by
-    simpa only [Mh, source, z, hneighbor, hzH] using hMh0
+  have hMv : Tendsto Mv atTop (nhds 0) :=
+    neighborMergeError_tendsto_zero xVertical ijV hijV
+  have hMh : Tendsto Mh atTop (nhds 0) :=
+    neighborMergeError_tendsto_zero xHorizontal ijH hijH
   have hbranch (n : Nat) :
       (1 - Real.sqrt (Real.sqrt
           (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))) ≤

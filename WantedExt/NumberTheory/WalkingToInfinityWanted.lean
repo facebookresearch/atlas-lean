@@ -43,7 +43,7 @@ public theorem rightTruncSquarefreeCount_small :
     rightTruncSquarefreeCount 2 1 = 1 ∧ rightTruncSquarefreeCount 2 2 = 2 ∧
       rightTruncSquarefreeCount 2 3 = 3 ∧ rightTruncSquarefreeCount 2 4 = 5 ∧
       rightTruncSquarefreeCount 10 1 = 6 := by
-  decide +kernel
+  with_unfolding_all decide
 
 /-- **Bounds on the binary expected square-free walk length.** Let $L_{2,k}$ denote the number of
 right-truncatable square-free numbers with exactly $k$ digits in base $2$. The real series

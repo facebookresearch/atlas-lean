@@ -91,7 +91,7 @@ theorem ordinaryRF_eq_rfDist {X : Type} [Fintype X] [DecidableEq X]
   have h := two_mul_rfDist a T S
   rw [splitSet_eq_edgeSplits, splitSet_eq_edgeSplits] at h
   rw [ordinaryRF, sides, sides, ← h]
-  omega
+  exact Nat.mul_div_cancel_left _ Nat.zero_lt_two
 
 /-- Some label-preserving bijection `e` from the leaves of `t` to the leaves of `s` (see
 `Consistent`) gives ordinary RF distance at most `d` between the two underlying graphs, each leaf
