@@ -102,8 +102,9 @@ physics literature (`lemma` otherwise).
 - Check the proof repairs, named and positional callers, and any compatibility
   impact. Look for evidence that affected modules and tests build; a build of
   only the edited file does not check downstream callers. Apply the normal
-  docstring, linked-page and provenance rules; reject unrelated edits or lint
-  suppressions.
+  docstring, linked-page and provenance rules, including the pages the
+  `graph sync` check lists for each changed docstring. Reject unrelated edits
+  or lint suppressions.
 
 ## Tests and repository integrity
 
