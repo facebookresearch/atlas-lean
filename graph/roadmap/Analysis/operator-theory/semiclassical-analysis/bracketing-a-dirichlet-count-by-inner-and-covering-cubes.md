@@ -22,8 +22,8 @@ The lower sum imposes zero trace on every inner-cube face and discards boundary 
 
 ## Expansion
 
-Attach the strict-index characterization for the Dirichlet energy and the separated cube eigenbases used to add the independent Dirichlet and Neumann counts (Ivrii, Definition 13.2.1 and the box computation in §§13.2.1–13.2.2, pp. 363–366).
+Attach the strict-index characterization for the Dirichlet energy and the separated cube eigenbases used to add the independent Dirichlet and Neumann counts (Ivrii, Corollary 13.1.5, p. 361, with (13.2.1)–(13.2.2) and Definition 13.2.1, pp. 363–364; the box eigenfunctions (13.2.3)–(13.2.6), pp. 364–365, whose verification is posed as an exercise in Exercise 13.2.1, p. 365).
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*, APM346](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=378), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.2.3, Figure 13.2 and the two form-domain comparisons leading to (13.2.9)–(13.2.10), pp. 367–368, in the proof of Theorem 13.2.5. See §13.2.1, Definition 13.2.1, (13.2.1)–(13.2.2), pp. 363–364, for strict counting, and §13.2.2, (13.2.3)–(13.2.6), pp. 364–365, for the two cube boundary conditions.
+- Victor Ivrii, [*Partial Differential Equations*, APM346](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=378), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.2.3, Figure 13.2 and the two form-domain comparisons leading to (13.2.9)–(13.2.10), pp. 367–368, in the proof of Theorem 13.2.5. See §13.2.1, Definition 13.2.1, (13.2.1)–(13.2.2), pp. 363–364, for strict counting, and §13.2.2, (13.2.3)–(13.2.6), pp. 364–365, for the two cube boundary conditions, whose eigenfunctions are posed as an exercise in Exercise 13.2.1, p. 365.
