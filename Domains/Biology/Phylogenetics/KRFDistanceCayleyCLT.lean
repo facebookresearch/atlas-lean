@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+import MathlibExt.Combinatorics.SimpleGraph.Cayley
 
 /-!
 # Local Robinson–Foulds distances on vertex-labelled trees
@@ -30,6 +31,20 @@ Sources: Fuchs and Steel, §1.1, https://doi.org/10.1089/cmb.2025.0093. -/
 abbrev Tree (n : ℕ) := {G : SimpleGraph (Fin n) // G.IsTree}
 
 variable {n : ℕ}
+
+/-- The ordered-pair sample space for two independently chosen labelled trees on `n ≥ 2`
+vertices has `n^(2(n-2))` outcomes, before assignment of equal probability to each pair.
+
+Sources: Fuchs and Steel, §§1.1 and 2, https://doi.org/10.1089/cmb.2025.0093;
+A. Cayley, *A theorem on trees* (1889). -/
+theorem card_treePairs (hn : 2 ≤ n) : Nat.card (Tree n × Tree n) = n ^ (2 * (n - 2)) := by
+  classical
+  let G : SimpleGraph (Fin n) := ⊤
+  have hc := MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted.cayley_formula hn
+  rw [MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted.numSpanningTrees_eq_card_trees] at hc
+  have he : Nat.card (Tree n) = Nat.card {H : SimpleGraph (Fin n) // H ≤ G ∧ H.IsTree} :=
+    Nat.card_congr (Equiv.subtypeEquivRight fun H => ⟨fun h => ⟨le_top, h⟩, And.right⟩)
+  rw [Nat.card_prod, he, hc, two_mul, pow_add]
 
 /-- For a graph `H` on the labels, a natural radius `k` and a vertex `u`, take precisely the
 vertices reachable from `u` at graph distance at most `k`. The reachability condition excludes
@@ -154,9 +169,12 @@ private lemma injOn_localSplit (T : Tree n) (k : ℕ) :
   have hu : u ∈ U u := hself _ u
   have hv : v ∈ U v := hself _ v
   rcases Sym2.eq_iff.mp h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-  · exact crossing_eq hsep (T.val.mem_edgeSet.mp he) (h₁ ▸ hu) (h₂ ▸ hv)
-  · exact Sym2.eq_swap.trans (crossing_eq hsep (T.val.mem_edgeSet.mp he).symm
-      (h₂ ▸ hv) (h₁ ▸ hu))
+  · rw [h₁] at hu
+    rw [h₂] at hv
+    exact crossing_eq hsep (T.val.mem_edgeSet.mp he) hu hv
+  · rw [h₁] at hu
+    rw [h₂] at hv
+    exact Sym2.eq_swap.trans (crossing_eq hsep (T.val.mem_edgeSet.mp he).symm hv hu)
 
 /-- For any labelled tree and natural radius, the finite set of local splits is the image of
 its edges under the unordered local-split map.
@@ -207,8 +225,10 @@ private lemma radii_eq_of_no_singleton (T : Tree n) {e : Sym2 (Fin n)} (he : e �
   let U := side (T.val.deleteEdges {s(u, v)}) k
   change ¬ ∃ w : Fin n, ({w} : Set (Fin n)) ∈ s(U u, U v) at hs
   have hself (x : Fin n) : x ∈ U x := ⟨.rfl, by simp⟩
-  obtain ⟨a, ha, hne⟩ := has_second (hself u) (fun h => hs ⟨u, by rw [← h]; exact Sym2.mem_mk_left _ _⟩)
-  obtain ⟨b, hb, hne'⟩ := has_second (hself v) (fun h => hs ⟨v, by rw [← h]; exact Sym2.mem_mk_right _ _⟩)
+  obtain ⟨a, ha, hne⟩ := has_second (hself u)
+    (fun h => hs ⟨u, by rw [← h]; exact Sym2.mem_mk_left _ _⟩)
+  obtain ⟨b, hb, hne'⟩ := has_second (hself v)
+    (fun h => hs ⟨v, by rw [← h]; exact Sym2.mem_mk_right _ _⟩)
   exact localSplit_sub_three_of_nonsingleton T (T.val.mem_edgeSet.mp he) hne hne' ha.1 hb.1
 
 private lemma mem_radii_iff (T : Tree n) {s : Sym2 (Set (Fin n))}
