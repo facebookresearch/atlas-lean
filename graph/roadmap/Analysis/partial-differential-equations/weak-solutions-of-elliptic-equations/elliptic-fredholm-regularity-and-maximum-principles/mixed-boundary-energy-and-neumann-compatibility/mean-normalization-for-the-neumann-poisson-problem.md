@@ -4,10 +4,12 @@ Let $D\subset\mathbb R^n$ be a nonempty connected bounded smooth domain. For smo
 
 $$\Delta u=f\quad\text{in }D,\qquad \partial_\nu u=h\quad\text{on }\partial D,$$
 
-has a solution if and only if $\int_D f\,dx+\int_{\partial D}h\,dS=0$. When this holds, solutions differ only by an additive constant. There is exactly one with $\int_Du\,dx=0$.
+has a classical solution if and only if $\int_D f\,dx+\int_{\partial D}h\,dS=0$. When this holds, solutions differ only by an additive constant. There is exactly one with $\int_Du\,dx=0$.
 
 ## Depends on
 
+- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md): the domain is connected in its subspace topology.
+- [Spatial mean](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md): subtract $|D|^{-1}\int_Du$ to obtain the unique representative with integral zero.
 - [Has Smooth Boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/has-smooth-boundary.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Normal Derivative](../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md): use the negative of the linked outward normal derivative.
@@ -29,4 +31,4 @@ Attach boundary regularity identifying the weak mean-zero solution with the smoo
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=260), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §7.1.1, Theorem 7.1.2(i)–(ii), (7.1.6)–(7.1.9) and Remark 7.1.1, p. 250; inward-normal flux formula (7.2.2), p. 251.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=260), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §7.1.1, Theorem 7.1.2(i)–(ii), (7.1.6)–(7.1.9) and Remark 7.1.1, p. 250; inward-normal flux formula (7.2.2), p. 251. Ivrii derives the necessary flux condition, states sufficiency without proof, and states uniqueness modulo constants and the zero-mean normalization. The mean-zero variational argument listed above independently gives weak existence, not classical boundary regularity.
