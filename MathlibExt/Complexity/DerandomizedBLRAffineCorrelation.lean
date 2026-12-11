@@ -47,7 +47,10 @@ has correlation at least $\sqrt{\theta^2-\varepsilon}$ with the tested sign func
 a Fourier coefficient has at least that magnitude; its sign selects the affine constant.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.4, Theorem 6.44, pp. 159–160. -/
+May 2021 edition, Theorem 6.44, pp. 159–160, gives affine correlation at least
+$\sqrt{\theta^2-\varepsilon}$ for the derandomized BLR test. With the total real square root
+used here, a negative radicand gives the trivial zero lower bound, which is included in this
+proof. -/
 theorem derandomized_blr_affine_correlation {n : ℕ} (f φ : BoolCube n → ℝ)
     (hf : ∀ x, f x = 1 ∨ f x = -1) (hnn : ∀ x, 0 ≤ φ x) (hn : (𝔼 x, φ x) = 1)
     {ε θ : ℝ} (hε : 0 ≤ ε) (hb : ∀ S ≠ ∅, |boolFourierCoeff n φ S| ≤ ε)
