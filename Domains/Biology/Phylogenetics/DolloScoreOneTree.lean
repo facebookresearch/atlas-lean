@@ -1,0 +1,335 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
+import Mathlib.Data.Nat.Find
+import Lean.Elab.Tactic.Omega
+
+/-!
+# Dollo parsimony and the subtree spanning the positive leaves
+
+We use a drawing `PlaneTree α` of a rooted binary phylogenetic tree. On a tree on a taxon set
+`X`, its leaves are labeled bijectively by `X`; the arguments work on any drawing, even with
+repeated labels. A character `f : α → Bool` fixes the states at the leaves. The extra ancestor
+above the root is in state zero; its edge is included when counting Dollo transitions.
+
+The bottom-up pass records whether each subtree has a positive leaf. The top-down pass marks a
+vertex precisely when positive leaves occur in two incident directions (at a leaf, precisely
+when that leaf is positive). Thus it constructs the minimal connecting subtree in two traversals.
+The minimality proof uses an edge balance: losses plus positive leaves equal gains plus positive
+internal vertices plus the incoming state. Containment of the connecting subtree then forces
+uniqueness, not just equality of the optimal scores.
+
+## References
+
+* R. Bouckaert, M. Fischer and K. Wicke, *Combinatorial perspectives on Dollo-k characters in
+  phylogenetics*, [arXiv:2011.13479v2](https://arxiv.org/abs/2011.13479v2), §§2–3.
+-/
+
+@[expose] public section
+
+namespace Domains.Biology.Phylogenetics.Dollo
+
+open MathlibExt.Biology.Phylogenetics.TreeCount (PlaneTree)
+
+variable {α : Type*}
+
+/-- For a drawing `t` of a rooted binary tree, an extension of the fixed leaf states assigns one
+Boolean to each internal vertex: no choice at a leaf, and a root state and two child extensions at
+a fork. The state at the extra ancestor is fixed separately.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definitions 1, 4 and 5. -/
+def Extension : PlaneTree α → Type
+  | .leaf _ => Unit
+  | .node l r => Bool × Extension l × Extension r
+
+/-- For a binary character `f`, an extension on a rooted binary tree `t`, and an incoming state
+`p`, count edges changing **to** `s`, including the edge into the root of `t`.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definitions 5–7. -/
+def transitions (f : α → Bool) (s : Bool) : (t : PlaneTree α) → Bool → Extension t → ℕ
+  | .leaf a, p, _ => if p != f a && f a == s then 1 else 0
+  | .node l r, p, (q, x, y) => (if p != q && q == s then 1 else 0) +
+      transitions f s l q x + transitions f s r q y
+
+/-- For a rooted binary tree and binary character `f`, the number of leaf occurrences in state
+one is the sum of their Boolean indicators.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Theorem 2. -/
+def positiveLeaves (f : α → Bool) : PlaneTree α → ℕ
+  | .leaf a => (f a).toNat
+  | .node l r => positiveLeaves f l + positiveLeaves f r
+
+private def joinState (p a b : Bool) : Bool := (a && b) || (p && (a || b))
+
+-- A synthesized attribute (some positive leaf) and a function of the inherited attribute
+-- (a positive path entering from above). The child summaries are shared, not recomputed.
+private def scan (f : α → Bool) : (t : PlaneTree α) → Bool × (Bool → Extension t)
+  | .leaf a => (f a, fun _ => ())
+  | .node l r =>
+    let a := scan f l
+    let b := scan f r
+    (a.1 || b.1, fun p =>
+      let q := joinState p a.1 b.1
+      (q, a.2 q, b.2 q))
+
+private abbrev hasOne (f : α → Bool) (t : PlaneTree α) := (scan f t).1
+private abbrev paint (f : α → Bool) (t : PlaneTree α) (p : Bool) := (scan f t).2 p
+
+/-- For a rooted binary tree and binary character `f`, mark the induced subtree spanning the
+state-one leaves (empty if there are none). A fork is marked if both children contain a positive
+leaf, or if the parent is marked and at least one child contains a positive leaf. A leaf keeps
+its observed state. The parent of the root is unmarked.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 10 and Theorem 1. -/
+def oneTree (f : α → Bool) (t : PlaneTree α) : Extension t := paint f t false
+
+private theorem hasOne_pos (f : α → Bool) (t : PlaneTree α) :
+    hasOne f t = true ↔ 0 < positiveLeaves f t := by
+  induction t with
+  | leaf a => cases h : f a <;> simp [hasOne, scan, positiveLeaves, h]
+  | node l r hl hr =>
+    change (hasOne f l || hasOne f r) = true ↔ 0 < positiveLeaves f l + positiveLeaves f r
+    simp only [Bool.or_eq_true, hl, hr]; omega
+
+private theorem paint_gains (f : α → Bool) (t : PlaneTree α) (p : Bool) :
+    transitions f true t p (paint f t p) = ((!p) && hasOne f t).toNat := by
+  induction t generalizing p with
+  | leaf a => cases p <;> cases h : f a <;> simp [transitions, hasOne, scan, h]
+  | node l r hl hr =>
+    let a := hasOne f l
+    let b := hasOne f r
+    let q := joinState p a b
+    change (if p != q && q == true then 1 else 0) + _ + _ = ((!p) && (a || b)).toNat
+    rw [hl, hr]
+    change (if p != q && q == true then 1 else 0) + ((!q) && a).toNat +
+      ((!q) && b).toNat = ((!p) && (a || b)).toNat
+    dsimp only [q]; cases p <;> cases a <;> cases b <;> decide
+
+private theorem needs_gain (f : α → Bool) (t : PlaneTree α) (p : Bool) (x : Extension t) :
+    (hasOne f t).toNat ≤ p.toNat + transitions f true t p x := by
+  induction t generalizing p with
+  | leaf a => cases p <;> cases h : f a <;> simp [hasOne, scan, transitions, h]
+  | node l r hl hr =>
+    obtain ⟨q, x, y⟩ := x
+    specialize hl q x; specialize hr q y
+    change (hasOne f l || hasOne f r).toNat ≤ p.toNat +
+      ((if p != q && q == true then 1 else 0) + _ + _)
+    cases p <;> cases q <;> cases ha : hasOne f l <;> cases hb : hasOne f r <;>
+      simp [ha, hb] at * <;> omega
+
+/-- For two extensions of the same binary character on the same rooted binary tree, `Included`
+means every internal vertex marked one by the first is marked one by the second. Leaves agree
+by construction, so this is inclusion of their induced state-one vertex sets.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 10. -/
+def Included : (t : PlaneTree α) → Extension t → Extension t → Prop
+  | .leaf _, _, _ => True
+  | .node l r, (p, a, b), (q, x, y) => p.toNat ≤ q.toNat ∧ Included l a x ∧ Included r b y
+
+private theorem paint_included (f : α → Bool) (t : PlaneTree α) (b p : Bool) (x : Extension t)
+    (hp : b.toNat ≤ p.toNat) (h : transitions f true t p x + p.toNat ≤ 1) :
+    Included t (paint f t b) x := by
+  induction t generalizing b p with
+  | leaf => trivial
+  | node l r hl hr =>
+    obtain ⟨q, x, y⟩ := x
+    let c := joinState b (hasOne f l) (hasOne f r)
+    change (if p != q && q == true then 1 else 0) + transitions f true l q x +
+      transitions f true r q y + p.toNat ≤ 1 at h
+    have needL := needs_gain f l q x
+    have needR := needs_gain f r q y
+    have hc : c.toNat ≤ q.toNat := by
+      dsimp only [c, joinState]
+      cases b <;> cases p <;> cases q <;> cases ha : hasOne f l <;> cases hb : hasOne f r <;>
+        simp [ha, hb] at * <;> omega
+    refine ⟨hc, hl c q x hc ?_, hr c q y hc ?_⟩ <;>
+      cases p <;> cases q <;> simp at * <;> omega
+
+/-- For any binary character on a rooted binary tree, the 1-tree is an extension with at most
+one gain from an ancestral state zero, and is contained in every such extension.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 10 and the one lemma. -/
+theorem oneTree_least (f : α → Bool) (t : PlaneTree α) :
+    transitions f true t false (oneTree f t) ≤ 1 ∧
+      ∀ x : Extension t, transitions f true t false x ≤ 1 → Included t (oneTree f t) x := by
+  constructor
+  · rw [oneTree, paint_gains]; cases hasOne f t <;> decide
+  · intro x hx
+    exact paint_included f t false false x (by decide) (by simpa using hx)
+
+private def internalOnes : (t : PlaneTree α) → Extension t → ℕ
+  | .leaf _, _ => 0
+  | .node l r, (q, x, y) => q.toNat + internalOnes l x + internalOnes r y
+
+private theorem balance (f : α → Bool) (t : PlaneTree α) (p : Bool) (x : Extension t) :
+    transitions f false t p x + positiveLeaves f t =
+      transitions f true t p x + internalOnes t x + p.toNat := by
+  induction t generalizing p with
+  | leaf a => cases p <;> cases h : f a <;> simp [transitions, positiveLeaves, internalOnes, h]
+  | node l r hl hr =>
+    obtain ⟨q, x, y⟩ := x
+    specialize hl q x; specialize hr q y
+    cases p <;> cases q <;> simp [transitions, positiveLeaves, internalOnes] <;> simp at * <;> omega
+
+private theorem count_included (t : PlaneTree α) (a b : Extension t) (h : Included t a b) :
+    internalOnes t a ≤ internalOnes t b ∧ (internalOnes t a = internalOnes t b → a = b) := by
+  induction t with
+  | leaf => exact ⟨le_rfl, fun _ => Subsingleton.elim _ _⟩
+  | node l r hl hr =>
+    obtain ⟨p, al, ar⟩ := a; obtain ⟨q, bl, br⟩ := b
+    obtain ⟨hp, h₁, h₂⟩ := h
+    obtain ⟨hl, el⟩ := hl al bl h₁; obtain ⟨hr, er⟩ := hr ar br h₂
+    simp only [internalOnes]
+    refine ⟨by omega, fun he => ?_⟩
+    have ep : p = q := by cases p <;> cases q <;> simp_all <;> omega
+    rw [ep, el (by omega), er (by omega)]
+
+/-- The Dollo score of a binary character `f` on a rooted binary tree `t` is the minimum number
+of losses over leaf-compatible extensions with at most one gain, including the root edge from
+state zero. The minimum exists because the 1-tree is feasible.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definitions 6 and 7. -/
+noncomputable def score (f : α → Bool) (t : PlaneTree α) : ℕ := by
+  classical
+  exact Nat.find (p := fun k => ∃ x : Extension t,
+    transitions f true t false x ≤ 1 ∧ transitions f false t false x = k)
+    ⟨_, oneTree f t, (oneTree_least f t).1, rfl⟩
+
+private theorem score_spec (f : α → Bool) (t : PlaneTree α) : ∃ x : Extension t,
+    transitions f true t false x ≤ 1 ∧ transitions f false t false x = score f t := by
+  classical
+  exact Nat.find_spec _
+
+private theorem score_le (f : α → Bool) (t : PlaneTree α) (x : Extension t)
+    (h : transitions f true t false x ≤ 1) : score f t ≤ transitions f false t false x := by
+  classical
+  exact Nat.find_min' _ ⟨x, h, rfl⟩
+
+private theorem optimal (f : α → Bool) (t : PlaneTree α) (x : Extension t)
+    (h : transitions f true t false x ≤ 1) :
+    transitions f false t false (oneTree f t) ≤ transitions f false t false x ∧
+      (transitions f false t false (oneTree f t) = transitions f false t false x →
+        oneTree f t = x) := by
+  obtain ⟨hi, he⟩ := count_included _ _ _ ((oneTree_least f t).2 x h)
+  have hl := balance f t false (oneTree f t)
+  have hr := balance f t false x
+  have hn := needs_gain f t false x
+  have hg : transitions f true t false (oneTree f t) = (hasOne f t).toNat := by
+    simp [oneTree, paint_gains]
+  simp only [Bool.toNat_false, Nat.add_zero, Nat.zero_add] at hl hr hn
+  exact ⟨by omega, fun e => he (by omega)⟩
+
+/-- For any binary character on a rooted binary tree with ancestor in state zero, its Dollo
+score is exactly the number of losses of the extension marking the 1-tree.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Theorem 1 and Corollary 2. -/
+theorem score_eq_oneTree_losses (f : α → Bool) (t : PlaneTree α) :
+    score f t = transitions f false t false (oneTree f t) := by
+  obtain ⟨x, hx, he⟩ := score_spec f t
+  exact le_antisymm (score_le f t _ (oneTree_least f t).1) (he ▸ (optimal f t x hx).1)
+
+/-- For any binary character on a rooted binary tree, an extension has at most one gain and
+attains the minimum number of losses from ancestral state zero if and only if it marks exactly
+the 1-tree. In particular the minimum-loss labeling is unique.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Theorem 1. -/
+theorem isOptimal_iff_eq_oneTree (f : α → Bool) (t : PlaneTree α) (x : Extension t) :
+    (transitions f true t false x ≤ 1 ∧ transitions f false t false x = score f t) ↔
+      x = oneTree f t := by
+  rw [score_eq_oneTree_losses]
+  exact ⟨fun ⟨h, e⟩ => ((optimal f t x h).2 e.symm).symm,
+    fun e => e ▸ ⟨(oneTree_least f t).1, rfl⟩⟩
+
+private def rootState (f : α → Bool) : (t : PlaneTree α) → Extension t → Bool
+  | .leaf a, _ => f a
+  | .node _ _, (q, _, _) => q
+
+/-- For a binary character `f`, extension of a rooted binary tree and parent state `p`, count
+marked vertices having exactly two marked neighbors. Only neighbors inside the induced marked
+subtree count; the external ancestor is unmarked for the 1-tree.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Theorem 2. -/
+def degreeTwo (f : α → Bool) : (t : PlaneTree α) → Bool → Extension t → ℕ
+  | .leaf _, _, _ => 0
+  | .node l r, p, (q, x, y) =>
+    (if q && decide (p.toNat + (rootState f l x).toNat + (rootState f r y).toNat = 2)
+      then 1 else 0) + degreeTwo f l q x + degreeTwo f r q y
+
+private theorem root_paint_true (f : α → Bool) (t : PlaneTree α) :
+    rootState f t (paint f t true) = hasOne f t := by
+  cases t with
+  | leaf => rfl
+  | node l r =>
+    change joinState true (hasOne f l) (hasOne f r) = (hasOne f l || hasOne f r)
+    cases hasOne f l <;> cases hasOne f r <;> decide
+
+private theorem degree_balance (f : α → Bool) (t : PlaneTree α) (p : Bool) :
+    degreeTwo f t p (paint f t p) + (p && !hasOne f t).toNat =
+      transitions f false t p (paint f t p) + (if p = false ∧ 2 ≤ positiveLeaves f t then 1 else 0) := by
+  induction t generalizing p with
+  | leaf a => cases p <;> cases h : f a <;> simp [degreeTwo, transitions, hasOne, scan, positiveLeaves, h]
+  | node l r hl hr =>
+    let a := hasOne f l; let b := hasOne f r; let q := joinState p a b
+    specialize hl q; specialize hr q
+    have ha : a = true ↔ 0 < positiveLeaves f l := hasOne_pos f l
+    have hb : b = true ↔ 0 < positiveLeaves f r := hasOne_pos f r
+    change (if q && decide (p.toNat + (rootState f l (paint f l q)).toNat +
+      (rootState f r (paint f r q)).toNat = 2) then 1 else 0) + _ + _ +
+      (p && !(a || b)).toNat = (if p != q && q == false then 1 else 0) + _ + _ +
+      (if p = false ∧ 2 ≤ positiveLeaves f l + positiveLeaves f r then 1 else 0)
+    dsimp only [q, a, b] at *
+    cases p <;> cases al : hasOne f l <;> cases ar : hasOne f r <;>
+      simp [al, ar, joinState, root_paint_true] at * <;> split_ifs at * <;> omega
+
+private theorem small_cost (f : α → Bool) (t : PlaneTree α) (h : positiveLeaves f t ≤ 1) :
+    transitions f false t false (paint f t false) = 0 := by
+  induction t with
+  | leaf a => cases ha : f a <;> simp [transitions, ha]
+  | node l r hl hr =>
+    change positiveLeaves f l + positiveLeaves f r ≤ 1 at h
+    specialize hl (by omega); specialize hr (by omega)
+    have zl := hasOne_pos f l; have zr := hasOne_pos f r
+    have hj : joinState false (hasOne f l) (hasOne f r) = false := by
+      cases al : hasOne f l <;> cases ar : hasOne f r <;> simp_all [joinState] <;> omega
+    change (if false != joinState false (hasOne f l) (hasOne f r) && _ then 1 else 0) + _ + _ = 0
+    rw [hj]; simpa using Nat.add_eq_zero_iff.mpr ⟨hl, hr⟩
+
+/-- For any binary character on a rooted binary tree, at most one positive leaf gives Dollo
+score zero. With at least two positive leaves, the number of degree-two vertices of its
+1-tree equals the score plus one (the extra vertex is the root of the 1-tree).
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Theorem 2. -/
+theorem score_via_oneTree (f : α → Bool) (t : PlaneTree α) :
+    (positiveLeaves f t ≤ 1 → score f t = 0) ∧
+      (2 ≤ positiveLeaves f t → degreeTwo f t false (oneTree f t) = score f t + 1) := by
+  rw [score_eq_oneTree_losses]
+  refine ⟨small_cost f t, fun h => ?_⟩
+  simpa [oneTree, h] using degree_balance f t false
+
+/-- For any binary character on a rooted binary tree with ancestral state zero, there is an
+extension with at most one gain and at most one loss if and only if the 1-tree has at most two
+vertices of degree two.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Corollary 3. -/
+theorem persistent_iff_degreeTwo_le_two (f : α → Bool) (t : PlaneTree α) :
+    (∃ x : Extension t, transitions f true t false x ≤ 1 ∧ transitions f false t false x ≤ 1) ↔
+      degreeTwo f t false (oneTree f t) ≤ 2 := by
+  have hd := degree_balance f t false
+  change degreeTwo f t false (oneTree f t) + _ = transitions f false t false (oneTree f t) + _ at hd
+  rw [← score_eq_oneTree_losses] at hd
+  have hs := (score_via_oneTree f t).1
+  have iffScore : (∃ x : Extension t, transitions f true t false x ≤ 1 ∧
+      transitions f false t false x ≤ 1) ↔ score f t ≤ 1 :=
+    ⟨fun ⟨x, hx, hl⟩ => (score_le f t x hx).trans hl, fun h =>
+      ⟨_, (oneTree_least f t).1, (score_eq_oneTree_losses f t).symm ▸ h⟩⟩
+  rw [iffScore]; simp at hd; split_ifs at hd <;> omega
+
+end Domains.Biology.Phylogenetics.Dollo
