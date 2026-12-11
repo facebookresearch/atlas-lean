@@ -40,7 +40,7 @@ example : IsMaxOn (fun v : ℝ => -(v - 1) ^ 2 - 2 * v - |(-3 : ℝ) * v|) (Icc 
   apply isMaxOn_iff.mpr
   intro v _
   norm_num
-  nlinarith [sq_nonneg v, abs_nonneg ((-3 : ℝ) * v)]
+  nlinarith [sq_nonneg v, abs_nonneg v]
 
 -- The sign of the work contribution reverses on a negative-speed arc.
 example : -(deriv (fun s : ℝ => hamiltonian 2 (Function.update ![-3] 0 s) ![5] ![0]
@@ -48,5 +48,6 @@ example : -(deriv (fun s : ℝ => hamiltonian 2 (Function.update ![-3] 0 s) ![5]
   have h := velocity_adjoint (p₀ := 2) (dg := 0) (ω := ![-3]) (p := ![5]) (q := ![0])
     (u := ![4]) (dA := fun _ => 0) (A := fun _ _ _ => 0) (g := fun _ _ => 0) 0 (by norm_num)
     (fun _ => hasDerivAt_const _ _) (hasDerivAt_const _ _)
-  norm_num [SignType.sign] at h ⊢
-  exact h
+  have hsign := SignType.sign_neg (show (-3 : ℝ) < 0 by norm_num)
+  norm_num [hsign] at h
+  linarith only [h]
