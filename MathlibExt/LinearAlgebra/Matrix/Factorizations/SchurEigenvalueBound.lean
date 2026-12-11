@@ -32,9 +32,9 @@ Let $T$ be an endomorphism of a finite-dimensional complex inner product space a
 $(e_j)$ be any orthonormal basis. If $(\lambda_i)$ lists the eigenvalues with their algebraic
 multiplicities, then $\sum_i |\lambda_i|^2\le\sum_j\|T e_j\|^2$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§8B, exercise 10, p. 316](https://linear.axler.net/LADR4e.pdf#page=330), for nonzero complex
-spaces (chapter assumptions, p. 297). The zero-dimensional case is included here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§8B, Exercise 10, p. 316](https://linear.axler.net/LADR4e.pdf#page=330), for a nonzero complex
+inner product space. The zero-dimensional case is derived here. -/
 public theorem sum_sq_norm_charpoly_roots_le {V ι : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℂ V] [FiniteDimensional ℂ V] [Fintype ι] (T : End ℂ V)
     (b : OrthonormalBasis ι ℂ V) :
