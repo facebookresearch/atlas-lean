@@ -1,5 +1,7 @@
 # Laplace transform
 
+- [Time delays in the one-sided Laplace transform](time-delays/README.md)
+
 - [Convergence of the Laplace transform](laplace-convergent.md)
 - [The one-sided Laplace transform](laplace.md)
 - [Laplace transform with a given value](has-laplace.md)
