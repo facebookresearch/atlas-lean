@@ -97,7 +97,8 @@ private theorem projected_posDef :
       rcases h with h | h
       · exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero h) (sq_nonneg _)
       · exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero h)
-    norm_num [vec2_dotProduct, mulVec] at ⊢
+    norm_num [vec2_dotProduct, mulVec]
+    change 0 < z 0 * (49 / 64 * z 0 + 3 / 8 * z 1) + z 1 * (3 / 8 * z 0 + 49 / 64 * z 1)
     nlinarith only [hs, sq_nonneg (z 0 + z 1)]
 
 /-- In the unit-leak, unit-time-constant circuit with no lateral excitation, choose
@@ -134,6 +135,9 @@ theorem projected_expansion_at_equilibrium :
     change (∑ j, W i j * e j) + b i = e i at hi
     change -e i + max 0 ((∑ j, W i j * e j) + b i) = 0
     rw [hi, max_eq_right (hpos i).le, neg_add_cancel]
+  have hJ : J = !![1 / 4, 0, -2; 0, 1 / 4, -2; 1 / 4, 1 / 4, -1] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [J, W, weights, Matrix.sub_apply, Matrix.one_apply]
   refine ⟨⟨by norm_num, ?_, by norm_num, by norm_num⟩, ⟨hpre, hpos⟩, ?_, ?_, ?_, ?_⟩
   · have hs : (5 / 8 : ℝ) < Real.sqrt (2 * (1 / 4)) := Real.lt_sqrt_of_sq_lt (by norm_num)
     linarith
@@ -144,12 +148,14 @@ theorem projected_expansion_at_equilibrium :
   · intro σ
     cases h₀ : σ 0 <;> cases h₁ : σ 1 <;>
       norm_num [trace_fin_three, diagonal_mul, W, weights, h₀, h₁, one_apply]
-  · funext i
-    fin_cases i <;> norm_num [J, W, weights, mulVec, dotProduct, Fin.sum_univ_succ, one_apply]
+  · rw [hJ]
+    funext i
+    fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_succ]
   · have hV : V * J * Vᵀ = !![49 / 64, 3 / 8; 3 / 8, 49 / 64] := by
+      rw [hJ]
       ext i j
       fin_cases i <;> fin_cases j <;>
-        norm_num [V, J, W, weights, Matrix.mul_apply, Fin.sum_univ_succ, one_apply]
+        norm_num [V, Matrix.mul_apply, vecMul, dotProduct, Fin.sum_univ_succ]
     rw [hV]
     exact projected_posDef
 
