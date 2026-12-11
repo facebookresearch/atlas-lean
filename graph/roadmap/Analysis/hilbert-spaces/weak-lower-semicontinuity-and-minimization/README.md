@@ -1,6 +1,6 @@
 # Weak lower semicontinuity and minimisation in Hilbert space
 
-Weak convergence gives existence results for minima of real-valued functions on Hilbert spaces.
+The pages here define convex and coercive functionals and weak lower semicontinuity on a Hilbert space, relate norm and weak lower semicontinuity for convex functions, and give the existence of minimisers on bounded and on weakly closed sets.
 
 ## Minimisation
 
