@@ -206,9 +206,12 @@ end
 ordinary context-free grammar and an embedding of the original nonterminals preserve the start
 symbol and preserve and reflect all derivations between original sentential forms.
 
-Source: Strengthening of the language conclusion in Jeff Erickson, *Models of Computation*,
-Spring 2018, Lecture 5, Exercise 4, pp. 19–20,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 4, pp.
+19–20 (PDF pp. 100–101),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks whether regular expressions on right-hand sides can be eliminated without
+changing the terminal language. The embedding and equivalence of derivations between original
+sentential forms for finitely many nonterminals are proved here. -/
 theorem exists_cfg : ∃ (g : ContextFreeGrammar T) (f : N ↪ g.NT), g.initial = f G.initial ∧
     ∀ u v, G.Derives u v ↔ g.Derives (u.map (mapSymbol f)) (v.map (mapSymbol f)) := by
   choose K hK using fun A => rhs_isContextFree (G.rhs A)
@@ -223,8 +226,12 @@ theorem exists_cfg : ∃ (g : ContextFreeGrammar T) (f : N ↪ g.NT), g.initial 
 /-- **Regular right-hand sides stay context-free.** With finitely many nonterminals, a grammar
 with one regular-expression right-hand side per nonterminal generates a context-free language.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Exercise 4, pp. 19–20,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 4, pp.
+19–20 (PDF pp. 100–101),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a proof that regular-expression productions do not enlarge the class of
+terminal languages. The finite-nonterminal conversion and this context-freeness result are
+proved here. -/
 theorem isContextFree : G.language.IsContextFree := by
   obtain ⟨g, f, hstart, h⟩ := G.exists_cfg
   refine ⟨g, ?_⟩
