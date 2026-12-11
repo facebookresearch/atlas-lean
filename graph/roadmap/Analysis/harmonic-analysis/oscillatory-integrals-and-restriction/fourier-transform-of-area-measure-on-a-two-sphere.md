@@ -15,11 +15,8 @@ $$
 
 ## Proof depends on
 
-- [Band integral of a complex exponential is a sinc kernel](../../control-theory/sampled-data-systems/band-limited-signals-and-sampling/integral-cexp-band-eq-sinc.md): integration of the exponential over the interval in the polar cosine.
-
-## Expansion
-
-Attach the polar-axis surface element on the sphere used in Ivrii’s calculation on p. 282, with the frequency direction as the axis.
+- [Unsigned area on one patch and across charts](../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/unsigned-area.md): take an orthonormal frame with polar axis $\xi/|\xi|$. The sphere chart $R(\sin\phi\cos\theta,\sin\phi\sin\theta,\cos\phi)$ has perpendicular coordinate velocities of lengths $R$ and $R\sin\phi$, so its area density is $R^2\sin\phi$. The poles and the meridian omitted by the open chart have zero surface area. In this frame $x\cdot\xi=R|\xi|\cos\phi$.
+- [Band integral of a complex exponential is a sinc kernel](../../control-theory/sampled-data-systems/band-limited-signals-and-sampling/integral-cexp-band-eq-sinc.md): the azimuth gives $2\pi$; with $u=\cos\phi$ the remaining integral is $R^2\int_{-1}^1 e^{iR|\xi|u}\,du$. In the linked convention take $T=1/2$ and $s=R|\xi|/(2\pi)$.
 
 ## Sources
 
