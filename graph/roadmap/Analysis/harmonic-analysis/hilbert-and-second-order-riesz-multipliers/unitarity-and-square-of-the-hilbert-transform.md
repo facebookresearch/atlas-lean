@@ -20,11 +20,11 @@ $$ (Hf)(x)=-\frac{1}{\pi}\lim_{\varepsilon\downarrow0}\int_{|y|>\varepsilon}\fra
 
 ## Expansion
 
-Attach the Fourier identification of the principal-value kernel used in Example 11.43, p. 316, with the sign and normalization of that example.
+Attach a proof of the Fourier identification for the convolution formula stated in Example 11.43, p. 316; it should use that example’s normalization rather than the discrepant inverse-transform prefactor in Exercise 11.22.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=30), §11.9, Example 11.43, p. 316, with the convolution normalization on p. 314; §11.2, Example 11.7, pp. 292–293, for the symmetric principal value.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §11.9, Example 11.43, p. 316](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=30), states the symbol, unitarity, square and convolution formula, with the convolution convention on p. 314. [Example 11.7, pp. 292–293](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=6), gives the principal-value distribution and §11.3, p. 298, its convolution with a Schwartz test. The inverse-transform calculation is posed as an exercise in Exercise 11.22, p. 331; its printed prefactor is not the source of the coefficient used here.
 
 ## Related topics
 

@@ -23,7 +23,7 @@ defines a bounded linear operator on $L^2(\mathbb R^n)$. It commutes with every 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=29), §11.9, paragraph preceding Example 11.41 and translation symbol in Example 11.42, printed p. 315; Theorem 11.37 (Plancherel), p. 312, and §11.5, Proposition 11.27, (11.27), p. 304.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §11.9, paragraph before Example 11.41 and Example 11.42, p. 315](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=29), for bounded symbols and translations on $L^2$. Theorem 11.37, p. 312, gives Plancherel. Proposition 11.27, (11.27), p. 304, states the Schwartz translation formula; its proof is posed as an exercise in Exercise 11.13, p. 330.
 
 ## Related topics
 

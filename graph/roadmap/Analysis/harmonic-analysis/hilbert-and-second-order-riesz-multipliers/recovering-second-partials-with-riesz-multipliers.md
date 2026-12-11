@@ -28,8 +28,8 @@ as an equality of square-integrable functions (up to almost-everywhere equality)
 
 ## Expansion
 
-Attach the Fourier rule for the two derivatives and for their sum in the stated square-integrable setting, as used in Examples 11.39 and 11.44, pp. 314 and 316.
+Attach the square-integrable derivative criterion preceding Definition 11.38, p. 313, and the constant-coefficient symbol rule in Example 11.39, p. 314, for the application in Example 11.44.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=30), §11.9, Example 11.44, p. 316; Example 11.39, p. 314, gives the polynomial symbol rule, following the derivative formula (11.20) in Proposition 11.25, pp. 301–302.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §11.9, Example 11.44, p. 316](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=30), states the Riesz symbol, its bound and recovery identity. For its $L^2$ derivative interpretation see [the paragraph before Definition 11.38, p. 313, and Example 11.39, p. 314](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=27); Proposition 11.25(b), (11.20), pp. 301–302, gives the derivative rule on Schwartz tests.
