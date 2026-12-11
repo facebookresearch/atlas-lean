@@ -32,8 +32,10 @@ linear isometry $U$ of $E$ onto $E^\perp$ for which $J(x+y)=-U^*y+Ux$ whenever $
 $y\in E^\perp$. Thus the diagonal blocks of $J$ vanish and the off-diagonal blocks are $-U^*$
 and $U$ in the orthogonal decomposition $V=E\oplus E^\perp$.
 
-Source: S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 5, §8, Exercise 8.5, p. 160
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=170). -/
+Source: posed as an exercise in S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 5, §8, Exercise
+8.5, p. 160 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=170). The
+pointwise identity is the block form written on the two summands; the empty-dimensional case is
+derived here. -/
 theorem exists_half_dimensional_block_form_of_sq_neg_id (J : V ≃ₗᵢ[ℝ] V)
     (hJ : ∀ v, J (J v) = -v) :
     ∃ (E : Submodule ℝ V) (U : E ≃ₗᵢ[ℝ] ↥Eᗮ),
