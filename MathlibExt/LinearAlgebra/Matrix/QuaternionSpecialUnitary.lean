@@ -36,7 +36,8 @@ these coordinates.
 
 Source: K. Conrad, *Quaternion Algebras*, §2, (2.6), p. 5
 (https://kconrad.math.uconn.edu/blurbs/ringtheory/quaternionalg.pdf#page=5), for the conjugate
-transpose law in a different choice of coordinates. -/
+transpose law in a different choice of coordinates. Its expression in the Pauli coordinates
+above is derived here. -/
 noncomputable def pauliMatrix : ℍ →⋆ₐ[ℝ] Matrix (Fin 2) (Fin 2) ℂ where
   toFun q := !![(⟨q.re, -q.imK⟩ : ℂ), ⟨-q.imJ, -q.imI⟩; ⟨q.imJ, -q.imI⟩, ⟨q.re, q.imK⟩]
   map_zero' := by ext i j; fin_cases i <;> fin_cases j <;> apply Complex.ext <;> simp
@@ -69,7 +70,8 @@ $\mathrm{SU}(2)$. Its inverse recovers all four real coordinates from the first 
 Source: P. Woit, *Quantum Theory, Groups and Representations: An Introduction*, revised online
 version (20 October 2025), §6.2.4, pp. 70–71
 (https://www.math.columbia.edu/~woit/QM/qmbook.pdf#page=87), for the unit-quaternion group
-identification in this Pauli basis. -/
+identification in this Pauli basis. The inverse formula recovering the coordinates from the
+first row is derived here. -/
 noncomputable def unitaryEquivSpecialUnitaryFinTwo :
     unitary ℍ ≃* Matrix.specialUnitaryGroup (Fin 2) ℂ := by
   have hunit (q : ℍ) : q ∈ unitary ℍ ↔ normSq q = 1 := by
