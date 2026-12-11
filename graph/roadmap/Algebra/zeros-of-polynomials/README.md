@@ -19,3 +19,4 @@ Location, counting and multiplicity of the zeros of polynomials: real-rootedness
 - [Descent of a unique common root](mem-range-of-unique-common-root.md)
 - [Number of positive roots of a real quadratic](ncard-set-of-pos-quadratic-eq-zero.md)
 - [Roots of a weighted bivariate polynomial lie near prescribed branches](exists-branch-near-root.md)
+- [Root multiplicities under coefficient maps](root-multiplicities-under-coefficient-maps/README.md)
