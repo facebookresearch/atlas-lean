@@ -12,12 +12,17 @@ import Domains.Biology.Neuroscience.CompoundPoissonCumulants
 
 /-! # Tests for compound Poisson coincidence orders -/
 
+@[expose] public section
+
 open Neuroscience.CompoundPoisson Finset
 open scoped NNReal
 
 private def pair : Group 3 := ⟨{0, 1}, by decide⟩
 
 private noncomputable def pairRate (M : Group 3) : ℝ≥0 := if M = pair then 2 else 0
+
+private lemma coe_pairRate (M : Group 3) : (pairRate M : ℝ) = if M = pair then 2 else 0 := by
+  by_cases h : M = pair <;> simp [pairRate, h]
 
 -- A pair event induces singleton and pair correlations, but none among three neurons.
 example : HasCorrelationOrder pairRate 1 1 ∧ HasCorrelationOrder pairRate 1 2 ∧
@@ -39,7 +44,11 @@ example : HasCorrelationOrder pairRate 1 1 ∧ HasCorrelationOrder pairRate 1 2 
 -- Repeating one of the two participating coordinates does not change the shared rate.
 example : mixedCumulant pairRate 3 (fun _ : Fin 4 ↦ (0 : Fin 3)) = 6 := by
   rw [mixedCumulant_eq]
-  norm_num [pairRate, apply_ite, Finset.image_subset_iff, pair]
+  norm_num [coe_pairRate, Finset.image_subset_iff, pair]
+
+-- Order one is present even though the amplitude distribution is concentrated at two.
+example : amplitudeMass pairRate 1 = 0 ∧ amplitudeMass pairRate 2 = 1 := by
+  norm_num [amplitudeMass, coe_pairRate, pair]
 
 -- Even a positive-rate coincidence disappears if the bin has zero width.
 example {N k : ℕ} (r : Group N → ℝ≥0) (J : Fin (k + 1) → Fin N) :
@@ -50,5 +59,5 @@ example (l : ℕ) : amplitudeMass (fun _ : Group 3 ↦ 0) l = 0 := by simp [ampl
 
 -- The count jumps by two, so its third cumulant is 2³ times the group rate at unit width.
 example : iteratedDeriv 3 (fun t ↦ countCGF pairRate 1 (fun _ ↦ t)) 0 = 16 := by
-  rw [show (3 : ℕ) = 2 + 1 from rfl, populationCumulant_eq]
-  simp [pairRate, mul_ite, pair]
+  rw [populationCumulant_eq pairRate 1 2]
+  norm_num [coe_pairRate, mul_ite, pair]
