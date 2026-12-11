@@ -17,3 +17,4 @@ Green’s identities relate the Laplacian inside a region to normal derivatives 
 - [Poisson extension of bounded continuous data on a half-space](poisson-extension-on-a-half-space.md)
 - [Green's function and Poisson kernel of a ball](green-and-poisson-kernels-of-a-ball.md)
 - [Poisson extension of continuous data on a Euclidean ball](poisson-extension-on-a-ball.md)
+- [Neumann Green correction on a bounded domain](neumann-green-correction-on-a-bounded-domain/README.md)
