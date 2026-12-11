@@ -21,6 +21,4 @@ $$
 
 ## Sources
 
-- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
-  Mathematics 140, American Mathematical Society (2012), Corollary 3.16, §3.6, p. 93, with the paragraph before it on p. 92, in the
-  [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf).
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §3.6, (3.120), p. 91, Corollary 3.16 and the preceding paragraph, pp. 92–93, for the real factorization. The product over two periods uses the composition law (3.88), p. 82, as well as shift invariance to identify the two factors; it is not shift invariance alone.
