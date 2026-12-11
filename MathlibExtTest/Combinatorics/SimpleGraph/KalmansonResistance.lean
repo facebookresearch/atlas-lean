@@ -127,9 +127,10 @@ private noncomputable def bottom (x : ℝ) : I × I := (Set.projIcc 0 1 zero_le_
 
 private noncomputable def pos (i : Fin 4) : ℝ := (i.val + 1) / 5
 
-private noncomputable def strip (p : I × I) : Fin 4 :=
-  if 5 * (p.1 : ℝ) < 2 then 0 else if 5 * (p.1 : ℝ) < 3 then 1
-  else if 5 * (p.1 : ℝ) < 4 then 2 else 3
+private noncomputable def mark (x : ℝ) : Fin 4 :=
+  if 5 * x < 2 then 0 else if 5 * x < 3 then 1 else if 5 * x < 4 then 2 else 3
+
+private noncomputable abbrev strip (p : I × I) := mark p.1
 
 private noncomputable def bottomPath :
     (underlyingGraph (@Fin.castSucc 3) Fin.succ).SquareDrawing := by
@@ -148,22 +149,23 @@ private noncomputable def bottomPath :
       fin_cases i <;> norm_num [pos] at hx <;> constructor <;> linarith
     simp only [strip, bottom, Set.projIcc_of_mem _ inI]
     fin_cases i <;> norm_num [pos] at hx
-    · have h₃ : 5 * x < 3 := by linarith
+    · change mark x = 0 ∨ mark x = 1
+      have h₃ : 5 * x < 3 := by linarith
       by_cases h₂ : 5 * x < 2
-      · exact Or.inl (if_pos h₂)
-      · exact Or.inr (by simp only [if_neg h₂, if_pos h₃])
-    · have h₂ : ¬ 5 * x < 2 := by linarith
+      · simp [mark, h₂]
+      · simp [mark, h₂, h₃]
+    · change mark x = 1 ∨ mark x = 2
+      have h₂ : ¬ 5 * x < 2 := by linarith
       have h₄ : 5 * x < 4 := by linarith
       by_cases h₃ : 5 * x < 3
-      · exact Or.inl (by simp only [if_neg h₂, if_pos h₃])
-      · exact Or.inr (by simp only [if_neg h₂, if_neg h₃, if_pos h₄])
-    · have h₂ : ¬ 5 * x < 2 := by linarith
+      · simp [mark, h₂, h₃]
+      · simp [mark, h₂, h₃, h₄]
+    · change mark x = 2 ∨ mark x = 3
+      have h₂ : ¬ 5 * x < 2 := by linarith
       have h₃ : ¬ 5 * x < 3 := by linarith
-      by_cases h₄ : 5 * x < 4
-      · exact Or.inl (by simp only [if_neg h₂, if_neg h₃, if_pos h₄])
-      · exact Or.inr (by simp only [if_neg h₂, if_neg h₃, if_neg h₄])
+      by_cases h₄ : 5 * x < 4 <;> simp [mark, h₂, h₃, h₄]
   refine ⟨fun i => bottom (pos i), fun u v => {p | strip p = u ∨ strip p = v}, ?_, ?_, ?_⟩
-  · intro u; left; fin_cases u <;> norm_num [strip, bottom, pos, Set.coe_projIcc]
+  · intro u; left; fin_cases u <;> norm_num [strip, mark, bottom, pos, Set.coe_projIcc]
   · intro u v h
     obtain ⟨_, e, he⟩ := (underlyingGraph_adj _ _).mp h
     rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
