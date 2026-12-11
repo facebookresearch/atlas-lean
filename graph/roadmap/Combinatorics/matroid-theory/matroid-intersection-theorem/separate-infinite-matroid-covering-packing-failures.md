@@ -14,5 +14,5 @@ Factor each failed biconditional into the direction disproved and a concrete wit
 
 ## Sources
 
-- [Comparator statement: `OAI.InfiniteMatroidCounterexample.separate_covering_packing_counterexamples`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/InfiniteMatroidCorollaries.lean#L119-L125)
+- [Claimed statement: `OAI.InfiniteMatroidCounterexample.separate_covering_packing_counterexamples`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/InfiniteMatroidCorollaries.lean#L119-L125)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/185.md)

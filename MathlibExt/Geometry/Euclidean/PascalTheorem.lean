@@ -150,13 +150,18 @@ theorem pascal_theorem {k V P : Type*} [Field k] [AddCommGroup V]
   have hb0 : b 0 = u := by simp [hb_def, coe_basisOfLinearIndependentOfCardEqFinrank]
   have hb1 : b 1 = w := by simp [hb_def, coe_basisOfLinearIndependentOfCardEqFinrank]
   set coord : P → Fin 2 → k := fun p => b.repr (p -ᵥ q₁) with hcoord_def
-  have hrepr : ∀ (c : k) (i j : Fin 2), (b.repr (c • b i)) j = if i = j then c else 0 := by
-    intro c i j
-    rw [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, smul_eq_mul,
-      Finsupp.single_apply]
-    split_ifs with h
-    · exact mul_one _
-    · exact mul_zero _
+  -- Points with equal coordinates are equal.
+  have coord_inj : ∀ a c : P, coord a = coord c → a = c := by
+    intro a c h
+    apply vsub_left_injective q₁
+    exact b.repr.injective (DFunLike.coe_injective h)
+  -- A point on the `i`-th axis through q₁ has vanishing `j`-th coordinate for `j ≠ i`.
+  have coord_axis : ∀ (p : P) (c : k) (i j : Fin 2), i ≠ j → p -ᵥ q₁ = c • b i →
+      coord p j = 0 := by
+    intro p c i j hij h
+    show b.repr (p -ᵥ q₁) j = 0
+    rw [h, ← b.repr_symm_single i c, LinearEquiv.apply_symm_apply]
+    exact Finsupp.single_eq_of_ne' hij
   -- Coordinate abbreviations (centered at q₁, axes along u, w).
   set s0 : k := coord (v 0) 0 with hs0_def
   set y0 : k := coord (v 0) 1 with hy0_def
@@ -211,83 +216,19 @@ theorem pascal_theorem {k V P : Type*} [Field k] [AddCommGroup V]
       (vsub_add_vsub_cancel _ _ _).symm
     rw [h2, ← hw_def, hv3, hb1, sub_eq_add_neg, add_smul, one_smul]
   -- Axis facts: v₀, v₁ on the x-axis; v₃, v₄ on the y-axis.
-  have hy0 : y0 = 0 := by
-    have h01 : (0 : Fin 2) ≠ 1 := by decide
-    have h : coord (v 0) 1 = 0 := by
-      have h1 : coord (v 0) 1 = (b.repr ((-t01) • b 0)) 1 := by
-        simpa only [hcoord_def] using congrArg (· 1) (congrArg b.repr hv0)
-      rw [h1, hrepr]
-      simp [h01]
-    exact h
-  have hy1 : y1 = 0 := by
-    have h01 : (0 : Fin 2) ≠ 1 := by decide
-    have h : coord (v 1) 1 = 0 := by
-      have h1 : coord (v 1) 1 = (b.repr ((1 - t01) • b 0)) 1 := by
-        simpa only [hcoord_def] using congrArg (· 1) (congrArg b.repr hv1)
-      rw [h1, hrepr]
-      simp [h01]
-    exact h
-  have hx3 : x3 = 0 := by
-    have h10 : (1 : Fin 2) ≠ 0 := by decide
-    have h : coord (v 3) 0 = 0 := by
-      have h1 : coord (v 3) 0 = (b.repr ((-t34) • b 1)) 0 := by
-        simpa only [hcoord_def] using congrArg (· 0) (congrArg b.repr hv3)
-      rw [h1, hrepr]
-      simp [h10]
-    exact h
-  have hx4 : x4 = 0 := by
-    have h10 : (1 : Fin 2) ≠ 0 := by decide
-    have h : coord (v 4) 0 = 0 := by
-      have h1 : coord (v 4) 0 = (b.repr ((1 - t34) • b 1)) 0 := by
-        simpa only [hcoord_def] using congrArg (· 0) (congrArg b.repr hv4)
-      rw [h1, hrepr]
-      simp [h10]
-    exact h
+  have hy0 : y0 = 0 := coord_axis (v 0) (-t01) 0 1 (by decide) hv0
+  have hy1 : y1 = 0 := coord_axis (v 1) (1 - t01) 0 1 (by decide) hv1
+  have hx3 : x3 = 0 := coord_axis (v 3) (-t34) 1 0 (by decide) hv3
+  have hx4 : x4 = 0 := coord_axis (v 4) (1 - t34) 1 0 (by decide) hv4
   -- Distinctness along the axes.
   have he1 : s0 ≠ s1 := by
     intro hz
     apply hInj.ne (show (0 : Fin 6) ≠ 1 from by decide)
-    have e0 : coord (v 0) 0 = coord (v 1) 0 := hz
-    have e1' : coord (v 0) 1 = coord (v 1) 1 := by
-      simp only [← hy0_def, ← hy1_def]
-      rw [hy0, hy1]
-    have hcc : coord (v 0) = coord (v 1) := by
-      funext i
-      fin_cases i
-      · exact e0
-      · exact e1'
-    have hrr : b.repr (v 0 -ᵥ q₁) = b.repr (v 1 -ᵥ q₁) := by
-      apply Finsupp.ext
-      intro i
-      fin_cases i
-      · exact hz
-      · exact hy0.trans hy1.symm
-    have hvv : v 0 -ᵥ q₁ = v 1 -ᵥ q₁ := b.repr.injective hrr
-    calc v 0 = (v 0 -ᵥ q₁) +ᵥ q₁ := (vsub_vadd _ _).symm
-      _ = (v 1 -ᵥ q₁) +ᵥ q₁ := by rw [hvv]
-      _ = v 1 := vsub_vadd _ _
+    exact coord_inj (v 0) (v 1) (funext (Fin.forall_fin_two.mpr ⟨hz, hy0.trans hy1.symm⟩))
   have he2 : t3 ≠ t4 := by
     intro hz
     apply hInj.ne (show (3 : Fin 6) ≠ 4 from by decide)
-    have e0 : coord (v 3) 0 = coord (v 4) 0 := by
-      simp only [← hx3_def, ← hx4_def]
-      rw [hx3, hx4]
-    have e1' : coord (v 3) 1 = coord (v 4) 1 := hz
-    have hcc : coord (v 3) = coord (v 4) := by
-      funext i
-      fin_cases i
-      · exact e0
-      · exact e1'
-    have hrr : b.repr (v 3 -ᵥ q₁) = b.repr (v 4 -ᵥ q₁) := by
-      apply Finsupp.ext
-      intro i
-      fin_cases i
-      · exact hx3.trans hx4.symm
-      · exact hz
-    have hvv : v 3 -ᵥ q₁ = v 4 -ᵥ q₁ := b.repr.injective hrr
-    calc v 3 = (v 3 -ᵥ q₁) +ᵥ q₁ := (vsub_vadd _ _).symm
-      _ = (v 4 -ᵥ q₁) +ᵥ q₁ := by rw [hvv]
-      _ = v 4 := vsub_vadd _ _
+    exact coord_inj (v 3) (v 4) (funext (Fin.forall_fin_two.mpr ⟨hx3.trans hx4.symm, hz⟩))
   -- Conic coefficients in the q₁-centered frame.
   set e0 : V × k := (b 0, 0) with he0_def
   set e1 : V × k := (b 1, 0) with he1_def
@@ -316,61 +257,38 @@ theorem pascal_theorem {k V P : Type*} [Field k] [AddCommGroup V]
     intro x
     have h := (b.sum_repr x).symm
     rwa [Fin.sum_univ_two] at h
-  have hvr0 : v 0 -ᵥ q₁ = s0 • b 0 + y0 • b 1 := hrepr2 _
-  have hvr1 : v 1 -ᵥ q₁ = s1 • b 0 + y1 • b 1 := hrepr2 _
-  have hvr2 : v 2 -ᵥ q₁ = x2 • b 0 + y2 • b 1 := hrepr2 _
-  have hvr3 : v 3 -ᵥ q₁ = x3 • b 0 + t3 • b 1 := hrepr2 _
-  have hvr4 : v 4 -ᵥ q₁ = x4 • b 0 + t4 • b 1 := hrepr2 _
-  have hvr5 : v 5 -ᵥ q₁ = x5 • b 0 + y5 • b 1 := hrepr2 _
+  -- The conic equation in coordinates.
+  have hconic_coord : ∀ i, A * coord (v i) 0 ^ 2 + Bc * coord (v i) 0 * coord (v i) 1
+      + Cc * coord (v i) 1 ^ 2 + Dd * coord (v i) 0 + Ee * coord (v i) 1 + Ff = 0 := by
+    intro i
+    have h := hConic i
+    rw [← vsub_add_vsub_cancel (v i) q₁ O, hrepr2 (v i -ᵥ q₁), hexpand] at h
+    exact h
   -- The six conic equations.
   have hC0 : A * s0 ^ 2 + Dd * s0 + Ff = 0 := by
-    have h := hConic 0
-    have hvo : v 0 -ᵥ O = s0 • b 0 + y0 • b 1 + (q₁ -ᵥ O) := by
-      have h2 : v 0 -ᵥ O = (v 0 -ᵥ q₁) + (q₁ -ᵥ O) :=
-        (vsub_add_vsub_cancel _ _ _).symm
-      rw [h2, hvr0]
-    rw [hvo, hexpand, hy0] at h
+    have h : A * s0 ^ 2 + Bc * s0 * y0 + Cc * y0 ^ 2 + Dd * s0 + Ee * y0 + Ff = 0 :=
+      hconic_coord 0
+    rw [hy0] at h
     linear_combination h
   have hC1 : A * s1 ^ 2 + Dd * s1 + Ff = 0 := by
-    have h := hConic 1
-    have hvo : v 1 -ᵥ O = s1 • b 0 + y1 • b 1 + (q₁ -ᵥ O) := by
-      have h2 : v 1 -ᵥ O = (v 1 -ᵥ q₁) + (q₁ -ᵥ O) :=
-        (vsub_add_vsub_cancel _ _ _).symm
-      rw [h2, hvr1]
-    rw [hvo, hexpand, hy1] at h
+    have h : A * s1 ^ 2 + Bc * s1 * y1 + Cc * y1 ^ 2 + Dd * s1 + Ee * y1 + Ff = 0 :=
+      hconic_coord 1
+    rw [hy1] at h
     linear_combination h
   have hC3 : Cc * t3 ^ 2 + Ee * t3 + Ff = 0 := by
-    have h := hConic 3
-    have hvo : v 3 -ᵥ O = x3 • b 0 + t3 • b 1 + (q₁ -ᵥ O) := by
-      have h2 : v 3 -ᵥ O = (v 3 -ᵥ q₁) + (q₁ -ᵥ O) :=
-        (vsub_add_vsub_cancel _ _ _).symm
-      rw [h2, hvr3]
-    rw [hvo, hexpand, hx3] at h
+    have h : A * x3 ^ 2 + Bc * x3 * t3 + Cc * t3 ^ 2 + Dd * x3 + Ee * t3 + Ff = 0 :=
+      hconic_coord 3
+    rw [hx3] at h
     linear_combination h
   have hC4 : Cc * t4 ^ 2 + Ee * t4 + Ff = 0 := by
-    have h := hConic 4
-    have hvo : v 4 -ᵥ O = x4 • b 0 + t4 • b 1 + (q₁ -ᵥ O) := by
-      have h2 : v 4 -ᵥ O = (v 4 -ᵥ q₁) + (q₁ -ᵥ O) :=
-        (vsub_add_vsub_cancel _ _ _).symm
-      rw [h2, hvr4]
-    rw [hvo, hexpand, hx4] at h
+    have h : A * x4 ^ 2 + Bc * x4 * t4 + Cc * t4 ^ 2 + Dd * x4 + Ee * t4 + Ff = 0 :=
+      hconic_coord 4
+    rw [hx4] at h
     linear_combination h
-  have hC2 : A * x2 ^ 2 + Bc * x2 * y2 + Cc * y2 ^ 2 + Dd * x2 + Ee * y2 + Ff = 0 := by
-    have h := hConic 2
-    have hvo : v 2 -ᵥ O = x2 • b 0 + y2 • b 1 + (q₁ -ᵥ O) := by
-      have h2 : v 2 -ᵥ O = (v 2 -ᵥ q₁) + (q₁ -ᵥ O) :=
-        (vsub_add_vsub_cancel _ _ _).symm
-      rw [h2, hvr2]
-    rw [hvo, hexpand] at h
-    exact h
-  have hC5 : A * x5 ^ 2 + Bc * x5 * y5 + Cc * y5 ^ 2 + Dd * x5 + Ee * y5 + Ff = 0 := by
-    have h := hConic 5
-    have hvo : v 5 -ᵥ O = x5 • b 0 + y5 • b 1 + (q₁ -ᵥ O) := by
-      have h2 : v 5 -ᵥ O = (v 5 -ᵥ q₁) + (q₁ -ᵥ O) :=
-        (vsub_add_vsub_cancel _ _ _).symm
-      rw [h2, hvr5]
-    rw [hvo, hexpand] at h
-    exact h
+  have hC2 : A * x2 ^ 2 + Bc * x2 * y2 + Cc * y2 ^ 2 + Dd * x2 + Ee * y2 + Ff = 0 :=
+    hconic_coord 2
+  have hC5 : A * x5 ^ 2 + Bc * x5 * y5 + Cc * y5 ^ 2 + Dd * x5 + Ee * y5 + Ff = 0 :=
+    hconic_coord 5
   -- Incidence equations for q₂, q₃.
   obtain ⟨t12, ht12⟩ := line_param hMeet₂.1 (hInj.ne (by decide : (2 : Fin 6) ≠ 1))
   obtain ⟨t45, ht45⟩ := line_param hMeet₂.2 (hInj.ne (by decide : (5 : Fin 6) ≠ 4))
@@ -419,17 +337,7 @@ theorem pascal_theorem {k V P : Type*} [Field k] [AddCommGroup V]
   -- Coordinate differences detect distinct points.
   have coord_ne : ∀ (a b : P), b ≠ a → coord b - coord a ≠ 0 := by
     intro p₁ p₂ hne hz
-    apply hne
-    have hcb : coord p₂ = coord p₁ := sub_eq_zero.mp hz
-    have hrr : b.repr (p₂ -ᵥ q₁) = b.repr (p₁ -ᵥ q₁) := by
-      apply Finsupp.ext
-      intro i
-      have hi := congrFun hcb i
-      simpa only [hcoord_def] using hi
-    have hvv : p₂ -ᵥ q₁ = p₁ -ᵥ q₁ := b.repr.injective hrr
-    calc p₂ = (p₂ -ᵥ q₁) +ᵥ q₁ := (vsub_vadd _ _).symm
-      _ = (p₁ -ᵥ q₁) +ᵥ q₁ := by rw [hvv]
-      _ = p₁ := vsub_vadd _ _
+    exact hne (coord_inj p₂ p₁ (sub_eq_zero.mp hz))
   -- Transversality: distinct intersecting lines have non-parallel directions.
   have transv : ∀ (p₁ p₂ p₃ p₄ q : P), p₂ ≠ p₁ → p₄ ≠ p₃ →
       Collinear k ({p₁, p₂, q} : Set P) → Collinear k ({p₃, p₄, q} : Set P) →
@@ -690,27 +598,9 @@ theorem pascal_theorem {k V P : Type*} [Field k] [AddCommGroup V]
         by_cases hY : Y2 = 0
         · exfalso
           apply hq
-          have e0 : coord q₂ 0 = coord q₁ 0 := by
-            have h1 : coord q₂ 0 = 0 := hX
-            have h2 : coord q₁ 0 = 0 := by rw [hq1c]; rfl
-            rw [h1, h2]
-          have e1' : coord q₂ 1 = coord q₁ 1 := by
-            have h1 : coord q₂ 1 = 0 := hY
-            have h2 : coord q₁ 1 = 0 := by rw [hq1c]; rfl
-            rw [h1, h2]
-          have hcc : coord q₂ = coord q₁ :=
-            funext (Fin.forall_fin_two.mpr ⟨e0, e1'⟩)
-          have hrr : b.repr (q₂ -ᵥ q₁) = b.repr (q₁ -ᵥ q₁) := by
-            apply Finsupp.ext
-            intro i
-            have hi := congrFun hcc i
-            simpa only [hcoord_def] using hi
-          have hvv : q₂ -ᵥ q₁ = q₁ -ᵥ q₁ := b.repr.injective hrr
-          have hqq : q₂ = q₁ := by
-            calc q₂ = (q₂ -ᵥ q₁) +ᵥ q₁ := (vsub_vadd _ _).symm
-              _ = (q₁ -ᵥ q₁) +ᵥ q₁ := by rw [hvv]
-              _ = q₁ := by rw [vsub_self, zero_vadd]
-          exact hqq
+          apply coord_inj q₂ q₁
+          rw [hq1c]
+          exact funext (Fin.forall_fin_two.mpr ⟨hX, hY⟩)
         · have hX3 : X3 = 0 := (mul_eq_zero.mp hD2).resolve_right hY
           refine ⟨Y3 / Y2, ?_, ?_⟩
           · rw [hX3, hX, mul_zero]

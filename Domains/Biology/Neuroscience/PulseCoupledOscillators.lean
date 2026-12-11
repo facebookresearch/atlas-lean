@@ -23,7 +23,7 @@ the population (`fire`). The definitions keep the namespace
 which states the expansion step of the firing map over them.
 
 Sources: R. E. Mirollo and S. H. Strogatz, "Synchronization of pulse-coupled biological
-oscillators", SIAM J. Appl. Math. 50 (1990) 1645–1662, Sections 2.1 and 3.1.
+oscillators", SIAM J. Appl. Math. 50 (1990) 1645–1662.
 -/
 
 @[expose] public section

@@ -29,11 +29,12 @@ The three declarations here are compatibility aliases of the canonical results i
 `URMBridge`; their proofs and the translation to Turing machines live there.
 The converse direction (every partial recursive function is URM-computable)
 is a compiler construction and is registered as a wanted theorem in
-`WantedExt/TheoryOfComputation/PartrecToURM.lean`; the lambda-calculus,
-counter-machine and RAM-machine equivalences are registered in
-`WantedExt/TheoryOfComputation/LambdaCalculusEquivalence.lean`,
-`WantedExt/TheoryOfComputation/CounterMachineEquivalence.lean` and
-`WantedExt/TheoryOfComputation/RAMMachineEquivalence.lean`.
+`WantedExt/TheoryOfComputation/PartrecToURM.lean`; the lambda-calculus and
+RAM-machine equivalences are registered in
+`WantedExt/TheoryOfComputation/LambdaCalculusEquivalence.lean` and
+`WantedExt/TheoryOfComputation/RAMMachineEquivalence.lean`, and the
+counter-machine equivalence is proved in
+`CSLibExt/TheoryOfComputation/CounterMachineEquivalence.lean`.
 -/
 
 set_option autoImplicit false

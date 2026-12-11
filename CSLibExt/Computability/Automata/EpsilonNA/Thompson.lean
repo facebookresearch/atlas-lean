@@ -138,37 +138,33 @@ variable {M N}
 @[simp] theorem union_step_inr (t : τ) (c : Option α) :
     (union M N).step (.inr t) c = .inr '' N.step t c := rfl
 
-theorem union_isPath_inl {s : σ} {u : σ ⊕ τ} {x : List (Option α)} :
-    (union M N).IsPath (.inl s) u x ↔ ∃ t, u = .inl t ∧ M.IsPath s t x := by
+/-- Suppose that for every state `s` of `M` and every label `c : Option α`, the successors of
+`f s` under `c` in `A` are exactly the `f`-images of the successors of `s` under `c` in `M`. Then
+`A` has a path from `f s` to `u` along `x` if and only if `u = f t` for some state `t` to which `M`
+has a path from `s` along `x`. -/
+private theorem isPath_map_iff {ρ : Type*} {A : εNFA α ρ} {f : σ → ρ}
+    (hstep : ∀ s c, A.step (f s) c = f '' M.step s c) {s : σ} {u : ρ} {x : List (Option α)} :
+    A.IsPath (f s) u x ↔ ∃ t, u = f t ∧ M.IsPath s t x := by
   induction x generalizing s with
   | nil => simp [eq_comm]
   | cons c x ih =>
-      rw [isPath_cons_iff]
+      rw [isPath_cons_iff, hstep]
       constructor
       · rintro ⟨v, hv, hpath⟩
-        rw [union_step_inl] at hv
         obtain ⟨s', hs', rfl⟩ := hv
         obtain ⟨t, rfl, ht⟩ := ih.1 hpath
         exact ⟨t, rfl, IsPath.cons _ _ _ _ _ hs' ht⟩
       · rintro ⟨t, rfl, ht⟩
         obtain ⟨s', hs', ht'⟩ := isPath_cons_iff.1 ht
-        exact ⟨.inl s', ⟨s', hs', rfl⟩, ih.2 ⟨t, rfl, ht'⟩⟩
+        exact ⟨f s', ⟨s', hs', rfl⟩, ih.2 ⟨t, rfl, ht'⟩⟩
+
+theorem union_isPath_inl {s : σ} {u : σ ⊕ τ} {x : List (Option α)} :
+    (union M N).IsPath (.inl s) u x ↔ ∃ t, u = .inl t ∧ M.IsPath s t x :=
+  isPath_map_iff union_step_inl
 
 theorem union_isPath_inr {s : τ} {u : σ ⊕ τ} {x : List (Option α)} :
-    (union M N).IsPath (.inr s) u x ↔ ∃ t, u = .inr t ∧ N.IsPath s t x := by
-  induction x generalizing s with
-  | nil => simp [eq_comm]
-  | cons c x ih =>
-      rw [isPath_cons_iff]
-      constructor
-      · rintro ⟨v, hv, hpath⟩
-        rw [union_step_inr] at hv
-        obtain ⟨s', hs', rfl⟩ := hv
-        obtain ⟨t, rfl, ht⟩ := ih.1 hpath
-        exact ⟨t, rfl, IsPath.cons _ _ _ _ _ hs' ht⟩
-      · rintro ⟨t, rfl, ht⟩
-        obtain ⟨s', hs', ht'⟩ := isPath_cons_iff.1 ht
-        exact ⟨.inr s', ⟨s', hs', rfl⟩, ih.2 ⟨t, rfl, ht'⟩⟩
+    (union M N).IsPath (.inr s) u x ↔ ∃ t, u = .inr t ∧ N.IsPath s t x :=
+  isPath_map_iff union_step_inr
 
 theorem accepts_union : (union M N).accepts = M.accepts + N.accepts := by
   ext w
@@ -216,20 +212,8 @@ def concat : εNFA α (σ ⊕ τ) where
     (concat M N).step (.inr t) c = .inr '' N.step t c := rfl
 
 theorem concat_isPath_inr {s : τ} {u : σ ⊕ τ} {x : List (Option α)} :
-    (concat M N).IsPath (.inr s) u x ↔ ∃ t, u = .inr t ∧ N.IsPath s t x := by
-  induction x generalizing s with
-  | nil => simp [eq_comm]
-  | cons c x ih =>
-      rw [isPath_cons_iff]
-      constructor
-      · rintro ⟨v, hv, hpath⟩
-        rw [concat_step_inr] at hv
-        obtain ⟨s', hs', rfl⟩ := hv
-        obtain ⟨t, rfl, ht⟩ := ih.1 hpath
-        exact ⟨t, rfl, IsPath.cons _ _ _ _ _ hs' ht⟩
-      · rintro ⟨t, rfl, ht⟩
-        obtain ⟨s', hs', ht'⟩ := isPath_cons_iff.1 ht
-        exact ⟨.inr s', ⟨s', hs', rfl⟩, ih.2 ⟨t, rfl, ht'⟩⟩
+    (concat M N).IsPath (.inr s) u x ↔ ∃ t, u = .inr t ∧ N.IsPath s t x :=
+  isPath_map_iff concat_step_inr
 
 theorem concat_isPath_inl_inr {s : σ} {t : τ} {x : List (Option α)} :
     (concat M N).IsPath (.inl s) (.inr t) x ↔

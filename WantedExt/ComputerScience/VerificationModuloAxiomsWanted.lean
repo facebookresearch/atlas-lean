@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.UninterpretedPrograms
-public import WantedExt.ComputerScience.UninterpretedProgramsWanted
+public import CSLibExt.ComputerScience.UninterpretedPrograms
 
 @[expose] public section
 
