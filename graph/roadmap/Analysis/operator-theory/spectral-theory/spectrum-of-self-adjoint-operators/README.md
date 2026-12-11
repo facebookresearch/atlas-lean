@@ -7,3 +7,4 @@
 - [Spectrum bounds over all vectors](self-adjoint-spectrum-subset-icc.md)
 - [Singular sequences and the essential spectrum](mem-essential-spectrum-tfae.md)
 - [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)
+- [Polynomials in separate self-adjoint tensor factors](polynomials-in-separate-self-adjoint-tensor-factors/README.md)
