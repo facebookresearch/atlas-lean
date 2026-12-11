@@ -34,10 +34,14 @@ local notation "V" n:arg => EuclideanSpace ℝ (Fin n)
 
 /-- In dimension `n`, the stimulus law is Lebesgue measure restricted to the closed unit ball
 and divided by its volume.
-Sources: Tyukin et al., *High-Dimensional Brain*, Theorem 1, https://doi.org/10.1007/s11538-018-0415-5. -/
+Sources: Tyukin et al., *High-Dimensional Brain*, Theorem 1,
+https://doi.org/10.1007/s11538-018-0415-5. -/
 noncomputable def stimulusLaw (n : ℕ) : Measure (V n) :=
   ProbabilityTheory.cond volume (closedBall 0 1)
 
+/-- Normalizing Lebesgue measure on the closed unit ball gives total mass one in every dimension.
+Sources: Tyukin et al., *High-Dimensional Brain*, Theorem 1,
+https://doi.org/10.1007/s11538-018-0415-5. -/
 instance (n : ℕ) : IsProbabilityMeasure (stimulusLaw n) :=
   cond_isProbabilityMeasure_of_finite (measure_closedBall_pos volume _ one_pos).ne'
     measure_closedBall_lt_top.ne
