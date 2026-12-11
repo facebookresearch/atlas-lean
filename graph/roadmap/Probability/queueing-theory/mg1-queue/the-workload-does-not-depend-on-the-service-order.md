@@ -1,10 +1,14 @@
-# The workload does not depend on the service order
+# Workload is independent of work-conserving service order
 
-Consider a single-server queue with given arrival times and given service requirements, served by a work-conserving discipline: the server works at rate $1$ whenever work is present, and no work is created or lost. Use real times $t\ge0$, a countable customer set, finite nonnegative real service requirements, and finitely many customers whose arrival time is at most each nonnegative time, including a finite set of initial customers. Compare disciplines with the same workload at time zero, measured after arrivals at zero. Remaining service requirements are nonnegative, bounded by the original requirements, zero before arrival, and nonincreasing after arrival. Workload paths are measurable. For $0\le s\le t$, work conservation means $V(t)=V(s)+\sum_{i:s<a_i\le t}b_i-\int_s^t\mathbf{1}_{\{V(u)>0\}}\,du$, where $a_i$ and $b_i$ are the arrival time and service requirement of customer $i$. Arrival data and disciplines may depend on a sample point of a probability space; the pathwise assertions hold for every sample, and deterministic queues are represented on a one-point probability space.
-
-Let $V(t)$ be the amount of work in the system at time $t$, the sum of the remaining service requirements. Then $V$ is the same function of time for every such discipline, preemptive or not: at positive times it jumps by the service requirement of each arriving customer and decreases at rate $1$ while positive, both determined by the arrival data and common initial workload alone. Simultaneous arrivals give one combined jump equal to the sum of their requirements. On an interval $(s,t]$ containing no arrivals, $V(t)=\max(0,V(s)-(t-s))$.
-
-In particular the busy periods, and the mean amount of work in a stationary queue, do not depend on the order of service. Busy periods are the connected components of the set of nonnegative times with positive workload. For the mean conclusion, it suffices that the first discipline’s workload has the same marginal law at every nonnegative time as at time zero. The mean is the extended nonnegative expectation, possibly infinite; every discipline has this same mean at every nonnegative time.
+For two unit-speed work-conserving disciplines with the same post-arrival initial workload,
+arrival times and service requirements, the total remaining workloads agree at every nonnegative
+time on every sample path. The customers are countable, only finitely many have arrived by each
+finite time, and demands are finite and nonnegative. Residual requirements are between zero and
+the demand, vanish before arrival and are nonincreasing afterwards. Workload is measurable and
+its change equals incoming work minus elapsed busy time. At each positive time the jump equals
+the total arriving demand. On an arrival-free interval $(s,t]$ the workload at $t$ is
+$\max(0,V(s)-(t-s))$. Both disciplines have the same busy-period components. If the first has
+time-independent one-time marginals, both have the same constant extended nonnegative mean.
 
 ## Remarks
 
@@ -12,4 +16,4 @@ The source's claims beyond the statement above. Adan and Resing, *Queueing Syste
 
 ## Sources
 
-- I. Adan and J. Resing, *Queueing Systems*, lecture notes, Eindhoven University of Technology, <https://www.win.tue.nl/~iadan/queueing.pdf>, Section 9.4 (the observation that the amount of work in the system does not depend on the order in which customers are served).
+- I. Adan and J. Resing, *Queueing Systems* (March 2015), [§9.4, p. 94, after (9.8)](https://www.win.tue.nl/~iadan/queueing.pdf#page=94), for the workload observation under stable, nonpreemptive service with selection independent of service times. The pathwise balance used here also covers preemption without loss of work.
