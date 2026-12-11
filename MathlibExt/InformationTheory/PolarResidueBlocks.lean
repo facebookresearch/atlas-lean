@@ -196,9 +196,12 @@ private theorem split_product {C A : Type*} [Fintype C] [DecidableEq C] [Fintype
     exact Fintype.prod_eq_mul_prod_subtype_ne _ _
   · intro x hx; exact ite_eq_right (fun h ↦ hx (e.injective h.symm))
 
-/-- **One block versus its entire complement.** Take independent input columns with laws
-$p_c$ at depth $j$. Splitting the resulting word into column $c$ and the array of all other
-columns yields an independent pair, with both component distributions explicitly identified.
+/-- **One column versus its entire complement.** Let the $m$ input columns, each a word of
+$2^j$ bits, be independent, column $c$ having law $p_c$, and apply the depth-$j$ butterfly
+transform to every column separately. Then output column $c$ and the array of all other output
+columns form an independent pair: column $c$ has the image of $p_c$ under the butterfly as its
+law, and the other output columns are mutually independent, column $d$ having the image of
+$p_d$ as its law.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §16.5.2, Proposition 16.5.6(2), pp. 329–330 (stated there for
