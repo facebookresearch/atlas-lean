@@ -53,8 +53,8 @@ DAG_SCRIPT = dag_viewer.SCRIPT_PATH
 DAG_STYLE = dag_viewer.STYLE_PATH
 MAP_SCRIPT = "javascripts/project-map.js"
 MAP_STYLE = "stylesheets/project-map.css"
+#: The standalone map's old address, where a stub now sends readers into the book.
 MAP_PAGE = "dependencies/map/index.html"
-_TO_ROOT = "../" * MAP_PAGE.count("/")
 LOGO = "assets/autoform.svg"
 #: The files render writes into every site, whatever the vault holds there.
 _ASSETS = (STYLESHEET, MERMAID_SCRIPT, MATHJAX_SCRIPT, DAG_SCRIPT, DAG_STYLE, LOGO)
@@ -62,20 +62,14 @@ _ASSETS = (STYLESHEET, MERMAID_SCRIPT, MATHJAX_SCRIPT, DAG_SCRIPT, DAG_STYLE, LO
 _GENERATED_PATHS = _GENERATED_ROOT_ENTRIES | set(_ASSETS)
 
 
-def _map_assets(title: str) -> tuple[tuple[str, str], ...]:
-    """The whole-project map's script, style and page, for a roadmap called ``title``."""
+def _map_assets() -> tuple[tuple[str, str], ...]:
+    """The whole-project map's script and style, which the book loads beside its data."""
     return (
         # The reducer, the layout module and the local graph's rules ship ahead of the controller in one file, so the page
         # makes one request.
         (MAP_SCRIPT, "\n".join(_static_asset(name) for name in ("tex-plain.js", "project-map-layout.js", "project-map-local.js",
                                                                    "project-map.js"))),
         (MAP_STYLE, _static_asset("project-map.css")),
-        # One standalone page over the per-level files beside it.
-        (MAP_PAGE, project_map.render_page(
-            title=title, map_base=_TO_ROOT + project_map.MAP_DIRECTORY + "/",
-            routes=_TO_ROOT + graph_pages.SEARCH_INDEX, home=_TO_ROOT, script=_TO_ROOT + MAP_SCRIPT,
-            style=_TO_ROOT + MAP_STYLE, mathjax=_TO_ROOT + MATHJAX_SCRIPT,
-        )),
     )
 
 

@@ -466,6 +466,20 @@ def test_a_stub_names_its_book_page_in_its_link_canonical_refresh_and_script(tmp
         assert refresh.get("content") == f"0; url={href}"
         assert "noindex" not in text
         assert ((out / relative).parent / href).parent.joinpath("README.md").is_file()
+    # The old map's address names the book's root page the same way, with no marker: the router loads it, and its
+    # script maps the map's fragment to a node rather than keeping it.
+    text = (out / site_files_module.MAP_PAGE).read_text(encoding="utf-8")
+    tree = html5lib.parse(text, treebuilder="etree", namespaceHTMLElements=False)
+    href = "../../wiki/index.html"
+    assert tree.find(".//title").text == "Moved: Project map"
+    assert [link.get("href") for link in tree.iter("link") if link.get("rel") == "canonical"] == [href]
+    assert [link.get("href") for link in tree.iter("a")] == [href]
+    assert not [div for div in tree.iter("div") if div.get("class") == "bp-dag-viewer"]
+    (script,) = [element for element in tree.iter("script")]
+    assert json.loads(re.search(r'new URL\(("[^"]*"),location\.href\)', script.text)[1]) == href
+    assert "to.hash=location.hash" not in script.text and "node:id" in script.text
+    (refresh,) = [element for element in tree.iter("meta") if element.get("http-equiv") == "refresh"]
+    assert refresh.get("content") == f"0; url={href}"
 
     stub = graph_pages.write_moved(tmp_path / "x/a b/README.md", tmp_path / "x/wiki/c\"d</script>.md", "<b>&</b>")
     text = stub.read_text(encoding="utf-8")
@@ -1226,14 +1240,13 @@ _TITLES = {
 }
 
 
-def test_a_statements_title_reads_the_same_in_its_heading_its_links_and_the_map_tab(tmp_path: Path) -> None:
+def test_a_statements_title_reads_the_same_in_its_heading_and_its_links(tmp_path: Path) -> None:
     """A source's own numbering stays in the heading and its links: only the generated counter went. An H1 of only
     whitespace loads an empty title, and without a number the heading and links would show nothing, so the kind
-    names it. TeX is typeset and an escape read (#727), on the card, in its "#" link's name and on the map's tab."""
+    names it. TeX is typeset and an escape read (#727), on the card and in its "#" link's name."""
     project = _project(tmp_path)
     roadmap = project / "blueprint/roadmap"
     _edit(roadmap / "base.md", "# Base\n", "# \t\n")
-    _edit(roadmap / "README.md", "# Roadmap\n", "# Road\\_map\n")
     for stem, (title, _shown, _label) in _TITLES.items():
         write_annotated(
             roadmap / f"{stem}.md", f"---\ndeclaration: theorem\n---\n\n# {title}\n\n## Depends on\n\n- [Base](base.md)\n"
@@ -1247,7 +1260,6 @@ def test_a_statements_title_reads_the_same_in_its_heading_its_links_and_the_map_
     for stem, (_title, shown, label) in _TITLES.items():
         assert cards[stem]["label"] == f"Link to {label}", stem
         assert shown is None or cards[stem]["title"] == shown, stem
-    assert "<title>Road_map · map</title>" in (tmp_path / "out" / site_files_module.MAP_PAGE).read_text(encoding="utf-8")
 
 
 def test_a_permalink_name_without_the_index_parts_reads_only_delimited_formulas() -> None:

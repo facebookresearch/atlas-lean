@@ -76,7 +76,7 @@ from ..review import (
 from ..scaffold import autoform_revision
 from ..skeleton import SkeletonReport
 from ..tex_macros import TEX_MACROS, project_macros
-from . import _page_pool, dag_viewer, graph_pages, graph_views, mathjax, site_index, source_citations
+from . import _page_pool, dag_viewer, graph_pages, mathjax, source_citations
 from .book_order import _book_page_order, _containment_chain, _reading_order, _reading_walk, _written
 from .capture import (
     _FOLDER_REASONS,
@@ -108,6 +108,7 @@ from .site_files import (
     DAG_SCRIPT,
     DAG_STYLE,
     LOGO,
+    MAP_PAGE,
     MERMAID_SCRIPT,
     STRUCTURE_PAGE,
     STYLESHEET,
@@ -576,7 +577,9 @@ def _render_pages(
 
     # Pages written since, such as a milestone's, join the book here.
     book_pages = _book_page_order(blueprint, destination, graph, walk)
-    graph_pages.write_moved(destination / STRUCTURE_PAGE, destination / graph_pages.book_contents(graph), "Structure")
+    book_home = destination / graph_pages.book_contents(graph)
+    graph_pages.write_moved(destination / STRUCTURE_PAGE, book_home, "Structure")
+    graph_pages.write_moved(destination / MAP_PAGE, book_home, "Project map", map_hash=True)
     report.pages += 1
     notes = [
         relative
@@ -712,7 +715,7 @@ def _render_pages(
         (MATHJAX_SCRIPT, mathjax._script(site.macros)),
         (DAG_SCRIPT, explorer_script),
         (DAG_STYLE, dag_viewer._style()),
-        *_map_assets(site_index._shown_title(graph_views.group_title(graph, "roadmap"))),
+        *_map_assets(),
         (LOGO, _logo()),
     ):
         asset = destination / relative

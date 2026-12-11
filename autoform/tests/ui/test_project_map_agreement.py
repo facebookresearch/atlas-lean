@@ -13,13 +13,12 @@ import json
 import math
 from pathlib import Path
 import re
-from urllib.parse import quote, unquote
 
 import pytest
 
 from autoform_cli.ui import project_map, render, site_files
 from tests.dom_fixture import run_dom
-from tests.ui.test_project_map_client import _HARNESS
+from tests.ui.test_project_map_client import _HARNESS, _book_host
 
 _PL = "Logic/propositional-logic"
 _HORN = f"{_PL}/horn-satisfiability"
@@ -313,7 +312,7 @@ function look() {
   const listed = role => { const section = reader.querySelector('.pm-links.pm-' + role);
     return section ? $$('.pm-link-name', section).map(name => name.querySelector('span').textContent) : []; };
   return {
-    hash: location.hash, picked: here,
+    focus, picked: here,
     paths: $$('path[data-key]').filter(path => !path.closest('.pm-ghost, .pm-flying')).map(path => ({
       key: path.dataset.key, picked: here, focus, d: path.getAttribute('d'), start: path.getAttribute('marker-start'),
       from: path.getAttribute('data-from'), to: path.getAttribute('data-to')})),
@@ -333,11 +332,11 @@ function holder(id) {
     .sort((a, b) => area(a) - area(b))[0];
 }
 await wait(20);
-// Escape, as often as it takes to come back where the walk opened, with nothing picked.
-const home = decodeURIComponent(location.hash);
-const away = () => !$('.pm-local').hidden || decodeURIComponent(location.hash) !== home || Boolean(marked('pm-picked'));
+// Escape, as often as it takes to come back to the part the walk opened in, with nothing picked.
+const home = marked('pm-focus');
+const away = () => !$('.pm-local').hidden || marked('pm-focus') !== home || Boolean(marked('pm-picked'));
 async function back() {
-  for (let step = 0; step < 6 && away(); step++) { emit(document, 'keydown', {key: 'Escape'}); await wait(40); }
+  for (let step = 0; step < 6 && away(); step++) { emit(app, 'keydown', {key: 'Escape'}); await wait(40); }
   if (away()) problems.push('Escape did not come back to ' + (home || 'the whole project'));
 }
 const walked = {rest: look(), local: {}, kids: {}, holders: {}, problems};
@@ -385,17 +384,16 @@ def _walk_atlas(tmp: Path) -> tuple[_Map, dict[str | None, dict]]:
     tree = _Map(files)
     if tree.chain("Logic")[0] != _FL_REGION or tree.chain("TheoryOfComputation")[0] != _DM_REGION:
         raise _Drift("the build names its regions otherwise: update _FL_REGION and _DM_REGION")
-    assets = dict(render._map_assets("ATLAS roadmap"))
     bundle = tmp / "project-map.js"
-    bundle.write_text(assets[site_files.MAP_SCRIPT], encoding="utf-8")
+    bundle.write_text(dict(render._map_assets())[site_files.MAP_SCRIPT], encoding="utf-8")
     walks: dict[str | None, dict] = {}
     for at, (kids, results, holders) in _WALKS.items():
         args = {"bundle": str(bundle), "map": str(tmp / "map"), "hold": "", "fail": "", "before": "",
                 "kids": kids, "results": tree.results(at) if results is None and at else results or [], "holders": holders}
-        url = "https://blueprint.example.invalid/" + site_files.MAP_PAGE + (f"#part={quote(at, safe='/')}" if at else "")
         where = tree.title[at] if at else "the whole project"
         try:
-            walks[at] = json.loads(run_dom(_HARNESS + _WALK, page=assets[site_files.MAP_PAGE], url=url, args=args, timeout=300))
+            walks[at] = json.loads(run_dom(_HARNESS + _WALK, page=_book_host(at or ""), args=args, timeout=300,
+                                           url="https://blueprint.example.invalid/wiki/index.html"))
         except AssertionError as error:
             raise _Drift(f"the walk at {where} broke:\n{error}") from error
     return tree, walks
@@ -482,7 +480,7 @@ def test_a_part_opened_by_a_second_click_keeps_its_links_to_other_parts(
     picked = _reach(tree, states["picked"], part, pane)
     if not picked:
         raise _Drift(f"picking {tree.title[part]} drew no arrow")
-    if unquote(states["opened"]["hash"].removeprefix("#part=")) != part:
+    if states["opened"]["focus"] != part:
         raise _Drift(f"a second click on {tree.title[part]} did not open it")
     opened = _reach(tree, states["opened"], part, pane)
     assert opened == picked, f"picked, arrows to {_named(tree, picked)}; opened, links to {_named(tree, opened)}"

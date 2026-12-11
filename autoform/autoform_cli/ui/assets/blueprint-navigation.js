@@ -697,10 +697,11 @@
       var path = new URL(safe).pathname;
       try { path = decodeURIComponent(path); } catch (_error) { return false; }
       if (/\/[^/]+\.[^/]+$/.test(path) && !/\.html?$/i.test(path)) return false;
-      // The book publishes under wiki/; its old roadmap/ addresses and the old dependency pages are stubs into it.
+      // The book publishes under wiki/; its old roadmap/ addresses and the old dependency pages are stubs into it. The
+      // old map's stub translates its fragment in a script, so it loads as a page of its own.
       return documents.has(resource(safe)) || path.indexOf(sitePrefix + "wiki/") === 0 ||
-        path.indexOf(sitePrefix + "roadmap/") === 0 ||
-        path === sitePrefix + "dependencies.html" || path.indexOf(sitePrefix + "dependencies/") === 0;
+        path.indexOf(sitePrefix + "roadmap/") === 0 || path === sitePrefix + "dependencies.html" ||
+        path.indexOf(sitePrefix + "dependencies/") === 0 && path.indexOf(sitePrefix + "dependencies/map/") !== 0;
     }
     function bindReader(root) {
       if (!root || bound.has(root) || disposed) return;

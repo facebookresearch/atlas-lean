@@ -544,7 +544,18 @@ def _write_page(
     return page
 
 
-def write_moved(page: Path, target: Path, title: str) -> Path:
+#: The old map's addresses, ``#result=<id>`` and ``#part=<id>``, as the book's ``#node=``: a part's id is cut at its
+#: first ``/~`` (a group the map made inside it), and one the map made up, a ``region:`` or a ``~`` holder, has no
+#: node, so it opens the book's root page as no fragment does.
+_MAP_HASH = (
+    'var p=new URLSearchParams(location.hash.slice(1)),id=p.get("result");'
+    'if(!id&&(id=p.get("part"))){var cut=id.indexOf("/~");if(cut>=0)id=id.slice(0,cut);'
+    'if(/^(?:region:|~)/.test(id))id="";}'
+    'if(id)to.hash=new URLSearchParams({node:id}).toString();'
+)
+
+
+def write_moved(page: Path, target: Path, title: str, *, map_hash: bool = False) -> Path:
     """Write a bare page where MkDocs published the page at *page* (:func:`moved_path`) that sends its readers on to
     *target*, the page now there, and return its path.
 
@@ -553,14 +564,17 @@ def write_moved(page: Path, target: Path, title: str) -> Path:
     the refresh drops it. The canonical link names the same page for search engines. The hidden host is the router's
     alias marker, which it follows when it opens this page in place. The link, the refresh, the script's target and
     the canonical are one relative link, percent-encoded by :func:`_published_link`, and *title* is shown as text.
+
+    With *map_hash*, the stub at the old map's address, the script translates the map's fragment instead
+    (:data:`_MAP_HASH`) and there is no marker, so the router loads the stub and its script runs.
     """
     stub = Path(moved_path(page))
     href = _published_link(target, stub)
     target_html = html.escape(href, quote=True)
     shown = html.escape(title)
     script = (
-        "(function(){var to=new URL(" + json.dumps(href).replace("<", "\\u003c")
-        + ",location.href);to.hash=location.hash;location.replace(to.href);})();"
+        "(function(){var to=new URL(" + json.dumps(href).replace("<", "\\u003c") + ",location.href);"
+        + (_MAP_HASH if map_hash else "to.hash=location.hash;") + "location.replace(to.href);})();"
     )
     lines = [
         "<!doctype html>",
@@ -570,7 +584,7 @@ def write_moved(page: Path, target: Path, title: str) -> Path:
         f"<script>{script}</script>",
         f'<noscript><meta http-equiv="refresh" content="0; url={target_html}"></noscript>',
         "</head><body>",
-        f'<div class="bp-dag-viewer" data-page-href="{target_html}" hidden></div>',
+        *([] if map_hash else [f'<div class="bp-dag-viewer" data-page-href="{target_html}" hidden></div>']),
         f'<p><a href="{target_html}">{shown}</a> has moved.</p>',
         "</body></html>",
     ]

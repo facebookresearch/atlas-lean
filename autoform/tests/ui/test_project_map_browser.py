@@ -1,7 +1,8 @@
-"""The whole-project map page in WebKit, on a site render and MkDocs publish: the walkthrough a reader takes."""
+"""The whole-project map in the book, in WebKit, on a site render and MkDocs publish: the walkthrough a reader takes."""
 
 from __future__ import annotations
 
+import html
 import re
 from collections import Counter
 from collections.abc import Iterator
@@ -9,7 +10,7 @@ from collections.abc import Iterator
 import pytest
 
 from autoform_cli.scaffold import scaffold_project
-from autoform_cli.ui import project_map, render
+from autoform_cli.ui import graph_pages, project_map, render, site_files
 from autoform_cli.ui.render import render_site
 from tests.facts_fixture import write_annotated
 from tests.ui.browser_support import served as _served, webkit
@@ -61,71 +62,37 @@ def map_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
         yield url
 
 
-def _open_map(page: object, url: str) -> None:
-    # The CDN's MathJax stays off the network; formulas keep their readable source.
-    page.route(lambda requested: not requested.startswith(url), lambda route: route.abort())
-    page.goto(f"{url}/dependencies/map/")
-    page.locator(".pm-part").first.wait_for()
-
-
-def _reader_title(page: object) -> str:
-    return page.locator(".pm-reader h2").inner_text()
-
-
-def test_the_map_walkthrough_overview_search_pivot_back_and_whole_project(webkit_browser: object, map_url: str) -> None:
+def test_the_old_map_address_opens_the_book_where_it_pointed(webkit_browser: object, map_url: str) -> None:
+    """A link to the retired map page lands in the book: its stub turns #result= and #part= into the book's #node=, and
+    the map shows that place beside the reading. A part the map made up, and no fragment, open the book's root page."""
     with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
-        _open_map(page, map_url)
-        # The opening names every region and its size, and the reading pane describes the whole library.
-        labels = page.locator(".pm-part").evaluate_all("nodes => nodes.map(node => node.getAttribute('aria-label'))")
-        assert "Algebra, 2 results, 50% fully proved, 1 used elsewhere" in labels
-        assert "Analysis, 1 results, 0% fully proved" in labels
-        algebra = page.locator('.pm-part[data-part="algebra"] > title')
-        playwright.expect(algebra).to_have_text("Algebra · 50% fully proved (1 of 2 results)")
-        assert _reader_title(page) == "Fixture library"
-        # The definition is the one result fully proved, as the home page counts it (#856).
-        share = page.locator(".pm-reader .pm-share")
-        playwright.expect(share).to_have_text("33% fully proved.")
-        playwright.expect(share).to_have_attribute("title", "1 of 3 results fully proved")
-        # A Lean name reaches its theorem directly: statement, Lean name, and what it uses.
-        search = page.get_by_role("searchbox", name="Search theorems by name or Lean name")
-        search.fill("Subgroup.card_dvd")
-        playwright.expect(page.locator(".pm-hit")).to_have_count(1)
-        search.press("Enter")
-        playwright.expect(page.locator(".pm-reader h2")).to_have_text("Lagrange's theorem")
-        playwright.expect(page.locator(".pm-lean code")).to_have_text("Project.Subgroup.card_dvd")
-        # The pane shows the statement from the book's own page, not the index's summary.
-        playwright.expect(page.locator(".pm-reader .pm-math")).to_contain_text("divides the order of")
-        assert page.locator(".pm-reader .pm-math .bp-thmheading, .pm-reader .pm-math script").count() == 0
-        playwright.expect(page.locator(".pm-result.pm-selected")).to_have_count(1)
-        before = page.locator(".pm-result.pm-selected").bounding_box()
-        # Following a prerequisite pivots the selection; Back restores both the selection and the view.
-        page.locator(".pm-reader .pm-list button", has_text="Index of a subgroup").click()
-        playwright.expect(page.locator(".pm-reader h2")).to_have_text("Index of a subgroup")
-        page.go_back()
-        playwright.expect(page.locator(".pm-reader h2")).to_have_text("Lagrange's theorem")
-        # The reading pane changes at once, but the map draws on the next animation frame.
-        _paint_frame(page)
-        after = page.locator(".pm-result.pm-selected").bounding_box()
-        assert before is not None and after is not None
-        assert abs(after["x"] - before["x"]) < 2 and abs(after["y"] - before["y"]) < 2 and abs(after["width"] - before["width"]) < 2
-        # The trail names where the theorem lives; the whole library is one action away.
-        playwright.expect(page.locator(".pm-trail li")).to_have_text(["Fixture library", "Algebra", "Lagrange's theorem"])
-        page.get_by_role("button", name="Whole project").click()
-        playwright.expect(page.locator(".pm-reader h2")).to_have_text("Fixture library")
-        playwright.expect(page.locator(".pm-trail li")).to_have_text(["Fixture library"])
-        # The map's own words are neutral: its top level is sections, on every site.
-        playwright.expect(page.locator(".pm-reader")).to_contain_text(re.compile(r"results in \d+ sections\."))
-        playwright.expect(page.locator(".pm-reader h3")).to_have_text("How the sections build on each other")
+        page.route(lambda requested: not requested.startswith(map_url), lambda route: route.abort())
+        book = page.locator(".bp-dag-viewer[data-catalog-src]")
+        for suffix, start in (("", "roadmap"), ("#part=algebra", "algebra"), ("#result=algebra%2Flagrange", "algebra/lagrange"),
+                              ("#part=~results", "roadmap")):
+            page.goto(f"{map_url}/dependencies/map/{suffix}")
+            page.locator(".bp-whole-map .pm-part").first.wait_for(state="attached")
+            playwright.expect(book).to_have_attribute("data-map-start", start)
+            assert page.url.startswith(f"{map_url}/wiki/"), (suffix, page.url)
+            if not suffix:
+                # The root page, where the map opens on every region with its size.
+                assert page.url == f"{map_url}/wiki/index.html"
+                labels = page.locator(".bp-whole-map .pm-part").evaluate_all(
+                    "nodes => nodes.map(node => node.getAttribute('aria-label'))")
+                assert "Algebra, 2 results, 50% fully proved, 1 used elsewhere" in labels
+                assert "Analysis, 1 results, 0% fully proved" in labels
+                algebra = page.locator('.bp-whole-map .pm-part[data-part="algebra"] > title')
+                playwright.expect(algebra).to_have_text("Algebra · 50% fully proved (1 of 2 results)")
+            if start == "algebra/lagrange":
+                playwright.expect(page.locator(
+                    '.bp-whole-map .pm-result.pm-selected[data-result="algebra/lagrange"]')).to_have_count(1)
 
 
 def test_local_graph_controls_are_compact_and_details_are_optional(webkit_browser: object, map_url: str) -> None:
     with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
-        _open_map(page, map_url)
-        search = page.get_by_role("searchbox", name="Search theorems by name or Lean name")
-        search.fill("Subgroup.card_dvd")
-        search.press("Enter")
-        page.locator('.pm-result[data-result="algebra/lagrange"]').click()
-        controls = page.locator(".pm-local")
+        _open_book(page, map_url, "wiki/algebra/index.html")
+        page.locator('.bp-whole-map .pm-result[data-result="algebra/lagrange"]').click()
+        controls = page.locator(".bp-whole-map .pm-local")
         playwright.expect(controls).to_be_visible()
         bounds = controls.bounding_box()
         assert bounds is not None and bounds["height"] < 72
@@ -171,22 +138,19 @@ def test_rendered_local_connections_do_not_cross_unrelated_result_cards(
     webkit_browser: object, routed_map_url: str,
 ) -> None:
     with _page(webkit_browser, viewport={"width": 1600, "height": 1000}, reduced_motion="reduce") as page:
-        _open_map(page, routed_map_url)
-        search = page.get_by_role("searchbox", name="Search theorems by name or Lean name")
-        search.fill("Fixture.result15")
-        search.press("Enter")
-        page.locator('.pm-result[data-result="results/result-15"]').click()
-        page.locator('.pm-local [data-level="3"]').click()
+        _open_book(page, routed_map_url, "wiki/results/index.html")
+        page.locator('.bp-whole-map .pm-result[data-result="results/result-15"]').click()
+        page.locator('.bp-whole-map .pm-local [data-level="3"]').click()
         # Level 3 draws all 15 results it builds on, a chain with its three direct uses beside it: 17 links. The graph
         # opens at a zoom where titles read, which leaves the far end of the chain off the stage, so zoom out to all of it.
-        zoom_out = page.get_by_role("button", name="Zoom out")
+        zoom_out = page.locator(".bp-whole-map").get_by_role("button", name="Zoom out")
         for _ in range(10):
             zoom_out.click()
         _paint_frame(page)
         collisions = page.evaluate("""() => {
-          const cards = [...document.querySelectorAll('.pm-result[data-result]')].map(card =>
+          const cards = [...document.querySelectorAll('.bp-whole-map .pm-result[data-result]')].map(card =>
             ({id: card.dataset.result, box: card.getBoundingClientRect()}));
-          const hits = [], paths = [...document.querySelectorAll('.pm-card-route[data-from]')];
+          const hits = [], paths = [...document.querySelectorAll('.bp-whole-map .pm-card-route[data-from]')];
           for (const path of paths) {
             const matrix = path.getScreenCTM(), length = path.getTotalLength();
             for (let at = 2; at < length - 2; at += 2) {
@@ -208,73 +172,47 @@ def test_rendered_local_connections_do_not_cross_unrelated_result_cards(
         assert collisions["hits"] == []
 
 
-def test_back_returns_the_reading_pane_to_where_it_was_scrolled(webkit_browser: object, map_url: str) -> None:
-    # A short window, so the pane scrolls. The theorem's statement from its book page is longer than its summary.
-    with _page(webkit_browser, viewport={"width": 1440, "height": 400}, reduced_motion="reduce") as page:
-        _open_map(page, map_url)
-        search = page.get_by_role("searchbox", name="Search theorems by name or Lean name")
-        search.fill("Subgroup.card_dvd")
-        playwright.expect(page.locator(".pm-hit")).to_have_count(1)
-        search.press("Enter")
-        playwright.expect(page.locator(".pm-reader .pm-math")).to_contain_text("divides it")
-        bottom = page.locator(".pm-reader").evaluate("node => { node.scrollTop = node.scrollHeight; return node.scrollTop; }")
-        assert bottom > 0
-        # Clicked where it is, as a reader would, without scrolling it into view first.
-        page.locator(".pm-reader .pm-list button", has_text="Index of a subgroup").evaluate("button => button.click()")
-        playwright.expect(page.locator(".pm-reader h2")).to_have_text("Index of a subgroup")
-        page.go_back()
-        playwright.expect(page.locator(".pm-reader .pm-math")).to_contain_text("divides it")
-        page.wait_for_function("want => document.querySelector('.pm-reader').scrollTop === want", arg=bottom, timeout=5000)
-
-
 def test_zooming_out_keeps_the_theorem_and_shows_its_place(webkit_browser: object, map_url: str) -> None:
     with _page(webkit_browser, viewport={"width": 1280, "height": 800}, reduced_motion="reduce") as page:
-        _open_map(page, map_url)
-        search = page.get_by_role("searchbox", name="Search theorems by name or Lean name")
-        search.fill("abel")
-        playwright.expect(page.locator(".pm-hit")).to_have_count(1)
-        search.press("Enter")
-        playwright.expect(page.locator(".pm-reader h2")).to_have_text("Abel summation for \\(\\mathbb{R}\\)")
-        page.locator(".pm-stage svg").focus()
+        _open_book(page, map_url, "wiki/analysis/index.html#node=analysis%2Fabel")
+        selected = page.locator(".bp-whole-map .pm-result.pm-selected")
+        playwright.expect(selected).to_have_attribute("data-result", "analysis/abel")
+        page.locator(".bp-whole-map .pm-stage > svg").focus()
         for _ in range(6):
             page.keyboard.press("-")
         # Still selected, and the region that holds it is outlined among the dimmed rest.
-        playwright.expect(page.locator(".pm-result.pm-selected")).to_have_count(1)
-        playwright.expect(page.locator('.pm-part.pm-on-path[data-part="analysis"]')).to_have_count(1)
-        assert page.locator(".pm-reader .pm-kicker").inner_text() == "Theorem"
+        playwright.expect(selected).to_have_count(1)
+        playwright.expect(page.locator('.bp-whole-map .pm-part.pm-on-path[data-part="analysis"]')).to_have_count(1)
 
 
 def test_one_click_picks_a_region_in_place_and_a_second_opens_it(webkit_browser: object, map_url: str) -> None:
     with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
-        _open_map(page, map_url)
-        # The region's header band, clear of its cards. One click picks it where it is: the pane and an arrow show
-        # what uses it, and the camera stays.
-        band = page.locator('.pm-part[data-part="algebra"] > rect')
+        _open_book(page, map_url, "index.html")
+        book = page.locator(".bp-dag-viewer")
+        # The region's header band, clear of its cards. One click picks it where it is: an arrow shows what uses it, the
+        # camera stays, and the book turns to its chapter.
+        band = page.locator('.bp-whole-map .pm-part[data-part="algebra"] > rect')
         band.click(position={"x": 24, "y": 10})
-        playwright.expect(page.locator(".pm-reader h2")).to_have_text("Algebra")
-        playwright.expect(page.locator(".pm-reader .pm-kicker")).to_have_text("Part")
-        playwright.expect(page.locator('.pm-part.pm-picked[data-part="algebra"]')).to_have_count(1)
-        playwright.expect(page.locator(".pm-reader .pm-used-by .pm-link-list button")).to_contain_text(["Analysis"])
-        playwright.expect(page.locator('.pm-part.pm-used-by[data-part="analysis"]')).to_have_count(1)
+        playwright.expect(page.locator('.bp-whole-map .pm-part.pm-picked[data-part="algebra"]')).to_have_count(1)
+        playwright.expect(page.locator('.bp-whole-map .pm-part.pm-used-by[data-part="analysis"]')).to_have_count(1)
+        playwright.expect(book).to_have_attribute("data-map-start", "algebra")
         # One link out to Analysis, with dots flowing along it.
-        playwright.expect(page.locator(".pm-link:not(.pm-flowing)")).to_have_count(1)
-        playwright.expect(page.locator(".pm-link.pm-flowing")).to_have_count(1)
-        assert not page.url.endswith("#part=algebra")
+        playwright.expect(page.locator(".bp-whole-map .pm-link:not(.pm-flowing)")).to_have_count(1)
+        playwright.expect(page.locator(".bp-whole-map .pm-link.pm-flowing")).to_have_count(1)
+        page.locator(".bp-whole-map .pm-stage > svg").focus()
         page.keyboard.press("Escape")
-        playwright.expect(page.locator(".pm-part.pm-picked, .pm-link")).to_have_count(0)
-        # Picked again, a second click opens it.
+        playwright.expect(page.locator(".bp-whole-map :is(.pm-part.pm-picked, .pm-link)")).to_have_count(0)
+        # Picked again, a second click opens it: its results are on the same map now, with their titles.
         band.click(position={"x": 24, "y": 10})
-        playwright.expect(page.locator('.pm-part.pm-picked[data-part="algebra"]')).to_have_count(1)
+        playwright.expect(page.locator('.bp-whole-map .pm-part.pm-picked[data-part="algebra"]')).to_have_count(1)
         band.click(position={"x": 24, "y": 10})
-        playwright.expect(page).to_have_url(re.compile(r"/dependencies/map/#part=algebra$"))
-        playwright.expect(page.locator(".pm-reader h2")).to_have_text("Algebra")
-        # The region's results are on the same map now, with their titles, and Analysis stays in view below.
-        playwright.expect(page.locator('.pm-card[data-result^="algebra/"]')).to_have_count(2)
-        playwright.expect(page.locator(".pm-trail li")).to_have_text(["Fixture library", "Algebra"])
+        playwright.expect(page.locator('.bp-whole-map .pm-part.pm-focus[data-part="algebra"]')).to_have_count(1)
+        playwright.expect(page.locator('.bp-whole-map .pm-card[data-result^="algebra/"]')).to_have_count(2)
+        playwright.expect(book).to_have_attribute("data-map-start", "algebra")
 
 
 # Each read of the map's data, with the credentials it asked for: the book's router asks for "same-origin", and the map's
-# own request(), which only the standalone page uses, for none.
+# own request(), which it uses only without the router, for none.
 _MAP_DATA_READS = """(() => {
     const native = window.fetch;
     window.mapDataReads = [];
@@ -701,32 +639,12 @@ def test_the_map_typesets_a_title_with_a_formula_over_its_card(webkit_browser: o
             assert card["y"] < box["y"] and box["y"] + box["height"] < card["y"] + card["height"], (card, box)
 
 
-def test_the_map_typesets_formulas_in_its_lists(webkit_browser: object, map_url: str) -> None:
-    """A list entry is HTML, so the site's MathJax sets its formula, as on the cards; only SVG text reads it as text."""
-    with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
-        _serve_mathjax(page, map_url)
-        page.goto(f"{map_url}/dependencies/map/")
-        page.locator(".pm-part").first.wait_for()
-        search = page.get_by_role("searchbox")
-        search.fill("abel")
-        hit = page.locator(".pm-hit-title")
-        playwright.expect(hit.locator("mjx-container")).to_have_count(1)
-        playwright.expect(hit).to_contain_text("Abel summation for")
-        assert "\\(" not in hit.inner_text() and "mathbb" not in hit.inner_text()
-        # So is an entry in the list of what uses Lagrange's theorem.
-        search.fill("Subgroup.card_dvd")
-        playwright.expect(page.locator(".pm-hit")).to_have_count(1)
-        search.press("Enter")
-        used_by = page.locator(".pm-reader .pm-list button", has_text="Abel summation for")
-        playwright.expect(used_by.locator("mjx-container")).to_have_count(1)
-
-
 @pytest.fixture(scope="module")
 def atlas_map(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, dict[str, str]]]:
-    """The standalone map over a synthetic library shaped like ATLAS (test_project_map_local.atlas_shaped), and three
-    results to focus: the one that uses the most, the most used, and one that uses three others."""
+    """The map over a synthetic library shaped like ATLAS (test_project_map_local.atlas_shaped), in a bare book host per
+    focus, and three results to focus: the one that uses the most, the most used, and one that uses three others."""
     site = tmp_path_factory.mktemp("atlas-map")
-    for path, text in render._map_assets("Synthetic library"):
+    for path, text in render._map_assets():
         (site / path).parent.mkdir(parents=True, exist_ok=True)
         (site / path).write_text(text, encoding="utf-8")
     records, relations = atlas_shaped()
@@ -734,6 +652,14 @@ def atlas_map(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, d
     uses, users = Counter(user for user, _used, _s, _p in relations), Counter(used for _user, used, _s, _p in relations)
     foci = {"widest": uses.most_common(1)[0][0], "hub": users.most_common(1)[0][0],
             "typical": next(user for user, count in sorted(uses.items()) if count == 3 and users[user] >= 2)}
+    # The host render's pages carry, sized as the book's stylesheet sizes it, with the map's place in data-map-start.
+    for name, focus in foci.items():
+        (site / f"{name}.html").write_text(
+            '<!doctype html><html><head><meta charset="utf-8"><style>body { margin: 0; } .bp-dag-stage { position: relative;'
+            ' width: 100vw; height: 100vh; } .bp-whole-map { position: absolute; inset: 0; }</style>'
+            f'<script defer src="{site_files.MAP_SCRIPT}"></script></head><body><div class="bp-dag-viewer"'
+            f' data-whole-map="{graph_pages.SEARCH_INDEX}" data-map-start="{html.escape(focus)}"><div class="bp-dag-stage">'
+            '</div></div></body></html>', encoding="utf-8")
     with _served(site) as url:
         yield url, foci
 
@@ -766,7 +692,8 @@ _CLICKS = """async id => {
     for (const n of [2, 3, 1]) {
         if (open(n)) await time('level ' + n, () => panel.querySelector(`[data-level="${n}"]`).click(), () => level() === String(n));
     }
-    await time('close (Escape)', () => document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})), () => panel.hidden);
+    const canvas = document.querySelector('.pm-stage > svg');
+    await time('close (Escape)', () => canvas.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})), () => panel.hidden);
     await time('open again', () => press(card(id)), () => focus() === title);
     const other = Array.from(document.querySelectorAll('.pm-result')).find(node => node.getAttribute('data-result') !== id);
     if (other) {
@@ -782,9 +709,9 @@ def test_local_graph_clicks_on_an_atlas_shaped_library(webkit_browser: object, a
     a click here takes milliseconds."""
     url, foci = atlas_map
     report = {}
-    for count, (name, focus) in enumerate(foci.items()):
+    for name, focus in foci.items():
         with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
-            page.goto(f"{url}/dependencies/map/?visit={count}#result={focus}")
+            page.goto(f"{url}/{name}.html")
             page.locator(f'.pm-result.pm-selected[data-result="{focus}"]').wait_for()
             report[name] = page.evaluate(_CLICKS, focus)
     for times in report.values():

@@ -9,16 +9,16 @@ The book publishes `roadmap/` under `wiki/`; each old page address, under `roadm
 `dependencies/`, `dependencies.html` or `structure.html`, is a bare stub that redirects to
 its book page, with the fragment when JavaScript runs. `dependencies.json` and the payloads
 under `dependencies/`, such as `dependencies/index.json`, are internal; their schemas may change.
-`dependencies/map/` is a standalone page: one zoomable map of the project, which
-loads `dependencies/map/data/` level by level and shows each result's statement
-from its article and, on a click, its local graph. A formal statement links to
-its canonical article or containing chapter card; legacy `#node=<id>`, view and
-filter links redirect there, not to a second viewer. A `lean:` declaration
-resolving to a repository permalink gets a source link; a catalog's Lean row
-shows its first eight names and counts the rest. Render percent-encodes each
-link it writes from file and folder names, such as the book's dependency links;
-a Markdown link it moves keeps its decoded spelling and starts with `./` when
-its first segment holds a colon, so no name can make a `javascript:` URL.
+The book shows one zoomable map of the project beside the reading, which loads
+`dependencies/map/data/` level by level and, on a click, a result's local graph.
+`dependencies/map/`, the map's old page, is a stub to the book's root page that turns
+`#result=<id>` and `#part=<id>` into `#node=<id>`. A formal statement links to its canonical
+article or containing chapter card; legacy `#node=<id>`, view and filter links redirect there,
+not to a second viewer. A `lean:` declaration resolving to a repository permalink gets a source
+link; a catalog's Lean row shows its first eight names and counts the rest. Render
+percent-encodes each link it writes from file and folder names, such as the book's dependency
+links; a Markdown link it moves keeps its decoded spelling and starts with `./` when its first
+segment holds a colon, so no name can make a `javascript:` URL.
 
 Authored Mermaid is supported in the vault and book, drawn in strict mode with
 plain-text labels and loaded only on a page that has one: click callbacks and
