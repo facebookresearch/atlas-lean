@@ -5,7 +5,7 @@ Time is discrete; workers and firms discount by $\beta \in (0, 1)$.
 
 - **Agents and technology.** A unit measure of workers has period utility $\upsilon \colon \mathbb R \to \mathbb R$, twice continuously differentiable, strictly increasing and weakly concave, with $\upsilon' \in [\underline\upsilon', \bar\upsilon']$ for constants $0 < \underline\upsilon' \le \bar\upsilon'$. A match produces $y + z$, where the aggregate component $y$ lies in a finite set $Y = \{y_1 < \dots < y_{N(y)}\}$, $N(y) \ge 2$, and the match component $z$ in a finite set $Z = \{z_1 < \dots < z_{N(z)}\}$; new matches start at $z_0 \in Z$. Next period's components are drawn from $\Phi_{\hat y}(\cdot \mid y)$ and $\Phi_{\hat z}(\cdot \mid z)$, independently across matches. Unemployed workers produce and consume $b \in (0, \bar y + \bar z)$, where $\bar y = \max Y$ and $\bar z = \max Z$.
 - **Submarkets.** Search is directed to submarkets $x \in X = [\underline x, \bar x]$, the lifetime utility firms there promise, with $\underline x < \upsilon(b)/(1 - \beta)$ and $\bar x > \upsilon(\bar y + \bar z)/(1 - \beta)$. The aggregate state is $\psi = (y, u, g)$, with $u$ the unemployment rate and $g$ the distribution of employed workers over lifetime utilities and match components; $\theta(x, \psi) \ge 0$ is the tightness of submarket $x$. A worker in $x$ meets a vacancy with probability $p(\theta)$ and a vacancy meets a worker with probability $q(\theta) = p(\theta)/\theta$, where $p$ is twice continuously differentiable, strictly increasing and strictly concave with $p(0) = 0$ and $p'(0) < \infty$, $q$ is twice continuously differentiable, strictly decreasing and convex with $q(0) = 1$ and $q'(0) < 0$, and $p \circ q^{-1}$ is concave. A vacancy costs $k > 0$.
-- **Timing.** In each period: separation, in which an employed worker loses the job with probability $\delta \in (0, 1)$ and may also quit into unemployment; search, in which an unemployed worker may search with probability $\lambda_u \in (0, 1]$ and an employed worker who did not separate with probability $\lambda_e \in (0, 1]$; matching; and production.
+- **Timing.** In each period: separation, in which an employed worker loses the job with probability $\delta \in (0, 1)$ and may also quit into unemployment; search, in which only workers already unemployed before separation may search as unemployed, with probability $\lambda_u \in (0, 1]$, while employed workers who did not separate may search with probability $\lambda_e \in (0, 1]$ and newly separated workers must wait until the next period; matching; and production.
 - **Workers.** The return to search of a worker with lifetime utility $V$ and its maximizer $m(V, \psi)$, with $\tilde p(V, \psi) = p(\theta(m(V, \psi), \psi))$, and the value of unemployment satisfy
 
     $$R(V, \psi) = \max_{x \in X} p(\theta(x, \psi))\,(x - V), \qquad U(\psi) = \upsilon(b) + \beta E_{\hat\psi}\bigl[U(\hat\psi) + \lambda_u \max\{0, R(U(\hat\psi), \hat\psi)\}\bigr].$$
@@ -30,11 +30,13 @@ Time is discrete; workers and firms discount by $\beta \in (0, 1)$.
 
     whenever $V_1 \le V_2$; $\underline J \le J \le \bar J$; and $J(\cdot, y, z)$ is concave.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model is stated directly; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
