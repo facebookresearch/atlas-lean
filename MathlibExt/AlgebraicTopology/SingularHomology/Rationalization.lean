@@ -48,7 +48,7 @@ local macro "Hℚ" : term => `(fun n : ℕ ↦
   (singularHomologyFunctor.{0} (ModuleCat.{0} ℚ) n).obj (ModuleCat.of ℚ ℚ))
 private abbrev extendQ := ModuleCat.extendScalars.{0, 0, 0} (algebraMap ℤ ℚ)
 
-private instance : PreservesFiniteLimits extendQ :=
+private instance instPreservesFiniteLimitsExtendQ : PreservesFiniteLimits extendQ :=
   ModuleCat.preservesFiniteLimits_extendScalars_of_flat
     (RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat ℚ ℤ⁰))
 
