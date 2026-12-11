@@ -4,9 +4,12 @@ Let $\langle\mathcal M\rangle$ be the code of an analytic machine and let $\vec 
 
 A finite output sequence, including the empty sequence, counts as bounded. It is the output that must be bounded, not the running time: a computation may run forever and eventually stop printing.
 
+For the pair $(\langle\mathcal M\rangle,\vec x)$, we use the [coding convention for BSS machines](blum-shub-smale-machines-their-halting-problems.md): $\langle\mathcal M\rangle$ is a constant-free program code, and any real constants are supplied as part of the input $\vec x$. Section 3.1 of the source defines boundedness from the output sequence without prescribing a separate encoding.
+
 ## Depends on
 
 - [Analytic machines](analytic-machines.md)
+- [Blum-Shub-Smale machines and their halting problems](blum-shub-smale-machines-their-halting-problems.md)
 
 ## Proof depends on
 
