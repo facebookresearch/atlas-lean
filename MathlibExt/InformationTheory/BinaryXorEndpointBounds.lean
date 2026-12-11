@@ -146,8 +146,9 @@ $(1-9/\log_2(1/τ))(h(p)+h(q))$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Lemma 16.5.10(3), p. 331; §16.6.2, pp. 340–341 (the
-parameters may coincide and the threshold may range throughout $(0,1)$). -/
+version of August 26, 2025, §16.5.2, Lemma 16.5.10(3), p. 331; §16.6.2, pp. 340–341. The
+lemma assumes $p_1<p_2$ and $\tau\in(0,1/2)$; coinciding parameters and every threshold in
+$(0,1)$ are covered here. -/
 public theorem binEntropy_xor_ge_near_sum {p q τ : ℝ} (hp : p ∈ Icc (0 : ℝ) (1 / 2))
     (hq : q ∈ Icc (0 : ℝ) (1 / 2)) (hτ₀ : 0 < τ) (hτ₁ : τ < 1)
     (hHp : binEntropy p / log 2 ≤ τ) (hHq : binEntropy q / log 2 ≤ τ) :
