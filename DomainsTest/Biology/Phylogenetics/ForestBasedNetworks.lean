@@ -117,7 +117,8 @@ private theorem doubleUnary_network : IsNetwork doubleUnary where
 a non-hybrid child and hence meets the chain condition with a one-vertex chain. Nevertheless it
 is not forest-based: both unary parents of the hybrid must retain their only outgoing arc.
 Sources: counterexample derived here using the literal degree conditions in Huber, Moulton &
-Scholz, *Forest-Based Networks* (2022), §2 and Theorem 3, https://doi.org/10.1007/s11538-022-01081-9. -/
+Scholz, *Forest-Based Networks* (2022), §2 and Theorem 3,
+https://doi.org/10.1007/s11538-022-01081-9. -/
 theorem doubleUnary_not_forestBased : IsNetwork doubleUnary ∧ (fromRel doubleUnary.Adj).IsTree ∧
     (∀ r, IsRoot doubleUnary r ↔ r = 0 ∨ r = 1) ∧
     (∀ x, IsSink doubleUnary x ↔ x = 5 ∨ x = 6 ∨ x = 7) ∧

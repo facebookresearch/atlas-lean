@@ -144,7 +144,7 @@ private theorem shadow_mono {P F : Digraph V} (hp : P ≤ F) : fromRel P.Adj ≤
 private theorem downward_wf [Finite V] {D : Digraph V} (hd : D.IsAcyclic) :
     WellFounded (fun a b => D.Adj b a) := by
   classical
-  letI := Fintype.ofFinite V
+  let := Fintype.ofFinite V
   obtain ⟨σ, hσ⟩ := hd.exists_isTopologicalOrder
   exact Subrelation.wf (r := fun a b => Fintype.card V - (σ a).val < Fintype.card V - (σ b).val)
     (fun {a b} h => by have hh : (σ b).val < (σ a).val := hσ h; have := (σ a).isLt; omega)
@@ -199,20 +199,21 @@ private theorem unique_sink_in_component [Finite V] {P N : Digraph V}
     · exact (reflTransGen_iff_eq (ht b)).mp h
   have const : ∀ {v w}, (fromRel P.Adj).Reachable v w → t v = t w := by
     intro v w h
-    induction (reachable_iff_reflTransGen ..).mp h with
+    rw [reachable_iff_reflTransGen] at h
+    induction h with
     | refl => rfl
     | tail _ edge ih =>
       rcases edge.2 with h | h
       · exact ih.trans (same _ _ h)
       · exact ih.trans (same _ _ h).symm
-  have hreach : (fromRel P.Adj).Reachable u (t u) := by
-    induction hr u with
+  have directed {v w} (h : ReflTransGen P.Adj v w) : (fromRel P.Adj).Reachable v w := by
+    induction h with
     | refl => exact .refl _
     | tail _ edge ih =>
       have adj : (fromRel P.Adj).Adj _ _ :=
         ⟨fun e => hf.acyclic.irrefl _ (e ▸ edge), Or.inl edge⟩
       exact ih.trans adj.reachable
-  refine ⟨t u, ⟨hreach, ht u⟩, ?_⟩
+  refine ⟨t u, ⟨directed (hr u), ht u⟩, ?_⟩
   rintro x ⟨hx, hs⟩
   exact ((reflTransGen_iff_eq hs).mp (hr x)).symm.trans (const hx).symm
 
@@ -335,7 +336,9 @@ private theorem cut_pair_iff {N I : Digraph V} (hb : IsBinaryNetwork N) (hi : I 
         by_contra! h
         exact hne (hf.parent ⟨hp, h.1⟩ ⟨hq, h.2⟩)
       have aux (x : V) (hx : I.Adj x v) : False := by
-        have hne' : x ≠ v := fun h => hb.acyclic.irrefl v (h ▸ hi hx)
+        have hne' : x ≠ v := by
+          rintro rfl
+          exact hb.acyclic.irrefl x (hi hx)
         exact (pairs x v v w v hx (cut w hw) (Or.inl hne') (Or.inr rfl) (Or.inl rfl)).2 hk
       exact missing.elim (aux p) (aux q)
     · obtain ⟨a, b, hab, hs'⟩ := hb.binary v hh hns
