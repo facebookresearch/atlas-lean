@@ -57,7 +57,8 @@ $i$ facing $j$.
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §11.5.2, Definition 11.5.8, p. 221 (the routing identity is the defining
-clause of $G$-mixing) and Definition 11.5.9, p. 222. -/
+clause of $G$-mixing; the book defines this over a finite field $\mathbb{F}_q$, and the version here
+for arbitrary alphabets is proved here) and Definition 11.5.9, p. 222. -/
 theorem encode_at_edge (L R : (v : V) → Fin B ≃ G.neighborSet v) (outer : M → V → A)
     (inner : A → Fin B → Γ) (x : M) {i j : V} (hij : G.Adj i j) :
     encode G L R outer inner x j ((R j).symm ⟨i, G.adj_symm hij⟩) =
