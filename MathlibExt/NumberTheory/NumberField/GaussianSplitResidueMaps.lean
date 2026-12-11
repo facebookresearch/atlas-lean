@@ -47,7 +47,7 @@ private lemma root_kernel {p : ℕ} [Fact p.Prime] {r : ℤ} (h : (r : ZMod p) ^
 prime $p$, the two maximal ideals $(p,\rho-i)$ and $(p,\rho+i)$ are distinct and comaximal.
 Their product is $(p)$ and the quotient by $(p)$ is the product of two copies of $\mathbb F_p$.
 
-Source: P. Garrett, [*Number theory exercises 02*](https://www-users.cse.umn.edu/~garrett/m/number_theory/exercises/noth-ex-09-23-2011.pdf), exercise 02.4, p. 1. The kernel descriptions and explicit Chinese remainder map are derived here. -/
+Source: posed as an exercise in P. Garrett, [*Number theory exercises 02*](https://www-users.cse.umn.edu/~garrett/m/number_theory/exercises/noth-ex-09-23-2011.pdf), exercise 02.4, p. 1. The kernel descriptions and explicit Chinese remainder map are derived here. -/
 public theorem split_ideals_of_root_neg_one {p : ℕ} [hp : Fact p.Prime] (hp₂ : p ≠ 2)
     (r : ℤ) (hr : (r : ZMod p) ^ 2 = -1) :
     let I := Ideal.span ({(p : GaussianInt), (r : GaussianInt)-Zsqrtd.sqrtd} : Set GaussianInt)
