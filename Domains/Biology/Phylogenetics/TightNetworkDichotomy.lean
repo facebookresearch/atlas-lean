@@ -204,8 +204,9 @@ theorem IsTight.tendsto_zero_or_one {C N : Set Network} (hN : IsTight N) (hsub :
     Tendsto (proportion C N) atTop (𝓝 0) ∨ Tendsto (proportion C N) atTop (𝓝 1) := by
   rcases N.eq_empty_or_nonempty with rfl | hne
   · left
-    simpa [proportion, sample] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
+    refine tendsto_const_nhds.congr' (Eventually.of_forall fun n => ?_)
+    have h0 : sample ∅ n = ∅ := by ext p; simp [sample]
+    simp [proportion, h0]
   · rcases hN.dichotomy hne hsub hC with ⟨_, h⟩ | ⟨_, h⟩
     · exact Or.inr h
     · exact Or.inl h
