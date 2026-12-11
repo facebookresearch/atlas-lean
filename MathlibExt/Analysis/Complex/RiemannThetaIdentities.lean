@@ -148,7 +148,7 @@ private theorem im_comp_mulVec_add (τ : Matrix (Fin g) (Fin g) ℂ) (v w : Fin 
   ext i
   simp [mulVec, dotProduct, im_sum]
 
-/-- **The norm of a theta constant with characteristic is a value of the norm of `θ`**: for
+/-- **The norm of a theta constant with characteristic is a value of the norm of $\theta$**: for
 `τ ∈ 𝔖_g` and `m₁, m₂ ∈ ℝ^g`, `‖θ_{(m₁, m₂)}‖(τ, 0) = ‖θ‖(τ, τ m₁ + m₂)`. With `Y = Im τ`,
 `Im(τ m₁ + m₂) = Y m₁` and `ᵗ(Y m₁) Y⁻¹ (Y m₁) = ᵗm₁ Y m₁`, as `Y` is positive definite, hence
 invertible.
@@ -172,8 +172,9 @@ theorem thetaCharNorm_eq_thetaNorm {τ : Matrix (Fin g) (Fin g) ℂ}
 
 /-! ### Lattice invariance of the norm -/
 
-/-- **The norm of the theta function is invariant under the lattice `ℤ^g + τℤ^g`**: for
-`τ ∈ 𝔖_g`, `z ∈ ℂ^g` and `a, b ∈ ℤ^g`, `‖θ‖(τ, z + τa + b) = ‖θ‖(τ, z)`.
+/-- **The norm of the theta function is invariant under the lattice
+$\mathbb Z^g + \tau \mathbb Z^g$**: for `τ ∈ 𝔖_g`, `z ∈ ℂ^g` and `a, b ∈ ℤ^g`,
+`‖θ‖(τ, z + τa + b) = ‖θ‖(τ, z)`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, §2.1, p. 5 (the norm); Lemma 5.4, p. 18, uses it. -/
@@ -229,9 +230,9 @@ theorem smul_mem_upperHalfSpace {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ 
   rw [this]
   exact hτ.2.smul hc
 
-/-- **The theta constant tends to `1` under doubling**: for `τ ∈ 𝔖_g`,
-`θ(2ⁿ τ, 0) → 1` as `n → ∞`. Each term of index `k ≠ 0` has absolute value
-`exp(-π 2ⁿ ᵗk Y k) → 0`, and the terms are dominated by those of `θ(τ, 0)`.
+/-- **The theta constant tends to $1$ under doubling**: for `τ ∈ 𝔖_g`, `θ(2ⁿ τ, 0) → 1` as `n → ∞`.
+Each term of index `k ≠ 0` has absolute value `exp(-π 2ⁿ ᵗk Y k) → 0`, and the terms are dominated
+by those of `θ(τ, 0)`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, proof of Proposition 5.5, p. 19. -/
@@ -297,10 +298,9 @@ private theorem exists_intCast_div_of_half {r : ℕ} (hr : Even r) (hr0 : 0 < r)
     field_simp
     ring
 
-/-- **Half-integral characteristics give `r`-torsion points.** Let `τ ∈ 𝔖_g`, let `r > 0` be
-even and let `m₁, m₂ ∈ {0, 1/2}^g`. Then `τ m₁ + m₂ = (1/r)(τa + b)` for some `a, b ∈ ℤ^g`
-with all entries in `[0, r)`, and
-`‖θ‖(τ, τ m₁ + m₂)² = det(Im τ)^{1/2} |θ_{(m₁, m₂)}(τ, 0)|²`.
+/-- **Half-integral characteristics give $r$-torsion points.** Let `τ ∈ 𝔖_g`, let `r > 0` be even
+and let `m₁, m₂ ∈ {0, 1/2}^g`. Then `τ m₁ + m₂ = (1/r)(τa + b)` for some `a, b ∈ ℤ^g` with all
+entries in `[0, r)`, and `‖θ‖(τ, τ m₁ + m₂)² = det(Im τ)^{1/2} |θ_{(m₁, m₂)}(τ, 0)|²`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, proof of Proposition 5.5, p. 19. -/

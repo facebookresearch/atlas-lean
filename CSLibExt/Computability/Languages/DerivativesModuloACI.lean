@@ -111,19 +111,6 @@ namespace ACIEquiv
 theorem equivalence : Equivalence (@ACIEquiv α) :=
   ⟨refl, symm, trans⟩
 
-theorem matchEpsilon_eq {r s : RegularExpression α} (h : ACIEquiv r s) :
-    r.matchEpsilon = s.matchEpsilon := by
-  induction h with
-  | add_assoc r s t => simp [matchEpsilon, Bool.or_assoc]
-  | add_comm r s => simp [matchEpsilon, Bool.or_comm]
-  | add_idem r => simp [matchEpsilon]
-  | refl r => rfl
-  | symm _ ih => exact ih.symm
-  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
-  | add _ _ ih₁ ih₂ => simp [matchEpsilon, ih₁, ih₂]
-  | mul _ _ ih₁ ih₂ => simp [matchEpsilon, ih₁, ih₂]
-  | star _ _ => rfl
-
 theorem matches'_eq {r s : RegularExpression α} (h : ACIEquiv r s) :
     r.matches' = s.matches' := by
   induction h with
@@ -136,6 +123,14 @@ theorem matches'_eq {r s : RegularExpression α} (h : ACIEquiv r s) :
   | add _ _ ih₁ ih₂ => simp only [matches'_add, ih₁, ih₂]
   | mul _ _ ih₁ ih₂ => simp only [matches'_mul, ih₁, ih₂]
   | star _ ih => simp only [matches'_star, ih]
+
+theorem matchEpsilon_eq {r s : RegularExpression α} (h : ACIEquiv r s) :
+    r.matchEpsilon = s.matchEpsilon := by
+  classical
+  -- `matchEpsilon` decides whether the empty word is in the language.
+  have h₀ (p : RegularExpression α) : p.matchEpsilon = true ↔ [] ∈ p.matches' :=
+    rmatch_iff_matches' p []
+  rw [Bool.eq_iff_iff, h₀, h₀, h.matches'_eq]
 
 variable [DecidableEq α]
 

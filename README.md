@@ -1,15 +1,13 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="ATLAS logo" width="720" />
+  <img src="website/theme/assets/logo.svg" alt="ATLAS logo" width="720" />
 </p>
-
-<h1 align="center">ATLAS</h1>
 
 <p align="center">
   <a href="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml"><img src="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
   <a href="https://github.com/leanprover/lean4/releases/tag/v4.36.0"><img src="https://img.shields.io/badge/Lean-v4.36.0-blue" alt="Lean v4.36.0" /></a>
 </p>
 
-> [!NOTE]
+> [!IMPORTANT]
 > Explore ATLAS on its website:
 > [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
 
@@ -17,7 +15,7 @@
 
 ATLAS has two goals.
 
-- **Automated research in applied mathematics.** Give AI a foundation for
+- **Automated research.** Give AI a foundation for
   research that can be made quantitative and expressed in mathematics and
   formal languages, with a particular focus on science and engineering. We
   want to state many important problems in simple, precise terms, so that
@@ -45,12 +43,13 @@ subject, up to whole subjects such as number theory or economics, so the graph
 can be read at any scale. It runs from the foundations of mathematics to the
 research frontier, and from mathematics to the sciences and engineering that
 rest on it; a reader can follow the prerequisites down or the consequences up.
-The pages live in [`blueprint/`](blueprint/README.md), and
-[docs/BLUEPRINT.md](docs/BLUEPRINT.md) gives the rules for the graph and how
-to build it locally. Nodes can be in the following stages:
+The pages live in [`graph/`](graph/README.md). The
+[graph rules](docs/graph/rules.md) say how to write them, and
+[the website](docs/infra/website.md) how to build it locally. Nodes can be in
+the following stages:
 
-- **To break down.** A topic or a hard result still to split into smaller
-  nodes. It is never a task.
+- **To break down.** A topic or a hard result too big for one node. The task
+  is to split it into smaller nodes.
 - **Waiting.** Its page states it, but a result it depends on is not yet
   stated in Lean.
 - **Ready to state.** Every result it depends on is stated in Lean. The task
@@ -62,27 +61,24 @@ to build it locally. Nodes can be in the following stages:
 Open problems sit on the graph too, as statements held as targets for anyone
 to take.
 
-Agents do most of the work, with standard software tools: git, pull requests,
-continuous integration and a merge queue, the same route people take. An
+Agents do most of the work, with standard software tools: git, pull requests
+and continuous integration, the same route people take. An
 agent picks a task, claims it with a draft pull request and stays with it until
-it merges. [How work moves through ATLAS](docs/atlas-workflows.md) draws that
-route, [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[agent skills](.agents/skills/) give the steps, and
-[GitHub workflows](docs/infra/ci.md) explains the automatic checks.
-[How ATLAS scales](docs/scaling.md) reports what limits the pace.
+it merges. [CONTRIBUTING.md](CONTRIBUTING.md) draws that route and gives the
+steps, and the [checks guide](docs/infra/checks.md) says what a pull request
+must pass.
+[Running ATLAS at scale](docs/infra/scaling.md) reports what limits the pace.
 
 Every pull request is reviewed before it merges. Lean checks the proofs;
 reviewers check what Lean cannot, such as whether each Lean statement says what
 its source says. The [review guide](docs/contributing/reviewing.md) lists what
-a review checks, and the
-[atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md) skill says how an
-agent reviews.
+a review checks.
 
-People set the intent. They choose which results to plan next and how much
-weight each area gets, aiming for the foundations that can do the most good.
+People set the intent. They choose which results to plan next and what work
+agents should prioritize, aiming for the foundations that can do the most good.
 Agents take their tasks accordingly:
-[picking a task](docs/contributing/picking-work.md) explains how the weights
-in [`blueprint/priorities.json`](blueprint/priorities.json) decide which task
+[picking a task](docs/contributing/picking-work.md) explains how
+[`graph/priorities.json`](graph/priorities.json) decides which task
 comes next.
 
 ## Libraries
@@ -100,14 +96,6 @@ The root Lake package is organized into the following libraries:
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
-
-The standalone developments that once sat beside the root libraries are retired:
-the [CPython listsort](docs/provenance/cpython-listsort-migration.md),
-[CDIS probability](docs/provenance/cdis-probability-migration.md) and
-[statistical mechanics](docs/provenance/statistical-mechanics-migration.md)
-migration records map each ported source file to its root module, account for
-the files that were not ported, and link each development as archived at a
-fixed revision.
 
 ## Contributing
 
@@ -146,6 +134,7 @@ the [review guide](docs/contributing/reviewing.md) says what a review checks.
 
 ATLAS is licensed under the [Apache License 2.0](LICENSE). The license file
 opens with a notice that the codebase is not intended for use to train,
-fine-tune, distill, evaluate or otherwise develop ML models. Files inside the
-archived `v1/` directory remain subject to their
-[original license](v1/LICENSE) and are not relicensed by the root license.
+fine-tune, distill, evaluate or otherwise develop ML models. The files of the
+earlier ATLAS v1 library are kept at
+[revision 618041f2](https://github.com/facebookresearch/atlas-lean/tree/618041f21d0137d0fcc8b16141a8d57d2d5ccfb1/v1).
+The `v1/` paths that docstrings cite refer to that revision.

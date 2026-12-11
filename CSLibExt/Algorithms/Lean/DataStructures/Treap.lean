@@ -796,6 +796,35 @@ public theorem valid_merge {κ : Type u} {ν : Type v} [LinearOrder κ]
   ⟨ordered_merge left right hLeft.1 hRight.1 hSeparated,
     heapOrdered_merge left right hLeft.2 hRight.2⟩
 
+/-- Insertion preserves strict key ordering, without assuming heap order. -/
+public theorem ordered_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
+    (hOrdered : Ordered tree) : Ordered (insert key value priority tree) := by
+  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
+  obtain ⟨hBelow, hAbove⟩ := split_bounds (pivot := key) hOrdered
+  have hSingleton : Ordered (.node .empty key value priority .empty : Tree κ ν) := by
+    simp [Ordered, AllNodes]
+  refine ordered_merge _ _ (ordered_merge _ _ hLess hSingleton ?_) hGreater ?_
+  · intro leftKey hLeftKey rightKey hRightKey
+    obtain rfl : rightKey = key := by simpa using hRightKey
+    exact allNodes_key_iff.mp hBelow leftKey hLeftKey
+  · intro leftKey hLeftKey rightKey hRightKey
+    rcases (memKey_merge _ _).mp hLeftKey with hLess | hRoot
+    · exact lt_trans (allNodes_key_iff.mp hBelow leftKey hLess)
+        (allNodes_key_iff.mp hAbove rightKey hRightKey)
+    · obtain rfl : leftKey = key := by simpa using hRoot
+      exact allNodes_key_iff.mp hAbove rightKey hRightKey
+
+/-- Deletion preserves strict key ordering, without assuming heap order. -/
+public theorem ordered_erase {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {key : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) :
+    Ordered (erase key tree) := by
+  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
+  obtain ⟨hBelow, hAbove⟩ := split_bounds (pivot := key) hOrdered
+  exact ordered_merge _ _ hLess hGreater fun leftKey hLeftKey rightKey hRightKey =>
+    lt_trans (allNodes_key_iff.mp hBelow leftKey hLeftKey)
+      (allNodes_key_iff.mp hAbove rightKey hRightKey)
+
 /-- **Inserting into a treap preserves validity.** Let the keys come from a linear order. If a
 tree is a valid treap, that is, its keys are in strict binary-search-tree order and its
 priorities are in min-heap order, then for every key $k$, value $v$ and natural-number
@@ -804,34 +833,11 @@ valid treap. -/
 public theorem valid_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
     {key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
     (hValid : Valid tree) : Valid (insert key value priority tree) := by
-  let result := split key tree
-  have hSplit := valid_split (pivot := key) hValid
-  have hBounds := split_bounds (pivot := key) hValid.1
-  have hSingleton : Valid (.node .empty key value priority .empty : Tree κ ν) := by
-    simp [Valid, Ordered, HeapOrdered, AllNodes]
-  have hLessSingleton :
-      Separated result.less (.node .empty key value priority .empty) := by
-    intro leftKey hLeftKey rightKey hRightKey
-    have hRightEq : rightKey = key := by simpa using hRightKey
-    subst rightKey
-    exact (allNodes_key_iff.mp hBounds.1) leftKey hLeftKey
-  have hFirstValid :
-      Valid (merge result.less (.node .empty key value priority .empty)) :=
-    valid_merge hSplit.1 hSingleton hLessSingleton
-  have hFirstGreater :
-      Separated (merge result.less (.node .empty key value priority .empty))
-        result.greater := by
-    intro leftKey hLeftKey rightKey hRightKey
-    rcases (memKey_merge result.less
-      (.node .empty key value priority .empty)).mp hLeftKey with hLess | hRoot
-    · exact lt_trans ((allNodes_key_iff.mp hBounds.1) leftKey hLess)
-        ((allNodes_key_iff.mp hBounds.2) rightKey hRightKey)
-    · have hLeftEq : leftKey = key := by simpa using hRoot
-      subst leftKey
-      exact (allNodes_key_iff.mp hBounds.2) rightKey hRightKey
-  change Valid (merge (merge result.less (.node .empty key value priority .empty))
-    result.greater)
-  exact valid_merge hFirstValid hSplit.2 hFirstGreater
+  obtain ⟨hLess, hGreater⟩ := heapOrdered_split (pivot := key) hValid.2
+  have hSingleton : HeapOrdered (.node .empty key value priority .empty : Tree κ ν) := by
+    simp [HeapOrdered, AllNodes]
+  exact ⟨ordered_insert hValid.1,
+    heapOrdered_merge _ _ (heapOrdered_merge _ _ hLess hSingleton) hGreater⟩
 
 /-- **Erasing from a treap preserves validity.** Let the keys come from a linear order. If a
 tree is a valid treap, that is, its keys are in strict binary-search-tree order and its
@@ -840,15 +846,8 @@ it is again a valid treap. -/
 public theorem valid_erase {κ : Type u} {ν : Type v} [LinearOrder κ]
     {key : κ} {tree : Tree κ ν} (hValid : Valid tree) :
     Valid (erase key tree) := by
-  let result := split key tree
-  have hSplit := valid_split (pivot := key) hValid
-  have hBounds := split_bounds (pivot := key) hValid.1
-  have hSeparated : Separated result.less result.greater := by
-    intro leftKey hLeftKey rightKey hRightKey
-    exact lt_trans ((allNodes_key_iff.mp hBounds.1) leftKey hLeftKey)
-      ((allNodes_key_iff.mp hBounds.2) rightKey hRightKey)
-  change Valid (merge result.less result.greater)
-  exact valid_merge hSplit.1 hSplit.2 hSeparated
+  obtain ⟨hLess, hGreater⟩ := heapOrdered_split (pivot := key) hValid.2
+  exact ⟨ordered_erase hValid.1, heapOrdered_merge _ _ hLess hGreater⟩
 
 /-- **Treap inorder contents split at a pivot.** Let the keys come from a linearly ordered type,
 let $t$ be a tree and $k$ a pivot key, and let splitting $t$ at $k$ produce a lower tree $L$, an
@@ -869,11 +868,7 @@ public theorem contents_split {κ : Type u} {ν : Type v} [LinearOrder κ]
       · simp [split, hKey, hPivot, contents_node, ihLeft, List.append_assoc]
       · have hEq : key = pivot := le_antisymm (le_of_not_gt hPivot) (le_of_not_gt hKey)
         subst key
-        simp only [split, contents, contentsAux]
-        rw [← List.singleton_append, contentsAux_append]
-        conv_lhs => rw [← List.nil_append [(pivot, value)], contentsAux_append]
-        rw [List.append_assoc, List.singleton_append]
-        simp
+        simp [split, contents_node]
 
 /-- **Treap inorder contents after insertion.** Let the keys come from a linearly ordered type,
 let $t$ be a tree, $k$ a key, $v$ a value and $n$ a natural-number priority, and let $L$ and $G$
@@ -929,35 +924,6 @@ public theorem lookup_erase_eq_none {κ : Type u} {ν : Type v} [LinearOrder κ]
     · have hKeyMem : key ∈ (split key tree).greater :=
         key_mem_contents.mp ⟨value, hGreater⟩
       exact (lt_irrefl key ((allNodes_key_iff.mp hBounds.2) key hKeyMem)).elim
-
-/-- Insertion preserves strict key ordering, without assuming heap order. -/
-public theorem ordered_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
-    (hOrdered : Ordered tree) : Ordered (insert key value priority tree) := by
-  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
-  obtain ⟨hBelow, hAbove⟩ := split_bounds (pivot := key) hOrdered
-  have hSingleton : Ordered (.node .empty key value priority .empty : Tree κ ν) := by
-    simp [Ordered, AllNodes]
-  refine ordered_merge _ _ (ordered_merge _ _ hLess hSingleton ?_) hGreater ?_
-  · intro leftKey hLeftKey rightKey hRightKey
-    obtain rfl : rightKey = key := by simpa using hRightKey
-    exact allNodes_key_iff.mp hBelow leftKey hLeftKey
-  · intro leftKey hLeftKey rightKey hRightKey
-    rcases (memKey_merge _ _).mp hLeftKey with hLess | hRoot
-    · exact lt_trans (allNodes_key_iff.mp hBelow leftKey hLess)
-        (allNodes_key_iff.mp hAbove rightKey hRightKey)
-    · obtain rfl : leftKey = key := by simpa using hRoot
-      exact allNodes_key_iff.mp hAbove rightKey hRightKey
-
-/-- Deletion preserves strict key ordering, without assuming heap order. -/
-public theorem ordered_erase {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {key : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) :
-    Ordered (erase key tree) := by
-  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
-  obtain ⟨hBelow, hAbove⟩ := split_bounds (pivot := key) hOrdered
-  exact ordered_merge _ _ hLess hGreater fun leftKey hLeftKey rightKey hRightKey =>
-    lt_trans (allNodes_key_iff.mp hBelow leftKey hLeftKey)
-      (allNodes_key_iff.mp hAbove rightKey hRightKey)
 
 /-- On an ordered tree, inserting `key` does not change the lookup of any other
 key `query ≠ key`. -/

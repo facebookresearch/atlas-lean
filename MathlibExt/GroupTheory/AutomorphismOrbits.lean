@@ -32,6 +32,11 @@ not necessarily equality.
   Logic 28(1) (1989), 83–85, main theorem, https://doi.org/10.1007/BF01980611.
   The admissibility condition is as stated in Yu. I. Merzlyakov's review (Zbl 0692.20019):
   for $A < B$ the witness lies in $B \setminus A$ and its commutator lies in $A$.
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.7 (V. G.
+Vilyatser). UnsolvedMath record UM-00700161 (`KOU-3.7`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 namespace MetaMathlibExt

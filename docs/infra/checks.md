@@ -1,81 +1,85 @@
 # Checks
 
-What a pull request must pass before it lands, and how the automatic checks run.
-[CI in plain words](ci.md) explains the workflows behind them.
-
 ## Required checks
 
-A PR needs these checks to pass before it can be queued, and again on its merge
-group before it merges:
+Every pull request head must pass these five checks:
 
-- `repository integrity` (CI): the deterministic repository checks.
-- `build` (CI): the Lean build and its policy checks.
-- `check the graph` (CI): `autoform check` and the card move ledger's checks.
-- `source-diagnostics` (Source diagnostics).
-- `guard` (Bump guard): the Lean and Mathlib pin check, and the signed CLA.
+- `repository integrity`: quick tests of the repository's layout, its scripts
+  and tools, and the copyright header of every Lean file (about five minutes).
+- `build`: compiles every Lean library, which checks every proof, then checks
+  that no proof leaves a `sorry` or uses `native_decide`, that every result
+  rests only on the three axioms Lean and Mathlib accept, and that all modules
+  load together. It starts from a saved build of `main` when it can.
+- `check the graph`: `autoform check` on the graph as committed (pages and links
+  agree with the Lean), and the integrity of the card move ledger
+  ([Move ledger](../graph/cards.md#move-ledger)). It compiles nothing.
+- `source-diagnostics`: lists definitions that share a short name across files
+  and the statements marked as wanted, for information. It fails only when its
+  own tests fail or it cannot read the code.
+- `guard`: checks the Lean and Mathlib pins: a change must move Lean, Mathlib,
+  CSLib and Physlib together to one final release they share
+  ([version bumps](version-bumps.md)). It also checks that the author has
+  signed the CLA.
 
-[How the checks run](#how-the-checks-run) gives
-what each checks, which workflows report them, and the advisory checks.
+## Advisory checks
 
-## How the checks run
+These report but never block:
 
-`check the graph` runs `autoform check` on the graph as committed, and checks
-the card move ledger's integrity as the merge commit or merge group combines
-it, against the commit it was made from, with `scripts/card_moves.py check`,
-which reads the ledger's files and Git tree-entry metadata (names, modes and
-types) for regular roadmap `README.md` files, not page contents, and nothing
-else: it fails on rows that break a rule among them, an edited frozen file, an
-edited, renamed or deleted merged fragment, or new fragments that interact
-([Move ledger](../cards.md#move-ledger)). What needs the rest of the tree is
-not required: whether each move ends at a live page of its article is the site
-build's ledger step's, and whether every move since the base has its row is
-`check the cards`'s.
+- `public-references`: private references, such as ticket numbers, internal
+  links or machine names, in anything a pull request would publish
+  ([Public references](../contributing/public-references.md)).
+- `graph sync`: what a change leaves out of date in the graph
+  ([Maintaining the graph](../graph/maintaining.md)).
+- The website build, on pull requests that can affect the website; it never
+  publishes from one
+  ([GitHub Actions and publication](website.md#github-actions-and-publication)).
+- A lint of the workflow files, on pull requests that change `.github/`.
 
-`guard` is the Lean and Mathlib pin check. On a merge group it checks a pin
-change again against the queue's base. It also checks that the author of the
-PR, and on a merge group of every PR in it, has signed the CLA: the CLA app's
-`CLA Signed` label, or a successful `Meta CLA Check` of that app on the head
-merged.
+## What a pull request skips
 
-The three workflows that report these five checks are configured for
-`pull_request` and `merge_group`, without branch or path filters. If a PR has a merge conflict, resolve it before expecting
-its PR checks; a fork PR may also need a maintainer to approve the workflow run.
-`scripts/test_merge_queue_checks.py`, run by `scripts/check.sh preflight`,
-checks their pull-request and merge-group triggers, filters and concurrency
-groups, and that each required check comes from exactly one job, with no
-job-level `strategy` and no job-level `if` but the one that skips `build` on
-some PRs. CI's `decide which checks to run` job (`scripts/ci_scope.py`) skips
-`build` on a PR whose every changed path is graph data (`blueprint/`,
-`scripts/taxonomy.json`, `scripts/wiki-sync.json`, `scripts/card-moves.jsonl`,
-the move ledger's fragments in `scripts/card-moves.d/`,
-`scripts/mathgraph-map.jsonl`) or documentation (Markdown outside `scripts/`
-and `.github/`, and `.agents/` and `.claude/`), and a skipped required check
-counts as passed. On a PR whose every changed path is graph data, documentation,
-a Lean file of the nine libraries or under `provenance/`, `repository integrity`
-skips the tool test suites of `scripts/test_scripts.sh`, whose tests read
-only scripts, workflows and the pins (`ATLAS_TOOL_TESTS`). Merge groups and
-pushes to `main` always run every required check, and all of its tests.
+A check skips what a pull request cannot affect, and a skipped required check
+counts as passed. `scripts/ci_scope.py` decides:
 
-The other checks are advisory. Codex does not run on merge groups, but a formal
-Codex change request can cancel the PR's CI run while it is still queued or
-running; if `build` is cancelled, CI must pass before the PR can be queued. A
-completed build is unaffected. `public-references` is configured to run on PRs
-and merge groups, but stays advisory until the workflow governance described
-under [Public references](../contributing/public-references.md#before-the-check-is-required) is in place. `graph sync` is
-configured to run on every PR and merge group, without filters. It reports a
-link or marker the Lean leaves behind, and whether a graph PR's wiki is in step
-with its own Lean
-([Maintaining articles](../BLUEPRINT.md#maintaining-articles)).
-Check workflows are path-filtered on PRs. Blueprint
-Pages builds `main` every six hours. On a PR, its first job reads the whole diff and
-lets the build run only when the PR changes the wiki (`blueprint/`, but
-modules' sidecars), the import map, the card move ledger, the tooling that
-builds and checks the site, the toolchain pins, a path where the build writes or
-fetches its outputs, Git attributes, or a file named like an Autoform output
-marker; PRs that change only Lean library files, `scripts/taxonomy.json`,
-`scripts/wiki-sync.json` or modules' sidecars run only its unit tests, in a few
-minutes, and PRs that change only Lean library files those tests do not read,
-provenance and documentation run neither
-([GitHub Actions and publication](../BLUEPRINT.md#github-actions-and-publication)).
-With write access, `gh workflow run blueprint-pages.yml --ref <branch>` builds
-and checks a branch on demand; only `main` publishes.
+- `build` is skipped when every changed path is graph data (`graph/` and
+  the graph's data files under `scripts/`) or documentation (Markdown outside
+  `scripts/` and `.github/`, and `.agents/` and `.claude/`).
+- `repository integrity` skips the tool test suites of `scripts/test_scripts.sh`
+  (`ATLAS_TOOL_TESTS`) when every changed path is graph data, documentation, or
+  a Lean file of the libraries.
+- Pushes to `main` run every check and every test.
+
+Resolve a merge conflict before you expect a pull request's checks. A pull
+request from a fork may need a maintainer to approve its first run.
+
+## Where the checks run
+
+The checks are GitHub Actions workflows in
+[`.github/workflows/`](../../.github/workflows); the files are the reference.
+
+| Check or job | Workflow |
+| --- | --- |
+| `repository integrity`, `build`, `check the graph` | `ci.yml` |
+| `source-diagnostics` | `source-diagnostics.yml` |
+| `guard` | `bump-guard.yml` |
+| `public-references` | `public-references.yml` |
+| `graph sync` | `graph-sync.yml` |
+| The website, built on pull requests and published from `main` | `blueprint-pages.yml` |
+| Workflow lint | `actionlint.yml` |
+| Save `main`'s build for later pull requests | `build-cache.yml` |
+| Open a pull request for a new Lean release, every Monday | `bump-pinned-release.yml` |
+| Compile a bump ahead of time, by hand | `bump-cache.yml` |
+
+`auto-merge.yml` serves GitHub's merge queue, which is not used today.
+
+Required workflows run on every pull request and merge group, with no branch
+or path filters, on `pull_request`, never `pull_request_target`, and each
+required check comes from exactly one job; `scripts/landing/test_merge_queue_checks.py`
+checks this.
+
+## Safety
+
+- A workflow that publishes (the website, a bump pull request) does it in a
+  step that runs none of the code it builds; most workflows can only read the
+  repository.
+- Every outside action is pinned to one exact version; the workflow lint
+  checks it.

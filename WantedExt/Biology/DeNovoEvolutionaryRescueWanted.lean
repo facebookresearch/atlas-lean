@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
+public import Domains.Biology.PopulationGenetics.DeNovoRescueProcess
 
 /-! # Evolutionary rescue from de novo mutations -/
 
@@ -21,31 +22,6 @@ namespace WantedExt.Biology.DeNovoEvolutionaryRescueWanted
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
-
-/-- The successful-lineage intensity under deterministic wild-type decline:
-`N(t) = Nbar * exp (-(mu0 - lambda0) * t)`, division-associated mutation probability `ν`,
-and independent establishment probability `pEst` for each single-cell founder. -/
-noncomputable def successfulLineageIntensity (Nbar lambda0 mu0 ν pEst t : ℝ) : ℝ :=
-  ν * lambda0 * (Nbar * Real.exp (-(mu0 - lambda0) * t)) * pEst
-
-/-- A nonhomogeneous Poisson counting process of successful mutant lineages. It starts
-at zero, has nondecreasing paths almost surely and independent increments, and its
-increment over `(s,t]` has Poisson mean equal to the integral of the model's intensity. -/
-def IsRescueProcess {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (C : ℝ≥0 → Ω → ℕ) (Nbar lambda0 mu0 ν pEst : ℝ) : Prop :=
-  (∀ᵐ ω ∂P, C 0 ω = 0) ∧
-  (∀ᵐ ω ∂P, Monotone fun t => C t ω) ∧
-  HasIndepIncrements C P ∧
-  ∀ s t : ℝ≥0, s ≤ t →
-    HasLaw (fun ω => C t ω - C s ω)
-      (poissonMeasure (Real.toNNReal
-        (∫ x in Ioc (s : ℝ) (t : ℝ), successfulLineageIntensity Nbar lambda0 mu0 ν pEst x))) P
-
-/-- Probability of at least one successful lineage at some finite integer observation
-time. For a nondecreasing counting path, this detects a lineage arising at any finite time. -/
-noncomputable def rescueProbability {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (C : ℝ≥0 → Ω → ℕ) : ℝ :=
-  P.real {ω | ∃ k : ℕ, 0 < C (k : ℝ≥0) ω}
 
 /-- **Evolutionary rescue from de novo mutations.** With nonnegative initial abundance
 and division rate, death rate `mu0 > lambda0`, mutation probability `ν ∈ [0,1]` and single-cell

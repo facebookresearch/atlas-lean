@@ -5,8 +5,9 @@ skips on its word.
 
     python3 -m unittest discover -s scripts -p test_ci_scope.py -v
 
-The paths below are examples. These tests read only ci.yml, ci_scope.py and test_scripts.sh, and
-blueprint-pages.yml and test_blueprint_taxonomy.py only to compare them with ci.yml and ci_scope.py.
+The paths below are examples. These tests read only ci.yml, ci_scope.py and test_scripts.sh, the names
+of the test files in scripts/landing/, and blueprint-pages.yml and test_blueprint_taxonomy.py only to
+compare them with ci.yml and ci_scope.py.
 """
 
 from __future__ import annotations
@@ -28,6 +29,10 @@ import ci_scope  # noqa: E402
 SKIPPED = [
     "blueprint/roadmap/Algebra/README.md",
     "blueprint/links/Algebra.jsonl",
+    # The wiki's folder after its move.
+    "graph/roadmap/Algebra/README.md",
+    "graph/links/Algebra.jsonl",
+    "graph/README.md",
     "scripts/taxonomy.json",
     "scripts/wiki-sync.json",
     "scripts/card-moves.jsonl",
@@ -36,18 +41,16 @@ SKIPPED = [
     "README.md",
     "docs/contributing/reviewing.md",
     "CONTRIBUTING.md",
-    "docs/BLUEPRINT.md",
-    "docs/teaching/README.md",
-    "provenance/README.md",
+    "docs/graph/rules.md",
+    "docs/README.md",
     ".agents/skills/atlas-merge-queue/SKILL.md",
     ".claude/skills/atlas-merge-queue",
 ]
 BUILT = [
     "MathlibExt/Algebra/Group.lean",
     "WantedExt/Foo.lean",
-    "provenance/formal-math-sync.json",
-    "docs/teaching/examples/BoundedCodec.lean",
-    "scripts/check_axioms.sh",
+    "docs/Example.lean",
+    "scripts/checks/check_axioms.sh",
     "scripts/ci_scope.py",
     "scripts/README.md",
     "scripts/taxonomy.jsonl",
@@ -66,39 +69,41 @@ BUILT = [
     "README.MD",
     "blueprint",
     "Blueprint/links/Algebra.jsonl",
+    "graph",
+    "Graph/links/Algebra.jsonl",
+    "scripts/graph/graph_folder.py",
     "v1/Atlas.lean",
 ]
 
 
-# Lean sources of the libraries and provenance: the build reads them, the tool tests do not.
+# Lean sources of the libraries: the build reads them, the tool tests do not.
 LEAN = [
     "MathlibExt/Algebra/Group.lean",
     "WantedExt/Foo.lean",
     "DomainsTest/Biology/X.lean",
-    "provenance/formal-math-sync.json",
-    "provenance/formal-math-sync.d/MathlibExt/Algebra.json",
-    "provenance/formal-math-sync.d/WantedExt/NumberTheory/FkPerfectWanted.lean.json",
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
-    "scripts test_llm_metrics_tau_ceti.py",
-    "scripts test_llm_metrics_statement_quality.py",
-    "scripts test_audit_parallel.py",
-    "scripts test_formal_math_sync.py",
-    "scripts test_remerge_bookkeeping.py",
-    "scripts test_public_references.py",
-    "scripts test_public_reference_workflow.py",
-    "scripts test_bump_cache_workflow.py",
-    "scripts test_pipeline_health.py",
+    "scripts/metrics test_llm_metrics_tau_ceti.py",
+    "scripts/metrics test_llm_metrics_statement_quality.py",
+    "scripts/checks test_audit_parallel.py",
+    "scripts/landing test_remerge_bookkeeping.py",
+    "scripts/checks test_public_references.py",
+    "scripts/checks test_public_reference_workflow.py",
+    "scripts/checks test_bump_cache_workflow.py",
+    "scripts/metrics test_pipeline_health.py",
+    "scripts/graph test_graph_folder.py",
+    "scripts/graph test_rename_blueprint_to_graph.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
 ]
 ALWAYS = [
-    "scripts test_merge_queue_checks.py",
+    "scripts/landing test_merge_queue_checks.py",
     "scripts test_ci_scope.py",
-    "scripts test_ci_build_trims.py",
-    "scripts test_next_task.py",
-    "scripts/queue test_*.py",
+    "scripts test_shims.py",
+    "scripts/checks test_ci_build_trims.py",
+    "scripts/graph test_next_task.py",
+    "scripts/landing test_preflight.py",
 ]
 TOOL_TESTS_ENV = ("${{ (github.event_name == 'pull_request' && steps.scope.outputs.tool_tests == 'false') "
                   "&& 'skip' || 'run' }}")
@@ -130,8 +135,8 @@ class NeedsBuildTests(unittest.TestCase):
         for path in [p for p in BUILT if p not in LEAN]:
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests(SKIPPED + LEAN + [path]))
-        # Lean files outside the libraries: the lessons, v1, the scripts' own Lean.
-        for path in ("docs/teaching/examples/BoundedCodec.lean", "v1/Atlas.lean", "scripts/check_axioms.lean",
+        # Lean files outside the libraries: one in docs/, v1, the scripts' own Lean.
+        for path in ("docs/Example.lean", "v1/Atlas.lean", "scripts/checks/check_axioms.lean",
                      "MathlibExt.lean"):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests([path]))
@@ -146,7 +151,7 @@ class NeedsBuildTests(unittest.TestCase):
                                         capture_output=True, text=True, check=True)
                 return result.stdout
 
-            self.assertEqual(decide(b"docs/a\nMathlibExt/B.lean.md", b"blueprint/\xff.md"),
+            self.assertEqual(decide(b"docs/a\nMathlibExt/B.lean.md", b"graph/\xff.md"),
                              "build=false\ntool_tests=false\nsite_tests=true\n")
             self.assertEqual(decide(b"docs/a.md", b"MathlibExt/B.lean"),
                              "build=true\ntool_tests=false\nsite_tests=false\n")
@@ -154,14 +159,14 @@ class NeedsBuildTests(unittest.TestCase):
             self.assertEqual(decide(), "build=true\ntool_tests=true\nsite_tests=true\n")
             # A pull request that only moves pages: its roadmap files, its annotations and its fragment of the move
             # ledger are graph data, which the site-script tests read and the build and the tool tests do not.
-            self.assertEqual(decide(b"blueprint/roadmap/Algebra/old.md", b"blueprint/roadmap/Algebra/groups/old.md",
-                                    b"blueprint/links/Algebra.jsonl",
+            self.assertEqual(decide(b"graph/roadmap/Algebra/old.md", b"graph/roadmap/Algebra/groups/old.md",
+                                    b"graph/links/Algebra.jsonl",
                                     b"scripts/card-moves.d/20261126T000000Z-moved-pages.jsonl"),
                              "build=false\ntool_tests=false\nsite_tests=true\n")
             # Anything else below the folder of fragments is no fragment: nested, or not a .jsonl file.
             for other in (b"scripts/card-moves.d/nested/20261126T000000Z-moved-pages.jsonl",
                           b"scripts/card-moves.d/20261126T000000Z-moved-pages.json"):
-                self.assertEqual(decide(b"blueprint/roadmap/Algebra/old.md", other),
+                self.assertEqual(decide(b"graph/roadmap/Algebra/old.md", other),
                                  "build=true\ntool_tests=true\nsite_tests=true\n")
             result = subprocess.run([sys.executable, "-I", str(ROOT / "scripts/ci_scope.py")],
                                     capture_output=True, text=True)
@@ -195,8 +200,8 @@ def decide_step(name: str = "changes", step_name: str = "Decide", workflow: str 
 
 
 class NeedsSiteTestsTests(unittest.TestCase):
-    def test_lean_provenance_and_documentation_skip_the_site_tests(self):
-        for path in LEAN + ["README.md", "docs/BLUEPRINT.md", ".agents/skills/atlas-graph-pr/SKILL.md"]:
+    def test_lean_and_documentation_skip_the_site_tests(self):
+        for path in LEAN + ["README.md", "docs/graph/rules.md", ".agents/skills/atlas-graph-pr/SKILL.md"]:
             with self.subTest(path=path):
                 self.assertFalse(ci_scope.needs_site_tests([path]))
         self.assertTrue(ci_scope.needs_site_tests([]))
@@ -208,7 +213,7 @@ class NeedsSiteTestsTests(unittest.TestCase):
                 self.assertTrue(ci_scope.needs_site_tests(LEAN + [path]))
 
     def test_the_lean_modules_read_are_those_the_taxonomy_test_indexes(self):
-        text = (ROOT / "scripts/test_blueprint_taxonomy.py").read_text(encoding="utf-8")
+        text = (ROOT / "scripts/graph/test_blueprint_taxonomy.py").read_text(encoding="utf-8")
         test = text.split("def test_extracted_declarations_are_published_in_their_source_field", 1)[1]
         cases = test.split("cases = {", 1)[1].split("}", 1)[0]
         modules = {module + ".lean" for module in re.findall(r'"([A-Za-z]+/[\w/]+)": "', cases)}
@@ -285,6 +290,13 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertIn("ATLAS_TOOL_TESTS must be run or skip", result.stderr)
 
+    def test_every_landing_test_is_one_of_these_suites(self):
+        # test_scripts.sh names each suite, and its suites are exactly these (above): a test file added to
+        # scripts/landing/, beside the merge queue's tools, without its line there would never run.
+        landing = sorted(f"scripts/landing {path.name}" for path in (ROOT / "scripts/landing").glob("test_*.py"))
+        self.assertTrue(landing)  # the folder still holds them
+        self.assertEqual([name for name in landing if name not in TOOL_TESTS + ALWAYS], [])
+
     def test_the_decide_step_on_a_merge_commit(self):
         script = decide_step()
         self.assertIn('python3 -I scripts/ci_scope.py "$RUNNER_TEMP/changed-paths" >> "$GITHUB_OUTPUT"', script)
@@ -305,7 +317,7 @@ class WorkflowTests(unittest.TestCase):
             repo.mkdir()
             git("init", "-q", "-b", "main")
             write("scripts/ci_scope.py", (ROOT / "scripts/ci_scope.py").read_text(encoding="utf-8"))
-            write("blueprint/roadmap/A.md", "a\n")
+            write("graph/roadmap/A.md", "a\n")
             write("MathlibExt/A.lean", "def a : Nat := 1\n")
             git("add", "-A")
             git("commit", "-qm", "base")
@@ -328,11 +340,11 @@ class WorkflowTests(unittest.TestCase):
                 git("checkout", "-q", "main")
                 return output.read_text(encoding="utf-8")
 
-            self.assertEqual(decide({"blueprint/roadmap/A.md": "b\n", "HEAD": "x\n", "docs/B.md": "c\n"}),
+            self.assertEqual(decide({"graph/roadmap/A.md": "b\n", "HEAD": "x\n", "docs/B.md": "c\n"}),
                              "build=true\ntool_tests=true\nsite_tests=true\n")  # a file named HEAD is a path like any other
-            self.assertEqual(decide({"blueprint/roadmap/A.md": "c\n", "docs/C.md": "d\n"}),
+            self.assertEqual(decide({"graph/roadmap/A.md": "c\n", "docs/C.md": "d\n"}),
                              "build=false\ntool_tests=false\nsite_tests=true\n")
-            self.assertEqual(decide({"blueprint/roadmap/A.md": "d\n", "MathlibExt/A.lean": "def a : Nat := 2\n"}),
+            self.assertEqual(decide({"graph/roadmap/A.md": "d\n", "MathlibExt/A.lean": "def a : Nat := 2\n"}),
                              "build=true\ntool_tests=false\nsite_tests=true\n")
             self.assertEqual(decide({"MathlibExt/A.lean": "def a : Nat := 3\n", "docs/D.md": "e\n"}),
                              "build=true\ntool_tests=false\nsite_tests=false\n")

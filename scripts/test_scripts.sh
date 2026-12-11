@@ -31,23 +31,23 @@ fail() {
 
 reset_fixture() {
   rm -rf "$TMP_ROOT/repo"
-  mkdir -p "$TMP_ROOT/repo"/{CSLibExt,CSLibExtTest,MathlibExt,MathlibExtTest,PhyslibExt,PhyslibExtTest,Domains,DomainsTest,WantedExt,scripts,v1}
+  mkdir -p "$TMP_ROOT/repo"/{CSLibExt,CSLibExtTest,MathlibExt,MathlibExtTest,PhyslibExt,PhyslibExtTest,Domains,DomainsTest,WantedExt,scripts/checks,v1}
   cp "$REPO_ROOT/lakefile.toml" "$TMP_ROOT/repo/"
   cp "$REPO_ROOT/lake-manifest.json" "$TMP_ROOT/repo/"
   cp \
-    "$REPO_ROOT/scripts/check_axioms.sh" \
-    "$REPO_ROOT/scripts/check_axioms.lean" \
-    "$REPO_ROOT/scripts/audit_compiled_modules.py" \
-    "$REPO_ROOT/scripts/audit_rebuilt_modules.py" \
-    "$REPO_ROOT/scripts/check_health.sh" \
-    "$REPO_ROOT/scripts/check_lake_surface.py" \
-    "$TMP_ROOT/repo/scripts/"
+    "$REPO_ROOT/scripts/checks/check_axioms.sh" \
+    "$REPO_ROOT/scripts/checks/check_axioms.lean" \
+    "$REPO_ROOT/scripts/checks/audit_compiled_modules.py" \
+    "$REPO_ROOT/scripts/checks/audit_rebuilt_modules.py" \
+    "$REPO_ROOT/scripts/checks/check_health.sh" \
+    "$TMP_ROOT/repo/scripts/checks/"
+  cp "$REPO_ROOT/scripts/check_lake_surface.py" "$TMP_ROOT/repo/scripts/"
   printf '%s\n' 'def archived : Nat := 1' >"$TMP_ROOT/repo/v1/Archived.lean"
 }
 
 expect_pass() {
   local description="$1"
-  if ! "$TMP_ROOT/repo/scripts/check_health.sh" >"$TMP_ROOT/output.log" 2>&1; then
+  if ! "$TMP_ROOT/repo/scripts/checks/check_health.sh" >"$TMP_ROOT/output.log" 2>&1; then
     cat "$TMP_ROOT/output.log" >&2
     fail "$description failed"
   fi
@@ -55,7 +55,7 @@ expect_pass() {
 
 expect_failure() {
   local description="$1" pattern="$2"
-  if "$TMP_ROOT/repo/scripts/check_health.sh" >"$TMP_ROOT/output.log" 2>&1; then
+  if "$TMP_ROOT/repo/scripts/checks/check_health.sh" >"$TMP_ROOT/output.log" 2>&1; then
     fail "$description unexpectedly passed"
   fi
   grep -q -- "$pattern" "$TMP_ROOT/output.log" || {
@@ -93,11 +93,12 @@ for roots in MathlibExt:Domains MathlibExtTest:DomainsTest; do
 done
 
 # The fixture runs preflight without recursively running this test suite.
-cp "$REPO_ROOT/scripts/"{check.sh,check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,list_v2_modules.sh} \
-  "$TMP_ROOT/repo/scripts/"
+cp "$REPO_ROOT/scripts/check.sh" "$TMP_ROOT/repo/scripts/"
+cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,list_v2_modules.sh} \
+  "$TMP_ROOT/repo/scripts/checks/"
 mkdir -p "$TMP_ROOT/repo/docs/contributing"
 touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,docs/contributing/reviewing.md}
-touch "$TMP_ROOT/repo/scripts/"{check_copyright.py,check_formal_math_sync.py}
+touch "$TMP_ROOT/repo/scripts/check_copyright.py"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP_ROOT/repo/scripts/test_scripts.sh"
 chmod +x "$TMP_ROOT/repo/scripts/test_scripts.sh"
 # LC_ALL=C keeps bash's syntax-error messages untranslated for the greps below.
@@ -109,7 +110,7 @@ if ! run_preflight; then
   cat "$TMP_ROOT/output.log" >&2
   fail "preflight failed with valid shell scripts"
 fi
-printf '\nif then\n' >>"$TMP_ROOT/repo/scripts/check_diagnostics.sh"
+printf '\nif then\n' >>"$TMP_ROOT/repo/scripts/checks/check_diagnostics.sh"
 if run_preflight; then
   fail "preflight did not detect a syntax error in check_diagnostics.sh"
 fi
@@ -118,7 +119,7 @@ grep -q 'check_diagnostics.sh:.*syntax error' "$TMP_ROOT/output.log" || {
   fail "preflight reported the wrong shell syntax diagnostic"
 }
 # A script added to scripts/ is checked without being listed anywhere.
-cp "$REPO_ROOT/scripts/check_diagnostics.sh" "$TMP_ROOT/repo/scripts/"
+cp "$REPO_ROOT/scripts/checks/check_diagnostics.sh" "$TMP_ROOT/repo/scripts/checks/"
 printf 'if then\n' >"$TMP_ROOT/repo/scripts/new_check.sh"
 if run_preflight; then
   fail "preflight did not detect a syntax error in a new script"
@@ -393,7 +394,7 @@ FAKE_SUDO_LOG="$TMP_ROOT/sudo.log"
 FAKE_MAP_COUNT_FILE="$TMP_ROOT/max_map_count"
 export FAKE_SUDO_LOG FAKE_MAP_COUNT_FILE
 
-if ! PATH="$FAKE_BIN:$PATH" "$REPO_ROOT/scripts/check_diagnostics.sh" \
+if ! PATH="$FAKE_BIN:$PATH" "$REPO_ROOT/scripts/checks/check_diagnostics.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   cat "$TMP_ROOT/output.log" >&2
   fail "clean compiler diagnostics failed"
@@ -406,7 +407,7 @@ grep -q 'Build completed successfully' "$TMP_ROOT/output.log" ||
   fail "compiler diagnostics hid live build output"
 
 if env PATH="$FAKE_BIN:$PATH" FAKE_LAKE_STATUS=17 \
-  "$REPO_ROOT/scripts/check_diagnostics.sh" >"$TMP_ROOT/output.log" 2>&1; then
+  "$REPO_ROOT/scripts/checks/check_diagnostics.sh" >"$TMP_ROOT/output.log" 2>&1; then
   fail "failed Lake build unexpectedly passed"
 fi
 grep -q 'FAIL \[build\]' "$TMP_ROOT/output.log" ||
@@ -414,7 +415,7 @@ grep -q 'FAIL \[build\]' "$TMP_ROOT/output.log" ||
 
 if env PATH="$FAKE_BIN:$PATH" \
   FAKE_LAKE_OUTPUT="warning: MathlibExt/Bad.lean:1:1: declaration uses 'sorry'" \
-  "$REPO_ROOT/scripts/check_diagnostics.sh" >"$TMP_ROOT/output.log" 2>&1; then
+  "$REPO_ROOT/scripts/checks/check_diagnostics.sh" >"$TMP_ROOT/output.log" 2>&1; then
   fail "sorry diagnostic unexpectedly passed"
 fi
 grep -q 'forbidden compiler diagnostic' "$TMP_ROOT/output.log" ||
@@ -422,7 +423,7 @@ grep -q 'forbidden compiler diagnostic' "$TMP_ROOT/output.log" ||
 
 if env PATH="$FAKE_BIN:$PATH" \
   FAKE_LAKE_OUTPUT='warning: Using `native_decide` is not allowed in mathlib' \
-  "$REPO_ROOT/scripts/check_diagnostics.sh" >"$TMP_ROOT/output.log" 2>&1; then
+  "$REPO_ROOT/scripts/checks/check_diagnostics.sh" >"$TMP_ROOT/output.log" 2>&1; then
   fail "native_decide diagnostic unexpectedly passed"
 fi
 grep -q 'forbidden compiler diagnostic' "$TMP_ROOT/output.log" ||
@@ -434,7 +435,7 @@ for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt Physli
     >"$TMP_ROOT/repo/$library/Sentinel.lean"
 done
 : >"$FAKE_LAKE_LOG"
-if ! PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_axioms.sh" \
+if ! PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_axioms.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   cat "$TMP_ROOT/output.log" >&2
   fail "scoped axiom input failed"
@@ -460,11 +461,11 @@ done
 git -C "$TMP_ROOT/repo" init -q && git -C "$TMP_ROOT/repo" add scripts \
   CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest &&
   git -C "$TMP_ROOT/repo" -c user.name=t -c user.email=t@t commit -qm restored
-python3 "$TMP_ROOT/repo/scripts/audit_rebuilt_modules.py" record "$TMP_ROOT/restored.json" HEAD
+python3 "$TMP_ROOT/repo/scripts/checks/audit_rebuilt_modules.py" record "$TMP_ROOT/restored.json" HEAD
 printf 'x' >"$OLEANS/MathlibExt/Sentinel.olean"
 rm "$OLEANS/DomainsTest/Sentinel.olean"
 if ! env PATH="$FAKE_BIN:$PATH" ATLAS_AUDIT_RESTORED="$TMP_ROOT/restored.json" \
-  "$TMP_ROOT/repo/scripts/check_axioms.sh" >"$TMP_ROOT/output.log" 2>&1; then
+  "$TMP_ROOT/repo/scripts/checks/check_axioms.sh" >"$TMP_ROOT/output.log" 2>&1; then
   cat "$TMP_ROOT/output.log" >&2
   fail "scoped compiled audit failed"
 fi
@@ -472,7 +473,7 @@ grep -q 'compiled audit: 3 modules rebuilt since the restored build, 3 with thei
   "$TMP_ROOT/output.log" || fail "scoped compiled audit found the wrong rebuilt modules"
 [[ "$(grep -c -x 'import [A-Za-z]*\.Sentinel' "$FAKE_LEAN_INPUT")" == 9 ]] ||
   fail "scoped compiled audit did not run the whole batch"
-PYTHONPATH="$TMP_ROOT/repo/scripts" python3 -c '
+PYTHONPATH="$TMP_ROOT/repo/scripts/checks" python3 -c '
 import audit_rebuilt_modules as scoped
 assert scoped.batches_with(list("abcde"), {"d"}, 2) == list("cd")
 assert scoped.batches_with(list("abcde"), {"a", "e"}, 2) == list("abe")
@@ -484,7 +485,7 @@ printf 'module\npublic import\n  MathlibExt.B--note\n' >"$TMP_ROOT/graph/WantedE
 printf 'module\nimport MathlibExt.D\n' >"$TMP_ROOT/graph/WantedExt/E.lean"
 printf 'module\nimport «WantedExt».C\n' >"$TMP_ROOT/graph/WantedExt/F.lean"
 printf 'module\nimport /- a /- nested -/ note -/ WantedExt.F -- why\n' >"$TMP_ROOT/graph/WantedExt/G.lean"
-PYTHONPATH="$TMP_ROOT/repo/scripts" python3 -c '
+PYTHONPATH="$TMP_ROOT/repo/scripts/checks" python3 -c '
 import sys; from pathlib import Path
 import audit_rebuilt_modules as scoped
 assert scoped.importers(Path(sys.argv[1]), {"MathlibExt.A"}) == {"MathlibExt.A", "MathlibExt.B", "WantedExt.C", "WantedExt.F", "WantedExt.G"}
@@ -492,20 +493,20 @@ assert scoped.importers(Path(sys.argv[1]), set()) == set()' "$TMP_ROOT/graph" ||
   fail "scoped compiled audit missed an importer"
 : >"$OLEANS/DomainsTest/Sentinel.olean"
 git -C "$TMP_ROOT/repo" add WantedExt && git -C "$TMP_ROOT/repo" -c user.name=t -c user.email=t@t commit -qm audited
-python3 "$TMP_ROOT/repo/scripts/audit_rebuilt_modules.py" record "$TMP_ROOT/restored.json" HEAD
+python3 "$TMP_ROOT/repo/scripts/checks/audit_rebuilt_modules.py" record "$TMP_ROOT/restored.json" HEAD
 : >"$FAKE_LAKE_LOG"
 if ! env PATH="$FAKE_BIN:$PATH" ATLAS_AUDIT_RESTORED="$TMP_ROOT/restored.json" \
-  "$TMP_ROOT/repo/scripts/check_axioms.sh" >"$TMP_ROOT/output.log" 2>&1 || [[ -s "$FAKE_LAKE_LOG" ]]; then
+  "$TMP_ROOT/repo/scripts/checks/check_axioms.sh" >"$TMP_ROOT/output.log" 2>&1 || [[ -s "$FAKE_LAKE_LOG" ]]; then
   fail "scoped compiled audit of an unchanged build ran Lean or failed"
 fi
 for policy in audit_compiled_modules.py check_axioms.lean audit_rebuilt_modules.py; do
-  cp "$TMP_ROOT/repo/scripts/$policy" "$TMP_ROOT/$policy"
-  printf '\n' >>"$TMP_ROOT/repo/scripts/$policy"
-  if python3 "$TMP_ROOT/repo/scripts/audit_rebuilt_modules.py" record "$TMP_ROOT/changed.json" HEAD \
+  cp "$TMP_ROOT/repo/scripts/checks/$policy" "$TMP_ROOT/$policy"
+  printf '\n' >>"$TMP_ROOT/repo/scripts/checks/$policy"
+  if python3 "$TMP_ROOT/repo/scripts/checks/audit_rebuilt_modules.py" record "$TMP_ROOT/changed.json" HEAD \
     >/dev/null || [[ -e "$TMP_ROOT/changed.json" ]]; then
     fail "a restored build audited under another $policy was recorded"
   fi
-  cp "$TMP_ROOT/$policy" "$TMP_ROOT/repo/scripts/$policy"
+  cp "$TMP_ROOT/$policy" "$TMP_ROOT/repo/scripts/checks/$policy"
 done
 
 # Declaration collisions: every tracked module of the audited libraries, and nothing
@@ -513,7 +514,7 @@ done
 # `git ls-files`, fails before Lean runs; and the module list is the one the wiki's
 # dependency dump imports, extended to the libraries the compiled audit checks.
 reset_fixture
-cp "$REPO_ROOT/scripts/"{check_declaration_collisions.sh,list_v2_modules.sh} "$TMP_ROOT/repo/scripts/"
+cp "$REPO_ROOT/scripts/checks/"{check_declaration_collisions.sh,list_v2_modules.sh} "$TMP_ROOT/repo/scripts/checks/"
 for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt; do
   mkdir -p "$TMP_ROOT/repo/$library/Nested" "$TMP_ROOT/repo/.lake/build/lib/lean/$library/Nested"
   printf '%s\n' 'def sentinel : Nat := 1' >"$TMP_ROOT/repo/$library/Nested/Sentinel.lean"
@@ -528,7 +529,7 @@ git -C "$TMP_ROOT/repo" add MathlibExt/Nested/Étale.lean
 # The compiled audit imports untracked sources too, so the check refuses to leave one out.
 printf '%s\n' 'def untracked : Nat := 1' >"$TMP_ROOT/repo/MathlibExt/Untracked.lean"
 : >"$FAKE_LAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed with an untracked audited source"
 fi
@@ -537,12 +538,12 @@ grep -qF 'FAIL [declaration collisions]: MathlibExt/Untracked.lean is not tracke
   { cat "$TMP_ROOT/output.log" >&2; fail "collision check reported an untracked source wrongly"; }
 [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean without an untracked source"
 rm "$TMP_ROOT/repo/MathlibExt/Untracked.lean"
-if ! PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+if ! PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   cat "$TMP_ROOT/output.log" >&2
   fail "collision check failed on distinct modules"
 fi
-grep -Eqx 'env lean --run scripts/check_declaration_collisions\.lean .+' "$FAKE_LAKE_LOG" ||
+grep -Eqx 'env lean --run scripts/checks/check_declaration_collisions\.lean .+' "$FAKE_LAKE_LOG" ||
   fail "collision check did not run its Lean checker"
 printf '%s\n' CSLibExt.Nested.Sentinel CSLibExtTest.Nested.Sentinel Domains.Nested.Sentinel \
   DomainsTest.Nested.Sentinel MathlibExt.Nested.Sentinel MathlibExt.Nested.Étale \
@@ -565,9 +566,9 @@ map_count_run() {
   map_count_status=0
   env "${setting[@]}" FAKE_MAP_COUNT="$limit" FAKE_SUDO_STATUS="$sudo_status" \
     FAKE_LAKE_STATUS="$lake_status" PATH="$FAKE_BIN:$PATH" \
-    "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" >"$TMP_ROOT/output.log" 2>&1 ||
+    "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" >"$TMP_ROOT/output.log" 2>&1 ||
     map_count_status=$?
-  grep -Eqx 'env lean --run scripts/check_declaration_collisions\.lean .+' "$FAKE_LAKE_LOG" ||
+  grep -Eqx 'env lean --run scripts/checks/check_declaration_collisions\.lean .+' "$FAKE_LAKE_LOG" ||
     fail "collision check did not run its Lean checker with GITHUB_ACTIONS=$actions and a memory-map limit of '$limit'"
   if [[ "$lake_status" == 0 && "$map_count_status" != 0 ]]; then
     cat "$TMP_ROOT/output.log" >&2
@@ -614,7 +615,7 @@ blob="$(git -C "$TMP_ROOT/repo" hash-object -w MathlibExt/Nested/Sentinel.lean)"
 git -C "$TMP_ROOT/repo" update-index --add --cacheinfo "100644,$blob,mathlibext/Nested/Sentinel.lean"
 for setting in GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_LITERAL_PATHSPECS GIT_ICASE_PATHSPECS; do
   : >"$FAKE_LAKE_LOG"
-  env "$setting=1" PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+  env "$setting=1" PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
     >"$TMP_ROOT/output.log" 2>&1 ||
     { cat "$TMP_ROOT/output.log" >&2; fail "collision check failed with $setting=1"; }
   LC_ALL=C sort "$FAKE_LEAN_INPUT" | diff -u "$TMP_ROOT/expected-modules" - >&2 ||
@@ -628,7 +629,7 @@ printf '%s\n' 'def separated : Nat := 1' >"$TMP_ROOT/repo/$separated.lean"
 : >"$TMP_ROOT/repo/.lake/build/lib/lean/$separated.olean"
 git -C "$TMP_ROOT/repo" add "$separated.lean"
 : >"$FAKE_LAKE_LOG"
-PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1 ||
   { cat "$TMP_ROOT/output.log" >&2; fail "collision check split a module path at U+2028"; }
 grep -qxF "${separated//\//.}" "$FAKE_LEAN_INPUT" ||
@@ -638,7 +639,7 @@ rm "$TMP_ROOT/repo/$separated.lean" "$TMP_ROOT/repo/.lake/build/lib/lean/$separa
 # A passing check leaves no temporary file behind.
 mkdir -p "$TMP_ROOT/collision-tmp-pass"
 TMPDIR="$TMP_ROOT/collision-tmp-pass" PATH="$FAKE_BIN:$PATH" \
-  "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" >"$TMP_ROOT/output.log" 2>&1 ||
+  "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" >"$TMP_ROOT/output.log" 2>&1 ||
   { cat "$TMP_ROOT/output.log" >&2; fail "collision check failed with its own TMPDIR"; }
 # Other tools may write there too; the check's own files all start with `atlas-`.
 ! compgen -G "$TMP_ROOT/collision-tmp-pass/atlas-*" >/dev/null ||
@@ -646,7 +647,7 @@ TMPDIR="$TMP_ROOT/collision-tmp-pass" PATH="$FAKE_BIN:$PATH" \
 # A tracked source missing from the working tree is not imported by the audit either.
 mv "$TMP_ROOT/repo/WantedExt/Nested/Sentinel.lean" "$TMP_ROOT/Sentinel.lean"
 : >"$FAKE_LAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed without a tracked source"
 fi
@@ -659,7 +660,7 @@ mv "$TMP_ROOT/Sentinel.lean" "$TMP_ROOT/repo/WantedExt/Nested/Sentinel.lean"
 mv "$TMP_ROOT/repo/WantedExt/Nested" "$TMP_ROOT/repo/WantedExt/Linked"
 ln -s Linked "$TMP_ROOT/repo/WantedExt/Nested"
 : >"$FAKE_LAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed a source under a symlinked directory"
 fi
@@ -673,7 +674,7 @@ mv "$TMP_ROOT/repo/WantedExt/Linked" "$TMP_ROOT/repo/WantedExt/Nested"
 # beside that source and in its place.
 cp "$TMP_ROOT/repo/WantedExt/Nested/Sentinel.lean" "$TMP_ROOT/repo/WantedExt/Nested.Sentinel.lean"
 : >"$FAKE_LAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed a source beside one with its module name"
 fi
@@ -683,7 +684,7 @@ grep -qF 'FAIL [declaration collisions]: WantedExt/Nested.Sentinel.lean is not t
 [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean with a same-name source"
 rm "$TMP_ROOT/repo/WantedExt/Nested/Sentinel.lean"
 : >"$FAKE_LAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed a renamed source"
 fi
@@ -701,20 +702,20 @@ printf '#!/usr/bin/env bash\ncase "$*" in *atlas-audited-libraries*) exit 1 ;; e
 chmod +x "$FAKE_MKTEMP/mktemp"
 : >"$FAKE_LAKE_LOG"
 if TMPDIR="$TMP_ROOT/collision-tmp" PATH="$FAKE_MKTEMP:$FAKE_BIN:$PATH" \
-  "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" >"$TMP_ROOT/output.log" 2>&1; then
+  "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed without its temporary files"
 fi
 ! compgen -G "$TMP_ROOT/collision-tmp/atlas-*" >/dev/null ||
   fail "collision check left a temporary file behind"
 [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean without its temporary files"
 # The audited libraries are read from the audit; a malformed list fails before Lean runs.
-cp "$TMP_ROOT/repo/scripts/audit_compiled_modules.py" "$TMP_ROOT/audit_compiled_modules.py"
+cp "$TMP_ROOT/repo/scripts/checks/audit_compiled_modules.py" "$TMP_ROOT/audit_compiled_modules.py"
 for roots in '()' "('MathlibExt\\nMathlibExtTest',)" "('MathlibExt', 'MathlibExt')" \
   "('MathlibExt', 'Bad/Name')" "('MathlibExt', 1)"; do
-  cp "$TMP_ROOT/audit_compiled_modules.py" "$TMP_ROOT/repo/scripts/"
-  printf 'ROOTS = %s\n' "$roots" >>"$TMP_ROOT/repo/scripts/audit_compiled_modules.py"
+  cp "$TMP_ROOT/audit_compiled_modules.py" "$TMP_ROOT/repo/scripts/checks/"
+  printf 'ROOTS = %s\n' "$roots" >>"$TMP_ROOT/repo/scripts/checks/audit_compiled_modules.py"
   : >"$FAKE_LAKE_LOG"
-  if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+  if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
     >"$TMP_ROOT/output.log" 2>&1; then
     fail "collision check accepted ROOTS = $roots"
   fi
@@ -723,24 +724,24 @@ for roots in '()' "('MathlibExt\\nMathlibExtTest',)" "('MathlibExt', 'MathlibExt
   [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean with ROOTS = $roots"
 done
 # Other valid libraries are imported as given.
-cp "$TMP_ROOT/audit_compiled_modules.py" "$TMP_ROOT/repo/scripts/"
-printf '%s\n' "ROOTS = ('WantedExt', 'MathlibExt')" >>"$TMP_ROOT/repo/scripts/audit_compiled_modules.py"
+cp "$TMP_ROOT/audit_compiled_modules.py" "$TMP_ROOT/repo/scripts/checks/"
+printf '%s\n' "ROOTS = ('WantedExt', 'MathlibExt')" >>"$TMP_ROOT/repo/scripts/checks/audit_compiled_modules.py"
 : >"$FAKE_LAKE_LOG"
-PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1 ||
   { cat "$TMP_ROOT/output.log" >&2; fail "collision check failed on other audited libraries"; }
 printf '%s\n' MathlibExt.Nested.Sentinel MathlibExt.Nested.Étale WantedExt.Nested.Sentinel |
   LC_ALL=C sort >"$TMP_ROOT/expected-modules"
 LC_ALL=C sort "$FAKE_LEAN_INPUT" | diff -u "$TMP_ROOT/expected-modules" - >&2 ||
   fail "collision check ignored the audited libraries"
-cp "$TMP_ROOT/audit_compiled_modules.py" "$TMP_ROOT/repo/scripts/"
+cp "$TMP_ROOT/audit_compiled_modules.py" "$TMP_ROOT/repo/scripts/checks/"
 if env PATH="$FAKE_BIN:$PATH" FAKE_LAKE_STATUS=1 \
-  "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" >"$TMP_ROOT/output.log" 2>&1; then
+  "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed a failed Lean import"
 fi
 rm "$TMP_ROOT/repo/.lake/build/lib/lean/Domains/Nested/Sentinel.olean"
 : >"$FAKE_LAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed without a compiled module"
 fi
@@ -758,7 +759,7 @@ exit 74
 SH
 chmod +x "$FAKE_GIT/git"
 : >"$FAKE_LAKE_LOG"
-if PATH="$FAKE_GIT:$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" \
+if PATH="$FAKE_GIT:$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed a partial module list"
 fi
@@ -769,7 +770,7 @@ grep -q 'could not list the compiled modules' "$TMP_ROOT/output.log" ||
 # file name with a dot or a line break, which would change the module name read back.
 printf '%s\n' stale >"$TMP_ROOT/repo/modules.txt"
 rm "$TMP_ROOT/repo/.lake/build/lib/lean/WantedExt/Nested/Sentinel.olean"
-if (cd "$TMP_ROOT/repo" && scripts/list_v2_modules.sh modules.txt) >"$TMP_ROOT/output.log" 2>&1; then
+if (cd "$TMP_ROOT/repo" && scripts/checks/list_v2_modules.sh modules.txt) >"$TMP_ROOT/output.log" 2>&1; then
   fail "module list passed without a compiled module"
 fi
 [[ ! -e "$TMP_ROOT/repo/modules.txt" ]] || fail "failed module list left a list behind"
@@ -778,7 +779,7 @@ for name in 'Dotted.Name' $'Line\nBreak' $'Carriage\rReturn'; do
   printf '%s\n' 'def odd : Nat := 1' >"$TMP_ROOT/repo/MathlibExt/Nested/$name.lean"
   : >"$TMP_ROOT/repo/.lake/build/lib/lean/MathlibExt/Nested/$name.olean"
   git -C "$TMP_ROOT/repo" add "MathlibExt/Nested/$name.lean"
-  if (cd "$TMP_ROOT/repo" && scripts/list_v2_modules.sh modules.txt) >"$TMP_ROOT/output.log" 2>&1; then
+  if (cd "$TMP_ROOT/repo" && scripts/checks/list_v2_modules.sh modules.txt) >"$TMP_ROOT/output.log" 2>&1; then
     fail "module list accepted the file name ${name@Q}"
   fi
   grep -qF "Module path is not a Lean module name (a directory or file name contains a dot or a line break): MathlibExt/Nested/${name%%[$'\n\r']*}" \
@@ -786,7 +787,7 @@ for name in 'Dotted.Name' $'Line\nBreak' $'Carriage\rReturn'; do
   [[ ! -e "$TMP_ROOT/repo/modules.txt" ]] || fail "failed module list left a list behind"
   git -C "$TMP_ROOT/repo" rm -q --cached "MathlibExt/Nested/$name.lean"
 done
-(cd "$TMP_ROOT/repo" && scripts/list_v2_modules.sh modules.txt) >"$TMP_ROOT/output.log" 2>&1 ||
+(cd "$TMP_ROOT/repo" && scripts/checks/list_v2_modules.sh modules.txt) >"$TMP_ROOT/output.log" 2>&1 ||
   { cat "$TMP_ROOT/output.log" >&2; fail "module list failed on valid modules"; }
 grep -qx 'MathlibExt.Nested.Étale' "$TMP_ROOT/repo/modules.txt" ||
   fail "module list dropped a non-ASCII module"
@@ -796,13 +797,13 @@ printf '%s\n' CSLibExt.Nested.Sentinel Domains.Nested.Sentinel MathlibExt.Nested
   LC_ALL=C sort >"$TMP_ROOT/expected-modules"
 LC_ALL=C sort "$TMP_ROOT/repo/modules.txt" | diff -u "$TMP_ROOT/expected-modules" - >&2 ||
   fail "module list does not default to the five v2 libraries"
-(cd "$TMP_ROOT/repo" && scripts/list_v2_modules.sh modules.txt DomainsTest WantedExt) \
+(cd "$TMP_ROOT/repo" && scripts/checks/list_v2_modules.sh modules.txt DomainsTest WantedExt) \
   >"$TMP_ROOT/output.log" 2>&1 ||
   { cat "$TMP_ROOT/output.log" >&2; fail "module list failed on named libraries"; }
 printf '%s\n' DomainsTest.Nested.Sentinel WantedExt.Nested.Sentinel |
   diff -u - "$TMP_ROOT/repo/modules.txt" >&2 || fail "module list ignored the named libraries"
 for library in 'MathlibExt/Nested' '*' '' '-x'; do
-  if (cd "$TMP_ROOT/repo" && scripts/list_v2_modules.sh modules.txt "$library") \
+  if (cd "$TMP_ROOT/repo" && scripts/checks/list_v2_modules.sh modules.txt "$library") \
     >"$TMP_ROOT/output.log" 2>&1; then
     fail "module list accepted the library name ${library@Q}"
   fi
@@ -813,7 +814,7 @@ done
 # A named library that is not a directory of its own fails instead of listing nothing.
 ln -s MathlibExt "$TMP_ROOT/repo/Linked"
 for library in NotALibrary Linked; do
-  if (cd "$TMP_ROOT/repo" && scripts/list_v2_modules.sh modules.txt MathlibExt "$library") \
+  if (cd "$TMP_ROOT/repo" && scripts/checks/list_v2_modules.sh modules.txt MathlibExt "$library") \
     >"$TMP_ROOT/output.log" 2>&1; then
     fail "module list accepted the missing library $library"
   fi
@@ -822,13 +823,13 @@ for library in NotALibrary Linked; do
   [[ ! -e "$TMP_ROOT/repo/modules.txt" ]] || fail "failed module list left a list behind"
 done
 rm "$TMP_ROOT/repo/Linked"
-grep -qx '          scripts/list_v2_modules.sh v2-modules.txt' \
+grep -qx '          scripts/checks/list_v2_modules.sh v2-modules.txt' \
   "$REPO_ROOT/.github/workflows/blueprint-pages.yml" ||
   fail "wiki dump does not use the shared module list"
-grep -qx 'scripts/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {' \
-  "$REPO_ROOT/scripts/check_declaration_collisions.sh" ||
+grep -qx 'scripts/checks/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {' \
+  "$REPO_ROOT/scripts/checks/check_declaration_collisions.sh" ||
   fail "collision check does not use the shared module list"
-grep -qx '  run_check "declaration collisions" scripts/check_declaration_collisions.sh' \
+grep -qx '  run_check "declaration collisions" scripts/checks/check_declaration_collisions.sh' \
   "$REPO_ROOT/scripts/check.sh" || fail "build checks do not run the collision check"
 
 # Build checks run diagnostics, then collisions, then the compiled audit, which takes
@@ -836,12 +837,12 @@ grep -qx '  run_check "declaration collisions" scripts/check_declaration_collisi
 # reported; with ATLAS_CHECK_FAIL_FAST=1, which CI sets for merge groups only, check.sh
 # stops at the first failing check.
 ORDER="$TMP_ROOT/build-order"
-rm -rf "$ORDER" && mkdir -p "$ORDER/scripts"
+rm -rf "$ORDER" && mkdir -p "$ORDER/scripts/checks"
 cp "$REPO_ROOT/scripts/check.sh" "$ORDER/scripts/"
 for check in check_diagnostics check_declaration_collisions check_axioms; do
   printf '#!/usr/bin/env bash\necho %s >>"$CHECK_LOG"\nexit "${FAIL_%s:-0}"\n' "$check" "$check" \
-    >"$ORDER/scripts/$check.sh"
-  chmod +x "$ORDER/scripts/$check.sh"
+    >"$ORDER/scripts/checks/$check.sh"
+  chmod +x "$ORDER/scripts/checks/$check.sh"
 done
 run_build_checks() {
   : >"$TMP_ROOT/check-calls"
@@ -933,27 +934,28 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 # and their list in CONTRIBUTING.md, the build's cache inputs, the task list's graph data, and the
 # queue preflight, which follows this repository's own files), or have not been shown to read only
 # those.
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_diagnostics_scan.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_codex_workflow.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_merge_queue_checks.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_health_enumeration.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_diagnostics_scan.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_build_trims.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_next_task.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts/queue" -p 'test_*.py' -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_shims.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_ci_build_trims.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_next_task.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_queue_checks.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.py -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_tau_ceti.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_statement_quality.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_audit_parallel.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_formal_math_sync.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_remerge_bookkeeping.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_public_references.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_public_reference_workflow.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_bump_cache_workflow.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_pipeline_health.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_tau_ceti.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_statement_quality.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_remerge_bookkeeping.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_bump_cache_workflow.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_pipeline_health.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_folder.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_rename_blueprint_to_graph.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"
   python3 "$REPO_ROOT/scripts/bump/test_bump_branch.py"
 else

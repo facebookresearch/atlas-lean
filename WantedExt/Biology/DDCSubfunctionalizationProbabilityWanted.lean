@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.DDCFixationChain
+public import Domains.Biology.PopulationGenetics.DDCFixationChain
 public import MathlibExt.Probability.FiniteMarkovChain
 public import Mathlib.Basic.ENNReal.Basic
 public import Mathlib.Order.Interval.Finset.Basic
