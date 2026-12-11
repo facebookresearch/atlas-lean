@@ -23,8 +23,10 @@ updated to the old mass of the true message equals the mutual information of the
 output in nats, equivalently the prior message entropy minus its mean posterior entropy.
 Zero joint masses contribute nothing.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §23.1, (23.1), p. 444, for one update at a fixed history.
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §23.1, (23.1), p. 444, for the one-step expected log posterior gain, and §3.2,
+Theorem 3.4(b), (3.3), p. 44, for the entropy difference. The finite normalization and zero-mass
+cases are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem feedback_posterior_drift {M X Y : Type*} [Fintype M] [Fintype X] [Fintype Y]
     [DecidableEq X] (p : M → ℝ) (e : M → X) (W : X → Y → ℝ) (hp : ∀ i, 0 ≤ p i)
