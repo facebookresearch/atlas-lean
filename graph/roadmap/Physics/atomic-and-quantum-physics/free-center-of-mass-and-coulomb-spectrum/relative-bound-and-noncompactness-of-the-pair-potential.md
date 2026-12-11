@@ -10,8 +10,8 @@ On $L^2(\mathbb R^6)$ write $H_0=-\Delta_{y_1}-\Delta_{y_2}$, $D(H_0)=H^2(\mathb
 
 ## Proof depends on
 
-- [Compact operators send weakly null sequences to norm null sequences](../../../Analysis/operator-theory/compact-and-fredholm/complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): the free resolvent commutes with center translations and so does the potential. The images of those inputs have the same nonzero norm, contradicting compactness.
-- [An orthonormal sequence tends weakly to $0$](../../../Analysis/hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-apply-at-top-zero.md): as an independent check, translate a single nonzero smooth compactly supported test away from the collision set in the center direction, with disjoint supports. The normalized translates of its free-resolvent input are orthonormal.
+- [Compact operators send weakly null sequences to norm null sequences](../../../Analysis/operator-theory/compact-and-fredholm/complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): $V(H_0-iI)^{-1}$ sends these normalized inputs to the corresponding translates of $Vf$, divided by the same norm. For $\gamma\ne0$ their common positive norm rules out compactness.
+- [An orthonormal sequence tends weakly to $0$](../../../Analysis/hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-apply-at-top-zero.md): start with a smooth compactly supported $f$ already supported away from $y_2=0$, with $Vf\ne0$. Translate $(H_0-iI)f$ in the center coordinate to get disjoint supports; after division by their common norm these inputs are orthonormal.
 
 ## Expansion
 
@@ -19,4 +19,4 @@ Attach the lifted three-dimensional relative-bound-zero estimate in Theorem 11.1
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=288), 2nd ed., AMS Graduate Studies in Mathematics 157, §11.1, discussion immediately after (11.4), p. 276, and Theorem 11.1 with proof, p. 277; definition of relative bound (6.1), p. 157, and of relative compactness (5.17), pp. 151–152.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=288), 2nd ed., AMS Graduate Studies in Mathematics 157, §11.1, discussion immediately after (11.4), p. 276, and Theorem 11.1 with proof, p. 277; definition of relative bound (6.1), p. 157, and of relative compactness (5.17), pp. 151–152. Teschl states the failure of relative compactness and notes the absence of decay along the free center; the disjoint-translate test is an independent verification. For the perturbation implication see Theorem 6.4, p. 159.
