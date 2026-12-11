@@ -11,16 +11,16 @@ such that $h(f^N(x))=\sigma(h(x))$ for every $x\in\Lambda$, where $(\sigma s)_j=
 ## Depends on
 
 - [Transverse homoclinic point](transversality-at-a-homoclinic-point.md)
-- [Hyperbolic linear map](../../../smooth-dynamics/stable-manifold-theorem/is-hyperbolic-linear.md)
-- [Hyperbolic invariant set](../../../smooth-dynamics/shadowing-lemma/is-hyperbolic.md)
-- [Full shift space](../full-shift-space.md)
-- [Unit shift](../unit-shift.md)
+- [Hyperbolic linear map](../is-hyperbolic-linear.md)
+- [Hyperbolic invariant set](../../shadowing-lemma/is-hyperbolic.md)
+- [Full shift space](../../../topological-symbolic-dynamics/full-shift-and-cellular-automata/full-shift-space.md)
+- [Unit shift](../../../topological-symbolic-dynamics/full-shift-and-cellular-automata/unit-shift.md)
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 
 ## Proof depends on
 
 - [Transversality along a homoclinic orbit](transversality-along-the-homoclinic-orbit.md)
-- [Topological conjugacy of the Smale horseshoe to the two-shift](../../../smooth-dynamics/bifurcations-and-chaotic-attractors/smale-horseshoe-symbolic-conjugacy.md)
+- [Topological conjugacy of the Smale horseshoe to the two-shift](../../bifurcations-and-chaotic-attractors/smale-horseshoe-symbolic-conjugacy.md)
 
 ## Expansion
 

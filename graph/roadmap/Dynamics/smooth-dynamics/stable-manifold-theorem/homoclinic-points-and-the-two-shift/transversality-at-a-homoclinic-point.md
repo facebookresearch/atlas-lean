@@ -6,13 +6,14 @@ $$
 T_qW^s(p)+T_qW^u(p)=T_qM.
 $$
 
-The two spaces on the left consist of the tangent vectors to the respective manifold branches at $q$.
+Here $T_qM=\mathbb R^d$, and $T_qW^s(p)$, $T_qW^u(p)$ denote the linear spans of the velocities $c'(0)$ of $C^1$ curves $c:(-\varepsilon,\varepsilon)\to W^s(p)$, respectively $W^u(p)$, with $c(0)=q$.
 
 ## Depends on
 
 - [Homoclinic point of a diffeomorphism](homoclinic-point-of-a-diffeomorphism.md)
 - [Stable and unstable manifolds by exponential convergence of iterates](stable-and-unstable-manifolds-by-iteration.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Sources
 

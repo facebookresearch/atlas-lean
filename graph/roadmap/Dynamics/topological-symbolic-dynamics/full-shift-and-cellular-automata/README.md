@@ -10,7 +10,3 @@
 - [Joint periodic growth rate](joint-periodic-growth-rate.md)
 - [Whether finitely many automorphisms of a full shift generate a given infinite abelian group is undecidable](abelian-group-generated-by-automorphisms.md)
 - [Whether two automorphisms of a full shift generate a free group of rank two is undecidable](free-group-generated-by-two-automorphisms.md)
-
-## Full shifts in smooth dynamics
-
-- [Homoclinic points and the two-shift](homoclinic-points-and-the-two-shift/README.md)

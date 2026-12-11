@@ -11,7 +11,7 @@ where both manifolds are global and belong to the same fixed point.
 ## Depends on
 
 - [Stable and unstable manifolds by exponential convergence of iterates](stable-and-unstable-manifolds-by-iteration.md)
-- [Hyperbolic linear map](../../../smooth-dynamics/stable-manifold-theorem/is-hyperbolic-linear.md)
+- [Hyperbolic linear map](../is-hyperbolic-linear.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Sources
@@ -20,4 +20,4 @@ where both manifolds are global and belong to the same fixed point.
 
 ## Related topics
 
-- [Global leaves and homoclinic points of the cat map](../../../smooth-dynamics/stable-manifold-theorem/global-leaves-and-homoclinic-points-of-the-cat-map.md)
+- [Global leaves and homoclinic points of the cat map](../global-leaves-and-homoclinic-points-of-the-cat-map.md)

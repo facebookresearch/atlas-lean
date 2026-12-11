@@ -11,7 +11,7 @@ where $k$ ranges over integers and negative iterates use $f^{-1}$. The sign $+1$
 
 ## Depends on
 
-- [Euclidean space $\mathbb{R}^n$ for local stable and unstable sets](../../../smooth-dynamics/stable-manifold-theorem/e.md)
+- [Euclidean space $\mathbb{R}^n$ for local stable and unstable sets](../e.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Sources
@@ -20,5 +20,5 @@ where $k$ ranges over integers and negative iterates use $f^{-1}$. The sign $+1$
 
 ## Related topics
 
-- [Local stable and unstable sets at a hyperbolic fixed point](../../../smooth-dynamics/stable-manifold-theorem/stable-unstable-manifolds-exist.md)
-- [Global leaves and homoclinic points of the cat map](../../../smooth-dynamics/stable-manifold-theorem/global-leaves-and-homoclinic-points-of-the-cat-map.md)
+- [Local stable and unstable sets at a hyperbolic fixed point](../stable-unstable-manifolds-exist.md)
+- [Global leaves and homoclinic points of the cat map](../global-leaves-and-homoclinic-points-of-the-cat-map.md)
