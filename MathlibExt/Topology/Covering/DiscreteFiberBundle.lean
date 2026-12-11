@@ -51,9 +51,7 @@ private theorem charts_of_equiv [DiscreteTopology F] (hp : IsCoveringMap p)
     exact ⟨emptyChart, trivial⟩
   | inr hf =>
     have : DiscreteTopology (p ⁻¹' {b}) := (hp b).1
-    let e : (p ⁻¹' {b}) ≃ₜ F := { (h b).some with
-      continuous_toFun := continuous_of_discreteTopology
-      continuous_invFun := continuous_of_discreteTopology }
+    let e : (p ⁻¹' {b}) ≃ₜ F := (h b).some.toHomeomorphOfDiscrete
     have : Nonempty (p ⁻¹' {b}) := ⟨e.symm hf.some⟩
     exact ⟨(hp b).toTrivialization.transFiberHomeomorph e, (hp b).mem_toTrivialization_baseSet⟩
 
@@ -83,7 +81,9 @@ variable (p) (F)
 the topology induced by sending $(b,e)$ to $e$. This is generally not the disjoint-union
 topology of the individual fibers. The choice of model fiber does not affect the topology.
 
-Source: This description of the topology for the indexed family is derived here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, Example 4.42, p. 377, for a covering as a discrete-fiber bundle.
+The induced topology on the indexed total space is specified here. -/
 @[expose, instance_reducible] def topology : TopologicalSpace (TotalSpace F (fun b ↦ p ⁻¹' {b})) :=
   TopologicalSpace.induced (fun z ↦ z.2.val) inferInstance
 
@@ -94,7 +94,9 @@ of a map has a total space canonically homeomorphic to the original space when e
 with the topology induced by forgetting the base coordinate. The projection is the original
 map under this homeomorphism.
 
-Source: This identification and its topology are derived here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, Example 4.42, p. 377, for the discrete-bundle setting.
+The canonical identification for an arbitrary map with this induced topology is derived here. -/
 @[expose] def totalHomeomorph : (TotalSpace F (fun b ↦ p ⁻¹' {b})) ≃ₜ E where
   toFun z := z.2.val
   invFun z := ⟨p z, z, rfl⟩
@@ -116,7 +118,9 @@ omit [TopologicalSpace B] [TopologicalSpace F] in
 homeomorphism from the total space of the actual fibers to the domain, projecting to the
 base is exactly the original map, without a change of coordinates in the base.
 
-Source: The projection formula is derived here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, Example 4.42, p. 377, for the discrete-bundle setting.
+The formula for the projection of the indexed family is derived here. -/
 theorem proj_eq : π F (fun b ↦ p ⁻¹' {b}) = p ∘ totalHomeomorph p F :=
   funext fun z ↦ z.2.2.symm
 
@@ -184,22 +188,14 @@ here, and the cardinality comparison uses connectedness rather than path transpo
   have := (hp b).1
   exact bundle hp (fun x ↦ congrArg Cardinal.lift (hp.cardinalMk_fiber_eq x b))
 
--- Restricting the base does not alter the fiber at a point that survives.
-private def restrictFiber (s : Set B) (b : s) :
-    ((s.restrictPreimage p) ⁻¹' {b}) ≃ (p ⁻¹' {b.val}) where
-  toFun z := ⟨z.val.val, congrArg Subtype.val (show s.restrictPreimage p z.val = b from z.2)⟩
-  invFun z := ⟨⟨z.val, by
-    change p z.val ∈ s; rw [show p z.val = b.val from z.2]; exact b.2⟩, Subtype.ext z.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
 variable (p)
 
 /-- **The sheet-number stratum of a base point.** This is the set of base points with
 fibers of the same cardinality as the fiber at the chosen point. It distinguishes different
 infinite cardinalities as well as different finite sheet numbers.
 
-Source: This stratum is defined here using the sheet number of a covering. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, §1.3, p. 56, for sheet cardinality. Its level set is used here. -/
 @[expose] def sheetStratum (b : B) : Set B :=
   {x | Cardinal.mk (p ⁻¹' {x}) = Cardinal.mk (p ⁻¹' {b})}
 variable {p}
@@ -227,7 +223,8 @@ author's online edition, Example 4.42, p. 377. -/
   have hcov : IsCoveringMap (s.restrictPreimage p) := hp.restrictPreimage s
   have := (hp b).1
   refine bundle hcov fun x ↦ Cardinal.lift_mk_eq'.mpr ?_
-  exact ⟨(restrictFiber s x).trans (Cardinal.eq.mp x.2).some⟩
+  exact ⟨((hp x.val).restrictPreimage s x.property).fiberHomeomorph.symm.toEquiv.trans
+    (Cardinal.eq.mp x.property).some⟩
 
 end FiberFamily
 end IsCoveringMap
@@ -241,20 +238,23 @@ in a discrete-fiber bundle chart. On the overlap with a second chart, the corres
 label in that chart is a locally constant function of the base point. In particular, this
 applies even when the discrete model fiber is infinite.
 
-Source: This statement about changes of sheet labels is derived here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, Example 4.42, p. 377, for discrete-fiber bundle charts.
+Local constancy of the change of an individual label is derived here. -/
 theorem isLocallyConstant_sheetPermutation_apply [DiscreteTopology F] (i : F) :
     IsLocallyConstant (fun b : (t.baseSet ∩ s.baseSet : Set B) ↦ t.coordChange s b i) := by
   apply (IsLocallyConstant.iff_continuous _).mpr
   exact continuous_snd.comp <| s.toOpenPartialHomeomorph.continuousOn.comp_continuous
-    (t.toOpenPartialHomeomorph.continuousOn_symm.comp_continuous
-      (continuous_subtype_val.prodMk continuous_const) (fun b ↦ t.mem_target.mpr b.2.1))
+    (t.continuousOn_symm_prodMk_left.comp_continuous continuous_subtype_val (fun b ↦ b.2.1))
     (fun b ↦ s.mem_source.mpr (by rw [t.proj_symm_apply' b.2.1]; exact b.2.2))
 
 /-- **For a finite covering, the entire change of sheet labels is locally constant.**
 On an overlap of charts with finite discrete model fiber, there is a neighborhood of each
 point on which the whole permutation of the fiber is fixed simultaneously.
 
-Source: This finite-sheet strengthening is derived here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, Example 4.42, p. 377, for discrete-fiber bundle charts.
+Simultaneous local constancy for a finite set of labels is derived here. -/
 theorem isLocallyConstant_sheetPermutation [DiscreteTopology F] [Finite F] :
     IsLocallyConstant (fun b : (t.baseSet ∩ s.baseSet : Set B) ↦
       (t.coordChangeHomeomorph s b.2.1 b.2.2).toEquiv) := by
