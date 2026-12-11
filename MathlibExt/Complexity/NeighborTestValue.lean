@@ -53,8 +53,9 @@ nonexceptional vertex has value at most $s+\lambda$, acceptance at least $s+2\la
 forces the exceptional fraction to be at least $\lambda$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 7.40, p. 192; Exercise 7.30(b–c), p. 202.
-This is the local value identity and threshold step, not a hardness statement. -/
+May 2021 edition, Exercise 7.30(b–c), p. 202, asks for a neighbor-average identity and
+threshold implication for the reduction associated with Theorem 7.40. The general finite
+local-test formulation with independently sampled neighbors is proved here. -/
 theorem neighbor_test_value {U R E P V Q : Type*} [Fintype U] [Nonempty U] [Fintype R]
     [Nonempty R] [Fintype E] [Nonempty E] (q : ℕ) (T : LocalTest P Bool R (Fin q))
     (endpt : U → E → V) (move : U → E → P → Q) (ans : V → Q → Bool) :
