@@ -42,4 +42,17 @@ theorem exists_cycle_with_only_missingEdge {V : Type*} {H G : SimpleGraph V} (hH
     · exact Or.inl h
     · exact Or.inr (q.edges_subset_edgeSet (he ▸ h))
 
+/-- For a walk in a simple graph, any two vertices on its support remain connected after the
+deletion of any single edge not traversed by the walk. The walk need not be closed or simple.
+
+Sources: R. Diestel, *Graph Theory*, 5th ed., §1.3 (walks and connectedness); derived here. -/
+theorem Walk.reachable_deleteEdge_of_mem_support {V : Type*} {G : SimpleGraph V} {a b x y : V}
+    (p : G.Walk a b) (hx : x ∈ p.support) (hy : y ∈ p.support) {e : Sym2 V} (he : e ∉ p.edges) :
+    (G.deleteEdges {e}).Reachable x y := by
+  let q := p.transfer (G.deleteEdges {e}) (fun f hf => by
+    rw [edgeSet_deleteEdges]
+    exact ⟨p.edges_subset_edgeSet hf, fun heq => he (heq ▸ hf)⟩)
+  have hs : q.support = p.support := p.support_transfer ..
+  exact q.reachable_of_mem_support (hs ▸ hx) (hs ▸ hy)
+
 end SimpleGraph

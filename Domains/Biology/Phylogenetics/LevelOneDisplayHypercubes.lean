@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Phylogenetics.TreeOfBlobs
-public import CSLibExt.Biology.ComputationalBiology.RootedSPRAgreementForestDefs
+public import Domains.Biology.Phylogenetics.RootedClusterSPR
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.SimpleGraph.HypercubeHamiltonian
 import Mathlib.Data.Fintype.EquivFin
@@ -172,27 +172,6 @@ theorem maximum_displayedClusters_iff : (Set.range N.displayedClusters).ncard =
     2 ^ Nat.card N.Reticulation ↔ Function.Injective N.displayedClusters := by
   rw [← N.card_switching, ← Set.ncard_univ (α := N.Switching), ← Set.image_univ,
     Set.ncard_image_iff, Set.injOn_univ]
-
-/-- Pruning the pendant cluster `A` from a rooted tree with cluster family `H` removes `A` from
-all clusters, discards empty results and identifies equal results. This set formula is defined
-for any family of subsets, without requiring that `A` is a cluster.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 and proof of Theorem 6.8. -/
-def prunedClusters {X : Type*} (H : Set (Set X)) (A : Set X) : Set (Set X) :=
-  {B | B.Nonempty ∧ ∃ C ∈ H, C \ A = B}
-
-/-- The one-prune-and-regraft graph on a set `P` of rooted trees represented by cluster families.
-Two distinct families are joined if they contain a common pendant cluster `A`, agree on all its
-subclusters, and give the same remaining tree after pruning `A`. On arbitrary families the same
-formula simply defines a simple graph.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 and proof of Theorem 6.8 (line 6). -/
-def clusterSPRGraph {X : Type*} (P : Set (Set (Set X))) : SimpleGraph P where
-  Adj H K := H ≠ K ∧ ∃ A, A ∈ H.1 ∧ A ∈ K.1 ∧
-    (∀ B ⊆ A, B ∈ H.1 ↔ B ∈ K.1) ∧ prunedClusters H.1 A = prunedClusters K.1 A
-  symm.symm := fun _ _ ⟨hne, A, hH, hK, hsub, hprune⟩ =>
-    ⟨hne.symm, A, hK, hH, fun B hB => (hsub B hB).symm, hprune.symm⟩
-  loopless.irrefl := fun _ h => h.1 rfl
 
 private abbrev Reach (s : N.Switching) := Relation.ReflTransGen (N.switchedDigraph s).Adj
 
@@ -613,16 +592,10 @@ private theorem undirected_adj {a b : V} (h : N.toDigraph.Adj a b) :
   · obtain ⟨e, he, he'⟩ := h
     exact ⟨e, Or.inl ⟨he, he'⟩⟩
 
-/-- Let `u → v` be an arc of a finite rooted binary network whose underlying undirected edge is a
-bridge. The cluster below `v` is independent of every reticulation choice: a label belongs to it
-exactly when its leaf is reachable from `v` after the undirected bridge is deleted.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2–3 and proof of Lemma 5.5;
-the bridge formulation is derived here. -/
-theorem switchedCluster_eq_bridgeSide {u v : V} (huv : N.toDigraph.Adj u v)
-    (hb : N.toGraph.toSimpleGraph.IsBridge s(⟨u, trivial⟩, ⟨v, trivial⟩)) (s : N.Switching) :
-    N.switchedCluster s v = {x | (N.toGraph.toSimpleGraph.deleteEdges
-      {s(⟨u, trivial⟩, ⟨v, trivial⟩)}).Reachable ⟨v, trivial⟩ ⟨N.leaf x, trivial⟩} := by
+private theorem bridge_reach {u v : V} (huv : N.toDigraph.Adj u v)
+    (hb : N.toGraph.toSimpleGraph.IsBridge s(N.vertex u, N.vertex v)) (s : N.Switching) (w : V) :
+    N.Reach s v w ↔ (N.toGraph.toSimpleGraph.deleteEdges
+      {s(N.vertex u, N.vertex v)}).Reachable (N.vertex v) (N.vertex w) := by
   let G := N.toGraph.toSimpleGraph
   let e := s(N.vertex u, N.vertex v)
   let side (w : V) := (G.deleteEdges {e}).Reachable (N.vertex v) (N.vertex w)
@@ -656,9 +629,20 @@ theorem switchedCluster_eq_bridgeSide {u v : V} (huv : N.toDigraph.Adj u v)
       rcases cross (N.switched_le s h) with ⟨_, he⟩ | h'
       · exact he ▸ .refl
       · exact (ih (h'.mpr hbb)).tail h
-  ext x
   exact ⟨fun hx => stays (Relation.ReflTransGen.mono (fun _ _ h => N.switched_le s h) _ _ hx) hv,
-    enter ((N.switchedDigraph_isRootedTree s).2.2.2 (N.leaf x))⟩
+    enter ((N.switchedDigraph_isRootedTree s).2.2.2 w)⟩
+
+/-- Let `u → v` be an arc of a finite rooted binary network whose underlying undirected edge is a
+bridge. The cluster below `v` is independent of every reticulation choice: a label belongs to it
+exactly when its leaf is reachable from `v` after the undirected bridge is deleted.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2–3 and proof of Lemma 5.5;
+the bridge formulation is derived here. -/
+theorem switchedCluster_eq_bridgeSide {u v : V} (huv : N.toDigraph.Adj u v)
+    (hb : N.toGraph.toSimpleGraph.IsBridge s(⟨u, trivial⟩, ⟨v, trivial⟩)) (s : N.Switching) :
+    N.switchedCluster s v = {x | (N.toGraph.toSimpleGraph.deleteEdges
+      {s(⟨u, trivial⟩, ⟨v, trivial⟩)}).Reachable ⟨v, trivial⟩ ⟨N.leaf x, trivial⟩} := by
+  exact Set.ext fun x => N.bridge_reach huv hb s (N.leaf x)
 
 /-- A finite rooted binary network is **tree-child** if every vertex other than a labelled leaf
 has a child of indegree one. Such a child is either a tree vertex or a leaf.
@@ -700,6 +684,44 @@ private theorem disjoint_switching_of_incomparable {p q : V}
   exact (N.ancestors_comparable s (hA hx) (hB hx)).elim
     (fun h => hpq (N.ancestor_full h)) (fun h => hqp (N.ancestor_full h))
 
+-- Two clusters, rooted on the specified cycle, give three distinct membership signatures.
+private def CrossesAt (s t : N.Switching) (S : Set V) : Prop :=
+  ∃ u ∈ S, ∃ v ∈ S, ∃ x y z : X,
+    x ∈ N.switchedCluster s u ∧ x ∉ N.switchedCluster t v ∧
+    y ∉ N.switchedCluster s u ∧ y ∈ N.switchedCluster t v ∧
+    z ∈ N.switchedCluster s u ∧ z ∈ N.switchedCluster t v
+
+private theorem crosses_swap {s t : N.Switching} {S : Set V} (h : N.CrossesAt s t S) :
+    N.CrossesAt t s S := by
+  obtain ⟨u, hu, v, hv, x, y, z, hx, hx', hy, hy', hz, hz'⟩ := h
+  exact ⟨v, hv, u, hu, y, x, z, hy', hy, hx', hx, hz', hz⟩
+
+private theorem ne_of_crosses {s t : N.Switching} {S : Set V} (h : N.CrossesAt s t S) :
+    N.displayedClusters s ≠ N.displayedClusters t := by
+  obtain ⟨u, _, v, _, x, y, z, hx, hx', hy, hy', hz, hz'⟩ := h
+  intro he
+  have hmem : N.switchedCluster t v ∈ N.displayedClusters s :=
+    he ▸ (show N.switchedCluster t v ∈ N.displayedClusters t from ⟨⟨z, hz'⟩, v, rfl⟩)
+  obtain ⟨_, w, hw⟩ := hmem
+  rcases N.ancestors_comparable s hz (show z ∈ N.switchedCluster s w from hw.symm ▸ hz') with
+    h | h
+  · exact hy (h.trans (show y ∈ N.switchedCluster s w from hw.symm ▸ hy'))
+  · exact hx' (hw ▸ (show x ∈ N.switchedCluster s w from h.trans hx))
+
+private theorem crosses_incomparable (hN : N.IsTreeChild) (s t : N.Switching) (r : N.Reticulation)
+    {S : Set V} (hp : N.src (s r).1 ∈ S) (hq : N.src (t r).1 ∈ S)
+    (hpq : ¬ Relation.ReflTransGen N.toDigraph.Adj (N.src (s r).1) (N.src (t r).1))
+    (hqp : ¬ Relation.ReflTransGen N.toDigraph.Adj (N.src (t r).1) (N.src (s r).1)) :
+    N.CrossesAt s t S := by
+  let p := N.src (s r).1
+  let q := N.src (t r).1
+  obtain ⟨x, hx⟩ := hN.exists_persistent_leaf p
+  obtain ⟨y, hy⟩ := hN.exists_persistent_leaf q
+  obtain ⟨z, hz⟩ := hN.exists_persistent_leaf r.1
+  have hdis := fun σ => Set.disjoint_left.mp (N.disjoint_switching_of_incomparable hpq hqp σ)
+  exact ⟨p, hp, q, hq, x, y, z, hx s, hdis t (hx t), fun hm => hdis s hm (hy s), hy t,
+    (hz s).head (N.switched_incoming s r), (hz t).head (N.switched_incoming t r)⟩
+
 /-- Let two switchings of a finite rooted binary tree-child network choose incomparable parents
 of the same reticulation: neither chosen parent reaches the other in the original network.
 Their displayed trees have different cluster families, even if the switchings differ elsewhere.
@@ -711,23 +733,7 @@ theorem displayedClusters_ne_of_incomparable_parents (hN : N.IsTreeChild) (s t :
     (hpq : ¬ Relation.ReflTransGen N.toDigraph.Adj (N.src (s r).1) (N.src (t r).1))
     (hqp : ¬ Relation.ReflTransGen N.toDigraph.Adj (N.src (t r).1) (N.src (s r).1)) :
     N.displayedClusters s ≠ N.displayedClusters t := by
-  let p := N.src (s r).1
-  let q := N.src (t r).1
-  obtain ⟨x, hx⟩ := hN.exists_persistent_leaf p
-  obtain ⟨y, hy⟩ := hN.exists_persistent_leaf q
-  obtain ⟨z, hz⟩ := hN.exists_persistent_leaf r.1
-  have hsp : z ∈ N.switchedCluster s p := (hz s).head (N.switched_incoming s r)
-  have htq : z ∈ N.switchedCluster t q := (hz t).head (N.switched_incoming t r)
-  intro he
-  have hmem : N.switchedCluster t q ∈ N.displayedClusters s :=
-    he ▸ (show N.switchedCluster t q ∈ N.displayedClusters t from ⟨⟨z, htq⟩, q, rfl⟩)
-  obtain ⟨_, w, hw⟩ := hmem
-  rcases N.ancestors_comparable s hsp (show z ∈ N.switchedCluster s w from hw.symm ▸ htq) with
-    h | h
-  · have hsy : y ∈ N.switchedCluster s w := hw.symm ▸ hy t
-    exact Set.disjoint_left.mp (N.disjoint_switching_of_incomparable hpq hqp s) (h.trans hsy) (hy s)
-  · have hsx : x ∈ N.switchedCluster s w := h.trans (hx s)
-    exact Set.disjoint_left.mp (N.disjoint_switching_of_incomparable hpq hqp t) (hx t) (hw ▸ hsx)
+  exact N.ne_of_crosses (N.crosses_incomparable hN s t r (S := Set.univ) trivial trivial hpq hqp)
 
 private abbrev underlyingEdge (e : E) := s(N.vertex (N.src e), N.vertex (N.tgt e))
 
@@ -880,212 +886,173 @@ theorem IsLevelOne.isTreeChild {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOn
       (p.snd_mem_support_of_mem_edges hpe)
     exact N.isAcyclic u (.single ⟨e, he, (congrArg Subtype.val eq).symm⟩)
 
-section RootedDistance
 
-open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
-open Cslib.Bioinformatics.Phylogenetics.Splits
-open WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted
+private theorem full_antisymm {a b : V} (h : Relation.ReflTransGen N.toDigraph.Adj a b)
+    (h' : Relation.ReflTransGen N.toDigraph.Adj b a) : a = b := by
+  rcases Relation.reflTransGen_iff_eq_or_transGen.mp h with he | hp
+  · exact he.symm
+  · exact (N.isAcyclic a (hp.trans_left h')).elim
 
-variable {Y : Type} [Fintype Y] [DecidableEq Y]
+private theorem fixed_arc {a b : V} (h : N.toDigraph.Adj a b)
+    (hb : Nat.card {e // N.tgt e = b} ≠ 2) (s : N.Switching) : (N.switchedDigraph s).Adj a b := by
+  obtain ⟨e, h₁, h₂⟩ := h
+  exact ⟨e, h₁, h₂, fun hr => (hb hr).elim⟩
 
-/-- For a finite taxon type `Y` with distinguished root leaf `ρ`, the cluster family of a
-`ρ`-augmented binary tree consists of the ordinary taxon sets of all its clusters seen from `ρ`.
-The auxiliary label `ρ` belongs to none of these clusters.
+private theorem different_child (hN : N.IsLevelOne) {a q : V} (haq : N.toDigraph.Adj a q)
+    (hna : Nat.card {e // N.tgt e = a} ≠ 2) : ∃ b, N.toDigraph.Adj a b ∧ b ≠ q := by
+  obtain ⟨e, he, heq⟩ := haq
+  have hc : Nat.card {f // N.src f = a} = 2 := by
+    by_cases hr : a = N.root
+    · exact hr ▸ N.outdeg_root
+    rcases N.degree_cases a hr with h | h | h
+    · have hpos := (Nat.card_pos_iff (α := {f // N.src f = a})).mpr ⟨⟨⟨e, he⟩⟩, inferInstance⟩
+      omega
+    · exact h.2
+    · exact (hna h.1).elim
+  let e' : {f // N.src f = a} := ⟨e, he⟩
+  obtain ⟨f, hne, _⟩ := (Nat.card_eq_two_iff' e').mp hc
+  exact ⟨N.tgt f.1, ⟨f, f.2, rfl⟩, fun h => hne (Subtype.ext
+    (hN.1 (Prod.ext (f.2.trans he.symm) (h.trans heq.symm))))⟩
 
-Sources: Bordewich and Semple, *On the computational complexity of the rooted subtree prune
-and regraft distance* (2005), §2; Döcker, Linz and Semple, arXiv:2211.06549, §2. -/
-def rootedClusterFamily (ρ : Y) (T : UnrootedBinaryTree Y) : Set (Set Y) :=
-  {A | ∃ C ∈ clusterSet T ρ, (C : Set Y) = A}
+private theorem parent_cases {r : N.Reticulation} (s t : N.Switching) (hst : s r ≠ t r)
+    {a : V} (ha : N.toDigraph.Adj a r.1) : a = N.src (s r).1 ∨ a = N.src (t r).1 := by
+  obtain ⟨f, he, he'⟩ := ha
+  let g : {e // N.tgt e = r.1} := ⟨f, he'⟩
+  obtain ⟨u, _, hu⟩ := (Nat.card_eq_two_iff' (s r)).mp r.2
+  by_cases hg : g = s r
+  · exact .inl (he.symm.trans (congrArg (fun k => N.src k.1) hg))
+  · have eq := (hu g hg).trans (hu _ hst.symm).symm
+    exact .inr (he.symm.trans (congrArg (fun k => N.src k.1) eq))
 
-private abbrev TripletIn (H : Set (Set Y)) (a b c : Y) :=
-  ∃ C ∈ H, a ∈ C ∧ b ∈ C ∧ c ∉ C
+private theorem nonretic_of_mem_cycle (hN : N.IsLevelOne) {a} {c : N.toGraph.toSimpleGraph.Walk a a}
+    (hc : c.IsCycle) (r : N.Reticulation) (hr : N.vertex r.1 ∈ c.support) {v : V}
+    (hv : N.vertex v ∈ c.support) (hvr : v ≠ r.1) : Nat.card {e // N.tgt e = v} ≠ 2 :=
+  fun h => hvr (congrArg Subtype.val (hN.eq_reticulation_of_mem_cycle hc ⟨v, h⟩ r hv hr))
 
-private theorem rootedTriplet_iff (T : UnrootedBinaryTree Y) (ρ a b c : Y) :
-    Cslib.Bioinformatics.Phylogenetics.Splits.DisplaysQuartet T a b c ρ ↔
-      TripletIn (rootedClusterFamily ρ T) a b c := by
-  unfold Cslib.Bioinformatics.Phylogenetics.Splits.DisplaysQuartet
-  rw [← splitSet_eq_edgeSplits T ρ]
-  constructor
-  · rintro ⟨C, hC, ha, hb, hc, hρ⟩
-    rcases Finset.mem_union.mp hC with h | h
-    · exact ⟨C, ⟨C, h, rfl⟩, ha, hb, hc⟩
-    · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp h
-      exact (notMem_of_mem_clusterSet T ρ hD (by simpa using hρ)).elim
-  · rintro ⟨_, ⟨C, h, rfl⟩, ha, hb, hc⟩
-    exact ⟨C, Finset.mem_union_left _ h, ha, hb, hc, notMem_of_mem_clusterSet T ρ h⟩
+private theorem mem_cycle_parent (hN : N.IsLevelOne) {a} {c : N.toGraph.toSimpleGraph.Walk a a}
+    (hc : c.IsCycle) {r : N.Reticulation} (hr : N.vertex r.1 ∈ c.support) (s : N.Switching) :
+    N.vertex (N.src (s r).1) ∈ c.support := by
+  obtain ⟨d, hd, he⟩ := N.cycle_of_incoming hN (s r)
+  have hr' : N.vertex r.1 ∈ d.support :=
+    (congrArg (fun v => N.vertex v ∈ d.support) (s r).2).mp (d.snd_mem_support_of_mem_edges he)
+  exact c.fst_mem_support_of_mem_edges ((hN.2 d c hd hc ⟨_, hr', hr⟩ _).mp he)
 
-private theorem inside_triplet {ρ a b c : Y} {T U : UnrootedBinaryTree Y} {A : Set Y}
-    (hA : A ∈ rootedClusterFamily ρ T)
-    (hsub : ∀ D ⊆ A, D ∈ rootedClusterFamily ρ T → D ∈ rootedClusterFamily ρ U)
-    (ha : a ∈ A) (hc : c ∈ A) (h : TripletIn (rootedClusterFamily ρ T) a b c) :
-    TripletIn (rootedClusterFamily ρ U) a b c := by
-  obtain ⟨A', hA', rfl⟩ := hA
-  obtain ⟨_, ⟨C, hC, rfl⟩, h₁, h₂, h₃⟩ := h
-  have hn := (isBinaryHierarchy_clusterSet T ρ).2.2.2.1 C hC A' hA'
-  rcases hn with h₄ | h₄ | h₄
-  · exact ⟨C, hsub _ h₄ ⟨C, hC, rfl⟩, h₁, h₂, h₃⟩
-  · exact (h₃ (h₄ hc)).elim
-  · exact (Finset.disjoint_left.mp h₄ h₁ ha).elim
+private theorem cycle_prev_mem (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimpleGraph.Walk i i}
+    (hc : c.IsCycle) {p a q : V} (hp : N.vertex p ∈ c.support) (hq : N.vertex q ∈ c.support)
+    (hpa : Relation.ReflTransGen N.toDigraph.Adj p a) (haq : N.toDigraph.Adj a q) :
+    N.vertex a ∈ c.support := by
+  by_contra hnot
+  have he : s(N.vertex a, N.vertex q) ∉ c.edges := fun h => hnot (c.fst_mem_support_of_mem_edges h)
+  have hb : N.toGraph.toSimpleGraph.IsBridge s(N.vertex a, N.vertex q) := by
+    rw [Sym2.eq_swap]
+    exact hN.isBridge_of_incident_cycle c hc hq (N.undirected_adj haq).symm (Sym2.eq_swap ▸ he)
+  obtain ⟨s⟩ := N.switching_nonempty
+  have hqp := (N.bridge_reach haq hb s p).mpr (c.reachable_deleteEdge_of_mem_support hq hp he)
+  exact N.acyclic q (Relation.TransGen.tail' ((N.ancestor_full hqp).trans hpa) haq)
 
-omit [Fintype Y] [DecidableEq Y] in
-private theorem outside_triplet {a b c : Y} {H K : Set (Set Y)} {A : Set Y}
-    (he : prunedClusters H A = prunedClusters K A) (ha : a ∉ A) (hb : b ∉ A) (hc : c ∉ A)
-    (h : TripletIn H a b c) : TripletIn K a b c := by
-  obtain ⟨C, hC, h₁, h₂, h₃⟩ := h
-  have hw : C \ A ∈ prunedClusters H A := ⟨⟨a, h₁, ha⟩, C, hC, rfl⟩
-  rw [he] at hw
-  obtain ⟨_, D, hD, hDC⟩ := hw
-  have key (z : Y) (hz : z ∉ A) : z ∈ D ↔ z ∈ C := by
-    simpa [hz] using Set.ext_iff.mp hDC z
-  exact ⟨D, hD, (key a ha).mpr h₁, (key b hb).mpr h₂, fun hz => h₃ ((key c hc).mp hz)⟩
-
-/-- If the cluster families of two rooted binary trees on a finite label type with auxiliary root
-leaf `ρ` are adjacent in the prune-and-regraft graph of a family containing both, their rooted
-subtree-prune-and-regraft distance is exactly one (not merely at most one).
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 and Theorem 6.8, proof, line 6;
-Bordewich and Semple (2005), §2, the rooted agreement-forest representation of an rSPR move. -/
-theorem rsprDist_eq_one_of_clusterSPRGraph_adj {ρ : Y} {T U : UnrootedBinaryTree Y}
-    {P : Set (Set (Set Y))} {hT : rootedClusterFamily ρ T ∈ P} {hU : rootedClusterFamily ρ U ∈ P}
-    (h : (clusterSPRGraph P).Adj ⟨_, hT⟩ ⟨_, hU⟩) : rsprDist ρ T U = 1 := by
-  obtain ⟨hne, A, hA, hA', hsub, he⟩ := h
-  have hnot : ¬ T.Iso U := by
-    intro hTU
-    apply hne
-    apply Subtype.ext
-    simp only [rootedClusterFamily, clusterSet_eq_of_iso hTU ρ]
-  obtain ⟨A', hA₀, rfl⟩ := hA
-  obtain ⟨A'', hA₁, hcoe⟩ := hA'
-  have hsame : A'' = A' := Finset.coe_injective hcoe
-  subst A''
-  have hroot := notMem_of_mem_clusterSet T ρ hA₀
-  have edge {V : UnrootedBinaryTree Y} (hC : A' ∈ clusterSet V ρ) : A' ∈ edgeSplits V := by
-    rw [← splitSet_eq_edgeSplits V ρ]; exact Finset.mem_union_left _ hC
-  have step : IsRSPRStep ρ T U := by
-    refine ⟨A', hroot, edge hA₀, edge hA₁, ?_, ?_⟩
-    · intro a ha b hb c hc _
-      rw [rootedTriplet_iff, rootedTriplet_iff]
-      exact ⟨outside_triplet he (Finset.mem_compl.mp ha) (Finset.mem_compl.mp hb)
-        (Finset.mem_compl.mp hc), outside_triplet he.symm (Finset.mem_compl.mp ha)
-        (Finset.mem_compl.mp hb) (Finset.mem_compl.mp hc)⟩
-    · intro a ha b _ c hc hd
-      rcases Finset.mem_insert.mp ha with rfl | ha
-      · simp at hd
-      rcases Finset.mem_insert.mp hc with rfl | hc
-      · simp at hd
-      rw [rootedTriplet_iff, rootedTriplet_iff]
-      exact ⟨inside_triplet ⟨A', hA₀, rfl⟩ (fun D hD => (hsub D hD).mp) ha hc,
-        inside_triplet ⟨A', hA₁, rfl⟩ (fun D hD => (hsub D hD).mpr) ha hc⟩
-  have h1 : RSPRReachIn ρ 1 T U := by
-    refine ⟨fun i : Fin 2 => if i = 0 then T else U, rfl, ?_, ?_⟩
-    · change (if Fin.last 1 = 0 then T else U).Iso U
-      simp only [show Fin.last 1 ≠ 0 by decide, ite_false]
-      exact ⟨SimpleGraph.Iso.refl, fun _ => rfl⟩
-    · intro i
-      have hi : i = 0 := Subsingleton.elim _ _
-      subst i
-      exact step
-  have h0 : ¬ RSPRReachIn ρ 0 T U := by
-    rintro ⟨f, rfl, hi, _⟩
-    exact hnot hi
-  let D : Set ℕ := {k | RSPRReachIn ρ k T U}
-  have hmem : sInf D ∈ D := Nat.sInf_mem ⟨1, h1⟩
-  have hle : sInf D ≤ 1 := Nat.sInf_le (show 1 ∈ D from h1)
-  have hne0 : sInf D ≠ 0 := fun he => h0 (he ▸ hmem : 0 ∈ D)
-  change sInf D = 1
+private theorem not_parent_edge_of_long_cycle (hN : N.IsLevelOne) {a}
+    {c : N.toGraph.toSimpleGraph.Walk a a} (hc : c.IsCycle) (hlen : 4 ≤ c.length)
+    (r : N.Reticulation) (hr : N.vertex r.1 ∈ c.support) (s t : N.Switching) :
+    ¬ N.toDigraph.Adj (N.src (s r).1) (N.src (t r).1) := by
+  intro hpq
+  have pq := N.undirected_adj hpq
+  have pr := N.undirected_adj (N.switched_le s (N.switched_incoming s r))
+  have qr := N.undirected_adj (N.switched_le t (N.switched_incoming t r))
+  let d := Walk.cons pq (.cons qr (.cons pr.symm .nil))
+  have hd : d.IsCycle := by
+    simp [d, Walk.isCycle_def, Walk.isTrail_def, Sym2.eq_iff, pq.ne, pq.ne.symm, pr.ne,
+      pr.ne.symm, qr.ne, qr.ne.symm]
+  have hr' : N.vertex r.1 ∈ d.support := by simp [d]
+  have hs : d.edgeSet = c.edgeSet := Set.ext (hN.2 d c hd hc ⟨_, hr', hr⟩)
+  have hl := (hd.isTrail.ncard_edgeSet.symm.trans (congrArg Set.ncard hs)).trans
+    hc.isTrail.ncard_edgeSet
+  change 3 = c.length at hl
   omega
 
-private theorem restriction_mono {ρ : Y} {T U : UnrootedBinaryTree Y} {A B : Finset Y}
-    (h : RootedRestrictionsAgree ρ T U B) (hAB : A ⊆ B) : RootedRestrictionsAgree ρ T U A :=
-  fun a ha b hb c hc nd => h a (hAB ha) b (hAB hb) c (hAB hc) nd
+private theorem siblings_disjoint {s : N.Switching} {a b c : V}
+    (hab : (N.switchedDigraph s).Adj a b)
+    (hac : (N.switchedDigraph s).Adj a c) (hne : b ≠ c) :
+    Disjoint (N.switchedCluster s b) (N.switchedCluster s c) := by
+  have no {j k : V} (hj : (N.switchedDigraph s).Adj a j) (hk : (N.switchedDigraph s).Adj a k)
+      (hjk : j ≠ k) (h : N.Reach s j k) : False := by
+    rcases h.cases_tail with he | ⟨u, hju, hu⟩
+    · exact hjk he.symm
+    · have hua := N.unique_entering hu hk
+      subst u
+      exact N.acyclic a ((Relation.TransGen.single (N.switched_le s hj)).trans_left
+        (N.ancestor_full hju))
+  exact Set.disjoint_left.mpr fun _ hb hc =>
+    (N.ancestors_comparable s hb hc).elim (no hab hac hne) (no hac hab hne.symm)
 
-private theorem moving_cluster {ρ : Y} {T : UnrootedBinaryTree Y} {A : Finset Y}
-    (hρ : ρ ∉ A) (hA : A ∈ edgeSplits T) : A ∈ clusterSet T ρ := by
-  rw [← splitSet_eq_edgeSplits T ρ] at hA
-  rcases Finset.mem_union.mp hA with h | h
-  · exact h
-  · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp h
-    exact (hρ (Finset.mem_compl.mpr (notMem_of_mem_clusterSet T ρ hD))).elim
+private theorem crosses_shortcut (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimpleGraph.Walk i i}
+    (hc : c.IsCycle) (hlen : 4 ≤ c.length) (r : N.Reticulation) (hr : N.vertex r.1 ∈ c.support)
+    (s t : N.Switching) (hst : s r ≠ t r)
+    (hreach : Relation.ReflTransGen N.toDigraph.Adj (N.src (s r).1) (N.src (t r).1)) :
+    N.CrossesAt s t {v | N.vertex v ∈ c.support} := by
+  let p := N.src (s r).1
+  let q := N.src (t r).1
+  have hpq : p ≠ q := fun he => hst (Subtype.ext
+    (hN.1 (Prod.ext he ((s r).2.trans (t r).2.symm))))
+  have hpC := N.mem_cycle_parent hN hc hr s
+  have hqC := N.mem_cycle_parent hN hc hr t
+  obtain he | ⟨a, hpa, haq⟩ := hreach.cases_tail
+  · exact (hpq he.symm).elim
+  have hap : a ≠ p := fun he => N.not_parent_edge_of_long_cycle hN hc hlen r hr s t (he ▸ haq)
+  have aC := N.cycle_prev_mem hN hc hpC hqC hpa haq
+  have hqr := N.switched_le t (N.switched_incoming t r)
+  have hqr' := N.switched_ne (N.switched_incoming t r)
+  have har : a ≠ r.1 := by
+    rintro rfl
+    exact N.acyclic a ((Relation.TransGen.single haq).tail hqr)
+  have aTree := N.nonretic_of_mem_cycle hN hc r hr aC har
+  have qTree := N.nonretic_of_mem_cycle hN hc r hr hqC hqr'
+  obtain ⟨b, hab, hbq⟩ := N.different_child hN haq aTree
+  have bTree : Nat.card {e // N.tgt e = b} ≠ 2 := by
+    intro hbr
+    obtain ⟨f, hf, hf'⟩ := hab
+    have eq := N.retic_of_cycle_child hN hc r ⟨b, hbr⟩ hr ⟨f, hf'⟩
+      ((congrArg (fun v => N.vertex v ∈ c.support) hf).mpr aC)
+    have hbr' : b = r.1 := (congrArg Subtype.val eq).symm
+    have haqr : a ≠ q := fun h => N.acyclic q (.single (h ▸ haq))
+    exact (N.parent_cases s t hst (show N.toDigraph.Adj a r.1 from ⟨f, hf, hf'.trans hbr'⟩)).elim
+      hap haqr
+  have av := N.fixed_arc hab bTree
+  have aq := N.fixed_arc haq qTree
+  obtain ⟨x, hx⟩ := hN.isTreeChild.exists_persistent_leaf b
+  obtain ⟨y, hy⟩ := hN.isTreeChild.exists_persistent_leaf q
+  obtain ⟨z, hz⟩ := hN.isTreeChild.exists_persistent_leaf r.1
+  have hr_not_a : ¬ N.Reach s r.1 a := fun h => N.acyclic r.1 <|
+    (Relation.TransGen.tail' (N.ancestor_full h) haq).tail hqr
+  have ha_not_r : ¬ N.Reach s a r.1 := by
+    intro h
+    rcases h.cases_tail with he | ⟨w, haw, hw⟩
+    · exact har he.symm
+    · have he := N.unique_entering hw (N.switched_incoming s r)
+      exact hap (N.full_antisymm (he ▸ N.ancestor_full haw) hpa)
+  exact ⟨a, aC, q, hqC, x, z, y, (hx s).head (av s),
+    Set.disjoint_left.mp (N.siblings_disjoint (av t) (aq t) hbq) (hx t),
+    fun h => (N.ancestors_comparable s h (hz s)).elim ha_not_r hr_not_a,
+    (hz t).head (N.switched_incoming t r), (hy s).head (aq s), hy t⟩
 
-/-- Let `T` and `U` be rooted binary trees on the same finite taxon type with auxiliary root leaf
-`ρ`. If one rSPR move takes `T` to `U` and `B` is a cluster of `T`, then either all rooted triples
-inside `B` agree, or there is a representative `b ∈ B` such that all rooted triples on `Bᶜ ∪ {b}`
-agree. Thus a single move cannot change both the interior of a common pendant subtree and the
-result of contracting it to a representative, for every choice of representative.
+private theorem crosses_nontrivial (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimpleGraph.Walk i i}
+    (hc : c.IsCycle) (hlen : 4 ≤ c.length) (r : N.Reticulation) (hr : N.vertex r.1 ∈ c.support)
+    (s t : N.Switching) (hst : s r ≠ t r) : N.CrossesAt s t {v | N.vertex v ∈ c.support} := by
+  by_cases hp : Relation.ReflTransGen N.toDigraph.Adj (N.src (s r).1) (N.src (t r).1)
+  · exact N.crosses_shortcut hN hc hlen r hr s t hst hp
+  by_cases hq : Relation.ReflTransGen N.toDigraph.Adj (N.src (t r).1) (N.src (s r).1)
+  · exact N.crosses_swap (N.crosses_shortcut hN hc hlen r hr t s hst.symm hq)
+  exact N.crosses_incomparable hN.isTreeChild s t r (N.mem_cycle_parent hN hc hr s)
+    (N.mem_cycle_parent hN hc hr t) hp hq
 
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, proof of Lemma 5.5 (common pendant
-subtree reduction). The restriction dichotomy is derived here from the two-component cut. -/
-theorem isRSPRStep_restriction_dichotomy {ρ : Y} {T U : UnrootedBinaryTree Y} {B : Finset Y}
-    (h : IsRSPRStep ρ T U) (hB : B ∈ clusterSet T ρ) :
-    RootedRestrictionsAgree ρ T U B ∨
-      ∃ b ∈ B, RootedRestrictionsAgree ρ T U (insert b Bᶜ) := by
-  obtain ⟨A, hr, hA, _, hout, hin⟩ := h
-  have hc := (isBinaryHierarchy_clusterSet T ρ).2.2.2.1 A (moving_cluster hr hA) B hB
-  by_cases hBA : B ⊆ A
-  · exact Or.inl (restriction_mono hin (hBA.trans (Finset.subset_insert _ _)))
-  rcases hc with hab | hab | hd
-  · obtain ⟨b, hb, hbA⟩ := Set.not_subset.mp (show ¬ (B : Set Y) ⊆ A from hBA)
-    refine Or.inr ⟨b, hb, restriction_mono hout ?_⟩
-    intro x hx
-    rcases Finset.mem_insert.mp hx with rfl | hx
-    · exact Finset.mem_compl.mpr hbA
-    · exact Finset.mem_compl.mpr (fun h => Finset.mem_compl.mp hx (hab h))
-  · exact (hBA hab).elim
-  · exact Or.inl (restriction_mono hout fun _ hx =>
-      Finset.mem_compl.mpr (fun ha => Finset.disjoint_left.mp hd ha hx))
+/-- In a finite rooted binary level-1 network, two switchings that choose different incoming arcs
+at a non-trivial reticulation (one on a cycle of length at least four) display distinct rooted
+trees. No agreement at the other reticulations is required, even when the cycle has a shortcut.
 
-private theorem step_of_iso_target {ρ : Y} {T S U : UnrootedBinaryTree Y} (hs : IsRSPRStep ρ T S)
-    (hi : S.Iso U) : IsRSPRStep ρ T U := by
-  obtain ⟨A, hr, ht, hS, outside, inside⟩ := hs
-  have hcl := clusterSet_eq_of_iso hi ρ
-  have hsp : edgeSplits S = edgeSplits U := by
-    rw [← splitSet_eq_edgeSplits S ρ, ← splitSet_eq_edgeSplits U ρ]
-    simp only [splitSet, hcl]
-  have transfer {L : Finset Y} (hL : RootedRestrictionsAgree ρ T S L) :
-      RootedRestrictionsAgree ρ T U L := by
-    intro a ha b hb c hc hd
-    rw [hL a ha b hb c hc hd, rootedTriplet_iff, rootedTriplet_iff]
-    simp only [rootedClusterFamily, hcl]
-  exact ⟨A, hr, ht, hsp ▸ hS, transfer outside, transfer inside⟩
-
-/-- Let `T` and `U` be rooted binary trees on the same finite label set with auxiliary root leaf
-`ρ`, and `B` a cluster of `T`. Suppose their rooted triples differ on `B`, and for every `b ∈ B`
-their rooted triples also differ on `Bᶜ ∪ {b}`. Then **every sequence** of rSPR moves taking `T`
-to a tree isomorphic to `U` has length at least two.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, Lemma 5.5, exclusion of nonpartner edges;
-the two-restriction obstruction is derived here. -/
-theorem two_le_reachIn_of_restrictions_differ {ρ : Y} {T U : UnrootedBinaryTree Y}
-    {B : Finset Y} (hB : B ∈ clusterSet T ρ) (hin : ¬ RootedRestrictionsAgree ρ T U B)
-    (hout : ∀ b ∈ B, ¬ RootedRestrictionsAgree ρ T U (insert b Bᶜ)) {k : ℕ}
-    (h : RSPRReachIn ρ k T U) : 2 ≤ k := by
-  by_contra! hk
-  rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl
-  · obtain ⟨f, rfl, hi, _⟩ := h
-    have he := clusterSet_eq_of_iso hi ρ
-    apply hin
-    intro a _ b _ c _ _
-    rw [rootedTriplet_iff, rootedTriplet_iff]
-    change TripletIn (rootedClusterFamily ρ (f (Fin.last 0))) a b c ↔ _
-    simp only [rootedClusterFamily, he]
-  · obtain ⟨f, rfl, hi, hm⟩ := h
-    have hstep : IsRSPRStep ρ (f 0) (f (Fin.last 1)) := hm 0
-    exact (isRSPRStep_restriction_dichotomy (step_of_iso_target hstep hi) hB).elim hin
-      (fun ⟨b, hb, he⟩ => hout b hb he)
-
-/-- For two rooted binary trees on a finite taxon type with auxiliary root leaf `ρ`, suppose a
-sequence of rSPR moves joins the trees. If rooted triples disagree within a cluster `B` of the
-first tree and also on `Bᶜ ∪ {b}` for every `b ∈ B`, their rSPR distance is at least two.
-Reachability supplies a witness for the minimum in the natural-valued distance definition.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, proof of Lemma 5.5; derived here. -/
-theorem two_le_rsprDist_of_restrictions_differ {ρ : Y} {T U : UnrootedBinaryTree Y}
-    {B : Finset Y} (hB : B ∈ clusterSet T ρ) (hin : ¬ RootedRestrictionsAgree ρ T U B)
-    (hout : ∀ b ∈ B, ¬ RootedRestrictionsAgree ρ T U (insert b Bᶜ))
-    (hreach : ∃ k, RSPRReachIn ρ k T U) : 2 ≤ rsprDist ρ T U :=
-  two_le_reachIn_of_restrictions_differ hB hin hout
-    (Nat.sInf_mem (show ({k | RSPRReachIn ρ k T U} : Set ℕ).Nonempty from hreach))
-
-end RootedDistance
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Observation 5.2 and Lemma 5.5. -/
+theorem IsLevelOne.displayedClusters_ne_of_nontrivial {N : RootedBinaryNetwork X V E}
+    (hN : N.IsLevelOne) (s t : N.Switching) (r : N.Reticulation) (hr : N.IsNontrivialReticulation r)
+    (hst : s r ≠ t r) : N.displayedClusters s ≠ N.displayedClusters t := by
+  obtain ⟨_, c, hc, hm, hlen⟩ := hr
+  exact N.ne_of_crosses (N.crosses_nontrivial hN hc hlen r hm s t hst)
 
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork

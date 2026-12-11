@@ -1,0 +1,254 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Biology.ComputationalBiology.RootedSPRAgreementForestDefs
+
+/-!
+# Rooted subtree prune and regraft in cluster coordinates
+
+The cut criterion lifts to distance one under the rooted, leaf-labelled tree representation.
+One move cannot change both the rooted triples inside a common cluster and the triples seen
+when that cluster is contracted to a representative leaf.
+-/
+
+@[expose] public section
+
+namespace Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
+
+/-- Pruning the pendant cluster `A` from a rooted tree with cluster family `H` removes `A` from
+all clusters, discards empty results and identifies equal results. This set formula is defined
+for any family of subsets, without requiring that `A` is a cluster.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 and proof of Theorem 6.8. -/
+def prunedClusters {X : Type*} (H : Set (Set X)) (A : Set X) : Set (Set X) :=
+  {B | B.Nonempty ∧ ∃ C ∈ H, C \ A = B}
+
+/-- The one-prune-and-regraft graph on a set `P` of rooted trees represented by cluster families.
+Two distinct families are joined if they contain a common pendant cluster `A`, agree on all its
+subclusters, and give the same remaining tree after pruning `A`. On arbitrary families the same
+formula simply defines a simple graph.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 and proof of Theorem 6.8 (line 6). -/
+def clusterSPRGraph {X : Type*} (P : Set (Set (Set X))) : SimpleGraph P where
+  Adj H K := H ≠ K ∧ ∃ A, A ∈ H.1 ∧ A ∈ K.1 ∧
+    (∀ B ⊆ A, B ∈ H.1 ↔ B ∈ K.1) ∧ prunedClusters H.1 A = prunedClusters K.1 A
+  symm.symm := fun _ _ ⟨hne, A, hH, hK, hsub, hprune⟩ =>
+    ⟨hne.symm, A, hK, hH, fun B hB => (hsub B hB).symm, hprune.symm⟩
+  loopless.irrefl := fun _ h => h.1 rfl
+
+section RootedDistance
+
+open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
+open Cslib.Bioinformatics.Phylogenetics.Splits
+open WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted
+
+variable {Y : Type} [Fintype Y] [DecidableEq Y]
+
+/-- For a finite taxon type `Y` with distinguished root leaf `ρ`, the cluster family of a
+`ρ`-augmented binary tree consists of the ordinary taxon sets of all its clusters seen from `ρ`.
+The auxiliary label `ρ` belongs to none of these clusters.
+
+Sources: Bordewich and Semple, *On the computational complexity of the rooted subtree prune
+and regraft distance* (2005), §2; Döcker, Linz and Semple, arXiv:2211.06549, §2. -/
+def rootedClusterFamily (ρ : Y) (T : UnrootedBinaryTree Y) : Set (Set Y) :=
+  {A | ∃ C ∈ clusterSet T ρ, (C : Set Y) = A}
+
+private abbrev TripletIn (H : Set (Set Y)) (a b c : Y) :=
+  ∃ C ∈ H, a ∈ C ∧ b ∈ C ∧ c ∉ C
+
+private theorem rootedTriplet_iff (T : UnrootedBinaryTree Y) (ρ a b c : Y) :
+    Cslib.Bioinformatics.Phylogenetics.Splits.DisplaysQuartet T a b c ρ ↔
+      TripletIn (rootedClusterFamily ρ T) a b c := by
+  unfold Cslib.Bioinformatics.Phylogenetics.Splits.DisplaysQuartet
+  rw [← splitSet_eq_edgeSplits T ρ]
+  constructor
+  · rintro ⟨C, hC, ha, hb, hc, hρ⟩
+    rcases Finset.mem_union.mp hC with h | h
+    · exact ⟨C, ⟨C, h, rfl⟩, ha, hb, hc⟩
+    · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp h
+      exact (notMem_of_mem_clusterSet T ρ hD (by simpa using hρ)).elim
+  · rintro ⟨_, ⟨C, h, rfl⟩, ha, hb, hc⟩
+    exact ⟨C, Finset.mem_union_left _ h, ha, hb, hc, notMem_of_mem_clusterSet T ρ h⟩
+
+private theorem inside_triplet {ρ a b c : Y} {T U : UnrootedBinaryTree Y} {A : Set Y}
+    (hA : A ∈ rootedClusterFamily ρ T)
+    (hsub : ∀ D ⊆ A, D ∈ rootedClusterFamily ρ T → D ∈ rootedClusterFamily ρ U)
+    (ha : a ∈ A) (hc : c ∈ A) (h : TripletIn (rootedClusterFamily ρ T) a b c) :
+    TripletIn (rootedClusterFamily ρ U) a b c := by
+  obtain ⟨A', hA', rfl⟩ := hA
+  obtain ⟨_, ⟨C, hC, rfl⟩, h₁, h₂, h₃⟩ := h
+  have hn := (isBinaryHierarchy_clusterSet T ρ).2.2.2.1 C hC A' hA'
+  rcases hn with h₄ | h₄ | h₄
+  · exact ⟨C, hsub _ h₄ ⟨C, hC, rfl⟩, h₁, h₂, h₃⟩
+  · exact (h₃ (h₄ hc)).elim
+  · exact (Finset.disjoint_left.mp h₄ h₁ ha).elim
+
+omit [Fintype Y] [DecidableEq Y] in
+private theorem outside_triplet {a b c : Y} {H K : Set (Set Y)} {A : Set Y}
+    (he : prunedClusters H A = prunedClusters K A) (ha : a ∉ A) (hb : b ∉ A) (hc : c ∉ A)
+    (h : TripletIn H a b c) : TripletIn K a b c := by
+  obtain ⟨C, hC, h₁, h₂, h₃⟩ := h
+  have hw : C \ A ∈ prunedClusters H A := ⟨⟨a, h₁, ha⟩, C, hC, rfl⟩
+  rw [he] at hw
+  obtain ⟨_, D, hD, hDC⟩ := hw
+  have key (z : Y) (hz : z ∉ A) : z ∈ D ↔ z ∈ C := by
+    simpa [hz] using Set.ext_iff.mp hDC z
+  exact ⟨D, hD, (key a ha).mpr h₁, (key b hb).mpr h₂, fun hz => h₃ ((key c hc).mp hz)⟩
+
+/-- If the cluster families of two rooted binary trees on a finite label type with auxiliary root
+leaf `ρ` are adjacent in the prune-and-regraft graph of a family containing both, their rooted
+subtree-prune-and-regraft distance is exactly one (not merely at most one).
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 and Theorem 6.8, proof, line 6;
+Bordewich and Semple (2005), §2, the rooted agreement-forest representation of an rSPR move. -/
+theorem rsprDist_eq_one_of_clusterSPRGraph_adj {ρ : Y} {T U : UnrootedBinaryTree Y}
+    {P : Set (Set (Set Y))} {hT : rootedClusterFamily ρ T ∈ P} {hU : rootedClusterFamily ρ U ∈ P}
+    (h : (clusterSPRGraph P).Adj ⟨_, hT⟩ ⟨_, hU⟩) : rsprDist ρ T U = 1 := by
+  obtain ⟨hne, A, hA, hA', hsub, he⟩ := h
+  have hnot : ¬ T.Iso U := by
+    intro hTU
+    apply hne
+    apply Subtype.ext
+    simp only [rootedClusterFamily, clusterSet_eq_of_iso hTU ρ]
+  obtain ⟨A', hA₀, rfl⟩ := hA
+  obtain ⟨A'', hA₁, hcoe⟩ := hA'
+  have hsame : A'' = A' := Finset.coe_injective hcoe
+  subst A''
+  have hroot := notMem_of_mem_clusterSet T ρ hA₀
+  have edge {V : UnrootedBinaryTree Y} (hC : A' ∈ clusterSet V ρ) : A' ∈ edgeSplits V := by
+    rw [← splitSet_eq_edgeSplits V ρ]; exact Finset.mem_union_left _ hC
+  have step : IsRSPRStep ρ T U := by
+    refine ⟨A', hroot, edge hA₀, edge hA₁, ?_, ?_⟩
+    · intro a ha b hb c hc _
+      rw [rootedTriplet_iff, rootedTriplet_iff]
+      exact ⟨outside_triplet he (Finset.mem_compl.mp ha) (Finset.mem_compl.mp hb)
+        (Finset.mem_compl.mp hc), outside_triplet he.symm (Finset.mem_compl.mp ha)
+        (Finset.mem_compl.mp hb) (Finset.mem_compl.mp hc)⟩
+    · intro a ha b _ c hc hd
+      rcases Finset.mem_insert.mp ha with rfl | ha
+      · simp at hd
+      rcases Finset.mem_insert.mp hc with rfl | hc
+      · simp at hd
+      rw [rootedTriplet_iff, rootedTriplet_iff]
+      exact ⟨inside_triplet ⟨A', hA₀, rfl⟩ (fun D hD => (hsub D hD).mp) ha hc,
+        inside_triplet ⟨A', hA₁, rfl⟩ (fun D hD => (hsub D hD).mpr) ha hc⟩
+  have h1 : RSPRReachIn ρ 1 T U := by
+    refine ⟨fun i : Fin 2 => if i = 0 then T else U, rfl, ?_, ?_⟩
+    · change (if Fin.last 1 = 0 then T else U).Iso U
+      simp only [show Fin.last 1 ≠ 0 by decide, ite_false]
+      exact ⟨SimpleGraph.Iso.refl, fun _ => rfl⟩
+    · intro i
+      have hi : i = 0 := Subsingleton.elim _ _
+      subst i
+      exact step
+  have h0 : ¬ RSPRReachIn ρ 0 T U := by
+    rintro ⟨f, rfl, hi, _⟩
+    exact hnot hi
+  let D : Set ℕ := {k | RSPRReachIn ρ k T U}
+  have hmem : sInf D ∈ D := Nat.sInf_mem ⟨1, h1⟩
+  have hle : sInf D ≤ 1 := Nat.sInf_le (show 1 ∈ D from h1)
+  have hne0 : sInf D ≠ 0 := fun he => h0 (he ▸ hmem : 0 ∈ D)
+  change sInf D = 1
+  omega
+
+private theorem restriction_mono {ρ : Y} {T U : UnrootedBinaryTree Y} {A B : Finset Y}
+    (h : RootedRestrictionsAgree ρ T U B) (hAB : A ⊆ B) : RootedRestrictionsAgree ρ T U A :=
+  fun a ha b hb c hc nd => h a (hAB ha) b (hAB hb) c (hAB hc) nd
+
+private theorem moving_cluster {ρ : Y} {T : UnrootedBinaryTree Y} {A : Finset Y}
+    (hρ : ρ ∉ A) (hA : A ∈ edgeSplits T) : A ∈ clusterSet T ρ := by
+  rw [← splitSet_eq_edgeSplits T ρ] at hA
+  rcases Finset.mem_union.mp hA with h | h
+  · exact h
+  · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp h
+    exact (hρ (Finset.mem_compl.mpr (notMem_of_mem_clusterSet T ρ hD))).elim
+
+/-- Let `T` and `U` be rooted binary trees on the same finite taxon type with auxiliary root leaf
+`ρ`. If one rSPR move takes `T` to `U` and `B` is a cluster of `T`, then either all rooted triples
+inside `B` agree, or there is a representative `b ∈ B` such that all rooted triples on `Bᶜ ∪ {b}`
+agree. Thus a single move cannot change both the interior of a common pendant subtree and the
+result of contracting it to a representative, for every choice of representative.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, proof of Lemma 5.5 (common pendant
+subtree reduction). The restriction dichotomy is derived here from the two-component cut. -/
+theorem isRSPRStep_restriction_dichotomy {ρ : Y} {T U : UnrootedBinaryTree Y} {B : Finset Y}
+    (h : IsRSPRStep ρ T U) (hB : B ∈ clusterSet T ρ) :
+    RootedRestrictionsAgree ρ T U B ∨
+      ∃ b ∈ B, RootedRestrictionsAgree ρ T U (insert b Bᶜ) := by
+  obtain ⟨A, hr, hA, _, hout, hin⟩ := h
+  have hc := (isBinaryHierarchy_clusterSet T ρ).2.2.2.1 A (moving_cluster hr hA) B hB
+  by_cases hBA : B ⊆ A
+  · exact Or.inl (restriction_mono hin (hBA.trans (Finset.subset_insert _ _)))
+  rcases hc with hab | hab | hd
+  · obtain ⟨b, hb, hbA⟩ := Set.not_subset.mp (show ¬ (B : Set Y) ⊆ A from hBA)
+    refine Or.inr ⟨b, hb, restriction_mono hout ?_⟩
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · exact Finset.mem_compl.mpr hbA
+    · exact Finset.mem_compl.mpr (fun h => Finset.mem_compl.mp hx (hab h))
+  · exact (hBA hab).elim
+  · exact Or.inl (restriction_mono hout fun _ hx =>
+      Finset.mem_compl.mpr (fun ha => Finset.disjoint_left.mp hd ha hx))
+
+private theorem step_of_iso_target {ρ : Y} {T S U : UnrootedBinaryTree Y} (hs : IsRSPRStep ρ T S)
+    (hi : S.Iso U) : IsRSPRStep ρ T U := by
+  obtain ⟨A, hr, ht, hS, outside, inside⟩ := hs
+  have hcl := clusterSet_eq_of_iso hi ρ
+  have hsp : edgeSplits S = edgeSplits U := by
+    rw [← splitSet_eq_edgeSplits S ρ, ← splitSet_eq_edgeSplits U ρ]
+    simp only [splitSet, hcl]
+  have transfer {L : Finset Y} (hL : RootedRestrictionsAgree ρ T S L) :
+      RootedRestrictionsAgree ρ T U L := by
+    intro a ha b hb c hc hd
+    rw [hL a ha b hb c hc hd, rootedTriplet_iff, rootedTriplet_iff]
+    simp only [rootedClusterFamily, hcl]
+  exact ⟨A, hr, ht, hsp ▸ hS, transfer outside, transfer inside⟩
+
+/-- Let `T` and `U` be rooted binary trees on the same finite label set with auxiliary root leaf
+`ρ`, and `B` a cluster of `T`. Suppose their rooted triples differ on `B`, and for every `b ∈ B`
+their rooted triples also differ on `Bᶜ ∪ {b}`. Then **every sequence** of rSPR moves taking `T`
+to a tree isomorphic to `U` has length at least two.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Lemma 5.5, exclusion of nonpartner edges;
+the two-restriction obstruction is derived here. -/
+theorem two_le_reachIn_of_restrictions_differ {ρ : Y} {T U : UnrootedBinaryTree Y}
+    {B : Finset Y} (hB : B ∈ clusterSet T ρ) (hin : ¬ RootedRestrictionsAgree ρ T U B)
+    (hout : ∀ b ∈ B, ¬ RootedRestrictionsAgree ρ T U (insert b Bᶜ)) {k : ℕ}
+    (h : RSPRReachIn ρ k T U) : 2 ≤ k := by
+  by_contra! hk
+  rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl
+  · obtain ⟨f, rfl, hi, _⟩ := h
+    have he := clusterSet_eq_of_iso hi ρ
+    apply hin
+    intro a _ b _ c _ _
+    rw [rootedTriplet_iff, rootedTriplet_iff]
+    change TripletIn (rootedClusterFamily ρ (f (Fin.last 0))) a b c ↔ _
+    simp only [rootedClusterFamily, he]
+  · obtain ⟨f, rfl, hi, hm⟩ := h
+    have hstep : IsRSPRStep ρ (f 0) (f (Fin.last 1)) := hm 0
+    exact (isRSPRStep_restriction_dichotomy (step_of_iso_target hstep hi) hB).elim hin
+      (fun ⟨b, hb, he⟩ => hout b hb he)
+
+/-- For two rooted binary trees on a finite taxon type with auxiliary root leaf `ρ`, suppose a
+sequence of rSPR moves joins the trees. If rooted triples disagree within a cluster `B` of the
+first tree and also on `Bᶜ ∪ {b}` for every `b ∈ B`, their rSPR distance is at least two.
+Reachability supplies a witness for the minimum in the natural-valued distance definition.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, proof of Lemma 5.5; derived here. -/
+theorem two_le_rsprDist_of_restrictions_differ {ρ : Y} {T U : UnrootedBinaryTree Y}
+    {B : Finset Y} (hB : B ∈ clusterSet T ρ) (hin : ¬ RootedRestrictionsAgree ρ T U B)
+    (hout : ∀ b ∈ B, ¬ RootedRestrictionsAgree ρ T U (insert b Bᶜ))
+    (hreach : ∃ k, RSPRReachIn ρ k T U) : 2 ≤ rsprDist ρ T U :=
+  two_le_reachIn_of_restrictions_differ hB hin hout
+    (Nat.sInf_mem (show ({k | RSPRReachIn ρ k T U} : Set ℕ).Nonempty from hreach))
+
+end RootedDistance
+
+end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
