@@ -61,11 +61,16 @@ def Routes.right : Routes → List Bool
   | .rightAt _ => []
   | .split i _ q => (!i) :: q
 
-private def dup : Routes → ℕ
+/-- The DL-duplication indicator is one exactly when a daughter LCA equals the parent LCA.
+Sources: Anselmetti et al. (2021), §2.1. -/
+def dup : Routes → ℕ
   | .split .. => 0
   | _ => 1
 
-private def losses : Routes → ℕ
+/-- The mandatory DL losses on both daughter paths exclude the first edge on each path
+when the parent is a speciation; at a duplication both full path lengths count.
+Sources: Anselmetti et al. (2021), Appendix A, Claim 1.2. -/
+def losses : Routes → ℕ
   | .leftAt p | .rightAt p => p.length
   | .split _ p q => p.length + q.length
 
@@ -76,23 +81,18 @@ inductive GeneTree where
   | leaf (genome : Bool)
   | node (routes : Routes) (left right : GeneTree)
 
-section
-
-variable {s u : SpeciesTree} {t l r : GeneTree} {p q : List Bool} {b : Bool}
-
 /-- `Fits s p t` says that the leaves of `t` occupy species leaves of `s` and their LCA has
 address `p` in `s`. A descent prefixes the same edge to all leaf addresses. At a fork, either
 one daughter has its LCA at the current vertex or the daughters lie in opposite subtrees.
 Sources: Anselmetti et al. (2021), §§2–2.1, species labels and their LCA mapping. -/
 inductive Fits : SpeciesTree → List Bool → GeneTree → Prop where
-  | leaf : Fits .tip [] (.leaf b)
-  | descend (i : Bool) (other : SpeciesTree) : Fits s p t → Fits (.join i s other) (i :: p) t
-  | leftAt : Fits s [] l → Fits s p r → Fits s [] (.node (.leftAt p) l r)
-  | rightAt : Fits s p l → Fits s [] r → Fits s [] (.node (.rightAt p) l r)
-  | split (i : Bool) : Fits s p l → Fits u q r →
+  | leaf {b} : Fits .tip [] (.leaf b)
+  | descend {s p t} (i : Bool) (other : SpeciesTree) :
+      Fits s p t → Fits (.join i s other) (i :: p) t
+  | leftAt {s l p r} : Fits s [] l → Fits s p r → Fits s [] (.node (.leftAt p) l r)
+  | rightAt {s p l r} : Fits s p l → Fits s [] r → Fits s [] (.node (.rightAt p) l r)
+  | split {s p l u q r} (i : Bool) : Fits s p l → Fits u q r →
       Fits (.join i s u) [] (.node (.split i p q) l r)
-
-end
 
 /-- All extensions of the observed genome labels: there is no choice at a leaf, and one
 Boolean choice at a fork together with the choices in its two subtrees.
@@ -101,15 +101,23 @@ def GeneTree.Labels : GeneTree → Type
   | .leaf _ => Unit
   | .node _ l r => Bool × l.Labels × r.Labels
 
-private def root (e : Bool) : (t : GeneTree) → t.Labels → Bool
+/-- The genome at the root of an assigned gene tree. At an original leaf it is the observed
+genome in DLE mode and the dummy value `false` in genome-free DL mode.
+Sources: Anselmetti et al. (2021), §§2.1–3. -/
+def root (e : Bool) : (t : GeneTree) → t.Labels → Bool
   | .leaf b, _ => e && b
   | .node .., a => a.1
 
-private def blank : (t : GeneTree) → t.Labels
+/-- The assignment of the dummy genome `false` to every internal vertex, used when the
+DL model ignores genomes.
+Sources: Anselmetti et al. (2021), §2.1, DL restriction. -/
+def blank : (t : GeneTree) → t.Labels
   | .leaf _ => ()
   | .node _ l r => (false, blank l, blank r)
 
-private def change (b c : Bool) : ℕ := if b = c then 0 else 1
+/-- The unit charge for a change between two compartments: zero for equality and one otherwise.
+Sources: Anselmetti et al. (2021), §3, definition of Δ. -/
+def change (b c : Bool) : ℕ := if b = c then 0 else 1
 
 private theorem change_self (b : Bool) : change b b = 0 := by simp [change]
 
@@ -120,7 +128,10 @@ def dlTreeCost : GeneTree → ℕ
   | .leaf _ => 0
   | .node k l r => losses k + dup k + dlTreeCost l + dlTreeCost r
 
-private def extra (e : Bool) : (t : GeneTree) → t.Labels → ℕ
+/-- Sum of the truncated local changes over the tree, reading actual leaf genomes in DLE
+mode and dummy leaf genomes in DL mode. Each fork discounts one change if it is a DL duplication.
+Sources: Anselmetti et al. (2021), §3, definition of Δ. -/
+def extra (e : Bool) : (t : GeneTree) → t.Labels → ℕ
   | .leaf _, _ => 0
   | .node k l r, (b, a, z) =>
     (change b (root e l a) + change b (root e r z) - dup k) + extra e l a + extra e r z
@@ -138,27 +149,16 @@ are enabled (`e = true`), has different daughter genomes in a copy transfer.
 Sources: Anselmetti et al. (2021), Definition 1 (Dup and EGTcopy). -/
 def BranchGenomes (e b u v : Bool) : Prop := (u = b ∧ v = b) ∨ (e = true ∧ u ≠ v)
 
-section
-
-variable {s t : SpeciesTree} {b u v : Bool} {n m : ℕ}
-
 /-- A history with no observed descendant in species subtree `s`, starting in compartment
 `b`, costs `n`. A loss leaf costs one, a speciation is free, and a duplication, copy or cut
 costs one. `e = false` forbids transfers. This includes grafts on already extinct branches.
 Sources: Anselmetti et al. (2021), §2 and Definition 1. -/
 inductive Extinct (e : Bool) : SpeciesTree → Bool → ℕ → Prop where
-  | loss : Extinct e s b 1
-  | spe : Extinct e s b n → Extinct e t b m → Extinct e (.fork s t) b (n + m)
-  | branch : BranchGenomes e b u v → Extinct e s u n → Extinct e s v m →
+  | loss {s b} : Extinct e s b 1
+  | spe {s b n t m} : Extinct e s b n → Extinct e t b m → Extinct e (.fork s t) b (n + m)
+  | branch {b u v s n m} : BranchGenomes e b u v → Extinct e s u n → Extinct e s v m →
       Extinct e s b (1 + n + m)
-  | cut : e = true → Extinct e s (!b) n → Extinct e s b (1 + n)
-
-end
-
-section
-
-variable {t l r : GeneTree} {s w : SpeciesTree} {a : l.Labels} {z : r.Labels} {x : t.Labels}
-variable {p q : List Bool} {b g f u v : Bool} {m n : ℕ}
+  | cut {s b n} : e = true → Extinct e s (!b) n → Extinct e s b (1 + n)
 
 /-- Unit-cost event histories for a gene subtree `t` with assignment `a`. In `History e t a s
 p b original n`, `s` is the current species subtree, `p` the path down to the observed LCA,
@@ -171,19 +171,17 @@ In DL mode (`e = false`) transfers are forbidden and leaf compartments are ignor
 Sources: Anselmetti et al. (2021), §§2–2.1, Definition 1 and the following DL restriction. -/
 inductive History (e : Bool) : (t : GeneTree) → t.Labels → SpeciesTree → List Bool →
     Bool → Bool → ℕ → Prop where
-  | gene : History e (.leaf g) () .tip [] (e && g) true 0
-  | cut : e = true → History e t x s p (!b) f n → History e t x s p b false (1 + n)
-  | lossSpe (i : Bool) : History e t x s p b f n → Extinct e w b m →
+  | gene {g} : History e (.leaf g) () .tip [] (e && g) true 0
+  | cut {t x s p b f n} : e = true → History e t x s p (!b) f n → History e t x s p b false (1 + n)
+  | lossSpe {t x s p b f n w m} (i : Bool) : History e t x s p b f n → Extinct e w b m →
       History e t x (.join i s w) (i :: p) b false (n + m)
-  | lossBranch : BranchGenomes e b u v → History e t x s p u f n → Extinct e s v m →
+  | lossBranch {b u v t x s p f n m} : BranchGenomes e b u v → History e t x s p u f n → Extinct e s v m →
       History e t x s p b false (1 + n + m)
-  | spe (i : Bool) : History e l a s p b f n → History e r z w q b g m →
+  | spe {l a s p b f n r z w q g m} (i : Bool) : History e l a s p b f n → History e r z w q b g m →
       History e (.node (.split i p q) l r) (b, a, z) (.join i s w) [] b true (n + m)
-  | branch (k : Routes) (p : List Bool) : BranchGenomes e b u v →
+  | branch {b u v l a s f n r z g m} (k : Routes) (p : List Bool) : BranchGenomes e b u v →
       History e l a s (p ++ k.left) u f n → History e r z s (p ++ k.right) v g m →
       History e (.node k l r) (b, a, z) s p b true (1 + n + m)
-
-end
 
 private theorem extinct_pos {e s b n} (h : Extinct e s b n) : 0 < n := by
   induction h <;> omega
@@ -273,7 +271,8 @@ private theorem arrive {e t a s n} {x b : Bool} (hx : Allowed e x) (hb : Allowed
     simpa [change] using h
   · have he : e = true := by rcases hb with he | hb <;> rcases hx with he' | hx <;> simp_all
     have hf : (!b) = x := by cases b <;> cases x <;> simp_all
-    have step := History.cut (b := b) he (hf.symm ▸ h)
+    have h' : History e t a s [] (!b) true n := hf.symm ▸ h
+    have step := History.cut (b := b) he h'
     simpa [heq, change] using step
 
 private theorem branchEntry {e s l r} (k : Routes) (hd : dup k = 1)
@@ -310,10 +309,6 @@ private theorem upper {s p t} (h : Fits s p t) (e : Bool) : Entry e s p t := by
     apply arrive hb hc
     convert hh using 1 <;> simp only [total, dlTreeCost, extra, losses, dup, Nat.sub_zero] <;> omega
 
-section
-
-variable {s : SpeciesTree} {p : List Bool} {n : ℕ}
-
 /-- A reconciliation starts at an original vertex, either at the species root or in a daughter
 subtree containing all observed species. Skipping a species above the gene root costs nothing;
 grafts are permitted only on gene edges. `e` selects the DL or DLE event alphabet and `n`
@@ -321,11 +316,9 @@ counts non-speciation events. The original root keeps its assigned genome.
 Sources: Anselmetti et al. (2021), §2 (extensions) and Definition 1. -/
 inductive Reconciliation (e : Bool) (t : GeneTree) (a : t.Labels) :
     SpeciesTree → List Bool → ℕ → Prop where
-  | start : History e t a s p (root e t a) true n → Reconciliation e t a s p n
-  | below (i : Bool) (other : SpeciesTree) : Reconciliation e t a s p n →
+  | start {s p n} : History e t a s p (root e t a) true n → Reconciliation e t a s p n
+  | below {s p n} (i : Bool) (other : SpeciesTree) : Reconciliation e t a s p n →
       Reconciliation e t a (.join i s other) (i :: p) n
-
-end
 
 private theorem recLower {e t a s p n} (h : Reconciliation e t a s p n) : total e t a ≤ n := by
   induction h with
