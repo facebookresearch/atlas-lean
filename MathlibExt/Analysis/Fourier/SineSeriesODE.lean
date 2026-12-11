@@ -20,10 +20,10 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # A sine series solution of y'' + 2y = g
 
-If $|a_n|\le C/n^\alpha$ with $\alpha>1$, the sine series $g=\sum a_n\sin(nx)$ is continuous.
-Dividing the coefficients by $2-n^2$, which never vanishes, gives a sine series whose first two
-termwise derivatives are dominated by multiples of $|a_n|$; it is twice continuously
-differentiable and solves $y''+2y=g$.
+Let $|a_n|\le C/n^\alpha$ with $\alpha>1$ and $g=\sum a_n\sin(nx)$. Dividing the coefficients
+by $2-n^2$, which never vanishes, gives a sine series whose first two termwise derivatives are
+dominated by multiples of $|a_n|$; it is twice continuously differentiable and solves
+$y''+2y=g$.
 -/
 
 public section
@@ -61,19 +61,6 @@ private theorem abs_pow_div_le (n : ℕ) {k : ℕ} (hk : k ≤ 2) :
       div_le_iff₀ hden]
     have : (n : ℝ) ^ k ≤ (n : ℝ) ^ 2 := pow_le_pow_right₀ (by linarith) hk
     nlinarith
-
-/-- **A sine series with polynomially decaying coefficients is continuous.** Let $C$ be real,
-$\alpha>1$, and $(a_n)_{n\ge1}$ real with $|a_n|\le C/n^\alpha$ for all $n\ge1$. Then
-$g(x)=\sum_{n\ge1}a_n\sin(nx)$ converges for every $x$ and defines a continuous function.
-
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.8.7(a), p. 206,
-https://www.jirka.org/ra/; the sum is indexed over all natural numbers, the term $n=0$ being
-zero. -/
-theorem continuous_sine_series (hα : 1 < α) (ha : ∀ n : ℕ, 1 ≤ n → |a n| ≤ C / (n : ℝ) ^ α) :
-    Continuous fun x ↦ ∑' n : ℕ, a n * sin (n * x) :=
-  continuous_tsum (fun n ↦ by fun_prop) (summable_abs hα ha) fun n x ↦ by
-    rw [Real.norm_eq_abs, abs_mul]
-    exact mul_le_of_le_one_right (abs_nonneg _) (abs_sin_le_one _)
 
 /-- **The sine series solution of y'' + 2y = g.** Let $C$ be real, $\alpha>1$, and
 $(a_n)_{n\ge1}$ real with $|a_n|\le C/n^\alpha$ for all $n\ge1$, and let
