@@ -17,9 +17,11 @@ import Mathlib.Tactic
 /-!
 # Linear coding on the independent symbol erasure channel
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(3)–(4), p. 130.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(2)–(4), pp. 129–130, asks for linear
+achievability using random generators. Here the proof instead averages random checks and
+obtains a finite bound on unique-completion error.
 -/
 
 public section
@@ -75,9 +77,11 @@ $s$ erased positions $S$, this set comprises exactly those $h\times n$ field mat
 nonzero kernel word vanishing off $S$. Such a difference makes every transmitted kernel word
 ambiguous on that mask, independently of its visible values.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(2)–(4), pp. 129–130 (check-matrix event). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(2), pp. 129–130, asks about failure for a given
+erasure mask and random generator. Here the bad event is instead a nonzero word in a
+check-matrix kernel supported on the mask, independent of the transmitted kernel word. -/
 def ambiguous (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h : ℕ) (S : Finset (Fin n)) :=
   ((space F S).erase 0).biUnion fun x ↦ univ.filter fun H : Matrix (Fin h) (Fin n) F ↦
     syndrome H x = 0
@@ -146,9 +150,11 @@ length-$n$ word over a finite field of order $q$. For uniform $h\times n$ check 
 probability of ambiguous completion is at most $\min(1,(q^s-1)/q^h)$. This count includes
 matrices with dependent rows; $q^s-1$ omits the zero difference.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(2)–(3), pp. 129–130 (fixed-mask calculation).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(2), pp. 129–130, asks for a fixed-mask bound
+under uniform $k$-row generators. The displayed $\min(1,(q^s-1)/q^h)$ is derived here for
+uniform $h$-row parity checks, allowing dependent rows.
 -/
 theorem mask_fraction_le (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h : ℕ)
     (S : Finset (Fin n)) : ((ambiguous F h S).card : ℝ) / Fintype.card (Matrix (Fin h) (Fin n) F) ≤
@@ -183,9 +189,11 @@ sum over all Boolean masks of the mask probability times its exact ambiguous-mat
 A mask with $s$ erased positions has mass $p^s(1-p)^{n-s}$, written as the product over bits.
 The mask and check matrix are independent; repeated field symbols are not erasures.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(2)–(3), pp. 129–130 (conditioning on the mask).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(2)–(3), pp. 129–130, asks to average
+generator-matrix failure under independent erasures. Here conditioning gives an exact mask
+mixture for the different parity-check ensemble.
 -/
 theorem mean_error_eq_mixture (F : Type*) [Field F] [Fintype F] [DecidableEq F] (n h : ℕ)
     (p : unitInterval) :
@@ -209,9 +217,12 @@ uniform $h$-row checks the mean error probability on the zero kernel word is at 
 $\exp(-2n(r-p)^2)+q^{rn-h}$. For each fixed matrix this is the same error probability as for
 every other kernel word. The real threshold $rn$ need not be integral.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(3), p. 130 (iid mask and random-check average).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(3), p. 130, asks for exponentially small average
+error of random generators below capacity. The explicit finite bound
+$\exp(-2n(r-p)^2)+q^{rn-h}$ is derived here for random checks, with the same error on every
+kernel word.
 -/
 theorem mean_error_le (F : Type*) [Field F] [Fintype F] [DecidableEq F] (n h : ℕ)
     (hn : 0 < n) (p : unitInterval) {r : ℝ} (hr : (p : ℝ) < r) :
@@ -265,9 +276,12 @@ dimension at least $Rn$ over that field, and for every kernel word its unique-co
 probability is at most $2\exp(-an)$. The revealed erasure mask has independent Bernoulli-$p$
 coordinates; there is no averaging over transmitted messages in the conclusion.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(3)–(4), p. 130 (linear erasure achievability).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(3)–(4), p. 130, asks for reliable linear
+communication at rates below $1-p$. Here a check matrix is shown to exist at every sufficiently
+large length with dimension at least $Rn$ and error at most $2\exp(-an)$ for each codeword; no
+converse or complexity estimate is claimed.
 -/
 theorem linear_erasure_capacity (F : Type*) [Field F] [Fintype F] [DecidableEq F]
     (p : unitInterval) {R : ℝ} (hR₀ : 0 ≤ R) (hR : R < 1 - p) :
