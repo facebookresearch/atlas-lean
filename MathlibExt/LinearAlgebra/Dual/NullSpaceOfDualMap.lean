@@ -50,8 +50,9 @@ finite-dimensional vector spaces over a field $K$, let $T^* : W^* \to V^*$ denot
 with $T$ on linear functionals. Then $\dim \ker T^* = (\dim \ker T + \dim W) - \dim V$,
 with subtraction in the natural numbers.
 
-Source: Sheldon Axler, *Linear Algebra Done Right*, 4th ed., 3.128(b), p. 111, for real or
-complex scalars. The extension to arbitrary fields is derived here. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, §3F, 3.128(b), p. 111
+(https://linear.axler.net/LADR4e.pdf#page=125), for finite-dimensional real or complex spaces.
+The extension to arbitrary fields is derived here. -/
 theorem finrank_ker_dualMap [FiniteDimensional K V] [FiniteDimensional K W] (T : V →ₗ[K] W) :
     finrank K (ker T.dualMap) = finrank K (ker T) + finrank K W - finrank K V := by
   have h₁ := Subspace.finrank_add_finrank_dualAnnihilator_eq (range T)
@@ -63,9 +64,10 @@ theorem finrank_ker_dualMap [FiniteDimensional K V] [FiniteDimensional K W] (T :
 spaces over a field $K$, with dual map $T^* : W^* \to V^*$. If $\varphi \in W^*$ spans
 $\ker T^*$, then $T(V) = \ker \varphi$. The functional may be zero.
 
-Source: Sheldon Axler, *Linear Algebra Done Right*, 4th ed., Exercise 3F.29(a), p. 117, for
-finite-dimensional real or complex spaces. The extension to spaces of arbitrary dimension over
-any field is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+§3F, Exercise 29(a), p. 117 (https://linear.axler.net/LADR4e.pdf#page=131), for
+finite-dimensional real or complex spaces. The extension to arbitrary dimension and arbitrary
+fields is derived here. -/
 theorem range_eq_ker_of_ker_dualMap_eq_span (T : V →ₗ[K] W) {φ : Dual K W}
     (h : ker T.dualMap = K ∙ φ) : range T = ker φ := by
   rwa [← Subspace.dualAnnihilator_inj, ← ker_dualMap_eq_dualAnnihilator_range,
@@ -75,9 +77,10 @@ theorem range_eq_ker_of_ker_dualMap_eq_span (T : V →ₗ[K] W) {φ : Dual K W}
 spaces over a field $K$, with dual map $T^* : W^* \to V^*$. If $\psi \in V^*$ spans
 $T^*(W^*)$, then $\ker T = \ker \psi$. The functional may be zero.
 
-Source: Sheldon Axler, *Linear Algebra Done Right*, 4th ed., Exercise 3F.29(b), p. 117, for
-finite-dimensional real or complex spaces. The extension to spaces of arbitrary dimension over
-any field is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+§3F, Exercise 29(b), p. 117 (https://linear.axler.net/LADR4e.pdf#page=131), for
+finite-dimensional real or complex spaces. The extension to arbitrary dimension and arbitrary
+fields is derived here. -/
 theorem ker_eq_ker_of_range_dualMap_eq_span (T : V →ₗ[K] W) {ψ : Dual K V}
     (h : range T.dualMap = K ∙ ψ) : ker T = ker ψ := by
   rwa [← Subspace.dualAnnihilator_inj, ← range_dualMap_eq_dualAnnihilator_ker T,
