@@ -29,3 +29,4 @@ L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace)
 
 - [Sobolev spaces and variational foundations](sobolev-spaces-and-variational-foundations/README.md)
 - [Variational and total variation regularization](variational-and-total-variation-regularization/README.md)
+- [Sobolev characterization by difference quotients](sobolev-characterization-by-difference-quotients/README.md)
