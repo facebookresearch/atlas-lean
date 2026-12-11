@@ -69,12 +69,15 @@ private theorem axis_segment_bound {ι : Type*} [Fintype ι] {U : Set (ℝ × �
     · have htD := hD.out h h₁ ⟨csInf_le hbb hm, (hsub hm).2⟩
       exact ((hTeq ▸ Or.inr htD : t ∈ (axis ⁻¹' U)ᶜ) ht).elim
 
-private theorem convex_trace (p u : ℝ × ℝ) {S : Set (ℝ × ℝ)} (hS : Convex ℝ S) :
+-- A convex set meets a line in an interval of parameters.
+public theorem convex_trace (p u : ℝ × ℝ) {S : Set (ℝ × ℝ)} (hS : Convex ℝ S) :
     ((fun t : ℝ => p + t • u) ⁻¹' S).OrdConnected := by
   rw [← convex_iff_ordConnected, ← coe_ray_lineMap]
   exact hS.affine_preimage _
 
-private theorem segment_bound {ι : Type*} [Fintype ι] {U : Set (ℝ × ℝ)} (hU : IsOpen U)
+-- Cutting along a segment from a point of the cuts to a point of their convex piece `D` adds at
+-- most one region per other convex piece.
+public theorem segment_bound {ι : Type*} [Fintype ι] {U : Set (ℝ × ℝ)} (hU : IsOpen U)
     (p q : ℝ × ℝ) (hp : p ∉ U) (B : ι → Set (ℝ × ℝ)) (hB : ∀ i, Convex ℝ (B i))
     (D : Set (ℝ × ℝ)) (hD : Convex ℝ D) (hq : q ∈ D) (hK : Uᶜ = (⋃ i, B i) ∪ D) :
     (regions (U \ segment ℝ p q)).encard ≤ (regions U).encard + Fintype.card ι := by
@@ -189,7 +192,8 @@ private theorem all_chains_bound {n : ℕ} (p q u v : Fin n → ℝ × ℝ)
 
 open Filter Topology
 
-private def lineSet (b m : ℝ) : Set (ℝ × ℝ) := {z | z.1 = b + z.2 * m}
+-- The line `x = b + y * m`.
+@[expose] public def lineSet (b m : ℝ) : Set (ℝ × ℝ) := {z | z.1 = b + z.2 * m}
 
 private def side {α : Type*} (b m : α → ℝ) (i : α) (z : ℝ × ℝ) : ℝ :=
   z.1 - lineAt b m i z.2
@@ -250,11 +254,12 @@ private theorem label_region {α : Type*} [Finite α] (b m : α → ℝ) (z d : 
     exact nz.1 (connectedComponentIn_subset _ _ hw) i he
   exact ⟨eqsign hp' (mem_connectedComponentIn hp), eqsign (mem_connectedComponentIn hp) hp'⟩
 
-private abbrev Cross {α : Type*} (m : α → ℝ) := {a : α × α // m a.1 < m a.2}
+-- Pairs of lines ordered by slope, so that each crossing is counted once.
+public abbrev Cross {α : Type*} (m : α → ℝ) := {a : α × α // m a.1 < m a.2}
 
 -- Each crossing labels the region just above it, between its two lines. The regions at
 -- the bottom are indexed by the line immediately to their left, or by the empty prefix.
-private theorem line_arrangement_lower {α : Type*} [Fintype α] (b m : α → ℝ)
+public theorem line_arrangement_lower {α : Type*} [Fintype α] (b m : α → ℝ)
     (hm : Function.Injective m) (z : Cross m → ℝ × ℝ) (t₀ : ℝ)
     (ht : ∀ a, t₀ < (z a).2) (hl : ∀ a, lineAt b m a.val.1 (z a).2 = (z a).1)
     (hr : ∀ a, lineAt b m a.val.2 (z a).2 = (z a).1)
@@ -352,7 +357,7 @@ private theorem line_arrangement_lower {α : Type*} [Fintype α] (b m : α → �
 -- In group i the three lines have slopes 4i, 4i + 1 and 4i + 2 as functions of height.
 -- Their intercept offsets 1, 0 and 1 put their bends at heights -1 and 1 and their
 -- self-crossing at height 0. All three pieces cover the entire strip between the bends.
-private abbrev Strand (n : ℕ) := Fin n × Fin 3
+public abbrev Strand (n : ℕ) := Fin n × Fin 3
 private def slope {n : ℕ} (a : Strand n) : ℝ := (4 * a.1.val + a.2.val : ℕ)
 private def offset (j : Fin 3) : ℝ := (j.val - 1 : ℝ) ^ 2
 
@@ -506,7 +511,8 @@ private theorem full_lower {n : ℕ} {s : ℝ} (hs : s ∈ Ioo 0 1)
       norm_num at h')
   simpa [Strand, Fintype.card_prod] using h
 
-private theorem free_ray_bound {K : Set (ℝ × ℝ)} (hK : IsClosed K) (p u : ℝ × ℝ)
+-- Adding a ray that meets the closed cuts only at its tip adds at most one region.
+public theorem free_ray_bound {K : Set (ℝ × ℝ)} (hK : IsClosed K) (p u : ℝ × ℝ)
     (hu : u ≠ 0) (hp : p ∈ K) (hfree : ∀ t : ℝ, 0 < t → p + t • u ∉ K) :
     (regions (K ∪ ray p u)ᶜ).encard ≤ (regions Kᶜ).encard + 1 := by
   obtain ⟨e, he⟩ := exists_ray_homeomorph p u hu
@@ -533,7 +539,8 @@ private theorem free_ray_bound {K : Set (ℝ × ℝ)} (hK : IsClosed K) (p u : �
   have hn : ¬ ((Ioi (0 : ℝ)) ∩ Iio 0).Nonempty := fun ⟨_, ha, hb⟩ => ha.not_ge hb.le
   simpa [hn] using h
 
-private theorem extend_rays {α : Type*} [Fintype α] (K : Set (ℝ × ℝ)) (hK : IsClosed K)
+-- Adding such free rays, none meeting another beyond its tip, adds at most one region each.
+public theorem extend_rays {α : Type*} [Fintype α] (K : Set (ℝ × ℝ)) (hK : IsClosed K)
     (p u : α → ℝ × ℝ) (hu : ∀ i, u i ≠ 0) (hp : ∀ i, p i ∈ K)
     (hfree : ∀ i (t : ℝ), 0 < t → p i + t • u i ∉ K)
     (hpair : ∀ i j, i ≠ j → ∀ t : ℝ, 0 < t → p i + t • u i ∉ ray (p j) (u j)) :
@@ -577,8 +584,10 @@ private theorem closed_core (n : ℕ) (s : ℝ) : IsClosed (@core n s) := by
   · exact isClosed_Icc
   · exact isClosed_Ici
 
-private def sign (b : Bool) : ℝ := if b then 1 else -1
-private def reach (b : Bool) (h : ℝ) : Set ℝ := if b then Ici h else Iic h
+-- The sign `1` for upwards and `-1` for downwards.
+@[expose] public def sign (b : Bool) : ℝ := if b then 1 else -1
+-- The heights from `h` upwards or downwards.
+@[expose] public def reach (b : Bool) (h : ℝ) : Set ℝ := if b then Ici h else Iic h
 
 private theorem along {n : ℕ} (s : ℝ) (a : Strand n) (h r : ℝ) (b : Bool) :
     atHeight s a h + r • (sign b • (slope a, (1 : ℝ))) =

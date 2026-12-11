@@ -62,8 +62,9 @@ level `min (p * k) (k + e)`, and ring automorphisms preserve every level.
 
 namespace IsLocalRing
 
-/-- The subgroup of principal units of level `k`: units `u` of a local ring
-with `u - 1` in the `k`-th power of the maximal ideal. -/
+/-- **Principal units of a local ring.** Let `R` be a commutative local ring with maximal ideal `𝔪`,
+and let `k` be a natural number. The principal units of level `k` form the subgroup of `Rˣ`
+consisting of the units `u` with `u - 1 ∈ 𝔪 ^ k`. -/
 def principalUnits (R : Type*) [CommRing R] [IsLocalRing R] (k : ℕ) :
     Subgroup Rˣ where
   carrier := {u | (u : R) - 1 ∈ maximalIdeal R ^ k}
