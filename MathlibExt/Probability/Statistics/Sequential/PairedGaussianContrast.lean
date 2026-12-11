@@ -50,7 +50,9 @@ second component the treatment observation.
 
 ## References
 
-* R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B Tests*,
+* R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of
+  A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135. Locators
+  refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
   arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
   <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated).
 -/
@@ -69,13 +71,15 @@ pair $(X, Y)$ has the product law $N(\mu_0, v) \otimes N(\mu_1, v)$ on $\mathbb{
 $Y$ are independent), then the difference $Y - X$ has law $N(\mu_1 - \mu_0, 2v)$. Here $N(m, 0)$
 is the point mass at $m$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (states that, for
 $X_n \sim N(\mu_0, \sigma^2)$ and $Y_n \sim N(\mu_1, \sigma^2)$ with a known common variance and a
 fixed value of $(\mu_0 + \mu_1)/2$, the law of the pair $w = (x, y)$ is the family
 $f_\theta(w) \propto \phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$, $\theta = \mu_1 - \mu_0$);
-the source does not state the law of the difference $Y - X$ as such. -/
+the preprint does not state the law of the difference $Y - X$ as such. -/
 theorem map_snd_sub_fst_gaussianReal_prod (μ₀ μ₁ : ℝ) (v : ℝ≥0) :
     ((gaussianReal μ₀ v).prod (gaussianReal μ₁ v)).map (fun w : ℝ × ℝ ↦ w.2 - w.1) =
       gaussianReal (μ₁ - μ₀) (2 * v) := by
@@ -106,13 +110,15 @@ theorem map_snd_sub_fst_gaussianReal_prod (μ₀ μ₁ : ℝ) (v : ℝ≥0) :
 $(X, Y)$ has the product law $N(\mu, v) \otimes N(\mu, v)$ on $\mathbb{R}^2$, then
 $(Y - X)/\sqrt{2v}$ has the standard normal law $N(0, 1)$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (states that, for
 $X_n \sim N(\mu_0, \sigma^2)$ and $Y_n \sim N(\mu_1, \sigma^2)$ with a known common variance and a
 fixed value of $(\mu_0 + \mu_1)/2$, the law of the pair $w = (x, y)$ is the family
 $f_\theta(w) \propto \phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$, $\theta = \mu_1 - \mu_0$);
-the source does not state the law of the standardized difference as such. -/
+the preprint does not state the law of the standardized difference as such. -/
 theorem map_snd_sub_fst_div_sqrt_gaussianReal_prod (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     ((gaussianReal μ v).prod (gaussianReal μ v)).map
         (fun w : ℝ × ℝ ↦ (w.2 - w.1) / √(2 * (v : ℝ))) = gaussianReal 0 1 := by
@@ -139,12 +145,14 @@ In Lean, a sequence of pairs is a point `ω : ℕ → ℝ × ℝ`, with `ω i` t
 `(ω i).1` its control and `(ω i).2` its treatment observation, and the law is the infinite
 product measure `Measure.infinitePi`.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (states the two-stream model of
 i.i.d. observations $X_n \sim N(\mu_0, \sigma^2)$ and $Y_n \sim N(\mu_1, \sigma^2)$ with $\sigma^2$
 known and common, observed as the pairs $W_n = (X_n, Y_n)$, and the composite null hypothesis
-$\theta = \mu_1 - \mu_0 = 0$); the source does not state the independence of $X_n$ and $Y_n$
+$\theta = \mu_1 - \mu_0 = 0$); the preprint does not state the independence of $X_n$ and $Y_n$
 explicitly. -/
 noncomputable def pairedGaussianNullLaw (μ : ℝ) (v : ℝ≥0) : Measure (ℕ → ℝ × ℝ) :=
   Measure.infinitePi (fun _ : ℕ ↦ (gaussianReal μ v).prod (gaussianReal μ v))
@@ -152,12 +160,14 @@ noncomputable def pairedGaussianNullLaw (μ : ℝ) (v : ℝ≥0) : Measure (ℕ 
 /-- **The paired Gaussian null law is a probability measure.** For $\mu \in \mathbb{R}$ and
 $v \ge 0$, the paired Gaussian null law (`pairedGaussianNullLaw μ v`) has total mass $1$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (states the model of i.i.d. pairs
 $W_n = (X_n, Y_n)$ with $X_n \sim N(\mu_0, \sigma^2)$ and $Y_n \sim N(\mu_1, \sigma^2)$, which this
-law models under the null hypothesis $\mu_0 = \mu_1$); the source does not state that this law is a
-probability measure. -/
+law models under the null hypothesis $\mu_0 = \mu_1$); the preprint does not state that this law is
+a probability measure. -/
 instance isProbabilityMeasure_pairedGaussianNullLaw (μ : ℝ) (v : ℝ≥0) :
     IsProbabilityMeasure (pairedGaussianNullLaw μ v) := by
   unfold pairedGaussianNullLaw
@@ -168,11 +178,13 @@ the paired Gaussian null law (`pairedGaussianNullLaw μ v`) the pair $W_{n+1}$, 
 sequence of pairs, has the product law $N(\mu, v) \otimes N(\mu, v)$: the map taking a sequence of
 pairs to its pair $W_{n+1}$ is measure-preserving (`MeasurePreserving`).
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (states the two-stream model
 $X_n \sim N(\mu_0, \sigma^2)$, $Y_n \sim N(\mu_1, \sigma^2)$ observed as the pairs
-$W_n = (X_n, Y_n)$); the source does not state the law of a pair as a product law. -/
+$W_n = (X_n, Y_n)$); the preprint does not state the law of a pair as a product law. -/
 theorem measurePreserving_eval_pairedGaussianNullLaw (μ : ℝ) (v : ℝ≥0) (n : ℕ) :
     MeasurePreserving (fun ω : ℕ → ℝ × ℝ ↦ ω n) (pairedGaussianNullLaw μ v)
       ((gaussianReal μ v).prod (gaussianReal μ v)) :=
@@ -189,11 +201,13 @@ $\sqrt{2v}$. For $v = 0$ the divisor is $0$ and $D_{n+1} = 0$, by the convention
 In Lean, a sequence of pairs is a point `ω : ℕ → ℝ × ℝ` with `ω i` the pair $w_{i+1}$, so
 `standardizedPairedContrast v (n + 1) ω` reads the pair `ω n`.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (writes the law of a pair
-$w = (x, y)$ through $\phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$); the source does not define
-the process $(D_n)$. -/
+$w = (x, y)$ through $\phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$); the preprint does not
+define the process $(D_n)$. -/
 noncomputable def standardizedPairedContrast (v : ℝ≥0) : ℕ → (ℕ → ℝ × ℝ) → ℝ
   | 0, _ => 0
   | n + 1, ω => ((ω n).2 - (ω n).1) / √(2 * (v : ℝ))
@@ -201,11 +215,13 @@ noncomputable def standardizedPairedContrast (v : ℝ≥0) : ℕ → (ℕ → �
 /-- **The contrast at time $0$.** For $v \ge 0$ and every sequence of pairs, the standardized
 paired contrast (`standardizedPairedContrast`) at time $0$ is $D_0 = 0$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (writes the law of a pair
-$w = (x, y)$ through $\phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$); the source does not define
-the process $(D_n)$ or state this equation. -/
+$w = (x, y)$ through $\phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$); the preprint does not
+define the process $(D_n)$ or state this equation. -/
 @[simp]
 theorem standardizedPairedContrast_zero (v : ℝ≥0) (ω : ℕ → ℝ × ℝ) :
     standardizedPairedContrast v 0 ω = 0 :=
@@ -216,11 +232,13 @@ $w_i = (x_i, y_i)$, the standardized paired contrast (`standardizedPairedContras
 is $D_{n+1} = (y_{n+1} - x_{n+1})/\sqrt{2v}$; for a sequence of pairs `ω : ℕ → ℝ × ℝ` it reads the
 pair `ω n`.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (writes the law of a pair
-$w = (x, y)$ through $\phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$); the source does not define
-the process $(D_n)$ or state this equation. -/
+$w = (x, y)$ through $\phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$); the preprint does not
+define the process $(D_n)$ or state this equation. -/
 @[simp]
 theorem standardizedPairedContrast_succ (v : ℝ≥0) (n : ℕ) (ω : ℕ → ℝ × ℝ) :
     standardizedPairedContrast v (n + 1) ω = ((ω n).2 - (ω n).1) / √(2 * (v : ℝ)) :=
@@ -235,10 +253,12 @@ private theorem standardizedPairedContrast_succ_eq_comp (v : ℝ≥0) (n : ℕ) 
 $D_n$ (`standardizedPairedContrast v n`) is a measurable function of the sequence of pairs, for the
 product $\sigma$-algebra on `ℕ → ℝ × ℝ`.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (writes the law of a pair
-$w = (x, y)$ through $\phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$); the source does not state
+$w = (x, y)$ through $\phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$); the preprint does not state
 the measurability of $(D_n)$. -/
 @[fun_prop]
 theorem measurable_standardizedPairedContrast (v : ℝ≥0) (n : ℕ) :
@@ -258,10 +278,12 @@ the first $n$ pairs $W_i = (X_i, Y_i)$, each observed as a whole ($\mathcal{F}_0
 every $D_n$ is $\mathcal{F}_n$-strongly measurable, which for a real function is
 $\mathcal{F}_n$-measurability.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (takes always valid p-values to be
-processes adapted to the filtration generated by the pairs $W_n$); the source does not state that
+processes adapted to the filtration generated by the pairs $W_n$); the preprint does not state that
 $(D_n)$ is adapted. -/
 theorem stronglyAdapted_standardizedPairedContrast (v : ℝ≥0) :
     StronglyAdapted (observationFiltration (ℝ × ℝ)) (standardizedPairedContrast v) := by
@@ -288,11 +310,13 @@ $n \ge 0$, the $\sigma$-algebra generated by the coordinates $0, \ldots, n - 1$
 (`observationFiltration α n`, trivial for $n = 0$) is independent of the $\sigma$-algebra generated
 by coordinate $n$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (treats the pairs $W_n$ as one i.i.d.
 stream with the filtration they generate, the setting to which this general fact is applied here);
-the source does not state this general fact. -/
+the preprint does not state this general fact. -/
 theorem indep_observationFiltration_comap_eval {α : Type*} [MeasurableSpace α] (P : Measure α)
     [IsProbabilityMeasure P] (n : ℕ) :
     Indep (observationFiltration α n)
@@ -319,10 +343,12 @@ generated by the standardized paired contrast $D_{n+1}$ (`standardizedPairedCont
 independent of the $\sigma$-algebra $\mathcal{F}_n = \sigma(W_1, \ldots, W_n)$ of the first $n$
 pairs (`observationFiltration (ℝ × ℝ) n`).
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (treats the pairs $W_n$ as one i.i.d.
-stream, with the filtration they generate); the source does not state this independence. -/
+stream, with the filtration they generate); the preprint does not state this independence. -/
 theorem indep_standardizedPairedContrast_observationFiltration (μ : ℝ) (v : ℝ≥0) (n : ℕ) :
     Indep (MeasurableSpace.comap (standardizedPairedContrast v (n + 1)) inferInstance)
       (observationFiltration (ℝ × ℝ) n) (pairedGaussianNullLaw μ v) := by
@@ -347,11 +373,13 @@ $e^{tX}$ is integrable for every $t$ and, for almost every point, the moment-gen
 $X$ under the regular conditional distribution given $\mathcal{G}$ (`condExpKernel`) is at most
 $e^{c t^2/2}$ for every real $t$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (supplies the model of independent
 pairs $W_n$ to which this general lemma is applied here, for the standardized paired contrast); the
-source does not state this general lemma. -/
+preprint does not state this general lemma. -/
 theorem HasSubgaussianMGF.hasCondSubgaussianMGF_of_indep {Ω : Type*} {m mΩ : MeasurableSpace Ω}
     [StandardBorelSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {X : Ω → ℝ} {c : ℝ≥0}
     (hX : HasSubgaussianMGF X c μ) (hm : m ≤ mΩ) (hXm : Measurable X)
@@ -385,13 +413,15 @@ $\mu \in \mathbb{R}$ and $v > 0$. Under the paired Gaussian null law
 $D_{n+1} = (Y_{n+1} - X_{n+1})/\sqrt{2v}$ of the $(n+1)$-st pair (`standardizedPairedContrast`)
 has the standard normal law $N(0, 1)$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (states that, for a fixed value of
 $(\mu_0 + \mu_1)/2$, the law of a pair is the family
 $f_\theta(w) \propto \phi\big((y - x - \theta)/(\sigma\sqrt{2})\big)$ in $\theta = \mu_1 - \mu_0$,
-with null hypothesis $\theta = 0$); the source does not state the law of the standardized difference
-as such. -/
+with null hypothesis $\theta = 0$); the preprint does not state the law of the standardized
+difference as such. -/
 theorem hasLaw_standardizedPairedContrast (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) (n : ℕ) :
     HasLaw (standardizedPairedContrast v (n + 1)) (gaussianReal 0 1)
       (pairedGaussianNullLaw μ v) where
@@ -408,11 +438,13 @@ $v > 0$, $n \ge 0$ and $t \in \mathbb{R}$. Under the paired Gaussian null law
 standardized paired contrast $D_{n+1}$ (`standardizedPairedContrast`), given the first $n$ pairs
 $\mathcal{F}_n = \sigma(W_1, \ldots, W_n)$ is almost surely the constant $e^{t^2/2}$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (states the two-stream normal model
 with a known common variance observed as the pairs $W_n$, the filtration generated by the pairs, and
-the null hypothesis $\theta = \mu_1 - \mu_0 = 0$); the source does not state a conditional
+the null hypothesis $\theta = \mu_1 - \mu_0 = 0$); the preprint does not state a conditional
 moment-generating function. -/
 theorem condExp_exp_mul_standardizedPairedContrast (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) (n : ℕ)
     (t : ℝ) :
@@ -438,11 +470,13 @@ standardized paired contrast $D_{n+1}$ (`standardizedPairedContrast`) is sub-Gau
 proxy $1$ (`HasSubgaussianMGF`): $e^{t D_{n+1}}$ is integrable and $E[e^{t D_{n+1}}] \le e^{t^2/2}$
 for every real $t$. For $v = 0$ the contrast is $0$, by the convention $a / 0 = 0$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (states the two-stream normal model
 with a known common variance observed as the pairs $W_n$, and the null hypothesis
-$\theta = \mu_1 - \mu_0 = 0$); the source does not state a sub-Gaussian bound. -/
+$\theta = \mu_1 - \mu_0 = 0$); the preprint does not state a sub-Gaussian bound. -/
 theorem hasSubgaussianMGF_standardizedPairedContrast (μ : ℝ) (v : ℝ≥0) (n : ℕ) :
     HasSubgaussianMGF (standardizedPairedContrast v (n + 1)) 1 (pairedGaussianNullLaw μ v) := by
   by_cases hv : v = 0
@@ -471,11 +505,14 @@ and, for almost every point, the moment-generating function of $D_{n+1}$ under t
 conditional distribution given $\mathcal{F}_n$ is at most $e^{t^2/2}$ for every real $t$. For
 $v = 0$ the contrast is $0$, by the convention $a / 0 = 0$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
-Tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous
+Monitoring of A/B Tests*, Operations Research 70(3) (2022), 1806–1821, DOI 10.1287/opre.2021.2135;
+locators refer to the three-author preprint of the same title, R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read at
 <https://arxiv.org/html/1512.04922>, Section 6.1 (unpaginated) (states the two-stream normal model
 with known common variance observed as pairs, and the null hypothesis $\theta = \mu_1 - \mu_0 = 0$
-composite over $(\mu_0 + \mu_1)/2$); the source does not state a conditional sub-Gaussian bound. -/
+composite over $(\mu_0 + \mu_1)/2$); the preprint does not state a conditional sub-Gaussian bound.
+-/
 theorem hasCondSubgaussianMGF_standardizedPairedContrast (μ : ℝ) (v : ℝ≥0) (n : ℕ) :
     HasCondSubgaussianMGF (observationFiltration (ℝ × ℝ) n)
       ((observationFiltration (ℝ × ℝ)).le n) (standardizedPairedContrast v (n + 1)) 1
