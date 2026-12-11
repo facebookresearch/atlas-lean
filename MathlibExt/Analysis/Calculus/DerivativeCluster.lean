@@ -31,8 +31,8 @@ with $|v_n-c|\le |u_n-c|$ and $f'(v_n)=(f(u_n)-f(c))/(u_n-c)$. These derivative 
 to the derivative relative to $[a,b]$ at $c$, one-sided at an endpoint.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.4, p. 169, asks for a sequence recovering the derivative; this prescribed-secant
-version is derived here. -/
+Exercise 4.2.4 (posed as an exercise), p. 169, asks for a sequence recovering the derivative; this
+prescribed-secant version is derived here. -/
 theorem exists_seq_deriv_eq_slope_tendsto {a b c : ℝ} {f : ℝ → ℝ}
     (hf : DifferentiableOn ℝ f (Icc a b)) (hc : c ∈ Icc a b)
     (z : ℕ → ℝ) (hz : ∀ n, z n ∈ Icc a b ∧ z n ≠ c) (ht : Tendsto z atTop (𝓝 c)) :
@@ -69,8 +69,9 @@ Let $a<b$, let $f$ be differentiable relative to $[a,b]$, and let $c\in[a,b]$. T
 $x_n\in(a,b)$ with $x_n\ne c$, $x_n\to c$, and $f'(x_n)\to f'(c)$, where the derivative at $c$
 is taken within the closed interval.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.4, p. 169; the approximating points can all be taken in the interior. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.4, p. 169; the additional
+requirement that all approximating points be interior is derived here. -/
 theorem exists_seq_tendsto_derivWithin_Icc {a b c : ℝ} {f : ℝ → ℝ} (hab : a < b)
     (hf : DifferentiableOn ℝ f (Icc a b)) (hc : c ∈ Icc a b) :
     ∃ v : ℕ → ℝ, (∀ n, v n ∈ Ioo a b ∧ v n ≠ c) ∧ Tendsto v atTop (𝓝 c) ∧
@@ -94,8 +95,8 @@ Suppose $a<b$, $f$ is differentiable on $[a,b]$ and $c\in[a,b]$. The relative de
 $c$ belongs to the closure of $\{f'(x):a<x<b,\ x\ne c\}$, including when $c=a$ or $c=b$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.4, p. 169, states a sequential approximation; the closure formulation is derived
-here. -/
+Exercise 4.2.4 (posed as an exercise), p. 169, states a sequential approximation; the closure
+formulation is derived here. -/
 theorem derivWithin_mem_closure_image_deriv {a b c : ℝ} {f : ℝ → ℝ} (hab : a < b)
     (hf : DifferentiableOn ℝ f (Icc a b)) (hc : c ∈ Icc a b) :
     derivWithin f (Icc a b) c ∈ closure (deriv f '' (Ioo a b \ {c})) := by
