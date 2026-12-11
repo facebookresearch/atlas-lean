@@ -9,7 +9,7 @@ The deterministic version follows from the richness lemma (Miltersen et al.). Fo
 ## Depends on
 
 - [Lopsided set disjointness](lopsided-set-disjointness.md)
-- [Asymmetric $[a, b]$-protocols](asymmetric-protocol.md)
+- [Deterministic $[a, b]$-protocol](asymmetric-protocol.md)
 - [Randomized protocol](../randomized-communication-protocols/randomized-protocol.md)
 
 ## Proof depends on

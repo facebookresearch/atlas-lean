@@ -17,6 +17,6 @@ Prove the clipping/equivalence lemma on finite sets, then a cover-rounding theor
 
 ## Sources
 
-- [Comparator statement: `OAI.TalagrandThreshold.talagrand_expectation_threshold_equivalence`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TalagrandExpectationThreshold.lean#L52-L57)
+- [Claimed statement: `OAI.TalagrandThreshold.talagrand_expectation_threshold_equivalence`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TalagrandExpectationThreshold.lean#L52-L57)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/175.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ExpectationThreshold/Main.lean)

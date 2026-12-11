@@ -53,19 +53,33 @@ private theorem binPow_eq_pow {M : Type*} [Monoid M] (x : M) (n : ℕ) :
   | zero => simp [npowBinRec_zero]
   | succ n ih => rw [npowBinRec_succ, ih, pow_succ]
 
+private theorem cows_modEq_of_period {p m t r a : ℕ} (hperiod : step p ^ m = 1)
+    (htr : t ≡ r [MOD m])
+    (hvalue : ((npowBinRec (r % m) (step p)) *ᵥ ![0, 1, 1]) 0 = (a : ZMod p)) :
+    narayanaCowsSequence t ≡ a [MOD p] := by
+  apply (ZMod.natCast_eq_natCast_iff ..).mp
+  change state p t 0 = (a : ZMod p)
+  change t % m = r % m at htr
+  rw [← htr, binPow_eq_pow] at hvalue
+  conv_lhs => rw [← Nat.mod_add_div t m]
+  rw [state_eq, pow_add, pow_mul, hperiod, one_pow, mul_one]
+  exact hvalue
+
 private theorem residue (q : ℕ) :
     narayanaCowsSequence (229972 + 718391520 * q) ≡ 603713 [MOD 11184810] := by
   -- Repeated squaring verifies the period and the residue at the initial index.
   have hperiod : step 11184810 ^ 718391520 = 1 := by
     rw [← binPow_eq_pow]
     decide +kernel
-  have hvalue : ((step 11184810 ^ 229972) *ᵥ ![0, 1, 1]) 0 = 603713 := by
-    rw [← binPow_eq_pow]
-    decide +kernel
-  apply (ZMod.natCast_eq_natCast_iff ..).mp
-  change state 11184810 (229972 + 718391520 * q) 0 = 603713
-  rw [state_eq, pow_add, pow_mul, hperiod, one_pow, mul_one]
-  exact hvalue
+  have htr : 229972 + 718391520 * q ≡ 229972 [MOD 718391520] := by simp [Nat.ModEq]
+  exact cows_modEq_of_period hperiod htr (by decide +kernel)
+
+/-- If `2 ^ m ≡ 1 [MOD p]` and `n % m = r`, then `2 ^ n ≡ 2 ^ r [MOD p]`. -/
+private theorem two_pow_modEq_of_mod {p m n r : ℕ} (h : 2 ^ m ≡ 1 [MOD p]) (hn : n % m = r) :
+    2 ^ n ≡ 2 ^ r [MOD p] := by
+  rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_one] at h
+  rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_pow, ← hn]
+  exact pow_eq_pow_mod n h
 
 private theorem sierpinski_of_residue {k : ℕ} (hk : k ≡ 603713 [MOD 11184810]) :
     IsSierpinskiNumber k := by
@@ -76,9 +90,7 @@ private theorem sierpinski_of_residue {k : ℕ} (hk : k ≡ 603713 [MOD 11184810
       2 ≤ p ∧ p ≤ 241 ∧ p ∣ 11184810 ∧ 2 ^ 24 ≡ 1 [MOD p] ∧
       p ∣ 603713 * 2 ^ (r : ℕ) + 1 := by decide
   obtain ⟨p, _, hp, hple, hmod, hperiod, hr⟩ := hcover ⟨n % 24, Nat.mod_lt _ (by decide)⟩
-  have hpow : 2 ^ n ≡ 2 ^ (n % 24) [MOD p] := by
-    conv_lhs => rw [← Nat.mod_add_div n 24, pow_add, pow_mul]
-    simpa only [one_pow, mul_one] using (hperiod.pow (n / 24)).mul_left (2 ^ (n % 24))
+  have hpow : 2 ^ n ≡ 2 ^ (n % 24) [MOD p] := two_pow_modEq_of_mod hperiod rfl
   have hfactor := ((((hk.of_dvd hmod).mul hpow).add_right 1).dvd_iff dvd_rfl).2 hr
   have hk_le : 603713 ≤ k := calc
     603713 = k % 11184810 := hk.symm
@@ -128,18 +140,6 @@ private theorem rieselClass_period (c : RieselClass) (hc : c ∈ rieselCover) :
   exact (show ∀ c ∈ rieselCover, npowBinRec c.cowsPeriod (step c.prime) = 1 by
     decide +kernel) c hc
 
-private theorem cows_modEq_of_period {p m t r a : ℕ} (hperiod : step p ^ m = 1)
-    (htr : t ≡ r [MOD m])
-    (hvalue : ((npowBinRec (r % m) (step p)) *ᵥ ![0, 1, 1]) 0 = (a : ZMod p)) :
-    narayanaCowsSequence t ≡ a [MOD p] := by
-  apply (ZMod.natCast_eq_natCast_iff ..).mp
-  change state p t 0 = (a : ZMod p)
-  change t % m = r % m at htr
-  rw [← htr, binPow_eq_pow] at hvalue
-  conv_lhs => rw [← Nat.mod_add_div t m]
-  rw [state_eq, pow_add, pow_mul, hperiod, one_pow, mul_one]
-  exact hvalue
-
 private theorem riesel_of_index {t : ℕ} {indices : Finset ℕ}
     (ht : t % 718391520 ∈ indices)
     (hcheck : ∀ r ∈ indices, 245 ≤ r ∧
@@ -158,9 +158,7 @@ private theorem riesel_of_index {t : ℕ} {indices : Finset ℕ}
   obtain ⟨c, hc, hn⟩ := exists_rieselClass n
   obtain ⟨hp, hple, hperiod, htwo, hinverse⟩ := rieselClass_spec c hc
   have hcows := cows_modEq_of_period (rieselClass_period c hc) (htmod.of_dvd hperiod) (hvalues c hc)
-  have hpow : 2 ^ n ≡ 2 ^ c.residue [MOD c.prime] := by
-    conv_lhs => rw [← Nat.mod_add_div n c.modulus, pow_add, pow_mul, hn]
-    simpa only [one_pow, mul_one] using (htwo.pow (n / c.modulus)).mul_left (2 ^ c.residue)
+  have hpow : 2 ^ n ≡ 2 ^ c.residue [MOD c.prime] := two_pow_modEq_of_mod htwo hn
   have hproduct := (hcows.mul hpow).trans hinverse
   have htge := hindex.trans (Nat.mod_le t 718391520)
   have hlarge := lower_bound (t - 3)
