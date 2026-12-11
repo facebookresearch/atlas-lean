@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.Combinatorics.Digraph.PendantUnfolding
 public import Mathlib.Data.Multiset.Count
-import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Data.Fintype.Card
 
@@ -125,7 +125,8 @@ noncomputable def unfolding : Shape (Option X) := N.dag.unfold N.root
 unfoldings must coincide. At any path to a tree vertex `v` the remaining path tree depends only
 on the endpoint, so is `dag.unfold v`; equality compares unordered trees with labels.
 Sources: Huber et al. (2016), §4, identifiable pairs, https://doi.org/10.1007/s00285-016-0993-5. -/
-def Irreducible : Prop := ∀ v w, v ≠ N.root → w ≠ N.root → N.dag.unfold v = N.dag.unfold w → v = w
+def Irreducible : Prop := ∀ v w, v ≠ N.root → w ≠ N.root →
+  (N.dag.unfold v).Isomorphic (N.dag.unfold w) → v = w
 
 /-- Vertices `v,w` have the same set of immediate children if they enter exactly the same
 ports, distinguished by downstream tree vertex and actual first reticulation (if any).
@@ -178,6 +179,13 @@ https://doi.org/10.1007/s00285-016-0993-5. -/
 noncomputable def foldCanonical {X : Type*} (r : Shape (Option X)) : Network {s // r.Below s} X :=
   Network.flat r.foldedBranching ⟨r, .refl⟩
 
+/-- Fold an arbitrarily ordered presentation of a MUL-tree: first give isomorphic unordered
+labelled subtrees identical representatives, then form their multiplicity-preserving quotient
+and put a terminal reticulation above each multiply entered shape. Parallel arcs are retained.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+noncomputable def fold {X : Type*} (r : Shape (Option X)) :
+    Network {s // r.normalize.Below s} X := foldCanonical r.normalize
+
 namespace Network
 
 variable {V X : Type*} (N : Network V X)
@@ -185,7 +193,7 @@ variable {V X : Type*} (N : Network V X)
 /-- A network is stable when it is isomorphic, preserving root, leaf labels and arc
 multiplicities, to the fold-up of its own unordered unfolding.
 Sources: Huber et al. (2016), §4, https://doi.org/10.1007/s00285-016-0993-5. -/
-def Stable : Prop := N.Isomorphic (foldCanonical N.unfolding)
+def Stable : Prop := N.Isomorphic (fold N.unfolding)
 
 private noncomputable def project (hr : N.Rooted) (v : V) : {s // N.unfolding.Below s} :=
   ⟨N.dag.unfold v, (N.dag.below_unfold_iff _ _).2 ⟨v, hr v, rfl⟩⟩
@@ -199,7 +207,8 @@ private theorem inj_iff_irreducible (hr : N.Rooted) : Function.Injective N.dag.u
     N.Irreducible := by
   constructor
   · intro h v w _ _ he
-    exact h he
+    apply h
+    simpa only [Branching.normalize_unfold] using (Shape.isomorphic_iff_normalize_eq ..).1 he
   · intro h v w he
     by_cases hv : v = N.root
     · subst v
@@ -207,7 +216,9 @@ private theorem inj_iff_irreducible (hr : N.Rooted) : Function.Injective N.dag.u
     by_cases hw : w = N.root
     · subst w
       exact (N.dag.eq_of_reachable_unfold_eq (hr v) he.symm).symm
-    exact h v w hv hw he
+    apply h v w hv hw
+    apply (Shape.isomorphic_iff_normalize_eq ..).2
+    simpa only [Branching.normalize_unfold] using he
 
 /-- For a finite rooted routed network (all tree vertices reachable), fold-up of its unfolding
 recovers it up to isomorphism exactly when it is compressed and irreducible. This direction of
@@ -218,6 +229,7 @@ Sources: Huber et al. (2016), Theorem 1(i)–(ii), https://doi.org/10.1007/s0028
 statement for rooted routed presentations derived here. -/
 theorem stable_iff_compressed_irreducible [Finite V] (hr : N.Rooted) :
     N.Stable ↔ N.Compressed ∧ N.Irreducible := by
+  simp only [Stable, fold, unfolding, Branching.normalize_unfold]
   constructor
   · rintro ⟨e, g, _⟩
     refine ⟨fun t => ⟨fun h => PEmpty.elim (g t h)⟩, (N.inj_iff_irreducible hr).1 ?_⟩
@@ -286,6 +298,8 @@ private theorem separated_iff (h : N.IsPhylogenetic) (hc : N.Compressed) :
   constructor
   · intro hi v w hv hw lv lw twins
     apply hi v w hv hw
+    apply (Shape.isomorphic_iff_normalize_eq ..).2
+    simp only [Branching.normalize_unfold]
     apply (N.dag.unfold_eq_iff v w).2
     refine ⟨lv.trans lw.symm, congrArg (Multiset.map N.dag.unfold) ?_⟩
     exact (Multiset.Nodup.ext (N.nodup_compressed h hc v) (N.nodup_compressed h hc w)).2
@@ -383,7 +397,8 @@ private theorem stable_of_local_signature {V X : Type*} [Finite V]
     (signature : ∀ v w, N.dag.label v = N.dag.label w →
       (∀ x, x ∈ N.dag.next v ↔ x ∈ N.dag.next w) → v = w) : N.Stable := by
   refine (N.stable_iff_compressed_irreducible hr).2 ⟨hc, (N.inj_iff_irreducible hr).1 ?_⟩
-  exact N.dag.unfold_injective_of_local fun v w he => signature v w ((N.dag.unfold_eq_iff v w).1 he).1
+  exact N.dag.unfold_injective_of_local fun v w he =>
+    signature v w ((N.dag.unfold_eq_iff v w).1 he).1
 
 /-- The two-leaf tree is semi-resolved and stable, yet its distinct non-root vertices `1` and `2`
 are leaves of different labels with identical (empty) sets of children. Thus clause (iii) of
@@ -398,7 +413,7 @@ theorem twoLeafTree_requires_nonleaf : twoLeafTree.SemiResolved ∧ twoLeafTree.
   have hc : twoLeafTree.Compressed := fun _ => ⟨PEmpty.elim⟩
   have ok : twoLeafTree.IsPhylogenetic :=
     flat_phylogenetic twoLeafTree.dag 0 hr (by decide) (by decide) (by decide) (by decide)
-      (by decide) (by decide)
+      (by unfold ExistsUnique; decide) (by decide)
   exact ⟨⟨ok, by decide⟩, stable_of_local_signature _ hr hc (by decide), by decide, by decide,
     by decide, rfl, rfl, rfl, rfl, (twoLeafTree.sameChildren_compressed hc 1 2).2 (by decide)⟩
 
@@ -427,7 +442,7 @@ theorem fourTaxonNetwork_folds_back : fourTaxonNetwork.IsPhylogenetic ∧
   have hr := rooted_of_numbering fourTaxonNetwork (by decide)
   have hc : fourTaxonNetwork.Compressed := fun _ => ⟨PEmpty.elim⟩
   refine ⟨flat_phylogenetic fourTaxonNetwork.dag 0 hr (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide), ⟨hc, by decide⟩, ?_, ?_,
+    (by decide) (by unfold ExistsUnique; decide) (by decide), ⟨hc, by decide⟩, ?_, ?_,
     stable_of_local_signature _ hr hc (by decide)⟩
   · intro h
     have bad := h.binaryFork 1 (by decide) rfl

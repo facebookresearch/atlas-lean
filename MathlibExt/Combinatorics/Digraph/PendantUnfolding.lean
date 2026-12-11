@@ -226,4 +226,70 @@ theorem Branching.eq_of_reachable_unfold_eq {V L : Type*} (G : Branching V L) {r
   · exact h
   · exact ((Nat.ne_of_lt (lt_of_le_of_lt (weak hba) (step hb))) (congrArg sizeOf he.symm)).elim
 
+/-- The labelled, well-founded branching system of finite tree terms: an arc descends to one
+immediate subtree, once per occurrence, with inherited root label.
+Sources: Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5. -/
+def Shape.rawTrees (L : Type*) : Branching (Shape L) L where
+  label := Shape.rootLabel
+  next := Shape.children
+  wf := Subrelation.wf (fun _ _ h => Shape.sizeOf_lt_of_mem_children h) (measure sizeOf).wf
+
+/-- Normalize an arbitrary list-presented tree by recursively discarding the order, but not the
+multiplicity, of every sibling list. Equal unordered subtrees acquire identical representatives.
+Sources: Derived here from label-preserving MUL-tree isomorphism in Huber et al. (2016), §2,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+noncomputable def Shape.normalize {L : Type*} (s : Shape L) : Shape L :=
+  (Shape.rawTrees L).unfold s
+
+private theorem normalize_eq_iff {L : Type*} (s t : Shape L) : s.normalize = t.normalize ↔
+    s.rootLabel = t.rootLabel ∧
+    Multiset.Rel (fun a b => Shape.normalize a = Shape.normalize b) s.children t.children := by
+  change (Shape.rawTrees L).unfold s = (Shape.rawTrees L).unfold t ↔ _
+  rw [(Shape.rawTrees L).unfold_eq_iff, ← Multiset.rel_eq, Multiset.rel_map]
+  rfl
+
+/-- Two finite labelled trees are unordered-isomorphic if their roots can be related so that
+related vertices have equal labels and their child multisets admit a bijective matching by the
+same relation. `Multiset.Rel` pairs off individual occurrences, not merely distinct child types.
+For finite trees recursive child matchings give an isomorphism of the rooted, labelled trees.
+Sources: Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5;
+recursive matching formulation derived here. -/
+def Shape.Isomorphic {L : Type*} (s t : Shape L) : Prop :=
+  ∃ R : Shape L → Shape L → Prop, R s t ∧ ∀ a b, R a b → a.rootLabel = b.rootLabel ∧
+    Multiset.Rel R a.children b.children
+
+/-- Two finite labelled trees, with arbitrary list orders on their children, admit a label- and
+multiplicity-preserving match at every vertex if and only if their unordered normalizations are
+equal. This identifies the equivalence relation used in the pendant-type quotient.
+Sources: Derived here from Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem Shape.isomorphic_iff_normalize_eq {L : Type*} (s t : Shape L) :
+    s.Isomorphic t ↔ s.normalize = t.normalize := by
+  constructor
+  · rintro ⟨R, h, step⟩
+    suffices aux : ∀ a b, R a b → Shape.normalize a = Shape.normalize b from aux s t h
+    intro a
+    induction a using (Shape.rawTrees L).wf.induction with
+    | h a ih =>
+      intro b hab
+      obtain ⟨hlab, hmatch⟩ := step a b hab
+      exact (normalize_eq_iff a b).2 ⟨hlab, hmatch.mono fun x hx y _ hxy => ih x hx y hxy⟩
+  · intro h
+    exact ⟨fun a b => a.normalize = b.normalize, h, fun a b => (normalize_eq_iff a b).1⟩
+
+/-- The path tree of any vertex of a well-founded finitely branching labelled multigraph is
+already normalized: every node was built from its multiset of normalized child trees.
+Sources: Derived here from the root-path construction of Huber et al. (2016), §3,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+@[simp] theorem Branching.normalize_unfold {V L : Type*} (G : Branching V L) (v : V) :
+    (G.unfold v).normalize = G.unfold v := by
+  induction v using G.wf.induction with
+  | h v ih =>
+    have q := (Shape.rawTrees L).unfold_eq (G.unfold v)
+    change (G.unfold v).normalize = unorderedNode (G.unfold v).rootLabel
+      ((G.unfold v).children.map Shape.normalize) at q
+    have hl : (G.unfold v).rootLabel = G.label v := by rw [G.unfold_eq]; rfl
+    rw [hl, G.children_unfold, Multiset.map_map] at q
+    exact q.trans ((congrArg (unorderedNode (G.label v))
+      (Multiset.map_congr rfl fun a ha => ih a ha)).trans (G.unfold_eq v).symm)
+
 end DAGUnfolding
