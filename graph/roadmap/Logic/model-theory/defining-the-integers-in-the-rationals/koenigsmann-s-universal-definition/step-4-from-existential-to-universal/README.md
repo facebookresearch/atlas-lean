@@ -10,3 +10,4 @@ From an existential definition of the Jacobson radical of a semilocal subring of
 - [Koenigsmann's Lemma 17(c)](set-of-forall-mul-ne-one-eq-integral-at.md)
 - [Koenigsmann's Lemma 17(c), with the Jacobson radical](set-of-not-exists-mem-jacobson-mul-eq-on-2.md)
 - [Koenigsmann's Lemma 17(a)](is-diophantine-set-compl-set-of-not-exis.md)
+- [Koenigsmann's Proposition 18(a): $\mathbb{Z}$ as an intersection of the rings $\tilde R$](integers-as-intersection-of-rings-r-tilde.md)

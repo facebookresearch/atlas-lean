@@ -5,4 +5,5 @@ The steps of Koenigsmann's proof that the non-integers form a Diophantine subset
 - [Rationals integral at a set of primes](rings-integral-at-sets-of-primes/README.md)
 - [Step 1: Diophantine definition of quaternionic semilocal rings](step-1-quaternionic-semilocal-rings/README.md)
 - [Step 2: towards a uniform Diophantine definition of the local rings](step-2-uniform-definition-of-local-rings/README.md)
+- [Step 3: an existential definition for the Jacobson radical (Corollary 15, Proposition 16)](step-3-existential-definition-jacobson-radical/README.md)
 - [Step 4: from existential to universal](step-4-from-existential-to-universal/README.md)
