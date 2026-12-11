@@ -136,8 +136,8 @@ private theorem lengths_pos (t : BranchLengthTree α) (ht : t.LengthsPos) :
   | leaf => simp [branchLengths]
   | node a l b r hl hr =>
     obtain ⟨ha, h₁, hb, h₂⟩ := ht
-    simpa [branchLengths, or_imp, forall_and] using And.intro (And.intro ha hb)
-      (And.intro (hl h₁) (hr h₂))
+    simpa [branchLengths, or_imp, forall_and] using
+      And.intro ha (And.intro hb (And.intro (hl h₁) (hr h₂)))
 
 private theorem block_pos (d : Delimitation T) (hT : T.LengthsPos) (m : RateModel)
     {B : Multiset ℝ} (hB : B ∈ d.blocks m) : ∀ x ∈ B, 0 < x := by
@@ -207,7 +207,7 @@ private theorem log_fit {B : Multiset ℝ} (h : ∀ x ∈ B, 0 < x) :
   · simp [hn, blockProfile]
   · have hc := Multiset.card_pos.mpr hn
     have hs := block_sum_pos h hn
-    rw [fittedRate, if_neg hc.ne', Real.log_div (Nat.cast_pos.mpr hc).ne' hs.ne',
+    rw [fittedRate, ite_eq_right hc.ne', Real.log_div (Nat.cast_pos.mpr hc).ne' hs.ne',
       div_mul_cancel₀ _ hs.ne', blockProfile]
     ring
 
@@ -221,10 +221,10 @@ private theorem log_lt_fit {B : Multiset ℝ} {r : ℝ} (h : ∀ x ∈ B, 0 < x)
     (fun e => hne (by simpa using (div_eq_iff hf.ne').mp e))
   rw [Real.log_div hr.ne' hf.ne'] at hratio
   have hp : (B.card : ℝ) * (r / fittedRate B) = r * B.sum := by
-    rw [fittedRate, if_neg hc.ne']
+    rw [fittedRate, ite_eq_right hc.ne']
     field_simp
   have hprod : fittedRate B * B.sum = B.card := by
-    rw [fittedRate, if_neg hc.ne', div_mul_cancel₀ _ hs.ne']
+    rw [fittedRate, ite_eq_right hc.ne', div_mul_cancel₀ _ hs.ne']
   rw [← log_fit h, log_blockLikelihood _ hr, log_blockLikelihood _ hf]
   linarith only [mul_lt_mul_of_pos_left hratio hN, hp, hprod]
 
@@ -302,7 +302,8 @@ private theorem pooled_le {bs : List (Multiset ℝ)} (h : ∀ B ∈ bs, ∀ x �
   have hp : ∀ x ∈ bs.sum, 0 < x := by
     induction bs with
     | nil => simp
-    | cons b bs ih => simpa [or_imp, forall_and] using
+    | cons b bs ih =>
+      simpa [or_imp, forall_and] using
         And.intro (h b (by simp)) (ih (fun B hB => h B (by simp [hB])))
   let r := fittedRate bs.sum
   have hr : 0 < r := fit_pos hp
