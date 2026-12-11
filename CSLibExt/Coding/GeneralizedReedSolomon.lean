@@ -34,9 +34,11 @@ private abbrev scale (v : Fin n → Fˣ) : (Fin n → F) ≃ₗ[F] (Fin n → F)
 polynomial $p$ of degree below $k$ contributes the word whose $i$-th symbol is $v_i p(\alpha_i)$.
 Each multiplier $v_i$ is a field unit.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.10, (5.3), p. 104. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.10, (5.3), p. 104. The exercise defines weighted
+evaluation on distinct field elements. This definition also accepts repeated nodes; the
+parameter theorems require distinctness. -/
 noncomputable def code (α : Fin n → F) (k : ℕ) (v : Fin n → Fˣ) : LinearCode F (Fin n) :=
   (ReedSolomon.code α k).map (LinearEquiv.piCongrRight fun i ↦
     (LinearEquiv.smulOfUnit (v i) : F ≃ₗ[F] F)).toLinearMap
@@ -54,9 +56,11 @@ private lemma scale_dist [DecidableEq F] (v : Fin n → Fˣ) (x y : Fin n → F)
 /-- **Dimension and distance.** With distinct nodes and $1\le k\le n$, coordinate scaling gives
 an $n$-symbol linear code of dimension $k$ and minimum Hamming distance $n-k+1$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.10(1), p. 104. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.10(1), p. 104. The exercise asks for the
+[n,k,n−k+1] parameters; dimension and exact distance for distinct nodes and 1≤k≤n are proved
+here. -/
 theorem code_parameters [DecidableEq F] {α : Fin n → F} (hα : Function.Injective α)
     (v : Fin n → Fˣ) (hk : 1 ≤ k) (hkn : k ≤ n) :
     finrank F (code α k v) = k ∧ (code α k v).minDist = (n - k + 1 : ℕ) := by
@@ -112,9 +116,11 @@ complement of the weighted evaluation code on distinct nodes is another evaluati
 same nodes. Its dimension is $n-k$ and its multipliers are the inverses of
 $v_i\prod_{j\ne i}(\alpha_i-\alpha_j)$. This includes $k=0$ and $k=n$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.10(2), pp. 104–105. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.10(2), pp. 104–105. The exercise asks for the dual
+on the same nodes with the displayed reciprocal multipliers and hints at interpolation. The
+equality for k≤n, including k=0 and k=n, is proved here. -/
 theorem dual_code {α : Fin n → F} (hα : Function.Injective α) (v : Fin n → Fˣ) (hk : k ≤ n) :
     (code α k v).dual = code α (n - k) (dualMultiplier hα v) := by
   symm
