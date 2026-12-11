@@ -16,16 +16,14 @@ $$
 
 ## Proof depends on
 
-- [Real part of a complex reciprocal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L686 "Complex.inv_re"): the real coordinate of the reciprocal of the projected point.
-- [Imaginary part of a complex reciprocal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L689 "Complex.inv_im"): the imaginary coordinate of that reciprocal.
-- [Squared modulus in real coordinates](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L516 "Complex.normSq_apply"): the squared modulus of the projected point.
 - [Inv coe](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/inv-coe.md): the south pole projects to zero.
 - [Inv infty](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/inv-infty.md): the north pole projects to infinity.
 
 ## Expansion
 
-Attach the equator-normalized identity $p^2+q^2=(1+Z)/(1-Z)$ for $p+iq=\Phi(X,Y,Z)$ away from the north pole, used in §3.3 (Proposition 3.3.3, p. 45, and pp. 46–47).
+Attach the rectangular-coordinate formula for a reciprocal and the equator-normalized identity $p^2+q^2=(1+Z)/(1-Z)$ for $p+iq=\Phi(X,Y,Z)$ used in §3.3 (Proposition 3.3.3, p. 45, and pp. 46–47).
 
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/complex.html), edition 1.6 (August 2025), [§3.3, calculation of the action of inversion on the sphere, printed pp. 46–47](https://matthbeck.github.io/papers/complex.pdf#page=56); the projection is [Definition 3.3.1, p. 44, and Proposition 3.3.3, p. 45](https://matthbeck.github.io/papers/complex.pdf#page=54); the values at zero and infinity are in [§3.2, p. 42](https://matthbeck.github.io/papers/complex.pdf#page=52).
+- Pinned Mathlib references: [Real part of a complex reciprocal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L686 "Complex.inv_re"), [Imaginary part of a complex reciprocal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L689 "Complex.inv_im"), [Squared modulus in real coordinates](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L516 "Complex.normSq_apply").

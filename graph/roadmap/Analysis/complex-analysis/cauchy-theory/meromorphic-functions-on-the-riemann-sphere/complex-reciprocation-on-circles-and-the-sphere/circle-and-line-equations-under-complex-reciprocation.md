@@ -19,15 +19,14 @@ $$
 - [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md): a nondegenerate circle in the complex plane.
 - [Hyperplane](../../../../../Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/hyperplane.md): a straight line is a real affine hyperplane in the plane.
 
-## Proof depends on
+## Expansion
 
-- [Real part of a complex reciprocal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L686 "Complex.inv_re"): the real coordinate of the reciprocal.
-- [Imaginary part of a complex reciprocal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L689 "Complex.inv_im"): the negative sign in its imaginary coordinate.
-- [Squared modulus in real coordinates](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L516 "Complex.normSq_apply"): the common denominator of the two coordinates.
+Attach the coordinate formulas for the real and imaginary parts of a complex reciprocal and its squared-modulus denominator used in §3.1, equations (3.1)–(3.2), p. 40.
 
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/complex.html), edition 1.6 (August 2025), [§3.1, proof of Theorem 3.1.5, equations (3.1)–(3.2), printed p. 40](https://matthbeck.github.io/papers/complex.pdf#page=50).
+- Pinned Mathlib references: [Real part of a complex reciprocal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L686 "Complex.inv_re"), [Imaginary part of a complex reciprocal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L689 "Complex.inv_im"), [Squared modulus in real coordinates](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L516 "Complex.normSq_apply").
 
 ## Related topics
 
