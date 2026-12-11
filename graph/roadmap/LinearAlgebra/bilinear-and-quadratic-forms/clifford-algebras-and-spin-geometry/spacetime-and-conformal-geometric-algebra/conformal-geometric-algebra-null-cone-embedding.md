@@ -39,6 +39,8 @@ $$
 
 ## Sources
 
-- H. Li, D. Hestenes, and A. Rockwood, [*Generalized homogeneous coordinates for computational geometry*](https://doi.org/10.1007/978-3-662-04621-0_2), in *Geometric Computing with Clifford Algebras*, Springer, 2001, pp. 27–59.
-- L. Dorst, D. Fontijne, and S. Mann, [*Geometric Algebra for Computer Science*](https://doi.org/10.1016/B978-0-12-369465-2.X5000-2), Morgan Kaufmann, 2007, Ch. 13.
-- C. Doran and A. Lasenby, [*Geometric Algebra for Physicists*](https://doi.org/10.1017/CBO9780511807497), Cambridge University Press, 2003, Ch. 10, §10.2 (p. 351).
+- H. Li, D. Hestenes, and A. Rockwood, *Generalized homogeneous coordinates for computational geometry*, in *Geometric Computing with Clifford Algebras*, Springer, 2001, pp. 27–59, DOI 10.1007/978-3-662-04621-0_2.
+- L. Dorst, D. Fontijne, and S. Mann, *Geometric Algebra for Computer Science*, Morgan Kaufmann, 2007, Ch. 13, DOI 10.1016/B978-0-12-369465-2.X5000-2.
+- C. Doran and A. Lasenby, *Geometric Algebra for Physicists*, Cambridge University Press, 2003, Ch. 10, §10.2 (p. 351), DOI 10.1017/CBO9780511807497.
+
+The two homeomorphisms and the real algebra isomorphism for $n=3$ are proved here.
