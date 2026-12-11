@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/PowerSumMatrixBinomialRatio.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7f366dc79f937455d723f24f3b60ffccc6a14ba997e983b98117cb73bdad9b0f", "rationale": "Move the alternating binomial-ratio identity from WantedExt/LinearAlgebra/PowerSumMatrixWanted.lean, preserving its statement and docstring, and prove it by integrating the two-by-two matrix trace formula. Also: Use the public even- and odd-power trace formulas and the public natural-number factorial identities. Also: Move and prove sum_pow_isEquivalent using the binomial-ratio identity and sum-integral comparison. Also: Integrate the shared normalized power expansion for all positive exponents instead of deriving its coefficients again."}
-  ]
-}

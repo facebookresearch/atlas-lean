@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/LineIncidenceSetsCountErdosProblem607.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eba5db569f742a0f763519d9af3c961976817965977b4bc78be2e479f48a0beb", "rationale": "Moved from WantedExt/Combinatorics/LineIncidenceSetsCountErdosProblem607Wanted.lean (retired row) when its theorem_wanted lineIncidenceSetCountSubexponential_holds was proved: same declaration names and statements for lineIncidenceSet, lineIncidenceSetCount, lineIncidenceSetCountSubexponential and lineIncidenceSetCountSubexponential_holds, with the proof; upstream_sha256 is that of the old path. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}
