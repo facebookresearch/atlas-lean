@@ -8,6 +8,15 @@ As $\varepsilon\downarrow0$, $\mu_\varepsilon^\gamma$ and $\nu_\varepsilon^\gamm
 
 - [Jego’s Brownian multiplicative chaos approximations](jego-brownian-multiplicative-chaos-measure.md)
 - [Joint continuity of planar Brownian circle local times](jego-circle-local-time-continuity.md)
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Multidimensional Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 

@@ -13,6 +13,10 @@ The second bound uses the additional terminal window in the exponential cutoff. 
 ## Depends on
 
 - [Good-event cutoffs for Brownian multiplicative chaos](jego-brownian-chaos-good-events.md)
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Multidimensional Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 
 ## Proof depends on
 

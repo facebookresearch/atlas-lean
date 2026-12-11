@@ -16,6 +16,13 @@ The truncated flat measure $\widetilde\nu_\varepsilon^\gamma(dx,dt)$ is $\nu_\va
 
 - [Jego’s Brownian multiplicative chaos approximations](jego-brownian-multiplicative-chaos-measure.md)
 - [Joint continuity of planar Brownian circle local times](jego-circle-local-time-continuity.md)
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md)
+- [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Multidimensional Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 
 ## Proof depends on
 

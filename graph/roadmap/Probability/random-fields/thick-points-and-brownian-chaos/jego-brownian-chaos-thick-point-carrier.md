@@ -9,12 +9,23 @@ A_a=\left\{x\in D:\lim_{r\downarrow0}\frac{N_r^x}{\log(1/r)}=a\right\},\qquad
 T_a=\left\{x\in D:\lim_{r\downarrow0}\frac{\int_0^\tau \mathbf 1_{\{|B_s-x|<r\}}\,ds}{r^2(\log(1/r))^2}=a\right\}.
 $$
 
-Almost surely $\mu^\gamma(D)>0$ and $\mu^\gamma$ is carried by both $A_a$ and $T_a$, meaning that their complements in $D$ have zero $\mu^\gamma$ mass. Its carrying dimension, the infimum of the Hausdorff dimensions of Borel sets carrying it, is $2-a$.
+Almost surely $\mu^\gamma(D)>0$ and $\mu^\gamma$ is carried by both $A_a$ and $T_a$, meaning that their complements in $D$ have zero $\mu^\gamma$ mass. Its carrying dimension, the infimum of the Hausdorff dimensions of Borel sets carrying it, is $2-a$. Here the Hausdorff dimension of a set is the infimum of the exponents $s\ge0$ for which its $s$-dimensional Hausdorff measure vanishes.
 
 ## Depends on
 
 - [Subcritical convergence of Brownian multiplicative chaos](jego-brownian-multiplicative-chaos-convergence-and-conformal-covariance.md)
 - [Thick points of planar Brownian occupation time](thick-points-of-planar-brownian-motion.md)
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Lower Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Multidimensional Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Lebesgue measure on the real line](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
+- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
+- [Hausdorff measure](../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md)
 
 ## Proof depends on
 

@@ -28,6 +28,13 @@ For any finite list of indices in $\mathcal S$, use the same Brownian path every
 - [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Proof depends on
 
