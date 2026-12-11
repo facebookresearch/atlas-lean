@@ -34,7 +34,7 @@ derivatives of the former, and give a polynomial identity for the latter separat
 
 A. Franci, G. Drion and R. Sepulchre, *An organizing center in a planar model of neuronal
 excitability*, SIAM J. Appl. Dyn. Syst. 11 (2012), 1698–1722, §§2–3,
-https://doi.org/10.1137/120875016.
+https://doi.org/10.1137/120875016. Equation and figure numbers follow arXiv:1204.5686v1.
 -/
 
 @[expose] public section
@@ -45,13 +45,13 @@ namespace MirroredFitzHughNagumo
 
 /-- The Boltzmann activation at real voltage `s` is `2 / (1 + exp (-5*s))`.
 
-Sources: Franci, Drion and Sepulchre, §2, Eq. (2), https://doi.org/10.1137/120875016. -/
+Sources: Franci, Drion and Sepulchre, §2, Eq. (2), arXiv:1204.5686v1. -/
 def activation (s : ℝ) : ℝ := 2 * Real.sigmoid (5 * s)
 
 /-- At every real voltage `s` the activation `N` has derivative `5 N(s) (1 - N(s)/2)`.
 
 Sources: Derived from Franci, Drion and Sepulchre, §2, Eq. (2),
-https://doi.org/10.1137/120875016. -/
+arXiv:1204.5686v1. -/
 theorem hasDerivAt_activation (s : ℝ) :
     HasDerivAt activation (5 * activation s * (1 - activation s / 2)) s := by
   have h := ((Real.hasDerivAt_sigmoid (5 * s)).comp s ((hasDerivAt_id s).const_mul 5)).const_mul 2
@@ -69,7 +69,7 @@ rate `ε`, voltage `V`, and recovery `n`, the field is
 `(V - V³/3 - n² + I, ε (N(V-b) + c - n))`, where `N(s)=2/(1+exp(-5s))`.
 The physiological rate is positive; this formula also defines the singular limit at `ε=0`.
 
-Sources: Franci, Drion and Sepulchre, §2, Eqs. (1a)–(2), https://doi.org/10.1137/120875016. -/
+Sources: Franci, Drion and Sepulchre, §2, Eqs. (1a)–(2), arXiv:1204.5686v1. -/
 def field (b c I ε V n : ℝ) : ℝ × ℝ :=
   (V - V ^ 3 / 3 - n ^ 2 + I, ε * (activation (V - b) + c - n))
 
@@ -78,7 +78,7 @@ of the two velocity components, with columns ordered as `(V,n)`, has rows
 `(1-V², -2n)` and `(ε N′(V-b), -ε)`.
 
 Sources: Derived from Franci, Drion and Sepulchre, §2, Eqs. (1)–(2),
-https://doi.org/10.1137/120875016. -/
+arXiv:1204.5686v1. -/
 theorem jacobian_eq (b c I ε V n : ℝ) :
     !![deriv (fun x => (field b c I ε x n).1) V, deriv (fun y => (field b c I ε V y).1) n;
        deriv (fun x => (field b c I ε x n).2) V, deriv (fun y => (field b c I ε V y).2) n] =
@@ -100,7 +100,7 @@ theorem jacobian_eq (b c I ε V n : ℝ) :
 exactly when `0 < n` (competitive) and positive exactly when `n < 0` (cooperative).
 
 Sources: Franci, Drion and Sepulchre, §2, “Competitive and cooperative excitability”,
-https://doi.org/10.1137/120875016. -/
+arXiv:1204.5686v1. -/
 theorem cross_partials_sign (b c I ε V n : ℝ) (hε : 0 < ε) :
     let P := deriv (fun y => (field b c I ε V y).1) n * deriv (fun x => (field b c I ε x n).2) V
     (P < 0 ↔ 0 < n) ∧ (0 < P ↔ n < 0) := by
@@ -115,14 +115,14 @@ theorem cross_partials_sign (b c I ε V n : ℝ) (hε : 0 < ε) :
 /-- For half-activation voltage `b` and displacement `x=V+1`, the recovery increment is
 `N(x-1-b) - N(-1-b)`, measured from the crossing voltage `V=-1`.
 
-Sources: Franci, Drion and Sepulchre, §3, Eq. (5), https://doi.org/10.1137/120875016. -/
+Sources: Franci, Drion and Sepulchre, §3, Eq. (5), arXiv:1204.5686v1. -/
 def increment (b x : ℝ) : ℝ := activation (x - 1 - b) - activation (-1 - b)
 
 /-- The reduced equilibrium function in shifted voltage `x=V+1`, shifted recovery offset
 `d=c+N(-1-b)`, and shifted current `i=I-2/3` is `x²-x³/3-(N(x-1-b)-N(-1-b)+d)²+i`.
 
 Sources: Derived by eliminating `n` from Franci, Drion and Sepulchre, §3, Eq. (5),
-https://doi.org/10.1137/120875016. -/
+arXiv:1204.5686v1. -/
 def reduced (b d i x : ℝ) : ℝ := x ^ 2 - x ^ 3 / 3 - (increment b x + d) ^ 2 + i
 
 /-- For all real `b,d,i,x,n` and nonzero `ε`, the field at voltage `x-1`, recovery `n`,
@@ -130,7 +130,7 @@ offset `d-N(-1-b)` and current `i+2/3` vanishes exactly when `n=N(x-1-b)-N(-1-b)
 and the reduced scalar equilibrium function vanishes. No timescale approximation is involved.
 
 Sources: Derived from Franci, Drion and Sepulchre, §3, Eq. (5),
-https://doi.org/10.1137/120875016. -/
+arXiv:1204.5686v1. -/
 theorem equilibrium_iff (b d i ε x n : ℝ) (hε : ε ≠ 0) :
     field b (d - activation (-1 - b)) (i + 2 / 3) ε (x - 1) n = 0 ↔
       n = increment b x + d ∧ reduced b d i x = 0 := by
@@ -150,7 +150,7 @@ coordinates `v=V+1`, `u=v-(n-d)/k` are `A=v²(3-v)/3-n²+i` and
 critical parameter slice.
 
 Sources: Derived from the affine change in Franci, Drion and Sepulchre, §3, Lemma 1,
-Eqs. (4)–(6), https://doi.org/10.1137/120875016. -/
+Eqs. (4)–(6), arXiv:1204.5686v1. -/
 theorem affine_field (b d i ε v u : ℝ) :
     let k := deriv activation (-1 - b)
     let n := k * (v - u) + d
@@ -170,7 +170,7 @@ voltage are the union of the two offset graphs `d = ±x √(1-x/3) - (N(x-1-b)-N
 The signed factor `x` distinguishes the crossing branches; at `x=0` both offsets are zero.
 
 Sources: Derived from Franci, Drion and Sepulchre, §§2–3, Eqs. (1), (5), Figure 1,
-https://doi.org/10.1137/120875016. -/
+arXiv:1204.5686v1. -/
 theorem reduced_zero_iff_branches (b d x : ℝ) (hx : x ≤ 3) :
     reduced b d 0 x = 0 ↔ d = x * Real.sqrt (1 - x / 3) - increment b x ∨
       d = -(x * Real.sqrt (1 - x / 3)) - increment b x := by
@@ -189,7 +189,7 @@ theorem reduced_zero_iff_branches (b d x : ℝ) (hx : x ≤ 3) :
 /-- At critical current `2/3` and offset `-N(-1-b)`, the two nullclines intersect at `(-1,0)`
 for every real `b` and `ε` (including the singular limit).
 
-Sources: Franci, Drion and Sepulchre, §3, steps 1–2, https://doi.org/10.1137/120875016. -/
+Sources: Franci, Drion and Sepulchre, §3, steps 1–2, arXiv:1204.5686v1. -/
 theorem field_crossing (b ε : ℝ) : field b (-activation (-1 - b)) (2 / 3) ε (-1) 0 = 0 := by
   norm_num [field, Prod.ext_iff]
 
@@ -197,7 +197,7 @@ theorem field_crossing (b ε : ℝ) : field b (-activation (-1 - b)) (2 / 3) ε 
 `-1 + log(4 + √15)/5`. The branch convention selects the positive logarithm.
 
 Sources: Derived from Franci, Drion and Sepulchre, §§2–3, Eq. (2) and the condition
-`V⋆ = -1 < V₀` in the pitchfork construction, https://doi.org/10.1137/120875016. -/
+`V⋆ = -1 < V₀` in the pitchfork construction, arXiv:1204.5686v1. -/
 def criticalVoltage : ℝ := -1 + Real.log (4 + Real.sqrt 15) / 5
 
 private theorem critical_value : activation (-1 - criticalVoltage) = 1 - Real.sqrt 15 / 5 := by
@@ -247,7 +247,7 @@ up to a remainder bounded by a constant times `‖(v,u)‖²` near the origin. T
 all real `b,ε`. Here `k=N′(-1-b)>0`, `V=v-1`, `n=k(v-u)`, and `u̇=V̇-ṅ/k`.
 
 Sources: Franci, Drion and Sepulchre, §3, Lemma 1 at `I=I⋆`, `δ₀=0`,
-https://doi.org/10.1137/120875016. -/
+arXiv:1204.5686v1. -/
 theorem affine_quadratic_remainder (b ε : ℝ) :
     let k := deriv activation (-1 - b)
     let W := fun z : ℝ × ℝ => field b (-activation (-1 - b)) (2 / 3) ε
@@ -300,7 +300,7 @@ current and offset the exact reduced equation `G(d,x)=reduced b d 0 x` satisfies
 `G=G_x=G_xx=G_d=0`, `G_xxx = -2-6√15` and `G_xd = -2` at `(d,x)=(0,0)`.
 These are the nonzero cubic and mixed derivatives of the pitchfork recognition test.
 
-Sources: Franci, Drion and Sepulchre, §3, Eqs. (5)–(8), https://doi.org/10.1137/120875016.
+Sources: Franci, Drion and Sepulchre, §3, Eqs. (5)–(8), arXiv:1204.5686v1.
 The exact cubic and mixed derivatives are derived here from (1)–(2), not from the truncation (7). -/
 theorem pitchfork_derivatives :
     let b := criticalVoltage
@@ -330,12 +330,13 @@ theorem pitchfork_derivatives :
   · rw [h₅, hk]
     norm_num
 
-/-- On the zero-recovery-offset slice, at all real half-activation voltages `b` and excess
-currents `i`, the crossing residual is `i`. At critical current, the second state derivative
+/-- On the slice of zero **shifted** recovery offset `d=0` (physical offset `c=-N(-1-b)`),
+for all real half-activation voltages `b` and excess currents `i`, the crossing residual is `i`.
+At critical current, the second state derivative
 at the crossing is `2 - 2 N′(-1-b)²`; its derivative with respect to `b` at the selected
 pitchfork voltage is `4√15`. Thus varying `b` changes the quadratic coefficient to first order.
 
-Sources: Franci, Drion and Sepulchre, §3, Eqs. (7)–(8b), https://doi.org/10.1137/120875016.
+Sources: Franci, Drion and Sepulchre, §3, Eqs. (7)–(8b), arXiv:1204.5686v1.
 The parameter derivative is derived from the exact activation in Eq. (2). -/
 theorem unfolding_directions :
     (∀ b i, reduced b 0 i 0 = i) ∧
@@ -357,15 +358,15 @@ open Set Filter Topology in
 /-- At critical half-activation voltage and current `2/3`, fix any nonzero rate `ε`.
 There is `0<r<3` such that for every sufficiently small signed offset `d`, there are exactly
 three distinct equilibrium voltages `V=x-1` with `-r<x<r` if `d<0`, and exactly one if
-`d≥0`. Recovery is uniquely determined by each voltage. The physical recovery offset is
-`d-N(-1-b)` with `b` the critical half-activation voltage.
+`d≥0`. Each counted voltage admits exactly one recovery value by `equilibrium_iff`. The physical
+recovery offset is `d-N(-1-b)` with `b` the critical half-activation voltage.
 
-Sources: Franci, Drion and Sepulchre, §3, Fig. 6B, https://doi.org/10.1137/120875016.
+Sources: Franci, Drion and Sepulchre, §3, Fig. 6B, arXiv:1204.5686v1.
 The count is derived here from the exact crossing and tangent branches. -/
 theorem local_equilibrium_count (ε : ℝ) (hε : ε ≠ 0) :
     let b := criticalVoltage
     ∃ r ∈ Ioo (0 : ℝ) 3, ∀ᶠ d in 𝓝 (0 : ℝ),
-      {x ∈ Ioo (-r) r | ∃ n, field b (d - activation (-1 - b)) (2 / 3) ε (x - 1) n = 0}.ncard =
+      {x ∈ Ioo (-r) r | ∃! n, field b (d - activation (-1 - b)) (2 / 3) ε (x - 1) n = 0}.ncard =
         if d < 0 then 3 else 1 := by
   let S := fun x : ℝ => Real.sqrt (1 - x / 3)
   let A := fun x : ℝ => x * S x
@@ -409,11 +410,11 @@ theorem local_equilibrium_count (ε : ℝ) (hε : ε ≠ 0) :
     simp only [zero_add] at hE
     have hV := reduced_zero_iff_branches criticalVoltage d x (hx.2.trans hr.2).le
     constructor
-    · rintro ⟨n, hn⟩
+    · rintro ⟨n, hn, _⟩
       exact (hV.mp ((hE n).mp hn).2).elim (fun e => Or.inl e.symm) (fun e => Or.inr e.symm)
     · intro e
-      exact ⟨_, (hE _).mpr ⟨rfl, hV.mpr (e.elim (fun t => Or.inl t.symm)
-        (fun t => Or.inr t.symm))⟩⟩
+      refine ⟨increment criticalVoltage x + d, (hE _).mpr ⟨rfl, ?_⟩, fun n hn => ((hE n).mp hn).1⟩
+      exact hV.mpr (e.elim (fun t => Or.inl t.symm) (fun t => Or.inr t.symm))
   · simp [hx]
 
 /-- For real slope `k`, shift `d` and excess current `i`, put `a=1-k²`. In the polynomial
@@ -422,8 +423,8 @@ theorem local_equilibrium_count (ε : ℝ) (hε : ε ≠ 0) :
 This is an identity of polynomials, not a replacement of the nonlinear recovery nullcline.
 
 Sources: Derived from Franci, Drion and Sepulchre, §3, Eq. (7),
-https://doi.org/10.1137/120875016. Compare their winged-cusp unfolding in *Modeling the
-modulation of neuronal bursting*, §2, Eqs. (4)–(5), https://arxiv.org/abs/1305.7364. -/
+arXiv:1204.5686v1. Compare their winged-cusp unfolding in *Modeling the
+modulation of neuronal bursting*, §2, Eqs. (4)–(5), https://arxiv.org/abs/1305.7364v3. -/
 theorem tangent_polynomial_translation (k i z l : ℝ) :
     let a := 1 - k ^ 2
     (z + a) ^ 2 - (z + a) ^ 3 / 3 - (k * (z + a) + (l - k * a)) ^ 2 + i =

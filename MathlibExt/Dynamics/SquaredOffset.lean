@@ -34,7 +34,7 @@ and mixed derivatives there are `F_d = 0` and `F_xd = -2g′`.
 
 Sources: Derived here by the Leibniz rule for the square; compare A. Franci, G. Drion and
 R. Sepulchre, *An organizing center in a planar model of neuronal excitability*, §3,
-Eqs. (4)–(8), https://doi.org/10.1137/120875016. -/
+Eqs. (4)–(8), arXiv:1204.5686v1. -/
 theorem derivatives_at_zero {f g : ℝ → ℝ} {a : ℝ}
     (hf : ContDiffAt ℝ 3 f a) (hg : ContDiffAt ℝ 3 g a) (hga : g a = 0) :
     let F := fun (d x : ℝ) => f x - (g x + d) ^ 2
@@ -133,7 +133,7 @@ sufficiently small real `d`, the number of distinct `x` in `(-r,r)` with `p(x)=d
 is three for `d<0` and one for `d≥0`.
 
 Sources: Derived here by the mean value and intermediate value theorems; the configuration
-occurs in Franci, Drion and Sepulchre, §3, Fig. 6B, https://doi.org/10.1137/120875016. -/
+occurs in Franci, Drion and Sepulchre, §3, Fig. 6B, arXiv:1204.5686v1. -/
 theorem local_fiber_count_of_fold_crossing {p q : ℝ → ℝ} {s : ℝ} (hs : 0 < s)
     (hp : ContDiffAt ℝ 2 p 0) (hq : ContDiffAt ℝ 1 q 0) (p₀ : p 0 = 0) (q₀ : q 0 = 0)
     (h₁ : deriv p 0 = 0) (h₂ : deriv (deriv p) 0 < 0) (hq₁ : deriv q 0 < 0) :
