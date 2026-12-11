@@ -36,13 +36,9 @@ theorem deriv_pos_on_Ioo_of_nonvanishing {a b : ℝ} {f : ℝ → ℝ}
     (hd : ∀ x ∈ Ioo a b, DifferentiableAt ℝ f x) (hn : ∀ x ∈ Ioo a b, deriv f x ≠ 0)
     (hp : ∃ c ∈ Ioo a b, 0 < deriv f c) : ∀ x ∈ Ioo a b, 0 < deriv f x := by
   obtain ⟨c, hc, hpos⟩ := hp
-  have him := (inferInstance : (Ioo a b).OrdConnected).image_deriv hd
-  intro x hx
-  by_contra! h
-  have hzero : 0 ∈ deriv f '' Ioo a b := him.out (mem_image_of_mem _ hx) (mem_image_of_mem _ hc)
-    ⟨h, hpos.le⟩
-  obtain ⟨z, hz, he⟩ := hzero
-  exact hn z hz he
+  exact (hasDerivWithinAt_forall_lt_or_forall_gt_of_forall_ne (convex_Ioo a b)
+    (fun x hx ↦ (hd x hx).hasDerivAt.hasDerivWithinAt) hn).resolve_left
+      (fun hneg ↦ (hneg c hc).not_gt hpos)
 
 /-- **A nonvanishing interior derivative forces strict monotonicity up to the endpoints.**
 Let $f$ be continuous on $[a,b]$, differentiable on $(a,b)$, and have nonzero derivative
@@ -53,14 +49,10 @@ Exercise 4.2.7, p. 169; strict monotonicity on the closed interval is derived he
 theorem strictMonoOn_or_strictAntiOn_Icc_of_deriv_nonvanishing {a b : ℝ} {f : ℝ → ℝ}
     (hc : ContinuousOn f (Icc a b)) (hd : ∀ x ∈ Ioo a b, DifferentiableAt ℝ f x)
     (hn : ∀ x ∈ Ioo a b, deriv f x ≠ 0) : StrictMonoOn f (Icc a b) ∨ StrictAntiOn f (Icc a b) := by
-  by_cases hp : ∃ c ∈ Ioo a b, 0 < deriv f c
-  · left
-    apply strictMonoOn_of_deriv_pos (convex_Icc a b) hc
-    simpa only [interior_Icc] using deriv_pos_on_Ioo_of_nonvanishing hd hn hp
-  · right
-    apply strictAntiOn_of_deriv_neg (convex_Icc a b) hc
-    rw [interior_Icc]
-    exact fun x hx => lt_of_le_of_ne (le_of_not_gt (fun h => hp ⟨x, hx, h⟩)) (hn x hx)
+  rcases hasDerivWithinAt_forall_lt_or_forall_gt_of_forall_ne (convex_Ioo a b)
+    (fun x hx ↦ (hd x hx).hasDerivAt.hasDerivWithinAt) hn with hneg | hpos
+  · right; exact strictAntiOn_of_deriv_neg (convex_Icc a b) hc (by rwa [interior_Icc])
+  · left; exact strictMonoOn_of_deriv_pos (convex_Icc a b) hc (by rwa [interior_Icc])
 
 end Real
 
