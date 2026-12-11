@@ -20,7 +20,9 @@ undecidability of whether a self-affine attractor has empty interior.
 
 ## Proof depends on
 
-- [Universality of a state of a multi-tape automaton is undecidable](universality-of-a-state-of-a-multi-tape-automato.md)
+- [The prefix Post correspondence problem is undecidable](prefix-post-correspondence-undecidable.md)
+- [The three-state automaton of a prefix correspondence instance](prefix-correspondence-automaton.md)
+- [The blocking argument and the accepting strategy for state universality](prefix-solution-iff-nonuniversal.md)
 
 ## Expansion
 
