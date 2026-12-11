@@ -30,8 +30,9 @@ open scoped unitInterval
 
 variable {X : Type*}
 
-/-- **A standard lottery puts probability $p$ on the better prize.** Its other component puts
-mass $1-p$ on the worse prize; both components are point masses.
+/-- **A standard lottery mixes two sure prizes.** For prizes $b,w$ and a probability $p\in[0,1]$,
+the point mass at $b$ has mixing weight $p$, and the point mass at $w$ has mixing weight $1-p$. If
+the prizes coincide, the lottery is the point mass at that prize.
 
 Source: Shoham and Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html), Revision 1.1 (2010), §3.1.2, Lemma 3.1.6, p. 51 (two-prize lottery). -/
 noncomputable def standardLottery (best worst : X) (p : I) : StdSimplex ℝ X :=
