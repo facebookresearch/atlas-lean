@@ -38,38 +38,53 @@ variable {d N : ℕ}
 
 /-! ### Digits -/
 
-theorem divMod_mul_add {a b c : ℕ} (h : b < c) : (a * c + b) / c = a ∧ (a * c + b) % c = b :=
+/-- **Quotient and remainder of `a c + b`.** For `b < c`, `(a c + b) / c = a` and
+`(a c + b) % c = b`. -/
+private theorem divMod_mul_add {a b c : ℕ} (h : b < c) :
+    (a * c + b) / c = a ∧ (a * c + b) % c = b :=
   (Nat.div_mod_unique (Nat.zero_lt_of_lt h)).2 ⟨by ring, h⟩
 
-theorem divMod_add_mul {a b c : ℕ} (h : b < c) : (b + c * a) / c = a ∧ (b + c * a) % c = b :=
+/-- **Quotient and remainder of `b + c a`.** For `b < c`, `(b + c a) / c = a` and
+`(b + c a) % c = b`. -/
+private theorem divMod_add_mul {a b c : ℕ} (h : b < c) :
+    (b + c * a) / c = a ∧ (b + c * a) % c = b :=
   (Nat.div_mod_unique (Nat.zero_lt_of_lt h)).2 ⟨rfl, h⟩
 
+/-- **Mixed-radix numbers are bounded.** For `a < n` and `b < c`, `a c + b < n c`. -/
 theorem mul_add_lt_mul {a b c n : ℕ} (ha : a < n) (hb : b < c) : a * c + b < n * c :=
   calc a * c + b < a * c + c := Nat.add_lt_add_left hb _
     _ = (a + 1) * c := by ring
     _ ≤ n * c := Nat.mul_le_mul_right _ ha
 
-theorem add_mul_lt_mul {a b c n : ℕ} (hb : b < c) (ha : a < n) : b + c * a < c * n := by
+/-- **Mixed-radix numbers are bounded, low digit first.** For `b < c` and `a < n`,
+`b + c a < c n`. -/
+private theorem add_mul_lt_mul {a b c n : ℕ} (hb : b < c) (ha : a < n) : b + c * a < c * n := by
   rw [Nat.add_comm, Nat.mul_comm c a, Nat.mul_comm c n]
   exact mul_add_lt_mul ha hb
 
+/-- **Two digits below `d`.** For `j < d` and `i < d`, `j + d i < d²`. -/
 theorem add_mul_lt_sq {i j : ℕ} (hj : j < d) (hi : i < d) : j + d * i < d ^ 2 :=
   (add_mul_lt_mul hj hi).trans_eq (sq d).symm
 
+/-- **Two digits below `d²`.** For `q < d²` and `r < d²`, `q + d² r < d⁴`. -/
 theorem add_mul_lt_pow_four {q r : ℕ} (hq : q < d ^ 2) (hr : r < d ^ 2) :
     q + d ^ 2 * r < d ^ 4 :=
   (add_mul_lt_mul hq hr).trans_eq (by ring)
 
-theorem div_sq_lt (hd : 0 < d) {k : ℕ} (h : k < d ^ 4) : k / d ^ 2 < d * d :=
+/-- **High digit below `d⁴`.** For `0 < d` and `k < d⁴`, `k / d² < d d`. -/
+private theorem div_sq_lt (hd : 0 < d) {k : ℕ} (h : k < d ^ 4) : k / d ^ 2 < d * d :=
   (Nat.div_lt_iff_lt_mul (pow_pos hd 2)).2 (h.trans_eq (by ring))
 
-theorem mod_sq_lt (hd : 0 < d) (k : ℕ) : k % d ^ 2 < d * d :=
+/-- **Low digit below `d²`.** For `0 < d`, `k % d² < d d`. -/
+private theorem mod_sq_lt (hd : 0 < d) (k : ℕ) : k % d ^ 2 < d * d :=
   (Nat.mod_lt _ (pow_pos hd 2)).trans_eq (sq d)
 
+/-- **High digit of `a c + b`.** For `b : Fin c`, `(a c + b) / c = a`. -/
 theorem mul_add_val_div {c : ℕ} (a : ℕ) (b : Fin c) : (a * c + b.val) / c = a :=
   (divMod_mul_add b.isLt).1
 
-theorem mul_add_val_mod {c : ℕ} (a : ℕ) (b : Fin c) : (a * c + b.val) % c = b.val :=
+/-- **Low digit of `a c + b`.** For `b : Fin c`, `(a c + b) % c = b`. -/
+private theorem mul_add_val_mod {c : ℕ} (a : ℕ) (b : Fin c) : (a * c + b.val) % c = b.val :=
   (divMod_mul_add b.isLt).2
 
 /-! ### Numbers of vertices -/
