@@ -29,9 +29,11 @@ variable {α : Type*}
 equality, record the letter and length of each maximal constant block in order. The empty word
 has an empty code. No default letter or ordering of the alphabet is required.
 
-Source: Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 1, Exercise 16(a–d),
-printed p. 12 (PDF p. 17), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The multiplicity coordinate is retained here in addition to the contracted word. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 1, Exercise 16(a), p. 12,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for a
+recursive contraction retaining one copy per run. The length-tagged run descriptor is defined
+here. -/
 def runCode [DecidableEq α] (w : List α) : List (α × ℕ) :=
   (w.splitBy (· == ·)).filterMap fun g => g.head?.map fun a => (a, g.length)
 
@@ -79,9 +81,11 @@ equality, a list of letter–count pairs is its run code exactly when all counts
 neighbors have different letters, and writing the specified copies in sequence gives $w$.
 These conditions also characterize the code of the empty word.
 
-Source: factorization underlying Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 1,
-Exercise 16, printed p. 12 (PDF p. 17), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The uniqueness statement uses Mathlib's characterization of `List.splitBy`. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 1, Exercise 16, p. 12,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise introduces
+contraction and asks about its properties, not unique factorization of positive-length runs. The
+uniqueness result is proved here using Mathlib’s split-by-equality characterization. -/
 theorem runCode_eq_iff [DecidableEq α] (w : List α) (ps : List (α × ℕ)) :
     w.runCode = ps ↔ (∀ p ∈ ps, 0 < p.2) ∧ (ps.map Prod.fst).IsChain (· ≠ ·) ∧
       ps.flatMap (fun p => replicate p.2 p.1) = w := by
@@ -118,8 +122,10 @@ private theorem specs [DecidableEq α] (w : List α) :
 equality, reading it backwards gives the same letter–length pairs in reverse order. A length
 counts the consecutive occurrences in that maximal block, not every occurrence of its letter.
 
-Source: derived run-level form of Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 1,
-Exercise 16(c), printed p. 12 (PDF p. 17), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 1, Exercise 16(c), p. 12,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The question concerns
+reversal of the contracted letters. Reversal of the complete letter–length list is proved here. -/
 theorem runCode_reverse [DecidableEq α] (w : List α) :
     w.reverse.runCode = w.runCode.reverse := by
   obtain ⟨hp, hs, hw⟩ := specs w
@@ -151,9 +157,11 @@ private theorem contractTail [DecidableEq α] {ps : List (α × ℕ)} (hp : posi
 decidable equality, keeping just the letters from its maximal run descriptors agrees with
 contracting each run: adjacent repetitions contribute only one letter.
 
-Source: Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 1, Exercise 16(a), printed
-p. 12 (PDF p. 17), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The recursive contraction here is `List.destutter (· ≠ ·)`. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 1, Exercise 16(a), p. 12,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for a
+recursive definition of contraction. Its identification here with the letter projection of the run
+code is proved here. -/
 theorem runCode_letters [DecidableEq α] (w : List α) :
     w.runCode.map Prod.fst = w.destutter (· ≠ ·) := by
   obtain ⟨hp, hs, hw⟩ := specs w
@@ -174,8 +182,10 @@ theorem runCode_letters [DecidableEq α] (w : List α) :
 contracting a finite word replaces each maximal block of identical letters by one letter.
 Reversing before contraction or after it gives the same word, also for the empty word.
 
-Source: Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 1, Exercise 16(c), printed
-p. 12 (PDF p. 17), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 1, Exercise 16(c), p. 12,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks
+whether contraction commutes with reversal. The identity is proved here. -/
 theorem destutter_ne_reverse [DecidableEq α] (w : List α) :
     w.reverse.destutter (· ≠ ·) = (w.destutter (· ≠ ·)).reverse := by
   rw [← runCode_letters, runCode_reverse, map_reverse, runCode_letters]
@@ -184,8 +194,10 @@ theorem destutter_ne_reverse [DecidableEq α] (w : List α) :
 with decidable equality, replace every letter $a$ by the two-letter word $aa$, preserving input
 order. Contracting adjacent equal letters in the result gives the contraction of the input.
 
-Source: Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 1, Exercise 16(b), printed
-p. 12 (PDF p. 17), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 1, Exercise 16(b), p. 12,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks to
+prove invariance under doubling each letter. The proof is supplied here. -/
 theorem destutter_ne_double_letters [DecidableEq α] (w : List α) :
     (w.flatMap fun a => [a, a]).destutter (· ≠ ·) = w.destutter (· ≠ ·) := by
   have aux (s : List α) (a : α) :
@@ -205,8 +217,11 @@ decidable equality equals its reversal exactly when two lists are palindromes: i
 word (one symbol per maximal run) and its run lengths in order. If these lists are $s$ and $m$,
 the test is $s=s^R$ and $m=m^R$, including when both are empty.
 
-Source: run-length refinement of Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 1,
-Exercise 16(d), printed p. 12 (PDF p. 17), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 1, Exercise 16(d), p. 12,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+the equivalence using only the contracted letters. That converse is false for unequal mirrored run
+lengths. The criterion using both projected sequences is proved here. -/
 theorem palindrome_iff_run_letters_lengths [DecidableEq α] (w : List α) :
     w.Palindrome ↔ (w.destutter (· ≠ ·)).Palindrome ∧ (w.runCode.map Prod.snd).Palindrome := by
   simp only [Palindrome.iff_reverse_eq, ← runCode_letters, ← map_reverse, ← runCode_reverse]
