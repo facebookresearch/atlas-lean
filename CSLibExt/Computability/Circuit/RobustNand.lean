@@ -20,9 +20,9 @@ The sum separates the three cases with a zero bit from the case with two ones. A
 change of scale turns this gap into two disjoint tails of an activation function. In a circuit,
 accuracy to one tenth is preserved on every wire, not just at the last gate.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13, pp. 156–157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The scope is the three gate constructions and forward simulation on fixed circuit wiring.
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The asymmetric tolerance bounds and their
+preservation along NAND circuits are proved here.
 -/
 
 @[expose] public section
@@ -33,9 +33,9 @@ namespace Cslib.Circuits.RobustNand
 at most $1/3$ on the left and $1/10$ on the right must give a result within $1/10$ of the
 negated conjunction. False is represented by zero and true by one.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13, p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf> (input and
-output tolerances). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The asymmetric input and output tolerances
+are defined here. -/
 def Approximates (f : ℝ → ℝ → ℝ) : Prop :=
   ∀ (a b : Bool) (x y : ℝ), |x - a.toNat| ≤ 1 / 3 → |y - b.toNat| ≤ 1 / 10 →
     |f x y - (!(a && b)).toNat| ≤ 1 / 10
@@ -56,9 +56,9 @@ If the smaller distance to zero or one is at most a third for $x$ and a tenth fo
 output differs by at most a tenth from NAND on their nearest bits. Each bit is read by testing
 whether its rounded integer equals one.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13, p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf> (rounding in
-the definition of an approximator). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The guarantee after rounding noisy inputs is
+proved here. -/
 theorem Approximates.of_min_le {f : ℝ → ℝ → ℝ} (hf : Approximates f) {x y : ℝ}
     (hx : min |x| |1 - x| ≤ 1 / 3) (hy : min |y| |1 - y| ≤ 1 / 10) :
     |f x y - (!(decide (round x = 1) && decide (round y = 1))).toNat| ≤ 1 / 10 :=
@@ -75,9 +75,9 @@ score $15(x+y-3/2)$ and subtract the result from one. Whenever the left and righ
 differ from their reference bits by at most $1/3$ and $1/10$ respectively, this returns their
 NAND exactly.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13(1), pp. 156–157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(clipped activation; the coefficients and exactness bound are this construction). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Exact realization by the stated affine and
+clipping operations is proved here. -/
 theorem clipped_eq (a b : Bool) {x y : ℝ} (hx : |x - a.toNat| ≤ 1 / 3)
     (hy : |y - b.toNat| ≤ 1 / 10) :
     1 - min 1 (max 0 (15 * (x + y - 3 / 2))) = ((!(a && b)).toNat : ℝ) := by
@@ -96,9 +96,9 @@ theorem clipped_eq (a b : Bool) {x y : ℝ} (hx : |x - a.toNat| ≤ 1 / 3)
 to $[0,1]$ and the affine output $z\mapsto1-z$, meets the NAND tolerances: one third and
 one tenth at the two inputs, one tenth at the output.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13(1), pp. 156–157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(clipped-rectifier realization). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The clipped gate's error bound is proved
+here. -/
 theorem approximates_clipped :
     Approximates (fun x y => 1 - min 1 (max 0 (15 * (x + y - 3 / 2)))) := by
   intro a b x y hx hy
@@ -110,9 +110,9 @@ theorem approximates_clipped :
 further change of scale. Input errors up to $1/3$ and $1/10$, in that order, give a NAND
 output error of at most $1/10$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13(2), p. 157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(sigmoid realization with an explicit affine input). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The logistic gate's stated error bound at
+scale $120$ is proved here. -/
 theorem approximates_sigmoid : Approximates (fun x y => Real.sigmoid (120 * (3 / 2 - x - y))) := by
   have low : Real.sigmoid (-8) ≤ 1 / 10 := by
     rw [Real.sigmoid_def, neg_neg, ← one_div]
@@ -135,9 +135,9 @@ theorem approximates_sigmoid : Approximates (fun x y => Real.sigmoid (120 * (3 /
 hyperbolic tangent, then $z\mapsto(z+1)/2$. A left input within $1/3$ of its bit and a right
 input within $1/10$ of its bit give error at most $1/10$ from their NAND.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13(3), p. 157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(hyperbolic-tangent realization). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The hyperbolic-tangent gate's stated error
+bound at scale $60$ is proved here. -/
 theorem approximates_tanh :
     Approximates (fun x y => (Real.tanh (60 * (3 / 2 - x - y)) + 1) / 2) := by
   have convertGate (z : ℝ) : (Real.tanh z + 1) / 2 = Real.sigmoid (z + z) := by
@@ -154,25 +154,25 @@ theorem approximates_tanh :
 /-- **Labels for two-input gates.** Each label is an operation symbol with arity two.
 Labels distinguish the real gate choices without changing the Boolean wiring.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13(4), p. 157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(label convention for gate replacement). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The labelled two-input gate signature is
+defined here. -/
 abbrev signature (ι : Type*) : Signature := ⟨ι, fun _ => 2⟩
 
 /-- **Evaluation of a labeled binary gate.** The operation assigned to a label takes the values
 on pins zero and one, in that order, in an arbitrary carrier.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13(4), p. 157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(interpretation convention for fixed wiring). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The ordered-pin interpretation is defined
+here. -/
 def interpretation {ι α : Type*} (f : ι → α → α → α) : Interpretation (signature ι) α :=
   fun i v => f i (v 0) (v 1)
 
 /-- **Boolean meaning of gate labels.** Every label denotes NAND on the two incoming truth values.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13(4), p. 157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(Boolean reference evaluation). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The common Boolean interpretation of the
+gate labels is defined here. -/
 abbrev boolNand {ι : Type*} : Interpretation (signature ι) Bool :=
   interpretation fun _ a b => !(a && b)
 
@@ -183,9 +183,9 @@ interpret every label as Boolean NAND and give it a real implementation satisfyi
 asymmetric NAND condition. If each real input starts within $1/10$ of the corresponding bit,
 then every input wire and every computed wire has real error at most $1/10$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13(4), p. 157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(wire invariant for forward simulation, allowing perturbed inputs). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The uniform wire-error invariant is proved
+here. -/
 theorem trace_close (p : Program (signature ι) n k) (hf : ∀ i, Approximates (f i))
     (b : Fin n → Bool) (x : Fin n → ℝ) (hx : ∀ i, |x i - (b i).toNat| ≤ 1 / 10)
     (w : Wire n k) : |p.trace (interpretation f) x w - (p.trace boolNand b w).toNat| ≤ 1 / 10 := by
@@ -205,9 +205,9 @@ theorem trace_close (p : Program (signature ι) n k) (hf : ∀ i, Approximates (
 with NAND on bits and then with a robust real gate for each label, using the exact real encodings
 of the same input bits. Every designated output differs from its Boolean value by at most $1/10$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13(4), p. 157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(forward simulation, with a tighter bound and arbitrary output selection). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The depth-independent error bound on all
+designated outputs is proved here. -/
 theorem eval_close (c : Circuit (signature ι) n m) (hf : ∀ i, Approximates (f i))
     (b : Fin n → Bool) (j : Fin m) :
     |c.eval (interpretation f) (fun i => (b i).toNat) j - (c.eval boolNand b j).toNat| ≤ 1 / 10 :=
@@ -217,9 +217,9 @@ theorem eval_close (c : Circuit (signature ι) n m) (hf : ∀ i, Approximates (f
 at its sole output, evaluating the same circuit with a robust real gate at each label and exact
 bit inputs produces a value within $1/3$ of that function on those inputs.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.13(4), p. 157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(single-output conclusion). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The one-third bound for simulation on exact
+bit inputs is proved here. -/
 theorem computes_close (c : Circuit (signature ι) n 1) (hf : ∀ i, Approximates (f i))
     {g : (Fin n → Bool) → Bool} (hc : c.Computes boolNand (single g)) (b : Fin n → Bool) :
     |c.eval (interpretation f) (fun i => (b i).toNat) 0 - (g b).toNat| ≤ 1 / 3 := by
