@@ -32,9 +32,7 @@ Let $P,N$ be measurable sets for a real signed measure $\nu$. Suppose every meas
 subset of $P$ has nonnegative signed mass, and every measurable subset of $N$ has nonpositive
 signed mass. Then $|\nu|(P\cap N)=0$, where $|\nu|$ is total variation.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, 9.23, p. 267,
-and Exercise 1, p. 278, https://measure.axler.net/; the local overlap statement without
-complementarity is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem variation_inter_eq_zero_of_positive_negative {P N : Set X}
     (hP : MeasurableSet P) (hN : MeasurableSet N) (hp : 0 ≤[P] ν) (hn : ν ≤[N] 0) :
     ν.variation (P ∩ N) = 0 := by
@@ -50,8 +48,7 @@ every measurable subset of the first has nonnegative signed mass, and every meas
 of the second has nonpositive signed mass. The four sets $P\setminus Q$, $Q\setminus P$,
 $N\setminus R$, and $R\setminus N$ each have total variation zero.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 1,
-p. 278, referring to 9.23, p. 267, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem hahn_four_differences_variation_zero {P N Q R : Set X}
     (hP : MeasurableSet P) (hN : MeasurableSet N) (hp : 0 ≤[P] ν) (hn : ν ≤[N] 0)
     (hPN : IsCompl P N) (hQ : MeasurableSet Q) (hR : MeasurableSet R)
@@ -84,9 +81,7 @@ measurable subsets of $P$ and nonpositive on measurable subsets of $P^c$. For a 
 $Q$, the same two sign conditions hold on $Q,Q^c$ if and only if $P$ and $Q$ agree outside
 a set of $|\nu|$-measure zero.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, paragraph before
-9.23, p. 267, and Exercise 1, p. 278, https://measure.axler.net/; the equivalence combines
-the null-change observation with almost uniqueness. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem hahn_cut_iff_ae_eq_variation {P Q : Set X} (hP : MeasurableSet P) (hQ : MeasurableSet Q)
     (hp : 0 ≤[P] ν) (hn : ν ≤[Pᶜ] 0) : (0 ≤[Q] ν ∧ ν ≤[Qᶜ] 0) ↔ P =ᵐ[ν.variation] Q := by
   constructor
