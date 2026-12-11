@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import CSLibExt.Complexity.NPComplete.NNIDistanceDefs
 import Mathlib.Order.Interval.Finset.Nat
 
 /-!
@@ -56,8 +57,10 @@ The relation holds exactly under the following conditions:
   half-open interval `[min(s,j), max(s,j))`.
 
 For `0 < s < N`, the last condition reads the cyclic order starting at `s` instead of zero.
-For `s = 1` one block is pruned and regrafted; for `2 ≤ s` and `2 ≤ N−s` the two components
-are reconnected at their opposite ends. No changed-split count is part of the definition.
+For `s = 1`, the nontrivial SPR interpretation requires at least three blocks on the other arm.
+For TBR each arm has at least two blocks and at least one arm has more than two. The display
+conditions alone do not exclude an unchanged tree in the smaller cases.
+No changed-split count is part of the definition.
 
 Sources: O. Chernomor, B. Q. Minh and A. von Haeseler, *Consequences of common topological
 rearrangements for partition trees in phylogenomic inference*, J. Comput. Biol. 22 (2015),
@@ -279,5 +282,121 @@ Sources: O. Chernomor, B. Q. Minh and A. von Haeseler, J. Comput. Biol. 22 (2015
 theorem rfDist_nni {T U : UnrootedBinaryTree X} {p : X → Fin 4}
     (move : IsEndReconnection T U p 1) (a : X) : rfDist a T U = 2 :=
   rfDist_spr (n := 3) (by decide) move a
+
+section GraphNNI
+
+open SimpleGraph
+open MetaMathlibExt.Complexity.NPComplete.NNIDistance
+
+variable {V : Type} {G : SimpleGraph V}
+
+-- Deleting an edge does not disconnect a vertex from its nearer endpoint: a shortest walk
+-- to that endpoint cannot visit the other one.
+private theorem avoid_edge {o i x : V} (hc : G.Connected) (hne : o ≠ i)
+    (h : G.dist x i ≤ G.dist x o) : (G.deleteEdges {s(o, i)}).Reachable x i := by
+  classical
+  obtain ⟨w, hw⟩ := hc.exists_walk_length_eq_dist x i
+  apply reachable_deleteEdges_iff_exists_walk.mpr
+  refine ⟨w, fun he => ?_⟩
+  have hm := w.fst_mem_support_of_mem_edges he
+  have := w.length_takeUntil_lt_length hm hne
+  have := SimpleGraph.dist_le (w.takeUntil o hm)
+  omega
+
+private def shore (G : SimpleGraph V) (o i : V) : Set V := {x | G.dist x i < G.dist x o}
+
+private theorem shore_reach {o i x : V} (ht : G.IsTree) (h : G.Adj o i) :
+    x ∈ shore G o i ↔ (G.deleteEdges {s(o, i)}).Reachable x i := by
+  constructor
+  · exact fun hx => avoid_edge ht.connected h.ne (le_of_lt hx)
+  · intro ri
+    by_contra hn
+    have ro := avoid_edge ht.connected h.ne.symm (le_of_not_gt hn)
+    rw [show s(i, o) = s(o, i) from Sym2.eq_swap] at ro
+    exact (isAcyclic_iff_forall_adj_isBridge.mp ht.isAcyclic h) (ro.symm.trans ri)
+
+-- The indicated oriented edge is the sole crossing from outside the set to inside it.
+private structure Crossing (G : SimpleGraph V) (P : Set V) (o i : V) : Prop where
+  adj : G.Adj o i
+  outside : o ∉ P
+  inside : i ∈ P
+  only : ∀ x y, G.Adj x y → x ∉ P → y ∈ P → x = o ∧ y = i
+
+private theorem shore_crossing {o i : V} (ht : G.IsTree) (h : G.Adj o i) :
+    Crossing G (shore G o i) o i := by
+  have ho : o ∉ shore G o i := by simp [shore]
+  have hi : i ∈ shore G o i := by simp [shore, dist_eq_one_iff_adj.mpr h.symm]
+  refine ⟨h, ho, hi, fun x y hxy hx hy => ?_⟩
+  by_cases he : s(x, y) = s(o, i)
+  · rcases Sym2.eq_iff.mp he with e | ⟨rfl, rfl⟩
+    · exact e
+    · exact (hx hi).elim
+  · have ha : (G.deleteEdges {s(o, i)}).Adj x y := deleteEdges_adj.mpr ⟨hxy, he⟩
+    exact (hx ((shore_reach ht h).mpr (ha.reachable.trans ((shore_reach ht h).mp hy)))).elim
+
+private theorem along {P : Set V} (hh : ∀ x y, G.Adj x y → (x ∈ P ↔ y ∈ P))
+    {x y : V} (r : G.Reachable x y) : x ∈ P ↔ y ∈ P := by
+  obtain ⟨w⟩ := r
+  induction w with
+  | nil => rfl
+  | cons h _ ih => exact (hh _ _ h).trans ih
+
+private theorem Crossing.eq_shore {P : Set V} {o i : V} (h : Crossing G P o i) (ht : G.IsTree) :
+    P = shore G o i := by
+  have const : ∀ x y, (G.deleteEdges {s(o,i)}).Adj x y → (x ∈ P ↔ y ∈ P) := by
+    intro x y hxy
+    obtain ⟨ha, hn⟩ := deleteEdges_adj.mp hxy
+    have hne : s(x,y) ≠ s(o,i) := hn
+    have k₁ := h.only x y ha
+    have k₂ := h.only y x ha.symm
+    grind [Sym2.eq_iff]
+  ext x
+  rw [shore_reach ht h.adj]
+  constructor
+  · intro hx
+    by_contra hn
+    have hs := mt (shore_reach ht h.adj).mp hn
+    have ro := avoid_edge ht.connected h.adj.ne.symm (le_of_not_gt hs)
+    rw [show s(i,o) = s(o,i) from Sym2.eq_swap] at ro
+    exact h.outside ((along const ro).mp hx)
+  · exact fun r => (along const r).mpr h.inside
+
+private theorem toward_unique {x u : V} (ht : G.IsTree) (hne : u ≠ x) :
+    ∃! z, G.Adj u z ∧ x ∈ shore G u z := by
+  classical
+  obtain ⟨z, hz, hd⟩ := SimpleGraph.exists_parent ht.connected hne
+  have hz' : x ∈ shore G u z := by change G.dist x z < G.dist x u; omega
+  obtain ⟨w, hw, -⟩ := ht.connected.exists_path_of_dist x u
+  have key : ∀ y, G.Adj u y → x ∈ shore G u y → y = w.penultimate := by
+    intro y ha hy
+    apply hw.eq_penultimate_of_mem_edges
+    apply w.mem_edges_of_not_reachable_deleteEdges
+    intro r
+    exact (isAcyclic_iff_forall_adj_isBridge.mp ht.isAcyclic ha)
+      (r.symm.trans ((shore_reach ht ha).mp hy))
+  exact ⟨z, ⟨hz, hz'⟩, fun y hy => (key y hy.1 hy.2).trans (key z hz hz').symm⟩
+
+private theorem side_mem {T : UnrootedBinaryTree X} {u v : T.V} (h : T.G.Adj u v) :
+    edgeSide T u v ∈ edgeSplits T :=
+  Finset.mem_image.mpr ⟨(u,v), Finset.mem_filter.mpr ⟨by simp, h⟩, rfl⟩
+
+private theorem mem_side {T : UnrootedBinaryTree X} {x : X} {u v : T.V} :
+    x ∈ edgeSide T u v ↔ (T.label x : T.V) ∈ shore T.G u v := by simp [edgeSide, shore]
+
+private theorem cluster_of_side {T : UnrootedBinaryTree X} {C : Finset X} {a : X}
+    (hs : C ∈ edgeSplits T) (ha : a ∉ C) : C ∈ clusterSet T a := by
+  rw [← splitSet_eq_edgeSplits T a] at hs
+  rcases Finset.mem_union.mp hs with h | h
+  · exact h
+  · obtain ⟨D, hd, rfl⟩ := Finset.mem_image.mp h
+    exact (ha (Finset.mem_compl.mpr (notMem_of_mem_clusterSet T a hd))).elim
+
+private theorem side_nonempty (a : X) {T : UnrootedBinaryTree X} {u v : T.V} (h : T.G.Adj u v) :
+    (edgeSide T u v).Nonempty := by
+  by_cases hm : a ∈ edgeSide T u v
+  · exact ⟨a, hm⟩
+  · exact ((isBinaryHierarchy_clusterSet T a).2.1 _ (cluster_of_side (side_mem h) hm)).1
+
+end GraphNNI
 
 end Biology.Phylogenetics.PathRearrangement
