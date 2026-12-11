@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Distribution.PlemeljLimitTemperedDistribution
-public import WantedExt.Analysis.SokhotskiPlemeljWanted
+public import MathlibExt.Analysis.Distribution.SokhotskiPlemeljBoundaryValues
 
 /-! # Feynman's positive-frequency delta function on the real line -/
 
@@ -25,7 +25,7 @@ open MathlibExt.Analysis.Distribution.SokhotskiPlemeljWanted
 every complex-valued Schwartz function `φ` on `ℝ`,
 `δ₊(φ) = lim_{ε → 0⁺} (π i)⁻¹ ∫ φ(x) / (x - i ε) dx`. It is a tempered distribution, so it is
 continuous and complex-linear in `φ`. -/
-public noncomputable def feynmanDeltaPlus : TemperedDistribution ℝ ℂ :=
+@[expose] public noncomputable def feynmanDeltaPlus : TemperedDistribution ℝ ℂ :=
   ((Real.pi : ℂ) * Complex.I)⁻¹ • uMinus
 
 /-- **Principal-value and positive-frequency forms of Feynman's δ₊.** On every complex-valued

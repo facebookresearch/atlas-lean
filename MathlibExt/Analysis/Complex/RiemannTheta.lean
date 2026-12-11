@@ -249,9 +249,9 @@ private theorem hasFDerivAt_thetaTerm (τ : Matrix (Fin g) (Fin g) ℂ) (n : Fin
     rw [dotProductCLM_apply]
   exact hlin.cexp
 
-/-- **The Riemann theta function is holomorphic in `z`**: for `τ ∈ 𝔖_g`, the function
-`z ↦ θ(τ, z) = Javanpeykar.riemannTheta z τ` is complex differentiable on `ℂ^g` (NIST Digital
-Library of Mathematical Functions, §21.2(i), after (21.2.1), <https://dlmf.nist.gov/21.2>). -/
+/-- **The Riemann theta function is holomorphic in $z$**: for $\tau \in \mathfrak S_g$, the function
+`z ↦ θ(τ, z) = Javanpeykar.riemannTheta z τ` is complex differentiable on $\mathbb C^g$ (NIST
+Digital Library of Mathematical Functions, §21.2(i), after (21.2.1), <https://dlmf.nist.gov/21.2>). -/
 theorem differentiable_riemannTheta {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ upperHalfSpace g) : Differentiable ℂ fun z ↦ Javanpeykar.riemannTheta z τ := by
   classical
@@ -324,9 +324,9 @@ theorem differentiable_riemannTheta {τ : Matrix (Fin g) (Fin g) ℂ}
 
 /-! ### The case `g = 1` -/
 
-/-- **For `g = 1`, the Riemann theta function is Jacobi's theta function**:
+/-- **For $g = 1$, the Riemann theta function is Jacobi's theta function**:
 `θ(τ, z) = Javanpeykar.riemannTheta z τ = jacobiTheta₂ z₀ τ₀₀ = ∑_{n ∈ ℤ} exp(2iπ n z₀ + iπ n² τ₀₀)`
-for every `1 × 1` complex matrix `τ` and `z ∈ ℂ¹`. -/
+for every $1 \times 1$ complex matrix $\tau$ and $z \in \mathbb C^1$. -/
 theorem riemannTheta_one (τ : Matrix (Fin 1) (Fin 1) ℂ) (z : Fin 1 → ℂ) :
     Javanpeykar.riemannTheta z τ = jacobiTheta₂ (z 0) (τ 0 0) := by
   rw [riemannTheta_eq_tsum_thetaTerm, jacobiTheta₂, ← (Equiv.funUnique (Fin 1) ℤ).symm.tsum_eq]

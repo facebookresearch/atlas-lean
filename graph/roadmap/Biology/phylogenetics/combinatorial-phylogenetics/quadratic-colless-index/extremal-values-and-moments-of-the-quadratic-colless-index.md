@@ -12,7 +12,7 @@ For example $QC(K_7) = 55$ for the 7-leaf caterpillar (comb) and $QC(B_7) = 2$ f
 
 $$QC(K_n) = \binom n3 + \binom{n-1}3 .$$
 
-Unlike the ordinary Colless index, whose minimum is attained by many trees, $QC$ therefore has unique minimizing and maximizing trees, a desirable property for a balance index.
+Coronado, Mir and Rosselló note that the minimum value of the ordinary Colless index "is reached at the so-called maximally balanced trees" but "is almost always reached also at trees that are not maximally balanced" (arXiv:2007.14731, abstract); by the two theorems above, $QC$ has a unique minimizing tree and a unique maximizing tree.
 
 **Theorem (uniform model).** Under the uniform distribution on bifurcating trees with $n$ labeled leaves,
 
@@ -28,7 +28,7 @@ $$\mathbb E_Y(QC_n) = n(n+1) - 2nH_n, \qquad \sigma^2_Y(QC_n) = \frac13\,n\big(n
 
 ## Expansion
 
-$QC$ satisfies the recursion $QC(T_1 * T_2) = QC(T_1) + QC(T_2) + (n_1 - n_2)^2$ for the tree with root subtrees $T_1, T_2$ of sizes $n_1, n_2$. Since squares penalize unequal splits convexly, exchanging subtrees to equalize splits strictly lowers $QC$ (minimum at $B_n$), and pushing all leaves to one side strictly raises it, the caterpillar contributing $\sum_{k=2}^{n}(k-2)^2 = \binom n3 + \binom{n-1}3$. The moments follow from the recursion together with the split distributions of the uniform and Yule models via generating functions.
+Establish the root recursion for $QC$, the extremal trees, and the moments under the uniform and Yule models (the source's Lemma 1 and Theorems 3–6, Section 3).
 
 ## Sources
 
