@@ -4,7 +4,7 @@ Let the input be a finite partially observable Markov decision process with rati
 
 ## Proof sketch
 
-For arbitrary targets, Baier, Bertrand and Größer use a probabilistic automaton as a POMDP with one observation. A pure controller specifies an infinite input word. With Büchi accepting set the complement of $T$, the word has zero Büchi acceptance probability precisely when the run eventually stays in $T$ almost surely. Their proof uses undecidability of universality for positive Büchi acceptance. Chatterjee, Doyen, Gimbert and Henzinger pass from pure to randomized control by showing that a pure observation-based strategy can attain at least the success probability of any given randomized one.
+For arbitrary targets, Baier, Größer and Bertrand first replace the probabilistic Büchi automaton by an equivalent total automaton, with a transition distribution for every state and letter. Let $Q$ be its state set and $F$ its Büchi accepting set. They give all states of $Q$ one observation to form a POMDP, and take the coBüchi target $T=Q\setminus F$ in this totalized state space. A pure controller specifies an infinite input word. The word has zero Büchi acceptance probability precisely when the run eventually stays in $T$ almost surely. Their proof uses undecidability of universality for positive Büchi acceptance. Chatterjee, Doyen, Gimbert and Henzinger pass from pure to randomized control by showing that a pure observation-based strategy can attain at least the success probability of any given randomized one.
 
 ## Depends on
 

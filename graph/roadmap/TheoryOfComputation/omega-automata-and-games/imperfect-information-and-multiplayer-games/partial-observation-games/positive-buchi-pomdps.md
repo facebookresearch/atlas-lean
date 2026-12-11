@@ -4,7 +4,7 @@ Let the input be a finite partially observable Markov decision process with rati
 
 ## Proof sketch
 
-For arbitrary targets, Baier, Bertrand and Größer start from a probabilistic Büchi automaton. When all states have the same observation, a pure controller chooses an infinite word of input letters. The probability of visiting $T$ infinitely often is the Büchi acceptance probability of that word. A decision procedure for existence of a positive winning pure strategy would therefore decide nonemptiness under positive acceptance. Chatterjee, Doyen, Gimbert and Henzinger use purification to give the same lower bound for randomized observation-based control.
+For arbitrary targets, Baier, Größer and Bertrand first replace the probabilistic Büchi automaton by an equivalent total automaton, with a transition distribution for every state and letter. They form a POMDP by giving all states of this total automaton the same observation and use its Büchi accepting set as $T$. A pure controller then specifies an infinite word of input letters. The probability of visiting $T$ infinitely often is the Büchi acceptance probability of that word. A decision procedure for existence of a positive winning pure strategy would therefore decide nonemptiness under positive acceptance. Chatterjee, Doyen, Gimbert and Henzinger use purification to give the same lower bound for randomized observation-based control.
 
 ## Depends on
 

@@ -1,11 +1,11 @@
 # Automata lower bounds for partially observable control
 
-The automata input to the qualitative POMDP lower bounds concerns **infinite words**, not a cut point on finite words. A finite probabilistic automaton on a fixed infinite word induces a probability measure on runs. With a designated set $F$ of states, a word has positive Büchi acceptance if the probability of infinitely many visits to $F$ is positive; it has almost-sure coBüchi acceptance if the probability of eventually staying in $F$ is one.
+The automata input to the qualitative POMDP lower bounds concerns **infinite words**, not a cut point on finite words. Baier, Größer and Bertrand first replace a finite probabilistic Büchi automaton by an equivalent **total** one: every state and input letter has a transition distribution. Write $Q$ for the state set after this step. On each infinite word the total automaton induces a probability measure on infinite runs. For $F\subseteq Q$, positive Büchi acceptance means that infinitely many visits to $F$ have positive probability; almost-sure coBüchi acceptance means that eventually staying in $F$ has probability one.
 
 An expansion should distinguish three steps:
 
-- Record the undecidability of emptiness for each of these two languages. For the coBüchi case, Baier, Bertrand and Größer use universality of the positive Büchi language for the complementary set of states.
-- Relate an infinite word to a pure strategy in a POMDP with just one observation. At every step the controller chooses a letter and receives no information about the automaton state. The probability of the relevant run event on the word agrees with its probability under that strategy.
+- Record the undecidability of emptiness for each of these two languages. For the coBüchi target $F$, Baier, Größer and Bertrand use universality of the positive Büchi language with accepting set $Q\setminus F$, taking the complement in the totalized state space.
+- Relate an infinite word to a pure strategy by making all states in $Q$ one observation of a POMDP. At every step the controller chooses a letter and receives no information about the automaton state. The probability of the relevant run event on the word agrees with its probability under that strategy.
 - Treat the restriction to targets that are unions of the controller's observation blocks separately. It is this restriction that appears in Corollary 1 of *Randomness for free*, in addition to the result for arbitrary targets.
 
 ## Depends on

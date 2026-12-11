@@ -2,7 +2,7 @@
 
 To analyze a randomized observation-based strategy in a POMDP, Chatterjee, Doyen, Gimbert and Henzinger separate the controller's randomness from the randomness of the state transitions. Their proof of Lemma 1 uses independent sequences in $[0,1]^\omega$ for these two roles. Fixing the first sequence $x$ gives a pure observation-based strategy $\sigma_x$; the transition probabilities themselves are not changed.
 
-An expansion should construct these strategies, identify the probability law of the simulated play on finite-prefix cylinders, and establish the measurability needed to integrate over $x$. The target identity is equation (2) of the proof: for initial state $s_*$, Borel objective $E$ and randomized strategy $\sigma$, the average of $\Pr_{s_*}^{\sigma_x}(E)$ under product uniform measure is $\Pr_{s_*}^{\sigma}(E)$. Equations (3)–(5) identify the cylinder laws and use Fubini's theorem to separate the two sources of randomness.
+An expansion should construct these strategies, identify the probability law of the simulated play on finite-prefix cylinders, and establish the measurability needed to integrate over $x$. The target identity is equation (2) of the proof: for initial state $s_*$, Borel objective $E$ and randomized strategy $\sigma$, the average of $\Pr_{s_*}^{\sigma_x}(E)$ under product uniform measure is $\Pr_{s_*}^{\sigma}(E)$. Equation (3) identifies the cylinder laws. Equation (4) applies Fubini's theorem to the indicator of the simulated event on the product of the two probability spaces; equation (5) identifies the inner integral with the success probability for the fixed strategy.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ An expansion should construct these strategies, identify the probability law of 
 
 ## Proof depends on
 
-None.
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
 
 ## Sources
 
