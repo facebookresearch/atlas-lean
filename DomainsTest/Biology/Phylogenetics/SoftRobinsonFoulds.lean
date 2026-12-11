@@ -84,4 +84,23 @@ example : hardRF (network 1) (network 3) = 1 := by
     decide
   simp [hardRF, h]
 
+private def oneVertex : ClusterNetwork Unit Unit where
+  parents _ := ∅
+  root := ()
+  source_iff := by decide
+  acyclic := by
+    intro v h
+    obtain ⟨u, _, huv⟩ := Relation.TransGen.tail'_iff.mp h
+    exact Finset.notMem_empty u huv
+  label := {
+    toFun := fun x ↦ ⟨x, by simp⟩
+    invFun := Subtype.val
+    left_inv := fun _ ↦ rfl
+    right_inv := fun _ ↦ rfl }
+  reticulation_child := by decide
+
+-- There is one way to choose parents, but its root has no surviving children.
+-- Checking the displayed switchings rather than the soft clusters distinguishes this case.
+example : Fintype.card oneVertex.Switching = 1 ∧ oneVertex.displayingSwitchings = ∅ := by decide
+
 end DomainsTest.Biology.Phylogenetics.SoftRobinsonFoulds

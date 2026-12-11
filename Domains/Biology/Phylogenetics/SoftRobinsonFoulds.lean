@@ -158,14 +158,14 @@ def liveChildren {X V : Type*} [Fintype X]
   univ.filter fun w ↦ v ∈ N.switchedParents p w ∧ (N.taxaBelow (N.switchedParents p) w).Nonempty
 
 /-- For a finite rooted network on finite taxa, the switchings that yield a binary phylogenetic
-tree after pruning and suppression. No vertex has more than two surviving children, and the root
-does not have exactly one: only a *non-root* unary vertex has in-degree and out-degree one.
+tree after pruning and suppression. Every vertex has at most two surviving children, and the root
+has exactly two. Thus a network consisting of a single labelled root displays no binary tree.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
 def displayingSwitchings {X V : Type*} [Fintype X]
     [Fintype V] [DecidableEq V]
     (N : ClusterNetwork X V) : Finset N.Switching :=
-  univ.filter fun p ↦ (∀ v, (N.liveChildren p v).card ≤ 2) ∧ (N.liveChildren p N.root).card ≠ 1
+  univ.filter fun p ↦ (∀ v, (N.liveChildren p v).card ≤ 2) ∧ (N.liveChildren p N.root).card = 2
 
 /-- For a finite rooted network on finite taxa, parent sets `P` and a selected set of vertices,
 collect their distinct nonempty proper sets of reachable taxa.
