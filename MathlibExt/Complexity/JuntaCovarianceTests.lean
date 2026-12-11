@@ -38,7 +38,9 @@ If regularity fails, some sign-valued test on at most $k$ bits has covariance gr
 $\varepsilon$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.1, Proposition 6.13, pp. 146–147. -/
+May 2021 edition, Proposition 6.13, pp. 146–147, gives one-sided covariance bounds for
+low-degree tests and sign-valued juntas, and a junta witness when regularity fails. The
+absolute-value form of the upper bounds is proved here. -/
 theorem regularity_junta_covariance {n : ℕ} (f : BoolCube n → ℝ) (k : ℕ) {ε : ℝ} (hε : 0 ≤ ε) :
     let reg := ∀ S : Finset (Fin n), S ≠ ∅ → S.card ≤ k → |boolFourierCoeff n f S| ≤ ε
     let cov := fun (h : BoolCube n → ℝ) => (𝔼 x, f x * h x) - (𝔼 x, f x) * 𝔼 x, h x
