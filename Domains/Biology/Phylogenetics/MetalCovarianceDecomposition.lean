@@ -39,7 +39,7 @@ based species tree estimation*, BMC Bioinformatics 27, 228 (2026), Propositions 
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Real
-open scoped NNReal
+open scoped NNReal ENNReal
 open MathlibExt.Biology.Phylogenetics.JukesCantor
 
 noncomputable section
@@ -454,7 +454,7 @@ private lemma mean_map {α β : Type*} [Fintype α] [Fintype β] (p : PMF α) (g
   classical
   change mean (p.bind (fun a ↦ PMF.pure (g a))) f = _
   rw [mean_bind]
-  simp [mean, PMF.pure_apply]
+  simp [mean, PMF.pure_apply, apply_ite ENNReal.toReal, ite_mul]
 
 private def cross (c : Cut) (p : Pair) : Bool := c p.1 != c p.2
 
@@ -500,7 +500,7 @@ private lemma step_add (μ s t : ℝ≥0) (b : Mask) (F : Pair → ℝ) :
     calc
       _ = ∑ j, jcProb (3 * μ / 4) t i (e j) * F (shift b (e j) z) := by
         simp only [e, Equiv.coe_fn_mk, xor_row, hact, row]
-      _ = _ := e.sum_comp _
+      _ = _ := e.sum_comp (fun k ↦ jcProb (3 * μ / 4) t i k * F (shift b k z))
   simp only [step, inner, Finset.mul_sum, ← mul_assoc]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
@@ -533,7 +533,7 @@ private lemma length_parts (es : List Edge) (p q : Pair) :
     obtain ⟨c, t⟩ := e
     change (if cross c p then lengthOn p es + t else lengthOn p es) = _
     cases hp : cross c p <;> cases hq : cross c q <;>
-      simp [apart, common, width, hp, hq, ih, add_right_comm]
+      simp [apart, common, width, hp, hq, ih] <;> abel
 
 private lemma common_symm (p q : Pair) : common p q = common q p := by
   simp only [common, Bool.and_comm (cross _ p)]
@@ -545,8 +545,9 @@ private lemma twoPathMean (μ : ℝ≥0) (es : List Edge) (p q : Pair) (F : Pair
   induction es generalizing F with
   | nil =>
     have h : ∀ r : Base, r ^^^ r = 0 := by decide
-    simp [columnPMF, mean_map, delta, h, common, apart, width, step_zero, mean, rootPMF,
-      PMF.ofFintype_apply, Fin.sum_univ_four]
+    rw [columnPMF, mean_map]
+    simp only [delta, h, common, apart, width, step_zero]
+    norm_num [mean, rootPMF, Fin.sum_univ_four]
     <;> ring
   | cons e es ih =>
     obtain ⟨c, t⟩ := e
@@ -587,5 +588,160 @@ private lemma single_raw (μ : ℝ≥0) (es : List Edge) (p : Pair) :
     unfold agreement; split <;> norm_num
   have h := joint_raw μ es p p
   simpa [sqr, apart, common, lengthOn, emp, row, jcProb_zero, mul_ite] using h
+
+/-- A four-leaf genealogy: four pendant lengths, the index `k : Fin 3` of the split
+`{0,k+1} | (its complement)`, and the internal length. All lengths are nonnegative;
+a zero internal length includes the unresolved star tree.
+Sources: Aliatimis et al. (2026), Figure 2 and Proposition 3. -/
+abbrev Quartet := (Fin 4 → ℝ≥0) × Fin 3 × ℝ≥0
+
+private structure Branch where
+  cut : Cut
+  time : Quartet → ℝ≥0
+  measurable_time : Measurable time
+
+private def layout : List Branch :=
+  (List.ofFn fun a : Fin 4 ↦ (⟨(· == a), fun t ↦ t.1 a, by fun_prop⟩ : Branch)) ++
+  (List.ofFn fun k : Fin 3 ↦ (⟨fun a ↦ a == 0 || a.val == k.val + 1,
+    fun t ↦ if t.2.1 = k then t.2.2 else 0,
+    Measurable.ite (measurableSet_eq_fun measurable_snd.fst measurable_const)
+      measurable_snd.snd measurable_const⟩ : Branch))
+
+private def edgesAt (bs : List Branch) (t : Quartet) : List Edge := bs.map (fun b ↦ (b.cut,b.time t))
+
+/-- The length of the path of a leaf pair in a quartet is the sum of the nonnegative lengths of
+those edges whose deletion separates the two leaves. An equal pair has path length zero.
+Sources: Aliatimis et al. (2026), Figure 2 and equation (3). -/
+def Quartet.path (t : Quartet) (p : Fin 4 × Fin 4) : ℝ≥0 := lengthOn p (edgesAt layout t)
+
+/-- The overlap of two paths in a quartet sums the lengths of the edges separating both pairs.
+This includes disjoint paths (overlap zero) and the diagonal (overlap the full path length).
+Sources: Aliatimis et al. (2026), Proposition 3 and Figure 2. -/
+def Quartet.shared (t : Quartet) (p q : Fin 4 × Fin 4) : ℝ≥0 := common p q (edgesAt layout t)
+
+/-- The one-column law on a quartet with conventional substitution rate `r ≥ 0`: sample the
+root uniformly from the four bases. Independently on each edge of length `s`, sample a four-state
+increment with mass `jcProb r s 0 k` and XOR it into every descendant. Translating by the parent
+state gives exactly its JC row. Length zero gives the identity transition, so the two inactive
+splits have no effect. This construction accepts all three splits and arbitrary pendant lengths.
+Sources: Aliatimis et al. (2026), Proposition 3, Figure 2 and Appendix A, equations (A21)–(A26). -/
+def quartetColumnLaw (r : ℝ≥0) (t : Quartet) : PMF (Fin 4 → Fin 4) :=
+  columnPMF (4 * r / 3) (edgesAt layout t)
+
+private lemma standard_rate (r : ℝ≥0) : 3 * ((4 * r / 3 : ℝ≥0) : ℝ) / 4 = (r : ℝ) := by
+  push_cast
+  ring
+
+private lemma apart_coe (es : List Edge) (p q : Pair) :
+    (↑(lengthOn p es) : ℝ) - ↑(common p q es) = ↑(apart p q es) := by
+  rw [length_parts es p q, NNReal.coe_add]; ring
+
+/-- On any quartet, with a uniform root and independent four-state Jukes–Cantor transitions
+of conventional rate `r ≥ 0`, the probability that the two leaf bases agree is
+`1/4 + 3/4 exp(-4 r d/3)`, where `d` is the sum of the separating edge lengths.
+Sources: Aliatimis et al. (2026), Appendix A, equation (A22), with the rate convention of
+Jukes and Cantor (1969). -/
+theorem quartet_agreement (r : ℝ≥0) (t : Quartet) (p : Fin 4 × Fin 4) :
+    (∫ χ, agreement p χ ∂(quartetColumnLaw r t).toMeasure) =
+      1 / 4 + 3 / 4 * exp (-4 * r * t.path p / 3) := by
+  rw [PMF.integral_eq_sum]
+  change mean (columnPMF (4 * r / 3) (edgesAt layout t)) (agreement p) = _
+  rw [single_raw, row, standard_rate]
+  simp [jcProb, Quartet.path]
+
+/-- On a quartet with a uniform root, nonnegative branch lengths and independent JC transitions
+at conventional rate `r ≥ 0`, let `d` be the shared length of two leaf paths. The probability
+of both agreements is the sum over the four shared increments of the product of the JC rows
+on `d`, `g₁-d`, and `g₂-d`. This includes repeated leaves, the diagonal and disjoint paths.
+Sources: Aliatimis et al. (2026), Proposition 3 and Appendix A, equations (A23)–(A26). -/
+theorem quartet_jointAgreement (r : ℝ≥0) (t : Quartet) (p q : Fin 4 × Fin 4) :
+    (∫ χ, agreement p χ * agreement q χ ∂(quartetColumnLaw r t).toMeasure) =
+      ∑ k : Fin 4, jcProb r (t.shared p q) 0 k *
+        jcProb r ((t.path p : ℝ) - t.shared p q) 0 k *
+        jcProb r ((t.path q : ℝ) - t.shared p q) 0 k := by
+  rw [PMF.integral_eq_sum]
+  change mean (columnPMF (4 * r / 3) (edgesAt layout t)) _ = _
+  rw [joint_raw]
+  simp only [row, standard_rate, Quartet.path, Quartet.shared, apart_coe]
+  rw [common_symm p q, apart_coe]
+
+private lemma measurable_column (μ : ℝ≥0) (bs : List Branch) (χ : Base → Base) :
+    Measurable (fun t ↦ columnPMF μ (edgesAt bs t) χ) := by
+  classical
+  induction bs generalizing χ with
+  | nil => exact measurable_const
+  | cons b bs ih =>
+    simp only [edgesAt, List.map_cons, columnPMF, PMF.bind_apply, PMF.map_apply, tsum_fintype]
+    apply Finset.measurable_fun_sum
+    intro x _
+    apply (ih x).mul
+    apply Finset.measurable_fun_sum
+    intro k _
+    split_ifs
+    · simp only [edgePMF, PMF.ofFintype_apply, row, jc_step]
+      split_ifs <;> fun_prop (disch := exact b.measurable_time)
+    · exact measurable_const
+
+private def quartetKernel (r : ℝ≥0) : Kernel Quartet (Fin 4 → Fin 4) where
+  toFun t := (quartetColumnLaw r t).toMeasure
+  measurable' := by
+    classical
+    apply Measure.measurable_of_measurable_coe
+    intro s _
+    simp only [PMF.toMeasure_apply_fintype]
+    apply Finset.measurable_fun_sum
+    intro χ _
+    by_cases h : χ ∈ s
+    · simpa only [Set.indicator_of_mem h] using measurable_column (4 * r / 3) layout χ
+    · simp [Set.indicator_of_notMem h, measurable_const]
+
+private instance (r : ℝ≥0) : IsMarkovKernel (quartetKernel r) :=
+  ⟨fun t ↦ (inferInstance : IsProbabilityMeasure (quartetColumnLaw r t).toMeasure)⟩
+
+open scoped unitInterval
+
+private def drawQuartet (r : ℝ≥0) : Quartet → I → (Fin 4 → Fin 4) :=
+  (quartetKernel r).exists_measurable_map_eq_unitInterval.choose
+
+private lemma draw_spec (r : ℝ≥0) : Measurable (Function.uncurry (drawQuartet r)) ∧
+    ∀ t, volume.map (drawQuartet r t) = (quartetColumnLaw r t).toMeasure :=
+  (quartetKernel r).exists_measurable_map_eq_unitInterval.choose_spec
+
+private lemma draw_integral (r : ℝ≥0) (t : Quartet) (F : (Fin 4 → Fin 4) → ℝ) :
+    (∫ u, F (drawQuartet r t u)) = ∫ χ, F χ ∂(quartetColumnLaw r t).toMeasure := by
+  rw [← (draw_spec r).2 t, integral_map (draw_spec r).1.of_uncurry_left.aemeasurable
+    (Measurable.of_discrete.aestronglyMeasurable (f := F))]
+
+/-- The `SiteModel` induced by the uniform-root quartet JC experiment with substitution rate
+`r ≥ 0` (exponential rate `4r/3`). Conditional on a quartet, a uniform seed in `[0,1]` realizes
+its exact joint column law. Genealogies can therefore have any probability distribution over
+all splits and all nonnegative lengths in `covariance_distance`, without one-site moment
+hypotheses. Both agreement identities are proved from the independent edge transitions.
+Sources: Aliatimis et al. (2026), Propositions 3 and 5, equations (3), (4) and (8)–(11). -/
+def quartetSiteModel (r : ℝ≥0) : SiteModel (Fin 4) Quartet I volume (4 * r / 3) where
+  base := Function.uncurry (drawQuartet r)
+  measurable_base _ := (draw_spec r).1.eval
+  path p t := t.path p
+  overlap p q t := t.shared p q
+  overlap_le p q t := by
+    apply le_min
+    · change common p q _ ≤ lengthOn p _
+      rw [length_parts _ p q]; exact le_add_self
+    · change common p q _ ≤ lengthOn q _
+      rw [common_symm, length_parts _ q p]; exact le_add_self
+  single p t := by
+    change (∫ u, agreement p (drawQuartet r t u)) = _
+    rw [draw_integral, quartet_agreement, standard_rate]
+    simp [jcProb]
+  joint p q t := by
+    change (∫ u, (fun χ ↦ agreement p χ * agreement q χ) (drawQuartet r t u)) = _
+    rw [draw_integral, quartet_jointAgreement, standard_rate]
+
+/-- At each quartet and each conventional JC rate `r ≥ 0`, the whole simulated column, not
+just its first two agreement moments, has the uniform-root independent-edge Markov law.
+Sources: Aliatimis et al. (2026), “Gene tree reconstruction from base sequences” and Appendix A. -/
+theorem quartetSiteModel_law (r : ℝ≥0) (t : Quartet) :
+    volume.map (fun u ↦ (quartetSiteModel r).base (t, u)) = (quartetColumnLaw r t).toMeasure :=
+  (draw_spec r).2 t
 
 end Phylogenetics.Metal
