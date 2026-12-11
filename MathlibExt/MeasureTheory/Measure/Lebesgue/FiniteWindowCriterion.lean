@@ -32,10 +32,7 @@ with $\mu(D)<\infty$, and let $A\subseteq D$. Then $A$ is measurable for the com
 of $\mu$ if and only if $\mu^*(A)+\mu^*(D\setminus A)=\mu(D)$, where $\mu^*$ denotes the
 outer measure associated to $\mu$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 12,
-p. 61 (version read: the open-access PDF dated 12 June 2026),
-https://measure.axler.net/; the exercise concerns a bounded open interval on the
-Lebesgue line. The finite measurable window for any measure is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem nullMeasurableSet_iff_measure_add_sdiff {D A : Set X} (hD : MeasurableSet D)
     (hf : μ D ≠ ∞) (hAD : A ⊆ D) :
     NullMeasurableSet A μ ↔ μ A + μ (D \ A) = μ D := by
@@ -67,10 +64,7 @@ when, for every $n$, its two parts in $D_n$ have outer measures adding to $\mu(D
 $\mu^*(D_n\cap A)+\mu^*(D_n\setminus A)=\mu(D_n)$, where $\mu^*$ denotes the outer measure
 associated to $\mu$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 13,
-p. 61 (version read: the open-access PDF dated 12 June 2026),
-https://measure.axler.net/; the exercise uses expanding intervals for real Lebesgue
-measure. The criterion for a countable cover by finite-measure sets is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem nullMeasurableSet_iff_forall_measure_inter_add_sdiff {D : ℕ → Set X}
     (hm : ∀ n, MeasurableSet (D n)) (hf : ∀ n, μ (D n) ≠ ∞) (hc : ⋃ n, D n = univ) (A : Set X) :
     NullMeasurableSet A μ ↔ ∀ n, μ (D n ∩ A) + μ (D n \ A) = μ (D n) := by
@@ -91,9 +85,7 @@ namespace Real
 $A$ belongs to the Lebesgue σ-algebra precisely when the sum of the outer measures of
 $A$ and $(b,c)\setminus A$ equals $\max(c-b,0)$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 12,
-p. 61 (version read: the open-access PDF dated 12 June 2026),
-https://measure.axler.net/; the empty-interval cases are included here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem nullMeasurableSet_iff_volume_add_Ioo_sdiff {b c : ℝ} {A : Set ℝ} (hA : A ⊆ Ioo b c) :
     NullMeasurableSet A volume ↔ volume A + volume (Ioo b c \ A) = ENNReal.ofReal (c - b) := by
   rw [nullMeasurableSet_iff_measure_add_sdiff measurableSet_Ioo
@@ -103,9 +95,7 @@ theorem nullMeasurableSet_iff_volume_add_Ioo_sdiff {b c : ℝ} {A : Set ℝ} (hA
 membership in the Lebesgue σ-algebra is equivalent to this sequence of equalities: for each
 positive integer $n$, the outer measures of $(-n,n)\cap A$ and $(-n,n)\setminus A$ sum to $2n$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 13,
-p. 61 (version read: the open-access PDF dated 12 June 2026),
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem nullMeasurableSet_iff_volume_split_Ioo_nat (A : Set ℝ) : NullMeasurableSet A volume ↔
     ∀ n : ℕ, 0 < n → volume (Ioo (-(n : ℝ)) n ∩ A) + volume (Ioo (-(n : ℝ)) n \ A) = 2 * n := by
   let D (n : ℕ) := Ioo (-(n : ℝ)) n
