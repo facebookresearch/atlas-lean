@@ -301,7 +301,7 @@ private theorem production_lower (p : Model) (hg : 2 < p.c₀ * p.m₀) (hmax : 
     have hx' := zero_lt_one.trans_le h1
     have hpow := Real.rpow_le_rpow_of_nonpos hx' hx.2 (show 1 - p.γ ≤ 0 by linarith [p.exponent])
     have hxpow : k ≤ x ^ (-p.γ) * x := by
-      rw [← Real.rpow_add_one hx'.ne']; convert hpow using 2 <;> ring
+      rw [← Real.rpow_add_one hx'.ne']; convert hpow using 2; ring
     have hmin : k / 2 ≤ x * min (1 / 2 : ℝ) (x ^ (-p.γ)) := by
       rcases le_total (1 / 2 : ℝ) (x ^ (-p.γ)) with hl | hl
       · rw [min_eq_left hl]; linarith
@@ -443,12 +443,12 @@ private def envelope (p : Model) : Set p.Hist := {h |
 
 private theorem envelope_compact (p : Model) (hg : 2 < p.c₀ * p.m₀) : IsCompact p.envelope := by
   apply MathlibExt.ArzelaAscoliSequences.isCompact_of_isClosed_of_isBounded_of_uniformEquicontinuous
-  · simp only [envelope, setOf_and, setOf_forall]
+  · simp only [envelope, ofPred_and, ofPred_forall]
     refine (isClosed_iInter fun u => isClosed_Icc.preimage (continuous_eval_const u)).inter ?_
     exact isClosed_iInter fun u => isClosed_iInter fun v =>
       isClosed_le ((continuous_eval_const u).sub (continuous_eval_const v)).abs continuous_const
   · refine isBounded_iff_forall_norm_le.mpr ⟨p.ceiling, fun h hh => ?_⟩
-    refine (ContinuousMap.norm_le p.ceiling_pos.le).mpr fun u => ?_
+    refine (h.norm_le p.ceiling_pos.le).mpr fun u => ?_
     rw [Real.norm_eq_abs, abs_of_nonneg ((p.floor_pos hg).le.trans (hh.1 u).1)]
     exact (hh.1 u).2
   · have hL : 0 < p.slope := mul_pos p.fertility_pos (by
@@ -504,9 +504,13 @@ private theorem endpoint_eq (p : Model) (q : ℝ × p.Hist) (hn : ∀ u, 0 ≤ q
   intro a ha
   rw [uIcc_of_le p.ages.le] at ha
   obtain ⟨h0,h1⟩ := p.survival_mem ha
-  simp only [kernel, extended, sub_sub_cancel, sub_sub_cancel_left, zero_sub,
-    max_eq_right (hn _), clip, min_eq_right h1, max_eq_right h0, AddCircle.coe_sub,
-    AddCircle.coe_neg, sub_eq_add_neg]
+  change p.season ↑(q.1 - a) *
+    (p.extended q.2 (q.1 - a - q.1) * p.fertility (p.extended q.2 (q.1 - a - q.1)) *
+      clip (1 - (q.1 - (q.1 - a)) / p.A₁)) = _
+  rw [sub_sub_cancel, show q.1 - a - q.1 = -a by ring]
+  have hs : (↑(q.1 - a) : UnitAddCircle) = ↑q.1 + ↑(-a) := by
+    rw [← AddCircle.coe_add]; congr 1; ring
+  simp only [zero_sub, hs, extended, max_eq_right (hn _), clip, min_eq_right h1, max_eq_right h0]
   ring
 
 /-- For every renewal model with `c₀ m₀ > 2`, its set of compatible, phase-labelled histories
@@ -529,10 +533,13 @@ theorem trappingSet_compact (p : Model) (hg : 2 < p.c₀ * p.m₀) : IsCompact p
   constructor
   · rintro ⟨x,hx,rfl⟩
     have cover : x.1.1 ∈ ((↑) : ℝ → UnitAddCircle) '' Icc (0 : ℝ) 1 := by
-      simpa only [zero_add, AddCircle.coe_image_Icc_eq] using (mem_univ x.1.1)
+      rw [show ((↑) : ℝ → UnitAddCircle) '' Icc (0 : ℝ) 1 = univ by
+        simpa only [zero_add] using AddCircle.coe_image_Icc_eq (1 : ℝ) 0]
+      exact mem_univ _
     obtain ⟨r,hr,he⟩ := cover
     have eq := p.endpoint_eq (r, x.1.2) x.2.1
     refine ⟨(r, x.1.2), ⟨⟨hr,hx⟩, ?_⟩, Prod.ext he rfl⟩
+    change x.1.2 zero = p.endpoint (r, x.1.2)
     rw [eq]; change x.1.2 zero = p.renewal (r : UnitAddCircle) _ 0
     rw [he]; exact x.2.2
   · rintro ⟨q,hq,rfl⟩
@@ -557,6 +564,49 @@ theorem trappingSet_and_attractor (p : Model) {φ : Flow ℝ≥0 p.State} (hφ :
   ⟨p.trappingSet_compact hg, p.trappingSet_forward hφ hage hg,
     φ.compact_invariant_attracting_iInter_nat_image (p.trappingSet_compact hg)
       (p.trappingSet_forward hφ hage hg)⟩
+
+/-- For a generated renewal semiflow, the trajectory from zero at any phase has zero history
+at every nonnegative time; only its year phase advances.
+
+Sources: Derived here from Arlot, Marmi and Papini, §2, equation (2.1), by steps of length `A₀`. -/
+theorem map_zeroState (p : Model) {φ : Flow ℝ≥0 p.State} (hφ : p.Generates φ)
+    (θ : UnitAddCircle) (s : ℝ≥0) : φ s (p.zeroState θ) = p.zeroState (θ + ↑(s : ℝ)) := by
+  obtain ⟨N, _, eqN, tr⟩ := hφ (p.zeroState θ)
+  have hn := p.methodSteps (P := fun u => N u = 0) (fun t ht => by
+    simpa [zeroState] using ((tr 0).2 ⟨t, ht⟩).symm) (fun t ht prev => by
+      rw [eqN t ht]
+      calc _ = ∫ _ in p.A₀..p.A₁, (0 : ℝ) := by
+              apply intervalIntegral.integral_congr
+              intro a ha
+              rw [uIcc_of_le p.ages.le] at ha
+              simp [prev a ha]
+           _ = 0 := intervalIntegral.integral_zero)
+  apply Subtype.ext
+  apply Prod.ext (tr s).1
+  ext u
+  exact ((tr s).2 u).trans (hn _ (u.2.1.trans (le_add_of_nonneg_left s.2)))
+
+/-- If `c₀ m₀ > 2`, the intersection of the integer-time images of `K` does not attract
+every compatible history under a generated renewal semiflow: an open set containing the
+intersection misses the entire orbit of the zero history at each starting phase. Thus the
+compact-core theorem does not imply whole-space attraction.
+
+Sources: Derived here from Arlot, Marmi and Papini, §2, (2.1) and the stated positive floor
+of `K` in Theorem 2.1. -/
+theorem exists_open_missing_zero_orbit (p : Model) {φ : Flow ℝ≥0 p.State} (hφ : p.Generates φ)
+    (hg : 2 < p.c₀ * p.m₀) : ∃ U : Set p.State, IsOpen U ∧
+    (⋂ n : ℕ, φ (n : ℝ≥0) '' p.trappingSet) ⊆ U ∧
+    ∀ (θ : UnitAddCircle) (s : ℝ≥0), φ s (p.zeroState θ) ∉ U := by
+  let zero : Icc (-p.A₁) (0 : ℝ) := ⟨0, neg_nonpos.mpr p.maxAge_pos.le, le_rfl⟩
+  let U : Set p.State := {z | 0 < z.1.2 zero}
+  refine ⟨U, isOpen_lt continuous_const ((continuous_eval_const zero).comp
+    (continuous_snd.comp continuous_subtype_val)), ?_, ?_⟩
+  · intro z hz
+    have h : z ∈ p.trappingSet := by simpa using mem_iInter.mp hz 0
+    exact (p.floor_pos hg).trans_le (h.1 zero).1
+  · intro θ s
+    rw [p.map_zeroState hφ]
+    exact lt_irrefl (0 : ℝ)
 
 end Model
 end YoccozBirkeland
