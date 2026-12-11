@@ -19,7 +19,7 @@ namespace MetaMathlibExt
 private def rhs (m y : ℕ) := (4*m^2+2)*y^2+(2*m^2+1)
 private def small (m y : ℕ) : Prop :=
   (m=11 ∧ y=1) ∨ (m=12 ∧ y=2) ∨ (m=70 ∧ (y=2 ∨ y=12))
-private instance (m y : ℕ) : Decidable (small m y) := by unfold small; infer_instance
+private instance bebtmgppInst1 (m y : ℕ) : Decidable (small m y) := by unfold small; infer_instance
 set_option maxRecDepth 8192 in
 private lemma screen : ∀ m y : Fin 101, 0 < m.val → 0 < y.val → y.val < m.val →
     ((rhs m y).sqrt ^ 2 = rhs m y ↔ small m y) := by decide +kernel
