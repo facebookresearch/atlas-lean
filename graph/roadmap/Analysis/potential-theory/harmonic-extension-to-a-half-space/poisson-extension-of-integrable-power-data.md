@@ -23,7 +23,7 @@ The pointwise limit is along the vertical line above $x$; continuity of the boun
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Euler gamma function](../../special-functions/gamma-function/euler-gamma-function/README.md)
+- [Recurrence of the gamma function](../../special-functions/gamma-function/gamma-function-recurrence.md): the normalization uses Euler’s integral $\Gamma(s)=\int_0^\infty t^{s-1}e^{-t}\,dt$ at $s=(n+1)/2>0$.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
