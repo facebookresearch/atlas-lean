@@ -24,7 +24,7 @@ noncomputable section
 -- Normalizing the constant raw weight 2 on [0,1) gives density 1; detection differs by age.
 private def assay : CtAssay 2 :=
   CtAssay.ofUnnormalized 1 (fun a => if a = 0 then ⟨1, by norm_num⟩ else ⟨1 / 2, by norm_num⟩)
-    (fun _ _ => 2) (by intros; norm_num) (by intros; apply integrableOn_const; simp)
+    (fun _ _ => 2) (by intros; norm_num) (fun _ => integrableOn_const (by simp))
     (by intros; norm_num [setIntegral_const, Real.volume_real_Ico, smul_eq_mul])
 
 private lemma density_eq_one (a : Fin 2) (x : ℝ) : assay.density a x = 1 := by
@@ -53,8 +53,9 @@ example : assay.observationFactor (fun _ => 1 / 4) 0 = 3 / 8 ∧
     assay.observationFactor (fun _ => 1 / 4) (-1) = 0 := by
   have h : assay.limit = 1 := rfl
   have h0 : (0 : ℝ) ∈ Ico 0 assay.limit := by simp [h]
-  norm_num [CtAssay.observationFactor, h, detectedDensity_eq _ h0, detectionMass_eq,
-    CtAssay.detectedDensity, Set.indicator, Set.mem_Ico]
+  have hneg : assay.detectedDensity (fun _ => 1 / 4) (-1) = 0 := by
+    norm_num [CtAssay.detectedDensity, Set.indicator, Set.mem_Ico, h]
+  norm_num [CtAssay.observationFactor, h, hneg, detectedDensity_eq _ h0, detectionMass_eq]
 
 example : assay.likelihood (fun _ => 1 / 4) (fun i : Fin 2 => if i = 0 then 0 else 1) =
     15 / 64 := by
@@ -62,6 +63,21 @@ example : assay.likelihood (fun _ => 1 / 4) (fun i : Fin 2 => if i = 0 then 0 el
   have h0 : (0 : ℝ) ∈ Ico 0 assay.limit := by simp [h]
   norm_num [CtAssay.likelihood, Fin.prod_univ_two, CtAssay.observationFactor, h,
     detectedDensity_eq _ h0, detectionMass_eq]
+
+-- A density can exceed one: two positives on [0,1/2) have conditional likelihood 4,
+-- not the unconditional density product (1/2)^2 for incidence 1/4.
+private def halfAssay : CtAssay 1 :=
+  CtAssay.ofUnnormalized (1 / 2) (fun _ => ⟨1, by norm_num⟩) (fun _ _ => 1)
+    (by intros; norm_num) (fun _ => integrableOn_const (by simp))
+    (by intros; norm_num [setIntegral_const, Real.volume_real_Ico, smul_eq_mul])
+
+private def halfReading : Ico 0 halfAssay.limit :=
+  ⟨0, by norm_num [halfAssay, CtAssay.ofUnnormalized, Set.mem_Ico]⟩
+
+example : halfAssay.positiveLikelihood (fun _ => 1 / 4) (fun _ : Fin 2 => halfReading) = 4 := by
+  norm_num [CtAssay.positiveLikelihood_eq_div_pow, CtAssay.detectedDensity, CtAssay.detectionMass,
+    Fin.prod_univ_two, halfReading, halfAssay, CtAssay.ofUnnormalized, Set.indicator, Set.mem_Ico,
+    setIntegral_const, Real.volume_real_Ico, smul_eq_mul]
 
 -- With no recent infections all-negative data have likelihood one and conditioning fails.
 example : assay.likelihood (fun _ => 0) (fun _ : Fin 2 => 1) = 1 ∧
