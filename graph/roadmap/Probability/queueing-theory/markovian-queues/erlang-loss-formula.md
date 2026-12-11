@@ -22,11 +22,6 @@ finite continuous-time Markov chain to have $\pi$ as its stationary law, and rea
 probability that an arriving call is lost further needs Poisson arrivals to see time averages;
 neither step is part of this result.
 
-## Proof depends on
-
-- [Normalized balance weights of a birth–death rate sequence](../../markov-chains/birth-death-processes/birth-death-balance-weights.md):
-  here $\theta_n = \rho^n / n!$ for $n \le c$ and $\theta_n = 0$ for $n > c$.
-
 ## Sources
 
 - J. Figueroa-O'Farrill, *Mathematics for Informatics 4a*, Lecture 21 (4 April 2012), University of Edinburgh, <https://webhomes.maths.ed.ac.uk/~jmf/Teaching/mi4a/Lecture21-2012.04.04.pdf>, slides 4–6 (telecom circuits example).
