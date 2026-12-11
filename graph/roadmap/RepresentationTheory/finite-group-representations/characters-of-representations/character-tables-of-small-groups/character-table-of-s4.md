@@ -23,7 +23,7 @@ The symmetric group $S_4$ has exactly five isomorphism classes of simple finite-
 
 - [Two permutations of a finite set are conjugate if and only if they have the same cycle type](../../../../GroupTheory/permutation-groups/symmetric-groups/conjugate-permutations-have-same-cycle-type.md), for the conjugacy classes
 - [Character table of the symmetric group $S_3$](character-table-of-s3.md), for the two-dimensional character, pulled back along a surjection $S_4 \to S_3$
-- [Character of a tensor product of representations](../char-tensor.md), for the last row as the product of the fourth row with the sign character
+- [Character of a tensor product of representations](../char-tensor.md)
 - [Number of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md), for the number of rows
 - [Sum of squared degrees](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/sum-deg-sq.md), for the degrees, the values at the identity
 - [Orthogonality of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-inner-orth.md), to check or complete the rows
