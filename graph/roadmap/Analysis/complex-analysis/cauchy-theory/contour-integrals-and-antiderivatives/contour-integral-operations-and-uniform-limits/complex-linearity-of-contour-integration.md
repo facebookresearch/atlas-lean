@@ -18,10 +18,11 @@ $$
 
 ## Proof depends on
 
-- [Additivity of the interval integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L781 "intervalIntegral.integral_add"): add the two parameter integrands on each smooth piece.
-- [Constant scalar multiples in an interval integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L804 "intervalIntegral.integral_smul"): the complex scalar is constant on the interval.
+- [Additivity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): apply additivity with Lebesgue measure restricted to each parameter interval.
+- [Homogeneity of the integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md): factor out the complex scalar on each interval.
 
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/complex.html), edition 1.6 (August 2025), [§4.1, Proposition 4.1.8(a), printed p. 63](https://matthbeck.github.io/papers/complex.pdf#page=73); [Appendix A, Theorem A.0.4, p. 157](https://matthbeck.github.io/papers/complex.pdf#page=167).
 - The path and integral conventions are in [§1.4, Definition 1.4.11 and its footnote, pp. 13–14](https://matthbeck.github.io/papers/complex.pdf#page=23) and [§4.1, Definition 4.1.1, pp. 60–61](https://matthbeck.github.io/papers/complex.pdf#page=70).
+- Pinned Mathlib references: [Additivity of the interval integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L781 "intervalIntegral.integral_add"), [Constant scalar multiples in an interval integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L804 "intervalIntegral.integral_smul").
