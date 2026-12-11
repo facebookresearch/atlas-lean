@@ -68,17 +68,17 @@ transfer between Theorems 2 and 3 explicit.
    $p\in P$ and gives $F$ exactly as the central projection of $P$:
    $f=v_p/(s^{\mathsf T}v_p)$, with each $f\in F$ obtained this way.
 
-   Choose orthonormal vectors $e_1,e_2$ perpendicular to $s$ and use
-   $f=s+a e_1+b e_2$ as affine coordinates $(a,b)$ on $\Pi'$. Set
-   $M=(e_1\;e_2\;s)$. Writing $[v]$ for the projective point represented
-   by a nonzero vector $v$, the projection in these coordinates is
-   $[v_p]\mapsto[M^{\mathsf T}v_p]$: the last coordinate is
-   $s^{\mathsf T}v_p$, so normalizing it to $1$ gives $[a:b:1]$.
-   The matrix $M^{\mathsf T}$ is invertible, so this map is a projectivity.
-   Composing it with the projectivity from $F$ to the representative in
-   the failed Fano definition shows that $P$ is itself a failed Fano
-   configuration. The seven points of $P$, their images in $F$, and the
-   representative are all finite in their respective affine charts.
+    Choose orthonormal vectors $e_1,e_2$ perpendicular to $s$ and use
+    $f=s+a e_1+b e_2$ as affine coordinates $(a,b)$ on $\Pi'$. Set
+    $M=(e_1\;e_2\;s)$. Writing $[v]$ for the projective point represented
+    by a nonzero vector $v$, the projection in these coordinates is
+    $[v_p]\mapsto[M^{\mathsf T}v_p]$: the last coordinate is
+    $s^{\mathsf T}v_p$, so normalizing it to $1$ gives $[a:b:1]$.
+    The matrix $M^{\mathsf T}$ is invertible, so this map is a projectivity.
+    Composing it with the projectivity from $F$ to the representative in
+    the failed Fano definition shows that $P$ is itself a failed Fano
+    configuration. The seven points of $P$, their images in $F$, and the
+    representative are all finite in their respective affine charts.
 
 ## Sources
 
