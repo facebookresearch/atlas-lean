@@ -19,6 +19,8 @@ import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Analysis.Convex.Topology
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -566,7 +568,7 @@ private lemma bounds_of_mem {t : BinaryTree Unit} {z : Internal t → ℝ} (h : 
 private lemma bounds_nonneg {t : BinaryTree Unit} {z : Internal t → ℝ} (h : ClusterBounds t z) :
     ∀ i, 0 ≤ z i := by
   induction t with
-  | nil => exact Empty.elim
+  | nil => exact fun i => i.elim
   | node v l r hl hr =>
     rintro (_ | (i | i))
     · exact h.1.1
@@ -594,17 +596,21 @@ private lemma rows_of_le {t : BinaryTree Unit} {m : ℕ} {k : Internal t → ℕ
     have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg _
     refine ⟨?_, ?_, ?_, hl hz.2.2.1 (fun i => hk (some (.inl i))),
       hr hz.2.2.2 (fun i => hk (some (.inr i)))⟩
-    · exact_mod_cast (hk none).trans (by simpa using mul_le_mul_of_nonneg_left hz.1.2 hm)
+    · have h : (k none : ℝ) ≤ (m : ℝ) :=
+        (hk none).trans (by simpa using mul_le_mul_of_nonneg_left hz.1.2 hm)
+      exact_mod_cast h
     · intro c
       have hc := cost_le c (fun i => hk (some (.inl i)))
       have h := mul_le_mul_of_nonneg_left (hz.2.1.1 c) hm
-      exact_mod_cast (show (k none : ℝ) + _ ≤ (m : ℝ) * (c.width : ℝ) by
-        linarith only [hc, h, hk none])
+      have hs : (k none : ℝ) + (cost c (fun i => k (some (.inl i))) : ℝ) ≤ m * (c.width : ℝ) := by
+        linarith only [hc, h, hk none]
+      exact_mod_cast hs
     · intro d
       have hd := cost_le d (fun i => hk (some (.inr i)))
       have h := mul_le_mul_of_nonneg_left (hz.2.1.2 d) hm
-      exact_mod_cast (show (k none : ℝ) + _ ≤ (m : ℝ) * (d.width : ℝ) by
-        linarith only [hd, h, hk none])
+      have hs : (k none : ℝ) + (cost d (fun i => k (some (.inr i))) : ℝ) ≤ m * (d.width : ℝ) := by
+        linarith only [hd, h, hk none]
+      exact_mod_cast hs
 
 private lemma room_zero {t : BinaryTree Unit} {m : ℕ} {k : Internal t → ℕ} (hk : rows m t k) :
     room m k 0 := by
@@ -639,5 +645,58 @@ theorem integer_decomposition (t : BinaryTree Unit) (m : ℕ) (z : Internal t �
     exact a.le.trans (congrFun e i).symm.le
   obtain ⟨x, hx, nx⟩ := decompose_counts t m k hk ∅ (by simpa using room_zero hk)
   exact ⟨fun j => ⟨x j, by simpa using hx j⟩, fun i => by simpa [nx i] using (ek i).symm⟩
+
+private lemma normalized_mem {t : BinaryTree Unit} {m : ℕ} (hm : 0 < m)
+    {k : Internal t → ℕ} (hk : rows m t k) : (fun i => (k i : ℝ) / m) ∈ polytope t := by
+  obtain ⟨x, hx, nx⟩ := decompose_counts t m k hk ∅ (by simpa using room_zero hk)
+  have hm' : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  have h : (∑ j : Fin m, (1 / (m : ℝ)) • indicator (x j)) ∈ polytope t := by
+    apply (convex_convexHull ℝ _).sum_mem
+    · intro j _
+      positivity
+    · simp [hm']
+    · exact fun j _ => subset_convexHull ℝ _ ⟨_, by simpa using hx j, rfl⟩
+  have e : (∑ j : Fin m, (1 / (m : ℝ)) • indicator (x j)) = fun i => (k i : ℝ) / m := by
+    funext i
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
+    rw [← nx i]
+    simp [indicator, div_eq_mul_inv, mul_comm]
+  exact e ▸ h
+
+open Filter Topology in
+/-- A real vector belongs to the CFN molecular clock polytope of a rooted binary tree exactly
+when it satisfies the coordinate, adjacent-node, and connected-cluster inequalities at every
+fork. The upper coordinate bounds are included (and give the upper facet for two leaves).
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Proposition 4.3 and Corollary 4.13. -/
+theorem mem_polytope_iff_clusterBounds (t : BinaryTree Unit) (z : Internal t → ℝ) :
+    z ∈ polytope t ↔ ClusterBounds t z := by
+  refine ⟨bounds_of_mem, fun hz => ?_⟩
+  let k (n : ℕ) (i : Internal t) := ⌊((n : ℝ) + 1) * z i⌋₊
+  let u (n : ℕ) (i : Internal t) := (k n i : ℝ) / ((n : ℝ) + 1)
+  have floor_le (n : ℕ) (i : Internal t) : (k n i : ℝ) ≤ (n + 1 : ℝ) * z i :=
+    Nat.floor_le (mul_nonneg (by positivity) (bounds_nonneg hz i))
+  have hmem (n : ℕ) : u n ∈ polytope t := by
+    have hrow : rows (n + 1) t (k n) := rows_of_le hz fun i => by simpa using floor_le n i
+    simpa [u] using normalized_mem (Nat.zero_lt_succ n) hrow
+  have closed : IsClosed (polytope t) :=
+    ((Set.toFinite {x | Realizes t x false}).image indicator).isClosed_convexHull ℝ
+  apply closed.mem_of_tendsto (f := u) _ (Eventually.of_forall hmem)
+  apply tendsto_pi_nhds.2
+  intro i
+  have low : Tendsto (fun n : ℕ => z i - 1 / ((n : ℝ) + 1)) atTop (𝓝 (z i)) := by
+    simpa using (tendsto_const_nhds (x := z i)).sub
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le low tendsto_const_nhds
+  · intro n
+    have hn : 0 < (n : ℝ) + 1 := by positivity
+    have hk := Nat.lt_floor_add_one (((n : ℝ) + 1) * z i)
+    change ((n : ℝ) + 1) * z i < (k n i : ℝ) + 1 at hk
+    change z i - 1 / ((n : ℝ) + 1) ≤ (k n i : ℝ) / ((n : ℝ) + 1)
+    rw [sub_le_iff_le_add, ← add_div, le_div_iff₀ hn]
+    linarith [mul_comm (z i) ((n : ℝ) + 1)]
+  · intro n
+    apply (div_le_iff₀ (by positivity : 0 < (n : ℝ) + 1)).2
+    simpa [mul_comm] using floor_le n i
 
 end CFNMolecularClock
