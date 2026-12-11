@@ -9,6 +9,7 @@
 
 - [Free stalks](free-localization-of-is-reduced-of-finra.md)
 - [Finite modules of constant fibre rank over a reduced ring are projective](projective-of-is-reduced-of-finrank-fibe.md)
+- [Reading the structure map of a finite flat algebra from its local ranks](structure-map-of-a-finite-flat-algebra/README.md)
 
 ## Constant fibre rank at the maximal ideals of a reduced Jacobson ring
 
