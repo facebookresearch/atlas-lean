@@ -24,7 +24,9 @@ function has a strict sign representation of degree at most $n-1$ exactly when i
 the product of all coordinates nor its negative. A strict representation has no ties on the cube.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.6, Exercise 5.10, p. 135; separator convention, §5.1, pp. 113–114. -/
+May 2021 edition, Exercise 5.10(a–b), p. 135, asks to rule out degree $n-1$ for full parity
+and to represent functions other than the two signed full parities. The strict-separator
+equivalence in positive dimension is proved here, using the convention of pp. 113–114. -/
 theorem lower_degree_threshold_iff_not_parity {n : ℕ} (hn : 0 < n) (f : BoolCube n → ℝ)
     (hf : ∀ x, f x = 1 ∨ f x = -1) :
     (∃ p : BoolCube n → ℝ, MultilinearDegreeLE n p (n-1) ∧ ∀ x, 0 < f x * p x) ↔
