@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Digraph.EdgeCostPotential
-public import MathlibExt.Combinatorics.Digraph.FiniteDAG
+public import MathlibExt.Combinatorics.Digraph.SuppressThrough
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Prod
@@ -48,25 +48,25 @@ Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks” an
 phylogenetic network”; parent-indexed representation here. -/
 structure Network (V : Type*) [Fintype V] where
   /-- Tail of the designated incoming edge.
-  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   parent : V → Option V
   /-- Non-root vertices with two incoming edges.
-  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   retic : Finset V
   /-- Tail of the other incoming edge.
-  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   other : retic → Option V
   /-- A second parent is different from the designated parent.
-  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   different : ∀ r, other r ≠ parent r
   /-- A bounded topological rank; unrelated vertices can have equal ranks.
-  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   rank : Option V → Fin (Fintype.card V + 1)
   /-- Designated edges point forward.
-  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   parent_lt : ∀ w, rank (parent w) < rank (some w)
   /-- Other incoming edges also point forward.
-  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   other_lt : ∀ r, rank (other r) < rank (some r.val)
 
 namespace Network
@@ -170,6 +170,78 @@ noncomputable def displayedEdges (s : N.retic → Bool) : Finset (Option V × Op
   exact Finset.univ.filter fun (u, v) => N.kept s u ∧ N.kept s v ∧ ∃ t,
     (N.switching s).Adj u t ∧ Relation.ReflTransGen
       (fun a b => ¬ N.kept s a ∧ (N.switching s).Adj a b) t v
+
+private lemma leaf_no_switched {l : Option V} (hl : N.IsLeaf l) (s : N.retic → Bool) :
+    ∀ w, ¬ (N.switching s).Adj l w := by
+  rintro _ ⟨w, rfl, hw⟩
+  unfold switchedParent at hw
+  split at hw
+  · split at hw
+    · exact hl.2 _ hw
+    · exact hl.1 w hw
+  · exact hl.1 w hw
+
+/-- Every original leaf survives pruning and suppression, for every choice of reticulate edges.
+
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”; derived here. -/
+theorem kept_of_isLeaf (s : N.retic → Bool) {l : Option V} (hl : N.IsLeaf l) : N.kept s l := by
+  refine ⟨⟨l, hl, .refl⟩, Or.inr ?_⟩
+  rintro ⟨w, ⟨edge, _⟩, _⟩
+  exact N.leaf_no_switched hl s w edge
+
+/-- The root is retained for every switching: it reaches an original leaf of maximal rank.
+
+Sources: Derived here from the ranked network and the switching construction of Kannan and
+Wheeler (2012). -/
+theorem kept_root (s : N.retic → Bool) : N.kept s none := by
+  obtain ⟨l, hl⟩ := Finite.exists_max N.rank
+  have leaf : N.IsLeaf l := by
+    constructor
+    · rintro w rfl
+      exact (not_lt_of_ge (hl (some w))) (N.parent_lt w)
+    · rintro r rfl
+      exact (not_lt_of_ge (hl (some r.val))) (N.other_lt r)
+  exact ⟨⟨l, leaf, N.reaches s l⟩, Or.inl rfl⟩
+
+/-- The displayed digraph has exactly the retained vertices and the edges of `displayedEdges`.
+
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
+noncomputable def displayedTree (s : N.retic → Bool) : Digraph {v // N.kept s v} where
+  Adj u v := (u.val, v.val) ∈ N.displayedEdges s
+
+private lemma displayed_eq (s : N.retic → Bool) :
+    N.displayedTree s = (N.switching s).suppressThrough (N.kept s) := by
+  ext u v
+  simp [displayedTree, displayedEdges, Digraph.suppressThrough, u.property, v.property]
+
+/-- After pruning to the original leaf set and suppressing live non-root vertices with only
+one live child, the displayed edges form a rooted tree on the retained vertices, with the
+original root. This holds for every switching, including when there are sister reticulations.
+
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”; the extension
+using pruning when a switching creates extra leaves is derived here. -/
+theorem displayedTree_isRootedTree (s : N.retic → Bool) :
+    (N.displayedTree s).IsRootedTree ⟨none, N.kept_root s⟩ := by
+  rw [N.displayed_eq]
+  exact Digraph.IsRootedTree.suppressThrough _ _ (N.switching_isRootedTree s) (N.kept_root s)
+
+/-- A retained vertex is a leaf of the displayed tree exactly when it was an original leaf.
+Every original leaf is retained, and no new leaf survives pruning and suppression.
+
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”; the pruning case
+with sister reticulations is derived here. -/
+theorem displayedTree_leaf_iff (s : N.retic → Bool) (v : {v // N.kept s v}) :
+    (∀ w, ¬ (N.displayedTree s).Adj v w) ↔ N.IsLeaf v.val := by
+  rw [N.displayed_eq]
+  constructor
+  · intro sink
+    obtain ⟨l, hl, hvl⟩ := v.property.1
+    let t : {v // N.kept s v} := ⟨l, N.kept_of_isLeaf s hl⟩
+    have path := (N.switching s).reach_suppressThrough (N.kept s) v t hvl
+    have eq := (Relation.reflTransGen_iff_eq sink).mp path
+    exact (congrArg Subtype.val eq : l = v.val) ▸ hl
+  · rintro hl w ⟨t, e, _⟩
+    exact N.leaf_no_switched hl s t e
 
 /-- A network with `r` reticulations has at most `2 ^ r` different displayed edge sets:
 different choices of incoming edges may yield the same tree after suppression.
