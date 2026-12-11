@@ -19,9 +19,9 @@ import MathlibExt.Geometry.SzemerediTrotter.PlanarSweep
 
 Székely's crossing-number proof: after a rotation that gives the points distinct abscissae, the
 quarter-arc graphs of `UnitCircleIncidence.arcGraph` are drawn by `x`-monotone arcs with at most
-`|Q| ^ 2` crossings, so the crossing lemma (`SzemerediTrotter.CrossingDeletion.cubic_bound`, with the
-planar bound `UnitCircleIncidence.monotone_edge_bound`) bounds their edges, and the edges bound the
-incidences (`UnitCircleIncidence.incidences_le_arcEdges`).
+`|Q| ^ 2` crossings, so the crossing lemma (`SzemerediTrotter.CrossingDeletion.cubic_bound`, with
+the planar bound `UnitCircleIncidence.monotone_edge_bound`) bounds their edges, and the edges bound
+the incidences (`UnitCircleIncidence.incidences_le_arcEdges`).
 
 The rotation is `UnitCircleIncidence.rotatedCoords t`, the coordinates in an orthonormal basis
 whose first vector is `(1, t) / √(1 + t ^ 2)`; it preserves distances, and a horizontal shear
