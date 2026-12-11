@@ -38,9 +38,17 @@ with probability $(1+\rho)/2$. If $\tau\ge0$ and at every coordinate $i$ the sum
 $\rho^{\max\{|S|-1,0\}}\widehat f(S)^2$ over sets containing $i$ is at most $\tau$, acceptance is
 at most $(1+\sqrt\tau)/2$. Here $\widehat f(S)$ is the correlation with the product of the
 coordinates in $S$; this sum is the stable influence of $i$.
+Acceptance probability here means the closed form
+$\tfrac12+\tfrac14\,\mathbb E_{x,y}\,g(x)\,g(y)\bigl(T_\rho g(x\circ y)-T_{-\rho}g(x\circ y)\bigr)$
+for the tested $g$ (a dictator or $f$), with $x,y$ uniform and independent, where $x\circ y$ is
+the coordinatewise product and $T_\sigma g(z)$ is the expected value of $g$ at a random copy of
+$z$ in which each bit is independently kept with probability $(1+\sigma)/2$ and flipped otherwise.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.4, Theorem 7.42, equations (7.4)–(7.6), pp. 192–195. -/
+May 2021 arXiv edition, §7.4, Theorem 7.42 and its proof, equations (7.4)–(7.6), pp. 192–195
+(states it for $0<\rho<1$, as the noise parameter $1-\delta$ with $0<\delta<1$, and computes the
+acceptance probability given each value of $b$, p. 194); the cases $\rho=0$ and $\rho=1$, and
+the closed form as the average over $b$, are derived here. -/
 theorem noisy_xor_stable_influence {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1)
     (ρ τ : ℝ) (hρ : ρ ∈ Set.Icc 0 1) (hτ : 0 ≤ τ) :
     let acc := fun g : BoolCube n → ℝ => 1/2 + (𝔼 x, 𝔼 y, g x * (g y *
