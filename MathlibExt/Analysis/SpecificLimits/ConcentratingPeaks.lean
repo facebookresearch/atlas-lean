@@ -28,7 +28,8 @@ namespace Real
 For $n\ge 0$ and $x\in\mathbb R$, set $P_n(x)=nx/(1+(nx)^2)$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.1, p. 176; the formula is defined on the whole real line here. -/
+Exercise 11.6.1, p. 176. The function is specified on the symmetric unit interval in this
+exercise; the extension to the real line and the zero initial index are included here. -/
 @[expose] noncomputable def concentratingPeak (n : ℕ) (x : ℝ) : ℝ :=
   (n * x) / (1 + (n * x) ^ 2)
 
@@ -49,7 +50,8 @@ private theorem reciprocal_mem (n : ℕ) (hn : 0 < n) : (n : ℝ)⁻¹ ∈ Icc (
 For every positive integer $n$, $P_n(1/n)=1/2$, while $|P_n(x)|\le 1/2$ for all real $x$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.1, p. 176, asks for uniform boundedness; the attained bound is derived here. -/
+Exercise 11.6.1 (posed as an exercise), p. 176, asks for uniform boundedness; the attained bound
+is derived here. -/
 theorem concentratingPeak_attains_half {n : ℕ} (hn : 0 < n) :
     concentratingPeak n (n : ℝ)⁻¹ = 1 / 2 ∧ ∀ x, |concentratingPeak n x| ≤ 1 / 2 := by
   refine ⟨?_, peak_bound n⟩
@@ -78,8 +80,9 @@ On $[-1,1]$, the functions $P_n(x)=nx/(1+(nx)^2)$ are continuous, bounded in abs
 by $1/2$, and converge to zero at every point. The family is not uniformly equicontinuous, and
 no subsequence converges uniformly on that interval to any real-valued function.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.1, p. 176; the explicit numerical bound is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6, Exercise 11.6.1, p. 176; the explicit
+numerical bound is derived here. -/
 theorem concentratingPeak_compact_counterexample :
     (∀ n, ContinuousOn (concentratingPeak n) (Icc (-1 : ℝ) 1)) ∧
     (∀ n x, x ∈ Icc (-1 : ℝ) 1 → |concentratingPeak n x| ≤ 1 / 2) ∧
