@@ -27,8 +27,7 @@ multiplicative arithmetic function $f$ with values in a commutative ring and $f(
 the Dirichlet inverse has value $\mu(n)f(n)$ at every $n$.
 
 Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, §1.7, Theorem 1.10(iv), p. 34, combined with the inverse of the constant function on p.
-33. -/
+2013.01.07, §1.7, pp. 33–34. -/
 public theorem IsCompletelyMultiplicative.dirichletInverse_eq_moebius_pmul {R : Type*}
     [CommRing R] {f : ArithmeticFunction R} (hf : f.IsCompletelyMultiplicative) (h1 : f 1 = 1)
     (u : Invertible (f 1)) : dirichletInverse f u = (moebius : ArithmeticFunction R).pmul f := by
