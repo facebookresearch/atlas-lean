@@ -33,7 +33,7 @@ $0 \le j < k$, where $\oplus$ is exclusive or.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Lemma 16.5.8, p. 330. -/
+version of August 26, 2025, §16.5.1, equation (16.11), p. 326, and §16.5.2, Lemma 16.5.8, p. 330. -/
 @[expose] def completedEquiv (k : ℕ) : ((Fin k → Bool) × (Fin k → Bool)) ≃ (Fin (k * 2) → Bool) :=
   (Equiv.arrowProdEquivProdArrow (Fin k) (fun _ ↦ Bool) (fun _ ↦ Bool)).symm.trans <|
     (Equiv.piCongrRight (fun _ ↦ polarBits.trans (finTwoArrowEquiv Bool).symm)).trans <|
@@ -47,7 +47,8 @@ $0 \le j < k$, and $z_{2k} = b$, where $\oplus$ is exclusive or.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(6) and Lemma 16.5.8, pp. 329–330. -/
+version of August 26, 2025, §16.5.1, equation (16.11), p. 326, and §16.5.2, Proposition 16.5.6(6)
+and Lemma 16.5.8, pp. 329–330. -/
 @[expose] def extendedEquiv (k : ℕ) :
     (((Fin k → Bool) × (Fin k → Bool)) × Bool) ≃ (Fin (k * 2 + 1) → Bool) :=
   ((completedEquiv k).prodCongr (Equiv.refl Bool)).trans <|
@@ -61,8 +62,7 @@ and $z_{2i+1} = v_i$, where $\oplus$ is exclusive or.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(5)–(6), pp. 329–330 (the sibling
-observations). -/
+version of August 26, 2025, §16.5.1, equation (16.11), p. 326. -/
 theorem slot_values {n : ℕ} (i : Fin n) (w : (Fin n → Bool) × (Fin n → Bool)) :
     completedEquiv n w (finProdFinEquiv (i, 0)) = (w.1 i ^^ w.2 i) ∧
     completedEquiv n w (finProdFinEquiv (i, 1)) = w.2 i := by
@@ -73,8 +73,11 @@ theorem slot_values {n : ℕ} (i : Fin n) (w : (Fin n → Bool) × (Fin n → Bo
   constructor <;> simp [completedEquiv, Equiv.arrowCongr, h, finTwoArrowEquiv, polarBits]
 
 /-- **Original histories before a sibling row.**
-For two input columns of length $n$ and $i<n$, restrict each column to rows strictly earlier
-than $i$. Neither value in the current row belongs to this observation.
+For a natural number $n$, binary strings $u = (u_0, \dots, u_{n-1})$ and
+$v = (v_0, \dots, v_{n-1})$, and a natural number $i < n$, this is the pair
+$((u_0, \dots, u_{i-1}), (v_0, \dots, v_{i-1}))$ of binary strings of length $i$: each of $u$
+and $v$ restricted to its indices strictly below $i$, so neither $u_i$ nor $v_i$ is included
+(both strings are empty when $i = 0$).
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -96,7 +99,10 @@ $z_{<2i} = C_i(u_{<i}, v_{<i})$ and $z_{<2i+1} = E_i((u_{<i}, v_{<i}), u_i \oplu
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(5)–(6) and Lemma 16.5.8, pp. 329–330.
+version of August 26, 2025, §16.5.1, equation (16.11), p. 326, and §16.5.2, Lemma 16.5.8 and
+Proposition 16.5.6(6), pp. 329–330. The source states the pairwise step and that, within a
+sibling class, the histories of consecutive layers determine each other, in its own sibling
+indexing; it does not state the interleaved prefix identities above.
 -/
 theorem recode_prefixes {n : ℕ} (i : Fin n) (w : (Fin n → Bool) × (Fin n → Bool)) :
     let z := completedEquiv n w
@@ -136,7 +142,7 @@ Source: V. Guruswami, A. Rudra and M. Sudan,
 version of August 26, 2025, §16.5.2, Lemma 16.5.8 and Proposition 16.5.6(5)–(6), pp. 329–330
 (pushforward form); the source states them for the variables of the polar transform of
 independent, identically distributed Bernoulli bits (§16.5.1, p. 326), not for an arbitrary law
-of the two columns. -/
+of the pair $(U, V)$. -/
 theorem sibling_joint_laws {n : ℕ} (P : PMF ((Fin n → Bool) × (Fin n → Bool))) (i : Fin n) :
     let Z := P.map (completedEquiv n)
     (Z.map fun z ↦ ((fun a : Fin (i.val * 2) ↦ z (a.castLE (by omega))),
@@ -172,8 +178,11 @@ $Z_{2j} = U_j \oplus V_j$ and $Z_{2j+1} = V_j$ for $0 \le j < n$, and write
 $Z_{<l} = (Z_0, \dots, Z_{l-1})$, $U_{<i} = (U_0, \dots, U_{i-1})$ and
 $V_{<i} = (V_0, \dots, V_{i-1})$ (empty when $l = 0$ or $i = 0$). Write $H(Y \mid X)$ for the
 conditional entropy in bits of $Y$ given $X$ when $(U, V)$ has law $P$. Then
+
 $$H(Z_{2i} \mid Z_{<2i}) = H(U_i \oplus V_i \mid (U_{<i}, V_{<i}))$$
+
 and
+
 $$H(Z_{2i+1} \mid Z_{<2i+1}) = H(V_i \mid ((U_{<i}, V_{<i}), U_i \oplus V_i)).$$
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
@@ -181,7 +190,7 @@ Source: V. Guruswami, A. Rudra and M. Sudan,
 version of August 26, 2025, §16.5.2, Proposition 16.5.6(5)–(6), second equalities, and Lemma
 16.5.8, pp. 329–330; the source states them for the variables of the polar transform of
 independent, identically distributed Bernoulli bits (§16.5.1, p. 326), not for an arbitrary joint
-law of the two columns. -/
+law of the pair $(U, V)$. -/
 theorem sibling_conditional_entropies {n : ℕ} (P : PMF ((Fin n → Bool) × (Fin n → Bool)))
     (i : Fin n) :
     let Z := P.map (completedEquiv n)
