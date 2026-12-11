@@ -62,6 +62,7 @@ Theorems 1–2 (the count `C`), https://doi.org/10.1186/1471-2148-11-205. -/
 def conflictingInput (Y : Finset α) (S G : Finset (Finset α)) : Finset (Finset α) :=
   G.filter fun D => ∃ K ∈ S, ¬ (K ∩ Y ⊆ D ∨ D ⊆ K ∩ Y ∨ Disjoint (K ∩ Y) D)
 
+omit [DecidableEq α] in
 private theorem nested_symm {A B : Finset α} (h : Nested A B) : Nested B A := by
   rcases h with h | h | h
   · exact Or.inr (Or.inl h)
@@ -116,11 +117,11 @@ private theorem mem_binary {X D : Finset α} {H : Clusters α} (hh : IsBinaryHie
       · exact hier.2.1 _ h
     · exact fun x hx => Finset.mem_insert_of_mem (hier.2.2.1 x hx)
     · intro A ha B hb
-      rcases Finset.mem_insert.mp ha with rfl | ha <;> rcases Finset.mem_insert.mp hb with rfl | hb
-      · exact Or.inl le_rfl
-      · exact hc _ hb
-      · exact nested_symm (hc _ ha)
-      · exact hier.2.2.2 _ ha _ hb
+      rcases Finset.mem_insert.mp ha with hA | hA <;> rcases Finset.mem_insert.mp hb with hB | hB
+      · rw [hA, hB]; exact Or.inl le_rfl
+      · rw [hA]; exact hc _ hB
+      · rw [hB]; exact nested_symm (hc _ hA)
+      · exact hier.2.2.2 _ hA _ hB
   rw [binary_max hh hh' (Finset.subset_insert _ _)]
   exact Finset.mem_insert_self _ _
 
@@ -209,7 +210,8 @@ private theorem extend {X Y : Finset α} {H G : Clusters α} (hh : IsHierarchy X
   have hd {D} (h : D ∈ M) := (Finset.mem_sdiff.mp h).1
   have trace {D} (h : D ∈ M) := lift_trace hh hy (hg.2.1 D (hd h)).2
   have eh : IsHierarchy X E := by
-    refine ⟨Finset.mem_union_left _ hh.1, ?_, fun x hx => Finset.mem_union_left _ (hh.2.2.1 x hx), ?_⟩
+    refine ⟨Finset.mem_union_left _ hh.1, ?_,
+      fun x hx => Finset.mem_union_left _ (hh.2.2.1 x hx), ?_⟩
     · intro K hk
       rcases Finset.mem_union.mp hk with hk | hk
       · exact hh.2.1 _ hk
@@ -313,8 +315,9 @@ private theorem kept_hierarchy {X Y : Finset α} {S G : Clusters α} (hs : IsHie
   · intro x hx
     refine Finset.mem_filter.mpr ⟨hs.2.2.1 x hx, ?_⟩
     by_cases h : x ∈ Y
-    · exact Or.inr (by simpa [Finset.inter_eq_left.mpr (Finset.singleton_subset_iff.mpr h)]
-        using hg.2.2.1 x h)
+    · right
+      rw [Finset.inter_eq_left.mpr (Finset.singleton_subset_iff.mpr h)]
+      exact hg.2.2.1 x h
     · exact Or.inl (by ext; simp_all)
   · exact fun K hk L hl => hs.2.2.2 K (Finset.mem_filter.mp hk).1 L (Finset.mem_filter.mp hl).1
 
@@ -407,7 +410,9 @@ theorem split_incompatibility_distances {X Y : Finset α} {S G : Finset (Finset 
   obtain ⟨E, he, heG, hHE, hadded⟩ := extend (kept_hierarchy sh gh hy) gh hy
     (hp ▸ Finset.inter_subset_right)
   have missing : G \ prune Y H = G \ prune Y S := by
-    rw [hp]; ext; simp; tauto
+    rw [hp]
+    ext
+    simp
   rw [missing] at hadded
   have hHS : H ⊆ S := Finset.filter_subset _ _
   have leftLe {T : Clusters α} (hHT : H ⊆ T) : (S \ T).card ≤ (S \ H).card :=

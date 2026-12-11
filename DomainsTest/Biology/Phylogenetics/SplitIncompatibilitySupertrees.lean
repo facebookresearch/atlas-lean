@@ -16,6 +16,8 @@ open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 open Cslib.Bioinformatics.Phylogenetics.Splits
 open scoped symmDiff
 
+@[expose] public section
+
 namespace Biology.Phylogenetics.SupertreeTest
 
 -- A common orienting leaf is implicit. Two distinct inner splits restrict to the same
