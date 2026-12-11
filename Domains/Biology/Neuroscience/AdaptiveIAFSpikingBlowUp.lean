@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.ODE.MonotoneTrajectory
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import MathlibExt.Analysis.Calculus.DerivSignNearPoint
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -225,6 +226,62 @@ theorem adaptation_limit {T W F I : ℝ → ℝ} {c a b I₀ α p : ℝ} (ha : 0
           exact mul_le_mul_of_nonneg_left (sub_le_sub_left (hm le_rfl hx.le hx.le) _) ha
         _ = _ := by ring⟩) hk
   exact ⟨L, hL⟩
+
+/-- In the quadratic model let `a,b > 0` and let `W` be continuous on the full voltage ray
+`[c,∞)` with `W'(x) = a(bx-W(x))/(x²-W(x)+I(T(x)))` for `x > c`. Suppose `W(x) ≤ bx`, the
+voltage speed `x²-W(x)+I(T(x))` is positive, and the current `I(T(x))` is bounded above by `J`
+for all `x > c`. Then `W` tends to positive infinity with voltage.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, §1 (quadratic model) and equation (6); the logarithmic comparison is derived here. -/
+theorem quadratic_adaptation_tendsto_atTop {T W I : ℝ → ℝ} {a b c J : ℝ} (ha : 0 < a)
+    (hb : 0 < b) (hc : ContinuousOn W (Ici c)) (hw : ∀ x, c < x → W x ≤ b * x)
+    (hD : ∀ x, c < x → 0 < x ^ 2 - W x + I (T x)) (hJ : ∀ x, c < x → I (T x) ≤ J)
+    (hd : ∀ x, c < x → HasDerivAt W (a * (b * x - W x) / (x ^ 2 - W x + I (T x))) x) :
+    Tendsto W atTop atTop := by
+  have hm : MonotoneOn W (Ici c) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Ici c) hc
+    · rw [interior_Ici]; exact fun x hx ↦ (hd x hx).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici]; intro x hx; rw [(hd x hx).deriv]
+      exact div_nonneg (mul_nonneg ha.le (sub_nonneg.mpr (hw x hx))) (hD x hx).le
+  apply tendsto_atTop_atTop.mpr
+  intro M
+  by_contra! h
+  have hMW (x : ℝ) (hx : c ≤ x) : W x ≤ M := by
+    obtain ⟨y, hy, hyM⟩ := h x
+    exact (hm hx (hx.trans hy) hy).trans hyM.le
+  let K := a * b / 4
+  have hK : 0 < K := by dsimp [K]; positivity
+  obtain ⟨R, hR⟩ := eventually_atTop.mp (((eventually_gt_atTop c).and
+    (eventually_ge_atTop (1 : ℝ))).and ((eventually_ge_atTop (J - W c)).and
+      (eventually_ge_atTop (2 * M / b))))
+  let U (x : ℝ) := W x - K * Real.log x
+  have hu (x : ℝ) (hx : R ≤ x) : HasDerivAt U
+      (a * (b * x - W x) / (x ^ 2 - W x + I (T x)) - K * x⁻¹) x := by
+    obtain ⟨⟨hxc, hx1⟩, _⟩ := hR x hx
+    exact (hd x hxc).sub ((Real.hasDerivAt_log (by linarith : x ≠ 0)).const_mul K)
+  have monoU : MonotoneOn U (Ici R) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Ici R) (fun x hx ↦ (hu x hx).continuousAt.continuousWithinAt)
+    · exact fun x hx ↦ (hu x (interior_subset hx)).differentiableAt.differentiableWithinAt
+    · intro x hx
+      have hxR : R ≤ x := interior_subset hx
+      obtain ⟨⟨hxc, hx1⟩, hshift, hMx⟩ := hR x hxR
+      have hx0 : 0 < x := lt_of_lt_of_le zero_lt_one hx1
+      rw [(hu x hxR).deriv, sub_nonneg, ← div_eq_mul_inv, div_le_div_iff₀ hx0 (hD x hxc)]
+      have htop : x ^ 2 - W x + I (T x) ≤ 2 * x ^ 2 := by
+        nlinarith [hm le_rfl hxc.le hxc.le, hJ x hxc, mul_nonneg (sub_nonneg.mpr hx1) hx0.le]
+      have hlow : b * x / 2 ≤ b * x - W x := by
+        nlinarith [hMW x hxc.le, (div_le_iff₀ hb).mp hMx]
+      have h1 := mul_le_mul_of_nonneg_left htop hK.le
+      have h2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hlow ha.le) hx0.le
+      dsimp [K] at h1 ⊢
+      linarith only [h1, h2]
+  obtain ⟨x, hx, hxlog⟩ := ((eventually_ge_atTop R).and
+    (Real.tendsto_log_atTop.eventually_gt_atTop ((M - W R) / K + Real.log R))).exists
+  have hj := monoU le_rfl hx hx
+  dsimp [U] at hj
+  have hh : (M - W R) / K < Real.log x - Real.log R := by linarith only [hxlog]
+  nlinarith only [hj, (div_lt_iff₀ hK).mp hh, hMW x (hR x hx).1.1.le]
 
 private theorem euler_step {F : ℝ → ℝ} {a b I₀ i h v w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hh : 0 < h) (hha : h * a ≤ 1) (hi : I₀ ≤ i) (hz : InSpikingZone F b I₀ v w) :

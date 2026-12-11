@@ -59,7 +59,8 @@ theorem bounded_solution_of_local_current_bound :
   let I (t : ℝ) := Real.cos t + Real.sin t - 4 * Real.sin t ^ 2
   have hc : ContDiff ℝ ∞ I := by dsimp [I]; fun_prop
   have hbound (t : ℝ) : |v t| ≤ 2 := by
-    rw [v, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    change |2 * Real.sin t| ≤ 2
+    rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
     linarith [abs_le.mpr ⟨Real.neg_one_le_sin t, Real.sin_le_one t⟩]
   refine ⟨v, w, I, hc, ?_, ?_, ?_, hbound, ?_⟩
   · intro t
@@ -74,7 +75,7 @@ theorem bounded_solution_of_local_current_bound :
   · have hI : (1 : ℝ) / 2 < I 0 := by norm_num [I]
     obtain ⟨ε, hε, he⟩ := Metric.eventually_nhds_iff.mp
       (hc.continuous.continuousAt.eventually (lt_mem_nhds hI))
-    exact ⟨ε, hε, fun t ht ↦ he (by simpa only [Real.dist_eq, sub_zero, abs_lt] using ht)⟩
+    exact ⟨ε, hε, fun t ht ↦ he (by simpa only [Real.dist_eq, sub_zero, abs_lt, mem_Ioo] using ht)⟩
   · intro T h
     obtain ⟨t, ht⟩ := (h.eventually_gt_atTop 2).exists
     exact (not_lt_of_ge ((le_abs_self _).trans (hbound t))) ht
