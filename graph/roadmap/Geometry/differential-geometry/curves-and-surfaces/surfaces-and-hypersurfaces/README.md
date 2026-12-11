@@ -15,3 +15,7 @@ Surfaces and hypersurfaces in Euclidean space, their curvature and geodesics.
 - [Smooth embedded surface patches](smooth-embedded-surface-patches/README.md)
 - [Tangent plane of a smooth embedded surface](tangent-plane-of-an-embedded-surface.md)
 - [Wente's shadow problem](wente-s-shadow-problem/README.md)
+
+## Functions on hypersurfaces
+
+- [Testing smooth and real-analytic hypersurface data in graph coordinates](testing-smooth-and-real-analytic-hypersurface-data-in-graph-coordinates.md)
