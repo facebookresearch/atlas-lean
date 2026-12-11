@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 open Polynomial
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance m2cutoInst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 private noncomputable abbrev P : ℤ[X] := X^3-X-9
 private abbrev R := AdjoinRoot P
 private noncomputable abbrev t : R := AdjoinRoot.root P
