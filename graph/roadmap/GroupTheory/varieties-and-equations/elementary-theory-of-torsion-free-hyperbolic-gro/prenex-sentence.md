@@ -7,5 +7,10 @@ and a quantifier-free formula $\varphi$ in conjunctive normal form. The quantifi
 variables $x_0, x_1, \dots$ in order, and variables of $\varphi$ not bound by the prefix are read
 as $1$.
 
-Every first-order sentence of the language of groups is effectively equivalent to such a code, and
-conversely.
+## Remarks
+
+The source's claims beyond the statement above. Boolos, Burgess and Jeffrey, summary of Chapter 19: "In section 19.1 we establish the prenex normal form theorem, according to which every formula is logically equivalent to one with all quantifiers at the beginning, along with some related results."
+
+## Sources
+
+- G. S. Boolos, J. P. Burgess and R. C. Jeffrey, *Computability and Logic*, Cambridge University Press, Chapter 19, "Normal Forms", §19.1: the chapter summary, read 10 December 2026, <https://www.cambridge.org/core/books/abs/computability-and-logic/normal-forms/B8629FE82C97AD80045A50AF233295BC> (the edition is not named there).

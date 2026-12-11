@@ -1,7 +1,8 @@
-# The norm of the theta function is invariant under the lattice `ℤ^g + τℤ^g`
+# The norm of the theta function is invariant under the lattice $\mathbb Z^g + \tau \mathbb Z^g$
 
-For
-`τ ∈ 𝔖_g`, `z ∈ ℂ^g` and `a, b ∈ ℤ^g`, `‖θ‖(τ, z + τa + b) = ‖θ‖(τ, z)`.
+**The norm of the theta function is invariant under the lattice
+$\mathbb Z^g + \tau \mathbb Z^g$**: for `τ ∈ 𝔖_g`, `z ∈ ℂ^g` and `a, b ∈ ℤ^g`,
+`‖θ‖(τ, z + τa + b) = ‖θ‖(τ, z)`.
 
 ## Sources
 

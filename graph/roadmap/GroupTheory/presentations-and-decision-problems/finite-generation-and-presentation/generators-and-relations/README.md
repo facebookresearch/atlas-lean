@@ -19,7 +19,7 @@ Groups given by presentations: the presented group and its universal property, s
 ## Related topics
 
 - [Finitely presented group](../finitely-presented-group.md): finitely presented groups.
-- [Dehn presentation](../../../geometric-group-theory/hyperbolic-groups/dehn-presentation.md): Dehn presentations of hyperbolic groups.
+- [Dehn presentation](../../../../Geometry/geometric-group-theory/hyperbolic-groups/dehn-presentation.md): Dehn presentations of hyperbolic groups.
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../word-problem-for-groups/novikov-unsolvable.md): unsolvability of the word problem.
 
 ## In Mathlib

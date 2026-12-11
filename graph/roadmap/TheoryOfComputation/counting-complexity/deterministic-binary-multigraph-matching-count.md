@@ -17,6 +17,6 @@ Verify that the weighted sum counts the parallel choices without expanding binar
 
 ## Sources
 
-- [Comparator statement: `OAI.BinaryMatching.deterministic_approximate_counting`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinaryMatching.lean#L66-L73)
+- [Claimed statement: `OAI.BinaryMatching.deterministic_approximate_counting`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinaryMatching.lean#L66-L73)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/113.md)
 - [Weighted matching count, input framing and two polynomial bounds](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinaryMatching.lean#L31-L73)

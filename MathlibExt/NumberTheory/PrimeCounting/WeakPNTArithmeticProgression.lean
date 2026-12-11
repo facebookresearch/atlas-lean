@@ -340,38 +340,38 @@ private lemma wpa_measurable_psiError {q : ℕ} (b : ZMod q) :
     Real.measurable_exp)).mul
     (Real.measurable_exp.comp measurable_neg)).sub_const 1
 
+/-- For `0 ≤ t`, `|φ(q) ψ(t; q, b) - t| ≤ (φ(q) (log 4 + 4) + 1) t`. -/
+private lemma wpa_abs_totient_mul_psi_sub_le {q : ℕ} (b : ZMod q) {t : ℝ}
+    (ht : 0 ≤ t) :
+    |(q.totient : ℝ) * psiResidueClass b t - t|
+      ≤ ((q.totient : ℝ) * (Real.log 4 + 4) + 1) * t := by
+  have hφnn : (0 : ℝ) ≤ (q.totient : ℝ) := Nat.cast_nonneg _
+  have hψnn : 0 ≤ psiResidueClass b t := wpa_psiResidueClass_nonneg b t
+  have hψle : (q.totient : ℝ) * psiResidueClass b t
+      ≤ (q.totient : ℝ) * ((Real.log 4 + 4) * t) :=
+    mul_le_mul_of_nonneg_left (wpa_psiResidueClass_le_mul_self b ht) hφnn
+  have hKt : (0 : ℝ) ≤ (q.totient : ℝ) * ((Real.log 4 + 4) * t) := by positivity
+  rw [abs_le]
+  constructor <;> linarith [mul_nonneg hφnn hψnn]
+
 /-- Uniform bound for the normalized error function. -/
 private lemma wpa_abs_psiError_le {q : ℕ} (b : ZMod q) (t : ℝ) :
     |wpaPsiError b t| ≤ (q.totient : ℝ) * (Real.log 4 + 4) + 1 := by
-  have hnn : (0 : ℝ) ≤ psiResidueClass b (Real.exp t) :=
-    wpa_psiResidueClass_nonneg b _
-  have hle : psiResidueClass b (Real.exp t)
-      ≤ (Real.log 4 + 4) * Real.exp t :=
-    wpa_psiResidueClass_le_mul_self b (le_of_lt (Real.exp_pos t))
-  have hphi_nn : (0 : ℝ) ≤ (q.totient : ℝ) := Nat.cast_nonneg _
   have hexp : Real.exp t * Real.exp (-t) = 1 := by
     rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-  have hexp_pos : (0 : ℝ) < Real.exp (-t) := Real.exp_pos _
-  have hprod_nn : (0 : ℝ) ≤ (q.totient : ℝ) *
-      psiResidueClass b (Real.exp t) * Real.exp (-t) :=
-    mul_nonneg (mul_nonneg hphi_nn hnn) (le_of_lt hexp_pos)
-  have hprod_le : (q.totient : ℝ) * psiResidueClass b (Real.exp t) *
-      Real.exp (-t) ≤ (q.totient : ℝ) * (Real.log 4 + 4) := by
-    calc (q.totient : ℝ) * psiResidueClass b (Real.exp t) * Real.exp (-t)
-        ≤ ((q.totient : ℝ) * ((Real.log 4 + 4) * Real.exp t)) *
-          Real.exp (-t) := by
-          apply mul_le_mul_of_nonneg_right _ (le_of_lt hexp_pos)
-          exact mul_le_mul_of_nonneg_left hle hphi_nn
-      _ = (q.totient : ℝ) * (Real.log 4 + 4) *
-          (Real.exp t * Real.exp (-t)) := by ring
-      _ = (q.totient : ℝ) * (Real.log 4 + 4) := by rw [hexp, mul_one]
-  have hB_nn : (0 : ℝ) ≤ (q.totient : ℝ) * (Real.log 4 + 4) :=
-    mul_nonneg hphi_nn (by
-      have hlog := Real.log_nonneg (show (1 : ℝ) ≤ 4 by norm_num)
-      linarith)
-  rw [abs_le]
-  unfold wpaPsiError
-  constructor <;> linarith
+  have hrw : wpaPsiError b t
+      = ((q.totient : ℝ) * psiResidueClass b (Real.exp t) - Real.exp t) *
+        Real.exp (-t) := by
+    unfold wpaPsiError
+    linear_combination hexp
+  rw [hrw, abs_mul, abs_of_pos (Real.exp_pos (-t))]
+  calc |(q.totient : ℝ) * psiResidueClass b (Real.exp t) - Real.exp t| *
+        Real.exp (-t)
+      ≤ ((q.totient : ℝ) * (Real.log 4 + 4) + 1) * Real.exp t * Real.exp (-t) :=
+        mul_le_mul_of_nonneg_right
+          (wpa_abs_totient_mul_psi_sub_le b (Real.exp_pos t).le)
+          (Real.exp_pos (-t)).le
+    _ = (q.totient : ℝ) * (Real.log 4 + 4) + 1 := by rw [mul_assoc, hexp, mul_one]
 
 /-- Laplace transform of the normalized error function. -/
 private lemma wpa_hasLaplace_psiError {q : ℕ} [NeZero q] (b : ZMod q)
@@ -381,14 +381,10 @@ private lemma wpa_hasLaplace_psiError {q : ℕ} [NeZero q] (b : ZMod q)
   have hs1 : (1 : ℝ) < (s + 1).re := by
     have hAdd : (s + 1).re = s.re + 1 := by simp
     linarith
-  have hlog_nn : (0 : ℝ) ≤ Real.log 4 :=
-    Real.log_nonneg (show (1 : ℝ) ≤ 4 by norm_num)
   have hS := wpa_hasLaplace_partialSum_exp
     (ArithmeticFunction.vonMangoldt.residueClass b)
     (fun n => ArithmeticFunction.vonMangoldt.residueClass_nonneg b n)
-    (Real.log 4 + 4) (by
-      have hlog := Real.log_nonneg (show (1 : ℝ) ≤ 4 by norm_num)
-      linarith)
+    (Real.log 4 + 4) (by positivity)
     (fun n => by
       rw [← wpa_psiResidueClass_natCast_eq b n]
       exact wpa_psiResidueClass_le_mul_self b (Nat.cast_nonneg n))
@@ -484,11 +480,7 @@ private lemma wpa_hasLaplace_psiError {q : ℕ} [NeZero q] (b : ZMod q)
       (Set.Ioi 0) := by
     rw [h1e]
     exact hSconv.const_mul _
-  have hB : (0 : ℝ) ≤ (q.totient : ℝ) * (Real.log 4 + 4) + 1 := by
-    have hphi_nn : (0 : ℝ) ≤ (q.totient : ℝ) := Nat.cast_nonneg _
-    have hle : (0 : ℝ) ≤ Real.log 4 + 4 := by linarith
-    have := mul_nonneg hphi_nn hle
-    linarith
+  have hB : (0 : ℝ) ≤ (q.totient : ℝ) * (Real.log 4 + 4) + 1 := by positivity
   have hbound : ∀ t : ℝ, 0 ≤ t →
       ‖(((wpaPsiError b t : ℝ)) : ℂ)‖
         ≤ ((q.totient : ℝ) * (Real.log 4 + 4) + 1) * Real.exp (0 * t) := by
@@ -583,13 +575,7 @@ private lemma wpa_tendsto_integral_psiError {q : ℕ} [NeZero q] (b : ZMod q)
       (fun t : ℝ => ((wpaPsiError b t : ℝ) : ℂ))
       (MeasureTheory.volume.restrict (Set.Ioi 0)) :=
     hmeas.aestronglyMeasurable
-  have hB : (0 : ℝ) ≤ (q.totient : ℝ) * (Real.log 4 + 4) + 1 := by
-    have hphi_nn : (0 : ℝ) ≤ (q.totient : ℝ) := Nat.cast_nonneg _
-    have hle : (0 : ℝ) ≤ Real.log 4 + 4 := by
-      have hlog := Real.log_nonneg (show (1 : ℝ) ≤ 4 by norm_num)
-      linarith
-    have := mul_nonneg hphi_nn hle
-    linarith
+  have hB : (0 : ℝ) ≤ (q.totient : ℝ) * (Real.log 4 + 4) + 1 := by positivity
   have hbound : ∀ t : ℝ, 0 ≤ t →
       ‖(((wpaPsiError b t : ℝ)) : ℂ)‖
         ≤ (q.totient : ℝ) * (Real.log 4 + 4) + 1 := by
@@ -810,41 +796,20 @@ public lemma exists_abs_sum_residueClass_div_sub_log_le {q : ℕ} [NeZero q]
     · filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
       rw [Set.mem_Ioc] at ht
       have ht1 : (1 : ℝ) ≤ t := le_of_lt ht.1
-      have ht0 : t ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one ht1)
       have htnn : (0 : ℝ) ≤ t := le_trans zero_le_one ht1
-      have hψnn : 0 ≤ psiResidueClass b t := wpa_psiResidueClass_nonneg b t
-      have hψle : psiResidueClass b t ≤ (Real.log 4 + 4) * t :=
-        wpa_psiResidueClass_le_mul_self b htnn
-      have hKnn : (0 : ℝ) ≤ Real.log 4 + 4 := by
-        have hlog := Real.log_nonneg (show (1 : ℝ) ≤ 4 by norm_num)
-        linarith
-      have hφnn : (0 : ℝ) ≤ (q.totient : ℝ) := le_of_lt hφ
-      have hCnn : (0 : ℝ) ≤ (q.totient : ℝ) * (Real.log 4 + 4) + 1 :=
-        add_nonneg (mul_nonneg hφnn hKnn) zero_le_one
-      have h2 : ((q.totient : ℝ) * (Real.log 4 + 4)) * t
-          ≥ (q.totient : ℝ) * psiResidueClass b t := by
-        have h := mul_le_mul_of_nonneg_left hψle hφnn
-        rwa [mul_assoc]
-      have h3 : (0 : ℝ) ≤ ((q.totient : ℝ) * (Real.log 4 + 4)) * t :=
-        mul_nonneg (mul_nonneg hφnn hKnn) htnn
-      have hnum : ‖(q.totient : ℝ) * psiResidueClass b t - t‖
-          ≤ ((q.totient : ℝ) * (Real.log 4 + 4) + 1) * t := by
-        rw [Real.norm_eq_abs, abs_le]
-        constructor <;> nlinarith [h2, h3, mul_nonneg hφnn hψnn, htnn]
-      have ht2nn : (0 : ℝ) ≤ t ^ 2 := pow_nonneg htnn 2
+      have hCnn : (0 : ℝ) ≤ (q.totient : ℝ) * (Real.log 4 + 4) + 1 := by
+        positivity
       have ht2pos : (0 : ℝ) < t ^ 2 := pow_pos (lt_of_lt_of_le zero_lt_one ht1) 2
       have ht2le : t ≤ t ^ 2 := by
         calc t = t * 1 := (mul_one t).symm
           _ ≤ t * t := mul_le_mul_of_nonneg_left ht1 htnn
           _ = t ^ 2 := (sq t).symm
-      calc ‖((q.totient : ℝ) * psiResidueClass b t - t) / t ^ 2‖
-          = ‖(q.totient : ℝ) * psiResidueClass b t - t‖ / t ^ 2 := by
-            simp only [norm_div, Real.norm_eq_abs, abs_of_nonneg ht2nn]
-        _ ≤ (((q.totient : ℝ) * (Real.log 4 + 4) + 1) * t) / t ^ 2 :=
-            div_le_div_of_nonneg_right hnum ht2nn
-        _ ≤ (q.totient : ℝ) * (Real.log 4 + 4) + 1 := by
-            rw [div_le_iff₀ ht2pos]
-            exact mul_le_mul_of_nonneg_left ht2le hCnn
+      rw [Real.norm_eq_abs, abs_div, abs_of_pos ht2pos, div_le_iff₀ ht2pos]
+      calc |(q.totient : ℝ) * psiResidueClass b t - t|
+          ≤ ((q.totient : ℝ) * (Real.log 4 + 4) + 1) * t :=
+            wpa_abs_totient_mul_psi_sub_le b htnn
+        _ ≤ ((q.totient : ℝ) * (Real.log 4 + 4) + 1) * t ^ 2 :=
+            mul_le_mul_of_nonneg_left ht2le hCnn
   have hg_int : ∀ x : ℝ, IntegrableOn (fun t : ℝ => t⁻¹) (Set.Ioc 1 x) volume := by
     intro x
     have hIcc : IntegrableOn (fun t : ℝ => t⁻¹) (Set.Icc 1 x) volume := by

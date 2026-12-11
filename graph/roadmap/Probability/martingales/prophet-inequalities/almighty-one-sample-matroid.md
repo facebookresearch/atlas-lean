@@ -22,7 +22,7 @@ Construct the exchangeable paired-sample reduction with independent seed. Prove 
 
 ## Sources
 
-- [Comparator statement: `OAI.MatroidProphet.one_sample`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidProphet.lean#L70-L90), in the formal development in the openai/math repository at commit 3344da59, with its [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidProphet.json).
+- [Claimed statement: `OAI.MatroidProphet.one_sample`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidProphet.lean#L70-L90), in the formal development in the openai/math repository at commit 3344da59, with its [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidProphet.json).
 - [Pinned additional source formulation: `OAI.MatroidProphet.Assigned.one_sample`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidSecretary.lean#L235-L236)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/111.md)
 - M. Babaioff, N. Immorlica, D. Kempe and R. Kleinberg, "Matroid secretary problems", *Journal of the ACM* 65 (2018), <https://doi.org/10.1145/3212512>, abstract.

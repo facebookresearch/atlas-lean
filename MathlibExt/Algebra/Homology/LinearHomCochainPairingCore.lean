@@ -196,6 +196,7 @@ public lemma linearHomCochainPair_naturality
       ΔL.f (p + q) ≫ (f₁ ⊗ₘ f₂).f (p + q) := by
     simpa only [HomologicalComplex.comp_f] using
       congrArg (fun f => f.f (p + q)) hΔ
+  dsimp only [linearHomPairingDesc]
   rw [← Category.assoc, hΔn, monoidalTensorHom_f, Category.assoc,
     linearYonedaPairingDesc_naturality (ModuleCat.{u} R)]
 
