@@ -34,9 +34,10 @@ acting on a finite-dimensional vector space $V$ over an algebraically closed fie
 $T_i T_j = T_j T_i$ for all $i,j$. There is one ordered basis of $V$ in which every $T_i$ has
 zero entries below the diagonal. There is no finiteness restriction on $I$.
 
-Source: Sheldon Axler, [*Linear Algebra Done Right*](https://linear.axler.net/LADR4e.pdf), 4th ed.,
-§5E, Exercise 9(b), p. 180, treats a set of operators on a nonzero complex space. The extension
-to all algebraically closed fields and the zero-dimensional case are derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed.,
+[§5E, Exercise 9(b), p. 180](https://linear.axler.net/LADR4e.pdf#page=194), for a commuting set
+on a nonzero finite-dimensional complex space. The general field and the zero-dimensional case
+are derived here. -/
 theorem exists_basis_forall_isUpperTriangular_of_commute {ι : Type*} (T : ι → End K V)
     (hT : ∀ i j, Commute (T i) (T j)) :
     ∃ b : Basis (Fin (finrank K V)) K V, ∀ i, (LinearMap.toMatrix b b (T i)).IsUpperTriangular := by
