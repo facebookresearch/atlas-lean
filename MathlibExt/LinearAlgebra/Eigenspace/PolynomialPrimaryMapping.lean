@@ -43,12 +43,12 @@ let $G_λ(T)$ denote its generalized eigenspace at $λ$. For every polynomial $p
 $G_μ(p(T))$ is the internal direct sum of the $G_λ(T)$ for eigenvalues $λ$ with $p(λ)=μ$.
 The summands are indexed by distinct eigenvalues, even when several have the same image.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 9, §2, Theorem 2.1,
-[pp. 257–258](https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=267),
-for set-level spectral mapping, and §3, Theorem 3.4,
-[p. 262](https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=272),
-for the complex generalized eigenspace decomposition. The direct-sum formula for each image
-and its extension to arbitrary algebraically closed fields are derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§5B, Exercise 4, p. 151](https://linear.axler.net/LADR4e.pdf#page=165), for set-level spectral
+mapping of nonconstant polynomials over the complex numbers. Axler’s
+[Theorem 8.22(c), p. 309](https://linear.axler.net/LADR4e.pdf#page=323) gives the complex
+generalized eigenspace decomposition. The fiberwise direct sum for all polynomials over
+algebraically closed fields, including the zero-dimensional case, is derived here. -/
 public theorem maxGenEigenspace_aeval_directSum (T : End K V) (p : K[X]) (μ : K) :
     let D := fun l : {l : T.Eigenvalues // p.eval (l : K) = μ} => T.maxGenEigenspace (l.val : K)
     iSupIndep D ∧ (aeval T p).maxGenEigenspace μ = ⨆ l, D l := by
@@ -91,12 +91,11 @@ The multiplicity of $μ$ in the characteristic polynomial of $p(T)$ is the sum o
 algebraic multiplicities of the distinct eigenvalues of $T$ that map to $μ$. The sum is zero
 when no eigenvalue maps to $μ$.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 9, §2, Theorem 2.1,
-[p. 257](https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=267),
-for spectral mapping of sets, and §3, Theorem 3.4,
-[p. 262](https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=272), for the
-complex generalized eigenspace decomposition. The sum of algebraic multiplicities over each
-fiber and its extension to arbitrary algebraically closed fields are derived here. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§8B, Definition 8.23, p. 310](https://linear.axler.net/LADR4e.pdf#page=324), defines the
+multiplicity of a complex eigenvalue by the dimension of its generalized eigenspace. The sum of
+characteristic-root multiplicities over each polynomial fiber, including empty fibers, is derived
+here for arbitrary algebraically closed fields. -/
 public theorem rootMultiplicity_charpoly_aeval (T : End K V) (p : K[X]) (μ : K) :
     (aeval T p).charpoly.rootMultiplicity μ =
       ∑ l : {l : T.Eigenvalues // p.eval (l : K) = μ},
@@ -117,10 +116,10 @@ public theorem rootMultiplicity_charpoly_aeval (T : End K V) (p : K[X]) (μ : K)
 Applying $p$ to the multiset of characteristic roots of $T$ gives exactly the multiset of
 characteristic roots of $p(T)$, even for nondiagonalizable $T$ or a constant polynomial.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 9, §2, Theorem 2.1,
-[p. 257](https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=267),
-states set-level spectral mapping, explicitly without multiplicities. The multiset identity over
-algebraically closed fields is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§5B, Exercise 4, p. 151](https://linear.axler.net/LADR4e.pdf#page=165), for set-level spectral
+mapping of nonconstant polynomials over the complex numbers. The characteristic-root multiset
+formula over algebraically closed fields, including constant polynomials, is derived here. -/
 public theorem roots_charpoly_aeval (T : End K V) (p : K[X]) :
     (aeval T p).charpoly.roots = T.charpoly.roots.map p.eval := by
   classical
