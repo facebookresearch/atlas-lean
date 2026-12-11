@@ -93,9 +93,10 @@ private lemma cancelNat {K : Type*} [Field K] (S : Subalgebra ℤ K) (D : ℕ)
       simpa only [Nat.cast_mul, mul_assoc] using hmul
   exact go D (dvd_refl _) z hz h
 
-/-- **Integral power basis for a pure cubic field.** Let $m$ be squarefree with
-$m\not\equiv 1,-1\pmod9$, and let $K=\mathbb Q(\theta)$ have a power basis with minimal
-polynomial $X^3-m$. Then the algebraic integers of $K$ form exactly $\mathbb Z[\theta]$.
+/-- **Integral power basis for a pure cubic field.** Let $m$ be a squarefree integer with
+$m\not\equiv 1,-1\pmod9$, and let $K$ be a field with a power basis $1,\theta,\theta^2$
+over $\mathbb Q$, where $\theta$ has minimal polynomial $X^3-m$. Then the algebraic integers
+of $K$ form exactly $\mathbb Z[\theta]$.
 
 Source: K. Conrad, [*The ring of integers in a radical extension*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/integersradical.pdf), Theorems 3.1–3.2, pp. 2–3, specialized to degree three (cf. Table 2, p. 5). -/
 public theorem pureCubic_integralClosure {K : Type*} [Field K] [Algebra ℚ K]
