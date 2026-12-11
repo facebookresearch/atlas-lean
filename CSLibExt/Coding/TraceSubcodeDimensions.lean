@@ -78,9 +78,11 @@ whose coordinatewise embeddings in $E$ belong to $C$. Then $k\le\dim_K T\le\min(
 $n-m(n-k)\le\dim_K S\le k$. The lower subfield bound is written as $n\le\dim_K S+m(n-k)$;
 $k\le n$ because $C$ is a subspace of $E^n$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.3(2), pp. 263–264. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.3(2), pp. 263–264 asks for the trace and
+subfield-subcode dimension intervals, with trace upper bound $mk$. Here the ambient bound $n$
+is also included, and the lower subfield bound is stated without subtraction. -/
 theorem trace_subfield_dimensions (C : LinearCode E (Fin n)) :
     let m := finrank K E
     let k := finrank E C
