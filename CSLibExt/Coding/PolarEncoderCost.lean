@@ -15,9 +15,12 @@ import Mathlib.Data.Nat.Log
 /-!
 # XOR circuit cost of the basic polar encoder
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4.2, Algorithm 16.4.1 and Proposition 16.4.5, p. 321.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4.2, Algorithm 16.4.1 and Proposition 16.4.5, p. 321. The book
+gives the recursive encoder and an $O(n\log n)$ running-time bound. The exact XOR and
+selected-readout counts are obtained here for the instrumented transform, not for the
+evaluator’s running time.
 -/
 
 public section
