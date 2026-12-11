@@ -15,8 +15,11 @@ where $(A,B)\ne(0,0)$ satisfies $X''(L)=X^{(3)}(L)=0$.
 
 - [Positive-parameter profiles at a left beam end](positive-parameter-profiles-at-a-left-beam-end.md)
 - [Positive eigenvalues for two clamped ends](positive-eigenvalues-for-two-clamped-ends.md)
-- [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the free profile’s second and third derivatives at $L$ give the clamped profile’s value and slope there, up to the common nonzero scale $k^2$.
+
+## Expansion
+
+Attach a proof of the free/free positive-spectrum comparison stated after (4.2.47), p. 139.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=149), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.2.2, Example 4.2.8, p. 139, free-free comparison and spatial profile after the graph following (4.2.47), referring to the clamped-clamped equation (4.2.46).
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=149), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.2.2, Example 4.2.8, p. 139, free-free comparison and spatial profile after the graph following (4.2.47), referring to the clamped-clamped equation (4.2.46). The comparison is stated here; this passage does not derive it by taking two derivatives of the free profile.
