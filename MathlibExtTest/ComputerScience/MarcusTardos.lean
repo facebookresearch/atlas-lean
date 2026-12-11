@@ -40,7 +40,8 @@ def testSingle : Matrix (Fin 3) (Fin 3) Bool :=
 
 example : MetaMathlibExt.binaryMatrixOneCount testSingle = 1 := by decide
 
-example : ¬ MetaMathlibExt.ContainsPermutationMatrix testSingle testIdPi := by
+theorem testSingle_avoids :
+    ¬ MetaMathlibExt.ContainsPermutationMatrix testSingle testIdPi := by
   intro h
   obtain ⟨r, c, hr, hone, -⟩ := h
   have h01 : (0 : Fin 2) < 1 := by decide
@@ -55,24 +56,13 @@ example : ¬ MetaMathlibExt.ContainsPermutationMatrix testSingle testIdPi := by
   have r1eq : r 1 = 0 := Fin.ext e1.1
   exact hne (r0eq.trans r1eq.symm)
 
-example : ∃ C : ℕ, 0 < C ∧ MetaMathlibExt.binaryMatrixOneCount testSingle ≤ C * 3 := by
-  obtain ⟨C, hCpos, hCbound⟩ :=
-    MetaMathlibExt.exists_linear_bound_of_avoidsPermutationMatrix 2 testIdPi
-  have hAv : ¬ MetaMathlibExt.ContainsPermutationMatrix testSingle testIdPi := by
-    intro h
-    obtain ⟨r, c, hr, hone, -⟩ := h
-    have h01 : (0 : Fin 2) < 1 := by decide
-    have hr01 : r 0 < r 1 := hr h01
-    have hne : r 0 ≠ r 1 := ne_of_lt hr01
-    have h0 := hone 0
-    have h1 := hone 1
-    simp only [testSingle] at h0 h1
-    have e0 := of_decide_eq_true h0
-    have e1 := of_decide_eq_true h1
-    have r0eq : r 0 = 0 := Fin.ext e0.1
-    have r1eq : r 1 = 0 := Fin.ext e1.1
-    exact hne (r0eq.trans r1eq.symm)
-  exact ⟨C, hCpos, hCbound 3 testSingle hAv⟩
+example : MetaMathlibExt.binaryMatrixOneCount testSingle ≤
+    Classical.choose
+      (MetaMathlibExt.exists_linear_bound_of_avoidsPermutationMatrix 2 testIdPi) * 3 := by
+  have hspec := Classical.choose_spec
+    (MetaMathlibExt.exists_linear_bound_of_avoidsPermutationMatrix 2 testIdPi)
+  obtain ⟨-, hbound⟩ := hspec
+  exact hbound 3 testSingle testSingle_avoids
 
 def testAntiDiag : Matrix (Fin 2) (Fin 2) Bool :=
   fun i j => decide (i.val + j.val = 1)
@@ -156,21 +146,20 @@ def testOnePi : Equiv.Perm (Fin 1) := Equiv.refl _
 
 example : MetaMathlibExt.binaryMatrixOneCount testZero = 0 := by decide
 
-example : ¬ MetaMathlibExt.ContainsPermutationMatrix testZero testOnePi := by
+theorem testZero_avoids :
+    ¬ MetaMathlibExt.ContainsPermutationMatrix testZero testOnePi := by
   intro h
   obtain ⟨r, c, -, hone, -⟩ := h
   have h0 := hone 0
   simp [testZero] at h0
 
-example : ∃ C : ℕ, 0 < C ∧ MetaMathlibExt.binaryMatrixOneCount testZero ≤ C * 2 := by
-  obtain ⟨C, hCpos, hCbound⟩ :=
-    MetaMathlibExt.exists_linear_bound_of_avoidsPermutationMatrix 1 testOnePi
-  have hAv : ¬ MetaMathlibExt.ContainsPermutationMatrix testZero testOnePi := by
-    intro h
-    obtain ⟨r, c, -, hone, -⟩ := h
-    have h0 := hone 0
-    simp [testZero] at h0
-  exact ⟨C, hCpos, hCbound 2 testZero hAv⟩
+example : MetaMathlibExt.binaryMatrixOneCount testZero ≤
+    Classical.choose
+      (MetaMathlibExt.exists_linear_bound_of_avoidsPermutationMatrix 1 testOnePi) * 2 := by
+  have hspec := Classical.choose_spec
+    (MetaMathlibExt.exists_linear_bound_of_avoidsPermutationMatrix 1 testOnePi)
+  obtain ⟨-, hbound⟩ := hspec
+  exact hbound 2 testZero testZero_avoids
 
 def testEmptyPi : Equiv.Perm (Fin 0) := Equiv.refl _
 
