@@ -21,8 +21,8 @@ It is the remainder $g$ that is harmonic at $p$; the singular term has the indic
 
 ## Expansion
 
-Attach the primitive of the nonresidue Laurent terms (Proposition 4.4.3(ii)), the reality of the residue from single-valuedness of the real part, and the Exercise 5.2.21 step on p. 185: once the exponential of the negative holomorphic remainder is known to be meromorphic, exclude a pole and show that the remainder itself extends holomorphically.
+Attach the primitive of the nonresidue terms, the reality of the residue, and the exponential-removal implication used in the proof of Theorem 7.3.2, p. 185; the last implication is posed as an exercise in Exercise 5.2.21, p. 130.
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §7.3.1, Theorem 7.3.2 (Bôcher), pp. 184–185; §7.1, Propositions 7.1.3(i) and 7.1.6, p. 167 (local real-part representation and uniqueness of conjugates up to a constant); §4.4, Proposition 4.4.3(ii), pp. 107–108 (the primitive formula is on p. 108); see also Exercise 5.2.21, p. 130, invoked on p. 185.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*, v1.10, §7.3.1, Theorem 7.3.2 and proof, pp. 184–185](https://www.jirka.org/ca/ca.pdf#page=184). Propositions 7.1.3(i) and 7.1.6, p. 167, supply the local real parts and the additive-constant ambiguity. Proposition 4.4.3(ii), pp. 107–108, states the nonresidue primitive formula; its proof is posed as an exercise in Exercise 4.4.1, p. 108. The exponential-removal implication applied on p. 185 is posed as an exercise in Exercise 5.2.21, p. 130.

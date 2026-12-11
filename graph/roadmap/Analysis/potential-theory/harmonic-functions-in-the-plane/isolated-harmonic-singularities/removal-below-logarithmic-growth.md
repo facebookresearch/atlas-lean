@@ -23,4 +23,4 @@ then there exists a harmonic function on $U$ agreeing with $f$ on $U\setminus\{p
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §7.3.1, opening paragraph and Theorem 7.3.1, pp. 183–184, especially the estimate (7.2) on p. 184.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*, v1.10, §7.3.1, opening paragraph and Theorem 7.3.1, pp. 183–184](https://www.jirka.org/ca/ca.pdf#page=183), gives the logarithmic example, the growth criterion and estimate (7.2). Its proof uses the boundary maximum/minimum principle, posed as an exercise in [Exercise 7.1.11, p. 170](https://www.jirka.org/ca/ca.pdf#page=170).
