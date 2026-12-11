@@ -13,9 +13,12 @@ public import MathlibExt.InformationTheory.ConditionalEntropy
 /-!
 # Successive cancellation for binary source compression
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.3.2, Algorithm 16.3.2 and Lemma 16.3.3, pp. 316–317.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.3.2, Algorithms 16.3.1–2 and Lemma 16.3.3, pp. 316–317. The
+book gives an $n\tau$ error bound for a polarizing matrix on a Bernoulli product source. Here
+the sum of omitted true-prefix entropies bounds error for any source law and bijective binary
+transform.
 -/
 
 @[expose] public section
@@ -38,9 +41,11 @@ def priorBits (i : Fin n) (w : Fin n → Bool) : Fin i.val → Bool :=
 /-- **Causal reconstruction.** Read $i\in S$ from the message and otherwise invoke the supplied
 prediction rule on earlier reconstructed bits. Its argument contains no untransmitted source bit.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.3.2, Algorithm 16.3.2, p. 317 (successive decisions). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.3.2, Algorithm 16.3.2, p. 317, uses prefix MAP decisions
+outside the supplied set. This reconstruction step is defined for any supplied prefix
+predictor. -/
 def reconstruct (S : Finset (Fin n)) (guess : (i : Fin n) → (Fin i.val → Bool) → Bool)
     (msg : S → Bool) (i : Fin n) : Bool :=
   if h : i ∈ S then msg ⟨i,h⟩ else
@@ -51,9 +56,11 @@ decreasing_by exact j.isLt
 /-- **First-error witness.** A word failure has an unsupplied error position whose entire
 reconstructed prefix is correct. At that position, the guess based on the true prefix is wrong.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.3.2, Lemma 16.3.3, p. 317 (first-error argument). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.3.2, Lemma 16.3.3, p. 317, bounds polar decompression error by
+a union over decisions. Here the first incorrect decision is isolated deterministically for an
+arbitrary predictor and is shown to use a correct prefix. -/
 theorem exists_first_error (S : Finset (Fin n)) (g : (i : Fin n) → (Fin i.val → Bool) → Bool)
     (w : Fin n → Bool) (hw : reconstruct S g (fun i ↦ w i) ≠ w) :
     ∃ i ∉ S, priorBits i (reconstruct S g (fun j ↦ w j)) = priorBits i w ∧
@@ -77,9 +84,11 @@ theorem exists_first_error (S : Finset (Fin n)) (g : (i : Fin n) → (Fin i.val 
 /-- **Prefix-and-bit law.** Push the given source PMF through the transform and retain the true
 prefix and the next bit. No product assumption is needed for this finite distribution.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.3.2, Lemma 16.3.3, p. 317 (true-prefix conditional entropy).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.3.2, Lemma 16.3.3, p. 317, uses true-prefix conditional
+entropies of transformed Bernoulli inputs. Here the joint prefix-and-bit PMF is defined for an
+arbitrary source and bijection.
 -/
 noncomputable def bitLaw (p : PMF Ω) (e : Ω ≃ (Fin n → Bool)) (i : Fin n) :
     PMF ((Fin i.val → Bool) × Bool) := p.map fun z ↦ (priorBits i (e z), e z i)
@@ -97,9 +106,11 @@ noncomputable def mapBit (J : PMF (Z × Bool)) (z : Z) : Bool :=
 /-- **Successive cancellation source decompressor.** After reconstructing the transformed bits,
 apply the inverse transform. The message contains only the coordinates in $S$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.3.2, Algorithms 16.3.1–2, pp. 316–317 (source decoder). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.3.2, Algorithms 16.3.1–2, pp. 316–317, send selected
+coordinates and invert a matrix after successive decisions. Here the decoder uses the inverse
+of a supplied bijection and the prefix MAP rule for a general source PMF. -/
 noncomputable def decompress (p : PMF Ω) (e : Ω ≃ (Fin n → Bool)) (S : Finset (Fin n))
     (msg : S → Bool) : Ω := e.symm (reconstruct S (fun i ↦ mapBit (bitLaw p e i)) msg)
 
