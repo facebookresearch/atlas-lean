@@ -39858,6 +39858,7 @@
 "Cslib.CodingTheory.ReedSolomon.decode_eq_none_iff": "bcd0d60f3d9eab21",
 "Cslib.CodingTheory.ReedSolomon.decode_eq_some_iff": "72d18adf6178181e",
 "Cslib.CodingTheory.ReedSolomon.divByMonic_eq_of_isKeySolution": "e078a020574a5434",
+"Cslib.CodingTheory.ReedSolomon.dual_code_fullLength": "21f95c81f9365ebb",
 "Cslib.CodingTheory.ReedSolomon.encode": "0f7807170b341e9b",
 "Cslib.CodingTheory.ReedSolomon.encodeLin": "8a7c39646b83a84f",
 "Cslib.CodingTheory.ReedSolomon.encoding": "af6aae956e574229",

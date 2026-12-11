@@ -14,9 +14,12 @@ import Mathlib.FieldTheory.Finite.Basic
 /-!
 # Duality for full-length Reed–Solomon codes
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.8, p. 104.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.8, p. 104. The exercise asks for the dual of a
+Reed–Solomon code evaluated on the whole field and for a self-dual consequence. Here the
+full-length duality is proved on the same ordered evaluation points, not for arbitrary
+shortened codes.
 -/
 
 public section
@@ -39,9 +42,12 @@ field in any order. For $0\le k\le q$, the dot-product dual of the evaluation co
 degree bound $\deg f<k$ is the evaluation code on the same points with degree bound
 $\deg f<q-k$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.8, p. 104. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.8, p. 104. The exercise asks for this identity
+when the evaluation vector enumerates the field. Here the dot-product dual of the
+degree-below-$k$ code is proved equal to the degree-below-$(q-k)$ code for $0≤k≤q$, with no
+coordinate weights. -/
 theorem dual_code_fullLength (α : Fin q ≃ F) (hk : k ≤ q) :
     (code α k).dual = code α (q - k) := by
   let := Fintype.ofEquiv (Fin q) α
