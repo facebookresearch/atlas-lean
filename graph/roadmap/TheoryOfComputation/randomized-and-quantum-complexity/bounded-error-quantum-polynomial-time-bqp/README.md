@@ -28,7 +28,7 @@
 - [BQP form of the sign lemma](exists-path-pair-gap-of-mem-bqp.md)
 - [BPP is contained in BQP](bpp-subset-bqp.md)
 - [Gottesman–Knill theorem](gottesmanknill-theorem.md)
-- [Polynomial-time uniform generator of gate approximants](polynomial-time-uniform-generator-of-gate-approximants.md)
+- [Certified gate approximants](certified-gate-approximants/README.md)
 - [Certified rational approximation of cos/sin(2 pi / 2^k) and 1/sqrt 2](certified-rational-approximation-of-cos-sin-and-1-sqrt-2.md)
 - [The Clifford group on $n$ qubits](clifford-group-on-n-qubits.md)
 - [Stabilizer group](is-stabilizer-group.md)
