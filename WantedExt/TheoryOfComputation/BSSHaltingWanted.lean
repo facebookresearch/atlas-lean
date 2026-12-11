@@ -49,16 +49,17 @@ structure State where
   real : ℕ → ℝ
   index : ℕ → ℤ
 
-/-- Real registers are numbered from zero. Index register zero initially holds the input length;
-index register one specifies the output length. All unused registers initially contain zero. -/
+/-- **Initial state of a BSS machine on an input vector.** On input `x` the program counter is `0`,
+real register `i` holds `x[i]` for `i < x.length` and `0` beyond, index register `0` holds
+`x.length`, and every other index register holds `0`. -/
 def initial (x : RealVector) : State :=
   ⟨0, fun i ↦ x[i]?.getD 0, fun i ↦ if i = 0 then (x.length : ℤ) else 0⟩
 
 def registerVector (s : State) (n : ℕ) : RealVector :=
   List.ofFn (fun i : Fin n ↦ s.real i.val)
 
-/-- The left address constructor is direct; the right reads an integer index register.
-Negative indirect addresses are invalid. -/
+/-- **Resolving a BSS register address.** The left address constructor is direct; the right reads an
+integer index register. Negative indirect addresses are invalid. -/
 def resolve (s : State) : Address → Option ℕ
   | .inl n => some n
   | .inr i => if 0 ≤ s.index i then some (s.index i).toNat else none
@@ -78,8 +79,9 @@ noncomputable def calculate (op : Arithmetic) (x y : ℝ) : Option ℝ := by
   | .mul => some (x * y)
   | .div => if y = 0 then none else some (x / y)
 
-/-- One exact BSS step. A failed instruction has no successor; only `halt` counts as successful
-termination. Oracle queries use a prefix whose length is read from the specified index register. -/
+/-- **One step of a BSS machine with an oracle.** One exact BSS step. A failed instruction has no
+successor; only `halt` counts as successful termination. Oracle queries use a prefix whose length is
+read from the specified index register. -/
 noncomputable def step (M : Machine) (O : Set RealVector) (s : State) : Option State := by
   classical
   exact do
@@ -117,7 +119,9 @@ noncomputable def step (M : Machine) (O : Set RealVector) (s : State) : Option S
         some { s with pc := if registerVector s (s.index length).toNat ∈ O then yes else no }
       else none
 
-/-- Finite execution ending at a halt instruction with a nonnegative output length. -/
+/-- **A BSS machine evaluates an input to an output.** `Evaluates M O x y` holds when finitely many
+steps of `M` with oracle `O` lead from `initial x` to a state whose instruction is `halt`, whose
+index register `1` is nonnegative, and whose first `s.index 1` real registers form `y`. -/
 def Evaluates (M : Machine) (O : Set RealVector) (x y : RealVector) : Prop :=
   ∃ s : State,
     Relation.ReflTransGen (fun a b ↦ step M O a = some b) (initial x) s ∧
@@ -127,14 +131,15 @@ def Evaluates (M : Machine) (O : Set RealVector) (x y : RealVector) : Prop :=
 def Halts (M : Machine) (O : Set RealVector) (x : RealVector) : Prop :=
   ∃ y : RealVector, Evaluates M O x y
 
-/-- An ordinary machine has no oracle instruction, including in unreachable code. -/
+/-- **A BSS program without oracle instructions.** An ordinary machine has no oracle instruction,
+including in unreachable code. -/
 def OracleFree (p : Program) : Prop :=
   ∀ i ∈ p, match i with
     | .oracle _ _ _ => False
     | _ => True
 
-/-- Constant-free means no real program parameters. The structural literals zero and one and
-integer index instructions remain available. -/
+/-- **A BSS program without real constants.** Constant-free means no real program parameters. The
+structural literals zero and one and integer index instructions remain available. -/
 def ConstantFree (p : Program) : Prop :=
   ∀ i ∈ p, match i with
     | .constant _ _ _ => False
@@ -153,7 +158,8 @@ def SemidecidableSet (S : Set RealVector) : Prop :=
 def Computes (f : RealVector → RealVector) : Prop :=
   ∃ M : Machine, OracleFree M.program ∧ ∀ x : RealVector, Evaluates M ∅ x (f x)
 
-/-- The reduction is computed by an ordinary BSS machine and is total on all finite real vectors. -/
+/-- **BSS many-one reducibility.** `S` reduces to `T` when `S = f ⁻¹' T` for a total function `f` on
+finite real vectors computed by an oracle-free BSS machine, which may use real constants. -/
 def ManyOneReducible (S T : Set RealVector) : Prop :=
   ∃ f : RealVector → RealVector, Computes f ∧ S = f ⁻¹' T
 
@@ -167,7 +173,8 @@ def arithmeticCode : Arithmetic → ℕ
   | .mul => 2
   | .div => 3
 
-/-- Tagged finite words encode instructions without introducing any real parameters. -/
+/-- **The discrete code of a BSS instruction.** Tagged finite words encode instructions without
+introducing any real parameters. -/
 def instructionCode : Instruction → List ℕ
   | .halt => [0]
   | .bit b dst next => [1, if b then 1 else 0, addressCode dst, next]
@@ -187,12 +194,14 @@ def instructionCode : Instruction → List ℕ
 def programCode (p : Program) : ℕ :=
   Encodable.encode (p.map instructionCode)
 
-/-- A machine/input pair is a single real vector: its first coordinate is a discrete program code,
-and its remaining coordinates are the input. Noncodes represent no halting instance. -/
+/-- **The real-vector encoding of a program and an input.** `codedInput p x` is the vector whose
+first coordinate is the natural number `programCode p` and whose remaining coordinates are `x`. -/
 def codedInput (p : Program) (x : RealVector) : RealVector :=
   (programCode p : ℝ) :: x
 
-/-- Relative halting for constant-free programs; real parameters may be supplied in the input. -/
+/-- **The halting problem of constant-free BSS machines relative to an oracle.** `OracleHalting O`
+is the set of vectors `codedInput p x` such that `p` is constant-free and the machine with program
+`p` and no constants halts on `x` with oracle `O`; real parameters may be supplied in `x`. -/
 def OracleHalting (O : Set RealVector) : Set RealVector :=
   { z | ∃ (p : Program) (x : RealVector), ConstantFree p ∧
       z = codedInput p x ∧ Halts ⟨p, []⟩ O x }

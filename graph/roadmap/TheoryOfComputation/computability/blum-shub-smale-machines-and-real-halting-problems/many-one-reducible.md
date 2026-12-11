@@ -1,3 +1,4 @@
-# Many One Reducible
+# BSS many-one reducibility
 
-The reduction is computed by an ordinary BSS machine and is total on all finite real vectors.
+`S` reduces to `T` when `S = f ⁻¹' T` for a total function `f` on
+finite real vectors computed by an oracle-free BSS machine, which may use real constants.

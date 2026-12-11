@@ -1,4 +1,4 @@
-# Coded Input
+# The real-vector encoding of a program and an input
 
-A machine/input pair is a single real vector: its first coordinate is a discrete program code,
-and its remaining coordinates are the input. Noncodes represent no halting instance.
+`codedInput p x` is the vector whose
+first coordinate is the natural number `programCode p` and whose remaining coordinates are `x`.

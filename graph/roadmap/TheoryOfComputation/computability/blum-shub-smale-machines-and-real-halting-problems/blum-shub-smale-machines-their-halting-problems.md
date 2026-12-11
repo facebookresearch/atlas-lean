@@ -20,8 +20,15 @@ $$
 $$
 
 as in Example 1.5(a) of the source, and its iterates are $\mathbb{H}^{\mathbb{H}}$, the set of $(\langle \mathcal{M} \rangle, \vec x)$ such that the constant-free oracle BSS machine $\mathcal{M}^{\mathbb{H}}$ halts on $\vec x$, and likewise
-$\mathbb{H}^{\mathbb{H}^{\mathbb{H}}}$ with oracle $\mathbb{H}^{\mathbb{H}}$. A set is semidecidable by a BSS machine with oracle $\mathbb{H}$ exactly when it is BSS many-one reducible to $\mathbb{H}^{\mathbb{H}}$
-(Cucker).
+$\mathbb{H}^{\mathbb{H}^{\mathbb{H}}}$ with oracle $\mathbb{H}^{\mathbb{H}}$.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
 
 ## Sources
 
