@@ -21,4 +21,4 @@ Attach that a function differentiable in a region is infinitely differentiable, 
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Proposition 2.2.6, §2.2, p. 28, where the angle between two paths at a common point is read, in the proof, as the angle between their tangent vectors there; smooth paths are Definition 1.4.11, §1.4, pp. 13–14, with its footnote on the endpoints.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §2.2, Proposition 2.2.6 and its tangent-vector computation, p. 28, for preservation of the angle at the meeting point. The image-path regularity here is local: the derivative is continuous near that point by §5.1, Corollary 5.1.6, p. 83. Smooth paths and their endpoint convention are Definition 1.4.11 and its footnote, pp. 13–14.
