@@ -7,11 +7,7 @@ Then for each $t\ge0$, almost surely the measures $X^h_t(x)\,dx$ converge weakly
 Here $u(x,0)=a$ for $x<0$ and $u(x,0)=b$ for $x>0$, and for $t>0$ the profile $u$ is as follows:
 
 - If $p<\frac12$, then $u(x,t)=a$ for $x<(2p-1)(1-a-b)t$, and $u(x,t)=b$ for $x>(2p-1)(1-a-b)t$.
-- If $p>\frac12$, then $u(x,t)=a$ for $x\le(2p-1)(1-2a)t$, and $u(x,t)=b$ for $x\ge(2p-1)(1-2b)t$. In between, for $(2p-1)(1-2a)t\le x\le(2p-1)(1-2b)t$,
-
-  $$
-  u(x,t)=\frac12\Bigl(1-\frac{x}{(2p-1)t}\Bigr).
-  $$
+- If $p>\frac12$, then $u(x,t)=a$ for $x\le(2p-1)(1-2a)t$, and $u(x,t)=b$ for $x\ge(2p-1)(1-2b)t$. In between, for $(2p-1)(1-2a)t\le x\le(2p-1)(1-2b)t$, it is $u(x,t)=\frac12\bigl(1-x/((2p-1)t)\bigr)$.
 
 ## Depends on
 
