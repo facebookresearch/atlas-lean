@@ -17,10 +17,9 @@ A scalar polynomial over the fraction field of a domain may take matrices over t
 - [Newton coefficients on an ordered list with repetitions](newton-coefficients.md)
 - [Testing one matrix class on the root multiset](fixed-root-test.md)
 
-## The tests for all matrices
+## The test for all matrices
 
 - [Divided differences that test all matrices of a given size](all-matrices.md)
-- [Restricting the matrix test to irreducible characteristic polynomials](irreducible-test.md)
 
 ## Related results
 
@@ -30,4 +29,4 @@ A scalar polynomial over the fraction field of a domain may take matrices over t
 
 ## Sources
 
-- G. Peruginelli, [*Integer-valued polynomials over matrices and divided differences*](https://doi.org/10.1007/s00605-013-0519-9), Monatsh. Math. 173 (2014), 559–571, §§1–2, Definition 2.1, Lemmas 2.1–2.2 and Proposition 2.1, pp. 559–563; §3, Lemma 3.1, pp. 563–564; §4, (6), Proposition 4.1, Theorem 4.1 and Remarks 4.1–4.2, pp. 564–567.
+- G. Peruginelli, [*Integer-valued polynomials over matrices and divided differences*](https://doi.org/10.1007/s00605-013-0519-9), Monatsh. Math. 173 (2014), 559–571, §§1–2, Definition 2.1, Lemmas 2.1–2.2 and Proposition 2.1, pp. 559–563; §3, Lemma 3.1, pp. 563–564; §4, (6), Proposition 4.1, the first assertion of Theorem 4.1, Remark 4.1 and the same-polynomial restriction in Remark 4.2, pp. 564–567.
