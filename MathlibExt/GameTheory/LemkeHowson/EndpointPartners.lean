@@ -19,8 +19,10 @@ an abstract labelled graph pair, not a construction of a bimatrix game's best-re
 polytopes or an identification of their completely labelled pairs with Nash equilibria.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
-lecture notes of 8 September 2016, §6.7, pp. 176–178, especially the paragraph after Figure 6.6
-and the pairing on p. 178.
+lecture notes of 8 September 2016, §6.7, pp. 176–178, pairs the equilibria of a nondegenerate
+bimatrix game together with the artificial endpoint by fixing a missing label. Here the
+pairing is proved for the axiomatized pair of labelled graphs, without constructing the
+strategy sets of a game.
 -/
 
 namespace MathlibExt.GameTheory.LemkeHowson.LabeledGraphPair
@@ -44,7 +46,9 @@ labelled configurations for a fixed missing label $k$ visits exactly the configu
 from its start in the configuration graph.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
-lecture notes of 8 September 2016, §6.7, pp. 176–177 (paths in the castle analogy). -/
+lecture notes of 8 September 2016, §§6.6–6.7, pp. 176–177, explain why pivot paths do not branch in
+a nondegenerate game and illustrate this with the castle analogy. The equivalence of path
+membership and graph reachability for the abstract configurations is proved here. -/
 public theorem mem_support_iff_reachable_of_completelyLabeled {a b : P.configurations k}
     (ha : P.IsCompletelyLabeled a.val) (hb : P.IsCompletelyLabeled b.val) (hab : a ≠ b)
     {p : (P.configGraph k).Walk a b} (hp : p.IsPath) (x : P.configurations k) :
@@ -75,7 +79,9 @@ configuration has exactly one other completely labelled configuration reachable 
 This includes the artificial configuration.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
-lecture notes of 8 September 2016, §6.7, pp. 176–178 (pairing of endpoints). -/
+lecture notes of 8 September 2016, §6.7, pp. 176–178, follows a pivot path from any equilibrium of a
+nondegenerate game to its partner, which can be the artificial endpoint. Here existence and
+uniqueness of the other reachable endpoint are proved under the labelled-graph axioms. -/
 public theorem existsUnique_ne_reachable_completelyLabeled (a : P.configurations k)
     (ha : P.IsCompletelyLabeled a.val) :
     ∃! b : P.configurations k,
@@ -105,7 +111,9 @@ variable (a b : {c // P.IsCompletelyLabeled c})
 completely labelled pair on the same configuration path.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
-lecture notes of 8 September 2016, §6.7, p. 178 (the pairs defined by a missing label). -/
+lecture notes of 8 September 2016, §6.7, p. 178, pairs the endpoints for each missing label in a
+nondegenerate game. The function selecting a partner for each completely labelled pair in
+the abstract graph is defined here by classical choice. -/
 public noncomputable def endpointPartner : {c // P.IsCompletelyLabeled c} :=
   let h := (P.existsUnique_ne_reachable_completelyLabeled k
     ⟨a.val, a.property.mem_configurations k⟩ a.property).exists
@@ -115,7 +123,9 @@ public noncomputable def endpointPartner : {c // P.IsCompletelyLabeled c} :=
 and only if they are distinct and joined in the configuration graph for $k$.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
-lecture notes of 8 September 2016, §6.7, pp. 177–178. -/
+lecture notes of 8 September 2016, §6.7, pp. 177–178, describes the two ends of each missing-label
+path in a nondegenerate game. The characterization of the chosen abstract partner by
+inequality and reachability is proved here. -/
 public theorem endpointPartner_eq_iff : P.endpointPartner k a = b ↔ b ≠ a ∧
     (P.configGraph k).Reachable ⟨a.val, a.property.mem_configurations k⟩
       ⟨b.val, b.property.mem_configurations k⟩ := by
@@ -140,7 +150,9 @@ twice returns the original completely labelled pair, and no completely labelled 
 own partner.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
-lecture notes of 8 September 2016, §6.7, pp. 177–178 (reversing the path). -/
+lecture notes of 8 September 2016, §6.7, pp. 177–178, explains that traversing the pivot path in
+reverse exchanges its two distinct endpoints in a nondegenerate game. The involution and
+absence of fixed points for the abstract partner function are proved here. -/
 public theorem endpointPartner_involutive_and_ne : Function.Involutive (P.endpointPartner k) ∧
     ∀ a, P.endpointPartner k a ≠ a := by
   have spec a := (P.endpointPartner_eq_iff k a _).1 rfl
