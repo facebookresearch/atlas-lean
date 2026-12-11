@@ -4,7 +4,7 @@ For an integer $\ell\ge0$, the spherical Bessel equation in the positive, dimens
 
 $$s^2F''(s)+2sF'(s)+\bigl(s^2-\ell(\ell+1)\bigr)F(s)=0.$$
 
-Write $j_\ell$ for the spherical Bessel function of the first kind: the solution regular at $s=0$. For boundary zero tests it suffices to specify its regular solution line, so a nonzero scalar multiple of the first-kind function may be used. In $j_\ell'$ the prime denotes differentiation with respect to $s$.
+The regular solution line consists of the solutions bounded as $s\downarrow0$. The spherical Bessel function of the first kind $j_\ell$ is a nonzero generator of this line; regularity alone does not fix its scalar normalization. Either boundary zero test is unchanged if this generator is multiplied by a nonzero constant. In $j_\ell'$ the prime denotes differentiation with respect to $s$.
 
 ## Depends on
 

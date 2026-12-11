@@ -6,6 +6,7 @@ Fix a radius $a>0$ and wave speed $c>0$. A classical product mode in the three-d
 
 - [Euclidean three-space](../../../potential-theory/harmonic-extension-to-a-half-space/r3.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the time and space factors are of class $C^2$.
 
 ## Sources
 

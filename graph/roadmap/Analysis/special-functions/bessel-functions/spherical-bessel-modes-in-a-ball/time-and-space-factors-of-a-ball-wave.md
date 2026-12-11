@@ -10,9 +10,13 @@ The spatial factor satisfies the same homogeneous wall condition as the wave: $v
 
 - [Separated wave and wall data in a ball](separated-wave-and-wall-data-in-a-ball.md)
 
+## Proof depends on
+
+- [Second-order Leibniz rule](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-pderiv-mul.md): the differentiations in time and in each spatial coordinate give $T''v=c^2T\Delta v$, since the other factor is independent of the differentiated variable.
+
 ## Expansion
 
-Attach the product separation of time from space and transfer of the homogeneous wall condition to the spatial factor in (8.1.17)–(8.1.19), p. 273.
+Attach the separation in (8.1.17)–(8.1.19), p. 273, using one time with $T\ne0$ and one interior point with $v\ne0$ to obtain the two equations everywhere and transfer the homogeneous wall condition without dividing at nodes.
 
 ## Sources
 

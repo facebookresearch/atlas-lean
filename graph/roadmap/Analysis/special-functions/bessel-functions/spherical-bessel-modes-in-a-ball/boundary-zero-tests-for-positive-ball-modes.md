@@ -16,8 +16,12 @@ The constant spatial Neumann mode has $\lambda=0$ and is separate from these pos
 
 ## Proof depends on
 
-- [Regular radial factor at positive separation constant](regular-radial-factor-at-positive-separation-constant.md)
+- [Regular radial factor at positive separation constant](regular-radial-factor-at-positive-separation-constant.md): for a nonzero mode the angular factor is nonzero somewhere on the sphere, so the wall condition for all angles imposes the corresponding scalar radial condition.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the radial derivative contributes a factor $\sqrt\lambda$, which is nonzero for precisely the range under consideration.
+
+## Expansion
+
+Attach the converse in (8.1.20)–(8.1.22), p. 274: for each positive root, the first-kind radial factor times a degree-$\ell$ spherical harmonic gives a nonzero spatial solution regular through the center, and a nonzero solution of the separated time equation gives the ball wave.
 
 ## Sources
 
