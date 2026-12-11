@@ -29,7 +29,7 @@ private def H (b : Bool) : Set (Set X) := {A | ∃ C ∈ tree b, (C : Set X) = A
 
 -- Two rooted binary tree topologies, not just arbitrary set families.
 private theorem binary (b : Bool) : IsBinaryHierarchy Finset.univ (tree b) := by
-  cases b <;> decide
+  cases b <;> unfold IsBinaryHierarchy <;> decide
 
 private theorem laminar (b : Bool) :
     ∀ C ∈ H b, ∀ D ∈ H b, C ⊆ D ∨ D ⊆ C ∨ Disjoint C D := by
@@ -44,8 +44,8 @@ private def v (b : Bool) : (Set.univ : Set (Set (Set X))) := ⟨H b, trivial⟩
 -- Changing both cherries cannot be one move. The crossing below the left pendant triple
 -- persists on the right after contraction, for any choice of left representative.
 example : ¬ (clusterSPRGraph Set.univ).Adj (v false) (v true) := by
-  apply not_clusterSPRGraph_adj_of_crossings (laminar false) (laminar true)
-    (B := (leftTriple : Set X)) ⟨leftTriple, by decide, rfl⟩
+  apply not_clusterSPRGraph_adj_of_crossings (H := v false) (K := v true)
+    (laminar false) (laminar true) (B := (leftTriple : Set X)) ⟨leftTriple, by decide, rfl⟩
   · refine ⟨cherryL false, ⟨_, by decide, rfl⟩, cherryL true, ⟨_, by decide, rfl⟩,
       0, by decide, 1, by decide, 2, by decide, ?_⟩
     decide

@@ -76,7 +76,8 @@ private def squareCycle : square.toGraph.toSimpleGraph.Walk (node4 1) (node4 1) 
 
 -- The cut-off is four, not five: the diamond reticulation has a four-edge underlying cycle.
 example : square.IsNontrivialReticulation hybrid4 :=
-  ⟨_, squareCycle, by decide, by decide, by decide⟩
+  ⟨_, squareCycle, by rw [SimpleGraph.Walk.isCycle_def, SimpleGraph.Walk.isTrail_def]; decide,
+    by decide, by decide⟩
 
 private lemma onlyHybrid4 (j : square.Reticulation) : j = hybrid4 := by
   have h : ∀ v : Fin 9, Fintype.card {e // square.tgt e = v} = 2 → v = 4 := by decide
