@@ -1,5 +1,7 @@
 # The general Cauchy theorem and integral formula (homology form)
 
+- [Integrals on polygonal boundaries](integrals-on-polygonal-boundaries/README.md)
+
 ## A single closed path
 
 - [Claim 2 in the proof of Cauchy's integral formula: `h` is holomorphic](exists-differentiable-of-is-homologous-t.md)
