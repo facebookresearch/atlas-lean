@@ -7,6 +7,7 @@ For case selection, iteration records the last $K$ bits of the selector, disting
 ## Depends on
 
 - [Linear safe recursion: the algebras BC⁻ and BC±](linear-safe-recursion-algebras.md)
+- [Binary successors](bc-succ.md)
 - [Light affine representation of a numeric function with normal and safe arguments](light-affine-representation-of-sorted-numeric-functions.md)
 
 ## Proof depends on

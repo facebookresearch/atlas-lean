@@ -1,13 +1,13 @@
-# Extracting binary output from a final machine configuration
+# Numeric output of an encoded final configuration
 
-For a machine with a fixed block code of width $L$, there is a $\mathrm{BC}^{\pm}$ function $\operatorname{extract}(c:)$ with one **normal** argument. If $c$ encodes a final configuration whose output starts under the head, extends to the right and has only blank tape outside it, the function returns the number represented by that output. An empty output represents zero.
+Consider a final configuration in the output convention of Murawski and Ong: a numeric binary word $w$ starts under the head and continues to the right, and every other cell is blank. Its output is the natural number with binary representation $w$; the empty word represents zero. In the block encoding this means reading the digit-symbol blocks in tape order, replacing $[0]$ and $[1]$ by the corresponding bits. The state, marker blocks and blank cells contribute no output digits. This defines the output on final configurations satisfying that convention, not on arbitrary bit strings.
 
-The decoder scans the configuration word by recursion on its binary notation. Its accumulator includes the $L$ flag bits $10^{L-1}$. A test on $2L$ low-order bits recognizes the flag followed by a complete block: a digit code contributes its bit, while a state, blank or marker block contributes none. Incomplete blocks remain in the accumulator for the next bit. Once the scan finishes, $L$ predecessors remove the flag. If $\operatorname{aux}$ denotes the accumulator function and $P(a)=\lfloor a/2\rfloor$, then $\operatorname{extract}(c:)=P^L(\operatorname{aux}(c:))$.
+Section 5.7 describes the target of a flagged scan: the accumulated output has the $L$ flag bits $10^{L-1}$ at its low end. The final operation $P^L$, where $P(a)=\lfloor a/2\rfloor$, removes those bits. This decoding specification does not assert that the scan's printed case table is an admissible term of the algebra.
 
 ## Depends on
 
-- [Linear safe recursion: the algebras BC⁻ and BC±](linear-safe-recursion-algebras.md)
 - [Block encoding of a Turing machine configuration for BC±](block-encoding-of-machine-configurations.md)
+- [Binary predecessor](bc-pred.md)
 
 ## Proof depends on
 
@@ -15,4 +15,4 @@ None.
 
 ## Sources
 
-- [A. S. Murawski and C.-H. L. Ong, *On an interpretation of safe recursion in light affine logic*, Theoretical Computer Science 318 (2004), 197–223](https://ora.ox.ac.uk/objects/uuid:1ecaf989-a3be-4dd6-9255-c5f3679209e4), Sections 5.4 and 5.7, in particular the flag, the $2L$-bit case table and the final $L$ predecessors on p. 217.
+- [A. S. Murawski and C.-H. L. Ong, *On an interpretation of safe recursion in light affine logic*, Theoretical Computer Science 318 (2004), 197–223](https://ora.ox.ac.uk/objects/uuid:1ecaf989-a3be-4dd6-9255-c5f3679209e4), Convention 2 (p. 199), the output convention in Section 5.4 (p. 215), and the description of output and final removal of the flag in Section 5.7 (p. 217).

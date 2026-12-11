@@ -33,6 +33,8 @@ where $\mathrm{step}_i(: u) = p(: S_{j_i}(u))$ for some $j_i \in \{0, 1\}$ and o
 ## Depends on
 
 - [Bellantoni–Cook safe-recursion function algebra](safe-recursion-function-algebra.md)
+- [Binary successors](bc-succ.md)
+- [Binary predecessor](bc-pred.md)
 
 ## Proof depends on
 

@@ -1,12 +1,14 @@
-# One machine transition on a safe configuration argument
+# A machine move permutes a complete six-block window
 
-For a fixed machine with block width $L$, one move on an encoded configuration is represented by a $\mathrm{BC}^{\pm}$ function $\operatorname{transition}(:c)$ with a single **safe** argument, provided the tape window contains the cells used by the move.
+Suppose the finite encoded tape contains the scanned cell **and both adjacent cells**. Write $a,b,c$ for the left, scanned and right symbols, $q$ for the state, and $M=0^L1^L$ for the two marker blocks. The complete local word before a move is $[a][q]M[b][c]$, where brackets denote the fixed $L$-bit code of one state or symbol. If the machine writes $b'$ and enters state $q'$, its new local word, with the marker in its ordinary order, is
 
-The six consecutive $L$-bit blocks around the head contain the symbol to its left, the state, the two marker blocks, the scanned symbol and its right neighbor. A selected permutation rewrites this window with the new state, symbol and head position. Replacing one code by another uses only a permutation of bits because all codes have the same number of ones. During the move the marker $0^L1^L$ is changed to $1^L0^L$. A first recursion on the safe word uses the $6L$-bit permutation table; a second uses a $2L$-bit table to restore the old marker order before the next move.
+- $[a][b'][q']M[c]$ for a right move;
+- $[q']M[a][b'][c]$ for a left move.
+
+In either case the new $6L$ bits are a permutation of the old ones: the state and symbol can each be recoded by a permutation because their codes have fixed length and equal weight, and the remaining change reorders blocks. Section 5.5 uses this observation for the permutation step of a recursion on a safe argument: it first reverses the order of the two marker blocks to mark the move, then restores their order. The local permutation statement does not cover a window with a missing neighbor, even for a move away from that boundary.
 
 ## Depends on
 
-- [Linear safe recursion: the algebras BC⁻ and BC±](linear-safe-recursion-algebras.md)
 - [Block encoding of a Turing machine configuration for BC±](block-encoding-of-machine-configurations.md)
 
 ## Proof depends on
@@ -15,4 +17,4 @@ None.
 
 ## Sources
 
-- [A. S. Murawski and C.-H. L. Ong, *On an interpretation of safe recursion in light affine logic*, Theoretical Computer Science 318 (2004), 197–223](https://ora.ox.ac.uk/objects/uuid:1ecaf989-a3be-4dd6-9255-c5f3679209e4), Section 5.5, “Transition” (p. 216), including the two displayed configurations for right and left moves.
+- [A. S. Murawski and C.-H. L. Ong, *On an interpretation of safe recursion in light affine logic*, Theoretical Computer Science 318 (2004), 197–223](https://ora.ox.ac.uk/objects/uuid:1ecaf989-a3be-4dd6-9255-c5f3679209e4), Section 5.4 (pp. 215–216) for equal-weight codes; Section 5.5 (p. 216) for the two displayed moves and the marker permutation.
