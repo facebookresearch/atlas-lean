@@ -28,6 +28,7 @@ Isolate the completed-rule Borel version, the independent tape realization prese
 - [Conditional success](../conditional-success.md)
 - [Joint success measurability](../joint-success-measurable.md)
 - [Seeded pointwise success](../seeded-pointwise-success.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 

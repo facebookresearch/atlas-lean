@@ -38,6 +38,9 @@ State the Gaussian reconstruction on a single affine test, the polynomial mass b
 - [Upper bounds for the weighted functional](../radius-weighted-functional-le-iff.md)
 - [Sphere law](../sphere-law.md)
 - [Angular error](../angular-error.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Proof depends on
 

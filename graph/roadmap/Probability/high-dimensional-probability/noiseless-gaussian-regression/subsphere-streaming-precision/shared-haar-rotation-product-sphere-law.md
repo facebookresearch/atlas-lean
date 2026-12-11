@@ -12,7 +12,7 @@ as measures on $E^t$. The same $Q$ is used at every coordinate. This boundary la
 
 ## Depends on
 
-None listed.
+- [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md)
 
 ## Proof depends on
 

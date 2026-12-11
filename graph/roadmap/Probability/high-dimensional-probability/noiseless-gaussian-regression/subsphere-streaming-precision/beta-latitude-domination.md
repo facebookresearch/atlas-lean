@@ -25,6 +25,8 @@ State the classification of block-orthogonally invariant laws by squared complem
 ## Depends on
 
 - [Beta density](../../../distributions/continuous/beta-distribution/beta-pdfreal-mul-pow.md)
+- [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on
 

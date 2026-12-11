@@ -25,6 +25,7 @@ State the one-half reflection obstruction and the logarithmic extraction for the
 - [Sphere law](../sphere-law.md)
 - [Conditional success](../conditional-success.md)
 - [Joint success measurability](../joint-success-measurable.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 

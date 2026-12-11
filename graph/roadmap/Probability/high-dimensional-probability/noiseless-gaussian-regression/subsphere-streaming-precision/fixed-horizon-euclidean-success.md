@@ -21,6 +21,8 @@ State the ambient-output cap bound and the one-seed finite-state continuation es
 - [Affine subsphere tests and fixed-horizon Gaussian streams](../models/subsphere-tests-and-fixed-horizon-streams.md)
 - [Characterization of Borel rules](../borel-rules-iff.md)
 - [Sphere law](../sphere-law.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 

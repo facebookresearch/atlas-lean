@@ -8,7 +8,7 @@ There is no strict dimension gap between $N$ and $E$ in this boundary statement.
 
 ## Depends on
 
-None listed.
+- [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md)
 
 ## Proof depends on
 

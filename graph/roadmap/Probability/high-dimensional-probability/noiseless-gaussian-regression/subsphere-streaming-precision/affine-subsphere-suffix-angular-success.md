@@ -28,6 +28,8 @@ Isolate the affine simulation with unused Gaussian coordinates, its preservation
 - [Characterization of Borel rules](../borel-rules-iff.md)
 - [Characterization of unit output concentration](../unit-concentrated-iff.md)
 - [Angular error](../angular-error.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
