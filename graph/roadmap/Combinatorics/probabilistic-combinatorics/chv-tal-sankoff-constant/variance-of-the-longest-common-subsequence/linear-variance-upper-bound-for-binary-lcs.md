@@ -1,23 +1,27 @@
 # Linear variance upper bound for binary LCS
 
-Let $n\ge 1$, and choose $X$ and $Y$ independently and uniformly from $\{0,1\}^n$. If $L_n=\mathrm{LCS}(X,Y)$ is the length of a longest common subsequence, then
+Let `$n\in\mathbb{N}$` with `$n\ge 1$`, and choose `$X$` and `$Y$` independently and uniformly from `$\{0,1\}^n$`. If `$L_n=\mathrm{LCS}(X,Y)$` is the length of a longest common subsequence, then
 
 $$
 \mathrm{Var}(L_n) \le \frac n2.
 $$
 
-## Depends on
-
-- [The finite set of pairs of binary strings](../uniform-binary-string-pairs.md), with the uniform probability law on its $4^n$ elements.
-- [Length of a longest common subsequence](../lcs-length.md)
-
-## Proof depends on
-
-- [Efron–Stein inequality for a finite product weight](../../../../Probability/concentration-inequalities/efron-stein-inequality/efron-stein-finite-iid-general.md), applied to the $2n$ independent uniform bits.
+Here variance is the population variance:
+`$\mathrm{Var}(L_n)=4^{-n}\sum_{(x,y)\in(\{0,1\}^n)^2}(\mathrm{LCS}(x,y)-\mathbb{E}[L_n])^2$`,
+where `$\mathbb{E}[L_n]$` is the uniform average of the LCS lengths over all ordered binary-string pairs.
 
 ## Expansion
 
 Derive the bound from the Efron–Stein inequality, as in Steele (1986).
+
+Statement prerequisites:
+
+- [The finite set of pairs of binary strings](../uniform-binary-string-pairs.md), with the uniform probability law on its $4^n$ elements.
+- [Length of a longest common subsequence](../lcs-length.md)
+
+Proof prerequisites:
+
+- [Efron–Stein inequality for a finite product weight](../../../../Probability/concentration-inequalities/efron-stein-inequality/efron-stein-finite-iid-general.md), applied to the $2n$ independent uniform bits.
 
 ## Sources
 
