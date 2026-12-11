@@ -35,8 +35,8 @@ private noncomputable abbrev coord (x : ℝ) := x ^ 2 * sin x⁻¹ + x / 2
 /-- **An oscillating perturbation of an invertible planar linear map.**
 Define $F(x,y)=(x^2\sin(1/x)+x/2,y)$ at $x\ne0$ and $F(0,y)=(0,y)$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.7,
-p. 58. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.5, Exercise 8.5.7, p. 58. -/
 noncomputable def oscillatingMap (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.1 ^ 2 * sin p.1⁻¹ + p.1 / 2, p.2)
 
@@ -69,9 +69,9 @@ private theorem deriv_off {x : ℝ} (hx : x ≠ 0) :
 The oscillating map $F$ is differentiable at every point of the plane. At each $(0,y)$ its
 derivative is an invertible linear operator, given by $(u,v)\mapsto(u/2,v)$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.7
-(a)–(b), p. 58. The source asks for invertibility at the origin; the statement along the whole
-vertical axis is derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.5, Exercise 8.5.7 (a)–(b), p. 58. The source asks for invertibility at the origin; the statement
+along the whole vertical axis is derived here. -/
 theorem differentiable_and_invertible_on_axis : Differentiable ℝ oscillatingMap ∧
     ∀ y : ℝ, ∃ e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ),
       HasFDerivAt oscillatingMap (e : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) (0, y) ∧
@@ -109,8 +109,9 @@ private lemma exists_negative_deriv {r : ℝ} (hr : 0 < r) :
 For every $y\in\mathbb R$ and every neighbourhood $U$ of $(0,y)$ there are distinct points of
 $U$ with the same image under $F(x,y)=(x^2\sin(1/x)+x/2,y)$, extended at $x=0$ by $(0,y)$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.7(c),
-p. 58. The extension from the origin to the whole vertical axis is derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.5, Exercise 8.5.7(c), p. 58. The extension from the origin to the whole vertical axis is derived
+here. -/
 theorem not_injOn_nhds_axis (y : ℝ) {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 (0, y)) :
     ¬InjOn oscillatingMap U := by
   intro hi
@@ -139,8 +140,9 @@ theorem not_injOn_nhds_axis (y : ℝ) {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 (0
 /-- **Failure of continuous differentiability despite an invertible pointwise derivative.**
 For each real $y$, the oscillating map is not $C^1$ at $(0,y)$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.7(d),
-p. 58. The pointwise failure along the entire vertical axis is derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.5, Exercise 8.5.7(d), p. 58. The pointwise failure along the entire vertical axis is derived
+here. -/
 theorem not_contDiffAt_axis (y : ℝ) : ¬ContDiffAt ℝ 1 oscillatingMap (0, y) := by
   intro hc
   obtain ⟨e, he, -⟩ := differentiable_and_invertible_on_axis.2 y
