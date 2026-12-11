@@ -39,7 +39,7 @@ example : edgeLaw 1 0 0 [true, true, false] = PMF.pure [false, false, true] := b
 -- Insertion is to the right: the first bit remains the parent's bit; the second one is fair.
 example : edgeLaw 0 0 1 [true] =
     (PMF.uniformFintype Bool).map (fun b => [true, b]) := by
-  simp [edgeLaw, PMF.toPMF_dirac, PMF.pure_map, PMF.map_bind, PMF.map, Function.comp_def]
+  simp [edgeLaw, PMF.toPMF_dirac, PMF.map, Function.comp_def]
 
 -- A positive-length sequence cannot meet the literal strict site bound at β = 0, even after
 -- restricting the experiment to a good event and renormalizing it.
