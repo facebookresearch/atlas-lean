@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/StrongGridOpposability.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1b5635e4cfcff3b76572e50c3be67ec1b7497630d9d7fe19aec93fb317f1bdab", "rationale": "Move strongGrid and its decidable adjacency instance from WantedExt/GraphTheory/SnortOppositionsWanted.lean, naming the instance instDecidableRelStrongGridAdj, and prove isAlmostOpposable_strongGrid with its original statement and docstring (Corollary 3 of On Graph Automorphisms Related to SNORT). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

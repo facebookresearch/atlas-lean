@@ -616,6 +616,22 @@ private theorem subst_of_bell (P p g : PowerSeries ℝ) (hp : P.subst (X * p) = 
   have hg := HasSubst.of_constantCoeff_zero' (show constantCoeff (X * g) = 0 by simp)
   rw [← subst_X_mul_series, ← subst_comp_subst_apply hp' hg, hp]
 
+/-- Common facts for composing the Bell arrays of `B` and `P`. Suppose `P(0) ≠ 0`,
+`P(X * p) = p`, `B(X * g) = g` and `B * (1 - r X) = 1 + s X + t X ^ 2`. Then, with
+`y = X * g`, `p(y) ≠ 0`, `1 - r y ≠ 0` and `g * (1 - r y) = 1 + s y + t y ^ 2`. -/
+private theorem bell_comp_nonzero_factors_and_substituted_relation (P B p g : PowerSeries ℝ)
+    (hP : constantCoeff P ≠ 0) {r s t : ℝ} (hB : B * (1 - C r * X) = 1 + C s * X + C t * X ^ 2)
+    (hp : P.subst (X * p) = p) (hg : B.subst (X * g) = g) :
+    p.subst (X * g) ≠ 0 ∧ 1 - C r * (X * g) ≠ 0 ∧
+      g * (1 - C r * (X * g)) = 1 + C s * (X * g) + C t * (X * g) ^ 2 := by
+  have hy := HasSubst.of_constantCoeff_zero' (show constantCoeff (X * g) = 0 by simp)
+  have hD0 : constantCoeff (p.subst (X * g)) ≠ 0 := by
+    rwa [subst_constant, ← hp, subst_constant]
+  refine ⟨fun he => hD0 (by simp [he]), fun he => by simpa using congrArg constantCoeff he, ?_⟩
+  have hBy := congrArg (substAlgHom hy) hB
+  simpa only [map_mul, map_sub, map_one, map_add, map_pow, coe_substAlgHom,
+    subst_C, ← C_apply, subst_X hy, hg] using hBy
+
 /-- Composing the Bell arrays for `B` and `P` gives the Bell series for `A`. -/
 private theorem compose_bell_series (P A B p b : PowerSeries ℝ) (hP : constantCoeff P ≠ 0)
     {r s t : ℝ}
@@ -627,20 +643,10 @@ private theorem compose_bell_series (P A B p b : PowerSeries ℝ) (hP : constant
   let y := X * b
   let D := p.subst y
   let f := X * (b * D)
-  have hy0 : constantCoeff y = 0 := by simp [y]
-  have hy := HasSubst.of_constantCoeff_zero' hy0
   have hf0 : constantCoeff f = 0 := by simp [f]
   have hf := HasSubst.of_constantCoeff_zero' hf0
   have hPf : P.subst f = D := subst_of_bell P p b hp
-  have hD0 : constantCoeff D ≠ 0 := by
-    rwa [subst_constant, ← hp, subst_constant]
-  have hD : D ≠ 0 := fun he => hD0 (by simp [he])
-  have hden : 1 - C r * y ≠ 0 := by
-    intro he
-    simpa [hy0] using congrArg constantCoeff he
-  have hBy := congrArg (substAlgHom hy) hB
-  simp only [map_mul, map_sub, map_one, map_add, map_pow, coe_substAlgHom,
-    subst_C, ← C_apply, subst_X hy, hb, y] at hBy
+  obtain ⟨hD, hden, hBy⟩ := bell_comp_nonzero_factors_and_substituted_relation P B p b hP hB hp hb
   have hAf := congrArg (substAlgHom hf) hA
   simp only [map_mul, map_sub, map_add, map_pow, coe_substAlgHom, subst_C,
     ← C_apply, subst_X hf, hPf] at hAf
@@ -648,7 +654,6 @@ private theorem compose_bell_series (P A B p b : PowerSeries ℝ) (hP : constant
   apply mul_right_cancel₀ (mul_ne_zero hD hden)
   have he : f = y * D := (mul_assoc _ _ _).symm
   rw [he] at hAf ⊢
-  change b * (1 - C r * y) = 1 + C s * y + C t * y ^ 2 at hBy
   linear_combination hAf - D ^ 2 * hBy
 
 end BellRiordan
@@ -915,28 +920,18 @@ private theorem compose_firstColumn (P Q Z B W p g d e : PowerSeries ℝ)
   let y := X * g
   let D := p.subst y
   let f := X * (g * D)
-  have hy0 : constantCoeff y = 0 := by simp [y]
-  have hy := HasSubst.of_constantCoeff_zero' hy0
+  have hy := HasSubst.of_constantCoeff_zero' (show constantCoeff y = 0 by simp [y])
   have hf := HasSubst.of_constantCoeff_zero' (show constantCoeff f = 0 by simp [f])
   have hp0 := HasSubst.of_constantCoeff_zero' (show constantCoeff (X * p) = 0 by simp)
   have hpy : (X * p).subst y = f := subst_X_mul_series p g
   have hPf : P.subst f = D := subst_of_bell P p g hp
-  have hD0 : constantCoeff D ≠ 0 := by
-    change constantCoeff (p.subst (X * g)) ≠ 0
-    rwa [subst_constant, ← hp, subst_constant]
-  have hD : D ≠ 0 := fun heq => hD0 (by simp [heq])
-  have hden : 1 - C r * y ≠ 0 := by
-    intro heq
-    simpa [hy0] using congrArg constantCoeff heq
-  have hBy := congrArg (substAlgHom hy) hB
+  obtain ⟨hD, hden, hBy⟩ := bell_comp_nonzero_factors_and_substituted_relation P B p g hP hB hp hg
   have hWy := congrArg (substAlgHom hy) hW
   have hZf := congrArg (substAlgHom hf) hZ
-  simp only [map_mul, map_sub, map_one, map_add, map_pow, coe_substAlgHom, subst_C,
-    ← C_apply, subst_X hy] at hBy hWy
+  simp only [map_mul, map_sub, map_one, map_add, coe_substAlgHom, subst_C,
+    ← C_apply, subst_X hy] at hWy
   simp only [map_mul, map_sub, map_add, map_pow, coe_substAlgHom, subst_C,
     ← C_apply, subst_X hf, hPf] at hZf
-  change B.subst (X * g) * (1 - C r * y) = 1 + C s * y + C t * y ^ 2 at hBy
-  rw [hg] at hBy
   have hfy : f = y * D := (mul_assoc _ _ _).symm
   have hZ' : Z.subst f = g * Q.subst f + W.subst y * (1 - y * Q.subst f) := by
     apply mul_right_cancel₀ (mul_ne_zero (pow_ne_zero 2 hD) hden)
