@@ -48,26 +48,44 @@ namespace Network
 
 variable {X : Type} [Fintype X] [DecidableEq X] {n m : ℕ}
 
-private def core (N : Network X n) : SimpleGraph (Fin n) :=
+/-- The simple graph on the internal vertices alone, before deletion. Its edges are exactly the
+nondiagonal pairs listed in `edges`, independently of the known- or unknown-order convention.
+Sources: internal-core presentation of van Iersel and Moulton, arXiv:1701.08982, §2. -/
+def core (N : Network X n) : SimpleGraph (Fin n) :=
   SimpleGraph.fromEdgeSet (N.edges : Set (Sym2 (Fin n)))
 
-private def links (N : Network X n) : X ⊕ Fin n → X ⊕ Fin n → Bool
+/-- Adjacency before deletion: a leaf is adjacent only to its parent, and two distinct internal
+vertices are adjacent when their unordered pair is in `edges`. Used for both order conventions.
+Sources: internal-core presentation of van Iersel and Moulton, arXiv:1701.08982, §2. -/
+def links (N : Network X n) : X ⊕ Fin n → X ⊕ Fin n → Bool
   | .inl _, .inl _ => false
   | .inl x, .inr i | .inr i, .inl x => decide (N.parent x = i)
   | .inr i, .inr j => decide (i ≠ j ∧ s(i, j) ∈ N.edges)
 
-private def degree (N : Network X n) (i : Fin n) : ℕ :=
+/-- For a finite label set the degree of an internal vertex counts its internal neighbours and
+its incident leaves. This is independent of any known-order restriction on competitors.
+Sources: van Iersel and Moulton, arXiv:1701.08982, §2. -/
+def degree (N : Network X n) (i : Fin n) : ℕ :=
   (univ.filter (fun j : Fin n => N.links (.inr i) (.inr j))).card +
     (univ.filter (fun x : X => N.parent x = i)).card
 
-private def crossing (N : Network X n) (S : Finset (Fin n)) : Finset (Sym2 (Fin n)) :=
+/-- The internal edges crossing from `S` to its complement. This cut does not refer to the
+order of any competing network.
+Sources: van Iersel and Moulton, arXiv:1701.08982, §2 (cut edges). -/
+def crossing (N : Network X n) (S : Finset (Fin n)) : Finset (Sym2 (Fin n)) :=
   N.edges.filter fun e => ∃ i ∈ S, ∃ j : Fin n, j ∉ S ∧ e = s(i, j)
 
-private def coreConnected (N : Network X n) : Prop :=
-  ∀ S : Finset (Fin n), S ≠ ∅ → S ≠ univ → (N.crossing S).Nonempty
+/-- The internal core is nonempty and no nonempty proper subset has an empty edge cut. This is
+connectivity of one core, independent of the known- or unknown-order comparison.
+Sources: van Iersel and Moulton, arXiv:1701.08982, Definition 2 (connectedness). -/
+def coreConnected (N : Network X n) : Prop :=
+  0 < n ∧ ∀ S : Finset (Fin n), S ≠ ∅ → S ≠ univ → (N.crossing S).Nonempty
 
--- Contracting all nontrivial blocks, including overlapping blocks, leaves exactly the bridges.
-private def component (N : Network X n) (i : Fin n) : Finset (Fin n) :=
+/-- The internal vertices that coalesce with `i` when contracting the blobs: those on the
+same side of every singleton-edge cut as `i`. Overlapping blobs coalesce. No restriction on
+competitor order is involved.
+Sources: van Iersel and Moulton, arXiv:1701.08982, Definition 2 and the split description. -/
+def component (N : Network X n) (i : Fin n) : Finset (Fin n) :=
   univ.filter fun j => ∀ S : Finset (Fin n), (N.crossing S).card = 1 → (i ∈ S ↔ j ∈ S)
 
 /-- With labelled leaves and `n` internal vertices, the core is connected, each internal vertex
@@ -106,20 +124,34 @@ def LevelAtMost (N : Network X n) (k : ℕ) : Prop :=
   ∀ S : Finset (Fin n), (N.core.induce (S : Set (Fin n))).IsVertexConnected 2 →
     (N.core.induce (S : Set (Fin n))).edgeSet.ncard + 1 ≤ S.card + k
 
-private def retained (N : Network X n) (x : X) : Finset (Fin n) :=
+/-- With a finite leaf set, deleting `x` retains all internal vertices except its parent when
+that parent had degree three. The order of the original competitor need not be known.
+Sources: van Iersel and Moulton, arXiv:1701.08982, §3, vertex deletion and suppression. -/
+def retained (N : Network X n) (x : X) : Finset (Fin n) :=
   if N.degree (N.parent x) = 3 then univ.erase (N.parent x) else univ
 
-private def present (N : Network X n) (x : X) : X ⊕ Fin n → Bool
+/-- A vertex is present in the card at `x` if it is a leaf other than `x` or a retained internal
+vertex. This test is identical for known and unknown order.
+Sources: van Iersel and Moulton, arXiv:1701.08982, §3, vertex deletion and suppression. -/
+def present (N : Network X n) (x : X) : X ⊕ Fin n → Bool
   | .inl y => decide (y ≠ x)
   | .inr i => decide (i ∈ N.retained x)
 
--- Only the neighbour of the removed leaf can become degree two. If it does, its other
--- two neighbours acquire a new edge even when an edge already joined them.
-private def multiplicity (N : Network X n) (x : X) (u v : X ⊕ Fin n) : ℕ :=
-  (N.links u v).toNat + (decide (N.degree (N.parent x) = 3 ∧ u ≠ v) &&
-    N.links u (.inr (N.parent x)) && N.links v (.inr (N.parent x))).toNat
+/-- Edge multiplicity in the card at `x`. Between surviving distinct neighbours of a suppressed
+parent, add one to the original adjacency count; edges incident with an absent vertex count
+zero. The formula is the same for cards in the known- and unknown-order conventions.
+Sources: van Iersel and Moulton, arXiv:1701.08982, §3, vertex deletion and suppression. -/
+def multiplicity (N : Network X n) (x : X) (u v : X ⊕ Fin n) : ℕ :=
+  if N.present x u && N.present x v then
+    (N.links u v).toNat + (decide (N.degree (N.parent x) = 3 ∧ u ≠ v) &&
+      N.links u (.inr (N.parent x)) && N.links v (.inr (N.parent x))).toNat
+  else 0
 
-private def matchesVia (N : Network X n) (M : Network X m) (x : X) (f : Fin n → Fin m) : Prop :=
+/-- The map `f` matches two leaf cards at `x` if it restricts to a bijection of surviving
+internal vertices and, extended by the identity on the labels, preserves edge multiplicities.
+This does not equate the original orders.
+Sources: van Iersel and Moulton, arXiv:1701.08982, §§2–3, equivalence of pseudo-networks. -/
+def matchesVia (N : Network X n) (M : Network X m) (x : X) (f : Fin n → Fin m) : Prop :=
   (N.retained x).image f = M.retained x ∧
   (∀ i ∈ N.retained x, ∀ j ∈ N.retained x, f i = f j → i = j) ∧
   ∀ u v, N.present x u → N.present x v →
@@ -193,6 +225,7 @@ private theorem star_retained (x : Fin 5) : (fiveStar.retained x).card = 1 := by
 
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 2000000 in
+-- Kernel reduction enumerates the finite internal edge sets and leaf attachments.
 private theorem twoCenters_not_three (E : Finset (Sym2 (Fin 2))) (p : Fin 5 → Fin 2) :
     let M : Network (Fin 5) 2 := ⟨E, p⟩
     (∀ i, 3 ≤ M.degree i) → ¬ (M.degree (p 0) = 3 ∧ M.degree (p 1) = 3 ∧ M.degree (p 2) = 3) := by
@@ -204,12 +237,11 @@ private theorem three_determine_star : fiveStar.Determines {0, 1, 2} := by
   have hc (x : Fin 5) (hx : x ∈ ({0, 1, 2} : Finset (Fin 5))) : (M.retained x).card = 1 :=
     (retained_card_eq (hcards x hx)).trans (star_retained x)
   have hn := hc 0 (by decide)
-  unfold retained at hn
-  split at hn <;> simp [Finset.card_erase_of_mem] at hn
-  all_goals
-    first | subst m; exact fiveStar_knownOrder M | skip
-  have hm : m = 2 := by omega
-  subst m
+  have hm : m = 1 ∨ m = 2 := by
+    unfold retained at hn
+    split at hn <;> simp [Finset.card_erase_of_mem] at hn <;> omega
+  rcases hm with rfl | rfl
+  · exact fiveStar_knownOrder M
   have hs (x : Fin 5) (hx : x ∈ ({0, 1, 2} : Finset (Fin 5))) : M.degree (M.parent x) = 3 := by
     by_contra h
     have := hc x hx
@@ -219,6 +251,7 @@ private theorem three_determine_star : fiveStar.Determines {0, 1, 2} := by
 
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 2000000 in
+-- Kernel reduction enumerates the finite internal edge sets and leaf attachments.
 private theorem cherry_witness : ∀ P : Finset (Fin 5), P.card = 2 →
     (cherry P).IsPhylogenetic ∧ (cherry P).IsPhylogeneticTree ∧
     ∀ x ∈ P, (cherry P).matchesVia fiveStar x (fun _ => 0) := by

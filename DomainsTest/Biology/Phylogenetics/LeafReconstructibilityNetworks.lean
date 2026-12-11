@@ -40,4 +40,11 @@ example : ¬ fiveStar.IsBinary ∧
   unfold IsBinary
   decide
 
+-- Suppressing a vertex of a triangle creates a parallel edge, not a single simple edge.
+private def triangle : Network (Fin 3) 3 :=
+  ⟨{s(0, 1), s(1, 2), s(0, 2)}, id⟩
+
+example : triangle.multiplicity 0 (.inr 1) (.inr 2) = 2 ∧
+    triangle.multiplicity 0 (.inr 0) (.inr 1) = 0 := by decide
+
 end Phylogenetics.LeafDeck.Tests
