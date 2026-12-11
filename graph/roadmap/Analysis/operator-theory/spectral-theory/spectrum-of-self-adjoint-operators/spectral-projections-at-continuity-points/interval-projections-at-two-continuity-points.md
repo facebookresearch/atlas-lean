@@ -1,0 +1,21 @@
+# Interval projections at two continuity points
+
+Suppose $A_n\to A$ in the strong resolvent sense and let $a<b$. Assume $P_A(\{a\})=P_A(\{b\})=0$. With $Q_n$ the projection onto the Hilbert space of $A_n$ (the identity on a fixed common space), the open and closed interval projections have the same strong limit:
+
+$$\operatorname{s-lim}_{n\to\infty}P_{A_n}((a,b))Q_n
+=\operatorname{s-lim}_{n\to\infty}P_{A_n}([a,b])Q_n
+=P_A((a,b))=P_A([a,b]).$$
+
+## Depends on
+
+- [Strong resolvent convergence on subspaces](strong-resolvent-convergence-on-subspaces.md)
+- [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
+
+## Proof depends on
+
+- [Half-line projections at a continuity point](half-line-projections-at-a-continuity-point.md): subtract the closed lower half-line from the open upper one for the open interval; use the open lower and closed upper half-lines for the closed interval.
+- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): spectral integration of indicators respects these differences.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=194), 2nd ed., AMS Graduate Studies in Mathematics 157, §6.6, interval subtraction immediately after Lemma 6.39 and Corollary 6.40, (6.54), p. 182.
