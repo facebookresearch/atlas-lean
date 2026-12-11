@@ -20,6 +20,10 @@ import Mathlib.Tactic.Tauto
 /-!
 # Synaptic arithmetic for counter-machine simulation
 
+The construction is formalized at module ports and sampled clock boundaries.
+`exists_simulating_circuit` gives the simulation, `circuit_accepts_iff` handles acceptance,
+and `timedBlock_fixed_period` checks execution against a common tick budget.
+
 Cabessa's network stores a finite control state in an additive plastic synapse and each
 unbounded counter in a geometric plastic synapse. The state trigger chain uses the absolute
 state distance, as in the supplementary implementation: for the two-state transition from
@@ -44,7 +48,9 @@ https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counte
 def triggerIndex (m i j : ℕ) : ℕ := 3 * (m - Nat.dist i j) + 1
 
 /-- For distinct states `i, j ≤ m`, the corrected entry cell belongs to the chain `1,…,3m`;
-the suffix starting there contains exactly `|j - i|` triples of neurons.
+the suffix starting there contains exactly `|j - i|` triples of neurons. For a transition
+from 1 to 0 in a two-state machine, the signed line-30 index is 7 (greater than 3),
+whereas the absolute-distance entry is 1.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 9 and Algorithm 1, lines 27–31;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
 theorem triggerIndex_spec {m i j : ℕ} (hi : i ≤ m) (hj : j ≤ m) (hne : i ≠ j) :
@@ -1453,7 +1459,7 @@ zero and one: use lower bound `1/4`, upper bound `3/4` and spacing `1/(4(m+1))` 
 On every input the corrected sampled network preserves every configuration (terminal included),
 all labels on executed transitions and accepting halts. One input-independent budget suffices
 for both regular and ε blocks.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, Eqs. (2)–(8) and the corrected Algorithm 1;
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, Eqs. (2)–(8), Algorithm 1;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem exists_simulating_circuit {m k : ℕ} (M : Machine m k) :
     ∃ lo hi η : ℚ, 0 < lo ∧ lo < hi ∧ hi < 1 ∧ 0 < η ∧ lo + m * η ≤ hi ∧
@@ -1587,7 +1593,8 @@ def timedProbe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Boundary k) (
     fun _ => false, fun _ => false, fun _ => false⟩
   serial (ticks (probeTick lo hi η) 6 s) fun t => wire (M.rows.filter t.out)
 
-private theorem runs_probe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Boundary k) (a : Option Bool) :
+private theorem runs_probe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ)
+    (x : Boundary k) (a : Option Bool) :
     Runs (timedProbe M lo hi η x a) (clockedProbe M lo hi η x a) 6 :=
   by
     unfold timedProbe clockedProbe
@@ -1644,7 +1651,8 @@ def timedDrive {m k : ℕ} (lo hi η : ℚ) (s : Boundary k) (r : Row m k) (x : 
 
 private theorem runs_drive {m k : ℕ} (lo hi η : ℚ) (c : Config m k) (phase : Bool) (r : Row m k)
     (x : InputCells) : Runs (timedDrive lo hi η (snapshot lo η c phase) r x)
-      (circuitDrive lo hi η (snapshot lo η c phase) r x) (max 5 (3 * trainLength m r.src r.dst)) := by
+      (circuitDrive lo hi η (snapshot lo η c phase) r x)
+      (max 5 (3 * trainLength m r.src r.dst)) := by
   rw [max_comm]
   unfold timedDrive circuitDrive
   apply runs_serial (runs_parallel (runs_chain _ _ _ _ _ _) (runs_counters r lo hi η c phase x))
@@ -1681,10 +1689,12 @@ private theorem budget_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (
     (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (c : Config m k) (phase : Bool) :
     let s := snapshot lo η c phase
     let n := 18 + max 5 (3*m)
-    timedBlock M lo hi η s n = some ((circuitBlock M lo hi η s).1, n - (circuitBlock M lo hi η s).2) := by
+    timedBlock M lo hi η s n =
+      some ((circuitBlock M lo hi η s).1, n - (circuitBlock M lo hi η s).2) := by
   let s := snapshot lo η c phase
   let n := 18 + max 5 (3*m)
-  change timedBlock M lo hi η s n = some ((circuitBlock M lo hi η s).1,n-(circuitBlock M lo hi η s).2)
+  change timedBlock M lo hi η s n =
+    some ((circuitBlock M lo hi η s).1, n - (circuitBlock M lo hi η s).2)
   have cap (r : Row m k) : 18 + max 5 (3 * trainLength m r.src r.dst) ≤ n := by
     dsimp [n]; gcongr; exact train_bound _ _ _
   have hn : 23 ≤ n := by dsimp [n]; omega
@@ -1695,7 +1705,8 @@ private theorem budget_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (
   have er (N : ℕ) (hc : 4 ≤ N) := eval_runs (runs_read s.input) N hc
   have ed (r : Row m k) (x : InputCells) (N : ℕ) (hc : max 5 (3 * trainLength m r.src r.dst) ≤ N) :
       timedDrive lo hi η s r x N = some (circuitDrive lo hi η s r x,
-        N - max 5 (3 * trainLength m r.src r.dst)) := eval_runs (runs_drive lo hi η c phase r x) N hc
+        N - max 5 (3 * trainLength m r.src r.dst)) :=
+          eval_runs (runs_drive lo hi η c phase r x) N hc
   have et {α β : Type} (f : α → β) (v : α) (N : ℕ) (hc : 1 ≤ N) := eval_runs (runs_tick f v) N hc
   unfold timedBlock circuitBlock
   cases he : lookup M c none with
@@ -1718,7 +1729,7 @@ ticks, independent of the word and transition. It finishes with the sampled succ
 halt) and exactly the unused ticks that pad the block to this period. An outer `none` would
 mean exhaustion; `some (none, _)` is an ordinary halt. Each charged tick advances a module or
 transmission line; parallel branches use the longer of the two actual executions.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1, real-time clock convention;
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem timedBlock_fixed_period {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
     (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) (s : Boundary k)
@@ -1735,5 +1746,25 @@ theorem timedBlock_fixed_period {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (
     simp only [hc, Option.map_some, Option.some.injEq] at h
     subst s
     exact budget_snapshot M h₀ h₁ hη hh c b
+
+/-- At the same transition count on a binary word, under `0 < lo`, `hi < 1`, positive
+spacing and `lo + mη ≤ hi`, the circuit reaches a halted configuration iff the machine does.
+This condition also covers a halt with unread input and is independent of acceptance.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, Eqs. (4)–(8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem circuit_halts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
+    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) :
+    (∃ s, sample (circuitStep M lo hi η) (initialNetwork k lo w) i = some s ∧
+      circuitStep M lo hi η s = none) ↔
+    ∃ c, sample (machineStep M) (initial m k w) i = some c ∧ machineStep M c = none := by
+  rw [sample_circuit M h₀ h₁ hη hh]
+  obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
+  rw [h]
+  cases hc : sample (machineStep M) (initial m k w) i with
+  | none => simp
+  | some c =>
+    simp only [Option.map_some, Option.some.injEq, exists_eq_left']
+    rw [circuitStep, circuit_eq M h₀ h₁ hη hh, block_snapshot M hη hh]
+    cases machineStep M c <;> simp
 
 end STDPCounterMachine
