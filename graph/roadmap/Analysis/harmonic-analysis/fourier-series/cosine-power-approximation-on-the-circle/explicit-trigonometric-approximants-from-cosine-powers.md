@@ -1,0 +1,34 @@
+# Explicit trigonometric approximants from cosine powers
+
+Let $f$ be a continuous complex function on $\mathbb T=\mathbb R/(2\pi\mathbb Z)$. For the kernels $K_n(x)=c_n(1+\cos x)^n$, the functions
+
+$$
+T_nf(x)=\int_{-\pi}^{\pi}K_n(x-y)f(y)\,dy
+$$
+
+are trigonometric polynomials: $T_nf(x)=\sum_{k=-n}^n b_{n,k}e^{ikx}$, where
+
+$$
+b_{n,k}=2^{-n}c_n\binom{2n}{n+k}\int_{-\pi}^{\pi}e^{-iky}f(y)\,dy.
+$$
+
+Moreover $\sup_{x\in\mathbb T}|T_nf(x)-f(x)|\to0$. Thus every continuous function on the circle is a uniform limit of these finite trigonometric sums.
+
+## Depends on
+
+- [Normalized powers of one plus cosine](normalized-powers-of-one-plus-cosine.md)
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../convolutions-and-translates-on-the-circle/t.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+
+## Proof depends on
+
+- [Concentration of the cosine-power kernels](concentration-of-the-cosine-power-kernels.md)
+- [Uniform approximation by positive circle kernels](uniform-approximation-by-positive-circle-kernels.md)
+- [Binomial modes of the cosine-power kernel](binomial-modes-of-the-cosine-power-kernel.md)
+- [Fourier characters at a difference](../fej-r-kernel-and-fej-r-s-theorem/fourier-sub-eq.md)
+- [Convolution of a function with a Fourier character](../fej-r-kernel-and-fej-r-s-theorem/fourier-integral-convolution.md): the single-character identity uses Haar probability; multiplying both sides by $2\pi$ converts it to length measure.
+
+## Sources
+
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=5), World Scientific, §7.1, Theorem 7.3 and its proof, pp. 152–153, including the formula for the polynomial coefficients on p. 153; convolution (7.2), p. 150.
