@@ -101,9 +101,9 @@ Let $T$ be an endomorphism of a finite-dimensional complex vector space $V$. The
 sum $V=U\oplus W$ with $U$ and $W$ both nonzero and $T$-invariant if and only if the minimal
 polynomial of $T$ is $(X-\lambda)^{\dim V}$ for some $\lambda\in\mathbb C$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§8C, exercise 14, p. 325](https://linear.axler.net/LADR4e.pdf#page=339), for nonzero $V$
-(chapter assumptions, p. 297). The zero-dimensional case is included here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§8C, Exercise 14, p. 325](https://linear.axler.net/LADR4e.pdf#page=339), for nonzero complex
+spaces. The zero-dimensional case is derived here. -/
 public theorem no_invariant_direct_sum_iff_minpoly (T : End ℂ V) :
     (∀ U W : Submodule ℂ V, U ∈ T.invtSubmodule → W ∈ T.invtSubmodule → IsCompl U W →
       U = ⊥ ∨ W = ⊥) ↔ ∃ a : ℂ, minpoly ℂ T = (X - C a) ^ finrank ℂ V := by
