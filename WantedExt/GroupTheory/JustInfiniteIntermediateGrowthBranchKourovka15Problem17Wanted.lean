@@ -17,6 +17,7 @@ finitely generated just infinite group of intermediate growth necessarily a bran
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.GroupTheory.GeneratorsGrowthRate
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.GroupTheory.Finiteness
 public import MathlibExt.GroupTheory.GroupGrowth
@@ -89,15 +90,6 @@ def IsBranchGroup (G : Type*) [Group G] : Prop :=
     (∀ (g : G) (v w : TreeVertex m), v.1 <+: w.1 ↔ (ρ g v).1 <+: (ρ g w).1) ∧
     (∀ v w : TreeVertex m, v.1.length = w.1.length → ∃ g : G, ρ g v = w) ∧
     ∀ n : ℕ, (rigidLevelStabilizer ρ n).FiniteIndex
-
-/-- **Growth rate of a finite generating family.** Let $P$ be a generating family of a group $G$
-indexed by $\{0, \dots, k-1\}$, and let $\beta_P(n)$ be the number of elements of $G$ whose word
-length with respect to $P$ is at most $n$, that is, which are products of at most $n$ members of
-$P$ and their inverses. The growth rate of $P$ is the real number
-$\omega(G, P) = \limsup_{n \to \infty} \beta_P(n)^{1/n}$. -/
-noncomputable def growthRate {G : Type*} [Group G] {k : ℕ} (P : Group.Generators G (Fin k)) : ℝ :=
-  Filter.limsup (fun n : ℕ => (Nat.card {g : G // P.wordLength g ≤ n} : ℝ) ^ ((1 : ℝ) / n))
-    Filter.atTop
 
 /-- **Just infinite groups.** A group $G$ is just infinite if it is infinite and every nontrivial
 normal subgroup of $G$ has finite index, that is, all proper quotients of $G$ are finite. -/

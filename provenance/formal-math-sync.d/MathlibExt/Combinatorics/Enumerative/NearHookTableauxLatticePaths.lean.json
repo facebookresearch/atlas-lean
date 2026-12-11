@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/NearHookTableauxLatticePaths.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5bbafeea29ff758b19bd65d5d73d391a81193c6a6ca96728762a01445d5a8590", "rationale": "Move the definitions and completed lemmas from WantedExt/Combinatorics/Enumerative/NearHookTableauxLatticePathsWanted.lean when proving the bijection for ξ, preserving their names, statements and docstrings. The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/NearHookTableauxLatticePathsWanted.lean that Formal-Math does not have yet (its backport is still owed). Follow the published definition of ψ by rotating the side labels up to the heart, preserving the existing path-code invariants and proving the original wanted statement without changing its type or docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

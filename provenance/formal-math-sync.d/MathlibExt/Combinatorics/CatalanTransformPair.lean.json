@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/CatalanTransformPair.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1f8c667b246a4eab808791421d1dcc5289fe72753495a52276f86ec482322270", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "bd02064579a5c57662de35f5cfd8d0d209243e9c970325dab9fb485be5896698"}
-  ]
-}
