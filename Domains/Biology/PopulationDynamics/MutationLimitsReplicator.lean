@@ -10,7 +10,9 @@ module
 
 public import MathlibExt.Analysis.Convex.SimplexInwardField
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Topology.Connected.TotallyDisconnected
 import Mathlib.Topology.UrysohnsLemma
@@ -386,6 +388,65 @@ theorem tendsto_reference_atTop (hf : ∀ i h, Continuous fun y => f y i h)
     have := (abs_le.mp hm).2
     change (u m i).weights h ≤ _
     linarith
+
+/-- Let finitely many populations have finite nonempty strategy sets. Suppose the ambient
+payoff map is continuously differentiable on an open neighborhood of the product of simplices.
+There is a nonnegative threshold independent of the positive reference profile above which the
+field has exactly one rest point. The proof uses a Lipschitz bound on the unmutated field; the
+threshold here is not asserted to be the spectral threshold.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Proposition 3.10,
+Appendix A, contraction argument in Proposition A.5. -/
+theorem exists_unique_high_mutation [Fintype ι] [∀ i, Nonempty (S i)]
+    (F : (∀ i, S i → ℝ) → ∀ i, S i → ℝ) {U : Set (∀ i, S i → ℝ)} (hU : IsOpen U)
+    (hΔ : ∀ x : ∀ i, StdSimplex ℝ (S i), (fun i h => (x i).weights h) ∈ U)
+    (hF : ContDiffOn ℝ 1 F U) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ c : ∀ i, StdSimplex ℝ (S i), (∀ i h, 0 < (c i).weights h) →
+      ∀ m > B, ∃! x, ∀ i h, field (fun z => F (fun i h => (z i).weights h)) c m x i h = 0 := by
+  classical
+  let W (x : ∀ i, StdSimplex ℝ (S i)) (i : ι) (h : S i) := (x i).weights h
+  let G (y : ∀ i, S i → ℝ) (i : ι) (h : S i) := y i h * (F y i h - ∑ k, y i k * F y i k)
+  have hW : Continuous W := continuous_pi fun i => continuous_pi fun h =>
+    (StdSimplex.continuous_weights_apply ℝ h).comp (continuous_apply i)
+  have hnear (y) (hy : y ∈ range W) : ContDiffAt ℝ 1 G y := by
+    obtain ⟨x, rfl⟩ := hy
+    have hF' := hF.contDiffAt (hU.mem_nhds (hΔ x))
+    dsimp [G]
+    fun_prop
+  have hloc : LocallyLipschitzOn (range W) G := by
+    intro y hy
+    obtain ⟨L, t, ht, hLt⟩ := (hnear y hy).exists_lipschitzOnWith
+    exact ⟨L, t, mem_nhdsWithin_of_mem_nhds ht, hLt⟩
+  obtain ⟨L, hL⟩ := hloc.exists_lipschitzOnWith_of_compact (isCompact_range hW)
+  have hf' : ∀ i h, Continuous fun x => F (W x) i h := by
+    intro i h
+    have hfW : Continuous (F ∘ W) :=
+      continuousOn_univ.mp (hF.continuousOn.comp hW.continuousOn (fun x _ => hΔ x))
+    exact (continuous_apply h).comp ((continuous_apply i).comp hfW)
+  refine ⟨L, L.coe_nonneg, fun c hc m hm => ?_⟩
+  obtain ⟨x, _, hx⟩ := exists_interior_equilibrium hf' hc (L.coe_nonneg.trans_lt hm)
+  refine ⟨x, hx, fun y hy => ?_⟩
+  have hdiff : G (W y) - G (W x) = m • (W y - W x) := by
+    funext i h
+    have hy' := hy i h
+    have hx' := hx i h
+    change W y i h * (F (W y) i h - ∑ k, W y i k * F (W y) i k) +
+      m * (W c i h - W y i h) = 0 at hy'
+    change W x i h * (F (W x) i h - ∑ k, W x i k * F (W x) i k) +
+      m * (W c i h - W x i h) = 0 at hx'
+    change G (W y) i h - G (W x) i h = m * (W y i h - W x i h)
+    dsimp only [G]
+    linarith only [hy', hx']
+  have hb := hL.dist_le_mul _ (mem_range_self y) _ (mem_range_self x)
+  rw [dist_eq_norm, dist_eq_norm, hdiff, norm_smul, Real.norm_eq_abs,
+    abs_of_pos (L.coe_nonneg.trans_lt hm)] at hb
+  have heq : W y = W x := by
+    by_contra hn
+    exact (not_lt_of_ge hb) (mul_lt_mul_of_pos_right hm (norm_pos_iff.mpr (sub_ne_zero.mpr hn)))
+  funext i
+  apply StdSimplex.ext
+  ext h
+  exact congrFun (congrFun heq i) h
 
 /-- For finite strategy sets, a forward profile curve for payoffs `f`, reference `c` and rate
 `M` has, in every coordinate and at every nonnegative time, right-hand-side derivative given by

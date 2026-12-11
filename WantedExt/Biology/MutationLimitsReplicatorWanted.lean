@@ -32,13 +32,22 @@ namespace PopulationDynamics.ReplicatorMutator
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (n : ι → ℕ)
 
-local notation "Δ" => (∀ i, StdSimplex ℝ (Fin (n i + 1)))
-local notation "E₀" => (∀ i, Fin (n i + 1) → ℝ)
-local notation "w" => (fun (x : Δ) (i : ι) (h : Fin (n i + 1)) => (x i).weights h)
+private abbrev Ambient (n : ι → ℕ) := ∀ i, Fin (n i + 1) → ℝ
 
-variable (F : E₀ → E₀) {U : Set E₀}
+private abbrev MixedProfile (n : ι → ℕ) := ∀ i, StdSimplex ℝ (Fin (n i + 1))
 
-local notation "f" => (fun x : Δ => F (w x))
+private abbrev profileWeights {n : ι → ℕ} (x : MixedProfile n) : Ambient n :=
+  fun i h => (x i).weights h
+
+private abbrev profilePayoff {n : ι → ℕ} (F : Ambient n → Ambient n) (x : MixedProfile n) :=
+  F (profileWeights x)
+
+local notation "Δ" => MixedProfile n
+local notation "w" => profileWeights (n := n)
+
+variable (F : Ambient n → Ambient n) {U : Set (Ambient n)}
+
+local notation "f" => profilePayoff F
 
 /-- Let there be finitely many populations with finitely many nonempty strategy sets, and let
 ambient payoffs be continuously differentiable on an open neighborhood of the simplex product.
