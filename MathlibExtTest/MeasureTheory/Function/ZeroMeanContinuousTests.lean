@@ -31,9 +31,24 @@ example (g : I → ℝ) (hg : Integrable g) (h : ∀ f : I →ᵇ ℝ,
 -- values at the two endpoints differ. The exercise therefore cannot assert pointwise constancy.
 example : ∃ c : ℝ, (fun x : I ↦ if x = 0 then (1 : ℝ) else 0) =ᵐ[volume] fun _ ↦ c := by
   apply exists_ae_const_of_zero_mean_interval_tests
-  · exact Measurable.ite (measurableSet_singleton 0) measurable_const measurable_const
+  · apply Measurable.aemeasurable
+    exact Measurable.ite (measurableSet_singleton 0) measurable_const measurable_const
   · exact ⟨1, fun x ↦ by split_ifs <;> norm_num⟩
   · intro f _ _
     apply integral_eq_zero_of_ae
     filter_upwards [(volume : Measure I).ae_ne 0] with x hx
+    simp [hx]
+
+-- The indicator of an arbitrary outer-null set is an admissible representative. No Borel
+-- measurability of the set is assumed, and the function is bounded at every point.
+example (s : Set I) (hs : volume s = 0) :
+    ∃ c : ℝ, s.indicator (fun _ ↦ (1 : ℝ)) =ᵐ[volume] fun _ ↦ c := by
+  have hz : s.indicator (fun _ ↦ (1 : ℝ)) =ᵐ[volume] fun _ ↦ 0 := by
+    filter_upwards [measure_eq_zero_iff_ae_notMem.mp hs] with x hx
+    simp [hx]
+  apply exists_ae_const_of_zero_mean_interval_tests (aemeasurable_const.congr hz.symm)
+  · exact ⟨1, fun x ↦ by by_cases hx : x ∈ s <;> simp [hx]⟩
+  · intro f _ _
+    apply integral_eq_zero_of_ae
+    filter_upwards [hz] with x hx
     simp [hx]

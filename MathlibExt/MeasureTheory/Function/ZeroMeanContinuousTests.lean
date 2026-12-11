@@ -50,10 +50,10 @@ private lemma centered_pairing_eq_zero {g : X → ℝ} (hg : Integrable g μ)
   rwa [integral_sub hfg (hf.mul_const _), integral_mul_const]
 
 /-- **Zero-mean bounded continuous tests characterize almost-everywhere constants.**
-Let $g$ be integrable under a Borel probability measure on a space where indicators of closed
-sets are pointwise limits of continuous functions taking values in $[0,1]$. Then $g$ equals its
-mean almost everywhere if and only if $\int fg=0$ for every bounded continuous real function
-$f$ with $\int f=0$.
+Let $g$ be integrable under a Borel probability measure on a space where each closed-set
+indicator is a pointwise limit of $[0,1]$-valued continuous functions that approximate it from
+above. Then $g$ equals its mean almost everywhere if and only if $\int fg=0$ for every bounded
+continuous real function $f$ with $\int f=0$.
 
 Source: derived here. The bounded measurable case on the unit interval is posed as an exercise
 in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §8.3, Exercise 8.10,
@@ -100,13 +100,13 @@ theorem ae_eq_mean_iff_zero_mean_continuous_tests [HasOuterApproxClosed X]
     exact sub_eq_zero.mp hx
 
 /-- **A bounded function annihilating zero-mean continuous tests is constant almost everywhere.**
-Suppose $g:[0,1]\to\mathbb R$ is bounded and measurable and its product with each continuous
-real $f$ of integral zero also has integral zero. Then $g$ equals a constant almost everywhere
-for Lebesgue measure on the unit interval.
+Suppose $g:[0,1]\to\mathbb R$ is bounded and Lebesgue measurable. If its product with each
+continuous real $f$ of integral zero has integral zero, then $g$ equals a constant almost
+everywhere for Lebesgue measure on the unit interval.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
 version 5.0, §8.3, Exercise 8.10, p. 76, https://bass.math.uconn.edu/. -/
-theorem exists_ae_const_of_zero_mean_interval_tests {g : I → ℝ} (hg : Measurable g)
+theorem exists_ae_const_of_zero_mean_interval_tests {g : I → ℝ} (hg : AEMeasurable g volume)
     (hb : ∃ B : ℝ, ∀ x, |g x| ≤ B)
     (h : ∀ f : I → ℝ, Continuous f → (∫ x, f x) = 0 → (∫ x, f x * g x) = 0) :
     ∃ c : ℝ, g =ᵐ[volume] fun _ ↦ c := by
