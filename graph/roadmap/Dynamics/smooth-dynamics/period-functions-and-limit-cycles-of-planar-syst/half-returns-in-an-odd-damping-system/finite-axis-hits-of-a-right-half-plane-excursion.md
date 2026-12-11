@@ -19,8 +19,8 @@ The two forward assertions use only the sign and regularity conditions, not oddn
 
 ## Expansion
 
-Attach the shifted-circle confinement and monotone-coordinate alternative (Lemma 7.2) for the forward hits; for the p. 218 reference arc, in reverse time from $(\beta,0)$ the height becomes positive and increases while $x$ decreases, excluding approach to $(0,0)$ (pp. 211, 216–218).
+Attach the shifted-circle confinement and monotone-coordinate alternative for the forward hits (§7.2, Lemma 7.7, p. 217; §7.1, Lemma 7.2, p. 211), and a justification of the backward hit for the reference point $(\beta,0)$ used on p. 218.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=228), AMS Graduate Studies in Mathematics 140, §7.2, Lemma 7.7, p. 217, using conditions (ii)–(iii), p. 216, and §7.1, Lemma 7.2, p. 211; the reference excursion through $(\beta,0)$ is singled out on p. 218, immediately after (7.28).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=228), AMS Graduate Studies in Mathematics 140, §7.2, conditions (ii)–(iii), p. 216, and the two forward assertions of Lemma 7.7, p. 217. The proof uses §7.1, Lemma 7.2, p. 211, whose proof is posed as an exercise in Problem 7.1, p. 214. For the backward assertion here, see the particular reference orbit through $(\beta,0)$ immediately after (7.28), p. 218.
