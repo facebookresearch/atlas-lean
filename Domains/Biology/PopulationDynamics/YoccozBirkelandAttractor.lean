@@ -25,8 +25,8 @@ import Mathlib.Tactic.Ring
 # The uncoupled Yoccoz–Birkeland renewal equation
 
 A state records the time of year and the mature female population over the last maximal
-lifespan. The renewal integral determines the population at the endpoint. The trapping
-region has a strictly positive floor; in particular it cannot absorb the zero solution.
+lifespan. The renewal integral determines the population at the endpoint. When `c₀ m₀ > 2`,
+the trapping region has a strictly positive floor and cannot absorb the zero solution.
 -/
 
 @[expose] public section
