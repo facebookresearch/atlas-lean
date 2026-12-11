@@ -159,16 +159,16 @@ theorem dotProduct_self_le_sum_sub_sq (G : RotationMap V L) (hconn : ∀ u v, G.
     _ ≤ N * (N * T) := mul_le_mul_of_nonneg_left hab hN0.le
     _ = N ^ 2 * T := by ring
 
-/-- **Spectral gap of a connected regular graph with loops.** If every vertex of the rotation
-map `G` is reachable from every other and every vertex carries a loop (a label `i` with
-`Rot (v, i) = (v, i)`), then `G` is an `(N, D, 1 - 1 / (2 D N²))`-graph, where `N = |V|` and
+/-- **Spectral gap of a connected regular graph with self-loops.** If every vertex of the rotation
+map `G` is reachable from every other and every vertex carries a self-loop (a label `i` with
+`(Rot (v, i)).1 = v`), then `G` is an `(N, D, 1 - 1 / (2 D N²))`-graph, where `N = |V|` and
 `D = |L|`. This is the special case, for graphs with a loop at every vertex and with the weaker
 constant `1 / (2 D N²)`, of O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008),
 Lemma 2.5 (cf. N. Alon and B. Sudakov, 2000), which gives `λ ≤ 1 - 1 / (D N²)` for connected
 non-bipartite `D`-regular graphs; the proof here bounds the Dirichlet form along a path and uses
-the loops for the bottom of the spectrum. -/
-theorem isNDLambdaGraph_of_reachable_of_loop (G : RotationMap V L)
-    (hconn : ∀ u v, G.Reachable u v) (hloop : ∀ v, ∃ i, G.rot (v, i) = (v, i)) :
+the self-loops for the bottom of the spectrum. -/
+theorem isNDLambdaGraph_of_reachable_of_selfLoop (G : RotationMap V L)
+    (hconn : ∀ u v, G.Reachable u v) (hloop : ∀ v, ∃ i, (G.rot (v, i)).1 = v) :
     G.IsNDLambdaGraph (1 - 1 / (2 * Fintype.card L * Fintype.card V ^ 2)) := by
   classical
   rcases isEmpty_or_nonempty V with hV | hV
@@ -220,6 +220,15 @@ theorem isNDLambdaGraph_of_reachable_of_loop (G : RotationMap V L)
     nlinarith
   exact abs_le.2 ⟨hlow, hup⟩
 
+/-- **Spectral gap of a connected regular graph with fixed-point loops.** The special case of
+`isNDLambdaGraph_of_reachable_of_selfLoop` where every vertex has a label `i` with
+`Rot (v, i) = (v, i)`: `G` is an `(N, D, 1 - 1 / (2 D N²))`-graph. -/
+theorem isNDLambdaGraph_of_reachable_of_loop (G : RotationMap V L)
+    (hconn : ∀ u v, G.Reachable u v) (hloop : ∀ v, ∃ i, G.rot (v, i) = (v, i)) :
+    G.IsNDLambdaGraph (1 - 1 / (2 * Fintype.card L * Fintype.card V ^ 2)) :=
+  G.isNDLambdaGraph_of_reachable_of_selfLoop hconn fun v =>
+    (hloop v).imp fun _ h => congrArg Prod.fst h
+
 /-! ### The walk parameter -/
 
 /-- **Rotation maps on at most one vertex.** If `|V| ≤ 1`, then `G` is an `(N, D, 0)`-graph: the
@@ -258,13 +267,14 @@ omit [DecidableEq V] in
 /-- **A connected regular multigraph with half its edges self-loops has an inverse-polynomial
 spectral gap.** Let `G` be a rotation map on `N = |V|` vertices with labels `L`, `D = |L|`, in
 which every vertex is reachable from every other. If at least half of the labels at every vertex
-are self-loops (`D ≤ 2 · #{i | Rot (v, i) = (v, i)}`), then
-`walkLambda G ≤ 1 - 1 / (2 N² D²)` (O. Reingold, *Undirected connectivity in log-space*, J. ACM
-55 (2008); the proof here goes through `isNDLambdaGraph_of_reachable_of_loop`, which gives the
-stronger `1 - 1 / (2 D N²)`). -/
+are self-loops (`D ≤ 2 · #{i | (Rot (v, i)).1 = v}`), then
+`walkLambda G ≤ 1 - 1 / (2 N² D²)`. This constant is derived here from
+`isNDLambdaGraph_of_reachable_of_selfLoop`, which gives the stronger `1 - 1 / (2 D N²)`; the
+inverse-polynomial gap is the starting point of O. Reingold, *Undirected connectivity in
+log-space*, J. ACM 55 (2008). -/
 theorem walkLambda_le_of_reachable_of_half_loops (G : RotationMap V L)
     (hconn : ∀ u v, G.Reachable u v)
-    (hloop : ∀ v, Fintype.card L ≤ 2 * Nat.card {i : L // G.rot (v, i) = (v, i)}) :
+    (hloop : ∀ v, Fintype.card L ≤ 2 * Nat.card {i : L // (G.rot (v, i)).1 = v}) :
     G.walkLambda ≤ 1 - 1 / (2 * Fintype.card V ^ 2 * Fintype.card L ^ 2) := by
   classical
   have hc0 : 0 ≤ 1 - 1 / (2 * (Fintype.card V : ℝ) ^ 2 * (Fintype.card L : ℝ) ^ 2) := by
@@ -279,17 +289,17 @@ theorem walkLambda_le_of_reachable_of_half_loops (G : RotationMap V L)
     rw [sub_nonneg, div_le_one (by linarith)]
     linarith
   refine G.walkLambda_le_of_isNDLambdaGraph hc0 fun hL => ?_
-  have hl : ∀ v, ∃ i, G.rot (v, i) = (v, i) := by
+  have hl : ∀ v, ∃ i, (G.rot (v, i)).1 = v := by
     intro v
     by_contra hne
     simp only [not_exists] at hne
-    have h0 : Nat.card {i : L // G.rot (v, i) = (v, i)} = 0 := by
+    have h0 : Nat.card {i : L // (G.rot (v, i)).1 = v} = 0 := by
       rw [Nat.card_eq_zero]
       exact Or.inl ⟨fun p => hne p.1 p.2⟩
     have h1 := hloop v
     have h2 : 0 < Fintype.card L := Fintype.card_pos
     omega
-  refine (G.isNDLambdaGraph_of_reachable_of_loop hconn hl).mono ?_
+  refine (G.isNDLambdaGraph_of_reachable_of_selfLoop hconn hl).mono ?_
   rcases isEmpty_or_nonempty V with hV | hV
   · simp
   have hN : (1 : ℝ) ≤ Fintype.card V := by exact_mod_cast Fintype.card_pos
@@ -308,11 +318,12 @@ omit [DecidableEq V] in
 /-- **A connected regular multigraph with self-loops has an inverse-polynomial spectral gap.**
 Let `G` be a rotation map on `N = |V|` vertices with labels `L`, `D = |L|`, in which every vertex
 is reachable from every other and every vertex carries at least one self-loop. Then
-`walkLambda G ^ 2 ≤ 1 - 1 / (D N³)` (O. Reingold, *Undirected connectivity in log-space*, J. ACM
-55 (2008); derived here from `isNDLambdaGraph_of_reachable_of_loop`; for `N = 1` the walk
-parameter is `0`). -/
+`walkLambda G ^ 2 ≤ 1 - 1 / (D N³)`. This constant is derived here from
+`isNDLambdaGraph_of_reachable_of_selfLoop` (for `N = 1` the walk parameter is `0`); the
+inverse-polynomial gap is the starting point of O. Reingold, *Undirected connectivity in
+log-space*, J. ACM 55 (2008). -/
 theorem walkLambda_sq_le_of_reachable_of_loop (G : RotationMap V L)
-    (hconn : ∀ u v, G.Reachable u v) (hloop : ∀ v, ∃ i, G.rot (v, i) = (v, i)) :
+    (hconn : ∀ u v, G.Reachable u v) (hloop : ∀ v, ∃ i, (G.rot (v, i)).1 = v) :
     G.walkLambda ^ 2 ≤ 1 - 1 / (Fintype.card L * Fintype.card V ^ 3) := by
   classical
   have h0 := G.walkLambda_nonneg'
@@ -336,7 +347,7 @@ theorem walkLambda_sq_le_of_reachable_of_loop (G : RotationMap V L)
     rw [sub_nonneg, div_le_one (mul_pos (mul_pos two_pos (by linarith)) (pow_pos (by linarith) 2))]
     nlinarith
   have hμ := G.walkLambda_le_of_isNDLambdaGraph hμ0 fun _ =>
-    G.isNDLambdaGraph_of_reachable_of_loop hconn hloop
+    G.isNDLambdaGraph_of_reachable_of_selfLoop hconn hloop
   have hsq := pow_le_pow_left₀ h0 hμ 2
   generalize G.walkLambda = lam at *
   generalize (Fintype.card V : ℝ) = N at *
@@ -362,10 +373,11 @@ theorem walkLambda_sq_le_of_reachable_of_loop (G : RotationMap V L)
 omit [DecidableEq V] in
 /-- **A connected regular multigraph with self-loops has an inverse-polynomial spectral gap,
 unsquared form.** Under the hypotheses of `walkLambda_sq_le_of_reachable_of_loop`,
-`walkLambda G ≤ 1 - 1 / (8 D N³)` (O. Reingold, *Undirected connectivity in log-space*, J. ACM
-55 (2008)). -/
+`walkLambda G ≤ 1 - 1 / (8 D N³)`. This constant is derived here from
+`isNDLambdaGraph_of_reachable_of_selfLoop`; the inverse-polynomial gap is the starting point of
+O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008). -/
 theorem walkLambda_le_of_reachable_of_loop (G : RotationMap V L)
-    (hconn : ∀ u v, G.Reachable u v) (hloop : ∀ v, ∃ i, G.rot (v, i) = (v, i)) :
+    (hconn : ∀ u v, G.Reachable u v) (hloop : ∀ v, ∃ i, (G.rot (v, i)).1 = v) :
     G.walkLambda ≤ 1 - 1 / (8 * Fintype.card L * Fintype.card V ^ 3) := by
   classical
   rcases isEmpty_or_nonempty V with hV | hV
@@ -378,7 +390,7 @@ theorem walkLambda_le_of_reachable_of_loop (G : RotationMap V L)
     rw [sub_nonneg, div_le_one (mul_pos (mul_pos two_pos (by linarith)) (pow_pos (by linarith) 2))]
     nlinarith
   have hμ := G.walkLambda_le_of_isNDLambdaGraph hμ0 fun _ =>
-    G.isNDLambdaGraph_of_reachable_of_loop hconn hloop
+    G.isNDLambdaGraph_of_reachable_of_selfLoop hconn hloop
   generalize G.walkLambda = lam at *
   generalize (Fintype.card V : ℝ) = N at *
   generalize (Fintype.card L : ℝ) = D at *
@@ -394,7 +406,7 @@ Let `G` be a `D`-regular multigraph on `N` vertices, given by a rotation map on 
 `L` (`N = |V|`, `D = |L|`), in which every vertex is reachable from every other, and let
 `walkLambda G` be its spectral expansion.
 (1) If at least half of the edges at every vertex are self-loops
-(`D ≤ 2 · #{i | Rot (v, i) = (v, i)}` for every `v`), then `walkLambda G ≤ 1 - 1 / (2 N² D²)`.
+(`D ≤ 2 · #{i | (Rot (v, i)).1 = v}` for every `v`), then `walkLambda G ≤ 1 - 1 / (2 N² D²)`.
 (2) If every vertex carries at least one self-loop, then `walkLambda G ^ 2 ≤ 1 - 1 / (D N³)`
 and `walkLambda G ≤ 1 - 1 / (8 D N³)`.
 These are the inverse-polynomial gaps that start Reingold's algorithm (O. Reingold, *Undirected
@@ -405,9 +417,9 @@ Modern Approach*, Cambridge University Press, 2009; S. Hoory, N. Linial and A. W
 `walkLambda_le_of_reachable_of_loop`. -/
 theorem walkLambda_spectralGap_of_reachable (G : RotationMap V L)
     (hconn : ∀ u v, G.Reachable u v) :
-    ((∀ v, Fintype.card L ≤ 2 * Nat.card {i : L // G.rot (v, i) = (v, i)}) →
+    ((∀ v, Fintype.card L ≤ 2 * Nat.card {i : L // (G.rot (v, i)).1 = v}) →
         G.walkLambda ≤ 1 - 1 / (2 * Fintype.card V ^ 2 * Fintype.card L ^ 2)) ∧
-      ((∀ v, ∃ i, G.rot (v, i) = (v, i)) →
+      ((∀ v, ∃ i, (G.rot (v, i)).1 = v) →
         G.walkLambda ^ 2 ≤ 1 - 1 / (Fintype.card L * Fintype.card V ^ 3) ∧
           G.walkLambda ≤ 1 - 1 / (8 * Fintype.card L * Fintype.card V ^ 3)) :=
   ⟨G.walkLambda_le_of_reachable_of_half_loops hconn, fun hloop =>
