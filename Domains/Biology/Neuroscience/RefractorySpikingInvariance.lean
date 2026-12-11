@@ -667,15 +667,21 @@ private lemma sweep_power_positive {K : ℕ} (τ : ℕ) (hτ : 0 < τ)
     (pow_nonnegative _ hP τ) x 0 y hdown hup
 
 /-- **Invariance of the target distribution under absolutely refractory spiking dynamics.**
-Let `p` satisfy the neural computability condition with membrane potentials `u`, and give each
-neuron an internal state `ζ k ∈ {0, …, τ}` with spike `z k = 1` iff `ζ k ≠ 0` (that is,
-`ζ k ≥ 1`). The single-neuron operator `T^k` changes only `ζ k`: from `{0, 1}` it moves to `τ`
-with probability `σ(u - log τ)` and otherwise to `0`; from `≥ 2` it counts down deterministically
-by one. If `p z > 0` for all `z`, each `T^k` preserves the joint law `p(ζ)`, the sweep
-`T = T^K ∘ ⋯ ∘ T^1` is irreducible and aperiodic, `p(ζ)` is its unique invariant law with
-marginal `p` on the spike variables, and spike samples converge to `p` after burn-in. The page
-states positivity; normalization is the source's distribution hypothesis, supplied here.
-Aperiodicity is stated as primitivity (all large-step transition probabilities positive).
+Let `K` neurons have spike vectors `z : Fin K → Bool`, let `τ` be a positive integer
+(`hτ : 0 < τ`), and let `p` be a mass function on spike vectors with `p z > 0` for every `z` and
+`∑ z, p z = 1`. Let the membrane potentials `u` satisfy the neural computability condition:
+`u z k` is the logarithm of the ratio of the conditional masses of `z k = 1` and `z k = 0` under
+`p`, the other coordinates of `z` held fixed. Each neuron has an internal state
+`ζ k ∈ {0, …, τ}`, and `spikeOf ζ` is the spike vector with `z k = 1` iff `ζ k ≠ 0` (that is,
+`ζ k ≥ 1`). The joint law is `jointDistribution p τ ζ = p(spikeOf ζ) / τ^#{k : ζ k ≠ 0}`. The
+single-neuron operator `T^k` changes only `ζ k`: from `{0, 1}` it moves to `τ` with probability
+`σ(u(z)_k - log τ)`, where `z = spikeOf ζ`, and otherwise to `0`; from `≥ 2` it counts down
+deterministically by one. Then each `T^k` preserves the joint law; the sweep
+`T = T^K ∘ ⋯ ∘ T^1` is irreducible and aperiodic and preserves the joint law, which is its only
+invariant probability distribution; the joint law's marginal on the spike variables is `p`; and
+from every initial state `x`, the `n`-step law of `T` converges to the joint law, and its marginal
+on the spike variables to `p`, as `n → ∞`. Aperiodicity is stated as primitivity (all
+large-step transition probabilities positive).
 
 Source: L. Buesing, J. Bill, B. Nessler, and W. Maass, "Neural dynamics as sampling: a model for
 stochastic computation in recurrent networks of spiking neurons", PLoS Computational Biology
