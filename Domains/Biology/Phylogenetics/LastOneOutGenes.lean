@@ -332,6 +332,12 @@ private lemma map_expMeasure_real_singleton {μ ℓ : ℝ} (hμ : 0 < μ) (hℓ 
     rw [this, expMeasure_real_Ioi hμ hℓ]
     simp [bitWeight]
 
+/-- The survival pattern `τ ↦ (i ↦ decide (ℓ i < τ i))` of times `τ : ι → ℝ` against
+thresholds `ℓ : ι → ℝ` is measurable. -/
+private lemma measurable_survivalPattern {ι : Type*} (ℓ : ι → ℝ) :
+    Measurable fun (τ : ι → ℝ) (i : ι) => decide (ℓ i < τ i) :=
+  measurable_pi_iff.2 fun i => (measurable_decide_lt (ℓ i)).comp (measurable_pi_apply i)
+
 -- Independent exponential times with rate `μ` exceed nonnegative thresholds `ℓ i`
 -- independently, with probabilities `e^{-μ ℓ i}`.
 private lemma measureReal_survival {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : ℝ} (hμ : 0 < μ)
@@ -341,15 +347,13 @@ private lemma measureReal_survival {ι : Type*} [Fintype ι] [DecidableEq ι] {�
   classical
   have := isProbabilityMeasure_expMeasure hμ
   set ν : ι → Measure Bool := fun i => (expMeasure μ).map fun t => decide (ℓ i < t) with hν
-  have hS : Measurable fun (τ : ι → ℝ) (i : ι) => decide (ℓ i < τ i) :=
-    measurable_pi_iff.2 fun i => (measurable_decide_lt (ℓ i)).comp (measurable_pi_apply i)
   have hmap : (Measure.pi fun _ : ι => expMeasure μ).map (fun τ i => decide (ℓ i < τ i)) =
       Measure.pi ν :=
     Measure.pi_map_pi (fun i => (measurable_decide_lt (ℓ i)).aemeasurable)
   have hA : MeasurableSet A := (Set.toFinite A).measurableSet
   have h1 : (Measure.pi fun _ : ι => expMeasure μ).real
       {τ | (fun i => decide (ℓ i < τ i)) ∈ A} = (Measure.pi ν).real A := by
-    rw [← hmap, map_measureReal_apply hS hA]
+    rw [← hmap, map_measureReal_apply (measurable_survivalPattern ℓ) hA]
     rfl
   have h2 : (Measure.pi ν).real A = ∑ ω ∈ univ.filter (· ∈ A), (Measure.pi ν).real {ω} := by
     rw [sum_measureReal_singleton]
@@ -559,33 +563,18 @@ private lemma oneLeafSum_node (μ ℓ : ℝ) {k : ℕ} (sub : Fin k → PlantedT
 
 private lemma noLeafProb_eq_noLeafSum {μ : ℝ} (hμ : 0 < μ) {T : PlantedTree ℝ}
     (hT : ∀ e, 0 ≤ T.label e) : noLeafProb μ T = noLeafSum μ T := by
-  have hset : {τ : T.Edge → ℝ | ∀ v, ¬ Retained T τ v} =
-      {τ | (fun e => decide (T.label e < τ e)) ∈ {ω | ∀ v, ¬ Alive T ω v}} := by
-    ext τ
-    simp only [Set.mem_ofPred_eq, retained_iff_alive]
-  rw [noLeafProb, lossTimes, hset, measureReal_survival hμ hT]
-  rfl
+  simp only [noLeafProb, retained_iff_alive]
+  exact measureReal_survival hμ hT {ω | ∀ v, ¬ Alive T ω v}
 
 private lemma lastOneOutProb_eq_oneLeafSum {μ : ℝ} (hμ : 0 < μ) {T : PlantedTree ℝ}
     (hT : ∀ e, 0 ≤ T.label e) : lastOneOutProb μ T = oneLeafSum μ T := by
-  have hset : {τ : T.Edge → ℝ | ∃! v, Retained T τ v} =
-      {τ | (fun e => decide (T.label e < τ e)) ∈ {ω | ∃! v, Alive T ω v}} := by
-    ext τ
-    simp only [Set.mem_ofPred_eq, retained_iff_alive]
-  rw [lastOneOutProb, lossTimes, hset, measureReal_survival hμ hT]
-  rfl
+  simp only [lastOneOutProb, retained_iff_alive]
+  exact measureReal_survival hμ hT {ω | ∃! v, Alive T ω v}
 
 private lemma measurableSet_lastOneOut (T : PlantedTree ℝ) :
     MeasurableSet {τ : T.Edge → ℝ | ∃! v, Retained T τ v} := by
-  have hS : Measurable fun (τ : T.Edge → ℝ) (e : T.Edge) => decide (T.label e < τ e) :=
-    measurable_pi_iff.2 fun e => (measurable_decide_lt (T.label e)).comp (measurable_pi_apply e)
-  have hset : {τ : T.Edge → ℝ | ∃! v, Retained T τ v} =
-      (fun (τ : T.Edge → ℝ) (e : T.Edge) => decide (T.label e < τ e)) ⁻¹'
-        {ω | ∃! v, Alive T ω v} := by
-    ext τ
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, retained_iff_alive]
-  rw [hset]
-  exact hS (Set.toFinite _).measurableSet
+  simp only [retained_iff_alive]
+  exact measurable_survivalPattern T.label (Set.toFinite {ω | ∃! v, Alive T ω v}).measurableSet
 
 end Patterns
 
