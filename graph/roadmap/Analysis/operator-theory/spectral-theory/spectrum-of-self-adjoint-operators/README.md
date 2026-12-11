@@ -7,3 +7,7 @@
 - [Spectrum bounds over all vectors](self-adjoint-spectrum-subset-icc.md)
 - [Singular sequences and the essential spectrum](mem-essential-spectrum-tfae.md)
 - [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)
+
+## Half-line differential operators
+
+- [Boundary angle on the free half-line](boundary-angle-on-the-free-half-line/README.md)
