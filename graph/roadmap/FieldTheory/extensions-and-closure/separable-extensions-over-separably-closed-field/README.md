@@ -1,5 +1,6 @@
 # Separable extensions over separably closed fields
 
+- [Root tests for separably closed fields](root-tests-for-separably-closed-fields/README.md)
 - [Number of embeddings into a separably closed field](alg-hom-card-eq-finrank-of-is-sep-closed.md)
 - [Evaluation of embeddings at an element](sep-closed-eval-alg-hom.md)
 - [Evaluation map on the base change to a separably closed field](sep-closed-tensor-hom.md)
