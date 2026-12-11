@@ -16,8 +16,8 @@ $$
 
 ## Proof depends on
 
-- [Inv coe](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/inv-coe.md): the south pole projects to zero.
-- [Inv infty](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/inv-infty.md): the north pole projects to infinity.
+- [Inv coe](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/inv-coe.md): reciprocation sends the finite value $0$ to $\infty$.
+- [Inv infty](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/inv-infty.md): reciprocation sends $\infty$ to $0$.
 
 ## Expansion
 
