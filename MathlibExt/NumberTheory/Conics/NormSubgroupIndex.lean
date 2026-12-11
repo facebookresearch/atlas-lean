@@ -48,12 +48,13 @@ Source: K. Conrad, [*Quaternion algebras*](https://kconrad.math.uconn.edu/blurbs
     rw [inv_mul_cancel, (norm_iff a b).mp ha, mul_one] at h
     exact h.symm.trans ((norm_iff 1 b).mp ⟨1,0,by simp⟩)
 
-/-- **Local quadratic norm index.** The subgroup of nonzero values of $x^2-by^2$ in
-$\mathbb Q_p$ has index two if $b$ is nonsquare and index one if $b$ is square. This
-includes the dyadic field.
+/-- **Local quadratic norm index.** Let $p$ be a prime and $b$ a nonzero element of
+$\mathbb{Q}_p$. The nonzero values of $x^2-by^2$ for $x,y\in\mathbb{Q}_p$ form a subgroup of
+$\mathbb{Q}_p^\times$ of index two if $b$ is nonsquare and index one if $b$ is square. This
+includes $p=2$.
 
 Source: J. Voight, [*Quaternion algebras*](https://quatalg.org/), v1.0.7u, §12.4,
-Lemma 12.4.6, pp. 188–189; the index is derived here as the kernel of the Hilbert character. -/
+Lemma 12.4.6, pp. 188–189. The index is computed here using the kernel of the Hilbert character. -/
 public theorem quadraticNormSubgroup_index (b : ℚ_[p]ˣ) [Decidable (IsSquare b)] :
     (quadraticNormSubgroup b).index = if IsSquare b then 1 else 2 := by
   have hm (a : ℚ_[p]ˣ) : a ∈ quadraticNormSubgroup b ↔ padicHilbertSymbol p a b = 1 := norm_iff _ _
