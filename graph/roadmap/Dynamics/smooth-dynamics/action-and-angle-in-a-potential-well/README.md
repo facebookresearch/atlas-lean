@@ -1,6 +1,6 @@
 # Action and angle in a one-dimensional potential well
 
-For a particle oscillating around a potential minimum, the action labels the periodic orbit and the angle records the phase along it.
+The pages here define the action and the angle of a periodic oscillation in a potential well, relate the period to the energy derivative of the action, and give the generating function and uniform angle motion on each energy curve.
 
 - [Action of a periodic oscillation](action-of-a-periodic-oscillation.md)
 - [Action integral between the turning points](action-between-the-turning-points.md)
