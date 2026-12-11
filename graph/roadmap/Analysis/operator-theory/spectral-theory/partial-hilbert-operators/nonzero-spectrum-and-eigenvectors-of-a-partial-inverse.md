@@ -14,6 +14,8 @@ Here $\sigma(T)$ is the complement of the resolvent set. A point $z$ is in that 
 - [Closedness of a partial linear map](closed-partial-linear-map.md): closedness refers to the operator graph, not to the domain.
 - [Range of a linear map as a subspace of its target](../../../../Algebra/modules/range-linear-map.md): the range is the domain of the partial inverse.
 - [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md): the eigenvector condition uses the indicated domain for each operator.
+- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the Hilbert space has a countable dense subset, as in the source's standing convention.
+- [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): the resolvent test requires the shifted map from its specified domain onto $H$ to be one-to-one and onto; $A$ itself need only be injective with dense range.
 
 ## Proof depends on
 
