@@ -26,6 +26,15 @@ The source's claims beyond the statement above. The source states: "A consequenc
 
 - [A transitive local consequence that holds over the finite MV-chains but not over the standard MV-algebra](finite-mv-chains-separate-transitive-consequence.md)
 
+## Expansion
+
+Clause 1 rests in the source (p. 16) on two steps, neither of which has a page:
+
+1. the coincidence of finitary propositional Łukasiewicz consequence over $[0,1]_{\mathrm{Ł}}$ and over the algebras $MV_n$, which the source cites from Hájek (reference [20]);
+2. Lemma 4.4 (p. 15), with its converse construction of a model over a large enough $MV_n$ (p. 16); this is step 3 of the proof on the page on [decidability over the standard MV-algebra](standard-lukasiewicz-local-consequence-decidable.md), and, as printed, it does not hold for models with a world that has no successor.
+
+A good expansion adds pages for them, each on a settling source and shared with that page.
+
 ## Sources
 
 - A. Vidal, "On transitive modal many-valued logics", *Fuzzy Sets and Systems* 407:97–114, 2021, [doi:10.1016/j.fss.2020.01.011](https://doi.org/10.1016/j.fss.2020.01.011); read as [arXiv:1904.01407v1](https://arxiv.org/abs/1904.01407v1), whose numbering and page numbers are used here: Section 2, pp. 3–5 (the algebras and classes), and Section 4, pp. 15–17 (Lemma 4.4, the coincidence of the minimal logics, Lemma 4.6 and Corollary 4.7).

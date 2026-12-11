@@ -4,7 +4,7 @@ For a class $\mathcal{C}$ of [safe many-valued Kripke models](../modal-many-valu
 
 ## Remarks
 
-The source states: "Along this work, we are focused in the restriction to transitive accessibility relations, i.e., those models such that for any $u, v, w \in W$, if $Ruv$ and $Rvw$ then $Ruw$. As usual, for an arbitrary class of models $\mathbb{C}$, we will denote the transitive models in it by $4\mathbb{C}$. Observe, however, this is only a naming convention, since we are not assuming in any case that the transitive logic corresponds to an extension of the minimal one by the 4 axiom(s) schemata." (p. 5), and: "given a class of models $\mathbb{C}$, we denote by $\omega\mathbb{C}$ the **finite models** in $\mathbb{C}$ (observe these are always safe and witnessed)." (p. 5).
+The source states: "Along this work, we are focused in the restriction to transitive accessibility relations, i.e., those models such that for any $u, v, w \in W$, if $Ruv$ and $Rvw$ then $Ruw$. As usual, for an arbitrary class of models $\mathbb{C}$, we will denote the transitive models in it by $4\mathbb{C}$. Observe, however, this is only a naming convention, since we are not assuming in any case that the transitive logic corresponds to an extension of the minimal one by the 4 axiom(s) schemata." (p. 5), and: "given a class of models $\mathbb{C}$, we denote by $\omega\mathbb{C}$ the **finite models** in $\mathbb{C}$" (p. 5).
 
 ## Depends on
 

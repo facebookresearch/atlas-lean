@@ -25,6 +25,15 @@ The source states: "**Theorem 3.1.** *The problem of determining whether $\varph
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
 
+## Expansion
+
+The proof reduces the source's numeric form of the Post correspondence problem (Definition 2.8, p. 6), whose undecidability the source cites from Post's paper (reference [24]), through [Proposition 3.9](pcp-reduces-to-transitive-local-nonconsequence.md), whose instances are lists of pairs of positive numbers in a base $s \geq 2$, no two pairs equal. The linked [undecidability of the Post correspondence problem](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md) is stated for lists of dominoes over a finite alphabet, whose words may be empty and which may repeat a domino, and no page connects the two. A good expansion adds a page, on a settling source, that states one of:
+
+- the undecidability of the numeric problem of the Proposition 3.9 page: lists of pairs of positive numbers in a base $s \geq 2$, no two pairs equal, with solutions of $k \geq 1$ indices;
+- the undecidability of the Post correspondence problem over lists of dominoes with [nonempty words](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/nonempty-words.md), together with a computable map from such lists to those numeric instances that preserves and reflects solvability, with its word and digit conventions.
+
+The page on [global consequence](../modal-many-valued-logics/global-consequence-undecidable.md) asks for the same change of representation.
+
 ## Sources
 
 - A. Vidal, "On transitive modal many-valued logics", *Fuzzy Sets and Systems* 407:97–114, 2021, [doi:10.1016/j.fss.2020.01.011](https://doi.org/10.1016/j.fss.2020.01.011); read as [arXiv:1904.01407v1](https://arxiv.org/abs/1904.01407v1), whose numbering and page numbers are used here: Section 2, Definition 2.5, p. 5, and Section 3, Theorem 3.1, p. 7, with its proof from Proposition 3.9, pp. 12–13.
