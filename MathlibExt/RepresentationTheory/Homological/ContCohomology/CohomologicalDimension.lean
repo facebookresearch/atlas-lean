@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.RepresentationTheory.Homological.ContCohomology.PositiveDegreeTorsion
 public import Mathlib.RepresentationTheory.Homological.ContCohomology.Basic
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.Data.ENat.Lattice
@@ -38,6 +39,9 @@ The modules range over the universe of `G`. The definitions make sense for any t
   and only if the vanishing condition holds at `n`.
 * `ContinuousCohomology.cohomologicalDimension_le_strictCohomologicalDimension`,
   `ContinuousCohomology.cohomologicalPDimension_le_cohomologicalDimension` and their companions.
+* `ContinuousCohomology.cohomologicalDimension_eq_iSup_and_strictCohomologicalDimension_eq_iSup`:
+  for a compact, zero-dimensional (for example profinite) `G`, `cd G = ⨆ p, cd_p G` and
+  `scd G = ⨆ p, scd_p G`, the suprema over the primes `p`.
 -/
 
 @[expose] public section
@@ -161,5 +165,96 @@ lemma strictCohomologicalPDimension_le_strictCohomologicalDimension :
   intro A _ hc q hq
   have := hn A hc q hq
   exact primaryComponent_eq_bot_of_subsingleton p _
+
+-- An element of an additive group killed by a positive integer is zero once every primary part
+-- of the group vanishes: otherwise a multiple of it has prime order `p`.
+private lemma eq_zero_of_forall_primaryComponent_eq_bot {M : Type*} [AddCommGroup M]
+    (h : ∀ p : Nat.Primes, AddCommMonoid.primaryComponent M p = ⊥) (x : M)
+    (hx : ∃ m : ℕ, 0 < m ∧ m • x = 0) : x = 0 := by
+  by_contra hne
+  have hfin : IsOfFinAddOrder x := isOfFinAddOrder_iff_nsmul_eq_zero.2 hx
+  have hd0 : 0 < addOrderOf x := hfin.addOrderOf_pos
+  have hd1 : addOrderOf x ≠ 1 := fun h1 ↦
+    hne (by rw [← one_nsmul x, ← h1, addOrderOf_nsmul_eq_zero])
+  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hd1
+  have hk : addOrderOf x / p ≠ 0 := (Nat.div_pos (Nat.le_of_dvd hd0 hpd) hp.pos).ne'
+  have hy : addOrderOf ((addOrderOf x / p) • x) = p := by
+    rw [addOrderOf_nsmul_of_dvd hk (Nat.div_dvd_of_dvd hpd), Nat.div_div_self hpd hd0.ne']
+  have hmem : (addOrderOf x / p) • x ∈ AddCommMonoid.primaryComponent M p :=
+    ⟨1, by
+      have h0 := addOrderOf_nsmul_eq_zero ((addOrderOf x / p) • x)
+      rw [pow_one]
+      rwa [hy] at h0⟩
+  rw [h ⟨p, hp⟩, AddSubmonoid.mem_bot] at hmem
+  rw [hmem, addOrderOf_zero] at hy
+  exact hp.one_lt.ne hy
+
+-- For `G` compact and zero-dimensional and `A` a discrete `G`-module with a jointly continuous
+-- action, `H^q(G, A)` in a positive degree `q` is trivial once all of its primary parts vanish:
+-- its classes are killed by positive integers (`exists_nsmul_eq_zero_of_discreteTopology`).
+private lemma subsingleton_of_forall_primaryComponent_eq_bot [CompactSpace G]
+    [ZeroDimensionalSpace G] (A : TopRep.{u} ℤ G) [DiscreteTopology A]
+    (hc : Continuous (fun x : G × A ↦ A.ρ x.1 x.2)) (q : ℕ) (hq : 0 < q)
+    (h : ∀ p : Nat.Primes,
+      AddCommMonoid.primaryComponent (continuousCohomology q A).toModuleCat p = ⊥) :
+    Subsingleton (continuousCohomology q A).toModuleCat := by
+  obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
+  have hA : ∀ a : A, IsOpen {g | A.ρ g a = a} := fun a ↦
+    (hc.comp (continuous_id.prodMk continuous_const)).isOpen_preimage {a} (isOpen_discrete _)
+  exact subsingleton_of_forall_eq 0 fun x ↦ eq_zero_of_forall_primaryComponent_eq_bot h x
+    (exists_nsmul_eq_zero_of_discreteTopology A hA n x)
+
+-- `cd G = ⨆ p, cd_p G` over the primes `p`, for compact, zero-dimensional `G`.
+theorem cohomologicalDimension_eq_iSup_cohomologicalPDimension [CompactSpace G]
+    [ZeroDimensionalSpace G] :
+    cohomologicalDimension G = ⨆ p : Nat.Primes, cohomologicalPDimension G p := by
+  refine le_antisymm ?_ (iSup_le fun p ↦ cohomologicalPDimension_le_cohomologicalDimension G p)
+  by_cases htop : (⨆ p : Nat.Primes, cohomologicalPDimension G p) = ⊤
+  · rw [htop]
+    exact le_top
+  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 htop
+  rw [← hn, cohomologicalDimension_le_iff]
+  intro A _ hc ht q hq
+  refine subsingleton_of_forall_primaryComponent_eq_bot G A hc q (by omega) fun p ↦ ?_
+  exact (cohomologicalPDimension_le_iff G p n).1
+    ((le_iSup (fun p : Nat.Primes ↦ cohomologicalPDimension G p) p).trans hn.ge) A hc ht q hq
+
+-- `scd G = ⨆ p, scd_p G` over the primes `p`, for compact, zero-dimensional `G`.
+theorem strictCohomologicalDimension_eq_iSup_strictCohomologicalPDimension [CompactSpace G]
+    [ZeroDimensionalSpace G] :
+    strictCohomologicalDimension G = ⨆ p : Nat.Primes, strictCohomologicalPDimension G p := by
+  refine le_antisymm ?_
+    (iSup_le fun p ↦ strictCohomologicalPDimension_le_strictCohomologicalDimension G p)
+  by_cases htop : (⨆ p : Nat.Primes, strictCohomologicalPDimension G p) = ⊤
+  · rw [htop]
+    exact le_top
+  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 htop
+  rw [← hn, strictCohomologicalDimension_le_iff]
+  intro A _ hc q hq
+  refine subsingleton_of_forall_primaryComponent_eq_bot G A hc q (by omega) fun p ↦ ?_
+  exact (strictCohomologicalPDimension_le_iff G p n).1
+    ((le_iSup (fun p : Nat.Primes ↦ strictCohomologicalPDimension G p) p).trans hn.ge) A hc q hq
+
+/-- **The cohomological dimension is the supremum of the cohomological `p`-dimensions.** Let `G`
+be a compact, zero-dimensional (for example profinite) topological group, and let `cd G`,
+`scd G`, `cd_p G` and `scd_p G` be the invariants `cohomologicalDimension`,
+`strictCohomologicalDimension`, `cohomologicalPDimension` and `strictCohomologicalPDimension` of
+this file, in `ℕ∞`: a discrete `G`-module is a topological representation `A : TopRep ℤ G`, in
+the universe of `G`, with the discrete topology on which `G` acts jointly continuously, and
+`H^q(G, A)` is `continuousCohomology q A`. Then, with the suprema taken over the prime numbers
+`p`,
+
+`cd G = ⨆ p, cd_p G` and `scd G = ⨆ p, scd_p G`.
+
+Source: J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic
+edition, version 2.3, Chapter III, §3, the remark after Definition (3.3.1), p. 172, for a profinite
+group `G`; the statement for compact, zero-dimensional `G`, with discrete modules modelled as
+above, is derived here. -/
+theorem cohomologicalDimension_eq_iSup_and_strictCohomologicalDimension_eq_iSup [CompactSpace G]
+    [ZeroDimensionalSpace G] :
+    cohomologicalDimension G = ⨆ p : Nat.Primes, cohomologicalPDimension G p ∧
+      strictCohomologicalDimension G = ⨆ p : Nat.Primes, strictCohomologicalPDimension G p :=
+  ⟨cohomologicalDimension_eq_iSup_cohomologicalPDimension G,
+    strictCohomologicalDimension_eq_iSup_strictCohomologicalPDimension G⟩
 
 end ContinuousCohomology
