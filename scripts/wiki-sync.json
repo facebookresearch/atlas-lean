@@ -115309,6 +115309,7 @@
 "MathlibExt.Computability.CommunicationComplexity.RectangleDAG.total": "25daa267a3bfc9a0",
 "MathlibExt.Computability.CommunicationComplexity.approxRank": "177ca9703a571f5c",
 "MathlibExt.Computability.CommunicationComplexity.blocked_disjointness_tradeoff": "329d5899d4d3c381",
+"MathlibExt.Computability.CommunicationComplexity.bounded_disjointness_rank": "c1be99f4ca2e9545",
 "MathlibExt.Computability.CommunicationComplexity.card_filter_apply_eq_apply_mul": "5184197500c0198a",
 "MathlibExt.Computability.CommunicationComplexity.card_le_two_pow_commComplexity": "f20dfd9582d03dc2",
 "MathlibExt.Computability.CommunicationComplexity.commComplexity": "344ad544a6be27f4",
