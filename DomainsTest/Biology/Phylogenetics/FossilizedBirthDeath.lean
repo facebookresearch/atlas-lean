@@ -52,6 +52,10 @@ example (h : ℝ) :
 example (p : GrowingRates) : treeDensity p (.tip 1) 3 = 0 := by
   simp [treeDensity, SampledTree.events]
 
+-- Distinct branches may both end at the present, but two positive-age events cannot tie.
+example : ¬ (SampledTree.split 3 (.ancestor 1 .extant) (.tip 1)).Dated 4 := by
+  norm_num [SampledTree.Dated, SampledTree.eventAges, List.disjoint_left]
+
 -- The age of the unary fossil cancels; the split and terminal-fossil ages do not.
 example (p : GrowingRates) {z : ℝ} (hz : 2 < z) (hz' : z < 4) :
     treeDensity p (.ancestor z (.split 2 (.tip 1) .extant)) 4 =

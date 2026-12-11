@@ -474,14 +474,16 @@ theorem factor_derivatives (p : GrowingRates) {t : ℝ} (ht : 0 ≤ t) :
   constructor
   · convert ((((hA.sub_const B).fun_div hplus hD).const_mul c).const_add S).div_const (2 * b)
       using 1
+    · rfl
     change p.1.death - S * ((S + c * ((A t - B) / (A t + B))) / (2 * b)) +
       b * ((S + c * ((A t - B) / (A t + B))) / (2 * b)) ^ 2 = _
     rw [hm]; field_simp [hD, hb.ne']; ring
   · convert (hE.const_mul 4).fun_div (hplus.pow 2) (pow_ne_zero 2 hD) using 1
+    · rfl
     change (2 * b * ((S + c * ((A t - B) / (A t + B))) / (2 * b)) - S) *
       (4 * E t / (A t + B) ^ 2) = _
-    dsimp only [Pi.pow_apply, Nat.cast_ofNat]
-    field_simp [hD, hb.ne']; ring
+    simp only [Pi.pow_apply, Nat.cast_ofNat, Nat.reduceSub, pow_one]
+    field_simp [hD, hb.ne'] <;> ring
 
 /-- Sufficient node data in the FBD density: number `n` of extant tips, number `k` of sampled
 ancestors, bifurcation ages `xᵢ`, and terminal-fossil ages `yᵢ` (their count is `m`).
