@@ -1,5 +1,6 @@
 # Restriction, induction and coinduction of representations
 
+- [Clifford theory](clifford-theory/README.md)
 - [Tensor Pow Obj Positive Carrier Equiv](tensor-pow-obj-positive-carrier-equiv.md)
 - [Res Tensor Iso](res-tensor-iso.md)
 - [Res Functor Core Monoidal](res-functor-core-monoidal.md)
