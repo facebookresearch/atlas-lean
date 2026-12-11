@@ -4,13 +4,13 @@ The limiting first gap has finite mean above Lévy index one and infinite mean a
 
 Let $S_0,\dots,S_n$ be the positions of a walk with $S_0=0$ and i.i.d. increments of continuous symmetric density $f$, and let $d_{1,n}$ be the difference of the largest two positions for $n\ge1$. Suppose $f(x)\sim A|x|^{-1-\mu}$ as $|x|\to\infty$, with $A>0$ and $0<\mu<2$. Let $D$ denote the [stationary first gap](stationary-first-gap-via-ladder-heights.md).
 
-- If $1<\mu<2$, then
+If $1<\mu<2$, then
 
-  $$
-  \lim_{n\to\infty}\mathbb E[d_{1,n}]=\mathbb E[D]=\tfrac12\mathbb E|X_1|<\infty.
-  $$
+$$
+\lim_{n\to\infty}\mathbb E[d_{1,n}]=\mathbb E[D]=\tfrac12\mathbb E|X_1|<\infty.
+$$
 
-- If $0<\mu\le1$, then $\mathbb E[D]=+\infty$ as an extended nonnegative expectation.
+If $0<\mu\le1$, then $\mathbb E[D]=+\infty$ as an extended nonnegative expectation.
 
 The first statement concerns convergence of expectations as well as convergence in law. The second concerns the stationary gap, not an inference from convergence in law about individual finite-trajectory means.
 
