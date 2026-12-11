@@ -48,21 +48,37 @@ integrable. The step length is one and the reset potential is zero.
 
 Sources: Cessac and Viéville (2008), §§2–3, Eqs. (7)–(20), doi:10.3389/neuro.10.002.2008. -/
 structure Network (N : ℕ) where
-  /-- Firing threshold, inclusive on the spiking side. -/
+  /-- Firing threshold, inclusive on the spiking side.
+
+Sources: Cessac and Viéville (2008), Eqs. (10)–(11), doi:10.3389/neuro.10.002.2008. -/
   θ : ℝ
-  /-- Leak time constant. -/
+  /-- Leak time constant.
+
+Sources: Cessac and Viéville (2008), Eq. (7), doi:10.3389/neuro.10.002.2008. -/
   τ : ℝ
-  /-- The leak time constant is strictly positive. -/
+  /-- The leak time constant is strictly positive.
+
+Sources: Cessac and Viéville (2008), Eqs. (7), (23), doi:10.3389/neuro.10.002.2008. -/
   τ_pos : 0 < τ
-  /-- Conductance at elapsed time `s`, given the full raster prefix of the step. -/
+  /-- Conductance at elapsed time `s`, given the full raster prefix of the step.
+
+Sources: Cessac and Viéville (2008), Eqs. (12)–(15), doi:10.3389/neuro.10.002.2008. -/
   g : List (Fin N → Bool) → Fin N → ℝ → ℝ
-  /-- Current at elapsed time `s`, given the same raster prefix. -/
+  /-- Current at elapsed time `s`, given the same raster prefix.
+
+Sources: Cessac and Viéville (2008), Eqs. (13), (16), doi:10.3389/neuro.10.002.2008. -/
   i : List (Fin N → Bool) → Fin N → ℝ → ℝ
-  /-- Conductance can be integrated on each unit step. -/
+  /-- Conductance can be integrated on each unit step.
+
+Sources: Cessac and Viéville (2008), Eq. (15), doi:10.3389/neuro.10.002.2008. -/
   integrable_g : ∀ h k, IntervalIntegrable (g h k) volume 0 1
-  /-- The leak gives a lower bound on the full conductance during each step. -/
+  /-- The leak gives a lower bound on the full conductance during each step.
+
+Sources: Cessac and Viéville (2008), Eq. (7), doi:10.3389/neuro.10.002.2008. -/
   leak_le : ∀ h k s, s ∈ Icc (0 : ℝ) 1 → τ⁻¹ ≤ g h k s
-  /-- The current weighted by the remaining step's attenuation is integrable. -/
+  /-- The current weighted by the remaining step's attenuation is integrable.
+
+Sources: Cessac and Viéville (2008), Eqs. (16)–(17), doi:10.3389/neuro.10.002.2008. -/
   integrable_input : ∀ h k, IntervalIntegrable
     (fun s => i h k s * Real.exp (-(∫ u in s..1, g h k u))) volume 0 1
 
