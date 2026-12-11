@@ -47,6 +47,14 @@ example : attachmentWeight prune ![2, 3] ![2, 4, 6] proposal 0 = 4 ∧
     attachmentWeight prune ![2, 3] ![2, 4, 6] proposal 2 = 2 := by
   norm_num [attachmentWeight, prune, proposal]
 
+-- The conditional law has two independent draws; multinomial selection uses 1/4 and 3/4,
+-- not half for each position, even when both Markov kernels are identities.
+open MeasureTheory ProbabilityTheory in
+example : offspringLaw 2 (![1, 3] : Fin 2 → ℝ) Kernel.id Kernel.id (![0, 1] : Fin 2 → Fin 2) =
+    Measure.pi (fun _ : Fin 2 ↦ ENNReal.ofReal (1 / 4) • Measure.dirac (0 : Fin 2) +
+      ENNReal.ofReal (3 / 4) • Measure.dirac (1 : Fin 2)) := by
+  norm_num [offspringLaw, Fin.sum_univ_two, Kernel.id_apply]
+
 -- Repeated offspring remain separate particles: the child with label 1 occurs twice.
 example : particleMean (![1, 3] : Fin 2 → ℝ) ![0, 1] (![0, 1, 1] : Fin 3 → Fin 2) = 6 / 7 := by
   norm_num [particleMean, Fin.sum_univ_three]
