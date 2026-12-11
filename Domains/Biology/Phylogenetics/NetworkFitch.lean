@@ -49,6 +49,9 @@ noncomputable def fitchCombine (M : Multiset (Finset S)) : Finset S × ℕ :=
 private theorem combine_nonempty (M : Multiset (Finset S)) : (fitchCombine M).1.Nonempty :=
   ⟨(Finite.exists_min (missedChildren M)).choose, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩⟩
 
+private lemma increment_eq_missed {M : Multiset (Finset S)} {i : S} (h : i ∈ (fitchCombine M).1) :
+    (fitchCombine M).2 = missedChildren M i := (Finset.mem_filter.mp h).2.symm
+
 private theorem combine_eq (M : Multiset (Finset S)) (T : Finset S) (n : ℕ) (hT : T.Nonempty)
     (lower : ∀ i, n ≤ missedChildren M i) (mem : ∀ i, missedChildren M i = n ↔ i ∈ T) :
     fitchCombine M = (T, n) := by
@@ -80,11 +83,11 @@ theorem fitchCombine_binary (A B : Finset S) (hab : (A ∪ B).Nonempty) :
     fitchCombine ({A} + {B} : Multiset _) =
       if (A ∩ B).Nonempty then (A ∩ B, 0) else (A ∪ B, 1) := by
   by_cases h : (A ∩ B).Nonempty
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     apply combine_eq _ _ _ h (fun _ => Nat.zero_le _)
     intro i
     by_cases ha : i ∈ A <;> by_cases hb : i ∈ B <;> simp [missedChildren, ha, hb]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     apply combine_eq _ _ _ hab
     · intro i
       have hn : ¬ (i ∈ A ∧ i ∈ B) := fun hi => h ⟨i, Finset.mem_inter.mpr hi⟩
@@ -146,8 +149,8 @@ vertex's post-order set, and the set at an original leaf is its observed singlet
 Sources: Kannan and Wheeler (2012), Algorithm 4, steps 2 and 4. -/
 noncomputable def fitchExtension (v : Option V) : N.State χ v := by
   refine ⟨(N.fitchAssign χ v).val, fun hv => ?_⟩
-  have hi := (N.fitchAssign χ v).property
-  rwa [fitchPost, dite_eq_left hv, Finset.mem_singleton] at hi
+  have leaf : (N.fitchPost χ v).1 = {χ ⟨v, hv⟩} := by rw [fitchPost, dite_eq_left hv]
+  exact Finset.mem_singleton.mp (leaf.le (N.fitchAssign χ v).property)
 
 /-- Algorithm 4's reported integer `UB`: add every post-order increment exactly once, then add
 one for each second parent whose state belongs to the reticulation's set but differs from its
@@ -175,7 +178,7 @@ private lemma post_count (v : Option V) (i : S) (hi : i ∈ (N.fitchPost χ v).1
     simp [hl]
   · rename_i hl
     rw [dite_eq_right hl]
-    have he := (Finset.mem_filter.mp hi).2.symm
+    have he := increment_eq_missed hi
     simpa only [missedChildren, miss, Multiset.map_add, Multiset.sum_add, Multiset.map_map,
       Function.comp_def, Finset.sum_eq_multiset_sum] using he
 
@@ -212,7 +215,7 @@ theorem fitch_cost_eq_UB :
   intro c
   let x (v : Option V) := (N.fitchAssign χ v).val
   let A (v : Option V) := (N.fitchPost χ v).1
-  let delta (i j : S) := if i = j then 0 else 1 : ℕ
+  let delta (i j : S) : ℕ := if i = j then 0 else 1
   have primary (w : V) : delta (x (N.parent w)) (x (some w)) =
       miss (A (some w)) (x (N.parent w)) := by
     by_cases h : x (N.parent w) ∈ A (some w)
