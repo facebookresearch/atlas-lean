@@ -14,11 +14,9 @@ At depth $x$ the temperature oscillation has amplitude $A_0e^{-\beta x}$ and lag
 ## Proof depends on
 
 - [Bounded complex amplitude for periodic heat conduction](bounded-complex-temperature-amplitude.md): use the real part of the bounded depth amplitude multiplied by the time factor.
-
-## Expansion
-
-Attach Euler’s formula for taking the real part of the separated complex exponential in Lebl, §5.3.2, p. 291 (§2.2.2, Theorem 2.2.2, p. 87).
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the scalar law factors the field into its real amplitude and $e^{i(\omega t-\beta x)}$.
+- [Identities of planar rotation matrices](../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): rotation of a real amplitude through $\omega t-\beta x$ has real part equal to that amplitude times the cosine of the angle.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §5.3.2, equations (5.11)–(5.12), p. 290, and the real steady temperature, phase delay and oscillation amplitude on p. 291.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §5.3.2, equations (5.11)–(5.12), p. 290, and the real steady temperature, phase delay and oscillation amplitude on p. 291. See also §2.2.2, Theorem 2.2.2, p. 87, for Euler’s formula.
