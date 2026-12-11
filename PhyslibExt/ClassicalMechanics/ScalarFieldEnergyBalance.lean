@@ -35,11 +35,10 @@ and follows from the general result.
 
 ## ii. Key results
 
-- `PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.scalar_field_energy_balance_of_isOpen`:
-  current formulas, local conservation, and finite-interval energy balance on an open time set.
-- `PhyslibExt.Physics.scalar_field_energy_balance`: the frozen statement, which keeps the
-  source's order-connectedness of `I` and `c > 0`; it is derived from
-  `PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.scalar_field_energy_balance_of_isOpen`.
+- `PhyslibExt.Physics.scalar_field_energy_balance`: current formulas, local conservation, and
+  finite-interval energy balance. This frozen statement keeps the source's order-connectedness
+  of `I` and `c > 0`; its proof goes through a private general version for any open time set
+  and real `c`.
 
 ## iii. Table of contents
 
@@ -286,8 +285,7 @@ The energy `E(t) = ∫ x in a..b, e(t, x)` is differentiable at every `t ∈ I`,
 right, so the outward flux at the left endpoint is `-j(t, a)`.
 
 The order-connectedness of `I` and `c > 0` are kept from the source; the proof uses neither, and
-`PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.scalar_field_energy_balance_of_isOpen`
-states the result for any open `I` and real `c`.
+the result holds for any open `I` and real `c`.
 
 Source: David Tong, *Classical Field Theory*, §1.1.1, Eqs. (1.10)–(1.15);
 §1.3.2, Eqs. (1.43)–(1.47); §1.3.1, Eqs. (1.34)–(1.35),
