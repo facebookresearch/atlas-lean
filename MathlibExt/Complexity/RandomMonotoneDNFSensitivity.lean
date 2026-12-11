@@ -39,9 +39,9 @@ output. Each natural subtraction means $\max\{u-v,0\}$ for its operands $u,v$; a
 neighboring layer contributes zero. The formula also counts empty terms and empty DNFs.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.6, Exercise 4.18(a–d), pp. 109–110.
-This is the finite first-moment calculation on a fixed layer rather than an asymptotic
-lower tail estimate for the sensitivity. -/
+May 2021 edition, Exercise 4.18(a–d), pp. 109–110, defines random monotone terms sampled with
+replacement and asks questions in a specified asymptotic width and size regime. The
+fixed-input counts and first-moment identities for the parameters stated here are proved here. -/
 theorem random_monotone_dnf_sensitivity (n w s : ℕ) (A : Finset (Fin n)) :
     let eval := fun (x : Fin s → Fin w → Fin n) (U : Finset (Fin n)) =>
       decide (∃ j, ∀ i, x j i ∈ U)
