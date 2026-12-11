@@ -15,8 +15,10 @@ $$
 and for every Borel set $A \subseteq D$,
 
 $$
-\mathbb{E}_{x_0}\!\left[\mu^\gamma(A)\right] = \sqrt{2\pi}\,\gamma \int_A R(x, D)^{\gamma^2/2}\, G_D(x_0, x)\, dx \in (0, \infty).
+\mathbb{E}_{x_0}\!\left[\mu^\gamma(A)\right] = \sqrt{2\pi}\,\gamma \int_A R(x, D)^{\gamma^2/2}\, G_D(x_0, x)\, dx \in [0, \infty),
 $$
+
+which is strictly positive when $A$ has positive Lebesgue measure.
 
 In particular, for the $\varepsilon$-thick point set $\mathcal{T}_\varepsilon^\gamma := \{x \in D : L_{x,\varepsilon}(\tau) \ge \gamma^2 \varepsilon (\log\varepsilon)^2\}$, the rescaled Lebesgue measure converges in $L^1$:
 
@@ -42,12 +44,12 @@ Break this Brownian multiplicative chaos theorem into intermediate results:
 ## Depends on
 
 - [Jego's Brownian multiplicative chaos approximations](jego-brownian-multiplicative-chaos-measure.md)
-- [Dembo–Peres–Rosen–Zeitouni Hausdorff dimension of planar Brownian thick points](dembo-peres-rosen-zeitouni-brownian-thick-points-dimension.md)
+- [Hausdorff dimension and maximum of planar Brownian thick points](planar-brownian-occupation-thick-point-spectrum.md)
 
 ## Proof depends on
 
 - [Jego's Brownian multiplicative chaos approximations](jego-brownian-multiplicative-chaos-measure.md)
-- [Dembo–Peres–Rosen–Zeitouni Hausdorff dimension of planar Brownian thick points](dembo-peres-rosen-zeitouni-brownian-thick-points-dimension.md)
+- [Hausdorff dimension and maximum of planar Brownian thick points](planar-brownian-occupation-thick-point-spectrum.md)
 
 ## Sources
 
