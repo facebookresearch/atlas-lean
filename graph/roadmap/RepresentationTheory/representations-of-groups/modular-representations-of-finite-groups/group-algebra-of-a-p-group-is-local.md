@@ -12,7 +12,7 @@ Let $k$ be a field of prime characteristic $p$ and let $P$ be a finite $p$-group
 ## Proof depends on
 
 - [The radical of a finite p-group algebra is the augmentation ideal](radical-of-a-p-group-algebra.md), to identify the radical
-- [Augmentation ideal of a group algebra](group-algebra-augmentation-ideal.md), since the augmentation maps onto the field $k$ and has kernel $I_P$
+- [Augmentation ideal of a group algebra](group-algebra-augmentation-ideal.md)
 - [A unital ring is local precisely when its radical quotient is a division ring](locality-and-the-radical-quotient.md), applied with radical quotient $k$
 
 ## Sources

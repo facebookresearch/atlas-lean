@@ -12,7 +12,7 @@ If $P$ is a finite $p$-group for a prime $p$ and $k$ is a field of characteristi
 ## Proof depends on
 
 - [Modules over a finite p-group with no invariants](../../group-cohomology/profinite-group-cohomology/discrete-coefficients/p-primary-modules-over-finite-p-groups.md), for a nonzero invariant vector in the underlying additive group, which is killed by $p$
-- [Simple module over a ring](../../../Algebra/modules/simple-module.md), since the line spanned by that vector is a nonzero submodule
+- [Simple module over a ring](../../../Algebra/modules/simple-module.md)
 
 ## Sources
 
