@@ -23,10 +23,10 @@ Attach the finite-dimensional tensor–endomorphism identification that sends th
 
 ## Sources
 
-- J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §5, subsection "Casimir operators", the setting on p. 50 and Proposition 5.17 with its proof, p. 51; invariant forms are symmetric by the definition on p. 41.
+Source: J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §5, subsection "Casimir operators", the setting on p. 50 and Proposition 5.17 with its proof, p. 51; invariant forms are symmetric by the definition on p. 41.
 
 ## Remarks
 
-Milne assumes finite dimension over a field (§5, p. 46) and starts the construction with a semisimple Lie algebra and a chosen nondegenerate invariant form (p. 50). In the notes after Proposition 5.18 (p. 52), he uses the Killing form to define the Casimir element of the algebra itself. P. Etingof, *Lie groups and Lie algebras*, lecture notes, arXiv:2201.09397v6 (2026), <https://arxiv.org/abs/2201.09397v6>, §18.3, pp. 91–92, works over an algebraically closed field of characteristic zero and defines the same quadratic Casimir element from an invariant inner product, for example the Killing form, and notes that it is independent of the basis and central.
+Milne assumes finite dimension over a field (§5, p. 46) and starts the construction with a semisimple Lie algebra and a chosen nondegenerate invariant form (p. 50). In the notes after Proposition 5.18 (p. 52), he uses the Killing form to define the Casimir element of the algebra itself.
 
 A related element is the Casimir operator of a representation: [The Casimir operator of a faithful representation](casimir-operator.md).

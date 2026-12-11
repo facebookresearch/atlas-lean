@@ -5,7 +5,8 @@ Let $k$ be an algebraically closed field of characteristic $0$ and $\mathfrak g$
 ## Depends on
 
 - [Semisimple Lie algebra](semisimple-lie-algebra.md)
-- [Semisimple and nilpotent elements of a Lie algebra](semisimple-and-nilpotent-elements.md)
+- [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
+- [Linear map](../../../modules/linear-map.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra.md)
@@ -16,11 +17,11 @@ Let $k$ be an algebraically closed field of characteristic $0$ and $\mathfrak g$
 
 ## Expansion
 
-Attach the additive Jordan decomposition of a matrix (Etingof, Proposition 16.21) and the bracket inclusion for generalized eigenspaces of an adjoint map (Lemma 19.1) as proof prerequisites.
+Attach the additive Jordan decomposition of an endomorphism and the commutation property of both its parts (Burde, Proposition 2.1.4(1,4), p. 38).
 
 ## Sources
 
-- P. Etingof, *Lie groups and Lie algebras*, lecture notes, arXiv:2201.09397v6 (2026), <https://arxiv.org/abs/2201.09397v6>: §19.1, opening hypotheses on p. 93 and Proposition 19.3 (Jordan decomposition in a semisimple Lie algebra) and its proof, p. 94; the proof also uses the Jordan decomposition of a matrix, Proposition 16.21, p. 85, and Lemma 19.1, pp. 93–94.
+Source: D. Burde, [*Lie algebras and representation theory*](https://homepage.univie.ac.at/Dietrich.Burde/papers/burde_70_lie_algebra_course.pdf), 2021 lecture notes, §2.1, Proposition 2.1.13 and the paragraph following it, p. 41, for the unique internal parts and their adjoints. For the centralizer assertion, see Proposition 2.1.4(1,4), p. 38, applied to the faithful adjoint representation identified in §2.3, p. 49.
 
 ## Remarks
 

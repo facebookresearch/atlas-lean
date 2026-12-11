@@ -20,10 +20,10 @@ Attach solvability under extension of the base field (Milne, Proposition 3.3, p.
 
 ## Sources
 
-- J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §3, Theorem 3.17 (Cartan's criterion) and its proof, p. 39.
+Source: J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §3, Theorem 3.17 (Cartan's criterion) and its proof, p. 39.
 
 ## Remarks
 
-Milne's Corollary 3.18 (p. 39) adds that a solvable Lie subalgebra $\mathfrak g$ of $\mathfrak{gl}(V)$ has $\operatorname{tr}_V(x \circ y) = 0$ for $x \in \mathfrak g$ and $y \in [\mathfrak g, \mathfrak g]$, and that $\mathfrak g$ is solvable as soon as $\operatorname{tr}_V(x \circ y) = 0$ for all $x, y \in [\mathfrak g, \mathfrak g]$. P. Etingof, *Lie groups and Lie algebras*, lecture notes, arXiv:2201.09397v6 (2026), <https://arxiv.org/abs/2201.09397v6>, Lemma 17.1, p. 86, proves that $\mathfrak g$ is solvable already when $\operatorname{tr}(x y) = 0$ for $x \in [\mathfrak g, \mathfrak g]$ and $y \in \mathfrak g$, in the proof of [Cartan's criterion for solvability](cartan-criterion-for-solvability.md), after reducing to an algebraically closed field of characteristic $0$.
+Milne's Corollary 3.18 (p. 39) adds that a solvable Lie subalgebra $\mathfrak g$ of $\mathfrak{gl}(V)$ has $\operatorname{tr}_V(x \circ y) = 0$ for $x \in \mathfrak g$ and $y \in [\mathfrak g, \mathfrak g]$, and that $\mathfrak g$ is solvable as soon as $\operatorname{tr}_V(x \circ y) = 0$ for all $x, y \in [\mathfrak g, \mathfrak g]$.
 
 Mathlib proves a related statement for representations: if the trace form of a representation $M$ of a Lie algebra $L$ over an integral domain of characteristic $0$, with $M$ free and Noetherian as a module, is zero, then $M$ is nilpotent as a module over $[L, L]$ ([LieModule.isNilpotent_derivedSeries_of_traceForm_eq_zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/CartanCriterion.lean#L175 "LieModule.isNilpotent_derivedSeries_of_traceForm_eq_zero")).

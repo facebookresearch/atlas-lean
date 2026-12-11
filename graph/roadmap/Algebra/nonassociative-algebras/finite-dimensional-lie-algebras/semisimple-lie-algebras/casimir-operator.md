@@ -29,10 +29,10 @@ be the *Casimir operator* of $(V, \rho)$. Then:
 
 ## Sources
 
-- J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §5, the definition (38) of the Casimir operator, p. 51, and Proposition 5.18 with its proof, p. 52, in the setting of the subsection "Casimir operators", p. 50; §5 assumes finite dimension over a field (p. 46), and the nondegeneracy invoked before (38) is Proposition 4.8, in characteristic zero (pp. 40, 42).
+Source: J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §5, the definition (38) of the Casimir operator, p. 51, and Proposition 5.18 with its proof, p. 52, in the setting of the subsection "Casimir operators", p. 50; §5 assumes finite dimension over a field (p. 46), and the nondegeneracy invoked before (38) is Proposition 4.8, in characteristic zero (pp. 40, 42).
 
 ## Remarks
 
 Milne, Chapter I, Proposition 4.8, p. 42, treats the nondegeneracy hypothesis in characteristic zero: [The trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md).
 
-Milne notes after Proposition 5.18 (p. 52) that $c_V$ is an automorphism of the $\mathfrak g$-module $V$ when $V$ is simple and $n \ne 0$ in $k$. P. Etingof, *Lie groups and Lie algebras*, lecture notes, arXiv:2201.09397v6 (2026), <https://arxiv.org/abs/2201.09397v6>, computes the trace in the proof of Lemma 18.6, pp. 92–93, for the summand $\mathfrak g'$ complementary to the kernel of the trace form: the dimension there is $\dim\mathfrak g'$.
+Milne notes after Proposition 5.18 (p. 52) that $c_V$ is an automorphism of the $\mathfrak g$-module $V$ when $V$ is simple and $n \ne 0$ in $k$.
