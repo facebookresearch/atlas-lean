@@ -39,9 +39,9 @@ its derivative in coordinate $i$ has norm at most $M_i\ge0$. Then the distance b
 and $f(y)$ is at most $\sum_i M_i|x_i-y_i|$ for every $x,y$. No joint differentiability is
 required.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise 8.4.5,
-p. 50. The source asks for continuity of a planar scalar function under a common bound; the
-weighted estimate and normed-space codomain are derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.4, Exercise 8.4.5, p. 50. The source asks for continuity of a planar scalar function under a
+common bound; the weighted estimate and normed-space codomain are derived here. -/
 theorem dist_le_sum_of_bounded_coordinate_derivs
     (hd : ∀ z i, Differentiable ℝ (fun t => f (update z i t)))
     (hb : ∀ z i t, ‖deriv (fun u => f (update z i u)) t‖ ≤ M i) (x y : ι → ℝ) :
@@ -65,9 +65,9 @@ suppose every coordinate slice is differentiable everywhere, and the derivative 
 slice in coordinate $i$ is bounded by $M_i\ge0$. Then the whole function is Lipschitz with
 constant $\sum_i M_i$, even if the coordinate derivatives are not continuous.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise 8.4.5,
-p. 50. The quantitative finite-coordinate conclusion for a normed-space target is derived here;
-the source asks for joint continuity in two real coordinates. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.4, Exercise 8.4.5, p. 50. The quantitative finite-coordinate conclusion for a normed-space target
+is derived here; the source asks for joint continuity in two real coordinates. -/
 theorem lipschitzWith_sum_of_bounded_coordinate_derivs
     (hd : ∀ z i, Differentiable ℝ (fun t => f (update z i t)))
     (hb : ∀ z i t, ‖deriv (fun u => f (update z i u)) t‖ ≤ M i) : LipschitzWith (∑ i, M i) f := by
@@ -84,8 +84,8 @@ Suppose both coordinate partial derivatives of a real-valued function on $\mathb
 at every point, and both absolute values are bounded everywhere by the same real number $M$.
 Then the function is continuous on the plane.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise 8.4.5,
-p. 50. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.4, Exercise 8.4.5, p. 50. -/
 theorem continuous_of_bounded_planar_partials {g : ℝ × ℝ → ℝ} {C : ℝ}
     (hx : ∀ y, Differentiable ℝ (fun x => g (x, y)))
     (hy : ∀ x, Differentiable ℝ (fun y => g (x, y)))
