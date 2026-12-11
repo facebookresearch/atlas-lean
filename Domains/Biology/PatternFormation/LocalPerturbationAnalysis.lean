@@ -192,7 +192,8 @@ Sources: derived here from Liu, Rens and Edelstein-Keshet, J. Math. Biol. 82 (20
 theorem mem_spectrum_onMass_iff (f : ℝ → ℝ → ℝ) (m u l : ℝ) (z : ℂ) :
     z ∈ spectrum ℂ ((jacobianMatrix (fun p : Fin 2 → ℝ =>
       ![f (p 0) (m - p 0), f (p 1) (m - p 0)]) ![u, l]).map (algebraMap ℝ ℂ)) ↔
-      z = (deriv (fun y => f y (m - y)) u : ℂ) ∨ z = (deriv (fun y => f y (m - u)) l : ℂ) := by
+      z = Complex.ofReal (deriv (fun y => f y (m - y)) u) ∨
+        z = Complex.ofReal (deriv (fun y => f y (m - u)) l) := by
   let J := jacobianMatrix (fun p : Fin 2 → ℝ =>
     ![f (p 0) (m - p 0), f (p 1) (m - p 0)]) ![u, l]
   have h01 : J 0 1 = 0 := by simp [J, MetaMathlibExt.jacobianMatrix_apply]
