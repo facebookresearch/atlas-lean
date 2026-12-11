@@ -1,5 +1,6 @@
 # Riemann mapping theorem
 
+- [Square roots and extremal disc maps](square-roots-and-extremal-disc-maps/README.md)
 - [Riemann mapping theorem](riemann-mapping-normalized.md)
 - [Open unit disc](unit-disk.md)
 - [Admissible maps into the unit disc](admissible-family.md)
