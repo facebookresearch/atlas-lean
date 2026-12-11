@@ -1,25 +1,18 @@
 # Conservation of total energy for a classical Dirichlet wave
 
-Let $\Omega\subset\mathbb R^n$ be a bounded open set with $C^1$ boundary. Let $u$ be a real classical solution, twice continuously differentiable up to the boundary, of
+Let $\Omega\subset\mathbb R^n$ be a bounded open set with smooth boundary, and let $0<T<\infty$. Suppose $u$ is a real classical wave on $\Omega\times(0,T)$, twice continuously differentiable up to the boundary, satisfying $u_{tt}=\Delta_x u$. Assume that $u=0$ on the lateral boundary $\partial\Omega\times[0,T]$ and that $u(\cdot,0)=0$ on $\Omega$. Its total energy is
 
 $$
-u_{tt}=\Delta_xu\quad (x\in\Omega,\ t\in\mathbb R),
-\qquad u(x,t)=0\quad (x\in\partial\Omega,\ t\in\mathbb R)
+ E(t)=\frac12\int_\Omega\left(u_t(x,t)^2+|\nabla_x u(x,t)|^2\right)\,dx.
 $$
 
-with initial displacement $u(\cdot,0)=g$ and initial velocity $u_t(\cdot,0)=h$. Then the total energy
-
-$$
- E(t)=\frac12\int_\Omega\left(u_t(x,t)^2+|\nabla_x u(x,t)|^2\right)\,dx
-$$
-
-satisfies $E'(t)=0$ and is constant in time.
+Then $E'(t)=0$ for $0<t<T$, and $E(t)=E(0)$ for $0\le t\le T$. No zero initial velocity is required.
 
 ## Depends on
 
 - [Energy density and flux of a classical scalar wave](energy-density-and-flux-of-a-classical-wave.md)
 - [Real $n$-space with the Euclidean norm](../../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Domain with `Cᵏ` boundary](../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md): order one for the classical divergence theorem.
+- [Domain with `Cᵏ` boundary](../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md): the spatial boundary is smooth.
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Classical time derivative](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
@@ -40,11 +33,12 @@ satisfies $E'(t)=0$ and is constant in time.
 
 ## Expansion
 
-Attach the application of the boundary-flux formula to the closure of the bounded open domain with $C^1$ boundary and the vanishing of that flux from the time-independent zero boundary values in Hunter §7.1.1, p. 212 (Theorem 1.46, p. 17).
+Attach Green’s first identity on a smooth bounded domain, with the boundary integrand vanishing because the lateral value is zero for all times (Kinnunen, §4.1, Theorem 4.5(1), p. 99, and §6.7, p. 190).
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=218), UC Davis lecture notes, revised June 18, 2014, §7.1, Dirichlet initial-boundary value problem (7.2), p. 211; §7.1.1, integration of (7.3) and the following total-energy formula, p. 212; §1.12, Theorem 1.46, p. 17 (classical boundary assumptions).
+- Juha Kinnunen, [*Partial Differential Equations*, §6.7](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=192), Aalto University, 2025, definition of the cylinder, its boundary and the energy on printed p. 189; energy calculation on p. 190 before Theorem 6.26. The zero data are imposed on the base as well as the sides.
+- [Kinnunen, §4.1, Theorem 4.5(1)](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=102), printed p. 99, for the first Green identity used in the calculation.
 
 ## Related topics
 

@@ -1,6 +1,6 @@
 # Local conservation of energy for the classical wave equation
 
-Let $u$ be a real $C^2$ function on an open region in space and time satisfying $u_{tt}=\Delta_xu$. With $e=\tfrac12(u_t^2+|\nabla_xu|^2)$ and $J=-u_t\nabla_xu$, energy obeys the pointwise conservation law
+Let $u$ be a real $C^2$ function on an open region in space and time satisfying $u_{tt}=c^2\Delta_xu$ for a constant wave speed $c>0$. With $e=\tfrac12(u_t^2+c^2|\nabla_xu|^2)$ and $J=-c^2u_t\nabla_xu$, energy obeys the pointwise conservation law
 
 $$
 \partial_t e+\operatorname{div}_x J=0.
@@ -23,4 +23,4 @@ $$
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=218), UC Davis lecture notes, revised June 18, 2014, §7.1, (7.1), p. 211; §7.1.1, product identities leading to the differential energy balance (7.3), p. 212.
+- Victor Ivrii, [*Partial Differential Equations*, §2.7.1](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=98), APM346, University of Toronto, PDF snapshot identified in the preface as 7 June 2021, (2.7.1)–(2.7.4), printed pp. 87–88; see also [§9.2.1](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=299), (9.2.1)–(9.2.2), p. 289.

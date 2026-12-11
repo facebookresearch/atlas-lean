@@ -1,13 +1,11 @@
 # Energy density and flux of a classical scalar wave
 
-For a real classical wave $u(x,t)$ with wave speed one, let $u_t$ denote its time derivative and $\nabla_x u$ its spatial gradient. The energy density $e$ and the energy flux vector $J$ at $(x,t)$ are defined by
+For a real classical wave $u(x,t)$ with constant wave speed $c>0$, let $u_t$ denote its time derivative and $\nabla_x u$ its spatial gradient. The energy density $e$ and the energy flux vector $J$ at $(x,t)$ are defined by
 
 $$
-e(x,t)=\frac{u_t(x,t)^2}{2}+\frac{|\nabla_xu(x,t)|^2}{2},
-\qquad J(x,t)=-u_t(x,t)\nabla_xu(x,t).
+e(x,t)=\frac{u_t(x,t)^2}{2}+\frac{c^2|\nabla_xu(x,t)|^2}{2},
+\qquad J(x,t)=-c^2u_t(x,t)\nabla_xu(x,t).
 $$
-
-The first summand of $e$ is the kinetic energy density and the second is the potential energy density.
 
 ## Depends on
 
@@ -17,7 +15,7 @@ The first summand of $e$ is the kinetic energy density and the second is the pot
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=218), UC Davis lecture notes, revised June 18, 2014, §7.1, equation (7.1), p. 211; §7.1.1, energy and flux identified immediately after (7.3), p. 212.
+- Victor Ivrii, [*Partial Differential Equations*, §2.7.1](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=98), APM346, University of Toronto, PDF snapshot identified in the preface as 7 June 2021, (2.7.1)–(2.7.4), printed pp. 87–88.
 
 ## Related topics
 
