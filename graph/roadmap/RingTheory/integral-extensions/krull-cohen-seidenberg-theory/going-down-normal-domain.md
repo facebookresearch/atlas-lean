@@ -1,6 +1,6 @@
 # Going down for integral extensions of a normal domain
 
-Let $R \subseteq S$ be an inclusion of integral domains, with $R$ a subring of $S$ containing its identity. Assume that $R$ is a normal domain, containing every element of its field of fractions that is integral over it, and that $S$ is integral over $R$: every element of $S$ is a root of a monic polynomial with coefficients in $R$. Let $\mathfrak p \subseteq \mathfrak p'$ be prime ideals of $R$, and let $\mathfrak q'$ be a prime ideal of $S$ with $\mathfrak q' \cap R = \mathfrak p'$. Then there is a prime ideal $\mathfrak q$ of $S$ with $\mathfrak q \subseteq \mathfrak q'$ and $\mathfrak q \cap R = \mathfrak p$.
+Let $R \subseteq S$ be an inclusion of integral domains, with $R$ a subring of $S$ containing its identity. Assume that $R$ is a normal domain, containing every element of its field of fractions that is integral over it, and that $S$ is integral over $R$: every element of $S$ is a root of a monic polynomial with coefficients in $R$. Let $\mathfrak p \subsetneq \mathfrak p'$ be prime ideals of $R$, and let $\mathfrak q'$ be a prime ideal of $S$ with $\mathfrak q' \cap R = \mathfrak p'$. Then there is a prime ideal $\mathfrak q$ of $S$ with $\mathfrak q \subseteq \mathfrak q'$ and $\mathfrak q \cap R = \mathfrak p$.
 
 ## Remarks
 
