@@ -28,7 +28,7 @@ with a continuous extension to each closed piece agreeing with `A` on its interi
 one-sided limits are required, while jumps and arbitrary nonnegative values at knots are allowed.
 
 The curve takes admissible waterlines `t ∈ [0, H]` to nonnegative volumes in cubic length units.
-Each slice integral is integrable, and the volume is `V(t) = ∫ z in 0..t, A z`.
+`A` is integrable on `[0, t]`, and the volume is `V(t) = ∫ z in 0..t, A z`.
 
 Source: G. Strang and E. Herman, *Calculus Volume 2*,
 [§2.2, “Determining Volumes by Slicing”](https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing),

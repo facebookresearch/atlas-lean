@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcation
+public import Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcationBackwardBifurcationBistableParams
 
 /-!
 # Invariance and backward bifurcation for the leaky-vaccine COVID-19 model
@@ -22,9 +23,9 @@ arXiv:2311.18369v3, Eq. (11)) that are not proved there:
   `0 < N(0) ≤ Λ / μ`, there is a solution on `[0, ∞)` that stays nonnegative with
   `N(t) ≤ Λ / μ`, and every solution on `[0, ∞)` with the same initial state agrees with it
   there (Theorem 3.1).
-* `backwardBifurcation_bistableParams`: varying `β` in `bistableParams` (`ρ = 3/4`), for every
-  `ε > 0` there is a transmission rate with `1 - ε < R₀ < 1` for which an equilibrium with all
-  entries positive lies within `ε` of the disease-free state (Theorem 3.7, for that family).
+
+`backwardBifurcation_bistableParams` is proved in
+`Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcationBackwardBifurcationBistableParams`.
 -/
 
 @[expose] public section
@@ -47,17 +48,5 @@ theorem_wanted exists_unique_solution {P : Params} (hP : P.Valid)
       (∀ t, 0 ≤ t → (∀ i, 0 ≤ x t i) ∧ totalPopulation (x t) ≤ P.Λ / P.μ) ∧
       ∀ y : ℝ → Fin 4 ⊕ Fin 4 → ℝ, y 0 = x₀ → (∀ t, 0 ≤ t → HasDerivAt y (field P (y t)) t) →
         ∀ t, 0 ≤ t → y t = x t
-
-/-- **Backward bifurcation in the `bistableParams` family.** For every `ε > 0` there are a
-transmission rate `β` with `1 - ε < R₀ < 1` for `bistableParams` with that `β`, and an
-equilibrium of that model whose entries are all positive and whose sup-norm distance to the
-disease-free state is less than `ε`.
-
-Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 3, Theorem 3.7, and Appendix C. -/
-theorem_wanted backwardBifurcation_bistableParams {ε : ℝ} (hε : 0 < ε) :
-    ∃ β : ℝ, 1 - ε < reproductionNumber { bistableParams with β := β } ∧
-      reproductionNumber { bistableParams with β := β } < 1 ∧
-      ∃ x : Fin 4 ⊕ Fin 4 → ℝ, (∀ i, 0 < x i) ∧ field { bistableParams with β := β } x = 0 ∧
-        ‖x - dfe bistableParams‖ < ε
 
 end WantedExt.Biology.Epidemiology.LeakyVaccineBackwardBifurcationWanted

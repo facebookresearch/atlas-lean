@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/BreadthGeneratorsPGroupKourovka4Problem69Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "40df54f452c83fb5ffbfdf30d11a8830da6ff47c5404971a18b816f28c39e711", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0d6244ceacf968448b17c8f61bfafddeb9fed5fffb96c2e7a2ee8a7ef690a168"}
-  ]
-}
