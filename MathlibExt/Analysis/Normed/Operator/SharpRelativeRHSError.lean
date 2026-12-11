@@ -44,10 +44,13 @@ $\|d\|/\|b\|=\varepsilon$ and
 $\|A^{-1}d\|/\|A^{-1}b\|=\|A\|\,\|A^{-1}\|\,\varepsilon$, with operator norms induced by
 the given norms on $E$ and $F$.
 
-Source: S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 6, §4.3, pp. 183–184
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=193), for the bound
-and its attainment for an invertible matrix in Euclidean norm. The prescribed relative size and
-the extension to distinct normed spaces with arbitrary norms are derived here. -/
+Source: CS 357 Course Staff, University of Illinois Urbana-Champaign, *Condition Numbers*,
+section on sensitivity of linear systems, (1)
+(https://cs357.cs.illinois.edu/textbook/notes/condition.html#matrix-perturbation-and-error-bound),
+for the matrix upper bound on relative solution error from perturbing the right-hand side.
+Attainment at every prescribed positive relative size, with a common right-hand side and
+arbitrary norms on the two finite-dimensional spaces, is proved here.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §4.3. -/
 theorem exists_rhs_attaining_relative_error (A : E ≃L[𝕜] F) :
     ∃ b : F, b ≠ 0 ∧ ∀ ε : ℝ, 0 < ε → ∃ d : F,
       ‖d‖ / ‖b‖ = ε ∧ ‖A.symm d‖ / ‖A.symm b‖ =
