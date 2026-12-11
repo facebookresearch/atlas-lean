@@ -32,8 +32,8 @@ when all occupied classes share one molar mass
 
 ## Implementation notes
 
-* `molarMassAverages` keeps the name, the statement and the docstring of the placeholder it
-  realizes, so that its page keeps its link; the new theorem is in this module's own namespace.
+* `molarMassAverages` keeps the name and the statement of the placeholder it realizes, so that
+  its page keeps its link; the new theorem is in this module's own namespace.
   The definition lives here, beside the theorem, because a proved library cannot import
   `WantedExt`.
 * The theorem uses only the defining equations of the triple. With
@@ -55,9 +55,9 @@ namespace WantedExt.Chemistry
 open scoped BigOperators
 
 /-- The number-average molar mass, weight-average molar mass and dispersity of finitely many
-polymer chain classes, returned in that order. Counts are natural numbers with positive total;
-zero-count classes are allowed. Every class molar mass is positive and expressed in one common
-molar-mass unit. The values are
+polymer chain classes `i : I`, returned in that order. The class counts `N i` are natural numbers
+with positive total; zero-count classes are allowed. Every class molar mass `M i` is positive and
+expressed in one common molar-mass unit. The values are
 `Mn = (∑ i, N i * M i) / (∑ i, N i)`,
 `Mw = (∑ i, N i * M i ^ 2) / (∑ i, N i * M i)`, and `D = Mw / Mn`.
 All three values and their denominators are positive.
@@ -67,10 +67,13 @@ units; dimensions are not tracked by the types. Both averages have the common mo
 and dispersity is dimensionless. The sources' “molecular weight” denotes molar mass here,
 obtained by the same Avogadro scaling for each class, rather than mechanical force.
 
-Sources: University of Cambridge DoITPoMS, *Polymer Basics*, “Molecular Weight”, subsections
-“Number average molecular weight”, “Weight average molecular weight” and “Polydispersity Index”,
-https://www.doitpoms.ac.uk/tlplib/polymerbasics/mw.php; mirrored in Engineering LibreTexts,
-*Materials Science, TLP Library II*, 16: Polymer Basics, 16.a10: Molecular Weight,
+Source: introduced here, for the number average molecular weight, the weight average molecular
+weight and the polydispersity index of University of Cambridge DoITPoMS, *Polymer Basics*,
+“Molecular Weight”, subsections “Number average molecular weight”, “Weight average molecular
+weight” and “Polydispersity Index”, https://www.doitpoms.ac.uk/tlplib/polymerbasics/mw.php, which
+are stated there as sums over `i = 1, 2, …` of the numbers `N i` of molecules of molecular weight
+`M i`. The same text appears in Engineering LibreTexts, *Materials Science, TLP Library II*,
+16: Polymer Basics, 16.a10: Molecular Weight,
 https://eng.libretexts.org/Bookshelves/Materials_Science/TLP_Library_II/16%3A_Polymer_Basics/16.a10%3A_Molecular_Weight. -/
 noncomputable def molarMassAverages {I : Type*} [Fintype I] (N : I → ℕ) (M : I → ℝ)
     (hN : 0 < ∑ i, N i) (hM : ∀ i, 0 < M i) :
@@ -116,17 +119,18 @@ private theorem sum_sum_mul_sub_sq {I : Type*} [Fintype I] (N M : I → ℝ) :
 
 /-- **Dispersity is at least one, with equality exactly for a single occupied mass.** Let $I$ be a
 finite set of chain classes, with natural counts $N_i$, not all zero, and molar masses $M_i > 0$
-in one common unit. Let $M_n$, $M_w$ and $D = M_w / M_n$ be their number-average molar mass,
+in one common unit. Let $M_n = \sum_i N_i M_i / \sum_i N_i$,
+$M_w = \sum_i N_i M_i^2 / \sum_i N_i M_i$ and $D = M_w / M_n$ be their number-average molar mass,
 weight-average molar mass and dispersity. Then $M_n \le M_w$ and $D \ge 1$. Moreover $D = 1$ if
 and only if $M_i = M_j$ for all classes $i$ and $j$ with $N_i > 0$ and $N_j > 0$; classes with
 zero count impose no condition.
 
 Source: derived here, for the polydispersity index of University of Cambridge DoITPoMS,
 *Polymer Basics*, “Molecular Weight”, subsection “Polydispersity Index”,
-https://www.doitpoms.ac.uk/tlplib/polymerbasics/mw.php, which states there that the index is
-never below one and that it reaches one only when every molecule has the same weight. The
-converse, that one common molar mass of the occupied classes gives dispersity one, is derived
-here. -/
+https://www.doitpoms.ac.uk/tlplib/polymerbasics/mw.php, which is stated there for the averages
+over the numbers $N_i$ of molecules of molecular weight $M_i$, $i = 1, 2, \dots$: the index is
+never below one, and it reaches one only when every molecule has the same weight. The converse,
+that one common molar mass of the occupied classes gives dispersity one, is derived here. -/
 theorem molarMassAverages_one_le_dispersity_and_eq_one_iff {I : Type*} [Fintype I] (N : I → ℕ)
     (M : I → ℝ) (hN : 0 < ∑ i, N i) (hM : ∀ i, 0 < M i) :
     let A := (molarMassAverages N M hN hM).1
