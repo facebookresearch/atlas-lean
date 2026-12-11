@@ -48,10 +48,12 @@ private theorem sum_estimator_mul_mass {n : ℕ} (hn : 4 ≤ n) {f : Bool × Boo
         term diag c + term offDiag c - 2 * term 1 c := by
     simp [term, diag, offDiag, linkageDiseqSqEstimator, (mem_piAntidiag.mp hc).1,
       Fintype.prod_prod_type, den, -Nat.descFactorial_succ, Nat.cast_descFactorial_two,
-      Nat.descFactorial_one] <;> ring
+      Nat.descFactorial_one]
+    ring
   rw [sum_congr rfl splitTerm, sum_sub_distrib, sum_add_distrib, ← mul_sum,
     moment diag (by decide), moment offDiag (by decide), moment 1 (by decide)]
-  simp [diag, offDiag, Fintype.prod_prod_type, linkageDiseq] <;> ring
+  simp [diag, offDiag, Fintype.prod_prod_type, linkageDiseq]
+  ring
 
 /-- **Unbiasedness of the haplotype-count estimator of squared linkage disequilibrium.**
 For `n ≥ 4` independent phased haplotypes with nonnegative cell probabilities `f` summing to one,

@@ -57,4 +57,4 @@ example : ∑ c ∈ piAntidiag univ 6,
   push_cast at h
   rw [← h]
   refine sum_congr rfl fun c hc ↦ ?_
-  rw [multinomialReal, if_pos (mem_piAntidiag.mp hc).1]
+  rw [multinomialReal, ite_eq_left (mem_piAntidiag.mp hc).1]
