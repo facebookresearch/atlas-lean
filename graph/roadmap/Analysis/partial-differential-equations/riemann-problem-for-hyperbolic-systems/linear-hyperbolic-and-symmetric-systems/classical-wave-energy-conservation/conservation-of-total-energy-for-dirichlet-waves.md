@@ -27,18 +27,14 @@ Then $E'(t)=0$ for $0<t<T$, and $E(t)=E(0)$ for $0\le t\le T$. No zero initial v
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the closure of the bounded spatial domain times a compact time interval is compact.
 - [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous time derivative of the energy density is uniformly bounded on that compact set.
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): the bound is integrable over the bounded domain, so the energy can be differentiated under the integral sign.
-- [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md): its scalar Gauss formula gives the outward boundary flux of the spatial field in dimensions at least two.
+- [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md): for fixed $t$, apply Gauss to the $C^1$ spatial field $u_t\nabla_x u$. Its divergence is $\nabla_xu_t\cdot\nabla_xu+u_t\Delta_xu$. Its boundary term $u_t\partial_\nu u$ vanishes because differentiating the identically zero lateral trace in time gives $u_t=0$ there.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): in one space dimension the integrated divergence is the endpoint flux difference on each interval component.
 - [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
-
-## Expansion
-
-Attach Green’s first identity on a smooth bounded domain, with the boundary integrand vanishing because the lateral value is zero for all times (Kinnunen, §4.1, Theorem 4.5(1), p. 99, and §6.7, p. 190).
 
 ## Sources
 
 - Juha Kinnunen, [*Partial Differential Equations*, §6.7](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=192), Aalto University, 2025, definition of the cylinder, its boundary and the energy on printed p. 189; energy calculation on p. 190 before Theorem 6.26. The zero data are imposed on the base as well as the sides.
-- [Kinnunen, §4.1, Theorem 4.5(1)](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=102), printed p. 99, for the first Green identity used in the calculation.
+- [Kinnunen, §4.1, Theorems 4.4 and 4.5(1)](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=102), printed p. 99: the first Green identity used on p. 190 follows here by applying (4.4) to $u_t$ and $\partial_{x_j}u$ and summing over $j$.
 
 ## Related topics
 
