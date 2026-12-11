@@ -107,8 +107,8 @@ theorem mask_witness {x : ℕ} (hx : ¬ InA x) :
 heap $x$ the proposer must name a positive $d\in D$ with $2d\le x$. The opponent chooses a
 removal, either $d$ or $2d$, then takes the proposer's role at the remaining heap. A player
 without a legal proposal loses. Thus a heap is losing when no legal proposal forces both
-resulting heaps to be losing for the next proposer. Natural subtraction is $\max(x-s,0)$;
-legality ensures $s\le x$ for either choice.
+resulting heaps to be losing for the next proposer. Natural subtraction is $\max(x-s,0)$
+for a removal $s$; legality ensures $s\le x$ for either choice.
 
 Source: Urban Larsson, [arXiv:1206.5359v2](https://arxiv.org/abs/1206.5359v2),
 10 September 2012, §3, comply-number rule and Theorem 3.3, pp. 5–6. -/
@@ -163,11 +163,12 @@ theorem losing_iff_ternary (x : ℕ) :
     (Losing Set.univ x ↔ InA x) ∧ (Losing {d | InA d} x ↔ InA x) :=
   ⟨status (fun _ _ _ => Set.mem_univ _) x, status (fun _ _ h => h) x⟩
 
-/-- **Strictly fewer ternary discrepancies force a losing progression.** In the same one-heap
-comply-number rule, fix an allowed set $D$ strictly contained in the positive naturals with
-no ternary two. Each legal offer has removals $d,2d$ with $d\in D$ and $2d\le x$, the
-opponent selecting which to remove before proposing next; inability to offer loses. Some
-three distinct losing heap sizes then form an arithmetic progression with positive step.
+/-- **Strictly fewer ternary discrepancies force a losing progression.** In the one-heap
+comply-number game, fix an allowed set $D$ strictly contained in the positive naturals with
+no ternary two. At a heap of $x$ tokens, each legal offer has removals $d,2d$ with $d\in D$
+and $2d\le x$, the opponent selecting which to remove before proposing next; inability to
+offer loses. Some three distinct losing heap sizes then form an arithmetic progression with
+positive step.
 
 Source: Urban Larsson, [arXiv:1206.5359v2](https://arxiv.org/abs/1206.5359v2),
 10 September 2012, §4.1, Theorem 4.2, p. 11 (strict restrictions). -/
