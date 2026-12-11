@@ -203,9 +203,9 @@ operands, then the output wires in order. Each of the $2s+m$ addresses occupies
 $1+\lfloor\log_2(n+s)\rfloor$ bits, least significant first (one bit if $n+s=0$).
 Input names and destination names are not stored; repeated operands and outputs are allowed.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Theorems 5.9–5.10, pp. 195–196, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-This fixed-shape encoding differs from the book's assignment triples. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The binary wiring descriptor and its address
+order are defined here. -/
 public def describe {n m} (c : Circuit Basis n m) :
     Fin ((c.size + c.size + m) * width(n,c.size)) → Bool := fun t =>
   let p : Fin (c.size + c.size + m) × Fin width(n,c.size) := finProdFinEquiv.symm t
@@ -231,9 +231,9 @@ any of the first $j$ gate results, then appends its result. Outputs may select a
 input. An unavailable address selects the value on input pin number zero; it does not force
 the output word to zero. Such descriptions represent the same wiring as their repaired versions.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Theorems 5.9–5.10, pp. 195–196, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-Here the shape is fixed externally; the encoding and malformed-data convention are different. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The data-controlled pure NAND interpreter
+for a prescribed circuit shape is defined here. -/
 public def interpreter (n s m : ℕ) [NeZero n] : Circuit Basis (n + (s + s + m) * width(n,s)) m :=
   let src := Fin.castAdd ((s + s + m) * width(n,s)) (n := n)
   (outputs m (fun j => select src s (outControl n s m j))).comp (stages src (control n s m) s)
@@ -246,9 +246,9 @@ has $1+\lfloor\log_2(n+s)\rfloor$ bits. The fields encode first operands, second
 outputs as unsigned low-bit-first indices; inputs precede gates. Inputs need not be used and
 outputs need not be distinct gates.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Theorem 5.9, p. 195, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The agreement is for this implicit-destination encoding, not the book's literal bit format. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness of the interpreter on every
+descriptor arising from that shape is proved here. -/
 public theorem interpreter_describe {n m} [NeZero n] (c : Circuit Basis n m) (x : Fin n → Bool) :
     (interpreter n c.size m).eval NAND (Fin.append x (describe c)) = c.eval NAND x := by
   rcases c with ⟨p, out⟩
@@ -277,9 +277,9 @@ NAND instructions and $m$ designated wires, the interpreter uses at most
 $8(2s+m)(n+s)+s$ two-input NAND gates. Size counts operations, not pins or output designations.
 There is no restriction here on the number of unused inputs or repeated output selections.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Theorem 5.10, p. 196, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-This bound is for binary source addresses with destinations implicit in program order. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The stated gate budget for this interpreter
+is proved here. -/
 public theorem interpreter_size (n s m : ℕ) [NeZero n] :
     (interpreter n s m).size ≤ 8 * (s + s + m) * (n + s) + s := by
   let src := Fin.castAdd ((s+s+m) * width(n,s)) (n := n)
@@ -302,9 +302,9 @@ gates, $n>0$ input pins with $n≤2s$, and $m≤s$ outputs. For binary addresses
 $1+\lfloor\log_2(n+s)\rfloor$, with destinations fixed by gate order, the corresponding
 interpreter contains at most $72s^2+s$ gates. The count excludes input and output wires.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Theorem 5.10, p. 196, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-This specialization does not assert the same bound for the book's assignment-triple format. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The quadratic bound under the given
+restrictions on inputs and outputs is proved here. -/
 public theorem interpreter_size_quadratic {n s m : ℕ} [NeZero n] (hn : n ≤ 2 * s) (hm : m ≤ s) :
     (interpreter n s m).size ≤ 72 * s ^ 2 + s := by
   apply (interpreter_size n s m).trans
