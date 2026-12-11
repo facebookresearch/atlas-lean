@@ -79,10 +79,9 @@ private lemma reciprocal_sqrt_sum (N : ℕ) :
 $n$, then $\sum_{n\le N}2^{\omega(n)}=(6/\pi^2)N\log N+O(N)$ as $N\to\infty$.
 
 Source: L. Tóth, *On a class of arithmetic convolutions involving arbitrary sets of integers*, §1,
-p. 1, and Theorem 4.2, equation (4.2), p. 8, <https://arxiv.org/pdf/math/0610581>. Take $S=\{1\}$:
-$\tau_S$ counts the unitary divisors, of which $n$ has $2^{\omega(n)}$. Since $\zeta_S(2)=1$, the
-leading coefficient is $1/\zeta(2)=6/\pi^2$. The $O(N)$ form here absorbs the linear secondary
-term and the smaller remainder. -/
+p. 1, and Theorem 4.2, equation (4.2), p. 8, <https://arxiv.org/pdf/math/0610581>: the source
+states it for a general set $S$, and this is the case $S=\{1\}$, where $\tau_S(n)=2^{\omega(n)}$
+counts the unitary divisors of $n$. The $O(N)$ form is derived here. -/
 public theorem sum_twoPowOmega_error_isBigO :
     (fun N : ℕ => (∑ n ∈ Ioc 0 N, (2 : ℝ) ^ n.primeFactors.card) -
       (6 / π ^ 2) * N * log N) =O[atTop] (fun N : ℕ => (N : ℝ)) := by
