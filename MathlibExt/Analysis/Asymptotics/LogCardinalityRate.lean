@@ -11,7 +11,8 @@ Portions of this file are adapted from:
 
 `ComparatorChallenges/B_SphericalCodes.lean` (OpenAI, `openai/ten-proofs` at
 `94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
-Copyright (c) OpenAI. Licensed under the Apache License, Version 2.0
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
 Adapted portion: the normalized logarithmic limsup, generalized to arbitrary size sequences.
 -/
@@ -49,8 +50,14 @@ term zero at both $a_n=0$ and $n=0$. No boundedness of the sequence of normalize
 is assumed by the definition; if they have no eventual real upper bound (for example
 $a_n=2^{n^2}$), the real `limsup` falls back to $0$ rather than $+\infty$.
 
-Source: OpenAI, `ten-proofs`, `ComparatorChallenges/B_SphericalCodes.lean`, lines 239–244,
-with the spherical code sizes replaced by a general sequence.
+Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (updated August 6,
+2026), a preprint, Chapter 2, Section 1 (p. 28), where the rate $R_{\rm sph}(s)$ of spherical
+codes is this limsup for the largest code sizes $A(n,s)$.
+https://cdn.openai.com/pdf/ten-proofs-oai.pdf
+
+Source: Claimed statement: `MetricCodes.Spherical.HigherHierarchy.sphericalCodeRate`, in OpenAI's
+formal development `openai/ten-proofs` at `94bc0feb`, `ComparatorChallenges/B_SphericalCodes.lean`,
+lines 239–244, with the spherical code sizes replaced by a general sequence.
 https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L239-L244 -/
 noncomputable def logCardinalityRate (a : ℕ → ℕ) : ℝ :=
   limsup (fun n : ℕ ↦ Real.logb 2 (a n : ℝ) / (n : ℝ)) atTop

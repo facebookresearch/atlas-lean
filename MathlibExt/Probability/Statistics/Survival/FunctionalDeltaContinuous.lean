@@ -368,6 +368,48 @@ theorem div_four_mul_le {ε c : ℝ} (hε : 0 < ε) (hc : 0 ≤ c) : ε / (4 * (
   rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith
 
+/-- **Kernel perturbation estimate.** Assume `a ≤ b` and `t ≥ 0`. Let `A` and `A + t k` have
+controls `V`, `W` on `[a, b]` with `V b - V a ≤ M`, `V b - V a ≤ M'` and `W b - W a ≤ M'`, let `g`
+have control `U` on `[a, b]`, and on `[a, b]` let `|k - g| ≤ δ₁`, `|h - g| ≤ δ₂` and `|k| ≤ δ₃`.
+Then for every finite set `s`, consider the two-tag sum against `k` with backward factor
+`P(A + t k)(·, b]` and the one against `h` with backward factor `P(A)(·, b]`, both with forward
+factor `P(A)(a, ·]` and partition `partitionPts a b s`. The absolute value of their difference is
+at most `δ₁ · 6 e^{2M'} + δ₂ · 6 e^{2M} + e^{M'} · t δ₃ · 6 e^{2M'} · (U b - U a)`. -/
+private theorem abs_twoTagSum_kernel_perturb_le (hab : a ≤ b) (hA : IsControl A V a b)
+    {h g k U W : ℝ → ℝ} {t M M' δ₁ δ₂ δ₃ : ℝ} (ht : 0 ≤ t)
+    (hB : IsControl (fun x => A x + t * k x) W a b) (hV : V b - V a ≤ M)
+    (hVM' : V b - V a ≤ M') (hW : W b - W a ≤ M') (hg : IsControl g U a b)
+    (hkg : ∀ x ∈ Set.Icc a b, |k x - g x| ≤ δ₁) (hhg : ∀ x ∈ Set.Icc a b, |h x - g x| ≤ δ₂)
+    (hk : ∀ x ∈ Set.Icc a b, |k x| ≤ δ₃) (s : Finset ℝ) :
+    |twoTagSum (productIntegral A a) (fun x => productIntegral (fun y => A y + t * k y) x b) k
+          (partitionPts a b s) -
+        twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h
+          (partitionPts a b s)| ≤
+      δ₁ * (6 * Real.exp M' ^ 2) + δ₂ * (6 * Real.exp M ^ 2) +
+        Real.exp M' * (t * δ₃ * (6 * Real.exp M' ^ 2)) * (U b - U a) := by
+  have hBk : ∀ x ∈ Set.Icc a b, |(A x + t * k x) - A x| ≤ t * δ₃ := fun x hx => by
+    rw [show A x + t * k x - A x = t * k x by ring, abs_mul, abs_of_nonneg ht]
+    exact mul_le_mul_of_nonneg_left (hk x hx) ht
+  have hdec : twoTagSum (productIntegral A a)
+        (fun x => productIntegral (fun y => A y + t * k y) x b) k (partitionPts a b s) -
+      twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h (partitionPts a b s) =
+      twoTagSum (productIntegral A a) (fun x => productIntegral (fun y => A y + t * k y) x b)
+          (fun x => k x - g x) (partitionPts a b s) -
+        twoTagSum (productIntegral A a) (fun x => productIntegral A x b) (fun x => h x - g x)
+          (partitionPts a b s) +
+        twoTagSum (productIntegral A a)
+          (fun x => productIntegral (fun y => A y + t * k y) x b - productIntegral A x b) g
+          (partitionPts a b s) := by
+    simp only [twoTagSum, ← sum_add_distrib, ← sum_sub_distrib]
+    exact sum_congr rfl fun x _ => by ring
+  have X1 := abs_twoTagSum_productIntegral_le hab hA hB hVM' hW (h := fun x => k x - g x) hkg s
+  have X2 := abs_twoTagSum_productIntegral_le hab hA hA hV hV (h := fun x => h x - g x) hhg s
+  have X3 := abs_twoTagSum_le_of_isControl hab hg (M₁ := Real.exp M')
+    (fun x hx => (abs_productIntegral_left_le hA hx).trans (Real.exp_le_exp.2 hVM'))
+    (fun x hx => abs_productIntegral_right_sub_le hA hB hVM' hW hBk hx) s
+  rw [hdec]
+  exact (abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add X1 X2)) X3)
+
 /-- **Existence of the Duhamel integral** for every integrator `h` that is a uniform limit on
 `[a, b]` of functions of bounded variation (for instance every continuous `h`; classically every
 regulated `h`), when `A` has bounded variation. -/
@@ -402,31 +444,9 @@ theorem tendsto_duhamelDerivFun (hab : a ≤ b) (hA : IsControl A V a b) {h : �
   refine ⟨fun s => twoTagSum (productIntegral A a)
     (fun x => productIntegral (fun y => A y + t * g y) x b) g (partitionPts a b s),
     (tendsto_twoTagSum_smul hab hA ht0.ne' hBt).cauchySeq, fun s => ?_⟩
-  -- decomposition
-  have hdec : twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h
-        (partitionPts a b s) -
-      twoTagSum (productIntegral A a) (fun x => productIntegral (fun y => A y + t * g y) x b) g
-        (partitionPts a b s) =
-      twoTagSum (productIntegral A a) (fun x => productIntegral A x b) (fun x => h x - g x)
-        (partitionPts a b s) +
-      twoTagSum (productIntegral A a)
-        (fun x => productIntegral A x b - productIntegral (fun y => A y + t * g y) x b) g
-        (partitionPts a b s) := by
-    simp only [twoTagSum, ← sum_add_distrib, ← sum_sub_distrib]
-    exact sum_congr rfl fun x _ => by ring
-  have X1 := abs_twoTagSum_productIntegral_le hab hA hA le_rfl le_rfl
-    (h := fun x => h x - g x) hhg s
-  have hGd : ∀ x ∈ Set.Icc a b, |productIntegral A x b -
-      productIntegral (fun y => A y + t * g y) x b| ≤ (t * Bg) * (6 * Real.exp M' ^ 2) := by
-    intro x hx
-    rw [abs_sub_comm]
-    refine abs_productIntegral_right_sub_le hA hBt hVM' hWM' (fun y hy => ?_) hx
-    rw [show A y + t * g y - A y = t * g y by ring, abs_mul, abs_of_pos ht0]
-    exact mul_le_mul_of_nonneg_left (hBg y hy) ht0.le
-  have X2 := abs_twoTagSum_le_of_isControl hab hg (M₁ := Real.exp M')
-    (fun x hx => (abs_productIntegral_left_le hA hx).trans (Real.exp_le_exp.2 hVM')) hGd s
-  rw [hdec]
-  refine (abs_add_le _ _).trans ?_
+  have X := abs_twoTagSum_kernel_perturb_le hab hA ht0.le hBt le_rfl hVM' hWM' hg (δ₁ := 0)
+    (fun x _ => by rw [sub_self, abs_zero]) hhg hBg s
+  rw [abs_sub_comm]
   have hX1 : ε / (4 * (K + 1)) * K ≤ ε / 4 := div_four_mul_le hε hK
   have e2 : Real.exp M' * (t * Bg * (6 * Real.exp M' ^ 2)) * CU = t * C₂ := by
     rw [hC₂def]; ring
@@ -450,64 +470,10 @@ theorem abs_div_sub_duhamelDerivFun_le (hab : a ≤ b) (hA : IsControl A V a b) 
         duhamelDerivFun A a b h| ≤
       (δ₁ + 2 * δ₂ + Real.exp M * (t * δ₃) * (U b - U a)) * (6 * Real.exp M ^ 2) := by
   have hq := tendsto_twoTagSum_smul hab hA ht.ne' hB
-  have hδ₂ : 0 ≤ δ₂ := (abs_nonneg _).trans (hhg a ⟨le_rfl, hab⟩)
-  have hA1 : 1 ≤ Real.exp (V b - V a) := Real.one_le_exp (hA.sub_nonneg le_rfl hab le_rfl)
-  have hB1 : 1 ≤ Real.exp (W b - W a) := Real.one_le_exp (hB.sub_nonneg le_rfl hab le_rfl)
-  have hAM : Real.exp (V b - V a) ≤ Real.exp M := Real.exp_le_exp.2 hV
-  have hBM : Real.exp (W b - W a) ≤ Real.exp M := Real.exp_le_exp.2 hW
-  have hE1 : 1 ≤ Real.exp M := hA1.trans hAM
-  have hBk : ∀ x ∈ Set.Icc a b, |(A x + t * k x) - A x| ≤ t * δ₃ := fun x hx => by
-    rw [show A x + t * k x - A x = t * k x by ring, abs_mul, abs_of_pos ht]
-    exact mul_le_mul_of_nonneg_left (hk x hx) ht.le
-  have hbound : ∀ s : Finset ℝ,
-      |twoTagSum (productIntegral A a)
-          (fun x => productIntegral (fun y => A y + t * k y) x b) k (partitionPts a b s) -
-        twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h
-          (partitionPts a b s)| ≤
-      δ₁ * (6 * Real.exp M ^ 2) + δ₂ * (12 * Real.exp M ^ 2) +
-        Real.exp M * (t * δ₃ * (6 * Real.exp M ^ 2)) * (U b - U a) := by
-    intro s
-    have hdec : twoTagSum (productIntegral A a)
-          (fun x => productIntegral (fun y => A y + t * k y) x b) k (partitionPts a b s) -
-        twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h
-          (partitionPts a b s) =
-        twoTagSum (productIntegral A a)
-            (fun x => productIntegral (fun y => A y + t * k y) x b) (fun x => k x - h x)
-            (partitionPts a b s) +
-          twoTagSum (productIntegral A a)
-            (fun x => productIntegral (fun y => A y + t * k y) x b - productIntegral A x b)
-            (fun x => h x - g x) (partitionPts a b s) +
-          twoTagSum (productIntegral A a)
-            (fun x => productIntegral (fun y => A y + t * k y) x b - productIntegral A x b) g
-            (partitionPts a b s) := by
-      simp only [twoTagSum, ← sum_add_distrib, ← sum_sub_distrib]
-      exact sum_congr rfl fun x _ => by ring
-    have X1 := abs_twoTagSum_productIntegral_le hab hA hB hV hW (h := fun x => k x - h x) hkh s
-    have hGc := isControl_sub (isControl_productIntegral_right hB)
-      (isControl_productIntegral_right hA)
-    have hGb : ∀ x ∈ Set.Icc a b, |productIntegral (fun y => A y + t * k y) x b -
-        productIntegral A x b| ≤ 2 * Real.exp M := fun x hx => by
-      have := abs_sub (productIntegral (fun y => A y + t * k y) x b) (productIntegral A x b)
-      have h1 := (abs_productIntegral_right_le hB hx).trans hBM
-      have h2 := (abs_productIntegral_right_le hA hx).trans hAM
-      linarith
-    have X2 : |twoTagSum (productIntegral A a)
-        (fun x => productIntegral (fun y => A y + t * k y) x b - productIntegral A x b)
-        (fun x => h x - g x) (partitionPts a b s)| ≤ δ₂ * (12 * Real.exp M ^ 2) := by
-      refine (abs_twoTagSum_le_of_abs_le hab hhg (fun x hx => abs_productIntegral_left_le hA hx)
-        hGb (isControl_productIntegral_left hA) hGc s).trans (mul_le_mul_of_nonneg_left ?_ hδ₂)
-      simp only [sub_self, Real.exp_zero]
-      nlinarith [mul_le_mul hAM hBM (by linarith) (Real.exp_pos M).le,
-        mul_le_mul hAM hAM (by linarith) (Real.exp_pos M).le,
-        mul_le_mul hAM le_rfl (Real.exp_pos M).le (Real.exp_pos M).le]
-    have hGd : ∀ x ∈ Set.Icc a b, |productIntegral (fun y => A y + t * k y) x b -
-        productIntegral A x b| ≤ t * δ₃ * (6 * Real.exp M ^ 2) := fun x hx =>
-      abs_productIntegral_right_sub_le hA hB hV hW hBk hx
-    have X3 := abs_twoTagSum_le_of_isControl hab hg (M₁ := Real.exp M)
-      (fun x hx => (abs_productIntegral_left_le hA hx).trans hAM) hGd s
-    rw [hdec]
-    exact (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add X1 X2)) X3)
-  refine (le_of_tendsto (hq.sub hlim).abs (Eventually.of_forall hbound)).trans (le_of_eq ?_)
+  have hkg : ∀ x ∈ Set.Icc a b, |k x - g x| ≤ δ₁ + δ₂ := fun x hx =>
+    (abs_sub_le (k x) (h x) (g x)).trans (add_le_add (hkh x hx) (hhg x hx))
+  refine (le_of_tendsto (hq.sub hlim).abs (Eventually.of_forall fun s =>
+    abs_twoTagSum_kernel_perturb_le hab hA ht.le hB hV hV hW hg hkg hhg hk s)).trans (le_of_eq ?_)
   ring
 
 end Duhamel
