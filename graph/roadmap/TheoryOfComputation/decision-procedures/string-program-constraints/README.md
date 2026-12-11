@@ -20,6 +20,7 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Exponential witness bound for acyclic transducer conjunctions](exponential-witness-for-acyclic-transducer-conjunctions.md)
 - [Synchronizing two finite transducers on at most one shared variable](synchronizing-two-finite-transducers.md)
 - [Synchronizing solution tuples along a forest](synchronizing-multiple-tapes-along-a-forest.md)
+- [Determinizing the automata of negative membership tests](determinizing-the-automata-of-negative-membership-tests.md)
 - [Normalizing Boolean regular constraints](normalizing-boolean-regular-constraints.md)
 - [The solution transducer for concatenation-free straight-line constraints](solution-transducer-for-concatenation-free-straight-line-constraints.md)
 - [Straight-line string constraints](straight-line-string-constraints.md)
