@@ -1,6 +1,6 @@
 # Non-criticality of odd positive Riemann zeta values
 
-For every integer $k \ge 1$, the positive odd integer $s = 2k + 1$ fails Deligne's criticality hypothesis because the dual archimedean factor $\Gamma_{\mathbb{R}}(1 - s)$ has a simple pole there; symmetrically $s = -2k$ is a simple trivial zero whose derivative relates to $\zeta(2k+1)$ and is governed by Beilinson–Borel regulators rather than Deligne periods.
+For every integer $k \ge 1$, the positive odd integer $s = 2k + 1$ fails Deligne's criticality hypothesis because the dual archimedean factor $\Gamma_{\mathbb{R}}(1 - s)$ has a simple pole there; symmetrically $s = -2k$ is a simple trivial zero whose derivative relates to $\zeta(2k+1)$ and is governed by Borel regulators rather than Deligne periods.
 
 **Theorem (Hypothesis-removal check for $\zeta(2k+1)$).** Let $k \ge 1$ be an integer, and consider the pure motive $M = \mathbb{Q}(0)$ with $L(M, s) = \zeta(s)$ and archimedean factor $L_\infty(M, s) = \Gamma_{\mathbb{R}}(s) = \pi^{-s/2}\Gamma(s/2)$. Then:
 

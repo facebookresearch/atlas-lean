@@ -28,10 +28,10 @@ as $\mathbb{Q}$-subspaces of $\det_{\mathbb{R}} H^{i+1}_{\mathcal{D}}(X_{/\mathb
 
 Required structural sub-nodes include:
 
-- the number-field case $X = \operatorname{Spec} K$ (Dirichlet's class-number formula at $n = 0$ and Borel's theorem for $n \le -1$; Beilinson 1985, §3);
+- the number-field case $X = \operatorname{Spec} K$ (Dirichlet's class-number formula at $n = 0$ and Borel's theorem for $n \le -1$; Beilinson 1985, §3.9);
 - compatibility with Deligne's conjecture at critical points and with functional equations (Schneider 1988, §4).
 
-Status (as of 2026-12): weak forms via Eisenstein symbols are proved for modular curves $X_1(N)$ and products of modular curves (Beilinson 1985, §5).
+Status (as of 2026-12): weak forms are proved at $s = 2$ for modular curves via cup products of modular units (Beilinson 1985, §5) and for products of two modular curves via units on diagonal-type curves (Beilinson 1985, §6).
 
 ## Depends on
 
