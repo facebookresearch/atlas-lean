@@ -6,14 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+# The logarithmic potential of a measure on the complex plane
+
+The logarithmic potential `Uμ(z) = -∫ log |z - w| dμ(w)` of a measure `μ` on `ℂ`, as an extended
+integral. It keeps the namespace of the wanted statements about it, so that they and other
+statements can use it from a proved library.
+
+Sources: T. Tao, *Topics in Random Matrix Theory*, Graduate Studies in Mathematics 132,
+American Mathematical Society (2012), Chapter 2, §2.8; C. Bordenave and D. Chafaï, *Around the
+circular law*, Probab. Surv. 9 (2012), 1–89, §4.1.
+-/
+
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.MeasureTheory.Group.LIntegral
-import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 
 
 /-!
@@ -310,9 +322,10 @@ The potential is finite Lebesgue-almost everywhere; its real representative is l
 integrable. This finiteness clause retains the extended-valued meaning when using `EReal.toReal`.
 
 Sources: T. Tao, *Topics in Random Matrix Theory*, Graduate Studies in Mathematics 132,
-American Mathematical Society (2012), Chapter 2, §2.8, Lemma 2.8.1,
+American Mathematical Society (2012),
 https://doi.org/10.1090/gsm/132; C. Bordenave and D. Chafaï, *Around the circular law*,
-Probab. Surv. 9 (2012), 1–89, §4.1, https://doi.org/10.1214/11-PS183. -/
+Probab. Surv. 9 (2012), 1–89, §4.1, pp. 18–19, (4.1) and the paragraph between (4.2) and (4.3),
+https://doi.org/10.1214/11-PS183. -/
 public theorem logarithmicPotential_locallyIntegrable (μ : Measure ℂ)
     [IsProbabilityMeasure μ]
     (hlog : (∫⁻ w, ENNReal.ofReal (Real.log (1 + ‖w‖)) ∂μ) < ⊤) :

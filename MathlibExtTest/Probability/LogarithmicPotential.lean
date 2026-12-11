@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Probability.LogarithmicPotential
+import all MathlibExt.Probability.LogarithmicPotential
 
 /-!
 # Tests for the logarithmic potential
@@ -68,5 +68,9 @@ example : ∀ᵐ z ∂(volume : Measure ℂ), logarithmicPotential twoAtoms z �
 example : LocallyIntegrable
     (fun z => (logarithmicPotential twoAtoms z).toReal) (volume : Measure ℂ) :=
   (logarithmicPotential_locallyIntegrable twoAtoms moment_lt_top).2.2.2
+
+-- The potential of the zero measure is `0 - 0 = 0`.
+example (z : ℂ) : logarithmicPotential 0 z = 0 := by
+  simp [logarithmicPotential]
 
 end MathlibExtTest.Probability.LogarithmicPotential
