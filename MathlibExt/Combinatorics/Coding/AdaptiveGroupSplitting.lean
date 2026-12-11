@@ -75,10 +75,11 @@ split the block into two halves if its width exceeds one. Return the detected se
 queried pools in execution order. Correctness
 requires the oracle to return the Boolean OR of the hidden membership bits in its pool.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.6, Theorem 22.6.1, and §22.7, Exercise 22.1, pp. 428–429
-(adaptive upper-bound construction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.6, Theorem 22.6.1, p. 428, and §22.7, Exercise 22.1, p. 429,
+give the asymptotic adaptive test count and ask for the upper-bound scheme. The padded blocks,
+recursive two-child splitting and explicit query trace are defined here. -/
 def recover (d : ℕ) (ask : Finset (Fin N) → Bool) : Finset (Fin N) × List (Finset (Fin N)) :=
   forest (visit ask (Nat.clog 2 (N ⌈/⌉ d))) d
 
@@ -144,10 +145,11 @@ exact recovery. With $h=\lceil\log_2\lceil N/d\rceil\rceil$ (zero if $N=0$), the
 number of queries is at most $d+2h|S|$. In particular, when $1\le d\le N$ and $|S|\le d$,
 this is at most $d(1+2h)$, including $d=N$ where $h=0$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.6, Theorem 22.6.1, and §22.7, Exercise 22.1, pp. 428–429
-(upper bound only). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.6, Theorem 22.6.1, p. 428, and §22.7, Exercise 22.1, p. 429,
+state the asymptotic test count and ask for its upper bound. Exact recovery and the realized
+bound $d+2h|S|$ for the specified padded algorithm are proved here. -/
 theorem recover_spec {d : ℕ} (hd : 0 < d) (s : Finset (Fin N)) :
     let h := Nat.clog 2 (N ⌈/⌉ d)
     (recover d (poolTest s)).1 = s ∧ (recover d (poolTest s)).2.length ≤ d + 2 * h * s.card := by
@@ -179,10 +181,11 @@ most $d(1+2h)$ with $h$ the least natural number satisfying $N\le d2^h$. For $N\
 height is $\lceil\log_2(N/d)\rceil$, so the bound is $O(d(1+\log(N/d)))$. The additive $d$
 counts the initial block tests even when $N=d$ or the hidden set is empty.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.6, Theorem 22.6.1, and §22.7, Exercise 22.1, pp. 428–429
-(budget form of the adaptive upper bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.6, Theorem 22.6.1, p. 428, and §22.7, Exercise 22.1, p. 429,
+state the asymptotic count and ask for the adaptive upper bound. Here $d(1+2h)$ includes the
+initial $d$ tests, including when $d=N$; no lower bound is proved. -/
 theorem queries_le {d : ℕ} (hd : 0 < d) (s : Finset (Fin N)) (hs : s.card ≤ d) :
     (recover d (poolTest s)).2.length ≤ d * (1 + 2 * Nat.clog 2 (N ⌈/⌉ d)) := by
   refine (recover_spec hd s).2.trans ?_
