@@ -409,8 +409,13 @@ private theorem degree_count {X : Type} [Fintype X] (N : Network X) :
       (∑ v : G.Vertex, (Finset.univ.filter (fun e => f e = v)).card) = Fintype.card G.Edge := by
     simpa using Finset.sum_card_fiberwise_eq_card_filter Finset.univ Finset.univ f
   have handshake : (∑ v : G.Vertex, deg v) = 2 * Fintype.card G.Edge := by
-    simp only [deg, degreeWithin, Finset.sum_add_distrib, two_mul]
-    exact congrArg₂ Nat.add (fibers G.end₁) (fibers G.end₂)
+    have counts (v : G.Vertex) : deg v =
+        (Finset.univ.filter fun e => G.end₁ e = v).card +
+          (Finset.univ.filter fun e => G.end₂ e = v).card := by
+      unfold deg degreeWithin
+      apply congrArg₂ Nat.add <;> apply congrArg Finset.card <;> ext e <;> simp
+    simp_rw [counts]
+    rw [Finset.sum_add_distrib, fibers G.end₁, fibers G.end₂, two_mul]
   have point (v : G.Vertex) : deg v + (if v ∈ L then 2 else 0) = 3 := by
     by_cases h : v ∈ L
     · have hv : v ∈ Set.range N.val.label := by simpa [L] using h
@@ -442,7 +447,7 @@ Sources: Janssen and Klawitter, arXiv:1906.04468v2, Lemma 4.5 (tier-zero base ca
 Corollary 4.6 (equal tiers); the counting proof is derived here. -/
 theorem iso_of_displays_of_tier_eq {X : Type} {N M : Network X}
     (hd : Displays N M) (ht : N.val.surplus = M.val.surplus) : M.val.Iso N.val := by
-  letI := Fintype.ofInjective N.val.label N.property.labels
+  let _ := Fintype.ofInjective N.val.label N.property.labels
   have n := degree_count N
   have m := degree_count M
   simp only [Diagram.surplus, Nat.card_eq_fintype_card] at ht
