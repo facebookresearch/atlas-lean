@@ -8,3 +8,4 @@ Direct sums of groups and modules, internal direct sum decompositions, and grade
 - [Integer-graded modules and degree-zero homogeneous fractions](integer-graded-modules-and-degree-zero-homogeneo/README.md)
 - [Superalgebras and parity gradings](superalgebras-and-parity-gradings/README.md)
 - [The quotient coefficient algebra of an associated graded ring](the-quotient-coefficient-algebra-of-an-associate/README.md)
+- [Homogeneous products and degree-zero projection](homogeneous-products-and-degree-zero-projection/README.md)
