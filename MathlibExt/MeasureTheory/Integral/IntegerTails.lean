@@ -47,10 +47,11 @@ For a measurable $f:X\to[0,\infty)$, put $T=\sum_{n=1}^{\infty}\mu\{f\ge n\}$.
 Then $T\le\int f\,d\mu\le T+\mu(X)$ as extended nonnegative numbers. The upper bound
 accounts for the part of each value left after rounding down.
 
-Source: derived here by applying the ATLAS tail-sum theorem for extended natural numbers to
-the floor. The integrability criterion for a finite measure is posed as an exercise in
-Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §8.3, Exercise 8.6,
-p. 75, https://bass.math.uconn.edu/. -/
+Source: The integrability criterion is posed as an exercise in Richard F. Bass, *Real Analysis for
+Graduate Students*, version 5.0, §8.3, Exercise 8.6, p. 75, https://bass.math.uconn.edu/. The hint
+on p. 431 bounds the integral by summing over unit-height bands. The two-sided extended-real
+estimate for arbitrary measures is derived here using the existing ATLAS tail-sum theorem for
+extended natural numbers. -/
 theorem integer_tail_sum_integral_bounds {f : X → ℝ≥0} (hf : Measurable f) :
     let T := ∑' n : ℕ, μ {x | ((n + 1 : ℕ) : ℝ≥0) ≤ f x}
     T ≤ (∫⁻ x, f x ∂μ) ∧ (∫⁻ x, f x ∂μ) ≤ T + μ univ := by
@@ -73,8 +74,10 @@ Let $f$ be a nonnegative measurable real function and $\mu$ a finite measure on 
 Then $f$ is integrable exactly when the series of real numbers
 $\sum_{n=1}^{\infty}\mu\{x:f(x)\ge n\}$ converges. A value equal to the threshold is counted.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §8.3, Exercise 8.6, p. 75, https://bass.math.uconn.edu/. -/
+Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
+5.0, §8.3, Exercise 8.6, p. 75, https://bass.math.uconn.edu/. The hint on p. 431 groups values
+into unit-height bands and changes the summation order to compare the integral with the tail
+series. -/
 theorem integrable_nonneg_iff_summable_integer_tails [IsFiniteMeasure μ] {f : X → ℝ}
     (hf : Measurable f) (hpos : ∀ x, 0 ≤ f x) :
     Integrable f μ ↔ Summable (fun n : ℕ ↦ μ.real {x | (n : ℝ) + 1 ≤ f x}) := by
