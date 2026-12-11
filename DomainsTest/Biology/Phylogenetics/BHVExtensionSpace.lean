@@ -14,7 +14,7 @@ import Domains.Biology.Phylogenetics.BHVExtensionSpace
 open Phylogenetics.BHV
 
 private def keepThree : Fin 3 ↪ Fin 4 :=
-  ⟨Fin.castSucc, fun _ _ h => Fin.ext (congrArg Fin.val h)⟩
+  ⟨Fin.castSucc, fun _ _ h => Fin.ext (congrArg (fun i : Fin 4 => i.val) h)⟩
 
 private def newLeaf : EdgeSplit 3 := ⟨{3}, by decide⟩
 private def oldLeaf : EdgeSplit 3 := ⟨{1}, by decide⟩

@@ -250,6 +250,46 @@ theorem orthantPiece_inter {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (T : We
     · exact hU q (fun hu => hq ⟨h, hu⟩)
     · exact hO q h
 
+/-- In a closed orthant given by a pairwise compatible family `O`, the extension piece of a
+target `T` is nonempty if and only if every positive split of `T` is induced by a split of `O`.
+An extra allowed split is harmless in a closed orthant because it may have zero length.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, Lemma 3.7 and equation (1); the arbitrary
+closed-face formulation follows here by choosing one preimage per positive row. -/
+theorem orthantPiece_nonempty_iff {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (T : WeightedTree m)
+    (O : Set (EdgeSplit n)) (hO : ∀ a ∈ O, ∀ b ∈ O, Compatible a.val b.val) :
+    (orthantPiece f O T).Nonempty ↔ ∀ i, 0 < T.val i → ∃ j ∈ O, splitProjection f j = some i := by
+  rw [← Matrix.exists_partialIncidence_mulVec_eq (splitProjection f) O T.val]
+  constructor
+  · rintro ⟨x, hx⟩
+    obtain ⟨hw, he⟩ := (mem_orthantPiece_iff f O T x).mp hx
+    exact ⟨x.val, hw, congrArg Subtype.val he⟩
+  · rintro ⟨v, hv, he⟩
+    have hm {q} (hq : 0 < v q) : q ∈ O := by by_contra h; exact hq.ne' (hv q h)
+    let x : WeightedTree n := ⟨v, fun a b ha hb => hO a (hm ha) b (hm hb)⟩
+    exact ⟨x, (mem_orthantPiece_iff f O T x).mpr ⟨hv, Subtype.ext he⟩⟩
+
+/-- The split-weight vectors in each extension piece are convex: for a pairwise compatible
+allowed family `O`, two trees in the cell, and nonnegative coefficients `a + b = 1`, another
+tree in the cell has their coordinatewise weighted average. Deleted coordinates stay free.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, proof of Proposition 3.10, affine orthant pieces. -/
+theorem exists_orthantPiece_combination {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
+    (O : Set (EdgeSplit n)) (T : WeightedTree m) (hO : ∀ q ∈ O, ∀ r ∈ O, Compatible q.val r.val)
+    {x y : WeightedTree n} (hx : x ∈ orthantPiece f O T) (hy : y ∈ orthantPiece f O T)
+    (a b : ℝ≥0) (hab : a + b = 1) :
+    ∃ z ∈ orthantPiece f O T, z.val = a • x.val + b • y.val := by
+  obtain ⟨hxo, hxt⟩ := (mem_orthantPiece_iff f O T x).mp hx
+  obtain ⟨hyo, hyt⟩ := (mem_orthantPiece_iff f O T y).mp hy
+  let v := a • x.val + b • y.val
+  have hv (j) (hj : j ∉ O) : v j = 0 := by simp [v, hxo j hj, hyo j hj]
+  have hm {j} (hj : 0 < v j) : j ∈ O := by by_contra h; exact hj.ne' (hv j h)
+  let z : WeightedTree n := ⟨v, fun q r hq hr => hO q (hm hq) r (hm hr)⟩
+  refine ⟨z, (mem_orthantPiece_iff f O T z).mpr ⟨hv, Subtype.ext ?_⟩, rfl⟩
+  change (Matrix.partialIncidence (splitProjection f) ℝ≥0).mulVec (a • x.val + b • y.val) = T.val
+  rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, congrArg Subtype.val hxt,
+    congrArg Subtype.val hyt, ← add_smul, hab, one_smul]
+
 open scoped ENNReal
 
 /-- Two trees on the same labels belong to a common closed orthant if all splits of positive

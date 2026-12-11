@@ -63,4 +63,44 @@ theorem sum_mul_partialIncidence_mulVec {I J R : Type*} [DecidableEq I] [Fintype
   | none => simp
   | some i => simp [mul_ite]
 
+/-- For finitely many columns, decidable equality of rows, and weights in a canonically
+ordered semiring, a row vector `w` has a preimage supported on allowed columns `O` exactly
+when every positive row of `w` has at least one allowed column assigned to it.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, Lemma 3.7 and §3.3.2; the closed-orthant
+feasibility criterion is derived here for an arbitrary partial assignment. -/
+theorem exists_partialIncidence_mulVec_eq {I J R : Type*} [DecidableEq I] [Fintype J] [Semiring R]
+    [PartialOrder R] [CanonicallyOrderedAdd R] (p : J → Option I) (O : Set J) (w : I → R) :
+    (∃ v : J → R, (∀ j ∉ O, v j = 0) ∧ (partialIncidence p R).mulVec v = w) ↔
+      ∀ i, 0 < w i → ∃ j ∈ O, p j = some i := by
+  classical
+  constructor
+  · rintro ⟨v, hv, rfl⟩ i hi
+    obtain ⟨j, hj, hp⟩ := (partialIncidence_mulVec_pos_iff p v i).mp hi
+    exact ⟨j, by by_contra h; exact hp.ne' (hv j h), hj⟩
+  · intro h
+    let pick (i : I) : Option J := if e : ∃ j ∈ O, p j = some i then some e.choose else none
+    let v (j : J) : R := (p j).elim 0 fun i => if pick i = some j then w i else 0
+    refine ⟨v, ?_, ?_⟩
+    · intro j hj
+      cases hp : p j with
+      | none => simp [v, hp]
+      | some i =>
+        by_cases e : ∃ j ∈ O, p j = some i
+        · have hne : e.choose ≠ j := fun he => hj (he ▸ e.choose_spec.1)
+          simp [v, hp, pick, e, hne]
+        · simp [v, hp, pick, e]
+    · funext i
+      rw [partialIncidence_mulVec_apply]
+      calc
+        _ = ∑ j ∈ Finset.univ.filter (p · = some i), if pick i = some j then w i else 0 := by
+          apply Finset.sum_congr rfl
+          intro j hj
+          simp [v, (Finset.mem_filter.mp hj).2]
+        _ = w i := by
+          by_cases e : ∃ j ∈ O, p j = some i
+          · simp [pick, e, e.choose_spec.2]
+          · have hw : w i = 0 := by by_contra hn; exact e (h i (pos_iff_ne_zero.mpr hn))
+            simp [hw]
+
 end Matrix
