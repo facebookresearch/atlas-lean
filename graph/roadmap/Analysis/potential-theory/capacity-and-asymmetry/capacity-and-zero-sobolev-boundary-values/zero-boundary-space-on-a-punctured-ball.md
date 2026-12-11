@@ -24,4 +24,4 @@ Supply the subcritical, critical and supercritical singleton capacity results fr
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§4.5, Example 4.39, pp. 119–120](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=122); [§4.2, Remark 4.12(2), p. 99](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=102) and [Remark 4.13 and Lemma 4.14, pp. 100–101](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=103).
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§4.5, Example 4.39, pp. 119–120](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=122); [§4.2, Remark 4.12(2), p. 99](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=102) and [Remark 4.13 and Lemma 4.14, pp. 100–101](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=103). Remark 4.13, p. 100, supplies the logarithmic test function and states the critical singleton conclusion; deriving the latter is posed as an exercise in that remark. Example 4.39 explicitly uses the conclusion and states the punctured-ball equivalence, including equality at $p=n$.

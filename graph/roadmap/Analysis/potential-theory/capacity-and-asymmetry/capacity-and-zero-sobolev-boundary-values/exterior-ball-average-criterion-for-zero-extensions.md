@@ -34,8 +34,8 @@ of real $w\in W^{1,p}(\mathbb R^n)$ that are at least one Lebesgue-almost everyw
 
 ## Expansion
 
-Supply the quasicontinuous ball-average representative and its uniqueness up to capacity zero (Theorems 4.31 and 4.27) used to identify exterior values in Theorem 4.37 (pp. 117–118).
+Supply the quasicontinuous ball-average representative and its uniqueness up to capacity zero (Theorems 4.31 and 4.27), and the fact that capacity-zero sets are Lebesgue-null (Lemma 4.9) for the whole-space identification in Theorem 4.37 (pp. 117–118).
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§4.5, Theorem 4.37 and proof, pp. 117–118](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=120); [§1.9, Theorem 1.25 and Remark 1.26, pp. 22–23](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=25) for the identification by zero extension, and [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95).
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§4.5, Theorem 4.37 and proof, pp. 117–118](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=120); [§1.9, Theorem 1.25 and Remark 1.26, pp. 22–23](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=25) for the identification by zero extension, and [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95). For the last implication see §4.2, Lemma 4.9, p. 98.
