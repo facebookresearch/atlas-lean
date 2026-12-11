@@ -22,6 +22,11 @@ import Mathlib.Topology.Instances.NNReal.Lemmas
 Splits are oriented away from label zero only for storage. The inclusion of retained leaves need
 not preserve zero. Zero weights are allowed on closed orthants. A pruned split has no output
 coordinate, while the lengths of distinct edges inducing the same surviving split are added.
+
+Here `extensionSpace` uses all pairwise compatible split families with the prescribed surviving
+image, including nonmaximal faces. Grindstaff and Owen instead index the connection space by
+maximal orthants of binary grafting topologies (§§3.2–3.3). The fiber theorem below concerns the
+all-compatible-faces formulation; it does not identify the two indexing families.
 -/
 
 @[expose] public section
@@ -34,6 +39,9 @@ open WantedExt.Biology.ComputationalBiology.PhylogeneticTreeSpaceWanted
 
 /-- On `n + 1` labeled leaves, an unoriented edge split is stored as its nonempty side not
 containing label zero; this includes pendant splits and excludes empty-sided partitions.
+With at least three leaves the pendant splits are distinct. On two leaves (`EdgeSplit 1`),
+the two singleton sides describe the same unoriented bipartition and give just one coordinate;
+on one leaf (`EdgeSplit 0`) there is no split.
 
 Sources: Grindstaff and Owen, arXiv:1807.04235, §§2.1–2.2; orientation convention as in
 Billera, Holmes and Vogtmann, *Geometry of the space of phylogenetic trees*, §3.2. -/
@@ -41,6 +49,9 @@ abbrev EdgeSplit (n : ℕ) := {C : Finset (Fin (n + 1)) // 0 ∉ C ∧ C.Nonempt
 
 /-- A tree on `n + 1` labels is a nonnegative length on every split, including pendant splits,
 whose positive splits are pairwise compatible. With no positive split this is the cone point.
+The interpretation as interior BHV coordinates times one independent pendant length per label
+applies when the leaf count `n + 1` is at least three. For two leaves there is only one edge
+length, not two independent pendant lengths.
 
 Sources: Grindstaff and Owen, arXiv:1807.04235, §§2.1–2.2. -/
 abbrev WeightedTree (n : ℕ) := {w : EdgeSplit n → ℝ≥0 //
@@ -48,8 +59,10 @@ abbrev WeightedTree (n : ℕ) := {w : EdgeSplit n → ℝ≥0 //
 
 /-- Forget the pendant lengths of a nonnegatively weighted tree on `n + 1` leaves: retain its
 length on each thick split, and put zero on all other sides, in the interior-edge BHV model.
+For at least three leaves this forgets one independent pendant coordinate per label; with two
+leaves it forgets the single split coordinate, and with one there is nothing to forget.
 
-Sources: Grindstaff and Owen, arXiv:1807.04235, §2.2, the first factor of the tree-space product. -/
+Sources: Grindstaff and Owen, arXiv:1807.04235, §2.2 (interior factor for at least three leaves). -/
 noncomputable def interiorTree {n : ℕ} (x : WeightedTree n) : TreeSpace n := by
   classical
   let side (C : Finset (Fin (n + 1))) (h : IsThick n C) : EdgeSplit n :=
@@ -202,21 +215,25 @@ theorem mem_orthantPiece_iff {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (O : 
   · simp [hq]
   · simp [hq, hx q hq]
 
-/-- For a leaf inclusion and a target tree, take the union of orthant solution sets over
-pairwise compatible families whose surviving projections are exactly the positive target splits.
-Families may index lower-dimensional faces; repeated projections contribute to the same row.
+/-- For a leaf inclusion and a target tree, `extensionSpace` is the all-compatible-faces union:
+use the solution set on every pairwise compatible split family whose surviving projections
+are exactly the positive target splits. This includes nonmaximal families; repeated projections
+contribute to the same row. There is no requirement that a family be a maximal binary graft.
 
-Sources: Grindstaff and Owen, arXiv:1807.04235, Lemma 3.7 and Definition 3.9; using all faces. -/
+Sources: Grindstaff and Owen, arXiv:1807.04235, §§3.2–3.3, Lemma 3.7 and Definition 3.9.
+The source indexes by maximal binary grafting topologies; the all-faces formulation is used here. -/
 def extensionSpace {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (T : WeightedTree m) :
     Set (WeightedTree n) := {x | ∃ O : Set (EdgeSplit n),
   (∀ a ∈ O, ∀ b ∈ O, Compatible a.val b.val) ∧
   (∀ i, (∃ j ∈ O, splitProjection f j = some i) ↔ 0 < T.val i) ∧ x ∈ orthantPiece f O T}
 
 /-- For any inclusion of finite nonempty labeled leaf sets and any target with nonnegative
-split lengths and compatible positive support, the union of its orthant solution sets is
-precisely the preimage of the singleton target under leaf restriction.
+split lengths and compatible positive support, the all-compatible-faces union is precisely the
+preimage of the singleton target. A preimage point's own positive support supplies its face in
+the union; no extension to a maximal binary topology is required or proved here.
 
-Sources: Grindstaff and Owen, arXiv:1807.04235, Theorem 3.12; all compatible faces are allowed. -/
+Sources: Grindstaff and Owen, arXiv:1807.04235, Theorem 3.12 states the fiber equality for their
+maximal-binary-grafting construction; the equality for the all-faces definition is derived here. -/
 theorem extensionSpace_eq_preimage {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (T : WeightedTree m) :
     extensionSpace f T = restrictTree f ⁻¹' {T} := by
   ext x
@@ -233,10 +250,13 @@ theorem extensionSpace_eq_preimage {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
         (splitProjection f) x.val i).symm
     · exact le_antisymm (not_lt.mp hq) (bot_le : (0 : ℝ≥0) ≤ _)
 
-/-- For any two split families `O` and `U` on the larger leaf set, a leaf inclusion `f` and
-target tree `T`, the extension piece on their common face is the intersection of the pieces.
+/-- For any two allowed split families `O` and `U` on the larger leaf set, a leaf inclusion `f`
+and target tree `T`, the solution set supported on `O ∩ U` equals the intersection of the two
+solution sets. When `O` and `U` are each pairwise compatible and thus index orthants, this is
+the common-face identity. The set equality does not require compatibility.
 
-Sources: Grindstaff and Owen, arXiv:1807.04235, Proposition 3.10, common-face identity. -/
+Sources: Grindstaff and Owen, arXiv:1807.04235, Proposition 3.10 for adjacent orthants;
+the arbitrary-family identity is derived here. -/
 theorem orthantPiece_inter {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (T : WeightedTree m)
     (O U : Set (EdgeSplit n)) :
     orthantPiece f (O ∩ U) T = orthantPiece f O T ∩ orthantPiece f U T := by

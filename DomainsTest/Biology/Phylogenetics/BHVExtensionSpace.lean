@@ -80,3 +80,43 @@ example : extensionEDist (Function.Embedding.refl _) keepThree (graft 1)
   have hv := congrArg (fun x : WeightedTree 3 => x.val newLeaf) h
   have hm : newLeaf ∈ edgeList := by decide
   norm_num [graft, hm] at hv
+
+-- Each of the three binary quartet orthants meets the fiber in its interior, not just on a
+-- shared face. In every case the internal edge and the retained pendant edge it subdivides
+-- get length one; the other retained pendant edges get length two.
+private def quartetInteriors : Finset (EdgeSplit 3) :=
+  {⟨{1, 2}, by decide⟩, ⟨{1, 3}, by decide⟩, ⟨{2, 3}, by decide⟩}
+
+private def quartetPendants : Finset (EdgeSplit 3) :=
+  {oldLeaf, ⟨{2}, by decide⟩, newLeaf, ⟨{1, 2, 3}, by decide⟩}
+
+private def graftWeight (c q : EdgeSplit 3) : ℕ :=
+  if q = c then 1 else if q ∈ quartetPendants then
+    (if splitProjection keepThree q = splitProjection keepThree c then 1 else 2) else 0
+
+private def tripod222 : WeightedTree 2 := ⟨fun _ => 2, by
+  have hc : ∀ a b : EdgeSplit 2, Compatible a.val b.val := by unfold Compatible; decide
+  exact fun a b _ _ => hc a b⟩
+
+example : quartetInteriors.card = 3 ∧ ∀ c ∈ quartetInteriors, (insert c quartetPendants).card = 5 :=
+  by decide
+
+example : ∀ c ∈ quartetInteriors, ∃ x : WeightedTree 3,
+    (∀ q, 0 < x.val q ↔ q ∈ insert c quartetPendants) ∧ restrictTree keepThree x = tripod222 := by
+  have support : ∀ c ∈ quartetInteriors, ∀ q, 0 < graftWeight c q ↔
+      q ∈ insert c quartetPendants := by decide
+  have compat : ∀ c ∈ quartetInteriors, ∀ a ∈ insert c quartetPendants,
+      ∀ b ∈ insert c quartetPendants, Compatible a.val b.val := by unfold Compatible; decide
+  have rows : ∀ c ∈ quartetInteriors, ∀ p : EdgeSplit 2,
+      ∑ q ∈ Finset.univ.filter (fun q => splitProjection keepThree q = some p), graftWeight c q =
+        2 := by decide
+  intro c hc
+  have hs (q) : 0 < (graftWeight c q : ℝ≥0) ↔ q ∈ insert c quartetPendants := by
+    exact_mod_cast support c hc q
+  let x : WeightedTree 3 := ⟨fun q => (graftWeight c q : ℝ≥0), fun a b ha hb =>
+    compat c hc a ((hs a).mp ha) b ((hs b).mp hb)⟩
+  refine ⟨x, hs, Subtype.ext (funext fun p => ?_)⟩
+  change (Matrix.partialIncidence (splitProjection keepThree) ℝ≥0).mulVec x.val p = 2
+  rw [Matrix.partialIncidence_mulVec_apply]
+  dsimp only [x]
+  exact_mod_cast rows c hc p
