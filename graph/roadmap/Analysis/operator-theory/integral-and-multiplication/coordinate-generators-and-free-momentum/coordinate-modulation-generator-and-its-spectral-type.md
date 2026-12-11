@@ -11,8 +11,8 @@ On complex $L^2(\mathbb R^3,dx)$ fix $j\in\{1,2,3\}$ and let $(U_j(t)\psi)(x)=e^
 ## Proof depends on
 
 - [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-integration-against-a-pvm.md): for coordinate multiplication the spectral projection of $B$ is multiplication by $\mathbf1_{\{x_j\in B\}}$. Every nonempty open interval yields a nonzero projection: use a bounded box whose $j$th coordinate lies in the interval.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the modulus of $(e^{-itx_j}-1)/t$ is at most $|x_j|$, giving the generator limit in the Hilbert norm for $x_j\psi\in L^2$.
-- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): in the transverse coordinate decomposition from p. 207, the scalar spectral mass of $B$ is $\int_{x_j\in B}|\psi(x)|^2 dx$. Integrating in the other two coordinates gives a Lebesgue density.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): For $t\ne0$, the squared pointwise error between $i(e^{-itx_j}-1)\psi/t$ and $x_j\psi$ is bounded by $4|x_j\psi|^2\in L^1$ on the stated domain and tends to zero. Thus (8.2) holds in the $L^2$ norm.
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): Teschl decomposes the transverse $L^2(\mathbb R^2)$ variables in an orthonormal basis: on each summand $Q_j$ is multiplication by the independent variable on $L^2(\mathbb R,ds)$. An equivalent direct check is that the scalar spectral measure of $\psi$ has density $s\mapsto\int_{\mathbb R^2}|\psi(s,x_\perp)|^2\,dx_\perp$, writing the $j$th coordinate first.
 
 ## Expansion
 
