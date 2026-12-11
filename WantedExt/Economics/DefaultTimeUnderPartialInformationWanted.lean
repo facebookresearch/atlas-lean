@@ -75,7 +75,8 @@ The market observes `+1` if `Y_t > 0` and `-1` otherwise. Its filtration on `[0,
 right-continuous modification of the observation filtration after adjoining the `Q`-null
 sets. It is the least complete right-continuous filtration making the observed sign adapted,
 and is contained in management's filtration. Pathwise, the default time also equals the
-first zero time of `Y` strictly after distress, with the same empty-set convention.
+infimum of the times strictly after distress at which `Y` is zero, with the same empty-set
+convention.
 
 Source: U. Çetin, R. Jarrow, P. Protter and Y. Yıldırım, *Modeling credit risk with partial
 information*, Ann. Appl. Probab. 14 (2004), 1167–1178,
