@@ -23,7 +23,9 @@ there is a set of at most $L^2/\varepsilon$ frequencies outside which the sum of
 coefficients is at most $\varepsilon$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.4, Definition 3.28, p. 79, and §3.6, Exercise 3.16, p. 87. -/
+May 2021 edition, Definition 3.28, p. 79, defines concentration by the squared Fourier tail;
+Exercise 3.16, p. 87, asks for a frequency set with size at most the squared spectral one-norm
+divided by $\varepsilon$. The existence bound is proved here. -/
 theorem exists_sparse_spectrum {n : ℕ} (f : BoolCube n → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ F : Finset (Finset (Fin n)),
       (F.card : ℝ) ≤ (∑ S, |boolFourierCoeff n f S|) ^ 2 / ε ∧
