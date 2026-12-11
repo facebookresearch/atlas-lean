@@ -31,12 +31,12 @@ open scoped DirectSum
 namespace Module.End
 
 open Classical in
-/-- **Rank bound for the eigenspaces associated to nonzero eigenvalues.** Let $T$ act on a
-finite-dimensional vector space over a field $K$. Sum the dimensions of the eigenspaces of $T$
-for its distinct nonzero eigenvalues in $K$, counting each eigenspace once. This sum is at most
-the dimension of the range of $T$; an empty sum is zero.
+/-- **Rank bound for the eigenspaces associated to nonzero eigenvalues.** Let $T$ be a linear
+operator on a finite-dimensional vector space over a field $K$. Sum the dimensions of the
+eigenspaces of $T$ for its distinct nonzero eigenvalues in $K$, counting each eigenspace once.
+This sum is at most the dimension of the range of $T$; an empty sum is zero.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 8, p. 172](https://linear.axler.net/LADR4e.pdf#page=186), for real or complex
 vector spaces. The extension to arbitrary fields is derived here. -/
 theorem sum_finrank_eigenspace_le_finrank_range {K V : Type*} [Field K]
