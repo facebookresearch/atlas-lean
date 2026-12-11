@@ -18,12 +18,13 @@ The sign is strict for either edge value: the second derivative is negative at a
 - [Spectral derivative in the endpoint Wronskian](spectral-derivative-in-the-endpoint-wronskian.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiate in $E$ over a fixed period, with bounded parameter derivatives on compact parameter intervals and $r$ continuous; no $x$ derivative of $r$ is needed.
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Cauchy schwarz](../../../../../Probability/moments/covariance-of-random-variables/cauchy-schwarz.md): with $r(x)\,dx$ normalized to a probability measure on $[0,\ell]$, equality requires $s$ and $c$ to be proportional almost everywhere.
 
 ## Expansion
 
-Attach the three endpoint derivatives obtained from (5.124)–(5.126) at $M(E)=\pm I$, and exclude equality in Cauchy–Schwarz using the distinct initial Cauchy vectors and the strictly positive weight, p. 179.
+Attach the endpoint-derivative identities (5.124)–(5.126) at scalar monodromy and the passage from almost-everywhere proportionality to a contradiction with the canonical initial data, p. 179.
 
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=190), AMS Graduate Studies in Mathematics 140, §5.6, Lemma 5.32, pp. 178–179, the differentiated second formula of (5.123), (5.126) and the final weighted Cauchy–Schwarz calculation.
-- Mathlib’s [equality criterion for Cauchy–Schwarz](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Basic.lean#L749) is the inner-product comparison, not the band-edge identity.
+- Mathlib’s [equality criterion for Cauchy–Schwarz](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Basic.lean#L749 "norm_inner_eq_norm_iff") is the inner-product comparison, not the band-edge identity.

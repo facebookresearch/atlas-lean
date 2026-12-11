@@ -16,10 +16,8 @@ The integral is positive, so the sign of $\dot\Delta(E)$ is opposite to that of 
 
 - [Two integral formulas for the discriminant slope](two-integral-formulas-for-the-discriminant-slope.md): the two roots are conjugate on the band; the real initial solutions give conjugate normalized modes, including the coincident-root case.
 - [Liouville's formula for the principal matrix solution](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md)
-
-## Expansion
-
-Attach the observation from Lemma 5.27 that a real zero of $s(E,\ell)$ forces $|\Delta(E)|\ge1$: the one-period matrix is then triangular with real reciprocal diagonal entries, p. 176.
+- [Complex eigenvalues of a planar matrix with negative discriminant](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/spectrum-eq-conj-pair.md): when $|\Delta(E)|<1$ the real one-period matrix has determinant one and a pair of nonreal conjugate multipliers.
+- [Planar linearization: eigenvalues of a triangular matrix](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/mem-spectrum-iff-of-triangular.md): if $b=0$ the multipliers are real diagonal entries, ruling this out in the strict band.
 
 ## Sources
 

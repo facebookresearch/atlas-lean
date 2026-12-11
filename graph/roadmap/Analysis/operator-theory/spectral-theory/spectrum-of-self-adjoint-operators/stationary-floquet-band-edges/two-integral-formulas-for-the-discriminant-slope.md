@@ -19,12 +19,12 @@ The first formula does not divide by $b$ and also applies where this normalizati
 ## Proof depends on
 
 - [Spectral derivative in the endpoint Wronskian](spectral-derivative-in-the-endpoint-wronskian.md)
-- [Liouville's formula for the principal matrix solution](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md): the trace-zero first-order system on $(y,py^{\prime})$ gives $ae-bd=1$.
+- [Liouville's formula for the principal matrix solution](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md): for real spectral parameter the weighted Cauchy system is real and trace zero, so its one-period determinant is one.
 
 ## Expansion
 
-Attach the evaluation of the endpoint Wronskians on the two normalized multiplier solutions in the proof of Lemma 5.30, and the extension of the denominator-free expression through exceptional energies, pp. 176–179.
+Attach the complex-parameter weighted Wronskian identity (5.47)–(5.48), the multiplier-Wronskian evaluation off the branch points, and the extension using the entire canonical matrix through exceptional parameters (Lemma 5.7, p. 153; (5.47)–(5.48), p. 154; (5.113)–(5.118), p. 176; Lemma 5.30, p. 178).
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=189), AMS Graduate Studies in Mathematics 140, §5.6, p. 176, (5.113)–(5.118); Lemma 5.30, p. 178, both forms of (5.123) and the proof after (5.124).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=189), AMS Graduate Studies in Mathematics 140, §5.6, p. 176, (5.113)–(5.118); Lemma 5.30, p. 178, both forms of (5.123) and the proof after (5.124). See also §5.3, Lemma 5.7, p. 153, and (5.47)–(5.48), p. 154.
