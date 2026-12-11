@@ -35,7 +35,8 @@ Sources: R. A. Horn and C. R. Johnson, *Matrix Analysis*, 2nd ed., Cambridge Uni
 2012, Theorem 7.2.10. A. B. Taylor, J. M. Hendrickx and F. Glineur, *Smooth strongly convex
 interpolation and exact worst-case performance of first-order methods*, Mathematical Programming
 161 (2017), 307–345, §3.2, state both directions of the equivalence for the Gram matrix of the
-initial point and the gradients of a first-order method, <https://doi.org/10.1007/s10107-016-1009-3>.
+initial point and the gradients of a first-order method,
+<https://doi.org/10.1007/s10107-016-1009-3>.
 -/
 public theorem_wanted gram_realization (m d : ℕ) (_hm : 1 ≤ m) (_hd : 1 ≤ d)
     (G : Matrix (Fin m) (Fin m) ℝ) (_hG : G.IsHermitian) :
