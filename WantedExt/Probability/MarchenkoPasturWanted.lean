@@ -56,8 +56,7 @@ For `z.im > 0`, use `m(z) = ∫ (x - z)⁻¹ dμ(x)`, not the opposite-sign Cauc
 the unique value of positive imaginary part satisfying `czm² + (z + c - 1)m + 1 = 0`. Its
 closed form is `(1 - c - z + q(z))/(2cz)` where `q(z)` is the product of the principal complex
 square roots of `z - λ₋` and `z - λ₊`. This specifies the branch on the upper half-plane, not
-pointwise principal square root of the product. The hypothesis `_hc` restricts the aspect ratio
-to the positive source domain; the formulas need no chosen proof of positivity to be typed.
+pointwise principal square root of the product.
 
 Source: Marchenko and Pastur (1967), as presented in B. Valkó, *Random Matrices*, Lectures 6–7
 (2009), Theorem 1 and Remarks 2–3, for the edges, density and atom. E. Dobriban, *Efficient
@@ -65,7 +64,7 @@ Computation of Limit Spectra of Sample Covariance Matrices*, arXiv:1507.01649, �
 Stieltjes sign in Eq. (7) and, in Eqs. (8)–(9), the equation for the companion transform. These
 sources do not prove the quadratic equation for `m`, that `m` is its unique root of positive
 imaginary part, or the specific product-of-square-roots formulation stated here. -/
-public def_wanted marchenkoPasturDistribution (c : ℝ) (_hc : 0 < c) :
+public def_wanted marchenkoPasturDistribution (c : ℝ) (hc : 0 < c) :
     { μ : ProbabilityMeasure ℝ //
       (μ : Measure ℝ) = lawFormula c ∧
       Integrable (density c) (volume : Measure ℝ) ∧
