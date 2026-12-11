@@ -34,10 +34,12 @@ $T\subseteq L$ of size at most $k$ satisfies $|N_R(T)|\ge c(1-\varepsilon)|T|$.
 Then the binary code on $L$ with an even-parity check at each vertex of $R$ has minimum
 distance at least $\lceil 2(1-\varepsilon)k\rceil$, with infinite distance for the zero code.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.3, Theorem 11.3.8, p. 214, for a binary left-regular expander
-code at an integer expansion threshold. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.3.3, Theorem 11.3.8, p. 214, gives the binary distance bound
+$2(1-\varepsilon)\gamma n$ and its proof chooses a set of size $\gamma n$. Here the expansion
+cutoff is an integer $k$ and the distance bound is $\lceil 2(1-\varepsilon)k\rceil$, with
+infinite distance for the zero code. -/
 theorem expanderCode_minDist_ge_two_mul {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (L R : Finset V)
     (hb : G.IsBipartiteWith (L : Set V) (R : Set V)) {c k : ℕ} (hc : 0 < c)
