@@ -402,7 +402,7 @@ private theorem torus_coefficient_formula (d : ℕ) (U : Set (Fin d → ℂ)) (h
       ac_rfl
 
 /-- **Coefficient integrals on a local algebraic branch.** Let
-$P \in \mathbb{C}[z_1,\ldots,z_d,y]$, with $d \ge 1$, and let $c$ be a simple root of
+$P \in \mathbb{C}[z_0,\ldots,z_{d-1},y]$, with $d \ge 1$, and let $c$ be a simple root of
 $P(0,y)$. There are open neighbourhoods $V$ of $(0,c)$ and $U$ of $0$ such that projection
 from $V \cap \{P=0\}$ onto $U$ is a homeomorphism with analytic inverse
 $z \mapsto (z,f(z))$, where $f(0)=c$. Thus the projection is biholomorphic in these graph
@@ -413,7 +413,7 @@ multi-index $n \in \mathbb{N}^d$, the lifted torus $C$ is parametrized by
 $\theta \mapsto (z(\theta),f(z(\theta)))$, where $z_j(\theta)=r_j e^{i\theta_j}$,
 $0 \le \theta_j \le 2\pi$, in increasing coordinate order. Its orientation is transported
 by projection. The pulled-back integrand is integrable, and
-$[z^n]f=(2\pi i)^{-d}\int_C y\prod_j z_j^{-n_j-1}\,dz_1\wedge\cdots\wedge dz_d$.
+$[z^n]f=(2\pi i)^{-d}\int_C y\prod_j z_j^{-n_j-1}\,dz_0\wedge\cdots\wedge dz_{d-1}$.
 Here `branchCoefficient` is the mixed complex partial derivative at $0$ divided by
 $\prod_j n_j!$, with coordinate $d-1$ differentiated first and coordinate $0$ last;
 `torusIntegral` expresses the lifted integral by projection and already includes all
@@ -424,8 +424,10 @@ Source: Robin Pemantle, Mark C. Wilson and Stephen Melczer,
 Cambridge University Press, 2024, §13.5, printed p. 448, simple-root projection and
 the passage from (13.2) to (13.3).
 [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf).
-The prerequisites are the Weierstrass preparation theorem and the one-variable
-Cauchy power-series theorem `DifferentiableOn.hasFPowerSeriesOnBall`. -/
+The prerequisites are the implicit function theorem, through `ContDiffAt.implicitFunction`,
+`ContDiffAt.implicitFunction_apply_self`, `ContDiffAt.eventually_apply_eq_iff_implicitFunction`
+and `ContDiffAt.contDiffAt_implicitFunction`, and the one-variable Cauchy integral formula for
+derivatives, `DifferentiableOn.circleIntegral_one_div_sub_center_pow_smul`. -/
 public theorem coefficient_integrals_on_local_algebraic_branch
     (d : ℕ) (hd : 1 ≤ d) (P : MvPolynomial (Option (Fin d)) ℂ) (c : ℂ)
     (hroot : MvPolynomial.eval (fun i => i.elim c (0 : Fin d → ℂ)) P = 0)
