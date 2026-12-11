@@ -25,13 +25,16 @@ open scoped Topology
 
 namespace PadicInt
 
-/-- **Mahler interpolation of powers.** Let $a\in\mathbb Z_p$ with $|a-1|_p<1$. The Mahler
-series with coefficients $(a-1)^k$ defines a continuous function $f$ on $\mathbb Z_p$ satisfying
-$f(n)=a^n$ for $n\ge0$. It is the unique continuous function with these values, and
-$f(x+y)=f(x)f(y)$ for all $x,y\in\mathbb Z_p$.
+/-- **Mahler interpolation of powers.** Let $p$ be a prime and let $a\in\mathbb Z_p$ with
+$|a-1|_p<1$. The Mahler series with coefficients $(a-1)^k$ defines a continuous function
+$f:\mathbb Z_p\to\mathbb Z_p$, $f(x)=\sum_{k\ge0}(a-1)^k\binom{x}{k}$ for all $x\in\mathbb Z_p$,
+satisfying $f(n)=a^n$ for every integer $n\ge0$. It is the unique continuous function
+$\mathbb Z_p\to\mathbb Z_p$ with these values, and $f(x+y)=f(x)f(y)$ for all $x,y\in\mathbb Z_p$.
 
 Source: Keith Conrad, [*Mahler expansions*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/mahlerexpansions.pdf),
-§3, Example 3.3, equation (3.3) and following discussion, pp. 8–9. -/
+§3, Example 3.3, equation (3.3) and following discussion, pp. 8–9; §2, p. 5 (after Corollary
+2.3), for the determination of a continuous function on $\mathbb Z_p$ by its values on
+$\mathbb N$. -/
 public theorem mahler_interpolates_powers {p : ℕ} [Fact p.Prime] (a : ℤ_[p]) (ha : ‖a - 1‖ < 1) :
     let f : C(ℤ_[p], ℤ_[p]) := mahlerSeries (fun k ↦ (a - 1) ^ k)
     (∀ x : ℤ_[p], f x = ∑' k, mahler k x * (a - 1) ^ k) ∧
