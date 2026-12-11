@@ -31,15 +31,9 @@ namespace MeasureTheory
 variable {X E : Type*} [m : MeasurableSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E]
   [CompleteSpace E]
 
-/-- **A generating π-system determines integrable functions up to null sets.**
-Let $C$ be a generating π-system containing the whole space, and let $f,g$ be integrable
-functions with values in a real Banach space for a measure $\mu$. Then $f=g$ almost everywhere
-if and only if their integrals agree on each set in $C$.
-
-Source: derived here. A real-valued uniqueness question on the Lebesgue unit square is posed
-as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §11.4,
-Exercise 11.8, p. 98, https://bass.math.uconn.edu/. -/
-theorem ae_eq_iff_setIntegral_eq_on_generating_piSystem {μ : Measure X} {C : Set (Set X)}
+-- `withDensityᵥ_apply` turns the generator tests into equalities of vector measures on sets.
+-- `VectorMeasure.ext_of_generateFrom` and `Integrable.withDensityᵥ_eq_iff` then give uniqueness.
+private lemma ae_eq_iff_setIntegral_eq_on_generating_piSystem {μ : Measure X} {C : Set (Set X)}
     (hgen : m = MeasurableSpace.generateFrom C) (hpi : IsPiSystem C) (hu : univ ∈ C)
     {f g : X → E} (hf : Integrable f μ) (hg : Integrable g μ) :
     f =ᵐ[μ] g ↔ ∀ s ∈ C, (∫ x in s, f x ∂μ) = ∫ x in s, g x ∂μ := by
@@ -50,7 +44,7 @@ theorem ae_eq_iff_setIntegral_eq_on_generating_piSystem {μ : Measure X} {C : Se
     have he (s : Set X) (hs : s ∈ C) : (μ.withDensityᵥ f) s = (μ.withDensityᵥ g) s := by
       have hm : MeasurableSet s := hgen ▸ MeasurableSpace.measurableSet_generateFrom hs
       simpa only [withDensityᵥ_apply hf hm, withDensityᵥ_apply hg hm] using h s hs
-    exact hf.ae_eq_of_withDensityᵥ_eq hg (VectorMeasure.ext_of_generateFrom C he hgen hpi
+    exact (hf.withDensityᵥ_eq_iff hg).mp (VectorMeasure.ext_of_generateFrom C he hgen hpi
       (he univ hu))
 
 /-- **Agreement on all initial rectangles characterizes almost-everywhere equality on the square.**
