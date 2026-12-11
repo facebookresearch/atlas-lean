@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Distributions.WrappedGaussianScore
-public import MathlibExt.Probability.Diffusion.FokkerPlanckGradient
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import CSLibExt.Crypto.CircularRegression
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -25,7 +24,6 @@ wrapped-normal Langevin diffusion (8). The von Mises model (1) has its own sinus
 @[expose] public section
 
 open MeasureTheory Matrix WithLp ProbabilityTheory ProbabilityTheory.AngularGaussian
-open MathlibExt.Probability.FokkerPlanck (pderiv)
 open Cslib.Crypto.CircularRegression (vonMisesDensity besselI0)
 open scoped ENNReal
 
@@ -49,7 +47,7 @@ is oriented for negative `t`; the transition model takes `t > 0` and `S` positiv
 Sources: García-Portugués et al., arXiv:1804.00285v2, §2.2.2, just before equation (12). -/
 noncomputable def ouNoiseCovariance (t : ℝ) (A S : Matrix (Fin p) (Fin p) ℝ) :
     Matrix (Fin p) (Fin p) ℝ :=
-  ∫ s in (0 : ℝ)..t, NormedSpace.exp ((-s) • A) * S * (NormedSpace.exp ((-s) • A))ᵀ
+  fun i j => ∫ s in (0 : ℝ)..t, (NormedSpace.exp ((-s) • A) * S * (NormedSpace.exp ((-s) • A))ᵀ) i j
 
 /-- For `A,S,μ`, real time `t`, initial representative `x` and final representative `y`, this
 is `∑ₘ wₘ(x) fWN(y; μₜᵐ, Γₜ)` in nonnegative extended reals. The weights use
@@ -91,50 +89,13 @@ theorem wrappedOUConditional_lintegral (t : ℝ) (A S : Matrix (Fin p) (Fin p) �
     fun_prop
   change ∫⁻ y in angleCell p, (∑' m, w m * f m y) * g y = _
   simp_rw [← ENNReal.tsum_mul_right, mul_assoc]
-  rw [lintegral_tsum (fun m => ((hmeas m).mul hg |>.const_mul (w m)).aemeasurable)]
+  have hm (m) : Measurable fun y => w m * (f m y * g y) :=
+    measurable_const.mul ((hmeas m).mul hg)
+  rw [lintegral_tsum (fun m => (hm m).aemeasurable)]
   apply tsum_congr
   intro m
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   exact congrArg (w m * ·) (lintegral_wrappedNormalDensity _ hΓ hg hper)
-
-/-- At a point `x` where the real density `f` is positive and differentiable, and where each
-entry of a real diffusion matrix field `V` is differentiable, the probability flux of a drift
-vector `b` vanishes in every coordinate iff `bᵢ = ½∑ⱼ(Vᵢⱼ ∂ⱼ log f + ∂ⱼVᵢⱼ)` there. This is a
-pointwise identity for Lebesgue densities, not an assertion of uniqueness of a stochastic law.
-
-Sources: García-Portugués et al., arXiv:1804.00285v2, §2, Fokker–Planck equation (4);
-the zero-current Lebesgue form here follows from (4) by the product rule. -/
-theorem zeroFlux_iff_scoreDrift (f : (Fin p → ℝ) → ℝ)
-    (V : (Fin p → ℝ) → Matrix (Fin p) (Fin p) ℝ) (x b : Fin p → ℝ)
-    (hpos : 0 < f x) (hf : DifferentiableAt ℝ f x)
-    (hV : ∀ i j, DifferentiableAt ℝ (fun y => V y i j) x) :
-    (∀ i, b i * f x - (∑ j, pderiv j (fun y => V y i j * f y) x) / 2 = 0) ↔
-      ∀ i, b i = (∑ j, (V x i j * pderiv j (fun y => Real.log (f y)) x +
-        pderiv j (fun y => V y i j) x)) / 2 := by
-  have hp (i j) : pderiv j (fun y => V y i j * f y) x =
-      V x i j * pderiv j f x + f x * pderiv j (fun y => V y i j) x := by
-    unfold pderiv
-    rw [fderiv_fun_mul (hV i j) hf]
-    simp [smul_eq_mul]
-  have hl (j) : pderiv j (fun y => Real.log (f y)) x = pderiv j f x / f x := by
-    unfold pderiv
-    rw [(hf.hasFDerivAt.log hpos.ne').fderiv]
-    simp [smul_eq_mul, div_eq_inv_mul]
-  have hs (i) : (∑ j, (V x i j * pderiv j (fun y => Real.log (f y)) x +
-      pderiv j (fun y => V y i j) x)) * f x = ∑ j, pderiv j (fun y => V y i j * f y) x := by
-    rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [hp, hl]
-    field_simp [hpos.ne']
-    <;> ring
-  constructor
-  · intro h i
-    apply (mul_right_cancel₀ hpos.ne')
-    rw [div_mul_eq_mul_div, hs]
-    linarith [h i]
-  · intro h i
-    rw [h, div_mul_eq_mul_div, hs, sub_self]
 
 /-- At every real angle `θ`, the stationary flux of the sinusoidal drift `α sin(μ-θ)` with
 constant noise `σ ≠ 0` vanishes for the von Mises density of mean `μ` and concentration
@@ -156,7 +117,7 @@ theorem vonMises_zeroFlux (α σ μ θ : ℝ) (hσ : σ ≠ 0) :
   rw [show μ - θ = -(θ - μ) by ring, Real.sin_neg]
   dsimp [κ]
   field_simp [hσ]
-  <;> ring
+  ring
 
 /-- Suppose `A` has invertible determinant and `C = ½A⁻¹S` is positive definite. For every
 centre `μ`, angle representative `x` and coordinate `i`, half the directional log-density
@@ -179,6 +140,7 @@ theorem wrappedNormal_langevinDrift (A S : Matrix (Fin p) (Fin p) ℝ) (hA : IsU
       ((Matrix.isUnit_iff_isUnit_det C).mp hC.isUnit)]
   have hrow (z : Fin p → ℝ) : (1 / 2 : ℝ) * (S i ⬝ᵥ C⁻¹ *ᵥ z) = (A *ᵥ z) i := by
     have h := congrArg (fun M : Matrix (Fin p) (Fin p) ℝ => (M *ᵥ z) i) hCS
+    change (1 / 2 : ℝ) * (S *ᵥ C⁻¹ *ᵥ z) i = (A *ᵥ z) i
     simpa only [← mulVec_mulVec, smul_mulVec, Pi.smul_apply, smul_eq_mul] using h
   apply ((hasDerivAt_log_wrappedNormalDensity μ x (S i) hC).div_const 2).congr_deriv
   rw [← tsum_div_const]
