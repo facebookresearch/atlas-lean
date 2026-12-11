@@ -404,7 +404,9 @@ theorem correction_lt (d : Delimitation T) {i j : RateModel}
   have hxy : x < y := Nat.cast_lt.mpr hk
   have hx : 0 ≤ x := Nat.cast_nonneg _
   have hy : 0 ≤ y := Nat.cast_nonneg _
-  have hn' : y + 1 < n := by exact_mod_cast hn
+  have hn' : y + 1 < n := by
+    change (d.rateCount j : ℝ) + 1 < ((branchLengths T).card : ℝ)
+    exact_mod_cast hn
   change x * (x + 1) / (n - x - 1) < y * (y + 1) / (n - y - 1)
   have hp : 0 < n - y - 1 := by linarith
   calc
