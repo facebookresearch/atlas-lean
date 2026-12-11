@@ -398,7 +398,8 @@ theorem coordinates_at_spike {v w F I : ℝ → ℝ} {a b I₀ s B : ℝ} (hs : 
   obtain ⟨hT, hW⟩ := MathlibExt.Analysis.ODE.hasDerivWithinAt_reparametrize ht hc hm
     (hv t ht).hasDerivWithinAt (hw t ht).hasDerivWithinAt hpos.ne'
   have hn : v '' S ∈ 𝓝 (v t) := by rw [himage]; exact Ici_mem_nhds hz
-  simpa only [Function.comp_apply, hm.injOn.leftInvOn_invFunOn ht] using
+  have hback : Function.invFunOn v (Ico s B) (v t) = t := hm.injOn.leftInvOn_invFunOn ht
+  simpa only [S, Function.comp_apply, hback] using
     And.intro (hT.hasDerivAt hn) (hW.hasDerivAt hn)
 
 private theorem euler_step {F : ℝ → ℝ} {a b I₀ i h v w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
