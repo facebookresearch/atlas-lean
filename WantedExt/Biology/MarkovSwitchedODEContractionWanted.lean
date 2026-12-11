@@ -47,12 +47,12 @@ theorem_wanted unique_invariantLaw_of_average_contraction
     (haverage : 0 < ∑ i, ρ i * ν i)
     (X : EuclideanSpace ℝ (Fin d) × Fin n → (ℕ → (Fin n → Fin n) × ℝ) → ℝ →
       EuclideanSpace ℝ (Fin d))
-    (hm : ∀ z (t : ℝ≥0), Measurable fun ω => X z ω t)
-    (hX : ∀ z, ∀ᵐ ω ∂ctmcInputMeasure hQ,
-      IsTrajectory V (fun s => ctmcPath Q z.2 ω s.toNNReal) z.1 (X z ω))
+    (hm : ∀ z (t : ℝ≥0), Measurable fun ξ => X z ξ t)
+    (hX : ∀ z, ∀ᵐ ξ ∂ctmcInputMeasure hQ,
+      IsTrajectory V (fun s => ctmcPath Q z.2 ξ s.toNNReal) z.1 (X z ξ))
     (K : ℝ≥0 → Kernel (EuclideanSpace ℝ (Fin d) × Fin n) (EuclideanSpace ℝ (Fin d) × Fin n))
     [∀ t, IsMarkovKernel (K t)]
-    (hK : ∀ t z, K t z = (ctmcInputMeasure hQ).map (fun ω => (X z ω t, ctmcPath Q z.2 ω t))) :
+    (hK : ∀ t z, K t z = (ctmcInputMeasure hQ).map (fun ξ => (X z ξ t, ctmcPath Q z.2 ξ t))) :
     ∃ π : ProbabilityMeasure (EuclideanSpace ℝ (Fin d) × Fin n),
       (∀ t, (K t) ∘ₘ (π : Measure _) = π) ∧
       (∀ μ : ProbabilityMeasure _, (∀ t, (K t) ∘ₘ (μ : Measure _) = μ) → μ = π) ∧
