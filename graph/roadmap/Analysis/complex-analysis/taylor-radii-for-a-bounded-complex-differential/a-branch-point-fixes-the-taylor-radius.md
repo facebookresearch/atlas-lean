@@ -17,7 +17,7 @@ For $M,\delta>0$ and $m>1$ suppose that $p_m=m/(m-1)$ is not an integer. Let $a_
 
 ## Expansion
 
-Attach the nontrivial continuation factor $\exp(2\pi i p_m)$ for the power around $-a_m$ when $p_m$ is not integral, which gives the branch obstruction used in the example on p. 113.
+Attach the power-branch calculation from J. C. Ponce Campuzano, [*Complex Analysis: A Visual and Interactive Introduction*, “The Complex Power Function”](https://complex-analysis.com/content/power_function.html), English web edition (2024), opening definition and integer-indexed branch formula. Comparing adjacent indices using the exponential addition law (Beck et al., [*A First Course in Complex Analysis*, ed. 1.6, §3.4, Proposition 3.4.2(a), p. 48](https://matthbeck.github.io/papers/complex.pdf#page=58)) gives the multiplier $e^{2\pi i p_m}$; the logarithms of $1$ in Ponce, chapter 2, “The Logarithmic Function,” Example 2, exclude $1$ for nonintegral $p_m$. Apply this deduction to $w=1+z/a_m$; Teschl, §4.1, p. 113, gives the ODE solution and states its branch-point obstruction, not the multiplier calculation.
 
 ## Sources
 
