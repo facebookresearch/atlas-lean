@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import MathlibExt.Algebra.QuadraticPositiveRoots
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Complex.RealDeriv
@@ -36,13 +37,21 @@ open scoped Topology
 
 Sources: J. A. Collera, arXiv:2009.12666v2, §2.2, equation (10). -/
 structure QuadraticDelay where
-  /-- Linear coefficient of the undelayed polynomial. -/
+  /-- Linear coefficient of the undelayed polynomial.
+
+Sources: J. A. Collera, arXiv:2009.12666v2, §2.2, equation (10). -/
   a : ℝ
-  /-- Constant coefficient of the undelayed polynomial. -/
+  /-- Constant coefficient of the undelayed polynomial.
+
+Sources: J. A. Collera, arXiv:2009.12666v2, §2.2, equation (10). -/
   b : ℝ
-  /-- Linear coefficient of the delayed polynomial. -/
+  /-- Linear coefficient of the delayed polynomial.
+
+Sources: J. A. Collera, arXiv:2009.12666v2, §2.2, equation (10). -/
   c : ℝ
-  /-- Constant coefficient of the delayed polynomial. -/
+  /-- Constant coefficient of the delayed polynomial.
+
+Sources: J. A. Collera, arXiv:2009.12666v2, §2.2, equation (10). -/
   d : ℝ
 
 namespace QuadraticDelay
@@ -141,7 +150,8 @@ theorem imaginaryRoot_iff (q : QuadraticDelay) {ω τ : ℝ} (hω : 0 < ω) (hτ
   · rintro ⟨hf, k, hk⟩
     have hn := hnorm.mp hf
     have hp : q.P z ≠ 0 := norm_ne_zero_iff.mp (hn ▸ norm_ne_zero_iff.mpr hq)
-    have hu : ‖-q.Q z / q.P z‖ = 1 := by rw [norm_div, norm_neg, hn, div_self (norm_ne_zero_iff.mpr hq)]
+    have hu : ‖-q.Q z / q.P z‖ = 1 := by
+      rw [norm_div, norm_neg, hn, div_self (norm_ne_zero_iff.mpr hq)]
     have hangle := norm_mul_exp_arg_mul_I (-q.Q z / q.P z)
     rw [hu, ofReal_one, one_mul, ← q.phase_eq ω hp] at hangle
     have hx := (exp_real_iff (ω * τ) (q.phase ω)).mpr ⟨k, by
@@ -163,6 +173,36 @@ theorem exists_imaginaryRoot_iff (q : QuadraticDelay) {ω : ℝ} (hω : 0 < ω)
     have hb : -Real.pi < q.phase ω := Complex.neg_pi_lt_arg _
     have ht : 0 ≤ τ := div_nonneg (by linarith [Real.pi_pos]) hω.le
     exact ⟨τ, ht, (q.imaginaryRoot_iff hω ht hq).mpr ⟨hf, 1, by simp [τ]⟩⟩
+
+/-- If `c ≠ 0`, the number of distinct positive squared frequencies admitting an imaginary
+root at some nonnegative delay is determined by `α = a² - 2b - c²` and `β = b² - d²`.
+It is one for `β < 0`; for `β = 0` it is one exactly if `α < 0` and zero otherwise.
+For `β > 0` and `α < 0` it is two, one or zero according as `α² - 4β` is positive,
+zero or negative; for `β > 0` and `α ≥ 0` it is zero.
+
+Sources: J. A. Collera, arXiv:2009.12666v2, §2.2, Lemma 1. -/
+theorem ncard_crossingSquares (q : QuadraticDelay) (hc : q.c ≠ 0) :
+    let α := q.a ^ 2 - 2 * q.b - q.c ^ 2
+    let β := q.b ^ 2 - q.d ^ 2
+    {u : ℝ | 0 < u ∧ ∃ τ ≥ 0, q.characteristic τ (√u * I) = 0}.ncard =
+      if β < 0 then 1 else if β = 0 then (if α < 0 then 1 else 0)
+      else if α < 0 ∧ 0 < α ^ 2 - 4 * β then 2
+      else if α < 0 ∧ α ^ 2 - 4 * β = 0 then 1 else 0 := by
+  intro α β
+  have heq : {u : ℝ | 0 < u ∧ ∃ τ ≥ 0, q.characteristic τ (√u * I) = 0} =
+      {u : ℝ | 0 < u ∧ 1 * u ^ 2 + α * u + β = 0} := by
+    ext u
+    simp only [Set.mem_setOf_eq]
+    apply and_congr_right
+    intro hu
+    have hw := Real.sqrt_pos.mpr hu
+    have hQ : (q.c : ℂ) * (√u * I) + q.d ≠ 0 := by
+      intro h
+      exact (mul_ne_zero hc hw.ne') (by simpa [mul_im, mul_re] using congrArg Complex.im h)
+    rw [q.exists_imaginaryRoot_iff hw hQ, Real.sq_sqrt hu.le, one_mul]
+    rfl
+  rw [heq]
+  simpa [discrim] using Real.ncard_setOf_pos_quadratic_eq_zero (a := 1) zero_lt_one α β
 
 /-- Real coefficients give conjugate roots: for all `τ,z`, evaluation at `conj z` is the
 conjugate of evaluation at `z`.
@@ -188,10 +228,11 @@ private theorem inverseDelayDerivative (q : QuadraticDelay) {τ ω : ℝ} (hω :
   simp only [div_im, sub_im, hs] at him
   have hm : normSq (q.Q z) ≠ 0 := (normSq_pos.mpr hq).ne'
   field_simp [hm] at him
-  simp [P, Q, z, pow_two, mul_re, mul_im] at him
+  have hid : v.re * ω * normSq (q.Q z) = -(q.c * (q.c * ω)) -
+      (ω * 2 * (-(ω * ω) + q.b) - q.a * (q.a * ω)) := by
+    simpa [P, Q, z, pow_two, mul_re, mul_im] using him
   apply mul_left_cancel₀ hω.ne' (b := v.re * normSq (q.Q z))
-  dsimp only [Q, z]
-  linear_combination him
+  linear_combination hid
 
 /-- For real delay `τ` and positive frequency `ω`, suppose `iω` is a root, `c iω + d ≠ 0`,
 and `s = 2ω² + a² - 2b - c² ≠ 0`. There is a differentiable root branch through `iω` near
@@ -202,7 +243,8 @@ theorem exists_crossingBranch (q : QuadraticDelay) {τ ω : ℝ} (hω : 0 < ω)
     (hr : q.characteristic τ (ω * I) = 0) (hq : (q.c : ℂ) * (ω * I) + q.d ≠ 0)
     (hs : 2 * ω ^ 2 + (q.a ^ 2 - 2 * q.b - q.c ^ 2) ≠ 0) :
     ∃ (g : ℝ → ℂ) (v : ℝ), g τ = ω * I ∧ (∀ᶠ t in 𝓝 τ, q.characteristic t (g t) = 0) ∧
-      DifferentiableAt ℝ g τ ∧ HasDerivAt (fun t => (g t).re) v τ ∧ 0 < v * (2 * ω ^ 2 + (q.a ^ 2 - 2 * q.b - q.c ^ 2)) := by
+      DifferentiableAt ℝ g τ ∧ HasDerivAt (fun t => (g t).re) v τ ∧
+      0 < v * (2 * ω ^ 2 + (q.a ^ 2 - 2 * q.b - q.c ^ 2)) := by
   let z : ℂ := ω * I
   change q.Q z ≠ 0 at hq
   have hz : z ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr hω.ne') I_ne_zero

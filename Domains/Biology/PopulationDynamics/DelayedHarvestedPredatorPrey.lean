@@ -99,12 +99,11 @@ private theorem delayed_ne (q : QuadraticDelay) {ω : ℝ} (hc : 0 < q.c) (hω :
     (q.c : ℂ) * (ω * I) + q.d ≠ 0 := by
   intro h
   have hi := congrArg Complex.im h
-  simp [mul_im, mul_re] at hi
-  exact (mul_pos hc hω).ne' (by simpa using hi)
+  exact (mul_pos hc hω).ne' (by simpa [mul_im, mul_re] using hi)
 
 /-- For a positive equilibrium `(x,y)` with positive harvests `h,k`, assume the two strict
 zero-delay inequalities. Writing `α = a₁² - 2a₂ - a₃²`, `β = a₂² - a₄²`, and
-`u± = (-α ± √(α² - 4β))/2`, one has `0 < u₋ < u₊`. At every `ω > 0` and `τ ≥ 0`, the pair
+`u± = (-α ± √(α² - 4β))/2`, one has `0 < lo < hi`. At every `ω > 0` and `τ ≥ 0`, the pair
 `±iω` is characteristic exactly when `ω²` is one of these values and
 `τ = (phase(ω) + 2πn)/ω` for a natural `n`. Other parameters may be arbitrary reals.
 
@@ -115,13 +114,13 @@ theorem criticalDelays (r a b c d h k x y : ℝ) (hx : 0 < x) (hy : 0 < y) (hh :
     let q := coefficients r a b c d x y
     let α := q.a ^ 2 - 2 * q.b - q.c ^ 2
     let β := q.b ^ 2 - q.d ^ 2
-    let u₋ := (-α - √(α ^ 2 - 4 * β)) / 2
-    let u₊ := (-α + √(α ^ 2 - 4 * β)) / 2
+    let lo := (-α - √(α ^ 2 - 4 * β)) / 2
+    let hi := (-α + √(α ^ 2 - 4 * β)) / 2
     0 < q.a + q.c → 0 < q.b + q.d →
-      0 < u₋ ∧ u₋ < u₊ ∧ ∀ ω > 0, ∀ τ ≥ 0,
+      0 < lo ∧ lo < hi ∧ ∀ ω > 0, ∀ τ ≥ 0,
         (q.characteristic τ (ω * I) = 0 ∧ q.characteristic τ (-(ω * I)) = 0) ↔
-        (ω ^ 2 = u₋ ∨ ω ^ 2 = u₊) ∧ ∃ n : ℕ, τ = (q.phase ω + n * (2 * Real.pi)) / ω := by
-  intro q α β u₋ u₊ hac hbd
+        (ω ^ 2 = lo ∨ ω ^ 2 = hi) ∧ ∃ n : ℕ, τ = (q.phase ω + n * (2 * Real.pi)) / ω := by
+  intro q α β lo hi hac hbd
   have hx' : x * (r - a * x - b * y) = h := by
     have h₁ := congrArg Prod.fst heq
     dsimp [field] at h₁; linear_combination h₁
@@ -144,10 +143,10 @@ theorem criticalDelays (r a b c d h k x y : ℝ) (hx : 0 < x) (hy : 0 < y) (hh :
   have hΔ : 0 < α ^ 2 - 4 * β := by nlinarith [sq_nonneg (2 * q.b + α)]
   have hroot := Real.setOf_pos_quadratic_eq_zero_eq_pair (a := 1) zero_lt_one hα hβ
     (by simpa [discrim] using hΔ)
-  have hset : {u : ℝ | 0 < u ∧ q.frequencyPoly u = 0} = {u₋, u₊} := by
-    simpa [QuadraticDelay.frequencyPoly, discrim, u₋, u₊, α, β] using hroot
-  have hl : u₋ ∈ {u : ℝ | 0 < u ∧ q.frequencyPoly u = 0} := by rw [hset]; simp
-  refine ⟨hl.1, by dsimp [u₋, u₊]; linarith [Real.sqrt_pos.mpr hΔ], ?_⟩
+  have hset : {u : ℝ | 0 < u ∧ q.frequencyPoly u = 0} = {lo, hi} := by
+    simpa [QuadraticDelay.frequencyPoly, discrim, lo, hi, α, β] using hroot
+  have hl : lo ∈ {u : ℝ | 0 < u ∧ q.frequencyPoly u = 0} := by rw [hset]; simp
+  refine ⟨hl.1, by dsimp [lo, hi]; linarith [Real.sqrt_pos.mpr hΔ], ?_⟩
   intro ω hω τ hτ
   have hmem := Set.ext_iff.mp hset (ω ^ 2)
   simp only [Set.mem_setOf_eq, sq_pos_of_pos hω, true_and, Set.mem_insert_iff,
