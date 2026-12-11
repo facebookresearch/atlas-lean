@@ -253,6 +253,9 @@ theorem feedback_mass_limits {p d K A m B : ℝ} (hp : 0 < p) (hd : 0 < d) (hK :
       ring)
   convert hsl.sub hyl using 1
   · funext t; ring
-  · field_simp; ring
+  · congr 1
+    dsimp [R]
+    field_simp
+    ring
 
 end ClonalSelfRenewal
