@@ -15,9 +15,11 @@ import Mathlib.Tactic
 /-!
 # Alphabet-free list size from an agreement margin
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.5(3)–(4), p. 152.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.5(3)–(4), p. 152, asks for at most $n$ words with
+a one-coordinate margin. The arbitrary integer margin, finite criterion and sharpness example
+are derived here.
 -/
 
 @[expose] public section
@@ -33,9 +35,11 @@ required agreements and $D=\max\{n-d,0\}$ for the largest allowed pairwise agree
 $t>D$ and $nD+h\max\{t-D,0\}\le t^2$, every radius-$e$ ball contains at most
 $\lfloor n/h\rfloor$ words of the code.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.5(3)–(4), p. 152 (integer refinement). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.5(3)–(4), p. 152, asks for the one-coordinate
+margin bound $L\le n$. The integer condition yielding $L\le\lfloor n/h\rfloor$ for positive $h$
+is proved here. -/
 theorem list_of_integer_margin (C : Finset (Fin n → A)) (hd : d ≤ n) (he : e ≤ n) (hh : 0 < h)
     (hsep : ∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ hammingDist x y)
     (hpos : n - d < n - e)
