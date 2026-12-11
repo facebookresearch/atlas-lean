@@ -228,8 +228,7 @@ private theorem initial (M : TM0.Machine Γ Q) (w : List Γ) :
 
 /-- **Two-stack simulation preserves the terminal configuration.** For every input, the compiled
 machine and the one-tape machine either both diverge or both halt. In the latter case the
-readback gives the exact final source state and tape. Any designation of accepting and rejecting
-source states therefore gives the same verdict on both runs.
+readback gives the exact final source state and tape.
 
 Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 4,
 printed p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
