@@ -8,10 +8,31 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import CSLibExt.Foundations.Semantics.LTS.RefinementMapping
 public import CSLibExt.Logics.LTL.Stutter
-public import Mathlib.Data.Set.Basic
+import CSLibExt.Foundations.Semantics.LTS.RefinementMapping
+
+/-!
+# Refinement mappings prove implementation
+
+For specifications in the Abadi–Lamport framework, a state space is a set of
+visible/internal pairs, and a specification combines a state machine (initial states and a
+next-state relation) with a supplementary property. This module provides the set `M ∩ L` of
+runs of such a specification, the externally visible property it defines (closed under adding
+and removing stuttering steps), and the proof that a refinement mapping from one specification
+to another witnesses implementation: containment of the visible properties.
+
+## Main results
+
+- `Cslib.AbadiLamport.specificationProperty`: the runs `M ∩ L` of a specification.
+- `Cslib.AbadiLamport.visibleProperty`: the visible property of a specification.
+- `Cslib.AbadiLamport.refinementMapping_implements`: refinement mappings prove implementation.
+
+## References
+
+- M. Abadi and L. Lamport, "The existence of refinement mappings", Proceedings of the
+  Third Annual Symposium on Logic in Computer Science (LICS 1988), Section 2, conditions R1–R4
+  and Proposition 1; journal version, Theoretical Computer Science 82(2):253–284, 1991.
+-/
 
 public section
 
@@ -38,6 +59,7 @@ def visibleProperty {E I : Type*} (states : Set (E × I)) (F : Set states)
   {v | ∃ σ ∈ specificationProperty states F N L,
     Cslib.LTL.Word.StutterEquiv Eq ⟨fun i => (σ i).val.1⟩ ⟨v⟩}
 
+set_option linter.unusedVariables false in
 /-- **Refinement mappings prove implementation.** For specifications with a common visible
 state type and possibly different internal state types, where each supplementary set `Lᵢ` is a
 property in the paper's sense — membership is invariant under stutter-equivalence `Eq` on its
@@ -50,7 +72,7 @@ closure under adding and removing stuttering steps, is contained in the target's
 Source: M. Abadi and L. Lamport, "The existence of refinement mappings", Proceedings of the
 Third Annual Symposium on Logic in Computer Science (LICS 1988), Section 2, conditions R1–R4
 and Proposition 1; journal version, Theoretical Computer Science 82(2):253–284, 1991. -/
-theorem_wanted refinementMapping_implements {E I₁ I₂ : Type*}
+public theorem refinementMapping_implements {E I₁ I₂ : Type*}
     (states₁ : Set (E × I₁)) (states₂ : Set (E × I₂)) (F₁ : Set states₁) (F₂ : Set states₂)
     (N₁ : states₁ → states₁ → Prop) (N₂ : states₂ → states₂ → Prop)
     (L₁ : Set (ℕ → states₁)) (L₂ : Set (ℕ → states₂)) (f : states₁ → states₂)
@@ -62,6 +84,18 @@ theorem_wanted refinementMapping_implements {E I₁ I₂ : Type*}
     (hR2 : ∀ s, s ∈ F₁ → f s ∈ F₂)
     (hR3 : ∀ s t, N₁ s t → N₂ (f s) (f t) ∨ f s = f t)
     (hR4 : ∀ σ, σ ∈ specificationProperty states₁ F₁ N₁ L₁ → (f ∘ σ) ∈ L₂) :
-    visibleProperty states₁ F₁ N₁ L₁ ⊆ visibleProperty states₂ F₂ N₂ L₂
+    visibleProperty states₁ F₁ N₁ L₁ ⊆ visibleProperty states₂ F₂ N₂ L₂ := by
+  intro v hv
+  obtain ⟨σ, hσ, hse⟩ := hv
+  have hbeh := hσ.1
+  have hstep : ∀ {s t : states₁}, N₁ s t → N₂ (f s) (f t) ∨ f t = f s :=
+    fun h => (hR3 _ _ h).imp id Eq.symm
+  have hbeh₂ : Cslib.LTS.MachineBehavior N₂ F₂ ⟨f ∘ σ⟩ :=
+    Cslib.LTS.refmap_sound_total f hR2 hstep hbeh
+  have hfun : (fun i => ((f ∘ σ) i).val.1) = fun i => (σ i).val.1 :=
+    funext fun i => hR1 (σ i)
+  refine ⟨f ∘ σ, ⟨hbeh₂, hR4 σ hσ⟩, ?_⟩
+  rw [hfun]
+  exact hse
 
 end Cslib.AbadiLamport
