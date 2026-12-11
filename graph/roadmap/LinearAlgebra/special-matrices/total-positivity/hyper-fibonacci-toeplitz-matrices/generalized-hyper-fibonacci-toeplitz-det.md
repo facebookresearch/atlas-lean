@@ -8,4 +8,4 @@ $i$ and column $j$ ($0 \le i, j < m$) has positive determinant.
 
 ## Sources
 
-- The eventual strict positivity of the boundary-size Toeplitz determinant is proved here. See also A. Taane, I.-E. Djellas and M. Mekkaoui, *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026), Article 26.2.5.
+- Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026), Article 26.2.5, Theorem 8 (`jis-2026-26.2.5-thm-8`).
