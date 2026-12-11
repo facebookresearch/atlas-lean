@@ -42,9 +42,12 @@ Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §2.2, Hypothesis/Definit
 noncomputable def layerTransform (b : ℝ → ℝ) (r : ℝ) : ℝ :=
   ∫ a in Ioi (0 : ℝ), exp (-r * a) * divisionDensity b a
 
-/-- For a continuous hazard on the real line with a positive constant lower bound on
-nonnegative ages, the division-age density has total mass one. Only nonnegative ages enter
-this statement; the values of the continuous extension at negative ages do not enter the mass.
+/-- The division-age density has total mass one. Only nonnegative ages enter the mass, so the
+choice of continuous extension of the hazard to negative ages does not affect the result.
+
+Hypothesis: `b` is continuous on the real line.
+Hypothesis: the real constant `d` is positive.
+Hypothesis: `d ≤ b(a)` at every nonnegative age `a`.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §2.2, Definition 3 and Remark 5. -/
 theorem layerTransform_zero {b : ℝ → ℝ} (hb : Continuous b) {d : ℝ} (hd : 0 < d)
@@ -67,9 +70,14 @@ theorem layerTransform_zero {b : ℝ → ℝ} (hb : Continuous b) {d : ℝ} (hd 
     (fun x hx => mul_nonneg (hd.le.trans (hmin x hx.le)) (exp_pos _).le) hlim
   simpa [layerTransform, H] using hmass
 
-/-- Given a continuous division hazard bounded below on nonnegative ages by a positive constant,
-a positive staying probability `p`, and a real Euler–Lotka root `r`, its sign is exactly that
-of `p - 1/2`. This includes the neutral threshold and the absorbing last layer `p = 1`.
+/-- The sign of the real Euler–Lotka root `r` is the sign of `p - 1/2`, including the neutral
+threshold and the absorbing last layer `p = 1`.
+
+Hypothesis: `b` is a continuous real hazard.
+Hypothesis: the real constant `d` is positive.
+Hypothesis: `d ≤ b(a)` at all nonnegative ages.
+Hypothesis: the staying probability `p` is positive.
+Hypothesis: `2p F(r) = 1`, where `F` is the layer transform of `b`.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §2.2, Remark 5. -/
 theorem intrinsicRate_sign {b : ℝ → ℝ} (hb : Continuous b) {d p r : ℝ} (hd : 0 < d)
@@ -93,9 +101,10 @@ theorem intrinsicRate_sign {b : ℝ → ℝ} (hb : Continuous b) {d p r : ℝ} (
     rw [hzero] at hlt
     exact Or.inr (Or.inr ⟨h, by nlinarith [mul_lt_mul_of_pos_left hlt hp]⟩)
 
-/-- For a positive constant division rate `d` and a positive staying probability `p`, the
-intrinsic rate `(2p-1)d` solves the Euler–Lotka equation `2p F(r) = 1`. The calculation
-also applies to any positive `p`, not only probabilities at most one.
+/-- For constant division rate `d`, the intrinsic rate `(2p-1)d` solves `2p F(r) = 1`.
+
+Hypothesis: `d > 0`.
+Hypothesis: `p > 0` (the calculation does not require the probability upper bound).
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §2.2 and equation (8). -/
 theorem eulerLotka_const {d p : ℝ} (hd : 0 < d) (hp : 0 < p) :
@@ -111,8 +120,12 @@ theorem eulerLotka_const {d p : ℝ} (hd : 0 < d) (hp : 0 < p) :
   simp only [layerTransform, h, integral_const_mul, integral_exp_mul_Ioi hneg, mul_zero, exp_zero]
   field_simp
 
-/-- With a positive hazard on positive ages and positive staying probability `p`, any two real
-solutions of the layer's Euler–Lotka equation `2p F(r) = 1` are equal.
+/-- Real roots `r,s` of the same layer's Euler–Lotka equation coincide.
+
+Hypothesis: `b(a) > 0` for every positive age `a`.
+Hypothesis: `p > 0`.
+Hypothesis: `2p F(r) = 1`.
+Hypothesis: `2p F(s) = 1`.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §2.2, Hypothesis/Definition 4, Remark 5. -/
 theorem intrinsicRate_unique {b : ℝ → ℝ} {p r s : ℝ} (hb : ∀ a > 0, 0 < b a) (hp : 0 < p)
@@ -136,10 +149,13 @@ noncomputable def newbornMatrix {J : ℕ} (b : Fin J → ℝ → ℝ) (p : Fin J
   if j = k then 1 - 2 * p j * layerTransform (b j) r
   else if j.val = k.val + 1 then -(2 * (1 - p k) * layerTransform (b k) r) else 0
 
-/-- With finitely many layers, positive hazards at positive ages and positive staying
-probabilities, suppose each layer has a real Euler–Lotka root `λⱼ` (`2 pⱼ Fⱼ(λⱼ) = 1`).
-At every real frequency `r` the newborn matrix is singular exactly when `r` is one of these
-roots. No distinctness is needed. For zero layers neither side holds.
+/-- For finitely many layers the newborn matrix is singular at a real frequency `r` exactly
+when `r` is one of the individual roots `λⱼ`. No distinctness is needed. For zero layers
+neither side holds.
+
+Hypothesis: `bⱼ(a) > 0` for every layer and every positive age.
+Hypothesis: `pⱼ > 0` in every layer.
+Hypothesis: `2 pⱼ Fⱼ(λⱼ) = 1` for every layer.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §3.1, proof of Theorem 11, equation (11). -/
 theorem det_newbornMatrix_eq_zero_iff {J : ℕ} {b : Fin J → ℝ → ℝ} {p l : Fin J → ℝ}
@@ -160,9 +176,13 @@ theorem det_newbornMatrix_eq_zero_iff {J : ℕ} {b : Fin J → ℝ → ℝ} {p l
   · rintro ⟨i, rfl⟩
     exact ⟨i, sub_eq_zero.mpr (hl i).symm⟩
 
-/-- With positive layer hazards at positive ages and positive staying probabilities, let `λⱼ`
-solve each Euler–Lotka equation and let layer `c` attain their maximum. Then `λ꜀` is the
-greatest real frequency at which the coupled newborn matrix is singular, even in a tie.
+/-- In a finite cascade, `λ꜀` is the greatest real frequency admitting a nonzero solution of
+the coupled newborn boundary system, even in a tie.
+
+Hypothesis: `bⱼ(a) > 0` in every layer at every positive age.
+Hypothesis: `pⱼ > 0` in every layer.
+Hypothesis: `2 pⱼ Fⱼ(λⱼ) = 1` in every layer.
+Hypothesis: `c` is a layer and `λⱼ ≤ λ꜀` for every layer `j`.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, Hypothesis/Definition 7 and §3.1,
 Theorem 11 (characteristic-value argument). -/
@@ -184,9 +204,11 @@ Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §3.1, equation (10). -/
 noncomputable def ageProfile (b : ℝ → ℝ) (r v a : ℝ) : ℝ :=
   v * exp (-r * a - ∫ u in 0..a, b u)
 
-/-- For continuous real `b` and any rate `r` and newborn density `v`, the age profile takes
-value `v` at birth and solves `N' = -(r+b)N` at each age. The hazard may be any continuous
-extension to the real line of its values at nonnegative ages.
+/-- For any real rate `r` and newborn density `v`, the age profile takes value `v` at birth
+and solves `N' = -(r+b)N` at each real age.
+
+Hypothesis: `b` is continuous on the real line; on nonnegative ages the identity holds for
+any continuous extension of the biological hazard.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, equations (3) and (10). -/
 theorem ageProfile_solves {b : ℝ → ℝ} (hb : Continuous b) (r v : ℝ) :
@@ -213,11 +235,14 @@ theorem integral_division_ageProfile (b : ℝ → ℝ) (r v : ℝ) :
   simp only [ageProfile, divisionDensity, sub_eq_add_neg, exp_add]
   ring
 
-/-- For any adjacent layers `i` and `i+1` and any newborn boundary vector at a real frequency
-`r`, suppose the receiving layer has positive hazard at positive ages, positive staying
-probability, and intrinsic root `s ≠ r`. Its newborn amplitude is the preceding amplitude
-times `2(1-pᵢ)Fᵢ(r)/(1-2pᵢ₊₁Fᵢ₊₁(r))`. At a unique leading rate this determines each
-downstream amplitude successively from the leading one.
+/-- For adjacent layers `i` and `i+1`, the newborn amplitude in the receiving layer at real
+frequency `r` is the preceding amplitude times `2(1-pᵢ)Fᵢ(r)/(1-2pᵢ₊₁Fᵢ₊₁(r))`.
+
+Hypothesis: the receiving hazard is positive at every positive age.
+Hypothesis: the receiving staying probability is positive.
+Hypothesis: `2pᵢ₊₁ Fᵢ₊₁(s) = 1`.
+Hypothesis: `s ≠ r`.
+Hypothesis: the newborn vector `v` solves the coupled boundary equation at `r`.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §3.1, equations (11)–(12). -/
 theorem next_newborn_amplitude {n : ℕ} {b : Fin (n + 1) → ℝ → ℝ} {p v : Fin (n + 1) → ℝ}
@@ -260,10 +285,15 @@ theorem next_newborn_amplitude {n : ℕ} {b : Fin (n + 1) → ℝ → ℝ} {p v 
   apply (eq_div_iff hd).2
   linear_combination hrow
 
-/-- Suppose the layer hazards are strictly positive on positive ages, the staying probabilities
-are positive, and all layer frequencies `l j` solve Euler–Lotka. If every layer strictly
-upstream of `c` has frequency smaller than `l c`, any newborn vector satisfying the boundary
-system at `l c` has an identically zero age profile in each such upstream layer.
+/-- The separated age profile belonging to a newborn boundary vector at `λ꜀` is zero at
+every age in each layer strictly upstream of `c`.
+
+Hypothesis: all layer hazards are positive at positive ages.
+Hypothesis: all staying probabilities are positive.
+Hypothesis: `2 pⱼ Fⱼ(λⱼ) = 1` in every layer.
+Hypothesis: `λⱼ < λ꜀` whenever `j < c`.
+Hypothesis: the newborn vector solves the boundary equation at `λ꜀`.
+Hypothesis: the evaluated layer `i` lies strictly before `c`.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §3.1, equations (10)–(12). -/
 theorem ageProfile_eq_zero_before_leading {J : ℕ} {b : Fin J → ℝ → ℝ} {p l : Fin J → ℝ}

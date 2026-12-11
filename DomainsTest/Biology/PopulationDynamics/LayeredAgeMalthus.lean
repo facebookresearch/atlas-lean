@@ -71,7 +71,8 @@ example : firstMass 0 = 1 ∧ secondMass 0 = 0 ∧ ∀ t,
   · change HasDerivAt (fun x : ℝ => exp ((1 / 2) * x)) ((1 / 2) * exp ((1 / 2) * t)) t
     rwa [mul_comm (1 / 2 : ℝ) (exp _)]
   · unfold firstMass secondMass
-    convert ((h₁.sub h₂).div_const 2) using 1 <;> first | rfl | ring
+    convert ((h₁.sub h₂).div_const 2) using 1
+    ring
 
 -- The normalized mass does converge to zero; the issue is its claimed rate, not the limit.
 example : Tendsto (fun t => exp (-2 * t) * secondMass t) atTop (𝓝 0) := by

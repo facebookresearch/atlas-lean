@@ -18,8 +18,10 @@ open MeasureTheory Real Set
 
 namespace Real
 
-/-- For a real density `f` positive at every positive time, the real one-sided Laplace integral
-is strictly decreasing on the set of real parameters at which the weighted density is integrable.
+/-- The real one-sided Laplace integral is strictly decreasing on its domain of convergence.
+
+Hypothesis: the real density `f` is positive at every positive time.
+Domain: the exponentially weighted density is integrable on `(0,∞)` at each frequency compared.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §2.2, Remark 5; the positive-density
 form is derived here. -/
@@ -41,9 +43,14 @@ theorem strictAntiOn_laplaceIntegral {f : ℝ → ℝ} (hf : ∀ t > 0, 0 < f t)
   obtain ⟨t, ht, ht'⟩ := (hlt.and ((integral_eq_iff_of_ae_le hs hr hle).mp he)).exists
   exact ht.ne ht'
 
-/-- For a real density `f` positive on `(0,∞)`, two real parameters whose one-sided Laplace
-integrals have the same nonzero value `q` are equal. A nonzero value guarantees integrability
-because the Bochner integral is zero outside its domain of convergence.
+/-- Two real frequencies `r,s` at the same nonzero level `q` of a one-sided Laplace integral
+are equal. A nonzero value guarantees integrability because the Bochner integral is zero
+outside its domain of convergence.
+
+Hypothesis: the density `f` is positive on `(0,∞)`.
+Hypothesis: `q ≠ 0`.
+Hypothesis: the Laplace integral at `r` equals `q`.
+Hypothesis: the Laplace integral at `s` equals `q`.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §2.2, Hypothesis/Definition 4 and Remark 5;
 the common nonzero-level formulation is derived here. -/
