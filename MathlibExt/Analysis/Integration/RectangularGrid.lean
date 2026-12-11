@@ -144,11 +144,11 @@ theorem exists_partition_of_counts [Fintype ι] (I : Box ι) (m : ι → ℕ) (h
 variable [Finite ι]
 
 /-- **A rectangular partition without short remainder sides.**
-If $0<\delta$ is at most every side length of a nondegenerate rectangular box $I$, then $I$
-admits a finite grid partition with all subbox side lengths between $\delta/2$ and $\delta$,
-inclusive. For some positive counts $m_i$, its cells are exactly the products of the equally
-spaced coordinate intervals. The closed cells cover the closed rectangle; the half-open cells
-partition the half-open rectangle exactly.
+If $0<\delta$ is at most every side length of a nondegenerate rectangular box $I$ in a finite
+real coordinate space, then $I$ admits a finite grid partition with all subbox side lengths
+between $\delta/2$ and $\delta$, inclusive. For some positive counts $m_i$, its cells are exactly
+the products of the equally spaced coordinate intervals. The closed cells cover the closed
+rectangle; the half-open cells partition the half-open rectangle exactly.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
 §10.7, Exercise 10.7.4, p. 138, with the partition convention of §10.1. The explicit sufficient
@@ -187,9 +187,8 @@ into $m_i>0$ equal intervals for each $i$. Every side of every cell has length i
 $[\delta/2,\delta]$.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§10.7, Exercise 10.7.4, p. 138. The side lengths of the original rectangle are positive, as is
-necessary to partition it into subrectangles with a positive lower bound on each side. Equally
-spaced subdivisions in each coordinate are derived here. -/
+§10.7, Exercise 10.7.4, p. 138. The statement here is for rectangles with positive side lengths;
+equally spaced subdivisions in each coordinate are derived here. -/
 theorem eventually_closed_rectangle_partition (I : Box ι) :
     ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∃ s : Finset (Box ι),
       (∃ m : ι → ℕ, (∀ i, 0 < m i) ∧ (s : Set (Box ι)) = range (gridCell I m)) ∧
