@@ -26,11 +26,15 @@ $$
 
 ## Depends on
 
-- [De Lellis–Székelyhidi Euler–Reynolds system and convex-integration subsolutions](de-lellis-szekelyhidi-reynolds-stress-subsolutions.md)
+- [Euler equations as a differential inclusion](euler-equations-as-a-differential-inclusion.md)
+- [Euler subsolutions and the relaxation set](euler-subsolutions-and-the-relaxation-set.md)
+- [Euler–Reynolds system](euler-reynolds-system.md)
 
 ## Proof depends on
 
-- [De Lellis–Székelyhidi Euler–Reynolds system and convex-integration subsolutions](de-lellis-szekelyhidi-reynolds-stress-subsolutions.md)
+- [Euler equations as a differential inclusion](euler-equations-as-a-differential-inclusion.md)
+- [Euler subsolutions and the relaxation set](euler-subsolutions-and-the-relaxation-set.md)
+- [Euler–Reynolds system](euler-reynolds-system.md)
 
 ## Expansion
 
