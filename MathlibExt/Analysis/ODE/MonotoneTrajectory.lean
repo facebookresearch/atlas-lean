@@ -10,6 +10,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import MathlibExt.Analysis.Calculus.IntervalInverseDerivative
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Topology.Order.MonotoneConvergence
 
@@ -125,5 +126,53 @@ theorem elapsed_le_integral_inv_speed {v d q : ℝ → ℝ} {s t : ℝ} (hst : s
   rw [heq] at h
   exact h.trans (setIntegral_mono_set hi (ae_restrict_of_forall_mem measurableSet_Ioi
     fun z hz ↦ inv_nonneg.mpr (hp z hz.le).le) (Filter.Eventually.of_forall fun _ hz ↦ hz.1))
+
+/-- Let `j` be a natural number. Suppose `F` is continuous, `F(x)-b x+k` is positive for
+`x ≥ c`, and eventually `F(x) ≥ α x^p`, where `α > 0` and `j + 1 < p`. Then
+`x^j / (F(x)-b x+k)` is integrable on `[c,∞)`. The affine perturbation need not be positive.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, assumptions (A1)–(A2); the weighted comparison is derived here. -/
+theorem integrableOn_pow_div_affinePerturbation {F : ℝ → ℝ} {c b k α p : ℝ} (j : ℕ)
+    (hF : Continuous F) (hpos : ∀ x, c ≤ x → 0 < F x - b * x + k) (hα : 0 < α)
+    (hp : (j : ℝ) + 1 < p) (hg : ∀ᶠ x in atTop, α * x ^ p ≤ F x) :
+    IntegrableOn (fun x ↦ x ^ j / (F x - b * x + k)) (Ici c) := by
+  have hA : 0 < α / 2 := half_pos hα
+  have he : 0 < p - 1 := by linarith [Nat.cast_nonneg (α := ℝ) j]
+  have hdom : ∀ᶠ x in atTop, α / 2 * x ^ p ≤ F x - b * x + k := by
+    filter_upwards [hg, eventually_ge_atTop (1 : ℝ),
+      (tendsto_rpow_atTop he).eventually_ge_atTop ((|b| + |k|) / (α / 2))] with x hF' hx hpow
+    have hx0 : 0 < x := lt_of_lt_of_le zero_lt_one hx
+    have hxp : x ^ p = x ^ (p - 1) * x := by
+      simpa only [sub_add_cancel] using Real.rpow_add_one hx0.ne' (p - 1)
+    rw [hxp] at hF' ⊢
+    have hm := mul_le_mul_of_nonneg_right ((div_le_iff₀ hA).mp hpow) hx0.le
+    nlinarith only [hF', hm, mul_le_mul_of_nonneg_right (le_abs_self b) hx0.le,
+      mul_le_mul_of_nonneg_left hx (abs_nonneg k), neg_le_abs k]
+  have hc : ContinuousOn (fun x ↦ x ^ j / (F x - b * x + k)) (Ici c) :=
+    (continuous_id.pow j).continuousOn.div
+      ((hF.sub (continuous_const.mul continuous_id)).add continuous_const).continuousOn
+      (fun x hx ↦ (hpos x hx).ne')
+  apply integrableOn_Ici_iff_integrableAtFilter_atTop.mpr
+  refine ⟨?_, hc.locallyIntegrableOn measurableSet_Ici⟩
+  obtain ⟨R, hR⟩ := eventually_atTop.mp (hdom.and ((eventually_ge_atTop c).and
+    (eventually_ge_atTop (1 : ℝ))))
+  have hR₀ : 0 < R := lt_of_lt_of_le zero_lt_one (hR R le_rfl).2.2
+  have hmaj : IntegrableOn (fun x : ℝ ↦ (α / 2)⁻¹ * x ^ ((j : ℝ) - p)) (Ioi R) :=
+    (integrableOn_Ioi_rpow_of_lt (by linarith : (j : ℝ) - p < -1) hR₀).const_mul _
+  refine ⟨Ioi R, Ioi_mem_atTop R, hmaj.mono_nonneg
+    ((hc.mono (fun x hx ↦ (hR x hx.le).2.1)).aestronglyMeasurable measurableSet_Ioi)
+    (ae_restrict_of_forall_mem measurableSet_Ioi fun x hx ↦ div_nonneg
+      (pow_nonneg (hR₀.trans hx).le _) (hpos x (hR x hx.le).2.1).le) ?_⟩
+  apply ae_restrict_of_forall_mem measurableSet_Ioi
+  intro x hx
+  have hx0 := hR₀.trans hx
+  have hinv := inv_anti₀ (mul_pos hA (Real.rpow_pos_of_pos hx0 p)) (hR x hx.le).1
+  rw [mul_inv_rev] at hinv
+  rw [Real.rpow_sub hx0, Real.rpow_natCast]
+  simp only [div_eq_mul_inv]
+  calc
+    _ ≤ x ^ j * ((x ^ p)⁻¹ * (α / 2)⁻¹) := mul_le_mul_of_nonneg_left hinv (pow_nonneg hx0.le _)
+    _ = _ := by ring
 
 end MathlibExt.Analysis.ODE
