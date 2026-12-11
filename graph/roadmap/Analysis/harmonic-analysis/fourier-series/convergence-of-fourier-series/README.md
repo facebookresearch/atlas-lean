@@ -14,3 +14,4 @@
 - [Parseval's identity on the circle](parseval-identity-on-the-circle.md)
 
 - [Almost-everywhere convergence of symmetric Fourier sums in L log L, as a statement](symmetric-fourier-convergence-l-log-l.md)
+- [Regularity and divergence of Fourier sums](regularity-and-divergence-of-fourier-sums/README.md)
