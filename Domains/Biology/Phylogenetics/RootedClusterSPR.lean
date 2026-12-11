@@ -332,10 +332,10 @@ private theorem prune_augmented {X : Type*} (H : Set (Set X)) (A : Set X) :
   ext D
   constructor
   · rintro ⟨hne, _, ⟨C, hC, rfl⟩, rfl⟩
-    rw [← Set.image_sdiff Option.some_injective] at hne ⊢
+    rw [← Set.image_sdiff (Option.some_injective X)] at hne ⊢
     exact ⟨_, ⟨Set.image_nonempty.mp hne, C, hC, rfl⟩, rfl⟩
   · rintro ⟨_, ⟨hne, C, hC, rfl⟩, rfl⟩
-    exact ⟨hne.image _, _, ⟨C, hC, rfl⟩, (Set.image_sdiff Option.some_injective _ _).symm⟩
+    exact ⟨hne.image _, _, ⟨C, hC, rfl⟩, (Set.image_sdiff (Option.some_injective X) _ _).symm⟩
 
 private theorem adj_augmented {X : Type*} {P : Set (Set (Set X))} {H K : P}
     (h : (clusterSPRGraph P).Adj H K) : (clusterSPRGraph Set.univ).Adj
@@ -344,8 +344,8 @@ private theorem adj_augmented {X : Type*} {P : Set (Set (Set X))} {H K : P}
   have liftSub {J L : Set (Set X)} (hs : ∀ D ⊆ A, D ∈ J → D ∈ L) {W : Set (Option X)}
       (hW : W ⊆ Option.some '' A) : W ∈ rootAugmentedClusters J → W ∈ rootAugmentedClusters L := by
     rintro ⟨D, hD, rfl⟩
-    exact ⟨D, hs D ((Set.image_subset_image_iff Option.some_injective).mp hW) hD, rfl⟩
-  refine ⟨fun he => hne (Subtype.ext (Option.some_injective.image_injective.image_injective
+    exact ⟨D, hs D ((Set.image_subset_image_iff (Option.some_injective X)).mp hW) hD, rfl⟩
+  refine ⟨fun he => hne (Subtype.ext ((Option.some_injective X).image_injective.image_injective
     (congrArg Subtype.val he))), _, ⟨A, hAH, rfl⟩, ⟨A, hAK, rfl⟩,
     fun _ hW => ⟨liftSub (fun D hd => (sub D hd).mp) hW,
       liftSub (fun D hd => (sub D hd).mpr) hW⟩, ?_⟩
@@ -363,21 +363,21 @@ private theorem augmented_hierarchy {H : Finset (Finset X)} (h : IsBinaryHierarc
   rw [← full]
   refine ⟨Finset.mem_image.mpr ⟨_, h.1, rfl⟩, ?_, ?_, ?_, ?_⟩
   · intro C hC
-    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hC
-    exact ⟨(h.2.1 C hC).1.map _, Finset.map_subset_map.mpr (Finset.subset_univ C)⟩
+    obtain ⟨C₀, h₀, rfl⟩ := Finset.mem_image.mp hC
+    exact ⟨(h.2.1 C₀ h₀).1.map _, Finset.map_subset_map.mpr (Finset.subset_univ C₀)⟩
   · intro x hx
     obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp hx
     exact Finset.mem_image.mpr ⟨{y}, h.2.2.1 y (Finset.mem_univ _), by simp [f]⟩
   · intro C hc D hd
-    obtain ⟨C, hc, rfl⟩ := Finset.mem_image.mp hc
-    obtain ⟨D, hd, rfl⟩ := Finset.mem_image.mp hd
-    rcases h.2.2.2.1 C hc D hd with a | a | a
+    obtain ⟨C₀, hc₀, rfl⟩ := Finset.mem_image.mp hc
+    obtain ⟨D₀, hd₀, rfl⟩ := Finset.mem_image.mp hd
+    rcases h.2.2.2.1 C₀ hc₀ D₀ hd₀ with a | a | a
     · exact .inl (Finset.map_subset_map.mpr a)
     · exact .inr (.inl (Finset.map_subset_map.mpr a))
     · exact .inr (.inr ((Finset.disjoint_map f).mpr a))
   · intro C hC hc
-    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hC
-    obtain ⟨D, hD, E, hE, hd, he⟩ := h.2.2.2.2 C hC (by simpa using hc)
+    obtain ⟨C₀, h₀, rfl⟩ := Finset.mem_image.mp hC
+    obtain ⟨D, hD, E, hE, hd, he⟩ := h.2.2.2.2 C₀ h₀ (by simpa using hc)
     exact ⟨_, Finset.mem_image_of_mem _ hD, _, Finset.mem_image_of_mem _ hE,
       (Finset.disjoint_map f).mpr hd, by rw [← Finset.map_union, he]⟩
 
@@ -398,7 +398,7 @@ theorem exists_rootAugmentedTree (H : Set (Set X))
   · rintro ⟨C, hC, rfl⟩
     rw [hT] at hC
     obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
-    exact ⟨B, (Finset.mem_filter.mp hB).2, (Finset.coe_map _ _).symm⟩
+    exact ⟨B, (Finset.mem_filter.mp hB).2, (Finset.coe_map Function.Embedding.some B).symm⟩
   · rintro ⟨B, hB, rfl⟩
     refine ⟨B.toFinset.map Function.Embedding.some, hT ▸ Finset.mem_image_of_mem _ ?_, ?_⟩
     · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa using hB⟩
@@ -436,6 +436,65 @@ theorem reachIn_of_clusterWalk {P : Set (Set (Set X))} (T : P → UnrootedBinary
     exact ⟨SimpleGraph.Iso.refl, fun _ => rfl⟩
   · intro j
     exact step_of_adj_augmented (hT _) (hT _) (p.adj_getVert_succ j.isLt)
+
+private theorem rooted_family_laminar (T : UnrootedBinaryTree (Option X)) :
+    ∀ C ∈ rootedClusterFamily none T, ∀ D ∈ rootedClusterFamily none T,
+      C ⊆ D ∨ D ⊆ C ∨ Disjoint C D := by
+  rintro _ ⟨C, hc, rfl⟩ _ ⟨D, hd, rfl⟩
+  rcases (isBinaryHierarchy_clusterSet T none).2.2.2.1 C hc D hd with h | h | h
+  · exact .inl h
+  · exact .inr (.inl h)
+  · exact .inr (.inr (Finset.disjoint_coe.mpr h))
+
+private theorem crossing_not_agree {H K : Set (Set X)} {T U : UnrootedBinaryTree (Option X)}
+    (hT : rootedClusterFamily none T = rootAugmentedClusters H)
+    (hU : rootedClusterFamily none U = rootAugmentedClusters K) {D : Set X} {L : Finset (Option X)}
+    (inL : ∀ x ∈ D, some x ∈ L) (hc : CrossingClustersOn H K D) :
+    ¬ RootedRestrictionsAgree none T U L := by
+  obtain ⟨A, hA, B, hB, x, dx, y, dy, z, dz, ax, bx, ay, by', az, bz⟩ := hc
+  have ins {x : X} {A : Set X} : some x ∈ some '' A ↔ x ∈ A := by simp
+  have hAB : some '' A ∈ rootedClusterFamily none T := hT ▸ ⟨A, hA, rfl⟩
+  have hBB : some '' B ∈ rootedClusterFamily none U := hU ▸ ⟨B, hB, rfl⟩
+  have hxy : x ≠ y := fun h => ay (h ▸ ax)
+  have hxz : x ≠ z := fun h => bx (h ▸ bz)
+  have hzy : z ≠ y := fun h => ay (h ▸ az)
+  intro agree
+  have nd : [some x, some z, some y, (none : Option X)].Nodup := by simp [hxz, hxy, hzy]
+  have hq := (agree _ (inL x dx) _ (inL z dz) _ (inL y dy) nd).mp
+    ((rootedTriplet_iff ..).mpr ⟨_, hAB, ins.mpr ax, ins.mpr az, fun h => ay (ins.mp h)⟩)
+  obtain ⟨W, hW, wx, wz, wy⟩ := (rootedTriplet_iff ..).mp hq
+  exact laminar_no_cross (rooted_family_laminar U) hW hBB
+    wx (fun h => bx (ins.mp h)) wy (ins.mpr by') wz (ins.mpr bz)
+
+/-- For a set `P` of rooted-tree cluster families on a finite taxon type, choose one augmented
+rooted tree for each vertex whose ordinary clusters are exactly those of that vertex. Let `H,K`
+be connected by a walk in the cluster graph. If they have conflicting triples within a cluster `B`
+of `H` and also on `(X ∖ B) ∪ {b}` for every `b ∈ B`, then the **ambient** rSPR distance between
+the augmented trees is at least two, even allowing intermediate trees not in `P`.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, proof of Lemma 5.5; the restriction
+obstruction is applied to the ordinary rooted distance of Bordewich and Semple (2005), §2. -/
+theorem two_le_augmented_rsprDist_of_crossings {P : Set (Set (Set X))}
+    (T : P → UnrootedBinaryTree (Option X))
+    (hT : ∀ H, rootedClusterFamily none (T H) = rootAugmentedClusters H.1) {H K : P}
+    (walk : (clusterSPRGraph P).Walk H K) {B : Set X} (hB : B ∈ H.1)
+    (hin : CrossingClustersOn H.1 K.1 B) (hout : ∀ b ∈ B, CrossingClustersOn H.1 K.1 (insert b Bᶜ)) :
+    2 ≤ rsprDist none (T H) (T K) := by
+  have hC : some '' B ∈ rootedClusterFamily none (T H) := (hT H) ▸ ⟨B, hB, rfl⟩
+  obtain ⟨A, hA, eA⟩ := hC
+  have mem (x : X) : some x ∈ A ↔ x ∈ B := by
+    change some x ∈ (A : Set (Option X)) ↔ _
+    rw [eA]; simp
+  apply two_le_rsprDist_of_restrictions_differ hA
+    (crossing_not_agree (hT H) (hT K) (fun x hx => (mem x).mpr hx) hin) _
+    ⟨_, reachIn_of_clusterWalk T hT walk⟩
+  intro b hb
+  have hm : b ∈ some '' B := eA ▸ (show b ∈ (A : Set (Option X)) from hb)
+  obtain ⟨x, hx, rfl⟩ := hm
+  apply crossing_not_agree (hT H) (hT K) _ (hout x hx)
+  rintro y (rfl | hy)
+  · exact Finset.mem_insert_self ..
+  · exact Finset.mem_insert_of_mem (Finset.mem_compl.mpr (fun h => hy ((mem _).mp h)))
 
 end AugmentedTrees
 

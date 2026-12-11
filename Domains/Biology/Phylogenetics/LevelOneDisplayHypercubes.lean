@@ -1315,4 +1315,47 @@ theorem IsLevelOne.exists_displayHamiltonCycle {N : RootedBinaryNetwork X V E} (
   obtain ⟨a, p, hp⟩ := hypercubeGraph_isHamiltonian hk (by simpa using (by omega : 2 ^ k ≠ 1))
   exact ⟨e a, p.map e.toHom, hp.map e.bijective⟩
 
+open WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted in
+/-- **Ambient rSPR distance for two changed non-trivial reticulations.** Let `N` be a finite
+rooted binary level-1 network on a finite, nonempty taxon type. Suppose switchings `s,t` choose
+different incoming arcs at two distinct reticulations on cycles of length at least four. Let
+`A,B` be any rooted binary tree representatives of the two displays, with the artificial root
+label `none` and the original taxa embedded by `some`. Their ordinary, unrestricted rSPR distance
+is at least two. In particular, forbidding a shortcut does not depend on keeping intermediate
+trees inside the display set.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Lemma 5.5 (nonpartner edges), with the
+rooted distance of §2. -/
+theorem IsLevelOne.two_le_rsprDist_of_two_nontrivial {X : Type} [Fintype X] [DecidableEq X]
+    [Nonempty X] {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOne) (s t : N.Switching)
+    {r j : N.Reticulation} (hrj : r ≠ j) (hr : N.IsNontrivialReticulation r)
+    (hj : N.IsNontrivialReticulation j) (ds : s r ≠ t r) (dt : s j ≠ t j)
+    (A B : UnrootedBinaryTree (Option X))
+    (hA : rootedClusterFamily none A = rootAugmentedClusters (N.displayedClusters s))
+    (hB : rootedClusterFamily none B = rootAugmentedClusters (N.displayedClusters t)) :
+    2 ≤ rsprDist none A B := by
+  classical
+  let P := Set.range N.displayedClusters
+  let v : P := ⟨_, Set.mem_range_self s⟩
+  let w : P := ⟨_, Set.mem_range_self t⟩
+  have hvw : v ≠ w := fun he => hN.displayedClusters_ne_of_nontrivial s t r hr ds
+    (congrArg Subtype.val he)
+  have existsRep (p : P) : ∃ T : UnrootedBinaryTree (Option X),
+      rootedClusterFamily none T = rootAugmentedClusters p.1 := by
+    obtain ⟨H, σ, rfl⟩ := p
+    exact exists_rootAugmentedTree _ (N.isBinaryHierarchy_displayedClusters σ)
+  let rep (p : P) := if p = v then A else if p = w then B else (existsRep p).choose
+  have correct (p : P) : rootedClusterFamily none (rep p) = rootAugmentedClusters p.1 := by
+    by_cases pv : p = v
+    · subst p; simpa [rep, v] using hA
+    by_cases pw : p = w
+    · subst p; simpa [rep, pv, w] using hB
+    · simpa [rep, pv, pw] using (existsRep p).choose_spec
+  obtain ⟨e⟩ := hN.displayGraph_iso_hypercube
+  have conn := e.connected_iff.mp (hypercubeGraph_connected _)
+  obtain ⟨walk⟩ := conn.preconnected v w
+  obtain ⟨C, hC, h₁, h₂⟩ := N.separate_cycles hN hrj hr hj ds dt
+  simpa only [rep, if_pos rfl, if_neg hvw.symm] using
+    two_le_augmented_rsprDist_of_crossings rep correct walk hC h₁ h₂
+
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
