@@ -20,4 +20,8 @@ example (ω : Unit) (S : ℝ) (hS : 0 < S) : passageTime (fun t _ => (t, 7)) S �
   have h : {i : ℝ | 0 ≤ i ∧ i ∈ Ici S} = Ici S := by
     ext i
     exact ⟨fun hi => hi.2, fun hi => ⟨hS.le.trans hi, hi⟩⟩
-  simp [passageTime, hittingAfter, h, show ∃ j : ℝ, 0 ≤ j ∧ j ∈ Ici S from ⟨S, hS.le, le_rfl⟩]
+  classical
+  have hex : ∃ j : ℝ, 0 ≤ j ∧ j ∈ Ici S := ⟨S, hS.le, le_rfl⟩
+  change (if ∃ j : ℝ, 0 ≤ j ∧ j ∈ Ici S then ↑(sInf {i : ℝ | 0 ≤ i ∧ i ∈ Ici S} : ℝ)
+    else (⊤ : WithTop ℝ)).untopD (-1) = S
+  rw [ite_eq_left hex, WithTop.untopD_coe, h, csInf_Ici]

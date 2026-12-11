@@ -92,6 +92,7 @@ noncomputable def averagedTail (L : PassageLaw μ X S) (p : ℝ × ℝ) : ℝ :=
   ∫ z, (L.transition p.2 (p.1, S, z)).real (Prod.fst ⁻¹' Ici S)
     ∂condDistrib (fun ω => (X (passageTime X S ω) ω).2) (passageTime X S) μ p.1
 
+omit [MeasurableSpace Ω] in
 private theorem reached {t : ℝ} (ht : 0 ≤ t) {ω : Ω} (hx : S ≤ (X t ω).1) :
     passageTime X S ω ∈ Icc 0 t := by
   classical
