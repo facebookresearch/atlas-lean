@@ -27,6 +27,10 @@ separate condition, that the relations too have a finite generating set.
 - [Testing finite presentation on a finite free cover](kernel-of-free-cover.md)
 - [Extensions of finitely presented modules](finite-presentation-extension.md)
 
+## Change of scalars
+
+- [Faithfully flat descent of finiteness](faithfully-flat-descent-of-finiteness/README.md)
+
 ## Related results
 
 - [Support of a module](../module-support.md)
