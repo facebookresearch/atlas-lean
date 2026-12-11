@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Data.Tree.Basic
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Multiset.Filter
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Data.Nat.Fib.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -132,10 +132,12 @@ private lemma apart_ne_join (x y) : apart x ≠ join y := by
 
 private lemma join_inj : Function.Injective join := by
   rintro ⟨⟨a,b⟩,⟨c,d⟩⟩ ⟨⟨e,f⟩,⟨g,h⟩⟩ eq
-  have hl := congrArg (Multiset.filterMap projL) eq
-  have hr := congrArg (Multiset.filterMap projR) eq
-  have hb := congrArg (Multiset.filterMap projPair) eq
-  simp [join, Multiset.filterMap_cons, projL, projR, projPair] at hl hr hb
+  have hl : a = e := by
+    simpa [join, Multiset.filterMap_cons, projL] using congrArg (Multiset.filterMap projL) eq
+  have hr : c = g := by
+    simpa [join, Multiset.filterMap_cons, projR] using congrArg (Multiset.filterMap projR) eq
+  have hb : b = f ∧ d = h := by
+    simpa [join, Multiset.filterMap_cons, projPair] using congrArg (Multiset.filterMap projPair) eq
   obtain ⟨rfl, rfl⟩ := hb
   cases hl
   cases hr
@@ -180,6 +182,7 @@ private lemma mass_pairs {α β γ : Type} [DecidableEq γ] (f : α × β → γ
   classical
   simp only [mass, pairs, Finset.sum_image (fun _ _ _ _ h => hf h), Finset.sum_product,
     hw, pow_add, Finset.sum_mul, Finset.mul_sum]
+  exact Finset.sum_comm
 
 private noncomputable def polys (p : Tables) : Poly × Poly :=
   (mass p.1 Multiset.card, mass p.2 (fun a => a.1.card))
@@ -208,7 +211,8 @@ private lemma polys_combine (l r : Tables) : polys (combine l r) = times (polys 
   simp only [polys, combine, times, mass_union hd₁, mass_union hd₂,
     mass_union (Finset.disjoint_union_left.mpr ⟨hd₃, hd₄⟩), h₁, h₂, h₃, h₄, h₅,
     pow_zero, pow_one, mul_one]
-  congr 2 <;> ring
+  congr 2
+  ring
 
 private noncomputable def powers : ℕ → Poly × Poly
   | 0 => (1, 0)
@@ -244,14 +248,17 @@ private lemma total (s : Bool) (t : BinaryTree Unit) :
   have h := congrArg (fun p : Poly × Poly => p.1.eval 1) (polys_tables s t)
   have hp : 0 < width s * t.numLeaves := Nat.mul_pos (by cases s <;> decide) t.numLeaves_pos
   obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
-  simpa [polys, mass, characters, Polynomial.eval_finsetSum, hm, (eval_powers m).1] using h
+  rw [hm] at h ⊢
+  change (mass (characters t s) Multiset.card).eval 1 = _ at h
+  rw [(eval_powers m).1] at h
+  simpa [mass, Polynomial.eval_finsetSum] using h
 
 private lemma coeff_powers (n j : ℕ) : ((powers (n+1)).2).coeff j = (n-j).choose j := by
   induction n using Nat.twoStepInduction generalizing j with
-  | zero => cases j <;> simp [powers]
+  | zero => cases j <;> simp [powers, Polynomial.coeff_one, AddMonoidAlgebra.coeff_one]
   | one => cases j with
     | zero => simp [powers]
-    | succ j => simp [powers, Nat.one_sub_succ, Nat.zero_choose]
+    | succ j => simp [powers, Polynomial.coeff_one, AddMonoidAlgebra.coeff_one]
   | more n ih₀ ih₁ =>
     change (((X * (powers (n+1)).2) + (powers (n+2)).2) : Poly).coeff j = _
     rw [Polynomial.coeff_add, ih₁]
@@ -260,7 +267,8 @@ private lemma coeff_powers (n j : ℕ) : ((powers (n+1)).2).coeff j = (n-j).choo
     | succ j =>
       rw [Polynomial.coeff_X_mul, ih₀]
       by_cases h : j ≤ n
-      · convert (Nat.choose_succ_succ' (n-j) j).symm using 1 <;> congr 1 <;> omega
+      · rw [show n+1-(j+1) = n-j by omega, show n+2-(j+1) = (n-j)+1 by omega,
+          Nat.choose_succ_succ']
       · have hj : 0 < j := by omega
         rw [Nat.choose_eq_zero_of_lt (show n-j < j by omega),
           Nat.choose_eq_zero_of_lt (show n+1-(j+1) < j+1 by omega),
@@ -276,9 +284,9 @@ private lemma byStates (s : Bool) (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves)
   obtain ⟨n, he⟩ : ∃ n, width s * t.numLeaves = n+2 := ⟨_, (Nat.sub_add_cancel hbig).symm⟩
   have h := congrArg (fun p : Poly × Poly => p.1.coeff (j+1)) (polys_tables s t)
   rw [he] at h ⊢
-  change (mass (characters t s) Multiset.card).coeff (j+1) =
-    (X * (powers (n+1)).2).coeff (j+1) at h
-  rw [Polynomial.coeff_X_mul, coeff_powers] at h
+  change (mass (characters t s) Multiset.card).coeff (j+1) = (powers (n+2)).1.coeff (j+1) at h
+  rw [show (powers (n+2)).1 = X * (powers (n+1)).2 from rfl, Polynomial.coeff_X_mul,
+    coeff_powers] at h
   have heq : n + 2 - (j + 1) - 1 = n-j := by omega
   simpa [mass, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow, eq_comm, heq] using h
 
