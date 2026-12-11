@@ -1,0 +1,30 @@
+# Bochner–Martinelli reconstruction from the boundary and the barred derivative
+
+Let $U\subseteq\mathbb C^n$ be bounded and open with smooth boundary, and $f:\overline U\to\mathbb C$ smooth up to that boundary. For every interior point $z\in U$,
+
+$$f(z)=\int_{\partial U}f(\zeta)\,\omega(\zeta,z)-\int_U\bar\partial f(\zeta)\wedge\omega(\zeta,z).$$
+
+The boundary is positively oriented. In particular, for the same up-to-boundary smooth data, if $f$ is holomorphic on $U$ then the boundary integral alone equals $f(z)$. This does not assert that the kernel produces a holomorphic function from arbitrary boundary values.
+
+## Depends on
+
+- [The Bochner–Martinelli differential form](bochner-martinelli-form.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Bar Deriv Along](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Is Local Defining Function](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md): smooth boundary is locally given by a smooth defining function with nonzero differential.
+
+## Proof depends on
+
+- [Exterior derivative of the weighted kernel away from its singularity](derivative-off-the-diagonal.md): differentiate the weighted kernel on the region outside a small ball about the evaluation point.
+- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): the inner sphere occurs with the opposite of its own boundary orientation on that punctured region.
+- [The Bochner–Martinelli kernel integrates to one on a centered sphere](unit-integral-on-centered-spheres.md): the constant term in the inner-sphere integral gives $f(z)$. The variation of $f$ contributes a term tending to zero; the volume correction uses the locally integrable size $O(\|\zeta-z\|^{1-2n})$.
+- [Bar Deriv Along eq zero of differentiable At](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-eq-zero-of-differentiabl.md): all barred derivatives vanish for holomorphic data.
+
+## Expansion
+
+Attach the small-sphere remainder estimate on p. 159 and the application of local integrability to the shrinking-ball volume term in Theorem 5.1.1 and Exercise 5.1.1, pp. 157–159.
+
+## Sources
+
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §5.1, Theorem 5.1.1, pp. 157–159; Exercise 5.1.1 on p. 158 isolates integrability; the nonholomorphic-kernel qualification is on pp. 159–160. For the power bound in real dimension $2n$, pinned Mathlib gives [local integrability below the dimension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Pow/Integral.lean#L110 "MeasureTheory.integrableOn_ball_of_norm_le_rpow").
