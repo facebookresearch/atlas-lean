@@ -15,8 +15,8 @@ public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import Mathlib.LinearAlgebra.FreeModule.Basic
 public import Mathlib.RingTheory.Finiteness.Basic
 public import Mathlib.Data.ZMod.Basic
-import MathlibExt.Algebra.Homology.ZeroDifferential
-import Mathlib.Algebra.Homology.ShortComplex.Ab
+import MathlibExt.Algebra.Homology.HomCochainComplexSingle
+import MathlibExt.Algebra.Category.Grp.IntModPresentation
 import Mathlib.Algebra.Category.Grp.Zero
 import Mathlib.Algebra.Group.Subgroup.ZPowers.Lemmas
 import Mathlib.Data.Int.Cast.Lemmas
@@ -118,10 +118,12 @@ private abbrev pull (m n : ℕ) := (homCochainComplexFunctor AddCommGrpCat Z).ma
 private abbrev red (m : ℕ) : Z ⟶ AddCommGrpCat.of (ZMod m) :=
   AddCommGrpCat.ofHom (Int.castAddHom (ZMod m))
 
+private abbrev endEval : AddCommGrpCat.of (Z ⟶ Z) ≅ Z :=
+  (AddCommGrpCat.homAddEquiv.trans (zmultiplesAddHom ℤ).symm).toAddCommGrpIso
+
 -- A chosen generator identifies its integral dual with the integers by evaluation at one.
 private def evalOne {A : AddCommGrpCat.{0}} (e : A ≅ Z) : AddCommGrpCat.of (A ⟶ Z) ≅ Z :=
-  (preadditiveYoneda.obj Z).mapIso e.symm.op ≪≫
-    (AddCommGrpCat.homAddEquiv.trans (zmultiplesAddHom ℤ).symm).toAddCommGrpIso
+  (preadditiveYoneda.obj Z).mapIso e.symm.op ≪≫ endEval
 
 private lemma dual_diff (m n : ℕ) : (DM m n).d n (n + 1) ≫ (evalOne (top m n)).hom =
     (evalOne (low m n)).hom ≫ mul m := by
@@ -135,17 +137,13 @@ private lemma dual_diff (m n : ℕ) : (DM m n).d n (n + 1) ≫ (evalOne (top m n
   have h := g.hom.map_zsmul (m : ℤ) (1 : ℤ)
   simpa only [Int.zsmul_eq_mul, mul_one] using h.trans (mul_comm (m : ℤ) (g 1))
 
-private def mulRow (m : ℕ) : ShortComplex AddCommGrpCat.{0} :=
-  ShortComplex.mk (mul m) (red m) (by
-    apply AddCommGrpCat.int_hom_ext
-    change ((mul m 1 : ℤ) : ZMod m) = 0
-    rw [mul_apply, one_mul]; simp)
+private lemma mul_red (m : ℕ) : mul m ≫ red m = 0 := by
+  apply AddCommGrpCat.int_hom_ext
+  change ((mul m 1 : ℤ) : ZMod m) = 0
+  rw [mul_apply, one_mul]; simp
 
-private def redColimit (m : ℕ) : IsColimit (CokernelCofork.ofπ (red m) (mulRow m).zero) := by
-  have he : (mulRow m).Exact := ShortComplex.ab_exact_iff_range_eq_ker.mpr
-    ((AddSubgroup.range_zmultiplesHom (m : ℤ)).trans (ZMod.ker_intCastAddHom m).symm)
-  have : Epi (mulRow m).g := (AddCommGrpCat.epi_iff_surjective _).mpr ZMod.intCast_surjective
-  exact he.gIsCokernel
+private def redColimit (m : ℕ) : IsColimit (CokernelCofork.ofπ (red m) (mul_red m)) :=
+  AddCommGrpCat.intModIsCokernel m (mul m) (by rw [mul_apply, one_mul]) (mul_red m)
 
 private lemma dual_out_zero (m n : ℕ) : (DM m n).d (n + 1) (n + 2) = 0 := by
   apply AddCommGrpCat.hom_ext; apply AddMonoidHom.ext; intro f
@@ -163,7 +161,7 @@ private def opIso (m n : ℕ) : (DM m n).opcycles (n + 1) ≅ AddCommGrpCat.of (
 private lemma opIso_formula (m n : ℕ) : (DM m n).pOpcycles (n + 1) ≫ (opIso m n).hom =
     (evalOne (top m n)).hom ≫ red m :=
   CokernelCofork.π_mapOfIsColimit ((DM m n).opcyclesIsCokernel n (n + 1) (by simp))
-    (CokernelCofork.ofπ (red m) (mulRow m).zero)
+    (CokernelCofork.ofπ (red m) (mul_red m))
     (dualArrow m n).hom
 
 /-- **Top integral cohomology of the Moore chain complex.** For integers $m,n\ge0$, the
@@ -196,13 +194,27 @@ theorem topCohomologyIso_cycle (m n : ℕ) :
           (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl)).inv 1) : ℤ) := by
   intro K D x; exact ConcreteCategory.congr_hom (cycle_residue m n) x
 
-private lemma single_dual_d (n i j : ℕ) : (DS n).d i j = 0 := by
-  apply AddCommGrpCat.hom_ext; apply AddMonoidHom.ext; intro f
-  change (S n).X i ⟶ Z at f
-  change (S n).d j i ≫ f = 0; rw [single_obj_d, zero_comp]
-
 private def sourceCoordinate (n : ℕ) : (DS n).homology (n + 1) ≅ Z :=
-  (DS n).zeroDifferentialHomologyIso (n + 1) (single_dual_d n) ≪≫ evalOne (sTop n)
+  (homCochainComplexHomologyFunctorSingleIso Z (n + 1)).app Z ≪≫ endEval
+
+private lemma sourceCoordinate_π (n : ℕ) : (DS n).homologyπ (n + 1) ≫ (sourceCoordinate n).hom =
+    (DS n).iCycles (n + 1) ≫ (evalOne (sTop n)).hom := by
+  let k := n + 1
+  let φ := (homCochainComplexSingleIso Z Z k).hom
+  let e := singleObjHomologySelfIso (ComplexShape.up ℕ) k (AddCommGrpCat.of (Z ⟶ Z))
+  change (DS n).homologyπ k ≫ homologyMap φ k ≫ e.hom ≫ endEval.hom = _
+  erw [← Category.assoc ((DS n).homologyπ k), homologyπ_naturality, Category.assoc,
+    homologyπ_singleObjHomologySelfIso_hom_assoc, singleObjCyclesSelfIso_hom, Category.assoc,
+    ← Category.assoc (cyclesMap φ k), cyclesMap_i, Category.assoc]
+  have hf : φ.f k = (homCochainComplexSingleSupportedIso Z k).hom.app Z :=
+    homCochainComplexSingleIso_hom_f_self ..
+  rw [hf]
+  change (DS n).iCycles k ≫ ((_ ≫ (singleObjXSelf (ComplexShape.up ℕ) k _).inv) ≫
+    (singleObjXSelf (ComplexShape.up ℕ) k _).hom ≫ endEval.hom) = _
+  let t := singleObjXSelf (ComplexShape.up ℕ) k (AddCommGrpCat.of (Z ⟶ Z))
+  let nc : (DS n).X k ⟶ AddCommGrpCat.of (Z ⟶ Z) := (homCochainComplexSingleEvalIso Z k).hom.app Z
+  exact congrArg ((DS n).iCycles k ≫ ·) ((Category.assoc nc t.inv (t.hom ≫ endEval.hom)).trans
+    (congrArg (nc ≫ ·) (t.inv_hom_id_assoc endEval.hom)))
 
 private lemma pull_top (m n : ℕ) : (pull m n).f (n + 1) ≫ (evalOne (top m n)).hom =
     (evalOne (sTop n)).hom := by
@@ -230,23 +242,31 @@ theorem projection_cohomology_reduction (n : ℕ) :
         (projection m n).op) (n + 1) ≫ (topCohomologyIso m n).hom =
           e.hom ≫ AddCommGrpCat.ofHom (Int.castAddHom (ZMod m)) := by
   refine ⟨sourceCoordinate n, ?_, fun m => ?_⟩
-  · intro x
-    have h := HomologicalComplex.ZeroDifferential.projection_homologyIso (single_dual_d n) (n + 1)
-    exact ConcreteCategory.congr_hom ((Category.assoc _ _ _).symm.trans
-      (congrArg (· ≫ (evalOne (sTop n)).hom) h)) x
+  · intro x; exact ConcreteCategory.congr_hom (sourceCoordinate_π n) x
   let k := n + 1
   have hs : (DS n).homologyπ k ≫ (sourceCoordinate n).hom =
-      (DS n).iCycles k ≫ (evalOne (sTop n)).hom := by
-    have h := ZeroDifferential.projection_homologyIso (single_dual_d n) k
-    exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ (evalOne (sTop n)).hom) h)
+      (DS n).iCycles k ≫ (evalOne (sTop n)).hom := sourceCoordinate_π n
   apply (cancel_epi ((DS n).homologyπ k)).mp
   change (DS n).homologyπ k ≫ homologyMap (pull m n) k ≫ (topCohomologyIso m n).hom =
     (DS n).homologyπ k ≫ (sourceCoordinate n).hom ≫ red m
-  erw [← Category.assoc, homologyπ_naturality (pull m n) k, Category.assoc, cycle_residue m n,
-    ← Category.assoc (cyclesMap (pull m n) k), cyclesMap_i, Category.assoc,
-    ← Category.assoc ((pull m n).f k), pull_top, ← Category.assoc _ (sourceCoordinate n).hom,
-    hs]
-  exact (Category.assoc ((DS n).iCycles k) (evalOne (sTop n)).hom (red m)).symm
+  let π := (DS n).homologyπ k
+  let ι := (DS n).iCycles k
+  let q := red m
+  let σ := (sourceCoordinate n).hom
+  let V := (evalOne (sTop n)).hom
+  let cl := (topCohomologyIso m n).hom
+  calc
+    π ≫ homologyMap (pull m n) k ≫ cl = cyclesMap (pull m n) k ≫ (DM m n).homologyπ k ≫ cl :=
+      (Category.assoc ..).symm.trans
+        ((congrArg (· ≫ cl) (homologyπ_naturality (pull m n) k)).trans (Category.assoc ..))
+    _ = cyclesMap (pull m n) k ≫ (DM m n).iCycles k ≫ (evalOne (top m n)).hom ≫ q :=
+      congrArg (cyclesMap (pull m n) k ≫ ·) (cycle_residue m n)
+    _ = ι ≫ (pull m n).f k ≫ (evalOne (top m n)).hom ≫ q := by
+      rw [← Category.assoc, cyclesMap_i, Category.assoc]
+    _ = ι ≫ V ≫ q :=
+      congrArg (ι ≫ ·) ((Category.assoc ..).symm.trans (congrArg (· ≫ q) (pull_top m n)))
+    _ = π ≫ σ ≫ q :=
+      (Category.assoc ..).symm.trans ((congrArg (· ≫ q) hs.symm).trans (Category.assoc ..))
 
 private lemma projection_detected (m n : ℕ) (hm : 1 < m) : homologyMap (pull m n) (n + 1) ≠ 0 := by
   obtain ⟨e, _, he'⟩ := projection_cohomology_reduction n
