@@ -95,7 +95,10 @@ noncomputable def population (M : Model) (τ : ℕ) (h : Fin (τ + 1) → ℝ) (
 termination_by n
 decreasing_by all_goals omega
 
-private theorem initial (τ : ℕ) (h : Fin (τ + 1) → ℝ) (i : Fin (τ + 1)) :
+/-- At every initial index `i < τ+1`, the trajectory equals the supplied history entry `h(i)`.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`; `τ` is a natural delay.
+Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, initial conditions in (19). -/
+theorem population_initial (τ : ℕ) (h : Fin (τ + 1) → ℝ) (i : Fin (τ + 1)) :
     M.population τ h i = h i := by rw [population]; simp [i.isLt]
 
 /-- For every natural delay `τ`, history `h` and `n ≥ 0`, the entry at `n+τ+1` is the
@@ -362,7 +365,7 @@ private theorem nonneg {τ : ℕ} {h : Fin (τ + 1) → ℝ} (hh : ∀ i, 0 ≤ 
   apply propagate τ 0 (A := fun n => 0 ≤ M.population τ h n) _ _ n (Nat.zero_le n)
   · intro j _ hj
     let i : Fin (τ + 1) := ⟨j, by omega⟩
-    exact (M.initial τ h i).symm ▸ hh i
+    exact (M.population_initial τ h i).symm ▸ hh i
   · intro j _ hx hy
     rw [M.population_step, update]
     exact add_nonneg (div_nonneg hx (M.denom hx).le) (mul_nonneg (M.recruitment_pos τ).le hy)
@@ -462,7 +465,7 @@ private theorem stable_of_slope {τ : ℕ} {e : ℝ} (he : 0 ≤ e) (hf : M.upda
     (M.recruitment_pos τ).le) h₁ _ _ n (Nat.zero_le n)
   · intro j _ hj
     let i : Fin (τ + 1) := ⟨j, by omega⟩
-    exact (M.initial τ h i).symm ▸ (hclose i).le
+    exact (M.population_initial τ h i).symm ▸ (hclose i).le
   · intro j _
     rw [M.population_step]
     exact M.abs_gap he le_rfl (M.nonneg hh _) _ hf
@@ -501,7 +504,7 @@ private theorem positive_tail {τ : ℕ} {h : Fin (τ + 1) → ℝ} (hh : ∀ i,
     (hnz : ∃ i, 0 < h i) : ∃ s, ∀ n ≥ s, 0 < M.population τ h n := by
   obtain ⟨i, hi⟩ := hnz
   have hstart : 0 < M.population τ h (i + τ + 1) := by
-    rw [M.population_step, update, M.initial]
+    rw [M.population_step, update, M.population_initial]
     exact add_pos_of_nonneg_of_pos (div_nonneg (M.nonneg hh _) (M.denom (M.nonneg hh _)).le)
       (mul_pos (M.recruitment_pos τ) hi)
   refine ⟨i + τ + 1, ?_⟩
