@@ -82,9 +82,11 @@ open scoped NNReal
 /-! ### The smoothness parameters -/
 
 -- The smoothness parameter `λ = (5 + √5)/4`.
+@[nolint docBlame]
 noncomputable def smoothLambda : ℝ := (5 + √5) / 4
 
 -- The smoothness parameter `μ = (√5 - 1)/4`.
+@[nolint docBlame]
 noncomputable def smoothMu : ℝ := (√5 - 1) / 4
 
 private theorem sqrt5_sq : √5 ^ 2 = (5 : ℝ) := Real.sq_sqrt (by norm_num)
@@ -279,6 +281,7 @@ section Tight
 open Real
 
 -- The arcs of the network of Awerbuch, Azar and Epstein.
+@[nolint docBlame]
 inductive Arc
   | uv | uw | vw | wv | vu | wu
   deriving DecidableEq
@@ -294,6 +297,7 @@ private theorem sum_arc (f : Arc → ℝ) :
 
 -- The routes: player `0` from `U` to `V`, player `1` from `U` to `W`, player `2` from `V` to `W`
 -- and player `3` from `W` to `V`, each by its arc (`false`) or its two-arc path (`true`).
+@[nolint docBlame]
 def aaeRoute : Fin 4 → Bool → Finset Arc
   | 0, false => {.uv}
   | 0, true => {.uw, .wv}
@@ -305,29 +309,36 @@ def aaeRoute : Fin 4 → Bool → Finset Arc
   | 3, true => {.wu, .uv}
 
 -- The congestion game of the routes; its unweighted delays are not used.
+@[nolint docBlame]
 def aaeGame : CongestionGame (Fin 4) Arc (fun _ => Bool) where
   uses := aaeRoute
   delay _ _ := 0
 
 -- The weights `p, p, 1, 1`.
+@[nolint docBlame]
 def aaeWeight (p : ℝ≥0) : Fin 4 → ℝ≥0 := ![p, p, 1, 1]
 
 -- The golden ratio, as a nonnegative real.
+@[nolint docBlame]
 noncomputable def goldenWeight : ℝ≥0 := ⟨goldenRatio, goldenRatio_pos.le⟩
 
 -- The slopes: `1` on the arcs `UV`, `UW`, `VW`, `WV` and `0` on `VU`, `WU`.
+@[nolint docBlame]
 def aaeSlope : Arc → ℝ
   | .vu => 0
   | .wu => 0
   | _ => 1
 
 -- The latencies `x` and `0`.
+@[nolint docBlame]
 noncomputable def aaeLatency (e : Arc) (x : ℝ≥0) : ℝ := aaeSlope e * x
 
 -- All players use their arcs.
+@[nolint docBlame]
 def aaeDirect : ∀ _ : Fin 4, Bool := fun _ => false
 
 -- All players use their two-arc paths.
+@[nolint docBlame]
 def aaeTwoHop : ∀ _ : Fin 4, Bool := fun _ => true
 
 private theorem coe_aaeWeight_zero (p : ℝ≥0) : (aaeWeight p 0 : ℝ) = p := rfl
