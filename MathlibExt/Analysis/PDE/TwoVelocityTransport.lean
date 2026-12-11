@@ -63,15 +63,16 @@ theorem collision_conserves_density (k f : Bool → ℝ) :
   change (k false * f true - k true * f false) + (k true * f false - k false * f true) = 0
   ring
 
-/-- A bounded mild density on `[0,T]` is jointly measurable in time and space in each velocity,
- uniformly bounded there in the spatial essential-sup and mixed `L¹ₓL∞ᵥ` norms, and satisfies
+/-- A bounded mild density is jointly measurable on the time-space slab `[0,T] × ℝ` in each
+ velocity, with no condition on values outside the slab. It is uniformly bounded there in the
+ spatial essential-sup and mixed `L¹ₓL∞ᵥ` norms, and satisfies
  the characteristic integral equation for each time and velocity, almost everywhere in space.
  The foot of a characteristic at time `s` is `x - v(t-s)`; the collision integrand must be
  integrable in time. At time zero the equation imposes the given initial profile `φ` a.e.
 Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, (1)–(4), Appendix B. -/
 def IsMildDensity {R : ℕ} (a : Fin (R + 1) → ℝ) (k : Fin R × Bool → ℝ)
     (φ : ℝ → Bool → ℝ) (T : ℝ) (f : ℝ → ℝ → Bool → ℝ) : Prop :=
-  (∀ v, Measurable (fun z : ℝ × ℝ => f z.1 z.2 v)) ∧
+  (∀ v, Measurable (fun z : Icc 0 T × ℝ => f z.1 z.2 v)) ∧
   (∃ B : ℝ, ∀ t ∈ Icc 0 T, Integrable (f t) ∧ (∫ x, ‖f t x‖) ≤ B ∧
     ∀ᵐ x, ‖f t x‖ ≤ B) ∧
   ∀ t ∈ Icc 0 T, ∀ v, ∀ᵐ x,

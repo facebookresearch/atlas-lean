@@ -48,12 +48,15 @@ Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, Assumption 1. -
 def TestBound (μ : ℝ → ℝ) (C : ℝ) : Prop := Integrable μ ∧ (∫ x, |μ x|) ≤ C
 
 /-- For a strictly increasing mesh with at least one cell, a nonnegative time `T`,
- a bounded integrable nonnegative initial profile and nonnegative rates, there exists a
- bounded mild density. Every other such density agrees at each time in `[0,T]`, a.e. in space.
-Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, Appendix B,
-Lemma B.1, homogeneous equation and semigroup uniqueness. -/
+ a bounded integrable nonnegative initial profile, and arbitrary signed real cell rates,
+ there is a bounded mild solution. Any two such solutions agree at each time in `[0,T]`,
+ a.e. in space. The rate sup norm is finite because there are only two rates per cell.
+ No positivity of the solution is asserted for signed rates.
+Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, Appendix B, Lemma B.1.
+ The paper treats physical nonnegative rates; the signed extension here uses its bounded
+ perturbation argument to define the forward map on an open parameter neighborhood. -/
 theorem_wanted exists_unique_mildDensity {R : ℕ} (hR : 0 < R) (a : Fin (R + 1) → ℝ)
-    (ha : StrictMono a) (k : Fin R × Bool → ℝ) (hk : ∀ i, 0 ≤ k i)
+    (ha : StrictMono a) (k : Fin R × Bool → ℝ)
     (φ : ℝ → Bool → ℝ) (Cφ T : ℝ) (hφ : InitialBound φ Cφ) (hT : 0 ≤ T) :
     ∃ f, IsMildDensity a k φ T f ∧ ∀ g, IsMildDensity a k φ T g →
       ∀ t ∈ Icc 0 T, f t =ᵐ[volume] g t
@@ -96,8 +99,9 @@ theorem_wanted local_reconstruction {R : ℕ} (hR : 0 < R) (T CK Cφ Cμ B : ℝ
  sequence, with the same `L¹` bound for all tests including all replacements. Suppose it tends
  to the second index's test strongly in `L¹`, or weakly against every `L∞` test with
  `exp(2 T CK) < 2`. For each experiment resample the exact data at the same true kernel.
- Then the smallest eigenvalue of its loss Hessian there tends to zero. This does not assert
- nonuniqueness or failure of every descent run at any finite index.
+ For each index the Hessian at the true kernel has a least real spectral value, and these
+ values tend to zero. This does not assert nonuniqueness or failure of every descent run
+ at any finite index.
 Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, Theorem 3.3,
 Propositions 3.2–3.3 and the argument following (24). -/
 theorem_wanted vanishing_curvature {R : ℕ} (hR : 0 < R) (a : Fin (R + 1) → ℝ)
@@ -110,8 +114,8 @@ theorem_wanted vanishing_curvature {R : ℕ} (hR : 0 < R) (a : Fin (R + 1) → �
       (Real.exp (T * 2 * CK) < 2 ∧ ∀ g : ℝ → ℝ, MemLp g ∞ volume →
         Tendsto (fun n => ∫ x, ν n x * g x) atTop (𝓝 (∫ x, μ j x * g x)))) :
     let M := fun (n : ℕ) (l : Fin R × Bool) => measurement a φ T (if l = i then ν n else μ l)
-    Tendsto (fun n => sInf (spectrum ℝ (hessian (loss (M n) (fun l => M n l k)) k)))
-      atTop (𝓝 0)
+    ∃ e : ℕ → ℝ, (∀ n, IsLeast (spectrum ℝ (hessian (loss (M n) (fun l => M n l k)) k)) (e n)) ∧
+      Tendsto e atTop (𝓝 0)
 
 /-- For a mesh with at least one cell let `cᵣ` be its midpoint. Use a velocity-independent
  sum of nonnegative bumps of positive integral, each supported in `[cᵣ-d,cᵣ+d]`, symmetric

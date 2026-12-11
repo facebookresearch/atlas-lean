@@ -31,6 +31,24 @@ example (k : Fin 1 × Bool → ℝ) (x : ℝ) :
 example (a b : ℝ) : collision (fun v => if v then a else b)
     (fun v => if v then 0 else 1) true = a := by simp [collision]
 
+-- On the degenerate time slab the initial slice determines mildness, even if the field's
+-- extension to other times is not measurable. No sign condition on the rates is needed.
+example {R : ℕ} (a : Fin (R + 1) → ℝ) (k : Fin R × Bool → ℝ)
+    (g : ℝ → ℝ → Bool → ℝ) (hg : g 0 = 0) : IsMildDensity a k 0 0 g := by
+  refine ⟨?_, ⟨0, ?_⟩, ?_⟩
+  · intro v
+    have hz : (fun z : Set.Icc (0 : ℝ) 0 × ℝ => g z.1 z.2 v) = fun _ => 0 := by
+      funext z
+      simp [le_antisymm z.1.property.2 z.1.property.1, hg]
+    rw [hz]
+    exact measurable_const
+  · intro t ht
+    obtain rfl : t = 0 := le_antisymm ht.2 ht.1
+    simp [hg]
+  · intro t ht v
+    obtain rfl : t = 0 := le_antisymm ht.2 ht.1
+    simp [hg]
+
 -- Nonzero loss, including the factor 1/(2L), for two genuinely different residuals.
 example : loss (fun (l : Bool) (x : ℝ) => if l then x else 2 * x)
     (fun _ => 0) 2 = 5 := by norm_num [loss, Fintype.sum_bool]
