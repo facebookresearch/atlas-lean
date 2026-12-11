@@ -17,7 +17,7 @@
 
 ## Meromorphic functions on the Riemann sphere
 
-- [Reciprocal criteria for complex limits at infinity](reciprocal-criteria-for-complex-limits-at-infinity/README.md)
+- [Complex limits in reciprocal coordinates](complex-limits-in-reciprocal-coordinates/README.md)
 - [Meromorphic functions on the Riemann sphere are rational](exists-polynomial-eventually-eq-div-of-n.md)
 - [Meromorphic functions on the Riemann sphere are rational](exists-polynomial-eventually-eq-div.md)
 - [Meromorphic functions on the Riemann sphere are rational](exists-polynomial-eventually-eq-codiscre.md)
