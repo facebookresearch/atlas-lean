@@ -299,6 +299,35 @@ variable [Fintype ι] [DecidableEq ι]
   (M : Matrix (Σ i, Fin (m i)) (Σ i, Fin (m i)) ℝ)
   (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ) (p : ∀ i, Fin (n i) → ℝ)
 
+/-- With finitely many states at each level, let `M` and the `Qᵢ` be real rate matrices
+(nonnegative off the diagonal, with zero row sums) and let every restart row be nonnegative
+with sum one. Then the full matrix also has nonnegative off-diagonal entries and zero row
+sums. Neither irreducibility nor detailed balance is required.
+
+Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Definition 2.5,
+<https://doi.org/10.1098/rspa.2016.0122>; the rate conditions are derived here. -/
+theorem generator_rate_conditions
+    (hM₀ : ∀ x y, x ≠ y → 0 ≤ M x y) (hM : M *ᵥ 1 = 0)
+    (hQ₀ : ∀ i k l, k ≠ l → 0 ≤ Q i k l) (hQ : ∀ i, Q i *ᵥ 1 = 0)
+    (hp₀ : ∀ i k, 0 ≤ p i k) (hp : ∀ i, ∑ k, p i k = 1) :
+    (∀ x y, x ≠ y → 0 ≤ generator M Q p x y) ∧ generator M Q p *ᵥ 1 = 0 := by
+  refine ⟨?_, ?_⟩
+  · rintro ⟨i,a,k⟩ ⟨j,b,l⟩ hxy
+    by_cases h : j = i
+    · subst j
+      by_cases hab : a = b
+      · subst b
+        have hkl : k ≠ l := fun e => hxy (by cases e; rfl)
+        simpa [generator, withinMode, Matrix.one_apply, hkl] using hQ₀ i k l hkl
+      · have ht : (⟨i,a⟩ : Σ i, Fin (m i)) ≠ ⟨i,b⟩ := by simpa using hab
+        by_cases hkl : k = l
+        · subst l
+          simpa [generator, withinMode, Matrix.one_apply, hab] using hM₀ _ _ ht
+        · simp [generator, withinMode, Matrix.one_apply, hab, hkl]
+    · have ht : (⟨i,a⟩ : Σ i, Fin (m i)) ≠ ⟨j,b⟩ := fun e => h (congrArg Sigma.fst e).symm
+      simpa [generator, h] using mul_nonneg (hM₀ _ _ ht) (hp₀ j l)
+  · simpa only [hM] using lift_col M Q p hp hQ (1 : (Σ i, Fin (m i)) → ℝ)
+
 /-- For finite mode and phase sets with real matrices, let each restart row `pᵢ` have
 mass one and satisfy `pᵢ Qᵢ = 0`. For every top row `v` and real time `t`, evolving the
 block product `v ⊗ p` by the full matrix exponential gives `(v exp(tM)) ⊗ p`. For rate
