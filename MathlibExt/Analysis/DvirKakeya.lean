@@ -540,7 +540,6 @@ private theorem card_pow_le_choose (d q : ℕ) (h2 : 2 ≤ q) :
         mul_le_mul_right (by rw [hdesc]; exact hprod) _
     _ = (2 ^ d * d !) * Nat.choose (q + d - 2) d := by ring
 
-open MathlibExt.Combinatorics.FraserKakeyaWanted.Combinatorics.FraserKakeyaProblem in
 /-- **Dvir's polynomial-method bound for finite-field Kakeya sets.** Let $d \ge 1$ and let $F_q$ be
 a finite field with $q$ elements. Every Kakeya set $K \subseteq F_q^d$, that is, a set containing a
 full affine line $\{a + t v : t \in F_q\}$ in every nonzero direction $v$, satisfies
