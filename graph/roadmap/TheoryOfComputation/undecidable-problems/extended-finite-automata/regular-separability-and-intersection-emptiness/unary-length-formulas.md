@@ -16,7 +16,7 @@ them.
 
 ## Proof depends on
 
-None.
+- [Effective semilinearity of finite-automaton Parikh images](effective-semilinearity-of-automata.md)
 
 ## Sources
 

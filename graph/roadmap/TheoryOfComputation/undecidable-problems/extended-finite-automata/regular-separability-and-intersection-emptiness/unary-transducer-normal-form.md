@@ -22,6 +22,7 @@ test $P$ at a final state. Composition of rational transductions gives the full-
 
 ## Proof depends on
 
+- [Transducers realize exactly the rational transductions](../../../regular-languages/automata-and-expressions/rational-relations-and-transductions/transducers-realize-exactly-the-rational-transductions.md)
 - [Elgot–Mezei composition theorem](../../../regular-languages/automata-and-expressions/rational-relations-and-transductions/elgot-mezei-composition-theorem.md)
 
 ## Sources

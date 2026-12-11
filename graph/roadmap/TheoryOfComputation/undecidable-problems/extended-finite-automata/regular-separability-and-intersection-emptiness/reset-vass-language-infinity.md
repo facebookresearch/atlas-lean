@@ -5,10 +5,11 @@ infinitely many distinct words.
 
 ## Proof idea
 
-The reduction erases the labels of a given system and allows a jump from any state to a fresh, sole
-final state. There, reading one $a$ decrements a chosen positive counter. The resulting machine
-accepts $a^m$ exactly when some reachable configuration of the original system has counter sum at
-least $m$. Thus the new unary language is finite exactly when the original system is bounded.
+For a system with $n\ge 1$ counters, the reduction erases the input labels. From each state an
+empty-word edge leaves counter 1 unchanged and jumps to a fresh, sole final state. There, reading
+one $a$ decrements a chosen positive counter. The resulting machine accepts $a^m$ exactly when some
+reachable configuration of the original system has counter sum at least $m$. Thus the new unary
+language is finite exactly when the original system is bounded.
 
 ## Depends on
 

@@ -26,9 +26,11 @@ those lengths while avoiding all the lengths between them.
 ## Deciding intersection emptiness
 
 - [Effective closure operations for reset VASS languages](reset-vass-closure.md)
+- [Coverability for Petri nets with reset arcs](reset-net-coverability.md)
 - [Emptiness of a reset VASS language is decidable](reset-vass-emptiness.md)
 - [Encoding positive existential solution sets by reset VASS](binary-solution-encodings.md)
 - [Decidability of positive existential arithmetic with pseudo-reset predicates](positive-existential-truth.md)
+- [Effective semilinearity of finite-automaton Parikh images](effective-semilinearity-of-automata.md)
 - [Constructing length formulas for unary transducers](unary-length-formulas.md)
 
 ## Reducing infinitude to regular separability
