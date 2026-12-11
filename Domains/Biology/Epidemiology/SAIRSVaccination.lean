@@ -113,7 +113,7 @@ noncomputable def transferMatrix (p : Rates) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- The algebraic endemic branch of Lemma 9. Write `q = α/(δI+μ)`, `k = α+δA+μ`,
 `s = k/(βA+βI q)` and `a = (γ+μ-(ν+γ+μ)s)/(k+γ(1+q))`. The four coordinates are
-`(s,a,qa,1-s-a-qa)`. It is interior precisely when the reproduction number exceeds one. -/
+`(s,a,qa,1-s-a-qa)`. See `endemic_mem_iff` for the interior criterion and its rate assumptions. -/
 noncomputable def endemic (p : Rates) : State :=
   let q := p.α / (p.δI + p.μ)
   let k := p.α + p.δA + p.μ
