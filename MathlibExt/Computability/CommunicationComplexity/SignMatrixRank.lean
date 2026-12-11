@@ -22,8 +22,9 @@ open Protocol Discrepancy
 nonempty finite input sets, replacing each zero of its real communication matrix by $+1$ and
 each one by $-1$ changes its real rank by at most one, the rank of the all-ones matrix.
 
-Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft of 2016-02-22,
-<https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf>, Chapter 2, Fact 2.4, p. 34. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem rank_sign_encoding_sub_rank_le_one {X Y : Type*} [Finite X] [Fintype Y]
     [Nonempty X] [Nonempty Y] (f : X → Y → Bool) :
     let S : Matrix X Y ℝ := fun x y => bitSign (f x y)
