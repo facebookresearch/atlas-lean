@@ -83,9 +83,8 @@ private lemma odds_mul_diff {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b �
 private lemma balanced_odds {b t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) : tailOdds b b t = b * t := by
   have hn : 1 + b * t ≠ 0 := by positivity
   simp only [tailOdds, geomRatio, if_true]
-  rw [one_sub_div hn]
-  ring_nf
-  field_simp
+  rw [one_sub_div hn, show 1 + b * t - b * t = 1 by ring, one_div, div_inv_eq_mul,
+    div_mul_cancel₀ _ hn]
 
 private def m₂ (m B H : ℝ) := m * B * (1 + 2 * H) + m * (m - 1) * B ^ 2
 
@@ -148,8 +147,6 @@ private lemma transition_moments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht
     let H := tailOdds b d t
     HasSum (fun n : ℕ => (n : ℝ) ^ 2 * p n) (m₂ M B H) ∧
     HasSum (fun n : ℕ => (n : ℝ) ^ 3 * p n) (m₃ M B H) := by
-  let B := exp ((b - d) * t)
-  let H := tailOdds b d t
   obtain ⟨f₂, f₃⟩ := founder_moments hb hd ht
   have f₀ := hasSum_prob hb hd ht
   have f₁ := hasSum_mul_prob hb hd ht
@@ -216,7 +213,7 @@ Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorem 2 and Proposition 1 (
 positive rates); the endpoint and balanced extensions are derived here from Kendall's law. -/
 theorem decodeLength_lengthMoments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t)
     {M : ℕ} (hM : M ≠ 0) :
-    decodeLength (lengthMoments (transitionProb b d t M)) = (M, d * t, b * t) := by
+    decodeLength (lengthMoments (transitionProb b d t M)) = ((M : ℝ), d * t, b * t) := by
   obtain ⟨s₂, s₃⟩ := transition_moments hb hd ht M
   rw [lengthMoments, (hasSum_mul_transitionProb hb hd ht M).tsum_eq, s₂.tsum_eq, s₃.tsum_eq,
     decode_moments (by exact_mod_cast hM) (exp_pos _), log_exp]
@@ -341,7 +338,7 @@ private lemma covariance_eq {b d w u v : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (hw 
   ring
 
 /-- **Pairwise distance from length covariance.** For positive distinct insertion and
- deletion rates `b,d`, nonnegative shared and pendant durations `w,u,v` and `M ≠ 0`, let
+deletion rates `b,d`, nonnegative shared and pendant durations `w,u,v` and `M ≠ 0`, let
 `S = (w+u)+(w+v)` be the sum of the root depths. The path distance `D=u+v` satisfies
 `exp(-(d-b)D/2) = (d-b)/(M(b+d)) exp((d-b)S/2) Cov + exp(-(d-b)S/2)`, and the fork
 is at depth `(S-D)/2`. The covariance uses the joint law, not an independent product of
@@ -382,9 +379,17 @@ theorem pairwise_distance {b d w u v : ℝ} (hb : 0 < b) (hd : 0 < d) (hne : b �
   field_simp [show (M : ℝ) ≠ 0 by exact_mod_cast hM, (add_pos hb hd).ne',
     sub_ne_zero.mpr hne.symm, show G ≠ 0 from (exp_pos _).ne'] <;> ring
 
-private def digitMass (p : ℝ) (s : Bool) : ℝ := if s then 1 - p else p
+/-- Binary letter mass: `p` on zero (`false`) and `1-p` on one. This is a probability law
+when `0 ≤ p ≤ 1`.
 
-private def iidMass (p : ℝ) (ys : List Bool) : ℝ := (ys.map (digitMass p)).prod
+Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Definition 1. -/
+def digitMass (p : ℝ) (s : Bool) : ℝ := if s then 1 - p else p
+
+/-- The product of the letter masses of a fixed word (empty product one). For `0 ≤ p ≤ 1`
+this is its conditional mass among words of its length with independent letters.
+
+Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Definition 1 and §7.3. -/
+def iidMass (p : ℝ) (ys : List Bool) : ℝ := (ys.map (digitMass p)).prod
 
 /-- One ordinary founder, initially `s`, leaves no word with probability `α` (extinction).
 For a nonempty word `a::ys` the mass is `(1-q)q^|ys|` times the product of the letter
@@ -448,8 +453,9 @@ private lemma sumWords_split (i j : ℕ) (f g : List Bool → ℝ) :
     sumWords (i + j) (fun w => f (w.take i) * g (w.drop i)) = sumWords i f * sumWords j g := by
   induction i generalizing f with
   | zero => simpa [sumWords] using sumWords_mul j (f []) g
-  | succ i ih => simp only [Nat.succ_add, sumWords, List.take_succ_cons, List.drop_succ_cons, ih,
-      add_mul]
+  | succ i ih =>
+    simp only [Nat.succ_add, sumWords, List.take_succ_cons, List.drop_succ_cons, add_mul]
+    exact congrArg₂ (· + ·) (ih (fun y => f (false :: y))) (ih (fun y => f (true :: y)))
 
 private lemma sumWords_iid (p : ℝ) (n : ℕ) : sumWords n (iidMass p) = 1 := by
   induction n with
@@ -512,18 +518,20 @@ private lemma founder_memory_le {b d ν t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (
       first | rfl | (dsimp [A]; ring)
   have mono : MonotoneOn F (Set.Ici 0) := monotoneOn_of_deriv_nonneg (convex_Ici _)
     (fun s hs => (der s hs).continuousAt.continuousWithinAt)
-    (fun s hs => (der s (Set.interior_subset hs)).differentiableAt.differentiableWithinAt)
+    (fun s hs => (der s (interior_subset hs)).differentiableAt.differentiableWithinAt)
     (fun s hs => by
-      have hs' := Set.interior_subset hs
+      have hs' : 0 ≤ s := interior_subset hs
       rw [(der s hs').deriv]
       exact mul_nonneg (mul_nonneg (mul_nonneg (exp_pos _).le hb)
         (extinctionProb_nonneg hb hd hs')) (one_sub_extinctionProb_pos hb hd hs').le)
   have bound := mono (show (0 : ℝ) ∈ Set.Ici 0 from le_rfl) ht ht
-  have hzero : A 0 = 0 := by simp [A, extinctionProb]; split <;> simp
+  have hzero : A 0 = 0 := by simp [A, extinctionProb]
   change exp (d * 0) * (1 - A 0) ≤ exp (d * t) * (1 - A t) at bound
   simp only [mul_zero, exp_zero, hzero, sub_zero, one_mul] at bound
   calc exp (-(d + ν) * t) ≤ exp (-(d * t)) := by apply exp_le_exp.mpr; nlinarith
-    _ ≤ 1 - A t := by rwa [exp_neg, inv_le_iff_one_le_mul₀ (exp_pos _)]
+    _ ≤ 1 - A t := by
+      rw [exp_neg, inv_le_iff_one_le_mul₀ (exp_pos _)]
+      simpa only [mul_comm] using bound
 
 /-- For nonnegative birth, death and resampling rates, time `t ≥ 0`, and a binary letter
 frequency `p ∈ [0,1]`, the masses from each initial word are nonnegative and normalized:
@@ -569,8 +577,9 @@ Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorems 1–2. -/
 theorem decodeLength_wordProb {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t)
     (ν p : ℝ) {x : List Bool} (hx : x ≠ []) :
     decodeLength (lengthMoments (fun n => sumWords n (wordProb b d ν p t x))) =
-      (x.length, d * t, b * t) := by
-  simpa only [wordProb_length] using decodeLength_lengthMoments hb hd ht (List.length_ne_zero_iff.mpr hx)
+      ((x.length : ℝ), d * t, b * t) := by
+  have hM : x.length ≠ 0 := fun h => hx (List.length_eq_zero_iff.mp h)
+  simpa only [wordProb_length] using decodeLength_lengthMoments hb hd ht hM
 
 /-- A rooted binary metric tree on `n` labelled leaves: its clades form a binary hierarchy
 on `Fin n`. Each proper clade carries its strictly positive incoming edge length; the root
