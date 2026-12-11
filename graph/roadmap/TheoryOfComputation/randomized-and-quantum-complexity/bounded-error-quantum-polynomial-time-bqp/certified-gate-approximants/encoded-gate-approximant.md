@@ -8,13 +8,15 @@ $$
  A^*A=I,\qquad \|A-U\|_{\mathrm{op}}\le\varepsilon.
 $$
 
-Here $A^*$ is the conjugate transpose. For use on an ordered pair of qubits, specify the placement of a one-qubit gate on the pair and the row-major encoding of the resulting two-qubit matrix. The construction must return a well-formed gate at the requested positions, not just numerical estimates of its entries.
+Here $A^*$ is the conjugate transpose. For use in an $N$-qubit register, specify the placement of a one-qubit gate on a pair of wires, acting as the identity on the other wire. The two-qubit output must give positions $i<j<N$ and the entries of the resulting $4\times4$ matrix in row-major order.
 
 ## Depends on
 
 - [The Hadamard matrix](../exact-gaussian-rational-quantum-gates/hadamard.md)
 - [Controlled phase rotation](../../../../QuantumInformation/quantum-operations/quantum-fourier-transform/controlled-r.md)
 - [Operator-norm distance between quantum gates](operator-norm-gate-distance.md)
+- [Applying a one-qubit matrix to the first wire](../exact-gaussian-rational-quantum-gates/on-low.md)
+- [Applying a one-qubit matrix to the second wire](../exact-gaussian-rational-quantum-gates/on-high.md)
 - [Encoded 2-local quantum gate](../../../complexity-classes/time-and-space-complexity-classes/qgate.md)
 - [Well-formed quantum gate](../../../complexity-classes/time-and-space-complexity-classes/qgate-well-formed.md)
 
