@@ -129,6 +129,7 @@ theorem slope_eq_rate {x : ℝ} {t : ι → ℝ} (ho : H.IsOptimal x t) (hT : 0 
   have hD := H.cycle_pos hT ho.1
   have hm : IsLocalMax (fun u => H.rate x (v u)) (t k) := by
     refine eventually_of_mem (Ioi_mem_nhds hk) fun u hu => ?_
+    change H.rate x (v u) ≤ H.rate x (v (t k))
     rw [hv]; apply ho.2
     intro j
     by_cases hj : j = k
@@ -232,7 +233,7 @@ theorem fitness_deriv (h : H.RegularAt x) : deriv H.fitness x =
     H.cycle x (H.stay x) ^ 2 = 0 at hz
   change _ = (_ - H.meanGain x (H.stay x) / H.cycle x (H.stay x) * _) / _
   rw [sub_eq_zero.mp hz]
-  field_simp [h.duration_pos.ne'] <;> ring
+  field_simp [h.duration_pos.ne']
 
 /-- **Relative change of fitness.** On a regular optimizing branch, the log derivative of
 fitness is the fixed-residence log derivative of mean gain minus the log derivative of mean
@@ -307,7 +308,8 @@ theorem residence_log_formula (h : H.RegularAt x) {k : ι} (hk : 0 < H.stay x k)
     ((horizontal hs).differentiableAt.hasDerivAt.log (he.trans_ne h.fitness_pos.ne')).deriv,
     (h.fitness_diff.hasDerivAt.log h.fitness_pos.ne').deriv]
   rw [he]
-  field_simp [hc, h.fitness_pos.ne'] <;> ring
+  field_simp [hc, h.fitness_pos.ne']
+  ring
 
 /-- **Sign of the residence response.** On a regular optimizing branch, at an exploited patch
 with jointly differentiable marginal gain and strictly negative time curvature, residence
@@ -440,7 +442,7 @@ theorem focal_feedback (h : H.RegularAt x) {i : ι} (hi : H.OnlyPatchVaries x i)
     fun j hj => (hj (Subsingleton.elim j ())).elim
   rw [focal_fitness_deriv h hi, focal_fitness_deriv hh hsingle, he]
   simp only [homogeneous, cycle, meanTravel, Fintype.sum_unique, one_mul, ht]
-  field_simp [hD.ne'] <;> ring
+  field_simp [hD.ne']
 
 /-- **Comparison of residence derivatives.** Assume regular heterogeneous and homogeneous
 optima, only the focal patch `i` varies, and both optima have the same positive focal residence
@@ -476,7 +478,9 @@ theorem compare_residence (h : H.RegularAt x) {i : ι} (hi : H.OnlyPatchVaries x
       (hfactor.trans_le (mul_le_of_le_one_left hpos hq1)) _)
   · intro hE
     rw [hfactor] at hE
-    have hneg := (mul_nonpos_iff_of_pos_left hq).mp hE
+    have hneg : deriv K.fitness x ≤ 0 := by
+      by_contra! hpos
+      exact (not_le_of_gt (mul_pos hq hpos)) hE
     have hle := mul_le_mul_of_nonpos_right hq1 hneg
     rw [one_mul, ← hfactor] at hle
     exact div_le_div_of_nonpos_of_le hc.le (sub_le_sub_right hle _)
@@ -515,11 +519,40 @@ theorem vertical_scaling (h : H.RegularAt x) {i : ι} (hi : H.OnlyPatchVaries x 
     rw [← hcross]; field_simp [h.duration_pos.ne'] <;> ring
   have hpos := mul_pos hx h.duration_pos
   constructor
-  · rw [div_pos_iff_of_neg_right hcurv]
-    change _ < 0 ↔ _ < _
-    rw [← sub_neg, ← heq, mul_neg_iff_of_pos_right hpos]
+  · rw [lt_div_iff_of_neg hcurv, zero_mul]
+    have hsign (a : ℝ) : a < 0 ↔ a * (x * H.cycle x (H.stay x)) < 0 := by
+      constructor
+      · exact fun ha => mul_neg_of_neg_of_pos ha hpos
+      · intro hlt; by_contra! hle; exact (not_lt_of_ge (mul_nonneg hle hpos.le)) hlt
+    rw [hsign, heq, sub_neg]
   · rw [div_eq_zero_iff, or_iff_left hcurv.ne]
-    rw [← sub_eq_zero, ← heq, mul_eq_zero, or_iff_left hpos.ne']
+    change _ = 0 ↔ H.weight i * (x * G t) = H.meanGain x (H.stay x)
+    conv_rhs => rw [← sub_eq_zero, ← heq, mul_eq_zero, or_iff_left hpos.ne']
+
+/-- **Mean optimal residence response.** Along a regular optimizing branch, assume the marginal
+gain is jointly differentiable and has nonzero time curvature at every exploited patch.
+The derivative of mean residence is the frequency-weighted sum of the absolute-unit responses
+on the exploited set. A skipped patch contributes zero, even without assuming it stays skipped.
+
+Sources: Calcagno et al. (2014), proof of Theorem 3, weighted sum preceding Eq. (15),
+doi:10.1007/s00285-013-0734-y. -/
+theorem mean_residence_deriv (h : H.RegularAt x)
+    (hs : ∀ k, 0 < H.stay x k → DifferentiableAt ℝ (H.slope k) (x, H.stay x k))
+    (hc : ∀ k, 0 < H.stay x k → deriv (fun t => H.slope k (x, t)) (H.stay x k) ≠ 0) :
+    deriv (fun y => ∑ k, H.weight k * H.stay y k) x = ∑ k, if 0 < H.stay x k then
+      H.weight k * ((deriv H.fitness x - deriv (fun y => H.slope k (y, H.stay x k)) x) /
+        deriv (fun t => H.slope k (x, t)) (H.stay x k)) else 0 := by
+  rw [(HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
+    (h.stay_diff k).hasDerivAt.const_mul (H.weight k)).deriv]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  split_ifs with hk
+  · rw [residence_deriv h hk (hs k hk) (hc k hk)]
+  · have hz := le_antisymm (le_of_not_gt hk) (h.nearby.self_of_nhds.1.1 k)
+    have hm : IsLocalMin (fun y => H.stay y k) x := by
+      filter_upwards [h.nearby] with y hy
+      change H.stay x k ≤ H.stay y k
+      exact hz ▸ hy.1.1 k
+    rw [hm.hasDerivAt_eq_zero (h.stay_diff k).hasDerivAt, mul_zero]
 
 end Habitat
 end OptimalForaging
