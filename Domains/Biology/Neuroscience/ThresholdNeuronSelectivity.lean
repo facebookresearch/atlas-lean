@@ -26,7 +26,7 @@ relevant stimulus leaves the background law unchanged, since the samples are ind
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Metric Set NormedSpace
-open scoped RealInnerProductSpace ENNReal
+open scoped InnerProductSpace ENNReal
 
 namespace ThresholdNeuron
 
@@ -236,8 +236,8 @@ private theorem reliability_of_count_le {z φ : ℝ} (hz : 0 < z) (hz' : z < 1)
   apply (Real.log_le_log_iff hφ (pow_pos h1 _)).mp
   rw [Real.log_pow]
   refine le_trans ?_ (mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg M))
-  rw [mul_neg, ← mul_div_assoc, le_neg_comm, div_le_iff₀ h1]
-  exact hc
+  rw [mul_neg, ← mul_div_assoc]
+  linarith [(div_le_iff₀ h1).2 hc]
 
 /-- With `0 < θ < ‖w‖` and reliability `0 < φ < 1`, write
 `α = log (‖w‖ / sqrt (‖w‖² - θ²))`. Then `α > 0`, and for every natural number of background
@@ -263,7 +263,7 @@ theorem capacity_lower_bound {n : ℕ} (w : V n) {θ φ : ℝ} (hθ : 0 < θ) (h
   have hq : 0 < q := div_pos hr hw'
   have hq' : q ≤ 1 := (div_le_one hw').2 hrw.le
   have hfrac : 1 - (θ / ‖w‖) ^ 2 = (‖w‖ ^ 2 - θ ^ 2) / ‖w‖ ^ 2 := by
-    field_simp; ring
+    field_simp
   have hpow : (1 - (θ / ‖w‖) ^ 2) ^ ((n : ℝ) / 2) = q ^ n := by
     rw [hfrac, Real.rpow_div_two_eq_sqrt _ (by positivity), Real.rpow_natCast,
       Real.sqrt_div hs.le, Real.sqrt_sq hw'.le]
@@ -275,7 +275,7 @@ theorem capacity_lower_bound {n : ℕ} (w : V n) {θ φ : ℝ} (hθ : 0 < θ) (h
   have hp := pow_pos hq n
   have hp' := pow_le_one₀ hq.le hq' (n := n)
   have hcoef : 2 * (q ^ n)⁻¹ - 1 = (1 - q ^ n / 2) / (q ^ n / 2) := by
-    field_simp; ring
+    field_simp
   rw [hcoef] at hM
   have hM' := (Nat.cast_le.mpr hM : (M : ℝ) ≤ _).trans (Nat.floor_le (by
     apply mul_nonneg (neg_nonneg.mpr (Real.log_nonpos hφ.le hφ'.le))

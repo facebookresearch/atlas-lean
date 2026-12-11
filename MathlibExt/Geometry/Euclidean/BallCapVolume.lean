@@ -16,7 +16,7 @@ import Mathlib.Tactic.Linarith
 # Relative volume of a Euclidean ball cap
 
 After translating the cutting hyperplane to the origin, the cap and its negative are
- disjoint subsets of the same smaller ball. This accounts for the factor of one half.
+disjoint subsets of the same smaller ball. This accounts for the factor of one half.
 -/
 
 @[expose] public section
