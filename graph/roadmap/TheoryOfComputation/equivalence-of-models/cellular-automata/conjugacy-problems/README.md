@@ -9,6 +9,7 @@ The two proofs have different starting points. In one dimension Jalonen and Kari
 - [Local rules on the one-sided full shift](one-sided-local-rules.md)
 - [Homomorphisms of cellular automata](homomorphisms.md)
 - [Space–time formula for cellular automaton entropy](space-time-entropy.md)
+- [Entropy of a direct product of cellular automata](product-entropy.md)
 - [Entropy of a factor or subsystem](entropy-of-factors-and-subsystems.md)
 
 ## One-dimensional full shifts
@@ -19,7 +20,8 @@ The two proofs have different starting points. In one dimension Jalonen and Kari
 - [An orbit avoiding the spreading state](spreading-free-orbit.md)
 - [Entropy of a one-sided automaton from a radius-wide trace](trace-entropy.md)
 - [A reversible three-state automaton of entropy one half](three-state-entropy.md)
-- [Entropy gap and zero-entropy conjugacy are inseparable in one dimension](one-sided-entropy-inseparability.md)
+- [Entropy gap and zero-entropy conjugacy are inseparable on the one-sided shift](one-sided-entropy-inseparability.md)
+- [Entropy gap and zero-entropy conjugacy are inseparable on the two-sided shift](two-sided-entropy-inseparability.md)
 - [Undecidable conjugacy, factor and subsystem problems in one dimension](one-dimensional-undecidability.md)
 
 ## Reversible automata on the plane
@@ -28,13 +30,14 @@ The two proofs have different starting points. In one dimension Jalonen and Kari
 - [Undecidability of an infinite valid path](infinite-valid-path.md)
 - [Disjoint infinite paths in the tiling reduction](bounded-path-construction.md)
 - [Infinite paths remain undecidable with bounded disjoint multiplicity](bounded-path-undecidability.md)
+- [The fixed-background step in the reversible path simulation](fixed-background-entropy.md)
 - [Reversible simulation along valid paths](reversible-path-simulation.md)
 - [Entropy gap and zero-entropy conjugacy are inseparable for reversible plane automata](reversible-plane-inseparability.md)
 - [Undecidable conjugacy, factor and subsystem problems for reversible plane automata](reversible-plane-undecidability.md)
 
 ## Decidable restrictions
 
-Ordinary conjugacy is decidable for periodic cellular automata on one- or two-sided subshifts of finite type (Theorem 3, attributed to Epperlein), and for positively expansive cellular automata on one- or two-sided full shifts (Proposition 7). These statements concern conjugacy of the time evolutions, not strong conjugacy.
+In one dimension, ordinary conjugacy is decidable for periodic cellular automata on one- or two-sided subshifts of finite type (Theorem 3, attributed to Epperlein), and for positively expansive cellular automata on one- or two-sided full shifts (Proposition 7). These statements concern conjugacy of the time evolutions, not strong conjugacy.
 
 ## Sources
 

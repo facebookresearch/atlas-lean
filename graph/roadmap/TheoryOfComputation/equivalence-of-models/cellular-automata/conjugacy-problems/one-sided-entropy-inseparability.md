@@ -1,4 +1,4 @@
-# Entropy gap and zero-entropy conjugacy are inseparable in one dimension
+# Entropy gap and zero-entropy conjugacy are inseparable on the one-sided shift
 
 The following sets of ordered pairs $(F,G)$ of one-dimensional **one-sided** cellular automata on finite-alphabet full shifts are recursively inseparable:
 
@@ -20,6 +20,7 @@ Here $h$ is topological entropy. No decidable set of pairs contains the first se
 - [Nilpotency has a uniform time on the one-sided shift](uniform-time.md)
 - [An orbit avoiding the spreading state](spreading-free-orbit.md)
 - [A reversible three-state automaton of entropy one half](three-state-entropy.md)
+- [Entropy of a direct product of cellular automata](product-entropy.md): for the input alphabet $B$, the proof chooses $k>\log_2|B|$ and uses the $2k$-fold product of the three-state automaton to obtain entropy greater than $\log_2|B|$.
 - [Entropy of a one-sided automaton from a radius-wide trace](trace-entropy.md)
 - [Entropy of a factor or subsystem](entropy-of-factors-and-subsystems.md)
 

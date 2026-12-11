@@ -11,6 +11,7 @@ This proof obligation concerns the two reversible simulations on the valid paths
 
 ## Proof depends on
 
+- [The fixed-background step in the reversible path simulation](fixed-background-entropy.md)
 - [Tychonoff's theorem](../../../../Topology/compactness/tychonoff-theorem.md)
 
 ## Sources

@@ -17,10 +17,11 @@ Each question is also undecidable when the homomorphism is required to commute w
 
 ## Proof depends on
 
-- [Entropy gap and zero-entropy conjugacy are inseparable in one dimension](one-sided-entropy-inseparability.md)
+- [Entropy gap and zero-entropy conjugacy on the one-sided shift](one-sided-entropy-inseparability.md)
+- [Entropy gap and zero-entropy conjugacy on the two-sided shift](two-sided-entropy-inseparability.md)
 - [Entropy of a factor or subsystem](entropy-of-factors-and-subsystems.md)
 
 ## Sources
 
-- J. Jalonen and J. Kari, “On the conjugacy problem of cellular automata,” *Information and Computation* 274 (2020), 104531, [doi:10.1016/j.ic.2020.104531](https://doi.org/10.1016/j.ic.2020.104531). Numbering in [arXiv:1906.00796v1](https://arxiv.org/abs/1906.00796v1): §4.1, the passage from one-sided to two-sided automata after Theorem 2 and Corollary 1.
+- J. Jalonen and J. Kari, “On the conjugacy problem of cellular automata,” *Information and Computation* 274 (2020), 104531, [doi:10.1016/j.ic.2020.104531](https://doi.org/10.1016/j.ic.2020.104531). Numbering in [arXiv:1906.00796v1](https://arxiv.org/abs/1906.00796v1): §4.1, Corollary 1 and the passage from the one-sided Theorem 2 to its two-sided variant; §6, opening paragraph, for the two-sided inseparability statement.
 - J. Jalonen and J. Kari, “Conjugacy of One-Dimensional One-Sided Cellular Automata is Undecidable,” *SOFSEM 2018*, LNCS 10706, pp. 227–238, [doi:10.1007/978-3-319-73117-9_16](https://doi.org/10.1007/978-3-319-73117-9_16). [arXiv:1710.08111v1](https://arxiv.org/abs/1710.08111v1), §2, “Symbolic dynamics”: the directions of factor maps and embeddings.

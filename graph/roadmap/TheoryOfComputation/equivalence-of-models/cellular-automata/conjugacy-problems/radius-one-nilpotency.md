@@ -1,6 +1,6 @@
 # Nilpotency with a spreading state is undecidable at radius one
 
-Let $A$ be a finite alphabet and let a one-sided cellular automaton $F:A^{\mathbb N}\to A^{\mathbb N}$ be given by its radius-one local rule $f:A^2\to A$, so $F(c)_i=f(c_i,c_{i+1})$. Even among rules with a spreading state, there is no algorithm deciding whether $F$ is nilpotent.
+The input is a finite alphabet $A$, whose size may vary between instances, together with a radius-one rule table $f:A^2\to A$. It defines the one-sided cellular automaton $F:A^{\mathbb N}\to A^{\mathbb N}$ by $F(c)_i=f(c_i,c_{i+1})$. Even among rules with a spreading state, there is no algorithm deciding whether $F$ is nilpotent.
 
 ## Depends on
 
