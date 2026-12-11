@@ -36,16 +36,16 @@ to a standard normal. The empty product is the identity; the limits ignore time 
 Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, App. A,
 Thm. 1 and App. B, formulas immediately before Thm. 3. -/
 def HasGrowthLaw {e n : ℕ} (P : StochasticMatrix e) (B : Fin (e + 1) → Matrix (Fin n) (Fin n) ℝ)
-    (λS σ : ℝ) : Prop :=
-  0 < λS ∧ 0 ≤ σ ∧ ∀ (ν : Measure (Fin (e + 1))) [IsProbabilityMeasure ν]
+    (growth σ : ℝ) : Prop :=
+  0 < growth ∧ 0 ≤ σ ∧ ∀ (ν : Measure (Fin (e + 1))) [IsProbabilityMeasure ν]
     (x : Fin n → ℝ), (∀ i, 0 ≤ x i) → x ≠ 0 →
     let μ := markovChainMeasure (finiteChainKernel P) ν
     let L (t : ℕ) (ω : ℕ → Fin (e + 1)) :=
       Real.log (∑ i, (forwardProduct (fun s => B (ω (s + 1))) t *ᵥ x) i)
-    (∀ᵐ ω ∂μ, Tendsto (fun t : ℕ => L t ω / t) atTop (𝓝 (Real.log λS))) ∧
-    Tendsto (fun t : ℕ => (∫ ω, L t ω ∂μ) / t) atTop (𝓝 (Real.log λS)) ∧
+    (∀ᵐ ω ∂μ, Tendsto (fun t : ℕ => L t ω / t) atTop (𝓝 (Real.log growth))) ∧
+    Tendsto (fun t : ℕ => (∫ ω, L t ω ∂μ) / t) atTop (𝓝 (Real.log growth)) ∧
     Tendsto (fun t : ℕ => variance (L t) μ / t) atTop (𝓝 (σ ^ 2)) ∧
-    (0 < σ → TendstoInDistribution (fun (t : ℕ) ω => (L t ω - t * Real.log λS) /
+    (0 < σ → TendstoInDistribution (fun (t : ℕ) ω => (L t ω - t * Real.log growth) /
       (Real.sqrt t * σ)) atTop id (fun _ => μ) (gaussianReal 0 1))
 
 /-- In a finite irreducible, aperiodic homogeneous Markov environment, let the full dimension
@@ -70,8 +70,8 @@ public theorem_wanted growth_and_log_variance_limit {e N q : ℕ} (hq : 0 < q) (
     (hD : ∀ η i a, 0 ≤ D η i a) (hG : ∀ a j, 0 ≤ G a j)
     (hr : ∀ η i, ∃ a, 0 < D η i a) (hc : ∀ j, ∃ a, 0 < G a j)
     (herg : ∃ g > 0, PositiveProducts (fun η => G * D η) g) :
-    ∃ (λhat σhat : ℝ) (λS σ : ℕ → ℝ), HasGrowthLaw P (fun η => G * D η) λhat σhat ∧
-      (∀ᶠ k in atTop, HasGrowthLaw P (H k) (λS k) (σ k)) ∧
-      Tendsto λS atTop (𝓝 λhat) ∧ Tendsto σ atTop (𝓝 σhat)
+    ∃ (growthHat σhat : ℝ) (growth σ : ℕ → ℝ), HasGrowthLaw P (fun η => G * D η) growthHat σhat ∧
+      (∀ᶠ k in atTop, HasGrowthLaw P (H k) (growth k) (σ k)) ∧
+      Tendsto growth atTop (𝓝 growthHat) ∧ Tendsto σ atTop (𝓝 σhat)
 
 end WantedExt.Biology.FastMigration
