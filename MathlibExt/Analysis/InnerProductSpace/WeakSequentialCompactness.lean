@@ -10,25 +10,23 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Analysis.InnerProductSpace.Dual
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Analysis.Normed.Module.WeakDual
-import Mathlib.Topology.Algebra.Module.Basic
+import Mathlib.Analysis.InnerProductSpace.Convex
+import MathlibExt.Analysis.FunctionalAnalysis.BanachSaks
 
 /-!
 # Bounded sequences in a Hilbert space have weakly convergent subsequences
 
-Let $(x_n)$ lie in the closed unit ball of a Hilbert space $H$. On the closed span $M$ of the
-$x_n$, which is separable, the functionals $\langle x_n,\cdot\rangle$ lie in the unit ball of
-$M^*$, so the sequential Banach–Alaoglu theorem gives a weak-* convergent subsequence. By the
-Riesz representation theorem its limit is $\langle z,\cdot\rangle$ with $z\in M$, $\|z\|\le1$.
-For $y\in H$, $\langle x_n,y\rangle=\langle x_n,Py\rangle$ and
-$\langle z,y\rangle=\langle z,Py\rangle$ with $P$ the orthogonal projection onto $M$, so
-$x_{n_j}\to z$ weakly in $H$.
+A Hilbert space is uniformly convex, and viewed as a real Banach space every bounded sequence in
+it has a subsequence converging under every real continuous linear functional (the extraction in
+`BanachSaks`). Testing the real and imaginary parts of $\langle y,\cdot\rangle$ gives
+$\langle y,x_{n_j}\rangle\to\langle y,z\rangle$ for every $y$; conjugating puts the moving vector in
+the first slot, and Cauchy–Schwarz at $y=z$ gives $\|z\|\le1$.
 -/
 
 public section
 
 open Filter Topology InnerProductSpace
+open MathlibExt.Analysis.FunctionalAnalysis.BanachSaksWanted
 
 namespace WeakSequentialCompactness
 
@@ -41,43 +39,37 @@ $(x_{n_j})$ and $z\in H$ with $\|z\|\le1$ such that $\langle x_{n_j},y\rangle\to
 for every $y\in H$.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 19.7, p. 215, https://bass.math.uconn.edu/. The proof is derived here. -/
+5.0, Exercise 19.7, p. 215, with a hint on p. 452 (closed span, diagonal extraction on a countable
+dense set, extension and Riesz representation of the limiting functional),
+https://bass.math.uconn.edu/. The Lean proof, which instead reuses the weak extraction for
+uniformly convex spaces through the underlying real space, is derived here. -/
 theorem exists_subseq_tendsto_inner (x : ℕ → H) (hx : ∀ n, ‖x n‖ ≤ 1) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ z : H, ‖z‖ ≤ 1 ∧
       ∀ y, Tendsto (fun j ↦ inner 𝕜 (x (φ j)) y) atTop (𝓝 (inner 𝕜 z y)) := by
-  set M : Submodule 𝕜 H := (Submodule.span 𝕜 (Set.range x)).topologicalClosure
-  have hxM : ∀ n, x n ∈ M := fun n ↦
-    (Submodule.span 𝕜 (Set.range x)).le_topologicalClosure (Submodule.subset_span ⟨n, rfl⟩)
-  have : CompleteSpace M := (Submodule.isClosed_topologicalClosure _).completeSpace_coe
-  have : TopologicalSpace.SeparableSpace M := by
-    have hsep : TopologicalSpace.IsSeparable (M : Set H) :=
-      ((Set.countable_range x).isSeparable.span).closure
-    exact hsep.separableSpace
-  -- the functionals `⟪x n, ·⟫` on `M`, in the weak-* closed unit ball
-  set ψ : ℕ → WeakDual 𝕜 M := fun n ↦ innerSL 𝕜 (⟨x n, hxM n⟩ : M)
-  have hψ : ∀ n, ψ n ∈ WeakDual.toStrongDual ⁻¹' Metric.closedBall 0 1 := fun n ↦ by
-    simp only [Set.mem_preimage, Metric.mem_closedBall, dist_zero_right]
-    change ‖innerSL 𝕜 (⟨x n, hxM n⟩ : M)‖ ≤ 1
-    rw [innerSL_apply_norm]
-    exact hx n
-  obtain ⟨ψ₀, hψ₀, φ, hφ, hlim⟩ := WeakDual.isSeqCompact_closedBall (𝕜 := 𝕜) (E := M)
-    (0 : StrongDual 𝕜 M) 1 hψ
-  -- Riesz representation of the limit
-  set z₀ : M := (toDual 𝕜 M).symm (WeakDual.toStrongDual ψ₀)
-  refine ⟨φ, hφ, z₀, ?_, fun y ↦ ?_⟩
-  · simp only [Set.mem_preimage, Metric.mem_closedBall, dist_zero_right] at hψ₀
-    rw [Submodule.norm_coe, LinearIsometryEquiv.norm_map]
-    exact hψ₀
-  · -- reduce to the projection of `y` onto `M`
-    set p := M.orthogonalProjectionOnto y
-    have hpt := (tendsto_iff_forall_eval_tendsto_topDualPairing.mp hlim) p
-    have h1 : ∀ j, inner 𝕜 (x (φ j)) y = topDualPairing 𝕜 M (ψ (φ j)) p := fun j ↦ by
-      change _ = inner 𝕜 (⟨x (φ j), hxM (φ j)⟩ : M) p
-      rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left]
-    have h2 : inner 𝕜 (z₀ : H) y = topDualPairing 𝕜 M ψ₀ p := by
-      change _ = WeakDual.toStrongDual ψ₀ p
-      rw [← toDual_symm_apply, Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left]
-    simp_rw [h1, h2]
-    exact hpt
+  let := InnerProductSpace.rclikeToReal 𝕜 H
+  obtain ⟨φ, hφ, z, hz⟩ := exists_subseq_tendsto_real_dual_of_norm_le hx
+  have hpair (y : H) : Tendsto (fun j ↦ inner 𝕜 y (x (φ j))) atTop (𝓝 (inner 𝕜 y z)) := by
+    let F := (innerSL 𝕜 y).restrictScalars ℝ
+    have hr := hz (RCLike.reCLM.comp F)
+    have hi := hz (RCLike.imCLM.comp F)
+    change Tendsto (fun j ↦ RCLike.re (F (x (φ j)))) atTop (𝓝 (RCLike.re (F z))) at hr
+    change Tendsto (fun j ↦ RCLike.im (F (x (φ j)))) atTop (𝓝 (RCLike.im (F z))) at hi
+    have coecont : Continuous (RCLike.ofReal : ℝ → 𝕜) := RCLike.continuous_ofReal
+    change Tendsto (fun j ↦ F (x (φ j))) atTop (𝓝 (F z))
+    simpa only [Function.comp_def, RCLike.re_add_im] using
+      (coecont.continuousAt.tendsto.comp hr).add
+        ((coecont.continuousAt.tendsto.comp hi).mul_const (RCLike.I : 𝕜))
+  refine ⟨φ, hφ, z, ?_, fun y ↦ ?_⟩
+  · have hbound := le_of_tendsto ((hpair z).norm) (Eventually.of_forall fun j ↦
+        (norm_inner_le_norm z (x (φ j))).trans
+          (by exact mul_le_of_le_one_right (norm_nonneg _) (hx (φ j)) :
+            ‖z‖ * ‖x (φ j)‖ ≤ ‖z‖))
+    rw [inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal,
+      abs_of_nonneg (norm_nonneg _)] at hbound
+    nlinarith [norm_nonneg z]
+  · have h := (hpair y).star
+    change Tendsto (fun j ↦ (starRingEnd 𝕜) (inner 𝕜 y (x (φ j)))) atTop
+      (𝓝 ((starRingEnd 𝕜) (inner 𝕜 y z))) at h
+    simpa only [inner_conj_symm] using h
 
 end WeakSequentialCompactness
