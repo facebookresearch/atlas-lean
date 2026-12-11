@@ -3,7 +3,10 @@
 Pomset automata read series-parallel pomsets by forking and joining runs; without structural restrictions their finite instances accept the context-free pomset languages, and equivalence and rationality become undecidable.
 
 - [Pomset automata and series-parallel rational languages](pomset-automata-and-series-parallel-rational-lan.md)
-- [Equivalence and rationality of pomset automata are undecidable](equivalence-and-rationality-of-pomset-automata-a.md)
+- [Transition tables for the automaton of a pomset grammar](grammar-to-automaton-transition-tables.md)
+- [A series-parallel rational expression denoting only words denotes a rational word language](rational-expression-on-words.md)
+- [State equivalence is undecidable for finite pomset automata](state-equivalence-undecidable.md)
+- [Series-parallel rationality is undecidable for finite pomset automata](state-language-rationality-undecidable.md)
 - [Series Parallel](series-parallel.md)
 - [Series Parallel](series-parallel-2.md)
 - [Series Parallel of mem](series-parallel-of-mem.md)
