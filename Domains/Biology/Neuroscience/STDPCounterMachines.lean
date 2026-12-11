@@ -14,6 +14,7 @@ import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Tauto
 
 /-!
 # Synaptic arithmetic for counter-machine simulation
@@ -23,6 +24,11 @@ unbounded counter in a geometric plastic synapse. The state trigger chain uses t
 state distance, as in the supplementary implementation: for the two-state transition from
 state 1 to state 0, the signed formula in Algorithm 1, line 30, addresses barred cell 7
 in a chain of length 3. The absolute-distance formula addresses barred cell 1.
+
+A machine whose only row reads `0` from its initial state into a final state accepts `[0]`.
+It has no ε detector: its terminal report is absence of detection, not a fired ε row.
+Thus Eq. (7) compares labels only on executed transitions; Eqs. (6) and (8) also compare the
+terminal configuration. The unread stack and final-state test determine acceptance at halt.
 -/
 
 @[expose] public section
@@ -114,11 +120,20 @@ private theorem stack_bounds (w : List Bool) : 0 ≤ stackWeight w ∧ stackWeig
   | cons b w ih => cases b <;> simp only [stackWeight, Bool.false_eq_true, ↓reduceIte] <;>
       constructor <;> linarith [ih.1, ih.2]
 
-private def sigmoid (v : ℚ) := max 0 (min 1 v)
+/-- The rational linear sigmoid clips its input to the closed unit interval.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (1);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def sigmoid (v : ℚ) := max 0 (min 1 v)
 
-private def topSignal (v : ℚ) := sigmoid (4 * v - 2)
+/-- The top signal for a rational stack code `v` is the clipped value `4v-2`.
+Sources: https://doi.org/10.1371/journal.pone.0223451, “Stack encoding”;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def topSignal (v : ℚ) := sigmoid (4 * v - 2)
 
-private def popSignal (v : ℚ) := sigmoid (4 * v - 2 * topSignal v - 1)
+/-- The tail signal for a rational stack code `v` clips `4v-2 top(v)-1`.
+Sources: https://doi.org/10.1371/journal.pone.0223451, “Stack encoding”;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def popSignal (v : ℚ) := sigmoid (4 * v - 2 * topSignal v - 1)
 
 private theorem top_pop (b : Bool) (w : List Bool) :
     topSignal (stackWeight (b :: w)) = (if b then 1 else 0) ∧
@@ -254,16 +269,25 @@ structure Config (m k : ℕ) where
   unread : List Bool
   counters : Fin k → ℕ
 
-private def act : Op → ℕ → ℕ
+/-- Apply a push, saturating pop, or identity operation to a natural counter.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (4);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def act : Op → ℕ → ℕ
   | .push, c => c + 1
   | .pop, c => c - 1
   | .stay, c => c
 
-private def lookup {m k} (M : Machine m k) (c : Config m k) (a : Option Bool) :=
+/-- Find the transition row with the given label, source state and zero-test flags.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (4);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def lookup {m k : ℕ} (M : Machine m k) (c : Config m k) (a : Option Bool) :=
   M.rows.find? fun r => decide (r.src = c.state ∧ r.label = a ∧
     ∀ j, r.flags j = decide (0 < c.counters j))
 
-private def move {m k} (c : Config m k) (r : Row m k) (w : List Bool) : Config m k :=
+/-- Take the row destination and instructions and retain the stated unread suffix.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (4);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def move {m k : ℕ} (c : Config m k) (r : Row m k) (w : List Bool) : Config m k :=
   ⟨r.dst, w, fun j => act (r.ops j) (c.counters j)⟩
 
 /-- Try an ε-transition first, leaving the input untouched. Otherwise try the transition on
@@ -271,7 +295,7 @@ the leading bit and remove it on success. Return `none` if neither transition ex
 the label separately from the successor, so an executed ε is distinct from a halt.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (4), “Counter machines”;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
-def machineStep {m k} (M : Machine m k) (c : Config m k) : Option (Option Bool × Config m k) :=
+def machineStep {m k : ℕ} (M : Machine m k) (c : Config m k) : Option (Option Bool × Config m k) :=
   match lookup M c none with
   | some r => some (none, move c r c.unread)
   | none => match c.unread with
@@ -292,24 +316,32 @@ structure Registers (k : ℕ) where
 their base-four stack code, and each counter `c` by `1 - 2⁻ᶜ`.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (6)–(8) and “Stack encoding”;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
-def encode {m k} (lo η : ℚ) (c : Config m k) : Registers k :=
+def encode {m k : ℕ} (lo η : ℚ) (c : Config m k) : Registers k :=
   ⟨lo + c.state.val * η, stackWeight c.unread, fun j => counterWeight (c.counters j)⟩
 
-private def threshold (x : ℚ) : Bool := decide (1 ≤ x)
+/-- A Boolean neuron spikes exactly at rational input at least one.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (1);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def threshold (x : ℚ) : Bool := decide (1 ≤ x)
 
 private theorem sense_count (c : ℕ) : threshold (counterWeight c + 1/2) = decide (0 < c) := by
   cases c with
   | zero => norm_num [threshold, counterWeight_zero]
   | succ c =>
-    have h : 1 ≤ counterWeight (c + 1) + 1/2 := by rw [counterWeight_succ]; linarith [(weight_bounds c).1]
+    have h : 1 ≤ counterWeight (c + 1) + 1/2 := by
+      rw [counterWeight_succ]
+      linarith [(weight_bounds c).1]
     simp [threshold, h]
 
-private def responds {m k} (lo η : ℚ) (x : Registers k) (a : Option Bool) (r : Row m k) :=
+/-- A row matches its label, both state-comparator thresholds, and all counter flags.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def responds {m k : ℕ} (lo η : ℚ) (x : Registers k) (a : Option Bool) (r : Row m k) :=
   let v := lo + r.src.val * η
   decide (r.label = a ∧ threshold (1 - v + x.control) = true ∧
     threshold (1 + v - x.control) = true ∧ ∀ j, r.flags j = threshold (x.counts j + 1/2))
 
-private theorem responds_encode {m k} (lo η : ℚ) (hη : 0 < η) (c : Config m k) (a : Option Bool)
+private theorem responds_encode {m k : ℕ} (lo η : ℚ) (hη : 0 < η) (c : Config m k) (a : Option Bool)
     (r : Row m k) : responds lo η (encode lo η c) a r = decide (r.src = c.state ∧
       r.label = a ∧ ∀ j, r.flags j = decide (0 < c.counters j)) := by
   have key : (1 ≤ 1 - (lo + r.src.val * η) + (lo + c.state.val * η) ∧
@@ -322,26 +354,36 @@ private theorem responds_encode {m k} (lo η : ℚ) (hη : 0 < η) (c : Config m
     · intro h
       rw [h]
       constructor <;> linarith
-  simp only [responds, encode, sense_count, threshold, decide_eq_true_eq]
-  apply congrArg decide <;> apply propext
+  simp only [responds, encode, sense_count]
+  apply Bool.eq_iff_iff.mpr
+  simp only [decide_eq_true_eq, threshold]
+  simp only [decide_eq_true_eq]
   tauto
 
-private def drive (op : Op) (v : ℚ) : ℚ := match op with
+/-- Push and pop drive opposite Boolean spike pairs; stay leaves the weight unchanged.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 11;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def drive (op : Op) (v : ℚ) : ℚ := match op with
   | .push => counterPlasticity v 1 0 0 1
   | .pop => counterPlasticity v 0 1 1 0
   | .stay => v
 
-private theorem drive_encode (o : Op) (c : ℕ) : drive o (counterWeight c) = counterWeight (act o c) := by
+private theorem drive_encode (o : Op) (c : ℕ) :
+    drive o (counterWeight c) = counterWeight (act o c) := by
   cases o with
   | push => exact (counterPlasticity_spec c).1
   | pop => exact (counterPlasticity_spec c).2
   | stay => rfl
 
-private def fire {m k} (lo hi η : ℚ) (x : Registers k) (r : Row m k) (stack : ℚ) : Registers k :=
+/-- A firing row drives the corrected state chain and the counter instructions in parallel,
+retaining the given next unread-stack signal.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def fire {m k : ℕ} (lo hi η : ℚ) (x : Registers k) (r : Row m k) (stack : ℚ) : Registers k :=
   ⟨stateTrain lo hi η (decide (r.src < r.dst)) (trainLength m r.src r.dst) x.control,
     stack, fun j => drive (r.ops j) (x.counts j)⟩
 
-private theorem fire_encode {m k} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
+private theorem fire_encode {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
     (c : Config m k) (r : Row m k) (hr : r.src = c.state) (w : List Bool) :
     fire lo hi η (encode lo η c) r (stackWeight w) = encode lo η (move c r w) := by
   simp only [fire, encode, move, ← hr, drive_encode]
@@ -355,7 +397,7 @@ and the counter synapses. Absence of a firing row denotes a halt, not an ε-tran
 This is the register-level clock map, not a definition of intermediate neuron activations.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Figs. 6, 9, 11 and 13;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
-def registerStep {m k} (M : Machine m k) (lo hi η : ℚ) (x : Registers k) :
+def registerStep {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Registers k) :
     Option (Option Bool × Registers k) :=
   let query a := M.rows.find? (responds lo η x a)
   match query none with
@@ -364,5 +406,125 @@ def registerStep {m k} (M : Machine m k) (lo hi η : ℚ) (x : Registers k) :
       let b := threshold (topSignal x.stack)
       (query (some b)).map fun r => (some b, fire lo hi η x r (popSignal x.stack))
     else none
+
+private theorem src_of_lookup {m k : ℕ} {M : Machine m k} {c : Config m k} {a r}
+    (h : lookup M c a = some r) : r.src = c.state := by
+  have h' := List.find?_some (show M.rows.find? _ = some r from h)
+  exact (of_decide_eq_true h').1
+
+/-- For a deterministic finite table, positive state step `η` and `lo + m * η ≤ hi`, the
+register clock map returns exactly the machine's transition label and encoded successor, or
+`none` if the machine has no enabled transition. In particular the terminal register sample
+carries no artificial ε label.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Eqs. (6)–(8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
+theorem registerStep_encode {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (c : Config m k) :
+    registerStep M lo hi η (encode lo η c) =
+      (machineStep M c).map (fun p => (p.1, encode lo η p.2)) := by
+  have query (a : Option Bool) : M.rows.find? (responds lo η (encode lo η c) a) = lookup M c a := by
+    unfold lookup
+    rw [show responds lo η (encode lo η c) a = _ from funext (responds_encode lo η hη c a)]
+  simp only [registerStep, machineStep, query]
+  cases he : lookup M c none with
+  | some r =>
+    simpa only [Option.map_some, Option.some.injEq, Prod.mk.injEq, true_and] using
+      fire_encode hη hh c r (src_of_lookup he) c.unread
+  | none =>
+    cases hw : c.unread with
+    | nil => simp [encode, hw, stackWeight, threshold]
+    | cons b w =>
+      have hnon : threshold (4 * stackWeight (b :: w)) = true := by
+        apply decide_eq_true
+        cases b <;> simp only [stackWeight, Bool.false_eq_true, ↓reduceIte] <;>
+          linarith [(stack_bounds w).1]
+      have htop : threshold (topSignal (stackWeight (b :: w))) = b := by
+        unfold threshold
+        rw [(top_pop b w).1]
+        cases b <;> norm_num
+      simp only [show (encode lo η c).stack = stackWeight (b :: w) by rw [encode, hw], hnon,
+        ↓reduceIte, htop, (top_pop b w).2]
+      cases hb : lookup M c (some b) with
+      | none => rfl
+      | some r =>
+        simpa only [Option.map_some, Option.some.injEq, Prod.mk.injEq, true_and] using
+          fire_encode hη hh c r (src_of_lookup hb) w
+
+/-- The configuration after exactly `n` executed transitions in a partial labelled deterministic
+system. The initial sample always exists; the terminal sample exists, but any later sample is
+`none`. This applies to every finite prefix of a divergent run as well.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (4)–(5);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
+def sample {α : Type*} (step : α → Option (Option Bool × α)) (start : α) : ℕ → Option α
+  | 0 => some start
+  | n + 1 => (sample step start n).bind fun x => (step x).map Prod.snd
+
+/-- At every transition count `i`, including zero and the terminal index, the register sample
+is exactly the encoding of the machine sample. The hypothesis is a positive state increment
+and enough room for all states, `lo + m * η ≤ hi`. The equality includes absence of a sample
+after halting; it holds for every finite prefix even when the computation never halts.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1 and Eqs. (6), (8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
+theorem registerSamples_encode {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (c : Config m k) (i : ℕ) :
+    sample (registerStep M lo hi η) (encode lo η c) i =
+      (sample (machineStep M) c i).map (encode lo η) := by
+  induction i with
+  | zero => rfl
+  | succ i ih =>
+    simp only [sample, ih]
+    cases hs : sample (machineStep M) c i with
+    | none => rfl
+    | some s =>
+      simp only [Option.map_some, Option.bind_some]
+      rw [registerStep_encode M hη hh]
+      cases machineStep M s <;> rfl
+
+/-- A configuration accepts at halt precisely when there is no machine step, the unread word
+is empty and the current state is final. There is no outgoing transition label to inspect.
+Sources: https://doi.org/10.1371/journal.pone.0223451, “Counter machines”, after Eq. (4);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
+def acceptingHalt {m k : ℕ} (M : Machine m k) (c : Config m k) : Prop :=
+  machineStep M c = none ∧ c.unread = [] ∧ M.final c.state = true
+
+/-- A register sample accepts when neither detection phase fires, the unread stack weight is
+zero, and the state weight equals the code of a final state. No detection is not an ε spike.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (4)–(8), corrected terminal convention;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
+def acceptingRegisters {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Registers k) : Prop :=
+  registerStep M lo hi η s = none ∧ s.stack = 0 ∧
+    ∃ q, M.final q = true ∧ s.control = lo + q.val * η
+
+/-- For positive `η` and `lo + m * η ≤ hi`, the register machine halts at an encoded
+configuration exactly when the counter machine halts there, without conflating a halt with ε.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (4)–(5), Algorithm 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
+theorem registerHalt_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (c : Config m k) :
+    registerStep M lo hi η (encode lo η c) = none ↔ machineStep M c = none := by
+  rw [registerStep_encode M hη hh]
+  cases machineStep M c <;> simp
+
+/-- For positive `η` and `lo + m * η ≤ hi`, the register acceptance observation on an
+encoded terminal configuration agrees with machine acceptance, including the empty-input test.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (4)–(8), corrected terminal convention;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
+theorem registerAcceptance_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (c : Config m k) :
+    acceptingRegisters M lo hi η (encode lo η c) ↔ acceptingHalt M c := by
+  have he : stackWeight c.unread = 0 ↔ c.unread = [] := by
+    cases c.unread with
+    | nil => simp [stackWeight]
+    | cons b w =>
+      cases b <;> simp only [stackWeight, Bool.false_eq_true, ↓reduceIte, List.cons_ne_nil,
+        iff_false] <;> linarith [(stack_bounds w).1]
+  simp only [acceptingRegisters, acceptingHalt, registerHalt_iff M hη hh, encode, he,
+    add_right_inj, mul_left_inj' hη.ne', Nat.cast_inj]
+  constructor
+  · rintro ⟨hs, hw, q, hf, hq⟩
+    have h : c.state = q := Fin.ext hq
+    exact ⟨hs, hw, h ▸ hf⟩
+  · rintro ⟨hs, hw, hf⟩
+    exact ⟨hs, hw, c.state, hf, rfl⟩
 
 end STDPCounterMachine
