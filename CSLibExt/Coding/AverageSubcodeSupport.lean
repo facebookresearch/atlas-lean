@@ -18,9 +18,11 @@ import Mathlib.FieldTheory.Finiteness
 /-!
 # Average support of a uniformly selected subcode
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(1)–(2), pp. 156–157.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.16(1)–(2), p. 156, asks for an average-support
+formula and a Plotkin bound using block length $n$. Here the formula uses the number of active
+coordinates, which agrees with $n$ for a full-support code.
 -/
 
 set_option linter.style.whitespace true
@@ -177,9 +179,12 @@ and $1\le r\le k$. Write $n_{\rm eff}$ for the number of coordinates nonzero som
 The arithmetic mean of support sizes over all distinct $r$-dimensional subspaces of $C$ is
 $n_{\rm eff}(1-1/q^r)q^k/(q^k-1)$. For full support $n_{\rm eff}$ is the block length.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(1), pp. 156–157 (effective-length form). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.16(1), p. 156, asks for an exact mean with the
+full block length $n$. As proved here for $1\le r\le k$, it is the effective length that enters
+the formula: identically zero coordinates cannot contribute. The printed expression follows for
+full-support codes. -/
 theorem mean_support (C : LinearCode F I) {r : ℕ} (hr : 0 < r) (hk : r ≤ finrank F C) :
     let q : ℝ := Fintype.card F
     let k := finrank F C
@@ -238,9 +243,11 @@ Let $C$ have dimension $k$ over a field of size $q$, let $1\le r\le k$, and let 
 minimum support size of an $r$-dimensional subcode. Put $a=n_{\rm eff}(1-1/q^r)$, where
 $n_{\rm eff}$ counts coordinates active somewhere on $C$. If $d_r>a$, then $|C|\le d_r/(d_r-a)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(2), pp. 156–157 (finite size bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.16(2), p. 156, asks for a finite Plotkin bound
+with threshold $n(1-q^{-r})$. Here effective length replaces $n$ in both the strict hypothesis
+and the denominator, recovering the requested expression for full-support codes. -/
 theorem plotkin (C : LinearCode F I) {r : ℕ} (hr : 0 < r) (hk : r ≤ finrank F C) :
     let a := (supportSize C ⊤ : ℝ) * (1 - 1 / (Fintype.card F : ℝ) ^ r)
     let d : ℝ := weight C r hk
