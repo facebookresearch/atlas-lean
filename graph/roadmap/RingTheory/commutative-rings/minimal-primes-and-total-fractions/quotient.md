@@ -8,8 +8,7 @@ $$
 \operatorname{Min}_R(I)=\{\pi^{-1}(\mathfrak q):\mathfrak q\in\operatorname{Min}(R/I)\}.
 $$
 
-Here a minimal prime of a ring is a prime minimal over zero. When $I=R$, both sets
-are empty.
+Here a minimal prime of a ring is a prime minimal over zero.
 
 ## Sources
 

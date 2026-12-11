@@ -19,12 +19,15 @@ assumption on that set.
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
-- [Products of rings and fields](../../ideals-and-constructions/products-of-rings-and-fields/README.md)
 
 ## Proof depends on
 
 - [The radical of an ideal localized at a minimal prime over it](localized-radical.md)
 - [The radical of an ideal is the intersection of the prime ideals containing it](../products-and-powers-of-ideals/radical-intersection-primes.md)
+
+## Expansion
+
+The statement uses the product of an arbitrary family of rings, which has no statement page yet.
 
 ## Sources
 
