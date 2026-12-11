@@ -14,9 +14,11 @@ public import Mathlib.LinearAlgebra.Lagrange
 /-!
 # Systematic encoding of Reed–Solomon codes by interpolation
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.7, pp. 103–104.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.7, pp. 103–104. The exercise asks for an explicit
+systematic finite-field Reed–Solomon encoder and its parameters. Here interpolation at the
+first $k$ nodes gives such an encoder over any field with $n$ distinct nodes.
 -/
 
 @[expose] public section
