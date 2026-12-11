@@ -35,7 +35,7 @@ over an algebraically closed field $K$, and let $p$ be a nonconstant polynomial 
 $a$ is an eigenvalue of $p(T)$ if and only if $p(r)=a$ for some eigenvalue $r$ of $T$. There is
 no finite-dimensionality assumption.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5B, Exercise 4, p. 151](https://linear.axler.net/LADR4e.pdf#page=165), for complex vector spaces.
 The extension to other algebraically closed fields is derived here. -/
 theorem hasEigenvalue_aeval_iff {K V : Type*} [Field K] [IsAlgClosed K] [AddCommGroup V]
