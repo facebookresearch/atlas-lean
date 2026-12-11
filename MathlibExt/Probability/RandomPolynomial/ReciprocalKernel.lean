@@ -30,13 +30,17 @@ namespace RandomPolynomial
 
 /-- On a decidable index type the equicorrelation matrix has ones on its diagonal and `r` at
 all other entries. It is a correlation matrix in particular when `0 ≤ r ≤ 1`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, §3.1, (10) before binomial weighting. -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, §3.1, (10) before binomial weighting. -/
 def equicorrelationMatrix (ι : Type*) [DecidableEq ι] (r : ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ if i = j then 1 else r
 
 /-- For a decidable index type and `0 ≤ r ≤ 1`, the equicorrelation matrix is positive
 semidefinite, including at the singular endpoint `r = 1`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, (10)–(11); matrix positivity derived here. -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, (10)–(11); matrix positivity derived here. -/
 theorem equicorrelationMatrix_posSemidef (ι : Type*) [DecidableEq ι] {r : ℝ}
     (hr : r ∈ Icc 0 1) : (equicorrelationMatrix ι r).PosSemidef := by
   let u : ι → ℝ := fun _ ↦ 1
@@ -52,7 +56,9 @@ theorem equicorrelationMatrix_posSemidef (ι : Type*) [DecidableEq ι] {r : ℝ}
 /-- For a finite family of square-integrable real variables with unit diagonal covariance and
 common off-diagonal covariance `r`, the covariance of two weighted sums with real weights `u,v`
 is `(1-r) ∑ uᵢvᵢ + r (∑ uᵢ)(∑ vᵢ)`. Gaussianity and centering are not needed.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, (10)–(11); weighted-sum form derived here. -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, (10)–(11); weighted-sum form derived here. -/
 theorem covariance_weighted_sum_of_equicorrelated {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ι → Ω → ℝ} {r : ℝ}
     (hX : ∀ i, MemLp (X i) 2 μ) (hcov : ∀ i j, cov[X i, X j; μ] = if i = j then 1 else r)
@@ -73,7 +79,9 @@ theorem covariance_weighted_sum_of_equicorrelated {ι Ω : Type*} [Fintype ι] [
 /-- The Edelman–Kostlan expression associated to a real kernel `K` at `t` is
 `√(∂ₓ∂ᵧ log K(x,y) | x=y=t) / π`. This is a deterministic expression; identifying it as an
 expected zero density requires a Gaussian zero-count theorem.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, Lemma 3.1, (9). -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, Lemma 3.1, (9). -/
 noncomputable def edelmanKostlanDensity (K : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.sqrt (deriv (fun x ↦ deriv (fun y ↦ Real.log (K x y)) t) t) / Real.pi
 
@@ -92,7 +100,9 @@ private theorem deriv_comp_inv_at (g : ℝ → ℝ) {x : ℝ} (hx : x ≠ 0) :
 /-- If `K` is positive on the positive quadrant, differentiable in its second variable there,
 and `K(x,y) = xⁿ yⁿ K(1/x,1/y)` there for a natural `n`, its Edelman–Kostlan expression
 satisfies `f(1/t) = t² f(t)` for every `t > 0`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, Theorem 3.2(1); kernel form derived here. -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, Theorem 3.2(1); kernel form derived here. -/
 theorem edelmanKostlanDensity_inv {K : ℝ → ℝ → ℝ} {n : ℕ}
     (hpos : ∀ x > 0, ∀ y > 0, 0 < K x y)
     (hdiff : ∀ x > 0, ∀ y > 0, DifferentiableAt ℝ (K x) y)
@@ -130,7 +140,9 @@ theorem edelmanKostlanDensity_inv {K : ℝ → ℝ → ℝ} {n : ℕ}
 
 /-- If a real function is integrable on `(0,1)` and satisfies `f(1/t) = t² f(t)` for all
 positive `t`, it is integrable on `(0,∞)` and its integral is twice its integral on `(0,1)`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, Theorem 3.2(2), (16)–(17). -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, Theorem 3.2(2), (16)–(17). -/
 theorem integral_Ioi_eq_twice_of_reciprocal {f : ℝ → ℝ} (hf : IntegrableOn f (Ioo 0 1))
     (hinv : ∀ t > 0, f t⁻¹ = t ^ 2 * f t) :
     IntegrableOn f (Ioi 0) ∧ (∫ t in Ioi 0, f t) = 2 * ∫ t in Ioo 0 1, f t := by

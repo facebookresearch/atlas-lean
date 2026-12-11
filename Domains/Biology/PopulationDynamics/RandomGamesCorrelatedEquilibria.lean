@@ -33,13 +33,17 @@ namespace EvolutionaryGame.CorrelatedPayoffs
 
 /-- For `n` co-players and payoff differences `βₖ = aₖ − bₖ`, the game polynomial in the
 odds variable `y` is `P(y) = ∑ₖ βₖ choose(n,k) yᵏ`, where `0 ≤ k ≤ n`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, §2, (5). -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, §2, (5). -/
 noncomputable def gamePolynomial (n : ℕ) (β : Fin (n + 1) → ℝ) (y : ℝ) : ℝ :=
   ∑ k : Fin (n + 1), ((n.choose k : ℝ) * y ^ (k : ℕ)) * β k
 
 /-- With `n` co-players, real payoff differences `βₖ`, and an interior strategy frequency
 `0 < x < 1`, the fitness difference equals `(1-x)ⁿ P(x/(1-x))`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, §2, derivation of (5). -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, §2, derivation of (5). -/
 theorem fitness_difference_eq (n : ℕ) (β : Fin (n + 1) → ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
     (∑ k, β k * (n.choose k : ℝ) * x ^ (k : ℕ) * (1 - x) ^ (n - k)) =
       (1 - x) ^ n * gamePolynomial n β (x / (1 - x)) := by
@@ -56,20 +60,57 @@ theorem fitness_difference_eq (n : ℕ) (β : Fin (n + 1) → ℝ) {x : ℝ} (hx
 solutions of `P(y)=0`, where `P(y)=∑ₖ βₖ choose(n,k)yᵏ`; frequencies are `x=y/(1+y)`.
 The natural cardinality convention gives zero for the identically zero polynomial with
 infinitely many roots (a null event for standardized Gaussian coefficients).
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, §2, (5). -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, §2, (5). -/
 noncomputable def internalCount (n : ℕ) (β : Fin (n + 1) → ℝ) : ℕ :=
   {y : ℝ | 0 < y ∧ gamePolynomial n β y = 0}.ncard
+
+/-- With `n` co-players and arbitrary real payoff differences `βₖ`, the number of distinct
+positive roots of the odds polynomial equals the number of interior frequencies at which the
+fitness difference vanishes. The correspondence is `y=x/(1-x)`, with inverse `x=y/(1+y)`.
+Both natural cardinalities are zero for the identically zero polynomial.
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, §2, derivation of (5). -/
+theorem internalCount_eq_frequency_count (n : ℕ) (β : Fin (n + 1) → ℝ) :
+    internalCount n β = {x : ℝ | x ∈ Ioo 0 1 ∧
+      ∑ k, β k * (n.choose k : ℝ) * x ^ (k : ℕ) * (1 - x) ^ (n - k) = 0}.ncard := by
+  symm
+  unfold internalCount
+  apply Set.ncard_congr (fun x _ ↦ x / (1 - x))
+  · rintro x ⟨hx, h⟩
+    have h₁ : 0 < 1 - x := sub_pos.mpr hx.2
+    rw [fitness_difference_eq n β hx] at h
+    exact ⟨div_pos hx.1 h₁, (mul_eq_zero.mp h).resolve_left (pow_ne_zero _ h₁.ne')⟩
+  · rintro x z ⟨hx, _⟩ ⟨hz, _⟩ h
+    have e := (div_eq_div_iff (sub_pos.mpr hx.2).ne' (sub_pos.mpr hz.2).ne').mp h
+    linarith
+  · rintro y ⟨hy, hP⟩
+    let x := y / (1 + y)
+    have hd : 0 < 1 + y := by linarith
+    have hx : x ∈ Ioo 0 1 := ⟨div_pos hy hd, (div_lt_one hd).mpr (by linarith)⟩
+    have hxy : x / (1 - x) = y := by
+      apply (div_eq_iff (sub_pos.mpr hx.2).ne').mpr
+      dsimp [x]
+      field_simp
+      ring
+    exact ⟨x, ⟨hx, by rw [fitness_difference_eq n β hx, hxy, hP, mul_zero]⟩, hxy⟩
 
 /-- At correlation `0 ≤ r ≤ 1`, the payoff differences against `k = 0,…,n` co-players have
 the centered joint Gaussian law with unit diagonal covariance and off-diagonal covariance `r`.
 The formula defines a measure for every real `r`; only the stated range is used as a game model.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, §3, Lemma 3.1. -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, §3, Lemma 3.1. -/
 noncomputable def payoffLaw (n : ℕ) (r : ℝ) : Measure (EuclideanSpace ℝ (Fin (n + 1))) :=
   multivariateGaussian 0 (equicorrelationMatrix (Fin (n + 1)) r)
 
 /-- For `n` co-players and `0 ≤ r ≤ 1`, the polynomial covariance kernel is
 `(1-r) ∑ₖ choose(n,k)² (xy)ᵏ + r(1+x)ⁿ(1+y)ⁿ`. The expression is defined for all real `r,x,y`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, Lemma 3.1, (10)–(13a). -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, Lemma 3.1, (10)–(13a). -/
 noncomputable def gameKernel (n : ℕ) (r x y : ℝ) : ℝ :=
   (1 - r) * (∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) ^ 2 * (x * y) ^ k) +
     r * (1 + x) ^ n * (1 + y) ^ n
@@ -81,7 +122,9 @@ private theorem binomial_sum (n : ℕ) (x : ℝ) :
 
 /-- With `n` co-players and `0 ≤ r ≤ 1`, the actual covariance of `P(x)` and `P(y)` under the
 centered equicorrelated Gaussian payoff law is `gameKernel n r x y`, for all real `x,y`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, Lemma 3.1, (9)–(13a). -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, Lemma 3.1, (9)–(13a). -/
 theorem covariance_gamePolynomial (n : ℕ) {r : ℝ} (hr : r ∈ Icc 0 1) (x y : ℝ) :
     cov[fun b ↦ gamePolynomial n (fun i ↦ b i) x, fun b ↦ gamePolynomial n (fun i ↦ b i) y;
       payoffLaw n r] = gameKernel n r x y := by
@@ -137,7 +180,9 @@ private theorem kernel_reciprocal (n : ℕ) (r : ℝ) {x y : ℝ} (hx : 0 < x) (
 
 /-- For `n` co-players, `0 ≤ r ≤ 1`, and `t > 0`, the density from the mixed logarithmic
 kernel derivative satisfies `f(1/t) = t² f(t)`, including the rank-one endpoint `r = 1`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, Theorem 3.2(1), (14). -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, Theorem 3.2(1), (14). -/
 theorem game_density_inv (n : ℕ) {r t : ℝ} (hr : r ∈ Icc 0 1) (ht : 0 < t) :
     edelmanKostlanDensity (gameKernel n r) t⁻¹ = t ^ 2 * edelmanKostlanDensity (gameKernel n r) t :=
   edelmanKostlanDensity_inv (fun _ hx _ hy ↦ kernel_positive n hr hx.le hy.le)
@@ -158,14 +203,17 @@ private theorem density_continuousAt (n : ℕ) {r t : ℝ} (hr : r ∈ Icc 0 1) 
       hL.comp (f := fun q : (ℝ × ℝ) × ℝ ↦ (q.1.1, q.2)) ((t,t),t) (by fun_prop)
     exact (hF.fderiv (g := Prod.snd) contDiffAt_snd (m := 1) (by decide)).clm_apply contDiffAt_const
   let D := fun y x ↦ deriv (L x) y
-  have hD : ContDiffAt ℝ 1 D.uncurry (t, t) := hDy.comp (f := fun p : ℝ × ℝ ↦ (p.2,p.1)) (t,t) (by fun_prop)
+  have hD : ContDiffAt ℝ 1 D.uncurry (t, t) :=
+    hDy.comp (f := fun p : ℝ × ℝ ↦ (p.2, p.1)) (t, t) (by fun_prop)
   have hxy : ContDiffAt ℝ 0 (fun z ↦ deriv (D z) z) t :=
     (hD.fderiv (g := id) contDiffAt_id (m := 0) (by decide)).clm_apply contDiffAt_const
   exact hxy.continuousAt.sqrt.div_const _
 
 /-- For `n` co-players and `0 ≤ r ≤ 1`, the game kernel's Edelman–Kostlan expression `f` is
 integrable on `(0,∞)` and its positive-ray integral equals twice its integral on `(0,1)`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, Theorem 3.2(2), (15)–(17). -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, Theorem 3.2(2), (15)–(17). -/
 theorem game_density_integral (n : ℕ) {r : ℝ} (hr : r ∈ Icc 0 1) :
     let f := edelmanKostlanDensity (gameKernel n r)
     IntegrableOn f (Ioi 0) ∧ (∫ t in Ioi 0, f t) = 2 * ∫ t in Ioo 0 1, f t := by
@@ -192,7 +240,9 @@ private theorem ae_nonzero (n : ℕ) {r : ℝ} (hr : r ∈ Icc 0 1) (i : Fin (n 
 /-- At perfect correlation, in every game size `n+1` the internal equilibrium count is almost
 surely zero: all standardized Gaussian payoff differences coincide, and the common nonzero
 value times `(1+y)ⁿ` has no positive root.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, Theorem 1.1(3), endpoint `r=1`. -/
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, Theorem 1.1(3), endpoint `r=1`. -/
 theorem internalCount_eq_zero_ae_perfect (n : ℕ) :
     ∀ᵐ b ∂payoffLaw n 1, internalCount n (fun i ↦ b i) = 0 := by
   have hr : (1 : ℝ) ∈ Icc 0 1 := ⟨zero_le_one, le_rfl⟩
@@ -257,7 +307,9 @@ private theorem linear_count (β : Fin 2 → ℝ) (hb : β 1 ≠ 0) :
 /-- With two players and two strategies, standardized centered Gaussian differences with common
 correlation `0 ≤ r ≤ 1` have one internal equilibrium exactly when the linear polynomial has
 opposite-sign coefficients (apart from null coordinate axes). Its expected count is `arccos r / π`.
-Sources: Duong, Tran and Han, arXiv:1708.01672v3, §2 (5); the two-player evaluation is derived
+
+Sources:
+Duong, Tran and Han, arXiv:1708.01672v3, §2 (5); the two-player evaluation is derived
 here using Sheppard's bivariate Gaussian quadrant formula, W. F. Sheppard (1899). -/
 theorem expected_internalCount_two_players {r : ℝ} (hr : r ∈ Icc 0 1) :
     (∫ b, (internalCount 1 (fun i ↦ b i) : ℝ) ∂payoffLaw 1 r) = Real.arccos r / Real.pi := by
@@ -289,10 +341,13 @@ theorem expected_internalCount_two_players {r : ℝ} (hr : r ∈ Icc 0 1) :
     rw [linear_count _ h1]
     rcases lt_or_gt_of_ne h0 with h₀ | h₀ <;> rcases lt_or_gt_of_ne h1 with h₁ | h₁ <;>
       simp [A, B, Set.indicator, div_pos_iff, h₀, h₁, not_lt.mpr (le_of_lt h₀),
-        not_lt.mpr (le_of_lt h₁)] <;> norm_num
+        not_lt.mpr (le_of_lt h₁)]
+    norm_num
   have hi (s : Set (EuclideanSpace ℝ (Fin 2))) (hs : MeasurableSet s) :
-      Integrable (s.indicator (1 : EuclideanSpace ℝ (Fin 2) → ℝ)) μ := (integrable_const _).indicator hs
-  have hsum : Integrable (fun b ↦ (A 0).indicator (1 : EuclideanSpace ℝ (Fin 2) → ℝ) b + (A 1).indicator 1 b) μ :=
+      Integrable (s.indicator (1 : EuclideanSpace ℝ (Fin 2) → ℝ)) μ :=
+    (integrable_const _).indicator hs
+  have hsum : Integrable (fun b : EuclideanSpace ℝ (Fin 2) ↦
+      (A 0).indicator (1 : EuclideanSpace ℝ (Fin 2) → ℝ) b + (A 1).indicator 1 b) μ :=
     (hi _ (hA 0)).add (hi _ (hA 1))
   rw [integral_congr_ae he, integral_sub hsum ((hi _ hB).const_mul 2),
     integral_add (hi _ (hA 0)) (hi _ (hA 1)), integral_const_mul, integral_indicator_one (hA 0),

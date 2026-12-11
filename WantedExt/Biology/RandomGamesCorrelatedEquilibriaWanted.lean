@@ -30,7 +30,9 @@ integrable and its expectation is twice the integral on `(0,1)` of the positive-
 function `f(t)=√(∂ₓ∂ᵧ log K(x,y)|ₓ₌ᵧ₌ₜ)/π`, where
 `K(x,y)=(1-r)∑ₖ choose(n,k)²(xy)ᵏ+r(1+x)ⁿ(1+y)ⁿ`. The zero polynomial is assigned count zero
 on a null event. This includes both independent differences and perfect correlation.
-Sources: M. H. Duong, H. M. Tran and T. A. Han, *On the Expected Number of Internal Equilibria
+
+Sources:
+M. H. Duong, H. M. Tran and T. A. Han, *On the Expected Number of Internal Equilibria
 in Random Evolutionary Games with Correlated Payoff Matrix*, Dynamic Games and Applications 9
 (2019), 458–485, https://doi.org/10.1007/s13235-018-0276-4; arXiv:1708.01672v3, Lemma 3.1
 (7), (9)–(11), and Theorem 3.2 (15). -/
