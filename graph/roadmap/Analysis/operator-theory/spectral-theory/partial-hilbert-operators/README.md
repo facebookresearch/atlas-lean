@@ -4,3 +4,4 @@ Partial linear maps retain their actual domains. The adjoint uses the inner prod
 
 - [The adjoint of a partial linear map](adjoint-of-a-partial-linear-map.md)
 - [Closedness of a partial linear map](closed-partial-linear-map.md)
+- [Core and graph tests for resolvent limits](core-and-graph-tests-for-resolvent-limits/README.md)
