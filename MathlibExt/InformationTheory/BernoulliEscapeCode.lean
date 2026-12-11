@@ -18,9 +18,10 @@ import Mathlib.Data.Nat.Log
 /-!
 # Zero-error Bernoulli compression with an escape bit
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10, p. 130.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.10(1)–(2), p. 130, asks for zero-error compression
+with eventual mean at most $nH_2(p+\varepsilon)$ and hints at a typical/atypical split. Here a
+tagged prefix code is analyzed; the printed entropy target is obtained on the increasing
+branch, with an entropy-plus-slack result at the fair endpoint.
 -/
 
 public section
@@ -38,9 +39,10 @@ private abbrev W (n : ℕ) := Fin n → Bool
 For binary block length $n$ and natural radius $r$, take the closed Hamming ball around the
 all-false word. It contains precisely the blocks with at most $r$ ones, including the center.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10, p. 130. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.10, p. 130, suggests separating typical and
+atypical strings. The particular Hamming-ball dictionary is chosen here. -/
 @[expose] def dictionary (n r : ℕ) : Finset (Fin n → Bool) := Hamming.ball (fun _ ↦ false) r
 
 /-- **Membership by the number of ones.**
@@ -48,9 +50,11 @@ A binary word $x$ of length $n$ uses the short dictionary at radius $r$ exactly 
 number of true coordinates of $x$ is at most $r$. Under iid Bernoulli inputs, the complement
 is therefore the ordinary upper tail of a binomial count.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10, p. 130 (weight cutoff). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.10, p. 130, suggests a typical-string split.
+Identifying this dictionary’s complement with the upper weight tail is a consequence of the
+cutoff chosen here. -/
 theorem mem_dictionary {n r : ℕ} (x : Fin n → Bool) :
     x ∈ dictionary n r ↔ (univ.filter fun i ↦ x i = true).card ≤ r := by
   rw [dictionary, Hamming.mem_ball]
@@ -63,9 +67,11 @@ theorem mem_dictionary {n r : ℕ} (x : Fin n → Bool) :
 With dictionary size $V$ at block length $n$ and radius $r$, use the natural ceiling logarithm
 $\lceil\log_2 V\rceil$. A singleton dictionary uses no index bits.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10, p. 130 (fixed-width indexing). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.10, p. 130, asks for an encoder but specifies no
+index width. Ceiling-logarithmic indexing, including width zero for a singleton, is chosen
+here. -/
 abbrev width (n r : ℕ) := Nat.clog 2 (dictionary n r).card
 
 private def bits (k : ℕ) : W k ≃ Fin (2 ^ k) :=
@@ -86,9 +92,9 @@ For an $n$-bit word $x$ and threshold $r$, output false followed by the fixed-wi
 index when $x$ is inside the ball. Otherwise output true followed by its $n$ original bits.
 Rank the dictionary entries by their binary integer addresses, in increasing order.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10, p. 130 (lossless escape construction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.10, p. 130, hints at separating typical and
+atypical inputs. The one-bit tag, ordered dictionary rank and raw escape payload are the
+specific construction here. -/
 def encode {n : ℕ} (r : ℕ) (x : Fin n → Bool) : List Bool :=
   if h : x ∈ dictionary n r then false :: List.ofFn (embed n r ⟨x, h⟩) else true :: List.ofFn x
 
@@ -99,9 +105,10 @@ Fix the length $n$ and threshold $r$. Read the tag, check the corresponding payl
 and recover the raw word or the indexed dictionary entry. If a width or index is invalid,
 return the all-false word; the inverse theorem concerns all encoded inputs, not malformed lists.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10, p. 130 (decoder convention). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.10(1), p. 130, asks for decoding of every encoded
+input. The width checks and default on malformed payloads are conventions of this decoder. -/
 def decode (n r : ℕ) : List Bool → Fin n → Bool
   | [] => fun _ ↦ false
   | true :: s => if h : s.length = n then unpack n s h else fun _ ↦ false
@@ -135,9 +142,9 @@ For each fixed $n,r$, no distinct $n$-bit inputs produce comparable codewords in
 Different branches have different first bits, and within each branch the payloads have equal
 length. This remains true when the dictionary is a singleton or contains every word.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10(1), p. 130 (prefix property). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.10(1), p. 130, requires exact decoding of each
+encoded block, not prefix-freeness. Prefix-freeness is an additional property proved for this
+tagged construction. -/
 theorem prefix_free (n r : ℕ) : MathlibExt.InformationTheory.IsPrefixFree (encode (n := n) r) := by
   intro x y hxy hp
   apply hxy
@@ -151,9 +158,10 @@ theorem prefix_free (n r : ℕ) : MathlibExt.InformationTheory.IsPrefixFree (enc
 For threshold $r$ and an $n$-bit input, the typical branch uses one tag bit plus the index
 width, and the escape branch uses one tag bit plus $n$ raw bits.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10, p. 130. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.10(2), p. 130, asks about expected length. The two
+exact branch lengths are computed here for this tag and index convention. -/
 theorem length_encode {n : ℕ} (r : ℕ) (x : Fin n → Bool) :
     (encode r x).length = if x ∈ dictionary n r then width n r + 1 else n + 1 := by
   by_cases h : x ∈ dictionary n r <;> simp [encode, h]
@@ -162,9 +170,10 @@ theorem length_encode {n : ℕ} (r : ℕ) (x : Fin n → Bool) :
 For an $n$-bit block, take the product of Boolean measures with the same probability $p$ of
 true, where $p$ belongs to the closed unit interval.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10, p. 130 (source law). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.10, p. 130, uses independent Bernoulli bits with
+$0\le p\le1/2$. Here their product law is defined for the full interval $[0,1]$. -/
 noncomputable abbrev law (n : ℕ) (p : I) := randomSubsetLaw (fun _ : Fin n ↦ p)
 
 /-- **Expected code length under iid Bernoulli bits.**
@@ -180,9 +189,9 @@ noncomputable def meanLength (n r : ℕ) (p : I) : ℝ := ∫ x, ((encode r x).l
 For iid Bernoulli-$p$ bits let $T$ be the probability of missing the radius-$r$ dictionary.
 With index width $k$, the expected length is $(1-T)(k+1)+T(n+1)$. This includes $p=0,1$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10(2), p. 130 (finite mean). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.10(2), p. 130, asks for an eventual mean-length
+bound. The exact binomial-tail mixture at finite length, including degenerate Bernoulli laws,
+is derived here. -/
 theorem mean_exact (n r : ℕ) (p : I) :
     let T := (law n p).real ((dictionary n r : Set (Fin n → Bool))ᶜ)
     meanLength n r p = (1 - T) * (width n r + 1) + T * (n + 1) := by
@@ -201,9 +210,10 @@ theorem mean_exact (n r : ℕ) (p : I) :
 If an $n$-bit word $x$ does not belong to the radius-$r$ ball, its transmission is a true
 tag followed by the entire word in ordinary coordinate order.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10(1), p. 130 (escape branch). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.10(1), p. 130, requires lossless decoding, but
+does not prescribe sending atypical inputs verbatim. This is the escape branch used here. -/
 theorem encode_escape {n r : ℕ} {x : Fin n → Bool} (hx : x ∉ dictionary n r) :
     encode r x = true :: List.ofFn x := by simp [encode, hx]
 
@@ -249,10 +259,11 @@ At radius $\lfloor qn\rfloor$, the mean length divided by $n$ is at most
 $H_2(q)+2/n+\exp(-2n(q-p)^2)$. The two additive bits before normalization cover the tag and
 rounding the dictionary index width; the exponential term covers the escape branch.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10(2), p. 130 (finite bound using the Hamming
-volume and a Bernoulli tail). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.10(2), p. 130, asks for an asymptotic mean-length
+target. The floor cutoff, two-bit overhead and exponential tail in this finite bound are proved
+here. -/
 theorem rate_bound {n : ℕ} (hn : 0 < n) (p : I) {q : ℝ} (hp : (p : ℝ) < q) (hq : q ≤ 1 / 2) :
     meanLength n ⌊q * n⌋₊ p / n ≤ binEntropy q / log 2 + 2 / n + exp ((-2 * (q - p) ^ 2) * n) := by
   have nn : (0 : ℝ) < n := by exact_mod_cast hn
@@ -289,9 +300,9 @@ $p$ and $q$. For all sufficiently large $n$, the lossless encoder at the corresp
 radius has expected bits per input bit at most $H_2(q)$. Taking $q=p+\varepsilon$ gives the
 increasing-branch form; no bound below one is asserted for fair bits by crossing $1/2$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10, p. 130 (restricted entropy target). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.10(2), p. 130, asks for eventual rate
+$H_2(p+\varepsilon)$. Here that target is proved under $p<p+\varepsilon\le1/2$ by a cutoff
+strictly between the two arguments. -/
 theorem eventual_entropy_target (p : I) {q : ℝ} (hp : (p : ℝ) < q) (hq : q ≤ 1 / 2) :
     ∀ᶠ n : ℕ in atTop, meanLength n ⌊(((p : ℝ) + q) / 2) * n⌋₊ p / n ≤ binEntropy q / log 2 := by
   apply eventually_rate p (by linarith) (by linarith)
@@ -303,10 +314,9 @@ At threshold $r=n$ every $n$-bit word belongs to the dictionary. The encoder spe
 and exactly $n$ index bits, so its mean length is $n+1$ for every Bernoulli probability $p$.
 For $p=1/2$ this gives limiting rate one, rather than an entropy target below one.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10, p. 130 (endpoint of the entropy-plus-slack
-statement). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.10(2), p. 130, writes $H_2(p+\varepsilon)$, not
+$H_2(p)+\varepsilon$. For fair bits the formal construction instead has exact length $n+1$ with
+full dictionary, and rate tending to one. -/
 theorem mean_full (n : ℕ) (p : I) : meanLength n n p = n + 1 := by
   have hs : dictionary n n = univ := eq_univ_of_forall fun x ↦ Hamming.mem_ball.mpr
     (hammingDist_le_card_fintype.trans_eq (Fintype.card_fin n))
@@ -318,10 +328,9 @@ $[0,1]$ gives mean bits per input bit at most $H_2(p)+\eta$ for all sufficiently
 lengths. For a fair source one may take $q=1$; when $p<1/2$ a cutoff between $p$ and $1/2$
 suffices. This is an expected-length guarantee, not a worst-case compression bound.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.10(1)–(2), p. 130 (entropy-plus-slack version
-including the fair endpoint). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.10(1)–(2), p. 130, asks for exact reconstruction
+and a mean-length target $H_2(p+\varepsilon)$. Here the distinct target $H_2(p)+\eta$ holds
+eventually for any positive slack, including at $p=1/2$. -/
 theorem entropy_slack (p : I) (hp : (p : ℝ) ≤ 1 / 2) {η : ℝ} (hη : 0 < η) :
     ∃ q ∈ Set.Icc (0 : ℝ) 1, ∀ᶠ n : ℕ in atTop,
       meanLength n ⌊q * n⌋₊ p / n ≤ binEntropy p / log 2 + η := by
