@@ -24,8 +24,10 @@ $W(y\mid x)>\gamma q(y)$, for every $\gamma>0$. The very same random-codebook la
 every $F$; an empty codebook misses every pair.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §25.2, proof of Theorem 25.5, pp. 498–499, for the finite-sample bound
-before the asymptotic limit. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §25.2, proof of Theorem 25.5, pp. 498–499. For an i.i.d. block source the
+proof displays the miss-probability bound with γ > M before taking a limit. Here the bound is
+proved for any finite joint law, any codebook size (including zero) and every γ > 0.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem random_covering_test_bound {X Y : Type*} [Fintype X] [Fintype Y]
     (p : X → ℝ) (W : X → Y → ℝ) (hp : ∀ x, 0 ≤ p x) (pn : ∑ x, p x = 1)
     (hw : ∀ x y, 0 ≤ W x y) (wn : ∀ x, ∑ y, W x y = 1) (M : ℕ) :
