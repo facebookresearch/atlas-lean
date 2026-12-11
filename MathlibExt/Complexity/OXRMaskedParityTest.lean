@@ -53,10 +53,10 @@ $(-1)^{|S|}c_S^2(1_{S\cap J=\varnothing}+c_{S\cap J})$. Averaging over masks giv
 overall rejection probability. No oddness or balance of the tested table is required.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.4, Theorem 7.41, p. 192; §7.5, Exercise 7.29(b), equation (7.7), p.
-201.
-The source uses odd tables and independently retained coordinates; the formula here allows
-arbitrary masks and keeps the empty coefficient. -/
+May 2021 edition, Exercise 7.29(b), equation (7.7), p. 201, asks for the OXR acceptance
+calculation for odd functions and the specified independent random mask in the argument for
+Theorem 7.41. The identity for arbitrary finite mask distributions and arbitrary sign tables,
+including the empty coefficient, is proved here. -/
 theorem oxr_masked_parity_test {n : ℕ} {R : Type*} [Fintype R] [Nonempty R]
     (live : R → Finset (Fin n)) (f : BoolCube n → ℝ) (sign : ∀ x, f x = 1 ∨ f x = -1) :
     let z := fun r (x y : BoolCube n) i => !(y i == (if i ∈ live r then x i else true))
