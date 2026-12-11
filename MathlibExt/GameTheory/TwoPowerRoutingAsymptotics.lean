@@ -79,9 +79,8 @@ private lemma share_spec {r k s : ℝ} (hr : 0 < r) (hk : 0 < k) (hs : 0 < s) :
   unfold share; rw [dite_eq_left ex]; exact ex.choose_spec
 
 /-- **Second-route load for a marginal-cost ratio.**
-For $0<p<q$, coefficient $k>0$ and demand $M>0$, all real, take $y=Mv$ where $0<v<1$
-satisfies $v+kM^{q/p-1}v^{q/p}=1$. Thus the first load is $ky^{q/p}$ and the two loads
-sum to $M$. The cases $k=1$ and $k=((q+1)/(p+1))^{1/p}$ give the equilibrium and optimum.
+For real $0<p<q$, $k>0$ and demand $M>0$, the second-link load is $Mv$, where $v$ is the
+selected root in $(0,1)$ of $v+kM^{q/p-1}v^{q/p}=1$.
 
 Source: Colini-Baldeschi, Cominetti, Mertikopoulos and Scarsini,
 [*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), 10 April 2018, §7,
@@ -106,9 +105,10 @@ private lemma load_spec {p q k M : ℝ} (hp : 0 < p) (hq : p < q) (hk : 0 < k) (
   congr 2; exact div_mul_cancel₀ q hp.ne'
 
 /-- **Unique Wardrop split for unequal positive real powers.**
-For real exponents $0<p<q$ and real demand $M>0$, a real second-route flow $y$ is feasible
-and satisfies Wardrop's used-link condition exactly when $y$ is the load with $k=1$.
-Both links are used, with respective latencies $(M-y)^p$ and $y^q$.
+Let the two parallel links have latencies $x^p$ and $y^q$ at their respective loads, with
+real $0<p<q$ and demand $M>0$. Let $v$ be the selected root in $(0,1)$ of
+$v+M^{q/p-1}v^{q/p}=1$. A real second-link load $y$, with first-link load $x=M-y$, is
+feasible and satisfies Wardrop's used-link condition if and only if $y=Mv$.
 
 Source: Colini-Baldeschi, Cominetti, Mertikopoulos and Scarsini,
 [*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), 10 April 2018, §7,
@@ -152,9 +152,10 @@ private lemma tangent {p x z : ℝ} (hp : 0 < p) (hx : 0 < x) (hz : 0 ≤ z) :
   rwa [expand z hz, expand x hx.le] at h
 
 /-- **A global optimum for the routing game.**
-For real demand $M>0$ and exponents $0<p<q$, put $k=((q+1)/(p+1))^{1/p}$. The second-route
-load with this $k$ lies in $[0,M]$ and minimizes total travel cost against every feasible real
-split. The routes have latencies $x^p$ and $y^q$ at loads $x=M-y$ and $y$.
+For real $0<p<q$ and demand $M>0$, set $k=((q+1)/(p+1))^{1/p}$. Let $v$ be the selected
+root in $(0,1)$ of $v+kM^{q/p-1}v^{q/p}=1$, and put $y=Mv$. Then $y\in[0,M]$ and
+$C(y)\le C(z)$ for every $z\in[0,M]$, where $C(t)=(M-t)(M-t)^p+t\,t^q$ is the cost of
+sending $t$ on the second link and $M-t$ on the first.
 
 Source: Colini-Baldeschi, Cominetti, Mertikopoulos and Scarsini,
 [*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), 10 April 2018, §7,
