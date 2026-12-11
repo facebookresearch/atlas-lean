@@ -27,7 +27,12 @@ On a finite-dimensional normed space, the endomorphisms `T` with `ω v (T v) > 0
 of the almost complex structures in the topology of `End(V)`.
 
 The openness proof restricts the condition to the unit sphere, which is compact, by homogeneity,
-and applies the tube lemma to the continuous map `(T, v) ↦ ω v (T v)`.
+and applies the tube lemma to the continuous map `(T, v) ↦ ω v (T v)`. In finite dimension all
+norms on `V` are equivalent, so the topology of `V →L[ℝ] V` in the openness statement does not
+depend on the norm chosen.
+
+The theorem keeps the nondegeneracy of `ω`, part of the setting of a symplectic vector space, as
+the hypothesis `_hω'`; its proof does not use it.
 
 ## Main definitions
 
@@ -59,6 +64,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 -- `J` is `ω`-tame: `ω v (J v) > 0` for every nonzero `v` (the taming condition). The
 -- docstring of `IsCompatible` states both notions.
+@[nolint docBlame]
 def IsTame (ω : LinearMap.BilinForm ℝ V) (J : AlmostComplexStructure V) : Prop :=
   ∀ v, v ≠ 0 → 0 < ω v (J v)
 
@@ -85,9 +91,8 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimension
 
 /-- **The inner product and Hermitian form of a compatible complex structure, and openness of the
 tame ones.** Let $(V, \omega)$ be a finite-dimensional real symplectic vector space: $\omega$ is a
-nondegenerate alternating real bilinear form on $V$. Equip $V$ with a norm; the operator-norm
-topology on the space $\mathrm{End}(V)$ of linear endomorphisms of $V$ does not depend on that
-norm. Then:
+nondegenerate alternating real bilinear form on $V$. Equip $V$ with a norm, and the space
+$\mathrm{End}(V)$ of linear endomorphisms of $V$ with the operator norm. Then:
 
 1. for every $\omega$-compatible almost complex structure $J$, the form
    $g_J(u, v) = \omega(u, Jv)$ is symmetric and positive definite, and the complex-valued form
@@ -97,12 +102,9 @@ norm. Then:
    $(a + b i) v = a v + b\,Jv$ is the complex structure that $J$ induces, while $h_J(v, v)$ is a
    positive real number for every nonzero $v$;
 2. the endomorphisms $T$ of $V$ with $\omega(v, Tv) > 0$ for every nonzero $v$ form an open subset
-   of $\mathrm{End}(V)$, and an almost complex structure is $\omega$-tame exactly when it lies in
-   that subset. The $\omega$-tame almost complex structures are thus an open subset of the
-   almost complex structures in the topology of $\mathrm{End}(V)$.
-
-The nondegeneracy of $\omega$ is not used: an $\omega$-tame structure exists only if $\omega$ is
-nondegenerate.
+   of $\mathrm{End}(V)$; an almost complex structure is $\omega$-tame exactly when it lies in that
+   subset, and the $\omega$-tame almost complex structures form an open subset of the almost
+   complex structures in the topology of $\mathrm{End}(V)$.
 
 Source: derived here, for Definition 12.2 of A. Cannas da Silva, *Lectures on Symplectic
 Geometry* (the version read: the revised January 2006 version, posted by the author), which is

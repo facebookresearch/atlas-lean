@@ -17,8 +17,8 @@ On `ℝ²` (as `Fin 2 → ℝ`, with its supremum norm), with the standard sympl
 
 * `J` is `ω`-compatible, since `ω v (J v) = a² + b²` and `ω (J x) (J y) = ω x y`;
 * the conjugate structure `-J` is not `ω`-tame, since `ω v (-J v) = -(a² + b²)`;
-* the theorem gives `g_J u v = ω u (J v) = u₀ v₀ + u₁ v₁`, the standard inner product, and an
-  open set of tame endomorphisms.
+* `g_J u v = ω u (J v) = u₀ v₀ + u₁ v₁` is the standard inner product, computed directly, and
+  the theorem gives an open set of tame endomorphisms.
 -/
 
 namespace MathlibExtTest.LinearAlgebra.CompatibleAlmostComplexStructure
