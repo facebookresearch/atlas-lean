@@ -1,12 +1,6 @@
 # Interior sphere condition at a boundary point
 
-Let $\Omega\subseteq\mathbb R^n$ be open and $p\in\partial\Omega$. The **interior sphere condition at $p$** means that some center $a\in\Omega$ and some radius $r>0$ satisfy
-
-$$
-B(a,r)\subseteq\Omega,\qquad |a-p|=r.
-$$
-
-Here $B(a,r)$ is the open Euclidean ball.
+Let $\Omega\subseteq\mathbb R^n$ be open and let $p\in\partial\Omega$. The **interior sphere condition at $p$** requires a Euclidean open ball $B$ with $B\subseteq\Omega$ and $p\in\partial B$. Thus the ball lies on the domain side of the boundary and its sphere passes through the specified point.
 
 ## Depends on
 
@@ -17,4 +11,5 @@ Here $B(a,r)$ is the open Euclidean ball.
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014, §2.3.2, Definition 2.19, printed p. 29.
+- Miles Wheeler, [*MA40203: Theory of Partial Differential Equations*, §2.5, Definition 2.25](https://www.mileshwheeler.com/ma40203/sec-domain.html#def-intball), University of Bath, 9 May 2025 edition, pointwise interior ball property.
+- G. Sweers, [*Maximum principles, a start*](https://www.mi.uni-koeln.de/~gsweers/pdf/maxprinc.pdf#page=5), revision marked 2000, §2, footnote 2 to Theorem 2.7, printed p. 5 (the interior sphere condition).
