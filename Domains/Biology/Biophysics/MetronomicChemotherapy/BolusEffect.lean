@@ -176,11 +176,9 @@ private lemma mul_integral_dose (hlam : 0 < lam) {τ s : ℝ} (hτ : 0 ≤ τ) (
     have h1 : ∫ u in (0)..τ, (if τ ≤ u then exp (-(lam * (u - τ))) else 0) = 0 := by
       have : ∫ u in (0)..τ, (if τ ≤ u then exp (-(lam * (u - τ))) else 0) =
           ∫ _u in (0)..τ, (0 : ℝ) := by
-        refine intervalIntegral.integral_congr_ae ?_
-        have hne : ∀ᵐ u : ℝ, u ≠ τ := by rw [ae_iff]; simp
-        filter_upwards [hne] with u hu huI
-        rw [uIoc_of_le hτ] at huI
-        simp [not_le.2 (lt_of_le_of_ne huI.2 hu)]
+        refine intervalIntegral.integral_congr_Ioo_of_le hτ ?_
+        intro u huI
+        simp [not_le.2 huI.2]
       rw [this, intervalIntegral.integral_zero]
     have h2 : ∫ u in τ..s, (if τ ≤ u then exp (-(lam * (u - τ))) else 0) =
         ∫ u in τ..s, exp (-(lam * (u - τ))) := by
@@ -335,6 +333,11 @@ theorem intervalIntegrable_response_bolusConcentration (hσ : 0 ≤ σ) {k₁ k�
 private lemma Iic_last_eq_univ (n : ℕ) : Finset.Iic (Fin.last n) = Finset.univ :=
   Finset.eq_univ_of_forall fun j => Finset.mem_Iic.2 (Fin.le_last j)
 
+/-- The sum `∑ j ∈ s, d j * exp (f j)` is nonnegative when every weight `d j` is. -/
+private lemma sum_mul_exp_nonneg {ι : Type*} (s : Finset ι) {d : ι → ℝ} (hd : ∀ j, 0 ≤ d j)
+    (f : ι → ℝ) : 0 ≤ ∑ j ∈ s, d j * exp (f j) :=
+  Finset.sum_nonneg fun j _ => mul_nonneg (hd j) (exp_pos _).le
+
 -- The last factors: after the last dose `τ = t (last N)`, the concentration is
 -- `σ e^{-lam (u - τ)} P` with `P = ∑ d_j e^{lam (t_j - τ)}`.
 private lemma integral_response_last (hlam : 0 < lam) (hσ : 0 < σ) {k₁ k₂ : ℝ} (hk₂ : 0 < k₂)
@@ -345,16 +348,21 @@ private lemma integral_response_last (hlam : 0 < lam) (hσ : 0 < σ) {k₁ k₂ 
         (∑ j, d j * exp (lam * (t j - T)) + k₂ / σ)) := by
   set τ := t (Fin.last N)
   set P := ∑ j, d j * exp (lam * (t j - τ)) with hP
-  have hP0 : 0 ≤ P := Finset.sum_nonneg fun j _ => mul_nonneg (hd j) (exp_pos _).le
+  have hP0 : 0 ≤ P := sum_mul_exp_nonneg Finset.univ hd fun j => lam * (t j - τ)
   have htτ : ∀ j, t j ≤ τ := fun j => ht.monotone (Fin.le_last j)
-  have hcu : ∀ u, τ ≤ u → bolusConcentration lam σ t d u = σ * exp (-(lam * (u - τ))) * P := by
-    intro u hu
-    rw [bolusConcentration_eq, hP, Finset.mul_sum, Finset.mul_sum]
+  -- factoring the decay since `τ` out of the dose sum at a time `X`
+  have hfac : ∀ X, ∑ j, d j * exp (lam * (t j - X)) = exp (-(lam * (X - τ))) * P := fun X => by
+    rw [hP, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [ite_eq_left ((htτ j).trans hu)]
-    have : -(lam * (u - t j)) = -(lam * (u - τ)) + lam * (t j - τ) := by ring
+    have : lam * (t j - X) = -(lam * (X - τ)) + lam * (t j - τ) := by ring
     rw [this, exp_add]
     ring
+  have hcu : ∀ u, τ ≤ u → bolusConcentration lam σ t d u = σ * exp (-(lam * (u - τ))) * P := by
+    intro u hu
+    rw [bolusConcentration_eq, mul_assoc, ← hfac u]
+    congr 1
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [ite_eq_left ((htτ j).trans hu), neg_mul_eq_mul_neg, neg_sub]
   set F : ℝ → ℝ := fun u => -(k₁ / lam) * log (k₂ + σ * exp (-(lam * (u - τ))) * P)
   have hpos : ∀ u, 0 < k₂ + σ * exp (-(lam * (u - τ))) * P := fun u => by positivity
   have hFd : ∀ u ∈ Ioo τ T,
@@ -373,13 +381,7 @@ private lemma integral_response_last (hlam : 0 < lam) (hσ : 0 < σ) {k₁ k₂ 
     exact ContinuousOn.log (by fun_prop) fun u _ => (hpos u).ne'
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hT hFc hFd
     (intervalIntegrable_response_bolusConcentration hσ.le hk₂ hd τ T)]
-  have hQ : ∑ j, d j * exp (lam * (t j - T)) = exp (-(lam * (T - τ))) * P := by
-    rw [hP, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    have : lam * (t j - T) = -(lam * (T - τ)) + lam * (t j - τ) := by ring
-    rw [this, exp_add]
-    ring
-  rw [hQ]
+  rw [hfac T]
   simp only [F, sub_self, mul_zero, neg_zero, exp_zero, mul_one]
   have hA : 0 < P + k₂ / σ := by positivity
   have hB : 0 < exp (-(lam * (T - τ))) * P + k₂ / σ := by positivity
@@ -416,12 +418,9 @@ private lemma effectLogArgument_succ (lam k T : ℝ) (t d : Fin (N + 1) → ℝ)
 theorem effectLogArgument_pos {lam k T : ℝ} (hk : 0 < k) {t d : Fin N → ℝ}
     (hd : ∀ i, 0 ≤ d i) : 0 < effectLogArgument lam k T t d := by
   refine div_pos (Finset.prod_pos fun i _ => ?_) (Finset.prod_pos fun i _ => ?_)
-  · have := Finset.sum_nonneg fun j (_ : j ∈ Finset.Iio i) =>
-      mul_nonneg (hd j) (exp_pos (lam * (t j - t i))).le
-    linarith [hd i]
-  · have := Finset.sum_nonneg fun j (_ : j ∈ Finset.Iic i) =>
-      mul_nonneg (hd j) (exp_pos (lam * (t j - Fin.snoc (α := fun _ => ℝ) t T i.succ))).le
-    linarith
+  · linarith [hd i, sum_mul_exp_nonneg (Finset.Iio i) hd fun j => lam * (t j - t i)]
+  · linarith [sum_mul_exp_nonneg (Finset.Iic i) hd fun j =>
+      lam * (t j - Fin.snoc (α := fun _ => ℝ) t T i.succ)]
 
 -- The cumulative effect of the superposition, by induction on the number of doses.
 theorem integral_response_bolusConcentration (hlam : 0 < lam) (hσ : 0 < σ) {k₂ : ℝ}
@@ -450,26 +449,20 @@ theorem integral_response_bolusConcentration (hlam : 0 < lam) (hσ : 0 < σ) {k�
     have hfirst : ∫ s in (0)..τ, response 0 k₁ k₂ 1 (bolusConcentration lam σ t d s) =
         ∫ s in (0)..τ, response 0 k₁ k₂ 1
           (bolusConcentration lam σ (Fin.init t) (Fin.init d) s) := by
-      refine intervalIntegral.integral_congr_ae ?_
-      have hne : ∀ᵐ u : ℝ, u ≠ τ := by rw [ae_iff]; simp
-      filter_upwards [hne] with u hu huI
-      rw [uIoc_of_le hτ0] at huI
-      have hlt : u < τ := lt_of_le_of_ne huI.2 hu
+      refine intervalIntegral.integral_congr_Ioo_of_le hτ0 ?_
+      intro u huI
+      dsimp only
       congr 1
       rw [bolusConcentration, bolusConcentration, Fin.sum_univ_castSucc,
-        ite_eq_right (not_le.2 hlt), add_zero]
+        ite_eq_right (not_le.2 huI.2), add_zero]
       rfl
     rw [hfirst, hih, integral_response_last hlam hσ hk₂ ht hd hτT,
       effectLogArgument_succ, log_mul (effectLogArgument_pos (lam := lam) (T := τ)
         (t := Fin.init t) (d := Fin.init d) (by positivity) (fun i => hd _)).ne']
     · ring
-    · have hA : 0 < ∑ j, d j * exp (lam * (t j - τ)) + k₂ / σ :=
-        add_pos_of_nonneg_of_pos (Finset.sum_nonneg fun j _ => mul_nonneg (hd j) (exp_pos _).le)
-          (by positivity)
-      have hB : 0 < ∑ j, d j * exp (lam * (t j - T)) + k₂ / σ :=
-        add_pos_of_nonneg_of_pos (Finset.sum_nonneg fun j _ => mul_nonneg (hd j) (exp_pos _).le)
-          (by positivity)
-      exact (div_pos hA hB).ne'
+    · have hA := sum_mul_exp_nonneg Finset.univ hd fun j => lam * (t j - τ)
+      have hB := sum_mul_exp_nonneg Finset.univ hd fun j => lam * (t j - T)
+      exact (div_pos (by positivity) (by positivity)).ne'
 
 -- The cumulative effect of every integrable solution of the bolus equation.
 theorem integral_response_of_isBolusSolution (hlam : 0 < lam) (hσ : 0 < σ) {k₂ : ℝ}
