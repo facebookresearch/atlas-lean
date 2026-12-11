@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.RingTheory.Algebraic.Defs
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Analysis.Complex.SeveralVariables.Germ.AtPoint
 
@@ -27,8 +28,9 @@ vanishes on its graph near $a$: some analytic representative $F$ of $f$ satisfie
 $P(z,F(z))=0$ on a neighbourhood of $a$. Its degree is the least outer degree of such a nonzero
 polynomial; `none` records that a germ has no algebraic degree.
 
-For a formal series $A\in\mathbb C[[z]]$, the formal predicate instead asks for a nonzero $P$
-with $P(z,A)=0$ in the formal series ring, substituting its indeterminate for $z$. No convergence
+For a formal series $A\in\mathbb C[[z]]$, the formal predicate is Mathlib's
+`IsAlgebraic (Polynomial ℂ) A`: a nonzero $P$ with $P(z,A)=0$ in the formal series ring, whose
+algebra map from $\mathbb C[z]$ sends $z$ to the indeterminate. No convergence
 requirement is part of this predicate. For a nonzero relation $P$ and an open simply connected
 set $U\subseteq\mathbb C$, a branch on $U$ is a specified single-valued holomorphic function
 $F$ satisfying $P(z,F(z))=0$ for every $z\in U$. Its values off $U$ are unconstrained.
@@ -50,9 +52,7 @@ public def_wanted algebraicHolomorphicGerms :
       let (isAlgebraic, degree, isFormalAlgebraic, isBranch) := spec
       (∀ a f, isAlgebraic a f ↔ ∃ P, P ≠ 0 ∧ vanishesNear a f P) ∧
       (∀ a f d, degree a f = some d ↔ IsLeast (degrees a f) d) ∧
-      (∀ a f, degree a f = none ↔ ¬ isAlgebraic a f) ∧
-      (∀ A, isFormalAlgebraic A ↔ ∃ P : Polynomial (Polynomial ℂ), P ≠ 0 ∧
-        P.eval₂ (Polynomial.eval₂RingHom PowerSeries.C PowerSeries.X) A = 0) ∧
+      (∀ A, isFormalAlgebraic A ↔ IsAlgebraic (Polynomial ℂ) A) ∧
       (∀ P U F, isBranch P U F ↔ P ≠ 0 ∧ IsOpen U ∧ IsSimplyConnected U ∧
         AnalyticOnNhd ℂ F U ∧ ∀ z ∈ U, P.eval₂ (Polynomial.evalRingHom z) (F z) = 0) }
 
