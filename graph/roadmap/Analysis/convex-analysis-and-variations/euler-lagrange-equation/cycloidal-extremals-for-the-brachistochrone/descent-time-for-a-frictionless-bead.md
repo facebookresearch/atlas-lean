@@ -1,12 +1,12 @@
 # Descent time for a frictionless bead
 
-Take the downward vertical coordinate to be positive and let $g>0$ be constant gravitational acceleration. A bead starts from rest at $(0,0)$ and moves without friction along a graph $y=u(x)$ to $(a,b)$ with $a,b>0$. For a continuous track that is differentiable in the interior and has positive depth $u(x)$ for $0<x\le a$, its descent time is given, when the integral converges, by
+Take the downward vertical coordinate to be positive and let $g>0$ be constant gravitational acceleration. A bead starts from rest at $(0,0)$ and moves without friction along a graph $y=u(x)$ to $(a,b)$ with $a,b>0$. For the graph in this bead problem the travel-time functional is
 
 $$
 \mathcal T[u]=\int_0^a\sqrt{\frac{1+u'(x)^2}{2g\,u(x)}}\,dx,\qquad u(0)=0,\quad u(a)=b.
 $$
 
-The integrand is taken on the interior, with the time from the release point understood as the limit of the integral starting at $x=\varepsilon$ as $\varepsilon\downarrow0$. The problem is to minimize the travel time between the prescribed points.
+The problem is to minimize the travel time between the prescribed endpoints.
 
 ## Depends on
 
