@@ -10,7 +10,7 @@ Let $G$ be a finite group and $R$ a commutative ring with identity. Give $R$ the
 
 ## Proof depends on
 
-- [Augmentation ideal of a group algebra](group-algebra-augmentation-ideal.md), for the scalar by which $x$ acts
+- [Augmentation ideal of a group algebra](group-algebra-augmentation-ideal.md)
 
 ## Sources
 

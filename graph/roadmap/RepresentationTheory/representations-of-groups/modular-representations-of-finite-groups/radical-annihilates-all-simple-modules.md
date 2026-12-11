@@ -9,8 +9,8 @@ Let $A$ be a ring with identity and $a\in A$. Then $a\in J(A)$ if and only if $a
 
 ## Proof depends on
 
-- [The Jacobson radical is the intersection of the maximal left ideals](jacobson-radical-as-intersection-of-maximal-left-ideals.md), for the intersection of maximal left ideals
-- [Simple modules are the quotients by maximal left ideals](simple-modules-and-maximal-left-ideals.md), applied to the quotients of the left regular module and the maps $a\mapsto av$ for nonzero $v$ in a simple module
+- [The Jacobson radical is the intersection of the maximal left ideals](jacobson-radical-as-intersection-of-maximal-left-ideals.md)
+- [Simple modules are the quotients by maximal left ideals](simple-modules-and-maximal-left-ideals.md)
 
 ## Sources
 
