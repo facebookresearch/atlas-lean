@@ -243,14 +243,8 @@ def Shape.eraseRanks : Shape → Phylogeny
 
 private abbrev index (p : Phylogeny) : ℕ := p.weight.val - 1
 
-private theorem index_eq_iff {p q : Phylogeny} : index p = index q ↔ p.weight = q.weight := by
-  constructor
-  · intro h
-    apply PNat.coe_injective
-    apply Nat.pred_inj p.weight.property q.weight.property
-    simpa only [Nat.pred_eq_sub_one, index] using h
-  · intro h
-    simp only [index, h]
+private theorem index_eq_iff {p q : Phylogeny} : index p = index q ↔ p.weight = q.weight :=
+  PNat.natPred_inj
 
 private theorem index_fork (p q : Phylogeny) :
     index (.fork p q) = index p + index q + 1 := by
