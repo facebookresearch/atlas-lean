@@ -54,8 +54,11 @@ zero the space is $\{0\}$. With $\kappa=\lambda_{\max}(A)/\lambda_{\min}(A)$, it
 satisfies $\|b-Ax_m\|_2/\|b\|_2\le 2((\sqrt\kappa-1)/(\sqrt\kappa+1))^m$.
 The exponent-zero factor is one, including when $\kappa=1$.
 
-Source: T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition,
-§8.6.2 and Theorem 8.6.2, equation (8.6.10) (https://fncbook.com/minrescg). -/
+Source: R. Barrett et al., *Templates for the Solution of Linear Systems: Building Blocks for
+Iterative Methods*, 2nd ed., SIAM (1994), §2.3.2, pp. 15–16, for MINRES residual minimization
+(https://www.netlib.org/templates/templates.pdf). The factor-$2$ bound in §2.3.1, equation
+(2.12), p. 14, is for the CG energy error. The exact MINRES relative residual bound is derived
+here. -/
 theorem minres_relativeResidual_le_condNum (hn : 0 < n) (hA : A.PosDef) {b x : Fin n → ℝ}
     (hb : b ≠ 0) {m : ℕ} (hx : IsGMRESIterate A b 0 m x) :
     ‖toLp 2 (b - A *ᵥ x)‖ / ‖toLp 2 b‖ ≤

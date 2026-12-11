@@ -17,5 +17,4 @@ A zeroth power is $1$, including when $\kappa=1$.
 
 ## Sources
 
-- T. A. Driscoll and R. J. Braun, [*Fundamentals of Numerical Computation*](https://fncbook.com/minrescg), online edition, §8.6.2 (MINRES residual minimization) and Theorem 8.6.2, equation (8.6.10) (the definite-case estimate).
-- R. Barrett et al., [*Templates for the Solution of Linear Systems*](https://www.netlib.org/templates/templates.pdf), 2nd ed., SIAM, 1994, §2.3.2, pp. 15–16, for Euclidean residual minimization over the Krylov subspace.
+- R. Barrett et al., [*Templates for the Solution of Linear Systems: Building Blocks for Iterative Methods*](https://www.netlib.org/templates/templates.pdf), 2nd ed., SIAM (1994), §2.3.2, pp. 15–16, for MINRES residual minimization. The factor-$2$ bound in §2.3.1, equation (2.12), p. 14, is for the CG energy error. The exact MINRES relative residual bound is derived here.
