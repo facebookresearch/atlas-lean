@@ -12,6 +12,7 @@ public import MathlibExt.Probability.IndependentSearch
 public import MathlibExt.Probability.LazyPowerLaw
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 
 /-!
 # Parallel Lévy walks in the square lattice
@@ -64,21 +65,27 @@ Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004
     (bits : Fin (n + 1) → Bool) : (directTrace n q j bits).length = n + 1 := by
   simp [directTrace]
 
-/-- **Law of one relative phase.** For `a > 1`, sample the lazy power-law distance. A zero draw
-produces `[0]`; at positive distance `d`, sample the quarter turn, endpoint index, and `d` bits
-uniformly and return the corresponding direct trace. At `a ≤ 1` always return `[0]`.
+/-- **Conditional phase law.** Given a natural distance `d`, a zero draw produces the one-step
+trace `[0]`. At positive distance select a quarter, an endpoint in that quarter, and `d` fair bits
+jointly uniformly, then return the corresponding direct trace of length `d`.
 
 Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Def. 3.4. -/
-noncomputable def phase (a : ℝ) : PMF (List Site) := by
+noncomputable def phaseOfLength (d : ℕ) : PMF (List Site) := by
   let fair (A : Type) [Fintype A] [Nonempty A] : PMF A :=
     PMF.ofFintype (fun _ => (Fintype.card A : ℝ≥0∞)⁻¹) (by
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       exact ENNReal.mul_inv_cancel (by exact_mod_cast Fintype.card_ne_zero) (by simp))
-  exact if ha : 1 < a then (lazyPowerLaw a ha).bind fun
+  exact match d with
     | 0 => PMF.pure [0]
     | n + 1 => (fair (Fin 4 × Fin (n + 1) × (Fin (n + 1) → Bool))).map
         fun c => directTrace n c.1 c.2.1 c.2.2
-  else PMF.pure [0]
+
+/-- **Law of one relative phase.** For `a > 1`, draw the distance from the lazy power law and
+then sample its conditional direct trace. For `a ≤ 1` always take one holding step.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Def. 3.4. -/
+noncomputable def phase (a : ℝ) : PMF (List Site) :=
+  if ha : 1 < a then (lazyPowerLaw a ha).bind phaseOfLength else PMF.pure [0]
 
 /-- For real `a` and natural `n`, the law of the time-ordered positions after the successive
 unit steps in the first `n` independent phases from the origin. The origin at time zero is not
@@ -137,6 +144,63 @@ theorem parallelMiss_le_of_hitBy_ge (a : ℝ) (z : ℤ × ℤ) (t k : ℕ) {p : 
     (hp : p ≤ hitBy a z t) : parallelMiss a z t k ≤ Real.exp (-((k : ℝ) * p)) := by
   refine (independent_miss_le_exp _ (measurableSet_singleton true) k).trans ?_
   exact Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_left hp (Nat.cast_nonneg _)))
+
+private theorem measurable_countable_sum {I : Type*} [Countable I] (g : I → ℝ → ℝ≥0∞)
+    (hg : ∀ i, Measurable (g i)) : Measurable fun a => ∑' i, g i a := by
+  simp_rw [tsum_eq_iSup_sum]
+  exact Measurable.iSup fun s : Finset I => s.measurable_fun_sum fun i _ => hg i
+
+private theorem measurable_phase_mass (xs : List Site) : Measurable fun a => phase a xs := by
+  let w (j : ℕ) (a : ℝ) := ENNReal.ofReal ((((j + 1 : ℕ) : ℝ) ^ a)⁻¹)
+  have hw (j : ℕ) : Measurable (w j) := by dsimp [w]; fun_prop
+  let mass (a : ℝ) : ℕ → ℝ≥0∞
+    | 0 => 2⁻¹
+    | j + 1 => (2 : ℝ≥0∞)⁻¹ * (w j a / ∑' i, w i a)
+  have hm (d : ℕ) : Measurable fun a => mass a d := by
+    cases d with
+    | zero => exact measurable_const
+    | succ j => exact measurable_const.mul ((hw j).div (measurable_countable_sum w hw))
+  have eq : (fun a => phase a xs) = fun a => if 1 < a then
+      ∑' d, mass a d * phaseOfLength d xs else PMF.pure [0] xs := by
+    funext a
+    by_cases ha : 1 < a
+    · simp only [phase, dif_pos ha, if_pos ha, PMF.bind_apply]
+      apply tsum_congr
+      intro d
+      cases d <;> rfl
+    · simp [phase, ha]
+  rw [eq]
+  exact Measurable.ite measurableSet_Ioi
+    (measurable_countable_sum _ fun d => (hm d).mul measurable_const) measurable_const
+
+private theorem measurable_mapped_mass {X Y : Type*} [Countable X]
+    (p : ℝ → PMF X) (h : ∀ x, Measurable fun a => p a x) (g : X → Y) (y : Y) :
+    Measurable fun a => (p a |>.map g) y := by
+  classical
+  simp only [PMF.map_apply]
+  apply measurable_countable_sum
+  intro x
+  by_cases hx : y = g x <;> simp [hx, h]
+
+private theorem measurable_history_mass (n : ℕ) :
+    ∀ xs, Measurable fun a => history a n xs := by
+  induction n with
+  | zero => exact fun _ => measurable_const
+  | succ n ih =>
+    intro xs
+    simp only [history, PMF.bind_apply]
+    exact measurable_countable_sum _ fun p => (measurable_phase_mass p).mul
+      (measurable_mapped_mass (fun a => history a n) ih _ xs)
+
+/-- For each lattice target `z` and natural deadline `t`, the one-walk hit probability is a
+Borel measurable function of the real exponent, including its holding-process extension at `a ≤ 1`.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+§1.2.3; measurability for the random-exponent mixture derived here. -/
+theorem measurable_hitBy (z : Site) (t : ℕ) : Measurable fun a => hitBy a z t := by
+  simp only [hitBy, measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
+  exact ENNReal.measurable_toReal.comp
+    (measurable_mapped_mass (fun a => history a t) (measurable_history_mass t) _ true)
 
 /-- **Random-exponent parallel miss probability.** Each of `k` independent walks first samples
 its own exponent uniformly from `(2,3)` and keeps it for the whole trajectory. For a target `z`
