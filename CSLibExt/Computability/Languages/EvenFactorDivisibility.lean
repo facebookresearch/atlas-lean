@@ -167,10 +167,11 @@ $0\le i\le k$, either both or neither of $x,y$ are multiples of $2^i d$.
 A nonzero residue modulo $d$ needs no further information. In residue zero the distinguishing
 quantity is the largest $i\le k$ with $2^i d\mid x$; it equals $k$ at $x=0$.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 3,
-Exercise 1(j), printed p. 21 (PDF p. 56),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 1(j), p.
+21 (PDF p. 56),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exercise gives the modulus-seven language; the classification here is for general moduli. -/
+The exercise asks for a DFA for binary multiples of seven. The suffix equivalence for modulus
+$2^k d$ with $d$ odd, allowing padding and assigning zero to the empty word, is proved here. -/
 theorem nerode_iff {d : ℕ} (hd : Odd d) (k : ℕ) (u v : List (Fin 2)) :
     nerodeRel ({w | 2 ^ k * d ∣ Nat.ofDigits 2 (w.reverse.map Fin.val)} : Language (Fin 2)) u v ↔
       Nat.ofDigits 2 (u.reverse.map Fin.val) ≡ Nat.ofDigits 2 (v.reverse.map Fin.val) [MOD d] ∧
@@ -236,10 +237,12 @@ $k$ a natural number. Among complete DFAs on the binary digits recognizing divis
 $2^k d$, the least number of states is $d+k$, counting the start state. Inputs are read most
 significant digit first, with arbitrary leading zeroes, and the empty input denotes zero.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 3,
-Exercise 1(j), printed p. 21 (PDF p. 56),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 1(j), p.
+21 (PDF p. 56),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exercise specifies modulus seven; the uniform minimum, including even moduli, is proved here. -/
+The exercise asks for recognition of binary multiples of seven, not for the smallest machine.
+The exact $d+k$ state minimum for modulus $2^k d$ with $d$ odd and the stated numeral
+conventions is proved here. -/
 theorem isLeast_stateCount {d : ℕ} (hd : Odd d) (k : ℕ) :
     IsLeast {n : ℕ | ∃ M : DFA (Fin 2) (Fin n), M.accepts =
       {w | 2 ^ k * d ∣ Nat.ofDigits 2 (w.reverse.map Fin.val)}}
