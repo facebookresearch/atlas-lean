@@ -287,8 +287,9 @@ theorem exists_orthantPiece_combination {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n 
   let z : WeightedTree n := ⟨v, fun q r hq hr => hO q (hm hq) r (hm hr)⟩
   refine ⟨z, (mem_orthantPiece_iff f O T z).mpr ⟨hv, Subtype.ext ?_⟩, rfl⟩
   change (Matrix.partialIncidence (splitProjection f) ℝ≥0).mulVec (a • x.val + b • y.val) = T.val
-  rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, congrArg Subtype.val hxt,
-    congrArg Subtype.val hyt, ← add_smul, hab, one_smul]
+  rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul]
+  change a • (restrictTree f x).val + b • (restrictTree f y).val = T.val
+  rw [hxt, hyt, ← add_smul, hab, one_smul]
 
 open scoped ENNReal
 
@@ -452,5 +453,44 @@ theorem extensionEDist_eq_zero_iff {n m k : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1
     have hxx : inCommonOrthant x x := fun a b ha hb =>
       x.property a b (ha.elim id id) (hb.elim id id)
     simp [treeEDist_eq_chord hxx]
+
+/-- Under the identity inclusion on any nonempty finite label set, every split survives with
+its original orientation.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, Definition 2.4; derived here. -/
+@[simp] theorem splitProjection_refl {n : ℕ} (q : EdgeSplit n) :
+    splitProjection (Function.Embedding.refl _) q = some q := by
+  have hs : orientedSide (Function.Embedding.refl _) q.val = q.val := by
+    ext a
+    simp [orientedSide, q.property.1]
+  unfold splitProjection
+  split
+  · exact congrArg some (Subtype.ext hs)
+  · rename_i hn
+    exact (hn (hs ▸ q.property.2)).elim
+
+/-- Restricting a nonnegatively weighted tree to all its labels with the identity inclusion
+preserves every edge length and hence the tree itself.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, Definition 2.4 and Remark 3.16. -/
+@[simp] theorem restrictTree_refl {n : ℕ} (x : WeightedTree n) :
+    restrictTree (Function.Embedding.refl _) x = x := by
+  apply Subtype.ext
+  funext p
+  simp [restrictTree, Matrix.partialIncidence_mulVec_apply]
+
+/-- If two distinct trees on the full label set restrict to the same tree on a smaller set,
+their singleton extension spaces have strictly greater separation than the sum of the two
+separations through the common restriction's extension space: the triangle inequality fails.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, Remark 3.16. -/
+theorem extensionEDist_triangle_failure {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
+    {T : WeightedTree m} {x y : WeightedTree n} (hx : restrictTree f x = T)
+    (hy : restrictTree f y = T) (hne : x ≠ y) :
+    extensionEDist (Function.Embedding.refl _) f x T + extensionEDist f (Function.Embedding.refl _)
+      T y < extensionEDist (Function.Embedding.refl _) (Function.Embedding.refl _) x y := by
+  rw [(extensionEDist_eq_zero_iff _ _ _ _).mpr ⟨x, restrictTree_refl x, hx⟩,
+    (extensionEDist_eq_zero_iff _ _ _ _).mpr ⟨y, hy, restrictTree_refl y⟩, zero_add]
+  simpa [pos_iff_ne_zero, extensionEDist_eq_zero_iff] using hne
 
 end Phylogenetics.BHV
