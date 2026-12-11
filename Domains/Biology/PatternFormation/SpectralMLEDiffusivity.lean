@@ -25,10 +25,13 @@ import Mathlib.Tactic.Ring
 
 Mode `k : ℕ` labels the `(k+1)`st *nonconstant* real Fourier mode; a cutoff of `N` uses exactly
 `Finset.range N`. In these coordinates `−Δ` multiplies by the positive eigenvalue `λₖ`.
-The data term uses `∫ Xₖ dXₖ = (Xₖ(T)² − Xₖ(0)² − [Xₖ]ₜ)/2`, so the estimator takes neither
-the unknown diffusivity nor the driving Wiener path as input. The contrast is the likelihood
-contrast when `α = γ`, up to a positive scale and a parameter-independent term; other weights
-give estimating equations, not a new probability law.
+The data term uses `∫₀ᵀ Xₖ dXₖ = (Xₖ(T)² − Xₖ(0)² − bₖ² T)/2` for constant modal volatility
+`bₖ`: no driving Wiener path is needed. The fitted reaction is a separate input; its retained
+coordinates need not be determined
+by the observed modes. In the paper's score, the diffusivity contrast at fixed reaction matches
+the likelihood weights when `α = γ` and independent modal noises have variances per unit time
+`bₖ² = σ² λₖ^(-2γ)` with common `σ > 0`. The common factor `1/σ²` and parameter-independent
+terms do not affect the maximizer. Arbitrary `bₖ` or other weights do not imply this interpretation.
 
 The last two results treat the expected diffusivity information in the zero-start linear heat
 model. This is not the random observed curvature, nor the information after profiling out unknown
@@ -67,8 +70,11 @@ def selfIntegral (b T : ℝ) (x : ℝ → ℝ) : ℝ :=
 
 /-- For observed paths `x`, fitted reaction coordinates `f`, noise amplitudes `b`, cutoff `N`,
 contrast `α`, eigenvalues `lam` and horizon `T`, the estimate is the weighted sum of
-`∫₀ᵀ xₖ fₖ dt − ∫₀ᵀ xₖ dxₖ`, divided by the energy. The self-integral is in endpoint form;
-zero energy gives zero by totalized division, not an identified parameter.
+`∫₀ᵀ xₖ fₖ dt − ∫₀ᵀ xₖ dxₖ`, divided by the energy. The self-integral is in endpoint form.
+At zero energy the totalized quotient is zero, not an identified parameter. This is a
+plug-in contrast for general `b`. The likelihood weighting in (21) requires `α = γ`, positive
+`λₖ`, and independent modal noise rates `bₖ² = σ² λₖ^(-2γ)` for a common `σ > 0`. The retained
+reaction pairing must be available in addition to the modal observations.
 Sources: Pasemann et al., arXiv:2005.09421, §2.2, equation (21). -/
 def estimate (lam b : ℕ → ℝ) (α T : ℝ) (N : ℕ) (x f : ℕ → ℝ → ℝ) : ℝ :=
   (pairing lam α N (fun k ↦ ∫ t in 0..T, x k t * f k t) -
@@ -77,7 +83,9 @@ def estimate (lam b : ℕ → ℝ) (α T : ℝ) (N : ℕ) (x f : ℕ → ℝ →
 /-- At fixed fitted reaction `f`, for mode volatilities `b`, paths `x`, cutoff `N`, weights
 from `lam, α`, and horizon `T`, write `A` for the weighted reaction integral minus the weighted
 self-integral and `D` for the energy. If `D > 0`, a candidate `z` maximizes `u A − u² D/2`
-over all real `u` exactly when `z` is the quotient in (21). This is an unconstrained fit.
+over all real `u` exactly when `z` is the quotient in (21). This is an unconstrained contrast fit
+for arbitrary `b`. Its likelihood interpretation uses `α = γ`, positive `λₖ`, and independent
+noises with `bₖ² = σ² λₖ^(-2γ)` for a common `σ > 0`; the algebraic equivalence does not.
 Sources: Pasemann et al., arXiv:2005.09421, §2.2, first score equation and (21);
 uniqueness by completing the square is derived here. -/
 theorem maximizes_iff (lam b : ℕ → ℝ) (α T : ℝ) (N : ℕ) (x f : ℕ → ℝ → ℝ)
