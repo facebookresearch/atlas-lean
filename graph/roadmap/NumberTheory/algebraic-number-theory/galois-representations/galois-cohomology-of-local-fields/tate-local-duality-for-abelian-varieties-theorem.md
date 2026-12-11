@@ -7,14 +7,14 @@ $H^r(K, A) = H^r(G, A(\bar K))$. The groups $A(K)$ and $A^\vee(K)$ carry the top
 group $M$ with a topology, $M^* = \operatorname{Hom}_{\mathrm{cts}}(M, \mathbb{Q}/\mathbb{Z})$ is the group of continuous characters of
 finite order, and $M$ is of cofinite type if it is torsion and its kernel of multiplication by $m$ is finite for every
 integer $m \ge 1$. Let $\alpha^r(K, A) \colon \operatorname{Ext}^r_K(A, \mathbb{G}_m) \to H^{2-r}(K, A)^*$ be the maps of
-[the local duality maps of an abelian variety](proof-of-tate-local-duality-for-abelian-varieties/local-duality-maps-of-an-abelian-variety.md).
+[the local duality maps of an abelian variety](tate-local-duality-for-abelian-varieties-proof/local-duality-maps-of-an-abelian-variety.md).
 
 1. **The duality maps.** $\alpha^1(K, A)$ is an isomorphism of compact groups
    $\operatorname{Ext}^1_K(A, \mathbb{G}_m) \to H^1(K, A)^*$, and $\alpha^2(K, A)$ is an isomorphism of torsion groups of cofinite
    type $\operatorname{Ext}^2_K(A, \mathbb{G}_m) \to A(K)^*$. For $r \ne 1, 2$, $\operatorname{Ext}^r_K(A, \mathbb{G}_m)$ and
    $H^{2-r}(K, A)$ are both zero.
 2. **The duality.** Replacing $\operatorname{Ext}^{r+1}_K(A, \mathbb{G}_m)$ by $H^r(K, A^\vee)$ through the isomorphisms of
-   [the Galois cohomology of the dual abelian variety as Ext groups](proof-of-tate-local-duality-for-abelian-varieties/cohomology-of-the-dual-abelian-variety-as-ext-groups.md)
+   [the Galois cohomology of the dual abelian variety as Ext groups](tate-local-duality-for-abelian-varieties-proof/cohomology-of-the-dual-abelian-variety-as-ext-groups.md)
    gives a canonical pairing
 
     $$H^r(K, A^\vee) \times H^{1-r}(K, A) \to \mathbb{Q}/\mathbb{Z},$$
@@ -36,19 +36,19 @@ $H^r(K, A^t_n) \times H^{2-r}(K, A_n) \to H^2(K, \mathbb{G}_m)$ defined by the $
 
 ## Depends on
 
-- [The local duality maps of an abelian variety](proof-of-tate-local-duality-for-abelian-varieties/local-duality-maps-of-an-abelian-variety.md), for $\alpha^r(K, A)$
-- [The Galois cohomology of the dual abelian variety as Ext groups](proof-of-tate-local-duality-for-abelian-varieties/cohomology-of-the-dual-abelian-variety-as-ext-groups.md), for $H^r(K, A^\vee) \cong \operatorname{Ext}^{r+1}_K(A, \mathbb{G}_m)$, which defines the pairing of item 2
+- [The local duality maps of an abelian variety](tate-local-duality-for-abelian-varieties-proof/local-duality-maps-of-an-abelian-variety.md), for $\alpha^r(K, A)$
+- [The Galois cohomology of the dual abelian variety as Ext groups](tate-local-duality-for-abelian-varieties-proof/cohomology-of-the-dual-abelian-variety-as-ext-groups.md), for $H^r(K, A^\vee) \cong \operatorname{Ext}^{r+1}_K(A, \mathbb{G}_m)$, which defines the pairing of item 2
 - [Ext groups of commutative algebraic groups and their pairing with Galois cohomology](../../../../AlgebraicGeometry/group-schemes/ext-groups-of-commutative-algebraic-groups.md), for $\operatorname{Ext}^r_K$ and $H^r(K, -)$
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $A^\vee$
 
 ## Proof depends on
 
-- [Injectivity of the local duality map of an abelian variety](proof-of-tate-local-duality-for-abelian-varieties/injectivity-of-the-local-duality-map.md), for the injectivity of $\alpha^1(K, A)$ and of the maps $A^\vee(K)^{(n)} \to (H^1(K, A)_n)^*$
-- [The local duality of an abelian variety and of its n-torsion](proof-of-tate-local-duality-for-abelian-varieties/local-duality-of-an-abelian-variety-and-of-its-n-torsion.md), for the diagram, whose case $r = 0$ gives the vanishing of $H^2(K, A)$ and whose surjectivity gives that of $\alpha^2(K, A)$
+- [Injectivity of the local duality map of an abelian variety](tate-local-duality-for-abelian-varieties-proof/injectivity-of-the-local-duality-map.md), for the injectivity of $\alpha^1(K, A)$ and of the maps $A^\vee(K)^{(n)} \to (H^1(K, A)_n)^*$
+- [The local duality of an abelian variety and of its n-torsion](tate-local-duality-for-abelian-varieties-proof/local-duality-of-an-abelian-variety-and-of-its-n-torsion.md), for the diagram, whose case $r = 0$ gives the vanishing of $H^2(K, A)$ and whose surjectivity gives that of $\alpha^2(K, A)$
 - [Cohomological dimension and finiteness for p-adic fields](cohomological-dimension-of-p-adic-fields.md), for $\operatorname{cd}(G) = 2$, which gives $H^r(K, A) = 0$ for $r > 2$
-- [The orders of the groups in the local duality of an abelian variety](proof-of-tate-local-duality-for-abelian-varieties/orders-in-the-local-duality-of-an-abelian-variety.md), for the comparison of orders
-- [The Galois cohomology of the dual abelian variety as Ext groups](proof-of-tate-local-duality-for-abelian-varieties/cohomology-of-the-dual-abelian-variety-as-ext-groups.md), for the vanishing of $\operatorname{Ext}^r_K(A, \mathbb{G}_m)$ for $r \ne 1, 2$ and the identification of $\alpha^2(K, A)$ with a map $H^1(K, A^\vee) \to A(K)^*$
+- [The orders of the groups in the local duality of an abelian variety](tate-local-duality-for-abelian-varieties-proof/orders-in-the-local-duality-of-an-abelian-variety.md), for the comparison of orders
+- [The Galois cohomology of the dual abelian variety as Ext groups](tate-local-duality-for-abelian-varieties-proof/cohomology-of-the-dual-abelian-variety-as-ext-groups.md), for the vanishing of $\operatorname{Ext}^r_K(A, \mathbb{G}_m)$ for $r \ne 1, 2$ and the identification of $\alpha^2(K, A)$ with a map $H^1(K, A^\vee) \to A(K)^*$
 
 ## Sources
 

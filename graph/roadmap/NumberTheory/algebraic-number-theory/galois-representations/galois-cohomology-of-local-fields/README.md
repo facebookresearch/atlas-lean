@@ -16,5 +16,5 @@ $\operatorname{Gal}(\mathbb{C}/\mathbb{R})$, following Neukirch–Schmidt–Wing
 - [Galois cohomology of ℓ-adic representations of a p-adic field](galois-cohomology-of-l-adic-representations.md)
 - [Tate duality for the real numbers](tate-duality-for-the-real-numbers.md)
 - [Tate local duality for abelian varieties](tate-local-duality-for-abelian-varieties-theorem.md)
-- [Proof of Tate local duality for abelian varieties](proof-of-tate-local-duality-for-abelian-varieties/README.md)
+- [Proof of Tate local duality for abelian varieties](tate-local-duality-for-abelian-varieties-proof/README.md)
 - [Tate local duality for abelian varieties over the real numbers](tate-local-duality-for-abelian-varieties-over-the-real-numbers.md)
