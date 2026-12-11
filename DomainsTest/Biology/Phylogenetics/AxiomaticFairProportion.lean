@@ -16,7 +16,9 @@ open Cslib.Bioinformatics.Phylogenetics.Splits
 
 private def star : Finset (Finset Bool) := {univ, {true}, {false}}
 
-private theorem isHierarchy_star : IsHierarchy univ star := by decide
+private theorem isHierarchy_star : IsHierarchy univ star := by
+  unfold IsHierarchy
+  decide
 
 example {γ : Finset (Finset Bool) → Finset Bool → Bool → ℝ} (h : IsDiversityIndex γ)
     (ℓ : Finset Bool → ℝ) : allocationScore γ star ℓ true = ℓ {true} := by

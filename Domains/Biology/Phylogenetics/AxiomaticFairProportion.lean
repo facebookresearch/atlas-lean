@@ -10,6 +10,8 @@ module
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import Domains.Biology.Phylogenetics.FairProportionShapley
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -210,5 +212,188 @@ theorem contractionContinuous_iff_fairProportion {γ : Finset (Finset X) → Fin
     have hD' : D ∈ H.erase univ :=
       mem_erase.mpr ⟨(mem_erase.mp hD).1, mem_of_mem_erase (mem_of_mem_erase hD)⟩
     rw [coeff (hierarchy_erase hH hC hi) hD, coeff hH hD']
+
+/-- For a finite leaf set, a hierarchy `H` and real edge lengths `ℓ`, the space of index
+score vectors consists of the scores of all diversity indices on those leaves, using the
+non-root clusters of `H` as the edges. Positive edge lengths give the source's space.
+
+Sources: K. Manson and M. Steel, *Spaces of Phylogenetic Diversity Indices: Combinatorial and
+Geometric Properties* (2023), Definitions 3–4, doi:10.1007/s11538-023-01183-y. -/
+def scoreSpace (H : Finset (Finset X)) (ℓ : Finset X → ℝ) : Set (X → ℝ) :=
+  {v | ∃ γ, IsDiversityIndex γ ∧ v = allocationScore γ H ℓ}
+
+/-! ### Indices that distinguish leaves not belonging to cherries
+
+At clusters of a specified size, share the length among the leaves outside all two-leaf
+subclusters, unless there are none. At all other clusters use the uniform distribution. These
+rules apply to every tree, not just to the tree used in the example.
+-/
+
+private def outsideCherries (H : Finset (Finset X)) (C : Finset X) : Finset X :=
+  C.filter fun x => ∀ B ∈ H, B ⊆ C → B.card = 2 → x ∉ B
+
+private def recipients (k : ℕ) (H : Finset (Finset X)) (C : Finset X) : Finset X :=
+  if C.card = k ∧ (outsideCherries H C).Nonempty then outsideCherries H C else C
+
+private def preferred (k : ℕ) (H : Finset (Finset X)) (C : Finset X) (x : X) : ℝ :=
+  if x ∈ recipients k H C then 1 / ((recipients k H C).card : ℝ) else 0
+
+private theorem recipients_map {H K : Finset (Finset X)} {C D : Finset X} (σ : Equiv.Perm X)
+    (hCD : C.map σ.toEmbedding = D)
+    (fwd : ∀ B ∈ H, B ⊆ C → B.map σ.toEmbedding ∈ K)
+    (bwd : ∀ B ∈ K, B ⊆ D → B.map σ.symm.toEmbedding ∈ H) (k : ℕ) :
+    (recipients k H C).map σ.toEmbedding = recipients k K D := by
+  subst D
+  have aux {P Q : Finset (Finset X)} {A : Finset X} (π : Equiv.Perm X)
+      (back : ∀ B ∈ Q, B ⊆ A.map π.toEmbedding → B.map π.symm.toEmbedding ∈ P)
+      {x} (hx : x ∈ outsideCherries P A) : π x ∈ outsideCherries Q (A.map π.toEmbedding) := by
+    obtain ⟨ha, hn⟩ := mem_filter.mp hx
+    refine mem_filter.mpr ⟨mem_map_of_mem _ ha, fun B hB hBA hc hxB => ?_⟩
+    apply hn (B.map π.symm.toEmbedding) (back _ hB hBA) ((map_symm_subset).mpr hBA)
+      (by simpa using hc)
+    simpa [mem_map_equiv] using hxB
+  have he : (outsideCherries H C).map σ.toEmbedding = outsideCherries K (C.map σ.toEmbedding) := by
+    ext y
+    rw [mem_map_equiv]
+    constructor
+    · intro hy
+      simpa using aux σ bwd hy
+    · intro hy
+      have rev : ∀ B ∈ H, B ⊆ (C.map σ.toEmbedding).map σ.symm.toEmbedding →
+          B.map σ.symm.symm.toEmbedding ∈ K := by simpa using fwd
+      simpa using aux σ.symm rev hy
+  have hn : (outsideCherries K (C.map σ.toEmbedding)).Nonempty ↔
+      (outsideCherries H C).Nonempty := by rw [← he, map_nonempty]
+  simp only [recipients, card_map, hn]
+  split_ifs <;> first | exact he | rfl
+
+private theorem preferred_isIndex (k : ℕ) : IsDiversityIndex (preferred (X := X) k) where
+  nonneg := by intros; unfold preferred; split_ifs <;> positivity
+  sum_eq_one := by
+    intro H C hH hC
+    have hn : (recipients k H C).Nonempty := by
+      unfold recipients
+      split_ifs with h
+      · exact h.2
+      · exact (hH.2.1 _ (mem_of_mem_erase hC)).1
+    have hc : ((recipients k H C).card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.card_pos.ne'
+    simp [preferred, sum_ite_mem, hc]
+  descent := by
+    intro H C _ _ x hx
+    have hs : recipients k H C ⊆ C := by
+      unfold recipients
+      split_ifs <;> first | exact filter_subset .. | exact Subset.rfl
+    simp [preferred, fun hh => hx (hs hh)]
+  neutral := by
+    intro H K C D _ _ _ _ σ he fwd bwd x _
+    have hm := recipients_map σ he fwd bwd k
+    rw [preferred, preferred, ← hm]
+    simp [mem_map_equiv]
+
+/-! ### A seven-leaf hierarchy with two copies of an asymmetric three-leaf subtree -/
+
+private abbrev Taxon := Fin 7
+private abbrev six : Finset Taxon := {0, 1, 2, 3, 4, 5}
+private abbrev leftThree : Finset Taxon := {0, 1, 2}
+private abbrev rightThree : Finset Taxon := {3, 4, 5}
+private abbrev leftTwo : Finset Taxon := {1, 2}
+private abbrev rightTwo : Finset Taxon := {4, 5}
+
+/-- The hierarchy on the seven leaves `0,…,6` with topology
+`(6,((0,(1,2)),(3,(4,5))))`. Its proper nonsingleton clusters are the six-leaf clade,
+its two three-leaf clades and their two cherries.
+
+Sources: constructed here for the score space of Manson and Steel (2023), Definitions 2–4,
+doi:10.1007/s11538-023-01183-y. -/
+def twinTriplets : Finset (Finset (Fin 7)) :=
+  {univ, six, leftThree, rightThree, leftTwo, rightTwo, {0}, {1}, {2}, {3}, {4}, {5}, {6}}
+
+/-- On the hierarchy `(6,((0,(1,2)),(3,(4,5))))`, assign length two to the six-leaf clade,
+length `L` to the clade `{3,4,5}`, and length one to all remaining edges. The leaf and cluster
+coordinates are fixed for every real `L`; the edge lengths are positive when `0 < L`.
+
+Sources: constructed here for the score space of Manson and Steel (2023), Definitions 2–4,
+doi:10.1007/s11538-023-01183-y. -/
+def twinLengths (L : ℝ) (C : Finset (Fin 7)) : ℝ :=
+  if C = six then 2 else if C = rightThree then L else 1
+
+private theorem twin_hierarchy : IsHierarchy univ twinTriplets := by unfold IsHierarchy; decide
+
+private def symmetries : Fin 3 → Equiv.Perm Taxon :=
+  ![Equiv.swap 1 2, Equiv.swap 4 5,
+    (Equiv.swap 0 3).trans ((Equiv.swap 1 4).trans (Equiv.swap 2 5))]
+
+private theorem transport {γ : Finset (Finset Taxon) → Finset Taxon → Taxon → ℝ}
+    (h : IsDiversityIndex γ) {C D : Finset Taxon} {x y : Taxon} (s : Fin 3)
+    (hC : C ∈ twinTriplets.erase univ) (hD : D ∈ twinTriplets.erase univ)
+    (he : C.map (symmetries s).toEmbedding = D) (hx : x ∈ C) (hy : symmetries s x = y) :
+    γ twinTriplets C x = γ twinTriplets D y := by
+  have fwd : ∀ i B, B ∈ twinTriplets → B.map (symmetries i).toEmbedding ∈ twinTriplets := by decide
+  have bwd : ∀ i B, B ∈ twinTriplets → B.map (symmetries i).symm.toEmbedding ∈ twinTriplets := by
+    decide
+  exact hy ▸ h.neutral twin_hierarchy twin_hierarchy hC hD _ he (fun B hB _ => fwd s B hB)
+    (fun B hB _ => bwd s B hB) x hx
+
+private noncomputable def direction (L : ℝ) : Taxon → ℝ := ![1, -1/2, -1/2, L, -L/2, -L/2, 0]
+
+private noncomputable def offset (L : ℝ) : Taxon → ℝ :=
+  ![1, 5/2, 5/2, 1, 2+L/2, 2+L/2, 1]
+
+private theorem sum_twin_edges (f : Finset Taxon → ℝ) :
+    ∑ C ∈ twinTriplets.erase univ, f C = f six + (f leftThree + (f rightThree +
+      (f leftTwo + (f rightTwo + (f {0} + (f {1} + (f {2} + (f {3} + (f {4} +
+        (f {5} + f {6})))))))))) := by
+  rw [show twinTriplets.erase univ = {six, leftThree, rightThree, leftTwo, rightTwo,
+    {0}, {1}, {2}, {3}, {4}, {5}, {6}} by decide]
+  simp (disch := decide) only [sum_insert, sum_singleton]
+
+-- Each automorphism here is one of the two cherry flips or the swap of the triplets.
+private theorem score_form {γ : Finset (Finset Taxon) → Finset Taxon → Taxon → ℝ}
+    (h : IsDiversityIndex γ) (L : ℝ) :
+    allocationScore γ twinTriplets (twinLengths L) = offset L +
+      (2 * γ twinTriplets six 0) • direction 1 + γ twinTriplets leftThree 0 • direction L := by
+  let g := γ twinTriplets
+  have eqs {C D : Finset Taxon} {x y : Taxon} (s : Fin 3)
+      (hc : C ∈ twinTriplets.erase univ := by decide) (hd : D ∈ twinTriplets.erase univ := by decide)
+      (he : C.map (symmetries s).toEmbedding = D := by decide) (hx : x ∈ C := by decide)
+      (hy : symmetries s x = y := by decide) : g C x = g D y := transport h s hc hd he hx hy
+  have h03 : g six 3 = g six 0 := eqs 2
+  have h12 : g six 2 = g six 1 := eqs 0
+  have h14 : g six 4 = g six 1 := eqs 2
+  have h25 : g six 5 = g six 2 := eqs 2
+  have hl : g leftThree 2 = g leftThree 1 := eqs 0
+  have hr0 : g rightThree 3 = g leftThree 0 := eqs 2
+  have hr1 : g rightThree 4 = g leftThree 1 := eqs 2
+  have hr2 : g rightThree 5 = g leftThree 2 := eqs 2
+  have ha : g leftTwo 2 = g leftTwo 1 := eqs 0
+  have hb : g rightTwo 5 = g rightTwo 4 := eqs 1
+  have col (C : Finset Taxon) (hc : C ∈ twinTriplets.erase univ := by decide) :
+      ∑ x ∈ C, g C x = 1 := (coefficient_bounds h twin_hierarchy hc).2.1
+  have hs := col six
+  have ht := col leftThree
+  have hA := col leftTwo
+  have hB := col rightTwo
+  simp (disch := decide) only [six, leftThree, leftTwo, rightTwo, sum_insert, sum_singleton]
+    at hs ht hA hB
+  have ep (i : Taxon) : ({i} : Finset Taxon) ∈ twinTriplets.erase univ := by fin_cases i <;> decide
+  have single (i x : Taxon) : g {i} x = if x = i then 1 else 0 := by
+    split_ifs with he
+    · exact he ▸ (coefficient_bounds h twin_hierarchy (ep i)).2.2 i rfl
+    · exact h.descent twin_hierarchy (ep i) x (by simpa using he)
+  have vanish (C : Finset Taxon) (x : Taxon) (hC : C ∈ twinTriplets.erase univ) (hx : x ∉ C) :
+      g C x = 0 := h.descent twin_hierarchy hC x hx
+  have deepSix : g six 1 = (1 - 2 * g six 0) / 4 := by linarith only [hs, h03, h12, h14, h25]
+  have deepThree : g leftThree 1 = (1 - g leftThree 0) / 2 := by linarith only [ht, hl]
+  have cA : g leftTwo 1 = 1 / 2 := by linarith only [hA, ha]
+  have cB : g rightTwo 4 = 1 / 2 := by linarith only [hB, hb]
+  funext x
+  change (∑ C ∈ twinTriplets.erase univ, g C x * twinLengths L C) =
+    (offset L + (2 * g six 0) • direction 1 + g leftThree 0 • direction L) x
+  rw [sum_twin_edges]
+  fin_cases x <;>
+    simp (disch := decide) only [single, vanish, twinLengths, if_pos, if_neg, hr2, hr1, hr0, h25,
+      h14, h12, h03, hl, ha, hb, cA, cB, deepSix, deepThree, offset, direction, Pi.add_apply,
+      Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_succ, Matrix.cons_val_fin_one]
+    <;> norm_num <;> ring
 
 end Domains.Biology.Phylogenetics.AxiomaticFairProportion
