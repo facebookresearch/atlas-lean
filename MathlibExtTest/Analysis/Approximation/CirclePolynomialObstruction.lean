@@ -16,6 +16,10 @@ open scoped ComplexConjugate
 example : ∃ p : ℂ[X], ∀ z ∈ sphere (0 : ℂ) 1, ‖conj z - p.eval z‖ ≤ 1 :=
   (exists_polynomial_approx_conj_on_circle_iff 1).mpr le_rfl
 
+-- The zero polynomial realizes the minimum at every point of the circle.
+example (z : ℂ) (hz : z ∈ sphere (0 : ℂ) 1) : ‖conj z - (0 : ℂ[X]).eval z‖ = 1 := by
+  simpa using (mem_sphere_zero_iff_norm.mp hz)
+
 -- Even complex coefficients cannot attain an error of one half.
 example : ¬ ∃ p : ℂ[X], ∀ z ∈ sphere (0 : ℂ) 1, ‖conj z - p.eval z‖ ≤ 1 / 2 :=
   fun h => (by norm_num : ¬ (1 : ℝ) ≤ 1 / 2) ((exists_polynomial_approx_conj_on_circle_iff _).mp h)
