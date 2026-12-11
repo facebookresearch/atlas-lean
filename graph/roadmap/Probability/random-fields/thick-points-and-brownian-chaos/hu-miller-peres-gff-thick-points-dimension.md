@@ -16,6 +16,8 @@ Almost surely $\mathcal T_2$ is nonempty, and for each fixed $\gamma>2$, $\mathc
 - [Circle averages of the planar GFF](../gaussian-multiplicative-chaos/circle-average-process-of-the-gff.md)
 - [Thick points of the planar Gaussian free field](thick-points-of-planar-gff.md)
 - [Has Smooth Boundary](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/has-smooth-boundary.md): $D$ is an open subset of $\mathbb C$ with smooth boundary in this sense.
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md): for the maps $\varphi$ in the conformal radius.
 - [Hausdorff measure](../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md): $\dim_{\mathrm H}$ is the Hausdorff dimension, the infimum of nonnegative exponents at which the Hausdorff measure is zero.
 

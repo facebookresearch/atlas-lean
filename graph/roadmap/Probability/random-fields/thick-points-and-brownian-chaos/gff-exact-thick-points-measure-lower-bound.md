@@ -13,6 +13,7 @@ For $\gamma=0$, almost surely $\mathcal H^2(\mathcal T_0)=\mathcal H^2(D)$. At $
 - [Circle averages of the planar GFF](../gaussian-multiplicative-chaos/circle-average-process-of-the-gff.md)
 - [Continuum zero-boundary Gaussian free field](../gaussian-free-field/continuum-gaussian-free-field.md)
 - [Has Smooth Boundary](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/has-smooth-boundary.md): $D$ is an open subset of $\mathbb C$ with smooth boundary in this sense.
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Thick points of the planar Gaussian free field](thick-points-of-planar-gff.md)
 - [Hausdorff measure](../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md)
 
@@ -23,6 +24,7 @@ For $\gamma=0$, almost surely $\mathcal H^2(\mathcal T_0)=\mathcal H^2(D)$. At $
 - [Circle averages of the planar GFF](../gaussian-multiplicative-chaos/circle-average-process-of-the-gff.md)
 - [Hewitt–Savage zero–one law](../../foundations/hewitt-savage-zero-one-law/hewitt-savage-zero-one-general.md)
 - [The Paley–Zygmund inequality](../../concentration-inequalities/paley-zygmund.md)
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md), for the case $\gamma=0$.
 
 ## Expansion
 
