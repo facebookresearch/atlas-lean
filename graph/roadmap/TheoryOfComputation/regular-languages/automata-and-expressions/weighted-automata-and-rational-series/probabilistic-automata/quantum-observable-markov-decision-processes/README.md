@@ -1,23 +1,22 @@
 # Quantum observable Markov decision processes
 
-The controller chooses a measurement, observes its outcome and updates the quantum state. Can it reach a specified absorbing goal with probability one by some finite time? This is undecidable in the quantum model, but decidable for a finite classical POMDP with an observable absorbing goal.
+The controller chooses a measurement, observes its outcome and updates the quantum state. Barry, Barry and Aaronson state in Theorems 10 and 14 that reaching an absorbing goal with probability one by a common finite time is undecidable for goal QOMDPs but decidable for finite classical POMDPs with an observable absorbing goal.
 
 ## Quantum goal reachability
 
 - [Goal quantum observable Markov decision processes](goal-qomdp.md)
 - [The measurement-occurrence construction](qmop-construction.md)
 - [Goal branches and policy paths in the measurement-occurrence construction](qmop-policy-paths.md)
-- [From a killing word to a stationary quantum policy](stationary-policy-from-killing-word.md)
-- [Reduction from measurement occurrence to quantum goal reachability](qmop-reachability-reduction.md)
-- [Undecidability of goal-state reachability for QOMDPs](quantum-goal-reachability-undecidable.md)
+- [A successful stationary quantum policy yields an impossible measurement word](qmop-reachability-reduction.md)
+- [Time-dependent replay of an impossible measurement word](qmop-killing-word-replay.md)
 
 ## Classical goal reachability
+
+The qualitative input consists of the positive entries of the initial belief, transition tables, and observation tables. These supports may be supplied directly or read from exact rational tables. The policies being compared are deterministic and stationary on beliefs or on their supports.
 
 - [The binary probability MDP of a goal POMDP](binary-probability-mdp.md)
 - [Support of a classical belief update](belief-support-update.md)
 - [Goal reachability in the belief and binary probability MDPs](support-reachability-equivalence.md)
-- [Checking a stationary policy on a finite MDP support graph](finite-mdp-goal-reachability.md)
-- [Decidability of goal-state reachability for POMDPs](classical-goal-reachability-decidable.md)
 
 ## A different policy question
 

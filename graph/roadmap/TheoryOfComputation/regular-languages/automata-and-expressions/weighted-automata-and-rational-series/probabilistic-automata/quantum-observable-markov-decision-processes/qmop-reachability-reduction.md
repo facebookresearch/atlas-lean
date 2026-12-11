@@ -1,14 +1,12 @@
-# Reduction from measurement occurrence to quantum goal reachability
+# A successful stationary quantum policy yields an impossible measurement word
 
-Let $K_1,\ldots,K_m$ be the Kraus matrices of an instance of the quantum measurement occurrence problem, and construct $Q(K)$ with initial state $\rho_0=I_{d+1}/(d+1)$ and absorbing goal $\rho_g=ee^\dagger$, where $d$ is the dimension of the original measurement and $e$ is the last standard basis vector in the enlarged space.
+Let $K_1,\ldots,K_m$ be the Kraus matrices of a measurement on $\mathbb C^d$. In the associated goal process $Q(K)$, the initial state is $I_{d+1}/(d+1)$ and the goal $\rho_g$ is the projection onto the last coordinate. Suppose a deterministic stationary policy, assigning one action to each current density matrix, gives $\Pr(\rho_n=\rho_g)=1$ at a finite time $n\ge 1$.
 
-There is a deterministic stationary policy for $Q(K)$, choosing one action per current density matrix, and a finite time $n$ at which the state is $\rho_g$ with probability one if and only if there is a nonempty finite sequence of outcome indices $i_1,\ldots,i_\ell$ such that
+Then the measurement has an impossible outcome word. Specifically, if $i_1,\ldots,i_n$ are the indices of the actions selected along the policy path up to time $n$, their product in chronological order of application satisfies
 
 $$
-K_{i_1}^\dagger\cdots K_{i_\ell}^\dagger K_{i_\ell}\cdots K_{i_1}=0.
+L^\dagger L=0,\qquad L=K_{i_n}\cdots K_{i_1}.
 $$
-
-The right-hand side is the measurement occurrence question: can a finite outcome sequence be impossible even from a full-rank input state?
 
 ## Depends on
 
@@ -18,8 +16,7 @@ The right-hand side is the measurement occurrence question: can a finite outcome
 ## Proof depends on
 
 - [Goal branches and policy paths in the measurement-occurrence construction](qmop-policy-paths.md)
-- [From a killing word to a stationary quantum policy](stationary-policy-from-killing-word.md)
 
 ## Sources
 
-- Jennifer Barry, Daniel T. Barry and Scott Aaronson, “Quantum partially observable Markov decision processes,” [*Physical Review A* **90**, 032311 (2014)](https://doi.org/10.1103/PhysRevA.90.032311). Numbering of [arXiv:1406.2858v2](https://arxiv.org/abs/1406.2858v2): Section IV.A, Definition 4 and the two directions in the proof of Theorem 10.
+- Jennifer Barry, Daniel T. Barry and Scott Aaronson, “Quantum partially observable Markov decision processes,” [*Physical Review A* **90**, 032311 (2014)](https://doi.org/10.1103/PhysRevA.90.032311). Numbering of [arXiv:1406.2858v2](https://arxiv.org/abs/1406.2858v2): Section IV.A, Definition 4, Lemma 9 and the direction from a successful policy to a measurement word in the proof of Theorem 10.
