@@ -21,7 +21,7 @@ import Mathlib.Tactic.NormNum
 /-! # Three signed unit orbits for a generalized Pell equation -/
 
 namespace MetaMathlibExt
-local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
+local instance tspoanontsInst1 : Fact (Nat.Prime 3) := ⟨by decide⟩
 private abbrev R := Zsqrtd 19
 private def u : Rˣ := Units.mkOfMulEqOne ⟨170,39⟩ ⟨170,-39⟩ (by decide)
 private def reps : Fin 3 → R := ![⟨6,0⟩,⟨44,10⟩,⟨44,-10⟩]
