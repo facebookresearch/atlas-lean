@@ -1,4 +1,4 @@
-# Primes of $\mathbb{Z}(\sqrt{d})$ have prime-power norm
+# Primes of $\mathbb{Z}[\sqrt{d}]$ have prime-power norm
 
 Let $d < 0$ be an integer and let
 $N(a + b\sqrt{d}) = a^2 - db^2$ be the norm on the ring $\mathbb{Z}[\sqrt{d}]$ of numbers

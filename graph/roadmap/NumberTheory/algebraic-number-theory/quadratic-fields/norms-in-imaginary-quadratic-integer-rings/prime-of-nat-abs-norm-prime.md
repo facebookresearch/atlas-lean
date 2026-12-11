@@ -1,4 +1,4 @@
-# Elements of $\mathbb{Z}(\sqrt{d})$ of prime norm are prime
+# Elements of $\mathbb{Z}[\sqrt{d}]$ of prime norm are prime
 
 Let $d$ be an integer such that
 the ring $\mathbb{Z}[\sqrt{d}]$ of formal expressions $a + b\sqrt{d}$ with $a, b \in \mathbb{Z}$

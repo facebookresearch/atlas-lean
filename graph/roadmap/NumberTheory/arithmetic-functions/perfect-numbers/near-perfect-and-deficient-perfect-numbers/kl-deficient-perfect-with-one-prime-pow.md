@@ -1,4 +1,4 @@
-# Prime powers that are $(1,\ell)$-deficient-perfect with a given divisor
+# Prime powers that are $[1,\ell]$-deficient-perfect with a given divisor
 
 Let $p$ be a
 prime, let $a$, $\ell$ and $d$ be natural numbers, and write $\sigma_1(m)$ for the sum of the

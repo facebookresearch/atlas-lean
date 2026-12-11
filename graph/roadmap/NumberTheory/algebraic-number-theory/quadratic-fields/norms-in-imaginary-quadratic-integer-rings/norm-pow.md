@@ -1,4 +1,4 @@
-# The norm of a power in $\mathbb{Z}(\sqrt{d})$
+# The norm of a power in $\mathbb{Z}[\sqrt{d}]$
 
 Let $d$ be an integer and let
 $N(a + b\sqrt{d}) = a^2 - db^2$ be the norm on the ring $\mathbb{Z}[\sqrt{d}]$ of formal

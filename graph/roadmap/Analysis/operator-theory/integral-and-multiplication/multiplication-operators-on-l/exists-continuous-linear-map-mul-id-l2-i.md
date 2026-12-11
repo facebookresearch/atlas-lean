@@ -1,4 +1,4 @@
-# Multiplication by $t$ is bounded on $L^2((0,1))$
+# Multiplication by $t$ is bounded on $L^2([0,1])$
 
 Let $L^2([0,1])$ be the space of real
 square-integrable functions for Lebesgue measure on $[0,1]$. There is a bounded linear operator

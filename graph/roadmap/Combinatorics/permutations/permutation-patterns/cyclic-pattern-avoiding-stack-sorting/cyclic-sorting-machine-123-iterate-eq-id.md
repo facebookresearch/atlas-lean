@@ -1,4 +1,4 @@
-# Reduction and iterates of $SC_{(123)}$
+# Reduction and iterates of $SC_{[123]}$
 
 Let $\pi$ be a permutation of
 $[n] = \{1, \dots, n\}$, written as a sequence, let $\mathrm{red}(\pi)$ be its reduction, of

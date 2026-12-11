@@ -1,4 +1,4 @@
-# $(k,\ell)$-near-perfect with a given divisor
+# $[k,\ell]$-near-perfect with a given divisor
 
 For natural numbers $k$, $\ell$, $n$ and
 $d$, the number $n$ is $[k,\ell]$-near-perfect with divisor $d$ when $d$ is a proper divisor of

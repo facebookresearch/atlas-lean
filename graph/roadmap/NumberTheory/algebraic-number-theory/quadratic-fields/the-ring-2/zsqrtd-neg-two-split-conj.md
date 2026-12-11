@@ -1,4 +1,4 @@
-# Conjugate factorization of an odd prime in $\mathbb{Z}(\sqrt{-2})$
+# Conjugate factorization of an odd prime in $\mathbb{Z}[\sqrt{-2}]$
 
 Let $p$ be an odd
 prime number and let $\pi = a + b\sqrt{-2}$ be an element of $\mathbb{Z}[\sqrt{-2}]$ whose norm

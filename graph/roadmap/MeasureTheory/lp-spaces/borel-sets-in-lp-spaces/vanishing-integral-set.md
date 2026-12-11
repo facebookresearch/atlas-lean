@@ -1,4 +1,4 @@
-# Functions with vanishing integrals over $(0, L)$
+# Functions with vanishing integrals over $[0, L]$
 
 For $0 \le p \le \infty$, this is the set
 of real-valued $f \in L^p(\mathbb{R})$ (with respect to Lebesgue measure) such that
