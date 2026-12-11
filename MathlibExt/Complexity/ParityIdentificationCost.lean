@@ -24,8 +24,8 @@ vector from the answers already seen. For a hidden binary vector $a$, the oracle
 $q$ is their inner product modulo two. After $d$ steps the transcript consists of $d$ bits.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §1.7, Exercise 1.27, p. 38.
-The transcript makes the deterministic query model explicit. -/
+May 2021 edition, Exercise 1.27, p. 38, asks for the number of queries needed to determine a
+binary linear function. The adaptive answer-history representation is defined here. -/
 def parityAnswers {n : ℕ} (ask : List (ZMod 2) → Fin n → ZMod 2) (a : Fin n → ZMod 2) :
     (d : ℕ) → Fin d → ZMod 2
   | 0 => Fin.elim0
@@ -38,7 +38,9 @@ unknown binary linear function on $n$ bits from its values, $n$ deterministic qu
 and fewer cannot suffice in the worst case, even when queries depend on earlier answers.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §1.7, Exercise 1.27, p. 38. -/
+May 2021 edition, Exercise 1.27, p. 38, asks for necessity and sufficiency of $n$ queries for
+exact identification of a linear function. The construction and the lower bound for
+deterministic adaptive learners are proved here. -/
 theorem exact_parity_query_count (n d : ℕ) :
     (∃ (ask : List (ZMod 2) → Fin n → ZMod 2) (decode : (Fin d → ZMod 2) → Fin n → ZMod 2),
       ∀ a, decode (parityAnswers ask a d) = a) ↔ n ≤ d := by
