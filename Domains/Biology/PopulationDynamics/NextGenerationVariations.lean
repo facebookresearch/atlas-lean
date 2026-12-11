@@ -14,7 +14,7 @@ import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import MathlibExt.Analysis.Calculus.SecondDifferential
 import Mathlib.Data.Matrix.Basis
 import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Normed.Module.FiniteDimension

@@ -133,7 +133,7 @@ theorem simple_growth_sensitivities (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
     let P := vecMulVec w v
     let Z := (lam • 1 - A + P)⁻¹ - P
     ∃ (L : Matrix (Fin n) (Fin n) ℝ → ℝ) (W : Matrix (Fin n) (Fin n) ℝ → Fin n → ℝ),
-      L 0 = lam ∧ W 0 = w ∧ ContDiffAt ℝ 2 L 0 ∧
+      L 0 = lam ∧ W 0 = w ∧ ContDiffAt ℝ 2 L 0 ∧ ContDiffAt ℝ 2 W 0 ∧
       (∀ᶠ H in 𝓝 0, (A + H) *ᵥ W H = L H • W H ∧ v ⬝ᵥ W H = 1) ∧
       (∀ i j, fderiv ℝ L 0 (Matrix.single i j 1) = v i * w j) ∧
       (∀ i j k l, fderiv ℝ (fderiv ℝ L) 0 (Matrix.single i j 1) (Matrix.single k l 1) =
@@ -147,8 +147,9 @@ theorem simple_growth_sensitivities (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
           fderiv ℝ (fderiv ℝ (L ∘ B)) x h k / lam -
           fderiv ℝ (L ∘ B) x h * fderiv ℝ (L ∘ B) x k / lam ^ 2) := by
   obtain ⟨_, hz, _, hvz, _, _⟩ := EigenpairPerturbation.reduced_resolvent A lam v w hs hw hv hn
-  obtain ⟨L, W, hl, hw₀, hlreg, _, heig, hd, hh⟩ := entry_sensitivities A _ lam v w hw hn hz hvz
-  refine ⟨L, W, hl, hw₀, hlreg, heig, hd, hh, ?_⟩
+  obtain ⟨L, W, hl, hw₀, hlreg, hwreg, heig, hd, hh⟩ :=
+    entry_sensitivities A _ lam v w hw hn hz hvz
+  refine ⟨L, W, hl, hw₀, hlreg, hwreg, heig, hd, hh, ?_⟩
   intro s B x h k h0 hB
   have hL : ContDiffAt ℝ 2 L (B x) := h0 ▸ hlreg
   constructor
