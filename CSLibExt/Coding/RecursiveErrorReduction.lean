@@ -86,10 +86,11 @@ For a reducer on $k$ data and $s$ parity bits, assume that each received part is
 own budget $A$ or $B$. Twice the residual data error count must then be bounded by the
 number of actual parity errors. Neither the true payload nor the true parity is a decoder input.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §§18.3–18.4, Lemma 18.4.1, pp. 375–377 (local contract used in the
-induction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §§18.2–18.4, proof of Lemma 18.4.1, pp. 375–377. The book uses
+GEN-FLIP’s half-parity-error estimate at its graph-dependent budgets. The contract here allows
+separate integer payload and parity budgets for any supplied reducer. -/
 @[expose] def Reducer.Good {k s : ℕ} (R : Reducer k s) (A B : ℕ) : Prop :=
   ∀ x u v, hammingDist u x ≤ A → hammingDist v (R.parity x) ≤ B →
     2 * hammingDist (R.reduce u v) x ≤ hammingDist v (R.parity x)
@@ -112,10 +113,11 @@ noncomputable def base {k c : ℕ} (g : Word k → Word c) : Codec k c where
 For a binary check map $g$ on $k$ data bits with $c$ check bits, if distinct systematic
 transmissions have distance greater than $2b$, the smallest-block decoder corrects $b$ flips.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §§18.3–18.4, Algorithm and Lemma 18.4.1, pp. 375–377 (base-case
-hypothesis). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §18.4, Algorithm and Lemma 18.4.1, p. 377; Exercise 18.9, p. 378,
+asks for the base case. Here nearest-message decoding is proved correct for any systematic base
+with pairwise distance greater than 2b. -/
 theorem base_correct {k c b : ℕ} (g : Word k → Word c)
     (sep : ∀ x y, x ≠ y → 2 * b < hammingDist (Fin.append x (g x)) (Fin.append y (g y))) :
     (base g).Correct b := by
@@ -158,9 +160,11 @@ count: for the first reducer require this with at most $B$ payload errors and cl
 and for the second with up to $B$ errors in each part. If $B\le2b+1$, the composed systematic
 decoder corrects any $B$ bit flips in the full transmission.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §18.4, Lemma 18.4.1, p. 377 (integer-radius induction step). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §18.4, Lemma 18.4.1, pp. 377–378. The printed induction transfers
+βk/2 errors at the child to βk at the parent. The finite integer criterion B≤2b+1 for supplied
+child and reducer contracts is proved here. -/
 theorem grow_correct {k h c s b B : ℕ} (C : Codec h c) (R : Reducer k h) (Q : Reducer (h + c) s)
     (child : C.Correct b) (hR : R.Good B 0) (hQ : Q.Good B B) (budget : B ≤ 2 * b + 1) :
     (grow C R Q).Correct B := by
@@ -207,9 +211,11 @@ version of August 26, 2025, §18.3, p. 375 (redundancy schedule). -/
 At level $t$ of the construction with base message length $u$, there are $u2^t$ data bits
 and three times as many check bits. Thus the transmitted word has length $4u2^t$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §18.3, p. 375. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §18.3, p. 375. The book uses powers-of-two message sizes k with 3k
+check bits. Here the recursion is verified from an arbitrary base size u, giving u·2^t data
+bits and three times as many checks. -/
 theorem lengths (u t : ℕ) : dataLen u t = u * 2 ^ t ∧ checkLen u t = 3 * dataLen u t := by
   induction t with
   | zero => simp [dataLen, checkLen]
@@ -237,10 +243,12 @@ leave at most half the actual number of parity errors in the estimated payload w
 input part has at most $b2^{i+1}$ errors. Then the depth-$t$ recursive decoder returns the
 original data after at most $b2^t$ bit flips anywhere among the $4u2^t$ transmitted bits.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §§18.3–18.4, Algorithm and Lemma 18.4.1, pp. 375–378 (correctness
-conditional on local reducers). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §§18.3–18.4, Algorithm and Lemma 18.4.1, pp. 375–378. The source
+proves βk corrections for its expander-based family. Here the integer guarantee b·2^t follows
+from stated reducer contracts and base separation; neither graph construction nor runtime is
+established. -/
 theorem tower_correct {u b : ℕ} (g : Word u → Word (3 * u))
     (R : (t : ℕ) → Reducer (dataLen u (t + 1)) (dataLen u t))
     (Q : (t : ℕ) → Reducer (dataLen u t + checkLen u t) (dataLen u (t + 1)))
