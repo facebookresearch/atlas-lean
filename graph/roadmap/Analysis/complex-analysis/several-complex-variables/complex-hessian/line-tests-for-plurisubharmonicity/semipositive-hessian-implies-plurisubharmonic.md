@@ -11,7 +11,7 @@ Let $U\subseteq\mathbb C^n$ be open and $u:U\to\mathbb R$ be twice continuously 
 
 ## Proof depends on
 
-- [Complex Hessian](../complex-hessian.md): on a coordinate line the diagonal Hessian entry is one quarter of the planar Laplacian of the restriction.
+- [Complex Hessian](../complex-hessian.md): Specializing the linked real-Hessian formula to $j=k$ and using symmetry of the real Hessian gives one quarter of the slice Laplacian. Only its sign is needed here.
 
 ## Expansion
 
@@ -23,4 +23,4 @@ Attach the change of affine coordinates taking an arbitrary nonconstant line to 
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.4, Proposition 2.4.9, p. 85, with the one-variable test in Proposition 2.4.6, p. 82.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.4, Proposition 2.4.9, p. 85, using the nonnegative-Laplacian-to-subharmonic direction proved in Proposition 2.4.6, p. 82. The one-variable Wirtinger factor is posed as an exercise in Exercise 2.4.2, p. 79; the exact normalization here uses the linked Hessian formula.

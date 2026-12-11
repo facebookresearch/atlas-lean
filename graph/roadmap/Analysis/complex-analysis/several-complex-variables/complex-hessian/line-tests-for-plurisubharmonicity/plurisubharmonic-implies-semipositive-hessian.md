@@ -20,8 +20,8 @@ is positive semidefinite.
 
 ## Expansion
 
-Attach the local subharmonic-to-Laplacian direction of Proposition 2.4.6 (Exercise 2.4.14, p. 82) and the Hessian transformation under affine complex coordinates in the negative-eigenvalue argument of Proposition 2.4.9, p. 85.
+Attach the local subharmonic-to-nonnegative-Laplacian implication of Proposition 2.4.6, whose proof is posed as an exercise in Exercise 2.4.14, p. 82, and the affine Hessian change used in Proposition 2.4.9, p. 85.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.4, Proposition 2.4.9, p. 85, with the one-variable test in Proposition 2.4.6, p. 82.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.4, Proposition 2.4.9, p. 85, and the local one-variable criterion, Proposition 2.4.6, p. 82; the proof of its subharmonic-to-nonnegative-Laplacian direction is posed as an exercise in Exercise 2.4.14.
