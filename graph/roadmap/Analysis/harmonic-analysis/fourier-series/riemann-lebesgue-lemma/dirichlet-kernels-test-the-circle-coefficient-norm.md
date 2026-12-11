@@ -1,6 +1,6 @@
 # The Dirichlet kernels have divergent $L^1$ norms and bounded Fourier coefficients
 
-Let $m$ be normalized arc length on the unit circle $\mathbb T$, so $dm(e^{i\theta})=d\theta/(2\pi)$ over one period. For $N\ge0$ an integer, set $D_N(z)=\sum_{k=-N}^N z^k$ on $\mathbb T$. Write $\widehat{D_N}(j)=\int_{\mathbb T}D_N(z)\overline{z}^{\,j}\,dm(z)$ for $j\in\mathbb Z$. Then
+Let $m$ be normalized arc length on the unit circle $\mathbb T$, so $dm(e^{i\theta})=d\theta/(2\pi)$ over one period. For $N\ge1$ an integer, set $D_N(z)=\sum_{k=-N}^N z^k$ on $\mathbb T$. Write $\widehat{D_N}(j)=\int_{\mathbb T}D_N(z)\overline{z}^{\,j}\,dm(z)$ for $j\in\mathbb Z$. Then
 
 $$
 \sup_{j\in\mathbb Z}|\widehat{D_N}(j)|=1\quad\text{for each }N,
