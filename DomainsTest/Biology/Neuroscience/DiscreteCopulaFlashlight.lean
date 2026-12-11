@@ -103,5 +103,5 @@ example : (diagonalLaw.flashlight {true}).law.real (mixedOrthant {true} (fun _ =
   · rw [flashlight_mixedOrthant]
     simpa only [countPMF_cdf, show twoCounts.value 0 = half from rfl] using joint_zero
   · rw [measureReal_def, mixedOrthant, Measure.pi_pi, Fintype.prod_bool]
-    simp [unitInterval.volume_Ici, unitInterval.volume_Iic, unitInterval.coe_symm_eq, half] <;>
-      norm_num
+    simp [unitInterval.volume_Ici, unitInterval.volume_Iic, unitInterval.coe_symm_eq, half]
+    norm_num
