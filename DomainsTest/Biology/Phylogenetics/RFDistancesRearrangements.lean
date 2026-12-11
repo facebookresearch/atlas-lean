@@ -39,15 +39,22 @@ private theorem phylo (swap : Bool) : IsPhyloTree 4 (quartet swap) := by
     · exact h.reachable
     · exact h.reachable.trans h'.reachable
   refine ⟨by cases swap <;> decide, SimpleGraph.isTree_iff_connected_and_card.mpr ⟨?_, ?_⟩,
-    rfl, by decide, by decide, by cases swap <;> decide, by cases swap <;> decide⟩
+    rfl, by change ∀ v ∈ ([0, 1, 2, 3] : List ℕ), v < 6; decide,
+    by change ([0, 1, 2, 3] : List ℕ).Nodup; decide,
+    by cases swap <;> decide, by cases swap <;> decide⟩
   · exact SimpleGraph.Connected.mk fun u v => (reach u).trans (reach v).symm
   · rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
     cases swap <;> decide
 
 example : rfDist 3 (toTree (phylo false)) (toTree (phylo true)) = 2 := by
   apply rfDist_of_isNNIStep
-  refine ⟨4, 5, 1, 2, by decide, by decide, by decide, by decide, by decide, by decide,
-    by decide, ?_⟩
+  refine ⟨(4 : Fin 6), (5 : Fin 6), (1 : Fin 6), (2 : Fin 6), ?_, ?_, ?_, ?_,
+    by decide, ?_, by decide, ?_⟩
+  · exact (by decide : (graph (quartet false)).Adj 4 5)
+  · exact (by decide : (graph (quartet false)).degree 4 ≠ 1)
+  · exact (by decide : (graph (quartet false)).degree 5 ≠ 1)
+  · exact (by decide : (graph (quartet false)).Adj 4 1)
+  · exact (by decide : (graph (quartet false)).Adj 5 2)
   let φ : nniSwap (graph (quartet false)) 4 5 1 2 ≃g graph (quartet true) :=
     { Equiv.refl (Fin 6) with
       map_rel_iff' := by
