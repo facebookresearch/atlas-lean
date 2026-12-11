@@ -2,7 +2,7 @@
 
 Each player moves one copy of the same arena, but sees only an observation of the joint configuration. A symmetric equilibrium uses one policy in every role; a unilateral deviation need not use that policy. For example, in Bouyer, Markey and Vester’s six-player card tournament a player can see its own hand, count the cards held by its two neighbors, and see nothing at the other table.
 
-Bouyer, Markey and Vester state fixed-population undecidability already at three players for LTL objectives and unrestricted recall. Bounds on memory change the answer: for memoryless candidates the explicit observation tables give a PSPACE-complete problem, whereas a succinct network with a binary population gives an EXPSPACE-complete one. A binary population supplied as input, an existential choice of population, and a single policy required to work at every size are three different questions.
+Bouyer, Markey and Vester state fixed-population undecidability already at three players for LTL objectives and unrestricted recall. For constrained memoryless existence the journal reports PSPACE-completeness with explicit observation tables (Theorem 28) and EXPSPACE-completeness for its succinct input with a binary population (Theorem 33). A binary population supplied as input, an existential choice of population, and a single policy required to work at every size are three different questions.
 
 ## The local arena and its symmetries
 
@@ -23,7 +23,8 @@ Bouyer, Markey and Vester state fixed-population undecidability already at three
 - [Matching pennies turns a distributed sure win into a pure equilibrium](matching-pennies-sure-win.md)
 - [The fixed-player LTL reduction to symmetric game networks](fixed-player-reduction.md)
 - [Objective descriptions in the two-player counter-machine reduction](counter-machine-objectives.md)
-- [Constrained memoryless equilibrium existence with explicit observations is PSPACE-complete](explicit-memoryless-existence.md)
+- [Realizable unilateral deviations in the equilibrium test](realizable-unilateral-deviations.md)
+- [The memoryless equilibrium problem with explicit observations](explicit-memoryless-existence.md)
 
 ## Succinct families and memory bounds
 
@@ -31,7 +32,9 @@ Bouyer, Markey and Vester state fixed-population undecidability already at three
 - [Halting and positive symmetric equilibria on some tape ring](positive-tape-rings.md)
 - [Parameterized equilibrium existence without the positivity constraint](parameterized-existence.md)
 - [One policy for every population size](uniform-all-sizes.md)
-- [Constrained bounded-memory equilibrium existence in succinct networks is EXPSPACE-complete](succinct-bounded-memory.md)
+- [Encoding the bounded-memory equilibrium problem for succinct networks](succinct-bounded-memory.md)
+
+In [SR 2014](https://doi.org/10.4204/EPTCS.146.7), Bouyer, Markey and Vester’s Theorem 11 states undecidability of both unconstrained and constrained symmetric equilibrium existence for two players with perfect information and nonregular objectives. Their Theorem 12 states undecidability of both unconstrained and positive (all players winning) parameterized symmetric equilibrium existence for LTL objectives, even for memoryless strategies. The workshop text asks for one policy that works for every population size; the journal’s §5.1 asks for some size and a policy at that size.
 
 The bounded-memory statement in the workshop paper (Theorem 14) covers existence with prescribed winners and losers, all players winning, and no payoff constraints. The journal distinguishes explicit observation tables (§4.3) from succinct networks (§5.2).
 

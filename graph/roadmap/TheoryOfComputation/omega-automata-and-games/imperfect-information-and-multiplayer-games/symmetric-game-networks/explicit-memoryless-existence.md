@@ -1,10 +1,12 @@
-# Constrained memoryless equilibrium existence with explicit observations is PSPACE-complete
+# The memoryless equilibrium problem with explicit observations
 
-The input is a finite symmetric game network, a symmetric representation, a starting configuration and LTL objectives. Each observation relation is given by its table on **pairs of global configurations**. Given sets of required winners and losers, deciding whether a symmetric pure equilibrium meets those constraints and uses only current information sets is PSPACE-complete. The input length here includes the observation tables; this is not complexity measured in the size of a succinct network template.
+The input consists of the finite local arena, a symmetric representation, an initial configuration, one LTL objective per player, required winners and losers, and an explicit table for each observation relation on pairs of global configurations. The candidate is a symmetric pure profile whose actions depend only on current information sets. A profitable unilateral deviation may use the player's entire observation history.
+
+Bouyer, Markey and Vester state PSPACE-completeness for this constrained existence problem in Theorem 28. The proof task is to establish the upper bound with realizable deviations for the explicit tables, counting those tables in the input length.
 
 ## Proof sketch
 
-The proof guesses one realizable memoryless strategy for player $0$. It uses the representation to recover the others and checks the resulting outcome against the winner and loser constraints. For each loser it fixes all other policies and checks whether an alternative path satisfies that player's formula. The tables are large enough to store the guessed policy in polynomial space; paths are checked on the fly. The lower bound uses the PSPACE-hardness proof for LTL model checking.
+The authors guess one realizable memoryless policy, transport it to all players, and check the winner and loser constraints. For each loser the search fixes the other players’ policies: it needs a satisfying path induced by a legal observation-based strategy of the loser. The search is described on the fly; its realizability requirement is the separate proof obligation below. For the lower bound the authors cite the PSPACE-hardness proof for LTL model checking.
 
 ## Depends on
 
@@ -16,6 +18,7 @@ The proof guesses one realizable memoryless strategy for player $0$. It uses the
 
 ## Proof depends on
 
+- [Realizable unilateral deviations in the equilibrium test](realizable-unilateral-deviations.md)
 - [A symmetric strategy profile is determined by one player’s policy](one-player-policy.md)
 - [Satisfiability, validity and model checking of LTL are PSPACE-complete](../../../completeness-other-classes/satisfiability-and-model-checking-for-linear-tem/ltl-pspace-complete.md)
 

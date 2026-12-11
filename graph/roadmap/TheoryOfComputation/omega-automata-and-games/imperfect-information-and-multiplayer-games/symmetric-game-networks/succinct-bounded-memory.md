@@ -1,12 +1,12 @@
-# Constrained bounded-memory equilibrium existence in succinct networks is EXPSPACE-complete
+# Encoding the bounded-memory equilibrium problem for succinct networks
 
-For a succinct symmetric game network with LTL objectives, the population $n$ is supplied in binary: the question is about the single instantiated game at that size, not existence at some size. From its prescribed initial configuration, decide whether there is a symmetric pure Nash equilibrium satisfying the prescribed winner and loser constraints. With memoryless candidate strategies this problem is EXPSPACE-complete. It remains EXPSPACE-complete when the candidate may use up to a supplied positive number $m$ of memory states, even if $m$ is in binary.
+A succinct network, one binary population $n$, an initial-configuration description and winner and loser constraints specify a question about a **single** game. The candidate is a symmetric pure equilibrium, either memoryless or using at most a supplied positive number $m$ of memory states; $m$ may be given in binary. In their succinct setting, Bouyer, Markey and Vester state EXPSPACE-completeness for constrained memoryless existence (Theorem 33) and the same bound with bounded memory (Remark 34).
 
-The input uses the compact neighbor, observation and objective templates, rather than explicit tables of indistinguishable pairs of global configurations.
+To formulate the encoded decision problem, specify finite descriptions, their lengths and the cost of evaluating each at the given size. In particular, account for the neighbor functions, the observation test on neighbor states and state counts, LTL atoms and their constants, the representation of symmetry and the winner and loser constraints. For the source’s ordered initial-state rules, this includes the predicates that select $\gamma_n(i)$ from binary $n$ and a player index $i$. The reported space bound is not a bound for an arbitrary function $n\mapsto\gamma_n$.
 
 ## Proof sketch
 
-For hardness the authors use the tape-ring simulation with one player per cell of an exponential-space machine: a binary player count describes an exponentially long tape. The upper bound does not store a strategy on the entire product of local arenas. It guesses the common policy on information sets, described by neighbor states and state counts, and tests outcomes and unilateral deviations on the fly. For bounded memory the guessed policy also keeps track of the memory state.
+The lower-bound construction uses a player for each tape cell of an exponential-space machine; a binary population specifies the tape length. For the upper bound the authors count possible observations using the $k$ named neighbors and the vector of state counts. They guess a common policy on information sets (with memory in the bounded case), then test outcomes and possible deviations on the fly. The latter test needs a path induced by a legal observation-based deviator, not just a satisfying path after the other players’ strategies are fixed.
 
 ## Depends on
 
@@ -17,6 +17,7 @@ For hardness the authors use the tape-ring simulation with one player per cell o
 
 ## Proof depends on
 
+- [Realizable unilateral deviations in the equilibrium test](realizable-unilateral-deviations.md)
 - [A symmetric strategy profile is determined by one player’s policy](one-player-policy.md)
 - [Halting and positive symmetric equilibria on some tape ring](positive-tape-rings.md)
 - [Vardi–Wolper translation with an exponential state bound](../../../../Logic/temporal-logic/model-checking-for-linear-temporal-logic/exists-buchi-card-le.md)
