@@ -15,6 +15,6 @@ The narrow wedge plays a role for the KPZ fixed point somewhat like Dirac's delt
 
 ## Sources
 
-- K. Matetski, J. Quastel and D. Remenik, *The KPZ fixed point*, Acta Math. 227 (2021), 115–203, <https://doi.org/10.4310/ACTA.2021.v227.n1.a3>; read in the arXiv version 1701.00018v3 (October 2020): the narrow wedge in §3.1, p. 14, and §4.4, (4.14), p. 26.
+- K. Matetski, J. Quastel and D. Remenik, *The KPZ fixed point*, Acta Math. 227 (2021), 115–203, <https://doi.org/10.4310/ACTA.2021.v227.n1.a3>; read in the published version ([public-access copy](https://par.nsf.gov/servlets/purl/10332314)): the narrow wedge in §3.1, p. 138, and §4.4, (4.14), p. 160.
 - M. Prähofer and H. Spohn, *Scale invariance of the PNG droplet and the Airy process*, J. Stat. Phys. 108 (2002), 1071–1106, <https://doi.org/10.1023/A:1019791415147>; read in the arXiv version math/0105240v3 (April 2002), §4, Definition 4.2 and Theorems 4.3–4.4, p. 23.
 - K. Johansson, *Discrete polynuclear growth and determinantal processes*, Comm. Math. Phys. 242 (2003), 277–329, <https://doi.org/10.1007/s00220-003-0945-y>; read in the arXiv version math/0206208v2 (November 2002), §1.1, (1.9)–(1.11) and Theorems 1.1–1.2, p. 3.

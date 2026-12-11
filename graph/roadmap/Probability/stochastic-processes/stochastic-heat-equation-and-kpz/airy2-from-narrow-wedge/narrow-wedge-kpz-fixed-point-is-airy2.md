@@ -25,12 +25,12 @@ $$
 
 Break this down into three steps:
 
-1. the Brownian hitting operator of the Matetski–Quastel–Remenik formula for narrow-wedge initial data, which is explicit: MQR obtain the Airy processes "by starting with special initial data for which the hitting times are explicit" (§4.4, p. 26);
+1. the Brownian hitting operator of the Matetski–Quastel–Remenik formula for narrow-wedge initial data, which is explicit: MQR obtain the Airy processes "by starting with special initial data for which the hitting times are explicit" (§4.4, p. 160);
 2. the identification, at $t=1$, of the kernel in the Fredholm determinant formula of the KPZ fixed point with the extended Airy kernel of the Airy$_2$ process, after the shift by $(x_i-u)^2$ and a conjugation;
 3. the invariance of the Fredholm determinant under that conjugation.
 
-MQR carry out these steps for half-flat initial data on p. 27, using (3.12) and the reflection principle, and say that the Airy$_1$ and Airy$_2$ processes are obtained analogously.
+MQR carry out these steps for half-flat initial data on p. 161, using (3.12) and the reflection principle, and say that the Airy$_1$ and Airy$_2$ processes "can be obtained analogously".
 
 ## Sources
 
-- K. Matetski, J. Quastel and D. Remenik, *The KPZ fixed point*, Acta Math. 227 (2021), 115–203, <https://doi.org/10.4310/ACTA.2021.v227.n1.a3>; read in the arXiv version 1701.00018v3 (October 2020), whose numbering is used on this page: §4.4, (4.14), p. 26, an identity in distribution of processes in $x$. The half-flat case on p. 27 ends in the corresponding identity of $m$-point distributions. The formula of Definition 3.12 is (3.30) there, and (4.7) in §4.
+- K. Matetski, J. Quastel and D. Remenik, *The KPZ fixed point*, Acta Math. 227 (2021), 115–203, <https://doi.org/10.4310/ACTA.2021.v227.n1.a3>; read in the published version ([public-access copy](https://par.nsf.gov/servlets/purl/10332314)): §4.4, (4.14), p. 160, an identity in distribution of processes in $x$. The half-flat case on p. 161 ends in the corresponding identity of $m$-point distributions. The formula of Definition 3.12 is (3.30), p. 149, and (4.7) in §4, p. 152.
