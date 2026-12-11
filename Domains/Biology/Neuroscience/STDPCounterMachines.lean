@@ -360,96 +360,10 @@ private theorem responds_encode {m k : ℕ} (lo η : ℚ) (hη : 0 < η) (c : Co
   simp only [threshold, decide_eq_true_eq]
   tauto
 
-/-- Push and pop drive opposite Boolean spike pairs; stay leaves the weight unchanged.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 11;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
-def drive (op : Op) (v : ℚ) : ℚ := match op with
-  | .push => counterPlasticity v 1 0 0 1
-  | .pop => counterPlasticity v 0 1 1 0
-  | .stay => v
-
-private theorem drive_encode (o : Op) (c : ℕ) :
-    drive o (counterWeight c) = counterWeight (act o c) := by
-  cases o with
-  | push => exact (counterPlasticity_spec c).1
-  | pop => exact (counterPlasticity_spec c).2
-  | stay => rfl
-
-/-- A firing row drives the corrected state chain and the counter instructions in parallel,
-retaining the given next unread-stack signal.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
-def fire {m k : ℕ} (lo hi η : ℚ) (x : Registers k) (r : Row m k) (stack : ℚ) : Registers k :=
-  ⟨stateTrain lo hi η (decide (r.src < r.dst)) (trainLength m r.src r.dst) x.control,
-    stack, fun j => drive (r.ops j) (x.counts j)⟩
-
-private theorem fire_encode {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
-    (c : Config m k) (r : Row m k) (hr : r.src = c.state) (w : List Bool) :
-    fire lo hi η (encode lo η c) r (stackWeight w) = encode lo η (move c r w) := by
-  simp only [fire, encode, move, ← hr, drive_encode]
-  congr 1
-  exact stateTrain_spec (Nat.le_of_lt_succ r.src.isLt) (Nat.le_of_lt_succ r.dst.isLt) hη hh
-
-/-- Evaluate the detector bank at the ε pulse, then, only if no row fires, at the regular
-pulse. The two state comparators use `1-v+w` and `1+v-w`, the counter tests threshold `w+1/2`,
-and an input stack is nonempty iff `4x ≥ 1`. A firing row drives the corrected state train
-and the counter synapses. Absence of a firing row denotes a halt, not an ε-transition.
-This is the register-level clock map, not a definition of intermediate neuron activations.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Figs. 6, 9, 11 and 13;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
-def registerStep {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Registers k) :
-    Option (Option Bool × Registers k) :=
-  let query a := M.rows.find? (responds lo η x a)
-  match query none with
-  | some r => some (none, fire lo hi η x r x.stack)
-  | none => if threshold (4 * x.stack) then
-      let b := threshold (topSignal x.stack)
-      (query (some b)).map fun r => (some b, fire lo hi η x r (popSignal x.stack))
-    else none
-
 private theorem src_of_lookup {m k : ℕ} {M : Machine m k} {c : Config m k} {a r}
     (h : lookup M c a = some r) : r.src = c.state := by
   have h' := List.find?_some (show M.rows.find? _ = some r from h)
   exact (of_decide_eq_true h').1
-
-/-- For a deterministic finite table, positive state step `η` and `lo + m * η ≤ hi`, the
-register clock map returns exactly the machine's transition label and encoded successor, or
-`none` if the machine has no enabled transition. In particular the terminal register sample
-carries no artificial ε label.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Eqs. (6)–(8);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
-theorem registerStep_encode {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
-    (hh : lo + m * η ≤ hi) (c : Config m k) :
-    registerStep M lo hi η (encode lo η c) =
-      (machineStep M c).map (fun p => (p.1, encode lo η p.2)) := by
-  have query (a : Option Bool) : M.rows.find? (responds lo η (encode lo η c) a) = lookup M c a := by
-    unfold lookup
-    rw [show responds lo η (encode lo η c) a = _ from funext (responds_encode lo η hη c a)]
-  simp only [registerStep, machineStep, query]
-  cases he : lookup M c none with
-  | some r =>
-    change some (none, fire lo hi η (encode lo η c) r (stackWeight c.unread)) =
-      some (none, encode lo η (move c r c.unread))
-    rw [fire_encode hη hh c r (src_of_lookup he)]
-  | none =>
-    cases hw : c.unread with
-    | nil => simp [encode, hw, stackWeight, threshold]
-    | cons b w =>
-      have hnon : threshold (4 * stackWeight (b :: w)) = true := by
-        apply decide_eq_true
-        cases b <;> simp only [stackWeight, Bool.false_eq_true, ↓reduceIte] <;>
-          linarith [(stack_bounds w).1]
-      have htop : threshold (topSignal (stackWeight (b :: w))) = b := by
-        unfold threshold
-        rw [(top_pop b w).1]
-        cases b <;> norm_num
-      simp only [show (encode lo η c).stack = stackWeight (b :: w) by rw [encode, hw], hnon,
-        ↓reduceIte, htop, (top_pop b w).2]
-      cases hb : lookup M c (some b) with
-      | none => rfl
-      | some r =>
-        simpa only [Option.map_some, Option.some.injEq, Prod.mk.injEq, true_and] using
-          fire_encode hη hh c r (src_of_lookup hb) w
 
 /-- The configuration after exactly `n` executed transitions in a partial labelled deterministic
 system. The initial sample always exists; the terminal sample exists, but any later sample is
@@ -460,74 +374,12 @@ def sample {α : Type*} (step : α → Option (Option Bool × α)) (start : α) 
   | 0 => some start
   | n + 1 => (sample step start n).bind fun x => (step x).map Prod.snd
 
-/-- At every transition count `i`, including zero and the terminal index, the register sample
-is exactly the encoding of the machine sample. The hypothesis is a positive state increment
-and enough room for all states, `lo + m * η ≤ hi`. The equality includes absence of a sample
-after halting; it holds for every finite prefix even when the computation never halts.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1 and Eqs. (6), (8);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
-theorem registerSamples_encode {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
-    (hh : lo + m * η ≤ hi) (c : Config m k) (i : ℕ) :
-    sample (registerStep M lo hi η) (encode lo η c) i =
-      (sample (machineStep M) c i).map (encode lo η) := by
-  induction i with
-  | zero => rfl
-  | succ i ih =>
-    simp only [sample, ih]
-    cases hs : sample (machineStep M) c i with
-    | none => rfl
-    | some s =>
-      simp only [Option.map_some, Option.bind_some]
-      rw [registerStep_encode M hη hh]
-      cases machineStep M s <;> rfl
-
 /-- A configuration accepts at halt precisely when there is no machine step, the unread word
 is empty and the current state is final. There is no outgoing transition label to inspect.
 Sources: https://doi.org/10.1371/journal.pone.0223451, “Counter machines”, after Eq. (4);
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
 def acceptingHalt {m k : ℕ} (M : Machine m k) (c : Config m k) : Prop :=
   machineStep M c = none ∧ c.unread = [] ∧ M.final c.state = true
-
-/-- A register sample accepts when neither detection phase fires, the unread stack weight is
-zero, and the state weight equals the code of a final state. No detection is not an ε spike.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (4)–(8), corrected terminal convention;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
-def acceptingRegisters {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Registers k) : Prop :=
-  registerStep M lo hi η s = none ∧ s.stack = 0 ∧
-    ∃ q, M.final q = true ∧ s.control = lo + q.val * η
-
-/-- For positive `η` and `lo + m * η ≤ hi`, the register machine halts at an encoded
-configuration exactly when the counter machine halts there, without conflating a halt with ε.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (4)–(5), Algorithm 1;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
-theorem registerHalt_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
-    (hh : lo + m * η ≤ hi) (c : Config m k) :
-    registerStep M lo hi η (encode lo η c) = none ↔ machineStep M c = none := by
-  rw [registerStep_encode M hη hh]
-  cases machineStep M c <;> simp
-
-/-- For positive `η` and `lo + m * η ≤ hi`, the register acceptance observation on an
-encoded terminal configuration agrees with machine acceptance, including the empty-input test.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (4)–(8), corrected terminal convention;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
-theorem registerAcceptance_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
-    (hh : lo + m * η ≤ hi) (c : Config m k) :
-    acceptingRegisters M lo hi η (encode lo η c) ↔ acceptingHalt M c := by
-  have he : stackWeight c.unread = 0 ↔ c.unread = [] := by
-    cases c.unread with
-    | nil => simp [stackWeight]
-    | cons b w =>
-      cases b <;> simp only [stackWeight, Bool.false_eq_true, ↓reduceIte, List.cons_ne_nil,
-        iff_false] <;> linarith [(stack_bounds w).1]
-  unfold acceptingRegisters acceptingHalt
-  rw [registerHalt_iff M hη hh]
-  simp only [encode, he, add_right_inj, mul_left_inj' hη.ne', Nat.cast_inj]
-  constructor
-  · rintro ⟨hs, hw, q, hf, hq⟩
-    have h : c.state = q := Fin.ext hq
-    exact ⟨hs, hw, h ▸ hf⟩
-  · rintro ⟨hs, hw, hf⟩
-    exact ⟨hs, hw, c.state, hf, rfl⟩
 
 /-- State of the nine internal and output cells of the counter module, apart from its three
 input ports. The last coordinate is the plastic weight from `pre` to `post`.
@@ -1188,9 +1040,23 @@ theorem blockAccepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0
   have obs (c : Config m k) (b : Bool) :
       (blockStep M lo hi η (snapshot lo η c b) = none ∧ stackWeight c.unread = 0 ∧
         ∃ q, M.final q = true ∧ lo + c.state.val * η = lo + q.val * η) ↔ acceptingHalt M c := by
-    rw [← registerAcceptance_iff M hη hh, acceptingRegisters,
-      block_snapshot M hη hh, registerStep_encode M hη hh]
-    cases machineStep M c <;> simp [encode]
+    rw [block_snapshot M hη hh]
+    have he : stackWeight c.unread = 0 ↔ c.unread = [] := by
+      cases c.unread with
+      | nil => simp [stackWeight]
+      | cons b w =>
+        cases b <;> simp only [stackWeight, Bool.false_eq_true, ↓reduceIte, List.cons_ne_nil,
+          iff_false] <;> linarith [(stack_bounds w).1]
+    have hf : (∃ q, M.final q = true ∧ lo + c.state.val * η = lo + q.val * η) ↔
+        M.final c.state = true := by
+      simp only [add_right_inj, mul_left_inj' hη.ne', Nat.cast_inj]
+      constructor
+      · rintro ⟨q,hf,hq⟩
+        exact (Fin.ext hq : c.state = q) ▸ hf
+      · intro hf; exact ⟨c.state, hf, rfl⟩
+    rw [he, hf, acceptingHalt]
+    cases machineStep M c <;> simp
+
   constructor
   · rintro ⟨i,s,hs,ha⟩
     obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
@@ -1480,7 +1346,7 @@ The circuit reports the same label on every executed transition, ε included, an
 transition at a halt. Each circuit block occupies at most the same positive number of slots
 `18 + max 5 (3m)`, so successive machine steps may be scheduled at fixed clock intervals.
 The input-loading period precedes these blocks and depends on the input length.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Theorem 1, Eqs. (6)–(8), with the two corrections above;
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Theorem 1, Eqs. (6)–(8);
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem circuit_simulates {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
     (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) :
@@ -1502,7 +1368,7 @@ theorem circuit_simulates {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ :
 the sampled synaptic circuit accepts `w` iff the machine accepts `w`: there is a reached
 halt, no unread input remains, and the state-synapse code belongs to a final state. In
 particular a machine that consumes `0` and stops need not produce a terminal ε pulse.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1 and the acceptance definition preceding Corollary 1;
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1 and Corollary 1;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem circuit_accepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
     (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) :
@@ -1515,5 +1381,66 @@ theorem circuit_accepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀
   constructor <;> rintro ⟨i,s,hs,ht,hw,hq⟩ <;> refine ⟨i,s,hs,?_,hw,hq⟩
   · simpa only [reached_eq M h₀ h₁ hη hh w i s hs] using ht
   · rw [reached_eq M h₀ h₁ hη hh w i s hs]; exact ht
+
+/-- The transient state of a transition probe: the input pulse and its four delayed labels,
+the counter test port, the two state cells, the counter circuits, and the detector outputs.
+An absent pulse differs from a pulse on the ε line. The first detector cell is the fourth delay.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 8, 9, 11, 13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+structure ProbeFrame (m k : ℕ) where
+  pulse : Option (Option Bool)
+  d₁ : Option (Option Bool)
+  d₂ : Option (Option Bool)
+  d₃ : Option (Option Bool)
+  d₄ : Option (Option Bool)
+  test : ℚ
+  state : StateCells
+  counters : Fin k → CounterCells
+  upper : Row m k → Bool
+  lower : Row m k → Bool
+  out : Row m k → Bool
+
+/-- One parallel microstep of the probe: shift the input delays, test counters one tick after
+the pulse, drive the state pre-cell from the second delay, compare the analog post-cell with
+the fourth delay, and threshold the two comparator lines and `k` counter lines at the detector.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, lines 15–23 and 40–46;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def probeTick {m k : ℕ} (lo hi η : ℚ) (s : ProbeFrame m k) : ProbeFrame m k :=
+  let select (r : Row m k) : ℚ := if s.d₄ = some r.label then 1 else 0
+  ⟨none, s.pulse, s.d₁, s.d₂, s.d₃, if s.pulse.isSome then 1 else 0,
+    stateTick lo hi η (if s.d₂.isSome then 1 else 0) 0 s.state,
+    fun j => counterTick 0 0 s.test (s.counters j),
+    fun r => threshold ((1 - (lo + r.src.val * η)) * select r + s.state.post),
+    fun r => threshold ((1 + (lo + r.src.val * η)) * select r - s.state.post),
+    fun r => detectorOutput (s.upper r :: s.lower r :: List.ofFn fun j =>
+      threshold (if r.flags j then (s.counters j).nonzeroOut else (s.counters j).zeroOut))⟩
+
+/-- From a quiet boundary, inject a pulse on either a regular or ε input-transmission line,
+advance six synchronous probe ticks, then read every instantiated detector output.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 8, 11 and 13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def clockedProbe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Boundary k) (a : Option Bool) :=
+  let s : ProbeFrame m k := ⟨some a, none, none, none, none, 0, ⟨0, 0, x.control⟩, x.counts,
+    fun _ => false, fun _ => false, fun _ => false⟩
+  M.rows.filter (((probeTick lo hi η)^[6] s).out)
+
+private lemma state_quiet {lo hi η w : ℚ} (h₀ : lo ≤ w) (h₁ : w ≤ hi) :
+    stateTick lo hi η 0 0 ⟨0, 0, w⟩ = ⟨0, 0, w⟩ := by
+  norm_num [stateTick, statePlasticity, min_eq_right h₁, max_eq_right h₀]
+
+private lemma counter_quiet (w : ℚ) : counterTick 0 0 0 (restingCounter w) = restingCounter w := by
+  norm_num [counterTick, restingCounter, counterPlasticity]
+
+private theorem clockedProbe_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (c : Config m k) (b : Bool) (a : Option Bool) :
+    clockedProbe M lo hi η (snapshot lo η c b) a = circuitProbe M lo hi η (snapshot lo η c b) a := by
+  have hl : lo ≤ lo + c.state.val * η := le_add_of_nonneg_right (by positivity)
+  have ht : lo + c.state.val * η ≤ hi := le_trans (by gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
+  simp only [clockedProbe, circuitProbe, Function.iterate_succ_apply', Function.iterate_zero,
+    id_eq, probeTick, snapshot, Option.isSome_some, Option.isSome_none, Bool.false_eq_true,
+    ↓reduceIte, counter_quiet, state_quiet hl ht, Option.some.injEq]
+  congr 1
+  funext r
+  by_cases h : a = r.label <;> simp [h, eq_comm]
 
 end STDPCounterMachine
