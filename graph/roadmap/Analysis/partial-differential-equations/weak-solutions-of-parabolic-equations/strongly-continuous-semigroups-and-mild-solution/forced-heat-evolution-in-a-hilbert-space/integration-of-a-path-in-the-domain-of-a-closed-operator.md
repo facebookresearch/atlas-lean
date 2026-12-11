@@ -19,8 +19,8 @@ $$
 
 ## Expansion
 
-Attach norm convergence of the Riemann sums of both continuous Hilbert-valued paths as the partition mesh tends to zero, as used in the proof of Driver’s Corollary 44.18, p. 941.
+Attach convergence of the paired Riemann sums in the graph of the closed operator, as in Appendix A, Lemma A.4, pp. A3–A4.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part II](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf#page=165), UC San Diego lecture notes, June 9, 2003, §44.1, Corollary 44.18, printed p. 940 and its proof on p. 941.
+- Luca Lorenzi, Alessandra Lunardi, Giorgio Metafune and Diego Pallara, [*Analytic Semigroups and Reaction-Diffusion Problems*](https://people.dmi.unipr.it/alessandra.lunardi/LectureNotes/I-Sem2005.pdf#page=112), Internet Seminar 2004–2005, 16 February 2005, Appendix A, Lemma A.4 and proof, pp. A3–A4 (the compact-interval case for continuous paths and their continuous images).
