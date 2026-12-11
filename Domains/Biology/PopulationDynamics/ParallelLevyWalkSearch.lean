@@ -12,6 +12,7 @@ public import MathlibExt.Probability.IndependentSearch
 public import MathlibExt.Probability.LazyPowerLaw
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 
 /-!
@@ -226,6 +227,33 @@ theorem integrableOn_hitBy (z : Site) (t : ℕ) :
   rw [Real.norm_of_nonneg (show 0 ≤ hitBy a z t from ENNReal.toReal_nonneg)]
   exact measureReal_le_one
 
+/-- Suppose `2 ≤ u ≤ v ≤ 3` and every exponent in `(u,v)` hits the lattice target `z` by the
+natural deadline `t` with probability at least `p`. When `k` walkers sample independently uniform
+exponents from `(2,3)`, the probability that all miss is at most `exp(-k (v-u) p)`.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+§7, proof of Theorem 7.1; marginalization over the good interval derived here. -/
+theorem randomMiss_le_of_interval (z : Site) (t k : ℕ) {u v p : ℝ} (hu : 2 ≤ u)
+    (huv : u ≤ v) (hv : v ≤ 3) (hp : ∀ a ∈ Set.Ioo u v, p ≤ hitBy a z t) :
+    randomMiss z t k ≤ Real.exp (-((k : ℝ) * ((v - u) * p))) := by
+  have hs : Set.Ioo u v ⊆ Set.Ioo (2 : ℝ) 3 := Set.Ioo_subset_Ioo hu hv
+  have hi := integrableOn_hitBy z t
+  have hconst : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Set.Ioo (2 : ℝ) 3) :=
+    integrableOn_const (by simp [Real.volume_Ioo])
+  have hsmall := setIntegral_ge_of_const_le (μ := volume) measurableSet_Ioo
+    (by simp [Real.volume_Ioo]) hp (hi.mono_set hs)
+  have hmean : (v - u) * p ≤ ∫ a in Set.Ioo (2 : ℝ) 3, hitBy a z t := by
+    refine le_trans ?_ (setIntegral_mono_set hi (ae_of_all _ fun _ => ENNReal.toReal_nonneg)
+      (Filter.Eventually.of_forall hs))
+    simpa only [measureReal_def, Real.volume_Ioo, ENNReal.toReal_ofReal (sub_nonneg.mpr huv),
+      smul_eq_mul] using hsmall
+  rw [randomMiss, ← mul_neg, Real.exp_nat_mul]
+  apply pow_le_pow_left₀
+  · exact integral_nonneg fun _ => sub_nonneg.mpr (show hitBy _ z t ≤ 1 from measureReal_le_one)
+  · rw [integral_sub hconst hi, setIntegral_const]
+    norm_num [measureReal_def, Real.volume_Ioo] at *
+    linarith [Real.add_one_le_exp (-((v - u) * p))]
+
 /-- **Tuned exponent.** For distance `ℓ > 1` and positive team size `k`, this is
 `3 - log k / log ℓ + 5 log(log ℓ) / log ℓ`, extended to all real inputs by Lean's total log
 and division.
@@ -234,6 +262,23 @@ Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
 arXiv:2004.01562v6, Theorem 1.5(a). -/
 noncomputable def tunedExponent (ℓ k : ℝ) : ℝ :=
   3 - Real.log k / Real.log ℓ + 5 * Real.log (Real.log ℓ) / Real.log ℓ
+
+/-- At real distance `ℓ > 1` with `log(log ℓ) ≥ 1`, and real scale
+`(log ℓ)⁶ ≤ s ≤ ℓ (log ℓ)⁴`, the entire interval from the tuned exponent at `s` to that
+exponent plus `1/log ℓ` lies in `[2,3]`.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+Corollary 4.2(a) and §7; interval calculation derived here. -/
+theorem tuned_window_endpoints {ℓ s : ℝ} (hl : 1 < ℓ) (hll : 1 ≤ Real.log (Real.log ℓ))
+    (hs₁ : Real.log ℓ ^ 6 ≤ s) (hs₂ : s ≤ ℓ * Real.log ℓ ^ 4) :
+    2 ≤ tunedExponent ℓ s ∧ tunedExponent ℓ s + 1 / Real.log ℓ ≤ 3 := by
+  have hL := Real.log_pos hl
+  have hs := (pow_pos hL 6).trans_le hs₁
+  have h₁ := Real.log_le_log (pow_pos hL 6) hs₁
+  have h₂ := Real.log_le_log hs hs₂
+  rw [Real.log_pow] at h₁
+  rw [Real.log_mul (zero_lt_one.trans hl).ne' (pow_pos hL 4).ne', Real.log_pow] at h₂
+  constructor <;> unfold tunedExponent <;> field_simp [hL] <;> linarith
 
 /-- If `ℓ > 1` and `k > 0` are real, the characteristic power `ℓ^(α-1)` at the tuned exponent
 is exactly `ℓ² (log ℓ)⁵ / k`, before the additional logarithmic time slack in Theorem 1.5(a).

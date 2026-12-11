@@ -139,6 +139,31 @@ theorem_wanted ballistic_parallel (k : ℕ → ℕ) (hk : Dominates k (fun n => 
       (Real.log_pos (by exact_mod_cast (show 1 < n by omega)))
   · simpa only [mul_assoc, sq] using hk
 
+/-- **Uniform one-walk spatial estimate near the tuned exponent.** At every sufficiently large
+radius `ℓ`, write `L = log ℓ` and take any real scale `L⁶ ≤ s ≤ ℓ L⁴`. At every exponent in
+`[a₀,a₀+1/L]`, where `a₀ = 3-log s/L+5 log L/L`, the one-walk success probability for
+every target at that radius is at least `c L (log L)²/s` by `C ℓ² L⁶/s` steps or later.
+The positive constants are uniform. In Theorem 4.1(a), `μ ≤ L`, `ℓ^(a-1) ≤ e ℓ² L⁵/s`,
+`ℓ^(3-a) ≤ s/L⁵` and `3-a ≥ (log L-1)/L`; these give the displayed window estimate.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+Theorem 4.1(a), §4.5 and Lemma 7.2; the common window uses the weaker denominator `L²`. -/
+theorem_wanted window_single : ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ᶠ (n : ℕ) in atTop,
+    ∀ s : ℝ, Real.log n ^ 6 ≤ s → s ≤ n * Real.log n ^ 4 → ∀ a ∈ Set.Icc (tunedExponent n s)
+      (tunedExponent n s + 1 / Real.log n), ∀ z, Shell n z → ∀ t : ℕ,
+      ⌊C * ((n : ℝ) ^ 2 * Real.log n ^ 6 / s)⌋₊ ≤ t →
+      c * Real.log n * Real.log (Real.log n) ^ 2 / s ≤ hitBy a z t
+
+private theorem eventually_loglog_sq (c A : ℝ) (hc : 0 < c) :
+    ∀ᶠ (n : ℕ) in atTop, A ≤ c * Real.log (Real.log n) ^ 2 := by
+  have h := Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  filter_upwards [h.eventually_ge_atTop (max 1 (A / c))] with n hn
+  change max 1 (A / c) ≤ Real.log (Real.log n) at hn
+  have h₁ := (le_max_left 1 (A / c)).trans hn
+  have h₂ := (div_le_iff₀ hc).mp ((le_max_right 1 (A / c)).trans hn)
+  nlinarith [mul_nonneg ((sub_nonneg.mpr h₁))
+    (mul_nonneg hc.le (zero_le_one.trans h₁))]
+
 /-- **Tuned parallel search.** For all sufficiently large Manhattan radii `ℓ`, every target
 there and every integer `log⁶ ℓ ≤ k ≤ ℓ log⁴ ℓ`, take the common exponent
 `3 - log k/log ℓ + 5 log(log ℓ)/log ℓ`. For a fixed positive `C` and each `A > 0` the
@@ -149,7 +174,17 @@ arXiv:2004.01562v6, Thm. 1.5(a). -/
 theorem_wanted tuned_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ n in atTop,
     ∀ k : ℕ, Admissible n k → ∀ z, Shell n z →
       parallelMiss (tunedExponent n k) z ⌊C * ((n : ℝ) ^ 2 * Real.log n ^ 6 / k)⌋₊ k ≤
-        Real.exp (-(A * Real.log n))
+        Real.exp (-(A * Real.log n)) := (❰window_single❱).elim fun C ⟨hC, c, hc, h⟩ => by
+  refine ⟨C, hC, fun A _ => ?_⟩
+  filter_upwards [h, eventually_loglog_sq c A hc, eventually_ge_atTop 2] with n hn hA h₂
+  intro k hk z hz
+  have hL := Real.log_pos (by exact_mod_cast (show 1 < n by omega) : 1 < (n : ℝ))
+  have hkpos := (pow_pos hL 6).trans_le hk.1
+  have hhit := hn k hk.1 hk.2 _ ⟨le_rfl, le_add_of_nonneg_right (by positivity)⟩ z hz _ le_rfl
+  refine (parallelMiss_le_of_hitBy_ge _ _ _ k hhit).trans (Real.exp_le_exp.mpr (neg_le_neg ?_))
+  calc A * Real.log n ≤ (c * Real.log (Real.log n) ^ 2) * Real.log n :=
+         mul_le_mul_of_nonneg_right hA hL.le
+       _ = _ := by field_simp; ring
 
 /-- **Localization above the lower cutoff.** For `log⁶ ℓ ≤ k ≤ ℓ log⁴ ℓ`, put
 `b = 3 - log k/log ℓ`. Uniformly for `max(2,b-4 log(log ℓ)/log ℓ) < a < 3` and targets
@@ -184,6 +219,61 @@ arXiv:2004.01562v6, Thm. 1.6. -/
 theorem_wanted random_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ (n : ℕ) in atTop,
     ∀ k : ℕ, Real.log n ^ 8 ≤ (k : ℝ) → ∀ z, Shell n z →
       randomMiss z ⌊C * (((n : ℝ) ^ 2 / k) * Real.log n ^ 7 + n * Real.log n ^ 3)⌋₊ k ≤
-        Real.exp (-(A * Real.log n))
+        Real.exp (-(A * Real.log n)) := (❰window_single❱).elim fun C ⟨hC, c, hc, h⟩ => by
+  refine ⟨C, hC, fun A _ => ?_⟩
+  have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [h, eventually_loglog_sq c A hc, eventually_ge_atTop 2,
+    hlog.eventually_ge_atTop 6, (Real.tendsto_log_atTop.comp hlog).eventually_ge_atTop 1]
+    with n hn hA hn₂ h₆ hll
+  intro k hk z hz
+  let L := Real.log n
+  change 6 ≤ L at h₆
+  change 1 ≤ Real.log L at hll
+  have hn₁ : 1 < (n : ℝ) := by exact_mod_cast (show 1 < n by omega)
+  have hn₀ : 0 < (n : ℝ) := zero_lt_one.trans hn₁
+  have hL : 0 < L := by linarith
+  have hL₁ : 1 ≤ L := by linarith
+  have hk₀ := (pow_pos hL 8).trans_le hk
+  have hsq : L ^ 2 ≤ n := by
+    have he := Real.pow_div_factorial_le_exp hL.le 3
+    change L ^ 3 / (6 : ℕ) ≤ Real.exp (Real.log n) at he
+    rw [Real.exp_log hn₀] at he
+    nlinarith [mul_nonneg (sub_nonneg.mpr h₆) (sq_nonneg L)]
+  let s := min ((k : ℝ) / L) (n * L ^ 4)
+  have hlow : L ^ 6 ≤ s := by
+    apply le_min
+    · apply (le_div_iff₀ hL).mpr
+      calc L ^ 6 * L = L ^ 7 := by ring
+           _ ≤ L ^ 8 := pow_le_pow_right₀ hL₁ (by decide)
+           _ ≤ k := hk
+    · calc L ^ 6 = L ^ 2 * L ^ 4 := by ring
+           _ ≤ _ := mul_le_mul_of_nonneg_right hsq (by positivity)
+  have hhigh : s ≤ n * L ^ 4 := min_le_right ..
+  have hs := (pow_pos hL 6).trans_le hlow
+  have hscale : s * L ≤ k := (le_div_iff₀ hL).mp (min_le_left ..)
+  have htime : (n : ℝ) ^ 2 * L ^ 6 / s ≤ (n : ℝ) ^ 2 / k * L ^ 7 + n * L ^ 3 := by
+    rcases le_total ((k : ℝ) / L) (n * L ^ 4) with hsmall | hlarge
+    · rw [show s = (k : ℝ) / L from min_eq_left hsmall]
+      calc (n : ℝ) ^ 2 * L ^ 6 / ((k : ℝ) / L) = (n : ℝ) ^ 2 / k * L ^ 7 := by
+             field_simp
+             <;> ring
+           _ ≤ _ := le_add_of_nonneg_right (by positivity)
+    · rw [show s = n * L ^ 4 from min_eq_right hlarge]
+      calc (n : ℝ) ^ 2 * L ^ 6 / (n * L ^ 4) = n * L ^ 2 := by field_simp; ring
+           _ ≤ n * L ^ 3 := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL₁ (by decide)) hn₀.le
+           _ ≤ _ := le_add_of_nonneg_left (by positivity)
+  let u := tunedExponent n s
+  let p := c * L * Real.log L ^ 2 / s
+  have hu := tuned_window_endpoints hn₁ hll hlow hhigh
+  have hmiss := randomMiss_le_of_interval z _ k hu.1 (le_add_of_nonneg_right (by positivity)) hu.2
+    (fun a ha => hn s hlow hhigh a ⟨ha.1.le, ha.2.le⟩ z hz _
+      (Nat.floor_mono (mul_le_mul_of_nonneg_left htime hC.le)))
+  apply hmiss.trans (Real.exp_le_exp.mpr (neg_le_neg ?_))
+  change A * L ≤ (k : ℝ) * ((u + 1 / L - u) * p)
+  rw [add_sub_cancel_left]
+  have hp : 0 ≤ p := by dsimp [p]; positivity
+  calc A * L ≤ (c * Real.log L ^ 2) * L := mul_le_mul_of_nonneg_right hA hL.le
+       _ = (s * L) * (1 / L * p) := by dsimp [p]; field_simp; ring
+       _ ≤ _ := mul_le_mul_of_nonneg_right hscale (by positivity)
 
 end ParallelLevyWalk
