@@ -48,6 +48,23 @@ noncomputable def elapsed (ω : ℕ → Trial) : ℝ≥0∞ := by
     ∑' n, (∏ i ∈ range n, if ω i ∈ win then (0 : ℝ≥0∞) else 1) * spent (ω n)
   else ⊤
 
+/-- **Measurability of elapsed completion time under restart.** The total time through the
+first successful trial, set to infinity on paths that never succeed, is measurable in the
+sequence of completion times and deadlines.
+
+Source: A. Pal and S. Reuveni, *First Passage Under Restart*,
+[Eq. (1), p. 2](https://arxiv.org/pdf/1607.06048#page=2), for the trial model.
+The path-space measurability statement uses completion on ties. -/
+@[fun_prop] theorem measurable_elapsed : Measurable elapsed := by
+  classical
+  have hs (i : ℕ) := (measurable_pi_apply (X := fun _ : ℕ ↦ Trial) i) win_meas
+  unfold elapsed; apply Measurable.ite
+  · simp only [Set.ofPred_exists]; exact MeasurableSet.iUnion hs
+  · apply Measurable.tsum; intro n
+    exact ((Finset.range n).measurable_prod (fun i _ ↦ Measurable.ite (hs i)
+      measurable_const measurable_const)).mul (spent_meas.comp (measurable_pi_apply n))
+  · exact measurable_const
+
 private lemma trial_mean (L : Measure Trial) [IsProbabilityMeasure L] (hp : 0 < L win) :
     (∫⁻ ω, elapsed ω ∂Measure.infinitePi (fun _ : ℕ ↦ L)) = (∫⁻ z, spent z ∂L) / L win := by
   classical
