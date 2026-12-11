@@ -151,7 +151,8 @@ noncomputable def randomMiss (z : ℤ × ℤ) (t k : ℕ) : ℝ :=
 `3 - log k / log ℓ + 5 log(log ℓ) / log ℓ`, extended to all real inputs by Lean's total log
 and division.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Thm. 1.5(a). -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Theorem 1.5(a). -/
 noncomputable def tunedExponent (ℓ k : ℝ) : ℝ :=
   3 - Real.log k / Real.log ℓ + 5 * Real.log (Real.log ℓ) / Real.log ℓ
 
@@ -168,7 +169,7 @@ theorem rpow_tunedExponent_sub_one {ℓ k : ℝ} (hℓ : 1 < ℓ) (hk : 0 < k) :
       5 * Real.log (Real.log ℓ) / Real.log ℓ - 1) =
       2 * Real.log ℓ + 5 * Real.log (Real.log ℓ) - Real.log k := by
     field_simp [hlog.ne']
-    <;> ring
+    ring
   rw [h, Real.exp_sub, Real.exp_add, Real.exp_log hk]
   change Real.exp ((2 : ℕ) * Real.log ℓ) * Real.exp ((5 : ℕ) * Real.log (Real.log ℓ)) / k = _
   rw [Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log (zero_lt_one.trans hℓ), Real.exp_log hlog]
@@ -187,12 +188,12 @@ theorem exponent_balance_iff {ℓ k : ℝ} (hℓ : 1 < ℓ) (hk : 0 < k) (a : �
     have he := congrArg Real.log h
     rw [Real.rpow_def_of_pos (zero_lt_one.trans hℓ), Real.log_exp] at he
     field_simp [hl.ne']
-    <;> nlinarith
+    nlinarith
   · intro h
     rw [Real.rpow_def_of_pos (zero_lt_one.trans hℓ), h]
     have he : Real.log ℓ * (3 - (3 - Real.log k / Real.log ℓ)) = Real.log k := by
       field_simp [hl.ne']
-      <;> ring
+      ring
     rw [he, Real.exp_log hk]
 
 /-- **Amplifying a uniform single-walk estimate.** Suppose `a(n)` is the exponent, `t(n)` the
@@ -217,7 +218,7 @@ theorem parallel_overwhelming_of_single (a f : ℕ → ℝ) (t k : ℕ → ℕ) 
   refine (parallelMiss_le_of_hitBy_ge _ z _ _ (hh z hz)).trans (Real.exp_le_exp.mpr ?_)
   apply neg_le_neg
   calc
-    A * Real.log n = (A / c * (f n * Real.log n)) * (c / f n) := by field_simp; ring
+    A * Real.log n = (A / c * (f n * Real.log n)) * (c / f n) := by field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_right hK (div_pos hc hn).le
 
 /-- **Worst-case target, without independence or target advice.** Fix a probability space and
@@ -242,9 +243,10 @@ theorem exists_hard_target {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [
       apply Prod.ext <;> apply Fin.ext <;> simp_all⟩
   let s := Finset.univ.map e
   have hs : s.Nonempty := ⟨e (⟨0, hL⟩, ⟨0, hL⟩), Finset.mem_map.mpr ⟨_, Finset.mem_univ _, rfl⟩⟩
-  obtain ⟨z, hz, hp⟩ := exists_target_hit_le μ s hs pos (fun i x _ => hm i (measurableSet_singleton x))
+  obtain ⟨z, hz, hp⟩ := exists_target_hit_le μ s hs pos
+    (fun i x _ => hm i (measurableSet_singleton x))
   obtain ⟨⟨x, y⟩, _, rfl⟩ := Finset.mem_map.mp hz
-  refine ⟨_, ?_, ?_, ?_⟩
+  refine ⟨e (x, y), ?_, ?_, ?_⟩
   · change L ≤ (L + x.val) + y.val
     omega
   · change (L + x.val) + y.val < 3 * L

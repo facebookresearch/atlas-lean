@@ -75,9 +75,9 @@ theorem exists_target_hit_le {Ω X ι : Type*} [MeasurableSpace Ω] [Fintype ι]
       apply Finset.sum_le_sum
       intro i _
       rw [sum_measureReal_preimage_singleton s (hm i)]
-      simpa using measureReal_mono (μ := μ) (Set.subset_univ (position i ⁻¹' (s : Set X)))
+      simp
     _ = ∑ _z ∈ s, (Fintype.card ι : ℝ) / s.card := by
       have hn : (s.card : ℝ) ≠ 0 := by exact_mod_cast hs.card_pos.ne'
-      simp [nsmul_eq_mul, hn, mul_div_cancel₀, mul_comm]
+      simp [nsmul_eq_mul, hn, mul_div_cancel₀]
 
 end ProbabilityTheory

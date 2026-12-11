@@ -58,7 +58,8 @@ radius `ℓ → ∞`, hit probability is at least `c/(ℓ^(3-a) log² ℓ)` by `
 is `O(t²/ℓ^(a+1))` for `ℓ ≤ t = O(ℓ^(a-1))`, and is `O(log ℓ/ℓ^(3-a))` even with no
 deadline. The constants may depend on the fixed exponent, not on the target.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Thm. 1.1. -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Thm. 1.1. -/
 theorem_wanted superdiffusive_single (a : ℝ) (ha : 2 < a) (ha' : a < 3) :
     Lower a (fun n => (n : ℝ) ^ (a - 1)) (fun n => (n : ℝ) ^ (3 - a) * Real.log n ^ 2) ∧
     Early a (fun n => (n : ℝ) ^ (a - 1)) (fun n t => (t : ℝ) ^ 2 / (n : ℝ) ^ (a + 1)) ∧
@@ -69,7 +70,8 @@ radius `ℓ`, uniformly over its targets and all natural team sizes `k`, the mis
 by `C ℓ^(a-1)` steps is at most `exp(-k c/(ℓ^(3-a) log² ℓ))`, for positive constants `C,c`.
 The independence argument is supplied relative to the single-walk spatial lower bound.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Cor. 1.4. -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Cor. 1.4. -/
 theorem_wanted superdiffusive_parallel (a : ℝ) (ha : 2 < a) (ha' : a < 3) :
     ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ᶠ n in atTop, ∀ z, Shell n z → ∀ k : ℕ,
       parallelMiss a z ⌊C * (n : ℝ) ^ (a - 1)⌋₊ k ≤
@@ -84,7 +86,8 @@ theorem_wanted superdiffusive_parallel (a : ℝ) (ha : 2 < a) (ha' : a < 3) :
 `ℓ → ∞`, the hit probability is at least `c/log⁴ ℓ` by `C ℓ² log² ℓ` steps, and is
 `O(t² log ℓ/ℓ⁴)` for `ℓ ≤ t = O(ℓ²)`. All walks start at zero.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Thm. 1.2. -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Thm. 1.2. -/
 theorem_wanted diffusive_single (a : ℝ) (ha : 3 ≤ a) :
     Lower a (fun n => (n : ℝ) ^ 2 * Real.log n ^ 2) (fun n => Real.log n ^ 4) ∧
     Early a (fun n => (n : ℝ) ^ 2) (fun n t => (t : ℝ) ^ 2 * Real.log n / (n : ℝ) ^ 4)
@@ -93,21 +96,24 @@ theorem_wanted diffusive_single (a : ℝ) (ha : 3 ≤ a) :
 radius `ℓ → ∞`, a walker starting at zero hits by `C ℓ` steps with probability at least
 `c/(ℓ log ℓ)`, and ever hits with probability `O(log² ℓ/ℓ)`.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Thm. 1.3. -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Thm. 1.3. -/
 theorem_wanted ballistic_single (a : ℝ) (ha : 1 < a) (ha' : a ≤ 2) :
     Lower a (fun n => n) (fun n => n * Real.log n) ∧ Ever a (fun n => Real.log n ^ 2 / n)
 
 /-- **Critical exponent three.** Uniformly over targets at Manhattan radius `ℓ → ∞`, a single
 walk from zero with exponent exactly three hits by `C ℓ²` steps with probability `≥ c/log⁴ ℓ`.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Thm. 4.3(a). -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Thm. 4.3(a). -/
 theorem_wanted critical_single : Lower 3 (fun n => (n : ℝ) ^ 2) (fun n => Real.log n ^ 4)
 
 /-- **Parallel critical exponent three.** If `k(ℓ) = ω(log⁵ ℓ)`, then for every `A > 0`,
 eventually, uniformly in the target of Manhattan radius `ℓ`, the miss probability of `k(ℓ)`
 independent exponent-three walks by `C ℓ²` is at most `exp(-A log ℓ)`, with a fixed `C > 0`.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Thm. 1.5(b). -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Thm. 1.5(b). -/
 theorem_wanted critical_parallel (k : ℕ → ℕ) (hk : Dominates k (fun n => Real.log n ^ 5)) :
     Fast 3 k (fun n => (n : ℝ) ^ 2) := by
   obtain ⟨C, hC, c, hc, h⟩ := ❰critical_single❱
@@ -121,7 +127,8 @@ theorem_wanted critical_parallel (k : ℕ → ℕ) (hk : Dominates k (fun n => R
 eventually, uniformly in the target of Manhattan radius `ℓ`, the miss probability of `k(ℓ)`
 independent exponent-two walks by `C ℓ` is at most `exp(-A log ℓ)`, with a fixed `C > 0`.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Thm. 1.5(c). -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Thm. 1.5(c). -/
 theorem_wanted ballistic_parallel (k : ℕ → ℕ) (hk : Dominates k (fun n => n * Real.log n ^ 2)) :
     Fast 2 k (fun n => n) := by
   obtain ⟨C, hC, c, hc, h⟩ := (❰ballistic_single❱ 2 (by norm_num) le_rfl).1
@@ -137,7 +144,8 @@ there and every integer `log⁶ ℓ ≤ k ≤ ℓ log⁴ ℓ`, take the common e
 `3 - log k/log ℓ + 5 log(log ℓ)/log ℓ`. For a fixed positive `C` and each `A > 0` the
 miss probability by `C ℓ² log⁶ ℓ/k` is eventually at most `exp(-A log ℓ)`.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Thm. 1.5(a). -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Thm. 1.5(a). -/
 theorem_wanted tuned_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ n in atTop,
     ∀ k : ℕ, Admissible n k → ∀ z, Shell n z →
       parallelMiss (tunedExponent n k) z ⌊C * ((n : ℝ) ^ 2 * Real.log n ^ 6 / k)⌋₊ k ≤
@@ -148,7 +156,8 @@ theorem_wanted tuned_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ n i
 of Manhattan radius `ℓ`, the probability of a hit by `(ℓ²/k) ℓ^((a-b)/2)/log⁴ ℓ` tends
 to zero as `ℓ → ∞`.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Cor. 4.2(b). -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Cor. 4.2(b). -/
 theorem_wanted above_cutoff_early : ∀ ε > (0 : ℝ), ∀ᶠ n in atTop, ∀ k : ℕ,
     Admissible n k → ∀ a : ℝ, max 2 (balance n k - 4 * Real.log (Real.log n) / Real.log n) < a →
     a < 3 → ∀ z, Shell n z →
@@ -159,7 +168,8 @@ theorem_wanted above_cutoff_early : ∀ ε > (0 : ℝ), ∀ᶠ n in atTop, ∀ k
 Uniformly over `2 < a ≤ b` and targets of Manhattan radius `ℓ → ∞`, the probability of a hit
 even without a deadline is `O(log² ℓ/ℓ^(b-a))` (equivalently the same bound for every deadline).
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Cor. 4.2(c). -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Cor. 4.2(c). -/
 theorem_wanted below_balance_ever : ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ k : ℕ,
     Admissible n k → ∀ a : ℝ, 2 < a → a ≤ balance n k → ∀ z, Shell n z → ∀ t : ℕ,
       1 - parallelMiss a z t k ≤ C * (Real.log n ^ 2 / (n : ℝ) ^ (balance n k - a))
@@ -169,7 +179,8 @@ from `(2,3)` before starting from zero. For all `k ≥ log⁸ ℓ` and targets o
 a fixed multiple of `(ℓ²/k) log⁷ ℓ + ℓ log³ ℓ` steps suffices with miss probability at most
 `exp(-A log ℓ)` for each fixed `A > 0` and all sufficiently large `ℓ`.
 
-Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Thm. 1.6. -/
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
+arXiv:2004.01562v6, Thm. 1.6. -/
 theorem_wanted random_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ n in atTop,
     ∀ k : ℕ, Real.log n ^ 8 ≤ (k : ℝ) → ∀ z, Shell n z →
       randomMiss z ⌊C * (((n : ℝ) ^ 2 / k) * Real.log n ^ 7 + n * Real.log n ^ 3)⌋₊ k ≤
