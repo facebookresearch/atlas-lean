@@ -24,7 +24,7 @@ The disk may carry a finite-dimensional real norm, including the maximum norm on
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Chapter 0,
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Chapter 0,
   Example 0.3, p. 6, and “Quotients”, p. 8; §2.2, Lemma 2.34(a), p. 137; §2.B, proof of
   Theorem 2B.3, p. 172.
   Page numbers here are those of that edition.
