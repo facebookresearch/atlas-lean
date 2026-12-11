@@ -40,9 +40,8 @@ least $L$ zeros, and its ones occupy at most $1/(1+w)$ of its entries (in count 
 for an empty rectangle).
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Claim 2.18 and its proof, pp. 40–42.
-This is the sampling implication in the proof; it does not construct the rank-based sampler. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem repeated_rectangle_amplification {X Y R : Type*} [Fintype X] [Fintype Y]
     [DecidableEq X] [DecidableEq Y] [Fintype R]
     [Nonempty R] (f : X → Y → Bool) (A : R → Finset X) (B : R → Finset Y) (k : ℕ)
