@@ -54,32 +54,30 @@ def depthTourAux : Tree V → Nat → List (V × Nat) → List (V × Nat)
 def depthTour (d : Nat) (t : Tree V) : List (V × Nat) :=
   depthTourAux t d []
 
+/-- Node equation for the accumulator tour, assuming every child `c` of the root
+satisfies `depthTourAux c d acc = depthTour d c ++ acc` for all `d` and `acc`:
+the root at depth `d`, then each child subtree at depth `d + 1` followed by the
+root again, then the accumulator. -/
+private theorem depthTourAux_node_eq (r : V) (cs : List (Tree V)) (d : Nat)
+    (h : ∀ c ∈ cs, ∀ d acc, depthTourAux c d acc = depthTour d c ++ acc)
+    (acc : List (V × Nat)) :
+    depthTourAux (.node r cs) d acc =
+      (r, d) :: (cs.flatMap (fun c => depthTour (d + 1) c ++ [(r, d)]) ++ acc) := by
+  rw [depthTourAux]
+  congr 1
+  rw [← List.foldr_cons_eq_append', List.foldr_flatMap]
+  apply List.foldr_ext
+  intro c hc tail
+  rw [h c hc (d + 1) ((r, d) :: tail), List.foldr_cons_eq_append']
+  simp [List.append_assoc]
+
 /-- The accumulator tour is the depth-annotated tour followed by the
 accumulator. -/
 theorem depthTourAux_eq (t : Tree V) (d : Nat) (acc : List (V × Nat)) :
     depthTourAux t d acc = depthTour d t ++ acc := by
   induction t using Tree.children_ind generalizing d acc with
   | node r cs ih =>
-      have hfold : ∀ (cs : List (Tree V)) (acc : List (V × Nat)),
-          (∀ c ∈ cs, ∀ d acc, depthTourAux c d acc = depthTour d c ++ acc) →
-          cs.foldr (fun c acc => depthTourAux c (d + 1) ((r, d) :: acc)) acc =
-            cs.flatMap (fun c => depthTour (d + 1) c ++ [(r, d)]) ++ acc := by
-        intro cs
-        induction cs with
-        | nil => intro acc _; rfl
-        | cons c cs ihl =>
-            intro acc h
-            have hrest := ihl acc (fun x hx => h x (List.mem_cons_of_mem c hx))
-            simp only [List.foldr_cons, List.flatMap_cons]
-            rw [h c (by simp) (d + 1)
-              ((r, d) :: cs.foldr (fun c acc => depthTourAux c (d + 1) ((r, d) :: acc)) acc),
-              hrest]
-            simp [List.append_assoc]
-      have hnode : depthTour d (.node r cs) =
-          (r, d) :: cs.flatMap (fun c => depthTour (d + 1) c ++ [(r, d)]) := by
-        rw [depthTour, depthTourAux, hfold cs [] ih]
-        simp
-      rw [depthTourAux, hfold cs acc ih, hnode]
+      rw [depthTourAux_node_eq r cs d ih acc, depthTour, depthTourAux_node_eq r cs d ih []]
       simp
 
 /-- Characteristic node equation for `depthTour`: the root at depth `d`, then
@@ -87,14 +85,8 @@ each child subtree at depth `d + 1` followed by the root again. -/
 theorem depthTour_node (d : Nat) (r : V) (cs : List (Tree V)) :
     depthTour d (.node r cs) =
       (r, d) :: cs.flatMap (fun c => depthTour (d + 1) c ++ [(r, d)]) := by
-  rw [depthTour, depthTourAux]
-  congr 1
-  induction cs with
-  | nil => rfl
-  | cons c cs ihl =>
-      simp only [List.foldr_cons, List.flatMap_cons]
-      rw [depthTourAux_eq, ihl]
-      simp [List.append_assoc]
+  rw [depthTour, depthTourAux_node_eq r cs d (fun c _ => depthTourAux_eq c) [],
+    List.append_nil]
 
 /-- Forgetting the depths of the depth-annotated tour gives the Euler tour. -/
 theorem map_fst_depthTour (d : Nat) (t : Tree V) :
