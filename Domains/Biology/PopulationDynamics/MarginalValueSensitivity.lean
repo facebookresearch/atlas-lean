@@ -124,8 +124,10 @@ theorem slope_eq_rate {x : ℝ} {t : ι → ℝ} (ho : H.IsOptimal x t) (hT : 0 
   have hn : HasDerivAt (fun u => H.meanGain x (v u)) (H.weight k * H.slope k (x, t k)) (t k) :=
     updateSum (f := fun j u => H.weight j * H.gain j (x, u)) k (hg.hasDerivAt.const_mul _)
   have hd : HasDerivAt (fun u => H.cycle x (v u)) (H.weight k) (t k) := by
-    simpa only [mul_one] using (updateSum (f := fun j u => H.weight j * u) (t := t) k
-      ((hasDerivAt_id' (t k)).const_mul _)).const_add (H.meanTravel x)
+    have hsum := updateSum (f := fun j u => H.weight j * u) (t := t) k
+      ((hasDerivAt_id' (t k)).const_mul (H.weight k))
+    rw [mul_one] at hsum
+    exact hsum.const_add (H.meanTravel x)
   have hD := H.cycle_pos hT ho.1
   have hm : IsLocalMax (fun u => H.rate x (v u)) (t k) := by
     refine eventually_of_mem (Ioi_mem_nhds hk) fun u hu => ?_
@@ -516,7 +518,7 @@ theorem vertical_scaling (h : H.RegularAt x) {i : ι} (hi : H.OnlyPatchVaries x 
   rw [hd, hg]
   have heq : (H.weight i / H.cycle x (H.stay x) * G t - deriv G t) *
       (x * H.cycle x (H.stay x)) = H.weight i * (x * G t) - H.meanGain x (H.stay x) := by
-    rw [← hcross]; field_simp [h.duration_pos.ne'] <;> ring
+    rw [← hcross]; field_simp [h.duration_pos.ne']
   have hpos := mul_pos hx h.duration_pos
   constructor
   · rw [lt_div_iff_of_neg hcurv, zero_mul]
