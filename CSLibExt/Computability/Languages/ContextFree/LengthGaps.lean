@@ -24,9 +24,13 @@ variable {α : Type*} {L : Language α}
 positive integer $p$ such that each word $w\in L$ of length at least $p$ has a shorter word
 $t\in L$ with $|w|-|t|\le p$. The shorter word need not be a prefix of $w$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 10.8, pp. 367–368, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>, for the
-context-free pumping lemma; the length-gap consequence for arbitrary alphabets is proved here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction
+to Theory of Computation*, 29 August 2024, Theorem 3.8.1, p. 124,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The pumping lemma
+permits deleting both repeated parts of a sufficiently long word, whose combined length is
+positive and at most the pumping length. The bounded gap below the length of each sufficiently
+long word is proved here. -/
 theorem IsContextFree.exists_shorter_length (h : L.IsContextFree) :
     ∃ p : ℕ, 0 < p ∧ ∀ w ∈ L, p ≤ w.length →
       ∃ t ∈ L, t.length < w.length ∧ w.length ≤ t.length + p := by
@@ -41,9 +45,13 @@ theorem IsContextFree.exists_shorter_length (h : L.IsContextFree) :
 alphabet, for every natural base $b\ge2$, the words of length $b^k$ for some $k\ge0$ do not form
 a context-free language.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 10.2, p. 373, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>, which asks for
-the binary-alphabet, base-two case; the other bases and nonempty alphabets are covered here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction
+to Theory of Computation*, 29 August 2024, Theorem 3.8.1, p. 124,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The pumping lemma
+permits deleting both repeated parts of a sufficiently long word, whose combined length is
+positive and at most the pumping length. The exclusion of all fixed-base power-length languages
+on nonempty alphabets is proved here. -/
 theorem not_isContextFree_length_powers [Nonempty α] {b : ℕ} (hb : 2 ≤ b) :
     ¬ Language.IsContextFree {w : List α | ∃ k : ℕ, w.length = b ^ k} := by
   intro h
