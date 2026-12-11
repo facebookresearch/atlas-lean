@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/CoprimeGenerationRankKourovka16Problem53.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "94371605933e68b94b0e8eb497794a52f0b69bef9f200b66397cef2665210b8a", "rationale": "Moved the definition and refutation from WantedExt/GroupTheory/CoprimeGenerationRankKourovka16Problem53Wanted.lean, preserving names, statements and docstrings. The moved docstrings retain the ATLAS wiki-audit edits; the proof and those edits are pending backport. Also: Reuse Mathlib's PSL(2) simplicity theorem and distinguish the d = 1024 witness from the stronger cited result. Also: Give Muliarchyk's construction its locator and restrict a reduction comment to powers of nonabelian simple groups; comments and docstrings only. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Add a dated status line to the docstring of coprimeGeneratedRankBound_refuted: the Lean statement is proved in this library. Also: Give the docstring of coprimeGeneratedRankBound_refuted a neutral bold title."}
-  ]
-}

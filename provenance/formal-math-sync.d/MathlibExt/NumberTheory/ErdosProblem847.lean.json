@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ErdosProblem847.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "59330d67290ed49c395a0b95dacbe9f67f085ffde42e1932fccf8b94cd5ce720", "rationale": "Move the original statements from WantedExt and prove the Erdős Problem 847 refutation from Reiher–Rödl–Sales. Also: Add a dated status line to the docstring of conjecture_refuted (the Lean statement is proved in this library; Theorem 1.4 of Reiher, Rödl and Sales's refereed paper quoted with its full citation). Also: Give the docstring of conjecture_refuted a neutral bold title."}
-  ]
-}
