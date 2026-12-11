@@ -180,29 +180,19 @@ def bayesBallRelevant (J K : Finset (Fin n)) : Finset (Fin n) :=
     ((j, BallDir.fromChild) ∈ (b.bayesBallM J K).ret ∨
       (j, BallDir.fromParent) ∈ (b.bayesBallM J K).ret)
 
+/-- `parentList j` is the sorted insertion of the parents of `j`, listed by `Finset.toList` and
+cast from `Fin j` to `Fin n`. -/
+private theorem bb_a_parentList_eq (j : Fin n) :
+    b.parentList j =
+      ((b.pa j).toList.map (Fin.castLE j.isLt.le)).insertionSort (· ≤ ·) := by
+  unfold parentList
+  rw [← Finset.coe_toList (b.pa j)]
+  exact Quot.liftOn_mk _ _ _
+
 private theorem bb_a_parentList_length {α : Type*} {n : ℕ}
     (b : BayesNet α n) (j : Fin n) :
     (b.parentList j).length = (b.pa j).card := by
-  have hgen : ∀ q : Multiset (Fin j),
-      (Quot.liftOn q
-        (fun l => (l.map (Fin.castLE j.isLt.le)).insertionSort
-          (· ≤ ·))
-        (fun _ _ h => List.Perm.eq_of_sortedLE
-          List.sortedLE_insertionSort
-          List.sortedLE_insertionSort
-          ((List.perm_insertionSort _ _).trans
-            ((List.Perm.map _ h).trans
-              (List.perm_insertionSort _ _).symm)))).length =
-        q.card := by
-    intro q
-    refine Quotient.inductionOn q (fun l => ?_)
-    rw [Multiset.quot_mk_to_coe, Multiset.coe_card]
-    change (((l.map (Fin.castLE j.isLt.le)).insertionSort
-      (· ≤ ·)).length = l.length)
-    rw [List.length_insertionSort, List.length_map]
-  unfold parentList
-  rw [hgen]
-  exact Finset.card_val _
+  rw [bb_a_parentList_eq, List.length_insertionSort, List.length_map, Finset.length_toList]
 
 private theorem bb_a_vec_get_set {n : ℕ}
     (ch : Vector (List (Fin n)) n) (i j : Fin n)
@@ -566,18 +556,7 @@ theorem mem_bayesBallM_ret_iff (J K : Finset (Fin n)) (s : Fin n × BallDir) :
 private theorem bb_b_mem_parentList {α : Type*} {n : ℕ}
     (b : BayesNet α n) (j i : Fin n) :
     i ∈ b.parentList j ↔ b.Edge i j := by
-  have hcomp (pf : ∀ a₁ a₂ : List (Fin j.val),
-      (List.isSetoid (Fin j.val)) a₁ a₂ →
-        (a₁.map (Fin.castLE j.isLt.le)).insertionSort (· ≤ ·) =
-          (a₂.map (Fin.castLE j.isLt.le)).insertionSort (· ≤ ·)) :
-      Quot.liftOn (↑((b.pa j).toList) : Multiset (Fin j.val))
-        (fun l : List (Fin j.val) =>
-          (l.map (Fin.castLE j.isLt.le)).insertionSort (· ≤ ·)) pf =
-        (((b.pa j).toList.map (Fin.castLE j.isLt.le)).insertionSort (· ≤ ·)) :=
-    Quot.liftOn_mk _ _ _
-  unfold parentList
-  rw [(Finset.coe_toList (b.pa j)).symm, hcomp, List.mem_insertionSort,
-    List.mem_map]
+  rw [bb_a_parentList_eq, List.mem_insertionSort, List.mem_map]
   simp only [Finset.mem_toList]
   constructor
   · rintro ⟨a, ha, heq⟩
@@ -690,6 +669,12 @@ private theorem bb_b_mem_childTable {α : Type*} {n : ℕ}
     have hq : i ∈ b.parentList j := (bb_b_mem_parentList b j i).mpr he
     exact h.mpr (Or.inl ⟨j, List.mem_finRange j, rfl, hq⟩)
 
+/-- A pair `(x, d)` lies in the list `L` with every entry paired with `d'` iff `d = d'` and
+`x ∈ L`. -/
+private theorem bb_b_mem_map_pair (L : List (Fin n)) (x : Fin n) (d d' : BallDir) :
+    (x, d) ∈ L.map (·, d') ↔ d = d' ∧ x ∈ L := by
+  simp [and_comm, eq_comm]
+
 private theorem bb_b_next_fc_out {α : Type*} {n : ℕ}
     (b : BayesNet α n) (K : Finset (Fin n)) (m : Fin n) (hm : m ∉ K)
     (x : Fin n) (d : BallDir) :
@@ -697,21 +682,8 @@ private theorem bb_b_next_fc_out {α : Type*} {n : ℕ}
       (d = BallDir.fromChild ∧ b.Edge x m) ∨
         (d = BallDir.fromParent ∧ b.Edge m x) := by
   simp only [ballNext, ballNextWith]
-  rw [ite_eq_right hm, List.mem_append]
-  simp only [List.mem_map, Prod.mk.injEq]
-  constructor
-  · rintro (⟨a, hamem, hax, hdd⟩ | ⟨a, hamem, hax, hdd⟩)
-    · have he : b.Edge x m := by
-        rw [← hax]
-        exact (bb_b_mem_parentList b m a).mp hamem
-      exact Or.inl ⟨hdd.symm, he⟩
-    · have he : b.Edge m x := by
-        rw [← hax]
-        exact (bb_b_mem_childTable b m a).mp hamem
-      exact Or.inr ⟨hdd.symm, he⟩
-  · rintro (⟨rfl, he⟩ | ⟨rfl, he⟩)
-    · exact Or.inl ⟨x, (bb_b_mem_parentList b m x).mpr he, rfl, rfl⟩
-    · exact Or.inr ⟨x, (bb_b_mem_childTable b m x).mpr he, rfl, rfl⟩
+  rw [ite_eq_right hm, List.mem_append, bb_b_mem_map_pair, bb_b_mem_map_pair,
+    bb_b_mem_parentList, bb_b_mem_childTable]
 
 private theorem bb_b_next_fc_in {α : Type*} {n : ℕ}
     (b : BayesNet α n) (K : Finset (Fin n)) (m : Fin n) (hm : m ∈ K)
@@ -727,16 +699,7 @@ private theorem bb_b_next_fp_in {α : Type*} {n : ℕ}
     (x, d) ∈ b.ballNext K (m, BallDir.fromParent) ↔
       d = BallDir.fromChild ∧ b.Edge x m := by
   simp only [ballNext, ballNextWith]
-  rw [ite_eq_left hm]
-  simp only [List.mem_map, Prod.mk.injEq]
-  constructor
-  · rintro ⟨a, hamem, hax, hdd⟩
-    have he : b.Edge x m := by
-      rw [← hax]
-      exact (bb_b_mem_parentList b m a).mp hamem
-    exact ⟨hdd.symm, he⟩
-  · rintro ⟨rfl, he⟩
-    exact ⟨x, (bb_b_mem_parentList b m x).mpr he, rfl, rfl⟩
+  rw [ite_eq_left hm, bb_b_mem_map_pair, bb_b_mem_parentList]
 
 private theorem bb_b_next_fp_out {α : Type*} {n : ℕ}
     (b : BayesNet α n) (K : Finset (Fin n)) (m : Fin n) (hm : m ∉ K)
@@ -744,16 +707,7 @@ private theorem bb_b_next_fp_out {α : Type*} {n : ℕ}
     (x, d) ∈ b.ballNext K (m, BallDir.fromParent) ↔
       d = BallDir.fromParent ∧ b.Edge m x := by
   simp only [ballNext, ballNextWith]
-  rw [ite_eq_right hm]
-  simp only [List.mem_map, Prod.mk.injEq]
-  constructor
-  · rintro ⟨a, hamem, hax, hdd⟩
-    have he : b.Edge m x := by
-      rw [← hax]
-      exact (bb_b_mem_childTable b m a).mp hamem
-    exact ⟨hdd.symm, he⟩
-  · rintro ⟨rfl, he⟩
-    exact ⟨x, (bb_b_mem_childTable b m x).mpr he, rfl, rfl⟩
+  rw [ite_eq_right hm, bb_b_mem_map_pair, bb_b_mem_childTable]
 
 private theorem bb_b_in_child {α : Type*} {n : ℕ}
     (b : BayesNet α n) (K : Finset (Fin n)) (s : Fin n × BallDir)
