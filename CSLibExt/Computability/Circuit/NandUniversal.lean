@@ -14,12 +14,18 @@ public import Cslib.Computability.Circuit.Simulation
 /-!
 # NAND simulation of Boolean circuits
 
-Barak, *Introduction to Theoretical Computer Science*, §3.6, Theorems 3.10 and 3.12
-(pp. 145, 147). Inputs, fan-out, and the choice of output wires cost no gates.
+Inputs, fan-out, and the choice of output wires cost no gates.
 
 `Boolean.constantFreeSignature` restricts the usual De Morgan basis to its positive-arity
 operations, and `Boolean.constantFreeInterpretation` is their original Boolean evaluation.
 `nandSignature` has one binary operation; `nandInterpretation` evaluates it as NAND.
+
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+Complexity: A Modern Approach*, 8 January 2007 web draft, §6.1, p. 102, paragraph following
+Definition 6.1, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors state
+universality of AND, OR and NOT for Boolean maps. The constant-free NAND simulation and its gate
+bound are proved here.
 -/
 
 @[expose] public section
@@ -132,10 +138,12 @@ circuit with the same input-output map and at most $3s$ gates. Every Boolean map
 least one input bit and finitely many output bits is computed by a NAND circuit. Wires,
 fan-out and output selections are free; there are no primitive constant gates.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Theorems 3.10 and 3.12, pp. 145 and 147, and the existence part of Theorem 4.12, p. 171; the
-inclusion of the empty output tuple is this statement's. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+Complexity: A Modern Approach*, 8 January 2007 web draft, §6.1, p. 102, paragraph following
+Definition 6.1, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors state
+universality of AND, OR and NOT for Boolean maps. The one-, two- and three-gate NAND
+simulations, their size bound and the empty-output case are proved here. -/
 theorem nand_universality :
     ((∃ c : Circuit nandSignature 1 1, c.Computes nandInterpretation (single fun x => !x 0) ∧
         c.size = 1) ∧
