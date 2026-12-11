@@ -262,7 +262,9 @@ Source: N. Bournaveas, A. Buguin, V. Calvez, B. Perthame, J. Saragosti and P. Si
 "Mathematical description of bacterial traveling pulses", arXiv:0912.1792v1 (2009), Section 2.1,
 pp. 6–7: the cell equation of the travelling-wave system (2.3), the fluxes (2.1) and (2.2) under
 the ansatz on the signs of $S'$ and $N'$, and the combination of two exponentials with
-$\lambda^- > 0 > \lambda^+$. -/
+$\lambda^- > 0 > \lambda^+$, which are stated there for a speed $\sigma > 0$ and the conditions
+(2.4) at $\pm\infty$; here $\sigma$ is any real with $(\epsilon\sigma)^2 \le 1$, only $\rho \to 0$
+at $\pm\infty$ is assumed, and $\lambda^- > 0 > \lambda^+$ is derived from $\rho(0) \ne 0$. -/
 theorem travelling_pulse_profile {Dρ χS χN ε σ : ℝ} (hDρ : 0 < Dρ) (hεσ : (ε * σ) ^ 2 ≤ 1)
     {ρ S N : ℝ → ℝ} (hSl : ∀ z < 0, 0 < deriv S z) (hSr : ∀ z, 0 < z → deriv S z < 0)
     (hN : ∀ z, 0 < deriv N z) (hρ : ∀ z ≠ 0, DifferentiableAt ℝ ρ z)
@@ -337,7 +339,9 @@ $\chi_N - \sigma/A = \chi_S\,\sigma/\sqrt{4D_S\alpha + \sigma^2}$.
 Source: N. Bournaveas, A. Buguin, V. Calvez, B. Perthame, J. Saragosti and P. Silberzan,
 "Mathematical description of bacterial traveling pulses", arXiv:0912.1792v1 (2009), Section 2.2,
 pp. 7–9: the total mass, the chemotactic field $K * \beta\rho$ with the kernel $K$, the condition
-$S'(0) = 0$, and equations (2.5) and (2.6). -/
+$S'(0) = 0$, and equations (2.5) and (2.6), which are stated there for the pulse of Section 2.1
+with $\sigma > 0$; here $\sigma$ is any real with $(\epsilon\sigma)^2 < 1$ and
+$\lambda^- > 0 > \lambda^+$, and $\beta$ and $\rho_0$ are any nonzero reals. -/
 theorem pulse_speed_equation {Dρ DS α β ε σ χS χN ρ₀ : ℝ} (hDρ : 0 < Dρ) (hDS : 0 < DS)
     (hα : 0 < α) (hβ : β ≠ 0) (hρ₀ : ρ₀ ≠ 0) (hεσ : (ε * σ) ^ 2 < 1)
     (hm : 0 < (-σ + (χS + χN) * (1 - (ε * σ) ^ 2)) / Dρ)
@@ -542,7 +546,9 @@ $\chi_N - \sigma/(1 - (\epsilon\sigma)^2) = \chi_S\,\sigma/\sqrt{4D_S\alpha + \s
 
 Source: N. Bournaveas, A. Buguin, V. Calvez, B. Perthame, J. Saragosti and P. Silberzan,
 "Mathematical description of bacterial traveling pulses", arXiv:0912.1792v1 (2009), Section 2.2,
-p. 9: equation (2.6) and the unique possible travelling speed in $(0, \epsilon^{-1})$. -/
+p. 9: equation (2.6) and the unique possible travelling speed in $(0, \epsilon^{-1})$, which are
+stated there for the travelling pulses of Section 2.1; here the hypotheses $\chi_N > 0$,
+$\chi_S \ge 0$, $\epsilon > 0$ and $D_S\alpha > 0$ are made explicit. -/
 theorem existsUnique_pulse_speed {χS χN ε DS α : ℝ} (hχN : 0 < χN) (hχS : 0 ≤ χS) (hε : 0 < ε)
     (hDSα : 0 < DS * α) :
     ∃! σ, σ ∈ Ioo 0 ε⁻¹ ∧ χN - σ / (1 - (ε * σ) ^ 2) = χS * σ / √(4 * DS * α + σ ^ 2) := by
@@ -653,8 +659,10 @@ $x$.
 
 Source: N. Bournaveas, A. Buguin, V. Calvez, B. Perthame, J. Saragosti and P. Silberzan,
 "Mathematical description of bacterial traveling pulses", arXiv:0912.1792v1 (2009), Section 2.3,
-p. 10: the stationary solutions of (2.3) without nutrient for a stiff response, written there as
-system (2.7), under the assumption $\operatorname{sign}(S'(x)) = -\operatorname{sign}(x)$. -/
+p. 10: the stationary solutions of (2.3) without nutrient for a stiff response, system (2.7),
+which are stated there under the assumption $\operatorname{sign}(S'(x)) = -\operatorname{sign}(x)$;
+here the stationary equation is taken before integration, with $\rho \to 0$ at $\pm\infty$, and
+$\chi_S$ is any real. -/
 theorem cluster_profile {Dρ χS : ℝ} (hDρ : 0 < Dρ) {ρ S : ℝ → ℝ}
     (hS : ∀ x, Real.sign (deriv S x) = -Real.sign x) (hρ : ∀ x ≠ 0, DifferentiableAt ℝ ρ x)
     (hρ' : ∀ x ≠ 0, DifferentiableAt ℝ (deriv ρ) x) (hρ0 : ContinuousAt ρ 0)
