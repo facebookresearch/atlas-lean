@@ -23,10 +23,14 @@ The extension agrees with $u$ at **every** point of $E_\lambda\setminus N$. To c
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
+## Proof depends on
+
+- [Clipping is 1-Lipschitz](../../../../Biology/cancer-genomics/adaptive-therapy-and-tumour-control/stochastic-free-boundary-tumour-control-model/abs-clip-sub-clip-le.md): apply the real Lipschitz extension theorem to the restriction on $E_\lambda\setminus N$, then clip to $[-\lambda,\lambda]$. Clipping does not increase the Lipschitz constant and fixes every prescribed value there. If the restriction set is empty one may use zero.
+
 ## Expansion
 
-Supply the common-null-set two-point gradient estimate of Theorem 5.37 and its use with the real Lipschitz extension of Theorem 5.59 in Step 1 of Theorem 5.61.
+Attach the two-point estimate outside one common null set in Theorem 5.37, pp. 144–145: on $E_\lambda\setminus N$ both maximal terms are at most $\lambda$, giving a Lipschitz constant depending only on dimension times $\lambda$.
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§5.6, Theorem 5.61, proof, Step 1, p. 154](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=157); [Theorem 5.37, pp. 144–145](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=147) and [Theorem 5.59, pp. 153–154](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=156).
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§5.6, Theorem 5.61, proof, Step 1, p. 154](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=157); [Theorem 5.37, pp. 144–145](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=147) and [Theorem 5.59, pp. 153–154](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=156). Definition 5.1, p. 121, uses centered open balls. Pinned Mathlib's [real-valued Lipschitz extension theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Lipschitz.lean#L306-L315) preserves the constant on arbitrary subsets; it is a proof input, not the Sobolev good-set conclusion.
