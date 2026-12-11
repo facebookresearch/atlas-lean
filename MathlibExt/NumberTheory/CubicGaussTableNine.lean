@@ -74,7 +74,7 @@ Dirichlet character $\chi$ modulo nine with $\chi(2)=\zeta^3$, extended by zero 
 For each residue $k$ the sum $\sum_{a\bmod9}\chi(a)\psi(ka)$ is zero when $3\mid k$ and
 $3\zeta/\chi(k)$ otherwise. In particular the positive-exponent Gauss sum at one is $3\zeta$.
 
-Source: K. Buzzard, [*L-functions*, Sheet 4](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht4.pdf),
+Source: posed as an exercise in K. Buzzard, [*L-functions*, Sheet 4](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht4.pdf),
 problem 3(b–d), pp. 1–2. This conductor-nine evaluation is derived here from the finite sum. -/
 public theorem cubic_character_conductor_nine_gauss_table :
     let ζ := Complex.exp (2*Real.pi*Complex.I/9)
