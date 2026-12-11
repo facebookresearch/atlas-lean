@@ -47,8 +47,10 @@ at most $k\ell/2^b$.
 The construction encodes field power sums as coefficients of a second-field polynomial.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorems 6.30, 6.32 and 6.35, pp. 153–155.
-This states the construction's multiset-size and bias guarantees, not its running time. -/
+May 2021 edition, Theorems 6.30, 6.32 and 6.35, pp. 153–155, give small-bias and
+bounded-independence constructions and their asymptotic combination. The exact two-field
+parity count, seed cardinality and zero-order convention in this parametrization are proved
+here; no time bound is asserted. -/
 theorem short_seed_parity_tests (l b k : ℕ) (hl : 0 < l) (hb : 0 < b) :
     ∃ G : Fin (2^(2*b)) → Fin (2^l) → ZMod 2, ∀ S : Finset (Fin (2^l)), S.Nonempty → S.card≤k →
       let odd := (univ.filter fun r => (∑ i ∈ S,G r i)=1).card
