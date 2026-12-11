@@ -13,7 +13,7 @@ $$
  \qquad \operatorname{dist}(y,A)=\inf_{z\in A}|y-z|.
 $$
 
-This bounds the distance to $A$ uniformly over the whole shrinking ball, including points not in the level set. In the proof of Lemma 3.39, Kinnunen adds $r^2$ to this supremum to choose a nearby point of $A$ with a strict distance bound; after division by $r$ the extra term tends to zero.
+Write $D(r)$ for the displayed supremum. Kinnunen uses $d(r)=D(r)+r^2$ and asserts that $d(r)/r\to0$. This is the same limit since $d(r)/r=D(r)/r+r$. The buffer makes $d(r)$ strictly larger than $\operatorname{dist}(y,A)$ for every $y\in B(x,r)$, so one may choose $z\in A$ with $|y-z|<d(r)$.
 
 ## Depends on
 
@@ -21,18 +21,20 @@ This bounds the distance to $A$ uniformly over the whole shrinking ball, includi
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md): use the distance defined by the infimum over the nonempty set $A$. Since $x\in A$, the distances on $B(x,r)$ lie between zero and $r$; thus their supremum is finite.
+
+## Proof depends on
+
+- [Lebesgue measure under an invertible affine map](../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): translation and dilation give $|B(y,cr)|/|B(x,2r)|=(c/2)^n$ for positive $c,r$.
+- [The Euclidean unit ball has positive volume](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-unit-ellipsoid-pos.md) and [The Euclidean unit ball has finite volume](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-unit-ellipsoid-lt-top.md): the linked bounds are for the closed ball. The open unit ball lies between the closed balls of radii $1/2$ and $1$, so its volume too is finite and positive by scaling.
+- [Monotonicity of a measure](../../measures/measures-and-countable-additivity/measures/measure-mono.md) and [Finite additivity of a measure](../../measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md): if $y\in B(x,r)$ has distance greater than $cr$ from $A$, with $0<c<1$, the triangle inequality puts $B(y,cr)$ inside $B(x,2r)\setminus A$. This forces the complementary volume fraction in $B(x,2r)$ to be at least $(c/2)^n$, contrary to density one if this happens for arbitrarily small $r$.
 
 ## Related topics
 
-- [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md): the distance function used here is 1-Lipschitz; that alone gives only a bound of order $r$.
 - [Porosity on balls](../../../Analysis/harmonic-analysis/fourier-transform/fractal-uncertainty-principle/porous-on-balls.md): porosity on balls asks for a missing ball of fixed relative size throughout a range of scales and centers.
 - [Lebesgue differentiation theorem for doubling measures](lebesgue-differentiation-theorem/ae-tendsto-average.md): differentiation of the indicator gives density one almost everywhere in a measurable set; here density one is assumed at the specified point.
 
-## Expansion
-
-Attach the missing-ball volume comparison justifying the passage from (3.40) to the distance limit in the proof of Kinnunen’s Lemma 3.39.
-
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces*, Aalto University, 2026, [§3.4, proof of Lemma 3.39, (3.40) and the next two displays, p. 83](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=86). Equation (3.40) states the density hypothesis; the distance limit is asserted immediately below it.
+- Juha Kinnunen, *Sobolev Spaces*, Aalto University, 2026, [§3.4, proof of Lemma 3.39, (3.40) and the next two displays, p. 83](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=86). Equation (3.40) gives density one. The next two displays give the buffered distance limit as a step toward the almost-everywhere vanishing of the gradient. The missing-ball comparison verifies that step; it is not written out in the book.
 - Juha Kinnunen, *Real Analysis*, Aalto University, 2026, [§2.5, Definition 2.36, p. 53](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=56) (density point) and [§1.1, Example 1.4, p. 3](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=6) (Euclidean ball volumes).
