@@ -7,6 +7,7 @@ Physical models and experimental observables of atoms, radiation and matter, inc
 - [Radioactive change and counting statistics](radioactive-change/README.md)
 
 - [Uncertainty estimate of the hydrogen ground state](uncertainty-estimate-of-the-hydrogen-ground-state.md)
+- [Dilations and the hydrogen virial identity](dilations-and-the-hydrogen-virial-identity/README.md)
 - [Nuclear science and engineering: an undergraduate reading path](nuclear-science-and-engineering/README.md)
 - [Einstein's 1905 light-quanta argument](einstein-s-1905-light-quanta-argument/README.md)
 - [Atomic perturbation theory, Zeeman and Stark effects](atomic-perturbation-and-zeeman-stark/README.md)
