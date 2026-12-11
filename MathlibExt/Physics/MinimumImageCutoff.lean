@@ -32,7 +32,7 @@ in the closed cut-off ball, and any such image is strictly the nearest.
 
 ## Main results
 
-- `WantedExt.Physics.minimumImage_cutoffRestriction`: the general and rectangular cut-off
+- `MathlibExt.Physics.minimumImage_cutoffRestriction`: the general and rectangular cut-off
   restrictions stated above.
 
 ## References
