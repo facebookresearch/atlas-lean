@@ -9,7 +9,9 @@ If every hard instance had a constant-depth state of relative energy $\varepsilo
 ## Depends on
 
 - [The NLTS property and the Freedman-Hastings conjecture](no-low-energy-trivial-states-property.md)
-- [Quantum PCP conjecture](../quantum-pcp-conjecture.md)
+- [The relative promise gap for local Hamiltonians](../quantum-pcp/relative-promise-gap.md)
+- [QMA for promise problems](../qmapromise.md)
+- [Polynomial-time reduction between promise problems](../promise-reduces.md)
 
 ## Proof depends on
 
