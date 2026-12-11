@@ -19,4 +19,7 @@ Still to attach: dual highest weights and the multiplicity-one top summand on re
 
 ## Sources
 
-- M. Abu-Hamed and S. Gelaki, [*Frobenius-Schur indicators for semisimple Lie algebras*](https://arxiv.org/abs/0704.0165v1), arXiv:0704.0165v1, §3, Theorem 3.1, pp. 3–4 (forms); positive-coroot convention before Proposition 3.4 and Lemma 3.5, p. 4; Theorem 3.6 and its proof, p. 5 (self-duality and the parity criterion).
+- R. Joshi and S. Spallone, [*Spinoriality of Orthogonal Representations of Reductive Groups*](https://arxiv.org/abs/1901.06232v3), §2.2, pp. 4–5, and §2.3, p. 5 (pairing, self-dual weights, and the even-pairing criterion for orthogonality).
+- J. Adams, [*The Real Chevalley Involution*](https://arxiv.org/abs/1203.1901v2), §5, pp. 15–17, (5.1), Lemma 5.3 and (5.4), including its highest-weight argument (indicator and symmetry of the invariant form).
+- A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §4.1, Theorem 4.3(2), p. 50 (finite-dimensional modules of the simply connected complex group and its Lie algebra).
+- M. Abu-Hamed and S. Gelaki, [*Frobenius-Schur indicators for semisimple Lie algebras*](https://arxiv.org/abs/0704.0165v1), §3, Theorem 3.1, pp. 3–4; Proposition 3.4 and Lemma 3.5, p. 4; Theorem 3.6 and proof, p. 5.

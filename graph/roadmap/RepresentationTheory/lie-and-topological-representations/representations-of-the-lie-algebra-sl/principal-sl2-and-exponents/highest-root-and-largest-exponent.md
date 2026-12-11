@@ -17,5 +17,7 @@ Still to attach: the highest root and the half-sum of the positive coroots.
 
 ## Sources
 
-- F. Labourie, [*Cyclic surfaces and Hitchin components in rank 2*](https://arxiv.org/abs/1406.4637v3), arXiv:1406.4637v3, §§2.1–2.2, pp. 5–6 (root degree and maximal root), and §2.3, Propositions 2.3.1 and 2.3.5, (21)–(22), pp. 8–9.
+- D. Baraglia, [*Cyclic Higgs bundles and the affine Toda equations*](https://arxiv.org/abs/1011.6421v3), §2.1, (1) and Lemma 2.1, pp. 3–4, and the paragraph between (3) and (4), p. 4 (grading and largest exponent); §2.2, opening paragraph, p. 5 (ordinary Coxeter number).
+- T. N. Tran, [*The Largest Coefficient of the Highest Root and the Second Smallest Exponent*](https://arxiv.org/abs/1704.03775v2), §1, pp. 1–2, and §2, Theorem 2.1(ii)–(iii), p. 3 (root-system exponents and highest-root height).
+- F. Labourie, [*Cyclic surfaces and Hitchin components in rank 2*](https://arxiv.org/abs/1406.4637v3), §§2.1–2.2, pp. 5–6; §2.3, Propositions 2.3.1 and 2.3.5, (21)–(22), pp. 8–9.
 - A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), Exercise 8.6(2), p. 153 (ordinary Coxeter number).
