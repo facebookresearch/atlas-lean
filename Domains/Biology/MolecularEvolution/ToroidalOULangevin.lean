@@ -149,4 +149,31 @@ theorem wrappedNormal_langevinDrift (A S : Matrix (Fin p) (Fin p) ℝ) (hA : IsU
   rw [show μ - liftAngle x k = -(liftAngle x k - μ) by abel, mulVec_neg, Pi.neg_apply, ← hrow]
   ring
 
+/-- For real `A,S` with invertible `A` and positive definite `C=½A⁻¹S`, all coordinates of the
+constant-covariance Fokker–Planck flux vanish for the wrapped Gaussian of centre `μ`. At angle
+`x`, the winding-averaged OU drift times the density equals half the derivative of that density
+along row `i` of `S`. This is the zero-current stationary equation, not an ergodic limit.
+
+Sources: García-Portugués et al., arXiv:1804.00285v2, §2, equations (4), (6), and (8). -/
+theorem wrappedNormal_zeroFlux (A S : Matrix (Fin p) (Fin p) ℝ) (hA : IsUnit A.det)
+    (hC : ((1 / 2 : ℝ) • (A⁻¹ * S)).PosDef) (μ x : Fin p → ℝ) (i : Fin p) :
+    let C := (1 / 2 : ℝ) • (A⁻¹ * S)
+    let b := ∑' k, windingWeight μ C x k * (A *ᵥ (μ - liftAngle x k)) i
+    b * wrappedNormalDensity μ C x -
+      deriv (fun s : ℝ => wrappedNormalDensity μ C (x + s • S i)) 0 / 2 = 0 := by
+  intro C b
+  have h := ((wrappedNormal_langevinDrift A S hA hC μ x i).const_mul 2).exp
+  have he (s : ℝ) : Real.exp (2 * (Real.log (wrappedNormalDensity μ C (x + s • S i)) / 2)) =
+      wrappedNormalDensity μ C (x + s • S i) := by
+    rw [show ∀ a : ℝ, 2 * (a / 2) = a by intro; ring,
+      Real.exp_log (wrappedNormalDensity_pos μ _ hC)]
+  have hd : HasDerivAt (fun s : ℝ => wrappedNormalDensity μ C (x + s • S i))
+      (wrappedNormalDensity μ C x * (2 * b)) 0 := by
+    change HasDerivAt (fun s : ℝ => Real.exp (2 * (Real.log
+      (wrappedNormalDensity μ C (x + s • S i)) / 2)))
+      (Real.exp (2 * (Real.log (wrappedNormalDensity μ C (x + 0 • S i)) / 2)) * (2 * b)) 0 at h
+    simpa only [he, zero_smul, add_zero] using h
+  rw [hd.deriv]
+  ring
+
 end Biology.ToroidalLangevin

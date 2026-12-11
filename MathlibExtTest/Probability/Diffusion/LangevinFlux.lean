@@ -18,4 +18,4 @@ example {p : ℕ} (V : (Fin p → ℝ) → Matrix (Fin p) (Fin p) ℝ) (x b : Fi
     (∀ i, b i - (∑ j, pderiv j (fun y => V y i j) x) / 2 = 0) ↔
       ∀ i, b i = (∑ j, pderiv j (fun y => V y i j) x) / 2 := by
   simpa [pderiv] using zeroFlux_iff_scoreDrift (fun _ => 1) V x b zero_lt_one
-    differentiableAt_const hV
+    (differentiableAt_const 1) hV

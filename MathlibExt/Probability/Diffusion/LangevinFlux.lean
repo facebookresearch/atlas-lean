@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Diffusion.FokkerPlanckGradient
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
@@ -58,5 +60,27 @@ theorem zeroFlux_iff_scoreDrift (f : (Fin p → ℝ) → ℝ)
     linarith [h i]
   · intro h i
     rw [h, div_mul_eq_mul_div, hs, sub_self]
+
+/-- For real square matrices `A,S` with `A` invertible, `S` symmetric and `A⁻¹S` symmetric,
+let `C = ½A⁻¹S`. Then `AC = ½S = CAᵀ`, and `C` solves the continuous Lyapunov equation
+`AC + CAᵀ = S`. The identities require symmetry, not positivity or stability.
+
+Sources: García-Portugués et al., arXiv:1804.00285v2, §2.1, equation (7) and its stationary
+covariance; the Lyapunov identities are algebraic consequences derived here. -/
+theorem reversibleOUCovariance_lyapunov (A S : Matrix (Fin p) (Fin p) ℝ) (hA : IsUnit A.det)
+    (hS : S.IsSymm) (hAS : (A⁻¹ * S).IsSymm) :
+    let C := (1 / 2 : ℝ) • (A⁻¹ * S)
+    A * C = (1 / 2 : ℝ) • S ∧ C * Aᵀ = (1 / 2 : ℝ) • S ∧ A * C + C * Aᵀ = S := by
+  intro C
+  have h : A * C = (1 / 2 : ℝ) • S := by
+    dsimp [C]
+    rw [Matrix.mul_smul, Matrix.mul_nonsing_inv_cancel_left _ _ hA]
+  have h' := congrArg Matrix.transpose h
+  have hC : Cᵀ = C := hAS.smul _
+  have ht : C * Aᵀ = (1 / 2 : ℝ) • S := by
+    simpa only [Matrix.transpose_mul, Matrix.transpose_smul, hC, hS.eq] using h'
+  refine ⟨h, ht, ?_⟩
+  rw [h, ht, ← add_smul]
+  norm_num
 
 end MathlibExt.Probability.FokkerPlanck

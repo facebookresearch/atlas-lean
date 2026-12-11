@@ -20,6 +20,7 @@ example {p : ℕ} (A : Matrix (Fin p) (Fin p) ℝ) (μ x : Fin p → ℝ) (m : F
 
 -- A zero-lag Dirac transition must not be interpreted as a Gaussian Lebesgue density.
 example {p : ℕ} (A S : Matrix (Fin p) (Fin p) ℝ) : ouNoiseCovariance 0 A S = 0 := by
+  ext i j
   simp [ouNoiseCovariance]
 
 -- The whole mixture is normalized, with no finite truncation of the winding vectors.
@@ -29,4 +30,7 @@ example {p : ℕ} (t : ℝ) (A S : Matrix (Fin p) (Fin p) ℝ) (μ x : Fin p →
   have hw := windingWeight_probability μ x hC
   have h := wrappedOUConditional_lintegral t A S μ x hΓ (g := fun _ => 1)
     measurable_const (fun _ _ => rfl)
-  simpa [← ENNReal.ofReal_tsum_of_nonneg (fun k => (hw.1 k).le) hw.2.summable, hw.2.tsum_eq] using h
+  have hw1 : (∑' k, ENNReal.ofReal (windingWeight μ ((1 / 2 : ℝ) • (A⁻¹ * S)) x k)) = 1 := by
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => (hw.1 k).le) hw.2.summable,
+      hw.2.tsum_eq, ENNReal.ofReal_one]
+  simpa using h.trans (by simpa using hw1)
