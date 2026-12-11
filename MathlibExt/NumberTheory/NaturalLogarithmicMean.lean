@@ -46,7 +46,7 @@ private lemma summation (f : ℕ → ℂ) (n : ℕ) :
 positive integers, if $N^{-1}\sum_{n\le N}f(n)\to\alpha$, then
 $(\log N)^{-1}\sum_{n\le N}f(n)/n\to\alpha$. The sequence itself need not be bounded.
 
-Source: T. Tao, [*254A, Notes 1: Elementary multiplicative number theory*](https://terrytao.wordpress.com/2014/11/23/254a-notes-1-elementary-multiplicative-number-theory/), §1, Exercise 6. -/
+Source: posed as an exercise in T. Tao, [*254A, Notes 1: Elementary multiplicative number theory*](https://terrytao.wordpress.com/2014/11/23/254a-notes-1-elementary-multiplicative-number-theory/), §1, Exercise 6. -/
 public theorem logarithmic_mean_of_natural_mean (f : ℕ → ℂ) (α : ℂ)
     (ha : Tendsto (fun N : ℕ => (∑ i ∈ range N, f (i + 1)) / N) atTop (𝓝 α)) :
     Tendsto (fun N : ℕ => (Real.log N)⁻¹ • ∑ i ∈ range N, f (i + 1) / ((i : ℂ) + 1))
