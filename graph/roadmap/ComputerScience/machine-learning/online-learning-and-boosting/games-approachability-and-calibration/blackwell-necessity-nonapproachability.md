@@ -6,16 +6,6 @@ $$
 \mathrm{dist}\Big(\frac1T \sum_{t<T} m(p_t, q),\ S\Big) \ge \delta .
 $$
 
-## Expansion
-
-Statement prerequisites:
-
-- [Blackwell's characterization: response condition iff every containing halfspace is forceable](blackwell-response-halfspace-equivalence.md)
-
-Proof prerequisites:
-
-- [Blackwell's characterization: response condition iff every containing halfspace is forceable](blackwell-response-halfspace-equivalence.md)
-
 ## Sources
 
 - David Blackwell, "An analog of the minimax theorem for vector payoffs", Pacific Journal of Mathematics, 1956.
