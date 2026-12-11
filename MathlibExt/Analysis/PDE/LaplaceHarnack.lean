@@ -95,28 +95,29 @@ private lemma volume_real_closedBall_pos (x : E) {r : ℝ} (hr : 0 < r) :
     0 < volume.real (closedBall x r) :=
   ENNReal.toReal_pos (measure_closedBall_pos volume x hr).ne' measure_closedBall_lt_top.ne
 
-/-- Comparison at two nearby centres by inclusion of the small ball in the large ball. -/
-private lemma harmonic_le_mul_of_dist_le {U : Set E} (hU : IsOpen U) {u : E → ℝ}
-    (hu : HarmonicOnNhd u U) (hu₀ : ∀ x ∈ U, 0 ≤ u x) {x y : E} {r : ℝ} (hr : 0 < r)
-    (hxy : dist x y ≤ r) (hy : closedBall y (r + r) ⊆ U) :
-    u x ≤ (volume.real (closedBall (0 : E) (r + r)) / volume.real (closedBall (0 : E) r)) *
-      u y := by
-  have hsub : closedBall x r ⊆ closedBall y (r + r) :=
-    closedBall_subset_closedBall' (add_le_add_right hxy r)
+/-- **Nonnegative harmonic functions compare across nested closed balls.** Let $u\ge0$ be
+harmonic on an open set $U$, and let $\overline B(x,r)\subseteq\overline B(y,R)\subseteq U$ with
+$r,R>0$. Then $u(x)\le\bigl(|\overline B(0,R)|/|\overline B(0,r)|\bigr)\,u(y)$.
+
+Source: proved here. -/
+theorem harmonic_le_mul_of_closedBall_subset {U : Set E} (hU : IsOpen U) {u : E → ℝ}
+    (hu : HarmonicOnNhd u U) (hu₀ : ∀ x ∈ U, 0 ≤ u x) {x y : E} {r R : ℝ} (hr : 0 < r)
+    (hR : 0 < R) (hsub : closedBall x r ⊆ closedBall y R) (hy : closedBall y R ⊆ U) :
+    u x ≤ (volume.real (closedBall (0 : E) R) / volume.real (closedBall (0 : E) r)) * u y := by
   have hmean := (harmonicOnNhd_iff_forall_average_closedBall hU hu.contDiffOn).mp hu
   have hintegral {z : E} {s : ℝ} (hs : 0 < s) (hz : closedBall z s ⊆ U) :
       ∫ w in closedBall z s, u w = volume.real (closedBall (0 : E) s) * u z := by
     have h := hmean z s hs hz
     rw [setAverage_eq, smul_eq_mul, Measure.addHaar_real_closedBall_center] at h
     rw [← h, ← mul_assoc, mul_inv_cancel₀ (volume_real_closedBall_pos (0 : E) hs).ne', one_mul]
-  have hfi : IntegrableOn u (closedBall y (r + r)) volume :=
+  have hfi : IntegrableOn u (closedBall y R) volume :=
     (hu.continuousOn.mono hy).integrableOn_compact (isCompact_closedBall _ _)
-  have hle : ∫ z in closedBall x r, u z ≤ ∫ z in closedBall y (r + r), u z := by
+  have hle : ∫ z in closedBall x r, u z ≤ ∫ z in closedBall y R, u z := by
     apply setIntegral_mono_set hfi
     · filter_upwards [ae_restrict_mem measurableSet_closedBall] with z hz
       exact hu₀ z (hy hz)
     · exact Filter.Eventually.of_forall fun _ hz ↦ hsub hz
-  rw [hintegral hr (hsub.trans hy), hintegral (add_pos hr hr) hy] at hle
+  rw [hintegral hr (hsub.trans hy), hintegral hR hy] at hle
   rw [div_mul_eq_mul_div, le_div_iff₀ (volume_real_closedBall_pos (0 : E) hr), mul_comm (u x)]
   exact hle
 
@@ -154,8 +155,8 @@ theorem harnack_inequality {U V : Set E} (hU : IsOpen U) (hV : IsOpen V)
   let F := {u : E → ℝ // HarmonicOnNhd u U ∧ ∀ x ∈ U, 0 ≤ u x}
   obtain ⟨C, hC, h⟩ := exists_uniform_comparison hVc hVconn.closure hr hD
     (fun u : F ↦ u.val) (fun u x hx ↦ u.property.2 x (hVU hx))
-    (fun u _ _ _ hy hxy ↦ harmonic_le_mul_of_dist_le hU u.property.1 u.property.2 hr
-      hxy.le (hball hy))
+    (fun u _ _ _ hy hxy ↦ harmonic_le_mul_of_closedBall_subset hU u.property.1 u.property.2 hr
+      (add_pos hr hr) (closedBall_subset_closedBall' (add_le_add_right hxy.le r)) (hball hy))
   exact ⟨C, hC, fun u hu hu₀ x hx y hy ↦
     h ⟨u, hu, hu₀⟩ x y (subset_closure hx) (subset_closure hy)⟩
 

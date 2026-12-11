@@ -9,7 +9,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-import MathlibExt.Analysis.PDE.LaplaceMeanValue
+import MathlibExt.Analysis.PDE.LaplaceHarnack
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -17,9 +17,9 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Liouville's theorem for nonnegative harmonic functions
 
-Let $h\ge0$ be harmonic on $\mathbb R^n$. By the mean value property,
-$h(x)\,|B(x,R)|=\int_{B(x,R)}h\le\int_{B(y,R+d)}h=h(y)\,|B(y,R+d)|$ with $d=|x-y|$, since the
-first ball lies in the second and $h\ge0$. Hence $h(x)\le((R+d)/R)^nh(y)$ for every $R>0$, and
+Let $h\ge0$ be harmonic on $\mathbb R^n$ and $d=|x-y|$. The ball $B(x,R)$ lies in $B(y,R+d)$,
+so the nested-ball comparison from the mean value property gives
+$h(x)\,|B(x,R)|\le h(y)\,|B(y,R+d)|$. Hence $h(x)\le((R+d)/R)^nh(y)$ for every $R>0$, and
 letting $R\to\infty$ gives $h(x)\le h(y)$.
 -/
 
@@ -38,19 +38,6 @@ Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Stu
 theorem eq_of_harmonicOnNhd_univ_of_nonneg {n : ℕ} {h : EuclideanSpace ℝ (Fin n) → ℝ}
     (hh : HarmonicOnNhd h univ) (hpos : ∀ x, 0 ≤ h x) (x y : EuclideanSpace ℝ (Fin n)) :
     h x = h y := by
-  have hmv := (harmonicOnNhd_iff_forall_average_closedBall isOpen_univ hh.contDiffOn).mp hh
-  have hcont : Continuous h := continuous_iff_continuousAt.mpr fun z ↦
-    ((hh z (mem_univ z)).1.continuousAt)
-  -- the integral over a ball is the centre value times the volume
-  have hint : ∀ c : EuclideanSpace ℝ (Fin n), ∀ r : ℝ, 0 < r →
-      ∫ z in closedBall c r, h z = volume.real (closedBall c r) * h c := fun c r hr ↦ by
-    have := hmv c r hr (subset_univ _)
-    rw [setAverage_eq, smul_eq_mul] at this
-    have hv : volume.real (closedBall c r) ≠ 0 :=
-      (ENNReal.toReal_pos (measure_closedBall_pos volume c hr).ne'
-        measure_closedBall_lt_top.ne).ne'
-    rw [← this, measureReal_def, ← mul_assoc, mul_inv_cancel₀ (by simpa [measureReal_def] using hv),
-      one_mul]
   -- one-sided comparison
   have key : ∀ a b : EuclideanSpace ℝ (Fin n), h a ≤ h b := by
     intro a b
@@ -61,15 +48,13 @@ theorem eq_of_harmonicOnNhd_univ_of_nonneg {n : ℕ} {h : EuclideanSpace ℝ (Fi
     have hbound : ∀ R : ℝ, 0 < R → h a ≤ ((R + d) / R) ^ n * h b := by
       intro R hR
       have hsub : closedBall a R ⊆ closedBall b (R + d) := closedBall_subset_closedBall' le_rfl
-      have hle : ∫ z in closedBall a R, h z ≤ ∫ z in closedBall b (R + d), h z :=
-        setIntegral_mono_set (hcont.continuousOn.integrableOn_compact (isCompact_closedBall _ _))
-          (ae_of_all _ fun z ↦ hpos z) (Eventually.of_forall hsub)
-      rw [hint a R hR, hint b (R + d) (by positivity),
-        Measure.addHaar_real_closedBall' volume a hR.le,
-        Measure.addHaar_real_closedBall' volume b (by positivity), finrank_euclideanSpace,
+      have hle := harmonic_le_mul_of_closedBall_subset isOpen_univ hh (fun z _ ↦ hpos z)
+        hR (show 0 < R + d by positivity) hsub (subset_univ _)
+      rw [Measure.addHaar_real_closedBall' volume _ (by positivity : 0 ≤ R + d),
+        Measure.addHaar_real_closedBall' volume _ hR.le, finrank_euclideanSpace,
         Fintype.card_fin] at hle
-      rw [div_pow, div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-      nlinarith [hle]
+      change h a ≤ (R + d)^n * V / (R^n * V) * h b at hle
+      simpa only [div_pow, mul_div_mul_right _ _ hV.ne'] using hle
     -- let `R → ∞`
     have hlim : Tendsto (fun R : ℝ ↦ ((R + d) / R) ^ n * h b) atTop (𝓝 (h b)) := by
       have h1 : Tendsto (fun R : ℝ ↦ (R + d) / R) atTop (𝓝 1) := by
