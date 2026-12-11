@@ -304,9 +304,9 @@ blanks. Each input letter occupies a single cell; there is no binary encoding.
 Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
 29 August 2024, §§4.2.3–4.2.4, pp. 143–147,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-The book decides the same ternary block language on one tape, first with a marker and then by
-shifting without a marker. Correctness and the $(m+2)(2m+6)$ step bound are proved here for the
-distinct recoloring table and its write-or-move step model. -/
+The book gives one-tape Turing machines accepting the same ternary block language, first with a
+marker and then by shifting without a marker. Correctness and the $(m+2)(2m+6)$ step bound are
+proved here for the distinct recoloring table and its write-or-move step model. -/
 theorem threeBlockMachine_correct (w : List (Fin 3)) :
     ∃ t ≤ (w.length + 2) * (2 * w.length + 6), ∃ c,
       (fun x : Option (Cfg (Option (Fin 3)) (Fin 17)) => x.bind (step threeBlockMachine))^[t]
