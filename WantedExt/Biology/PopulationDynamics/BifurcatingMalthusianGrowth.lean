@@ -44,4 +44,23 @@ theorem_wanted tendsto_cesaro_mean_population {Ω : Type*} [MeasurableSpace Ω] 
       Tendsto (fun t : ℝ => (1 / t) * ∫ s in (0 : ℝ)..t,
         exp (-ν * s) * (∫⁻ ω, population T s.toNNReal ω ∂μ).toReal) atTop (𝓝 C)
 
+/-- **Classical non-lattice Bellman–Harris limit.**
+On a probability space let the lifetimes of all vertices be measurable, independent, and
+identically distributed as the almost surely strictly positive root lifetime. Suppose its law
+is not supported on any translated lattice of positive spacing. For the positive solution `ν`
+of `2 E[exp(-νT)] = 1`, the population rescaled by `exp(-νt)` converges almost surely to a
+nonnegative random variable of finite second moment, with mean `1/(4ν E[T exp(-νT)])`.
+The convergence uses the extended nonnegative count without replacing infinity by zero.
+Sources: Louhichi and Ycart, arXiv:1307.0343, Theorem 1.1, equations (1.1)–(1.3). -/
+theorem_wanted iid_population_limit {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (T : List Bool → Ω → ℝ) (hm : ∀ v, Measurable (T v))
+    (hi : iIndepFun T μ) (hid : ∀ v, IdentDistrib (T v) (T []) μ μ)
+    (hp : ∀ᵐ ω ∂μ, 0 < T [] ω) (hnl : ∀ a h : ℝ, 0 < h →
+      ¬ (∀ᵐ ω ∂μ, ∃ k : ℤ, T [] ω = a + k * h))
+    (ν : ℝ) (hν : 0 < ν) (hchar : 2 * mgf (T []) μ (-ν) = 1) :
+    ∃ W : Ω → ℝ, Measurable W ∧ (∀ᵐ ω ∂μ, 0 ≤ W ω) ∧ MemLp W 2 μ ∧
+      (∫ ω, W ω ∂μ) = (4 * ν * ∫ ω, T [] ω * exp (-ν * T [] ω) ∂μ)⁻¹ ∧
+      ∀ᵐ ω ∂μ, Tendsto (fun t : ℝ≥0 => ENNReal.ofReal (exp (-ν * t)) * population T t ω)
+        atTop (𝓝 (ENNReal.ofReal (W ω)))
+
 end BifurcatingPopulation

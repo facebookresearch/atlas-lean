@@ -138,7 +138,7 @@ theorem mean_population_le_exp [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabi
   rw [ofReal_measureReal, ENNReal.ofReal_mul (exp_pos _).le] at hh
   calc
     _ ≤ (2 : ℝ≥0∞) ^ n * (ENNReal.ofReal (exp (g * t)) * ENNReal.ofReal (mgf (S n) μ (-g))) :=
-      mul_le_mul_of_nonneg_left hh (zero_le _)
+      mul_le_mul_of_nonneg_left hh zero_le
     _ = _ := by
       change _ = ENNReal.ofReal (exp (g * t)) * ENNReal.ofReal ((2 : ℝ) ^ n * mgf (S n) μ (-g))
       rw [ENNReal.ofReal_mul (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) n),
