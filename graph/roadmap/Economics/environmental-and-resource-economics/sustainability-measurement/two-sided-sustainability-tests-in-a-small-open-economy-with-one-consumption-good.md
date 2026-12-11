@@ -16,13 +16,11 @@ The hypothesis $C^m = Y$ is the source's: it derives it from the present-value e
 - with multiple consumption goods the deduction fails unless utility is linear, because the Divisia price index differs between the optimal and the maximum sustainable paths;
 - it cannot apply to the world economy, where prices are not exogenous.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [One-sided unsustainability tests from net investment and green NNP](one-sided-unsustainability-tests.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
