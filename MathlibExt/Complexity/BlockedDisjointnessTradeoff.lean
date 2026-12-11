@@ -22,13 +22,13 @@ open scoped BigOperators
 /-- **One-rectangle trade-off for blocked disjointness.** There are $k>0$ blocks of $t$ pairs.
 A row selects one member of one pair per block; a column selects one member of every pair.
 Let $A$ be a family of rows and $B$ a nonempty family of columns such that every row in $A$
-is disjoint from every column in $B$. Some integer $d$ satisfies $|A|k^k\le d^k$ and
-$|B|2^d\le 2^{kt}$: the first inequality lower-bounds the number of pair positions forced
-by the rows and the second bounds the possible columns.
+is disjoint from every column in $B$. Some nonnegative integer $d$ satisfies both
+$|A|k^k\le d^k$ and $|B|2^d\le 2^{kt}$.
 
 Source: A. Rao and A. Yehudayoff,
 [*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, Claim 1.19, p. 24. -/
+author draft dated 2016-02-22, Chapter 1, Claim 1.19, p. 24. The source treats $t>0$; the theorem
+here also covers $t=0$. -/
 theorem blocked_disjointness_tradeoff {k t : ℕ} (hk : 0 < k)
     (A : Finset (Fin k → Fin t × Bool)) (B : Finset (Fin k → Fin t → Bool))
     (hB : B.Nonempty) (ok : ∀ a ∈ A, ∀ b ∈ B, ∀ i, b i (a i).1 ≠ (a i).2) :
