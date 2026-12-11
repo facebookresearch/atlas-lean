@@ -66,9 +66,11 @@ Among binary length-sixteen, dimension-three subspaces, the fraction with three 
 in some radius-one ball is at most $289/1024$. Each such ball has seventeen words in the ambient
 space, and an oversized list forces an independent pair.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.10, p. 154 (diagnostic parameters). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.10, (7.28), p. 154. The exercise asks for a
+high-probability rate criterion, not a numerical example. Here two independent witnesses yield
+the finite bound 289/1024 for binary dimension-three subspaces of length sixteen at radius one. -/
 theorem binary_bound : badFraction (ZMod 2) 16 3 1 2 ≤ 289 / 1024 := by
   refine (badFraction_le (ZMod 2) (by decide : 3 ≤ 16) 1 2).trans_eq ?_
   rw [ZMod.card]
