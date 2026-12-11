@@ -17,4 +17,4 @@ Source: Mathlib, [`EuclideanGeometry.cospherical_of_mul_dist_eq_mul_dist_of_angl
 
 Source: Y. Zhao, *Power of a point* (Trinity Training 2011, Trinity College, Cambridge, April 2011), [p. 2, Theorem 2](https://yufeizhao.com/olympiad/power_of_a_point.pdf#page=2), case (1), where the common point of the two lines lies on both segments, for four distinct points in the plane.
 
-Source: K. S. Kedlaya, *Geometry Unbound* (version of 17 January 2006), [§6.1, p. 48, Fact 6.1.2](https://kskedlaya.org/geometryunbound/gu-060118.pdf#page=58), stated with signed products of lengths.
+Source: K. S. Kedlaya, *Geometry Unbound* (version of 17 January 2006), [§6.1, p. 48, Fact 6.1.2](https://kskedlaya.org/geometryunbound/gu-060118.pdf#page=58), for two lines meeting in the Euclidean plane: equality of the signed products implies that the four points are concyclic.

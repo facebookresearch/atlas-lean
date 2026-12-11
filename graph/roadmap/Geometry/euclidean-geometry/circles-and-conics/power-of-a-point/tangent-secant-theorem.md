@@ -20,4 +20,4 @@ Source: Mathlib, [`EuclideanGeometry.Sphere.dist_sq_eq_mul_dist_of_tangent_and_s
 
 Source: Euclid, *Elements*, in D. E. Joyce's online edition (Clark University, 1996–1998), [Book III, Proposition 36](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII36.html), for a point outside a circle in the plane.
 
-Source: Y. Zhao, *Power of a point* (Trinity Training 2011, Trinity College, Cambridge, April 2011), [p. 1, the special case after the proof of Theorem 1](https://yufeizhao.com/olympiad/power_of_a_point.pdf#page=1).
+Source: Y. Zhao, *Power of a point* (Trinity Training 2011, Trinity College, Cambridge, April 2011), [p. 1, the special case after the proof of Theorem 1](https://yufeizhao.com/olympiad/power_of_a_point.pdf#page=1), for a point outside a plane circle, a secant through that point and a tangent from it.
