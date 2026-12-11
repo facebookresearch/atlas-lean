@@ -55,9 +55,11 @@ $E$, including squarings: one or two per exponent bit, one basis-factor product,
 product on the second side. The two coordinate maps are supplied operations; their costs,
 bit extraction, and index arithmetic are not charged to the field multiplication count.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.4(3), p. 196 (single-entry arithmetic). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.4(3), p. 196. The exercise asks for a
+poly(t)-time indexed entry algorithm. Here an entry and its field-multiplication charge are
+computed assuming the coordinate maps are supplied. -/
 def generatorEntry (φ : E ≃ₗ[ZMod 2] (Fin t → ZMod 2)) (i : ℕ) (j : Fin t) (a : Eˣ)
     (side : Bool) (b : Fin t) : ZMod 2 × ℕ :=
   let z := powBits (a : E) i.bits
@@ -72,10 +74,11 @@ The field multiplication count is at most twice the bit length of $i$ plus two (
 length zero). In particular, if $i<2^t$, it is at most $2t+2$. This count treats the coordinate
 maps as given, not as field multiplication algorithms.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.4(3), p. 196 (entry formula and arithmetic
-cost). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.4(3), p. 196. The requested bound is polynomial
+time; the entry formula and the explicit bound of twice the exponent bit length plus two field
+multiplications are proved here, without charging coordinate conversion. -/
 theorem generatorEntry_spec (φ : E ≃ₗ[ZMod 2] (Fin t → ZMod 2)) (i : ℕ) (j : Fin t) (a : Eˣ)
     (s : Bool) (b : Fin t) :
     let z := generatorEntry φ i j a s b
@@ -92,9 +95,11 @@ $i$ with coefficient $\phi^{-1}(e_j)$, the inverse image of the $j$th unit vecto
 a nonzero element $a$ and a position in its two consecutive $t$-bit blocks. Each matrix entry
 is obtained from the single-entry evaluator at the indicated side and bit position.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.4(2)–(3), p. 196. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.4(2)–(3), p. 196. The exercise asks for
+linearity and an individually computable generator matrix. This matrix is constructed from
+monomial rows and binary coefficient coordinates on the nonzero evaluation nodes. -/
 @[expose] def generatorMatrix (φ : E ≃ₗ[ZMod 2] (Fin t → ZMod 2)) (k : ℕ) :
     Matrix (Fin k × Fin t) (Eˣ × Fin (t + t)) (ZMod 2) := fun r p ↦
   Fin.addCases (generatorEntry φ r.1 r.2 p.1 false · |>.1)
@@ -124,10 +129,11 @@ matrix equals the concatenation of degree-below-$k$ Reed–Solomon evaluations o
 the corresponding Wozencraft blocks. Its rank is $kt$, the full number of rows. The upper
 bound counts the nonzero elements and is nonnegative since $E$ is a field.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.4(2)–(3), p. 196. This identifies the generator
-for every admissible outer dimension. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.4(2)–(3), p. 196. The exercise asks for a
+generator in its binary Justesen setting. Here equality of the generated code and full rank kt
+are proved on the nonzero evaluation set for every k≤|E|−1. -/
 theorem ofGenerator_generatorMatrix [Finite E] (φ : E ≃ₗ[ZMod 2] (Fin t → ZMod 2))
     (hk : k ≤ Nat.card E - 1) :
     ofGenerator (generatorMatrix φ k) = code φ.toAddEquiv k hk ∧
