@@ -1,6 +1,6 @@
 # Fourier Sobolev spaces on $\mathbb R^n$
 
-The Fourier definition measures Sobolev regularity by weighting the frequency variable. The pages below give the Hilbert space description for nonnegative orders and the thresholds for decay and Hölder continuity of classical derivatives.
+The pages here define $H^s(\mathbb R^n)$ through the Fourier transform and the spaces $C_\infty^k$, relate $H^s$ to weighted $L^2$ and to weak derivatives, and give the density of Schwartz functions and the embeddings into $C_\infty^k$ and Hölder spaces.
 
 - [The Fourier Sobolev space $H^s(\mathbb R^n)$](sobolev-space-of-real-order.md)
 - [Weighted $L^2$ realization of $H^s(\mathbb R^n)$](weighted-fourier-realization.md)
