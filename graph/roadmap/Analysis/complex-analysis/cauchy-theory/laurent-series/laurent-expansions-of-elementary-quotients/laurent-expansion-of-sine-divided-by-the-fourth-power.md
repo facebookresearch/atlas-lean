@@ -1,0 +1,28 @@
+# Laurent expansion of sine divided by the fourth power
+
+For every nonzero complex number $z$, the Laurent expansion about zero of the quotient of complex sine, $\sin z=(e^{iz}-e^{-iz})/(2i)$, by $z^4$ is
+
+$$
+\frac{\sin z}{z^4}
+=\frac{1}{z^3}-\frac{1}{3!\,z}
+ +\sum_{n=0}^{\infty}\frac{(-1)^n z^{2n+1}}{(2n+5)!}.
+$$
+
+Its principal part (the negative-power terms) is $z^{-3}-1/(3!\,z)$. The remaining power series converges for every $z\in\mathbb C$; the full expansion is valid on $0<|z|<\infty$.
+
+## Depends on
+
+- [Principal part with finitely many coefficients](../../../entire-functions/mittag-leffler-theorem/principal-part.md): at the center, the negative-power terms form the finite principal part.
+
+## Proof depends on
+
+- [Uniqueness of Laurent coefficients](../ext-of-tsum-eq.md): on the punctured unit disc the identity of sums identifies the Laurent coefficients at zero; the sine expansion supplies the formula on the larger domain.
+
+## Expansion
+
+Attach the full complex sine Maclaurin series and its termwise division by the fourth power in chapter 5, “Laurent Series,” Example 1.
+
+## Sources
+
+- Juan Carlos Ponce Campuzano, [*Complex Analysis: A Visual and Interactive Introduction*](https://complex-analysis.com/), English web edition, site version released in 2024, read 11 December 2026 (ISBN 978-0-6485736-0-9), chapter 5, [“Laurent Series”](https://complex-analysis.com/content/laurent_series.html#laurent-series), Example 1, display separating the principal and analytic parts and the paragraph specifying their convergence.
+- For the Maclaurin input rather than the quotient: the mathlib Community, *mathlib4*, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`Complex.hasSum_sin`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Series.lean#L77 "Complex.hasSum_sin").
