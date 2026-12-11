@@ -46,20 +46,16 @@ example : IsGreatest {r | ∃ v ≠ 0, (newbornMatrix hazard stay r).mulVec v = 
   · intro j
     fin_cases j <;> norm_num [rate]
 
--- The leading profile has zero upstream newborn entries: the leading frequency is not an
--- intrinsic root of either upstream layer, so both diagonal coefficients are nonzero.
-example (v₁ v₂ : ℝ) (h₁ : (1 - 2 * stay 0 * layerTransform (hazard 0) 2) * v₁ = 0)
-    (h₂ : (1 - 2 * stay 1 * layerTransform (hazard 1) 2) * v₂ =
-      2 * (1 - stay 0) * layerTransform (hazard 0) 2 * v₁) : v₁ = 0 ∧ v₂ = 0 := by
-  have hne (j : Fin 3) (hj : rate j ≠ 2) (hb : ∀ a > 0, 0 < hazard j a) (hp : 0 < stay j) :
-      1 - 2 * stay j * layerTransform (hazard j) 2 ≠ 0 := by
-    intro h
-    exact hj (intrinsicRate_unique hb hp (roots j) (by linarith))
-  have hv₁ := (mul_eq_zero.mp h₁).resolve_left
-    (hne 0 (by norm_num [rate]) (by intros; norm_num [hazard]) (by norm_num [stay]))
-  rw [hv₁, mul_zero] at h₂
-  exact ⟨hv₁, (mul_eq_zero.mp h₂).resolve_left
-    (hne 1 (by norm_num [rate]) (by intros; norm_num [hazard]) (by norm_num [stay]))⟩
+-- A boundary vector at the leading frequency has no upstream age profile at any age.
+example {v : Fin 3 → ℝ} (hv : (newbornMatrix hazard stay 2).mulVec v = 0)
+    {j : Fin 3} (hj : j < 2) (a : ℝ) : ageProfile (hazard j) 2 (v j) a = 0 := by
+  apply ageProfile_eq_zero_before_leading (l := rate) (2 : Fin 3) _ _ roots _ hv hj a
+  · intro i x _
+    fin_cases i <;> norm_num [hazard]
+  · intro i
+    fin_cases i <;> norm_num [stay]
+  · intro i hi
+    fin_cases i <;> norm_num [rate] at *
 
 private noncomputable def firstMass (t : ℝ) := exp ((1 / 2) * t)
 private noncomputable def secondMass (t : ℝ) := (exp ((1 / 2) * t) - exp ((-1 / 2) * t)) / 2

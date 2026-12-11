@@ -54,7 +54,8 @@ theorem layerTransform_zero {b : ℝ → ℝ} (hb : Continuous b) {d : ℝ} (hd 
     refine tendsto_atTop_mono' atTop ?_ (tendsto_id.const_mul_atTop hd)
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with a ha
     have hle := intervalIntegral.integral_mono_on (μ := volume) ha
-      (continuous_const.intervalIntegrable 0 a) (hb.intervalIntegrable 0 a) (fun u hu => hmin u hu.1)
+      (continuous_const.intervalIntegrable 0 a) (hb.intervalIntegrable 0 a)
+      (fun u hu => hmin u hu.1)
     simpa [H, mul_comm] using hle
   have hlim : Tendsto (fun a => -exp (-H a)) atTop (𝓝 0) := by
     simpa [Function.comp_def] using (tendsto_exp_neg_atTop_nhds_zero.comp hH).neg
@@ -243,7 +244,9 @@ theorem ageProfile_eq_zero_before_leading {J : ℕ} {b : Fin J → ℝ → ℝ} 
       apply (mul_eq_zero.mp hrow).resolve_left
       intro hzero
       have hroot : 2 * p j * layerTransform (b j) (l c) = 1 := by
-        simpa [M, newbornMatrix, sub_eq_zero, eq_comm] using hzero
+        have hdiag : 1 - 2 * p j * layerTransform (b j) (l c) = 0 := by
+          simpa [M, newbornMatrix] using hzero
+        linarith
       exact (hc j hjc).ne (intrinsicRate_unique (hb j) (hp j) (hl j) hroot)
   simp [ageProfile, hz i.val i rfl hi]
 
