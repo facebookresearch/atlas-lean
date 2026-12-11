@@ -27,9 +27,8 @@ problem captures $m$ of its pairs, where $L m^k$ is at least the $k$th power of 
 size.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, Claim 1.31, pp. 28–29.
-The statement uses the rectangle-cover hypothesis in the proof. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem large_monochromatic_projection {X Y I : Type*} [Fintype I] [Nonempty I] [DecidableEq X]
     [DecidableEq Y] {k : ℕ} (hk : 0 < k) (S : Finset (X × Y)) (f : X → Y → Bool)
     (A : I → Finset (Fin k → X)) (B : I → Finset (Fin k → Y)) (out : I → Fin k → Bool)
