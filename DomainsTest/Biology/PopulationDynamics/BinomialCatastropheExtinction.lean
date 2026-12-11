@@ -28,4 +28,5 @@ example : let l : ℝ := 1 / 32; let p : ℝ := 1 / 2
   dsimp only
   constructor
   · norm_num
-  · convert logarithmic_expression_lt_binaryTreeMean using 1 <;> norm_num
+  · convert logarithmic_expression_lt_binaryTreeMean using 1
+    norm_num
