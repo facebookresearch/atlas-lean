@@ -89,7 +89,12 @@ def IsRelabeling (M N : Network) : Prop :=
     ∃ e : Fin M.vertices ≃ Fin N.vertices, e p.root = q.root ∧
       ∀ a b, (a, b) ∈ p.edges ↔ (e a, e b) ∈ q.edges
 
-private def Suppresses {V : Type*} (A B : V → V → Prop) : Prop :=
+/-- A single suppression replaces the two incident edges of a vertex with unique predecessor
+and successor by the edge between them. Taking the union as a relation coalesces double edges.
+The suppressed vertex is then isolated in the original vertex numbering.
+
+Sources: Fuchs and Steel (2025), §1.2 and Fig. 3, https://doi.org/10.1007/s11538-025-01536-9. -/
+def Suppresses {V : Type*} (A B : V → V → Prop) : Prop :=
   ∃ u x w, (∀ a, A a x ↔ a = u) ∧ (∀ b, A x b ↔ b = w) ∧
     ∀ a b, B a b ↔ (A a b ∧ a ≠ x ∧ b ≠ x) ∨ (a = u ∧ b = w)
 

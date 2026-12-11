@@ -85,6 +85,25 @@ example : ¬ IsLeafRestriction cherryNetwork tipNetwork := by
   rintro ⟨hh, _⟩
   exact (by decide : ¬ (1 ∈ Finset.range 1)) (hh (by decide : 1 ∈ Finset.range 2))
 
+-- Suppressing the middle of a directed triangle coalesces the two copies of its shortcut.
+example : Suppresses (fun a b : Fin 3 => (a, b) ∈ ({(0, 1), (1, 2), (0, 2)} : Finset _))
+    (fun a b => (a, b) = (0, 2)) := by
+  refine ⟨0, 1, 2, ?_, ?_, ?_⟩ <;> decide
+
+-- Restricting and relabeling cannot increase the number of vertices. The two-vertex bound gives
+-- a nonempty class satisfying all three closure conditions.
+example : IsRestrictionClosed {N : Network | N.vertices ≤ 2} := by
+  refine ⟨⟨?_, ⟨fun _ => 2, fun _ hp => hp⟩⟩, ?_⟩
+  · rintro N hN M ⟨_, _, _, _, e, _⟩
+    have h : M.vertices = N.vertices := by simpa using Fintype.card_congr e
+    exact h.le.trans hN
+  · rintro N hN M ⟨_, _, _, _, _, _, e, _⟩
+    have h : M.vertices ≤ N.vertices := by
+      simpa using Fintype.card_le_of_injective e e.injective
+    exact h.trans hN
+
+example : tipNetwork ∈ {N : Network | N.vertices ≤ 2} := by decide
+
 -- A class of zero size has zero relative proportion, even as its own ambient class.
 example (n : ℕ) : proportion ∅ ∅ n = 0 := by simp [proportion]
 
