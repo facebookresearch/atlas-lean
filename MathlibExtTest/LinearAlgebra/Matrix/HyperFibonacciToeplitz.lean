@@ -31,7 +31,7 @@ example : (of fun i j : Fin 3 => generalizedHyperFibonacci 1 0 1 2 (12 + i - j))
   rw [det_fin_three]
   decide +kernel
 
--- For every order at least two, size two is strictly below the boundary covered by Theorem 8.
+-- For hyper-order at least two, the size-two determinant is strictly below the boundary size.
 -- Positivity of this determinant gives strict, not just weak, eventual log-concavity.
 example (p a b : ℤ) (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (r : ℕ) (hr : 2 ≤ r) :
     let W := generalizedHyperFibonacci p a b r
