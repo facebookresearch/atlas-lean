@@ -149,7 +149,8 @@ private theorem initial_ok {s η cbar : ℝ} (hs : 0 < s) (hs' : s ≤ 1)
   · refine ⟨by simp [pair, b, hs.le], ?_, ?_, fun _ => Or.inl hs, ?_⟩
     · intro μ hμ
       have hu := Real.rpow_le_rpow_of_exponent_ge hμ.1 hμ.2 hs'
-      simpa [pair, b] using And.intro hμ.1.le (Real.rpow_one μ ▸ hu : μ ≤ μ ^ s)
+      rw [Real.rpow_one] at hu
+      simpa [pair, b] using And.intro hμ.1.le hu
     · simp [S, Ne.symm ab]
     · intro hz
       have := hz 1 ⟨zero_lt_one, le_rfl⟩
@@ -201,7 +202,8 @@ theorem oneLocus_incompatible_predictions :
           Tendsto L (𝓝[>] 0) (𝓝 (if (3 / 4 : ℝ) < T then v y else w y)) := by
   refine ⟨ecology, S, resident, coexist, b, initial, weighted, ?_, resident_eq, coexist_eq,
     unique_coexist, rfl, rfl, ?_⟩
-  · rw [cube, Finset.insert_comm]
+  · ext x
+    rcases cases_one x with rfl | rfl <;> simp [S]
   · intro η hη cbar hc h
     obtain ⟨L, hL⟩ := h
     have h₁ := hL (pair 0 (1 / 2)) (1 / 2) (initial_ok (by norm_num) (by norm_num) hη hc)
