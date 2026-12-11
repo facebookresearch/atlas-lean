@@ -49,23 +49,38 @@ open MathlibExt.GameTheory.FairDivision.Indivisible.ChoosingSequence
 
 variable {ι γ : Type*} [Fintype γ] [DecidableEq γ]
 
--- `bestOf`, with one unit for each comparison of two values.
+-- The first good of greatest value to `u` among `b` and the goods of `gs`: scanning `gs` in order,
+-- the current good gives way only to a good worth strictly more, as Mathlib's `List.argmax` does,
+-- with one unit for each comparison of two values.
+@[nolint docBlame]
 noncomputable def bestOfM (u : γ → ℝ) : γ → List γ → TimeM ℕ γ
   | b, [] => pure b
   | b, g :: gs => TimeM.tick 1 >>= fun _ => bestOfM u (if u b < u g then g else b) gs
 
 omit [Fintype γ] [DecidableEq γ] in
--- `bestOfM` returns `bestOf` and costs one unit for each good of `gs`.
+-- `bestOfM` scans `gs` from `b` as `List.argmax` does, and costs one unit for each good of `gs`.
 private theorem bestOfM_ret_time (u : γ → ℝ) : ∀ (b : γ) (gs : List γ),
-    (bestOfM u b gs).ret = bestOf u b gs ∧ (bestOfM u b gs).time = gs.length
+    gs.foldl (List.argAux fun x y => u y < u x) (some b) = some (bestOfM u b gs).ret ∧
+      (bestOfM u b gs).time = gs.length
   | b, [] => ⟨rfl, rfl⟩
   | b, g :: gs => by
       obtain ⟨h1, h2⟩ := bestOfM_ret_time u (if u b < u g then g else b) gs
-      simp only [bestOfM, bestOf, TimeM.ret_bind, TimeM.time_bind, TimeM.time_tick,
-        List.length_cons]
+      have hstep : List.argAux (fun x y => u y < u x) (some b) g =
+          some (if u b < u g then g else b) := by
+        simp only [List.argAux]
+        split_ifs <;> rfl
+      simp only [bestOfM, List.foldl_cons, hstep, TimeM.ret_bind, TimeM.time_bind,
+        TimeM.time_tick, List.length_cons]
       exact ⟨h1, by omega⟩
 
+omit [Fintype γ] [DecidableEq γ] in
+-- `List.argmax` of `b :: gs` is the good `bestOfM` returns.
+private theorem argmax_cons_eq_bestOfM (u : γ → ℝ) (b : γ) (gs : List γ) :
+    (b :: gs).argmax u = some (bestOfM u b gs).ret :=
+  (bestOfM_ret_time u b gs).1
+
 -- `pickFrom`, comparing the values of the goods not in `T`.
+@[nolint docBlame]
 noncomputable def pickFromM (u : γ → ℝ) (T : Finset γ) (d : γ) : TimeM ℕ γ :=
   match (univ \ T).toList with
   | [] => pure d
@@ -79,9 +94,9 @@ private theorem pickFromM_ret_time (u : γ → ℝ) (T : Finset γ) (d : γ) :
   split
   next h => simp [h]
   next b gs h =>
-    rw [h]
-    simp only [List.length_cons, Nat.add_sub_cancel]
-    exact bestOfM_ret_time u b gs
+    rw [h, argmax_cons_eq_bestOfM]
+    simp only [Option.getD_some, List.length_cons, Nat.add_sub_cancel, true_and]
+    exact (bestOfM_ret_time u b gs).2
 
 -- `TimeM.bind`, which, unlike `>>=`, binds results in different universes: its result and cost.
 private theorem ret_timeMBind {α β : Type*} (m : TimeM ℕ α) (f : α → TimeM ℕ β) :
@@ -96,6 +111,7 @@ private theorem time_timeMPure {α : Type*} (a : α) : (TimeM.pure a : TimeM ℕ
 
 -- The first `k` rounds of the choosing sequence of `A'`: the goods taken, and an allocation that
 -- gives each of them to the agent who took it.
+@[nolint docBlame]
 noncomputable def roundsM (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) :
     ℕ → TimeM ℕ (Finset γ × (γ → ι))
   | 0 => TimeM.pure (∅, fun g => A' (Fintype.equivFin γ g))
