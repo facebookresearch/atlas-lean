@@ -15,13 +15,12 @@ $$
 
 ## Proof depends on
 
-- [Residues of the exponential divided by sine at zero and $\pi$](residues-at-zero-and-pi-of-the-exponential-divided-by-sine.md): the coefficient of the reciprocal term at zero.
-- [The residue as a circle integral](../../residue-theorem/residue-eq-circle-integral.md): its normalization for a counterclockwise circle.
+- [Laurent coefficients from a log-modulus fibre](../../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md): in one variable, at radius one and index $-1$, this extracts the reciprocal-term coefficient from the circle integral.
 - [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the expansion of the numerator at zero used in the coefficient calculation.
 
 ## Expansion
 
-Attach the reciprocal-sine expansion from Example 8.3.4 and the Laurent-coefficient integral formula from Corollary 8.3.9, used in Example 8.3.10 (§8.3, pp. 129, 131–132).
+Attach the Laurent expansion of the reciprocal sine at zero used in Example 8.3.10 (§8.3, Example 8.3.4, p. 129, and Example 8.3.10, p. 132).
 
 ## Sources
 
