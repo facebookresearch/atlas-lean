@@ -71,7 +71,7 @@ private lemma survival_deriv (s a : ℝ) : HasDerivAt (survival s)
     (-(2 * exp (-a)) * survival s a) a := by
   unfold survival
   convert (((((hasDerivAt_id a).neg.exp).sub_const (exp (-s))).const_mul 2).exp) using 1 <;>
-    dsimp <;> ring
+    dsimp; ring
 
 /-- The explicit cohort starts at density `z` and its age derivative is
 `-2 exp (-a) n (1 + n)` for its current density `n`.
@@ -85,8 +85,9 @@ theorem cohort_characteristic {z s a : ℝ} (hz : 0 ≤ z) (h : s ≤ a) :
   have hs := survival_deriv s a
   have hd := (den_pos hz h).ne'
   unfold cohort
-  convert (hs.const_mul z).div ((((hs.const_sub 1).const_mul z).const_add 1)) hd using 1 <;>
-    field_simp <;> ring
+  convert (hs.const_mul z).div ((((hs.const_sub 1).const_mul z).const_add 1)) hd using 1
+  field_simp
+  ring
 
 /-- The explicit survival is the exponential of the negative accumulated mortality.
 Hypotheses: the integration limits `s` and `a` are real; the integral is oriented.
@@ -96,7 +97,7 @@ theorem survival_eq_integral (s a : ℝ) :
   have hi : (∫ v in s..a, 2 * exp (-v)) = -2 * exp (-a) - -2 * exp (-s) := by
     apply intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun v : ℝ => -2 * exp (-v))
     · intro x _
-      convert ((hasDerivAt_id x).neg.exp.const_mul (-2)) using 1 <;> dsimp <;> ring
+      convert ((hasDerivAt_id x).neg.exp.const_mul (-2)) using 1 <;> dsimp; ring
     · exact (show Continuous (fun v : ℝ => 2 * exp (-v)) by fun_prop).intervalIntegrable _ _
   rw [hi]; unfold survival; congr 1; ring
 
@@ -105,7 +106,7 @@ Hypotheses: fertility `2 exp (-a)`, initial density `exp (-a)`, and all positive
 Sources: arXiv:1608.04492v1, §2, equations (2)–(3); compatibility evaluated here. -/
 theorem initial_birth_integral : (∫ a : ℝ in Ioi 0, 2 * exp (-a) * exp (-a)) = 1 := by
   have he (a : ℝ) : 2 * exp (-a) * exp (-a) = 2 * exp ((-2) * a) := by
-    rw [mul_assoc, ← exp_add]; congr 2 <;> ring
+    rw [mul_assoc, ← exp_add]; congr 2; ring
   simp_rw [he]; rw [integral_const_mul, integral_exp_mul_Ioi (by norm_num : (-2 : ℝ) < 0)]
   norm_num
 
@@ -123,7 +124,8 @@ private lemma reproductive_integral :
     convert (survival_deriv 0 x).neg using 1 <;> ring
   have hi := integral_Ioi_of_hasDerivAt_of_nonneg' hd
     (fun x _ => mul_nonneg (by positivity) (exp_pos _).le) survival_limit.neg
-  simpa [survival, sub_eq_add_neg, add_comm 1] using hi
+  rw [show (1 : ℝ) - exp (-2) = -exp (-2) + 1 by ring]
+  simpa [survival] using hi
 
 /-- The scalar net reproductive rate, defined using accumulated mortality, is `1 - exp (-2) < 1`.
 Hypotheses: one patch, fertility and mortality `2 exp (-a)`, with no terminal age.
@@ -227,20 +229,20 @@ private lemma renewal_cont (b : ℝ →ᵇ ℝ) : Continuous (renewalValue b) :=
         cohort |b (max x 0 - a)| 0 a) ?_ ?_
       · unfold cohort survival
         fun_prop (disch := exact (den_pos (abs_nonneg _) (le_of_lt hpos)).ne')
-      · filter_upwards [he] with x hx using if_pos (le_of_lt hx)
+      · filter_upwards [he] with x hx using ite_eq_left (le_of_lt hx)
     · have he := hm.continuousAt.eventually (Iio_mem_nhds h)
       refine ContinuousAt.congr_of_eventuallyEq (f := fun x =>
         cohort (exp (-(a - max x 0))) (a - max x 0) a) ?_ ?_
       · unfold cohort survival
         fun_prop (disch := exact (den_pos (exp_pos _).le (sub_le_self _ (le_max_right t 0))).ne')
-      · filter_upwards [he] with x hx using if_neg (not_le.mpr hx)
+      · filter_upwards [he] with x hx using ite_eq_right (not_le.mpr hx)
 
 private def renewal (b : ℝ →ᵇ ℝ) : ℝ →ᵇ ℝ :=
   BoundedContinuousFunction.ofNormedAddCommGroup (renewalValue b) (renewal_cont b)
     (2 * max ‖b‖ 1) fun t => by
       have h := norm_integral_le_of_norm_le ((integrableOn_exp_neg_Ioi 0).const_mul _)
         (fertility_dom b (le_max_right t 0))
-      simpa [renewalValue, integral_const_mul, integral_exp_neg_Ioi_zero] using h
+      simpa only [renewalValue, integral_const_mul, integral_exp_neg_Ioi_zero, mul_one] using h
 
 private lemma cohort_dist {x y a : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (ha : 0 ≤ a) :
     |cohort x 0 a - cohort y 0 a| ≤ survival 0 a * |x - y| := by
@@ -301,7 +303,7 @@ private lemma total_int (b : ℝ →ᵇ ℝ) {t : ℝ} (ht : 0 ≤ t) :
   by_cases hat : a ≤ t
   · exact (density_bounds b (le_of_lt ha) ht).2.trans
       (le_mul_of_one_le_right (by positivity) (one_le_exp_iff.mpr (by linarith)))
-  · rw [density, if_neg hat, show t + -a = -(a - t) by ring]
+  · rw [density, ite_eq_right hat, show t + -a = -(a - t) by ring]
     exact (cohort_bounds (exp_pos _).le (sub_le_self _ ht)).2.trans
       (le_mul_of_one_le_left (exp_pos _).le (le_max_right _ _))
 
@@ -312,14 +314,16 @@ private lemma total_lower (b : ℝ →ᵇ ℝ) {t : ℝ} (ht : 0 ≤ t) :
   calc exp (-2) / 2 = ∫ a : ℝ in Ioi t, ((exp (-2) / 2) * exp t) * exp (-a) := by
          rw [integral_const_mul, integral_exp_neg_Ioi, mul_assoc, ← exp_add]; simp
        _ ≤ ∫ a in Ioi t, density b a t := by
-         apply setIntegral_mono_on ((integrableOn_exp_neg_Ioi t).const_mul _) htail measurableSet_Ioi
+         apply setIntegral_mono_on ((integrableOn_exp_neg_Ioi t).const_mul _) htail
+           measurableSet_Ioi
          intro a ha
-         simp only [density, if_neg (not_le.mpr ha), mul_assoc, ← exp_add]
+         simp only [density, ite_eq_right (not_le.mpr ha), mul_assoc, ← exp_add]
          rw [show t + -a = -(a - t) by ring, mul_comm]
          exact old_lower (sub_nonneg.mpr (le_of_lt ha)) (sub_le_self _ ht)
        _ ≤ _ := setIntegral_mono_set H (by
          filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with a ha
-         exact (density_bounds b (le_of_lt ha) ht).1) (Filter.Eventually.of_forall (Ioi_subset_Ioi ht))
+         exact (density_bounds b (le_of_lt ha) ht).1)
+           (Filter.Eventually.of_forall (Ioi_subset_Ioi ht))
 
 /-- There is a bounded continuous newborn trace with the birth boundary at every time. Its
 characteristic density starts with `exp (-a)` and has finite total mass at every time, always at
