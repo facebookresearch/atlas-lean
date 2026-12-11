@@ -40,7 +40,7 @@ private def rotateHalfPlane (s : Circle) : GL (Fin 2) ℝ :=
 private theorem rotate_chart (s : Circle) (z : ℍ) :
     boundaryChart 1 (rotateHalfPlane s • z) = boundaryChart (s * s) z := by
   let Z : ℂ := z
-  let w : ℂ := rotateHalfPlane s • z
+  let w : ℂ := ((rotateHalfPlane s • z : ℍ) : ℂ)
   let N : ℂ := (s : ℂ).re * Z + (s : ℂ).im
   let D : ℂ := -((s : ℂ).im : ℂ) * Z + (s : ℂ).re
   have hD : D ≠ 0 := by
