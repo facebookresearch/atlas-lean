@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Order.Filter.Extr
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
