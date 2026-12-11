@@ -26,9 +26,11 @@ movement and optional next state: the final instruction still writes and moves, 
 configuration has no successor. The exact step count is for this stay-allowed target, starting
 with the tape already encoded; it is not an input conversion or output-cleanup bound.
 
-Source: Jeff Erickson, *Models of Computation*, Lecture 6 (Fall 2016), §6.6, “Doubly-Infinite
-Tape”, printed p. 10 (compilation dated 28 December 2018),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 6, §6.6, pp. 10–11,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
+describes a marked fold with a reversed negative track and states a linear simulation bound.
+The offset pairing, stationary crossing and exact step count starting on the encoded tape are
+the conventions and result proved here.
 -/
 
 @[expose] public section
