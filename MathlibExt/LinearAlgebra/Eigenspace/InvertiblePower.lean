@@ -39,7 +39,7 @@ over an algebraically closed field $K$ and let $k$ be a natural number whose ima
 nonzero. For any finite index set $I$, $T$ has an eigenbasis indexed by $I$ if and only if $T^k$
 has an eigenbasis indexed by $I$. The two bases need not be the same.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 14(b), p. 173](https://linear.axler.net/LADR4e.pdf#page=187), for a positive
 exponent over the complex numbers, using the eigenbasis characterization in
 [5.55(a)–(b), p. 165](https://linear.axler.net/LADR4e.pdf#page=179). The extension to other
