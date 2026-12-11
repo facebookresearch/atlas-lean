@@ -31,7 +31,7 @@ namespace MetaMathlibExt
 For $q\in\mathbb Q$ this set consists of pairs $(T,S)$ of positive natural numbers with
 $T=m(m+1)/2$ for some positive integer $m$, $S$ an integer square, and $T/S=q$.
 
-Source: P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
+Source: posed as an exercise in P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
 §1, Exercise 30, pp. 12–13. -/
 @[expose] public def triangularSquarePairs (q : ℚ) : Set (ℕ × ℕ) :=
   {v | ∃ m s : ℕ, 0 < m ∧ 0 < s ∧ 2*v.1=m*(m+1) ∧ v.2=s^2 ∧ (v.1:ℚ)/v.2=q}
@@ -101,7 +101,7 @@ and a nonzero integer square $S$ exists exactly when $q>0$ and $2q$ is not a rat
 This is also equivalent to the infinitude of the pairs $(T,S)$, and to the existence of such
 a pair with $k\mid S$ for every positive integer $k$.
 
-Source: P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf), §1,
+Source: posed as an exercise in P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf), §1,
 Exercise 30, pp. 12–13. The condition $q>0$ and the restriction to positive $T$ are made explicit
 here, as derived. -/
 public theorem triangular_over_square_iff (q : ℚ) :
