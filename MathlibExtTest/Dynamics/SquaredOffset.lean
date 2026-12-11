@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Dynamics.SquaredOffset
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-! # The cubic contribution of a curved graph with unit tangent -/
 

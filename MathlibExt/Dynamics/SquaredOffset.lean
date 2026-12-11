@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic.Ring
 
 /-!
 # Derivatives of a scalar equilibrium equation with a squared offset
@@ -54,9 +55,9 @@ theorem derivatives_at_zero {f g : ℝ → ℝ} {a : ℝ}
   norm_num [Finset.sum_range_succ, Nat.choose, hga] at h₁ h₂ h₃
   have hd (x : ℝ) : deriv (fun d => f x - (g x + d) ^ 2) 0 = -2 * g x := by
     have D := ((((hasDerivAt_id (0 : ℝ)).const_add (g x)).pow 2).const_sub (f x)).deriv
-    simpa using D
+    exact D.trans (by dsimp; ring)
   have hg' := (hg.differentiableAt (by norm_num)).hasDerivAt
-  refine ⟨by simpa using h₁, ?_, ?_, by simp [hd, hga], ?_⟩
+  refine ⟨by simpa using h₁, ?_, ?_, (hd a).trans (by rw [hga, mul_zero]), ?_⟩
   · simpa only [add_zero] using h₂.trans (by ring)
   · simpa only [add_zero] using h₃.trans (by ring)
   · simp_rw [hd]

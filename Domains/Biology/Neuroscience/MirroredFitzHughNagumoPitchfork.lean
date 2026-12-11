@@ -132,9 +132,8 @@ https://doi.org/10.1137/120875016. -/
 theorem equilibrium_iff (b d i ε x n : ℝ) (hε : ε ≠ 0) :
     field b (d - activation (-1 - b)) (i + 2 / 3) ε (x - 1) n = 0 ↔
       n = increment b x + d ∧ reduced b d i x = 0 := by
-  change (_ = (0 : ℝ × ℝ)) ↔ _
-  simp only [field, Prod.mk.injEq, Prod.zero_fst, Prod.zero_snd, mul_eq_zero, hε, false_or,
-    reduced, increment]
+  change ((_, _) = ((0 : ℝ), (0 : ℝ))) ↔ _
+  simp only [field, Prod.mk.injEq, mul_eq_zero, hε, false_or, reduced, increment]
   constructor
   · rintro ⟨hf, hs⟩
     have he : n = activation (x - 1 - b) - activation (-1 - b) + d := by linarith
@@ -221,9 +220,10 @@ private theorem inc_second : iteratedDeriv 2 (increment criticalVoltage) 0 = Rea
   have hval : activation s = 1 - Real.sqrt 15 / 5 := critical_value
   have hD : deriv activation s = 1 := slope_one
   have h₀ : HasDerivAt (fun x : ℝ => activation (x - 1 - criticalVoltage)) 1 0 := by
-    have h := (hasDerivAt_activation s).comp 0
-      (((hasDerivAt_id (0 : ℝ)).sub_const 1).sub_const criticalVoltage)
-    simpa [s, ← (hasDerivAt_activation _).deriv, slope_one] using h
+    have hs := (hasDerivAt_activation s).congr_deriv ((hasDerivAt_activation s).deriv.symm.trans hD)
+    have hs₀ : HasDerivAt activation 1 ((0 : ℝ) - 1 - criticalVoltage) := by simpa [s] using hs
+    exact (hs₀.comp 0 (((hasDerivAt_id (0 : ℝ)).sub_const 1).sub_const criticalVoltage)).congr_deriv
+      (by ring)
   have h' : deriv (increment criticalVoltage) = fun x =>
       5 * activation (x - 1 - criticalVoltage) * (1 - activation (x - 1 - criticalVoltage) / 2) :=
     funext fun x => (inc_hasDerivAt _ x).deriv.trans (hasDerivAt_activation _).deriv
