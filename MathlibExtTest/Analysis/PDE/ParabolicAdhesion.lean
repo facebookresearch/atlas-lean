@@ -42,7 +42,7 @@ example (w : E 1) (t : ℝ) :
       (w 0) t := by
   let Z (_ : ℕ) (s : ℝ) := s • w
   have hz (i : ℕ) (hi : i ∈ Finset.range 1) : HasDerivAt (Z i)
-      ((1 : ℝ)⁻¹ • (∑ _j ∈ (Finset.range 1).erase i, w) + w) t := by
+      (((1 : ℕ) : ℝ)⁻¹ • (∑ _j ∈ (Finset.range 1).erase i, w) + w) t := by
     have hi0 : i = 0 := by simpa using hi
     subst i
     simpa [Z] using (hasDerivAt_id t).smul_const w
@@ -56,6 +56,7 @@ example (w : E 1) (t : ℝ) :
   change HasDerivAt (fun s => ∫ x : E 1, x 0 ∂(sampleEmpiricalMeasure (fun i => Z i s) 1 :
     Measure (E 1))) (w 0) t
   simp only [hμ, integral_dirac] at h ⊢
+  rw [ContinuousLinearMap.fderiv] at h
   simpa using h
 
 -- The operator as defined at zero is not the small-positive-radius gradient limit.
