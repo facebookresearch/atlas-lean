@@ -114,16 +114,27 @@ example : let root : Delimitation (cherry 1) := .stop _
   let o : Delimitation (cherry 1) := .split (.stop _) (.stop _)
   change z.proposal o = _ ∧ z.proposal z = _ ∧ o.proposal z = _ ∧ o.proposal o = _
   have hall : Delimitation.allCuts (cherry 1) = {z, o} := by
+    ext d
     simp [cherry, Delimitation.allCuts, z, o]
-  have hzz : ¬ z.SplitMove z := by intro h; cases h
-  have hoz : ¬ o.SplitMove z := by intro h; cases h
+  have hzz : ¬ z.SplitMove z := by
+    intro h
+    dsimp only [z, cherry] at h
+    cases h
+  have hoz : ¬ o.SplitMove z := by
+    intro h
+    dsimp only [o, z, cherry] at h
+    cases h
   have hzo : z.SplitMove o := .root
   have hoo : ¬ o.SplitMove o := by
     intro h
+    dsimp only [o, cherry] at h
     cases h with
     | left _ h => cases h
     | right _ h => cases h
-  have hne : o ≠ z := by intro h; cases h
+  have hne : o ≠ z := by
+    intro h
+    dsimp only [o, z, cherry] at h
+    cases h
   norm_num [Delimitation.proposal, Delimitation.moveMass, Delimitation.moveTargets, hall,
     Finset.filter_insert, Finset.filter_singleton, hzz, hoz, hzo, hoo, hne, Ne.symm hne]
 
