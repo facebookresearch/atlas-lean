@@ -1,6 +1,6 @@
 # Extended-real subharmonic comparison on an open plane set
 
-Let $U\subseteq\mathbb C$ be open. A function $u:U\to[-\infty,\infty)$ is subharmonic if it is upper semicontinuous and satisfies the following comparison. For each closed disc $\overline D\subseteq U$ and each real function $h$ continuous on $\overline D$ and harmonic on $D$, the inequality $u\le h$ on $\partial D$ implies $u\le h$ on $D$. Here upper semicontinuity means that $\{z\in U:u(z)<a\}$ is open in $U$ for every real $a$. The value $-\infty$ is allowed; $+\infty$ is not.
+Let $U\subseteq\mathbb C$ be open. A function $u:U\to[-\infty,\infty)$ is subharmonic if it is upper semicontinuous and satisfies the following comparison. For each closed disc $\overline D\subseteq U$ and each real function $h$ continuous on $\overline D$ and harmonic on $D$, the inequality $u\le h$ on $\partial D$ implies $u\le h$ on $D$. At every $z\in U$, the limit superior of $u$ along points approaching $z$ must be at most $u(z)$. The value $-\infty$ is allowed; $+\infty$ is not.
 
 ## Depends on
 
@@ -11,6 +11,7 @@ Let $U\subseteq\mathbb C$ be open. A function $u:U\to[-\infty,\infty)$ is subhar
 ## Related topics
 
 - [Is Continuous Subharmonic On](../subharmonic-functions/is-continuous-subharmonic-on.md): the continuous real-valued comparison notion is a special case.
+- [Subharmonic functions on the plane](../subharmonic-functions/is-subharmonic.md): the coordinate predicate takes finite real values on the entire plane and uses all positive radii; its interval integral defaults to zero on a nonintegrable circle. It is not the extended-real test on an arbitrary open set.
 
 ## Sources
 
