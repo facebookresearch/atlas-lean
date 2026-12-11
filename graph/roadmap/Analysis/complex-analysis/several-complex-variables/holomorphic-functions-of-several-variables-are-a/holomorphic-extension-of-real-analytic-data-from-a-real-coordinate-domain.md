@@ -1,0 +1,21 @@
+# Holomorphic extension of real-analytic data from a real coordinate domain
+
+Let $U$ be a connected open subset of $\mathbb R^n$, embedded as the real coordinate slice in $\mathbb C^n$. Suppose $f:U\to\mathbb C$ is real-analytic. There is a connected open set $V\subseteq\mathbb C^n$ containing $U$ on which there is exactly one holomorphic function $F:V\to\mathbb C$ with $F|_U=f$. The neighborhood $V$ may depend on $f$; the uniqueness is of the function on the chosen neighborhood, not of the neighborhood itself.
+
+## Depends on
+
+- [Real-analytic functions on open subsets of $\mathbb{R}^n$](../../../potential-theory/regularity-of-harmonic-functions/real-analytic-function.md): real analyticity here means a locally absolutely convergent power series in the real coordinates. For complex-valued data apply the real-valued definition to the real and imaginary parts.
+- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): both domains are connected, in their respective real and complex ambient spaces.
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): on the complex neighborhood the extension must be differentiable over the complex scalars.
+
+## Proof depends on
+
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): at a real center $a$, use the same coefficients with complex arguments. On a smaller closed polydisc the monomials are majorized by their moduli at a real point $a+t$ inside the convergence box: $|(z-a)^\alpha|\le t^\alpha$ coordinatewise. Summing by total degree gives a uniformly convergent series there.
+- [Analytic On Nhd of tendsto Locally Uniformly On](../locally-uniform-limits-of-holomorphic-functions/analytic-on-nhd-of-tendsto-locally-unifo.md): the truncations are holomorphic polynomials, so these locally uniform sums are holomorphic.
+- [Eventually Eq zero of taylor Coeff eq zero](../rings-of-convergent-power-series/eventually-eq-zero-of-taylor-coeff-eq-ze.md): for uniqueness on a real slice, a holomorphic difference vanishing on an open real box has all its real-coordinate tangential derivatives zero there. Holomorphy identifies each complex coordinate partial with its derivative in the corresponding real direction. Iterating on the holomorphic partials makes all Taylor coefficients zero, giving equality on a complex neighborhood.
+- [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): choose the real-centered polydiscs small enough that their real traces lie in $U$. Any nonempty intersection is convex and contains an open real box: taking real parts of an intersection point keeps it inside both polydiscs. The local sums agree first on that box and then on the whole intersection by real-slice uniqueness. They glue on the union, which is connected because it contains the connected set $U$ and every polydisc meets $U$. The same uniqueness argument applies on this union.
+
+## Sources
+
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=105), v4.5 (December 9, 2026), §3.1, Proposition 3.1.3 and its gluing proof, printed p. 105; [Definition 3.1.1 and Lemma 3.1.2, p. 104](https://www.jirka.org/scv/scv.pdf#page=104), for real analyticity and the real-slice uniqueness argument.
+- Pinned Mathlib: [iterated Fréchet derivatives of an analytic map are analytic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Analytic.lean#L281-L289).
