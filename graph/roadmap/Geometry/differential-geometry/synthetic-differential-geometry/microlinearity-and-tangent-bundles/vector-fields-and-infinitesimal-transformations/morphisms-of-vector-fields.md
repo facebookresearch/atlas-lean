@@ -22,7 +22,7 @@ $$
 Sources:
 
 - J. R. B. Cockett, G. S. H. Cruttwell and J.-S. P. Lemay, [*Differential Equations in a Tangent Category I: Complete Vector Fields, Flows, and Exponentials*](https://arxiv.org/pdf/1911.12120v2), *Applied Categorical Structures* **29** (2021), §2.2, Definition 2.6, Example 2.7(ii) and Definition 2.8.
-- A. Kock, [*Synthetic Geometry of Manifolds*](https://tildeweb.au.dk/au76680/SGM-final.pdf), Cambridge Tracts in Mathematics **180** (2010), §4.1, Definition 4.1.1 and equation (4.1.1); §4.9, opening paragraph.
+- A. Kock, [*Synthetic Geometry of Manifolds*](https://tildeweb.au.dk/au76680/SGM-final.pdf), author's version of 7 August 2009, §4.1, Definition 4.1.1 and equation (4.1.1), for $D$, evaluation at zero and postcomposition; §4.9, opening paragraph, for the infinitesimal-transformation description of a vector field on a manifold.
 - A. Kock, *Synthetic Differential Geometry*, 2nd ed. (2006), §I.1, pp. 2–3, and §I.8, Exercise 8.2, p. 31.
 
 ## Depends on
