@@ -470,7 +470,7 @@ theorem plugInYouden_eq_of_sum_sq {J : Type*} [Fintype J] (δ : J → ℝ) (d : 
   let v : Fin (d + 1) → ℝ := Pi.single 0 (Real.sqrt ν)
   have hv : ∑ j, v j ^ 2 = ν.val := by
     rw [Finset.sum_eq_single (0 : Fin (d + 1))]
-    · simp [v, Real.sq_sqrt ν.property]
+    · simp [v]
     · intro j _ hj
       simp [v, Pi.single_eq_of_ne hj]
     · simp
