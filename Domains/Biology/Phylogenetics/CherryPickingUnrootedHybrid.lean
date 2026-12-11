@@ -184,11 +184,21 @@ either orientation. Only the common isolated final leaf terminates a sequence.
 
 Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §3, (C1)–(C3). -/
 inductive Picking : Finset α → Drawing α → Drawing α → List (α × Bool) → α → Prop where
+  /-- Terminate at two copies of the same singleton taxon.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
   | last (z : α) : Picking {z} {.leaf z} {.leaf z} [] z
+  /-- On `S`, delete `x ∈ S` in both drawings when it is in a common cherry or isolated
+  in either forest; the remaining trace has taxon set `S.erase x`.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
   | delete {S F G xs z x} (hx : x ∈ S)
       (h : (∃ y, IsCherry F x y ∧ IsCherry G x y) ∨ isolated F x ∨ isolated G x)
       (tail : Picking (S.erase x) (eraseLeaf F x) (eraseLeaf G x) xs z) :
       Picking S F G ((x, false) :: xs) z
+  /-- For `x ∈ S`, take one allowed cut in either forest orientation, preserving `S`.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
   | cut {S F G F' G' xs z x} (hx : x ∈ S)
       (h : CherryCut F G x F' G' ∨ CherryCut G F x G' F')
       (tail : Picking S F' G' xs z) : Picking S F G ((x, true) :: xs) z
@@ -401,17 +411,29 @@ In particular the one-vertex graph on one taxon is included. The intended taxon 
 
 Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
 structure Network (X : Type*) where
-  /-- The vertices of the network. -/
+  /-- The vertices of the network.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
   V : Type
-  /-- The vertex set is finite. -/
+  /-- The vertex set is finite.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
   [finite : Finite V]
-  /-- The underlying simple undirected graph. -/
+  /-- The underlying simple undirected graph.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
   graph : SimpleGraph V
-  /-- The network is connected. -/
+  /-- The network is connected.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
   connected : graph.Connected
-  /-- The taxa label precisely the leaves, including a vertex of degree zero. -/
+  /-- The taxa label precisely the leaves, including a vertex of degree zero.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
   label : X ≃ {v : V // (graph.neighborSet v).ncard ≤ 1}
-  /-- Every nonleaf has degree three. -/
+  /-- Every nonleaf has degree three.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
   binary : ∀ v, 1 < (graph.neighborSet v).ncard → (graph.neighborSet v).ncard = 3
 
 attribute [instance] Network.finite
@@ -455,9 +477,19 @@ edges do not belong to the image.
 
 Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 (subdivision and image). -/
 inductive Network.Branch {X : Type*} (N : Network X) : N.V → PlaneTree X → Set N.V → Prop where
+  /-- A branch can go straight from its attachment to the adjacent leaf labeled `x`.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
   | leaf {v x} (edge : N.graph.Adj v (N.label x)) : Branch N v (.leaf x) {(N.label x).val}
+  /-- An edge from `v` to `w` lengthens the stem of a branch from `w` when `v` is fresh.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
   | extend {v w t A} (edge : N.graph.Adj v w) (tail : Branch N w t A) (fresh : v ∉ A) :
       Branch N v t (insert w A)
+  /-- An edge can enter a binary junction with two disjoint outgoing branches, provided
+  neither branch returns to the attachment.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
   | fork {v w l r A B} (edge : N.graph.Adj v w) (left : Branch N w l A)
       (right : Branch N w r B) (separate : Disjoint A B) (fresh : v ∉ A ∪ B) :
       Branch N v (.node l r) (insert w (A ∪ B))
@@ -485,7 +517,13 @@ previously chosen image. The accumulated vertex set is empty for the empty fores
 
 Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 (displaying a forest). -/
 inductive Network.ForestImage {X : Type*} (N : Network X) : Drawing X → Set N.V → Prop where
+  /-- The empty forest image uses no vertices.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
   | empty : ForestImage N 0 ∅
+  /-- Add a component whose image is vertex-disjoint from the rest of the forest image.
+
+  Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
   | cons {t F A B} (component : N.ComponentImage t A) (rest : ForestImage N F B)
       (separate : Disjoint A B) : ForestImage N (t ::ₘ F) (A ∪ B)
 
