@@ -17,7 +17,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 # Counting fully ranked trees with serial samples
 
 We use the backwards-in-time history encoding: tips carry fixed labels within each sampling
- epoch, and binary vertices carry the order in which their two lineages merge. Positions in the
+epoch, and binary vertices carry the order in which their two lineages merge. Positions in the
 active list distinguish lineages, not an ordering of the children of a binary vertex. A merger
 replaces the smaller position by the parent and removes the larger position. At a sampling epoch,
 put the older samples first in label order, then the unmatched survivors in their previous order.
@@ -51,11 +51,13 @@ def Mergers (i : ℕ) : ℕ → Type
   | 0 => Unit
   | d + 1 => LineagePair (i + d + 1) × Mergers i d
 
+/-- The merger records for any fixed numbers of survivors and steps form a finite type.
+
+Sources: Gavryushkina, Welch and Drummond (2013), proof of Eq. (1), doi:10.1186/1748-7188-8-26. -/
 instance (i d : ℕ) : Finite (Mergers i d) := by
   induction d with
   | zero => exact inferInstanceAs (Finite Unit)
-  | succ d ih =>
-    letI := ih
+  | succ d _ =>
     exact inferInstanceAs (Finite (LineagePair (i + d + 1) × Mergers i d))
 
 private theorem rankedCount_pos (i : ℕ) : 0 < rankedCount i :=
@@ -64,11 +66,12 @@ private theorem rankedCount_pos (i : ℕ) : 0 < rankedCount i :=
 private theorem card_mergers_mul (i d : ℕ) (hi : 0 < i) :
     Nat.card (Mergers i d) * rankedCount i = rankedCount (i + d) := by
   induction d with
-  | zero => simp [Mergers, Nat.card_unique]
+  | zero => simp [Mergers]
   | succ d ih =>
     change Nat.card (LineagePair (i + d + 1) × Mergers i d) * _ = _
     rw [Nat.card_prod, Nat.card_eq_fintype_card (α := LineagePair _), card_lineagePair,
       Nat.mul_assoc, ih]
+    rw [← Nat.add_assoc]
     unfold rankedCount
     rw [Finset.prod_Icc_succ_top (by omega : 2 ≤ i + d + 1), Nat.mul_comm]
 
@@ -134,11 +137,15 @@ def History (allow : Bool) : List ℕ+ → ℕ+ → Type
   | a :: rest, n => (j : Fin ((if allow then min n.val a.val else 0) + 1)) ×
       Boundary (History allow rest) a n j.val
 
+/-- At any positive youngest sample size and any finite list of earlier positive sample sizes,
+both ordinary and sampled-ancestor ranked histories form a finite type.
+
+Sources: Gavryushkina, Welch and Drummond (2013), “Serial sampling”, doi:10.1186/1748-7188-8-26. -/
 instance (allow : Bool) (older : List ℕ+) (n : ℕ+) : Finite (History allow older n) := by
   induction older generalizing n with
   | nil => exact inferInstanceAs (Finite (RankedHistory n.val))
   | cons a rest ih =>
-    letI (k : ℕ+) : Finite (History allow rest k) := ih k
+    let (k : ℕ+) : Finite (History allow rest k) := ih k
     unfold History
     infer_instance
 
@@ -167,7 +174,8 @@ theorem card_boundary (K : ℕ+ → Type) [∀ k, Finite (K k)] (a n : ℕ+) (j 
   apply Finset.sum_congr rfl
   intro q _
   have h : q.val + 1 + (n.val - (q.val + 1)) = n.val := by have := q.isLt; omega
-  rw [Nat.card_prod, Nat.card_prod, card_matching, card_mergers _ _ (by omega), h, Nat.mul_assoc]
+  rw [Nat.card_prod, Nat.card_prod, card_matching, card_mergers _ _ (by omega), h]
+  simp only [Nat.mul_assoc]
 
 /-- For two successive positive cohort sizes `n` (younger) and `a` (older) and any list `rest`
 of earlier positive cohorts in reverse chronological order, the ordinary tree count is the sum
@@ -179,7 +187,8 @@ theorem card_ordinary (rest : List ℕ+) (a n : ℕ+) :
       rankedCount n.val / rankedCount (q.val + 1) *
         Nat.card (History false rest (active a (q.val + 1) 0)) := by
   rw [History, Nat.card_sigma]
-  simpa [Fin.sum_univ_one] using card_boundary (History false rest) a n 0
+  change (∑ j : Fin 1, Nat.card (Boundary (History false rest) a n j.val)) = _
+  simpa using card_boundary (History false rest) a n 0
 
 /-- For two successive positive cohort sizes `n` (younger) and `a` (older), and any list `rest`
 of earlier positive cohorts in reverse chronological order, sum over `i=1,…,n` and then
@@ -195,18 +204,22 @@ theorem card_sampled_ancestors (rest : List ℕ+) (a n : ℕ+) :
           ((q.val + 1).choose j * a.val.choose j * j.factorial) *
           Nat.card (History true rest (active a (q.val + 1) j)) := by
   rw [History, Nat.card_sigma]
-  simp only [Bool.true_eq, ↓reduceIte, card_boundary]
+  simp only [card_boundary]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro q _
-  rw [Fin.sum_univ_eq_sum_range]
+  let f (j : ℕ) := rankedCount n.val / rankedCount (q.val + 1) *
+    ((q.val + 1).choose j * a.val.choose j * j.factorial) *
+    Nat.card (History true rest (active a (q.val + 1) j))
+  change (∑ j : Fin (min n.val a.val + 1), f j.val) = ∑ j ∈ range (min (q.val + 1) a.val + 1), f j
+  rw [Fin.sum_univ_eq_sum_range f]
   symm
   apply Finset.sum_subset_zero_on_sdiff
   · exact Finset.range_mono (by have := q.isLt; omega)
   · intro j hj
     simp only [Finset.mem_sdiff, Finset.mem_range] at hj
     have h : q.val + 1 < j := by omega
-    simp [Nat.choose_eq_zero_of_lt h]
+    simp [f, Nat.choose_eq_zero_of_lt h]
   · intros; rfl
 
 /-- With two older and two younger labeled samples, exactly 21, 14 and 2 histories have zero,
