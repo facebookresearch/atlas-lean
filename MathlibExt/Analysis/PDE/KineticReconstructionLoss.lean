@@ -39,16 +39,16 @@ Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, (6)–(7). -/
 @[simp] theorem loss_exact {X ι : Type*} [Fintype ι] (M : ι → X → ℝ) (k : X) :
     loss M (fun l => M l k) k = 0 := by simp [loss]
 
-/-- On a finite real coordinate space the `i`-th partial derivative is the Fréchet
+/-- On a product of real coordinate lines the `i`-th partial derivative is the Fréchet
  derivative evaluated on the `i`-th unit vector (zero at nondifferentiability).
 Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, (9), (13). -/
-def coordDeriv {κ : Type*} [Fintype κ] [DecidableEq κ] (F : (κ → ℝ) → ℝ)
+def coordDeriv {κ : Type*} [DecidableEq κ] (F : (κ → ℝ) → ℝ)
     (i : κ) (k : κ → ℝ) : ℝ := fderiv ℝ F k (Pi.single i 1)
 
 /-- The real coordinate Hessian at `k` has entry `(i,j)` equal to the `i`-th partial
  derivative of the `j`-th partial derivative, using totalized Fréchet derivatives.
 Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, (13). -/
-def hessian {κ : Type*} [Fintype κ] [DecidableEq κ] (F : (κ → ℝ) → ℝ)
+def hessian {κ : Type*} [DecidableEq κ] (F : (κ → ℝ) → ℝ)
     (k : κ → ℝ) : Matrix κ κ ℝ := fun i j => coordDeriv (coordDeriv F j) i k
 
 private theorem coord_weighted_sum {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
