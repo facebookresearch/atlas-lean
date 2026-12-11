@@ -13,7 +13,7 @@ where:
 1. $\varepsilon_1, \dots, \varepsilon_d$ are mutually independent exogenous disturbances that are also independent of $C$;
 2. $\mathbf{g}_i(C) \subseteq \{g^1(C), \dots, g^L(C)\}$ is a subset of smooth or discrete functions of $C$ representing **pseudo-confounders** (latent factors whose values are determined by the time/domain index $C$, possibly shared across multiple variables $X_i$ so that conditioning on $C$ restores causal sufficiency across $V$);
 3. $\theta_i(C)$ denotes the mechanism parameters of $P(X_i \mid \mathrm{PA}_G(X_i), C)$ that vary across $C$ (constant when the module is invariant);
-4. the **augmented causal DAG** $\mathcal{G}^{\mathrm{aug}} = (V \cup \{C\}, E^{\mathrm{aug}})$ adds directed edges $C \to X_i$ for precisely those vertices $i \in V$ whose causal module $P(X_i \mid \mathrm{PA}_G(X_i), C)$ varies with $C$, and contains no edge pointing into $C$.
+4. the **augmented causal DAG** $\mathcal{G}^{\mathrm{aug}} = (V \cup \{C\}, E^{\mathrm{aug}})$ adds directed edges $C \to X_i$ for precisely those vertices $i \in V$ whose causal module $P(X_i \mid \mathrm{PA}_G(X_i), C)$ varies with $C$, and contains no edge pointing into $C$ (the page uses the simplified augmented graph over $V \cup \{C\}$; Huang et al., Section 3.1, Assumption 2, include explicit $g^l(C)$ and $\theta_i(C)$ nodes).
 
 Because $C$ is exogenous and captures all shared regime drivers, the conditional distribution given $C$ factorizes as
 

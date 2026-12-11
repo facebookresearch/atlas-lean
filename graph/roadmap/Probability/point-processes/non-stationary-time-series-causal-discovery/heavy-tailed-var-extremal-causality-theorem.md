@@ -34,12 +34,7 @@ whereas $\Gamma^{\mathrm{time}}_{\mathbf{X} \to \mathbf{Y}}(r) < 1$ for every $0
 
 ## Expansion
 
-Break down into four self-contained sub-results following Bodik, Paluš, and Pawlas (2024), Sections 2–3 and Appendices A–B:
-
-1. **Infinite moving-average tail equivalence:** establish single-big-jump tail asymptotics for the convergent $\mathrm{MA}(\infty)$ linear combinations $X_t = \sum_{i=0}^\infty a_i \varepsilon_{t-i}^X$ and $Y_t = \sum_{i=0}^\infty b_i \varepsilon_{t-i}^Y + \sum_{i=0}^\infty d_i \varepsilon_{t-i}^X$ under $\varepsilon_t \sim \mathrm{RV}(\theta)$ (Proposition 2 and Appendix A).
-2. **Forward unit limit and minimal delay (Theorem 1 and Lemma 2):** prove that under $\gamma_s > 0$ and nonnegative coefficients, $a_i > 0 \implies d_{i+s} > 0$ for all $i \ge 0$ (Lemma 1), forcing $F_Y(Y_s) \to 1$ in probability on $\{F_X(X_0) > u\}$ as $u \to 1^-$, while $\Gamma^{\mathrm{time}}_{\mathbf{X} \to \mathbf{Y}}(r) < 1$ for $r < s$.
-3. **Strict reverse bound $< 1$ and common-cause extension (Theorems 1 and 4):** show that the strictly positive tail mass contributed by $\varepsilon_0^Y$ to $Y_0$ leaves $(X_0, \dots, X_p)$ independent of $\varepsilon_0^Y$ with $\mathbb{E}[\max\{F_X(X_0), \dots, F_X(X_p)\}] < 1$, yielding $\Gamma^{\mathrm{time}}_{\mathbf{Y} \to \mathbf{X}}(p) < 1$ even with a common cause $\mathbf{Z}$ of tail index $\ge \theta$.
-4. **Signed-coefficient extension (Theorem 3):** apply the extremal causal condition to $|\mathbf{X}|$ and $|\mathbf{Y}|$ under full-support two-sided regularly varying innovations.
+A good expansion states the intermediate results as Bodik, Paluš, and Pawlas (2024, Sections 2–3 and Appendices A–B) state them, with locators: the moving-average representation and tail asymptotics for $\mathrm{hVAR}(q, \theta)$, Lemma 1 and Lemma 2 (minimal delay), Theorem 1 (forward unit limit and reverse strict inequality), Theorem 3 (signed coefficients under the extremal causal condition), and Theorem 4 (common-cause robustness). It states no claim that the cited source does not state.
 
 ## Sources
 

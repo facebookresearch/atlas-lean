@@ -30,11 +30,7 @@ $$
 
 ## Expansion
 
-Break down into three sub-results following Runge et al. (2019), Supplementary Theorem S1, and Runge (2020), Theorem 1:
-
-1. **Oracle $\mathrm{PC}_1$ superset soundness:** prove that with an exact conditional-independence oracle, $\mathrm{PC}_1$ never removes any true lagged parent $X_{t-\tau}^{(i)} \in \mathcal{P}(X_t^{(j)})$ because by faithfulness a direct parent cannot be $d$-separated by any subset of past variables.
-2. **Oracle MCI exactness and $\mathrm{PCMCI}^+$ CPDAG soundness:** prove that conditioning on $\widehat{\mathcal{P}}(X_t^{(j)}) \setminus \{X_{t-\tau}^{(i)}\} \cup \widehat{\mathcal{P}}(X_{t-\tau}^{(i)})$ removes every false positive retained in $\widehat{\mathcal{P}}$ (Theorem S1), and that contemporaneous collider and Meek rules in $\mathrm{PCMCI}^+$ are order-independent and sound for the time-series CPDAG (Runge 2020, Theorem 1).
-3. **Finite-sample to asymptotic lifting:** lift oracle exactness to consistency as $T \to \infty$ via a union bound over the finitely many $(i, j, \tau, S)$ tests evaluated by the algorithm under thresholds $\alpha_T \to 0$ with vanishing Type I and Type II errors.
+A good expansion states the intermediate results behind PCMCI and $\mathrm{PCMCI}^+$ consistency as Runge et al. (2019, Supplementary Material Section S3.2, Theorem 1 and Lemma 2) and Runge (2020, Section 3.2, Theorem 1, and Section 4) state them, with locators: the oracle $\mathrm{PC}_1$ superset guarantee, the MCI false-positive elimination lemma, the contemporaneous adjacency soundness and CPDAG orientation results for $\mathrm{PCMCI}^+$, and the asymptotic lifting under consistent conditional-independence tests. It states no claim that the cited sources do not state.
 
 ## Sources
 

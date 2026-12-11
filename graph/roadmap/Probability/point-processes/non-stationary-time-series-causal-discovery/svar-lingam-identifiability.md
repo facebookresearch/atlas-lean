@@ -40,15 +40,11 @@ $$
 
 ## Expansion
 
-Break down into three self-contained sub-results following Hyvärinen et al. (2010), Section 2.2, Eriksson and Koivunen (2004), Theorem 1, and Shimizu et al. (2006), Section 3:
-
-1. **Reduced-form Yule–Walker uniqueness:** prove that nonsingularity of $\operatorname{Cov}(u_t) = (I_d - B_0)^{-1}\Sigma_\varepsilon (I_d - B_0)^{-\top}$ and stability uniquely identify $(\Phi_1, \dots, \Phi_p)$ and the reduced-form innovation process $u_t = (I_d - B_0)^{-1}\varepsilon_t$.
-2. **Multivariate ICA identifiability via $d$-variable Darmois–Skitovich:** apply the $d$-variable Darmois–Skitovich theorem to prove that any invertible unmixing matrix $\tilde{W}$ making $\tilde{W} u_t$ independent satisfies $\tilde{W} = D^{-1}\Pi^\top (I_d - B_0)$ (Eriksson and Koivunen 2004, Theorem 1; Comon 1994, Theorem 11).
-3. **Acyclic unit-diagonal normalization:** prove that acyclicity of $B_0$ uniquely fixes $\Pi$ via the unique zero-free diagonal permutation and fixes $D$ via unit-diagonal row scaling, yielding $B_0$ and $B_\ell = (I_d - B_0)\Phi_\ell$ (Shimizu et al. 2006, Section 3).
+A good expansion states the intermediate results as Hyvärinen et al. (2010, Sections 2.2 and 4), Eriksson and Koivunen (2004, Theorem 1), Comon (1994, Section 2, Theorem 11), and Shimizu et al. (2006, Section 3 and Appendix A, Lemma 1) state them, with locators: reduced-form Yule–Walker identification of $(\Phi_1, \dots, \Phi_p)$ and $u_t$, ICA uniqueness for the contemporaneous mixing matrix $(I_d - B_0)^{-1}$, and acyclic unit-diagonal normalization fixing $B_0$ and $B_\ell = (I_d - B_0) \Phi_\ell$. It states no claim that the cited sources do not state.
 
 ## Sources
 
 - A. Hyvärinen, K. Zhang, S. Shimizu, and P. O. Hoyer, *Estimation of a structural vector autoregression model using non-Gaussianity*, Journal of Machine Learning Research 11 (2010), 1709–1731, [JMLR](https://jmlr.org/papers/v11/hyvarinen10a.html), Section 2.2 and Section 4.
 - S. Shimizu, P. O. Hoyer, A. Hyvärinen, and A. Kerminen, *A linear non-Gaussian acyclic model for causal discovery*, Journal of Machine Learning Research 7 (2006), 2003–2030, [JMLR](https://jmlr.org/papers/v7/shimizu06a.html), Section 3.
 - J. Eriksson and V. Koivunen, *Identifiability, separability, and uniqueness of linear ICA models*, IEEE Signal Processing Letters 11 (2004), 601–604, [DOI:10.1109/LSP.2004.830118](https://doi.org/10.1109/LSP.2004.830118), Theorem 1.
-- P. Comon, *Independent component analysis, a new concept?*, Signal Processing 36 (1994), 287–314, [DOI:10.1016/0165-1684(94)90029-9](https://doi.org/10.1016/0165-1684(94)90029-9), Section 3, Theorem 11.
+- P. Comon, *Independent component analysis, a new concept?*, Signal Processing 36 (1994), 287–314, [DOI:10.1016/0165-1684(94)90029-9](https://doi.org/10.1016/0165-1684(94)90029-9), Section 2, Theorem 11.

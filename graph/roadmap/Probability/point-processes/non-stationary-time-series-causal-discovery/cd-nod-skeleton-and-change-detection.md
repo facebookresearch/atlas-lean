@@ -2,7 +2,7 @@
 
 Under Markov and faithfulness on the augmented DAG $\mathcal{G}^{\mathrm{aug}}$ with domain/time index $C$, CD-NOD identifies every variable whose causal mechanism changes across regimes and recovers the exact undirected causal skeleton over $V$.
 
-Let $(X, C)$ follow a non-stationary / heterogeneous-domain structural causal model over $V = \{1, \dots, d\}$ with DAG $G = (V, E)$ and augmented DAG $\mathcal{G}^{\mathrm{aug}} = (V \cup \{C\}, E^{\mathrm{aug}})$. Assume causal sufficiency among $V$ given $C$ (all shared regime-varying pseudo-confounders are functions of $C$), and assume the joint law $P(X, C)$ is Markov and faithful to $\mathcal{G}^{\mathrm{aug}}$.
+Let $(X, C)$ follow a non-stationary / heterogeneous-domain structural causal model over $V = \{1, \dots, d\}$ with DAG $G = (V, E)$ and augmented DAG $\mathcal{G}^{\mathrm{aug}} = (V \cup \{C\}, E^{\mathrm{aug}})$. Assume causal sufficiency among $V$ given $C$ (all shared regime-varying pseudo-confounders are functions of $C$), and assume the joint law $P(X, C)$ is Markov and faithful to $\mathcal{G}^{\mathrm{aug}}$ (the page assumes Markov and faithfulness directly on $\mathcal{G}^{\mathrm{aug}}$ over $V \cup \{C\}$; Huang et al., Section 3.2, state the changing-module equivalence under their separate pseudo-confounder and faithfulness assumptions).
 
 1. **Detection of changing causal modules.** A variable $X_i$ ($i \in V$) has a non-stationary or heterogeneous causal mechanism (i.e., $(C \to X_i) \in E^{\mathrm{aug}}$) if and only if $X_i$ and $C$ are conditionally dependent given every subset of the other observed variables:
 

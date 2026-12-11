@@ -24,11 +24,7 @@ Then the observational law of $(X_t)_{t \in \mathbb{Z}}$ uniquely identifies $H(
 
 ## Expansion
 
-Break down into three sub-results following Chan, Ho, and Tong (2006), Lanne and Saikkonen (2013), and Gourieroux, Monfort, and Renne (2017):
-
-1. **Non-uniqueness in the Gaussian case:** exhibit two observationally equivalent Gaussian $\mathrm{MA}(1)$ processes $X_t = \varepsilon_t + \theta \varepsilon_{t-1}$ and $X_t = \tilde{\varepsilon}_t + \theta^{-1} \tilde{\varepsilon}_{t-1}$ ($0 < |\theta| < 1$) via all-pass Blaschke factor multiplication.
-2. **Multivariate cumulant / characteristic-function uniqueness:** apply the infinite-dimensional Darmois–Skitovich theorem for linear processes $X_t = \sum_k \Psi_k \varepsilon_{t-k}$ with all-non-Gaussian independent finite-variance innovations to prove uniqueness of $(\Psi_k)$ up to column permutation, nonzero scaling, and integer lag shifts (Chan, Ho, and Tong 2006, Theorem 1; Lanne and Saikkonen 2013, Proposition 1).
-3. **Causal and acyclic normalization:** pin down the integer shifts $m_j = 0$ from causal support $\Psi_k = 0$ ($k < 0$) with invertible $\Psi_0$, and pin down $(\Pi, c_1, \dots, c_d)$ from acyclicity of $B_0 = I_d - \Psi_0^{-1}$ (Gourieroux, Monfort, and Renne 2017, Section 2).
+A good expansion states the intermediate results as Chan, Ho, and Tong (2006, Theorem 1), Lanne and Saikkonen (2013, Section 2), Gourieroux, Monfort, and Renne (2017, Section 2), and Lütkepohl (2005, Chapter 11) state them, with locators: uniqueness of the linear-process filter $H(z)$ up to permutation, scaling, and lag shifts for all-non-Gaussian independent finite-variance innovations, and the causal/acyclic normalization fixing $B_0$ and $(\Psi_k)$. It states no claim that the cited sources do not state.
 
 ## Sources
 
