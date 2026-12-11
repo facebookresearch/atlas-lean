@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.Linarith
@@ -235,7 +235,8 @@ def field (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (n : ℕ) (η�
 
 /-- For periodic `K`, natural `n`, real `η₀, κ`, positive `γ`, the order field `z(t,x)` is a
 physical solution when each spatial profile is `2π`-periodic and disk-valued, each convolution
-integrand is integrable over one turn, and the time derivative at every `t,x` is the nonlocal right-hand side of Eq. (4).
+integrand is integrable over one turn, and the time derivative at every `t,x` equals the
+nonlocal drift.
 
 Sources: Laing and Omel'chenko (2023), Eqs. (4)–(5) and the closed-disk condition following them. -/
 def IsFieldSolution (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (n : ℕ) (η₀ κ : ℝ)
@@ -340,13 +341,13 @@ private theorem phasor_voltage (v : ℝ) :
     exp (((2 * Real.arctan v : ℝ) : ℂ) * I) * (1 - v * I) = 1 + v * I := by
   have hs : Real.sin (Real.arctan v) = v * Real.cos (Real.arctan v) := by
     apply (div_eq_iff (Real.cos_arctan_pos v).ne').mp
-    exact Real.tan_arctan v
+    simpa only [← Real.tan_eq_sin_div_cos] using Real.tan_arctan v
   have hu := Real.sin_sq_add_cos_sq (Real.arctan v)
   rw [hs] at hu
   apply Complex.ext <;>
     simp only [mul_re, mul_im, sub_re, sub_im, add_re, add_im, one_re, one_im, I_re, I_im,
-      ofReal_re, ofReal_im, zero_mul, mul_zero, zero_add, add_zero, sub_zero, zero_sub,
-      mul_one, one_mul, exp_ofReal_mul_I_re, exp_ofReal_mul_I_im, Real.cos_two_mul,
+      ofReal_re, ofReal_im, mul_zero, zero_add, add_zero, sub_zero, zero_sub,
+      mul_one, exp_ofReal_mul_I_re, exp_ofReal_mul_I_im, Real.cos_two_mul,
       Real.sin_two_mul, hs] <;> nlinarith
 
 /-- For the QIF coordinate `v = tan(θ/2)`, the angular density at `θ = 2 arctan v` times the
@@ -371,7 +372,7 @@ theorem voltageDensity_eq_cauchy {z : ℂ} (hz : ‖z‖ < 1) (v : ℝ) :
   have hq : 1 - q ≠ 0 := by
     intro h
     have := congrArg Complex.re h
-    simpa [q] using this
+    simp [q] at this
   have hz' : 1 + z ≠ 0 := by
     intro h
     have : z = -1 := by linear_combination h
@@ -382,8 +383,8 @@ theorem voltageDensity_eq_cauchy {z : ℂ} (hz : ‖z‖ < 1) (v : ℝ) :
   have hUq : U + q ≠ 0 := by
     intro h
     have h' := congrArg Complex.re h
-    simp [U, q] at h'
-    exact (firing_flux hz).2.ne' h'
+    apply (firing_flux hz).2.ne'
+    simpa [U, q, W] using h'
   have hnum : (e + z) * (1 - q) = (1 + q * U) * (1 + z) := by
     linear_combination he - q * hU
   have hden : (e - z) * (1 - q) = (U + q) * (1 + z) := by
@@ -456,7 +457,7 @@ private theorem cauchy_pv (b : ℝ) (a : ℝ≥0) (ha : 0 < a) :
     apply Filter.Tendsto.congr' _ (by simpa using H)
     filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with R hR
     dsimp [D]
-    field_simp [hR.ne'] <;> ring
+    field_simp [hR.ne']
   simp_rw [hint]
   simpa using (hmass.const_mul b).add ((hrat.log one_ne_zero).const_mul ((a : ℝ) / (2 * π)))
 
