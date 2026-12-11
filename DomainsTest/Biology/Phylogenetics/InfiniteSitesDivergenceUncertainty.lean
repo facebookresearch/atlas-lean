@@ -87,7 +87,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
   simpa [d, age, div_eq_mul_inv, mul_comm] using h
 
 -- Fixed rooted branch lengths (2,1,1,1) need not fix relative ages under a relaxed clock:
--- the same three-tip tree admits every cherry age t strictly between 0 and root age 2.
+-- on the same three-tip tree, the cherry can have any age t strictly between 0 and root age 2.
 example (t : ℝ) (ht : 0 < t) (ht' : t < 2) :
     ∃ a b c d : ℝ, 0 < a ∧ 0 < b ∧ 0 < c ∧ 0 < d ∧
       a * 2 = 2 ∧ b * (2 - t) = 1 ∧ c * t = 1 ∧ d * t = 1 := by
