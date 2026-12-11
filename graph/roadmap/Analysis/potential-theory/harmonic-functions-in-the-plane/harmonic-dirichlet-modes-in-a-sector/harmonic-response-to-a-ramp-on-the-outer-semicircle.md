@@ -14,12 +14,12 @@ The outer value is prescribed for $0<\theta<\pi$ only. The formula makes no asse
 
 - [Separated harmonic expansion on a sector](separated-harmonic-expansion-on-a-sector.md)
 - [Matching two circular arcs of a half-annulus](matching-two-circular-arcs-of-a-half-annulus.md)
-- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): the pointwise convergence input for the outer-arc trace; the passage from the series to that trace is in the Expansion.
+- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): identifies the sum of the boundary sine series on the open arc, not the limit of the interior harmonic series as $r\uparrow2$.
 
 ## Expansion
 
-Attach the compact-interior termwise differentiation and the passage to the open outer-arc trace for the Fourier solution of Example 6.5.1, pp. 233–234.
+Justify compact-interior differentiation and passage to the open outer-arc trace of the solution stated in Example 6.5.1, pp. 233–234; the example computes the modes but does not give these limit arguments.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=244), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5.2, Example 6.5.1, pp. 233–234, including the open half-ring, the boundary values and the final series; the open-edge convention in (6.5.11)–(6.5.12), p. 232.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=244), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5.2, Example 6.5.1, pp. 233–234, including the open half-ring, the boundary values and the final series; the open-edge convention in (6.5.11)–(6.5.12), p. 232. For pointwise convergence of the angular Fourier series at a continuity point see §4.4.3, Theorem 4.4.3, p. 155; this is not itself the radial trace argument.
