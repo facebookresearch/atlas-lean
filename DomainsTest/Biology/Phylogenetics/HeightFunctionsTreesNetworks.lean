@@ -194,13 +194,18 @@ example (i j : Taxon) (ne : i ≠ j) :
 
 private def competitor (p : TaxonPair) : ℕ := if p.1 = {1,2} then 3 else treeValues p
 
+-- Decide adjacency once on these six unordered pairs using the production arc definition.
+private instance : DecidableRel (precedence input).Adj := fun p q => by
+  change Decidable (∃ i j k : Taxon, input i j k ∧ p.1 = {i,j} ∧ (q.1 = {i,k} ∨ q.1 = {j,k}))
+  unfold input
+  infer_instance
+
 -- In the production IP, both assignments are feasible. Only bc changes, from 2 to 3.
 set_option maxRecDepth 8192 in
 example : Feasible (precedence input) 3 treeValues ∧ Feasible (precedence input) 3 competitor ∧
     (∑ p, treeValues p) = 14 ∧ (∑ p, competitor p) = 15 := by
-  unfold Feasible precedence
-  dsimp only
-  decide
+  unfold Feasible
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> decide
 
 -- Figure 6: the network has nine vertices (one reticulation), the tree seven. On their
 -- four labelled leaves all six pair heights nevertheless agree. Labels 0,1,2,3 are j,k,i,l.
