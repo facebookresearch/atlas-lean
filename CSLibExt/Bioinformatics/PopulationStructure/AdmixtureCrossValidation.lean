@@ -74,6 +74,8 @@ open Real
 
 variable {I J K : Type*}
 
+/-! ## Cross-validation in the admixture model -/
+
 -- The admixture log-likelihood of the entries of `S` only; the genotypes of the other entries
 -- are treated as missing.
 @[nolint docBlame]
