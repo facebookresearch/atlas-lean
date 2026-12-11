@@ -17,9 +17,9 @@ Each initial coordinate $a_i$ and forcing coordinate $g_i$ enter only the scalar
 ## Proof depends on
 
 - [Forcing coordinates in an eigenbasis of a constant system](forcing-coordinates.md): the coordinate equations have forcing $g_i$ and initial values $a_i$.
-- [Product rule in integral form](../../add-integral-mul-add-integral.md): apply the product rule to $e^{-\lambda_i t}\xi_i(t)$; the two terms involving $\lambda_i\xi_i$ cancel, leaving $e^{-\lambda_i t}g_i(t)$.
+- [The weighted derivative of Proposition 2.3](../../../../../Biology/epidemiology/behavior-and-control/prep-spillover-sensitivity-analysis/has-deriv-at-exp-mul.md): with weight $-\lambda_i$, the product $e^{-\lambda_i t}\xi_i(t)$ has derivative $e^{-\lambda_i t}g_i(t)$.
 - [The relaxation with its decay factored out](../../relaxation-eq-exp-mul.md): with scalar rate $-\lambda_i$ the integrated coordinate has the displayed factored form.
-- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrating that derivative from $0$ to $t$ retains the initial coordinate.
+- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate on $[0,t]$ for $t\ge0$; for $t<0$ use $[t,0]$ and reverse the oriented integral.
 - [Derivative of an interval integral at the upper endpoint](../../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): continuous $g_i$ makes the coordinate integral differentiable with the required integrand.
 
 ## Related topics
@@ -28,4 +28,4 @@ Each initial coordinate $a_i$ and forcing coordinate $g_i$ enter only the scalar
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §3.9.1, pp. 179–181, equations (3.7)–(3.9), the scalar integrating factors and arbitrary constants on p. 180, and the definite-integral formula just before Example 3.9.2.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §3.9.1, pp. 179–181, equations (3.7)–(3.9), the scalar integrating factors and arbitrary constants on p. 180, and the definite-integral formula just before Example 3.9.2. See also §1.4, formula (1.4) and Remark 1.4.1, p. 42, for the scalar initial-value formula and continuity assumption on an open interval.

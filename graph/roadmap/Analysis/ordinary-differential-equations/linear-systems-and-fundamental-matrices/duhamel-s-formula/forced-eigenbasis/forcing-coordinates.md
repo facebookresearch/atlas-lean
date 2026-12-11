@@ -20,7 +20,8 @@ In particular, solutions of the scalar equations reconstruct the state as $x(t)=
 ## Proof depends on
 
 - [Coordinate functional of a basis as a continuous linear map](../../../../banach-spaces/geometry-of-banach-spaces/auerbach-bases/coord-clm.md): the rows of $E^{-1}$ extract coordinates in the fixed basis.
-- [Chain rule for Jacobian matrices](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): differentiating $E\xi(t)$ leaves $E$ fixed. Substitution of $Av_i=\lambda_i v_i$ then allows the coefficients on the two sides to be compared.
+- [Jacobian of a linear map given by a matrix](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-fun-mul-vec.md): the fixed change of coordinates $y\mapsto Ey$ has Jacobian $E$ at every point.
+- [Chain rule for Jacobian matrices](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): composing that map with the time path gives $(E\xi)'=E\xi'$, so the coefficients of the basis vectors can be compared.
 
 ## Sources
 
