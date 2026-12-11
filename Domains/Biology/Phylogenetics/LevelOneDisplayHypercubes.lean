@@ -251,6 +251,14 @@ private theorem spr_of_agreeOff {s t : N.Switching} {r : V} (h : N.AgreeOff s t 
     Set.Subset.antisymm (N.prune_subset h) ?_⟩
   simpa only [hr] using N.prune_subset (N.agreeOff_symm h)
 
+private theorem switch_agreeOff {s t : N.Switching} (r : N.Reticulation)
+    (hoff : ∀ j, j ≠ r → s j = t j) : N.AgreeOff s t r.1 := by
+  intro u v hv
+  have he (hr : Nat.card {e // N.tgt e = v} = 2) : s ⟨v, hr⟩ = t ⟨v, hr⟩ :=
+    hoff _ (fun h => hv (congrArg Subtype.val h))
+  change (∃ e, _ ∧ _ ∧ ∀ h, e = (s ⟨v, h⟩).1) ↔ ∃ e, _ ∧ _ ∧ ∀ h, e = (t ⟨v, h⟩).1
+  simp only [he]
+
 /-- In a finite rooted binary network let `s` and `t` be switchings whose chosen arcs agree away
 from one reticulation `r`. If their displayed cluster families differ, they are adjacent in the
 prune-and-regraft graph on all displayed families. This does not require a maximum display set.
@@ -260,12 +268,111 @@ theorem displayedClusters_adj_of_switch {s t : N.Switching} (r : N.Reticulation)
     (hoff : ∀ j, j ≠ r → s j = t j) (hne : N.displayedClusters s ≠ N.displayedClusters t) :
     (clusterSPRGraph (Set.range N.displayedClusters)).Adj
       ⟨_, Set.mem_range_self s⟩ ⟨_, Set.mem_range_self t⟩ := by
-  apply N.spr_of_agreeOff (r := r.1) _ hne
-  intro u v hv
-  have he (hr : Nat.card {e // N.tgt e = v} = 2) : s ⟨v, hr⟩ = t ⟨v, hr⟩ :=
-    hoff _ (fun h => hv (congrArg Subtype.val h))
-  change (∃ e, _ ∧ _ ∧ ∀ h, e = (s ⟨v, h⟩).1) ↔ ∃ e, _ ∧ _ ∧ ∀ h, e = (t ⟨v, h⟩).1
-  simp only [he]
+  exact N.spr_of_agreeOff (N.switch_agreeOff r hoff) hne
+
+private theorem unique_entering {s : N.Switching} {p q v : V}
+    (hp : (N.switchedDigraph s).Adj p v) (hq : (N.switchedDigraph s).Adj q v) : p = q := by
+  have hv : v ≠ N.root := fun he => N.not_transGen_root p (he ▸ .single (N.switched_le s hp))
+  obtain ⟨u, _, hu⟩ := N.unique_parent s hv
+  exact (hu p hp).trans (hu q hq).symm
+
+private theorem child_cases {p a b c : V} (ha : N.toDigraph.Adj p a) (hb : N.toDigraph.Adj p b)
+    (hc : N.toDigraph.Adj p c) (hne : a ≠ b) : c = a ∨ c = b := by
+  classical
+  let f := fun e : {e // N.src e = p} => N.tgt e.1
+  have hmem {v : V} (h : N.toDigraph.Adj p v) : v ∈ Set.range f := by
+    obtain ⟨e, he, h'⟩ := h
+    exact ⟨⟨e, he⟩, h'⟩
+  have hsize : (Set.range f).ncard ≤ 2 := by
+    rw [← Nat.card_coe_set_eq]
+    exact (Nat.card_le_card_of_surjective _ (Set.rangeFactorization_surjective (f := f))).trans
+      (N.outdeg_le_two p)
+  by_contra! h
+  exact (not_lt_of_ge hsize) ((Set.two_lt_ncard_iff (Set.finite_range f)).mpr
+    ⟨a, b, c, hmem ha, hmem hb, hmem hc, hne, Ne.symm h.1, Ne.symm h.2⟩)
+
+private theorem unary_cluster {s : N.Switching} {u v : V} (h : (N.switchedDigraph s).Adj u v)
+    (hu : ∀ w, (N.switchedDigraph s).Adj u w → w = v) :
+    N.switchedCluster s u = N.switchedCluster s v := by
+  ext x
+  constructor
+  · intro hx
+    rcases Relation.ReflTransGen.cases_head hx with he | ⟨w, hw, hwx⟩
+    · obtain ⟨e, hsrc, _⟩ := N.switched_le s h
+      exact (N.src_ne_leaf x e (hsrc.trans he)).elim
+    · exact hu w hw ▸ hwx
+  · exact fun hx => Relation.ReflTransGen.head h hx
+
+/-- **Switching across a triangle does not change the displayed tree.** Let `s` and `t` be
+switchings of a finite rooted binary network agreeing at every reticulation except possibly `r`.
+Let `p` and `q` be distinct vertices. Suppose `s` retains `p → q` and `p → r`, and `t` retains
+`q → r`. Then their displayed cluster families are identical. Other reticulations may be present.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, triangle removal before Observation 5.2. -/
+theorem displayedClusters_eq_of_triangle {s t : N.Switching} (r : N.Reticulation) {p q : V}
+    (hpq : p ≠ q) (hoff : ∀ j, j ≠ r → s j = t j) (hp : (N.switchedDigraph s).Adj p q)
+    (hs : (N.switchedDigraph s).Adj p r.1) (ht : (N.switchedDigraph t).Adj q r.1) :
+    N.displayedClusters s = N.displayedClusters t := by
+  have hqr : q ≠ r.1 := fun e => N.isAcyclic q (e ▸ .single (N.switched_le t ht))
+  have hoff' := N.switch_agreeOff r hoff
+  have hp' := (hoff' p q hqr).mp hp
+  have srcNe (v : V) (h : (N.switchedDigraph t).Adj q v) (x : X) : q ≠ N.leaf x := by
+    obtain ⟨e, he, _⟩ := N.switched_le t h
+    exact fun hx => N.src_ne_leaf x e (he.trans hx)
+  have inc {a b : V} (h : N.Reach s a b) : N.Reach t a b := by
+    apply Relation.reflTransGen_closed _ _ _ h
+    intro u v huv
+    by_cases hv : v = r.1
+    · subst v
+      rw [N.unique_entering huv hs]
+      exact (Relation.ReflTransGen.single hp').tail ht
+    · exact .single ((hoff' u v hv).mp huv)
+  have agree {a : V} (ha : a ≠ q) : N.switchedCluster s a = N.switchedCluster t a := by
+    ext x
+    refine ⟨inc, fun hx => ?_⟩
+    change N.Reach s a (N.leaf x)
+    induction (show N.Reach t a (N.leaf x) from hx) with
+    | refl => exact .refl
+    | @tail u v _ huv ih =>
+      by_cases hv : v = r.1
+      · subst v
+        have hu := N.unique_entering huv ht
+        subst u
+        rcases ih.cases_tail with he | ⟨w, haw, hw⟩
+        · exact (ha he.symm).elim
+        · exact (N.unique_entering hw hp ▸ haw).tail hs
+      · exact ih.tail ((hoff' u v hv).mpr huv)
+  have tpq : N.switchedCluster t p = N.switchedCluster t q := by
+    apply N.unary_cluster hp'
+    intro w hw
+    rcases N.child_cases (N.switched_le s hp) (N.switched_le s hs) (N.switched_le t hw) hqr with
+      he | he
+    · exact he
+    · exact (hpq (N.unique_entering (he ▸ hw) ht)).elim
+  have hno : ¬ (N.switchedDigraph s).Adj q r.1 := fun h => hpq (N.unique_entering hs h)
+  ext C
+  constructor
+  · rintro ⟨hne, u, rfl⟩
+    refine ⟨hne, ?_⟩
+    by_cases hu : u = q
+    · subst u
+      obtain ⟨x, hx⟩ := hne
+      rcases Relation.ReflTransGen.cases_head hx with he | ⟨w, hw, _⟩
+      · exact (srcNe _ ht x he).elim
+      · have hwr : w ≠ r.1 := fun e => hno (e ▸ hw)
+        have hqw : N.switchedCluster s q = N.switchedCluster s w := by
+          apply N.unary_cluster hw
+          intro z hz
+          exact (N.child_cases (N.switched_le s hw) (N.switched_le t ht) (N.switched_le s hz)
+            hwr).resolve_right (fun e => hno (e ▸ hz))
+        have hwq : w ≠ q := fun e => N.isAcyclic q (e ▸ .single (N.switched_le s hw))
+        exact ⟨w, (hqw.trans (agree hwq)).symm⟩
+    · exact ⟨u, (agree hu).symm⟩
+  · rintro ⟨hne, u, rfl⟩
+    refine ⟨hne, ?_⟩
+    by_cases hu : u = q
+    · exact ⟨p, (agree hpq).trans (hu ▸ tpq)⟩
+    · exact ⟨u, agree hu⟩
 
 open SimpleGraph
 
@@ -298,7 +405,7 @@ theorem exists_spanningCube_of_maximum
       · intro j hj
         change arc j (x (idx j)) = arc j (y (idx j))
         apply congrArg
-        exact not_ne_iff.mp (fun hne => hj (idx.apply_eq_iff_eq_symm_apply.mp (huniq _ hne)))
+        exact not_ne_iff.mp (fun hne => hj (idx.eq_symm_apply.mpr (huniq _ hne)))
       · exact fun he => hbit (congrFun (code.injective (hi he)) i) }
   exact ⟨f, (Set.rangeFactorization_bijective.mpr hi).comp code.bijective⟩
 
@@ -309,7 +416,8 @@ displayed cluster families, their prune-and-regraft graph contains a genuine Ham
 Sources: Döcker, Linz and Semple, arXiv:2211.06549, Theorem 4.1, last assertion. -/
 theorem exists_hamiltonCycle_of_maximum (hk : 2 ≤ Nat.card N.Reticulation)
     (hmax : (Set.range N.displayedClusters).ncard = 2 ^ Nat.card N.Reticulation) :
-    ∃ a, ∃ p : (clusterSPRGraph (Set.range N.displayedClusters)).Walk a a, p.IsHamiltonianCycle := by
+    ∃ a, ∃ p : (clusterSPRGraph (Set.range N.displayedClusters)).Walk a a,
+      p.IsHamiltonianCycle := by
   obtain ⟨f, hf⟩ := N.exists_spanningCube_of_maximum hmax
   have hsize : 4 ≤ 2 ^ Nat.card N.Reticulation := Nat.pow_le_pow_right (by decide : 0 < 2) hk
   obtain ⟨a, p, hp⟩ := hypercubeGraph_isHamiltonian hk (by simpa using (by omega :
