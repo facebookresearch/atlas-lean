@@ -358,10 +358,9 @@ theorem sharedSplits_variance (hn : 2 ≤ n) (k : ℕ) :
   have _ : Nonempty (Tree n) := ⟨⟨_, isTree_pathGraph.mpr (by omega)⟩⟩
   let P := uniformOn (Set.univ : Set (Tree n × Tree n))
   let X := fun p : Tree n × Tree n => (sharedSplits p.1 p.2 k : ℝ)
-  have hX : AEStronglyMeasurable X P := (measurable_of_discrete X).aestronglyMeasurable
-  have hLp : MemLp X 2 P := ⟨hX, eLpNorm_lt_top_of_finite hX⟩
+  have hLp : MemLp X 2 P := .of_discrete
   dsimp only
   rw [variance_eq_sub hLp, ← sharedSplits_rawMoment hn k 2, ← sharedSplits_rawMoment hn k 1]
-  simp only [Pi.pow_apply, pow_one]
+  simp only [Pi.pow_apply, pow_one, X, P]
 
 end Phylogenetics.Cayley
