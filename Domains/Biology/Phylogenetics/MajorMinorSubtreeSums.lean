@@ -186,11 +186,17 @@ theorem majorSum_caterpillar (t : PlaneTree α) :
     have heq : max a b = a * b ↔ a = 1 ∨ b = 1 := by
       rcases le_total a b with h | h
       · rw [max_eq_right h]; constructor
-        · intro e; by_contra! hn; nlinarith only [e, Nat.mul_le_mul_right b (show 2 ≤ a by omega), hq]
-        · rintro (rfl | rfl) <;> simp_all <;> omega
+        · intro e
+          by_contra! hn
+          nlinarith only [e, Nat.mul_le_mul_right b (show 2 ≤ a by omega), hq]
+        · rintro (rfl | rfl) <;> simp_all
+          omega
       · rw [max_eq_left h]; constructor
-        · intro e; by_contra! hn; nlinarith only [e, Nat.mul_le_mul_left a (show 2 ≤ b by omega), hpos]
-        · rintro (rfl | rfl) <;> simp_all <;> omega
+        · intro e
+          by_contra! hn
+          nlinarith only [e, Nat.mul_le_mul_left a (show 2 ≤ b by omega), hpos]
+        · rintro (rfl | rfl) <;> simp_all
+          omega
     rw [← heq, add_sq]
     constructor
     · nlinarith only [hl.1, hr.1, hprod]
@@ -211,9 +217,7 @@ private theorem bits_succ (n : ℕ) : bitsBelow (n + 1) = bitsBelow n + (Nat.dig
 private theorem weight_even (n : ℕ) : (Nat.digits 2 (2 * n)).sum = (Nat.digits 2 n).sum := by
   cases n with
   | zero => rfl
-  | succ n =>
-    simpa using congrArg List.sum (Nat.digits_add 2 one_lt_two 0 (n + 1) (by decide)
-      (Or.inr (Nat.succ_ne_zero n)))
+  | succ n => simp
 
 private theorem bits_even (n : ℕ) : bitsBelow (2 * n) = 2 * bitsBelow n + n := by
   induction n with
@@ -304,10 +308,9 @@ private theorem sackin_line (k : ℕ) (t : PlaneTree α) :
   | zero => cases t <;> simp [leaves, sackinIndex] <;> omega
   | succ k ih =>
     cases t with
-    | leaf a => simpa [leaves, sackinIndex] using Nat.lt_two_pow_self (k + 1)
+    | leaf a => simpa [leaves, sackinIndex] using (Nat.lt_two_pow_self : k + 1 < 2 ^ (k + 1))
     | node l r =>
-      simp only [leaves, Multiset.card_add, sackinIndex, pow_succ, Nat.succ_mul, Nat.add_mul,
-        Nat.mul_add] at ih ⊢
+      simp only [leaves, Multiset.card_add, sackinIndex, pow_succ, Nat.succ_mul, Nat.mul_add] at ih ⊢
       have := ih l
       have := ih r
       omega
@@ -322,7 +325,7 @@ private theorem bits_halves (n : ℕ) :
     rwa [show 2 * (n / 2) + 1 = n by omega, ← show (n+1)/2 = n/2+1 by omega] at this
 
 -- Construct a tree by halving the leaf count. It simultaneously attains both estimates.
-private theorem attainable (a : α) (k n : ℕ) (lo : 2 ^ k ≤ n) (hi : n ≤ 2 ^ (k+1)) :
+private theorem attainable (a : α) (k n : ℕ) (lo : 2 ^ k ≤ n) (hi : n ≤ 2 ^ (k + 1)) :
     ∃ t : PlaneTree α, t.leaves.card = n ∧ t.minorSum = bitsBelow n ∧
       t.sackinIndex + 2 ^ (k+1) = (k+2) * n := by
   induction k generalizing n with
@@ -343,5 +346,171 @@ private theorem attainable (a : α) (k n : ℕ) (lo : 2 ^ k ≤ n) (hi : n ≤ 2
       have he : (k + 2) * (n / 2) + (k + 2) * ((n + 1) / 2) = (k + 2) * n := by
         rw [← Nat.mul_add]; congr 1; omega
       omega
+
+private def firstLabel : PlaneTree α → α
+  | .leaf a => a
+  | .node l _ => firstLabel l
+
+/-- A statistic reaches its minimum at a finite rooted binary tree when no tree with the same
+number of leaves has a smaller value. The comparison allows all leaf labels and child orders.
+
+Sources: Knüver and Fischer, §2.1, doi:10.1007/s00026-026-00860-8. -/
+def Minimizes {γ : Type*} [LE γ] (f : PlaneTree α → γ) (t : PlaneTree α) : Prop :=
+  ∀ u, u.leaves.card = t.leaves.card → f t ≤ f u
+
+private theorem optima (t : PlaneTree α) (k : ℕ) (lo : 2 ^ k ≤ t.leaves.card)
+    (hi : t.leaves.card ≤ 2 ^ (k + 1)) :
+    (Minimizes collessIndex t ↔ t.minorSum = bitsBelow t.leaves.card ∧
+      t.sackinIndex + 2 ^ (k + 1) = (k + 2) * t.leaves.card) ∧
+    (Minimizes majorSum t ↔ Minimizes collessIndex t) := by
+  obtain ⟨s, hs, ms, ss⟩ := attainable t.firstLabel k _ lo hi
+  have hl := sackin_line (k + 1) t
+  have hm := minor_bound t
+  have ht := sackin_colless_decomposition t
+  have h := sackin_colless_decomposition s
+  have key : Minimizes collessIndex t ↔ t.minorSum = bitsBelow t.leaves.card ∧
+      t.sackinIndex + 2 ^ (k + 1) = (k + 2) * t.leaves.card := by
+    constructor
+    · intro hc
+      have := hc s hs; omega
+    · rintro ⟨e, e'⟩ u hu
+      have h₁ := minor_bound u
+      have h₂ := sackin_line (k + 1) u
+      have := sackin_colless_decomposition u
+      rw [hu] at h₁ h₂; omega
+  refine ⟨key, ?_⟩
+  rw [key]
+  constructor
+  · intro ha
+    have := ha s hs; omega
+  · rintro ⟨e, e'⟩ u hu
+    have h₁ := minor_bound u
+    have h₂ := sackin_line (k + 1) u
+    have := sackin_colless_decomposition u
+    rw [hu] at h₁ h₂; omega
+
+private theorem within_band (n : ℕ) (hn : 0 < n) :
+    2 ^ Nat.log 2 n ≤ n ∧ n ≤ 2 ^ (Nat.log 2 n + 1) :=
+  ⟨Nat.pow_log_le_self 2 hn.ne', (Nat.lt_pow_succ_log_self one_lt_two n).le⟩
+
+/-- Among finite rooted binary trees with the same positive leaf count, the trees minimizing
+the major sum are exactly those minimizing the Colless index.
+
+Sources: Knüver and Fischer, Proposition 9, doi:10.1007/s00026-026-00860-8. -/
+theorem minimizes_majorSum_iff (t : PlaneTree α) : Minimizes majorSum t ↔ Minimizes collessIndex t :=
+  let h := within_band _ (card_pos t)
+  (optima t _ h.1 h.2).2
+
+/-- The minimum of Colless minus Sackin at leaf count `n`, given by minus twice the total
+binary digit sum below `n`. At zero the empty tree has both indices zero by convention.
+
+Sources: Knüver and Fischer, Lemma 1 and Proposition 3, doi:10.1007/s00026-026-00860-8.
+The binary digit-sum expression is derived here from the recurrence. -/
+def minCollessSubSackin (n : ℕ) : ℤ := -2 * (bitsBelow n : ℤ)
+
+/-- With the empty-tree convention at zero, the minima `d` of Colless minus Sackin satisfy
+`d(0) = d(1) = 0`, `d(2n) = 2d(n) − 2n` and `d(2n+1) = d(n+1) + d(n) − 2n`.
+
+Sources: Knüver and Fischer, Proposition 3, doi:10.1007/s00026-026-00860-8. -/
+theorem minCollessSubSackin_recurrence (n : ℕ) :
+    minCollessSubSackin 0 = 0 ∧ minCollessSubSackin 1 = 0 ∧
+    minCollessSubSackin (2 * n) = 2 * minCollessSubSackin n - 2 * n ∧
+    minCollessSubSackin (2 * n + 1) = minCollessSubSackin (n + 1) + minCollessSubSackin n - 2 * n := by
+  refine ⟨rfl, rfl, ?_, ?_⟩ <;> simp only [minCollessSubSackin, bits_even, bits_odd,
+    Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] <;> ring
+
+/-- Every finite rooted binary tree satisfies the lower bound for Colless minus Sackin.
+Each positive leaf count is represented (over any inhabited label type), and every tree
+minimizing Colless among trees with its leaf count attains the bound.
+
+Sources: Knüver and Fischer, Theorem 2, doi:10.1007/s00026-026-00860-8. -/
+theorem colless_sub_sackin_bound (t : PlaneTree α) :
+    minCollessSubSackin t.leaves.card ≤ (t.collessIndex : ℤ) - t.sackinIndex ∧
+    (Minimizes collessIndex t → (t.collessIndex : ℤ) - t.sackinIndex =
+      minCollessSubSackin t.leaves.card) ∧
+    ∃ u : PlaneTree α, u.leaves.card = t.leaves.card ∧
+      (u.collessIndex : ℤ) - u.sackinIndex = minCollessSubSackin t.leaves.card := by
+  obtain ⟨lo, hi⟩ := within_band _ (card_pos t)
+  obtain ⟨u, hu, mu, _⟩ := attainable t.firstLabel _ _ lo hi
+  have h := (optima t _ lo hi).1.mp
+  have hm := minor_bound t
+  simp only [minCollessSubSackin, (subtreeSum_differences t).2.1]
+  exact ⟨by omega, fun hc => by rw [(h hc).1], u, hu, by rw [(subtreeSum_differences u).2.1, mu]⟩
+
+private def triangle (p n : ℕ) : ℕ := min (n % p) (p - n % p)
+
+private theorem triangles_shift (k r : ℕ) :
+    ∑ i ∈ range k, triangle (2 ^ (i + 1)) (2 ^ k + r) =
+      ∑ i ∈ range k, triangle (2 ^ (i + 1)) r := by
+  apply sum_congr rfl
+  intro i hi
+  have hd := Nat.pow_dvd_pow 2 (show i + 1 ≤ k from mem_range.mp hi)
+  simp [triangle, Nat.add_mod, Nat.mod_eq_zero_of_dvd hd]
+
+private theorem triangle_full (k n : ℕ) (hn : n ≤ 2 ^ k) :
+    2 * bitsBelow n + ∑ i ∈ range k, triangle (2 ^ (i + 1)) n = n * k := by
+  induction k generalizing n with
+  | zero =>
+    rw [pow_zero] at hn
+    obtain rfl | rfl : n = 0 ∨ n = 1 := by omega
+    all_goals decide
+  | succ k ih =>
+    rw [sum_range_succ, Nat.mul_succ]
+    have hp := Nat.two_pow_pos k
+    rw [pow_succ] at hn
+    by_cases h : n ≤ 2 ^ k
+    · have ht : triangle (2 ^ (k + 1)) n = n := by
+        simp only [triangle, pow_succ, Nat.mod_eq_of_lt (by omega : n < 2 ^ k * 2)]
+        omega
+      rw [ht]; have := ih n h; omega
+    · let r := n - 2 ^ k
+      have hr : r ≤ 2 ^ k := by dsimp [r]; omega
+      have en : n = 2 ^ k + r := by dsimp [r]; omega
+      have ht : triangle (2 ^ (k + 1)) n = 2 ^ k - r := by
+        by_cases e : n = 2 ^ k * 2
+        · simp [triangle, pow_succ, e]; omega
+        · simp only [triangle, pow_succ, Nat.mod_eq_of_lt (by omega : n < 2 ^ k * 2)]; omega
+      rw [ht, en, bits_shift k r hr, triangles_shift, Nat.add_mul]
+      have := ih r hr
+      have := bits_pow k
+      omega
+
+/-- For a positive leaf count `n`, put `h = ⌈log₂ n⌉`. The minimum of Colless minus Sackin is
+`2^h − n(h+1)` plus the sum, for `j = 1,…,h−1`, of `2^j` times the distance from `n/2^j`
+to the nearest integer. At one leaf the sum is empty.
+
+Sources: Knüver and Fischer, Theorem 2, doi:10.1007/s00026-026-00860-8. -/
+theorem minCollessSubSackin_closed {n : ℕ} (hn : 0 < n) :
+    let h := Nat.clog 2 n
+    (minCollessSubSackin n : ℝ) = (∑ i ∈ range (h - 1),
+      (2 : ℝ) ^ (i + 1) * |(n : ℝ) / 2 ^ (i + 1) - round ((n : ℝ) / 2 ^ (i + 1))|) +
+      2 ^ h - n * (h + 1 : ℕ) := by
+  dsimp only
+  by_cases h1 : n = 1
+  · subst n; norm_num [minCollessSubSackin, bitsBelow, Nat.clog_of_right_le_one]
+  let k := Nat.clog 2 n - 1
+  have hk : Nat.clog 2 n = k + 1 := by dsimp [k]; have := Nat.clog_pos one_lt_two (by omega : 1 < n); omega
+  have hlo : 2 ^ k < n := Nat.pow_pred_clog_lt_self 2 (by omega)
+  have hhi := Nat.le_pow_clog one_lt_two n
+  rw [hk] at hhi ⊢
+  have ht : triangle (2 ^ (k + 1)) n = 2 ^ (k + 1) - n := by
+    by_cases e : n = 2 ^ (k + 1)
+    · simp [e, triangle]
+    · simp only [triangle, Nat.mod_eq_of_lt (by omega : n < 2 ^ (k + 1))]
+      rw [pow_succ]; omega
+  have h := triangle_full (k + 1) n hhi
+  rw [sum_range_succ, ht] at h
+  have eqn : 2 * bitsBelow n + ∑ i ∈ range k, triangle (2 ^ (i + 1)) n + 2 ^ (k + 1) =
+      n * (k + 2) := by rw [show k + 2 = (k + 1) + 1 by rfl, Nat.mul_succ]; omega
+  have he : ∀ i : ℕ, (2 : ℝ) ^ (i + 1) *
+      |(n : ℝ) / 2 ^ (i + 1) - round ((n : ℝ) / 2 ^ (i + 1))| = triangle (2 ^ (i + 1)) n := by
+    intro i
+    have hp : ((2 ^ (i + 1) : ℕ) : ℝ) = (2 : ℝ) ^ (i + 1) := by norm_cast
+    rw [← hp, abs_sub_round_div_natCast_eq, ← triangle, mul_div_cancel₀' _ (by positivity)]
+  simp only [Nat.add_sub_cancel, he, minCollessSubSackin, Int.cast_mul, Int.cast_neg,
+    Int.cast_ofNat, Int.cast_natCast, ← Nat.cast_sum]
+  have eqR : (2 : ℝ) * bitsBelow n + (∑ i ∈ range k, triangle (2 ^ (i+1)) n : ℕ) +
+      2 ^ (k+1) = n * ((k+2 : ℕ) : ℝ) := by exact_mod_cast eqn
+  linarith
 
 end MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
