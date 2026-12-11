@@ -25,11 +25,11 @@ import Mathlib.Tactic
 namespace Nat
 
 /-- **Decimal Fibonacci words.** The digit strings begin $0,1,10,101,10110$; each new word is
-obtained by concatenating the previous word and its predecessor, in that order. Digits are
-stored most significant first, and index $k$ denotes Stein's word $a_{k+1}$.
+obtained by concatenating the previous word and its predecessor, in that order. The word with
+index $k$ is Stein's $a_{k+1}$.
 
-Source: posed as an exercise in W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=52),
-January 23, 2017, Exercise 2.9, p. 45. -/
+Source: W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=52),
+January 23, 2017, Exercise 2.9, p. 45, where the sequence is defined. -/
 @[expose] public def decimalFibWord : ℕ → List ℕ
   | 0 => [0]
   | 1 => [1]
