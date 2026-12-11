@@ -89,9 +89,10 @@ public theorem maxGenEigenspace_aeval_directSum (T : End K V) (p : K[X]) (μ : K
 
 open Classical in
 /-- **Algebraic multiplicities add when a polynomial sends eigenvalues to the same scalar.**
-The multiplicity of $μ$ in the characteristic polynomial of $p(T)$ is the sum of the original
-algebraic multiplicities of the distinct eigenvalues of $T$ that map to $μ$. The sum is zero
-when no eigenvalue maps to $μ$.
+Let $T$ be an endomorphism of a finite-dimensional vector space over an algebraically closed
+field, $p$ a polynomial and $μ$ a scalar. The multiplicity of $μ$ in the characteristic
+polynomial of $p(T)$ is the sum of the original algebraic multiplicities of the distinct
+eigenvalues of $T$ that map to $μ$. The sum is zero when no eigenvalue maps to $μ$.
 
 Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
 [§8B, Definition 8.23, p. 310](https://linear.axler.net/LADR4e.pdf#page=324), defines the
@@ -117,8 +118,10 @@ public theorem rootMultiplicity_charpoly_aeval (T : End K V) (p : K[X]) (μ : K)
     _ = _ := Finset.sum_congr rfl fun _ _ ↦ LinearMap.finrank_maxGenEigenspace_eq ..
 
 /-- **The characteristic roots of a polynomial in an operator, counted with multiplicity.**
-Applying $p$ to the multiset of characteristic roots of $T$ gives exactly the multiset of
-characteristic roots of $p(T)$, even for nondiagonalizable $T$ or a constant polynomial.
+Let $T$ be an endomorphism of a finite-dimensional vector space over an algebraically closed
+field and $p$ a polynomial. Applying $p$ to the multiset of characteristic roots of $T$ gives
+exactly the multiset of characteristic roots of $p(T)$, even for nondiagonalizable $T$ or a
+constant polynomial.
 
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
 [§5B, Exercise 4, p. 151](https://linear.axler.net/LADR4e.pdf#page=165), for set-level spectral
