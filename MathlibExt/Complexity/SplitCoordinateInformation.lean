@@ -66,9 +66,8 @@ are conditional mutual informations in bits. The prefix side information need no
 when accounting for the second coordinate.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 6, Lemma 6.15, pp. 86–87.
-This is one directional bound for two coordinate pairs, not the full arbitrary-length sum. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem split_coordinate_information {Ω A B C D M : Type*} [Finite Ω] [Fintype A] [Fintype B]
     [Fintype C] [Fintype D] [Fintype M] (p : PMF Ω) (a : Ω → A) (b : Ω → B)
     (c : Ω → C) (d : Ω → D) (m : Ω → M)
