@@ -30,12 +30,17 @@ register programs, with the step budgets dropped and register bounds added.
 
 * `Cslib.Complexity.LogReg.WP`: the weakest-precondition predicate.
 * `Cslib.Complexity.LogReg.forLoop`: counting loops.
+* `Cslib.Complexity.LogReg.reg`, `Cslib.Complexity.LogReg.seqFin`,
+  `Cslib.Complexity.LogReg.constProg`: registers by number, sequences of `m` statements and
+  programs writing a constant.
 
 ## Main results
 
 * `Cslib.Complexity.LogReg.WP.seq`, `Cslib.Complexity.LogReg.WP.ite`: composition.
 * `Cslib.Complexity.LogReg.WP.loop`: the while-loop rule.
 * `Cslib.Complexity.LogReg.WP.forLoopI`: the counting-loop rule.
+* `Cslib.Complexity.LogReg.wp_seqFin`, `Cslib.Complexity.LogReg.constProg_spec`: sequences and
+  constants.
 -/
 
 @[expose] public section
@@ -294,5 +299,85 @@ theorem forLoop' {α : Type*} {z k : Fin R} (hzk : z ≠ k) (rep : α → Regs R
   (forLoopI hzk rep F (σ k) hrep hbody hσ h0 rfl hz).mono fun σ' h => hQ σ' h.1 h.2.1 h.2.2
 
 end WP
+
+/-! ### Registers by number, sequences and constants -/
+
+/-- **Registers by number.** Register number `i` of a file of `R` registers: `i mod R`. -/
+def reg {R : ℕ} [NeZero R] (i : ℕ) : Fin R := Fin.ofNat R i
+
+section Reg
+
+variable {R : ℕ} [NeZero R]
+
+/-- **Numbers of registers.** If `i < R`, then `reg i` is register `i`. -/
+theorem reg_val {i : ℕ} (h : i < R) : (reg i : Fin R).val = i := by
+  simp [reg, Nat.mod_eq_of_lt h]
+
+/-- **Distinct registers.** If `i, j < R` and `i ≠ j`, then `reg i ≠ reg j`. -/
+theorem reg_ne {i j : ℕ} (hi : i < R) (hj : j < R) (h : i ≠ j) : (reg i : Fin R) ≠ reg j :=
+  fun e => h (by rw [← reg_val hi, ← reg_val hj, e])
+
+/-- **Updates of other registers.** If `i, j < R` and `j ≠ i`, then writing register `i` keeps
+register `j`. -/
+theorem update_reg_ne (σ : Regs R) {i j : ℕ} (hi : i < R) (hj : j < R) (h : j ≠ i) (v : ℕ) :
+    update σ (reg i) v (reg j) = σ (reg j) :=
+  update_of_ne (reg_ne hj hi h) _ _
+
+end Reg
+
+/-- **Sequences of `m` statements.** `seqFin m s` runs `s 0`, `s 1`, …, `s (m - 1)` in order. -/
+def seqFin {R : ℕ} : (m : ℕ) → (Fin m → Stmt R) → Stmt R
+  | 0, _ => .skip
+  | m + 1, s => .seq (seqFin m fun j => s j.castSucc) (s (Fin.last m))
+
+/-- **Sequences with an indexed invariant.** If each `s j` leads from a state satisfying `I j`
+to one satisfying `I (j + 1)`, then `seqFin m s` leads from a bounded state satisfying `I 0` to
+one satisfying `I m`. -/
+theorem wp_seqFin {R : ℕ} {x : List Bool} {B : ℕ} (I : ℕ → Regs R → Prop) :
+    ∀ (m : ℕ) (s : Fin m → Stmt R) (σ : Regs R),
+      (∀ (j : Fin m) τ, I j τ → WP x B (s j) τ (I (j + 1))) → Bdd B σ → I 0 σ →
+        WP x B (seqFin m s) σ (I m)
+  | 0, _, _, _, hσ, h0 => WP.skip hσ h0
+  | m + 1, s, σ, h, hσ, h0 =>
+      WP.seq ((wp_seqFin I m (fun j => s j.castSucc) σ (fun j τ hτ => h j.castSucc τ hτ) hσ
+        h0).mono fun τ hτ => h (Fin.last m) τ hτ)
+
+/-- **Constants.** `constProg o c` writes `c` to register `o` in binary, most significant bit
+first: it writes `⌊c / 2⌋`, doubles it and adds the last bit. -/
+def constProg {R : ℕ} [NeZero R] (o : ℕ) (c : ℕ) : Stmt R :=
+  if h : c = 0 then .prim (.zero (reg o))
+  else if c % 2 = 1 then
+    .seq (constProg o (c / 2)) (.seq (.prim (.dbl (reg o))) (.prim (.inc (reg o))))
+  else .seq (constProg o (c / 2)) (.prim (.dbl (reg o)))
+termination_by c
+decreasing_by all_goals omega
+
+/-- **Correctness of constants.** If `Bdd B σ` and `c < B`, then `constProg o c` ends in
+`σ[o ↦ c]`. -/
+theorem constProg_spec {R : ℕ} [NeZero R] {x : List Bool} {B : ℕ} (o c : ℕ) :
+    ∀ σ : Regs R, Bdd B σ → c < B → WP x B (constProg o c) σ (· = update σ (reg o) c) := by
+  induction c using Nat.strong_induction_on with
+  | _ c ih =>
+  intro σ hσ hc
+  rw [constProg]
+  split_ifs with h0 hodd
+  · subst h0
+    exact WP.zero hσ rfl
+  all_goals have hh := ih (c / 2) (by omega) σ hσ (by omega)
+  all_goals have hb1 : Bdd B (update σ (reg o) (c / 2)) := hσ.update _ (by omega)
+  · refine WP.seq (hh.mono fun σ₁ h₁ => ?_)
+    subst h₁
+    refine WP.seq (WP.dbl hb1 (by rw [update_self]; omega) ?_)
+    simp only [update_self, update_idem]
+    refine WP.inc (hσ.update _ (by omega)) (by rw [update_self]; omega) ?_
+    simp only [update_self, update_idem]
+    congr 1
+    omega
+  · refine WP.seq (hh.mono fun σ₁ h₁ => ?_)
+    subst h₁
+    refine WP.dbl hb1 (by rw [update_self]; omega) ?_
+    simp only [update_self, update_idem]
+    congr 1
+    omega
 
 end Cslib.Complexity.LogReg
