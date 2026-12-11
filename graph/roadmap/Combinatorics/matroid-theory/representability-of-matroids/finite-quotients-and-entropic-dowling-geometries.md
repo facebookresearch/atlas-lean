@@ -11,6 +11,7 @@ For the forward direction the finite image acts on itself by left multiplication
 - [Subordinate families of partial Dowling geometries](subordinate-dowling-geometries.md)
 - [Entropic matroids](entropic-matroids.md)
 - [Group homomorphisms](../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+- [Quotient groups](../../../GroupTheory/group-basics/quotient-group.md)
 
 ## Proof depends on
 

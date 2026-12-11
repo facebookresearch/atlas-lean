@@ -8,11 +8,12 @@ $$
 \mathcal E(P,s)=\bigcup_{\substack{\sim\ \text{on } S\\ [s]\ne[e]}}\mathcal M_{S/{\sim},\,R/{\sim}},
 $$
 
-where each term is the [subordinate family](subordinate-dowling-geometries.md) of $P_{\sim}$. The union uses **all** equivalence relations keeping the two symbols apart, not just the relation of equality in the presented group. One can therefore list the candidates without a solution to the word problem. If $s$ is the symbol $e$ itself, the union is empty.
+where each term is the [subordinate family](subordinate-dowling-geometries.md) of $P_{\sim}$. The union uses **all** equivalence relations keeping the two symbols apart, not just the relation of equality in the presented group. Enumerating these identifications requires no test of equality in the presented group. If $s$ is the symbol $e$ itself, the union is empty.
 
 ## Depends on
 
 - [Subordinate families of partial Dowling geometries](subordinate-dowling-geometries.md)
+- [Equivalence relations](../../../Order/ordered-sets/equivalence-relation.md)
 
 ## Proof depends on
 

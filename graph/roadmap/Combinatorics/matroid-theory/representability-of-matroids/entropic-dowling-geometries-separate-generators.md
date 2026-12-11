@@ -1,6 +1,6 @@
 # Entropic partial Dowling geometries separate the generators
 
-Let $G=\langle S\mid R\rangle$ be a group given by a symmetric triangular presentation, and let $M$ be the partial Dowling geometry of **that presentation**. If $M$ is entropic, then for some $n$ there is a group homomorphism $\rho:G\to S_n$ to a finite symmetric group such that
+Let $G=\langle S\mid R\rangle$ be a group given by a symmetric triangular presentation. Suppose $M$ is a rank-three matroid realizing the partial Dowling geometry prescribed by **that presentation**, without adjoining any further relators. If $M$ is entropic, then for some $n$ there is a group homomorphism $\rho:G\to S_n$ to a finite symmetric group such that
 
 $$
 \rho(s)\ne\rho(t)\qquad\text{for every pair of distinct generator symbols }s,t\in S.

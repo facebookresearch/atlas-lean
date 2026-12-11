@@ -19,7 +19,8 @@ The reduction uses a fixed finitely presented torsion-free sofic group with unde
 ## Proof depends on
 
 - [A finitely presented torsion-free sofic group with undecidable word problem](torsion-free-sofic-group-with-undecidable-word-problem.md)
-- [Almost multilinear Dowling geometries detect a nontrivial generator](almost-multilinear-dowling-word-criterion.md)
+- [A nontrivial generator of a torsion-free sofic group gives an almost multilinear matroid](nontrivial-sofic-generator-gives-almost-multilinear-matroid.md)
+- [An almost multilinear extended subordinate matroid detects a nontrivial generator](almost-multilinear-matroid-detects-nontrivial-generator.md)
 
 ## Sources
 
