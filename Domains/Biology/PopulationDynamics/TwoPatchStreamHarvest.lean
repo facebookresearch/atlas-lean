@@ -17,6 +17,7 @@ import MathlibExt.Analysis.ODE.RectangularInvariant
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Tactic.FieldSimp
@@ -74,8 +75,8 @@ private abbrev a (θ : ℝ) := p.r₁ - θ * p.H - p.m
 private abbrev b (θ : ℝ) := p.r₂ - (1 - θ) * p.H - p.d
 
 /-- At any real split `θ`, the equilibrium equations set the upstream and downstream logistic
-net growth, including their opposite dispersal fluxes, to zero. Efforts are `θH` and `(1-θ)H`;
-only `0 ≤ θ ≤ 1` is a harvesting allocation. No sign restriction is imposed on the densities.
+net growth to zero: `x(r₁-θH-cx)-(d+q)x+dy = 0` and `y(r₂-(1-θ)H-cy)+(d+q)x-dy = 0`.
+Only `0 ≤ θ ≤ 1` is a harvesting allocation. No sign restriction is imposed on the densities.
 Sources: Nguyen et al. (2026), §3, equations (3.2) and (3.4). -/
 def IsEquilibrium (θ : ℝ) (u : ℝ × ℝ) : Prop :=
   u.1 * (p.r₁ - θ * p.H - p.c * u.1) - (p.d + p.q) * u.1 + p.d * u.2 = 0 ∧
@@ -640,6 +641,40 @@ private theorem yield_deriv {θ t : ℝ} (h : p.Root θ t) :
   simp only [Pi.mul_apply, Pi.add_apply, Pi.sub_apply, id_eq, p.ratio_of_root h, yieldRate,
     harvestFactor, b]; ring
 
+private theorem yield_identity {θ t : ℝ} (h : p.Root θ t) (hr : p.r₂ = p.r₁) :
+    let B := p.b θ + p.m * t
+    let D := p.slopeDen θ t
+    let Z := p.m - p.d / t ^ 2
+    let L := harvestFactor θ t
+    p.yieldRate θ t * (p.c * D / p.H) = (p.H * (1 - 2 * θ) - p.q) * D +
+      p.H * (1 - 2 * θ) * B - Z * (t * D + p.H * L) := by
+  let B := p.b θ + p.m * t
+  let D := p.slopeDen θ t
+  let Z := p.m - p.d / t ^ 2
+  let L := harvestFactor θ t
+  have hc := p.c_pos
+  have hh := p.H_pos
+  have hD := p.slopeDen_pos h
+  have hbalance : (t - 1) * B = p.H * (1 - 2 * θ) - p.q - t * Z := by
+    have he := h.2.2
+    dsimp only [B, Z, b, a, m] at *
+    rw [hr] at he ⊢
+    linear_combination (norm := skip) he
+    field_simp [h.1.ne']; ring
+  have alg (a b z den rate c H q k v : ℝ) (hc : c ≠ 0) (hh : H ≠ 0)
+      (he : (v - 1) * b = H * (1 - 2 * k) - q - v * z)
+      (hs : den + z = b + a * (1 + v)) (hd : rate * den = -((1 + v) * H)) :
+      H / c * ((v - 1 + k * rate) * b + harvestFactor k v * (H + a * rate)) *
+        (c * den / H) = (H * (1 - 2 * k) - q) * den + H * (1 - 2 * k) * b -
+        z * (v * den + H * harvestFactor k v) := by
+    dsimp only [harvestFactor]
+    linear_combination (norm := skip) den * he + (k * b + (k * v + (1 - k)) * a) * hd +
+      H * (k * v + (1 - k)) * hs
+    field_simp [hc, hh]; ring
+  apply alg p.m B Z D (p.changeRate θ t) p.c p.H p.q θ t hc.ne' hh.ne' hbalance
+  · dsimp only [D, B, Z, slopeDen]; ring
+  · exact div_mul_cancel₀ _ hD.ne'
+
 private theorem yield_negative {θ t : ℝ} (h : p.Root θ t) (hθ : θ ∈ Icc 0 1)
     (hr : p.r₂ = p.r₁) (hg : p.upperGrowth < p.r₁) (hcond : 2 * p.H ≤ p.q ∨ 1 / 2 ≤ θ) :
     deriv p.harvestYield θ < 0 := by
@@ -662,27 +697,7 @@ private theorem yield_negative {θ t : ℝ} (h : p.Root θ t) (hθ : θ ∈ Icc 
       (neg_nonpos.mpr (mul_pos (by linarith [h.1]) hh).le) hD.le
     exact hmneg.not_ge (div_nonneg (mul_nonneg_of_nonpos_of_nonpos hZ hrate) hc.le)
   have hL : 0 ≤ L := add_nonneg (mul_nonneg hθ.1 h.1.le) (sub_nonneg.mpr hθ.2)
-  have hbalance : (t - 1) * B = p.H * (1 - 2 * θ) - p.q - t * Z := by
-    have he := h.2.2
-    dsimp only [B, Z, b, a, m] at *
-    rw [hr] at he ⊢
-    linear_combination (norm := skip) he
-    field_simp [h.1.ne']; ring
-  have hscaled : p.yieldRate θ t * (p.c * D / p.H) =
-      (p.H * (1 - 2 * θ) - p.q) * D + p.H * (1 - 2 * θ) * B - Z * (t * D + p.H * L) := by
-    have alg (a b z den rate c H q k v : ℝ) (hc : c ≠ 0) (hh : H ≠ 0)
-        (he : (v - 1) * b = H * (1 - 2 * k) - q - v * z)
-        (hs : den + z = b + a * (1 + v)) (hd : rate * den = -((1 + v) * H)) :
-        H / c * ((v - 1 + k * rate) * b + harvestFactor k v * (H + a * rate)) *
-          (c * den / H) = (H * (1 - 2 * k) - q) * den + H * (1 - 2 * k) * b -
-          z * (v * den + H * harvestFactor k v) := by
-      dsimp only [harvestFactor]
-      linear_combination (norm := skip) den * he + (k * b + (k * v + (1 - k)) * a) * hd +
-        H * (k * v + (1 - k)) * hs
-      field_simp [hc, hh]; ring
-    apply alg p.m B Z D (p.changeRate θ t) p.c p.H p.q θ t hc.ne' hh.ne' hbalance
-    · dsimp only [D, B, Z, slopeDen]; ring
-    · exact div_mul_cancel₀ _ hD.ne'
+  have hscaled := p.yield_identity h hr
   have hcost : 0 ≤ 2 * θ * p.H := mul_nonneg (by linarith [hθ.1]) hh.le
   have hbase : (p.H * (1 - 2 * θ) - p.q) * D + p.H * (1 - 2 * θ) * B ≤ 0 := by
     rcases hcond with hq | hk
@@ -739,6 +754,54 @@ theorem yield_maximizing_allocation (hr : p.r₂ = p.r₁) (hg : p.upperGrowth <
     exact ⟨fun k hk => ha.antitoneOn (left_mem_Icc.mpr zero_le_one) hk hk.1,
       fun k hk => hb.antitoneOn (left_mem_Icc.mpr zero_le_one) hk hk.1⟩
 
+/-- Under positive dispersal, drift, common competition and budget, equal growth rates below the
+lower biomass threshold and weighted persistence, any yield maximizer on `[0,1]` has upstream
+share strictly greater than `1/2-q/(2H)`; a maximizing allocation exists.
+Sources: Nguyen et al. (2026), §3.3, Corollary 3.13(b). -/
+theorem low_growth_yield_allocation (hr : p.r₂ = p.r₁) (hg : p.r₁ < p.lowerGrowth)
+    (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
+    (∃ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k) ∧
+    ∀ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k → 1 / 2 - p.q / (2 * p.H) < k := by
+  have roots {k : ℝ} (hk : k ∈ Icc 0 1) := p.ratio_spec (p.feasible hk hp)
+  have cont : ContinuousOn p.harvestYield (Icc 0 1) :=
+    fun _ hk => (p.yield_deriv (roots hk)).continuousAt.continuousWithinAt
+  refine ⟨isCompact_Icc.exists_isMaxOn ⟨0, left_mem_Icc.mpr zero_le_one⟩ cont, ?_⟩
+  intro k hk hmax
+  by_contra! hn
+  have hh := p.H_pos
+  have hc := p.c_pos
+  have htwo : 0 < 2 * p.H := by positivity
+  have hq : p.q ≤ p.H * (1 - 2 * k) := by
+    have := (div_le_iff₀ htwo).mp (show p.q / (2 * p.H) ≤ 1 / 2 - k by linarith)
+    linarith
+  let t := p.ratio k
+  have h : p.Root k t := roots hk
+  have hD := p.slopeDen_pos h
+  have hres : 0 < p.residual k p.sRatio := by
+    apply lt_of_lt_of_le _ (p.residual_strictMono.monotone hk.1)
+    rw [p.threshold_endpoint.1, p.effectiveGrowth_eq hr]
+    exact mul_pos (sub_pos.mpr p.sRatio_lt) (sub_pos.mpr hg)
+  have hd := (p.deriv_sign h).1.mpr hres
+  rw [(p.biomass_deriv h).deriv] at hd
+  have hZ : p.m - p.d / t ^ 2 < 0 := by
+    by_contra! hz
+    have hrate : p.changeRate k t ≤ 0 := div_nonpos_of_nonpos_of_nonneg
+      (neg_nonpos.mpr (mul_pos (by linarith [h.1]) hh).le) hD.le
+    exact hd.not_ge (div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos hz hrate) hc.le)
+  have hL := add_nonneg (mul_nonneg hk.1 h.1.le) (sub_nonneg.mpr hk.2)
+  have hpen := mul_neg_of_neg_of_pos hZ (add_pos_of_pos_of_nonneg (mul_pos h.1 hD)
+    (mul_nonneg hh.le (show 0 ≤ harvestFactor k t from hL)))
+  have hpos : 0 < p.yieldRate k t := by
+    apply (mul_pos_iff_of_pos_right (div_pos (mul_pos hc hD) hh)).mp
+    rw [p.yield_identity h hr]
+    linarith [mul_nonneg (sub_nonneg.mpr hq) hD.le, mul_pos (p.q_pos.trans_le hq) h.2.1]
+  have hlt : k < 1 := by linarith [div_pos p.q_pos htwo]
+  have hs := (hasDerivAt_iff_tendsto_slope_left_right.mp (p.yield_deriv h)).2.eventually_const_lt hpos
+  obtain ⟨s, hks, hsl⟩ := ((Ioo_mem_nhdsGT hlt).and hs).exists
+  have hmax' := hmax (show s ∈ Icc 0 1 from ⟨hk.1.trans hks.1.le, hks.2.le⟩)
+  rw [slope_def_field] at hsl
+  exact hsl.not_ge (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hmax') (sub_nonneg.mpr hks.1.le))
+
 private theorem relative_decay {z : Bool → ℝ → ℝ} {k w : Bool → ℝ}
     (hk : ∀ i, 0 < k i) (hw : ∀ i, 0 < w i) (hz₀ : ∀ i, 0 < z i 0)
     (hz : ∀ i t, 0 ≤ t → HasDerivAt (z i)
@@ -780,7 +843,7 @@ private theorem relative_decay {z : Bool → ℝ → ℝ} {k w : Bool → ℝ}
       have hd := (((hasDerivAt_const t a).mul (hasDerivAt_id t)).exp).mul
         ((hasDerivAt_const t σ).mul ((hz i t ht).sub_const 1))
       apply hd.congr_deriv
-      simp only [Pi.mul_apply, Pi.sub_apply, id_eq, F]; ring
+      simp only [Pi.mul_apply, id_eq, F]; ring
     · intro i; simpa [F] using (hσ i).trans_lt hv
     · intro i t ht he hall
       have hv' : 0 < v := (le_trans (abs_nonneg _) (hM false)).trans_lt hv
@@ -800,7 +863,8 @@ private theorem relative_decay {z : Bool → ℝ → ℝ} {k w : Bool → ℝ}
     exact hv'.not_ge (by simpa using hu.le)
 
 /-- A forward trajectory at split `θ` has both derivatives given by the two stream equations at
-all times `t ≥ 0`. The functions are defined on the real line, with a differentiable extension
+all times `t ≥ 0`: `x′ = x(r₁-θH-cx)-(d+q)x+dy` and `y′ = y(r₂-(1-θ)H-cy)+(d+q)x-dy`.
+The functions are defined on the real line, with a differentiable extension
 at the initial time; only their nonnegative-time values enter the conclusions.
 Sources: Nguyen et al. (2026), §3, equation (3.2) with common competition coefficient. -/
 def IsTrajectory (θ : ℝ) (x y : ℝ → ℝ) : Prop := ∀ t ≥ 0,
