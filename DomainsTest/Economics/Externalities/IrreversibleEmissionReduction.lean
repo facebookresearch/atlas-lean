@@ -39,6 +39,25 @@ private def ex : Model where
   σ₁_nonneg := by norm_num
   δ_nonneg := le_rfl
   σ₂_nonneg := le_rfl
+  E₀_nonneg := by norm_num
+  k_pos := by norm_num
+
+/-- The model `ex` with the volatility `σ₂ = 1` of the stock, whose characteristic equation is
+`1 = γ (γ - 1) / 2 + η² / 2 + η`. -/
+private def ex₂ : Model where
+  r := 1
+  α := 0
+  σ₁ := 1
+  δ := 0
+  β := 1
+  σ₂ := 1
+  E₀ := 1
+  k := 1
+  α_lt_r := by norm_num
+  σ₁_nonneg := by norm_num
+  δ_nonneg := le_rfl
+  σ₂_nonneg := by norm_num
+  E₀_nonneg := by norm_num
   k_pos := by norm_num
 
 example : socialBenefit 2 3 = -18 := by norm_num [socialBenefit]
@@ -54,6 +73,18 @@ example : ex.SolvesNoAdoptBellman (fun θ M => 1 * θ ^ (2 : ℝ) * Real.exp (0 
     θ * M ^ 2 / (ex.r - ex.α) - 2 * ex.β ^ 2 * ex.E₀ ^ 2 * θ / (ex.r - ex.α) ^ 3 -
     2 * ex.β * ex.E₀ * θ * M / (ex.r - ex.α) ^ 2 - ex.σ₂ ^ 2 * θ / (ex.r - ex.α) ^ 2) :=
   ((ex.bellmanSolutions_noDecay rfl).2 1 2 0).2 (Or.inr (by norm_num [ex]))
+
+-- A root with `η ≠ 0`, which uses the term `β E₀ η`: `(γ, η) = (1, 1)`.
+example : ex.SolvesNoAdoptBellman (fun θ M => 1 * θ ^ (1 : ℝ) * Real.exp (1 * M) -
+    θ * M ^ 2 / (ex.r - ex.α) - 2 * ex.β ^ 2 * ex.E₀ ^ 2 * θ / (ex.r - ex.α) ^ 3 -
+    2 * ex.β * ex.E₀ * θ * M / (ex.r - ex.α) ^ 2 - ex.σ₂ ^ 2 * θ / (ex.r - ex.α) ^ 2) :=
+  ((ex.bellmanSolutions_noDecay rfl).2 1 1 1).2 (Or.inr (by norm_num [ex]))
+
+-- In the model with `σ₂ = 1`, the root `(γ, η) = (2, -2)` uses the term `σ₂² η² / 2` too.
+example : ex₂.SolvesNoAdoptBellman (fun θ M => 1 * θ ^ (2 : ℝ) * Real.exp (-2 * M) -
+    θ * M ^ 2 / (ex₂.r - ex₂.α) - 2 * ex₂.β ^ 2 * ex₂.E₀ ^ 2 * θ / (ex₂.r - ex₂.α) ^ 3 -
+    2 * ex₂.β * ex₂.E₀ * θ * M / (ex₂.r - ex₂.α) ^ 2 - ex₂.σ₂ ^ 2 * θ / (ex₂.r - ex₂.α) ^ 2) :=
+  ((ex₂.bellmanSolutions_noDecay rfl).2 1 2 (-2)).2 (Or.inr (by norm_num [ex₂]))
 
 -- With `γ = 3` the characteristic equation fails, and the function with `a = 1` is no solution.
 example : ¬ ex.SolvesNoAdoptBellman (fun θ M => 1 * θ ^ (3 : ℝ) * Real.exp (0 * M) -
