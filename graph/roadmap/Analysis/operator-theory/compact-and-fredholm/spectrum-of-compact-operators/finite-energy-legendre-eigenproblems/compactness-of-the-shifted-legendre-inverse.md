@@ -6,7 +6,6 @@ Let $A$ be the operator for the finite-energy order-zero Legendre eigenproblem o
 
 - [Finite-energy Legendre problem](finite-energy-legendre-problem.md)
 - [Associated Legendre functions on the interval](associated-legendre-functions-on-the-interval.md): $P_n=P_n^0$, the order-zero member.
-- [Legendre polynomial eigenmodes](legendre-polynomial-eigenmodes.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
