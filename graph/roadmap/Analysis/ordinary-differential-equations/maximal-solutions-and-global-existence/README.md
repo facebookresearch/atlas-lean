@@ -8,6 +8,7 @@
 - [Undecidable problems for polynomial and algebraic ODEs](undecidable-problems-for-polynomial-odes/README.md)
 - [Riccati sub lt of neg](riccati-sub-lt-of-neg.md)
 - [Riccati lifespan le of neg](riccati-lifespan-le-of-neg.md)
+- [Reciprocal amplitude on dilating transport characteristics](reciprocal-amplitude-on-dilating-transport-characteristics.md)
 - [A barrier on a band below a level](le-of-band-deriv-pos.md)
 - [A barrier on a band above a level](le-of-band-deriv-neg.md)
 - [The derivative at a first hitting time](deriv-nonneg-of-first-hit.md)
