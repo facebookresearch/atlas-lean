@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Domains.Biology.Phylogenetics.UnrootedNetworkMoves
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Fintype.Powerset
 
@@ -82,45 +83,14 @@ arXiv:1910.05679, §2 (tier). -/
 noncomputable def Network.tier {n : ℕ} (N : Network n) : ℕ :=
   N.graph.edgeSet.ncard + 1 - N.order
 
-/-- One NNI between two unrooted binary tree-based networks on the same labels: on a path of
-four distinct vertices `a,b,c,d` with both `ac` and `bd` absent, replace `ab,cd` by `ac,bd`,
-leaving all other edges (including `bc`) unchanged, up to a leaf-label-preserving renumbering.
-
-Sources: M. Fischer and A. Francis, *The space of tree-based phylogenetic networks*,
-arXiv:1910.05679, Definition 2.2. -/
-def IsNNI {n : ℕ} (N M : Network n) : Prop :=
-  ∃ p : Fin 4 ↪ Fin N.order, ∃ f : Fin N.order ≃ Fin M.order,
-    (∀ i, f (N.leaf i) = M.leaf i) ∧
-    N.graph.Adj (p 0) (p 1) ∧ N.graph.Adj (p 1) (p 2) ∧ N.graph.Adj (p 2) (p 3) ∧
-    ¬ N.graph.Adj (p 0) (p 2) ∧ ¬ N.graph.Adj (p 1) (p 3) ∧
-    ∀ u v, M.graph.Adj (f u) (f v) ↔
-      (N.graph.Adj u v ∧ s(u, v) ≠ s(p 0, p 1) ∧ s(u, v) ≠ s(p 2, p 3)) ∨
-      s(u, v) = s(p 0, p 2) ∨ s(u, v) = s(p 1, p 3)
-
-/-- A triangle expansion from `N` to `M`, both unrooted binary tree-based networks on the same
-labels. Collapsing three distinct pairwise-adjacent vertices of `M` gives one unlabelled vertex
-of `N`. All other fibres are singletons, labels are preserved, and the edges between distinct
-fibres give exactly the edges of `N`. Since the collapsed vertex has degree three, the three
-external edges of the triangle go to distinct neighbours. The reverse relation is precisely a
-triangle contraction whose result is still a simple binary tree-based network.
-
-Sources: M. Fischer and A. Francis, *The space of tree-based phylogenetic networks*,
-arXiv:1910.05679, §2 (triangle blow-up and collapse). -/
-def IsExpansion {n : ℕ} (N M : Network n) : Prop :=
-  ∃ v : Fin N.order, (∀ i, N.leaf i ≠ v) ∧ ∃ t : Fin 3 ↪ Fin M.order,
-    ∃ q : Fin M.order → Fin N.order,
-      (∀ z, q z = v ↔ ∃ j, t j = z) ∧
-      (∀ u, u ≠ v → ∃! z, q z = u) ∧
-      (∀ i, q (M.leaf i) = N.leaf i) ∧
-      (∀ i j, i ≠ j → M.graph.Adj (t i) (t j)) ∧
-      ∀ a b, N.graph.Adj a b ↔ a ≠ b ∧ ∃ u w, q u = a ∧ q w = b ∧ M.graph.Adj u w
-
 /-- A legal step on unrooted binary tree-based networks on the same leaf labels is an NNI, a
 triangle expansion, or the inverse of a triangle expansion (a legal contraction).
 
 Sources: M. Fischer and A. Francis, *The space of tree-based phylogenetic networks*,
 arXiv:1910.05679, §2 and Theorem 4.4 (move set). -/
-def Move {n : ℕ} (N M : Network n) : Prop := IsNNI N M ∨ IsExpansion N M ∨ IsExpansion M N
+def Move {n : ℕ} (N M : Network n) : Prop :=
+  IsNNIStep N.graph M.graph N.leaf M.leaf ∨ IsTriangleExpansion N.graph M.graph N.leaf M.leaf ∨
+    IsTriangleExpansion M.graph N.graph M.leaf N.leaf
 
 /-- Two unrooted binary tree-based networks on the same leaf labels are joined when a finite
 sequence of zero or more legal moves leads from the first to a network isomorphic to the second
@@ -216,14 +186,16 @@ triangle contraction to any unrooted binary tree-based network `M` on those leav
 Sources: M. Fischer and A. Francis, *The space of tree-based phylogenetic networks*,
 arXiv:1910.05679, §2 and Definition 2.2 (move rules); isolation derived here. -/
 theorem singleEdge_isolated (M : Network 2) : ¬ Move singleEdge M := by
-  rintro (⟨p, _⟩ | ⟨v, hv, _⟩ | ⟨_, _, t, _⟩)
-  · have h := Fintype.card_le_of_injective p p.injective
-    simp only [Fintype.card_fin] at h
-    exact (by decide : ¬ 4 ≤ 2) h
-  · exact hv v rfl
-  · have h := Fintype.card_le_of_injective t t.injective
-    simp only [Fintype.card_fin] at h
-    exact (by decide : ¬ 3 ≤ 2) h
+  have notCubic (v : Fin singleEdge.order) : (singleEdge.graph.neighborSet v).ncard ≠ 3 := by
+    have h := (singleEdge.binary v).2.mpr ⟨v, rfl⟩
+    omega
+  rintro (⟨_, b, _, _, _, _, _, _, hb, _⟩ | ⟨v, hv, _⟩ | ⟨v, _, f, hf, _⟩)
+  · exact notCubic b hb
+  · exact notCubic v hv
+  · have h := (f ⁻¹' ({v} : Set (Fin M.order))).ncard_le_card
+    simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at h
+    change (f ⁻¹' {v}).ncard ≤ 2 at h
+    omega
 
 /-- No sequence of NNI and legal triangle expansions or contractions through proper unrooted
 binary tree-based networks, preserving the same two leaf labels, joins the single edge (tier
