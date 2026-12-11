@@ -22,6 +22,8 @@ Here the limit is punctured and degree counts poles with multiplicity in one per
 
 ## Proof depends on
 
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): on a sufficiently small closed disc about zero there is no other lattice point. The tail of the regularized series is bounded termwise by a constant times $|\lambda|^{-3}$, a summable majorant; the finitely many remaining regular terms are continuous.
+- [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): the regular part is continuous at zero, where each summand with $\lambda\ne0$ vanishes. Its limit there is zero, not merely finite.
 - [$\wp - c$ is elliptic](../is-elliptic-function-weierstrass-p-sub.md): put $c=0$ to use the periodicity of $\wp_\Lambda$ in translating its local behavior at zero.
 - [$\wp - c$ has a double pole at each lattice point](../meromorphic-order-at-weierstrass-p-sub-o.md): put $c=0$ to obtain the double poles of $\wp_\Lambda$ on the lattice.
 - [$\wp - c$ is analytic off the lattice](../analytic-at-weierstrass-p-sub.md): put $c=0$ for holomorphy of $\wp_\Lambda$ away from those poles.
@@ -31,9 +33,9 @@ Here the limit is punctured and degree counts poles with multiplicity in one per
 
 ## Expansion
 
-Attach the vanishing limit of the regular part of $\wp_\Lambda$ at the origin from the last display on printed p. 98, used in Lemma 9.12 on p. 99.
+Attach the regularized-summand estimate on printed pp. 97–98 used to take the termwise limit in the normalization of Lemma 9.12.
 
 ## Sources
 
 - David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.4, “The Elliptic Functions of Weierstrass”](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=14), Lemma 9.12 and proof, printed p. 99; regularized series on p. 97 and its normalization on p. 98.
-- Pinned Mathlib: [isolating one lattice summand](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L270) and [analyticity after that summand is omitted](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L775) apply to the regular part at zero.
+- Pinned Mathlib: [isolating one lattice summand](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L270) and [analyticity after that summand is omitted](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L775) apply to the regular part at zero. The [value of the omitted-term function at zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L258-L259) is zero.
