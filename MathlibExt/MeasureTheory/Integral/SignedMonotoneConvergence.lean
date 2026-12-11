@@ -21,8 +21,7 @@ For a monotone sequence with a first term of finite integral norm, only one sign
 integral can be infinite. Work with a relation for integral values, so that no value is assigned
 when both nonnegative parts have infinite integral.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §3A, 3.17–3.18 and Exercise 20,
-pp. 81, 87 (https://measure.axler.net/).
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 -/
 
 @[expose] public section
@@ -39,8 +38,7 @@ function $f:X\to[-\infty,\infty]$ has integral $L\in[-\infty,\infty]$ if it is m
 at least one of the two nonnegative integrals $P=\int\max(f,0)\,d\mu$ and
 $N=\int\max(-f,0)\,d\mu$ is finite, and $L=P-N$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3A, Definitions
-3.17–3.18, p. 81, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 def HasExtendedLebesgueIntegral (f : X → EReal) (L : EReal) (μ : Measure X) : Prop :=
   Measurable f ∧
     ((∫⁻ x, (f x).toENNReal ∂μ) ≠ ∞ ∨ (∫⁻ x, (-f x).toENNReal ∂μ) ≠ ∞) ∧
@@ -50,8 +48,7 @@ def HasExtendedLebesgueIntegral (f : X → EReal) (L : EReal) (μ : Measure X) :
 $f$ on its space, if both $L$ and $M$ are integral values of $f$ (measurability and finiteness
 of at least one part are required), then $L=M$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3A, Definition 3.18, p.
-81, https://measure.axler.net/; uniqueness is derived here from the definition. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem HasExtendedLebesgueIntegral.unique {f : X → EReal} {L M : EReal}
     (hL : HasExtendedLebesgueIntegral f L μ) (hM : HasExtendedLebesgueIntegral f M μ) : L = M :=
   hL.2.2.trans hM.2.2.symm
@@ -60,8 +57,7 @@ theorem HasExtendedLebesgueIntegral.unique {f : X → EReal} {L M : EReal}
 measure space, its signed extended-real integral value, on viewing $g$ as extended-real, is
 its nonnegative integral $\int g\,d\mu$. No finiteness hypothesis is required.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3A, explanation
-following 3.18, p. 81, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem hasExtendedLebesgueIntegral_nonneg (μ : Measure X) {g : X → ℝ≥0∞} (hg : Measurable g) :
     HasExtendedLebesgueIntegral (fun x ↦ (g x : EReal)) (∫⁻ x, g x ∂μ) μ := by
   have hn (x : X) : (-(g x : EReal)).toENNReal = 0 :=
@@ -74,8 +70,7 @@ theorem hasExtendedLebesgueIntegral_nonneg (μ : Measure X) {g : X → ℝ≥0�
 for $\mu$, then, viewed as an extended-real function, it has signed integral value equal to
 its usual real integral embedded in the extended real line.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3A, Definition 3.18,
-p. 81, https://measure.axler.net/; agreement with the real Bochner integral is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem hasExtendedLebesgueIntegral_of_integrable {g : X → ℝ} (hm : Measurable g)
     (hg : Integrable g μ) :
     HasExtendedLebesgueIntegral (fun x ↦ (g x : EReal)) ((∫ x, g x ∂μ) : ℝ) μ := by
@@ -123,8 +118,7 @@ $\int |f_0|\,d\mu<\infty$. There are a pointwise limit $F$, signed integral valu
 $f_n$, and a signed integral value $L$ of $F$, such that $v_n\to L$ in the extended real line.
 An integral value requires at least one of the positive- and negative-part integrals to be finite.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3A, Exercise 20, p. 87,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_tendsto_signed_integrals {f : ℕ → X → EReal} (hm : ∀ n, Measurable (f n))
     (ho : Monotone f ∨ Antitone f) (h0 : (∫⁻ x, (f 0 x).abs ∂μ) ≠ ∞) :
     ∃ (F : X → EReal) (v : ℕ → EReal) (L : EReal),
