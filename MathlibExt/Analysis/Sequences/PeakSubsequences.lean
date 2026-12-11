@@ -11,6 +11,7 @@ module
 public import Mathlib.Topology.Order.MonotoneConvergence
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Order.Filter.AtTopBot.Basic
+import Mathlib.Order.OrderIsoNat
 
 /-!
 # Monotone subsequences from tail maxima
@@ -67,23 +68,6 @@ theorem exists_strictMono_subsequence_from_of_no_tail_max {x : ℕ → α} {N : 
   exact ⟨i, rfl, strictMono_nat_of_lt_succ fun k ↦ (hstep (path k)).1,
     strictMono_nat_of_lt_succ fun k ↦ (hstep (path k)).2⟩
 
-/-- **Monotone subsequence theorem.**
-For every sequence $(x_n)_{n\ge0}$ in a linearly ordered set, there is a strictly
-increasing map $i:\mathbb N\to\mathbb N$ such that $(x_{i(n)})$ is nondecreasing or
-nonincreasing.
-
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.10(a), p. 81,
-https://www.jirka.org/ra/. The book considers real sequences; the linearly ordered
-version is derived here. -/
-theorem exists_monotone_or_antitone_subsequence (x : ℕ → α) :
-    ∃ i : ℕ → ℕ, StrictMono i ∧ (Monotone (x ∘ i) ∨ Antitone (x ∘ i)) := by
-  by_cases h : ∃ᶠ n in atTop, ∀ m ≥ n, x m ≤ x n
-  · obtain ⟨i, hi, _, ha⟩ := exists_antitone_subsequence_of_frequent_tail_max h
-    exact ⟨i, hi, .inr ha⟩
-  · obtain ⟨N, hN⟩ := eventually_atTop.mp (not_frequently.mp h)
-    obtain ⟨i, _, hi, hs⟩ := exists_strictMono_subsequence_from_of_no_tail_max hN
-    exact ⟨i, hi, .inl hs.monotone⟩
-
 /-- **A convergent monotone subsequence of a bounded real sequence.**
 Let $(x_n)_{n\ge0}$ be a real sequence with bounded range. There are a strictly
 increasing map $i:\mathbb N\to\mathbb N$ and a real number $a$ such that $(x_{i(n)})$
@@ -95,10 +79,16 @@ retaining monotonicity for the same convergent subsequence is derived here. -/
 theorem exists_monotone_convergent_subsequence_of_bounded {x : ℕ → ℝ}
     (h : Bornology.IsBounded (range x)) : ∃ (i : ℕ → ℕ) (a : ℝ), StrictMono i ∧
       (Monotone (x ∘ i) ∨ Antitone (x ∘ i)) ∧ Tendsto (x ∘ i) atTop (𝓝 a) := by
-  obtain ⟨i, hi, hm | ha⟩ := exists_monotone_or_antitone_subsequence x
-  · exact ⟨i, _, hi, .inl hm,
-      tendsto_atTop_ciSup hm (h.bddAbove.mono (range_comp_subset_range i x))⟩
-  · exact ⟨i, _, hi, .inr ha,
+  obtain ⟨i, hinc | hnoninc⟩ := exists_increasing_or_nonincreasing_subseq (· < ·) x
+  · have hm : StrictMono (x ∘ i) := fun _ _ hjk ↦ hinc _ _ hjk
+    exact ⟨i, _, i.strictMono, .inl hm.monotone,
+      tendsto_atTop_ciSup hm.monotone (h.bddAbove.mono (range_comp_subset_range i x))⟩
+  · have ha : Antitone (x ∘ i) := by
+      intro j k hjk
+      obtain rfl | hlt := eq_or_lt_of_le hjk
+      · exact le_rfl
+      · exact le_of_not_gt (hnoninc j k hlt)
+    exact ⟨i, _, i.strictMono, .inr ha,
       tendsto_atTop_ciInf ha (h.bddBelow.mono (range_comp_subset_range i x))⟩
 
 end Subsequence

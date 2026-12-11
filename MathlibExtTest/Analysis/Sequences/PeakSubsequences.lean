@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.Sequences.PeakSubsequences
+import Mathlib.Order.OrderIsoNat
 
 /-! # Tests of subsequence extraction at peaks and on a peak-free tail -/
 
@@ -45,8 +46,11 @@ example : ∃ i : ℕ → ℕ, i 0 = 7 ∧ StrictMono i ∧ StrictMono (id ∘ i
 example : ∃ i : ℕ → ℕ, StrictMono i ∧
     (Monotone ((fun _ : ℕ ↦ (3 : ℤ)) ∘ i) ∨ Antitone ((fun _ : ℕ ↦ (3 : ℤ)) ∘ i)) ∧
     ¬ StrictMono ((fun _ : ℕ ↦ (3 : ℤ)) ∘ i) := by
-  obtain ⟨i, hi, h⟩ := exists_monotone_or_antitone_subsequence (fun _ : ℕ ↦ (3 : ℤ))
-  exact ⟨i, hi, h, fun hs ↦ (lt_irrefl (3 : ℤ)) (hs (Nat.zero_lt_succ 0))⟩
+  obtain ⟨i, hinc | hnoninc⟩ :=
+    exists_increasing_or_nonincreasing_subseq (· < ·) (fun _ : ℕ ↦ (3 : ℤ))
+  · exact False.elim ((lt_irrefl (3 : ℤ)) (hinc 0 1 zero_lt_one))
+  · exact ⟨i, i.strictMono, .inr (fun _ _ _ ↦ le_rfl),
+      fun hs ↦ hnoninc 0 1 zero_lt_one (hs (Nat.zero_lt_succ 0))⟩
 
 -- The bounded extraction returns one selector that is both monotone in value and convergent.
 -- Since the two-point value set is closed, the limit cannot be an intermediate point.
