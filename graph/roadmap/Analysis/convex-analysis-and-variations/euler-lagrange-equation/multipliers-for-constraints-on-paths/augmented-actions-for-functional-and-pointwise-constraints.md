@@ -1,23 +1,23 @@
 # Augmented actions for functional and pointwise constraints
 
-Let $q:[a,b]\to\mathbb R^m$ be a path with fixed endpoints and $S[q]=\int_a^b L(q(t),\dot q(t),t)\,dt$. For finitely many scalar constraints $\Psi_j[q]=0$ on the path as a whole, the augmented functional with scalar multipliers $c_j$ is
+Fix $a<b$ and two endpoint values. For smooth trial paths $u:[a,b]\to\mathbb R^m$ with those endpoints, let $S[u]=\int_a^b L(u(t),\dot u(t),t)\,dt$, with $L$ smooth. Let $\Psi_1,\ldots,\Psi_s$ be real-valued functionals on these paths. To impose $\Psi_j[u]=0$, assign one real number $c_j$ to each functional and define
 
-$$S_c[q]=S[q]-\sum_{j=1}^s c_j\Psi_j[q].$$
+$$S_c[u]=S[u]-\sum_{j=1}^s c_j\Psi_j[u].$$
 
-For position constraints $F_j(q(t),t)=0$ at every time, the augmented action with multiplier functions $\lambda_j:[a,b]\to\mathbb R$ is instead
+For smooth position constraints $F_j(u(t),t)=0$ at each time, choose smooth functions $\lambda_j:[a,b]\to\mathbb R$ and define
 
-$$S_{\lambda}[q]=\int_a^b\left[L(q(t),\dot q(t),t)-\sum_{j=1}^s\lambda_j(t)F_j(q(t),t)\right]dt.$$
+$$S_{\lambda}[u]=\int_a^b\left[L(u(t),\dot u(t),t)-\sum_{j=1}^s\lambda_j(t)F_j(u(t),t)\right]dt.$$
 
-In the second expression each constraint term is evaluated before integration, with its own time-dependent weight.
+Both formulas are evaluated on trial paths whether or not they satisfy the constraints. In the second formula the weight may vary with time inside the integral.
 
 ## Depends on
 
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
-- [Variational extremum](../is-variational-extremum.md)
+- [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md): the positions and velocities lie in the same real coordinate space, here of dimension $m$.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=314), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §§10.2.3–10.2.4, (10.2.12)–(10.2.14) and the augmented integral in Example 10.2.3, pp. 304–305. Remark 10.2.4 places the independence condition on the first variations of the finite list of functional constraints.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=314), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §§10.2.3–10.2.4, (10.2.12)–(10.2.14) and the augmented integral in Example 10.2.3, pp. 304–305. Remark 10.2.4 places the independence condition on the first variations of the finite list of functional constraints. For the smooth-path setting of the action see §10.1.2, (10.1.4) and Assumption 10.1.1, pp. 296–297.
 
 ## Related topics
 
