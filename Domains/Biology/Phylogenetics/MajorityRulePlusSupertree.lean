@@ -438,8 +438,13 @@ private theorem votes_mono {p q : ι → Prop} (h : ∀ i, p i → q i) : votes 
 private theorem votes_congr {p q : ι → Prop} (h : ∀ i, p i ↔ q i) : votes p = votes q :=
   le_antisymm (votes_mono fun i => (h i).mp) (votes_mono fun i => (h i).mpr)
 
-private theorem votes_partition (p : ι → Prop) : votes p + votes (fun i => ¬ p i) = Fintype.card ι := by
+private theorem votes_eq (p : ι → Prop) [DecidablePred p] :
+    votes p = (univ.filter p).card := congrArg card (filter_congr_decidable univ p _)
+
+private theorem votes_partition (p : ι → Prop) :
+    votes p + votes (fun i => ¬ p i) = Fintype.card ι := by
   classical
+  rw [votes_eq p, votes_eq (fun i => ¬ p i)]
   exact card_filter_add_card_filter_not (s := univ) p
 
 private def rejects (F : Finset (Finset X)) (C : Finset X) : Prop :=
@@ -451,12 +456,14 @@ Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertr
 Methods, Theorem 1 and the definitions of the two sets of voters. -/
 noncomputable def supportedSplits (P : ι → Finset (Finset X)) : Finset (Finset X) := by
   classical
-  exact univ.filter fun C => votes (fun i => rejects (P i) C) < votes (fun i => C ∈ P i)
+  exact univ.filter fun C => (univ.filter fun i => ∃ D ∈ P i, ¬ Compatible C D).card <
+    (univ.filter fun i => C ∈ P i).card
 
 private theorem supported_iff {P : ι → Finset (Finset X)} {C : Finset X} :
     C ∈ supportedSplits P ↔ votes (fun i => rejects (P i) C) < votes (fun i => C ∈ P i) := by
   classical
-  simp [supportedSplits]
+  simp only [supportedSplits, mem_filter, mem_univ, true_and, rejects]
+  rw [votes_eq, votes_eq]
 
 private theorem supported_tree {a : X} {P : ι → Finset (Finset X)}
     (ht : ∀ i, IsTreeOn univ a (P i)) : IsTreeOn univ a (supportedSplits P) := by
@@ -464,6 +471,7 @@ private theorem supported_tree {a : X} {P : ι → Finset (Finset X)}
   refine ⟨mem_univ _, ?_, ?_⟩
   · intro C hc
     have h := supported_iff.mp hc
+    rw [votes_eq (fun i => C ∈ P i)] at h
     obtain ⟨i, hi⟩ := card_pos.mp (lt_of_le_of_lt (Nat.zero_le _) h)
     exact (ht i).2.1 _ (mem_filter.mp hi).2
   · intro C hc D hd
@@ -476,6 +484,7 @@ private theorem supported_tree {a : X} {P : ι → Finset (Finset X)}
       fun _ hi => ⟨D, hi, hn⟩
     omega
 
+omit [Fintype ι] in
 private theorem plenary_rep_iff [Nonempty ι] {a : X} {P : ι → Finset (Finset X)}
     (ht : ∀ i, IsTreeOn univ a (P i)) (i : ι) (F : Finset (Finset X)) :
     Represents a F ((plenaryProfile a P ht).tree i) ↔ IsTreeOn univ a F ∧ P i ⊆ F := by
@@ -513,14 +522,13 @@ private theorem completed_rep [Nonempty ι] {a : X} {P : ι → Finset (Finset X
     · exact (supported_tree ht).2.2 _ hc.1 _ hd.1
 
 private theorem present_not_rejected {a : X} {F : Finset (Finset X)} (ht : IsTreeOn univ a F)
-    {C : Finset X} (h : C ∈ F) : ¬ rejects F C := fun ⟨D, hd, hn⟩ => hn (ht.2.2 _ h _ hd)
+    {C : Finset X} (h : C ∈ F) : ¬ rejects F C := fun ⟨_, hd, hn⟩ => hn (ht.2.2 _ h _ hd)
 
 private theorem completed_majority {a : X} {P : ι → Finset (Finset X)}
     (ht : ∀ i, IsTreeOn univ a (P i)) : strictMajority (completed P) = supportedSplits P := by
   classical
   ext C
-  rw [majority_vote]
-  change Fintype.card ι < 2 * votes (fun i => C ∈ completed P i) ↔ _
+  rw [majority_vote, ← votes_eq (fun i => C ∈ completed P i)]
   have hc := votes_partition (fun i => rejects (P i) C)
   have bound := votes_mono (fun i => present_not_rejected (ht i) (C := C))
   by_cases hs : C ∈ supportedSplits P
@@ -542,10 +550,16 @@ private noncomputable def lowerCost (P : ι → Finset (Finset X)) (C : Finset X
   min (votes fun i => rejects (P i) C) (votes fun i => C ∈ P i)
 
 private theorem costs_eq (S : ι → Finset (Finset X)) (T : Finset (Finset X)) :
-    symmDiffScore S T = ∑ C, cost S T C := by classical exact symmDiffScore_eq_sum S T
+    symmDiffScore S T = ∑ C, cost S T C := by
+  classical
+  rw [symmDiffScore_eq_sum]
+  apply sum_congr rfl
+  intro C _
+  by_cases hc : C ∈ T <;> simp only [cost, hc, ↓reduceIte] <;> exact (votes_eq _).symm
 
 private theorem cost_bound [Nonempty ι] {a : X} {P S : ι → Finset (Finset X)}
-    (ht : ∀ i, IsTreeOn univ a (P i)) (hs : ∀ i, Represents a (S i) ((plenaryProfile a P ht).tree i))
+    (ht : ∀ i, IsTreeOn univ a (P i))
+    (hs : ∀ i, Represents a (S i) ((plenaryProfile a P ht).tree i))
     (T : Finset (Finset X)) (C : Finset X) : lowerCost P C ≤ cost S T C := by
   classical
   have h i := (plenary_rep_iff ht i _).mp (hs i)
@@ -553,7 +567,9 @@ private theorem cost_bound [Nonempty ι] {a : X} {P S : ι → Finset (Finset X)
   · refine (min_le_left ..).trans ?_
     simp only [cost, ite_eq_left hc]
     exact votes_mono fun i ⟨D, hd, hn⟩ hC => hn ((h i).1.2.2 _ hC _ ((h i).2 hd))
-  · exact (min_le_right ..).trans (by simpa [cost, hc] using votes_mono fun i => (h i).2 (a := C))
+  · refine (min_le_right ..).trans ?_
+    simp only [cost, ite_eq_right hc]
+    exact votes_mono fun i hi => (h i).2 hi
 
 private theorem completed_cost {a : X} {P : ι → Finset (Finset X)}
     (ht : ∀ i, IsTreeOn univ a (P i)) (C : Finset X) :
