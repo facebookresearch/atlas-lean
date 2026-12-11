@@ -6,12 +6,13 @@ $$
 P_N(s)=\prod_{n=1}^{N}\left(1+\frac{s}{n}\right)e^{-s/n}.
 $$
 
-The partial products converge uniformly on each compact subset of $\mathbb C$ to an entire function $P$. Its zeros are precisely $-1,-2,-3,\ldots$, each simple: $P(-n)=0$ and $P'(-n)\ne0$ for every integer $n\ge1$.
+The series $\sum_{n\ge1}|(1+s/n)e^{-s/n}-1|$ converges uniformly on each compact subset of $\mathbb C$, and the partial products converge there uniformly to an entire function $P$. Its zeros are precisely $-1,-2,-3,\ldots$, each simple: $P(-n)=0$ and $P'(-n)\ne0$ for every integer $n\ge1$.
 
 ## Depends on
 
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): uniform convergence is asserted on every compact set.
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): entire means complex differentiable at every point.
+- [Entire functions](../../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md): the product limit is holomorphic throughout the complex plane.
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the complex derivative of the limit is nonzero at each of its listed zeros.
 
 ## Proof depends on
 

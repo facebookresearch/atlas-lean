@@ -17,15 +17,14 @@ The product denotes the limit of its partial products in increasing order. At a 
 ## Depends on
 
 - [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the logarithm in the definition of the Euler–Mascheroni constant.
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the reciprocal is understood by its entire extension at the poles.
+- [Entire functions](../../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md): the extended reciprocal is complex differentiable on the whole plane.
 
 ## Proof depends on
 
-- [Euler’s limit for gamma in the right half-plane](euler-limit-for-gamma-in-the-right-half-plane.md): invert the finite product limit on the right half-plane.
-- [The complex gamma function has no zeros away from its poles](../gamma-function-no-zeros.md): division by the gamma value is valid there.
+- [Euler’s limit for gamma in the right half-plane](euler-limit-for-gamma-in-the-right-half-plane.md): the finite gamma approximant times its reciprocal is one on the right half-plane; both factors have limits there.
 - [Explicit harmonic error bound at integers](../../../../NumberTheory/special-numbers/harmonic-numbers/harmonic-numbers-and-the-euler-mascheroni-consta/abs-harmonic-sub-log-sub-euler-mascheron.md): the harmonic sum minus the logarithm tends to the stated constant.
 - [Convergence of the regularized gamma product](convergence-of-the-regularized-gamma-product.md): the regularized infinite product defines an entire function on the plane.
-- [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): agreement on the right half-plane determines the entire reciprocal extension.
+- [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): on the connected plane with the nonpositive integers removed, the product of gamma with the proposed entire expression agrees with the constant one on the right half-plane.
 
 ## Sources
 
