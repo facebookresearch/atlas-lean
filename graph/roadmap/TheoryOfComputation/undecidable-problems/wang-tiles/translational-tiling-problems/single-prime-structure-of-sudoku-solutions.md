@@ -1,20 +1,22 @@
 # Single-prime structure in the decorated Sudoku construction
 
-For a prime $p$, the single-prime rule has digit set $(\mathbb Z/p\mathbb Z)^\times$. For a nonzero $p$-adic integer $z$, let $\nu_p(z)$ be its valuation and $f_p(z)$ the residue of $z/p^{\nu_p(z)}$ modulo $p$. Set $\nu_p(0)=+\infty$ and $f_p(0)=1$. A word $g$ of width $N$ is allowed if there are integers $a,b$, not both divisible by $p$, such that $g(n)=f_p(an+b)$ at all its positions $n$ with $\nu_p(an+b)\le1$.
+The one-prime structure results concern fillings satisfying the single-prime Sudoku line rule for a prime $p>48$ and a width divisible by $p^2$. The initial structure theorem describes the filling modulo $p$ away from the zero set of an integer affine form. At each finite precision $r$, the intermediate structure theorem gives an integer affine form for a solution with every column nonconstant; its coefficients can depend on $r$.
 
 ## Depends on
 
+- [The single-prime Sudoku line rule](single-prime-sudoku-line-rule.md)
 - [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers.md)
-- [Sudoku puzzles with a periodic initial condition](sudoku-puzzles-with-a-periodic-initial-condition.md)
 
 ## Proof depends on
 
-None.
+- [Initial affine structure and refinement for single-prime Sudoku](initial-affine-structure-and-refinement-for-sudoku.md)
+- [Finite-precision affine structure of single-prime Sudoku solutions](finite-precision-affine-structure-of-sudoku-solutions.md)
+- [Compactness of the p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-pontryagin-duals/groups-over-the-p-adic-numbers/compactness-of-the-p-adic-integers.md)
 
 ## Expansion
 
-The structural results concern primes $p>48$ and widths divisible by $p^2$. The initial structure theorem describes a solution modulo $p$ away from the zero set of an affine form. The near-classification recovers, for a solution with every column nonconstant, coefficients $A,B,C\in\mathbb Z_p$ with $B$ a unit. At every cell $(n,m)$ with $An+Bm+C\ne0$, its digit is $f_p(An+Bm+C)$. A breakdown should distinguish the initial affine form from this description over the $p$-adic integers, which does not prescribe a digit on its zero set.
+In the proof of Theorem 4.6(ii), compactness gives a convergent subsequence of the triples of coefficients. Its limit $A,B,C\in\mathbb Z_p$ has $B$ a unit, and at every cell $(n,m)$ with $An+Bm+C\ne0$ the digit is $f_p(An+Bm+C)$. The conclusion does not prescribe the digit on the zero set. The limiting argument in §4.3 passes from the finite-precision descriptions to this one description over the $p$-adic integers.
 
 ## Sources
 
-- Rachel Greenfeld and Terence Tao, [*Undecidability of translational monotilings*](https://doi.org/10.4171/JEMS/1673), *Journal of the European Mathematical Society*, published online 2025. [arXiv:2309.09504v2](https://arxiv.org/abs/2309.09504v2), Definitions 4.1, 4.3 and 4.5, Theorems 4.6(ii) and 4.7, and Remark 4.11.
+- Rachel Greenfeld and Terence Tao, [*Undecidability of translational monotilings*](https://doi.org/10.4171/JEMS/1673), *Journal of the European Mathematical Society*, published online 2025. [arXiv:2309.09504v2](https://arxiv.org/abs/2309.09504v2), Definitions 4.1 and 4.5, Theorems 4.6(ii), 4.7 and 4.9, §4.3 and Remark 4.11.

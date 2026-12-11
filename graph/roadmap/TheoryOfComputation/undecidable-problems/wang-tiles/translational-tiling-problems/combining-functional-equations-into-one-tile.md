@@ -15,11 +15,11 @@ Conversely this tiling equation forces $A$ to be the graph of a function: there 
 
 ## Proof depends on
 
-None.
+- [Solvability of layered tiling equations](solvability-of-layered-tiling-equations.md)
 
 ## Expansion
 
-Separate the graph equation above, the translation of the functional constraints, and the finite-time merging of the resulting system into one equation on a product region $G\times E'$ in $G\times H'$, with $H'$ finite abelian and $E'\subseteq H'$. For a weakly expressible property, the system is that of its expressible extension: satisfiability asks for the auxiliary functions as well.
+The graph equation and the translation of the functional constraints produce a system with one common translation set. The layer construction in the proof of Greenfeld and Tao's earlier Theorem 1.15 is the step Proposition 6.3(i) invokes to merge this system in finite time into one equation on a product region $G\times E'$ in $G\times H'$, with $H'$ finite abelian and $E'\subseteq H'$. For a weakly expressible property, the system is that of its expressible extension: satisfiability asks for the auxiliary functions as well.
 
 ## Sources
 
