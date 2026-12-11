@@ -108,32 +108,30 @@ private lemma sum_pairCoeff (A B : Set ℕ) (n : ℕ) :
   intro p _
   by_cases ha : p.1 ∈ A <;> by_cases hb : p.2 ∈ B <;> simp [indicatorCoeff, ha, hb]
 
-private lemma series_mul_indicator (A B : Set ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
-    series (indicatorCoeff A) z * series (indicatorCoeff B) z =
-      series (fun n ↦ (pairCount A B n : ℂ)) z := by
-  classical
-  unfold series
-  rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm
-    (summable_indicator A hz) (summable_indicator B hz)]
-  apply tsum_congr
-  intro n
-  change _ = (pairCount A B n : ℂ) * z ^ n
+/-- The `n`-th Cauchy-product coefficient of the indicator series of `A` and `B` at `z` is
+`pairCount A B n * z ^ n`. -/
+private lemma sum_antidiagonal_indicator_mul_pow (A B : Set ℕ) (z : ℂ) (n : ℕ) :
+    ∑ p ∈ antidiagonal n, indicatorCoeff A p.1 * z ^ p.1 * (indicatorCoeff B p.2 * z ^ p.2) =
+      (pairCount A B n : ℂ) * z ^ n := by
   rw [← sum_pairCoeff A B n, sum_mul]
   apply sum_congr rfl
   intro p hp
   simp only [← mem_antidiagonal.mp hp, pow_add]
   ring
 
+private lemma series_mul_indicator (A B : Set ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
+    series (indicatorCoeff A) z * series (indicatorCoeff B) z =
+      series (fun n ↦ (pairCount A B n : ℂ)) z := by
+  unfold series
+  rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm
+    (summable_indicator A hz) (summable_indicator B hz)]
+  exact tsum_congr (sum_antidiagonal_indicator_mul_pow A B z)
+
 private lemma summable_pair_series (A B : Set ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
     Summable (fun n ↦ ‖(pairCount A B n : ℂ) * z ^ n‖) := by
   have hs := summable_norm_sum_mul_antidiagonal_of_summable_norm
     (summable_indicator A hz) (summable_indicator B hz)
-  refine hs.congr (fun n ↦ congrArg norm ?_)
-  rw [← sum_pairCoeff A B n, sum_mul]
-  apply sum_congr rfl
-  intro p hp
-  simp only [← mem_antidiagonal.mp hp, pow_add]
-  ring
+  exact hs.congr fun n ↦ congrArg norm (sum_antidiagonal_indicator_mul_pow A B z n)
 
 private lemma pairCount_self (A : Set ℕ) (n : ℕ) :
     pairCount A A n = orderedRepresentationCount A n := by
@@ -523,19 +521,22 @@ private lemma radial_norm_sq (a : ℂ) {r : ℝ} (hr : 0 ≤ r) (n : ℕ) :
 private lemma real_radius_norm_lt {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) : ‖(r : ℂ)‖ < 1 := by
   rwa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr]
 
+/-- Parseval for a radial series: if `0 ≤ r` and `∑ ‖u n * r ^ n‖` converges, then the terms
+`‖u n‖ ^ 2 * (r ^ 2) ^ n` sum to the square integral of `radial u r` over the circle. -/
+private lemma radial_hasSum_sq {u : ℕ → ℂ} {r : ℝ} (hr : 0 ≤ r)
+    (h : Summable (fun n ↦ ‖u n * (r : ℂ) ^ n‖)) :
+    HasSum (fun n ↦ ‖u n‖ ^ 2 * (r ^ 2) ^ n) (∫ t, ‖radial u r t‖ ^ 2 ∂μ₁) := by
+  rw [radial]
+  simpa only [radial_norm_sq _ hr] using circleSeries_hasSum_sq h
+
 private lemma radial_square_le {u : ℕ → ℂ} {r M : ℝ} (hr : 0 ≤ r) (hr1 : r < 1)
     (hu : ∀ n, ‖u n‖ ≤ M) :
     (∫ t, ‖radial u r t‖ ^ 2 ∂μ₁) ≤ M ^ 2 * (1 - r ^ 2)⁻¹ := by
-  have hw := summable_weighted (real_radius_norm_lt hr hr1) hu
-  have hsq := circleSeries_hasSum_sq hw
+  have hsq := radial_hasSum_sq hr (summable_weighted (real_radius_norm_lt hr hr1) hu)
   have hr2 : r ^ 2 < 1 := by nlinarith only [mul_lt_mul_of_pos_left hr1 (by linarith : 0 < r + 1)]
-  have hh := summable_geometric_of_lt_one (sq_nonneg r) hr2
-  have hle (n) : ‖u n * (r : ℂ) ^ n‖ ^ 2 ≤ M ^ 2 * (r ^ 2) ^ n := by
-    rw [radial_norm_sq _ hr]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hu n) 2) (by positivity)
-  change (∫ t, ‖circleSeries (fun n ↦ u n * (r : ℂ) ^ n) t‖ ^ 2 ∂μ₁) ≤ _
-  rw [← hsq.tsum_eq, ← tsum_geometric_of_lt_one (sq_nonneg r) hr2, ← tsum_mul_left]
-  exact hsq.summable.tsum_le_tsum hle (hh.mul_left (M ^ 2))
+  refine hasSum_le (fun n ↦ ?_) hsq
+    ((hasSum_geometric_of_lt_one (sq_nonneg r) hr2).mul_left (M ^ 2))
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hu n) 2) (by positivity)
 
 private lemma radial_window_eval {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) (m : ℕ) (t : 𝕋₁) :
     radial (indicatorCoeff (Set.Iio m)) r t = window m (radiusPoint r t) := by
@@ -543,16 +544,13 @@ private lemma radial_window_eval {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) (m : ℕ
 
 private lemma radial_window_square_le {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) (m : ℕ) :
     (∫ t, ‖radial (indicatorCoeff (Set.Iio m)) r t‖ ^ 2 ∂μ₁) ≤ (m : ℝ) := by
-  have hw := summable_indicator (Set.Iio m) (real_radius_norm_lt hr hr1)
-  have h := circleSeries_hasSum_sq hw
-  change (∫ t, ‖circleSeries (fun n ↦ indicatorCoeff (Set.Iio m) n * (r : ℂ) ^ n) t‖ ^ 2 ∂μ₁) ≤ _
+  have h := radial_hasSum_sq hr (summable_indicator (Set.Iio m) (real_radius_norm_lt hr hr1))
   rw [← h.tsum_eq]
   classical
   rw [tsum_eq_sum (s := range m)]
   · calc
       _ ≤ ∑ _ ∈ range m, (1 : ℝ) := sum_le_sum (fun n hn ↦ by
         have hi : n ∈ Set.Iio m := mem_range.mp hn
-        rw [radial_norm_sq _ hr]
         simpa [indicatorCoeff, hi] using pow_le_one₀ (sq_nonneg r)
           (pow_le_one₀ hr hr1.le) (n := n))
       _ = _ := by simp
@@ -713,15 +711,12 @@ private lemma windowed_parseval_lower (A : Set ℕ) {r : ℝ}
         funext (cast_realIndicator A), series_mul_indicator A _ (real_radius_norm_lt hq hq1)]
     simp [series, b, Complex.ofReal_tsum]
   simp_rw [hcont]
-  change _ ≤ ∫ t, ‖circleSeries (fun n ↦ u n * (r : ℂ) ^ n) t‖ ^ 2 ∂μ₁
-  rw [circleSeries_parseval hw, hb]
+  rw [hb]
   have hs : Summable (fun n ↦ (b n : ℝ) * q ^ n) := by
     simpa [u, b, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hq] using
       summable_pair_series A (Set.Iio m) (real_radius_norm_lt hq hq1)
-  apply hs.tsum_le_tsum _ (circleSeries_hasSum_sq hw).summable
-  intro n
-  rw [radial_norm_sq _ hr]
-  simp only [Complex.norm_natCast]
+  refine hasSum_le (fun n ↦ ?_) hs.hasSum (radial_hasSum_sq hr hw)
+  simp only [u, Complex.norm_natCast]
   apply mul_le_mul_of_nonneg_right _ (by positivity)
   change (b n : ℝ) ≤ (b n : ℝ) ^ 2
   cases b n with

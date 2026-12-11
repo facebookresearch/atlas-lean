@@ -75,6 +75,22 @@ private theorem fibPoly_odd_power_quotient {x : ℝ} (hx : 0 < x) {a k : ℕ}
   rw [hprod, mul_pow, div_sub_div _ _ (pow_ne_zero _ (hne _ (by omega)))
     (pow_ne_zero _ (hne _ hplus)), one_mul, mul_one, ← mul_div_assoc]
 
+/-- **Summand reduction at a center.** Let `x > 0` be real, let `0 < k < a` and `m` be naturals,
+put `c = a - k` and `d = a + k`, and write `f_i` for `𝔣 i` evaluated at `x`. If `P` is the
+polynomial `(X ^ 2 + 4) ^ m * (𝔣 (a + k) ^ (2 * m + 1) - 𝔣 (a - k) ^ (2 * m + 1))`, `N` is its
+value at `x`, and `D = f_a ^ 2 - (-1) ^ (a + k) * f_k ^ 2`, then
+`N / D ^ (2 * m + 1) = (x ^ 2 + 4) ^ m * (1 / f_c ^ (2 * m + 1) - 1 / f_d ^ (2 * m + 1))`. -/
+private theorem fibPoly_odd_power_summand {x : ℝ} (hx : 0 < x) {a k c d : ℕ}
+    (hk : 0 < k) (ha : k < a) (hc : a - k = c) (hd : a + k = d) (m : ℕ) {P : ℤ[X]} {N D : ℝ}
+    (hP : (X ^ 2 + 4 : ℤ[X]) ^ m * (𝔣 (a + k) ^ (2 * m + 1) - 𝔣 (a - k) ^ (2 * m + 1)) = P)
+    (hN : aeval x P = N)
+    (hD : aeval x (𝔣 a) ^ 2 - (-1) ^ (a + k) * aeval x (𝔣 k) ^ 2 = D) :
+    N / D ^ (2 * m + 1) =
+      (x ^ 2 + 4) ^ m * (1 / aeval x (𝔣 c) ^ (2 * m + 1) - 1 / aeval x (𝔣 d) ^ (2 * m + 1)) := by
+  subst hc hd hP hN hD
+  simp only [map_mul, map_pow, map_sub, map_add, aeval_X, map_ofNat]
+  exact fibPoly_odd_power_quotient hx hk ha m
+
 /-- **Odd-power series over even-indexed Fibonacci polynomials.** Let $x > 0$ be real, let $f_n$
 and $\ell_n$ denote the Fibonacci and Lucas polynomials evaluated at $x$, given by $f_0 = 0$,
 $f_1 = 1$, $\ell_0 = 2$, $\ell_1 = x$ and the recurrence $z_{n+2} = x z_{n+1} + z_n$ for both, and
@@ -120,16 +136,10 @@ public theorem tsum_fibPoly_odd_pow_even_index {x : ℝ} (hx : 0 < x) {k : ℕ}
         intro n
         let i := n + 𝔏[k]
         have hi : k < 2 * i := by dsimp [i]; omega
-        have hlo : 2 * i - k = 2 * n + 1 := by dsimp [i]; omega
-        have hhi : 2 * i + k = 2 * n + 1 + 2 * k := by dsimp [i]; omega
-        have hnum := congrArg (aeval x) ((fibPoly_pow_odd_sub hi.le m).1 ho)
-        simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_ofNat, map_sum,
-          map_natCast, aeval_X, pow_mul (-1 : ℝ) (2 * i), (even_two_mul i).neg_one_pow, one_pow,
-          mul_one, hlo, hhi] at hnum
-        have hquot := fibPoly_odd_power_quotient hx hk hi m
-        simp only [pow_add (-1 : ℝ) (2 * i) k, (even_two_mul i).neg_one_pow,
-          one_mul, ho.neg_one_pow, neg_one_mul, sub_neg_eq_add] at hquot
-        simpa only [F, hlo, hhi, hnum] using hquot
+        exact fibPoly_odd_power_summand (c := 2 * n + 1) (d := 2 * n + 1 + 2 * k) hx hk hi
+          (by dsimp [i]; omega) (by dsimp [i]; omega) m
+          ((fibPoly_pow_odd_sub hi.le m).1 ho) (by simp [pow_mul, i])
+          (by simp [pow_add, ho.neg_one_pow, i])
       _ = _ := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_odd hx (Or.inl rfl) ho hpow]
   · intro he
@@ -144,16 +154,10 @@ public theorem tsum_fibPoly_odd_pow_even_index {x : ℝ} (hx : 0 < x) {k : ℕ}
         intro n
         let i := n + 𝔏[k]
         have hi : k < 2 * i := by dsimp [i]; omega
-        have hlo : 2 * i - k = 2 * n + 2 := by dsimp [i]; omega
-        have hhi : 2 * i + k = 2 * n + 2 + 2 * k := by dsimp [i]; omega
-        have hiOdd : Odd (2 * i + 1) := ⟨i, rfl⟩
-        have hnum := congrArg (aeval x) ((fibPoly_pow_odd_sub hi.le m).2 he)
-        simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_ofNat, map_sum,
-          map_natCast, aeval_X, pow_mul (-1 : ℝ) (2 * i + 1), hiOdd.neg_one_pow, hlo, hhi] at hnum
-        have hquot := fibPoly_odd_power_quotient hx hk hi m
-        simp only [pow_add (-1 : ℝ) (2 * i) k, (even_two_mul i).neg_one_pow,
-          he.neg_one_pow, one_mul] at hquot
-        simpa only [F, hlo, hhi, hnum] using hquot
+        exact fibPoly_odd_power_summand (c := 2 * n + 2) (d := 2 * n + 2 + 2 * k) hx hk hi
+          (by dsimp [i]; omega) (by dsimp [i]; omega) m
+          ((fibPoly_pow_odd_sub hi.le m).2 he) (by simp [pow_mul, pow_succ, i])
+          (by simp [pow_add, he.neg_one_pow, i])
       _ = _ := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_even hx (Or.inl rfl) he hpow]
 
@@ -202,16 +206,10 @@ public theorem tsum_fibPoly_odd_pow_odd_index {x : ℝ} (hx : 0 < x) {k : ℕ}
         intro n
         let a := 2 * (n + 𝔐[k]) + 1
         have ha : k < a := by dsimp [a]; omega
-        have hlo : a - k = 2 * n + 2 := by dsimp [a]; omega
-        have hhi : a + k = 2 * n + 2 + 2 * k := by dsimp [a]; omega
-        have haOdd : Odd a := ⟨n + 𝔐[k], rfl⟩
-        have hnum := congrArg (aeval x) ((fibPoly_pow_odd_sub ha.le m).1 ho)
-        simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_ofNat, map_sum,
-          map_natCast, aeval_X, pow_mul (-1 : ℝ) a, haOdd.neg_one_pow, hlo, hhi] at hnum
-        have hquot := fibPoly_odd_power_quotient hx hk ha m
-        simp only [pow_add (-1 : ℝ) a k, haOdd.neg_one_pow, ho.neg_one_pow,
-          neg_mul_neg, one_mul] at hquot
-        simpa only [F, hlo, hhi, hnum] using hquot
+        exact fibPoly_odd_power_summand (c := 2 * n + 2) (d := 2 * n + 2 + 2 * k) hx hk ha
+          (by dsimp [a]; omega) (by dsimp [a]; omega) m
+          ((fibPoly_pow_odd_sub ha.le m).1 ho) (by simp [pow_mul, pow_succ, a])
+          (by simp [pow_add, ho.neg_one_pow, a])
       _ = _ := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_succ_sub_odd hx (Or.inl rfl) ho hpow]
   · intro he
@@ -226,18 +224,10 @@ public theorem tsum_fibPoly_odd_pow_odd_index {x : ℝ} (hx : 0 < x) {k : ℕ}
         intro n
         let a := 2 * (n + 𝔐[k]) + 1
         have ha : k < a := by dsimp [a]; omega
-        have hlo : a - k = 2 * n + 1 := by dsimp [a]; omega
-        have hhi : a + k = 2 * n + 1 + 2 * k := by dsimp [a]; omega
-        have haOdd : Odd a := ⟨n + 𝔐[k], rfl⟩
-        have haEven : Even (a + 1) := ⟨n + 𝔐[k] + 1, by dsimp [a]; omega⟩
-        have hnum := congrArg (aeval x) ((fibPoly_pow_odd_sub ha.le m).2 he)
-        simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_ofNat, map_sum,
-          map_natCast, aeval_X, pow_mul (-1 : ℝ) (a + 1), haEven.neg_one_pow, one_pow, mul_one,
-          hlo, hhi] at hnum
-        have hquot := fibPoly_odd_power_quotient hx hk ha m
-        simp only [pow_add (-1 : ℝ) a k, haOdd.neg_one_pow, he.neg_one_pow,
-          mul_one, neg_one_mul, sub_neg_eq_add] at hquot
-        simpa only [F, hlo, hhi, hnum] using hquot
+        exact fibPoly_odd_power_summand (c := 2 * n + 1) (d := 2 * n + 1 + 2 * k) hx hk ha
+          (by dsimp [a]; omega) (by dsimp [a]; omega) m
+          ((fibPoly_pow_odd_sub ha.le m).2 he) (by simp [pow_mul, pow_succ, a])
+          (by simp [pow_add, he.neg_one_pow, a])
       _ = _ := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_succ_sub_even hx (Or.inl rfl) he hpow]
 
