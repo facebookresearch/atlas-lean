@@ -17,9 +17,7 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Expectation
 /-!
 # Compression of the two-color six-cycle walk
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.12, p. 131.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks for the optimal compression rate, suggesting a reduced state diagram. Here the rate is obtained from an explicit prefix code for arrival colors, with exact finite-block masses and entropy at a known start.
 -/
 
 public section
@@ -59,7 +57,7 @@ For $t$ steps starting at the known vertex $v$, choose either neighbor $v+1$ or 
 six with equal probability at each move. Emit the arrival color and continue from that actual
 neighbor. The PMF is on the $t$ emitted bits, not the hidden directions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (known starting state). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, specifies emitting the current color before moving from the known start. Here the PMF records the next $t$ arrival colors instead, omitting the known initial color; the finite-block indexing differs. -/
 noncomputable def law : (t : ℕ) → Fin 6 → PMF (Fin t → Bool)
   | 0, _ => PMF.pure (fun _ ↦ false)
   | t + 1, v => mix ((law t (v + 1)).map (Fin.cons (color (v + 1))))
@@ -69,7 +67,7 @@ noncomputable def law : (t : ℕ) → Fin 6 → PMF (Fin t → Bool)
 Given old color $c$, boundary flag $b$, and next observed color $d$, a change in color leaves
 the walk at a boundary, as does a departure from an interior.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (observable update). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, suggests reducing the state diagram. The deterministic update of the boundary flag from the old status and observed color is defined here. -/
 @[expose] def afterBit (c b d : Bool) : Bool := !b || (d != c)
 
 /-- **Observer update agrees with the true next state.**
@@ -77,7 +75,8 @@ From a known six-cycle vertex $v$, let $u$ be either neighbor. Its boundary stat
 recoverable from the old color, the old status, and the next color: interiors return to the
 boundary and a boundary stays there exactly on a color change. Interior moves preserve color.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (observable status). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, hints at state reduction; here the
+two-state status update is proved correct along each possible move. -/
 theorem step_status (v u : Fin 6) (hu : u = v + 1 ∨ u = v - 1) :
     boundary u = (!boundary v || (color u != color v)) ∧
       (boundary v = false → color u = color v) := by
@@ -88,7 +87,7 @@ For $t$ forthcoming colors $w$, with current color $c$ and current boundary flag
 the next color only if $b$ is true. Update the flag from the observed colors. Applied from a
 known start to a possible word, its length counts precisely the boundary departures.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (lossless encoding). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks for the optimal rate without specifying a code. Here the encoder emits only on departures from boundary states and counts their number. -/
 @[expose] def encode : (t : ℕ) → Bool → Bool → (Fin t → Bool) → List Bool
   | 0, _, _, _ => []
   | t + 1, c, b, w =>
@@ -123,7 +122,7 @@ private lemma masses (t : ℕ) (v : Fin 6) (w : Fin t → Bool) :
 For any fixed six-cycle start $v$, a supported $t$-step color word encoded with length $L$
 has probability $2^{-L}$. The assertion uses the actual six-state walk PMF.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (supported word masses). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks for an asymptotic compression rate. The mass $2^{-L}$ for each supported arrival-color word at fixed horizon and start is proved here. -/
 theorem mass_eq {t : ℕ} (v : Fin 6) (w : Fin t → Bool) (hw : w ∈ (law t v).support) :
     (law t v w).toReal = (1 / 2 : ℝ) ^ (encode t (color v) (boundary v) w).length := by
   have hp := ENNReal.toReal_pos ((law t v).mem_support_iff w |>.mp hw) ((law t v).apply_ne_top _)
@@ -135,7 +134,7 @@ Given the remaining horizon $t$, the current color $c$, and status $b$, consume 
 at a boundary and none at an interior. Return the reconstructed color word and unconsumed
 suffix, or `none` if a required coded bit is missing.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (decoding the boundary-bit representation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks to compute the optimal rate. The fixed-horizon parser consuming a bit only at a boundary, with failure on a short input, is defined here. -/
 @[expose] def parse : (t : ℕ) → Bool → Bool → List Bool → Option ((Fin t → Bool) × List Bool)
   | 0, _, _, s => some (fun _ ↦ false, s)
   | t + 1, c, b, s => do
@@ -162,7 +161,7 @@ private theorem parse_append (t : ℕ) (c b : Bool) (w : Fin t → Bool) (s : Li
 Fix $v$, a horizon of $t$ moves, and any output word $w$ of positive mass. Parsing its binary
 encoding followed by an arbitrary suffix $s$ recovers $w$ and leaves $s$ intact.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (lossless prefix decoding). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, suggests compression via a reduced state diagram. Recovery of every supported word while preserving an arbitrary trailing bit string is a finite parser guarantee proved here. -/
 theorem parse_encode {t : ℕ} (v : Fin 6) (w : Fin t → Bool) (hw : w ∈ (law t v).support)
     (s : List Bool) :
     parse t (color v) (boundary v) (encode t (color v) (boundary v) w ++ s) = some (w, s) := by
@@ -174,7 +173,9 @@ theorem parse_encode {t : ℕ} (v : Fin 6) (w : Fin t → Bool) (hw : w ∈ (law
 At fixed horizon $t$ and fixed six-cycle start $v$, no codeword for one possible color sequence
 is a prefix of the codeword for another possible sequence.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (prefix property). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks for the optimal rate.
+Prefix-freeness on the fixed-start, fixed-horizon support is a property of the particular code
+proved here. -/
 theorem prefix_free (t : ℕ) (v : Fin 6) : MathlibExt.InformationTheory.IsPrefixFree
     (fun w : (law t v).support ↦ encode t (color v) (boundary v) w.val) := by
   rintro ⟨x, hx⟩ ⟨y, hy⟩ hne ⟨s, hs⟩
@@ -188,7 +189,7 @@ theorem prefix_free (t : ℕ) (v : Fin 6) : MathlibExt.InformationTheory.IsPrefi
 For every fixed starting vertex and finite horizon, the expected number of coded bits for
 the emitted color word equals its Shannon entropy in base two, including the zero-step case.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (exact expected length). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks for a rate; here the expected prefix length is shown to equal Shannon entropy in bits at every finite horizon, including zero, for the arrival-color convention. -/
 theorem expected_length (t : ℕ) (v : Fin 6) :
     (law t v).expect (fun w ↦ ((encode t (color v) (boundary v) w).length : ℝ)) =
       shannonEntropy (law t v) := by
@@ -224,7 +225,8 @@ private lemma avg_affine (v : Fin 6) (a d : ℝ) :
 From a known color $c$ and boundary flag $b$, update the flag after each of $t$ observed
 colors. Each update is the true vertex update on a walk, by `step_status`.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (boundary observation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, suggests a smaller state diagram. The
+iterated boundary flag inferred from a finite arrival-color history is defined here. -/
 def endFlag : (t : ℕ) → Bool → Bool → (Fin t → Bool) → Bool
   | 0, _, b, _ => b
   | t + 1, c, b, w => endFlag t (w 0) (afterBit c b (w 0)) (Fin.tail w)
@@ -233,7 +235,7 @@ def endFlag : (t : ℕ) → Bool → Bool → (Fin t → Bool) → Bool
 For the fair six-cycle walk started at $v$, take the probability that the status after $t$
 moves is boundary. It is the expectation of the zero-one flag computed from the emitted word.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (boundary occupancy). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, specifies the fair walk. Boundary occupancy after a known start and $t$ moves is an auxiliary probability defined here to compute finite entropy. -/
 noncomputable def boundaryProb (t : ℕ) (v : Fin 6) : ℝ :=
   (law t v).expect (fun w ↦ if endFlag t (color v) (boundary v) w then 1 else 0)
 
@@ -241,7 +243,7 @@ noncomputable def boundaryProb (t : ℕ) (v : Fin 6) : ℝ :=
 Write $b=1$ for a boundary start and $b=0$ for an interior start. After $t$ fair steps the
 boundary probability is $2/3+(b-2/3)(-1/2)^t$, valid also at time zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (finite-time calculation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks for the compression rate. Here the exact transient boundary probability $2/3+(b-2/3)(-1/2)^t$ is derived, without a stationary-start assumption. -/
 theorem boundaryProb_eq (t : ℕ) (v : Fin 6) :
     boundaryProb t v = 2 / 3 + ((if boundary v then 1 else 0) - 2 / 3) * (-1 / 2) ^ t := by
   change _ = 2 / 3 + (flag v - 2 / 3) * (-1 / 2) ^ t
@@ -262,7 +264,9 @@ From any fixed initial vertex, if the boundary probability after $t$ moves is $p
 the next move it is $1-p/2$. The initial probability is either zero or one, not necessarily
 its equilibrium value.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, specifies the fair six-cycle. The
+recurrence $p_{t+1}=1-p_t/2$ for boundary occupancy is derived here from the two kinds of
+vertices. -/
 theorem boundaryProb_succ (t : ℕ) (v : Fin 6) :
     boundaryProb (t + 1) v = 1 - boundaryProb t v / 2 := by
   rw [boundaryProb_eq, boundaryProb_eq, pow_succ]; ring
@@ -272,7 +276,7 @@ For $t$ arrival colors of the six-cycle walk from fixed vertex $v$, let $b$ indi
 is a boundary. The entropy in bits is $2t/3+(b-2/3)(2/3)(1-(-1/2)^t)$. The correction term
 retains the effect of the known initial state.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (entropy for a known start). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks for the optimal rate, not a finite-block entropy formula. Here the exact bit entropy includes a start-dependent transient for $t$ arrival colors. -/
 theorem block_entropy (t : ℕ) (v : Fin 6) : shannonEntropy (law t v) =
     t * (2 / 3) + ((if boundary v then (1 : ℝ) else 0) - 2 / 3) *
       ((2 / 3) * (1 - (-1 / 2) ^ t)) := by
@@ -299,7 +303,7 @@ Given the starting vertex $v$, the Shannon entropy of the first $t$ arrival colo
 sum, over departure times from zero to $t-1$, of the probabilities of being at a boundary.
 The empty sum applies at horizon zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks for the optimal rate. Here the finite arrival-block entropy in bits is identified with the sum of boundary-departure probabilities. -/
 theorem entropy_eq_boundary_sum (t : ℕ) (v : Fin 6) :
     shannonEntropy (law t v) = ∑ j ∈ range t, boundaryProb j v := by
   induction t with
@@ -312,7 +316,7 @@ For each fixed initial vertex, the block entropy in bits divided by the number o
 tends to $2/3$. The boundary-bit prefix encoder attains this limit in expected length per
 arrival color; no independence or stationary initialization of the colors is assumed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (entropy and achieved expected prefix-code rate). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks for the compression rate. Here the answer $2/3$ is proved for each fixed initial vertex and attained by the constructed prefix encoder in limiting expected length per arrival color. -/
 theorem entropy_rate (v : Fin 6) :
     Tendsto (fun t : ℕ ↦ shannonEntropy (law t v) / t) atTop (𝓝 (2 / 3)) := by
   have hpow := tendsto_pow_atTop_nhds_zero_of_abs_lt_one (by norm_num : |(-1 / 2 : ℝ)| < 1)
@@ -329,7 +333,7 @@ Fix a start $v$ and a horizon $t$. Any binary code that is prefix-free on the su
 color words has expected bit length at least their entropy. Together with `expected_length`
 and `prefix_free`, this is a finite-block optimum, not a general source-coding theorem.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131 (optimality for expected prefix-code length). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.12, p. 131, asks for the optimal compression rate. Here the dyadic path masses also give optimality among binary prefix codes at each fixed horizon and start, not just in the limit. -/
 theorem optimal (t : ℕ) (v : Fin 6) (f : (Fin t → Bool) → List Bool)
     (hf : MathlibExt.InformationTheory.IsPrefixFree (fun x : (law t v).support ↦ f x.val)) :
     shannonEntropy (law t v) ≤ (law t v).expect (fun w ↦ ((f w).length : ℝ)) := by
