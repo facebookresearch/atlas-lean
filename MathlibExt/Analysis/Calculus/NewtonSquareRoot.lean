@@ -91,8 +91,9 @@ private theorem sqrt_newton_tendsto_pos {x : ℕ → ℝ} {a : ℝ} (ha : 0 < a)
 Suppose $(x_n)_{n\ge0}$ is real, $x_0\ne0$, and $x_{n+1}=x_n-(x_n^2-a)/(2x_n)$ for all
 $n\ge0$. If $x_0>0$ the sequence converges to $\sqrt a$; if $x_0<0$ it converges to $-\sqrt a$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Example 2.2.8 and the paragraph on
-nonzero starts and positive radicands, pp. 66–67, https://www.jirka.org/ra/. -/
+Source: Convergence for other nonzero starts and positive radicands is posed as an exercise in
+the discussion after Example 2.2.8 in Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, pp. 66–67,
+https://www.jirka.org/ra/. The combined sign-dependent formula is derived here. -/
 theorem sqrt_newton_tendsto_of_ne_zero {x : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (hx : x 0 ≠ 0)
     (hstep : ∀ n, x (n + 1) = x n - (x n ^ 2 - a) / (2 * x n)) :
     Tendsto x atTop (𝓝 (if 0 < x 0 then √a else -√a)) := by
