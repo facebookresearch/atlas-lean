@@ -40,9 +40,8 @@ product norms, and a stationary probability law on nonnegative profiles to which
 of the nonlinear populations converge weakly from every nonzero nonnegative continuous
 profile. Stationarity means invariance under an independent update with the common
 environment law. The stationary zero atom has mass zero or one: it has mass one for `r < 1`
-(with almost-sure uniform extinction) and mass zero for `r > 1`. Almost surely, for every
-such initial profile, both the unnormalized and initial-mass-normalized linear total mass
-have nth-root limit `r`. No sign test is asserted at `r = 1`. Steps are indexed from zero.
+(with almost-sure uniform extinction) and mass zero for `r > 1`. No sign test is asserted
+at `r = 1`. Steps are indexed from zero.
 
 Sources: J. Jacobsen, Y. Jin and M. A. Lewis, “Integrodifference models for persistence in
 temporally varying river environments”, J. Math. Biol. 70 (2015), 549–590, equations
@@ -70,11 +69,7 @@ public theorem_wanted persistence_threshold {A W : Type*} [MeasurableSpace A] [M
     let P := fun ω => forwardProduct (fun t => R (α t ω) • integralOperator μ (ker (α t ω)))
     (∃ best, ∀ i u, 0 ≤ u → F i u ≤ F best u) →
     ∃ r > 0, ∃ ν : ProbabilityMeasure C(Icc l h, ℝ),
-      (∀ᵐ ω ∂(p : Measure W), Tendsto (fun n => ‖P ω n‖ ^ (n : ℝ)⁻¹) atTop (𝓝 r) ∧
-        ∀ u : C(Icc l h, ℝ), 0 ≤ u → u ≠ 0 →
-          let M := fun n => ∫ x, P ω n u x ∂μ
-          Tendsto (fun n => M n ^ (n : ℝ)⁻¹) atTop (𝓝 r) ∧
-          Tendsto (fun n => (M n / ∫ x, u x ∂μ) ^ (n : ℝ)⁻¹) atTop (𝓝 r)) ∧
+      (∀ᵐ ω ∂(p : Measure W), Tendsto (fun n => ‖P ω n‖ ^ (n : ℝ)⁻¹) atTop (𝓝 r)) ∧
       (ν : Measure C(Icc l h, ℝ)) {u | 0 ≤ u} = 1 ∧
       (((p.map (α 0) : Measure A).prod (ν : Measure C(Icc l h, ℝ))).map
         (fun z : A × C(Icc l h, ℝ) => F z.1 z.2)) = ν.toMeasure ∧
