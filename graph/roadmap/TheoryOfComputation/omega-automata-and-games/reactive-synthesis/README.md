@@ -24,6 +24,7 @@
 - [From two-counter machine halting to guarded reachability](machine-halting-to-guarded-reachability.md)
 - [Zero-to-zero reachability in guarded two-counter automata is undecidable](guarded-two-counter-reachability-undecidable.md)
 - [The two-resource game of a guarded counter automaton](two-resource-guard-game.md)
+- [Infinite outcomes for deviations in the guarded reachability reduction](infinite-outcomes-for-guard-game-deviations.md)
 - [Guarded reachability is equivalent to a careful synthesis solution](two-resource-reduction-correctness.md)
 
 The two resources in the undecidability theorem have no upper capacity. With only one common resource, careful synthesis with parity objectives can be decided in polynomial space. With a finite storage capacity for each resource, excess production is discarded; for LTL objectives the bounded problem is 2EXPTIME-complete, no harder than ordinary LTL reactive synthesis. These are different restrictions, not steps in the two-resource reduction. See R. Condurache, C. Dima, M. Jitaru, Y. Oualhadj and N. Troquard, “Careful Autonomous Agents in Environments With Multiple Common Resources,” *EPTCS* 362 (AREA 2022), pp. 3–14, [doi:10.4204/EPTCS.362.3](https://doi.org/10.4204/EPTCS.362.3); [arXiv:2207.09707v1](https://arxiv.org/abs/2207.09707v1), §1, pp. 4–5 (one resource, citing Condurache, Dima, Oualhadj and Troquard, AAMAS 2021), and §4, pp. 11–12 (bounded resources, Theorem 7).

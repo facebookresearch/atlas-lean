@@ -2,7 +2,7 @@
 
 No algorithm decides whether a finite turn-based game with two players and two common resources has a careful cooperative rational synthesis solution, even when both players' objectives and the global specification are reachability objectives. The resources start at zero, have no upper capacity, and change by binary-encoded integer edge weights. A reachability objective asks that the play visit a designated set of states. The reduction takes the global specification to be Player 1's objective.
 
-A solution is a strategy profile whose outcome meets the global specification and keeps both resources nonnegative at every prefix. If a player misses their objective on that outcome, no unilateral change of their strategy, with the other player's strategy fixed, may both achieve their objective and keep both resources nonnegative.
+As in the definition of careful synthesis, every strategy profile is assumed to have a unique infinite outcome. A solution is a strategy profile whose outcome meets the global specification and keeps both resources nonnegative at every prefix. If a player misses their objective on that outcome, no unilateral change of their strategy, with the other player's strategy fixed, may both achieve their objective and keep both resources nonnegative.
 
 ## Proof sketch
 

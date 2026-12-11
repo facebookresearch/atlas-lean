@@ -1,6 +1,6 @@
 # Guarded reachability is equivalent to a careful synthesis solution
 
-Let $\Gamma$ be a guarded two-counter automaton with initial location $l_0$, let $t$ be a target location, and form its two-resource game $G_{\Gamma,t}$. There is a finite run of $\Gamma$ from $(l_0,(0,0))$ to $(t,(0,0))$ if and only if $G_{\Gamma,t}$ has a careful cooperative rational synthesis solution. In this game the global specification is Player 1's reachability objective.
+Let $\Gamma$ be a guarded two-counter automaton with initial location $l_0$, let $t$ be a target location, and form its two-resource game $G_{\Gamma,t}$. There is a finite run of $\Gamma$ from $(l_0,(0,0))$ to $(t,(0,0))$ if and only if $G_{\Gamma,t}$ has a careful cooperative rational synthesis solution. The synthesis side uses the paper's assumption that every profile, including each unilateral deviation, has a unique infinite outcome. In this game the global specification is Player 1's reachability objective.
 
 ## Proof sketch
 
@@ -16,7 +16,7 @@ Conversely, the outcome of a solution reaches $W_1$, so Player 2 loses. At any u
 
 ## Proof depends on
 
-None.
+- [Infinite outcomes for deviations in the guarded reachability reduction](infinite-outcomes-for-guard-game-deviations.md)
 
 ## Sources
 
