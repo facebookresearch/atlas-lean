@@ -18,13 +18,15 @@ import MathlibExt.Probability.Distributions.PoissonKernel
 The rho statistic averages root-to-tip mutation counts over the samples of a lineage, and
 dividing by the mutation rate estimates the lineage age (TMRCA). Typing a second region in
 some samples gives a second estimate; pooling both regions' counts gives a combined estimate
-with strictly smaller variance, and the smallest variance among convex combinations when the
-phylogeny is star-like.
+that is unbiased and has strictly smaller variance than the first-region estimate when at most
+two samples are typed and the age is positive, and the smallest variance among convex
+combinations when the phylogeny is star-like.
 
 ## Main results
 
 * `WantedExt.Biology.RhoDatingWanted.weightedMutations`: total root-to-tip mutation count.
 * `WantedExt.Biology.RhoDatingWanted.rho`: average mutations from the root to the samples.
+* `WantedExt.Biology.RhoDatingWanted.estimatedRhoVariance`: observed variance statistic for rho.
 * `WantedExt.Biology.RhoDatingWanted.regionTime`: lineage-age estimate at a mutation rate.
 * `WantedExt.Biology.RhoDatingWanted.pooledTime`: combined estimate from two regions.
 * `WantedExt.Biology.RhoDatingWanted.rho_dating_two_region_refinement`: unbiasedness of the
@@ -51,6 +53,12 @@ noncomputable def weightedMutations {k : ℕ} (w l : Fin k → ℕ) : ℝ :=
 /-- Average number of mutations from the root to the `n` samples. -/
 noncomputable def rho {k : ℕ} (n : ℕ) (w l : Fin k → ℕ) : ℝ :=
   weightedMutations w l / (n : ℝ)
+
+/-- Estimated variance of rho from observed link counts, `(∑ i, w i ^ 2 * l i) / n ^ 2`, with
+`w i` the descendant-sample count and `l i` the mutation count of link `i`; this is a statistic,
+not a variance operator on random variables. -/
+noncomputable def estimatedRhoVariance {k : ℕ} (n : ℕ) (w l : Fin k → ℕ) : ℝ :=
+  (∑ i, (w i : ℝ) ^ 2 * (l i : ℝ)) / (n : ℝ) ^ 2
 
 /-- Region-specific lineage-age estimate at mutation rate `u` per year: rho divided by the rate,
 `rho n w l / u`. -/
@@ -125,7 +133,7 @@ private theorem variance_scaledCount {Ω : Type*} [MeasurableSpace Ω]
   rw [variance_const_mul, ← covariance_self hXcast, hcov, covariance_self hcast,
     variance_natCast_poissonMeasure]
 
-/-- Integrability and expectation of a weighted sum of independent Poisson counts. -/
+/-- Integrability and expectation of a weighted sum of Poisson counts. -/
 private theorem est_integral {ι : Type*} [Fintype ι] {Ω : Type*} [MeasurableSpace Ω]
     (c : ι → ℝ) (Y : ι → Ω → ℕ) (ρ : ι → ℝ≥0) (μ : Measure Ω) [IsProbabilityMeasure μ]
     (hY : ∀ i, HasLaw (Y i) (poissonMeasure (ρ i)) μ) :
@@ -151,16 +159,18 @@ private theorem est_variance {ι : Type*} [Fintype ι] {Ω : Type*} [MeasurableS
   have hmeas : ∀ (d : ℝ), Measurable (fun n : ℕ => d * (n : ℝ)) :=
     fun d => (measurable_of_countable _).const_mul d
   refine ⟨memLp_finsetSum Finset.univ (fun i _ => hMem i), ?_⟩
-  rw [variance_fun_sum (X := fun i ω => c i * (Y i ω : ℝ)) (fun i => hMem i)]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [Finset.sum_eq_single (f := fun j =>
-    cov[fun ω => c i * (Y i ω : ℝ), fun ω => c j * (Y j ω : ℝ); μ]) i
-    (fun j _ hji => ?_) (fun hi => absurd (Finset.mem_univ i) hi)]
-  · rw [covariance_self (hMem i).aemeasurable, hVar i]
-  · have hbase : Y i ⟂ᵢ[μ] Y j := hind.indepFun (Ne.symm hji)
-    have hcomp := hbase.comp (hmeas (c i)) (hmeas (c j))
-    exact hcomp.covariance_eq_zero (hMem i) (hMem j)
+  have hind' : Set.Pairwise (↑(Finset.univ : Finset ι))
+      (fun i j => (fun ω => c i * (Y i ω : ℝ)) ⟂ᵢ[μ]
+        (fun ω => c j * (Y j ω : ℝ))) := by
+    intro i _ j _ hij
+    exact (hind.indepFun hij).comp (hmeas (c i)) (hmeas (c j))
+  have hsum := IndepFun.variance_sum (fun i _ => hMem i) hind'
+  have heq : (∑ i, fun ω => c i * (Y i ω : ℝ))
+      = (fun ω => ∑ i, c i * (Y i ω : ℝ)) := by
+    funext ω
+    simp only [Finset.sum_apply]
+  rw [heq] at hsum
+  simpa only [hVar] using hsum
 
 /-- A root-to-tip path sum, cast to the reals. -/
 private theorem path_sum_real {k n : ℕ} (D : Fin k → Finset (Fin n)) (d : Fin k → ℝ≥0)
@@ -699,6 +709,8 @@ private theorem star_sq_inter_card {k n : ℕ} (D : Fin k → Finset (Fin n))
     · simp [h0]
     · simp [h1']
 
+-- The phylogeny hypotheses are kept for faithfulness to the source model.
+set_option linter.unusedVariables false in
 /-- **Rho dating and its two-region refinement.** A finite rooted phylogeny is represented
 by its nonempty laminar descendant sets `D i`. No link lies above the most recent common
 ancestor (`hRoot`). Link durations are `t * d i` at lineage age `t`; every root-to-tip path
@@ -790,9 +802,7 @@ public theorem rho_dating_two_region_refinement
   have hDpos : (0 : ℝ) < (n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ) := by positivity
   have hDne : (n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ) ≠ 0 := ne_of_gt hDpos
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have _hTree := hTree
-    have _hRoot := hRoot
-    exact region_unbiased (fun i => (D i).card) n u false d P X hn0 hu
+  · exact region_unbiased (fun i => (D i).card) n u false d P X hn0 hu
       hpath1 hLaw1
   · exact region_unbiased (fun i => (D i ∩ typed).card) m v true d P X hm0 hv
       hpath2 hLaw2

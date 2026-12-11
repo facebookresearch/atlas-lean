@@ -16,7 +16,10 @@ A three-sample lineage on three singleton links, each of unit duration, with the
 sample typed in a second region at twice the mutation rate. The singleton links form a
 star phylogeny with all path sums equal to one, and the single typed sample exercises the
 strict variance improvement for `m ≤ 2` as well as the star-phylogeny optimality of the
-pooled estimate among convex combinations.
+pooled estimate among convex combinations. A second configuration has two samples under a
+shared internal link of duration one half and a third sample on its own link, with both
+of the first two samples typed. It exercises strict improvement at `m = 2` on a non-star
+phylogeny whose squared descendant-duration sum exceeds the sample count.
 
 Source: D. M. Behar et al., "Counting the founders: the matrilineal genetic ancestry of the
 Jewish Diaspora", PLoS ONE 3 (2008), e2062, Materials and Methods, coalescence estimates
@@ -86,9 +89,9 @@ private example : regionTime 3 1 (fun _ => 1) counts = 1 := by
   simp [regionTime, rho, weightedMutations, Fin.sum_univ_three, counts]
   norm_num
 
-private example : pooledTime 3 1 1 2 (fun _ => 1) (fun _ => 1) counts counts
-    = 6 / 5 := by
-  simp [pooledTime, weightedMutations, Fin.sum_univ_three, counts]
+private example : pooledTime 3 1 1 2 (fun _ => 1)
+    (fun i => (Dlink i ∩ typedSet).card) counts counts = 1 := by
+  simp [pooledTime, weightedMutations, Fin.sum_univ_three, counts, Dlink, typedSet]
   norm_num
 
 private theorem three_link_unbiased {Ω : Type*} [MeasurableSpace Ω]
@@ -154,5 +157,54 @@ private theorem three_link_star {Ω : Type*} [MeasurableSpace Ω]
     (by norm_num) hPoisson hIndep
   have h6 := h.2.2.2.2.2 hStar a ha0 ha1
   exact ⟨h6.1, h6.2 t⟩
+
+private def nonStarLinks : Fin 4 → Finset (Fin 3)
+  | 0 => {0, 1}
+  | 1 => {0}
+  | 2 => {1}
+  | 3 => {2}
+
+private noncomputable def nonStarDur : Fin 4 → ℝ≥0
+  | 0 => 1 / 2
+  | 1 => 1 / 2
+  | 2 => 1 / 2
+  | 3 => 1
+
+private def nonStarTyped : Finset (Fin 3) := {0, 1}
+
+private lemma nonStarDesc : ∀ i, (nonStarLinks i).Nonempty := by decide
+
+private lemma nonStarTree : ∀ i j,
+    nonStarLinks i ⊆ nonStarLinks j ∨ nonStarLinks j ⊆ nonStarLinks i ∨
+      Disjoint (nonStarLinks i) (nonStarLinks j) := by decide
+
+private lemma nonStarRoot : ∀ i, nonStarLinks i ≠ Finset.univ := by decide
+
+private lemma nonStarPaths : ∀ a : Fin 3,
+    (∑ i, if a ∈ nonStarLinks i then nonStarDur i else 0) = 1 := by
+  intro a
+  fin_cases a <;> norm_num [Fin.sum_univ_succ, nonStarLinks, nonStarDur]
+
+private example : (∑ i, ((nonStarLinks i).card : ℝ) ^ 2 * (nonStarDur i : ℝ))
+    = 4 := by
+  norm_num [Fin.sum_univ_succ, nonStarLinks, nonStarDur]
+
+private theorem four_link_strict {Ω : Type*} [MeasurableSpace Ω]
+    (P : ℝ≥0 → ProbabilityMeasure Ω) (X : (Fin 4 × Bool) → Ω → ℕ)
+    (hPoisson : ∀ (t : ℝ≥0) (i : Fin 4) (b : Bool),
+      ∃ N : ℝ≥0 → Ω → ℕ,
+        IsPoissonProcess N (if b then 2 else 1) (P t : Measure Ω) ∧
+          X (i, b) =ᵐ[(P t : Measure Ω)] N (t * nonStarDur i))
+    (hIndep : ∀ t, iIndepFun X (P t : Measure Ω))
+    (t : ℝ≥0) (ht : 0 < t) :
+    variance (fun ω => pooledTime 3 2 1 2 (fun i => (nonStarLinks i).card)
+      (fun i => (nonStarLinks i ∩ nonStarTyped).card) (fun i => X (i, false) ω)
+      (fun i => X (i, true) ω)) (P t : Measure Ω)
+    < variance (fun ω => regionTime 3 1 (fun i => (nonStarLinks i).card)
+      (fun i => X (i, false) ω)) (P t : Measure Ω) := by
+  have h := rho_dating_two_region_refinement 3 2 4 nonStarLinks nonStarDur nonStarTyped
+    1 2 P X nonStarDesc nonStarTree nonStarRoot nonStarPaths (by decide) (by decide)
+    (by decide) (by norm_num) (by norm_num) hPoisson hIndep
+  exact h.2.2.2.2.1 (by decide) t ht
 
 end DomainsTest.Biology.RhoDating
