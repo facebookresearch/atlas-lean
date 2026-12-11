@@ -22,3 +22,5 @@ convergence in measure and relate the result to uniform integrability.
 - [Scheffé's lemma on the real line](tendsto-integral-abs-sub-of-ae-tendsto-o.md): a special case for Lebesgue measure.
 - [Convergence in measure with converging L¹ norms implies uniform integrability](uniform-integrable-of-tendsto-in-measure.md): a consequence of the convergence-in-measure form.
 - [Uniform integrability equivalences](uniform-integrable-tfae-of-tendsto-in-me.md): the convergence-in-measure form inside an equivalence: for a finite measure, with $f_n$ and $g$ in $L^1(\mu)$ for every $n$ and $f_n \to g$ in measure, $(f_n)$ is uniformly integrable if and only if $f_n \to g$ in $L^1$, if and only if $\|f_n\|_1 \to \|g\|_1$; the first equivalence is the Vitali convergence theorem, and the last condition gives the second by Scheffé's lemma for convergence in measure.
+- [Strong convergence from almost-everywhere convergence and convergence of the norms](strong-convergence-from-almost-everywhere-and-norm-convergence.md)
+- [Spreading intervals with unit mass and vanishing higher norms](spreading-intervals-with-unit-mass-and-vanishing-higher-norms.md)
