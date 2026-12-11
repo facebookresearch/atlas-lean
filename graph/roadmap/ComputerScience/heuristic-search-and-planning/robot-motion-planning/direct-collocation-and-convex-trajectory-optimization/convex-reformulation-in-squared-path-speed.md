@@ -20,10 +20,6 @@ where $m(s) = M(q(s))q'(s)$, $c(s) = M(q(s))q''(s) + C(q(s), q'(s))q'(s)$, and $
 
 None.
 
-## Proof sketch
-
-Substituting $\dot s = \sqrt{b(s)}$ gives $dt = ds / \sqrt{b(s)}$ and $\ddot s = \dot s \frac{d\dot s}{ds} = \frac{1}{2} b'(s)$. This makes every torque constraint affine in $(b, b')$, while $b \mapsto b^{-1/2}$ is strictly convex and strictly decreasing on $(0, \infty)$.
-
 ## Sources
 
 - D. Verscheure, B. Demeulenaere, J. Swevers, J. De Schutter, and M. Diehl, *Time-Optimal Path Tracking for Robots: A Convex Optimization Approach*, IEEE Transactions on Automatic Control 54(10) (2009), 2318–2327, [doi:10.1109/tac.2009.2028959](https://doi.org/10.1109/tac.2009.2028959), the reformulation of time-optimal path tracking in $a(s)$ and $b(s)$ as a convex program.

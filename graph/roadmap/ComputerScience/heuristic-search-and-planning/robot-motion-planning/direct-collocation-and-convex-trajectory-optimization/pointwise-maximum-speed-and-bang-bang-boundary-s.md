@@ -17,10 +17,6 @@ Let $q : [0, 1] \to \mathbb{R}^n$ be a $C^2$ geometric joint path with $q'(s) \n
 - [Admissible acceleration interval and maximum velocity curve](admissible-acceleration-interval-and-maximum-vel.md)
 - [Convex reformulation in squared path speed](convex-reformulation-in-squared-path-speed.md)
 
-## Proof sketch
-
-Let $b_1, b_2$ be feasible Lipschitz profiles. Almost everywhere at $s$ where $b_1(s) \ge b_2(s)$, the derivative of $b_{\max} = \max(b_1, b_2)$ equals $b_1'(s)$. It equals $b_2'(s)$ where $b_2 > b_1$, and the two agree a.e. on $\{b_1 = b_2\}$. So $b_{\max}$ satisfies the exact same pointwise affine inequalities in $(b, b')$ and boundary conditions. Taking the supremum over feasible profiles yields the unique pointwise-greatest feasible profile $b^\star$. It therefore uniquely minimizes the pointwise decreasing integral $T(b)$. It cannot remain strictly inside $(L, U)$ below $\dot s_{\max}$ on any open interval without admitting a locally faster feasible bump.
-
 ## Sources
 
 - J. E. Bobrow, S. Dubowsky, and J. S. Gibson, *Time-Optimal Control of Robotic Manipulators Along Specified Paths*, International Journal of Robotics Research 4(3) (1985), 3–17, [doi:10.1177/027836498500400301](https://doi.org/10.1177/027836498500400301), the time-optimal phase-plane trajectory switching between maximum acceleration and maximum deceleration.

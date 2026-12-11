@@ -23,10 +23,6 @@ For each joint $i$ with $m_i(s) \ne 0$, dividing the $i$-th component of the tor
 
 - [Joint torque limits as intervals of path acceleration](../../../../Physics/classical-mechanics/mechatronics/actuator-torque-limits-along-a-prescribed-path.md)
 
-## Proof sketch
-
-If $m_i(s) \ne 0$, dividing the $i$-th component of $\tau^{\min} \le m\ddot s + c\dot s^2 + g_p \le \tau^{\max}$ by $m_i(s)$ yields $L_i \le \ddot s \le U_i$, a pair of affine inequalities in $(\ddot s, \dot s^2)$. If $m_i(s) = 0$, the $i$-th component is the zero-$m_i$ constraint, which does not involve $\ddot s$. The components of $\tau$ are constrained independently, so the admissible acceleration set is the intersection of these conditions. It is $[L, U]$ when every zero-$m_i$ constraint holds and empty otherwise. Static holdability gives $L_i(s, 0) < 0 < U_i(s, 0)$ for every $i$ with $m_i(s) \ne 0$, and it makes every zero-$m_i$ constraint strict at $\dot s = 0$. Write $\beta = \dot s^2$. Nonemptiness is the conjunction of the inequalities $L_i(s, \cdot) \le U_j(s, \cdot)$ over $i, j$ with $m_i(s), m_j(s) \ne 0$, together with the zero-$m_i$ constraints. Each of these is affine in $\beta$ and strict at $\beta = 0$. Their solution set in $\beta \ge 0$ is therefore a closed interval $[0, \beta^\ast]$ with $\beta^\ast \in (0, \infty]$, and $\dot s_{\max}(s) = \sqrt{\beta^\ast}$. When $\beta^\ast < \infty$, one of these inequalities holds with equality at $\beta^\ast$. It is either a zero-$m_i$ constraint, or $L_i = U_j$ with $i \ne j$, which forces $L = U$. (For $i = j$ the inequality reads $\tau_i^{\min} \le \tau_i^{\max}$, which holds strictly.)
-
 ## Sources
 
 - J. E. Bobrow, S. Dubowsky, and J. S. Gibson, *Time-Optimal Control of Robotic Manipulators Along Specified Paths*, International Journal of Robotics Research 4(3) (1985), 3–17, [doi:10.1177/027836498500400301](https://doi.org/10.1177/027836498500400301), the phase-plane bounds on path acceleration and the limit (maximum velocity) curve.
