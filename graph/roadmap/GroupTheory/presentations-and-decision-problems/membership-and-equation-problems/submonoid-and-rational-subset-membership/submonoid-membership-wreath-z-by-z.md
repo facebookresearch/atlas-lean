@@ -9,7 +9,7 @@ Since $\mathbb{Z} \wr \mathbb{Z}$ embeds in both, Thompson's group $F$ and Baums
 ## Depends on
 
 - [Membership problem for a subset of a finitely generated group](membership-problem-for-a-subset.md)
-- [Thompson's group $F$ by its standard presentation](../../../geometric-group-theory/branch-and-thompson-groups/thompson-s-group-f/thompson-f.md)
+- [Thompson's group $F$ by its standard presentation](../../../../Geometry/geometric-group-theory/branch-and-thompson-groups/thompson-s-group-f/thompson-f.md)
 - [Restricted wreath product](../../../soluble-finite-groups/solubility-nilpotency-and-subnormality/restricted-wreath.md)
 - [Group](../../../group-basics/group.md)
 - [Submonoid membership problem](submonoid-membership-problem.md)

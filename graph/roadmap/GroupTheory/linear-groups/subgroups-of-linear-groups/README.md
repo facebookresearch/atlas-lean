@@ -2,6 +2,7 @@
 
 Frattini, free, maximal and maximal periodic subgroups of linear groups, virtually residually p linear groups, regular subsets of GL(V) together with zero compared with subgroups, and the Jordan-type theorem that finite linear groups over skew fields of characteristic zero have soluble normal subgroups of bounded index.
 
+- [Complete flags and triangular groups](flag-stabilizers/README.md)
 - [Frattini subgroups of linear groups](frattini-subgroups-of-linear-groups/README.md)
 - [Free subgroups of linear groups](free-subgroups-of-linear-groups/README.md)
 - [Invariant inner products and compact linear groups](invariant-inner-products-and-compact-linear-grou/README.md)
