@@ -118423,6 +118423,7 @@
 "MathlibExt.GameTheory.ExtensiveFormGame.PerfectRecall.nodup_trace": "da5f1d975efa5ec0",
 "MathlibExt.GameTheory.ExtensiveFormGame.PerfectRecall.ownPrefix_eq": "e1dceacaad596fe5",
 "MathlibExt.GameTheory.ExtensiveFormGame.PureStrategy": "0cf9222ac9830efd",
+"MathlibExt.GameTheory.ExtensiveFormGame.ReducedSize.exponential_reduced_size": "499d3fb8f655969d",
 "MathlibExt.GameTheory.ExtensiveFormGame.SameCell": "ff8864eb147e496c",
 "MathlibExt.GameTheory.ExtensiveFormGame.SameCell.symm": "abf521215d525036",
 "MathlibExt.GameTheory.ExtensiveFormGame.behaviorDistribution": "2f7a8d50e7e39c10",
