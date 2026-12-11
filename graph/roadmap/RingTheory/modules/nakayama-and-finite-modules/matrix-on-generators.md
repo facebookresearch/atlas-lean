@@ -33,4 +33,4 @@ The missing step is descent of polynomial evaluation along the surjection sendin
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), September 1, 2013 version, §10.1 and Theorem 10.2, p. 60.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 2013 edition, §10.1 and Theorem 10.2, p. 60.
