@@ -20,6 +20,10 @@ These expressions agree on their overlap and define a smooth, $\bar\partial$-clo
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md): $g$ is smooth throughout $U$, so its barred derivatives are continuous and vanish everywhere since $\{z\ne0\}$ is dense in $U$. The complex Cauchy–Riemann criterion then makes $g$ holomorphic on $U$.
 - [Hartogs extension theorem](hartogs-extension.md): $\mathbb C^2$ and its complement of the singleton origin are connected, so $g$ extends holomorphically across the origin. On the axis $z=0$, however, $g(0,w)=-\bar w/|w|^2=-1/w$ for $w\ne0$. This is incompatible with continuity of the extension at the origin.
 
+## Expansion
+
+Attach the several-variable Cauchy–Riemann criterion on an open set: a real-differentiable function on an open subset of $\mathbb C^2$ whose barred derivatives in both coordinates vanish is holomorphic there, as used in Example 4.4.3, p. 140.
+
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=140), v4.5 (December 9, 2026), §4.4, Example 4.4.3 and its proof, printed p. 140; bidegree convention in Definition 4.4.1, p. 138, and Hartogs extension in §4.3, Theorem 4.3.1, pp. 135–136.
