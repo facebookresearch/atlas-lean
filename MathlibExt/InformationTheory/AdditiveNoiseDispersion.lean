@@ -23,8 +23,10 @@ in nats squared. The same variance holds under the joint law. It is zero precise
 positive noise masses agree; noise symbols of mass zero make no contribution.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §22.5, proof of Theorem 22.2 and Remarks 22.1–22.2, pp. 435–437, for
-the single-use variance, not the operational normal approximation.
+of August 16, 2024, §22.5, Theorem 22.2 and Remarks 22.1–22.2, pp. 435–436, give the single-use
+variance and uniform noise on a subset as a zero-dispersion example. This formalization computes
+each finite additive row and proves the converse: zero variance forces uniformity on the
+support. It does not prove an operational normal approximation.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem additive_noise_dispersion {G : Type*} [Fintype G] [AddCommGroup G] (p : G → ℝ)
     (hp : ∀ z, 0 ≤ p z) (pn : ∑ z, p z = 1) :
