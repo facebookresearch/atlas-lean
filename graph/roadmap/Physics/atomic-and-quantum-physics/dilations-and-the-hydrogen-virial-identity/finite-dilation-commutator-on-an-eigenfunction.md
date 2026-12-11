@@ -14,7 +14,7 @@ Only the finite dilation $U(s)$ is applied to the eigenfunction: no assumption t
 ## Proof depends on
 
 - [Two scaling weights of the Coulomb Hamiltonian](two-scaling-weights-of-the-coulomb-hamiltonian.md): the free domain is invariant under dilation; for a general perturbation use its assumed operator scaling law.
-- [The unitary dilation group and its generator](the-unitary-dilation-group-and-its-generator.md): move the bounded unitary to the other argument and use symmetry of the Hamiltonian.
+- [The unitary dilation group and its generator](the-unitary-dilation-group-and-its-generator.md): $U(-s)=U(s)^*$; symmetry of $H$ on $D(H)$ makes an eigenvalue real, so the two eigenvalue terms in (10.11) cancel.
 
 ## Expansion
 
