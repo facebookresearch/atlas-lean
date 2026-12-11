@@ -304,9 +304,10 @@ theorem positive_plateau_concentration {Ω : Set ℝ} {a w J : ℝ → ℝ} {p d
 
 /-- Let `a` be measurable with `0 ≤ a ≤ A < 1` almost everywhere on `Ω` and let `p > 0`.
 On forward times let a clock `J` start at zero and have derivative `q` in `[0,2p]`.
-If an `L¹(Ω)` trajectory starts from the integrable weight `w` and has `L¹` derivative
-represented by `(a q - p)u`, then its density at each forward time is represented almost
-everywhere by `w exp(a J - p t)`. No point evaluation of a norm derivative is used.
+If an `L¹(Ω)` trajectory starts from the integrable weight `w` and has `L¹` derivative `du`
+on forward times, represented by `(a q - p)u` on `[0,T]`, then its density at each time
+in that interval is `w exp(a J - p t)` almost everywhere. No point evaluation of a norm
+derivative is used.
 Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eqs. (3), (13); strong-space
 justification via a dominated derivative and uniqueness. -/
 theorem dividing_density_formula {Ω : Set ℝ} {a w J q : ℝ → ℝ} {A p : ℝ}
@@ -316,8 +317,9 @@ theorem dividing_density_formula {Ω : Set ℝ} {a w J q : ℝ → ℝ} {A p : �
     (hJ : ∀ t ∈ Ici 0, HasDerivWithinAt J (q t) (Ici 0) t)
     {u du : ℝ → ℝ →₁[volume.restrict Ω] ℝ} (hu₀ : ⇑(u 0) =ᵐ[volume.restrict Ω] w)
     (hu : ∀ t ∈ Ici 0, HasDerivWithinAt u (du t) (Ici 0) t)
-    (heq : ∀ t ∈ Ici 0, ∀ᵐ x ∂volume.restrict Ω, du t x = (a x * q t - p) * u t x) :
-    ∀ t ∈ Ici 0, ∀ᵐ x ∂volume.restrict Ω, u t x = w x * Real.exp (a x * J t - p * t) := by
+    {endTime : ℝ} (heq : ∀ t ∈ Icc 0 endTime, ∀ᵐ x ∂volume.restrict Ω,
+      du t x = (a x * q t - p) * u t x) :
+    ∀ t ∈ Icc 0 endTime, ∀ᵐ x ∂volume.restrict Ω, u t x = w x * Real.exp (a x * J t - p * t) := by
   let μ := (volume : Measure ℝ).restrict Ω
   let g x := A - a x
   have hg : Measurable g := measurable_const.sub ha
@@ -340,7 +342,8 @@ theorem dividing_density_formula {Ω : Set ℝ} {a w J q : ℝ → ℝ} {A p : �
     have hE : HasDerivWithinAt E (E t * (A * q t - p)) (Ici 0) t := by
       simpa [E] using (((hJ t ht).const_mul A).sub
         ((hasDerivWithinAt_id t (Ici 0)).const_mul p)).exp
-    simpa only [D, U, add_comm] using hE.smul hT
+    change HasDerivWithinAt (T ∘ J) (q t • V (J t)) (Ici 0) t at hT
+    simpa only [D, U, Function.comp_def, Pi.smul_def, add_comm] using hE.smul hT
   have hvals (t : ℝ) (ht : 0 ≤ t) : ∀ᵐ x ∂μ,
       U t x = w x * Real.exp (a x * J t - p * t) ∧ D t x = (a x * q t - p) * U t x := by
     filter_upwards [Lp.coeFn_smul (E t) (T (J t)),
@@ -360,27 +363,29 @@ theorem dividing_density_formula {Ω : Set ℝ} {a w J q : ℝ → ℝ} {A p : �
     · dsimp only [g]; ring
   have h0 : u 0 = U 0 := by
     apply Lp.ext
-    exact hu₀.trans (by simpa [hJ₀] using ((hvals 0 le_rfl).mono fun _ h => h.1).symm)
-  have hnorm (t : ℝ) (ht : 0 ≤ t) : ‖du t - D t‖ ≤ p * ‖u t - U t‖ := by
+    filter_upwards [hu₀, hvals 0 le_rfl] with x h₀ hx
+    simpa only [h₀, hJ₀, mul_zero, sub_zero, Real.exp_zero, mul_one] using hx.1.symm
+  have hnorm (t : ℝ) (ht : t ∈ Icc 0 endTime) : ‖du t - D t‖ ≤ p * ‖u t - U t‖ := by
     rw [L1.norm_eq_integral_norm, L1.norm_eq_integral_norm, ← integral_const_mul]
     apply integral_mono_ae (L1.integrable_coeFn _).norm ((L1.integrable_coeFn _).norm.const_mul _)
-    filter_upwards [heq t ht, hvals t ht, Lp.coeFn_sub (du t) (D t),
+    filter_upwards [heq t ht, hvals t ht.1, Lp.coeFn_sub (du t) (D t),
       Lp.coeFn_sub (u t) (U t), hgap] with x h₁ h₂ h₃ h₄ h₅
     rw [h₃, h₄, Pi.sub_apply, Pi.sub_apply, h₁, h₂.2, ← mul_sub, Real.norm_eq_abs,
       abs_mul, Real.norm_eq_abs]
     apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
     apply abs_le.mpr
     constructor
-    · linarith only [mul_nonneg h₅.1 (hq t ht).1]
-    · have h := mul_le_of_le_one_left (hq t ht).1 (h₅.2.trans ha₁.le)
-      linarith only [h, (hq t ht).2]
+    · linarith only [mul_nonneg h₅.1 (hq t ht.1).1]
+    · have h := mul_le_of_le_one_left (hq t ht.1).1 (h₅.2.trans ha₁.le)
+      linarith only [h, (hq t ht.1).2]
   intro t ht
   have hzero := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
     (f := fun s => u s - U s) (f' := fun s => du s - D s) (a := 0) (b := t)
     (fun s hs => ((hu s hs.1).sub (hU s hs.1)).continuousWithinAt.mono Icc_subset_Ici_self)
     (fun s hs => ((hu s hs.1).sub (hU s hs.1)).mono (Ici_subset_Ici.mpr hs.1))
-    (sub_eq_zero.mpr h0) (fun s hs => hnorm s hs.1) t (right_mem_Icc.mpr ht)
+    (sub_eq_zero.mpr h0) (fun s hs => hnorm s ⟨hs.1, hs.2.le.trans ht.2⟩) t
+    (right_mem_Icc.mpr ht.1)
   rw [sub_eq_zero.mp hzero]
-  exact (hvals t ht).mono fun _ h => h.1
+  exact (hvals t ht.1).mono fun _ h => h.1
 
 end ClonalSelfRenewal
