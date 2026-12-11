@@ -13,6 +13,6 @@ need not be finite, and for $M=0$ one may take it to be empty.
 
 ## Sources
 
-- Rutgers, [*Mathematics 552, Algebra II*](https://sites.math.rutgers.edu/~tunnell/courses/552/552-sp21/AWnew.pdf), Spring 2021, PDF of February 14, 2021, §1.4, definition and first lemma, p. 2.
-- P. Etingof et al., [*Introduction to representation theory*](https://arxiv.org/abs/0901.0827v5), arXiv:0901.0827v5, Definition 2.1, p. 23 (representations of an algebra).
-- Pinned formal statement: [isSemisimpleModule_iff_exists_linearEquiv_dfinsupp](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/SimpleModule/Basic.lean#L385 "isSemisimpleModule_iff_exists_linearEquiv_dfinsupp").
+- Rutgers, [*Mathematics 552, Algebra II*](https://sites.math.rutgers.edu/~tunnell/courses/552/552-sp21/AWnew.pdf), Spring 2021, §1.4, definition and first lemma, conditions (2)–(3), p. 2 (direct sums of simple submodules and complements for arbitrary left modules).
+- P. Etingof et al., [*Introduction to representation theory*](https://arxiv.org/abs/0901.0827v5), arXiv:0901.0827v5, Definition 2.1, p. 23.
+- The statement on this page is proved here in Mathlib: [isSemisimpleModule_iff_exists_linearEquiv_dfinsupp](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/SimpleModule/Basic.lean#L385 "isSemisimpleModule_iff_exists_linearEquiv_dfinsupp").
