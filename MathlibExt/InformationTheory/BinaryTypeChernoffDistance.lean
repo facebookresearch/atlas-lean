@@ -24,7 +24,10 @@ unequal coordinates, where the affinity is the sum of the square roots of the pr
 the two channel rows. This does not require any symmetry of the channel itself.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §16.1, Remark 16.2 and (16.3), pp. 315–316, for the coefficient formula.
+of August 16, 2024, §16.1, Remark 16.2 and (16.3), pp. 315–316, identify the optimum at one half
+for equal-composition binary words on the Chernoff interval $[0,1]$. This formalization expresses
+the coefficient as a power of the row affinity at the optimum and proves the lower bound for
+every real parameter when the rows are positive.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem binary_type_chernoff_distance {Y : Type*} [Fintype Y] [Nonempty Y]
     (W : Bool → Y → ℝ) (hp : ∀ x y, 0 < W x y) (hn : ∀ x, ∑ y, W x y = 1)
