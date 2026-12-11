@@ -357,17 +357,20 @@ private lemma cover_of_finset {𝕋 Ω : Type*} [MeasurableSpace 𝕋] [Measurab
 local macro "𝔼⁻[" X:term "; " P:term "]" : term => `(∫⁻ ω, ↑($X ω) ∂$P)
 
 open Classical in
-/-- **Half-space covers of large empirical suprema** (Park and Pham, Theorem 1.3, with
-$L = 1025$). Let $N > 0$, let $Y_1, \dots, Y_N$ be independent random variables on a measure
-space $(\Omega, P)$ with values in a measurable space $\mathbb{T}$, each with law a probability
-measure $\nu$, and let $\mathcal{F}$ be a finite set of measurable functions
-$\mathbb{T} \to [0, \infty)$ that are essentially bounded with respect to $\nu$. For
-$f : \mathbb{T} \to [0, \infty)$ let $Z_f = \frac{1}{N} \sum_{i=1}^{N} f(Y_i)$, and suppose
-$E = \mathbb{E}[\sup_{f \in \mathcal{F}} Z_f]$, computed in $[0, \infty]$, satisfies
+/-- **Half-space covers of large empirical suprema.** Let $N > 0$, let $Y_1, \dots, Y_N$ be
+independent random variables on a measure space $(\Omega, P)$ with values in a measurable space
+$\mathbb{T}$, each with law a probability measure $\nu$, and let $\mathcal{F}$ be a finite set of
+measurable functions $\mathbb{T} \to [0, \infty)$ that are essentially bounded with respect to
+$\nu$. For $f : \mathbb{T} \to [0, \infty)$ let $Z_f = \frac{1}{N} \sum_{i=1}^{N} f(Y_i)$, and
+suppose $E = \mathbb{E}[\sup_{f \in \mathcal{F}} Z_f]$, computed in $[0, \infty]$, satisfies
 $0 < E < \infty$. Then there is a finite set $\mathcal{C}$ of pairs $(g, t)$ with
 $g : \mathbb{T} \to [0, \infty)$ measurable and $t > 0$ such that every $\omega$ with
 $\sup_{f \in \mathcal{F}} Z_f(\omega) \ge 1025 E$ satisfies $Z_g(\omega) \ge t$ for some
-$(g, t) \in \mathcal{C}$, and $\sum_{(g, t) \in \mathcal{C}} P(Z_g \ge t) \le 1/2$. -/
+$(g, t) \in \mathcal{C}$, and $\sum_{(g, t) \in \mathcal{C}} P(Z_g \ge t) \le 1/2$.
+
+J. Park and H. T. Pham's Theorem 1.3 (Ann. of Math. 199 (3), 2024) assumes that
+$\mathbb{T}$ is a Polish space with its Borel $\sigma$-algebra and asserts that some $L$ works;
+dropping that assumption and the constant $L = 1025$ are derived here. -/
 public theorem exists_halfSpace_cover {N : ℕ} (hN : 0 < N) {𝕋 : Type*} [MeasurableSpace 𝕋]
     {ν : Measure 𝕋} [IsProbabilityMeasure ν] {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {Y : Fin N → Ω → 𝕋} (hind : iIndepFun Y P) (hlaw : ∀ i, HasLaw (Y i) ν P)
