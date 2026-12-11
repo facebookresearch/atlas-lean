@@ -22,7 +22,7 @@ For a nonconstant $\alpha_r$ the scalar $\lambda_r$ is nonzero; a constant coeff
 
 ## Expansion
 
-Formalize cancellation of the leading numerator terms with the shared denominator in Gow–McGuire, Lemma 14 (p. 24), and the choice of a nonconstant coefficient in Corollary 15 (pp. 24–25). Use coefficient invariance to conclude that the lower-degree difference is constant.
+Formalize the leading-term cancellation for two nonconstant coefficients and the choice of a common affine parameter in Gow–McGuire, Lemma 14 and Corollary 15 (pp. 24–25).
 
 ## Related results
 

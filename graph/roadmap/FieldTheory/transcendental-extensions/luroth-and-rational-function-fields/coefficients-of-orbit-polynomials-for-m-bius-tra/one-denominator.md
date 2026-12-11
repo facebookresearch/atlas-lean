@@ -26,7 +26,7 @@ Thus each displayed fraction is already in lowest terms. The numerator degree co
 
 ## Expansion
 
-Use the invariant coefficients of the orbit product and formalize the common-denominator construction in Gow–McGuire, Lemma 13 (pp. 23–24). Bound its degree using the identity transformation, then use the lower bound on the degree of a nonconstant invariant to rule out cancellation.
+Formalize the split common-denominator construction and the degree bound for nonconstant invariant coefficients in Gow–McGuire, Lemma 13 (pp. 23–24).
 
 ## Related results
 
