@@ -1,4 +1,4 @@
-# From directional to Fréchet derivatives
+# Directional derivatives on Banach spaces
 
 These pages define the Gâteaux derivative by two-sided line limits, give mean-value estimates for paths and segments, and state an operator-norm continuity test for Fréchet differentiability.
 
