@@ -1,0 +1,144 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Probability.BayesianInverse.WellPosedness
+public import Mathlib.Probability.Distributions.Gaussian.Fernique
+
+/-!
+# Bayesian stability for a Gaussian observation likelihood
+
+The norm on the observation space is the noise-weighted norm, or equivalently the ordinary
+norm after whitening the data and forward map. The potential has *no* factor of one half.
+The parameter space need not be finite-dimensional.
+-/
+
+@[expose] public section
+
+namespace MathlibExt.Probability.BayesianInverse
+
+open MeasureTheory ProbabilityTheory Filter Metric
+open MathlibExt.Probability.HellingerDistance
+open scoped ENNReal Topology
+
+/-- For a probability prior and a measurable real potential with positive normalizing integral,
+reweighting gives a probability measure absolutely continuous with respect to the prior. Its
+Radon–Nikodym derivative is `exp (-Φ) / Z` almost everywhere with respect to the prior.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse, *Bayesian Parameter Identification for
+Turing Systems on Stationary and Evolving Domains* (2019), Theorem 1, fixed-data density formula.
+-/
+theorem posterior_probability_and_density {P : Type*} [MeasurableSpace P] (μ : Measure P)
+    [IsProbabilityMeasure μ] {Φ : P → ℝ} (hΦ : Measurable Φ) (hZ : 0 < normalizer μ Φ) :
+    IsProbabilityMeasure (posterior μ Φ) ∧ posterior μ Φ ≪ μ ∧
+      (posterior μ Φ).rnDeriv μ =ᵐ[μ] fun p ↦ ENNReal.ofReal (Real.exp (-Φ p) / normalizer μ Φ) := by
+  have hi : Integrable (fun p ↦ Real.exp (-Φ p)) μ := by
+    by_contra h
+    exact hZ.ne' (integral_undef h)
+  exact ⟨isProbabilityMeasure_posterior hi hZ, withDensity_absolutelyContinuous _ _,
+    Measure.rnDeriv_withDensity μ (by fun_prop)⟩
+
+private theorem integrable_likelihood {P : Type*} [MeasurableSpace P] (μ : Measure P)
+    [IsFiniteMeasure μ] {f : P → ℝ} (hf : Measurable f) (h : ∀ p, 0 ≤ f p) :
+    Integrable (fun p ↦ Real.exp (-f p)) μ := by
+  refine (integrable_const (μ := μ) (1 : ℝ)).mono' (by fun_prop) (.of_forall fun p ↦ ?_)
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  exact Real.exp_le_one_iff.mpr (neg_nonpos.mpr (h p))
+
+/-- Assume a probability law on a Borel parameter space, a continuous forward map into a normed
+observation space, and finite prior second moment of the norm of that map. On each data ball of
+radius `r ≥ 0`, the posteriors with potential `‖y - G p‖²` are Lipschitz in Hellinger distance.
+Sources: derived here from the squared misfit in Campillo-Funollet, Venkataraman and Madzvamuse
+(2019), Proposition 1, and the posterior perturbation estimate of Dashti and Stuart, *The Bayesian
+Approach to Inverse Problems*, Theorem 4.5 (proof).
+-/
+theorem hellingerDist_squaredMisfit_of_integrable {P Y : Type*} [TopologicalSpace P]
+    [MeasurableSpace P] [BorelSpace P] [NormedAddCommGroup Y] (μ : Measure P)
+    [IsProbabilityMeasure μ] {G : P → Y} (hG : Continuous G)
+    (hi : Integrable (fun p ↦ ‖G p‖ ^ 2) μ) {r : ℝ} (hr : 0 ≤ r) :
+    ∃ C ≥ 0, ∀ y y' : Y, ‖y‖ ≤ r → ‖y'‖ ≤ r →
+      hellingerDist (posterior μ fun p ↦ ‖y - G p‖ ^ 2)
+        (posterior μ fun p ↦ ‖y' - G p‖ ^ 2) ≤ C * ‖y - y'‖ := by
+  let F (y : Y) (p : P) := ‖y - G p‖ ^ 2
+  let A (p : P) := r + ‖G p‖
+  have hA : Continuous A := continuous_const.add hG.norm
+  have hF (y : Y) : Measurable (F y) := ((continuous_const.sub hG).norm.pow 2).measurable
+  have hL (y : Y) := integrable_likelihood μ (hF y) (fun p ↦ sq_nonneg _)
+  have hB := integrable_likelihood μ (hA.pow 2).measurable (fun p ↦ sq_nonneg _)
+  let z := ∫ p, Real.exp (-(A p ^ 2)) ∂μ
+  have hz : 0 < z := integral_exp_pos hB
+  have hle (y : Y) (hy : ‖y‖ ≤ r) (p : P) : ‖y - G p‖ ≤ A p :=
+    (norm_sub_le _ _).trans (add_le_add_left hy _)
+  have hZ (y : Y) (hy : ‖y‖ ≤ r) : z ≤ normalizer μ (F y) := by
+    refine integral_mono hB (hL y) fun p ↦ Real.exp_le_exp.mpr (neg_le_neg ?_)
+    exact pow_le_pow_left₀ (norm_nonneg _) (hle y hy p) 2
+  let M (p : P) := 2 * A p
+  have hM : Continuous M := continuous_const.mul hA
+  have hw : Integrable (fun p ↦ Real.exp (0 : ℝ) * (1 + M p ^ 2)) μ := by
+    refine ((integrable_const (μ := μ) (1 + 8 * r ^ 2)).add (hi.const_mul 8)).mono'
+      ((continuous_const.mul (continuous_const.add (hM.pow 2))).aestronglyMeasurable) ?_
+    refine .of_forall fun p ↦ ?_
+    simp only [Real.exp_zero, one_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ 1 + M p ^ 2)]
+    dsimp [M, A]
+    nlinarith [sq_nonneg (r - ‖G p‖)]
+  let W := ∫ p, Real.exp (0 : ℝ) * (1 + M p ^ 2) ∂μ
+  refine ⟨√(W / (4 * z) + W ^ 2 / (2 * z ^ 2)), Real.sqrt_nonneg _, fun y y' hy hy' ↦ ?_⟩
+  have hd (p : P) : |F y p - F y' p| ≤ M p * ‖y - y'‖ := by
+    have hnorm : |‖y - G p‖ - ‖y' - G p‖| ≤ ‖y - y'‖ := by
+      simpa only [sub_sub_sub_cancel_right] using abs_norm_sub_norm_le (y - G p) (y' - G p)
+    dsimp [F]
+    rw [sq_sub_sq, abs_mul, abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
+    calc _ ≤ (A p + A p) * ‖y - y'‖ := mul_le_mul
+            (add_le_add (hle y hy p) (hle y' hy' p)) hnorm (abs_nonneg _)
+            (add_nonneg (add_nonneg hr (norm_nonneg _)) (add_nonneg hr (norm_nonneg _)))
+      _ = M p * ‖y - y'‖ := by dsimp [M]; ring
+  have H := hellingerDist_posterior_le μ (hF y) (hF y') (M₁ := fun _ ↦ 0)
+    measurable_const hM.measurable (fun p ↦ by simpa [F] using sq_nonneg ‖y - G p‖)
+    (fun p ↦ by simpa [F] using sq_nonneg ‖y' - G p‖) hd hw (W := W) le_rfl hz (hZ y hy) (hZ y' hy')
+  simpa only [abs_of_nonneg (norm_nonneg _), mul_comm ‖y - y'‖] using H
+
+/-- On a real separable Banach parameter space with its Borel Gaussian prior, suppose the forward
+map into the noise-weighted normed observation space is Lipschitz on every open ball about zero
+and, for every `ε > 0`, satisfies `‖G p‖ ≤ exp (ε ‖p‖² + M)` for some `M` independent of `p`.
+Then the squared-misfit posterior has positive normalizer, is a probability law at every datum,
+and is Lipschitz in Hellinger distance on each bounded data ball.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), Proposition 1; Stuart,
+*Inverse problems: a Bayesian perspective* (2010), Theorem 4.2 (Hellinger formulation).
+-/
+theorem gaussian_squaredMisfit_wellPosed {U Y : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
+    [CompleteSpace U] [SecondCountableTopology U] [MeasurableSpace U] [BorelSpace U]
+    [NormedAddCommGroup Y] (μ : Measure U) [IsGaussian μ] {G : U → Y}
+    (hgrowth : ∀ ε : ℝ, 0 < ε → ∃ M : ℝ, ∀ p, ‖G p‖ ≤ Real.exp (ε * ‖p‖ ^ 2 + M))
+    (hlip : ∀ r : ℝ, 0 < r → ∃ K, LipschitzOnWith K G (ball 0 r)) :
+    (∀ y : Y, 0 < normalizer μ (fun p ↦ ‖y - G p‖ ^ 2) ∧
+      IsProbabilityMeasure (posterior μ fun p ↦ ‖y - G p‖ ^ 2)) ∧
+    ∀ r : ℝ, 0 ≤ r → ∃ C ≥ 0, ∀ y y' : Y, ‖y‖ ≤ r → ‖y'‖ ≤ r →
+      hellingerDist (posterior μ fun p ↦ ‖y - G p‖ ^ 2)
+        (posterior μ fun p ↦ ‖y' - G p‖ ^ 2) ≤ C * ‖y - y'‖ := by
+  have hG : Continuous G := continuous_iff_continuousAt.mpr fun p ↦ by
+    obtain ⟨K, hK⟩ := hlip (‖p‖ + 1) (by positivity)
+    have hp : p ∈ ball (0 : U) (‖p‖ + 1) := by simp
+    exact (hK.continuousOn p hp).continuousAt (isOpen_ball.mem_nhds hp)
+  constructor
+  · intro y
+    have hi := integrable_likelihood μ ((continuous_const.sub hG).norm.pow 2).measurable
+      (fun p ↦ sq_nonneg ‖y - G p‖)
+    exact ⟨integral_exp_pos hi, isProbabilityMeasure_posterior hi (integral_exp_pos hi)⟩
+  · obtain ⟨c, hc, hI⟩ := IsGaussian.exists_integrable_exp_sq μ
+    obtain ⟨M, hM⟩ := hgrowth (c / 2) (by positivity)
+    have hi : Integrable (fun p ↦ ‖G p‖ ^ 2) μ := by
+      refine (hI.const_mul (Real.exp (M + M))).mono' (hG.norm.pow 2).aestronglyMeasurable ?_
+      refine .of_forall fun p ↦ ?_
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      calc _ ≤ Real.exp (c / 2 * ‖p‖ ^ 2 + M) ^ 2 :=
+              pow_le_pow_left₀ (norm_nonneg _) (hM p) 2
+        _ = Real.exp (M + M) * Real.exp (c * ‖p‖ ^ 2) := by
+              rw [sq, ← Real.exp_add, ← Real.exp_add]; congr 1; ring
+    exact fun r hr ↦ hellingerDist_squaredMisfit_of_integrable μ hG hi hr
+
+end MathlibExt.Probability.BayesianInverse

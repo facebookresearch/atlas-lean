@@ -1,0 +1,24 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.Probability.BayesianInverse.GaussianForward
+
+/-! A single-atom Gaussian prior remains concentrated at the atom, even with nonzero misfit. -/
+
+open MeasureTheory MathlibExt.Probability.BayesianInverse
+
+example (y : ℝ) : posterior (Measure.dirac (0 : ℝ)) (fun p ↦ ‖y - p‖ ^ 2) = Measure.dirac 0 := by
+  ext s hs
+  by_cases h : (0 : ℝ) ∈ s <;>
+    simp [posterior, normalizer, withDensity_apply, hs, Measure.restrict_dirac, h, Real.exp_ne_zero]
+
+example : IsProbabilityMeasure (posterior (Measure.dirac (0 : ℝ)) (fun _ ↦ ‖(2 : ℝ) - 0‖ ^ 2)) :=
+  ((gaussian_squaredMisfit_wellPosed (Measure.dirac (0 : ℝ)) (G := fun _ ↦ (0 : ℝ))
+    (fun _ _ ↦ ⟨0, fun _ ↦ by simp⟩) (fun _ _ ↦ ⟨0, (LipschitzWith.const _).lipschitzOnWith⟩)).1 2).2
