@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Probability.ProbabilityMassFunction.Monad
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
