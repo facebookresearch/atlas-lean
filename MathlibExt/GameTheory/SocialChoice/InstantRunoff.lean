@@ -29,7 +29,10 @@ noncomputable def firstVotes (P : Profile A I) (S : Finset A) (a : A) : ℕ := b
 must not lose the head-to-head vote. From a larger slate, remove one candidate with the fewest
 first-place votes and repeat on the restricted ballots. Any tie can be resolved either way.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §13.6, p. 221; the treatment of ties (any tied candidate may be eliminated) is this definition's. -/
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors’ version of 13 December 2016, §13.6, p. 221, gives elimination by fewest first choices and
+a final majority vote. The singleton case, permission to eliminate any tied minimum, and
+permission for either finalist to win a tied vote are conventions defined here. -/
 inductive Wins (P : Profile A I) : Finset A → A → Prop where
   | sole (a : A) : Wins P {a} a
   | final (a b : A) (hne : a ≠ b) (h : ¬ MajorityPrefers P b a) : Wins P {a, b} a
