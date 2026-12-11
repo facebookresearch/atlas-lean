@@ -1,6 +1,6 @@
 # Product measure by horizontal sections
 
-Let $\mu$ on $X$ and $\nu$ on $Y$ be s-finite measures (countable sums of finite measures) on measurable spaces. Here $\mu\times\nu$ is the product measure on the product σ-algebra of $X\times Y$, defined by $(\mu\times\nu)(E)=\int_X\nu(\{y:(x,y)\in E\})\,d\mu(x)$ for $E$ in that σ-algebra. For $E$ measurable in the product σ-algebra, $(\mu\times\nu)(E)=\int_Y\mu(\{x:(x,y)\in E\})\,d\nu(y)$. The integral takes values in $[0,\infty]$.
+Let $\mu$ on $X$ and $\nu$ on $Y$ be s-finite measures (countable sums of finite measures) on measurable spaces. Here $\mu\times\nu$ is the product measure on the product σ-algebra of $X\times Y$, defined by $(\mu\times\nu)(E)=\int_X\nu(\{y:(x,y)\in E\})\,d\mu(x)$ for $E$ in that σ-algebra. For $E$ measurable in the product σ-algebra, $(\mu\times\nu)(E)=\int_Y\mu(\{x:(x,y)\in E\})\,d\nu(y)$. Both integrals take values in $[0,\infty]$.
 
 ## Sources
 
