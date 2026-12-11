@@ -3576,6 +3576,7 @@
 "BooleanCube.multilinearExtension_allTrue": "d34433029099b261",
 "BooleanCube.multilinearExtension_const": "b39dfe32a7693062",
 "BooleanCube.multilinearExtension_projection": "56b5860531016df4",
+"BooleanCube.odd_blr_acceptance": "18b1e35081a88e5d",
 "BooleanCube.odd_fourier_weight_and_noise_stability": "f706464be5cd8132",
 "BooleanCube.parityFunction": "d073741a9c76073d",
 "BooleanCube.polynomialThreshold_totalInfluence_le": "8e7d2fca3eafdfc9",
