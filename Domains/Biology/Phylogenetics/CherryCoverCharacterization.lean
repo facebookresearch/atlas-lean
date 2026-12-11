@@ -238,7 +238,7 @@ theorem star_pick_requires_replacing_surviving_shape :
       false_and, true_and, false_or, or_self, or_false, forall_eq, Nat.succ_ne_self, or_true,
       and_self, IsEmpty.forall_iff, implies_true, Finset.image_insert, Finset.image_singleton,
       ne_eq, exists_eq_or_imp, ↓existsAndEq, exists_const, forall_const, not_true_eq_false,
-      imp_false, not_le, imp_self, and_false]
+      imp_false, not_le, and_false]
     decide
   · refine ⟨repairedStarCover, ⟨?_, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl⟩
     have hred : pick star (1, 2) (1, 3) = {(0, 1), (1, 3), (1, 4)} := by decide
@@ -310,10 +310,13 @@ private theorem out_one_of_retic {G : Finset (V × V)} {ρ r : V} (hN : IsNetwor
     omega
   · exact b.2
 
-private theorem treeBased_of_cover {ρ : V} {G : Finset (V × V)} (hN : IsNetwork ρ G)
-    {P : CoverData V} (hP : IsCover ρ G P) : TreeBased ρ G := by
+private theorem support_of_cover {ρ : V} {G : Finset (V × V)} (hN : IsNetwork ρ G)
+    {P : CoverData V} (hP : IsCover ρ G P) :
+    let T := G \ P.middle
+    (parents T ρ).card = 0 ∧ (∀ v ∈ G.image Prod.snd, (parents T v).card = 1) ∧
+      ∀ u ∈ G.image Prod.fst, (children T u).Nonempty := by
   have hsub : P.middle ⊆ G := fun m hm => (hP.2.1 m hm).1
-  refine ⟨G \ P.middle, Finset.sdiff_subset, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · have := Finset.card_le_card (par_sub (Finset.sdiff_subset : G \ P.middle ⊆ G) ρ)
     simpa [hN.2.1] using this
   · intro v hv
@@ -424,7 +427,7 @@ Sources: van Iersel, Janssen, Jones, Murakami and Zeh, Adv. Appl. Math. 129 (202
 doi:10.1016/j.aam.2021.102222, Theorem 3.3. -/
 theorem treeBased_iff_exists_cherryCover {ρ : V} {G : Finset (V × V)} (hN : IsNetwork ρ G) :
     TreeBased ρ G ↔ ∃ P, IsCover ρ G P :=
-  ⟨cover_of_treeBased hN, fun ⟨_, h⟩ => treeBased_of_cover hN h⟩
+  ⟨cover_of_treeBased hN, fun ⟨P, h⟩ => ⟨G \ P.middle, Finset.sdiff_subset, support_of_cover hN h⟩⟩
 
 private theorem ordinary_profile {G : Finset (V × V)} {P : CoverData V} {a : V × Finset V}
     (ha : a ∈ P.ordinary) : (a.2, {a.1}) ∈ profiles G P :=
@@ -500,5 +503,143 @@ theorem picks_nonempty_of_acyclicCover {ρ : V} {G : Finset (V × V)} {P : Cover
     have hx' := mem_child.mp hx
     exact ⟨_, legal_of_stems hx' hf (leaf (Finset.mem_insert_of_mem hx) hx')
       (leaf (Finset.mem_insert_self _ _) hf) hne (.inr ⟨hret, hedge⟩)⟩
+
+private def VertexOrder (G : Finset (V × V)) (P : CoverData V) (time : V → ℕ) : Prop :=
+  ∀ a ∈ profiles G P, ∀ i ∈ a.2, ∀ x ∈ a.1, time x < time i
+
+private theorem vertexOrder_of_acyclic {ρ : V} {G : Finset (V × V)} {P : CoverData V}
+    (hp : IsAcyclicCover ρ G P) : ∃ time, VertexOrder G P time := by
+  classical
+  obtain ⟨_, rank, hr⟩ := hp
+  let rows (v : V) := (profiles G P).filter fun a => v ∈ a.2
+  let time (v : V) := (rows v).sup fun a => rank a + 1
+  refine ⟨time, ?_⟩
+  intro a ha i hi x hx
+  have hu : time x ≤ rank a := Finset.sup_le fun b hb => by
+    obtain ⟨hb', hxb⟩ := Finset.mem_filter.mp hb
+    exact hr a ha b hb' ⟨x, Finset.mem_inter.mpr ⟨hx, hxb⟩⟩
+  have hl : rank a + 1 ≤ time i := Finset.le_sup (Finset.mem_filter.mpr ⟨ha, hi⟩ : a ∈ rows i)
+  omega
+
+private theorem acyclic_of_vertexOrder {ρ : V} {G : Finset (V × V)} {P : CoverData V}
+    (hp : IsCover ρ G P) {time : V → ℕ} (h : VertexOrder G P time) : IsAcyclicCover ρ G P := by
+  let rank (a : Finset V × Finset V) := a.1.sup (fun x => time x + 1)
+  refine ⟨hp, rank, ?_⟩
+  rintro a _ b hb ⟨i, hi⟩
+  have hi' := Finset.mem_inter.mp hi
+  have hu : rank b ≤ time i := Finset.sup_le (fun x hx => h b hb i hi'.2 x hx)
+  have hl : time i + 1 ≤ rank a := Finset.le_sup hi'.1
+  omega
+
+private structure TimedSupport (ρ : V) (G T : Finset (V × V))
+    (F : V × V → V) (time : V → ℕ) : Prop where
+  sub : T ⊆ G
+  parent : ∀ v ∈ G.image Prod.snd, (parents T v).card = 1
+  child : ∀ u ∈ G.image Prod.fst, (children T u).Nonempty
+  vertical : ∀ e ∈ T, e.1 ≠ ρ → time e.2 < time e.1
+  side : ∀ m ∈ G \ T, (m.1, F m) ∈ T ∧ time (F m) < time m.2 ∧
+    ∀ x ∈ children G m.2, time x < time m.1
+
+private theorem acyclic_of_timed {ρ : V} {G T : Finset (V × V)} {F : V × V → V} {time : V → ℕ}
+    (hN : IsNetwork ρ G) (s : TimedSupport ρ G T F time) :
+    IsAcyclicCover ρ G (fromSupport G T F) := by
+  have hc := isCover_fromSupport hN s.sub s.parent s.child (F := F) (fun h => (s.side _ h).1)
+  apply acyclic_of_vertexOrder hc (time := time)
+  intro a ha i hi x hx
+  rcases Finset.mem_union.mp ha with ho | hm
+  · obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp ho
+    have hz' := Finset.mem_filter.mp (show z ∈ supportPairs T from hz)
+    have ht := mem_child.mp (hz'.2 hx)
+    obtain rfl := Finset.mem_singleton.mp hi
+    apply s.vertical _ ht
+    intro hr
+    have hsize := (hc.1 _ hz).1
+    have hle : z.2 ⊆ children G z.1 := fun w hw => mem_child.mpr ((hc.1 _ hz).2 w hw).1
+    have hcard := Finset.card_le_card hle
+    rw [hr, hN.2.2.1, hsize] at hcard
+    omega
+  · obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hm
+    have hm' := Finset.mem_sdiff.mp (show m ∈ G \ T from hm)
+    obtain ⟨hfree, hlow, hupper⟩ := s.side _ hm
+    have hr := head_ne_root hN hm'.1
+    have ht : m.1 ≠ ρ := by
+      intro H
+      have hne : m.2 ≠ F m := fun h => hm'.2 (h ▸ hfree)
+      have hlt := Finset.one_lt_card.mpr
+        ⟨m.2, mem_child.mpr hm'.1, F m, mem_child.mpr (s.sub hfree), hne⟩
+      rw [H, hN.2.2.1] at hlt
+      omega
+    rcases Finset.mem_insert.mp hi with rfl | hi
+    · rcases Finset.mem_insert.mp hx with rfl | hx
+      · exact s.vertical _ hfree ht
+      · exact hupper _ hx
+    · obtain rfl := Finset.mem_singleton.mp hi
+      rcases Finset.mem_insert.mp hx with rfl | hx
+      · exact hlow
+      · have ho := out_one_of_retic hN (Finset.mem_image_of_mem Prod.snd hm'.1) (hc.2.1 _ hm).2.1
+        obtain ⟨z, hz⟩ := s.child _ (Finset.mem_image_of_mem Prod.fst (mem_child.mp hx))
+        have he := Finset.card_le_one.mp ho.le _ (mem_child.mpr (s.sub (mem_child.mp hz))) _ hx
+        exact s.vertical _ (he ▸ mem_child.mp hz) hr
+
+private theorem timed_of_acyclic {ρ : V} {G : Finset (V × V)} {P : CoverData V}
+    (hN : IsNetwork ρ G) (hP : IsAcyclicCover ρ G P) :
+    ∃ time, TimedSupport ρ G (G \ P.middle) P.free time := by
+  obtain ⟨time, h⟩ := vertexOrder_of_acyclic hP
+  have hc := hP.1
+  have hs := support_of_cover hN hc
+  refine ⟨time, Finset.sdiff_subset, hs.2.1, hs.2.2, ?_, ?_⟩
+  · rintro ⟨t, y⟩ he hnr
+    obtain ⟨hg, hm⟩ := Finset.mem_sdiff.mp he
+    by_cases hbr : 2 ≤ (children G t).card
+    · rcases hc.2.2.2 _ hg hnr hbr hm with ⟨a, ha, heq, hy⟩ | ⟨m, hm, ht, hy⟩
+      · exact h _ (ordinary_profile ha) t (by simp [heq]) y hy
+      · exact h _ (middle_profile hm) t (by simp [ht]) y (by simp [hy])
+    · have hpos := Finset.card_pos.mpr (show (children G t).Nonempty from ⟨y, mem_child.mpr hg⟩)
+      have hdeg := hN.2.2.2 _ (Finset.mem_erase.mpr ⟨hnr,
+        Finset.mem_union_left _ (Finset.mem_image_of_mem Prod.fst hg)⟩)
+      have hi : 2 ≤ (parents G t).card := by rcases hdeg with h | h <;> omega
+      obtain ⟨p, hp⟩ := Finset.card_pos.mp (by omega : 0 < (parents G t).card)
+      have hq := hc.2.2.1 t (Finset.mem_image_of_mem Prod.snd (mem_par.mp hp))
+      obtain ⟨z, hz⟩ := Finset.card_pos.mp (by omega : 0 < (parents P.middle t).card)
+      exact h _ (middle_profile (mem_par.mp hz)) t (by simp) y
+        (Finset.mem_insert_of_mem (mem_child.mpr hg))
+  · intro m hm
+    have hm' : m ∈ P.middle := by
+      obtain ⟨h₁, h₂⟩ := Finset.mem_sdiff.mp hm
+      by_contra hh
+      exact h₂ (Finset.mem_sdiff.mpr ⟨h₁, hh⟩)
+    obtain ⟨_, _, hf, hnot, _⟩ := hc.2.1 m hm'
+    have hp := middle_profile (G := G) hm'
+    exact ⟨Finset.mem_sdiff.mpr ⟨hf, hnot⟩, h _ hp _ (by simp) _ (by simp),
+      fun x hx => h _ hp _ (by simp) x (Finset.mem_insert_of_mem hx)⟩
+
+private theorem par_erase (G : Finset (V × V)) (t x v : V) :
+    parents (G.erase (t, x)) v = if v = x then (parents G v).erase t else parents G v := by
+  ext w
+  by_cases h : v = x <;> simp [mem_par, h, Finset.mem_erase, Prod.mk.injEq]
+
+private theorem child_erase (G : Finset (V × V)) (t x v : V) :
+    children (G.erase (t, x)) v = if v = t then (children G v).erase x else children G v := by
+  ext w
+  by_cases h : v = t <;> simp [mem_child, h, Finset.mem_erase, Prod.mk.injEq]
+
+private theorem leaf_parent {ρ t x : V} {G : Finset (V × V)} (hN : IsNetwork ρ G)
+    (hx : (t, x) ∈ G) (hl : (children G x).card = 0) : parents G x = {t} := by
+  have hc := hN.2.2.2 _ (Finset.mem_erase.mpr ⟨head_ne_root hN hx,
+    Finset.mem_union_right _ (Finset.mem_image_of_mem Prod.snd hx)⟩)
+  have h1 : (parents G x).card = 1 := by rcases hc with h | h <;> omega
+  obtain ⟨z, hz⟩ := Finset.card_eq_one.mp h1
+  have hm := mem_par.mpr hx
+  rw [hz, Finset.mem_singleton] at hm
+  rwa [hm]
+
+private theorem support_leaf_arc {ρ t x : V} {G T : Finset (V × V)} {F : V × V → V}
+    {time : V → ℕ} (hN : IsNetwork ρ G) (s : TimedSupport ρ G T F time)
+    (he : (t, x) ∈ G) (hl : (children G x).card = 0) : (t, x) ∈ T := by
+  have hc := s.parent _ (Finset.mem_image_of_mem Prod.snd he)
+  obtain ⟨p, hp⟩ := Finset.card_pos.mp (by omega : 0 < (parents T x).card)
+  have hm := par_sub s.sub x hp
+  rw [leaf_parent hN he hl, Finset.mem_singleton] at hm
+  exact hm ▸ mem_par.mp hp
 
 end Phylogenetics.CherryCover
