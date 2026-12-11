@@ -9,7 +9,7 @@ Kuperberg’s undecidability theorem already concerns powerset alphabets, so it 
 - [Mortality of a deterministic Turing machine](mortality-of-a-turing-machine.md)
 - [Three cyclic copies of the states preserve mortality](cyclic-state-copies-preserve-mortality.md)
 - [Typed configuration words](typed-configuration-words.md)
-- [The base language of typed configuration blocks](base-language-of-configuration-blocks.md)
+- [Proof ingredients for the mortality reduction](mortality-reduction/README.md)
 - [Monotone closure of a word language](monotone-closure-of-a-word-language.md)
 - [A finite automaton for monotone closure](automaton-for-monotone-closure.md)
 - [The ordered Ehrenfeucht–Fraïssé game on two words](ordered-ehrenfeucht-fraisse-game-on-words.md)

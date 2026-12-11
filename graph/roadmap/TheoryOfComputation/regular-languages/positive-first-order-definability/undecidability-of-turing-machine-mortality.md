@@ -9,11 +9,8 @@ There is no algorithm that, given a deterministic Turing machine, decides whethe
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Separate Hooper’s undecidability theorem for runs from arbitrary configurations, including infinite tapes, from the compactness argument in Remark 6.3 that relates that formulation to a uniform bound over finite configurations.
+- [Undecidability of mortality on arbitrary tape configurations](mortality-reduction/undecidability-of-unrestricted-machine-mortality.md)
+- [Uniform finite run bounds and mortality on arbitrary configurations](mortality-reduction/finite-run-bounds-and-infinite-configurations.md)
 
 ## Sources
 

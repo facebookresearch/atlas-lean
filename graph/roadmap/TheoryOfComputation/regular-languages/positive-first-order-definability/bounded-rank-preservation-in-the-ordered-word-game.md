@@ -10,11 +10,7 @@ Fix a finite partially ordered alphabet $A$, two words $u,v\in A^*$ and $n\in\ma
 
 ## Proof depends on
 
-- [Finitely many positive formulas of bounded quantifier rank](finiteness-of-bounded-rank-positive-formulas.md)
-
-## Expansion
-
-Kuperberg proves the version with already played positions and valuations of free variables (Theorem 5.7) by induction on the remaining rounds. Expand that result and its specialization to empty valuations; for the quantifier steps use finiteness up to equivalence at bounded rank.
+- [The ordered word game with already played positions](mortality-reduction/ordered-word-game-with-valuations.md)
 
 ## Sources
 

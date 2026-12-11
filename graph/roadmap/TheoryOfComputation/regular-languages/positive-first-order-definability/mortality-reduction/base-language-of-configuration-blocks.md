@@ -10,7 +10,7 @@ The condition between successive blocks is on their types, not on whether they e
 
 ## Depends on
 
-- [Typed configuration words](typed-configuration-words.md)
+- [Typed configuration words](../typed-configuration-words.md)
 
 ## Proof depends on
 
