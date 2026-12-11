@@ -54,16 +54,15 @@ theorem bijective_evaluateDofs_iff {P : Type*} [AddCommGroup P] [Module ℝ P]
     exact ⟨hi, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hd).1 hi⟩
 
 /-- **Ciarlet finite element triple and unisolvence.** In dimension `d ≥ 1`, a cell `K` is the
-closure of its nonempty bounded Lipschitz interior. The local space `P` is a finite-dimensional
-real subspace of functions `K → V` (with `V = ℝ` for scalar-valued elements). The finite set `Σ`
-of real linear functionals on `P` is unisolvent: its evaluation map is a linear bijection.
-Finite dimensionality follows from the bijection. The nodal basis is dual to `Σ`; interpolation
-uses the degrees of freedom on any common linear domain on which they are defined.
+closure of its nonempty bounded Lipschitz interior. The local space `P` is a real subspace of
+functions `K → V` (with `V = ℝ` for scalar-valued elements). The finite set `Σ` of real linear
+functionals on `P` is unisolvent: its evaluation map `v ↦ (σ v)_{σ ∈ Σ}` into `ℝ^Σ` is a linear
+bijection. That `P` is finite-dimensional is derived here (the `FiniteDimensional` instance).
 
 Source: P. G. Ciarlet, as reported by S. C. Brenner and L. R. Scott, *The Mathematical Theory
-of Finite Element Methods*, 3rd ed., Springer, 2008, Definitions 3.1.1–3.1.2, pp. 69–70,
-and Definition 3.3.1, p. 77. The closed-cell convention uses the linked bounded Lipschitz
-interior; the source describes the cell as having piecewise smooth boundary. -/
+of Finite Element Methods*, 3rd ed., Springer, 2008, Definition 3.1.1, p. 69. The closed-cell
+convention uses the linked bounded Lipschitz interior; the source describes the cell as having
+piecewise smooth boundary. -/
 structure CiarletFiniteElement (d : ℕ) (V : Type*) [AddCommGroup V] [Module ℝ V] where
   /-- The ambient dimension is positive. -/
   dimension_pos : 1 ≤ d
@@ -105,28 +104,34 @@ theorem dof_nodalBasis [DecidableEq F.dofs] (i j : F.dofs) :
   rw [← Module.Basis.equivFun_ofEquivFun F.evaluationEquiv]
   exact (F.nodalBasis).equivFun_self i j
 
-/-- The local interpolant defined by prescribed extensions of the degrees of freedom to a
-common space `W` of functions on the cell (Brenner–Scott, Definition 3.3.1, p. 77). No extensions
-are selected by the finite element itself. -/
-noncomputable def interpolant {W : Submodule ℝ (F.cell → V)}
-    (degs : F.dofs → W →ₗ[ℝ] ℝ) : W →ₗ[ℝ] F.localSpace :=
+/-- The local interpolant. Let `W` be a space of functions on the cell that contains the local
+space (`hW`), and for each degree of freedom `i` let `degs i` be a linear functional on `W` that
+restricts to `i` on the local space (`_hdegs`): the degrees of freedom extended to `W`. The
+interpolant maps `v ∈ W` to the shape function whose degrees of freedom are the values `degs i v`
+(Brenner–Scott, Definition 3.3.1, p. 77). The finite element itself selects no extensions. The
+value does not use `_hdegs`, which records that `degs` extends the degrees of freedom. -/
+noncomputable def interpolant {W : Submodule ℝ (F.cell → V)} (hW : F.localSpace ≤ W)
+    (degs : F.dofs → W →ₗ[ℝ] ℝ)
+    (_hdegs : ∀ i : F.dofs, (degs i).comp (Submodule.inclusion hW) = i.val) :
+    W →ₗ[ℝ] F.localSpace :=
   F.evaluationEquiv.symm.toLinearMap.comp (LinearMap.pi degs)
 
-/-- The local interpolant is the sum of the prescribed degrees of freedom times their nodal
-basis functions (Brenner–Scott, Eq. (3.3.2), p. 77). -/
-theorem interpolant_apply {W : Submodule ℝ (F.cell → V)}
-    (degs : F.dofs → W →ₗ[ℝ] ℝ) (v : W) :
-    F.interpolant degs v = ∑ i : F.dofs, degs i v • F.nodalBasis i := by
+/-- The local interpolant is the sum of the extended degrees of freedom times their nodal basis
+functions (Brenner–Scott, Eq. (3.3.2), p. 77). -/
+theorem interpolant_apply {W : Submodule ℝ (F.cell → V)} (hW : F.localSpace ≤ W)
+    (degs : F.dofs → W →ₗ[ℝ] ℝ)
+    (hdegs : ∀ i : F.dofs, (degs i).comp (Submodule.inclusion hW) = i.val) (v : W) :
+    F.interpolant hW degs hdegs v = ∑ i : F.dofs, degs i v • F.nodalBasis i := by
   classical
-  rw [← (F.nodalBasis).sum_equivFun (F.interpolant degs v)]
+  rw [← (F.nodalBasis).sum_equivFun (F.interpolant hW degs hdegs v)]
   simp [nodalBasis, interpolant]
 
-/-- Interpolation reproduces local shape functions when the degrees of freedom on the larger
-space restrict to the given degrees of freedom on the local space. -/
+/-- Interpolation reproduces local shape functions: the interpolant of a shape function, viewed
+in `W`, is that shape function (derived here). -/
 theorem interpolant_inclusion {W : Submodule ℝ (F.cell → V)} (hW : F.localSpace ≤ W)
     (degs : F.dofs → W →ₗ[ℝ] ℝ)
     (hdegs : ∀ i : F.dofs, (degs i).comp (Submodule.inclusion hW) = i.val) (v : F.localSpace) :
-    F.interpolant degs (Submodule.inclusion hW v) = v := by
+    F.interpolant hW degs hdegs (Submodule.inclusion hW v) = v := by
   apply F.evaluationEquiv.injective
   funext i
   change F.evaluationEquiv (F.evaluationEquiv.symm
