@@ -257,7 +257,7 @@ theorem coexistence_equilibrium_iff (p : Parameters) {x y z : ℝ} (hx : 0 < x) 
       x < p.capacity y ∧ p.b * (1 - x / p.capacity y) = p.μ * z / p.saturationDenominator x z * y ∧
       p.e * min 1 (((p.P - p.θ * y) / x) / p.θ) * p.ingestion x z = z + p.d := by
   simp only [biomassRates, Prod.ext_iff, Prod.fst_zero, Prod.snd_zero, mul_eq_zero, hx.ne', hy.ne',
-    false_or, producerFactor, p.fitness_eq hx, sub_eq_zero, sub_eq_iff_eq_add]
+    false_or, producerFactor, p.fitness_eq hx, sub_eq_iff_eq_add, zero_add]
   have hfeed := mul_pos (div_pos (mul_pos p.μ_pos hz) (p.den_pos hx.le hz.le)) hy
   constructor
   · rintro ⟨h₁, h₂⟩
@@ -906,7 +906,7 @@ theorem phosphorus_separation (p : Parameters) {x y z : ℝ → ℝ} {T : ℝ} (
     linarith only [mul_nonneg (mul_nonneg (mul_nonneg p.μ_pos.le zp) p.τ_pos.le) (hx t ht)]
   have hfood : p.food (x t) (y t) ≤ 1 / (p.e * p.μ) := by
     calc p.food (x t) (y t) ≤ (p.P - p.θ * y t) / p.θ := min_le_right _ _
-      _ = p.P / p.θ - y t := by field_simp [p.θ_pos.ne']; ring
+      _ = p.P / p.θ - y t := by field_simp [p.θ_pos.ne']
       _ ≤ η := by linarith
       _ ≤ _ := min_le_right _ _
   have hgain : p.e * (p.μ * z t * p.food (x t) (y t) / p.saturationDenominator (x t) (z t)) ≤
@@ -958,8 +958,10 @@ private theorem coordinate_derivatives {p : Parameters} {v l u t : ℝ} {w : ℝ
     HasDerivAt (fun s => (w s).2.1) (p.biomassRates (w t).1 (w t).2.1 (w t).2.2).2 t ∧
     HasDerivAt (fun s => (w s).2.2) (p.effortRate v l u (w t).1 (w t).2.1 (w t).2.2) t := by
   have h₂ := hasFDerivAt_snd.comp_hasDerivAt t h
-  exact ⟨hasFDerivAt_fst.comp_hasDerivAt t h, hasFDerivAt_fst.comp_hasDerivAt t h₂,
-    hasFDerivAt_snd.comp_hasDerivAt t h₂⟩
+  have h₁ := hasFDerivAt_fst.comp_hasDerivAt t h
+  have hy := hasFDerivAt_fst.comp_hasDerivAt t h₂
+  have hz := hasFDerivAt_snd.comp_hasDerivAt t h₂
+  exact ⟨h₁, hy, hz⟩
 
 /-- For admissible initial biomasses `0 < x₀ < min(K,P/q)` and `0 < y₀ < P/θ`, effort
 `l ≤ z₀ ≤ u` with `l > 0`, and any variance `v`, an adaptive solution exists for all `t ≥ 0`.
@@ -981,6 +983,8 @@ theorem adaptive_global (p : Parameters) {x₀ y₀ z₀ l u : ℝ} (v : ℝ) (h
   have hC : IsCompact C := isCompact_Icc
   have lip := p.rates_lipschitz v l u
   have hD : IsOpen D := by
+    change IsOpen ({w : State | 0 < p.capacity w.2.1} ∩
+      {w : State | 0 < p.saturationDenominator w.1 w.2.2})
     apply IsOpen.inter <;> apply isOpen_lt continuous_const
     · unfold capacity; fun_prop
     · unfold saturationDenominator; fun_prop
@@ -1045,6 +1049,43 @@ theorem adaptive_global (p : Parameters) {x₀ y₀ z₀ l u : ℝ} (v : ℝ) (h
       (fun s hs => (sol s hs.1).continuousAt.continuousWithinAt)
       (fun s hs => (sol s hs.1).hasDerivWithinAt) (fun s hs => stay (globalI hs.1) hs.1)
       (h₀.trans w₀.symm)
+
+/-- For fixed positive effort `z` and initial biomasses `0 < x₀ < min(K,P/q)`, `0 < y₀ < P/θ`,
+a biomass solution exists on the entire forward half-line, stays in the open rectangle, and
+satisfies the positive uniform phosphorus margin bound. Every classical solution from the same
+initial data on a finite `[0,T]`, `T ≥ 0`, is the restriction of this solution.
+
+Sources: Oladepo and Peace (2025), Theorem 1; continuation derived here from System (1). -/
+theorem fixed_global (p : Parameters) {x₀ y₀ z : ℝ} (hz : 0 < z)
+    (hx : x₀ ∈ Ioo 0 (p.capacity 0)) (hy : y₀ ∈ Ioo 0 (p.P / p.θ)) :
+    ∃ w : ℝ → ℝ × ℝ, w 0 = (x₀, y₀) ∧
+      IsForwardSolution (fun a : ℝ × ℝ => p.biomassRates a.1 a.2 z) w ∧
+      (∀ t ≥ 0, (w t).1 ∈ Ioo 0 (p.capacity 0) ∧ (w t).2 ∈ Ioo 0 (p.P / p.θ) ∧
+        0 < p.phosphorusMargin y₀ ∧ p.phosphorusMargin y₀ ≤ p.P / p.θ - (w t).2) ∧
+      ∀ T ≥ 0, ∀ a : ℝ → ℝ × ℝ, a 0 = (x₀, y₀) →
+        (∀ s ∈ Icc 0 T, HasDerivAt a (p.biomassRates (a s).1 (a s).2 z) s) →
+          EqOn a w (Icc 0 T) := by
+  obtain ⟨w, w₀, dw, hB, agree⟩ := p.adaptive_global (z₀ := z) (l := z) (u := z) 0 hz hx hy
+    ⟨le_rfl, le_rfl⟩
+  refine ⟨fun t => ((w t).1, (w t).2.1), by simp [w₀], ?_, ?_, ?_⟩
+  · intro t ht
+    have he := (hB t ht).2.2.1
+    have h := coordinate_derivatives (dw t ht)
+    simpa only [le_antisymm he.2 he.1, Prod.mk.eta] using h.1.prodMk h.2.1
+  · intro t ht
+    obtain ⟨h₁, h₂, _, hm⟩ := hB t ht
+    exact ⟨h₁, h₂, hm⟩
+  · intro T hT a h₀ da
+    let b := fun t => ((a t).1, (a t).2, z)
+    have db (s : ℝ) (hs : s ∈ Icc 0 T) : HasDerivAt b (p.adaptiveRates 0 z z (b s)) s := by
+      have h := da s hs
+      have h₁ := hasFDerivAt_fst.comp_hasDerivAt s h
+      have h₂ := hasFDerivAt_snd.comp_hasDerivAt s h
+      simpa only [b, adaptiveRates, effortRate, zero_mul] using
+        h₁.prodMk (h₂.prodMk (hasDerivAt_const s z))
+    have he := agree T hT b (by simp [b, h₀]) db
+    intro t ht
+    exact congrArg (fun s : State => (s.1, s.2.1)) (he ht)
 
 end Parameters
 end ProducerGrazer

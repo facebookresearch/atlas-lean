@@ -76,6 +76,27 @@ example : HasDerivAt (model.effortRate 1 2 3 4 0) (-(1 / 9)) 2 := by
     1 3 0 using 1
   norm_num [Parameters.gradient, Parameters.food, Parameters.saturationDenominator, model, min_def]
 
+-- The margin is limited by feeding parameters far from exhaustion and by initial stock near it.
+example : model.phosphorusMargin 1 = 2 ∧ model.phosphorusMargin (15 / 2) = 1 / 2 := by
+  norm_num [Parameters.phosphorusMargin, model, min_def]
+
+-- A state strictly inside both upper bounds has a forward solution even very near exhaustion.
+example : ∃ w : ℝ → ℝ × ℝ, w 0 = (1, 15 / 2) ∧ ∀ t ≥ 0, (w t).2 ≤ 15 / 2 := by
+  obtain ⟨w, h₀, _, hb, _⟩ := model.fixed_global (z := 1) (by norm_num)
+    (x₀ := 1) (y₀ := 15 / 2) (by norm_num [Parameters.capacity, model, min_def])
+    (by norm_num [model])
+  refine ⟨w, h₀, fun t ht => ?_⟩
+  have hg := (hb t ht).2.2.2
+  norm_num [Parameters.phosphorusMargin, model, min_def] at hg
+  linarith
+
+-- Positive effort rules out a coexistence equilibrium at capacity.
+example : model.biomassRates 2 7 1 ≠ 0 := by
+  intro h
+  have hx := ((model.coexistence_equilibrium_iff (x := 2) (y := 7) (z := 1)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num [model])).mp h).1
+  norm_num [Parameters.capacity, model, min_def] at hx
+
 -- Both endpoints are stationary for the effort equation, unlike an interior effort at extinction.
 example : model.effortRate 1 1 2 0 0 1 = 0 ∧ model.effortRate 1 1 2 0 0 2 = 0 ∧
     model.effortRate 1 1 2 0 0 (3 / 2) = -(1 / 4) := by
