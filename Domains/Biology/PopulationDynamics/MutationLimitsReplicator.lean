@@ -167,11 +167,11 @@ theorem eq_singleton_of_finite_nash
     {X : Set (∀ i, StdSimplex ℝ (S i))} (hX : IsMutationLimit f X) : ∃ x, X = {x} := by
   have hconn := hX.1.2.2.1
   have hfin := hE.subset hX.1.1
-  haveI : ∀ i, T2Space (StdSimplex ℝ (S i)) := fun i =>
+  have : ∀ i, T2Space (StdSimplex ℝ (S i)) := fun i =>
     (StdSimplex.isEmbedding_toFun_comp_weights ℝ (S i)).t2Space
-  haveI : Finite X := hfin.to_subtype
-  haveI : PreconnectedSpace X := hconn.isPreconnected.preconnectedSpace
-  haveI : Subsingleton X := subsingleton_of_preconnected_totallyDisconnected
+  have : Finite X := hfin.to_subtype
+  have : PreconnectedSpace X := isPreconnected_iff_preconnectedSpace.mp hconn.isPreconnected
+  have : Subsingleton X := subsingleton_of_preconnected_totallyDisconnected
   obtain ⟨x, hx⟩ := hconn.nonempty
   exact ⟨x, (Set.subsingleton_iff_singleton hx).mp
     (fun y hy z hz => congrArg Subtype.val (Subsingleton.elim (⟨y, hy⟩ : X) ⟨z, hz⟩))⟩
