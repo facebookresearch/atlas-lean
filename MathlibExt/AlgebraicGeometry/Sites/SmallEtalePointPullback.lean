@@ -82,23 +82,39 @@ theorem smallEtaleCoefficientFiberIso_hom_app.{w} {X Y : Scheme.{u}} {Ω : Type 
     (smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x =
       ULift.up (smallEtaleGeometricFiberEquiv f s V x.down) := rfl
 
-private instance comapCoefficientPoint_initiallySmall.{w}
+/-- For a scheme morphism `f : X ⟶ Y` and a geometric point
+`s : Spec (.of Ω) ⟶ X` over a separably closed field, the category of elements
+of `smallEtaleBaseChange f ⋙ (coefficientPointSmallEtale s).fiber` is initially
+small in the coefficient universe `max u w`. -/
+instance comapCoefficientPoint_initiallySmall.{w}
     {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (f : X ⟶ Y) (s : Spec (.of Ω) ⟶ X) :
     InitiallySmall.{max u w}
       (smallEtaleBaseChange f ⋙ (coefficientPointSmallEtale.{u, w} s).fiber).Elements := by
   let E := Cat.equivOfIso
     ((Functor.elementsFunctor).mapIso (smallEtaleCoefficientFiberIso.{u, w} f s))
+  letI : InitiallySmall.{max u w}
+      (coefficientPointSmallEtale.{u, w} (s ≫ f)).fiber.Elements :=
+    (coefficientPointSmallEtale.{u, w} (s ≫ f)).initiallySmall
   exact initiallySmall_of_initial_of_initiallySmall E.inverse
 
-private def comapCoefficientPoint.{w}
+/-- For a scheme morphism `f : X ⟶ Y` and a geometric point
+`s : Spec (.of Ω) ⟶ X` over a separably closed field, this is the point of
+`Y.smallEtaleTopology` whose fiber functor is
+`smallEtaleBaseChange f ⋙ (coefficientPointSmallEtale s).fiber`, with values
+in `Type (max u w)`. -/
+def comapCoefficientPoint.{w}
     {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (f : X ⟶ Y) (s : Spec (.of Ω) ⟶ X) : Y.smallEtaleTopology.Point.{max u w} :=
   (coefficientPointSmallEtale.{u, w} s).comap (smallEtaleBaseChange f)
     (CoverPreserving.of_isContinuous (F := smallEtaleBaseChange f)
       (J := Y.smallEtaleTopology) (K := X.smallEtaleTopology))
 
-private def comapCoefficientPointIso.{w}
+/-- For a scheme morphism `f : X ⟶ Y` and a geometric point
+`s : Spec (.of Ω) ⟶ X` over a separably closed field, the comapped coefficient
+point on `Y` is isomorphic to the coefficient point at `s ≫ f`, in that order.
+Both points have fibers in `Type (max u w)`. -/
+def comapCoefficientPointIso.{w}
     {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (f : X ⟶ Y) (s : Spec (.of Ω) ⟶ X) :
     comapCoefficientPoint.{u, w} f s ≅ coefficientPointSmallEtale.{u, w} (s ≫ f) where
@@ -111,7 +127,12 @@ private def comapCoefficientPointIso.{w}
     apply GrothendieckTopology.Point.hom_ext
     exact (smallEtaleCoefficientFiberIso.{u, w} f s).inv_hom_id
 
-private def comapCoefficientSheafFiberIso.{w}
+/-- For a scheme morphism `f : X ⟶ Y` and a geometric point
+`s : Spec (.of Ω) ⟶ X` over a separably closed field, the stalk functor on
+abelian sheaves at `comapCoefficientPoint f s` is naturally isomorphic to
+the stalk functor at `coefficientPointSmallEtale (s ≫ f)`. Coefficients lie
+in `AddCommGrpCat.{max u w}`. -/
+def comapCoefficientSheafFiberIso.{w}
     {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (f : X ⟶ Y) (s : Spec (.of Ω) ⟶ X) :
     (comapCoefficientPoint.{u, w} f s).sheafFiber (A := AddCommGrpCat.{max u w}) ≅
@@ -127,7 +148,12 @@ private def comapCoefficientSheafFiberIso.{w}
       (comapCoefficientPointIso.{u, w} f s).inv_hom_id,
       GrothendieckTopology.Point.Hom.sheafFiber_id]
 
-private def comapCoefficientStalkIso.{w}
+/-- For a scheme morphism `f : X ⟶ Y` and a geometric point
+`s : Spec (.of Ω) ⟶ X` over a separably closed field, inverse image along `f`
+followed by the coefficient stalk at `s` is naturally isomorphic to the stalk
+at `comapCoefficientPoint f s` on `Y`. Coefficients lie in
+`AddCommGrpCat.{max u w}`. -/
+def comapCoefficientStalkIso.{w}
     {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (f : X ⟶ Y) (s : Spec (.of Ω) ⟶ X) :
     DerivedSections.smallEtaleInverseImageAbelian.{u, w} f ⋙
@@ -349,11 +375,11 @@ private theorem comapCoefficientStalkIso_toPresheafFiber.{w}
   have hu : (a.comp b).unit.app F ≫
       (Φ.skyscraperSheafFunctor ⋙ smallEtaleDirectImageAbelian.{u, w} f).map
         (e.hom.app F) = c.unit.app F := by
-    simpa only [e, comapCoefficientStalkIso,
-      GrothendieckTopology.Point.sheafFiberComapIso, Iso.symm_hom,
-      conjugateIsoEquiv,
-      GrothendieckTopology.Point.skyscraperSheafFunctorCompSheafPushforwardContinuous,
-      Iso.refl_inv, NatTrans.id_app, Category.comp_id] using hunit.symm
+    change c.unit.app F ≫ (𝟙 _) =
+      (a.comp b).unit.app F ≫
+        (Φ.skyscraperSheafFunctor ⋙ smallEtaleDirectImageAbelian.{u, w} f).map
+          (e.hom.app F) at hunit
+    simpa only [Category.comp_id] using hunit.symm
   have hh : a.unit.app F ≫ (smallEtaleDirectImageAbelian.{u, w} f).map
       (b.homEquiv (L.obj F) _ (e.hom.app F)) = c.unit.app F := by
     simpa only [Adjunction.comp_unit_app, Adjunction.homEquiv_apply,
@@ -389,7 +415,19 @@ private theorem comapCoefficientSheafFiberIso_toPresheafFiber.{w}
   exact Δ.toPresheafFiber_presheafFiberDesc
     (fun W z => Ψ.toPresheafFiber W
       ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app W z) F.obj)
-    (by cat_disch) V x
+    (by
+      intro W W' g z
+      have hindex :
+          (smallEtaleCoefficientFiberIso.{u, w} f s).hom.app W'
+              (Δ.fiber.map g z) =
+            Ψ.fiber.map g
+              ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app W z) := by
+        simpa only [ConcreteCategory.comp_apply] using
+          ConcreteCategory.congr_hom
+            ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.naturality g) z
+      exact (Ψ.toPresheafFiber_w g
+        ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app W z) F.obj).trans
+          (congrArg (fun y => Ψ.toPresheafFiber W' y F.obj) hindex.symm)) V x
 
 /-- For an abelian sheaf `F` and a geometric fiber element `x` over `V`, the
 inverse-image unit followed by the stalk comparison sends the germ of a
@@ -423,7 +461,7 @@ private theorem smallEtaleInverseImageStalkIso_hom_eq_leftAdjointUniq.{w}
         ((coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheafAdjunction
           (A := AddCommGrpCat.{max u w}))).hom := by
   apply NatTrans.ext
-  intro F
+  funext F
   let L := smallEtaleInverseImageAbelian.{u, w} f
   let Φ := coefficientPointSmallEtale.{u, w} s
   let Ψ := coefficientPointSmallEtale.{u, w} (s ≫ f)
@@ -452,7 +490,7 @@ private theorem smallEtaleInverseImageStalkIso_hom_eq_leftAdjointUniq.{w}
     (b.homEquiv (L.obj F) _ (e.hom.app F))) ≫ q.hom.app (Ψ.sheafFiber.obj F) = c.unit.app F
   apply (sheafToPresheaf Y.smallEtaleTopology AddCommGrpCat.{max u w}).map_injective
   apply NatTrans.ext
-  intro W
+  funext W
   apply Pi.hom_ext
   intro y
   let V := W.unop
