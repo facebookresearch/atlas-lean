@@ -50,14 +50,16 @@ Sources: C. Grumbach, F. N. Reurik, J. Segura, D. Franco, and F. M. Hilker,
  two-patch models*, J. Math. Biol. 87 (2023), article 60,
 https://doi.org/10.1007/s00285-023-01984-8, journal edition pp. 5, 13–15 and 31–33,
 Equations (3)–(4), §4.1 (isolated baseline, Theorem 2 and Remark 2), and Appendix C.
-The equilibrium ordering is from R. Arditi, C. Lobry and T. Sari (2015), equation (5), as
-reported in §4.1. The limits and continuous-time cases are from D. Gao and Y. Lou (2022),
-Theorems 2.4–2.5 as reported in Appendix C, and their introduction, model (1.1), gives attraction
-of positive trajectories (https://doi.org/10.1016/j.tpb.2022.05.003). Derived here for the boundary
-initial conditions: the positive-rate field points into the positive quadrant at each nonzero
-point of an axis, while at zero rate the scalar logistic equations are independent. -/
+The equilibrium ordering is from R. Arditi, C. Lobry and T. Sari, Theor. Popul. Biol. 106
+(2015), 45–59, https://doi.org/10.1016/j.tpb.2015.10.001, §2, Eq. (5), as also reported in §4.1.
+The limits and continuous-time cases are from D. Gao and Y. Lou (2022), Theorems 2.4–2.5 as
+reported in Appendix C, and their introduction, for model (1.1), states that the positive
+equilibrium is unique and attracts all positive trajectories
+(https://doi.org/10.1016/j.tpb.2022.05.003). The sources do not prove convergence from a nonzero
+point of an axis at positive dispersal, the invariance of the axes at zero dispersal, or that at
+zero dispersal a solution starting on an axis does not converge to $(K_A,K_B)$. -/
 public theorem_wanted dispersalResponse (rA rB KA KB : ℝ)
-    (_hrA : 0 < rA) (_hrB : 0 < rB) (_hKA : 0 < KA) (_hK : KA < KB) :
+    (hrA : 0 < rA) (hrB : 0 < rB) (hKA : 0 < KA) (hK : KA < KB) :
     let field (δ : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
       (rA * z.1 * (1 - z.1 / KA) - δ * (z.1 - z.2),
         rB * z.2 * (1 - z.2 / KB) - δ * (z.2 - z.1))
