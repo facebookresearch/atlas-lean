@@ -78,8 +78,10 @@ private theorem expands : IsTriangleExpansion twoLeafDiamond.graph expandedDiamo
     change ∀ z : Fin 8, q z = 2 ↔ z = 2 ∨ z = 3 ∨ z = 4
     dsimp only [q]
     decide
-  all_goals simp only [q, ExistsUnique, expandedGraph, SimpleGraph.sup_adj,
-    SimpleGraph.pathGraph_adj, SimpleGraph.fromEdgeSet_adj] <;> decide
+  all_goals
+    simp only [q, ExistsUnique, expandedGraph, SimpleGraph.sup_adj, SimpleGraph.pathGraph_adj,
+      SimpleGraph.fromEdgeSet_adj]
+    decide
 
 example : Move twoLeafDiamond expandedDiamond ∧ Move expandedDiamond twoLeafDiamond :=
   ⟨Or.inr (Or.inl expands), Or.inr (Or.inr expands)⟩
