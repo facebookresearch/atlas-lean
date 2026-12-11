@@ -67,10 +67,10 @@ theorem coupled_boundary_stability {m : ℕ} {z E : ℝ} (hz : 0 ≤ z) (hE : 0 
     have hj' : (j : ℝ) * z ≤ 1 := (mul_le_mul_of_nonneg_right (by exact_mod_cast hj) hz).trans hm
     rw [abs_mul, abs_of_nonneg hz]
     nlinarith [mul_le_mul_of_nonneg_left h hz, mul_le_mul_of_nonneg_right hj' hE]
-  have tracks (f : ℕ → ℝ) (hd : ∀ i < m, |f (i+1) - f i - z * u 0| ≤ 3 * E)
+  have tracks (f : ℕ → ℝ) (hd : ∀ i < m, |f (i + 1) - f i - z * u 0| ≤ 3 * E)
       (j : ℕ) (hj : j ≤ m) : |f j - f 0 - j * z * u 0| ≤ 3 * m * E := by
     let t i := f i - i * z * u 0
-    have hstep (i : ℕ) (hi : i < m) : |t (i+1) - t i| ≤ 3 * E := by
+    have hstep (i : ℕ) (hi : i < m) : |t (i + 1) - t i| ≤ 3 * E := by
       convert hd i hi using 1
       dsimp [t]
       push_cast
@@ -85,7 +85,7 @@ theorem coupled_boundary_stability {m : ℕ} {z E : ℝ} (hz : 0 ≤ z) (hE : 0 
     rw [show a - z * b + z * (b - u 0) = a - z * u 0 by ring] at ht
     linarith
   have hU := tracks u (fun i hi => step (h₁ i hi) (hg i (by omega)))
-  have hV := tracks v (fun i hi => step (h₂ i hi) (hg (i+1) hi))
+  have hV := tracks v (fun i hi => step (h₂ i hi) (hg (i + 1) hi))
   have he := hU m le_rfl
   rw [hu] at he
   have hn : 0 < 1 + (m : ℝ) * z := by positivity
