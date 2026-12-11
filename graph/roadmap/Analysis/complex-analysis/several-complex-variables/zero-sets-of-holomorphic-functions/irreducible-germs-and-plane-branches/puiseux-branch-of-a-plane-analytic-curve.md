@@ -1,6 +1,6 @@
 # A plane analytic curve admits a holomorphic branch after a power substitution
 
-In coordinates $(z,w)\in\mathbb C^2$, let a holomorphic map $f$ near $(0,0)$ cut out an analytic curve germ of dimension one there. Dimension one means that, near the origin, the largest complex dimension of a regular point of the set is one; a regular point of dimension $k$ is one near which, after permuting coordinates, the set is the graph of a holomorphic map of $k$ complex variables. Assume $w\mapsto f(0,w)$ has an isolated zero at $w=0$. Then for some positive integer $k$ and some holomorphic $g$ near $0\in\mathbb C$, with $g(0)=0$,
+In coordinates $(z,w)\in\mathbb C^2$, let a holomorphic map $f$ from a neighborhood of $(0,0)$ to $\mathbb C^\ell$ cut out an analytic curve germ of dimension one there. Dimension one means that, near the origin, the largest complex dimension of a regular point of the set is one; a regular point of dimension $k$ is one near which, after permuting coordinates, the set is the graph of a holomorphic map of $k$ complex variables. Assume $w\mapsto f(0,w)$ has an isolated zero at $w=0$. Then for some positive integer $k$ and some holomorphic $g$ near $0\in\mathbb C$, with $g(0)=0$,
 
 $$f(\xi^k,g(\xi))=0\quad\text{for all sufficiently small }\xi.$$
 
@@ -15,12 +15,12 @@ The equations defining the curve need not be polynomial. The conclusion gives a 
 ## Proof depends on
 
 - [Finite irreducible decomposition of an analytic germ](finite-irreducible-decomposition.md): select an irreducible one-dimensional component through the origin before continuing its local sheets.
-- [Order of an element of a group](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md): continuation around zero permutes a finite set of sheets. Taking $k$ a positive multiple of the permutation order makes the chosen sheet single valued after the power substitution.
+- [Order of an element of a group](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md): Continuation permutes finitely many sheets. Lebl chooses a positive power for which that permutation is the identity (Theorem 6.7.6, p. 195); the link defines its order.
 - [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../cauchy-theory/isolated-singularities/riemann-removable-singularity.md): the chosen branch stays in a bounded vertical neighborhood and the isolated central fiber is zero, so the puncture is removable with value zero.
 
 ## Expansion
 
-Attach the finite sheet description over the punctured base disc, obtained from the codimension-one case of Theorem 6.7.4 (Exercise 6.7.4, p. 194), and the sector gluing in Theorem 6.7.6, p. 195.
+Attach the finite-sheet description stated in Theorem 6.7.4, whose codimension-one proof is posed in Exercise 6.7.4, p. 194, and the sector gluing in Theorem 6.7.6, p. 195.
 
 ## Related topics
 
