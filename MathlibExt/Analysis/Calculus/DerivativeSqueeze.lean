@@ -30,9 +30,10 @@ functions, $S\subseteq\mathbb R$ and $c\in\mathbb R$. Suppose $f$ is bounded on 
 $g(c)=0$, and $g$ has derivative zero at $c$ relative to $S$. Then $fg$ also has derivative
 zero there relative to $S$.
 
-Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §4.1, Exercise 4.1.11,
-p. 160. The exercise asks for differentiability on an interval at a point of it; the arbitrary-set
-form and the derivative value are derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis I*,
+v6.3](https://www.jirka.org/ra/), §4.1, Exercise 4.1.11, p. 160. The exercise asks for
+differentiability on an interval at a point of it; the arbitrary-set form and the derivative value
+are derived here. -/
 theorem hasDerivWithinAt_zero_mul_of_bounded {f g : ℝ → ℝ} {S : Set ℝ} {c M : ℝ}
     (hb : ∀ x ∈ S, |f x| ≤ M) (hg : g c = 0) (hd : HasDerivWithinAt g 0 S c) :
     HasDerivWithinAt (fun x => f x * g x) 0 S c := by
@@ -47,9 +48,9 @@ functions with $h\le f\le g$ on $S\subseteq\mathbb R$ and $h(c)=f(c)=g(c)$ for a
 If $h$ and $g$ have the same derivative $D$ relative to $S$ at $c$, then $f$ has derivative
 $D$ there relative to $S$.
 
-Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §4.1, Exercise 4.1.12,
-p. 160, states the result on an interval at one of its points; the arbitrary-set form is derived
-here. -/
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §4.1, Exercise 4.1.12
+(posed as an exercise), p. 160, asks for the result on an interval at one of its points; the
+arbitrary-set form is derived here. -/
 theorem hasDerivWithinAt_of_sandwich {h f g : ℝ → ℝ} {S : Set ℝ} {c D : ℝ}
     (hle : ∀ x ∈ S, h x ≤ f x) (hge : ∀ x ∈ S, f x ≤ g x)
     (hval : h c = f c) (gval : g c = f c)
@@ -64,8 +65,8 @@ theorem hasDerivWithinAt_of_sandwich {h f g : ℝ → ℝ} {S : Set ℝ} {c D : 
 /-- **Squaring a linearly bounded function at the origin.** On $(-1,1)$ suppose that $f(x)=xh(x)$
 for a real function $h$ bounded there. Then $x\mapsto f(x)^2$ has derivative zero at $0$.
 
-Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §4.1, Exercise 4.1.13(a),
-p. 160. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis I*,
+v6.3](https://www.jirka.org/ra/), §4.1, Exercise 4.1.13(a), p. 160. -/
 theorem hasDerivAt_sq_zero_of_eq_mul_bounded {f h : ℝ → ℝ} {M : ℝ}
     (heq : ∀ x ∈ Ioo (-1 : ℝ) 1, f x = x * h x) (hb : ∀ x ∈ Ioo (-1 : ℝ) 1, |h x| ≤ M) :
     HasDerivAt (fun x => f x ^ 2) 0 0 := by
@@ -83,8 +84,8 @@ theorem hasDerivAt_sq_zero_of_eq_mul_bounded {f h : ℝ → ℝ} {M : ℝ}
 function $f$, continuous on $(-1,1)$ with $f(0)=0$, such that $x\mapsto f(x)^2$ is not
 differentiable at $0$.
 
-Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §4.1, Exercise 4.1.13(b),
-p. 160. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis I*,
+v6.3](https://www.jirka.org/ra/), §4.1, Exercise 4.1.13(b), p. 160. -/
 theorem exists_continuousOn_not_differentiableAt_sq_zero :
     ∃ f : ℝ → ℝ, ContinuousOn f (Ioo (-1) 1) ∧ f 0 = 0 ∧
       ¬ DifferentiableAt ℝ (fun x => f x ^ 2) 0 := by
