@@ -32,18 +32,33 @@ labelled by `X`, each labelled vertex of degree one and every unlabelled vertex 
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
 structure UnrootedNetwork (X : Type u) where
-  /-- The vertices, including both the taxa and the unlabelled vertices. -/
+  /-- The vertices, including both the taxa and the unlabelled vertices.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
   Vertex : Type u
+  /-- The vertex carrier is finite.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
   [finite : Finite Vertex]
-  /-- The underlying simple undirected graph. -/
+  /-- The underlying simple undirected graph.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
   graph : SimpleGraph Vertex
-  /-- Every pair of vertices can be joined by a walk. -/
+  /-- Every pair of vertices can be joined by a walk.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
   connected : graph.Connected
-  /-- The embedding assigning a distinct leaf to each taxon. -/
+  /-- The embedding assigning a distinct leaf to each taxon.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
   leaf : X ↪ Vertex
-  /-- A taxon labels a vertex of degree one. -/
+  /-- A taxon labels a vertex of degree one.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
   leaf_degree (x : X) : Nat.card (graph.neighborSet (leaf x)) = 1
-  /-- Each vertex without a taxon label has degree three. -/
+  /-- Each vertex without a taxon label has degree three.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
   internal_degree (v : Vertex) (hv : v ∉ Set.range leaf) : Nat.card (graph.neighborSet v) = 3
 
 attribute [instance] UnrootedNetwork.finite
@@ -56,6 +71,16 @@ namespace UnrootedNetwork
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5 (tier index, expressed as cycle rank). -/
 noncomputable def reticulation {X : Type u} (N : UnrootedNetwork X) : ℕ :=
   Nat.card N.graph.edgeSet + 1 - Nat.card N.Vertex
+
+/-- A finite connected unrooted binary network has reticulation number zero exactly when its
+underlying graph is a tree.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, proof of Theorem 3 and §5 (tier zero). -/
+theorem reticulation_eq_zero_iff_isTree {X : Type u} (N : UnrootedNetwork X) :
+    N.reticulation = 0 ↔ N.graph.IsTree := by
+  rw [SimpleGraph.isTree_iff_connected_and_card, and_iff_right N.connected, reticulation]
+  have := N.connected.card_vert_le_card_edgeSet_add_one
+  omega
 
 /-- Every finite connected unrooted binary network on `X` satisfies
 `|V| + 2 = 2 (|X| + r)`, where `r = |E| + 1 - |V|` is its reticulation number.
@@ -171,16 +196,14 @@ def NNI {X : Type u} (s t : Shape X) : Prop :=
   ∃ (N : UnrootedNetwork X) (H : SimpleGraph N.Vertex) (hc : H.Connected)
     (hl : ∀ x, Nat.card (H.neighborSet (N.leaf x)) = 1)
     (hi : ∀ w, w ∉ Set.range N.leaf → Nat.card (H.neighborSet w) = 3),
-    s = N.shape ∧ t = ({ N with graph := H, connected := hc, leaf_degree := hl,
-      internal_degree := hi } : UnrootedNetwork X).shape ∧ N.graph.IsNNI H
+    s = N.shape ∧ t = shape ⟨N.Vertex, N.finite, H, hc, N.leaf, hl, hi⟩ ∧ N.graph.IsNNI H
 
 /-- A single NNI on leaf-labelled network shapes is reversible.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 1(ii). -/
 theorem NNI.symm {X : Type u} {s t : Shape X} (h : NNI s t) : NNI t s := by
   obtain ⟨N, H, hc, hl, hi, rfl, rfl, h⟩ := h
-  let M : UnrootedNetwork X := { N with graph := H, connected := hc, leaf_degree := hl,
-    internal_degree := hi }
+  let M : UnrootedNetwork X := ⟨N.Vertex, N.finite, H, hc, N.leaf, hl, hi⟩
   exact ⟨M, N.graph, N.connected, N.leaf_degree, N.internal_degree, rfl, rfl, h.symm⟩
 
 private noncomputable def order {X : Type u} (s : Shape X) : ℕ :=
