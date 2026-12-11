@@ -36,8 +36,9 @@ $G$, and are pairwise disjoint, and each edge $ij$ of $H$ has an edge of $G$ bet
 $B_j$. The branch sets need not cover $G$, and $G$ may have edges between sets for nonadjacent
 vertices of $H$.
 
-Source: Reinhard Diestel, *Graph Theory*, 6th ed.,
-[§1.7, pp. 19–20](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf#page=19) (definition of a model). -/
+Source: S. Norin, *Graph Minor Theory* (2017), [§1.1, definition of a model, p. 2](https://www.math.mcgill.ca/snorin/math599w2017/Notes.pdf#page=2).
+Norin assigns disjoint connected subgraphs to the model vertices. Here each is represented by
+its vertex set with the induced graph; retaining extra edges does not affect connectedness. -/
 structure FinGraph.IsBranchSetModel (H G : FinGraph) (B : H.V → Set G.V) : Prop where
   connected (i) : (G.G.induce (B i)).Connected
   disjoint : Pairwise fun i j ↦ Disjoint (B i) (B j)
@@ -260,9 +261,9 @@ graphs $H$ and $G$, $H$ can be obtained from $G$, up to isomorphism, by vertex d
 deletions and edge contractions if and only if the vertices of $H$ index disjoint nonempty
 connected vertex sets of $G$ with an edge between the corresponding sets for each edge of $H$.
 
-Source: Reinhard Diestel, *Graph Theory*, 6th ed., §1.7, definition of a minor model, pp. 19–20,
-and Corollary 1.7.2, p. 20
-([Chapter 1](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf)). -/
+Source: S. Norin, *Graph Minor Theory* (2017), [§1.1, definition of a minor, p. 2, and Lemma 1.2, p. 3](https://www.math.mcgill.ca/snorin/math599w2017/Notes.pdf#page=3).
+The lemma identifies models by connected subgraphs with minors obtained by deletions and
+contractions, up to isomorphism. Here the branch sets carry the induced graphs. -/
 theorem isMinor_iff_exists_branchSetModel (H G : FinGraph.{u}) :
     IsMinor H G ↔ ∃ B, H.IsBranchSetModel G B :=
   ⟨exists_model_of_minor, fun ⟨_, h⟩ ↦ minor_of_model h⟩
