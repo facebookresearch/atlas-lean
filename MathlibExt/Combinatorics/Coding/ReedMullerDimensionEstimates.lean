@@ -20,9 +20,11 @@ import Mathlib.Tactic
 /-!
 # Counting bounded exponent vectors
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §9.4, Proposition 9.4.5, pp. 182–184.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §9.4, Proposition 9.4.5, pp. 182–184. The book bounds the exponent
+count and gives a polynomial comparison with universal constants. Here the half-integer bounds
+are expressed without rounding and the comparison uses different constants.
 -/
 
 namespace MathlibExt.Combinatorics.Coding
@@ -209,10 +211,11 @@ $\max(q^m,2\max(0,q^m-U(\max(0,m(q-1)-r))))$ if $2r≥m(q-1)$, and as
 $\max(2\binom mr,\lfloor(2r+m)/m\rfloor^m)$ otherwise. For the half-integer $L=B/2$ the three
 bounds are $L≤K≤U(r)≤8L^3$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §9.4, Proposition 9.4.5, pp. 182–184 (different universal
-constants). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §9.4, Proposition 9.4.5, pp. 182–184, gives a comparison with
+constants $c_1<3.1$, $c_2<8.2$ sufficient. Here the proved inequality is $U\le8L^3$ for the
+displayed lower estimate $L$; this does not establish the printed pair of constants. -/
 public theorem boundedExponentBounds_polynomial {q m : ℕ} (hq : 2 ≤ q) (hm : 1 ≤ m) (r : ℕ) :
     let U := fun t ↦ min (q ^ m) ((m + t).choose t)
     let B := if m * (q - 1) ≤ 2 * r then max (q ^ m) (2 * (q ^ m - U (m * (q - 1) - r)))
