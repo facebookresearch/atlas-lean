@@ -237,8 +237,14 @@ private lemma generator_iso : homologyWindingIso.inv = generator := by
   apply (cancel_mono homologyWindingIso.hom).mp
   exact homologyWindingIso.inv_hom_id.trans generator_winding.symm
 
--- The winding evaluation on the image of the positive turn. The comparison below identifies it
--- with the existing reduced sphere degree on any standard-sphere model.
+/-- **Homological degree of a self-map of the period-one circle.** For a continuous map
+$f:T\to T$ on $T=\mathbb R/\mathbb Z$, its degree is the integer winding of $f_*[\gamma]$
+in $H_1(T;\mathbb Z)$, where $\gamma(t)=t+\mathbb Z$ for $0\le t\le1$.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, p. 134, for degree defined by the top integral homology action, and
+§1.1, Theorem 1.7, pp. 29–30, for the positive one-turn loop. The expression using the
+winding coordinate on singular homology is derived here. -/
 def circleMapDegree (f : C(AddCircle (1 : ℝ), AddCircle (1 : ℝ))) : ℤ :=
   (generator ≫ push f ≫ homologyWinding) 1
 
@@ -279,6 +285,15 @@ theorem circleMapDegree_action (f : C(AddCircle (1 : ℝ), AddCircle (1 : ℝ)))
   change (e.inv ≫ push f) ≫ e.hom = (e.inv ≫ (circleMapDegree f • 𝟙 _)) ≫ e.hom
   erw [Category.assoc e.inv (push f), ht, comp_zsmul, Category.comp_id, zsmul_comp, e.inv_hom_id]
 
+/-- **The reduced sphere degree agrees with circle winding.** Let $f:T\to T$ be continuous
+on $T=\mathbb R/\mathbb Z$. Let $d$ be the winding number of the image under $f$ of the
+positive one-turn loop. For every homeomorphism $e:T\to S^1$, the degree endomorphism of
+$e\circ f\circ e^{-1}$ on $\widetilde H_1(S^1;\mathbb Z)\cong\mathbb Z$ is multiplication
+by $d$. No orientation condition on $e$ is needed.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, p. 134, for degree as the action on top integral homology. The comparison
+with winding for every identification of the two circle models is derived here. -/
 theorem sphereDegree_eq_winding (f : C(AddCircle (1 : ℝ), AddCircle (1 : ℝ)))
     (e : TopCat.of (AddCircle (1 : ℝ)) ≅ TopCat.sphere.{0} 1) :
     reducedSphereDegreeEndomorphism (AddCommGrpCat.of ℤ) 1 (e.inv ≫ TopCat.ofHom f ≫ e.hom) =
@@ -345,8 +360,9 @@ self-maps of $\mathbb R/\mathbb Z$ are freely homotopic if and only if they have
 integer degree on first singular homology. No basepoint is prescribed.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.2, p. 134, property (c) and its converse for maps of spheres of positive
-dimension. The circle case is proved here using real lifts. -/
+online edition, §2.2, p. 134, property (c) and its converse for maps of positive-dimensional
+spheres. The converse is proved in Corollary 4.25, p. 361. The circle case is proved here
+using real lifts. -/
 theorem homotopic_iff_circleMapDegree_eq (f g : C(AddCircle (1 : ℝ), AddCircle (1 : ℝ))) :
     f.Homotopic g ↔ circleMapDegree f = circleMapDegree g := by
   refine ⟨fun ⟨h⟩ => ?_, fun e => ?_⟩
