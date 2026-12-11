@@ -17,7 +17,7 @@ Here convergence to a proposed limit means that for each $\varepsilon>0$ all ter
 
 ## Proof depends on
 
-- [Squared Euclidean distance in the plane](../../../Geometry/euclidean-geometry/circles-and-conics/lune-of-hippocrates/euclidean-dist-sq.md): the Euclidean coordinate formula bounds either component of a difference by its length.
+- [Squared Euclidean distance in the plane](../../../Geometry/euclidean-geometry/circles-and-conics/lune-of-hippocrates/euclidean-dist-sq.md): for $w=p+iq$, complex modulus is Euclidean length, $|w|^2=p^2+q^2$, so both $|p|$ and $|q|$ are at most $|w|$.
 - [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality bounds the length of a difference by the sum of the two component errors.
 
 ## Sources

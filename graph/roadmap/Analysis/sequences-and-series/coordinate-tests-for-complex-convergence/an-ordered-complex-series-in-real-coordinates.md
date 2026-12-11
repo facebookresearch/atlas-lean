@@ -17,7 +17,7 @@ All three sums are limits of the first $N$ terms as $N\to\infty$: for each posit
 
 ## Proof depends on
 
-- [A complex sequence limit in real coordinates](a-complex-sequence-limit-in-real-coordinates.md): apply the sequence criterion to the three sequences of partial sums.
+- [A complex sequence limit in real coordinates](a-complex-sequence-limit-in-real-coordinates.md): the real-linear coordinate identification gives $S_N=X_N+iY_N$ for the sums of the first $N$ terms; apply the sequence criterion to these partial sums.
 
 ## Sources
 
