@@ -5,7 +5,6 @@ Dispersive decay, Keel–Tao Strichartz estimates, periodic Strichartz bounds, B
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](free-schrodinger-propagator-dispersive-decay.md)
 - [Unboundedness of the free Schrödinger propagator on $L^p$ for $1\le p<\infty$, $p\ne 2$](unboundedness-of-the-free-schrodinger-propagator-on-lp.md)
 - [Dispersive decay for the wave and Airy propagators](wave-and-airy-dispersive-decay.md)
-- [Spatial regularity of the three-dimensional Kirchhoff evolution](spatial-regularity-of-the-three-dimensional-kirchhoff-evolution.md)
 - [Strichartz admissible exponent pair](strichartz-admissible-pair.md)
 - [Keel–Tao abstract Strichartz estimate](keel-tao-abstract-strichartz-estimate.md)
 - [Strichartz estimates for Schrödinger and wave equations](schrodinger-wave-airy-strichartz-estimates.md)
