@@ -11,4 +11,4 @@ A classical solution here has continuous derivatives $u_t,u_x,u_{xx}$ in the pos
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=118), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §§3.2.1–3.2.3, (3.2.1)–(3.2.3), pp. 106–107, (3.2.11)–(3.2.12), p. 108, Remark 3.2.1(d), p. 109, and (3.2.16), p. 110.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=118), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §§3.2.1–3.2.3, (3.2.1)–(3.2.3), pp. 106–107, (3.2.11)–(3.2.12), p. 108, Remark 3.2.1(d), p. 109, and (3.2.16), p. 110. The trace regularity is the classical setting used here. Remark 3.2.1(d) states the growth bound on the solution and initial datum.
