@@ -267,7 +267,7 @@ theorem exchange_conj_iff [Semiring K] (M : Matrix (Fin n) (Fin n) K) :
     Fin.revPerm.permMatrix K * M * Fin.revPerm.permMatrix K = M ↔
       ∀ i j : Fin n, M i.rev j.rev = M i j := by
   change J K n * M * J K n = M ↔ _
-  rw [Matrix.ext_iff]
+  rw [← Matrix.ext_iff]
   simp only [J_right, J_left]
 
 open scoped Matrix.Norms.Operator in
