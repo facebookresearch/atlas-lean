@@ -134,8 +134,7 @@ example :
     exact (not_lt_of_ge zero_le_one) hs.2
   refine ⟨?_, ?_, hS, ?_, ?_⟩
   · rwa [hW, MetaMathlibExt.jacobianMatrix_fun_mulVec]
-  · change F 0 = 0
-    rw [hF, Matrix.mulVec_zero]
+  · exact (congrFun hF 0).trans (Matrix.mulVec_zero _)
   · simp [hS, OnlyGlobalStable]
   · intro x hx _
     refine ⟨hx, ?_⟩
