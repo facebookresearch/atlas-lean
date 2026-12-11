@@ -82,7 +82,7 @@ theorem summable_disjoint_interval_slope_energy {ι : Type*} [Countable ι] {a b
   have hs := h.summable.of_nonneg_of_le hn hle
   exact ⟨hs, (hs.tsum_le_tsum hle h.summable).trans_eq h.tsum_eq⟩
 
-/-- **Successive integer increments of a locally absolutely continuous function are p-summable.**
+/-- **Integer increments are p-summable for locally absolutely continuous f with derivative in Lᵖ.**
 Let $1\le p<\infty$. If $f:\mathbb R\to\mathbb R$ is absolutely continuous on every bounded
 closed interval and its derivative lies in $L^p(\mathbb R)$, then the sum over integers $n$
 of $|f(n+1)-f(n)|^p$ is finite. It is bounded by the integral of $|f'|^p$ on the real line.
