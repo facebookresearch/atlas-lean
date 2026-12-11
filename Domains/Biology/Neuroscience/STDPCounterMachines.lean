@@ -1297,7 +1297,7 @@ def detectorOutput (lines : List Bool) : Bool := threshold ((lines.count true : 
 
 private theorem detectorOutput_spec (lines : List Bool) (hn : 0 < lines.length) :
     detectorOutput lines = true ↔ ∀ b ∈ lines, b = true := by
-  simp only [detectorOutput, threshold, decide_eq_true_eq, le_div_iff₀ (Nat.cast_pos.mpr hn),
+  simp only [detectorOutput, threshold, decide_eq_true_eq, le_div_iff₀ (show (0 : ℚ) < lines.length from Nat.cast_pos.mpr hn),
     one_mul, Nat.cast_le]
   rw [show lines.length ≤ lines.count true ↔ lines.count true = lines.length from
     ⟨fun h => le_antisymm List.count_le_length h, fun h => h.ge⟩, List.count_eq_length]
@@ -1310,7 +1310,7 @@ their weighted sum. Returns all rows whose detection neuron spikes.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Fig. 13;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
 def circuitProbe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) (a : Option Bool) :=
-  let x := (stateTick lo hi η 0 0 (stateTick lo hi η 1 0 ⟨0,0,s.control⟩)).post
+  let x := (stateTick lo hi η 0 0 (stateTick lo hi η 1 0 ⟨0, 0, s.control⟩)).post
   M.rows.filter fun r =>
     let sel : ℚ := if r.label = a then 1 else 0
     let v := lo + r.src.val * η
@@ -1321,7 +1321,8 @@ def circuitProbe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k)
 private theorem circuitProbe_spec {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
     (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi)
     (c : Config m k) (phase : Bool) (a : Option Bool) :
-    circuitProbe M lo hi η (snapshot lo η c phase) a = probeRows M lo η (snapshot lo η c phase) a := by
+    circuitProbe M lo hi η (snapshot lo η c phase) a =
+      probeRows M lo η (snapshot lo η c phase) a := by
   let w := lo + c.state.val * η
   have hl : lo ≤ w := le_add_of_nonneg_right (by positivity)
   have ht : w ≤ hi := le_trans (by dsimp [w]; gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
@@ -1349,13 +1350,103 @@ private theorem circuitProbe_spec {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
   have ctr : ∀ j, threshold (if r.flags j then (cs j).nonzeroOut else (cs j).zeroOut) = true ↔
       r.flags j = threshold (cs j).nonzeroOut := flags
   by_cases ha : r.label = a
-  · simp only [ha, ↓reduceIte, mul_one, true_and, Bool.true_eq, Bool.eq_true_coe]
-    change (_ ∧ _ ∧ ∀ j, threshold (if r.flags j then (cs j).nonzeroOut else (cs j).zeroOut) = true) ↔ _
+  · simp only [ha, ↓reduceIte, mul_one, true_and]
+    change (_ ∧ _ ∧ ∀ j,
+      threshold (if r.flags j then (cs j).nonzeroOut else (cs j).zeroOut) = true) ↔ _
     simp only [ctr]
     rfl
   · simp only [ha, ↓reduceIte, mul_zero, zero_add, zero_sub, false_and, iff_false]
     intro h
     have hw : threshold w = false := decide_eq_false (by linarith : ¬1 ≤ w)
     simp_all
+
+/-- The sampled physical update for a fired detector: apply the actual three-tick state-cell
+recurrence along the addressed chain suffix and the corresponding counter-module clock ticks.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 9 and 11;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def circuitDrive {m k : ℕ} (lo hi η : ℚ) (s : Boundary k) (r : Row m k) (x : InputCells) :=
+  { driveRow lo hi η s r x with control :=
+      (chainTicks lo hi η (decide (r.src < r.dst)) (trainLength m r.src r.dst)
+        ⟨0, 0, s.control⟩).weight }
+
+/-- One sampled transition of the corrected circuit. The ε probe and, if necessary, the
+input-read and regular probe are followed by the selected state and counter pulse trains.
+The count returned is the occupied number of clock slots: 8 before an ε update, 18 before a
+regular update, and then the longer of the state train or the five-tick counter response.
+The actual interval may be padded with quiet ticks. Silence is distinct from executing ε.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 6–14 and Eqs. (5)–(8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def circuitBlock {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
+    Option (Option Bool × Boundary k) × ℕ :=
+  let update (a : Option Bool) (r : Row m k) x :=
+    (some (a, circuitDrive lo hi η s r x),
+      (if a.isSome then 18 else 8) + max 5 (3 * trainLength m r.src r.dst))
+  match circuitProbe M lo hi η s none with
+  | [r] => update none r (inputTick 0 0 0 0 s.input)
+  | _ => match readPorts s.input with
+    | (none, _) => (none, 11)
+    | (some b, x) => match circuitProbe M lo hi η s (some b) with
+      | [r] => update (some b) r x
+      | _ => (none, 18)
+
+private theorem drive_eq {m k : ℕ} {lo hi η : ℚ} (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (c : Config m k) (b : Bool) (r : Row m k) (x : InputCells) :
+    circuitDrive lo hi η (snapshot lo η c b) r x = driveRow lo hi η (snapshot lo η c b) r x := by
+  let w := lo + c.state.val * η
+  have hl : lo ≤ w := le_add_of_nonneg_right (by positivity)
+  have ht : w ≤ hi := le_trans (by dsimp [w]; gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
+  simp only [circuitDrive, chain_eval h₀ h₁ _ _ _ hl ht]
+  rfl
+
+private theorem circuit_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo) (h₁ : hi < 1)
+    (hη : 0 < η) (hh : lo + m * η ≤ hi) (c : Config m k) (phase : Bool) :
+    (circuitBlock M lo hi η (snapshot lo η c phase)).1 =
+      blockStep M lo hi η (snapshot lo η c phase) := by
+  simp only [circuitBlock, blockStep, circuitProbe_spec M h₀ h₁ hη hh,
+    drive_eq h₀ h₁ hη hh]
+  split <;> try rfl
+  all_goals split <;> try rfl
+  all_goals split <;> rfl
+
+private theorem train_bound (m i j : ℕ) : trainLength m i j ≤ m := by
+  unfold trainLength triggerIndex
+  omega
+
+/-- For every machine with `m+1` states and every physical boundary configuration, the
+occupied slots of a circuit block fit in `18 + max 5 (3m)` ticks, independent of input,
+transition, counter contents and run length. The bound includes zero state distance and `m=0`.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, clock spacing and Figs. 6–14;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+theorem circuitBlock_bound {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
+    (circuitBlock M lo hi η s).2 ≤ 18 + max 5 (3*m) := by
+  unfold circuitBlock
+  dsimp only
+  have hb (r : Row m k) : max 5 (3 * trainLength m r.src r.dst) ≤ max 5 (3*m) := by
+    gcongr
+    exact train_bound _ _ _
+  split <;> first | exact le_trans (by omega) (Nat.add_le_add_left (hb _) 18) | skip
+  all_goals split <;> try omega
+  all_goals split <;> first | exact Nat.add_le_add_left (hb _) 18 | omega
+
+/-- Execute the partial successor of one sampled circuit block, dropping only its clock-cost
+record and retaining the output label and all module states.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Eq. (5);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def circuitStep {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :=
+  (circuitBlock M lo hi η s).1
+
+private theorem sample_circuit {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
+    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) :
+    sample (circuitStep M lo hi η) (initialNetwork k lo w) i =
+      sample (blockStep M lo hi η) (initialNetwork k lo w) i := by
+  induction i with
+  | zero => rfl
+  | succ i ih =>
+    simp only [sample, ih]
+    obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
+    rw [h]
+    cases sample (machineStep M) (initial m k w) i with
+    | none => rfl
+    | some c => simp only [Option.map_some, Option.bind_some, circuitStep, circuit_eq M h₀ h₁ hη hh]
 
 end STDPCounterMachine
