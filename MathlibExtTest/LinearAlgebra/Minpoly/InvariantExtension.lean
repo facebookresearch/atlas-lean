@@ -14,7 +14,7 @@ open Module Polynomial
 
 namespace MathlibExtTest.LinearAlgebra.Minpoly.InvariantExtension
 
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   (T : End K V) (U : Submodule K V) (hU : U ≤ U.comap T)
 
 -- Annihilators need not be minimal: their product still annihilates the whole operator.

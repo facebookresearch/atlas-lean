@@ -10,7 +10,6 @@ module
 
 public import Mathlib.FieldTheory.Minpoly.Field
 public import Mathlib.LinearAlgebra.Quotient.Basic
-public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 /-!
 # The minimal polynomial of an operator with an invariant subspace
@@ -42,16 +41,18 @@ private theorem intertwine_aeval_apply {K V W : Type*} [Field K] [AddCommGroup V
       pow_apply_eq_iterate]
     exact congrArg (a • ·) (hf.iterate_right n x)
 
-/-- **A product bound for the minimal polynomial.** Let $T$ be an endomorphism of a
-finite-dimensional vector space $V$ and let $U$ be a $T$-invariant subspace. The minimal polynomial
-of $T$ divides the product of the minimal polynomial of the restriction to $U$ and that of the
-induced operator on $V/U$.
+/-- **A product bound for the minimal polynomial.** Let $T$ be an endomorphism of a vector
+space $V$ over a field and let $U$ be a $T$-invariant subspace. The minimal polynomial of $T$
+divides the product of the minimal polynomial of the restriction to $U$ and that of the induced
+operator on $V/U$. Here an operator annihilated by no nonzero polynomial has minimal polynomial
+zero.
 
 Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
-[§5B, Exercise 25(b), p. 153](https://linear.axler.net/LADR4e.pdf#page=167), for real or complex
-vector spaces. The extension to arbitrary fields is derived here. -/
+[§5B, Exercise 25(b), p. 153](https://linear.axler.net/LADR4e.pdf#page=167), for
+finite-dimensional real or complex vector spaces. The extension to arbitrary fields and to
+spaces of any dimension is derived here. -/
 theorem minpoly_dvd_minpoly_restrict_mul_minpoly_mapQ {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] (T : End K V) (U : Submodule K V) (hU : U ≤ U.comap T) :
+    [Module K V] (T : End K V) (U : Submodule K V) (hU : U ≤ U.comap T) :
     minpoly K T ∣ minpoly K (T.restrict hU) * minpoly K (U.mapQ U T hU) := by
   let S := T.restrict hU
   let Q := U.mapQ U T hU
