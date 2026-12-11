@@ -240,7 +240,8 @@ theorem deathBirth_critical_ratio {n N k : ℕ} (G : DonationGame n) (hN : 2 ≤
   have he (U V C : ℝ) : gradient .deathBirth k (V - C) (-C) U 0 +
       gradient .deathBirth k (V - C) (-C) U 1 = (k + 1 : ℝ) * V - (k - 1 : ℝ) * U - 2 * k * C := by
     dsimp [gradient]
-    field_simp [hkp.ne'] <;> ring
+    field_simp [hkp.ne']
+    ring
   rw [he, sub_lt_iff_lt_add, ← add_div, lt_div_iff₀ G.cost_pos]
   constructor <;> intro h <;> linarith only [h]
 

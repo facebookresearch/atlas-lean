@@ -32,7 +32,7 @@ example (G : DonationGame 0) {N k : ℕ} (hN : 2 ≤ N) (hk : 2 < k) {δ : ℝ} 
 
 private def mass (s : Fin 3) : StochasticMatrix.Distribution 1 where
   val j := if j = (if s = 2 then 0 else 1) then 1 else 0
-  nonneg j := by split <;> norm_num
+  nonneg j := by split_ifs <;> norm_num
   sum_one := by simp
 
 private def reset (s : Fin 3) : StochasticMatrix 1 where
@@ -45,7 +45,8 @@ private theorem reset_power (s : Fin 3) (t : ℕ) (i j : Fin 2) :
   induction t generalizing i with
   | zero => simp [StochasticMatrix.matPow, reset]
   | succ t ih =>
-    simp only [StochasticMatrix.matPow, ih, reset, ← Finset.sum_mul, (mass s).sum_one, one_mul]
+    change ∑ z, (mass s).val z * (reset s).matPow (t + 1) z j = (mass s).val j
+    simp only [ih, ← Finset.sum_mul, (mass s).sum_one, one_mul]
 
 private noncomputable def feedback : DonationGame 1 where
   cost := 1
@@ -79,7 +80,7 @@ example : pairMoments .birthDeath 500 4 (1 / 1000) 3 (-1) 2 (1 / 2) =
 -- The same feedback is exactly at the strict pairwise-comparison threshold, not above it.
 example : ¬ 1 - cooperatorFixation feedback .pairwiseComparison 500 8 (1 / 1000) (1 - 1 / 500) <
     cooperatorFixation feedback .pairwiseComparison 500 8 (1 / 1000) (1 / 500) := by
-  rw [benefit_gap_gt_twice_cost feedback (Or.inr rfl)
+  apply mt (benefit_gap_gt_twice_cost (N := 500) (k := 8) (δ := 1 / 1000) feedback (Or.inr rfl)
     (fun _ => by norm_num [feedback, reset, mass]) (fun _ => by norm_num [feedback, reset, mass])
-    (by decide) (by decide) (by norm_num)]
+    (by decide) (by decide) (by norm_num)).mp
   norm_num [feedback]
