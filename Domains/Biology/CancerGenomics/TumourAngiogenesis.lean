@@ -44,8 +44,10 @@ with positive parameters: intrinsic growth rates $\alpha_1, \alpha_2, \alpha_3, 
 mortality rates $\mu_1, \dots, \mu_5$, carrying capacities $k_1, \dots, k_4$, the transfer rate
 $\delta$ from pre-angiogenesis to angiogenesis cells, the sprouting rate $\gamma$, and the rates
 $\beta_1$ and $\beta_2$ of inhibition of normal cells by cancer cells and of cancer cells by normal
-cells. This module locates the model's cancer-free and coexistence equilibria and proves that the
-cancer-free equilibrium is locally asymptotically stable.
+cells. This module gives the cancer-free equilibrium $Q_0 = (C_0, E_0, 0, 0, 0)$, with
+$C_0 = k_1(\alpha_1 - \mu_1)/\alpha_1$ and $E_0 = k_2(\alpha_2 - \mu_2)/\alpha_2$, and every
+equilibrium with all five coordinates positive, and proves that $Q_0$ is locally asymptotically
+stable when $\alpha_1 > \mu_1$ and $\alpha_2 > \mu_2$.
 
 ## Main definitions
 
@@ -92,7 +94,8 @@ cancer-free equilibrium is locally asymptotically stable.
 * H. M. Yang, *Mathematical modeling of solid cancer growth with angiogenesis*, Theoretical
   Biology and Medical Modelling 9 (2012), 2, <https://doi.org/10.1186/1742-4682-9-2>, read on
   PubMed Central (PMC3344686): Methods, system (1) and Table 1; "Steady states", (3)–(7); "Local
-  stability analysis", the eigenvalues at the trivial equilibrium.
+  stability analysis", the Jacobian at the trivial equilibrium and its eigenvalues; Appendix A
+  ("Non-trivial equilibrium point"), items 2 and 3, the degree of $f - g$ with $g = g_1 + g_2$.
 -/
 
 @[expose] public noncomputable section
@@ -237,7 +240,14 @@ epithelial cells, the $5 \times 5$ matrix, in the order $(C, E, T, P, A)$ of row
 diagonal entries $-(\alpha_1 - \mu_1)$, $-(\alpha_2 - \mu_2)$, $-(\mu_3 + \beta_2 C_0)$,
 $-(\delta + \mu_4)$ and $-\mu_5$, the entries $-\beta_1 C_0$, $-\gamma E_0$ and $\gamma E_0$ of
 column $T$ in the rows $C$, $E$ and $P$, the entry $\delta$ of column $P$ in row $A$, and all other
-entries $0$. -/
+entries $0$.
+
+Source: H. M. Yang, "Mathematical modeling of solid cancer growth with angiogenesis", Theoretical
+Biology and Medical Modelling 9 (2012), 2, https://doi.org/10.1186/1742-4682-9-2, "Local stability
+analysis", the Jacobian $\bar J^0$ at the trivial equilibrium point, whose eigenvalues are stated
+there for the rates and carrying capacities of Table 1 with $\alpha_1 > \mu_1$ and
+$\alpha_2 > \mu_2$; here these are positive real numbers, and the entries of the matrix are derived
+here from system (1). -/
 def cancerFreeJacobian : Matrix (Fin 5) (Fin 5) ℝ :=
   !![-(p.α₁ - p.μ₁), 0, -(p.β₁ * (p.k₁ * (p.α₁ - p.μ₁) / p.α₁)), 0, 0;
     0, -(p.α₂ - p.μ₂), -(p.γ * (p.k₂ * (p.α₂ - p.μ₂) / p.α₂)), 0, 0;
@@ -479,8 +489,8 @@ private theorem isHurwitz_of_charpoly {J : Matrix (Fin 5) (Fin 5) ℝ} {a b c d 
 positive parameters (growth rates $\alpha_1, \alpha_2, \alpha_3, \varepsilon$, mortality rates
 $\mu_1, \dots, \mu_5$, carrying capacities $k_1, \dots, k_4$, the transfer rate $\delta$, the
 sprouting rate $\gamma$ and the inhibition rates $\beta_1, \beta_2$), consider the system
-$\dot x = F(x)$ for the state $x = (C, E, T, P, A)$ of concentrations of normal, epithelial, cancer,
-pre-angiogenesis and angiogenesis cells, with
+$\dot x = F(x)$ for the state $x = (C, E, T, P, A) \in \mathbb{R}^5$ (coordinates of any sign) of
+concentrations of normal, epithelial, cancer, pre-angiogenesis and angiogenesis cells, with
 
 $$\begin{aligned}
 \dot C &= \alpha_1 C (1 - C/k_1) - \beta_1 C T - \mu_1 C, &
@@ -498,15 +508,15 @@ $E_0 = k_2(\alpha_2 - \mu_2)/\alpha_2$ and $Q_0 = (C_0, E_0, 0, 0, 0)$. Then:
   of rows and columns, with diagonal entries $-(\alpha_1 - \mu_1)$, $-(\alpha_2 - \mu_2)$,
   $-(\mu_3 + \beta_2 C_0)$, $-(\delta + \mu_4)$ and $-\mu_5$, the entries $-\beta_1 C_0$,
   $-\gamma E_0$ and $\gamma E_0$ of column $T$ in the rows $C$, $E$ and $P$, the entry $\delta$ of
-  column $P$ in row $A$, and all other entries $0$, has as
-  characteristic polynomial the product of $X + \mu_5$, $X + \mu_4 + \delta$,
-  $X + \mu_3 + \beta_2 C_0$, $X + \alpha_1 - \mu_1$ and $X + \alpha_2 - \mu_2$, so its eigenvalues
-  are $-\mu_5$, $-(\mu_4 + \delta)$, $-(\mu_3 + \beta_2 C_0)$, $-(\alpha_1 - \mu_1)$ and
-  $-(\alpha_2 - \mu_2)$, all negative;
+  column $P$ in row $A$, and all other entries $0$, has as characteristic polynomial the product of
+  $X + \mu_5$, $X + \mu_4 + \delta$, $X + \mu_3 + \beta_2 C_0$, $X + \alpha_1 - \mu_1$ and
+  $X + \alpha_2 - \mu_2$, whose roots $-\mu_5$, $-(\mu_4 + \delta)$, $-(\mu_3 + \beta_2 C_0)$,
+  $-(\alpha_1 - \mu_1)$ and $-(\alpha_2 - \mu_2)$ are the eigenvalues of $J$;
+* $J$ is Hurwitz: every eigenvalue of $J$ has negative real part;
 * there is $r > 0$ such that every state $x_0$ with $\|x_0 - Q_0\| < r$ is the initial state of a
   forward solution, a curve $x$ with $x(0) = x_0$ and derivative $F(x(t))$ at every time $t \ge 0$;
-* $Q_0$ is Lyapunov stable (for every $\epsilon > 0$ there is $r > 0$ such that every forward
-  solution with $\|x(0) - Q_0\| < r$ satisfies $\|x(t) - Q_0\| < \epsilon$ for all $t \ge 0$),
+* $Q_0$ is Lyapunov stable (for every $\eta > 0$ there is $r > 0$ such that every forward
+  solution with $\|x(0) - Q_0\| < r$ satisfies $\|x(t) - Q_0\| < \eta$ for all $t \ge 0$),
   every forward solution that starts within some distance $r > 0$ of $Q_0$ converges to $Q_0$, and
   $Q_0$ is locally exponentially stable: there are $r, M, \kappa > 0$ with
   $\|x(t) - Q_0\| \le M e^{-\kappa t}\|x(0) - Q_0\|$ for every forward solution with
@@ -516,12 +526,12 @@ Distances use the maximum norm on $\mathbb{R}^5$.
 
 Source: H. M. Yang, "Mathematical modeling of solid cancer growth with angiogenesis", Theoretical
 Biology and Medical Modelling 9 (2012), 2, https://doi.org/10.1186/1742-4682-9-2, "Steady states",
-(3), and "Local stability analysis", the eigenvalues at the trivial equilibrium point and its local
-asymptotic stability, which are stated there for the rates and carrying capacities of Table 1 with
-$\alpha_1 > \mu_1$ and $\alpha_2 > \mu_2$; here these are positive real numbers with
-$\alpha_1 > \mu_1$ and $\alpha_2 > \mu_2$, and the characteristic polynomial, the existence of
-nearby forward solutions, the exponential estimate and the proofs are derived here, by Lyapunov's
-indirect method. -/
+(3), and "Local stability analysis", the characteristic equation $\det(\bar J - \lambda I) = 0$, its
+roots at the trivial equilibrium point and the point's local asymptotic stability, which are stated
+there for the rates and carrying capacities of Table 1 with $\alpha_1 > \mu_1$ and
+$\alpha_2 > \mu_2$; here these are positive real numbers with $\alpha_1 > \mu_1$ and
+$\alpha_2 > \mu_2$, and the existence of nearby forward solutions, the exponential estimate and the
+proofs are derived here, by Lyapunov's indirect method. -/
 theorem cancerFree_stability (h₁ : p.μ₁ < p.α₁) (h₂ : p.μ₂ < p.α₂) :
     0 < p.cancerFree 0 ∧ 0 < p.cancerFree 1 ∧ p.field p.cancerFree = 0 ∧
       HasFDerivAt p.field
@@ -753,8 +763,8 @@ private theorem coexistence_of_equilibrium {x : Fin 5 → ℝ} (hx : p.field x =
 positive parameters (growth rates $\alpha_1, \alpha_2, \alpha_3, \varepsilon$, mortality rates
 $\mu_1, \dots, \mu_5$, carrying capacities $k_1, \dots, k_4$, the transfer rate $\delta$, the
 sprouting rate $\gamma$ and the inhibition rates $\beta_1, \beta_2$), consider the system
-$\dot x = F(x)$ for the state $x = (C, E, T, P, A)$ of concentrations of normal, epithelial, cancer,
-pre-angiogenesis and angiogenesis cells, with
+$\dot x = F(x)$ for the state $x = (C, E, T, P, A) \in \mathbb{R}^5$ of concentrations of normal,
+epithelial, cancer, pre-angiogenesis and angiogenesis cells, with
 
 $$\begin{aligned}
 \dot C &= \alpha_1 C (1 - C/k_1) - \beta_1 C T - \mu_1 C, &
@@ -788,10 +798,11 @@ as polynomials in $T$. Then:
 Source: H. M. Yang, "Mathematical modeling of solid cancer growth with angiogenesis", Theoretical
 Biology and Medical Modelling 9 (2012), 2, https://doi.org/10.1186/1742-4682-9-2, "Steady states",
 (4)–(7), the non-trivial equilibrium point, the degrees of $f$, $g_1$ and $g_2$ and the constraints
-for its biological feasibility, which are stated there for the rates and carrying capacities of
-Table 1 and $\bar T$ the positive solution of (5); here these are positive real numbers, and the
-degree of $f - g_1 - g_2$, the description of every equilibrium with positive coordinates and the
-proofs are derived here. -/
+for its biological feasibility, and Appendix A ("Non-trivial equilibrium point"), items 2 and 3, the
+degree four of $f - g$ with $g = g_1 + g_2$, which are stated there for the rates and carrying
+capacities of Table 1 and $\bar T$ the positive solution of (5); here these are positive real
+numbers, and the description of every equilibrium with positive coordinates and the proofs are
+derived here. -/
 theorem coexistence_equilibria :
     (p.f - p.g₁ - p.g₂).natDegree = 4 ∧
       ∀ x : Fin 5 → ℝ, (p.field x = 0 ∧ ∀ i, 0 < x i) ↔
