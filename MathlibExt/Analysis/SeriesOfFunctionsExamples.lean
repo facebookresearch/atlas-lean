@@ -263,37 +263,43 @@ theorem tendstoUniformlyOn_sum_bumps_and_not_summable_sup :
     rw [← summable_nat_add_iff 1] at h
     simpa using h
 
-/-- **Series of increasing functions on the unit interval converge uniformly.** Let
-$f_n:[0,1]\to\mathbb R$ be increasing functions such that $\sum_nf_n(x)$ converges for every
-$x\in[0,1]$. Then the partial sums $\sum_{n<N}f_n$ converge uniformly on $[0,1]$ to
-$\sum_nf_n$.
+/-- **Pointwise convergence of series of increasing functions is uniform on the unit interval.**
+Let $f_n:[0,1]\to\mathbb R$ be increasing functions and $F:[0,1]\to\mathbb R$ such that the
+partial sums $\sum_{n<N}f_n(x)$ converge to $F(x)$ for every $x\in[0,1]$. Then these partial
+sums converge to $F$ uniformly on $[0,1]$.
 
 Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.2.9, p. 152,
 https://www.jirka.org/ra/. -/
-theorem tendstoUniformlyOn_tsum_of_monotoneOn {f : ℕ → ℝ → ℝ}
+theorem tendstoUniformlyOn_partialSums_of_monotoneOn {f : ℕ → ℝ → ℝ} {F : ℝ → ℝ}
     (hmono : ∀ n, MonotoneOn (f n) (Icc 0 1))
-    (hsum : ∀ x ∈ Icc (0 : ℝ) 1, Summable (fun n ↦ f n x)) :
-    TendstoUniformlyOn (fun N x ↦ ∑ n ∈ Finset.range N, f n x) (fun x ↦ ∑' n, f n x) atTop
-      (Icc 0 1) := by
+    (h : ∀ x ∈ Icc (0 : ℝ) 1,
+      Tendsto (fun N ↦ ∑ n ∈ Finset.range N, f n x) atTop (𝓝 (F x))) :
+    TendstoUniformlyOn (fun N x ↦ ∑ n ∈ Finset.range N, f n x) F atTop (Icc 0 1) := by
+  let S (N : ℕ) (x : ℝ) := ∑ n ∈ Finset.range N, f n x
   have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
-  have hrem : ∀ x ∈ Icc (0 : ℝ) 1, ∀ N, ∑' n, f n x - ∑ n ∈ Finset.range N, f n x =
-      ∑' n, f (n + N) x := fun x hx N ↦ by
-    rw [← (hsum x hx).sum_add_tsum_nat_add N, add_sub_cancel_left]
-  have hmonoR : ∀ N, ∀ x ∈ Icc (0 : ℝ) 1, ∑' n, f (n + N) 0 ≤ ∑' n, f (n + N) x ∧
-      ∑' n, f (n + N) x ≤ ∑' n, f (n + N) 1 := fun N x hx ↦
-    ⟨((summable_nat_add_iff N).2 (hsum 0 h0)).tsum_le_tsum
-      (fun n ↦ hmono _ h0 hx hx.1) ((summable_nat_add_iff N).2 (hsum x hx)),
-     ((summable_nat_add_iff N).2 (hsum x hx)).tsum_le_tsum
-      (fun n ↦ hmono _ hx h1 hx.2) ((summable_nat_add_iff N).2 (hsum 1 h1))⟩
+  -- the tails `F - S N` are limits of finite sums of increasing functions
+  have tailLim (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) (N : ℕ) :
+      Tendsto (fun M : ℕ ↦ ∑ j ∈ Finset.range M, f (N + j) x) atTop (𝓝 (F x - S N x)) := by
+    have h' := ((h x hx).comp (tendsto_add_atTop_nat N)).sub_const (S N x)
+    refine h'.congr fun M ↦ ?_
+    change (∑ n ∈ Finset.range (M + N), f n x) - (∑ n ∈ Finset.range N, f n x) = _
+    rw [Nat.add_comm M N, sum_range_add, add_sub_cancel_left]
+  have monoTail (N : ℕ) : MonotoneOn (fun x ↦ F x - S N x) (Icc 0 1) := by
+    intro x hx y hy hxy
+    apply le_of_tendsto_of_tendsto' (tailLim x hx N) (tailLim y hy N)
+    exact fun M ↦ sum_le_sum fun j _ ↦ hmono (N + j) hx hy hxy
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
-  filter_upwards [(tendsto_sum_nat_add fun n ↦ f n 0).eventually (Metric.ball_mem_nhds 0 hε),
-    (tendsto_sum_nat_add fun n ↦ f n 1).eventually (Metric.ball_mem_nhds 0 hε)] with N hN0 hN1
-    x hx
-  rw [Real.dist_eq, sub_zero, abs_lt] at hN0 hN1
-  rw [Real.dist_eq, hrem x hx N, abs_lt]
-  obtain ⟨hl, hu⟩ := hmonoR N x hx
+  filter_upwards [(h 0 h0).eventually (Metric.ball_mem_nhds _ hε),
+    (h 1 h1).eventually (Metric.ball_mem_nhds _ hε)] with N hN0 hN1
+  intro x hx
+  change dist (F x) (S N x) < ε
+  have hlo := monoTail N h0 hx hx.1
+  have hup := monoTail N hx h1 hx.2
+  change dist (S N 0) (F 0) < ε at hN0
+  change dist (S N 1) (F 1) < ε at hN1
+  simp only [Real.dist_eq, abs_lt] at *
   constructor <;> linarith
 
 /-- **The series of decaying exponentials is differentiable.** For every $x>0$ the series

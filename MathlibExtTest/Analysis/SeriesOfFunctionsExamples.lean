@@ -42,9 +42,21 @@ example : ¬ Summable (fun n : ℕ ↦ sSup ((fun x ↦
 -- Increasing functions: the series of `x / 2 ^ n` converges uniformly on the unit interval.
 example : TendstoUniformlyOn (fun N x ↦ ∑ n ∈ Finset.range N, x * (1 / 2 : ℝ) ^ n)
     (fun x ↦ ∑' n, x * (1 / 2 : ℝ) ^ n) atTop (Icc 0 1) :=
-  Real.tendstoUniformlyOn_tsum_of_monotoneOn
+  Real.tendstoUniformlyOn_partialSums_of_monotoneOn
     (fun n x _ y _ hxy ↦ mul_le_mul_of_nonneg_right hxy (by positivity))
-    (fun x _ ↦ (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left x)
+    (fun x _ ↦ ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left x).hasSum
+      |>.tendsto_sum_nat)
+
+-- Conditional convergence is enough: constant alternating harmonic terms, not absolutely summable.
+example : ∃ l : ℝ, TendstoUniformlyOn
+    (fun N (_ : ℝ) ↦ ∑ n ∈ Finset.range N, (-1) ^ n * (1 / ((n : ℝ) + 1))) (fun _ ↦ l) atTop
+    (Icc 0 1) := by
+  obtain ⟨l, hl⟩ := Antitone.tendsto_alternating_series_of_tendsto_zero
+    (f := fun n : ℕ ↦ 1 / ((n : ℝ) + 1))
+    (fun m n hmn ↦ one_div_le_one_div_of_le (by positivity)
+      (by exact_mod_cast Nat.add_le_add_right hmn 1)) tendsto_one_div_add_atTop_nhds_zero_nat
+  exact ⟨l, Real.tendstoUniformlyOn_partialSums_of_monotoneOn (fun n _ _ _ _ _ ↦ le_rfl)
+    (fun _ _ ↦ hl)⟩
 
 -- The exponential series is differentiable at `x = 1`.
 example : DifferentiableAt ℝ (fun x ↦ ∑' n : ℕ, Real.exp (-((n : ℝ) + 1) * x)) 1 :=
