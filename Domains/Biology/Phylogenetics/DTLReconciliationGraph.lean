@@ -9,6 +9,9 @@ module
 
 public import Batteries.Data.List.Basic
 public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Card
 public import Mathlib.Order.Defs.LinearOrder
 public import Mathlib.Data.Tree.Basic
 public import Mathlib.Logic.Relation
@@ -152,9 +155,10 @@ def cost {C : Type*} [AddMonoid C] (d t l : C) (es : List Event) : C :=
     | .loss _ => l
     | _ => 0).sum
 
-/-- From a finite list of reconciliations with their induced event sequences, retain all and only
-those whose cost is no greater than any cost in the input. With the list from `reconciliations`
-and nonnegative duplication, transfer and loss costs, these are the MPRs. Ties are retained.
+/-- Retain all entries with minimum event-sequence cost, including ties, using the supplied
+linear order on the additive monoid. For the list from `reconciliations` and ordinary nonnegative
+numerical duplication, transfer and loss costs, these are the maximum-parsimony reconciliations:
+commutativity of numerical addition makes the sum independent of the order of events.
 Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”. -/
 def minimumCost {C : Type*} [AddMonoid C] [LinearOrder C] (d t l : C)
     (rs : List (BinaryTree (List Bool) × List Event)) :
@@ -317,5 +321,41 @@ Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation traversal”, `
 def sourceMappings (leafMap : List Bool → List Bool)
     (mprs : List (BinaryTree (List Bool) × List Event)) : List Mapping :=
   (mprs.map fun r => ([], rootImage leafMap [] r.1)).eraseDups
+
+private def cherry : BinaryTree Unit := .node () .nil .nil
+
+private def paired : BinaryTree Unit := .node () cherry cherry
+
+private def leafSpecies (g : List Bool) : List Bool := [g.getLastD false]
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 2000000 in
+-- The kernel enumerates all mappings and compares their finite event sets with all traversals.
+/-- At zero duplication, transfer and loss cost, some finite rooted binary trees and leaf map
+have 15 optimal mappings but 17 traversal event sets. Every mapping's event set is represented,
+two traversal sets have no preimage, and no bijection between the two finite types exists.
+The species tree is `(A,B)` and both cherries of the gene tree have leaf labels `A,B` in order.
+The height certificate checks every source, so increasing the enumeration bound changes nothing.
+Sources: counterexample derived here from Mawhorter and Libeskind-Hadas (2019), “Maximum
+parsimony reconciliations” and “Reconciliation graphs and traversals”. -/
+theorem zero_cost_traversal_surplus :
+    ∃ (species gene : BinaryTree Unit) (leafMap : List Bool → List Bool) (h : ℕ),
+      let rs := minimumCost (0 : ℕ) 0 0 (reconciliations species gene leafMap)
+      let es := graphEvents rs
+      let starts := sourceMappings leafMap rs
+      let maps := (rs.map Prod.fst).toFinset
+      let encoded := (rs.map fun r => r.2.toFinset).toFinset
+      let walked := ((starts.flatMap (traversals es h)).map List.toFinset).toFinset
+      starts.all (exhausts es h) = true ∧ maps.card = 15 ∧ encoded.card = 15 ∧
+        walked.card = 17 ∧ encoded ⊆ walked ∧ (walked \ encoded).card = 2 ∧
+        ¬ Nonempty (↥maps ≃ ↥walked) := by
+  refine ⟨cherry, paired, leafSpecies, 4, ?_⟩
+  dsimp only
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, ?_⟩
+  rintro ⟨e⟩
+  have eq := Fintype.card_congr e
+  simp only [Fintype.card_coe] at eq
+  revert eq
+  decide
 
 end DTLReconciliation
