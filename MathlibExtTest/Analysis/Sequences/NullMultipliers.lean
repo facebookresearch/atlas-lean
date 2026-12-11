@@ -51,4 +51,17 @@ example : ∃ a : ℕ → ℝ, IsBounded (range a) ∧
     ¬ ∃ c : ℝ, Tendsto (fun n ↦ a n * (-2)) atTop (𝓝 c) :=
   exists_bounded_multiplier_of_nonzero_limit (b := fun _ ↦ (-2 : ℝ)) tendsto_const_nhds (by norm_num)
 
+-- Removing either hypothesis does not even guarantee an unspecified finite product limit.
+example : ¬ ∀ a b : ℕ → ℝ, Tendsto b atTop (𝓝 0) →
+    ∃ c : ℝ, Tendsto (fun n ↦ a n * b n) atTop (𝓝 c) := by
+  intro h
+  obtain ⟨a, b, _, hb, hf⟩ := exists_unbounded_mul_null_not_convergent
+  exact hf (h a b hb)
+
+example : ¬ ∀ (a b : ℕ → ℝ) (L : ℝ), IsBounded (range a) → L ≠ 0 → Tendsto b atTop (𝓝 L) →
+    ∃ c : ℝ, Tendsto (fun n ↦ a n * b n) atTop (𝓝 c) := by
+  intro h
+  obtain ⟨a, b, L, ha, hL, hb, hf⟩ := exists_bounded_mul_nonzero_limit_not_convergent
+  exact hf (h a b L ha hL hb)
+
 end NullMultipliersTest

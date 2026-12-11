@@ -118,4 +118,35 @@ theorem exists_bounded_multiplier_of_nonzero_limit {b : ℕ → ℝ} {L : ℝ}
     exact hL ((tendsto_nhds_unique (hb.comp ho.tendsto_atTop) hone).trans
       (tendsto_nhds_unique hz tendsto_const_nhds))
 
+/-- **An unbounded factor and a null factor can have a divergent product.**
+There exist real sequences $(a_n)$ and $(b_n)$ with $a$ unbounded and $b_n\to0$ such
+that $(a_n b_n)$ has no finite real limit.
+
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.12(b), p. 71,
+https://www.jirka.org/ra/. -/
+theorem exists_unbounded_mul_null_not_convergent :
+    ∃ a b : ℕ → ℝ, ¬ IsBounded (range a) ∧ Tendsto b atTop (𝓝 0) ∧
+      ¬ ∃ c : ℝ, Tendsto (fun n ↦ a n * b n) atTop (𝓝 c) := by
+  have hnat : ¬ IsBounded (range (Nat.cast : ℕ → ℝ)) := by
+    intro hb
+    obtain ⟨C, hC⟩ := hb.bddAbove
+    obtain ⟨k, hk⟩ := exists_nat_gt C
+    exact hk.not_ge (hC (mem_range_self k))
+  obtain ⟨b, _, _, hb, hu⟩ := exists_antitone_null_multiplier_of_unbounded hnat
+  exact ⟨Nat.cast, b, hnat, hb, fun ⟨_, hc⟩ ↦ hu (Metric.isBounded_range_of_tendsto _ hc)⟩
+
+/-- **A bounded factor and a factor with nonzero limit can have a divergent product.**
+There exist real sequences $(a_n)$ and $(b_n)$ and a nonzero real number $L$ such that
+$a$ is bounded, $b_n\to L$, and $(a_n b_n)$ has no finite real limit.
+
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.12(c), p. 71,
+https://www.jirka.org/ra/. -/
+theorem exists_bounded_mul_nonzero_limit_not_convergent :
+    ∃ (a b : ℕ → ℝ) (L : ℝ), IsBounded (range a) ∧ L ≠ 0 ∧ Tendsto b atTop (𝓝 L) ∧
+      ¬ ∃ c : ℝ, Tendsto (fun n ↦ a n * b n) atTop (𝓝 c) := by
+  have hneg : (-2 : ℝ) ≠ 0 := by norm_num
+  obtain ⟨a, ha, hprod⟩ := exists_bounded_multiplier_of_nonzero_limit
+    (b := fun _ ↦ (-2 : ℝ)) tendsto_const_nhds hneg
+  exact ⟨a, fun _ ↦ -2, -2, ha, hneg, tendsto_const_nhds, hprod⟩
+
 end Real
