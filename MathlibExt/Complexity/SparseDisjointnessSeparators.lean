@@ -40,9 +40,8 @@ separator contains the first input and its complement contains the second. Each 
 therefore specifies a single accepting rectangle.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, Claim 1.28 and proof, pp. 27–28.
-We round strictly upwards so the bound also covers a one-element input family. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem sparse_disjointness_cover (n k : ℕ) (hk : k ≤ n) :
     let t := ⌊(2 : ℝ)^(2*k) * Real.log ((n.choose k : ℝ)^2)⌋₊ + 1
     ∃ F : Fin t → Finset (Fin n), ∀ X Y : Finset (Fin n), X.card = k → Y.card = k →
