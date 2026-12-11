@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendPartitions
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondInternalCongruence
 public import Mathlib.Data.Nat.ModEq
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerProductPowPrimePowCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountCongruences
@@ -42,15 +43,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **Internal congruence modulo 3 for POND partitions.** Let $\mathrm{pond}(m)$ be the number
-of POND partitions of $m$. For every natural number $n$,
-$\mathrm{pond}(27n + 17) \equiv \mathrm{pond}(3n + 2) \pmod{3}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 3 (`jis-2024-24.4.7-thm-3`). -/
-public theorem_wanted pondCount_internal_congruence (n : ℕ) :
-    pondCount (27 * n + 17) ≡ pondCount (3 * n + 2) [MOD 3]
 
 /-- **Internal congruence modulo 3 for PEND partitions.** Let $\mathrm{pend}(m)$ be the number
 of PEND partitions of $m$. For every natural number $n$,
