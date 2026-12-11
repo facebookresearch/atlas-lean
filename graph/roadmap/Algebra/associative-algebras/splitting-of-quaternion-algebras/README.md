@@ -16,7 +16,7 @@
 
 - [The square of the imaginary part of a Hamilton quaternion](square-of-the-imaginary-part.md)
 - [Vanishing of the Hamilton norm over an ordered ring](vanishing-of-the-hamilton-norm.md)
-- [Inversion of Hamilton quaternions over an ordered field](inverse-of-a-hamilton-quaternion.md)
+- [The inverse operation on Hamilton quaternions over a field](inverse-of-a-hamilton-quaternion.md)
 
 For the coordinate definitions in the two-parameter presentation, see [Reduced trace](../../not-yet-classified/class-set-hecke/trd.md) and [Reduced norm](../../not-yet-classified/class-set-hecke/nrd.md). The corresponding quadratic identity is stated in [An element of $H_{a,b}$ is a root of its reduced characteristic polynomial](../../../Logic/model-theory/defining-the-integers-in-the-rationals/poonen-s-universal-existential-definition/sq-sub-two-mul-re-mul-add-norm-form.md).
 

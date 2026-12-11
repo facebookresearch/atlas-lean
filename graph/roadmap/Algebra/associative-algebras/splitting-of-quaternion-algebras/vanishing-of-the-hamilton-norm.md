@@ -1,6 +1,6 @@
 # Vanishing of the Hamilton norm over an ordered ring
 
-Let $R$ be a linearly ordered commutative ring with identity and a strict ring order: translation preserves strict inequalities and products of positive elements are positive. The Hamilton quaternion algebra has basis $1,i,j,k$ with $i^2=j^2=-1$ and $k=ij=-ji$. For any $q=x_0+x_1i+x_2j+x_3k$, the Hamilton norm $N_H(q)=x_0^2+x_1^2+x_2^2+x_3^2$ satisfies
+Let $R$ be a commutative ring with identity and a linear order such that $0<1$, translation preserves strict inequalities, and the product of two positive elements is positive. The Hamilton quaternion algebra has basis $1,i,j,k$ with $i^2=j^2=-1$ and $k=ij=-ji$. For any $q=x_0+x_1i+x_2j+x_3k$, the Hamilton norm $N_H(q)=x_0^2+x_1^2+x_2^2+x_3^2$ satisfies
 
 $$N_H(q)=0\quad\Longleftrightarrow\quad q=0.$$
 
