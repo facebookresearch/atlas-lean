@@ -31,9 +31,9 @@ Let $S$ be a subset of a topological space $X$ and $a$ a point of its boundary. 
 $f,g:X\to Y$ are continuous at $a$, with $Y$ Hausdorff. The function equal to $f$ on
 $S$ and to $g$ off $S$ is continuous at $a$ if and only if $f(a)=g(a)$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.2, Exercise 3.2.3, p. 127,
-https://www.jirka.org/ra/. The exercise treats two particular real formulas. The
-boundary-point criterion with Hausdorff target is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.2, Exercise 3.2.3, p. 127, https://www.jirka.org/ra/. The exercise treats two particular real
+formulas. The boundary-point criterion with Hausdorff target is derived here. -/
 theorem continuousAt_piecewise_iff_eq_on_frontier {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [T2Space Y] {s : Set X} {f g : X → Y} {a : X}
     (ha : a ∈ frontier s) (hf : ContinuousAt f a) (hg : ContinuousAt g a) :
@@ -66,9 +66,9 @@ open Classical in
 Let $F(x)=x$ for rational $x$ and $F(x)=x^2$ for irrational $x$. For any $a\in\mathbb R$,
 $F$ is continuous at $a$ if and only if $a=0$ or $a=1$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.2, Exercise 3.2.3, p. 127,
-https://www.jirka.org/ra/. The exercise asks about $1$ and $2$; the classification
-at all real points is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.2, Exercise 3.2.3, p. 127, https://www.jirka.org/ra/. The exercise asks about $1$ and $2$;
+the classification at all real points is derived here. -/
 theorem continuousAt_rat_id_irrational_sq_iff (a : ℝ) :
     ContinuousAt ((range (Rat.cast : ℚ → ℝ)).piecewise id (fun x : ℝ ↦ x ^ 2)) a ↔
       a = 0 ∨ a = 1 := by
@@ -86,8 +86,8 @@ open Classical in
 The real function taking the value $x$ on rational inputs $x$ and $x^2$ on irrational
 inputs is continuous at $1$ and discontinuous at $2$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.2, Exercise 3.2.3, p. 127,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.2, Exercise 3.2.3, p. 127, https://www.jirka.org/ra/. -/
 theorem rat_id_irrational_sq_continuousAt_one_not_two :
     let F := (range (Rat.cast : ℚ → ℝ)).piecewise id (fun x : ℝ ↦ x ^ 2)
     ContinuousAt F 1 ∧ ¬ ContinuousAt F 2 := by
@@ -99,9 +99,10 @@ theorem rat_id_irrational_sq_continuousAt_one_not_two :
 For every continuous $h:\mathbb R\to\mathbb R$ there exist real functions $f,g$,
 neither continuous at any real point, such that $f+g=h$ pointwise.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.2, Exercise 3.2.9, p. 128,
-https://www.jirka.org/ra/. The exercise asks for an example with continuous sum;
-the decomposition of an arbitrary prescribed continuous function is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.2, Exercise 3.2.9, p. 128, https://www.jirka.org/ra/. The exercise asks for an example with
+continuous sum; the decomposition of an arbitrary prescribed continuous function is derived
+here. -/
 theorem exists_nowhere_continuous_summands (h : ℝ → ℝ) (hc : Continuous h) :
     ∃ f g : ℝ → ℝ, (∀ a, ¬ ContinuousAt f a) ∧ (∀ a, ¬ ContinuousAt g a) ∧ f + g = h := by
   classical
@@ -124,8 +125,8 @@ theorem exists_nowhere_continuous_summands (h : ℝ → ℝ) (hc : Continuous h)
 There exist $f,g:\mathbb R\to\mathbb R$ such that both are discontinuous at every
 real point and their pointwise sum is continuous.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.2, Exercise 3.2.9, p. 128,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.2, Exercise 3.2.9, p. 128, https://www.jirka.org/ra/. -/
 theorem exists_nowhere_continuous_continuous_add :
     ∃ f g : ℝ → ℝ, (∀ a, ¬ ContinuousAt f a) ∧ (∀ a, ¬ ContinuousAt g a) ∧
       Continuous (f + g) := by
