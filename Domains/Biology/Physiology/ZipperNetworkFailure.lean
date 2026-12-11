@@ -63,7 +63,9 @@ inductive Bond where
 
 /-- Counting longitudinal and transverse axial springs gives 200 + 50 + 36 = 286.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
-theorem card_bond : Fintype.card Bond = 286 := by decide
+theorem card_bond : Fintype.card Bond = 286 := by
+  rw [← Fintype.card_congr Bond.proxyTypeEquiv]
+  simp [Bond.proxyType]
 
 /-- Row bonds join consecutive columns. Between rows `2i` and `2i+1` the links are at columns
 `2j+1`; between `2i+1` and `2i+2` they are at columns `2j+2`. Thus neighboring hexagons share
@@ -107,7 +109,7 @@ theorem elastin_does_not_percolate (tips : Tips) (i j : Fin 10) :
       · have ht := (tips ⟨a.val - 1, by omega⟩).isLt
         by_cases ho : a.val % 2 = 1 <;>
           simp [Bond.isElastin, h, ho, leftSide, Bond.ends] at he ⊢ <;> omega
-      · simp [Bond.isElastin, h] at he
+      · simp only [Bond.isElastin, dif_neg h, Bool.false_eq_true] at he
     | oddLink a b => simp [Bond.isElastin] at he
     | evenLink a b => simp [Bond.isElastin] at he
   intro path
@@ -120,7 +122,7 @@ theorem elastin_does_not_percolate (tips : Tips) (i j : Fin 10) :
       · exact (h ▸ invariant e he).mp ih
       · exact (h ▸ invariant e he).mpr ih
   have := preserve path
-  simpa [leftSide] using this
+  simp [leftSide] at this
 
 /-- Each spring has stiffness 6 for elastin and 2 for proteoglycan (arbitrary units).
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “ZNM”. -/
@@ -131,12 +133,18 @@ Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “ZNM”. 
 noncomputable def Bond.threshold (tips : Tips) (e : Bond) : ℝ :=
   if e.isElastin tips then 2 else 1 / 200
 
-private def Bond.index : Bond → ℕ
+/-- A row-major numbering of the 200 row bonds, 50 odd links and 36 even links. This
+numbering chooses one orientation of each distinct hinge; it has no mechanical significance.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Fig. 1; indexing convention. -/
+def Bond.index : Bond → ℕ
   | .row i j => 20 * i.val + j.val
   | .oddLink i j => 200 + 10 * i.val + j.val
   | .evenLink i j => 250 + 9 * i.val + j.val
 
-private def hinge (e f : Bond) : Option (Site × Site × Site) :=
+/-- For incident bonds with a unique shared endpoint, the ordered triple of outer, shared and
+outer joints. Disjoint bonds give `none`; repeating a bond uses its first endpoint as center.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
+def hinge (e f : Bond) : Option (Site × Site × Site) :=
   let (a, b) := e.ends
   let (c, d) := f.ends
   if a = c then some (b, a, d) else if a = d then some (b, a, c)
@@ -194,7 +202,7 @@ theorem energy_hasDerivAt (tips : Tips) (r : Position) (s : Finset Bond) (p : �
   intro a ha
   have h := ((((hv a ha).sub_const (measure r a)).fun_pow 2).const_mul
     (coefficient tips a)).div_const 2
-  convert h using 1 <;> ring
+  exact h.congr_deriv (by ring)
 
 /-- If energy has a local minimum along a free virtual displacement and all surviving length
 and bending modes have derivatives `v a` there, their weighted virtual work sums to zero.
@@ -293,8 +301,9 @@ theorem Avalanche.bound_and_stability {tips : Tips} {r : Position} {tol : ℝ} {
 
 /-- **Zipper network model of extracellular-matrix failure.** A finite stretching history starts
 with all 286 bonds and injective planar rest positions. At 5% strain increments the left grip
-is fixed and the right grip translated by strain times the positive initial width `w`. The input `δ ∈ [0, 1/4)` specifies what counts as approximately three quarters
-of the width for each fiber's horizontal reach. The rest mesh is noncrossing, with abscissae
+is fixed and the right grip translated by strain times the positive initial width `w`. The input
+`δ ∈ [0, 1/4)` specifies what counts as approximately three quarters of the width for each
+fiber's horizontal reach. The rest mesh is noncrossing, with abscissae
 increasing along each row. At each step an avalanche anneals the sum of stretch and joint-bending
 energies, removes bonds strictly above their material threshold, and repeats at the same strain
 until stable. The stress samples `σ i j` are the two-point numerical derivatives between any two
