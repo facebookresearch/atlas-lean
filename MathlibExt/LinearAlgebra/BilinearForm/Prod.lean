@@ -64,6 +64,17 @@ theorem prod_apply (B₁ : BilinForm R M₁) (B₂ : BilinForm R M₂)
     B₁.prod B₂ x y = B₁ x.1 y.1 + B₂ x.2 y.2 :=
   rfl
 
+/-- Let $B_1$ and $B_2$ be bilinear forms on modules $M_1$ and $M_2$ over a commutative semiring
+$R$. Their orthogonal product $B_1 \oplus B_2$ on $M_1 \times M_2$ is left-separating if and only
+if $B_1$ and $B_2$ are both left-separating. -/
+private theorem separatingLeft_prod_iff {B₁ : BilinForm R M₁} {B₂ : BilinForm R M₂} :
+    (B₁.prod B₂).SeparatingLeft ↔ B₁.SeparatingLeft ∧ B₂.SeparatingLeft := by
+  have hprod : B₁.prod B₂ =
+      (Module.dualProdDualEquivDual R M₁ M₂).toLinearMap.comp (B₁.prodMap B₂) :=
+    LinearMap.ext fun x => LinearMap.ext fun y => rfl
+  simp only [LinearMap.separatingLeft_iff_ker_eq_bot, hprod, LinearEquiv.ker_comp,
+    LinearMap.ker_prodMap, Submodule.prod_eq_bot_iff]
+
 /-- **Nondegeneracy of an orthogonal product.** Let $B_1$ and $B_2$ be bilinear forms on modules
 $M_1$ and $M_2$ over a commutative semiring $R$. Their orthogonal product $B_1 \oplus B_2$ on
 $M_1 \times M_2$ is nondegenerate (both left- and right-separating) if and only if $B_1$ and
@@ -72,36 +83,14 @@ $B_2$ are both nondegenerate. -/
 theorem nondegenerate_prod_iff {B₁ : BilinForm R M₁}
     {B₂ : BilinForm R M₂} :
     (B₁.prod B₂).Nondegenerate ↔ B₁.Nondegenerate ∧ B₂.Nondegenerate := by
-  have sepL : (B₁.prod B₂).SeparatingLeft ↔
-      B₁.SeparatingLeft ∧ B₂.SeparatingLeft := by
-    constructor
-    · intro h
-      refine ⟨fun x₁ hx₁ => ?_, fun x₂ hx₂ => ?_⟩
-      · have hmem : (x₁, 0) = (0 : M₁ × M₂) :=
-          h _ fun y => by simpa using hx₁ y.1
-        exact congrArg Prod.fst hmem
-      · have hmem : ((0 : M₁), x₂) = (0 : M₁ × M₂) :=
-          h _ fun y => by simpa using hx₂ y.2
-        exact congrArg Prod.snd hmem
-    · rintro ⟨h₁, h₂⟩ x hx
-      have e₁ : x.1 = 0 := h₁ _ fun y₁ => by simpa using hx (y₁, 0)
-      have e₂ : x.2 = 0 := h₂ _ fun y₂ => by simpa using hx (0, y₂)
-      exact Prod.ext e₁ e₂
+  have sepL := separatingLeft_prod_iff (B₁ := B₁) (B₂ := B₂)
   have sepR : (B₁.prod B₂).SeparatingRight ↔
       B₁.SeparatingRight ∧ B₂.SeparatingRight := by
-    constructor
-    · intro h
-      refine ⟨fun y₁ hy₁ => ?_, fun y₂ hy₂ => ?_⟩
-      · have hmem : (y₁, 0) = (0 : M₁ × M₂) :=
-          h _ fun x => by simpa using hy₁ x.1
-        exact congrArg Prod.fst hmem
-      · have hmem : ((0 : M₁), y₂) = (0 : M₁ × M₂) :=
-          h _ fun x => by simpa using hy₂ x.2
-        exact congrArg Prod.snd hmem
-    · rintro ⟨h₁, h₂⟩ y hy
-      have e₁ : y.1 = 0 := h₁ _ fun x₁ => by simpa using hy (x₁, 0)
-      have e₂ : y.2 = 0 := h₂ _ fun x₂ => by simpa using hy (0, x₂)
-      exact Prod.ext e₁ e₂
+    rw [← LinearMap.flip_separatingLeft (B := B₁.prod B₂),
+      ← LinearMap.flip_separatingLeft (B := B₁), ← LinearMap.flip_separatingLeft (B := B₂)]
+    -- `LinearMap.flip (B₁.prod B₂)` is definitionally
+    -- `(LinearMap.flip B₁).prod (LinearMap.flip B₂)`.
+    exact separatingLeft_prod_iff (B₁ := LinearMap.flip B₁) (B₂ := LinearMap.flip B₂)
   constructor
   · rintro ⟨hL, hR⟩
     exact ⟨⟨(sepL.mp hL).1, (sepR.mp hR).1⟩,
