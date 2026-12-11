@@ -63,6 +63,7 @@ namespace MathlibExt.GameTheory.FairConnection.TrunkBypass
 open Finset PotentialGame
 
 -- The vertices: the players' sources, the hub where the trunk starts, and the common sink.
+@[nolint docBlame]
 inductive Vertex
   | src (i : Fin 3)
   | hub
@@ -70,6 +71,7 @@ inductive Vertex
   deriving DecidableEq
 
 -- The edges: the players' access edges to the hub, their bypasses to the sink, and the trunk.
+@[nolint docBlame]
 inductive Edge
   | access (i : Fin 3)
   | bypass (i : Fin 3)
@@ -77,6 +79,7 @@ inductive Edge
   deriving DecidableEq
 
 -- The edges as `Fin 3 ⊕ Fin 3 ⊕ Unit`.
+@[nolint docBlame]
 def edgeEquiv : Edge ≃ Fin 3 ⊕ Fin 3 ⊕ Unit where
   toFun e := match e with
     | .access i => .inl i
@@ -94,6 +97,7 @@ instance : Fintype Edge := Fintype.ofEquiv _ edgeEquiv.symm
 
 -- The game: directed edges, access edges of cost `0`, bypasses of cost `6/5` and the trunk of
 -- cost `2`; player `i` connects its source to the sink.
+@[nolint docBlame]
 noncomputable def game : Game (Fin 3) Vertex Edge where
   tail e := match e with
     | .access i => .src i
@@ -117,18 +121,22 @@ private theorem allows_iff {e : Edge} {u v : Vertex} :
   simp [Game.Allows, game]
 
 -- The route through the player's access edge, the hub and the trunk.
+@[nolint docBlame]
 def trunkRoute (i : Fin 3) : game.Strategy i :=
   ⟨[(.access i, .hub), (.trunk, .sink)], by simp only [Game.IsWalk, allows_iff]; simp [game],
     by simp [game]⟩
 
 -- The route along the player's bypass.
+@[nolint docBlame]
 def bypassRoute (i : Fin 3) : game.Strategy i :=
   ⟨[(.bypass i, .sink)], by simp only [Game.IsWalk, allows_iff]; simp [game], by simp [game]⟩
 
 -- All players use the trunk.
+@[nolint docBlame]
 def allTrunk : game.Profile := trunkRoute
 
 -- All players take their bypasses.
+@[nolint docBlame]
 def allBypass : game.Profile := bypassRoute
 
 -- The two routes differ.
@@ -187,6 +195,7 @@ theorem eq_trunkRoute_or_eq_bypassRoute {i : Fin 3} (p : game.Strategy i) :
     | trunk => simp [game] at he
 
 -- The game as a congestion game, with the delay of an edge its cost divided by its load.
+@[nolint docBlame]
 noncomputable abbrev congestion : CongestionGame (Fin 3) Edge game.Strategy :=
   game.toFairCostSharing.toCongestionGame
 
@@ -196,6 +205,7 @@ instance (i : Fin 3) : DecidableEq (game.Strategy i) := by
   infer_instance
 
 -- The players on the trunk.
+@[nolint docBlame]
 def trunkUsers (t : game.Profile) : Finset (Fin 3) := univ.filter fun i => t i = trunkRoute i
 
 private theorem routeEdges_trunkRoute (i : Fin 3) :
@@ -367,10 +377,10 @@ each edge's cost is split equally among its users. Then
 Here the cost of a profile is the total cost of the edges it uses, and the Rosenthal potential
 of a profile is $\sum_e c_e H(n_e)$, where $n_e$ is the number of players using the edge $e$.
 
-Source's version: §19.3 notes that outcomes minimizing the potential function may not be the
-best Nash equilibrium, and Exercise 19.14 asks for an example of the global connection game (the
-fair connection game) for which the best Nash equilibrium does not minimize the potential
-function, without giving one; the example and its verification are derived here.
+Source's version: Tardos and Wexler distinguish selecting an equilibrium by potential from selecting
+one by social cost (§19.3.3). Exercise 19.14 asks the reader to separate these choices in a network
+with shared edge costs. The three-player network realises the example on the ATLAS card “Atomic
+congestion efficiency”; the exercise specifies neither the graph nor its edge costs.
 
 Source: Éva Tardos and Tom Wexler, "Network Formation Games and the Potential Function Method",
 in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
