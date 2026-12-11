@@ -136,7 +136,7 @@ Lebesgue measure exactly `1/2`.
 Sources: H. J. S. Smith, *On the integration of discontinuous functions* (1874–1875);
 measure and interior derived here from the centered construction. -/
 theorem carrier_properties : IsClosed carrier ∧ carrier ⊆ Icc 0 1 ∧
-    interior carrier = ∅ ∧ volume carrier = 1 / 2 := by
+    interior carrier = ∅ ∧ volume carrier = ENNReal.ofReal (1 / 2) := by
   have hsub (k : ℕ) : carrier ⊆ stage 0 k 0 := iInter_subset _ k
   have h₂ := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
     (by norm_num : (1 / 2 : ℝ) < 1)
@@ -150,8 +150,9 @@ theorem carrier_properties : IsClosed carrier ∧ carrier ⊆ Icc 0 1 ∧
     have hc : Icc ((2 * a + b) / 3) ((a + 2 * b) / 3) ⊆ carrier := by
       intro y hy
       exact interior_subset (hi ⟨by linarith [hy.1], by linarith [hy.2]⟩)
-    have hw : Tendsto width atTop (𝓝 0) := by simpa [width] using (h₂.add h₄).div_const 2
-    have he := le_of_tendsto hw (Eventually.of_forall fun k => by
+    have hw : Tendsto (fun k => width k) atTop (𝓝 0) := by
+      simpa only [width, zero_add, zero_div] using (h₂.add h₄).div_const 2
+    have he := ge_of_tendsto hw (Eventually.of_forall fun k => by
       simpa only [zero_add] using segment_width 0 k 0 (by linarith :
         (2 * a + b) / 3 ≤ (a + 2 * b) / 3) (hc.trans (hsub k)))
     linarith
@@ -164,10 +165,10 @@ theorem carrier_properties : IsClosed carrier ∧ carrier ⊆ Icc 0 1 ∧
       congr 1
       rw [mul_div_assoc', mul_add, ← mul_pow, ← mul_pow]
       norm_num
-    have hlim : Tendsto (fun k : ℕ => volume (stage 0 k 0)) atTop (𝓝 (1 / 2)) := by
+    have hlim : Tendsto (fun k : ℕ => volume (stage 0 k 0)) atTop (𝓝 (ENNReal.ofReal (1 / 2))) := by
       simp_rw [hm]
-      convert ENNReal.continuous_ofReal.continuousAt.tendsto.comp
-        ((tendsto_const_nhds (x := (1 : ℝ))).add h₂ |>.div_const 2) using 1 <;> norm_num
+      apply ENNReal.tendsto_ofReal
+      simpa only [add_zero] using ((tendsto_const_nhds (x := (1 : ℝ))).add h₂).div_const 2
     exact tendsto_nhds_unique ht hlim
 
 end SmithVolterraCantor
