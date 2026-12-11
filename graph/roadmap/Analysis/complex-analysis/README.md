@@ -2,6 +2,7 @@
 
 Holomorphic and meromorphic functions of one and several complex variables: Cauchy theory, entire functions, conformal and univalent maps, zeros of polynomials, and Hilbert and Banach spaces of analytic functions.
 
+- [The multiplicative Cousin problem and defining functions](multiplicative-cousin-data/README.md)
 - [Complex integration, residues and singularities](cauchy-theory/README.md)
 - [Entire and meromorphic functions](entire-functions/README.md)
 - [Geometric function theory](geometric-function-theory/README.md)
