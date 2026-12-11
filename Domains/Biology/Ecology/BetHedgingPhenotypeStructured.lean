@@ -30,9 +30,10 @@ $p(x, S(t)) = \gamma\big(g(S(t)) - (x - \varphi(S(t)))^2\big)$ set by a nutrient
 compete through their total mass at rate $d$, and diffuse in phenotype at the rates
 $\beta_H > \beta_L > 0$ of spontaneous phenotypic variation. Gaussian profiles solve the model when
 their mass, mean and inverse variance solve a system of ordinary differential equations, and the
-analysis of that system gives the long-run behaviour: in a constant environment the less variable
-population $L$ excludes $H$ or both die out, and in a periodic environment the population with the
-smaller long-run fitness cost $\Lambda_i$ excludes the other or both die out.
+analysis of that system gives the long-run behaviour. In a constant environment the less variable
+population $L$ excludes $H$, or both die out. In a periodic environment both die out when the
+long-run fitness cost $\Lambda_i$ of each is at least $\frac{\gamma}{T}\int_0^T g$, and a
+population whose cost is the smaller one and below that bound excludes the other.
 
 ## Main results
 
