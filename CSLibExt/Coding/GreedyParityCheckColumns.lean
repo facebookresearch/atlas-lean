@@ -15,9 +15,11 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Greedy construction by parity-check columns
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.7, p. 89.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.7, p. 89, asks for a parity-check matrix on the GV
+bound in $q^{O(n)}$ time. Here a greedy column construction is certified by a finite counting
+condition, without a runtime bound.
 -/
 
 set_option linter.style.whitespace true
@@ -36,9 +38,10 @@ For an $h$-by-$j$ matrix $H$ over a finite field and a nonnegative radius $r$, c
 $Hx$ where $x$ has at most $r$ nonzero coefficients. The zero syndrome from the empty sum is
 included. Different coefficient vectors may forbid the same column.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.7, p. 89 (forbidden syndromes). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.7, p. 89, asks for a parity-check construction.
+The forbidden-syndrome set, including the empty sum, is defined here. -/
 def forbidden (r : ℕ) (H : Matrix (Fin h) (Fin j) F) : Finset (Fin h → F) :=
   (Hamming.ball (0 : Fin j → F) r).image (syndrome H)
 
@@ -47,9 +50,11 @@ Let $H$ have $h$ rows and $j$ columns over a finite $q$-element field with decid
 The syndromes $Hx$ of words $x$ of Hamming weight at most $r$ form a set of size at most
 $\sum_{i=0}^r\binom ji\max\{q-1,0\}^i$. No condition is imposed on the rank of $H$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.7, p. 89 (greedy counting step). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.7, p. 89, asks for construction on the GV bound.
+The upper bound on forbidden columns by the ball of sparse coefficient vectors is the finite
+counting step proved here. -/
 theorem card_forbidden_le (r : ℕ) (H : Matrix (Fin h) (Fin j) F) :
     (forbidden r H).card ≤ ∑ i ∈ range (r + 1), j.choose i * (Fintype.card F - 1) ^ i := by
   unfold forbidden
@@ -68,9 +73,11 @@ and an ordered list of candidate columns of height $h$. Starting from zero colum
 first entry not obtainable as a syndrome of a word of weight at most $r$ for the current
 matrix. If every entry is forbidden, append zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.7, p. 89 (parity-check column construction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.7, p. 89, asks for a $q^{O(n)}$-time construction
+but specifies no search order. The first-allowed candidate search and its fallback are defined
+here. -/
 def build (r : ℕ) (order : List (Fin h → F)) : (n : ℕ) → Matrix (Fin h) (Fin n) F
   | 0 => Matrix.of fun _ ↦ Fin.elim0
   | n + 1 =>
@@ -134,9 +141,11 @@ dimension at least $\max\{n-h,0\}$. All its nonzero words have at least $d$ nonz
 coordinates, so its minimum distance is at least $d$, with infinite distance for the zero
 code.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.7, p. 89 (finite parameters, no runtime claim).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.7, p. 89, asks for construction on the GV bound in
+$q^{O(n)}$ time. Here the strict ball-volume criterion proves the kernel dimension and distance
+bounds, not running time.
 -/
 theorem parameters (order : List (Fin h → F)) (all : ∀ b, b ∈ order) (hn : 0 < n) (hd : 2 ≤ d)
     (hv : (∑ i ∈ range (d - 2 + 1), (n - 1).choose i * (Fintype.card F - 1) ^ i) <
@@ -172,9 +181,11 @@ Suppose the ball of radius $\max\{d-2,0\}$ in length $\max\{n-1,0\}$ has size be
 Then an $h$-row check matrix on $n$ coordinates defines a code of dimension at least
 $\max\{n-h,0\}$ in which distinct words differ on at least $d$ coordinates.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.7, p. 89 (matrix existence). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.7, p. 89, asks for an algorithm with a time bound.
+The finite matrix existence implication under the strict ball-size condition is proved here
+without a complexity analysis. -/
 theorem exists_matrix (hn : 0 < n) (hd : 2 ≤ d)
     (hv : (∑ i ∈ range (d - 2 + 1), (n - 1).choose i * (Fintype.card F - 1) ^ i) <
       Fintype.card F ^ h) : ∃ H : Matrix (Fin h) (Fin n) F,
