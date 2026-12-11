@@ -8,4 +8,4 @@ Montgomery's pair-correlation form factor and theorem for $|\alpha| < 1$ under R
 - [Montgomery's two-thirds simple-zeros lower bound under RH](montgomery-simple-zeros-lower-bound.md)
 - [Rudnick–Sarnak $n$-level correlation theorem for zeta zeros](rudnick-sarnak-n-level-correlation.md)
 - [Goldston–Montgomery equivalence between pair correlation and prime variance](goldston-montgomery-prime-variance-equivalence.md)
-- [Extremal bandlimited refinements of pair correlation and small zero gaps](microscopic-pair-correlation-refinements.md)
+- [Extremal bandlimited refinements of pair correlation](microscopic-pair-correlation-refinements.md)

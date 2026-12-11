@@ -1,4 +1,4 @@
-# Extremal bandlimited refinements of pair correlation and small zero gaps
+# Extremal bandlimited refinements of pair correlation
 
 Under the Riemann hypothesis, reproducing-kernel Hilbert-space majorants and minorants of $\mathbf{1}_{[-\beta, \beta]}$ of exponential type $2\pi$ yield optimal bandlimited upper and lower bounds for the pair-correlation counting function $N(T, \beta)$ for every $\beta > 0$.
 
@@ -20,7 +20,7 @@ $$
 \liminf_{T \to \infty} \frac{2 N(T, \beta) + R^-(0) N^*(T)}{N(T)} \ge R^-(0) + \int_{-\infty}^{\infty} R^-(x)\left(1 - \left(\frac{\sin(\pi x)}{\pi x}\right)^2\right) dx.
 $$
 
-Carneiro, Chandee, Littmann, and Milinovich (2017, Theorems 1–3) explicitly construct extremal majorants $R_\beta^+ \in \mathcal{A}$ and minorants $R_\beta^- \in \mathcal{A}$ minimizing the $L^1\bigl(\mathbb{R}, \bigl(1 - (\frac{\sin \pi x}{\pi x})^2\bigr) dx\bigr)$-error for every $\beta > 0$, generalizing Gallagher's half-integer bounds ($\beta \in \tfrac{1}{2}\mathbb{N}$).
+Carneiro, Chandee, Littmann, and Milinovich (2017, Theorem 1, equation (1.11), and Section 1.4) explicitly construct extremal majorants $R_\beta^+ \in \mathcal{A}$ and minorants $R_\beta^- \in \mathcal{A}$ minimizing the $L^1\bigl(\mathbb{R}, \bigl(1 - (\frac{\sin \pi x}{\pi x})^2\bigr) dx\bigr)$-error for every $\beta > 0$, generalizing Gallagher's half-integer bounds ($\beta \in \tfrac{1}{2}\mathbb{N}$).
 
 ## Depends on
 
@@ -38,9 +38,9 @@ Carneiro, Chandee, Littmann, and Milinovich (2017, Theorems 1–3) explicitly co
 
 ## Expansion
 
-Break the proof into: (1) extending Montgomery's pair-correlation formula from $\operatorname{supp}(\hat{R}) \subset (-1, 1)$ to all admissible entire functions $R \in \mathcal{A}$ with $\operatorname{supp}(\hat{R}) \subseteq [-1, 1]$ and removing the weight $w(\gamma' - \gamma) = 4/(4 + (\gamma' - \gamma)^2)$ at an error of $O_\beta((\log T)^{-2})$ (Gallagher 1985; Carneiro–Chandee–Littmann–Milinovich Section 2.1); (2) constructing the de Branges reproducing-kernel Hilbert space $\mathcal{H}(E)$ associated with the weight $1 - (\sin(\pi x)/(\pi x))^2$ via the Fejér–Riesz factorization; (3) solving the Beurling–Selberg extremal majorant/minorant problem for $\mathbf{1}_{[-\beta, \beta]}$ in $\mathcal{A}$ with respect to the weighted $L^1$ norm; and (4) evaluating the resulting sharp bandlimited upper and lower bounds for $N(T, \beta)/N(T)$ and their applications to small zero gaps $\liminf (\gamma_{n+1} - \gamma_n)\frac{\log \gamma_n}{2\pi}$ and simple-zero proportions.
+Break the proof into: (1) extending Montgomery's pair-correlation formula from $\operatorname{supp}(\hat{R}) \subset (-1, 1)$ to all admissible entire functions $R \in \mathcal{A}$ with $\operatorname{supp}(\hat{R}) \subseteq [-1, 1]$ and removing the weight $w(\gamma' - \gamma) = 4/(4 + (\gamma' - \gamma)^2)$ at an error of $O_\beta((\log T)^{-2})$ (Gallagher 1985; Carneiro–Chandee–Littmann–Milinovich Section 2.1); (2) constructing the de Branges reproducing-kernel Hilbert space $\mathcal{H}(E)$ associated with the weight $1 - (\sin(\pi x)/(\pi x))^2$ via the Fejér–Riesz factorization; (3) solving the Beurling–Selberg extremal majorant/minorant problem for $\mathbf{1}_{[-\beta, \beta]}$ in $\mathcal{A}$ with respect to the weighted $L^1$ norm; and (4) evaluating the resulting sharp bandlimited upper and lower bounds for $N(T, \beta)/N(T)$.
 
 ## Sources
 
-- E. Carneiro, V. Chandee, F. Littmann, and M. B. Milinovich, *Hilbert spaces and the pair correlation of zeros of the Riemann zeta-function*, [J. Reine Angew. Math. 725 (2017), 143–182](https://doi.org/10.1515/crelle-2014-0078), Theorems 1–3.
+- E. Carneiro, V. Chandee, F. Littmann, and M. B. Milinovich, *Hilbert spaces and the pair correlation of zeros of the Riemann zeta-function*, [J. Reine Angew. Math. 725 (2017), 143–182](https://doi.org/10.1515/crelle-2014-0078), Theorem 1, equation (1.11), and Section 1.4.
 - P. X. Gallagher, *Pair correlation of zeros of the zeta function*, [J. Reine Angew. Math. 362 (1985), 72–86](https://doi.org/10.1515/crll.1985.362.72).

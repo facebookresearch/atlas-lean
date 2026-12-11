@@ -8,7 +8,7 @@ $$
 N_0(T) \ge c\, N(T),
 $$
 
-where $N(T)$ counts all nontrivial zeros of $\zeta(s)$ with $0 < \operatorname{Im}(\rho) \le T$ and $N_0(T)$ counts those with $\operatorname{Re}(\rho) = \tfrac{1}{2}$ (in fact, the lower bound holds already for zeros of odd order on the critical line).
+where $N(T)$ counts all nontrivial zeros of $\zeta(s)$ with $0 < \operatorname{Im}(\rho) \le T$ and $N_0(T)$ counts those with $\operatorname{Re}(\rho) = \tfrac{1}{2}$.
 
 ## Depends on
 
@@ -28,5 +28,6 @@ Break the proof into: (1) defining Hardy's real-valued function $Z(t) = e^{i\var
 
 ## Sources
 
-- A. Selberg, *On the zeros of Riemann's zeta-function*, Skr. Norske Vid.-Akad. Oslo I (1942), no. 10, 1–59; reprinted in *Collected Papers*, Vol. I, Springer (1989), pp. 85–141.
+- A. Selberg, *On the zeros of Riemann's zeta-function*, Skr. Norske Vid.-Akad. Oslo I (1942), no. 10, 1–59.
+- H. L. Montgomery and R. C. Vaughan, [*Multiplicative Number Theory I: Classical Theory*](https://doi.org/10.1017/CBO9780511618314), Cambridge University Press (2007), Section 14.3 Notes, p. 461.
 - E. C. Titchmarsh (revised by D. R. Heath-Brown), [*The Theory of the Riemann Zeta-Function*](https://global.oup.com/academic/product/the-theory-of-the-riemann-zeta-function-9780198533696), 2nd ed., Oxford University Press (1986), Chapter 10, pp. 262–278.

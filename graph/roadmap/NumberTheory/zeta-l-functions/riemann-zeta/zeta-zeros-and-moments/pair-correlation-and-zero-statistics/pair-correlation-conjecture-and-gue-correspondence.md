@@ -2,7 +2,7 @@
 
 Montgomery's pair-correlation conjecture asserts that normalized differences between nontrivial zeros of $\zeta(s)$ have the limiting two-point correlation density $1 - (\sin(\pi u)/(\pi u))^2$, matching Dyson's bulk GUE eigenvalue correlation.
 
-This page states two closely linked open conjectures for the nontrivial zeros $\rho = \beta + i\gamma$ of the Riemann zeta function (formulated under the Riemann hypothesis so that all $\gamma$ are real).
+This page states two closely linked conjectures of Montgomery (1973) for the nontrivial zeros $\rho = \tfrac{1}{2} + i\gamma$ of the Riemann zeta function (Montgomery assumes the Riemann hypothesis throughout).
 
 1. **Pair-correlation conjecture** (Montgomery 1973, equation (12)): For every pair of real numbers $\alpha < \beta$,
 

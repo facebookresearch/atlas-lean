@@ -8,7 +8,7 @@ $$
 \int_0^T \left|\zeta\!\left(\frac{1}{2} + it\right)\right|^{2k} dt \le C_{k, \varepsilon}\, T (\log T)^{k^2 + \varepsilon}.
 $$
 
-This establishes the conjectured order $T (\log T)^{k^2}$ up to an arbitrarily small power of $\log T$ for every positive real exponent $k$, improving Littlewood's classical RH bound $\exp\bigl(O(\log T / \log\log T)\bigr)$.
+This establishes the conjectured order $T (\log T)^{k^2}$ up to an arbitrarily small power of $\log T$ for every positive real exponent $k$, improving the moment bound $T \exp\bigl(O(\log T / \log\log T)\bigr)$ implied by Littlewood's classical RH pointwise bound.
 
 ## Depends on
 
@@ -20,12 +20,11 @@ This establishes the conjectured order $T (\log T)^{k^2}$ up to an arbitrarily s
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Moments of the Riemann zeta function on the critical line](critical-line-zeta-moments.md)
 - [Riemann–von Mangoldt formula for $N(T)$](../explicit-formulas-and-zero-distribution/riemann-von-mangoldt-formula.md)
-- [Weil explicit formula for the zeta zero configuration](../../zeros-of-the-riemann-zeta-function/weil-explicit-formula-for-zeta.md)
 
 ## Expansion
 
-Break the proof into: (1) proving Soundararajan's main proposition (2009, Main Proposition) under RH, bounding $\log|\zeta(\tfrac{1}{2} + it)| \le \operatorname{Re}\sum_{n \le x} \frac{\Lambda(n)}{n^{1/2 + \lambda_0/\log x + it}\log n}\frac{\log(x/n)}{\log x} + \frac{1 + \lambda_0}{2}\frac{\log t}{\log x} + O\bigl(\frac{1}{\log x}\bigr)$ for $2 \le x \le t^2$ via an explicit-formula identity for $\operatorname{Re}(-\zeta'/\zeta)$ and the positivity of the zero-sum contribution on RH; (2) estimating the frequency $\operatorname{meas}\{t \in [T, 2T] : \log|\zeta(\tfrac{1}{2} + it)| \ge V\}$ across large-deviation ranges $V \in [\sqrt{\log\log T},\, \frac{\log T}{\log\log T}]$ by splitting the prime sum at an intermediate cutoff $z$ and bounding high even moments of Dirichlet polynomials $\sum_{p \le z} c_p p^{-it}$ via orthogonality; and (3) integrating $2k \int_{-\infty}^{\infty} e^{2k V} \operatorname{meas}\{t : \log|\zeta(\tfrac{1}{2} + it)| \ge V\}\,dV$ to deduce $I_k(T) \ll_{k,\varepsilon} T (\log T)^{k^2 + \varepsilon}$.
+Break the proof into (following Soundararajan 2009): (1) proving the Main Proposition under RH, bounding $\log|\zeta(\tfrac{1}{2} + it)| \le \operatorname{Re}\sum_{n \le x} \frac{\Lambda(n)}{n^{1/2 + \lambda/\log x + it}\log n}\frac{\log(x/n)}{\log x} + \frac{1 + \lambda}{2}\frac{\log T}{\log x} + O\bigl(\frac{1}{\log x}\bigr)$ for $t \in [T, 2T]$, $2 \le x \le T^2$, and all $\lambda \ge \lambda_0$ via an explicit-formula identity for $\operatorname{Re}(-\zeta'/\zeta)$ and the positivity of the zero-sum contribution on RH; (2) estimating the frequency $\operatorname{meas}\{t \in [T, 2T] : \log|\zeta(\tfrac{1}{2} + it)| \ge V\}$ across large-deviation ranges by splitting the prime sum at an intermediate cutoff $z$ and bounding high even moments of Dirichlet polynomials $\sum_{p \le z} c_p p^{-it}$ via orthogonality; and (3) integrating $2k \int_{-\infty}^{\infty} e^{2k V} \operatorname{meas}\{t \in [T, 2T] : \log|\zeta(\tfrac{1}{2} + it)| \ge V\}\,dV$ to bound the dyadic integral on $[T, 2T]$, then summing dyadically over $[T/2^j, T/2^{j-1}]$ to deduce $I_k(T) \ll_{k,\varepsilon} T (\log T)^{k^2 + \varepsilon}$.
 
 ## Sources
 
-- K. Soundararajan, *Moments of the Riemann zeta function*, [Ann. of Math. (2) 170 (2009), no. 2, 981–993](https://doi.org/10.4007/annals.2009.170.981), Corollary A, p. 982.
+- K. Soundararajan, *Moments of the Riemann zeta function*, [Ann. of Math. (2) 170 (2009), no. 2, 981–993](https://doi.org/10.4007/annals.2009.170.981), the upper bound in Corollary A, p. 982.

@@ -14,7 +14,7 @@ Continuation and zeros of ζ, zero-free regions, moments and subconvexity, RH cr
 - [Stride series for zeta and eta values](stride-series-for-zeta-and-eta-values/README.md)
 - [Zero-free regions for the Riemann zeta function](zero-free-regions-for-the-riemann-zeta-function/README.md)
 - [Zeros of the Riemann zeta function](zeros-of-the-riemann-zeta-function/README.md)
-- [Zeta zeros, pair correlation, and moments](zeta-zeros-and-moments/README.md)
+- [Zeta zeros and moments](zeta-zeros-and-moments/README.md)
 - [Franel–Landau theorem](franel-landau.md)
 - [Franel's bound for the discrepancy of Farey sequences](franel-landau-farey-discrepancy-bound.md)
 - [Kachi–Tzermias infinite products for $\zeta(3)$](zeta-three-infinite-product-formulas.md)

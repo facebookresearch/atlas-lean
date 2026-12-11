@@ -14,7 +14,7 @@ $$
 a(k) := \prod_p \left(1 - \frac{1}{p}\right)^{k^2} \sum_{m=0}^{\infty} \left(\frac{\Gamma(m + k)}{m!\,\Gamma(k)}\right)^2 p^{-m},
 $$
 
-where $p$ runs over all primes. Since the $m = 1$ term inside the sum equals $k^2 p^{-1}$, the local factor at $p$ equals $1 + O_k(p^{-2})$, so the infinite product converges absolutely and strictly positively for every $k > 0$. For $k = 1$ each local factor is $(1 - p^{-1})(1 - p^{-1})^{-1} = 1$, giving $a(1) = 1$; for $k = 2$, $\sum_{m=0}^{\infty} (m + 1)^2 p^{-m} = (1 + p^{-1})(1 - p^{-1})^{-3}$, giving $a(2) = \prod_p (1 - p^{-2}) = 6/\pi^2$.
+where $p$ runs over all primes. Since the $m = 1$ term inside the sum equals $k^2 p^{-1}$, the local factor at $p$ equals $1 + O_k(p^{-2})$, so the infinite product converges absolutely and strictly positively for every $k > 0$.
 
 ## Depends on
 

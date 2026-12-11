@@ -24,5 +24,7 @@ None.
 
 ## Sources
 
+- H. L. Montgomery and R. C. Vaughan, [*Multiplicative Number Theory I: Classical Theory*](https://doi.org/10.1017/CBO9780511618314), Cambridge University Press (2007), Section 14.3 Notes, p. 461.
+- H. M. Bui, J. B. Conrey, and M. P. Young, *More than 41% of the zeros of the zeta function are on the critical line*, [Acta Arith. 150 (2011), 35–64](https://doi.org/10.4064/aa150-1-3) ([arXiv:1002.4127](https://arxiv.org/abs/1002.4127)), Section 1, p. 1.
+- J. B. Conrey, *More than two fifths of the zeros of the Riemann zeta function are on the critical line*, [J. Reine Angew. Math. 399 (1989), 1–26](https://doi.org/10.1515/crll.1989.399.1), Section 2, pp. 3–4.
 - E. C. Titchmarsh (revised by D. R. Heath-Brown), [*The Theory of the Riemann Zeta-Function*](https://global.oup.com/academic/product/the-theory-of-the-riemann-zeta-function-9780198533696), 2nd ed., Oxford University Press (1986), Section 10.1, p. 256.
-- J. B. Conrey, *More than two fifths of the zeros of the Riemann zeta function are on the critical line*, [J. Reine Angew. Math. 399 (1989), 1–26](https://doi.org/10.1515/crll.1989.399.1), Section 1.

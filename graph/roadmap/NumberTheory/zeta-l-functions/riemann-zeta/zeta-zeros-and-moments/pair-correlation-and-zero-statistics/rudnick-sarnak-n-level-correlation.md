@@ -1,6 +1,6 @@
 # Rudnick–Sarnak $n$-level correlation theorem for zeta zeros
 
-Assuming the Riemann hypothesis, for every $n \ge 2$ and every symmetric translation-invariant Schwartz test function whose Fourier transform is supported in $\sum_{j=1}^n |\xi_j| < 2$, the $n$-level correlation of normalized zeta zeros converges to the GUE determinantal density.
+Assuming the Riemann hypothesis, for every $n \ge 2$ and every symmetric translation-invariant rapidly decaying smooth test function whose Fourier transform is supported in $\sum_{j=1}^n |\xi_j| < 2$, the $n$-level correlation of normalized zeta zeros converges to the GUE determinantal density.
 
 Assume the Riemann hypothesis, and list the positive ordinates of nontrivial zeros of $\zeta(s)$ with multiplicity as $0 < \gamma_1 \le \gamma_2 \le \cdots$, setting the unit-mean-spacing normalization $\tilde{\gamma}_j := \frac{\gamma_j \log \gamma_j}{2\pi}$ for $\gamma_j > 1$. Let $n \ge 2$ be an integer, and let $f \colon \mathbb{R}^n \to \mathbb{C}$ be a smooth function satisfying:
 
@@ -29,13 +29,11 @@ where $\delta$ denotes the Dirac measure on the hyperplane $\sum_{j=1}^n x_j = 0
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Gaudin–Mehta sine-kernel limit of the GUE kernel at the origin](../../../../../Probability/point-processes/determinantal-spectral-processes/gaudin-mehta-sine-kernel-limit.md)
-- [Weil explicit formula for the zeta zero configuration](../../zeros-of-the-riemann-zeta-function/weil-explicit-formula-for-zeta.md)
 - [Riemann–von Mangoldt formula for $N(T)$](../explicit-formulas-and-zero-distribution/riemann-von-mangoldt-formula.md)
-- [Montgomery's pair-correlation theorem for $|\alpha| < 1$](montgomery-pair-correlation-theorem.md)
 
 ## Expansion
 
-Break the proof into: (1) replacing the sharp cutoff $1 \le j_r \le N$ by a smooth localized test function $h$ on ordinates via the $n$-level smoothed correlation sum $R_n(T, f, h)$ (Rudnick–Sarnak Theorem 1.1 for $m = 1$, which holds unconditionally for entire $f$ and $h$); (2) expressing the $n$-fold zero sum via inclusion–exclusion into products of linear zero statistics $C_n(T, f, h)$ and applying Weil's explicit formula to convert each factor into prime-power sums $\sum_p \frac{\log p}{p^{1/2}} \hat{\phi}(\log p)$; (3) proving that inside the support region $\sum_{j=1}^n |\xi_j| < 2$ all non-diagonal prime combinations contribute $o(T \log T)$ while the diagonal pairings match the cumulants of the GUE sine-kernel determinantal process via a combinatorial identity of Rudnick–Sarnak (Section 4); and (4) unsmoothing the cutoff $h$ under RH to pass from Theorem 1.1 to Theorem 1.2.
+Break the proof into: (1) replacing the sharp cutoff $1 \le j_r \le N$ by a smooth localized test function $h$ on ordinates via the $n$-level smoothed correlation sum $R_n(T, f, h)$ (Rudnick–Sarnak Theorem 1.1 for $m = 1$, which holds unconditionally for entire $f$ and $h$); (2) expressing the $n$-fold zero sum via inclusion–exclusion into products of linear zero statistics $C_n(T, f, h)$ and applying Rudnick–Sarnak's explicit formula to convert each factor into prime-power sums $\sum_p \frac{\log p}{p^{1/2}} \hat{\phi}(\log p)$; (3) proving that inside the support region $\sum_{j=1}^n |\xi_j| < 2$ all non-diagonal prime combinations contribute $o(T \log T)$ while the diagonal pairings match the cumulants of the GUE sine-kernel determinantal process via a combinatorial identity of Rudnick–Sarnak (Section 4); and (4) unsmoothing the cutoff $h$ under RH to pass from Theorem 1.1 to Theorem 1.2.
 
 ## Sources
 

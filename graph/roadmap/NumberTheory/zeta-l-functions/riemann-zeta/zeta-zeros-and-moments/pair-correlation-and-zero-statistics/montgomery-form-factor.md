@@ -10,10 +10,11 @@ $$
 
 where $\gamma$ and $\gamma'$ independently run over the imaginary parts of the nontrivial zeros $\rho = \beta + i\gamma$ of $\zeta(s)$ with $0 < \gamma \le T$, each counted with its multiplicity as a zero of $\zeta(s)$.
 
-By swapping $\gamma$ and $\gamma'$ in the double sum and using $w(-u) = w(u)$, $F(\alpha, T)$ is real-valued and even in $\alpha$, that is, $F(-\alpha, T) = F(\alpha, T)$ for all $\alpha \in \mathbb{R}$.
+Assuming the Riemann hypothesis, $F(\alpha, T)$ is real-valued and even in $\alpha$, that is, $F(-\alpha, T) = F(\alpha, T)$ for all $\alpha \in \mathbb{R}$ (Montgomery 1973, Section 1, p. 181; Goldston 2005, Section 4).
 
 ## Depends on
 
+- [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [The open critical strip](../../zeros-of-the-riemann-zeta-function/open-critical-strip.md)
 
@@ -24,4 +25,4 @@ None.
 ## Sources
 
 - H. L. Montgomery, *The pair correlation of zeros of the zeta function*, in *Analytic Number Theory* (St. Louis, 1972), [Proc. Symp. Pure Math. 24 (1973), 181–193](https://public.websites.umich.edu/~hlm/paircor1.pdf), equation (1), p. 181.
-- D. A. Goldston, *Notes on pair correlation of zeros and prime numbers*, in *Recent Perspectives in Random Matrix Theory and Number Theory*, [LMS Lecture Note Series 322, Cambridge University Press (2005), 79–110](https://doi.org/10.1017/CBO9780511550492.005), Section 3.
+- D. A. Goldston, *Notes on pair correlation of zeros and prime numbers*, in *Recent Perspectives in Random Matrix Theory and Number Theory*, [LMS Lecture Note Series 322, Cambridge University Press (2005), 79–110](https://doi.org/10.1017/CBO9780511550492.005) ([arXiv:math/0412313](https://arxiv.org/abs/math/0412313)), Section 4.

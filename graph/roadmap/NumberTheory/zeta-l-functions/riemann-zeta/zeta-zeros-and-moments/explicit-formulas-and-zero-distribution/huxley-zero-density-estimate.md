@@ -1,14 +1,18 @@
 # Huxley's zero-density estimate for the Riemann zeta function
 
-Huxley's zero-density theorem bounds $N(\sigma, T) \ll T^{(12/5)(1 - \sigma)} (\log T)^{44}$ uniformly for $\tfrac{1}{2} \le \sigma \le 1$ and $T \ge 2$, improving Ingham's exponent above $\sigma = \tfrac{3}{4}$.
+Huxley's zero-density theorem establishes a constant $c > 0$ such that $N(\sigma, T) \ll T^{(12/5)(1 - \sigma)} (\log T)^c$ uniformly for $\tfrac{1}{2} \le \sigma \le 1$ and $T \ge 2$, improving Ingham's exponent above $\sigma = \tfrac{3}{4}$.
 
-There exists an absolute constant $C > 0$ such that for every real $\sigma$ with $\tfrac{1}{2} \le \sigma \le 1$ and every real $T \ge 2$,
+There exist absolute constants $C > 0$ and $c > 0$ such that for every real $\sigma$ with $\tfrac{1}{2} \le \sigma \le 1$ and every real $T \ge 2$,
 
 $$
-N(\sigma, T) \le C\, T^{\frac{12}{5}(1 - \sigma)} (\log T)^{44}.
+N(\sigma, T) \le C\, T^{\frac{12}{5}(1 - \sigma)} (\log T)^c.
 $$
 
-More precisely, for $\tfrac{3}{4} < \sigma \le 1$ Huxley's large-values method yields $N(\sigma, T) \ll T^{\frac{3(1 - \sigma)}{3\sigma - 1}} (\log T)^{44}$ (where $3\sigma - 1 > \tfrac{5}{4} > 0$), which together with Ingham's bound $N(\sigma, T) \ll T^{\frac{3(1 - \sigma)}{2 - \sigma}} (\log T)^5$ on $[\tfrac{1}{2}, \tfrac{3}{4}]$ establishes the uniform linear exponent $A = \tfrac{12}{5}$ across $[\tfrac{1}{2}, 1]$.
+Moreover, for every $\eta > 0$ there exists a positive constant $C(\eta)$ such that uniformly for $\tfrac{2}{3} \le \sigma \le 1$ and $T \ge 2$,
+
+$$
+N(\sigma, T) \ll_\eta \left(T^{(2 + \eta)(1 - \sigma)} + T^{\frac{3(1 - \sigma)}{3\sigma - 1}}\right) (\log T)^{C(\eta)}.
+$$
 
 ## Depends on
 
@@ -22,9 +26,10 @@ More precisely, for $\tfrac{3}{4} < \sigma \le 1$ Huxley's large-values method y
 
 ## Expansion
 
-Break the proof into: (1) classifying nontrivial zeros $\rho = \beta + i\gamma$ with $\beta \ge \sigma$ into Type I (large Dirichlet polynomial of length $N$) and Type II (large Mellin integral on the critical line) zeros using a smooth zero-detecting polynomial; (2) proving Huxley's subdivision-of-intervals large-values estimate for well-spaced points of a Dirichlet polynomial $\sum_{N < n \le 2N} a_n n^{-s}$ via the Halász–Montgomery duality inequality and the mean-value theorem for Dirichlet polynomials; (3) deducing $N(\sigma, T) \ll T^{3(1 - \sigma)/(3\sigma - 1)} (\log T)^C$ for $\sigma > \tfrac{3}{4}$; and (4) combining with Ingham's bound on $[\tfrac{1}{2}, \tfrac{3}{4}]$ to obtain $N(\sigma, T) \ll T^{(12/5)(1 - \sigma)} (\log T)^{44}$ uniformly on $[\tfrac{1}{2}, 1]$.
+Break the proof into (following Vaughan, Chapter 28, Theorem 28.1 equation (28.10) and Corollary 28.2 at $q = 1$, where $N_1(\sigma, 1, T) = 2 N(\sigma, T)$ by conjugate symmetry): (1) classifying nontrivial zeros $\rho = \beta + i\gamma$ with $\beta \ge \sigma$ into Type I (large Dirichlet polynomial) and Type II (large Mellin integral) zeros via a mollified zero detector; (2) proving Huxley's interval-subdivision large-values estimate for Dirichlet polynomials using Halász–Montgomery duality and the mean-value theorem; (3) deducing the bound $N(\sigma, T) \ll_\eta (T^{(2+\eta)(1-\sigma)} + T^{3(1-\sigma)/(3\sigma - 1)})(\log T)^{C(\eta)}$ for $\tfrac{2}{3} \le \sigma \le 1$; and (4) combining with Ingham's bound on $[\tfrac{1}{2}, \tfrac{3}{4}]$ to obtain $N(\sigma, T) \ll T^{(12/5)(1 - \sigma)} (\log T)^c$ uniformly on $[\tfrac{1}{2}, 1]$.
 
 ## Sources
 
 - M. N. Huxley, *On the difference between consecutive primes*, [Invent. Math. 15 (1972), 164–170](https://doi.org/10.1007/BF01418933).
-- A. Ivić, [*The Riemann Zeta-Function: Theory and Applications*](https://store.doverpublications.com/products/9780486428130), Wiley (1985; Dover reprint 2003), Chapter 11, Theorem 11.1, p. 276.
+- R. C. Vaughan, [*Math 597-05 Chapter 28: Zero Density Estimates*](https://personal.science.psu.edu/rcv4/597-5f25/Class597-28.pdf) (October 19, 2025), Theorem 28.1 equation (28.10) and Corollary 28.2 (at $q = 1$).
+- T. Jameson, [*The Ingham–Huxley Zero-Density Theorem*](https://www.maths.lancs.ac.uk/jameson/inghux.pdf), Lancaster University lecture notes, Introduction.

@@ -13,10 +13,8 @@ where $\arg \zeta(s)$ is obtained by continuous variation along the polygonal pa
 When $T > 0$ is the ordinate of one or more nontrivial zeros of $\zeta(s)$, the one-sided limits $S(T^+) = \lim_{\varepsilon \downarrow 0} S(T + \varepsilon)$ and $S(T^-) = \lim_{\varepsilon \downarrow 0} S(T - \varepsilon)$ both exist, and one sets
 
 $$
-S(T) := \frac{1}{2}\bigl(S(T^+) + S(T^-)\bigr)
+S(T) := \frac{1}{2}\bigl(S(T^+) + S(T^-)\bigr).
 $$
-
-(some references alternatively adopt the right-continuous normalization $S(T) = S(T^+)$).
 
 ## Depends on
 
@@ -31,4 +29,4 @@ $$
 ## Sources
 
 - E. C. Titchmarsh (revised by D. R. Heath-Brown), [*The Theory of the Riemann Zeta-Function*](https://global.oup.com/academic/product/the-theory-of-the-riemann-zeta-function-9780198533696), 2nd ed., Oxford University Press (1986), Section 9.3, pp. 212–214.
-- H. L. Montgomery and R. C. Vaughan, [*Multiplicative Number Theory I: Classical Theory*](https://doi.org/10.1017/CBO9780511618314), Cambridge University Press (2007), Section 14.1, p. 455.
+- H. L. Montgomery and R. C. Vaughan, [*Multiplicative Number Theory I: Classical Theory*](https://doi.org/10.1017/CBO9780511618314), Cambridge University Press (2007), Section 14.1, p. 452.
