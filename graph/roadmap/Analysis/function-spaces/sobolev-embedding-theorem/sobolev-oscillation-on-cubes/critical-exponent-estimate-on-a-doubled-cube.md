@@ -18,6 +18,7 @@ The constant depends only on $n$ and $p$.
 - [Spatial mean](../../sobolev-classes-on-space-time-cylinders/spatial-mean.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Weak gradient on a set](../../../../Biology/cancer-genomics/adaptive-therapy-and-tumour-control/controllability-of-adaptive-cancer-therapy/is-weak-gradient-on.md)
+- [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): apply the order-one definition on each open set compactly contained in $\Omega$.
 
 ## Proof depends on
 
@@ -25,10 +26,11 @@ The constant depends only on $n$ and $p$.
 - [Gagliardo–Nirenberg–Sobolev inequality on Euclidean space](../../sobolev-spaces-and-variational-foundations/gagliardo-nirenberg-sobolev-inequality-rn.md)
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
 - [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md)
+- [Extension lemma for smooth functions](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): take the value one on the closed unit cube with support inside its open double. A fixed smooth cutoff there has bounded gradient; translation and dilation to side length $\ell$ give the bound $C(n)/\ell$.
 
 ## Expansion
 
-Attach a smooth cutoff equal to one on the inner cube, supported in the doubled cube with gradient bounded by $C(n)/\ell$, and the weak product rule used in Kinnunen’s proof of Theorem 3.13, pp. 71–72.
+Attach the weak Leibniz rule for the smooth cutoff and the zero extension of the localized product to $W^{1,p}(\mathbb R^n)$ used in Theorem 3.13 (pp. 71–72; Lemma 1.14(5), p. 9).
 
 ## Sources
 

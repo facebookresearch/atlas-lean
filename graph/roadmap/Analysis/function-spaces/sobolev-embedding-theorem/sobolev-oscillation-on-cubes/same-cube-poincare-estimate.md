@@ -16,6 +16,7 @@ $$
 - [Spatial mean](../../sobolev-classes-on-space-time-cylinders/spatial-mean.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Weak gradient on a set](../../../../Biology/cancer-genomics/adaptive-therapy-and-tumour-control/controllability-of-adaptive-cancer-therapy/is-weak-gradient-on.md)
+- [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): apply the order-one definition on each open set compactly contained in $\Omega$.
 
 ## Proof depends on
 
@@ -24,10 +25,12 @@ $$
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 - [Local smooth approximation of Sobolev functions by mollification](../../sobolev-spaces-and-variational-foundations/friedrichs-mollifier-sobolev-approximation.md)
 - [Fatou's lemma](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
+- [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md): on the cube apply this to $|u_i-u|^p$ with threshold $\varepsilon^p$ to get convergence in measure.
+- [Convergence in probability via subsequential a.s. convergence](../../../../Probability/convergence-of-measures/convergence-in-probability/convergence-in-probability-iff-subsequen.md): with Lebesgue measure restricted to the cube, take the identity subsequence to obtain a subsequence converging almost everywhere.
 
 ## Expansion
 
-Attach the coordinate-segment estimate on a cube and the almost-everywhere subsequence used in the approximation step of Kinnunen’s Theorem 3.12, pp. 70–71.
+Attach the coordinate-segment estimate obtained by changing the coordinates one at a time in the smooth case of Theorem 3.12 (pp. 70–71).
 
 ## Sources
 
