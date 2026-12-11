@@ -344,6 +344,14 @@ theorem IsMatrixMultiplication.exists_size_le_of_le {F : Type u} [Field F]
     rw [ArithmeticCircuit.size_subst, ArithmeticCircuit.size_subst, hE, hP,
       zero_add, add_zero]
 
+/-- For natural numbers $q$, $r$ with $q \ge 2$ and $q^2 < r$, in $\mathbb{R}$ we have $0 < q$,
+$q \ne 1$, $0 < r$ and $0 \le \log_q r$. -/
+private lemma cast_pos_ne_one_logb_nonneg_of_sq_lt {q r : ℕ} (hq : 2 ≤ q) (hqr : q ^ 2 < r) :
+    (0 : ℝ) < q ∧ (q : ℝ) ≠ 1 ∧ (0 : ℝ) < r ∧ 0 ≤ Real.logb q r := by
+  refine ⟨by exact_mod_cast (by omega : 0 < q), by exact_mod_cast (by omega : q ≠ 1),
+    by exact_mod_cast (by omega : 0 < r), ?_⟩
+  exact le_trans (Nat.cast_nonneg (Nat.log q r)) (Real.natLog_le_logb r q)
+
 /-- **Size bound as a power of the matrix side.** For every field $F$ and natural numbers $q$, $r$,
 $k$ with $q \ge 2$ and $q^2 < r$, and every list of at most $r$ rank-one trilinear terms on
 $q \times q$ matrix coordinates, the recursive circuit at level $k$, for $q^k \times q^k$
@@ -366,12 +374,7 @@ theorem recursiveCircuit_size_le_rpow {F : Type u} [Field F] {q : ℕ}
   have hdrop : ((recursiveCircuit terms k).size : ℝ) ≤
       (1 + 6 * (r : ℝ) * (q : ℝ) ^ 2) * (r : ℝ) ^ k := by
     linarith
-  have hqpos : (0 : ℝ) < (q : ℝ) := by
-    exact_mod_cast (by omega : 0 < q)
-  have hq1 : (q : ℝ) ≠ 1 := by
-    exact_mod_cast (by omega : q ≠ 1)
-  have hrpos : (0 : ℝ) < (r : ℝ) := by
-    exact_mod_cast lt_of_le_of_lt (Nat.zero_le (q ^ 2)) hqr
+  obtain ⟨hqpos, hq1, hrpos, -⟩ := cast_pos_ne_one_logb_nonneg_of_sq_lt hq hqr
   have hident : (r : ℝ) ^ k = ((q ^ k : ℕ) : ℝ) ^ Real.logb (q : ℝ) (r : ℝ) := by
     rw [Nat.cast_pow, ← Real.rpow_natCast, ← Real.rpow_natCast,
       ← Real.rpow_mul hqpos.le, mul_comm ((k : ℕ) : ℝ),
@@ -415,18 +418,7 @@ theorem exists_circuit_size_le_rpow_of_rank {F : Type u} [Field F] {q r : ℕ}
   have hsizeR : (c.size : ℝ)
       ≤ ((recursiveCircuit terms (Nat.log q n + 1)).size : ℝ) := by
     exact_mod_cast hsize
-  have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
-  have hqne : (q : ℝ) ≠ 1 := by exact_mod_cast (by omega : q ≠ 1)
-  have hrpos : (0 : ℝ) < (r : ℝ) :=
-    by exact_mod_cast lt_of_le_of_lt (Nat.zero_le _) hqr
-  have hq1R : (1 : ℝ) < (q : ℝ) := by exact_mod_cast hq1
-  have hr1R : (1 : ℝ) ≤ (r : ℝ) := by
-    have h4 : (2 : ℕ) ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hq 2
-    norm_num at h4
-    have hr1 : 1 ≤ r := by omega
-    exact_mod_cast hr1
-  have hlognn : (0 : ℝ) ≤ Real.logb (q : ℝ) (r : ℝ) :=
-    Real.logb_nonneg hq1R hr1R
+  obtain ⟨hqpos, hqne, hrpos, hlognn⟩ := cast_pos_ne_one_logb_nonneg_of_sq_lt hq hqr
   have hqkR : (((q ^ (Nat.log q n + 1) : ℕ)) : ℝ) ≤ (q : ℝ) * (n : ℝ) := by
     have h2 : (((q ^ (Nat.log q n + 1) : ℕ)) : ℝ) ≤ (((q * n : ℕ)) : ℝ) := by
       exact_mod_cast hqk
@@ -494,17 +486,9 @@ theorem squareMatrixMultiplicationCircuitExponent_le_logb {F : Type u} [Field F]
     (h : MatrixMultiplicationExponent.HasTrilinearRankAtMost
       (MatrixMultiplicationExponent.squareMatrixMultiplicationTensor F q) r) :
     squareMatrixMultiplicationCircuitExponent F ≤ ENNReal.ofReal (Real.logb q r) := by
-  have hq1 : 1 < q := by omega
-  have hr1 : 1 ≤ r := by
-    have h4 : (2 : ℕ) ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hq 2
-    norm_num at h4
-    omega
-  have hlognn : 0 ≤ Real.logb (q : ℝ) (r : ℝ) :=
-    Real.logb_nonneg (by exact_mod_cast hq1) (by exact_mod_cast hr1)
+  obtain ⟨-, -, hrpos, hlognn⟩ := cast_pos_ne_one_logb_nonneg_of_sq_lt hq hqr
   rw [squareMatrixMultiplicationCircuitExponent_le_iff F hlognn]
   refine ⟨by norm_num, hlognn, fun ε hε => ?_⟩
-  have hrpos : (0 : ℝ) < (r : ℝ) :=
-    by exact_mod_cast lt_of_le_of_lt (Nat.zero_le _) hqr
   have hCpos : (0 : ℝ) < (r : ℝ) * (1 + 6 * (r : ℝ) * (q : ℝ) ^ 2) := by
     have hC1 : (0 : ℝ) < 1 + 6 * (r : ℝ) * (q : ℝ) ^ 2 := by positivity
     exact mul_pos hrpos hC1

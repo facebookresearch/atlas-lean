@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/FinitelyPresentedSolubleMetanilpotentKourovka16Problem35.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76e8d6e244aa660239eebce5cc5531646e943e7547457d402fd7095fe176fcb0", "rationale": "Moved from WantedExt/GroupTheory/FinitelyPresentedSolubleMetanilpotentKourovka16Problem35Wanted.lean when the negative answer to Groves’s question was proved. The declaration names and statements are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}

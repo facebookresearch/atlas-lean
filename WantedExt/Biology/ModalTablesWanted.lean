@@ -13,7 +13,8 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Set.Defs
 public import Mathlib.Basic.Real.Basic
-public import WantedExt.Biology.QuaternaryScoreWanted
+public import MathlibExt.Probability.Distributions.Hypergeometric
+public import Domains.Biology.Omics.QuaternaryScore
 public import Domains.Biology.Omics.ModalTables
 
 @[expose] public section

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Complex/Rouche.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0da4932e31d7941596623f9cee79206deb4f5c1d2390c3ceb435cd6083deff01", "rationale": "Generalize the private circle comparison and prove the LeanEval meromorphic zero count from the existing argument principle. Preserve both declarations and audited docstrings. The prior ATLAS wiki audit and the new proof await backport. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "59e0792a7311e5e7013bda74a891a3459d01be2b31fbc41e390d1a0195d5b8ab"}
-  ]
-}

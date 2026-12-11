@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/ErdosProblem1022Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ff44f4d97fa14cff0d847d7fa5a74450c2a1bc1ff654c88aaf4dcd6724600008", "rationale": "Move the proved pairsOptimumOne_holds and the two definitions it needs into MathlibExt and re-export them without changing the remaining declarations. Also: Correct the source note to identify where the moved sparsity definition and proved optimum now live; no remaining declaration or import changed. Also: Preserve both blank separators at each retired declaration. Also: adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/1022.lean` (commit d84b4526a3216805f21a76456e93d47badb13a00) after the Meta header.", "upstream_sha256": "fb2ddcda7d9f687f5189bd618c90936c627d63d4d824b8a7ec5b031e15fe4f1a"}
-  ]
-}

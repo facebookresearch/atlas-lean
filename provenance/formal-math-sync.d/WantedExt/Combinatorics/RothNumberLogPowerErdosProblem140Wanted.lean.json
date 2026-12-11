@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/RothNumberLogPowerErdosProblem140Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "153efc8718e9c255780aecc946ff00dcb50c14d13ff416da911ec86e713aaf1b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "eda77bd7081ba785565c461a1425a90f4d4c7bafd2a74720ce81ae247db6877b"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/CircumscribingPolygonAMR131Problem0014Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "92d8b169e3c03768a6045711e471df62f7176a801ffd2d332dff7ae86ad3ce48", "rationale": "ATLAS-side docstring edit not in formal-math: the header comment, the module note and the docstrings cite Mirzaian's conjecture as Conjecture 9 of arXiv:1012.5187v4 (Conjecture 8 in v1 and v2; no arXiv version numbers it 16), and the resolution docstring paraphrases the problem list instead of quoting a sentence with the old number. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the shared segment-visibility definitions from their new module MathlibExt.Geometry.SegmentVisibilityShared.", "upstream_sha256": "98c2ed2d28508db27e4fc0d7c5d1fc66f28ec484bf5dafb2ae44b1012308270c"}
-  ]
-}

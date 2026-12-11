@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SylowTwoIntersectionIndexKourovka5Problem12Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "b7a53534dff6046cc3207b6155ed722218b747237b6a10e7986fe00c4dc09ec7", "rationale": "Import the proved module that defines the soluble radical. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4177fdafae944384505fb62a36929c80f5d63eaea3f38dddb33d21ab05fbf486"}
-  ]
-}

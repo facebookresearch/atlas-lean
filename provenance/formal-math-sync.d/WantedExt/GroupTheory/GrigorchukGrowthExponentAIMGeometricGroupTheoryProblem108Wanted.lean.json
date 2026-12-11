@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/GrigorchukGrowthExponentAIMGeometricGroupTheoryProblem108Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "985f711a74cf7cd7982471028bf7247b77653f170402ada2630363a85608447c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7144aca6aacee52a89bb96bb4b7f4f7de7ac1cab374d0814048fd362b1bdf812"}
-  ]
-}

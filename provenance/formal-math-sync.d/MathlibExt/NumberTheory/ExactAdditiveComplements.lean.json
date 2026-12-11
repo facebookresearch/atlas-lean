@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ExactAdditiveComplements.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "24ecbe74a2fbd8d61f73d35aad4d98771fb3ddebb22de0a4b4997882801cc4dd", "rationale": "Prove the Erdős Problem 785 statement imported in Atlas pull request #1925. Preserve both definitions and the proved theorem at their original qualified names, and retain the original WantedExt import as a public compatibility shim. Reuse Mathlib’s Set.Infinite.exists_gt in place of a duplicate private lemma. Also: state the exact-complement conclusion in the theorem docstring without status text or a stronger bound. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/RademacherLILConstantWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2738b9d95e15a5c3021f342284bf736d59566af8643cbbc7cc4d3ade5e94b002", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #986). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "fc8b22dfca086fdc26805c1cb06a29ed3e9bb20bf79cb7a74ac10b48cc0c3d55"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AlperinGroupDerivedLengthKourovka18Problem33Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f472edc8527ee8015d3e8617fda17e1bbba4da7f7c08a87958fbd47818aefbf0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "83ddb870fc67f0727587ab5f8f159b5eb19bcc82132c47f04b248831ce9eacdb"}
-  ]
-}

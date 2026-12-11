@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/RamseyGraphDistinctDegreesErdosProblem637Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a66e0ba094f052fd627b561d51eecba2784ad32ad7163088d369598e8f09a3c7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "05f75c307b59cd7488b86073bdebedf7fb00fa817fe7187de612bb6f5adc7f59"}
-  ]
-}

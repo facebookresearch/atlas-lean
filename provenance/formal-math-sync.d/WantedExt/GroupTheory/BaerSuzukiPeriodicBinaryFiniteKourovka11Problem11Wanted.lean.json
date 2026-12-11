@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/BaerSuzukiPeriodicBinaryFiniteKourovka11Problem11Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7c294186286234946a383fa6793786ba009d440d904969b5347bd989e7dd8b6c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: move the binary finite proposition and its proof to MathlibExt and re-export them here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e4b44a3e8fc89af8f3978bdfc5ef301d8587f465e862ea6f63ebe6627574cd53"}
-  ]
-}
