@@ -8,8 +8,6 @@ $$
 \bar{\mu} \in \arg\min_{\nu \in \mathcal{P}_2(\mathbb{R}^d)} \sum_{i=1}^m \lambda_i\, W_2^2(\nu, \mu_i).
 $$
 
-When $m = 2$ with weights $(1 - t, t)$ ($t \in (0, 1)$), the Wasserstein barycenter coincides with McCann's displacement interpolant at time $t$; for $m$ Dirac masses $\delta_{x_1}, \dots, \delta_{x_m}$, it reduces to the Euclidean barycenter $\delta_{\sum_{i=1}^m \lambda_i x_i}$.
-
 ## Depends on
 
 - [Wasserstein distance of order $p$](../wasserstein-distances/wasserstein-distance/wasserstein.md)

@@ -24,7 +24,7 @@ Entropic optimal transport, Schrödinger bridges, Sinkhorn–Knopp Hilbert-metri
 
 ## Wasserstein full-waveform inversion and inverse optimal transport
 
-- [Convexity of squared $W_2$ distance under signal translations and dilations for FWI](wasserstein-shift-and-dilation-convexity-fwi.md)
+- [Convexity of squared $W_2$ distance under shifts, dilations, and partial amplitude loss for FWI](wasserstein-shift-and-dilation-convexity-fwi.md)
 - [Kantorovich–Rubinstein $W_1$ misfit for signed waveforms in full-waveform inversion](kantorovich-rubinstein-w1-misfit-fwi.md)
 - [Static inverse optimal transport problem for ground-cost recovery](inverse-optimal-transport-cost-recovery.md)
 - [Identifiability up to marginal shifts and convexity of entropic inverse optimal transport](inverse-entropic-ot-identifiability-and-convexity.md)

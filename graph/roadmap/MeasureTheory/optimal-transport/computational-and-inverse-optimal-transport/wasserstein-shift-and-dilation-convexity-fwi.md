@@ -1,4 +1,4 @@
-# Convexity of squared $W_2$ distance under signal translations and dilations for FWI
+# Convexity of squared $W_2$ distance under shifts, dilations, and partial amplitude loss for FWI
 
 Unlike the oscillatory $L^2$ waveform misfit (which suffers from cycle skipping in full-waveform inversion), the squared $2$-Wasserstein distance between a probability density and its translated, dilated, or partially amplitude-rescaled perturbation is convex in each deformation parameter.
 

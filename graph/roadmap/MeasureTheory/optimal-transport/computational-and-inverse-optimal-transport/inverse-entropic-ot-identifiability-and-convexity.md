@@ -2,7 +2,7 @@
 
 For a strictly positive discrete coupling $\hat{\pi} \in U(a, b)$ and fixed $\varepsilon > 0$, the ground cost matrix $C$ generating $\pi_\varepsilon(C) = \hat{\pi}$ is uniquely identified up to row and column shifts $C_{ij} \mapsto C_{ij} + \alpha_i + \beta_j$, and the IOT negative log-likelihood is convex in linear cost parameters.
 
-**Theorem (Galichon–Salanié, 2022; Stuart–Wolfram, 2020; Dupuy–Galichon–Sun, 2019).** Let $n, m \ge 1$, let $a \in \mathbb{R}_{>0}^n$ and $b \in \mathbb{R}_{>0}^m$ satisfy $\sum_i a_i = \sum_j b_j = 1$, fix $\varepsilon > 0$, and let $\hat{\pi} \in U(a, b)$ be a discrete coupling with strictly positive entries ($\hat{\pi}_{ij} > 0$ for all $i, j$).
+**Theorem (Galichon–Salanié, 2022; Dupuy–Galichon–Sun, 2019).** Let $n, m \ge 1$, let $a \in \mathbb{R}_{>0}^n$ and $b \in \mathbb{R}_{>0}^m$ satisfy $\sum_i a_i = \sum_j b_j = 1$, fix $\varepsilon > 0$, and let $\hat{\pi} \in U(a, b)$ be a discrete coupling with strictly positive entries ($\hat{\pi}_{ij} > 0$ for all $i, j$).
 
 1. **Exact identifiability up to marginal gauge:** A cost matrix $C \in \mathbb{R}^{n \times m}$ satisfies $\pi_\varepsilon(C) = \hat{\pi}$ if and only if there exist vectors $\alpha \in \mathbb{R}^n$ and $\beta \in \mathbb{R}^m$ such that
 
