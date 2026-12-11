@@ -466,65 +466,70 @@ private theorem mhPrefixGood_snoc {L : ℕ} (α : Fin L → Fin 3) (x : Fin 3)
     · rw [motzkinPrefixHeight_snoc_succ]
       linarith
 
-private theorem mh_card_prefixGood (L : ℕ) (h : ℤ) :
-    Nat.card {p : Fin L → Fin 3 // mhPrefixGood p h} = mhCount L h := by
+/-- **Counting words by a one-step height recursion.** Let `P L p h` be a predicate on words `p`
+of length `L` and heights `h`, and for each `L`, let `E L` be a bijection from pairs `(x, β)`
+consisting of a step `x : Fin 3` and a word `β` of length `L` to words of length `L + 1`. Let `δ` be either `motzkinStep` or its negation. Suppose that the empty
+word satisfies `P` at `h` exactly when `h = 0`, that `P L p h` implies `0 ≤ h`, and that for
+every `h ≥ 0`, `P (L + 1) (E L (x, β)) h` holds exactly when `P L β (h + δ x)` holds. Then the
+number of words `p` of length `L` with `P L p h` is `mhCount L h`. -/
+private theorem mh_card_of_step (P : ∀ L : ℕ, (Fin L → Fin 3) → ℤ → Prop)
+    (E : ∀ L : ℕ, Fin 3 × (Fin L → Fin 3) ≃ (Fin (L + 1) → Fin 3)) (δ : Fin 3 → ℤ)
+    (hδ : δ = motzkinStep ∨ δ = fun s => -motzkinStep s)
+    (hzero : ∀ (p : Fin 0 → Fin 3) (h : ℤ), P 0 p h ↔ h = 0)
+    (hnonneg : ∀ (L : ℕ) (p : Fin L → Fin 3) (h : ℤ), P L p h → 0 ≤ h)
+    (hstep : ∀ (L : ℕ) (x : Fin 3) (β : Fin L → Fin 3) (h : ℤ), 0 ≤ h →
+      (P (L + 1) (E L (x, β)) h ↔ P L β (h + δ x)))
+    (L : ℕ) (h : ℤ) :
+    Nat.card {p : Fin L → Fin 3 // P L p h} = mhCount L h := by
   induction L generalizing h with
   | zero =>
     rw [mhCount_zero]
     split_ifs with hh
     · subst hh
-      have hall : ∀ p : Fin 0 → Fin 3, mhPrefixGood p 0 := by
-        intro p
-        unfold mhPrefixGood
-        refine ⟨?_, ?_⟩
-        · intro m hm
-          have hm0 : m = 0 := by omega
-          subst hm0
-          simp [motzkinPrefixHeight]
-        · simp [motzkinPrefixHeight]
-      rw [Nat.card_congr (Equiv.subtypeUnivEquiv hall), Nat.card_eq_fintype_card]
+      rw [Nat.card_congr (Equiv.subtypeUnivEquiv (fun p => (hzero p 0).mpr rfl)),
+        Nat.card_eq_fintype_card]
       simp
-    · have hempty : IsEmpty {p : Fin 0 → Fin 3 // mhPrefixGood p h} := ⟨fun p => by
-        obtain ⟨_, htot⟩ := p.property
-        simp only [motzkinPrefixHeight_eq_range, Finset.sum_range_zero] at htot
-        exact hh htot.symm⟩
+    · have hempty : IsEmpty {p : Fin 0 → Fin 3 // P 0 p h} :=
+        ⟨fun p => hh ((hzero p.1 h).mp p.2)⟩
       exact @Nat.card_of_isEmpty _ hempty
   | succ L ih =>
     by_cases hneg : h < 0
     · rw [mhCount_of_neg hneg]
-      have hempty : IsEmpty {p : Fin (L + 1) → Fin 3 // mhPrefixGood p h} := ⟨fun p => by
-        obtain ⟨hcuts, htot⟩ := p.property
-        have hle := hcuts (L + 1) (le_refl _)
-        rw [htot] at hle
-        linarith⟩
+      have hempty : IsEmpty {p : Fin (L + 1) → Fin 3 // P (L + 1) p h} :=
+        ⟨fun p => absurd (hnonneg (L + 1) p.1 h p.2) (not_le.mpr hneg)⟩
       exact @Nat.card_of_isEmpty _ hempty
     · push Not at hneg
       rw [mhCount_succ_of_nonneg hneg]
-      have e1 : {q : (Fin L → Fin 3) × Fin 3 //
-            mhPrefixGood (Fin.snoc q.1 q.2) h} ≃
-          {p : Fin (L + 1) → Fin 3 // mhPrefixGood p h} :=
-        Equiv.subtypeEquiv (mhSnocEquiv L) (fun _ => Iff.rfl)
-      have eSwap : {q : (Fin L → Fin 3) × Fin 3 //
-            mhPrefixGood (Fin.snoc q.1 q.2) h} ≃
-          {q : Fin 3 × (Fin L → Fin 3) //
-            mhPrefixGood (Fin.snoc q.2 q.1) h} :=
-        Equiv.subtypeEquiv (Equiv.prodComm _ _) (fun _ => Iff.rfl)
+      have e1 : {q : Fin 3 × (Fin L → Fin 3) // P (L + 1) (E L q) h} ≃
+          {p : Fin (L + 1) → Fin 3 // P (L + 1) p h} :=
+        Equiv.subtypeEquiv (E L) (fun _ => Iff.rfl)
       have e2 := Equiv.subtypeProdEquivSigmaSubtype
-        (fun (x : Fin 3) (α : Fin L → Fin 3) => mhPrefixGood (Fin.snoc α x) h)
-      have e3 : (Σ _x : Fin 3, {α : Fin L → Fin 3 //
-            mhPrefixGood (Fin.snoc α _x) h}) ≃
-          Σ _x : Fin 3, {α : Fin L → Fin 3 // mhPrefixGood α (h - motzkinStep _x)} :=
+        (fun (x : Fin 3) (β : Fin L → Fin 3) => P (L + 1) (E L (x, β)) h)
+      have e3 : (Σ x : Fin 3, {β : Fin L → Fin 3 // P (L + 1) (E L (x, β)) h}) ≃
+          Σ x : Fin 3, {β : Fin L → Fin 3 // P L β (h + δ x)} :=
         Equiv.sigmaCongrRight
-          (fun x => Equiv.subtypeEquivRight (fun α => mhPrefixGood_snoc α x h hneg))
-      rw [Nat.card_congr (e1.symm.trans (eSwap.trans (e2.trans e3))),
+          (fun x => Equiv.subtypeEquivRight (fun β => hstep L x β h hneg))
+      rw [Nat.card_congr (e1.symm.trans (e2.trans e3)),
         Nat.card_sigma, Fin.sum_univ_three]
       simp only [ih]
       obtain ⟨hz, ho, ht⟩ := motzkinStep_values
-      rw [hz, ho, ht]
-      have eA : h - (-1 : ℤ) = h + 1 := by ring
-      have eB : h - (0 : ℤ) = h := by ring
-      rw [eA, eB]
-      ac_rfl
+      rcases hδ with rfl | rfl
+      · rw [hz, ho, ht, add_zero, ← sub_eq_add_neg]
+      · beta_reduce
+        rw [hz, ho, ht, neg_neg, neg_zero, add_zero, ← sub_eq_add_neg]
+        ac_rfl
+
+private theorem mh_card_prefixGood (L : ℕ) (h : ℤ) :
+    Nat.card {p : Fin L → Fin 3 // mhPrefixGood p h} = mhCount L h := by
+  refine mh_card_of_step (fun _ p h => mhPrefixGood p h)
+    (fun L => (Equiv.prodComm _ _).trans (mhSnocEquiv L)) (fun s => -motzkinStep s)
+    (Or.inr rfl) (fun p h => ?_) (fun L p h hp => ?_) (fun L x α h hh => ?_) L h
+  · simp [mhPrefixGood, eq_comm]
+  · obtain ⟨hcuts, htot⟩ := hp
+    rw [← htot]
+    exact hcuts L le_rfl
+  · rw [← sub_eq_add_neg]
+    exact mhPrefixGood_snoc α x h hh
 
 -- Suffix count. -----------------------------------------------------------------
 
@@ -565,58 +570,11 @@ private theorem mhSuffixGood_cons {L : ℕ} (x : Fin 3) (β : Fin L → Fin 3)
 
 private theorem mh_card_suffixGood (L : ℕ) (h : ℤ) :
     Nat.card {p : Fin L → Fin 3 // mhSuffixGood p h} = mhCount L h := by
-  induction L generalizing h with
-  | zero =>
-    rw [mhCount_zero]
-    split_ifs with hh
-    · subst hh
-      have hall : ∀ p : Fin 0 → Fin 3, mhSuffixGood p 0 := by
-        intro p
-        unfold mhSuffixGood
-        refine ⟨?_, ?_⟩
-        · intro m hm
-          have hm0 : m = 0 := by omega
-          subst hm0
-          simp [motzkinPrefixHeight]
-        · simp [motzkinPrefixHeight]
-      rw [Nat.card_congr (Equiv.subtypeUnivEquiv hall), Nat.card_eq_fintype_card]
-      simp
-    · have hempty : IsEmpty {p : Fin 0 → Fin 3 // mhSuffixGood p h} := ⟨fun p => by
-        obtain ⟨_, htot⟩ := p.property
-        simp only [motzkinPrefixHeight_eq_range, Finset.sum_range_zero, add_zero] at htot
-        exact hh htot⟩
-      exact @Nat.card_of_isEmpty _ hempty
-  | succ L ih =>
-    by_cases hneg : h < 0
-    · rw [mhCount_of_neg hneg]
-      have hempty : IsEmpty {p : Fin (L + 1) → Fin 3 // mhSuffixGood p h} := ⟨fun p => by
-        obtain ⟨hcuts, _⟩ := p.property
-        have hle := hcuts 0 (Nat.zero_le _)
-        simp only [motzkinPrefixHeight_eq_range, Finset.sum_range_zero, add_zero] at hle
-        linarith⟩
-      exact @Nat.card_of_isEmpty _ hempty
-    · push Not at hneg
-      rw [mhCount_succ_of_nonneg hneg]
-      have e1 : {q : Fin 3 × (Fin L → Fin 3) //
-            mhSuffixGood (Fin.cons q.1 q.2) h} ≃
-          {p : Fin (L + 1) → Fin 3 // mhSuffixGood p h} :=
-        Equiv.subtypeEquiv (mhConsEquiv L) (fun _ => Iff.rfl)
-      have e2 := Equiv.subtypeProdEquivSigmaSubtype
-        (fun (x : Fin 3) (β : Fin L → Fin 3) => mhSuffixGood (Fin.cons x β) h)
-      have e3 : (Σ _x : Fin 3, {β : Fin L → Fin 3 //
-            mhSuffixGood (Fin.cons _x β) h}) ≃
-          Σ _x : Fin 3, {β : Fin L → Fin 3 // mhSuffixGood β (h + motzkinStep _x)} :=
-        Equiv.sigmaCongrRight (fun x => Equiv.subtypeEquivRight (fun β => by
-          rw [mhSuffixGood_cons]
-          exact ⟨fun hcon => hcon.2, fun hb => ⟨hneg, hb⟩⟩))
-      rw [Nat.card_congr (e1.symm.trans (e2.trans e3)),
-        Nat.card_sigma, Fin.sum_univ_three]
-      simp only [ih]
-      obtain ⟨hz, ho, ht⟩ := motzkinStep_values
-      rw [hz, ho, ht]
-      have eA : h + (-1 : ℤ) = h - 1 := by ring
-      have eB : h + (0 : ℤ) = h := by ring
-      rw [eA, eB]
+  refine mh_card_of_step (fun _ p h => mhSuffixGood p h) mhConsEquiv motzkinStep
+    (Or.inl rfl) (fun p h => ?_) (fun L p h hp => ?_) (fun L x β h hh => ?_) L h
+  · simp +contextual [mhSuffixGood]
+  · simpa using hp.1 0 (Nat.zero_le L)
+  · exact (mhSuffixGood_cons x β h).trans (and_iff_right hh)
 
 -- Shape equivalence. -------------------------------------------------------------
 
@@ -1086,6 +1044,21 @@ private theorem mh_sum_univ_eq_sum_range {n : ℕ} (F : Fin n → ℕ) (f : ℕ 
   rw [← Fin.sum_univ_eq_sum_range f n]
   exact Finset.sum_congr rfl (fun a _ => hF a)
 
+/-- **Marked Motzkin paths as a double sum over the marks.** For any relation `R p a b` between a
+word `p` of length `n` and two positions `a, b : Fin n`, the number of triples `(p, a, b)` with
+`p` a Motzkin path of length `n` and `R p a b` equals the sum over all `a` and `b` of the number
+of Motzkin paths `p` of length `n` with `R p a b`. -/
+private theorem mh_card_marked_eq_sum (n : ℕ) (R : (Fin n → Fin 3) → Fin n → Fin n → Prop) :
+    Nat.card {q : (Fin n → Fin 3) × Fin n × Fin n // mhIsMotzkin n q.1 ∧ R q.1 q.2.1 q.2.2} =
+      ∑ a : Fin n, ∑ b : Fin n, Nat.card {p : Fin n → Fin 3 // mhIsMotzkin n p ∧ R p a b} := by
+  have eSwap : {q : (Fin n → Fin 3) × Fin n × Fin n //
+        mhIsMotzkin n q.1 ∧ R q.1 q.2.1 q.2.2} ≃
+      {q : (Fin n × Fin n) × (Fin n → Fin 3) // mhIsMotzkin n q.2 ∧ R q.2 q.1.1 q.1.2} :=
+    Equiv.subtypeEquiv (Equiv.prodComm _ _) (fun _ => Iff.rfl)
+  have eSig := Equiv.subtypeProdEquivSigmaSubtype
+    (fun (ab : Fin n × Fin n) (p : Fin n → Fin 3) => mhIsMotzkin n p ∧ R p ab.1 ab.2)
+  rw [Nat.card_congr (eSwap.trans eSig), Nat.card_sigma, Fintype.sum_prod_type]
+
 private theorem mh_card_humps_eq_sum (n k : ℕ) :
     Nat.card {q : (Fin n → Fin 3) × Fin n × Fin n //
       mhIsMotzkin n q.1 ∧ mhIsHump n k q.1 q.2.1 q.2.2} =
@@ -1093,28 +1066,10 @@ private theorem mh_card_humps_eq_sum (n k : ℕ) :
       (if i < j then
         mhCount i ((k : ℤ) - 1) * mhCount (n - 1 - j) ((k : ℤ) - 1)
        else 0) := by
-  have eSwap : {q : (Fin n → Fin 3) × Fin n × Fin n //
-        mhIsMotzkin n q.1 ∧ mhIsHump n k q.1 q.2.1 q.2.2} ≃
-      {q : (Fin n × Fin n) × (Fin n → Fin 3) //
-        mhIsMotzkin n q.2 ∧ mhIsHump n k q.2 q.1.1 q.1.2} :=
-    Equiv.subtypeEquiv (Equiv.prodComm _ _) (fun _ => Iff.rfl)
-  have eSig := Equiv.subtypeProdEquivSigmaSubtype
-    (fun (ij : Fin n × Fin n) (p : Fin n → Fin 3) =>
-      mhIsMotzkin n p ∧ mhIsHump n k p ij.1 ij.2)
-  rw [Nat.card_congr (eSwap.trans eSig), Nat.card_sigma, Fintype.sum_prod_type]
-  have h1 : ∀ a : Fin n,
-      (∑ b : Fin n, Nat.card {p : Fin n → Fin 3 //
-        mhIsMotzkin n p ∧ mhIsHump n k p a b}) =
-      ∑ j ∈ Finset.range n,
-        (if a.val < j then
-          mhCount a.val ((k : ℤ) - 1) * mhCount (n - 1 - j) ((k : ℤ) - 1)
-         else 0) := by
-    intro a
-    refine mh_sum_univ_eq_sum_range _ _ (fun b => ?_)
-    rw [mh_card_hump_at]
-  simp only [h1]
+  rw [mh_card_marked_eq_sum n (mhIsHump n k)]
   refine mh_sum_univ_eq_sum_range _ _ (fun a => ?_)
-  rfl
+  refine mh_sum_univ_eq_sum_range _ _ (fun b => ?_)
+  exact mh_card_hump_at n k a b
 
 private theorem mh_card_peaks_eq_sum (n k : ℕ) :
     Nat.card {q : (Fin n → Fin 3) × Fin n × Fin n //
@@ -1123,28 +1078,10 @@ private theorem mh_card_peaks_eq_sum (n k : ℕ) :
       (if j = i + 1 then
         mhCount i ((k : ℤ) - 1) * mhCount (n - 1 - j) ((k : ℤ) - 1)
        else 0) := by
-  have eSwap : {q : (Fin n → Fin 3) × Fin n × Fin n //
-        mhIsMotzkin n q.1 ∧ mhIsPeak n k q.1 q.2.1 q.2.2} ≃
-      {q : (Fin n × Fin n) × (Fin n → Fin 3) //
-        mhIsMotzkin n q.2 ∧ mhIsPeak n k q.2 q.1.1 q.1.2} :=
-    Equiv.subtypeEquiv (Equiv.prodComm _ _) (fun _ => Iff.rfl)
-  have eSig := Equiv.subtypeProdEquivSigmaSubtype
-    (fun (ij : Fin n × Fin n) (p : Fin n → Fin 3) =>
-      mhIsMotzkin n p ∧ mhIsPeak n k p ij.1 ij.2)
-  rw [Nat.card_congr (eSwap.trans eSig), Nat.card_sigma, Fintype.sum_prod_type]
-  have h1 : ∀ a : Fin n,
-      (∑ b : Fin n, Nat.card {p : Fin n → Fin 3 //
-        mhIsMotzkin n p ∧ mhIsPeak n k p a b}) =
-      ∑ j ∈ Finset.range n,
-        (if j = a.val + 1 then
-          mhCount a.val ((k : ℤ) - 1) * mhCount (n - 1 - j) ((k : ℤ) - 1)
-         else 0) := by
-    intro a
-    refine mh_sum_univ_eq_sum_range _ _ (fun b => ?_)
-    rw [mh_card_peak_at]
-  simp only [h1]
+  rw [mh_card_marked_eq_sum n (mhIsPeak n k)]
   refine mh_sum_univ_eq_sum_range _ _ (fun a => ?_)
-  rfl
+  refine mh_sum_univ_eq_sum_range _ _ (fun b => ?_)
+  exact mh_card_peak_at n k a b
 
 -- Motzkin prefix convolution. -------------------------------------------------------
 

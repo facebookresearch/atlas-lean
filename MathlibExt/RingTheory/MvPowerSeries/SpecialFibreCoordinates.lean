@@ -109,9 +109,10 @@ end Ideal
 
 namespace MvPowerSeries
 
-/-- **Radical coordinates satisfy the adic evaluation criterion.** For finite `σ`, if each `x s`
-lies in the radical of `J`, then each `x s` is topologically nilpotent and `x` tends to zero along
-the cofinite filter, in the `J`-adic topology. -/
+/-- **Radical coordinates satisfy the adic evaluation criterion.** Let `S` be a commutative ring,
+`J` an ideal of `S`, `σ` a finite type, and `x : σ → S` with each `x s` in the radical of `J`. Then,
+in the `J`-adic topology on `S`, each `x s` is topologically nilpotent and `x` tends to zero along
+the cofinite filter. -/
 theorem hasEval_of_mem_radical [Finite σ] (J : Ideal S) {x : σ → S}
     (hx : ∀ s, x s ∈ J.radical) :
     letI : TopologicalSpace S := J.adicTopology

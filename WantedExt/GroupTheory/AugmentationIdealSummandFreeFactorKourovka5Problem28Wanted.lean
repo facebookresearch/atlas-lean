@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Coprod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
-public import WantedExt.GroupTheory.GroupRingRightIdealShared
+public import MathlibExt.GroupTheory.GroupRingRightIdealShared
 
 @[expose] public section
 

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Complexity.NPComplete.AtomTransferPathway
+public import CSLibExt.Complexity.NPComplete.AtomTransferPathwayHardness
 import Batteries.Util.ProofWanted
 
 /-!
@@ -19,9 +19,10 @@ matchings, or for a list of all selections that attain a valid fractional thresh
 forms use a strict group budget. In the optimization response, the leading bit is true exactly
 when the input graph is well formed, its groups are matchings, and a selection qualifies. In the
 enumeration response, it is true exactly when the input graph is well formed, the threshold has
-`0 < q` and `p ≤ q`, and a selection qualifies. Only the two decision hardness results below
-are deferred. The proved `groupedEdgeOutputProblems_npHard` transfers those hypotheses to
-correct output oracles by the leading-bit identities in the production module.
+`0 < q` and `p ≤ q`, and a selection qualifies. Complete matching hardness is supplied by
+`completeMatching_npHard`. The threshold hardness result below is deferred. The proved
+`groupedEdgeOutputProblems_npHard` transfers decision hardness to correct output oracles by the
+leading-bit identities in the production module.
 
 ## References
 
@@ -33,9 +34,6 @@ correct output oracles by the leading-bit identities in the production module.
 -/
 
 namespace CSLibExt.Complexity.NPComplete.AtomTransferPathway
-
-/-- Complete coverage is NP-hard even when every edge group is a matching. -/
-public theorem_wanted completeMatching_npHard : Cslib.Complexity.NPHard completeMatchingDec
 
 /-- Deciding if a threshold can be reached within the group budget is NP-hard. -/
 public theorem_wanted threshold_npHard : Cslib.Complexity.NPHard thresholdDec

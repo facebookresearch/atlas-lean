@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Crypto/Framework/Advantage.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c4650652569a9aa599aaf9e23007bfa388d279a7c1aec61c1b93e5b50562b920", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki re-check of the advantage bound)", "upstream_sha256": "35b8be334f200192170e5f5e95b550d8b58b7bf057538de639c080aeef9695af"}
-  ]
-}

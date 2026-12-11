@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/QEulerProductCongruence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e930c5ad014bb78e112a4b95c8efbd37cd750c5286fca1fa9489a6578fa07774", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/KTupleRegularPartitionsWanted.lean when the iterated prime-power congruence for Euler products was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/KTupleRegularPartitionsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move the public fourth-power congruence modulo four here from OddDesignatedSummands without changing its name or docstring."}
-  ]
-}

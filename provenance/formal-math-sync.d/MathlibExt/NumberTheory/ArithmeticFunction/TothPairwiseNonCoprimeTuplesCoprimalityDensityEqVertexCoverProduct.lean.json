@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5a7f8b935193c0fcf73d0781c6f3c595e2d7f668416e7b4a49d7b5fd1dd044e1", "rationale": "Move the absolute-convergence statement for the vertex-cover Euler factors from WantedExt and prove it by weighted inclusion–exclusion and p-series comparison. Also: Use the public ungrouped independent-subset Euler product for the real vertex-cover formula, without undoing the grouping by cardinality in this module. Also: Apply the ungrouped formula without an edge-order hypothesis and avoid a dummy use of the ambient vertex-count hypothesis."}
-  ]
-}
