@@ -39,13 +39,13 @@ PNAS 107 (2010), 22454–22456, §3 of arXiv:1010.5178; empty case derived here.
 def geometricCompletionTime {L : ℕ} (w : Fin L → ℕ) : ℕ := univ.sup fun i => w i + 1
 
 private theorem geometricMeasure_real_Iio {p : unitInterval} (hp : p ≠ 0) (t : ℕ) :
-    (geometricMeasure p).real (Iio t) = 1 - (1 - (p : ℝ)) ^ t := by
+    (geometricMeasure p).real (Set.Iio t) = 1 - (1 - (p : ℝ)) ^ t := by
   induction t with
   | zero => simp
   | succ t ih =>
-    have h : Iio (t + 1) = Iio t ∪ {t} := by
+    have h : Set.Iio (t + 1) = Set.Iio t ∪ {t} := by
       ext n
-      simp only [mem_Iio, mem_union, mem_singleton_iff]
+      simp only [Set.mem_Iio, Set.mem_union, Set.mem_singleton_iff]
       omega
     rw [h, measureReal_union (by simp) (measurableSet_singleton t), ih,
       geometricMeasure_real_singleton hp, pow_succ]
@@ -62,9 +62,12 @@ theorem measureReal_geometricCompletionTime_gt {p : unitInterval} (hp : p ≠ 0)
       1 - (1 - (1 - (p : ℝ)) ^ t) ^ L := by
   classical
   have hevent : {w : Fin L → ℕ | t < geometricCompletionTime w} =
-      (Set.univ.pi fun _ => Iio t)ᶜ := by
+      (Set.univ.pi fun _ => Set.Iio t)ᶜ := by
     ext w
-    simp [geometricCompletionTime, ← not_le, Finset.sup_le_iff, Nat.succ_le_iff]
+    change t < geometricCompletionTime w ↔ ¬ w ∈ Set.univ.pi fun _ => Set.Iio t
+    rw [lt_iff_not_ge]
+    apply not_congr
+    simp [geometricCompletionTime, Finset.sup_le_iff, Nat.succ_le_iff]
   rw [hevent, probReal_compl_eq_one_sub (MeasurableSet.univ_pi fun _ => measurableSet_Iio),
     measureReal_def, Measure.pi_pi, ENNReal.toReal_prod]
   simp [← measureReal_def, geometricMeasure_real_Iio hp]
@@ -126,7 +129,8 @@ Sources: Wilf and Ewens, *There's plenty of time for evolution*, PNAS 107 (2010)
 22454–22456, §3 of arXiv:1010.5178; tail-sum form derived here. -/
 theorem hasSum_geometricCompletionTime {p : unitInterval} (hp : p ≠ 0) (L : ℕ) :
     HasSum (fun t : ℕ => 1 - (1 - (1 - (p : ℝ)) ^ t) ^ L)
-      (∫ w : Fin L → ℕ, (geometricCompletionTime w : ℝ) ∂Measure.pi fun _ => geometricMeasure p) := by
+      (∫ w : Fin L → ℕ, (geometricCompletionTime w : ℝ)
+        ∂Measure.pi fun _ => geometricMeasure p) := by
   have hpos : 0 < (p : ℝ) := by grind
   have hs := (tail_hasSum (sub_nonneg.mpr p.2.2) (sub_lt_self 1 hpos) L).summable
   simpa only [measureReal_geometricCompletionTime_gt hp] using
