@@ -4,6 +4,8 @@ Finite automata with registers storing data values from an infinite domain, comp
 
 For each fixed $k\ge 0$, the membership problem for a one-register nondeterministic input and a deterministic automaton with $k$ registers is decidable, but not primitive recursive. With the same fixed bound on the deterministic automaton, membership is undecidable for two-register inputs and for one-register inputs with guessing ([Clemente, Lasota and Piórkowski, Theorems 1.2 and 1.6](https://arxiv.org/pdf/2104.03690v4#page=4)).
 
+When no bound is prescribed on the deterministic automaton's registers, Clemente, Lasota and Piórkowski state that DRA membership is undecidable for one-register nondeterministic inputs ([Theorem 1.4](https://arxiv.org/pdf/2104.03690v4#page=4); [Corollary 8.3](https://arxiv.org/pdf/2104.03690v4#page=30)).
+
 - [Register automata on data words](register-automata-on-data-words.md)
 - [Reachability from zero with four lossy counters](four-counter-reachability-from-zero.md)
 - [Finiteness from zero is undecidable for four lossy counters](four-counter-finiteness-is-undecidable.md)
