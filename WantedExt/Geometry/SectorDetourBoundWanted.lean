@@ -35,6 +35,7 @@ sector about $u$ cut off at radius $r$ with angular interval $[\gamma_1, \gamma_
 points $u + \rho e^{i\theta}$ with $0 \le \rho \le r$ and $\gamma_1 \le \theta \le \gamma_2$.
 Suppose $\alpha = \max\{\varphi - \gamma_1, \gamma_2 - \varphi\} < \pi/3$. Then every point
 $w \ne u$ of the closed sector satisfies $\|v - w\| < r$ and
+
 $$\frac{\|u - w\|}{r - \|v - w\|} \le \frac{1}{1 - 2\sin(\alpha/2)}.$$
 
 Under these hypotheses neither denominator is zero, so Lean's convention $x / 0 = 0$ does not
