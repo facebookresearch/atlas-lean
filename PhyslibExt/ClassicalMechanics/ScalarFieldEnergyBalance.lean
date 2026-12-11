@@ -37,8 +37,9 @@ and follows from the general result.
 
 - `PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.scalar_field_energy_balance_of_isOpen`:
   current formulas, local conservation, and finite-interval energy balance on an open time set.
-- `WantedExt.Physics.scalar_field_energy_balance`: current formulas, local conservation,
-  and finite-interval energy balance.
+- `PhyslibExt.Physics.scalar_field_energy_balance`: the frozen statement, which keeps the
+  source's order-connectedness of `I` and `c > 0`; it is derived from
+  `PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.scalar_field_energy_balance_of_isOpen`.
 
 ## iii. Table of contents
 
@@ -196,18 +197,26 @@ private lemma integrated_balance (a b : ℝ) (hab : a < b) (I : Set ℝ) (hI : I
   rw [heq, intervalIntegral.integral_neg, hFTC, neg_sub] at hderiv
   exact hderiv
 
-/-- **Energy balance on an open time set.**
-`PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.scalar_field_energy_balance_of_isOpen`
-gives the quadratic current formulas, local conservation, and finite-interval energy balance
-for a jointly `C²` real scalar field satisfying the scalar field equation on an open
-neighborhood of `I × [a, b]`, where `a < b` and `I` is open. The real parameters `c` and
-`ω₀` are arbitrary, and `I` need not be order-connected. No boundary condition is assumed.
+/-- **Energy balance on an open time set.** Let `a < b`, let `I` be an open set of times, and
+let `c ω₀ : ℝ`. Suppose `φ` is jointly `C²` on an open set `U` containing `I × [a, b]` and
+satisfies the field equation `φ_tt - c² φ_xx + ω₀² φ = 0` on `U`. Coordinate partials are the
+Fréchet derivative applied to `(1, 0)` and `(0, 1)`, respectively, with second partials obtained
+by repeating this operation. For the Lagrangian `L(u, v, w) = (v² - c² w² - ω₀² u²) / 2`, let
+`(e, j)` be the canonical `timeTranslationCurrent φ L`. Then, on `U`,
+`e = (φ_t² + c² φ_x² + ω₀² φ²) / 2`, `j = -c² φ_t φ_x`, and `∂ₜe + ∂ₓj = 0`. The energy
+`E(t) = ∫ x in a..b, e(t, x)` is differentiable at every `t ∈ I`, with
+`E'(t) = j(t, a) - j(t, b)`. No boundary condition is assumed.
+
+Derived here, beyond the source: `c` may be any real number, and `I` any open set, not
+necessarily order-connected. The source works in three space dimensions in units with `c = 1`,
+with the mass `m` in place of `ω₀`: the Lagrangian is (1.10), the field equation (1.14), the
+energy-momentum tensor (1.43) and (1.46), the energy (1.47), and the finite-volume flux law
+(1.34)–(1.35); the finite-interval balance is the one-dimensional form of (1.35) for this
+energy current.
 
 Source: David Tong, *Classical Field Theory*, §1.1.1, Eqs. (1.10)–(1.15);
 §1.3.2, Eqs. (1.43)–(1.47); §1.3.1, Eqs. (1.34)–(1.35),
-https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S1.html.
-The finite-interval balance is the one-dimensional specialization of the finite-volume flux law
-(1.35) for this energy current. -/
+https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S1.html. -/
 public theorem scalar_field_energy_balance_of_isOpen
     (a b : ℝ) (hab : a < b) (I : Set ℝ) (hI : IsOpen I)
     (c ω₀ : ℝ)
@@ -275,6 +284,10 @@ For `L(u, v, w) = (v² - c² w² - ω₀² u²) / 2`, let `(e, j)` be the existi
 The energy `E(t) = ∫ x in a..b, e(t, x)` is differentiable at every `t ∈ I`, with
 `E'(t) = j(t, a) - j(t, b)`. No boundary condition is assumed. Positive `j` points to the
 right, so the outward flux at the left endpoint is `-j(t, a)`.
+
+The order-connectedness of `I` and `c > 0` are kept from the source; the proof uses neither, and
+`PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.scalar_field_energy_balance_of_isOpen`
+states the result for any open `I` and real `c`.
 
 Source: David Tong, *Classical Field Theory*, §1.1.1, Eqs. (1.10)–(1.15);
 §1.3.2, Eqs. (1.43)–(1.47); §1.3.1, Eqs. (1.34)–(1.35),
