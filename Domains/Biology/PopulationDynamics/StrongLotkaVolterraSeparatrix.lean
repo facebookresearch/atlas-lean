@@ -1,0 +1,260 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Dynamics.PlanarStability
+public import Mathlib.Analysis.ODE.Basic
+public import MathlibExt.Analysis.ODE.LocalExponentialStability
+import MathlibExt.Analysis.ODE.BackwardCoordinateBarriers
+import MathlibExt.Analysis.ODE.PlanarLinearization
+import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# The strong-competition Lotka–Volterra system
+
+Equilibria, their linear types, exponential stability of the exclusion equilibria, and
+backward trapping of the open rectangles on either side of the coexistence equilibrium.
+The derivative of the logarithmic orbit ratio fixes the signs in the separatrix equation.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Set Matrix MathlibExt.Biology.Dynamics.PlanarStability
+open MathlibExt.Analysis.ODE
+
+namespace PopulationDynamics.StrongCompetition
+
+/-- With real coefficients `α, β, δ`, the nondimensional field at `(x,y)` is
+`(x(1-x-αy), δy(1-y-βx))`. Its ecological state space is the closed nonnegative quadrant.
+
+Sources: Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, equation (2). -/
+def field (α β δ : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
+  (z.1 * (1 - z.1 - α * z.2), δ * z.2 * (1 - z.2 - β * z.1))
+
+/-- The coordinates `((α-1)/(αβ-1), (β-1)/(αβ-1))` of the coexistence equilibrium when
+`α,β > 1` and `δ > 0`. The formula is defined for all real `α,β` using Lean's division.
+
+Sources: Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, Proposition 1. -/
+def coexistence (α β : ℝ) : ℝ × ℝ := ((α - 1) / (α * β - 1), (β - 1) / (α * β - 1))
+
+private theorem denom_pos {α β : ℝ} (hα : 1 < α) (hβ : 1 < β) : 0 < α * β - 1 := by
+  nlinarith [mul_pos (sub_pos.mpr hα) (sub_pos.mpr hβ)]
+
+private theorem nullclines {α β : ℝ} (hα : 1 < α) (hβ : 1 < β) :
+    (coexistence α β).1 + α * (coexistence α β).2 = 1 ∧
+    (coexistence α β).2 + β * (coexistence α β).1 = 1 := by
+  dsimp [coexistence]
+  constructor <;> field_simp [(denom_pos hα hβ).ne'] <;> ring
+
+private theorem coexistence_pos {α β : ℝ} (hα : 1 < α) (hβ : 1 < β) :
+    0 < (coexistence α β).1 ∧ 0 < (coexistence α β).2 :=
+  ⟨div_pos (sub_pos.mpr hα) (denom_pos hα hβ), div_pos (sub_pos.mpr hβ) (denom_pos hα hβ)⟩
+
+/-- For `α,β > 1` and `δ > 0`, a point of the real plane is a zero of the field exactly when
+it is `(0,0)`, `(1,0)`, `(0,1)` or `((α-1)/(αβ-1),(β-1)/(αβ-1))`.
+
+Sources: Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, Proposition 1. -/
+theorem field_eq_zero_iff {α β δ : ℝ} (hα : 1 < α) (hβ : 1 < β) (hδ : 0 < δ)
+    (z : ℝ × ℝ) : field α β δ z = 0 ↔
+    z = (0, 0) ∨ z = (1, 0) ∨ z = (0, 1) ∨ z = coexistence α β := by
+  obtain ⟨x, y⟩ := z
+  obtain ⟨hA, hB⟩ := nullclines hα hβ
+  constructor
+  · intro h
+    obtain ⟨hx, hy⟩ := Prod.mk.inj h
+    change x * (1 - x - α * y) = 0 at hx
+    change δ * y * (1 - y - β * x) = 0 at hy
+    rcases mul_eq_zero.mp hx with hx | hx <;> rcases mul_eq_zero.mp hy with hy | hy
+    · exact Or.inl (Prod.ext hx ((mul_eq_zero.mp hy).resolve_left hδ.ne'))
+    · exact Or.inr (Or.inr (Or.inl (Prod.ext hx (by simpa [hx] using (show y = 1 - β * x by linarith)))))
+    · have hy0 := (mul_eq_zero.mp hy).resolve_left hδ.ne'
+      exact Or.inr (Or.inl (Prod.ext (by simpa [hy0] using (show x = 1 - α * y by linarith)) hy0))
+    · refine Or.inr (Or.inr (Or.inr (Prod.ext ((eq_div_iff (denom_pos hα hβ).ne').2 ?_)
+        ((eq_div_iff (denom_pos hα hβ).ne').2 ?_))))
+      · linear_combination hx - α * hy
+      · linear_combination hy - β * hx
+  · rintro (h | h | h | h) <;> rw [h]
+    · simp [field]
+    · simp [field]
+    · simp [field]
+    · have h₁ : 1 - (coexistence α β).1 - α * (coexistence α β).2 = 0 := by linarith
+      have h₂ : 1 - (coexistence α β).2 - β * (coexistence α β).1 = 0 := by linarith
+      simp [field, h₁, h₂]
+
+/-- The Jacobian matrix of the real planar field with coefficients `α,β,δ` at `(x,y)` is
+`[[1-2x-αy,-αx],[-δβy,δ(1-2y-βx)]]` in the coordinate basis.
+
+Sources: Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, equation (2) and proof of Proposition 1; entries derived here. -/
+def jacobian (α β δ : ℝ) (z : ℝ × ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![1 - 2 * z.1 - α * z.2, -α * z.1; -δ * β * z.2, δ * (1 - 2 * z.2 - β * z.1)]
+
+/-- For all real `α, β, δ` and states `z,w`, the Fréchet derivative of the field at `z`
+applied to `w` is the product of its coordinate Jacobian with `w`.
+
+Sources: derived here from Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, equation (2). -/
+theorem fderiv_field_apply (α β δ : ℝ) (z w : ℝ × ℝ) :
+    fderiv ℝ (field α β δ) z w =
+      ((jacobian α β δ z) 0 0 * w.1 + (jacobian α β δ z) 0 1 * w.2,
+       (jacobian α β δ z) 1 0 * w.1 + (jacobian α β δ z) 1 1 * w.2) := by
+  have hx := hasFDerivAt_fst (𝕜 := ℝ) (p := z)
+  have hy := hasFDerivAt_snd (𝕜 := ℝ) (p := z)
+  have h := (hx.mul ((hx.const_sub 1).sub (hy.const_mul α))).prodMk
+    ((hy.const_mul δ).mul ((hy.const_sub 1).sub (hx.const_mul β)))
+  change fderiv ℝ _ z w = _
+  rw [show fderiv ℝ (field α β δ) z = _ from h.fderiv]
+  apply Prod.ext <;> simp [jacobian] <;> ring
+
+/-- For `α,β > 1`, `δ > 0`, the Jacobian has unstable-node type at the origin, stable-node
+type at both exclusion equilibria, and saddle type at the coexistence point. These are the
+trace–determinant types, allowing repeated real eigenvalues at a node.
+
+Sources: Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, Proposition 1 and Lemma 1. -/
+theorem equilibrium_linear_types {α β δ : ℝ} (hα : 1 < α) (hβ : 1 < β) (hδ : 0 < δ) :
+    let kind := fun z => linearType (jacobian α β δ z).trace (jacobian α β δ z).det
+    kind (0, 0) = .unstableNode ∧ kind (1, 0) = .stableNode ∧ kind (0, 1) = .stableNode ∧
+      kind (coexistence α β) = .saddle := by
+  dsimp only
+  refine ⟨(linearType_of_triangular (M := jacobian α β δ (0, 0)) (Or.inl (by simp [jacobian]))).2.1
+    (by simp [jacobian]) (by simpa [jacobian] using hδ),
+    (linearType_of_triangular (M := jacobian α β δ (1, 0)) (Or.inr (by simp [jacobian]))).1
+      (by norm_num [jacobian]) (by simpa [jacobian] using mul_neg_of_pos_of_neg hδ (sub_neg.mpr hβ)),
+    (linearType_of_triangular (M := jacobian α β δ (0, 1)) (Or.inl (by simp [jacobian]))).1
+      (by simpa [jacobian] using sub_neg.mpr hα) (by simpa [jacobian] using hδ), ?_⟩
+  obtain ⟨ha, hb⟩ := coexistence_pos hα hβ
+  obtain ⟨hA, hB⟩ := nullclines hα hβ
+  set A := (coexistence α β).1 at *
+  set B := (coexistence α β).2 at *
+  have h₀ : 1 - 2 * A - α * B = -A := by linarith
+  have h₁ : 1 - 2 * B - β * A = -B := by linarith
+  apply linearType_eq_saddle_iff.mpr
+  change (1 - 2 * A - α * B) * (δ * (1 - 2 * B - β * A)) - (-α * A) * (-δ * β * B) < 0
+  rw [h₀, h₁]
+  nlinarith only [mul_pos (mul_pos (mul_pos hδ ha) hb) (denom_pos hα hβ)]
+
+/-- For `α,β > 1` and `δ > 0` both exclusion equilibria are locally exponentially stable:
+near either one all forward solutions decay towards it at a uniform exponential rate.
+
+Sources: Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, Proposition 1; the exponential estimate follows by linearization. -/
+theorem exclusion_stability {α β δ : ℝ} (hα : 1 < α) (hβ : 1 < β) (hδ : 0 < δ) :
+    IsLocallyExponentiallyStable (field α β δ) (1, 0) ∧
+      IsLocallyExponentiallyStable (field α β δ) (0, 1) := by
+  have stable (z : ℝ × ℝ) (hz : field α β δ z = 0)
+      (hn : linearType (jacobian α β δ z).trace (jacobian α β δ z).det = .stableNode) :
+      IsLocallyExponentiallyStable (field α β δ) z := by
+    have hdiff : DifferentiableAt ℝ (field α β δ) z := by unfold field; fun_prop
+    apply PlanarLinearization.isLocallyExponentiallyStable_of_hasFDerivAt hz hdiff.hasFDerivAt
+      (fun u v => fderiv_field_apply α β δ z (u,v))
+    have hH := (isHurwitz_iff_isLinearlyStable (jacobian α β δ z)).2
+      (isLinearlyStable_iff_linearType.2 (Or.inl hn))
+    exact hH
+  obtain ⟨-, hN, hI, -⟩ := equilibrium_linear_types hα hβ hδ
+  exact ⟨stable _ (by simp [field]) hN, stable _ (by simp [field]) hI⟩
+
+/-- If `α,β > 1` and `δ > 0`, put `(A,B)` equal to the coexistence equilibrium. Both
+components of the field are positive in `(0,A) × (0,B)` and negative in `(A,∞) × (B,∞)`.
+
+Sources: Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, Lemma 2(2). -/
+theorem wedge_signs {α β δ : ℝ} (hα : 1 < α) (hβ : 1 < β) (hδ : 0 < δ) (z : ℝ × ℝ) :
+    let c := coexistence α β
+    (z ∈ Ioo 0 c.1 ×ˢ Ioo 0 c.2 → 0 < (field α β δ z).1 ∧ 0 < (field α β δ z).2) ∧
+    (z ∈ Ioi c.1 ×ˢ Ioi c.2 → (field α β δ z).1 < 0 ∧ (field α β δ z).2 < 0) := by
+  obtain ⟨hA, hB⟩ := nullclines hα hβ
+  obtain ⟨hA₀, hB₀⟩ := coexistence_pos hα hβ
+  have ha := zero_lt_one.trans hα
+  have hb := zero_lt_one.trans hβ
+  constructor
+  · rintro ⟨⟨hx, hxA⟩, hy, hyB⟩
+    exact ⟨mul_pos hx (by linarith [mul_lt_mul_of_pos_left hyB ha]),
+      mul_pos (mul_pos hδ hy) (by linarith [mul_lt_mul_of_pos_left hxA hb])⟩
+  · rintro ⟨hx, hy⟩
+    exact ⟨mul_neg_of_pos_of_neg (hA₀.trans hx) (by linarith [mul_lt_mul_of_pos_left hy ha]),
+      mul_neg_of_pos_of_neg (mul_pos hδ (hB₀.trans hy)) (by linarith [mul_lt_mul_of_pos_left hx hb])⟩
+
+private theorem positive_on_interval {f g : ℝ → ℝ} {a b : ℝ} (hg : ContinuousOn g (Icc a b))
+    (hd : ∀ t ∈ Icc a b, HasDerivAt f (g t * f t) t) (hb : 0 < f b) :
+    ∀ t ∈ Icc a b, 0 < f t := by
+  intro t ht
+  by_contra! hn
+  have hcont : ContinuousOn f (Icc t b) := fun u hu =>
+    (hd u ⟨ht.1.trans hu.1, hu.2⟩).continuousAt.continuousWithinAt
+  obtain ⟨s, hs, he⟩ := intermediate_value_Icc ht.2 hcont (show 0 ∈ Icc (f t) (f b) from ⟨hn, hb.le⟩)
+  exact hb.ne' (MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Icc hg hd
+    ⟨ht.1.trans hs.1, hs.2⟩ he b (right_mem_Icc.mpr (ht.1.trans ht.2)))
+
+/-- Assume `α,β > 1`, `δ > 0`, and `z` solves the competition ODE at each point of `[a,b]`
+(with two-sided derivatives). If `z(b)` is in either open rectangle of Lemma 2, then every
+`z(t)` for `a ≤ t ≤ b` is in that same rectangle. The upper-right assertion requires no
+global existence in backward time.
+
+Sources: Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, Lemma 2(1). -/
+theorem backward_invariant_wedges {α β δ a b : ℝ} (hα : 1 < α) (hβ : 1 < β) (hδ : 0 < δ)
+    {z : ℝ → ℝ × ℝ} (hz : ∀ t ∈ Icc a b, HasDerivAt z (field α β δ (z t)) t) :
+    let c := coexistence α β
+    (z b ∈ Ioo 0 c.1 ×ˢ Ioo 0 c.2 → MapsTo z (Icc a b) (Ioo 0 c.1 ×ˢ Ioo 0 c.2)) ∧
+    (z b ∈ Ioi c.1 ×ˢ Ioi c.2 → MapsTo z (Icc a b) (Ioi c.1 ×ˢ Ioi c.2)) := by
+  have hc : ContinuousOn z (Icc a b) := fun t ht => (hz t ht).continuousAt.continuousWithinAt
+  constructor
+  · rintro ⟨⟨hx, hxA⟩, hy, hyB⟩
+    have hxp := positive_on_interval (f := fun t => (z t).1)
+      (g := fun t => 1 - (z t).1 - α * (z t).2)
+      ((continuousOn_const.sub hc.fst).sub (continuousOn_const.mul hc.snd))
+      (fun t ht => by simpa [field, mul_comm] using (hz t ht).fst) hx
+    have hyp := positive_on_interval (f := fun t => (z t).2)
+      (g := fun t => δ * (1 - (z t).2 - β * (z t).1))
+      (continuousOn_const.mul ((continuousOn_const.sub hc.snd).sub (continuousOn_const.mul hc.fst)))
+      (fun t ht => by simpa [field, mul_assoc, mul_left_comm, mul_comm] using (hz t ht).snd) hy
+    have bound := le_endpoint_of_positive_left_derivatives hc.fst hc.snd (by
+      intro t ht leX leY
+      have hI := Ioc_subset_Icc_self ht
+      obtain ⟨hp, hq⟩ := (wedge_signs hα hβ hδ (z t)).1
+        ⟨⟨hxp t hI, leX.trans_lt hxA⟩, hyp t hI, leY.trans_lt hyB⟩
+      exact ⟨_, _, hp, hq, (hz t hI).fst.hasDerivWithinAt, (hz t hI).snd.hasDerivWithinAt⟩)
+    intro t ht
+    exact ⟨⟨hxp t ht, (bound t ht).1.trans_lt hxA⟩, hyp t ht, (bound t ht).2.trans_lt hyB⟩
+  · rintro ⟨hx, hy⟩
+    have bound := le_endpoint_of_positive_left_derivatives hc.fst.neg hc.snd.neg (by
+      intro t ht leX leY
+      have hI := Ioc_subset_Icc_self ht
+      obtain ⟨hp, hq⟩ := (wedge_signs hα hβ hδ (z t)).2
+        ⟨hx.trans_le (neg_le_neg_iff.mp leX), hy.trans_le (neg_le_neg_iff.mp leY)⟩
+      exact ⟨_, _, neg_pos.mpr hp, neg_pos.mpr hq, (hz t hI).fst.neg.hasDerivWithinAt,
+        (hz t hI).snd.neg.hasDerivWithinAt⟩)
+    intro t ht
+    exact ⟨hx.trans_le (neg_le_neg_iff.mp (bound t ht).1), hy.trans_le (neg_le_neg_iff.mp (bound t ht).2)⟩
+
+/-- At a time `t` with `x(t),y(t)>0`, if `(x,y)` solves the competition equation with
+real coefficients `α,β,δ`, then `log y-δ log x` has derivative `δ((α-1)y-(β-1)x)`.
+
+Sources: Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, §3.2, time derivative preceding the integral formula. -/
+theorem hasDerivAt_log_ratio {α β δ t : ℝ} {z : ℝ → ℝ × ℝ}
+    (hz : HasDerivAt z (field α β δ (z t)) t) (hx : 0 < (z t).1) (hy : 0 < (z t).2) :
+    HasDerivAt (fun r => Real.log (z r).2 - δ * Real.log (z r).1)
+      (δ * ((α - 1) * (z t).2 - (β - 1) * (z t).1)) t := by
+  apply ((hz.snd.log hy.ne').sub ((hz.fst.log hx.ne').const_mul δ)).congr_deriv
+  dsimp [field]
+  field_simp <;> ring
+
+end PopulationDynamics.StrongCompetition
