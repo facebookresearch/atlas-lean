@@ -31,9 +31,11 @@ coordinate set and an alphabet with decidable equality, say that $d$ is its atta
 if distinct codewords disagree at $d$ or more positions and at least one distinct pair
 disagrees at exactly $d$. A set with fewer than two words has no attained minimum.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §1.9, Exercise 1.7(1), p. 24 (minimum-distance convention). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.9, Exercise 1.7(1), p. 24. The exercise asks for a
+one-coordinate parameter change. The attained-minimum predicate used here requires a distinct
+pair, so a code of size below two has no such minimum. -/
 def HasMinimum (C : Finset (I → A)) (d : ℕ) : Prop :=
   (∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ hammingDist x y) ∧
   ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ hammingDist x y = d
@@ -118,9 +120,11 @@ $d$ on a finite set of coordinates with decidable equality, over an alphabet wit
 equality, choose any natural $s<d$. There exists a mask of exactly $s$ coordinates such that
 deleting it preserves the number of codewords and gives minimum distance $\max\{d-s,0\}$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §1.9, Exercise 1.7(1), p. 24 (multi-coordinate form). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.9, Exercise 1.7(1), p. 24. The exercise asks for one removal.
+Here, for every s<d, a mask of s coordinates is proved to preserve size and give exact attained
+distance d−s. -/
 theorem exists_mask (C : Finset (I → A)) {d s : ℕ} (hd : HasMinimum C d) (hs : s < d) :
     ∃ P : Finset I, P.card = s ∧ (C.image Pᶜ.restrict).card = C.card ∧
       HasMinimum (C.image Pᶜ.restrict) (d - s) := by
