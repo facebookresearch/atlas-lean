@@ -482,8 +482,9 @@ theorem central_quartet_attains : ∃ x y : Tree 4, CentralRoot x ∧ CentralRoo
     change x.length q = y.length q
     simp [x, y, perturbedTree, h.1, h.2]
 
-private theorem singleton_laminar {α : Type*} [DecidableEq α] (a : α) (C : Finset α) :
+private theorem singleton_laminar {α : Type*} (a : α) (C : Finset α) :
     {a} ⊆ C ∨ C ⊆ {a} ∨ Disjoint {a} C := by
+  classical
   by_cases ha : a ∈ C
   · exact Or.inl (singleton_subset_iff.mpr ha)
   · exact Or.inr (Or.inr (disjoint_singleton_left.mpr ha))
@@ -580,13 +581,14 @@ theorem stability_attains (hn : 4 ≤ n) : ∃ x y : Tree n,
       simp only [M, mem_insert, mem_singleton] at hj
       rcases hj with rfl | rfl | rfl | rfl <;>
         simp [p, q, hab, hac, haz, hbc, hbz, hcz, Ne.symm hab, Ne.symm hac,
-          Ne.symm hbc, Ne.symm haz, Ne.symm hbz, Ne.symm hcz]
+          Ne.symm hbz, Ne.symm hcz]
     · obtain ⟨i, _, rfl⟩ := mem_image.mp ht
       have ha : a ∈ K i := mem_Iio.mpr (show a.val < (idx i).val by dsimp [a, idx]; omega)
       have hb : b ∈ K i := mem_Iio.mpr (show b.val < (idx i).val by dsimp [b, idx]; omega)
       have hc : c ∈ K i := mem_Iio.mpr (show c.val < (idx i).val by dsimp [c, idx]; omega)
       have hz : z ∉ K i := fun hm => by
-        have h : z.val < (idx i).val := mem_Iio.mp hm
+        have h : z < idx i := mem_Iio.mp hm
+        change z.val < (idx i).val at h
         dsimp [z, idx] at h
         omega
       have h1 : K i ∩ p = {a} := by ext t; simp [p]; grind
@@ -603,5 +605,66 @@ theorem stability_attains (hn : 4 ≤ n) : ∃ x y : Tree n,
   rw [he, hact, hF, Nat.cast_add_one] at hl
   rw [hact, hF, Nat.cast_add_one] at hb
   exact ⟨x, y, attained (by positivity) hl hb (stability hn x y)⟩
+
+private theorem coordinate_le_bhv (x y : Tree n) (C : Finset (Fin n)) :
+    x.length C - y.length C ≤ bhvDistance x y := by
+  apply le_csInf (path_exists x y)
+  intro L hL
+  change OrthantPath x y L at hL
+  induction hL with
+  | nil => simp
+  | @snoc u v t _ _ ih =>
+    have hs : u.length C - v.length C ≤ euclideanCost u v := Real.le_sqrt_of_sq_le
+      (single_le_sum (f := fun D => (u.length D - v.length D) ^ 2)
+        (fun D _ => sq_nonneg _) (mem_univ C))
+    linarith
+
+/-- Two centrally rooted four-leaf trees can have identical pairwise leaf distances but
+positive extended BHV distance. In the `01|23` orthant their root lengths are `(2,1)` and
+`(1,2)`. In particular no finite multiple of tropical distance can bound BHV distance.
+
+Sources: Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8, Figure 5 and the discussion
+following Theorem 11. -/
+theorem root_swap : ∃ x y : Tree 4, CentralRoot x ∧ CentralRoot y ∧
+    (∀ p ∈ univ.powersetCard 2, leafDistance x p = leafDistance y p) ∧
+    tropicalDistance (by decide) x y = 0 ∧ 0 < bhvDistance x y := by
+  let A : Finset (Fin 4) := {0, 1}
+  let B : Finset (Fin 4) := {2, 3}
+  have hab : A ≠ B := by decide
+  obtain ⟨H, hH, hsub⟩ : ∃ H, IsBinaryHierarchy univ H ∧ ({A, B} : Finset _) ⊆ H := by
+    apply exists_isBinaryHierarchy_superset univ_nonempty <;> decide
+  let mk (P Q : Finset (Fin 4)) (hp : P ∈ H) (hq : Q ∈ H) (hu : P ≠ univ) (hv : Q ≠ univ) :
+      Tree 4 := {
+    length := fun C => (if C = P then 2 else 0) + (if C = Q then 1 else 0)
+    nonneg := fun _ => by positivity
+    root_zero := by simp [Ne.symm hu, Ne.symm hv]
+    supported := ⟨H, hH, fun C hc => by
+      have hp' : C ≠ P := fun he => hc (he ▸ hp)
+      have hq' : C ≠ Q := fun he => hc (he ▸ hq)
+      simp [hp', hq']⟩ }
+  have ha : A ∈ H := hsub (by simp)
+  have hb : B ∈ H := hsub (by simp)
+  let x := mk A B ha hb (by decide) (by decide)
+  let y := mk B A hb ha (by decide) (by decide)
+  have hcent (C : Finset (Fin 4)) (hc : 2 < C.card) : C ≠ A ∧ C ≠ B := by
+    have ha' : A.card = 2 := by decide
+    have hb' : B.card = 2 := by decide
+    constructor <;> rintro rfl <;> omega
+  have heq (p : Finset (Fin 4)) (hp : p ∈ univ.powersetCard 2) :
+      leafDistance x p = leafDistance y p := by
+    have ht : ∀ p ∈ univ.powersetCard 2, (A ∩ p).card = 1 ↔ (B ∩ p).card = 1 := by decide
+    simp [x, y, mk, leafDistance, sum_add_distrib, ht p hp, add_comm]
+  have hle : tropicalDistance (by decide) x y ≤ 0 := by
+    apply (TropicalProjective.distance_le_iff _).2
+    intro p hp q hq
+    simp [heq p hp, heq q hq]
+  have hge := (TropicalProjective.distance_le_iff _).1 (le_refl (tropicalDistance (by decide) x y))
+    A (by decide) A (by decide)
+  refine ⟨x, y, fun C hc => ?_, fun C hc => ?_, heq, le_antisymm hle (by simpa using hge), ?_⟩
+  · simp [x, mk, (hcent C hc).1, (hcent C hc).2]
+  · simp [y, mk, (hcent C hc).1, (hcent C hc).2]
+  · have h := coordinate_le_bhv x y A
+    have hdiff : x.length A - y.length A = 1 := by norm_num [x, y, mk, hab]
+    linarith
 
 end Phylogenetics.Tropical
