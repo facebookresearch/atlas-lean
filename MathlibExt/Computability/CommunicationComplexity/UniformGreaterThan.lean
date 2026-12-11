@@ -83,10 +83,9 @@ precision $k\ge0$, there is a
 protocol for strict greater-than using at most $k+1$ communicated bits with probability of error
 at most $2^{-k}$. The announced answer counts as a bit.
 
-Source: Rao and Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-early draft dated 2016-02-22, Chapter 3, Exercise 3.3, p. 52, asks for a logarithmic bound in
-the reciprocal of the error under independent uniform inputs. The constants here are explicit. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem exists_uniform_greaterThan_protocol (n k : ℕ) : ∃ p : Protocol (Fin (2 ^ n)) (Fin (2 ^ n)),
     p.depth ≤ k + 1 ∧ uniformError p (fun x y => decide (y < x)) ≤ 1 / (2 : ℝ) ^ k := by
   by_cases h : k ≤ n
