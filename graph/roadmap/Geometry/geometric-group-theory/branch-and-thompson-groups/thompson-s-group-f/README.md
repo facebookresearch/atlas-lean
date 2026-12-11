@@ -1,5 +1,7 @@
 # Thompson's group F
 
+The pages treat the presentation and subgroups of Thompson’s group F, invariable generation, invariant means and decision problems.
+
 - [Relators of Thompson's group $F$](thompson-relators.md)
 - [Thompson's group $F$ by its standard presentation](thompson-f.md)
 - [Howson property for Thompson's group $F$](thompson-fhowson.md)
