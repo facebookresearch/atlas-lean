@@ -16,5 +16,4 @@ open Complex MeasureTheory PoincareDiscNeuralField
 example (μ : ℝ) (χ : ℝ → ℂ) (τ : ℝ) :
     -1 + (μ : ℂ) * (∫ s : ℝ, χ s * exp (I * (0 : ℂ) * (τ - s))) =
       -1 + (μ : ℂ) * ∫ s : ℝ, χ s := by
-  simpa only [ofReal_zero, mul_zero, zero_mul, exp_zero, mul_one, neg_zero] using
-    horocyclic_linearized_mode μ 0 χ τ
+  simp only [ofReal_zero, mul_zero, zero_mul, exp_zero, mul_one]

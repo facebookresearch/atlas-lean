@@ -91,7 +91,8 @@ private theorem second_lineWave (c : ℂ) (a u d t : ℝ) (hA : a - t ^ 2 ≠ 0)
       (den_hasDeriv u d t).continuousAt.eventually_ne hB] with s hs hs'
     exact (lineWave_hasDeriv c a u d s hs hs').deriv
   rw [he.deriv_eq]
-  have h := (lineWave_hasDeriv c a u d t hA hB).mul ((slope_hasDeriv a u d t hA hB).ofReal_comp.const_mul c)
+  have h := (lineWave_hasDeriv c a u d t hA hB).mul
+    ((slope_hasDeriv a u d t hA hB).ofReal_comp.const_mul c)
   exact h.congr_deriv (by ring) |>.deriv
 
 private theorem polar_identities (x y u v A B : ℝ) (ha : A = 1 - x ^ 2 - y ^ 2)
@@ -139,8 +140,10 @@ theorem discLaplacian_horocyclicWave (ρ : ℂ) (b : Circle) (z : UnitDisc) :
   have hB : B ≠ 0 := by
     intro h
     have hzero : (x - u) ^ 2 + (y - v) ^ 2 = 0 := h
-    have hx : x = u := sub_eq_zero.mp (sq_eq_zero_iff.mp (by linarith [sq_nonneg (x-u), sq_nonneg (y-v)]))
-    have hy : y = v := sub_eq_zero.mp (sq_eq_zero_iff.mp (by linarith [sq_nonneg (x-u), sq_nonneg (y-v)]))
+    have hx : x = u := sub_eq_zero.mp <| sq_eq_zero_iff.mp <| by
+      linarith [sq_nonneg (x - u), sq_nonneg (y - v)]
+    have hy : y = v := sub_eq_zero.mp <| sq_eq_zero_iff.mp <| by
+      linarith [sq_nonneg (x - u), sq_nonneg (y - v)]
     rw [hx, hy, hb] at hz
     exact hz.false
   have hhor (t : ℝ) : horocyclicWave ρ b ⟨t, y⟩ = lineWave c (1 - y ^ 2) u ((y - v) ^ 2) t := by
@@ -172,7 +175,8 @@ theorem discLaplacian_horocyclicWave (ρ : ℂ) (b : Circle) (z : UnitDisc) :
     _ = (c ^ 2 - c) * w := by
       rw [hg', hl']
       have hAc : (A : ℂ) ≠ 0 := ofReal_ne_zero.mpr hA
-      field_simp [hAc] <;> ring
+      field_simp [hAc]
+      ring
     _ = _ := by
       have hc : c ^ 2 - c = -(ρ ^ 2 + 1 / 4) := by
         dsimp only [c]

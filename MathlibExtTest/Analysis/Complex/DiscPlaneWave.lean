@@ -17,4 +17,9 @@ example (z : UnitDisc) : poincareDistance 0 z = 2 * Real.artanh ‖(z : ℂ)‖ 
   simp [poincareDistance]
 
 example (b : Circle) (z : UnitDisc) : horocyclicWave (I / 2) b z = 1 := by
-  simp [horocyclicWave, mul_div_assoc', I_mul_I]
+  have h : I * (I / 2) + 1 / 2 = 0 := by rw [← mul_div_assoc, I_mul_I]; ring
+  simp [horocyclicWave, h]
+
+example (b : Circle) (z : UnitDisc) :
+    discLaplacian (horocyclicWave 0 b) z = -(1 / 4) * horocyclicWave 0 b z := by
+  simpa using discLaplacian_horocyclicWave 0 b z

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.MeasureTheory.Integral.OrbitConvolution
+public import MathlibExt.Analysis.Complex.HelgasonRadialConvolution
 public import Mathlib.Analysis.Complex.UnitDisc.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 
@@ -62,6 +63,23 @@ theorem horocyclic_linearized_mode (μ α : ℝ) (χ : ℝ → ℂ) (τ : ℝ) :
     exact (mul_assoc _ _ _).symm
   simp_rw [h]
   rw [integral_mul_const]
+  ring
+
+/-- In the half-plane chart at the unit boundary point `b`, a radial kernel with complex
+profile `k` acts on the disc wave of complex parameter `ρ` by its coefficient at `−ρ`.
+Thus the neural field with decay one and real linearized gain `μ` has multiplier
+`−1 + μ * k̃(−ρ,b)`. Hyperbolic area and the origin `i` are those of this chart. The displayed
+identity also respects the zero value of the Bochner integral for nonintegrable functions.
+Sources: derived from P. Chossat (2020), Eq. (22), Definition 3 and Proposition 4,
+doi:10.1186/s13408-020-0079-y. -/
+theorem linearized_radial_mode (k : ℝ → ℂ) (μ : ℝ) (ρ : ℂ) (b : Circle) (p : UpperHalfPlane) :
+    -UnitDisc.horocyclicWave ρ b (UnitDisc.boundaryChart b p) + (μ : ℂ) *
+        (∫ u : UpperHalfPlane, k (dist p u) * UnitDisc.horocyclicWave ρ b
+          (UnitDisc.boundaryChart b u)) =
+      (-1 + (μ : ℂ) * UnitDisc.helgasonCoefficient (-ρ) b (fun u ↦ k (dist UpperHalfPlane.I u))) *
+        UnitDisc.horocyclicWave ρ b (UnitDisc.boundaryChart b p) := by
+  rw [UnitDisc.radialIntegral_horocyclicWave]
+  simp only [UnitDisc.helgasonCoefficient, neg_neg]
   ring
 
 end PoincareDiscNeuralField
