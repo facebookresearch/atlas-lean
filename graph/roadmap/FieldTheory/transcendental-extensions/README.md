@@ -4,3 +4,4 @@ Algebraic independence, transcendence bases and transcendence degree, separably 
 
 - [Extending automorphisms through transcendence bases](extending-automorphisms-through-transcendence-ba/README.md)
 - [Rational function fields](exists-alg-equiv-apply-x-eq-moebius.md)
+- [Lüroth’s theorem and rational function fields](luroth-and-rational-function-fields/README.md)

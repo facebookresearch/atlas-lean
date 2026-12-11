@@ -277,6 +277,15 @@ noncomputable def jacobianRemainder {n m : ℕ} (f : (Fin n → ℝ) → (Fin m 
     (x δ : Fin n → ℝ) : Fin m → ℝ :=
   f (x + δ) - f x - fderiv ℝ f x δ
 
+/-- If `f` is differentiable at `x`, component `i` of `jacobianRemainder f x δ` is the
+first-order remainder `f (x + δ) i - f x i - fderiv ℝ (fun y => f y i) x δ` of the scalar
+component `fun y => f y i`. -/
+private lemma jacobianRemainder_apply_eq {n m : ℕ} (f : (Fin n → ℝ) → (Fin m → ℝ))
+    (x δ : Fin n → ℝ) (i : Fin m) (hdiff : DifferentiableAt ℝ f x) :
+    jacobianRemainder f x δ i = f (x + δ) i - f x i - fderiv ℝ (fun y => f y i) x δ := by
+  rw [fderiv_apply hdiff i]
+  rfl
+
 /-- **Componentwise Jacobian remainder bound, unit-step form.** If `f` is differentiable at
 `x` and the one-variable segment function `φᵢ t = f i (x + t • δ)` of the selected component
 `i` is `C²` with `|φᵢ'' t| ≤ H i` on `[0, 1]`, then `|jacobianRemainder f x δ i| ≤ H i / 2`;
@@ -301,28 +310,16 @@ lemma jacobianRemainder_component_le {n m : ℕ} (f : (Fin n → ℝ) → (Fin m
   rw [zero_add, one_pow, mul_one, mul_one] at hbound
   have hline : HasDerivAt (fun t : ℝ => x + t • δ) δ 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).smul_const δ).const_add x
-  have hg : HasFDerivAt (fun y : Fin n → ℝ => f y i)
-      ((ContinuousLinearMap.proj i).comp (fderiv ℝ f x)) x :=
-    (hasFDerivAt_apply (𝕜 := ℝ) i (f x)).comp x hdiff.hasFDerivAt
-  have hderiv_eq : fderiv ℝ (fun y : Fin n → ℝ => f y i) x
-      = (ContinuousLinearMap.proj i).comp (fderiv ℝ f x) := hg.fderiv
   have hφeq : φ = (fun y : Fin n → ℝ => f y i) ∘ (fun t : ℝ => x + t • δ) := by
     funext t
     simp only [hφdef, Function.comp_apply]
   have hchain : HasDerivAt φ (fderiv ℝ (fun y : Fin n → ℝ => f y i) x δ) 0 := by
     rw [hφeq]
     have hg0 : HasFDerivAt (fun y : Fin n → ℝ => f y i)
-        ((ContinuousLinearMap.proj i).comp (fderiv ℝ f x)) (x + (0 : ℝ) • δ) := by
-      simpa using hg
-    have h2 := hg0.comp_hasDerivAt 0 hline
-    rwa [← hderiv_eq] at h2
-  have hderiv0 : deriv φ 0 = fderiv ℝ (fun y : Fin n → ℝ => f y i) x δ := hchain.deriv
-  have hconn : (fderiv ℝ f x δ) i = deriv φ 0 := by
-    rw [hderiv0, hderiv_eq, ContinuousLinearMap.comp_apply]
-    rfl
-  have hrem : jacobianRemainder f x δ i = φ 1 - φ 0 - deriv φ 0 := by
-    simp only [jacobianRemainder, Pi.sub_apply, ← hφ0, ← hφ1, hconn]
-  rw [hrem]
+        (fderiv ℝ (fun y : Fin n → ℝ => f y i) x) (x + (0 : ℝ) • δ) := by
+      simpa using (differentiableAt_pi.1 hdiff i).hasFDerivAt
+    exact hg0.comp_hasDerivAt 0 hline
+  rw [jacobianRemainder_apply_eq f x δ i hdiff, ← hφ0, ← hφ1, ← hchain.deriv]
   exact hbound
 
 /-- **Componentwise remainder bound, `‖δ‖ ^ 2`-scaled segment form.** If `f` is differentiable
@@ -361,18 +358,9 @@ lemma jacobianRemainder_component_le_of_hessian {n m : ℕ} (f : (Fin n → ℝ)
     (hH : ∀ y ∈ Set.Icc lo hi, ‖fderiv ℝ (fderiv ℝ (fun y => f y i)) y‖ ≤ H i)
     (hx : x ∈ Set.Icc lo hi) (hxδ : x + δ ∈ Set.Icc lo hi) :
     |jacobianRemainder f x δ i| ≤ H i / 2 * ‖δ‖ ^ 2 := by
-  have hg : HasFDerivAt (fun y : Fin n → ℝ => f y i)
-      ((ContinuousLinearMap.proj i).comp (fderiv ℝ f x)) x :=
-    (hasFDerivAt_apply (𝕜 := ℝ) i (f x)).comp x hdiff.hasFDerivAt
-  have hconn : fderiv ℝ f x δ i = fderiv ℝ (fun y : Fin n → ℝ => f y i) x δ := by
-    rw [hg.fderiv, ContinuousLinearMap.comp_apply]
-    rfl
   have h := Chemistry.Uncertainty.measurementFunction_firstOrder_remainder_le hU hbox hf hH hx
     hxδ
-  have hrem : jacobianRemainder f x δ i =
-      f (x + δ) i - f x i - fderiv ℝ (fun y : Fin n → ℝ => f y i) x δ := by
-    simp only [jacobianRemainder, Pi.sub_apply, hconn]
-  rw [hrem]
+  rw [jacobianRemainder_apply_eq f x δ i hdiff]
   calc _ ≤ 1 / 2 * H i * ‖δ‖ ^ 2 := h
     _ = H i / 2 * ‖δ‖ ^ 2 := by ring
 

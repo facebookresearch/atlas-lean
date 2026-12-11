@@ -20,5 +20,5 @@ Formalize the construction and fiber counts before round-by-round comparison. Se
 
 ## Sources
 
-- [Comparator statement: `OAI.ParityWL.parity_reduction`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ParityLifts.lean#L204-L206)
+- [Claimed statement: `OAI.ParityWL.parity_reduction`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ParityLifts.lean#L204-L206)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/133.md)

@@ -32,21 +32,15 @@ Recorded: the single-character maximum for unrooted trees
 which also defines the rooted trees and the single-character model used here; the joint maximum
 (which is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length); the tree comparison (over any
 finite family of candidate trees, the maximum-likelihood trees under no common mechanism are
-exactly the maximum-parsimony trees; the family generalizes the source's implicit universe); and
+exactly the maximum-parsimony trees); and
 the root-state comparison (at every root vertex, leaves included, the maximum-likelihood and
 maximum-parsimony estimates of the root state agree).
-
-The first of these concerns a single character: the paper notes that it "applies only to a single
-character, and not to a set of characters"; with one common parameter vector for `k` characters
-the product is only bounded by `r ^ (-(l(X, T) + k))`, and equality need not be
-attained. A printed formula of the paper fails when the root is a leaf `ρ` with `χ(ρ) ≠ α` (left
-side `0`); the root-state comparison still holds there, since both estimates are `{χ(ρ)}`.
 
 The trees have their own carriers (`UnrootedPhyloTree` here, `RootedPhyloTree` in the
 rooted-case module): the shared phylogenetic-tree predicate with the degree condition is not yet
 in the repository.
 The parsimony module `CSLibExt.Bioinformatics.Phylogenetics.Parsimony` concerns rooted strictly
-binary trees and is not the general setting of this paper.
+binary trees.
 
 Sources: C. Tuffley and M. Steel, "Links between maximum likelihood and maximum parsimony under a
 simple model of site substitution", Bulletin of Mathematical Biology 59 (1997) 581–607,

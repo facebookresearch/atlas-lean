@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.Bandit.RewardStack
+import all CSLibExtTest.MachineLearning.Bandit.CanonicalModelBernoulliTests
+import Mathlib.Probability.Distributions.Bernoulli
 
 /-!
 # Reward-stack model tests
@@ -16,12 +18,17 @@ Checks of the reward-stack model on concrete instances and edge cases: the horiz
 and the independence of the stack entries at every horizon, the restriction to an earlier
 horizon, the law of the first arm, a policy that always pulls the same arm, whose first two
 rewards are the first two entries of that arm's stack, and a bandit with point-mass rewards, on
-which every reward is almost surely the value of the chosen arm.
+which every reward is almost surely the value of the chosen arm. On the two-armed Bernoulli
+bandit of `CanonicalModelBernoulliTests`, with success probabilities `p 0` and `p 1`, every
+stack entry of arm `i` has mean `p i`, and the first three entries of arm `0`'s stack are all `1`
+with probability `(p 0)^3`.
 -/
 
 namespace CSLibExtTest.MachineLearning.Bandit.RewardStack
 
 open MeasureTheory ProbabilityTheory Finset Cslib.MachineLearning.Bandit
+open CSLibExtTest.MachineLearning.Bandit.Bernoulli
+open scoped ENNReal
 
 variable {k : ℕ} (ν : StochasticBandit k) (π : Policy k)
 
@@ -130,5 +137,52 @@ example (c : Fin k → ℝ) (n : ℕ) (t : Fin n) :
       ((measurable_pi_apply s).comp measurable_fst)).aemeasurable h
   filter_upwards [hstack, ae_reward_eq_stack (diracBandit c) π t] with p hp hr
   rw [hr, hp]
+
+/-! ## A Bernoulli bandit -/
+
+/-- On the two-armed Bernoulli bandit with success probabilities `p 0` and `p 1`, arm `i` has mean
+`p i`. -/
+theorem mean_bernoulliBandit (p : Fin 2 → unitInterval) (i : Fin 2) :
+    (bernoulliBandit p).mean i = p i := by
+  simp [StochasticBandit.mean, bernoulliBandit, integral_bernoulliMeasure]
+
+/-- On the two-armed Bernoulli bandit, every stack entry is integrable under the law of the
+stacks. -/
+theorem integrable_stack_bernoulliBandit (p : Fin 2 → unitInterval) (s : ℕ) (i : Fin 2) :
+    Integrable (fun x : ℕ → Fin 2 → ℝ ↦ x s i)
+      (Measure.infinitePi fun _ : ℕ ↦ Measure.pi (bernoulliBandit p).law) := by
+  have hm : Measurable fun x : ℕ → Fin 2 → ℝ ↦ x s i :=
+    (measurable_pi_apply i).comp (measurable_pi_apply s)
+  have h : Integrable id
+      ((Measure.infinitePi fun _ : ℕ ↦ Measure.pi (bernoulliBandit p).law).map
+        fun x ↦ x s i) := by
+    rw [map_stack_apply]
+    exact integrable_bernoulliMeasure _ _ _ _
+  exact (integrable_map_measure aestronglyMeasurable_id hm.aemeasurable).1 h
+
+/-- On the two-armed Bernoulli bandit with success probabilities `p 0` and `p 1`, every entry
+`x s i` of the stacks has mean `p i` under the law of the stacks. -/
+example (p : Fin 2 → unitInterval) (s : ℕ) (i : Fin 2) :
+    ∫ x, x s i ∂(Measure.infinitePi fun _ : ℕ ↦ Measure.pi (bernoulliBandit p).law) = p i := by
+  rw [integral_stack_apply, mean_bernoulliBandit]
+
+/-- On the two-armed Bernoulli bandit with success probabilities `p 0` and `p 1`, the first three
+entries of arm `0`'s stack are all `1` with probability `(p 0)^3`, the product of the
+probabilities of the three events. -/
+example (p : Fin 2 → unitInterval) :
+    (Measure.infinitePi fun _ : ℕ ↦ Measure.pi (bernoulliBandit p).law)
+      (⋂ m ∈ (univ : Finset (Fin 3)), (fun x : ℕ → Fin 2 → ℝ ↦ x m 0) ⁻¹' {1}) =
+      (unitInterval.toNNReal (p 0) : ℝ≥0∞) ^ 3 := by
+  have h1 : ∀ m : ℕ, (Measure.infinitePi fun _ : ℕ ↦ Measure.pi (bernoulliBandit p).law)
+      ((fun x : ℕ → Fin 2 → ℝ ↦ x m 0) ⁻¹' {1}) = unitInterval.toNNReal (p 0) := fun m ↦ by
+    have hm : Measurable fun x : ℕ → Fin 2 → ℝ ↦ x m 0 :=
+      (measurable_pi_apply 0).comp (measurable_pi_apply m)
+    rw [← Measure.map_apply hm (measurableSet_singleton 1), map_stack_apply]
+    change bernoulliMeasure (1 : ℝ) 0 (p 0) {1} = _
+    exact bernoulliMeasure_apply_of_mem_of_notMem _ (measurableSet_singleton 1)
+      (Set.mem_singleton 1) (by norm_num)
+  rw [(iIndepFun_stack_fin (bernoulliBandit p) 3 0).measure_inter_preimage_eq_mul univ
+    (fun _ _ ↦ measurableSet_singleton 1)]
+  simp only [h1, prod_const, card_univ, Fintype.card_fin]
 
 end CSLibExtTest.MachineLearning.Bandit.RewardStack
