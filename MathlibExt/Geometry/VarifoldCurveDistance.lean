@@ -403,7 +403,7 @@ contributes nothing and coincident oriented midpoint samples have their weights 
 atomic approximation, not the continuous line measure of a straight segment.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3 following
 (6); Kaltenmark, Charlier and Charon, *A general framework for curve and surface comparison
-and registration with oriented varifolds*, CVPR 2017, §3.2. -/
+and registration with oriented varifolds*, CVPR 2017, §3.2, (2). -/
 def polygonalAtoms {ι : Type*} [Fintype ι] (x y : ι → V) : (V × sphere (0 : V) 1) →₀ ℝ := by
   classical
   exact ∑ i, if h : y i - x i = 0 then 0 else
@@ -534,7 +534,7 @@ kernel sections at the oriented segment midpoints, weighted by segment lengths. 
 family may be empty, and zero-length segments contribute zero.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3 after
 (6); Kaltenmark, Charlier and Charon, *A general framework for curve and surface comparison
-and registration with oriented varifolds*, CVPR 2017, §3.2. -/
+and registration with oriented varifolds*, CVPR 2017, §3.2, (2). -/
 theorem polygonalAtoms_embedding {ι : Type*} [Fintype ι] (x y : ι → V) :
     Finsupp.linearCombination ℝ (featureMap H) (polygonalAtoms x y) =
       ∑ i, density (featureMap H) ((2 : ℝ)⁻¹ • (x i + y i)) (y i - x i) := by
@@ -561,8 +561,12 @@ theorem inner_polygonalAtoms {ι κ : Type*} [Fintype ι] [Fintype κ] (σx σt 
         ((2 : ℝ)⁻¹ • (x i + y i), direction (y i - x i) (hx i))
         ((2 : ℝ)⁻¹ • (u j + v j), direction (v j - u j) (hu j)) := by
   classical
-  simp only [polygonalAtoms_embedding, sum_inner, inner_sum, density, dif_neg (hx _),
-    dif_neg (hu _), real_inner_smul_left, real_inner_smul_right, ← kernelValue, hk, mul_assoc]
+  have hinner (p q : V × sphere (0 : V) 1) :
+      ⟪featureMap H p, featureMap H q⟫ = gaussianKernel σx σt p q := hk p q
+  simp only [polygonalAtoms_embedding, sum_inner, inner_sum, density, dite_eq_right (hx _),
+    dite_eq_right (hu _), real_inner_smul_left, real_inner_smul_right, hinner]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 /-- For positive spatial and angular widths in a real Gaussian RKHS, two finitely supported
 real weight assignments to positions and unit tangents have distance zero exactly when their
@@ -732,7 +736,7 @@ theorem tendsto_dist_sq_deformation {σx σt : ℝ}
     have he : dist I A < ε / B := hn (d s) (mem_image_of_mem d hs)
     calc
       dist (deriv d s) (A (deriv d s)) ≤ dist I A * ‖deriv d s‖ :=
-        by simpa only [dist_eq_norm, ContinuousLinearMap.sub_apply, I,
+        by simpa only [dist_eq_norm_sub, sub_apply, I,
           ContinuousLinearMap.id_apply] using (I - A).le_opNorm (deriv d s)
       _ ≤ dist I A * B := mul_le_mul_of_nonneg_left ((hC s hs).trans (le_max_left _ _)) dist_nonneg
       _ < ε := (lt_div_iff₀ hB).mp he
