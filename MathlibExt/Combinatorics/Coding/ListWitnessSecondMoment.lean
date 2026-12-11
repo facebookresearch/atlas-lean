@@ -18,9 +18,11 @@ import Mathlib.Tactic
 /-!
 # Second moment of large-list witnesses for uniform independent encoding tables
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.20(1)–(3), pp. 157–158.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.20(1)–(3), pp. 157–158 asks for a mean lower bound
+and a variance upper bound for random-code list witnesses. Here finite labeled tables yield
+exact moments in terms of ball intersections, without an asymptotic intersection estimate.
 -/
 
 public section
@@ -112,9 +114,11 @@ sharing $j$ labels. Let $\mu$ be the fraction of words in one closed radius-$e$ 
 the fraction in the intersection of the two balls. The probability that all labels in each set
 land in its specified ball is $\mu^{2\max\{s-j,0\}}b^j$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.20(3), p. 158 (overlap calculation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.20(3), p. 158 suggests analyzing two witness
+events by their common labels. The exact finite probability for two balls with shared-label
+count $j$ is derived here. -/
 theorem joint_fraction [Nonempty A] (e : ℕ) (y z : Fin n → A) (S T : Finset (Fin M))
     (hst : S.card = T.card) :
     (((event e y S ∩ event e z T).card : ℕ) : ℝ) / Fintype.card (Fin M → Fin n → A) =
@@ -154,9 +158,11 @@ private theorem expand_count (e s : ℕ) (C : Book M n A) :
 from $q^n$ words over a nonempty finite alphabet, the expected number of radius-$e$ witnesses
 of size $s$ equals $q^n\binom Ms\mu^s$, where $\mu$ is the normalized closed-ball volume.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.20(2), p. 158 (exact first moment). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.20(2), p. 158 asks for a lower bound on the mean.
+Here the exact expectation for $M$ iid labeled outputs and witness size $s$ is
+$q^n\binom{M}{s}\mu^s$. -/
 theorem witness_mean (A : Type*) [Fintype A] [DecidableEq A] [Nonempty A] (M n e s : ℕ) :
     univ.expect (fun C : Fin M → Fin n → A ↦ (witnesses e s C : ℝ)) =
       (Fintype.card A : ℝ) ^ n * M.choose s * density (Fintype.card A) n e ^ s := by
@@ -222,9 +228,11 @@ With $a=\max\{s-j,0\}$, $h=\max\{M-s,0\}$, the summand is $\binom Ms\binom sj\bi
 ha\mu^{2a}b_{yz}^j$. Here $\mu$ is the closed-ball volume divided by $q^n$, and $b_{yz}$ is
 the size of the intersection of the two closed balls divided by $q^n$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.20(3), p. 158 (overlap sum). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.20(3), p. 158 proposes a variance bound and hints
+at counting overlaps. This weighted sum with exact subset multiplicities and two-ball
+intersection volumes is defined here. -/
 noncomputable def overlapMoment (A : Type*) [Fintype A] [DecidableEq A] (M n e s : ℕ) : ℝ :=
   let q := Fintype.card A
   let μ := density q n e
@@ -240,9 +248,11 @@ ordered centers $y,z$ and $0\le j\le s$ of $\binom Ms\binom sj\binom{h}{a}\mu^{2
 where $a=\max\{s-j,0\}$ and $h=\max\{M-s,0\}$. The one-ball fraction is $\mu$; $b_{yz}$ is the
 fraction of words in both balls. The index $j$ counts common labels.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.20(3), p. 158 (exact finite second moment). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.20(3), p. 158 asks for a variance upper bound.
+Here the full second moment, including disjoint witness pairs, is evaluated exactly as a finite
+overlap sum. -/
 theorem witness_second_moment (A : Type*) [Fintype A] [DecidableEq A] [Nonempty A] (M n e s : ℕ) :
     univ.expect (fun C : Fin M → Fin n → A ↦ (witnesses e s C : ℝ) ^ 2) =
       overlapMoment A M n e s := by
@@ -277,9 +287,11 @@ Then the variance is $b-m^2$, and the probability of at least one oversized mess
 at least $m^2/b$. If no witness is possible, $m=b=0$ and the quotient is zero by convention.
 No asymptotic estimate for ball intersections is assumed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.20(1)–(3), pp. 157–158 (finite converse bound).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.20(1)–(3), pp. 157–158 asks for the zero-witness
+criterion and moment bounds. Here exact finite moments give variance $b-m^2$ and failure
+probability at least $m^2/b$; no asymptotic failure exponent is asserted.
 -/
 theorem variance_and_failure (A : Type*) [Fintype A] [DecidableEq A] [Nonempty A] (M n e L : ℕ) :
     let s := L + 1
