@@ -120,7 +120,7 @@ theorem solution_end_eq_seasonMap {r a b : ℝ} {α β : ℝ → ℝ} {z : ℝ �
       have hv := integrate_growth (x := fun s => (z s).2) (k := ((z a).1 - 1) * r)
         hac hβ (fun t => (hz t).2.1) (fun t ht => by
           convert (hz t).2.2.2 using 1 <;> rw [hu t ht] <;> ring)
-      exact Prod.ext (hu c hcc) (by simpa only [hmass] using hv)
+      exact Prod.ext (hu c hcc) (by simpa [seasonStep, hmass] using hv)
     | true =>
       obtain ⟨hzero, hmass⟩ := hseg
       have hv := frozen (x := fun s => (z s).2) (a := a) (b := c) (fun t ht => by
@@ -128,7 +128,7 @@ theorem solution_end_eq_seasonMap {r a b : ℝ} {α β : ℝ → ℝ} {z : ℝ �
       have hu := integrate_growth (x := fun s => (z s).1) (k := (1 - (z a).2) * r)
         hac hα (fun t => (hz t).1) (fun t ht => by
           convert (hz t).2.2.1 using 1 <;> rw [hv t ht] <;> ring)
-      exact Prod.ext (by simpa only [hmass] using hu) (hv c hcc)
+      exact Prod.ext (by simpa [seasonStep, hmass] using hu) (hv c hcc)
 
 private theorem exp_step_fixed {x y : ℝ} (hx : 0 < x) (h : x * exp y = x) : y = 0 := by
   apply Real.exp_injective
@@ -155,6 +155,58 @@ theorem onePair_fixed_iff {r A B : ℝ} {p : ℝ × ℝ} (hr : 0 < r) (hA : 0 < 
     exact Prod.ext (sub_eq_zero.mp e₂) (sub_eq_zero.mp e₁).symm
   · rintro rfl
     simp [seasonMap, seasonStep]
+
+private theorem scalar_return_iff {u c : ℕ → ℝ} {k : ℝ} (hp : 0 < u 0) (hk : k ≠ 0)
+    (hstep : ∀ j, u (j + 1) = u j * exp (c j * k)) (n : ℕ) :
+    u n = u 0 ↔ ∑ j ∈ Finset.range n, c j = 0 := by
+  have he (i : ℕ) : u i = u 0 * exp ((∑ j ∈ Finset.range i, c j) * k) := by
+    induction i with
+    | zero => simp
+    | succ i ih => rw [hstep i, ih, Finset.sum_range_succ, add_mul, exp_add, mul_assoc]
+  rw [he n]
+  constructor
+  · exact fun h => (mul_eq_zero.mp (exp_step_fixed hp h)).resolve_right hk
+  · intro h
+    simp [h]
+
+/-- For positive `r,A,B` and a positive initial pair, let `(uⱼ,vⱼ)` be its orbit under the
+one-pair prey-then-predator map. For every natural `n` (including zero) its `n`th iterate
+returns to the initial pair if and only if both population sums over `0 ≤ j < n` equal `n`.
+This tests return, not minimal period.
+
+Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, (2.7)–(2.8). -/
+theorem iterate_eq_iff_population_sums {r A B : ℝ} {p : ℝ × ℝ}
+    (hr : 0 < r) (hA : 0 < A) (hB : 0 < B) (hu : 0 < p.1) (hv : 0 < p.2) (n : ℕ) :
+    let P := seasonMap r [(true, A), (false, B)]
+    P^[n] p = p ↔ (∑ j ∈ Finset.range n, (P^[j] p).1) = n ∧
+      (∑ j ∈ Finset.range n, (P^[j] p).2) = n := by
+  let P := seasonMap r [(true, A), (false, B)]
+  let q := fun i : ℕ => P^[i] p
+  have hs (i : ℕ) : q (i + 1) = P (q i) := Function.iterate_succ_apply' P i p
+  have h₁ (i : ℕ) : (q (i + 1)).1 = (q i).1 * exp ((1 - (q i).2) * (r * A)) := by
+    rw [hs, ← mul_assoc]
+    rfl
+  have h₂ (i : ℕ) : (q (i + 1)).2 = (q i).2 * exp (((q (i + 1)).1 - 1) * (r * B)) := by
+    rw [hs, ← mul_assoc]
+    rfl
+  have e₁ := scalar_return_iff (u := fun j => (q j).1) (c := fun j => 1 - (q j).2)
+    hu (mul_pos hr hA).ne' h₁ n
+  have e₂ := scalar_return_iff (u := fun j => (q j).2) (c := fun j => (q (j + 1)).1 - 1)
+    hv (mul_pos hr hB).ne' h₂ n
+  simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+    mul_one, sub_eq_zero] at e₁ e₂
+  have hshift := (Finset.sum_range_succ' (fun j => (q j).1) n).symm.trans
+    (Finset.sum_range_succ (fun j => (q j).1) n)
+  change q n = q 0 ↔ (∑ j ∈ Finset.range n, (q j).1) = n ∧
+    (∑ j ∈ Finset.range n, (q j).2) = n
+  constructor
+  · intro h
+    have hu' := congrArg Prod.fst h
+    have hv' := congrArg Prod.snd h
+    exact ⟨by linarith [e₂.mp hv', hu'], (e₁.mp hu').symm⟩
+  · rintro ⟨hu', hv'⟩
+    have hu'' := e₁.mpr hv'.symm
+    exact Prod.ext hu'' (e₂.mpr (by linarith))
 
 /-- For `r,A,B > 0`, continuous real weights with one prey season of mass `A` followed by
 one predator season of mass `B` on `[0,T]`, and a positive `T`-periodic solution, the only
@@ -196,7 +248,6 @@ theorem log_isPlanarSolution {r : ℝ} {α β : ℝ → ℝ} {z : ℝ → ℝ ×
   · convert hd₂.log hv.ne' using 1
     simp only [exp_log hu]
     field_simp
-    ring
 
 private theorem stays_one {r a b : ℝ} {α β : ℝ → ℝ} {z : ℝ → ℝ × ℝ}
     (hz : IsPositiveSolution r α β z) (hp : z a = (1, 1))
