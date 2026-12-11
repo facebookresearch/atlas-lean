@@ -39,10 +39,8 @@ rectangle, while overlap two allows the singleton and pair intersections. There 
 requirement to cover the false entries.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, Definition 1.27, p. 27; Chapter 2, Fact 2.1 and Lemma
-2.10, pp. 33 and 35.
-The bounded-overlap estimate extends the source's rank calculation for disjoint rectangles. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem bounded_overlap_cover_rank {X Y : Type*} [Fintype Y] {r t : ℕ}
     (f : X → Y → Bool) (A : Fin r → Set X) (B : Fin r → Set Y)
     (cover : ∀ x y, f x y = true ↔ ∃ i, x ∈ A i ∧ y ∈ B i)
