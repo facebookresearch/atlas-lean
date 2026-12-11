@@ -7,7 +7,6 @@ Let $U\subseteq\mathbb C$ be open. Suppose that the holomorphic functions $f_n:U
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): open subsets of the complex plane.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): a function on an open subset of the plane is holomorphic if it has a complex derivative at each point.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): the compact sets on which convergence is required.
-- [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md): uniform convergence, applied to the restrictions to each compact set.
 - [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md): the closed disc required to lie in $U$.
 - [Circle in the plane](../../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md): the circle on which $f$ must not vanish.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the disc in which zeros are counted.
@@ -18,8 +17,8 @@ Let $U\subseteq\mathbb C$ be open. Suppose that the holomorphic functions $f_n:U
 - [Locally uniform limits of holomorphic functions are holomorphic](../locally-uniform-limit-of-holomorphic.md)
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): compactness of the boundary circle.
 - [A continuous function attains its minimum on a nonempty compact set](../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): the minimum of the modulus on the boundary circle.
-- [Rouché's theorem on a disc](../rouch-s-theorem/rouche-closed-ball.md): comparison of the two zero counts on the disc.
+- [Rouché's theorem on a disc](../rouch-s-theorem/rouche-closed-ball.md): compact-uniform convergence on the circle eventually gives $|f_n-f|<\min_{|z-a|=r}|f(z)|$ there. Apply the theorem to $f$ and $f_n-f$.
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition, chapter 5, §5.1, Theorem 5.1.3, p. 2 (proof on p. 3). [Author’s chapter PDF](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive, 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=142), version 1.10 (November 5, 2026), §5.4.3, Theorem 5.4.6, p. 142, specialized to a positively oriented circle; the disc formulation is discussed on p. 143.

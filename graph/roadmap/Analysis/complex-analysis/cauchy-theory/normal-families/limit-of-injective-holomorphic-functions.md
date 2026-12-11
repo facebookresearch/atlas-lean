@@ -9,17 +9,13 @@ Let $U\subseteq\mathbb C$ be nonempty, open and connected. For each $n\ge 1$, le
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): a function on an open subset of the plane is holomorphic if it has a complex derivative at each point.
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): the injectivity condition alone.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): the compact sets on which convergence is required.
-- [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md): uniform convergence, applied to the restrictions to each compact set.
 
 ## Proof depends on
 
-- [Limits of holomorphic sequences with infinitely many zero-free terms](limit-of-a-sequence-with-zero-free-terms.md)
-- [Is Connected set Of ne zero](../../several-complex-variables/zero-sets-of-holomorphic-functions/is-connected-set-of-ne-zero.md): connectedness of the punctured domain, taking the zero set of $z\mapsto z-a$.
-
-## Expansion
-
-Attach the compact-uniform convergence of the centered functions $f_n-f_n(a)$ for fixed $a\in U$, as used in the proof of Theorem 5.1.5 (p. 3).
+- [Locally uniform limits of holomorphic functions are holomorphic](../locally-uniform-limit-of-holomorphic.md): the limit is holomorphic.
+- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md): if $f$ is nonconstant, the zeros of $f-w$ are isolated.
+- [Hurwitz’s theorem on zeros in a disc](hurwitz-zero-count.md): if $f$ took the same value $w$ at distinct points, choose disjoint small closed discs there with no boundary zero of $f-w$. For large $n$, $f_n-w$ would have a zero in each, contradicting injectivity.
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition, chapter 5, §5.1, Theorem 5.1.5, p. 3. [Author’s chapter PDF](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive, 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=143), version 1.10 (November 5, 2026), §5.4.3, Corollary 5.4.9 and its proof, p. 143.
