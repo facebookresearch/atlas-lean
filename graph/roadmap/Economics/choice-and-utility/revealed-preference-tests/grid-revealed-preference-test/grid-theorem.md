@@ -16,11 +16,13 @@ for every $t$.
 
 **Theorem.** If $\mathcal O$ is rationalizable by $\{\phi(\cdot, t)\}$ with Bernoulli function $u$, then the restriction of $u$ to $\mathcal R$ satisfies both conditions. Conversely, if some strictly increasing $\bar u : \mathcal R \to \mathbb R_+$ satisfies both conditions, then there is a Bernoulli function $u : \mathbb R_+ \to \mathbb R_+$ extending $\bar u$ with which $\mathcal O$ is rationalizable by $\{\phi(\cdot, t)\}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 The source's proof of Theorem 1 (appendix, Lemma 1) is an induction on dimension. It uses sequential compactness of compact sets in $\mathbb R^m$, the continuity of $\phi$, and a continuous strictly increasing interpolation of $\bar u$, and it obtains the necessity direction from consequence (4) in Section I.
 
