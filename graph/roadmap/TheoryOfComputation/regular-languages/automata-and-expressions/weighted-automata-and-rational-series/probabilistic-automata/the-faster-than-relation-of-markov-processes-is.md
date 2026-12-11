@@ -28,7 +28,7 @@ The source also shows that the problem cannot be approximated up to a multiplica
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../emptiness-problem-for-probabilistic-automata.md)
+- [Fixed-cut-point emptiness for probabilistic automata is undecidable](../fixed-cut-point-emptiness-is-undecidable.md)
 
 ## Expansion
 

@@ -24,7 +24,7 @@ In contrast, the existence of a finite-memory almost-sure winning strategy for $
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/emptiness-problem-for-probabilistic-automata.md)
+- [Fixed-cut-point emptiness for probabilistic automata is undecidable](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/fixed-cut-point-emptiness-is-undecidable.md)
 - [The value-1 problem for probabilistic automata is undecidable](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/value-1-problem-for-probabilistic-automata.md)
 
 ## Expansion
