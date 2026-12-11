@@ -420,8 +420,10 @@ private theorem adaptation_on_voltage_image {v w F I : ℝ → ℝ} {a b I₀ s 
   have hzone := (spikingZone_invariant hb h0 (fun x hx ↦ hI x (hsub hx))
     (fun x hx ↦ hv x (hsub hx)) (fun x hx ↦ hw x (hsub hx))).1 (T z) (right_mem_Icc.mpr ht.1)
   refine ⟨ht, ?_, ?_, (hd z hz).2⟩
-  · simpa only [he] using hzone.1.1
-  · simpa only [he] using hzone.2
+  · change w (T z) ≤ b * z
+    simpa only [he] using hzone.1.1
+  · change 0 < F z - w (T z) + I (T z)
+    simpa only [he] using hzone.2
 
 /-- Let `s < B`, `a,b ≥ 0`, and let `v,w` satisfy the voltage and adaptation ODEs on `[s,B)`
 with initial state in the strict spiking zone and `I(t) ≥ I₀` throughout. Suppose `v(t)` tends
