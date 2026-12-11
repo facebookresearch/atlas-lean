@@ -28,8 +28,8 @@ messages, so that the receiver always reconstructs $x_{i+j\bmod n}$. This includ
 and even table lengths and requires no shared random seed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Exercise 4.3, pp. 60–61. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem cyclic_lookup_messages (n : ℕ) [NeZero n] :
     ∃ (first : ZMod n → (ZMod n → Bool) → Fin (n/2) → Bool)
       (second : ZMod n → (ZMod n → Bool) → Bool)
