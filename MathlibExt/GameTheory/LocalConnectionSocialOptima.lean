@@ -152,7 +152,10 @@ graph. For $a\ge 2$, no network costs less than a star with any specified center
 conclusions apply at price two.
 
 Source: E. Tardos and T. Wexler, [*Network Formation Games and the Potential Function Method*](http://www.cs.cornell.edu/people/eva/agtchap19.pdf),
-*Algorithmic Game Theory*, Cambridge University Press, 2007, §19.2.2, Lemma 19.1. -/
+*Algorithmic Game Theory*, Cambridge University Press, 2007, §19.2.2, Lemma 19.1, p. 488, gives
+optimality of stars for prices at least two and the complete graph for prices at most two. The
+graph-cost comparison counting each link once, including singleton and disconnected competitors
+where applicable, is the formulation here. -/
 theorem optimal_complete_or_star (a : ℝ≥0) (c : V) (G : SimpleGraph V) :
     (a ≤ 2 → networkCost a (⊤ : SimpleGraph V) ≤ networkCost a G) ∧
     (2 ≤ a → networkCost a (starGraph c) ≤ networkCost a G) := by
@@ -235,7 +238,9 @@ with any specified center the cost is $a(n-1)+2(n-1)^2$. The cardinalities in th
 are viewed as real numbers.
 
 Source: Tardos and Wexler, [author-hosted chapter](http://www.cs.cornell.edu/people/eva/agtchap19.pdf),
-2007, §19.2.2, proof of Lemma 19.1. The equality criterion is proved here. -/
+2007, §19.2.2, proof of Lemma 19.1, p. 488, gives the ordered-pair lower bound and says the star
+attains it. Its explicit star-cost expression and the criterion for every graph attaining
+equality are derived here. -/
 theorem sharp_network_cost (a : ℝ≥0) (G : SimpleGraph V) (h : G.Connected) (c : V) :
     let n : ℝ := Fintype.card V
     let L := 2*n*(n-1)+((a : ℝ)-2)*Nat.card G.edgeSet
