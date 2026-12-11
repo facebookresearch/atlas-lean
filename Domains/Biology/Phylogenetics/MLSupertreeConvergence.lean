@@ -398,6 +398,24 @@ theorem restrictionLaw_kl (T U : Tripod) (L : Finset (Fin 3)) :
   nlinarith [mul_nonneg (sub_nonneg.mpr hc) (show 0 ≤ D.toReal from ENNReal.toReal_nonneg),
     show 0 ≤ D.toReal from ENNReal.toReal_nonneg]
 
+/-- The restricted observations identify precisely the retained edge lengths: two laws are equal
+if and only if all the retained lengths agree. For smaller leaf sets the empty condition is true.
+Hypotheses: any two bounded tripods and any subset of their three labels.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Assumption 2.2; two-bin calculation. -/
+theorem restrictionLaw_eq_iff (T U : Tripod) (L : Finset (Fin 3)) :
+    restrictionLaw T L = restrictionLaw U L ↔ ∀ j, lengthOn T L j = lengthOn U L j := by
+  constructor
+  · intro h j
+    by_contra hne
+    have hsum : 0 < ∑ i : edgeSet L, (lengthOn T L i - lengthOn U L i)^2 :=
+      Finset.sum_pos' (fun _ _ => sq_nonneg _) ⟨j, Finset.mem_univ _, sq_pos_of_ne_zero
+        (sub_ne_zero.mpr hne)⟩
+    have hKL := restrictionLaw_kl T U L
+    rw [h, InformationTheory.klDiv_self] at hKL
+    exact (not_lt_of_ge hKL) (ENNReal.ofReal_pos.mpr (div_pos hsum (by norm_num)))
+  · intro h
+    simp only [restrictionLaw, h]
+
 private lemma exists_quartet_pair {X : Type} [Fintype X]
     (hn : 4 ≤ Fintype.card X) (a b : X) : ∃ q : Finset X, q.card = 4 ∧ a ∈ q ∧ b ∈ q := by
   classical
@@ -517,7 +535,8 @@ theorem splitTripod_bhv : (splitTripod false).bhv (splitTripod true) = Real.sqrt
       (splitTripod true).val A)^2) = 6 := by
     rw [hall]
     simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton]
-    simp (disch := decide) only [splitTripod, tripod, Fin.sum_univ_succ, Finset.sum_empty, WithLp.ofLp_toLp, ite_eq_left, ite_eq_right]
+    simp (disch := decide) only [splitTripod, tripod, Fin.sum_univ_succ, WithLp.ofLp_toLp,
+      ite_eq_left, ite_eq_right]
     norm_num
   rw [hsum]
   norm_num
@@ -565,7 +584,7 @@ theorem sum_kl_path_lower {X : Type} [Fintype X] [DecidableEq X] (hn : 4 ≤ Fin
       rw [mul_comm D C]
       apply hpath.trans
       dsimp [C]
-      gcongr <;> first | norm_num | exact (L i).card_le_univ
+      gcongr <;> first | exact (L i).card_le_univ | norm_num
     refine (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ ha)).trans (hKL _)
     exact Real.rpow_le_rpow (div_nonneg (abs_nonneg _) hcp.le) hratio hm
   calc
