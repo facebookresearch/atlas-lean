@@ -15,11 +15,12 @@ The ratio uses the norms of the two solutions at the real energy, while the Weyl
 ## Proof depends on
 
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): bound the two separated terms of the variation-of-parameters integral by the truncated weighted norms.
+- [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the reverse triangle inequality for the truncated weighted norm bounds the norm of the real-energy combination below by the absolute difference of the two term norms in the proof of (9.91).
 
 ## Expansion
 
-Attach the variation-of-parameters estimate and the Weyl imaginary-part identity (9.56) used to derive the scalar quadratic inequality in Lemma 9.23, p. 242.
+Attach the limit-point input for the scale correspondence (Theorem 9.9, p. 227), the weighted variation-of-parameters formula (9.10), and the Weyl imaginary-part identity (9.56) used in Lemma 9.23, p. 242.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=254), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.5, Lemma 9.23, (9.89)–(9.91) and its proof, p. 242; §9.3, Lemma 9.14, (9.56), p. 235; §9.1, Lemma 9.2, (9.10), pp. 219–220.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=254), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.5, Lemma 9.23, (9.89)–(9.91) and its proof, p. 242; §9.3, Lemma 9.14, (9.56), p. 235; §9.1, Lemma 9.2, (9.10), pp. 219–220. For the limit-point input to the correspondence in (9.90), see Theorem 9.9, p. 227.
