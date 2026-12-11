@@ -24,13 +24,15 @@ the values at integer times follow explicit difference equations.
 
 ## Main definitions
 
-- `exactStep A b x`: the exact one-step map $x(n) \mapsto x(n + 1)$,
-  $\frac{A x}{b x + (A - b x) e^{-A}}$ for $A \ne 0$ and $\frac{x}{1 + b x}$ for $A = 0$.
+- `exactStep`: the exact one-step map $E_{A,b} : x(n) \mapsto x(n + 1)$,
+  $E_{A,b}(x) = \frac{A x}{b x + (A - b x) e^{-A}}$ for $A \ne 0$ and
+  $E_{0,b}(x) = \frac{x}{1 + b x}$.
 
 ## Main results
 
+- `tendsto_exactStep`: $E_{0,b}(x)$ is the limit of $E_{A,b}(x)$ as $A \to 0$.
 - `exactStep_of_hasDerivWithinAt`: a solution on $[n, n + 1]$ starting at $x(n) > 0$ stays
-  positive, and $x(n + 1)$ is `exactStep A b (x n)`.
+  positive, and $x(n + 1) = E_{A,b}(x(n))$.
 - `exactStep_fixedPoint`: for $A > 0$ the positive fixed point $A/b$ of the one-step map has
   multiplier $e^{-A} \in (0, 1)$ and is locally asymptotically stable.
 - `hasDerivAt_exactStep_comp`: the diagonal Jacobian entry
@@ -60,12 +62,11 @@ block-triangular Jacobian.
 
 - F. Bozkurt, A. Yousef, D. Baleanu and J. Alzabut, "A mathematical model of the evolution and
   spread of pathogenic coronaviruses from natural host to human host", Chaos, Solitons & Fractals
-  138 (2020), 109931, doi:10.1016/j.chaos.2020.109931: Section 3, Eqs. (3)–(8) and Theorem 1.
+  138 (2020), 109931, doi:10.1016/j.chaos.2020.109931, read on PubMed Central (PMC7280153):
+  Section 3, Eqs. (3)–(8) and Theorem 1.
 -/
 
 @[expose] public section
-
-set_option autoImplicit false
 
 namespace Domains.Biology.Dynamics.LogisticPiecewiseConstant
 
@@ -75,11 +76,11 @@ open Domains.Biology.Ecology.BevertonHoltCushingHenson (bevertonHolt orbit orbit
   exists_unique_periodic_attractor)
 
 /-- **Exact one-step map of a logistic equation with a piecewise constant argument.** For real
-$A$, $b$ and $x$, `exactStep A b x` is $\frac{A x}{b x + (A - b x) e^{-A}}$ for $A \ne 0$ and
-$\frac{x}{1 + b x}$ for $A = 0$. For $1 + b x \ne 0$ the second value is the limit of the first as
-$A \to 0$ (`tendsto_exactStep`). For $b > 0$ and $x > 0$ it is the value at time $n + 1$ of the
-solution of $x'(t) = x(t)\,(A - b\,x(t))$ on $[n, n + 1]$ with $x(n) = x$
-(`exactStep_of_hasDerivWithinAt`).
+$A$, $b$ and $x$, the exact one-step map is $E_{A,b}(x) = \frac{A x}{b x + (A - b x) e^{-A}}$ for
+$A \ne 0$ and $E_{0,b}(x) = \frac{x}{1 + b x}$, where a quotient by $0$ is read as $0$. For
+$1 + b x \ne 0$, $E_{0,b}(x)$ is the limit of $E_{A,b}(x)$ as $A \to 0$ (`tendsto_exactStep`). For
+$b > 0$ and $x > 0$, $E_{A,b}(x)$ is the value at time $n + 1$ of the solution of
+$x'(t) = x(t)\,(A - b\,x(t))$ on $[n, n + 1]$ with $x(n) = x$ (`exactStep_of_hasDerivWithinAt`).
 
 Source: F. Bozkurt, A. Yousef, D. Baleanu and J. Alzabut, "A mathematical model of the evolution and
 spread of pathogenic coronaviruses from natural host to human host", Chaos, Solitons & Fractals 138
@@ -231,7 +232,7 @@ private theorem sol_one {A b x₀ n : ℝ} (hb : 0 < b) (hx₀ : 0 < x₀) :
 $A$, $b$ and $n$ be real with $b > 0$, and let $x$ be continuous on $[n, n + 1]$ with right
 derivative $x(t)\,(A - b\,x(t))$ at every $t \in [n, n + 1)$: the equation
 $x' = x\,(A_n - b\,x)$ on $[n, n + 1)$ with the frozen growth term $A_n = A$. If $x(n) > 0$, then
-$x(t) > 0$ for every $t \in [n, n + 1]$, and $x(n + 1)$ is `exactStep A b (x n)`, that is,
+$x(t) > 0$ for every $t \in [n, n + 1]$, and $x(n + 1) = E_{A,b}(x(n))$ (`exactStep`), that is,
 $x(n + 1) = \frac{A\,x(n)}{b\,x(n) + (A - b\,x(n))\,e^{-A}}$ for $A \ne 0$ and
 $x(n + 1) = \frac{x(n)}{1 + b\,x(n)}$ for $A = 0$.
 
@@ -288,7 +289,14 @@ private theorem iterate_exactStep_eq_orbit {A b : ℝ} (hA : A ≠ 0) (hb : b �
   | succ k ih =>
     rw [Function.iterate_succ_apply', ih, orbit_succ, exactStep_eq_bevertonHolt hA hb, bevertonHolt]
 
--- For `1 + b x ≠ 0`, the value at `A = 0` is the limit of the one-step map as `A → 0`.
+/-- **The exact one-step map at $A = 0$ as a limit.** For real $b$ and $x$ with $1 + b x \ne 0$,
+$E_{A,b}(x) = \frac{A x}{b x + (A - b x) e^{-A}}$ (`exactStep`) tends to
+$E_{0,b}(x) = \frac{x}{1 + b x}$ as $A \to 0$ with $A \ne 0$.
+
+Source: F. Bozkurt, A. Yousef, D. Baleanu and J. Alzabut, "A mathematical model of the evolution and
+spread of pathogenic coronaviruses from natural host to human host", Chaos, Solitons & Fractals 138
+(2020), 109931, Section 3, Eq. (5), the one-step formula of each component. The limit is derived
+here. -/
 theorem tendsto_exactStep {b x : ℝ} (h : 1 + b * x ≠ 0) :
     Tendsto (fun A => exactStep A b x) (𝓝[≠] 0) (𝓝 (exactStep 0 b x)) := by
   have hslope : Tendsto (fun A : ℝ => (exp (-A) - 1) / A) (𝓝[≠] 0) (𝓝 (-1)) := by
@@ -316,11 +324,11 @@ theorem tendsto_exactStep {b x : ℝ} (h : 1 + b * x ≠ 0) :
   rw [this, div_div_eq_mul_div, mul_comm]
 
 /-- **Fixed point and multiplier of the exact one-step map.** Let $A > 0$ and $b > 0$, and let
-$f(x) = \frac{A x}{b x + (A - b x) e^{-A}}$ (`exactStep A b`, the one-step map of a density whose
-frozen growth term $A$ does not depend on it). Then $x^* = A/b$ is a positive fixed point of $f$
-with $f'(x^*) = e^{-A}$ and $e^{-A} \in (0, 1)$, and $x^*$ is locally asymptotically stable: for
-every $\varepsilon > 0$ there is $\delta > 0$ such that $|f^k(x_0) - x^*| < \varepsilon$ for every
-$k \in \mathbb N$ whenever $|x_0 - x^*| < \delta$, and there is $\delta > 0$ such that
+$f = E_{A,b}$ (`exactStep`), $f(x) = \frac{A x}{b x + (A - b x) e^{-A}}$, the one-step map of a
+density whose frozen growth term $A$ does not depend on it. Then $x^* = A/b$ is a positive fixed
+point of $f$ with $f'(x^*) = e^{-A}$ and $e^{-A} \in (0, 1)$, and $x^*$ is locally asymptotically
+stable: for every $\varepsilon > 0$ there is $\delta > 0$ such that $|f^k(x_0) - x^*| < \varepsilon$
+for every $k \in \mathbb N$ whenever $|x_0 - x^*| < \delta$, and there is $\delta > 0$ such that
 $f^k(x_0) \to x^*$ as $k \to \infty$ whenever $|x_0 - x^*| < \delta$.
 
 Source: F. Bozkurt, A. Yousef, D. Baleanu and J. Alzabut, "A mathematical model of the evolution and
@@ -423,15 +431,15 @@ theorem exactStep_fixedPoint {A b : ℝ} (hA : 0 < A) (hb : 0 < b) :
 let $A : \mathbb R \to \mathbb R$ be the frozen growth term of a density $x$ as a function of $x$,
 the other densities held fixed, with derivative $A'$ (the partial derivative
 $\partial A / \partial x$) at a point $x^* > 0$ where $x^* = \bar A / b$, $\bar A = A(x^*)$ (a
-positive equilibrium of that component). Then the map $x \mapsto$ `exactStep (A x) b x`, the
+positive equilibrium of that component). Then the map $x \mapsto E_{A(x),b}(x)$ (`exactStep`), the
 component's one-step map $x(n) \mapsto x(n + 1)$, has derivative
 $e^{-\bar A} + A' \, \frac{1 - e^{-\bar A}}{b}$ at $x^*$ (its diagonal Jacobian entry), and this
 derivative equals $e^{-\bar A}$ if and only if $A' = 0$.
 
 Source: F. Bozkurt, A. Yousef, D. Baleanu and J. Alzabut, "A mathematical model of the evolution and
 spread of pathogenic coronaviruses from natural host to human host", Chaos, Solitons & Fractals 138
-(2020), 109931, Section 3, Eq. (6), the diagonal entry $a_{44}$ of the component whose frozen term
-involves its own density. The formula for a general frozen term is derived here. -/
+(2020), 109931, Section 3, Eq. (6), the diagonal entry $a_{44}$ of the intermediate host, whose
+frozen term involves its own density. The formula for a general frozen term is derived here. -/
 theorem hasDerivAt_exactStep_comp {A : ℝ → ℝ} {A' b x : ℝ} (hb : 0 < b) (hx : 0 < x)
     (hA : HasDerivAt A A' x) (heq : A x = b * x) :
     HasDerivAt (fun y => exactStep (A y) b y) (exp (-A x) + A' * (1 - exp (-A x)) / b) x ∧
