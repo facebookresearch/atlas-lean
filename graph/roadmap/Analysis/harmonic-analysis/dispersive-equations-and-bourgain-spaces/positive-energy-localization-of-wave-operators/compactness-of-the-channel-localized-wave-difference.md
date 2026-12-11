@@ -9,6 +9,7 @@ is compact. In particular, it takes weakly null sequences to sequences convergin
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../free-schrodinger-propagator-dispersive-decay.md): the free group in the strong limit is $e^{-itH_0}=e^{it\Delta}$ on $L^2(\mathbb R^n)$, $n\ge1$. Its unitarity is used here; ordinary dispersive decay is not Perry’s dilation-channel estimate.
 - [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): apply the real weak-derivative definition at order two componentwise for this complex operator domain.
 - [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/projection-valued-measures.md)
@@ -18,13 +19,13 @@ is compact. In particular, it takes weakly null sequences to sequences convergin
 
 - [Weakly convergent sequences are norm-bounded](../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/bdd-above-norm-range-of-forall-tendsto.md): the input sequence is norm bounded, so one integrable scalar majorant works for the sequence.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): apply dominated convergence to the norms in the time integral after regularization, not directly to an unbounded operator-valued integrand.
-- [Compact operators send weakly null sequences to norm null sequences](../../../operator-theory/compact-and-fredholm/complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): at fixed time the compact resolvent difference sends the bounded weakly null transformed inputs to zero in norm; the full weak-null compactness criterion in Lemma 6.9 is used at the end.
+- [Compact operators send weakly null sequences to norm null sequences](../../../operator-theory/compact-and-fredholm/complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): at any common nonreal $z$, $R_H(z)VR_{H_0}(z)=R_{H_0}(z)-R_H(z)$ is compact. At fixed time apply it to the weakly null sequence $e^{-isH_0}(H_0-zI)f(H_0)P_\pm\psi_n$; the operator acting on $\psi_n$ is bounded. This uses compactness to obtain norm convergence, not the converse.
 - [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
 
 ## Expansion
 
-Attach the time-integrable majorant (12.32) from the short-range tail and Perry’s estimate, compactness of the resolvent difference (Lemma 12.8), and removal of the auxiliary resolvent by intertwining (12.8), as in the proof of Lemma 12.10, pp. 290–291.
+Attach the Duhamel identity (12.13) on the matching time ray, the integrable majorant (12.32) from the short-range tail and Perry’s estimate, the compact resolvent difference of Lemma 12.8, the converse weak-null compactness criterion of Lemma 6.9(iii)⇒(i), and the removal of the auxiliary resolvent by intertwining (12.8), as used in Lemma 12.10.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=302), 2nd ed., AMS Graduate Studies in Mathematics 157, §12.3, (12.29)–(12.30), Lemma 12.7, (12.32)–(12.34), Lemma 12.10 and proof, pp. 289–291; §12.2, (12.19), (12.26), pp. 286–287; (10.8)–(10.9), p. 259; §12.1, (12.3), p. 283.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=302), 2nd ed., AMS Graduate Studies in Mathematics 157, §12.3, (12.29)–(12.30), Lemma 12.7, (12.32)–(12.34), Lemma 12.10 and proof, pp. 289–291; §12.2, (12.19), (12.26), pp. 286–287; (10.8)–(10.9), p. 259; §12.1, (12.3), p. 283. For the time integral see (12.13), p. 285; for the Hilbert-space compactness equivalence see Lemma 6.9, pp. 162–163.
