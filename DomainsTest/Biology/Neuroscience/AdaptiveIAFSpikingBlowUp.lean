@@ -48,7 +48,7 @@ example : ∃ B > (0 : ℝ), ∃ v w : ℝ → ℝ, v 0 = 2 ∧ w 0 = 2 ∧
     nlinarith [sq_nonneg (x - 2)]
   have h := exists_finite_spike (F := fun x ↦ x ^ 2) (I := fun _ ↦ 0) (s := 0) (a := 1)
     (by fun_prop) continuous_const zero_le_one zero_le_one (fun _ _ ↦ le_rfl) hz
-    (α := 1) (p := 2) zero_lt_one (by norm_num) (by simp [Real.rpow_two])
+    (α := 1) (p := 2) zero_lt_one (by norm_num) (by simp)
   simpa only [add_zero, one_mul] using h
 
 namespace AdaptiveIAFTest
