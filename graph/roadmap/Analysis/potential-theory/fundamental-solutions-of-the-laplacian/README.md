@@ -1,6 +1,5 @@
 # Fundamental solutions of the Laplacian
 
-- [Divergence of the outward radial unit field](divergence-of-the-outward-radial-unit-field.md)
 - [Euclidean Laplacian in terms of the radial profile](laplacian-in-terms-of-the-radial-profile.md)
 - [Radial profiles of harmonic functions away from the origin](harmonic-radial-profiles-away-from-the-origin.md)
 - [The Newtonian kernel is harmonic away from the origin](harmonic-on-nhd-one-div-norm-pow-sub-two.md)

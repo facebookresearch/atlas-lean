@@ -1,34 +1,39 @@
 # Radial profiles of harmonic functions away from the origin
 
-Let $n\ge1$ and let $u(x)=F(|x|)$ be harmonic in $\mathbb R^n$ at the points whose radii lie in an open interval $I\subseteq(0,\infty)$. Here harmonic means twice continuously differentiable with $\Delta u=0$. There are real constants $a$ and $b$ such that for all $r\in I$,
+Let $n\ge 2$ and suppose $u(x)=F(|x|)$ is harmonic on $\mathbb R^n\setminus\{0\}$. There are real constants $a,b$ such that, for every $r>0$,
 
 $$
 F(r)=
 \begin{cases}
-a\,r^{2-n}+b,& n\ne2,\\
-a\log r+b,& n=2.
+a\log r+b, & n=2,\\[2pt]
+a/r^{n-2}+b, & n\ge 3.
 \end{cases}
 $$
+
+Here harmonic means that $u$ is $C^2$ and $\Delta u=0$ on the punctured space.
 
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Radial functions on $\mathbb{R}^n$](../../function-spaces/radial-sobolev-embedding/is-radial.md)
-- [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 - [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real logarithm](../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 
 - [Euclidean Laplacian in terms of the radial profile](laplacian-in-terms-of-the-radial-profile.md)
-- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): the derivative of the logarithm on the positive real axis.
+- [Integral affine reciprocal](../../real-functions/integration/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md): integration of $1/r$ on positive radii.
 - [Derivatives and integrals of power laws](../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): on the positive real axis, the derivative of the logarithm is $1/r$.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 43, Proposition 43.2, the implication immediately after (43.3) and its two-case display at the top of printed p. 898.
+- Juha Kinnunen, [*Partial Differential Equations*](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=110), Aalto University, 2025, §4.4, printed pp. 107–108: the radial equation for $r>0$ and its two families of solutions immediately before Definition 4.16. See also [Definition 4.1](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=100), printed p. 97, for harmonicity.
+- The power-law characterization for $n\ne 2$ is also posed as an exercise in Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=274), University of Toronto, APM346 (7 June 2021 snapshot, 2026 title page), Problems to Chapter 7, Problem 1(d), printed p. 264.
 
 ## Related topics
 
