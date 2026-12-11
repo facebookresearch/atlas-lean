@@ -18,7 +18,7 @@ The operator is normal: on this common domain the squared norms of $T_fx$ and $T
 
 - [Adjoint preservation by spectral integration](../../not-yet-classified/integral-representation/spectral-integral-star.md): each bounded truncation has adjoint given by conjugating the truncated function.
 - [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md): for bounded $h$, multiplicativity, adjoint preservation and the coefficient formula give $\|T_hx\|^2=\int|h|^2\,d\mu_x$. This estimate also constructs the norm limits for complex $f$ on $D_f$.
-- [Spectral integral of a characteristic function](../../not-yet-classified/integral/spectral-integral-indicator.md): write $E_n=\{|f|\le n\}$ and $f_n=f\mathbf1_{E_n}$. Then $P(E_n)$ sends every vector into $D_f$ and $T_fP(E_n)=T_{f_n}$. Testing the adjoint against those vectors gives $T_{\overline{f_n}}x=P(E_n)T_f^*x$ on the adjoint domain.
+- [Spectral integral of a characteristic function](../../not-yet-classified/integral/spectral-integral-indicator.md): write $E_n=\{|f|\le n\}$ and $f_n=f\mathbf1_{E_n}$. Then $P(E_n)$ sends every vector into $D_f$ and $T_fP(E_n)=T_{f_n}$. Since $E_n$ increases to $\mathbb R$, countable additivity of $P$ gives $P(E_n)y\to y$ for every $y\in H$, so $D_f$ is dense and $T_f^*$ is defined (Teschl, p. 103). Testing the adjoint against those vectors gives $T_{\overline{f_n}}x=P(E_n)T_f^*x$ on the adjoint domain.
 - [Monotone convergence theorem](../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): the squared norms of the truncated adjoints increase to $\int|f|^2\,d\mu_x$; their bound by $\|T_f^*x\|^2$ proves the reverse domain inclusion.
 
 ## Sources
