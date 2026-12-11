@@ -15,9 +15,12 @@ import Mathlib.Order.Interval.Finset.Nat
 /-!
 # Reed–Solomon correction after binary serialization
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.16(2), p. 107.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.16(2), p. 107. The exercise asks for a
+large-length rate-versus-burst guarantee and suggests Reed–Solomon codes. Here serialization
+and a finite count of affected symbol blocks give sufficient uniqueness and decoder conditions;
+the asymptotic code-family construction is not asserted.
 -/
 
 public section
