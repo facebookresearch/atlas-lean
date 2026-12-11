@@ -25,5 +25,5 @@ Primality and irreducibility need not agree. In $\mathbb Z[\sqrt{-5}]$, the irre
 ## Sources
 
 - Andreas Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), TU Kaiserslautern course notes, 2013/14, Proposition and Definition 8.1, pp. 69–70, and Example 8.3(b), p. 70.
-- Jim Coykendall and Felix Gotti, [*Atomicity in Integral Domains*](https://arxiv.org/pdf/2406.02503v1), arXiv:2406.02503v1 (4 June 2024), Theorem 2, p. 3.
+- Jim Coykendall and Felix Gotti, [*Atomicity in Integral Domains*](https://arxiv.org/pdf/2406.02503v1), arXiv:2406.02503v1, Theorem 2, p. 3, for the integral-domain criterion attributed there to Kaplansky.
 - The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 034O](https://stacks.math.columbia.edu/tag/034O), Algebra §10.120, especially Lemmas 10.120.3, 10.120.5 and 10.120.7.
