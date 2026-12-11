@@ -20,10 +20,9 @@ and Systems, Johns Hopkins University, Baltimore, MD (1977), 91-95.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.FeedbackArcSetWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackArcSetDegreeThreeDefs
 
 @[expose] public section
 
@@ -41,7 +40,7 @@ QUESTION: is there a subset `A' ⊆ A` with `|A'| ≤ K` such that `A'` contains
 from every directed cycle in `G`?
 
 The instance and the question are those of FEEDBACK ARC SET
-(`WantedExt.Complexity.NPComplete.FeedbackArcSetWanted`: a directed graph on `Fin n` given by a
+(`CSLibExt.Complexity.NPComplete.FeedbackArcSetDefs`: a directed graph on `Fin n` given by a
 list of distinct arcs without loops, and the bound `K`; the question asks for a vertex ordering
 with at most `K` backward arcs, which is the same as `K` arcs meeting every directed cycle,
 since the backward arcs of an ordering meet every directed cycle and a digraph without directed
@@ -60,35 +59,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed FEEDBACK ARC SET instance in which every
-vertex has in-degree plus out-degree at most 3, with `0 < K ≤ |A|`. -/
-def WellFormed (i : FeedbackArcSetInstance) : Prop :=
-  FeedbackArcSet.WellFormed i ∧
-    (∀ v : ℕ, i.2.1.countP (fun e => e.2 = v) + i.2.1.countP (fun e => e.1 = v) ≤ 3) ∧
-      0 < i.2.2 ∧ i.2.2 ≤ i.2.1.length
+/-- **FEEDBACK ARC SET with total degree at most 3 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted feedbackArcSetDegreeThree_mem_NP :
+    feedbackArcSetDegreeThreeDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- FEEDBACK ARC SET with total degree at most 3 as a decision problem over bitstrings. -/
-noncomputable def feedbackArcSetDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FeedbackArcSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackArcSetFeasible i)
-  | none => false
+/-- **SAT reduces to FEEDBACK ARC SET with total degree at most 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **FEEDBACK ARC SET with total degree at most 3 is NP-complete.** Source: Garey and Johnson
-(1979), [GT8]; Gavril (1977). -/
-public theorem_wanted feedbackArcSetDegreeThree_npComplete :
-    feedbackArcSetDegreeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackArcSetDegreeThreeDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT8]; Gavril (1977). -/
+public theorem_wanted satDec_polyManyOneRed_feedbackArcSetDegreeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackArcSetDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackArcSetDegreeThree

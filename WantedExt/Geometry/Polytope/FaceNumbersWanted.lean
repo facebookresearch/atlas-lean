@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.Polytope.BoundaryComplex
-public import WantedExt.Combinatorics.UpperBoundSimplicialSpheresWanted
+public import MathlibExt.Combinatorics.CyclicPolytopeFaceCount
 
 /-!
 # Face numbers of convex polytopes: wanted theorems

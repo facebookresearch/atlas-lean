@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.ProductAlmostNilpotentSolubleKourovka5Problem64
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.64 (L. A.
-Shemetkov). UnsolvedMath record UM-00700343 (`KOU-5.64`), dataset ulamai/UnsolvedMath v1.8.0.
+Shemetkov). UnsolvedMath record UM-00700343 (`KOU-5.64`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G = A₁ A₂` is the set product `(A₁ : Set G) * A₂ = Set.univ`; a nilpotent subgroup of index at most
 `2` in `Aᵢ` is `N ≤ Aᵢ` with `Group.IsNilpotent N` and `N.relIndex Aᵢ ≤ 2` (the index is finite as

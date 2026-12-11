@@ -396,13 +396,13 @@ theorem decode_fir_eq_outputPerturbed_of_no_overflow {m : ℕ} (s w : ℕ) (hw :
   have hA0 : A 0 = 0 := decode_firFold_zero s kmin kmax H X
   rw [hAm, hA0, sub_zero]
 
-/-- Headline bound: the decoded fixed-point output satisfies the
-ordered dot-product bound with the coefficient, input and product errors
-at half a step and no accumulation error, since a clean trace adds
-exactly. The bound holds for any integer codes `hc` and `xc`: the
-hypotheses do not ask them to be signed `w`-bit codes, so a caller
-certifying a signed `w`-bit filter must check that each code lies
-between `SaturatingRoundHalfUp.signedMinCode w` and
+/-- Headline bound: let `w ≥ 1` and let `δ = 1 / (2 * 2 ^ s)` be half a step. If the run with the
+signed `w`-bit code range does not overflow,
+`firOverflow s (signedMinCode w) (signedMaxCode w) hc xc = false`, and every coefficient and
+input code decodes within half a step of its real value, `|decode s (hc k) - h k| ≤ δ` and
+`|decode s (xc k) - x k| ≤ δ` for every `k`, then the decoded fixed-point output `ŷ` satisfies
+`|ŷ - outputIdeal m h x| ≤ δ ∑ |h k| + δ ∑ |x k| + m δ² + m δ`. The bound holds for any integer
+codes `hc` and `xc`, whether or not they lie between `SaturatingRoundHalfUp.signedMinCode w` and
 `SaturatingRoundHalfUp.signedMaxCode w`. -/
 theorem fixed_point_fir_error_bound (s w m : ℕ) (hw : 1 ≤ w)
     (h x : Fin m → ℝ) (hc xc : Fin m → ℤ)

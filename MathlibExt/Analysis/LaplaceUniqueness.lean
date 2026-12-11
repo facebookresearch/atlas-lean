@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -87,19 +87,24 @@ private theorem luqLap_deriv {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hsu
   simp only [neg_mul, integral_neg, neg_neg, mul_assoc]
   exact integral_const_mul s _
 
+/-- If `|s.re| ≤ S`, then `‖exp (-(s * x))‖ ≤ exp (S * |x|)` for every real `x`. -/
+private theorem norm_cexp_neg_mul_le {s : ℂ} {S : ℝ} (hs : |s.re| ≤ S) (x : ℝ) :
+    ‖cexp (-(s * (x : ℂ)))‖ ≤ Real.exp (S * |x|) := by
+  rw [Complex.norm_exp]
+  have hre : (-(s * (x : ℂ))).re = -(s.re * x) := by simp
+  rw [hre, Real.exp_le_exp]
+  calc -(s.re * x) ≤ |s.re * x| := neg_le_abs _
+    _ = |s.re| * |x| := abs_mul _ _
+    _ ≤ S * |x| := by gcongr
+
 private theorem luqLap_norm_le {ψ : ℝ → ℝ} (hc : Continuous ψ) (hsupp : HasCompactSupport ψ)
     {S : ℝ} {s : ℂ} (hs : |s.re| ≤ S) :
     ‖luqLap ψ s‖ ≤ ∫ x : ℝ, Real.exp (S * |x|) * ‖ψ x‖ := by
   unfold luqLap
   refine norm_integral_le_of_norm_le ?_ (ae_of_all _ fun x => ?_)
   · exact (by fun_prop : Continuous _).integrable_of_hasCompactSupport hsupp.norm.mul_left
-  · rw [norm_mul, Complex.norm_exp, Complex.norm_real]
-    have hre : (-(s * (x : ℂ))).re = -(s.re * x) := by simp
-    rw [hre]
-    gcongr
-    calc -(s.re * x) ≤ |s.re * x| := neg_le_abs _
-      _ = |s.re| * |x| := abs_mul _ _
-      _ ≤ S * |x| := by gcongr
+  · rw [norm_mul, Complex.norm_real]
+    exact mul_le_mul_of_nonneg_right (norm_cexp_neg_mul_le hs x) (norm_nonneg _)
 
 private theorem luqLap_decay {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hsupp : HasCompactSupport ψ)
     (S : ℝ) : ∃ C : ℝ, ∀ s : ℂ, |s.re| ≤ S → ‖luqLap ψ s‖ * (1 + s.im ^ 2) ≤ C := by
@@ -143,19 +148,11 @@ private theorem luqLap_differentiable {ψ : ℝ → ℝ} (hc : Continuous ψ)
       rw [Complex.sub_re] at h1
       have := abs_sub_abs_le_abs_sub s.re s₀.re
       linarith
-    have hle : -(s.re * x) ≤ (|s₀.re| + 1) * |x| :=
-      calc -(s.re * x) ≤ |s.re * x| := neg_le_abs _
-        _ = |s.re| * |x| := abs_mul _ _
-        _ ≤ (|s₀.re| + 1) * |x| := by gcongr
-    have hnorm : ‖-(x : ℂ) * cexp (-(s * (x : ℂ))) * ((ψ x : ℝ) : ℂ)‖ =
-        Real.exp (-(s.re * x)) * (|x| * ‖ψ x‖) := by
-      rw [norm_mul, norm_mul, norm_neg, Complex.norm_real, Complex.norm_exp, Complex.norm_real,
-        Real.norm_eq_abs]
-      have hre : (-(s * (x : ℂ))).re = -(s.re * x) := by simp
-      rw [hre]
-      ring
-    rw [hnorm]
-    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 hle) (by positivity)
+    rw [norm_mul, norm_mul, norm_neg, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs]
+    calc |x| * ‖cexp (-(s * (x : ℂ)))‖ * ‖ψ x‖ = ‖cexp (-(s * (x : ℂ)))‖ * (|x| * ‖ψ x‖) := by
+          ring
+      _ ≤ Real.exp ((|s₀.re| + 1) * |x|) * (|x| * ‖ψ x‖) :=
+          mul_le_mul_of_nonneg_right (norm_cexp_neg_mul_le hs' x) (by positivity)
   · refine ae_of_all _ fun x s _ => ?_
     have h1 : HasDerivAt (fun s : ℂ => -(s * (x : ℂ))) (-(x : ℂ)) s := by
       have h__af := (((hasDerivAt_id s).mul_const (x : ℂ)).neg)
@@ -315,8 +312,9 @@ private theorem luqShift (H : ℂ → ℂ) (hH : Differentiable ℂ H) (σ₁ σ
   rw [sub_zero, sub_eq_zero] at this
   exact mul_left_cancel₀ Complex.I_ne_zero this
 
-/-- Two continuous functions with the same Laplace transform, given by
-a differentiable function bounded on strips, are equal. -/
+/-- Two continuous functions `g₁` and `g₂` are equal if an entire function `Λ`, bounded on vertical
+strips, is the Laplace transform `∫ g₁ t * exp (s * t)` of `g₁` for `c < re s` and the Laplace
+transform of `g₂` for `re s < -c`, both integrands being integrable there. -/
 theorem eq_of_laplace_eq_of_boundedOnStrips
     (g₁ g₂ : ℝ → ℂ) (hg₁ : Continuous g₁) (hg₂ : Continuous g₂)
     (c : ℝ) (Λ : ℂ → ℂ) (hΛ : Differentiable ℂ Λ) (hb : Complex.BoundedOnStrips Λ)

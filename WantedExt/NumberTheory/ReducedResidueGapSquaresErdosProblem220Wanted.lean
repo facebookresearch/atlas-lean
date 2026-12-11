@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.ReducedResidueGapSquaresErdosProblem220Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #220, https://www.erdosproblems.com/220 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006773 (`EP-220`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006773 (`EP-220`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The residues are listed in increasing order and the gaps are those of consecutive entries; the
 implied constant is absolute. Compared with the formal-conjectures statement
@@ -37,7 +37,8 @@ implied constant is absolute. Compared with the formal-conjectures statement
 def sortedTotatives (n : ℕ) : List ℕ :=
   ((Finset.Ico 1 n).filter (fun m => Nat.Coprime m n)).sort (· ≤ ·)
 
-/-- The sum of the squared gaps `∑ₖ (aₖ₊₁ - aₖ)²` of a list `a₁, a₂, …`. -/
+/-- The sum of the squared gaps `∑ₖ (aₖ₊₁ - aₖ)²` of a list `a₁, a₂, …`, with truncated natural
+subtraction: a gap with `aₖ₊₁ < aₖ` counts as `0`. -/
 def sumSquaredGaps (l : List ℕ) : ℕ :=
   (List.zipWith (fun a b => (b - a) ^ 2) l l.tail).sum
 

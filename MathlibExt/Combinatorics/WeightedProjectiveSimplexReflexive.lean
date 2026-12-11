@@ -57,6 +57,8 @@ $M r_i$, hence also $M \gcd(r_1, \dots, r_d) = M$.
 
 * `MetaMathlibExt.reflexive_iff_weight_dvd`: the simplex of positive weights $q$ is reflexive if
   and only if each weight divides $1 + \sum_i q_i$.
+* `MetaMathlibExt.idp_reflexive_implies_necessary`: if the simplex is reflexive and IDP, one plus
+  the sum of the remainders of its weights modulo each weight equals that weight.
 * `MetaMathlibExt.idp_reflexive_implies_support_necessary`: if the simplex is reflexive and IDP,
   one plus the sum of the remainders of its weights modulo each support value equals that value.
 * `MetaMathlibExt.weighted_free_sum_reflexive`: if the simplices of positive weights $p$ and $w$
@@ -78,6 +80,10 @@ $M r_i$, hence also $M \gcd(r_1, \dots, r_d) = M$.
   Setup 2.2 and Lemma 2.3 (the support gcd and the complementary lcm), Theorem 2.5 (weighted free
   sums), Theorem 2.11 (the weight statistic), Definition 4.1 (reflexive stabilizations),
   Theorem 4.5 (the weight statistic of the first reflexive stabilization) and Theorem 4.7.
+  Corollary 1 (p. 6) is the IDP remainder condition, in both weight and support form.
+* Benjamin Braun, Robert Davis, and Liam Solus, *Detecting the integer decomposition property
+  and Ehrhart unimodality in reflexive simplices*, Advances in Applied Mathematics 100 (2018),
+  pp. 122–142, Corollary 2.4 (the original IDP remainder condition).
 * Heinke Conrads, *Weighted projective spaces and reflexive simplices*, Manuscripta Math. 107 (2)
   (2002), pp. 215–227, Proposition 5.1 (the original weight divisibility criterion).
 -/
@@ -290,6 +296,17 @@ Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (20
 A60, Lemma 1. -/
 public def setupS {d : ℕ} (r : Fin d → ℕ) (i : Fin d) : ℕ :=
   weightLcm (List.ofFn r) / r i
+
+/-- **IDP-necessary condition.** A vector of natural-number weights $q = (q_1, \dots, q_n)$
+satisfies the IDP-necessary condition when $1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every
+$j$, where $q_i \bmod q_j$ is the remainder of $q_i$ on division by $q_j$ (with the convention
+$q_i \bmod 0 = q_i$).
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Corollary 1. -/
+public def SatisfiesIDPNecessary {n : ℕ} (q : Fin n → ℕ) : Prop :=
+  ∀ j, 1 + ∑ i, q i % q j = q j
 
 end
 
@@ -830,8 +847,9 @@ public theorem mem_expandSupport {d : ℕ} {r x : Fin d → ℕ} {i : Fin d} (hi
     r i ∈ expandSupport r x :=
   List.mem_flatten.2 ⟨_, List.mem_ofFn.2 ⟨i, rfl⟩, List.mem_replicate.2 ⟨hi, rfl⟩⟩
 
-/-- The entries of the expansion $(r_1^{x_1}, \dots, r_d^{x_d})$ sum to $\sum_i x_i r_i$. -/
-private theorem sum_expandSupport {d : ℕ} (r x : Fin d → ℕ) :
+/-- **Sum of an expanded weight list.** For natural-number weights `r` and multiplicities `x`,
+the sum of the list obtained by repeating each `r i` exactly `x i` times is $\sum_i x_i r_i$. -/
+public theorem sum_expandSupport {d : ℕ} (r x : Fin d → ℕ) :
     (expandSupport r x).sum = ∑ i, x i * r i := by
   simp [expandSupport, List.sum_flatten, List.sum_ofFn]
 
@@ -1057,6 +1075,24 @@ private theorem sum_remainders_of_idp {n : ℕ} (q : Fin n → ℕ) (j : Fin n) 
   have hm1 : m = 1 := by omega
   rw [hm, hm1, Nat.mul_add, Nat.mul_one] at hb
   omega
+
+/-- **A necessary condition for IDP reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$
+be natural numbers. If the weighted simplex
+$\Delta_{(1,q)} = \operatorname{conv}(e_1, \dots, e_n, -\sum_i q_i e_i) \subseteq \mathbb{R}^n$ is
+reflexive and has the integer decomposition property, then
+$1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every $j$.
+
+Here $a \bmod b$ is the remainder of $a$ on division by $b$, with the convention $a \bmod 0 = a$.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Corollary 1. -/
+public theorem idp_reflexive_implies_necessary {n : ℕ} (q : Fin n → ℕ)
+    (href : IsReflexive (weightedSimplex q)) (hidp : HasIDP (weightedSimplex q)) :
+    SatisfiesIDPNecessary q := by
+  intro j
+  have hpos := one_le_of_isReflexive_weightedSimplex href
+  exact sum_remainders_of_idp q j rfl (hpos j) ((reflexive_iff_weight_dvd q hpos).1 href j) hidp
 
 /-- **Necessary condition for IDP reflexive weighted simplices, support form.** Let
 $r_1, \dots, r_d$ be pairwise distinct positive integers with $d \ge 1$, let $x_1, \dots, x_d$ be

@@ -24,14 +24,16 @@ For `m ≥ 1`, an integer-indexed rational sequence `F` with the order-`m` Fibon
 and initial values `F₀ = ⋯ = Fₘ₋₂ = 0` and `Fₘ₋₁ = 1` has a self-convolution formula in terms of
 weighted sums and first moments at every natural index `n ≥ 2*m - 2`. This is the range in which
 the shift in Theorem 4 is nonnegative; below it the convolution vanishes, but the displayed
-weighted-sum formula does not.
+weighted-sum formula does not. The shifted self-convolution itself satisfies the weighted-sum
+formula for all natural indices, including zero. Theorem 1 gives the recurrence for that
+shifted self-convolution; both weighted-sum formulas use this recurrence.
 
 ## References
 
 * Jan Sedlák and Antonín Slavík, *Walks in Tiled Rectangles and Self-Convolutions of Higher-Order
   Fibonacci Numbers*, *Journal of Integer Sequences* 29 (2026), Article 26.3.7, pp. 1–15,
-  Theorem 4. The proof obtains the recurrence of Theorem 1 by formal differentiation, then
-  solves it as in Theorem 3.
+  Theorem 1, equation (7), Theorem 3 (pp. 8–9, recurrence (14)), and Theorem 4 (pp. 9–10).
+  The proof obtains the recurrence by formal differentiation, then solves it as in Theorem 3.
 * Saber Elaydi, *An Introduction to Difference Equations*, 3rd ed., Springer, 2005,
   formula (1.2.6), cited in the proof of Theorem 3 for the first-order recurrence solution.
 -/
@@ -178,6 +180,40 @@ private lemma convolution_shift {m n : ℕ} (hm : 1 ≤ m) (hn : 2 * m - 2 ≤ n
       rw [coeff_X_pow_mul', ite_eq_left hn]
       exact coeff_shifted_square F m _
 
+/-- **Recurrence for the shifted self-convolution of higher-order Fibonacci numbers.** Let
+$m \ge 1$ and let $(F_n)_{n \in \mathbb{Z}}$ be a sequence of rational numbers with
+$F_n = F_{n-1} + \dots + F_{n-m}$ for every integer $n$, $F_i = 0$ for $0 \le i < m - 1$ and
+$F_{m-1} = 1$, and for $n \ge 0$ let $w_n = \sum_{j=0}^{n} F_{j+m-1} F_{n-j+m-1}$. Then for
+every integer $n \ge 0$, $(m+1) w_{n+1} - 2m w_n = (n+m+2) F_{n+m} - (n+m) F_{n+m-1}$.
+
+Source: Jan Sedlák and Antonín Slavík, "Walks in Tiled Rectangles
+and Self-Convolutions of Higher-Order Fibonacci Numbers",
+Theorem 1. -/
+public theorem higherFibWalk_recurrence
+    (m : ℕ) (hm : 1 ≤ m) (F : ℤ → ℚ)
+    (hF : IsStandardHigherFib m F) (n : ℕ) :
+    ((m : ℚ) + 1) * higherFibWalk F m (n + 1) -
+        2 * (m : ℚ) * higherFibWalk F m n =
+      ((n : ℚ) + (m : ℚ) + 2) * F ((n : ℤ) + (m : ℤ)) -
+        ((n : ℚ) + (m : ℚ)) * F ((n : ℤ) + (m : ℤ) - 1) := by
+  let A := shiftedSeries F m
+  have hseries := shifted_square_identity hm hF
+  change ((m : ℚ⟦X⟧) + 1 - 2 * (m : ℚ⟦X⟧) * X) * (A * A) =
+    ((m : ℚ⟦X⟧) + 1 - (m : ℚ⟦X⟧) * X) * A +
+      (1 - X) * (X * derivative (R := ℚ) A) at hseries
+  have hweighted (k : ℕ) : coeff k (X * derivative (R := ℚ) A) = (k : ℚ) * coeff k A := by
+    cases k with
+    | zero => simp [coeff_zero_X_mul]
+    | succ k => simp [coeff_succ_X_mul, coeff_derivative, mul_comm]
+  have hA (k : ℕ) : coeff k A = F ((k : ℤ) + (m : ℤ) - 1) := coeff_mk _ _
+  have hW (k : ℕ) : coeff k (A * A) = higherFibWalk F m k := coeff_shifted_square F m k
+  have hcoeff := congrArg (coeff (R := ℚ) (n + 1)) hseries
+  simp only [add_mul, sub_mul, one_mul, mul_assoc, map_add, map_sub, coeff_ofNat_mul,
+    coeff_natCast_mul, coeff_succ_X_mul, hweighted, Nat.cast_add, Nat.cast_one,
+    hW, hA] at hcoeff
+  rw [show (n : ℤ) + 1 + (m : ℤ) - 1 = (n : ℤ) + (m : ℤ) by ring] at hcoeff
+  linear_combination hcoeff
+
 /-- **Self-convolution of higher-order Fibonacci numbers.** Let $m \ge 1$ and let
 $(F_n)_{n \in \mathbb{Z}}$ be a sequence of rational numbers with
 $F_n = F_{n-1} + \dots + F_{n-m}$ for every integer $n$, $F_i = 0$ for $0 \le i < m - 1$ and
@@ -238,24 +274,7 @@ theorem higherFib_selfConvolution_eq_weighted_sums
     ((k : ℚ) + (m : ℚ)) * F ((k : ℤ) + (m : ℤ) - 1)
   have hw₀ : w 0 = 1 := by simp [w, higherFibWalk, hF.2.2]
   have hstep (n : ℕ) : b * w (n + 1) - a * w n = c n := by
-    let A := shiftedSeries F m
-    have hseries := shifted_square_identity hm hF
-    change ((m : ℚ⟦X⟧) + 1 - 2 * (m : ℚ⟦X⟧) * X) * (A * A) =
-      ((m : ℚ⟦X⟧) + 1 - (m : ℚ⟦X⟧) * X) * A +
-        (1 - X) * (X * derivative (R := ℚ) A) at hseries
-    have hweighted (k : ℕ) : coeff k (X * derivative (R := ℚ) A) = (k : ℚ) * coeff k A := by
-      cases k with
-      | zero => simp [coeff_zero_X_mul]
-      | succ k => simp [coeff_succ_X_mul, coeff_derivative, mul_comm]
-    have hA (k : ℕ) : coeff k A = F ((k : ℤ) + (m : ℤ) - 1) := coeff_mk _ _
-    have hW (k : ℕ) : coeff k (A * A) = higherFibWalk F m k := coeff_shifted_square F m k
-    have hcoeff := congrArg (coeff (R := ℚ) (n + 1)) hseries
-    simp only [add_mul, sub_mul, one_mul, mul_assoc, map_add, map_sub, coeff_ofNat_mul,
-      coeff_natCast_mul, coeff_succ_X_mul, hweighted, Nat.cast_add, Nat.cast_one,
-      hW, hA] at hcoeff
-    rw [show (n : ℤ) + 1 + (m : ℤ) - 1 = (n : ℤ) + (m : ℤ) by ring] at hcoeff
-    dsimp only [a, b, w, c]
-    linear_combination hcoeff
+    exact higherFibWalk_recurrence m hm F hF n
   -- Multiplication by q^k turns the first-order recurrence into a telescoping sum.
   let f (k : ℕ) := q ^ k * w k
   have htel : q ^ p * w p - 1 = (∑ k ∈ Finset.range p, q ^ k * c k) / a := by
@@ -278,22 +297,6 @@ theorem higherFib_selfConvolution_eq_weighted_sums
   have hfactor : a ^ ((p : ℤ) - 1) / b ^ (p : ℤ) = r ^ p / a := by
     rw [zpow_sub₀ ha, zpow_one, zpow_natCast, zpow_natCast, show r = a / b from rfl, div_pow]
     ring
-  have hs (l : ℤ) :
-      weightedHigherFibSum F m ((p : ℤ) - 1) l q =
-        ∑ k ∈ Finset.range p, q ^ k * F ((k : ℤ) + l) := by
-    cases p with
-    | zero => norm_num [weightedHigherFibSum]
-    | succ k =>
-      rw [show (↑(k + 1) : ℤ) - 1 = (k : ℤ) by omega]
-      simp [weightedHigherFibSum, zpow_natCast]
-  have hs₂ (l : ℤ) :
-      weightedHigherFibMomentSum F m ((p : ℤ) - 1) l q =
-        ∑ k ∈ Finset.range p, (k : ℚ) * q ^ k * F ((k : ℤ) + l) := by
-    cases p with
-    | zero => norm_num [weightedHigherFibMomentSum]
-    | succ k =>
-      rw [show (↑(k + 1) : ℤ) - 1 = (k : ℤ) by omega]
-      simp [weightedHigherFibMomentSum, zpow_natCast]
   rw [hshift, hp, hp']
   change w p = r ^ (p : ℤ) + (a ^ ((p : ℤ) - 1) / b ^ (p : ℤ)) * _
   change _ = _ + _ * (((m : ℚ) + 2) * weightedHigherFibSum F m ((p : ℤ) - 1) (m : ℤ) q +
@@ -302,11 +305,53 @@ theorem higherFib_selfConvolution_eq_weighted_sums
     weightedHigherFibMomentSum F m ((p : ℤ) - 1) ((m : ℤ) - 1) q)
   rw [zpow_natCast, hfactor, hform]
   congr 2
-  simp only [hs, hs₂, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  simp only [weightedHigherFibSum_range, weightedHigherFibMomentSum_range, Finset.mul_sum,
+    ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro k _
   rw [show (k : ℤ) + ((m : ℤ) - 1) = (k : ℤ) + (m : ℤ) - 1 by ring]
   dsimp only [c]
   ring
+
+/-- **Explicit formula for the shifted self-convolution of higher-order Fibonacci numbers.** Let
+$m \ge 1$ and let $(F_n)_{n \in \mathbb{Z}}$ be a sequence of rational numbers with
+$F_n = F_{n-1} + \dots + F_{n-m}$ for every integer $n$, $F_i = 0$ for $0 \le i < m - 1$ and
+$F_{m-1} = 1$. For $n \ge 0$ let $w_n = \sum_{j=0}^{n} F_{j+m-1} F_{n-j+m-1}$; for integers
+$N$, $l$ and rational $q$ let $S(N, l, q) = \sum_{k=0}^{N} q^k F_{k+l}$ and
+$S_2(N, l, q) = \sum_{k=0}^{N} k q^k F_{k+l}$, both equal to $0$ when $N < 0$. Put
+$q = (m+1)/(2m)$. Then for every integer $n \ge 0$,
+
+$$
+w_n = \left(\frac{2m}{m+1}\right)^{n} +
+\frac{(2m)^{n-1}}{(m+1)^{n}} \bigl((m+2) S(n-1, m, q) + S_2(n-1, m, q) -
+m S(n-1, m-1, q) - S_2(n-1, m-1, q)\bigr).
+$$
+
+At $n = 0$ the weighted sums have upper limit $-1$ and are empty.
+
+Source: Jan Sedlák and Antonín Slavík, "Walks in Tiled Rectangles
+and Self-Convolutions of Higher-Order Fibonacci Numbers",
+Theorem 3. -/
+theorem higherFibWalk_eq_weighted_sums
+    (m : ℕ) (hm : 1 ≤ m) (F : ℤ → ℚ)
+    (hF : IsStandardHigherFib m F) (n : ℕ) :
+    higherFibWalk F m n =
+      (2 * (m : ℚ) / ((m : ℚ) + 1)) ^ n +
+        ((2 * (m : ℚ)) ^ ((n : ℤ) - 1) / ((m : ℚ) + 1) ^ n) *
+          (((m : ℚ) + 2) *
+              weightedHigherFibSum F m ((n : ℤ) - 1) (m : ℤ)
+                (((m : ℚ) + 1) / (2 * (m : ℚ))) +
+            weightedHigherFibMomentSum F m ((n : ℤ) - 1) (m : ℤ)
+              (((m : ℚ) + 1) / (2 * (m : ℚ))) -
+            (m : ℚ) *
+              weightedHigherFibSum F m ((n : ℤ) - 1) ((m : ℤ) - 1)
+                (((m : ℚ) + 1) / (2 * (m : ℚ))) -
+            weightedHigherFibMomentSum F m ((n : ℤ) - 1)
+              ((m : ℤ) - 1) (((m : ℚ) + 1) / (2 * (m : ℚ)))) := by
+  obtain ⟨hshift, hsum⟩ :=
+    higherFib_selfConvolution_eq_weighted_sums m hm F hF (n + (2 * m - 2)) (by omega)
+  have hcast : ((n + (2 * m - 2) : ℕ) : ℤ) - 2 * (m : ℤ) + 2 = (n : ℤ) := by omega
+  have hprev : ((n + (2 * m - 2) : ℕ) : ℤ) - 2 * (m : ℤ) + 1 = (n : ℤ) - 1 := by omega
+  simpa only [Nat.add_sub_cancel, hcast, hprev, zpow_natCast] using hshift.symm.trans hsum
 
 end MathlibExt.NumberTheory.Recurrences.HigherFibonacciWalksWanted

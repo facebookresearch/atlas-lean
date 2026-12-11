@@ -27,7 +27,8 @@ namespace MathlibExt.NumberTheory.D4CubicSurfaceManinCountAIMAlgebraicNumberTheo
 /-!
 Source: AIM workshop Rational and integral points on higher dimensional varieties (2002), problem
 list, https://aimath.org/WWN/qptsurface2/qptsurface2.pdf, Problem 5 (Y. Tschinkel). UnsolvedMath
-record UM-20000437 (`AIM-ALGEBRAIC_NUMBER_THEORY-0089`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-20000437 (`AIM-ALGEBRAIC_NUMBER_THEORY-0089`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Points are primitive vectors `(x₀, x₁, x₂, x₃) ∈ ℤ⁴` with `x₀ (x₁ + x₂ + x₃)² = x₁ x₂ x₃` (the
 source's `t = x₀`). The lines of the surface are `x₀ = xᵢ = 0` and `x₁ + x₂ + x₃ = xᵢ = 0` for `i =
@@ -55,8 +56,9 @@ def d4CubicManinAsymptotic : Prop :=
 
 /--
 Resolved true: Le Boudec proved Manin's conjecture for this split `D₄` cubic surface, `N_{U,H}(B) =
-c B (log B)⁶ (1 + o(1))` with `c` Peyre's constant, answering Tschinkel's AIM problem; `c > 0` also
-follows from Browning's lower bound `N_{U,H}(B) ≫ B (log B)⁶` recorded in the AIM list. Source: AIM
+c B (log B)⁶ (1 + o(1))` with `c > 0`, answering Tschinkel's AIM problem; that `c` is Peyre's
+constant is not proved here. `c > 0` also follows from Browning's bound `N_{U,H}(B) ≍ B (log B)⁶`,
+recorded in Le Boudec's introduction. Source: AIM
 workshop Rational and integral points on higher dimensional varieties (2002), problem list,
 https://aimath.org/WWN/qptsurface2/qptsurface2.pdf, Problem 5 (Y. Tschinkel); resolution: P. Le
 Boudec, Affine congruences and rational points on a certain cubic surface, Algebra Number Theory 8

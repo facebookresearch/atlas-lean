@@ -19,14 +19,9 @@ doi:10.1145/800133.804355 (Theorem 12 and its Remark (2)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
-public import WantedExt.Complexity.NPComplete.EdgeSubgraphWanted
+public import CSLibExt.Complexity.NPComplete.ConnectedEdgeSubgraphMaxDegreeThreeDefs
 
 @[expose] public section
 
@@ -61,42 +56,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open Classical in
-/-- Well-formedness of an instance: EDGE-SUBGRAPH well-formedness (a simple edge list on
-`Fin n` and `0 < K ≤ |E|`), and every vertex of the graph has degree at most 3. -/
-def WellFormed (i : EdgeSubgraph.EdgeSubgraphInstance) : Prop :=
-  EdgeSubgraph.WellFormed i ∧ ∀ v, (EdgeSubgraph.Graph i).degree v ≤ 3
+/-- **CONNECTED EDGE-SUBGRAPH belongs to NP on graphs of maximum degree 3.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted connectedEdgeSubgraphMaxDegreeThree_mem_NP :
+    connectedEdgeSubgraphMaxDegreeThreeDec ∈ Cslib.Complexity.NP
 
-/-- Some sublist `E'` of the edge list with at least `K` entries spans a connected subgraph
-`(V, E')` on all vertices that is a line graph. -/
-def ConnectedEdgeSubgraphFeasible (i : EdgeSubgraph.EdgeSubgraphInstance) : Prop :=
-  ∃ es : List (ℕ × ℕ), es.Sublist i.2.1 ∧ i.2.2 ≤ es.length ∧
-    (Cslib.Complexity.Karp.edgeGraph i.1 es).Connected ∧
-      MetaMathlibExt.SimpleGraph.IsLineGraph (Cslib.Complexity.Karp.edgeGraph i.1 es)
+/-- **SAT reduces to CONNECTED EDGE-SUBGRAPH on graphs of maximum degree 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- CONNECTED EDGE-SUBGRAPH on graphs of maximum degree 3 as a decision problem over
-bitstrings. -/
-noncomputable def connectedEdgeSubgraphMaxDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := EdgeSubgraph.EdgeSubgraphInstance) x with
-  | some i => decide (WellFormed i ∧ ConnectedEdgeSubgraphFeasible i)
-  | none => false
-
-/-- **CONNECTED EDGE-SUBGRAPH is NP-complete on graphs of maximum degree 3.** Source: Garey
-and Johnson (1979), [GT28], comment; Yannakakis (1978), Theorem 12, Remark (2). -/
-public theorem_wanted connectedEdgeSubgraphMaxDegreeThree_npComplete :
-    connectedEdgeSubgraphMaxDegreeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L connectedEdgeSubgraphMaxDegreeThreeDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT28], comment; Yannakakis
+(1978), Theorem 12, Remark (2). -/
+public theorem_wanted satDec_polyManyOneRed_connectedEdgeSubgraphMaxDegreeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec connectedEdgeSubgraphMaxDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedEdgeSubgraphMaxDegreeThree

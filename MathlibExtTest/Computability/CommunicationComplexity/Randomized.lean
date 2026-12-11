@@ -61,7 +61,7 @@ noncomputable example : ℚ :=
 
 /-- Guard for the error range of `newman_private_coins`: without the bound `ε ≤ 1 / 2` the
 statement is false, since for large `ε` the cost-0 constant protocol meets the hypothesis while
-`log₂(n / ε²)` is negative. (Counterexample found by the reviewer of this change set.) -/
+`log₂(n / ε²)` is negative. -/
 def NewmanWithoutErrorBound : Prop :=
   ∃ C₀ : ℝ, ∀ n : ℕ, 1 ≤ n → ∀ ε : ℝ, 0 < ε →
     ∀ (g : (Fin n → Bool) → (Fin n → Bool) → Bool) (R : Type) [Fintype R] [Nonempty R]

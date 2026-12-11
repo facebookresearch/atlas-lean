@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.CoprimeCentralizerIndicesNotSimpleKourovka5Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.63 (S. A.
-Chunikhin). UnsolvedMath record UM-00700342 (`KOU-5.63`), dataset ulamai/UnsolvedMath v1.8.0.
+Chunikhin). UnsolvedMath record UM-00700342 (`KOU-5.63`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Simple means non-abelian simple: in a cyclic group of prime order every centralizer has index `1`,
 so the hypothesis holds there with `x = y`, and the claim is about non-abelian simple groups.

@@ -25,7 +25,7 @@ namespace MathlibExt.GroupTheory.CountableAbelianCenterFinitelyPresentedKourovka
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 5.47 (V. N. Remeslennikov). UnsolvedMath
-record UM-00700328 (`KOU-5.47`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00700328 (`KOU-5.47`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Finitely presented is Mathlib's `Group.IsFinitelyPresented`; an embedding into the center is an
 injective homomorphism with image in `Subgroup.center G`. The problem is in the main list of the

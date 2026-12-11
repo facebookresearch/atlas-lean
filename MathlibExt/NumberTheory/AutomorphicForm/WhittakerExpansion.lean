@@ -14,7 +14,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -488,7 +488,7 @@ scoped instance instSecondCountableFiniteAdeleRing :
         (Filter.le_principal_iff.mpr (Filter.mem_cofinite.mpr (by rw [compl_compl]; exact T.finite_toSet)))) := by
       rw [RestrictedProduct.range_inclusion]
       ext x
-      simp only [Set.mem_setOf_eq, Filter.eventually_principal, Set.mem_range,
+      simp only [Set.mem_ofPred_eq, Filter.eventually_principal, Set.mem_range,
         RestrictedProduct.inclusion_apply]
       constructor
       · intro hx v hv
@@ -948,15 +948,13 @@ open scoped Classical in
 
 theorem zero_mem_adelicBox : (0 : AdeleRing (𝓞 F) F) ∈ adelicBox F := by
   refine ⟨?_, ?_⟩
-  ·
-    show InfiniteAdeleRing.ringEquiv_mixedSpace F 0 ∈
+  · show InfiniteAdeleRing.ringEquiv_mixedSpace F 0 ∈
       ZSpan.fundamentalDomain (mixedEmbedding.latticeBasis F)
     rw [map_zero, ZSpan.mem_fundamentalDomain]
     intro i
     rw [map_zero, Finsupp.zero_apply]
     exact ⟨le_refl 0, zero_lt_one⟩
-  ·
-    intro v; exact zero_mem _
+  · intro v; exact zero_mem _
 
 scoped instance : IsProbabilityMeasure
     (@ProbabilityTheory.cond _ (adeleBorel (𝓞 F) F) (adelicAddHaar (𝓞 F) F) (adelicBox F)) :=

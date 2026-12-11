@@ -190,6 +190,29 @@ private lemma getD_parkSpotsFrom_of_lt_before {n : ℕ} (l : List (Fin n)) (i : 
         exact ⟨(ha.trans_le (le_nextFreeSpot occ a)).ne, hfree⟩)
         (fun k hk => hprev (k + 1) (Nat.succ_lt_succ hk))
 
+/-- A car is lucky when every earlier car prefers a strictly larger spot. -/
+theorem lucky_of_lt_before {n : ℕ} {f : Fin n → Fin n} {i : Fin n}
+    (h : ∀ k < i, f i < f k) : IsLuckyCar f i := by
+  unfold IsLuckyCar parkSpots
+  convert getD_parkSpotsFrom_of_lt_before (List.ofFn f) i.val (by simp) ∅ i (by simp) ?_ using 1
+  · simp
+  · intro k hk
+    simpa only [List.getElem_ofFn] using h ⟨k, hk.trans i.isLt⟩ hk
+
+/-- **First car preferring a spot.** If $f$ is weakly decreasing and some car prefers spot $j$,
+then some car $m$ prefers $j$ and every car before $m$ prefers a spot strictly larger than $j$. -/
+private lemma exists_first_preferring_of_antitone {n : ℕ} {f : Fin n → Fin n} (hf : Antitone f)
+    {j : Fin n} (hj : ∃ i, f i = j) : ∃ m, f m = j ∧ ∀ k < m, f m < f k := by
+  classical
+  let s := Finset.univ.filter fun k => f k = j
+  have hs : s.Nonempty := by simpa [s, Finset.Nonempty] using hj
+  let m := s.min' hs
+  have hm : f m = j := (Finset.mem_filter.mp (Finset.min'_mem s hs)).2
+  refine ⟨m, hm, fun k hk => lt_of_le_of_ne (hf hk.le) fun he => ?_⟩
+  -- An earlier car with the same preference would contradict the minimality of `m`.
+  have hmem : k ∈ s := by simp [s, ← he, hm]
+  exact (not_le_of_gt hk) (Finset.min'_le s k hmem)
+
 /-- **A preferred spot is lucky in decreasing order.** If the preferences are weakly decreasing
 and some car prefers spot $j$, a car preferring $j$ is lucky. The first such car finds $j$ free
 because all earlier preferences are larger.
@@ -198,23 +221,8 @@ Source: Steve Butler et al., *Lucky Cars and Lucky Spots in Parking Functions*,
 Journal of Integer Sequences 29 (2026), Article 26.1.1, Section 4.2. -/
 theorem exists_lucky_of_preferred {n : ℕ} {f : Fin n → Fin n} (hf : Antitone f)
     {j : Fin n} (hj : ∃ i, f i = j) : ∃ i, f i = j ∧ IsLuckyCar f i := by
-  classical
-  let s := Finset.univ.filter fun i => f i = j
-  have hs : s.Nonempty := by simpa [s, Finset.Nonempty] using hj
-  let i := s.min' hs
-  have hi : f i = j := (Finset.mem_filter.mp (Finset.min'_mem s hs)).2
-  refine ⟨i, hi, ?_⟩
-  unfold IsLuckyCar parkSpots
-  convert getD_parkSpotsFrom_of_lt_before (List.ofFn f) i.val (by simp) ∅ i (by simp) ?_ using 1
-  · simp
-  · intro k hk
-    let k' : Fin n := ⟨k, hk.trans i.isLt⟩
-    have hki : k' < i := hk
-    have hne : f i ≠ f k' := by
-      intro he
-      have hm : k' ∈ s := by simp [s, ← he, hi]
-      exact (not_le_of_gt hki) (Finset.min'_le s _ hm)
-    simpa only [List.getElem_ofFn] using lt_of_le_of_ne (hf hki.le) hne
+  obtain ⟨m, hm, hbefore⟩ := exists_first_preferring_of_antitone hf hj
+  exact ⟨m, hm, lucky_of_lt_before hbefore⟩
 
 /-- **Number of lucky cars.** Let $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ give the preferred
 spot of each of $n$ cars, and let cars $0, 1, \dots, n-1$ arrive in order, each taking the least
@@ -223,6 +231,13 @@ there is no such spot. The number of lucky cars of $f$ is the number of cars $i$
 $f(i)$. -/
 def luckyCount {n : ℕ} (f : Fin n → Fin n) : ℕ :=
   (Finset.univ.filter (fun i => decide (parkSpots f i = f i))).card
+
+/-- **Count of cars parked at their preference.** For a preference map on $n$ cars and $n$
+spots, `luckyCount` is the cardinality of the set of cars whose assigned spot equals their
+preference. -/
+theorem luckyCount_eq_card_filter {n : ℕ} (f : Fin n → Fin n) :
+    luckyCount f = (Finset.univ.filter fun i => parkSpots f i = f i).card := by
+  simp [luckyCount]
 
 /-- **Lucky-car counts.** Number the cars and spots $0, \dots, n-1$. For
 $i, j \in \{0, \dots, n-1\}$, $q_n(i, j)$ is the number of parking functions
@@ -419,5 +434,19 @@ theorem card_ballotPath (k ℓ : ℕ) (h : k ≤ ℓ) :
       (↑(ℓ + 1 - k) : ℚ) * (Nat.choose (k + ℓ) k : ℚ) := by exact_mod_cast he
   rw [div_mul_eq_mul_div, eq_div_iff (show (ℓ : ℚ) + 1 ≠ 0 by positivity)]
   simpa [Nat.cast_sub (show k ≤ ℓ + 1 by omega), sub_add_eq_add_sub] using heq
+
+/-- **Lucky cars in decreasing order are the first to prefer their spot.** For a weakly
+ decreasing parking function, a car is lucky exactly when all preceding preferences are
+ strictly larger. This is the parking rule underlying the peak criterion of Butler et al.,
+ *Lucky Cars and Lucky Spots in Parking Functions*, Article 26.1.1, Section 4.2. -/
+theorem isLuckyCar_iff_lt_before_of_antitone {n : ℕ} {f : Fin n → Fin n}
+    (hp : IsParkingFunction n f) (hf : Antitone f) (i : Fin n) :
+    IsLuckyCar f i ↔ ∀ k < i, f i < f k := by
+  refine ⟨?_, lucky_of_lt_before⟩
+  intro hi
+  obtain ⟨m, hm, hbefore⟩ := exists_first_preferring_of_antitone hf ⟨i, rfl⟩
+  have hl := lucky_of_lt_before hbefore
+  have he : m = i := parkSpots_injective_of_antitone hp hf (hl.trans (hm.trans hi.symm))
+  simpa only [he] using hbefore
 
 end MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted

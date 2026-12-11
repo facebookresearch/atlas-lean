@@ -22,11 +22,9 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT15] PARTITION INTO CLIQUES.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Order.Interval.Set.Basic
-public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGDefs
 
 @[expose] public section
 
@@ -68,52 +66,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The grid point `2p` of the grid refined by a factor of `2`. -/
-def double (p : ℕ × ℕ) : ℕ × ℕ := (2 * p.1, 2 * p.2)
+/-- **PARTITION INTO CLIQUES on `B₀-CPG` graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesBZeroCPG_mem_NP :
+    partitionIntoCliquesBZeroCPGDec ∈ Cslib.Complexity.NP
 
-/-- The closed coordinatewise box between `2p` and `2q` on the grid refined by a factor of `2`,
-minus those two points. No order or alignment of `p` and `q` is assumed (for `(0, 0)` and
-`(1, 1)` it contains `(0, 1)`); for an ordered horizontal or vertical segment from `p` to `q` it
-is the set of interior points of the segment on the refined grid. -/
-def interiorPoints (s : (ℕ × ℕ) × (ℕ × ℕ)) : Set (ℕ × ℕ) :=
-  Set.Icc (double s.1) (double s.2) \ {double s.1, double s.2}
+/-- **SAT reduces to PARTITION INTO CLIQUES on `B₀-CPG` graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- `G` is a `B₀-CPG` graph: there are horizontal or vertical grid segments `P v` from
-`(P v).1` to `(P v).2 > (P v).1`, one per vertex, pairwise without common interior points, such
-that two distinct vertices are adjacent exactly when their segments have a common point. -/
-def IsBZeroCPG {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ P : Fin n → (ℕ × ℕ) × (ℕ × ℕ),
-    (∀ v, (P v).1 < (P v).2 ∧ ((P v).1.1 = (P v).2.1 ∨ (P v).1.2 = (P v).2.2)) ∧
-    (∀ u v, u ≠ v → interiorPoints (P u) ∩ interiorPoints (P v) = ∅) ∧
-    ∀ u v, u ≠ v → (G.Adj u v ↔ (Set.Icc (P u).1 (P u).2 ∩ Set.Icc (P v).1 (P v).2).Nonempty)
-
-/-- Well-formedness of an instance: well formed for PARTITION INTO CLIQUES (a simple graph on
-`Fin n` and `0 < K ≤ n`), and the graph is a `B₀-CPG` graph. -/
-def WellFormed (i : PartitionIntoCliquesInstance) : Prop :=
-  PartitionIntoCliques.WellFormed i ∧ IsBZeroCPG (Graph i)
-
-open Classical in
-/-- PARTITION INTO CLIQUES on `B₀-CPG` graphs as a decision problem over bitstrings. -/
-noncomputable def partitionIntoCliquesBZeroCPGDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := PartitionIntoCliquesInstance) x with
-  | some i => decide (WellFormed i ∧ PartitionIntoCliquesFeasible i)
-  | none => false
-
-/-- **PARTITION INTO CLIQUES on `B₀-CPG` graphs is NP-complete.** Source: Champseix, Galby,
-Munaro and Ries (2021), Theorem 11; Deniz, Galby, Munaro and Ries (2018) (the class); Garey and
-Johnson (1979), [GT15]. -/
-public theorem_wanted partitionIntoCliquesBZeroCPG_npComplete :
-    partitionIntoCliquesBZeroCPGDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoCliquesBZeroCPGDec
+For the underlying NP-hardness result: Champseix, Galby, Munaro and Ries (2021), Theorem 11;
+Deniz, Galby, Munaro and Ries (2018) (the class); Garey and Johnson (1979), [GT15]. -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesBZeroCPG :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoCliquesBZeroCPGDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPG

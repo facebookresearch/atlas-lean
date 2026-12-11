@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Bioinformatics.Motifs.PWM
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.MaximumSubarray
+public import MathlibExt.Probability.TimeSeries.ReflectedWalk
 
 /-!
 # Maximal segment score of a single iid score sequence
@@ -105,9 +106,7 @@ open Real Finset
 where `S_k = x₀ + ⋯ + x_{k-1}` and `S₀ = 0`: the largest sum of a (possibly empty) prefix
 (`sum_le_walkMax_of_prefix`, `exists_prefix_sum_eq_walkMax`). Computed by the first-step
 recursion `walkMax (a :: l) = max 0 (a + walkMax l)`. -/
-def walkMax : List ℝ → ℝ
-  | [] => 0
-  | a :: l => max 0 (a + walkMax l)
+def walkMax : List ℝ → ℝ := ProbabilityTheory.ReflectedWalk.prefixMax
 
 @[simp] theorem walkMax_nil : walkMax [] = 0 := rfl
 
@@ -179,7 +178,7 @@ private theorem maxSegScore_foldl_and_cons (l : List ℝ) :
 /-- The **Lindley (reflected) walk** `W₀ = 0`, `W_{k+1} = max 0 (W_k + x_k)`, run over the whole
 list. `lindley_eq_walkMax_reverse`: `Wₙ = max_{i ≤ n} (Sₙ - S_i)`, the walk maximum of the
 reversed list. -/
-def lindley (l : List ℝ) : ℝ := l.foldl (fun w a => max 0 (w + a)) 0
+def lindley (l : List ℝ) : ℝ := ProbabilityTheory.ReflectedWalk.endpoint l
 
 @[simp] theorem maxSegScore_nil : maxSegScore [] = 0 := rfl
 
@@ -188,25 +187,12 @@ theorem maxSegScore_cons (a : ℝ) (l : List ℝ) :
   (maxSegScore_foldl_and_cons l).2 a
 
 /-- Every prefix sum is at most the walk maximum. -/
-theorem sum_le_walkMax_of_prefix {s l : List ℝ} (h : s <+: l) : s.sum ≤ walkMax l := by
-  induction l generalizing s with
-  | nil => rw [List.prefix_nil.1 h]; rfl
-  | cons a l ih =>
-      rcases List.prefix_cons_iff.1 h with rfl | ⟨t, rfl, ht⟩
-      · exact walkMax_nonneg _
-      · rw [List.sum_cons, walkMax_cons]
-        exact le_max_of_le_right (by linarith [ih ht])
+theorem sum_le_walkMax_of_prefix {s l : List ℝ} (h : s <+: l) : s.sum ≤ walkMax l :=
+  ProbabilityTheory.ReflectedWalk.sum_le_prefixMax_of_prefix h
 
 /-- Some prefix attains the walk maximum. -/
-theorem exists_prefix_sum_eq_walkMax (l : List ℝ) : ∃ s, s <+: l ∧ s.sum = walkMax l := by
-  induction l with
-  | nil => exact ⟨[], List.prefix_rfl, rfl⟩
-  | cons a l ih =>
-      obtain ⟨s, hs, hsum⟩ := ih
-      rcases le_total 0 (a + walkMax l) with h | h
-      · exact ⟨a :: s, List.prefix_cons_iff.2 (Or.inr ⟨s, rfl, hs⟩), by
-          rw [List.sum_cons, hsum, walkMax_cons, max_eq_right h]⟩
-      · exact ⟨[], List.nil_prefix, by rw [walkMax_cons, max_eq_left h]; rfl⟩
+theorem exists_prefix_sum_eq_walkMax (l : List ℝ) : ∃ s, s <+: l ∧ s.sum = walkMax l :=
+  ProbabilityTheory.ReflectedWalk.exists_prefix_sum_eq_prefixMax l
 
 theorem sum_le_walkMax (l : List ℝ) : l.sum ≤ walkMax l :=
   sum_le_walkMax_of_prefix List.prefix_rfl
@@ -284,17 +270,13 @@ theorem walkMax_append (u v : List ℝ) :
       rw [List.cons_append, walkMax_cons, ih, walkMax_cons, List.sum_cons, ← max_add_add_left,
         max_assoc, add_assoc]
 
-theorem lindley_concat (l : List ℝ) (a : ℝ) : lindley (l ++ [a]) = max 0 (lindley l + a) := by
-  simp [lindley, List.foldl_append]
+theorem lindley_concat (l : List ℝ) (a : ℝ) : lindley (l ++ [a]) = max 0 (lindley l + a) :=
+  ProbabilityTheory.ReflectedWalk.endpoint_concat l a
 
 /-- **Lindley duality**: the reflected walk after `n` steps, `Wₙ = max_{i ≤ n} (Sₙ - S_i)`, is the
 walk maximum of the time-reversed scores. -/
-theorem lindley_eq_walkMax_reverse (l : List ℝ) : lindley l = walkMax l.reverse := by
-  induction l using List.reverseRecOn with
-  | nil => rfl
-  | append_singleton l a ih =>
-      rw [lindley_concat, ih, List.reverse_append, List.reverse_singleton, List.singleton_append,
-        walkMax_cons, add_comm]
+theorem lindley_eq_walkMax_reverse (l : List ℝ) : lindley l = walkMax l.reverse :=
+  ProbabilityTheory.ReflectedWalk.endpoint_eq_prefixMax_reverse l
 
 theorem maxSegScore_reverse (l : List ℝ) : maxSegScore l.reverse = maxSegScore l := by
   refine maxSegScore_eq_of_forall (fun s hs => ?_) ?_
@@ -752,6 +734,16 @@ theorem le_walkMax_iff {l : List ℝ} {t : ℝ} (ht : 0 < t) :
     rw [List.take_append_drop] at this
     linarith
 
+/-- Let `l` be a list of length `n` and `k₀ ≤ n` such that `l.take k₀` ends at the first ladder
+epoch. If `g k = 0` whenever `l.take k` does not end at the first ladder epoch, then the sum of
+`g k` over `k ∈ range (n + 1)` is the single term `g k₀`. -/
+private theorem sum_range_eq_of_isFirstLadder_take {l : List ℝ} {n k₀ : ℕ} {g : ℕ → ℝ}
+    (hl : l.length = n) (hk₀ : k₀ ≤ n) (hfl₀ : IsFirstLadder (l.take k₀))
+    (hg : ∀ k, ¬ IsFirstLadder (l.take k) → g k = 0) :
+    ∑ k ∈ range (n + 1), g k = g k₀ := by
+  refine sum_eq_single_of_mem k₀ (mem_range_succ_iff.2 hk₀) fun k hk hne => hg k fun hfl => ?_
+  exact hne (eq_of_isFirstLadder_take hfl hfl₀ (hl ▸ mem_range_succ_iff.1 hk) (hl ▸ hk₀))
+
 open Classical in
 /-- **The defective renewal equation for the walk maximum** (finite horizon): for `t > 0`,
 `P(max_{j ≤ n} S_j ≥ t) = ∑_{k ≤ n} E[P_{n-k}(max ≥ t - H); τ₊ = k]`, where `H` is the ladder
@@ -769,14 +761,9 @@ theorem scoreProb_le_walkMax_eq_sum {t : ℝ} (ht : 0 < t) (n : ℕ) :
     intro l hl
     by_cases hW : t ≤ walkMax l
     · obtain ⟨k₀, hk₀, hfl₀, hle₀⟩ := (le_walkMax_iff ht).1 hW
-      rw [sum_eq_single k₀]
+      rw [sum_range_eq_of_isFirstLadder_take hl (hl ▸ hk₀) hfl₀]
       · simp [hW, hfl₀, hle₀]
-      · intro k hk hne
-        have hfl : ¬ IsFirstLadder (l.take k) := fun hfl =>
-          hne (eq_of_isFirstLadder_take hfl hfl₀ (by rw [hl]; simpa [Nat.lt_succ_iff] using hk)
-            hk₀)
-        simp [hfl]
-      · intro h; exact absurd (by rw [mem_range, ← hl]; omega) h
+      · intro k hfl; simp [hfl]
     · rw [sum_eq_zero fun k hk => ?_]
       · simp [hW]
       · have : ¬ (IsFirstLadder (l.take k) ∧ t - (l.take k).sum ≤ walkMax (l.drop k)) :=
@@ -816,16 +803,10 @@ theorem sum_scoreExpect_firstLadder_exp_le_one (hq : ∀ b, 0 ≤ q b) {θ : ℝ
   refine (scoreExpect_mono f hq fun l hl => ?_).trans h1.le
   by_cases hex : ∃ k ∈ range (n + 1), IsFirstLadder (l.take k)
   · obtain ⟨k₀, hk₀, hfl₀⟩ := hex
-    have hk₀' : k₀ ≤ l.length := by rw [hl]; simpa [Nat.lt_succ_iff] using hk₀
-    rw [sum_eq_single k₀]
+    rw [sum_range_eq_of_isFirstLadder_take hl (mem_range_succ_iff.1 hk₀) hfl₀]
     · simp only [hfl₀, ↓reduceIte]
       rw [← exp_add, ← mul_add, List.sum_take_add_sum_drop]
-    · intro k hk hne
-      have hfl : ¬ IsFirstLadder (l.take k) := fun hfl =>
-        hne (eq_of_isFirstLadder_take hfl hfl₀ (by rw [hl]; simpa [Nat.lt_succ_iff] using hk)
-          hk₀')
-      simp [hfl]
-    · intro h; exact absurd hk₀ h
+    · intro k hfl; simp [hfl]
   · push Not at hex
     rw [sum_eq_zero fun k hk => by simp [hex k hk]]
     exact (exp_pos _).le
@@ -899,6 +880,12 @@ theorem scoreProb_maxSegScore_lt_antitone (hq : IsDist q) (t : ℝ) :
           (le_max_left _ _).trans_lt (by rwa [maxSegScore_cons] at h)) (hq.1 a)
     _ = _ := by rw [← sum_mul, hq.2, one_mul]
 
+/-- For a probability vector `q` and any real functional `X` of the score list,
+`P(t ≤ X) = 1 - P(X < t)`. -/
+private theorem scoreProb_le_eq_one_sub_lt (hq : IsDist q) (n : ℕ) (t : ℝ) (X : List ℝ → ℝ) :
+    scoreProb q f n (fun l => t ≤ X l) = 1 - scoreProb q f n (fun l => X l < t) := by
+  simpa only [not_le] using eq_sub_of_add_eq (scoreProb_add_not f hq n (fun l => t ≤ X l))
+
 /-- **The maximal segment score grows without bound** as soon as positive scores have positive
 probability: `P(Mₙ ≥ t) → 1` for every `t`. Under negative drift the walk maximum itself stays
 tight (`scoreProb_le_walkMax_le`); the growth rate `Mₙ / log n → 1 / θ` is not proved here (see
@@ -920,10 +907,8 @@ theorem tendsto_scoreProb_le_maxSegScore (hq : IsDist q) {b₀ : β} (hb₀ : 0 
       mul_le_mul_of_nonneg_right (by rw [hk]; push_cast; linarith) hf₀.le
     linarith
   have hblock : scoreProb q f k (fun l => l.sum < t) ≤ 1 - ρ := by
-    have h1 := scoreProb_add_not f hq k (fun l => t ≤ l.sum)
-    have h2 := pow_le_scoreProb_le_sum f hq.1 b₀ k htk
-    rw [scoreProb_congr f (Q := fun l => ¬ t ≤ l.sum) fun l _ => not_le.symm]
-    linarith
+    linarith [scoreProb_le_eq_one_sub_lt f hq k t List.sum,
+      pow_le_scoreProb_le_sum f hq.1 b₀ k htk]
   have hD : ∀ m, scoreProb q f (m * k) (fun l => maxSegScore l < t) ≤ (1 - ρ) ^ m := by
     intro m
     induction m with
@@ -941,14 +926,7 @@ theorem tendsto_scoreProb_le_maxSegScore (hq : IsDist q) {b₀ : β} (hb₀ : 0 
       Filter.atTop (nhds 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
       (fun n => scoreProb_nonneg f hq.1 _ _) hup
-  have heq : ∀ n, scoreProb q f n (fun l => t ≤ maxSegScore l) =
-      1 - scoreProb q f n (fun l => maxSegScore l < t) := fun n => by
-    have := scoreProb_add_not f hq n (fun l => t ≤ maxSegScore l)
-    rw [scoreProb_congr f (P := fun l => ¬ t ≤ maxSegScore l)
-      (Q := fun l => maxSegScore l < t) fun l _ => not_le] at this
-    linarith
-  simp only [heq]
-  simpa using hlt.const_sub 1
+  simpa only [scoreProb_le_eq_one_sub_lt f hq _ t maxSegScore, sub_zero] using hlt.const_sub 1
 
 /-- **Nonnegative expected score** (`E[X] ≥ 0`, `X ≢ 0`): the maximal segment score grows without
 bound, `P(Mₙ ≥ t) → 1` for every `t`. -/
@@ -1064,9 +1042,7 @@ theorem tendsto_scoreProb_le_walkMax_of_mean_pos (hq : IsDist q)
   have hlow : ∀ᶠ n : ℕ in Filter.atTop,
       1 - (n : ℝ) * σ2 / (n * μ - t) ^ 2 ≤ scoreProb q f n (fun l => t ≤ walkMax l) := by
     filter_upwards [hev] with n hn
-    have h1 := scoreProb_add_not f hq n (fun l => t ≤ l.sum)
-    rw [scoreProb_congr f (P := fun l => ¬ t ≤ l.sum) (Q := fun l => l.sum < t)
-      fun l _ => not_le] at h1
+    have h1 := scoreProb_le_eq_one_sub_lt f hq n t List.sum
     have h2 := scoreProb_sum_lt_le f hq n hn
     have h3 := scoreProb_mono f hq.1 (n := n) (P := fun l => t ≤ l.sum)
       (Q := fun l => t ≤ walkMax l) fun l _ h => h.trans (sum_le_walkMax l)

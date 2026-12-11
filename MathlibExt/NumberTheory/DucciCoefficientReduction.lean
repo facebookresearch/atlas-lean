@@ -57,7 +57,7 @@ theorem ducciCoeff_reduce_mod (p k n1 c b : ℕ)
       Nat.mul_comm c q, Nat.mul_comm b q, Nat.mul_mod_mul_left,
       Nat.mul_left_cancel_iff hq, Nat.mul_le_mul_left_iff hq]
   simp only [Int.cast_natCast]
-  simp only [ducciCoeff, Nat.cast_sum, Nat.add_sub_cancel]
+  simp only [ducciCoeff_eq_sum, Nat.cast_sum, Nat.add_sub_cancel]
   change (∑ j ∈ S, (Nat.choose (c * q) j : ZMod p)) = ∑ i ∈ T, (Nat.choose c i : ZMod p)
   symm
   refine Finset.sum_bij (fun i _ => q * i) (fun i hi => (hmem i).2 hi) ?_ ?_ ?_

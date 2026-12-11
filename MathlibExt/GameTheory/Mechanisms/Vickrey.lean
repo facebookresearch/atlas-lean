@@ -55,7 +55,7 @@ noncomputable def vickreyUtility {n : ℕ} [Nonempty (Fin n)] (v : ℝ) (b : Fin
   if vickreyWinner b = i then v - vickreyPrice b else 0
 
 /-- The winner's bid is maximal. -/
-private lemma vickreyWinner_max {n : ℕ} [Nonempty (Fin n)] (b : Fin n → ℝ) (j : Fin n) :
+theorem vickreyWinner_max {n : ℕ} [Nonempty (Fin n)] (b : Fin n → ℝ) (j : Fin n) :
     b j ≤ b (vickreyWinner b) := by
   have hm : vickreyWinner b ∈ Finset.univ.filter (fun i => ∀ k, b k ≤ b i) :=
     Finset.min'_mem _ _
