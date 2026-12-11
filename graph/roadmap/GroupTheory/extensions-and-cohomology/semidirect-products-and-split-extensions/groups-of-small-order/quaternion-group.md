@@ -13,4 +13,4 @@ $$
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, 1.18, p. 14.
-- K. Conrad, *Semidirect products*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf> (version dated 25 April 2026), Example 11.2, p. 23, for the notation $Q_8$.
+- K. Conrad, *Semidirect products*, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf>, Example 11.2, p. 23.

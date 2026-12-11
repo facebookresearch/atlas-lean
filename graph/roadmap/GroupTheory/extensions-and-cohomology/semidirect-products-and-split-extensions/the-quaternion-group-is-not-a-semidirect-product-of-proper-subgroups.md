@@ -16,5 +16,5 @@ Let $Q$ be the quaternion group of order $8$. Then $Q$ is not a semidirect produ
 
 ## Sources
 
-- K. Conrad, *Semidirect products*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf> (version dated 25 April 2026), Example 11.2, p. 23.
+- K. Conrad, *Semidirect products*, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf>, Example 11.2, p. 23.
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Example 3.9(c), p. 47, Exercise 3-1, p. 54, and its solution, p. 127.

@@ -25,4 +25,4 @@ where $\theta\colon \langle s \rangle \to \operatorname{Aut}(\langle r \rangle)$
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Example 3.9(a), p. 46, with Definition 3.8 and the construction before it, p. 46, and Example 1.17, pp. 13–14, for $D_n$, $r$ and $s$.
-- K. Conrad, *Semidirect products*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf> (version dated 25 April 2026), Example 3.10, p. 6, which gives the isomorphism $(j, k) \mapsto r^j s^k$ from $\mathbb{Z}/n\mathbb{Z} \rtimes \mathbb{Z}/2\mathbb{Z}$ onto $D_n$ for $n \ge 3$.
+- K. Conrad, *Semidirect products*, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf>, Example 3.10, p. 6.
