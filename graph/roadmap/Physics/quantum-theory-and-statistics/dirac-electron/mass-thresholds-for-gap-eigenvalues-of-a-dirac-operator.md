@@ -13,14 +13,12 @@ Consider a bounded real Borel potential $V$ with $V(x)\to0$ as $|x|\to\infty$, a
 ## Proof depends on
 
 - [Energy spectrum of the free Dirac Hamiltonian](energy-spectrum-of-the-free-dirac-hamiltonian.md): the free symbol $h(\xi)$ has square $(|\xi|^2+m^2)I_4$ and branches $\pm\sqrt{|\xi|^2+m^2}$. Each energy level is a Lebesgue-null sphere, point, or empty set, so the free operator has no eigenvalues.
-- [Compactness of products of multiplication and Fourier multipliers](../../../Analysis/operator-theory/integral-and-multiplication/free-laplacian/products-of-position-and-fourier-multipliers.md): the entries of $(h(\xi)-iI_4)^{-1}=(h(\xi)+iI_4)/(|\xi|^2+m^2+1)$ are bounded and vanish at infinity. Each entry of $V(D_0-iI)^{-1}$ is therefore compact.
-- [Compact operators as a closed star ideal](../../../Analysis/not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): the compact entries assemble into a compact operator on the finite component sum, and the second resolvent identity gives the compact difference $-(D-iI)^{-1}V(D_0-iI)^{-1}$.
-
-## Expansion
-
-Attach Weyl’s theorem for self-adjoint operators with compact resolvent difference at one common resolvent point (Teschl, §6.4, Theorem 6.19, pp. 171–172); the free operator here is unbounded in both directions.
+- [Compactness of products of multiplication and Fourier multipliers](../../../Analysis/operator-theory/integral-and-multiplication/free-laplacian/products-of-position-and-fourier-multipliers.md): at each real $E\in(-m,m)$ the entries of the symbol of $R_E=(D_0-EI)^{-1}$ are bounded and vanish at infinity, so the entries of both $VR_E$ and $R_EV$ are compact.
+- [Compact operators as a closed star ideal](../../../Analysis/not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): assembling the sixteen compact entries gives compact operators on the four-component Hilbert space.
+- [Fredholm alternative, Riesz–Schauder form](../../../Analysis/operator-theory/compact-and-fredholm/riesz-schauder-theory/fredholm-alternative.md): apply the general compact-operator alternative to $I+VR_E$, not an alternative requiring $VR_E$ to be self-adjoint.
+- [Open mapping theorem for Fréchet spaces](../../../Analysis/banach-spaces/duality-and-weak-topologies/f-spaces/open-mapping-frechet.md): a bijective bounded operator $I+VR_E$ on the Hilbert space has a bounded inverse.
 
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*, APM346](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=395), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.4.2, Example 13.4.6, (13.4.7)–(13.4.8), p. 385; Definition 13.4.5(c), p. 384, distinguishes discrete and essential spectrum. Ivrii describes the gap and its possible accumulation points without a proof. The bounded-potential case here makes the operator domain explicit.
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=183), AMS Graduate Studies in Mathematics 157 (2014), §6.1, Theorem 6.4, p. 159; §6.4, Theorem 6.19, (6.35)–(6.36), pp. 171–172, and discussion of relative compactness, p. 173; §7.4, Lemma 7.21, (7.45), pp. 200–201. These are abstract perturbation and scalar multiplier inputs, not a second source for the specific Dirac example.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=183), AMS Graduate Studies in Mathematics 157 (2014), §6.1, Theorem 6.4, p. 159; §6.4, Theorem 6.19, (6.35)–(6.36), pp. 171–172, and discussion of relative compactness, p. 173; §7.4, Lemma 7.21, (7.45), pp. 200–201. The Weyl theorem is an alternative proof route; the scalar multiplier lemma is used in the direct gap argument. Neither is a second source for the specific Dirac assertion.
