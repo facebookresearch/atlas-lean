@@ -48,7 +48,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure
     ¬ IsConfoundedHawkes (O := Unit) (H := Empty) P T (fun _ _ => ∅) (fun _ => -1) 0 := by
   rintro ⟨_, _, h⟩
   have ha := ((h (.inl ())).2.1).mono (fun _ hw => hw.1 0)
-  simpa [intensity, history] using ha
+  norm_num [intensity, history] at ha
 
 -- A completely shared history gives nonzero bias even with zero direct recorded coefficient.
 example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
