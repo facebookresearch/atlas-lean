@@ -16,4 +16,4 @@ A good expansion of this node links each notion it is built from: the local homo
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, Section 3.3.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, [author’s online edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.3, pp. 231, 234–235.
