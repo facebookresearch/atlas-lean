@@ -154,7 +154,9 @@ theorem simple_growth_sensitivities (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
   constructor
   · rw [SecondDifferential.comp_apply hB hL, h0]
     apply congrArg (_ + ·)
-    simpa only [hd] using on_entries (fderiv ℝ L 0) (fderiv ℝ (fderiv ℝ B) x h k)
+    have hsum := on_entries (fderiv ℝ L 0) (fderiv ℝ (fderiv ℝ B) x h k)
+    simp only [hd] at hsum
+    exact hsum
   · intro pos
     simpa only [Function.comp_apply, h0, hl] using SecondDifferential.log_apply
       (hL.comp x hB) (by simpa [h0, hl] using pos) h k

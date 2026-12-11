@@ -152,7 +152,8 @@ doi:10.1111/2041-210X.12179. -/
 theorem single_offspring_roots {n : ℕ} (F N : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (hf : ∀ i j, i ≠ 0 → F i j = 0) :
     let R : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := F * N
-    R.charpoly.IsRoot (R 0 0) ∧ ∀ z : ℝ, R.charpoly.IsRoot z → z = 0 ∨ z = R 0 0 := by
+    (Matrix.charpoly R).IsRoot (R 0 0) ∧ ∀ z : ℝ,
+      (Matrix.charpoly R).IsRoot z → z = 0 ∨ z = R 0 0 := by
   let R : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := F * N
   have row (i j) (hi : i ≠ 0) : R i j = 0 := by simp [R, Matrix.mul_apply, hf i _ hi]
   have tri : R.IsUpperTriangular := by
