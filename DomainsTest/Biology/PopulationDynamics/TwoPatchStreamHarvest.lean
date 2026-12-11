@@ -39,4 +39,5 @@ example : tieStream.biomass 0 = tieStream.biomass 1 := by
     (θ := 0) (by constructor <;> norm_num)).2.2 (by norm_num [tieStream])).2
 
 example : tieStream.lowerGrowth = 3 ∧ tieStream.upperGrowth = 9 := by
-  norm_num [Stream.lowerGrowth, Stream.upperGrowth, tieStream]
+  have hs : Real.sqrt 4 = 2 := (Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)).2 (by norm_num)
+  norm_num [Stream.lowerGrowth, Stream.upperGrowth, tieStream, hs]

@@ -10,6 +10,9 @@ module
 
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import MathlibExt.Analysis.ODE.BandBarrier
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -734,6 +737,124 @@ theorem yield_maximizing_allocation (hr : p.r₂ = p.r₁) (hg : p.upperGrowth <
     have hb := (p.biomass_shape hp).1 ((p.effectiveGrowth_eq hr).symm ▸ hg)
     exact ⟨fun k hk => ha.antitoneOn (left_mem_Icc.mpr zero_le_one) hk hk.1,
       fun k hk => hb.antitoneOn (left_mem_Icc.mpr zero_le_one) hk hk.1⟩
+
+private theorem relative_decay {z : Bool → ℝ → ℝ} {k w : Bool → ℝ}
+    (hk : ∀ i, 0 < k i) (hw : ∀ i, 0 < w i) (hz₀ : ∀ i, 0 < z i 0)
+    (hz : ∀ i t, 0 ≤ t → HasDerivAt (z i)
+      (-k i * z i t * (z i t - 1) + w i * (z (!i) t - z i t)) t) :
+    ∃ a > 0, ∀ t ≥ 0, ∀ i, |z i t - 1| ≤
+      max |z false 0 - 1| |z true 0 - 1| * Real.exp (-(a * t)) := by
+  let l := min 1 (min (z false 0) (z true 0)) / 2
+  have hl : 0 < l := half_pos (lt_min zero_lt_one (lt_min (hz₀ false) (hz₀ true)))
+  have hl₁ : l < 1 := by dsimp [l]; linarith [min_le_left (1 : ℝ) (min (z false 0) (z true 0))]
+  have hli (i : Bool) : l < z i 0 := by
+    have hl' : l < min 1 (min (z false 0) (z true 0)) := by dsimp [l] at *; linarith
+    apply hl'.trans_le ((min_le_right _ _).trans ?_)
+    cases i <;> first | exact min_le_left _ _ | exact min_le_right _ _
+  let dz i t := -k i * z i t * (z i t - 1) + w i * (z (!i) t - z i t)
+  have lower := MathlibExt.Analysis.ODE.BandBarrier.forall_lt_of_deriv_neg_at_max
+    (F := fun i t => -(z i t)) (F' := fun i t => -(dz i t)) (v := -l)
+    (fun i t ht => (hz i t ht).neg) (fun i => neg_lt_neg (hli i)) (by
+      intro i t _ he hall
+      have he' : z i t = l := neg_inj.mp he
+      have hj : l ≤ z (!i) t := neg_le_neg_iff.mp (hall (!i))
+      dsimp only [dz]; rw [he']; apply neg_lt_zero.mpr
+      exact add_pos_of_pos_of_nonneg (by nlinarith only [mul_pos (mul_pos (hk i) hl)
+        (sub_pos.mpr hl₁)]) (mul_nonneg (hw i).le (sub_nonneg.mpr hj)))
+  let a := l * min (k false) (k true)
+  have ha : 0 < a := mul_pos hl (lt_min (hk false) (hk true))
+  have hak (i : Bool) (t : ℝ) (ht : 0 ≤ t) : a < k i * z i t := by
+    have hm : min (k false) (k true) ≤ k i := by cases i <;> simp
+    dsimp only [a]; rw [mul_comm l]
+    exact (mul_le_mul_of_nonneg_right hm hl.le).trans_lt
+      (mul_lt_mul_of_pos_left (neg_lt_neg_iff.mp (lower t ht i)) (hk i))
+  let M := max |z false 0 - 1| |z true 0 - 1|
+  have hM (i : Bool) : |z i 0 - 1| ≤ M := by cases i <;> simp [M]
+  have upper (σ v : ℝ) (hσ : ∀ i, σ * (z i 0 - 1) ≤ M) (hv : M < v) :
+      ∀ t ≥ 0, ∀ i, Real.exp (a * t) * (σ * (z i t - 1)) < v := by
+    let F i t := Real.exp (a * t) * (σ * (z i t - 1))
+    apply MathlibExt.Analysis.ODE.BandBarrier.forall_lt_of_deriv_neg_at_max (F := F)
+      (F' := fun i t => (a - k i * z i t) * F i t + w i * (F (!i) t - F i t))
+    · intro i t ht
+      have hd := (((hasDerivAt_const t a).mul (hasDerivAt_id t)).exp).mul
+        ((hasDerivAt_const t σ).mul ((hz i t ht).sub_const 1))
+      apply hd.congr_deriv
+      simp only [Pi.mul_apply, Pi.sub_apply, id_eq, F]; ring
+    · intro i; simpa [F] using (hσ i).trans_lt hv
+    · intro i t ht he hall
+      have hv' : 0 < v := (le_trans (abs_nonneg _) (hM false)).trans_lt hv
+      rw [he]; exact add_neg_of_neg_of_nonpos (mul_neg_of_neg_of_pos (sub_neg.mpr (hak i t ht)) hv')
+        (mul_nonpos_of_nonneg_of_nonpos (hw i).le (sub_nonpos.mpr (hall (!i))))
+  refine ⟨a, ha, ?_⟩
+  intro t ht i
+  rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), mul_comm]
+  by_contra! h
+  obtain ⟨v, hv, hv'⟩ := exists_between h
+  by_cases hs : 0 ≤ z i t - 1
+  · have hu := upper 1 v (fun j => by simpa using (le_abs_self _).trans (hM j)) hv t ht i
+    rw [abs_of_nonneg hs] at hv'; simpa using (not_lt_of_ge (le_of_lt hv')) (by simpa using hu)
+  · have hu := upper (-1) v (fun j => by simpa using (neg_le_abs _).trans (hM j)) hv t ht i
+    rw [abs_of_neg (lt_of_not_ge hs)] at hv'
+    exact hv'.not_ge (by simpa using hu.le)
+
+/-- A forward trajectory at split `θ` has both derivatives given by the two stream equations at
+all times `t ≥ 0`. The functions are defined on the real line, with a differentiable extension
+at the initial time; only their nonnegative-time values enter the conclusions.
+Sources: Nguyen et al. (2026), §3, equation (3.2) with common competition coefficient. -/
+def IsTrajectory (θ : ℝ) (x y : ℝ → ℝ) : Prop := ∀ t ≥ 0,
+  HasDerivAt x (x t * (p.r₁ - θ * p.H - p.c * x t) - (p.d + p.q) * x t + p.d * y t) t ∧
+  HasDerivAt y (y t * (p.r₂ - (1 - θ) * p.H - p.c * y t) + (p.d + p.q) * x t - p.d * y t) t
+
+/-- Maximum absolute relative error of the upstream and downstream densities `x,y` from a pair
+`u`, namely `max(|x/u₁-1|, |y/u₂-1|)`. A zero denominator uses real division by zero, equal to
+zero; the stability theorem uses only positive reference densities.
+Sources: Derived here for the equilibrium in Nguyen et al. (2026), Lemma 3.2. -/
+noncomputable def relativeError (u : ℝ × ℝ) (x y : ℝ) : ℝ := max |x / u.1 - 1| |y / u.2 - 1|
+
+/-- Under positive dispersal, drift, common competition and budget, weighted persistence
+`H(d+q) < d r₁+(d+q)r₂` and `0 ≤ θ ≤ 1`, the positive equilibrium is globally asymptotically
+stable on the positive quadrant: for every forward trajectory starting with both densities
+positive, its maximum relative error stays below its initial error times `exp(-a t)` for some
+`a > 0`, and tends to zero. The comparison bound is derived here.
+Sources: Nguyen et al. (2026), §2 (global stability for positive growth bound) and Lemma 3.2. -/
+theorem equilibrium_stability {θ : ℝ} (hθ : θ ∈ Icc 0 1)
+    (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) {x y : ℝ → ℝ}
+    (hsol : p.IsTrajectory θ x y) (hx : 0 < x 0) (hy : 0 < y 0) :
+    let E := fun t => relativeError (p.equilibrium θ) (x t) (y t)
+    (∃ a > 0, ∀ t ≥ 0, E t ≤ E 0 * Real.exp (-(a * t))) ∧ Tendsto E atTop (𝓝 0) := by
+  let X := (p.equilibrium θ).1
+  let Y := (p.equilibrium θ).2
+  obtain ⟨hX, hY, e₁, e₂⟩ := p.positive_equilibrium (p.ratio_spec (p.feasible hθ hp))
+  change X * (p.r₁ - θ * p.H - p.c * X) - p.m * X + p.d * Y = 0 at e₁
+  change Y * (p.r₂ - (1 - θ) * p.H - p.c * Y) + p.m * X - p.d * Y = 0 at e₂
+  let z (i : Bool) (t : ℝ) := if i then y t / Y else x t / X
+  let k (i : Bool) := if i then p.c * Y else p.c * X
+  let w (i : Bool) := if i then p.m * X / Y else p.d * Y / X
+  have hd (i : Bool) (t : ℝ) (ht : 0 ≤ t) : HasDerivAt (z i)
+      (-k i * z i t * (z i t - 1) + w i * (z (!i) t - z i t)) t := by
+    cases i
+    · apply ((hsol t ht).1.div_const X).congr_deriv
+      dsimp only [k, w, z, Bool.not_false, Bool.false_eq_true, if_false, if_true]
+      linear_combination (norm := skip) (x t / X ^ 2) * e₁
+      field_simp [hX.ne', hY.ne']; ring
+    · apply ((hsol t ht).2.div_const Y).congr_deriv
+      dsimp only [k, w, z, Bool.not_true, Bool.false_eq_true, if_false, if_true]
+      linear_combination (norm := skip) (y t / Y ^ 2) * e₂
+      field_simp [hX.ne', hY.ne']; ring
+  obtain ⟨a, ha, h⟩ := relative_decay (k := k) (w := w) (z := z)
+    (fun i => by cases i <;> dsimp [k] <;> exact mul_pos p.c_pos (by assumption))
+    (fun i => by cases i <;> dsimp [w] <;> first
+      | exact div_pos (mul_pos p.d_pos hY) hX | exact div_pos (mul_pos p.m_pos hX) hY)
+    (fun i => by cases i <;> dsimp [z] <;> first | exact div_pos hx hX | exact div_pos hy hY) hd
+  let E t := relativeError (p.equilibrium θ) (x t) (y t)
+  have bound (t : ℝ) (ht : 0 ≤ t) : E t ≤ E 0 * Real.exp (-(a * t)) :=
+    max_le (h t ht false) (h t ht true)
+  refine ⟨⟨a, ha, bound⟩, ?_⟩
+  have lim := Real.tendsto_exp_neg_atTop_nhds_zero.comp ((tendsto_const_mul_atTop_of_pos ha).2
+    (tendsto_id : Tendsto (fun t : ℝ => t) atTop atTop))
+  apply squeeze_zero' (f := E) (.of_forall fun t => (abs_nonneg _).trans (le_max_left _ _))
+    ((eventually_ge_atTop 0).mono bound)
+  simpa using (tendsto_const_nhds (x := E 0)).mul lim
 
 end
 end Stream
