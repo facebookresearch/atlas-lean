@@ -17,7 +17,7 @@ Attach the inverse differentiation rule (§2.2, Proposition 2.2.8, pp. 28–29),
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.5, Proposition 3.5.4 and its proof, p. 52.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.5, Proposition 3.5.4, p. 52, for the derivative $1/z$ of a logarithm branch. Its proof applies Proposition 2.2.8 (§2.2, pp. 28–29); the restricted inverse identities are posed as an exercise in §3.6, Exercise 3.6.47 (p. 58). Neither passage proves that the branch image is open, an input to this application of the inverse differentiation rule.
 
 ## Related topics
 
