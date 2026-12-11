@@ -45,8 +45,12 @@ private theorem coeff_neg {T : ℝ} (hT : 0 < T) (f : ℝ → ℝ) (k : ℤ) :
   filter_upwards [] with t
   simp [fourier_neg, liftIoc, -fourier_apply]
 
-/-- For positive `T` and real continuous `T`-periodic `f,g`, the discrete convolution of their
-Fourier coefficients at any integer `n` converges to the `n`th Fourier coefficient of `f g`.
+/-- The convolution of the Fourier coefficients of `f` and `g` at each integer `n` converges
+to the `n`th Fourier coefficient of `f g`.
+
+* `T > 0`.
+* `f` is real, continuous, and `T`-periodic.
+* `g` is real, continuous, and `T`-periodic.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, §6, proof of Proposition 6.1; the continuous case
 follows here from the Hilbert-basis form of Parseval. -/
@@ -90,17 +94,22 @@ theorem hasSum_product {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuo
   simpa only [sub_neg_eq_add, add_comm n, hX, hY, hXY]
     using fourierBasis.hasSum_inner_mul_inner X Y
 
-/-- For any real `f` and `T > 0`, the zeroth coefficient is the real period average.
+/-- The zero-frequency coefficient is the real period average of `f`.
 The integral and coefficient use the same total Bochner-integral convention.
+
+* `T > 0`; no regularity or periodicity of the real signal `f` is required.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, §2.3 following (16). -/
 theorem coeff_zero {T : ℝ} (hT : 0 < T) (f : ℝ → ℝ) :
     ℱ hT f 0 = ((T⁻¹ * ∫ t in 0..T, f t : ℝ) : ℂ) := by
   simp [fourierCoeffOn_eq_integral, intervalIntegral.integral_ofReal, real_smul]
 
-/-- Let `T > 0` and let `f,g` be continuous real `T`-periodic functions. Their mean product
-is the product of the real zero modes plus twice the sum, over strictly positive frequencies,
-of `Re f̂ Re ĝ + Im f̂ Im ĝ`.
+/-- The mean of `f g` is the product of the real zero modes plus twice the sum, over
+strictly positive frequencies, of `Re f̂ Re ĝ + Im f̂ Im ĝ`.
+
+* `T > 0`.
+* `f` is real, continuous, and `T`-periodic.
+* `g` is real, continuous, and `T`-periodic.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, Proposition 7.2, (40)–(41), applied to two signals. -/
 theorem mean_product {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f)
@@ -119,8 +128,12 @@ theorem mean_product {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous
   rw [← hc.tsum_eq, tsum_int_eq_zero_add_two_mul_tsum_pnat hev hc.summable]
   simp [c, coeff_zero]
 
-/-- If `f` is real and `T`-periodic for `T > 0`, and has continuous derivative `d` everywhere,
-then the `k`th coefficient of `d` equals `(2πik/T)` times that of `f`, also at `k = 0`.
+/-- At each integer `k`, including zero, the coefficient of `d` equals `2πik/T` times that of `f`.
+
+* `T > 0`.
+* The real signal `f` is `T`-periodic.
+* `f` has derivative `d(t)` at every real `t`.
+* `d` is continuous.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, §6, proof of Proposition 6.1. -/
 theorem coeff_derivative {T : ℝ} (hT : 0 < T) {f d : ℝ → ℝ} (pf : Function.Periodic f T)
@@ -150,8 +163,11 @@ private theorem weighted_integrable {T : ℝ} (hT : 0 < T) {f : ℝ → ℝ} (hf
   exact (((fourier (-n)).continuous.comp (AddCircle.continuous_mk' _)).mul
     (Complex.continuous_ofReal.comp hf)).intervalIntegrable 0 T
 
-/-- For two continuous real signals and `T > 0`, Fourier coefficients on `[0,T]` subtract
-pointwise. No periodic extension is needed for the identity on the interval.
+/-- Fourier coefficients of the difference on `[0,T]` subtract pointwise.
+
+* `T > 0`.
+* The real signal `f` is continuous.
+* The real signal `g` is continuous.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, §§2.3 and 6; linearity of (16). -/
 theorem coeff_sub {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
@@ -161,7 +177,11 @@ theorem coeff_sub {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f)
     mul_sub, intervalIntegral.integral_sub (weighted_integrable hT hf n)
       (weighted_integrable hT hg n), smul_sub]
 
-/-- For two continuous real signals and `T > 0`, Fourier coefficients on `[0,T]` add pointwise.
+/-- Fourier coefficients of the sum on `[0,T]` add pointwise.
+
+* `T > 0`.
+* The real signal `f` is continuous.
+* The real signal `g` is continuous.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, §§2.3 and 6; linearity of (16). -/
 theorem coeff_add {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
@@ -171,8 +191,9 @@ theorem coeff_add {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f)
     mul_add, intervalIntegral.integral_add (weighted_integrable hT hf n)
       (weighted_integrable hT hg n), smul_add]
 
-/-- The Fourier coefficients on `[0,T]`, `T > 0`, of the constant one signal form a unit impulse
-at the zero mode.
+/-- The Fourier coefficients on `[0,T]` of the constant one signal form the unit impulse at zero.
+
+* `T > 0`.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, Proposition 6.1 following (36). -/
 theorem coeff_one {T : ℝ} (hT : 0 < T) : ℱ hT (1 : ℝ → ℝ) = Pi.single 0 1 := by

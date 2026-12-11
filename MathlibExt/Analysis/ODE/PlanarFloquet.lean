@@ -26,10 +26,15 @@ open MathlibExt.Analysis.ODE.LinearSystemFundamentalMatrixWanted
 
 namespace PlanarFloquet
 
-/-- Let `A(t)` be a continuous real two-by-two matrix, and let `v' = A v` on the real line.
-Suppose `v(0) ≠ 0` and `v(T) = v(0)`. There is a principal fundamental matrix `Φ`, that is,
-`Φ(0) = I` and `Φ' = A Φ`, for which the characteristic polynomial of `Φ(T)` factors as
+/-- The characteristic polynomial of the principal fundamental matrix `Φ` at `T` factors as
 `(X - 1) (X - exp (∫₀ᵀ tr A))`. The two roots need not be distinct.
+
+* `A(t)` is a continuous real two-by-two matrix on the whole real line.
+* `v' = A v` at every real time.
+* `v(0) ≠ 0`.
+* `v(T) = v(0)`.
+
+The principal matrix satisfies `Φ(0) = I` and `Φ' = A Φ`.
 
 Sources: C. Kuehn and T. Gross, *Nonlocal Generalized Models of Predator-Prey Systems*,
 arXiv:1105.3662, §2.2, (13)–(15). Only return of the solution, not global periodicity, is needed. -/
