@@ -7,3 +7,4 @@
 - [Spectrum bounds over all vectors](self-adjoint-spectrum-subset-icc.md)
 - [Singular sequences and the essential spectrum](mem-essential-spectrum-tfae.md)
 - [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)
+- [Negative modes for equal Robin parameters](negative-modes-for-equal-robin-parameters/README.md)
