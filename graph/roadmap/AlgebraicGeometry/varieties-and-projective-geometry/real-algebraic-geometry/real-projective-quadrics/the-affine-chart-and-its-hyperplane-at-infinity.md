@@ -6,7 +6,7 @@ $$
 K=\{[t:x:y]:\|x\|^2=t^2+\|y\|^2\}.
 $$
 
-The hyperplane $t=0$ is part of the data. It cuts out $F=K\setminus U$, the part at infinity, not a manifold boundary. Paulin’s Exercise 164 describes the following features of this pair:
+The hyperplane $t=0$ is part of the data. It cuts out $F=K\setminus U$, the part at infinity, not a manifold boundary.
 
 - $U$ and $K$ are smooth manifolds of dimension $p+q-1$. For $q=0$ the section $F$ is empty; for $q\ge1$ it is a smooth manifold of dimension $p+q-2$, a projective copy of the compact quadric for $(p,q-1)$.
 - Write $A=U\cap\{y=0\}$, a sphere of dimension $p-1$. There are strong deformation retractions of $U$ onto $A$ and of $K\setminus A$ onto $F$. For $q\ge1$, the intersection $U\setminus A$ is homotopy equivalent to $S^{p-1}\times S^{q-1}$.
@@ -34,5 +34,5 @@ Separate the affine chart, its compactification, the attachment at infinity and 
 
 ## Sources
 
-- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=285), ENS 2006–07, E.164 I and IV, pp. 285–287; solutions on pp. 300–301 and 303–306 (the projective closure, retractions, covering and orientability).
+- The strong deformation retractions of $U$ onto $A$ and of $K\setminus A$ onto $F$ are posed as an exercise in Frédéric Paulin’s [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=287), ENS 2006–07, E.164, IV(1)(a) and IV(3)(a), p. 287.
 - Donald M. Davis, [*Projective product spaces*](https://arxiv.org/pdf/0908.0525v2), arXiv:0908.0525v2, §1, (1.1), p. 1 (sphere bundle), and Theorem 2.8, p. 4 (image of the quotient pullback); published in *Journal of Topology* 3(2) (2010), 265–279. The claims from Davis concern the unmarked quotient and positive-dimensional sphere factors.
