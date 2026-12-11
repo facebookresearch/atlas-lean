@@ -12,24 +12,28 @@ $$
 
 The partition function $Z_{\beta, i}(x)$ is positive.
 
+For a specified time domain $s \subseteq \mathbb{R}$, an ambient trajectory $x : \mathbb{R} \to (\mathbb{R}^d)^n$ satisfies an ODE on $(\mathbb{S}^{d-1})^n$ exactly when $\|x_i(t)\|_2=1$ for every $t \in s$ and $i$, and the following derivative equation holds within $s$ at every such time. Derivatives within a time interval include one-sided derivatives at its endpoints.
+
 The **continuous-time self-attention (SA) ODE** on $(\mathbb{S}^{d-1})^n$ is
 
 $$
-\dot{x}_i(t) = \mathbf{P}_{x_i(t)^\perp}\!\left(\sum_{j=1}^{n} A_{ij}(x(t))\, V x_j(t)\right), \qquad i \in \{1, \dots, n\}.
+\dot{x}_i(t) = \mathbf{P}_{x_i(t)^\perp}\!\left(\sum_{j=1}^{n} A_{ij}(x(t))\, V x_j(t)\right), \qquad i \in \{1, \dots, n\},\quad t\in s.
 $$
 
 Replacing the row normalizer $Z_{\beta, i}(x)$ by the constant $n$ yields the **unnormalized self-attention (USA) ODE**:
 
 $$
-\dot{x}_i(t) = \mathbf{P}_{x_i(t)^\perp}\!\left(\frac{1}{n} \sum_{j=1}^{n} e^{\beta \langle Q x_i(t), K x_j(t) \rangle}\, V x_j(t)\right), \qquad i \in \{1, \dots, n\}.
+\dot{x}_i(t) = \mathbf{P}_{x_i(t)^\perp}\!\left(\frac{1}{n} \sum_{j=1}^{n} e^{\beta \langle Q x_i(t), K x_j(t) \rangle}\, V x_j(t)\right), \qquad i \in \{1, \dots, n\},\quad t\in s.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Softmax](../softmax-attention-basics/softmax.md)
 - [Single-head scaled dot-product attention](../softmax-attention-basics/attn.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Softmax](../softmax-attention-basics/softmax.md)
 - [Single-head scaled dot-product attention](../softmax-attention-basics/attn.md)
