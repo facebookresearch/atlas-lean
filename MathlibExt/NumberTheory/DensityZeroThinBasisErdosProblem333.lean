@@ -24,6 +24,13 @@ import Mathlib.Tactic.Ring
 asserts that every set of natural density zero is covered by the two-fold sumset of a basis
 whose positive-element counting function is little-o of the square root.
 
+UnsolvedMath record UM-30006827 (`EP-333`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
+
+Density zero is natural density zero. `B ⊆ ℕ` may contain `0`: with `B` restricted to positive
+integers, `A = {1}` (never in `B + B`) would be a trivial counterexample. Compared with the
+formal-conjectures statement `ErdosProblems/333.lean` (identical statement; no code imported).
+
 ## Main results
 
 `MathlibExt.NumberTheory.DensityZeroThinBasisErdosProblem333Wanted.densityZeroHasThinBasis_refuted`
