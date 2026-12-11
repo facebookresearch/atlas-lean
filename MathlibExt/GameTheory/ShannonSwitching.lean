@@ -27,9 +27,10 @@ variable {E V : Type*}
 /-- **Connection using specified edges.** Vertices $u,v$ are joined if an undirected walk
 from $u$ to $v$ uses only the specified edge identifiers. A vertex is joined to itself.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.12 and Figure 1.17. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.12 and Figure 1.17, p. 27, describe
+connection of the two terminals by reinforced edges. The edge-identifier walk relation,
+including its reflexive case at an arbitrary vertex, is defined here. -/
 inductive Joined (ends : E → V × V) (edges : Set E) : V → V → Prop where
   | refl (v : V) : Joined ends edges v v
   | edge {e : E} (mem : e ∈ edges) : Joined ends edges (ends e).1 (ends e).2
@@ -190,9 +191,10 @@ decreasing_by exact card_erase_le.trans_lt (card_erase_lt_of_mem he)
 /-- **Wired grid vertices.** For $L=n+1$ columns there are two terminal vertices and $n$
 interior rows of $L$ vertices each. Each end row represents one terminal.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.12 and Figure 1.17. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.12 and Figure 1.17, pp. 27–28, describe the
+grid with both end rows wired. The two terminal constructors and the indexing of interior
+vertices by $n$ are defined here. -/
 inductive Vertex (n : ℕ) where
   | bottom | top | mid (x : Fin (n + 1)) (y : Fin n)
   deriving DecidableEq
@@ -201,17 +203,19 @@ inductive Vertex (n : ℕ) where
 horizontal edges in the interior rows. Identifiers distinguish edges even if wiring identifies
 their endpoints.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.12 and Figure 1.17. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.12 and Figure 1.17, pp. 27–28, give the
+wired grid. The two indexed families of individual edges, their sizes and the handling of
+coincident endpoints are defined here. -/
 abbrev Edge (n : ℕ) := (Fin (n + 1) × Fin (n + 1)) ⊕ (Fin n × Fin n)
 
 /-- **Vertex at a row and column.** In column $x$, row zero is the bottom terminal. Rows
 $1,\ldots,n$ index interior vertices; a row index of $n+1$ or larger maps to the top terminal.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.12 and Figure 1.17. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.12 and Figure 1.17, pp. 27–28, identify
+vertices in each end row of the grid. The row-number map and its extension to arguments
+above the top row are conventions defined here. -/
 def node {n : ℕ} (x : Fin (n + 1)) (y : ℕ) : Vertex n :=
   if y = 0 then .bottom else if h : y - 1 < n then .mid x ⟨y - 1, h⟩ else .top
 
@@ -224,9 +228,10 @@ private theorem node_mid {n} (x : Fin (n + 1)) (y : Fin n) : node x (y.val + 1) 
 Each vertical edge has its own identifier and each horizontal edge in an interior row joins two
 neighbouring columns. Identifying all vertices in each end row gives the two terminals.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.12 and Figure 1.17. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.12 and Figure 1.17, pp. 27–28, describe the
+rectangular board and identify each end row. The endpoint map for the distinct vertical and
+horizontal edge identifiers is defined here. -/
 def endpoints (n : ℕ) : Edge n → Vertex n × Vertex n
   | .inl (x, k) => (node x k.val, node x (k.val + 1))
   | .inr (j, k) => (node j.castSucc (k.val + 1), node j.succ (k.val + 1))
@@ -300,9 +305,10 @@ on the $L\times(L+1)$ board with bottom and top rows identified to their respect
 Short can reinforce an opening edge and thereafter force a reinforced path between the terminals
 against every legal deletion by Cut. Edges, once taken, cannot be reused.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Theorem 1.2.14. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Theorem 1.2.14, p. 29, states Short's first-player win
+on the wired rectangular board of Example 1.2.12. The indexed strategy assertion over all
+legal deletions, including its one-column boundary case, is proved here. -/
 theorem short_wins_first (n : ℕ) : ∃ e : Edge n,
     ShortWin (endpoints n) .bottom .top {e} (univ.erase e) := by
   let e : Edge n := Sum.inl (0, 0)
