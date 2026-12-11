@@ -46,8 +46,10 @@ of the two same-symbol conditional means. In the weighted sum formula for covari
 root weights need only sum to one, and the remaining-input weights may be arbitrary.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Lemma 8.69 and equation (8.11), p. 233.
-The lemma gives the root Laplacian correction for probability laws. -/
+May 2021 edition, Lemma 8.69 and (8.11), p. 233, give the covariance identity with the root
+Laplacian correction under a product probability law. The mixed-difference formulation and the
+weighted-sum extension not requiring probability weights on the remaining input are proved
+here. -/
 theorem cross_restriction_covariance {A X : Type*} [Fintype A] [Fintype X]
     (u : A → ℝ) (v : X → ℝ) (hu : ∑ i, u i = 1) (f g : A → X → ℝ) :
     let U := fun h : A → ℝ => ∑ a, u a*h a
