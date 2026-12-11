@@ -1,4 +1,4 @@
-# Circle integrals of the exponential divided by sine
+# Circle integrals of the exponential over sine
 
 These pages cover two residues of the quotient and its integrals on circles enclosing one or both of the indicated points.
 
