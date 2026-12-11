@@ -17,4 +17,4 @@ Call a **circle in $S^2$** a circle of positive radius that is the intersection 
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Theorem 3.3.4 with its proof, §3.3, pp. 45–46; circles through $\infty$ are introduced on p. 43.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.2, p. 43, for a line together with infinity as a circle, and §3.3, Theorem 3.3.4, pp. 45–46, for the circle bijection and the north-pole criterion. The remaining surjectivity check is posed as an exercise in §3.6, Exercise 3.6.27, p. 55.

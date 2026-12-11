@@ -15,4 +15,4 @@ Consequently every linear fractional transformation is a composition of translat
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Proposition 3.1.4, §3.1, p. 39; translations, dilations and the inversion are introduced just before it on the same page.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.1, Proposition 3.1.4, p. 39, for the two decomposition formulas for linear fractional transformations. The preceding paragraph introduces dilations among the Möbius maps; here scalar multiplication also includes the zero multiplier occurring in the displayed formulas for constant maps.

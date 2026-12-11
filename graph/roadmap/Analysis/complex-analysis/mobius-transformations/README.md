@@ -25,4 +25,4 @@ Linear fractional and Möbius transformations of the complex plane and of the ex
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Chapter 3, §§3.1–3.3, pp. 38–46.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §§3.1–3.3, pp. 38–46, for the complex-plane and sphere constructions in this folder; Definition 3.2.8, Proposition 3.2.10 and Corollary 3.2.11, pp. 43–44, for the book’s cross-ratio convention and the maps between ordered triples. The comparison with the linked projective convention is not stated there.

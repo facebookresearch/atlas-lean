@@ -16,4 +16,4 @@ $$\varphi^{-1}(p, q, 0) = \left(\frac{2p}{p^2 + q^2 + 1}, \frac{2q}{p^2 + q^2 + 
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Proposition 3.3.3 with its proof, §3.3, p. 45.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.3, Proposition 3.3.3, p. 45, for bijectivity and the forward and inverse coordinate formulas, including the north pole and infinity. The proof computes the formulas; checking the inverse identities is posed as an exercise in §3.6, Exercise 3.6.24, p. 55.
