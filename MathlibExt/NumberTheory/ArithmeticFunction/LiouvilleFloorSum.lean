@@ -60,9 +60,8 @@ $\sum_{1\le n\le N}\lambda(n)\lfloor N/n\rfloor=\lfloor\sqrt N\rfloor$.
 Source: P. Humphries, S. M. Shekatkar and T. A. Wong, *Biases in prime factorizations and
 Liouville functions for arithmetic progressions*, §2.1.1, "Divisor sum", equation (2.1), p. 7,
 <https://arxiv.org/pdf/1704.07979v2>. The source identifies the sum of $\lambda(d)$ over the divisors of $m$
-with the indicator of a perfect square. The floor-sum identity is derived here by summing over
-$1\le m\le N$: each $d$ occurs $\lfloor N/d\rfloor$ times, and there are $\lfloor\sqrt N\rfloor$
-squares. -/
+with the indicator of a perfect square. The floor-sum identity is derived here by summing that
+identity over $1\le m\le N$. -/
 public theorem sum_liouville_mul_floor (N : ℕ) :
     ∑ n ∈ Ioc 0 N, liouville n * ((N / n : ℕ) : ℤ) = N.sqrt := by
   rw [← sum_Ioc_mul_zeta_eq_sum]
