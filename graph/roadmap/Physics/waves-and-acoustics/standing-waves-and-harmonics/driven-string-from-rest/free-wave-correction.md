@@ -22,4 +22,4 @@ Then $y=p+w$ solves the forced equation with both ends fixed and with $y(x,0)=y_
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §5.3.1, equations (5.6)–(5.7), p. 286, and equation (5.8) and the construction immediately before Exercise 5.3.1 on p. 287.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §5.3.1, (5.6)–(5.7), p. 286, and (5.8) and the free-wave correction in the following paragraph, p. 287. Verification of the sum against the forced equation and side conditions is posed as an exercise in Exercise 5.3.1, p. 287.
