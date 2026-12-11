@@ -4,5 +4,5 @@ Let $(X,\mathcal S,\mu)$ have finite total measure, and let the indices form a n
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2E, 2.85, p. 63, for pointwise convergence of measurable real functions everywhere on a finite measure space and exceptional measure strictly below the tolerance; the formulation here is Mathlib’s.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 - [Mathlib, `MeasureTheory.tendstoUniformlyOn_of_ae_tendsto'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Egorov.lean#L264-L271).

@@ -4,5 +4,5 @@ In a measure space $(X,\mathcal S,\mu)$, take $S\in\mathcal S$ with $\mu(S)<\inf
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2E, 2.85, p. 63, for the full finite measure space and real-valued measurable sequences. Mathlib’s local statement assumes measurability of the distances, and concludes a non-strict exceptional-measure bound.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 - [Mathlib, `MeasureTheory.tendstoUniformlyOn_of_ae_tendsto_of_measurable_edist`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Egorov.lean#L201-L205).
