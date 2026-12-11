@@ -36,8 +36,8 @@ negative powers are powers of the reciprocal.
 Source: M. Matolcsi, I. Z. Ruzsa and M. Weiner, *Systems of mutually unbiased Hadamard matrices
 containing real and complex matrices*, Australasian Journal of Combinatorics 55 (2013), 35–47,
 §2, (1), p. 38 (https://ajc.maths.uq.edu.au/pdf/55/ajc_v55_p035.pdf), for the unnormalized
-column sum on unit entries. The averaging convention and extension to general matrices use
-the same expression, with inverse of zero taken as zero. -/
+column sum on unit entries. Dividing by six is our normalization. Extending the definition to
+arbitrary complex matrices, with the inverse of zero taken as zero, is done here. -/
 @[expose] noncomputable def columnFourierSix (H : Matrix (Fin 6) (Fin 6) ℂ) (q : Fin 6 → ℤ) : ℂ :=
   (∑ j, ∏ i, H i j ^ q i) / 6
 
