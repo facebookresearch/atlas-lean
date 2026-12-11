@@ -1,8 +1,6 @@
 # Oscillation at the infinite endpoint
 
-Let $q:(0,\infty)\to\mathbb R$ be continuous. A nonzero real solution of $-u''+qu=0$ is a real $C^2$ function satisfying the equation everywhere and not identically zero. It is oscillatory at $+\infty$ if for every $R>0$ there is an $x>R$ with $u(x)=0$.
-
-The equation is oscillatory at $+\infty$ if it has such a solution; otherwise it is nonoscillatory at that endpoint.
+Let $q:(0,\infty)\to\mathbb R$ be continuous. The equation $-u''+qu=0$ is *oscillatory at* $+\infty$ if there exists a real $C^2$ solution $u$, not identically zero, such that for every $R>0$ some $x>R$ satisfies $u(x)=0$. Otherwise it is *nonoscillatory at* $+\infty$.
 
 ## Depends on
 
