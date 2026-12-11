@@ -357,22 +357,18 @@ lemma bdp_freeEdgeDensity_translation_inv {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     freeEdgeDensity d 2 e p = freeEdgeDensity d 2 (g⁻¹ • e) p := by
   unfold freeEdgeDensity
   rw [dite_eq_left ⟨hp, hp1, by norm_num⟩, dite_eq_left ⟨hp, hp1, by norm_num⟩]
-  have hpre := (bdp_freeIV_isTranslationInvariant hp hp1 (d := d)).measure_preimage g
-    (s := fkEdgeOpenEvent e) (bdp_measurableSet_fkEdgeOpenEvent e)
-  rw [bdp_shift_preimage_fkEdgeOpenEvent g e] at hpre
-  unfold Measure.real
-  rw [hpre]
+  rw [← bdp_shift_preimage_fkEdgeOpenEvent g e,
+    (bdp_freeIV_isTranslationInvariant hp hp1 g).measureReal_preimage
+      (bdp_measurableSet_fkEdgeOpenEvent e).nullMeasurableSet]
 
 lemma bdp_wiredEdgeDensity_translation_inv {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (g : Multiplicative (Site d)) (e : Sym2 (Site d)) :
     wiredEdgeDensity d 2 e p = wiredEdgeDensity d 2 (g⁻¹ • e) p := by
   unfold wiredEdgeDensity
   rw [dite_eq_left ⟨hp, hp1, by norm_num⟩, dite_eq_left ⟨hp, hp1, by norm_num⟩]
-  have hpre := (flc_wiredIV_isTranslationInvariant hp hp1 (d := d)).measure_preimage g
-    (s := fkEdgeOpenEvent e) (bdp_measurableSet_fkEdgeOpenEvent e)
-  rw [bdp_shift_preimage_fkEdgeOpenEvent g e] at hpre
-  unfold Measure.real
-  rw [hpre]
+  rw [← bdp_shift_preimage_fkEdgeOpenEvent g e,
+    (flc_wiredIV_isTranslationInvariant hp hp1 g).measureReal_preimage
+      (bdp_measurableSet_fkEdgeOpenEvent e).nullMeasurableSet]
 
 lemma bdp_free_per_edge_box_mono (a n : ℕ) (hle : a ≤ n) (eb : Sym2 (boxVerts d a)) {p : ℝ}
     (hp : 0 < p) (hp1 : p < 1) :

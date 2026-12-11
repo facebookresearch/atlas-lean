@@ -190,6 +190,25 @@ lemma maxInfl_pbiased_corrected [Nonempty E]
       exact hnear
     _ ≤ n * δ := Probability.kkl_maxInfl_ge_avg _ f
 
+/-- Transfer from the indicator function to the event: let `E` be a nonempty finite type with
+  decidable equality, `p` any real number, `A ⊆ {0, 1}^E` an event with decidable membership and
+  indicator `1_A`, and `F : ℝ → ℝ`. If `F (Var 1_A) ≤ maxInfl 1_A`, with the variance and maximal
+  influence computed with `OSSS.bernoulliWeight p`, then some coordinate `e` has
+  `F (StatMech.prob p A * (1 - StatMech.prob p A)) ≤ influence p A e`. -/
+private lemma exists_influence_ge_of_maxInfl_decide [Nonempty E] {p : ℝ}
+    (A : Set (ConfigSpace E)) [DecidablePred (· ∈ A)] (F : ℝ → ℝ)
+    (hmax : F (OSSS.var (OSSS.bernoulliWeight p)
+          (fun ω => if decide (ω ∈ A) then (1 : ℝ) else 0))
+      ≤ Probability.maxInfl (OSSS.bernoulliWeight p)
+          (fun ω => if decide (ω ∈ A) then (1 : ℝ) else 0)) :
+    ∃ e : E, F (StatMech.prob p A * (1 - StatMech.prob p A)) ≤ influence p A e := by
+  rw [TwoDim.kklw_decide_eq_indicator A, TwoDim.kklw_var_eq] at hmax
+  obtain ⟨e, he⟩ := Probability.kkl_exists_maxInfl
+    (OSSS.bernoulliWeight p) (A.indicator (fun _ => (1 : ℝ)))
+  refine ⟨e, ?_⟩
+  rw [TwoDim.kklw_influence_eq_infl, he]
+  exact hmax
+
 /-- Corrected Kahn–Kalai–Linial bound: for a nonempty finite set `E`, `0 < p < 1` and every event
   `A ⊆ {0, 1}^E`, some coordinate `e` has influence (pivotal probability) at least
   `P_p(A) (1 - P_p(A)) log |E| / |E| / (1 + c_p log |E|)` under the `p`-biased product measure
@@ -202,14 +221,10 @@ lemma maxInfluence_pbiased_corrected [Nonempty E]
           / (1 + pBiasedCorrection p * Real.log (Fintype.card E : ℝ))
         ≤ influence p A e := by
   classical
-  let φ : ConfigSpace E → Bool := fun ω => decide (ω ∈ A)
-  have hmax := maxInfl_pbiased_corrected (E := E) hp0 hp1 φ
-  rw [TwoDim.kklw_decide_eq_indicator A, TwoDim.kklw_var_eq] at hmax
-  obtain ⟨e, he⟩ := Probability.kkl_exists_maxInfl
-    (OSSS.bernoulliWeight p) (A.indicator (fun _ => (1 : ℝ)))
-  refine ⟨e, ?_⟩
-  rw [TwoDim.kklw_influence_eq_infl, he]
-  exact hmax
+  exact exists_influence_ge_of_maxInfl_decide A
+    (fun v => v * Real.log (Fintype.card E : ℝ) / (Fintype.card E : ℝ)
+      / (1 + pBiasedCorrection p * Real.log (Fintype.card E : ℝ)))
+    (maxInfl_pbiased_corrected hp0 hp1 (fun ω => decide (ω ∈ A)))
 
 lemma maxInfluence_qOne_compactWindow [Nonempty E]
     {ε p : ℝ} (hε0 : 0 < ε) (hp : p ∈ Set.Icc ε (1 - ε))
@@ -236,20 +251,13 @@ lemma maxInfluence_pbiased_of_absorbed [Nonempty E]
         ≤ influence p A e := by
   classical
   let φ : ConfigSpace E → Bool := fun ω => decide (ω ∈ A)
-  have hind : A.indicator (fun _ => (1 : ℝ)) = fun ω => if ω ∈ A then 1 else 0 := by
-    funext ω; simp [Set.indicator_apply]
-  rw [hind] at hcorr
-  have hgain := Probability.nhb_nearHalf_kkl_absorbed hp0 hp1 φ (by
-    simpa [φ] using hcorr)
+  rw [← TwoDim.kklw_decide_eq_indicator A] at hcorr
+  have hgain := Probability.nhb_nearHalf_kkl_absorbed hp0 hp1 φ hcorr
   have hmax := maxInfl_ge_scaled_var_mul_log_card_of_logGain
     (E := E) hp0 hp1 (c := 1) (by norm_num) (by norm_num) φ (by
       simpa using hgain)
-  rw [TwoDim.kklw_decide_eq_indicator A, TwoDim.kklw_var_eq] at hmax
-  obtain ⟨e, he⟩ := Probability.kkl_exists_maxInfl
-    (OSSS.bernoulliWeight p) (A.indicator (fun _ => (1 : ℝ)))
-  refine ⟨e, ?_⟩
-  rw [TwoDim.kklw_influence_eq_infl, he]
-  simpa using hmax
+  exact exists_influence_ge_of_maxInfl_decide A
+    (fun v => (1 / 2 : ℝ) * v * Real.log (Fintype.card E : ℝ) / (Fintype.card E : ℝ)) hmax
 
 lemma maxInfluence_pbiased_largeInfl
     {E : Type} [Fintype E] [DecidableEq E] [Nonempty E]
@@ -263,19 +271,13 @@ lemma maxInfluence_pbiased_largeInfl
         ≤ influence p A e := by
   classical
   let φ : ConfigSpace E → Bool := fun ω => decide (ω ∈ A)
-  have hind : A.indicator (fun _ => (1 : ℝ)) = fun ω => if ω ∈ A then 1 else 0 := by
-    funext ω; simp [Set.indicator_apply]
-  rw [hind] at hlarge
-  have hgain := Probability.pkc_kkl_logGain_largeInfl hp0 hp1 φ (by
-    simpa [φ] using hlarge)
+  rw [← TwoDim.kklw_decide_eq_indicator A] at hlarge
+  have hgain := Probability.pkc_kkl_logGain_largeInfl hp0 hp1 φ hlarge
   have hmax := maxInfl_ge_scaled_var_mul_log_card_of_logGain
     (E := E) hp0 hp1 (c := 2) (by norm_num) (by norm_num) φ hgain
-  rw [TwoDim.kklw_decide_eq_indicator A, TwoDim.kklw_var_eq] at hmax
-  obtain ⟨e, he⟩ := Probability.kkl_exists_maxInfl
-    (OSSS.bernoulliWeight p) (A.indicator (fun _ => (1 : ℝ)))
-  refine ⟨e, ?_⟩
-  rw [TwoDim.kklw_influence_eq_infl, he]
-  simpa using hmax
+  exact exists_influence_ge_of_maxInfl_decide A
+    (fun v => v * Real.log (Fintype.card E : ℝ) / (Fintype.card E : ℝ))
+    (by simpa [φ] using hmax)
 
 lemma maxInfluence_pbiased_of_hypercontractive
     {E : Type} [Fintype E] [DecidableEq E] [Nonempty E]
@@ -295,12 +297,9 @@ lemma maxInfluence_pbiased_of_hypercontractive
           (fun ω => if φ ω then (1 : ℝ) else 0) := H φ
   have hmax := maxInfl_ge_scaled_var_mul_log_card_of_logGain
     (E := E) hp0 hp1 (c := 2) (by norm_num) (by norm_num) φ hgain
-  rw [TwoDim.kklw_decide_eq_indicator A, TwoDim.kklw_var_eq] at hmax
-  obtain ⟨e, he⟩ := Probability.kkl_exists_maxInfl
-    (OSSS.bernoulliWeight p) (A.indicator (fun _ => (1 : ℝ)))
-  refine ⟨e, ?_⟩
-  rw [TwoDim.kklw_influence_eq_infl, he]
-  simpa using hmax
+  exact exists_influence_ge_of_maxInfl_decide A
+    (fun v => v * Real.log (Fintype.card E : ℝ) / (Fintype.card E : ℝ))
+    (by simpa [φ] using hmax)
 
 lemma maxInfluence_qOne_compactWindow_of_bkkkl
     {E : Type} [Fintype E] [DecidableEq E] [Nonempty E]
