@@ -609,6 +609,78 @@
     {"path": "MathlibExt/CategoryTheory/Waldhausen/Gluing.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d86b1aee1d068b7741a744529b9c7bb73759923d456281fe91b5a0a1be1587eb", "rationale": "Use the already-merged WaldhausenCategoryWithoutGluing provider. The legacy class fields agree after renaming; no gluing axiom is changed.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "a87e6c27a50de73c0af089bfaf89765b0782bdbb3d36d3bba232a1ce4b57b031"},
     {"path": "MathlibExt/CategoryTheory/Waldhausen/SConstruction/FiniteStage.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "73d707a2b5f2d88ac7a1e0a66e156361175b035e2a9ee17c28fb198cd18ade51", "rationale": "ATLAS documents the diagonal-zero and non-strict cofiber fields and makes explicit that finite stages and the actual-square pushout use the renamed WaldhausenCategoryWithoutGluing interface, not a gluing axiom.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "294f51bb79fb7bd2ae11d2fbac7e10b5141308df50b4b67891fbb1cfcf861965"},
     {"path": "MathlibExt/CategoryTheory/Waldhausen/SConstruction/StageIntervalRectangle.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "954dbc66c0848fb87418f48dd3155118dc33e31db40910acb5cf51cb0afb5121", "rationale": "Use the already-merged WaldhausenCategoryWithoutGluing provider. The legacy class fields agree after renaming; no gluing axiom is changed.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "1906836280ac3a114976f36924e170d274573940625e57e2dfb613a9f2d44506"},
-    {"path": "MathlibExt/CategoryTheory/Waldhausen/SConstruction/StageIso.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c80df1ab74f2dbd98f7e4b43111ce835e9490e2f6953581d084bdafdfb6b213f", "rationale": "Use the identical landed WaldhausenCategoryWithoutGluing API and discharge both squares with the direct naturality equalities; Lean 4.36 rejects the unused opposite-direction branches.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "87cd917182399ea72475970c5623643f5522b65be1c1ec6caa5caae989d288f6"}
+    {"path": "MathlibExt/CategoryTheory/Waldhausen/SConstruction/StageIso.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c80df1ab74f2dbd98f7e4b43111ce835e9490e2f6953581d084bdafdfb6b213f", "rationale": "Use the identical landed WaldhausenCategoryWithoutGluing API and discharge both squares with the direct naturality equalities; Lean 4.36 rejects the unused opposite-direction branches.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "87cd917182399ea72475970c5623643f5522b65be1c1ec6caa5caae989d288f6"},
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedCoefficientConnecting.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9444cb591cdd366d2f0a9b920721cbb845e05dffd5d5043430b2e2df4a5c97fa",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Reuse the current general ShortComplex.flip and ShortComplex.unflipHom names in place of the removed cochain-specific aliases. Their actual nonnegative-shape operations and the strict three-coaugmentation/connecting equations are unchanged. Establish the three full coaugmentation squares through native CochainComplex.fromSingle₀Equiv injectivity, subtype equality and the public unflipHom degree-zero component laws, instead of an unavailable single-coaugmentation helper. All mapped short-exact premises, comparison maps, signs and independent worlds remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "94f7096bea93cbd591b6b6454caa57e9238c0118cdf0d04d1c100ead9f659063"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "cd760d0c83f499cd6a4dade0483170cef8afa71804f8ce3d3ad6bbcb14673493",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Noncomment Lean tokens and proof bodies are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "e5b493b14f46bd8f669c13c2e1b21c5b8d1853b97d956cd116306de0804d01b5"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionFunctorial.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9d662060cfbf427540f11bba03f18d083f62e934c3e8e039f56684e919f155ce",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Noncomment Lean tokens and proof bodies are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "802b43898ca26fe6425bab37fc11a0d2e00833ec1a14cacf827e0570061257be"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f4aa3f19f1047acdf303322fd311ffdc055ec2a0818910c175c51fb16c671176",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Expose the existing generic coefficient-naturality proof from MathlibExt/CategoryTheory/Abelian/RightDerived/ExactPrecomposition.lean at the same recorded upstream commit, importing the canonical right-derived natural-isomorphism provider; retain its proof body and mathematical hypotheses. The source owner is now the general naturality module rather than a private exact-source helper. Derive the coefficient-naturality inverse-isomorphism square directly from the canonical InjectiveResolution.rightDerived_app_eq formula and iso inverse/forward cancellation, instead of invoking an unavailable provider field. All original public maps, hypotheses and independent category universes remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "5129d74324b013c914271321aab3080229008ed2db995d0c32dd3beb18494c0e"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ExactPrecomposition.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ede97d9e2874675e3a6932b2d71d15132e51c7c6c21191346cc15d7217393cd7",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Move that generic coefficient-naturality proof to AugmentedResolutionNaturality, remove its private duplicate and migrate the actual coefficient-change caller to the maintained public name. Keep the directional comparison under homology-preserving source changes; injective-object preservation is required only for its isomorphism specialization.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a418188c8f944e28dd57e9ebfc5585241de6ad6e117e1544db1b82f90c07c4a2"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ExactPrecompositionCoherence.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "d46a2fc1ded89c8fdf7b54b6a4b19022e75fd4bcf8c06c937ebe055710f62329",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. The native coaugmentation-composition proof now uses HomologicalComplex.from_single_hom_ext from a direct Single import, followed by the native complex-composition and degree-zero map formulas. Public maps, statements, hypotheses, signs, independent object/morphism universes and all other proof bodies remain unchanged; no retired helper, stronger assumption or resource option is introduced.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ff2e926b2eea3534f9b3c0e65e35d3dbf3df5a9218a35dca3b07f230f0f8da5b"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ExactPrecompositionConnecting.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "cbe3f6f573df0b7f8069a0a72d9ee286b987c8857823de41e6a441be58ded2dc",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Noncomment Lean tokens and proof bodies are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ac831f5d0cce715f762adb2f3c23a5834a2b7120b102e3336bbf6972f3d1dd8d"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ExactPrecompositionZero.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "7cbc76c132d532726954e912acce5a2682beff8b13289cab30cd3f07623a89fd",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Noncomment Lean tokens and proof bodies are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "6187887879ad8df763a80a9d50af94b137fc4e750ff558b6330ca80c54ac964b"
+    }
   ]
 }
