@@ -26,7 +26,8 @@ $y^2+(1-c)xy-by=x^3-bx^2$.
 
 Source: Andrew V. Sutherland, [*Constructing elliptic curves over finite fields with prescribed torsion*](https://arxiv.org/pdf/0811.0296),
 v4, equation (1), p. 1 (in the nonsingular example over a finite field, the distinguished point is
-$(0,0)$). -/
+$(0,0)$); Sutherland works over fields, and the version here for commutative rings is proved
+here. -/
 @[expose] public def tateNormalForm {R : Type*} [CommRing R] (b c : R) : WeierstrassCurve R :=
   ⟨1 - c, -b, -b, 0, 0⟩
 
@@ -34,7 +35,8 @@ $(0,0)$). -/
 the Tate normal form has discriminant $b^3(16b^2-8bc^2-20bc+b+c(c-1)^3)$.
 
 Source: Andrew V. Sutherland, [*Constructing elliptic curves over finite fields with prescribed torsion*](https://arxiv.org/pdf/0811.0296),
-v4, §2, equation (3), p. 3. -/
+v4, §2, equation (3), p. 3; Sutherland works over fields, and the version here for commutative
+rings is proved here. -/
 public theorem tateNormalForm_Δ {R : Type*} [CommRing R] (b c : R) :
     (tateNormalForm b c).Δ = b ^ 3 * (16 * b ^ 2 - 8 * b * c ^ 2 - 20 * b * c + b +
       c * (c - 1) ^ 3) := by
