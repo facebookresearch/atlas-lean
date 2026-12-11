@@ -41,11 +41,12 @@ abbrev Faces (U : ι → Set X) := {s : Finset ι // s ∈ MathlibExt.Topology.T
 
 variable {U : ι → Set X} {V : κ → Set X} {W : η → Set X}
 
-/-- **Face map of a refinement of set families.** Suppose each member $V_j$ of a family
-of subsets of $X$ is included in a selected member $U_{r(j)}$ of a second family. Sending
-a nonempty face $s$ of the nerve of $V$ to its image $r(s)$ gives an order-preserving map
-into the nonempty faces of the nerve of $U$, ordered by inclusion. Empty members cause no
-problem: their indices do not occur in faces.
+/-- **Face map of a refinement of set families.** Let $U=(U_i)_{i\in\iota}$ and
+$V=(V_j)_{j\in\kappa}$ be families of subsets of a set $X$, and let $r:\kappa\to\iota$ satisfy
+$V_j\subseteq U_{r(j)}$ for every $j$. The faces of the nerve of a family are the nonempty finite
+sets of indices whose members have a common point of $X$, ordered by inclusion. Sending a face
+$s$ of the nerve of $V$ to its image $r(s)$ gives an order-preserving map from the faces of the
+nerve of $V$ to the faces of the nerve of $U$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 256–257, for open covers; the same face map applies to arbitrary
@@ -73,9 +74,12 @@ lemma faceMap_comp (r : κ → ι) (hr : ∀ j, V j ⊆ U (r j))
   intro t
   exact Subtype.ext Finset.image_image.symm
 
-/-- **Contiguity of two refinement choices.** For two assignments $r$ and $s$ each carrying
-every $V_j$ into a containing $U_i$, and each face $t$ of the nerve of $V$, the union
-$r(t)\cup s(t)$ is a face of the nerve of $U$. The assignments may give different vertex maps.
+/-- **Contiguity of two refinement choices.** Let $U=(U_i)_{i\in\iota}$ and
+$V=(V_j)_{j\in\kappa}$ be families of subsets of a set $X$. The faces of the nerve of a family are
+the nonempty finite sets of indices whose members have a common point of $X$. Let
+$r,s:\kappa\to\iota$ satisfy $V_j\subseteq U_{r(j)}$ and $V_j\subseteq U_{s(j)}$ for every $j$.
+Then for each face $t$ of the nerve of $V$, the union $r(t)\cup s(t)$ is a face of the nerve of
+$U$. The assignments may give different vertex maps.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 256–257, for independence up to homotopy of a refinement of open
@@ -92,10 +96,12 @@ theorem union_mem_nerve (r s : κ → ι) (hr : ∀ j, V j ⊆ U (r j)) (hs : �
   · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp h
     exact hs j (hx j hj)
 
-/-- **Cohomology of a subdivided cover nerve.** For a family $U$ of subsets and an abelian
-group $G$, take the ordinary degree-$n$ simplicial cohomology with coefficients in $G$ of the
-order complex of its nonempty faces. Simplices of this barycentric subdivision are flags of
-faces of the cover nerve, with repetitions allowed as degeneracies.
+/-- **Cohomology of a subdivided cover nerve.** Let $U=(U_i)_{i\in\iota}$ be a family of subsets
+of a set $X$, let $G$ be an abelian group and let $n\ge 0$. The faces of the nerve of $U$ are the
+nonempty finite sets of indices whose members have a common point of $X$; they form a poset under
+inclusion. Take the ordinary degree-$n$ simplicial cohomology with coefficients in $G$ of the
+order complex of this poset. Simplices of this barycentric subdivision are flags of faces of the
+cover nerve, with repetitions allowed as degeneracies.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 256–257, for the cohomology of a cover nerve; the subdivided
@@ -104,9 +110,12 @@ abbrev cohomology (U : ι → Set X) (G : AddCommGrpCat.{u}) (n : ℕ) : AddComm
   ((homCochainComplexFunctor AddCommGrpCat G).obj
     (Opposite.op ((nerve (Faces U)).chainComplex singularIntegralCoefficients))).homology n
 
-/-- **Refinement pullback on nerve cohomology.** A choice $r$ with $V_j\subseteq U_{r(j)}$
-induces a homomorphism from degree-$n$ cohomology of the subdivided nerve of $U$ to that of
-$V$, for every abelian coefficient group $G$.
+/-- **Refinement pullback on nerve cohomology.** Let $U=(U_i)_{i\in\iota}$ and
+$V=(V_j)_{j\in\kappa}$ be families of subsets of a set $X$, and let $r:\kappa\to\iota$ satisfy
+$V_j\subseteq U_{r(j)}$ for every $j$. Sending each face $s$ of the nerve of $V$, a nonempty
+finite set of indices whose members have a common point of $X$, to its image $r(s)$ induces, for
+every abelian coefficient group $G$ and every $n\ge 0$, a homomorphism from the degree-$n$
+cohomology of the subdivided nerve of $U$ to that of $V$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 256–257, the transition maps for open covers. -/
@@ -115,10 +124,14 @@ def pullback (r : κ → ι) (hr : ∀ j, V j ⊆ U (r j)) (G : AddCommGrpCat.{u
   homologyMap ((homCochainComplexFunctor AddCommGrpCat G).map
     (SSet.chainComplexMap (nerveMap (faceMap r hr).toFunctor) singularIntegralCoefficients).op) n
 
-/-- **Nerve cohomology maps do not depend on the refinement choice.** If $r$ and $s$ both
-send each member of $V$ to a containing member of $U$, the two induced homomorphisms from
-$H^n(N(U);G)$ to $H^n(N(V);G)$ agree for every abelian group $G$ and every $n\ge 0$,
-using the face-poset model of the subdivided nerves.
+/-- **Nerve cohomology maps do not depend on the refinement choice.**
+Let $U=(U_i)_{i\in\iota}$ and $V=(V_j)_{j\in\kappa}$ be families of subsets of a set $X$. Write
+$N(U)$ for the nerve of $U$, whose faces are the nonempty finite sets of indices whose members
+have a common point of $X$, and $H^n(N(U);G)$ for its degree-$n$ cohomology with coefficients in
+an abelian group $G$, taken in the face-poset model of its barycentric subdivision; likewise for
+$V$. If $r,s:\kappa\to\iota$ satisfy $V_j\subseteq U_{r(j)}$ and $V_j\subseteq U_{s(j)}$ for
+every $j$, the two induced homomorphisms from $H^n(N(U);G)$ to $H^n(N(V);G)$ agree for every
+abelian group $G$ and every $n\ge 0$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 256–257, for the well-defined cohomology map of a refinement of
@@ -203,9 +216,11 @@ instance : IsDirectedOrder (Cover Y) where
 
 variable (Y)
 
-/-- **Directed cohomology system of open-cover nerves.** For a space $Y$ and an abelian group
-$G$, associate to each open cover its degree-$n$ nerve cohomology in the subdivided model.
-Order covers from coarser to finer by refinement. The maps from coarser to finer covers are
+/-- **Directed cohomology system of open-cover nerves.** Let $Y$ be a topological space, $G$ an
+abelian group and $n\ge 0$. Here an open cover of $Y$ is a set of open subsets of $Y$ whose union
+is $Y$. Order covers from coarser to finer by refinement: $U\le V$ when every member of $V$ is
+contained in some member of $U$. Associate to each open cover its degree-$n$ nerve cohomology
+with coefficients in $G$ in the subdivided model. The maps from coarser to finer covers are
 induced by assigning to each finer open a containing coarser open.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -222,9 +237,11 @@ def system (G : AddCommGrpCat.{u}) (n : ℕ) : Cover Y ⥤ AddCommGrpCat.{u} whe
     exact (pullback_eq _ (r ∘ s) _ (fun k => (hs k).trans (hr (s k))) G n).trans
       (pullback_comp r hr s hs G n)
 
-/-- **Čech cohomology by open-cover nerves.** For a topological space $Y$, an abelian group
-$G$ and $n\ge 0$, the degree-$n$ Čech cohomology group is the direct limit of the groups
-$H^n(N(U);G)$ over all open covers ordered by refinement. Here the covers are sets of opens
+/-- **Čech cohomology by open-cover nerves.** For a topological space $Y$, an abelian group $G$
+and $n\ge 0$, the degree-$n$ Čech cohomology group is the direct limit of the groups
+$H^n(N(U);G)$ over all open covers $U$ of $Y$ ordered by refinement. Here $N(U)$ is the nerve of
+$U$, whose faces are the nonempty finite sets of members of $U$ with a common point, and
+$H^n(N(U);G)$ is its degree-$n$ cohomology with coefficients in $G$. The covers are sets of opens
 and the cohomology of each nerve is taken in its barycentric subdivision.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -232,10 +249,12 @@ online edition, §3.3, p. 257, definition of Čech cohomology. -/
 def cechCohomology (G : AddCommGrpCat.{u}) (n : ℕ) : AddCommGrpCat.{u} :=
   colimit (system Y G n)
 
-/-- **Compatibility of cover classes in Čech cohomology.** For a refinement $V$ of an open
-cover $U$ of a space $Y$, pulling a degree-$n$ nerve cohomology class to $V$ by any choice
-of containing opens and then passing to Čech cohomology gives the same result as passing
-directly from $U$. The coefficients may be any abelian group $G$.
+/-- **Compatibility of cover classes in Čech cohomology.** Let $Y$ be a topological space, with
+open covers taken as sets of open subsets of $Y$. Let $U$ and $V$ be open covers of $Y$ and let
+$r$ assign to each member of $V$ a member of $U$ containing it, so that $V$ refines $U$. For an
+abelian group $G$ and $n\ge 0$, pulling a degree-$n$ nerve cohomology class of $U$ back to $V$
+along $r$ and then passing to Čech cohomology gives the same result as passing directly from $U$,
+for every such $r$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 256–257, for the direct limit along refinement pullbacks. -/
