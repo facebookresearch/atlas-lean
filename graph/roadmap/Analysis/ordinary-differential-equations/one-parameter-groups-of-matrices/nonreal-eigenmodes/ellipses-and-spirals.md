@@ -6,7 +6,7 @@ Let $x'=Ax$ on the real plane, with $A$ a constant real $2\times2$ matrix having
 - When $a>0$, the trajectory winds around the origin and its distance from the origin tends to infinity as time tends to infinity. The origin is a spiral source.
 - When $a<0$, the trajectory winds around the origin while tending to it as time tends to infinity. The origin is a spiral sink.
 
-Indeed, the independent real solutions from a nonreal eigenmode express $x(t)$ as $e^{at}$ times a parametrized ellipse. For nonzero initial data that ellipse is an invertible real linear image of the unit circle, so its distance from the origin has positive lower and finite upper bounds. It is the factor $e^{at}$ that distinguishes the three cases.
+Here “winds around the origin” means that the direction $x(t)/\|x(t)\|$ makes arbitrarily many complete turns as $t\to+\infty$. No particular orientation or monotonicity of the Euclidean distance is asserted.
 
 ## Depends on
 

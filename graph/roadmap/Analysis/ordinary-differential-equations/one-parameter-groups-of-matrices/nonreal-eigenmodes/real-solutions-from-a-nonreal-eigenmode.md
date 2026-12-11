@@ -6,8 +6,6 @@ $$u(t)=e^{at}\bigl(p\cos(bt)-q\sin(bt)\bigr),\qquad w(t)=e^{at}\bigl(p\sin(bt)+q
 
 For $n=2$, every real solution is $C u+D w$ for real constants $C,D$.
 
-Conjugation commutes with the real matrix $A$, so $z$ and $\bar z$ both solve the complex system. Taking their sum divided by $2$ and their difference divided by $2i$ gives $u$ and $w$. Their initial vectors $p,q$ are independent: otherwise $v$ would be a complex multiple of a nonzero real vector, on which a real matrix cannot act by the nonreal scalar $\lambda$. In dimension two these initial vectors therefore span all real initial states.
-
 ## Depends on
 
 - [Matrix Operator](../../linear-systems-and-fundamental-matrices/matrix-operator.md): the real coefficient matrix acts on column vectors; on complex columns the same real entries are used.
@@ -21,6 +19,10 @@ Conjugation commutes with the real matrix $A$, so $z$ and $\bar z$ both solve th
 - [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiating the exponential mode brings down its eigenvalue.
 - [Identities of planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): multiplication by $e^{ibt}$ supplies the sine and cosine terms in the displayed pair.
 - [Global existence and uniqueness for homogeneous linear ODEs](../../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): in dimension two a linear combination matching an initial vector gives the corresponding solution for all real times.
+
+## Expansion
+
+Attach the superposition and spanning principle of §3.3, Theorem 3.3.1, p. 137, used for the real and imaginary combinations and the planar general solution in §3.4.3, pp. 144–145.
 
 ## Related topics
 
