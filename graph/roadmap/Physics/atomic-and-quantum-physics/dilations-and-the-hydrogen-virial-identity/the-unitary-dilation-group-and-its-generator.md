@@ -10,6 +10,7 @@ This formula specifies its action on Schwartz functions, not its maximal domain.
 
 - [Normalized spatial dilation](normalized-spatial-dilation.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Strongly Continuous Unitary Representation](../../../Analysis/not-yet-classified/covariant-representation/strongly-continuous-unitary-representati.md): here the parameter group is the additive real line acting on complex $L^2$.
 
 ## Proof depends on
 
