@@ -12,5 +12,5 @@ zero. Neither completeness nor maximality of $I$ is assumed.
 
 ## Sources
 
-- Jesse Elliott, [*Factoring formal power series over principal ideal domains*](https://arxiv.org/pdf/1107.4860v4), arXiv:1107.4860v4 (2012), Theorem 1.3, p. 3, degree assertion for a distinguished series and the factorization over a complete filtered coefficient ring. The credited statement starts with the factors and requires only a proper ideal.
+- Jesse Elliott, *Factoring formal power series over principal ideal domains*, Trans. Amer. Math. Soc. 366 (2014), no. 8, 3997–4019. In [arXiv:1107.4860v4](https://arxiv.org/pdf/1107.4860v4), Theorem 1.3, p. 3, identifies the degree when preparing a distinguished series over a complete filtered ring. The Mathlib theorem below starts with a factorization and needs only that the ideal be proper.
 - Pinned formal statement: [PowerSeries.IsWeierstrassFactorizationAt.degree_eq_coe_lift_order_map_of_ne_top](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean#L667 "PowerSeries.IsWeierstrassFactorizationAt.degree_eq_coe_lift_order_map_of_ne_top").
