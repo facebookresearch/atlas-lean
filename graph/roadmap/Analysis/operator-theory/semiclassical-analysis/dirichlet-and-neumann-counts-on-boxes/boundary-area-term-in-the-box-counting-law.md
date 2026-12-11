@@ -18,12 +18,13 @@ where $s=-1$ for Dirichlet conditions on all faces and $s=+1$ for Neumann condit
 
 ## Proof depends on
 
-- [Strict box eigenvalue counts by orthants](strict-box-eigenvalue-counts-by-orthants.md)
-- [Lattice-point count of a dilate with boundary error](../../../../Geometry/discrete-geometry/part-01/lattice-points-in-dilated-regions/lattice-point-count-asymptotics.md): on each coordinate hyperplane this gives its leading count from volume; the boundary-order error for the full ellipsoid is not the little-o discrepancy needed for its contribution.
+- [Strict box eigenvalue counts by orthants](strict-box-eigenvalue-counts-by-orthants.md): let $A$ be the full lattice count and $A_j$ the count in the section $m_j=0$, all with the same strict cutoff. A point with no zero coordinates has $2^d$ sign choices; a point with exactly one zero has $2^{d-1}$. Thus $2^d N_D=A-\sum_j A_j+O(\Lambda^{(d-2)/2})$ and $2^d N_N=A+\sum_j A_j+O(\Lambda^{(d-2)/2})$. The error allows for points with at least two zero coordinates: each remaining coordinate has $O(\sqrt\Lambda)$ possible integer values.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): stretch the open unit ball by the diagonal factors $a_i\sqrt\Lambda/\pi$ to get the full ellipsoid, and omit the $j$th factor for its coordinate section. Their volumes are the appropriate unit-ball volume times the product of the stretch factors.
+- [Lattice-point count of a dilate with boundary error](../../../../Geometry/discrete-geometry/part-01/lattice-points-in-dilated-regions/lattice-point-count-asymptotics.md): applied in dimension $d-1$ to a fixed ellipsoidal section at scale $\sqrt\Lambda/\pi$, this gives its volume up to $O(\Lambda^{(d-2)/2})$. In dimension two the sections are intervals with $O(1)$ counting errors. The sum of the face products $\sum_j\prod_{i\ne j}a_i$ is $|\partial B|/2$, giving the stated signs and factor $1/4$.
 
 ## Expansion
 
-Attach the full-ellipsoid little-o lattice discrepancy of Theorem 13.2.3, p. 365, and the coordinate-hyperplane contributions before Theorem 13.2.4, p. 366, which distinguish the signs of the boundary term.
+Attach the little-o discrepancy between the full integer-lattice count in the open dilated ellipsoid and its volume, for arbitrary positive semiaxes in dimension $d\ge2$ (Ivrii, §13.2.2, Theorem 13.2.3, p. 365).
 
 ## Related topics
 

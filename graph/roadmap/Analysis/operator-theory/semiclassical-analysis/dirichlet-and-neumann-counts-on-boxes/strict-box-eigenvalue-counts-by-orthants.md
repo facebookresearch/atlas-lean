@@ -1,6 +1,6 @@
 # Strict box eigenvalue counts by orthants
 
-For $B=\prod_{j=1}^d(0,a_j)$ with $a_j>0$, let $N_D(\Lambda)$ and $N_N(\Lambda)$ count the Dirichlet and Neumann eigenvalues of $-\Delta$ strictly below the real threshold $\Lambda$, with multiplicity. Put
+Let $d\ge1$ be an integer. For $B=\prod_{j=1}^d(0,a_j)$ with $a_j>0$, let $N_D(\Lambda)$ and $N_N(\Lambda)$ count the Dirichlet and Neumann eigenvalues of $-\Delta$ strictly below the real threshold $\Lambda$, with multiplicity. Put
 
 $$E_\Lambda=\left\{x\in\mathbb R^d:\sum_{j=1}^d x_j^2/a_j^2<\Lambda/\pi^2\right\}.$$
 
