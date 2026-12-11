@@ -65,13 +65,12 @@ theorem razborovTriangleDensity_le_triangleDensity_of_le {n : ℕ} {A : Fin n �
     rw [edgeDensity_smul, div_mul_cancel₀ _ he.ne', triangleDensity_smul] at key
     exact key.trans (mul_le_of_le_one_left hT (pow_le_one₀ hα0 hα1))
 
-/-- Razborov's function is continuous from the left on `[0, 1]`. -/
-theorem razborovTriangleDensity_left_continuous' {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) {ε : ℝ}
-    (hε : 0 < ε) :
+/-- Razborov's function is continuous from the left at every `a ≤ 1`. -/
+theorem razborovTriangleDensity_left_continuous' {a : ℝ} (ha1 : a ≤ 1) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ b, a - δ < b → b ≤ a →
       razborovTriangleDensity a - ε < razborovTriangleDensity b := by
   rcases ha1.lt_or_eq with ha1 | rfl
-  · exact razborovTriangleDensity_left_continuous ha0 ha1 hε
+  · exact razborovTriangleDensity_left_continuous ha1 hε
   · have h1 : razborovTriangleDensity 1 = 1 := by
       unfold razborovTriangleDensity
       norm_num
@@ -97,13 +96,14 @@ every `ε > 0` there is `N` such that every simple graph on `n ≥ N` vertices w
 `a C(n, 2)` edges has at least `(h(a) - ε) C(n, 3)` triangles, where `h` is
 `razborovTriangleDensity` (A. A. Razborov, *On the minimal density of triangles in graphs*,
 Combin. Probab. Comput. 17 (2008), 603-618; proof after V. Nikiforov, Trans. Amer. Math. Soc.
-363 (2011), 1599-1618, arXiv:0710.2305, Theorem 1.2 for `r = 3`). -/
-theorem razborov_minimum_triangle_density (a : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a ≤ 1) (ε : ℝ)
+363 (2011), 1599-1618, arXiv:0710.2305, Theorem 1.2 for `r = 3`). The source's hypothesis
+`0 ≤ a` is kept but not needed: for `a < 0`, `h(a) = 0` and the bound is trivial. -/
+theorem razborov_minimum_triangle_density (a : ℝ) (_ha₀ : 0 ≤ a) (ha₁ : a ≤ 1) (ε : ℝ)
     (hε : 0 < ε) :
     ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
       a * (n.choose 2 : ℝ) ≤ (#G.edgeFinset : ℝ) →
         (razborovTriangleDensity a - ε) * (n.choose 3 : ℝ) ≤ (#(G.cliqueFinset 3) : ℝ) := by
-  obtain ⟨δ, hδ, hcont⟩ := razborovTriangleDensity_left_continuous' ha₀ ha₁ hε
+  obtain ⟨δ, hδ, hcont⟩ := razborovTriangleDensity_left_continuous' ha₁ hε
   obtain ⟨N, hN⟩ := exists_nat_gt (1 / δ)
   refine ⟨N, fun n hn G _ hE => ?_⟩
   have hNn : (N : ℝ) ≤ n := by exact_mod_cast hn
