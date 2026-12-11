@@ -10,7 +10,7 @@ module
 import Domains.Biology.Phylogenetics.CopheneticVectors
 import Mathlib.Order.Fin.Basic
 
-/-! # Examples on one taxon and on a tree with nested taxa -/
+/-! # Cophenetic coordinates on a stem, a nested taxon, and a two-leaf cherry -/
 
 @[expose] public section
 
@@ -75,6 +75,9 @@ private instance forkInf : SemilatticeInf Fork := Subtype.semilatticeInf fun _ _
   hx.elim (fun h => Or.inl (inf_le_left.trans h)) (fun h => Or.inr (inf_le_left.trans h))
 
 private instance forkBot : OrderBot Fork := Subtype.orderBot (Or.inl bot_le)
+
+private instance forkDecidableLT (a b : Fork) : Decidable (a < b) :=
+  decidable_of_iff (a ≤ b ∧ ¬ b ≤ a) lt_iff_le_not_ge.symm
 
 private def tip (i : Fin 2) : Fork :=
   if i = 0 then ⟨(true, false), Or.inl le_rfl⟩ else ⟨(false, true), Or.inr le_rfl⟩
