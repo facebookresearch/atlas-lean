@@ -27,9 +27,9 @@ are necessary and sufficient in conjunctive normal form, allowing either literal
 Here a clause is specified by a set of signed positions and holds when any one of them holds.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.6, Exercise 4.14, p. 109, and the tribes DNF in §4.2, p. 96.
-The exercise gives the lower bound; expanding the disjunction of conjunctions
-supplies the matching upper bound. -/
+May 2021 edition, Exercise 4.14, p. 109, asks for the lower bound $w^s$ on CNF size for the
+tribes function of §4.2, p. 96. The lower-bound proof and a matching construction establishing
+exact size are given here. -/
 theorem tribes_minimum_clause_count (w s : ℕ) :
     let computes := fun (C : Finset (Finset ((Fin s × Fin w) × Bool))) =>
       ∀ x : (Fin s × Fin w) → Bool, (∀ c ∈ C, ∃ l ∈ c, x l.1 = l.2) ↔ ∃ j, ∀ i, x (j,i) = true
