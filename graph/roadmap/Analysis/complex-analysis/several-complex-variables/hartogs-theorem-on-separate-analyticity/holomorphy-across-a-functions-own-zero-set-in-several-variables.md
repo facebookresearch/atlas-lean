@@ -9,13 +9,13 @@ Let $U\subseteq\mathbb C^n$ be open and let $f:U\to\mathbb C$ be continuous. If 
 
 ## Proof depends on
 
-- [Iterated Deriv comp line](../holomorphic-functions-of-several-variables-are-a/iterated-deriv-comp-line.md): restrict to a coordinate line. Its intersection with $U$ is open in the line; the slice is continuous there and holomorphic wherever it is nonzero. The one-variable theorem gives holomorphy on the whole slice, including slices that vanish identically.
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): restrict to a coordinate line. Its intersection with $U$ is open in the line; the slice is continuous there and holomorphic wherever it is nonzero. The one-variable theorem gives holomorphy on the whole slice, including slices that vanish identically.
 - [The image of a compact subset under a map continuous on it](../../../../Topology/compactness/compact-subsets/image-of-compact-subset.md): continuity gives boundedness locally: the image of a small closed ball inside $U$ is compact.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): closed balls in finite-dimensional complex space are compact, and a compact subset of the target plane is bounded. Local boundedness together with separate holomorphy is Lebl’s criterion for holomorphy on an open set.
 
 ## Expansion
 
-Attach the planar Radó theorem used on each coordinate section (Theorem 2.4.12, planar proof, pp. 88–89).
+Attach the planar Radó theorem used on each coordinate section (Theorem 2.4.12, planar proof, pp. 88–89), and the local Osgood lemma: a function locally bounded and holomorphic in each variable separately on an open subset of complex space is complex differentiable there (Definition 1.1.2, p. 14, and its equivalence with complex differentiability).
 
 ## Related topics
 
@@ -23,4 +23,4 @@ Attach the planar Radó theorem used on each coordinate section (Theorem 2.4.12,
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=88), v4.5 (December 9, 2026), §2.4, Theorem 2.4.12 (Radó), printed pp. 88–89. The statement is for several variables. Lebl proves the planar case and poses the reduction to it in [Exercise 2.4.31, p. 89](https://www.jirka.org/scv/scv.pdf#page=89). For local boundedness and separate holomorphy see [Definition 1.1.2, p. 14](https://www.jirka.org/scv/scv.pdf#page=14).
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=88), v4.5 (December 9, 2026), §2.4, Theorem 2.4.12 (Radó), printed pp. 88–89. The statement is for several variables. Lebl proves the planar case; the reduction to it is posed as an exercise in [Exercise 2.4.31, p. 89](https://www.jirka.org/scv/scv.pdf#page=89). For local boundedness and separate holomorphy see [Definition 1.1.2, p. 14](https://www.jirka.org/scv/scv.pdf#page=14).
