@@ -16,10 +16,13 @@ namespace Cslib.CodingTheory.LinearCode
 matrix generating it also checks it. Twice its dimension is its blocklength, and every
 word in it has even Hamming weight.
 
-Source: D. J. C. MacKay, [*Information Theory, Inference, and Learning
-Algorithms*](https://www.inference.org.uk/itprnn/book.pdf), Cambridge University Press 2003,
-online Version 7.2 of March 28, 2005, §13.10, pp. 218–219, the three properties
-following (13.36). -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*,
+August 26, 2025, Exercise 2.33(1), p. 50, defines self-duality and asks for the half-length
+dimension. The dimension identity, the generator/check equivalence and even weights for binary
+self-dual codes are proved here.
+<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf> The
+statement and proof here are this formalization’s own. -/
 public theorem selfDual_binary_parameters {ι : Type*} [Fintype ι]
     (C : LinearCode (ZMod 2) ι) (hC : dual C = C) :
     (∀ {k : ℕ} (G : Matrix (Fin k) ι (ZMod 2)), ofGenerator G = C → ofParityCheck G = C) ∧
