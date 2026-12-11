@@ -15,7 +15,7 @@ is a nonnegative martingale for the natural filtration that converges almost sur
 
 $$\frac{Z_n}{\rho^n}\longrightarrow W\,v\qquad\text{almost surely}.$$
 
-For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit](second-moments-of-the-galton-watson-martingale.md) with $u=v=1$ and $\rho=m$.
+For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit](galton-watson-martingale/second-moments-of-the-galton-watson-martingale.md) with $u=v=1$ and $\rho=m$.
 
 ## Depends on
 
@@ -24,7 +24,7 @@ For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit]
 
 ## Proof depends on
 
-- [The Galton–Watson martingale and its finite-variance limit](second-moments-of-the-galton-watson-martingale.md)
+- [The Galton–Watson martingale and its finite-variance limit](galton-watson-martingale/second-moments-of-the-galton-watson-martingale.md)
 
 ## Expansion
 

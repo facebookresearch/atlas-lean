@@ -27,8 +27,7 @@
 ## Genealogical trees and limit theory
 
 - [Labelled Galton–Watson trees and projection to generation counts](ulam-harris-labelled-galton-watson-trees-and-pro.md)
-- [Normalized Galton–Watson martingale](normalized-galton-watson-martingale.md)
-- [Second moments of the Galton–Watson martingale](second-moments-of-the-galton-watson-martingale.md)
+- [Galton–Watson martingale](galton-watson-martingale/README.md)
 - [Decomposition and dichotomy for martingale densities](dichotomy-lemma-for-a-nonnegative-martingale-den.md)
 - [The size-biased Galton–Watson tree and its spine](size-biased-galton-watson-measure-and-spine-deco.md)
 - [The logarithmic offspring moment controls size-biased tree growth](spine-growth-lemma-log-moment-controls-w-n-under.md)

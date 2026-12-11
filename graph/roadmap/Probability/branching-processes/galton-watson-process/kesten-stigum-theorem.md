@@ -3,7 +3,7 @@
 Start a Galton–Watson tree from one root with offspring law $L$ on
 $\mathbb N$, mean $1<m<\infty$, and
 [extinction probability](extinction-prob.md) $q<1$.
-Let $W$ be the almost-sure [limit of $Z_n/m^n$](normalized-galton-watson-martingale.md)
+Let $W$ be the almost-sure [limit of $Z_n/m^n$](galton-watson-martingale/normalized-galton-watson-martingale.md)
 under its ordinary law $P$. With $0\log^+0=0$, the following are equivalent:
 
 1. $\mathbb P(W=0)=q$;
@@ -16,7 +16,7 @@ on survival.
 
 ## Depends on
 
-- [The Galton–Watson martingale and limit](normalized-galton-watson-martingale.md)
+- [The Galton–Watson martingale and limit](galton-watson-martingale/normalized-galton-watson-martingale.md)
 - [Extinction probability](extinction-prob.md)
 
 ## Proof depends on
