@@ -87304,6 +87304,7 @@
 "InformationTheory.oneHotJensenShannon_zero": "67032c9633f9e02c",
 "InformationTheory.oneHotSpecificity": "3343becf5358054b",
 "InformationTheory.oneHotSpecificity_eq_top_iff": "1c73d5fe53c6f1bd",
+"InformationTheory.optimal_bitwise_vs_block": "03b50d24f0717694",
 "InformationTheory.pairwise_error_le": "4dd3dfb743e45527",
 "InformationTheory.pinsker_pmf": "728414568be5e25d",
 "InformationTheory.prodJoint": "d6792da68ec9fcb7",
