@@ -1,34 +1,26 @@
 # Polyak–Łojasiewicz and quadratic-growth conditions
 
-A differentiable lower-bounded function $f : \mathbb{R}^d \to \mathbb{R}$ satisfies the $\mu$-Polyak–Łojasiewicz condition if $\|\nabla f(x)\|^2 \ge 2\mu(f(x) - f^*)$ everywhere, without requiring convexity.
+For $\mu > 0$, a differentiable lower-bounded function $f : \mathbb{R}^d \to \mathbb{R}$ with nonempty global minimizer set satisfies the $\mu$-Polyak–Łojasiewicz condition if $\|\nabla f(x)\|^2 \ge 2\mu(f(x) - f^*)$ everywhere, without requiring convexity.
 
-Let $f : \mathbb{R}^d \to \mathbb{R}$ be differentiable with nonempty global minimizer set $X^* = \arg\min_{x \in \mathbb{R}^d} f(x)$ and optimal value $f^* = \inf_{x \in \mathbb{R}^d} f(x)$, and let $\mu > 0$.
+Let $d \in \mathbb{N}$ and let $f : \mathbb{R}^d \to \mathbb{R}$ be differentiable with nonempty global minimizer set $X^* = \arg\min_{x \in \mathbb{R}^d} f(x) = \{x \mid \forall y \in \mathbb{R}^d,\ f(x) \le f(y)\}$ and optimal value $f^* = \inf_{x \in \mathbb{R}^d} f(x)$, and let $\mu > 0$.
 
 1. **Global Polyak–Łojasiewicz (PL) condition.** The function $f$ satisfies the $\mu$-PL inequality on $\mathbb{R}^d$ if
 
-    $$
-    \frac{1}{2} \|\nabla f(x)\|^2 \ge \mu \bigl(f(x) - f^*\bigr) \qquad \text{for all } x \in \mathbb{R}^d.
-    $$
+$$
+\frac{1}{2} \|\nabla f(x)\|^2 \ge \mu \bigl(f(x) - f^*\bigr) \qquad \text{for all } x \in \mathbb{R}^d.
+$$
 
-2. **Local $\mu$-PL condition.** Given a subset $U \subseteq \mathbb{R}^d$ with $\inf_{x \in U} f(x) = f^*$, $f$ satisfies the $\mu$-PL inequality on $U$ if $\frac{1}{2}\|\nabla f(x)\|^2 \ge \mu (f(x) - f^*)$ for all $x \in U$.
+2. **Local** $\mu$-**PL condition**. Given a nonempty subset $U \subseteq \mathbb{R}^d$ with $\inf_{x \in U} f(x) = f^*$, $f$ satisfies the $\mu$-PL inequality on $U$ if $\frac{1}{2}\|\nabla f(x)\|^2 \ge \mu (f(x) - f^*)$ for all $x \in U$.
 
 3. **Quadratic growth (QG).** The function $f$ satisfies $\mu$-quadratic growth if
 
-    $$
-    f(x) - f^* \ge \frac{\mu}{2} \operatorname{dist}(x, X^*)^2 \qquad \text{for all } x \in \mathbb{R}^d,
-    $$
+$$
+f(x) - f^* \ge \frac{\mu}{2} \operatorname{dist}(x, X^*)^2 \qquad \text{for all } x \in \mathbb{R}^d,
+$$
 
-    where $\operatorname{dist}(x, X^*) = \inf_{x^* \in X^*} \|x - x^*\|$.
+where $\operatorname{dist}(x, X^*) = \inf_{x^* \in X^*} \|x - x^*\|$.
 
 Neither condition requires $f$ to be convex.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Background
 
