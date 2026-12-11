@@ -23,7 +23,7 @@ Thus a single complete trajectory can have a disconnected, unbounded forward lim
 
 ## Proof sketch
 
-In the strip, use $X=\tan u$ and $Y=v$. The orbit in $(X,Y)$ coordinates is a spiral: in an increasing time parameter $s$ it has the form
+In the strip set $X=\tan u$ and $Y=v$. Since $\cos u=1/\sqrt{1+X^2}$ there, the displayed field gives $(dX/dt,dY/dt)=(X-Y,X+Y)/\sqrt{1+X^2}$. With $dt/ds=\sqrt{1+X^2}$ and $t(0)=0$, the variable $Z=X+iY$ satisfies $dZ/ds=(1+i)Z$. Thus $e^{-(1+i)s}Z(s)=Z(0)$, and the orbit is
 
 $$
  X=r e^s\cos(s+\theta),\qquad Y=r e^s\sin(s+\theta),
