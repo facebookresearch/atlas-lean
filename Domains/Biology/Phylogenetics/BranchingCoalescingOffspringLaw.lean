@@ -73,11 +73,9 @@ Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
 
 namespace Rates
 
-variable (r : Rates)
+private def rho (r : Rates) (k : ℕ) : ℝ := r.death + r.mutation + k * r.coal
 
-private def rho (k : ℕ) : ℝ := r.death + r.mutation + k * r.coal
-
-private theorem rho_pos (k : ℕ) : 0 < r.rho k := by
+private theorem rho_pos (r : Rates) (k : ℕ) : 0 < r.rho k := by
   unfold rho
   linarith [r.death_pos, r.mutation_pos, mul_nonneg (Nat.cast_nonneg (α := ℝ) k) r.coal_pos.le]
 
@@ -127,11 +125,11 @@ private theorem sum_succ (f : Excursion → ℝ) (d : ℕ) :
   simp only [levels, sum_map, sum_disjSum, sum_product, Fintype.sum_bool, decode,
     Equiv.coe_fn_mk, Equiv.toEmbedding_apply, Sum.elim_inl, Sum.elim_inr]
 
-private def weight : Excursion → ℕ → ℝ
+private def weight (r : Rates) : Excursion → ℕ → ℝ
   | .down b, k => (if b then r.mutation else r.death + k * r.coal) / (1 + r.rho k)
-  | .up x y, k => weight x (k + 1) * weight y k / (1 + r.rho k)
+  | .up x y, k => weight r x (k + 1) * weight r y k / (1 + r.rho k)
 
-private theorem weight_nonneg (t : Excursion) (k : ℕ) : 0 ≤ r.weight t k := by
+private theorem weight_nonneg (r : Rates) (t : Excursion) (k : ℕ) : 0 ≤ r.weight t k := by
   induction t generalizing k with
   | down b =>
     have := r.death_pos
@@ -141,14 +139,14 @@ private theorem weight_nonneg (t : Excursion) (k : ℕ) : 0 ≤ r.weight t k := 
     cases b <;> simp only [weight, Bool.false_eq_true, ite_false, ite_true] <;> positivity
   | up x y ihx ihy => exact div_nonneg (mul_nonneg (ihx _) (ihy _)) (by linarith [r.rho_pos k])
 
-private def gfTerm (k : ℕ) (z : ℝ) (t : Excursion) : ℝ := r.weight t k * z ^ marks t
+private def gfTerm (r : Rates) (k : ℕ) (z : ℝ) (t : Excursion) : ℝ := r.weight t k * z ^ marks t
 
-private def partialG (d k : ℕ) (z : ℝ) : ℝ := ∑ t ∈ levels d, r.gfTerm k z t
+private def partialG (r : Rates) (d k : ℕ) (z : ℝ) : ℝ := ∑ t ∈ levels d, r.gfTerm k z t
 
-private theorem partialG_nonneg (d k : ℕ) {z : ℝ} (hz : 0 ≤ z) : 0 ≤ r.partialG d k z :=
+private theorem partialG_nonneg (r : Rates) (d k : ℕ) {z : ℝ} (hz : 0 ≤ z) : 0 ≤ r.partialG d k z :=
   sum_nonneg fun t _ => mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz _)
 
-private theorem partialG_step (d k : ℕ) (z : ℝ) :
+private theorem partialG_step (r : Rates) (d k : ℕ) (z : ℝ) :
     r.partialG (d + 1) k z = (r.death + k * r.coal + r.mutation * z +
       r.partialG d (k + 1) z * r.partialG d k z) / (1 + r.rho k) := by
   unfold partialG
@@ -159,7 +157,7 @@ private theorem partialG_step (d k : ℕ) (z : ℝ) :
     intros; ring, ← sum_div, ← mul_sum, ← sum_mul]
   ring
 
-private theorem partialG_le_one (d k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+private theorem partialG_le_one (r : Rates) (d k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
     r.partialG d k z ≤ 1 := by
   induction d generalizing k with
   | zero => simp [partialG, levels]
@@ -169,9 +167,9 @@ private theorem partialG_le_one (d k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : �
     unfold rho
     linarith [mul_le_mul_of_nonneg_left hz.2 r.mutation_pos.le]
 
-private def gen (k : ℕ) (z : ℝ) : ℝ := ∑' t, r.gfTerm k z t
+private def gen (r : Rates) (k : ℕ) (z : ℝ) : ℝ := ∑' t, r.gfTerm k z t
 
-private theorem gfTerm_summable (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+private theorem gfTerm_summable (r : Rates) (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
     Summable (r.gfTerm k z) := by
   have hn : ∀ t, 0 ≤ r.gfTerm k z t := fun t =>
     mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz.1 _)
@@ -182,16 +180,16 @@ private theorem gfTerm_summable (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ
       (fun t ht => (mem_levels _ _).2 (le_sup ht)) (fun t _ _ => hn t)
     _ ≤ 1 := r.partialG_le_one _ _ hz
 
-private theorem gen_limit (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+private theorem gen_limit (r : Rates) (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
     Tendsto (fun d => r.partialG d k z) atTop (𝓝 (r.gen k z)) :=
   (r.gfTerm_summable k hz).hasSum.comp levels_tendsto
 
-private theorem gen_mem (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+private theorem gen_mem (r : Rates) (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
     r.gen k z ∈ Set.Icc (0 : ℝ) 1 :=
   isClosed_Icc.mem_of_tendsto (r.gen_limit k hz) (Eventually.of_forall fun d =>
     ⟨r.partialG_nonneg d k hz.1, r.partialG_le_one d k hz⟩)
 
-private theorem gen_step_of_sum (k : ℕ) {z : ℝ} (hs : Summable (r.gfTerm k z))
+private theorem gen_step_of_sum (r : Rates) (k : ℕ) {z : ℝ} (hs : Summable (r.gfTerm k z))
     (ht : Summable (r.gfTerm (k + 1) z)) :
     r.gen k z * (1 + r.rho k - r.gen (k + 1) z) = r.death + k * r.coal + r.mutation * z := by
   have h₀ : Tendsto (fun d => r.partialG d k z) atTop (𝓝 (r.gen k z)) :=
@@ -206,16 +204,16 @@ private theorem gen_step_of_sum (k : ℕ) {z : ℝ} (hs : Summable (r.gfTerm k z
   have he' := (eq_div_iff (by linarith [r.rho_pos k] : 1 + r.rho k ≠ 0)).mp he
   linarith only [he']
 
-private theorem gen_step (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+private theorem gen_step (r : Rates) (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
     r.gen k z * (1 + r.rho k - r.gen (k + 1) z) = r.death + k * r.coal + r.mutation * z :=
   r.gen_step_of_sum k (r.gfTerm_summable k hz) (r.gfTerm_summable (k + 1) hz)
 
-private def ratioProd (k n : ℕ) : ℝ := ∏ i ∈ range n, (r.rho (k + i))⁻¹
+private def ratioProd (r : Rates) (k n : ℕ) : ℝ := ∏ i ∈ range n, (r.rho (k + i))⁻¹
 
-private theorem prod_nonneg (k n : ℕ) : 0 ≤ r.ratioProd k n :=
+private theorem prod_nonneg (r : Rates) (k n : ℕ) : 0 ≤ r.ratioProd k n :=
   Finset.prod_nonneg fun i _ => (inv_pos.mpr (r.rho_pos (k + i))).le
 
-private theorem prod_summable (k : ℕ) : Summable (r.ratioProd k) := by
+private theorem prod_summable (r : Rates) (k : ℕ) : Summable (r.ratioProd k) := by
   apply summable_of_ratio_norm_eventually_le (r := (1 / 2 : ℝ)) (by norm_num)
   obtain ⟨N, hN⟩ := exists_nat_ge (2 / r.coal)
   filter_upwards [eventually_ge_atTop N] with n hn
@@ -230,7 +228,7 @@ private theorem prod_summable (k : ℕ) : Summable (r.ratioProd k) := by
   exact mul_le_mul_of_nonneg_left (by rw [one_div]; exact inv_anti₀ (by norm_num) hρ)
     (r.prod_nonneg _ _)
 
-private theorem prod_shift (k n : ℕ) :
+private theorem prod_shift (r : Rates) (k n : ℕ) :
     r.ratioProd k (n + 1) = (r.rho k)⁻¹ * r.ratioProd (k + 1) n := by
   simp only [ratioProd, prod_range_succ', Nat.add_zero]
   rw [mul_comm]
@@ -239,7 +237,7 @@ private theorem prod_shift (k n : ℕ) :
   intro i _
   rw [show k + (i + 1) = k + 1 + i by omega]
 
-private theorem gen_one (k : ℕ) : r.gen k 1 = 1 := by
+private theorem gen_one (r : Rates) (k : ℕ) : r.gen k 1 = 1 := by
   have h1 : (1 : ℝ) ∈ Set.Icc 0 1 := ⟨zero_le_one, le_rfl⟩
   have hb (n k : ℕ) : 1 - r.gen k 1 ≤ r.ratioProd k n := by
     induction n generalizing k with
@@ -255,7 +253,7 @@ private theorem gen_one (k : ℕ) : r.gen k 1 = 1 := by
     tendsto_const_nhds (r.prod_summable k).tendsto_atTop_zero (fun n => hb n k)
   linarith [(r.gen_mem k h1).2]
 
-private def historyLaw (k : ℕ) : PMF Excursion := by
+private def historyLaw (r : Rates) (k : ℕ) : PMF Excursion := by
   refine ⟨fun t => ENNReal.ofReal (r.weight t k), ?_⟩
   have hh (t : Excursion) : r.gfTerm k 1 t = r.weight t k := by simp [gfTerm]
   have hs := (r.gfTerm_summable k (z := 1) ⟨zero_le_one, le_rfl⟩).congr hh
@@ -269,11 +267,11 @@ an excursion at `j + 1` before resuming at `j`; a downward step is marked with p
 `μ / (α + μ + (j - 1)β)`. At `k = 0` the count is the offspring of one color.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §2.2, proof of Theorem 2.5. -/
-@[no_expose] def offspring (k : ℕ) : PMF ℕ := (r.historyLaw k).map marks
+@[no_expose] def offspring (r : Rates) (k : ℕ) : PMF ℕ := (r.historyLaw k).map marks
 
 open MeasureTheory MathlibExt.Probability
 
-private theorem pgf_eq_gen_of_integrable (k : ℕ) {z : ℝ}
+private theorem pgf_eq_gen_of_integrable (r : Rates) (k : ℕ) {z : ℝ}
     (hi₀ : Integrable (fun n : ℕ => z ^ n) (r.offspring k).toMeasure) :
     pgf id (r.offspring k).toMeasure z = r.gen k z := by
   let _ : MeasurableSpace Excursion := ⊤
@@ -289,7 +287,7 @@ private theorem pgf_eq_gen_of_integrable (k : ℕ) {z : ℝ}
   change (ENNReal.ofReal (r.weight t k)).toReal * z ^ marks t = r.weight t k * z ^ marks t
   rw [ENNReal.toReal_ofReal (r.weight_nonneg t k)]
 
-private theorem pgf_eq_gen (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+private theorem pgf_eq_gen (r : Rates) (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
     pgf id (r.offspring k).toMeasure z = r.gen k z :=
   r.pgf_eq_gen_of_integrable k (integrable_pow_of_abs_le_one measurable_id
     (show |z| ≤ 1 by simpa only [abs_of_nonneg hz.1] using hz.2))
@@ -299,12 +297,12 @@ level `k + 1`, the depth-zero tail is zero. Each additional level replaces its d
 tail `u` with `(α + kβ + μz) / (1 + α + μ + kβ - u)`.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
-def convergent (z : unitInterval) : ℕ → ℕ → ℝ
+def convergent (r : Rates) (z : unitInterval) : ℕ → ℕ → ℝ
   | 0, _ => 0
   | n + 1, k => (r.death + k * r.coal + r.mutation * z) /
-      (1 + (r.death + r.mutation + k * r.coal) - convergent z n (k + 1))
+      (1 + (r.death + r.mutation + k * r.coal) - convergent r z n (k + 1))
 
-private theorem convergent_error (z : unitInterval) (n k : ℕ) :
+private theorem convergent_error (r : Rates) (z : unitInterval) (n k : ℕ) :
     r.gen k z - r.convergent z n k ∈ Set.Icc 0 (r.ratioProd k n) := by
   induction n generalizing k with
   | zero => simpa [convergent, ratioProd] using r.gen_mem k z.2
@@ -333,7 +331,7 @@ gives the offspring generating function of the founding color.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5, continued fraction on `[0,1]`.
 -/
-theorem tendsto_convergent_pgf (z : unitInterval) (k : ℕ) :
+theorem tendsto_convergent_pgf (r : Rates) (z : unitInterval) (k : ℕ) :
     Tendsto (fun n => r.convergent z n k) atTop (𝓝 (pgf id (r.offspring k).toMeasure z)) := by
   rw [r.pgf_eq_gen k z.2]
   have h0 : Tendsto (fun n => r.gen k z - r.convergent z n k) atTop (𝓝 0) :=
@@ -341,12 +339,12 @@ theorem tendsto_convergent_pgf (z : unitInterval) (k : ℕ) :
       (fun n => (r.convergent_error z n k).2) (r.prod_summable k).tendsto_atTop_zero
   simpa using (tendsto_const_nhds (x := r.gen k z)).sub h0
 
-private def cap (k : ℕ) : ℝ := r.mutation * ∑' n, r.ratioProd k (n + 1)
+private def cap (r : Rates) (k : ℕ) : ℝ := r.mutation * ∑' n, r.ratioProd k (n + 1)
 
-private theorem cap_nonneg (k : ℕ) : 0 ≤ r.cap k :=
+private theorem cap_nonneg (r : Rates) (k : ℕ) : 0 ≤ r.cap k :=
   mul_nonneg r.mutation_pos.le (tsum_nonneg fun _ => r.prod_nonneg _ _)
 
-private theorem cap_bound (k : ℕ) : r.cap k ≤ r.cap 0 := by
+private theorem cap_bound (r : Rates) (k : ℕ) : r.cap k ≤ r.cap 0 := by
   apply mul_le_mul_of_nonneg_left _ r.mutation_pos.le
   apply Summable.tsum_le_tsum _ ((summable_nat_add_iff 1).2 (r.prod_summable k))
     ((summable_nat_add_iff 1).2 (r.prod_summable 0))
@@ -357,21 +355,21 @@ private theorem cap_bound (k : ℕ) : r.cap k ≤ r.cap 0 := by
   simp only [rho, zero_add, Nat.cast_add, add_mul]
   linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) k) r.coal_pos.le]
 
-private theorem cap_step (k : ℕ) : r.rho k * r.cap k = r.mutation + r.cap (k + 1) := by
+private theorem cap_step (r : Rates) (k : ℕ) : r.rho k * r.cap k = r.mutation + r.cap (k + 1) := by
   unfold cap
   simp_rw [r.prod_shift k, tsum_mul_left]
   rw [(r.prod_summable (k + 1)).tsum_eq_zero_add]
   simp only [ratioProd, range_zero, prod_empty]
   field_simp [(r.rho_pos k).ne']
 
-private def markTerm (k : ℕ) (t : Excursion) : ℝ := r.weight t k * marks t
+private def markTerm (r : Rates) (k : ℕ) (t : Excursion) : ℝ := r.weight t k * marks t
 
-private def partialM (d k : ℕ) : ℝ := ∑ t ∈ levels d, r.markTerm k t
+private def partialM (r : Rates) (d k : ℕ) : ℝ := ∑ t ∈ levels d, r.markTerm k t
 
-private theorem massSum (d k : ℕ) :
+private theorem massSum (r : Rates) (d k : ℕ) :
     ∑ t ∈ levels d, r.weight t k = r.partialG d k 1 := by simp [partialG, gfTerm]
 
-private theorem partialM_step (d k : ℕ) :
+private theorem partialM_step (r : Rates) (d k : ℕ) :
     r.partialM (d + 1) k = (r.mutation + r.partialM d (k + 1) * r.partialG d k 1 +
       r.partialG d (k + 1) 1 * r.partialM d k) / (1 + r.rho k) := by
   rw [partialM, sum_succ]
@@ -382,7 +380,7 @@ private theorem partialM_step (d k : ℕ) :
   simp only [massSum, partialM, markTerm]
   ring
 
-private theorem partialM_bound (d k : ℕ) : r.partialM d k ≤ r.cap k := by
+private theorem partialM_bound (r : Rates) (d k : ℕ) : r.partialM d k ≤ r.cap k := by
   induction d generalizing k with
   | zero => simpa [partialM, levels] using r.cap_nonneg k
   | succ d ih =>
@@ -395,12 +393,12 @@ private theorem partialM_bound (d k : ℕ) : r.partialM d k ≤ r.cap k := by
         mul_nonneg (r.weight_nonneg t k) (Nat.cast_nonneg _)) zero_le_one
     linarith only [hA, hB, r.cap_step k]
 
-private def meanMarks (k : ℕ) : ℝ := ∑' t, r.markTerm k t
+private def meanMarks (r : Rates) (k : ℕ) : ℝ := ∑' t, r.markTerm k t
 
-private theorem mark_nonneg (k : ℕ) (t : Excursion) : 0 ≤ r.markTerm k t :=
+private theorem mark_nonneg (r : Rates) (k : ℕ) (t : Excursion) : 0 ≤ r.markTerm k t :=
   mul_nonneg (r.weight_nonneg t k) (Nat.cast_nonneg _)
 
-private theorem mark_summable (k : ℕ) : Summable (r.markTerm k) := by
+private theorem mark_summable (r : Rates) (k : ℕ) : Summable (r.markTerm k) := by
   apply summable_of_sum_le (r.mark_nonneg k) (c := r.cap k)
   intro s
   calc
@@ -408,10 +406,12 @@ private theorem mark_summable (k : ℕ) : Summable (r.markTerm k) := by
       (fun t ht => (mem_levels _ _).2 (le_sup ht)) (fun t _ _ => r.mark_nonneg k t)
     _ ≤ r.cap k := r.partialM_bound _ _
 
-private theorem mean_limit (k : ℕ) : Tendsto (fun d => r.partialM d k) atTop (𝓝 (r.meanMarks k)) :=
+private theorem mean_limit (r : Rates) (k : ℕ) :
+    Tendsto (fun d => r.partialM d k) atTop (𝓝 (r.meanMarks k)) :=
   (r.mark_summable k).hasSum.comp levels_tendsto
 
-private theorem mean_step (k : ℕ) : r.rho k * r.meanMarks k = r.mutation + r.meanMarks (k + 1) := by
+private theorem mean_step (r : Rates) (k : ℕ) :
+    r.rho k * r.meanMarks k = r.mutation + r.meanMarks (k + 1) := by
   have hg (j : ℕ) : Tendsto (fun d => r.partialG d j 1) atTop (𝓝 1) :=
     by simpa only [r.gen_one] using r.gen_limit j (z := 1) ⟨zero_le_one, le_rfl⟩
   have h := ((tendsto_const_nhds (x := r.mutation)).add ((r.mean_limit (k + 1)).mul (hg k))).add
@@ -421,7 +421,7 @@ private theorem mean_step (k : ℕ) : r.rho k * r.meanMarks k = r.mutation + r.m
   have he' := (eq_div_iff (by linarith [r.rho_pos k] : 1 + r.rho k ≠ 0)).mp he
   linarith only [he']
 
-private theorem mean_eq_cap (k : ℕ) : r.meanMarks k = r.cap k := by
+private theorem mean_eq_cap (r : Rates) (k : ℕ) : r.meanMarks k = r.cap k := by
   have hb (j : ℕ) : r.meanMarks j ≤ r.cap j := le_of_tendsto' (r.mean_limit j) fun d =>
     r.partialM_bound d j
   have hd (n j : ℕ) : r.cap j - r.meanMarks j ≤ r.ratioProd j n * r.cap 0 := by
@@ -436,7 +436,7 @@ private theorem mean_eq_cap (k : ℕ) : r.meanMarks k = r.cap k := by
   have hu := ge_of_tendsto' ht (fun n => hd n k)
   simpa using le_antisymm (hb k) (by linarith : r.cap k ≤ r.meanMarks k)
 
-private theorem lintegral_offspring (k : ℕ) (f : ℕ → ℝ≥0∞) :
+private theorem lintegral_offspring (r : Rates) (k : ℕ) (f : ℕ → ℝ≥0∞) :
     ∫⁻ n, f n ∂(r.offspring k).toMeasure =
       ∑' t, f (marks t) * ENNReal.ofReal (r.weight t k) := by
   classical
@@ -454,7 +454,7 @@ of mutations of the founding color is `μ` times the sum for `j ≥ 1` of the pr
 of `1 / (α + μ + iβ)` over `0 ≤ i < j`. The sum converges to a finite real number.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5, mean formula. -/
-theorem mean_offspring : GaltonWatson.mean (r.offspring 0).toMeasure = ENNReal.ofReal
+theorem mean_offspring (r : Rates) : GaltonWatson.mean (r.offspring 0).toMeasure = ENNReal.ofReal
     (r.mutation * ∑' n : ℕ, ∏ i ∈ range (n + 1), (r.death + r.mutation + i * r.coal)⁻¹) := by
   rw [GaltonWatson.mean, lintegral_offspring]
   have he := ENNReal.ofReal_tsum_of_nonneg (r.mark_nonneg 0) (r.mark_summable 0)
@@ -466,7 +466,7 @@ theorem mean_offspring : GaltonWatson.mean (r.offspring 0).toMeasure = ENNReal.o
     _ = ENNReal.ofReal (r.meanMarks 0) := he.symm
     _ = _ := by rw [hc]; simp [cap, ratioProd, rho]
 
-private theorem zero_support : 0 ∈ (r.offspring 0).support := by
+private theorem zero_support (r : Rates) : 0 ∈ (r.offspring 0).support := by
   apply (PMF.mem_support_map_iff ..).2
   refine ⟨Excursion.down false, ?_, rfl⟩
   apply (PMF.mem_support_iff _ _).2
@@ -479,7 +479,7 @@ private theorem zero_support : 0 ∈ (r.offspring 0).support := by
 if and only if `μ ∑_{j≥1} ∏_{0≤i<j} (α + μ + iβ)⁻¹ ≤ 1`. Equality is included.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2 and Theorem 2.5. -/
-theorem extinction_iff : GaltonWatson.extinctionProb (r.offspring 0).toMeasure = 1 ↔
+theorem extinction_iff (r : Rates) : GaltonWatson.extinctionProb (r.offspring 0).toMeasure = 1 ↔
     r.mutation * ∑' n : ℕ, ∏ i ∈ range (n + 1), (r.death + r.mutation + i * r.coal)⁻¹ ≤ 1 := by
   have hne : (r.offspring 0).toMeasure {1} ≠ 1 := by
     rw [PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)]
@@ -490,7 +490,7 @@ theorem extinction_iff : GaltonWatson.extinctionProb (r.offspring 0).toMeasure =
   rw [GaltonWatson.extinctionProb_eq_one_iff _ hne, r.mean_offspring]
   rw [← ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal_iff zero_le_one]
 
-private theorem pow_integrable_of_bound (k : ℕ) {z U : ℝ} (hz : 0 ≤ z)
+private theorem pow_integrable_of_bound (r : Rates) (k : ℕ) {z U : ℝ} (hz : 0 ≤ z)
     (hU : ∀ d, r.partialG d k z ≤ U) :
     Integrable (fun n : ℕ => z ^ n) (r.offspring k).toMeasure := by
   have hn (t : Excursion) : 0 ≤ r.gfTerm k z t := mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz _)
@@ -513,7 +513,7 @@ private theorem pow_integrable_of_bound (k : ℕ) {z U : ℝ} (hz : 0 ≤ z)
 `M` counts the mutations of the founding color before its last lineage disappears.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Corollary 2.7(i). -/
-theorem exists_exponential_moment : ∃ ε : ℝ, 0 < ε ∧
+theorem exists_exponential_moment (r : Rates) : ∃ ε : ℝ, 0 < ε ∧
     Integrable (fun n : ℕ => Real.exp (ε * n)) (r.offspring 0).toMeasure := by
   let B := 1 + r.cap 0
   have hB : 0 < B := by dsimp [B]; linarith [r.cap_nonneg 0]
@@ -548,7 +548,7 @@ theorem exists_exponential_moment : ∃ ε : ℝ, 0 < ε ∧
 `p`th power for every natural `p`, in particular an integrable square when `p = 2`.
 
 Sources: derived from Bienvenu and Duchamps, arXiv:2211.02407v2, Corollary 2.7(i). -/
-theorem integrable_offspring_pow (p : ℕ) :
+theorem integrable_offspring_pow (r : Rates) (p : ℕ) :
     Integrable (fun n : ℕ => (n : ℝ) ^ p) (r.offspring 0).toMeasure := by
   obtain ⟨ε, hε, hpos⟩ := r.exists_exponential_moment
   apply ProbabilityTheory.integrable_pow_of_integrable_exp_mul hε.ne' hpos _ p
@@ -562,7 +562,7 @@ theorem integrable_offspring_pow (p : ℕ) :
 `z ∈ [0,1]` for which the successive offspring continued fractions at `z` converge to `z`.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2 and Theorem 2.5. -/
-theorem isLeast_extinction : IsLeast {x : ℝ | ∃ hx : x ∈ Set.Icc 0 1,
+theorem isLeast_extinction (r : Rates) : IsLeast {x : ℝ | ∃ hx : x ∈ Set.Icc 0 1,
     Tendsto (fun n => r.convergent ⟨x, hx⟩ n 0) atTop (𝓝 x)}
     (GaltonWatson.extinctionProb (r.offspring 0).toMeasure) := by
   convert GaltonWatson.isLeast_extinctionProb (r.offspring 0).toMeasure using 1
@@ -579,10 +579,10 @@ theorem isLeast_extinction : IsLeast {x : ℝ | ∃ hx : x ∈ Set.Icc 0 1,
 has complex coefficient `P(M = n)` in degree `n`, where `M` counts marks before reaching `k`.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
-def offspringSeries (k : ℕ) : FormalMultilinearSeries ℂ ℂ ℂ :=
+def offspringSeries (r : Rates) (k : ℕ) : FormalMultilinearSeries ℂ ℂ ℂ :=
   FormalMultilinearSeries.ofScalars ℂ fun n => ((r.offspring k n).toReal : ℂ)
 
-private theorem radius_bound (k : ℕ) (R : NNReal)
+private theorem radius_bound (r : Rates) (k : ℕ) (R : NNReal)
     (hi : Integrable (fun n : ℕ => (R : ℝ) ^ n) (r.offspring k).toMeasure) :
     (R : ℝ≥0∞) ≤ (r.offspringSeries k).radius := by
   rw [← Measure.sum_smul_dirac (r.offspring k).toMeasure] at hi
@@ -598,7 +598,7 @@ private theorem radius_bound (k : ℕ) (R : NNReal)
 color's offspring PGF at the origin is strictly greater than one.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
-private theorem one_lt_offspring_radius : 1 < (r.offspringSeries 0).radius := by
+private theorem one_lt_offspring_radius (r : Rates) : 1 < (r.offspringSeries 0).radius := by
   obtain ⟨ε, hε, hi⟩ := r.exists_exponential_moment
   let R : NNReal := ⟨Real.exp ε, (Real.exp_pos _).le⟩
   have hR : (1 : NNReal) < R := by change (1 : ℝ) < Real.exp ε; exact Real.one_lt_exp_iff.mpr hε
@@ -606,7 +606,8 @@ private theorem one_lt_offspring_radius : 1 < (r.offspringSeries 0).radius := by
   change Integrable (fun n : ℕ => Real.exp ε ^ n) _
   simpa only [mul_comm ε, Real.exp_nat_mul] using hi
 
-private theorem high_radius (R : NNReal) : ∃ K : ℕ, (R : ℝ≥0∞) ≤ (r.offspringSeries K).radius := by
+private theorem high_radius (r : Rates) (R : NNReal) :
+    ∃ K : ℕ, (R : ℝ≥0∞) ≤ (r.offspringSeries K).radius := by
   obtain ⟨K, hK⟩ := exists_nat_ge ((r.mutation * R + 2) / r.coal)
   have hρ (k : ℕ) (hk : K ≤ k) : r.mutation * R + 2 ≤ r.rho k := by
     have h := (div_le_iff₀ r.coal_pos).mp (hK.trans (Nat.cast_le.mpr hk))
@@ -624,14 +625,15 @@ private theorem high_radius (R : NNReal) : ∃ K : ℕ, (R : ℝ≥0∞) ≤ (r.
       linarith [r.mutation_pos]
   exact ⟨K, r.radius_bound K R (r.pow_integrable_of_bound K R.2 (fun d => hB d K le_rfl))⟩
 
-private theorem sum_of_partial_bound (k : ℕ) {z C : ℝ} (hz : 0 ≤ z)
+private theorem sum_of_partial_bound (r : Rates) (k : ℕ) {z C : ℝ} (hz : 0 ≤ z)
     (h : ∀ d, r.partialG d k z ≤ C) : Summable (r.gfTerm k z) := by
   have hn (t : Excursion) : 0 ≤ r.gfTerm k z t := mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz _)
   exact summable_of_sum_le hn (c := C) fun s =>
     (sum_le_sum_of_subset_of_nonneg (t := levels (s.sup height))
       (fun t ht => (mem_levels _ _).2 (le_sup ht)) (fun t _ _ => hn t)).trans (h _)
 
-private theorem sum_iff_integrable (k : ℕ) {z : ℝ} (hz : 0 ≤ z) : Summable (r.gfTerm k z) ↔
+private theorem sum_iff_integrable (r : Rates) (k : ℕ) {z : ℝ} (hz : 0 ≤ z) :
+    Summable (r.gfTerm k z) ↔
     Integrable (fun n : ℕ => z ^ n) (r.offspring k).toMeasure := by
   have hn (t : Excursion) : 0 ≤ r.gfTerm k z t := mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz _)
   refine ⟨fun hs => r.pow_integrable_of_bound k hz (fun d => hs.sum_le_tsum _ (fun t _ => hn t)),
@@ -644,7 +646,7 @@ private theorem sum_iff_integrable (k : ℕ) {z : ℝ} (hz : 0 ≤ z) : Summable
   simp_rw [hw] at h
   exact (ENNReal.summable_toReal h.ne).congr fun t => ENNReal.toReal_ofReal (hn t)
 
-private theorem sum_below_radius (k : ℕ) (x : NNReal)
+private theorem sum_below_radius (r : Rates) (k : ℕ) (x : NNReal)
     (hx : (x : ℝ≥0∞) < (r.offspringSeries k).radius) :
     Summable (r.gfTerm k x) := by
   apply (r.sum_iff_integrable k x.2).2
@@ -657,7 +659,7 @@ private theorem sum_below_radius (k : ℕ) (x : NNReal)
   simpa only [offspringSeries, FormalMultilinearSeries.ofScalars_norm, Complex.norm_real,
     Real.norm_of_nonneg ENNReal.toReal_nonneg] using (r.offspringSeries k).summable_norm_mul_pow hx
 
-private theorem sum_above (k : ℕ) {z : ℝ} (hs : Summable (r.gfTerm k z)) :
+private theorem sum_above (r : Rates) (k : ℕ) {z : ℝ} (hs : Summable (r.gfTerm k z)) :
     Summable (r.gfTerm (k + 1) z) := by
   let c := r.weight (.down false) k / (1 + r.rho k)
   have hw : 0 < r.weight (.down false) k := by
@@ -674,7 +676,8 @@ private theorem sum_above (k : ℕ) {z : ℝ} (hs : Summable (r.gfTerm k z)) :
     (fun _ _ h => (Excursion.up.inj h).1)
   exact ((ht.congr he).mul_right c⁻¹).congr fun t => by simp [hc.ne']
 
-private theorem gen_denom_pos (k : ℕ) {z : ℝ} (hz : 0 ≤ z) (hs : Summable (r.gfTerm k z)) :
+private theorem gen_denom_pos (r : Rates) (k : ℕ) {z : ℝ} (hz : 0 ≤ z)
+    (hs : Summable (r.gfTerm k z)) :
     0 < 1 + r.rho k - r.gen (k + 1) z := by
   have he := r.gen_step_of_sum k hs (r.sum_above k hs)
   have hp : 0 < r.death + k * r.coal + r.mutation * z := by
@@ -687,7 +690,8 @@ private theorem gen_denom_pos (k : ℕ) {z : ℝ} (hz : 0 ≤ z) (hs : Summable 
   by_contra! h
   exact hp.not_ge (he ▸ mul_nonpos_of_nonneg_of_nonpos hn h)
 
-private theorem series_eq_real_of_sum (k : ℕ) (z : ℝ) (hz : 0 ≤ z) (hs : Summable (r.gfTerm k z)) :
+private theorem series_eq_real_of_sum (r : Rates) (k : ℕ) (z : ℝ) (hz : 0 ≤ z)
+    (hs : Summable (r.gfTerm k z)) :
     (r.offspringSeries k).sum (z : ℂ) = r.gen k z := by
   have hi := (r.sum_iff_integrable k hz).1 hs
   rw [← r.pgf_eq_gen_of_integrable k hi, pgf_def]
@@ -697,7 +701,7 @@ private theorem series_eq_real_of_sum (k : ℕ) (z : ℝ) (hz : 0 ≤ z) (hs : S
   rw [FormalMultilinearSeries.ofScalars_sum_eq]
   simp only [smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_pow]
 
-private theorem disk_extension (R : NNReal) :
+private theorem disk_extension (r : Rates) (R : NNReal) :
     ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 R) ∧ ∀ z : ℝ, 0 ≤ z →
       Summable (r.gfTerm 0 z) → F (z : ℂ) = (r.gen 0 z : ℂ) := by
   obtain ⟨K, hK⟩ := r.high_radius R
@@ -736,7 +740,7 @@ private theorem comb_marks (n : ℕ) : marks (markedComb n) = n := by
   | zero => rfl
   | succ n ih => simp [markedComb, marks, ih, Nat.add_comm]
 
-private theorem comb_lower (n : ℕ) : r.weight (.down false) 0 *
+private theorem comb_lower (r : Rates) (n : ℕ) : r.weight (.down false) 0 *
     (r.weight (.down true) 1 / (1 + r.rho 0)) ^ n ≤ (r.offspring 0 n).toReal := by
   have hw (j : ℕ) : r.weight (markedComb j) 0 = r.weight (.down false) 0 *
       (r.weight (.down true) 1 / (1 + r.rho 0)) ^ j := by
@@ -763,7 +767,7 @@ has probability bounded below by a positive constant times a positive geometric 
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5; geometric lower bound derived
 here from the marked transition probabilities of §2.1. -/
-private theorem offspring_radius_lt_top : (r.offspringSeries 0).radius < ⊤ := by
+private theorem offspring_radius_lt_top (r : Rates) : (r.offspringSeries 0).radius < ⊤ := by
   let a := r.weight (.down false) 0
   let q := r.weight (.down true) 1 / (1 + r.rho 0)
   have ha : 0 < a := by
@@ -784,7 +788,8 @@ private theorem offspring_radius_lt_top : (r.offspringSeries 0).radius < ⊤ := 
       _ ≤ _ := mul_le_mul_of_nonneg_right (r.comb_lower n) (pow_nonneg R.2 n)
   exact (not_le.mpr ha) (ge_of_tendsto' hs.tendsto_atTop_zero hge)
 
-private theorem sum_right_step (k : ℕ) {x : ℝ} (hx : 0 < x) (hs : Summable (r.gfTerm k x))
+private theorem sum_right_step (r : Rates) (k : ℕ) {x : ℝ} (hx : 0 < x)
+    (hs : Summable (r.gfTerm k x))
     (h : ∃ b > x, Summable (r.gfTerm (k + 1) b)) : ∃ b > x, Summable (r.gfTerm k b) := by
   obtain ⟨b, hb, hsum⟩ := h
   have hmaj (t : Excursion) (y : ℝ) (hy : y ∈ Set.Icc 0 b) :
@@ -822,7 +827,7 @@ private theorem sum_right_step (k : ℕ) {x : ℝ} (hx : 0 < x) (hs : Summable (
       (fun t _ => mul_nonneg (r.weight_nonneg t _) (pow_nonneg hy.le _))
     linarith only [he, mul_le_mul hle ih (r.partialG_nonneg d k hy.le) hn]
 
-private theorem not_sum_at_radius (R : NNReal) (hR : 0 < (R : ℝ))
+private theorem not_sum_at_radius (r : Rates) (R : NNReal) (hR : 0 < (R : ℝ))
     (hRad : (R : ℝ≥0∞) = (r.offspringSeries 0).radius) : ¬ Summable (r.gfTerm 0 R) := by
   intro hs
   have hall (k : ℕ) : Summable (r.gfTerm k R) := by
@@ -849,7 +854,8 @@ meromorphic continuation with a pole at the positive real point `R`. Agreement i
 sum of the offspring power series on the nonnegative real interval below `R`.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
-private theorem pole_on_disks : ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.offspringSeries 0).radius ∧
+private theorem pole_on_disks (r : Rates) :
+    ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.offspringSeries 0).radius ∧
     ∀ A : NNReal, R < A → ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 A) ∧
       (∀ x : NNReal, x < R → F (x : ℂ) = (r.offspringSeries 0).sum (x : ℂ)) ∧
       meromorphicOrderAt F (R : ℂ) < 0 := by
@@ -916,7 +922,8 @@ There is a finite real `R > 1` equal to its convergence radius and a single mero
 on the complex plane that equals the sum of `p` on `|z| < R` and has a pole at `z = R`.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
-theorem offspring_pgf_pole : ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.offspringSeries 0).radius ∧
+theorem offspring_pgf_pole (r : Rates) :
+    ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.offspringSeries 0).radius ∧
     ∃ F : ℂ → ℂ, Meromorphic F ∧ Set.EqOn F (r.offspringSeries 0).sum (Metric.ball 0 R) ∧
       meromorphicOrderAt F (R : ℂ) < 0 := by
   classical
