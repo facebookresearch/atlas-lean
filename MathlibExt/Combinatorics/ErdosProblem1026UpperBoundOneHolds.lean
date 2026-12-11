@@ -168,7 +168,9 @@ private theorem selection_card_le (k : ℕ) (hk : 0 < k) (a : ℝ) (ha : 0 < a)
           exact heq i j hq hr
       _ = k := Finset.card_range k
 
-/-- **Upper Bound One holds.** -/
+/-- **Upper Bound One holds.** Sources:
+- Erdos Problems #1026, https://www.erdosproblems.com/1026; J. Tidor, V. Wang, B. Yang, 1-color-avoiding paths, special tournaments, and incidence geometry (2016), https://arxiv.org/abs/1608.04153; formal-conjectures erdos_1026 and variants, https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1026.lean. Moved from `OpenConjectures/Combinatorics/ErdosProblem1026`.
+-/
 public theorem upperBoundOne_holds : upperBoundOne := by
   classical
   change ∀ c ∈ admissibleConstants, c ≤ 1

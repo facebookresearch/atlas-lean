@@ -21,7 +21,6 @@ Source: Erdos Problems #1026, https://www.erdosproblems.com/1026; J. Tidor, V. W
 1-color-avoiding paths, special tournaments, and incidence geometry (2016),
 https://arxiv.org/abs/1608.04153; formal-conjectures erdos_1026 and variants,
 https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1026.lean.
-Moved from `OpenConjectures/Combinatorics/ErdosProblem1026`.
 -/
 
 open MathlibExt.Combinatorics.ErdosProblem1026Wanted
