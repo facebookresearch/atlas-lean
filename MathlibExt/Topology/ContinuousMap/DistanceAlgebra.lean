@@ -28,7 +28,8 @@ namespace ContinuousMap
 For a point $p$ of a metric space $X$, the associated distance function sends $x$ to $d(p,x)$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.11, p. 190. -/
+Exercise 11.7.11, p. 190. Lebl specifies this distance function on a compact metric space with at
+least two points; bundling it without those restrictions is derived here. -/
 @[expose] noncomputable def distanceFrom {X : Type*} [MetricSpace X] (p : X) : C(X, ℝ) :=
   ⟨dist p, continuous_const.dist continuous_id⟩
 
@@ -48,8 +49,8 @@ of $C(X,\mathbb R)$ closed under multiplication. If the uniform closure of $A$ c
 $x\mapsto d(p,x)$ for every $p\in X$, then this closure is all of $C(X,\mathbb R)$.
 The hypothesis does not require $A$ to contain the constant function one.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.11, p. 190. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.11, p. 190. -/
 theorem dense_of_distanceFrom_mem_closure {X : Type*} [MetricSpace X] [CompactSpace X]
     [Nontrivial X] (A : NonUnitalSubalgebra ℝ C(X, ℝ))
     (hd : ∀ p : X, distanceFrom p ∈ closure (A : Set C(X, ℝ))) : Dense (A : Set C(X, ℝ)) := by
@@ -89,7 +90,8 @@ If $X$ is a one-point metric space, the zero real algebra in $C(X,\mathbb R)$ co
 function $x\mapsto d(p,x)$, but the constant function one does not belong to its uniform closure.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.11, p. 190, requires at least two points; the singleton example is derived here. -/
+Exercise 11.7.11 (posed as an exercise), p. 190, requires at least two points; the singleton
+example is derived here. -/
 theorem singleton_distance_algebra_obstruction {X : Type*} [MetricSpace X] [Unique X] :
     (∀ p : X, distanceFrom p ∈ (⊥ : NonUnitalSubalgebra ℝ C(X, ℝ))) ∧
       (1 : C(X, ℝ)) ∉ closure ((⊥ : NonUnitalSubalgebra ℝ C(X, ℝ)) : Set C(X, ℝ)) := by
