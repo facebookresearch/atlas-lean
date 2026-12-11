@@ -5,5 +5,5 @@ Let $R$ be a commutative ring with identity, $A,B$ commutative $R$-algebras, and
 ## Sources
 
 - Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, §(1.6), pp. 3–4, for factoring a ring map through a quotient by an ideal it annihilates.
-- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [conormal module for a quotient map](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L41004-L41023), the case in which $f$ is the quotient by $I$; the pinned kernel formula allows arbitrary algebra homomorphisms.
+- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Lemma 10.149.3 (Tag 04ED)](https://stacks.math.columbia.edu/tag/04ED), for the quotient map case. The pinned kernel formula does not require the algebra homomorphism to be surjective.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [AlgHom.ker_kerSquareLift](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Cotangent.lean#L181 "AlgHom.ker_kerSquareLift").

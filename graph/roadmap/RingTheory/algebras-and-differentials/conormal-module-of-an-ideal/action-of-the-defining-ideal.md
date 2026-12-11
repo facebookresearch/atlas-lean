@@ -4,5 +4,5 @@ For an ideal $I$ of a commutative ring $R$ with identity, consider the action of
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [conormal module for a quotient map](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L41004-L41023), the conormal module is a module over the quotient ring $R/I$, with its action along the quotient map.
+- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Definition 10.149.2 (Tag 04EC)](https://stacks.math.columbia.edu/tag/04EC), for the conormal module as a module over the target of a formally unramified ring map; here the target is $R/I$.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Ideal.Cotangent.smul_eq_zero_of_mem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Cotangent.lean#L105 "Ideal.Cotangent.smul_eq_zero_of_mem").

@@ -33,4 +33,4 @@ For a quotient map $R\to R/I$, the module $I/I^2$ can also be read inside the ri
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [conormal module for a quotient map](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L41004-L41023), the ideal of the first-order quotient map and its quotient-module description.
+- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Lemma 10.149.3 (Tag 04ED)](https://stacks.math.columbia.edu/tag/04ED), for the universal first-order thickening of a quotient and its conormal module.
