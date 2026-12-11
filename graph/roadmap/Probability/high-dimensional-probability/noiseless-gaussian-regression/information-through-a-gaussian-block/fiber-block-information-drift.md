@@ -18,6 +18,7 @@ Here, for a law $Q$ of a signal–state pair $(S,W)$, $I_k(Q)$ is the [fresh exp
 ## Proof depends on
 
 - [Entropy is at most the logarithm of the alphabet size](../../../../InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/shannon-entropy-le-logb-card.md)
+- [Entropy in nats and entropy in bits](../../../../InformationTheory/entropy-and-mutual-information/method-of-types/entropy-in-nats-and-bits.md)
 - [Gaussian row replacement at width ⌊d/3⌋](third-width-row-replacement.md)
 - [Data processing through a Gaussian block](block-data-processing.md)
 
