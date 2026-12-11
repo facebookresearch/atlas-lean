@@ -100,7 +100,7 @@ survival `1-a/A₁` over the maturation-to-death interval `[A₀,A₁]`.
 
 Sources: Arlot, Marmi and Papini, §2, equations (2.1)–(2.2). -/
 noncomputable def renewal (p : Model) (θ : UnitAddCircle) (N : ℝ → ℝ) (t : ℝ) : ℝ :=
-  ∫ a in p.A₀..p.A₁, N (t-a) * p.fertility (N (t-a)) * p.season (θ + ↑(t-a)) * (1-a/p.A₁)
+  ∫ a in p.A₀..p.A₁, N (t - a) * p.fertility (N (t - a)) * p.season (θ + ↑(t - a)) * (1 - a / p.A₁)
 
 /-- The phase space of a renewal model consists of pairs of a season phase and a continuous
 nonnegative real history on `[-A₁,0]` whose endpoint equals the renewal integral at time
@@ -160,11 +160,11 @@ private theorem ceiling_pos (p : Model) : 0 < p.ceiling := by
     (sub_pos.mpr ((div_lt_one p.maxAge_pos).mpr p.ages))
 
 private theorem survival_budget (p : Model) :
-    p.m₀ * (∫ x in p.A₀..p.A₁, 1-x/p.A₁) ≤ p.ceiling := by
+    p.m₀ * (∫ x in p.A₀..p.A₁, 1 - x / p.A₁) ≤ p.ceiling := by
   have hi' : IntervalIntegrable (fun x : ℝ => x / p.A₁) volume p.A₀ p.A₁ :=
     (continuous_id.div_const _).intervalIntegrable ..
   rw [intervalIntegral.integral_sub (f := fun _ : ℝ => (1 : ℝ)) intervalIntegrable_const hi',
-    intervalIntegral.integral_div, intervalIntegral.integral_const, intervalIntegral.integral_id,
+    intervalIntegral.integral_div, intervalIntegral.integral_const, integral_id,
     smul_eq_mul]
   dsimp [ceiling]
   have h := p.maxAge_pos
@@ -178,16 +178,16 @@ No time regularity is required for this estimate on the (totalized) interval int
 Sources: Arlot, Marmi and Papini, §2, (2.1)–(2.2) and the ceiling in Theorem 2.1;
 the estimate for arbitrary nonnegative sampled data is derived here. -/
 theorem renewal_mem_bounds (p : Model) (θ : UnitAddCircle) (N : ℝ → ℝ) (t : ℝ)
-    (hN : ∀ a ∈ Icc p.A₀ p.A₁, 0 ≤ N (t-a)) : p.renewal θ N t ∈ Icc 0 p.ceiling := by
-  let f (a : ℝ) := N (t-a) * p.fertility (N (t-a)) * p.season (θ + ↑(t-a)) * (1-a/p.A₁)
-  have hb (a : ℝ) (ha : a ∈ Icc p.A₀ p.A₁) : f a ∈ Icc 0 (p.m₀ * (1-a/p.A₁)) := by
+    (hN : ∀ a ∈ Icc p.A₀ p.A₁, 0 ≤ N (t - a)) : p.renewal θ N t ∈ Icc 0 p.ceiling := by
+  let f (a : ℝ) := N (t - a) * p.fertility (N (t - a)) * p.season (θ + ↑(t - a)) * (1 - a / p.A₁)
+  have hb (a : ℝ) (ha : a ∈ Icc p.A₀ p.A₁) : f a ∈ Icc 0 (p.m₀ * (1 - a / p.A₁)) := by
     have h := p.production_mem (hN a ha)
-    have hs := p.season_mem (θ + ↑(t-a))
+    have hs := p.season_mem (θ + ↑(t - a))
     have hw := (p.survival_mem ha).1
     exact ⟨mul_nonneg (mul_nonneg h.1 hs.1) hw, mul_le_mul_of_nonneg_right
       ((mul_le_mul h.2 hs.2 hs.1 p.fertility_pos.le).trans_eq (mul_one _)) hw⟩
   refine ⟨intervalIntegral.integral_nonneg p.ages.le (fun a ha => (hb a ha).1), ?_⟩
-  have hi : ‖∫ a in p.A₀..p.A₁, f a‖ ≤ ∫ a in p.A₀..p.A₁, p.m₀ * (1-a/p.A₁) :=
+  have hi : ‖∫ a in p.A₀..p.A₁, f a‖ ≤ ∫ a in p.A₀..p.A₁, p.m₀ * (1 - a / p.A₁) :=
     intervalIntegral.norm_integral_le_of_norm_le p.ages.le (ae_of_all _ fun a ha => by
       simpa only [Real.norm_eq_abs, abs_of_nonneg (hb a ⟨ha.1.le, ha.2⟩).1] using
         (hb a ⟨ha.1.le, ha.2⟩).2) ((by fun_prop : Continuous _).intervalIntegrable ..)
@@ -222,42 +222,42 @@ theorem zeroState_not_mem (p : Model) (hg : 2 < p.c₀ * p.m₀) (θ : UnitAddCi
 private def density (p : Model) (θ : UnitAddCircle) (N : ℝ → ℝ) (u : ℝ) : ℝ :=
   N u * p.fertility (N u) * p.season (θ + ↑u)
 
-private theorem density_int (p : Model) (θ : UnitAddCircle) (N : C(ℝ,ℝ)) (hN : ∀ u, 0 ≤ N u)
+private theorem density_int (p : Model) (θ : UnitAddCircle) (N : C(ℝ, ℝ)) (hN : ∀ u, 0 ≤ N u)
     (a b : ℝ) : IntervalIntegrable (p.density θ N) volume a b :=
   (p.season_integrable θ a b).continuousOn_mul
     ((p.regular.continuousOn.comp_continuous N.continuous hN).continuousOn)
 
 private theorem flip_int {f : ℝ → ℝ} (hf : ∀ a b, IntervalIntegrable f volume a b)
-    (s a b : ℝ) : IntervalIntegrable (fun x => f (s-x)) volume a b := by
-  simpa only [sub_sub_cancel] using (hf (s-a) (s-b)).comp_sub_left s
+    (s a b : ℝ) : IntervalIntegrable (fun x => f (s - x)) volume a b := by
+  simpa only [sub_sub_cancel] using (hf (s - a) (s - b)).comp_sub_left s
 
 private theorem seasonal_mass (p : Model) (θ : UnitAddCircle) (hy : p.A₀ + 1 ≤ p.A₁) :
-    p.c₀ ≤ ∫ a in p.A₀..p.A₁, p.season (θ - ↑a) * (1-a/p.A₁) := by
+    p.c₀ ≤ ∫ a in p.A₀..p.A₁, p.season (θ - ↑a) * (1 - a / p.A₁) := by
   let r (a : ℝ) := p.season (θ - ↑a)
-  let w (a : ℝ) := 1-a/p.A₁
+  let w (a : ℝ) := 1 - a / p.A₁
   have hr (a b : ℝ) : IntervalIntegrable r volume a b := by
     simpa [r, sub_eq_add_neg, AddCircle.coe_neg] using
       flip_int (p.season_integrable θ) 0 a b
   have hw : Continuous w := by dsimp [w]; fun_prop
-  have per : Function.Periodic r 1 := by intro x; simp [r, AddCircle.coe_add_period]
+  have per : Function.Periodic r 1 := by intro x; simp [r]
   obtain ⟨v, hv⟩ := p.summer θ
   have pos := p.winter_mem
   have mass : 1 - p.winter ≤ ∫ a in p.A₀..p.A₀ + 1, r a := by
     rw [per.intervalIntegral_add_eq p.A₀ v]
-    have he := intervalIntegral.integral_congr_Ioo_of_le (f := r) (g := fun _ => (1 : ℝ))
-      (show v ≤ v+(1-p.winter) by linarith [pos.2]) hv
+    have he := intervalIntegral.integral_congr_Ioo_of_le (μ := volume) (f := r) (g := fun _ => (1 : ℝ))
+      (show v ≤ v + (1 - p.winter) by linarith [pos.2]) hv
     rw [intervalIntegral.integral_const, smul_eq_mul, mul_one] at he
     have hle := intervalIntegral.integral_mono_interval (le_refl v)
-      (show v ≤ v+(1-p.winter) by linarith [pos.2])
-      (show v+(1-p.winter) ≤ v+1 by linarith [pos.1])
-      (ae_of_all _ fun x => (p.season_mem (θ - ↑x)).1) (hr v (v+1))
+      (show v ≤ v + (1 - p.winter) by linarith [pos.2])
+      (show v + (1 - p.winter) ≤ v + 1 by linarith [pos.1])
+      (ae_of_all _ fun x => (p.season_mem (θ - ↑x)).1) (hr v (v + 1))
     linarith
   have hac : p.A₀ ≤ p.A₀ + p.winter := by linarith [pos.1]
   have hcb : p.A₀ + p.winter ≤ p.A₀ + 1 := by linarith [pos.2]
   have ha := intervalIntegral.integral_tail_le_integral_mul_of_antitone hac hcb hw
     (fun x _ y _ h => sub_le_sub_left (div_le_div_of_nonneg_right h p.maxAge_pos.le) _)
     (p.survival_mem ⟨hac, hcb.trans hy⟩).1 (hr ..) (fun x _ => p.season_mem _)
-    (by linarith : p.A₀ + 1 - (p.A₀ + p.winter) ≤ ∫ a in p.A₀..p.A₀+1, r a)
+    (by linarith : p.A₀ + 1 - (p.A₀ + p.winter) ≤ ∫ a in p.A₀..p.A₀ + 1, r a)
   exact ha.trans (intervalIntegral.integral_mono_interval le_rfl (by linarith) hy
     ((ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun x hx =>
       mul_nonneg (p.season_mem _).1 (p.survival_mem ⟨hx.1.le, hx.2⟩).1))
@@ -266,67 +266,70 @@ private theorem seasonal_mass (p : Model) (θ : UnitAddCircle) (hy : p.A₀ + 1 
 private theorem floor_pos (p : Model) (hg : 2 < p.c₀ * p.m₀) : 0 < p.floor :=
   mul_pos (by linarith) (Real.rpow_pos_of_pos p.ceiling_pos _)
 
-private theorem ceiling_ge_one (p : Model) (hy : p.A₀+1 ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) :
+private theorem ceiling_ge_one (p : Model) (hy : p.A₀ + 1 ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) :
     1 ≤ p.ceiling := by
   have pos := p.winter_mem
-  have h := intervalIntegral.integral_mono_interval (show p.A₀ ≤ p.A₀+p.winter by linarith [pos.1])
-    (show p.A₀+p.winter ≤ p.A₀+1 by linarith [pos.2]) hy
+  have h := intervalIntegral.integral_mono_interval (show p.A₀ ≤ p.A₀ + p.winter by linarith [pos.1])
+    (show p.A₀ + p.winter ≤ p.A₀ + 1 by linarith [pos.2]) hy
     ((ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun x hx =>
       (p.survival_mem ⟨hx.1.le, hx.2⟩).1))
-    (show IntervalIntegrable (fun a : ℝ => 1-a/p.A₁) volume p.A₀ p.A₁ from
+    (show IntervalIntegrable (fun a : ℝ => 1 - a / p.A₁) volume p.A₀ p.A₁ from
       (by fun_prop : Continuous _).intervalIntegrable ..)
   change p.c₀ ≤ _ at h
   nlinarith [mul_le_mul_of_nonneg_left h p.fertility_pos.le, p.survival_budget]
 
 private theorem production_lower (p : Model) (hg : 2 < p.c₀ * p.m₀) (hmax : 1 ≤ p.ceiling)
     {x : ℝ} (hx : x ∈ Icc p.floor p.ceiling) :
-    p.m₀ / 2 * p.ceiling ^ (1-p.γ) ≤ x * p.fertility x := by
-  let k := p.ceiling ^ (1-p.γ)
+    p.m₀ / 2 * p.ceiling ^ (1 - p.γ) ≤ x * p.fertility x := by
+  let k := p.ceiling ^ (1 - p.γ)
   have hk : 0 ≤ k := (Real.rpow_pos_of_pos p.ceiling_pos _).le
   have hk1 : k ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hmax (by linarith [p.exponent])
   have hxp := (p.floor_pos hg).le.trans hx.1
   by_cases h : x ≤ 1
-  · have hsmall := (p.small x ⟨hxp,h⟩).1
-    have hxk : k ≤ x := (show k ≤ p.floor by dsimp [floor]; nlinarith [mul_nonneg
-      (show 0 ≤ p.c₀ * p.m₀ / 2 - 1 by linarith) hk]).trans hx.1
+  · have hsmall := (p.small x ⟨hxp, h⟩).1
+    have hxk : k ≤ x := by
+      refine le_trans (b := p.floor) ?_ hx.1
+      change k ≤ p.c₀ * p.m₀ / 2 * k
+      nlinarith [mul_nonneg (show 0 ≤ p.c₀ * p.m₀ / 2 - 1 by linarith) hk]
+    change p.m₀ / 2 * k ≤ _
     nlinarith [mul_le_mul_of_nonneg_left hsmall hxp,
       mul_le_mul_of_nonneg_left hxk p.fertility_pos.le]
   · have h1 := le_of_lt (lt_of_not_ge h)
     have hx' := zero_lt_one.trans_le h1
-    have hpow := Real.rpow_le_rpow_of_nonpos hx' hx.2 (show 1-p.γ ≤ 0 by linarith [p.exponent])
+    have hpow := Real.rpow_le_rpow_of_nonpos hx' hx.2 (show 1 - p.γ ≤ 0 by linarith [p.exponent])
     have hxpow : k ≤ x ^ (-p.γ) * x := by
       rw [← Real.rpow_add_one hx'.ne']; convert hpow using 2 <;> ring
-    have hmin : k/2 ≤ x * min (1/2 : ℝ) (x ^ (-p.γ)) := by
-      rcases le_total (1/2 : ℝ) (x ^ (-p.γ)) with hl | hl
+    have hmin : k / 2 ≤ x * min (1 / 2 : ℝ) (x ^ (-p.γ)) := by
+      rcases le_total (1 / 2 : ℝ) (x ^ (-p.γ)) with hl | hl
       · rw [min_eq_left hl]; linarith
       · rw [min_eq_right hl]; nlinarith
     have hlarge := mul_le_mul_of_nonneg_left (p.large x h1).1 hxp
     change p.m₀ / 2 * k ≤ _
     nlinarith [mul_le_mul_of_nonneg_right hmin p.fertility_pos.le]
 
-private theorem renewal_floor (p : Model) (θ : UnitAddCircle) (N : C(ℝ,ℝ)) (hn : ∀ u, 0 ≤ N u)
-    (hy : p.A₀+1 ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) (t : ℝ)
-    (H : ∀ a ∈ Icc p.A₀ p.A₁, N (t-a) ∈ Icc p.floor p.ceiling) : p.floor ≤ p.renewal θ N t := by
-  let k := p.m₀ / 2 * p.ceiling ^ (1-p.γ)
+private theorem renewal_floor (p : Model) (θ : UnitAddCircle) (N : C(ℝ, ℝ)) (hn : ∀ u, 0 ≤ N u)
+    (hy : p.A₀ + 1 ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) (t : ℝ)
+    (H : ∀ a ∈ Icc p.A₀ p.A₁, N (t - a) ∈ Icc p.floor p.ceiling) : p.floor ≤ p.renewal θ N t := by
+  let k := p.m₀ / 2 * p.ceiling ^ (1 - p.γ)
   have hk : 0 ≤ k := mul_nonneg (by linarith [p.fertility_pos])
     (Real.rpow_nonneg p.ceiling_pos.le _)
-  let r (a : ℝ) := p.season (θ + ↑(t-a))
-  let w (a : ℝ) := 1-a/p.A₁
+  let r (a : ℝ) := p.season (θ + ↑(t - a))
+  let w (a : ℝ) := 1 - a / p.A₁
   have ri := flip_int (p.season_integrable θ) t p.A₀ p.A₁
   have hw : Continuous w := by dsimp [w]; fun_prop
   have mass : p.c₀ ≤ ∫ a in p.A₀..p.A₁, r a * w a := by
-    simpa only [r, w, AddCircle.coe_sub, add_sub_assoc] using p.seasonal_mass (θ+↑t) hy
+    simpa only [r, w, AddCircle.coe_sub, add_sub_assoc] using p.seasonal_mass (θ + ↑t) hy
   have bound := intervalIntegral.integral_mono_on p.ages.le
     ((ri.mul_continuousOn hw.continuousOn).const_mul k)
     ((flip_int (p.density_int θ N hn) t p.A₀ p.A₁).mul_continuousOn hw.continuousOn) (by
       intro a ha
-      change k * (r a * w a) ≤ N (t-a) * p.fertility (N (t-a)) * r a * w a
+      change k * (r a * w a) ≤ N (t - a) * p.fertility (N (t - a)) * r a * w a
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
         (p.production_lower hg (p.ceiling_ge_one hy hg) (H _ ha)) (p.season_mem _).1)
         (p.survival_mem ha).1)
   rw [intervalIntegral.integral_const_mul] at bound
-  exact (show p.floor = k * p.c₀ by dsimp [floor,k]; ring).le.trans
+  exact (show p.floor = k * p.c₀ by dsimp [floor, k]; ring).le.trans
     ((mul_le_mul_of_nonneg_left mass hk).trans bound)
 
 private def clip (x : ℝ) : ℝ := max 0 (min 1 x)
@@ -334,29 +337,29 @@ private def clip (x : ℝ) : ℝ := max 0 (min 1 x)
 private theorem clip_mem (x : ℝ) : clip x ∈ Icc 0 1 :=
   ⟨le_max_left .., max_le zero_le_one (min_le_left ..)⟩
 
-private theorem renewal_diff (p : Model) (θ : UnitAddCircle) (N : C(ℝ,ℝ)) (hn : ∀ u, 0 ≤ N u)
-    (t s : ℝ) : |p.renewal θ N t - p.renewal θ N s| ≤ p.slope * |t-s| := by
-  let w (a : ℝ) := clip (1-a/p.A₁)
+private theorem renewal_diff (p : Model) (θ : UnitAddCircle) (N : C(ℝ, ℝ)) (hn : ∀ u, 0 ≤ N u)
+    (t s : ℝ) : |p.renewal θ N t - p.renewal θ N s| ≤ p.slope * |t - s| := by
+  let w (a : ℝ) := clip (1 - a / p.A₁)
   have Hclip : LipschitzWith 1 clip := (LipschitzWith.id.const_min 1).const_max 0
-  have he (q : ℝ) : p.renewal θ N q = ∫ u in q-p.A₁..q-p.A₀, p.density θ N u * w (q-u) := by
+  have he (q : ℝ) : p.renewal θ N q = ∫ u in q - p.A₁..q - p.A₀, p.density θ N u * w (q - u) := by
     rw [← intervalIntegral.integral_comp_sub_left
-      (f := fun u => p.density θ N u * w (q-u)) (a := p.A₀) (b := p.A₁) q]
+      (f := fun u => p.density θ N u * w (q - u)) (a := p.A₀) (b := p.A₁) q]
     apply intervalIntegral.integral_congr
     intro a ha
     rw [uIcc_of_le p.ages.le] at ha
-    obtain ⟨h0,h1⟩ := p.survival_mem ha
+    obtain ⟨h0, h1⟩ := p.survival_mem ha
     simp [density, w, clip, h0, h1]
   have hf (u : ℝ) : |p.density θ N u| ≤ p.m₀ := by
     have H := p.production_mem (hn u)
-    have S := p.season_mem (θ+↑u)
+    have S := p.season_mem (θ + ↑u)
     rw [abs_of_nonneg (show 0 ≤ p.density θ N u from mul_nonneg H.1 S.1)]
     exact (mul_le_mul H.2 S.2 S.1 p.fertility_pos.le).trans_eq (mul_one _)
   have hw : Continuous w := Hclip.continuous.comp (continuous_const.sub (continuous_id.div_const _))
-  have hD (x y : ℝ) : |w x - w y| ≤ (1/p.A₁) * |x-y| := by
-    have h := Hclip.dist_le_mul (1-x/p.A₁) (1-y/p.A₁)
+  have hD (x y : ℝ) : |w x - w y| ≤ (1 / p.A₁) * |x - y| := by
+    have h := Hclip.dist_le_mul (1 - x / p.A₁) (1 - y / p.A₁)
     simp only [Real.dist_eq, NNReal.coe_one, one_mul] at h
     refine h.trans_eq ?_
-    rw [show 1-x/p.A₁-(1-y/p.A₁) = -(x-y)/p.A₁ by ring, abs_div, abs_neg,
+    rw [show 1 - x / p.A₁ - (1 - y / p.A₁) = -(x - y) / p.A₁ by ring, abs_div, abs_neg,
       abs_of_pos p.maxAge_pos]; ring
   rw [he t, he s]
   have H := intervalIntegral.abs_sub_weighted_movingIntegral_le p.ages.le (p.density_int θ N hn)
@@ -365,14 +368,14 @@ private theorem renewal_diff (p : Model) (θ : UnitAddCircle) (N : C(ℝ,ℝ)) (
   dsimp [slope]; field_simp [p.maxAge_pos.ne']; ring
 
 private theorem methodSteps (p : Model) {P : ℝ → Prop} (initial : ∀ t ∈ Icc (-p.A₁) 0, P t)
-    (step : ∀ t ≥ 0, (∀ a ∈ Icc p.A₀ p.A₁, P (t-a)) → P t) : ∀ t ≥ -p.A₁, P t := by
+    (step : ∀ t ≥ 0, (∀ a ∈ Icc p.A₀ p.A₁, P (t - a)) → P t) : ∀ t ≥ -p.A₁, P t := by
   have slabs (n : ℕ) : ∀ t ∈ Icc (-p.A₁) (n * p.A₀), P t := by
     induction n with
     | zero => simpa using initial
     | succ n ih =>
       intro t ht
       by_cases h : t ≤ n * p.A₀
-      · exact ih t ⟨ht.1,h⟩
+      · exact ih t ⟨ht.1, h⟩
       · have h0 : 0 ≤ t := (mul_nonneg (Nat.cast_nonneg _) p.age_pos.le).trans (le_of_not_ge h)
         apply step t h0
         intro a ha
@@ -380,21 +383,21 @@ private theorem methodSteps (p : Model) {P : ℝ → Prop} (initial : ∀ t ∈ 
         rw [Nat.cast_succ, add_mul, one_mul] at ht
         exact ⟨by linarith [ha.2], by linarith [ht.2, ha.1]⟩
   intro t ht
-  obtain ⟨n,hn⟩ := exists_nat_ge (t / p.A₀)
+  obtain ⟨n, hn⟩ := exists_nat_ge (t / p.A₀)
   exact slabs n t ⟨ht, (div_le_iff₀ p.age_pos).mp hn⟩
 
 private theorem stitched {F : ℝ → ℝ} {a L : ℝ} (ha : a ≤ 0)
-    (past : ∀ x ∈ Icc a 0, ∀ y ∈ Icc a 0, |F x - F y| ≤ L * |x-y|)
-    (future : ∀ x ≥ 0, ∀ y ≥ 0, |F x - F y| ≤ L * |x-y|)
-    {x y : ℝ} (hx : a ≤ x) (hy : a ≤ y) : |F x - F y| ≤ L * |x-y| := by
+    (past : ∀ x ∈ Icc a 0, ∀ y ∈ Icc a 0, |F x - F y| ≤ L * |x - y|)
+    (future : ∀ x ≥ 0, ∀ y ≥ 0, |F x - F y| ≤ L * |x - y|)
+    {x y : ℝ} (hx : a ≤ x) (hy : a ≤ y) : |F x - F y| ≤ L * |x - y| := by
   wlog hxy : x ≤ y generalizing x y
   · simpa only [abs_sub_comm (F y) (F x), abs_sub_comm y x] using this hy hx (le_of_not_ge hxy)
   by_cases h0 : 0 ≤ x
   · exact future x h0 y (h0.trans hxy)
   by_cases h1 : y ≤ 0
-  · exact past x ⟨hx,hxy.trans h1⟩ y ⟨hy,h1⟩
+  · exact past x ⟨hx, hxy.trans h1⟩ y ⟨hy, h1⟩
   refine (abs_sub_le (F x) (F 0) (F y)).trans ?_
-  have H := add_le_add (past x ⟨hx,le_of_not_ge h0⟩ 0 ⟨ha,le_rfl⟩)
+  have H := add_le_add (past x ⟨hx, le_of_not_ge h0⟩ 0 ⟨ha, le_rfl⟩)
     (future 0 le_rfl y (le_of_not_ge h1))
   refine H.trans_eq ?_
   rw [← mul_add, abs_of_nonpos (sub_nonpos.mpr (le_of_not_ge h0)),
@@ -408,25 +411,26 @@ time. Only `A₁ ≥ A₀+1` of the two age inequalities is needed for this argu
 Sources: Arlot, Marmi and Papini, *Coupling the Yoccoz–Birkeland population model with price
 dynamics*, §2, Theorem 2.1(1), forward invariance. -/
 theorem trappingSet_forward (p : Model) {φ : Flow ℝ≥0 p.State} (hφ : p.Generates φ)
-    (hage : max (2*p.A₀) (p.A₀+1) ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) :
+    (hage : max (2 * p.A₀) (p.A₀ + 1) ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) :
     IsInvariant φ p.trappingSet := by
   intro s z hz
-  obtain ⟨N,hn,eqN,tr⟩ := hφ z
+  obtain ⟨N, hn, eqN, tr⟩ := hφ z
   have old (u : Icc (-p.A₁) (0 : ℝ)) : z.1.2 u = N u := by simpa using (tr 0).2 u
   have hi (x : ℝ) (hx : x ∈ Icc (-p.A₁) 0) : N x ∈ Icc p.floor p.ceiling := by
-    rw [← old ⟨x,hx⟩]; exact hz.1 _
+    rw [← old ⟨x, hx⟩]; exact hz.1 _
   have bounds := p.methodSteps hi (fun t ht H => by
     rw [eqN t ht]
     exact ⟨p.renewal_floor _ N hn ((le_max_right ..).trans hage) hg t H,
       (p.renewal_mem_bounds _ N t (fun _ _ => hn _)).2⟩)
+  have shift (u : Icc (-p.A₁) (0 : ℝ)) : -p.A₁ ≤ (s : ℝ) + u :=
+    u.2.1.trans (le_add_of_nonneg_left s.2)
   refine ⟨fun u => ?_, fun u v => ?_⟩
-  · rw [(tr s).2]; exact bounds _ (by linarith [u.2.1, s.2])
+  · rw [(tr s).2]; exact bounds _ (shift u)
   · rw [(tr s).2, (tr s).2]
     have H := stitched (F := N) (L := p.slope) (neg_nonpos.mpr p.maxAge_pos.le)
-      (fun x hx y hy => by rw [← old ⟨x,hx⟩, ← old ⟨y,hy⟩]; exact hz.2 ..)
+      (fun x hx y hy => by rw [← old ⟨x, hx⟩, ← old ⟨y, hy⟩]; exact hz.2 ..)
       (fun x hx y hy => by rw [eqN x hx, eqN y hy]; exact p.renewal_diff _ N hn _ _)
-      (show -p.A₁ ≤ (s : ℝ)+u by linarith [u.2.1,s.2])
-      (show -p.A₁ ≤ (s : ℝ)+v by linarith [v.2.1,s.2])
+      (shift u) (shift v)
     simpa only [add_sub_add_left_eq_sub] using H
 
 end Model
