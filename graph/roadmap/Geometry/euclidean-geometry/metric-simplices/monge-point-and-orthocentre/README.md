@@ -10,7 +10,7 @@ For $n=0$ or $n=1$, $M=O$: in the defining ratio the natural-number subtraction 
 
 ## Idea
 
-In dimension two the Monge point is the orthocentre. In higher dimensions the construction uses planes perpendicular to edges, rather than lines perpendicular to opposite faces.
+Picture the altitudes of a triangle. For a higher-dimensional simplex, picture hyperplanes in the simplex’s affine span: each is perpendicular to an edge and passes through the centroid of the remaining vertices.
 
 ## Statements
 
