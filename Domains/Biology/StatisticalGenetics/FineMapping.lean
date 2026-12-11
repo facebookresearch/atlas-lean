@@ -704,25 +704,15 @@ theorem sum_categoricalPrior_mul_colocBF (P : ColocPrior ι) (bf1 bf2 : ι → �
     (h : ColocHypothesis) :
     ∑ S ∈ Finset.univ.filter (fun S => colocHypothesis S = h),
         P.categoricalPrior S * colocBF bf1 bf2 S = colocCategoricalClosedForm P bf1 bf2 h := by
-  have key : ∀ j k : ι, (if colocHypothesis (some j, some k) = h then
-      P.categoricalPrior (some j, some k) * colocBF bf1 bf2 (some j, some k) else 0) =
-      (if h = .h4 then (if j = k then P.p12 * (bf1 j * bf2 k) else 0) else 0) +
-      (if h = .h3 then P.p1 * P.p2 * (bf1 j * bf2 k) -
-        (if j = k then P.p1 * P.p2 * (bf1 j * bf2 k) else 0) else 0) := by
-    intro j k
-    by_cases hjk : j = k <;> cases h <;>
-      simp [colocHypothesis, ColocPrior.categoricalPrior, colocBF, hjk]
-  rw [Finset.sum_filter, Fintype.sum_prod_type, Fintype.sum_option]
-  simp only [Fintype.sum_option, key, Finset.sum_add_distrib]
   cases h
-  case h3 =>
-    simp only [reduceCtorEq, ↓reduceIte, Finset.sum_const_zero, Finset.sum_sub_distrib,
-      Finset.sum_ite_eq, Finset.mem_univ, zero_add, colocHypothesis, colocCategoricalClosedForm,
-      mul_sub, Finset.mul_sum, Finset.sum_mul, mul_assoc]
-    rw [Finset.sum_comm]
+  case h0 =>
+    rw [Finset.sum_filter, Fintype.sum_prod_type]
+    simp [Fintype.sum_option, colocHypothesis, ite_eq_iff, ColocPrior.categoricalPrior, colocBF,
+      colocCategoricalClosedForm]
+  -- Away from H0 the categorical prior agrees with the cited weight, as do the closed forms.
   all_goals
-    simp [colocHypothesis, ColocPrior.categoricalPrior, colocBF, colocCategoricalClosedForm,
-      Finset.mul_sum, Finset.sum_ite_eq]
+    refine (Finset.sum_congr rfl fun S hS => ?_).trans (sum_colocWeight_mul_colocBF P bf1 bf2 _)
+    simp only [ColocPrior.categoricalPrior, ColocPrior.weight, (Finset.mem_filter.mp hS).2]
 
 
 /-- The brute-force total cited weight is the sum of the five closed forms. -/

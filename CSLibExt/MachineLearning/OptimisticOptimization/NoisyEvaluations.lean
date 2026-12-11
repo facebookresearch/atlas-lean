@@ -15,11 +15,13 @@ public import MathlibExt.Probability.RegularConditionalDistribution
 /-!
 # Noisy evaluations and the interaction of a strategy
 
-A function on a measurable space `X` is observed through noisy evaluations
-(`NoisyEvaluations X`): a Markov kernel `ν` from `X` to `[0, 1]` gives, for each point `x`, the
-law `ν_x` of the reward returned by an evaluation at `x`. The mean-payoff function is
-`meanPayoff ν x = ∫ y dν_x(y)`, a measurable function with values in `[0, 1]`, and for nonempty
-`X` the best mean payoff is `bestMeanPayoff ν = f* = ⨆ x, meanPayoff ν x`. A history of length
+The mean-payoff function of a family `(ν_x)_{x ∈ X}` of reward laws on `[0, 1]`, indexed by a set
+`X`, is `meanPayoff ν x = ∫ y dν_x(y)`, and for nonempty `X` the best mean payoff is
+`bestMeanPayoff ν = f* = ⨆ x, meanPayoff ν x`. A function on a measurable space `X` is observed
+through noisy evaluations (`NoisyEvaluations X`): a Markov kernel `ν` from `X` to `[0, 1]` gives,
+for each point `x`, the law `ν_x` of the reward returned by an evaluation at `x`; it is such a
+family, through a coercion, and its mean-payoff function is measurable with values in `[0, 1]`.
+A history of length
 `t` (`History X t`) is a sequence `(x_1, y_1, …, x_t, y_t)` of points and rewards. A strategy
 (`Strategy X`) is a sequence of probability kernels `π_t` from the histories of length `t - 1` to
 `X`, and is deterministic when its kernels are Dirac masses at measurable functions of the
@@ -31,17 +33,19 @@ the history `H_{t-1}` of the earlier rounds, the reward `Y_t` has conditional la
 
 ## Main definitions
 
-* `NoisyEvaluations X`: a Markov kernel from `X` to `[0, 1]`.
-* `meanPayoff ν`: the mean-payoff function `x ↦ ∫ y dν_x(y)`.
+* `meanPayoff ν`: the mean-payoff function `x ↦ ∫ y dν_x(y)` of a family of measures on `[0, 1]`.
 * `bestMeanPayoff ν`: the best mean payoff `f* = ⨆ x, meanPayoff ν x`, for nonempty `X`.
+* `NoisyEvaluations X`: a Markov kernel from `X` to `[0, 1]`, coerced to the family `x ↦ ν_x`.
 * `History X t`: the histories of length `t`, `Fin t → X × [0, 1]`.
 * `Strategy X`: a sequence of Markov kernels from histories to points; `Strategy.IsDeterministic`.
 * `interaction ν π n`: the law of the history of `n` rounds of the strategy `π`.
 
 ## Main statements
 
-* `measurable_meanPayoff_and_mem_Icc`: the mean-payoff function is measurable with values in
-  `[0, 1]`; `bestMeanPayoff_mem_Icc`: for nonempty `X`, the best mean payoff lies in `[0, 1]`.
+* `meanPayoff_mem_Icc`, `bestMeanPayoff_mem_Icc`: for a family of probability measures, the
+  mean-payoff function and, for nonempty `X`, the best mean payoff take values in `[0, 1]`.
+* `measurable_meanPayoff_and_mem_Icc`: the mean-payoff function of a Markov kernel is measurable
+  with values in `[0, 1]`.
 * `isProbabilityMeasure_interaction`, `interaction_succ_apply`, `map_take_interaction`: the
   interaction is a probability measure, it gives a set `A × B × E` of histories the mass
   `∫_A ∫_B ν_x(E) π_t(h, dx) ℙ_{t-1}(dh)`, and its image under the restriction to the first `m`
@@ -111,6 +115,66 @@ a map `Fin t → X × [0, 1]` whose coordinate `s` is the pair `(x_{s+1}, y_{s+1
 σ-algebra is the instance on this function type. -/
 abbrev History (X : Type*) (t : ℕ) : Type _ := Fin t → X × I
 
+section MeanPayoff
+
+variable {X : Type*}
+
+/-- **Mean-payoff function.** Let `X` be a set and `(ν_x)_{x ∈ X}` a family of measures on
+`[0, 1]`, such as the laws of the rewards at the points of `X`. Its mean-payoff function is the
+function `f : X → ℝ` given by `f(x) = ∫ y dν_x(y)`, the Bochner integral of `y ↦ y` against `ν_x`.
+When `ν_x` is a probability measure, `f(x)` is the mean of the reward at `x`.
+
+Rewards are taken in `[0, 1]`, as in the source, which takes probability laws on the reals with
+supports in `[0, 1]`. The definition accepts any measures on `[0, 1]`, and no σ-algebra on `X`:
+the source's laws are the case of probability measures, and the noisy evaluations of
+`NoisyEvaluations` the case of a Markov kernel.
+
+Source: S. Bubeck, R. Munos, G. Stoltz and Cs. Szepesvári, *X-armed bandits*, Journal of Machine
+Learning Research 12 (2011), 1655–1695, Section 2 (p. 1659). -/
+noncomputable def meanPayoff (ν : X → Measure I) (x : X) : ℝ := ∫ y, (y : ℝ) ∂ν x
+
+variable (ν : X → Measure I)
+
+theorem meanPayoff_nonneg (x : X) : 0 ≤ meanPayoff ν x :=
+  integral_nonneg fun y ↦ y.2.1
+
+variable [∀ x, IsProbabilityMeasure (ν x)]
+
+theorem meanPayoff_le_one (x : X) : meanPayoff ν x ≤ 1 := by
+  have : ∫ y, (y : ℝ) ∂ν x ≤ ∫ _y, (1 : ℝ) ∂ν x :=
+    integral_mono_of_nonneg (ae_of_all _ fun y ↦ y.2.1) (integrable_const 1)
+      (ae_of_all _ fun y ↦ y.2.2)
+  simpa [meanPayoff] using this
+
+theorem meanPayoff_mem_Icc (x : X) : meanPayoff ν x ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨meanPayoff_nonneg ν x, meanPayoff_le_one ν x⟩
+
+theorem bddAbove_range_meanPayoff : BddAbove (Set.range (meanPayoff ν)) :=
+  ⟨1, by rintro _ ⟨x, rfl⟩; exact meanPayoff_le_one ν x⟩
+
+omit [∀ x, IsProbabilityMeasure (ν x)] in
+/-- **Best mean payoff.** Let `(ν_x)_{x ∈ X}` be a family of measures on `[0, 1]` indexed by a
+nonempty set `X`, with mean-payoff function `f`. The best mean payoff is
+`f* = sup_{x ∈ X} f(x)`, the supremum in `ℝ`, taken to be `0` when the values of `f` are not
+bounded above. When every `ν_x` is a probability measure, `f` takes values in `[0, 1]`, so `f*` is
+the least upper bound of the values of `f`, the best expected reward of a single evaluation.
+
+The source defines `f*` for its probability laws; the definition accepts any family of measures
+on `[0, 1]`.
+
+Source: S. Bubeck, R. Munos, G. Stoltz and Cs. Szepesvári, *X-armed bandits*, Journal of Machine
+Learning Research 12 (2011), 1655–1695, Section 2 (p. 1659). -/
+noncomputable def bestMeanPayoff [Nonempty X] : ℝ := ⨆ x, meanPayoff ν x
+
+theorem meanPayoff_le_bestMeanPayoff [Nonempty X] (x : X) : meanPayoff ν x ≤ bestMeanPayoff ν :=
+  le_ciSup (bddAbove_range_meanPayoff ν) x
+
+theorem bestMeanPayoff_mem_Icc [Nonempty X] : bestMeanPayoff ν ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨(meanPayoff_nonneg ν (Classical.arbitrary X)).trans (meanPayoff_le_bestMeanPayoff ν _),
+    ciSup_le fun x ↦ meanPayoff_le_one ν x⟩
+
+end MeanPayoff
+
 variable {X : Type*} [MeasurableSpace X]
 
 /-- **Noisy evaluations.** Let `(X, 𝒜)` be a measurable space. Noisy evaluations on `X` are
@@ -125,33 +189,17 @@ structure NoisyEvaluations (X : Type*) [MeasurableSpace X] where
 
 attribute [instance] NoisyEvaluations.isMarkovKernel_kernel
 
-section MeanPayoff
+/-- Noisy evaluations are the family `x ↦ ν_x` of the laws of their rewards. -/
+instance : CoeFun (NoisyEvaluations X) (fun _ ↦ X → Measure I) where
+  coe ν := ν.kernel
 
-/-- **Mean-payoff function.** Let `ν` be a Markov kernel from a measurable space `X` to `[0, 1]`,
-giving noisy evaluations. Its mean-payoff function is the function `f : X → ℝ` whose value at `x`
-is the mean of the reward of an evaluation at `x`: `f(x) = ∫ y dν_x(y)`. -/
-noncomputable def meanPayoff (ν : NoisyEvaluations X) (x : X) : ℝ := ∫ y, (y : ℝ) ∂ν.kernel x
+section MeanPayoffKernel
 
 variable (ν : NoisyEvaluations X)
 
 theorem measurable_meanPayoff : Measurable (meanPayoff ν) :=
   ((measurable_subtype_coe.comp measurable_snd).stronglyMeasurable.integral_kernel_prod_right'
     (κ := ν.kernel)).measurable
-
-theorem meanPayoff_nonneg (x : X) : 0 ≤ meanPayoff ν x :=
-  integral_nonneg fun y ↦ y.2.1
-
-theorem meanPayoff_le_one (x : X) : meanPayoff ν x ≤ 1 := by
-  have : ∫ y, (y : ℝ) ∂ν.kernel x ≤ ∫ _y, (1 : ℝ) ∂ν.kernel x :=
-    integral_mono_of_nonneg (ae_of_all _ fun y ↦ y.2.1) (integrable_const 1)
-      (ae_of_all _ fun y ↦ y.2.2)
-  simpa [meanPayoff] using this
-
-theorem meanPayoff_mem_Icc (x : X) : meanPayoff ν x ∈ Set.Icc (0 : ℝ) 1 :=
-  ⟨meanPayoff_nonneg ν x, meanPayoff_le_one ν x⟩
-
-theorem bddAbove_range_meanPayoff : BddAbove (Set.range (meanPayoff ν)) :=
-  ⟨1, by rintro _ ⟨x, rfl⟩; exact meanPayoff_le_one ν x⟩
 
 /-- **The mean-payoff function is measurable with values in the unit interval.** Let `ν` be a
 Markov kernel from a measurable space `X` to `[0, 1]`. Its mean-payoff function
@@ -160,20 +208,7 @@ theorem measurable_meanPayoff_and_mem_Icc :
     Measurable (meanPayoff ν) ∧ ∀ x, meanPayoff ν x ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨measurable_meanPayoff ν, meanPayoff_mem_Icc ν⟩
 
-/-- **Best mean payoff.** Let `ν` be a Markov kernel from a nonempty measurable space `X` to
-`[0, 1]`, with mean-payoff function `f`. The best mean payoff is `f* = sup_{x ∈ X} f(x)`, the best
-expected reward of a single evaluation. As `f` takes values in `[0, 1]`, the supremum in `ℝ` is
-the least upper bound of the values of `f`. -/
-noncomputable def bestMeanPayoff [Nonempty X] : ℝ := ⨆ x, meanPayoff ν x
-
-theorem meanPayoff_le_bestMeanPayoff [Nonempty X] (x : X) : meanPayoff ν x ≤ bestMeanPayoff ν :=
-  le_ciSup (bddAbove_range_meanPayoff ν) x
-
-theorem bestMeanPayoff_mem_Icc [Nonempty X] : bestMeanPayoff ν ∈ Set.Icc (0 : ℝ) 1 :=
-  ⟨(meanPayoff_nonneg ν (Classical.arbitrary X)).trans (meanPayoff_le_bestMeanPayoff ν _),
-    ciSup_le fun x ↦ meanPayoff_le_one ν x⟩
-
-end MeanPayoff
+end MeanPayoffKernel
 
 /-- **Strategy.** Let `(X, 𝒜)` be a measurable space. A strategy is a sequence `(π_t)_{t ≥ 1}` of
 probability kernels, where `π_t` goes from the histories of length `t - 1` to `X`; as there is one

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionCompProdSumEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cf52f1a8ae9e4857b57f7082da62fa3b842e3228353c49736bcc1c3ee015750a", "rationale": "Moved `compProdSum` from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean when `compProdSum_even` was proved, preserving their names, definitions and statements. Also: Move and prove the four-fold composition-product convolution; make its existing coefficient bridge public. Also: Correct the attribution of the four-fold proof and rename the public cast lemma with an implicit tuple length. Also: Promote the Fibonacci step denominator nonvanishing fact to a public lemma and reuse it in the four-fold generating-function proof. Also: Prove the Pell–Fibonacci–tribonacci triple convolution and expose the first-part decomposition of composition-product sums. Also: Move the Pell-specific proof to its own module while retaining the general composition-sum lemmas here."}
-  ]
-}

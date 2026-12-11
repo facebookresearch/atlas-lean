@@ -76,4 +76,25 @@ example (L j : ℕ) :
     (B.val.map fun b => b ^ (j + 1) / 1 % b) = 0 := by
   simp
 
+-- Here `2` has order `10` modulo `11`, and `3 * 7 ≡ 1 (mod 10)`. Although `x = 2` is not
+-- coprime to `10`, the two digits are both `3` (from the residues `2^2 ≡ 4` and `2^6 ≡ 9`).
+example : (2 ^ (2 * 3) % 11) ^ (7 + 1) / 11 % (2 ^ (2 * 3) % 11) = 3 ∧
+    (2 ^ 2 % 11) ^ (3 + 1) / 11 % (2 ^ 2 % 11) = 3 := by decide
+
+example : (2 ^ (2 * 3) % 11) ^ (7 + 1) / 11 % (2 ^ (2 * 3) % 11) =
+    (2 ^ 2 % 11) ^ (3 + 1) / 11 % (2 ^ 2 % 11) := by
+  have horder : orderOf (2 : ZMod 11) = 10 := by
+    rw [orderOf_eq_iff (by decide : 0 < 10)]
+    decide
+  exact repetend_digit_pow_mul_eq_of_mul_modEq_one 11 2 10 2 3 7 (by decide) horder
+    (by decide) (by decide)
+
+-- In the order-one case `j = 0` is allowed. Both expressions reduce to zero in base `1`.
+example : (5 ^ (1 * 0) % 4) ^ (2 + 1) / 4 % (5 ^ (1 * 0) % 4) = 0 ∧
+    (5 ^ 1 % 4) ^ (0 + 1) / 4 % (5 ^ 1 % 4) = 0 := by decide
+
+-- At the zero modulus both digit expressions compute to zero via natural-number division.
+example : (1 ^ (2 * 3) % 0) ^ (7 + 1) / 0 % (1 ^ (2 * 3) % 0) = 0 ∧
+    (1 ^ 2 % 0) ^ (3 + 1) / 0 % (1 ^ 2 % 0) = 0 := by decide
+
 end MathlibExtTest.RepetendTable.InverseColumns

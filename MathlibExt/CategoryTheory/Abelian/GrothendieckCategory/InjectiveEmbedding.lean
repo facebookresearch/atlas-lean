@@ -7,13 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Adapted from AxiomMath/Stacks, retaining the original mathematical proof and source credits.
-Reference: StacksFrontier/CategoryTheory/Preadditive/Injective/GrothendieckFunctorial.lean
+Portions of this file are adapted from:
+
+StacksFrontier/CategoryTheory/Preadditive/Injective/GrothendieckFunctorial.lean (AxiomMath/Stacks).
 Revision: ea58435651f8d008abd1b5ec5e534e75a56957bb
 https://github.com/AxiomMath/Stacks
-Released under the Apache License, Version 2.0.
+Licensed under the Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
-Original contributors are credited by the pinned reference; port by Toskua.
+SPDX-License-Identifier: Apache-2.0
+Upstream project authors (formalization.yaml): Kenny Lau, Brian Nugent,
+Ashvin A. Swaminathan, Yunzhou Xie.
+The pinned upstream file contains no file-specific copyright or author notice.
+Adapted proof/source and API port by Toskua.
 -/
 
 module
@@ -95,6 +100,7 @@ noncomputable def embedding : C ⥤ C :=
 
 /-- The values of `CategoryTheory.IsGrothendieckAbelian.FunctorialEmbedding.embedding` are injective
 objects. -/
+@[instance]
 theorem injective_embedding_obj (X : C) : Injective ((embedding C).obj X) := by
   have hzero : (isZero_zero C).from_ X = (0 : X ⟶ (0 : C)) :=
     (isZero_zero C).eq_of_tgt _ _
@@ -104,9 +110,6 @@ theorem injective_embedding_obj (X : C) : Injective ((embedding C).obj X) := by
   rw [hzero]
   exact inferInstanceAs (Injective
     (IsGrothendieckAbelian.monoMapFactorizationDataRlp (0 : X ⟶ 0)).Z)
-
-/-- Each value of the single canonical embedding functor is an injective object. -/
-instance (X : C) : Injective ((embedding C).obj X) := injective_embedding_obj C X
 
 /-- The natural embedding of the identity functor into
   `CategoryTheory.IsGrothendieckAbelian.FunctorialEmbedding.embedding`. -/
@@ -119,11 +122,9 @@ noncomputable def unit : 𝟭 C ⟶ embedding C where
 
 /-- `CategoryTheory.IsGrothendieckAbelian.FunctorialEmbedding.unit` is a monomorphism at every
 object. -/
+@[instance]
 theorem mono_unit_app (X : C) : Mono ((unit C).app X) :=
   (functorialFactorizationData (monomorphisms C) (monomorphisms C).rlp).hi _
-
-/-- Every component of the single canonical embedding unit is monic. -/
-instance (X : C) : Mono ((unit C).app X) := mono_unit_app C X
 
 /-- A Grothendieck abelian category has an actual functorial injective embedding:
 an endofunctor with injective values and a natural componentwise monomorphism into it. -/

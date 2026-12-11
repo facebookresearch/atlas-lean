@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.PlanarGraphQueueNumberAMR54Problem0052Wanted
 /-!
 Source: E. D. Demaine, J. S. B. Mitchell and J. O'Rourke (eds.), The Open Problems Project, Problem
 52, https://topp.openproblem.net/p52. UnsolvedMath record UM-05500052 (`AMR-054-0052`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Planarity is MathlibExt's `SimpleGraph.IsPlanar`: an injective placement of the vertices in `ℝ²`
 such that the straight segments of two distinct edges meet only in common ends; by Fáry's theorem

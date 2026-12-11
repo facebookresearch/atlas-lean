@@ -187,23 +187,24 @@ theorem edge_transpose [DecidableEq V] :
   · intro edge
     exact ⟨graph.vertices_complete target, decide_eq_true edge⟩
 
+/-- **Reversing a chain.** If every step `r a b` gives a step `s b a`, then an `r`-chain of
+length $n$ from $a$ to $b$ gives an `s`-chain of length $n$ from $b$ to $a$. -/
+private theorem relatesInSteps_reverse {r s : V → V → Prop} (reverseStep : ∀ a b, r a b → s b a)
+    {a b : V} {n : Nat} (chain : Relation.RelatesInSteps r a b n) :
+    Relation.RelatesInSteps s b a n := by
+  induction chain with
+  | refl => exact Relation.RelatesInSteps.refl _
+  | tail _ _ _ _ last induction =>
+      exact Relation.RelatesInSteps.head _ _ _ _ (reverseStep _ _ last) induction
+
 /-- **Walks in the transpose are reversed walks.** For a directed adjacency graph $G$ on a
 vertex type with decidable equality, every natural number $n$ and all vertices $s$ and $t$,
 there is a walk of length $n$ from $s$ to $t$ in the transpose of $G$ if and only if there is
 a walk of length $n$ from $t$ to $s$ in $G$. -/
 theorem walk_transpose_iff [DecidableEq V] :
-    Walk graph.transpose length source target ↔ Walk graph length target source := by
-  constructor
-  · intro walk
-    induction walk with
-    | refl => exact Relation.RelatesInSteps.refl _
-    | tail _ _ _ _ last induction =>
-        exact Relation.RelatesInSteps.head _ _ _ _ (edge_transpose.mp last) induction
-  · intro walk
-    induction walk with
-    | refl => exact Relation.RelatesInSteps.refl _
-    | tail _ _ _ _ last induction =>
-        exact Relation.RelatesInSteps.head _ _ _ _ (edge_transpose.mpr last) induction
+    Walk graph.transpose length source target ↔ Walk graph length target source :=
+  ⟨relatesInSteps_reverse fun _ _ edge => edge_transpose.mp edge,
+    relatesInSteps_reverse fun _ _ edge => edge_transpose.mpr edge⟩
 
 /-- **Reachability in the transpose graph.** Let $G$ be a directed adjacency graph on a vertex
 type with decidable equality, and let $G^{\mathsf{T}}$ be its transpose. For all vertices $s$ and
@@ -211,12 +212,7 @@ $t$, $t$ is reachable from $s$ in $G^{\mathsf{T}}$ if and only if $s$ is reachab
 $G$. -/
 theorem reachable_transpose_iff [DecidableEq V] :
     graph.transpose.Reachable source target ↔ graph.Reachable target source := by
-  simp only [reachable_iff_exists_walk]
-  constructor
-  · rintro ⟨walkLength, walk⟩
-    exact ⟨walkLength, walk_transpose_iff.mp walk⟩
-  · rintro ⟨walkLength, walk⟩
-    exact ⟨walkLength, walk_transpose_iff.mpr walk⟩
+  simp only [reachable_iff_exists_walk, walk_transpose_iff]
 
 /-- **Semantic equivalence of directed adjacency graphs.** Two directed adjacency graphs $G_1$
 and $G_2$ on the same vertex type are semantically equivalent when they have the same edges: for

@@ -120,27 +120,27 @@ noncomputable def greatCircleCurve (p w : EuclideanSpace ℝ (Fin (n + 1)))
     (a t : ℝ) : EuclideanSpace ℝ (Fin (n + 1)) :=
   Real.cos (a * t) • p + Real.sin (a * t) • w
 
+/-- If `p` and `w` are orthogonal and both have norm `R`, then for all real `α`, `β`,
+`‖α • p + β • w‖ ^ 2 = (α ^ 2 + β ^ 2) * R ^ 2`. -/
+private theorem norm_sq_smul_add_smul {p w : EuclideanSpace ℝ (Fin (n + 1))}
+    (hp : ‖p‖ = R) (hw : ‖w‖ = R) (horth : inner ℝ p w = 0) (α β : ℝ) :
+    ‖α • p + β • w‖ ^ 2 = (α ^ 2 + β ^ 2) * R ^ 2 := by
+  have h : inner ℝ (α • p) (β • w) = 0 := by
+    rw [real_inner_smul_left, real_inner_smul_right, horth, mul_zero, mul_zero]
+  have hpyth : ‖α • p + β • w‖ ^ 2 = ‖α • p‖ ^ 2 + ‖β • w‖ ^ 2 := by
+    simpa only [pow_two] using norm_add_sq_eq_norm_sq_add_norm_sq_real h
+  rw [hpyth]
+  simp only [norm_smul, Real.norm_eq_abs, hp, hw, mul_pow, sq_abs]
+  ring
+
 /-- For `R > 0`, if `p` and `w` are orthogonal of norm `R`, the curve `greatCircleCurve p w a` stays
 on the sphere of radius `R` about the origin. -/
 theorem greatCircleCurve_mem_sphere
     (hR : 0 < R) {p w : EuclideanSpace ℝ (Fin (n + 1))} (hp : ‖p‖ = R)
     (hw : ‖w‖ = R) (horth : inner ℝ p w = 0) (a t : ℝ) :
     greatCircleCurve p w a t ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) R := by
-  rw [mem_sphere_norm]
-  have hsq : ‖greatCircleCurve p w a t‖ ^ 2 = R ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq]
-    simp only [greatCircleCurve, inner_add_left, inner_add_right,
-      inner_smul_left, inner_smul_right, RCLike.conj_to_real,
-      real_inner_self_eq_norm_sq, hp, hw, horth]
-    rw [show inner ℝ w p = 0 from by rw [real_inner_comm]; exact horth]
-    have htrig : Real.cos (a * t) ^ 2 + Real.sin (a * t) ^ 2 = 1 :=
-      Real.cos_sq_add_sin_sq (a * t)
-    nlinarith [htrig]
-  calc ‖greatCircleCurve p w a t‖
-      = Real.sqrt (‖greatCircleCurve p w a t‖ ^ 2) :=
-        (Real.sqrt_sq (norm_nonneg _)).symm
-    _ = Real.sqrt (R ^ 2) := by rw [hsq]
-    _ = R := Real.sqrt_sq hR.le
+  rw [mem_sphere_norm, ← pow_left_inj₀ (norm_nonneg _) hR.le two_ne_zero, greatCircleCurve,
+    norm_sq_smul_add_smul hp hw horth, Real.cos_sq_add_sin_sq, one_mul]
 
 /-- The curve `greatCircleCurve p w a` is smooth. -/
 theorem contDiff_greatCircleCurve
@@ -243,24 +243,9 @@ theorem greatCircleCurve_speed (hR : 0 < R)
     {p w : EuclideanSpace ℝ (Fin (n + 1))} (hp : ‖p‖ = R) (hw : ‖w‖ = R)
     (horth : inner ℝ p w = 0) (a t : ℝ) :
     ‖deriv (fun s => greatCircleCurve p w a s) t‖ = |a| * R := by
-  have hsq : ‖deriv (fun s => greatCircleCurve p w a s) t‖ ^ 2 =
-      (|a| * R) ^ 2 := by
-    rw [deriv_greatCircleCurve, ← real_inner_self_eq_norm_sq]
-    simp only [inner_add_left, inner_add_right, inner_smul_left,
-      inner_smul_right, RCLike.conj_to_real, real_inner_self_eq_norm_sq, hp, hw,
-      horth]
-    rw [show inner ℝ w p = 0 from by rw [real_inner_comm]; exact horth]
-    have htrig : Real.cos (a * t) ^ 2 + Real.sin (a * t) ^ 2 = 1 :=
-      Real.cos_sq_add_sin_sq (a * t)
-    have habs : (|a| * R) ^ 2 = a ^ 2 * R ^ 2 := by
-      rw [mul_pow, sq_abs]
-    rw [habs]
-    nlinarith [htrig]
-  have hnorm : ‖deriv (fun s => greatCircleCurve p w a s) t‖ =
-      Real.sqrt ((|a| * R) ^ 2) := by
-    rw [← hsq]
-    exact (Real.sqrt_sq (norm_nonneg _)).symm
-  rw [hnorm, Real.sqrt_sq_eq_abs, abs_mul, abs_of_pos hR, abs_abs]
+  rw [← pow_left_inj₀ (norm_nonneg _) (mul_nonneg (abs_nonneg a) hR.le) two_ne_zero,
+    deriv_greatCircleCurve, norm_sq_smul_add_smul hp hw horth, mul_pow |a| R, sq_abs]
+  linear_combination (a ^ 2 * R ^ 2) * Real.cos_sq_add_sin_sq (a * t)
 
 /-- For `a ≠ 0`, the curve `greatCircleCurve p w a` is periodic with period `2 π / a`. -/
 theorem greatCircleCurve_periodic
@@ -628,18 +613,9 @@ theorem range_greatCircleCurve (hR : 0 < R)
     obtain ⟨α, β, hx_eq⟩ := hx_span'
     have hx_norm : ‖x‖ = R := (mem_sphere_norm x).mp hx_sphere
     have hαβ : α ^ 2 + β ^ 2 = 1 := by
-      have h1 : inner ℝ x x = R ^ 2 := by
-        rw [real_inner_self_eq_norm_sq, hx_norm]
-      rw [← hx_eq] at h1
-      simp only [inner_add_left, inner_add_right, inner_smul_left,
-        inner_smul_right, RCLike.conj_to_real, real_inner_self_eq_norm_sq,
-        hp, hw, horth] at h1
-      rw [show inner ℝ w p = 0 from by rw [real_inner_comm]; exact horth] at h1
-      have hR2ne : (R ^ 2 : ℝ) ≠ 0 := pow_ne_zero 2 hR.ne'
-      have h2 : (α ^ 2 + β ^ 2) * R ^ 2 = 1 * R ^ 2 := by
-        rw [one_mul]
-        linear_combination h1
-      exact mul_right_cancel₀ hR2ne h2
+      have h := norm_sq_smul_add_smul hp hw horth α β
+      rw [hx_eq, hx_norm] at h
+      exact (mul_eq_right₀ (pow_ne_zero 2 hR.ne')).mp h.symm
     have hα_abs : |α| ≤ 1 := by
       apply abs_le_of_sq_le_sq _ (by norm_num : (0 : ℝ) ≤ 1)
       nlinarith [hαβ, sq_nonneg β]

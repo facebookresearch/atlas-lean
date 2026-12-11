@@ -54,6 +54,35 @@ private theorem generalizedCatalanSchroeder_coeff_square {R : Type} [CommRing R]
     omega
   simp [PowerSeries.coeff_one, hnk]
 
+/-- Let $R$ be a commutative ring, $s, t, p \in R$ and $B \in R[[X]]$. Then
+$B = pX + sX\,B + tX\,B^2$ if and only if the constant coefficient of $B$ is $0$ and, for every
+$n \ge 0$, $[X^{n+1}]B = \delta_{n,0}\,p + s\,[X^n]B + t\,[X^n]B^2$, where $\delta_{n,0}$ is
+$1$ for $n = 0$ and $0$ otherwise. -/
+private theorem generalizedCatalanSchroeder_functionalEquation_iff_coeff
+    {R : Type} [CommRing R] (s t p : R) (B : PowerSeries R) :
+    B = PowerSeries.C p * PowerSeries.X +
+      PowerSeries.C s * PowerSeries.X * B + PowerSeries.C t * PowerSeries.X * B ^ 2 ↔
+    PowerSeries.coeff 0 B = 0 ∧
+      ∀ n : ℕ, PowerSeries.coeff (n + 1) B =
+        (if n = 0 then p else 0) + s * PowerSeries.coeff n B +
+          t * PowerSeries.coeff n (B ^ 2) := by
+  have hX : PowerSeries.C p * PowerSeries.X +
+      PowerSeries.C s * PowerSeries.X * B + PowerSeries.C t * PowerSeries.X * B ^ 2 =
+        PowerSeries.X * (PowerSeries.C p + PowerSeries.C s * B + PowerSeries.C t * B ^ 2) := by
+    ring
+  rw [hX]
+  constructor
+  · intro h
+    refine ⟨by simpa using congrArg (PowerSeries.coeff 0) h, fun n => ?_⟩
+    simpa [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C] using
+      congrArg (PowerSeries.coeff (n + 1)) h
+  · rintro ⟨h0, hsucc⟩
+    apply PowerSeries.ext
+    intro n
+    cases n with
+    | zero => simp [h0]
+    | succ n => simp [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C, hsucc n]
+
 /-- **Functional equation of the generalized Catalan–Schröder recurrence.** Let $R$ be a
 commutative ring, let $s, t, p \in R$, and let $(a_n)_{n \ge 0}$ be a sequence in $R$ with
 $a_0 = 1$, $a_1 = p$ and
@@ -71,42 +100,28 @@ public theorem generalizedCatalanSchroeder_recurrence_functionalEquation
       PowerSeries.C p * PowerSeries.X +
         PowerSeries.C s * PowerSeries.X * (PowerSeries.mk a - 1) +
           PowerSeries.C t * PowerSeries.X * (PowerSeries.mk a - 1) ^ 2 := by
-  have hleft : PowerSeries.mk a - 1 =
-      PowerSeries.X * PowerSeries.C p +
-        PowerSeries.X * (PowerSeries.C s * (PowerSeries.mk a - 1)) +
-          PowerSeries.X * (PowerSeries.C t * (PowerSeries.mk a - 1) ^ 2) := by
-    apply PowerSeries.ext
-    intro n
-    cases n with
-    | zero => simp [ha0]
-    | succ n =>
-      cases n with
-      | zero => simp [ha0, ha1]
-      | succ n =>
-        simp only [map_sub, PowerSeries.coeff_mk, PowerSeries.coeff_one,
-          Nat.succ_ne_zero, ↓reduceIte, sub_zero, map_add, PowerSeries.coeff_succ_X_mul,
-          PowerSeries.coeff_C, PowerSeries.coeff_C_mul]
-        rw [generalizedCatalanSchroeder_coeff_square a ha0 n]
-        have hsum :
-            (∑ k ∈ Finset.range n, a (k + 1) * a (n - k)) =
-              ∑ k ∈ Finset.range (n + 2 - 2), a (k + 1) * a (n + 2 - k - 2) := by
-          apply Finset.sum_congr
-          · congr 1
-          · intro k hk
-            congr 2
-            simp only [Finset.mem_range] at hk
-            omega
-        rw [hsum]
-        have hn2 : n + 1 + 1 = n + 2 := by omega
-        have hn1 : n + 2 - 1 = n + 1 := by omega
-        simpa only [Nat.succ_eq_add_one, zero_add, hn2, hn1] using
-          hrec (n + 2) (by omega)
-  calc
-    PowerSeries.mk a - 1 = _ := hleft
-    _ = PowerSeries.C p * PowerSeries.X +
-          PowerSeries.C s * PowerSeries.X * (PowerSeries.mk a - 1) +
-            PowerSeries.C t * PowerSeries.X * (PowerSeries.mk a - 1) ^ 2 := by
-      ring
+  refine (generalizedCatalanSchroeder_functionalEquation_iff_coeff s t p
+    (PowerSeries.mk a - 1)).mpr ⟨by simp [ha0], fun n => ?_⟩
+  cases n with
+  | zero => simp [ha0, ha1]
+  | succ n =>
+    simp only [map_sub, PowerSeries.coeff_mk, PowerSeries.coeff_one,
+      Nat.succ_ne_zero, ↓reduceIte, sub_zero, zero_add]
+    rw [generalizedCatalanSchroeder_coeff_square a ha0 n]
+    have hsum :
+        (∑ k ∈ Finset.range n, a (k + 1) * a (n - k)) =
+          ∑ k ∈ Finset.range (n + 2 - 2), a (k + 1) * a (n + 2 - k - 2) := by
+      apply Finset.sum_congr
+      · congr 1
+      · intro k hk
+        congr 2
+        simp only [Finset.mem_range] at hk
+        omega
+    rw [hsum]
+    have hn2 : n + 1 + 1 = n + 2 := by omega
+    have hn1 : n + 2 - 1 = n + 1 := by omega
+    simpa only [Nat.succ_eq_add_one, zero_add, hn2, hn1] using
+      hrec (n + 2) (by omega)
 
 /-- **The Catalan functional equation.** Let $R$ be a commutative ring and let
 $C_R(X) = \sum_{n \ge 0} C_n X^n$ be the formal power series whose coefficients are the
@@ -224,49 +239,22 @@ private theorem generalizedCatalanSchroeder_functionalEquation_unique
     (hB' : B' = PowerSeries.C p * PowerSeries.X +
       PowerSeries.C s * PowerSeries.X * B' + PowerSeries.C t * PowerSeries.X * B' ^ 2) :
     B = B' := by
-  have hBleft : B =
-      PowerSeries.X * PowerSeries.C p + PowerSeries.X * (PowerSeries.C s * B) +
-        PowerSeries.X * (PowerSeries.C t * B ^ 2) := calc
-    B = PowerSeries.C p * PowerSeries.X +
-        PowerSeries.C s * PowerSeries.X * B +
-          PowerSeries.C t * PowerSeries.X * B ^ 2 := hB
-    _ = _ := by ring
-  have hBleft' : B' =
-      PowerSeries.X * PowerSeries.C p + PowerSeries.X * (PowerSeries.C s * B') +
-        PowerSeries.X * (PowerSeries.C t * B' ^ 2) := calc
-    B' = PowerSeries.C p * PowerSeries.X +
-        PowerSeries.C s * PowerSeries.X * B' +
-          PowerSeries.C t * PowerSeries.X * B' ^ 2 := hB'
-    _ = _ := by ring
+  obtain ⟨hB0, hBsucc⟩ :=
+    (generalizedCatalanSchroeder_functionalEquation_iff_coeff s t p B).mp hB
+  obtain ⟨hB0', hBsucc'⟩ :=
+    (generalizedCatalanSchroeder_functionalEquation_iff_coeff s t p B').mp hB'
   apply PowerSeries.ext
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     cases n with
-    | zero =>
-      have eB : PowerSeries.coeff 0 B = 0 := by
-        simpa using congrArg (PowerSeries.coeff 0) hBleft
-      have eB' : PowerSeries.coeff 0 B' = 0 := by
-        simpa using congrArg (PowerSeries.coeff 0) hBleft'
-      rw [eB, eB']
+    | zero => rw [hB0, hB0']
     | succ n =>
-      have eB : PowerSeries.coeff (n + 1) B =
-          (if n = 0 then p else 0) + s * PowerSeries.coeff n B +
-            t * PowerSeries.coeff n (B ^ 2) := by
-        simpa only [map_add, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C,
-          PowerSeries.coeff_C_mul] using
-            congrArg (PowerSeries.coeff (n + 1)) hBleft
-      have eB' : PowerSeries.coeff (n + 1) B' =
-          (if n = 0 then p else 0) + s * PowerSeries.coeff n B' +
-            t * PowerSeries.coeff n (B' ^ 2) := by
-        simpa only [map_add, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C,
-          PowerSeries.coeff_C_mul] using
-            congrArg (PowerSeries.coeff (n + 1)) hBleft'
       have hprev : PowerSeries.coeff n B = PowerSeries.coeff n B' :=
         ih n (by omega)
       have hsq : PowerSeries.coeff n (B ^ 2) = PowerSeries.coeff n (B' ^ 2) :=
         generalizedCatalanSchroeder_coeff_square_eq n fun k hk => ih k (by omega)
-      rw [eB, eB', hprev, hsq]
+      rw [hBsucc, hBsucc', hprev, hsq]
 
 /--
 **Generating function of the generalized Catalan–Schröder numbers.** Let $R$ be a commutative

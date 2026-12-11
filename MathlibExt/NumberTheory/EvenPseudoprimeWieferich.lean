@@ -71,6 +71,15 @@ private theorem ne_two_of_sq_dvd {N p : ℕ} (hN : IsEvenPseudoprime N) (hpN : p
   rw [Nat.ModEq, pow_add] at h
   norm_num at h
 
+/-- `2 ^ (N - 1) = 1` in `ZMod m` for an even pseudoprime `N` and `m ∣ N` coprime to `2`. -/
+private theorem two_pow_sub_one_eq_one_of_dvd {N m : ℕ} (hN : IsEvenPseudoprime N)
+    (hm : Nat.Coprime 2 m) (hmN : m ∣ N) : (2 : ZMod m) ^ (N - 1) = 1 := by
+  -- Cancelling the unit `2` in `2 ^ N ≡ 2 [MOD m]`.
+  have h : 2 * 2 ^ (N - 1) ≡ 2 * 1 [MOD m] := by
+    rw [← pow_succ', Nat.sub_add_cancel (Nat.one_le_of_lt hN.two_lt), mul_one]
+    exact hN.modeq.of_dvd hmN
+  simpa using (ZMod.natCast_eq_natCast_iff _ _ _).mpr (h.cancel_left_of_coprime hm.symm)
+
 /-- Every odd prime whose square divides an even pseudoprime `N` is a Wieferich prime: the order
 of `2` modulo `p ^ 2` divides both `N - 1` and `p * (p - 1)`, and it is coprime to `p`. -/
 private theorem pow_sub_one_modEq_one_of_sq_dvd {N p : ℕ} (hN : IsEvenPseudoprime N)
@@ -78,19 +87,13 @@ private theorem pow_sub_one_modEq_one_of_sq_dvd {N p : ℕ} (hN : IsEvenPseudopr
   have hN1 : 1 ≤ N := by have := hN.two_lt; omega
   have hcop : Nat.Coprime 2 (p ^ 2) :=
     ((Nat.coprime_primes Nat.prime_two hp).mpr hp2.symm).pow_right 2
-  -- Cancelling `2` in `2 ^ N ≡ 2 [MOD p ^ 2]`.
-  have hN' : 2 ^ (N - 1) ≡ 1 [MOD p ^ 2] := by
-    refine Nat.ModEq.cancel_left_of_coprime (c := 2) hcop.symm ?_
-    rw [← pow_succ', Nat.sub_add_cancel hN1, mul_one]
-    exact hN.modeq.of_dvd hpN
   -- Euler's theorem, with `φ (p ^ 2) = p * (p - 1)`.
   have heuler : 2 ^ (p * (p - 1)) ≡ 1 [MOD p ^ 2] := by
     have ht : Nat.totient (p ^ 2) = p * (p - 1) := by
       rw [Nat.totient_prime_pow hp two_pos, show 2 - 1 = 1 from rfl, pow_one]
     simpa [ht] using Nat.ModEq.pow_totient hcop
-  have hord₁ : orderOf (2 : ZMod (p ^ 2)) ∣ N - 1 := by
-    apply orderOf_dvd_of_pow_eq_one
-    simpa using (ZMod.natCast_eq_natCast_iff _ _ _).mpr hN'
+  have hord₁ : orderOf (2 : ZMod (p ^ 2)) ∣ N - 1 :=
+    orderOf_dvd_of_pow_eq_one (two_pow_sub_one_eq_one_of_dvd hN hcop hpN)
   have hord₂ : orderOf (2 : ZMod (p ^ 2)) ∣ p * (p - 1) := by
     apply orderOf_dvd_of_pow_eq_one
     simpa using (ZMod.natCast_eq_natCast_iff _ _ _).mpr heuler
@@ -153,18 +156,13 @@ evenPseudoprime_modEq_and_orderOf_odd {N p : ℕ} (hN : MathlibExt.NumberTheory.
   have hpgt : 2 < p := lt_of_le_of_ne hp.two_le hp2.symm
   have hN1 : 1 ≤ N := by omega
   have hp1 : 1 ≤ p := by omega
-  have htwo : (2 : ZMod p) ≠ 0 := by
-    intro h
-    have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-    exact (not_le_of_gt hpgt) (Nat.le_of_dvd (by decide) hd)
-  have hpowN := (ZMod.natCast_eq_natCast_iff _ _ _).mpr (hN.modeq.of_dvd hpN)
-  push_cast at hpowN
-  have hpow : (2 : ZMod p) ^ (N - 1) = 1 := by
-    apply mul_right_cancel₀ htwo
-    rw [← pow_succ, Nat.sub_add_cancel hN1, hpowN, one_mul]
+  have hpodd : Odd p := hp.eq_two_or_odd'.resolve_left hp2
+  have hcop₂ : Nat.Coprime 2 p := Nat.coprime_two_left.mpr hpodd
   let o := orderOf (2 : ZMod p)
-  have hoN : o ∣ N - 1 := orderOf_dvd_of_pow_eq_one hpow
-  have hop : o ∣ p - 1 := orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one htwo)
+  have hoN : o ∣ N - 1 := orderOf_dvd_of_pow_eq_one <|
+    EvenPseudoprimeWieferich.two_pow_sub_one_eq_one_of_dvd hN hcop₂ hpN
+  have hop : o ∣ p - 1 :=
+    ZMod.orderOf_dvd_card_sub_one ((ZMod.isUnit_iff_coprime 2 p).mpr hcop₂).ne_zero
   have hoddN : Odd (N - 1) := by
     have he := Nat.even_iff.mp hN.even
     rw [Nat.odd_iff]
@@ -189,7 +187,6 @@ evenPseudoprime_modEq_and_orderOf_odd {N p : ℕ} (hN : MathlibExt.NumberTheory.
     hodd, EvenPseudoprimeWieferich.mod_eight_of_dvd hN hp hp2 hpN, ?_⟩
   obtain ⟨q, hq⟩ := hpN
   have hqN : q ∣ N := hq ▸ dvd_mul_left q p
-  have hpodd : Odd p := hp.eq_two_or_odd'.resolve_left hp2
   have heq : Even q := (Nat.even_mul.mp (hq ▸ hN.even)).resolve_left
     (Nat.not_even_iff_odd.mpr hpodd)
   -- The even cofactor is not divisible by 4, 3, or 5.

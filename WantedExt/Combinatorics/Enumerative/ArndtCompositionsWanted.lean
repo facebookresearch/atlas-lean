@@ -79,30 +79,11 @@ public theorem_wanted arndtGF_le_mul (ℓ : ℕ) :
       (1 - PowerSeries.X ^ 2) *
         (1 - PowerSeries.X + PowerSeries.X * (1 - PowerSeries.X ^ ℓ) * PowerSeries.C Polynomial.X)
 
-/-- **Generating functions of Arndt compositions with even parts and with odd parts.** Let
-$A_E(x, y)$ and $A_O(x, y)$ be the formal power series in $x$ over $\mathbb{Z}[y]$ whose
-coefficient of $x^n y^k$ is the number of Arndt compositions of $n$ with $k$ parts, all even,
-respectively all odd. Then
-$$A_E(x, y) \left(1 - x^2 - x^4 + x^6 (1 - y^2)\right) = (1 - x^4)\left(1 - x^2 (1 - y)\right)$$
-and
-$$A_O(x, y) \left(1 - x^2 + x^6 - x^4 (1 + y^2)\right) = (1 - x^4)(1 - x^2 + x y).$$
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Corollary 7 (`jis-2025-25.3.6-cor-7`). -/
-public theorem_wanted arndtGF_even_odd_mul :
-    arndtGF (fun i => i % 2 = 0) *
-          (1 - PowerSeries.X ^ 2 - PowerSeries.X ^ 4 +
-            PowerSeries.X ^ 6 * (1 - PowerSeries.C (Polynomial.X ^ 2))) =
-        (1 - PowerSeries.X ^ 4) *
-          (1 - PowerSeries.X ^ 2 * (1 - PowerSeries.C Polynomial.X)) ∧
-      arndtGF (fun i => i % 2 = 1) *
-          (1 - PowerSeries.X ^ 2 + PowerSeries.X ^ 6 -
-            PowerSeries.X ^ 4 * (1 + PowerSeries.C (Polynomial.X ^ 2))) =
-        (1 - PowerSeries.X ^ 4) *
-          (1 - PowerSeries.X ^ 2 + PowerSeries.X * PowerSeries.C Polynomial.X)
-
 /-! ### Palindromic Arndt compositions (Section 3) -/
+
+/-- The last index $k - 1$ of a tuple with $k > 0$ parts lies in `Fin k`, that is, $k - 1 < k$. -/
+theorem downUpCompositionCount_last_lt {k : ℕ} (h : 0 < k) : k - 1 < k :=
+  Nat.sub_lt h Nat.one_pos
 
 /-- **Down/up compositions.** A down/up (descending wiggly) composition of $n$ with $k$ parts is a
 sequence $(\sigma_1, \dots, \sigma_k)$ of positive integers with sum $n$ such that
@@ -119,7 +100,7 @@ def downUpCompositionCount (n k j : ℕ) : ℕ :=
     (∀ i, 0 < c i) ∧
       (∀ i i' : Fin k, (i' : ℕ) = i + 1 →
         ((i : ℕ) % 2 = 0 → c i' < c i) ∧ ((i : ℕ) % 2 = 1 → c i < c i')) ∧
-      (if h : 0 < k then c ⟨k - 1, by omega⟩ else 0) = j).card
+      (if h : 0 < k then c ⟨k - 1, downUpCompositionCount_last_lt h⟩ else 0) = j).card
 
 /-- **Down/up compositions of 5 with two parts.** Among the down/up compositions of $5$ with two
 parts (pairs $(\sigma_1, \sigma_2)$ of positive integers with $\sigma_1 + \sigma_2 = 5$ and
@@ -237,6 +218,11 @@ public theorem_wanted downUpOddGF_eq :
           ![MvPowerSeries.X 0, MvPowerSeries.X 1, MvPowerSeries.X 0 * MvPowerSeries.X 2]
           downUpEvenGF
 
+/-- The middle index $\lfloor k/2 \rfloor$ of a tuple with $k > 0$ parts lies in `Fin k`, that is,
+$\lfloor k/2 \rfloor < k$. -/
+theorem palindromicArndtCount_middle_lt {k : ℕ} (h : 0 < k) : k / 2 < k :=
+  Nat.div_lt_self h Nat.one_lt_two
+
 /-- **Palindromic Arndt compositions.** An Arndt composition of $n$ with $k$ parts is a sequence
 $(\sigma_1, \dots, \sigma_k)$ of positive integers with sum $n$ such that
 $\sigma_{2i-1} > \sigma_{2i}$ whenever $2i \le k$; it is palindromic when
@@ -252,7 +238,7 @@ def palindromicArndtCount (n k m : ℕ) : ℕ :=
     (∀ i, 0 < c i) ∧
       (∀ i j : Fin k, (i : ℕ) % 2 = 0 → (j : ℕ) = i + 1 → c j < c i) ∧
       (∀ i j : Fin k, (i : ℕ) + j + 1 = k → c i = c j) ∧
-      (if h : 0 < k then c ⟨k / 2, by omega⟩ = m else False)).card
+      (if h : 0 < k then c ⟨k / 2, palindromicArndtCount_middle_lt h⟩ = m else False)).card
 
 /-- **Palindromic Arndt compositions of 5.** There is exactly one palindromic Arndt composition of
 $5$ with one part and middle summand $5$, exactly one with three parts and middle summand $1$,

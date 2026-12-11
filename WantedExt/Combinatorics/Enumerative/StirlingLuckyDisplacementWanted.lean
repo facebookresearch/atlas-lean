@@ -21,6 +21,10 @@ public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyPairs
 public import WantedExt.Combinatorics.Enumerative.LuckyCarsWanted
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyBounds
+public import MathlibExt.Combinatorics.Enumerative.StirlingExtremelyUnlucky
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementCardExtremelyLuckyStirling
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyMidpoint
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementExtremelyLuckyUnluckyCar
 
 /-!
 # Lucky and displacement statistics of Stirling permutations
@@ -44,117 +48,6 @@ one-based spot `p(i + 1)`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-
-/-- **Counting extremely unlucky Stirling permutations.** For every integer $n \ge 1$, the number
-of Stirling permutations $w$ of order $n$ that are extremely unlucky, that is, whose only lucky
-car is car $1$ ($\mathrm{Lucky}(w) = \{1\}$), is $(n - 1)!$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Theorem 2.7 (`jis-2024-24.6.7-thm-13`). -/
-public theorem_wanted card_extremely_unlucky_stirling (n : ℕ) (hn : 1 ≤ n) :
-    Nat.card {w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ stirlingLuckySet w = {1}} =
-      (n - 1).factorial
-
-/-- **Characterization of extremely lucky Stirling permutations.** Let $w$ be a Stirling
-permutation of order $n$, read as a parking function of length $2n$. Then $w$ has exactly $n$
-lucky cars if and only if the second occurrences of the letters of $w$ appear in decreasing
-order: for all positions $a < b$ such that $w_a$ also occurs before position $a$ and $w_b$ also
-occurs before position $b$, we have $w_b < w_a$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Proposition 2.11 (`jis-2024-24.6.7-prop-17`). -/
-public theorem_wanted stirlingLuckySet_card_eq_iff (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) :
-    (stirlingLuckySet w).card = n ↔
-      ∀ a b : Fin (2 * n), (∃ c < a, w c = w a) → (∃ c < b, w c = w b) → a < b → w b < w a
-
-/-- **Extremely lucky Stirling permutations and Dyck words.** For every natural number $n$, there
-is a bijection between the Stirling permutations $w$ of order $n$ that are extremely lucky, that
-is, whose set $\mathrm{Lucky}(w)$ of lucky cars has exactly $n$ elements, and the Dyck words of
-semilength $n$ (valid parenthesizations of $n$ pairs of parentheses).
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Theorem 2.12 (`jis-2024-24.6.7-thm-18`). -/
-public theorem_wanted extremely_lucky_stirling_equiv_dyckWord (n : ℕ) :
-    Nonempty ({w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ (stirlingLuckySet w).card = n} ≃
-      {p : DyckWord // p.semilength = n})
-
-/-- **Extremely lucky Stirling permutations are counted by the Catalan numbers.** For every
-positive integer $n$, the number of Stirling permutations $w$ of order $n$ that are extremely
-lucky, that is, whose set $\mathrm{Lucky}(w)$ of lucky cars has exactly $n$ elements, is the
-Catalan number $C_n$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Corollary 2.14 (`jis-2024-24.6.7-cor-20`). -/
-public theorem_wanted card_extremely_lucky_stirling (n : ℕ) (hn : 1 ≤ n) :
-    Nat.card {w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ (stirlingLuckySet w).card = n} =
-      catalan n
-
-/-- **A second lucky car beyond $n$ is odd.** Let $w = w_1 \cdots w_{2n}$ be a Stirling
-permutation of order $n$, read as a parking function of length $2n$, and let $x$ be a lucky car
-of $w$ such that exactly one lucky car of $w$ is smaller than $x$, so that $x$ is the
-second-smallest element of the lucky set $\mathrm{Lucky}(w)$. If $x > n$, then $x$ is odd.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Proposition 3.8 (`jis-2024-24.6.7-prop-28`). -/
-public theorem_wanted stirling_second_lucky_odd (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
-    (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (hxn : n < x) : Odd x
-
-/-- **Stirling permutations whose second lucky car is $n$.** Let $w = w_1 \cdots w_{2n}$ be a
-Stirling permutation of order $n$, read as a parking function of length $2n$, such that car $n$
-is lucky and exactly one lucky car of $w$ is smaller than $n$, so that $n$ is the second-smallest
-element of the lucky set $\mathrm{Lucky}(w)$. (a) If $n$ is even, then $w_1 = 1$, $w_n = n$ and
-$\mathrm{Lucky}(w)$ has exactly $2$ elements. (b) If $n$ is odd and $w_1 = 1$, then $w_n = n$ and
-$\mathrm{Lucky}(w)$ has exactly $2$ elements.
-
-The paper states this for an admissible lucky set $S$ and a Stirling permutation $w$ with
-$\mathrm{Lucky}(w) = S$; here it holds for every such $w$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Lemma 4.3 (`jis-2024-24.6.7-lem-34`). -/
-public theorem_wanted stirling_second_lucky_eq_n (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) (hn : n ∈ stirlingLuckySet w)
-    (hn2 : ((stirlingLuckySet w).filter (· < n)).card = 1) (i₀ iN : Fin (2 * n))
-    (hi₀ : i₀.val = 0) (hiN : iN.val + 1 = n) :
-    (Even n → w i₀ = 1 ∧ w iN = n ∧ (stirlingLuckySet w).card = 2) ∧
-      (Odd n → w i₀ = 1 → w iN = n ∧ (stirlingLuckySet w).card = 2)
-
-/-- **When $\{1, n - 1, 2n - 2\}$ is an admissible lucky set.** For every integer $n \ge 4$, the
-set $\{1, n - 1, 2n - 2\}$ is an $n$-admissible lucky set if and only if $n$ is even.
-
-As printed the claim covers all $n$, but it fails at $n = 3$: $w = 133221$ is a Stirling
-permutation of order $3$ with $\mathrm{Lucky}(w) = \{1, 2, 4\} = \{1, n - 1, 2n - 2\}$ (its cars
-park in spots $1, 3, 4, 2, 5, 6$). The paper's proof assumes $n > 3$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Proposition 4.4 (`jis-2024-24.6.7-prop-35`). -/
-public theorem_wanted isAdmissibleLuckySet_one_pred_two_mul_sub_two_iff (n : ℕ) (hn : 4 ≤ n) :
-    IsAdmissibleLuckySet n {1, n - 1, 2 * n - 2} ↔ Even n
-
-/-- **Unlucky cars of an extremely lucky Stirling permutation.** Let $w = w_1 \cdots w_{2n}$ be a
-Stirling permutation of order $n$ that is extremely lucky, that is, its set $\mathrm{Lucky}(w)$
-of lucky cars has exactly $n$ elements, and let $1 \le i \le n$. If car $j$ is unlucky and
-exactly $i - 1$ of the cars $1, \dots, j - 1$ are unlucky, then car $j$ prefers spot
-$w_j = n - i + 1$ and has displacement $d(j) = 2i - 1$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Lemma 5.7 (`jis-2024-24.6.7-lem-42`). -/
-public theorem_wanted extremely_lucky_unlucky_car (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) (hl : (stirlingLuckySet w).card = n) (i : ℕ)
-    (hi : i ∈ Finset.Icc 1 n) (j : Fin (2 * n)) (hj : j.val + 1 ∉ stirlingLuckySet w)
-    (hcount : (Finset.univ.filter fun k : Fin (2 * n) =>
-      k < j ∧ k.val + 1 ∉ stirlingLuckySet w).card = i - 1) :
-    w j = n - i + 1 ∧ stirlingDisplacement w j = 2 * i - 1
 
 /-- **Stirling permutations with $n$ nonzero displacements.** For every natural number $n$, the
 number of Stirling permutations $w$ of order $n$ in which exactly $n$ cars have nonzero

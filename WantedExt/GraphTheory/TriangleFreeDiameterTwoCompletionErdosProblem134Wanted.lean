@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.TriangleFreeDiameterTwoCompletionErdosProblem13
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #134, https://www.erdosproblems.com/134 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006735 (`EP-134`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006735 (`EP-134`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Diameter `2` is written as: distinct vertices are adjacent or have a common neighbour (for
 triangle-free graphs on `n ≥ 3` vertices this is diameter exactly `2`). Compared with the

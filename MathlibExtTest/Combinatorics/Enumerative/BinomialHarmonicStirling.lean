@@ -268,3 +268,21 @@ example : inverseOddHarmonicRhs 2 3 = -(4 / 15) := by
 example (r : ℕ) : inverseOddHarmonicRhs 0 r = 0 := by
   rw [inverseOddHarmonicRhs, ← sum_alternating_inv_centralBinom_oddHarmonic_eq_stirling 0 r]
   simp
+
+private def oddHarmonicDifferenceLhs (n r : ℕ) : ℚ :=
+  ∑ k ∈ range (n + 1), (-1) ^ k * (n.choose k : ℚ) * 4 ^ k / (k.centralBinom : ℚ) *
+    (k : ℚ) ^ r * (oddHarmonic n - oddHarmonic k)
+
+-- The would-be k = n term has a nonzero Stirling coefficient at n = r = 2.
+example : oddHarmonicDifferenceLhs 2 2 = -(4 / 3) := by
+  rw [oddHarmonicDifferenceLhs, sum_alternating_inv_centralBinom_oddHarmonic_sub_eq_stirling]
+  norm_num [sum_range_succ, oddHarmonic, Nat.stirlingSecond, Nat.centralBinom, Nat.choose]
+
+-- The k = 0 term survives at exponent zero.
+example : oddHarmonicDifferenceLhs 1 0 = 1 := by
+  rw [oddHarmonicDifferenceLhs, sum_alternating_inv_centralBinom_oddHarmonic_sub_eq_stirling]
+  norm_num [sum_range_succ, oddHarmonic, Nat.stirlingSecond, Nat.centralBinom, Nat.choose]
+
+example (r : ℕ) : oddHarmonicDifferenceLhs 0 r = 0 := by
+  rw [oddHarmonicDifferenceLhs, sum_alternating_inv_centralBinom_oddHarmonic_sub_eq_stirling]
+  simp

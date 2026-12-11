@@ -18,7 +18,9 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.QuotientGroup.Defs
-public import WantedExt.GroupTheory.NZeroGroupNTildeGroupKourovka1Problem38Wanted
+public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import Mathlib.Order.CompletePartialOrder
+public import MathlibExt.GroupTheory.NZeroGroupNTildeGroupKourovka1Problem38
 
 @[expose] public section
 
@@ -27,11 +29,12 @@ namespace MathlibExt.GroupTheory.RNTildeGroupNormalSubgroupKourovka8Problem17Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.17 (Sh. S.
-Kemkhadze). UnsolvedMath record UM-00700469 (`KOU-8.17`), dataset ulamai/UnsolvedMath v1.8.0.
+Kemkhadze). UnsolvedMath record UM-00700469 (`KOU-8.17`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `RN` is the Kurosh-Chernikov class of groups with a solvable normal system: a normal system (a
 complete chain of subgroups in which the lower member of every jump is normal in the upper one;
-`IsNormalSystem` from `WantedExt/GroupTheory/NZeroGroupNTildeGroupKourovka1Problem38Wanted.lean`)
+`IsNormalSystem` from `MathlibExt/GroupTheory/NZeroGroupNTildeGroupKourovka1Problem38.lean`)
 all of whose factors are abelian. This is an implicit convention: the Notebook keeps the Russian
 Kurosh-Chernikov name `RN`, and the English translation of Kurosh, The Theory of Groups, vol. II,
 §56 (normal systems) and §58 ("A group G is called an SN-group if it has a solvable normal system"),

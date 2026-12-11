@@ -117,14 +117,14 @@ theorem associatedGradedHilbertFunction_cast_eq_length
     {R : Type u} [CommRing R] [IsNoetherianRing R]
     (I : Ideal R) [I.IsMaximal] (n : ℕ) :
     (I.associatedGradedHilbertFunction n : ENat) =
-      Module.length R (I.AssociatedGradedPiece n) := by
+      Module.length R (I.adicGradedPiece n) := by
   let _ : Field (R ⧸ I) := Ideal.Quotient.field I
   calc
     (I.associatedGradedHilbertFunction n : ENat) =
-        Module.length (R ⧸ I) (I.AssociatedGradedPiece n) := by
+        Module.length (R ⧸ I) (I.adicGradedPiece n) := by
       simp only [associatedGradedHilbertFunction,
         Module.length_eq_finrank]
-    _ = Module.length R (I.AssociatedGradedPiece n) :=
+    _ = Module.length R (I.adicGradedPiece n) :=
       (Module.length_eq_of_surjective (S := R) (R := R ⧸ I)
         Ideal.Quotient.mk_surjective).symm
 

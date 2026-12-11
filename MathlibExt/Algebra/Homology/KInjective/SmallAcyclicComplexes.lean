@@ -7,13 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Adapted from AxiomMath/Stacks, retaining the original mathematical proof and source credits.
-Reference: StacksFrontier/Homology/Injectives/KInjective/SmallAcyclicComplexes.lean
+Portions of this file are adapted from:
+
+StacksFrontier/Homology/Injectives/KInjective/SmallAcyclicComplexes.lean (AxiomMath/Stacks).
 Revision: ea58435651f8d008abd1b5ec5e534e75a56957bb
 https://github.com/AxiomMath/Stacks
-Released under the Apache License, Version 2.0.
+Licensed under the Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
-Original contributors are credited by the pinned reference; port by Toskua.
+SPDX-License-Identifier: Apache-2.0
+Upstream project authors (formalization.yaml): Kenny Lau, Brian Nugent,
+Ashvin A. Swaminathan, Yunzhou Xie.
+The pinned upstream file contains no file-specific copyright or author notice.
+Adapted proof/source and API port by Toskua.
 -/
 
 module
@@ -483,8 +488,8 @@ theorem exists_small_boundedAbove_acyclic_subcomplex
   simpa [hg₀] using hg.symm
 
 /-- Every acyclic complex is an epimorphic image of a `w`-small coproduct of bounded-above
-acyclic complexes whose numbers of subobjects are bounded by `acyclicComplexSizeBound C` in
-the same Grothendieck colimit universe `w`. -/
+acyclic complexes each of whose terms has at most `acyclicComplexSizeBound C` subobjects,
+counted in the same Grothendieck colimit universe `w`. -/
 theorem exists_epi_coproduct_small_boundedAbove_acyclic
     (M : CochainComplex C ℤ) (hM : M.Acyclic) :
     ∃ (I : Type w) (N : I → CochainComplex C ℤ)

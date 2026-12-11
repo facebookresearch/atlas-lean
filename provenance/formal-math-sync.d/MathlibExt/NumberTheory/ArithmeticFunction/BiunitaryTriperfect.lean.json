@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/BiunitaryTriperfect.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "db79e95654076d78d0dc3895eec1933d80ba2f96a43c338b5586736f35ec0d06", "rationale": "Move and prove the prime factor alternatives for the biunitary divisor sum at powers of three (Yamada, Lemma 6), reusing the prime-power sum and the Bang–Zsigmondy theorem. Also: Prove the exponent-three exclusion (Yamada, Lemma 12) and expose the shared divisor-sum formula and exact-prime-power bounds. Also: Keep the list bounds and prime-divisibility helper private, and reuse the existing prime-power value lemmas. Also: Prove the exponent-five exclusion (Yamada, Lemma 10) and expose the shared divisor-sum formula, reusing the existing exact-prime-power bounds. Also: Keep the list bounds and prime-divisibility helper private, and reuse the existing prime-power value lemmas. Also: Prove the exponent-four exclusion (Yamada, Lemma 13), reusing the existing exact-prime-power bounds and prime-power value lemmas. Also: List Lemmas 12 and 13 among the module's main statements."}
-  ]
-}

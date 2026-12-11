@@ -54,6 +54,17 @@ vectors and strategies one to one. When `0 < m` the feasible set itself is unbou
 * `IsRowLPOptimal.exists_isMaximinStrategy`: the weight block of every optimal point of the
   row program is a maximin strategy; `IsColLPOptimal.exists_isMinimaxStrategy` is the column
   analogue.
+* `rowObjective_le_colObjective`, `optimal_of_feasible_of_objective_eq`,
+  `rowObjective_le_value`, `value_le_colObjective`: weak duality for the two programs; equal
+  feasible objectives certify both; every feasible pair brackets the value.
+* `matrixGameValue_eq_of_certificate`: a row strategy guaranteeing `t` against every column and
+  a column strategy conceding at most `t` to every row certify the value `t` and both
+  strategies as optimal.
+* `isMaximinStrategy_iff`, `isMinimaxStrategy_iff`: with `m, n ≥ 1`, a strategy is optimal iff
+  it guarantees, respectively concedes at most, the value against every pure reply.
+* `matrixGameValue_add_const`, `isMaximinStrategy_add_const_iff`,
+  `isMinimaxStrategy_add_const_iff`, `isMixedNash_add_const_of_optimal`: adding a constant to
+  every entry adds it to the value and changes neither optimal set.
 * `matrixGameValue_rockPaperScissors` and `rockPaperScissors_uniform_optimal`:
   rock-paper-scissors has value zero, and the uniform strategy is optimal for both players.
 
@@ -768,6 +779,167 @@ theorem IsColLPOptimal.exists_isMinimaxStrategy
         le_rfl
   refine ⟨q, hq, ?_⟩
   exact heq
+
+/-! ### Certificates, optimal strategies and constant shifts -/
+
+/-- **Weak duality for the two programs.** Every row-feasible objective is at most every
+column-feasible objective. -/
+theorem rowObjective_le_colObjective {A : Matrix (Fin m) (Fin n) ℝ} {x : Fin (m + 2) → ℝ}
+    {y : Fin (n + 2) → ℝ} (hx : IsRowLPFeasible A x) (hy : IsColLPFeasible A y) :
+    splitObjective m ⬝ᵥ x ≤ splitObjective n ⬝ᵥ y :=
+  MathlibExt.Analysis.Convex.LPWeakDuality.weak_linear_programming_duality
+    (rowLPMatrix A) (splitObjective n) (splitObjective m) hx.1 hx.2 hy.1 hy.2
+
+/-- **Equal feasible objectives certify both programs.** A row-feasible and a column-feasible
+point with equal objectives are optimal for their programs. -/
+theorem optimal_of_feasible_of_objective_eq {A : Matrix (Fin m) (Fin n) ℝ}
+    {x : Fin (m + 2) → ℝ} {y : Fin (n + 2) → ℝ} (hx : IsRowLPFeasible A x)
+    (hy : IsColLPFeasible A y) (h : splitObjective m ⬝ᵥ x = splitObjective n ⬝ᵥ y) :
+    IsRowLPOptimal A x ∧ IsColLPOptimal A y := by
+  obtain ⟨h₁, h₂⟩ :=
+    MathlibExt.Analysis.Convex.LPCertificate.feasible_pair_equal_objectives_optimal
+      (rowLPMatrix A) (splitObjective n) (splitObjective m) hx.1 hx.2 hy.1 hy.2 h
+  exact ⟨⟨hx, h₁⟩, ⟨hy, h₂⟩⟩
+
+/-- With at least one row and one column, every row-feasible objective is at most the value. -/
+theorem rowObjective_le_value (hm : 0 < m) (hn : 0 < n) {A : Matrix (Fin m) (Fin n) ℝ}
+    {x : Fin (m + 2) → ℝ} (hx : IsRowLPFeasible A x) :
+    splitObjective m ⬝ᵥ x ≤ matrixGameValue A := by
+  obtain ⟨-, y, -, hy, -, hyv⟩ := exists_isRowLPOptimal_isColLPOptimal hm hn A
+  exact hyv ▸ rowObjective_le_colObjective hx hy.1
+
+/-- With at least one row and one column, the value is at most every column-feasible
+objective. -/
+theorem value_le_colObjective (hm : 0 < m) (hn : 0 < n) {A : Matrix (Fin m) (Fin n) ℝ}
+    {y : Fin (n + 2) → ℝ} (hy : IsColLPFeasible A y) :
+    matrixGameValue A ≤ splitObjective n ⬝ᵥ y := by
+  obtain ⟨x, -, hx, -, hxv, -⟩ := exists_isRowLPOptimal_isColLPOptimal hm hn A
+  exact hxv ▸ rowObjective_le_colObjective hx.1 hy
+
+/-- **Game-level certificate.** If the row strategy `p` guarantees at least `t` against every
+column and the column strategy `q` concedes at most `t` to every row, then `t` is the value of
+the game, `p` is a maximin strategy and `q` is a minimax strategy. -/
+theorem matrixGameValue_eq_of_certificate {A : Matrix (Fin m) (Fin n) ℝ}
+    (p : StdSimplex ℝ (Fin m)) (q : StdSimplex ℝ (Fin n)) {t : ℝ}
+    (hp : ∀ j, t ≤ (p.weights ᵥ* A) j) (hq : ∀ i, (A *ᵥ q.weights) i ≤ t) :
+    matrixGameValue A = t ∧ IsMaximinStrategy A p ∧ IsMinimaxStrategy A q := by
+  obtain ⟨hxo, hyo⟩ := optimal_of_feasible_of_objective_eq (isRowLPFeasible_splitLift A p hp)
+    (isColLPFeasible_splitLift A q hq)
+    (by rw [splitObjective_dotProduct_splitLift, splitObjective_dotProduct_splitLift])
+  have hv := hxo.objective_eq
+  rw [splitObjective_dotProduct_splitLift] at hv
+  obtain ⟨p', hp', hmax⟩ := hxo.exists_isMaximinStrategy
+  obtain ⟨q', hq', hmin⟩ := hyo.exists_isMinimaxStrategy
+  have ep : p' = p := StdSimplex.ext (Finsupp.ext fun i => by rw [hp' i, splitLift_castAdd])
+  have eq : q' = q := StdSimplex.ext (Finsupp.ext fun j => by rw [hq' j, splitLift_castAdd])
+  exact ⟨hv.symm, ep ▸ hmax, eq ▸ hmin⟩
+
+/-- Helper: the payoff of `p` against the pure column `j` is `(pᵀA)ⱼ`. -/
+private theorem payoff_single_right (A : Matrix (Fin m) (Fin n) ℝ) (p : StdSimplex ℝ (Fin m))
+    (j : Fin n) : p.weights ⬝ᵥ (A *ᵥ (StdSimplex.single j).weights) = (p.weights ᵥ* A) j := by
+  rw [Matrix.dotProduct_mulVec]
+  simp [dotProduct, StdSimplex.weights_single, Finsupp.single_apply]
+
+/-- Helper: the payoff of the pure row `i` against `q` is `(Aq)ᵢ`. -/
+private theorem payoff_single_left (A : Matrix (Fin m) (Fin n) ℝ) (q : StdSimplex ℝ (Fin n))
+    (i : Fin m) : (StdSimplex.single i).weights ⬝ᵥ (A *ᵥ q.weights) = (A *ᵥ q.weights) i := by
+  simp [dotProduct, StdSimplex.weights_single, Finsupp.single_apply]
+
+/-- **Maximin strategies are those guaranteeing the value.** With at least one row and one
+column, `p` is a maximin strategy iff `matrixGameValue A ≤ (pᵀA)ⱼ` for every column `j`. -/
+theorem isMaximinStrategy_iff (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+    (p : StdSimplex ℝ (Fin m)) :
+    IsMaximinStrategy A p ↔ ∀ j, matrixGameValue A ≤ (p.weights ᵥ* A) j := by
+  constructor
+  · intro h j
+    have hle : (⨅ q : StdSimplex ℝ (Fin n), p.weights ⬝ᵥ (A *ᵥ q.weights)) ≤
+        p.weights ⬝ᵥ (A *ᵥ (StdSimplex.single j).weights) :=
+      ciInf_le (bddBelow_payoff_left A p) _
+    rw [h, payoff_single_right] at hle
+    exact hle
+  · intro h
+    obtain ⟨-, y, -, hy, -, hyv⟩ := exists_isRowLPOptimal_isColLPOptimal hm hn A
+    obtain ⟨q, -, hq⟩ := hy.1.exists_stdSimplex
+    rw [hyv] at hq
+    exact (matrixGameValue_eq_of_certificate p q h hq).2.1
+
+/-- **Minimax strategies are those conceding at most the value.** With at least one row and one
+column, `q` is a minimax strategy iff `(Aq)ᵢ ≤ matrixGameValue A` for every row `i`. -/
+theorem isMinimaxStrategy_iff (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+    (q : StdSimplex ℝ (Fin n)) :
+    IsMinimaxStrategy A q ↔ ∀ i, (A *ᵥ q.weights) i ≤ matrixGameValue A := by
+  constructor
+  · intro h i
+    have hle : (StdSimplex.single i).weights ⬝ᵥ (A *ᵥ q.weights) ≤
+        ⨆ p : StdSimplex ℝ (Fin m), p.weights ⬝ᵥ (A *ᵥ q.weights) :=
+      le_ciSup (bddAbove_payoff_right A q) _
+    rw [IsMinimaxStrategy, ← matrixGame_minimax hm hn A] at h
+    rw [h, payoff_single_left] at hle
+    exact hle
+  · intro h
+    obtain ⟨x, -, hx, -, hxv, -⟩ := exists_isRowLPOptimal_isColLPOptimal hm hn A
+    obtain ⟨p, -, hp⟩ := hx.1.exists_stdSimplex
+    rw [hxv] at hp
+    exact (matrixGameValue_eq_of_certificate p q hp h).2.2
+
+/-- Adding `c` to every entry adds `c` to every column payoff `(pᵀA)ⱼ` of a row strategy. -/
+theorem weights_vecMul_add_const (A : Matrix (Fin m) (Fin n) ℝ) (c : ℝ)
+    (p : StdSimplex ℝ (Fin m)) (j : Fin n) :
+    (p.weights ᵥ* (A + Matrix.of fun _ _ => c)) j = (p.weights ᵥ* A) j + c := by
+  rw [Matrix.vecMul_add, Pi.add_apply]
+  congr 1
+  simp only [Matrix.vecMul, dotProduct, Matrix.of_apply]
+  rw [← Finset.sum_mul, p.total_of_fintype, one_mul]
+
+/-- Adding `c` to every entry adds `c` to every row payoff `(Aq)ᵢ` against a column strategy. -/
+theorem add_const_mulVec_weights (A : Matrix (Fin m) (Fin n) ℝ) (c : ℝ)
+    (q : StdSimplex ℝ (Fin n)) (i : Fin m) :
+    ((A + Matrix.of fun _ _ => c) *ᵥ q.weights) i = (A *ᵥ q.weights) i + c := by
+  rw [Matrix.add_mulVec, Pi.add_apply]
+  congr 1
+  simp only [Matrix.mulVec, dotProduct, Matrix.of_apply]
+  rw [← Finset.mul_sum, q.total_of_fintype, mul_one]
+
+/-- **Shift invariance of the value.** For a real `m × n` matrix with `m, n ≥ 1` and a real `c`,
+adding `c` to every entry adds `c` to the value. -/
+theorem matrixGameValue_add_const (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+    (c : ℝ) : matrixGameValue (A + Matrix.of fun _ _ => c) = matrixGameValue A + c := by
+  obtain ⟨x, y, hx, hy, hxv, hyv⟩ := exists_isRowLPOptimal_isColLPOptimal hm hn A
+  obtain ⟨p, -, hp⟩ := hx.1.exists_stdSimplex
+  obtain ⟨q, -, hq⟩ := hy.1.exists_stdSimplex
+  rw [hxv] at hp
+  rw [hyv] at hq
+  exact (matrixGameValue_eq_of_certificate p q
+    (fun j => by rw [weights_vecMul_add_const]; linarith [hp j])
+    (fun i => by rw [add_const_mulVec_weights]; linarith [hq i])).1
+
+/-- **Shift invariance of the maximin strategies.** With `m, n ≥ 1`, adding a constant to every
+entry does not change which row strategies are maximin. -/
+theorem isMaximinStrategy_add_const_iff (hm : 0 < m) (hn : 0 < n)
+    (A : Matrix (Fin m) (Fin n) ℝ) (c : ℝ) (p : StdSimplex ℝ (Fin m)) :
+    IsMaximinStrategy (A + Matrix.of fun _ _ => c) p ↔ IsMaximinStrategy A p := by
+  rw [isMaximinStrategy_iff hm hn, isMaximinStrategy_iff hm hn, matrixGameValue_add_const hm hn]
+  simp only [weights_vecMul_add_const, add_le_add_iff_right]
+
+/-- **Shift invariance of the minimax strategies.** With `m, n ≥ 1`, adding a constant to every
+entry does not change which column strategies are minimax. -/
+theorem isMinimaxStrategy_add_const_iff (hm : 0 < m) (hn : 0 < n)
+    (A : Matrix (Fin m) (Fin n) ℝ) (c : ℝ) (q : StdSimplex ℝ (Fin n)) :
+    IsMinimaxStrategy (A + Matrix.of fun _ _ => c) q ↔ IsMinimaxStrategy A q := by
+  rw [isMinimaxStrategy_iff hm hn, isMinimaxStrategy_iff hm hn, matrixGameValue_add_const hm hn]
+  simp only [add_const_mulVec_weights, add_le_add_iff_right]
+
+/-- An optimal pair of `A` is a mixed Nash equilibrium of the zero-sum game `A` and of the
+shifted game `A + c`, for every real `c`. -/
+theorem isMixedNash_add_const_of_optimal (hm : 0 < m) (hn : 0 < n)
+    {A : Matrix (Fin m) (Fin n) ℝ} {p : StdSimplex ℝ (Fin m)} {q : StdSimplex ℝ (Fin n)}
+    (hp : IsMaximinStrategy A p) (hq : IsMinimaxStrategy A q) (c : ℝ) :
+    MixedNashExistence.IsMixedNash (zeroSumPayoffs A) (zeroSumProfile p q) ∧
+      MixedNashExistence.IsMixedNash (zeroSumPayoffs (A + Matrix.of fun _ _ => c))
+        (zeroSumProfile p q) :=
+  ⟨matrixGame_isMixedNash_of_optimal hm hn hp hq,
+    matrixGame_isMixedNash_of_optimal hm hn ((isMaximinStrategy_add_const_iff hm hn A c p).2 hp)
+      ((isMinimaxStrategy_add_const_iff hm hn A c q).2 hq)⟩
 
 /-- The payoff matrix of rock-paper-scissors for the row player, with the actions ordered rock,
 paper, scissors: a win pays `1`, a loss `-1` and a tie `0`. -/
