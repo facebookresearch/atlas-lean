@@ -123,7 +123,7 @@ theorem rotatedCoords_sq_dist (t : ℝ) (p q : EuclideanSpace ℝ (Fin 2)) :
       ((rotatedCoords t p).2 - (rotatedCoords t q).2) ^ 2 = dist p q ^ 2 := by
   have hs : √(1 + t ^ 2) ^ 2 = 1 + t ^ 2 := Real.sq_sqrt (by positivity)
   rw [EuclideanSpace.dist_eq, Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg _),
-    Fin.sum_univ_two]
+    Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
   simp only [rotatedCoords]
   rw [div_sub_div_same, div_sub_div_same, div_pow, div_pow, hs, ← add_div,
     div_eq_iff (show 1 + t ^ 2 ≠ 0 by positivity)]
@@ -153,7 +153,7 @@ theorem onUnitCircle_rotatedCoords_iff (t : ℝ) (c p : EuclideanSpace ℝ (Fin 
 `(x, y) ↦ (x + t * y, y)` gives them the same abscissa. -/
 theorem rotatedCoords_fst_eq_iff (t : ℝ) (p q : EuclideanSpace ℝ (Fin 2)) :
     (rotatedCoords t p).1 = (rotatedCoords t q).1 ↔ p 0 + t * p 1 = q 0 + t * q 1 :=
-  div_left_inj' (by positivity)
+  div_left_inj₀ (by positivity)
 
 end MathlibExt.Geometry.UnitCircleIncidence
 
