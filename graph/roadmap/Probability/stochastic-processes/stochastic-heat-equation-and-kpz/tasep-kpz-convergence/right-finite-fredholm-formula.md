@@ -28,12 +28,17 @@ $$
 \mathbb P\bigl(X_t(n_j)>a_j\text{ for all }j\bigr)=\det\bigl(I-\overline\chi_a K_t\overline\chi_a\bigr)_{\ell^2(\{n_1,\ldots,n_m\}\times\mathbb Z)}.
 $$
 
+Here the determinant is the counting-measure Fredholm series (A.1) for the negative of the cutoff kernel. The series is evaluated on the cutoff kernel, with the determinant-preserving conjugation used in Appendix D when needed for a trace-class operator.
+
 ## Depends on
 
 - [TASEP as the rate-one right-jump exclusion process](../../interacting-particle-systems/asymmetric-simple-exclusion-process-definition.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 - [Geometric trials distribution](../../../distributions/discrete/geometric-distribution/geometric-trials-pmf.md)
 - [Expected value](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Measurable characteristic function](../../../../MeasureTheory/measurable-spaces/pointwise-bounded-measurable-functions-and-unifo/indicator.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Trace-class operators](../../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
 
 ## Proof depends on
@@ -46,4 +51,4 @@ Link the biorthogonal formula of Theorem 2.1, Theorem 2.2’s solution of the bi
 
 ## Sources
 
-- K. Matetski, J. Quastel and D. Remenik, *The KPZ fixed point*, Acta Math. 227 (2021), 115–203, [DOI](https://doi.org/10.4310/ACTA.2021.v227.n1.a3), [published PDF](https://par.nsf.gov/servlets/purl/10332314); §2, p. 120 for particle labels, (2.4), p. 121 for the multiplication operator, (2.6), p. 122 for $Q$, (2.24) and Lemma 2.4, p. 127, Theorem 2.6 and (2.27)–(2.31), p. 128, and (A.1), p. 168. Theorem 2.1 credits Borodin–Ferrari–Prähofer–Sasamoto (reference [10]); §2.1 also credits Sasamoto [54].
+- K. Matetski, J. Quastel and D. Remenik, *The KPZ fixed point*, Acta Math. 227 (2021), 115–203, [DOI](https://doi.org/10.4310/ACTA.2021.v227.n1.a3), [published PDF](https://par.nsf.gov/servlets/purl/10332314); §2, p. 120 for particle labels, (2.4), p. 121 for the multiplication operator, (2.6), p. 122 for $Q$, (2.24) and Lemma 2.4, p. 127, Theorem 2.6 and (2.27)–(2.31), p. 128; the Fredholm series (A.1), p. 168; and Theorem D.1 and the weighted estimates for (2.12) in Appendix D, pp. 194–195 and 198–200. Theorem 2.1 credits Borodin–Ferrari–Prähofer–Sasamoto (reference [10]); §2.1 also credits Sasamoto [54].
