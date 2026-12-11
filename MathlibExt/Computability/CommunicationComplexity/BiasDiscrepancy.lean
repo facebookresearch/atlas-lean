@@ -22,10 +22,9 @@ from a finite joint distribution $\mu$. If some bit accounts for at least a $1-\
 fraction of the mass of $S$, the absolute signed mass of $S$ is at least
 $(1-2\varepsilon)\mu(S)$. The mass formulation includes $\mu(S)=0$.
 
-Source: Rao and Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft of 2016-02-22, Chapter 5, Fact 5.1, p. 63, stated
-there for rectangles and cylinder intersections. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The signed-mass inequality is proved here. -/
 theorem discrepancy_ge_of_biased {X Y : Type*} (μ : StdSimplex ℝ (X × Y)) (g : X → Y → Bool)
     (S : Finset (X × Y)) (b : Bool) (ε : ℝ)
     (h : (1 - ε) * (∑ z ∈ S, μ.weights z) ≤ ∑ z ∈ S, if g z.1 z.2 = b then μ.weights z else 0) :
