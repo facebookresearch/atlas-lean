@@ -13,10 +13,8 @@ Derivatives at the ends are taken from inside the interval. For either choice, $
 ## Depends on
 
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): here the order is two on a closed interval.
-
-## Expansion
-
-Attach the one-sided derivative facts at interval endpoints expressed by `HasDerivWithinAt` for Lebl’s boundary conditions in §4.1.2, p. 190.
+- [Right derivative of the pressure](../../../../StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/pressure-right-deriv.md): its definition for a real function gives the inward derivative at $a$.
+- [Left derivative of the pressure](../../../../StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/pressure-left-deriv.md): its definition for a real function gives the inward derivative at $b$.
 
 ## Sources
 
