@@ -42,7 +42,7 @@ private theorem pair_two (v w : Fin n → ℝ) (Z : Matrix (Fin n) (Fin n) ℝ) 
     v ⬝ᵥ (Matrix.single i j 1 *ᵥ (Z *ᵥ (Matrix.single k l 1 *ᵥ w))) =
       v i * Z j k * w l := by
   rw [pair_single, Matrix.single_mulVec_eq, Matrix.mulVec_smul, Matrix.mulVec_single_one]
-  simp [Matrix.col, mul_comm, mul_left_comm, mul_assoc]
+  simp [Matrix.col, mul_comm, mul_left_comm]
 
 /-- For a real stage projection matrix `A`, suppose `A w = lam w` and `vᵀ w = 1`.
 Let `Z` be its reduced resolvent at `lam`, specified by `(lam I - A) Z = I - w vᵀ`
@@ -70,15 +70,17 @@ theorem entry_sensitivities (A Z : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (v w 
   have hZ (u : Fin n → ℝ) : lam • Z *ᵥ u - A *ᵥ Z *ᵥ u = u - (v ⬝ᵥ u) • w := by
     have hh := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M *ᵥ u) hz
     simpa [← Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec,
-      Matrix.vecMulVec_mulVec, MulOpposite.op_smul_eq_smul] using hh
+      Matrix.vecMulVec_mulVec] using hh
   have hp (u : Fin n → ℝ) : v ⬝ᵥ Z *ᵥ u = 0 := by rw [dotProduct_mulVec, hvz, zero_dotProduct]
   obtain ⟨l, W, l0, W0, hl, hW, eqn, first, second⟩ :=
     EigenpairPerturbation.exists_branch (T A) (T Z) lam w p hw hn hZ hp
   have hl' : ContDiffAt ℝ 2 l (T 0) := by simpa using hl
   have hW' : ContDiffAt ℝ 2 W (T 0) := by simpa using hW
+  have dT : fderiv ℝ (⇑T) = fun _ => T := funext fun _ => T.hasFDerivAt.fderiv
   refine ⟨l ∘ T, W ∘ T, by simpa using l0, by simpa using W0,
     hl'.comp 0 T.contDiff.contDiffAt, hW'.comp 0 T.contDiff.contDiffAt, ?_, ?_, ?_⟩
-  · have tend : Tendsto T (𝓝 0) (𝓝 0) := by simpa using (T.continuousAt (x := 0))
+  · have tend : Tendsto T (𝓝 0) (𝓝 0) := by
+      simpa using (T.continuous.continuousAt : ContinuousAt (⇑T) 0).tendsto
     filter_upwards [tend eqn] with H hH
     change (T (A + H)) (W (T H)) = l (T H) • W (T H) ∧ p (W (T H)) = 1
     rw [map_add]
@@ -87,12 +89,14 @@ theorem entry_sensitivities (A Z : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (v w 
     have dx := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ →L[ℝ] ℝ => M (Matrix.single i j 1))
       ((hl'.differentiableAt (by simp)).hasFDerivAt.comp 0 T.hasFDerivAt).fderiv
     refine dx.trans ?_
-    simpa only [ContinuousLinearMap.comp_apply, map_zero] using
-      ((first (T (Matrix.single i j 1))).1.trans (pair_single v w i j))
+    change fderiv ℝ l (T 0) (T (Matrix.single i j 1)) = _
+    rw [map_zero]
+    exact (first (T (Matrix.single i j 1))).1.trans (pair_single v w i j)
   · intro i j k l'
     refine (SecondDifferential.comp_apply (f := ⇑T) T.contDiff.contDiffAt hl'
       (Matrix.single i j 1) (Matrix.single k l' 1)).trans ?_
-    simp only [T.fderiv, map_zero, fderiv_const_apply, zero_apply, add_zero, second]
+    rw [dT, fderiv_const_apply, map_zero, second]
+    simp only [zero_apply, map_zero, add_zero]
     exact congrArg₂ (· + ·) (pair_two v w Z i j k l') (pair_two v w Z k l' i j)
 
 end PopulationGrowth

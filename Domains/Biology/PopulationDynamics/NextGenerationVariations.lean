@@ -82,6 +82,8 @@ theorem fertility_variations (F N H K : Matrix (Fin n) (Fin n) ℝ) :
       fderiv ℝ (fderiv ℝ (fun X => X * N)) F H K = 0 := by
   let L := (ContinuousLinearMap.mul ℝ (Mat n)).flip N
   change fderiv ℝ L F H = _ ∧ fderiv ℝ (fderiv ℝ L) F H K = _
-  simp [L.fderiv, L]
+  have d : fderiv ℝ (⇑L) = fun _ => L := funext fun _ => L.hasFDerivAt.fderiv
+  rw [d, fderiv_const_apply]
+  exact ⟨rfl, rfl⟩
 
 end PopulationGrowth
