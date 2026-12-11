@@ -26,7 +26,7 @@ The column rank of this combined table is the product of the original column ran
 Empty row or column sets are allowed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+*Communication Complexity and Applications*.
 K. B. Petersen and M. S. Pedersen, [*The Matrix
 Cookbook*](https://www2.imm.dtu.dk/pubdb/edoc/imm3274.pdf), 15 November 2012, Eq. (514), p.
 60, gives rank multiplicativity for Kronecker products. The arbitrary-field column-rank
