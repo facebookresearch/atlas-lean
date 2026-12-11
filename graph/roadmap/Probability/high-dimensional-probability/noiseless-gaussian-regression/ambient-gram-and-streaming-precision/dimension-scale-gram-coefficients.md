@@ -16,7 +16,7 @@ $$
 
 ## Depends on
 
-None.
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
 

@@ -33,11 +33,17 @@ as an extended nonnegative inequality, allowing an infinite integral on the righ
 
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
 - [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
 - [Exact Gaussian projection density under ambient ball growth](exact-density.md)
 - [Hölder’s inequality for nonnegative integrals](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
+
+## Expansion
+
+State the restriction of the completed reference measure back to the original sigma-algebra, the lower-integral and $L^p$-norm identities under completion, and the agreement of densities against the original and completed measures on reference-null-measurable sets. The source prerequisites include `trim_completion`, `lintegral_completion`, `eLpNorm_completion` and `withDensity_completion_apply`.
 
 ## Sources
 

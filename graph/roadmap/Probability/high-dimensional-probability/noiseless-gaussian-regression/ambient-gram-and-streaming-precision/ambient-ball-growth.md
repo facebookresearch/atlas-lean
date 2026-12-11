@@ -11,7 +11,8 @@ where the right side is embedded in the extended nonnegative reals. The centers 
 
 ## Depends on
 
-None.
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
 

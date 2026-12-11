@@ -11,11 +11,15 @@ There is no linear-independence or finite-dimensionality assumption on the space
 
 ## Depends on
 
-None.
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on
 
 - [Gram–Schmidt diagonal identity](../../../../LinearAlgebra/matrix-decompositions/inner-gram-schmidt-eq-norm-sq.md)
+
+## Expansion
+
+State the determinant of the original Gram matrix as the product of squared Gram–Schmidt residual norms, including dependent and empty tuples (`det_gram_eq_prod_gramSchmidt`). The diagonal inner-product identity linked above does not state that determinant formula.
 
 ## Sources
 

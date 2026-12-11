@@ -15,12 +15,18 @@ The measures are restricted to a common closed ball, not normalized separately t
 
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
 - [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
-- [Completed-measure bounds for Gaussian projection tests](completed-projection-tests.md)
+- [Exact Gaussian projection density under ambient ball growth](exact-density.md)
 - [A common finite-volume support for Gaussian projections of the unit ball](common-projected-unit-ball-support.md)
 - [Hölder’s inequality for nonnegative integrals](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
+
+## Expansion
+
+State the test inequality for a density supported almost everywhere on an arbitrary measurable set, the common-support test bound for the normalized laws on the unit ball, and the affine reconstruction and label scaling for the restriction to the original closed ball. The source uses `density_test_bound`, `normalized_weighted_selection`, `realNormalize_reconstruct` and `projectionLaw_affine`.
 
 ## Sources
 

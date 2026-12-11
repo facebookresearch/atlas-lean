@@ -29,6 +29,9 @@ The limit is through all positive real bandwidths and the norms are on the joint
 - [Sphere Law](../sphere-law.md)
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
 - [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [$L^p$ space of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

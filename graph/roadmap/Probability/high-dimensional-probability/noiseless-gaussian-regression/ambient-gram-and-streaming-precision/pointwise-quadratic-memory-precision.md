@@ -13,6 +13,8 @@ The fixed-signal successes integrate over the seed and rows, not over any signal
 ## Depends on
 
 - [Completed-rule Gaussian policies and prior-dependent admissibility](../models/completed-early-stopping-policy.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 

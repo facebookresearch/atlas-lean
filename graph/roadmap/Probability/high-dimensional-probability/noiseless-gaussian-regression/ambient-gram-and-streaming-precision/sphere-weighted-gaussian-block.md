@@ -9,11 +9,17 @@ There is one universal $C\ge1$ such that $h\sigma_d$ has the same ambient closed
 - [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
 - [Sphere Law](../sphere-law.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
 - [Local selection bound for weighted Gaussian projections](localized-gaussian-weighted-selection.md)
 - [Dimension-scale bounds for the inverse Gram coefficients](dimension-scale-gram-coefficients.md)
+
+## Expansion
+
+State the identity equating the mass of the new weight on the preimage of a Borel set with the sum of tests against the projection laws of the weighted image measures restricted to that set (`weightedBlock_mass_identity`). Include the pushforward of each sphere weight under the inclusion of the sphere into the ambient Euclidean space.
 
 ## Sources
 

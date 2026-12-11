@@ -26,6 +26,9 @@ $$
 - [Sphere Law](../sphere-law.md)
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
 - [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
@@ -33,6 +36,10 @@ $$
 - [The Gaussian kernel is a radial mixture of uniform ball densities](gaussian-uniform-ball-mixture.md)
 - [Full-row-rank projections of spherical measures are absolutely continuous](full-row-rank-spherical-projection.md)
 - [Lebesgue differentiation theorem for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md)
+
+## Expansion
+
+State the almost-everywhere convergence of Gaussian regularization to the fiber density for a fixed array whose label law is absolutely continuous. State the joint almost-everywhere convergence of the Gaussian fiber averages along reciprocal natural bandwidths and identification of the resulting real-limit version with any nonnegative measurable joint density. The source prerequisites include `ae_tendsto_GaussianRegularization`, `pointwiseDensity_fiber`, `ae_tendsto_fiberGaussian` and `pointwiseDensity_ae_eq`.
 
 ## Sources
 

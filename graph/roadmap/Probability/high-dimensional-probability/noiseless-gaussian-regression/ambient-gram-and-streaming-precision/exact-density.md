@@ -15,12 +15,14 @@ $$
 
 The projected support is $E_{z,R}=\{(A,y):\exists v\in\mathbb R^d,\ \|v\|\le R,\ y=Az+Av\}$.
 
-There exists a measurable $F(A,y)\ge0$ with $\eta=F\,\nu$, $F=0$ $\nu$-almost everywhere outside $E_{z,R}$, and $\|F\|_{L^p(\nu)}\le B$. No full-rank assumption on each input array $A$ or spherical assumption on $\mu$ is part of this statement.
+There exists a measurable real-valued $F\ge0$ with $\eta=F\,\nu$, $F=0$ $\nu$-almost everywhere outside $E_{z,R}$, and $\|F\|_{L^p(\nu)}\le B$. No full-rank assumption on each input array $A$ or spherical assumption on $\mu$ is part of this statement.
 
 ## Depends on
 
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
 - [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [$L^p$ space of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
@@ -28,6 +30,10 @@ There exists a measurable $F(A,y)\ge0$ with $\eta=F\,\nu$, $F=0$ $\nu$-almost ev
 - [Lebesgue differentiation theorem for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md)
 - [Lebesgue decomposition theorem](../../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md)
 - [Fatou’s lemma](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
+
+## Expansion
+
+State the open-set bound for the unsmoothed row–label law from uniform smoothed moments, its extension to arbitrary sets by outer regularity, and the resulting absolute continuity. State the identification of coordinate-box smoothing with fiber averages of the Radon–Nikodym density and the resulting moment bound for that density. The source prerequisites are `projectionLaw_set_bound_of_moment`, `projectionLaw_ac_of_moment` and `projectionLaw_rnDeriv_moment`.
 
 ## Sources
 

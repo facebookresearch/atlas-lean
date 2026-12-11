@@ -12,6 +12,8 @@ Write $(As)_i=\langle A_i,s\rangle$. The set is shared by all signals in the uni
 ## Depends on
 
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
+- [Finite dimensionality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
 

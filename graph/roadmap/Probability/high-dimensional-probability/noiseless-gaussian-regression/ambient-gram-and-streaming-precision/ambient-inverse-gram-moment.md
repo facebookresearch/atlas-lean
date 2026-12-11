@@ -18,6 +18,9 @@ The power of the inverse on the left is computed in the reals (with $0^{-1}=0$) 
 ## Depends on
 
 - [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 

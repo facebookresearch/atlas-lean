@@ -19,10 +19,17 @@ For measurable $g_w\ge0$ on the row–label space summing to at most one pointwi
 
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
 - [Completed-rule Gaussian policies and prior-dependent admissibility](../models/completed-early-stopping-policy.md), for the cube chart and prior only.
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
 - [Local selection bound for weighted Gaussian projections](localized-gaussian-weighted-selection.md)
+
+## Expansion
+
+State the weighted-image mass identity for the cube embedding, the ambient closed-ball growth estimate for a weighted cube image, and the inclusion of the image of a nonempty local cube ball in an ambient ball of radius $4r$. Record the coefficient estimate at the cube exponent $3n/4$ and the zero-coefficient case of the mass bound. The source prerequisites include `weightedBlock_mass_identity`, `cube_weighted_ambient`, `cubeBall_embedding_subset` and `cube_J_bound`.
 
 ## Sources
 

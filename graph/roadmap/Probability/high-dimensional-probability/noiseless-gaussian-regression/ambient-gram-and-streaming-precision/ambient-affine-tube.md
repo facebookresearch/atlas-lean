@@ -11,6 +11,9 @@ Both real upper bounds are embedded in the extended nonnegative reals. The balls
 ## Depends on
 
 - [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
+- [Finite dimensionality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
 
