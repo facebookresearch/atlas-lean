@@ -32,9 +32,10 @@ On the natural numbers with counting measure there is a sequence of measurable r
 $f_n$ such that for every integrable real $g$, all products $f_n g$ are integrable and their
 integrals tend to zero, yet $f_n$ does not converge to zero in measure.
 
-Source: the counterexample is requested in a problem posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §10.2, Exercise 10.8, p. 88,
-https://bass.math.uconn.edu/. The example using counting measure is constructed here. -/
+Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
+5.0, §10.2, Exercise 10.8, p. 88, https://bass.math.uconn.edu/. The hint on p. 433 answers
+negatively with alternating signs on dyadic intervals. The counting-measure witness here is a
+different construction. -/
 theorem exists_vanishing_integral_tests_not_tendstoInMeasure :
     ∃ f : ℕ → ℕ → ℝ, (∀ n, Measurable (f n)) ∧
       (∀ g : ℕ → ℝ, Integrable g Measure.count →
