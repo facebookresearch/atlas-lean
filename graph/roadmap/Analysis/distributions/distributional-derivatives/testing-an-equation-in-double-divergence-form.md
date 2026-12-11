@@ -23,4 +23,4 @@ for every real $\varphi\in C_c^2(\Omega)$. Both derivatives in each second-order
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*, APM346](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=356), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §11.4.1, worked Example 11.4.1, part 1, (11.4.1)–(11.4.2), p. 346. See also §11.1, Remark 11.1.2(c), (11.1.5), p. 332, for pairing a locally integrable function with a test.
+- Victor Ivrii, [*Partial Differential Equations*, APM346](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=356), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §11.4.1, worked Example 11.4.1, part 1, (11.4.1)–(11.4.2), p. 346. Example 11.4.1 does not specify minimal integrability hypotheses. The local integrability of the products and the right-hand side is imposed here to make each pairing finite; see [§11.1, Remark 11.1.2(c), (11.1.5), p. 332](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=342) for pairing a locally integrable function with a test.
