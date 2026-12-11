@@ -116,6 +116,21 @@ theorem boundedBrownian_multiplier_half :
     field_simp [Real.pi_ne_zero], Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
   norm_num
 
+/-- The image of `[0,1]` under the bounded Brownian trait score `y ↦ cos(πy)` is exactly
+`[-1,1]`. On this interval an inverse is `x ↦ arccos(x)/π`.
+
+Sources: Vu et al., Section 4.3, doi:10.1007/s00285-023-01922-8; image computed here. -/
+theorem boundedBrownian_cosine_image :
+    (fun y : ℝ ↦ Real.cos (Real.pi * y)) '' Icc 0 1 = Icc (-1 : ℝ) 1 := by
+  ext x
+  constructor
+  · rintro ⟨y, _, rfl⟩
+    exact ⟨Real.neg_one_le_cos _, Real.cos_le_one _⟩
+  · intro hx
+    refine ⟨Real.arccos x / Real.pi, ⟨div_nonneg (Real.arccos_nonneg _) Real.pi_pos.le,
+      (div_le_one Real.pi_pos).mpr (Real.arccos_le_pi _)⟩, ?_⟩
+    rw [mul_div_cancel₀ _ Real.pi_ne_zero, Real.cos_arccos hx.1 hx.2]
+
 /-- For a nonempty sample of `k+1` leaf states in `[0,1/3)`, the arithmetic mean of their
 corrected bounded Brownian scores `cos(πy)/(1/2)` is strictly greater than one. Thus it is
 outside the cosine score's range on `[0,1]`.
@@ -232,7 +247,9 @@ private theorem cut_growth_iff (f : ℕ → V) [DecidableEq V] :
     intro k
     obtain ⟨a, ha, hk⟩ := h.exists_subset_card_eq k
     let pick (v : V) : ℕ := if hv : v ∈ range f then hv.choose else 0
-    have hp {v} (hv : v ∈ a) : f (pick v) = v := by simp [pick, ha hv]
+    have hp {v} (hv : v ∈ a) : f (pick v) = v := by
+      have hvf : v ∈ range f := ha hv
+      simpa only [pick, dif_pos hvf] using hvf.choose_spec
     obtain ⟨N, hN⟩ := (a.image pick).exists_nat_subset_range
     filter_upwards [eventually_ge_atTop N] with n hn
     rw [← hk]
@@ -313,7 +330,7 @@ theorem LineageTree.bigBang_of_reconstructible [MeasurableSpace Ω] [MetricSpace
     tendstoInMeasure_iff_dist.mp (hlim ρ) ε hε
   have hzero : ν univ ≤ 0 := le_of_tendsto_of_tendsto' tendsto_const_nhds
     (by simpa using (herr a).add (herr b)) bound
-  exact hn (Measure.measure_univ_eq_zero.mp (le_antisymm hzero (zero_le _)))
+  exact hn (Measure.measure_univ_eq_zero.mp (le_antisymm hzero zero_le))
 
 private theorem reconstructible_of_samples [MeasurableSpace Ω] [MetricSpace S]
     [MeasurableSpace S] [Nonempty S] (T : LineageTree V) (P : S → Measure Ω) (Y : V → Ω → S)
@@ -335,7 +352,9 @@ private theorem reconstructible_of_samples [MeasurableSpace Ω] [MetricSpace S]
   let select (n : ℕ) (z : Fin n → S) (i : Fin (k n + 1)) : S :=
     if hi : a (k n) i < n then z ⟨_, hi⟩ else Classical.arbitrary S
   refine ⟨fun n z ↦ g (k n) (select n z), fun n ↦ (hg _).comp (Measurable.of_eval fun i ↦ ?_), ?_⟩
-  · by_cases hi : a (k n) i < n <;> simp [select, hi] <;> fun_prop
+  · by_cases hi : a (k n) i < n
+    · simpa only [select, dif_pos hi] using (measurable_pi_apply (⟨a (k n) i, hi⟩ : Fin n))
+    · simp only [select, dif_neg hi]; exact measurable_const
   · intro ρ
     apply ((h ρ).comp hk).congr' _ EventuallyEq.rfl
     filter_upwards [hok] with n hn
@@ -369,11 +388,13 @@ private theorem consistent_mean_of_covariance {Ω : Type*} [MeasurableSpace Ω]
       · simpa [hij] using hc k i j hij
     have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin (k + 1))))
       (fun i _ ↦ Finset.sum_le_sum (s := Finset.univ) (fun j _ ↦ hpair i j))
-    simp [Finset.sum_add_distrib, nsmul_eq_mul] at hsum
+    have hs : (∑ i, ∑ j, covariance (X k i) (X k j) μ) ≤ ((k : ℝ) + 1) * D +
+        ((k : ℝ) + 1) * (((k : ℝ) + 1) * (E / ((k : ℝ) + 1))) := by
+      simpa [Finset.sum_add_distrib, nsmul_eq_mul] using hsum
     simp only [Z, div_eq_mul_inv, variance_mul_const, variance_fun_sum (hL k)]
     calc
-      _ ≤ _ := mul_le_mul_of_nonneg_right hsum (sq_nonneg _)
-      _ = _ := by field_simp <;> ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hs (sq_nonneg _)
+      _ = _ := by field_simp
   rw [tendstoInMeasure_iff_dist]
   intro ε hε
   have hl : Tendsto (fun k : ℕ ↦ ENNReal.ofReal (((D + E) / ((k : ℝ) + 1)) / ε ^ 2))
