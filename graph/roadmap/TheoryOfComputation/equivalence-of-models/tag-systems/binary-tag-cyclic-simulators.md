@@ -1,13 +1,13 @@
 # The two binary simulators for a cyclic tag system
 
-Neary uses two different binary tag systems. In the first, a cyclic program $C$ with $p$ appendants determines a word $u$ over $\{b,c\}$. The rules are $b\to b$ and $c\to u$, and the deletion number is $\beta=4p$. The bits $0$ and $1$ are encoded by $bbubb$ and $bbbub$, respectively. If appendant $m$ is marked, the first encoded bit is entered with shift $(\beta-4m)\bmod\beta$. This simulator models steps of $C$; it does not use a short dataword to signal a Turing halt.
+Let $C$ be a cyclic tag program with $p$ appendants, the longest of length $r$. For the first binary simulator, choose an integer $s\ge 5\max(p,r)$ as in §3.1 and construct the word $u\in\{b,c\}^*$ of length $4ps$ from Table 1. The rules are $b\to b$ and $c\to u$, and the deletion number is $\beta=4p$. The bits $0$ and $1$ are encoded by $bbubb$ and $bbbub$, respectively. If appendant $m$ is marked, the first encoded bit is entered with shift $(\beta-4m)\bmod\beta$. This simulator models steps of $C$; it does not use a short dataword to signal a Turing halt.
 
-The second construction uses deletion number $10p$ and different tracks in the rule word. Its initial dataword is a suffix of that rule word. The construction distinguishes the step that **appends** the designated halt-state appendant, not every visit of the cyclic marker to that appendant.
+For the cyclic program $C$ used to simulate a Turing machine, let $w$ be its cyclic input and $\alpha_h$ its designated halt-state appendant. The modified binary simulator of Lemma 9 has deletion number $\beta=10p$. On its prescribed input (the suffix of its $c$-rule word after the first $\beta-1$ symbols), it halts **if and only if** $C$ appends $\alpha_h$ on input $w$. A visit of the cyclic marker to $\alpha_h$ is not itself an append.
 
 ## Expansion
 
 - For the first simulator, give the tracks from Table 1, the input encoding from Definition 7, and the configuration encoding in (1). Account for the garbage blocks when passing from (3) to (4) in Lemma 8: the shift at the next encoded bit records the next marked appendant. The garbage grows exponentially during the simulation.
-- For the modified simulator, give the input and halting tracks of Table 2. Trace how the input track produces the encoded cyclic input, and how appending the halt-state appendant eventually leaves only $b$ symbols. The rule $b\to b$ then repeats until the dataword is shorter than the deletion number.
+- For the modified simulator, trace how the input track of Table 2 produces the encoded cyclic input. Account for both directions: if $C$ appends $\alpha_h$, the halting tracks eventually leave only $b$ symbols, and $b\to b$ repeats until the dataword is shorter than $\beta$; if $C$ never appends $\alpha_h$, show that the simulation continues without reaching a short dataword.
 
 ## Depends on
 

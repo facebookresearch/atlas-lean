@@ -3,10 +3,10 @@
 Consider binary tag systems with deletion number $\beta$, alphabet $\{b,c\}$, and rules
 
 $$
-b\to b,\qquad c\to u_0u_1\cdots u_\ell b,\qquad u_i\in\{b,c\}.
+b\to b,\qquad c\to xyb,\qquad x,y\in\{b,c\}^*,\quad |x|=\beta-1.
 $$
 
-Use the initial dataword $u_{\beta-1}u_\beta\cdots u_\ell b$: the suffix of the right-hand side of the $c$-rule obtained by removing its first $\beta-1$ symbols. There is no algorithm that decides, for every system of this form on this prescribed input, whether its dataword ever has length less than $\beta$.
+The prescribed initial dataword is $yb$. In Neary’s notation the $c$-rule word is $u_0u_1\cdots u_\ell b$: $x$ is its prefix of length $\beta-1$, and $yb$ is the suffix $u_{\beta-1}\cdots u_\ell b$. The final $b$ belongs to the input, even when $y$ is empty. There is no algorithm that decides, for every system of this form on this prescribed input, whether its dataword ever has length less than $\beta$.
 
 ## Depends on
 
