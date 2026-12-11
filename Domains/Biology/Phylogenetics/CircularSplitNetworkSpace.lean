@@ -42,7 +42,7 @@ Sources: Devadoss and Petti, *A Space of Phylogenetic Networks*, §3.2, (3.1). -
 theorem card_split {m : ℕ} (hm : 2 ≤ m) : Fintype.card (Split m) = 2 ^ m - (m + 1) - 1 := by
   have hc : ((Finset.univ : Finset (Fin (m + 1))).erase 0).card = m := by
     rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]; omega
-  rw [Fintype.card_coe, card_properSubsetsOfCardAtLeastTwo _ (hc ▸ hm), hc]
+  rw [Fintype.card_coe, card_properSubsetsOfCardAtLeastTwo _ (by simpa only [hc] using hm), hc]
   omega
 
 /-- Given a permutation `π` labelling the sides of an `(m + 1)`-gon, a chord with unordered
@@ -53,7 +53,7 @@ Sources: Devadoss and Petti, *A Space of Phylogenetic Networks*, §§2.2–2.3. 
 def chordSide {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) : Sym2 (Fin (m + 1)) → Finset (Fin (m + 1)) :=
   Sym2.lift ⟨fun a b =>
     let t := (Finset.Ioc (min a b) (max a b)).map π.toEmbedding
-    if 0 ∈ t then tᶜ else t, fun a b => by rw [min_comm a b, max_comm a b]⟩
+    if 0 ∈ t then tᶜ else t, fun a b => by simp only [min_comm a b, max_comm a b]⟩
 
 /-- For the side labelling `π` of an `(m + 1)`-gon, its internal splits are the canonical
 sides cut off by all unordered pairs of distinct nonadjacent vertices.
@@ -70,9 +70,10 @@ def orthant {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) : Set (Split m → ℝ) :=
   {w | (∀ s, 0 ≤ w s) ∧ ∀ s, s.val ∉ chamberSplits π → w s = 0}
 
 private theorem isClosed_orthant {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) : IsClosed (orthant π) := by
-  simp only [orthant, Set.setOf_and, Set.setOf_forall]
+  simp only [orthant, Set.ofPred_and, Set.ofPred_forall]
   exact (isClosed_iInter fun s => isClosed_le continuous_const (continuous_apply s)).inter
-    (isClosed_iInter fun s => isClosed_iInter fun _ => isClosed_eq (continuous_apply s) continuous_const)
+    (isClosed_iInter fun s => isClosed_iInter fun _ =>
+      isClosed_eq (continuous_apply s) continuous_const)
 
 /-- A chart representative on `m + 1` labels consists of a polygon labelling `π` and a
 nonnegative split-weight vector supported on its internal splits.
@@ -136,7 +137,8 @@ theorem card_support_le {m : ℕ} (hm : 2 ≤ m) (x : Space m) :
       by_contra habs
       exact (Finset.mem_filter.mp hs).2 (c.2.property.2 s habs)
     calc
-      S.card = (S.image Subtype.val).card := (card_image_of_injective _ Subtype.val_injective).symm
+      S.card = (S.image Subtype.val).card :=
+        (Finset.card_image_of_injective _ Subtype.val_injective).symm
       _ ≤ (chamberSplits c.1).card := Finset.card_le_card hS
       _ ≤ (cycleGraph (m + 1))ᶜ.edgeFinset.card := Finset.card_image_le
       _ = _ := card_edgeFinset_compl_cycleGraph (by omega)
@@ -153,8 +155,23 @@ positive weight, let alone total weight one.
 Sources: Derived here from Devadoss and Petti, *A Space of Phylogenetic Networks*,
 (3.1) and the normalization in §3.3. -/
 theorem normalizedLink_three : normalizedLink 2 = ∅ := by
-  haveI : IsEmpty (Split 2) := Fintype.card_eq_zero_iff.mp (card_split (m := 2) (by decide))
+  have : IsEmpty (Split 2) := Fintype.card_eq_zero_iff.mp (card_split (m := 2) (by decide))
   ext x
   simp [normalizedLink]
+
+/-- With `m + 1` labels the origin is the glued network in which every internal split has
+weight zero; the identity polygon labelling gives one representative.
+
+Sources: Devadoss and Petti, *A Space of Phylogenetic Networks*, §3.2, Figure 8. -/
+def origin (m : ℕ) : Space m :=
+  Quotient.mk _ ⟨Equiv.refl _, ⟨0, fun _ => le_rfl, fun _ _ => rfl⟩⟩
+
+/-- With exactly three labels every network is the origin, even before normalization.
+
+Sources: Derived here from Devadoss and Petti, *A Space of Phylogenetic Networks*,
+§3.2, (3.1) and Proposition 4. -/
+theorem eq_origin_three (x : Space 2) : x = origin 2 := by
+  have : IsEmpty (Split 2) := Fintype.card_eq_zero_iff.mp (card_split (m := 2) (by decide))
+  exact (isClosedEmbedding_coordinates 2).injective (funext fun s => isEmptyElim s)
 
 end CircularSplitNetwork
