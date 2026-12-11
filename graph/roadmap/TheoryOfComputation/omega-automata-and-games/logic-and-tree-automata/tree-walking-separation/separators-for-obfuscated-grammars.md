@@ -1,6 +1,6 @@
 # Word and tree separators for obfuscated grammars
 
-Let $G,H$ be context-free grammars with the same finite terminal alphabet $\Gamma$. Form their Kopczyński obfuscations as in the binary grammar construction, using the same fresh binary letter $a$ and nullary letter $c$. Then the following are equivalent:
+Let $G,H$ be binary-form context-free grammars with the same finite terminal alphabet $\Gamma$. Form their Kopczyński obfuscations as in the binary grammar construction, using the same fresh binary letter $a$ and nullary letter $c$. Then the following are equivalent:
 
 1. Some deterministic tree-walking automaton on the ranked alphabet $\Gamma\cup\{a,c\}$ recognizes a language containing $\operatorname{kop}(G)$ and disjoint from $\operatorname{kop}(H)$.
 2. Some regular word language $R\subseteq\Gamma^*$ contains $L(G)$ and is disjoint from $L(H)$.
