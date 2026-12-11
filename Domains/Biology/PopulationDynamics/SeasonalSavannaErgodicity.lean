@@ -102,8 +102,9 @@ theorem continuous_burn : Continuous fun p : Biomass × Loss => burn p.1 p.2 := 
   unfold burn
   fun_prop
 
-/-- At fixed season and age, the post-fire law uses the probability kernel `ν` of marks given
-pre-fire biomass, followed by the reset `burn`.
+/-- At fixed season and age, an s-finite mark kernel `ν` gives the post-fire kernel by pushing
+`ν x` forward along `θ ↦ burn x θ` at each pre-fire biomass `x`. When `ν` is a Markov kernel,
+this is a probability kernel. For a non-s-finite `ν` the underlying kernel product is zero.
 
 Sources: Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, (2.5)–(2.8). -/
 noncomputable def fireKernel (ν : Kernel Biomass Loss) : Kernel Biomass Biomass :=

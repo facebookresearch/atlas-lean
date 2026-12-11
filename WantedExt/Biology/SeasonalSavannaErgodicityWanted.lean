@@ -34,8 +34,11 @@ grass extinction and the finite loss moment with the same two exponents in `(0,1
 by `Model.persistent`. The two forward flows solve the corresponding ODEs starting at each state.
 
 The holding time is censored at the season boundary, with integrated ignition hazard before it;
-fire marks decrease vegetation only, while a season change preserves all populations. For the
-sequence law obtained by restarting this joint step, jumps do not accumulate in finite time.
+fire marks decrease vegetation only, while a season change preserves all populations. A Markov
+kernel for this single step exists. For the long-time conclusions, assume separately that, from
+every initial state, the jump times of the sequence obtained by restarting that kernel tend to
+infinity almost surely. Continuity of ignition rates on half-open seasons does not impose a bound
+near their endpoints.
 From each initial state the Cesàro transition probabilities of every Borel set converge to a
 probability measure. A random probability measure on the same sample space has that mean and
 integrates each bounded Borel real observable to its almost-sure time-average limit. With a
@@ -52,8 +55,8 @@ theorem_wanted seasonal_meanErgodicity (m : Model) (b : Bool) (F : SeasonFlow m 
     ∀ (Q : Kernel (State m b) (ℝ≥0 × State m b)) [IsMarkovKernel Q], IsSeasonalStep F Q →
       let P := jumpSequenceLaw Q
       let φ := trajectory F
+      (∀ x, ∀ᵐ ω ∂P x, Tendsto (jumpTime ω) atTop atTop) →
       Measurable (Function.uncurry φ) ∧
-      (∀ x, ∀ᵐ ω ∂P x, Tendsto (jumpTime ω) atTop atTop) ∧
       (∃ K : ℝ≥0 → Kernel (State m b) (State m b),
         (∀ t, IsMarkovKernel (K t)) ∧
         (∀ t x, K t x = (P x).map (fun ω => φ ω t)) ∧
