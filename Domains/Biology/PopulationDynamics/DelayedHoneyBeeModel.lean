@@ -573,6 +573,7 @@ theorem global_extinction (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution
   have nnH : ∀ᶠ s in atTop, 0 ≤ H s := (eventually_ge_atTop (-p.τ)).mono fun s hs => (sign s hs).2
   have hbound : IsBoundedUnder (· ≤ ·) atTop H := by
     refine ⟨p.r / d + max (B 0 + H 0 - p.r / d) 0, ?_⟩
+    change ∀ᶠ t in atTop, H t ≤ p.r / d + max (B 0 + H 0 - p.r / d) 0
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
     have hV := p.bounded h ht
     have hB := (sign t ((neg_nonpos.mpr hτ).trans ht)).1
@@ -613,7 +614,7 @@ theorem global_extinction (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution
     · intro a ha; exact nnH.mono fun _ hn => ha.trans_le hn
     · intro b hb; exact eventually_lt_of_limsup_lt (hL0.trans_lt hb) hbound
   have hf0 (ε : ℝ) (hε : 0 < ε) : ∀ᶠ t in atTop, p.recruitment (B t) (H t) ≤ 0 + ε := by
-    have lim := (tendsto_order.mp htH).2 (ε * p.survival / c) (by positivity)
+    have lim := (tendsto_order.mp htH).2 (ε * p.survival / c) (div_pos (mul_pos hε p.surv_pos) hc)
     filter_upwards [lim, eventually_ge_atTop (-p.τ)] with t ht hs
     have hh := (lt_div_iff₀ hc).mp ht
     have := cap t hs
