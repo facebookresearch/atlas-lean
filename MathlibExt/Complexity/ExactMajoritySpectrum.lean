@@ -32,8 +32,9 @@ It vanishes when $k$ is odd. Every nonempty frequency can be written this way by
 one of its voters first. The distinguished voter alone gives the central binomial mass.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 5.19 and equations (5.12)–(5.14), pp. 122–123.
-The expression here is the binomial-sum form of the middle-slice coefficient. -/
+May 2021 edition, Theorem 5.19 and (5.12)–(5.14), pp. 122–123, give the odd-majority
+coefficients by level and relate them to a middle slice. The displayed alternating binomial
+sum for the distinguished-voter indexing is proved here. -/
 theorem exact_majority_spectrum (m : ℕ) (S : Finset (Fin (2 * m))) :
     let N := fun x : BoolCube (2 * m) => (univ.filter fun i => x i=false).card
     let maj := fun (b : Bool) x => if N x+(if b then 0 else 1) ≤ m then (1:ℝ) else -1
