@@ -13,7 +13,9 @@ import MathlibExt.Combinatorics.SimpleGraph.IndegreeOrientation
 /-! A single edge can be oriented away from either root; edge counting alone does not fix a root. -/
 
 open SimpleGraph Finset
-open scoped Classical
+
+local notation:arg "below " r:arg v:arg =>
+  @Finset.bipartiteBelow _ _ r Finset.univ v (fun _ => Classical.propDecidable _)
 
 private def forward (a b : Bool) : Prop := a = false ∧ b = true
 
@@ -24,7 +26,7 @@ example : (⊤ : SimpleGraph Bool).IsIndegreeOrientation (fun v => if v then 1 e
   · obtain ⟨rfl, rfl⟩ := h
     exact Nat.zero_lt_one
   · intro v
-    have he : univ.bipartiteBelow forward v =
+    have he : below forward v =
         univ.filter (fun a : Bool => a = false ∧ v = true) := by
       ext a
       simp only [mem_bipartiteBelow, mem_filter, forward]
@@ -35,5 +37,5 @@ example : ¬∃ M C, (⊤ : SimpleGraph Bool).IsDegreeCut false (fun _ => 1) M C
   rintro ⟨M, C, hM, h⟩
   obtain ⟨v, hv⟩ := hM.1
   obtain ⟨hpos, hlt⟩ := h v hv
-  change (univ.bipartiteBelow C.Adj v).card < 1 at hlt
+  change (below C.Adj v).card < 1 at hlt
   omega

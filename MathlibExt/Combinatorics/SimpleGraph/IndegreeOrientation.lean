@@ -27,19 +27,22 @@ ordering; equality of the total demand with the edge count makes every lower bou
 namespace SimpleGraph
 
 open Finset
-open scoped Classical
+
+-- Fix the predicate decision procedure even when a concrete relation has another instance.
+local notation:arg "below " r:arg v:arg =>
+  @Finset.bipartiteBelow _ _ r Finset.univ v (fun _ => Classical.propDecidable _)
 
 variable {V : Type*} [Fintype V]
 
-private theorem mem_incoming {D : V → V → Prop} {u v : V} [∀ x, Decidable (D x v)] :
-    u ∈ univ.bipartiteBelow D v ↔ D u v := by simp only [mem_bipartiteBelow, mem_univ, true_and]
+private theorem mem_incoming {D : V → V → Prop} {u v : V} :
+    u ∈ below D v ↔ D u v := by simp only [mem_bipartiteBelow, mem_univ, true_and]
 
 /-- On a finite simple graph, `D` directs exactly its edges, is acyclic (well-founded on the
 finite vertex type), and has exactly `d v` incoming arcs at each vertex `v`.
 Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4, §3;
 the underlying finite graph need not be a phylogenetic network here. -/
 def IsIndegreeOrientation (G : SimpleGraph V) (d : V → ℕ) (D : V → V → Prop) : Prop :=
-  G.IsOrientation D ∧ WellFounded D ∧ ∀ v, (univ.bipartiteBelow D v).card = d v
+  G.IsOrientation D ∧ WellFounded D ∧ ∀ v, (below D v).card = d v
 
 /-- On a finite simple graph, the nonempty marked set `M` lies on a shore away from `root`.
 The deleted edges `C ≤ G` include every edge crossing that shore, and every edge of `C` meets
@@ -58,10 +61,10 @@ Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.
 def IsDegreeCut (G : SimpleGraph V) (root : V) (d : V → ℕ) (M : Finset V)
     (C : SimpleGraph V) : Prop :=
   G.IsMarkedEdgeCut root M C ∧
-    ∀ v ∈ M, 0 < (univ.bipartiteBelow C.Adj v).card ∧ (univ.bipartiteBelow C.Adj v).card < d v
+    ∀ v ∈ M, 0 < (below C.Adj v).card ∧ (below C.Adj v).card < d v
 
 private theorem indegree_as_sum (D : V → V → Prop) [DecidableRel D] (v : V) :
-    (univ.bipartiteBelow D v).card = ∑ u, if D u v then 1 else 0 := by
+    (below D v).card = ∑ u, if D u v then 1 else 0 := by
   rw [Finset.sum_boole]
   exact congrArg Finset.card (Finset.ext fun u => by
     simp only [mem_incoming, mem_filter, mem_univ, true_and])
@@ -71,10 +74,10 @@ number of incoming edges plus its number of outgoing edges.
 Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4, §2. -/
 theorem IsOrientation.degree_eq_in_add_out {G : SimpleGraph V} [DecidableRel G.Adj]
     {D : V → V → Prop} (h : G.IsOrientation D) (v : V) :
-    G.degree v = (univ.bipartiteBelow D v).card +
-      (univ.bipartiteBelow (fun u w => D w u) v).card := by
+    G.degree v = (below D v).card +
+      (below (fun u w => D w u) v).card := by
   classical
-  have eqn : G.neighborFinset v = univ.bipartiteBelow (fun u w => G.Adj w u) v := by
+  have eqn : G.neighborFinset v = below (fun u w => G.Adj w u) v := by
     ext u
     simp [G.mem_neighborFinset]
   rw [← G.card_neighborFinset_eq_degree, eqn]
@@ -88,14 +91,14 @@ theorem IsOrientation.degree_eq_in_add_out {G : SimpleGraph V} [DecidableRel G.A
     simp [a, p, q]
 
 private theorem total_indegree {G : SimpleGraph V} [DecidableRel G.Adj] {D : V → V → Prop}
-    (h : G.IsOrientation D) : ∑ v, (univ.bipartiteBelow D v).card = G.edgeFinset.card := by
+    (h : G.IsOrientation D) : ∑ v, (below D v).card = G.edgeFinset.card := by
   classical
   let D' := fun u v => D v u
-  have hswap : ∑ v, (univ.bipartiteBelow D' v).card = ∑ v, (univ.bipartiteBelow D v).card := by
+  have hswap : ∑ v, (below D' v).card = ∑ v, (below D v).card := by
     simp only [indegree_as_sum, D']
     exact Finset.sum_comm
-  have hdeg (v : V) : G.degree v = (univ.bipartiteBelow D v).card +
-      (univ.bipartiteBelow D' v).card :=
+  have hdeg (v : V) : G.degree v = (below D v).card +
+      (below D' v).card :=
     h.degree_eq_in_add_out v
   have hh := G.sum_degrees_eq_twice_card_edges
   simp_rw [hdeg] at hh
@@ -108,7 +111,7 @@ Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.
 Definition 1; the incidence count is derived here. -/
 theorem IsMarkedEdgeCut.sum_cut_degrees {G C : SimpleGraph V} {root : V} {M : Finset V}
     (h : G.IsMarkedEdgeCut root M C) :
-    ∑ v ∈ M, (univ.bipartiteBelow C.Adj v).card = C.edgeSet.ncard := by
+    ∑ v ∈ M, (below C.Adj v).card = C.edgeSet.ncard := by
   classical
   have parts : C.IsBipartiteWith (M : Set V) ((Mᶜ : Finset V) : Set V) := by
     refine ⟨by simp, ?_⟩
@@ -117,7 +120,7 @@ theorem IsMarkedEdgeCut.sum_cut_degrees {G C : SimpleGraph V} {root : V} {M : Fi
     by_cases hv : v ∈ M
     · exact Or.inr ⟨mem_compl.mpr (fun hu => e.mp hu hv), hv⟩
     · exact Or.inl ⟨e.mpr hv, mem_compl.mpr hv⟩
-  have deg (v : V) : univ.bipartiteBelow C.Adj v = C.neighborFinset v := by
+  have deg (v : V) : below C.Adj v = C.neighborFinset v := by
     ext u
     simp [C.adj_comm]
   simpa only [deg, card_neighborFinset_eq_degree, ← C.coe_edgeFinset, Set.ncard_coe_finset] using
@@ -130,7 +133,7 @@ Theorem 2; the uniqueness argument applies to any finite simple graph. -/
 theorem IsIndegreeOrientation.unique {G : SimpleGraph V} {d : V → ℕ} {D T : V → V → Prop}
     (h : G.IsIndegreeOrientation d D) (k : G.IsIndegreeOrientation d T) : D = T := by
   classical
-  have eqP (v : V) : univ.bipartiteBelow D v = univ.bipartiteBelow T v := by
+  have eqP (v : V) : below D v = below T v := by
     induction v using h.2.1.induction with
     | h v ih =>
       apply eq_of_subset_of_card_le _ (by simp only [h.2.2, k.2.2, le_refl])
@@ -139,7 +142,7 @@ theorem IsIndegreeOrientation.unique {G : SimpleGraph V} {d : V → ℕ} {D T : 
       have a := h.1.1 _ _ huv
       rcases k.1.2 _ _ a with q | q
       · exact mem_incoming.mpr q.1
-      · have hv : v ∈ univ.bipartiteBelow T u := mem_incoming.mpr q.1
+      · have hv : v ∈ below T u := mem_incoming.mpr q.1
         rw [← ih u huv] at hv
         rcases h.1.2 _ _ a with z | z
         · exact False.elim (z.2 (mem_incoming.mp hv))
@@ -147,7 +150,7 @@ theorem IsIndegreeOrientation.unique {G : SimpleGraph V} {d : V → ℕ} {D T : 
   funext u v
   apply propext
   simpa only [mem_incoming] using
-    (show u ∈ univ.bipartiteBelow D v ↔ u ∈ univ.bipartiteBelow T v by rw [eqP])
+    (show u ∈ below D v ↔ u ∈ below T v by rw [eqP])
 
 private noncomputable def exterior (G : SimpleGraph V) (S : Finset V) (v : V) : Finset V := by
   classical exact univ.filter fun u => G.Adj u v ∧ u ∉ S
@@ -169,7 +172,7 @@ private theorem peelable_of_orientation {G : SimpleGraph V} {d : V → ℕ} {D :
 
 private theorem peel_ranks {G : SimpleGraph V} {d : V → ℕ} (h : Peelable G d) (S : Finset V) :
     ∃ f : V → ℕ, (∀ v, f v = 0 ↔ v ∉ S) ∧ (S : Set V).InjOn f ∧
-      ∀ v ∈ S, d v ≤ (univ.bipartiteBelow (fun u w => G.Adj u w ∧ f u < f w) v).card := by
+      ∀ v ∈ S, d v ≤ (below (fun u w => G.Adj u w ∧ f u < f w) v).card := by
   classical
   induction S using Finset.strongInductionOn with
   | _ S ih =>
@@ -217,7 +220,7 @@ private theorem exists_of_peelable {G : SimpleGraph V} [DecidableRel G.Adj] {d :
     · exact Or.inl ⟨⟨a, lt⟩, fun k => (not_lt_of_gt lt) k.2⟩
     · exact Or.inr ⟨⟨a.symm, gt⟩, fun k => (not_lt_of_gt gt) k.2⟩
   refine ⟨D, ho, Subrelation.wf (fun {_ _} h => h.2) (measure f).wf, ?_⟩
-  have le (v : V) : d v ≤ (univ.bipartiteBelow D v).card := hdeg v (mem_univ _)
+  have le (v : V) : d v ≤ (below D v).card := hdeg v (mem_univ _)
   intro v
   apply le_antisymm _ (le v)
   by_contra! lt
@@ -237,7 +240,7 @@ private theorem cut_not_peelable {G : SimpleGraph V} {root : V} {d : V → ℕ} 
   have hmark : v ∈ M := by
     by_contra hvm
     exact huS (sub ((inc _ _ (cross v hv u huS a)).2 hvm))
-  have hsub : exterior G S v ⊆ univ.bipartiteBelow C.Adj v := by
+  have hsub : exterior G S v ⊆ below C.Adj v := by
     intro w hw
     exact mem_incoming.mpr (cross v hv w (mem_exterior.mp hw).2 (mem_exterior.mp hw).1)
   exact (not_lt_of_ge (hdeg.trans (card_le_card hsub))) (deg v hmark).2
@@ -282,7 +285,7 @@ private theorem peelable_of_no_cut {G : SimpleGraph V} (conn : G.Preconnected) {
       exact iff_of_false (fun hh => hu (mark.mp hh).1) (not_not.mpr (endpoint hv hu a))
   · intro v hvm
     obtain ⟨hvs, ext⟩ := mark.mp hvm
-    have eqn : univ.bipartiteBelow C.Adj v = exterior G S v := by
+    have eqn : below C.Adj v = exterior G S v := by
       ext u
       simp only [mem_incoming, mem_exterior]
       change (G.Adj u v ∧ (u ∈ S ↔ v ∉ S)) ↔ _

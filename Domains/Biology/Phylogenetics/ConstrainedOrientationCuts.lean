@@ -28,7 +28,9 @@ reticulation, not just the same number of marked vertices and deleted edges.
 namespace Domains.Biology.Phylogenetics
 
 open SimpleGraph Finset
-open scoped Classical
+
+local notation:arg "below " r:arg v:arg =>
+  @Finset.bipartiteBelow _ _ r Finset.univ v (fun _ => Classical.propDecidable _)
 
 variable {V X : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
 
@@ -164,10 +166,10 @@ Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.
 def IsConstrainedOrientation (N : RootEdgeNetwork X G) (d : V → ℕ)
     (D : Option V → Option V → Prop) : Prop :=
   N.subdivision.IsIndegreeOrientation (Option.elim' 0 d) D ∧
-    (univ.bipartiteBelow (fun u v => D v u) none).card = 2 ∧
-    ∀ v, 0 < d v ∧ ((univ.bipartiteBelow (fun u w => D w u) (some v)).card = 0 ↔ G.degree v = 1) ∧
+    (below (fun u v => D v u) none).card = 2 ∧
+    ∀ v, 0 < d v ∧ ((below (fun u w => D w u) (some v)).card = 0 ↔ G.degree v = 1) ∧
       (G.degree v = 1 → d v = 1) ∧
-      ¬(d v = 1 ∧ (univ.bipartiteBelow (fun u w => D w u) (some v)).card = 1)
+      ¬(d v = 1 ∧ (below (fun u w => D w u) (some v)).card = 1)
 
 private theorem constrained_of_legal (N : RootEdgeNetwork X G) {d : V → ℕ}
     (legal : ∀ v, if G.degree v = 1 then d v = 1 else 0 < d v ∧ d v < G.degree v)
@@ -226,7 +228,7 @@ Sources:
 def IsReticulationCut (N : RootEdgeNetwork X G) (R : Finset V) (M : Finset (Option V))
     (C : SimpleGraph (Option V)) : Prop :=
   N.subdivision.IsMarkedEdgeCut none M C ∧ M ⊆ R.map Function.Embedding.some ∧
-    ∀ v ∈ M, (univ.bipartiteBelow C.Adj v).card = 1
+    ∀ v ∈ M, (below C.Adj v).card = 1
 
 /-- In any reticulation cut of an edge-rooted finite phylogenetic network, the number of marks
 equals the number of deleted edges, since each mark meets one edge and each edge meets one mark.
@@ -264,8 +266,8 @@ private theorem binary_cut_iff (N : RootEdgeNetwork X G) [DecidableEq V] (R : Fi
   · rintro ⟨h, sub, one⟩
     refine ⟨h, fun v hv => ?_⟩
     obtain ⟨w, hw, rfl⟩ := mem_map.mp (sub hv)
-    change 0 < (univ.bipartiteBelow C.Adj (some w)).card ∧
-      (univ.bipartiteBelow C.Adj (some w)).card < (if w ∈ R then 2 else 1)
+    change 0 < (below C.Adj (some w)).card ∧
+      (below C.Adj (some w)).card < (if w ∈ R then 2 else 1)
     rw [one (some w) hv, ite_eq_left hw]
     decide
 
@@ -350,7 +352,7 @@ theorem IsConstrainedOrientation.isAcyclic_induce {N : RootEdgeNetwork X G} {d :
     · simp only [lift, ite_eq_right hx, ite_eq_left hy, reduceCtorEq] at eqn
     · exact Option.some.inj ((ite_eq_right hx).symm.trans (eqn.trans (ite_eq_right hy)))
   have parent (w : {v // d v < 2}) (hw : w ∈ p.toSubgraph.neighborSet z) :
-      lift w ∈ univ.bipartiteBelow D (some z.val) := by
+      lift w ∈ below D (some z.val) := by
     apply (mem_bipartiteBelow _).mpr
     refine ⟨mem_univ _, ?_⟩
     have adj : G.Adj z.val w.val := p.toSubgraph.adj_sub hw
@@ -369,7 +371,7 @@ theorem IsConstrainedOrientation.isAcyclic_induce {N : RootEdgeNetwork X G} {d :
         exact False.elim ((not_lt_of_ge (peak w (List.mem_toFinset.mpr mem)))
           (WellFounded.rank_lt_of_rel q.1))
       · exact q.1
-  have le : ({lift u, lift v} : Finset (Option V)) ⊆ univ.bipartiteBelow D (some z.val) := by
+  have le : ({lift u, lift v} : Finset (Option V)) ⊆ below D (some z.val) := by
     intro w hw
     simp only [mem_insert, mem_singleton] at hw
     rcases hw with rfl | rfl
@@ -423,7 +425,7 @@ private abbrev topo : Option Ten → ℕ := Option.elim' 0 fun v => v.val + 1
 private abbrev forward (u v : Option Ten) : Prop := tenNetwork.subdivision.Adj u v ∧ topo u < topo v
 
 private theorem pred_count {W : Type*} [Fintype W] (D : W → W → Prop) [DecidableRel D] (v : W) :
-    (univ.bipartiteBelow D v).card = (univ.filter fun u => D u v).card := by
+    (below D v).card = (univ.filter fun u => D u v).card := by
   congr 1
   ext u
   simp only [mem_bipartiteBelow, mem_filter]
@@ -460,7 +462,7 @@ theorem exists_orientable_with_cardinality_cut :
         (∀ v, H.degree v = 1 ∨ H.degree v = 3) ∧ H.edgeFinset.card = 11 ∧ R.card = 2 ∧
         (∃! D, N.IsConstrainedOrientation (fun v => if v ∈ R then 2 else 1) D) ∧
         N.subdivision.IsMarkedEdgeCut none (R.map Function.Embedding.some) C ∧
-        C.edgeSet.ncard = R.card ∧ ∃ r ∈ R, (univ.bipartiteBelow C.Adj (some r)).card = 0 := by
+        C.edgeSet.ncard = R.card ∧ ∃ r ∈ R, (below C.Adj (some r)).card = 0 := by
   refine ⟨tenGraph, inferInstance, tenNetwork, retics, cutGraph, by decide, ?_, by decide,
     ⟨forward, ten_oriented, fun _ h => h.1.unique ten_oriented.1⟩, ?_, ?_, ?_⟩
   · have sum : ∑ v, tenGraph.degree v = 22 := by decide
