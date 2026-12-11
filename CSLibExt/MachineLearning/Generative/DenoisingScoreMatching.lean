@@ -38,6 +38,10 @@ itself needs only the joint law, the conditional density, and `s`.
 Source: P. Vincent, "A Connection Between Score Matching and Denoising Autoencoders",
 Neural Computation 23(7) (2011), 1661–1674, §4.2, Eq. (4.3),
 <https://doi.org/10.1162/NECO_a_00142>.
+The source takes `q₀` to be the empirical distribution of a training sample and `q σ x` the
+isotropic Gaussian density of variance `σ²` (notation table, p. 1663), and notes that its
+equivalence proof needs only that `log q_σ(x̃ | x)` be differentiable in `x̃` (p. 1667); the
+general clean law and the positivity and `C¹` conditions are this formulation's, as on the page.
 The joint law is represented by the composition product; the expectation is taken in
 `ℝ≥0∞` so that the definition does not require finite loss. -/
 noncomputable def denoisingScoreMatchingObjective (_hd : 0 < d)
