@@ -82,7 +82,8 @@ noncomputable def pIntegral (i : σ) (f b : MvPowerSeries σ K) : MvPowerSeries 
     coeff n (pIntegral i f b) =
       if n i = 0 then coeff n b else coeff (n.update i (n i - 1)) f / (n i : K) := rfl
 
-/-- Differentiating the formal integral recovers the integrand. -/
+/-- **Differentiating a formal integral.** Over a field of characteristic zero, differentiating the
+formal integral along its integration axis recovers the integrand for any boundary series. -/
 @[simp] theorem pderiv_pIntegral [CharZero K] (i : σ) (f b : MvPowerSeries σ K) :
     pderiv i (pIntegral i f b) = f := by
   classical
@@ -95,7 +96,8 @@ noncomputable def pIntegral (i : σ) (f b : MvPowerSeries σ K) : MvPowerSeries 
   push_cast
   exact div_mul_cancel₀ _ hn
 
-/-- Integration of the derivative reconstructs a series from its zero slice. -/
+/-- **Integrating a derivative.** Over a field of characteristic zero, integrating the derivative of
+a series along `i`, using its `i`-degree-zero slice as boundary, recovers the series. -/
 @[simp] theorem pIntegral_pderiv [CharZero K] (i : σ) (f : MvPowerSeries σ K) :
     pIntegral i (pderiv i f) f = f := by
   classical
@@ -160,7 +162,16 @@ lemma Agree.pderiv {i j : σ} (hji : j ≠ i) {k : ℕ} {a b : MvPowerSeries σ 
   intro n hn
   rw [coeff_pderiv, coeff_pderiv, h _ (by simpa [Finsupp.single_eq_of_ne hji.symm] using hn)]
 
-/-- Integration raises degree agreement and reads only the zero boundary slice. -/
+/-- **Formal integration raises agreement on an axis.** If `a` agrees with `b` through degree `k` on
+axis `i`, and `c` agrees with `d` through degree `0` on axis `i` (they have the same coefficients at
+all exponents with `n i = 0`), then `pIntegral i a c` agrees with `pIntegral i b d` through degree
+`k + 1` on axis `i`.
+
+Here `K` is a field, `σ` is an index set of variables, `i : σ` is the selected axis, and two series
+agree through degree `k` on axis `i` when their coefficients coincide at every exponent `n` with `n
+i ≤ k`. `pIntegral i f b` is the formal integral of `f` along `i` with the coefficients of `b` at
+exponents with `n i = 0`; its other coefficients are those of `f` with the `i`-degree lowered by
+one, divided by the `i`-degree in `K` (with `x / 0 = 0`). -/
 lemma Agree.pIntegral {i : σ} {k : ℕ} {a b c d : MvPowerSeries σ K}
     (h : Agree i k a b) (hc : Agree i 0 c d) :
     Agree i (k + 1) (pIntegral i a c) (pIntegral i b d) := by
@@ -177,13 +188,21 @@ private lemma integral_slice (i : σ) (a b : MvPowerSeries σ K) :
   intro n hn
   simp [Nat.le_zero.mp hn]
 
-/-- Picard iterates along the distinguished formal axis. -/
+/-- **Picard iterates of a formal differential equation.** For a field `K`, a variable `i : σ`, a
+map `F` on multivariate formal power series over `K` and a boundary series `boundary`, the Picard
+iterates are defined by `approx i F boundary 0 = boundary` and `approx i F boundary (n + 1) =
+pIntegral i (F (approx i F boundary n)) boundary`, where `pIntegral i f b` is the formal integral of
+`f` along `X_i` whose coefficients at exponents with `n i = 0` are those of `b`. The coefficient at
+an exponent `n` with `n i > 0` is the coefficient of `f` at `n` with `n i` lowered by one, divided
+by `n i` in `K` (with `x / 0 = 0`). For the antiderivative identity in characteristic zero, see
+`MvPowerSeries.Causal.pderiv_pIntegral`. -/
 noncomputable def approx (i : σ) (F : MvPowerSeries σ K → MvPowerSeries σ K)
     (boundary : MvPowerSeries σ K) : ℕ → MvPowerSeries σ K
   | 0 => boundary
   | n + 1 => pIntegral i (F (approx i F boundary n)) boundary
 
-/-- The stabilized coefficient at each degree, read from its Picard iterate. -/
+/-- **Formal solution of a causal equation.** The series whose coefficient at exponent `n` is the
+coefficient at `n` of Picard iterate `n i`. -/
 noncomputable def solution (i : σ) (F : MvPowerSeries σ K → MvPowerSeries σ K)
     (boundary : MvPowerSeries σ K) : MvPowerSeries σ K :=
   fun n => coeff n (approx i F boundary (n i))
@@ -198,7 +217,15 @@ private lemma approx_succ_agree (hF : IsCausal i F) (n : ℕ) :
   | zero => exact (integral_slice _ _ _).symm
   | succ n ih => exact (hF n _ _ ih).pIntegral (Agree.refl _ _ _)
 
-/-- Later iterates preserve every coefficient already determined. -/
+/-- **Picard iterates stabilize.** If `F` is causal on axis `i` and `n ≤ m`, then the Picard
+iterates `approx i F boundary n` and `approx i F boundary m` agree through degree `n` on axis `i`:
+later iterates keep every coefficient already determined.
+
+Here `K` is a field, `σ` an index set of variables and `i : σ` the selected axis. A map `F` on
+formal power series is causal on axis `i` when, for every `k`, series agreeing through degree `k` on
+axis `i` (coefficients equal at every exponent `n` with `n i ≤ k`) have images agreeing through
+degree `k` on axis `i`. The Picard iterates are `approx 0 = boundary` and
+`approx (n + 1) = pIntegral i (F (approx n)) boundary`. -/
 theorem approx_agree (hF : IsCausal i F) {n m : ℕ} (hnm : n ≤ m) :
     Agree i n (approx i F boundary n) (approx i F boundary m) := by
   classical
@@ -206,7 +233,8 @@ theorem approx_agree (hF : IsCausal i F) {n m : ℕ} (hnm : n ≤ m) :
   | base => exact Agree.refl _ _ _
   | succ m hnm ih => exact ih.trans ((approx_succ_agree hF m).mono hnm)
 
-/-- The nth iterate agrees with the solution through degree n. -/
+/-- **Picard iterates agree with the solution.** If `F` is causal on axis `i`, its `n`th Picard
+iterate agrees with `solution i F boundary` at every exponent of `i`-degree at most `n`. -/
 theorem solution_agree (hF : IsCausal i F) (n : ℕ) :
     Agree i n (approx i F boundary n) (solution i F boundary) := by
   classical
@@ -234,14 +262,23 @@ private theorem solution_reconstructs (hF : IsCausal i F) :
         (Agree.refl i 0 boundary)
       exact step.symm.trans (solution_agree hF (n + 1))
 
-/-- The stabilized Picard iterates solve the formal differential equation. -/
+/-- **The formal solution solves the equation.** Over a field of characteristic zero, if `F` is
+causal on axis `i`, then `u = solution i F boundary` satisfies `pderiv i u = F u`. -/
 theorem solution_pde [CharZero K] (hF : IsCausal i F) :
     pderiv i (solution i F boundary) = F (solution i F boundary) := by
   classical
   conv_lhs => rw [← solution_reconstructs hF]
   exact pderiv_pIntegral _ _ _
 
-/-- Formal uniqueness from the equation and the entire zero slice. -/
+/-- **Uniqueness for formal causal equations.** Let `K` be a field of characteristic zero and `F` a
+map on multivariate formal power series over `K` that is causal on axis `i`. If `a` and `b` both
+satisfy `∂a/∂X_i = F a` and `∂b/∂X_i = F b`, and they have the same coefficients at every exponent
+`n` with `n i = 0`, then `a = b`.
+
+Here `K` is a field, `σ` an index set of variables and `i : σ` the selected axis. A map `F` on
+formal power series is causal on axis `i` when, for every `k`, series agreeing through degree `k` on
+axis `i` (coefficients equal at every exponent `n` with `n i ≤ k`) have images agreeing through
+degree `k` on axis `i`. -/
 theorem formal_unique [CharZero K] (hF : IsCausal i F) (a b : MvPowerSeries σ K)
     (ha : pderiv i a = F a) (hb : pderiv i b = F b) (hs : Agree i 0 a b) : a = b := by
   classical
@@ -253,8 +290,16 @@ theorem formal_unique [CharZero K] (hF : IsCausal i F) (a b : MvPowerSeries σ K
       have step := (hF k a b ih).pIntegral hs
       rwa [← ha, ← hb, pIntegral_pderiv, pIntegral_pderiv] at step
 
-/-- Formal Picard existence and uniqueness for a causal right-hand side over a
-characteristic-zero field. The solution need not define a convergent series. -/
+/-- **Existence and uniqueness for formal causal equations.** Let `K` be a field of characteristic
+zero, `i : σ` a variable, and `F` a map on multivariate formal power series over `K` that is causal
+on axis `i`. For every series `b` there is a unique formal power series `u` with `∂u/∂X_i = F u`
+whose coefficients at all exponents `n` with `n i = 0` equal those of `b`. The solution is a formal
+power series and need not converge.
+
+Here `K` is a field, `σ` an index set of variables and `i : σ` the selected axis. A map `F` on
+formal power series is causal on axis `i` when, for every `k`, series agreeing through degree `k` on
+axis `i` (coefficients equal at every exponent `n` with `n i ≤ k`) have images agreeing through
+degree `k` on axis `i`. -/
 theorem existsUnique_solution [CharZero K] (hF : IsCausal i F) (b : MvPowerSeries σ K) :
     ∃! u : MvPowerSeries σ K, pderiv i u = F u ∧
       ∀ n : σ →₀ ℕ, n i = 0 → coeff n u = coeff n b := by

@@ -293,9 +293,12 @@ private theorem length_quotient_eta_le_length_cotangent (π : R →ₐ[𝒪] �
 end Main
 end AlgHomCotangentAux
 
-/-- For a surjective algebra map compatible with augmentations to a principal
-ideal domain, the length of the quotient by the congruence ideal is at most
-the length of the cotangent module of the source augmentation. -/
+/-- **Congruence ideal and cotangent length.** Let `𝒪` be a principal ideal domain, `R` and `T`
+commutative `𝒪`-algebras with augmentations (`𝒪`-algebra maps) `πR : R → 𝒪` and `πT : T → 𝒪`, and
+`φ : R → T` a surjective `𝒪`-algebra map with `πT ∘ φ = πR`. If `ker πR` is finitely generated, the
+length of the `𝒪`-module `𝒪 ⧸ πT(Ann_T(ker πT))`, the quotient by the congruence ideal of `T`, is at
+most the length of the `𝒪`-module `ker πR ⧸ (ker πR)²`, the cotangent module of `πR`. Lengths take
+values in `ℕ∞`. -/
 public theorem AlgHom.length_quotient_congruenceIdeal_le_length_cotangent
     {𝒪 : Type*} {R : Type*} {T : Type*} [CommRing 𝒪] [IsDomain 𝒪] [IsPrincipalIdealRing 𝒪]
     [CommRing R] [Algebra 𝒪 R] [CommRing T] [Algebra 𝒪 T]

@@ -191,8 +191,7 @@ def multiplicationClass (H : MultiplicationGaloisCovering K A n) :
     (Abelian.Ext.mk₀ (Scheme.Etale.constantSheafIsoLocallyConstantModule
       (geometricFibre A.model K) Scalar A_[n]).inv) (add_zero 1)
 
-/-- **Galois conjugation of the covering given by multiplication by `n`:**
-**`α^*(c_n) = (s⁻¹)_*(c_n)`.**
+/-- **Galois conjugation of the class of multiplication by `n`.** `α^*(c_n) = (s⁻¹)_*(c_n)`.
 Let `A` be an abelian scheme over a field `k`, `K/k` an extension, `σ ∈ Aut(K/k)` and
 `α = id_A × Spec σ`, and assume that multiplication by `n` on `A_K` is a Galois covering with group
 `A_n(K)` acting by translations. Then the inverse image along `α` of its class `c_n`

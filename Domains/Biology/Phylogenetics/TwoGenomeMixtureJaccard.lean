@@ -223,6 +223,23 @@ theorem mixture_matching_pow {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ : ℝ} (h₃
   simp only [mixtureDist, sub_sub_cancel, one_div]
   exact Real.rpow_inv_natCast_pow (div_nonneg (by linarith) (by linarith)) hk.ne'
 
+/-- Root step shared by the Proposition 1 lower bounds. If `0 < k`, `0 ≤ s`, `0 < n`,
+`A = n s^k`, `0 ≤ C ≤ n` and `T ≤ B`, then `s` is at most
+`(3/2)^(1/k) (2(A+B-T)/(3n-C))^(1/k)`. -/
+private theorem root_le_of_overlap_ratio {k : ℕ} (hk : 0 < k) {s n A B T C : ℝ} (hs : 0 ≤ s)
+    (hn : 0 < n) (hA : A = n * s ^ k) (hC0 : 0 ≤ C) (hCn : C ≤ n) (hT : T ≤ B) :
+    s ≤ (3 / 2 : ℝ) ^ (1 / (k : ℝ)) * (2 * (A + B - T) / (3 * n - C)) ^ (1 / (k : ℝ)) := by
+  have hp : 0 ≤ s ^ k := pow_nonneg hs k
+  have hden : 0 < 3 * n - C := by linarith
+  have hl : 2 / 3 * s ^ k ≤ 2 * (A + B - T) / (3 * n - C) :=
+    (le_div_iff₀ hden).mpr (by nlinarith [mul_nonneg hp hC0])
+  have hq : 0 ≤ 2 * (A + B - T) / (3 * n - C) := by linarith
+  rw [← Real.mul_rpow (by norm_num) hq, one_div]
+  refine (Real.le_rpow_inv_iff_of_pos hs (mul_nonneg (by norm_num) hq)
+    (by exact_mod_cast hk)).2 ?_
+  rw [Real.rpow_natCast]
+  linarith [hl]
+
 /-- Lower bound of Proposition 1. For `0 < k`, `0 ≤ d₃` and `d₂ ≤ d₁+d₃`, the scalar `h(d₁)`
 is at least `1 - (3/2)^(1/k) (1-z)`, where `z = mixtureDist k d₁ d₂ d₃`. For nonnegative tree
 distances this bounds the mismatch probability for either constituent, in particular the closer
@@ -230,26 +247,12 @@ one. The inequality also holds algebraically when `d₁` or `d₂` is negative. 
 theorem closer_lower_bound {k : ℕ} (hk : 0 < k) {d₁ d₂ d₃ : ℝ} (h₃ : 0 ≤ d₃)
     (htri : d₂ ≤ d₁ + d₃) :
     1 - (3 / 2 : ℝ) ^ (1 / (k : ℝ)) * (1 - mixtureDist k d₁ d₂ d₃) ≤ jukesCantorP d₁ := by
-  let a := sharedFraction k d₁
-  let b := sharedFraction k d₂
-  let c := sharedFraction k d₃
-  let t := sharedFraction k ((d₁+d₂+d₃)/2)
-  let q := 2 * (a + b - t) / (3-c)
-  have ht : t ≤ b := shared_anti k (show d₂ ≤ (d₁+d₂+d₃)/2 by linarith)
-  have hden : 0 < 3-c := by linarith [shared_le_one k h₃]
-  have ha : 0 ≤ a := (shared_pos k d₁).le
-  have hc : 0 ≤ c := (shared_pos k d₃).le
-  have hq : 0 ≤ q := div_nonneg (by linarith) hden.le
-  have h : a ≤ 3 / 2 * q := by
-    have h' : (2/3) * a ≤ q := (le_div_iff₀ hden).mpr (by nlinarith [mul_nonneg ha hc])
-    linarith
-  have hr := Real.rpow_le_rpow ha h (show 0 ≤ (1 : ℝ) / k by positivity)
-  rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 3/2) hq] at hr
-  change ((1 - jukesCantorP d₁) ^ k) ^ _ ≤ _ at hr
-  rw [one_div, Real.pow_rpow_inv_natCast (match_pos _).le hk.ne'] at hr
+  have hr := root_le_of_overlap_ratio hk (match_pos d₁).le one_pos
+    (one_mul (sharedFraction k d₁)).symm (shared_pos k d₃).le (shared_le_one k h₃)
+    (shared_anti k (show d₂ ≤ (d₁+d₂+d₃)/2 by linarith))
+  rw [mul_one (3 : ℝ)] at hr
   unfold mixtureDist
-  change 1 - _ * (1 - (1 - q ^ _)) ≤ _
-  simp only [one_div, sub_sub_cancel]
+  rw [sub_sub_cancel]
   linarith
 
 /-- Equation (4) simplifies at `(0,d,d)` for every `k` and `d`. For `0 < k` and `0 ≤ d` this
@@ -604,19 +607,9 @@ theorem observed_lower_bound {α : Type*} [DecidableEq α] (A B R : Finset α) {
       rw [Finset.inter_assoc]; exact Finset.inter_subset_right)
   have h₂ : ((A ∩ B).card : ℝ) ≤ n := by
     rw [← hA]; exact_mod_cast Finset.card_le_card (Finset.inter_subset_left : A ∩ B ⊆ A)
-  have hp : 0 ≤ (1-δ)^k := pow_nonneg (sub_nonneg.mpr hδ.2) _
-  have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
-  let q := 2 * ((A ∩ R).card + ((B ∩ R).card : ℝ) - (A ∩ B ∩ R).card) / (3*n - (A ∩ B).card)
-  have hc : 0 ≤ ((A ∩ B).card : ℝ) := by positivity
-  have hd : 0 < 3 * (n:ℝ) - (A ∩ B).card := by linarith
-  have hl : (2/3)*(1-δ)^k ≤ q := (le_div_iff₀ hd).mpr (by nlinarith [mul_nonneg hp hc])
-  have hq : 0 ≤ q := by linarith
-  have h := Real.rpow_le_rpow hp (show (1-δ)^k ≤ 3/2*q by linarith)
-    (show 0 ≤ (1:ℝ)/k by positivity)
-  rw [Real.mul_rpow (by norm_num : (0:ℝ) ≤ 3/2) hq, one_div,
-    Real.pow_rpow_inv_natCast (sub_nonneg.mpr hδ.2) hk.ne'] at h
-  rw [jaccardDistEstimator, mixture_jaccard_identity A B R hn hA hB hR, sub_sub_cancel, one_div]
-  change 1 - _ * q ^ _ ≤ δ
+  have h := root_le_of_overlap_ratio hk (sub_nonneg.mpr hδ.2) (by exact_mod_cast hn) ha
+    (Nat.cast_nonneg _) h₂ h₁
+  rw [jaccardDistEstimator, mixture_jaccard_identity A B R hn hA hB hR, sub_sub_cancel]
   linarith
 
 end Domains.Biology.Phylogenetics.TwoGenomeMixtureJaccard

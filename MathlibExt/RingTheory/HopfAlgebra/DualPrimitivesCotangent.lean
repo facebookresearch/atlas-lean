@@ -51,13 +51,10 @@ abbrev cotangentSpaceAtCounit (k : Type u) (A : Type v) [CommRing k] [CommRing A
     [Bialgebra k A] : Type v :=
   (RingHom.ker (Bialgebra.counitAlgHom k A)).Cotangent
 
-/-- The primitives of the Cartier dual of a Hopf algebra, stated directly
-on the dual module: a linear functional `φ : A →ₗ[k] k` is a dual primitive
-if it is a derivation at the counit, that is
-`φ (a * b) = φ a * ε b + ε a * φ b` for all `a b`. This is the submodule
-that the FLT development obtains as the primitives of its Cartier dual,
-whose underlying module is the dual module with the dual coalgebra
-structure. -/
+/-- **Primitives of the Cartier dual.** Let `k` be a field and `A` a commutative Hopf algebra over
+`k` with counit `ε`. This is the `k`-subspace of the dual space `Hom_k(A, k)` consisting of the
+linear functionals `φ` that are derivations at the counit: `φ (a b) = φ a · ε b + ε a · φ b` for all
+`a, b ∈ A`. -/
 def dualPrimitives (k : Type u) (A : Type v) [Field k] [CommRing A] [HopfAlgebra k A] :
     Submodule k (Module.Dual k A) where
   carrier := { φ | ∀ a b : A, φ (a * b)
@@ -258,8 +255,8 @@ private noncomputable def dualPrimitivesEquivDualCotangent :
 
 end Proof
 
-/-- The dimension of the primitives of the Cartier dual of a finite Hopf
-algebra over a field equals the dimension of its cotangent space at the
+/-- The dimension of the primitives of the Cartier dual of a finite-dimensional commutative and
+cocommutative Hopf algebra over a field equals the dimension of its cotangent space at the
 counit. -/
 theorem finrank_dualPrimitives_eq_finrank_cotangentSpaceAtCounit
     (k : Type u) [Field k] (A : Type v) [CommRing A] [HopfAlgebra k A]

@@ -48,18 +48,17 @@ private lemma square_eq_one_of_midpoint_unique
   have hu_point (x : X) : |u x| ≤ 1 := by
     rw [← Real.norm_eq_abs, ← hu]
     exact ContinuousMap.norm_coe_le_norm u x
-  have hplus : ‖u + d‖ ≤ 1 := (ContinuousMap.norm_le _ zero_le_one).2 fun x => by
-    rw [Real.norm_eq_abs, abs_le]
-    change -1 ≤ u x + (2 : ℝ)⁻¹ * (1 - u x * u x) ∧
-      u x + (2 : ℝ)⁻¹ * (1 - u x * u x) ≤ 1
-    obtain ⟨hl, hr⟩ := abs_le.mp (hu_point x)
-    constructor <;> nlinarith [sq_nonneg (u x - 1), sq_nonneg (u x + 1)]
-  have hminus : ‖u - d‖ ≤ 1 := (ContinuousMap.norm_le _ zero_le_one).2 fun x => by
-    rw [Real.norm_eq_abs, abs_le]
-    change -1 ≤ u x - (2 : ℝ)⁻¹ * (1 - u x * u x) ∧
-      u x - (2 : ℝ)⁻¹ * (1 - u x * u x) ≤ 1
-    obtain ⟨hl, hr⟩ := abs_le.mp (hu_point x)
-    constructor <;> nlinarith [sq_nonneg (u x - 1), sq_nonneg (u x + 1)]
+  have hnorm_add_smul (s : ℝ) (hs : s = 1 ∨ s = -1) : ‖u + s • d‖ ≤ 1 :=
+    (ContinuousMap.norm_le _ zero_le_one).2 fun x => by
+      rw [Real.norm_eq_abs, abs_le]
+      change -1 ≤ u x + s * ((2 : ℝ)⁻¹ * (1 - u x * u x)) ∧
+        u x + s * ((2 : ℝ)⁻¹ * (1 - u x * u x)) ≤ 1
+      obtain ⟨hl, hr⟩ := abs_le.mp (hu_point x)
+      rcases hs with rfl | rfl <;>
+        constructor <;> nlinarith [sq_nonneg (u x - 1), sq_nonneg (u x + 1)]
+  have hplus : ‖u + d‖ ≤ 1 := by simpa using hnorm_add_smul 1 (Or.inl rfl)
+  have hminus : ‖u - d‖ ≤ 1 := by
+    simpa [sub_eq_add_neg] using hnorm_add_smul (-1) (Or.inr rfl)
   have heq : u + d = u - d := hext hplus hminus (by
     ext x
     simp [d]
@@ -177,59 +176,47 @@ private lemma eq_of_continuousMap_eq
   change f z = 1 at hz
   linarith
 
+/-- A unital linear isometric equivalence `S : C(X, ℝ) ≃ₗᵢ[ℝ] C(Y, ℝ)` between spaces of
+continuous real functions on compact spaces sends nonnegative functions to nonnegative functions:
+`f - ‖f‖ • 1` has norm at most `‖f‖`, hence so does `S f - ‖f‖ • 1`. -/
+private lemma nonneg_of_unital_linearIsometryEquiv
+    {X Y : Type*} [TopologicalSpace X] [CompactSpace X]
+    [TopologicalSpace Y] [CompactSpace Y]
+    (S : C(X, ℝ) ≃ₗᵢ[ℝ] C(Y, ℝ)) (hS1 : S 1 = 1) {f : C(X, ℝ)} (hf : 0 ≤ f) : 0 ≤ S f := by
+  have hshift : ‖f - ‖f‖ • (1 : C(X, ℝ))‖ ≤ ‖f‖ :=
+    (ContinuousMap.norm_le _ (norm_nonneg f)).2 fun x => by
+      rw [Real.norm_eq_abs, abs_le]
+      have hbound : |f x| ≤ ‖f‖ := by
+        rw [← Real.norm_eq_abs]
+        exact ContinuousMap.norm_coe_le_norm f x
+      obtain ⟨_, hupper⟩ := abs_le.mp hbound
+      have hnonneg := hf x
+      change (0 : ℝ) ≤ f x at hnonneg
+      constructor
+      · simpa using (show -‖f‖ ≤ f x - ‖f‖ by linarith)
+      · simpa using (show f x - ‖f‖ ≤ ‖f‖ by linarith)
+  have hSshift : ‖S f - ‖f‖ • (1 : C(Y, ℝ))‖ ≤ ‖f‖ := by
+    rw [← hS1, ← S.map_smul, ← S.map_sub, S.norm_map]
+    exact hshift
+  intro y
+  have hy := (ContinuousMap.norm_coe_le_norm
+    (S f - ‖f‖ • (1 : C(Y, ℝ))) y).trans hSshift
+  rw [Real.norm_eq_abs, abs_le] at hy
+  have hylower : -‖f‖ ≤ S f y - ‖f‖ := by simpa using hy.1
+  change (0 : ℝ) ≤ S f y
+  linarith
+
 private lemma homeomorph_of_unital_linearIsometryEquiv
     {X Y : Type*} [TopologicalSpace X] [CompactSpace X] [T2Space X] [Nonempty X]
     [TopologicalSpace Y] [CompactSpace Y] [T2Space Y] [Nonempty Y]
     (T : C(X, ℝ) ≃ₗᵢ[ℝ] C(Y, ℝ)) (hT1 : T 1 = 1) : Nonempty (X ≃ₜ Y) := by
-  have hpos (f : C(X, ℝ)) (hf : 0 ≤ f) : 0 ≤ T f := by
-    have hshift : ‖f - ‖f‖ • (1 : C(X, ℝ))‖ ≤ ‖f‖ :=
-      (ContinuousMap.norm_le _ (norm_nonneg f)).2 fun x => by
-        rw [Real.norm_eq_abs, abs_le]
-        have hbound : |f x| ≤ ‖f‖ := by
-          rw [← Real.norm_eq_abs]
-          exact ContinuousMap.norm_coe_le_norm f x
-        obtain ⟨_, hupper⟩ := abs_le.mp hbound
-        have hnonneg := hf x
-        change (0 : ℝ) ≤ f x at hnonneg
-        constructor
-        · simpa using (show -‖f‖ ≤ f x - ‖f‖ by linarith)
-        · simpa using (show f x - ‖f‖ ≤ ‖f‖ by linarith)
-    have hTshift : ‖T f - ‖f‖ • (1 : C(Y, ℝ))‖ ≤ ‖f‖ := by
-      rw [← hT1, ← T.map_smul, ← T.map_sub, T.norm_map]
-      exact hshift
-    intro y
-    have hy := (ContinuousMap.norm_coe_le_norm
-      (T f - ‖f‖ • (1 : C(Y, ℝ))) y).trans hTshift
-    rw [Real.norm_eq_abs, abs_le] at hy
-    have hylower : -‖f‖ ≤ T f y - ‖f‖ := by simpa using hy.1
-    change (0 : ℝ) ≤ T f y
-    linarith
+  have hpos (f : C(X, ℝ)) (hf : 0 ≤ f) : 0 ≤ T f :=
+    nonneg_of_unital_linearIsometryEquiv T hT1 hf
   have hTinv1 : T.symm 1 = 1 := by
     apply T.injective
     simp [hT1]
-  have hpos_inv (g : C(Y, ℝ)) (hg : 0 ≤ g) : 0 ≤ T.symm g := by
-    have hshift : ‖g - ‖g‖ • (1 : C(Y, ℝ))‖ ≤ ‖g‖ :=
-      (ContinuousMap.norm_le _ (norm_nonneg g)).2 fun y => by
-        rw [Real.norm_eq_abs, abs_le]
-        have hbound : |g y| ≤ ‖g‖ := by
-          rw [← Real.norm_eq_abs]
-          exact ContinuousMap.norm_coe_le_norm g y
-        obtain ⟨_, hupper⟩ := abs_le.mp hbound
-        have hnonneg := hg y
-        change (0 : ℝ) ≤ g y at hnonneg
-        constructor
-        · simpa using (show -‖g‖ ≤ g y - ‖g‖ by linarith)
-        · simpa using (show g y - ‖g‖ ≤ ‖g‖ by linarith)
-    have hTshift : ‖T.symm g - ‖g‖ • (1 : C(X, ℝ))‖ ≤ ‖g‖ := by
-      rw [← hTinv1, ← T.symm.map_smul, ← T.symm.map_sub, T.symm.norm_map]
-      exact hshift
-    intro x
-    have hx := (ContinuousMap.norm_coe_le_norm
-      (T.symm g - ‖g‖ • (1 : C(X, ℝ))) x).trans hTshift
-    rw [Real.norm_eq_abs, abs_le] at hx
-    have hxlower : -‖g‖ ≤ T.symm g x - ‖g‖ := by simpa using hx.1
-    change (0 : ℝ) ≤ T.symm g x
-    linarith
+  have hpos_inv (g : C(Y, ℝ)) (hg : 0 ≤ g) : 0 ≤ T.symm g :=
+    nonneg_of_unital_linearIsometryEquiv T.symm hTinv1 hg
   have hle (f g : C(X, ℝ)) : T f ≤ T g ↔ f ≤ g := by
     constructor
     · intro h

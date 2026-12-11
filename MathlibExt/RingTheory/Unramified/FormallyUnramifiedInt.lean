@@ -44,8 +44,8 @@ private theorem nonempty_ringEquiv_int_of_isDomain
   exact ⟨(RingEquiv.ofBijective (algebraMap ℤ D)
     (bijective_algebraMap_int_of_finite_of_unramified (𝒪 := D))).symm⟩
 
-/-- Every nontrivial finite flat formally unramified `ℤ`-algebra admits a ring
-homomorphism to `ℤ`. -/
+/-- **Nontrivial finite flat formally unramified ℤ-algebras have an integer point.** Every
+nontrivial finite flat formally unramified `ℤ`-algebra admits a ring homomorphism to `ℤ`. -/
 theorem nonempty_ringHom_int
     (B : Type*) [CommRing B] [Nontrivial B] [Module.Finite ℤ B] [Module.Flat ℤ B]
     [Algebra.FormallyUnramified ℤ B] : Nonempty (B →+* ℤ) := by

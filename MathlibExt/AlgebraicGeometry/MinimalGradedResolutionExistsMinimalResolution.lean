@@ -639,6 +639,21 @@ private theorem emr_phiToN_ker {k : Type*} [Field k] {n : ℕ} {W : Type*}
     LinearMap.ker (emr_phiToN S) = LinearMap.ker (emr_phi S) :=
   LinearMap.ker_codRestrict _ _ _
 
+private theorem emr_pi_repr {k : Type*} [Field k] {n b : ℕ}
+    (x : Fin b → PolynomialRing k n) :
+    (∑ j, (x j) • ((Pi.single j (1 : PolynomialRing k n)) :
+      Fin b → PolynomialRing k n)) = x := by
+  have h1 : ∀ j : Fin b, (x j) • ((Pi.single j (1 : PolynomialRing k n)) :
+      Fin b → PolynomialRing k n) =
+      (Pi.single j (x j) : Fin b → PolynomialRing k n) := by
+    intro j
+    rw [← Pi.single_smul]
+    simp [smul_eq_mul]
+  simp only [h1]
+  funext l
+  rw [Finset.sum_apply, Finset.sum_pi_single]
+  simp
+
 private theorem emr_ker_eq_bot_of_projective {k : Type*} [Field k] {n : ℕ} {W : Type*}
     [AddCommGroup W] [Module (PolynomialRing k n) W] [Module k W]
     (S : emr_StageData k n W)
@@ -673,19 +688,7 @@ private theorem emr_ker_eq_bot_of_projective {k : Type*} [Field k] {n : ℕ} {W 
     RingHom.ker (MvPolynomial.constantCoeff : PolynomialRing k n →+* k)
   have hle : LinearMap.ker (emr_phi S) ≤ I • LinearMap.ker (emr_phi S) := by
     intro x hx
-    have hrepr : (∑ j, (x j) • ((Pi.single j (1 : PolynomialRing k n) :
-        Fin (emr_rank S) → PolynomialRing k n))) = x := by
-      have h1 : ∀ j : Fin (emr_rank S), (x j) • ((Pi.single j (1 : PolynomialRing k n) :
-          Fin (emr_rank S) → PolynomialRing k n)) =
-          (Pi.single j (x j) : Fin (emr_rank S) → PolynomialRing k n) := by
-        intro j
-        rw [← Pi.single_smul]
-        simp [smul_eq_mul]
-      simp only [h1]
-      funext l
-      rw [Finset.sum_apply, Finset.sum_pi_single]
-      simp
-    rw [← hpfix x hx, ← hrepr, map_sum]
+    rw [← hpfix x hx, ← emr_pi_repr x, map_sum]
     simp only [map_smul]
     apply Submodule.sum_mem
     intro j hj
@@ -814,6 +817,24 @@ private theorem emr_pdim_base {k : Type*} [Field k] {n : ℕ} {M : Type*}
   exact MathlibExt.RingTheory.Polynomial.HilbertSyzygyWanted.hilbert_syzygy
 
 open CategoryTheory in
+/-- Let `R` be a commutative ring and `N` an `R`-module.
+If `φ : (Fin b → R) →ₗ[R] N` is surjective and `N` has projective dimension at most
+`d + 1`, then the kernel of `φ` (given as a submodule `K` with `ker φ = K`) has projective
+dimension at most `d`. -/
+private theorem emr_pdimLE_ker_of_free_surj.{u} {R : Type u} [CommRing R] {b : ℕ}
+    {N : Type u} [AddCommGroup N] [Module R N] (φ : (Fin b → R) →ₗ[R] N)
+    (hφ : Function.Surjective φ) {K : Submodule R (Fin b → R)} (hK : LinearMap.ker φ = K)
+    {d : ℕ} (hN : HasProjectiveDimensionLE (ModuleCat.of R N) (d + 1)) :
+    HasProjectiveDimensionLE (ModuleCat.of R ↥K) d := by
+  let T := LinearMap.shortComplexKer φ
+  have hshort : T.ShortExact := LinearMap.shortExact_shortComplexKer hφ
+  have hfree : Projective T.X₂ := ModuleCat.projective_of_free (Pi.basisFun R (Fin b))
+  have hker : HasProjectiveDimensionLT T.X₁ (d + 1) :=
+    (hshort.hasProjectiveDimensionLT_X₃_iff d hfree).mp hN
+  let e : T.X₁ ≅ ModuleCat.of R ↥K := (LinearEquiv.ofEq _ _ hK).toModuleIso
+  exact hasProjectiveDimensionLT_of_iso e _
+
+open CategoryTheory in
 private theorem emr_pdim_one {k : Type*} [Field k] {n : ℕ} {M : Type*}
     [AddCommGroup M] [Module (PolynomialRing k n) M] [Module k M]
     [IsScalarTower k (PolynomialRing k n) M] [Module.Finite (PolynomialRing k n) M]
@@ -823,27 +844,12 @@ private theorem emr_pdim_one {k : Type*} [Field k] {n : ℕ} {M : Type*}
         ↥(LinearMap.ker (emr_phi (emr_stageZero G)))) (n - 1) := by
   let N₁ := LinearMap.ker (emr_phi (emr_stageZero G))
   let Q := (Fin (emr_rank (emr_stageZero G)) → PolynomialRing k n) ⧸ N₁
-  let ψ : (Fin (emr_rank (emr_stageZero G)) → PolynomialRing k n) →ₗ[PolynomialRing k n] Q :=
-    Submodule.mkQ N₁
-  let T := LinearMap.shortComplexKer ψ
   have hprev : HasProjectiveDimensionLT (ModuleCat.of (PolynomialRing k n) Q) (n + 1) :=
     emr_pdim_base G
-  have hboost : HasProjectiveDimensionLT (ModuleCat.of (PolynomialRing k n) Q) (n - 1 + 2) :=
+  have hboost : HasProjectiveDimensionLE (ModuleCat.of (PolynomialRing k n) Q) (n - 1 + 1) :=
     hasProjectiveDimensionLT_of_ge _ (n := n + 1) (m := n - 1 + 2) (h := by omega)
-  have hshort : T.ShortExact :=
-    LinearMap.shortExact_shortComplexKer (Submodule.mkQ_surjective _)
-  have hfree : Projective T.X₂ :=
-    ModuleCat.projective_of_free
-      (Pi.basisFun (PolynomialRing k n) (Fin (emr_rank (emr_stageZero G))))
-  have hker : HasProjectiveDimensionLT T.X₁ (n - 1 + 1) :=
-    (hshort.hasProjectiveDimensionLT_X₃_iff (n - 1) hfree).mp hboost
-  let e : T.X₁ ≅ ModuleCat.of (PolynomialRing k n)
-      ↥(LinearMap.ker (emr_phi (emr_stageZero G))) :=
-    (LinearEquiv.ofEq _ _ (Submodule.ker_mkQ N₁)).toModuleIso
-  have hkerN : HasProjectiveDimensionLT (ModuleCat.of (PolynomialRing k n)
-      ↥(LinearMap.ker (emr_phi (emr_stageZero G)))) (n - 1 + 1) :=
-    hasProjectiveDimensionLT_of_iso e _
-  exact hkerN
+  exact emr_pdimLE_ker_of_free_surj (Submodule.mkQ N₁) (Submodule.mkQ_surjective N₁)
+    (Submodule.ker_mkQ N₁) hboost
 
 open CategoryTheory in
 private theorem emr_pdim_step {k : Type*} [Field k] {n : ℕ} {M : Type*}
@@ -854,31 +860,13 @@ private theorem emr_pdim_step {k : Type*} [Field k] {n : ℕ} {M : Type*}
       ↥(emr_Sk G t).N) (n - (t + 1))) :
     HasProjectiveDimensionLE (ModuleCat.of (PolynomialRing k n)
       ↥(emr_Sk G (t + 1)).N) (n - (t + 1 + 1)) := by
-  let T := LinearMap.shortComplexKer (emr_phiToN (emr_Sk G t))
-  have hprev : HasProjectiveDimensionLT (ModuleCat.of (PolynomialRing k n)
-      ↥(emr_Sk G t).N) (n - (t + 1) + 1) := ih
-  have hboost : HasProjectiveDimensionLT (ModuleCat.of (PolynomialRing k n)
-      ↥(emr_Sk G t).N) (n - (t + 1) - 1 + 2) :=
-    hasProjectiveDimensionLT_of_ge _ (n := n - (t + 1) + 1)
-      (m := n - (t + 1) - 1 + 2) (h := by omega)
-  have hshort : T.ShortExact :=
-    LinearMap.shortExact_shortComplexKer (emr_phiToN_surjective (emr_Sk G t))
-  have hfree : Projective T.X₂ :=
-    ModuleCat.projective_of_free
-      (Pi.basisFun (PolynomialRing k n) (Fin (emr_rank (emr_Sk G t))))
-  have hker : HasProjectiveDimensionLT T.X₁ (n - (t + 1) - 1 + 1) :=
-    (hshort.hasProjectiveDimensionLT_X₃_iff (n - (t + 1) - 1) hfree).mp hboost
   have hNeq : LinearMap.ker (emr_phiToN (emr_Sk G t)) = (emr_Sk G (t + 1)).N := by
     rw [emr_phiToN_ker]
     exact (emr_Sk_succ_N G t).symm
-  let e : T.X₁ ≅ ModuleCat.of (PolynomialRing k n) ↥(emr_Sk G (t + 1)).N :=
-    (LinearEquiv.ofEq _ _ hNeq).toModuleIso
-  have hkerN : HasProjectiveDimensionLT (ModuleCat.of (PolynomialRing k n)
-      ↥(emr_Sk G (t + 1)).N) (n - (t + 1) - 1 + 1) :=
-    hasProjectiveDimensionLT_of_iso e _
-  have heq : n - (t + 1) - 1 + 1 = n - (t + 1 + 1) + 1 := by omega
-  rw [heq] at hkerN
-  exact hkerN
+  have heq : n - (t + 1) = n - (t + 1 + 1) + 1 := by omega
+  rw [heq] at ih
+  exact emr_pdimLE_ker_of_free_surj (emr_phiToN (emr_Sk G t))
+    (emr_phiToN_surjective (emr_Sk G t)) hNeq ih
 
 open CategoryTheory in
 private theorem emr_pdim_le {k : Type*} [Field k] {n : ℕ} {M : Type*}
@@ -982,21 +970,6 @@ private theorem emr_Sk_N_eq_bot_of_le {k : Type*} [Field k] {n : ℕ} {M : Type*
     (emr_Sk G t).N = ⊥ := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le ht
   exact emr_Sk_N_eq_bot_add G d
-
-private theorem emr_pi_repr {k : Type*} [Field k] {n b : ℕ}
-    (x : Fin b → PolynomialRing k n) :
-    (∑ j, (x j) • ((Pi.single j (1 : PolynomialRing k n)) :
-      Fin b → PolynomialRing k n)) = x := by
-  have h1 : ∀ j : Fin b, (x j) • ((Pi.single j (1 : PolynomialRing k n)) :
-      Fin b → PolynomialRing k n) =
-      (Pi.single j (x j) : Fin b → PolynomialRing k n) := by
-    intro j
-    rw [← Pi.single_smul]
-    simp [smul_eq_mul]
-  simp only [h1]
-  funext l
-  rw [Finset.sum_apply, Finset.sum_pi_single]
-  simp
 
 private theorem emr_ker_le_irrelevant_smul {k : Type*} [Field k] {n : ℕ} {W : Type*}
     [AddCommGroup W] [Module (PolynomialRing k n) W] [Module k W]

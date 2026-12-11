@@ -16,4 +16,7 @@ namespace OesterleLowerBoundJTest
 
 #check @MetaMathlibExt.OesterleFundamentalIdentity.closingAlphaSix_mul_le_norm_oesterleIntegral
 
+open MetaMathlibExt.OesterleFundamentalIdentity in
+#check @exists_closingAlphaSix_mul_le_norm_oesterleIntegral_of_fundamental
+
 end OesterleLowerBoundJTest

@@ -127,4 +127,27 @@ lemma kleisli_comp_of {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 end KleisliTriple
 
+/-- **Kleisli triples and their categories.** For a Kleisli triple `T` on `C`, the objects of the
+Kleisli category `Kleisli T.toMonad` correspond to the objects of `C`, its arrows from `A` to `B`
+correspond to the arrows `A ⟶ T.obj B` of `C`, its identities are the units `T.unit A`, and its
+composite of `f` and `g` is `f ≫ T.extend g` on underlying arrows. The mono requirement
+`T.HasMonoUnit` holds exactly when every unit `T.unit A` is a monomorphism. `HEq` accounts for
+the object identification in an arrow's type.
+
+Source: Eugenio Moggi, *Notions of computation and monads*, Information and Computation
+93(1):55–92 (1991), Section 1, Definitions 1.2–1.3, <https://doi.org/10.1016/0890-5401(91)90052-4>. -/
+theorem kleisliCategory_spec (C : Type u) [Category.{v} C] (T : KleisliTriple C) :
+    ∃ (objects : C ≃ Kleisli T.toMonad)
+      (arrows : ∀ A B : C, (objects A ⟶ objects B) ≃ (A ⟶ T.obj B)),
+      (∀ A : C, (objects A).of = A) ∧
+      (∀ (A B : C) (f : objects A ⟶ objects B), HEq (arrows A B f) f.of) ∧
+      (∀ A : C, arrows A A (𝟙 (objects A)) = T.unit A) ∧
+      (∀ (A B D : C) (f : objects A ⟶ objects B) (g : objects B ⟶ objects D),
+        arrows A D (f ≫ g) = arrows A B f ≫ T.extend (arrows B D g)) ∧
+      (T.HasMonoUnit ↔ ∀ A, Mono (T.unit A)) :=
+  ⟨⟨fun A => Kleisli.mk T.toMonad A, fun X => X.of, fun _ => rfl, fun _ => rfl⟩,
+    fun _ _ => ⟨fun f => f.of, fun g => Kleisli.Hom.mk g, fun _ => rfl, fun _ => rfl⟩,
+    fun _ => rfl, fun _ _ _ => HEq.rfl, fun _ => T.kleisli_id_of _,
+    fun _ _ _ f g => T.kleisli_comp_of f g, T.hasMonoUnit_iff⟩
+
 end CategoryTheory

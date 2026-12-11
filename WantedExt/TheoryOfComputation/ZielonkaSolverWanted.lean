@@ -14,6 +14,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Games.Encoded
 public import CSLibExt.Computability.Games.Parity
+public import CSLibExt.Computability.Games.ZielonkaSolver
 
 @[expose] public section
 
@@ -49,42 +50,42 @@ The games are encoded (`EncodedParityGame`: owner as a `Bool`, moves as a
 computable `Finset` outputs, unlike the earlier `Set`-valued version.
 Subgames keep the same index type `Fin n` with a shrinking live set `U`,
 so no subtype juggling is needed.
--/
 
-/-- The Zielonka recursive solver: the pair of winning regions (even, odd)
-within the live arena `U`. -/
-public def_wanted zielonkaSolve {n : ℕ} (G : EncodedParityGame n)
-    (U : Finset (Fin n)) : Finset (Fin n) × Finset (Fin n)
+The solver `zielonkaSolve` is defined in
+`CSLibExt.Computability.Games.ZielonkaSolver`, which proves the first three
+clauses of the specification below for it; the correctness clause remains
+wanted.
+-/
 
 /-- Source: W. Zielonka, "Infinite games on finitely coloured graphs with
 applications to automata on infinite trees", *Theoretical Computer Science*
 200 (1998), 135-183 (the recursive solver and its correctness). -/
 public theorem_wanted zielonka_solver_wanted :
     (∀ {n : ℕ} (G : EncodedParityGame n) (U : Finset (Fin n)),
-      (❰zielonkaSolve❱ G U).1 ⊆ U ∧ (❰zielonkaSolve❱ G U).2 ⊆ U) ∧
+      (zielonkaSolve G U).1 ⊆ U ∧ (zielonkaSolve G U).2 ⊆ U) ∧
     (∀ {n : ℕ} (G : EncodedParityGame n) (U : Finset (Fin n)),
-      (❰zielonkaSolve❱ G U).1 ∪ (❰zielonkaSolve❱ G U).2 = U ∧
-        ((❰zielonkaSolve❱ G U).1 ∩ (❰zielonkaSolve❱ G U).2) = ∅) ∧
+      (zielonkaSolve G U).1 ∪ (zielonkaSolve G U).2 = U ∧
+        ((zielonkaSolve G U).1 ∩ (zielonkaSolve G U).2) = ∅) ∧
     (∀ {n : ℕ} (G : EncodedParityGame n) (U : Finset (Fin n)) (hU : U.Nonempty),
       let d := G.maxPriorityIn U
       let p := decide (d % 2 = 1)
       let M := G.maxPositionsIn U
       let A := G.attractorIn p M U
       let U' := U \ A
-      let W' := ❰zielonkaSolve❱ G U'
+      let W' := zielonkaSolve G U'
       let Opp := if p then W'.1 else W'.2
       let B := G.attractorIn (!p) Opp U
       let U'' := U \ B
-      let W'' := ❰zielonkaSolve❱ G U''
+      let W'' := zielonkaSolve G U''
       (U' ⊂ U) ∧ (Opp ≠ ∅ → U'' ⊂ U) ∧
-      (Opp = ∅ → ❰zielonkaSolve❱ G U = (if p then (∅, U) else (U, ∅))) ∧
-      (Opp ≠ ∅ → ❰zielonkaSolve❱ G U =
+      (Opp = ∅ → zielonkaSolve G U = (if p then (∅, U) else (U, ∅))) ∧
+      (Opp ≠ ∅ → zielonkaSolve G U =
         (W''.1 ∪ (if p then B else ∅), W''.2 ∪ (if p then ∅ else B)))) ∧
     (∀ {n : ℕ} (G : EncodedParityGame n) (hser : ∀ v, ∃ w, G.move v w = true)
       (v : Fin n),
-      (v ∈ (❰zielonkaSolve❱ G Finset.univ).1 ↔
+      (v ∈ (zielonkaSolve G Finset.univ).1 ↔
         v ∈ (G.toParityGame hser).WinningRegion Player.even) ∧
-      (v ∈ (❰zielonkaSolve❱ G Finset.univ).2 ↔
+      (v ∈ (zielonkaSolve G Finset.univ).2 ↔
         v ∈ (G.toParityGame hser).WinningRegion Player.odd))
 
 end Cslib.ZielonkaSolverWanted

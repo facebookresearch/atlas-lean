@@ -692,31 +692,43 @@ private def chapter9F1 (x : ℝ) (p : ℕ × ℕ) : ℝ :=
     * (((p.1 + p.2).choose p.1 : ℕ) : ℝ)
     * x ^ (p.1 + 1 + p.2)
 
+/-- Let `t ≥ 0` with `2 * t < 1`, and let `a : ℕ → ℝ` be nonnegative with
+`∑ n, a n * (2 * t) ^ n` summable. If `f : ℕ × ℕ → ℝ` satisfies
+`‖f (k, j)‖ ≤ a k * C(k + j, k) * t ^ (k + 1 + j)` for all `k, j`, then `f` is summable. -/
+private lemma chapter9summable_of_binom_bound (t : ℝ) (ht : 0 ≤ t) (h2t : 2 * t < 1)
+    (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n) (hsum : Summable (fun n : ℕ => a n * (2 * t) ^ n))
+    (f : ℕ × ℕ → ℝ)
+    (hf : ∀ p : ℕ × ℕ,
+      ‖f p‖ ≤ a p.1 * (((p.1 + p.2).choose p.1 : ℕ) : ℝ) * t ^ (p.1 + 1 + p.2)) :
+    Summable f := by
+  have hgeo : Summable (fun n : ℕ => (2 * t) ^ n) :=
+    summable_geometric_of_lt_one (by positivity) h2t
+  have hprod := hsum.mul_of_nonneg hgeo (fun n => mul_nonneg (ha n) (by positivity))
+    (fun n => by positivity)
+  have hG : Summable (fun p : ℕ × ℕ => t * ((a p.1 * (2 * t) ^ p.1) * (2 * t) ^ p.2)) :=
+    hprod.mul_left t
+  apply Summable.of_norm_bounded hG
+  intro p
+  have hCle : ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ) ≤ (2 : ℝ) ^ (p.1 + p.2) := by
+    exact_mod_cast Nat.choose_le_two_pow (p.1 + p.2) p.1
+  have ha1 := ha p.1
+  calc ‖f p‖ ≤ a p.1 * (((p.1 + p.2).choose p.1 : ℕ) : ℝ) * t ^ (p.1 + 1 + p.2) := hf p
+    _ ≤ a p.1 * (2 : ℝ) ^ (p.1 + p.2) * t ^ (p.1 + 1 + p.2) := by gcongr
+    _ = t * ((a p.1 * (2 * t) ^ p.1) * (2 * t) ^ p.2) := by ring
+
 private lemma chapter9F1_summable (x : ℝ) (hx : |x| < 1 / 2) :
     Summable (chapter9F1 x) := by
   have h2x : (2 : ℝ) * |x| < 1 := by linarith
-  have h2xnn : (0 : ℝ) ≤ 2 * |x| := by positivity
-  have hnorm : ‖(2 * |x| : ℝ)‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg h2xnn]
-    exact h2x
-  have hgeo : Summable (fun n : ℕ => (2 * |x|) ^ n) :=
-    summable_geometric_of_norm_lt_one hnorm
-  have hgeoNN : (0 : ℕ → ℝ) ≤ (fun n : ℕ => (2 * |x|) ^ n) := by
-    intro n
-    positivity
-  have hprod := hgeo.mul_of_nonneg hgeo hgeoNN hgeoNN
-  have hG : Summable (fun p : ℕ × ℕ => |x| * ((2 * |x|) ^ p.1 * (2 * |x|) ^ p.2)) :=
-    hprod.mul_left |x|
-  apply Summable.of_norm_bounded hG
+  have hgeo : Summable (fun n : ℕ => (1 : ℝ) * (2 * |x|) ^ n) := by
+    simpa only [one_mul] using summable_geometric_of_lt_one (by positivity) h2x
+  apply chapter9summable_of_binom_bound |x| (abs_nonneg x) h2x (fun _ => 1)
+    (fun _ => zero_le_one) hgeo
   intro p
   have hb0 : (0 : ℝ) ≤ 1 / (((2 * p.1 + 1 : ℕ) : ℝ) ^ 2) := by positivity
   have hb1 : (1 : ℝ) / (((2 * p.1 + 1 : ℕ) : ℝ) ^ 2) ≤ 1 := by
     have h := chapter9LeftWeight_le_one p.1
     simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_one] using h
   have hCnn : (0 : ℝ) ≤ ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ) := by positivity
-  have hCle : ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ) ≤ (2 : ℝ) ^ (p.1 + p.2) := by
-    have h := Nat.choose_le_two_pow (p.1 + p.2) p.1
-    exact_mod_cast h
   have hbn : ‖(1 / (((2 * p.1 + 1 : ℕ) : ℝ) ^ 2) : ℝ)‖
       = 1 / (((2 * p.1 + 1 : ℕ) : ℝ) ^ 2) := by
     rw [Real.norm_eq_abs, abs_of_nonneg hb0]
@@ -733,44 +745,8 @@ private lemma chapter9F1_summable (x : ℝ) (hx : |x| < 1 / 2) :
         * |x| ^ (p.1 + 1 + p.2) := by
     unfold chapter9F1
     simp only [norm_mul, hbn, hneg, hCn, hxn]
-  rw [hF]
-  have hb1' : (1 / (((2 * p.1 + 1 : ℕ) : ℝ) ^ 2)) * 1 ≤ 1 * 1 := by
-    simpa only [mul_one] using hb1
-  have h23 : (1 / (((2 * p.1 + 1 : ℕ) : ℝ) ^ 2)) * 1
-        * ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ)
-      ≤ 1 * 1 * (2 : ℝ) ^ (p.1 + p.2) := by
-    apply mul_le_mul hb1' hCle (by positivity) (by positivity)
-  have h1 : (1 / (((2 * p.1 + 1 : ℕ) : ℝ) ^ 2)) * 1
-        * ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ)
-        * |x| ^ (p.1 + 1 + p.2)
-      ≤ 1 * 1 * (2 : ℝ) ^ (p.1 + p.2) * |x| ^ (p.1 + 1 + p.2) := by
-    apply mul_le_mul h23 le_rfl (by positivity) (by positivity)
-  have ePowX : |x| ^ (p.1 + 1 + p.2) = |x| ^ (p.1 + p.2) * |x| := by
-    have e1 : p.1 + 1 + p.2 = (p.1 + p.2) + 1 := by omega
-    rw [e1, pow_add, pow_one]
-  have e2 : (2 : ℝ) ^ (p.1 + p.2) * (|x| ^ (p.1 + p.2) * |x|)
-      = |x| * ((2 * |x|) ^ p.1 * (2 * |x|) ^ p.2) := by
-    have h2 : (2 : ℝ) ^ (p.1 + p.2) = (2 : ℝ) ^ p.1 * (2 : ℝ) ^ p.2 := by
-      rw [pow_add]
-    have hx12 : |x| ^ (p.1 + p.2) = |x| ^ p.1 * |x| ^ p.2 := by
-      rw [pow_add]
-    have hm1 : (2 * |x|) ^ p.1 = (2 : ℝ) ^ p.1 * |x| ^ p.1 := by
-      rw [mul_pow]
-    have hm2 : (2 * |x|) ^ p.2 = (2 : ℝ) ^ p.2 * |x| ^ p.2 := by
-      rw [mul_pow]
-    rw [h2, hx12, hm1, hm2]
-    ring
-  calc (1 / (((2 * p.1 + 1 : ℕ) : ℝ) ^ 2)) * 1
-          * ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ)
-          * |x| ^ (p.1 + 1 + p.2)
-        ≤ 1 * 1 * (2 : ℝ) ^ (p.1 + p.2)
-          * |x| ^ (p.1 + 1 + p.2) := h1
-      _ = 1 * 1 * (2 : ℝ) ^ (p.1 + p.2)
-          * (|x| ^ (p.1 + p.2) * |x|) := by
-          rw [ePowX]
-      _ = (2 : ℝ) ^ (p.1 + p.2) * (|x| ^ (p.1 + p.2) * |x|) := by
-          ring
-      _ = |x| * ((2 * |x|) ^ p.1 * (2 * |x|) ^ p.2) := e2
+  rw [hF, mul_one]
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hb1 hCnn) (by positivity)
 
 private lemma chapter9F1_inner (x : ℝ) (hx1 : |x| < 1) (k : ℕ) :
     (∑' j, chapter9F1 x (k, j)) = chapter9Entry34LeftTerm x k := by
@@ -863,20 +839,20 @@ private lemma chapter9F1_fiber (x : ℝ) (n : ℕ) :
   unfold chapter9Entry34RightTerm chapter9Central
   ring
 
+/-- The sum of a summable family `f : ℕ × ℕ → ℝ` equals the sum over `n` of the finite
+sums of `f` over the antidiagonal `{(k, l) | k + l = n}`. -/
+private lemma chapter9tsum_eq_tsum_antidiagonal (f : ℕ × ℕ → ℝ) (hf : Summable f) :
+    (∑' p : ℕ × ℕ, f p) = ∑' n, ∑ kl ∈ Finset.antidiagonal n, f kl := by
+  refine (hf.hasSum.tsum_fiberwise (fun p : ℕ × ℕ => p.1 + p.2)).tsum_eq.symm.trans ?_
+  apply tsum_congr
+  intro n
+  rw [← Finset.sum_finset_coe, ← tsum_fintype (L := .unconditional _)]
+  exact tsum_congr_subtype f (fun p => (Finset.mem_antidiagonal (n := n) (a := p)).symm)
+
 private lemma chapter9F1_tsum_fiber (x : ℝ) (hx : |x| < 1 / 2) :
     (∑' p : ℕ × ℕ, chapter9F1 x p)
-      = ∑' n, ∑ kl ∈ Finset.antidiagonal n, chapter9F1 x (kl.1, kl.2) := by
-  have hF := chapter9F1_summable x hx
-  conv_rhs => congr
-              ext n
-              rw [← Finset.sum_finset_coe,
-                ← tsum_fintype (L := .unconditional _)]
-  rw [← Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.tsum_eq
-    (chapter9F1 x)]
-  have hFsigma : Summable
-      ((chapter9F1 x) ∘ Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd) :=
-    Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.summable_iff.mpr hF
-  exact hFsigma.tsum_sigma' (fun n => (hasSum_fintype _).summable)
+      = ∑' n, ∑ kl ∈ Finset.antidiagonal n, chapter9F1 x (kl.1, kl.2) :=
+  chapter9tsum_eq_tsum_antidiagonal (chapter9F1 x) (chapter9F1_summable x hx)
 
 private lemma chapter9Dir1 (x : ℝ) (hx : |x| < 1 / 2) :
     (∑' k, chapter9Entry34LeftTerm x k)
@@ -1120,27 +1096,11 @@ private lemma chapter9F2_summable (x : ℝ)
           + (2 * |x / (1 + x)|) ^ n) := by
       funext n; ring
     rw [heq]; exact h3
-  have harithNN : (0 : ℕ → ℝ)
-      ≤ (fun n : ℕ => ((n : ℝ) + 1) * (2 * |x / (1 + x)|) ^ n) := by
-    intro n
-    positivity
-  have hgeoNN : (0 : ℕ → ℝ)
-      ≤ (fun n : ℕ => (2 * |x / (1 + x)|) ^ n) := by
-    intro n
-    positivity
-  have hprod := harith.mul_of_nonneg hgeo harithNN hgeoNN
-  have hG : Summable (fun p : ℕ × ℕ => |x / (1 + x)|
-      * ((((p.1 : ℝ) + 1) * (2 * |x / (1 + x)|) ^ p.1)
-        * (2 * |x / (1 + x)|) ^ p.2)) :=
-    hprod.mul_left |x / (1 + x)|
-  apply Summable.of_norm_bounded hG
+  apply chapter9summable_of_binom_bound |x / (1 + x)| (abs_nonneg _) h2t
+    (fun n => (n : ℝ) + 1) (fun n => by positivity) harith
   intro p
   have hCnn : (0 : ℝ)
       ≤ ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ) := by positivity
-  have hCle : ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ)
-      ≤ (2 : ℝ) ^ (p.1 + p.2) := by
-    have h := Nat.choose_le_two_pow (p.1 + p.2) p.1
-    exact_mod_cast h
   have hc := chapter9CoeffC_bound p.1
   have hcn : ‖chapter9CoeffC p.1‖ = |chapter9CoeffC p.1| :=
     Real.norm_eq_abs _
@@ -1156,42 +1116,7 @@ private lemma chapter9F2_summable (x : ℝ)
     unfold chapter9F2
     simp only [norm_mul, hcn, hCn, htn]
   rw [hF]
-  have h1 : |chapter9CoeffC p.1|
-        * ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ)
-        * |x / (1 + x)| ^ (p.1 + 1 + p.2)
-      ≤ ((p.1 : ℝ) + 1) * (2 : ℝ) ^ (p.1 + p.2)
-        * |x / (1 + x)| ^ (p.1 + 1 + p.2) := by
-    apply mul_le_mul _ le_rfl (by positivity) (by positivity)
-    exact mul_le_mul hc hCle hCnn (by positivity)
-  have ePowT : |x / (1 + x)| ^ (p.1 + 1 + p.2)
-      = |x / (1 + x)| ^ (p.1 + p.2) * |x / (1 + x)| := by
-    have e1 : p.1 + 1 + p.2 = (p.1 + p.2) + 1 := by omega
-    rw [e1, pow_add, pow_one]
-  have e2 : ((p.1 : ℝ) + 1) * (2 : ℝ) ^ (p.1 + p.2)
-        * (|x / (1 + x)| ^ (p.1 + p.2) * |x / (1 + x)|)
-      = |x / (1 + x)|
-        * ((((p.1 : ℝ) + 1) * (2 * |x / (1 + x)|) ^ p.1)
-          * (2 * |x / (1 + x)|) ^ p.2) := by
-    have h2 : (2 : ℝ) ^ (p.1 + p.2)
-        = (2 : ℝ) ^ p.1 * (2 : ℝ) ^ p.2 := by rw [pow_add]
-    have ht12 : |x / (1 + x)| ^ (p.1 + p.2)
-        = |x / (1 + x)| ^ p.1 * |x / (1 + x)| ^ p.2 := by rw [pow_add]
-    have hm1 : (2 * |x / (1 + x)|) ^ p.1
-        = (2 : ℝ) ^ p.1 * |x / (1 + x)| ^ p.1 := by rw [mul_pow]
-    have hm2 : (2 * |x / (1 + x)|) ^ p.2
-        = (2 : ℝ) ^ p.2 * |x / (1 + x)| ^ p.2 := by rw [mul_pow]
-    rw [h2, ht12, hm1, hm2]
-    ring
-  calc |chapter9CoeffC p.1| * ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ)
-          * |x / (1 + x)| ^ (p.1 + 1 + p.2)
-        ≤ ((p.1 : ℝ) + 1) * (2 : ℝ) ^ (p.1 + p.2)
-          * |x / (1 + x)| ^ (p.1 + 1 + p.2) := h1
-      _ = ((p.1 : ℝ) + 1) * (2 : ℝ) ^ (p.1 + p.2)
-          * (|x / (1 + x)| ^ (p.1 + p.2) * |x / (1 + x)|) := by
-          rw [ePowT]
-      _ = |x / (1 + x)|
-          * ((((p.1 : ℝ) + 1) * (2 * |x / (1 + x)|) ^ p.1)
-            * (2 * |x / (1 + x)|) ^ p.2) := e2
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hc hCnn) (by positivity)
 
 private lemma chapter9F2_inner (x : ℝ) (ht1 : |x / (1 + x)| < 1)
     (h1x : (0 : ℝ) < 1 + x) (n : ℕ) :
@@ -1259,18 +1184,8 @@ private lemma chapter9F2_fiber (x : ℝ) (m : ℕ) :
 private lemma chapter9F2_tsum_fiber (x : ℝ)
     (ht : |x / (1 + x)| < 1 / 2) :
     (∑' p : ℕ × ℕ, chapter9F2 x p)
-      = ∑' m, ∑ kl ∈ Finset.antidiagonal m, chapter9F2 x (kl.1, kl.2) := by
-  have hF := chapter9F2_summable x ht
-  conv_rhs => congr
-              ext m
-              rw [← Finset.sum_finset_coe,
-                ← tsum_fintype (L := .unconditional _)]
-  rw [← Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.tsum_eq
-    (chapter9F2 x)]
-  have hFsigma : Summable
-      ((chapter9F2 x) ∘ Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd) :=
-    Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.summable_iff.mpr hF
-  exact hFsigma.tsum_sigma' (fun m => (hasSum_fintype _).summable)
+      = ∑' m, ∑ kl ∈ Finset.antidiagonal m, chapter9F2 x (kl.1, kl.2) :=
+  chapter9tsum_eq_tsum_antidiagonal (chapter9F2 x) (chapter9F2_summable x ht)
 
 private lemma chapter9Dir2 (x : ℝ) (h1x : (0 : ℝ) < 1 + x)
     (ht : |x / (1 + x)| < 1 / 2) :

@@ -235,7 +235,9 @@ theorem reducedWordComparison_trans (e : a ≌ a) {xs ys zs : List Bool}
   simp only [reducedWordComparison, Iso.trans_hom, Iso.symm_hom, eqToIso.hom,
     Category.assoc, Iso.inv_hom_id_assoc, eqToHom_trans_assoc]
 
-/-- A reduced starting word has no nontrivial cancellation path. -/
+/-- If `xs` is reduced, then for every cancellation path `p : CancelPath xs ys`, `cancelPathIso e p`
+followed by the `eqToIso` along `ys = xs` (`p.eq_of_reduced h`) is the identity
+`Iso.refl (loopWordValue e xs)`. -/
 theorem cancelPathIso_of_reduced (e : a ≌ a) {xs ys : List Bool} (h : Reduced xs)
     (p : CancelPath xs ys) :
     cancelPathIso e p ≪≫ eqToIso (congrArg (loopWordValue e) (p.eq_of_reduced h).symm) =

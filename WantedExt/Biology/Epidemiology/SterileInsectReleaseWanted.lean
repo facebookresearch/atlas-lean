@@ -10,16 +10,19 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.SterileInsectRelease
+public import Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStableZeroOfOffspringNumberEqOne
 
 /-!
 # Sterile insect releases: global stability and the interval observer
 
 The model, its equilibria, the global exponential stability of extinction for `𝒩 < 1`, the
 apparent-reproduction-number criterion and the state, robust and observer-based feedback laws are
-in `Domains.Biology.Epidemiology.SterileInsectRelease`. Recorded here are the remaining parts of
-Bliman's Theorems 1 and 6, for solutions in the nonnegative orthant:
+in `Domains.Biology.Epidemiology.SterileInsectRelease`, and
+`globallyStable_zero_of_offspringNumber_eq_one` is proved in
+`Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStableZeroOfOffspringNumberEqOne`.
+Recorded here are the remaining parts of Bliman's Theorems 1 and 6, for solutions in the
+nonnegative orthant:
 
-* when `𝒩 = 1`, global asymptotic stability of the extinction state;
 * when `𝒩 > 1`, convergence to the positive equilibrium of every solution with `E(0) ≠ 0` or
   `F(0) ≠ 0`, and local exponential stability of that equilibrium;
 * for a solution of the clamped system (16a) and a trajectory of the interval observer (16b) with
@@ -34,22 +37,6 @@ open Filter Topology Real
 namespace WantedExt.Biology.Epidemiology.SterileInsectReleaseWanted
 
 open Domains.Biology.Epidemiology.SterileInsectRelease
-
-/-- **Global stability of extinction at `𝒩 = 1`.** Let `offspringNumber p = 1`. Then the
-extinction state is Lyapunov stable for the solutions of the uncontrolled system in the
-nonnegative orthant: for every `ε > 0` there is `δ > 0` such that every solution with
-`E 0 + M 0 + F 0 < δ` satisfies `E t + M t + F t < ε` for every `t ≥ 0`. Moreover every such
-solution tends to the extinction state: `E t`, `M t` and `F t` tend to `0` as `t → ∞`.
-
-Source: P.-A. Bliman, *Basic offspring number and robust feedback design for the biological
-control of vectors by sterile insect release technique*, Proc. 2025 European Control Conference
-(ECC); preprint arXiv:2410.23729v2, Section III-A, Theorem 1. -/
-theorem_wanted globallyStable_zero_of_offspringNumber_eq_one {p : Params}
-    (hN : offspringNumber p = 1) :
-    (∀ ε > 0, ∃ δ > 0, ∀ E M F : ℝ → ℝ, IsSolution p E M F → E 0 + M 0 + F 0 < δ →
-      ∀ t, 0 ≤ t → E t + M t + F t < ε) ∧
-    ∀ E M F : ℝ → ℝ, IsSolution p E M F →
-      Tendsto E atTop (𝓝 0) ∧ Tendsto M atTop (𝓝 0) ∧ Tendsto F atTop (𝓝 0)
 
 /-- **Global stability of the positive equilibrium when `𝒩 > 1`.** Let
 `1 < offspringNumber p` and write `(E*, M*, F*) = positiveEquilibrium p`. Every solution of the

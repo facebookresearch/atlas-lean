@@ -131,15 +131,17 @@ theorem fork_dsep {α : Type*} [Nonempty α]
   · obtain rfl : m = 0 := by fin_cases m <;> simp_all
     exact ⟨0, by decide, Or.inr ⟨by simp only [fork_edge]; decide, by simp⟩⟩
 
-/-- **Chain junction**: for every choice of tables on the chain `0 → 1 → 2`, the end nodes are
-conditionally independent given the middle node, `X₀ ⫫ X₂ | X₁`. -/
+/-- **Chain junction.** For every finite nonempty value set and every choice of conditional
+probability tables on the chain $0 \to 1 \to 2$, the end nodes are conditionally independent given
+the middle node: $X_0 \perp X_2 \mid X_1$. -/
 theorem condIndep_chain {α : Type*} [Fintype α] [Nonempty α]
     (cpt : (k : Fin 3) → (chainPa k → α) → StdSimplex ℝ α) :
     CondIndep (BayesNet.mk chainPa cpt).joint {0} {2} {1} := by
   exact (BayesNet.mk chainPa cpt).condIndep_of_dSeparated (chain_dsep cpt)
 
-/-- **Fork junction**: for every choice of tables on the fork `1 ← 0 → 2`, the two children are
-conditionally independent given the common parent, `X₁ ⫫ X₂ | X₀`. -/
+/-- **Fork junction.** For every finite nonempty value set and every choice of conditional
+probability tables on the fork $1 \leftarrow 0 \to 2$, the two children are conditionally
+independent given the common parent: $X_1 \perp X_2 \mid X_0$. -/
 theorem condIndep_fork {α : Type*} [Fintype α] [Nonempty α]
     (cpt : (k : Fin 3) → (forkPa k → α) → StdSimplex ℝ α) :
     CondIndep (BayesNet.mk forkPa cpt).joint {1} {2} {0} := by
@@ -310,7 +312,8 @@ theorem berkson_dsep_empty : berksonNet.DSeparated {0} {1} ∅ := by
     exact ⟨0, by decide, Or.inl ⟨by simp only [berkson_edge]; decide,
       by simp only [berkson_edge]; decide, by simp⟩⟩
 
-/-- The conditioning event `X₂ = true` has positive probability: `P(X₂ = true) = 3/4`. -/
+/-- **The collider event has probability three quarters.** For independent fair bits $X_0$ and $X_1$
+and their OR child $X_2$, $P(X_2 = \text{true}) = 3/4$. -/
 theorem berksonNet_marginal_collider :
     marginal berksonNet.joint {2} ![true, true, true] = 3 / 4 := by
   exact berkson_marginal_2
@@ -319,9 +322,8 @@ theorem berksonNet_marginal_collider :
 theorem berksonNet_condIndep_parents : CondIndep berksonNet.joint {0} {1} ∅ := by
   exact berksonNet.condIndep_of_dSeparated berkson_dsep_empty
 
-/-- **Collider junction (Berkson's paradox)**: conditioning on the collider makes the
-independent parents dependent, `¬ X₀ ⫫ X₁ | X₂`: at `x = (true, true, true)`,
-`P(X₀, X₁, X₂) P(X₂) = 1/4 · 3/4 ≠ 1/2 · 1/2 = P(X₀, X₂) P(X₁, X₂)`. -/
+/-- **Collider junction (Berkson's paradox).** Let $X_0$ and $X_1$ be independent fair coins and
+$X_2 = X_0 \lor X_1$. Then $X_0$ and $X_1$ are not conditionally independent given $X_2$. -/
 theorem berksonNet_not_condIndep_given_collider :
     ¬ CondIndep berksonNet.joint {0} {1} {2} := by
   intro h

@@ -12,7 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import WantedExt.Biology.StatisticalGenetics.EffectiveNumbersCoincideWanted
+public import Domains.Biology.StatisticalGenetics.EffectiveNumbersCoincide
 public import MathlibExt.Probability.Statistics.MultipleTesting.BenjaminiHochberg
 
 @[expose] public section

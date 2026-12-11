@@ -352,3 +352,16 @@ theorem garwoodUpper_coverage (r : ℝ≥0) {α : ℝ} (hα0 : 0 < α) (hα1 : �
   linarith
 
 end ProbabilityTheory
+
+namespace WantedExt.Biology.CompositeMotifSigWanted
+
+open ProbabilityTheory
+open scoped NNReal
+
+/-- The inclusive Poisson upper tail `P(X ≥ k)` for mean `r`.
+At `k = 0` it is one; at `k + 1` it is `1 - poissonCDF r k`. -/
+noncomputable def poissonTailProbability (r : ℝ≥0) : ℕ → ℝ
+  | 0 => 1
+  | k + 1 => 1 - poissonCDF r k
+
+end WantedExt.Biology.CompositeMotifSigWanted

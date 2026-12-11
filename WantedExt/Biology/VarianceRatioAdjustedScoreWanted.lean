@@ -58,12 +58,13 @@ noncomputable def evaluateAdjustedScore {n p : ℕ}
     (G residual w : Fin n → ℝ) (rHat : ℝ) : ℝ × ℕ :=
   let a := Vector.ofFn (fun j => dotWithCost (B j) G)
   let g := Vector.ofFn (fun i =>
-    let t := dotWithCost (X i) (fun j => a[j].1)
+    let t := dotWithCost (X i) (fun j => (a.get j).1)
     (G i - t.1, t.2 + 1))
-  let numerator := dotWithCost (fun i => g[i].1) residual
-  let denominator := sumWithCost (fun i => (w i * g[i].1 * g[i].1, 2))
+  let numerator := dotWithCost (fun i => (g.get i).1) residual
+  let denominator := sumWithCost (fun i => (w i * (g.get i).1 * (g.get i).1, 2))
   (numerator.1 / Real.sqrt (rHat * denominator.1),
-    (∑ j : Fin (p + 1), a[j].2) + (∑ i : Fin n, g[i].2) + numerator.2 + denominator.2 + 3)
+    (∑ j : Fin (p + 1), (a.get j).2) + (∑ i : Fin n, (g.get i).2) + numerator.2 + denominator.2
+      + 3)
 
 /-- **Variance-ratio adjustment for a logistic mixed-model score.** For binary phenotypes and
 allele counts, the null logistic mixed model has `logit μᵢ = Xᵢ α + bᵢ`, with an intercept in

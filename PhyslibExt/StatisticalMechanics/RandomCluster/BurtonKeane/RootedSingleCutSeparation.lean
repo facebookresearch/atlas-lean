@@ -224,6 +224,22 @@ lemma fcc_threeArmCover_of_faithful (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
         omega
   exact ⟨hsep, hcover⟩
 
+/-- Let `b` assign to each trifurcation `x` of `B_n` a site `b x ∈ B_n` connected to `x` in `ω`
+whose cluster is infinite after all trifurcations of `B_n` are removed. Then for trifurcations
+`x`, `y` of `B_n` with `x` connected to `y`, the site `b x` differs from `y` and is connected
+to `y`. -/
+private lemma fcc_armSite_ne_connected (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    (b : Site d → Site d)
+    (hbdata : ∀ x, x ∈ box d n → IsTrifurcation d ω x →
+      b x ∈ box d n ∧ Connected d ω x (b x) ∧
+      (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x)).Infinite)
+    {x y : Site d} (hxbox : x ∈ box d n) (htri : IsTrifurcation d ω x)
+    (hybox : y ∈ box d n) (htriy : IsTrifurcation d ω y) (hconn : Connected d ω x y) :
+    y ≠ b x ∧ Connected d ω y (b x) := by
+  have hyT : y ∈ tfc_trifFinset ω n := tfc_mem_trifFinset.mpr ⟨hybox, htriy⟩
+  refine ⟨fun heq => ?_, hconn.symm.trans (hbdata x hxbox htri).2.1⟩
+  exact stac_infiniteCluster_notMem (tfc_trifFinset ω n) ω (hbdata x hxbox htri).2.2 (heq ▸ hyT)
+
 lemma fcc_rootedSpanningForest_of_coverSep (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hcov : fcc_ThreeArmCover ω n) (hsep : fcc_RootedSingleCutSeparation ω n) :
     stt_RootedSpanningForest ω n := by
@@ -235,15 +251,9 @@ lemma fcc_rootedSpanningForest_of_coverSep (ω : ConfigSpace (Sym2 (Site d))) (n
     obtain ⟨hsep', hcov'⟩ := harms y hybox htriy
     exact stac_colorOf_faithful ω y (arms y) hsep' hcov' hyu hneu hyv hnev
   · intro x hxbox htri y hybox htriy hxy hconn hlt
-    have hyT : y ∈ tfc_trifFinset ω n := tfc_mem_trifFinset.mpr ⟨hybox, htriy⟩
-    have hbxnotin : b x ∉ tfc_trifFinset ω n :=
-      stac_infiniteCluster_notMem (tfc_trifFinset ω n) ω (hbdata x hxbox htri).2.2
-    have hbynotin : b y ∉ tfc_trifFinset ω n :=
-      stac_infiniteCluster_notMem (tfc_trifFinset ω n) ω (hbdata y hybox htriy).2.2
-    have hne_y_bx : y ≠ b x := fun heq => hbxnotin (heq ▸ hyT)
-    have hne_y_by : y ≠ b y := fun heq => hbynotin (heq ▸ hyT)
-    have hy_bx : Connected d ω y (b x) := hconn.symm.trans (hbdata x hxbox htri).2.1
-    have hy_by : Connected d ω y (b y) := (hbdata y hybox htriy).2.1
+    obtain ⟨hne_y_bx, hy_bx⟩ := fcc_armSite_ne_connected ω n b hbdata hxbox htri hybox htriy hconn
+    obtain ⟨hne_y_by, hy_by⟩ :=
+      fcc_armSite_ne_connected ω n b hbdata hybox htriy hybox htriy (connected_refl ω _)
     have hsingleCut : ¬ Connected d (removeSite y ω) (b x) (b y) :=
       hbsep x hxbox htri y hybox htriy hxy hconn hlt
     have hdiv : ¬ fsp_sameArm ω y (b x) (b y) :=
@@ -265,15 +275,9 @@ lemma fcc_rootedSingleCutSeparation_of_rootedSpanningForest (ω : ConfigSpace (S
   refine ⟨b, rank, hbdata, hinj, ?_⟩
   intro x hxbox htri y hybox htriy hxy hconn hlt
   have hcoldiff : c y (b x) ≠ c y (b y) := hdiv x hxbox htri y hybox htriy hxy hconn hlt
-  have hyT : y ∈ tfc_trifFinset ω n := tfc_mem_trifFinset.mpr ⟨hybox, htriy⟩
-  have hbxnotin : b x ∉ tfc_trifFinset ω n :=
-    stac_infiniteCluster_notMem (tfc_trifFinset ω n) ω (hbdata x hxbox htri).2.2
-  have hbynotin : b y ∉ tfc_trifFinset ω n :=
-    stac_infiniteCluster_notMem (tfc_trifFinset ω n) ω (hbdata y hybox htriy).2.2
-  have hne_y_bx : y ≠ b x := fun heq => hbxnotin (heq ▸ hyT)
-  have hne_y_by : y ≠ b y := fun heq => hbynotin (heq ▸ hyT)
-  have hy_bx : Connected d ω y (b x) := hconn.symm.trans (hbdata x hxbox htri).2.1
-  have hy_by : Connected d ω y (b y) := (hbdata y hybox htriy).2.1
+  obtain ⟨hne_y_bx, hy_bx⟩ := fcc_armSite_ne_connected ω n b hbdata hxbox htri hybox htriy hconn
+  obtain ⟨hne_y_by, hy_by⟩ :=
+    fcc_armSite_ne_connected ω n b hbdata hybox htriy hybox htriy (connected_refl ω _)
   have hns : ¬ fsp_sameArm ω y (b x) (b y) := by
     intro hsame
     exact hcoldiff ((hcolor y hybox htriy (b x) (b y) hy_bx hne_y_bx hy_by hne_y_by).mpr hsame)
@@ -343,13 +347,9 @@ lemma fcc_threeArmCover_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
   classical
   have hx0y : ∀ i, x₀ ≠ y i := fun i => (hydata i).2.2.1
   set c : Site d → Site d → Fin 3 :=
-    fun z => if z = x₀ then lx
-             else if h : ∃ i, z = y i then ly h.choose else lx with hc
-  have hcyi : ∀ i, c (y i) = ly i := by
-    intro i
-    have hne : y i ≠ x₀ := (hx0y i).symm
-    have hex : ∃ j, y i = y j := ⟨i, rfl⟩
-    rw [hc]; simp only [ite_eq_right hne, dite_eq_left hex]; rw [hyinj hex.choose_spec.symm]
+    fun z => if z = x₀ then lx else ly (Function.invFun y z) with hc
+  have hcyi : ∀ i, c (y i) = ly i := fun i => by
+    simp [hc, (hx0y i).symm, Function.leftInverse_invFun hyinj i]
   have hcx0 : c x₀ = lx := by simp [hc]
   refine fcc_threeArmCover_of_faithful ω n c ?_
   intro yy hyybox htriy u v hyu hneu hyv hnev
@@ -427,35 +427,35 @@ lemma fcc_rootedSingleCutSeparation_of_claw (ω : ConfigSpace (Sym2 (Site d))) (
     (hcentral : ly j₀ (b x₀) ≠ ly j₀ (b (y j₀))) :
     fcc_RootedSingleCutSeparation ω n := by
   classical
-  set T := tfc_trifFinset ω n with hT
-  have hx0T : x₀ ∈ T := tfc_mem_trifFinset.mpr ⟨hx0box, htri0⟩
-  have hyT : ∀ i, y i ∈ T := fun i => tfc_mem_trifFinset.mpr ⟨(hydata i).1, (hydata i).2.1⟩
   have hx0y : ∀ i, x₀ ≠ y i := fun i => (hydata i).2.2.1
-  have hbx0notin : b x₀ ∉ T := stac_infiniteCluster_notMem T ω (hbdata x₀ hx0box htri0).2.2
-  have hbynotin : ∀ i, b (y i) ∉ T := fun i =>
-    stac_infiniteCluster_notMem T ω (hbdata (y i) (hydata i).1 (hydata i).2.1).2.2
-  have hne_bx0 : x₀ ≠ b x₀ := fun h => hbx0notin (h ▸ hx0T)
-  have hne_x0_byi : ∀ i, x₀ ≠ b (y i) := fun i h => hbynotin i (h ▸ hx0T)
-  have hne_yi_byj : ∀ i j, y i ≠ b (y j) := fun i j h => hbynotin j (h ▸ hyT i)
-  have hne_yi_bx0 : ∀ i, y i ≠ b x₀ := fun i h => hbx0notin (h ▸ hyT i)
-  have hx0byi : ∀ i, Connected d ω x₀ (b (y i)) := fun i =>
-    (hydata i).2.2.2.trans (hbdata (y i) (hydata i).1 (hydata i).2.1).2.1
-  have hyi_byi : ∀ i, Connected d ω (y i) (b (y i)) := fun i =>
-    (hbdata (y i) (hydata i).1 (hydata i).2.1).2.1
-  have hyi_byj : ∀ i j, Connected d ω (y i) (b (y j)) := fun i j =>
-    (hydata i).2.2.2.symm.trans (hx0byi j)
-  have hx0bx0 : Connected d ω x₀ (b x₀) := (hbdata x₀ hx0box htri0).2.1
-  have hyi_bx0 : ∀ i, Connected d ω (y i) (b x₀) := fun i =>
-    (hydata i).2.2.2.symm.trans hx0bx0
+  obtain ⟨hne_bx0, hx0bx0⟩ :=
+    fcc_armSite_ne_connected ω n b hbdata hx0box htri0 hx0box htri0 (connected_refl ω _)
+  choose hne_x0_byi hx0byi using fun i =>
+    fcc_armSite_ne_connected ω n b hbdata (hydata i).1 (hydata i).2.1 hx0box htri0
+      (hydata i).2.2.2.symm
+  choose hne_yi_byj hyi_byj using fun i j =>
+    fcc_armSite_ne_connected ω n b hbdata (hydata j).1 (hydata j).2.1 (hydata i).1 (hydata i).2.1
+      ((hydata j).2.2.2.symm.trans (hydata i).2.2.2)
+  choose hne_yi_bx0 hyi_bx0 using fun i =>
+    fcc_armSite_ne_connected ω n b hbdata hx0box htri0 (hydata i).1 (hydata i).2.1
+      (hydata i).2.2.2
+  have hyi_byi : ∀ i, Connected d ω (y i) (b (y i)) := fun i => hyi_byj i i
   set rk : Site d → ℕ ×ₗ ℕ :=
     fun z => if z = x₀ then toLex (0, 0)
-             else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0) with hrk
+             else toLex (1, ((Function.invFun y z : Fin 3) : ℕ)) with hrk
   have hrkx0 : rk x₀ = toLex (0, 0) := by simp [hrk]
-  have hrkyi : ∀ i, rk (y i) = toLex (1, (i : ℕ)) := by
-    intro i
-    have hne : y i ≠ x₀ := (hx0y i).symm
-    have hex : ∃ j, y i = y j := ⟨i, rfl⟩
-    rw [hrk]; simp only [ite_eq_right hne, dite_eq_left hex]; rw [hyinj hex.choose_spec.symm]
+  have hrkyi : ∀ i, rk (y i) = toLex (1, (i : ℕ)) := fun i => by
+    simp [hrk, (hx0y i).symm, Function.leftInverse_invFun hyinj i]
+  have hnotSameArm : ∀ k u, Connected d ω x₀ u → x₀ ≠ u → Connected d ω (y k) u → y k ≠ u →
+      lx u ≠ k → ¬ fsp_sameArm ω (y k) u (b (y k)) := by
+    intro k u hx0u hne_x0u hyku hne_yku hlxu hsame
+    have hG_u : ly k u = 0 := (hGstar k u hx0u hne_x0u hyku hne_yku).mpr hlxu
+    have hG_byk : ly k (b (y k)) ≠ 0 :=
+      (not_iff_not.mpr (hGstar k (b (y k)) (hx0byi k) (hne_x0_byi k)
+        (hyi_byi k) (hne_yi_byj k k))).mpr (by rw [not_not, hcy k])
+    have hcolly : ly k u = ly k (b (y k)) :=
+      (hlyf k u (b (y k)) hyku hne_yku (hyi_byi k) (hne_yi_byj k k)).mpr hsame
+    exact hG_byk (hcolly.symm.trans hG_u)
   refine ⟨b, rk, hbdata, ?_, ?_⟩
   · intro x hxbox htri x' hx'box htri' hxx' _hconn
     rcases hsingle x hxbox htri with rfl | ⟨i, rfl⟩
@@ -478,34 +478,16 @@ lemma fcc_rootedSingleCutSeparation_of_claw (ω : ConfigSpace (Sym2 (Site d))) (
           intro hsame
           exact hcentral ((hlyf j₀ (b x) (b (y j₀)) (hyi_bx0 j₀) (hne_yi_bx0 j₀)
             (hyi_byi j₀) (hne_yi_byj j₀ j₀)).mpr hsame)
-        · intro hsame
-          have hG_bx0 : ly i (b x) = 0 :=
-            (hGstar i (b x) hx0bx0 hne_bx0 (hyi_bx0 i) (hne_yi_bx0 i)).mpr
-              (by rw [hcx]; exact hji)
-          have hG_byi : ly i (b (y i)) ≠ 0 :=
-            (not_iff_not.mpr (hGstar i (b (y i)) (hx0byi i) (hne_x0_byi i)
-              (hyi_byi i) (hne_yi_byj i i))).mpr (by rw [not_not, hcy i])
-          have hcolly : ly i (b x) ≠ ly i (b (y i)) := by
-            rw [hG_bx0]; exact fun h => hG_byi h.symm
-          exact hcolly ((hlyf i (b x) (b (y i)) (hyi_bx0 i) (hne_yi_bx0 i)
-            (hyi_byi i) (hne_yi_byj i i)).mpr hsame)
+        · exact hnotSameArm i (b x) hx0bx0 hne_bx0 (hyi_bx0 i) (hne_yi_bx0 i)
+            (by rw [hcx]; exact hji)
     · rcases hsingle x' hx'box htri' with rfl | ⟨j, rfl⟩
       · rw [hrkx0, hrkyi i] at hlt
         exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
       · have hij' : i ≠ j := fun h => hxx' (by rw [h])
         refine fsp_sep_of_notSameArm ω (hyi_byj j i) (hne_yi_byj j i) (hyi_byi j)
           (hne_yi_byj j j) ?_
-        intro hsame
-        have hG_byi : ly j (b (y i)) = 0 :=
-          (hGstar j (b (y i)) (hx0byi i) (hne_x0_byi i)
-            (hyi_byj j i) (hne_yi_byj j i)).mpr (by rw [hcy i]; exact hij')
-        have hG_byj : ly j (b (y j)) ≠ 0 :=
-          (not_iff_not.mpr (hGstar j (b (y j)) (hx0byi j) (hne_x0_byi j)
-            (hyi_byi j) (hne_yi_byj j j))).mpr (by rw [not_not, hcy j])
-        have hcolly : ly j (b (y i)) ≠ ly j (b (y j)) := by
-          rw [hG_byi]; exact fun h => hG_byj h.symm
-        exact hcolly ((hlyf j (b (y i)) (b (y j)) (hyi_byj j i) (hne_yi_byj j i)
-          (hyi_byi j) (hne_yi_byj j j)).mpr hsame)
+        exact hnotSameArm j (b (y i)) (hx0byi i) (hne_x0_byi i) (hyi_byj j i) (hne_yi_byj j i)
+          (by rw [hcy i]; exact hij')
 
 end Percolation
 

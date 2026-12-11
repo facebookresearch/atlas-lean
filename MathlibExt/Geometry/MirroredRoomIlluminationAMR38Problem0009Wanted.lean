@@ -49,14 +49,14 @@ a light ray is absorbed if it hits a vertex? Only the second question is stated 
 answered it); the first is open and is the legacy entry
 `OpenConjectures/Combinatorics/IsEveryPolygonalRoomInThePlaneIlluminableFromSomePoint`.
 
-`WantedExt` cannot import `OpenConjectures` (`lakefile.toml` and `scripts/check_health.sh` allow
+`WantedExt` cannot import `OpenConjectures` (`lakefile.toml` and `scripts/checks/check_health.sh` allow
 only `MathlibExt`, `CSLibExt` and `PhyslibExt`), and the repository's polygonal-room and light-path
 definitions exist only in the legacy (non-`module`) entry
 `OpenConjectures/Combinatorics/IsEveryPolygonalRoomInThePlaneIlluminableFromSomePoint` (Straus's
 open 'from some point' question). The definitions below (`Plane`, `cyclicSucc`, `wallSegment`,
 `PolygonalRoom`, `lineThrough`, `IsWallTangentAt`, `unitDirection`, `reflectInLine`, the path index
 helpers, `LightPath`, `Illuminates`) are copies with the same names and bodies, as
-`WantedExt.Analysis.SeveralComplexVariablesShared` repeats OpenConjectures definitions; the legacy
+`MathlibExt.Analysis.SeveralComplexVariablesShared` repeats OpenConjectures definitions; the legacy
 file's lemma `cyclicSucc_ne_self` is not copied (statements only). A room is a simple polygon's open
 interior; a light path has straight legs in the open interior and reflects specularly at points
 where the wall is locally straight, so light reaching a corner is absorbed, the usual convention.

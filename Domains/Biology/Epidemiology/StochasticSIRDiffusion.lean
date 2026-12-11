@@ -361,6 +361,29 @@ theorem unique (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hxc : ContinuousOn x (Icc 0 T)
 
 end IsFluctuationPath
 
+/-- Global existence for a Lipschitz field on `[0, T]`: let `E` be a complete real normed space,
+`0 ≤ T`, and let `f : ℝ → E → E` be jointly continuous on `[0, T] × E` with
+`‖f t v - f t w‖ ≤ L ‖v - w‖` for `t ∈ [0, T]`. Then for every `t₀` and `v₀` there is a continuous
+`V : ℝ → E` with `V(t₀) = v₀` and `V'(s) = f(s, V(s))` for `s ∈ [0, T]`. -/
+private theorem exists_hasDerivAt_of_lipschitzOn_Icc {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [CompleteSpace E] {T L : ℝ} (hT : 0 ≤ T) {f : ℝ → E → E}
+    (hfc : ContinuousOn (Function.uncurry f) (Icc 0 T ×ˢ univ))
+    (hlip : ∀ t ∈ Icc 0 T, ∀ v w, ‖f t v - f t w‖ ≤ L * ‖v - w‖) (t₀ : ℝ) (v₀ : E) :
+    ∃ V : ℝ → E, V t₀ = v₀ ∧ Continuous V ∧ ∀ s ∈ Icc 0 T, HasDerivAt V (f s (V s)) s := by
+  -- extend `f` beyond `[0, T]` by freezing time at the endpoints
+  set proj : ℝ → ℝ := fun t => (projIcc 0 T hT t : ℝ)
+  have hπc : Continuous proj := continuous_subtype_val.comp continuous_projIcc
+  have hπmem : ∀ t, proj t ∈ Icc 0 T := fun t => (projIcc 0 T hT t).2
+  obtain ⟨V, ⟨hV0, hV⟩, -⟩ :=
+    MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
+      (fun t => f (proj t)) t₀ v₀ (Real.toNNReal L)
+      (hfc.comp_continuous ((hπc.comp continuous_fst).prodMk continuous_snd)
+        fun q => ⟨hπmem q.1, mem_univ _⟩)
+      fun t => LipschitzWith.of_dist_le' fun v w => by
+        simpa only [dist_eq_norm] using hlip _ (hπmem t) v w
+  refine ⟨V, hV0, continuous_iff_continuousAt.2 fun t => (hV t).continuousAt, fun s hs => ?_⟩
+  simpa only [proj, projIcc_of_mem hT hs] using hV s
+
 /-- **Existence** of the solution of the fluctuation equation on `[0, T]` for `β, γ ≥ 0`, `x`
 continuous on `[0, T]` and a driving path `m` continuous on `[0, T]`. The proof extends `x` and `m`
 continuously to `ℝ`, solves the globally Lipschitz ODE `V' = DF(x) (V + (m - m(0)))`, `V(0) = u₀`,
@@ -375,47 +398,23 @@ theorem exists_isFluctuationPath {β γ T : ℝ} (hβ : 0 ≤ β) (hγ : 0 ≤ �
     · intro t ht
       exact absurd (ht.1.trans ht.2) (not_le.2 hT)
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hxc
-  set B := max C 0
-  set proj : ℝ → ℝ := fun t => (projIcc 0 T hT t : ℝ)
-  have hπc : Continuous proj := continuous_subtype_val.comp continuous_projIcc
-  have hπmem : ∀ t, proj t ∈ Icc 0 T := fun t => (projIcc 0 T hT t).2
-  have hπeq : ∀ t ∈ Icc 0 T, proj t = t := fun t ht => by
-    simp only [proj, projIcc_of_mem hT ht]
-  set xe : ℝ → ℝ × ℝ := fun t => x (proj t)
-  set me : ℝ → ℝ × ℝ := fun t => m (proj t)
-  have hxe : Continuous xe := hxc.comp_continuous hπc hπmem
-  have hme : Continuous me := hm.comp_continuous hπc hπmem
-  have hxeB : ∀ t, ‖xe t‖ ≤ B := fun t => (hC _ (hπmem t)).trans (le_max_left _ _)
-  set f : ℝ → ℝ × ℝ → ℝ × ℝ := fun t v => jacobian β γ (xe t) (v + (me t - m 0))
-  have hfc : Continuous (Function.uncurry f) := by
-    change Continuous (fun q : ℝ × (ℝ × ℝ) => jacobian β γ (xe q.1) (q.2 + (me q.1 - m 0)))
-    exact (continuous_jacobian β γ).comp ((hxe.comp continuous_fst).prodMk
-      (continuous_snd.add ((hme.comp continuous_fst).sub continuous_const)))
-  have hL : 0 ≤ 2 * β * B + γ := by positivity
-  have hlip : ∀ t, LipschitzWith (Real.toNNReal (2 * β * B + γ)) (f t) := by
-    intro t
-    refine LipschitzWith.of_dist_le_mul fun v w => ?_
-    rw [Real.coe_toNNReal _ hL, dist_eq_norm, dist_eq_norm]
-    simp only [f]
-    rw [← jacobian_sub, add_sub_add_right_eq_sub]
-    exact norm_jacobian_le_of_le hβ hγ (hxeB t) _
-  obtain ⟨V, ⟨hV0, hV⟩, -⟩ :=
-    MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
-      f 0 u₀ _ hfc hlip
-  have hVc : Continuous V := continuous_iff_continuousAt.2 fun t => (hV t).continuousAt
-  refine ⟨fun t => V t + (m t - m 0), hVc.continuousOn.add (hm.sub continuousOn_const),
-    fun t ht => ?_⟩
-  have hfV : Continuous (fun s => f s (V s)) :=
-    hfc.comp (continuous_id.prodMk hVc)
+  have hfc : ContinuousOn (fun q : ℝ × (ℝ × ℝ) => jacobian β γ (x q.1) (q.2 + (m q.1 - m 0)))
+      (Icc 0 T ×ˢ univ) :=
+    (continuous_jacobian β γ).comp_continuousOn ((hxc.comp continuousOn_fst mapsTo_fst_prod).prodMk
+      (continuousOn_snd.add ((hm.comp continuousOn_fst mapsTo_fst_prod).sub continuousOn_const)))
+  obtain ⟨V, hV0, hVc, hV⟩ := exists_hasDerivAt_of_lipschitzOn_Icc (L := 2 * β * C + γ)
+    (f := fun t v => jacobian β γ (x t) (v + (m t - m 0))) hT hfc
+    (fun t ht v w => by
+      rw [← jacobian_sub, add_sub_add_right_eq_sub]
+      exact norm_jacobian_le_of_le hβ hγ (hC t ht) _) 0 u₀
+  have hUc : ContinuousOn (fun t => V t + (m t - m 0)) (Icc 0 T) :=
+    hVc.continuousOn.add (hm.sub continuousOn_const)
+  refine ⟨fun t => V t + (m t - m 0), hUc, fun t ht => ?_⟩
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := t)
-    (fun s _ => hV s) (hfV.intervalIntegrable 0 t)
-  have hcongr : ∫ s in (0 : ℝ)..t, f s (V s) =
-      ∫ s in (0 : ℝ)..t, jacobian β γ (x s) (V s + (m s - m 0)) := by
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le ht.1] at hs
-    have hsI : s ∈ Icc 0 T := ⟨hs.1, hs.2.trans ht.2⟩
-    simp only [f, xe, me, hπeq s hsI]
-  rw [hcongr, hV0] at hFTC
+    (fun s hs => hV s (by rw [uIcc_of_le ht.1] at hs; exact Icc_subset_Icc_right ht.2 hs))
+    (continuousOn_uIcc_of_Icc (IsFluctuationPath.continuousOn_jacobian hxc hUc) ht
+      ).intervalIntegrable
+  rw [hV0] at hFTC
   rw [hFTC]
   abel
 
@@ -1073,34 +1072,15 @@ theorem exists_adjoint {β γ T : ℝ} (hβ : 0 ≤ β) (hγ : 0 ≤ γ) {x : �
     ∃ y : ℝ → ℝ × ℝ, y t = ℓ ∧ Continuous y ∧
       ∀ s ∈ Icc 0 T, HasDerivAt y (-jacobianT β γ (x s) (y s)) s := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hxc
-  set B := max C 0
-  set proj : ℝ → ℝ := fun t => (projIcc 0 T hT t : ℝ)
-  have hπc : Continuous proj := continuous_subtype_val.comp continuous_projIcc
-  have hπmem : ∀ t, proj t ∈ Icc 0 T := fun t => (projIcc 0 T hT t).2
-  have hπeq : ∀ t ∈ Icc 0 T, proj t = t := fun t ht => by
-    simp only [proj, projIcc_of_mem hT ht]
-  set xe : ℝ → ℝ × ℝ := fun t => x (proj t)
-  have hxe : Continuous xe := hxc.comp_continuous hπc hπmem
-  have hxeB : ∀ t, ‖xe t‖ ≤ B := fun t => (hC _ (hπmem t)).trans (le_max_left _ _)
-  set f : ℝ → ℝ × ℝ → ℝ × ℝ := fun s v => -jacobianT β γ (xe s) v
-  have hfc : Continuous (Function.uncurry f) := by
-    change Continuous (fun q : ℝ × (ℝ × ℝ) => -jacobianT β γ (xe q.1) q.2)
-    exact ((continuous_jacobianT β γ).comp ((hxe.comp continuous_fst).prodMk continuous_snd)).neg
-  have hL : 0 ≤ 2 * β * B + γ := by positivity
-  have hlip : ∀ s, LipschitzWith (Real.toNNReal (2 * β * B + γ)) (f s) := by
-    intro s
-    refine LipschitzWith.of_dist_le_mul fun v w => ?_
-    rw [Real.coe_toNNReal _ hL, dist_eq_norm, dist_eq_norm]
-    simp only [f, neg_sub_neg]
-    rw [← jacobianT_sub, norm_sub_rev v w]
-    exact norm_jacobianT_le hβ hγ (hxeB s) _
-  obtain ⟨y, ⟨hy0, hy⟩, -⟩ :=
-    MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
-      f t ℓ _ hfc hlip
-  refine ⟨y, hy0, continuous_iff_continuousAt.2 fun s => (hy s).continuousAt, fun s hs => ?_⟩
-  have := hy s
-  simp only [f, xe, hπeq s hs] at this
-  exact this
+  have hfc : ContinuousOn (fun q : ℝ × (ℝ × ℝ) => -jacobianT β γ (x q.1) q.2)
+      (Icc 0 T ×ˢ univ) :=
+    ((continuous_jacobianT β γ).comp_continuousOn
+      ((hxc.comp continuousOn_fst mapsTo_fst_prod).prodMk continuousOn_snd)).neg
+  exact exists_hasDerivAt_of_lipschitzOn_Icc (L := 2 * β * C + γ)
+    (f := fun s v => -jacobianT β γ (x s) v) hT hfc
+    (fun s hs v w => by
+      rw [neg_sub_neg, ← jacobianT_sub, norm_sub_rev v w]
+      exact norm_jacobianT_le hβ hγ (hC s hs) _) t ℓ
 
 private theorem hasDerivAt_prodFst' {f : ℝ → ℝ × ℝ} {f' : ℝ × ℝ} {s : ℝ} (hf : HasDerivAt f f' s) :
     HasDerivAt (fun r => (f r).1) f'.1 s :=
@@ -1130,6 +1110,23 @@ theorem dot_neg_left (a b : ℝ × ℝ) : dot (-a) b = -dot a b := by
 theorem continuous_dot : Continuous (fun q : (ℝ × ℝ) × (ℝ × ℝ) => dot q.1 q.2) := by
   unfold dot; fun_prop
 
+/-- The primitive `r ↦ ∫₀ʳ g` of a function `g` continuous on `[0, T]`, with `0 ≤ T` and values in
+a complete real normed space, is continuous on `[0, T]` and has derivative `g(s)` at every
+`s ∈ (0, T)`. -/
+private theorem continuousOn_hasDerivAt_primitive {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [CompleteSpace E] {g : ℝ → E} {T : ℝ} (hT : 0 ≤ T)
+    (hg : ContinuousOn g (Icc 0 T)) :
+    ContinuousOn (fun r => ∫ u in (0 : ℝ)..r, g u) (Icc 0 T) ∧
+      ∀ s ∈ Ioo 0 T, HasDerivAt (fun r => ∫ u in (0 : ℝ)..r, g u) (g s) s := by
+  refine ⟨?_, fun s hs => ?_⟩
+  · have := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := T)
+      (f := g) (by rw [uIcc_of_le hT]; exact hg.integrableOn_Icc)
+    rwa [uIcc_of_le hT] at this
+  · exact intervalIntegral.integral_hasDerivAt_right
+      ((hg.mono (Icc_subset_Icc_right hs.2.le)).intervalIntegrable_of_Icc hs.1.le)
+      ((hg.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter (μ := volume) isOpen_Ioo s hs)
+      (hg.continuousAt (Icc_mem_nhds hs.1 hs.2))
+
 /-- **Duality identity** (the integration-by-parts Wiener integral). Let `x` and `m` be continuous
 on `[0, T]` and `t ∈ [0, T]`. If `y` is continuous on `[0, t]` and solves the adjoint equation
 `y' = -DF(x)ᵀ y` on `(0, t)`, then for the fluctuation path driven by `m`,
@@ -1153,17 +1150,8 @@ theorem IsFluctuationPath.dot_eq {β γ T : ℝ} {x : ℝ → ℝ × ℝ} {u₀ 
     simp only [hUW s (hsub hs)]; abel
   have hJc : ContinuousOn (fun r => jacobian β γ (x r) (U r)) (Icc 0 T) :=
     (continuous_jacobian β γ).comp_continuousOn (hxc.prodMk hU.continuousOn)
-  have hWd : ∀ s ∈ Ioo 0 t, HasDerivAt W (jacobian β γ (x s) (U s)) s := by
-    intro s hs
-    have hsT : s ∈ Ioo 0 T := ⟨hs.1, hs.2.trans_le ht.2⟩
-    have hint : IntervalIntegrable (fun r => jacobian β γ (x r) (U r)) volume 0 s :=
-      (hJc.mono (by rw [uIcc_of_le hs.1.le]; exact Icc_subset_Icc_right hsT.2.le)
-        ).intervalIntegrable
-    have hmeas := (hJc.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter (μ := volume)
-      isOpen_Ioo s hsT
-    have hca : ContinuousAt (fun r => jacobian β γ (x r) (U r)) s :=
-      hJc.continuousAt (Icc_mem_nhds hsT.1 hsT.2)
-    exact (intervalIntegral.integral_hasDerivAt_right hint hmeas hca).const_add u₀
+  have hWd : ∀ s ∈ Ioo 0 t, HasDerivAt W (jacobian β γ (x s) (U s)) s := fun s hs =>
+    ((continuousOn_hasDerivAt_primitive ht.1 (hJc.mono hsub)).2 s hs).const_add u₀
   have hW0 : W 0 = u₀ := by simp [W]
   clear_value W
   have hfc : ContinuousOn (fun s => dot (y s) (W s)) (Icc 0 t) :=
@@ -1319,14 +1307,8 @@ theorem wienerIsometry_aux {t : ℝ} (ht : 0 ≤ t) {a b : ℝ × ℝ} {ya yb κ
   set h : ℝ → ℝ × ℝ := fun s => ∫ r in (0 : ℝ)..s, g r with hh
   have hgi : ∀ s ∈ Icc 0 t, IntervalIntegrable g volume 0 s := fun s hs =>
     (hgc.mono (Icc_subset_Icc_right hs.2)).intervalIntegrable_of_Icc hs.1
-  have hhc : ContinuousOn h (Icc 0 t) := by
-    have := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := t)
-      (f := g) (by rw [uIcc_of_le ht]; exact hgc.integrableOn_Icc)
-    rwa [uIcc_of_le ht] at this
-  have hhd : ∀ s ∈ Ioo 0 t, HasDerivAt h (g s) s := fun s hs =>
-    intervalIntegral.integral_hasDerivAt_right (hgi s (Ioo_subset_Icc_self hs))
-      ((hgc.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter (μ := volume) isOpen_Ioo s hs)
-      (hgc.continuousAt (Icc_mem_nhds hs.1 hs.2))
+  obtain ⟨hhc, hhd⟩ : ContinuousOn h (Icc 0 t) ∧ ∀ s ∈ Ioo 0 t, HasDerivAt h (g s) s :=
+    continuousOn_hasDerivAt_primitive ht hgc
   have hh0 : h 0 = 0 := by simp [h]
   -- step 1: the inner integral, split at `s`
   have hinner : ∀ s ∈ Icc 0 t, (∫ r in (0 : ℝ)..t, quadForm (K (min s r)) (κb s) (κa r)) =
@@ -1468,19 +1450,14 @@ theorem continuousOn_quadCov {β γ T : ℝ} {x : ℝ → ℝ × ℝ} (hT : 0 �
   have hGc : ContinuousOn (fun s => diffusionMatrix β γ (x s)) (Icc 0 T) := by
     have : Continuous (diffusionMatrix β γ) := by unfold diffusionMatrix; fun_prop
     exact this.comp_continuousOn hxc
-  have := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := T)
-    (f := fun s => diffusionMatrix β γ (x s)) (by rw [uIcc_of_le hT]; exact hGc.integrableOn_Icc)
-  rwa [uIcc_of_le hT] at this
+  exact (continuousOn_hasDerivAt_primitive hT hGc).1
 
 theorem hasDerivAt_quadCov {β γ T : ℝ} {x : ℝ → ℝ × ℝ} (hxc : ContinuousOn x (Icc 0 T)) {s : ℝ}
     (hs : s ∈ Ioo 0 T) : HasDerivAt (quadCov β γ x) (diffusionMatrix β γ (x s)) s := by
   have hGc : ContinuousOn (fun s => diffusionMatrix β γ (x s)) (Icc 0 T) := by
     have : Continuous (diffusionMatrix β γ) := by unfold diffusionMatrix; fun_prop
     exact this.comp_continuousOn hxc
-  exact intervalIntegral.integral_hasDerivAt_right
-    ((hGc.mono (Icc_subset_Icc_right hs.2.le)).intervalIntegrable_of_Icc hs.1.le)
-    ((hGc.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter (μ := volume) isOpen_Ioo s hs)
-    (hGc.continuousAt (Icc_mem_nhds hs.1 hs.2))
+  exact (continuousOn_hasDerivAt_primitive (hs.1.le.trans hs.2.le) hGc).2 s hs
 
 section Moments
 

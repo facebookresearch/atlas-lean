@@ -58,20 +58,30 @@ theorem isEmpty_eq_true_iff (q : Std.Queue α) :
   cases q with
   | mk eList dList => simp [Std.Queue.isEmpty, contents, Bool.and_eq_true, List.isEmpty_iff]
 
+/-- **Dequeue specification.** For every queue $q$: if dequeueing $q$ returns nothing, the
+contents of $q$ are empty; if it returns an element $a$ and a queue $r$, the contents of $q$
+are $a$ followed by the contents of $r$. -/
+private theorem dequeue?_spec (q : Std.Queue α) :
+    match q.dequeue? with
+    | none => contents q = []
+    | some (head, rest) => contents q = head :: contents rest := by
+  cases q with
+  | mk eList dList =>
+      cases dList with
+      | cons d ds => simp [Std.Queue.dequeue?, contents]
+      | nil => cases hr : eList.reverse <;> simp [Std.Queue.dequeue?, contents, hr]
+
 /-- **Dequeueing fails exactly on empty queues.** For every queue $q$, dequeueing $q$ returns
 nothing if and only if the contents of $q$ are empty. -/
 @[simp]
 theorem dequeue?_eq_none_iff (q : Std.Queue α) :
     q.dequeue? = none ↔ contents q = [] := by
-  cases q with
-  | mk eList dList =>
-      cases dList with
-      | cons head tail => simp [Std.Queue.dequeue?, contents]
-      | nil =>
-          cases eList with
-          | nil => simp [Std.Queue.dequeue?, contents]
-          | cons head tail =>
-              cases h : tail.reverse <;> simp [Std.Queue.dequeue?, contents, h]
+  have hspec := dequeue?_spec q
+  cases hq : q.dequeue? with
+  | none => simpa [hq] using hspec
+  | some p =>
+      rw [hq] at hspec
+      simp [hspec]
 
 /-- **A successful dequeue splits off the first element.** If dequeueing a queue $q$ succeeds
 and returns an element $a$ and a queue $r$, then the contents of $q$ are $a$ followed by the
@@ -80,23 +90,6 @@ theorem contents_eq_cons_of_dequeue?_eq_some
     {q : Std.Queue α} {head : α} {rest : Std.Queue α}
     (h : q.dequeue? = some (head, rest)) :
     contents q = head :: contents rest := by
-  cases q with
-  | mk eList dList =>
-      cases dList with
-      | cons d ds =>
-          simp [Std.Queue.dequeue?] at h
-          obtain ⟨hhead, hrest⟩ := h
-          cases hhead
-          cases hrest
-          rfl
-      | nil =>
-          cases hr : eList.reverse with
-          | nil => simp [Std.Queue.dequeue?, hr] at h
-          | cons d ds =>
-              simp [Std.Queue.dequeue?, hr] at h
-              obtain ⟨hhead, hrest⟩ := h
-              cases hhead
-              cases hrest
-              simpa [contents] using hr
+  simpa [h] using dequeue?_spec q
 
 end Cslib.Algorithms.Lean.Queue
