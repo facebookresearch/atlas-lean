@@ -20,11 +20,11 @@ private noncomputable def model : Parameters where
   b := 1
   K := 4
   P := 8
-  q := 1/2
+  q := 1 / 2
   θ := 1
-  e := 1/2
+  e := 1 / 2
   μ := 1
-  τ := 1/16
+  τ := 1 / 16
   d := 1
   b_pos := by norm_num
   K_pos := by norm_num
@@ -48,23 +48,23 @@ example : model.biomassRates 4 0 1 = 0 := by
 
 example : (model.biomassRates 4 7 1).1 < 0 := by
   rw [model.producerRate_eq (by norm_num) (by norm_num [model])]
-  change 1 * 4 * min (1 - 4 / 4) (1 - 4 / ((8 - 1 * 7) / (1/2))) -
-    (1 * 1 * 4 / (1 + 1 * 1 * (1/16) * 4)) * 7 < (0 : ℝ)
+  change 1 * 4 * min (1 - 4 / 4) (1 - 4 / ((8 - 1 * 7) / (1 / 2))) -
+    (1 * 1 * 4 / (1 + 1 * 1 * (1 / 16) * 4)) * 7 < (0 : ℝ)
   norm_num [min_def]
 
 -- The grazer cannot invade at carrying capacity, although increasing effort increases fitness.
-example : model.fitness 4 0 1 = -(2/5) ∧ HasDerivAt (model.fitness 4 0) (7/25) 1 := by
+example : model.fitness 4 0 1 = -(2 / 5) ∧ HasDerivAt (model.fitness 4 0) (7 / 25) 1 := by
   constructor
   · rw [model.fitness_eq (by norm_num)]
-    change (1/2) * min 1 (((8 - 1 * 0) / 4) / 1) * (1*1*4 / (1+1*1*(1/16)*4)) - 1 - 1 = _
+    change (1 / 2) * min 1 (((8 - 1 * 0) / 4) / 1) * (1 * 1 * 4 / (1 + 1 * 1 * (1 / 16) * 4)) - 1 - 1 = _
     norm_num [min_def]
   · convert model.hasDerivAt_fitness (x := 4) (z := 1) (by norm_num) (by norm_num) 0 using 1
-    change (7/25 : ℝ) = (1/2) * (1 * min 4 ((8-1*0)/1) / (1+1*1*(1/16)*4)^2) - 1
+    change (7 / 25 : ℝ) = (1 / 2) * (1 * min 4 ((8 - 1 * 0) / 1) / (1 + 1 * 1 * (1 / 16) * 4) ^ 2) - 1
     norm_num [min_def]
 
 -- Both endpoints are stationary for the effort equation, unlike an interior effort at extinction.
 example : model.effortRate 1 1 2 0 0 1 = 0 ∧ model.effortRate 1 1 2 0 0 2 = 0 ∧
-    model.effortRate 1 1 2 0 0 (3/2) = -(1/4) := by
-  change _ ∧ _ ∧ 1 * (2 - 3/2) * (3/2 - 1) *
-    ((1/2) * (1 * min 0 ((8-1*0)/1) / (1+1*(3/2)*(1/16)*0)^2) - 1) = -(1/4 : ℝ)
+    model.effortRate 1 1 2 0 0 (3 / 2) = -(1 / 4) := by
+  change _ ∧ _ ∧ 1 * (2 - 3 / 2) * (3 / 2 - 1) *
+    ((1 / 2) * (1 * min 0 ((8 - 1 * 0) / 1) / (1 + 1 * (3 / 2) * (1 / 16) * 0) ^ 2) - 1) = -(1 / 4 : ℝ)
   norm_num [Parameters.effortRate, min_def]

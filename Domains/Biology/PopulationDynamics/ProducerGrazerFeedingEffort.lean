@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Topology.Order.IntermediateValue
 import MathlibExt.Analysis.ODE.BandBarrier
@@ -89,15 +91,22 @@ theorem capacity_bounds (p : Parameters) {y : ℝ} (hy : 0 ≤ y) (hP : y < p.P 
     unfold capacity
     linarith only [hb, mul_comm p.q (min p.K ((p.P - p.θ * y) / p.q))]
 
-private def den (p : Parameters) (x z : ℝ) : ℝ := 1 + p.μ * z * p.τ * x
+/-- The Holling denominator at biomass `x` and effort `z` is `1 + μzτx`.
+
+Sources: Oladepo and Peace (2025), Eq. (2). -/
+def saturationDenominator (p : Parameters) (x z : ℝ) : ℝ := 1 + p.μ * z * p.τ * x
 
 /-- Holling type II ingestion at producer biomass `x` and effort `z` is
 `μzx/(1 + μzτx)`; the denominator is positive for nonnegative biomass and effort.
 
 Sources: Oladepo and Peace (2025), Eq. (2). -/
-def ingestion (p : Parameters) (x z : ℝ) : ℝ := p.μ * z * x / p.den x z
+def ingestion (p : Parameters) (x z : ℝ) : ℝ := p.μ * z * x / p.saturationDenominator x z
 
-private def food (p : Parameters) (x y : ℝ) : ℝ := min x ((p.P - p.θ * y) / p.θ)
+/-- The biomass usable at grazer quota `θ` is `min(x,(P-θy)/θ)`. For positive producer
+biomass this is `x` times its food-quality factor.
+
+Sources: derived here from Oladepo and Peace (2025), identity following Eq. (7). -/
+def food (p : Parameters) (x y : ℝ) : ℝ := min x ((p.P - p.θ * y) / p.θ)
 
 /-- The grazer per-capita rate is `e μz min(x,(P-θy)/θ)/(1+μzτx) - z - d`.
 For `x > 0` this is ingestion times conversion efficiency times the food-quality factor,
@@ -105,7 +114,7 @@ less the separate effort and loss costs. The factored form extends to `x = 0`, `
 
 Sources: Oladepo and Peace (2025), Eqs. (1b), (7), (9b) and the identity following (7). -/
 def fitness (p : Parameters) (x y z : ℝ) : ℝ :=
-  p.e * (p.μ * z * p.food x y / p.den x z) - z - p.d
+  p.e * (p.μ * z * p.food x y / p.saturationDenominator x z) - z - p.d
 
 /-- At positive producer biomass `x`, for every grazer biomass `y` and effort `z`, the
 regularized fitness agrees with `e min(1, ((P-θy)/x)/θ) f(x) - z - d`.
@@ -114,14 +123,20 @@ Sources: Oladepo and Peace (2025), Eqs. (1b), (2) and (9b). -/
 theorem fitness_eq (p : Parameters) {x : ℝ} (hx : 0 < x) (y z : ℝ) :
     p.fitness x y z = p.e * min 1 (((p.P - p.θ * y) / x) / p.θ) * p.ingestion x z - z - p.d := by
   have hm : min 1 (((p.P - p.θ * y) / x) / p.θ) * x = p.food x y := by
-    rw [div_right_comm, ← min_mul_of_nonneg_right _ _ hx.le, one_mul, div_mul_cancel₀ _ hx.ne']
-    rfl
+    rw [div_right_comm]
+    rcases le_total x ((p.P - p.θ * y) / p.θ) with h | h
+    · rw [min_eq_left ((one_le_div hx).mpr h), one_mul, food, min_eq_left h]
+    · rw [min_eq_right ((div_le_one hx).mpr h), div_mul_cancel₀ _ hx.ne', food, min_eq_right h]
   unfold fitness ingestion
   rw [← hm]
   ring
 
-private def producerFactor (p : Parameters) (x y z : ℝ) : ℝ :=
-  p.b * (1 - x / p.capacity y) - p.μ * z / p.den x z * y
+/-- The producer per-capita rate at biomasses `x,y` and effort `z` is
+`b(1-x/C) - μzy/(1+μzτx)` with `C = min(K,(P-θy)/q)`. It describes growth below `y=P/θ`.
+
+Sources: Oladepo and Peace (2025), Eqs. (9a) and (13a). -/
+def producerFactor (p : Parameters) (x y z : ℝ) : ℝ :=
+  p.b * (1 - x / p.capacity y) - p.μ * z / p.saturationDenominator x z * y
 
 /-- The biomass rates, in producer–grazer order, are `x(b(1-x/C)-μzy/(1+μzτx))` and
 `y G(x,y,z)`, with `C = min(K,(P-θy)/q)` and `G` the grazer fitness. The model uses this
@@ -132,7 +147,7 @@ Sources: Oladepo and Peace (2025), Systems (1), (9) and (13). -/
 def biomassRates (p : Parameters) (x y z : ℝ) : ℝ × ℝ :=
   (x * p.producerFactor x y z, y * p.fitness x y z)
 
-private theorem den_pos (p : Parameters) {x z : ℝ} (hx : 0 ≤ x) (hz : 0 ≤ z) : 0 < p.den x z :=
+private theorem den_pos (p : Parameters) {x z : ℝ} (hx : 0 ≤ x) (hz : 0 ≤ z) : 0 < p.saturationDenominator x z :=
   add_pos_of_pos_of_nonneg one_pos (mul_nonneg (mul_nonneg (mul_nonneg p.μ_pos.le hz) p.τ_pos.le) hx)
 
 /-- For nonnegative producer biomass `x` and `y < P/θ`, at any effort `z`, the producer
@@ -140,31 +155,35 @@ rate is `b x min(1-x/K, 1-x/((P-θy)/q)) - f(x)y`, where `f` is ingestion at eff
 
 Sources: Oladepo and Peace (2025), System (1a). -/
 theorem producerRate_eq (p : Parameters) {x y : ℝ} (hx : 0 ≤ x) (hy : y < p.P / p.θ) (z : ℝ) :
-    (p.biomassRates x y z).1 = p.b * x * min (1 - x / p.K) (1 - x / ((p.P - p.θ*y)/p.q)) -
+    (p.biomassRates x y z).1 = p.b * x * min (1 - x / p.K) (1 - x / ((p.P - p.θ * y) / p.q)) -
       p.ingestion x z * y := by
   have hy' := (lt_div_iff₀ p.θ_pos).mp hy
-  have hc : 0 < (p.P - p.θ*y)/p.q := div_pos (by linarith only [hy', mul_comm y p.θ]) p.q_pos
+  have hc : 0 < (p.P - p.θ * y) / p.q := div_pos (by linarith only [hy', mul_comm y p.θ]) p.q_pos
   unfold biomassRates producerFactor capacity ingestion
   dsimp only
-  rcases le_total p.K ((p.P - p.θ*y)/p.q) with h | h
+  rcases le_total p.K ((p.P - p.θ * y) / p.q) with h | h
   · rw [min_eq_left h, min_eq_left (sub_le_sub_left (div_le_div_of_nonneg_left hx p.K_pos h) 1)]
     ring
   · rw [min_eq_right h, min_eq_right (sub_le_sub_left (div_le_div_of_nonneg_left hx hc h) 1)]
     ring
 
-private def gradient (p : Parameters) (x y z : ℝ) : ℝ :=
-  p.e * (p.μ * p.food x y / (p.den x z)^2) - 1
+/-- The selection gradient for effort is `e μ min(x,(P-θy)/θ)/(1+μzτx)² - 1`, at biomasses
+`x,y` and effort `z`. It agrees with the fitness derivative for nonnegative `x,z`.
+
+Sources: Oladepo and Peace (2025), Eqs. (3) and (13). -/
+def gradient (p : Parameters) (x y z : ℝ) : ℝ :=
+  p.e * (p.μ * p.food x y / (p.saturationDenominator x z) ^ 2) - 1
 
 /-- At nonnegative biomass `x` and effort `z`, holding `x,y` fixed, the fitness derivative in
 `z` is `e μ min(x,(P-θy)/θ)/(1+μzτx)² - 1`.
 
 Sources: Oladepo and Peace (2025), Eqs. (3) and (13); differentiated here from (9b). -/
 theorem hasDerivAt_fitness (p : Parameters) {x z : ℝ} (hx : 0 ≤ x) (hz : 0 ≤ z) (y : ℝ) :
-    HasDerivAt (p.fitness x y) (p.e * (p.μ * p.food x y / (p.den x z)^2) - 1) z := by
+    HasDerivAt (p.fitness x y) (p.e * (p.μ * p.food x y / (p.saturationDenominator x z) ^ 2) - 1) z := by
   have hn := (((hasDerivAt_id z).const_mul p.μ).mul_const (p.food x y))
   have hd := ((((hasDerivAt_id z).const_mul p.μ).mul_const p.τ).mul_const x).const_add 1
   have h := ((((hn.div hd (p.den_pos hx hz).ne').const_mul p.e).sub (hasDerivAt_id z)).sub_const p.d)
-  convert h using 1 <;> first | rfl | (dsimp [den]; ring)
+  convert h using 1 <;> first | rfl | (dsimp [saturationDenominator]; ring)
 
 /-- At variance `v`, effort bounds `l,u`, biomasses `x,y`, and effort `z`, the adaptive rate is
 `v (u-z)(z-l) [e μ min(x,(P-θy)/θ)/(1+μzτx)² - 1]`. The bracket is the partial derivative
@@ -172,12 +191,12 @@ of fitness on the biological domain. In particular both effort endpoints give ze
 
 Sources: Oladepo and Peace (2025), Eq. (3) and Systems (4), (13). -/
 def effortRate (p : Parameters) (v l u x y z : ℝ) : ℝ :=
-  v * (u-z) * (z-l) * p.gradient x y z
+  v * (u - z) * (z - l) * p.gradient x y z
 
 private theorem capacity_zero_pos (p : Parameters) : 0 < p.capacity 0 :=
   (p.capacity_bounds le_rfl (div_pos p.P_pos p.θ_pos)).1
 
-/-- On the grazer-free axis, for every nonnegative producer biomass `x` and every effort `z`,
+/-- On the grazer-free axis, for every real `x` and every effort `z`,
 the biomass rates vanish exactly at total extinction `x = 0` or at `x = min(K,P/q)`.
 
 Sources: Oladepo and Peace (2025), boundary equilibria preceding Theorem 2. -/
@@ -187,7 +206,7 @@ theorem grazerFree_equilibrium_iff (p : Parameters) (x z : ℝ) :
   simp [biomassRates, producerFactor, Prod.ext_iff, mul_eq_zero, p.b_pos.ne', sub_eq_zero,
     eq_comm (a := (1 : ℝ)), div_eq_one_iff_eq hk.ne']
 
-/-- On the producer-free axis, at nonnegative `y ≤ P/θ` and positive effort `z`, both biomass
+/-- On the producer-free axis, for `y ≤ P/θ` and positive effort `z`, both biomass
 rates vanish if and only if `y = 0`.
 
 Sources: derived here from Oladepo and Peace (2025), System (9) and Theorem 2. -/
@@ -195,7 +214,7 @@ theorem producerFree_equilibrium_iff (p : Parameters) {y z : ℝ} (hy : y ≤ p.
     (hz : 0 < z) : p.biomassRates 0 y z = 0 ↔ y = 0 := by
   have hy' := (le_div_iff₀ p.θ_pos).mp hy
   have ha : 0 ≤ (p.P - p.θ * y) / p.θ := div_nonneg (by linarith only [hy', mul_comm y p.θ]) p.θ_pos.le
-  have hcost : -z - p.d ≠ 0 := ne_of_lt (by linarith only [hz,p.d_pos])
+  have hcost : -z - p.d ≠ 0 := ne_of_lt (by linarith only [hz, p.d_pos])
   simp [biomassRates, fitness, food, min_eq_left ha, hcost, Prod.ext_iff]
 
 /-- With nonzero variance `v`, a grazer-free state `(x,0,z)` is an adaptive equilibrium exactly
@@ -205,17 +224,17 @@ Sources: derived here from Oladepo and Peace (2025), System (13) preceding Theor
 theorem adaptiveGrazerFree_equilibrium_iff (p : Parameters) {v : ℝ} (hv : v ≠ 0) (l u x z : ℝ) :
     (p.biomassRates x 0 z = 0 ∧ p.effortRate v l u x 0 z = 0) ↔
       (x = 0 ∨ x = p.capacity 0) ∧ (z = u ∨ z = l ∨
-        p.e * (p.μ * p.food x 0 / (p.den x z)^2) = 1) := by
+        p.e * (p.μ * p.food x 0 / (p.saturationDenominator x z) ^ 2) = 1) := by
   rw [p.grazerFree_equilibrium_iff]
   simp only [effortRate, gradient, mul_eq_zero, hv, false_or, sub_eq_zero]
-  constructor <;> rintro ⟨hx, h⟩ <;> refine ⟨hx, ?_⟩ <;> tauto
+  rw [eq_comm (a := u) (b := z), or_assoc]
 
 private theorem linear_nonneg {a g : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hg : ContinuousOn g (Icc 0 T)) (ha : ∀ t ∈ Icc 0 T, HasDerivAt a (g t * a t) t)
     (h0 : 0 ≤ a 0) : 0 ≤ a T := by
   by_contra! hn
   have hc : ContinuousOn a (Icc 0 T) := fun t ht => (ha t ht).continuousAt.continuousWithinAt
-  obtain ⟨s, hs, hzero⟩ := intermediate_value_Icc' hT hc (show 0 ∈ Icc (a T) (a 0) from ⟨hn.le,h0⟩)
+  obtain ⟨s, hs, hzero⟩ := intermediate_value_Icc' hT hc (show 0 ∈ Icc (a T) (a 0) from ⟨hn.le, h0⟩)
   exact hn.ne (MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Icc hg ha hs hzero
     T (right_mem_Icc.mpr hT))
 
@@ -228,7 +247,7 @@ private theorem firstExit {E : Type*} [TopologicalSpace E] {w : ℝ → E} {U : 
   have hb : BddBelow S := ⟨0, fun _ h => h.1.1⟩
   have hm := hS.csInf_mem (show S.Nonempty from ⟨T, ⟨hT, le_rfl⟩, hn⟩) hb
   have hpos : 0 < sInf S := hm.1.1.lt_of_ne (fun he => hm.2 (he ▸ h0))
-  apply hm.2 (keep _ ⟨hpos, hm.1.2⟩ ?_)
+  refine hm.2 (keep _ ⟨hpos, hm.1.2⟩ ?_)
   intro s hs
   by_contra h
   exact hs.2.not_ge (csInf_le hb (show s ∈ S from ⟨⟨hs.1, hs.2.le.trans hm.1.2⟩, h⟩))
@@ -243,19 +262,23 @@ private theorem effort_bounds {p : Parameters} {x y z : ℝ → ℝ} {v l u T : 
     (hx : ∀ s ∈ Icc 0 T, 0 ≤ x s) (hz : ∀ s ∈ Icc 0 T, 0 ≤ z s)
     (dz : ∀ s ∈ Icc 0 T, HasDerivAt z (p.effortRate v l u (x s) (y s) (z s)) s)
     (h0 : z 0 ∈ Icc l u) : z T ∈ Icc l u := by
-  have cn : ∀ s ∈ Icc 0 T, p.den (x s) (z s) ≠ 0 := fun s hs => (p.den_pos (hx s hs) (hz s hs)).ne'
+  have cn : ∀ s ∈ Icc 0 T, p.saturationDenominator (x s) (z s) ≠ 0 := fun s hs => (p.den_pos (hx s hs) (hz s hs)).ne'
   have cg : ContinuousOn (fun s => p.gradient (x s) (y s) (z s)) (Icc 0 T) := by
-    unfold gradient food den at *
-    fun_prop (disch := first | assumption | positivity | aesop)
+    have cd : ContinuousOn (fun s => p.saturationDenominator (x s) (z s)) (Icc 0 T) := by
+      unfold saturationDenominator
+      fun_prop
+    have cf : ContinuousOn (fun s => p.food (x s) (y s)) (Icc 0 T) := by unfold food; fun_prop
+    exact (continuousOn_const.mul ((continuousOn_const.mul cf).div (cd.pow 2)
+      (fun s hs => pow_ne_zero _ (cn s hs)))).sub continuousOn_const
   constructor
   · apply sub_nonneg.mp
-    apply linear_nonneg (a := fun s => z s - l) (g := fun s => v*(u-z s)*p.gradient (x s) (y s) (z s)) hT
+    apply linear_nonneg (a := fun s => z s - l) (g := fun s => v * (u - z s) * p.gradient (x s) (y s) (z s)) hT
     · fun_prop
     · intro s hs
       exact ((dz s hs).sub_const l).congr_deriv (by unfold effortRate; ring)
     · exact sub_nonneg.mpr h0.1
   · apply sub_nonneg.mp
-    apply linear_nonneg (a := fun s => u - z s) (g := fun s => -(v*(z s-l)*p.gradient (x s) (y s) (z s))) hT
+    apply linear_nonneg (a := fun s => u - z s) (g := fun s => -(v * (z s - l) * p.gradient (x s) (y s) (z s))) hT
     · fun_prop
     · intro s hs
       exact ((dz s hs).const_sub u).congr_deriv (by unfold effortRate; ring)
@@ -269,16 +292,16 @@ for the positive genetic variance of the adaptive model; zero variance recovers 
 
 Sources: Oladepo and Peace (2025), Theorem 4, System (13) and Appendix B.1. -/
 theorem adaptive_invariant (p : Parameters) {x y z : ℝ → ℝ} {v l u T : ℝ} (hT : 0 ≤ T)
-    (hl : 0 < l) (x0 : x 0 ∈ Ioo 0 (p.capacity 0)) (y0 : y 0 ∈ Ioo 0 (p.P/p.θ))
+    (hl : 0 < l) (x0 : x 0 ∈ Ioo 0 (p.capacity 0)) (y0 : y 0 ∈ Ioo 0 (p.P / p.θ))
     (z0 : z 0 ∈ Icc l u)
     (dx : ∀ t ∈ Icc 0 T, HasDerivAt x (p.biomassRates (x t) (y t) (z t)).1 t)
     (dy : ∀ t ∈ Icc 0 T, HasDerivAt y (p.biomassRates (x t) (y t) (z t)).2 t)
     (dz : ∀ t ∈ Icc 0 T, HasDerivAt z (p.effortRate v l u (x t) (y t) (z t)) t) :
-    x T ∈ Ioo 0 (p.capacity 0) ∧ y T ∈ Ioo 0 (p.P/p.θ) ∧ z T ∈ Icc l u := by
+    x T ∈ Ioo 0 (p.capacity 0) ∧ y T ∈ Ioo 0 (p.P / p.θ) ∧ z T ∈ Icc l u := by
   have cx : ContinuousOn x (Icc 0 T) := fun s hs => (dx s hs).continuousAt.continuousWithinAt
   have cy : ContinuousOn y (Icc 0 T) := fun s hs => (dy s hs).continuousAt.continuousWithinAt
   have cz : ContinuousOn z (Icc 0 T) := fun s hs => (dz s hs).continuousAt.continuousWithinAt
-  let U := Ioo 0 (p.capacity 0) ×ˢ (Ioo 0 (p.P/p.θ) ×ˢ Ioo (l/2) (u+1))
+  let U := Ioo 0 (p.capacity 0) ×ˢ (Ioo 0 (p.P / p.θ) ×ˢ Ioo (l / 2) (u + 1))
   let w := fun t => (x t, y t, z t)
   have hopen : IsOpen U := isOpen_Ioo.prod (isOpen_Ioo.prod isOpen_Ioo)
   have initial : w 0 ∈ U := ⟨x0, y0, by linarith [z0.1], by linarith [z0.2]⟩
@@ -292,35 +315,38 @@ theorem adaptive_invariant (p : Parameters) {x y z : ℝ → ℝ} {v l u T : ℝ
     have zt := closedAtHit ht.1 (dz t tr).continuousAt (fun s hs => (before s hs).2.2)
     have xx : ∀ s ∈ Icc 0 t, 0 ≤ x s := fun s hs => by
       rcases hs.2.lt_or_eq with h | rfl
-      · exact (before s ⟨hs.1,h⟩).1.1.le
+      · exact (before s ⟨hs.1, h⟩).1.1.le
       · exact xt.1
     have zz : ∀ s ∈ Icc 0 t, 0 < z s := fun s hs => by
       rcases hs.2.lt_or_eq with h | rfl
-      · linarith [(before s ⟨hs.1,h⟩).2.2.1]
+      · linarith [(before s ⟨hs.1, h⟩).2.2.1]
       · linarith [zt.1]
-    have hden : ∀ s ∈ Icc 0 t, p.den (x s) (z s) ≠ 0 := fun s hs =>
+    have hden : ∀ s ∈ Icc 0 t, p.saturationDenominator (x s) (z s) ≠ 0 := fun s hs =>
       (p.den_pos (xx s hs) (zz s hs).le).ne'
     have xs := cx.mono sub
     have ys := cy.mono sub
     have zs := cz.mono sub
     have zbound := effort_bounds ht.1.le xs ys zs xx (fun s hs => (zz s hs).le)
       (fun s hs => dz s (sub hs)) z0
-    have yup : y t < p.P/p.θ := by
+    have yup : y t < p.P / p.θ := by
       refine yt.2.lt_of_ne fun he => ?_
       have hb := MathlibExt.Analysis.ODE.BandBarrier.deriv_nonneg_of_first_hit ht.1
         (dy t tr) (fun s hs => (before s hs).2.1.2) he
-      have hph : p.P - p.θ * y t = 0 := by rw [he]; field_simp [p.θ_pos.ne']; ring
+      have hph : p.P - p.θ * y t = 0 := by rw [he]; field_simp [p.θ_pos.ne']
       have hypos := div_pos p.P_pos p.θ_pos
       have hneg : p.fitness (x t) (y t) (z t) < 0 := by
-        simp only [fitness, food, hph, zero_div, min_eq_right xt.1, mul_zero, zero_div,
-          mul_zero, zero_sub]
+        simp [fitness, food, hph, min_eq_right xt.1]
         linarith only [zz t (right_mem_Icc.mpr ht.1.le), p.d_pos]
       exact (mul_neg_of_pos_of_neg (he ▸ hypos : 0 < y t) hneg).not_ge hb
     have ylo : 0 < y t := by
       refine lt_of_le_of_ne yt.1 fun he => ?_
       have cf : ContinuousOn (fun s => p.fitness (x s) (y s) (z s)) (Icc 0 t) := by
-        unfold fitness food den at *
-        fun_prop (disch := first | assumption | positivity | aesop)
+        have cd : ContinuousOn (fun s => p.saturationDenominator (x s) (z s)) (Icc 0 t) := by
+          unfold saturationDenominator
+          fun_prop
+        have cf : ContinuousOn (fun s => p.food (x s) (y s)) (Icc 0 t) := by unfold food; fun_prop
+        exact ((continuousOn_const.mul (((continuousOn_const.mul zs).mul cf).div cd hden)).sub zs).sub
+          continuousOn_const
       have yzero := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Icc cf
         (fun s hs => (dy s (sub hs)).congr_deriv (mul_comm _ _))
         (right_mem_Icc.mpr ht.1.le) he.symm 0 (left_mem_Icc.mpr ht.1.le)
@@ -328,15 +354,18 @@ theorem adaptive_invariant (p : Parameters) {x y z : ℝ → ℝ} {v l u T : ℝ
     have hcap : ∀ s ∈ Icc 0 t, 0 < p.capacity (y s) := by
       intro s hs
       rcases hs.2.lt_or_eq with h | rfl
-      · exact (p.capacity_bounds (before s ⟨hs.1,h⟩).2.1.1.le (before s ⟨hs.1,h⟩).2.1.2).1
+      · exact (p.capacity_bounds (before s ⟨hs.1, h⟩).2.1.1.le (before s ⟨hs.1, h⟩).2.1.2).1
       · exact (p.capacity_bounds yt.1 yup).1
     have xlo : 0 < x t := by
       refine lt_of_le_of_ne xt.1 fun he => ?_
       have cf : ContinuousOn (fun s => p.producerFactor (x s) (y s) (z s)) (Icc 0 t) := by
         have hc : ContinuousOn (fun s => p.capacity (y s)) (Icc 0 t) := by unfold capacity; fun_prop
         have hc' : ∀ s ∈ Icc 0 t, p.capacity (y s) ≠ 0 := fun s hs => (hcap s hs).ne'
-        unfold producerFactor den at *
-        fun_prop (disch := first | assumption | positivity | aesop)
+        have cd : ContinuousOn (fun s => p.saturationDenominator (x s) (z s)) (Icc 0 t) := by
+          unfold saturationDenominator
+          fun_prop
+        exact (continuousOn_const.mul (continuousOn_const.sub (xs.div hc hc'))).sub
+          (((continuousOn_const.mul zs).div cd hden).mul ys)
       have xzero := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Icc cf
         (fun s hs => (dx s (sub hs)).congr_deriv (mul_comm _ _))
         (right_mem_Icc.mpr ht.1.le) he.symm 0 (left_mem_Icc.mpr ht.1.le)
@@ -353,7 +382,7 @@ theorem adaptive_invariant (p : Parameters) {x y z : ℝ → ℝ} {v l u T : ℝ
         unfold producerFactor
         linarith only [hp, mul_nonpos_of_nonneg_of_nonpos p.b_pos.le (sub_nonpos.mpr h1)]
       exact (mul_neg_of_pos_of_neg xlo hn).not_ge hb
-    exact ⟨⟨xlo,xup⟩, ⟨ylo,yup⟩, by linarith [zbound.1], by linarith [zbound.2]⟩
+    exact ⟨⟨xlo, xup⟩, ⟨ylo, yup⟩, by linarith [zbound.1], by linarith [zbound.2]⟩
   have hall : ∀ s ∈ Icc 0 T, w s ∈ U := fun s hs => firstExit hopen hs.1
     (c.mono (Icc_subset_Icc_right hs.2)) initial (fun t ht => keep t ⟨ht.1, ht.2.trans hs.2⟩)
   have h := hall T (right_mem_Icc.mpr hT)
@@ -366,12 +395,12 @@ then the same strict inequalities hold at `T`.
 
 Sources: Oladepo and Peace (2025), Eq. (8) and Theorem 1. -/
 theorem fixed_invariant (p : Parameters) {x y : ℝ → ℝ} {z T : ℝ} (hz : 0 < z) (hT : 0 ≤ T)
-    (x0 : x 0 ∈ Ioo 0 (p.capacity 0)) (y0 : y 0 ∈ Ioo 0 (p.P/p.θ))
+    (x0 : x 0 ∈ Ioo 0 (p.capacity 0)) (y0 : y 0 ∈ Ioo 0 (p.P / p.θ))
     (dx : ∀ t ∈ Icc 0 T, HasDerivAt x (p.biomassRates (x t) (y t) z).1 t)
     (dy : ∀ t ∈ Icc 0 T, HasDerivAt y (p.biomassRates (x t) (y t) z).2 t) :
-    x T ∈ Ioo 0 (p.capacity 0) ∧ y T ∈ Ioo 0 (p.P/p.θ) := by
+    x T ∈ Ioo 0 (p.capacity 0) ∧ y T ∈ Ioo 0 (p.P / p.θ) := by
   have h := p.adaptive_invariant (z := fun _ => z) (v := 0) (l := z) (u := z) hT hz x0 y0
-    ⟨le_rfl,le_rfl⟩ dx dy (fun t _ => by simpa [effortRate] using hasDerivAt_const t z)
+    ⟨le_rfl, le_rfl⟩ dx dy (fun t _ => by simpa [effortRate] using hasDerivAt_const t z)
   exact ⟨h.1, h.2.1⟩
 
 end Parameters
