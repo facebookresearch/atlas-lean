@@ -13,9 +13,9 @@ is harmonic in $H$, extends continuously to $\overline H$ and equals zero on the
 - [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 
-## Expansion
+## Proof depends on
 
-Verify that every second coordinate derivative of the displayed linear function vanishes, as required in Kinnunen’s §4.10, Remark 4.57(2), p. 135.
+- [Second derivative along a line](../../../../potential-theory/maximum-principle-for-harmonic-functions/iterated-fderiv-two-apply-eq-deriv-deriv.md): the displayed function is linear, hence smooth. Along a coordinate line its slope is either $0$ or $a$, so its second derivative is zero. Its boundary value is zero, and evaluation at the last unit vector distinguishes the different parameters.
 
 ## Sources
 

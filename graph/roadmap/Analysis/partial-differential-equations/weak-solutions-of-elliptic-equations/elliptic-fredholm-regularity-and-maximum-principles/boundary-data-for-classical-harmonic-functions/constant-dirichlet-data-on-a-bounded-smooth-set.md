@@ -17,13 +17,11 @@ has precisely the constant solution $u(x)=c$.
 
 ## Proof depends on
 
-- [Uniqueness for the Dirichlet problem for Poisson's equation](../../../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md)
-
-## Expansion
-
-Attach harmonicity of constant functions, the existence step in Kinnunen’s §4.3, Example 4.10, p. 103.
+- [Second derivative along a line](../../../../potential-theory/maximum-principle-for-harmonic-functions/iterated-fderiv-two-apply-eq-deriv-deriv.md): the constant candidate is smooth, and its restriction to each coordinate line is constant, so every diagonal second derivative vanishes. Its boundary values are $c$.
+- [Uniqueness for the Dirichlet problem for Poisson's equation](../../../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md): apply uniqueness with zero forcing to the candidate and any other solution with the prescribed constant boundary data.
 
 ## Sources
 
 - Juha Kinnunen, *Partial Differential Equations*, Aalto University, 2025, [§4.3, pp. 101–102](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=104) (bounded open set, smooth boundary and classical regularity up to the boundary); [Definition 4.1, p. 97](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=100) (harmonicity).
 - Kinnunen, [§4.3, Example 4.10, p. 103](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=106) (constant boundary data), using [Remarks 4.8(1)–(2), pp. 102–103](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=105) for uniqueness.
+- Pinned Mathlib proves [harmonicity of a constant on any set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Harmonic/Basic.lean#L80-L87), the existence input in this example.
