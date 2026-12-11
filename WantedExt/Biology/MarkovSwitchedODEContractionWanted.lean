@@ -20,7 +20,7 @@ public import MathlibExt.LinearAlgebra.Matrix.Irreducible
 @[expose] public section
 
 open Filter Topology MeasureTheory ProbabilityTheory MarkovSwitchedODE
-open scoped RealInnerProductSpace Matrix NNReal
+open scoped InnerProductSpace Matrix NNReal
 
 namespace MarkovSwitchedODE
 

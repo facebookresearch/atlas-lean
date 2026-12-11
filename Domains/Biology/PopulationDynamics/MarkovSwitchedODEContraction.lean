@@ -12,6 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.Analysis.ODE.LinearizedStability
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path
+import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import MathlibExt.Analysis.Normed.Algebra.TrotterProductFormula
 
@@ -26,7 +27,7 @@ computed by the tilted transition matrix. These give different notions of contra
 @[expose] public section
 
 open Filter Topology Set MeasureTheory ProbabilityTheory Matrix
-open scoped NNReal ENNReal RealInnerProductSpace
+open scoped NNReal ENNReal InnerProductSpace
 
 namespace MarkovSwitchedODE
 
@@ -93,7 +94,7 @@ theorem synchronous_distance_le [Fintype ι] [MeasurableSpace ι] [DiscreteMeasu
     ← div_eq_inv_mul, le_div_iff₀ (Real.exp_pos _), mul_comm]
   exact h
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
+variable {ι : Type*}
 
 private theorem path_right (Q : Matrix ι ι ℝ) (i : ι) (ω : ℕ → (ι → ι) × ℝ) (s : ℝ) :
     ∀ᶠ u in 𝓝[≥] s, ctmcPath Q i ω u.toNNReal = ctmcPath Q i ω s.toNNReal := by
@@ -106,11 +107,11 @@ private theorem path_right (Q : Matrix ι ι ℝ) (i : ι) (ω : ℕ → (ι →
     have hu' : ∃ n, ENNReal.ofReal u < ctmcJumpTime Q i ω (n + 1) := ⟨_, hu⟩
     have heq : Nat.find hu' = Nat.find h := le_antisymm (Nat.find_min' hu' hu)
       (Nat.find_min' h ((ENNReal.ofReal_le_ofReal hsu).trans_lt (Nat.find_spec hu')))
-    simp only [ctmcPath, ← ENNReal.ofReal_eq_coe_nnreal, h, hu', dif_pos, heq]
+    simp [ctmcPath, ← ENNReal.ofReal_eq_coe_nnreal, h, hu', heq]
   · filter_upwards [self_mem_nhdsWithin] with u hsu
     have hu : ¬ ∃ n, ENNReal.ofReal u < ctmcJumpTime Q i ω (n + 1) :=
       fun ⟨n, hn⟩ => h ⟨n, (ENNReal.ofReal_le_ofReal hsu).trans_lt hn⟩
-    simp only [ctmcPath, ← ENNReal.ofReal_eq_coe_nnreal, h, hu, dif_neg]
+    simp [ctmcPath, ← ENNReal.ofReal_eq_coe_nnreal, h, hu]
 
 private theorem mesh_limit {f : ℝ → ℝ} (hm : Measurable f) {B : ℝ} (hb : ∀ x, ‖f x‖ ≤ B)
     (hr : ∀ s, 0 ≤ s → ContinuousWithinAt f (Ici s) s) {t : ℝ} (ht : 0 < t) :
@@ -118,7 +119,9 @@ private theorem mesh_limit {f : ℝ → ℝ} (hm : Measurable f) {B : ℝ} (hb :
       (𝓝 (∫ s in 0..t, f s)) := by
   let h (n : ℕ) := t / n
   let R (n : ℕ) (s : ℝ) := (⌈s / h n⌉₊ : ℝ) * h n
-  have hR (n : ℕ) : Measurable (R n) := by dsimp [R]; fun_prop
+  have hR (n : ℕ) : Measurable (R n) :=
+    ((measurable_of_countable (fun k : ℕ => (k : ℝ))).comp
+      (measurable_id.div_const (h n)).nat_ceil).mul_const _
   have h0 : Tendsto h atTop (𝓝 0) := tendsto_const_div_atTop_nhds_zero_nat t
   have hor (n : ℕ) (hn : 0 < n) (s : ℝ) (hs : 0 ≤ s) : s ≤ R n s ∧ R n s ≤ s + h n := by
     have hp : 0 < h n := div_pos ht (Nat.cast_pos.mpr hn)
@@ -158,6 +161,8 @@ private theorem mesh_limit {f : ℝ → ℝ} (hm : Measurable f) {B : ℝ} (hb :
       simp [R, hc]
     _ = _ := by rw [intervalIntegral.integral_const]; push_cast; dsimp [h]; ring
 
+variable [Fintype ι] [DecidableEq ι]
+
 private theorem path_sum (A : Matrix ι ι ℝ) (i : ι) (n : ℕ) :
     ∑ j : Fin n → ι, ∏ k, A ((Fin.cons i j : Fin (n + 1) → ι) k.castSucc) (j k) =
       (A ^ n *ᵥ 1) i := by
@@ -171,7 +176,9 @@ private theorem path_sum (A : Matrix ι ι ℝ) (i : ι) (n : ℕ) :
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [← ih, Finset.mul_sum]
     refine Finset.sum_congr rfl fun v _ => ?_
-    rw [Fin.prod_univ_succ]; simp [Fin.consEquiv_apply, ← Fin.succ_castSucc]
+    rw [Fin.prod_univ_succ]; simp [Fin.consEquiv_apply]
+
+variable [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
 
 private theorem mesh_expectation {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι)
     (a : ι → ℝ) (δ : ℝ≥0) (n : ℕ) :
@@ -181,10 +188,10 @@ private theorem mesh_expectation {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i
   classical
   let S (ω : ℕ → (ι → ι) × ℝ) (k : Fin n) := ctmcPath Q i ω ((k.val + 1 : ℕ) • δ)
   let w (v : Fin n → ι) := Real.exp ((δ : ℝ) * ∑ k, a (v k))
-  have hS : Measurable S := measurable_pi_lambda _ fun k => measurable_ctmcPath i _
+  have hS : Measurable S := Measurable.of_eval fun k => measurable_ctmcPath i _
   have he (v : Fin n → ι) : ((ctmcInputMeasure hQ).map S).real {v} =
       ∏ k, ctmcTransition Q δ ((Fin.cons i v : Fin (n + 1) → ι) k.castSucc) (v k) := by
-    rw [Measure.map_measureReal_apply hS (measurableSet_singleton v)]
+    rw [map_measureReal_apply hS (measurableSet_singleton v)]
     convert hQ.ctmcInputMeasure_real_ctmcPath_fdd i (fun _ : Fin n => δ) v using 2
     ext ω
     simp [S, funext_iff, Fin.card_Iic]
@@ -212,8 +219,8 @@ theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι
     (∫ ω, Real.exp (∫ s in (0 : ℝ)..t, a (ctmcPath Q i ω s.toNNReal)) ∂ctmcInputMeasure hQ) =
       (ctmcTransition (Q + Matrix.diagonal a) t *ᵥ 1) i := by
   classical
-  letI : Nonempty ι := ⟨i⟩
-  obtain rfl | ht := t.eq_zero_or_pos
+  let : Nonempty ι := ⟨i⟩
+  obtain rfl | ht := (zero_le t).eq_or_lt
   · simp
   let δ (n : ℕ) : ℝ≥0 := t / n
   let S (n : ℕ) (ω : ℕ → (ι → ι) × ℝ) := (δ n : ℝ) * ∑ k : Fin n,
@@ -280,7 +287,7 @@ theorem occupation_decay_of_hurwitz {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q)
         C * Real.exp (-(γ * t)) := by
   obtain ⟨C, γ, hC, hγ, H⟩ := h.exists_norm_exp_smul_mulVec_le
   refine ⟨C, γ, hC, hγ, fun i t => ?_⟩
-  letI : Nonempty ι := ⟨i⟩
+  let : Nonempty ι := ⟨i⟩
   rw [feynmanKac hQ]
   calc _ ≤ ‖(ctmcTransition (Q + Matrix.diagonal a) t *ᵥ 1) i‖ := le_abs_self _
     _ ≤ ‖ctmcTransition (Q + Matrix.diagonal a) t *ᵥ 1‖ := norm_le_pi_norm _ i
