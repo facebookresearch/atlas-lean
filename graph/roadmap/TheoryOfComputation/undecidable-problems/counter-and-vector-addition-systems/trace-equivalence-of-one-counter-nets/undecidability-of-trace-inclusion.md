@@ -6,7 +6,7 @@ $$
 T_A(p,m)\subseteq T_B(q,n).
 $$
 
-Here $T_A(p,m)$ contains the finite action words executable from $(p,m)$, with no condition on the final configuration; likewise for $B$. The reduction of Hofman, Mayr and Totzke starts both counters at zero.
+Here $T_A(p,m)$ contains the finite action words executable from $(p,m)$, with no condition on the final configuration; likewise for $B$. Undecidability already holds when $m=n=0$: the reduction of Hofman, Mayr and Totzke starts both counters at zero.
 
 ## Depends on
 
