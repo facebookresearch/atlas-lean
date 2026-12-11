@@ -1,6 +1,6 @@
 # Three-dimensional Fourier transform of the unit ball
 
-Let $u(x)=\mathbf 1_{\{|x|\le1\}}$ on $\mathbb R^3$, and normalize the Fourier integral by $(2\pi)^{-3}$ in front of the phase $e^{-i\xi\cdot x}$. At nonzero frequency $k=|\xi|$,
+Let $B=\{x\in\mathbb R^3:|x|\le1\}$, let $u=\mathbf 1_B$, and use $\widehat u(\xi)=(2\pi)^{-3}\int_{\mathbb R^3}e^{-i\xi\cdot x}u(x)\,dx$. For $k=|\xi|>0$,
 
 $$\widehat u(\xi)=\frac{\sin k-k\cos k}{2\pi^2 k^3}.$$
 
@@ -9,6 +9,9 @@ Here $u$ is the indicator of the solid ball, not the surface measure on its boun
 ## Depends on
 
 - [Measurable scalar indicator function](../../../../MeasureTheory/measurable-spaces/pointwise-bounded-measurable-functions-and-unifo/indicator-const.md)
+- [Closed unit ball of $\mathbb{R}^n$](../../../function-spaces/radial-sobolev-embedding/closed-unit-ball.md): take dimension three, as in the printed cutoff $r\le1$.
+- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): integrate over the solid ball with respect to volume.
+- [Conjugate-character scalar formula of the Fourier integral](../fourier-integral-apply.md): conjugate $x\mapsto e^{i\xi\cdot x}$ and multiply the integral by $(2\pi)^{-3}$.
 
 ## Proof depends on
 
