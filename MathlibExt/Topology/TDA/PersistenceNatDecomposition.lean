@@ -41,7 +41,8 @@ applies. The summands are assembled with `isBilimitOfTotal`.
 
 * F. Chazal, V. de Silva, M. Glisse and S. Oudot, *The structure and stability of persistence
   modules*, [arXiv:1207.3674v3](https://arxiv.org/pdf/1207.3674v3), Theorem 1.4(2),
-  pp. 12–13 (interval decomposition for locally finite index sets and finite-dimensional fibres).
+  pp. 12–13 (interval decomposition for locally finite subsets of the real line and
+  finite-dimensional fibres).
 -/
 
 @[expose] public section
