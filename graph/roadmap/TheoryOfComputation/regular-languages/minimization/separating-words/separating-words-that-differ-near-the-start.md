@@ -1,6 +1,6 @@
 # Separating words that differ near the start
 
-Let $w$ and $x$ be words over the same finite nonempty alphabet $\Sigma$. Suppose their letters differ at position $d$, where positions start at $1$ and $1\le d\le\min(|w|,|x|)$. Then $\operatorname{sep}(w,x)\le d+2$. More precisely, if $t$ is the length-$d$ prefix of $w$, a deterministic finite automaton with $d+2$ states recognizes $t\Sigma^*$, the language of words beginning with $t$. It accepts $w$ and rejects $x$.
+Let $\Sigma$ be a finite nonempty alphabet and let $w,x\in\Sigma^n$ be words of the same length $n$. Suppose their letters differ at position $d$, where positions start at $1$ and $1\le d\le n$. Then $\operatorname{sep}(w,x)\le d+2$. More precisely, if $t$ is the length-$d$ prefix of $w$, a deterministic finite automaton with $d+2$ states recognizes $t\Sigma^*$, the language of words beginning with $t$. It accepts $w$ and rejects $x$.
 
 ## Depends on
 
