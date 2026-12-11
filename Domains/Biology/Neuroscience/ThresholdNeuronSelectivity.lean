@@ -168,10 +168,12 @@ theorem robust_selectivity_probability_ge {n : ℕ} (M : ℕ) {D : ℝ} (hD : 0 
     measurableSet_le ((hw.comp measurable_fst).inner ((measurable_pi_apply i).comp measurable_snd))
       (hθ.comp measurable_fst)
   have hm : MeasurableSet A := by
-    refine (measurableSet_lt (hθ.comp measurable_fst)
-      ((hw.comp measurable_fst).inner measurable_fst)).inter ?_
-    rw [Set.ofPred_forall]
-    exact MeasurableSet.iInter hbg
+    change MeasurableSet ({p : V n × (Fin M → V n) | θ p.1 < ⟪w p.1, p.1⟫_ℝ} ∩
+      {p : V n × (Fin M → V n) | ∀ i, ⟪w p.1, p.2 i⟫_ℝ ≤ θ p.1})
+    apply MeasurableSet.inter
+    · exact measurableSet_lt (hθ.comp measurable_fst) ((hw.comp measurable_fst).inner measurable_fst)
+    · rw [Set.ofPred_forall]
+      exact MeasurableSet.iInter hbg
   apply csSup_le ((Set.nonempty_Ioo.mpr (by linarith : 0 < 1 - 2 * D)).image _)
   rintro _ ⟨ε, ⟨hε, hε'⟩, rfl⟩
   let h := (1 - ε - 2 * D) / (1 + D)
@@ -205,7 +207,7 @@ theorem robust_selectivity_probability_ge {n : ℕ} (M : ℕ) {D : ℝ} (hD : 0 
       _ ≤ _ := by linarith
     have hw0 : w x ≠ 0 := by
       intro hz
-      rw [hz, zero_inner] at htarget
+      rw [hz, inner_zero_left] at htarget
       linarith
     change b ≤ ν.real {xs | θ x < ⟪w x, x⟫_ℝ ∧ ∀ i, ⟪w x, xs i⟫_ℝ ≤ θ x}
     simp only [htarget, true_and]
