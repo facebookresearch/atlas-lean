@@ -8,8 +8,7 @@ $$
 H_u(T)=P(T)-uQ(T)\in K(u)[T].
 $$
 
-Evaluating $H_u$ at $t$ in $K(t)$ gives zero. This holds for all $u$, including a
-constant $c$, whose reduced form is $c/1$ and whose relation polynomial is zero.
+Evaluating $H_u$ at $t$ in $K(t)$ gives zero for every $u$, constants included.
 
 ## Sources
 
