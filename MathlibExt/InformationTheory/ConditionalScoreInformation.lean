@@ -39,7 +39,10 @@ when tilting $q$ separately by each score row gives that channel row. In particu
 $\log(W(y\mid x)/q_y)$ attains the upper bound. Both alphabets are finite and nonempty.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §4.7, (4.26)–(4.27), p. 82, for finite positive laws.
+of August 16, 2024, §4.7, (4.26)–(4.27), p. 82, gives the global and row-normalized bounds. The
+proof of Theorem 4.6, p. 72, identifies the divergence to the tilted law. Here the two equality
+conditions are proved for positive finite laws: constant row normalizers for the first bound and
+exact recovery of each channel row for the second.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem conditional_score_information {X Y : Type*} [Fintype X] [Nonempty X]
     [Fintype Y] [Nonempty Y] (p : X → ℝ) (W g : X → Y → ℝ) (hp : ∀ x, 0 < p x)
