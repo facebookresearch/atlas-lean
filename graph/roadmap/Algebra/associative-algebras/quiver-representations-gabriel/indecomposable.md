@@ -15,4 +15,4 @@ For the general categorical notion, see [indecomposable objects](https://github.
 ## Sources
 
 - P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §2.8, Definitions 2.8.9–2.8.10 and the paragraph between them, p. 21. See also §2.1, pp. 6–7.
-- H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §§1.2–1.3, pp. 2–3, and §2.1, p. 5; the base field is arbitrary (§1, p. 1).
+- H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §§1.2–1.3, pp. 2–3, and §2.1, p. 5; the base field is arbitrary (§1, p. 1). §2.1 gives this criterion for finite-dimensional representations; here the same definition is used without the dimension restriction.
