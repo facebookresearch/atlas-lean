@@ -366,7 +366,8 @@ Kosta and Roca-Lacostena, arXiv:2202.05889v2, Theorem 5.11, and the scalar expon
 theorem primary_log_integer_shifts [NeZero n] (A L : Matrix (Fin n) (Fin n) ℂ)
     (hA : ∀ i j : Fin n, A i.rev j.rev = A i j) (he : exp L = A)
     (hp : ∃ p : ℂ[X], aeval A p = L) :
-    let F := fun k : ℤ => L + algebraMap ℂ (Matrix (Fin n) (Fin n) ℂ) (k * (2 * Real.pi * Complex.I))
+    let F := fun k : ℤ => L + algebraMap ℂ (Matrix (Fin n) (Fin n) ℂ)
+      (k * (2 * Real.pi * Complex.I))
     Function.Injective F ∧ ∀ k, exp (F k) = A ∧ (∀ i j : Fin n, F k i.rev j.rev = F k i j) ∧
       ∃ p : ℂ[X], aeval A p = F k := by
   obtain ⟨p, hL⟩ := hp
@@ -435,11 +436,11 @@ def oddReflect : OddIdx → OddIdx
   | .inl (.inr _) => .inl (.inr ())
   | .inr i => .inl (.inl i.rev)
 
-/-- For a field and `n` pairs with a single middle index, the Fourier matrix at scale `c`
-fixes the center. On the paired coordinates it has blocks `cI,cJ,cJ,-cI` in row order.
+/-- For scalars with zero, one and negation, and `n` pairs with a single middle index, the Fourier
+matrix at scale `c` fixes the center. On the paired coordinates it has blocks `cI,cJ,cJ,-cI` in row order.
 Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 5.4
 (`c=1` for the basis, `c=1/2` for the inverse); the scalar parametrization is derived here. -/
-def oddParityMatrix [Field K] (c : K) : Matrix OddIdx OddIdx K := of fun i j =>
+def oddParityMatrix [Zero K] [One K] [Neg K] (c : K) : Matrix OddIdx OddIdx K := of fun i j =>
   match i, j with
   | .inl (.inl a), .inl (.inl b) => if a = b then c else 0
   | .inl (.inl a), .inr b | .inr a, .inl (.inl b) => if a.rev = b then c else 0
@@ -466,7 +467,7 @@ private theorem odd_right [Field K] (M : Matrix OddIdx OddIdx K) (c : K) (i j : 
     simp [Fintype.sum_sum_type, oddParityMatrix, mul_ite, Fin.rev_eq_iff,
       add_mul, sub_eq_add_neg]
 
-private theorem odd_inverse [Field K] [CharZero K] (a b : K) (h : 2 * a * b = 1) :
+private theorem odd_inverse [Field K] (a b : K) (h : 2 * a * b = 1) :
     oddParityMatrix (n := n) a * oddParityMatrix b = 1 := by
   ext i j
   rw [odd_left]
@@ -481,6 +482,15 @@ private def oddUnit (K : Type*) [Field K] [CharZero K] (m : ℕ) :
   inv := oddParityMatrix (1 / 2)
   val_inv := odd_inverse _ _ (by norm_num)
   inv_val := odd_inverse _ _ (by norm_num)
+
+/-- In odd order over a characteristic-zero field, scaling the two paired halves by `1/2`
+while leaving the middle state unscaled gives the two-sided inverse of the Fourier basis.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 5.4;
+the characteristic-zero field generalization is derived here. -/
+theorem odd_fourier_inverse [Field K] [CharZero K] :
+    oddParityMatrix (n := n) (1 : K) * oddParityMatrix (1 / 2) = 1 ∧
+      oddParityMatrix (n := n) (1 / 2 : K) * oddParityMatrix 1 = 1 :=
+  ⟨(oddUnit K n).val_inv, (oddUnit K n).inv_val⟩
 
 /-- For an odd-order matrix with addition, the positive block sums the two
 columns of each reflected pair in each representative row and keeps the center column.
@@ -519,8 +529,9 @@ theorem odd_diagonalizes [Field K] [CharZero K] (M : Matrix OddIdx OddIdx K)
     simp only [odd_right, odd_left] <;>
     simp [oddPositive, oddNegative, bb, bt, bc, cb] <;> ring
 
-/-- From blocks `U` of size `n+1` and `V` of size `n` over a characteristic-zero field,
-reconstruct the odd-order matrix `S diag(U,V) S⁻¹` in the source's coordinate order.
+/-- For blocks `U` of size `n+1` and `V` of size `n` over a field, multiply `diag(U,V)` by the
+parity matrices at scales `1` on the left and `1/2` on the right (totalized division). In
+characteristic zero this reconstructs `S diag(U,V) S⁻¹` in the source's coordinate order.
 Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemma 5.7;
 the characteristic-zero field generalization is derived here. -/
 def ofOddBlocks [Field K] (U : Matrix PosIdx PosIdx K) (V : Matrix (Fin n) (Fin n) K) :=

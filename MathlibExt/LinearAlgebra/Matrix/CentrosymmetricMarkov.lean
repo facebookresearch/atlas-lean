@@ -241,6 +241,8 @@ theorem trace_bound_four (Q : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ)
   rw [trace_fin_two] at ht
   dsimp only
   rw [exp_ofBlocks]
-  convert ht using 1 <;> norm_num [ofBlocks, Fin.rev] <;> ring
+  convert ht using 1
+  norm_num [ofBlocks, Fin.rev]
+  ring
 
 end Matrix.Centrosymmetric

@@ -23,3 +23,10 @@ example (X Y : Matrix (Fin 2) (Fin 2) ℝ) :
     ∃ L, (∀ i j, L (reflect i) (reflect j) = L i j) ∧
       NormedSpace.exp L = ofBlocks (NormedSpace.exp X) (NormedSpace.exp Y) :=
   (exists_log_iff _ _).2 ⟨⟨X, rfl⟩, ⟨Y, rfl⟩⟩
+
+-- Even one fixed state has distinct primary logarithms, unlike the empty state space.
+example : Function.Injective (fun k : ℤ =>
+    algebraMap ℂ (Matrix (Fin 1) (Fin 1) ℂ) (k * (2 * Real.pi * Complex.I))) := by
+  have h := primary_log_integer_shifts (1 : Matrix (Fin 1) (Fin 1) ℂ) 0
+    (by intro i j; simp [Matrix.one_apply]) (by simp) ⟨0, by simp⟩
+  simpa only [zero_add] using h.1

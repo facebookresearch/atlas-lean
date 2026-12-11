@@ -13,7 +13,7 @@ import MathlibExt.LinearAlgebra.Matrix.CentrosymmetricMarkov
 
 @[expose] public section
 
-open Matrix.Centrosymmetric ProbabilityTheory
+open Matrix Matrix.Centrosymmetric ProbabilityTheory
 
 example (v : ℝ) :
     IsRateMatrix (substitutionMatrix (0 : Matrix (Fin 1) (Fin 1) ℝ) (of fun _ _ => v)) ↔
