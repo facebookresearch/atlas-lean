@@ -36,8 +36,12 @@ example : ∃ α > 0, ∃ L : ℝ, ∀ x ∈ Set.Icc (-1 - α) (-1 + α), ∀ y 
   obtain ⟨α, hα, -, L, hL⟩ := Real.picard_hypotheses_two_mul_div (x₀ := -1) (by norm_num) 7
   exact ⟨α, hα, L, hL⟩
 
--- No solution of `x y' = 2 y` on the interval `(-1, 1)` passes through `(0, 1)`.
-example : ¬ ∃ y : ℝ → ℝ, DifferentiableOn ℝ y (Set.Ioo (-1) 1) ∧
-    (∀ x ∈ Set.Ioo (-1 : ℝ) 1, x * derivWithin y (Set.Ioo (-1) 1) x = 2 * y x) ∧ y 0 = 1 :=
-  fun ⟨y, hd, he, h0⟩ ↦ one_ne_zero ((Real.exists_solution_at_zero_iff 1).mp
-    ⟨Set.Ioo (-1) 1, y, ⟨by norm_num, by norm_num⟩, hd, he, h0⟩)
+-- No solution of `x y' = 2 y` near `0` passes through `(0, 1)`.
+example : ¬ ∃ (r : ℝ) (y : ℝ → ℝ), 0 < r ∧ y 0 = 1 ∧
+    ∀ x ∈ Set.Ioo (-r) r, ∃ v : ℝ, HasDerivAt y v x ∧ x * v = 2 * y x :=
+  fun h ↦ one_ne_zero ((Real.exists_solution_at_zero_iff 1).mp h)
+
+-- The initial value `0` is attained by a solution on an interval of positive radius.
+example : ∃ (r : ℝ) (y : ℝ → ℝ), 0 < r ∧ y 0 = 0 ∧
+    ∀ x ∈ Set.Ioo (-r) r, ∃ v : ℝ, HasDerivAt y v x ∧ x * v = 2 * y x :=
+  (Real.exists_solution_at_zero_iff 0).mpr rfl

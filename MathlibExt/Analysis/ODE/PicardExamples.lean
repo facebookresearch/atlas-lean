@@ -141,21 +141,21 @@ theorem picard_hypotheses_two_mul_div {x₀ : ℝ} (hx₀ : x₀ ≠ 0) (y₀ : 
       _ ≤ 4 / |x₀| * |x| * |y - z| := by gcongr
       _ = 4 / |x₀| * |y - z| * |x| := by ring
 
-/-- **The initial value at x = 0 for x y' = 2 y must be zero.** Let $y_0$ be real. There are a
-set $I\ni0$, for instance an interval around $0$, and a function $y$ differentiable on $I$ with
-$xy'(x)=2y(x)$ for $x\in I$ (derivatives within $I$) and $y(0)=y_0$ if and only if $y_0=0$.
+/-- **The initial value at x = 0 for x y' = 2 y must be zero.** Let $y_0$ be real. There are
+$r>0$ and a function $y$, differentiable on $(-r,r)$, with $xy'(x)=2y(x)$ for all $x\in(-r,r)$
+and $y(0)=y_0$ if and only if $y_0=0$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.3.9(c), p. 253,
 https://www.jirka.org/ra/. -/
 theorem exists_solution_at_zero_iff (y₀ : ℝ) :
-    (∃ (I : Set ℝ) (y : ℝ → ℝ), 0 ∈ I ∧ DifferentiableOn ℝ y I ∧
-      (∀ x ∈ I, x * derivWithin y I x = 2 * y x) ∧ y 0 = y₀) ↔ y₀ = 0 := by
+    (∃ (r : ℝ) (y : ℝ → ℝ), 0 < r ∧ y 0 = y₀ ∧
+      ∀ x ∈ Set.Ioo (-r) r, ∃ v : ℝ, HasDerivAt y v x ∧ x * v = 2 * y x) ↔ y₀ = 0 := by
   constructor
-  · rintro ⟨I, y, hI, -, hy, h0⟩
-    have := hy 0 hI
-    rw [zero_mul, h0] at this
+  · rintro ⟨r, y, hr, h0, hy⟩
+    obtain ⟨v, -, hv⟩ := hy 0 ⟨by linarith, hr⟩
+    rw [zero_mul, h0] at hv
     linarith
   · rintro rfl
-    exact ⟨Set.univ, fun _ ↦ 0, Set.mem_univ _, differentiableOn_const _, fun x _ ↦ by simp, rfl⟩
+    exact ⟨1, fun _ ↦ 0, one_pos, rfl, fun x _ ↦ ⟨0, hasDerivAt_const x 0, by simp⟩⟩
 
 end Real
