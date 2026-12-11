@@ -12,8 +12,6 @@ $$
 S_n(z) = \sum_{k=1}^{\infty} R_n(k)\, z^{-k}.
 $$
 
-Because $a$ is even and $r < a / 2$, one has $a - 2r \ge 2$, so the degree excess of the denominator over the numerator is $(a - 2r)n + a - 1 \ge 5$; hence $R_n(k) = O(k^{-5})$ and $S_n(z)$ converges absolutely for all $|z| \ge 1$. Because $(k - rn)_{rn}$ vanishes for $1 \le k \le rn$, the sum starts at $k = rn + 1$ and equals a multiple of a very-well-poised generalized hypergeometric series ${ }_{a+3}F_{a+2}$ evaluated at $z^{-1}$.
-
 ## Expansion
 
 Statement prerequisites:
