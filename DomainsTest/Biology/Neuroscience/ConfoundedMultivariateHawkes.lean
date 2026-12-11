@@ -35,19 +35,33 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) :
 example {O H Ω : Type*} [Fintype O] [Fintype H] [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (T : ℝ≥0) (K : O ⊕ H → O ⊕ H → ℝ≥0 → ℝ) :
     IsConfoundedHawkes P T (fun _ _ => ∅) 0 K := by
-  simp only [IsConfoundedHawkes, intensity, history, Finset.filter_empty, Finset.sum_empty,
+  simp only [IsConfoundedHawkes, stoppedCounts, intensity, history, Finset.filter_empty,
+    Finset.sum_empty,
     Finset.sum_const_zero, Pi.zero_apply, add_zero, ite_self, Finset.card_empty, Nat.cast_zero,
     integral_zero, sub_zero]
   refine ⟨inferInstance, Filter.Eventually.of_forall (fun _ _ => Finset.notMem_empty _),
+    Filter.Eventually.of_forall (fun _ _ _ _ => disjoint_bot_left),
     fun _ => stronglyMeasurable_const, fun _ => ⟨?_, ?_, ?_⟩⟩
   · exact stronglyMeasurable_const
   · exact Filter.Eventually.of_forall fun _ => ⟨fun _ => le_rfl, integrableOn_zero⟩
   · exact martingale_zero (E := ℝ) _ P
 
+-- Each channel individually has one simple spike, but a shared in-window spike is forbidden.
+-- The common time may itself be random, and equality with the horizon is included.
+example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (T : ℝ≥0)
+    (τ : Ω → ℝ≥0) (hτ : ∀ w, τ w ≤ T) (μ : Unit ⊕ Unit → ℝ)
+    (K : Unit ⊕ Unit → Unit ⊕ Unit → ℝ≥0 → ℝ) :
+    ¬ IsConfoundedHawkes P T (fun w _ => {τ w}) μ K := by
+  rintro ⟨_, _, hsimple, _⟩
+  obtain ⟨w, hw⟩ := hsimple.exists
+  have hd := hw (i := Sum.inl ()) (j := Sum.inr ()) (by simp)
+  have hm : τ w ∈ ({τ w} : Finset ℝ≥0).filter (· ≤ T) := by simp [hτ]
+  exact Finset.disjoint_left.mp hd hm hm
+
 -- A negative rate cannot define a conditional intensity, even when all spike records are empty.
 example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (T : ℝ≥0) :
     ¬ IsConfoundedHawkes (O := Unit) (H := Empty) P T (fun _ _ => ∅) (fun _ => -1) 0 := by
-  rintro ⟨_, _, _, h⟩
+  rintro ⟨_, _, _, _, h⟩
   have ha := ((h (.inl ())).2.1).mono (fun _ hw => hw.1 0)
   norm_num [intensity, history] at ha
   exact IsProbabilityMeasure.ne_zero P ha

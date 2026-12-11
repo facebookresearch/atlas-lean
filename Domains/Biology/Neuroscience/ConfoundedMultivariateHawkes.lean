@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -17,6 +17,7 @@ public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Process.Predictable
 import Mathlib.Tactic.Abel
+import MathlibExt.Analysis.SpectralRadiusSummable
 
 /-!
 # Confounded multivariate Hawkes processes
@@ -62,10 +63,18 @@ noncomputable def intensity {I : Type*} [Fintype I] (μ : I → ℝ) (K : I → 
     (S : I → Finset ℝ≥0) (i : I) (t : ℝ≥0) : ℝ :=
   μ i + ∑ j, history (K i j) (S j) t
 
+/-- Given a finite spike record for each channel and each outcome, the stopped count vector at
+`t ≥ 0` has coordinates `Nᵢ(t) = #{u ∈ Sᵢ : u ≤ min(t,T)}` for the nonnegative horizon `T`.
+
+Sources: Wang and Shojaie (2021), §2.1, definition of the multivariate counting process. -/
+noncomputable def stoppedCounts {I Ω : Type*} (T : ℝ≥0) (S : Ω → I → Finset ℝ≥0)
+    (t : ℝ≥0) (w : Ω) (i : I) : ℝ := ((S w i).filter (· ≤ min t T)).card
+
 /-- **Confounded multivariate Hawkes process on a finite window.** For finite recorded and hidden
 index types `O,H`, a finite simple spike record per channel on each outcome, horizon `T ≥ 0`,
 baselines `μ` and signed transfer functions `K`, this predicate requires a probability law and
-measurable stopped count vectors. In their joint natural filtration, each intensity given by the
+measurable stopped count vectors. Almost surely distinct channels have disjoint spike records
+on the closed observation window. In the joint natural filtration, each intensity given by the
 full-history formula up to `T` (zero afterwards) is predictable, almost surely nonnegative and
 time-integrable on `[0,T]`, and the stopped count minus its integrated intensity is a martingale.
 Counts include events at the query time; the intensity uses the strict past. The window is
@@ -73,13 +82,17 @@ unseeded: no channel has an atom at time zero almost surely. Events beyond `T` a
 This is the integrable counting-process formulation; no stationarity is required.
 
 Sources: Wang and Shojaie (2021), §§2.1–2.2, Eqs. (1)–(3), (8); Andersen, Borgan, Gill and
-Keiding, *Statistical Models Based on Counting Processes* (1993), §II.4. -/
+Keiding, *Statistical Models Based on Counting Processes* (1993), §II.4; S. Delattre, N. Fournier
+and M. Hoffmann, *Hawkes processes on large networks* (2016), Definition 1(i),
+https://doi.org/10.1214/14-AAP1089, for joint simplicity. -/
 noncomputable def IsConfoundedHawkes {O H Ω : Type*} [Fintype O] [Fintype H] [MeasurableSpace Ω]
     (P : Measure Ω) (T : ℝ≥0) (S : Ω → O ⊕ H → Finset ℝ≥0) (μ : O ⊕ H → ℝ)
     (K : O ⊕ H → O ⊕ H → ℝ≥0 → ℝ) : Prop :=
-  let N (t : ℝ≥0) (w : Ω) (i : O ⊕ H) : ℝ := ((S w i).filter (· ≤ min t T)).card
+  let N := stoppedCounts T S
   let rate (i : O ⊕ H) (t : ℝ≥0) (w : Ω) := if t ≤ T then intensity μ K (S w) i t else 0
-  IsProbabilityMeasure P ∧ (∀ᵐ w ∂P, ∀ i, 0 ∉ S w i) ∧ ∃ hN : ∀ t, StronglyMeasurable (N t),
+  IsProbabilityMeasure P ∧ (∀ᵐ w ∂P, ∀ i, 0 ∉ S w i) ∧
+    (∀ᵐ w ∂P, Pairwise fun i j => Disjoint ((S w i).filter (· ≤ T)) ((S w j).filter (· ≤ T))) ∧
+    ∃ hN : ∀ t, StronglyMeasurable (N t),
     let F := Filtration.natural N hN
     ∀ i, IsStronglyPredictable F (rate i) ∧
       (∀ᵐ w ∂P, (∀ t, 0 ≤ rate i t w) ∧
@@ -229,8 +242,98 @@ theorem confounding_decomposition {O H Ω : Type*} [Fintype O] [Fintype H] [Meas
     rw [covariance_add_right (hX i) ((memLp_weighted hZ δ).sub (memLp_weighted hX b)) hε,
       hb i, horth i, add_zero]
 
-/-- For observed and hidden linear-response blocks `A,B,C,D` over a field (rows are targets), the
-reduced coupling is `A + B (1−D)⁻¹ C`. It represents hidden-path transfer when `1−D` is invertible;
+private theorem centered_count_increment {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (F : Filtration ℝ≥0 m) (N : ℝ≥0 → Ω → ℝ) (L : ℝ → Ω → ℝ)
+    {s t T : ℝ≥0} (hst : s ≤ t) (ht : t ≤ T)
+    (hL : ∀ᵐ w ∂P, IntegrableOn (fun r => L r w) (Set.Ioc 0 (T : ℝ)))
+    (hM : Martingale (fun u w => N u w - ∫ r in Set.Ioc 0 (u : ℝ), L r w) F P)
+    {E : Set Ω} (hE : MeasurableSet[F s] E) :
+    (∫ w in E, (N t w - N s w) - (∫ r in Set.Ioc (s : ℝ) (t : ℝ), L r w) ∂P) = 0 := by
+  let M (u : ℝ≥0) (w : Ω) := N u w - ∫ r in Set.Ioc 0 (u : ℝ), L r w
+  calc
+    _ = ∫ w in E, M t w - M s w ∂P := by
+      apply integral_congr_ae
+      filter_upwards [ae_restrict_of_ae hL] with w hw
+      have hsplit : (∫ r in Set.Ioc 0 (t : ℝ), L r w) =
+          (∫ r in Set.Ioc 0 (s : ℝ), L r w) + ∫ r in Set.Ioc (s : ℝ) (t : ℝ), L r w := by
+        rw [← Set.Ioc_union_Ioc_eq_Ioc s.2 (show (s : ℝ) ≤ t from hst)]
+        have hd : Disjoint (Set.Ioc 0 (s : ℝ)) (Set.Ioc (s : ℝ) (t : ℝ)) :=
+          Set.disjoint_left.mpr fun _ hx hy => hy.1.not_ge hx.2
+        apply setIntegral_union hd measurableSet_Ioc
+        · exact hw.mono_set fun _ hx => ⟨hx.1, hx.2.trans (hst.trans ht)⟩
+        · exact hw.mono_set fun _ hx => ⟨s.2.trans_lt hx.1, hx.2.trans ht⟩
+      dsimp only [M]
+      rw [hsplit]
+      abel
+    _ = 0 := by
+      rw [integral_sub (hM.integrable t).integrableOn (hM.integrable s).integrableOn,
+        ← hM.setIntegral_eq hst hE, sub_self]
+
+/-- **Observed counts with projection bias, tested against the past.** Consider a finite, jointly
+simple Hawkes network with separable kernels, weight blocks `A,B,C,D` and baseline `μ`. Fix a
+recorded target `i` and `0 ≤ s ≤ t ≤ T`. At each `u ∈ (s,t]`, let `X,Z` be its actual recorded
+and hidden kernel histories. Suppose all these histories are square-integrable and `b(u)` solves
+the covariance projection equations for the hidden weights `Bᵢ`. Then the hidden residual
+`R = Bᵢ Z − bᵀX` has zero covariance with each recorded history at that time. On every event
+known from the full count history by `s`, the integral of the count increment minus the time
+integral of `μᵢ + (Aᵢ+b)ᵀX + R` is zero. It is the compensated increment, not the hidden residual,
+that has zero integral on each past event. No pointwise derivative of a count is assumed.
+
+Sources: Wang and Shojaie (2021), §§2.1–3.1, Eqs. (2)–(10); the finite-interval identity is
+derived here using the compensated counting-process martingale. -/
+theorem IsConfoundedHawkes.recorded_increment_decomposition {O H Ω : Type*} [Fintype O]
+    [Fintype H] [MeasurableSpace Ω] {P : Measure Ω} {T : ℝ≥0} {S : Ω → O ⊕ H → Finset ℝ≥0}
+    (μ : O ⊕ H → ℝ) (κ : O ⊕ H → ℝ≥0 → ℝ) (A : Matrix O O ℝ) (B : Matrix O H ℝ)
+    (C : Matrix H O ℝ) (D : Matrix H H ℝ)
+    (h : IsConfoundedHawkes P T S μ (fun a j u => fromBlocks A B C D a j * κ j u))
+    (i : O) {s t : ℝ≥0} (hst : s ≤ t) (ht : t ≤ T) (b : ℝ≥0 → O → ℝ) :
+    let X (u : ℝ≥0) (j : O) (w : Ω) := history (κ (.inl j)) (S w (.inl j)) u
+    let Z (u : ℝ≥0) (k : H) (w : Ω) := history (κ (.inr k)) (S w (.inr k)) u
+    let R (u : ℝ≥0) := (∑ k, B i k • Z u k) - ∑ j, b u j • X u j
+    let fit (u : ℝ≥0) := (fun _ : Ω => μ (.inl i)) + ∑ j, (A i j + b u j) • X u j
+    (∀ u ∈ Set.Ioc s t, ∀ j, MemLp (X u j) 2 P) → (∀ u ∈ Set.Ioc s t, ∀ k, MemLp (Z u k) 2 P) →
+    (∀ u ∈ Set.Ioc s t, IsProjectionBias P (X u) (Z u) (B i) (b u)) →
+      (∀ u ∈ Set.Ioc s t, ∀ j, covariance (X u j) (R u) P = 0) ∧
+      ∀ E : Set Ω,
+        MeasurableSet[⨆ v ≤ s, MeasurableSpace.comap (stoppedCounts T S v) inferInstance] E →
+        (∫ w in E, (stoppedCounts T S t w (.inl i) - stoppedCounts T S s w (.inl i)) -
+          (∫ r in Set.Ioc (s : ℝ) (t : ℝ), fit r.toNNReal w + R r.toNNReal w) ∂P) = 0 := by
+  intro X Z R fit hX hZ hb
+  obtain ⟨hP, _, _, hN, hproc⟩ := h
+  let _ : IsProbabilityMeasure P := hP
+  let K := fun a j u => fromBlocks A B C D a j * κ j u
+  let rate (u : ℝ≥0) (w : Ω) := if u ≤ T then intensity μ K (S w) (.inl i) u else 0
+  have hproj (u : ℝ≥0) (hu : u ∈ Set.Ioc s t) :
+      (fun w => intensity μ K (S w) (.inl i) u) = fit u + R u ∧
+        ∀ j, covariance (X u j) (R u) P = 0 := by
+    have hY : (fun w => intensity μ K (S w) (.inl i) u) =
+        (fun _ => μ (.inl i)) + (∑ j, A i j • X u j) + (∑ k, B i k • Z u k) + 0 := by
+      funext w
+      simpa [K, X, Z, mulVec, dotProduct, Finset.sum_apply] using
+        intensity_recorded A B C D μ κ (S w) i u
+    simpa [fit, R] using confounding_decomposition (ε := 0) (hX u hu) (hZ u hu) (by simp)
+      (fun _ => covariance_zero_right) (μ (.inl i)) (A i) (b u) (B i) (hb u hu) hY
+  refine ⟨fun u hu => (hproj u hu).2, ?_⟩
+  intro E hE
+  have hrate (w : Ω) : (∫ r in Set.Ioc (s : ℝ) (t : ℝ), rate r.toNNReal w) =
+      ∫ r in Set.Ioc (s : ℝ) (t : ℝ), fit r.toNNReal w + R r.toNNReal w := by
+    apply setIntegral_congr_fun measurableSet_Ioc
+    intro r hr
+    have hcoe : (r.toNNReal : ℝ) = r := Real.coe_toNNReal _ (s.2.trans_lt hr.1).le
+    have hus : (s : ℝ) < (r.toNNReal : ℝ) := by simpa only [hcoe] using hr.1
+    have hut : (r.toNNReal : ℝ) ≤ t := by simpa only [hcoe] using hr.2
+    have hu : r.toNNReal ∈ Set.Ioc s t := ⟨hus, hut⟩
+    change (if r.toNNReal ≤ T then intensity μ K (S w) (.inl i) r.toNNReal else 0) = _
+    rw [ite_eq_left (hu.2.trans ht)]
+    exact congrFun (hproj _ hu).1 w
+  simp_rw [← hrate]
+  exact centered_count_increment (Filtration.natural (stoppedCounts T S) hN)
+    (fun u w => stoppedCounts T S u w (.inl i)) (fun r => rate r.toNNReal) hst ht
+    ((hproc (.inl i)).2.1.mono fun _ hw => hw.2) (hproc (.inl i)).2.2 hE
+
+/-- For linear-response blocks `A,B,C,D` over a field with a finite hidden index type, rows are
+targets and columns are sources. The reduced coupling is `A + B (1−D)⁻¹ C`.
+It represents hidden-path transfer when `1−D` is invertible;
 otherwise the matrix inverse convention sets the correction to zero. Hidden gains, if present,
 are included in `C,D`. At zero frequency these are integrated response blocks.
 
@@ -337,15 +440,7 @@ theorem hasSum_hidden_paths {O H : Type*} [Fintype H] [DecidableEq H]
     (A : Matrix O O ℂ) (B : Matrix O H ℂ)
     (C : Matrix H O ℂ) (D : Matrix H H ℂ) (hD : spectralRadius ℂ D < 1) :
     HasSum (fun n : ℕ => B * D ^ n * C) (effectiveResponse A B C D - A) := by
-  have hg : gelfandRadius D < 1 := by
-    by_contra! h
-    have h' := ENNReal.ofReal_le_ofReal h
-    rw [ENNReal.ofReal_one, ← spectrum.spectralRadius_eq_gelfandRadius] at h'
-    exact hD.not_ge h'
-  obtain ⟨r, hgr, hr⟩ := exists_between hg
-  obtain ⟨c, _, hc⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt D hgr
-  have hs : Summable (fun n : ℕ => D ^ n) := Summable.of_norm_bounded
-    ((summable_geometric_of_lt_one ((gelfandRadius_nonneg D).trans hgr.le) hr).mul_left c) hc
+  have hs := summable_of_spectralRadius_lt_one D hD
   have hsum : HasSum (fun n : ℕ => D ^ n) (1 - D)⁻¹ := by
     rw [inv_eq_left_inv hs.tsum_pow_mul_one_sub]
     exact hs.hasSum
