@@ -886,6 +886,61 @@ def test_a_picked_sections_arrows_to_a_neighbour_run_along_the_gap(
     """, path)
 
 
+def test_a_chapters_linked_sections_show_their_heaviest_links_at_rest(tmp_path: Path) -> None:
+    """Sections 0.1 to 0.4 use Section 0.0, and Section 0.3 also uses Section 0.1, which uses Section 0.0: the chapter
+    lays its sections out in layers and draws, at rest, the links the layout keeps, leaving out 0.0 to 0.3, which the
+    chain through 0.1 implies (#906). The chapter opened by a second click keeps them as they are. A picked section's
+    own arrows replace its links there, and the others go faint; a result the reader arrives at shows its own links, so
+    none show there."""
+    path = tmp_path / "layers"
+    relations = [(f"c0/s{k}/r0", "c0/s0/r0", 1, 0) for k in range(1, 5)] + [("c0/s3/r1", "c0/s1/r1", 1, 0)]
+    project_map.write_project_map(path, project_map.build_project_map(_sectioned(((3, 3, 3, 3, 3),)), relations))
+    _walk(tmp_path, _PICKED_ARROWS + r"""
+      await wait(30);
+      // A faint link is drawn pale, with a pale head, so a trunk's paths, which share pixels, never add up darker.
+      const routes = () => $$('path[data-key^="proute:"]').filter(path => !path.closest('.pm-ghost')).map(path => {
+        const faint = path.getAttribute('class').includes('pm-dimmed');
+        assert.strictEqual(path.getAttribute('marker-end'), faint ? 'url(#pm-arrow-faint)' : 'url(#pm-arrow)');
+        return path.dataset.key + (faint ? ' faint' : '');
+      }).sort();
+      assert(tile('c0/s0') && tile('c0/s4'), 'the chapter is open');
+      assert($('.pm-edge-key').textContent.includes('the parts a part uses most, to it'));
+      assert.deepStrictEqual(routes(), ['proute:c0/s0>c0/s1', 'proute:c0/s0>c0/s2', 'proute:c0/s0>c0/s4', 'proute:c0/s1>c0/s3']);
+      // What a section uses sits in a row above it.
+      assert(box('c0/s0').y + box('c0/s0').h < box('c0/s1').y && box('c0/s1').y + box('c0/s1').h < box('c0/s3').y);
+      const title = $('path[data-key="proute:c0/s1>c0/s3"] title').textContent;
+      assert.strictEqual(title, 'Section 0.3 uses Section 0.1: 1 link');
+      await tap('c0'); await tap('c0');
+      assert.strictEqual(location.hash, '#part=c0');
+      assert.deepStrictEqual(routes(), ['proute:c0/s0>c0/s1', 'proute:c0/s0>c0/s2', 'proute:c0/s0>c0/s4', 'proute:c0/s1>c0/s3']);
+      await tap('c0/s1');
+      assert.deepStrictEqual(routes(), ['proute:c0/s0>c0/s2 faint', 'proute:c0/s0>c0/s4 faint']);
+      await open('Section 0.3, result 0');
+      assert.deepStrictEqual(routes(), []);
+    """, path)
+
+
+def test_a_picked_part_keeps_the_links_at_rest_its_arrows_leave_out(tmp_path: Path) -> None:
+    """Sections 0.1 to 0.10 each use Section 0.0. Picked, Section 0.0 draws arrows to the 8 its reading pane lists, and
+    its links at rest to those go; its links to the other two stay, as they were, since no arrow replaces them."""
+    path = tmp_path / "hub"
+    relations = [(f"c0/s{k}/r0", "c0/s0/r0", 1, 0) for k in range(1, 11)]
+    project_map.write_project_map(path, project_map.build_project_map(_sectioned(((3,) * 11,)), relations))
+    _walk(tmp_path, _PICKED_ARROWS + r"""
+      await wait(30);
+      const routes = () => $$('path[data-key^="proute:"]').filter(path => !path.closest('.pm-ghost'));
+      const users = Array.from({length: 10}, (_, k) => 'c0/s' + (k + 1));
+      assert.deepStrictEqual(routes().map(path => path.dataset.key).sort(), users.map(id => 'proute:c0/s0>' + id).sort());
+      await tap('c0/s0');
+      const drawn = arrows('c0/s0').map(a => a.to), kept = routes().map(path => path.dataset.key.split('>')[1]);
+      assert.strictEqual(drawn.length, 8, drawn.join());
+      assert.deepStrictEqual(drawn.concat(kept).sort(), users.slice().sort());
+      for (const path of routes()) {
+        assert(!path.getAttribute('class').includes('pm-dimmed') && path.getAttribute('marker-end') === 'url(#pm-arrow)', path.dataset.key);
+      }
+    """, path)
+
+
 def _hidden_sections(path: Path, sections: int, extra: int = 0) -> Path:
     """Chapters 0 and 2 of two heavy sections each, and Chapter 1 of ``sections`` light ones. Section 0.0 uses Sections
     1.1, 1.2 and 0.1 and Section 2.1; Sections 1.3 and 2.0 use Sections 0.0 and 1.1; Section 1.1 uses Section 1.4.
@@ -1370,24 +1425,23 @@ def test_a_cards_status_line_stops_at_the_first_part_that_does_not_fit(tmp_path:
 
 
 def test_an_arrow_between_neighbours_keeps_off_a_folders_own_results(tmp_path: Path) -> None:
-    """Chapter 0 holds three results straight in it, beside five sections of 14, 13, 9, 13 and 38 results. Each section
-    uses every later one, and Sections 0.2 and 0.4 also use earlier ones back, Section 0.4 using Section 0.3. The pair's
-    arrows run along the gap between them, which the chapter's own results face from beside one of them: they keep off
-    that stretch, as off any part's."""
+    """Chapter 0 holds three results straight in it, beside two sections of 13 and 38 results, which use each other.
+    Three children are too few for layers (#906), so they keep their strips: the chapter's own results and Section 0.3
+    side by side, over Section 0.4. The pair's arrows run along the gap between them, which the chapter's own results
+    face from beside Section 0.3: they keep off that stretch, as off any part's."""
     path = tmp_path / "chapter"
-    sizes = (14, 13, 9, 13, 38)
+    sizes = {3: 13, 4: 38}
     records: list[dict[str, object]] = [
         {"id": "roadmap", "kind": "scope", "title": "Library", "parent": None, "result": False},
         {"id": "c0", "kind": "scope", "title": "Chapter 0", "parent": "roadmap", "result": False},
     ]
     records += [{"id": f"c0/r{k}", "kind": "node", "title": f"Chapter 0, result {k}", "parent": "c0", "result": True,
                  "status": "planned"} for k in range(3)]
-    for s, size in enumerate(sizes):
+    for s, size in sizes.items():
         records.append({"id": f"c0/s{s}", "kind": "scope", "title": f"Section 0.{s}", "parent": "c0", "result": False})
         records += [{"id": f"c0/s{s}/r{k}", "kind": "node", "title": f"Section 0.{s}, result {k}", "parent": f"c0/s{s}",
                      "result": True, "status": "planned"} for k in range(size)]
-    relations = [(f"c0/s{i}/r0", f"c0/s{j}/r0", 1, 0) for i in range(len(sizes)) for j in range(i + 1, len(sizes))]
-    relations += [(f"c0/s{user}/r1", f"c0/s{used}/r1", 1, 0) for user, used in ((4, 0), (2, 1), (4, 3))]
+    relations = [("c0/s3/r0", "c0/s4/r0", 1, 0), ("c0/s4/r1", "c0/s3/r1", 1, 0)]
     project_map.write_project_map(path, project_map.build_project_map(records, relations))
     _walk(tmp_path, _PICKED_ARROWS + r"""
       await wait(30);

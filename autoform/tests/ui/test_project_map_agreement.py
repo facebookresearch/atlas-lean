@@ -216,7 +216,8 @@ def _links(path: dict[str, str | None]) -> list[tuple[str, str]]:
             raise _Drift(f"the map draws {key!r} with no part picked or in view: teach _links whose arrow it is")
         role, _, other = rest.partition(":")
         return [(other, owner)] if role == "uses" else [(owner, other)]
-    if kind == "croute":  # a route between two result cards, croute:<used>><user>, with two heads for a link both ways
+    if kind in ("croute", "proute"):  # a route between two result cards or, at rest, two parts: <kind>:<used>><user>,
+        # with two heads for a link both ways
         used, _, user = rest.partition(">")
         return [(used, user)] + ([(user, used)] if path["start"] not in (None, "none") else [])
     if kind == "lr":  # a link in a result's local graph, which names its ends

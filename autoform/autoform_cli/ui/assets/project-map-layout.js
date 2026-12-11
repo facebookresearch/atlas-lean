@@ -244,11 +244,149 @@
     return {root: root, content: content, boxes: boxes};
   }
 
+  // The links between a part's children that the map draws at rest, as edges [user, used, statement, proof]. Children
+  // are linked so densely that drawing every link would join nearly every pair, so the weights choose: a pair linked
+  // both ways keeps its heavier side; each child keeps the links from the at most DAG_IN children it uses most, each
+  // weighing at least DAG_SHARE of its heaviest; each cycle left loses its lightest link; and a link the others imply
+  // (reachable through kept links) goes. What is left is a DAG.
+  var DAG_IN = 3, DAG_SHARE = 0.25;
+  // The fewest children laid out in layers; fewer, or ones the kept links between them mostly leave out, keep their
+  // strips, as do layers whose boxes would read worse than LAYERS_READ of the strips' middle box, or whose own-results
+  // box would show its cards smaller than LAYERS_READ of their size in strips.
+  var LAYERS_FROM = 4, LAYERS_READ = 0.9;
+  function partDag(ids, edges) {
+    var alive = new Set(ids), sums = new Map();
+    edges.forEach(function (edge) {
+      var user = edge[0], used = edge[1];
+      if (user === used || !alive.has(user) || !alive.has(used)) return;
+      var key = used + "\u0000" + user, sum = sums.get(key) || sums.set(key, [user, used, 0, 0]).get(key);
+      sum[2] += edge[2] || 0; sum[3] += edge[3] || 0;
+    });
+    function weight(edge) { return edge[2] + edge[3]; }
+    var into = new Map();
+    sums.forEach(function (edge, key) {
+      var back = sums.get(edge[0] + "\u0000" + edge[1]);
+      if (!weight(edge) || (back && (weight(back) > weight(edge) || (weight(back) === weight(edge) && edge[1] > edge[0])))) return;
+      (into.get(edge[0]) || into.set(edge[0], []).get(edge[0])).push(edge);
+    });
+    var kept = [];
+    ids.forEach(function (id) {
+      var list = (into.get(id) || []).sort(function (a, b) { return weight(b) - weight(a) || byKey(a[1], b[1]); });
+      list.slice(0, DAG_IN).forEach(function (edge) { if (weight(edge) >= DAG_SHARE * weight(list[0])) kept.push(edge); });
+    });
+    function cycle() {
+      var next = new Map(), state = new Map(), path = [];
+      kept.forEach(function (edge) { (next.get(edge[1]) || next.set(edge[1], []).get(edge[1])).push(edge); });
+      function visit(id) {
+        state.set(id, 1);
+        var out = next.get(id) || [];
+        for (var k = 0; k < out.length; k++) {
+          var to = out[k][0];
+          path.push(out[k]);
+          if (state.get(to) === 1) {
+            var from = path.map(function (edge) { return edge[1]; }).lastIndexOf(to);
+            return path.slice(from);
+          }
+          if (!state.has(to)) { var found = visit(to); if (found) return found; }
+          path.pop();
+        }
+        state.set(id, 2);
+        return null;
+      }
+      for (var k = 0; k < ids.length; k++) if (!state.has(ids[k])) { var found = visit(ids[k]); if (found) return found; }
+      return null;
+    }
+    for (var loop = cycle(); loop; loop = cycle()) {
+      var lightest = loop.reduce(function (a, b) { return weight(b) < weight(a) ? b : a; });
+      kept.splice(kept.indexOf(lightest), 1);
+    }
+    function reaches(from, to, skip) {
+      var seen = new Set([from]), stack = [from];
+      while (stack.length) {
+        var at = stack.pop();
+        for (var k = 0; k < kept.length; k++) {
+          var edge = kept[k];
+          if (edge === skip || edge[1] !== at || seen.has(edge[0])) continue;
+          if (edge[0] === to) return true;
+          seen.add(edge[0]); stack.push(edge[0]);
+        }
+      }
+      return false;
+    }
+    return kept.filter(function (edge) { return !reaches(edge[1], edge[0], edge); })
+      .sort(function (a, b) { return byKey(a[1] + "\u0000" + a[0], b[1] + "\u0000" + b[0]); });
+  }
+
+  // A part's children in layers, as the result view lays out results: a child sits in a row below the children it keeps
+  // links from, so the at-rest links (partDag) run down. Each layer takes rows of its own, at most `cols` boxes wide,
+  // its boxes ordered under the boxes they use (barycentres), and every box has one size, the one that reads best in
+  // content, nearest ASPECT times as wide as it is tall where several read alike; null when no number of columns leaves
+  // the rows any height. The rows start at the content's top and centre across it, every other one an eighth of a step
+  // to the left and the rest as far right, so the middle of a gap in one row never lines up with the middle of a box in
+  // the next, where a route down the gap and a route into the box would read as one line. Boxes are shaped as
+  // packOrdered shapes them and carry their layer, so the rest of the map treats them alike and knows them. The routes'
+  // margin is the content's, inside the part's box.
+  function packLayered(order, dag, titles, content, unit) {
+    var layer = new Map(order.map(function (id) { return [id, 0]; })), uses = new Map();
+    dag.forEach(function (edge) { (uses.get(edge[0]) || uses.set(edge[0], []).get(edge[0])).push(edge[1]); });
+    for (var pass = 0; pass < order.length; pass++) {
+      dag.forEach(function (edge) { layer.set(edge[0], Math.max(layer.get(edge[0]), layer.get(edge[1]) + 1)); });
+    }
+    var layers = [];
+    order.forEach(function (id) { var l = layer.get(id); (layers[l] || (layers[l] = [])).push(id); });
+    layers = layers.filter(Boolean);
+    var gapX = 2 * GAP * unit, gapY = 2 * GAP * unit, best = null;
+    for (var cols = 1; cols <= Math.max(1, Math.min(order.length, 12)); cols++) {
+      var rows = layers.reduce(function (total, list) { return total + Math.ceil(list.length / cols); }, 0);
+      // Rows a quarter of a step apart need that much more width: a quarter of a box and a quarter of a gap.
+      var extra = rows > 1 ? 0.25 : 0;
+      var w = (content.w - (cols - 1 + extra) * gapX) / (cols + extra), h = (content.h - (rows - 1) * gapY) / rows;
+      if (w <= 0 || h <= 0) continue;
+      var score = Math.min(w / (MIN_W * unit), h / (MIN_H * unit), 1) + 1e-3 * Math.min(w / h / ASPECT, ASPECT * h / w);
+      if (!best || score > best.score + 1e-9) best = {cols: cols, rows: rows, w: w, h: h, score: score};
+    }
+    if (!best) return null;
+    // Boxes no taller than ASPECT times their width nor wider than ASPECT squared times their height; the room left
+    // goes between the rows and around the whole.
+    var tileW = Math.min(best.w, ASPECT * ASPECT * best.h), tileH = Math.min(best.h, ASPECT * tileW);
+    var stepX = tileW + gapX, stepY = best.rows > 1 ? Math.min(tileH + 3 * gapY, (content.h - tileH) / (best.rows - 1)) : 0;
+    var top = content.y, shift = best.rows > 1 ? stepX / 8 : 0;
+    var centre = new Map(), boxes = {}, row = 0;
+    layers.forEach(function (list, index) {
+      // A box with nothing above it keeps its place in the order, spread across the content.
+      var at = new Map(), key = new Map();
+      list.forEach(function (id, k) {
+        var xs = (uses.get(id) || []).filter(function (u) { return centre.has(u); }).map(function (u) { return centre.get(u); });
+        at.set(id, k);
+        key.set(id, xs.length ? xs.reduce(function (s, x) { return s + x; }, 0) / xs.length : content.x + (k + 0.5) * content.w / list.length);
+      });
+      list = list.slice().sort(function (a, b) { return key.get(a) - key.get(b) || at.get(a) - at.get(b); });
+      for (var k = 0; k < list.length; k += best.cols) {
+        var slice = list.slice(k, k + best.cols), width = slice.length * tileW + (slice.length - 1) * gapX;
+        var left = content.x + (content.w - width) / 2 + (row % 2 ? shift : -shift);
+        slice.forEach(function (id, j) {
+          var b = {x: left + j * stepX, y: top + row * stepY, w: tileW, h: tileH, unit: unit, row: row, axis: "rows", layer: index};
+          b.band = Math.min(bandFor(titles.get(id), b), 0.4 * b.h / unit);
+          b.pad = Math.min(PAD, 0.1 * Math.min(b.w, b.h) / unit);
+          boxes[id] = b; centre.set(id, b.x + b.w / 2);
+        });
+        row++;
+      }
+    });
+    var area = {x: content.x, y: top, w: content.w, h: tileH + (best.rows - 1) * stepY, margin: Math.min(gapX, content.margin), localEnds: true};
+    return {boxes: boxes, area: area, readable: Math.min(tileW / (MIN_W * unit), tileH / (MIN_H * unit))};
+  }
+
   // A part's children inside its box, when its file loads. A part that also holds results of its
   // own opens with an "own results" box, keyed by the part id with "#results" appended; beside
   // other children it has a band for the page's title for it, and alone it is the part's whole
   // content. Beside other children it takes its place in their dependency order, by the links
-  // between its results and theirs, and comes first where that leaves the order open.
+  // between its results and theirs, and comes first where that leaves the order open. The links
+  // partDag keeps are routed through the gaps once, on the result's `$routes`. Where the ones
+  // between two children reach at least half of four or more children, the children are laid out
+  // in layers (packLayered), unless that leaves their boxes, or the part's own result cards, much
+  // harder to read than strips; otherwise they are packed as strips by their size, which then also
+  // say how big each is.
   function packPart(partData, box, stage) {
     var items = summaries(partData.children || []), own = (partData.results || []).length;
     var id = partData.part.id, ownId = id + "#results", content = contentOf(box), boxes = {};
@@ -257,16 +395,76 @@
       if (own) boxes[ownId] = Object.assign({depth: box.depth + 1, parent: id, own: true, unit: unit, row: 0, band: 0, pad: 0}, content);
       return boxes;
     }
-    var order = own ? dependencyOrder([{id: ownId}].concat(items), (partData.edges || []).concat(ownEdges(partData)))
-      : dependencyOrder(items, partData.edges || []);
+    var edges = own ? (partData.edges || []).concat(ownEdges(partData)) : partData.edges || [];
+    var order = dependencyOrder(own ? [{id: ownId}].concat(items) : items, edges);
     var weights = weightsOf(items), titles = titlesOf(items);
     if (own) weights.set(ownId, own);
-    var packed = packOrdered(order, weights, titles, content, unit);
+    var dag = order.length > 1 ? partDag(order, edges) : [], linked = new Set();
+    dag.forEach(function (edge) { if (edge[0] !== ownId && edge[1] !== ownId) { linked.add(edge[0]); linked.add(edge[1]); } });
+    var layered = items.length >= LAYERS_FROM && linked.size * 2 >= items.length ? packLayered(order, dag, titles, content, unit) : null;
+    var strips = packOrdered(order, weights, titles, content, unit);
+    if (layered) {
+      var reads = Object.keys(strips).map(function (key) {
+        return Math.min(strips[key].w / (MIN_W * unit), strips[key].h / (MIN_H * unit));
+      }).sort(function (a, b) { return a - b; });
+      if (layered.readable < LAYERS_READ * Math.min(1, reads[reads.length >> 1]) ||
+          (own && cardScale(partData, layered.boxes[ownId]) < LAYERS_READ * cardScale(partData, strips[ownId]))) layered = null;
+    }
+    var packed = layered ? layered.boxes : strips;
     for (var child in packed) {
       boxes[child] = Object.assign({depth: box.depth + 1, parent: id}, packed[child]);
       if (child === ownId) boxes[child].own = true;
     }
+    // The at-rest links, routed once here, as the boxes never move.
+    var area = Object.assign(layered ? layered.area : Object.assign({}, content), {trunks: true});
+    Object.defineProperty(boxes, "$routes", {value: dag.length ? clearRoutes(boxes, dag, area) : []});
     return boxes;
+  }
+
+  // The routes of a part's kept links, each with its stroke's `width` in pixels at the part's fit, thicker for more
+  // links. Where two routes between four different boxes run along one axis, closer than a lane end to end, their
+  // strokes keep at least a pixel apart: on one line they would read as a link that isn't there, and side by side as
+  // one band. Of two that would not, the heavier keeps its place and the lighter goes, and the rest are routed again.
+  function clearRoutes(boxes, edges, area) {
+    var unit = boxes[Object.keys(boxes)[0]].unit;
+    for (;;) {
+      var routes = bundleEdges(boxes, edges, area, true), kept = [], gone = new Set();
+      var most = routes.reduce(function (top, route) { return Math.max(top, route.weight); }, 1);
+      routes.forEach(function (route) { route.width = 1 + 2 * Math.sqrt(route.weight / most); });
+      routes.slice().sort(function (p, q) { return q.weight - p.weight || byKey(p.from + p.to, q.from + q.to); }).forEach(function (route) {
+        if (kept.some(function (other) { return crowds(route, other, unit); })) gone.add(route.to + "\u0000" + route.from);
+        else kept.push(route);
+      });
+      if (!gone.size) return routes;
+      // Either way round, so each pass drops at least one link.
+      edges = edges.filter(function (edge) { return !gone.has(edge[0] + "\u0000" + edge[1]) && !gone.has(edge[1] + "\u0000" + edge[0]); });
+    }
+  }
+  function crowds(p, q, unit) {
+    if (p.from === q.from || p.from === q.to || p.to === q.from || p.to === q.to) return false;
+    var room = ((p.width + q.width) / 2 + 1) * unit, mine = legsOf(p.points), theirs = legsOf(q.points);
+    return mine.some(function (a) {
+      return theirs.some(function (b) {
+        return a.axis === b.axis && Math.abs(a.at - b.at) < room && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > -LANE * unit;
+      });
+    });
+  }
+  // An orthogonal polyline's legs, each as the axis it runs along, where it lies across it, and its span along it.
+  function legsOf(points) {
+    var legs = [];
+    for (var k = 0; k + 3 < points.length; k += 2) {
+      var x0 = points[k], y0 = points[k + 1], x1 = points[k + 2], y1 = points[k + 3];
+      legs.push(Math.abs(x1 - x0) <= Math.abs(y1 - y0) ? {axis: "y", at: x0, lo: Math.min(y0, y1), hi: Math.max(y0, y1)}
+        : {axis: "x", at: y0, lo: Math.min(x0, x1), hi: Math.max(x0, x1)});
+    }
+    return legs;
+  }
+
+  // How large a part's own result cards come out in its own-results box, as the map lays them out (layoutCommunity),
+  // against their size with the part fitted to the stage: at most 1.
+  function cardScale(partData, box) {
+    var cards = layoutCommunity(partData.results, partData.result_edges || [], [], box).cards;
+    return cards[partData.results[0].id].unit / box.unit;
   }
 
   // The links between a part's own results and its children, as edges [user, used, statement,
@@ -331,7 +529,7 @@
         var flipped = {};
         for (var id in boxes) flipped[id] = Object.assign({}, boxes[id], transpose(boxes[id]));
         // Transposed, the left margin is the top one, which is the parent's band: never route there.
-        routeThroughGaps(routes, flipped, Object.assign(transpose(area), {margin: area.margin}), true);
+        routeThroughGaps(routes, flipped, Object.assign(transpose(area), {margin: area.margin, trunks: area.trunks}), true);
         routes.forEach(function (route) {
           for (var k = 0; k < route.points.length; k += 2) {
             var t = route.points[k]; route.points[k] = route.points[k + 1]; route.points[k + 1] = t;
@@ -425,9 +623,10 @@
       }
       leg(route, hSegments, c, x, bx, corridorWidth(c), {h: c, from: x, to: bx});
     });
-    // Lanes: greedy interval colouring per corridor, centred in it. A crowded corridor can't keep every lane a few
-    // pixels apart, so the `rest` routes take their lanes first and get slots spread across the corridor; the others
-    // fill the slots between.
+    // Lanes: greedy interval colouring per corridor, centred in it. With area.trunks, the legs of routes from one box
+    // share a lane, so a box used by many draws one trunk that branches to each user rather than a lane for each. A
+    // crowded corridor can't keep every lane a few pixels apart, so the `rest` routes take their lanes first and get
+    // slots spread across the corridor; the others fill the slots between.
     function lanes(map) {
       map.forEach(function (entry) {
         var tracks = [], resting = 0;
@@ -436,7 +635,9 @@
             .sort(function (p, q) { return p.lo - q.lo || q.route.weight - p.route.weight; })
             .forEach(function (item) {
               var track = tracks.find(function (t) {
-                return t.every(function (o) { return o.hi <= item.lo - LANE * unit || o.lo >= item.hi + LANE * unit; });
+                return t.every(function (o) {
+                  return o.hi <= item.lo - LANE * unit || o.lo >= item.hi + LANE * unit || (area.trunks && o.route.from === item.route.from);
+                });
               });
               if (!track) { track = []; tracks.push(track); }
               track.push(item); item.track = tracks.indexOf(track);
@@ -461,18 +662,26 @@
       [[route.from, s[0], nextA, 0], [route.to, s[1], nextB, 1]].forEach(function (end) {
         var key = end[0] + "\u0000" + end[1];
         if (!ports.has(key)) ports.set(key, []);
+        // A trunk leaves its box from one port.
+        if (area.trunks && !end[3] && ports.get(key).some(function (slot) { return !slot.end; })) {
+          ports.get(key).push({route: route, end: 0, toward: end[2], shared: true});
+          return;
+        }
         ports.get(key).push({route: route, end: end[3], toward: end[2]});
       });
     });
     ports.forEach(function (list, key) {
       var parts = key.split("\u0000"), box = boxes[parts[0]], side = parts[1];
-      list.sort(function (p, q) { return p.toward - q.toward || byKey(p.route.from + p.route.to, q.route.from + q.route.to); });
-      list.forEach(function (slot, i) {
-        var t = PORT_EDGE + PORT_SPREAD * (i + 1) / (list.length + 1);
+      var own = list.filter(function (slot) { return !slot.shared; }), trunk = null;
+      own.sort(function (p, q) { return p.toward - q.toward || byKey(p.route.from + p.route.to, q.route.from + q.route.to); });
+      own.forEach(function (slot, i) {
+        var t = PORT_EDGE + PORT_SPREAD * (i + 1) / (own.length + 1);
         var point = side === "top" ? [box.x + box.w * t, box.y] : side === "bottom" ? [box.x + box.w * t, box.y + box.h] :
           side === "left" ? [box.x, box.y + box.h * t] : [box.x + box.w, box.y + box.h * t];
         slot.route[slot.end ? "endPort" : "startPort"] = point;
+        if (!slot.end) trunk = point;
       });
+      list.forEach(function (slot) { if (slot.shared) slot.route.startPort = trunk; });
     });
     // Boxes above and below a corridor spread their ports independently, so a port on one could meet a port on the
     // other across it, and the two stubs would read as one line. Each corridor's ports keep a lane apart, inside their
@@ -491,7 +700,9 @@
     });
     facing.forEach(function (items) {
       items.sort(function (p, q) { return p.point[0] - q.point[0]; });
-      var apart = function (p, q) { return p.route === q.route ? 0 : LANE * unit; };
+      var apart = function (p, q) {
+        return p.route === q.route || (area.trunks && p.point === q.point) ? 0 : LANE * unit;
+      };
       for (var i = 1; i < items.length; i++) {
         items[i].point[0] = Math.min(items[i].hi, Math.max(items[i].point[0], items[i - 1].point[0] + apart(items[i - 1], items[i])));
       }
@@ -518,22 +729,22 @@
         points.push(e[0], y0);
       }
       points.push(e[0], e[1]);
-      route.points = simplify(points);
+      route.points = simplify(points, 1e-6 * unit);
       route.radius = RADIUS * unit;
       delete route.startPort; delete route.endPort; delete route.legs; delete route.sides; delete route.direct;
     });
   }
 
-  // Drop repeated and collinear points from an orthogonal polyline.
-  function simplify(points) {
+  // Drop repeated and collinear points from an orthogonal polyline, to within `near`.
+  function simplify(points, near) {
     var out = [];
     for (var i = 0; i < points.length; i += 2) {
       var n = out.length;
-      if (n >= 2 && Math.abs(out[n - 2] - points[i]) < 1e-6 && Math.abs(out[n - 1] - points[i + 1]) < 1e-6) continue;
+      if (n >= 2 && Math.abs(out[n - 2] - points[i]) < near && Math.abs(out[n - 1] - points[i + 1]) < near) continue;
       if (n >= 4) {
         var ax = out[n - 4], ay = out[n - 3], bx = out[n - 2], by = out[n - 1];
-        if ((Math.abs(ax - bx) < 1e-6 && Math.abs(bx - points[i]) < 1e-6) ||
-            (Math.abs(ay - by) < 1e-6 && Math.abs(by - points[i + 1]) < 1e-6)) { out[n - 2] = points[i]; out[n - 1] = points[i + 1]; continue; }
+        if ((Math.abs(ax - bx) < near && Math.abs(bx - points[i]) < near) ||
+            (Math.abs(ay - by) < near && Math.abs(by - points[i + 1]) < near)) { out[n - 2] = points[i]; out[n - 1] = points[i + 1]; continue; }
       }
       out.push(points[i], points[i + 1]);
     }
@@ -812,33 +1023,36 @@
 
   // The camera for opening a part: its content fitted to the stage, or up to twice as close when
   // most of its children would be too small to label there. Closer in, the view starts at the
-  // content's top-left, where reading starts, leaving TITLE_ROOM pixels above it for the page to
-  // pin the part's title, since the band itself has scrolled off. Given the cards of the part's own
-  // results, it comes no closer than keeps one of them whole on the stage, wherever their box falls
-  // in the order.
+  // content's top, leaving TITLE_ROOM pixels above it for the page to pin the part's title, since
+  // the band itself has scrolled off, and at its left, where reading starts; children in layers
+  // centre their rows across the content (packLayered), so there it centres on them. Given the cards
+  // of the part's own results, it comes no closer than keeps one of them whole on the stage,
+  // wherever their box falls in the order.
   var TITLE_ROOM = 44;
   function focusCamera(box, children, stage, cards) {
-    var content = contentOf(box), fit = fitCamera(content, stage), needs = [];
+    var content = contentOf(box), fit = fitCamera(content, stage), needs = [], lo = Infinity, hi = -Infinity, layers = false;
     for (var id in children) {
       var child = children[id];
       if (child.band) needs.push(Math.max(0.9 * MIN_W / child.w, 0.9 * LABEL_BAND / (child.band * child.unit)));
+      if (child.layer !== undefined) layers = true;
+      lo = Math.min(lo, child.x); hi = Math.max(hi, child.x + child.w);
     }
     needs.sort(function (a, b) { return a - b; });
-    var z = Math.min(needs.length ? needs[Math.floor(needs.length / 2)] : 0, 2 * fit.z);
+    var z = Math.min(needs.length ? needs[Math.floor(needs.length / 2)] : 0, 2 * fit.z), middle = (lo + hi) / 2;
     if (cards && cards.length) {
       z = Math.min(z, cards.reduce(function (most, card) {
-        var across = (stage.w - PAD) / (card.x + card.w - content.x);
+        var across = layers ? stage.w / 2 / Math.max(middle - card.x, card.x + card.w - middle) : (stage.w - PAD) / (card.x + card.w - content.x);
         var down = (stage.h - TITLE_ROOM) / (card.y + card.h - content.y);
         return Math.max(most, Math.min(across, down));
       }, 0));
     }
     if (z <= fit.z) return fit;
-    return {x: content.x - PAD / z, y: content.y - TITLE_ROOM / z, z: z};
+    return {x: layers ? middle - stage.w / 2 / z : content.x - PAD / z, y: content.y - TITLE_ROOM / z, z: z};
   }
 
   var api = {packLevels: packLevels, packPart: packPart, bundleEdges: bundleEdges, layoutCommunity: layoutCommunity,
     placeLabels: placeLabels, fitCamera: fitCamera, focusCamera: focusCamera, contentOf: contentOf, dependencyOrder: dependencyOrder,
-    routeColumns: routeColumns, sideFor: sideFor,
+    routeColumns: routeColumns, sideFor: sideFor, partDag: partDag,
     constants: {BAND: BAND, GAP: GAP, MIN_W: MIN_W, MIN_H: MIN_H, LINE: LINE, COMPACT_LINE: COMPACT_LINE, TITLE_EM: TITLE_EM,
       TITLE_ROOM: TITLE_ROOM}};
   window.AutoformMapLayout = api;
