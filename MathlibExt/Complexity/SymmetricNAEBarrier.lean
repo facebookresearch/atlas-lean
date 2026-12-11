@@ -61,9 +61,9 @@ acceptance probability is at most $7/9+2M^2/(9n)$. The table need not be monoton
 balanced, or invariant under coordinate permutations.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §2.5, Theorem 2.57, Proposition 2.58 and Corollary 2.59, p. 60; §7.1,
-NAE test, pp. 175–176.
-This is the finite-dimensional estimate before passing to the normal limit. -/
+May 2021 edition, Corollary 2.59, p. 60, bounds winner probability by $7/9+2W^1/9$; Theorem
+2.57 and Proposition 2.58 give asymptotic equal-singleton bounds. The finite bound in terms of
+the mean absolute sign sum for the NAE test of pp. 175–176 is proved here. -/
 theorem symmetric_nae_barrier {n : ℕ} [NeZero n] (f : BoolCube n → ℝ)
     (hf : ∀ x, f x = 1 ∨ f x = -1)
     (equal : ∀ i j : Fin n, boolFourierCoeff n f {i} = boolFourierCoeff n f {j}) :
