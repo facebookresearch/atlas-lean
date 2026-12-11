@@ -8,8 +8,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.HierarchicalModalGating
+import Mathlib.Tactic.NormNum
 
 /-! # A two-mode chain with unequal numbers of phases and gating states -/
+
+@[expose] public section
 
 open Domains.Biology.Neuroscience.HierarchicalModalGating
 
@@ -33,12 +36,21 @@ private def reset : (i : Bool) → Fin (gates i) → ℚ
   | true => fun l => if l = 0 then 1/3 else 2/3
 
 -- Switching modes samples the destination's reset law, not the source's law.
-example : generator phaseRates kinetics reset ⟨false, 1, 0⟩ ⟨true, 0, 1⟩ = 2/3 := by decide
-example : generator phaseRates kinetics reset ⟨true, 0, 1⟩ ⟨false, 0, 0⟩ = 1 := by decide
+example : generator phaseRates kinetics reset ⟨false, 1, 0⟩ ⟨true, 0, 1⟩ = 2/3 := by
+  norm_num [generator, phaseRates, reset, phases, gates]
+example : generator phaseRates kinetics reset ⟨true, 0, 1⟩ ⟨false, 0, 0⟩ = 1 := by
+  norm_num [generator, phaseRates, reset, phases, gates]
 
 -- Within a mode, a top-phase move and a gating move use their own rates.
-example : generator phaseRates kinetics reset ⟨false, 0, 0⟩ ⟨false, 1, 0⟩ = 1 := by decide
-example : generator phaseRates kinetics reset ⟨true, 0, 1⟩ ⟨true, 0, 0⟩ = 3 := by decide
-example : generator phaseRates kinetics reset ⟨true, 0, 0⟩ ⟨true, 0, 0⟩ = -5 := by decide
+example : generator phaseRates kinetics reset ⟨false, 0, 0⟩ ⟨false, 1, 0⟩ = 1 := by
+  norm_num [generator, withinMode, Matrix.one_apply, Matrix.kronecker_apply,
+    Matrix.submatrix, phaseRates, kinetics, phases, gates]
+example : generator phaseRates kinetics reset ⟨true, 0, 1⟩ ⟨true, 0, 0⟩ = 3 := by
+  norm_num [generator, withinMode, Matrix.one_apply, Matrix.kronecker_apply,
+    Matrix.submatrix, phaseRates, kinetics, phases, gates]
+example : generator phaseRates kinetics reset ⟨true, 0, 0⟩ ⟨true, 0, 0⟩ = -5 := by
+  norm_num [generator, withinMode, Matrix.one_apply, Matrix.kronecker_apply,
+    Matrix.submatrix, phaseRates, kinetics, phases, gates]
 
-example : blockProduct (m := phases) (fun _ => (1/3 : ℚ)) reset ⟨true, 0, 1⟩ = 2/9 := by decide
+example : blockProduct (m := phases) (fun _ => (1/3 : ℚ)) reset ⟨true, 0, 1⟩ = 2/9 := by
+  norm_num [blockProduct, reset, gates]
