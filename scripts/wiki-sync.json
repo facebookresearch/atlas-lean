@@ -113612,6 +113612,7 @@
 "MathlibExt.Combinatorics.Graph.ArcNetwork.MinCostFlow.cost_sub_eq_sum_reducedCost": "f91315f4b3795a05",
 "MathlibExt.Combinatorics.Graph.ArcNetwork.MinCostFlow.exists_residualPotential_of_no_negative_cycle": "4fe9a2ab81096959",
 "MathlibExt.Combinatorics.Graph.ArcNetwork.MinCostFlow.minimumCost_of_residualPotential": "949df350e0ef1903",
+"MathlibExt.Combinatorics.Graph.ArcNetwork.MinCostFlow.negative_cycle_optimality": "8bac3c667e8463de",
 "MathlibExt.Combinatorics.Graph.ArcNetwork.MinCostFlow.residualCapacity": "47bab42df1ed8489",
 "MathlibExt.Combinatorics.Graph.ArcNetwork.TerminalPath": "8a6365d46100cbc1",
 "MathlibExt.Combinatorics.Graph.ArcNetwork.TerminalPath.vertices_nodup_of_rank": "9a09da563d5361e9",
