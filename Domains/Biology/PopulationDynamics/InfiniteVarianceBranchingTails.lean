@@ -300,11 +300,10 @@ Sources: Derived here for the model in Avan, Grosjean and Huillet, arXiv:1402.53
 @[instance] theorem extinctionLaw_isProbabilityMeasure (ν : Measure ℕ) [IsProbabilityMeasure ν]
     (W : Measure C(ℝ≥0, ℝ)) [IsProbabilityMeasure W] :
     IsProbabilityMeasure (extinctionLaw ν W) := by
-  letI : IsProbabilityMeasure (ProbabilityTheory.expMeasure 1) :=
+  have : IsProbabilityMeasure (ProbabilityTheory.expMeasure 1) :=
     ProbabilityTheory.isProbabilityMeasure_expMeasure zero_lt_one
-  letI : IsProbabilityMeasure (markLaw ν W) := by unfold markLaw; infer_instance
-  exact (Measure.isProbabilityMeasure_map_iff measurable_extinctionTime.aemeasurable).mpr
-    (inferInstanceAs (IsProbabilityMeasure (markLaw ν W)))
+  have hmark : IsProbabilityMeasure (markLaw ν W) := by unfold markLaw; infer_instance
+  exact (Measure.isProbabilityMeasure_map_iff measurable_extinctionTime.aemeasurable).mpr hmark
 
 /-- For offspring law $\nu$ and path law $W$ on continuous real paths starting from zero,
 the hitting probability from $x$ is the real mass of the following event. At every finite

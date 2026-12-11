@@ -365,7 +365,7 @@ private lemma measurable_nat {f : ℕ → ℝ≥0∞} : Measurable f := measurab
 
 /-- On `ℕ`, binding a convolution through a kernel that turns sums into convolutions gives the
 convolution of the bound measures. -/
-private lemma bind_conv (μ₁ μ₂ : Measure ℕ) [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
+private lemma bind_conv (μ₁ μ₂ : Measure ℕ) [IsProbabilityMeasure μ₂]
     (κ : ℕ → Measure ℕ) [∀ a, IsProbabilityMeasure (κ a)]
     (hκ : ∀ a b, κ (a + b) = κ a ∗ κ b) :
     (μ₁ ∗ μ₂).bind κ = μ₁.bind κ ∗ μ₂.bind κ := by
@@ -395,7 +395,6 @@ private lemma bind_convPow (μ ν : Measure ℕ) [IsProbabilityMeasure μ] [IsPr
   induction k with
   | zero => simp [Measure.convPow_zero, Measure.dirac_bind hκm]
   | succ k ih =>
-    have := Measure.isProbabilityMeasure_convPow (ν := μ) k
     rw [Measure.convPow_succ, bind_conv _ _ _ (fun a b => Measure.convPow_add a b), ih,
       Measure.convPow_succ]
 
@@ -490,7 +489,7 @@ private lemma lintegral_convPow [IsProbabilityMeasure ν] (z : ℕ) :
   induction z with
   | zero => simp [Measure.convPow_zero]
   | succ z ih =>
-    haveI := Measure.isProbabilityMeasure_convPow (ν := ν) z
+    have := Measure.isProbabilityMeasure_convPow (ν := ν) z
     rw [Measure.convPow_succ, Measure.lintegral_conv measurable_from_nat]
     simp_rw [Nat.cast_add]
     simp_rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one]
