@@ -66,7 +66,7 @@ theorem rpow_le_of_deriv_le_neg_mul_rpow {x : ℝ → ℝ} {r c t : ℝ} (hr : r
 /-- **Existence and explicit deadline for the first zero.**
 Suppose `r < 1`, `c > 0`, `x(0) > 0`, and `x` is continuous on the nonnegative half-line.
 At any `t > 0` for which `x` has been strictly positive on `[0,t]`, suppose `x` has a
- derivative `v ≤ -c x(t)^r`. Then some `0 < T ≤ x(0)^(1-r)/((1-r)c)` is the first
+derivative `v ≤ -c x(t)^r`. Then some `0 < T ≤ x(0)^(1-r)/((1-r)c)` is the first
 zero: `x(T)=0` and `x(s)>0` for `0 ≤ s < T`.
 
 Sources: K. Antwi-Fordjour and E. M. Takyi, *Aggregation as a Double-Edged Sword: Fear,
@@ -108,5 +108,34 @@ theorem exists_first_zero_of_deriv_le_neg_mul_rpow {x : ℝ → ℝ} {r c : ℝ}
   obtain ⟨z, hm, he⟩ := hit ht.1 h
   have hz' : z ∈ Z := ⟨⟨hm.1, hm.2.trans (ht.2.le.trans hz.1.2)⟩, he⟩
   exact (hm.2.trans_lt ht.2).not_ge (csInf_le hlow hz')
+
+/-- **Strict decrease of the extinction deadline with the loss coefficient.**
+Let `u > 0` be the initial value.
+Suppose `r < 1` and `0 < c₁ < c₂`.
+Then `u^(1-r)/((1-r)c₂)` is strictly smaller than the deadline with coefficient `c₁`.
+
+Sources: derived from the bound of K. Antwi-Fordjour and E. M. Takyi,
+arXiv:2606.17586v1, Theorem 6.2. -/
+theorem sublinear_deadline_lt_of_lt_coefficient {u r c₁ c₂ : ℝ} (hu : 0 < u) (hr : r < 1)
+    (hc : 0 < c₁) (h : c₁ < c₂) :
+    u ^ (1 - r) / ((1 - r) * c₂) < u ^ (1 - r) / ((1 - r) * c₁) :=
+  div_lt_div_of_pos_left (Real.rpow_pos_of_pos hu _) (mul_pos (sub_pos.mpr hr) hc)
+    (mul_lt_mul_of_pos_left h (sub_pos.mpr hr))
+
+/-- **Strict increase of the extinction deadline with the exponent at low density.**
+Let the initial value satisfy `0 < u ≤ 1`.
+Suppose `c > 0` and `r₁ < r₂ < 1`.
+Then `u^(1-r₁)/((1-r₁)c)` is strictly smaller than the deadline for `r₂`.
+
+Sources: derived from the bound of K. Antwi-Fordjour and E. M. Takyi,
+arXiv:2606.17586v1, Theorem 6.2. -/
+theorem sublinear_deadline_lt_of_lt_exponent {u r₁ r₂ c : ℝ} (hu : 0 < u) (hu' : u ≤ 1)
+    (hc : 0 < c) (hr : r₁ < r₂) (hr' : r₂ < 1) :
+    u ^ (1 - r₁) / ((1 - r₁) * c) < u ^ (1 - r₂) / ((1 - r₂) * c) := by
+  apply lt_of_le_of_lt (div_le_div_of_nonneg_right
+    (Real.rpow_le_rpow_of_exponent_ge hu hu' (sub_le_sub_left hr.le 1))
+    (mul_nonneg (sub_nonneg.mpr (hr.trans hr').le) hc.le))
+  exact div_lt_div_of_pos_left (Real.rpow_pos_of_pos hu _) (mul_pos (sub_pos.mpr hr') hc)
+    (mul_lt_mul_of_pos_right (sub_lt_sub_left hr 1) hc)
 
 end MathlibExt.Analysis.ODE

@@ -26,4 +26,5 @@ example {q : Parameters} (h : q.L < 0) {s : ℝ} (hs : 0 ≤ s) :
 example (q : Parameters) : IsSolution q (fun _ => 0) (fun _ => 0) (fun _ => 0) := by
   intro t _
   simpa [rates, Real.zero_rpow q.r_pos.ne'] using
-    And.intro (hasDerivAt_const t (0 : ℝ)) ⟨hasDerivAt_const t (0 : ℝ), hasDerivAt_const t (0 : ℝ)⟩
+    And.intro (hasDerivAt_const t (0 : ℝ))
+      (And.intro (hasDerivAt_const t (0 : ℝ)) (hasDerivAt_const t (0 : ℝ)))

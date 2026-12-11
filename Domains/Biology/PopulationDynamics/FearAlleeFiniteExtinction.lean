@@ -95,7 +95,7 @@ private theorem nonneg_coordinate {x v : ℝ → ℝ} (hd : ∀ t, 0 ≤ t → H
     (h0 : 0 ≤ x 0) (hz : ∀ t, x t ≤ 0 → v t = 0) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ x t := by
   have h := ThresholdBarrier.le_of_deriv_le_mul_sub_Ici (f := fun s => -x s)
     (c := 0) (L := 0) (fun s hs => (hd s hs).neg) (neg_nonpos.mpr h0)
-    (fun s _ hs _ => by simp [hz s (by dsimp at hs; linarith)]) t ht
+    (fun s _ hs _ => by simp [hz s (by linarith)]) t ht
   simpa using h
 
 /-- **Nonnegative orthant invariance.**
@@ -146,7 +146,7 @@ theorem susceptible_first_zero {q : Parameters} {S I P : ℝ → ℝ} (h : IsSol
     (mul_nonneg (div_nonneg (mul_nonneg q.b_pos.le hs) (den_pos q.k₁_pos hp).le)
       (sub_nonneg.mpr ((div_le_one q.K_pos).2 hK))) (sub_nonpos.mpr hL.le)
   have hf := div_nonneg (mul_nonneg (mul_nonneg q.e_pos.le hs) hi) (den_pos q.k₂_pos hp).le
-  have hl := mul_le_mul_of_nonneg_left hfloor (mul_nonneg q.d₀_pos.le (Real.rpow_nonneg hs _))
+  have hl := mul_le_mul_of_nonneg_left hfloor (mul_nonneg q.d₀_pos.le (Real.rpow_nonneg hs q.r))
   dsimp [rates]
   linarith only [hb, hf, hl]
 
@@ -219,7 +219,7 @@ theorem weakAllee_bounds {q : Parameters} {S I P : ℝ → ℝ} (h : IsSolution 
   linarith only [birth_le h₁ h₂' h₃' hL, hm, hsum, hd, he, hi, hp]
 
 /-- **Susceptible-only equilibria.**
-For model parameters and nonnegative `s`, the point `(s,0,0)` has zero vector field if and only
+For model parameters and any real `s`, the point `(s,0,0)` has zero vector field if and only
 if `s=0`, `s=K`, or `s=L`. Thus the threshold point occurs on the nonnegative axis only for
 `L≥0`, and coincides with another point at `L=0` or `L=K`.
 
@@ -235,7 +235,7 @@ theorem susceptibleAxis_equilibria (q : Parameters) (s : ℝ) :
   simp [rates, mul_eq_zero, q.b_pos.ne', hk, sub_eq_zero, or_assoc]
 
 /-- **Nullclines for equilibria off the susceptible-only axis.**
-At a nonnegative state `(s,i,p)` and for model parameters, all rates vanish precisely when
+For model parameters, real `s,i` and `p≥0`, all rates vanish precisely when
 birth equals the two susceptible losses, `i=0` or `s=(d₁p+a₁)(1+k₂p)/e`, and `p=0` or
 `s^r=(a₂-d₃i)/d₂`. This description includes the predator-free, infectious-free and
 coexistence cases without dividing by a population that may vanish.
@@ -309,7 +309,7 @@ theorem cascade_after_first_zero {q : Parameters} {S I P : ℝ → ℝ} (h : IsS
     · intro t ht
       apply (eqs t ht).2.1.congr_deriv
       simp [rates, he t ht]
-      <;> ring
+      ring
     · intro t ht
       linarith [mul_nonneg q.d₁_pos.le (hn t (hT.trans ht)).2.2]
   refine ⟨he, hlim, ?_⟩
@@ -321,7 +321,7 @@ theorem cascade_after_first_zero {q : Parameters} {S I P : ℝ → ℝ} (h : IsS
     have ht' := (le_max_left T u).trans ht
     apply (eqs t ht').2.2.congr_deriv
     simp [rates, he t ht', Real.zero_rpow q.r_pos.ne']
-    <;> ring
+    ring
   · intro t ht
     have hx := (lt_div_iff₀ (show 0 < 2 * q.d₃ by linarith [q.d₃_pos])).1
       (hu t ((le_max_right T u).trans ht))
@@ -344,9 +344,11 @@ theorem unbounded_predatorFree_solution (q : Parameters) (hL : q.L = q.K + q.K *
   have hI (t : ℝ) : 0 < I t := mul_pos hi (Real.exp_pos _)
   constructor
   · intro t _
-    change HasDerivAt (fun _ : ℝ => q.K) _ t ∧ HasDerivAt I _ t ∧ HasDerivAt (fun _ : ℝ => 0) _ t
+    change HasDerivAt (fun _ : ℝ => q.K) (rates q (max q.K 0) (max (I t) 0) (max 0 0)).1 t ∧
+      HasDerivAt I (rates q (max q.K 0) (max (I t) 0) (max 0 0)).2.1 t ∧
+      HasDerivAt (fun _ : ℝ => 0) (rates q (max q.K 0) (max (I t) 0) (max 0 0)).2.2 t
     simp only [max_eq_left q.K_pos.le, max_eq_left (hI t).le, max_self, rates, mul_zero,
-      one_add_zero, add_zero, div_one, sub_zero]
+      add_zero, div_one, sub_zero]
     refine ⟨(hasDerivAt_const t q.K).congr_deriv ?_, ?_, (hasDerivAt_const t 0).congr_deriv ?_⟩
     · rw [hL]
       field_simp [q.K_pos.ne', q.b_pos.ne']
