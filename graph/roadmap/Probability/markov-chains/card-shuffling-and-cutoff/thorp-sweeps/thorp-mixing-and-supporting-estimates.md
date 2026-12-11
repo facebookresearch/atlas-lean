@@ -42,7 +42,7 @@ Decompose the eight claims and the three information subclauses. Keep all named 
 
 ## Sources
 
-- [Comparator statement: `OAI.ThorpResults.remaining_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpRemaining.lean#L543-L546), in the formal development in the openai/math repository at commit 3344da59, with its [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpRemaining.json).
+- [Claimed statement: `OAI.ThorpResults.remaining_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpRemaining.lean#L543-L546), in the formal development in the openai/math repository at commit 3344da59, with its [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpRemaining.json).
 - [Model and normalization in the same challenge file](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpRemaining.lean#L11-L476)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/238.md)
 - B. Morris, "Improved mixing time bounds for the Thorp shuffle", *Combinatorics, Probability and Computing* 22 (2013), 118–132, <https://doi.org/10.1017/S0963548312000478>: abstract; read in [arXiv:0912.2759](https://arxiv.org/abs/0912.2759).

@@ -15,6 +15,7 @@ public import Mathlib.Order.Bounds.Defs
 public import MathlibExt.Combinatorics.DisjunctiveRado
 public import MathlibExt.Combinatorics.DisjunctiveRadoMultiples
 public import MathlibExt.Combinatorics.DisjunctiveRadoNegative
+public import MathlibExt.Combinatorics.DisjunctiveRadoPair
 public import MathlibExt.Combinatorics.DisjunctiveRadoParity
 public import MathlibExt.Combinatorics.DisjunctiveRadoSingleton
 
@@ -23,7 +24,7 @@ public import MathlibExt.Combinatorics.DisjunctiveRadoSingleton
 
 Statements from Srashti Dwivedi and Amitabha Tripathi, "On the Two-Color Disjunctive Rado
 Number for the Equations `∑_{i=1}^{m-2} x_i + a x_{m-1} - x_m = c_j`, `j = 1, 2`",
-*INTEGERS* 25 (2025), Article A108.
+*INTEGERS* 25 (2025), Article A108. All of them are proved in the modules this file imports.
 -/
 
 set_option autoImplicit false
@@ -31,28 +32,5 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.DisjunctiveRadoWanted
-
-/-- **Theorem 6**: let `a ≥ 3`, `m ≥ 4` have the same parity, `a' = a + m - 3` and
-`c₁ < -(a' + 3)(a - 2)`. For `c₂ ≤ c₁` (the range covered by the paper's four
-cases),
-(4a) `R(c₁, c₂) = (a' + 3)(a' - c₁) + 1` if `c₁ - a' ≤ c₂`;
-(4b) `(a' + 2)(a' - c₁) + 1` if `(a' + 2)c₁ - a'(a' + 1) ≤ c₂ < c₁ - a'`;
-(4c) `(a' - c₂) + 1` if `(a' + 3)c₁ - a'(a' + 2) < c₂ < (a' + 2)c₁ - a'(a' + 1)`;
-(4d) `(a' + 3)(a' - c₁) + 1` if `c₂ ≤ (a' + 3)c₁ - a'(a' + 2)`.
-
-Source: Srashti Dwivedi and Amitabha Tripathi, "On the Two-Color Disjunctive
-Rado Number for the Equations `∑_{i=1}^{m-2} x_i + a x_{m-1} - x_m = c_j`,
-`j = 1, 2`", INTEGERS 25 (2025), Article A108, Theorem 6. -/
-theorem_wanted isLeast_disjRadoSet_pair (a m : ℕ) (c₁ c₂ : ℤ) (ha : 3 ≤ a) (hm : 4 ≤ m)
-    (hpar : a % 2 = m % 2) (hc₁ : c₁ < -(((a : ℤ) + m - 3 + 3) * (a - 2))) (hc₂ : c₂ ≤ c₁) :
-    let a' : ℤ := a + m - 3
-    (c₁ - a' ≤ c₂ →
-        IsLeast (disjRadoSet m a {c₁, c₂}) ((a' + 3) * (a' - c₁) + 1).toNat) ∧
-      ((a' + 2) * c₁ - a' * (a' + 1) ≤ c₂ → c₂ < c₁ - a' →
-        IsLeast (disjRadoSet m a {c₁, c₂}) ((a' + 2) * (a' - c₁) + 1).toNat) ∧
-      ((a' + 3) * c₁ - a' * (a' + 2) < c₂ → c₂ < (a' + 2) * c₁ - a' * (a' + 1) →
-        IsLeast (disjRadoSet m a {c₁, c₂}) (a' - c₂ + 1).toNat) ∧
-      (c₂ ≤ (a' + 3) * c₁ - a' * (a' + 2) →
-        IsLeast (disjRadoSet m a {c₁, c₂}) ((a' + 3) * (a' - c₁) + 1).toNat)
 
 end MathlibExt.Combinatorics.DisjunctiveRadoWanted

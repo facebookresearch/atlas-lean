@@ -753,7 +753,10 @@ fails if any string in the JSON listed here names a tracked file that is not dat
 
 
 def is_data(path: str) -> bool:
-    """Whether `path` is content that the checks check: see DATA."""
+    """Whether `path` is content that the checks check: see DATA. Nothing in autoform/, AutoformBot's engine, is: its
+    prompts, templates, reference docs and Lean probes are code."""
+    if path.startswith("autoform/"):
+        return False
     if path.endswith(".lean"):
         return not path.startswith(("scripts/", ".github/"))  # a module CI builds, not a checker
     return path.endswith(".md") or any(_layout(path.split("/"), entry.split("/")) for entry in DATA)
