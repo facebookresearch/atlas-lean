@@ -53,14 +53,16 @@ private theorem stem_order (C : stem.zigZagGraph.ConnectedComponent) :
   all_goals
     ext S
     change (∃ B ∈ [[edge]], {x | x ∈ B} = S) ↔ ∃ e ∈ C.supp, _ = S
-    simp only [List.mem_singleton, exists_eq_left', Set.mem_ofPred_eq]
+    simp only [List.mem_singleton]
     constructor
-    · rintro rfl
-      exact ⟨edge, hm edge, Set.ext fun x => by rw [only_edge x]; exact iff_of_true rfl rfl⟩
+    · rintro ⟨B, rfl, rfl⟩
+      refine ⟨edge, hm edge, Set.ext fun x => ?_⟩
+      rw [only_edge x]
+      exact iff_of_true rfl (List.mem_singleton_self _)
     · rintro ⟨e, _, rfl⟩
-      ext x
+      refine ⟨[edge], rfl, Set.ext fun x => ?_⟩
       rw [only_edge e, only_edge x]
-      exact iff_of_true rfl rfl
+      exact iff_of_true (List.mem_singleton_self _) rfl
 
 example (S : Set stem.Arc) : IsSubdivisionTree stem false {true} S ↔ edge ∈ S := by
   rw [subdivisionTree_iff_admissible stem stem_binary]

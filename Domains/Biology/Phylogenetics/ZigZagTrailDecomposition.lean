@@ -368,7 +368,7 @@ theorem TrailOrder.bijective_encode {C : G.zigZagGraph.ConnectedComponent} (o : 
   · rintro ⟨w, hw⟩
     obtain ⟨g, hg⟩ := prescribe o.layout.arcs o.distinct w (o.layout.length_of_accepts hw)
     let S : Set G.Arc := {e | e ∈ C.supp ∧ g e = true}
-    letI : DecidablePred (· ∈ S) := fun _ => Classical.propDecidable _
+    let _ : DecidablePred (· ∈ S) := fun _ => Classical.propDecidable _
     have hs : o.layout.arcs.map (fun e => decide (e ∈ S)) = w := by
       rw [← hg]
       apply List.map_congr_left
