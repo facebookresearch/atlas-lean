@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.SpectralRadiusSummableReal
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import MathlibExt.Analysis.FixedPoint.StrictlySubhomogeneous
 import MathlibExt.LinearAlgebra.Matrix.PositivePerron
 import MathlibExt.LinearAlgebra.Matrix.MMatrix

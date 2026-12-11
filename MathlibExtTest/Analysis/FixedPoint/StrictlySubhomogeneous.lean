@@ -38,4 +38,6 @@ example : ∃! x : Unit → ℝ, (∀ i, 0 < x i) ∧ stock x = x := by
       change 2 / (1 + t) = 2 * (t * 1) / (1 + t * 1) / t
       rw [mul_one]; field_simp [(show 0 < t from ht).ne']
     · have H : ContinuousAt (fun t : ℝ => 2 / (1 + t)) 0 := by fun_prop (disch := norm_num)
-      simpa using H.continuousWithinAt (s := Ioi 0)
+      have hlim : Tendsto (fun t : ℝ => 2 / (1 + t)) (𝓝[>] 0) (𝓝 (2 / (1 + (0 : ℝ)))) :=
+        H.tendsto.mono_left nhdsWithin_le_nhds
+      simpa only [add_zero, div_one, mul_one] using hlim
