@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Group.Integral
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -69,20 +70,21 @@ private theorem gradient_inside {r : ℝ} {F : ℝ → ℝ} (hF : ContinuousOn F
   have hloc : adhesionPotential r F =ᶠ[𝓝 z] (fun y : E d => k * ∫ s in ‖y‖..r, F s) := by
     filter_upwards [continuous_norm.continuousAt.eventually_lt continuousAt_const hzi] with y hy
     simp only [adhesionPotential, min_eq_left hy.le, k]
-  rw [hloc.gradient_eq, kernel, if_pos hzi]
+  rw [hloc.gradient_eq, kernel, ite_eq_left hzi]
   apply HasGradientAt.gradient
   apply hasGradientAt_iff_hasFDerivAt.mpr
   apply ((hftc.comp_hasFDerivAt z (norm_derivative hz)).const_mul k).congr_fderiv
   ext y
-  simp [k, real_inner_smul_left, InnerProductSpace.toDual_apply_apply, mul_assoc]
+  simp [k, InnerProductSpace.toDual_apply_apply, mul_assoc]
 
 private theorem gradient_ae {r : ℝ} (hr : 0 < r) {F : ℝ → ℝ} (hF : ContinuousOn F (Icc 0 r))
     (hd : 0 < d) : ∀ᵐ z : E d, gradient (adhesionPotential r F) z = kernel r F z := by
-  letI : NeZero d := ⟨hd.ne'⟩
+  let : NeZero d := ⟨hd.ne'⟩
   have h0 : ∀ᵐ z : E d, z ∉ ({0} : Set (E d)) := by
-    rw [ae_iff]; simpa using (measure_singleton (μ := (volume : Measure (E d))) (0 : E d))
+    simp [ae_iff]
   have hs : ∀ᵐ z : E d, z ∉ sphere (0 : E d) r := by
-    rw [ae_iff]; simpa using (volume.addHaar_sphere_of_ne_zero (0 : E d) hr.ne')
+    simpa only [ae_iff, not_not, setOf_mem_eq] using
+      (volume.addHaar_sphere_of_ne_zero (0 : E d) hr.ne')
   filter_upwards [h0, hs] with z hz hs'
   have hzr : ‖z‖ ≠ r := by simpa [mem_sphere] using hs'
   rcases lt_or_gt_of_ne hzr with hlt | hgt

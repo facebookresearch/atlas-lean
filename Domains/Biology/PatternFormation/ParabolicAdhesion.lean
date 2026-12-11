@@ -11,6 +11,7 @@ module
 public import Domains.Biology.PatternFormation.KineticAdhesion
 public import MathlibExt.Analysis.PDE.ParabolicScaling
 import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Const
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Tactic.FieldSimp
@@ -57,7 +58,7 @@ def HasRegularMomentLimit (a r t : ℝ) (F : ℝ → ℝ) (χ : E d → ℝ)
 
 private theorem small_scale : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < e ∧ e ≤ 1 := by
   filter_upwards [self_mem_nhdsWithin,
-    mem_nhdsWithin_of_mem_nhds (gt_mem_nhds (show (0 : ℝ) < 1 by decide))] with e he he1
+    mem_nhdsWithin_of_mem_nhds (gt_mem_nhds (show (0 : ℝ) < 1 from zero_lt_one))] with e he he1
   exact ⟨he, le_of_lt he1⟩
 
 /-- For a family satisfying the scaled kinetic balance at `t` for `0 < ε ≤ 1` and having a
@@ -98,7 +99,9 @@ private theorem neg_turning_coord {a : ℝ} {q : E d → sphere (0 : E d) 1 → 
     rw [relaxationMoment_homogeneous hd a (q x) (c x) _ 1 (by intros; simp), hc]
     simp only [Nat.cast_one, mul_one, mul_zero, zero_mul, zero_sub]
     ring
-  simp only [turning, hJ, weighted_const, testedMoment, neg_mul, neg_neg]
+  unfold turning testedMoment
+  simp_rw [hJ, weighted_const]
+  ring
 
 private theorem tested_stress {a r t : ℝ} {F : ℝ → ℝ} {χ : E d → ℝ}
     {q : E d → sphere (0 : E d) 1 → ℝ} {c : ℝ → ℝ → E d → E d → ℝ}
