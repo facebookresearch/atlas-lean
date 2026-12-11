@@ -106,4 +106,28 @@ theorem hasSum_binary_renewal_of_geometric {a r : ℕ → ℝ} {A L R : ℝ}
     ring
   · rw [div_eq_mul_inv]
 
+/-- **Convergence criterion for a binary renewal series.**
+Suppose the generation `n+1` coefficient is `A * L^(n+1) + r n`, the weighted remainder
+is summable, `A ≠ 0` and `L ≥ 0`. The weighted coefficient series converges iff `2L < 1`.
+Sources: Louhichi and Ycart, arXiv:1307.0343, observation following Definition 3.3;
+the nonvanishing of the leading coefficient is explicit here. -/
+theorem summable_binary_renewal_iff {a r : ℕ → ℝ} {A L : ℝ}
+    (ha : ∀ n, a n = A * L ^ (n + 1) + r n) (hA : A ≠ 0) (hL : 0 ≤ L)
+    (hr : Summable (fun n => 2 ^ n * r n)) :
+    (Summable fun n => 2 ^ n * a n) ↔ 2 * L < 1 := by
+  constructor
+  · intro hs
+    by_cases hz : L = 0
+    · simp [hz]
+    have hcoeff : Summable (fun n : ℕ => A * L * (2 * L) ^ n) := by
+      apply (hs.sub hr).congr
+      intro n
+      simp only [ha, pow_succ, mul_pow]
+      ring
+    have hgeom := (summable_mul_left_iff (mul_ne_zero hA hz)).mp hcoeff
+    simpa [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hL)] using
+      summable_geometric_iff_norm_lt_one.mp hgeom
+  · intro h
+    exact (hasSum_binary_renewal_of_geometric ha (by positivity) h hr.hasSum).summable
+
 end ProbabilityTheory
