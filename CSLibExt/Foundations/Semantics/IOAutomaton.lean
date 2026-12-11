@@ -295,6 +295,19 @@ def Beh (A : IOAutomaton α σ) (β : List α) : Prop :=
 def MoveOrStay (A : IOAutomaton α σ) (s : σ) (a : α) (t : σ) : Prop :=
   (a ∈ A.sig.acts → A.lts.Tr s a t) ∧ (a ∉ A.sig.acts → t = s)
 
+/-- A component can respond to an action `a` that is neither one of its outputs nor one of its
+internal actions: from any state `s` it makes a `MoveOrStay` for `a`. -/
+private theorem exists_moveOrStay (A : IOAutomaton α σ) (s : σ) {a : α} (hout : a ∉ A.sig.out)
+    (hint : a ∉ A.sig.int) : ∃ t, A.MoveOrStay s a t := by
+  by_cases ha : a ∈ A.sig.acts
+  · -- An action of `A` that is neither an output nor internal is an input, hence enabled.
+    have hinp : a ∈ A.sig.inp := by
+      rcases ha with (h | h) | h
+      exacts [h, absurd h hout, absurd h hint]
+    obtain ⟨t, ht⟩ := A.input_enabled s a hinp
+    exact ⟨t, fun _ => ht, fun h' => absurd ha h'⟩
+  · exact ⟨s, fun h' => absurd h' ha, fun _ => rfl⟩
+
 /-- **Composition of I/O automata** (Lynch and Tuttle, 1989, §3.2, for two automata). States
 are pairs; an action of the composition moves each component having it in its signature by one
 of its transitions, and leaves the other component unchanged. -/
@@ -321,10 +334,6 @@ def compose (A₁ : IOAutomaton α σ₁) (A₂ : IOAutomaton α σ₂)
       · exact Or.inr (Or.inr hn)
   input_enabled := by
     rintro ⟨s₁, s₂⟩ a ⟨hi, hno⟩
-    -- An input of the composition that is an action of a component is an input of it.
-    have key : ∀ {S : ActionSig α}, a ∈ S.acts → a ∉ S.out → a ∉ S.int → a ∈ S.inp := by
-      rintro S ((h | h) | h) h' h''
-      exacts [h, absurd h h', absurd h h'']
     have hni₁ : a ∉ A₁.sig.int := fun hn => by
       rcases hi with hi | hi
       · exact Set.disjoint_left.1 A₁.sig.disjoint_inp_int hi hn
@@ -333,18 +342,8 @@ def compose (A₁ : IOAutomaton α σ₁) (A₂ : IOAutomaton α σ₂)
       rcases hi with hi | hi
       · exact Set.disjoint_left.1 h.disjoint_int_right hn (Or.inl (Or.inl hi))
       · exact Set.disjoint_left.1 A₂.sig.disjoint_inp_int hi hn
-    have e₁ : ∃ t₁, A₁.MoveOrStay s₁ a t₁ := by
-      by_cases ha : a ∈ A₁.sig.acts
-      · obtain ⟨t₁, ht₁⟩ := A₁.input_enabled s₁ a (key ha (fun ho => hno (Or.inl ho)) hni₁)
-        exact ⟨t₁, fun _ => ht₁, fun h' => absurd ha h'⟩
-      · exact ⟨s₁, fun h' => absurd h' ha, fun _ => rfl⟩
-    have e₂ : ∃ t₂, A₂.MoveOrStay s₂ a t₂ := by
-      by_cases ha : a ∈ A₂.sig.acts
-      · obtain ⟨t₂, ht₂⟩ := A₂.input_enabled s₂ a (key ha (fun ho => hno (Or.inr ho)) hni₂)
-        exact ⟨t₂, fun _ => ht₂, fun h' => absurd ha h'⟩
-      · exact ⟨s₂, fun h' => absurd h' ha, fun _ => rfl⟩
-    obtain ⟨t₁, ht₁⟩ := e₁
-    obtain ⟨t₂, ht₂⟩ := e₂
+    obtain ⟨t₁, ht₁⟩ := exists_moveOrStay A₁ s₁ (fun ho => hno (Or.inl ho)) hni₁
+    obtain ⟨t₂, ht₂⟩ := exists_moveOrStay A₂ s₂ (fun ho => hno (Or.inr ho)) hni₂
     refine ⟨(t₁, t₂), ?_, ht₁, ht₂⟩
     rcases hi with hi | hi
     · exact Or.inl (Or.inl (Or.inl hi))
@@ -456,6 +455,41 @@ theorem beh_proj_right {β : List α} (hβ : (A₁.compose A₂ h).Beh β) :
   obtain ⟨γ, hγ, rfl⟩ := hβ
   exact ⟨_, A₁.sched_proj_right A₂ h hγ, ActionSig.proj_extProj_compose_right h γ⟩
 
+/-- A finite execution `γ` of `A` from `s` to `t` that does not start with an internal action,
+and whose external actions are the projection of `β` onto `A`, is empty if `β` is empty. If
+`β = a :: β'`, then `A` makes a `MoveOrStay` for `a` from `s` to some `u`, and some execution `γ'`
+from `u` to `t`, no longer than `γ`, has the projection of `β'` as its external actions. -/
+private theorem eq_nil_or_moveOrStay_of_proj_eq_extProj (A : IOAutomaton α σ) {s t : σ}
+    {β γ : List α} (hγ : A.lts.MTr s γ t) (hi : ∀ y γ', γ = y :: γ' → y ∉ A.sig.int)
+    (e : A.sig.proj β = A.sig.extProj γ) :
+    match β with
+    | [] => γ = []
+    | a :: β => ∃ u γ', A.MoveOrStay s a u ∧ A.lts.MTr u γ' t ∧
+        A.sig.proj β = A.sig.extProj γ' ∧ γ'.length ≤ γ.length := by
+  -- The leading action of `γ`, if any, is external.
+  have lead : ∀ y γ', γ = y :: γ' → A.sig.extProj γ = y :: A.sig.extProj γ' := by
+    rintro y γ' rfl
+    obtain ⟨u, hu, -⟩ := LTS.MTr.cons_iff.1 hγ
+    exact ActionSig.extProj_cons_of_mem _ _
+      (ActionSig.mem_ext_of_mem_acts (A.mem_acts_of_tr _ _ _ hu) (hi y γ' rfl))
+  cases β with
+  | nil =>
+      cases γ with
+      | nil => rfl
+      | cons y γ' => simp [lead y γ' rfl, ActionSig.proj_nil] at e
+  | cons a β =>
+      by_cases ha : a ∈ A.sig.acts
+      · rw [ActionSig.proj_cons_of_mem _ _ ha] at e
+        cases γ with
+        | nil => simp at e
+        | cons y γ' =>
+            rw [lead y γ' rfl] at e
+            obtain ⟨rfl, e'⟩ := List.cons.inj e
+            obtain ⟨u, hu, hu'⟩ := LTS.MTr.cons_iff.1 hγ
+            exact ⟨u, γ', ⟨fun _ => hu, fun h' => absurd ha h'⟩, hu', e', by simp⟩
+      · rw [ActionSig.proj_cons_of_notMem _ _ ha] at e
+        exact ⟨s, γ, ⟨fun h' => absurd h' ha, fun _ => rfl⟩, hγ, e, le_rfl⟩
+
 /-- Pasting finite executions whose external projections match a common sequence `β`, by
 induction on the total length. -/
 private theorem exists_mTr_of_extProj (n : ℕ) :
@@ -496,28 +530,12 @@ private theorem exists_mTr_of_extProj (n : ℕ) :
       fun _ => rfl⟩, ⟨fun _ => hu₂, fun h' => absurd (Or.inr hx) h'⟩⟩ hγ, ?_⟩
     rw [ActionSig.extProj_cons_of_notMem _ _ hxA, hγe]
   push Not at hi₁ hi₂
-  -- Otherwise every leading action is external, and is the next action of `β`.
-  have lead₁ : ∀ y γ', γ₁ = y :: γ' → A₁.sig.extProj γ₁ = y :: A₁.sig.extProj γ' := by
-    rintro y γ' rfl
-    obtain ⟨u, hu, -⟩ := LTS.MTr.cons_iff.1 h₁
-    exact ActionSig.extProj_cons_of_mem _ _
-      (ActionSig.mem_ext_of_mem_acts (A₁.mem_acts_of_tr _ _ _ hu) (hi₁ y γ' rfl))
-  have lead₂ : ∀ y γ', γ₂ = y :: γ' → A₂.sig.extProj γ₂ = y :: A₂.sig.extProj γ' := by
-    rintro y γ' rfl
-    obtain ⟨u, hu, -⟩ := LTS.MTr.cons_iff.1 h₂
-    exact ActionSig.extProj_cons_of_mem _ _
-      (ActionSig.mem_ext_of_mem_acts (A₂.mem_acts_of_tr _ _ _ hu) (hi₂ y γ' rfl))
+  -- Otherwise each component's leading action, if any, is external.
   cases β with
   | nil =>
       -- Both executions are empty.
-      have g₁ : γ₁ = [] := by
-        cases γ₁ with
-        | nil => rfl
-        | cons y γ' => simp [lead₁ y γ' rfl, ActionSig.proj_nil] at e₁
-      have g₂ : γ₂ = [] := by
-        cases γ₂ with
-        | nil => rfl
-        | cons y γ' => simp [lead₂ y γ' rfl, ActionSig.proj_nil] at e₂
+      have g₁ : γ₁ = [] := eq_nil_or_moveOrStay_of_proj_eq_extProj A₁ h₁ hi₁ e₁
+      have g₂ : γ₂ = [] := eq_nil_or_moveOrStay_of_proj_eq_extProj A₂ h₂ hi₂ e₂
       subst g₁ g₂
       obtain rfl := LTS.MTr.nil_eq _ h₁
       obtain rfl := LTS.MTr.nil_eq _ h₂
@@ -526,34 +544,8 @@ private theorem exists_mTr_of_extProj (n : ℕ) :
       have ha := hβ a (List.mem_cons_self ..)
       have hβ' : ∀ b ∈ β, b ∈ A.sig.ext := fun b hb => hβ b (List.mem_cons_of_mem _ hb)
       -- Each component that has `a` takes it first; the other stays put.
-      have step₁ : ∃ u₁ γ₁', A₁.MoveOrStay s₁ a u₁ ∧ A₁.lts.MTr u₁ γ₁' t₁ ∧
-          A₁.sig.proj β = A₁.sig.extProj γ₁' ∧ γ₁'.length ≤ γ₁.length := by
-        by_cases ha₁ : a ∈ A₁.sig.acts
-        · rw [ActionSig.proj_cons_of_mem _ _ ha₁] at e₁
-          cases γ₁ with
-          | nil => simp at e₁
-          | cons y γ' =>
-              rw [lead₁ y γ' rfl] at e₁
-              obtain ⟨rfl, e⟩ := List.cons.inj e₁
-              obtain ⟨u, hu, hu'⟩ := LTS.MTr.cons_iff.1 h₁
-              exact ⟨u, γ', ⟨fun _ => hu, fun h' => absurd ha₁ h'⟩, hu', e, by simp⟩
-        · rw [ActionSig.proj_cons_of_notMem _ _ ha₁] at e₁
-          exact ⟨s₁, γ₁, ⟨fun h' => absurd h' ha₁, fun _ => rfl⟩, h₁, e₁, le_rfl⟩
-      have step₂ : ∃ u₂ γ₂', A₂.MoveOrStay s₂ a u₂ ∧ A₂.lts.MTr u₂ γ₂' t₂ ∧
-          A₂.sig.proj β = A₂.sig.extProj γ₂' ∧ γ₂'.length ≤ γ₂.length := by
-        by_cases ha₂ : a ∈ A₂.sig.acts
-        · rw [ActionSig.proj_cons_of_mem _ _ ha₂] at e₂
-          cases γ₂ with
-          | nil => simp at e₂
-          | cons y γ' =>
-              rw [lead₂ y γ' rfl] at e₂
-              obtain ⟨rfl, e⟩ := List.cons.inj e₂
-              obtain ⟨u, hu, hu'⟩ := LTS.MTr.cons_iff.1 h₂
-              exact ⟨u, γ', ⟨fun _ => hu, fun h' => absurd ha₂ h'⟩, hu', e, by simp⟩
-        · rw [ActionSig.proj_cons_of_notMem _ _ ha₂] at e₂
-          exact ⟨s₂, γ₂, ⟨fun h' => absurd h' ha₂, fun _ => rfl⟩, h₂, e₂, le_rfl⟩
-      obtain ⟨u₁, γ₁', hu₁, h₁', e₁', l₁⟩ := step₁
-      obtain ⟨u₂, γ₂', hu₂, h₂', e₂', l₂⟩ := step₂
+      obtain ⟨u₁, γ₁', hu₁, h₁', e₁', l₁⟩ := eq_nil_or_moveOrStay_of_proj_eq_extProj A₁ h₁ hi₁ e₁
+      obtain ⟨u₂, γ₂', hu₂, h₂', e₂', l₂⟩ := eq_nil_or_moveOrStay_of_proj_eq_extProj A₂ h₂ hi₂ e₂
       obtain ⟨γ, hγ, hγe⟩ := ih (β.length + γ₁'.length + γ₂'.length)
         (by simp only [List.length_cons] at hn; omega) β γ₁' γ₂' u₁ t₁ u₂
         t₂ rfl hβ' h₁' h₂' e₁' e₂'
