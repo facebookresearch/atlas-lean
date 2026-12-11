@@ -36,7 +36,8 @@ with growth rates $r$, a competition kernel $C$, transfer rates $\tau$, the net 
 $\alpha(x,y) = \tau(x,y) - \tau(y,x)$, and $(\beta, \mu) = (1, 0)$ for density-dependent,
 $(0, 1)$ for frequency-dependent and $\beta, \mu > 0$ for Beddington–DeAngelis transfer. This
 module proves three of the source's statements on this system: the Dulac identity, the boundary
-equilibria with their Jacobians, and the bounds on the number of interior equilibria.
+equilibria with the matrices of partial derivatives of the field there, and the bounds on the number
+of interior equilibria.
 
 ## Main definitions
 
@@ -62,10 +63,10 @@ equilibria with their Jacobians, and the bounds on the number of interior equili
   $C > 0$ (the boundary statements need only $C(x,x), C(y,y) > 0$), and $\beta, \mu \ge 0$ with
   $\beta + \mu > 0$, which covers the source's three forms of transfer; the counts take any
   $\mu > 0$ when $\beta = 0$, and any $\beta > 0$ when $\mu = 0$.
-* The Jacobians are the matrices of partial derivatives along the coordinate axes. At the origin
-  with $\beta = 0$ and $\alpha(x,y) \ne 0$ the field has these partial derivatives but no
-  derivative: the transfer term $\alpha(x,y) n^x n^y / (\mu (n^x + n^y))$ is homogeneous of
-  degree $1$.
+* The matrices of partial derivatives are taken along the coordinate axes. At the origin with
+  $\beta = 0$ and $\alpha(x,y) \ne 0$ the field has these partial derivatives but no derivative,
+  as the transfer term $\alpha(x,y) n^x n^y / (\mu (n^x + n^y))$ is homogeneous of degree $1$,
+  and its matrix of partial derivatives there is not a Jacobian.
 * The source proves the counts by writing an interior equilibrium through $n = n^x + n^y$ and
   $p = n^x / n \in (0, 1)$: then $n = L(p)/Q(p)$ for a linear $L$ and a quadratic $Q$, and $p$ is
   a root of a polynomial of degree at most $3$, $2$ or $1$. That polynomial can vanish
@@ -76,9 +77,9 @@ equilibria with their Jacobians, and the bounds on the number of interior equili
   infinite set of interior equilibria need not lie on a line, and `interior_equilibria` states
   the alternative of infinitely many equilibria.
 * Not stated here: the absence of cycles in the open quadrant, which the source deduces from the
-  Dulac identity by the Bendixson–Dulac theorem; the instability of the origin and the stability
-  of the boundary equilibria across the axes, which the source reads off the signs of the
-  eigenvalues; the possible phase portraits (Proposition 4.5);
+  Dulac identity by the Bendixson–Dulac theorem; the instability of the origin, and the stability
+  of the boundary equilibria along the axes and, by the sign of $S$, across them (Proposition 4.3,
+  whose proof the source leaves to the reader); the possible phase portraits (Proposition 4.5);
   the convergence of the stochastic process to the system (Proposition 4.1); the invasion
   probability; and the trait substitution sequence (Theorem 5.1).
 
@@ -87,8 +88,8 @@ equilibria with their Jacobians, and the bounds on the number of interior equili
 * S. Billiard, P. Collet, R. Ferrière, S. Méléard and V. C. Tran, "Stochastic dynamics for
   adaptation and evolution of microorganisms", European Congress of Mathematics (2018), 525–550,
   https://doi.org/10.4171/176-1/25 (not read); the numbers quoted here are those of the preprint
-  arXiv:1610.00983v2, Section 4.2: the system (4.1), the invasion fitness (4.4) and
-  Propositions 4.2, 4.3 and 4.4.
+  arXiv:1610.00983v2: Section 3.1 (Assumptions (H) and Remark 3.1), Section 4.1 (the system (4.1)
+  and the invasion fitness (4.4)) and Section 4.2 (Propositions 4.2, 4.3 and 4.4).
 -/
 
 @[expose] public section
@@ -103,18 +104,26 @@ variable {𝒳 : Type*}
 $x, y \in \mathcal X$, $r : \mathcal X \to \mathbb R$ the growth rates,
 $C, \tau : \mathcal X \times \mathcal X \to \mathbb R$ the competition kernel and the transfer
 rates, $\beta, \mu \in \mathbb R$, and $\alpha(x,y) = \tau(x,y) - \tau(y,x)$. At a state
-$z = (n^x, n^y) \in \mathbb R^2$, `field r C τ β μ x y z` is the vector with components
+$z = (n^x, n^y) \in \mathbb R^2$, the field at $z$ is the vector with components
 
-  $\bigl(r(x) - C(x,x) n^x - C(x,y) n^y + \frac{\alpha(x,y)}{\beta + \mu (n^x + n^y)} n^y\bigr)
-  n^x$ and
-  $\bigl(r(y) - C(y,x) n^x - C(y,y) n^y - \frac{\alpha(x,y)}{\beta + \mu (n^x + n^y)} n^x\bigr)
-  n^y$,
+$$\Bigl(r(x) - C(x,x) n^x - C(x,y) n^y + \frac{\alpha(x,y)}{\beta + \mu (n^x + n^y)} n^y\Bigr)
+  n^x$$
+
+and
+
+$$\Bigl(r(y) - C(y,x) n^x - C(y,y) n^y - \frac{\alpha(x,y)}{\beta + \mu (n^x + n^y)} n^x\Bigr)
+  n^y,$$
 
 where a quotient by $0$ is read as $0$.
 
 Source: Introduced here, for the system (4.1) of S. Billiard, P. Collet, R. Ferrière, S. Méléard
 and V. C. Tran, *Stochastic dynamics for adaptation and evolution of microorganisms*, European
-Congress of Mathematics (2018) 525–550, Section 4.1 of arXiv:1610.00983v2. -/
+Congress of Mathematics (2018) 525–550, Section 4.1 of arXiv:1610.00983v2, which is stated there
+for two traits $x, y$ with $r(x), r(y) > 0$ and $C > 0$ (Assumptions (H) of Section 3.1), for
+density-dependent ($\mu = 0$), frequency-dependent ($\beta = 0$) or Beddington–DeAngelis
+($\beta, \mu \ne 0$) transfer (Remark 3.1), with $(\beta, \mu) = (1, 0)$ and $(0, 1)$ in the
+first two cases in Proposition 4.4, and for densities $n^x, n^y \ge 0$, the limits of the numbers
+of individuals of the two traits divided by the system size $K$ (Section 4.1). -/
 noncomputable def field (r : 𝒳 → ℝ) (C τ : 𝒳 → 𝒳 → ℝ) (β μ : ℝ) (x y : 𝒳) (z : Fin 2 → ℝ) :
     Fin 2 → ℝ :=
   ![(r x - C x x * z 0 - C x y * z 1 + (τ x y - τ y x) / (β + μ * (z 0 + z 1)) * z 1) * z 0,
@@ -201,7 +210,7 @@ private theorem hasDerivAt_logistic (a b t₀ : ℝ) :
   · funext t; simp only [Pi.mul_apply, id]
   · simp only [id]; ring
 
-/-- The derivative at `0` of `t ↦ (c - b t + α t / (β + μ (s + t))) k`. -/
+/-- The derivative at $0$ of $t \mapsto (c - b t + \alpha t / (\beta + \mu (s + t))) k$. -/
 private theorem hasDerivAt_transfer_gain (c b α β μ s k : ℝ) (hD : β + μ * s ≠ 0) :
     HasDerivAt (fun t => (c - b * t + α / (β + μ * (s + t)) * t) * k)
       ((-b + α / (β + μ * s)) * k) 0 := by
@@ -214,7 +223,7 @@ private theorem hasDerivAt_transfer_gain (c b α β μ s k : ℝ) (hD : β + μ 
   · ext t; simp [div_eq_mul_inv]
   · simp only [id, Pi.inv_apply, add_zero, mul_zero, mul_one, zero_add]; ring
 
-/-- The derivative at `0` of `t ↦ (c - b t - α s / (β + μ (s + t))) t`. -/
+/-- The derivative at $0$ of $t \mapsto (c - b t - \alpha s / (\beta + \mu (s + t))) t$. -/
 private theorem hasDerivAt_transfer_growth (c b α β μ s : ℝ) (hD : β + μ * s ≠ 0) :
     HasDerivAt (fun t => (c - b * t - α / (β + μ * (s + t)) * s) * t)
       (c - α / (β + μ * s) * s) 0 := by
@@ -288,7 +297,8 @@ private theorem vec_eq_zero_iff {z : Fin 2 → ℝ} : z = 0 ↔ z 0 = 0 ∧ z 1 
 
 /-- **Boundary equilibria and the partial derivatives of the field there.** Let $\mathcal X$ be a
 type of traits, $x, y \in \mathcal X$, $r$, $C$, $\tau$, $\beta$, $\mu$ as in `field`, with
-$r(x), r(y), C(x,x), C(y,y) > 0$, $\beta, \mu \ge 0$ and $\beta + \mu > 0$. Let
+$r(x), r(y), C(x,x), C(y,y) > 0$, $\beta, \mu \ge 0$ and $\beta + \mu > 0$, and let
+$\alpha(a,b) = \tau(a,b) - \tau(b,a)$ for $a, b \in \{x, y\}$. Let
 $\bar n^x = r(x)/C(x,x)$, $\bar n^y = r(y)/C(y,y)$, and let
 $S(y;x) = r(y) - C(y,x) r(x)/C(x,x) + \alpha(y,x) r(x)/(\beta C(x,x) + \mu r(x))$ be the invasion
 fitness, with $S(x;y)$ the same expression with $x$ and $y$ exchanged. Then:
@@ -311,7 +321,9 @@ field along the coordinate $j$.
 
 Source: S. Billiard, P. Collet, R. Ferrière, S. Méléard and V. C. Tran, *Stochastic dynamics for
 adaptation and evolution of microorganisms*, European Congress of Mathematics (2018) 525–550,
-Proposition 4.3 and (4.4) of arXiv:1610.00983v2. -/
+Proposition 4.3, for the equilibria with a zero coordinate, and (4.4), for the invasion fitness, of
+arXiv:1610.00983v2; the source leaves the proof of Proposition 4.3 to the reader, and the matrices
+of partial derivatives, their eigenvalues and the proofs are derived here. -/
 theorem boundary_equilibria (hrx : 0 < r x) (hry : 0 < r y) (hCx : 0 < C x x) (hCy : 0 < C y y)
     (hβ : 0 ≤ β) (hμ : 0 ≤ μ) (hβμ : 0 < β + μ) :
     let J₀ : Matrix (Fin 2) (Fin 2) ℝ := !![r x, 0; 0, r y]
@@ -457,14 +469,14 @@ open Polynomial
 
 variable {r : 𝒳 → ℝ} {C τ : 𝒳 → 𝒳 → ℝ} {β μ : ℝ} {x y : 𝒳}
 
-/-- `Q(p) = C(x,x) p² + (C(x,y) + C(y,x)) p (1 - p) + C(y,y) (1 - p)²`. -/
+/-- $Q(p) = C(x,x) p^2 + (C(x,y) + C(y,x)) p (1 - p) + C(y,y) (1 - p)^2$. -/
 private noncomputable def qf (C : 𝒳 → 𝒳 → ℝ) (x y : 𝒳) (p : ℝ) : ℝ :=
   C x x * p ^ 2 + (C x y + C y x) * p * (1 - p) + C y y * (1 - p) ^ 2
 
-/-- `L(p) = r(x) p + r(y) (1 - p)`. -/
+/-- $L(p) = r(x) p + r(y) (1 - p)$. -/
 private noncomputable def lf (r : 𝒳 → ℝ) (x y : 𝒳) (p : ℝ) : ℝ := r x * p + r y * (1 - p)
 
-/-- `K(p) = (r(x) C(y,x) - r(y) C(x,x)) p + (r(x) C(y,y) - r(y) C(x,y)) (1 - p)`. -/
+/-- $K(p) = (r(x) C(y,x) - r(y) C(x,x)) p + (r(x) C(y,y) - r(y) C(x,y)) (1 - p)$. -/
 private noncomputable def kf (r : 𝒳 → ℝ) (C : 𝒳 → 𝒳 → ℝ) (x y : 𝒳) (p : ℝ) : ℝ :=
   (r x * C y x - r y * C x x) * p + (r x * C y y - r y * C x y) * (1 - p)
 
@@ -480,8 +492,8 @@ private theorem lf_pos (hrx : 0 < r x) (hry : 0 < r y) {p : ℝ} (hp0 : 0 < p) (
   have : 0 < 1 - p := by linarith
   positivity
 
-/-- An interior point is an equilibrium exactly when, with `n = u + v` and `p = u / n`,
-`n Q(p) = L(p)` and `(β + μ n) K(p) + α L(p) = 0`. -/
+/-- An interior point is an equilibrium exactly when, with $n = u + v$ and $p = u / n$,
+$n Q(p) = L(p)$ and $(\beta + \mu n) K(p) + \alpha L(p) = 0$. -/
 private theorem field_eq_zero_iff {u v : ℝ} (hu : 0 < u) (hv : 0 < v)
     (hrx : 0 < r x) (hry : 0 < r y) (hD : β + μ * (u + v) ≠ 0) :
     field r C τ β μ x y ![u, v] = 0 ↔
@@ -540,17 +552,17 @@ private theorem field_eq_zero_iff {u v : ℝ} (hu : 0 < u) (hv : 0 < v)
     have hB0 : B * (r x * u + r y * v) = 0 := by linear_combination r y * h1 + u * h2
     exact ⟨(mul_eq_zero.mp hA0).resolve_right hL1.ne', (mul_eq_zero.mp hB0).resolve_right hL1.ne'⟩
 
-/-- The polynomial `Q`. -/
+/-- The polynomial $Q$. -/
 private noncomputable def qPoly (C : 𝒳 → 𝒳 → ℝ) (x y : 𝒳) : ℝ[X] :=
   Polynomial.C (C x x) * Polynomial.X ^ 2 +
     Polynomial.C (C x y + C y x) * Polynomial.X * (1 - Polynomial.X) +
     Polynomial.C (C y y) * (1 - Polynomial.X) ^ 2
 
-/-- The polynomial `L`. -/
+/-- The polynomial $L$. -/
 private noncomputable def lPoly (r : 𝒳 → ℝ) (x y : 𝒳) : ℝ[X] :=
   Polynomial.C (r x) * Polynomial.X + Polynomial.C (r y) * (1 - Polynomial.X)
 
-/-- The polynomial `K`. -/
+/-- The polynomial $K$. -/
 private noncomputable def kPoly (r : 𝒳 → ℝ) (C : 𝒳 → 𝒳 → ℝ) (x y : 𝒳) : ℝ[X] :=
   Polynomial.C (r x * C y x - r y * C x x) * Polynomial.X +
     Polynomial.C (r x * C y y - r y * C x y) * (1 - Polynomial.X)
@@ -573,8 +585,8 @@ private theorem natDegree_lPoly : (lPoly r x y).natDegree ≤ 1 := by
 private theorem natDegree_kPoly : (kPoly r C x y).natDegree ≤ 1 := by
   unfold kPoly; compute_degree
 
-/-- A set of points of `(0, 1)` that are exactly the roots there of a polynomial of degree at most
-`d` has at most `d` elements, or is infinite. -/
+/-- A set of points of $(0, 1)$ that are exactly the roots there of a polynomial of degree at most
+$d$ has at most $d$ elements, or is infinite. -/
 private theorem encard_le_or_infinite {S : Set ℝ} {G : ℝ[X]} {d : ℕ}
     (hS : S ⊆ Set.Ioo 0 1) (hdeg : G.natDegree ≤ d)
     (hiff : ∀ p ∈ Set.Ioo (0 : ℝ) 1, p ∈ S ↔ G.IsRoot p) : S.encard ≤ d ∨ S.Infinite := by
@@ -595,7 +607,7 @@ private theorem encard_le_or_infinite {S : Set ℝ} {G : ℝ[X]} {d : ℕ}
       _ ≤ G.natDegree := by exact_mod_cast Polynomial.card_roots' G
       _ ≤ d := by exact_mod_cast hdeg
 
-/-- The point `(n p, n (1 - p))` with `n = L(p) / Q(p)`. -/
+/-- The point $(n p, n (1 - p))$ with $n = L(p) / Q(p)$. -/
 private noncomputable def pt (r : 𝒳 → ℝ) (C : 𝒳 → 𝒳 → ℝ) (x y : 𝒳) (p : ℝ) : Fin 2 → ℝ :=
   ![lf r x y p / qf C x y p * p, lf r x y p / qf C x y p * (1 - p)]
 
