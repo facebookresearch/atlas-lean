@@ -77,7 +77,7 @@ order if the space is homeomorphic to a subset of the closed unit square contain
 sides, taking the points respectively to the lower left, lower right, upper right and upper left
 corners. The subset need not be the whole square.
 
-Sources: Rhodes, Banos, Xu and Ané, *Identifying circular orders for blobs in phylogenetic
+Sources: Rhodes, Baños, Xu and Ané, *Identifying circular orders for blobs in phylogenetic
 networks*, arXiv:2402.11693, Definitions 6–8 and proof of Theorem 4.1; square formulation here. -/
 def HasSquareChart {X : Type*} [TopologicalSpace X] (o x y z : X) : Prop :=
   ∃ (K : Set (I × I)) (e : X ≃ₜ K),
@@ -88,7 +88,7 @@ def HasSquareChart {X : Type*} [TopologicalSpace X] (o x y z : X) : Prop :=
 `o,x,y,z`, they have no such chart in order `o,y,z,x`. In the latter chart the bottom and top
 sides would join two pairs that are opposite corners in the first.
 
-Sources: Rhodes, Banos, Xu and Ané, *Identifying circular orders for blobs in phylogenetic
+Sources: Rhodes, Baños, Xu and Ané, *Identifying circular orders for blobs in phylogenetic
 networks*, arXiv:2402.11693, proof of Theorem 4.1; the square-chart obstruction is derived here. -/
 theorem HasSquareChart.not_interlaced {X : Type*} [TopologicalSpace X] {o x y z : X}
     (h : HasSquareChart o x y z) : ¬ HasSquareChart o y z x := by
@@ -140,11 +140,13 @@ private theorem ranks_eq_or_rev {A : Type*} {n : ℕ} (r s : A ≃ Fin n)
     exact h (r.symm i) (r.symm k) (r.symm j) (by simpa only [r.apply_symm_apply] using hstrict)
   rcases monotone_or_antitone_iff_uIcc.mpr hbetween with hm | ha
   · left
-    ext a
+    apply Equiv.ext
+    intro a
     simpa [f] using monotone_perm_eq f hm (r a)
   · right
     have hm : Monotone (f.trans Fin.revPerm) := Fin.rev_anti.comp ha
-    ext a
+    apply Equiv.ext
+    intro a
     have hh := congrArg Fin.rev (monotone_perm_eq (f.trans Fin.revPerm) hm (r a))
     simpa [f, Fin.revPerm] using hh
 
@@ -154,7 +156,7 @@ Suppose that for *each* rank and every triple with `b` strictly between `a` and 
 a frontier square chart of `X` with `o,v a,v b,v c` at successive corners. Then the ranks are
 identical or one is the reversal of the other. Cutting at `o` has removed cyclic shifts.
 
-Sources: Rhodes, Banos, Xu and Ané, *Identifying circular orders for blobs in phylogenetic
+Sources: Rhodes, Baños, Xu and Ané, *Identifying circular orders for blobs in phylogenetic
 networks*, arXiv:2402.11693, Definition 6 and proof of Theorem 4.1; chart formulation here. -/
 theorem ranks_eq_or_reverse_of_square_charts {X A : Type*} [TopologicalSpace X] {n : ℕ}
     (o : X) (v : A → X) (r s : A ≃ Fin n)
@@ -165,7 +167,7 @@ theorem ranks_eq_or_reverse_of_square_charts {X A : Type*} [TopologicalSpace X] 
   intro a b c hb
   have hba : b ≠ a := by rintro rfl; exact left_notMem_uIoo hb
   have hbc : b ≠ c := by rintro rfl; exact right_notMem_uIoo hb
-  have hac : a ≠ c := by rintro rfl; simpa using hb
+  have hac : a ≠ c := by rintro rfl; simp at hb
   have h₁ := s.injective.ne hba
   have h₂ := s.injective.ne hbc
   have h₃ := s.injective.ne hac
