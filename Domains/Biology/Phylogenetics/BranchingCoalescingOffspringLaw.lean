@@ -327,7 +327,8 @@ private theorem convergent_error (r : Rates) (z : unitInterval) (n k : ℕ) :
 /-- For positive rates `α, β, μ`, any starting level `k + 1`, and `z ∈ [0,1]`, the
 finite continued fractions with zero terminal tail converge to the probability generating
 function of the number of mutations before the chain first reaches `k`. Taking `k = 0`
-gives the offspring generating function of the founding color.
+gives the offspring generating function of the founding color. This convergence statement is on
+the real interval `[0,1]`; `offspring_pgf_pole` continues the power series, not its approximants.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5, continued fraction on `[0,1]`.
 -/
@@ -454,17 +455,21 @@ of mutations of the founding color is `μ` times the sum for `j ≥ 1` of the pr
 of `1 / (α + μ + iβ)` over `0 ≤ i < j`. The sum converges to a finite real number.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5, mean formula. -/
-theorem mean_offspring (r : Rates) : GaltonWatson.mean (r.offspring 0).toMeasure = ENNReal.ofReal
-    (r.mutation * ∑' n : ℕ, ∏ i ∈ range (n + 1), (r.death + r.mutation + i * r.coal)⁻¹) := by
-  rw [GaltonWatson.mean, lintegral_offspring]
-  have he := ENNReal.ofReal_tsum_of_nonneg (r.mark_nonneg 0) (r.mark_summable 0)
-  have hc := r.mean_eq_cap 0
-  change (∑' t, (marks t : ℝ≥0∞) * ENNReal.ofReal (r.weight t 0)) = _
-  calc
-    _ = ∑' t, ENNReal.ofReal (r.markTerm 0 t) := tsum_congr fun t => by
-      simp [markTerm, mul_comm]
-    _ = ENNReal.ofReal (r.meanMarks 0) := he.symm
-    _ = _ := by rw [hc]; simp [cap, ratioProd, rho]
+theorem mean_offspring (r : Rates) :
+    Summable (fun n : ℕ => ∏ i ∈ range (n + 1), (r.death + r.mutation + i * r.coal)⁻¹) ∧
+      GaltonWatson.mean (r.offspring 0).toMeasure = ENNReal.ofReal
+        (r.mutation * ∑' n : ℕ, ∏ i ∈ range (n + 1), (r.death + r.mutation + i * r.coal)⁻¹) := by
+  refine ⟨?_, ?_⟩
+  · simpa only [ratioProd, rho, Nat.zero_add] using (summable_nat_add_iff 1).2 (r.prod_summable 0)
+  · rw [GaltonWatson.mean, lintegral_offspring]
+    have he := ENNReal.ofReal_tsum_of_nonneg (r.mark_nonneg 0) (r.mark_summable 0)
+    have hc := r.mean_eq_cap 0
+    change (∑' t, (marks t : ℝ≥0∞) * ENNReal.ofReal (r.weight t 0)) = _
+    calc
+      _ = ∑' t, ENNReal.ofReal (r.markTerm 0 t) := tsum_congr fun t => by
+        simp [markTerm, mul_comm]
+      _ = ENNReal.ofReal (r.meanMarks 0) := he.symm
+      _ = _ := by rw [hc]; simp [cap, ratioProd, rho]
 
 private theorem zero_support (r : Rates) : 0 ∈ (r.offspring 0).support := by
   apply (PMF.mem_support_map_iff ..).2
@@ -487,7 +492,7 @@ theorem extinction_iff (r : Rates) : GaltonWatson.extinctionProb (r.offspring 0)
     have hs := (PMF.apply_eq_one_iff _ _).1 h
     have hz := r.zero_support
     simp [hs] at hz
-  rw [GaltonWatson.extinctionProb_eq_one_iff _ hne, r.mean_offspring]
+  rw [GaltonWatson.extinctionProb_eq_one_iff _ hne, r.mean_offspring.2]
   rw [← ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal_iff zero_le_one]
 
 private theorem pow_integrable_of_bound (r : Rates) (k : ℕ) {z U : ℝ} (hz : 0 ≤ z)

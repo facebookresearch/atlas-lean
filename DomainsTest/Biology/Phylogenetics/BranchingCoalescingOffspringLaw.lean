@@ -44,7 +44,7 @@ example : MathlibExt.Probability.GaltonWatson.mean (factorialRates.offspring 0).
   have he := hs.summable.tsum_eq_zero_add
   rw [hs.tsum_eq] at he
   simp only [Nat.factorial_zero, Nat.cast_one, inv_one] at he
-  rw [Rates.mean_offspring]
+  rw [factorialRates.mean_offspring.2]
   congr 1
   norm_num only [factorialRates, show 1 / 2 + 1 / 2 = (1 : ℝ) by norm_num, mul_one, hp]
   linarith
