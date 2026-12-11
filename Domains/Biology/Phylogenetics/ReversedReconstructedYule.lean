@@ -374,16 +374,37 @@ successive calendar waits are differences of transformed sums, not transforms of
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §3.1.2, Algorithm 1. -/
 theorem joint_event_times (p : Parameters) (n : ℕ) :
     let P := Measure.pi (fun i : Fin n => expMeasure ((n - (i : ℕ) : ℕ) : ℝ))
-    let waits := fun z : Fin n → ℝ => List.ofFn (fun i => max 0 (z i))
-    P.map (fun z (k : Fin (n + 1)) => ((waits z).take k).foldl (nextEvent p) 0) =
-      P.map (fun z (k : Fin (n + 1)) => p.inverseClock (((waits z).take k).sum)) := by
+    let waits := fun (z : Fin n → ℝ) (k : Fin (n + 1)) =>
+      ((List.finRange n).take k).map (fun i => max 0 (z i))
+    let record := fun f : Fin (n + 1) → ℝ => (f, fun i : Fin n => f i.succ - f i.castSucc)
+    IsProbabilityMeasure P ∧ HasLaw (fun z => record (fun k => (waits z k).foldl (nextEvent p) 0))
+      (P.map (fun z => record (fun k => p.inverseClock (waits z k).sum))) P := by
   dsimp only
-  congr 1
-  funext z k
-  rw [fold_event_times p _ _ (le_refl 0), p.clock_zero, zero_add]
-  intro e he
-  obtain ⟨i, rfl⟩ := List.mem_ofFn.mp (List.mem_of_mem_take he)
-  exact le_max_left _ _
+  constructor
+  · have (i : Fin n) : IsProbabilityMeasure (expMeasure ((n - (i : ℕ) : ℕ) : ℝ)) :=
+      isProbabilityMeasure_expMeasure (Nat.cast_pos.mpr (Nat.sub_pos_of_lt i.isLt))
+    infer_instance
+  · have h (l : List (Fin n)) (z : Fin n → ℝ) :
+        (l.map (fun i => max 0 (z i))).foldl (nextEvent p) 0 =
+          p.inverseClock (l.map (fun i => max 0 (z i))).sum := by
+      rw [fold_event_times p _ _ (le_refl 0), p.clock_zero, zero_add]
+      intro x hx
+      obtain ⟨i, _, rfl⟩ := List.mem_map.mp hx
+      exact le_max_left _ _
+    simp only [h]
+    have hm (l : List (Fin n)) : Measurable fun z : Fin n → ℝ =>
+        (l.map (fun i => max 0 (z i))).sum := by
+      induction l with
+      | nil => simpa only [List.map_nil, List.sum_nil] using
+          (measurable_const : Measurable (fun _ : Fin n → ℝ => (0 : ℝ)))
+      | cons i l ih =>
+        simpa only [List.map_cons, List.sum_cons] using
+          (measurable_const.max (measurable_pi_apply i)).add ih
+    have hi : Measurable p.inverseClock := by unfold Parameters.inverseClock; fun_prop
+    have H (k : Fin (n + 1)) := hi.comp (hm ((List.finRange n).take k))
+    apply hasLaw_map
+    exact ((Measurable.of_eval H).prodMk (Measurable.of_eval fun i : Fin n =>
+      (H i.succ).sub (H i.castSucc))).aemeasurable
 
 /-- Changing the birth, death, and sampling parameters while preserving both `λ−μ` and `ψλ`
 preserves the entire reversed reconstructed count path under the same thresholds, for every
@@ -470,6 +491,7 @@ private theorem pendantCDF_eq (p : Parameters) {n : ℕ} (hn : 2 ≤ n) {t : ℝ
       have hj : reconstructed p z t ≤ n := by
         simpa only [reconstructed, survivors, Nat.card_fin] using
           (Set.ncard_le_card {i : Fin n | (∫ x in (0 : ℝ)..t, p.rate x) < z i})
+      change pendantUnmerged (reconstructed p z t) n = X z * (X z - 1) / _
       rw [pendantUnmerged_eq hn _ hj, Nat.cast_choose_two, Nat.cast_choose_two]
       dsimp only [X]
       ring
@@ -494,7 +516,7 @@ theorem pendant_density (p : Parameters) {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht 
     rw [mul_add, ← mul_assoc, mul_div_cancel₀ _ p.hr.ne']
     unfold Parameters.growth Parameters.sampledBirth
     ring
-  simp only [Pi.neg_apply, Pi.pow_apply, hden, Parameters.clock, exp_neg,
+  simp only [Pi.neg_apply, Nat.reduceSub, pow_one, hden, Parameters.clock, exp_neg,
     exp_log (p.denom_pos ht), Parameters.rate]
   field_simp [p.hr.ne', (p.denom_pos ht).ne'] <;> ring
 
