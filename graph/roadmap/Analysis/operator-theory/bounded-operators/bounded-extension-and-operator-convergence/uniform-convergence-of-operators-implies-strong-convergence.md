@@ -11,4 +11,4 @@ Let $X$ and $Y$ be normed spaces over the same field $\mathbb{R}$ or $\mathbb{C}
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Theorem 5.45, §5.5, p. 111, in the [authors' chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§5.5, Theorem 5.45, p. 111](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=22). The theorem states that operator-norm convergence implies strong convergence; its proof is posed as an exercise in the paragraph preceding Theorem 5.45.

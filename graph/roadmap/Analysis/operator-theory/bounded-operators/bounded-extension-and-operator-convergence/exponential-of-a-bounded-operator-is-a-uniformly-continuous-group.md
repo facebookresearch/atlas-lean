@@ -29,7 +29,7 @@ A family $\{T(t) : t \in \mathbb{R}\}$ of bounded linear operators with these th
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Theorem 5.49, §5.5, p. 113, with the definition (5.17) of the exponential of a bounded operator on a Banach space and its absolute convergence, p. 112, and the name "one-parameter uniformly continuous group", p. 113, in the [authors' chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§5.5, (5.17) and the ensuing convergence comparison, p. 112; Theorem 5.49 and the definition following it, p. 113](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=23). The text gives the exponential series and its absolute convergence. The theorem states the three group properties and their proof is posed as an exercise in the same passage.
 
 ## Related topics
 
