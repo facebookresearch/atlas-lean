@@ -110,14 +110,14 @@ theorem boundedRateMaximum {d : ℕ} {μ lam f g : Fin d → ℝ} (p : Fin d →
     (hμ : 0 ≤ μ) (hl : 0 ≤ lam) (hfg : f ≤ g) :
     let qStar := fun i => thresholdRate (μ i) (lam i) (f i) (g i) (p i)
     let score := fun q : Fin d → ℝ => ∑ i, controlTerm (f i) (g i) (p i) (q i)
-    let best := ∑ i, μ i * max (f i - p i) 0 + lam i * max (p i - g i) 0
+    let best := ∑ i, (μ i * max (f i - p i) 0 + lam i * max (p i - g i) 0)
     qStar ∈ Set.Icc (-μ) lam ∧ score qStar = best ∧
       IsGreatest (score '' Set.Icc (-μ) lam) best := by
   dsimp only
   have hs := fun i => thresholdRate_spec (p := p i) (hμ i) (hl i) (hfg i)
   have hb : (fun i => thresholdRate (μ i) (lam i) (f i) (g i) (p i)) ∈ Set.Icc (-μ) lam :=
     ⟨fun i => (hs i).1.1, fun i => (hs i).1.2⟩
-  have he := Finset.sum_congr (s := Finset.univ) rfl (fun i _ => (hs i).2)
+  have he := Finset.sum_congr (s₁ := Finset.univ) rfl (fun i _ => (hs i).2)
   refine ⟨hb, he, ⟨_, hb, he⟩, ?_⟩
   rintro _ ⟨q, hq, rfl⟩
   exact Finset.sum_le_sum fun i _ => controlTerm_le (hμ i) (hl i) (hq.1 i) (hq.2 i)
@@ -137,7 +137,7 @@ noncomputable def hjbResidual {d : ℕ} (b : (Fin d → ℝ) → Fin d → ℝ)
   let p := fun i => fderiv ℝ φ x (e i)
   let h := fun i j => fderiv ℝ (fderiv ℝ φ) x (e i) (e j)
   (∑ i, b x i * p i) + (∑ i, ∑ j, (∑ k, σ x i k * σ x j k) * h j i) / 2 - δ * φ x +
-    ∑ i, μ i * max (f x i - p i) 0 + lam i * max (p i - g x i) 0
+    ∑ i, (μ i * max (f x i - p i) 0 + lam i * max (p i - g x i) 0)
 
 /-- For finitely many species at `x`, assume `δ ≥ 0`, the fixed prices `fᵢ` are nonnegative,
 `zᵢ ≤ U` for every `i`, and the drift sum `∑ᵢ (bᵢ - δ(xᵢ - U))fᵢ` is strictly negative.
@@ -184,8 +184,8 @@ def IsPopulationState (P : Measure Ω) (F : Filtration ℝ≥0 m) (W : PROC)
 coordinates under `P` and its vector increments after `s` are independent of `F s`. The drift
 and noise are locally Lipschitz on the closed orthant and vanish at zero. From each nonnegative
 initial state there is a global nonnegative uncontrolled solution, unique up to
-indistinguishability; from strictly positive starts it stays strictly positive. On the closed orthant `f, g`
-are continuous and non-increasing in the product order and `0 < fᵢ(x) < gᵢ(x)` for each species.
+indistinguishability; from strictly positive starts it stays strictly positive. On the closed
+orthant `f, g` are continuous and non-increasing in the product order and `0 < fᵢ(x) < gᵢ(x)` for each species.
 The probability and usual-filtration conditions are supplied separately in the targets.
 
 Sources: Hening and Tran, [§2, (2.1) and Assumption 2.1](https://arxiv.org/abs/1911.00734).
@@ -246,8 +246,8 @@ noncomputable def attainableProfits (P : Measure Ω) (F : Filtration ℝ≥0 m) 
     let cash := fun (price : VEC → VEC) (i : Fin d) (ω : Ω) (t : ℝ) =>
       Real.exp (-δ * t) * price (prev ω t) i
     let profit := fun ω => ∑ i : Fin d,
-      (∫ t in Ici (0 : ℝ), cash f i ω t ∂(Y ω i).measure) -
-      (∫ t in Ici (0 : ℝ), cash g i ω t ∂(Z ω i).measure)
+      ((∫ t in Ici (0 : ℝ), cash f i ω t ∂(Y ω i).measure) -
+       (∫ t in Ici (0 : ℝ), cash g i ω t ∂(Z ω i).measure))
     (∀ᵐ ω ∂P, ∀ t < (0 : ℝ), ∀ i, Y ω i t = 0 ∧ Z ω i t = 0) ∧
       Adapted F (fun (t : ℝ≥0) ω i => Y ω i (t : ℝ)) ∧
       Adapted F (fun (t : ℝ≥0) ω i => Z ω i (t : ℝ)) ∧
