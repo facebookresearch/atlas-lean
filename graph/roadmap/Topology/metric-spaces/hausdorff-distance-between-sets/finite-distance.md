@@ -1,6 +1,6 @@
 # Finiteness for bounded nonempty sets
 
-Let $X$ be a pseudometric space. If $A$ and $B$ are both nonempty bounded subsets of $X$, their [extended Hausdorff distance](extended-distance.md) is finite: $D(A,B)<\infty$.
+Let $X$ be a pseudometric space. If $A$ and $B$ are both nonempty bounded subsets of $X$, their [Extended Hausdorff distance](extended-distance.md) is finite: $D(A,B)<\infty$.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Real-valued Hausdorff distance
 
-Let $A$ and $B$ be arbitrary subsets of a pseudometric space $X$. Write $D(A,B)$ for their [extended Hausdorff distance](extended-distance.md). The real-valued Hausdorff distance $H(A,B)$ is $D(A,B)$ regarded as a real number when it is finite, and is defined to be $0$ when $D(A,B)=\infty$. This convention also applies when exactly one set is empty.
+Let $A$ and $B$ be arbitrary subsets of a pseudometric space $X$. Write $D(A,B)$ for their [Extended Hausdorff distance](extended-distance.md). The real-valued Hausdorff distance $H(A,B)$ is $D(A,B)$ regarded as a real number when it is finite, and is defined to be $0$ when $D(A,B)=\infty$. This convention also applies when exactly one set is empty.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Nonnegativity of the Hausdorff distance
 
-For every two subsets $A$ and $B$ of a pseudometric space, the [real-valued Hausdorff distance](real-distance.md) satisfies $0\le H(A,B)$. The sets may be empty or unbounded; $H$ uses the value zero when the extended distance is infinite.
+For every two subsets $A$ and $B$ of a pseudometric space, the [Real-valued Hausdorff distance](real-distance.md) satisfies $0\le H(A,B)$. The sets may be empty or unbounded; $H$ uses the value zero when the extended distance is infinite.
 
 ## Sources
 
