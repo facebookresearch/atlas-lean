@@ -191,8 +191,9 @@ For every $n\ge0$, the inclusion $J_n(X)\to J_{n+1}(X)$ is a closed embedding if
 if the basepoint is closed in $X$. Here finite powers have the ordinary product topology.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, before Proposition 3.22, p. 224, for inclusions as subcomplexes in the
-CW setting. The characterization for arbitrary based spaces is derived here. -/
+online edition, §3.2, before Proposition 3.22, p. 224, for stage inclusions as subcomplexes
+when the basepoint is a 0-cell. The closed-embedding criterion for ordinary powers is derived
+here. -/
 theorem isClosedEmbedding_inclusion_iff (n : ℕ) :
     IsClosedEmbedding (inclusion e n) ↔ IsClosed ({e} : Set X) := by
   refine ⟨fun h => ?_, fun he => closed_inclusion e he n⟩
@@ -220,7 +221,7 @@ $X^{n+1}$ obtained by collapsing its fat wedge to a point and making no further 
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, Chapter 0, p. 10, for the binary smash product, and proof of Proposition 4I.2,
-p. 468, for the smash powers of a based CW complex. Here ordinary product topologies are used. -/
+p. 468, for smash powers in the connected CW setting. Here ordinary product topologies are used. -/
 abbrev SmashPowerSucc (n : ℕ) := Quotient (collapseRelation (fatWedge e (n + 1)))
 
 /-- **Quotient of a finite James stage by its predecessor.**
@@ -228,7 +229,8 @@ The $(n+1)$st filtration quotient is $J_{n+1}(X)$ with the entire image of $J_n(
 to a single point, with its quotient topology.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, proof of Proposition 4I.2, p. 468, for the filtration of the James construction. -/
+online edition, proof of Proposition 4I.2, p. 468, for the layers of the connected CW filtration.
+The ordinary-product quotient is used here. -/
 abbrev Layer (n : ℕ) := Quotient (collapseRelation (range (inclusion e n)))
 
 private def toLayer (n : ℕ) : C(Fin (n + 1) → X, Layer e n) :=
@@ -325,8 +327,8 @@ letter of a representative. Words already in the preceding stage still represent
 collapsed point in the target.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, proof of Proposition 4I.2, p. 468, for the filtration quotients in the CW
-setting. The maps between ordinary-product filtration quotients are derived here. -/
+online edition, proof of Proposition 4I.2, p. 468, for the filtration quotients in the connected
+CW setting. The maps between ordinary-product filtration quotients are derived here. -/
 @[no_expose] def mapLayer (n : ℕ) : C(Layer e n, Layer d n) :=
   collapseMap (mapStage e f hf (n + 1)) (by
     rintro _ ⟨z, rfl⟩; exact ⟨_, (mapStage_inclusion e f hf z).symm⟩)
@@ -341,8 +343,8 @@ positive smash powers. A tuple maps to the basepoint whenever at least one of it
 maps to the target basepoint.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, proof of Proposition 4I.2, p. 468, for the smash-power model in the CW setting.
-The induced maps for ordinary finite powers are derived here. -/
+online edition, proof of Proposition 4I.2, p. 468, for the smash-power model in the connected CW
+setting. The induced maps for ordinary finite powers are derived here. -/
 @[no_expose] def mapSmash (n : ℕ) : C(SmashPowerSucc e n, SmashPowerSucc d n) :=
   collapseMap (⟨fun t : Fin (n + 1) → X => f ∘ t,
     continuous_pi fun i => f.continuous.comp (continuous_apply i)⟩ : C(_, Fin (n + 1) → Y)) (by
