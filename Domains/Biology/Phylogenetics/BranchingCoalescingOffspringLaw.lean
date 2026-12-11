@@ -50,20 +50,20 @@ structure Rates where
   /-- Half the merge rate per unordered pair of the same color. -/
   coal : ℝ
   /-- Mutation rate per lineage. -/
-  mut : ℝ
+  mutation : ℝ
   death_pos : 0 < death
   coal_pos : 0 < coal
-  mut_pos : 0 < mut
+  mutation_pos : 0 < mutation
 
 namespace Rates
 
 variable (r : Rates)
 
-private def rho (k : ℕ) : ℝ := r.death + r.mut + k * r.coal
+private def rho (k : ℕ) : ℝ := r.death + r.mutation + k * r.coal
 
 private theorem rho_pos (k : ℕ) : 0 < r.rho k := by
   unfold rho
-  linarith [r.death_pos, r.mut_pos, mul_nonneg (Nat.cast_nonneg (α := ℝ) k) r.coal_pos.le]
+  linarith [r.death_pos, r.mutation_pos, mul_nonneg (Nat.cast_nonneg (α := ℝ) k) r.coal_pos.le]
 
 -- A finite first passage from j to j-1. The Boolean marks a mutation on a down-step.
 private inductive Excursion where
@@ -112,7 +112,7 @@ private theorem sum_succ (f : Excursion → ℝ) (d : ℕ) :
     Equiv.coe_fn_mk, Equiv.toEmbedding_apply, Sum.elim_inl, Sum.elim_inr]
 
 private def weight : Excursion → ℕ → ℝ
-  | .down b, k => (if b then r.mut else r.death + k * r.coal) / (1 + r.rho k)
+  | .down b, k => (if b then r.mutation else r.death + k * r.coal) / (1 + r.rho k)
   | .up x y, k => weight x (k + 1) * weight y k / (1 + r.rho k)
 
 private theorem weight_nonneg (t : Excursion) (k : ℕ) : 0 ≤ r.weight t k := by
@@ -120,7 +120,7 @@ private theorem weight_nonneg (t : Excursion) (k : ℕ) : 0 ≤ r.weight t k := 
   | down b =>
     have := r.death_pos
     have := r.coal_pos
-    have := r.mut_pos
+    have := r.mutation_pos
     have := r.rho_pos k
     cases b <;> simp only [weight, Bool.false_eq_true, ite_false, ite_true] <;> positivity
   | up x y ihx ihy => exact div_nonneg (mul_nonneg (ihx _) (ihy _)) (by linarith [r.rho_pos k])
@@ -133,7 +133,7 @@ private theorem partialG_nonneg (d k : ℕ) {z : ℝ} (hz : 0 ≤ z) : 0 ≤ r.p
   sum_nonneg fun t _ => mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz _)
 
 private theorem partialG_step (d k : ℕ) (z : ℝ) :
-    r.partialG (d + 1) k z = (r.death + k * r.coal + r.mut * z +
+    r.partialG (d + 1) k z = (r.death + k * r.coal + r.mutation * z +
       r.partialG d (k + 1) z * r.partialG d k z) / (1 + r.rho k) := by
   unfold partialG
   rw [sum_succ]
@@ -151,7 +151,7 @@ private theorem partialG_le_one (d k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : �
     rw [partialG_step, div_le_iff₀ (by linarith [r.rho_pos k])]
     have hp := mul_le_mul (ih (k + 1)) (ih k) (r.partialG_nonneg d k hz.1) (by norm_num)
     unfold rho
-    linarith [mul_le_mul_of_nonneg_left hz.2 r.mut_pos.le]
+    linarith [mul_le_mul_of_nonneg_left hz.2 r.mutation_pos.le]
 
 private def gen (k : ℕ) (z : ℝ) : ℝ := ∑' t, r.gfTerm k z t
 
@@ -176,9 +176,9 @@ private theorem gen_mem (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
     ⟨r.partialG_nonneg d k hz.1, r.partialG_le_one d k hz⟩)
 
 private theorem gen_step (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
-    r.gen k z * (1 + r.rho k - r.gen (k + 1) z) = r.death + k * r.coal + r.mut * z := by
+    r.gen k z * (1 + r.rho k - r.gen (k + 1) z) = r.death + k * r.coal + r.mutation * z := by
   have h := (r.gen_limit k hz).comp (tendsto_add_atTop_nat 1)
-  have h' := (tendsto_const_nhds (x := r.death + k * r.coal + r.mut * z)).add
+  have h' := (tendsto_const_nhds (x := r.death + k * r.coal + r.mutation * z)).add
     ((r.gen_limit (k + 1) hz).mul (r.gen_limit k hz))
   have he : r.gen k z = _ := tendsto_nhds_unique h
     ((h'.div_const (1 + r.rho k)).congr (fun d => (r.partialG_step d k z).symm))
@@ -188,7 +188,7 @@ private theorem gen_step (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
 private def ratioProd (k n : ℕ) : ℝ := ∏ i ∈ range n, (r.rho (k + i))⁻¹
 
 private theorem prod_nonneg (k n : ℕ) : 0 ≤ r.ratioProd k n :=
-  prod_nonneg fun i _ => (inv_pos.mpr (r.rho_pos _)).le
+  Finset.prod_nonneg fun i _ => (inv_pos.mpr (r.rho_pos _)).le
 
 private theorem prod_summable (k : ℕ) : Summable (r.ratioProd k) := by
   apply summable_of_ratio_norm_eventually_le (r := (1 / 2 : ℝ)) (by norm_num)
@@ -197,7 +197,7 @@ private theorem prod_summable (k : ℕ) : Summable (r.ratioProd k) := by
   have hρ : 2 ≤ r.rho (k + n) := by
     have h := (div_le_iff₀ r.coal_pos).mp (hN.trans (Nat.cast_le.mpr hn))
     simp only [rho, Nat.cast_add, add_mul]
-    linarith [r.death_pos, r.mut_pos, mul_nonneg (Nat.cast_nonneg (α := ℝ) k) r.coal_pos.le]
+    linarith [r.death_pos, r.mutation_pos, mul_nonneg (Nat.cast_nonneg (α := ℝ) k) r.coal_pos.le]
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (r.prod_nonneg _ _),
     abs_of_nonneg (r.prod_nonneg _ _)]
   unfold ratioProd
@@ -208,8 +208,11 @@ private theorem prod_summable (k : ℕ) : Summable (r.ratioProd k) := by
 private theorem prod_shift (k n : ℕ) :
     r.ratioProd k (n + 1) = (r.rho k)⁻¹ * r.ratioProd (k + 1) n := by
   simp only [ratioProd, prod_range_succ', Nat.add_zero]
-  simp_rw [show ∀ i, k + (i + 1) = k + 1 + i by omega]
-  ring
+  rw [mul_comm]
+  congr 1
+  apply prod_congr rfl
+  intro i _
+  rw [show k + (i + 1) = k + 1 + i by omega]
 
 private theorem gen_one (k : ℕ) : r.gen k 1 = 1 := by
   have h1 : (1 : ℝ) ∈ Set.Icc 0 1 := ⟨zero_le_one, le_rfl⟩
@@ -219,21 +222,21 @@ private theorem gen_one (k : ℕ) : r.gen k 1 = 1 := by
     | succ n ih =>
       rw [prod_shift, ← div_eq_inv_mul, le_div_iff₀ (r.rho_pos k)]
       have he := r.gen_step k h1
-      have hρ : r.death + k * r.coal + r.mut * 1 = r.rho k := by unfold rho; ring
+      have hρ : r.death + k * r.coal + r.mutation * 1 = r.rho k := by unfold rho; ring
       rw [hρ] at he
       nlinarith [ih (k + 1), mul_nonneg (sub_nonneg.mpr (r.gen_mem k h1).2)
         (sub_nonneg.mpr (r.gen_mem (k + 1) h1).2)]
-  have hle := le_of_tendsto_of_tendsto' (a := 1 - r.gen k 1) (b := (0 : ℝ))
+  have hle : 1 - r.gen k 1 ≤ 0 := le_of_tendsto_of_tendsto'
     tendsto_const_nhds (r.prod_summable k).tendsto_atTop_zero (fun n => hb n k)
   linarith [(r.gen_mem k h1).2]
 
 private def historyLaw (k : ℕ) : PMF Excursion := by
   refine ⟨fun t => ENNReal.ofReal (r.weight t k), ?_⟩
-  have hs : Summable (fun t => r.weight t k) := by
-    simpa [gfTerm] using r.gfTerm_summable k (z := 1) ⟨zero_le_one, le_rfl⟩
+  have hh (t : Excursion) : r.gfTerm k 1 t = r.weight t k := by simp [gfTerm]
+  have hs := (r.gfTerm_summable k (z := 1) ⟨zero_le_one, le_rfl⟩).congr hh
   apply CompleteLattice.summable.hasSum_iff.2
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun t => r.weight_nonneg t k) hs]
-  simpa [gen, gfTerm] using congrArg ENNReal.ofReal (r.gen_one k)
+  simpa only [gen, hh, ENNReal.ofReal_one] using congrArg ENNReal.ofReal (r.gen_one k)
 
 /-- With positive rates `α, β, μ`, the distribution of the number of mutations before the
 embedded lineage chain first goes from `k + 1` to `k`. Each upward step at level `j` starts
@@ -241,7 +244,7 @@ an excursion at `j + 1` before resuming at `j`; a downward step is marked with p
 `μ / (α + μ + (j - 1)β)`. At `k = 0` the count is the offspring of one color.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §2.2, proof of Theorem 2.5. -/
-def offspring (k : ℕ) : PMF ℕ := (r.historyLaw k).map marks
+@[no_expose] def offspring (k : ℕ) : PMF ℕ := (r.historyLaw k).map marks
 
 end Rates
 
