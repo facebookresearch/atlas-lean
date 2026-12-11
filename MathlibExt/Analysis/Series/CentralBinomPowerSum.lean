@@ -38,8 +38,12 @@ private lemma conv_symm_succ (N : ℕ) :
   simp only [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Prod.swap_prod_mk] at h
   simpa only [mul_comm (Nat.centralBinom (N - _)) (Nat.centralBinom _)] using h
 
-/-- Convolution of central binomial coefficients equals `4 ^ n`. -/
-private lemma conv_centralBinom (n : ℕ) :
+/-- **Self-convolution of the central binomial coefficients.** For $n\ge0$,
+$\sum_{k=0}^n\binom{2k}{k}\binom{2(n-k)}{n-k}=4^n$.
+
+Source: Durrett, *Probability: Theory and Examples*, 5th ed., [§4.9, Lemma 4.9.4, p. 265](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=273),
+whose last-visit probabilities give this identity after summation. -/
+theorem centralBinom_self_convolution (n : ℕ) :
     ∑ k ∈ Finset.range (n + 1), Nat.centralBinom k * Nat.centralBinom (n - k) = 4 ^ n := by
   induction n with
   | zero => simp
@@ -187,7 +191,7 @@ private lemma base_sq (x : ℝ) (hx : |x| < 1 / 4) :
       intro k hk
       simp only [Finset.mem_range, Nat.lt_succ_iff] at hk
       rw [Nat.cast_mul, mul_mul_mul_comm, ← pow_add, Nat.add_sub_cancel' hk]
-    rw [Finset.sum_congr rfl hpt, ← Finset.sum_mul, ← Nat.cast_sum, conv_centralBinom n]
+    rw [Finset.sum_congr rfl hpt, ← Finset.sum_mul, ← Nat.cast_sum, centralBinom_self_convolution n]
     push_cast
     ring
   rw [hCS, tsum_congr (fun n => hanti n),
