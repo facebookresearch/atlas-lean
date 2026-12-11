@@ -90,8 +90,8 @@ workflow's or other shared login), by a maintainer, someone with write access,
 an agent one of them runs, or a reviewer the maintainers have vetted for it.
 An approval counts for the merge queue when it is at the exact head and its
 approver is a code owner (CODEOWNERS at the PR's base) of every changed path
-that CODEOWNERS covers; for a pull request that changes no covered path, any
-approval allowed above counts.
+that CODEOWNERS covers; for a pull request that changes no covered path, an
+approval by someone with write access to the repository counts.
 
 - Its approver authored and committed none of its commits and is on no side
   that did (a person and the agents acting for them count as one side).
