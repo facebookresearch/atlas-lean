@@ -8,11 +8,13 @@ Each worker brings two attributes, $H$ and $L$, to the workplace, and a worker o
 - **Endowments.** The distribution of worker types $(s, l)$ is a distribution function $F_{sl}$ with density $f_{sl}$. For many results the source assumes $(s, l)$ bivariate normal with means $(\mu, 0)$, standard deviations $\sigma_s, \sigma_l$ and correlation $\rho$.
 - **Output and equilibrium.** With a continuum of industries, output is measured per unit of $s$: the output of industry $i = i(s)$ is $Y(i) = \int_{-\infty}^{\infty}e^{t(s, i) + l}f_{sl}(s, l)\,dl$, the tasks performed by the workers of type $s$, who all choose $i(s)$. Product markets are perfectly competitive and clear internationally with no trade barriers, so all countries face the same prices $p(i)$, which equate industry supplies with industry demands and balance trade.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No page: the statement is self-contained.
 
-## Proof depends on
+Proof prerequisites:
 
 No page: a definition has no proof.
 
