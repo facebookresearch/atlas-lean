@@ -36,9 +36,10 @@ private abbrev J : Subgroup D := {
   one_mem' := by decide
   mul_mem' := by decide +kernel
   inv_mem' := by decide +kernel }
-private instance : DecidablePred (· ∈ H) := fun x =>
+private instance famqInst1 : DecidablePred (· ∈ H) := fun x =>
   inferInstanceAs (Decidable (x.toAdd.1+2*x.toAdd.2=0))
-private instance : DecidablePred (· ∈ J) := fun x => inferInstanceAs (Decidable (2*x.toAdd.1=0))
+private instance famqInst2 : DecidablePred (· ∈ J) :=
+  fun x => inferInstanceAs (Decidable (2*x.toAdd.1=0))
 private abbrev diag : D := Multiplicative.ofAdd (2,1)
 
 private lemma Hdiag : H=Subgroup.zpowers diag := by
