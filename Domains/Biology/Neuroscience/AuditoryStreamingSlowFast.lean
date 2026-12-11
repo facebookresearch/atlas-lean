@@ -56,8 +56,8 @@ theorem thresholdTone_on {p t : ℝ} {k : ℕ}
       linarith [h.1, ht.2]
   have hs := hasSum_single (f := fun j : ℕ =>
     if t ∈ Icc (2 * (j : ℝ) + p) (2 * (j : ℝ) + p + 1 / 4) then (1 / 2 : ℝ) else 0)
-    k (fun j hj => if_neg (hoff j hj))
-  simpa only [thresholdTone, if_pos ht] using hs.tsum_eq
+    k (fun j hj => ite_eq_right (hoff j hj))
+  simpa only [thresholdTone, ite_eq_left ht] using hs.tsum_eq
 
 private theorem thresholdTone_le (p t : ℝ) : thresholdTone p t ≤ 1 / 2 := by
   by_cases h : ∃ k : ℕ, t ∈ Icc (2 * (k : ℝ) + p) (2 * (k : ℝ) + p + 1 / 4)
@@ -65,7 +65,8 @@ private theorem thresholdTone_le (p t : ℝ) : thresholdTone p t ≤ 1 / 2 := by
     exact (thresholdTone_on hk).le
   · have hoff (k : ℕ) : t ∉ Icc (2 * (k : ℝ) + p) (2 * (k : ℝ) + p + 1 / 4) :=
       fun hk => h ⟨k, hk⟩
-    simp [thresholdTone, hoff]
+    simp only [thresholdTone, hoff, ↓reduceIte, tsum_zero]
+    norm_num
 
 /-- With positive time constants `τ, τi`, the four real traces solve the delayed system for
 `t ≥ 0` if each rate has derivative `(-u + H(a uOther - b sOther(t-D) + i))/τ` and each
@@ -100,7 +101,7 @@ theorem silent_trajectory_at_threshold :
   let s : ℝ → ℝ := fun t => Real.exp (-(t + 1 / 2))
   have hoff (p t : ℝ) : firingGain (1 / 2)
       (2 * 0 - 1 * s (t - 1 / 2) + thresholdTone p t) = 0 := by
-    apply if_neg
+    apply ite_eq_right
     have hpos : 0 < s (t - 1 / 2) := Real.exp_pos _
     linarith [thresholdTone_le p t]
   refine ⟨?_, ?_, fun t _ p _ => hoff p t, ?_⟩
@@ -113,7 +114,7 @@ theorem silent_trajectory_at_threshold :
       simpa only [neg_zero, add_zero, zero_div] using (hasDerivAt_const t (0 : ℝ))
     have hder : HasDerivAt s (-s t) t := by
       simpa [s] using (((hasDerivAt_id t).add_const (1 / 2 : ℝ)).neg.exp)
-    have hz : firingGain (1 / 2) 0 = 0 := if_neg (by norm_num)
+    have hz : firingGain (1 / 2) 0 = 0 := ite_eq_right (by norm_num)
     have hsyn : HasDerivAt s (firingGain (1 / 2) 0 * (1 - s t) / τ.val - s t / 1) t := by
       simpa only [hz, zero_mul, zero_div, div_one, zero_sub] using hder
     exact ⟨hrate 0, hrate 1, hsyn, hsyn⟩

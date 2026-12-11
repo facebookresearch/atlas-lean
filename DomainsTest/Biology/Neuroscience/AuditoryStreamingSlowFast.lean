@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum
 open Domains.Biology.Neuroscience.AuditoryStreaming
 
 -- At equality the bare gain fires. It is the residual inhibition that prevents firing.
-example : firingGain (1 / 2) (1 / 2) = 1 := if_pos le_rfl
+example : firingGain (1 / 2) (1 / 2) = 1 := ite_eq_left le_rfl
 
 -- The first A tone ends at 1/4, and the second B tone starts at 3.
 example : thresholdTone 0 (1 / 4) = 1 / 2 :=
@@ -31,7 +31,7 @@ example : thresholdTone 1 0 = 0 := by
   have hoff (k : ℕ) : (0 : ℝ) ∉ Set.Icc (2 * (k : ℝ) + 1) (2 * (k : ℝ) + 1 + 1 / 4) := by
     intro hk
     linarith [hk.1, Nat.cast_nonneg (α := ℝ) k]
-  simp [thresholdTone, hoff]
+  simp only [thresholdTone, hoff, ↓reduceIte, tsum_zero]
 
 -- Even at full tone strength and for arbitrarily small fast time constants, a silent
 -- trajectory is compatible with both positive synaptic histories.
