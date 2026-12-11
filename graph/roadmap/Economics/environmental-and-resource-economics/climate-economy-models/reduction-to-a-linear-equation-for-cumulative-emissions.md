@@ -83,11 +83,13 @@ Then $\ddot S = \dot E = a\dot S - a\phi/\varphi + bS = a\dot S + bS - c$.
 
 The hypotheses (A1), (A2) and (BG) are approximations in the source. Nothing here asserts that they hold exactly along an optimal path, or that they are consistent with one another over a whole path.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The cumulative-emissions climate–economy model and its first-order conditions](cumulative-emissions-model-and-hamiltonian-first-order-conditions.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the page linked under Depends on.
 
