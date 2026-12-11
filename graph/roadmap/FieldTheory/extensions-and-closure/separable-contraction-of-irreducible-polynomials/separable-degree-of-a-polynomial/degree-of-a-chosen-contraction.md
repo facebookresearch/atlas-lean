@@ -4,7 +4,7 @@ Let $R$ be a commutative semiring and $q$ a natural number. Suppose $f\in R[X]$ 
 
 $$d=\operatorname{natdeg}(g).$$
 
-Here natural degree takes the value zero on the zero polynomial. This is a definition using a choice; it does not assert that every possible choice has the same degree.
+Here natural degree takes the value zero on the zero polynomial. This is a definition using a choice; it does not assert that every possible choice has the same degree. The convention for natural powers is $0^0=1$.
 
 ## Sources
 

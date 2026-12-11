@@ -4,7 +4,7 @@ Let $R$ be a commutative semiring and $q\in\mathbb N$. Suppose $g\in R[X]$ is a 
 
 $$\operatorname{natdeg}(f)=\operatorname{natdeg}(g)\,q^m.$$
 
-Both degrees are natural numbers, with degree zero assigned to the zero polynomial. The parameter $q$ need not be prime or positive.
+Both degrees are natural numbers, with degree zero assigned to the zero polynomial. The parameter $q$ need not be prime or positive. The convention for natural powers is $0^0=1$.
 
 ## Sources
 
