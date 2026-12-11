@@ -5153,6 +5153,7 @@
   "CSLibExt/Databases/InclusionDependencyChase": {"to": "ComputerScience/databases", "title": "Dependency reasoning"},
   "CSLibExt/Databases/InclusionDependencyCompleteness": {"to": "ComputerScience/databases", "title": "Dependencies and the chase"},
   "CSLibExt/Databases/InclusionDependencyProjection": {"to": "ComputerScience/databases", "title": "Dependencies and the chase"},
+  "CSLibExt/Databases/JoinEdgeCovers": {"to": "ComputerScience/databases", "title": "Join processing"},
   "CSLibExt/Databases/KRelation": {"to": "ComputerScience/databases", "title": "Provenance and incremental maintenance"},
   "CSLibExt/Databases/Matching": {"to": "ComputerScience/databases", "title": "Join processing"},
   "CSLibExt/Databases/MultivaluedDependencies": {"to": "ComputerScience/databases", "title": "Dependencies and the chase"},
