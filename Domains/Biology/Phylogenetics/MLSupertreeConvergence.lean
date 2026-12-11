@@ -1,0 +1,286 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import MathlibExt.MeasureTheory.Measure.PiWithDensity
+import MathlibExt.InformationTheory.MeasurePinsker
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+
+/-!
+# What quartet coverage can and cannot identify
+
+We use the pendant-inclusive BHV convention of Dinh and Ho, so the unrooted tripod is one
+Euclidean orthant, not the single point obtained by forgetting all pendant lengths. Its
+restriction to a pair has one edge, whose length is the sum of the two incident lengths.
+The observation model below uses actual continuous branch lengths. Every subset has a law,
+including subsets never sampled. The two parameter points have the same topology, not two
+different unrooted binary topologies on three leaves.
+
+Sources: V. Dinh and L. S. T. Ho, *Convergence of maximum likelihood supertree reconstruction*,
+AIMS Mathematics 6 (2021), 8854–8867, doi:10.3934/math.2021513, §§2–3. The three-taxon
+example and its two-bin densities are derived here, not asserted in the paper.
+-/
+
+@[expose] public section
+
+namespace Phylogenetics.Supertree
+
+open Finset MeasureTheory Set Filter
+open scoped ENNReal Topology
+
+/-- The number of the first `k` loci whose leaf set contains `q`.
+Hypotheses: the taxon type has decidable equality; `L` is a sequence of finite leaf sets.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Assumption 2.1. -/
+def coverCount {X : Type*} [DecidableEq X] (L : ℕ → Finset X) (k : ℕ) (q : Finset X) : ℕ :=
+  ((range k).filter fun i => q ⊆ L i).card
+
+/-- Every quartet occurs in at least `c k^γ` of the first `k` loci for `k ≥ K`.
+Hypotheses: finite leaf sets with decidable equality, real coefficients `c, γ`, and threshold `K`.
+Positivity and the lower bound on the exponent are imposed by callers.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Assumption 2.1. -/
+def QuartetCoverage {X : Type*} [DecidableEq X] (L : ℕ → Finset X) (c γ : ℝ) (K : ℕ) : Prop :=
+  ∀ k ≥ K, ∀ q : Finset X, q.card = 4 → c * (k : ℝ) ^ γ ≤ coverCount L k q
+
+/-- A bounded unrooted three-leaf tree is its three pendant lengths in the Euclidean cube `[0,2]³`.
+Hypotheses: leaves are labeled `0,1,2`; a zero length is allowed in the closed orthant.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2 (BHV orthants with pendant edges). -/
+abbrev Tripod := {x : EuclideanSpace ℝ (Fin 3) // ∀ i, x i ∈ Icc 0 2}
+
+/-- The two resolved tripods with pendant vectors `(1,2,1)` and `(2,1,2)`.
+Hypotheses: `false` selects the first vector and `true` the second.
+Sources: construction in the three-leaf orthant of Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+noncomputable def tripod (b : Bool) : Tripod :=
+  ⟨WithLp.toLp 2 (fun i : Fin 3 => if decide (i = 1) == b then 1 else 2), by
+    intro i; change (if decide (i = 1) == b then (1 : ℝ) else 2) ∈ Icc 0 2
+    split <;> constructor <;> norm_num⟩
+
+/-- The two tripods are separated by BHV distance `√3`, which is positive.
+Hypotheses: the three pendant coordinates are retained in the metric.
+Sources: calculation in the single orthant of Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+theorem tripod_dist : dist (tripod false) (tripod true) = Real.sqrt 3 ∧ 0 < Real.sqrt 3 := by
+  refine ⟨?_, by positivity⟩
+  change dist (tripod false).1 (tripod true).1 = _
+  rw [EuclideanSpace.dist_eq]
+  norm_num [tripod, Fin.sum_univ_succ, Real.dist_eq]
+
+/-- The experiment alternates the leaf pairs `{0,1}` and `{1,2}`.
+Hypotheses: locus numbers start at zero.
+Sources: counterexample to extending Dinh and Ho (2021), doi:10.3934/math.2021513, Lemma 3.1. -/
+def alternatingPairs (i : ℕ) : Finset (Fin 3) := if i % 2 = 0 then {0, 1} else {1, 2}
+
+/-- On three taxa any sampling schedule satisfies the quartet counting inequality.
+Hypotheses: the leaves are `Fin 3`; the schedule, coefficients and threshold are arbitrary.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Assumption 2.1 (empty quartet family). -/
+theorem quartetCoverage_three (L : ℕ → Finset (Fin 3)) (c γ : ℝ) (K : ℕ) :
+    QuartetCoverage L c γ K := by
+  intro k hk q hq
+  have h := q.card_le_univ
+  simp only [Fintype.card_fin] at h
+  omega
+
+/-- Coordinates in a restricted tripod: all three for the full leaf set, one for a pair, none
+otherwise. The sole pair coordinate is indexed by `0` independently of its labels.
+Hypotheses: `L` is any subset of the three labeled leaves.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2, induced subtree. -/
+def edgeSet (L : Finset (Fin 3)) : Finset (Fin 3) :=
+  if L = univ then univ else if L.card = 2 then {0} else ∅
+
+/-- Length of a restricted edge: the pendant length on the full tree, or the sum of the two
+pendant lengths after suppressing the central vertex on a pair.
+Hypotheses: `T` is a bounded tripod and `j` is an edge of its restriction to `L`.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2, induced subtree. -/
+noncomputable def lengthOn (T : Tripod) (L : Finset (Fin 3)) (j : edgeSet L) : ℝ :=
+  if L = univ then T.1 j else ∑ i ∈ L, T.1 i
+
+/-- Every edge on either observed pair has length three under both true trees.
+Hypotheses: any locus of the alternating schedule, either parameter, and any restricted edge.
+Sources: explicit path sum for the three-leaf construction; Dinh and Ho (2021), §2. -/
+theorem lengthOn_alternating (b : Bool) (i : ℕ) (j : edgeSet (alternatingPairs i)) :
+    lengthOn (tripod b) (alternatingPairs i) j = 3 := by
+  have ha : ({0, 1} : Finset (Fin 3)) ≠ univ := by decide
+  have hb : ({1, 2} : Finset (Fin 3)) ≠ univ := by decide
+  by_cases h : i % 2 = 0 <;> cases b <;>
+    norm_num [lengthOn, alternatingPairs, h, ha, hb, tripod, Finset.sum_insert]
+
+private theorem length_mem (T : Tripod) (L : Finset (Fin 3)) (j : edgeSet L) :
+    lengthOn T L j ∈ Icc 0 4 := by
+  by_cases h : L = univ
+  · simpa [lengthOn, h] using (show T.1 j ∈ Icc (0 : ℝ) 4 from
+      ⟨(T.2 j).1, (T.2 j).2.trans (by norm_num)⟩)
+  have hc : L.card = 2 := by
+    by_contra hn
+    have := j.property
+    simp [edgeSet, h, hn] at this
+  rw [lengthOn, if_neg h]
+  constructor
+  · exact sum_nonneg fun i _ => (T.2 i).1
+  · calc ∑ i ∈ L, T.1 i ≤ ∑ _i ∈ L, (2 : ℝ) := sum_le_sum fun i _ => (T.2 i).2
+         _ = 4 := by norm_num [hc]
+
+private def weight (s : ℝ) : ℝ := 1 / 4 + s / 8
+
+private theorem weight_mem {s : ℝ} (hs : s ∈ Icc 0 4) : weight s ∈ Icc (1 / 4) (3 / 4) := by
+  obtain ⟨h₀, h₁⟩ := hs
+  constructor <;> dsimp [weight] <;> linarith
+
+/-- Two-bin density at observed edge length `y`: `1/4+s/8` below one, its complement above one.
+Hypotheses: the parameter length is in `[0,4]` for a probability density; the reference is
+Lebesgue measure on `(0,2]`. Values off the reference support do not affect the law.
+Sources: construction for Assumptions 2.2–2.3 of Dinh and Ho (2021), doi:10.3934/math.2021513. -/
+noncomputable def edgeDensity (s y : ℝ) : ℝ := if y ≤ 1 then weight s else 1 - weight s
+
+/-- Probability law of the two-bin edge observation, with the stated density on two unit intervals.
+Hypotheses: `s ∈ [0,4]` for the ensuing probability and divergence claims.
+Sources: construction for Dinh and Ho (2021), doi:10.3934/math.2021513, Assumptions 2.2–2.3. -/
+noncomputable def edgeLaw (s : ℝ) : Measure ℝ :=
+  ENNReal.ofReal (weight s) • volume.restrict (Ioc 0 1) +
+  ENNReal.ofReal (1 - weight s) • volume.restrict (Ioc 1 2)
+
+private theorem law_prob {s : ℝ} (hs : s ∈ Icc 0 4) : IsProbabilityMeasure (edgeLaw s) := by
+  obtain ⟨h₀, h₁⟩ := weight_mem hs
+  constructor
+  simp [edgeLaw, Measure.add_apply, Measure.smul_apply, Real.volume_Ioc,
+    ← ENNReal.ofReal_add (show 0 ≤ weight s by linarith) (show 0 ≤ 1 - weight s by linarith)]
+
+private theorem density_bound {s : ℝ} (hs : s ∈ Icc 0 4) (y : ℝ) : 1 / 4 ≤ edgeDensity s y := by
+  obtain ⟨h₀, h₁⟩ := weight_mem hs
+  unfold edgeDensity
+  split <;> linarith
+
+private theorem log_le {a b : ℝ} (ha : 1/4 ≤ a) (hb : 1/4 ≤ b) :
+    Real.log a - Real.log b ≤ 4 * |a - b| := by
+  by_cases h : a ≤ b
+  · have := Real.log_le_log (by linarith : 0 < a) h
+    linarith [abs_nonneg (a-b)]
+  have bpos : 0 < b := by linarith
+  rw [← Real.log_div (by linarith) bpos.ne', abs_of_nonneg (by linarith : 0 ≤ a-b)]
+  apply (Real.log_le_sub_one_of_pos (div_pos (by linarith) bpos)).trans
+  rw [sub_le_iff_le_add, div_le_iff₀ bpos]
+  nlinarith [mul_nonneg (show 0 ≤ a-b by linarith) (show 0 ≤ b-1/4 by linarith)]
+
+/-- The edge density is positive and its log changes by at most half the parameter displacement.
+Hypotheses: `s,t ∈ [0,4]`; the bound is uniform in the observed length `y`.
+Sources: explicit two-bin model for Dinh and Ho (2021), doi:10.3934/math.2021513, Assumption 2.3(a). -/
+theorem edgeDensity_regular {s t : ℝ} (hs : s ∈ Icc 0 4) (ht : t ∈ Icc 0 4) (y : ℝ) :
+    0 < edgeDensity s y ∧ |Real.log (edgeDensity s y) - Real.log (edgeDensity t y)| ≤ |s-t| / 2 := by
+  have hab (u v : ℝ) : |edgeDensity u y - edgeDensity v y| = |u-v| / 8 := by
+    by_cases h : y ≤ 1 <;> simp only [edgeDensity, h, if_true, if_false, weight]
+    · rw [show 1/4 + u/8 - (1/4 + v/8) = (u-v)/8 by ring, abs_div, abs_of_pos (by norm_num : (0:ℝ)<8)]
+    · rw [show 1-(1/4+u/8)-(1-(1/4+v/8)) = -((u-v)/8) by ring, abs_neg, abs_div,
+        abs_of_pos (by norm_num : (0:ℝ)<8)]
+  have hst := log_le (density_bound hs y) (density_bound ht y)
+  have hts := log_le (density_bound ht y) (density_bound hs y)
+  rw [hab] at hst
+  rw [hab, abs_sub_comm t s] at hts
+  exact ⟨by linarith [density_bound hs y], abs_le.mpr ⟨by linarith, by linarith⟩⟩
+
+/-- The two-bin law has exactly `edgeDensity` relative to the sum of Lebesgue measures on the two
+unit intervals. This includes the cut point in the first interval only.
+Hypotheses: any real parameter; on `[0,4]` both coefficients are strictly positive.
+Sources: density calculation for the construction above, Dinh and Ho (2021), §2. -/
+theorem edgeLaw_eq_withDensity (s : ℝ) : edgeLaw s =
+    (volume.restrict (Ioc (0:ℝ) 1) + volume.restrict (Ioc 1 2)).withDensity
+      (fun y => ENNReal.ofReal (edgeDensity s y)) := by
+  rw [withDensity_add_measure]
+  unfold edgeLaw
+  congr 1
+  · rw [← withDensity_const]
+    apply withDensity_congr_ae
+    filter_upwards [ae_restrict_mem (μ := (volume : Measure ℝ)) measurableSet_Ioc] with y hy
+    simp [edgeDensity, hy.2]
+  · rw [← withDensity_const]
+    apply withDensity_congr_ae
+    filter_upwards [ae_restrict_mem (μ := (volume : Measure ℝ)) measurableSet_Ioc] with y hy
+    simp [edgeDensity, not_le.mpr hy.1]
+
+private theorem mass_left {s : ℝ} (hs : s ∈ Icc 0 4) : (edgeLaw s).real (Iic 1) = weight s := by
+  have h₁ : Iic (1:ℝ) ∩ Ioc 0 1 = Ioc 0 1 := inter_eq_right.mpr fun _ hx => hx.2
+  have h₂ : Iic (1:ℝ) ∩ Ioc 1 2 = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun _ hx =>
+    hx.2.1.not_ge hx.1
+  have hw := (weight_mem hs).1
+  simp [measureReal_def, edgeLaw, Measure.add_apply, Measure.smul_apply,
+    Measure.restrict_apply measurableSet_Iic, h₁, h₂, Real.volume_Ioc,
+    ENNReal.toReal_ofReal (show 0 ≤ weight s by linarith)]
+
+/-- The edge-law KL in nats is at least `(s-t)²/32` (hence also `(s-t)²/128`), by the mass
+of the lower unit interval and Pinsker's inequality.
+Hypotheses: both true lengths lie in `[0,4]`.
+Sources: two-bin specialization of Pinsker's inequality; Dinh and Ho (2021), §2, Assumption 2.3(b). -/
+theorem edgeLaw_kl {s t : ℝ} (hs : s ∈ Icc 0 4) (ht : t ∈ Icc 0 4) :
+    ENNReal.ofReal ((s-t)^2 / 32) ≤ InformationTheory.klDiv (edgeLaw s) (edgeLaw t) := by
+  letI := law_prob hs
+  letI := law_prob ht
+  have h := MathlibExt.InformationTheory.MeasurePinsker.abs_sub_le_totalVariationDist
+    (μ := edgeLaw s) (ν := edgeLaw t) (B := Iic (1:ℝ)) measurableSet_Iic
+  rw [mass_left hs, mass_left ht] at h
+  refine (ENNReal.ofReal_le_ofReal ?_).trans
+    (MathlibExt.InformationTheory.MeasurePinsker.ofReal_two_mul_totalVariationDist_sq_le_klDiv _ _)
+  have hh := sq_le_sq' ((neg_abs_le _).trans h) h
+  dsimp [weight] at hh
+  nlinarith [sq_abs (weight s - weight t)]
+
+/-- The law on the restricted tree is the independent product of the edge observations.
+Hypotheses: any bounded tripod and any subset of the three taxa; the empty product is a point mass.
+Sources: construction using Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+noncomputable def restrictionLaw (T : Tripod) (L : Finset (Fin 3)) : Measure (edgeSet L → ℝ) :=
+  Measure.pi fun j => edgeLaw (lengthOn T L j)
+
+/-- The law of the first `k` independent observations of the alternating pair experiment.
+Hypotheses: a bounded tripod and any finite observation count, including zero.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2 (product likelihood). -/
+noncomputable def sampleLaw (T : Tripod) (k : ℕ) : Measure ((i : Fin k) → edgeSet (alternatingPairs i) → ℝ) :=
+  Measure.pi fun i : Fin k => restrictionLaw T (alternatingPairs i)
+
+/-- Independent samples at the two separated tripods have exactly the same joint law.
+Hypotheses: any finite number of loci from the alternating schedule, including zero.
+Sources: three-leaf counterexample to dropping quartet existence in Dinh and Ho (2021), Lemma 3.1. -/
+theorem sampleLaw_eq (k : ℕ) : sampleLaw (tripod false) k = sampleLaw (tripod true) k := by
+  simp only [sampleLaw, restrictionLaw, lengthOn_alternating]
+
+private instance restriction_prob (T : Tripod) (L : Finset (Fin 3)) : IsProbabilityMeasure (restrictionLaw T L) := by
+  letI (j : edgeSet L) := law_prob (length_mem T L j)
+  unfold restrictionLaw
+  infer_instance
+
+/-- No estimator sequence is consistent in probability at both tripods, even at error radius `1/2`.
+Hypotheses: each estimate is a function of the first `k` observed pair trees, with values in the
+bounded tripod space. No measurability assumption is needed for the outer-probability bound.
+Sources: two-point argument for the examples above; Dinh and Ho (2021), §2 and Corollary 1. -/
+theorem not_consistent (E : (k : ℕ) → ((i : Fin k) → edgeSet (alternatingPairs i) → ℝ) → Tripod) :
+    ¬ ∀ b : Bool, Tendsto (fun k => (sampleLaw (tripod b) k).real
+      {x | 1/2 ≤ dist (E k x) (tripod b)}) atTop (𝓝 0) := by
+  intro hc
+  have h₀ := (hc false).eventually_lt_const (show (0:ℝ) < 1/2 by norm_num)
+  have h₁ := (hc true).eventually_lt_const (show (0:ℝ) < 1/2 by norm_num)
+  obtain ⟨k, hk₀, hk₁⟩ := (h₀.and h₁).exists
+  rw [← sampleLaw_eq] at hk₁
+  let P := sampleLaw (tripod false) k
+  letI : IsProbabilityMeasure P := by dsimp [P, sampleLaw]; infer_instance
+  have hsep := tripod_dist.1
+  have hsqrt := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)
+  have hlarge : 1 < dist (tripod false) (tripod true) := by
+    rw [hsep]; nlinarith [tripod_dist.2]
+  have hU : (univ : Set _) ⊆ {x | 1/2 ≤ dist (E k x) (tripod false)} ∪
+      {x | 1/2 ≤ dist (E k x) (tripod true)} := by
+    intro x _
+    change _ ∨ _
+    by_contra! h
+    have := dist_triangle (tripod false) (E k x) (tripod true)
+    rw [dist_comm (tripod false) (E k x)] at this
+    linarith [h.1, h.2]
+  have h := (measureReal_mono (μ := P) hU).trans (measureReal_union_le _ _)
+  rw [probReal_univ] at h
+  change P.real _ < 1/2 at hk₀ hk₁
+  linarith
+
+end Phylogenetics.Supertree
