@@ -60,6 +60,8 @@ structure Stream where
 
 namespace Stream
 
+noncomputable section
+
 variable (p : Stream)
 
 private abbrev m := p.d + p.q
@@ -78,8 +80,9 @@ def IsEquilibrium (θ : ℝ) (u : ℝ × ℝ) : Prop :=
 private def Root (θ t : ℝ) : Prop :=
   0 < t ∧ 0 < p.b θ + p.m * t ∧ t * (p.b θ + p.m * t) - p.a θ - p.d / t = 0
 
-private noncomputable def ratio (θ : ℝ) : ℝ :=
-  if h : ∃ t, p.Root θ t then h.choose else 0
+private noncomputable def ratio (θ : ℝ) : ℝ := by
+  classical
+  exact if h : ∃ t, p.Root θ t then h.choose else 0
 
 private theorem ratio_spec {θ : ℝ} (h : ∃ t, p.Root θ t) : p.Root θ (p.ratio θ) := by
   classical
@@ -147,50 +150,66 @@ private theorem root_unique {θ t v : ℝ} (ht : p.Root θ t) (hv : p.Root θ v)
 private theorem ratio_of_root {θ t : ℝ} (ht : p.Root θ t) : p.ratio θ = t :=
   p.root_unique (p.ratio_spec ⟨t, ht⟩) ht
 
-/-- The equilibrium densities selected by the positive ratio `t = u₁/u₂` are `(t y, y)`, with
-`y = (r₂-(1-θ)H-d+(d+q)t)/c`. If there is no positive equilibrium, the selected pair is zero.
-Sources: Nguyen et al. (2026), §3, equations (3.4) and (3.9); zero is a totalization convention. -/
-noncomputable def equilibrium (θ : ℝ) : ℝ × ℝ :=
-  let t := p.ratio θ
+/-- The selected equilibrium is the positive solution of the two equilibrium equations when one
+exists, and the zero pair otherwise.
+Sources: Nguyen et al. (2026), §3, Lemma 3.2 and equation (3.4); zero is a totalization convention. -/
+noncomputable def equilibrium (θ : ℝ) : ℝ × ℝ := by
+  classical
+  exact if h : ∃ u : ℝ × ℝ, 0 < u.1 ∧ 0 < u.2 ∧ p.IsEquilibrium θ u then h.choose else (0, 0)
+
+private theorem candidate {θ t : ℝ} (h : p.Root θ t) :
+    let y := (p.b θ + p.m * t) / p.c
+    0 < t * y ∧ 0 < y ∧ p.IsEquilibrium θ (t * y, y) := by
   let y := (p.b θ + p.m * t) / p.c
-  if t = 0 then (0, 0) else (t * y, y)
-
-private theorem density_spec {θ t : ℝ} (h : p.Root θ t) :
-    p.equilibrium θ = (t * ((p.b θ + p.m * t) / p.c), (p.b θ + p.m * t) / p.c) := by
-  simp [equilibrium, p.ratio_of_root h, h.1.ne']
-
-private theorem positive_equilibrium {θ t : ℝ} (h : p.Root θ t) :
-    0 < (p.equilibrium θ).1 ∧ 0 < (p.equilibrium θ).2 ∧ p.IsEquilibrium θ (p.equilibrium θ) := by
-  rw [p.density_spec h]
-  obtain ⟨ht, hy, he⟩ := h
   have hc := p.c_pos
-  refine ⟨mul_pos ht (div_pos hy hc), div_pos hy hc, ?_, ?_⟩
-  · change _ * (_ - _ - _ * _) - _ * _ + _ * _ = 0
-    field_simp [ht.ne'] at he
-    field_simp [hc.ne']
-    dsimp [a, b, m] at *
-    linear_combination -(p.r₂ - (1 - θ) * p.H - p.d + (p.d + p.q) * t) * he
-  · change _ * (_ - _ - _ * _) + _ * _ - _ * _ = 0
-    dsimp [b, m]; field_simp [hc.ne'] <;> ring
+  have hy : 0 < y := div_pos h.2.1 hc
+  have cy : p.c * y = p.b θ + p.m * t := by dsimp [y]; field_simp
+  have hx : t * (p.c * (t * y) - p.a θ) = p.d := by
+    have he := h.2.2
+    rw [sub_eq_zero, eq_div_iff h.1.ne'] at he
+    rw [show p.c * (t * y) = t * (p.c * y) by ring, cy]; linarith
+  refine ⟨mul_pos h.1 hy, hy, ?_, ?_⟩
+  · change t * y * (p.r₁ - θ * p.H - p.c * (t * y)) - p.m * (t * y) + p.d * y = 0
+    dsimp only [a] at hx
+    linear_combination -y * hx
+  · change y * (p.r₂ - (1 - θ) * p.H - p.c * y) + p.m * (t * y) - p.d * y = 0
+    rw [cy]; dsimp only [b]; ring
 
-private theorem identify {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
-    (h : p.IsEquilibrium θ (x, y)) : (x, y) = p.equilibrium θ := by
-  have hc := p.c_pos
+private theorem reconstruct {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
+    (h : p.IsEquilibrium θ (x, y)) : p.Root θ (x / y) ∧ p.b θ + p.m * (x / y) = p.c * y := by
   obtain ⟨e₁, e₂⟩ := h
   change x * (p.r₁ - θ * p.H - p.c * x) - p.m * x + p.d * y = 0 at e₁
   change y * (p.r₂ - (1 - θ) * p.H - p.c * y) + p.m * x - p.d * y = 0 at e₂
   have hb : p.b θ + p.m * (x / y) = p.c * y := by
-    dsimp [b]; field_simp [hy.ne']; linear_combination e₂
-  have hr : p.Root θ (x / y) := by
-    refine ⟨div_pos hx hy, hb ▸ mul_pos hc hy, ?_⟩
-    rw [hb]; dsimp [a]; field_simp [hx.ne', hy.ne'] <;> linear_combination -y * e₁
-  rw [p.density_spec hr, hb]; congr 1 <;> field_simp [hc.ne', hy.ne']
+    dsimp only [b]; field_simp [hy.ne']; linear_combination e₂
+  refine ⟨⟨div_pos hx hy, hb ▸ mul_pos p.c_pos hy, ?_⟩, hb⟩
+  rw [hb]; dsimp only [a]; field_simp [hx.ne', hy.ne']; linear_combination -e₁
+
+private theorem positive_equilibrium {θ t : ℝ} (h : p.Root θ t) :
+    0 < (p.equilibrium θ).1 ∧ 0 < (p.equilibrium θ).2 ∧ p.IsEquilibrium θ (p.equilibrium θ) := by
+  classical
+  have he : ∃ u : ℝ × ℝ, 0 < u.1 ∧ 0 < u.2 ∧ p.IsEquilibrium θ u := ⟨_, p.candidate h⟩
+  simpa only [equilibrium, dif_pos he] using he.choose_spec
+
+private theorem density_spec {θ t : ℝ} (h : p.Root θ t) :
+    p.equilibrium θ = (t * ((p.b θ + p.m * t) / p.c), (p.b θ + p.m * t) / p.c) := by
+  obtain ⟨hx, hy, he⟩ := p.positive_equilibrium h
+  obtain ⟨hr, hb⟩ := p.reconstruct hx hy he
+  have htt := p.root_unique hr h
+  rw [htt] at hb
+  rw [hb, mul_div_cancel_left₀ _ p.c_pos.ne', ← htt, div_mul_cancel₀ _ hy.ne']
+
+private theorem identify {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
+    (h : p.IsEquilibrium θ (x, y)) : (x, y) = p.equilibrium θ := by
+  obtain ⟨hr, hb⟩ := p.reconstruct hx hy h
+  rw [p.density_spec hr, hb, mul_div_cancel_left₀ _ p.c_pos.ne', div_mul_cancel₀ _ hy.ne']
 
 /-- With positive dispersal, drift, competition and budget, an allocation `0 ≤ θ ≤ 1` and
 `H(d+q) < d r₁ + (d+q)r₂`, the selected equilibrium is positive. A nonnegative pair solves the
 equilibrium equations exactly when it is zero or is that selected pair.
 Sources: Nguyen et al. (2026), §3, Lemma 3.2 and equation (3.4); boundary classification derived here. -/
-theorem equilibria {θ : ℝ} (hθ : θ ∈ Icc 0 1) (hp : p.H * p.m < p.d * p.r₁ + p.m * p.r₂) :
+theorem equilibria {θ : ℝ} (hθ : θ ∈ Icc 0 1)
+    (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
     0 < (p.equilibrium θ).1 ∧ 0 < (p.equilibrium θ).2 ∧
       ∀ u : ℝ × ℝ, 0 ≤ u.1 → 0 ≤ u.2 →
         (p.IsEquilibrium θ u ↔ u = (0, 0) ∨ u = p.equilibrium θ) := by
@@ -198,12 +217,19 @@ theorem equilibria {θ : ℝ} (hθ : θ ∈ Icc 0 1) (hp : p.H * p.m < p.d * p.r
   obtain ⟨hx, hy, he⟩ := p.positive_equilibrium ht
   refine ⟨hx, hy, ?_⟩
   rintro ⟨x, y⟩ hx' hy'
+  change 0 ≤ x at hx'
+  change 0 ≤ y at hy'
   constructor
   · intro h
     rcases hx'.eq_or_lt with hz | hx''
-    · subst x; have e := h.1; simp [p.d_pos.ne'] at e; simp [e]
+    · subst x
+      have e := h.1
+      simp [p.d_pos.ne'] at e
+      simp [e]
     rcases hy'.eq_or_lt with hz | hy''
-    · subst y; have e := h.2; simp [p.m_pos.ne', hx''.ne'] at e
+    · subst y
+      have e := h.2
+      simp [add_pos p.d_pos p.q_pos |>.ne', hx''.ne'] at e
     exact Or.inr (p.identify hx'' hy'' h)
   · rintro (h | h)
     · rw [h]; simp [IsEquilibrium]
@@ -227,5 +253,108 @@ theorem yield_balance {θ : ℝ} {u : ℝ × ℝ} (h : p.IsEquilibrium θ u) :
       u.1 * (p.r₁ - p.c * u.1) + u.2 * (p.r₂ - p.c * u.2) := by
   linear_combination -h.1 - h.2
 
+private abbrev residual (θ t : ℝ) := t * (p.b θ + p.m * t) - p.a θ - p.d / t
+
+private theorem residual_shift (θ φ t : ℝ) :
+    p.residual θ t - p.residual φ t = (θ - φ) * ((1 + t) * p.H) := by
+  dsimp only [residual, a, b]; ring
+
+private theorem probe_sign {θ t : ℝ} (ht : p.Root θ t) {v : ℝ} (hv : 0 < v) :
+    (0 ≤ p.residual θ v ↔ t ≤ v) ∧ (p.residual θ v ≤ 0 ↔ v ≤ t) := by
+  have hp : 0 < p.b θ + p.m * t + p.m * v + p.d / (t * v) := by
+    exact add_pos (add_pos ht.2.1 (mul_pos p.m_pos hv)) (div_pos p.d_pos (mul_pos ht.1 hv))
+  rw [show p.residual θ v = _ from p.probe ht hv]
+  simp [hp, hp.le]
+
+private theorem root_antitone {θ φ t v : ℝ} (ht : p.Root θ t) (hv : p.Root φ v)
+    (h : θ ≤ φ) : v ≤ t := by
+  apply ((p.probe_sign ht hv.1).2).1
+  have k := p.residual_shift θ φ v
+  have hvz : p.residual φ v = 0 := hv.2.2
+  rw [hvz, sub_zero] at k
+  rw [k]; exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h)
+    (mul_pos (by linarith [hv.1]) p.H_pos).le
+
+private abbrev K := p.r₁ + p.r₂ - p.H - p.m - p.d
+
+private theorem mass_eq {θ t : ℝ} (h : p.Root θ t) :
+    p.c * p.biomass θ = p.K + p.m * t + p.d / t := by
+  rw [biomass, p.density_spec h]; dsimp only [Prod.fst, Prod.snd, K]
+  have he := h.2.2
+  dsimp only [a, b] at *
+  linear_combination (norm := field_simp [h.1.ne', p.c_pos.ne'] <;> ring) he
+
+private theorem mass_difference {θ φ t v : ℝ} (ht : p.Root θ t) (hv : p.Root φ v) :
+    (p.biomass θ - p.biomass φ) * (p.c * t * v) = (t - v) * (p.m * t * v - p.d) := by
+  linear_combination (norm := field_simp [ht.1.ne', hv.1.ne'] <;> ring)
+    t * v * (p.mass_eq ht - p.mass_eq hv)
+
+private theorem corner {θ t u v : ℝ} (hθ : θ ∈ Icc 0 1)
+    (h : p.Root θ t) (h₀ : p.Root 0 u) (h₁ : p.Root 1 v) :
+    p.biomass θ ≤ p.biomass 0 ∨ p.biomass θ ≤ p.biomass 1 := by
+  have hl := p.root_antitone h h₁ hθ.2
+  have hu := p.root_antitone h₀ h hθ.1
+  by_cases hprod : p.m * t * v ≤ p.d
+  · right
+    have hd := p.mass_difference h h₁
+    exact sub_nonpos.mp ((mul_nonpos_iff_of_pos_right (mul_pos (mul_pos p.c_pos h.1) h₁.1)).mp
+      (hd ▸ mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hl) (sub_nonpos.mpr hprod)))
+  · left
+    have hp : p.d ≤ p.m * t * u := (lt_of_not_ge hprod).le.trans
+      (mul_le_mul_of_nonneg_left (hl.trans hu) (mul_pos p.m_pos h.1).le)
+    have hd := p.mass_difference h h₀
+    exact sub_nonpos.mp ((mul_nonpos_iff_of_pos_right (mul_pos (mul_pos p.c_pos h.1) h₀.1)).mp
+      (hd ▸ mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hu) (sub_nonneg.mpr hp)))
+
+private theorem reflected_residual {v : ℝ} (h : p.Root 1 v) (hr : p.r₂ = p.r₁) :
+    p.residual 0 (p.d / (p.m * v)) * (p.m * (1 + v)) =
+      -p.q * (2 * p.r₁ - p.H - 2 * (p.m + p.d)) := by
+  have he := h.2.2
+  dsimp only [residual, a, b] at *
+  rw [hr] at he ⊢
+  linear_combination (norm := field_simp [p.m_pos.ne', p.d_pos.ne', h.1.ne'] <;> unfold m <;> ring)
+    -((p.d + p.m * v) / v) * he
+
+/-- For positive dispersal, downstream drift, competition and harvest budget, equal patch growth
+rates `r₁ = r₂ = r`, and persistence `H(d+q) < (2d+q)r`, every split in `[0,1]` is dominated in
+biomass by downstream-only harvest above `r = 2d+q+H/2`, and by upstream-only harvest below it.
+At equality both endpoints attain the same maximum.
+Sources: Nguyen et al. (2026), §3.2, Theorem 3.6 (Theorem 3.5 in arXiv:2602.05071v1). -/
+theorem biomass_maximizing_allocation (hr : p.r₂ = p.r₁)
+    (hp : p.H * (p.d + p.q) < (2 * p.d + p.q) * p.r₁) {θ : ℝ} (hθ : θ ∈ Icc 0 1) :
+    (2 * p.d + p.q + p.H / 2 < p.r₁ → p.biomass θ ≤ p.biomass 0) ∧
+    (p.r₁ < 2 * p.d + p.q + p.H / 2 → p.biomass θ ≤ p.biomass 1) ∧
+    (p.r₁ = 2 * p.d + p.q + p.H / 2 → p.biomass θ ≤ p.biomass 0 ∧
+      p.biomass 0 = p.biomass 1) := by
+  have hw : p.H * p.m < p.d * p.r₁ + p.m * p.r₂ := by rw [hr]; dsimp only [m]; linarith
+  obtain ⟨u, h₀⟩ := p.feasible (left_mem_Icc.mpr zero_le_one) hw
+  obtain ⟨v, h₁⟩ := p.feasible (right_mem_Icc.mpr zero_le_one) hw
+  obtain ⟨t, ht⟩ := p.feasible hθ hw
+  have hc := p.corner hθ ht h₀ h₁
+  have huv := p.root_antitone h₀ h₁ zero_le_one
+  have hs := p.probe_sign h₀ (div_pos p.d_pos (mul_pos p.m_pos h₁.1))
+  have href := p.reflected_residual h₁ hr
+  have hm : 0 < p.m * (1 + v) := mul_pos p.m_pos (by linarith [h₁.1])
+  have hmv := mul_pos p.m_pos h₁.1
+  have hcuv := mul_pos (mul_pos p.c_pos h₀.1) h₁.1
+  have diff := p.mass_difference h₀ h₁
+  have hi (hh : 2 * p.d + p.q + p.H / 2 ≤ p.r₁) : p.biomass 1 ≤ p.biomass 0 := by
+    have hsign : 0 ≤ 2 * p.r₁ - p.H - 2 * (p.m + p.d) := by dsimp only [m]; linarith
+    have hres := (mul_nonpos_iff_of_pos_right hm).mp
+      (href ▸ mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr p.q_pos.le) hsign)
+    have hprod := (div_le_iff₀ hmv).mp (hs.2.mp hres)
+    apply sub_nonneg.mp ((mul_nonneg_iff_of_pos_right hcuv).mp ?_)
+    rw [diff]; exact mul_nonneg (sub_nonneg.mpr huv) (by linarith)
+  have lo (hh : p.r₁ ≤ 2 * p.d + p.q + p.H / 2) : p.biomass 0 ≤ p.biomass 1 := by
+    have hsign : 2 * p.r₁ - p.H - 2 * (p.m + p.d) ≤ 0 := by dsimp only [m]; linarith
+    have hres := (mul_nonneg_iff_of_pos_right hm).mp
+      (href ▸ mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr p.q_pos.le) hsign)
+    have hprod := (le_div_iff₀ hmv).mp (hs.1.mp hres)
+    apply sub_nonpos.mp ((mul_nonpos_iff_of_pos_right hcuv).mp ?_)
+    rw [diff]; exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr huv) (by linarith)
+  exact ⟨fun hh => hc.elim id (·.trans (hi hh.le)), fun hh => hc.elim (·.trans (lo hh.le)) id,
+    fun hh => ⟨hc.elim id (·.trans (hi hh.ge)), le_antisymm (lo hh.le) (hi hh.ge)⟩⟩
+
+end
 end Stream
 end TwoPatchStreamHarvest
