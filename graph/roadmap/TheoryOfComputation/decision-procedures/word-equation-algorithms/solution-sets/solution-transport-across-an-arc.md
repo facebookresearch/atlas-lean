@@ -1,8 +1,11 @@
 # Transporting solutions across an equation-graph arc
 
-Write $V=(W,B,\mathcal X,\theta,\mu)$ and $V'=(W',B',\mathcal X',\theta',\mu')$ for the ends of an arc $V\xrightarrow{h}V'$. A solution at $V$ consists of a substitution $\sigma$ of its variables in the monoid on $B$ with the prescribed commutations, and a morphism $\alpha$ from that monoid to words on the initial constants. The substitution fixes $B$, respects the type and constraint data and solves $W=\bar W$; $\alpha$ fixes the initial constants and respects their constraint map.
+Write $V=(W,B,\mathcal X,\theta,\mu)$ and $V'=(W',B',\mathcal X',\theta',\mu')$ for the ends of an arc $V\xrightarrow{h}V'$. Let $A$ be the initial constants with constraint map $\mu_0$. At the source take a morphism $\alpha$ from the monoid on $B$ with its prescribed commutations to $A^*$: it respects involution, fixes $A$, and satisfies $\mu_0\alpha=\mu$ on that monoid.
 
-The backward steps in §§2.5–2.6 start from a substitution $\sigma'$ at the target. For a compression arc with $W=h(W')$ the source variable values are $h\sigma'(X)$. For a substitution arc with $W'=\tau(W)$ they are $\sigma'\tau(X)$; the label $h$ on constants is then the identity.
+A target $B'$-solution $\sigma'$ is an involution-respecting morphism from the target equation monoid to its constant monoid, fixing $B'$ and respecting the target constraints. It satisfies $\sigma'(W')=\sigma'(\overline{W'})$ and $\sigma'(X)\in p^*$ for each variable type $(X,p)\in\theta'$. With this target hypothesis the two backward steps are as follows:
+
+- **Compression (Lemma 2).** Let the arc have type 1, 2 or 3 and $W=h(W')$, and let $\sigma'$ be a $B'$-solution at $V'$. Define $\sigma$ by fixing $B$ and taking $\sigma(X)=h(\sigma'(X))$ on variables. Then $(\alpha,\sigma)$ solves $V$, $(\alpha h,\sigma')$ solves $V'$, and $\alpha\sigma(W)=\alpha h\sigma'(W')$.
+- **Substitution (Lemma 3).** Let the arc have type 4, 5 or 6, with unchanged constants $B'=B$, $W'=\tau(W)$ and identity label $h$ on the working constants. Let $\sigma'$ be a $B$-solution at $V'$. Define $\sigma$ by fixing $B$ and taking $\sigma(X)=\sigma'(\tau(X))$ on variables. Then $(\alpha,\sigma)$ solves $V$, $(\alpha,\sigma')$ solves $V'$, and $\alpha\sigma(W)=\alpha\sigma'(W')$.
 
 In the other direction the **forward property** refers to an arc *and a particular source solution* $(\alpha,\sigma)$. It asks for a solution $(\alpha h,\sigma')$ at $V'$ satisfying
 

@@ -23,7 +23,12 @@ The path is chosen for the given solution, not just for some solution to the sam
 
 - [Transporting solutions across an equation-graph arc](solution-transport-across-an-arc.md)
 - [Compression rounds for general monoid solutions](general-monoid-compression-rounds.md)
+- [Termination of alternating block and pair compression](termination-of-alternating-compression.md)
+
+## Expansion
+
+The stored-length bound controls space. The separate termination argument uses the sum of the decoded variable-image lengths: popping a constant strictly decreases this sum, and the other steps do not increase it.
 
 ## Sources
 
-- L. Ciobanu, V. Diekert and M. Elder, [*Solution Sets for Equations over Free Groups are EDT0L Languages*](https://doi.org/10.1007/978-3-662-47666-6_11), ICALP 2015; [full conference version](https://arxiv.org/abs/1502.03426v3), §4, “General compression,” opening path statement and conclusion of the proof of Theorem 2.
+- L. Ciobanu, V. Diekert and M. Elder, [*Solution Sets for Equations over Free Groups are EDT0L Languages*](https://doi.org/10.1007/978-3-662-47666-6_11), ICALP 2015; [full conference version](https://arxiv.org/abs/1502.03426v3), §2.9, Lemma 8 and its proof (termination); §4, “General compression,” opening path statement, reuse of the standard block stage and conclusion of the proof of Theorem 2.

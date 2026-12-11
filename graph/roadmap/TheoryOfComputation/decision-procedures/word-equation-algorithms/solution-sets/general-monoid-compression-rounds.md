@@ -14,7 +14,7 @@ Starting at a solved initial vertex, the construction follows arcs chosen for th
 
 ## Expansion
 
-Distinguish the ordinary block stage, the stage for alternating blocks, and the pair stage in the proof that the rounds reach a final vertex. The transition choices preserve the forward property of the given solution. Section 4 bounds the stored length from round to round by a recurrence with contraction factor $11/12$ and an additive term linear in the initial length.
+Distinguish the ordinary block stage, the stage for alternating blocks, and the pair stage in the bound on stored length. The transition choices preserve the forward property of the given solution. Section 4 bounds the stored length from round to round by a recurrence with contraction factor $11/12$ and an additive term linear in the initial length.
 
 ## Sources
 

@@ -15,8 +15,8 @@ None.
 
 ## Expansion
 
-Specify the well-formed vertices and the six types of arcs (renaming, compression, alphabet reduction, removing a variable, typing a variable and substitution). For finite control, distinguish the final vertices of the equation graph from the additional accepting state: the final output map acts on the seed $\#$. The space calculation enumerates candidate vertices and arcs one at a time. A well-formed word and an arc label each have a description of $O(n\log n)$ bits for initial length $n$; the construction need not keep the whole graph in memory.
+Specify the well-formed vertices and the six types of arcs (renaming, compression, alphabet reduction, removing a variable, typing a variable and substitution). The space calculation enumerates candidate vertices and arcs one at a time. A well-formed word and an arc label each have a description of $O(n\log n)$ bits for initial length $n$; the construction need not keep the whole graph in memory.
 
 ## Sources
 
-- L. Ciobanu, V. Diekert and M. Elder, [*Solution Sets for Equations over Free Groups are EDT0L Languages*](https://doi.org/10.1007/978-3-662-47666-6_11), ICALP 2015; [full conference version](https://arxiv.org/abs/1502.03426v3), §§2.3–2.7, the augmentation at the start of §2.9, and §§3.5–3.7 for $\mathcal G_F$.
+- L. Ciobanu, V. Diekert and M. Elder, [*Solution Sets for Equations over Free Groups are EDT0L Languages*](https://doi.org/10.1007/978-3-662-47666-6_11), ICALP 2015; [full conference version](https://arxiv.org/abs/1502.03426v3), §§2.3–2.7 and §§3.5–3.7 for $\mathcal G_F$.
