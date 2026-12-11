@@ -1,0 +1,26 @@
+# Order of a differential operator between modules
+
+Fix a unital homomorphism $A\to B$ of commutative rings and two $B$-modules $M,N$. For an $A$-linear map $D:M\to N$ and $b\in B$, write $[D,b]\,(x)=D(bx)-bD(x)$. A differential operator of **order at most zero** is a $B$-linear map. For $n\geq1$, an $A$-linear map has **order at most $n$** if $[D,b]$ has order at most $n-1$ for every $b\in B$. The notation $\operatorname{Diff}^{\leq n}_{B/A}(M,N)$ denotes maps satisfying this bound; it does not assert that $n$ is their least possible order.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Module over a semiring](../../../../Algebra/modules/module.md)
+- [Linear map](../../../../Algebra/modules/linear-map.md)
+
+## Proof depends on
+
+None; this is a definition.
+
+## Expansion
+
+The remaining prerequisite is restriction of the two module structures along the given ring map.
+
+## Related results
+
+- [Linear maps out of an extension of scalars](https://github.com/facebookresearch/atlas-lean/blob/439746485007683c674b388df748a751d5bb6704/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md)
+
+## Sources
+
+- A. Grothendieck, [*Éléments de géométrie algébrique IV, quatrième partie*](https://www.numdam.org/item/PMIHES_1967__32__5_0.pdf), Publications Mathématiques de l’IHÉS 32 (1967), §§16.8.1–2 and Proposition 16.8.8(a)–(b), pp. 39–40, 42–43, in the affine case.
+- H. Brenner, J. Jeffries and L. Núñez-Betancourt, [*Quantifying singularities with differential operators*](https://arxiv.org/pdf/1810.04476v1), arXiv:1810.04476v1, Definition 2.2 and the module version following it, p. 6, for a unital subring inclusion and nonzero rings.

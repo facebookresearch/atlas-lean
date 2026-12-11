@@ -1,0 +1,35 @@
+# Finite-order differential operators and modules of principal parts
+
+What replaces a linear map when multiplication by a scalar need not commute with the map? Differential order measures this failure by successive commutators. Principal parts turn that order bound into an ordinary linear factorization. The two tensor factors play different roles: the first acts on the output, while the second acts on the input.
+
+## Order and representation
+
+- [Order of a differential operator between modules](order.md)
+- [The diagonal quotient defining principal parts](diagonal-quotient.md)
+- [Universal values generate the module of principal parts](universal-values.md)
+- [Principal parts represent differential operators of bounded order](representation.md)
+- [Testing differential order by annihilation with the diagonal ideal](diagonal-annihilation.md)
+- [Order bound for a composition of differential operators](composition.md)
+
+## Changing the order
+
+- [Truncating principal parts preserves universal values](truncation.md)
+- [The first-order principal-parts sequence of a module](first-order-sequence.md)
+- [First-order operators on the ring and derivations](first-order-derivation.md)
+
+## Changing rings
+
+- [Base change of the algebra of principal parts](base-change.md)
+- [Localizing the algebra of principal parts](localization.md)
+- [Localizing operators between modules over an essentially finite type algebra](localizing-operators.md)
+
+## Related results
+
+[Module of Kähler differentials](../module-of-kahler-differentials.md) identifies the differential module from the diagonal ideal. For derivations into a module see [A relative derivation with values in a semimodule](https://github.com/facebookresearch/atlas-lean/blob/d7fd42d0926f5d1266c5f6ad1f388c4515f336b2/graph/roadmap/RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md); for the tensor-product construction see [The universal property of the tensor product of modules](https://github.com/facebookresearch/atlas-lean/blob/439746485007683c674b388df748a751d5bb6704/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md).
+
+## Sources
+
+- A. Grothendieck, [*Éléments de géométrie algébrique IV, quatrième partie*](https://www.numdam.org/item/PMIHES_1967__32__5_0.pdf), Publications Mathématiques de l’IHÉS 32 (1967), §§16.3–4, 16.7–8, pp. 14–19 and 37–45, for the affine construction and composition.
+- H. Brenner, J. Jeffries and L. Núñez-Betancourt, [*Quantifying singularities with differential operators*](https://arxiv.org/pdf/1810.04476v1), arXiv:1810.04476v1, §§2.1–2.3, pp. 6–11, for the commutator and diagonal tests and localization.
+- H. Maakestad, [*On jets, extensions and characteristic classes II*](https://arxiv.org/pdf/1006.0593v7), arXiv:1006.0593v7, Proposition 3.9 and the affine sequence following it, pp. 11–12.
+- Y. Cid-Ruiz and B. Sturmfels, [*Primary Decomposition with Differential Operators*](https://arxiv.org/pdf/2101.03643v1), arXiv:2101.03643v1, §2, Setup 2.1 and Lemma 2.6(i), pp. 3–4, for localization of operators between modules in the stated finite-type setting.
