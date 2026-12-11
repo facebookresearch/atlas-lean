@@ -65,9 +65,8 @@ all $k$-subsets of one half for the rows and of its complement for the columns, 
 when $k>m$ and the maximum is zero.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, Claim 1.15, pp. 22–23, and Claim 1.28, p. 28.
-This is the equal-weight specialization and sharp balanced-split optimization. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem fixed_weight_disjoint_rectangle (m k : ℕ) :
     let valid := fun A B : Finset (Finset (Fin (2*m))) =>
       (∀ x ∈ A, x.card = k) ∧ (∀ y ∈ B, y.card = k) ∧ ∀ x ∈ A, ∀ y ∈ B, Disjoint x y
