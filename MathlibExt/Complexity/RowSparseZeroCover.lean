@@ -26,9 +26,8 @@ false entries. Each rectangle is the product of a row set and a column set; the 
 requires no sparsity bound on columns. Empty input sets are allowed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Exercise 2.1, p. 43.
-The source assumes regular rows and columns; only the upper bound per row is needed here. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem row_sparse_zero_cover {X Y : Type*} [Fintype X] [Fintype Y] (f : X → Y → Bool)
     (t k : ℕ) (ht : 0 < t) (h : Fintype.card X * Fintype.card Y < 2 ^ k)
     (row : ∀ x, (univ.filter fun y => f x y = true).card ≤ t) :
