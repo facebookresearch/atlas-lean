@@ -60,9 +60,9 @@ whose edge agreement probability is at least $(1-\rho)$ times the average left s
 means the edge permutation takes the assigned left label to the assigned right label.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.4, Theorem 7.40, p. 192; §7.5, Exercise 7.30(d)–(g), p. 202.
-This is a bipartite decoding estimate with the left labels fixed; it does not state a
-hardness result. -/
+May 2021 edition, Exercise 7.30(d–g), p. 202, asks for the stable-influence decoding steps in
+the proof of Theorem 7.40. The bipartite bound for fixed left labels with the displayed factor
+and empty-left convention is proved here; no hardness result is asserted. -/
 theorem decode_neighbor_influences {U V R : Type*} [Fintype U] [Fintype R]
     [Nonempty R] [Finite V] {n : ℕ} [NeZero n] (dst : U → R → V)
     (perm : U → R → Equiv.Perm (Fin n)) (f : V → BoolCube n → ℝ) (hf : ∀ v x, |f v x| ≤ 1)
