@@ -114,22 +114,35 @@ theorem hasFDerivAt_homeostasis (k γ : ℝ) {c : ℝ} (hc : 0 < c) :
   · convert! ((hp 0).const_mul k).mul hf using 1
     · funext x
       simp [field, Function.comp_def]
-    · ext v
-      simp [homeostaticMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, hc.ne']
-      field_simp
-      ring
+    · apply ContinuousLinearMap.ext
+      intro v
+      change (homeostaticMatrix k γ *ᵥ v) 0 = _
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix, hc.ne']
+      <;> field_simp <;> ring
   · convert! ((hp 0).sub (hp 1)).const_mul k using 1
-    ext v
-    simp [homeostaticMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] <;> ring
+    apply ContinuousLinearMap.ext
+    intro v
+    change (homeostaticMatrix k γ *ᵥ v) 1 = k * (v 0 - v 1)
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix]
+    <;> ring
   · convert! ((hp 1).sub (hp 2)).const_mul k using 1
-    ext v
-    simp [homeostaticMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] <;> ring
+    apply ContinuousLinearMap.ext
+    intro v
+    change (homeostaticMatrix k γ *ᵥ v) 2 = k * (v 1 - v 2)
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix]
+    <;> ring
   · convert! ((hp 2).sub (hp 3)).const_mul k using 1
-    ext v
-    simp [homeostaticMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] <;> ring
+    apply ContinuousLinearMap.ext
+    intro v
+    change (homeostaticMatrix k γ *ᵥ v) 3 = k * (v 2 - v 3)
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix]
+    <;> ring
   · convert! ((hp 3).sub (hp 4)).const_mul k using 1
-    ext v
-    simp [homeostaticMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] <;> ring
+    apply ContinuousLinearMap.ext
+    intro v
+    change (homeostaticMatrix k γ *ᵥ v) 4 = k * (v 3 - v 4)
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix]
+    <;> ring
 
 /-- For all real common rates `k` and exponents `γ`, the monic characteristic polynomial
 `det (X I - J)` of the five-compartment homeostatic matrix equals `X (X + k)^4 + γ k^5`.
@@ -143,7 +156,7 @@ theorem charpoly_homeostaticMatrix (k γ : ℝ) :
          0, 0, -C k, X + C k, 0; 0, 0, 0, -C k, X + C k] := by
     ext i j : 2
     fin_cases i <;> fin_cases j <;>
-      simp [homeostaticMatrix, Matrix.charmatrix_apply, Matrix.diagonal_apply]
+      simp [homeostaticMatrix]
   rw [Matrix.charpoly, h]
   eval_det
   simp only [map_mul, map_pow]
@@ -189,7 +202,7 @@ private theorem gain_zero : gain 0 = criticalGain := by
 
 private theorem offset_min {x : ℝ} (hx : 0 ≤ x) : offset 0 ≤ offset x := by
   by_contra! h
-  have hs := pow_lt_pow_left₀ (offset_nonneg x) h (by decide : 2 ≠ 0)
+  have hs := pow_lt_pow_left₀ h (offset_nonneg x) (by decide : 2 ≠ 0)
   have hv := offset_zero_bounds.2
   nlinarith only [offset_eqn x, offset_eqn 0, hs, h, sq_nonneg x,
     mul_nonneg hx (show 0 ≤ 1 - 2 * offset x by linarith)]
@@ -199,7 +212,8 @@ private theorem gain_min {x : ℝ} (hx : 0 ≤ x) : criticalGain ≤ gain x := b
   unfold gain
   have ho := offset_min hx
   have hn := offset_nonneg 0
-  gcongr <;> linarith
+  have hxv := offset_nonneg x
+  gcongr <;> first | positivity | linarith
 
 private theorem gain_large {x : ℝ} (hx : 1 ≤ x) : x ≤ gain x := by
   have h := offset_min (show 0 ≤ x by linarith)
@@ -209,7 +223,7 @@ private theorem gain_large {x : ℝ} (hx : 1 ≤ x) : x ≤ gain x := by
     nlinarith [mul_nonneg (sub_nonneg.mpr h₁) (show 0 ≤ x + offset x by linarith), offset_nonneg x]
   calc
     x ≤ 1 * 1 * (x + offset x) ^ 2 := by simpa using ht
-    _ ≤ (8 * offset x) * (x + 1) ^ 2 * (x + offset x) ^ 2 := by gcongr <;> nlinarith
+    _ ≤ (8 * offset x) * (x + 1) ^ 2 * (x + offset x) ^ 2 := by gcongr; nlinarith
     _ = gain x := by unfold gain; ring
 
 private theorem locus_iff (x y γ : ℝ) :
@@ -219,7 +233,7 @@ private theorem locus_iff (x y γ : ℝ) :
       y * ((a ^ 2 - y ^ 2) ^ 2 - 4 * a ^ 2 * y ^ 2 + 4 * x * a * (a ^ 2 - y ^ 2)) = 0 := by
   dsimp only
   rw [Complex.ext_iff]
-  simp only [pow_succ, pow_zero, mul_one, Complex.add_re, Complex.mul_re, Complex.add_im,
+  simp only [pow_succ, pow_zero, Complex.add_re, Complex.mul_re, Complex.add_im,
     Complex.mul_im, Complex.one_re, Complex.one_im, Complex.ofReal_re, Complex.ofReal_im,
     Complex.zero_re, Complex.zero_im]
   constructor <;> rintro ⟨hr, hi⟩ <;> constructor <;>
@@ -318,7 +332,7 @@ theorem isHurwitz_iff {k γ : ℝ} (hk : 0 < k) (hγ : 0 < γ) :
     by_contra! hn
     obtain ⟨x, y, hx, _, hz⟩ := root_above hn
     have ht := h _ ((scaled_spec hk ⟨x,y⟩).2 hz)
-    simpa [Complex.mul_re, not_lt_of_ge (mul_nonneg hk.le hx)] using ht
+    simp [Complex.mul_re, not_lt_of_ge (mul_nonneg hk.le hx)] at ht
   · intro h z hz
     let w := z / (k : ℂ)
     have he : (k : ℂ) * w = z := by dsimp [w]; field_simp [hk.ne']
@@ -340,7 +354,8 @@ theorem critical_pair {k : ℝ} (hk : 0 < k) :
     ∀ s ∈ ({-1, 1} : Set ℝ), (k : ℂ) * ⟨0, s * (Real.sqrt 2 - 1)⟩ ∈
       spectrum ℂ ((homeostaticMatrix k criticalGain).map (algebraMap ℝ ℂ)) := by
   intro s hs
-  rw [scaled_spec hk, locus_iff]
+  apply (scaled_spec hk _).2
+  apply (locus_iff 0 (s * (Real.sqrt 2 - 1)) criticalGain).2
   have ht := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
   have h₃ : Real.sqrt 2 ^ 3 = 2 * Real.sqrt 2 := by rw [pow_succ, ht]
   have h₄ : Real.sqrt 2 ^ 4 = 4 := by rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, ht]; norm_num
