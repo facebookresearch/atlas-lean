@@ -101,8 +101,8 @@ private theorem delayed_ne (q : QuadraticDelay) {ω : ℝ} (hc : 0 < q.c) (hω :
   have hi := congrArg Complex.im h
   exact (mul_pos hc hω).ne' (by simpa [mul_im, mul_re] using hi)
 
-/-- For a positive equilibrium `(x,y)` with positive harvests `h,k`, assume the two strict
-zero-delay inequalities. Writing `α = a₁² - 2a₂ - a₃²`, `β = a₂² - a₄²`, and
+/-- For a positive equilibrium `(x,y)` with positive harvests `h,k`, assume `a₁ + a₃ > 0` and
+`a₂ + a₄ > 0`. Writing `α = a₁² - 2a₂ - a₃²`, `β = a₂² - a₄²`, and
 `u± = (-α ± √(α² - 4β))/2`, one has `0 < u₋ < u₊`. At every `ω > 0` and `τ ≥ 0`, the pair
 `±iω` is characteristic exactly when `ω²` is one of these values and
 `τ = (phase(ω) + 2πn)/ω` for a natural `n`. Other parameters may be arbitrary reals.
@@ -157,10 +157,11 @@ theorem criticalDelays (r a b c d h k x y : ℝ) (hx : 0 < x) (hy : 0 < y) (hh :
     simpa [H] using q.characteristic_conj τ (ω * I)
   rw [hpair, q.imaginaryRoot_iff hω hτ (delayed_ne q hC hω), hmem]
 
-/-- At a critical delay `τ` for a positive frequency `ω`, let `u` be another root of the
+/-- At a critical delay `τ ≥ 0` for a positive frequency `ω`, let `u` be another root of the
 frequency polynomial. If `a x > 0` and `u ≠ ω²`, a local root branch through `iω` has real
-velocity `v` with `v (ω² - u) > 0`. Thus the larger frequency crosses right and the smaller
-crosses left. This compares roots at a single crossing, not the total number of unstable roots.
+velocity `v` at `τ` with `v (ω² - u) > 0`. In particular, when both squared roots are positive,
+the larger frequency crosses right and the smaller crosses left. This compares branches, not
+the total number of unstable roots.
 
 Sources: J. A. Collera, arXiv:2009.12666v2, §2.4. -/
 theorem crossingDirection (r a b c d x y : ℝ) {ω τ u : ℝ} (hax : 0 < a * x) (hω : 0 < ω)

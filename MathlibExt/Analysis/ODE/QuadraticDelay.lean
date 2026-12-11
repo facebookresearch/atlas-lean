@@ -174,6 +174,29 @@ theorem exists_imaginaryRoot_iff (q : QuadraticDelay) {ω : ℝ} (hω : 0 < ω)
     have ht : 0 ≤ τ := div_nonneg (by linarith [Real.pi_pos]) hω.le
     exact ⟨τ, ht, (q.imaginaryRoot_iff hω ht hq).mpr ⟨hf, 1, by simp [τ]⟩⟩
 
+private theorem crossingSquares_eq (q : QuadraticDelay) (hc : q.c ≠ 0) :
+    {u : ℝ | 0 < u ∧ ∃ τ ≥ 0, q.characteristic τ (√u * I) = 0} =
+      {u : ℝ | 0 < u ∧ q.frequencyPoly u = 0} := by
+  ext u
+  simp only [Set.mem_ofPred_eq]
+  apply and_congr_right
+  intro hu
+  have hw := Real.sqrt_pos.mpr hu
+  have hQ : (q.c : ℂ) * (√u * I) + q.d ≠ 0 := by
+    intro h
+    exact (mul_ne_zero hc hw.ne') (by simpa [mul_im, mul_re] using congrArg Complex.im h)
+  rw [q.exists_imaginaryRoot_iff hw hQ, Real.sq_sqrt hu.le]
+
+/-- If `c ≠ 0`, the set of positive squared frequencies `u` such that `i√u` is a
+characteristic root at some nonnegative delay is finite.
+
+Sources: J. A. Collera, arXiv:2009.12666v2, §2.2, equations (16)–(17) and Lemma 1. -/
+theorem finite_crossingSquares (q : QuadraticDelay) (hc : q.c ≠ 0) :
+    {u : ℝ | 0 < u ∧ ∃ τ ≥ 0, q.characteristic τ (√u * I) = 0}.Finite := by
+  rw [q.crossingSquares_eq hc]
+  simpa [frequencyPoly] using Real.finite_setOf_pos_quadratic_eq_zero (a := 1) one_ne_zero
+    (q.a ^ 2 - 2 * q.b - q.c ^ 2) (q.b ^ 2 - q.d ^ 2)
+
 /-- If `c ≠ 0`, the number of distinct positive squared frequencies admitting an imaginary
 root at some nonnegative delay is determined by `α = a² - 2b - c²` and `β = b² - d²`.
 It is one for `β < 0`; for `β = 0` it is one exactly if `α < 0` and zero otherwise.
@@ -189,20 +212,9 @@ theorem ncard_crossingSquares (q : QuadraticDelay) (hc : q.c ≠ 0) :
       else if α < 0 ∧ 0 < α ^ 2 - 4 * β then 2
       else if α < 0 ∧ α ^ 2 - 4 * β = 0 then 1 else 0 := by
   intro α β
-  have heq : {u : ℝ | 0 < u ∧ ∃ τ ≥ 0, q.characteristic τ (√u * I) = 0} =
-      {u : ℝ | 0 < u ∧ 1 * u ^ 2 + α * u + β = 0} := by
-    ext u
-    simp only [Set.mem_ofPred_eq]
-    apply and_congr_right
-    intro hu
-    have hw := Real.sqrt_pos.mpr hu
-    have hQ : (q.c : ℂ) * (√u * I) + q.d ≠ 0 := by
-      intro h
-      exact (mul_ne_zero hc hw.ne') (by simpa [mul_im, mul_re] using congrArg Complex.im h)
-    rw [q.exists_imaginaryRoot_iff hw hQ, Real.sq_sqrt hu.le, one_mul]
-    rfl
-  rw [heq]
-  simpa [discrim] using Real.ncard_setOf_pos_quadratic_eq_zero (a := 1) zero_lt_one α β
+  rw [q.crossingSquares_eq hc]
+  simpa [discrim, frequencyPoly, α, β] using
+    Real.ncard_setOf_pos_quadratic_eq_zero (a := 1) zero_lt_one α β
 
 /-- Real coefficients give conjugate roots: for all `τ,z`, evaluation at `conj z` is the
 conjugate of evaluation at `z`.
@@ -235,8 +247,9 @@ private theorem inverseDelayDerivative (q : QuadraticDelay) {τ ω : ℝ} (hω :
   linear_combination hid
 
 /-- For real delay `τ` and positive frequency `ω`, suppose `iω` is a root, `c iω + d ≠ 0`,
-and `s = 2ω² + a² - 2b - c² ≠ 0`. There is a differentiable root branch through `iω` near
-`τ`. The derivative of its real part has the sign of `s = h'(ω²)` (their product is positive).
+and `s = 2ω² + a² - 2b - c² ≠ 0`. There is a branch `g` with `g(τ) = iω` that satisfies
+the characteristic equation near `τ` and is differentiable at `τ`. The derivative of its real
+part at `τ` has the sign of `s = h'(ω²)` (their product is positive).
 
 Sources: J. A. Collera, arXiv:2009.12666v2, §2.4. The local branch is constructed here. -/
 theorem exists_crossingBranch (q : QuadraticDelay) {τ ω : ℝ} (hω : 0 < ω)
