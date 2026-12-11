@@ -72,17 +72,17 @@ index (2), the imports (3) and the trade-balance condition, which is stated ther
 representative agent of given Dixit–Stiglitz utility in each country, without states. -/
 structure State (ι : Type*) [Fintype ι] (σ : ℝ) where
   one_lt_sigma : 1 < σ
-  -- The labor endowments `Lᵢ`.
+  /-- The labor endowments $L_i$. -/
   L : ι → ℝ
-  -- The wages `wᵢ`.
+  /-- The wages $w_i$. -/
   w : ι → ℝ
-  -- The trade cost `τᵢⱼ` of delivering country `i`'s good to country `j`.
+  /-- The trade cost $\tau_{ij}$ of delivering country $i$'s good to country $j$. -/
   τ : ι → ι → ℝ
-  -- The total expenditures `Yⱼ`.
+  /-- The total expenditures $Y_j$. -/
   Y : ι → ℝ
-  -- The price indices `Pⱼ`.
+  /-- The price indices $P_j$. -/
   P : ι → ℝ
-  -- The value `Xᵢⱼ` of country `j`'s imports from country `i`.
+  /-- The value $X_{ij}$ of country $j$'s imports from country $i$. -/
   X : ι → ι → ℝ
   L_pos : ∀ i, 0 < L i
   w_pos : ∀ i, 0 < w i
