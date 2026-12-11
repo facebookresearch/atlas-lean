@@ -61,8 +61,10 @@ theorem allocation_mul_totals {A C : Type*} [Fintype C] [DecidableEq C] (v : C �
   by_cases h : i = j <;>
     simp [Matrix.mul_apply, patchAllocation, classTotals, blockDiagonal_apply, h]
 
-/-- On a nonempty finite patch space, a primitive column-stochastic migration matrix has a
-strictly positive, normalized stationary profile `v`, and its powers tend to `v 1ᵀ`.
+/-- The full migration powers tend to `v 1ᵀ` for a strictly positive normalized stationary `v`.
+The patch space is finite and nonempty, with decidable equality.
+The migration matrix is column-stochastic: entries are nonnegative and each column sums to one.
+It is primitive: some positive power has strictly positive entries everywhere.
 Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, §2.2. -/
 theorem exists_migration_profile {A : Type*} [Fintype A] [DecidableEq A] [Nonempty A]
     {P : Matrix A A ℝ} (hP : P ∈ colStochastic ℝ A) (hp : P.IsPrimitive) :
@@ -82,10 +84,11 @@ theorem exists_migration_profile {A : Type*} [Fintype A] [DecidableEq A] [Nonemp
   simpa only [← transpose_pow, transpose_apply, vecMulVec_apply, Pi.one_apply, mul_one] using
     tendsto_pow_apply hr ht hv hsum hstat b a
 
-/-- With finite classes and nonempty finite patches, if every class migration matrix is
-primitive and column-stochastic, there are positive normalized stationary class profiles.
-For any real demographic matrix `D`, the classical projection `D Pᵏ` for block migration `P`
-converges to `(D V) G`. The complete block limit itself need not have rank one.
+/-- There are positive normalized stationary class profiles `vᵢ`. For any real demographic
+matrix `D`, the classical projection `D Pᵏ` for block migration `P` converges to `(D V) G`.
+The class and patch spaces are finite with decidable equality; the patch space is nonempty.
+Every class migration matrix is column-stochastic.
+Every class migration matrix is primitive. The complete block limit need not have rank one.
 Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, §2.2, (1)–(3). -/
 theorem classical_projection_limit {A C : Type*} [Fintype A] [DecidableEq A] [Nonempty A]
     [Fintype C] [DecidableEq C] (P : C → Matrix A A ℝ)
@@ -133,10 +136,26 @@ private theorem product_limit {E N : Type*} [Fintype N] [DecidableEq N]
   | nil => exact tendsto_const_nhds
   | cons e w ih => exact (h e).mul ih
 
-/-- For finite full and aggregated state spaces, suppose each one-step projection `Hₖ,η`
-converges to `Dη G`, with the same `G` in all environments. For every fixed finite word of
-environments (latest first), the aggregated full product converges to the product of the
-reduced matrices `G Dη` followed on the right by `G`. The empty word is included.
+/-- For a nonempty environment word, the full product converges to the final lifting matrix
+`Dη` times the reduced product over the preceding word times the initial aggregation `G`.
+The full and reduced state spaces are finite with decidable equality.
+In every environment `e`, `Hₖ,e → De G` for the same aggregation matrix `G`.
+The preceding word is fixed, in latest-first order, and may be empty.
+Sources: derived here from Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020),
+108829, App. B, (23)–(27), by continuity of finite products. -/
+theorem finite_horizon_projection {E N Q : Type*} [Fintype N] [Fintype Q] [DecidableEq N]
+    [DecidableEq Q] (H : ℕ → E → Matrix N N ℝ) (D : E → Matrix N Q ℝ) (G : Matrix Q N ℝ)
+    (h : ∀ e, Tendsto (fun k => H k e) atTop (𝓝 (D e * G))) (η : E) (w : List E) :
+    Tendsto (fun k => ((η :: w).map (H k)).prod) atTop
+      (𝓝 ((D η * (w.map fun e => G * D e).prod) * G)) := by
+  rw [Matrix.mul_assoc, ← intertwine D G w, ← Matrix.mul_assoc]
+  exact (h η).mul (product_limit H _ h w)
+
+/-- The aggregated full product converges to the product of the reduced matrices `G Dη`
+followed on the right by `G`.
+The full and reduced state spaces are finite with decidable equality.
+In every environment `η`, `Hₖ,η → Dη G` for the same aggregation matrix `G`.
+The word of environments is fixed, latest first, and may be empty.
 Sources: derived here from Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020),
 108829, App. B, (23)–(27), by continuity of finite products. -/
 theorem finite_horizon_aggregation {E N Q : Type*} [Fintype N] [Fintype Q] [DecidableEq N]
@@ -168,11 +187,15 @@ private theorem positive_sandwich {N Q : Type*} [Fintype Q] (D : Matrix N Q ℝ)
   exact (mul_pos hp hb).trans_le (Finset.single_le_sum (f := fun u => (D * M) i u * G u j)
     (fun u _ => mul_nonneg (hd u) (hG u j)) (Finset.mem_univ b))
 
-/-- On finite state spaces with finitely many environments, let nonnegative `Dη` have a
-positive entry in each row and nonnegative `G` a positive entry in each column. Suppose
-`Hₖ,η → Dη G` and every reduced word of length `g` is positive. Then all auxiliary words of
-length `g+1` are positive and, uniformly for large `k`, so are all full words of that length.
-No probabilistic assumption is needed for this deterministic part of the reduction.
+/-- Every auxiliary word of length `g+1` is positive. Uniformly for large `k`, so is every
+full word of that length. This conclusion is deterministic.
+The full and reduced state spaces are finite with decidable equality.
+There are finitely many environments.
+In every environment `η`, `Hₖ,η → Dη G` for the same matrix `G`.
+Each `Dη` and `G` are entrywise nonnegative.
+Each row of each `Dη` contains a positive entry.
+Each column of `G` contains a positive entry.
+Every reduced word of length `g` is strictly positive.
 Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, App. B, Prop. 2. -/
 theorem eventually_positive_products {E N Q : Type*} [Finite E] [Fintype N] [Fintype Q]
     [DecidableEq N] [DecidableEq Q] (H : ℕ → E → Matrix N N ℝ) (D : E → Matrix N Q ℝ)
@@ -300,10 +323,13 @@ private theorem row_normalized_limit {A : Type*} [Fintype A] [DecidableEq A] [No
     simpa only [smul_pow, Matrix.smul_apply, smul_eq_mul] using
       pow_mono_entries (hC k) (hhigh k) k i j
 
-/-- For a primitive column-stochastic migration matrix on a finite nonempty patch space, let
-`v` be a nonnegative normalized stationary profile and `s` strictly positive patch survivals.
-After `k` steps with survival `sᵢ^(1/k)` in the arrival patch, the limiting matrix is
-`exp(∑ᵢ vᵢ log sᵢ) v 1ᵀ`. The exponent is a patch-weighted mean of logs, not a mean of rates.
+/-- After `k` migrations with survival `sᵢ^(1/k)` in the arrival patch, the limiting matrix
+is `exp(∑ᵢ vᵢ log sᵢ) v 1ᵀ`. The multiplier is the weighted *geometric* mean of the rates.
+The patch space is finite and nonempty with decidable equality.
+The migration matrix `P` is column-stochastic.
+The migration matrix `P` is primitive.
+The profile `v` is entrywise nonnegative, has sum one, and satisfies `P v = v`.
+Each patch survival `sᵢ` is strictly positive.
 Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, §2.2, (4),
 using Nguyen-Huu et al., *J. Difference Equ. Appl.* 17 (2011), 621–635, Theorem A.1. -/
 theorem rescaled_migration_limit {A : Type*} [Fintype A] [DecidableEq A] [Nonempty A]
@@ -391,11 +417,14 @@ theorem rescaled_migration_limit {A : Type*} [Fintype A] [DecidableEq A] [Nonemp
     Real.exp_zero, mul_one, Matrix.smul_apply, smul_eq_mul, vecMulVec_apply, Pi.one_apply,
     a, dotProduct, w] using hres
 
-/-- With finitely many classes and nonempty finite patches, take primitive column-stochastic
-migration in each class, normalized nonnegative stationary profiles `vᵢ`, and positive patch
-survivals `sᵢₐ`. With `Sₖ` block diagonal with entries `sᵢₐ^(1/k)`, the complete projection
-`D (Sₖ P)ᵏ` tends to `(D Ṽ) G` for arbitrary real `D`, where column `i` of `Ṽ` allocates
-`exp(∑ₐ vᵢₐ log sᵢₐ) vᵢ` within class `i`. Thus the reduced demographic matrix is `G (D Ṽ)`.
+/-- For `Sₖ` block diagonal with entries `sᵢₐ^(1/k)`, the complete projection `D (Sₖ P)ᵏ`
+tends to `(D Ṽ) G`. Column `i` of `Ṽ` allocates `exp(∑ₐ vᵢₐ log sᵢₐ) vᵢ` within class `i`.
+The class and patch spaces are finite with decidable equality; the patch space is nonempty.
+Every class migration matrix is column-stochastic.
+Every class migration matrix is primitive.
+Each `vᵢ` is entrywise nonnegative, has sum one, and is stationary for its migration matrix.
+Each class-by-patch survival is strictly positive.
+The demographic matrix `D` is real; its entries need not be positive.
 Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, §2.2, (2), (4). -/
 theorem rescaled_projection_limit {A C : Type*} [Fintype A] [DecidableEq A] [Nonempty A]
     [Fintype C] [DecidableEq C] (P : C → Matrix A A ℝ) (v s : C → A → ℝ)
