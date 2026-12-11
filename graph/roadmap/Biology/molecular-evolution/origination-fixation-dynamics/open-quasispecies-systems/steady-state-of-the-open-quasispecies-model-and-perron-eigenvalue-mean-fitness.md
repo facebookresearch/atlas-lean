@@ -8,7 +8,7 @@ A steady state $\bar{\mathbf{u}}$ satisfies the nonlinear eigenproblem
 
 $$\mathbf{D}^{-1}\mathbf{Q}_m\,\bar{\mathbf{u}} = e^{\gamma S(\bar{\mathbf{u}})}\,\bar{\mathbf{u}}, \qquad \mathbf{Q}_m = \mathbf{Q}\mathbf{M},$$
 
-and, because $\mathbf{Q}$ is column-stochastic, its steady-state mean fitness is
+and, for a nonzero nonnegative steady state, column-stochasticity of $\mathbf{Q}$ gives the mean fitness formula below. The zero vector is stationary too, but its mean fitness quotient is undefined.
 
 $$\bar f = e^{\gamma S(\bar{\mathbf{u}})} = \frac{\sum_i m_i \bar u_i}{\sum_i d_i \bar u_i}.$$
 
@@ -22,7 +22,7 @@ $$\bar f = e^{\gamma S(\bar{\mathbf{u}})} = \frac{\sum_i m_i \bar u_i}{\sum_i d_
 
 ## Expansion
 
-At a steady state the scalar $e^{\gamma S}$ is an eigenvalue of the positive matrix $\mathbf{D}^{-1}\mathbf{Q}_m$ with a positive eigenvector, so by the Perron–Frobenius theorem it must be the Perron eigenvalue $\lambda$, and $S \ge 0$ forces $\lambda \ge 1$ (with $\lambda = 1$ only at $S = 0$). Conversely the Perron vector, normalized to total $\gamma^{-1}\ln\lambda$, solves the equation. The bound uses $\bar f = \sum m_i \bar u_i / \sum d_i \bar u_i \le K/\check d$. On a slow evolutionary time scale, where fitness landscape and mutation matrix change to maximize mean fitness, this identifies the quantity being maximized with the Perron eigenvalue, which recasts Fisher's fundamental theorem for open systems.
+For a nonzero nonnegative steady state, positivity of $\mathbf{D}^{-1}\mathbf{Q}_m$ makes the eigenvector strictly positive. The Perron–Frobenius theorem therefore gives $\lambda=e^{\gamma S}>1$, since $S>0$. Conversely, when $\lambda>1$, scaling a positive Perron vector to total $\gamma^{-1}\ln\lambda$ gives a positive steady state. The bound uses $\bar f = \sum m_i \bar u_i / \sum d_i \bar u_i \le K/\check d$. On a slow evolutionary time scale, where fitness landscape and mutation matrix change to maximize mean fitness, this identifies the quantity being maximized with the Perron eigenvalue, which recasts Fisher's fundamental theorem for open systems.
 
 ## Sources
 
