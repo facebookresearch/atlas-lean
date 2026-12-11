@@ -42,7 +42,9 @@ $1/2+(3(1/2)^k-(-1/2)^k)/4$. In particular the empty parity and every single-bit
 with certainty. The random input is indexed by independent pairs of bits, one per coordinate.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.1, p. 175; §7.5, Exercise 7.8(a), p. 196. -/
+May 2021 edition, Exercise 7.8(a), p. 196, asks for the endpoint probabilities and suggests
+the exact formula for the AND test on a parity. The formula and its two endpoint cases are
+proved here. -/
 theorem and_test_parity_probability {n : ℕ} (S : Finset (Fin n)) :
     let parity := fun x : Fin n → Bool => (∏ i ∈ S, (if x i then (-1 : ℝ) else 1)) = -1
     (𝔼 x : Fin n → Bool × Bool, if (parity (fun i => (x i).1) ∧ parity (fun i => (x i).2)) ↔
