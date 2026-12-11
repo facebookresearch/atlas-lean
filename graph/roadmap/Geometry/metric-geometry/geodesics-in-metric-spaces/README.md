@@ -24,4 +24,4 @@
 ## Related topics
 
 - [Gromov-hyperbolic spaces](../coarse-geometry/gromov-hyperbolic-spaces/README.md): in a geodesic space, hyperbolicity is equivalent to thinness of geodesic triangles.
-- [Word metrics and quasi-isometries](../../../GroupTheory/geometric-group-theory/word-metrics-and-quasi-isometries/README.md): the Švarc–Milnor lemma for groups acting on proper geodesic spaces.
+- [Word metrics and quasi-isometries](../../geometric-group-theory/word-metrics-and-quasi-isometries/README.md): the Švarc–Milnor lemma for groups acting on proper geodesic spaces.

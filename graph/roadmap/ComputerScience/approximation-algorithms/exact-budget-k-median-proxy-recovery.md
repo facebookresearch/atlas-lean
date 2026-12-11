@@ -21,7 +21,7 @@ Separate the recovery inequality for an arbitrary certificate from the algorithm
 
 ## Sources
 
-- [Comparator statement: `OAI.MetricKMedianRecovery.RefinedRecovery.refined_recovery`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianRefinedRecovery.lean#L153-L164)
+- [Claimed statement: `OAI.MetricKMedianRecovery.RefinedRecovery.refined_recovery`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianRefinedRecovery.lean#L153-L164)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/125.md)
 - [Bounded input, precise certificates, nested encoding and work bound](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianRefinedRecovery.lean#L65-L146)
 - [Internal program and parser composition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/KMedian/Main.lean#L24-L52), [mask and cost guarantee](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/KMedian/Model.lean#L45-L57), and [use in proxy recovery](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/KMedianRecovery/Refined/Recovery.lean#L8-L22).

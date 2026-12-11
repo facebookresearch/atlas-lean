@@ -35,15 +35,17 @@ namespace WantedExt.Biology.DeNovoEvolutionaryRescueWanted
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
-/-- The successful-lineage intensity under deterministic wild-type decline:
-`N(t) = Nbar * exp (-(mu0 - lambda0) * t)`, division-associated mutation probability `ν`,
-and independent establishment probability `pEst` for each single-cell founder. -/
+/-- The successful-lineage intensity $\nu\,\lambda_0\,N(t)\,p_{\mathrm{est}}$ under deterministic
+wild-type decline $N(t) = \bar N e^{-(\mu_0 - \lambda_0) t}$, with division rate $\lambda_0$, death
+rate $\mu_0$, division-associated mutation probability $\nu$ and independent establishment
+probability $p_{\mathrm{est}}$ for each single-cell founder. -/
 noncomputable def successfulLineageIntensity (Nbar lambda0 mu0 ν pEst t : ℝ) : ℝ :=
   ν * lambda0 * (Nbar * Real.exp (-(mu0 - lambda0) * t)) * pEst
 
 /-- A nonhomogeneous Poisson counting process of successful mutant lineages. It starts
 at zero, has nondecreasing paths almost surely and independent increments, and its
-increment over `(s,t]` has Poisson mean equal to the integral of the model's intensity. -/
+increment over $(s,t]$ has a Poisson law whose mean is the positive part of the integral of the
+model's intensity over $(s,t]$. -/
 def IsRescueProcess {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (C : ℝ≥0 → Ω → ℕ) (Nbar lambda0 mu0 ν pEst : ℝ) : Prop :=
   (∀ᵐ ω ∂P, C 0 ω = 0) ∧

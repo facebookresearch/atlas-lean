@@ -68,6 +68,32 @@ private theorem d1_to_d2 {Alt Voter : Type} {electorate : Finset Voter}
   intro P hDom hG _
   exact h P hDom hG
 
+/-- If `R` strictly ranks `a` above `b` (`R a b` and not `R b a`) and `m < n`, then the order
+`≤` on the values `m, n` agrees with `R` on the pair: `m ≤ n ↔ R a b` and `n ≤ m ↔ R b a`. -/
+private theorem pairAgree_of_strict {Alt : Type} {R : Alt → Alt → Prop} {a b : Alt} {m n : Nat}
+    (hR : R a b ∧ ¬ R b a) (h : m < n) : (m ≤ n ↔ R a b) ∧ (n ≤ m ↔ R b a) :=
+  ⟨iff_of_true h.le hR.1, iff_of_false (Nat.not_le.mpr h) hR.2⟩
+
+/-- Let `R` satisfy `R a b ∨ R b a`, and let `m n : ℕ` satisfy `m < n` if `R` strictly ranks `a`
+above `b`, `n < m` if `R` strictly ranks `b` above `a`, and `m = n` if neither holds. Then the
+order `≤` on `m, n` agrees with `R` on the pair: `m ≤ n ↔ R a b` and `n ≤ m ↔ R b a`. -/
+private theorem pairAgree_of_cases {Alt : Type} {R : Alt → Alt → Prop} {a b : Alt} {m n : Nat}
+    (hTot : R a b ∨ R b a) (hab : R a b ∧ ¬ R b a → m < n) (hba : R b a ∧ ¬ R a b → n < m)
+    (heq : ¬ (R a b ∧ ¬ R b a) → ¬ (R b a ∧ ¬ R a b) → m = n) :
+    (m ≤ n ↔ R a b) ∧ (n ≤ m ↔ R b a) := by
+  by_cases h1 : R a b ∧ ¬ R b a
+  · exact pairAgree_of_strict h1 (hab h1)
+  · by_cases h2 : R b a ∧ ¬ R a b
+    · exact (pairAgree_of_strict h2 (hba h2)).symm
+    · have hmn := heq h1 h2
+      have hRab : R a b := by
+        by_contra hc
+        exact h2 ⟨hTot.resolve_left hc, hc⟩
+      have hRba : R b a := by
+        by_contra hc
+        exact h1 ⟨hTot.resolve_right hc, hc⟩
+      exact ⟨iff_of_true hmn.le hRab, iff_of_true hmn.ge hRba⟩
+
 private theorem spreadA {Alt Voter : Type} {electorate : Finset Voter}
     {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
     {G : Finset Voter} (hG : G ⊆ electorate)
@@ -165,59 +191,24 @@ private theorem spreadA {Alt Voter : Type} {electorate : Finset Voter}
     by_cases htG : t ∈ G
     · have eu := eGu t htG
       have ew := eGw t htG
-      have hP := hGuw t htG
-      have q1 : (fun v x y => f v x ≤ f v y) t u w := by
-        change f t u ≤ f t w
-        omega
-      have q2 : ¬ (fun v x y => f v x ≤ f v y) t w u := by
-        change ¬ f t w ≤ f t u
-        omega
-      exact ⟨iff_of_true q1 hP.1, iff_of_false q2 hP.2⟩
-    · by_cases h1 : P t u w ∧ ¬ P t w u
+      exact pairAgree_of_strict (hGuw t htG) (by omega)
+    · refine pairAgree_of_cases ((hDom t ht).2 u w) (fun h1 => ?_) (fun h2 => ?_)
+        (fun h1 h2 => ?_)
       · have eu : f t u = 1 := by
           simp only [hf, htG, huv, h1, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
         have ew : f t w = 2 := by
           simp only [hf, htG, hwv, h1, hwu, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
-        have q1 : (fun v x y => f v x ≤ f v y) t u w := by
-          change f t u ≤ f t w
-          omega
-        have q2 : ¬ (fun v x y => f v x ≤ f v y) t w u := by
-          change ¬ f t w ≤ f t u
-          omega
-        exact ⟨iff_of_true q1 h1.1, iff_of_false q2 h1.2⟩
-      · by_cases h2 : P t w u ∧ ¬ P t u w
-        · have eu : f t u = 2 := by
-            simp only [hf, htG, huv, h2, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
-          have ew : f t w = 1 := by
-            simp only [hf, htG, hwv, h2, hwu, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
-          have q1 : ¬ (fun v x y => f v x ≤ f v y) t u w := by
-            change ¬ f t u ≤ f t w
-            omega
-          have q2 : (fun v x y => f v x ≤ f v y) t w u := by
-            change f t w ≤ f t u
-            omega
-          exact ⟨iff_of_false q1 h2.2, iff_of_true q2 h2.1⟩
-        · have hPuw : P t u w := by
-            by_contra hc
-            rcases (hDom t ht).2 u w with h | h
-            · exact hc h
-            · exact h2 ⟨h, hc⟩
-          have hPwu : P t w u := by
-            by_contra hc
-            rcases (hDom t ht).2 u w with h | h
-            · exact h1 ⟨h, hc⟩
-            · exact hc h
-          have eu : f t u = 1 := by
-            simp only [hf, htG, huv, h1, h2, ite_true, ite_false]
-          have ew : f t w = 1 := by
-            simp only [hf, htG, hwv, h1, h2, hwu, ite_true, ite_false]
-          have q1 : (fun v x y => f v x ≤ f v y) t u w := by
-            change f t u ≤ f t w
-            omega
-          have q2 : (fun v x y => f v x ≤ f v y) t w u := by
-            change f t w ≤ f t u
-            omega
-          exact ⟨iff_of_true q1 hPuw, iff_of_true q2 hPwu⟩
+        omega
+      · have eu : f t u = 2 := by
+          simp only [hf, htG, huv, h2, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
+        have ew : f t w = 1 := by
+          simp only [hf, htG, hwv, h2, hwu, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
+        omega
+      · have eu : f t u = 1 := by
+          simp only [hf, htG, huv, h1, h2, ite_true, ite_false]
+        have ew : f t w = 1 := by
+          simp only [hf, htG, hwv, h1, h2, hwu, ite_true, ite_false]
+        omega
   have htrans := hIIA _ P u w hDomQ hDom hagree
   exact ⟨htrans.1.mp hFUW, fun h => hnWU (htrans.2.mpr h)⟩
 
@@ -319,60 +310,25 @@ private theorem spreadB {Alt Voter : Type} {electorate : Finset Voter}
     by_cases htG : t ∈ G
     · have ew := eGw t htG
       have ev := eGv t htG
-      have hP := hGwv t htG
-      have q1 : (fun v x y => f v x ≤ f v y) t w v := by
-        change f t w ≤ f t v
-        omega
-      have q2 : ¬ (fun v x y => f v x ≤ f v y) t v w := by
-        change ¬ f t v ≤ f t w
-        omega
-      exact ⟨iff_of_true q1 hP.1, iff_of_false q2 hP.2⟩
-    · by_cases h1 : P t w v ∧ ¬ P t v w
+      exact pairAgree_of_strict (hGwv t htG) (by omega)
+    · refine pairAgree_of_cases ((hDom t ht).2 w v) (fun h1 => ?_) (fun h2 => ?_)
+        (fun h1 h2 => ?_)
       · have ew : f t w = 0 := by
           simp only [hf, htG, hwu, h1, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
         have ev : f t v = 1 := by
           simp only [hf, htG, (Ne.symm huv), h1,
             (Ne.symm hwv), ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
-        have q1 : (fun v x y => f v x ≤ f v y) t w v := by
-          change f t w ≤ f t v
-          omega
-        have q2 : ¬ (fun v x y => f v x ≤ f v y) t v w := by
-          change ¬ f t v ≤ f t w
-          omega
-        exact ⟨iff_of_true q1 h1.1, iff_of_false q2 h1.2⟩
-      · by_cases h2 : P t v w ∧ ¬ P t w v
-        · have ew : f t w = 1 := by
-            simp only [hf, htG, hwu, h2, hwv, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
-          have ev : f t v = 0 := by
-            simp only [hf, htG, (Ne.symm huv), h2, (Ne.symm hwv), ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
-          have q1 : ¬ (fun v x y => f v x ≤ f v y) t w v := by
-            change ¬ f t w ≤ f t v
-            omega
-          have q2 : (fun v x y => f v x ≤ f v y) t v w := by
-            change f t v ≤ f t w
-            omega
-          exact ⟨iff_of_false q1 h2.2, iff_of_true q2 h2.1⟩
-        · have hPwv : P t w v := by
-            by_contra hc
-            rcases (hDom t ht).2 w v with h | h
-            · exact hc h
-            · exact h2 ⟨h, hc⟩
-          have hPvw : P t v w := by
-            by_contra hc
-            rcases (hDom t ht).2 w v with h | h
-            · exact h1 ⟨h, hc⟩
-            · exact hc h
-          have ew : f t w = 0 := by
-            simp only [hf, htG, hwu, h1, h2, ite_true, ite_false]
-          have ev : f t v = 0 := by
-            simp only [hf, htG, (Ne.symm huv), h1, h2, (Ne.symm hwv), ite_true, ite_false]
-          have q1 : (fun v x y => f v x ≤ f v y) t w v := by
-            change f t w ≤ f t v
-            omega
-          have q2 : (fun v x y => f v x ≤ f v y) t v w := by
-            change f t v ≤ f t w
-            omega
-          exact ⟨iff_of_true q1 hPwv, iff_of_true q2 hPvw⟩
+        omega
+      · have ew : f t w = 1 := by
+          simp only [hf, htG, hwu, h2, hwv, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
+        have ev : f t v = 0 := by
+          simp only [hf, htG, (Ne.symm huv), h2, (Ne.symm hwv), ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
+        omega
+      · have ew : f t w = 0 := by
+          simp only [hf, htG, hwu, h1, h2, ite_true, ite_false]
+        have ev : f t v = 0 := by
+          simp only [hf, htG, (Ne.symm huv), h1, h2, (Ne.symm hwv), ite_true, ite_false]
+        omega
   have htrans := hIIA _ P w v hDomQ hDom hagree
   exact ⟨htrans.1.mp hFWV, fun h => hnVW (htrans.2.mpr h)⟩
 
@@ -467,59 +423,24 @@ private theorem composeD1 {Alt Voter : Type} {electorate : Finset Voter}
     by_cases htG : t ∈ G
     · have eu := eGu t htG
       have ev := eGv t htG
-      have hP := hGuv t htG
-      have q1 : (fun v x y => f v x ≤ f v y) t u v := by
-        change f t u ≤ f t v
-        omega
-      have q2 : ¬ (fun v x y => f v x ≤ f v y) t v u := by
-        change ¬ f t v ≤ f t u
-        omega
-      exact ⟨iff_of_true q1 hP.1, iff_of_false q2 hP.2⟩
-    · by_cases h1 : P t u v ∧ ¬ P t v u
+      exact pairAgree_of_strict (hGuv t htG) (by omega)
+    · refine pairAgree_of_cases ((hDom t ht).2 u v) (fun h1 => ?_) (fun h2 => ?_)
+        (fun h1 h2 => ?_)
       · have eu : f t u = 0 := by
           simp only [hf, htG, h1, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
         have ev : f t v = 1 := by
           simp only [hf, htG, h1, (Ne.symm huv), ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
-        have q1 : (fun v x y => f v x ≤ f v y) t u v := by
-          change f t u ≤ f t v
-          omega
-        have q2 : ¬ (fun v x y => f v x ≤ f v y) t v u := by
-          change ¬ f t v ≤ f t u
-          omega
-        exact ⟨iff_of_true q1 h1.1, iff_of_false q2 h1.2⟩
-      · by_cases h2 : P t v u ∧ ¬ P t u v
-        · have eu : f t u = 1 := by
-            simp only [hf, htG, h2, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
-          have ev : f t v = 0 := by
-            simp only [hf, htG, h2, (Ne.symm huv), ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
-          have q1 : ¬ (fun v x y => f v x ≤ f v y) t u v := by
-            change ¬ f t u ≤ f t v
-            omega
-          have q2 : (fun v x y => f v x ≤ f v y) t v u := by
-            change f t v ≤ f t u
-            omega
-          exact ⟨iff_of_false q1 h2.2, iff_of_true q2 h2.1⟩
-        · have hPuv : P t u v := by
-            by_contra hc
-            rcases (hDom t ht).2 u v with h | h
-            · exact hc h
-            · exact h2 ⟨h, hc⟩
-          have hPvu : P t v u := by
-            by_contra hc
-            rcases (hDom t ht).2 u v with h | h
-            · exact h1 ⟨h, hc⟩
-            · exact hc h
-          have eu : f t u = 0 := by
-            simp only [hf, htG, h1, h2, ite_true, ite_false]
-          have ev : f t v = 0 := by
-            simp only [hf, htG, h1, h2, (Ne.symm huv), ite_true, ite_false]
-          have q1 : (fun v x y => f v x ≤ f v y) t u v := by
-            change f t u ≤ f t v
-            omega
-          have q2 : (fun v x y => f v x ≤ f v y) t v u := by
-            change f t v ≤ f t u
-            omega
-          exact ⟨iff_of_true q1 hPuv, iff_of_true q2 hPvu⟩
+        omega
+      · have eu : f t u = 1 := by
+          simp only [hf, htG, h2, ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
+        have ev : f t v = 0 := by
+          simp only [hf, htG, h2, (Ne.symm huv), ite_true, ite_false, true_and, false_and, not_false_eq_true, not_true_eq_false]
+        omega
+      · have eu : f t u = 0 := by
+          simp only [hf, htG, h1, h2, ite_true, ite_false]
+        have ev : f t v = 0 := by
+          simp only [hf, htG, h1, h2, (Ne.symm huv), ite_true, ite_false]
+        omega
   have htrans := hIIA _ P u v hDomQ hDom hagree
   exact ⟨htrans.1.mp hFUV, fun h => hnVU (htrans.2.mpr h)⟩
 
@@ -670,38 +591,19 @@ private theorem contract {Alt Voter : Type} {electorate : Finset Voter}
             simp only [hf, heq, ite_true]
           have ec : f t c = 2 := by
             simp only [hf, heq, (Ne.symm hac), (Ne.symm hbc), ite_true, ite_false]
-          have hP := hE t (Finset.mem_singleton.mpr heq)
-          have q1 : (fun v x y => f v x ≤ f v y) t a c := by
-            change f t a ≤ f t c
-            omega
-          have q2 : ¬ (fun v x y => f v x ≤ f v y) t c a := by
-            change ¬ f t c ≤ f t a
-            omega
-          exact ⟨iff_of_true q1 hP.1, iff_of_false q2 hP.2⟩
+          exact pairAgree_of_strict (hE t (Finset.mem_singleton.mpr heq)) (by omega)
         · have hP := hOut t ht (by rw [Finset.mem_singleton]; exact heq)
           by_cases htG : t ∈ G
           · have ec : f t c = 1 := by
               simp only [hf, heq, htG, (Ne.symm hbc), ite_true, ite_false]
             have ea : f t a = 2 := by
               simp only [hf, heq, htG, hab, hac, ite_true, ite_false]
-            have q1 : ¬ (fun v x y => f v x ≤ f v y) t a c := by
-              change ¬ f t a ≤ f t c
-              omega
-            have q2 : (fun v x y => f v x ≤ f v y) t c a := by
-              change f t c ≤ f t a
-              omega
-            exact ⟨iff_of_false q1 hP.2, iff_of_true q2 hP.1⟩
+            exact (pairAgree_of_strict hP (by omega)).symm
           · have ec : f t c = 0 := by
               simp only [hf, heq, htG, ite_true, ite_false]
             have ea : f t a = 1 := by
               simp only [hf, heq, htG, hac, ite_true, ite_false]
-            have q1 : ¬ (fun v x y => f v x ≤ f v y) t a c := by
-              change ¬ f t a ≤ f t c
-              omega
-            have q2 : (fun v x y => f v x ≤ f v y) t c a := by
-              change f t c ≤ f t a
-              omega
-            exact ⟨iff_of_false q1 hP.2, iff_of_true q2 hP.1⟩
+            exact (pairAgree_of_strict hP (by omega)).symm
       have htrans := hIIA _ P' a c hDomQ hDom' hagree
       exact ⟨htrans.1.mp hFac, fun h => hnca (htrans.2.mpr h)⟩
     have hEsub : ({v1} : Finset Voter) ⊆ electorate :=
@@ -733,26 +635,14 @@ private theorem contract {Alt Voter : Type} {electorate : Finset Voter}
             simp only [hf, heq, (Ne.symm hab), ite_true, ite_false]
           have ea : f t a = 0 := by
             simp only [hf, heq, ite_true]
-          have q1 : ¬ (fun v x y => f v x ≤ f v y) t b a := by
-            change ¬ f t b ≤ f t a
-            omega
-          have q2 : (fun v x y => f v x ≤ f v y) t a b := by
-            change f t a ≤ f t b
-            omega
-          exact ⟨iff_of_false q1 hP.2, iff_of_true q2 hP.1⟩
+          exact (pairAgree_of_strict hP (by omega)).symm
         · by_cases htG : t ∈ G
           · have hPm := hF t (Finset.mem_erase.mpr ⟨heq, htG⟩)
             have eb : f t b = 0 := by
               simp only [hf, heq, htG, ite_true, ite_false]
             have ea : f t a = 2 := by
               simp only [hf, heq, htG, hab, hac, ite_true, ite_false]
-            have q1 : (fun v x y => f t x ≤ f t y) t b a := by
-              change f t b ≤ f t a
-              omega
-            have q2 : ¬ (fun v x y => f v x ≤ f v y) t a b := by
-              change ¬ f t a ≤ f t b
-              omega
-            exact ⟨iff_of_true q1 hPm.1, iff_of_false q2 hPm.2⟩
+            exact pairAgree_of_strict hPm (by omega)
           · have hP := hOut t ht (by
               intro h
               rw [Finset.mem_erase] at h
@@ -762,13 +652,7 @@ private theorem contract {Alt Voter : Type} {electorate : Finset Voter}
                 (Ne.symm hab), ite_true, ite_false]
             have ea : f t a = 1 := by
               simp only [hf, heq, htG, hac, ite_true, ite_false]
-            have q1 : ¬ (fun v x y => f v x ≤ f v y) t b a := by
-              change ¬ f t b ≤ f t a
-              omega
-            have q2 : (fun v x y => f v x ≤ f v y) t a b := by
-              change f t a ≤ f t b
-              omega
-            exact ⟨iff_of_false q1 hP.2, iff_of_true q2 hP.1⟩
+            exact (pairAgree_of_strict hP (by omega)).symm
       have htrans := hIIA _ P' b a hDomQ hDom' hagree
       exact ⟨htrans.1.mp hstrict.1, fun h => hstrict.2 (htrans.2.mpr h)⟩
     have hFsub : G.erase v1 ⊆ electorate := (Finset.erase_subset v1 G).trans hG

@@ -26,7 +26,7 @@ $$
 
 ## Expansion
 
-Record the initial double count of edge sides, with multiplicities, and conservation under the three transfers. Derived here, not stated by the cited sources: spell out the $1/24$ receipts of a large face with first charge exactly $7$, then check the $1/288$ transfers separately for $6$-faces, $8$-faces, and larger faces, including the loss bound when the size can exceed $8$.
+Record the initial double count of edge sides, with multiplicities, and conservation under the three transfers.
 
 ## Sources
 

@@ -5,7 +5,7 @@ Let $A$ and $B$ be residually finite groups. Then $A\ast B$ is residually finite
 ## Depends on
 
 - [Free product of monoids and groups](free-product.md)
-- [Residually finite groups](../../geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
+- [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
 
 ## Proof depends on
 
