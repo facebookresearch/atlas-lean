@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf201210
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoid011102120
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoidSeven
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternReductions
+public import MathlibExt.Combinatorics.Enumerative.InversionRecordTailOrders
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf000100120201210
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf000102120FiveClass
@@ -39,25 +40,6 @@ namespace MetaMathlibExt
 open PowerSeries
 
 @[expose] public section
-
-/-- **Three I-Wilf-equivalent sets of five patterns containing $000$, $010$ and $120$.** Write
-length-3 patterns as digit strings ($101$ is the pattern $(1, 0, 1)$) and let $|I_n(B)|$ be the
-number of inversion sequences of length $n$ that avoid every pattern in the set $B$. For
-$B_1 = \{000, 010, 101, 120, 201\}$, $B_2 = \{000, 010, 101, 120, 210\}$ and
-$B_3 = \{000, 010, 110, 120, 210\}$, and for every $n \ge 0$,
-$|I_n(B_1)| = |I_n(B_2)| = |I_n(B_3)|$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 5 (`integers-2024-A76-thm-5`). -/
-public theorem_wanted invSeq_wilf_000_010_120_five_class :
-    invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 1], ![1, 2, 0], ![2, 0, 1]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 1], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ)) ∧
-    invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 1], ![1, 2, 0], ![2, 1, 0]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 1, 0], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ))
 
 /-- **Five I-Wilf-equivalent sets of six patterns containing $000$, $010$ and $120$.** Write
 length-3 patterns as digit strings ($101$ is the pattern $(1, 0, 1)$) and let $|I_n(B)|$ be the

@@ -9,4 +9,4 @@ $|I_n(B_1)| = |I_n(B_2)| = |I_n(B_3)|$.
 
 ## Sources
 
-- Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24 (2024), Article A76, Theorem 5.
+- Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24 (2024), Article A76, Theorem 5, [pp. 30–31](https://math.colgate.edu/~integers/y76/y76.pdf#page=30).
