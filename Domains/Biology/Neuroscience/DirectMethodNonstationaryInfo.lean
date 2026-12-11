@@ -56,7 +56,7 @@ Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case
 arXiv:0806.3978v2, §2, eq. (2) (positive sample size). -/
 theorem wordFrequency_eq_indicator_sum {T W : Type*} (x : ℕ → T → W) (m : ℕ) (t : T) (r : W) :
     wordFrequency x m t r = (m : ℝ)⁻¹ * ∑ k ∈ range m, if x k t = r then 1 else 0 := by
-  rw [wordFrequency, empFreq, natCast_card_filter, Fin.sum_univ_eq_sum_range, div_eq_inv_mul]
+  rw [wordFrequency, empFreq, natCast_card_filter, div_eq_inv_mul, ← Fin.sum_univ_eq_sum_range]
 
 /-- **Word entropy in nats.**
 Let `p` assign a real mass to each word. Sum `−p(r) log p(r)` over the words, using zero at
