@@ -22,10 +22,12 @@ import Mathlib.Tactic.Ring
 
 namespace Int
 
-/-- **Divisibility after stripping digits.** Suppose the integer $c$ inverts the radix $B$
-modulo $m$. Replace $x$ by the quotient on division by $B$ plus $c$ times the remainder. For
-any signed integer input and any number of iterations, the result is divisible by $m$ exactly
-when the input is.
+/-- **Divisibility after stripping digits.** Let $m$ be a nonnegative integer and let
+$B,c$ be integers with $Bc\equiv 1\pmod{m}$ (equality if $m=0$).
+For each integer $n$, take its Euclidean quotient $q$ and remainder $r$ on division by $B$,
+with $0\le r<|B|$ if $B\ne 0$, and $q=0$, $r=n$ if $B=0$. Set $T(n)=q+cr$.
+For every integer $x$ and every nonnegative integer $k$, $m$ divides $x$ if and only if
+$m$ divides the result of applying $T$ to $x$ exactly $k$ times.
 
 Source: K. Conrad, [*A “universal” divisibility test*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/universaldivtest.pdf), Theorem 1 and Example 2, p. 1 (decimal radix). The signed, iterated arbitrary-radix form is derived here. -/
 public theorem dvd_iff_iterate_strip_digit (m : ℕ) (B c : ℤ) (hc : (B : ZMod m) * c = 1)
