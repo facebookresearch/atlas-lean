@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.MonotoneTrajectory
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import MathlibExt.Analysis.Calculus.DerivSignNearPoint
 import Mathlib.Tactic.Linarith
@@ -136,5 +137,69 @@ theorem voltage_derivatives {v w F I : ℝ → ℝ} {a b I₀ s t x : ℝ} (hb :
   exact MathlibExt.Analysis.ODE.hasDerivWithinAt_reparametrize hx
     (fun u hu ↦ (hv u hu).continuousAt.continuousWithinAt) h.2
     (hv x hx).hasDerivWithinAt (hw x hx).hasDerivWithinAt (h.1 x hx).2.ne'
+
+private theorem euler_step {F : ℝ → ℝ} {a b I₀ i h v w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hh : 0 < h) (hha : h * a ≤ 1) (hi : I₀ ≤ i) (hz : InSpikingZone F b I₀ v w) :
+    let V := v + h * (F v - w + i)
+    let W := w + h * a * (b * v - w)
+    InSpikingZone F b I₀ V W ∧ v < V ∧ w ≤ W ∧
+      (0 < a → w < b * v → w < W) ∧ (0 < b → W < b * V) := by
+  dsimp only
+  have hd : 0 < F v - w + i := by linarith [hz.2 v le_rfl, hz.1]
+  have hV := mul_pos hh hd
+  have hW := mul_nonneg (mul_nonneg hh.le ha) (sub_nonneg.mpr hz.1)
+  have hrest := mul_nonneg (sub_nonneg.mpr hha) (sub_nonneg.mpr hz.1)
+  have hgap := add_nonneg (mul_nonneg hb hV.le) hrest
+  refine ⟨⟨by linarith only [hgap], fun y hy ↦ hz.2 y (by linarith only [hy, hV])⟩,
+    by linarith only [hV], by linarith only [hW], ?_, ?_⟩
+  · intro ha' hw
+    exact lt_add_of_pos_right _ (mul_pos (mul_pos hh ha') (sub_pos.mpr hw))
+  · intro hb'
+    linarith only [add_pos_of_pos_of_nonneg (mul_pos hb' hV) hrest]
+
+/-- Suppose `F` is continuous, `a,b ≥ 0`, the step is `h > 0` with `h a ≤ 1`, and every sampled
+current `i n` is at least `I₀`. For the explicit Euler recurrence from an initial spiking-zone
+state, all iterates stay in the zone, voltage increases strictly to infinity and adaptation is
+nondecreasing. Adaptation increases strictly at a step when `a > 0` and `w n < b v n`;
+if `b > 0` the latter strict inequality holds after the first step. This also covers `h a = 1`.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, equation (2) and Lemma 1; the boundary cases are derived here. -/
+theorem euler_spikingZone {F : ℝ → ℝ} {i v w : ℕ → ℝ} {a b I₀ h : ℝ} (hF : Continuous F)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hh : 0 < h) (hha : h * a ≤ 1)
+    (hI : ∀ n, I₀ ≤ i n) (h0 : InSpikingZone F b I₀ (v 0) (w 0))
+    (hv : ∀ n, v (n + 1) = v n + h * (F (v n) - w n + i n))
+    (hw : ∀ n, w (n + 1) = w n + h * a * (b * v n - w n)) :
+    (∀ n, InSpikingZone F b I₀ (v n) (w n)) ∧ StrictMono v ∧ Monotone w ∧
+      (∀ n, 0 < a → w n < b * v n → w n < w (n + 1)) ∧
+      (∀ n, 0 < b → w (n + 1) < b * v (n + 1)) ∧ Tendsto v atTop atTop := by
+  have hz (n : ℕ) : InSpikingZone F b I₀ (v n) (w n) := by
+    induction n with
+    | zero => exact h0
+    | succ n ih => rw [hv, hw]; exact (euler_step ha hb hh hha (hI n) ih).1
+  have step (n : ℕ) := (euler_step ha hb hh hha (hI n) (hz n)).2
+  have hvm : StrictMono v := strictMono_nat_of_lt_succ fun n ↦ by rw [hv]; exact (step n).1
+  refine ⟨hz, hvm, monotone_nat_of_le_succ (fun n ↦ by rw [hw]; exact (step n).2.1),
+    fun n ↦ by rw [hw]; exact (step n).2.2.1,
+    fun n ↦ by rw [hw, hv]; exact (step n).2.2.2, hvm.monotone.tendsto_atTop_atTop_iff.mpr ?_⟩
+  intro M
+  by_contra! hM
+  let G (x : ℝ) := F x - b * x + I₀
+  have hc : Continuous G := by dsimp [G]; fun_prop
+  obtain ⟨z, hzM, hzmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr (hM 0).le)
+    hc.continuousOn
+  have hp : 0 < h * G z := mul_pos hh (h0.2 z hzM.1)
+  have hinc (n : ℕ) : h * G z ≤ v (n + 1) - v n := by
+    have hm : G z ≤ G (v n) := hzmin ⟨hvm.monotone (Nat.zero_le n), (hM n).le⟩
+    have hle : G z ≤ F (v n) - w n + i n := by dsimp [G] at hm; linarith [(hz n).1, hI n]
+    rw [hv, add_sub_cancel_left]
+    exact mul_le_mul_of_nonneg_left hle hh.le
+  have hlin (n : ℕ) : v 0 + n * (h * G z) ≤ v n := by
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Nat.cast_succ]; linarith [hinc n]
+  obtain ⟨n, hn⟩ := exists_lt_nsmul hp (M - v 0)
+  rw [nsmul_eq_mul] at hn
+  linarith [hlin n, hM n]
 
 end AdaptiveIAF

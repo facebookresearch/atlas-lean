@@ -10,6 +10,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import MathlibExt.Analysis.Calculus.IntervalInverseDerivative
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
@@ -39,7 +40,7 @@ theorem hasDerivWithinAt_reparametrize {S : Set ℝ} [S.OrdConnected] {f g : ℝ
     let T := Function.invFunOn f S
     HasDerivWithinAt T (1 / p) (f '' S) (f t) ∧
       HasDerivWithinAt (g ∘ T) (q / p) (f '' S) (f t) := by
-  haveI : (f '' S).OrdConnected :=
+  have : (f '' S).OrdConnected :=
     ((Set.OrdConnected.isPreconnected (s := S) inferInstance).image f hc).ordConnected
   have hbij := hm.injOn.bijOn_image
   have hmap := hbij.surjOn.mapsTo_invFunOn
@@ -66,7 +67,9 @@ theorem exists_tendsto_of_deriv_le_integrable {u d k : ℝ → ℝ} {c : ℝ}
     · rw [interior_Ici]
       exact fun x hx ↦ (hd x hx).differentiableAt.differentiableWithinAt
     · rw [interior_Ici]
-      exact fun x hx ↦ (hd x hx).deriv ▸ (hdk x hx).1
+      intro x hx
+      rw [(hd x hx).deriv]
+      exact (hdk x hx).1
   have hb (x : ℝ) (hx : c ≤ x) : u x ≤ u c + ∫ z in Ioi c, k z := by
     have h := intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le hx
       (hc.mono Icc_subset_Ici_self) (fun y hy ↦ (hd y hy.1).hasDerivWithinAt)
