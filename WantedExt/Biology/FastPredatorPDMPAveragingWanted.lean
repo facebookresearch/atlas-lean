@@ -39,7 +39,14 @@ noncomputable def clockLaw : ProbabilityMeasure (ℕ → ℝ × ℝ) := by
   letI : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure zero_lt_one
   exact ⟨Measure.infinitePi (fun _ : ℕ => (expMeasure 1).prod (expMeasure 1)), inferInstance⟩
 
-private noncomputable def nextJump (p : Parameters) (ε : ℝ) (z : ℝ × ℕ × ℝ) (e : ℝ × ℝ) :
+/-- For demographic parameters `p`, a current jump record `(t,k,h)` and two exponential
+thresholds, advance by the birth waiting time unless `k>0` and the cumulative death hazard
+crosses first. In that case use the first crossing time. The chosen direction changes the
+prey count by one; the new density is the frozen flow at that holding time. Used at scales
+`0<ε≤1` and with the separate equilibrium convention at zero.
+
+Sources: M. Costa, arXiv:1503.02492v5, (2), (18)–(19), (24); competing-clock construction. -/
+noncomputable def nextJump (p : Parameters) (ε : ℝ) (z : ℝ × ℕ × ℝ) (e : ℝ × ℝ) :
     ℝ × ℕ × ℝ :=
   let (t, k, h) := z
   let H := p.predator ε k h
@@ -63,7 +70,12 @@ noncomputable def Parameters.jumpRecord (p : Parameters) (ε : ℝ) (z : ℕ × 
   | 0 => (0, z)
   | j + 1 => nextJump p ε (p.jumpRecord ε z e j) (e j)
 
-private noncomputable def currentIndex (J : ℕ → ℝ × ℕ × ℝ) (t : ℝ) : ℕ :=
+/-- For a sequence of jump records `J` and time `t`, take the natural supremum of the
+indices whose time is at most `t`. For nonexplosive, strictly increasing times starting at
+zero and `t ≥ 0`, this is the last jump index; empty or unbounded sets give zero.
+
+Sources: M. Costa, arXiv:1503.02492v5, §2.3 and the jump-interval decomposition in Thm. 4.2. -/
+noncomputable def currentIndex (J : ℕ → ℝ × ℕ × ℝ) (t : ℝ) : ℕ :=
   sSup {j | (J j).1 ≤ t}
 
 /-- With demographic parameters `p`, a nonnegative starting density, jump thresholds `e`
@@ -128,7 +140,7 @@ theorem_wanted joint_averaging (p : Parameters) (hp : p.D < p.r * p.B) (T : ℝ)
     let law := fun ρ : ProbabilityMeasure (ℕ × ℝ) => ρ.toMeasure.prod clockLaw.toMeasure
     (∀ ε ∈ Ioc (0 : ℝ) 1, AEMeasurable (p.observation ε T) (law (ν ε))) ∧
       AEMeasurable (p.observation 0 T) (law ν₀) ∧
-      ∀ F : Observation →ᵇ ℝ,
+      ∀ F : BoundedContinuousFunction Observation ℝ,
         Tendsto (fun ε => ∫ ω, F (p.observation ε T ω) ∂law (ν ε)) (𝓝[Ioc 0 1] 0)
           (𝓝 (∫ ω, F (p.observation 0 T ω) ∂law ν₀))
 
