@@ -120,14 +120,21 @@ theorem projectedIterate_threePoint (d : X → X → ℝ) (g : ℕ → X → X �
   | zero => exact hd i j k hij hjk hik
   | succ n => exact cladeProjection_threePoint _ i j k
 
-private abbrev DistinctPair (X : Type*) := {e : X × X // e.1 ≠ e.2}
+/-- For a type of leaves `X`, off-diagonal pair coordinates are indexed by ordered pairs of
+unequal leaves. Symmetric arrays give the same value on the two orders.
+Sources: Yoshida, *Mathematics* 13 (2025), 1776, §3; ordered indexing used here. -/
+abbrev DistinctPair (X : Type*) := {e : X × X // e.1 ≠ e.2}
 
-private instance : Nonempty (DistinctPair X) := by
+/-- A nontrivial leaf type has an off-diagonal pair.
+Sources: derived from the pair indexing in Yoshida, *Mathematics* 13 (2025), 1776, §3. -/
+instance : Nonempty (DistinctPair X) := by
   let a : X := Classical.ofNonempty
   obtain ⟨b, hb⟩ := exists_ne a
   exact ⟨⟨(b, a), hb⟩⟩
 
-private abbrev coordinates (d : X → X → ℝ) (e : DistinctPair X) := d e.val.1 e.val.2
+/-- Restrict a real pairwise dissimilarity array to the off-diagonal leaf pairs.
+Sources: Yoshida, *Mathematics* 13 (2025), 1776, §3. -/
+abbrev coordinates (d : X → X → ℝ) (e : DistinctPair X) := d e.val.1 e.val.2
 
 /-- For two real arrays on a finite nontrivial set of leaves, take the tropical distance over
 all ordered off-diagonal pairs. For symmetric arrays this repeats every unordered coordinate

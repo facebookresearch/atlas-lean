@@ -62,11 +62,10 @@ example : ¬ ∃ c : ℝ, ∀ a b, a ≠ b →
 open TropicalPolytope
 
 private abbrev Leaf := Bool × Bool
-private abbrev Edge := {e : Leaf × Leaf // e.1 ≠ e.2}
+private abbrev Edge := DistinctPair Leaf
 
 private def crossEdge : Edge := ⟨((false, false), (true, true)), by decide⟩
 private def cherryEdge : Edge := ⟨((true, false), (true, true)), by decide⟩
-private instance : Nonempty Edge := ⟨crossEdge⟩
 
 private def datum (e : Edge) : ℝ := cherries e.val.1 e.val.2
 
@@ -77,7 +76,8 @@ private def family (x : Edge → ℝ) : Bool → Edge → ℝ
 
 -- Even at an exact fit, projecting a zero-direction step need not preserve the objective.
 example (α : ℝ) : fittingLoss [datum] (family datum) < fittingLoss [datum]
-    (family fun e => projectedIterate cherries (fun _ _ _ => 0) (fun _ => α) 1 e.val.1 e.val.2) := by
+    (family fun e =>
+      projectedIterate cherries (fun _ _ _ => 0) (fun _ => α) 1 e.val.1 e.val.2) := by
   let W := family fun e =>
     projectedIterate cherries (fun _ _ _ => 0) (fun _ => α) 1 e.val.1 e.val.2
   have hfix := project_generator (family datum) false

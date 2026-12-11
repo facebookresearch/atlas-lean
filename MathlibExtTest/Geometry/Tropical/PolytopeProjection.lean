@@ -39,18 +39,22 @@ private theorem combination_bool {I : Type*} (V : Bool → I → ℝ) (a : Bool 
     cases k
     · exact le_max_left ..
     · exact le_max_right ..
-  · exact max_le (Finset.le_sup' _ (Finset.mem_univ false))
-      (Finset.le_sup' _ (Finset.mem_univ true))
+  · exact max_le (Finset.le_sup' (fun k => a k + V k i) (Finset.mem_univ false))
+      (Finset.le_sup' (fun k => a k + V k i) (Finset.mem_univ true))
 
 private theorem one_tree_loss {t : ℝ} (ht : 0 ≤ t) :
     fittingLoss [ray 0] (vertices t) = min t 3 := by
   have hp : project (vertices t) (ray 0) = ray (min t 3) := by
     funext i
     rw [project, combination_bool]
-    simp only [vertices, Bool.false_eq_true, if_false, if_true, weight_ray ht,
+    simp only [vertices, Bool.false_eq_true, ite_false, ite_true, weight_ray ht,
       weight_ray (by norm_num : (0 : ℝ) ≤ 3), zero_add]
-    rcases le_total t 3 with h | h <;> by_cases hi : i = 0 <;>
-      simp [ray, hi, min_eq_left, min_eq_right, h, max_def] <;> split_ifs <;> linarith
+    by_cases hi : i = 0
+    · simp only [ray, hi, ite_true]
+      rcases le_total t 3 with h | h
+      · rw [min_eq_left h, max_eq_right (by linarith)]
+      · rw [min_eq_right h, max_eq_left (by linarith)]
+    · simp [ray, hi]
   simp only [fittingLoss, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, hp]
   have hm : (0 : ℝ) ≤ min t 3 := le_min ht (by norm_num)
   apply le_antisymm
