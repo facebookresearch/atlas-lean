@@ -157,7 +157,8 @@ theorem IsNetworkClass.finite_sample {N : Set Network} (hN : IsNetworkClass N) (
     ⟨v, Finset.mem_range.mpr (Nat.lt_succ_of_le (hf _ h)), p, rfl⟩⟩
 
 /-- Relative proportion `|C ∩ Nₙ| / |Nₙ|`, where `Nₙ` allows all subsets of `[n]` as leaf sets.
-For a network class the sets counted are finite. Division gives zero when `Nₙ` is empty.
+For a network class the sets counted are finite. The expression uses `Set.ncard` (zero on
+infinite sets outside that setting) and gives zero when `Nₙ` is empty.
 
 Sources: Fuchs and Steel (2025), §3.1, equation (3), https://doi.org/10.1007/s11538-025-01536-9. -/
 noncomputable def proportion (C N : Set Network) (n : ℕ) : ℝ :=

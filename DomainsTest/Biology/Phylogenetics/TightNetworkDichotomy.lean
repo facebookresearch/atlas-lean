@@ -50,20 +50,15 @@ private def cherry : Presentation (Finset.range 2) 4 where
   root := 0
   edges := {(0, 1), (1, 2), (1, 3)}
   label := fun i => if i.val = 0 then 2 else 3
-  injective_label := by
-    intro a b hab
-    have ha := Finset.mem_range.mp a.2
-    have hb := Finset.mem_range.mp b.2
-    apply Subtype.ext
-    split at hab <;> split at hab <;> first | omega | contradiction
+  injective_label := by decide
   acyclic := acyclic_of_increasing _ (by decide)
   reachable := by
     intro a
     fin_cases a
     · exact .refl
     · exact .single (by decide)
-    · exact (.single (b := (1 : Fin 4)) (by decide)).tail (by decide)
-    · exact (.single (b := (1 : Fin 4)) (by decide)).tail (by decide)
+    · exact Relation.ReflTransGen.tail (b := (1 : Fin 4)) (.single (by decide)) (by decide)
+    · exact Relation.ReflTransGen.tail (b := (1 : Fin 4)) (.single (by decide)) (by decide)
   degrees := by decide
   leaves := by
     intro a
@@ -84,6 +79,46 @@ example : tipNetwork ∉ sample Set.univ 0 := by
 example : ¬ IsLeafRestriction cherryNetwork tipNetwork := by
   rintro ⟨hh, _⟩
   exact (by decide : ¬ (1 ∈ Finset.range 1)) (hh (by decide : 1 ∈ Finset.range 2))
+
+-- Keeping the first taxon of the cherry prunes the other pendant edge, then suppresses vertex 1.
+example : IsLeafRestriction tipNetwork cherryNetwork := by
+  let hs : Finset.range 1 ⊆ Finset.range 2 := Finset.range_mono (by decide)
+  let E (a b : Fin 4) := (a, b) ∈ cherry.edges
+  let P (a b : Fin 4) := E a b ∧ ∃ i : ↥(Finset.range 1),
+    Relation.ReflTransGen E b (cherry.label ⟨i.val, hs i.2⟩)
+  let path (a b : Fin 4) := (a, b) ∈ ({(0, 1), (1, 2)} : Finset _)
+  let B (a b : Fin 4) := (a, b) = (0, 2)
+  let i₀ : ↥(Finset.range 1) := ⟨0, by decide⟩
+  have hlabel (i : ↥(Finset.range 1)) : cherry.label ⟨i.val, hs i.2⟩ = 2 := by
+    have h : i.val = 0 := by have := Finset.mem_range.mp i.2; omega
+    simp [cherry, h]
+  have hP : P = path := by
+    funext a b
+    apply propext
+    constructor
+    · rintro ⟨he, i, hi⟩
+      rw [hlabel i] at hi
+      have hbad : b ≠ 3 := by
+        rintro rfl
+        rcases hi.cases_head with heq | ⟨c, hc, _⟩
+        · exact (by decide : (3 : Fin 4) ≠ 2) heq
+        · exact (by decide : ∀ c, ¬ E 3 c) c hc
+      exact (by decide : ∀ a b, E a b → b ≠ 3 → path a b) a b he hbad
+    · intro hab
+      refine ⟨(by decide : ∀ a b, path a b → E a b) a b hab, i₀, ?_⟩
+      rw [hlabel i₀]
+      rcases (by decide : ∀ a b, path a b → b = 1 ∨ b = 2) a b hab with rfl | rfl
+      · exact .single (by decide)
+      · exact .refl
+  let e : Fin 2 ↪ Fin 4 := ⟨fun i => if i = 0 then 0 else 2, by decide⟩
+  refine ⟨hs, singleLeaf, cherry, rfl, rfl, B, e, ?_, rfl, ?_, ?_⟩
+  · change Relation.ReflTransGen Suppresses P B
+    rw [hP]
+    exact .single ⟨0, 1, 2, by decide, by decide, by decide⟩
+  · intro i
+    rw [hlabel i]
+    rfl
+  · decide
 
 -- Suppressing the middle of a directed triangle coalesces the two copies of its shortcut.
 example : Suppresses (fun a b : Fin 3 => (a, b) ∈ ({(0, 1), (1, 2), (0, 2)} : Finset _))
