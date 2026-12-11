@@ -1,6 +1,6 @@
 # Differential equations in the complex domain
 
-The pages here define analytic initial-value problems, regular singular points and simple singularities of linear systems, relate solutions to their Taylor and Frobenius recursions, and give existence discs, global solutions of linear systems on simply connected domains, Fuchs’s fundamental pair and fundamental matrices at isolated singularities.
+The pages here define analytic initial-value problems, regular singular points of second-order equations and simple singularities of linear systems, relate solutions to their Taylor and Frobenius recursions, and give existence discs, global solutions of linear systems on simply connected domains, Fuchs’s fundamental pair and fundamental matrices at isolated singularities.
 
 ## Analytic initial-value problems
 
