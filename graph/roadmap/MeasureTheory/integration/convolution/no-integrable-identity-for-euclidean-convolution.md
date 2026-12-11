@@ -1,13 +1,13 @@
 # No integrable identity for Euclidean convolution
 
-For $n\ge1$, there is no real $\phi\in L^1(\mathbb R^n)$ such that for every $f\in L^1(\mathbb R^n)$ one has
+For $n\ge1$, there is no real $\phi\in L^1(\mathbb R^n)$ such that for every real $f\in L^1(\mathbb R^n)$ one has
 
 $$
  (\phi*f)(x)=f(x)\quad\text{for Lebesgue-almost every }x\in\mathbb R^n,
  \qquad (\phi*f)(x)=\int_{\mathbb R^n}\phi(x-y)f(y)\,dy.
 $$
 
-Thus the convolution algebra of Lebesgue-integrable functions on Euclidean space has no multiplicative identity. Equality here is equality of $L^1$ classes, not equality of arbitrarily chosen pointwise representatives.
+Thus the convolution algebra of Lebesgue-integrable functions on Euclidean space has no multiplicative identity. Equality here is equality of $L^1$ classes, not equality of arbitrarily chosen pointwise representatives. The convolution of two arbitrary integrable functions need be defined by an absolutely convergent integral only almost everywhere; the particular unit-ball test has an everywhere-defined convolution.
 
 ## Depends on
 
@@ -18,7 +18,8 @@ Thus the convolution algebra of Lebesgue-integrable functions on Euclidean space
 
 ## Proof depends on
 
-- [Uniform continuity of convolution at conjugate exponents](uniform-continuity-at-conjugate-exponents.md): for $f$ the indicator of the unit ball, a proposed identity would give a continuous function equal to that indicator almost everywhere.
+- [Convolution of an integrable and a bounded function is uniformly continuous](uniform-continuity-of-convolutions/uniform-continuous-convolution-integrabl.md): apply this endpoint to the proposed $L^1$ identity and the bounded Borel indicator of the open unit ball. The indicator is also integrable, so the identity would make this continuous output equal to it almost everywhere.
+- [The Euclidean unit ball has finite volume](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-unit-ellipsoid-lt-top.md) and [The Euclidean unit ball has positive volume](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-unit-ellipsoid-pos.md): the indicator is integrable, and every nonempty Euclidean open ball has positive volume by scaling and translation.
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md): this continuous function must equal one throughout the open ball and zero throughout the open exterior, since full-measure subsets are dense on both sides. The values cannot meet continuously at the sphere.
 
 ## Sources
