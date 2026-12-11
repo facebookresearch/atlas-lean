@@ -27,6 +27,8 @@ Restriction leaves the underlying additive groups and maps unchanged and makes $
 
 ## Expansion
 
+The third condition uses the [restriction-of-scalars functor on modules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/ModuleCat/ChangeOfRings.lean#L85 "ModuleCat.restrictScalars") and [full faithfulness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/FullyFaithful.lean#L128 "CategoryTheory.Functor.FullyFaithful"), as in Stacks Lemma 10.107.14(3).
+
 The proof of Stacks Lemma 10.107.14 uses the universal property of the module tensor product and its two scalar actions. A complete expansion needs the bilinear factorization used there and the comparison of the left and right actions for the converse.
 
 ## Related reading
