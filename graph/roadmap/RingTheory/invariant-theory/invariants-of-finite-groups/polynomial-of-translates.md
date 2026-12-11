@@ -15,4 +15,4 @@ Mathlib uses the [characteristic polynomial of the action](https://github.com/le
 ## Sources
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, 1 September 2013, <https://web.mit.edu/18.705/www/13Ed.pdf>, Exercise (10.22), p. 63, solution pp. 193–194 (the polynomial formed from the conjugates).
-- The Stacks Project, revision 58aa526, More on Algebra, Lemma 15.112.1, <https://stacks.math.columbia.edu/tag/0BRF>, proof (the product for an element lifting an invariant).
+- The Stacks Project, revision 58aa526, More on Algebra, [Lemma 15.112.1, Tag 0BRF](https://stacks.math.columbia.edu/tag/0BRF).

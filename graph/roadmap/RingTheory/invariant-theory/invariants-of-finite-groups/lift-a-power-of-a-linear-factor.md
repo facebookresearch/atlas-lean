@@ -18,4 +18,4 @@ Suppose $A$ and $B$ are commutative rings with identity on which the same finite
 
 ## Sources
 
-- The Stacks Project, revision 58aa526, More on Algebra, Lemma 15.112.1 and its proof, <https://stacks.math.columbia.edu/tag/0BRF>.
+- The Stacks Project, revision 58aa526, More on Algebra, [Lemma 15.112.1, Tag 0BRF](https://stacks.math.columbia.edu/tag/0BRF).
