@@ -18,6 +18,10 @@ The chain is observed just before a block on the first graph. The order of the t
 matrices matters, even when both dwell times are one. At neutrality individual founder lineages
 need not have the same chance to fix; it is their *uniform average* that is independent of the
 network. The empirical classifications of specific networks are not assumptions or theorems here.
+
+Sources: J. Bhaumik and N. Masuda, “Fixation probability in evolutionary dynamics on switching
+temporal networks”, *Journal of Mathematical Biology* 87 (2023), 64,
+<https://doi.org/10.1007/s00285-023-01987-5>; <https://arxiv.org/abs/2304.00170>, version 2.
 -/
 
 @[expose] public section
@@ -497,7 +501,7 @@ private theorem tendsto_unique_solution [Nonempty V] (A B : Network V) {r q : �
     exact ⟨h.1.1.1 b S, h.2 b S⟩
   intro g _ hg
   let l := comap f (𝓝 g) ⊓ L
-  haveI : l.NeBot := neBot_inf_comap_iff_map'.2 hg
+  have : l.NeBot := neBot_inf_comap_iff_map'.2 hg
   have hv : ∀ᶠ p in l, p ∈ Set.Icc (0 : ℝ) 1 := valid.filter_mono inf_le_right
   have hg' : Tendsto f l (𝓝 g) := tendsto_comap.mono_left inf_le_left
   have ev (b S) := (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hg' b)) S
@@ -553,5 +557,33 @@ theorem fast_switching_limit [Nonempty V] (A B : Network V) {r : ℝ} (hr : 0 < 
       funext S
       simpa [u, markovStep, mulVec, dotProduct] using htrue S)
   simpa only [u, sure_switch_eq_period_one A B hr hc] using tendsto_pi_nhds.mp hl false
+
+/-- When both symmetric nonnegative weighted graphs on the same nonempty finite population
+are connected, all strengths are positive and mutant fitness is positive, the two-phase
+fixation vector converges as `p → 0` within `[0,1]` to the static fixation vector in each
+starting phase separately. Thus fixing the initial graph and randomizing it are distinct
+initialization conventions.
+
+Sources: derived here from Bhaumik and Masuda, *J. Math. Biol.* 87 (2023), 64, §3.1, Eq. (4)
+and §3.4, Eqs. (18), (20)–(22), by uniqueness of the two static boundary-value systems. -/
+theorem rare_switching_limit [Nonempty V] (A B : Network V) {r : ℝ} (hr : 0 < r)
+    (ha : (SimpleGraph.fromRel fun i j => 0 < A.weight i j).Connected)
+    (hb : (SimpleGraph.fromRel fun i j => 0 < B.weight i j).Connected) :
+    Tendsto (markovFixationFrom A B r) (𝓝[Set.Icc 0 1] 0)
+      (𝓝 (fun b : Bool => fixationProbFrom (bdMatrix (if b then B else A).weight r))) := by
+  apply tendsto_unique_solution A B hr
+  intro g hbd hg
+  funext b S
+  let C := if b then B else A
+  have hc : (SimpleGraph.fromRel fun i j => 0 < C.weight i j).Connected := by
+    cases b <;> assumption
+  symm
+  apply fixationProbFrom_replacementMatrix_eq (bdWeight_nonneg C.nonneg hr)
+    (sum_bdWeight hr C.strength_pos) _ (hbd b).1 (hbd b).2 _ S
+  · intro T h0 hU
+    obtain ⟨u, hu, v, hv, hw⟩ := exists_pos_of_connected C.symm hc h0 hU
+    exact ⟨u, hu, v, hv, bdWeight_pos C.nonneg hr T hw⟩
+  · intro T _ _
+    simpa [markovStep, C, bdMatrix] using (congrFun (congrFun hg b) T).symm
 
 end SwitchingTemporalFixation
