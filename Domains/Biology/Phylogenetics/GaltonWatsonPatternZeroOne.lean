@@ -238,17 +238,19 @@ theorem existsUnique_treeWord_rotate (w : List ℕ) (hw : balance w = -1) :
     have he := uniq (s.cast ha.symm) (fun t ht => by
       rw [hp]
       exact hs ⟨t, by simpa [ha] using ht⟩)
-    exact Fin.ext (congrArg Fin.val he)
+    exact Fin.ext (congrArg (@Fin.val a.length) he)
 
 private def rotateVector {n : ℕ} (r : Fin n) : Equiv.Perm (List.Vector (Fin n) n) where
   toFun v := ⟨v.val.rotate r.val, by simp⟩
   invFun v := ⟨v.val.rotate (n - r.val), by simp⟩
   left_inv v := Subtype.ext (by
     change (v.val.rotate r.val).rotate (n - r.val) = v.val
-    rw [List.rotate_rotate, Nat.add_sub_of_le r.isLt.le, ← v.2, List.rotate_length])
+    rw [List.rotate_rotate, show r.val + (n - r.val) = n by omega]
+    simpa only [v.2] using List.rotate_length v.val)
   right_inv v := Subtype.ext (by
     change (v.val.rotate (n - r.val)).rotate r.val = v.val
-    rw [List.rotate_rotate, Nat.sub_add_cancel r.isLt.le, ← v.2, List.rotate_length])
+    rw [List.rotate_rotate, Nat.sub_add_cancel r.isLt.le]
+    simpa only [v.2] using List.rotate_length v.val)
 
 /-- For an offspring law `p` and size `n`, `n` times the total mass of size-`n` trees equals the
 total product weight of length-`n` words of net balance `-1`. For positive `n` this gives the
@@ -270,7 +272,8 @@ theorem mul_treeMass_eq_bridgeWeight (p : PMF ℕ) (n : ℕ) :
     _ = ∑ r : Fin n, ∑ v : List.Vector (Fin n) n, f ((v.val.map Fin.val).rotate r.val) := by
       apply Finset.sum_congr rfl
       intro r _
-      have he := (rotateVector r).sum_comp (fun v => f (v.val.map Fin.val))
+      have he := Equiv.sum_comp (rotateVector r)
+        (fun v : List.Vector (Fin n) n => f (v.val.map Fin.val))
       change (∑ v : List.Vector (Fin n) n, f (v.val.map Fin.val)) =
         ∑ v : List.Vector (Fin n) n, f ((v.val.map Fin.val).rotate r.val)
       simpa only [rotateVector, Equiv.coe_fn_mk, List.map_rotate] using he.symm
@@ -283,14 +286,15 @@ theorem mul_treeMass_eq_bridgeWeight (p : PMF ℕ) (n : ℕ) :
       have hlen : w.length = n := by simp [w]
       by_cases hw : balance w = -1
       · obtain ⟨j, hj, hu⟩ := existsUnique_treeWord_rotate w hw
-        rw [if_pos hw, Finset.sum_eq_single (j.cast hlen)]
-        · simpa only [f, Fin.val_cast, if_pos hj] using weight_rotate p w j.val
+        rw [ite_eq_left hw, Finset.sum_eq_single (j.cast hlen)]
+        · change (if IsTreeWord (w.rotate j.val) then wordWeight p (w.rotate j.val) else 0) = _
+          simpa only [ite_eq_left hj] using weight_rotate p w j.val
         · intro b _ hb
           have hn : ¬ IsTreeWord (w.rotate b.val) := fun h =>
-            hb (Fin.ext (congrArg Fin.val (hu (b.cast hlen.symm) h)))
+            hb (Fin.ext (congrArg (@Fin.val w.length) (hu (b.cast hlen.symm) h)))
           simp [f, hn]
         · simp
-      · rw [if_neg hw]
+      · rw [ite_eq_right hw]
         apply Finset.sum_eq_zero
         intro b _
         have hn : ¬ IsTreeWord (w.rotate b.val) := fun h =>

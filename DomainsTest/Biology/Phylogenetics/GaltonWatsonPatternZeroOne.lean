@@ -40,6 +40,17 @@ example : (wordGraph [2, 0, 0]).Adj 0 2 ∧ ¬ (wordGraph [2, 0, 0]).Adj 1 2 := 
   unfold wordGraph SimpleGraph.fromRel GaltonWatsonPattern.reaches balance
   decide
 
+-- Rerooting matters: the path rooted at an endpoint matches a cherry rooted at its center.
+example : Occurs (wordGraph [1, 1, 0]) [2, 0, 0] := by
+  refine ⟨[2, 0, 0], ?_, ⟨{ toEquiv := Equiv.swap (0 : Fin 3) 1, map_rel_iff' := ?_ }⟩,
+    [], [], rfl⟩
+  · unfold IsTreeWord balance
+    decide
+  · change ∀ {i j : Fin 3}, (wordGraph [2, 0, 0]).Adj (Equiv.swap 0 1 i) (Equiv.swap 0 1 j) ↔
+      (wordGraph [1, 1, 0]).Adj i j
+    unfold wordGraph SimpleGraph.fromRel reaches balance
+    decide
+
 -- The ordered atoms for the two five-vertex binary shapes have the same probability.
 example (p : PMF ℕ) : wordWeight p [2, 0, 2, 0, 0] = wordWeight p [2, 2, 0, 0, 0] := by
   simp [wordWeight, mul_left_comm, mul_comm, mul_assoc]
