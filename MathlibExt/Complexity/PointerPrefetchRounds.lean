@@ -48,8 +48,8 @@ Source: A. Rao and A. Yehudayoff,
 [*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
 author draft dated 2016-02-22, Chapter 6, upper-bound protocol and footnote 11 preceding Theorem
 6.16, p. 88.
-The formulas analyze sampling tagged entries with replacement, rather than a fixed prefix
-under a random relabeling; no communication round lower bound is asserted. -/
+The source preannounces a fixed prefix of both tables and skips values already announced.
+It does not state the two formulas here for a fixed input and sampling with replacement. -/
 theorem pointer_prefetch_rounds {n : ℕ} [NeZero n] (k m : ℕ) (start : Fin n)
     (table : Bool × Fin n → Fin n) :
     let path := fun (T : Bool × Fin n → Fin n) =>
