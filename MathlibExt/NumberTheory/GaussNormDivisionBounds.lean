@@ -68,7 +68,7 @@ maximum of the absolute values of the coefficients of $f\in F[X]$, with $G(0)=0$
 is nonzero and its leading coefficient attains $G(g)$, Euclidean division of any $f$ by $g$
 gives a quotient $q$ and remainder $r$ satisfying $G(q)G(g)\le G(f)$ and $G(r)\le G(f)$.
 
-Source: K. Buzzard, [*L-functions*, Sheet 2](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht2.pdf),
+Source: posed as an exercise in K. Buzzard, [*L-functions*, Sheet 2](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht2.pdf),
 problem 3, p. 1. -/
 public theorem gauss_norm_division_bounds {F : Type*} [Field F] (v : AbsoluteValue F ℝ)
     (hv : IsNonarchimedean v) (f g : F[X]) (hg : g ≠ 0) (hm : g.gaussNorm v 1 = v g.leadingCoeff) :
@@ -80,7 +80,7 @@ public theorem gauss_norm_division_bounds {F : Type*} [Field F] (v : AbsoluteVal
 Over $\mathbb Q_3$, dividing $X^3$ by $g=3X^2+3$ has quotient $q=X/3$ and remainder $r=-X$.
 For the coefficient Gauss norm $G$ at radius one, $G(q)=3$, $G(g)=1/3$ and $G(r)=G(X^3)=1$.
 
-Source: K. Buzzard, [*L-functions*, Sheet 2](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht2.pdf),
+Source: posed as an exercise in K. Buzzard, [*L-functions*, Sheet 2](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht2.pdf),
 problem 3, p. 1; the sharpness example is derived here. -/
 public theorem three_adic_gauss_division_sharp :
     let g : ℚ_[3][X] := 3*X^2+3
