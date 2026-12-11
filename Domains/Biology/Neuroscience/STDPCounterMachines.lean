@@ -567,9 +567,9 @@ def counterTick (push pop test : ℚ) (s : CounterCells) : CounterCells :=
     spike (s.post + s.d₁), spike s.d₄, spike s.d₅, spike test,
     counterPlasticity s.weight s.pre s.post p q⟩
 
-private theorem silent_lt (v : ℚ) (h : v < 1) : spike v = 0 := if_neg h.not_ge
+private theorem silent_lt (v : ℚ) (h : v < 1) : spike v = 0 := by simp [spike, h.not_ge]
 
-private theorem active_ge (v : ℚ) (h : 1 ≤ v) : spike v = 1 := if_pos h
+private theorem active_ge (v : ℚ) (h : 1 ≤ v) : spike v = 1 := by simp [spike, h]
 
 /-- Starting with the counter module at rest at `1 - 2⁻ᶜ`, one push pulse and four quiet
 steps restore quiescence with counter `c+1`; one pop pulse does so with `c-1` (truncated).
@@ -584,7 +584,9 @@ theorem counterTick_push_pop (c : ℕ) :
   have u : counterWeight c + (1 - counterWeight c) / 2 = counterWeight (c + 1) := by
     rw [counterWeight_succ]; ring
   have d : max (counterWeight c - (1 - counterWeight c)) 0 = counterWeight (c - 1) := by
-    simpa [counterPlasticity] using (counterPlasticity_spec c).2
+    have h := (counterPlasticity_spec c).2
+    norm_num [counterPlasticity] at h
+    exact h
   have hmin := (weight_bounds c).1
   have hmax := (weight_bounds c).2
   have hp := (weight_bounds (c + 1)).2
