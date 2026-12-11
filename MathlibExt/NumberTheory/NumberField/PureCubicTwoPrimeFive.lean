@@ -33,7 +33,7 @@ open Polynomial _root_.Ideal
 
 variable {K : Type*} [Field K] [NumberField K]
 
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance pctpfInst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 private lemma prime_norm (θ : 𝓞 K) (ht : Algebra.adjoin ℤ {θ} = ⊤) (Q : ℤ[X])
     (hQ : Q.map (Int.castRingHom (ZMod 5)) ∈ RingOfIntegers.monicFactorsMod θ 5) :
