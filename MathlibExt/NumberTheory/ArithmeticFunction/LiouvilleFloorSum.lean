@@ -18,7 +18,8 @@ import Mathlib.Algebra.BigOperators.Fin
 
 ## References
 
-* A. Hildebrand, *Introduction to Analytic Number Theory*, pp. 37 and 66.
+* P. Humphries, S. M. Shekatkar and T. A. Wong, *Biases in prime factorizations and Liouville
+  functions for arithmetic progressions*, §2.1.1, <https://arxiv.org/pdf/1704.07979v2>.
 -/
 
 namespace ArithmeticFunction
@@ -56,9 +57,12 @@ private lemma square_term {n : ℕ} (hn : n ≠ 0) :
 /-- **Liouville floor sum.** For every nonnegative integer $N$,
 $\sum_{1\le n\le N}\lambda(n)\lfloor N/n\rfloor=\lfloor\sqrt N\rfloor$.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, ch. 1, Application II, example (1), p. 37, combined with the convolution summation
-(2.14), p. 66. -/
+Source: P. Humphries, S. M. Shekatkar and T. A. Wong, *Biases in prime factorizations and
+Liouville functions for arithmetic progressions*, §2.1.1, "Divisor sum", equation (2.1), p. 7,
+<https://arxiv.org/pdf/1704.07979v2>. The source identifies the sum of $\lambda(d)$ over the divisors of $m$
+with the indicator of a perfect square. The floor-sum identity is derived here by summing over
+$1\le m\le N$: each $d$ occurs $\lfloor N/d\rfloor$ times, and there are $\lfloor\sqrt N\rfloor$
+squares. -/
 public theorem sum_liouville_mul_floor (N : ℕ) :
     ∑ n ∈ Ioc 0 N, liouville n * ((N / n : ℕ) : ℤ) = N.sqrt := by
   rw [← sum_Ioc_mul_zeta_eq_sum]
