@@ -226,6 +226,19 @@ private lemma integral_green {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (P Q : ℝ[X]
     congr 1; funext x; rw [eval_add]; ring
   linarith
 
+/-- **Weak Sturm–Liouville equation.** For `a, b > 0`, `n : ℕ` and any polynomial `Q`, with
+`w(x) = x^(a-1) (1-x)^(b-1)`: `n (n + a + b - 1) ∫₀¹ R_n Q w = ∫₀¹ x (1 - x) R_n' Q' w`. -/
+private lemma integral_shiftedJacobi_mul_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (n : ℕ)
+    (Q : ℝ[X]) :
+    (n : ℝ) * (n + a + b - 1) * ∫ x in (0 : ℝ)..1, (shiftedJacobi a b n).eval x * Q.eval x *
+        (x ^ (a - 1) * (1 - x) ^ (b - 1)) =
+      ∫ x in (0 : ℝ)..1, eval x (X * (1 - X) * derivative (shiftedJacobi a b n) * derivative Q) *
+        (x ^ (a - 1) * (1 - x) ^ (b - 1)) := by
+  have g := integral_green ha hb (shiftedJacobi a b n) Q
+  rw [shiftedJacobi_ode ha b n, ← neg_eq_iff_eq_neg, ← intervalIntegral.integral_neg] at g
+  rw [← g, ← intervalIntegral.integral_const_mul]
+  congr 1; funext x; simp only [eval_mul, eval_neg, eval_C]; ring
+
 /-- **Orthogonality.** For `a, b > 0` and `m ≠ n`,
 `∫₀¹ R_m(x) R_n(x) x^(a-1) (1-x)^(b-1) dx = 0`. -/
 theorem integral_shiftedJacobi_mul_shiftedJacobi {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {m n : ℕ}
@@ -234,25 +247,14 @@ theorem integral_shiftedJacobi_mul_shiftedJacobi {a b : ℝ} (ha : 0 < a) (hb : 
       (x ^ (a - 1) * (1 - x) ^ (b - 1)) = 0 := by
   set I := ∫ x in (0 : ℝ)..1, (shiftedJacobi a b m).eval x * (shiftedJacobi a b n).eval x *
       (x ^ (a - 1) * (1 - x) ^ (b - 1)) with hI
-  have g1 := integral_green ha hb (shiftedJacobi a b m) (shiftedJacobi a b n)
-  have g2 := integral_green ha hb (shiftedJacobi a b n) (shiftedJacobi a b m)
-  rw [shiftedJacobi_ode ha b m] at g1
-  rw [shiftedJacobi_ode ha b n] at g2
+  have g1 := integral_shiftedJacobi_mul_eq ha hb m (shiftedJacobi a b n)
+  have g2 := integral_shiftedJacobi_mul_eq ha hb n (shiftedJacobi a b m)
   have e : X * (1 - X) * derivative (shiftedJacobi a b n) * derivative (shiftedJacobi a b m) =
       X * (1 - X) * derivative (shiftedJacobi a b m) * derivative (shiftedJacobi a b n) := by ring
-  rw [e] at g2
-  have h1 : ∫ x in (0 : ℝ)..1, eval x (-C ((m : ℝ) * (m + a + b - 1)) * shiftedJacobi a b m *
-      shiftedJacobi a b n) * (x ^ (a - 1) * (1 - x) ^ (b - 1)) =
-        -((m : ℝ) * (m + a + b - 1)) * I := by
-    rw [hI, ← intervalIntegral.integral_const_mul]
-    congr 1; funext x; simp only [eval_mul, eval_neg, eval_C]; ring
-  have h2 : ∫ x in (0 : ℝ)..1, eval x (-C ((n : ℝ) * (n + a + b - 1)) * shiftedJacobi a b n *
-      shiftedJacobi a b m) * (x ^ (a - 1) * (1 - x) ^ (b - 1)) =
-        -((n : ℝ) * (n + a + b - 1)) * I := by
-    rw [hI, ← intervalIntegral.integral_const_mul]
-    congr 1; funext x; simp only [eval_mul, eval_neg, eval_C]; ring
-  rw [h1] at g1
-  rw [h2] at g2
+  have hI' : ∫ x in (0 : ℝ)..1, (shiftedJacobi a b n).eval x * (shiftedJacobi a b m).eval x *
+      (x ^ (a - 1) * (1 - x) ^ (b - 1)) = I := by
+    rw [hI]; congr 1; funext x; ring
+  rw [e, hI'] at g2
   have hne : (n : ℝ) * (n + a + b - 1) - m * (m + a + b - 1) ≠ 0 := by
     have e2 : (n : ℝ) * (n + a + b - 1) - m * (m + a + b - 1) = (n - m) * (n + m + a + b - 1) := by
       ring
@@ -401,15 +403,8 @@ private lemma integral_sq_succ {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
       ((n : ℝ) + 1) * (n + a + b) / a ^ 2 *
         ∫ x in (0 : ℝ)..1, (shiftedJacobi (a + 1) (b + 1) n).eval x ^ 2 *
           (x ^ (a + 1 - 1) * (1 - x) ^ (b + 1 - 1)) := by
-  have g := integral_green ha hb (shiftedJacobi a b (n + 1)) (shiftedJacobi a b (n + 1))
-  rw [shiftedJacobi_ode ha b (n + 1), derivative_shiftedJacobi_succ a b n] at g
-  have hL : ∫ x in (0 : ℝ)..1, eval x (-C (((n + 1 : ℕ) : ℝ) * ((n + 1 : ℕ) + a + b - 1)) *
-      shiftedJacobi a b (n + 1) * shiftedJacobi a b (n + 1)) *
-        (x ^ (a - 1) * (1 - x) ^ (b - 1)) =
-      -(((n : ℝ) + 1) * (n + a + b)) * ∫ x in (0 : ℝ)..1, (shiftedJacobi a b (n + 1)).eval x ^ 2 *
-        (x ^ (a - 1) * (1 - x) ^ (b - 1)) := by
-    rw [← intervalIntegral.integral_const_mul]
-    congr 1; funext x; simp only [eval_mul, eval_neg, eval_C]; push_cast; ring
+  have g := integral_shiftedJacobi_mul_eq ha hb (n + 1) (shiftedJacobi a b (n + 1))
+  rw [derivative_shiftedJacobi_succ a b n] at g
   have hR : ∫ x in (0 : ℝ)..1, eval x (X * (1 - X) *
       (C (-(((n : ℝ) + 1) * ((n : ℝ) + a + b) / a)) * shiftedJacobi (a + 1) (b + 1) n) *
       (C (-(((n : ℝ) + 1) * ((n : ℝ) + a + b) / a)) * shiftedJacobi (a + 1) (b + 1) n)) *
@@ -430,13 +425,11 @@ private lemma integral_sq_succ {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
       rw [Real.rpow_add' (by linarith [hx.2]) (by linarith), Real.rpow_one]; ring
     simp only [eval_mul, eval_sub, eval_one, eval_X, eval_C]
     rw [e1, e2]; ring
-  rw [hL, hR] at g
+  rw [hR] at g
+  push_cast [← sq] at g
   have hlam : ((n : ℝ) + 1) * (n + a + b) ≠ 0 := by positivity
   apply mul_left_cancel₀ hlam
-  have e : (((n : ℝ) + 1) * ((n : ℝ) + a + b) / a) ^ 2 =
-      ((n : ℝ) + 1) * (n + a + b) * (((n : ℝ) + 1) * (n + a + b) / a ^ 2) := by ring
-  rw [e] at g
-  linarith
+  linear_combination g
 
 private lemma integral_sq_eq (n : ℕ) : ∀ {a b : ℝ}, 0 < a → 0 < b →
     ∫ x in (0 : ℝ)..1, (shiftedJacobi a b n).eval x ^ 2 * (x ^ (a - 1) * (1 - x) ^ (b - 1)) =
