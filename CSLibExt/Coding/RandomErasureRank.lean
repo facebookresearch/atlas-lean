@@ -16,9 +16,11 @@ import Mathlib.Tactic
 /-!
 # Erasure decoding for a uniform random generator
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(1)–(2), pp. 129–130.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(1)–(2), pp. 129–130, asks for rank and
+conditional codeword-failure bounds averaged over generators. Here a fixed-mask message decoder
+is analyzed as well, distinguishing message ambiguity from distinct full codewords.
 -/
 
 namespace Cslib.CodingTheory.ErasureRank
@@ -66,9 +68,11 @@ fix a $k$-by-$n$ matrix $G$, visible columns $S$ and any transmitted message $m$
 visible symbols the decoder returns $m$ if the restricted matrix has rank $k$, and fails
 otherwise. In particular failure for fixed $G,S$ does not depend on $m$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(1)–(2), pp. 129–130 (message uniqueness). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(1)–(2), pp. 129–130, uses a decoder testing
+uniqueness of the full codeword. Here recovery of a particular message is equivalent to full
+row rank on the visible columns, including generators with repeated images. -/
 public theorem decode_observed (G : Matrix (Fin k) (Fin n) F) (S : Finset (Fin n)) (m : Fin k → F) :
     decode G S (observed G S m) =
       if (G.submatrix id (Subtype.val : S → Fin n)).rank = k then some m else none := by
@@ -131,10 +135,11 @@ including rank-deficient ones. The fraction on which unique-message decoding fai
 $(q^k-1)/q^s$, hence strictly less than $q^k/q^s$. This conditions on the visible coordinates;
 it makes no distributional assumption about which coordinates are erased.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(1)–(2), pp. 129–130 (finite uniform-matrix
-bound, counting ambiguous messages). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(2), pp. 129–130, asks for average
+codeword-decoding failure below $q^{k-s}$ conditional on $s$ visible columns. Here the
+message-ambiguity fraction for each transmitted message is at most $(q^k-1)/q^s$. -/
 public theorem uniform_failure_le (S : Finset (Fin n)) (m : Fin k → F) :
     let q := (Fintype.card F : ℚ)
     let bad := univ.filter fun G : Matrix (Fin k) (Fin n) F ↦ decode G S (observed G S m) = none
@@ -177,9 +182,11 @@ of $s$ visible columns. The probability that a *different full codeword* agrees 
 $S$ is at most $(q^k-1)/q^s$. Two messages encoding to the same full word do not witness this
 event. No full-rank assumption on the generator is needed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(2), pp. 129–130 (codeword ambiguity). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(2), pp. 129–130, asks for a conditional average
+below $q^{k-s}$. Here the explicit bound $(q^k-1)/q^s$ applies at each fixed message to
+competitors giving distinct full codewords. -/
 public theorem uniform_codeword_ambiguity_le (S : Finset (Fin n)) (m : Fin k → F) :
     let q := (Fintype.card F : ℚ)
     let amb := univ.filter fun G : Matrix (Fin k) (Fin n) F ↦
@@ -200,9 +207,11 @@ a finite field of size $q$, the fraction with rank strictly below $k$ is less th
 For $k≤n$ this bounds the probability of failing to generate a code of dimension $k$; the
 inequality is valid also when there are more rows than columns.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(1), p. 129 (uniform rank bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(1), p. 129, asks for the strict rank-deficiency
+bound for positive $k\le n$. Here the count also covers zero dimensions and $k>n$, where the
+inequality need not be informative. -/
 public theorem uniform_deficient_rank_lt (F : Type*) [Field F] [Fintype F] (k n : ℕ) :
     let q := (Fintype.card F : ℚ)
     ((univ.filter fun G : Matrix (Fin k) (Fin n) F ↦ G.rank < k).card : ℚ) /
@@ -224,9 +233,11 @@ omit [DecidableEq F] in
 the number of $k$-by-$n$ generator matrices of row rank $k$ is the product of $q^n-q^i$ over
 $0≤i<k$ (each difference is nonnegative). This count concerns the unpunctured generator.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(1), p. 129 (exact enumeration in the hint). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(1), p. 129. The hint suggests counting
+independent rows to bound the full-rank count. The exact product of the $q^n-q^i$ factors is
+proved here. -/
 public theorem card_full_row_rank (F : Type*) [Field F] [Fintype F] (hkn : k ≤ n) :
     Nat.card {G : Matrix (Fin k) (Fin n) F // G.rank = k} =
       ∏ i : Fin k, (Fintype.card F ^ n - Fintype.card F ^ i.val) := by

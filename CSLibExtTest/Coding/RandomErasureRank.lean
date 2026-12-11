@@ -23,9 +23,11 @@ private abbrev K := ZMod 2
 middle coordinate and transmit $(1,0)$. Exactly 40 of the 64 matrices yield ambiguous messages.
 The observed failure probability $5/8$ is strictly smaller than the union bound $3/4$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.7(2), pp. 129–130 (enumerated example). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.7(2), pp. 129–130, asks for an averaged
+codeword-failure bound. The binary example counting 40 of 64 generators with ambiguous messages
+at a particular mask is supplied here. -/
 public theorem two_visible_columns :
     let S : Finset (Fin 3) := {0, 2}
     let m : Fin 2 → ZMod 2 := ![1, 0]
