@@ -55,168 +55,100 @@ private theorem fix_of_cover (G : ℝ → ℝ) (hG : Continuous G) (u v : ℝ) (
     linarith
 
 
+/-- Increasing case of `pullback_interval`: if `F` is continuous, `c ≤ d`, and there are
+points `s0 ≤ t0` of `[a, b]` with `F s0 = c` and `F t0 = d`, then some subinterval `[α, β]` of
+`[a, b]` is mapped by `F` onto `[c, d]`. -/
+private theorem pullback_interval_of_le (F : ℝ → ℝ) (hF : Continuous F) (a b c d : ℝ)
+    (hcd : c ≤ d) (s0 t0 : ℝ) (hs0mem : s0 ∈ Set.Icc a b) (hs0eq : F s0 = c)
+    (ht0mem : t0 ∈ Set.Icc a b) (ht0eq : F t0 = d) (hle : s0 ≤ t0) :
+    ∃ α β : ℝ, a ≤ α ∧ α ≤ β ∧ β ≤ b ∧ F '' Set.Icc α β = Set.Icc c d := by
+  have hSc : IsClosed {x : ℝ | x ∈ Set.Icc a b ∧ F x = c} :=
+    isClosed_Icc.inter (isClosed_eq hF continuous_const)
+  have hTc : IsClosed {x : ℝ | x ∈ Set.Icc a b ∧ F x = d} :=
+    isClosed_Icc.inter (isClosed_eq hF continuous_const)
+  have hA1c : IsClosed ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Iic t0) :=
+    hSc.inter isClosed_Iic
+  have hA1ne : ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Iic t0).Nonempty :=
+    ⟨s0, ⟨hs0mem, hs0eq⟩, hle⟩
+  have hA1bdd : BddAbove ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Iic t0) :=
+    ⟨t0, fun x hx => hx.2⟩
+  set α := sSup ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Iic t0) with hαdef
+  have hαmem := hA1c.csSup_mem hA1ne hA1bdd
+  obtain ⟨⟨hαmem_ab, hαF⟩, hαt⟩ := hαmem
+  have hB1c : IsClosed ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Ici α) :=
+    hTc.inter isClosed_Ici
+  have hB1ne : ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Ici α).Nonempty :=
+    ⟨t0, ⟨ht0mem, ht0eq⟩, hαt⟩
+  have hB1bdd : BddBelow ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Ici α) :=
+    ⟨α, fun x hx => hx.2⟩
+  set β := sInf ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Ici α) with hβdef
+  have hβmem := hB1c.csInf_mem hB1ne hB1bdd
+  obtain ⟨⟨hβmem_ab, hβF⟩, hαβ⟩ := hβmem
+  have hβt : β ≤ t0 := csInf_le hB1bdd ⟨⟨ht0mem, ht0eq⟩, hαt⟩
+  rw [Set.mem_Icc] at hαmem_ab hβmem_ab
+  refine ⟨α, β, hαmem_ab.1, hαβ, hβmem_ab.2, ?_⟩
+  ext y
+  constructor
+  · rintro ⟨x, hx_mem, hx_eq⟩
+    rw [Set.mem_Icc] at hx_mem
+    subst hx_eq
+    constructor
+    · by_contra hlt
+      have hlt : F x < c := lt_of_not_ge hlt
+      have hxne : x ≠ β := by
+        intro h; rw [h, hβF] at hlt; exact absurd hlt (not_lt_of_ge hcd)
+      have hxb : x < β := lt_of_le_of_ne hx_mem.2 hxne
+      have hmemc : c ∈ Set.Icc (F x) (F β) :=
+        Set.mem_Icc.mpr ⟨hlt.le, by rw [hβF]; exact hcd⟩
+      obtain ⟨v, hv_mem, hv_eq⟩ :=
+        intermediate_value_Icc hxb.le hF.continuousOn hmemc
+      rw [Set.mem_Icc] at hv_mem
+      have hvA1 : v ∈ ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Iic t0) := by
+        refine ⟨⟨Set.mem_Icc.mpr ⟨le_trans hαmem_ab.1 (le_trans hx_mem.1 hv_mem.1),
+          le_trans hv_mem.2 (le_trans hβt ht0mem.2)⟩, hv_eq⟩, le_trans hv_mem.2 hβt⟩
+      have hvα : v ≤ α := le_csSup hA1bdd hvA1
+      have hxα : x = α := le_antisymm (le_trans hv_mem.1 hvα) hx_mem.1
+      rw [hxα, hαF] at hlt
+      exact lt_irrefl c hlt
+    · by_contra hgt
+      have hgt : d < F x := lt_of_not_ge hgt
+      have hxne : x ≠ α := by
+        intro h; rw [h, hαF] at hgt; exact absurd hgt (not_lt_of_ge hcd)
+      have hαx : α < x := lt_of_le_of_ne hx_mem.1 (fun h => hxne h.symm)
+      have hmemd : d ∈ Set.Icc (F α) (F x) :=
+        Set.mem_Icc.mpr ⟨by rw [hαF]; exact hcd, hgt.le⟩
+      obtain ⟨w, hw_mem, hw_eq⟩ :=
+        intermediate_value_Icc hαx.le hF.continuousOn hmemd
+      rw [Set.mem_Icc] at hw_mem
+      have hwB1 : w ∈ ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Ici α) := by
+        refine ⟨⟨Set.mem_Icc.mpr ⟨le_trans hαmem_ab.1 hw_mem.1,
+          le_trans hw_mem.2 (le_trans hx_mem.2 hβmem_ab.2)⟩, hw_eq⟩, hw_mem.1⟩
+      have hβw : β ≤ w := csInf_le hB1bdd hwB1
+      have hxβ : x = β := le_antisymm hx_mem.2 (le_trans hβw hw_mem.2)
+      rw [hxβ, hβF] at hgt
+      exact lt_irrefl d hgt
+  · intro hy
+    have hy' : y ∈ Set.Icc (F α) (F β) := by rw [hαF, hβF]; exact hy
+    exact intermediate_value_Icc hαβ hF.continuousOn hy'
+
+
 private theorem pullback_interval (F : ℝ → ℝ) (hF : Continuous F) (a b c d : ℝ)
     (_hab : a ≤ b) (hcd : c ≤ d)
     (hcov : Set.Icc c d ⊆ F '' Set.Icc a b) :
     ∃ α β : ℝ, a ≤ α ∧ α ≤ β ∧ β ≤ b ∧ F '' Set.Icc α β = Set.Icc c d := by
-  have hSc : IsClosed {x : ℝ | x ∈ Set.Icc a b ∧ F x = c} := by
-    have heq : {x : ℝ | x ∈ Set.Icc a b ∧ F x = c} = F ⁻¹' {c} ∩ Set.Icc a b := by
-      ext x
-      simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff,
-        Set.mem_inter_iff]
-      tauto
-    rw [heq]
-    exact (isClosed_singleton.preimage hF).inter isClosed_Icc
-  have hTc : IsClosed {x : ℝ | x ∈ Set.Icc a b ∧ F x = d} := by
-    have heq : {x : ℝ | x ∈ Set.Icc a b ∧ F x = d} = F ⁻¹' {d} ∩ Set.Icc a b := by
-      ext x
-      simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff,
-        Set.mem_inter_iff]
-      tauto
-    rw [heq]
-    exact (isClosed_singleton.preimage hF).inter isClosed_Icc
   obtain ⟨s0c, hs0c_mem, hs0c_eq⟩ := hcov (Set.mem_Icc.mpr ⟨le_rfl, hcd⟩)
   obtain ⟨s0d, hs0d_mem, hs0d_eq⟩ := hcov (Set.mem_Icc.mpr ⟨hcd, le_rfl⟩)
-  have hSne : {x : ℝ | x ∈ Set.Icc a b ∧ F x = c}.Nonempty := ⟨s0c, hs0c_mem, hs0c_eq⟩
-  have hTne : {x : ℝ | x ∈ Set.Icc a b ∧ F x = d}.Nonempty := ⟨s0d, hs0d_mem, hs0d_eq⟩
-  by_cases hcase : ∃ s0 : ℝ, ∃ t0 : ℝ, s0 ∈ Set.Icc a b ∧ F s0 = c ∧
-      t0 ∈ Set.Icc a b ∧ F t0 = d ∧ s0 ≤ t0
-  · obtain ⟨s0, t0, hs0mem, hs0eq, ht0mem, ht0eq, hle⟩ := hcase
-    have hA1c : IsClosed ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Iic t0) :=
-      hSc.inter isClosed_Iic
-    have hA1ne : ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Iic t0).Nonempty :=
-      ⟨s0, ⟨hs0mem, hs0eq⟩, hle⟩
-    have hA1bdd : BddAbove ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Iic t0) :=
-      ⟨t0, fun x hx => hx.2⟩
-    set α := sSup ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Iic t0) with hαdef
-    have hαmem := hA1c.csSup_mem hA1ne hA1bdd
-    obtain ⟨⟨hαmem_ab, hαF⟩, hαt⟩ := hαmem
-    have hB1c : IsClosed ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Ici α) :=
-      hTc.inter isClosed_Ici
-    have hB1ne : ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Ici α).Nonempty :=
-      ⟨t0, ⟨ht0mem, ht0eq⟩, hαt⟩
-    have hB1bdd : BddBelow ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Ici α) :=
-      ⟨α, fun x hx => hx.2⟩
-    set β := sInf ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Ici α) with hβdef
-    have hβmem := hB1c.csInf_mem hB1ne hB1bdd
-    obtain ⟨⟨hβmem_ab, hβF⟩, hαβ⟩ := hβmem
-    have hβt : β ≤ t0 := csInf_le hB1bdd ⟨⟨ht0mem, ht0eq⟩, hαt⟩
-    rw [Set.mem_Icc] at hαmem_ab hβmem_ab
-    refine ⟨α, β, hαmem_ab.1, hαβ, hβmem_ab.2, ?_⟩
-    ext y
-    constructor
-    · rintro ⟨x, hx_mem, hx_eq⟩
-      rw [Set.mem_Icc] at hx_mem
-      subst hx_eq
-      constructor
-      · by_contra hlt
-        have hlt : F x < c := lt_of_not_ge hlt
-        have hxne : x ≠ β := by
-          intro h; rw [h, hβF] at hlt; exact absurd hlt (not_lt_of_ge hcd)
-        have hxb : x < β := lt_of_le_of_ne hx_mem.2 hxne
-        have hmemc : c ∈ Set.Icc (F x) (F β) :=
-          Set.mem_Icc.mpr ⟨hlt.le, by rw [hβF]; exact hcd⟩
-        obtain ⟨v, hv_mem, hv_eq⟩ :=
-          intermediate_value_Icc hxb.le hF.continuousOn hmemc
-        rw [Set.mem_Icc] at hv_mem
-        have hvA1 : v ∈ ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Iic t0) := by
-          refine ⟨⟨Set.mem_Icc.mpr ⟨le_trans hαmem_ab.1 (le_trans hx_mem.1 hv_mem.1),
-            le_trans hv_mem.2 (le_trans hβt ht0mem.2)⟩, hv_eq⟩, le_trans hv_mem.2 hβt⟩
-        have hvα : v ≤ α := le_csSup hA1bdd hvA1
-        have hxα : x = α := le_antisymm (le_trans hv_mem.1 hvα) hx_mem.1
-        rw [hxα, hαF] at hlt
-        exact lt_irrefl c hlt
-      · by_contra hgt
-        have hgt : d < F x := lt_of_not_ge hgt
-        have hxne : x ≠ α := by
-          intro h; rw [h, hαF] at hgt; exact absurd hgt (not_lt_of_ge hcd)
-        have hαx : α < x := lt_of_le_of_ne hx_mem.1 (fun h => hxne h.symm)
-        have hmemd : d ∈ Set.Icc (F α) (F x) :=
-          Set.mem_Icc.mpr ⟨by rw [hαF]; exact hcd, hgt.le⟩
-        obtain ⟨w, hw_mem, hw_eq⟩ :=
-          intermediate_value_Icc hαx.le hF.continuousOn hmemd
-        rw [Set.mem_Icc] at hw_mem
-        have hwB1 : w ∈ ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Ici α) := by
-          refine ⟨⟨Set.mem_Icc.mpr ⟨le_trans hαmem_ab.1 hw_mem.1,
-            le_trans hw_mem.2 (le_trans hx_mem.2 hβmem_ab.2)⟩, hw_eq⟩, hw_mem.1⟩
-        have hβw : β ≤ w := csInf_le hB1bdd hwB1
-        have hxβ : x = β := le_antisymm hx_mem.2 (le_trans hβw hw_mem.2)
-        rw [hxβ, hβF] at hgt
-        exact lt_irrefl d hgt
-    · intro hy
-      have hy' : y ∈ Set.Icc (F α) (F β) := by rw [hαF, hβF]; exact hy
-      exact intermediate_value_Icc hαβ hF.continuousOn hy'
-  · have hlt : ∀ s0 t0 : ℝ, s0 ∈ Set.Icc a b → F s0 = c → t0 ∈ Set.Icc a b →
-        F t0 = d → t0 < s0 := by
-      intro s0 t0 h1 h2 h3 h4
-      by_contra hle
-      exact hcase ⟨s0, t0, h1, h2, h3, h4, le_of_not_gt hle⟩
-    have hle_d : s0d ≤ s0c :=
-      le_of_lt (hlt s0c s0d hs0c_mem hs0c_eq hs0d_mem hs0d_eq)
-    have hA2c : IsClosed ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Iic s0c) :=
-      hTc.inter isClosed_Iic
-    have hA2ne : ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Iic s0c).Nonempty :=
-      ⟨s0d, ⟨hs0d_mem, hs0d_eq⟩, hle_d⟩
-    have hA2bdd : BddAbove ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Iic s0c) :=
-      ⟨s0c, fun x hx => hx.2⟩
-    set α := sSup ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Iic s0c) with hαdef
-    have hαmem := hA2c.csSup_mem hA2ne hA2bdd
-    obtain ⟨⟨hαmem_ab, hαF⟩, hαs⟩ := hαmem
-    have hB2c : IsClosed ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Ici α) :=
-      hSc.inter isClosed_Ici
-    have hB2ne : ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Ici α).Nonempty :=
-      ⟨s0c, ⟨hs0c_mem, hs0c_eq⟩, hαs⟩
-    have hB2bdd : BddBelow ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Ici α) :=
-      ⟨α, fun x hx => hx.2⟩
-    set β := sInf ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Ici α) with hβdef
-    have hβmem := hB2c.csInf_mem hB2ne hB2bdd
-    obtain ⟨⟨hβmem_ab, hβF⟩, hαβ⟩ := hβmem
-    have hβs : β ≤ s0c := csInf_le hB2bdd ⟨⟨hs0c_mem, hs0c_eq⟩, hαs⟩
-    rw [Set.mem_Icc] at hαmem_ab hβmem_ab
-    refine ⟨α, β, hαmem_ab.1, hαβ, hβmem_ab.2, ?_⟩
-    ext y
-    constructor
-    · rintro ⟨x, hx_mem, hx_eq⟩
-      rw [Set.mem_Icc] at hx_mem
-      subst hx_eq
-      constructor
-      · by_contra hlt2
-        have hlt2 : F x < c := lt_of_not_ge hlt2
-        have hxne : x ≠ β := by
-          intro h; rw [h, hβF] at hlt2; exact lt_irrefl c hlt2
-        have hxb : x < β := lt_of_le_of_ne hx_mem.2 hxne
-        have hmemc : c ∈ Set.Icc (F x) (F α) :=
-          Set.mem_Icc.mpr ⟨hlt2.le, by rw [hαF]; exact hcd⟩
-        obtain ⟨w, hw_mem, hw_eq⟩ :=
-          intermediate_value_Icc' hx_mem.1 hF.continuousOn hmemc
-        rw [Set.mem_Icc] at hw_mem
-        have hwB2 : w ∈ ({x : ℝ | x ∈ Set.Icc a b ∧ F x = c} ∩ Set.Ici α) := by
-          refine ⟨⟨Set.mem_Icc.mpr ⟨le_trans hαmem_ab.1 hw_mem.1,
-            le_trans hw_mem.2 (le_trans hx_mem.2 hβmem_ab.2)⟩, hw_eq⟩, hw_mem.1⟩
-        have hβw : β ≤ w := csInf_le hB2bdd hwB2
-        have hxβ : x = β := le_antisymm hx_mem.2 (le_trans hβw hw_mem.2)
-        rw [hxβ, hβF] at hlt2
-        exact lt_irrefl c hlt2
-      · by_contra hgt
-        have hgt : d < F x := lt_of_not_ge hgt
-        have hxne : x ≠ α := by
-          intro h; rw [h, hαF] at hgt; exact lt_irrefl d hgt
-        have hαx : α < x := lt_of_le_of_ne hx_mem.1 (fun h => hxne h.symm)
-        have hmemd : d ∈ Set.Icc (F β) (F x) :=
-          Set.mem_Icc.mpr ⟨by rw [hβF]; exact hcd, hgt.le⟩
-        obtain ⟨v, hv_mem, hv_eq⟩ :=
-          intermediate_value_Icc' hx_mem.2 hF.continuousOn hmemd
-        rw [Set.mem_Icc] at hv_mem
-        have hvA2 : v ∈ ({x : ℝ | x ∈ Set.Icc a b ∧ F x = d} ∩ Set.Iic s0c) := by
-          refine ⟨⟨Set.mem_Icc.mpr ⟨le_trans hαmem_ab.1 (le_trans hx_mem.1 hv_mem.1),
-            le_trans hv_mem.2 hβmem_ab.2⟩, hv_eq⟩, le_trans hv_mem.2 hβs⟩
-        have hvα : v ≤ α := le_csSup hA2bdd hvA2
-        have hxα : x = α := le_antisymm (le_trans hv_mem.1 hvα) hx_mem.1
-        rw [hxα, hαF] at hgt
-        exact lt_irrefl d hgt
-    · intro hy
-      have hy' : y ∈ Set.Icc (F β) (F α) := by rw [hβF, hαF]; exact hy
-      exact intermediate_value_Icc' hαβ hF.continuousOn hy'
+  rcases le_total s0c s0d with hle | hle
+  · exact pullback_interval_of_le F hF a b c d hcd s0c s0d hs0c_mem hs0c_eq hs0d_mem hs0d_eq hle
+  · -- `-F` goes up from `-d` to `-c` on `[s0d, s0c]`; reflect its image back.
+    obtain ⟨α, β, haα, hαβ, hβb, hG⟩ :=
+      pullback_interval_of_le (fun x => -F x) hF.neg a b (-d) (-c) (neg_le_neg hcd)
+        s0d s0c hs0d_mem (by rw [hs0d_eq]) hs0c_mem (by rw [hs0c_eq]) hle
+    refine ⟨α, β, haα, hαβ, hβb, ?_⟩
+    have hFG : F '' Set.Icc α β = Neg.neg '' ((fun x => -F x) '' Set.Icc α β) := by
+      rw [Set.image_image]
+      simp
+    rw [hFG, hG, Set.image_neg_Icc, neg_neg, neg_neg]
 
 
 private theorem tower_aux (F : ℝ → ℝ) (hF : Continuous F) (b1 b2 : ℝ)
@@ -388,31 +320,20 @@ private theorem horseshoe_L (F : ℝ → ℝ) (hF : Continuous F) (l mid r : ℝ
     (hlm : l < mid) (hmr : mid < r)
     (h1 : F l = r) (h2 : F mid = l) (h3 : F r = mid) :
     ∀ n : ℕ, 0 < n → ∃ y, Function.minimalPeriod F y = n := by
-  apply horseshoe_main F hF mid r l mid
-  · exact Set.mem_Icc.mpr ⟨le_rfl, hmr.le⟩
-  · exact Set.mem_Icc.mpr ⟨hlm.le, le_rfl⟩
-  · intro x hx
-    obtain ⟨hxA, hxB⟩ := hx
-    obtain ⟨hxA1, _⟩ := Set.mem_Icc.mp hxA
-    obtain ⟨_, hxB2⟩ := Set.mem_Icc.mp hxB
-    exact Set.mem_singleton_iff.mpr (le_antisymm hxB2 hxA1)
-  · have hcov : Set.Icc (F mid) (F r) ⊆ F '' Set.Icc mid r :=
-      intermediate_value_Icc hmr.le hF.continuousOn
-    rw [h2, h3] at hcov
-    exact hcov
-  · have hcov : Set.Icc (F mid) (F l) ⊆ F '' Set.Icc l mid :=
-      intermediate_value_Icc' hlm.le hF.continuousOn
-    rw [h2, h1] at hcov
-    intro x hx
-    rcases hx with hxA | hxB
-    · obtain ⟨hx1, hx2⟩ := Set.mem_Icc.mp hxA
-      exact hcov (Set.mem_Icc.mpr ⟨le_trans hlm.le hx1, hx2⟩)
-    · obtain ⟨hx1, hx2⟩ := Set.mem_Icc.mp hxB
-      exact hcov (Set.mem_Icc.mpr ⟨hx1, le_trans hx2 hmr.le⟩)
-  · rw [h2, h1]
-    intro hcon
-    obtain ⟨_, h2'⟩ := Set.mem_Icc.mp hcon
-    exact absurd h2' (not_le_of_gt hmr)
+  -- The conjugate `G t = -F (-t)` satisfies `horseshoe_R` at `-r < -mid < -l`.
+  set G : ℝ → ℝ := fun t => -F (-t) with hG
+  have hGper := horseshoe_R G (hF.comp continuous_neg).neg (-r) (-mid) (-l)
+    (neg_lt_neg hmr) (neg_lt_neg hlm) (by simp [hG, h3]) (by simp [hG, h2]) (by simp [hG, h1])
+  have hconj : Function.Semiconj Neg.neg F G := fun x => by simp [hG]
+  intro n hn
+  obtain ⟨y, hy⟩ := hGper n hn
+  refine ⟨-y, ?_⟩
+  rw [← hy, Function.minimalPeriod_eq_minimalPeriod_iff]
+  intro k
+  have hk : -F^[k] (-y) = G^[k] y := by
+    rw [(hconj.iterate_right k).eq, neg_neg]
+  rw [Function.IsPeriodicPt, Function.IsPeriodicPt, Function.IsFixedPt, Function.IsFixedPt,
+    ← hk, neg_eq_iff_eq_neg]
 
 private theorem liYorke_period_three_R (F : ℝ → ℝ) (hF : Continuous F)
     (h3 : ∃ a, Function.minimalPeriod F a = 3) :
