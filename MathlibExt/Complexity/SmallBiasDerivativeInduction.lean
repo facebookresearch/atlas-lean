@@ -65,9 +65,10 @@ of $f(ZY)$ differs from its uniform mean by at most $3\sqrt\eta$. This is the in
 step that passes from fooling translated derivatives to fooling the next degree.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.5, Viola’s Theorem and its displayed inductive inequalities, pp.
-161–163.
-This is the displayed one-step estimate, not the full recursive generator theorem. -/
+May 2021 edition, The proof of Viola’s theorem, pp. 161–163, passes from fooled translated
+differences to the next binary degree using convolution powers of a small-bias density. The
+one-step inequality under the separately supplied translated-product and parity error
+hypotheses is proved here. -/
 theorem small_bias_derivative_induction {n} {A B : Type*} [Fintype A] [Nonempty A]
     [Fintype B] [Nonempty B] (Z : A → BoolCube n) (Y : B → BoolCube n) (f : BoolCube n → ℝ)
     (sg : ∀ x, f x = 1 ∨ f x = -1) (ε η : ℝ) (nonneg : 0 ≤ ε) (order : ε ^ 2 ≤ η)
