@@ -4,7 +4,7 @@ The parabolic coordinate map in the Euclidean plane used here is
 
 $$\Phi(\sigma,\tau)=\left(\sigma\tau,\tfrac12(\sigma^2-\tau^2)\right).$$
 
-The nonzero constant-$\sigma$ and constant-$\tau$ curves are confocal parabolas, with focus at the origin. Use a regular local coordinate patch: the parameter pairs $(\sigma,\tau)$ and $(-\sigma,-\tau)$ have the same image, and the differential is singular at $(0,0)$.
+For nonzero fixed values of either parameter, the level curves are confocal parabolas: each point of such a parabola is equidistant from its focus and its directrix line, and the focus is common to both families. Use the formula on a local coordinate patch away from $(\sigma,\tau)=(0,0)$.
 
 ## Depends on
 
