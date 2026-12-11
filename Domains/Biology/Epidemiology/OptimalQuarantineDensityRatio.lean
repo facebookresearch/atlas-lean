@@ -1,0 +1,195 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# Optimal quarantine from a crossing of the incubation density ratio
+
+In Wang and Wang's model, `p x` is the uninfected feature density and `g x y` is the
+infected joint density: the infected feature density times the conditional incubation
+density at time `y`. Both feature densities use the same reference measure `μ`.
+For positive durations `t x`, the cost is `∫ x, p x * t x ∂μ`, and detection is the
+mass under the graph of `t` in the infected population. With normalized densities on
+positive incubation times, its complement is the probability of escape.
+
+We prove a sufficient version of the density-ratio rule. The joint density must be
+strictly above `c * p x` from time zero to the crossing, and strictly below afterwards.
+In particular, a strictly decreasing density with a positive root satisfies this test.
+It is not enough for the density merely to decrease *after its mode*: a quarantine
+always starts at zero, not at the left edge of a density superlevel set.
+
+Source: Ruoyu Wang and Qihua Wang, *Determination and estimation of optimal quarantine
+duration for infectious diseases with application to data analysis of COVID-19*, §2,
+problem (1) and Theorem 1, <https://arxiv.org/abs/2006.05002>. The sufficient condition
+and the comparison against arbitrary feasible rules below are derived here.
+-/
+
+@[expose] public section
+
+namespace Epidemiology.OptimalQuarantine
+
+open MeasureTheory Set
+
+/-- At level `k`, `g` equals `k` at a positive duration `s`, exceeds `k` everywhere on
+`(0,s)`, and is less than `k` everywhere after `s`. -/
+structure StrictCrossing (g : ℝ → ℝ) (k s : ℝ) : Prop where
+  pos : 0 < s
+  level : g s = k
+  before : ∀ y ∈ Ioo 0 s, k < g y
+  after : ∀ y, s < y → g y < k
+
+/-- For a strictly decreasing density on positive times, each positive root of `g s = k`
+is a strict crossing of `k`. -/
+theorem StrictCrossing.of_strictAntiOn {g : ℝ → ℝ} {k s : ℝ}
+    (hg : StrictAntiOn g (Ioi 0)) (hs : 0 < s) (heq : g s = k) : StrictCrossing g k s := by
+  subst k
+  exact ⟨hs, rfl, fun _ hy => hg hy.1 hs hy.2, fun _ hy => hg hs (hs.trans hy) hy⟩
+
+/-- Wang and Wang's release time is the supremum of positive `y` with `c ≤ g(x,y)/p(x)`,
+where `g` is the infected joint density and `p` the uninfected feature density. Used with
+positive `p(x)` and a nonempty bounded superlevel set. -/
+noncomputable def densityRatioDuration {X : Type*} (p : X → ℝ) (g : X → ℝ → ℝ)
+    (c : ℝ) (x : X) : ℝ := sSup {y : ℝ | 0 < y ∧ c ≤ g x y / p x}
+
+/-- At a positive uninfected feature density, a strict crossing of `c * p(x)` is the
+supremum defining the density-ratio release time. -/
+theorem StrictCrossing.duration_eq {X : Type*} {p : X → ℝ} {g : X → ℝ → ℝ}
+    {c s : ℝ} {x : X} (h : StrictCrossing (g x) (c * p x) s) (hp : 0 < p x) :
+    densityRatioDuration p g c x = s := by
+  apply IsGreatest.csSup_eq
+  refine ⟨⟨h.pos, (le_div_iff₀ hp).2 h.level.ge⟩, ?_⟩
+  intro y hy
+  exact le_of_not_gt fun hys => (h.after y hys).not_ge ((le_div_iff₀ hp).1 hy.2)
+
+/-- Infected joint density integrated over the quarantine prefix `(0,t]` at one feature.
+This is a density *in the feature*, not in general a probability by itself. -/
+noncomputable def detectionWeight (g : ℝ → ℝ) (t : ℝ) : ℝ := ∫ y in 0..t, g y
+
+/-- One minus the integral over features of the infected mass accumulated before release.
+For a normalized infected joint density supported on positive times this is the escape
+probability of Wang and Wang, §2. -/
+noncomputable def escape {X : Type*} [MeasurableSpace X] (μ : Measure X) (g : X → ℝ → ℝ)
+    (t : X → ℝ) : ℝ := 1 - ∫ x, detectionWeight (g x) (t x) ∂μ
+
+/-- A duration is positive almost everywhere; its weighted cost and detection weight are
+integrable over features, and the incubation density is interval integrable up to release
+for almost every feature. Thus none of the corresponding integrals uses a default value. -/
+structure Admissible {X : Type*} [MeasurableSpace X] (μ : Measure X) (p : X → ℝ)
+    (g : X → ℝ → ℝ) (t : X → ℝ) : Prop where
+  positive : ∀ᵐ x ∂μ, 0 < t x
+  prefix : ∀ᵐ x ∂μ, IntervalIntegrable (g x) volume 0 (t x)
+  cost : Integrable (fun x => p x * t x) μ
+  detection : Integrable (fun x => detectionWeight (g x) (t x)) μ
+
+private theorem StrictCrossing.gap_pos {g : ℝ → ℝ} {k s t : ℝ} (h : StrictCrossing g k s)
+    (ht : 0 < t) (hsInt : IntervalIntegrable g volume 0 s)
+    (htInt : IntervalIntegrable g volume 0 t) (hne : t ≠ s) :
+    detectionWeight g t - k * t < detectionWeight g s - k * s := by
+  unfold detectionWeight
+  rcases lt_or_gt_of_ne hne with hts | hst
+  · have hi := htInt.symm.trans hsInt
+    have hconst : IntervalIntegrable (fun _ => k) volume t s := intervalIntegrable_const
+    have hpos := intervalIntegral.intervalIntegral_pos_of_pos_on (hi.sub hconst)
+      (fun y hy => sub_pos.mpr (h.before y ⟨ht.trans hy.1, hy.2⟩)) hts
+    rw [intervalIntegral.integral_sub hi hconst, intervalIntegral.integral_const,
+      smul_eq_mul] at hpos
+    linarith [intervalIntegral.integral_add_adjacent_intervals htInt hi]
+  · have hi := hsInt.symm.trans htInt
+    have hconst : IntervalIntegrable (fun _ => k) volume s t := intervalIntegrable_const
+    have hpos := intervalIntegral.intervalIntegral_pos_of_pos_on (hconst.sub hi)
+      (fun y hy => sub_pos.mpr (h.after y hy.1)) hst
+    rw [intervalIntegral.integral_sub hconst hi, intervalIntegral.integral_const,
+      smul_eq_mul] at hpos
+    linarith [intervalIntegral.integral_add_adjacent_intervals hsInt hi]
+
+/-- Given two admissible rules and a positive common level `c`, suppose `s(x)` strictly
+crosses the joint density level `c * p(x)` almost everywhere. Any `t` with escape at most
+that of `s` costs at least as much; equality holds exactly for rules equal almost everywhere.
+This comparison does not require the feature measure to be discrete or atomless. -/
+theorem optimal_of_strictCrossing {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    {p : X → ℝ} {g : X → ℝ → ℝ} {s t : X → ℝ} {c : ℝ} (hc : 0 < c)
+    (hs : Admissible μ p g s) (ht : Admissible μ p g t)
+    (hcross : ∀ᵐ x ∂μ, StrictCrossing (g x) (c * p x) (s x))
+    (hfeas : escape μ g t ≤ escape μ g s) :
+    (∫ x, p x * s x ∂μ) ≤ (∫ x, p x * t x ∂μ) ∧
+      ((∫ x, p x * s x ∂μ) = (∫ x, p x * t x ∂μ) ↔ s =ᵐ[μ] t) := by
+  let L (u : X → ℝ) (x : X) := detectionWeight (g x) (u x) - c * (p x * u x)
+  have hint {u} (hu : Admissible μ p g u) : Integrable (L u) μ :=
+    hu.detection.sub (hu.cost.const_mul c)
+  have hL {u} (hu : Admissible μ p g u) :
+      (∫ x, L u x ∂μ) = 1 - escape μ g u - c * (∫ x, p x * u x ∂μ) := by
+    unfold L escape
+    rw [integral_sub hu.detection (hu.cost.const_mul c), integral_const_mul]
+    ring
+  have hpoint : ∀ᵐ x ∂μ, L t x ≤ L s x ∧ (L t x = L s x → s x = t x) := by
+    filter_upwards [hcross, ht.positive, hs.prefix, ht.prefix] with x hx hpos hi hj
+    by_cases heq : s x = t x
+    · simp [L, heq]
+    · have hlt : L t x < L s x := by
+        simpa only [L, mul_assoc] using hx.gap_pos hpos hi hj heq.symm
+      exact ⟨hlt.le, fun he => (hlt.ne he).elim⟩
+  have hle := hpoint.mono fun _ h => h.1
+  have hbound := integral_mono_ae (hint ht) (hint hs) hle
+  rw [hL ht, hL hs] at hbound
+  constructor
+  · by_contra! hlt
+    linarith [mul_lt_mul_of_pos_left hlt hc]
+  · constructor
+    · intro heq
+      have he : (∫ x, L t x ∂μ) = ∫ x, L s x ∂μ := by rw [hL ht, hL hs, heq]; linarith
+      filter_upwards [hpoint, (integral_eq_iff_of_ae_le (hint ht) (hint hs) hle).mp he]
+        with x hx he' using hx.2 he'
+    · intro he
+      exact integral_congr_ae (he.mono fun x hx => congrArg (p x * ·) hx)
+
+/-- **Unique calibrated density-ratio rule on a positive bracket.** Suppose the reference
+measure is nonzero, `p > 0` almost everywhere, and every level on `[lo,hi]` has an almost
+sure positive strict crossing and an admissible density-ratio rule. If its escape is
+continuous on the bracket and the endpoint escapes bracket `ε`, there is exactly one level
+there with escape `ε`. Its rule minimizes mean quarantine time against every admissible
+rule with escape at most `ε`; equal-cost competitors agree almost everywhere. This is a
+sufficient version of Wang and Wang, §2, Theorem 1, derived for initial-interval crossings. -/
+theorem exists_unique_optimal_densityRatioDuration {X : Type*} [MeasurableSpace X]
+    {μ : Measure X} [NeZero μ] {p : X → ℝ} {g : X → ℝ → ℝ} {lo hi ε : ℝ}
+    (hlo : 0 < lo) (hb : lo ≤ hi) (hp : ∀ᵐ x ∂μ, 0 < p x)
+    (hcross : ∀ c ∈ Icc lo hi, ∀ᵐ x ∂μ, ∃ s, StrictCrossing (g x) (c * p x) s)
+    (hadm : ∀ c ∈ Icc lo hi, Admissible μ p g (densityRatioDuration p g c))
+    (hcont : ContinuousOn (fun c => escape μ g (densityRatioDuration p g c)) (Icc lo hi))
+    (hε : ε ∈ Icc (escape μ g (densityRatioDuration p g lo))
+      (escape μ g (densityRatioDuration p g hi))) :
+    ∃ c ∈ Icc lo hi, escape μ g (densityRatioDuration p g c) = ε ∧
+      (∀ d ∈ Icc lo hi, escape μ g (densityRatioDuration p g d) = ε → d = c) ∧
+      ∀ t, Admissible μ p g t → escape μ g t ≤ ε →
+        (∫ x, p x * densityRatioDuration p g c x ∂μ) ≤ (∫ x, p x * t x ∂μ) ∧
+        ((∫ x, p x * densityRatioDuration p g c x ∂μ) = (∫ x, p x * t x ∂μ) ↔
+          densityRatioDuration p g c =ᵐ[μ] t) := by
+  obtain ⟨c, hc, he⟩ := intermediate_value_Icc hb hcont hε
+  have cross {d} (hd : d ∈ Icc lo hi) :
+      ∀ᵐ x ∂μ, StrictCrossing (g x) (d * p x) (densityRatioDuration p g d x) := by
+    filter_upwards [hcross d hd, hp] with x hex hx
+    obtain ⟨s, hs⟩ := hex
+    rwa [hs.duration_eq (p := p) (g := g) hx]
+  refine ⟨c, hc, he, ?_, fun t ht htε => optimal_of_strictCrossing (hlo.trans_le hc.1)
+    (hadm c hc) ht (cross hc) (htε.trans_eq he.symm)⟩
+  intro d hd hde
+  have h₁ := optimal_of_strictCrossing (hlo.trans_le hc.1) (hadm c hc) (hadm d hd)
+    (cross hc) (hde.trans he.symm).le
+  have h₂ := optimal_of_strictCrossing (hlo.trans_le hd.1) (hadm d hd) (hadm c hc)
+    (cross hd) (he.trans hde.symm).le
+  have heq := h₁.2.mp (le_antisymm h₁.1 h₂.1)
+  obtain ⟨x, hx, hcx, hdx, hpx⟩ := (heq.and ((cross hc).and ((cross hd).and hp))).exists
+  apply mul_right_cancel₀ hpx.ne'
+  rw [← hdx.level, ← hcx.level, hx]
+
+end Epidemiology.OptimalQuarantine

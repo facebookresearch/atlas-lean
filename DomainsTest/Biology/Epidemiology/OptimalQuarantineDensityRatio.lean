@@ -1,0 +1,137 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Epidemiology.OptimalQuarantineDensityRatio
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Tests for the quarantine density-ratio rule
+
+Two feature strata can receive different durations at the same threshold. A separate
+example tests why the superlevel set must start at time zero: with an identical unimodal
+incubation density in both strata, the right endpoint alone need not minimize mean duration.
+-/
+
+namespace Epidemiology.OptimalQuarantine.Tests
+
+open MeasureTheory Set Filter
+open scoped Topology
+
+-- A common level gives different release times for different feature likelihood ratios.
+example (b : Bool) : densityRatioDuration (fun _ : Bool => 1)
+    (fun i y => (if i then 8 / 5 else 2 / 5) / (1 + y) ^ 2) (1 / 10) b =
+    if b then 3 else 1 := by
+  apply StrictCrossing.duration_eq _ zero_lt_one
+  apply StrictCrossing.of_strictAntiOn
+  · intro a ha d hd had
+    change 0 < a at ha
+    change 0 < d at hd
+    apply div_lt_div_of_pos_left (by cases b <;> norm_num) (by positivity)
+    nlinarith [mul_pos (sub_pos.mpr had) (show 0 < 2 + a + d by linarith)]
+  · cases b <;> norm_num
+  · cases b <;> norm_num
+
+-- Conditional density and CDF on positive times. Outside that domain we only use
+-- their rational formulas to differentiate at nonnegative endpoints.
+private noncomputable def incubation (y : ℝ) : ℝ := 2 * y / (1 + y) ^ 3
+private noncomputable def cumulative (y : ℝ) : ℝ := (y / (1 + y)) ^ 2
+
+private theorem incubation_deriv {x : ℝ} (hx : 0 ≤ x) :
+    HasDerivAt incubation ((2 - 4 * x) / (1 + x) ^ 4) x := by
+  have hn : (1 + x) ^ 3 ≠ 0 := by positivity
+  convert (((hasDerivAt_const x (2 : ℝ)).mul (hasDerivAt_id x)).div
+    (((hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x)).pow 3) hn) using 1 <;>
+    dsimp [incubation] <;> field_simp <;> ring
+
+private theorem cumulative_deriv {x : ℝ} (hx : 0 ≤ x) :
+    HasDerivAt cumulative (incubation x) x := by
+  have hn : 1 + x ≠ 0 := by positivity
+  convert (((hasDerivAt_id x).div ((hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x))
+    hn).pow 2) using 1 <;> dsimp [cumulative, incubation] <;> field_simp <;> ring
+
+private theorem prefix_eq {t : ℝ} (ht : 0 ≤ t) : detectionWeight incubation t = cumulative t := by
+  have hsub : Icc 0 t ⊆ Ici (0 : ℝ) := fun _ hy => hy.1
+  have hcont : ContinuousOn incubation (Icc 0 t) := fun x hx =>
+    (incubation_deriv (hsub hx)).continuousAt.continuousWithinAt
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht
+    (fun x hx => (cumulative_deriv (hsub hx)).continuousAt.continuousWithinAt)
+    (fun x hx => cumulative_deriv hx.1.le) (hcont.intervalIntegrable_of_Icc ht)
+  simpa [detectionWeight, cumulative] using h
+
+-- The primitive is normalized and the density is positive, continuous, and strictly unimodal.
+example : Tendsto cumulative atTop (𝓝 1) := by
+  have hinf : Tendsto (fun t : ℝ => 1 + t) atTop atTop :=
+    tendsto_atTop_mono (fun _ => le_add_of_nonneg_left zero_le_one) tendsto_id
+  have h := (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_inv_atTop_zero.comp hinf)
+  have hr : (fun t : ℝ => 1 - (1 + t)⁻¹) =ᶠ[atTop] fun t => t / (1 + t) := by
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    field_simp [show 1 + t ≠ 0 by positivity]
+  simpa [cumulative] using (h.congr' hr).pow 2
+
+example : (∀ y > 0, 0 < incubation y) ∧ ContinuousOn incubation (Ioi 0) ∧
+    StrictMonoOn incubation (Icc 0 (1 / 2)) ∧ StrictAntiOn incubation (Ici (1 / 2)) := by
+  refine ⟨fun y hy => by unfold incubation; positivity,
+    fun x hx => (incubation_deriv hx.le).continuousAt.continuousWithinAt, ?_, ?_⟩
+  · apply strictMonoOn_of_deriv_pos (convex_Icc ..)
+      (fun x hx => (incubation_deriv hx.1).continuousAt.continuousWithinAt)
+    intro x hx
+    rw [interior_Icc] at hx
+    rw [(incubation_deriv hx.1.le).deriv]
+    exact div_pos (by linarith [hx.2]) (by have := hx.1; positivity)
+  · apply strictAntiOn_of_deriv_neg (convex_Ici _)
+      (fun x hx => (incubation_deriv (by linarith [show 1 / 2 ≤ x from hx])).continuousAt
+        |>.continuousWithinAt)
+    intro x hx
+    rw [interior_Ici] at hx
+    have h : (1 : ℝ) / 2 < x := hx
+    rw [(incubation_deriv (by linarith : 0 ≤ x)).deriv]
+    exact div_neg_of_neg_of_pos (by linarith) (by have : 0 < x := by linarith; positivity)
+
+private noncomputable def joint (_ : Fin 2) (y : ℝ) : ℝ := (1 / 2) * incubation y
+
+private theorem at_mode (x : Fin 2) :
+    densityRatioDuration (fun _ => 1 / 2) joint (8 / 27) x = 1 / 2 := by
+  apply IsGreatest.csSup_eq
+  refine ⟨⟨by norm_num, by norm_num [joint, incubation]⟩, ?_⟩
+  intro y hy
+  obtain ⟨hy₀, hv⟩ := hy
+  change 8 / 27 ≤ (1 / 2 * incubation y) / (1 / 2) at hv
+  ring_nf at hv
+  by_contra! h
+  have hpos : 0 < (2 * y - 1) ^ 2 * (2 * y + 8) :=
+    mul_pos (sq_pos_of_ne_zero (by linarith)) (by linarith)
+  have hpeak : incubation y < 8 / 27 := (div_lt_iff₀ (by positivity)).2 (by nlinarith)
+  linarith
+
+-- Same escape (8/9), strictly less mean quarantine (53/112 instead of 1/2).
+example :
+    let p : Fin 2 → ℝ := fun _ => 1 / 2
+    let s := densityRatioDuration p joint (8 / 27)
+    let t : Fin 2 → ℝ := fun i => if i = 0 then 1 / 14 else 7 / 8
+    escape Measure.count joint t = escape Measure.count joint s ∧
+      escape Measure.count joint s = 8 / 9 ∧
+      (∫ i, p i * t i ∂Measure.count) < ∫ i, p i * s i ∂Measure.count := by
+  dsimp only
+  have hhalf (i : Fin 2) {t : ℝ} (ht : 0 ≤ t) :
+      detectionWeight (joint i) t = 1 / 2 * cumulative t := by
+    simp only [detectionWeight, joint, intervalIntegral.integral_const_mul]
+    rw [← prefix_eq ht, detectionWeight]
+  simp [escape, integral_fintype, Fin.sum_univ_two, at_mode, hhalf _ (by norm_num : (0:ℝ) ≤ 1/14),
+    hhalf _ (by norm_num : (0:ℝ) ≤ 7/8), hhalf _ (by norm_num : (0:ℝ) ≤ 1/2), cumulative] <;>
+    norm_num
+
+end Epidemiology.OptimalQuarantine.Tests
