@@ -9,6 +9,9 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.CollessIndex
 public import Mathlib.Data.Nat.Log
+public import Mathlib.Algebra.Order.Round
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import MathlibExt.NumberTheory.Digits.BinaryDigitSum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
@@ -140,7 +143,7 @@ Sources: Knüver and Fischer, Proposition 2, doi:10.1007/s00026-026-00860-8. -/
 theorem minorSum_caterpillar (t : PlaneTree α) :
     t.leaves.card - 1 ≤ t.minorSum ∧ (t.minorSum = t.leaves.card - 1 ↔ t.IsCaterpillar) := by
   induction t with
-  | leaf a => decide +revert
+  | leaf a => simp [subtreeProfile, minorSum, leaves, IsCaterpillar]
   | node l r hl hr =>
     simp only [minor_node, leaves, Multiset.card_add, IsCaterpillar, ← hl.2, ← hr.2]
     have := card_pos l
@@ -161,7 +164,11 @@ theorem majorSum_caterpillar (t : PlaneTree α) :
     have he : t.leaves.card * (t.leaves.card - 1) + t.leaves.card = t.leaves.card ^ 2 := by
       rw [Nat.mul_sub, Nat.mul_one, sq]; exact Nat.sub_add_cancel (by nlinarith)
     have hd : t.leaves.card * (t.leaves.card - 1) % 2 = 0 := by
-      rw [Nat.mul_mod]; omega
+      rcases Nat.mod_two_eq_zero_or_one t.leaves.card with h | h
+      · simp [Nat.mul_mod, h]
+      · have h' : (t.leaves.card - 1) % 2 = 0 := by omega
+        simp [Nat.mul_mod, h']
+    rw [← ht.2]
     omega
   intro s
   induction s with
@@ -180,10 +187,10 @@ theorem majorSum_caterpillar (t : PlaneTree α) :
       rcases le_total a b with h | h
       · rw [max_eq_right h]; constructor
         · intro e; by_contra! hn; nlinarith only [e, Nat.mul_le_mul_right b (show 2 ≤ a by omega), hq]
-        · rintro (rfl | rfl) <;> simp_all
+        · rintro (rfl | rfl) <;> simp_all <;> omega
       · rw [max_eq_left h]; constructor
         · intro e; by_contra! hn; nlinarith only [e, Nat.mul_le_mul_left a (show 2 ≤ b by omega), hpos]
-        · rintro (rfl | rfl) <;> simp_all
+        · rintro (rfl | rfl) <;> simp_all <;> omega
     rw [← heq, add_sq]
     constructor
     · nlinarith only [hl.1, hr.1, hprod]
@@ -192,5 +199,149 @@ theorem majorSum_caterpillar (t : PlaneTree α) :
         exact ⟨by nlinarith only [e, hl.1, hr.1, hprod],
           by nlinarith only [e, hl.1, hr.1, hprod], by nlinarith only [e, hl.1, hr.1, hprod]⟩
       · rintro ⟨h, il, ir⟩; nlinarith only [h, il, ir]
+
+open Finset
+
+-- Count all set bits in the half-open interval [0,n). This is the sharp minor-sum bound.
+private def bitsBelow (n : ℕ) : ℕ := ∑ i ∈ range n, (Nat.digits 2 i).sum
+
+private theorem bits_succ (n : ℕ) : bitsBelow (n + 1) = bitsBelow n + (Nat.digits 2 n).sum :=
+  sum_range_succ _ _
+
+private theorem weight_even (n : ℕ) : (Nat.digits 2 (2 * n)).sum = (Nat.digits 2 n).sum := by
+  cases n with
+  | zero => rfl
+  | succ n =>
+    simpa using congrArg List.sum (Nat.digits_add 2 one_lt_two 0 (n + 1) (by decide)
+      (Or.inr (Nat.succ_ne_zero n)))
+
+private theorem bits_even (n : ℕ) : bitsBelow (2 * n) = 2 * bitsBelow n + n := by
+  induction n with
+  | zero => simp [bitsBelow]
+  | succ n ih =>
+    rw [show 2 * (n + 1) = 2 * n + 1 + 1 by omega, bits_succ, bits_succ (2 * n),
+      MetaMathlibExt.hammingWeight_succ_of_even _ (even_two_mul n), weight_even, ih, bits_succ]
+    omega
+
+private theorem bits_odd (n : ℕ) : bitsBelow (2 * n + 1) = bitsBelow n + bitsBelow (n + 1) + n := by
+  rw [bits_succ, bits_even, weight_even, bits_succ]; omega
+
+-- Divide both arguments by two. For two odd arguments combine the two crossed pairs;
+-- when the arguments are equal, the even recurrence gives equality directly.
+private theorem bits_join (a b : ℕ) :
+    bitsBelow a + bitsBelow b + min a b ≤ bitsBelow (a + b) := by
+  by_cases ha : a = 0
+  · simp [ha, bitsBelow]
+  by_cases hb : b = 0
+  · simp [hb, bitsBelow]
+  by_cases he : a = b
+  · subst b; rw [min_self, ← two_mul, ← two_mul a, bits_even]
+  obtain ⟨x, hx | hx⟩ : ∃ x, a = 2 * x ∨ a = 2 * x + 1 := ⟨a / 2, by omega⟩
+  all_goals obtain ⟨y, hy | hy⟩ : ∃ y, b = 2 * y ∨ b = 2 * y + 1 := ⟨b / 2, by omega⟩
+  · rw [hx, hy, show 2*x + 2*y = 2*(x+y) by omega, bits_even, bits_even, bits_even]
+    have := bits_join x y; omega
+  · rw [hx, hy, show 2*x + (2*y+1) = 2*(x+y)+1 by omega, bits_even, bits_odd, bits_odd]
+    have := bits_join x y
+    have h := bits_join x (y+1)
+    rw [← Nat.add_assoc] at h; omega
+  · rw [hx, hy, show 2*x+1 + 2*y = 2*(x+y)+1 by omega, bits_odd, bits_even, bits_odd]
+    have := bits_join x y
+    have h := bits_join (x+1) y
+    rw [show x + 1 + y = x + y + 1 by omega] at h; omega
+  · rw [hx, hy, show 2*x+1 + (2*y+1) = 2*(x+y+1) by omega, bits_odd, bits_odd, bits_even]
+    have h := bits_join (x+1) y
+    have h' := bits_join x (y+1)
+    rw [show x + 1 + y = x + y + 1 by omega] at h
+    rw [← Nat.add_assoc] at h'; omega
+termination_by a + b
+decreasing_by all_goals omega
+
+private theorem bits_shift (k r : ℕ) (hr : r ≤ 2 ^ k) :
+    bitsBelow (2 ^ k + r) = bitsBelow (2 ^ k) + bitsBelow r + r := by
+  induction r with
+  | zero => simp [bitsBelow]
+  | succ r ih =>
+    rw [← Nat.add_assoc, bits_succ, MetaMathlibExt.hammingWeight_two_pow_add k r (by omega),
+      ih (by omega), bits_succ]; omega
+
+private theorem bits_pow (k : ℕ) : 2 * bitsBelow (2 ^ k) = 2 ^ k * k :=
+  MetaMathlibExt.two_mul_sum_hammingWeight_range_two_pow k
+
+-- Reflection in a dyadic endpoint complements each bit in a block of fixed width.
+private theorem bits_reflect (k u : ℕ) (hu : u ≤ 2 ^ k) :
+    bitsBelow (2 ^ k - u) + u * k = bitsBelow (2 ^ k) + bitsBelow u := by
+  induction k generalizing u with
+  | zero =>
+    rw [pow_zero] at hu
+    obtain rfl | rfl : u = 0 ∨ u = 1 := by omega
+    all_goals decide
+  | succ k ih =>
+    rw [pow_succ] at hu ⊢
+    rw [show 2 ^ k * 2 = 2 ^ k + 2 ^ k by omega, bits_shift k _ le_rfl]
+    by_cases h : u ≤ 2 ^ k
+    · rw [show 2 ^ k + 2 ^ k - u = 2 ^ k + (2 ^ k - u) by omega,
+        bits_shift k _ (Nat.sub_le _ _), Nat.mul_succ]
+      have := ih u h; omega
+    · let r := u - 2 ^ k
+      have hr : r ≤ 2 ^ k := by dsimp [r]; omega
+      have he : u = 2 ^ k + r := by dsimp [r]; omega
+      rw [he, show 2 ^ k + 2 ^ k - (2 ^ k + r) = 2 ^ k - r by omega,
+        bits_shift k r hr, Nat.mul_succ, Nat.add_mul]
+      have := bits_pow k
+      have := ih r hr
+      omega
+
+private theorem minor_bound (t : PlaneTree α) : t.minorSum ≤ bitsBelow t.leaves.card := by
+  induction t with
+  | leaf a => exact Nat.zero_le _
+  | node l r hl hr =>
+    simp only [minor_node, leaves, Multiset.card_add]
+    have := bits_join l.leaves.card r.leaves.card; omega
+
+private theorem sackin_line (k : ℕ) (t : PlaneTree α) :
+    (k + 1) * t.leaves.card ≤ t.sackinIndex + 2 ^ k := by
+  induction k generalizing t with
+  | zero => cases t <;> simp [leaves, sackinIndex] <;> omega
+  | succ k ih =>
+    cases t with
+    | leaf a => simpa [leaves, sackinIndex] using Nat.lt_two_pow_self (k + 1)
+    | node l r =>
+      simp only [leaves, Multiset.card_add, sackinIndex, pow_succ, Nat.succ_mul, Nat.add_mul,
+        Nat.mul_add] at ih ⊢
+      have := ih l
+      have := ih r
+      omega
+
+private theorem bits_halves (n : ℕ) :
+    bitsBelow n = bitsBelow (n / 2) + bitsBelow ((n + 1) / 2) + n / 2 := by
+  rcases Nat.mod_two_eq_zero_or_one n with h | h
+  · rw [show (n+1)/2 = n/2 by omega, ← two_mul]
+    have h' := bits_even (n / 2)
+    rwa [show 2 * (n / 2) = n by omega] at h'
+  · have := bits_odd (n / 2)
+    rwa [show 2 * (n / 2) + 1 = n by omega, ← show (n+1)/2 = n/2+1 by omega] at this
+
+-- Construct a tree by halving the leaf count. It simultaneously attains both estimates.
+private theorem attainable (a : α) (k n : ℕ) (lo : 2 ^ k ≤ n) (hi : n ≤ 2 ^ (k+1)) :
+    ∃ t : PlaneTree α, t.leaves.card = n ∧ t.minorSum = bitsBelow n ∧
+      t.sackinIndex + 2 ^ (k+1) = (k+2) * n := by
+  induction k generalizing n with
+  | zero =>
+    obtain rfl | rfl : n = 1 ∨ n = 2 := by norm_num at lo hi; omega
+    · exact ⟨leaf a, rfl, rfl, rfl⟩
+    · exact ⟨node (leaf a) (leaf a), rfl, rfl, rfl⟩
+  | succ k ih =>
+    have hlo := lo
+    have hhi := hi
+    simp only [pow_succ] at hlo hhi
+    obtain ⟨l, hl, ml, sl⟩ := ih (n/2) (by omega) (by rw [pow_succ]; omega)
+    obtain ⟨r, hr, mr, sr⟩ := ih ((n+1)/2) (by omega) (by rw [pow_succ]; omega)
+    refine ⟨node l r, ?_, ?_, ?_⟩
+    · simp only [leaves, Multiset.card_add, hl, hr]; omega
+    · rw [minor_node, ml, mr, hl, hr, min_eq_left (by omega), ← bits_halves]
+    · rw [sackinIndex, hl, hr, pow_succ (2 : ℕ) (k+1), Nat.succ_mul]
+      have he : (k + 2) * (n / 2) + (k + 2) * ((n + 1) / 2) = (k + 2) * n := by
+        rw [← Nat.mul_add]; congr 1; omega
+      omega
 
 end MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
