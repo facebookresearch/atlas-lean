@@ -2,6 +2,7 @@
 
 Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable manifolds and shadowing, Lyapunov exponents and entropy, Hamiltonian perturbation theory, and stability of flows given by differential equations.
 
+- [Periodic forcing of resonant period annuli](periodic-forcing-of-resonant-period-annuli/README.md)
 - [Elliptic billiards and Poncelet orbits](elliptic-billiards-and-poncelet-orbits/README.md)
 - [Entropy, dimension and Lyapunov exponents](entropy-dimension-and-lyapunov-exponents/README.md)
 - [Kolmogorov–Arnold–Moser theorem](kolmogorov-arnold-moser-theorem/README.md)
