@@ -74,11 +74,14 @@ namespace BayesNet
 
 variable (b : BayesNet α n)
 
-/-- The skeleton of the graph of `b`: `i` and `j` are adjacent exactly when `b.Adj i j`. -/
+/-- **Skeleton of a network.** The skeleton of a Bayesian network b is the simple graph on its nodes
+in which distinct i and j are adjacent exactly when b has the edge i→j or the edge j→i. -/
 def skeleton : SimpleGraph (Fin n) :=
   SimpleGraph.fromRel b.Edge
 
-/-- The d-separation oracle of the graph of `b`. -/
+/-- **d-separation oracle.** For a Bayesian network $b$, the d-separation oracle answers yes to the
+query $(i,j,S)$ exactly when $S$ d-separates the singleton vertex sets $\{i\}$ and $\{j\}$ in the
+graph of $b$. -/
 noncomputable def dsepOracle : CIOracle n where
   Indep i j S := b.DSeparated {i} {j} ↑S
   decIndep _ _ _ := Classical.dec _
@@ -95,10 +98,15 @@ endpoint orders are quantified. For `lawOracle P` this is adjacency-faithfulness
 def AdjacencyFaithful (O : CIOracle n) : Prop :=
   ∀ (i j : Fin n) (S : Finset (Fin n)), b.Adj i j → i ∉ S → j ∉ S → ¬ O.Indep i j S
 
-/-- **Faithfulness** of a weight `P` to the graph of `b` (MIT 6.S091 Lecture 5,
-Definition 5.1; Kalisch and Bühlmann 2007, Section 2.1), with the pairwise-disjoint convention:
-for pairwise disjoint sets of nodes, conditional independence under `P` holds exactly when
-d-separation does. -/
+/-- **Faithfulness.** Let $b$ be a Bayesian network on the nodes $\{0,\ldots,n-1\}$. Let $V$ be a
+finite set and $P$ a real weight on assignments from those nodes to $V$. $P$ is faithful to the
+graph of $b$ if, for all pairwise disjoint sets of nodes $X$, $Y$, $Z$, $X$ is conditionally
+independent of $Y$ given $Z$ in the cross-multiplied marginal sense under $P$ exactly when $X$ and
+$Y$ are d-separated by $Z$ in $b$.
+
+Source: M. Kalisch and P. Bühlmann, "Estimating high-dimensional directed acyclic graphs with the
+PC-algorithm", *Journal of Machine Learning Research* 8 (2007), §2.1, for faithfulness of a
+probability distribution, stated there for pairs of nodes. -/
 def Faithful [Fintype β] (P : (Fin n → β) → ℝ) : Prop :=
   ∀ X Y Z : Finset (Fin n), Disjoint X Y → Disjoint X Z → Disjoint Y Z →
     (CondIndep P ↑X ↑Y ↑Z ↔ b.DSeparated ↑X ↑Y ↑Z)
@@ -107,8 +115,12 @@ end BayesNet
 
 /-! ### The deterministic population PC adjacency phase -/
 
-/-- The state and output of the adjacency phase: the estimated adjacency and the recorded
-separating sets, both stored symmetrically. -/
+/-- **State of the PC adjacency phase.** The state and output of the adjacency phase: two tables,
+the estimated adjacency $\mathrm{adj}(i, j)$, a Boolean for each ordered pair of nodes, and the
+recorded separating set $\mathrm{sepset}(i, j)$, a set of nodes for each ordered pair. The structure
+imposes no condition on them.
+
+See also: [Separating sets are stored symmetrically](pc-adjacency-sepset-symm.md). -/
 structure PCResult (n : ℕ) where
   /-- The estimated adjacency. -/
   adj : Fin n → Fin n → Bool
@@ -122,36 +134,47 @@ def complete (n : ℕ) : PCResult n where
   adj i j := decide (i ≠ j)
   sepset _ _ := ∅
 
-/-- The estimated skeleton. -/
+/-- **Skeleton estimated by the PC algorithm.** For any adjacency-phase state $r$, its estimated
+skeleton is the simple graph on the $n$ nodes in which distinct $i$ and $j$ are adjacent exactly
+when at least one of the flags $\mathrm{adj}(i,j)$ and $\mathrm{adj}(j,i)$ is true in $r$. -/
 def skeleton (r : PCResult n) : SimpleGraph (Fin n) :=
   SimpleGraph.fromRel fun i j => r.adj i j = true
 
 instance instDecidableRelSkeletonAdj (r : PCResult n) : DecidableRel r.skeleton.Adj :=
   fun i j => inferInstanceAs (Decidable (i ≠ j ∧ (r.adj i j = true ∨ r.adj j i = true)))
 
-/-- The candidate conditioning sets of size `d` drawn from the current neighbours of `u` other
-than `i` and `j`: the `d`-element sublists (`List.sublistsLen`) of those neighbours listed in
-`List.finRange` order. -/
+/-- **Candidate conditioning sets from one side.** In the PC algorithm, the candidate conditioning
+sets of size $d$ for testing nodes $i$ and $j$ from the side of node $u$ are listed as follows. List
+in increasing index order the nodes $k$ other than $i$ and $j$ for which the current adjacency flag
+from $u$ to $k$ is true. Apply `List.sublistsLen d` to this list, then convert each resulting
+sublist to a set without changing the order of the list of candidates. -/
 def sideCandidates (r : PCResult n) (u i j : Fin n) (d : ℕ) : List (Finset (Fin n)) :=
   (((List.finRange n).filter fun k => r.adj u k && decide (k ≠ i) && decide (k ≠ j)).sublistsLen
     d).map List.toFinset
 
-/-- The candidate conditioning sets of size `d` for the pair `(i, j)`, in the frozen order:
-those drawn from the neighbours of `i`, then those drawn from the neighbours of `j`. -/
+/-- **Candidate conditioning sets for a pair.** The candidate conditioning sets of size `d` for the
+pair `(i, j)`, in the frozen order: the `d`-element sets of current neighbours of `i` other than `i`
+and `j`, then the `d`-element sets of current neighbours of `j` other than `i` and `j`. On each side
+use the order of the candidate conditioning sets from one side (`sideCandidates`). Concatenate the
+two lists, keeping both occurrences of a set that appears on both sides. No candidate contains `i`
+or `j`. -/
 def candidates (r : PCResult n) (i j : Fin n) (d : ℕ) : List (Finset (Fin n)) :=
   r.sideCandidates i i j d ++ r.sideCandidates j i j d
 
 end PCResult
 
-/-- The first candidate, in the frozen order, that the oracle declares a separating set for the
-ordered query `(i, j)`. -/
+/-- **First separating candidate.** For the current estimate and size $d$, inspect the candidate
+sets in their fixed order. Return the first set $S$ for which the oracle answers the ordered query
+$(i,j,S)$ affirmatively, or no set if every candidate fails. -/
 def pcFirstSep (O : CIOracle n) (r : PCResult n) (i j : Fin n) (d : ℕ) :
     Option (Finset (Fin n)) :=
   (r.candidates i j d).find? fun S => decide (O.Indep i j S)
 
-/-- One step of round `d` at the pair `p = (i, j)`, visited with `i < j`: if `i` and `j` are
-still adjacent and some candidate of size `d` separates them, delete the edge in both
-directions and record that candidate as the separating set of `(i, j)` and of `(j, i)`. -/
+/-- **One step of the PC adjacency phase.** For an ordered pair $(i,j)$ with current adjacency flag
+$\mathrm{adj}(i,j)$ true, take the first size-$d$ candidate $S$ in the fixed order for which the
+oracle declares $i$ and $j$ independent given $S$, in that query order. If there is such a
+candidate, clear both adjacency flags and store $S$ at both $(i,j)$ and $(j,i)$, leaving all other
+entries unchanged. If the flag is false or no candidate qualifies, return the original state. -/
 def pcStep (O : CIOracle n) (d : ℕ) (r : PCResult n) (p : Fin n × Fin n) : PCResult n :=
   if r.adj p.1 p.2 then
     match pcFirstSep O r p.1 p.2 d with
@@ -167,13 +190,19 @@ def pcPairs (n : ℕ) : List (Fin n × Fin n) :=
   (List.finRange n).flatMap fun i =>
     ((List.finRange n).filter fun j => decide (i < j)).map fun j => (i, j)
 
-/-- Round `d` of the adjacency phase: one step at every pair, on the current estimate. -/
+/-- **One round of the PC adjacency phase.** Starting with the given estimate, apply the size-$d$
+step in lexicographic order to every pair $(i,j)$ with $i<j$, passing each updated estimate to the
+next step. Return the final estimate. -/
 def pcRound (O : CIOracle n) (r : PCResult n) (d : ℕ) : PCResult n :=
   (pcPairs n).foldl (pcStep O d) r
 
-/-- **The population PC adjacency phase** (MIT 6.S091 Lecture 5, Algorithm 1; Kalisch and
-Bühlmann 2007, Algorithm 1), made deterministic: rounds `d = 0, …, n - 1` from the complete
-graph; rounds past the largest neighbourhood are no-ops. -/
+/-- **The population PC adjacency phase.** Given a conditional-independence oracle on $n$ nodes,
+this version starts with the complete graph and empty separating sets, applies one round at each
+size $d=0,\ldots,n-1$ in order, and returns the final state.
+
+Source: M. Kalisch and P. Bühlmann, "Estimating high-dimensional directed acyclic graphs with the
+PC-algorithm", *Journal of Machine Learning Research* 8 (2007), §2.2.1, Algorithm 1, for the
+population adjacency algorithm. The fixed schedule of rounds is specific to this version. -/
 def pcAdjacency (O : CIOracle n) : PCResult n :=
   (List.range n).foldl (pcRound O) (PCResult.complete n)
 
@@ -190,8 +219,8 @@ theorem BayesNet.skeleton_adj (b : BayesNet α n) {i j : Fin n} :
     · exact ⟨ne_of_lt (h.lt b), Or.inl h⟩
     · exact ⟨ne_of_gt (h.lt b), Or.inr h⟩
 
-/-- Adjacent nodes are never d-separated, whatever the conditioning set: the two-node path has
-no interior triple to block. -/
+/-- **Adjacent nodes are never d-separated.** Adjacent nodes are not d-separated by any conditioning
+set. -/
 theorem BayesNet.not_dSeparated_of_adj (b : BayesNet α n) {i j : Fin n} (h : b.Adj i j)
     (Z : Set (Fin n)) : ¬ b.DSeparated {i} {j} Z := by
   have hne : i ≠ j := by
@@ -257,52 +286,31 @@ theorem BayesNet.Faithful.adjacencyFaithful [Fintype β] {b : BayesNet α n}
 
 /-! ### Targets: skeleton recovery and the separating-set interface -/
 
-/-- The output adjacency matrix is symmetric. -/
-private theorem adj_symm_pcAdjacency {O : CIOracle n} (i j : Fin n) :
-    (pcAdjacency O).adj i j = (pcAdjacency O).adj j i := by
-  have step : ∀ (d : ℕ) (r : PCResult n) (p : Fin n × Fin n),
-      (∀ a b, r.adj a b = r.adj b a) →
-      (∀ a b, (pcStep O d r p).adj a b = (pcStep O d r p).adj b a) := by
-    intro d r p hr a b
+/-- The adjacency phase keeps both of its tables symmetric: for all nodes `a` and `b`,
+`(pcAdjacency O).adj a b = (pcAdjacency O).adj b a` and
+`(pcAdjacency O).sepset a b = (pcAdjacency O).sepset b a`. -/
+private theorem pcAdjacency_symm (O : CIOracle n) :
+    (∀ a b, (pcAdjacency O).adj a b = (pcAdjacency O).adj b a) ∧
+      ∀ a b, (pcAdjacency O).sepset a b = (pcAdjacency O).sepset b a := by
+  let Sym : PCResult n → Prop := fun r =>
+    (∀ a b, r.adj a b = r.adj b a) ∧ ∀ a b, r.sepset a b = r.sepset b a
+  have step : ∀ (d : ℕ) (r : PCResult n) (p : Fin n × Fin n), Sym r → Sym (pcStep O d r p) := by
+    intro d r p hr
     unfold pcStep
     by_cases hb : r.adj p.1 p.2 = true
     · rw [ite_eq_left hb]
       cases hm : pcFirstSep O r p.1 p.2 d with
       | some S =>
-        dsimp only
-        by_cases h : (a = p.1 ∧ b = p.2) ∨ (a = p.2 ∧ b = p.1)
-        · have h' : (b = p.1 ∧ a = p.2) ∨ (b = p.2 ∧ a = p.1) :=
-            h.elim (fun hh => Or.inr ⟨hh.2, hh.1⟩) (fun hh => Or.inl ⟨hh.2, hh.1⟩)
-          simp only [ite_eq_left h, ite_eq_left h']
-        · have h' : ¬ ((b = p.1 ∧ a = p.2) ∨ (b = p.2 ∧ a = p.1)) :=
-            fun hh => h (hh.elim (fun kk => Or.inr ⟨kk.2, kk.1⟩) (fun kk => Or.inl ⟨kk.2, kk.1⟩))
-          simp only [ite_eq_right h, ite_eq_right h']
-          exact hr a b
-      | none =>
-        dsimp only
-        exact hr a b
+        have hswap : ∀ a b : Fin n, ((a = p.1 ∧ b = p.2) ∨ (a = p.2 ∧ b = p.1)) ↔
+            ((b = p.1 ∧ a = p.2) ∨ (b = p.2 ∧ a = p.1)) := fun a b => by tauto
+        constructor
+        · intro a b
+          simp only [hswap a b, hr.1 a b]
+        · intro a b
+          simp only [hswap a b, hr.2 a b]
+      | none => exact hr
     · rw [ite_eq_right hb]
-      exact hr a b
-  have round : ∀ (d : ℕ) (r : PCResult n),
-      (∀ a b, r.adj a b = r.adj b a) →
-      (∀ a b, (pcRound O r d).adj a b = (pcRound O r d).adj b a) := by
-    intro d r hr
-    unfold pcRound
-    have gen : ∀ (l : List (Fin n × Fin n)) (s : PCResult n),
-        (∀ a b, s.adj a b = s.adj b a) →
-        (∀ a b, (l.foldl (pcStep O d) s).adj a b = (l.foldl (pcStep O d) s).adj b a) := by
-      intro l
-      induction l with
-      | nil => intro s hs a b; exact hs a b
-      | cons p ps ih => intro s hs; exact ih _ (step d s p hs)
-    exact gen (pcPairs n) r hr
-  have outer : ∀ (l : List ℕ) (s : PCResult n),
-      (∀ a b, s.adj a b = s.adj b a) →
-      (∀ a b, (l.foldl (pcRound O) s).adj a b = (l.foldl (pcRound O) s).adj b a) := by
-    intro l
-    induction l with
-    | nil => intro s hs a b; exact hs a b
-    | cons d ds ih => intro s hs; exact ih _ (round d s hs)
+      exact hr
   have hbase : ∀ a b, (PCResult.complete n).adj a b = (PCResult.complete n).adj b a := by
     intro a b
     by_cases hab : a = b
@@ -312,8 +320,14 @@ private theorem adj_symm_pcAdjacency {O : CIOracle n} (i j : Fin n) :
       have h2 : decide (b ≠ a) = true := decide_eq_true (Ne.symm hab)
       show decide (a ≠ b) = decide (b ≠ a)
       rw [h1, h2]
-  unfold pcAdjacency
-  exact outer (List.range n) (PCResult.complete n) hbase i j
+  show Sym (pcAdjacency O)
+  exact List.foldlRecOn (List.range n) (pcRound O) ⟨hbase, fun _ _ => rfl⟩ fun r hr d _ =>
+    List.foldlRecOn (pcPairs n) (pcStep O d) hr fun s hs p _ => step d s p hs
+
+/-- The output adjacency matrix is symmetric. -/
+private theorem adj_symm_pcAdjacency {O : CIOracle n} (i j : Fin n) :
+    (pcAdjacency O).adj i j = (pcAdjacency O).adj j i :=
+  (pcAdjacency_symm O).1 i j
 
 private theorem pcPairs_mem_lt {p : Fin n × Fin n} (hm : p ∈ pcPairs n) : p.1 < p.2 := by
   unfold pcPairs at hm
@@ -401,22 +415,9 @@ private theorem pcRound_pres_valid {O : CIOracle n} {d : ℕ} {r : PCResult n}
     ∀ i j, i < j → ((pcRound O r d).adj i j = false) →
       O.Indep i j ((pcRound O r d).sepset i j) ∧
         i ∉ (pcRound O r d).sepset i j ∧ j ∉ (pcRound O r d).sepset i j := by
-  unfold pcRound
-  have gen : ∀ (l : List (Fin n × Fin n)), (∀ p ∈ l, p.1 < p.2) → ∀ (s : PCResult n),
-      (∀ i j, i < j → (s.adj i j = false) →
-        O.Indep i j (s.sepset i j) ∧ i ∉ s.sepset i j ∧ j ∉ s.sepset i j) →
-      (∀ i j, i < j → ((l.foldl (pcStep O d) s).adj i j = false) →
-        O.Indep i j ((l.foldl (pcStep O d) s).sepset i j) ∧
-          i ∉ (l.foldl (pcStep O d) s).sepset i j ∧ j ∉ (l.foldl (pcStep O d) s).sepset i j) := by
-    intro l
-    induction l with
-    | nil => intro hl s hs i j hij hf; exact hs i j hij hf
-    | cons p ps ih =>
-      intro hl s hs i j hij hf
-      exact ih (fun q hq => hl q (List.mem_cons.2 (Or.inr hq)))
-        (pcStep O d s p) (pcStep_pres_valid (hl p (List.mem_cons.2 (Or.inl rfl))) hs)
-        i j hij hf
-  exact gen (pcPairs n) (fun p hp => pcPairs_mem_lt hp) r hv
+  exact List.foldlRecOn (motive := fun s : PCResult n => ∀ i j, i < j → s.adj i j = false →
+      O.Indep i j (s.sepset i j) ∧ i ∉ s.sepset i j ∧ j ∉ s.sepset i j)
+    (pcPairs n) (pcStep O d) hv fun s hs p hp => pcStep_pres_valid (pcPairs_mem_lt hp) hs
 
 private theorem complete_valid (n : ℕ) (O : CIOracle n) (i j : Fin n) (hij : i < j)
     (hf : (PCResult.complete n).adj i j = false) :
@@ -468,15 +469,9 @@ private theorem pcStep_mono_false {O : CIOracle n} {d : ℕ} {r : PCResult n} {p
 private theorem foldl_steps_mono_false {O : CIOracle n} {d : ℕ} :
     ∀ (l : List (Fin n × Fin n)) (s : PCResult n) {a c : Fin n},
       s.adj a c = false → (l.foldl (pcStep O d) s).adj a c = false := by
-  intro l
-  induction l with
-  | nil =>
-    intro s a c hf
-    exact hf
-  | cons p ps ih =>
-    intro s a c hf
-    simp only [List.foldl_cons]
-    exact ih _ (pcStep_mono_false hf)
+  intro l s a c hf
+  exact List.foldlRecOn (motive := fun s : PCResult n => s.adj a c = false) l (pcStep O d) hf
+    fun _ ht _ _ => pcStep_mono_false ht
 
 private theorem pcRound_mono_false {O : CIOracle n} {d : ℕ} {r : PCResult n} {a c : Fin n}
     (hf : r.adj a c = false) : (pcRound O r d).adj a c = false := by
@@ -486,15 +481,9 @@ private theorem pcRound_mono_false {O : CIOracle n} {d : ℕ} {r : PCResult n} {
 private theorem foldl_rounds_mono_false {O : CIOracle n} :
     ∀ (l : List ℕ) (s : PCResult n) {a c : Fin n},
       s.adj a c = false → (l.foldl (pcRound O) s).adj a c = false := by
-  intro l
-  induction l with
-  | nil =>
-    intro s a c hf
-    exact hf
-  | cons d ds ih =>
-    intro s a c hf
-    simp only [List.foldl_cons]
-    exact ih _ (pcRound_mono_false hf)
+  intro l s a c hf
+  exact List.foldlRecOn (motive := fun s : PCResult n => s.adj a c = false) l (pcRound O) hf
+    fun _ ht _ _ => pcRound_mono_false ht
 
 private theorem pcStep_pres_true {b : BayesNet α n} {O : CIOracle n}
     (hA : b.AdjacencyFaithful O) {d : ℕ} {r : PCResult n} {p : Fin n × Fin n}
@@ -531,15 +520,9 @@ private theorem foldl_steps_pres_true {b : BayesNet α n} {O : CIOracle n}
     ∀ (l : List (Fin n × Fin n)) (s : PCResult n),
       (∀ x y, b.Adj x y → s.adj x y = true) →
       ∀ x y, b.Adj x y → (l.foldl (pcStep O d) s).adj x y = true := by
-  intro l
-  induction l with
-  | nil =>
-    intro s hs x y h
-    exact hs x y h
-  | cons p ps ih =>
-    intro s hs x y h
-    simp only [List.foldl_cons]
-    exact ih _ (fun x y hxy => pcStep_pres_true hA hs hxy) x y h
+  intro l s hs
+  exact List.foldlRecOn (motive := fun s : PCResult n => ∀ x y, b.Adj x y → s.adj x y = true)
+    l (pcStep O d) hs fun _ ht _ _ x y hxy => pcStep_pres_true hA ht hxy
 
 private theorem pcRound_pres_true {b : BayesNet α n} {O : CIOracle n}
     (hA : b.AdjacencyFaithful O) {d : ℕ} {r : PCResult n}
@@ -554,15 +537,9 @@ private theorem foldl_rounds_pres_true {b : BayesNet α n} {O : CIOracle n}
     ∀ (l : List ℕ) (s : PCResult n),
       (∀ x y, b.Adj x y → s.adj x y = true) →
       ∀ x y, b.Adj x y → (l.foldl (pcRound O) s).adj x y = true := by
-  intro l
-  induction l with
-  | nil =>
-    intro s hs x y h
-    exact hs x y h
-  | cons d ds ih =>
-    intro s hs x y h
-    simp only [List.foldl_cons]
-    exact ih _ (pcRound_pres_true hA hs) x y h
+  intro l s hs
+  exact List.foldlRecOn (motive := fun s : PCResult n => ∀ x y, b.Adj x y → s.adj x y = true)
+    l (pcRound O) hs fun _ ht _ _ => pcRound_pres_true hA ht
 
 private theorem complete_pres_true {b : BayesNet α n} {x y : Fin n} (h : b.Adj x y) :
     (PCResult.complete n).adj x y = true := by
@@ -671,6 +648,42 @@ private theorem pcStep_visit_false {O : CIOracle n} {d : ℕ} {s : PCResult n} {
   · simp only [ite_eq_right hb]
     exact Bool.eq_false_of_ne_true hb
 
+/-- Let `O` be a Markov and adjacency-faithful oracle for `b`, let `i < j`, and let `u` be `i`
+or `j`. Suppose a set `Z` of fewer than `n` nodes d-separates `i` and `j`, and that every
+`k ∈ Z` differs from `i` and `j` and is adjacent to `u` in `b`. Then the adjacency phase
+deletes the pair: `(pcAdjacency O).adj i j = false`. -/
+private theorem adjFalse_of_dSeparated_side {b : BayesNet α n} {O : CIOracle n}
+    (hM : b.MarkovOracle O) (hA : b.AdjacencyFaithful O) {i j u : Fin n} (hlt : i < j)
+    (hu : u = i ∨ u = j) {Z : Finset (Fin n)} (hdsep : b.DSeparated {i} {j} ↑Z)
+    (hcard : Z.card < n) (hadj : ∀ k ∈ Z, b.Adj u k) (hki : ∀ k ∈ Z, k ≠ i)
+    (hkj : ∀ k ∈ Z, k ≠ j) : (pcAdjacency O).adj i j = false := by
+  have hindep : O.Indep i j Z :=
+    hM i j Z (ne_of_lt hlt) (fun hi => hki i hi rfl) (fun hj => hkj j hj rfl) hdsep
+  obtain ⟨rl₁, rl₂, hrfl⟩ :=
+    exists_cons_split_of_mem (List.range n) _ (List.mem_range.2 hcard)
+  unfold pcAdjacency
+  rw [hrfl, List.foldl_append, List.foldl_cons]
+  refine foldl_rounds_mono_false _ _ ?_
+  obtain ⟨l₁, l₂, hpfl⟩ := exists_cons_split_of_mem (pcPairs n) (i, j) (mem_pcPairs_of_lt hlt)
+  show ((pcPairs n).foldl (pcStep O Z.card)
+    (rl₁.foldl (pcRound O) (PCResult.complete n))).adj i j = false
+  rw [hpfl, List.foldl_append, List.foldl_cons]
+  refine foldl_steps_mono_false _ _ ?_
+  have hR : ∀ x y, b.Adj x y →
+      (rl₁.foldl (pcRound O) (PCResult.complete n)).adj x y = true :=
+    foldl_rounds_pres_true hA rl₁ _ fun x y hxy => complete_pres_true hxy
+  have hs : ∀ x y, b.Adj x y →
+      (l₁.foldl (pcStep O Z.card) (rl₁.foldl (pcRound O) (PCResult.complete n))).adj x y =
+        true :=
+    foldl_steps_pres_true hA l₁ _ hR
+  have hside : Z ∈ PCResult.sideCandidates
+      (l₁.foldl (pcStep O Z.card) (rl₁.foldl (pcRound O) (PCResult.complete n))) u i j Z.card :=
+    mem_sideCandidates_of_subset (fun k hk => hs u k (hadj k hk)) hki hkj rfl
+  refine pcStep_visit_false ⟨Z, hindep, ?_⟩
+  rcases hu with rfl | rfl
+  · exact List.mem_append.2 (Or.inl hside)
+  · exact List.mem_append.2 (Or.inr hside)
+
 /-- A non-edge `i < j` is deleted by the adjacency phase. -/
 private theorem adjFalse_of_not_adj_lt {b : BayesNet α n} {O : CIOracle n}
     (hM : b.MarkovOracle O) (hA : b.AdjacencyFaithful O) {i j : Fin n} (hlt : i < j)
@@ -678,122 +691,39 @@ private theorem adjFalse_of_not_adj_lt {b : BayesNet α n} {O : CIOracle n}
   by_cases hdesc : b.IsDescendant i j
   · have hni : ¬ b.Edge i j := fun e => h (Or.inl e)
     have hnd : ¬ b.IsDescendant j i := fun hd => absurd (hd.le b) (not_le.2 hlt)
-    have hdsep : b.DSeparated {i} {j} ↑(Finset.univ.filter (fun k => b.Edge k j)) :=
-      dsep_parents_right hnd hni
-    have hiZ : i ∉ Finset.univ.filter (fun k => b.Edge k j) := by
-      intro hi
-      obtain ⟨-, hk⟩ := Finset.mem_filter.1 hi
-      exact hni hk
-    have hjZ : j ∉ Finset.univ.filter (fun k => b.Edge k j) := by
-      intro hj
-      obtain ⟨-, hk⟩ := Finset.mem_filter.1 hj
-      exact lt_irrefl j (hk.lt b)
-    have hindep : O.Indep i j (Finset.univ.filter (fun k => b.Edge k j)) :=
-      hM i j _ (ne_of_lt hlt) hiZ hjZ hdsep
-    have hcard : (Finset.univ.filter (fun k => b.Edge k j)).card < n :=
-      card_filter_parents_lt b j j hjZ
-    have hsurv0 : ∀ x y, b.Adj x y → (PCResult.complete n).adj x y = true :=
-      fun x y hxy => complete_pres_true hxy
-    obtain ⟨rl₁, rl₂, hrfl⟩ :=
-      exists_cons_split_of_mem (List.range n) _ (List.mem_range.2 hcard)
-    unfold pcAdjacency
-    rw [hrfl, List.foldl_append, List.foldl_cons]
-    refine foldl_rounds_mono_false _ _ ?_
-    obtain ⟨l₁, l₂, hpfl⟩ := exists_cons_split_of_mem (pcPairs n) (i, j) (mem_pcPairs_of_lt hlt)
-    show ((pcPairs n).foldl (pcStep O (Finset.univ.filter (fun k => b.Edge k j)).card)
-      (rl₁.foldl (pcRound O) (PCResult.complete n))).adj i j = false
-    rw [hpfl, List.foldl_append, List.foldl_cons]
-    refine foldl_steps_mono_false _ _ ?_
-    have hR : ∀ x y, b.Adj x y →
-        (rl₁.foldl (pcRound O) (PCResult.complete n)).adj x y = true :=
-      foldl_rounds_pres_true hA rl₁ _ hsurv0
-    have hs : ∀ x y, b.Adj x y →
-        (l₁.foldl (pcStep O (Finset.univ.filter (fun k => b.Edge k j)).card)
-          (rl₁.foldl (pcRound O) (PCResult.complete n))).adj x y = true :=
-      foldl_steps_pres_true hA l₁ _ hR
-    have hside : Finset.univ.filter (fun k => b.Edge k j) ∈ PCResult.sideCandidates
-        (l₁.foldl (pcStep O (Finset.univ.filter (fun k => b.Edge k j)).card)
-          (rl₁.foldl (pcRound O) (PCResult.complete n))) j i j
-        (Finset.univ.filter (fun k => b.Edge k j)).card := by
-      refine mem_sideCandidates_of_subset ?_ ?_ ?_ rfl
-      · intro k hk
-        obtain ⟨-, hke⟩ := Finset.mem_filter.1 hk
-        exact hs j k (Or.inr hke)
-      · intro k hk hki'
-        obtain ⟨-, hke⟩ := Finset.mem_filter.1 hk
-        apply hni
-        rw [← hki']
-        exact hke
-      · intro k hk hkj'
-        obtain ⟨-, hke⟩ := Finset.mem_filter.1 hk
-        have hlt' := hke.lt b
-        rw [hkj'] at hlt'
-        exact lt_irrefl j hlt'
-    have hcand : Finset.univ.filter (fun k => b.Edge k j) ∈ PCResult.candidates
-        (l₁.foldl (pcStep O (Finset.univ.filter (fun k => b.Edge k j)).card)
-          (rl₁.foldl (pcRound O) (PCResult.complete n))) i j
-        (Finset.univ.filter (fun k => b.Edge k j)).card :=
-      List.mem_append.2 (Or.inr hside)
-    exact pcStep_visit_false ⟨_, hindep, hcand⟩
+    have hki : ∀ k ∈ Finset.univ.filter (fun k => b.Edge k j), k ≠ i := by
+      intro k hk hki'
+      obtain ⟨-, hke⟩ := Finset.mem_filter.1 hk
+      apply hni
+      rw [← hki']
+      exact hke
+    have hkj : ∀ k ∈ Finset.univ.filter (fun k => b.Edge k j), k ≠ j := by
+      intro k hk hkj'
+      obtain ⟨-, hke⟩ := Finset.mem_filter.1 hk
+      have hlt' := hke.lt b
+      rw [hkj'] at hlt'
+      exact lt_irrefl j hlt'
+    refine adjFalse_of_dSeparated_side hM hA hlt (Or.inr rfl) (dsep_parents_right hnd hni)
+      (card_filter_parents_lt b j j fun hj => hkj j hj rfl) ?_ hki hkj
+    intro k hk
+    exact Or.inr (Finset.mem_filter.1 hk).2
   · have hne : ¬ b.Edge j i := fun e => h (Or.inr e)
-    have hdsep : b.DSeparated {i} {j} ↑(Finset.univ.filter (fun k => b.Edge k i)) :=
-      dsep_parents_left hdesc hne
-    have hiZ : i ∉ Finset.univ.filter (fun k => b.Edge k i) := by
-      intro hi
-      obtain ⟨-, hk⟩ := Finset.mem_filter.1 hi
-      exact lt_irrefl i (hk.lt b)
-    have hjZ : j ∉ Finset.univ.filter (fun k => b.Edge k i) := by
-      intro hj
-      obtain ⟨-, hk⟩ := Finset.mem_filter.1 hj
-      have hlt' := hk.lt b
+    have hki : ∀ k ∈ Finset.univ.filter (fun k => b.Edge k i), k ≠ i := by
+      intro k hk hki'
+      obtain ⟨-, hke⟩ := Finset.mem_filter.1 hk
+      have hlt' := hke.lt b
+      rw [hki'] at hlt'
+      exact lt_irrefl i hlt'
+    have hkj : ∀ k ∈ Finset.univ.filter (fun k => b.Edge k i), k ≠ j := by
+      intro k hk hkj'
+      obtain ⟨-, hke⟩ := Finset.mem_filter.1 hk
+      have hlt' := hke.lt b
+      rw [hkj'] at hlt'
       exact (not_le.2 hlt) hlt'.le
-    have hindep : O.Indep i j (Finset.univ.filter (fun k => b.Edge k i)) :=
-      hM i j _ (ne_of_lt hlt) hiZ hjZ hdsep
-    have hcard : (Finset.univ.filter (fun k => b.Edge k i)).card < n :=
-      card_filter_parents_lt b i i hiZ
-    have hsurv0 : ∀ x y, b.Adj x y → (PCResult.complete n).adj x y = true :=
-      fun x y hxy => complete_pres_true hxy
-    obtain ⟨rl₁, rl₂, hrfl⟩ :=
-      exists_cons_split_of_mem (List.range n) _ (List.mem_range.2 hcard)
-    unfold pcAdjacency
-    rw [hrfl, List.foldl_append, List.foldl_cons]
-    refine foldl_rounds_mono_false _ _ ?_
-    obtain ⟨l₁, l₂, hpfl⟩ := exists_cons_split_of_mem (pcPairs n) (i, j) (mem_pcPairs_of_lt hlt)
-    show ((pcPairs n).foldl (pcStep O (Finset.univ.filter (fun k => b.Edge k i)).card)
-      (rl₁.foldl (pcRound O) (PCResult.complete n))).adj i j = false
-    rw [hpfl, List.foldl_append, List.foldl_cons]
-    refine foldl_steps_mono_false _ _ ?_
-    have hR : ∀ x y, b.Adj x y →
-        (rl₁.foldl (pcRound O) (PCResult.complete n)).adj x y = true :=
-      foldl_rounds_pres_true hA rl₁ _ hsurv0
-    have hs : ∀ x y, b.Adj x y →
-        (l₁.foldl (pcStep O (Finset.univ.filter (fun k => b.Edge k i)).card)
-          (rl₁.foldl (pcRound O) (PCResult.complete n))).adj x y = true :=
-      foldl_steps_pres_true hA l₁ _ hR
-    have hside : Finset.univ.filter (fun k => b.Edge k i) ∈ PCResult.sideCandidates
-        (l₁.foldl (pcStep O (Finset.univ.filter (fun k => b.Edge k i)).card)
-          (rl₁.foldl (pcRound O) (PCResult.complete n))) i i j
-        (Finset.univ.filter (fun k => b.Edge k i)).card := by
-      refine mem_sideCandidates_of_subset ?_ ?_ ?_ rfl
-      · intro k hk
-        obtain ⟨-, hke⟩ := Finset.mem_filter.1 hk
-        exact hs i k (Or.inr hke)
-      · intro k hk hki'
-        obtain ⟨-, hke⟩ := Finset.mem_filter.1 hk
-        have hlt' := hke.lt b
-        rw [hki'] at hlt'
-        exact lt_irrefl i hlt'
-      · intro k hk hkj'
-        obtain ⟨-, hke⟩ := Finset.mem_filter.1 hk
-        have hlt' := hke.lt b
-        rw [hkj'] at hlt'
-        exact (not_le.2 hlt) hlt'.le
-    have hcand : Finset.univ.filter (fun k => b.Edge k i) ∈ PCResult.candidates
-        (l₁.foldl (pcStep O (Finset.univ.filter (fun k => b.Edge k i)).card)
-          (rl₁.foldl (pcRound O) (PCResult.complete n))) i j
-        (Finset.univ.filter (fun k => b.Edge k i)).card :=
-      List.mem_append.2 (Or.inl hside)
-    exact pcStep_visit_false ⟨_, hindep, hcand⟩
+    refine adjFalse_of_dSeparated_side hM hA hlt (Or.inl rfl) (dsep_parents_left hdesc hne)
+      (card_filter_parents_lt b i i fun hi => hki i hi rfl) ?_ hki hkj
+    intro k hk
+    exact Or.inr (Finset.mem_filter.1 hk).2
 
 /-- A true edge survives the adjacency phase. -/
 private theorem adjTrue_pcAdjacency {b : BayesNet α n} {O : CIOracle n}
@@ -807,74 +737,15 @@ private theorem sepValid_pcAdjacency {O : CIOracle n} (i j : Fin n) (hij : i < j
     (h : (pcAdjacency O).adj i j = false) :
     O.Indep i j ((pcAdjacency O).sepset i j) ∧ i ∉ (pcAdjacency O).sepset i j ∧
       j ∉ (pcAdjacency O).sepset i j := by
-  have outer : ∀ (l : List ℕ) (s : PCResult n),
-      (∀ a b, a < b → (s.adj a b = false) →
-        O.Indep a b (s.sepset a b) ∧ a ∉ s.sepset a b ∧ b ∉ s.sepset a b) →
-      (∀ a b, a < b → ((l.foldl (pcRound O) s).adj a b = false) →
-        O.Indep a b ((l.foldl (pcRound O) s).sepset a b) ∧
-          a ∉ (l.foldl (pcRound O) s).sepset a b ∧ b ∉ (l.foldl (pcRound O) s).sepset a b) := by
-    intro l
-    induction l with
-    | nil => intro s hs a b hab hf; exact hs a b hab hf
-    | cons d ds ih => intro s hs; exact ih (pcRound O s d) (pcRound_pres_valid hs)
-  have hbase : ∀ a b, a < b → ((PCResult.complete n).adj a b = false) →
-      O.Indep a b ((PCResult.complete n).sepset a b) ∧
-        a ∉ (PCResult.complete n).sepset a b ∧ b ∉ (PCResult.complete n).sepset a b :=
-    fun a b hab hf => complete_valid n O a b hab hf
   unfold pcAdjacency
-  exact outer (List.range n) (PCResult.complete n) hbase i j hij h
+  exact List.foldlRecOn (motive := fun s : PCResult n => ∀ a b, a < b → s.adj a b = false →
+      O.Indep a b (s.sepset a b) ∧ a ∉ s.sepset a b ∧ b ∉ s.sepset a b)
+    (List.range n) (pcRound O) (complete_valid n O) (fun _ hs _ _ => pcRound_pres_valid hs) i j hij h
 
 /-- Recorded separating sets are stored symmetrically. -/
 private theorem sepset_symm_pcAdjacency {O : CIOracle n} (i j : Fin n) :
-    (pcAdjacency O).sepset i j = (pcAdjacency O).sepset j i := by
-  have step : ∀ (d : ℕ) (r : PCResult n) (p : Fin n × Fin n),
-      (∀ a b, r.sepset a b = r.sepset b a) →
-      (∀ a b, (pcStep O d r p).sepset a b = (pcStep O d r p).sepset b a) := by
-    intro d r p hr a b
-    unfold pcStep
-    by_cases hb : r.adj p.1 p.2 = true
-    · rw [ite_eq_left hb]
-      cases hm : pcFirstSep O r p.1 p.2 d with
-      | some S =>
-        dsimp only
-        by_cases h : (a = p.1 ∧ b = p.2) ∨ (a = p.2 ∧ b = p.1)
-        · have h' : (b = p.1 ∧ a = p.2) ∨ (b = p.2 ∧ a = p.1) :=
-            h.elim (fun hh => Or.inr ⟨hh.2, hh.1⟩) (fun hh => Or.inl ⟨hh.2, hh.1⟩)
-          simp only [ite_eq_left h, ite_eq_left h']
-        · have h' : ¬ ((b = p.1 ∧ a = p.2) ∨ (b = p.2 ∧ a = p.1)) :=
-            fun hh => h (hh.elim (fun kk => Or.inr ⟨kk.2, kk.1⟩) (fun kk => Or.inl ⟨kk.2, kk.1⟩))
-          simp only [ite_eq_right h, ite_eq_right h']
-          exact hr a b
-      | none =>
-        dsimp only
-        exact hr a b
-    · rw [ite_eq_right hb]
-      exact hr a b
-  have round : ∀ (d : ℕ) (r : PCResult n),
-      (∀ a b, r.sepset a b = r.sepset b a) →
-      (∀ a b, (pcRound O r d).sepset a b = (pcRound O r d).sepset b a) := by
-    intro d r hr
-    unfold pcRound
-    have gen : ∀ (l : List (Fin n × Fin n)) (s : PCResult n),
-        (∀ a b, s.sepset a b = s.sepset b a) →
-        (∀ a b, (l.foldl (pcStep O d) s).sepset a b = (l.foldl (pcStep O d) s).sepset b a) := by
-      intro l
-      induction l with
-      | nil => intro s hs a b; exact hs a b
-      | cons p ps ih => intro s hs; exact ih _ (step d s p hs)
-    exact gen (pcPairs n) r hr
-  have outer : ∀ (l : List ℕ) (s : PCResult n),
-      (∀ a b, s.sepset a b = s.sepset b a) →
-      (∀ a b, (l.foldl (pcRound O) s).sepset a b = (l.foldl (pcRound O) s).sepset b a) := by
-    intro l
-    induction l with
-    | nil => intro s hs a b; exact hs a b
-    | cons d ds ih => intro s hs; exact ih _ (round d s hs)
-  have hbase : ∀ a b, (PCResult.complete n).sepset a b = (PCResult.complete n).sepset b a := by
-    intro a b
-    rfl
-  unfold pcAdjacency
-  exact outer (List.range n) (PCResult.complete n) hbase i j
+    (pcAdjacency O).sepset i j = (pcAdjacency O).sepset j i :=
+  (pcAdjacency_symm O).2 i j
 
 /-- **Skeleton recovery for an abstract oracle**: if the oracle is a Markov oracle and
 adjacency-faithful for the graph of `b`, the adjacency phase returns the skeleton of `b`. -/
@@ -998,8 +869,9 @@ private theorem pcRound_congr {O O' : CIOracle n} {r : PCResult n} {d : ℕ}
       exact ih _ hps
   exact gen (pcPairs n) r (fun p hm => pcPairs_mem_lt hm)
 
-/-- The adjacency phase reads the oracle only on endpoint-free queries `(i, j, S)` with
-`i < j`. -/
+/-- **Agreement on ordered queries gives the same PC adjacency result.** If two oracles on the same
+nodes agree on every query $(i,j,S)$ with $i<j$ and $i,j\notin S$, their PC adjacency phases return
+identical states, including adjacency flags and recorded separating sets. -/
 theorem pcAdjacency_congr {O O' : CIOracle n}
     (h : ∀ (i j : Fin n) (S : Finset (Fin n)), i < j → i ∉ S → j ∉ S →
       (O.Indep i j S ↔ O'.Indep i j S)) :
@@ -1058,9 +930,15 @@ theorem BayesNet.markovOracle_lawOracle_joint [Fintype α] [Nonempty α] (b : Ba
   intro i j S _ _ _ h
   exact b.condIndep_of_dSeparated h
 
-/-- **Skeleton theorem under faithfulness** (Kalisch and Bühlmann 2007, Proposition 1, skeleton
-part): for any law `P` faithful to the graph of `b`, the adjacency phase on the population
-oracle of `P` returns the skeleton of `b`. -/
+/-- **Skeleton theorem under faithfulness.** For a Bayesian network $b$ and a probability law $P$ on
+assignments with values in a finite set ($P \ge 0$, $\sum_x P(x) = 1$) that is faithful to the graph
+of $b$, the adjacency phase of the PC algorithm run with the population oracle of $P$ returns the
+skeleton of $b$.
+
+Source: M. Kalisch and P. Bühlmann, "Estimating high-dimensional directed acyclic graphs with the
+PC-algorithm", *Journal of Machine Learning Research* 8 (2007), §2.2.1, Proposition 1, for the
+skeleton that their population algorithm (Algorithm 1) returns under faithfulness; the adjacency
+phase here runs a fixed schedule of rounds. -/
 theorem pcAdjacency_lawOracle_of_faithful [Fintype β] {b : BayesNet α n}
     {P : (Fin n → β) → ℝ} (hP0 : ∀ x, 0 ≤ P x) (hP1 : ∑ x, P x = 1) (h : b.Faithful P) :
     (pcAdjacency (lawOracle P)).skeleton = b.skeleton := by
@@ -1080,13 +958,17 @@ noncomputable def xorNet : BayesNet Bool 3 where
       StdSimplex.single (decide ((univ.filter fun i => u i = true).card % 2 = 1))
     else fairCoin
 
-/-- The answer table of the XOR law on endpoint-free queries of distinct nodes: independent
-exactly given the empty set. -/
+/-- **The empty-conditioning-set oracle on three nodes.** For any two nodes of the three-node
+structure and any conditioning set $S$, the oracle answers ‘independent’ if and only if $S$ is
+empty.
+
+See also: [Agreement with the XOR law](law-oracle-xor-net-iff.md). -/
 def xorTable : CIOracle 3 where
   Indep _ _ S := S = ∅
   decIndep _ _ S := inferInstanceAs (Decidable (S = ∅))
 
-/-- Kernel-checked: `0 → 2` is an edge of the XOR collider. -/
+/-- **Adjacency of nodes 0 and 2 in the XOR collider.** Nodes $0$ and $2$ are adjacent in the XOR
+collider. -/
 theorem xorNet_adj_zero_two : xorNet.Adj 0 2 :=
   Or.inl (by decide)
 
@@ -1201,7 +1083,9 @@ theorem xorNet_condIndep_zero_two : CondIndep xorNet.joint {0} {2} ∅ := by
     simp <;>
     norm_num
 
-/-- The XOR law answers every endpoint-free query of distinct nodes as `xorTable` does. -/
+/-- **Answers of the XOR law.** For any two distinct nodes i and j of the three-node XOR collider,
+and any conditioning set S containing neither, the population oracle of the joint law declares i and
+j independent given S if and only if S is empty. -/
 theorem lawOracle_xorNet_iff {i j : Fin 3} {S : Finset (Fin 3)} (hij : i ≠ j) (hi : i ∉ S)
     (hj : j ∉ S) : (lawOracle xorNet.joint).Indep i j S ↔ xorTable.Indep i j S := by
   have fin3_cases : ∀ k : Fin 3, k = 0 ∨ k = 1 ∨ k = 2 := by decide

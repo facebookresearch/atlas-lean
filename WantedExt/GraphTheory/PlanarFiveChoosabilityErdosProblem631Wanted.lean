@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.PlanarFiveChoosabilityErdosProblem631Wanted
 Source: T. F. Bloom, Erdős Problems, Problem #631, https://www.erdosproblems.com/631, which the
 erdosproblems database lists as proved (`data/problems.yaml` at commit
 02368ba0fa7c1e29c219556884c88188788b342f of https://github.com/teorth/erdosproblems). UnsolvedMath
-record UM-30006959 (`EP-631`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-30006959 (`EP-631`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite. Planarity is MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free straight-line
 drawing), equivalent to planarity for finite simple graphs by Fáry's theorem; `χ_L(G) ≤ q` is

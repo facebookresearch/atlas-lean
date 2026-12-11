@@ -56,8 +56,8 @@ public theorem_wanted three_regime_pointwise_minimizers
     (hA : 0 < A) (hB : 0 < B) (huMax : 0 ≤ uMax) (hvMax : 0 ≤ vMax) :
     let Φu := -α * x * lamX - κ * y * lamY + ψ * x * lamZ
     let Φv := ν * y * lamY
-    let uStar := optimalDose A Φu uMax
-    let vStar := optimalDose B Φv vMax
+    let uStar := Real.saturatingArgmin A Φu uMax
+    let vStar := Real.saturatingArgmin B Φv vMax
     ChannelMinimizerSpec A Φu uMax ∧
     ChannelMinimizerSpec B Φv vMax ∧
     (uStar, vStar) ∈ (Set.Icc 0 uMax) ×ˢ (Set.Icc 0 vMax) ∧

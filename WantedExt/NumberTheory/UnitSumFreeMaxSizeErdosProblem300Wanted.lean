@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.UnitSumFreeMaxSizeErdosProblem300Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #300, https://www.erdosproblems.com/300 (status SOLVED
-(LEAN)). UnsolvedMath record UM-30006815 (`EP-300`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006815 (`EP-300`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The estimate is the asymptotic `A(N) = (1 - 1/e + o(1)) N` recorded as the solution. Compared with
 the formal-conjectures statement `ErdosProblems/300.lean` (identical statement; no code imported).

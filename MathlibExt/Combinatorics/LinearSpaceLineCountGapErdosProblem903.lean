@@ -31,7 +31,7 @@ Wilson. The proof given here is self-contained (double counting, the Cauchy–Sc
 a rank argument) and does not use that `p` is a prime power.
 
 Source: T. F. Bloom, Erdős Problems, Problem #903, https://www.erdosproblems.com/903 (status
-PROVED). UnsolvedMath record UM-30007078 (`EP-903`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007078 (`EP-903`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `{1, …, n}` is `Fin n` and the blocks form an indexed family `Fin t → Finset (Fin n)`. As for Erdős,
 Fowler, Sós and Wilson, a block design (`2`-design, pairwise balanced design, linear space) has

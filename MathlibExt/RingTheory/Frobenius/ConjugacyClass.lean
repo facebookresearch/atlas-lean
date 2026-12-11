@@ -75,3 +75,42 @@ theorem arithFrobConjClass_eq_of_under_eq (Q Q' : Ideal S) [Q.IsPrime]
   unfold arithFrobConjClass
   rw [ConjClasses.mk_eq_mk_iff_isConj]
   exact isConj_arithFrobAt R G Q Q' h
+
+namespace IsArithFrobAt
+
+/-- **A compatible restriction of a Frobenius element lies in the Frobenius conjugacy class.**
+Let $G$ act on an $R$-algebra $S$, let $T$ be a noetherian $R$-domain with finitely many
+$R$-automorphisms whose fixed elements are the images of $R$, and let $\iota : T \to S$ be an
+$R$-algebra map. Let $Q$ be a prime of $S$ such that $T/\iota^{-1}(Q)$ is finite and $T$ is
+unramified over $R$ at $\iota^{-1}(Q)$. If $\sigma \in G$ is an arithmetic Frobenius element at
+$Q$ and $\tau$ is an $R$-automorphism of $T$ with $\iota(\tau x) = \sigma \cdot \iota(x)$ for all
+$x$, then $\tau$ belongs to the Frobenius conjugacy class at $\iota^{-1}(Q)$. -/
+theorem restrict_mem_arithFrobConjClass {R S T G : Type*}
+    [CommRing R] [CommRing S] [CommRing T] [Algebra R S] [Algebra R T]
+    [Group G] [MulSemiringAction G S] [SMulCommClass G R S]
+    [IsDomain T] [IsNoetherianRing T] [Finite (T ≃ₐ[R] T)]
+    [Algebra.IsInvariant R T (T ≃ₐ[R] T)]
+    (Q : Ideal S) [Q.IsPrime] (ι : T →ₐ[R] S)
+    [Finite (T ⧸ Q.comap ι)] [Algebra.IsUnramifiedAt R (Q.comap ι)]
+    (σ : G) (τ : T ≃ₐ[R] T) (hcompat : ∀ x : T, ι (τ x) = σ • ι x)
+    (hσ : IsArithFrobAt R σ Q) :
+    τ ∈ (arithFrobConjClass (R := R) (G := T ≃ₐ[R] T) (Q.comap ι)).carrier := by
+  have hunder : (Q.comap ι).under R = Q.under R := by
+    ext r
+    change ι (algebraMap R T r) ∈ Q ↔ algebraMap R S r ∈ Q
+    rw [ι.commutes]
+  have hτ : IsArithFrobAt R τ (Q.comap ι) := by
+    intro x
+    change ι (τ x - x ^ Nat.card (R ⧸ (Q.comap ι).under R)) ∈ Q
+    rw [map_sub, map_pow, hcompat, hunder]
+    exact hσ (ι x)
+  have h : τ.toAlgHom = (arithFrobAt R (T ≃ₐ[R] T) (Q.comap ι)).toAlgHom :=
+    hτ.eq_of_isUnramifiedAt (IsArithFrobAt.arithFrobAt (R := R) (G := T ≃ₐ[R] T)
+      (Q := Q.comap ι)) (Q.comap ι).primeCompl_le_nonZeroDivisors
+  have heq : τ = arithFrobAt R (T ≃ₐ[R] T) (Q.comap ι) := by
+    ext x
+    exact congrArg (fun f : T →ₐ[R] T => f x) h
+  rw [heq]
+  exact arithFrobConjClass_mem_carrier (Q.comap ι)
+
+end IsArithFrobAt

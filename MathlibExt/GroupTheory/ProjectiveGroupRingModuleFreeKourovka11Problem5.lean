@@ -37,6 +37,10 @@ This does not settle the question for field coefficients.
   modules*, preprint (2026), main counterexample, https://doi.org/10.5281/zenodo.22846603.
 * The Stacks Project, Lemma 10.78.2 (tag `00NX`), https://stacks.math.columbia.edu/tag/00NX,
   for the direct-summand criterion for finite projectivity.
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 11.5 (V. A. Artamonov). UnsolvedMath record
+UM-00700698 (`KOU-11.5`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 set_option autoImplicit false
@@ -60,7 +64,7 @@ def projectiveWithTwoIndependentFree : Prop :=
     Module.Free (MonoidAlgebra k G) P
 
 /--
-**Artamonov's freeness question has a negative answer.** It is not the case that for every
+**Negation of Artamonov's freeness question, as a statement.** It is not the case that for every
 commutative ring $k$, every torsion-free almost polycyclic group $G$ (no element $g \ne 1$ of $G$
 has finite order) and every finitely generated projective module $P$ over the group ring $kG$
 containing two elements that are linearly independent over $kG$, the module $P$ is free over $kG$.

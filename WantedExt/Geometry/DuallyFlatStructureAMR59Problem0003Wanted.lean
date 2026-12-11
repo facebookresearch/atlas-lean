@@ -29,7 +29,7 @@ namespace MathlibExt.Geometry.DuallyFlatStructureAMR59Problem0003Wanted
 /-!
 Source: H. Furuhata, H. Matsuzoe and H. Urakawa, Open problems in affine differential geometry and
 related topics, Interdiscip. Inform. Sci. 4 (1998), no. 2, item 1(c) (S. Amari). UnsolvedMath record
-UM-06000003 (`AMR-059-0003`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-06000003 (`AMR-059-0003`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only the first question is formalized; the second (characterize the class of resulting spaces) is
 open-ended. The question is stated for Riemannian metrics on open subsets `U` of `ℝⁿ` in

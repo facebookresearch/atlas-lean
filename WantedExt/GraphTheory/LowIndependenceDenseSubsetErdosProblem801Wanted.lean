@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.LowIndependenceDenseSubsetErdosProblem801Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #801, https://www.erdosproblems.com/801 (status
-PROVED). UnsolvedMath record UM-30007040 (`EP-801`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007040 (`EP-801`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Alon's Theorem 1.2 assumes that every set of `⌊√n⌋` vertices spans an edge (every independent set
 has fewer than `⌊√n⌋` vertices) and finds `⌊√n⌋` vertices spanning `Ω(√n log n)` edges; the target

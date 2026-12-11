@@ -27,7 +27,7 @@ namespace MathlibExt.Combinatorics.FavouriteDistancesFourSpaceErdosProblem754Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #754, https://www.erdosproblems.com/754 (status PROVED
-(LEAN)). UnsolvedMath record UM-30007014 (`EP-754`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30007014 (`EP-754`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Points lie in `EuclideanSpace ℝ (Fin 4)`; "`f` points equidistant from `x`" is `f` points of `A` at
 one distance `r(x) > 0` from `x`. The bound is stated for every nonempty `A` and every `f` attained,

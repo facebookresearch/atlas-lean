@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GeneralizedMarkovTwoSquares.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7d4d039dd2dd14b60595a613ef67041ddb99e6a8ea347bf4708e6b22a7123fa2", "rationale": "Move and prove genMarkovTriple_two_iff_sq from WantedExt/NumberTheory/GeneralizedMarkovUniquenessWanted.lean, retaining the statement and citing the published theorem numbering. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
