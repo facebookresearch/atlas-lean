@@ -9,8 +9,9 @@ module
 
 public import Domains.Biology.Phylogenetics.DTLINonBinaryReconciliation
 import Mathlib.Data.Fintype.Option
+import Mathlib.Tactic.DeriveFintype
 
-/-! # Tests for DTLI histories: a gene cherry and a species trifurcation -/
+/-! # Tests for DTLI histories: event labels, edge losses and temporal feasibility -/
 
 @[expose] public section
 
@@ -202,4 +203,124 @@ example : repeatedLoss.lossCount = 2 := by
     _ = Fintype.card Bool := Fintype.card_congr e
     _ = 2 := by decide
 
+/-! ### A transfer-only timing constraint can mention a species that is not a transfer endpoint -/
+
+namespace OrderedTransfers
+
+-- Both trees have this shape: root → {A,X}, A → {P,B}, P → {D,E}.
+private inductive Vertex where
+  | root | a | x | p | b | d | e
+  deriving DecidableEq, Fintype
+
+private def parent : Vertex → Option Vertex
+  | .root => none
+  | .a | .x => some .root
+  | .p | .b => some .a
+  | .d | .e => some .p
+
+private def tree : Digraph Vertex := ⟨fun u v => parent v = some u⟩
+
+private theorem treeRooted : tree.IsRootedTree .root := by
+  apply Digraph.isRootedTree_iff.mpr
+  refine ⟨fun _ h => nomatch h, ?_, ?_⟩
+  · intro v hv
+    cases hp : parent v with
+    | none => cases v <;> simp_all [parent]
+    | some u =>
+      refine ⟨u, hp, ?_⟩
+      intro y hy
+      exact Option.some.inj (hy.symm.trans hp)
+  · have a : Relation.ReflTransGen tree.Adj .root .a := .single rfl
+    have p : Relation.ReflTransGen tree.Adj .root .p := a.tail rfl
+    intro v
+    cases v with
+    | root => exact Relation.ReflTransGen.refl
+    | a => exact a
+    | x => exact Relation.ReflTransGen.single rfl
+    | p => exact p
+    | b => exact a.tail rfl
+    | d | e => exact p.tail rfl
+
+-- The gene root in D transfers to X at gene node A. That node transfers back to species A
+-- at gene node P. Its two children map to D and B, so no gene leaf is mapped to an ancestor.
+private def location : Vertex → Vertex
+  | .root | .x | .d => .d
+  | .a | .b => .x
+  | .p => .a
+  | .e => .b
+
+private def input : Input Vertex Vertex where
+  geneFinite := inferInstance
+  speciesFinite := inferInstance
+  gene := tree
+  species := tree
+  geneRoot := .root
+  speciesRoot := .root
+  geneTree := treeRooted
+  speciesTree := treeRooted
+  binary := by
+    change ∀ g, (∃ c, parent c = some g) →
+      ∃ a b : Vertex, a ≠ b ∧ ∀ c, parent c = some g ↔ c = a ∨ c = b
+    decide
+  branching := by
+    change ∀ s, (∃ t, parent t = some s) →
+      ∃ a b : Vertex, a ≠ b ∧ parent a = some s ∧ parent b = some s
+    decide
+  sample := fun l => ⟨location l.val, by
+    have keep : ∀ u : Vertex, (∀ c, parent c ≠ some u) → ∀ v, parent v ≠ some (location u) := by
+      decide
+    exact keep _ l.property⟩
+
+private def history : History input where
+  location := location
+  sample_eq := fun _ => rfl
+  event := fun g => if g.val = .p then .speciation else .transfer
+  losses := fun c => if c.val = .d then {.e} else ∅
+
+-- No directed species path from a nonroot vertex can cross between the root's two branches.
+private def side : Vertex → Option Bool
+  | .root => none
+  | .x => some true
+  | _ => some false
+
+private theorem fixedSide {u v : Vertex} (path : Relation.ReflTransGen tree.Adj u v)
+    {s : Bool} (hu : side u = some s) : side v = some s := by
+  have step : ∀ u v s, parent v = some u → side u = some s → side v = some s := by decide
+  induction path with
+  | refl => exact hu
+  | tail _ edge ih => exact step _ _ _ edge ih
+
+private theorem noCross {u v : Vertex} (hu : side u = some false) (hv : side v = some true) :
+    ¬Relation.ReflTransGen tree.Adj u v ∧ ¬Relation.ReflTransGen tree.Adj v u := by
+  constructor
+  · intro path
+    have h := fixedSide path hu
+    rw [hv] at h
+    cases h
+  · intro path
+    have h := fixedSide path hv
+    rw [hu] at h
+    cases h
+
+private theorem firstTransfer : history.TransferEdge .root .a :=
+  ⟨rfl, rfl, (noCross (u := .d) (v := .x) rfl rfl).1, (noCross (u := .d) (v := .x) rfl rfl).2⟩
+
+private theorem secondTransfer : history.TransferEdge .a .p :=
+  ⟨rfl, rfl, (noCross (u := .a) (v := .x) rfl rfl).2, (noCross (u := .a) (v := .x) rfl rfl).1⟩
+
+-- P is not even the location of a gene vertex, hence is neither a transfer donor nor a recipient.
+example : ∀ g, history.location g ≠ .p := by change ∀ g, location g ≠ .p; decide
+
+-- Species ancestry requires A < P. Transfer order D → X then X → A requires P < A.
+example : ¬∃ σ, history.timingGraph.IsTopologicalOrder σ := by
+  have ap : history.timingGraph.Adj .a .p := Or.inl
+    ⟨Or.inl ⟨.a, .p, secondTransfer, Or.inr rfl⟩,
+      Or.inr ⟨.d, ⟨.root, .a, firstTransfer, Or.inl rfl⟩, rfl⟩, Relation.TransGen.single rfl⟩
+  have pa : history.timingGraph.Adj .p .a := Or.inr (Or.inl
+    ⟨.root, .a, .a, .p, firstTransfer, secondTransfer, Relation.ReflTransGen.single rfl,
+      Or.inl rfl, Or.inr rfl⟩)
+  rintro ⟨σ, hσ⟩
+  exact (lt_asymm (hσ ap)) (hσ pa)
+
+end OrderedTransfers
 end Phylogenetics.DTLI.Tests

@@ -167,10 +167,13 @@ def LossOn [Fintype S] (p c : G) (edge : I.gene.Adj p c) (s : S) : Prop :=
       I.species.Adj t s ∧ ¬ReflTransGen I.species.Adj s (R.location c)) ∨
     (R.event ⟨p, c, edge⟩ = .duplication ∧ s ∈ R.inherited p p ∧ s ∉ R.inherited p c)
 
-/-- For a given set of permitted divergence labels, candidate histories satisfy the local event
-rule at every binary gene fork and carry exactly the inferred species labels on every incoming
-gene edge. This set does not yet impose a minimum score or temporal constraints.
-Sources: Stolzer et al. (2012), §2.1, Algorithm 2.1.1 and supplementary traceback,
+/-- For a given set of permitted labels, these are the histories of the restricted biological
+model: they obey `LocalEvent` at every binary gene fork and carry exactly the inferred losses
+on every incoming edge. They need not be minimal or temporally feasible. This is not the set
+enumerated by Algorithm 2.1.1: `TableEvent` also allows a transfer with the same mapped species
+and disjoint retained sets, whereas `LocalEvent` requires incomparable species for a transfer.
+Sources: Stolzer et al. (2012), §§2–2.1, Eqs. (2)–(3) and supplementary traceback; compare
+Algorithm 2.1.1, line 17,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
 def candidates (I : Input G S) [Fintype S] (allowed : Set Event) : Set (History I) :=
   {R | (∀ p a b (ha : I.gene.Adj p a), I.gene.Adj p b → a ≠ b →
@@ -240,16 +243,19 @@ Sources: Derived here from Stolzer et al. (2012), §2.1,
 theorem lossCount_eq_card_incidents [Fintype G] : R.lossCount = (univ.sigma R.losses).card := by
   simp [lossCount]
 
-/-- The timing digraph of an annotated history uses the donor and recipient species of transfer
-edges. Its strict precedence constraints are: descent between participating species; parents
-of either endpoint of an ancestral transfer preceding either endpoint of the later transfer;
-and a proper ancestor of one transfer partner preceding the other. The second rule includes a
-transfer paired with itself. Species not needed as endpoints of these arcs are isolated.
-Sources: Stolzer et al. (2012), §2.2, constraints 1–3,
+/-- In the timing digraph the active species are transfer donors, recipients, and their parents:
+constraint 2 uses the parents as vertices even if they never take part in a transfer. Every
+proper ancestor precedes each of its active descendants when both species are active. Parents
+of either endpoint of an ancestral transfer precede either endpoint of the later transfer
+(including the transfer itself). An active proper ancestor of one transfer partner also precedes
+the other partner. All other species are isolated.
+Sources: Stolzer et al. (2012), §2.2, constraints 1–3; the vertex set here explicitly includes
+the parents named by constraint 2,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
 def timingGraph : Digraph S :=
   let endpoint := fun (g h : G) (s : S) => s = R.location g ∨ s = R.location h
-  let active := fun s => ∃ g h, R.TransferEdge g h ∧ endpoint g h s
+  let participant := fun s => ∃ g h, R.TransferEdge g h ∧ endpoint g h s
+  let active := fun s => participant s ∨ ∃ t, participant t ∧ I.species.Adj s t
   ⟨fun x y => (active x ∧ active y ∧ TransGen I.species.Adj x y) ∨
     (∃ g h g' h', R.TransferEdge g h ∧ R.TransferEdge g' h' ∧
       ReflTransGen I.gene.Adj g g' ∧ (I.species.Adj x (R.location g) ∨
