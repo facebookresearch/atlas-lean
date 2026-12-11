@@ -1,6 +1,6 @@
 # Coefficient profiles for fractional singularities
 
-Let $\mathcal I$ be the imaginary axis oriented from $-i\infty$ to $+i\infty$. Use the principal power $w^\lambda$, with $0^\lambda=0$. Define the coefficient profile on the following two ranges:
+Let $\mathcal I$ be the imaginary axis oriented from $-i\infty$ to $+i\infty$. Use the principal power $w^\lambda$, with $0^\lambda=0$. The profile takes values in $\mathbb C$ and is defined only on the displayed parameter ranges. Parametrize the contour by $w=it$, $t\in\mathbb R$: its integrals are represented by Lebesgue–Bochner integrals over $\mathbb R$, with prefactor $1/(2\pi)$ because $dw=i\,dt$. Define the coefficient profile on the following two ranges:
 
 $$
 S_\lambda(x)=\frac{1}{2\pi i}\int_{\mathcal I}
@@ -11,7 +11,9 @@ S_\lambda(x)=\frac{1}{2\pi i}\int_{\mathcal I}
 \,dw.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
 
