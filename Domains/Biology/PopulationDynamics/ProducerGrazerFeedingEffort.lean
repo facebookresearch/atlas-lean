@@ -16,6 +16,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Topology.Order.IntermediateValue
+import MathlibExt.Analysis.ODE.LyapunovStability
 import MathlibExt.Analysis.ODE.BandBarrier
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import Mathlib.Tactic.FieldSimp
@@ -507,8 +508,8 @@ private theorem faces {f : ℝ → ℝ} {a d ε : ℝ} (hε : 0 < ε) (h : HasDe
   have hr : 0 < r := half_pos (lt_min hε hs)
   have hr' : r < min ε s := half_lt_self (lt_min hε hs)
   have hrs := hr'.trans_le (min_le_right ε s)
-  have hn := hsub (a := -r) (by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hr] using hrs)
-  have hp := hsub (a := r) (by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hr] using hrs)
+  have hn := hsub (a := -r) (by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hr, hr.ne'] using hrs)
+  have hp := hsub (a := r) (by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hr, hr.ne'] using hrs)
   refine ⟨r, ⟨hr, hr'.trans_le (min_le_left _ _)⟩, ?_, ?_⟩
   · have hmul : (-r)⁻¹ * f (a - r) < 0 := by simpa [h0, sub_eq_add_neg] using hn
     exact (mul_neg_iff.mp hmul).resolve_left (by simp [hr.le]) |>.2
@@ -523,7 +524,7 @@ private theorem tube {J : Set ℝ} (hJ : IsCompact J) {Q : ℝ → ℝ → Prop}
     rw [← nhds_prod_eq]; exact h z hz)
   obtain ⟨V, hV, W, hW, hsub⟩ := Filter.mem_prod_iff.mp hS
   obtain ⟨ρ, hρ, hB⟩ := Metric.nhds_basis_closedBall.mem_iff.mp hW
-  exact ⟨ρ, hρ, fun z hz y hy => hsub ⟨subset_of_mem_nhdsSet hV hz,
+  exact ⟨ρ, hρ, fun z hz y hy => hsub (a := (z, y)) ⟨subset_of_mem_nhdsSet hV hz,
     hB (by simpa [Metric.mem_closedBall, Real.dist_eq] using hy)⟩⟩
 
 private theorem strict_faces {a : ℝ → ℝ} {l u t d : ℝ} (ht : 0 < t) (da : HasDerivAt a d t)
@@ -568,8 +569,10 @@ private theorem trapping (p : Parameters) {A : ℝ → ℝ → ℝ → ℝ} {z�
   have al := ha.2.trans_le (min_le_right _ _)
   have aR := ha.2.trans_le (min_le_left _ _) |>.trans_le (min_le_right _ _)
   have aε := ha.2.trans_le (min_le_left _ _) |>.trans_le (min_le_left _ _)
-  have evA := ((hcA (z₀ - a) (by linarith)) (lt_mem_nhds hAl)).and
-    ((hcA (z₀ + a) (by linarith [ha.1])) (gt_mem_nhds hAu))
+  have evA : ∀ᶠ w : ℝ × ℝ in 𝓝 (k, 0),
+      0 < A w.1 w.2 (z₀ - a) ∧ A w.1 w.2 (z₀ + a) < 0 :=
+    Filter.Eventually.and ((hcA _ (by linarith)) (lt_mem_nhds hAl))
+      ((hcA _ (by linarith [ha.1])) (gt_mem_nhds hAu))
   obtain ⟨B, hB, hAB⟩ := Metric.nhds_basis_closedBall.mem_iff.mp evA
   let b := min (min B k) (min R ε) / 2
   have hb : 0 < b := half_pos (lt_min (lt_min hB hk) (lt_min hR hε))
@@ -598,7 +601,7 @@ private theorem trapping (p : Parameters) {A : ℝ → ℝ → ℝ → ℝ} {z�
       (sub_neg.mpr ((one_lt_div hk).mpr (by linarith))))
   obtain ⟨C, hC, hXC⟩ := tube (J := J) isCompact_Icc (Q := fun z y =>
     0 < (p.biomassRates (k - b) y z).1 ∧ (p.biomassRates (k + b) y z).1 < 0) (fun z hz =>
-      ((cx _ (by linarith) z hz) (lt_mem_nhds (sl z))).and
+      Filter.Eventually.and ((cx _ (by linarith) z hz) (lt_mem_nhds (sl z)))
         ((cx _ (by linarith) z hz) (gt_mem_nhds (su z))))
   let c := min b C
   have hcp : 0 < c := lt_min hb hC
@@ -632,9 +635,11 @@ private theorem trapping (p : Parameters) {A : ℝ → ℝ → ℝ → ℝ} {z�
       have sz := hAB (a := (x t, y t)) (by
         simpa [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq] using
           And.intro (xb.trans bB.le) (yb.trans (cb.trans bB.le)))
-      refine ⟨strict_faces ht.1 (dx t mem) bx (fun he => he ▸ sx.1) (fun he => he ▸ sx.2),
+      refine ⟨strict_faces ht.1 (dx t mem) bx (fun he => by rw [he]; exact sx.1)
+          (fun he => by rw [he]; exact sx.2),
         strict_faces ht.1 (dy t mem) by' ?_ ?_,
-        strict_faces ht.1 (dz t mem) bz (fun he => he ▸ sz.1) (fun he => he ▸ sz.2)⟩
+        strict_faces ht.1 (dz t mem) bz (fun he => by rw [he]; exact sz.1)
+          (fun he => by rw [he]; exact sz.2)⟩
       · intro he
         exact mul_pos_of_neg_of_neg (by linarith only [he, hcp]) sg
       · intro he
