@@ -8,20 +8,20 @@ $$\pi(b \mid y) = (1 - \varepsilon)\, \mathbf{1}\{b = g(y)\} + \frac{\varepsilon
 
 Let $(Q_k)_{k \ge 0}$ be Q-functions and $(\varepsilon_k)_{k \ge 0}$ a non-increasing sequence in $[0,1]$, and let $\pi_k$ be an $\varepsilon_k$-greedy policy of $Q_k$ for each $k$. Then $(\pi_k)$ is increasingly greedy with respect to $(Q_k)$: $P^{\pi_{k+1}}Q_{k+1} \ge P^{\pi_k}Q_{k+1}$ for every $k$.
 
-## Depends on
+## Expansion
+
+Write $m(y) = \max_b Q_{k+1}(y,b)$ and $\bar Q(y) = |A|^{-1}\sum_b Q_{k+1}(y,b) \le m(y)$. Then $\sum_b \pi_{k+1}(b \mid y) Q_{k+1}(y,b) = (1-\varepsilon_{k+1}) m(y) + \varepsilon_{k+1}\bar Q(y) \ge (1-\varepsilon_k) m(y) + \varepsilon_k \bar Q(y)$, because $\varepsilon_{k+1} \le \varepsilon_k$ moves weight from $\bar Q$ to the larger $m$; and $(1-\varepsilon_k) m(y) + \varepsilon_k \bar Q(y) \ge (1-\varepsilon_k) Q_{k+1}(y, g_k(y)) + \varepsilon_k \bar Q(y)$ since $1 - \varepsilon_k \ge 0$, where $g_k$ is the greedy action of $Q_k$. The right side is $\sum_b \pi_k(b \mid y) Q_{k+1}(y,b)$. Averaging over $y \sim P(\cdot \mid x,a)$ gives the claim.
+
+Statement prerequisites:
 
 - [Increasingly greedy sequence of policies](increasingly-greedy-policies.md)
 - [Q-function Bellman operator of a stochastic policy](../q-function-bellman-operator.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Increasingly greedy sequence of policies](increasingly-greedy-policies.md)
 - [Q-function Bellman operator of a stochastic policy](../q-function-bellman-operator.md)
 - [Two forms of the state–action transition operator of a stochastic policy](../../state-action-kernel-mul-vec-apply.md)
-
-## Expansion
-
-Write $m(y) = \max_b Q_{k+1}(y,b)$ and $\bar Q(y) = |A|^{-1}\sum_b Q_{k+1}(y,b) \le m(y)$. Then $\sum_b \pi_{k+1}(b \mid y) Q_{k+1}(y,b) = (1-\varepsilon_{k+1}) m(y) + \varepsilon_{k+1}\bar Q(y) \ge (1-\varepsilon_k) m(y) + \varepsilon_k \bar Q(y)$, because $\varepsilon_{k+1} \le \varepsilon_k$ moves weight from $\bar Q$ to the larger $m$; and $(1-\varepsilon_k) m(y) + \varepsilon_k \bar Q(y) \ge (1-\varepsilon_k) Q_{k+1}(y, g_k(y)) + \varepsilon_k \bar Q(y)$ since $1 - \varepsilon_k \ge 0$, where $g_k$ is the greedy action of $Q_k$. The right side is $\sum_b \pi_k(b \mid y) Q_{k+1}(y,b)$. Averaging over $y \sim P(\cdot \mid x,a)$ gives the claim.
 
 ## Sources
 
