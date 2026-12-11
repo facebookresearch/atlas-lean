@@ -1,0 +1,33 @@
+# Series for the gamma integral from zero to one
+
+For $x>0$, take $x^{s-1}=\exp((s-1)\log x)$ with the real logarithm. If $\operatorname{Re}s>0$, then
+
+$$
+\int_0^1 e^{-x}x^{s-1}\,dx=\sum_{n=0}^\infty\frac{(-1)^n}{n!\,(s+n)}.
+$$
+
+The integral is the limit with lower endpoint $\varepsilon\downarrow0$; the sum is the limit of its ordinary partial sums.
+
+## Depends on
+
+- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the logarithm used for powers of positive real integration variables.
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the truncated integrals are taken over oriented real intervals.
+
+## Proof depends on
+
+- [Power series of the exponential function](../../elementary-transcendental-functions/real-exponential-power-series.md): expand $e^{-x}$ on the integration interval.
+- [Modulus of a complex power of a positive real](../../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/perron-s-formula/norm-cpow-of-real.md): control the complex power at zero using its real exponent.
+- [Derivatives and integrals of power laws](../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): integrability at zero of the real power that bounds the Taylor partial sums.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): pass from finite Taylor polynomials to the integral of their limit.
+
+## Expansion
+
+Attach the evaluation $\int_0^1 x^{s+n-1}\,dx=1/(s+n)$ for $\operatorname{Re}s>0$, which the integration of the exponential series uses in §14, p. 42.
+
+## Sources
+
+- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=45), MAT 205A, revision of May 14, 2020, §14, proof of Theorem 31(5), calculation of the integral over $[0,1]$, printed p. 42.
+
+## Related topics
+
+- [Lower Gamma](../../../../Probability/distributions/continuous/truncated-gamma-mixtures/lower-gamma.md): the incomplete gamma integral with a real shape parameter.
