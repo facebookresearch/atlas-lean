@@ -52,9 +52,11 @@ dots separated by the loops in Rims. A move removes at least one dot from one gr
 dots may be divided into two groups. With splitting disabled this is Nim. Empty piles are inert,
 and a player without a move loses.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.1.13 and the heap interpretation preceding Theorem 1.1.14. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.1.13 and the discussion preceding Theorem
+1.1.14, pp. 18–19, interpret planar Rims as decreasing a heap and optionally splitting its
+remainder. The list update, split flag and treatment of zero piles are conventions defined
+here; no planar realization theorem is formalized here. -/
 @[no_expose] def heapGame (split : Bool) (start : List ℕ) : ImpartialGame where
   Pos := List ℕ
   eqDec := inferInstance
@@ -125,9 +127,10 @@ sizes, allowing the remaining chips of the chosen pile to split into two piles a
 removal leaves the normal-play outcome unchanged. Thus the previous player wins from exactly
 the same positions in both games, and so does the next player.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Theorem 1.1.14. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Theorem 1.1.14, p. 19, states that Nim and Rims have the
+same normal-play outcomes. Its realization on arbitrary finite lists in the stated heap
+model, including zero-sized entries, is proved here. -/
 theorem rims_iff_nim (p : List ℕ) :
     IsP (heapGame true p) (heapGame true p).start ↔
       IsP (heapGame false p) (heapGame false p).start :=
@@ -136,9 +139,10 @@ theorem rims_iff_nim (p : List ℕ) :
 /-- **Nim-sum test for Rims.** In heap coordinates, a Rims position is losing for the player to
 move exactly when the bitwise exclusive or of its pile sizes is zero, including the empty list.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, proof of Theorem 1.1.14. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, The proof of Theorem 1.1.14, p. 19, uses exactly the
+zero nim-sum criterion. The fold over a finite list, with inert zero entries and the
+empty-list boundary, is verified here. -/
 theorem rims_isP_iff (p : List ℕ) : IsP (heapGame true p) (heapGame true p).start ↔
     p.foldl Nat.xor 0 = 0 := isP_iff_xor_zero true p p
 
