@@ -148,7 +148,9 @@ have the same length and differ as words.
 
 Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(q), p. 19 (PDF p. 100). -/
+Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(q), p. 19 (PDF p. 100),
+which asks for a context-free grammar for this language; the grammar and its correctness are
+proved here. -/
 theorem binaryUnequalHalves_isContextFree : binaryUnequalHalves.IsContextFree := by
   have heq : binaryUnequalHalves =
       centered false * centered true + centered true * centered false := by
@@ -213,7 +215,9 @@ binary words, of the language of doubled words $xx$.
 
 Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(t), p. 19 (PDF p. 100). -/
+Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(t), p. 19 (PDF p. 100),
+which asks for a context-free grammar for this language; the grammar and its correctness are
+proved here. -/
 theorem binaryNonsquares_isContextFree :
     (({w | ∃ x : List Bool, w = x ++ x} : Language Bool)ᶜ : Language Bool).IsContextFree := by
   have heq : (({w | ∃ x : List Bool, w = x ++ x} : Language Bool)ᶜ : Language Bool) =
