@@ -23,9 +23,10 @@ variable {α : Type*}
 language $V$, the results are all words $xvy$ for which some $xuy$ lies in $L$, with $u\in U$
 and $v\in V$. Either chosen factor can be empty if its language contains the empty word.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(c,d),
-printed p. 18, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for
-the single-marker edits. The two factor languages are parameters of the generalization here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(c,d), p. 18,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise specifies insertion or deletion of one designated letter and asks for regularity.
+Replacement between two arbitrary factor languages is defined here. -/
 def replaceOneFactor (L U V : Language α) : Language α :=
   {w | ∃ x u v y : List α, u ∈ U ∧ v ∈ V ∧ x ++ u ++ y ∈ L ∧ w = x ++ v ++ y}
 
@@ -49,9 +50,10 @@ private theorem replace_eq {σ : Type*} (M : DFA α σ) (U V : Language α) :
 $V$ preserves regularity of $L$ whenever $V$ is regular. No regularity or decidability is
 assumed for $U$.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(c,d),
-printed p. 18, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for
-the two marker operations on finite alphabets. The unrestricted removal set is treated here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(c,d), p. 18,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks about the single-letter marker edits. Closure for arbitrary removal sets and
+regular insertion languages is proved here. -/
 theorem IsRegular.replaceOneFactor {L V : Language α} (hL : L.IsRegular) (U : Language α)
     (hV : V.IsRegular) : (Cslib.Language.replaceOneFactor L U V).IsRegular := by
   obtain ⟨σ, _, M, rfl⟩ := hL
@@ -62,9 +64,10 @@ theorem IsRegular.replaceOneFactor {L V : Language α} (hL : L.IsRegular) (U : L
 /-- **Inserting a marker once.** Given a letter $a$ and a regular language $L$, inserting $a$
 at one position of any word of $L$ yields a regular language.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(c),
-printed p. 18, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for finite alphabets; this conclusion also holds for infinite alphabets. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(c), p. 18,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity after inserting one designated marker. The proof here works with
+any alphabet and designated letter. -/
 theorem IsRegular.insertMarkerOnce {L : Language α} (hL : L.IsRegular) (a : α) :
     Language.IsRegular {w : List α | ∃ x y, x ++ y ∈ L ∧ w = x ++ a :: y} := by
   refine (congrArg _root_.Language.IsRegular ?_).mpr
@@ -77,9 +80,10 @@ theorem IsRegular.insertMarkerOnce {L : Language α} (hL : L.IsRegular) (a : α)
 /-- **Deleting a marker once.** Given a letter $a$ and a regular language $L$, delete one
 occurrence of $a$ in a word of $L$. The set of all resulting words is regular.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(d),
-printed p. 18, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for finite alphabets; this conclusion also holds for infinite alphabets. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(d), p. 18,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity after deleting one occurrence of the designated marker. The
+proof here works with any alphabet and designated letter. -/
 theorem IsRegular.deleteMarkerOnce {L : Language α} (hL : L.IsRegular) (a : α) :
     Language.IsRegular {w : List α | ∃ x y, x ++ a :: y ∈ L ∧ w = x ++ y} := by
   refine (congrArg _root_.Language.IsRegular ?_).mpr
