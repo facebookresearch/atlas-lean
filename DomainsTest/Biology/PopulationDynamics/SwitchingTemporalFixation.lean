@@ -44,7 +44,10 @@ example (A : Network (Fin 3)) : fixation A mixing 1 2 = 1 / 3 := by
   have htop : (SimpleGraph.fromRel fun i j => 0 < (A.weight + mixing.weight) i j) = ⊤ := by
     ext i j
     simp [SimpleGraph.fromRel_adj, hpos]
-  have hc : JointlyConnected A mixing := by unfold JointlyConnected; rw [htop]; exact .connected_top
+  have hc : JointlyConnected A mixing := by
+    unfold JointlyConnected
+    rw [htop]
+    exact SimpleGraph.connected_top
   simpa using neutral_fixation A mixing (t := 2) (by decide) hc
 
 -- A sure switch updates on the current graph and takes continuation values in the other phase.
