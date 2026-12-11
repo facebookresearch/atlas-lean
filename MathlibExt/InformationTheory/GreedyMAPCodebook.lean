@@ -25,10 +25,11 @@ empty codebook and at each step add a word maximizing the new total success. Aft
 its score is at least $(1-e^{-k/t})S(T)$ for every competing codebook $T$ of size $t>0$.
 Adding an already chosen word is allowed in ties, including after all inputs have been used.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §18.7, Theorem 18.14 and its codebook application, pp. 367–368.
-The input alphabet need not be finite when the
-stated greedy sequence exists.
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §18.7, Theorem 18.14 and its codebook application, pp. 367–368, for greedy
+insertion of new words and the factor $1-e^{-k/t}$. The version proved here compares with each
+finite competitor and permits repeated maximizing choices, without assuming a finite input
+alphabet.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem greedy_map_codebook {X Y : Type*} [DecidableEq X] [Fintype Y]
     (W : X → PMF Y) (C : ℕ → Finset X) (x : ℕ → X) (h0 : C 0 = ∅)
