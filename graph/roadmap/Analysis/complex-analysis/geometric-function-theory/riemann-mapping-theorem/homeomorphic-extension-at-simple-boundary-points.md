@@ -1,33 +1,28 @@
-# Homeomorphic extension of a Riemann map when every boundary point is simple
+# Homeomorphic extension of a Riemann map on a Jordan domain
 
-Let $U\subseteq\mathbb C$ be a bounded simply connected region and suppose that each point of $\partial U$ is simple. Every conformal equivalence $f$ from $U$ onto the open unit disc $\mathbb D$ is the restriction of a homeomorphism from $\overline U$ onto $\overline{\mathbb D}$.
+Let $\Omega$ be a bounded simply connected plane domain whose boundary is a Jordan curve, that is, the image of a circle under a continuous injection. A conformal bijection $f:\Omega\to\mathbb D$ extends to a homeomorphism $\overline\Omega\to\overline{\mathbb D}$ taking $\partial\Omega$ bijectively onto the unit circle.
 
 ## Depends on
 
 - [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): boundedness means that some ball of finite radius contains $U$.
-- [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
-- [Simple boundary point of a plane region](simple-boundary-point.md)
 - [Open unit disc](unit-disk.md)
 - [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md)
+- [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 
 ## Proof depends on
 
-- [Continuous extension of a Riemann map at a simple boundary point](continuous-extension-at-a-simple-boundary-point.md)
-- [A Riemann map separates distinct simple boundary points](separation-of-simple-boundary-points.md)
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): compactness of closed bounded subsets of the plane.
-- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md)
-- [A compact subset of a Hausdorff space is closed](../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
-- [Homeomorphisms from a compact space to a Hausdorff space](../../../../Topology/compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md)
-- [A point lies in the closure of a subset of a topological space iff every open set containing the point meets the subset](../../../../Topology/topological-spaces/closure-neighbourhood-characterization.md)
+- [Boundary values of a Riemann map along an access](continuous-extension-at-a-simple-boundary-point.md): at a Jordan boundary point there is only one access, so there is a single boundary value.
+- [Distinct accesses have distinct Riemann map values](separation-of-simple-boundary-points.md): the values at distinct Jordan boundary points differ.
+- [Homeomorphisms from a compact space to a Hausdorff space](../../../../Topology/compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md): once the extension is a continuous bijection of the compact closure onto the closed disc, its inverse is continuous.
 
 ## Expansion
 
-Attach the boundary-modulus limit (Corollary 5.3.2, p. 18) and the sequential continuity criterion used for the extension on the whole closure in Theorem 5.3.9 (p. 25).
+Attach the Jordan-boundary continuity argument by monotonicity of the argument; the details following Theorem 2.6.6 are left to the reader.
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 5, §5.3, Theorem 5.3.9, p. 25. [Original chapter on Ash’s faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
+- D. Beliaev, [*Conformal Maps and Geometry*](https://people.maths.ox.ac.uk/belyaev/TCC/lecture_notes.pdf#page=23), June 8, 2015, §2.6, Theorem 2.6.6, p. 23, with the single-access observation on p. 19.
+- D. Belyaev, [*C4.8 Complex Analysis: conformal maps and geometry*](https://courses.maths.ox.ac.uk/pluginfile.php/83912/mod_resource/content/0/C4_8_lecture_notes.pdf#page=33), May 15, 2018, §2.7, Theorems 2.7.6–2.7.7, pp. 33–34, for the equivalent homeomorphism-of-closures formulation.

@@ -8,8 +8,6 @@
 
 ## Extension to the boundary
 
-- [Simple boundary point of a plane region](simple-boundary-point.md)
-- [Lindelöf’s boundary arc estimate](lindelof-boundary-arc-estimate.md)
-- [Continuous extension of a Riemann map at a simple boundary point](continuous-extension-at-a-simple-boundary-point.md)
-- [A Riemann map separates distinct simple boundary points](separation-of-simple-boundary-points.md)
-- [Homeomorphic extension of a Riemann map when every boundary point is simple](homeomorphic-extension-at-simple-boundary-points.md)
+- [Boundary values of a Riemann map along an access](continuous-extension-at-a-simple-boundary-point.md)
+- [Distinct accesses have distinct Riemann map values](separation-of-simple-boundary-points.md)
+- [Homeomorphic extension of a Riemann map on a Jordan domain](homeomorphic-extension-at-simple-boundary-points.md)

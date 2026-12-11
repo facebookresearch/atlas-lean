@@ -1,28 +1,25 @@
-# Continuous extension of a Riemann map at a simple boundary point
+# Boundary values of a Riemann map along an access
 
-Let $U$ be a bounded simply connected plane region and $b$ a simple boundary point of $U$. Given a conformal equivalence $f:U\to\mathbb D$ onto the open unit disc, there is a continuous map $F:U\cup\{b\}\to\mathbb C$ with $F|_U=f$.
+Let $f:\Omega\to\mathbb D$ be a conformal bijection from a bounded simply connected plane domain. An access to $b\in\partial\Omega$ is a class of continuous curves ending at $b$ that otherwise stay in $\Omega$: two such curves represent the same access if for every sufficiently small disc about $b$ their tails lie in the same component of its intersection with $\Omega$. For each access there is a point $\omega\in\partial\mathbb D$ such that $f(\gamma(t))\to\omega$ as $t\uparrow1$ along every representative $\gamma$ of that access. The limit is attached to the access; this does not assert one unrestricted limit at the Euclidean endpoint of a slit.
 
 ## Depends on
 
 - [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): boundedness means that some ball of finite radius contains $U$.
-- [Simple boundary point of a plane region](simple-boundary-point.md)
 - [Open unit disc](unit-disk.md)
 - [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md)
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md): the topology on the enlarged domain of the extension.
+- [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
+- [Connected components of a planar set](../../zeros-of-polynomials/lemniscates-of-polynomials/convexity-of-lemniscate-components-erdos-problem/components-in.md)
 
 ## Proof depends on
 
-- [Lindelöf’s boundary arc estimate](lindelof-boundary-arc-estimate.md)
-- [Sequences in a compact set have convergent subsequences](../../../../Topology/topological-spaces/tendsto-subseq.md)
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): compactness of closed bounded subsets of the plane.
+- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md): apply continuity of the inverse map to a compact subset of the disc: its preimage under the conformal map is compact in the source domain, giving the boundary behavior of Proposition 2.6.1.
 
 ## Expansion
 
-Attach the boundary-modulus limit (Corollary 5.3.2, p. 18), the sequential criterion for extension at one point, and the winding-number separation for the sector curves (Theorem 5.3.5, pp. 21–23).
+Attach the arc-uniqueness result (Lemma 2.6.4) applied to the translated inverse map to give both the limit and its independence of the approach curve within one access.
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 5, §5.3, Theorem 5.3.5, p. 20 (proof on pp. 21–23). [Original chapter on Ash’s faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
+- D. Beliaev, [*Conformal Maps and Geometry*](https://people.maths.ox.ac.uk/belyaev/TCC/lecture_notes.pdf#page=18), June 8, 2015, §2.6, Definition 2.6.2, pp. 18–19; first assertion of Theorem 2.6.3, p. 19, proof pp. 21–22 (Lemma 2.6.4, pp. 20–21).
