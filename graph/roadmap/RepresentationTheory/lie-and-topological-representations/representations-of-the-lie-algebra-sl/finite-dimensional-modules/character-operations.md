@@ -18,5 +18,5 @@ $$
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, displays before Theorem 11.18, p. 65, with the actions in §11.1, pp. 59–60.
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, AMS (2011), §2.14, Definition 2.14.1, p. 37 (tensor action); §2.15, hint to Problem 2.15.1(m), p. 39 (the two identities for the exponential character $x\mapsto\operatorname{Tr}(\exp(xH))$).
+- A. Kirillov, Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), author-hosted book draft, §8.1, Definition 8.4, p. 132, and Example 8.6 and Lemma 8.7(2–3), p. 133 (characters of $\mathfrak{sl}(2,\mathbb C)$-modules as Laurent polynomials in $x$; the character of a direct sum is the sum and that of a tensor product is the product).
+- B. Conrad, [*Representations of $\mathfrak{sl}_2$*](https://math.stanford.edu/~conrad/210CPage/handouts/sl2rep.pdf), Math 210C handout, Stanford University, §1, p. 1, for the tensor action $X(v\otimes v')=(Xv)\otimes v'+v\otimes(Xv')$.

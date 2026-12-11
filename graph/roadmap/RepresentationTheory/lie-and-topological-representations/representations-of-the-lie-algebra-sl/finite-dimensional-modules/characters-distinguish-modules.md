@@ -16,4 +16,4 @@ Finite-dimensional complex $\mathfrak{sl}_2$-modules with the same weight charac
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, paragraph immediately before Theorem 11.18, p. 65.
+- A. Kirillov, Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), author-hosted book draft, §8.6, (8.24), Theorem 8.41 and the paragraph after its proof, pp. 144–145 (every finite-dimensional representation is $\bigoplus_\lambda n_\lambda L_\lambda$, the characters of the irreducibles form a basis, and the multiplicities $n_\lambda$ are the coefficients of $\operatorname{ch}(V)$ in that basis); §8.1, Example 8.6, p. 133, for $\mathfrak{sl}(2,\mathbb C)$.

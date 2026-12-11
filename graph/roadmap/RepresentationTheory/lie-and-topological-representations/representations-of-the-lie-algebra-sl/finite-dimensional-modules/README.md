@@ -8,7 +8,6 @@ Read the three operators first: $H$ measures weight, while $E$ and $F$ move betw
 - [Weights and weight spaces for $\mathfrak{sl}_2$](weight-space.md)
 - [Highest-weight vectors for $\mathfrak{sl}_2$](highest-weight-vector.md)
 - [Brackets add generalized eigenvalues of the action of a Lie algebra element](generalized-weight-shifts.md)
-- [Raising after repeated lowering on the kernel of $E$](raising-after-lowering.md)
 - [Nilpotence and the weights in the kernel of the raising operator](the-kernel-of-the-raising-operator.md)
 
 ## Polynomial models and classification
