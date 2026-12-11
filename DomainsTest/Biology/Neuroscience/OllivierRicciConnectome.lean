@@ -122,7 +122,8 @@ example : network.pairCurvature 0 (x := 0) (y := 3) (by rw [end_hops]; decide) =
     apply le_antisymm
     · refine (earthmover_le_transportCost (isCoupling_mul p.property q.property)).trans ?_
       norm_num [transportCost, p, q, Weights.neighborLaw, degree, Fin.sum_univ_four,
-        SimpleGraph.dist_eq_one_iff_adj.mpr middle, network, weights]
+        network, weights]
+      exact (SimpleGraph.dist_eq_one_iff_adj.mpr middle).le
     · have h := bias_le_earthmover (S := p) (T := q) coordinate_le_hops
       convert h using 1
       norm_num [bias, p, q, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
