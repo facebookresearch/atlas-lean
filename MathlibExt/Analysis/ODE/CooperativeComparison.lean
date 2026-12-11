@@ -91,7 +91,7 @@ theorem nonneg_of_mulVec_le_deriv {ι : Type*} [Fintype ι] {b C : ℝ}
   let E (t : ℝ) := exp ((C+1)*t)
   have hE (t : ℝ) : HasDerivAt E ((C+1)*E t) t := by
     unfold E
-    convert (((hasDerivAt_id t).const_mul (C+1)).exp) using 1 <;> dsimp <;> ring
+    convert (((hasDerivAt_id t).const_mul (C + 1)).exp) using 1 <;> dsimp; ring
   intro t ht i
   change 0 ≤ u t i
   by_contra! hn
