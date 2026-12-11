@@ -8,3 +8,8 @@
 - [L¹ integral upper bound of a character Fourier value](norm-fourier-integral-le-integral-norm.md)
 - [Integrable domain unchanged by the inverse-character kernel](fourier-integral-convergent-iff.md)
 - [Additivity of character Fourier integrals on the integrable domain](fourier-integral-add.md)
+
+## Derivatives and decay for Euclidean Fourier integrals
+
+- [Fourier transform of integrable mixed partial derivatives](fourier-transform-of-integrable-mixed-partials.md)
+- [Weighted decay of the Fourier transform from integrable derivatives](weighted-fourier-decay-from-integrable-derivatives.md)
