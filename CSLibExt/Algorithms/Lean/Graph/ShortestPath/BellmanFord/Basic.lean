@@ -468,19 +468,21 @@ def State.PredecessorsFrom {n : Nat} (edges : List (Edge n))
     (state : State n) : Prop :=
   ∀ target edge, state.predecessor.get target = some edge → edge ∈ edges
 
+/-- In the vector holding `some value` at `source` and `none` at every other vertex, the entry at
+`vertex` is `some entry` exactly when `vertex = source` and `entry = value`. -/
+private theorem get_ofFn_ite_eq_some_iff {α : Type} {n : Nat} {source vertex : Fin n}
+    {value entry : α} :
+    (Vector.ofFn fun other => if other = source then some value else none).get vertex =
+        some entry ↔ vertex = source ∧ entry = value := by
+  change (Vector.ofFn fun other => if other = source then some value else none)[vertex.val] =
+    some entry ↔ _
+  simp [eq_comm]
+
 theorem initialState_realizes {n : Nat} (edges : List (Edge n)) (source : Fin n) :
     (initialState source).Realizes edges source := by
   intro target distance distance_eq
-  by_cases target_source : target = source
-  · subst target
-    simp [initialState, Vector.get] at distance_eq
-    rcases distance_eq with ⟨_, rfl⟩
-    exact ⟨[], by simp [IsWeightedPath], by simp [pathWeight]⟩
-  · simp [initialState, Vector.get] at distance_eq
-    exfalso
-    apply target_source
-    apply Fin.ext
-    exact congrArg Fin.val distance_eq.1
+  obtain ⟨rfl, rfl⟩ := get_ofFn_ite_eq_some_iff.mp distance_eq
+  exact ⟨[], by simp [IsWeightedPath], by simp [pathWeight]⟩
 
 theorem initialState_boundsPaths {n : Nat} (edges : List (Edge n))
     (source : Fin n) :
@@ -491,23 +493,12 @@ theorem initialState_boundsPaths {n : Nat} (edges : List (Edge n))
   subst path
   have target_eq : target = source := path_valid.2.2.symm
   subst target
-  refine ⟨0, ?_, by simp [pathWeight]⟩
-  simp [initialState, Vector.get]
-  apply Fin.ext
-  rfl
+  exact ⟨0, get_ofFn_ite_eq_some_iff.mpr ⟨rfl, rfl⟩, by simp [pathWeight]⟩
 
 theorem initialState_rooted {n : Nat} (source : Fin n) :
     (initialState source).Rooted source := by
   intro target distance distance_eq _
-  by_cases target_source : target = source
-  · subst target
-    simp [initialState, Vector.get] at distance_eq
-    exact ⟨rfl, distance_eq.2.symm⟩
-  · simp [initialState, Vector.get] at distance_eq
-    exfalso
-    apply target_source
-    apply Fin.ext
-    exact congrArg Fin.val distance_eq.1
+  exact get_ofFn_ite_eq_some_iff.mp distance_eq
 
 theorem initialState_predecessorsFrom {n : Nat} (edges : List (Edge n))
     (source : Fin n) :
@@ -518,48 +509,21 @@ theorem initialState_predecessorsFrom {n : Nat} (edges : List (Edge n))
 theorem initialState_discoveryValid {n : Nat} (edges : List (Edge n))
     (source : Fin n) :
     (initialState source).DiscoveryValid edges source := by
-  refine ⟨⟨0, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [initialState, Vector.get]
-    apply Fin.ext
-    rfl
-  · simp [initialState, Vector.get]
-    apply Fin.ext
-    rfl
+  refine ⟨⟨0, get_ofFn_ite_eq_some_iff.mpr ⟨rfl, rfl⟩⟩,
+    get_ofFn_ite_eq_some_iff.mpr ⟨rfl, rfl⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [initialState, Vector.get]
   · intro vertex distance distance_eq
-    by_cases vertex_source : vertex = source
-    · subst vertex
-      exact ⟨0, by
-        simp [initialState, Vector.get]
-        apply Fin.ext
-        rfl⟩
-    · simp [initialState, Vector.get] at distance_eq
-      exfalso
-      apply vertex_source
-      apply Fin.ext
-      exact congrArg Fin.val distance_eq.1
+    obtain ⟨rfl, _⟩ := get_ofFn_ite_eq_some_iff.mp distance_eq
+    exact ⟨0, get_ofFn_ite_eq_some_iff.mpr ⟨rfl, rfl⟩⟩
   · intro vertex distance distance_eq vertex_ne
-    simp [initialState, Vector.get] at distance_eq
-    exfalso
-    apply vertex_ne
-    apply Fin.ext
-    exact congrArg Fin.val distance_eq.1
+    exact absurd (get_ofFn_ite_eq_some_iff.mp distance_eq).1 vertex_ne
   · intro vertex edge predecessor_eq
     simp [initialState, Vector.get] at predecessor_eq
   · intro vertex rank rank_eq
-    simp [initialState, Vector.get] at rank_eq
-    rcases rank_eq with ⟨vertex_source, rfl⟩
-    have vertex_eq : vertex = source := by
-      apply Fin.ext
-      exact congrArg Fin.val vertex_source
-    subst vertex
-    exact ⟨0, by
-      simp [initialState, Vector.get]
-      apply Fin.ext
-      rfl⟩
+    obtain ⟨rfl, _⟩ := get_ofFn_ite_eq_some_iff.mp rank_eq
+    exact ⟨0, get_ofFn_ite_eq_some_iff.mpr ⟨rfl, rfl⟩⟩
   · intro vertex rank rank_eq
-    simp [initialState, Vector.get] at rank_eq
-    rcases rank_eq with ⟨_, rfl⟩
+    obtain ⟨_, rfl⟩ := get_ofFn_ite_eq_some_iff.mp rank_eq
     change 0 < 1
     omega
 
@@ -652,6 +616,13 @@ theorem State.install_nextRank_of_some {n : Nat}
     (state.install edge sourceDistance).nextRank = state.nextRank := by
   simp [State.install, target_eq]
 
+/-- Installing `edge` with source distance `sourceDistance` leaves the distance of every vertex
+other than `edge.target` unchanged. -/
+private theorem State.install_distance_get_of_ne {n : Nat} (state : State n) (edge : Edge n)
+    (sourceDistance : Int) {vertex : Fin n} (vertex_ne : vertex ≠ edge.target) :
+    (state.install edge sourceDistance).distance.get vertex = state.distance.get vertex := by
+  rw [State.install_distance, vector_get_set_of_ne state.distance vertex_ne]
+
 theorem State.install_discoveryValid_of_none {n : Nat}
     {edges : List (Edge n)} {source : Fin n} {state : State n}
     (valid : state.DiscoveryValid edges source) (edge : Edge n)
@@ -667,9 +638,7 @@ theorem State.install_discoveryValid_of_none {n : Nat}
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · obtain ⟨distance, distance_eq⟩ := valid.source_finite
     exact ⟨distance, by
-      change (state.distance.set edge.target (some (sourceDistance + edge.weight))).get
-        source = some distance
-      rwa [vector_get_set_of_ne state.distance target_ne_source.symm]⟩
+      rwa [State.install_distance_get_of_ne state edge sourceDistance target_ne_source.symm]⟩
   · rw [State.install_discoveryRank_of_none state edge sourceDistance target_none,
       vector_get_set_of_ne state.discoveryRank target_ne_source.symm]
     exact valid.source_rank
@@ -683,9 +652,8 @@ theorem State.install_discoveryValid_of_none {n : Nat}
         rw [State.install_discoveryRank_of_none state edge sourceDistance target_none,
           vector_get_set_same]⟩
     · have old_distance : state.distance.get vertex = some distance := by
-        rw [State.install_distance,
-          vector_get_set_of_ne state.distance vertex_target] at distance_eq
-        exact distance_eq
+        rwa [State.install_distance_get_of_ne state edge sourceDistance vertex_target]
+          at distance_eq
       obtain ⟨rank, old_rank⟩ := valid.finite_rank vertex distance old_distance
       exact ⟨rank, by
         rw [State.install_discoveryRank_of_none state edge sourceDistance target_none,
@@ -700,9 +668,8 @@ theorem State.install_discoveryValid_of_none {n : Nat}
     · obtain ⟨oldDistance, old_distance⟩ :
           ∃ oldDistance, state.distance.get vertex = some oldDistance := by
         refine ⟨distance, ?_⟩
-        change (state.distance.set edge.target (some (sourceDistance + edge.weight))).get
-          vertex = some distance at distance_eq
-        rwa [vector_get_set_of_ne state.distance vertex_target] at distance_eq
+        rwa [State.install_distance_get_of_ne state edge sourceDistance vertex_target]
+          at distance_eq
       obtain ⟨predecessor, predecessor_eq⟩ :=
         valid.finite_predecessor vertex oldDistance old_distance vertex_source
       exact ⟨predecessor, by
@@ -759,9 +726,7 @@ theorem State.install_discoveryValid_of_none {n : Nat}
         exact rank_eq
       obtain ⟨distance, distance_eq⟩ := valid.rank_finite vertex rank old_rank
       exact ⟨distance, by
-        rw [State.install_distance,
-          vector_get_set_of_ne state.distance vertex_target]
-        exact distance_eq⟩
+        rwa [State.install_distance_get_of_ne state edge sourceDistance vertex_target]⟩
   · intro vertex rank rank_eq
     by_cases vertex_target : vertex = edge.target
     · subst vertex
@@ -792,9 +757,7 @@ theorem State.install_discoveryValid_of_some {n : Nat}
         rw [State.install_distance, vector_get_set_same]⟩
     · obtain ⟨distance, distance_eq⟩ := valid.source_finite
       exact ⟨distance, by
-        rw [State.install_distance,
-          vector_get_set_of_ne state.distance source_target]
-        exact distance_eq⟩
+        rwa [State.install_distance_get_of_ne state edge sourceDistance source_target]⟩
   · rw [State.install_discoveryRank_of_some state edge sourceDistance targetDistance
       target_eq]
     exact valid.source_rank
@@ -808,9 +771,8 @@ theorem State.install_discoveryValid_of_some {n : Nat}
     · subst vertex
       exact valid.finite_rank edge.target targetDistance target_eq
     · have old_distance : state.distance.get vertex = some distance := by
-        rw [State.install_distance,
-          vector_get_set_of_ne state.distance vertex_target] at distance_eq
-        exact distance_eq
+        rwa [State.install_distance_get_of_ne state edge sourceDistance vertex_target]
+          at distance_eq
       exact valid.finite_rank vertex distance old_distance
   · intro vertex distance distance_eq vertex_source
     rw [State.install_discoveryPredecessor_of_some state edge sourceDistance targetDistance
@@ -819,9 +781,8 @@ theorem State.install_discoveryValid_of_some {n : Nat}
     · subst vertex
       exact valid.finite_predecessor edge.target targetDistance target_eq vertex_source
     · have old_distance : state.distance.get vertex = some distance := by
-        rw [State.install_distance,
-          vector_get_set_of_ne state.distance vertex_target] at distance_eq
-        exact distance_eq
+        rwa [State.install_distance_get_of_ne state edge sourceDistance vertex_target]
+          at distance_eq
       exact valid.finite_predecessor vertex distance old_distance vertex_source
   · intro vertex predecessor predecessor_eq
     rw [State.install_discoveryPredecessor_of_some state edge sourceDistance targetDistance
@@ -838,9 +799,7 @@ theorem State.install_discoveryValid_of_some {n : Nat}
       exact ⟨sourceDistance + edge.weight, by
         rw [State.install_distance, vector_get_set_same]⟩
     · exact ⟨distance, by
-        rw [State.install_distance,
-          vector_get_set_of_ne state.distance vertex_target]
-        exact distance_eq⟩
+        rwa [State.install_distance_get_of_ne state edge sourceDistance vertex_target]⟩
   · intro vertex rank rank_eq
     rw [State.install_discoveryRank_of_some state edge sourceDistance targetDistance
       target_eq] at rank_eq
@@ -880,9 +839,7 @@ theorem State.install_realizes {n : Nat} {edges : List (Edge n)} {source : Fin n
       isWeightedPath_append_edge path_valid edge_mem rfl rfl,
       by simp [pathWeight_append_edge, path_weight]⟩
   · have old_distance : state.distance.get target = some distance := by
-      change (state.distance.set edge.target (some (sourceDistance + edge.weight))).get target =
-        some distance at distance_eq
-      rwa [vector_get_set_of_ne state.distance target_eq] at distance_eq
+      rwa [State.install_distance_get_of_ne state edge sourceDistance target_eq] at distance_eq
     exact realizes target distance old_distance
 
 theorem State.install_rooted {n : Nat} {source : Fin n} {state : State n}
@@ -893,9 +850,7 @@ theorem State.install_rooted {n : Nat} {source : Fin n} {state : State n}
   · subst target
     simp [State.install, vector_get_set_same] at predecessor_none
   · apply rooted target distance
-    · change (state.distance.set edge.target (some (sourceDistance + edge.weight))).get
-        target = some distance at distance_eq
-      rwa [vector_get_set_of_ne state.distance target_eq] at distance_eq
+    · rwa [State.install_distance_get_of_ne state edge sourceDistance target_eq] at distance_eq
     · change (state.predecessor.set edge.target (some edge)).get target = none at predecessor_none
       rwa [vector_get_set_of_ne state.predecessor target_eq] at predecessor_none
 

@@ -19,3 +19,4 @@ Dold, Newton and realizable sequences, Sylvester, Euclid and Göbel sequences, g
 - [Some generalized Euclid sequence contains every prime](generalized-euclid-sequence-contains-eve.md)
 - [Halving sequences of natural numbers](halving-sequences-of-natural-numbers/README.md)
 - [OEIS conjectures](oeis-conjectures/README.md)
+- [Fractional parts of sums of Catalan-number reciprocals](fractional-parts-of-sums-of-catalan-number-recip/README.md)

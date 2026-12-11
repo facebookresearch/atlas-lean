@@ -14,7 +14,7 @@ Cohen-Addad, Grandoni, Lee, Schwiegelshohn and Svensson state: "For every $\vare
 
 ## Sources
 
-- [Comparator statement: `OAI.MetricKMedian.main_finite_work`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MetricKMedian.lean#L59-L63)
+- [Claimed statement: `OAI.MetricKMedian.main_finite_work`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MetricKMedian.lean#L59-L63)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/125.md)
 - OpenAI, "The approximation threshold for metric k-median", OpenAI Math Release preprint OAI:The-Approximation-Threshold-for-Metric-k-Median-September-24-2026, September 24, 2026, preprint; no published version is listed; Theorem 1.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Approximation-Threshold-for-Metric-k-Median-September-24-2026/main.pdf>.
 - OpenAI, "Single-exponential recovery and bounded-price strictness for metric k-median", OpenAI Math Release preprint OAI:Single-Exponential-Recovery-and-Bounded-Price-Strictness-for-Metric-k-Median-September-24-2026, September 24, 2026, preprint; no published version is listed; Section 1.2, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-Exponential-Recovery-and-Bounded-Price-Strictness-for-Metric-k-Median-September-24-2026/paper.pdf>.
