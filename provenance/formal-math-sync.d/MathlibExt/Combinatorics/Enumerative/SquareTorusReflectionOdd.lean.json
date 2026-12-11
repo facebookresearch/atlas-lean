@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareTorusReflectionOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8774e1bc76c5fc4e380ba1daa183d99d77d0567ec61b5af431d0eb457f23a9db", "rationale": "Move the statement and docstring of Kagey and Keehn, Theorem 38, Equation (40), odd branch, from GridCylinderTorusTilingsWanted.lean; specialize the proved odd-width rectangular reflection count to equal side lengths."}
-  ]
-}

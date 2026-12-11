@@ -869,6 +869,34 @@ private theorem rosenthal_norm_le_abs_re_add_abs_im
   rw [RCLike.norm_ofReal, norm_mul, RCLike.norm_ofReal, RCLike.norm_I]
   split <;> simp [abs_nonneg]
 
+/-- Let `𝕜` satisfy `RCLike`, let `s : Finset ℕ` and `z : ℕ → 𝕜`, and let `ℓ : 𝕜 →+ ℝ`
+satisfy `ℓ w ≤ ‖w‖` for all `w : 𝕜`. Then `∑ i ∈ s, |ℓ (z i)|` is at most the norm of
+the sum of `z i` over the `i ∈ s` with `0 ≤ ℓ (z i)`, plus the norm of the sum of `z i`
+over the `i ∈ s` with `ℓ (z i) < 0`. -/
+private theorem rosenthal_sum_abs_le_norm_add_norm
+    {𝕜 : Type*} [RCLike 𝕜] (ℓ : 𝕜 →+ ℝ) (hℓ : ∀ w, ℓ w ≤ ‖w‖)
+    (s : Finset ℕ) (z : ℕ → 𝕜) :
+    (∑ i ∈ s, |ℓ (z i)|) ≤
+      ‖∑ i ∈ s.filter fun i => 0 ≤ ℓ (z i), z i‖ +
+        ‖∑ i ∈ s.filter fun i => ¬0 ≤ ℓ (z i), z i‖ := by
+  rw [← Finset.sum_filter_add_sum_filter_not s (fun i => 0 ≤ ℓ (z i))]
+  refine add_le_add ?_ ?_
+  · calc
+      _ = ∑ i ∈ s.filter fun i => 0 ≤ ℓ (z i), ℓ (z i) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        exact abs_of_nonneg (Finset.mem_filter.mp hi).2
+      _ = ℓ (∑ i ∈ s.filter fun i => 0 ≤ ℓ (z i), z i) := (map_sum ℓ z _).symm
+      _ ≤ _ := hℓ _
+  · calc
+      _ = ∑ i ∈ s.filter fun i => ¬0 ≤ ℓ (z i), -ℓ (z i) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        exact abs_of_neg (lt_of_not_ge (Finset.mem_filter.mp hi).2)
+      _ = ℓ (-∑ i ∈ s.filter fun i => ¬0 ≤ ℓ (z i), z i) := by
+        rw [Finset.sum_neg_distrib, map_neg, map_sum]
+      _ ≤ _ := (hℓ _).trans_eq (norm_neg _)
+
 private theorem rosenthal_exists_large_quadrant
     {𝕜 : Type*} [RCLike 𝕜] (s : Finset ℕ) (z : ℕ → 𝕜) :
     ∃ P : Finset ℕ, P ⊆ s ∧
@@ -878,62 +906,12 @@ private theorem rosenthal_exists_large_quadrant
   let rn := s.filter fun i => ¬0 ≤ RCLike.re (z i)
   let ip := s.filter fun i => 0 ≤ RCLike.im (z i)
   let inn := s.filter fun i => ¬0 ≤ RCLike.im (z i)
-  have hrp : (∑ i ∈ rp, |RCLike.re (z i)|) ≤ ‖∑ i ∈ rp, z i‖ := by
-    calc
-      (∑ i ∈ rp, |RCLike.re (z i)|) = ∑ i ∈ rp, RCLike.re (z i) := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        exact abs_of_nonneg (Finset.mem_filter.mp hi).2
-      _ = RCLike.re (∑ i ∈ rp, z i) := by
-        symm
-        exact map_sum RCLike.re _ _
-      _ ≤ ‖∑ i ∈ rp, z i‖ := RCLike.re_le_norm _
-  have hrn : (∑ i ∈ rn, |RCLike.re (z i)|) ≤ ‖∑ i ∈ rn, z i‖ := by
-    calc
-      (∑ i ∈ rn, |RCLike.re (z i)|) = ∑ i ∈ rn, -RCLike.re (z i) := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        exact abs_of_neg (lt_of_not_ge (Finset.mem_filter.mp hi).2)
-      _ = -RCLike.re (∑ i ∈ rn, z i) := by
-        rw [Finset.sum_neg_distrib]
-        congr 1
-        exact (map_sum (RCLike.re : 𝕜 →+ ℝ) z rn).symm
-      _ ≤ ‖∑ i ∈ rn, z i‖ := by
-        simpa only [map_neg, norm_neg] using RCLike.re_le_norm (-(∑ i ∈ rn, z i))
-  have hip : (∑ i ∈ ip, |RCLike.im (z i)|) ≤ ‖∑ i ∈ ip, z i‖ := by
-    calc
-      (∑ i ∈ ip, |RCLike.im (z i)|) = ∑ i ∈ ip, RCLike.im (z i) := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        exact abs_of_nonneg (Finset.mem_filter.mp hi).2
-      _ = RCLike.im (∑ i ∈ ip, z i) := by
-        symm
-        exact map_sum RCLike.im _ _
-      _ ≤ ‖∑ i ∈ ip, z i‖ := RCLike.im_le_norm _
-  have hinn : (∑ i ∈ inn, |RCLike.im (z i)|) ≤ ‖∑ i ∈ inn, z i‖ := by
-    calc
-      (∑ i ∈ inn, |RCLike.im (z i)|) = ∑ i ∈ inn, -RCLike.im (z i) := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        exact abs_of_neg (lt_of_not_ge (Finset.mem_filter.mp hi).2)
-      _ = -RCLike.im (∑ i ∈ inn, z i) := by
-        rw [Finset.sum_neg_distrib]
-        congr 1
-        exact (map_sum (RCLike.im : 𝕜 →+ ℝ) z inn).symm
-      _ ≤ ‖∑ i ∈ inn, z i‖ := by
-        simpa only [map_neg, norm_neg] using RCLike.im_le_norm (-(∑ i ∈ inn, z i))
   have hre : (∑ i ∈ s, |RCLike.re (z i)|) ≤
-      ‖∑ i ∈ rp, z i‖ + ‖∑ i ∈ rn, z i‖ := by
-    rw [← Finset.sum_filter_add_sum_filter_not s
-      (fun i => 0 ≤ RCLike.re (z i)) (fun i => |RCLike.re (z i)|)]
-    change (∑ i ∈ rp, |RCLike.re (z i)|) + (∑ i ∈ rn, |RCLike.re (z i)|) ≤ _
-    exact add_le_add hrp hrn
+      ‖∑ i ∈ rp, z i‖ + ‖∑ i ∈ rn, z i‖ :=
+    rosenthal_sum_abs_le_norm_add_norm RCLike.re RCLike.re_le_norm s z
   have him : (∑ i ∈ s, |RCLike.im (z i)|) ≤
-      ‖∑ i ∈ ip, z i‖ + ‖∑ i ∈ inn, z i‖ := by
-    rw [← Finset.sum_filter_add_sum_filter_not s
-      (fun i => 0 ≤ RCLike.im (z i)) (fun i => |RCLike.im (z i)|)]
-    change (∑ i ∈ ip, |RCLike.im (z i)|) + (∑ i ∈ inn, |RCLike.im (z i)|) ≤ _
-    exact add_le_add hip hinn
+      ‖∑ i ∈ ip, z i‖ + ‖∑ i ∈ inn, z i‖ :=
+    rosenthal_sum_abs_le_norm_add_norm RCLike.im RCLike.im_le_norm s z
   have htotal : (∑ i ∈ s, ‖z i‖) ≤
       ‖∑ i ∈ rp, z i‖ + ‖∑ i ∈ rn, z i‖ +
         ‖∑ i ∈ ip, z i‖ + ‖∑ i ∈ inn, z i‖ := by
