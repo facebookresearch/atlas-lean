@@ -20,4 +20,4 @@ Indeed $q\ne0$ since $0=f(p)$. The comparison is between maps normalized at the 
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §6.3, proof of Theorem 6.3.1, p. 157 (choice of an omitted value, square root, recentering and derivative identity); Remark 6.3.4, p. 158.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §6.3, proof of Theorem 6.3.1, p. 157 (choice of an omitted value, square root, recentering and derivative identity); Remark 6.3.4, p. 158. The factor and strict improvement are displayed on p. 157; the scalar inequality making the factor less than one is left there as a calculus exercise.
