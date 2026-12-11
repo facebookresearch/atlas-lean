@@ -31,9 +31,14 @@ namespace Matrix
 with invertible Gram matrix $A^*A$. In standard coordinates the orthogonal projector onto the
 span of its columns is $A(A^*A)^{-1}A^*$.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 5, §4.2, p. 137
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for real or complex
-matrices. The empty row and column cases are derived here. -/
+Sheldon Axler, *Linear Algebra Done Right*, 4th ed., §6C, Definition 6.55 (p. 214),
+characterizes the projection by membership in the subspace and orthogonality of the residual;
+6.69(b) (p. 221) writes the range projection as $TT^\dagger$ using the pseudoinverse.
+The inverse-Gram matrix formula is proved here for arbitrary finite row and column labels,
+including empty ones.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 5, §4.2.
+-/
 theorem starProjection_range_eq_gramInverse {𝕜 m n : Type*} [RCLike 𝕜]
     [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (A : Matrix m n 𝕜) (hA : IsUnit (Aᴴ * A)) :
