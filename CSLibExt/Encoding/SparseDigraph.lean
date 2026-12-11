@@ -24,7 +24,8 @@ and destination blocks support a directed matching for every permutation. Extra 
 can remain isolated, so the counting obstruction applies to odd as well as even orders.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 2.4–2.5, p. 116, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The stated bit budgets for labelled sparse
+digraphs and the matching obstruction are proved here.
 -/
 
 public section
@@ -39,8 +40,8 @@ excluded; at each label the number of outgoing arcs plus the number of incoming 
 most $d$. Oppositely oriented arcs between two labels count separately.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 2.4–2.5, p. 116, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-We use total degree for the unspecified direction of the degree bound. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The loopless labelled family with a bound on
+total degree is defined here. -/
 @[expose] def Bounded (n d : ℕ) := {G : Digraph (Fin n) //
   (∀ v, ¬G.Adj v v) ∧ ∀ v, outDegree G v + {u | G.Adj u v}.ncard ≤ d}
 
@@ -62,8 +63,8 @@ outgoing arcs per vertex embeds into words of $b$ bits whenever $d * n * (⌊log
 No restriction on incoming arcs or loops is needed for this upper bound.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.4, p. 116, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The parameterized bound uses only the outgoing degree. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The padded-row encoding bound under the
+outgoing-degree hypothesis is proved here. -/
 theorem exists_encoding_of_outDegree {n d b : ℕ} (S : Set (Digraph (Fin n)))
     (hs : ∀ G ∈ S, ∀ v, outDegree G v ≤ d) (hb : d * n * (Nat.log 2 n + 1) ≤ b) :
     Nonempty (S ↪ (Fin b → Bool)) := by
@@ -93,7 +94,8 @@ theorem exists_encoding_of_outDegree {n d b : ℕ} (S : Set (Digraph (Fin n)))
 at most ten can be distinguished by fixed-width words of $⌊1000 n log₂ n⌋$ bits.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.4, p. 116, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The degree-ten upper bound with the stated
+width is proved here. -/
 theorem degreeTen_upper {n : ℕ} (hn : 2 ≤ n) :
     Nonempty (Bounded n 10 ↪ (Fin ⌊1000 * (n : ℝ) * Real.logb 2 n⌋₊ → Bool)) := by
   apply exists_encoding_of_outDegree (d := 10) (S := {G : Digraph (Fin n) |
@@ -139,8 +141,8 @@ construction
 uses directed matchings between two disjoint blocks and leaves the other labels isolated.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.5(1), p. 116, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exercise uses `n = 2m` and `d = 10`; the embedding also works with padding and degree one. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The embedding by directed permutation
+matchings is defined here. -/
 def permutationMatching {m n d : ℕ} (hn : 2 * m ≤ n) (hd : 1 ≤ d) :
     Equiv.Perm (Fin m) ↪ Bounded n d where
   toFun π := ⟨matching n π, fun _ ⟨i, h, h'⟩ ↦ by have := i.isLt; omega,
@@ -163,8 +165,8 @@ def permutationMatching {m n d : ℕ} (hn : 2 * m ≤ n) (hd : 1 ≤ d) :
 some source $i < m$ and $v$ has label $m + π(i)$. In particular labels at least $2m$ are isolated.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.5(1), p. 116, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-This describes the embedding, including any unused labels. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The adjacency characterization of the
+encoded permutation is proved here. -/
 theorem permutationMatching_adj_iff {m n d : ℕ} (hn : 2 * m ≤ n) (hd : 1 ≤ d)
     (π : Equiv.Perm (Fin m)) (u v : Fin n) :
     ((permutationMatching hn hd π).1).Adj u v ↔
@@ -175,8 +177,8 @@ force any $b$-bit encoding of the loopless total-degree-$d$ class ($d ≥ 1$) to
 $m! ≤ 2^b$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.5, p. 116, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-This finite counting bound connects parts (1) and (2). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The factorial lower bound from degree-one
+matchings is proved here. -/
 theorem factorial_le_pow_of_embedding {m n d b : ℕ} (hn : 2 * m ≤ n) (hd : 1 ≤ d)
     (E : Bounded n d ↪ (Fin b → Bool)) : m.factorial ≤ 2 ^ b := by
   simpa [Fintype.card_perm] using Fintype.card_le_of_embedding ((permutationMatching hn hd).trans E)
@@ -185,8 +187,8 @@ theorem factorial_le_pow_of_embedding {m n d b : ℕ} (hn : 2 * m ≤ n) (hd : 1
 fixed-width encoding on $n$ labels uses at least $r * ⌊log₂ r⌋$ bits, where $r = ⌊n/4⌋$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.5(2), p. 116, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The inequality makes the order-of-growth obstruction explicit. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The explicit finite bit lower bound for
+positive degree budgets is proved here. -/
 theorem lower_bits {n d b : ℕ} (hn : 4 ≤ n) (hd : 1 ≤ d) (E : Bounded n d ↪ (Fin b → Bool)) :
     n / 4 * Nat.log 2 (n / 4) ≤ b := by
   let r := n / 4
@@ -203,7 +205,8 @@ theorem lower_bits {n d b : ℕ} (hn : 4 ≤ n) (hd : 1 ≤ d) (E : Bounded n d 
 degree at most ten on $\{0,\ldots,n-1\}$ do not embed into words of $⌊n log₂ n / 1000⌋ + 1000$ bits.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.5(2), p. 116, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The degree-ten obstruction at the stated
+width and range of orders is proved here. -/
 theorem degreeTen_lower {n : ℕ} (hn : 4096 ≤ n) :
     ¬Nonempty (Bounded n 10 ↪ (Fin (⌊(n : ℝ) * Real.logb 2 n / 1000⌋₊ + 1000) → Bool)) := by
   rintro ⟨E⟩
