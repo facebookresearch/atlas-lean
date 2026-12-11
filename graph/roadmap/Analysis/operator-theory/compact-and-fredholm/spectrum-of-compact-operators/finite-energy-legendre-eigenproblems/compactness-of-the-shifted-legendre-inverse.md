@@ -1,6 +1,6 @@
 # Compactness of the shifted Legendre inverse
 
-Let $A$ be the order-zero Legendre operator in $L^2((-1,1),dx)$ with the finite-energy choice at both endpoints: its differential expression is $u\mapsto-((1-x^2)u')'$. With $I$ the identity on $L^2$, the inverse $(-I-A)^{-1}$ is compact. In particular, its image of the unit ball has compact closure in the $L^2$ norm.
+Let $H=L^2((-1,1),dx)$ and let $A$ be the finite-energy order-zero Legendre realization. To specify the operator, write $e_n=P_n/\|P_n\|_2$, $\lambda_n=n(n+1)$, and use the orthonormal eigenbasis coordinates $u=\sum_{n\ge0}a_ne_n$. Its domain consists of the $u\in H$ with $\sum_{n\ge0}\lambda_n^2|a_n|^2<\infty$, and $Au=\sum_{n\ge0}\lambda_n a_n e_n$ there. With $I$ the identity on $H$, $(-I-A)^{-1}$ is compact: its image of the unit ball has compact closure in $H$.
 
 ## Depends on
 
@@ -11,8 +11,8 @@ Let $A$ be the order-zero Legendre operator in $L^2((-1,1),dx)$ with the finite-
 ## Proof depends on
 
 - [Legendre polynomial eigenmodes](legendre-polynomial-eigenmodes.md)
-- [Compact diagonal operators on ℓ²](../../../integral-and-multiplication/diagonal-operators/is-compact-operator-diagonal-clm-iff.md)
+- [Compact diagonal operators on ℓ²](../../../integral-and-multiplication/diagonal-operators/is-compact-operator-diagonal-clm-iff.md): in the normalized eigenbasis the diagonal entries of the inverse are $-1/(1+\lambda_n)$, which tend to zero.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific, §10.5, Example 10.32, p. 272, compactness assertion following (10.39) from the growth of the Legendre eigenvalues.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific, §10.5, Example 10.32, p. 272, compactness assertion following (10.39) from the growth of the Legendre eigenvalues. For the diagonal operator domain and resolvent convention see the eigenbasis representation on printed p. 271.

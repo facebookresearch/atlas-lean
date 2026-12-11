@@ -12,13 +12,13 @@ The finite-energy order-zero Legendre problem has a complete orthogonal family o
 
 ## Proof depends on
 
-- [Hilbert basis of orthogonal polynomials on $[-1, 1]$](../../../../hilbert-spaces/orthogonal-polynomial-hilbert-basis.md)
+- [Hilbert basis of orthogonal polynomials on $[-1, 1]$](../../../../hilbert-spaces/orthogonal-polynomial-hilbert-basis.md): the linked statement provides a polynomial Hilbert basis by degree; identifying it, up to normalization, with the unshifted Rodrigues polynomials is the step used here.
 
 ## Expansion
 
-Attach the Legendre differential identity and exclusion of the singular endpoint solutions by (10.39) invoked in Example 10.32, p. 272.
+Attach the identification of the Rodrigues polynomials with the degree-ordered orthogonal basis, their differential identity, and the exclusion of unbounded singular solutions by (10.39), as invoked in Example 10.32, p. 272, and Exercise 6.12(b)–(e), pp. 145–146.
 
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific, §10.5, Example 10.32, p. 272, (10.39) and the spectral and endpoint assertions immediately following it.
-- Hunter and Nachtergaele, [*Applied Analysis*, Chapter 6](https://www.math.ucdavis.edu/~hunter/book/ch6.pdf#page=22), §6.6, Exercise 6.12(d)–(e), pp. 145–146, is the calculation to which Example 10.32 refers.
+- Hunter and Nachtergaele, [*Applied Analysis*, Chapter 6](https://www.math.ucdavis.edu/~hunter/book/ch6.pdf#page=22), §6.6, Exercise 6.12(b)–(e), pp. 145–146, is the calculation to which Example 10.32 refers.
