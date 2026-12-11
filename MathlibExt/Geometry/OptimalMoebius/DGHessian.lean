@@ -416,10 +416,11 @@ theorem hessian_inv_affine {φ : E → ℝ} {O : Set E} {v w : E} (hO : IsOpen O
   simp only [Pi.add_apply, Pi.inv_apply, id] at this
   linarith
 
-/-- **The transverse entry is bounded below.** Under the hypotheses of `hessian_inv_affine`
-($\varphi$ smooth on an open set $O$ with degenerate Hessian on $\operatorname{span}(v, w)$, and
-$v$ in the kernel with $D^2\varphi(q + t v)(w, w) \ne 0$ for $s_0 < t < s_1$), there is
-$\delta > 0$ with $\delta \le |D^2\varphi(q + t v)(w, w)|$ for every $t \in (s_0, s_1)$. -/
+/-- **The transverse entry is bounded below.** Let $\varphi$ be smooth on an open set $O$ with
+$D^2\varphi(v, v)\,D^2\varphi(w, w) = D^2\varphi(v, w)^2$ on $O$. If for $s_0 < t < s_1$ the
+point $q + t v$ lies in $O$, $D^2\varphi(q + t v)(v, v) = D^2\varphi(q + t v)(v, w) = 0$ and
+$D^2\varphi(q + t v)(w, w) \ne 0$, then there is $\delta > 0$ with
+$\delta \le |D^2\varphi(q + t v)(w, w)|$ for every $t \in (s_0, s_1)$. -/
 theorem hessian_bounded_below {φ : E → ℝ} {O : Set E} {v w : E} (hO : IsOpen O)
     (hφ : ContDiffOn ℝ ∞ φ O)
     (hMA : ∀ q ∈ O, fderiv ℝ (fderiv ℝ φ) q v v * fderiv ℝ (fderiv ℝ φ) q w w =

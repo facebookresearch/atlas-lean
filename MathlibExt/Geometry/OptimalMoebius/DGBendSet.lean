@@ -40,7 +40,7 @@ private lemma mem_unitStrip_of_period_mem {a : ℝ} {x : ℝ²} (hx : period a x
   constructor <;> linarith [hx.1, hx.2]
 
 /-- **The bent set of a Moebius band.** If $f$ is a Moebius embedding of aspect ratio $a > 0$,
-there is a set $U$ (the non-flat set of $f$) such that: every point of $U$ in the open strip lies
+there is a set $U$ such that: every point of $U$ in the open strip lies
 on a ruling whose segment is contained in $U$; no point of $U$ lies on two different rulings; $f$
 is affine on every segment in the closure of an open convex subset of the open strip disjoint
 from $U$; $U$ is the intersection of an open set with the unit strip; $U$ is invariant under the
