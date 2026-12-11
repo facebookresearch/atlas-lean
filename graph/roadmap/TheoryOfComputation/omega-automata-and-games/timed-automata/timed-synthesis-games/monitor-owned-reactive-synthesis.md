@@ -13,7 +13,7 @@ Lasota, Lehaut, Parreaux and Piórkowski give Monitor just one letter. Timer the
 
 ## Proof depends on
 
-- [Undecidability of universality for one-clock timed Büchi automata](../decision-problems-for-timed-languages/universality-of-one-clock-timed-automata-with-si.md) (the infinite-word case; the synthesis paper uses its rational timed-word convention).
+- [Universality with nondecreasing rational timestamps](rational-universality-bridge.md) (the exact undecidability premise of the reduction).
 
 ## Sources
 

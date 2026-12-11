@@ -14,6 +14,7 @@ Timer supplies the letters and delays; Monitor answers each timed move with a le
 
 For an ordinary one-clock Büchi condition, Lasota, Lehaut, Parreaux and Piórkowski use universality for reactive synthesis with either Agent and for Church synthesis with Monitor as Agent. Timer as controller calls for a different source problem: universality on every sampling grid, not universality on all rational words without a fixed grid.
 
+- [Universality with nondecreasing rational timestamps](rational-universality-bridge.md)
 - [Monitor-owned reactive synthesis with one clock is undecidable](monitor-owned-reactive-synthesis.md)
 - [Synthesizing Monitor's controller for its own one-clock condition is undecidable](monitor-owned-monitor-controller.md)
 - [Bounded recurrent computations with channel insertion errors](bounded-channel-recurrence.md)

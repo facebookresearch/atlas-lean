@@ -13,7 +13,7 @@ In the reduction of Lasota, Lehaut, Parreaux and Piórkowski, Timer supplies the
 
 ## Proof depends on
 
-- [Undecidability of universality for one-clock timed Büchi automata](../decision-problems-for-timed-languages/universality-of-one-clock-timed-automata-with-si.md) (the infinite-word case, with the synthesis paper's timestamp convention).
+- [Universality with nondecreasing rational timestamps](rational-universality-bridge.md) (the exact undecidability premise of the reduction).
 
 ## Sources
 
