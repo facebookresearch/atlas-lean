@@ -8,22 +8,20 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
-# Two Fourier transform computations on the line
+# The Fourier transform of a positive function peaks only at the origin
 
-With the convention $\hat f(u)=\int e^{iux}f(x)\,dx$:
-
-* the indicator of $[a,b]$ has transform $(e^{iub}-e^{iua})/(iu)$ for $u\ne0$ and $b-a$ at
-  $u=0$; in particular the indicator of $[-n,n]$ has transform $2\sin(nu)/u$ for $u\ne0$;
-* an integrable everywhere positive function satisfies $|\hat f(y)|<\hat f(0)$ for $y\ne0$,
-  because $e^{iyx}$ cannot have constant phase on a set of positive measure.
+With the convention $\hat f(u)=\int_{\mathbb R^n}e^{i\langle u,x\rangle}f(x)\,dx$, an
+integrable everywhere positive function satisfies $|\hat f(y)|<\hat f(0)$ for $y\ne0$. After
+rotating $\hat f(y)$ onto the positive axis, equality would force $e^{i\langle y,x\rangle}$ to
+take one value almost everywhere; but it does so only on countably many parallel hyperplanes,
+which form a null set.
 -/
 
 public section
@@ -33,80 +31,52 @@ open scoped ComplexConjugate
 
 namespace FourierTransformExercises
 
-/-- The transform of an indicator reduces to an interval integral. -/
-private theorem integral_exp_indicator {a b : ℝ} (hab : a ≤ b) (u : ℝ) :
-    ∫ x : ℝ, exp (u * x * I) * (Icc a b).indicator (fun _ ↦ (1 : ℂ)) x =
-      ∫ x in a..b, exp (u * I * x) := by
-  have : (fun x : ℝ ↦ exp (u * x * I) * (Icc a b).indicator (fun _ ↦ (1 : ℂ)) x) =
-      (Icc a b).indicator fun x ↦ exp (u * I * x) := by
-    funext x
-    by_cases hx : x ∈ Icc a b
-    · simp [hx, mul_right_comm]
-    · simp [hx]
-  rw [this, integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le hab]
+variable {n : ℕ}
 
-/-- **Fourier transform of the indicator of a closed interval.** For real $a\le b$ and $u\ne0$,
-$\int_{\mathbb R}e^{iux}\chi_{[a,b]}(x)\,dx=(e^{iub}-e^{iua})/(iu)$, and at $u=0$ the integral
-is $b-a$.
+local notation "E" => EuclideanSpace ℝ (Fin n)
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 16.1, p. 169, https://bass.math.uconn.edu/, with the convention of (16.1), p. 161.
-The formulas are derived here. -/
-theorem fourier_indicator_Icc {a b : ℝ} (hab : a ≤ b) (u : ℝ) :
-    (u ≠ 0 → ∫ x : ℝ, exp (u * x * I) * (Icc a b).indicator (fun _ ↦ (1 : ℂ)) x =
-      (exp (u * b * I) - exp (u * a * I)) / (I * u)) ∧
-    ∫ x : ℝ, exp ((0 : ℝ) * x * I) * (Icc a b).indicator (fun _ ↦ (1 : ℂ)) x = b - a := by
-  refine ⟨fun hu ↦ ?_, ?_⟩
-  · rw [integral_exp_indicator hab]
-    have hc : (u : ℂ) * I ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr hu) I_ne_zero
-    rw [integral_exp_mul_complex hc]
-    congr 1
-    · ring_nf
-    · ring
-  · rw [integral_exp_indicator hab]
-    simp
-
-/-- **Fourier transform of the indicator of a symmetric interval.** For $n\ge0$ and $u\ne0$,
-$\int_{\mathbb R}e^{iux}\chi_{[-n,n]}(x)\,dx=2\sin(nu)/u$.
-
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 16.1, p. 169, https://bass.math.uconn.edu/. The formula is derived here. -/
-theorem fourier_indicator_Icc_neg {n : ℝ} (hn : 0 ≤ n) {u : ℝ} (hu : u ≠ 0) :
-    ∫ x : ℝ, exp (u * x * I) * (Icc (-n) n).indicator (fun _ ↦ (1 : ℂ)) x =
-      2 * Real.sin (n * u) / u := by
-  rw [(fourier_indicator_Icc (by linarith) u).1 hu]
-  have hu' : (u : ℂ) ≠ 0 := ofReal_ne_zero.mpr hu
-  rw [div_eq_div_iff (mul_ne_zero I_ne_zero hu') hu']
-  push_cast
-  rw [Complex.sin]
-  ring_nf
-  rw [I_sq]
-  ring_nf
+/-- A level set of `x ↦ ⟪y, x⟫` with `y ≠ 0` is a Lebesgue-null hyperplane. -/
+private theorem volume_inner_eq {y : E} (hy : y ≠ 0) (t : ℝ) :
+    volume {x : E | inner ℝ y x = t} = 0 := by
+  have hyy : inner ℝ y y ≠ 0 := inner_self_ne_zero.mpr hy
+  set p : E := (t / inner ℝ y y) • y with hp
+  have hpt : inner ℝ y p = t := by
+    rw [hp, inner_smul_right, div_mul_cancel₀ _ hyy]
+  let s : AffineSubspace ℝ E := AffineSubspace.mk' p (LinearMap.ker (innerₛₗ ℝ y))
+  have hsub : {x : E | inner ℝ y x = t} ⊆ s := fun x hx ↦ by
+    rw [SetLike.mem_coe, AffineSubspace.mem_mk', LinearMap.mem_ker, innerₛₗ_apply_apply,
+      vsub_eq_sub,
+      inner_sub_right, hx, hpt, sub_self]
+  have hne : s ≠ ⊤ := by
+    intro htop
+    have hmem : y +ᵥ p ∈ s := htop ▸ AffineSubspace.mem_top ℝ E _
+    rw [AffineSubspace.mem_mk', vadd_vsub, LinearMap.mem_ker, innerₛₗ_apply_apply] at hmem
+    exact hyy hmem
+  exact measure_mono_null hsub (Measure.addHaar_affineSubspace volume s hne)
 
 /-- **The transform of a positive integrable function peaks only at the origin.** Let
-$f:\mathbb R\to\mathbb R$ be integrable with $f(x)>0$ for every $x$, and let
-$\hat f(y)=\int e^{iyx}f(x)\,dx$. Then $|\hat f(y)|<\hat f(0)=\int f$ for every $y\ne0$.
+$f:\mathbb R^n\to\mathbb R$ be integrable with $f(x)>0$ for every $x$, and let
+$\hat f(y)=\int e^{i\langle y,x\rangle}f(x)\,dx$. Then $|\hat f(y)|<\hat f(0)=\int f$ for every
+$y\ne0$.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 16.3, p. 170, https://bass.math.uconn.edu/, stated here for functions on the
-line; the hint on p. 446 rotates $\hat f(y)$ onto the positive axis and compares
-$\int\cos(yx-\theta)f(x)\,dx$ with $\int f$. The almost-everywhere strictness argument and the
-Lean proof are derived here. -/
-theorem norm_fourier_lt_of_pos {f : ℝ → ℝ} (hf : Integrable f) (hpos : ∀ x, 0 < f x)
-    {y : ℝ} (hy : y ≠ 0) : ‖∫ x : ℝ, exp (y * x * I) * f x‖ < ∫ x, f x := by
-  set F : ℂ := ∫ x : ℝ, exp (y * x * I) * f x with hF
+5.0, Exercise 16.3, p. 170, with the convention (16.1), p. 161, https://bass.math.uconn.edu/; the
+hint on p. 446 rotates $\hat f(y)$ onto the positive axis and compares the real part with
+$\int f$. The almost-everywhere strictness argument and the Lean proof are derived here. -/
+theorem norm_fourier_lt_of_pos {f : E → ℝ} (hf : Integrable f) (hpos : ∀ x, 0 < f x)
+    {y : E} (hy : y ≠ 0) : ‖∫ x : E, exp (inner ℝ y x * I) * f x‖ < ∫ x, f x := by
+  set F : ℂ := ∫ x : E, exp (inner ℝ y x * I) * f x with hF
   have hfC : Integrable (fun x ↦ (f x : ℂ)) := hf.ofReal
-  have hexp_meas : AEStronglyMeasurable (fun x : ℝ ↦ exp (y * x * I)) volume :=
-    (by fun_prop : Continuous fun x : ℝ ↦ exp (y * x * I)).aestronglyMeasurable
-  have hnorm_exp : ∀ x : ℝ, ‖exp (y * x * I)‖ = 1 := fun x ↦ by
-    rw [show (y : ℂ) * x * I = ((y * x : ℝ) : ℂ) * I by push_cast; ring, norm_exp_ofReal_mul_I]
-  have hint : Integrable fun x : ℝ ↦ exp (y * x * I) * f x :=
+  have hexp_meas : AEStronglyMeasurable (fun x : E ↦ exp (inner ℝ y x * I)) volume :=
+    (by fun_prop : Continuous fun x : E ↦ exp (inner ℝ y x * I)).aestronglyMeasurable
+  have hnorm_exp : ∀ x : E, ‖exp (inner ℝ y x * I)‖ = 1 := fun x ↦ by
+    exact norm_exp_ofReal_mul_I _
+  have hint : Integrable fun x : E ↦ exp (inner ℝ y x * I) * f x :=
     hfC.bdd_mul hexp_meas (ae_of_all _ fun x ↦ (hnorm_exp x).le)
   have hfpos : 0 < ∫ x, f x := by
     rw [integral_pos_iff_support_of_nonneg (fun x ↦ (hpos x).le) hf]
     have : Function.support f = univ := eq_univ_of_forall fun x ↦ (hpos x).ne'
-    rw [this, Real.volume_univ]; exact ENNReal.zero_lt_top
+    rw [this]; exact isOpen_univ.measure_pos volume univ_nonempty
   rcases eq_or_ne F 0 with hF0 | hF0
   · rw [hF0, norm_zero]; exact hfpos
   -- rotate `F` onto the positive real axis
@@ -118,7 +88,7 @@ theorem norm_fourier_lt_of_pos {f : ℝ → ℝ} (hf : Integrable f) (hpos : ∀
   have hnc : ‖c‖ = 1 := by
     rw [hc, norm_div, norm_conj, norm_real, Real.norm_of_nonneg (norm_nonneg _),
       div_self (norm_ne_zero_iff.mpr hF0)]
-  set g : ℝ → ℝ := fun x ↦ re (c * exp (y * x * I)) with hg
+  set g : E → ℝ := fun x ↦ re (c * exp (inner ℝ y x * I)) with hg
   have hg_le : ∀ x, g x ≤ 1 := fun x ↦ (re_le_norm _).trans (by
     rw [norm_mul, hnc, hnorm_exp, one_mul])
   have hgint : Integrable fun x ↦ g x * f x := by
@@ -126,10 +96,10 @@ theorem norm_fourier_lt_of_pos {f : ℝ → ℝ} (hf : Integrable f) (hpos : ∀
     · exact (by fun_prop : Continuous g).aestronglyMeasurable
     · rw [Real.norm_eq_abs, abs_le]
       exact ⟨by
-        have := (abs_le.mp (abs_re_le_norm (c * exp (y * x * I)))).1
+        have := (abs_le.mp (abs_re_le_norm (c * exp (inner ℝ y x * I)))).1
         rw [norm_mul, hnc, hnorm_exp, one_mul] at this; exact this, hg_le x⟩
   have hnormF : ‖F‖ = ∫ x, g x * f x := by
-    have h1 : (‖F‖ : ℂ) = ∫ x : ℝ, c * (exp (y * x * I) * f x) := by
+    have h1 : (‖F‖ : ℂ) = ∫ x : E, c * (exp (inner ℝ y x * I) * f x) := by
       rw [integral_const_mul, ← hF, hcF]
     have h2 := congrArg re h1
     rw [ofReal_re] at h2
@@ -138,8 +108,8 @@ theorem norm_fourier_lt_of_pos {f : ℝ → ℝ} (hf : Integrable f) (hpos : ∀
     rw [h2, ← h3]
     congr 1; funext x
     simp only [hg, ← mul_assoc]
-    rw [show c * exp (y * x * I) * (f x : ℂ) = (c * exp (y * x * I)) * ((f x : ℝ) : ℂ) from rfl,
-      re_mul_ofReal]
+    rw [show c * exp (inner ℝ y x * I) * (f x : ℂ) =
+        (c * exp (inner ℝ y x * I)) * ((f x : ℝ) : ℂ) from rfl, re_mul_ofReal]
   rw [hnormF]
   by_contra hge
   push Not at hge
@@ -159,46 +129,46 @@ theorem norm_fourier_lt_of_pos {f : ℝ → ℝ} (hf : Integrable f) (hpos : ∀
     simp only [Pi.sub_apply]; ring
   have hae := (integral_eq_zero_iff_of_nonneg hnn hint2).mp hdiff
   -- so `c e^{iyx} = 1` almost everywhere, which confines `x` to a countable set
-  have hS : ∀ᵐ x : ℝ ∂volume, c * exp (y * x * I) = 1 := hae.mono fun x hx ↦ by
+  have hS : ∀ᵐ x : E ∂volume, c * exp (inner ℝ y x * I) = 1 := hae.mono fun x hx ↦ by
     simp only [Pi.zero_apply] at hx
     have hg1 : g x = 1 := by
       have := mul_eq_zero.mp hx
       rcases this with h | h
       · linarith
       · exact absurd h (hpos x).ne'
-    have hn : ‖c * exp (y * x * I)‖ = 1 := by rw [norm_mul, hnc, hnorm_exp, one_mul]
+    have hn : ‖c * exp (inner ℝ y x * I)‖ = 1 := by rw [norm_mul, hnc, hnorm_exp, one_mul]
     apply Complex.ext
     · rw [one_re]; exact hg1
-    · have hre : (c * exp (y * x * I)).re = 1 := hg1
-      have h4 := Complex.sq_norm (c * exp (y * x * I))
+    · have hre : (c * exp (inner ℝ y x * I)).re = 1 := hg1
+      have h4 := Complex.sq_norm (c * exp (inner ℝ y x * I))
       rw [hn, normSq_apply, hre] at h4
       rw [one_im]
-      nlinarith [sq_nonneg (c * exp (y * x * I)).im]
-  have hcount : {x : ℝ | c * exp (y * x * I) = 1}.Countable := by
-    rcases eq_empty_or_nonempty {x : ℝ | c * exp (y * x * I) = 1} with he | ⟨x₀, hx₀⟩
-    · rw [he]; exact countable_empty
-    refine (countable_range fun k : ℤ ↦ x₀ + 2 * Real.pi * k / y).mono fun x hx ↦ ?_
+      nlinarith [sq_nonneg (c * exp (inner ℝ y x * I)).im]
+  -- the set where `c e^{i⟨y,x⟩} = 1` lies in countably many parallel hyperplanes
+  have hnull : volume {x : E | c * exp (inner ℝ y x * I) = 1} = 0 := by
+    rcases eq_empty_or_nonempty {x : E | c * exp (inner ℝ y x * I) = 1} with he | ⟨x₀, hx₀⟩
+    · rw [he]; exact measure_empty
     have hc0 : c ≠ 0 := fun h ↦ by simp [h] at hnc
-    have heq : exp (y * x * I) = exp (y * x₀ * I) :=
-      mul_left_cancel₀ hc0 ((show c * exp (y * x * I) = 1 from hx).trans hx₀.symm)
+    refine measure_mono_null
+      (t := ⋃ k : ℤ, {x : E | inner ℝ y x = inner ℝ y x₀ + k * (2 * Real.pi)})
+      (fun x hx ↦ ?_) (measure_iUnion_null fun k ↦ volume_inner_eq hy _)
+    have heq : exp (inner ℝ y x * I) = exp (inner ℝ y x₀ * I) :=
+      mul_left_cancel₀ hc0 ((show c * exp (inner ℝ y x * I) = 1 from hx).trans hx₀.symm)
     obtain ⟨k, hk⟩ := exp_eq_exp_iff_exists_int.mp heq
-    refine ⟨k, ?_⟩
-    have hk' : ((y * x : ℝ) : ℂ) = ((y * x₀ + k * (2 * Real.pi) : ℝ) : ℂ) := by
+    refine mem_iUnion.mpr ⟨k, ?_⟩
+    have hk' : ((inner ℝ y x : ℝ) : ℂ) = ((inner ℝ y x₀ + k * (2 * Real.pi) : ℝ) : ℂ) := by
       have := congrArg (fun z ↦ z / I) hk
       push_cast
       rw [mul_div_assoc, div_self I_ne_zero, mul_one, add_div,
-        show (↑y * ↑x₀ * I) / I = ↑y * ↑x₀ by field_simp,
+        show (↑(inner ℝ y x₀) * I) / I = ↑(inner ℝ y x₀) by field_simp,
         show (↑k * (2 * ↑Real.pi * I)) / I = ↑k * (2 * ↑Real.pi) by field_simp] at this
       exact this
-    have := ofReal_injective hk'
-    field_simp
-    linarith
-  have hnull := hcount.measure_zero volume
-  have h1 : volume {x : ℝ | ¬ c * exp (y * x * I) = 1} = 0 := ae_iff.mp hS
-  have h2 : (univ : Set ℝ) ⊆ {x | c * exp (y * x * I) = 1} ∪ {x | ¬ c * exp (y * x * I) = 1} :=
+    exact ofReal_injective hk'
+  have h1 : volume {x : E | ¬ c * exp (inner ℝ y x * I) = 1} = 0 := ae_iff.mp hS
+  have h2 : (univ : Set E) ⊆
+      {x | c * exp (inner ℝ y x * I) = 1} ∪ {x | ¬ c * exp (inner ℝ y x * I) = 1} :=
     fun x _ ↦ em _
   have h3 := measure_mono_null h2 (measure_union_null hnull h1)
-  rw [Real.volume_univ] at h3
-  exact ENNReal.top_ne_zero h3
+  exact (isOpen_univ.measure_pos volume univ_nonempty).ne' h3
 
 end FourierTransformExercises
