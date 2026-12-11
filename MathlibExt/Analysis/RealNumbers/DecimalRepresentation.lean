@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Real.OfDigits
 public import Mathlib.NumberTheory.Real.Irrational
+public import MathlibExt.Dynamics.EventuallyPeriodicSequence
 
 import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.LinearCombination
@@ -22,9 +23,10 @@ A sequence of digits `d : ℕ → Fin b` represents the real number
 `Real.ofDigits d = ∑ i, d i * b ^ (-(i + 1))`, whose truncation to `n` digits is
 `∑ i ∈ Finset.range n, Real.ofDigitsTerm d i`. Following Lebl, *Basic Analysis I*, §1.5, this
 file proves that the represented number is the supremum of the truncations and lies within
-`b ^ (-n)` above the `n`-th truncation, that every `x ∈ (0, 1]` has exactly one representation
-whose truncations stay strictly below `x`, and that the digits of a number eventually repeat
-exactly when the number is rational, with a period at most `q - 1` for a fraction `p / q`.
+`b ^ (-n)` above the `n`-th truncation, that for `2 ≤ b` every `x ∈ (0, 1]` has exactly one
+representation whose truncations stay strictly below `x`, and that the digits of a number eventually
+repeat exactly when the number is rational, with a period at most `q - 1` for a fraction `p / q`
+with `q > 1`.
 -/
 
 open Filter Finset Topology
@@ -365,16 +367,15 @@ Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
 Proposition 1.5.3, §1.5, p. 47, states this for $b = 10$ and a
 rational number in $(0, 1]$, with digits numbered from $1$. The other bases and the number $0$
 are derived here. -/
-theorem exists_period_of_ofDigits_eq_ratCast {b : ℕ} (d : ℕ → Fin b) {r : ℚ}
-    (hx : Real.ofDigits d = r) :
-    ∃ N P : ℕ, 0 < P ∧ ∀ n, N ≤ n → d n = d (n + P) := by
+theorem isEventuallyPeriodic_of_ofDigits_eq_ratCast {b : ℕ} (d : ℕ → Fin b) {r : ℚ}
+    (hx : Real.ofDigits d = r) : IsEventuallyPeriodic d := by
   obtain ⟨N, P, hP, -, h⟩ := exists_period_le_of_ofDigits_eq_div d (p := 2 * r.num)
     (q := 2 * r.den) (by have := r.pos; omega) (by
       rw [hx]
       push_cast
       rw [mul_div_mul_left _ _ two_ne_zero]
       exact_mod_cast (Rat.num_div_den r).symm)
-  exact ⟨N, P, hP, h⟩
+  exact .of_witness hP fun n hn => (h n hn).symm
 
 /-- **Eventually repeating digits represent a rational number.** Let $b \ge 1$ be an integer
 and let $(d_i)_{i \ge 0}$ be a sequence of digits $d_i \in \{0, 1, \dots, b-1\}$. If there are
@@ -384,9 +385,9 @@ $\sum_{i=0}^{\infty} d_i\, b^{-(i+1)}$ it represents is rational.
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §1.5, Exercise 1.5.2
 (posed as an exercise), p. 48 (converse of Proposition 1.5.3), asks for this implication for
 decimal expansions in $(0,1]$. Its extension to other bases and to the value $0$ is derived here. -/
-theorem exists_ratCast_eq_ofDigits_of_periodic {b : ℕ} (d : ℕ → Fin b) {N P : ℕ} (hP : 0 < P)
-    (h : ∀ n, N ≤ n → d n = d (n + P)) :
-    ∃ r : ℚ, Real.ofDigits d = r := by
+theorem exists_ofDigits_eq_ratCast_of_isEventuallyPeriodic {b : ℕ} (d : ℕ → Fin b)
+    (h : IsEventuallyPeriodic d) : ∃ r : ℚ, Real.ofDigits d = r := by
+  obtain ⟨P, N, hP, hperiod⟩ := h.witness_spec
   -- Truncations are rational.
   have hrat (e : ℕ → Fin b) (n : ℕ) :
       ∃ r : ℚ, ∑ i ∈ range n, Real.ofDigitsTerm e i = r :=
@@ -406,7 +407,7 @@ theorem exists_ratCast_eq_ofDigits_of_periodic {b : ℕ} (d : ℕ → Fin b) {N 
     funext i
     simp only [he]
     rw [show i + P + N = i + N + P by omega]
-    exact (h (i + N) (by omega)).symm
+    exact hperiod (i + N) (by omega)
   have hy := Real.ofDigits_eq_sum_add_ofDigits e P
   rw [hper] at hy
   obtain ⟨s, hs⟩ := hrat e P
@@ -437,7 +438,7 @@ theorem irrational_ofDigits_triangular (d : ℕ → Fin 10)
     (hd : ∀ i, d i = if ∃ k, 2 * (i + 1) = k * (k + 1) then 1 else 0) :
     Irrational (Real.ofDigits d) := by
   rintro ⟨r, hr⟩
-  obtain ⟨N, P, hP, h⟩ := exists_period_of_ofDigits_eq_ratCast d hr.symm
+  obtain ⟨P, N, hP, h⟩ := (isEventuallyPeriodic_of_ofDigits_eq_ratCast d hr.symm).witness_spec
   -- The digit at the triangular number `T = k (k + 1) / 2` with `k = N + P` is `1`, but the
   -- digit `P` places later lies strictly between `T` and the next triangular number.
   set k := N + P with hk

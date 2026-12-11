@@ -46,15 +46,15 @@ example : ∃ N, ∀ n ≥ N, halfDigits n = halfDigits (n + 1) := by
   simpa [this] using (show ∃ N, ∀ n ≥ N, halfDigits n = halfDigits (n + P) from ⟨N, h⟩)
 
 -- A nonterminating binary expansion: the digits obtained from the floor construction for 1/3.
-example : ∃ N P : ℕ, 0 < P ∧ ∀ n ≥ N,
-    Real.digits (1 / 3) 2 n = Real.digits (1 / 3) 2 (n + P) := by
-  apply exists_period_of_ofDigits_eq_ratCast _ (r := (1 / 3 : ℚ))
+example : IsEventuallyPeriodic (Real.digits (1 / 3) 2) := by
+  apply isEventuallyPeriodic_of_ofDigits_eq_ratCast _ (r := (1 / 3 : ℚ))
   simpa using Real.ofDigits_digits (b := 2) (x := 1 / 3) (by decide) (by norm_num [Set.mem_Ico])
 
 private def alternating (n : ℕ) : Fin 2 := if Even n then 1 else 0
 
 example : ∃ q : ℚ, Real.ofDigits alternating = q := by
-  refine exists_ratCast_eq_ofDigits_of_periodic (N := 0) (P := 2) alternating (by decide) ?_
+  apply exists_ofDigits_eq_ratCast_of_isEventuallyPeriodic alternating
+  refine IsEventuallyPeriodic.of_witness (n₀ := 0) (p := 2) (by decide) ?_
   intro n _
   simp [alternating, Nat.even_add]
 
