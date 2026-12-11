@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 namespace MetaMathlibExt
 open Finset
 
-local instance : Fact (Nat.Prime 1009) := ⟨by norm_num⟩
+local instance qrttm1Inst1 : Fact (Nat.Prime 1009) := ⟨by norm_num⟩
 private abbrev K := ZMod 1009
 private def signs : Fin 8 → ℤ × ℤ × ℤ :=
   ![(1,1,1),(1,1,-1),(1,-1,1),(-1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1),(-1,-1,-1)]
