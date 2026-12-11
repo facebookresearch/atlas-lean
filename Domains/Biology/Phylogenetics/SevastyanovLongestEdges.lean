@@ -108,7 +108,8 @@ lifetime (including at `t = dᵤ`). For an occurring word this is the interior e
 
 Sources: Bocharov, Harris and Mallein, arXiv:2410.02444v2, (1.2) and §2.1. -/
 theorem edgeLength_of_death_le {ω : Marks} {t : ℝ} {u : List ℕ} (ht : death ω u ≤ t) :
-    edgeLength ω t u = (ω u).1.1 := by simp [edgeLength, min_eq_right ht, death]
+    edgeLength ω t u = (ω u).1.1 := by
+  rw [edgeLength, min_eq_right ht, death, add_sub_cancel_left]
 
 /-- With marks `ω`, the union of the pendant and interior classes at any time `t` is exactly
 the occurring words born by `t`, and these classes are disjoint.
@@ -221,7 +222,7 @@ theorem exponential_malthusian_and_length (ν : Measure LifeMark) [IsProbability
       show β + β * (m - 1) = β * m by ring]
     field_simp [hβ.ne', (zero_lt_one.trans hm).ne']
   · rw [characteristicLength_exponential ha hβ.le ht he, show β * (m - 1) + β = β * m by ring]
-    field_simp [hβ.ne', (zero_lt_one.trans hm).ne'] <;> ring
+    field_simp [hβ.ne', (zero_lt_one.trans hm).ne']
 
 /-- The survival event for marks `ω`: at every nonnegative time, at least one word belongs
 to the pendant class (has been born and has not yet died).

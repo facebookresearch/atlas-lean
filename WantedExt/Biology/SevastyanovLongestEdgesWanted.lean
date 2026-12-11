@@ -24,7 +24,7 @@ result used in the proof. The shift condition at exponent zero alone does not im
 @[expose] public section
 
 open AgeDependentBranching MeasureTheory Filter Set
-open scoped Topology
+open scoped Topology NNReal
 
 namespace SevastyanovTree
 
