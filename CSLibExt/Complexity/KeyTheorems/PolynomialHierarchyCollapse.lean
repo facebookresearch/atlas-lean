@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.Classes
+public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
@@ -518,5 +519,83 @@ theorem ph_eq_SigmaK_of_SigmaK_eq_PiK (i : ℕ)
   · have := (high (k - (j + 1))).1
     rw [show j + 1 + (k - (j + 1)) = k by omega] at this
     exact this hk
+
+
+/-! ### Completeness for the union of the levels -/
+
+-- A longer image may need a larger witness budget. `B` pays for that budget as a function
+-- of the original input length; the first witness violating the original bound determines
+-- the truth value with the correct polarity at its particular quantifier.
+private theorem preimage_blocks {f : Bits → Bits} (hf : IsPolyTime f) (p : Polynomial ℕ)
+    (k : ℕ) (ex : Bool) {R : Bits × List Bits → Bool} (hR : IsPolyTime R) :
+    ∃ (B : Polynomial ℕ) (T : Bits × List Bits → Bool), IsPolyTime T ∧ ∀ x,
+      AltQuant p.eval k ex R (f x) ↔ AltQuant B.eval k ex T x := by
+  let cw : Bits → Bits := fun s => List.replicate (p.eval (f (fstW s)).length) false
+  let check : Bits → Bool := fun s => R (f (fstW s), readW k (field false true s))
+  have hcw : IsPolyTime cw := (polyFstW.comp hf).comp (polySize p)
+  have hcheck : IsPolyTime check := (polyPairOf (polyFstW.comp hf)
+    ((polyField false true).comp (polyReadW k))).comp hR
+  obtain ⟨B, hB⟩ := IsPolyTime.length_bound (hf.comp (polySize p))
+  refine ⟨B, fun t => gRaw cw check k 0 ex (bitEncode t),
+    polyFromRaw (polyGRaw hcw hcheck k 0 ex) (fun _ => rfl), fun x => ?_⟩
+  let c := p.eval (f x).length
+  have hc : c ≤ B.eval x.length := by simpa [c] using hB x
+  let V : Bits × List Bits → Bool := fun t => R (f t.1, t.2)
+  have h₁ := altQuant_congr p.eval (fun _ => c) (f x) x rfl k ex R V (fun _ _ => rfl)
+  have h₂ := altQuant_gSem (B.eval x.length) c hc x k ex V
+  refine h₁.trans (h₂.symm.trans ?_)
+  apply altQuant_congr (fun _ => B.eval x.length) B.eval x x rfl k ex
+  intro ws hws
+  have hl : (cw (bitEncode (x,ws))).length = c := by simp [cw, c, fstW_pair]
+  rw [gRaw_encode cw check x ws c hl k 0 ex (by omega)]
+  simp only [check, V, fstW_pair, tail_pair, ← hws, readW_encode]
+
+/-- **Polynomial-time preimages preserve each existential hierarchy level.** For binary
+languages $A,B$ and any natural $k$, suppose $B\in\Sigma_k^p$ and there is a deterministic
+polynomial-time map $f$ with $A(x)=B(f(x))$ on every word. Then $A\in\Sigma_k^p$. A level-$k$
+verifier here uses $k$ alternating blocks starting existentially, each ranging over words up to
+a polynomial length bound, followed by a polynomial-time Boolean predicate.
+
+Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
+8 January 2007 web draft, proof of Claim 5.7, p. 94,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The proof uses closure under polynomial
+reductions. The verifier with upper-bounded blocks and explicit length guards, including
+level zero, is proved here. -/
+theorem _root_.Cslib.Complexity.Classes.sigmaK_of_polyManyOneRed {k : ℕ} {A B : DecisionProblem}
+    (h : Cslib.Complexity.PolyManyOneRed A B) (hB : B ∈ SigmaK k) : A ∈ SigmaK k := by
+  obtain ⟨f, hf, spec⟩ := h
+  obtain ⟨p, R, hR, sem⟩ := hB
+  obtain ⟨q, T, hT, he⟩ := preimage_blocks hf p k true hR
+  exact ⟨q, T, hT, fun x => (spec x) ▸ (sem (f x)).trans (he x)⟩
+
+/-- **A complete binary language collapses the polynomial hierarchy to its own level.**
+Suppose $B$ lies in the $k$th existential polynomial-hierarchy level, and every binary language
+in the polynomial hierarchy has a polynomial-time many-one reduction to $B$. Then the whole
+hierarchy equals $\Sigma_k^p$. A many-one reduction maps each input to one target word and
+preserves membership in both directions. The hierarchy is the union over the finite levels.
+
+Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
+8 January 2007 web draft, Claim 5.7, p. 94, <https://theory.cs.princeton.edu/complexity/book.pdf>.
+The text concludes collapse to some level that contains the complete language. The statement
+with a specified level $k$, including $k=0$, is proved here. -/
+theorem _root_.Cslib.Complexity.Classes.ph_eq_level_of_complete {k : ℕ} {B : DecisionProblem}
+    (hB : B ∈ SigmaK k) (hard : ∀ A ∈ PH, Cslib.Complexity.PolyManyOneRed A B) : PH = SigmaK k :=
+  Set.Subset.antisymm (fun A hA => sigmaK_of_polyManyOneRed (hard A hA) hB)
+    (fun _ h => Set.mem_iUnion.mpr ⟨k, h⟩)
+
+/-- **Existence of a complete problem implies a finite-level collapse.** Suppose there is a
+binary language in the polynomial hierarchy to which every binary language in that hierarchy
+reduces by a deterministic polynomial-time many-one map. Then some finite existential level
+$\Sigma_k^p$ equals the entire hierarchy. No assumption is made about $\mathsf P=\mathsf{NP}$.
+
+Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
+8 January 2007 web draft, Claim 5.7, p. 94, <https://theory.cs.princeton.edu/complexity/book.pdf>.
+The source states collapse if a PH-complete language exists; this is proved here for the
+machine-checked bitstring many-one relations and bounded-witness hierarchy. -/
+theorem _root_.Cslib.Complexity.Classes.exists_level_of_ph_complete
+    (hc : ∃ B ∈ PH, ∀ A ∈ PH, Cslib.Complexity.PolyManyOneRed A B) : ∃ k, PH = SigmaK k := by
+  obtain ⟨B, hb, h⟩ := hc
+  obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hb
+  exact ⟨k, ph_eq_level_of_complete hk h⟩
 
 end Cslib.PolynomialHierarchyCollapseWanted
