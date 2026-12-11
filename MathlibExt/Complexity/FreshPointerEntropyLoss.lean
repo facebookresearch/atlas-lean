@@ -48,10 +48,8 @@ This quantifies the choice of a coordinate without assuming that the remaining t
 are independent.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 6, Claims 6.18–6.19, pp. 90–91.
-The conclusion is the coordinate-selection step for uniform unconstrained table inputs,
-not the full lower bound on communication rounds. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem fresh_pointer_entropy_loss {n : ℕ} [NeZero n] {V : Type*} [Fintype V]
     (F : Finset (Fin n → V)) (non : F.Nonempty) (seen : Finset (Fin n)) (hs : 16 * seen.card ≤ n)
     (q : PMF (Fin n)) (tv : (∑ i, |(q i).toReal - 1 / n|) / 2 ≤ 1 / 4) :
