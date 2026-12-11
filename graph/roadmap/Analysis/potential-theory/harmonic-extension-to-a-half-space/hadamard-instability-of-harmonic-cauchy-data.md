@@ -21,6 +21,7 @@ The same modes give a wave-equation example. In spatial dimension $n\ge2$, put $
 - [The Euclidean plane](r2.md): the upper half-plane consists of the pairs $(x,y)$ with $y>0$.
 - [Laplacian](../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md): harmonic means that the sum of the two pure spatial second derivatives is zero.
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md): the second trace is the derivative in the increasing $y$ direction, evaluated at the boundary using the displayed smooth formula.
+- [Extended supremum norm on a set](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): measure each trace on the whole boundary line with this norm. The value trace has norm zero and the inward derivative trace has norm $1/j$; the solution norm on the line $y=b$ is the supremum displayed above.
 
 ## Proof depends on
 
