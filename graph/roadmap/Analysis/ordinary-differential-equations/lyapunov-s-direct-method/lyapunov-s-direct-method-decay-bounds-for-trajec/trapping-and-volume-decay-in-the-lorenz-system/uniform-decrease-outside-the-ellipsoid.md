@@ -16,7 +16,7 @@ Fix $\sigma,r,b>0$. There exists $\delta>0$ such that at every point $u\notin E_
 
 ## Expansion
 
-Attach the compact-level argument separating the closed complement of $E_1$ from the nonnegative-derivative ellipsoid, using the quadratic expression in (8.26), §8.2, p. 236.
+Attach attainment of the positive minimum of $rx^2+y^2+b(z-r)^2-br^2$ on $\{L\ge M+1\}$, using its growth at infinity to reduce to a compact sublevel in the argument after (8.26), §8.2, p. 236.
 
 ## Sources
 

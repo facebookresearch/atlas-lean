@@ -16,8 +16,12 @@ $$
 
 - [Lorenz system with positive parameters](lorenz-system-with-positive-parameters.md)
 - [Shifted quadratic function for the Lorenz system](shifted-quadratic-function.md)
-- [Ellipsoid with centre $a$ and matrix $A$](../../../../convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
-- [Least upper bound of a subset](../../../../../Order/ordered-sets/supremum.md)
+- [Ellipsoid with centre $a$ and matrix $A$](../../../../convex-analysis-and-variations/ellipsoid-method/ellipsoid.md): the closed set $E$ in the maximum; $E_1$ is given by a strict inequality.
+
+## Proof depends on
+
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): $E$ is a nonempty compact ellipsoid in $\mathbb R^3$.
+- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous function $L$ attains its maximum on $E$.
 
 ## Sources
 
