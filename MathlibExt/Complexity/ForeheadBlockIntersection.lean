@@ -64,10 +64,8 @@ single decoder recovers the exact intersection size from the messages. Longer in
 use these messages separately on each short block.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Claim 4.1 and its block protocol, pp. 53–54.
-The source uses visible weight histograms for short blocks; the integer messages here give
-an alternative proof of recovery. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem forehead_block_intersection (k n : ℕ) (short : 2 * n < 2 ^ k) :
     ∃ (M : Fin k → (Fin k → Fin n → Bool) → ℤ) (decode : ℤ → ℕ),
       (∀ i X Y, (∀ j,j≠i → X j=Y j) → M i X=M i Y) ∧
