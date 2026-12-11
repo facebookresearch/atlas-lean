@@ -144,7 +144,6 @@ private theorem singleLeaf_mem (outer : Bool) (f : Family) : singleLeaf.InFamily
     | tail _ h => exact h.elim
   · intro v
     rw [Subsingleton.elim v singleLeaf.root]
-    exact .refl
   · intro _
     refine ⟨fun _ => 0, fun _ _ _ => Subsingleton.elim _ _, fun _ => 0, ?_⟩
     intro e

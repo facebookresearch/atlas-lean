@@ -137,9 +137,9 @@ theorem constants_enclosed (o : Bool) (f : Family) :
     dsimp [hi]; apply div_le_div₀ ((hnum.trans hn).trans hn') hn' (by positivity) (by gcongr)
   have hρ := hlo.trans_le hr
   have hD : d ≤ (1+w) * slope o f w :=
-    mul_le_mul (add_le_add_left haw 1) (sm ha haw) (sp ha) (by positivity)
+    mul_le_mul (add_le_add_right haw 1) (sm ha haw) (sp ha) (by positivity)
   have hD' : (1+w) * slope o f w ≤ D :=
-    mul_le_mul (add_le_add_left hwb 1) (sm hw hwb) (sp hw) (by positivity)
+    mul_le_mul (add_le_add_right hwb 1) (sm hw hwb) (sp hw) (by positivity)
   have hpos := hd.trans_le hD
   have he : 0 < ε := by norm_num [ε]
   change 0 < ρ ∧ |Real.sqrt (ρ / ((1+w)*deriv (criticalLoad o f) w)) - C| < ε ∧
