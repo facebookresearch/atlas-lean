@@ -34,9 +34,10 @@ private theorem dFund {U : Mat n} (hu : IsUnit (1 - U)) :
   rw [hu.unit_spec] at h
   convert! h.comp U ((hasFDerivAt_id U).const_sub 1) using 1
   · ext X i j
-    simp [nonsing_inv_eq_ringInverse, Function.comp_def]
+    simp [nonsing_inv_eq_ringInverse]
   · ext H i j
-    simp [mulLeftRight_apply, Matrix.coe_units_inv, hu.unit_spec]
+    change ((1 - U)⁻¹ * H * (1 - U)⁻¹) i j = -(↑hu.unit⁻¹ * (-H) * ↑hu.unit⁻¹) i j
+    simp [Matrix.coe_units_inv, hu.unit_spec]
 
 /-- For any real stage-transition matrix `U` with `1 - U` invertible, the first differential
 of its fundamental matrix `N = (1 - U)⁻¹` in a matrix direction `H` is `N H N`. The mixed
@@ -71,7 +72,9 @@ theorem fundamental_variations (U : Matrix (Fin n) (Fin n) ℝ) (hu : IsUnit (1 
   have right := (d.mul_const' K).mul' d
   have q := congrArg (fun L : Mat n →L[ℝ] Mat n => L H)
     (left.fderiv.symm.trans (ee.fderiv_eq.trans right.fderiv))
-  simpa [mulLeftRight_apply, fund, mul_assoc, add_comm] using q
+  change 0 + fderiv ℝ (fderiv ℝ fund) U H K =
+    (N * K) * (N * H * N) + ((N * H * N) * K) * N at q
+  simpa only [zero_add, mul_assoc, add_comm, N] using q
 
 /-- Holding the survival matrix (and hence its fundamental matrix `N`) fixed, the
 lifetime-offspring matrix `F N` is linear in the fertility matrix `F`: its differential is

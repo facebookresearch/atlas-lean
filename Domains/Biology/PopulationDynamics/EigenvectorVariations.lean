@@ -12,7 +12,11 @@ public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 
 /-! # Right and left eigenvector sensitivities in the demographic normalization -/
@@ -78,7 +82,8 @@ theorem normalized_eigenvector_variations
     (f₀ := fun s => e ⬝ᵥ W s) (f₁ := fun _ => 1) he).mp M).unique (hasDerivAt_const t 1)
   have nv := Filter.EventuallyEq.self_of_nhds (f := fun s => V s ⬝ᵥ W s) (g := fun _ => 1) hn
   have ne := Filter.EventuallyEq.self_of_nhds (f := fun s => e ⬝ᵥ W s) (g := fun _ => 1) he
-  have el := Filter.EventuallyEq.self_of_nhds (f := fun s => V s ᵥ* A s) (g := fun s => l s • V s) hel
+  have el := Filter.EventuallyEq.self_of_nhds
+    (f := fun s => V s ᵥ* A s) (g := fun s => l s • V s) hel
   have dlam : deriv l t = V t ⬝ᵥ (deriv A t *ᵥ W t) := by
     have hh := congrArg (fun u => V t ⬝ᵥ u) dr
     simp only [dotProduct_add, dotProduct_smul, smul_eq_mul, nv, mul_one] at hh
