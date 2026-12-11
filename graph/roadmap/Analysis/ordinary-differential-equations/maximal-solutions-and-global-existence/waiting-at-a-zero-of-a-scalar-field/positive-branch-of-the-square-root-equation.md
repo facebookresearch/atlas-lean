@@ -15,6 +15,7 @@ This is the interval of the **positive branch**, not a claim that a solution sto
 
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Inverse function theorem](../../../calculus-in-normed-spaces/inverse-function-theorem.md): invert on the positive branch, where the derivative of the time coordinate does not vanish.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): for any positive solution through $c$, $(F_c\circ x)'=x'/\sqrt{x}=1$; the initial value gives $F_c(x(t))=t$ as in (1.21)–(1.22).
 
 ## Expansion
 
