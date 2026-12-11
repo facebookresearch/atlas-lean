@@ -308,12 +308,13 @@ private theorem minor_bound (t : PlaneTree α) : t.minorSum ≤ bitsBelow t.leav
 private theorem sackin_line (k : ℕ) (t : PlaneTree α) :
     (k + 1) * t.leaves.card ≤ t.sackinIndex + 2 ^ k := by
   induction k generalizing t with
-  | zero => cases t <;> simp [leaves, sackinIndex] <;> omega
+  | zero => cases t <;> simp [leaves, sackinIndex]; omega
   | succ k ih =>
     cases t with
     | leaf a => simpa [leaves, sackinIndex] using (Nat.lt_two_pow_self : k + 1 < 2 ^ (k + 1))
     | node l r =>
-      simp only [leaves, Multiset.card_add, sackinIndex, pow_succ, Nat.succ_mul, Nat.mul_add] at ih ⊢
+      simp only [leaves, Multiset.card_add, sackinIndex, pow_succ, Nat.succ_mul,
+        Nat.mul_add] at ih ⊢
       have := ih l
       have := ih r
       omega
@@ -409,7 +410,8 @@ private theorem within_band (n : ℕ) (hn : 0 < n) :
 the major sum are exactly those minimizing the Colless index.
 
 Sources: Knüver and Fischer, Proposition 9, doi:10.1007/s00026-026-00860-8. -/
-theorem minimizes_majorSum_iff (t : PlaneTree α) : Minimizes majorSum t ↔ Minimizes collessIndex t :=
+theorem minimizes_majorSum_iff (t : PlaneTree α) :
+    Minimizes majorSum t ↔ Minimizes collessIndex t :=
   let h := within_band _ (card_pos t)
   (optima t _ h.1 h.2).2
 
@@ -429,7 +431,8 @@ Sources: Knüver and Fischer, Proposition 3, doi:10.1007/s00026-026-00860-8. -/
 theorem minCollessSubSackin_recurrence (n : ℕ) :
     minCollessSubSackin 0 = 0 ∧ minCollessSubSackin 1 = 0 ∧
     minCollessSubSackin (2 * n) = 2 * minCollessSubSackin n - 2 * n ∧
-    minCollessSubSackin (2 * n + 1) = minCollessSubSackin (n + 1) + minCollessSubSackin n - 2 * n := by
+    minCollessSubSackin (2 * n + 1) =
+      minCollessSubSackin (n + 1) + minCollessSubSackin n - 2 * n := by
   refine ⟨rfl, rfl, ?_, ?_⟩ <;> simp only [min_eq_bits, bits_even, bits_odd,
     Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] <;> ring
 
@@ -503,7 +506,8 @@ theorem minCollessSubSackin_closed {n : ℕ} (hn : 0 < n) :
   by_cases h1 : n = 1
   · subst n; norm_num [min_eq_bits, bitsBelow, Nat.clog_of_right_le_one]
   let k := Nat.clog 2 n - 1
-  have hk : Nat.clog 2 n = k + 1 := by dsimp [k]; have := Nat.clog_pos one_lt_two (by omega : 1 < n); omega
+  have hk : Nat.clog 2 n = k + 1 := by
+    dsimp [k]; have := Nat.clog_pos one_lt_two (by omega : 1 < n); omega
   have hlo : 2 ^ k < n := Nat.pow_pred_clog_lt_self 2 (by omega)
   have hhi := Nat.le_pow_clog one_lt_two n
   rw [hk] at hhi ⊢
@@ -671,11 +675,15 @@ theorem optimal_partitions_iff (t : PlaneTree α) :
   · intro h; have := h s hs; omega
   · intro e u hu; have h := minor_bound u; rw [hu] at h; omega
 
-private def full (a : α) : ℕ → PlaneTree α
-  | 0 => .leaf a
-  | k + 1 => .node (full a k) (full a k)
+/-- The fully balanced binary drawing of height `k` with all leaves labeled `a`: height zero
+is one leaf, and each successive height joins two copies of the preceding drawing.
 
-private theorem full_depth (a : α) (k : ℕ) : (full a k).AllLeavesAtDepth k := by
+Sources: Knüver and Fischer, §2.1, doi:10.1007/s00026-026-00860-8. -/
+def fullyBalancedDrawing (a : α) : ℕ → PlaneTree α
+  | 0 => .leaf a
+  | k + 1 => .node (fullyBalancedDrawing a k) (fullyBalancedDrawing a k)
+
+private theorem full_depth (a : α) (k : ℕ) : (fullyBalancedDrawing a k).AllLeavesAtDepth k := by
   induction k with
   | zero => exact .leaf a
   | succ k ih => exact .node ih ih
@@ -739,7 +747,11 @@ theorem AllLeavesAtDepth.subtreeSums {t : PlaneTree α} {k : ℕ} (h : t.AllLeav
   have p := bits_pow k
   cases k with
   | zero => simp_all
-  | succ k => rw [pow_succ, Nat.mul_assoc, Nat.mul_left_comm] at p; simp only [Nat.add_sub_cancel]; omega
+  | succ k =>
+    have e : 2 ^ (k + 1) * (k + 1) = 2 * (2 ^ k * (k + 1)) := by rw [pow_succ', Nat.mul_assoc]
+    rw [e] at p
+    simp only [Nat.add_sub_cancel]
+    omega
 
 private def comb (a : α) : ℕ → PlaneTree α
   | 0 => .leaf a
@@ -777,7 +789,8 @@ private theorem balanced_extrema (t : PlaneTree α) (k : ℕ) (hn : t.leaves.car
   rw [minimizes_majorSum_iff]
   constructor <;> constructor
   · intro h
-    exact allLeavesAtDepth_iff.mpr ⟨Nat.eq_zero_of_le_zero ((h _ cn).trans_eq hs.collessIndex_eq_zero), hn⟩
+    exact allLeavesAtDepth_iff.mpr
+      ⟨Nat.eq_zero_of_le_zero ((h _ cn).trans_eq hs.collessIndex_eq_zero), hn⟩
   · intro h u _; rw [h.collessIndex_eq_zero]; exact Nat.zero_le _
   · intro h
     apply dyadic_minor hn
@@ -812,9 +825,130 @@ theorem subtreeSum_balance_indices :
     refine ⟨fun t => ?_, fun t k hn => ?_⟩
     · simpa only [Minimizes, neg_le_neg_iff, Int.ofNat_le] using (caterpillar_extrema t).2
     · simpa only [Minimizes, neg_le_neg_iff, Int.ofNat_le] using (balanced_extrema t k hn).2
-  have signed : HasImbalanceExtrema (fun t : PlaneTree α => (t.collessIndex : ℤ) - t.sackinIndex) := by
+  have signed : HasImbalanceExtrema
+      (fun t : PlaneTree α => (t.collessIndex : ℤ) - t.sackinIndex) := by
     simpa only [HasImbalanceExtrema, Minimizes, (subtreeSum_differences _).2.1, neg_mul,
       neg_le_neg_iff, mul_le_mul_iff_right₀ (by decide : (0 : ℤ) < 2)] using minor
   exact ⟨major, signed, minor, by simpa only [neg_sub] using signed⟩
+
+/-- For a positive leaf count `n`, the echelon tree is a leaf at `n = 1`. Otherwise join the
+fully balanced tree on `p = 2^(⌈log₂ n⌉−1)` leaves to the echelon tree on `n−p` leaves.
+
+Sources: Knüver and Fischer, §2.1 and Proposition 4, doi:10.1007/s00026-026-00860-8. -/
+def echelonTree (n : {m : ℕ // 0 < m}) : PlaneTree Unit :=
+  if h : 1 < n.val then
+    let k := Nat.clog 2 n.val - 1
+    .node (fullyBalancedDrawing () k)
+      (echelonTree ⟨n.val - 2 ^ k, Nat.sub_pos_of_lt (Nat.pow_pred_clog_lt_self 2 h)⟩)
+  else .leaf ()
+termination_by n.val
+decreasing_by
+  apply Nat.sub_lt n.property (Nat.two_pow_pos _)
+
+private theorem echelon_spec (n : {m : ℕ // 0 < m}) :
+    (echelonTree n).leaves.card = n.val ∧ (echelonTree n).minorSum = bitsBelow n.val := by
+  rw [echelonTree]
+  split
+  · rename_i h
+    let k := Nat.clog 2 n.val - 1
+    have hk : Nat.clog 2 n.val = k + 1 := by dsimp [k]; have := Nat.clog_pos one_lt_two h; omega
+    have hp : 2 ^ k < n.val := Nat.pow_pred_clog_lt_self 2 h
+    have hu := Nat.le_pow_clog one_lt_two n.val
+    rw [hk, pow_succ] at hu
+    let r : {m : ℕ // 0 < m} := ⟨n.val - 2 ^ k, Nat.sub_pos_of_lt hp⟩
+    have ih := echelon_spec r
+    have hh := full_depth () k
+    change (node (fullyBalancedDrawing () k) (echelonTree r)).leaves.card = n.val ∧ _
+    simp only [leaves, Multiset.card_add, hh.card_leaves, ih.1, minor_node, depth_minor hh, ih.2]
+    have e : 2 ^ k + r.val = n.val := by dsimp [r]; omega
+    have le : r.val ≤ 2 ^ k := by dsimp [r]; omega
+    exact ⟨e, by simpa only [min_eq_right le, e] using (bits_shift k r.val le).symm⟩
+  · rename_i h
+    have he : n.val = 1 := by have := n.property; omega
+    rw [he]; exact ⟨rfl, rfl⟩
+termination_by n.val
+decreasing_by exact Nat.sub_lt n.property (Nat.two_pow_pos _)
+
+/-- For each positive `n`, the `n`-leaf echelon tree minimizes Colless minus Sackin and
+maximizes the minor sum among all shapes of the same size.
+
+Sources: Knüver and Fischer, Proposition 4, doi:10.1007/s00026-026-00860-8. -/
+theorem echelonTree_optimal (n : {m : ℕ // 0 < m}) :
+    (echelonTree n).leaves.card = n.val ∧
+    Minimizes (fun t => (t.collessIndex : ℤ) - t.sackinIndex) (echelonTree n) ∧
+    Minimizes (fun t => -(t.minorSum : ℤ)) (echelonTree n) := by
+  obtain ⟨hn, hm⟩ := echelon_spec n
+  have h := (partitions_iff _).mpr (hn ▸ hm : (echelonTree n).minorSum = _)
+  exact ⟨hn, (optimal_partitions_iff _).1.mpr h, (optimal_partitions_iff _).2.mpr h⟩
+
+/-- A path from a subtree to the root, listed bottom-up. At each step join the current tree
+to the sibling in the frame, on the left for `true` and on the right for `false`.
+
+Sources: Knüver and Fischer, §2.1 (locality), doi:10.1007/s00026-026-00860-8. -/
+def plugSubtree : List (Bool × PlaneTree α) → PlaneTree α → PlaneTree α
+  | [], t => t
+  | (true, r) :: p, t => plugSubtree p (.node t r)
+  | (false, l) :: p, t => plugSubtree p (.node l t)
+
+private theorem local_sums (p : List (Bool × PlaneTree α)) (s t : PlaneTree α)
+    (h : s.leaves.card = t.leaves.card) :
+    (plugSubtree p s).majorSum + t.majorSum = (plugSubtree p t).majorSum + s.majorSum ∧
+    (plugSubtree p s).minorSum + t.minorSum = (plugSubtree p t).minorSum + s.minorSum := by
+  induction p generalizing s t with
+  | nil => exact ⟨add_comm _ _, add_comm _ _⟩
+  | cons f p ih =>
+    obtain ⟨b, u⟩ := f
+    cases b with
+    | false =>
+      have eq := ih (node u s) (node u t) (by simp [leaves, h])
+      simp only [plugSubtree]
+      simp only [major_node, minor_node, h] at eq; omega
+    | true =>
+      have eq := ih (node s u) (node t u) (by simp [leaves, h])
+      simp only [plugSubtree]
+      simp only [major_node, minor_node, h] at eq; omega
+
+/-- Replacing any pending subtree of a finite rooted binary tree by another with the same
+number of leaves changes each of the two sums and both signed differences by just the change
+on the replaced subtree. Frames in `p` describe all siblings on the path to the root.
+
+Sources: Knüver and Fischer, Propositions 7 and 11, doi:10.1007/s00026-026-00860-8. -/
+theorem subtreeSums_local (p : List (Bool × PlaneTree α)) (s t : PlaneTree α)
+    (h : s.leaves.card = t.leaves.card) :
+    let u := plugSubtree p s
+    let v := plugSubtree p t
+    (u.majorSum : ℤ) - v.majorSum = (s.majorSum : ℤ) - t.majorSum ∧
+    (u.minorSum : ℤ) - v.minorSum = (s.minorSum : ℤ) - t.minorSum ∧
+    ((u.collessIndex : ℤ) - u.sackinIndex) - ((v.collessIndex : ℤ) - v.sackinIndex) =
+      ((s.collessIndex : ℤ) - s.sackinIndex) - ((t.collessIndex : ℤ) - t.sackinIndex) ∧
+    ((u.sackinIndex : ℤ) - u.collessIndex) - ((v.sackinIndex : ℤ) - v.collessIndex) =
+      ((s.sackinIndex : ℤ) - s.collessIndex) - ((t.sackinIndex : ℤ) - t.collessIndex) := by
+  dsimp only
+  have := local_sums p s t h
+  simp only [(subtreeSum_differences _).2.1, (subtreeSum_differences _).2.2]; omega
+
+/-- Count the visits of the single-pass profile algorithm on a finite rooted binary tree:
+a leaf costs one visit, and a fork costs one in addition to the visits to its two children.
+
+Sources: Knüver and Fischer, Propositions 6 and 10, doi:10.1007/s00026-026-00860-8.
+The exact visit count for this evaluation is derived here. -/
+def profileVisits : PlaneTree α → ℕ
+  | .leaf _ => 1
+  | .node l r => profileVisits l + profileVisits r + 1
+
+/-- On a finite rooted binary tree with `n` leaves the profile computation visits `2n−1`
+vertices. Its symmetric binary recursion does constant work per visit in the unit-cost
+arithmetic model; the two signed differences use just the minor coordinate of its result.
+
+Sources: Knüver and Fischer, Propositions 6, 8, 10 and 12, doi:10.1007/s00026-026-00860-8.
+The exact visit count is derived here. -/
+theorem profileVisits_eq (t : PlaneTree α) : t.profileVisits = 2 * t.leaves.card - 1 := by
+  induction t with
+  | leaf a => rfl
+  | node l r hl hr =>
+    simp only [profileVisits, leaves, Multiset.card_add, hl, hr]
+    have := card_pos l
+    have := card_pos r
+    omega
 
 end MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
