@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.Approximation.MaxTwoSatRelaxation
 public import CSLibExt.Complexity.NPComplete.MaxTwoSatDefs
 public import MathlibExt.Combinatorics.Optimization.GoemansWilliamsonConstant
