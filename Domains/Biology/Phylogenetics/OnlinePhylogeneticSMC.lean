@@ -13,6 +13,9 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Probability.Kernel.Invariance
+public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
+public import Mathlib.Probability.Kernel.Representation
+public import MathlibExt.Probability.Quantile
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -136,9 +139,9 @@ Sources: Dinh, Darling and Matsen, arXiv:1610.08148, §2.2 and proof of Lemma 4.
 noncomputable def particleMean {T : Type*} {k : ℕ} (w φ : T → ℝ) (x : Fin k → T) : ℝ :=
   (∑ i, w (x i) * φ (x i)) / ∑ i, w (x i)
 
-/-- For a finite tree cloud `x` with weight function `w`, evaluating its self-normalized
-measure on `w` gives the sum of its weights divided by the ESS. This algebraic identity also
-holds when either denominator is zero, with Lean's division convention.
+/-- For arbitrary real weights on a finite tree cloud, the self-normalized weight average equals
+its total weight divided by its ESS, even at a zero denominator by totalized division. It is
+an expectation under the resampling probabilities when weights are nonnegative with positive sum.
 
 Sources: Dinh, Darling and Matsen, arXiv:1610.08148, proof of Theorem 6.1. -/
 theorem particleMean_weight_eq_sum_div_ess {T : Type*} {k : ℕ} (w : T → ℝ) (x : Fin k → T) :
@@ -293,7 +296,9 @@ noncomputable def generationWeight (u : ∀ n, T n → ℝ) (ρ : ∀ n, T (n + 
 cloud starts with `initial(m)` and recursively mixes `offspringLaw` against the preceding cloud
 law. Conditional on that cloud, its successors are independent draws after multinomial
 selection, move `P` and attachment `Q`; no unconditional independence is imposed. The sampling
-interpretation requires positive counts, Markov kernels and nonnegative measurable weights.
+interpretation requires a probability measure `initial(m)`, positive counts, Markov kernels and
+nonnegative measurable weights. The usual proportional selection requires positive total weight;
+the zero-total extension uses uniform selection.
 
 Sources: Dinh, Darling and Matsen, arXiv:1610.08148, §2.2, Figure 1 and Lemma 4.1. -/
 noncomputable def cloudLaw (w : ∀ n, T n → ℝ) (P : ∀ n, Kernel (T n) (T n))
@@ -305,18 +310,84 @@ noncomputable def cloudLaw (w : ∀ n, T n → ℝ) (P : ∀ n, Kernel (T n) (T 
 
 end Generations
 
-/-- The initial cloud is either a single deterministic state with point-mass target, or the
-first `k(m)` observations of a stationary ergodic path with the target as its time-zero
-marginal and `k(m) → ∞`. The singleton represents the empty tree; the path formulation
-includes stationary ergodic MCMC ensembles and does not require independent initial particles.
+/-- The seed is a point-mass singleton, or a growing prefix from a probability path law `B`
+after a fixed burn-in `d`. The shifted law must be absolutely continuous with respect to a
+stationary shift-ergodic probability path law `S` whose coordinate-zero marginal is the target.
+The actual time-zero marginal of `B` need not be the target. A stationary ergodic start takes
+`B=S` and `d=0`; an absolutely continuous nonstationary start also needs no burn-in. The
+condition transfers almost-sure ergodic events and does not posit convergence of later clouds.
 
-Sources: Dinh, Darling and Matsen, arXiv:1610.08148, initialization before Theorem 4.2;
-the stationary path-law formulation is used here. -/
+Sources: Dinh, Darling and Matsen, doi:10.1093/sysbio/syx087, Theorem 10 (initialization);
+the dominated path-law condition is a sufficient model here, not a necessity in the source. -/
 def IsSamplerStart {T : Type*} [MeasurableSpace T] (π : Measure T) (k : ℕ → ℕ)
     (initial : ∀ m, Measure (Fin (k m) → T)) : Prop :=
   (∃ root, π = Measure.dirac root ∧ ∀ m, k m = 1 ∧ initial m = Measure.dirac (fun _ ↦ root)) ∨
-    ∃ B : Measure (ℕ → T), IsProbabilityMeasure B ∧ Ergodic (fun x j ↦ x (j + 1)) B ∧
-      B.map (fun x ↦ x 0) = π ∧ Tendsto k atTop atTop ∧
-      ∀ m, initial m = B.map (fun x (i : Fin (k m)) ↦ x i.val)
+    ∃ (B S : Measure (ℕ → T)) (d : ℕ), IsProbabilityMeasure B ∧ IsProbabilityMeasure S ∧
+      Ergodic (fun x j ↦ x (j + 1)) S ∧ S.map (fun x ↦ x 0) = π ∧
+      B.map (fun x j ↦ x (j + d)) ≪ S ∧ Tendsto k atTop atTop ∧
+      ∀ m, initial m = B.map (fun x (i : Fin (k m)) ↦ x (i.val + d))
+
+/-- For a stationary shift-ergodic probability path law with target time-zero marginal and
+`k(m) → ∞`, its prefixes of lengths `k(m)` satisfy the sampler initialization without burn-in.
+
+Sources: Dinh, Darling and Matsen, doi:10.1093/sysbio/syx087, Theorem 10 (stationary case). -/
+theorem isSamplerStart_of_stationary {T : Type*} [MeasurableSpace T] (B : Measure (ℕ → T))
+    [IsProbabilityMeasure B] (π : Measure T) (k : ℕ → ℕ) (he : Ergodic (fun x j ↦ x (j + 1)) B)
+    (hπ : B.map (fun x ↦ x 0) = π) (hk : Tendsto k atTop atTop) :
+    IsSamplerStart π k (fun m ↦ B.map (fun x (i : Fin (k m)) ↦ x i.val)) := by
+  refine Or.inr ⟨B, B, 0, inferInstance, inferInstance, he, hπ, ?_, hk, fun _ ↦ rfl⟩
+  change B.map id ≪ B
+  rw [Measure.map_id]
+
+/-- Given a probability law `L` on a nonempty standard Borel cloud space and a measurable real
+readout `s`, use two independent uniform coordinates. The first selects the common quantile of
+`s` under `L`; the second samples a whole cloud from its conditional law given that value.
+Using the same pair at every budget specifies a coupling for this fixed readout, not a claim
+about independent reruns or a coupling that works simultaneously for every readout. The map is
+defined for any `s`; measurability is needed for the probability interpretation.
+
+Sources: construction here using inverse-transform sampling and regular conditional laws;
+R. Durrett, *Probability: Theory and Examples*, 5th ed., Theorem 3.2.8; O. Kallenberg,
+*Foundations of Modern Probability*, 3rd ed., Lemma 4.22. -/
+noncomputable def coupledCloud {C : Type*} [Nonempty C] [MeasurableSpace C] [StandardBorelSpace C]
+    (L : Measure C) (hL : IsProbabilityMeasure L) (s : C → ℝ) (ω : unitInterval × unitInterval) : C :=
+  letI := hL
+  let κ := (L.map (fun x ↦ (s x, x))).condKernel
+  (Kernel.exists_measurable_map_eq_unitInterval κ).choose (cdfQuantile (L.map s) (ω.1 : ℝ)) ω.2
+
+/-- When `L` is a probability measure on a nonempty standard Borel cloud space and the real
+readout is measurable, sampling a whole cloud with the two independent uniform coordinates
+preserves its entire law `L`, not just the distribution of the readout.
+
+Sources: derived here by inverse-transform sampling and disintegration; O. Kallenberg,
+*Foundations of Modern Probability*, 3rd ed., Lemma 4.22 and Theorem 8.5. -/
+theorem map_coupledCloud {C : Type*} [Nonempty C] [MeasurableSpace C] [StandardBorelSpace C]
+    (L : Measure C) (hL : IsProbabilityMeasure L) (s : C → ℝ) (hs : Measurable s) :
+    volume.map (coupledCloud L hL s) = L := by
+  letI := hL
+  letI : IsProbabilityMeasure (L.map s) := (Measure.isProbabilityMeasure_map_iff hs.aemeasurable).2 hL
+  let J := L.map (fun x ↦ (s x, x))
+  let κ := J.condKernel
+  let f := (Kernel.exists_measurable_map_eq_unitInterval κ).choose
+  have hf := (Kernel.exists_measurable_map_eq_unitInterval κ).choose_spec
+  let U := fun z : unitInterval ↦ cdfQuantile (L.map s) (z : ℝ)
+  have hU : MeasurePreserving U volume (L.map s) :=
+    (show MeasurePreserving (cdfQuantile (L.map s)) _ _ from
+      ⟨measurable_cdfQuantile _, map_cdfQuantile_restrict_Icc _⟩).comp unitInterval.measurePreserving_coe
+  have hmap : Measurable (coupledCloud L hL s) :=
+    hf.1.comp ((hU.measurable.comp measurable_fst).prodMk measurable_snd)
+  have hfst : J.fst = L.map s := Measure.fst_map_prodMk hs measurable_id
+  have hsnd : J.snd = L := (Measure.snd_map_prodMk hs measurable_id).trans (Measure.map_id (μ := L))
+  calc
+    _ = κ ∘ₘ L.map s := by
+      ext A hA
+      rw [Measure.map_apply hmap hA, Measure.volume_eq_prod, Measure.prod_apply (hmap hA),
+        Measure.bind_apply hA κ.aemeasurable, ← hU.map_eq, lintegral_map (κ.measurable_coe hA) hU.measurable]
+      apply lintegral_congr
+      intro z
+      rw [← hf.2 (U z), Measure.map_apply hf.1.of_uncurry_left hA]
+      rfl
+    _ = J.snd := by rw [← hfst, ← Measure.snd_compProd, J.disintegrate κ]
+    _ = L := hsnd
 
 end Domains.Biology.Phylogenetics.OnlineSMC
