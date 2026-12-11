@@ -2081,12 +2081,12 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       change (timedBlock M lo hi η s period).bind _ = _
       rw [ht] at act
       rw [act]
-      simp only [handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _)]
       have el : period - left = used := by dsimp [left]; omega
-      change ((ticks (idleTick lo hi η) left (upperStart m false
+      change ((ticks (idleTick lo hi η) left (handoffFrame m 0
         {s with input := clockInputDuring false (period-left) s.input}) left).bind _) = _
-      rw [el, ha, pad_snapshot hη hh]
-      rfl
+      rw [el, ha, handoff_eq m 0 _ le_rfl, pad_snapshot hη hh]
+      simp only [threshold, show ¬ (1 : ℚ) ≤ 0 by norm_num, decide_false, Bool.false_and,
+        upper_false]; rfl
     exact ⟨_, rp, fun _ => rfl⟩
   | some p =>
     obtain ⟨a,d⟩ := p
@@ -2100,12 +2100,12 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       unfold runPeriod
       change (timedBlock M lo hi η s period).bind _ = _
       rw [act]
-      simp only [handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _)]
-      change (ticks (idleTick lo hi η) left (upperStart m
-        (threshold (residualPost M lo hi η s (some none)))
+      change (ticks (idleTick lo hi η) left (handoffFrame m
+        (residualPost M lo hi η s (some none))
         {snapshot lo η d (!b) with input := clockInputDuring true (period-left) s.input})
         left).bind _ = _
-      rw [show period-left = used by dsimp [left]; omega, he, pad_snapshot hη hh]
+      rw [show period-left = used by dsimp [left]; omega, he,
+        handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _), pad_snapshot hη hh]
       have it : Bool.not^[left] (Bool.not^[used] b) = Bool.not^[period] b := by
         rw [← Function.iterate_add_apply, show left + used = period by dsimp [left]; omega]
       simp only [Option.bind_some, it]; rfl
@@ -2116,12 +2116,12 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       unfold runPeriod
       change (timedBlock M lo hi η s period).bind _ = _
       rw [act]
-      simp only [handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _)]
-      change (ticks (idleTick lo hi η) left (upperStart m
-        (threshold (residualPost M lo hi η s (some (some bit))))
+      change (ticks (idleTick lo hi η) left (handoffFrame m
+        (residualPost M lo hi η s (some (some bit)))
         {snapshot lo η d true with input := clockInputDuring false (period-left) s.input})
         left).bind _ = _
-      rw [show period-left = used by dsimp [left]; omega, he, pad_snapshot hη hh]
+      rw [show period-left = used by dsimp [left]; omega, he,
+        handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _), pad_snapshot hη hh]
       rfl
 
 private lemma period_step_encode {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
@@ -2281,5 +2281,41 @@ theorem fullPeriod_accepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
   · rintro ⟨i,c,hc,ha⟩
     obtain ⟨b,h⟩ := period_samples M h₀ h₁ hη hh w i
     exact ⟨i,snapshot lo η c b, by simpa only [hc, Option.map_some] using h, (accept c b).mpr ha⟩
+
+/-- Assume `0 < lo`, `hi < 1`, `0 < η`, `lo + mη ≤ hi`. For unread input `bit :: w`
+with no ε row and a matching regular row `r`, if its state/counter drive fills the longest
+slot of the period, there is no padding. The returned upper comparator is exactly the
+threshold of the tapped pre-final post-cell signal (not automatically false); the other
+coordinates encode the regular successor and its copy phase, with zero remaining ticks.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 9, 11, 13 and Theorem 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem fullPeriod_regular_noPadding {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
+    (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi)
+    (c : Config m k) (phase bit : Bool) (w : List Bool) (r : Row m k)
+    (hw : c.unread = bit :: w) (he : lookup M c none = none)
+    (hr : lookup M c (some bit) = some r)
+    (hlen : max 5 (3 * trainLength m r.src r.dst) = max 5 (3 * m)) :
+    let s := snapshot lo η c phase
+    let period := 18 + max 5 (3 * m)
+    runPeriod M lo hi η s = some ((some (some bit), upperStart m
+      (threshold (driveTap lo hi η s.control r).2)
+      (snapshot lo η (move c r w) (Bool.not^[period - 11] true))), 0) := by
+  let s := snapshot lo η c phase
+  have query (a : Option Bool) : clockedProbe M lo hi η s a = (lookup M c a).toList :=
+    (clockedProbe_eq M hη hh c phase a).trans
+      ((circuitProbe_spec M h₀ h₁ hη hh c phase a).trans (probe_snapshot M lo η hη c phase a))
+  have hs : s.input = readyInput (stackWeight c.unread) phase := rfl
+  have cost : (circuitBlock M lo hi η s).2 = 18 + max 5 (3 * m) := by
+    simp [circuitBlock, query, he, hr, hs, ports_ready, hw, hlen]
+  have ht : machineStep M c = some (some bit, move c r w) := by
+    simp [machineStep, he, hw, hr]
+  have h := period_on_snapshot M h₀ h₁ hη hh c phase
+  dsimp only at h
+  rw [ht] at h
+  change runPeriod M lo hi η s = some ((some (some bit),
+    upperStart m (_ && decide (_ = 0)) (snapshot lo η (move c r w) _)), 0) at h
+  change runPeriod M lo hi η s = _
+  simpa only [cost, Nat.sub_self, decide_true, Bool.and_true, Option.isNone_some, Bool.false_eq_true,
+    ↓reduceIte, Function.iterate_zero, id_eq, residualPost, query, hr, Option.toList_some] using h
 
 end STDPCounterMachine

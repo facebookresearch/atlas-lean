@@ -121,3 +121,40 @@ example : ∃ i s, sample (periodStep acceptsZero (1/4) (3/4) (1/4))
   apply (fullPeriod_accepts_iff acceptsZero (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) [false]).mpr
   exact ⟨1, finalZero, rfl, rfl, rfl, rfl⟩
+
+-- Two increasing triples fill six drive ticks after a regular probe, hence 24 ticks exactly.
+-- At tick 23 post spikes; at tick 24 the registered upper comparator is high, even though
+-- the state pair is silent. Removing this last comparator pulse would invalidate this test.
+private def jumpRow : Row 2 1 := ⟨0, some false, fun _ => false, 2, fun _ => .stay⟩
+
+private def jump : Machine 2 1 where
+  rows := [jumpRow]
+  final q := decide (q = 2)
+  uniqueKey := by simp
+  distinctRows := by simp
+  exclusive := by simp [jumpRow]
+
+private def jumpStart := snapshot (1/4) (1/4) (initial 2 1 [false]) true
+private def jumpFinish : Config 2 1 := ⟨2, [], fun _ => 0⟩
+
+private theorem jumpTap : (driveTap (1/4) (3/4) (1/4) jumpStart.control jumpRow).2 = 1 := by
+  norm_num [driveTap, tappedChain, tappedTick, stateTick, jumpStart, snapshot, initial,
+    jumpRow, triggerIndex, trainLength, Nat.dist, statePlasticity, spike, sigmoid, min_def, max_def]
+
+private theorem jumpEndpoint : runPeriod jump (1/4) (3/4) (1/4) jumpStart =
+    some ((some (some false), upperStart 2 true (snapshot (1/4) (1/4) jumpFinish false)), 0) := by
+  have h := fullPeriod_regular_noPadding jump (lo := 1/4) (hi := 3/4) (η := 1/4)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (initial 2 1 [false])
+    true false [] jumpRow rfl (by rfl) (by rfl) (by decide)
+  change runPeriod jump (1/4) (3/4) (1/4) jumpStart = some ((some (some false), upperStart 2
+    (threshold (driveTap (1/4) (3/4) (1/4) jumpStart.control jumpRow).2)
+    (snapshot (1/4) (1/4) jumpFinish false)), 0) at h
+  rw [jumpTap] at h
+  simpa only [threshold, le_refl, decide_true] using h
+
+example : ∃ f, runPeriod jump (1/4) (3/4) (1/4) jumpStart = some ((some (some false), f), 0) ∧
+    f.probe.upper jumpRow = true ∧ f.probe.lower jumpRow = false ∧ f.probe.out jumpRow = false ∧
+    f.probe.state.weight = 3/4 ∧ (f.probe.counters 0).weight = 0 ∧ f.input.c14 = 0 := by
+  refine ⟨_, jumpEndpoint, rfl, rfl, rfl, ?_, ?_, rfl⟩
+  · norm_num [upperStart, quietStart, snapshot, jumpFinish]
+  · norm_num [upperStart, quietStart, snapshot, jumpFinish, restingCounter, counterWeight]
