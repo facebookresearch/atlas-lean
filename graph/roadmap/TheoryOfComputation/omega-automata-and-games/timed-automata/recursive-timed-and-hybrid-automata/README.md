@@ -4,6 +4,7 @@ Recursive automata can save real-valued variables across a call. In a reachabili
 
 - [Recursive hybrid automata and their reachability games](recursive-hybrid-automata-and-their-reachability.md)
 - [Reachability games with at most two glitch-free stopwatches are decidable](decidable-two-glitch-free-stopwatches.md)
+- [Reachability games on recursive state machines are decidable](decidable-recursive-state-machine-games.md)
 - [Region reduction for two glitch-free stopwatches](two-stopwatch-region-reduction.md)
 
 ## Undecidability reductions

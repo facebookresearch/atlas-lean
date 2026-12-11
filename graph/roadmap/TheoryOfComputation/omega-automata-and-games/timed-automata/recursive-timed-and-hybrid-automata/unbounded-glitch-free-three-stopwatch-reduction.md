@@ -4,7 +4,7 @@ The proof obligation for three glitch-free stopwatches is to encode a two-counte
 
 ## Construction to verify
 
-At entry to an instruction, $x=1/(2^c3^d)$ represents the counter values $c,d$ and $y=z=0$. The construction in the full version uses calls by value: the invoked component checks a chosen delay, and on return all three caller values are restored. For a zero test on $d$, the component tests for a power of two by repeated doubling. Verify the full range of inputs to the doubling and zero-test components, both exits of the test, and the preservation of the counters when it returns. Connect the instruction components and use the one-player reachability instance as a game with all choices assigned to the first player.
+At entry to an instruction, $x=1/(2^c3^d)$ represents the counter values $c,d$ and $y=z=0$. The construction in the full version uses calls by value: the invoked component checks a chosen delay, and on return all three caller values are restored. For a zero test on $d$, the proposed component attempts to recognize a power of two by repeated doubling. On the nonzero branch it remains to show that each required doubling can finish and that the component reaches the nonzero exit. Verify the zero exit separately, and show that return preserves the encoded counters in both cases. Connect the instruction components and use the one-player reachability instance as a game with all choices assigned to the first player.
 
 ## Depends on
 

@@ -2,9 +2,9 @@
 
 Consider a recursive automaton with at most two stopwatches. Each stopwatch has rate $0$ or $1$ at each location. Every box passes either all the stopwatches by value or all by reference. Given the automaton, a partition of its locations between two players, an initial location with empty call stack and specified nonnegative rational stopwatch values, and a set of final locations, there is an algorithm to decide whether the first player can force a visit to a final location. There is no deadline, and the stack need not be empty on reaching the target.
 
-## Proof sketch
+## Proof obligation
 
-The two-stopwatch construction uses finitely many regions of valuations. Its recursive state machine keeps the region at a call as part of the box on the stack. At return, passing all variables by value restores that whole region; passing all by reference uses the current region instead. This gives a finite description of a recursive game, not a finite bound on its stack. Reachability games on recursive state machines are decidable.
+Krishna, Manasa and Trivedi propose recording a region for the two current values and a saved region for each pending call. At return, a call by value restores the saved pair; a call by reference retains the current pair. To use the decision procedure for untimed recursive games, the [region reduction](two-stopwatch-region-reduction.md) must still establish that transitions into call ports and delays in locations with invariants preserve the winner. Finiteness is required of the region description, not of the call stack.
 
 ## Depends on
 
