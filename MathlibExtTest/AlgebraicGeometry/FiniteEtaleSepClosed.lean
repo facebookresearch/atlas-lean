@@ -15,6 +15,7 @@ import MathlibExt.AlgebraicGeometry.FiniteEtaleSepClosed
 namespace MathlibExtTest.AlgebraicGeometry.FiniteEtaleSepClosed
 
 open CategoryTheory _root_.AlgebraicGeometry MathlibExt.AlgebraicGeometry.EtaleFibreFrobenius
+open WantedExt.AlgebraicGeometry.FiniteEtaleSepClosedWanted
 
 universe u
 
