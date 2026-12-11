@@ -9,6 +9,8 @@ module
 
 import MathlibExt.Probability.Distributions.GaussianTransitionBridge
 
+@[expose] public section
+
 open MeasureTheory ProbabilityTheory
 
 -- Unequal variances, and a nonzero displacement.

@@ -28,7 +28,8 @@ open scoped NNReal
 namespace StepSelection
 
 /-- Gaussian habitat normalizer: the expectation of the weight `w` at a Gaussian destination
-with starting point `y` and variance `v`. At zero variance the Gaussian law is a point mass.
+with starting point `y` and variance `v`. At zero variance this is `w y`; for a weight not
+integrable against this law the Bochner integral is zero.
 
 Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14).
 https://doi.org/10.1007/s00285-016-1005-5. -/
@@ -47,6 +48,7 @@ noncomputable def step (w : ℝ → ℝ) (v : ℝ≥0) (y x : ℝ) : ℝ :=
 
 /-- The density of `k + 1` successive transitions with density `p`: zero *additional* steps
 means `p` itself, and each further step integrates over the previous location on the real line.
+A nonintegrable real integrand has integral zero by the Bochner convention.
 
 Sources: Schlägel and Lewis, *Robustness of movement models*, equation (26).
 https://doi.org/10.1007/s00285-016-1005-5. -/
@@ -379,7 +381,8 @@ private theorem positivePart_normalizer_shift (y : ℝ) (v : ℝ≥0) :
   have h : gaussianReal y v = (gaussianReal 0 v).map (· + y) := by
     rw [gaussianReal_map_add_const, zero_add]
   have hm : Measurable positivePart := measurable_id.max measurable_const
-  rw [normalizer, h, integral_map (measurable_id.add_const y).aemeasurable hm.aestronglyMeasurable]
+  rw [normalizer, h]
+  exact integral_map (φ := fun z : ℝ => z + y) (by fun_prop) hm.aestronglyMeasurable
 
 private theorem positivePart_normalizer_two {y : ℝ} (hy : 0 ≤ y) :
     normalizer positivePart 2 y ≤ Real.sqrt 2 * normalizer positivePart 1 y := by

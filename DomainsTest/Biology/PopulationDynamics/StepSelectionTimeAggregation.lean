@@ -9,6 +9,8 @@ module
 
 import Domains.Biology.PopulationDynamics.StepSelectionTimeAggregation
 
+@[expose] public section
+
 open StepSelection ProbabilityTheory
 
 -- Opposite sides of the affine zero: this is a signed density.
