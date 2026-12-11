@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.Field.Power
 public import Mathlib.Logic.Function.Iterate
 import Mathlib.Tactic.Ring
@@ -45,6 +45,6 @@ theorem one_sub_pow_mul_le_reward_iterate {S : Type*} (K : (S → ℝ) → S →
       _ ≤ (1 - d ^ n) * (r s + K w s) + d ^ n * r s :=
         add_le_add (mul_le_mul_of_nonneg_left (hw s) h₁) (mul_le_mul_of_nonneg_left (hr s) h₀)
       _ = r s + K (fun j => (1 - d ^ n) * w j) s := by rw [hscale _ h₁]; ring
-      _ ≤ _ := add_le_add_left (hmono (fun j => ih j) s) _
+      _ ≤ _ := add_le_add le_rfl (hmono (fun j => ih j) s)
 
 end ProbabilityTheory
