@@ -16,10 +16,8 @@ The constants are optimal. In the unit disc centered at zero, the positive harmo
 - [Dirichlet problem on a disc](../../poisson-integral-formula-on-a-disc/dirichlet-problem-poisson-extension.md): apply on an intermediate circle of radius $S$ with $r<S<R$, where boundary values are available.
 - [Uniqueness for the Dirichlet problem for Poisson's equation](../eq-on-closure-of-neg-laplacian-eq.md): uniqueness identifies the Poisson extension with $u$ on the smaller disc.
 - [Poisson Extension eq poisson Integral of mem ball](../../poisson-integral-formula-on-a-disc/poisson-extension-eq-poisson-integral-of.md): the integral kernel on the intermediate disc bounds $u(z)$ by a multiple of the mean at the center.
-
-## Expansion
-
-Attach the explicit two-sided Poisson-kernel estimate on the intermediate circle and the limit $S\uparrow R$ in Theorem 7.2.7, p. 180.
+- [Poisson Integral](../../poisson-integral-formula-on-a-disc/poisson-integral.md) and [Poisson Kernel eq of mem sphere](../../poisson-integral-formula-on-a-disc/poisson-kernel-eq-of-mem-sphere.md): on the circle of radius $S$, the kernel at $z$ is $(S^2-|z-p|^2)/|\zeta-z|^2$. The triangle bounds $S-|z-p|\le |\zeta-z|\le S+|z-p|$ give both comparison factors.
+- [Mean-value property of harmonic functions, and its converse](../harmonic-on-nhd-iff-forall-average-close.md): use its forward planar circle-average statement for the mean of the boundary data at $p$.
 
 ## Related topics
 
@@ -28,3 +26,4 @@ Attach the explicit two-sided Poisson-kernel estimate on the intermediate circle
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §7.2.3, Theorem 7.2.7 and its proof on pp. 179–180, with the equality examples following the proof on p. 180.
+- Pinned Mathlib gives the [upper kernel bound](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Poisson.lean#L101 "re_herglotzRieszKernel_le") and [lower kernel bound](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Poisson.lean#L134 "le_re_herglotzRieszKernel"); the [real part of the Herglotz–Riesz kernel is the Poisson kernel](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Poisson.lean#L73 "poissonKernel_eq_re_herglotzRieszKernel"). The [real part of an analytic function is harmonic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Harmonic/Constructions.lean#L55 "AnalyticAt.harmonicAt_re"), as used for the extremizer.
