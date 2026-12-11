@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/AlgebraicTopology/SimplicialSet/PairingCoreTransport.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f2e41eaab79d217a42410d4684c9d24bb444f0949c1a8e63b56041fa13fd7573", "rationale": "Wraps lines longer than 100 characters, which the Mathlib style linters that ATLAS enables report as warnings, so that the file builds with warnings as errors; only line breaks and indentation change. The statements and proofs are otherwise unchanged. Also: proof refactor — use Subrelation.wf for transported pairing-core regularity (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "9aa9f10c4862eaf49379d9085e21ef7c376500afbc60f3d1277b6ce1bad8c442"}
-  ]
-}

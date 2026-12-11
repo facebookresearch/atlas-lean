@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/SocialChoice/Arrow.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ec57f7ffa2937a1140a6004324996adb4213f89042157ded87d03cff90ef12d4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — factor the IIA field-expansion argument out of Arrow's lemmas (quality pass); no statement or docstring changes.", "upstream_sha256": "f5103c9e2f445475a7f9c9f30dea04ebcfea3d4310ca0e8c2c8cdfff88e98044"}
-  ]
-}
