@@ -34,4 +34,4 @@ Attach the interval substitution rule of Beck et al., Theorem A.0.6, used with t
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.1, the reparametrization convention before Proposition 4.1.3 and Definition 4.1.5, p. 62; §4.5, Exercise 4.5.9, p. 76; Appendix A, Theorem A.0.6, p. 158.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.1, the reparametrization convention before Proposition 4.1.3 and Definition 4.1.5, p. 62; the proof is posed as an exercise in §4.5, Exercise 4.5.9, p. 76; Appendix A, Theorem A.0.6, p. 158.
