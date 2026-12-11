@@ -9,6 +9,7 @@ Use $0<r<1$, $-\pi<\theta<\pi$ and $(x,y)=(r\cos\theta,r\sin\theta)$. A harmonic
 
 ## Proof depends on
 
+- [Second derivative along a line](../../maximum-principle-for-harmonic-functions/iterated-fderiv-two-apply-eq-deriv-deriv.md): the restriction of $1+x$ to either Cartesian coordinate line is affine, so both diagonal second derivatives vanish.
 - [Linear combinations of harmonic functions are harmonic](../laplacian-linear-combination-eq-zero.md): the affine lift has zero Hessian; at either cut face $x=-r$, and on the unit circle $x=\cos\theta$. Subtract its two prescribed traces.
 
 ## Sources
