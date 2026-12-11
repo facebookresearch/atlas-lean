@@ -18,7 +18,6 @@ import MathlibExt.Algebra.Category.ModuleCat.FlatTensorAcyclic
 import MathlibExt.Algebra.Category.ModuleCat.TensorBifunctor.Exact
 import MathlibExt.Algebra.Homology.ChainComplex.TensorCoefficient.LongExact
 import MathlibExt.CategoryTheory.Abelian.LeftDerived.Exactness
-import MathlibExt.CategoryTheory.Abelian.LeftDerived.Isomorphism
 
 /-!
 # The torsion subgroups in the universal coefficient Tor term
@@ -47,15 +46,9 @@ variable {R : Type u} [CommRing R]
 
 private abbrev tensor (M : (ModuleCat.{u} R)) := (ModuleCat.tensorBifunctorAt.{u, u, u} R).obj M
 
--- Work with the existing independent-universe tensor lemmas, then transport to Mathlib's Tor.
-private def bridge (M : (ModuleCat.{u} R)) (n : ℕ) :
-    (tensor M).leftDerived n ≅ (Tor (ModuleCat.{u} R) n).obj M :=
-  NatIso.leftDerived ((ModuleCat.tensorBifunctorAtNativeIso R).app M) n
-
 private lemma flat_right (M N : (ModuleCat.{u} R)) [Module.Flat R N] (n : ℕ) :
     IsZero (((Tor (ModuleCat.{u} R) (n + 1)).obj M).obj N) :=
-  (ModuleCat.FlatTensorAcyclic.isZero_leftDerived_obj R M N n).of_iso
-    ((bridge M (n + 1)).app N).symm
+  ModuleCat.FlatTensorAcyclic.isZero_leftDerived_obj R M N n
 
 private lemma flat_tensor (M N : (ModuleCat.{u} R)) [Module.Flat R M] (n : ℕ) :
     IsZero (((tensor M).leftDerived (n + 1)).obj N) := by
@@ -64,7 +57,7 @@ private lemma flat_tensor (M N : (ModuleCat.{u} R)) [Module.Flat R M] (n : ℕ) 
 
 private lemma flat_left (M N : (ModuleCat.{u} R)) [Module.Flat R M] (n : ℕ) :
     IsZero (((Tor (ModuleCat.{u} R) (n + 1)).obj M).obj N) :=
-  (flat_tensor M N n).of_iso ((bridge M (n + 1)).app N).symm
+  flat_tensor M N n
 
 private lemma right_inclusion (S : ShortComplex (ModuleCat.{u} R)) (hS : S.ShortExact)
     [Module.Flat R S.X₃]
@@ -96,22 +89,6 @@ private lemma coefficient_inclusion (S : ShortComplex (ModuleCat.{u} R)) (hS : S
     ≪≫ (P.isoLeftDerivedObj (tensor S.X₂) (n + 1)).symm
   exact e.isIso_hom
 
-private lemma left_inclusion (S : ShortComplex (ModuleCat.{u} R)) (hS : S.ShortExact)
-    [Module.Flat R S.X₃]
-    (N : (ModuleCat.{u} R)) (n : ℕ) : IsIso (((Tor (ModuleCat.{u} R) (n + 1)).map S.f).app N) := by
-  let e := ModuleCat.tensorBifunctorAtNativeIso R
-  let α := (ModuleCat.tensorBifunctorAt R).map S.f
-  let β := (tensoringLeft (ModuleCat.{u} R)).map S.f
-  have h := NatIso.leftDerived_hom_naturality (e.app S.X₁) (e.app S.X₂) α β
-    (e.hom.naturality S.f) (n + 1)
-  have h' := NatTrans.congr_app h N
-  change (α.leftDerived (n + 1)).app N ≫ ((bridge S.X₂ (n + 1)).app N).hom =
-    ((bridge S.X₁ (n + 1)).app N).hom ≫ (β.leftDerived (n + 1)).app N at h'
-  have : IsIso ((α.leftDerived (n + 1)).app N) := coefficient_inclusion S hS N n
-  have : IsIso (((bridge S.X₁ (n + 1)).app N).hom ≫ (β.leftDerived (n + 1)).app N) :=
-    h' ▸ inferInstanceAs (IsIso ((α.leftDerived (n + 1)).app N ≫ ((bridge S.X₂ (n + 1)).app N).hom))
-  exact IsIso.of_isIso_comp_left ((bridge S.X₁ (n + 1)).app N).hom ((β.leftDerived (n + 1)).app N)
-
 /-- **Inclusions with flat quotient preserve positive Tor in either argument.**
 Suppose $0\to L\xrightarrow{i}M\to Q\to0$ is exact over a commutative ring, with $Q$ flat.
 For every module $N$ and $k>0$, the maps $\operatorname{Tor}_k(L,N)\to\operatorname{Tor}_k(M,N)$
@@ -125,7 +102,7 @@ public theorem isIso_of_flat_quotient (S : ShortComplex (ModuleCat.{u} R)) (hS :
     [Module.Flat R S.X₃] (N : (ModuleCat.{u} R)) (n : ℕ) :
     IsIso (((Tor (ModuleCat.{u} R) (n + 1)).map S.f).app N) ∧
       IsIso (((Tor (ModuleCat.{u} R) (n + 1)).obj N).map S.f) :=
-  ⟨left_inclusion S hS N n, right_inclusion S hS N n⟩
+  ⟨coefficient_inclusion S hS N n, right_inclusion S hS N n⟩
 
 /-- **Positive Tor vanishes with a torsion-free argument over a Dedekind domain.**
 For modules $M,N$ over a Dedekind domain $R$, if either module is torsion-free then
@@ -139,12 +116,8 @@ public theorem isZero_of_torsionFree [IsDedekindDomain R] (M N : (ModuleCat.{u} 
     (h : Module.IsTorsionFree R M ∨ Module.IsTorsionFree R N) (n : ℕ) :
     IsZero (((Tor (ModuleCat.{u} R) (n + 1)).obj M).obj N) := by
   rcases h with hm | hn
-  · have : Module.Flat R M := IsDedekindDomain.flat_iff_torsion_eq_bot.mpr
-      (Submodule.isTorsionFree_iff_torsion_eq_bot.mp hm)
-    exact flat_left M N n
-  · have : Module.Flat R N := IsDedekindDomain.flat_iff_torsion_eq_bot.mpr
-      (Submodule.isTorsionFree_iff_torsion_eq_bot.mp hn)
-    exact flat_right M N n
+  · exact flat_left M N n
+  · exact flat_right M N n
 
 /-- **The total torsion submodule as a functor.**
 For a commutative ring $R$, send each module $M$ to its submodule of elements killed by some
@@ -187,14 +160,9 @@ private lemma row_exact (M : (ModuleCat.{u} R)) : (row M).ShortExact :=
 
 private def compare (n : ℕ) :
     (torsionPart R).prod (torsionPart R) ⋙ Functor.uncurry.obj (Tor (ModuleCat.{u} R) (n + 1)) ⟶
-      Functor.uncurry.obj (Tor (ModuleCat.{u} R) (n + 1)) where
-  app V := (Functor.uncurry.obj (Tor (ModuleCat.{u} R) (n + 1))).map
-    (inclusion.app V.1, inclusion.app V.2)
-  naturality {V W} f := by
-    let T := Functor.uncurry.obj (Tor (ModuleCat.{u} R) (n + 1))
-    change T.map _ ≫ T.map _ = T.map _ ≫ T.map _
-    rw [← Functor.map_comp, ← Functor.map_comp]
-    apply congrArg; exact Prod.ext (inclusion.naturality f.1) (inclusion.naturality f.2)
+      Functor.uncurry.obj (Tor (ModuleCat.{u} R) (n + 1)) :=
+  Functor.whiskerRight (NatTrans.prod (inclusion (R := R)) (inclusion (R := R)))
+    (Functor.uncurry.obj (Tor (ModuleCat.{u} R) (n + 1)))
 
 /-- **Replacing one argument of positive Tor by its torsion submodule.**
 For modules over a Dedekind domain, the inclusion of the torsion submodule of $M$ induces
@@ -208,8 +176,7 @@ over Dedekind domains in positive degrees are derived here. -/
 public theorem isIso_inclusion [IsDedekindDomain R] (M N : ModuleCat.{u} R) (n : ℕ) :
     IsIso (((Tor (ModuleCat.{u} R) (n + 1)).map (inclusion.app M)).app N) ∧
       IsIso (((Tor (ModuleCat.{u} R) (n + 1)).obj N).map (inclusion.app M)) := by
-  have : Module.Flat R (row M).X₃ :=
-    IsDedekindDomain.flat_iff_torsion_eq_bot.mpr Submodule.QuotientTorsion.torsion_eq_bot
+  let : Module.Flat R (row M).X₃ := inferInstanceAs (Module.Flat R (M ⧸ Submodule.torsion R M))
   exact isIso_of_flat_quotient (row M) (row_exact M) N n
 
 private lemma compare_isIso [IsDedekindDomain R] (n : ℕ) (M N : ModuleCat.{u} R) :
