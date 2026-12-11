@@ -6,7 +6,7 @@ No algorithm determines the outcome from every reachable two-player Magic positi
 
 ## Remarks
 
-The source's claims beyond the statement above. In §5 the authors conclude that “optimal play in Magic is at least as hard as the halting problem.” This answers the question about undecidable perfect play in a real-world game that they credit to Demaine and Hearn and to Auger and Teytaud (§§1.1–1.2). The stronger assertion, “Playing Magic: The Gathering optimally is at least as hard as $\emptyset^{(\omega)}$,” is their Conjecture 4, not Theorem 1.
+The source's claims beyond the statement above. In §5 the authors write: “As determining the existence of a winning move is no harder than optimal play, this also establishes that optimal play in Magic is at least as hard as the halting problem.” This answers the question about undecidable perfect play in a real-world game that they credit to Demaine and Hearn and to Auger and Teytaud (§§1.1–1.2). The stronger assertion, “Playing Magic: The Gathering optimally is at least as hard as $\emptyset^{(\omega)}$,” is their Conjecture 4, not Theorem 1.
 
 ## Depends on
 
