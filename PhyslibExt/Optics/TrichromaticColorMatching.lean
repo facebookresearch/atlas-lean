@@ -54,8 +54,7 @@ noncomputable section
 
 /-- The three cone sensitivity functions on `[lo, hi]`, taken up to equality almost everywhere
 for restricted Lebesgue measure. Nonnegativity and linear independence refer to these classes.
-Linear independence forces `lo < hi` (`TrichromaticModel.lo_lt_hi`): for `hi ≤ lo` the interval
-is Lebesgue-null and there is no model. -/
+A model has `lo < hi` (`TrichromaticModel.lo_lt_hi`); there is no model when `hi ≤ lo`. -/
 structure TrichromaticModel (lo hi : ℝ) where
   /-- The three sensitivity functions (long, medium, short wavelength). -/
   sensitivity : Fin 3 → Lp ℝ ∞ (volume.restrict (Set.Icc lo hi))
@@ -93,9 +92,7 @@ namespace TrichromaticModel
 
 /-! ## A. Spectra, responses and chromaticity -/
 
-/-- A model needs a wavelength interval of positive length: for `hi ≤ lo` the interval is
-Lebesgue-null, every sensitivity class vanishes, and three vanishing classes are not linearly
-independent (derived here). -/
+/-- If a `TrichromaticModel lo hi` exists, then `lo < hi`. Source: derived here. -/
 lemma lo_lt_hi (M : TrichromaticModel lo hi) : lo < hi := by
   by_contra h
   have hμ : volume.restrict (Set.Icc lo hi) = 0 := by
@@ -127,7 +124,7 @@ lemma response_apply (M : TrichromaticModel lo hi)
     M.response I i = ∫ x in Set.Icc lo hi, I x * M.sensitivity i x := by
   exact (ContinuousLinearMap.mul ℝ ℝ).lpPairing_eq_integral I (M.sensitivity i)
 
-/-- A light has a nonnegative response in every coordinate; derived here by integral positivity. -/
+/-- A light has a nonnegative response in every coordinate. Source: derived here. -/
 lemma response_nonneg (M : TrichromaticModel lo hi) (I : Light lo hi) (i : Fin 3) :
     0 ≤ M.response I.val i := by
   rw [response_apply]
