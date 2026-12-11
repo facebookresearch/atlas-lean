@@ -73,7 +73,8 @@ private theorem coordinate_le_hops (u v : Fin 4) : |(u.val : ℝ) - v.val| ≤ g
     linarith only [abs_sub_le (a.val : ℝ) b.val c.val, hstep, ih]
 
 private theorem middle_distance :
-    network.stepDistance 0 1 2 (network.strength_pos middle) (network.strength_pos middle.symm) = 2 := by
+    network.stepDistance 0 1 2 (network.strength_pos middle)
+      (network.strength_pos middle.symm) = 2 := by
   let p := network.stepLaw 0 1 (network.strength_pos middle)
   let q := network.stepLaw 0 2 (network.strength_pos middle.symm)
   change earthmover (fun u v => (graph.dist u v : ℝ)) p q = 2
@@ -85,11 +86,14 @@ private theorem middle_distance :
       · intro i j
         fin_cases i <;> fin_cases j <;> norm_num [π]
       · intro i
-        fin_cases i <;> norm_num [p, π, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
+        fin_cases i <;>
+          norm_num [p, π, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
       · intro j
-        fin_cases j <;> norm_num [q, π, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
+        fin_cases j <;>
+          norm_num [q, π, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
     refine (earthmover_le_transportCost hπ).trans ?_
-    have hd : graph.dist 0 3 ≤ 3 := SimpleGraph.dist_le (.cons left (.cons middle (.cons right .nil)))
+    have hd : graph.dist 0 3 ≤ 3 :=
+      SimpleGraph.dist_le (.cons left (.cons middle (.cons right .nil)))
     have hb : (graph.dist 0 3 : ℝ) ≤ 3 := by exact_mod_cast hd
     norm_num [transportCost, π, Fin.sum_univ_succ, SimpleGraph.dist_eq_one_iff_adj.mpr left,
       SimpleGraph.dist_eq_one_iff_adj.mpr right] <;> linarith
@@ -101,7 +105,8 @@ example : network.edgeCurvature 0 middle = -1 := by
   simp [Weights.edgeCurvature, middle_distance, SimpleGraph.dist_eq_one_iff_adj.mpr middle]
 
 -- The node sum counts both incident edges once; the weighted sum uses 3/4 and 1/4.
-example : network.nodeCurvature 1 = network.edgeCurvature 0 left.symm + network.edgeCurvature 0 middle ∧
+example : network.nodeCurvature 1 =
+      network.edgeCurvature 0 left.symm + network.edgeCurvature 0 middle ∧
     network.weightedNodeCurvature 1 = 3/4 * network.edgeCurvature 0 left.symm +
       1/4 * network.edgeCurvature 0 middle := by
   classical

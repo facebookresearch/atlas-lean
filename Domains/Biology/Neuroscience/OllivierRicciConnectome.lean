@@ -60,7 +60,7 @@ namespace Weights
 positive-weight graph is equivalent to strictly positive connection strength.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, after (9),
-<https://doi.org/10.1038/s41467-019-12915-x>; the positive-support characterization is derived here. -/
+<https://doi.org/10.1038/s41467-019-12915-x>; the support criterion is derived here. -/
 theorem adj_iff_pos {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
     {x y : V} : (posWeightGraph C.weight).Adj x y ↔ 0 < C.weight x y := by
   rw [posWeightGraph, EndpointMapMultigraph.underlyingGraph_adj]
@@ -154,7 +154,8 @@ Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (1)–
 noncomputable def stepDistance {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
     (α : unitInterval) (x y : V)
     (hx : 0 < degree C.weight x) (hy : 0 < degree C.weight y) : ℝ :=
-  earthmover (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) (C.stepLaw α x hx) (C.stepLaw α y hy)
+  earthmover (fun u v => ((posWeightGraph C.weight).dist u v : ℝ))
+    (C.stepLaw α x hx) (C.stepLaw α y hy)
 
 private theorem compact_plans {V : Type*} [Fintype V]
     (p q : {r : V → ℝ // IsDist r}) :
@@ -164,8 +165,9 @@ private theorem compact_plans {V : Type*} [Fintype V]
   have he : {π : V → V → ℝ | IsCoupling p.val q.val π} =
       Set.Ici 0 ∩ ({π | rows π = p.val} ∩ {π | cols π = q.val}) := by
     ext π
-    simp only [IsCoupling, Set.mem_setOf_eq, Set.mem_inter_iff, Set.mem_Ici,
-      funext_iff, rows, cols] <;> rfl
+    simp only [IsCoupling, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_Ici,
+      funext_iff, rows, cols]
+    rfl
   apply (isCompact_Icc (a := (0 : V → V → ℝ)) (b := 1)).of_isClosed_subset
   · rw [he]
     exact isClosed_Ici.inter ((isClosed_eq (by dsimp [rows]; fun_prop) continuous_const).inter
@@ -188,11 +190,14 @@ theorem exists_optimalPlan {V : Type*} [Fintype V] [DecidableEq V] (C : Weights 
     (α : unitInterval) (x y : V)
     (hx : 0 < degree C.weight x) (hy : 0 < degree C.weight y) :
     ∃ π, IsCoupling (C.stepLaw α x hx).val (C.stepLaw α y hy).val π ∧
-      transportCost (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) π = C.stepDistance α x y hx hy := by
+      transportCost (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) π =
+        C.stepDistance α x y hx hy := by
   let p := C.stepLaw α x hx
   let q := C.stepLaw α y hy
   let cost := transportCost (fun u v => ((posWeightGraph C.weight).dist u v : ℝ))
-  have hc : Continuous cost := by dsimp [cost, transportCost]; fun_prop
+  have hc : Continuous cost := by
+    change Continuous (fun π : V → V → ℝ => ∑ u, ∑ v, π u v * (posWeightGraph C.weight).dist u v)
+    fun_prop
   obtain ⟨π, hπ, hmin⟩ := (compact_plans p q).exists_isMinOn
     ⟨_, isCoupling_mul p.property q.property⟩ hc.continuousOn
   exact ⟨π, hπ, le_antisymm (le_earthmover (isMinOn_iff.mp hmin)) (earthmover_le_transportCost hπ)⟩
@@ -207,7 +212,7 @@ theorem stepDistance_nonneg {V : Type*} [Fintype V] [DecidableEq V] (C : Weights
     (α : unitInterval) (x y : V)
     (hx : 0 < degree C.weight x) (hy : 0 < degree C.weight y) :
     0 ≤ C.stepDistance α x y hx hy :=
-  le_earthmover fun π hπ => Finset.sum_nonneg fun u _ => Finset.sum_nonneg fun v _ =>
+  le_earthmover fun _ hπ => Finset.sum_nonneg fun u _ => Finset.sum_nonneg fun v _ =>
     mul_nonneg (hπ.1 u v) (Nat.cast_nonneg _)
 
 /-- For a finite symmetric nonnegative loopless connectome, `0 ≤ α ≤ 1` and regions `x,y` of
@@ -221,7 +226,8 @@ theorem stepDistance_comm {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V
     (hx : 0 < degree C.weight x) (hy : 0 < degree C.weight y) :
     C.stepDistance α x y hx hy = C.stepDistance α y x hy hx := by
   suffices h : ∀ (p q : {r : V → ℝ // IsDist r}),
-      earthmover (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) p q ≤ earthmover (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) q p
+      earthmover (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) p q ≤
+        earthmover (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) q p
       from le_antisymm (h _ _) (h _ _)
   intro p q
   apply le_earthmover
@@ -232,6 +238,7 @@ theorem stepDistance_comm {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V
   unfold transportCost
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => by
+    change π u v * ((posWeightGraph C.weight).dist v u : ℝ) = _
     rw [SimpleGraph.dist_comm (u := v) (v := u)]
 
 /-- For a finite symmetric nonnegative loopless connectome, `0 ≤ α ≤ 1` and an edge `x ∼ y`,
@@ -242,7 +249,8 @@ Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (9),
 <https://doi.org/10.1038/s41467-019-12915-x> (α = 0; idleness is an extension). -/
 noncomputable def edgeCurvature {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
     (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) : ℝ :=
-  1 - C.stepDistance α x y (C.strength_pos h) (C.strength_pos h.symm) / (posWeightGraph C.weight).dist x y
+  1 - C.stepDistance α x y (C.strength_pos h) (C.strength_pos h.symm) /
+    (posWeightGraph C.weight).dist x y
 
 /-- In a finite symmetric nonnegative loopless connectome, for every edge and `0 ≤ α ≤ 1`,
 reversing the edge leaves its Ollivier–Ricci curvature unchanged.
@@ -264,7 +272,8 @@ private theorem step_local {V : Type*} [Fintype V] [DecidableEq V] (C : Weights 
 
 private theorem hops_le_three {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
     {u x y v : V} (h : (posWeightGraph C.weight).Adj x y)
-    (hu : u = x ∨ (posWeightGraph C.weight).Adj x u) (hv : v = y ∨ (posWeightGraph C.weight).Adj y v) : (posWeightGraph C.weight).dist u v ≤ 3 := by
+    (hu : u = x ∨ (posWeightGraph C.weight).Adj x u)
+    (hv : v = y ∨ (posWeightGraph C.weight).Adj y v) : (posWeightGraph C.weight).dist u v ≤ 3 := by
   have left : (posWeightGraph C.weight).Reachable u x ∧ (posWeightGraph C.weight).dist u x ≤ 1 := by
     rcases hu with rfl | ha
     · exact ⟨.refl _, by simp⟩
@@ -292,14 +301,17 @@ theorem stepDistance_le_three {V : Type*} [Fintype V] [DecidableEq V] (C : Weigh
   let π := fun u v => p.val u * q.val v
   have hπ : IsCoupling p.val q.val π := isCoupling_mul p.property q.property
   refine (earthmover_le_transportCost hπ).trans ?_
-  calc transportCost (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) π ≤ ∑ u, ∑ v, π u v * 3 := by
+  calc transportCost (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) π
+         ≤ ∑ u, ∑ v, π u v * 3 := by
          refine Finset.sum_le_sum fun u _ => Finset.sum_le_sum fun v _ => ?_
          by_cases hu : p.val u = 0
          · simp [π, hu]
          by_cases hv : q.val v = 0
          · simp [π, hv]
          exact mul_le_mul_of_nonneg_left
-           (by exact_mod_cast C.hops_le_three h (C.step_local α _ hu) (C.step_local α _ hv))
+           (by
+              change ((posWeightGraph C.weight).dist u v : ℝ) ≤ 3
+              exact_mod_cast C.hops_le_three h (C.step_local α _ hu) (C.step_local α _ hv))
            (hπ.1 u v)
        _ = 3 := by simp only [← Finset.sum_mul, hπ.2.1, p.property.2, one_mul]
 
@@ -325,7 +337,8 @@ Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (9),
 <https://doi.org/10.1038/s41467-019-12915-x>; the sign criterion is derived here. -/
 theorem edgeCurvature_nonneg_iff {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
     (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) :
-    0 ≤ C.edgeCurvature α h ↔ C.stepDistance α x y (C.strength_pos h) (C.strength_pos h.symm) ≤ 1 := by
+    0 ≤ C.edgeCurvature α h ↔
+      C.stepDistance α x y (C.strength_pos h) (C.strength_pos h.symm) ≤ 1 := by
   simp [edgeCurvature, SimpleGraph.dist_eq_one_iff_adj.mpr h]
 
 /-- At a region `x` in a finite symmetric nonnegative loopless connectome, scalar node
