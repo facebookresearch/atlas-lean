@@ -468,14 +468,12 @@ private theorem odd_right [Field K] (M : Matrix OddIdx OddIdx K) (c : K) (i j : 
 
 private theorem odd_inverse [Field K] [CharZero K] (a b : K) (h : 2 * a * b = 1) :
     oddParityMatrix (n := n) a * oddParityMatrix b = 1 := by
-  have hab : a * (b + b) = 1 := by linear_combination h
   ext i j
   rw [odd_left]
-  rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j
-  all_goals first
-    | solve | simp [oddParityMatrix, one_apply, hab, Fin.rev_eq_iff]
-    | by_cases h₁ : i = j <;> by_cases h₂ : i = j.rev <;>
-        simp [oddParityMatrix, one_apply, h₁, h₂, Fin.rev_eq_iff, hab]
+  rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j <;>
+    simp only [oddParityMatrix, of_apply, Matrix.one_apply, Fin.rev_rev, Fin.rev_eq_iff,
+      Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq] <;>
+    split_ifs <;> first | rfl | contradiction | (solve | ring) | linear_combination h
 
 private def oddUnit (K : Type*) [Field K] [CharZero K] (m : ℕ) :
     (Matrix ((Fin m ⊕ Unit) ⊕ Fin m) ((Fin m ⊕ Unit) ⊕ Fin m) K)ˣ where
