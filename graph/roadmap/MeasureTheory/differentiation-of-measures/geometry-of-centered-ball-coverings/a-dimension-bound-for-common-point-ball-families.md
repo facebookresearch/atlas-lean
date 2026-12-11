@@ -15,4 +15,4 @@ There is a constant $N(n)$ depending only on the Euclidean dimension with the fo
 
 ## Sources
 
-- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§4.1, Lemma 4.5, p. 89; proof and (4.7), p. 90](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=92).
+- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§4.1, Lemma 4.5, p. 89; proof and (4.7), p. 90](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=92). The closed-ball setting is that of Theorem 4.2, p. 87. For comparison, pinned Mathlib [excludes satellite configurations in any finite-dimensional real normed space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Covering/BesicovitchVectorSpace.lean#L482-L501), with the [satellite hypotheses](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Covering/Besicovitch.lean#L124-L134).

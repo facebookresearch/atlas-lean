@@ -1,6 +1,6 @@
 # Tangent disks and length measure on a line
 
-Let $H=\mathbb R\times\{0\}$ and give the plane the Radon measure $\mu$ obtained by placing one-dimensional Lebesgue measure $m$ on $H$: for Borel $S\subseteq\mathbb R^2$,
+Let $H=\mathbb R\times\{0\}$, and let $m$ be ordinary Lebesgue length on $\mathbb R$. On Borel subsets of the plane take the measure $\mu$ given by
 
 $$
 \mu(S)=m\bigl(\{a\in\mathbb R:(a,0)\in S\}\bigr).
@@ -15,15 +15,14 @@ $$
 ## Depends on
 
 - [Euclidean space $\mathbb{R}^n$](../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
-- [Lebesgue measure on the real line](../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-- [Regular measure](../../measures/regular-measures/radon-measures/regular.md)
 
 ## Proof depends on
 
-- [Atomless measures have null singletons](../../measures/atomless-measures/null-singleton-class.md): each tangency point has zero one-dimensional Lebesgue measure.
+- [Euclidean distance between two points of the plane](../../../Dynamics/smooth-dynamics/elliptic-billiards-and-poncelet-orbits/euclid-dist.md): a point $(t,0)$ lies in the closed disk precisely when $(t-a)^2+b^2\le b^2$, so the intersection is the single point $(a,0)$.
+- [Lebesgue measure of a half-open interval](../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md): for every $\varepsilon>0$ the singleton $\{a\}$ is contained in $(a-\varepsilon,a]$, of length $\varepsilon$, so its length is zero.
 - [Countable subadditivity of a measure](../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): the union of countably many such intersections is still null.
 
 ## Sources
 
-- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§4.1, Example 4.3, p. 88](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=91).
+- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§4.1, Example 4.3, p. 88](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=91). Definition 4.1, p. 86, specifies the book’s Radon outer measure convention; the sets used in the countable-cover calculation are Borel. Pinned Mathlib also proves [nullity of a real Lebesgue singleton](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean#L124).
