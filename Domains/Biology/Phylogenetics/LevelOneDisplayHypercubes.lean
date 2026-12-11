@@ -10,6 +10,8 @@ module
 
 public import Domains.Biology.Phylogenetics.TreeOfBlobs
 public import Mathlib.Data.Set.Card
+public import MathlibExt.Combinatorics.SimpleGraph.HypercubeHamiltonian
+import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Reticulation switchings and displayed cluster systems
@@ -138,7 +140,7 @@ theorem maximum_displayedClusters_iff : (Set.range N.displayedClusters).ncard =
 all clusters, discards empty results and identifies equal results. This set formula is defined
 for any family of subsets, without requiring that `A` is a cluster.
 
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 (tree restriction) and proof of Theorem 6.8. -/
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 and proof of Theorem 6.8. -/
 def prunedClusters {X : Type*} (H : Set (Set X)) (A : Set X) : Set (Set X) :=
   {B | B.Nonempty ∧ ∃ C ∈ H, C \ A = B}
 
@@ -197,7 +199,8 @@ private theorem outside_eq {s t : N.Switching} {r : V} (h : N.AgreeOff s t r) (u
   · rintro ⟨hx, ha⟩
     exact ⟨(N.replay_or_through h hx).resolve_right ha, ha⟩
   · rintro ⟨hx, ha⟩
-    exact ⟨(N.replay_or_through (N.agreeOff_symm h) hx).resolve_right (hr ▸ ha), ha⟩
+    have ha' : x ∉ N.switchedCluster t r := hr ▸ ha
+    exact ⟨(N.replay_or_through (N.agreeOff_symm h) hx).resolve_right ha', ha⟩
 
 private theorem ancestors_comparable (s : N.Switching) {a b z : V}
     (ha : N.Reach s a z) (hb : N.Reach s b z) : N.Reach s a b ∨ N.Reach s b a := by
@@ -241,8 +244,8 @@ private theorem spr_of_agreeOff {s t : N.Switching} {r : V} (h : N.AgreeOff s t 
     by_contra hempty
     have h0 : N.switchedCluster s r = ∅ := Set.not_nonempty_iff_eq_empty.mp hempty
     have hall (u : V) : N.switchedCluster s u = N.switchedCluster t u := by
-      simpa only [h0, Set.diff_empty] using N.outside_eq h u
-    exact hne (Set.ext fun B => by simp only [displayedClusters, Set.mem_setOf_eq, hall])
+      simpa only [h0, Set.sdiff_empty] using N.outside_eq h u
+    exact hne (Set.ext fun B => by simp only [displayedClusters, Set.mem_ofPred_eq, hall])
   refine ⟨fun e => hne (congrArg Subtype.val e), A, ⟨hA, r, rfl⟩, ⟨hA, r, hr.symm⟩,
     fun _ hB => ⟨N.subcluster_retained h hB, N.subcluster_retained (N.agreeOff_symm h) (hr ▸ hB)⟩,
     Set.Subset.antisymm (N.prune_subset h) ?_⟩
@@ -263,5 +266,54 @@ theorem displayedClusters_adj_of_switch {s t : N.Switching} (r : N.Reticulation)
     hoff _ (fun h => hv (congrArg Subtype.val h))
   change (∃ e, _ ∧ _ ∧ ∀ h, e = (s ⟨v, h⟩).1) ↔ ∃ e, _ ∧ _ ∧ ∀ h, e = (t ⟨v, h⟩).1
   simp only [he]
+
+open SimpleGraph
+
+/-- For a finite rooted binary network with `k` reticulations, suppose there are exactly `2 ^ k`
+distinct displayed cluster families. A vertex-bijective graph homomorphism from `Q_k` to their
+prune-and-regraft graph then gives a spanning cube. Extra edges are not excluded.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Theorem 4.1. -/
+theorem exists_spanningCube_of_maximum
+    (hmax : (Set.range N.displayedClusters).ncard = 2 ^ Nat.card N.Reticulation) :
+    ∃ f : hypercubeGraph (Nat.card N.Reticulation) →g
+      clusterSPRGraph (Set.range N.displayedClusters), Function.Bijective f := by
+  classical
+  let _ := Fintype.ofFinite N.Reticulation
+  let idx : N.Reticulation ≃ Fin (Nat.card N.Reticulation) :=
+    Fintype.equivFinOfCardEq (Nat.card_eq_fintype_card.symm)
+  let arc (r : N.Reticulation) : Bool ≃ {e // N.tgt e = r.1} := by
+    let _ := Fintype.ofFinite {e // N.tgt e = r.1}
+    exact Fintype.equivOfCardEq (by rw [Fintype.card_bool, ← Nat.card_eq_fintype_card, r.2])
+  let code : (Fin (Nat.card N.Reticulation) → Bool) ≃ N.Switching :=
+    (idx.symm.arrowCongr (Equiv.refl Bool)).trans (Equiv.piCongrRight arc)
+  have hi := N.maximum_displayedClusters_iff.mp hmax
+  let f : hypercubeGraph (Nat.card N.Reticulation) →g
+      clusterSPRGraph (Set.range N.displayedClusters) := {
+    toFun := fun w => Set.rangeFactorization N.displayedClusters (code w)
+    map_rel' := by
+      intro x y h
+      obtain ⟨i, hbit, huniq⟩ := (hypercubeGraph_adj _ _ _).mp h
+      apply N.displayedClusters_adj_of_switch (idx.symm i)
+      · intro j hj
+        change arc j (x (idx j)) = arc j (y (idx j))
+        apply congrArg
+        exact not_ne_iff.mp (fun hne => hj (idx.apply_eq_iff_eq_symm_apply.mp (huniq _ hne)))
+      · exact fun he => hbit (congrFun (code.injective (hi he)) i) }
+  exact ⟨f, (Set.rangeFactorization_bijective.mpr hi).comp code.bijective⟩
+
+open Classical in
+/-- If a finite rooted binary network has `k ≥ 2` reticulations and exactly `2 ^ k` distinct
+displayed cluster families, their prune-and-regraft graph contains a genuine Hamilton cycle.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Theorem 4.1, last assertion. -/
+theorem exists_hamiltonCycle_of_maximum (hk : 2 ≤ Nat.card N.Reticulation)
+    (hmax : (Set.range N.displayedClusters).ncard = 2 ^ Nat.card N.Reticulation) :
+    ∃ a, ∃ p : (clusterSPRGraph (Set.range N.displayedClusters)).Walk a a, p.IsHamiltonianCycle := by
+  obtain ⟨f, hf⟩ := N.exists_spanningCube_of_maximum hmax
+  have hsize : 4 ≤ 2 ^ Nat.card N.Reticulation := Nat.pow_le_pow_right (by decide : 0 < 2) hk
+  obtain ⟨a, p, hp⟩ := hypercubeGraph_isHamiltonian hk (by simpa using (by omega :
+    2 ^ Nat.card N.Reticulation ≠ 1))
+  exact ⟨f a, p.map f, hp.map hf⟩
 
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
