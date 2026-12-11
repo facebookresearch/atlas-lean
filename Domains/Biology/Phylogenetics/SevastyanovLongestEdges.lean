@@ -42,13 +42,6 @@ independent marks; dependence within each pair is allowed.
 Sources: Bocharov, Harris and Mallein, arXiv:2410.02444v2, §2.1. -/
 noncomputable abbrev treeLaw (ν : Measure LifeMark) := Measure.infinitePi (fun _ : List ℕ ↦ ν)
 
-/-- Under the product of copies of the probability law `ν`, the mark of every word `u`
-(including words that need not occur) has law `ν`.
-
-Sources: Bocharov, Harris and Mallein, arXiv:2410.02444v2, §2.1. -/
-theorem map_mark (ν : Measure LifeMark) [IsProbabilityMeasure ν] (u : List ℕ) :
-    (treeLaw ν).map (fun ω ↦ ω u) = ν := Measure.infinitePi_map_eval _ _
-
 /-- For marks `ω`, the root occurs; a child `i :: u` occurs exactly when its parent `u`
 occurs and `i` is strictly less than the parent's offspring count (zero-based indexing).
 
@@ -149,12 +142,7 @@ finite-set identity derived here. -/
 theorem longest_eq_finset_sup {ω : Marks} {t : ℝ} {k : EdgeKind} (s : Finset (List ℕ))
     (hs : (s : Set (List ℕ)) = edges ω t k) :
     longest ω t k = s.sup (fun u ↦ (edgeLength ω t u : EReal)) := by
-  unfold longest
-  rw [← hs]
-  apply le_antisymm
-  · exact iSup_le fun u ↦ iSup_le fun hu ↦
-      Finset.le_sup (f := fun v ↦ (edgeLength ω t v : EReal)) hu
-  · exact Finset.sup_le fun u hu ↦ le_iSup_of_le u (le_iSup_of_le hu le_rfl)
+  rw [longest, ← hs, Finset.sup_eq_iSup]
 
 /-- For marks `ω`, time `t`, class `k`, and centering length `c`, the extremal point measure
 is the sum of unit masses at the observed edge lengths minus `c`, counting multiplicities.
