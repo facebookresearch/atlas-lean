@@ -12,7 +12,7 @@ For $n\ge2$, every smooth compactly supported $(0,1)$-form on $\mathbb C^n$ sati
 ## Proof depends on
 
 - [Integration in one coordinate gives a smooth primitive](one-coordinate-integral.md): if a transverse coordinate is sufficiently large, the whole first-coordinate slice of the first coefficient vanishes, and so does the integral.
-- [Cauchy–Riemann criterion for complex differentiability](../differentiable-at-of-bar-deriv-eq-zero.md): off $K=\operatorname{supp}g$ the test applies on each coordinate slice. For the real differential $L$ this gives $L(i e_j)=iL(e_j)$ for every standard basis vector, so by real linearity $L(iv)=iL(v)$ for all $v$ and the smooth primitive is jointly holomorphic there.
+- [Cauchy–Riemann criterion for complex differentiability](../differentiable-at-of-bar-deriv-eq-zero.md): The linked criterion is one-dimensional. For the smooth function off the support, all barred coordinate derivatives vanish; Lebl uses the several-variable criterion stated on pp. 15 and 132.
 - [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): in dimension at least two the transverse exterior region is a nonempty open zero set in the unbounded component of $\mathbb C^n\setminus K$, hence the primitive vanishes throughout that component. The exterior of a sufficiently large ball lies in it, giving compact support. The difference of two compactly supported primitives is entire and zero on an exterior open set, hence zero everywhere.
 
 ## Related topics

@@ -22,4 +22,4 @@ This defines a smooth function on $\mathbb C^n$ satisfying all $n$ equations $\p
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §4.2, Theorem 4.2.1, p. 132, the two forms of its integral and the component calculation on p. 133, and the paragraph following Figure 4.2 on p. 134, which explicitly notes that the solution formula still works in one variable; Exercise 4.2.2 concerns differentiating the translated integral.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §4.2, Theorem 4.2.1, p. 132, the two forms of its integral and the component calculation on p. 133, and the paragraph following Figure 4.2 on p. 134, which explicitly notes that the solution formula still works in one variable; the justification for differentiating under the translated integral used on p. 133 is posed as an exercise in Exercise 4.2.2, p. 134.
