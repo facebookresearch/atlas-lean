@@ -16,12 +16,6 @@ $$\int_{G_u}(V^{-1})^k\,d\nu^{\otimes k}\ \le\ e^{E_{d,k}}3^k.$$
 
 The reciprocal is extended at zero. The integrand is taken as zero outside $G_u$; this is not an expectation conditional on $G_u$. There is no support or density bound on $\nu$.
 
-## Proof outline
-
-The square root of the Gram determinant is the product of the Gram–Schmidt residual lengths, including when a residual vanishes. Clip each residual length below at $\varepsilon>0$ before taking reciprocal powers. On $G_u$, partition by the dyadic bins of these clipped lengths. The pinned bin estimate bounds the clipped inverse moment on each bin by $e^{E_{d,k}}$ times a product of one-index weights. Its bound on the bin measure uses the all-center open-ball hypothesis with the preceding translated vectors fixed and integrates successively against the product law. The sum of the one-index weights over the integer bins is $3$, giving the bound $e^{E_{d,k}}3^k$ uniformly in $\varepsilon$.
-
-Take $\varepsilon=2^{-L}$ and let $L\to\infty$. The clipped product tends pointwise to the Gram volume, so its extended inverse power tends to $(V^{-1})^k$, also at $V=0$. Measurability of the greedy event and the clipped integrands permits Fatou's lemma, giving the displayed bound without dividing by a real zero determinant.
-
 ## Sources
 
 - [Fixed-release greedy-order and clipped moment estimate](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/GaussianInformation/Inverse/InverseMoments.lean#L15-L47) and [passage to the exact inverse](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/GaussianInformation/Inverse/InverseMoments.lean#L69-L106), `lintegral_greedy_raw_le`.
