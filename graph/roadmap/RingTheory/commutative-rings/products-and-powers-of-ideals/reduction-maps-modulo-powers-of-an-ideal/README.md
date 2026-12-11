@@ -1,6 +1,6 @@
 # Reduction maps modulo powers of an ideal
 
-Reducing a class modulo a lower ideal power forgets information: its kernel describes which classes are lost. For successive positive levels the map can still detect whether a given class is a unit. The module version below concerns a different map, from a quotient of $I^aN$ **into** a quotient of $M$. The target uses the power of the chosen submodule $N$, which need not be all of $M$. These are statements about individual quotient levels; no passage to a completion or finiteness of the quotient set is assumed.
+Reducing a class modulo a lower ideal power can forget information: its kernel describes which classes are lost. For successive positive levels the map can still detect whether a given class is a unit. The module version below concerns a different map, from a quotient of $I^aN$ **into** a quotient of $M$. The target is $M/I^cN$, where the ideal power $I^c$ acts on the chosen submodule $N$; $N$ need not equal $M$. These are statements about individual quotient levels; no passage to a completion or finiteness of the quotient set is assumed.
 
 ## Reduction of rings
 
