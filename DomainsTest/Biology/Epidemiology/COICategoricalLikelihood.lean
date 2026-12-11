@@ -1,0 +1,60 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Epidemiology.COICategoricalLikelihood
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.NormNum
+
+/-! # Checks for the categorical COI likelihood -/
+
+@[expose] public section
+
+open Domains.Biology.Epidemiology.COICategoricalLikelihood
+
+-- An asymmetric frequency distinguishes the two homozygotes; the split mixed-call error
+-- contributes to both of them. The observed masses sum to 128/128.
+example : observedProb 2 (1 / 4) (1 / 8) (1 / 2) .minor = 75 / 128 ∧
+    observedProb 2 (1 / 4) (1 / 8) (1 / 2) .mixed = 17 / 64 ∧
+    observedProb 2 (1 / 4) (1 / 8) (1 / 2) .major = 19 / 128 := by
+  norm_num [observedProb_eq, trueProb]
+
+-- For one lineage there are no true mixed calls, but a readout error can create one.
+example : observedProb 1 (3 / 5) (1 / 8) 1 .mixed = 1 / 8 := by
+  rw [observedProb_one_lineage]
+
+-- Without errors, two independent lineages mix with probability 2p(1-p).
+example : observedProb 2 (1 / 4) 0 0 .mixed = 3 / 8 := by
+  norm_num [trueProb]
+
+-- At either monomorphic endpoint a homozygote never changes into the opposite homozygote.
+example (m : ℕ+) : observedProb m 0 1 1 .major = 0 ∧ observedProb m 1 1 1 .minor = 0 := by
+  simp [callError]
+
+-- On the singular boundary, distinct positive COIs may have the very same observed law.
+example : observedProb 1 (1 / 2) (1 / 2) (1 / 2) = observedProb 2 (1 / 2) (1 / 2) (1 / 2) := by
+  funext o
+  cases o <;> norm_num [observedProb_eq, trueProb]
+
+-- With both error rates one, increasing COI actually decreases observed heterozygosity.
+example : observedProb 2 (1 / 2) 1 1 .mixed < observedProb 1 (1 / 2) 1 1 .mixed := by
+  norm_num [observedProb_eq, trueProb]
+
+-- A two-host, two-locus panel: the two rows contribute (3/4)(1/2) and (3/8)(1/4).
+example : likelihood (n := 2) (k := 2) (fun i => if i = 0 then 1 else 2)
+    (fun j => if j = 0 then 1 / 4 else 1 / 2) 0 0
+    (fun i j => if i = 0 then (if j = 0 then .minor else .major)
+      else (if j = 0 then .mixed else .minor)) = 9 / 256 := by
+  norm_num [likelihood, Fin.prod_univ_two, trueProb]
+
+example (P : Fin 3 → ℝ) (e₁ e₂ : ℝ) (B : Fin 0 → Fin 3 → Call) :
+    likelihood (fun i => i.elim0) P e₁ e₂ B = 1 := by simp [likelihood]
+
+example (M : Fin 2 → ℕ+) (e₁ e₂ : ℝ) (B : Fin 2 → Fin 0 → Call) :
+    likelihood M (fun j => j.elim0) e₁ e₂ B = 1 := by simp [likelihood]

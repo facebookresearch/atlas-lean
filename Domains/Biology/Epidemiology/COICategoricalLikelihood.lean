@@ -1,0 +1,236 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.PNat.Basic
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Tactic.DeriveFintype
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# Categorical likelihood for complexity of infection and allele frequencies
+
+At a biallelic locus the lineages within a host are independent draws from one population.
+Their true call is minor-only, mixed, or major-only. A second, conditional law describes errors
+in reading that call. Marginalizing over the true call gives the likelihood factor for one
+host and one locus; independent hosts and loci give a product of such factors.
+
+The likelihood is a sampling law on call panels for fixed parameters, not a posterior on the
+parameters. The identifiability result compares exact laws, not individual observations.
+
+Source: H.-H. Chang et al., *THE REAL McCOIL: A method for the concurrent estimation of the
+complexity of infection and SNP allele frequency for malaria parasites*, PLoS Comput. Biol. 13
+(2017), e1005348, Materials and methods, “Categorical method”, Eqs. (1)–(2) and Table 1.
+-/
+
+@[expose] public section
+
+namespace Domains.Biology.Epidemiology.COICategoricalLikelihood
+
+/-- The categorical calls `0` (minor only), `0.5` (both alleles) and `1` (major only)
+from Chang et al., “Categorical method”. -/
+inductive Call where
+  | minor | mixed | major
+  deriving DecidableEq, Fintype
+
+private theorem sum_call {R : Type*} [AddCommMonoid R] (f : Call → R) :
+    ∑ c, f c = f .minor + f .mixed + f .major := by
+  rw [show (Finset.univ : Finset Call) = {.minor, .mixed, .major} by decide]
+  simp [add_assoc]
+
+/-- For `m ≥ 1` independent lineages and major-allele frequency `p ∈ [0,1]`, the true
+minor-only, mixed and major-only calls have masses `(1-p)^m`, `1-p^m-(1-p)^m` and `p^m`,
+respectively (Chang et al., Eq. (2)). -/
+noncomputable def trueProb (m : ℕ+) (p : ℝ) : Call → ℝ
+  | .minor => (1 - p) ^ (m : ℕ)
+  | .mixed => 1 - p ^ (m : ℕ) - (1 - p) ^ (m : ℕ)
+  | .major => p ^ (m : ℕ)
+
+/-- `callError e₁ e₂ truth observed` is Table 1 of Chang et al. A true homozygote is reported
+as itself with probability `1-e₁` and as mixed with probability `e₁`, never as the opposite
+homozygote. A true mixed call remains mixed with probability `1-e₂` and becomes each homozygote
+with probability `e₂/2`. The two error rates each range independently over `[0,1]`. -/
+noncomputable def callError (e₁ e₂ : ℝ) : Call → Call → ℝ
+  | .minor, .minor | .major, .major => 1 - e₁
+  | .minor, .mixed | .major, .mixed => e₁
+  | .mixed, .minor | .mixed, .major => e₂ / 2
+  | .mixed, .mixed => 1 - e₂
+  | .minor, .major | .major, .minor => 0
+
+/-- The probability of observed call `o` is `∑ b, P(o | b) P(b | m,p)` over the three
+true calls `b`, for positive COI `m` and `p,e₁,e₂ ∈ [0,1]` (Chang et al., Eq. (1)). -/
+noncomputable def observedProb (m : ℕ+) (p e₁ e₂ : ℝ) (o : Call) : ℝ :=
+  ∑ b, callError e₁ e₂ b o * trueProb m p b
+
+/-- The categorical likelihood `L(M,P | B)` is `∏ i, ∏ j, ∑ b, P(Bᵢⱼ | b) P(b | Mᵢ,Pⱼ)`.
+Here `Mᵢ ≥ 1` counts lineages in host `i`, `Pⱼ` is the major-allele frequency at locus `j`,
+and `Bᵢⱼ` is the observed call. Hosts, loci and within-host draws are independent; frequencies
+and error rates lie in `[0,1]`. An empty host or locus panel has likelihood one.
+Source: Chang et al., “Categorical method”, Eqs. (1)–(2) and Table 1. -/
+noncomputable def likelihood {n k : ℕ} (M : Fin n → ℕ+) (P : Fin k → ℝ) (e₁ e₂ : ℝ)
+    (B : Fin n → Fin k → Call) : ℝ :=
+  ∏ i, ∏ j, observedProb (M i) (P j) e₁ e₂ (B i j)
+
+theorem trueProb_nonneg (m : ℕ+) {p : ℝ} (hp : p ∈ Set.Icc 0 1) (b : Call) :
+    0 ≤ trueProb m p b := by
+  have hq := sub_nonneg.mpr hp.2
+  cases b with
+  | minor => exact pow_nonneg hq _
+  | major => exact pow_nonneg hp.1 _
+  | mixed =>
+    have ha := pow_le_of_le_one hp.1 hp.2 m.pos.ne'
+    have hb := pow_le_of_le_one hq (sub_le_self 1 hp.1) m.pos.ne'
+    dsimp [trueProb]
+    linarith
+
+@[simp] theorem sum_trueProb (m : ℕ+) (p : ℝ) : ∑ b, trueProb m p b = 1 := by
+  rw [sum_call]
+  dsimp [trueProb]
+  ring
+
+theorem callError_nonneg {e₁ e₂ : ℝ} (h₁ : e₁ ∈ Set.Icc 0 1) (h₂ : e₂ ∈ Set.Icc 0 1)
+    (b o : Call) : 0 ≤ callError e₁ e₂ b o := by
+  cases b <;> cases o <;> dsimp [callError] <;>
+    first | exact sub_nonneg.mpr h₁.2 | exact sub_nonneg.mpr h₂.2 | exact h₁.1
+          | exact div_nonneg h₂.1 (by norm_num) | exact le_rfl
+
+@[simp] theorem sum_callError (e₁ e₂ : ℝ) (b : Call) : ∑ o, callError e₁ e₂ b o = 1 := by
+  rw [sum_call]
+  cases b <;> dsimp [callError] <;> ring
+
+/-- The three observed masses written without the sum over latent calls. If `a,h,b` are the
+true minor, mixed and major masses, they are `(1-e₁)a+e₂h/2`, `e₁(a+b)+(1-e₂)h`,
+and `(1-e₁)b+e₂h/2`, respectively (derived from Chang et al., Eqs. (1)–(2), Table 1). -/
+theorem observedProb_eq (m : ℕ+) (p e₁ e₂ : ℝ) (o : Call) :
+    observedProb m p e₁ e₂ o = match o with
+      | .minor => (1 - e₁) * trueProb m p .minor + e₂ / 2 * trueProb m p .mixed
+      | .mixed => e₁ * (trueProb m p .minor + trueProb m p .major) +
+          (1 - e₂) * trueProb m p .mixed
+      | .major => (1 - e₁) * trueProb m p .major + e₂ / 2 * trueProb m p .mixed := by
+  rw [observedProb, sum_call]
+  cases o <;> simp [callError] <;> ring
+
+theorem observedProb_nonneg (m : ℕ+) {p e₁ e₂ : ℝ} (hp : p ∈ Set.Icc 0 1)
+    (h₁ : e₁ ∈ Set.Icc 0 1) (h₂ : e₂ ∈ Set.Icc 0 1) (o : Call) :
+    0 ≤ observedProb m p e₁ e₂ o :=
+  Finset.sum_nonneg fun b _ => mul_nonneg (callError_nonneg h₁ h₂ b o) (trueProb_nonneg m hp b)
+
+@[simp] theorem sum_observedProb (m : ℕ+) (p e₁ e₂ : ℝ) : ∑ o, observedProb m p e₁ e₂ o = 1 := by
+  simp only [observedProb, Finset.sum_comm (f := fun o b : Call =>
+    callError e₁ e₂ b o * trueProb m p b), ← Finset.sum_mul, sum_callError, one_mul, sum_trueProb]
+
+theorem likelihood_nonneg {n k : ℕ} (M : Fin n → ℕ+) {P : Fin k → ℝ} {e₁ e₂ : ℝ}
+    (hP : ∀ j, P j ∈ Set.Icc 0 1) (h₁ : e₁ ∈ Set.Icc 0 1) (h₂ : e₂ ∈ Set.Icc 0 1)
+    (B : Fin n → Fin k → Call) : 0 ≤ likelihood M P e₁ e₂ B :=
+  Finset.prod_nonneg fun i _ => Finset.prod_nonneg fun j _ =>
+    observedProb_nonneg (M i) (hP j) h₁ h₂ (B i j)
+
+/-- Summing the likelihood over every categorical call panel gives one (derived here). -/
+@[simp] theorem sum_likelihood {n k : ℕ} (M : Fin n → ℕ+) (P : Fin k → ℝ) (e₁ e₂ : ℝ) :
+    ∑ B, likelihood M P e₁ e₂ B = 1 := by
+  classical
+  unfold likelihood
+  rw [← Fintype.prod_sum (fun i (row : Fin k → Call) =>
+    ∏ j, observedProb (M i) (P j) e₁ e₂ (row j))]
+  simp_rw [← Fintype.prod_sum (fun j b => observedProb _ (P j) e₁ e₂ b)]
+  simp
+
+@[simp] theorem observedProb_zero_errors (m : ℕ+) (p : ℝ) (o : Call) :
+    observedProb m p 0 0 o = trueProb m p o := by
+  rw [observedProb_eq]
+  cases o <;> simp
+
+theorem observedProb_one_lineage (p e₁ e₂ : ℝ) (o : Call) :
+    observedProb 1 p e₁ e₂ o = match o with
+      | .minor => (1 - e₁) * (1 - p)
+      | .mixed => e₁
+      | .major => (1 - e₁) * p := by
+  rw [observedProb_eq]
+  cases o <;> simp [trueProb] <;> ring
+
+@[simp] theorem observedProb_freq_zero (m : ℕ+) (e₁ e₂ : ℝ) (o : Call) :
+    observedProb m 0 e₁ e₂ o = callError e₁ e₂ .minor o := by
+  rw [observedProb, sum_call]
+  simp [trueProb, zero_pow m.pos.ne']
+
+@[simp] theorem observedProb_freq_one (m : ℕ+) (e₁ e₂ : ℝ) (o : Call) :
+    observedProb m 1 e₁ e₂ o = callError e₁ e₂ .major o := by
+  rw [observedProb, sum_call]
+  simp [trueProb, zero_pow m.pos.ne']
+
+/-- At a fixed polymorphic locus (`0 < p < 1`), true heterozygosity strictly increases with
+positive COI. This follows from the strict decrease of both homozygote powers in Eq. (2). -/
+theorem trueProb_mixed_strictMono {p : ℝ} (hp : p ∈ Set.Ioo 0 1) :
+    StrictMono (fun m => trueProb m p .mixed) := by
+  intro m n hmn
+  have h : (m : ℕ) < (n : ℕ) := hmn
+  have ha := pow_right_strictAnti₀ hp.1 hp.2 h
+  have hb := pow_right_strictAnti₀ (sub_pos.mpr hp.2) (sub_lt_self 1 hp.1) h
+  dsimp [trueProb]
+  linarith
+
+theorem observedProb_mixed (m : ℕ+) (p e₁ e₂ : ℝ) :
+    observedProb m p e₁ e₂ .mixed = e₁ + (1 - e₁ - e₂) * trueProb m p .mixed := by
+  rw [observedProb_eq]
+  dsimp [trueProb]
+  ring
+
+/-- For `0 < p < 1`, a larger COI increases the observed mixed-call probability exactly when
+`e₁ + e₂ < 1` (derived here). No such restriction is needed for probability normalization. -/
+theorem observedProb_mixed_lt_iff {m n : ℕ+} (hmn : m < n) {p : ℝ} (hp : p ∈ Set.Ioo 0 1)
+    (e₁ e₂ : ℝ) : observedProb m p e₁ e₂ .mixed < observedProb n p e₁ e₂ .mixed ↔
+      e₁ + e₂ < 1 := by
+  rw [observedProb_mixed, observedProb_mixed, add_lt_add_iff_left]
+  have h := trueProb_mixed_strictMono hp hmn
+  constructor
+  · intro hlt
+    by_contra! hn
+    exact (not_lt_of_ge (mul_le_mul_of_nonpos_left h.le (by linarith))) hlt
+  · intro hs
+    exact mul_lt_mul_of_pos_left h (by linarith)
+
+private theorem not_lt_coi_of_equal_powers {m n : ℕ+} {p q : ℝ} (hq : q ∈ Set.Ioo 0 1)
+    (ha : p ^ (m : ℕ) = q ^ (n : ℕ)) (hb : (1 - p) ^ (m : ℕ) = (1 - q) ^ (n : ℕ)) :
+    ¬ m < n := by
+  intro hmn
+  have h : (m : ℕ) < (n : ℕ) := hmn
+  have hq' : 1 - q ∈ Set.Ioo 0 1 := ⟨sub_pos.mpr hq.2, sub_lt_self 1 hq.1⟩
+  have h₁ := lt_of_pow_lt_pow_left₀ (m : ℕ) hq.1.le
+    (ha.trans_lt (pow_right_strictAnti₀ hq.1 hq.2 h))
+  have h₂ := lt_of_pow_lt_pow_left₀ (m : ℕ) hq'.1.le
+    (hb.trans_lt (pow_right_strictAnti₀ hq'.1 hq'.2 h))
+  linarith
+
+/-- **Identifiability from the categorical law.** For the same known error rates with `e₁ ≠ 1`
+and `e₁ + e₂ ≠ 1`, equality of all three labeled observed masses at two positive COIs and
+interior frequencies forces both the COIs and the frequencies to agree. Derived here from the
+marginal formula; this does not assert exact recovery from a finite sample. -/
+theorem identifiable_of_observedProb_eq {m n : ℕ+} {p q e₁ e₂ : ℝ}
+    (hp : p ∈ Set.Ioo 0 1) (hq : q ∈ Set.Ioo 0 1) (h₁ : e₁ ≠ 1) (hs : e₁ + e₂ ≠ 1)
+    (h : observedProb m p e₁ e₂ = observedProb n q e₁ e₂) : m = n ∧ p = q := by
+  have hmix := congrFun h .mixed
+  simp only [observedProb_mixed, add_right_inj] at hmix
+  have hnz : 1 - e₁ - e₂ ≠ 0 := by intro he; apply hs; linarith
+  have ht := mul_left_cancel₀ hnz hmix
+  have hmaj := congrFun h .major
+  simp only [observedProb_eq, ht, add_left_inj] at hmaj
+  have ha := mul_left_cancel₀ (sub_ne_zero.mpr (Ne.symm h₁)) hmaj
+  change p ^ (m : ℕ) = q ^ (n : ℕ) at ha
+  have hb : (1 - p) ^ (m : ℕ) = (1 - q) ^ (n : ℕ) := by
+    dsimp [trueProb] at ht
+    linarith only [ht, ha]
+  have hmn := le_antisymm (le_of_not_gt (not_lt_coi_of_equal_powers hp ha.symm hb.symm))
+    (le_of_not_gt (not_lt_coi_of_equal_powers hq ha hb))
+  subst n
+  exact ⟨rfl, (pow_left_inj₀ hp.1.le hq.1.le m.pos.ne').mp ha⟩
+
+end Domains.Biology.Epidemiology.COICategoricalLikelihood
