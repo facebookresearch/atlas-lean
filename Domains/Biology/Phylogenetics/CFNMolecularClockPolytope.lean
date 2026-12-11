@@ -35,7 +35,11 @@ are indexed by the vectors, not by the systems.
 
 For the vertex count, a realizable top-vector has a second possible boundary condition exactly
 when a strand can exit the subtree. Keeping the two classes separate makes the count a
-Fibonacci addition formula at each fork. No ordering of the taxa or branch lengths is used.
+Fibonacci addition formula at each fork. For the inequality description, a frontier cuts out
+a connected cluster and its lower neighbours. Its bound on outgoing strands makes it possible
+to decompose each nonnegative integer solution for the dilation by `m` into `m` path systems.
+Approximating real points by these normalized integer solutions proves the converse inclusion
+in the convex hull. No ordering of the taxa or branch lengths is used.
 
 Reference: J. I. Coons and S. Sullivant, *Toric Geometry of the Cavender–Farris–Neyman Model
 with a Molecular Clock*, https://arxiv.org/abs/1805.04175v2. Numbering follows this version.
@@ -649,8 +653,9 @@ private lemma rows_of_le {t : BinaryTree Unit} {m : ℕ} {k : Internal t → ℕ
     have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg _
     refine ⟨?_, ?_, ?_, hl hz.2.2.1 (fun i => upper (some (.inl i))) (fun i => hk (some (.inl i))),
       hr hz.2.2.2 (fun i => upper (some (.inr i))) (fun i => hk (some (.inr i)))⟩
-    · have h : (k none : ℝ) ≤ (m : ℝ) :=
-        (hk none).trans (by simpa using mul_le_mul_of_nonneg_left (upper none) hm)
+    · have hu : z none ≤ 1 := upper none
+      have h : (k none : ℝ) ≤ (m : ℝ) :=
+        (hk none).trans (by simpa using mul_le_mul_of_nonneg_left hu hm)
       exact_mod_cast h
     · intro c
       have hc := cost_le c (fun i => hk (some (.inl i)))
@@ -693,9 +698,10 @@ theorem integer_decomposition (t : BinaryTree Unit) (m : ℕ) (z : Internal t �
     exact_mod_cast (he ▸ mul_nonneg (Nat.cast_nonneg m) (bounds_nonneg (bounds_of_mem hu) i) :
       (0 : ℝ) ≤ (z i : ℝ))
   have ek (i : Internal t) : (k i : ℤ) = z i := Int.toNat_of_nonneg (pos i)
-  have hk : rows m t k := rows_of_le (bounds_of_mem hu) (polytope_subset_unitCube t hu).2 fun i => by
-    have a : (k i : ℝ) = (z i : ℝ) := by exact_mod_cast ek i
-    exact a.le.trans (congrFun e i).symm.le
+  have hk : rows m t k := rows_of_le (bounds_of_mem hu) (polytope_subset_unitCube t hu).2
+    fun i => by
+      have a : (k i : ℝ) = (z i : ℝ) := by exact_mod_cast ek i
+      exact a.le.trans (congrFun e i).symm.le
   obtain ⟨x, hx, nx⟩ := decompose_counts t m k hk ∅ (by simpa using room_zero hk)
   exact ⟨fun j => ⟨x j, by simpa using hx j⟩, fun i => by simpa [nx i] using (ek i).symm⟩
 

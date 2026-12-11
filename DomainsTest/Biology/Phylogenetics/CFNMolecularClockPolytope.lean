@@ -73,4 +73,18 @@ example {z : Internal (node () fork nil) → ℝ} (h₀ : z none = 1)
   rw [h₀, h₁, h₂, h₃] at h
   norm_num at h
 
+-- The sole interior lattice point of twice the two-leaf interval uses exactly one marked root.
+example : ∃ x : Fin 2 → {u // Realizes cherry u false},
+    (Finset.univ.filter fun j => (x j).val none = true).card = 1 := by
+  have hz : (fun _ : Internal cherry => ((1 : ℤ) : ℝ)) ∈
+      (fun y : Internal cherry → ℝ => (2 : ℝ) • y) '' polytope cherry := by
+    refine ⟨fun _ => (1 / 2 : ℝ), ?_, ?_⟩
+    · rw [polytope_cherry]
+      exact ⟨fun _ => by norm_num, fun _ => by norm_num⟩
+    · funext i
+      change (2 : ℝ) * (1 / 2) = ((1 : ℤ) : ℝ)
+      norm_num
+  obtain ⟨x, hx⟩ := integer_decomposition cherry 2 (fun _ => 1) hz
+  exact ⟨x, by exact_mod_cast (hx none).symm⟩
+
 end CFNMolecularClockTest
