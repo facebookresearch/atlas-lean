@@ -2,7 +2,7 @@
 
 **Characters and perfect phylogenies.** Let $X$ be a finite set of taxa. For a positive integer $r$, an *$r$-state character* on $X$ is a partition $\chi = S_1 | \dots | S_{r'}$ of $X$ with $r' \le r$ (empty parts are ignored). A *tree on $X$* is an unrooted tree whose leaves are bijectively labelled by $X$; for $S \subseteq X$, $T[S]$ is the minimal subtree containing $S$. $T$ *displays* $\chi$ if the subtrees $T[S_1], \dots, T[S_{r'}]$ are pairwise vertex-disjoint (equivalently, the vertices of $T$ can be partitioned into connected classes $V_i$ with $V_i \cap X = S_i$). A set $C$ of characters is *compatible*, and $T$ is a *perfect phylogeny* for $C$, if $T$ displays every $\chi \in C$.
 
-**Local obstructions conjecture.** For each $r \ge 1$ there is an integer $f(r)$ such that, for every finite $X$ and every set $C$ of $r$-state characters on $X$, $C$ is compatible iff every subset of at most $f(r)$ characters of $C$ is compatible. It holds for $r = 2$ with $f(2) = 2$ (pairwise compatibility of binary characters, Buneman 1971) and for $r = 3$ with $f(3) = 3$; if $f(r)$ exists then $f(r) \ge \lfloor r/2 \rfloor \lceil r/2 \rceil + 1$.
+**Local obstructions conjecture.** For each $r \ge 1$ there is an integer $f(r)$ such that, for every finite $X$ and every set $C$ of $r$-state characters on $X$, $C$ is compatible iff every subset of at most $f(r)$ characters of $C$ is compatible.
 
 **Theorem.** For every integer $t$ there is a set $C$ of $8$-state characters such that $C$ is incompatible but every subset of at most $t$ characters of $C$ is compatible. Concretely, for every even $n \ge 4$ there is an $8$-state character set on $2n$ taxa with $2n - 4$ characters that has no perfect phylogeny, while removing any single character leaves a compatible set. Hence $f(8)$ does not exist, and neither does $f(r)$ for any $r \ge 8$.
 
@@ -12,4 +12,4 @@ The construction uses taxa $a_1, \dots, a_n, b_1, \dots, b_n$ and two lobster tr
 
 ## Sources
 
-- L. van Iersel, M. Jones, S. Kelk, "A third strike against perfect phylogeny", arXiv:1804.07232v2 (2019): Introduction (known values $f(2) = 2$, $f(3) = 3$ and the lower bound), Mathematical Definitions (characters, display, compatibility, Conjecture 1), Definitions 1–4 and 17 (the counterexample trees and characters), Theorem 30. <https://doi.org/10.48550/arXiv.1804.07232> Published version: Systematic Biology 68 (2019) 814–827, <https://doi.org/10.1093/sysbio/syz009>.
+- L. van Iersel, M. Jones, S. Kelk, "A third strike against perfect phylogeny", arXiv:1804.07232 (2018): Introduction (known values $f(2) = 2$, $f(3) = 3$ and the lower bound), Mathematical Definitions (characters, display, compatibility, Conjecture 1), Definitions 2–5 and 18 (the counterexample trees and characters), Theorem 31. <https://doi.org/10.48550/arXiv.1804.07232> Published version: Systematic Biology 68 (2019) 814–827, <https://doi.org/10.1093/sysbio/syz009>.

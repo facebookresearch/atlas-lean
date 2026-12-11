@@ -17,32 +17,46 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 namespace WantedExt.Biology.PerfectPhylogenyObstructionsWanted
 
-/-- A character is a partition of the finite taxon set into nonempty, unlabelled parts. -/
+/-- For a natural number $m$, a character on the taxa $\{0, \dots, m - 1\}$ is a partition of
+that set into nonempty parts, its states, with no names attached to them; for $m = 0$ the only
+character is the empty partition. Source: L. van Iersel, M. Jones and S. Kelk, Systematic
+Biology 68(5) (2019), 814–827, Mathematical Definitions. -/
 abbrev Character (m : ℕ) := Finpartition (Finset.univ : Finset (Fin m))
 
-/-- Every character in the collection has at most `r` nonempty states. -/
+/-- A finite collection $C$ of characters on the taxa $\{0, \dots, m - 1\}$ has state bound $r$
+when every character in $C$ has at most $r$ parts, an $r$-state character in the sense of the
+source's Mathematical Definitions. -/
 def HasStateBound {m : ℕ} (r : ℕ) (C : Finset (Character m)) : Prop :=
   ∀ χ ∈ C, χ.parts.card ≤ r
 
-/-- Display via a partition of the vertices into connected classes, whose intersections
-with the labelled taxa are precisely the parts of the character. -/
+/-- A simple graph $T$ on the vertices $\{0, \dots, v - 1\}$, with an injective labelling $\ell$
+of the taxa $\{0, \dots, m - 1\}$ by vertices, displays a character $\chi$ when every vertex can
+be assigned to a part of $\chi$ so that, for each part $S$, the vertices assigned to $S$ induce a
+connected subgraph of $T$, and $\ell(x)$ is assigned to $S$ exactly when $x \in S$. $T$ need not
+be a tree. This is the vertex-partition form of display in the source's Mathematical
+Definitions. -/
 def Displays {m v : ℕ} (T : SimpleGraph (Fin v)) (label : Fin m ↪ Fin v)
     (χ : Character m) : Prop :=
   ∃ state : Fin v → χ.parts, ∀ S : χ.parts,
     (T.induce {w | state w = S}).Connected ∧
       ∀ x : Fin m, state (label x) = S ↔ x ∈ S.val
 
-/-- One finite unrooted tree displays every character. The taxon labelling is injective
-and covers exactly the leaves. Leaves have degree at most one, including the singleton-tree
-convention; in a tree with at least two vertices they have degree exactly one. -/
+/-- A finite collection $C$ of characters on the taxa $\{0, \dots, m - 1\}$ is compatible when,
+for some $v$, a tree $T$ on the vertices $\{0, \dots, v - 1\}$ and an injective labelling $\ell$
+of the taxa, whose image is exactly the set of vertices of degree at most one, are such that $T$
+displays every character of $C$ under $\ell$. Vertices of degree two are allowed. With no taxa
+($m = 0$) no tree qualifies, so no collection on zero taxa is compatible, not even the empty
+one. Source: the source's Mathematical Definitions. -/
 def Compatible {m : ℕ} (C : Finset (Character m)) : Prop :=
   ∃ v : ℕ, ∃ T : SimpleGraph (Fin v), ∃ label : Fin m ↪ Fin v,
     T.IsTree ∧
       (∀ w : Fin v, (T.neighborSet w).ncard ≤ 1 ↔ ∃ x : Fin m, label x = w) ∧
       ∀ χ ∈ C, Displays T label χ
 
-/-- A uniform bound on the number of characters needed to test compatibility, over all
-finite taxon sets and all collections of characters with at most `r` states each. -/
+/-- For natural numbers $r$ and $t$: for every $m$ and every finite collection $C$ of characters
+on the taxa $\{0, \dots, m - 1\}$, each with at most $r$ parts, $C$ is compatible if and only if
+every subcollection of $C$ with at most $t$ characters is compatible; $t$ is then a value of
+$f(r)$ in the source's Conjecture 1.1. -/
 def LocalObstructionBound (r t : ℕ) : Prop :=
   ∀ m : ℕ, ∀ C : Finset (Character m), HasStateBound r C →
     (Compatible C ↔ ∀ D ⊆ C, D.card ≤ t → Compatible D)
