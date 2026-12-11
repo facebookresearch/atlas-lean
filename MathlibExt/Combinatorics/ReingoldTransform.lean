@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.ZigZagExpanderFamily
+public import MathlibExt.Combinatorics.RotationMapDiameter
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -39,10 +39,9 @@ For `G₀ : RotationMap V (L × L)`, `H : RotationMap K L` and a bijection
   `G₀` has spectral gap `g ≥ 0`, then `G_t` has spectral gap at least `min (1/2, (6/5)^t g)`;
   `isNDLambdaGraph_reingoldFamily_half`: if `g ≥ 1 / N`, then `G_t` is a `(·, ·, 1/2)`-graph for
   every `t ≥ 4 ⌈log₂ N⌉`.
-* `exists_walkEnd_reingoldFamily`: given the two spectral facts for connected rotation maps (as
-  hypotheses), any two vertices of a component of `G₀` are joined in `G_t` by walks of every length
+* `exists_walkEnd_reingoldFamily`: if `G₀` has a loop at every vertex, then any two vertices of a
+  component of `G₀` are joined in `G_t`, for `t ≥ 4 ⌈log₂ (2 |L|² |V|²)⌉`, by walks of every length
   `m` with `|V| |K|^t < 2^m`, between the vertices whose components in `K` are all equal.
-* `walkEnd` and `Reachable`: walks along label lists and reachability.
 
 Reingold proves a gap of `min(1/18, 3g/2)` with the sharper zig-zag analysis of his Theorem 2.4;
 here the basic spectral-gap form `IsNDLambdaGraph.zigzag_gap` gives the factor
@@ -56,89 +55,6 @@ namespace MathlibExt.Combinatorics.RotationMap
 universe u
 
 variable {V V' K L L' : Type*}
-
-/-! ### Walks -/
-
-/-- **End of a walk.** For a rotation map `G`, a vertex `u` and a list of labels `ls`, the end of
-the walk that starts at `u` and follows the labels of `ls` from left to right, each step going from
-`v` along label `l` to `(G.rot (v, l)).1`. -/
-def walkEnd (G : RotationMap V L) (u : V) (ls : List L) : V :=
-  ls.foldl (fun v l => (G.rot (v, l)).1) u
-
-@[simp]
-theorem walkEnd_nil (G : RotationMap V L) (u : V) : G.walkEnd u [] = u := rfl
-
-@[simp]
-theorem walkEnd_cons (G : RotationMap V L) (u : V) (l : L) (ls : List L) :
-    G.walkEnd u (l :: ls) = G.walkEnd (G.rot (u, l)).1 ls := rfl
-
-theorem walkEnd_append (G : RotationMap V L) (u : V) (ls ls' : List L) :
-    G.walkEnd u (ls ++ ls') = G.walkEnd (G.walkEnd u ls) ls' :=
-  List.foldl_append
-
-/-- **Reachability in a rotation map.** `v` is reachable from `u` when some list of labels leads
-from `u` to `v`. -/
-def Reachable (G : RotationMap V L) (u v : V) : Prop :=
-  ∃ ls : List L, G.walkEnd u ls = v
-
-/-- **Reachability is reflexive.** -/
-theorem Reachable.refl {G : RotationMap V L} (u : V) : G.Reachable u u := ⟨[], rfl⟩
-
-/-- **One step is reachable.** -/
-theorem reachable_rot (G : RotationMap V L) (u : V) (l : L) : G.Reachable u (G.rot (u, l)).1 :=
-  ⟨[l], rfl⟩
-
-/-- **Reachability is transitive.** -/
-theorem Reachable.trans {G : RotationMap V L} {u v w : V} (h₁ : G.Reachable u v)
-    (h₂ : G.Reachable v w) : G.Reachable u w := by
-  obtain ⟨ls, rfl⟩ := h₁
-  obtain ⟨ls', rfl⟩ := h₂
-  exact ⟨ls ++ ls', walkEnd_append _ _ _ _⟩
-
-/-- **Reachability is symmetric.** A walk is reversed by following back, at each vertex, the label
-that the rotation map returned. -/
-theorem Reachable.symm {G : RotationMap V L} {u v : V} (h : G.Reachable u v) :
-    G.Reachable v u := by
-  obtain ⟨ls, rfl⟩ := h
-  induction ls generalizing u with
-  | nil => exact ⟨[], rfl⟩
-  | cons l ls ih =>
-    obtain ⟨ls', h'⟩ := ih (u := (G.rot (u, l)).1)
-    refine ⟨ls' ++ [(G.rot (u, l)).2], ?_⟩
-    rw [walkEnd_cons, walkEnd_append, h']
-    change (G.rot ((G.rot (u, l)).1, (G.rot (u, l)).2)).1 = u
-    rw [Prod.mk.eta, G.rot_rot]
-
-/-- **Walks in the square are walks in the graph.** A walk in `G²` along the labels
-`(i₁, j₁), …, (iₖ, jₖ)` is the walk in `G` along `i₁, j₁, …, iₖ, jₖ`. -/
-theorem walkEnd_square (G : RotationMap V L) (u : V) (ls : List (L × L)) :
-    G.square.walkEnd u ls = G.walkEnd u (ls.flatMap fun p => [p.1, p.2]) := by
-  induction ls generalizing u with
-  | nil => rfl
-  | cons p ls ih =>
-    rw [walkEnd_cons, ih, List.flatMap_cons, walkEnd_append]
-    rfl
-
-/-- **Walks in a relabelled graph.** A walk in `G.relabel e` is the walk in `G` along the labels
-renamed back by `e.symm`. -/
-theorem walkEnd_relabel (G : RotationMap V L) (e : L ≃ L') (u : V) (ls : List L') :
-    (G.relabel e).walkEnd u ls = G.walkEnd u (ls.map e.symm) := by
-  induction ls generalizing u with
-  | nil => rfl
-  | cons l ls ih =>
-    rw [walkEnd_cons, ih]
-    rfl
-
-/-- **Walks in a zig-zag product project to walks in the big graph.** The first component of the
-end of a walk in `G ⓩ H` is the end of a walk in `G` from the first component of the start: every
-step of `G ⓩ H` takes exactly one step in `G`. -/
-theorem exists_walkEnd_zigzag_fst (G : RotationMap V K) (H : RotationMap K L) (p : V × K)
-    (ls : List (L × L)) : ∃ ls' : List K, ((G.zigzag H).walkEnd p ls).1 = G.walkEnd p.1 ls' := by
-  induction ls generalizing p with
-  | nil => exact ⟨[], rfl⟩
-  | cons l ls ih =>
-    obtain ⟨ls', h⟩ := ih ((G.zigzag H).rot (p, l)).1
-    exact ⟨(H.rot (p.2, l.1)).1 :: ls', h⟩
 
 /-! ### Morphisms of rotation maps -/
 
@@ -268,13 +184,13 @@ theorem exists_walkEnd_base (t : ℕ) (x : ReingoldVertex V K t) (ls : List (L �
   induction t generalizing ls with
   | zero => exact ⟨ls, rfl⟩
   | succ t ih =>
-    obtain ⟨ls₁, h₁⟩ := exists_walkEnd_zigzag_fst
+    obtain ⟨ls₁, -, h₁⟩ := exists_walkEnd_fst_of_zigzag
       ((reingoldFamily G₀ H e t).square.relabel e) H x ls
     obtain ⟨ls₀, h₀⟩ := ih x.1 ((ls₁.map e.symm).flatMap fun p => [p.1, p.2])
     refine ⟨ls₀, ?_⟩
     change _ = ReingoldVertex.base t (((reingoldFamily G₀ H e t).square.relabel e).zigzag H
       |>.walkEnd x ls).1
-    rw [h₁, walkEnd_relabel, walkEnd_square]
+    rw [← h₁, walkEnd_relabel, walkEnd_square]
     exact h₀
 
 /-- **Reingold's family preserves morphisms.** A morphism `f` from `G₀'` to `G₀` gives morphisms
@@ -351,26 +267,16 @@ theorem isNDLambdaGraph_reingoldFamily_half [Fintype V] [DecidableEq V] [Fintype
   norm_num
 
 /-- **Any two vertices of a component are joined by walks of every long enough length.** Let `H`
-be a `(|K|, |L|, μ)`-graph with `μ ≤ 1/16` and let `G₀` have a loop at every vertex. Assume the two
-spectral facts `hconn` (a connected rotation map with a loop at every vertex on `W` with labels
-`L × L` is a `(|W|, |L|², 1 - 1/(c₀ |L|² |W|²))`-graph) and `hwalk` (in a `(|W|, D, λ)`-graph with
-`λ^m |W| < 1` every two vertices are joined by a walk of length `m`). If `N ≥ c₀ |L|² |V|²`,
-`t ≥ 4 ⌈log₂ N⌉` and `|V| |K|^t < 2^m`, then for every `v` reachable from `u` in `G₀` and every
-`k : K` there is a walk of length `m` in `G_t` from `(u, k, …, k)` to `(v, k, …, k)` (O. Reingold,
-J. ACM 55 (2008), Article 17, Theorem 3.3 and the proof of Theorem 4.1). The proof applies the
-spectral bounds to the family built on the component of `u`, a set closed under the rotation
-map, and maps the walk into the family of `G₀`. -/
+be a `(|K|, |L|, μ)`-graph with `μ ≤ 1/16` and let `G₀` have a loop at every vertex. If
+`N ≥ 2 |L|² |V|²`, `t ≥ 4 ⌈log₂ N⌉` and `|V| |K|^t < 2^m`, then for every `v` reachable from `u` in
+`G₀` and every `k : K` there is a walk of length `m` in `G_t` from `(u, k, …, k)` to
+`(v, k, …, k)` (O. Reingold, J. ACM 55 (2008), Article 17, Theorem 3.3 and the proof of
+Theorem 4.1). The proof applies `isNDLambdaGraph_of_reachable_of_loop` to the component of `u`, a
+set closed under the rotation map, runs the family on it to a `1/2`-graph, takes a walk from
+`exists_walk_of_isNDLambdaGraph` and maps it into the family of `G₀`. -/
 theorem exists_walkEnd_reingoldFamily [Fintype V] [Fintype K] [DecidableEq K] [Fintype L] {μ : ℝ}
-    (hH : H.IsNDLambdaGraph μ) (hμ : μ ≤ 1 / 16)
-    (hloop : ∀ v, ∃ l, G₀.rot (v, l) = (v, l)) {c₀ : ℕ} (hc₀ : 0 < c₀)
-    (hconn : ∀ {W : Type u} [Fintype W] [Nonempty W] [DecidableEq W]
-      (G : RotationMap W (L × L)), (∀ a b, G.Reachable a b) →
-        (∀ w, ∃ l, G.rot (w, l) = (w, l)) →
-          G.IsNDLambdaGraph (1 - 1 / ((c₀ * Fintype.card (L × L) * Fintype.card W ^ 2 : ℕ) : ℝ)))
-    (hwalk : ∀ {W : Type u} [Fintype W] [DecidableEq W] (G : RotationMap W (L × L)) (lam : ℝ)
-      (m : ℕ), G.IsNDLambdaGraph lam → lam ^ m * Fintype.card W < 1 →
-        ∀ a b, ∃ ls : List (L × L), ls.length = m ∧ G.walkEnd a ls = b)
-    {N t m : ℕ} (hN : c₀ * Fintype.card (L × L) * Fintype.card V ^ 2 ≤ N)
+    (hH : H.IsNDLambdaGraph μ) (hμ : μ ≤ 1 / 16) (hloop : ∀ v, ∃ l, G₀.rot (v, l) = (v, l))
+    {N t m : ℕ} (hN : 2 * Fintype.card (L × L) * Fintype.card V ^ 2 ≤ N)
     (ht : 4 * Nat.clog 2 N ≤ t) (hm : Fintype.card V * Fintype.card K ^ t < 2 ^ m)
     {u v : V} (huv : G₀.Reachable u v) (k : K) :
     ∃ ls : List (L × L), ls.length = m ∧
@@ -397,20 +303,28 @@ theorem exists_walkEnd_reingoldFamily [Fintype V] [Fintype K] [DecidableEq K] [F
     obtain ⟨l, hl⟩ := hloop w.1
     obtain ⟨h1, h2⟩ := Prod.ext_iff.1 hl
     exact ⟨l, Prod.ext (Subtype.ext h1) h2⟩
-  have : Nonempty {w // G₀.Reachable u w} := ⟨⟨u, Reachable.refl u⟩⟩
-  have hG' := hconn G' hconn' hloop'
-  -- Compare the bound for the component with `N`.
+  have : Nonempty {w // G₀.Reachable u w} := ⟨⟨u, Reachable.refl G₀ u⟩⟩
   obtain ⟨l₀, -⟩ := hloop u
-  have hL : 0 < Fintype.card (L × L) := Fintype.card_pos_iff.2 ⟨l₀⟩
+  have : Nonempty (L × L) := ⟨l₀⟩
+  have hG' := isNDLambdaGraph_of_reachable_of_loop G' hconn' hloop'
+  -- Compare the bound for the component with `N`.
+  have hL : 0 < Fintype.card (L × L) := Fintype.card_pos
   have hC : 0 < Fintype.card {w // G₀.Reachable u w} := Fintype.card_pos
   have hCV : Fintype.card {w // G₀.Reachable u w} ≤ Fintype.card V := Fintype.card_subtype_le _
-  have hNC : 0 < c₀ * Fintype.card (L × L) * Fintype.card {w // G₀.Reachable u w} ^ 2 := by
+  have hNC : 0 < 2 * Fintype.card (L × L) * Fintype.card {w // G₀.Reachable u w} ^ 2 := by
     positivity
-  have hNC' : c₀ * Fintype.card (L × L) * Fintype.card {w // G₀.Reachable u w} ^ 2 ≤ N :=
+  have hNC' : 2 * Fintype.card (L × L) * Fintype.card {w // G₀.Reachable u w} ^ 2 ≤ N :=
     le_trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hCV 2)) hN
+  have hcast : (2 * (Fintype.card (L × L) : ℝ) * (Fintype.card {w // G₀.Reachable u w} : ℝ) ^ 2) =
+      ((2 * Fintype.card (L × L) * Fintype.card {w // G₀.Reachable u w} ^ 2 : ℕ) : ℝ) := by
+    push_cast
+    ring
   have hG'N : G'.IsNDLambdaGraph (1 - 1 / (N : ℝ)) := by
-    refine hG'.mono (sub_le_sub_left (one_div_le_one_div_of_le (by exact_mod_cast hNC) ?_) 1)
-    exact_mod_cast hNC'
+    refine hG'.mono (sub_le_sub_left (one_div_le_one_div_of_le ?_ ?_) 1)
+    · rw [hcast]
+      exact_mod_cast hNC
+    · rw [hcast]
+      exact_mod_cast hNC'
   have hhalf := isNDLambdaGraph_reingoldFamily_half (e := e) hH hμ (hNC.trans_le hNC') hG'N ht
   -- A walk of length `m` in the family of the component.
   have hcard : (1 / 2 : ℝ) ^ m *
@@ -419,11 +333,11 @@ theorem exists_walkEnd_reingoldFamily [Fintype V] [Fintype K] [DecidableEq K] [F
     have : Fintype.card {w // G₀.Reachable u w} * Fintype.card K ^ t < 2 ^ m :=
       lt_of_le_of_lt (Nat.mul_le_mul_right _ hCV) hm
     exact_mod_cast this
-  obtain ⟨ls, hlen, hls⟩ := hwalk _ _ m hhalf hcard
-    (ReingoldVertex.mk ⟨u, Reachable.refl u⟩ k t) (ReingoldVertex.mk ⟨v, huv⟩ k t)
+  obtain ⟨ls, hlen, hls⟩ := exists_walk_of_isNDLambdaGraph hhalf hcard
+    (ReingoldVertex.mk ⟨u, Reachable.refl G₀ u⟩ k t) (ReingoldVertex.mk ⟨v, huv⟩ k t)
   refine ⟨ls, hlen, ?_⟩
   have := (isHom_reingoldFamily (H := H) (e := e) hhom t).walkEnd
-    (ReingoldVertex.mk ⟨u, Reachable.refl u⟩ k t) ls
+    (ReingoldVertex.mk ⟨u, Reachable.refl G₀ u⟩ k t) ls
   rw [hls, ReingoldVertex.map_mk, ReingoldVertex.map_mk] at this
   exact this
 
