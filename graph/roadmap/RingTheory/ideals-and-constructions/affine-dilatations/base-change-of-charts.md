@@ -14,7 +14,6 @@ Here $b$ acts through $S\to D$; the power that annihilates $z$ need not be chose
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Affine dilatation ring](ring.md)
 - [The fraction g / a in an affine dilatation ring](div-elem.md)
-- [Reading route: core graduate commutative algebra](../core-commutative-algebra-reading-route.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Saturation of a submodule at a submonoid](../localization-of-ideals-and-submodules/localized-at.md)
 
@@ -22,8 +21,11 @@ Here $b$ acts through $S\to D$; the power that annihilates $z$ need not be chose
 
 - [Fractions representing elements of an affine blowup chart](chart-fractions.md)
 - [The chart parameter generates the extended ideal](parameter-and-extended-ideal.md)
-- [Reading route: core graduate commutative algebra](../core-commutative-algebra-reading-route.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+
+## Expansion
+
+The statement uses the tensor product $S\otimes_R R[I/a]$ of commutative $R$-algebras, which has no statement page yet.
 
 ## Sources
 

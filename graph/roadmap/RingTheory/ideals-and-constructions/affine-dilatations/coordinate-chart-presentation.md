@@ -13,7 +13,6 @@ The class of $Y_i$ goes to the chart element $t_i/t_1$. The parameters $t_i$ her
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Multivariate polynomials and their coefficients](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Affine dilatation ring](ring.md)
 - [The fraction g / a in an affine dilatation ring](div-elem.md)
@@ -25,6 +24,10 @@ The class of $Y_i$ goes to the chart element $t_i/t_1$. The parameters $t_i$ her
 - [The chart parameter generates the extended ideal](parameter-and-extended-ideal.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+
+## Expansion
+
+The statement uses polynomial rings in finitely many variables and their quotients, and polynomial rings in several variables have no statement page yet.
 
 ## Sources
 
