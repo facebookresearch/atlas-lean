@@ -36,9 +36,12 @@ Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2, bounded tree space. 
 abbrev BoundedTree (X : Type) [Fintype X] [DecidableEq X] (g : ℝ) :=
   {T : SplitTree X // ∀ A, T.val A ≤ g}
 
-/-- Polynomial rate for maximum likelihood estimation of a resolved metric supertree.
+/-- Maximum likelihood rate for a resolved metric supertree: the bounded-observation,
+uniform-neighborhood version. The branch bound applies to observed gene trees as well as candidate
+species trees. At a fixed leaf set and candidate, one Lipschitz neighborhood works for all outcomes.
 Hypotheses: there are `n ≥ 4` labeled taxa.
-Hypotheses: the upper bound on branch lengths is `g > 0`.
+Hypotheses: every branch of each candidate species tree and observed gene tree has length at most
+`g > 0`.
 Hypotheses: the true tree is resolved, with `2n−3` positive edges, each counted by its two sides.
 Hypotheses: the coverage coefficient `c` is positive.
 Hypotheses: the coverage exponent `γ` exceeds one half.

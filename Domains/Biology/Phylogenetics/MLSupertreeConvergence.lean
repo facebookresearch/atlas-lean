@@ -364,8 +364,9 @@ theorem restrictionDensity_regular (T U : Tripod) (L : Finset (Fin 3)) (y : edge
       exact_mod_cast ((edgeSet L).card_le_univ.trans_eq (Fintype.card_fin 3))
     _ = _ := by ring
 
-/-- The actual measure-theoretic KL on any restricted tree is at least its squared Euclidean
-(BHV) displacement divided by 128. Thus distinct restrictions have strictly positive divergence.
+/-- The KL divergence of the restricted observation laws is at least `1/128` times the sum, over
+retained edges `j`, of `(lengthOn T L j - lengthOn U L j)²`. This is a coordinate bound: a change
+in any retained edge length gives strictly positive divergence.
 Hypotheses: any two bounded tripods and any subset of the three taxa; a pair has one retained edge,
 the full tree three, and smaller subsets none.
 Sources: explicit model for Dinh and Ho (2021), doi:10.3934/math.2021513, Assumptions 2.2–2.3(b). -/
@@ -598,9 +599,9 @@ theorem sum_kl_path_lower {X : Type} [Fintype X] [DecidableEq X] (hn : 4 ≤ Fin
     _ ≤ ∑ i ∈ I, InformationTheory.klDiv (P (L i)) (Q (L i)) := Finset.sum_le_sum hloc
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun _ _ _ => zero_le)
 
-/-- Finite-candidate ML supertrees: the probability of estimating a tree at BHV distance at least
-`r` is at most `2 |F| exp(−2 k t²/(2B)²)` if the expected normalized log contrasts at that
-distance are at least `t`.
+/-- Finite-candidate ML supertrees: the outer probability of estimating a tree at BHV distance
+at least `r` is at most `2 |F| exp(−2 k t²/(2B)²)` if the expected normalized log contrasts at
+that distance are at least `t`. The estimator need not be measurable.
 Hypotheses: `T₀` is a weighted tree on finite decidable taxa; `F` is a finite set of candidates.
 Hypotheses: the `k` loci have independent observations under their respective probability laws.
 Hypotheses: within `F` the per-locus log contrasts are measurable and bounded in absolute value
