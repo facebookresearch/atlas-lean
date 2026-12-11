@@ -16,6 +16,8 @@ import MathlibExt.Analysis.ODE.BackwardCoordinateBarriers
 import MathlibExt.Analysis.ODE.PlanarLinearization
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Tactic.LinearCombination
@@ -157,6 +159,7 @@ theorem equilibrium_linear_types {α β δ : ℝ} (hα : 1 < α) (hβ : 1 < β) 
   have h₀ : 1 - 2 * A - α * B = -A := by linarith
   have h₁ : 1 - 2 * B - β * A = -B := by linarith
   apply linearType_eq_saddle_iff.mpr
+  rw [Matrix.det_fin_two]
   change (1 - 2 * A - α * B) * (δ * (1 - 2 * B - β * A)) - (-α * A) * (-δ * β * B) < 0
   rw [h₀, h₁]
   nlinarith only [mul_pos (mul_pos (mul_pos hδ ha) hb) (denom_pos hα hβ)]
@@ -314,12 +317,15 @@ theorem equal_growth_stable_set {α β x y : ℝ} (hα : 1 < α) (hβ : 1 < β) 
       apply ((uy.const_mul A).sub (ux.const_mul B)).congr_deriv
       dsimp only [D, g, field, Prod.fst, Prod.snd]
       linear_combination -(z t).1 * (z t).2 * hprop
+    have hxlim : Tendsto (fun t => (z t).1) atTop (𝓝 A) :=
+      continuous_fst.continuousAt.tendsto.comp hlim
+    have hylim : Tendsto (fun t => (z t).2) atTop (𝓝 B) :=
+      continuous_snd.continuousAt.tendsto.comp hlim
     have hDlim : Tendsto D atTop (𝓝 0) := by
-      have h := (hlim.snd.const_mul A).sub (hlim.fst.const_mul B)
-      simpa only [D, show A * (coexistence α β).2 - B * (coexistence α β).1 = 0 by
-        change A * B - B * A = 0; ring] using h
+      have h := (hylim.const_mul A).sub (hxlim.const_mul B)
+      simpa only [D, show A * B - B * A = 0 by ring] using h
     have hglim : Tendsto g atTop (𝓝 (1 - A - B)) :=
-      (tendsto_const_nhds.sub hlim.fst).sub hlim.snd
+      (tendsto_const_nhds.sub hxlim).sub hylim
     have hgap : 0 < 1 - A - B := by nlinarith [mul_pos (sub_pos.mpr hα) hBp]
     obtain ⟨T, hT⟩ := eventually_atTop.1 (hglim.eventually_const_lt hgap)
     let t₀ := max T 0
@@ -365,5 +371,61 @@ theorem equal_growth_stable_set {α β x y : ℝ} (hα : 1 < α) (hβ : 1 < β) 
       · linear_combination A * (u t)^2 * hA
       · linear_combination B * (u t)^2 * hB
     · simpa only [mul_one] using (hU.const_mul A).prodMk_nhds (hU.const_mul B)
+
+/-- If `δ < 1`, an entire strictly positive solution with backward limit `(0,0)` cannot lie
+on the graph of a function `s` with `s(0)=0` that is right-differentiable at zero. This
+holds for all real interaction coefficients `α,β`. It distinguishes the added endpoint from
+the smooth part of the positive separatrix: `d(log y-log x)/dt` tends to `δ-1 < 0` in
+backward time, so `y/x` cannot remain bounded there.
+
+Sources: derived here from equation (2) in Fassoni and Braga, *Resilience Analysis for
+Competing Populations*, arXiv:1903.06291v3. -/
+theorem not_differentiableWithinAt_zero_of_orbit {α β δ : ℝ} (hδ : δ < 1)
+    {z : ℝ → ℝ × ℝ} (hz : IsIntegralCurve z (fun _ => field α β δ))
+    (hp : ∀ t, 0 < (z t).1 ∧ 0 < (z t).2) (hlim : Tendsto z atBot (𝓝 0))
+    {s : ℝ → ℝ} (hs : s 0 = 0) (hgraph : ∀ t, s (z t).1 = (z t).2) :
+    ¬ DifferentiableWithinAt ℝ s (Ici 0) 0 := by
+  intro hdiff
+  let K := derivWithin s (Ici 0) 0
+  let L := fun t : ℝ => Real.log (z t).2 - Real.log (z t).1
+  let v := fun t : ℝ => δ - 1 + (1 - δ * β) * (z t).1 + (α - δ) * (z t).2
+  have hx : Tendsto (fun t => (z t).1) atBot (𝓝 0) :=
+    (continuous_fst.continuousAt (x := (0 : ℝ × ℝ))).tendsto.comp hlim
+  have hy : Tendsto (fun t => (z t).2) atBot (𝓝 0) :=
+    (continuous_snd.continuousAt (x := (0 : ℝ × ℝ))).tendsto.comp hlim
+  have hx' : Tendsto (fun t => (z t).1) atBot (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.mpr ⟨hx, .of_forall fun t => (hp t).1⟩
+  have hsl := (hasDerivWithinAt_iff_tendsto_slope' (s := Ioi (0 : ℝ)) (lt_irrefl _)).1
+    (hdiff.hasDerivWithinAt.mono Ioi_subset_Ici_self)
+  have hq : Tendsto (fun t => (z t).2 / (z t).1) atBot (𝓝 K) := by
+    simpa only [Function.comp_apply, slope_def_field, hgraph, hs, sub_zero] using hsl.comp hx'
+  have hv : Tendsto v atBot (𝓝 (δ - 1)) := by
+    simpa only [v, mul_zero, add_zero] using
+      ((tendsto_const_nhds (x := δ - 1)).add (hx.const_mul (1 - δ * β))).add
+        (hy.const_mul (α - δ))
+  have hd (t : ℝ) : HasDerivAt L (v t) t := by
+    obtain ⟨dx, dy⟩ := coord_derivatives (hz t)
+    apply ((dy.log (hp t).2.ne').sub (dx.log (hp t).1.ne')).congr_deriv
+    dsimp [field, v]
+    field_simp [(hp t).1.ne', (hp t).2.ne']
+    ring
+  let c := (1 - δ) / 2
+  have hc : 0 < c := by dsimp [c]; linarith
+  obtain ⟨b, hb⟩ := eventually_atBot.1 ((hv.eventually_lt_const (show δ - 1 < -c by
+    dsimp [c]; linarith)).and (hq.eventually_lt_const (show K < K + 1 by linarith)))
+  let M := max (K - L b) 0 + 1
+  have hM : 0 < M := by dsimp [M]; linarith [le_max_right (K - L b) 0]
+  let a := b - M / c
+  have ha : a < b := sub_lt_self b (div_pos hM hc)
+  obtain ⟨r, hr, he⟩ := exists_hasDerivAt_eq_slope L v ha
+    (fun t _ => (hd t).continuousAt.continuousWithinAt) (fun t _ => hd t)
+  have hdiff' := (div_lt_iff₀ (sub_pos.mpr ha)).mp (he ▸ (hb r hr.2.le).1)
+  have hdist : -c * (b - a) = -M := by dsimp [a]; field_simp
+  rw [hdist] at hdiff'
+  have hlog : L a ≤ (z a).2 / (z a).1 - 1 := by
+    rw [← Real.log_div (hp a).2.ne' (hp a).1.ne']
+    exact Real.log_le_sub_one_of_pos (div_pos (hp a).2 (hp a).1)
+  have hlarge : K - L b < M := by dsimp [M]; linarith [le_max_left (K - L b) 0]
+  linarith [(hb a ha.le).2]
 
 end PopulationDynamics.StrongCompetition
