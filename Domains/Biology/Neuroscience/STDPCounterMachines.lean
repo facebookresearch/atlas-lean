@@ -635,7 +635,7 @@ https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counte
 theorem detectors_unique {m k : ℕ} (M : Machine m k) (lo η : ℚ) (hη : 0 < η)
     (c : Config m k) (a : Option Bool) :
     M.rows.filter (responds lo η (encode lo η c) a) = (lookup M c a).toList := by
-  let p := responds lo η (encode lo η c) a
+  let p : Row m k → Bool := responds lo η (encode lo η c) a
   have hp : ∀ r, p r = decide (r.src = c.state ∧ r.label = a ∧
       ∀ j, r.flags j = decide (0 < c.counters j)) := responds_encode lo η hη c a
   have hu : ∀ r ∈ M.rows, ∀ s ∈ M.rows, p r → p s → r = s := by
@@ -660,5 +660,111 @@ theorem detectors_unique {m k : ℕ} (M : Machine m k) (lo η : ℚ) (hη : 0 < 
       obtain ⟨hs', hps⟩ := List.mem_filter.mp hs
       have he := hu r hr' s hs' hpr hps
       exact False.elim ((List.nodup_cons.mp hn).1 (by simp [he]))
+
+/-- The twenty internal storage and readout cells of the input module, in the order of Fig. 6.
+The seven delay cells deliver the tick to the separate `read` port.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 6;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+structure InputCells where
+  c1 : ℚ
+  c2 : ℚ
+  c3 : ℚ
+  c4 : ℚ
+  c5 : ℚ
+  c6 : ℚ
+  c7 : ℚ
+  c8 : ℚ
+  c9 : ℚ
+  c10 : ℚ
+  c11 : ℚ
+  c12 : ℚ
+  c13 : ℚ
+  c14 : ℚ
+  c15 : ℚ
+  c16 : ℚ
+  c17 : ℚ
+  c18 : ℚ
+  c19 : ℚ
+  c20 : ℚ
+
+/-- A synchronous update of the twenty cells of Fig. 6. The arguments are the current binary
+input lines, end line and the next value of the delayed, ε-inhibited read request. Excitatory
+and inhibitory signals enter the same weighted sum before thresholding or linear saturation.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (1), (4), Fig. 6;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def inputTick (z o stop read : ℚ) (s : InputCells) : InputCells :=
+  ⟨sigmoid ((z + 3 * o + s.c1) / 4 - stop),
+    sigmoid (s.c1 - z - o - s.c3 - 2 * s.c5 + 4 * s.c7), spike s.c4, spike (1 - z - o),
+    sigmoid (4 * s.c2 - 2), spike (4 * s.c2), sigmoid s.c2, spike s.c5, spike (s.c6 - s.c5),
+    sigmoid ((3 * s.c8 + s.c9 + s.c11) / 4), sigmoid (s.c10 + s.c6 - 1),
+    sigmoid (s.c10 + s.c13 - s.c15 - s.c16 - 2 * s.c17 + 4 * s.c18),
+    sigmoid (s.c12 - 4 * s.c11 - s.c15), sigmoid (s.c12 + s.c13), read, spike s.c15,
+    sigmoid (4 * s.c14 + 3 * s.c15 - 5), sigmoid (s.c14 + s.c15 - 1),
+    spike (s.c14 + s.c16 - s.c17 - 1 / 4), spike s.c17⟩
+
+private def loading (v : ℚ) : InputCells :=
+  ⟨v,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0⟩
+
+private def revPhase (v t e a h : ℚ) : InputCells :=
+  ⟨0,0,1,1,t,e,v,0,0,a,0,0,0,h,0,0,0,0,0,0⟩
+
+private def unstack (s : InputCells) := inputTick 0 0 0 0 s
+
+private def bitVal (b : Bool) : ℚ := if b then 1 else 0
+
+private def signalTop : List Bool → ℚ
+  | [] => 0
+  | b :: _ => bitVal b
+
+private def hasBit : List Bool → ℚ
+  | [] => 0
+  | _ :: _ => 1
+
+private lemma clip_mid {v : ℚ} (h : 0 ≤ v) (h' : v ≤ 1) : sigmoid v = v := by
+  simp [sigmoid, min_eq_right h', max_eq_right h]
+
+private lemma clip_below {v : ℚ} (h : v ≤ 0) : sigmoid v = 0 := by
+  rw [sigmoid, min_eq_right (by linarith), max_eq_left h]
+
+private lemma sp_empty (w : List Bool) : spike (4 * stackWeight w) = hasBit w := by
+  cases w with
+  | nil => norm_num [stackWeight, spike, hasBit]
+  | cons b w =>
+    apply active_ge
+    cases b <;> simp only [stackWeight, Bool.false_eq_true, ↓reduceIte] <;>
+      linarith [(stack_bounds w).1]
+
+private lemma input_top (w : List Bool) : sigmoid (4 * stackWeight w - 2) = signalTop w := by
+  cases w with
+  | nil => norm_num [sigmoid, stackWeight, signalTop]
+  | cons b w => exact (top_pop b w).1
+
+private lemma sp_code (w : List Bool) : sigmoid (stackWeight w) = stackWeight w :=
+  clip_mid (stack_bounds w).1 (stack_bounds w).2.le
+
+private lemma load_bit (b : Bool) (w : List Bool) :
+    inputTick (bitVal (!b)) (bitVal b) 0 0 (loading (stackWeight w)) =
+      loading (stackWeight (b :: w)) := by
+  have hb := stack_bounds w
+  cases b <;> norm_num [inputTick, loading, bitVal, stackWeight, sigmoid, spike, min_def, max_def]
+    <;> split_ifs <;> first | rfl | exfalso; linarith [hb.1, hb.2] | congr 1 <;> ring
+
+private def sendBits : List Bool → InputCells → InputCells
+  | [], s => s
+  | b :: w, s => sendBits w (inputTick (bitVal (!b)) (bitVal b) 0 0 s)
+
+private theorem send_bits (bits w : List Bool) :
+    sendBits bits (loading (stackWeight w)) = loading (stackWeight (bits.reverse ++ w)) := by
+  induction bits generalizing w with
+  | nil => simp [sendBits]
+  | cons b bs ih => simp [sendBits, load_bit, ih]
+
+private lemma end_load (w : List Bool) :
+    unstack (inputTick 0 0 1 0 (loading (stackWeight w))) =
+      revPhase (stackWeight w) (signalTop w) (hasBit w) 0 0 := by
+  have hb := stack_bounds w
+  have a : sigmoid (stackWeight w / 4 - 1) = 0 := clip_below (by linarith [hb.2])
+  norm_num [inputTick, unstack, loading, revPhase, a, sp_code, input_top, sp_empty, sigmoid, spike,
+    min_def, max_def] <;> split_ifs <;> first | rfl | exfalso; linarith [hb.1, hb.2]
 
 end STDPCounterMachine
