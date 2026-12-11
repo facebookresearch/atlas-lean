@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Domains.Biology.Ecology.LevinsMetapopulation
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
@@ -25,8 +26,8 @@ import Mathlib.Tactic.Positivity
 
 /-! # The Levins model with time-varying colonization and extinction
 
-The Levins patch-occupancy model of `Domains.Biology.Ecology.LevinsMetapopulation` with rates that
-change in time: the fraction $p(t)$ of occupied patches follows
+The Levins patch-occupancy model of `Domains.Biology.Ecology.LevinsMetapopulation`, whose right-hand
+side `balance` it reuses, with rates that change in time: the fraction $p(t)$ of occupied patches follows
 $p' = c(t) p (1 - p) - e(t) p$ with a colonization rate $c$ and an extinction rate $e$ (Robledo and
 Bustamante). The difference $\mathcal D = e - c$ of the two forces drives the linear equation
 $x' = \mathcal D(t) x$, with transition function
@@ -77,6 +78,7 @@ The source refers the proof of the equality of the spectrum with the interval of
 namespace Domains.Biology.Ecology.LevinsTimeVarying
 
 open Filter Topology MeasureTheory intervalIntegral Real Set Asymptotics
+open MathlibExt.Biology.Ecology.LevinsMetapopulation (balance)
 
 /-- **The lower Bohl exponent.** For a function $D : \mathbb R \to \mathbb R$, the lower Bohl
 exponent of $D$ on $[0, \infty)$ is
@@ -655,7 +657,7 @@ B, Theorem 2, stated there for bounded, continuous and positive rates, the secon
 $c \ge c_* > 0$; the proofs are derived here. -/
 theorem solution_formula_and_trichotomy {B cs : ℝ} (hc : Continuous c) (he : Continuous e)
     (hcs : 0 < cs) (hcl : ∀ t, cs ≤ c t) (hcu : ∀ t, c t ≤ B) (heb : ∀ t, |e t| ≤ B)
-    (hp : ∀ t, 0 ≤ t → HasDerivAt p (c t * p t * (1 - p t) - e t * p t) t) (hp0 : 0 < p 0) :
+    (hp : ∀ t, 0 ≤ t → HasDerivAt p (balance (c t) (e t) (p t)) t) (hp0 : 0 < p 0) :
     let D : ℝ → ℝ := fun t => e t - c t
     let I : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, exp (∫ r in s..t, D r) * c s
     (∀ t, 0 ≤ t → p t = 1 / (exp (∫ r in (0 : ℝ)..t, D r) / p 0 + I t)) ∧
