@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.MarkovChain.RewardIteration
 public import Mathlib.Basic.ENNReal.Real
+public import Mathlib.Data.List.Sort
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -40,27 +41,52 @@ namespace BinomialCatastrophe
 
 noncomputable section
 
-private def insertSize (i : ℕ) : List ℕ → List ℕ
-  | [] => [i]
-  | j :: s => if i ≤ j then i :: j :: s else j :: insertSize i s
+/-- For any real `p` and `n ≥ 0`, the polynomial weights of zero, one or two occupied sites.
+They start at `(1,0,0)`; a further individual sends `(a,b,c)` to
+`((1-p)a, pa + (1-p/2)b, (p/2)b + c)`. For `0 ≤ p ≤ 1` these are the probabilities for two
+uniformly chosen daughter sites and individual retention probability `p`.
 
-private def weights (p : ℝ) : ℕ → ℝ × ℝ × ℝ
+Sources: derived from Duque et al., J. Stat. Mech. (2023) 103501, §§2.1, 2.3,
+https://doi.org/10.1088/1742-5468/acf8bc. -/
+def weights (p : ℝ) : ℕ → ℝ × ℝ × ℝ
   | 0 => (1, 0, 0)
   | n + 1 =>
     let (a, b, c) := weights p n
     ((1 - p) * a, p * a + (1 - p / 2) * b, p / 2 * b + c)
 
-private def rates (l p : ℝ) (v : List ℕ → ℝ) (pre : List ℕ) : List ℕ → ℝ
+/-- For real `l,p` and a real continuation value `v` on lists of sizes, sum successor values
+weighted by event rates, over the as-yet-unvisited colonies in the last argument. `pre` is the
+reversed visited prefix. For each size `i`, retaining the remaining list `t`, add `l` times
+the value with `i+1` inserted and the three collapse weights times the values with zero, one,
+or two singletons prepended. The empty suffix contributes zero. The terms have the event-rate
+interpretation on sorted positive sizes when `l ≥ 0` and `0 ≤ p ≤ 1`.
+
+Sources: first-event decomposition derived from Duque et al., J. Stat. Mech. (2023) 103501,
+§2.3, https://doi.org/10.1088/1742-5468/acf8bc. -/
+def rates (l p : ℝ) (v : List ℕ → ℝ) (pre : List ℕ) : List ℕ → ℝ
   | [] => 0
   | i :: s =>
     let t := pre.reverse ++ s
     let (a, b, c) := weights p i
-    l * v (insertSize (i + 1) t) + a * v t + b * v (1 :: t) + c * v (1 :: 1 :: t) +
-      rates l p v (i :: pre) s
+    l * v (t.orderedInsert (· ≤ ·) (i + 1)) + a * v t + b * v (1 :: t) +
+      c * v (1 :: 1 :: t) + rates l p v (i :: pre) s
 
-private def hold (l : ℝ) (s : List ℕ) : ℝ := ((1 + l) * s.length)⁻¹
+/-- For any real `l` and a list of `k` colony sizes, the reciprocal of `(1+l)k`, with
+reciprocal zero at zero. For `l ≥ 0` and `k > 0` this is the mean wait for an event; the
+empty configuration accumulates no further time.
 
-private def continuation (l p : ℝ) (v : List ℕ → ℝ) (s : List ℕ) : ℝ :=
+Sources: independent growth and collapse clocks in Duque et al., J. Stat. Mech. (2023) 103501,
+§2.3, https://doi.org/10.1088/1742-5468/acf8bc. -/
+def hold (l : ℝ) (s : List ℕ) : ℝ := ((1 + l) * s.length)⁻¹
+
+/-- For real `l,p` and a real value function on lists of colony sizes, the weighted sum of
+all successor values divided by `(1+l)` times the number of colonies, zero on the empty list.
+For sorted positive sizes, `l ≥ 0` and `0 ≤ p ≤ 1`, this is the expected value just after the
+next event, with reward stopped on extinction.
+
+Sources: first-event decomposition derived from Duque et al., J. Stat. Mech. (2023) 103501,
+§2.3, https://doi.org/10.1088/1742-5468/acf8bc. -/
+def continuation (l p : ℝ) (v : List ℕ → ℝ) (s : List ℕ) : ℝ :=
   hold l s * rates l p v [] s
 
 /-- For birth rate `l ≥ 0` and individual retention probability `0 ≤ p ≤ 1`, the mean time
@@ -141,8 +167,7 @@ private lemma table_checks (s : List ℕ) (hs : s ∈ states) :
       (1 - 19 / 20) * cert s ≤ hold (1 / 32) s := by
   simp only [states, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with h | h | h | h | h | h | h | h | h | h | h <;> subst s <;>
-    norm_num [cert, value, states, hold, continuation, rates, insertSize, weights,
-      List.reverse_cons]
+    norm_num [cert, value, states, hold, continuation, rates, weights, List.reverse_cons]
 
 private lemma cert_nonneg (s : List ℕ) : 0 ≤ cert s := by
   by_cases h : s ∈ states
@@ -188,8 +213,8 @@ theorem lower_lt_binaryTreeMean : ENNReal.ofReal (724 / 355) <
   have hlt := (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by norm_num : (0 : ℝ) ≤ 724 / 355)).2
     (ht.trans_le hn)
   unfold binaryTreeMean
-  push_cast
-  exact hlt.trans_le (le_iSup _ 270)
+  refine lt_of_lt_of_le ?_ (le_iSup _ 270)
+  simpa only [NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat] using hlt
 
 /-- At `l = 1/32` and `p = 1/2` (strictly below `2/(l+2)`), the expression in Theorem 2.3(i)
 reduces to `(2795/11) log(1376/1365)` and is strictly below the binary-tree mean for the
