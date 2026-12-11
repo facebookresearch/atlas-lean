@@ -10,7 +10,7 @@ Here substitutions may erase variables. Undecidability holds even when both patt
 
 ## Proof idea
 
-The authors construct patterns from a nondeterministic two-counter automaton $A$ without input. The inclusion $L_E(\beta,\ell_\beta)\subseteq L_E(\alpha,\ell_\alpha)$ always holds. A word in $L_E(\alpha,\ell_\alpha)$ but not in $L_E(\beta,\ell_\beta)$ exists if and only if $A$ has an accepting computation. Thus the two languages are equal exactly when the set of accepting computation encodings $\mathrm{ValC}(A)$ is empty.
+The authors construct patterns from a nondeterministic two-counter automaton $A$ without input. The second pattern uses Freydenberger and Reidenbach's tester pairs $\gamma_i,\delta_i$; the length constraints select a suffix block. The inclusion $L_E(\beta,\ell_\beta)\subseteq L_E(\alpha,\ell_\alpha)$ always holds. A word in $L_E(\alpha,\ell_\alpha)$ but not in $L_E(\beta,\ell_\beta)$ exists if and only if $A$ has an accepting computation. Thus the two languages are equal exactly when the set of accepting computation encodings $\mathrm{ValC}(A)$ is empty.
 
 ## Depends on
 
@@ -20,6 +20,7 @@ The authors construct patterns from a nondeterministic two-counter automaton $A$
 ## Proof depends on
 
 - [Emptiness of nondeterministic two-counter automata without input](two-counter-automaton-emptiness.md)
+- [Freydenberger–Reidenbach tester pairs for erasing equivalence](erasing-tester-pairs.md)
 
 ## Sources
 

@@ -13,6 +13,7 @@ The input patterns $U,V$ may contain terminals. The output patterns $U',V'$ cont
 ## Proof depends on
 
 - [Saarela's binary pattern construction](saarela-binary-pattern-construction.md)
+- [Renaming variables in binary non-erasing patterns](binary-pattern-variable-renaming.md)
 
 ## Sources
 

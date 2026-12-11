@@ -21,6 +21,7 @@ For two letters the result already holds without length constraints, by Saarela'
 
 - [Binary terminal-free non-erasing pattern inclusion](binary-terminal-free-non-erasing-inclusion.md)
 - [Bremer–Freydenberger bounded-variable binary inclusion](bounded-variable-binary-pattern-inclusion.md)
+- [Bremer–Freydenberger patterns for terminal-free non-erasing inclusion](non-erasing-tester-pairs.md)
 - [Neary–Woods small universal Turing machines](../../../turing-machines/universal-machines/small-universal-turing-and-register-machines/neary-woods-small-universal-turing-machines.md)
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 

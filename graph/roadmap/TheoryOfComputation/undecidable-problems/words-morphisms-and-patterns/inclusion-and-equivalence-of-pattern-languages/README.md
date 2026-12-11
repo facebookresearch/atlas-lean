@@ -30,6 +30,10 @@ The first two undecidability results allow a single system of length inequalitie
 
 - [Emptiness of nondeterministic two-counter automata without input](two-counter-automaton-emptiness.md)
 - [Binary non-erasing pattern inclusion with bounded variable alphabets](bounded-variable-binary-pattern-inclusion.md)
+- [Freydenberger–Reidenbach tester pairs for erasing equivalence](erasing-tester-pairs.md)
+- [Bremer–Freydenberger patterns for terminal-free non-erasing inclusion](non-erasing-tester-pairs.md)
+- [Internal squares in binary words](internal-squares-in-binary-words.md)
+- [Renaming variables in binary non-erasing patterns](binary-pattern-variable-renaming.md)
 - [Saarela's binary pattern construction](saarela-binary-pattern-construction.md)
 - [Reducing binary non-erasing inclusion to terminal-free inclusion](binary-pattern-inclusion-terminal-elimination.md)
 - [Binary terminal-free non-erasing pattern inclusion](binary-terminal-free-non-erasing-inclusion.md)
