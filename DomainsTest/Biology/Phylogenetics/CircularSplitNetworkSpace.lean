@@ -13,6 +13,12 @@ import Domains.Biology.Phylogenetics.CircularSplitNetworkSpace
 
 open CircularSplitNetwork
 open scoped Sym2
+open WantedExt.Biology.ComputationalBiology.PhylogeneticTreeSpaceWanted (IsThick)
+
+example {m : ℕ} (s : Split m) : IsThick m s.val := (mem_split_iff_isThick s.val).mp s.property
+
+example {m : ℕ} {C : Finset (Fin (m + 1))} (h : IsThick m C) : ∃ s : Split m, s.val = C :=
+  ⟨⟨C, (mem_split_iff_isThick C).mpr h⟩, rfl⟩
 
 example : Fintype.card (Split 4) = 10 := card_split (m := 4) (by decide)
 

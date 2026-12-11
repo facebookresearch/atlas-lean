@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceDefs
 public import MathlibExt.Combinatorics.Enumerative.PolygonSplitCounts
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Order.Interval.Finset.Fin
@@ -34,6 +35,32 @@ this is a proper subset of the other `m` labels containing at least two elements
 Sources: Devadoss and Petti, *A Space of Phylogenetic Networks*, §§2.1 and 3.2, (3.1). -/
 abbrev Split (m : ℕ) :=
   ↥(((Finset.univ : Finset (Fin (m + 1))).erase 0).properSubsetsOfCardAtLeastTwo)
+
+open WantedExt.Biology.ComputationalBiology.PhylogeneticTreeSpaceWanted (IsThick) in
+/-- On `m + 1` labelled leaves, a set `C` is a side indexing a nontrivial network split iff
+it is a thick tree partition: `C` excludes leaf zero and both `C` and its complement contain
+at least two leaves. This equivalence does not require a lower bound on `m`.
+
+Sources: Devadoss and Petti, *A Space of Phylogenetic Networks*, §§2.1 and 3.2;
+Billera, Holmes and Vogtmann, *Geometry of the Space of Phylogenetic Trees*, §3.2. -/
+theorem mem_split_iff_isThick {m : ℕ} (C : Finset (Fin (m + 1))) :
+    C ∈ ((Finset.univ : Finset (Fin (m + 1))).erase 0).properSubsetsOfCardAtLeastTwo ↔
+      IsThick m C := by
+  let U := (Finset.univ : Finset (Fin (m + 1))).erase 0
+  have hU : U.card = m := by simp [U]
+  change C ∈ U.properSubsetsOfCardAtLeastTwo ↔ _
+  simp only [properSubsetsOfCardAtLeastTwo, Finset.mem_filter, Finset.mem_powerset, IsThick]
+  constructor
+  · rintro ⟨hsub, htwo, hne⟩
+    have hcard := Finset.card_lt_card (lt_of_le_of_ne hsub hne)
+    exact ⟨fun h => (Finset.mem_erase.mp (hsub h)).1 rfl, htwo, by omega⟩
+  · rintro ⟨hz, htwo, hcomp⟩
+    refine ⟨?_, htwo, ?_⟩
+    · intro i hi
+      exact Finset.mem_erase.mpr ⟨fun h => hz (h ▸ hi), Finset.mem_univ _⟩
+    · intro heq
+      have := congrArg Finset.card heq
+      omega
 
 /-- For `m + 1 ≥ 3` labels, the number of nontrivial splits is
 `2 ^ m - (m + 1) - 1`, with each unordered split counted once.
