@@ -43,8 +43,8 @@ private theorem even_factorization (m : ℕ) :
   | succ m =>
     have h := Nat.factorial_eq_mul_doubleFactorial (2 * m + 1)
     rw [show 2 * m + 1 + 1 = 2 * (m + 1) by omega, Nat.doubleFactorial_two_mul] at h
-    rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega, mul_comm]
-    exact h
+    rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega]
+    exact h.trans (Nat.mul_comm _ _)
 
 /-- For `n = m+1` leaves and `k ≤ m` prescribed reticulation labels, the fixed-label weight is
 `(2m)! / (2^m (m−k)!)`. The natural quotient is exact.
@@ -53,8 +53,8 @@ Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, (6) and P
 https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
 theorem fixedLabelCount_mul_denominator (m k : ℕ) (hk : k ≤ m) :
     fixedLabelCount (m + 1) k * (2 ^ m * (m - k).factorial) = (2 * m).factorial := by
+  change ((2 * m - 1).doubleFactorial * m.descFactorial k) * _ = _
   rw [even_factorization, ← Nat.factorial_mul_descFactorial hk]
-  unfold fixedLabelCount
   ac_rfl
 
 /-- With `n` leaves and `k` reticulations, the one-component multiplicity for arbitrary
@@ -97,31 +97,33 @@ theorem card_componentDecorations (V : Type*) [Fintype V] [DecidableEq V]
   simp only [Finset.card_univ]
   apply Finset.sum_congr rfl
   intro j _
-  simpa only [Finset.card_univ, nsmul_eq_mul] using
+  simpa [nsmul_eq_mul] using
     Finset.sum_powersetCard j (Finset.univ : Finset (L v))
       (fun a => fixedLabelCount (b v + Fintype.card (L v)) (b v + a))
 
--- Unordered blocks on labelled elements: the block containing the least label is distinguished.
-private def forest (w : ℕ → ℕ) : ℕ → ℕ → ℕ
+/-- The labelled forest sum for `k` unordered nonempty blocks on `n` labels with weight `w`
+per block size. On a nonempty label set, choosing the `j` companions of its least label gives
+the binomial factor and leaves a forest on the complement.
+
+Sources: derived here by grouping child subtrees in Chang, Fuchs and Yu, *Galled Tree-Child
+Networks*, AofA 2024, §2, Proposition 15, https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+def forest (w : ℕ → ℕ) : ℕ → ℕ → ℕ
   | 0, n => if n = 0 then 1 else 0
   | _ + 1, 0 => 0
   | k + 1, n + 1 => ((List.range (n + 1)).map fun j =>
       n.choose j * w (j + 1) * forest w k (n - j)).sum
 
-private def rootCount (w : ℕ → ℕ) (n : ℕ) : ℕ :=
+/-- Given child weights `w`, the nontrivial-root count at size `n` sums over the number `s`
+of unmarked leaves (`1 ≤ s ≤ n`) and `k` unordered marked child blocks on the other labels,
+with `s+k ≥ 2`. The weight is `choose(n,s) B(s+k,k)` times the labelled forest sum.
+
+Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, §2, Proposition 15,
+https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+def rootCount (w : ℕ → ℕ) (n : ℕ) : ℕ :=
   ((List.range n).map fun t =>
     let s := t + 1
     n.choose s * ((List.range (n - s + 1)).map fun k =>
       if 2 ≤ s + k then fixedLabelCount (s + k) k * forest w k (n - s) else 0).sum).sum
-
--- Store the coefficients in reverse order. Every child uses fewer labels than its parent,
--- because the root has at least one unmarked leaf child.
-private def totals : ℕ → List ℕ
-  | 0 => [0]
-  | 1 => [1, 0]
-  | m + 2 =>
-    let previous := totals (m + 1)
-    rootCount (fun j => previous[m + 1 - j]?.getD 0) (m + 2) :: previous
 
 /-- The component-decomposition count with `n` labelled leaves (zero at `n = 0`, one at
 `n = 1`). At a nontrivial root, choose `s ≥ 1` free leaf labels and partition the remaining
@@ -131,7 +133,14 @@ remaining label counts each partition once.
 
 Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, §2, Proposition 15;
 the root recursion regroups its component-tree sum, https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
-def componentCount (n : ℕ) : ℕ := (totals n).headD 0
+def componentCount (n : ℕ) : ℕ :=
+  let rec totals : ℕ → List ℕ
+    | 0 => [0]
+    | 1 => [1, 0]
+    | m + 2 =>
+      let previous := totals (m + 1)
+      rootCount (fun j => previous[m + 1 - j]?.getD 0) (m + 2) :: previous
+  (totals n).headD 0
 
 /-- The first six positive-size values of the component-decomposition count, in order.
 
@@ -165,7 +174,7 @@ theorem existsUnique_upperSeries : ∃! U : PowerSeries ℚ,
   let P : PowerSeries ℚ := X - X * branchSeries
   have hP : constantCoeff P = 0 := by simp [P]
   have h₁ : IsUnit (coeff 1 P) := by
-    simp [P, coeff_succ_X_mul, coeff_zero_eq_constantCoeff_apply, branchSeries]
+    simp [P, coeff_succ_X_mul, branchSeries]
   let U := P.substInvOfIsUnit h₁
   have hU : HasSubst U := HasSubst.substInvOfIsUnit P h₁
   have evalP (T : PowerSeries ℚ) (hT : HasSubst T) :

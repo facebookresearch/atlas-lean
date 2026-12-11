@@ -32,13 +32,16 @@ open WantedExt.Biology.TreeChildNetworkGrowthWanted
 open Filter Topology Asymptotics MeasureTheory ProbabilityTheory
 open scoped BoundedContinuousFunction
 
-private def treeVertex {V : Type*} [Fintype V] (G : Digraph V) (v : V) : Prop :=
-  inDegree G v = 1 ∧ outDegree G v = 2
+/-- On a finite digraph, an arm from `a` to `b` is a directed sequence of `k` edges with
+endpoints `a,b` and every interior vertex of indegree one and outdegree two. In a DAG it
+cannot repeat a vertex.
 
-private def arm {V : Type*} [Fintype V] (G : Digraph V) (a b : V) (k : ℕ)
+Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, before Definition 3,
+https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+def treeArm {V : Type*} [Fintype V] (G : Digraph V) (a b : V) (k : ℕ)
     (p : Fin (k + 1) → V) : Prop :=
   p 0 = a ∧ p (Fin.last k) = b ∧ (∀ j : Fin k, G.Adj (p j.castSucc) (p j.succ)) ∧
-    ∀ j, j ≠ 0 → j ≠ Fin.last k → treeVertex G (p j)
+    ∀ j, j ≠ 0 → j ≠ Fin.last k → inDegree G (p j) = 1 ∧ outDegree G (p j) = 2
 
 /-- In a finite tree-child network `G`, every indegree-two vertex `r` is the common end of
 two edge-disjoint directed paths from the same tree vertex, with only tree vertices in their
@@ -48,12 +51,17 @@ gall condition; binarity and acyclicity belong to the underlying network present
 Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, Definitions 1, 3 and 5,
 https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
 def IsGalled {V : Type*} [Fintype V] (G : Digraph V) : Prop :=
-  ∀ r, inDegree G r = 2 → ∃ a, treeVertex G a ∧
+  ∀ r, inDegree G r = 2 → ∃ a, (inDegree G a = 1 ∧ outDegree G a = 2) ∧
     ∃ (k l : ℕ) (p : Fin (k + 1) → V) (q : Fin (l + 1) → V),
-      arm G a r k p ∧ arm G a r l q ∧ ∀ (i : Fin k) (j : Fin l),
+      treeArm G a r k p ∧ treeArm G a r l q ∧ ∀ (i : Fin k) (j : Fin l),
         (p i.castSucc, p i.succ) ≠ (q j.castSucc, q j.succ)
 
-private noncomputable def innerCount {V : Type*} [Fintype V] (G : Digraph V) : ℕ :=
+/-- On a finite digraph, count the indegree-two vertices with a child of positive outdegree.
+On a binary network these are precisely the reticulations not followed by a leaf.
+
+Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, Theorem 31,
+https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+noncomputable def innerCount {V : Type*} [Fintype V] (G : Digraph V) : ℕ :=
   Nat.card {r : V // inDegree G r = 2 ∧ ∃ w, G.Adj r w ∧ outDegree G w ≠ 0}
 
 /-- `jointCount n k i` counts leaf-labelled binary tree-child networks with `n` leaves, `k`
