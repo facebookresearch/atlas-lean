@@ -22,6 +22,7 @@ Both statements cover every index $i$, including a coordinate that is almost sur
 - [Covariance under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/covariance.md)
 - [Variance under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/variance.md)
 - [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 

@@ -19,6 +19,7 @@ Then $\mu^{a}$ is strongly Rayleigh. Writing $a_i = e^{h_i}$ with $h \in \mathbb
 ## Depends on
 
 - [Strongly Rayleigh generating polynomials and determinantal cylinder laws](binary-law-generating-models.md)
+- [Power set of a subset of a fixed set](../../../SetTheory/sets-functions-relations/power-set.md)
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 - [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 

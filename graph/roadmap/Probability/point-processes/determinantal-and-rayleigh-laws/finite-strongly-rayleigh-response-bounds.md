@@ -19,6 +19,7 @@ There is no nondegeneracy hypothesis on the individual coordinates; the bounds i
 ## Depends on
 
 - [Strongly Rayleigh generating polynomials and determinantal cylinder laws](binary-law-generating-models.md)
+- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 - [Expectation under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/expectation.md)
 - [Covariance under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/covariance.md)
