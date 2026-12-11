@@ -1,10 +1,10 @@
-# Geometric return tail for a finite irreducible Markov chain
+# Uniform geometric hitting and return tails for a finite irreducible chain
 
-Let $P$ be the stochastic transition matrix of a Markov chain $(X_n)_{n\geq 0}$ on a finite nonempty state set $S$. Assume irreducibility: for each $x,y\in S$ there is a positive integer $j$ with $P^j(x,y)>0$. For $y\in S$ write $H_y=\inf\{n\geq 0:X_n=y\}$ and $R_y=\inf\{n\geq 1:X_n=y\}$, with the infimum of the empty set equal to $\infty$. There are $L\geq 1$ and $0<\varepsilon<1$, independent of the starting law and of $y$, such that for every starting probability law $\nu$ and integer $k\geq 0$,
-
-$$\mathbb P_\nu(H_y>kL)\leq\mathbb P_\nu(R_y>kL)\leq(1-\varepsilon)^k.$$
-
-In particular both times are almost surely finite and have finite second moment. Under $\mathbb P_y$ the positive-time convention makes $R_y$ the first return to $y$, even though $H_y=0$.
+For a finite nonempty irreducible chain there exist a block length $L\ge1$ and $0\lt \varepsilon<1$
+that work for all target states $y$, starting laws and realizations of the chain. Let $H$ be the
+first visit to $y$ from time zero and $R$ the first visit from time one, with infinity for a
+missing visit. For every $k\ge0$, $P(H>kL)\le P(R>kL)\le(1-\varepsilon) ^ k$. Both times are
+almost surely finite and have finite second moments.
 
 ## Expansion
 
@@ -32,4 +32,4 @@ The source's claims beyond the statement above. Levin and Peres, proof of Lemma 
 
 ## Sources
 
-- D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, *Markov Chains and Mixing Times*, second edition, AMS (2017), [Lemma 1.13, equations (1.17)–(1.18)](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf), for the geometric block bound. Summing with the differences of squares gives the second-moment consequence.
+- D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017), [§1.5.2, Lemma 1.13, (1.17)–(1.18), pp. 10–11](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=26), for the uniform block estimate from a specified state. The arbitrary starting law and second-moment bounds are explicit here.

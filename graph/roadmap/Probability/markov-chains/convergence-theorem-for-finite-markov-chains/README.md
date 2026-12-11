@@ -30,7 +30,7 @@
 - [Stationary distribution of a primitive chain has full support](stationary-pos.md)
 - [Perron-Frobenius for primitive stochastic matrices](perron-frobenius-primitive.md)
 
-- [Geometric return tail for a finite irreducible Markov chain](geometric-return-tail-for-a-finite-irreducible-markov-chain.md)
+- [Uniform geometric hitting and return tails for a finite irreducible chain](geometric-return-tail-for-a-finite-irreducible-markov-chain.md)
 - [Stationary law from a return cycle](stationary-law-from-a-return-cycle.md)
 - [Occupation strong law for a finite irreducible Markov chain](occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
 
