@@ -28,11 +28,9 @@ disjointness bits, with zero contribution outside the rectangle, is at most the 
 the square root of the product of the block sizes. Bits marked true denote membership in
 Alice's set, so the disjointness sign is negative precisely at unmarked selected positions.
 
-Source: A. Rao and A. Yehudayoff, [*Communication
-Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf), 2016-02-22 author
-draft, Lemma 5.9, pp. 68–69, bounds the signed rectangle expectation by the reciprocal square
-root of the product of block sizes. The absolute-value formulation for the stated sign
-convention is proved here. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem block_selection_discrepancy {m n : ℕ} (I : Fin m → Type*) [∀ j, Fintype (I j)]
     [∀ j, Nonempty (I j)] (e : (Σ j, I j) ≃ Fin n) (A : Finset (BoolCube n))
     (B : Finset ((j : Fin m) → I j)) :
