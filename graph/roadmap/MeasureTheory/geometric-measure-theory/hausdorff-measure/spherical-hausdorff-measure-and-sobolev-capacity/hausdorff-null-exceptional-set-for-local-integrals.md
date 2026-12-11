@@ -6,7 +6,7 @@ $$
 E=\left\{x\in\mathbb R^n:\limsup_{r\downarrow0}\frac{1}{r^s}\int_{B(x,r)}|f(y)|\,dy>0\right\}
 $$
 
-has $\mathcal S^s(E)=0$, where $B(x,r)$ is the open Euclidean ball and $\mathcal S^s$ uses covers by balls weighted by their radii to the power $s$. Local integrability means that the integral of $|f|$ is finite on every compact subset.
+has $\mathcal S^s(E)=0$, where $B(x,r)$ is the open Euclidean ball and $\mathcal S^s$ uses covers by balls weighted by their radii to the power $s$. Here $f$ is Lebesgue measurable and $\int_K |f(y)|\,dy<\infty$ for every compact $K\subseteq\mathbb R^n$.
 
 ## Depends on
 
@@ -14,6 +14,7 @@ has $\mathcal S^s(E)=0$, where $B(x,r)$ is the open Euclidean ball and $\mathcal
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Lebesgue integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
+- [Measurable function](../../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Proof depends on
 
@@ -22,7 +23,7 @@ has $\mathcal S^s(E)=0$, where $B(x,r)$ is the open Euclidean ball and $\mathcal
 
 ## Expansion
 
-Supply the disjoint-ball selection with fivefold dilates and the absolute-continuity estimate for the integral over the selected balls in Lemma 4.16 (p. 102).
+Attach the countable fivefold ball selection, the ball-volume and absolute-continuity estimates for the disjoint selected balls, and countable subadditivity for the spherical measure of Definition 4.15, as used in Lemma 4.16 (pp. 102–103).
 
 ## Sources
 

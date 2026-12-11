@@ -24,6 +24,7 @@ over real $u\in W^{1,p}(\mathbb R^n)$ such that $u\ge1$ Lebesgue-almost everywhe
 - [Lebesgue integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
+- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 
 ## Proof depends on
 
@@ -31,10 +32,11 @@ over real $u\in W^{1,p}(\mathbb R^n)$ such that $u\ge1$ Lebesgue-almost everywhe
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): controls a mean absolute oscillation by its $p$-mean.
 - [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md): on the unit ball, followed by scaling, bounds the difference of the averages over two successive concentric dyadic balls.
 - [Completeness of Sobolev spaces on open domains](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md): bounded Sobolev partial sums admit weakly convergent subsequences in the range $1<p<n$.
+- [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): the test norms are bounded by $2^{-i/p}$, and the dyadic oscillation estimate has ratio $2^{-(p-n+s)/p}<1$.
 
 ## Expansion
 
-Supply the normalized admissible-test construction and its almost-everywhere limit in Theorem 4.18 (pp. 103–104, using Remark 4.2 and Theorem 2.24), together with the dyadic-average contradiction on pp. 104–105.
+Attach the normalized tests from Remark 4.2 (p. 93), identification of their sum as a Sobolev function by Theorem 2.24 (p. 45), the dyadic-average contradiction, and propagation of spherical Hausdorff nullity from exponent $s$ to every $t\ge s$ in Theorem 4.18 (pp. 103–105).
 
 ## Sources
 
