@@ -31,7 +31,12 @@ abbrev Tree (n : ℕ) := {G : SimpleGraph (Fin n) // G.IsTree}
 
 variable {n : ℕ}
 
-private def side (H : SimpleGraph (Fin n)) (k : ℕ) (u : Fin n) : Set (Fin n) :=
+/-- For a graph `H` on the labels, a natural radius `k` and a vertex `u`, take precisely the
+vertices reachable from `u` at graph distance at most `k`. The reachability condition excludes
+vertices in other components, for which the natural-valued graph distance is zero.
+
+Sources: Fuchs and Steel, §1.1, https://doi.org/10.1089/cmb.2025.0093. -/
+def side (H : SimpleGraph (Fin n)) (k : ℕ) (u : Fin n) : Set (Fin n) :=
   {x | H.Reachable u x ∧ H.dist u x ≤ k}
 
 /-- For a labelled tree `T`, radius `k` and unordered pair `e`, delete `e` and take the
@@ -180,14 +185,65 @@ Sources: Fuchs and Steel, §1.1, equation (1), https://doi.org/10.1089/cmb.2025.
 noncomputable def sharedSplits (T T' : Tree n) (k : ℕ) : ℕ := by
   classical exact ((localSplits T k) ∩ (localSplits T' k)).card
 
-/-- For two labelled trees on the same vertex set, count the shared ordinary splits that have a
-singleton side. Each unordered split counts only once, even on the two-vertex tree.
+/-- For two labelled trees on the same vertex set and radius `k`, count the shared local splits
+having a singleton side. Each unordered split counts only once. At radius `n - 2` these are
+exactly the shared ordinary splits that cut off a leaf.
 
-Sources: Fuchs and Steel, §2, Proposition 1, https://doi.org/10.1089/cmb.2025.0093. -/
-noncomputable def sharedLeafSplits (T T' : Tree n) : ℕ := by
+Sources: Fuchs and Steel, §2, Proposition 1 and §4, https://doi.org/10.1089/cmb.2025.0093. -/
+noncomputable def sharedSingletonSplits (T T' : Tree n) (k : ℕ) : ℕ := by
   classical
-  exact (((localSplits T (n - 2)) ∩ (localSplits T' (n - 2))).filter
+  exact (((localSplits T k) ∩ (localSplits T' k)).filter
     (fun s => ∃ v : Fin n, ({v} : Set (Fin n)) ∈ s)).card
+
+private lemma has_second {S : Set (Fin n)} {u : Fin n} (hu : u ∈ S) (h : S ≠ {u}) :
+    ∃ a ∈ S, a ≠ u := by
+  by_contra! hn
+  exact h (Set.eq_singleton_iff_unique_mem.mpr ⟨hu, hn⟩)
+
+private lemma radii_eq_of_no_singleton (T : Tree n) {e : Sym2 (Fin n)} (he : e ∈ T.val.edgeSet)
+    (k : ℕ) (hs : ¬ ∃ v : Fin n, ({v} : Set (Fin n)) ∈ localSplit T k e) :
+    localSplit T (n - 3) e = localSplit T (n - 2) e := by
+  obtain ⟨⟨u, v⟩, rfl⟩ := Sym2.mk_surjective e
+  let U := side (T.val.deleteEdges {s(u, v)}) k
+  change ¬ ∃ w : Fin n, ({w} : Set (Fin n)) ∈ s(U u, U v) at hs
+  have hself (x : Fin n) : x ∈ U x := ⟨.rfl, by simp⟩
+  obtain ⟨a, ha, hne⟩ := has_second (hself u) (fun h => hs ⟨u, by rw [← h]; exact Sym2.mem_mk_left _ _⟩)
+  obtain ⟨b, hb, hne'⟩ := has_second (hself v) (fun h => hs ⟨v, by rw [← h]; exact Sym2.mem_mk_right _ _⟩)
+  exact localSplit_sub_three_of_nonsingleton T (T.val.mem_edgeSet.mp he) hne hne' ha.1 hb.1
+
+private lemma mem_radii_iff (T : Tree n) {s : Sym2 (Set (Fin n))}
+    (hs : ¬ ∃ v : Fin n, ({v} : Set (Fin n)) ∈ s) :
+    s ∈ localSplits T (n - 3) ↔ s ∈ localSplits T (n - 2) := by
+  classical
+  simp only [localSplits, Finset.mem_image, SimpleGraph.mem_edgeFinset]
+  constructor
+  · rintro ⟨e, he, rfl⟩
+    exact ⟨e, he, (radii_eq_of_no_singleton T he _ hs).symm⟩
+  · rintro ⟨e, he, rfl⟩
+    exact ⟨e, he, radii_eq_of_no_singleton T he _ hs⟩
+
+/-- For any two labelled trees on `n` vertices, the change in their shared-split count between
+radii `n - 2` and `n - 3` is exactly the change in shared splits having a singleton side.
+The additive form avoids truncated subtraction and holds for each pair, before taking expectations.
+
+Sources: Fuchs and Steel, §4, proof of Lemma 12, https://doi.org/10.1089/cmb.2025.0093. -/
+theorem sharedSplits_sub_three_balance (T T' : Tree n) :
+    sharedSplits T T' (n - 2) + sharedSingletonSplits T T' (n - 3) =
+      sharedSplits T T' (n - 3) + sharedSingletonSplits T T' (n - 2) := by
+  classical
+  let A (k : ℕ) := localSplits T k ∩ localSplits T' k
+  let P (s : Sym2 (Set (Fin n))) := ∃ v : Fin n, ({v} : Set (Fin n)) ∈ s
+  have hrest : ((A (n - 3)).filter fun s => ¬ P s) = ((A (n - 2)).filter fun s => ¬ P s) := by
+    ext s
+    by_cases h : P s
+    · simp [h]
+    · simp only [Finset.mem_filter, A, Finset.mem_inter, mem_radii_iff T h, mem_radii_iff T' h]
+  have h₃ := Finset.card_filter_add_card_filter_not (s := A (n - 3)) P
+  have h₂ := Finset.card_filter_add_card_filter_not (s := A (n - 2)) P
+  rw [hrest] at h₃
+  change (A (n - 2)).card + ((A (n - 3)).filter P).card =
+    (A (n - 3)).card + ((A (n - 2)).filter P).card
+  omega
 
 /-- For two labelled trees on the same `n` vertices, the `k`-RF distance counts splits in one
 but not the other, in both directions. The definition extends to every natural radius `k`.
