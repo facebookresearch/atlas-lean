@@ -337,11 +337,13 @@ theorem equal_growth_stable_set {α β x y : ℝ} (hα : 1 < α) (hβ : 1 < β) 
         exact (hder t (interior_subset ht)).differentiableAt.differentiableWithinAt
       · intro t ht
         have hs : t₀ ≤ t := interior_subset ht
+        change 0 ≤ deriv (D ^ 2) t
         rw [(hder t hs).deriv]
+        norm_num only [Nat.reduceSub, pow_one, Nat.cast_ofNat]
         have hg := hT t ((le_max_left T 0).trans hs)
         nlinarith only [mul_nonneg (sq_nonneg (D t)) hg.le]
     have hzero : D t₀ = 0 := by
-      have hle : D t₀ ^ 2 ≤ 0 := le_of_tendsto (by simpa using hDlim.pow 2)
+      have hle : D t₀ ^ 2 ≤ 0 := ge_of_tendsto (by simpa using hDlim.pow 2)
         (Filter.eventually_atTop.2 ⟨t₀, fun t ht => hmon le_rfl ht ht⟩)
       nlinarith [sq_nonneg (D t₀)]
     have hcont : ContinuousOn z (Ici 0) := fun t ht => (hz t ht).continuousAt.continuousWithinAt
@@ -398,7 +400,9 @@ theorem not_differentiableWithinAt_zero_of_orbit {α β δ : ℝ} (hδ : δ < 1)
   have hsl := (hasDerivWithinAt_iff_tendsto_slope' (s := Ioi (0 : ℝ)) (lt_irrefl _)).1
     (hdiff.hasDerivWithinAt.mono Ioi_subset_Ici_self)
   have hq : Tendsto (fun t => (z t).2 / (z t).1) atBot (𝓝 K) := by
-    simpa only [Function.comp_apply, slope_def_field, hgraph, hs, sub_zero] using hsl.comp hx'
+    apply (hsl.comp hx').congr
+    intro t
+    simp only [Function.comp_apply, slope_def_field, hgraph, hs, sub_zero]
   have hv : Tendsto v atBot (𝓝 (δ - 1)) := by
     simpa only [v, mul_zero, add_zero] using
       ((tendsto_const_nhds (x := δ - 1)).add (hx.const_mul (1 - δ * β))).add
@@ -420,9 +424,10 @@ theorem not_differentiableWithinAt_zero_of_orbit {α β δ : ℝ} (hδ : δ < 1)
   obtain ⟨r, hr, he⟩ := exists_hasDerivAt_eq_slope L v ha
     (fun t _ => (hd t).continuousAt.continuousWithinAt) (fun t _ => hd t)
   have hdiff' := (div_lt_iff₀ (sub_pos.mpr ha)).mp (he ▸ (hb r hr.2.le).1)
-  have hdist : -c * (b - a) = -M := by dsimp [a]; field_simp
+  have hdist : -c * (b - a) = -M := by dsimp [a]; field_simp; ring
   rw [hdist] at hdiff'
   have hlog : L a ≤ (z a).2 / (z a).1 - 1 := by
+    dsimp only [L]
     rw [← Real.log_div (hp a).2.ne' (hp a).1.ne']
     exact Real.log_le_sub_one_of_pos (div_pos (hp a).2 (hp a).1)
   have hlarge : K - L b < M := by dsimp [M]; linarith [le_max_left (K - L b) 0]
