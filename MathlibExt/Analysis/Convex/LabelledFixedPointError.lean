@@ -19,7 +19,12 @@ import Mathlib.Tactic
 A decreasing coordinate supplies a vertex label. When every coordinate occurs, the cell
 certifies approximate fixed points without extracting any subsequence.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.2, proof of Theorem 5.2.7 and Remark 5.2.8, pp. 104–105 (estimate at a labelled vertex). The sharper Euclidean estimate at every vertex is proved here.
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.2, proof of Theorem 5.2.7 and Remark 5.2.8, pp. 103–105. With the least decreasing
+coordinate as label, the remark bounds the residual at the vertex labelled zero by $n(n+1)c$,
+where $c=\varepsilon+\omega(\varepsilon)$. The $\sqrt{n(n+1)}c$ Euclidean bound at every
+vertex for any decreasing-coordinate labelling is proved here.
 -/
 
 @[expose] public section
@@ -33,7 +38,11 @@ variable {n : ℕ}
 /-- **Euclidean realization of a probability vector.** The $n+1$ weights of a point of the
 standard $n$-simplex are its coordinates in $\mathbb R^{n+1}$ with the Euclidean norm.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.2, Theorem 5.2.7 and Remark 5.2.8, pp. 103–105 (simplex coordinates and metric). -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.2, Theorem 5.2.7 and Remark 5.2.8, pp. 103–105, use coordinates on the standard geometric
+simplex. This map from the library's probability simplex to Euclidean coordinates is defined
+here. -/
 noncomputable def coordinates (x : StdSimplex ℝ (Fin (n + 1))) : EuclideanSpace ℝ (Fin (n + 1)) :=
   WithLp.toLp 2 x.weights
 
@@ -45,7 +54,11 @@ private theorem continuous_coordinates : Continuous (coordinates (n := n)) :=
 /-- **Euclidean modulus on the simplex.** For $r\ge0$, this is the largest distance between
 two images of points at distance at most $r$. Both distances use the Euclidean coordinates.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.2, Remark 5.2.8, p. 104 (modulus at the mesh scale). -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.2, Remark 5.2.8, p. 104, uses the maximum image distance at pairs separated by at most the
+mesh tolerance. Here the Euclidean modulus of a continuous simplex self-map is defined by a
+supremum and attainment is proved for nonnegative radii. -/
 noncomputable def simplexModulus (T : C(StdSimplex ℝ (Fin (n + 1)), StdSimplex ℝ (Fin (n + 1))))
     (r : ℝ) : ℝ :=
   sSup ((fun p : StdSimplex ℝ (Fin (n + 1)) × StdSimplex ℝ (Fin (n + 1)) =>
@@ -93,7 +106,13 @@ $T_i(z_v)<(z_v)_i$, and all labels occur. Put $c=\varepsilon+\omega_T(\varepsilo
 Euclidean modulus. At every vertex the coordinate residuals $T_i(z_v)-(z_v)_i$ lie between
 $-nc$ and $c$, and the Euclidean residual norm is at most $\sqrt{n(n+1)}\,c$.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.2, proof of Theorem 5.2.7 and Remark 5.2.8, pp. 104–105 (label rule and coordinate estimates). The sharper norm factor and the statement for every vertex with any decreasing-coordinate label are proved here. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.2, proof of Theorem 5.2.7 and Remark 5.2.8, pp. 104–105. At the vertex labelled zero the
+book gives coordinate bounds $-nc$ and $c$, and a norm bound $n(n+1)c$, for
+$c=\varepsilon+\omega(\varepsilon)$ and least-decreasing-coordinate labels. The quantified
+result for each vertex, unrestricted choice of decreasing label, and improved Euclidean bound
+$\sqrt{n(n+1)}c$ are proved here. -/
 theorem labelled_simplex_residual_bound (T : C(StdSimplex ℝ (Fin (n + 1)),
     StdSimplex ℝ (Fin (n + 1)))) (S : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin (n + 1))) n)
     (z : Fin (n + 1) → StdSimplex ℝ (Fin (n + 1))) (hz : ∀ v, coordinates (z v) = S.points v)
