@@ -50,7 +50,7 @@ def IsFirstSplitLaw (ν : Measure ℕ) (H : Measure ℝ≥0∞) : Prop :=
 private theorem cdf_mem (H : Measure ℝ≥0∞) [IsProbabilityMeasure H] (t : ℝ) :
     finiteCDF H t ∈ Icc (0 : ℝ) 1 := by
   refine ⟨measureReal_nonneg, ?_⟩
-  simpa [finiteCDF] using (measureReal_mono (μ := H) (subset_univ (Iic (.ofReal t))))
+  simp [finiteCDF]
 
 private theorem pgf_mem (ν : Measure ℕ) [IsProbabilityMeasure ν] {z : ℝ} (hz : z ∈ Icc 0 1) :
     pgf id ν z ∈ Icc (0 : ℝ) 1 := by
@@ -103,7 +103,7 @@ theorem IsFirstSplitLaw.survival_equation {ν : Measure ℕ} [IsProbabilityMeasu
   have hcontg : Continuous g := continuous_exp.mul (hf.comp hcontQ)
   have hsurv (t : ℝ) : H.real (Ioi (.ofReal t)) = 1 - Q t := by
     simpa [Q, finiteCDF] using (measureReal_compl (μ := H) (measurableSet_Iic (a := ENNReal.ofReal t)))
-  refine ⟨by simpa [hsurv, hq0], ?_⟩
+  refine ⟨(hsurv 0).trans (by rw [hq0, sub_zero]), ?_⟩
   intro t ht
   have hcancel : exp (-t) * exp t = 1 := by rw [exp_neg, inv_mul_cancel₀ (exp_pos t).ne']
   have hi : I t ≤ exp t - 1 := by
