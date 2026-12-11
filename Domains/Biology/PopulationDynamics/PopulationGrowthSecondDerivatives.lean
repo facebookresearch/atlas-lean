@@ -14,6 +14,7 @@ public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
@@ -161,5 +162,61 @@ theorem simple_growth_sensitivities (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
   · intro pos
     simpa only [Function.comp_apply, h0, hl] using SecondDifferential.log_apply
       (hL.comp x hB) (by simpa [h0, hl] using pos) h k
+
+/-- For a simple real eigenvalue of a stage matrix with right and left eigenvectors at the
+base point satisfying `vᵀw = eᵀw = 1` (`e` is all ones), there are twice continuously
+differentiable local right and left eigenvector branches of `A + H` for the same eigenvalue
+branch. Both normalizations hold throughout a neighborhood, not just at its center.
+
+Sources: E. Shyu and H. Caswell, *Calculating second derivatives of population growth rates
+for ecology and evolution* (2014), equations (12)–(14), doi:10.1111/2041-210X.12179.
+The simultaneous local construction justifying differentiation is derived here. -/
+theorem normalized_branches (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (v w : Fin n → ℝ)
+    (hs : A.charpoly.rootMultiplicity lam = 1) (hw : A *ᵥ w = lam • w)
+    (hv : v ᵥ* A = lam • v) (hn : v ⬝ᵥ w = 1) (he : (1 : Fin n → ℝ) ⬝ᵥ w = 1) :
+    ∃ (L : Matrix (Fin n) (Fin n) ℝ → ℝ) (W V : Matrix (Fin n) (Fin n) ℝ → Fin n → ℝ),
+      L 0 = lam ∧ W 0 = w ∧ V 0 = v ∧ ContDiffAt ℝ 2 L 0 ∧ ContDiffAt ℝ 2 W 0 ∧
+      ContDiffAt ℝ 2 V 0 ∧ ∀ᶠ H in 𝓝 0, (A + H) *ᵥ W H = L H • W H ∧
+        V H ᵥ* (A + H) = L H • V H ∧ (1 : Fin n → ℝ) ⬝ᵥ W H = 1 ∧ V H ⬝ᵥ W H = 1 := by
+  obtain ⟨L, W, l0, w0, hl, hwreg, right, _⟩ := simple_growth_sensitivities A lam v w hs hw hv hn
+  obtain ⟨J, Y, _, y0, _, hyreg, left, _⟩ := simple_growth_sensitivities Aᵀ lam w v
+    (by simpa using hs) (by simpa [mulVec_transpose] using hv)
+    (by simpa [vecMul_transpose] using hw) ((dotProduct_comm w v).trans hn)
+  let T := (Matrix.transposeLinearEquiv (Fin n) (Fin n) ℝ ℝ).toLinearMap.toContinuousLinearMap
+  let Q := Y ∘ T
+  have q0 : Q 0 = v := by simpa [Q] using y0
+  have hy' : ContDiffAt ℝ 2 Y (T 0) := by simpa using hyreg
+  have qreg : ContDiffAt ℝ 2 Q 0 := hy'.comp 0 T.contDiff.contDiffAt
+  let S := (dotProductBilin ℝ ℝ (m := Fin n) (A := ℝ)).toContinuousBilinearMap
+  let e : Fin n → ℝ := 1
+  let a := fun H => (S e) (W H)
+  let b := fun H => (S (Q H)) (W H)
+  have a0 : a 0 = 1 := by change e ⬝ᵥ W 0 = 1; rw [w0]; exact he
+  have b0 : b 0 = 1 := by change Q 0 ⬝ᵥ W 0 = 1; rw [q0, w0]; exact hn
+  have ha : ContDiffAt ℝ 2 a 0 := (S e).contDiff.contDiffAt.comp 0 hwreg
+  have hb : ContDiffAt ℝ 2 b 0 := (S.contDiff.contDiffAt.comp 0 qreg).clm_apply hwreg
+  have za : a 0 ≠ 0 := a0.trans_ne one_ne_zero
+  have zb : b 0 ≠ 0 := b0.trans_ne one_ne_zero
+  refine ⟨L, fun H => (a H)⁻¹ • W H, fun H => (a H / b H) • Q H, l0, by simp [a0, w0],
+    by simp [a0, b0, q0], hl, (ha.inv za).smul hwreg, (ha.div hb zb).smul qreg, ?_⟩
+  have tend : Tendsto T (𝓝 0) (𝓝 0) := by
+    simpa using (T.continuous.continuousAt : ContinuousAt (⇑T) 0).tendsto
+  filter_upwards [right, tend left, ha.continuousAt.eventually_ne za,
+    hb.continuousAt.eventually_ne zb] with H hr ht hna hnb
+  have lt' : Q H ᵥ* (A + H) = J (T H) • Q H := by
+    have ht' : (Aᵀ + Hᵀ) *ᵥ Q H = J (T H) • Q H := ht.1
+    simpa only [← transpose_add, mulVec_transpose] using ht'
+  have vals : J (T H) = L H := by
+    have ident := dotProduct_mulVec (Q H) (A + H) (W H)
+    rw [hr.1, lt', dotProduct_smul, smul_dotProduct] at ident
+    exact mul_right_cancel₀ hnb ident.symm
+  rw [vals] at lt'
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [mulVec_smul, hr.1, smul_comm]
+  · rw [smul_vecMul, lt', smul_comm]
+  · rw [dotProduct_smul]; change (a H)⁻¹ * a H = 1; exact inv_mul_cancel₀ hna
+  · rw [smul_dotProduct, dotProduct_smul]
+    change (a H / b H) * ((a H)⁻¹ * b H) = 1
+    field_simp
 
 end PopulationGrowth
