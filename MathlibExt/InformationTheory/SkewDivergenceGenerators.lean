@@ -24,7 +24,10 @@ $D_f(P\Vert Q)=\sum_i Q_i f(P_i/Q_i)$. The identities also hold for unnormalized
 weights.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.1, Remark 7.3, p. 117.
+of August 16, 2024, §7.1, Remark 7.3, p. 117, identifies both mixture divergences as
+f-divergences and gives the reversed generator. This formalization exhibits the two mixture
+generators and verifies their properties and all three identities for positive weights without
+normalization.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem skew_divergence_generators {X : Type*} [Fintype X] (P Q : X → ℝ)
     (hp : ∀ i, 0 < P i) (hq : ∀ i, 0 < Q i) (f : ℝ → ℝ) (hf : ConvexOn ℝ (Ioi 0) f)
