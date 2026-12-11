@@ -1,5 +1,23 @@
 # Length of modules
 
+Start with [Length of a module](../graduate-commutative-algebra/filtrations-and-hilbert-functions/module-length.md) and [Simple module over a ring](../../../Algebra/modules/simple-module.md). For the chain-condition characterizations, see [A module has finite length iff it is both Artinian and Noetherian](https://github.com/facebookresearch/atlas-lean/blob/648727f115a1785b59ca4540bdd553715ee4815c/graph/roadmap/RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/finite-length-iff-artinian-noetherian.md) and [A ring is Artinian iff it has finite length as a module over itself](https://github.com/facebookresearch/atlas-lean/blob/648727f115a1785b59ca4540bdd553715ee4815c/graph/roadmap/RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-iff-finite-length.md).
+
+## Composition series and length formulas
+
+- [Length zero detects the zero module](length-zero.md)
+- [Simple modules are exactly the modules of length one](length-one.md)
+- [A simple subquotient detects a step with no intermediate submodule](simple-subquotient-and-cover.md)
+- [Counting the steps of a composition series](length-from-a-composition-series.md)
+- [A proper submodule has smaller length under both chain conditions](proper-submodule-strictly-shorter.md)
+- [Length of a vector space over a division ring](length-and-vector-space-dimension.md)
+- [A surjective scalar map preserves module length](surjective-scalar-map-preserves-length.md)
+- [Length under a local change of scalars and the residue-field degree](local-scalar-restriction.md)
+- [Length after flat local extension of scalars](flat-local-base-change.md)
+
+For additivity along exact maps, see [Length eq range add range of exact](../../modules/euler-identities-for-finite-exact-module-chains/length-eq-range-add-range-of-exact.md).
+
+## Further length and colength results
+
 - [Module length identities from exact linear maps](module-length-identities-from-exact-linear-maps/README.md)
 - [Quotient lengths and submodules of finite colength](quotient-lengths-and-submodules-of-finite-coleng/README.md)
 - [Actual finite colength inside a common fraction field](actual-finite-colength-inside-a-common-fraction/README.md)
