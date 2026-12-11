@@ -7,9 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Probability.Distributions.Gaussian.Real
-public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerSystemExistsUnique
 
 /-!
 # Gaussian threshold probabilities for a fixed raster history
@@ -24,30 +24,24 @@ assertion that the transition must distinguish arbitrarily remote pasts.
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
+open MathlibExt.Probability.ConvexSubGaussianComparisonWantedDavis (standardNormalTail)
 open scoped NNReal ENNReal
 
 namespace Neuroscience.GIF
 
-/-- For a real standardized threshold `x`, the Gaussian spike tail `π(x)` is the standard
-normal mass of `[x, ∞)`.
+/-- For every real standardized threshold `x`, the probability that a standard normal endpoint
+is at least `x` equals the standard normal upper tail, the integral of its density on `[x, ∞)`.
 
 Sources: B. Cessac, *Statistics of spike trains in conductance-based neural networks:
 Rigorous results*, J. Math. Neurosci. 1:8 (2011), Eq. (50), doi:10.1186/2190-8567-1-8. -/
-noncomputable def spikeTail (x : ℝ) : ℝ := (gaussianReal 0 1).real (Ici x)
+theorem gaussianReal_Ici_eq_standardNormalTail (x : ℝ) :
+    (gaussianReal 0 1).real (Ici x) = standardNormalTail x := by
+  rw [measureReal_def, gaussianReal_apply_eq_integral 0 one_ne_zero,
+    ENNReal.toReal_ofReal (integral_nonneg (gaussianPDFReal_nonneg 0 1)), standardNormalTail]
 
-/-- For every real `x`, `π(x)` is the integral of `exp(-u²/2)` from `x` to infinity,
-multiplied by `1/√(2π)`.
-
-Sources: B. Cessac, *Statistics of spike trains in conductance-based neural networks:
-Rigorous results*, J. Math. Neurosci. 1:8 (2011), Eq. (50), doi:10.1186/2190-8567-1-8. -/
-theorem spikeTail_eq_integral (x : ℝ) :
-    spikeTail x = (Real.sqrt (2 * Real.pi))⁻¹ * ∫ u in Ici x, Real.exp (-u ^ 2 / 2) := by
-  rw [spikeTail, measureReal_def, gaussianReal_apply_eq_integral 0 one_ne_zero,
-    ENNReal.toReal_ofReal (integral_nonneg (gaussianPDFReal_nonneg 0 1))]
-  simp only [gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero, integral_const_mul]
-
-private theorem lowerTail_eq (x : ℝ) : (gaussianReal 0 1).real (Iio x) = 1 - spikeTail x := by
-  simpa only [compl_Ici, probReal_univ, spikeTail] using
+private theorem lowerTail_eq (x : ℝ) :
+    (gaussianReal 0 1).real (Iio x) = 1 - standardNormalTail x := by
+  simpa only [compl_Ici, probReal_univ, gaussianReal_Ici_eq_standardNormalTail] using
     (measureReal_compl (μ := gaussianReal 0 1) (s := Ici x) measurableSet_Ici)
 
 private theorem normalMass_pos {s : Set ℝ} (hs : volume s ≠ 0) :
@@ -55,14 +49,15 @@ private theorem normalMass_pos {s : Set ℝ} (hs : volume s ≠ 0) :
   ENNReal.toReal_pos (fun h ↦ hs (gaussianReal_absolutelyContinuous' 0 one_ne_zero h))
     (measure_ne_top _ _)
 
-/-- For finitely many neurons, standardized thresholds `x`, and a Boolean pattern `b`,
-the mass in the Gaussian endpoint model is the product of `π(xᵢ)` over spikes and
-`1 - π(xᵢ)` over silences. An empty set of neurons gives the empty product, one.
+/-- For finitely many neurons with real standardized thresholds `x`, the mass of a Boolean
+pattern `b` under independent standard-normal endpoint draws is the product of the standard
+normal upper tails `π(xᵢ)` over spikes and `1 - π(xᵢ)` over silences. An empty set of neurons
+gives the empty product, one.
 
 Sources: B. Cessac, *Statistics of spike trains in conductance-based neural networks:
 Rigorous results*, J. Math. Neurosci. 1:8 (2011), Eqs. (47)–(50), doi:10.1186/2190-8567-1-8. -/
 noncomputable def patternMass {ι : Type*} [Fintype ι] (x : ι → ℝ) (b : ι → Bool) : ℝ :=
-  ∏ i, if b i then spikeTail (x i) else 1 - spikeTail (x i)
+  ∏ i, if b i then standardNormalTail (x i) else 1 - standardNormalTail (x i)
 
 /-- Let `ι` be a finite set of neurons, `θ` a real threshold, and `mᵢ, sᵢ` fixed real
 parameters with all `sᵢ > 0`. Under independent standard normal draws `zᵢ`, the probability
@@ -94,7 +89,8 @@ theorem threshold_pattern {ι : Type*} [Fintype ι] (θ : ℝ) (m s : ι → ℝ
   intro i _
   cases hb : b i
   · simpa only [A, hb, Bool.false_eq_true, ite_false, x, measureReal_def] using lowerTail_eq (x i)
-  · simp [A, hb, spikeTail, measureReal_def, x]
+  · simpa only [A, hb, ite_true, x, measureReal_def] using
+      gaussianReal_Ici_eq_standardNormalTail (x i)
 
 open scoped Classical in
 /-- For a finite set of neurons and arbitrary real standardized thresholds `x`, every
@@ -113,14 +109,15 @@ theorem patternMass_pos_sum_one {ι : Type*} [Fintype ι] (x : ι → ℝ) :
     cases hb : b i
     · simpa only [Bool.false_eq_true, ite_false, ← lowerTail_eq] using
         (normalMass_pos (s := Iio (x i)) (by simp [Real.volume_Iio]))
-    · simpa only [ite_true, spikeTail] using
+    · simpa only [ite_true, ← gaussianReal_Ici_eq_standardNormalTail] using
         (normalMass_pos (s := Ici (x i)) (by simp [Real.volume_Ici]))
   · unfold patternMass
-    rw [← Fintype.prod_sum (fun i (b : Bool) ↦ if b then spikeTail (x i) else 1 - spikeTail (x i))]
+    rw [← Fintype.prod_sum (fun i (b : Bool) ↦
+      if b then standardNormalTail (x i) else 1 - standardNormalTail (x i))]
     apply Finset.prod_eq_one
     intro i _
     rw [Fintype.sum_bool]
-    change spikeTail (x i) + (1 - spikeTail (x i)) = 1
+    change standardNormalTail (x i) + (1 - standardNormalTail (x i)) = 1
     ring
 
 /-- In a neuron with `C = σ_B = 2`, `g_L = σ_R = 1` and no synapses, the variance at

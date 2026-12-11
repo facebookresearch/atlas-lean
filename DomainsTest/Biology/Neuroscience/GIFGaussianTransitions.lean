@@ -14,11 +14,20 @@ import Domains.Biology.Neuroscience.GIFGaussianTransitions
 @[expose] public section
 
 open Neuroscience.GIF
+open MathlibExt.Probability.ConvexSubGaussianComparisonWantedDavis (standardNormalTail)
+open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
+
+-- The shared upper-tail integral has the normalization of the standard normal measure.
+example (x : ℝ) : (gaussianReal 0 1).real (Ici x) =
+    (Real.sqrt (2 * Real.pi))⁻¹ * ∫ u in Ici x, Real.exp (-u ^ 2 / 2) := by
+  rw [gaussianReal_Ici_eq_standardNormalTail]
+  simp only [standardNormalTail, gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero,
+    integral_const_mul]
 
 -- A mixed pattern selects an upper tail for one neuron and a lower tail for the other.
 example (a b : ℝ) : patternMass (ι := Bool) (fun i ↦ if i then a else b) id =
-    spikeTail a * (1 - spikeTail b) := by
+    standardNormalTail a * (1 - standardNormalTail b) := by
   unfold patternMass
   rw [Fintype.prod_bool]
   simp
