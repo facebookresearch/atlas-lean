@@ -303,4 +303,21 @@ https://doi.org/10.1007/s00285-016-0993-5. -/
     exact q.trans ((congrArg (unorderedNode (G.label v))
       (Multiset.map_congr rfl fun a ha => ih a ha)).trans (G.unfold_eq v).symm)
 
+/-- Unfolding the quotient of a finite labelled tree by its pendant shapes recovers the
+normalized pendant tree at each quotient vertex. Arc multiplicity is counted even when several
+children of one vertex have the same pendant shape.
+Sources: Derived here from Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem Shape.unfold_foldedBranching {L : Type*} (r : Shape L) (p : {s // r.Below s}) :
+    r.foldedBranching.unfold p = p.val.normalize := by
+  induction p using r.foldedBranching.wf.induction with
+  | h p ih =>
+    calc
+      r.foldedBranching.unfold p = unorderedNode p.val.rootLabel
+          ((r.subChildren p).map r.foldedBranching.unfold) := r.foldedBranching.unfold_eq p
+      _ = unorderedNode p.val.rootLabel (p.val.children.map Shape.normalize) := by
+        apply congrArg _
+        rw [← r.subChildren_val p, Multiset.map_map]
+        exact Multiset.map_congr rfl fun q hq => ih q hq
+      _ = p.val.normalize := ((Shape.rawTrees L).unfold_eq p.val).symm
+
 end DAGUnfolding

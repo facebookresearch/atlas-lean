@@ -21,7 +21,8 @@ private def twinForks : Network (Fin 5) Bool :=
     next := ![{1, 2}, {3, 4}, {3, 4}, 0, 0]
     wf := by
       apply Subrelation.wf _ (measure (fun i : Fin 5 => 5 - i.val)).wf
-      decide } 0
+      intro a b
+      fin_cases a <;> fin_cases b <;> decide } 0
 
 example : twinForks.Compressed ∧ ¬twinForks.Stable := by
   refine ⟨fun _ => ⟨PEmpty.elim⟩, ?_⟩

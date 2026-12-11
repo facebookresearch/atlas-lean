@@ -168,6 +168,92 @@ Sources: Huber et al. (2016), Theorem 1(iii), https://doi.org/10.1007/s00285-016
 def SameChildren {V X : Type*} (N : Network V X) (v w : V) : Prop := ∀ t z,
   (∃ i, N.entry v t i = z) ↔ ∃ j, N.entry w t j = z
 
+/-- A routed endpoint `t` has a terminal reticulation immediately above it if it has stacked
+reticulations above it, or if at least two reduced arcs enter `t` (two different sources, or
+two arcs from one source). In a phylogenetic presentation the stack case also forces multiple
+incoming reduced arcs. The terminal reticulation has the single child `t`.
+Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5. -/
+def HasTerminal {V X : Type*} (N : Network V X) (t : V) : Prop :=
+  Nonempty (N.stack t) ∨ (∃ u w, u ≠ w ∧ t ∈ N.dag.next u ∧ t ∈ N.dag.next w) ∨
+  ∃ u, ({t, t} : Multiset V) ≤ N.dag.next u
+
+/-- The expanded vertex set: the root and tree vertices, the terminal reticulations (one per
+multiply entered endpoint), and all stacked reticulations. The two reticulation summands are
+disjoint, including when they have the same downstream endpoint.
+Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5. -/
+abbrev Vertex {V X : Type*} (N : Network V X) :=
+  V ⊕ ({t // N.HasTerminal t} ⊕ (Σ t, N.stack t))
+
+/-- Decode an entry port into an ordinary vertex. A stacked port is that reticulation itself.
+The final port is the terminal reticulation where one exists, and the tree endpoint otherwise.
+Sources: Derived here from Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+noncomputable def portVertex {V X : Type*} (N : Network V X) : (Σ t, Option (N.stack t)) → N.Vertex
+  | ⟨t, some h⟩ => .inr (.inr ⟨t, h⟩)
+  | ⟨t, none⟩ => by classical exact if ht : N.HasTerminal t then .inr (.inl ⟨t, ht⟩) else .inl t
+
+private theorem port_injective {V X : Type*} (N : Network V X) : Function.Injective N.portVertex := by
+  let view : N.Vertex → Σ t, Option (N.stack t)
+    | .inl t => ⟨t, none⟩
+    | .inr (.inl t) => ⟨t.val, none⟩
+    | .inr (.inr h) => ⟨h.1, some h.2⟩
+  apply Function.LeftInverse.injective (g := view)
+  rintro ⟨t, _ | h⟩
+  · classical
+    by_cases ht : N.HasTerminal t <;> simp [portVertex, ht, view]
+  · rfl
+
+/-- Ordinary parent-to-child adjacency of the expanded network. Arcs leaving a tree vertex
+enter their indicated port; a terminal reticulation feeds its tree vertex; a stacked
+reticulation feeds its next port. The relation forgets only parallel-arc multiplicity.
+Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5. -/
+def Adj {V X : Type*} (N : Network V X) : N.Vertex → N.Vertex → Prop
+  | .inl u, b => ∃ t i, N.portVertex ⟨t, N.entry u t i⟩ = b
+  | .inr (.inl t), b => b = .inl t.val
+  | .inr (.inr h), b => b = N.portVertex ⟨h.1, N.down h.1 h.2⟩
+
+/-- In any routed presentation, two tree vertices have the same child sets exactly when their
+ordinary outgoing adjacency predicates agree on every expanded vertex, reticulations included.
+Sources: Huber et al. (2016), Theorem 1(iii), https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem sameChildren_iff_adj {V X : Type*} (N : Network V X) (v w : V) : N.SameChildren v w ↔
+    ∀ b, N.Adj (.inl v) b ↔ N.Adj (.inl w) b := by
+  have dest (u t : V) (z : Option (N.stack t)) :
+      N.Adj (.inl u) (N.portVertex ⟨t, z⟩) ↔ ∃ i, N.entry u t i = z := by
+    constructor
+    · rintro ⟨a, i, hi⟩
+      have p := N.port_injective hi
+      cases p
+      exact ⟨i, rfl⟩
+    · rintro ⟨i, rfl⟩; exact ⟨t, i, rfl⟩
+  constructor
+  · intro h b
+    constructor
+    · rintro ⟨t, i, rfl⟩
+      exact (dest ..).2 ((h t _).1 ⟨i, rfl⟩)
+    · rintro ⟨t, i, rfl⟩
+      exact (dest ..).2 ((h t _).2 ⟨i, rfl⟩)
+  · exact fun h t z => (dest v t z).symm.trans ((h _).trans (dest w t z))
+
+/-- A routed presentation is compressed exactly when its expanded graph contains no arc from a
+reticulation to a reticulation. This statement uses ordinary one-arc adjacency without suppressing
+any vertices.
+Sources: Huber et al. (2016), §4, compression, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem compressed_iff_no_reticulation_arc {V X : Type*} (N : Network V X) : N.Compressed ↔
+    ∀ h k, ¬N.Adj (.inr h) (.inr k) := by
+  constructor
+  · rintro hc (t | ⟨t, h⟩) k
+    · exact Sum.noConfusion
+    · exact ((hc t).false h).elim
+  · intro hh t
+    refine ⟨fun h => ?_⟩
+    cases he : N.down t h with
+    | none =>
+      have ht : N.HasTerminal t := Or.inl ⟨h⟩
+      apply hh (.inr ⟨t, h⟩) (.inl ⟨t, ht⟩)
+      simp [Adj, he, portVertex, ht]
+    | some k =>
+      apply hh (.inr ⟨t, h⟩) (.inr ⟨t, k⟩)
+      simp [Adj, he, portVertex]
+
 /-- Distinct non-leaf, non-root tree vertices cannot have the same set of immediate children.
 The non-leaf restriction matters: all leaves have empty child set.
 Sources: Huber et al. (2016), Theorem 1(iii) and its proof (ii) ⇒ (iii),
@@ -220,6 +306,17 @@ Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
 noncomputable def fold {X : Type*} (r : Shape (Option X)) :
     Network {s // r.normalize.Below s} X := foldCanonical r.normalize
 
+/-- For any finite MUL-tree presented with arbitrary sibling orders, unfolding its fold-up recovers
+its unordered normalization; equivalently, the recovered MUL-tree is label-preserving isomorphic
+to the original. The fold-up need not be free of parallel arcs.
+Sources: Huber et al. (2016), §3, `U(F(T))` is isomorphic to `T`,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem unfolding_fold {X : Type*} (t : Shape (Option X)) :
+    (fold t).unfolding = t.normalize := by
+  change t.normalize.foldedBranching.unfold ⟨t.normalize, .refl⟩ = t.normalize
+  rw [Shape.unfold_foldedBranching]
+  exact (Shape.rawTrees _).normalize_unfold t
+
 namespace Network
 
 /-- A network is stable when it is isomorphic, preserving root, leaf labels and arc
@@ -265,7 +362,10 @@ statement for rooted routed presentations derived here. -/
 theorem stable_iff_compressed_irreducible {V X : Type*} (N : Network V X)
     [Finite V] (hr : N.Rooted) :
     N.Stable ↔ N.Compressed ∧ N.Irreducible := by
-  simp only [Stable, fold, unfolding, Branching.normalize_unfold]
+  have hn := N.dag.normalize_unfold N.root
+  have fix : N.Stable ↔ N.Isomorphic (foldCanonical N.unfolding) :=
+    Iff.of_eq (congrArg (fun t => N.Isomorphic (foldCanonical t)) hn)
+  rw [fix]
   constructor
   · rintro ⟨e, g, _⟩
     refine ⟨fun t => ⟨fun h => PEmpty.elim (g t h)⟩, (N.inj_iff_irreducible hr).1 ?_⟩
@@ -387,7 +487,9 @@ def twoLeafTree : Network (Fin 3) (Fin 2) :=
     next := ![{1, 2}, 0, 0]
     wf := by
       apply Subrelation.wf _ (measure (fun i : Fin 3 => 3 - i.val)).wf
-      decide } 0
+      intro a b
+      exact (by decide : ∀ a b : Fin 3, a ∈ (![{1, 2}, 0, 0] b : Multiset (Fin 3)) →
+        3 - a.val < 3 - b.val) a b } 0
 
 /-- The network drawn in Figure 4(iii): root `0` branches to `1,2`; their downstream leaf
 lists are `a,b,c` and `b,c,d`, with leaf vertices `3,4,5,6` labelled `0,1,2,3`. Each of `b,c`
@@ -399,7 +501,10 @@ def fourTaxonNetwork : Network (Fin 7) (Fin 4) :=
     next := ![{1, 2}, {3, 4, 5}, {4, 5, 6}, 0, 0, 0, 0]
     wf := by
       apply Subrelation.wf _ (measure (fun i : Fin 7 => 7 - i.val)).wf
-      decide } 0
+      intro a b
+      exact (by decide : ∀ a b : Fin 7,
+        a ∈ (![{1, 2}, {3, 4, 5}, {4, 5, 6}, 0, 0, 0, 0] b : Multiset (Fin 7)) →
+        7 - a.val < 7 - b.val) a b } 0
 
 private theorem rooted_of_numbering {n : ℕ} {X : Type*} (N : Network (Fin n) X)
     (pred : ∀ v, v ≠ N.root → ∃ u : Fin n, u.val < v.val ∧ v ∈ N.dag.next u) : N.Rooted := by
@@ -493,11 +598,10 @@ theorem fourTaxonNetwork_folds_back : fourTaxonNetwork.IsPhylogenetic ∧
     have root := fourTaxonNetwork.dag.unfold_eq 0
     have left := fourTaxonNetwork.dag.unfold_eq 1
     have right := fourTaxonNetwork.dag.unfold_eq 2
-    change U 0 = unorderedNode none (({1, 2} : Multiset (Fin 7)).map U) at root
-    change U 1 = unorderedNode none (({3, 4, 5} : Multiset (Fin 7)).map U) at left
-    change U 2 = unorderedNode none (({4, 5, 6} : Multiset (Fin 7)).map U) at right
+    change U 0 = unorderedNode none {U 1, U 2} at root
+    change U 1 = unorderedNode none {U 3, U 4, U 5} at left
+    change U 2 = unorderedNode none {U 4, U 5, U 6} at right
     change U 0 = _
-    simp only [Multiset.map_cons, Multiset.map_singleton] at root left right
     rw [root, left, right, tip 3 0 rfl rfl, tip 4 1 rfl rfl, tip 5 2 rfl rfl, tip 6 3 rfl rfl]
 
 end StablePhylogenetics
