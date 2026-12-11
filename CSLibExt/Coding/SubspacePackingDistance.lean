@@ -15,7 +15,7 @@ public import Mathlib.Algebra.Field.ZMod
 /-!
 # Distance in a family of disjoint binary subspaces
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
+Source: posed as an exercise, for codes of equal size, in V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §10.5, Exercise 10.6(1), p. 196.
 -/
@@ -31,10 +31,10 @@ linear codes of length $n$, with $C_i\cap C_j=\{0\}$ whenever $i\ne j$. If, for 
 integer $r$, $|I|$ exceeds the number of nonzero binary words of length $n$ and weight at most $r$,
 then some $C_i$ has minimum distance at least $r+1$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
+Source: posed as an exercise in V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.6(1), p. 196, for equal-size codes.
-Here the dimensions may differ. -/
+version of August 26, 2025, §10.5, Exercise 10.6(1), p. 196, for codes of equal size. The
+extension to codes of different dimensions is proved here. -/
 theorem exists_le_minDist_of_subspace_packing {I : Type*} [Fintype I] {n : ℕ}
     (C : I → LinearCode (ZMod 2) (Fin n)) (hd : Pairwise fun i j ↦ Disjoint (C i) (C j))
     (r : ℕ) (h : (∑ w ∈ range r, n.choose (w + 1)) < Fintype.card I) :
