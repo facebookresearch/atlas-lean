@@ -25,7 +25,7 @@ Moreover, if $\beta$ is a positive braid ($n_-(\beta) = 0$) or more generally a 
 
 - [Rasmussen's slice-genus bound](rasmussen-slice-genus-bound.md)
 - [Rasmussen's s-invariant for positive knot diagrams](../lee-deformation-and-rasmussen-invariant/rasmussen-s-invariant-positive-diagrams.md)
-- [Crossing-change inequality and unknotting-number bound for Rasmussen's s-invariant](../lee-deformation-and-rasmussen-invariant/rasmussen-s-invariant-crossing-change-bound.md)
+- [Crossing-change inequality for Rasmussen's s-invariant](../lee-deformation-and-rasmussen-invariant/rasmussen-s-invariant-crossing-change-bound.md)
 - [Cobordism-induced maps on Lee homology and canonical generators](../lee-deformation-and-rasmussen-invariant/lee-homology-cobordism-map-on-canonical-generators.md)
 
 ## Sources

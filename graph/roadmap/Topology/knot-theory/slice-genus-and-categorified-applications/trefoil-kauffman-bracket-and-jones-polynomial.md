@@ -40,5 +40,5 @@ $$
 
 ## Sources
 
-- D. Bar-Natan, *On Khovanov's categorification of the Jones polynomial*, Algebr. Geom. Topol. 2 (2002), 337-370, Section 3.6, [doi:10.2140/agt.2002.2.337](https://doi.org/10.2140/agt.2002.2.337).
+- D. Bar-Natan, *On Khovanov's categorification of the Jones polynomial*, Algebr. Geom. Topol. 2 (2002), 337-370, Sections 2-3, [doi:10.2140/agt.2002.2.337](https://doi.org/10.2140/agt.2002.2.337).
 - L. H. Kauffman, *State models and the Jones polynomial*, Topology 26 (1987), no. 3, 395-407, Section 2, [doi:10.1016/0040-9383(87)90009-7](https://doi.org/10.1016/0040-9383(87)90009-7).

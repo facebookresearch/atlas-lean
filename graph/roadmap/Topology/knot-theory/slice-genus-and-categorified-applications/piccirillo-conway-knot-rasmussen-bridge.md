@@ -6,7 +6,7 @@ Although the Conway knot $C = 11n34$ itself has $s(C) = 0$, Piccirillo construct
 
 1. **Trace equivalence:** The zero-framed knot traces $X_0(K')$ and $X_0(C)$ are orientation-preserving diffeomorphic ($X_0(K') \cong X_0(C)$), constructed from a dualizable $3$-component link $L = R \cup B \cup G$ via $2$-handle slides and Kirby calculus.
 2. **Non-vanishing Rasmussen invariant:** Computing the Khovanov/Lee homology of $K'$ yields $|s(K')| = 2 \ne 0$.
-3. **Non-sliceness bridge:** By Rasmussen's slice-genus bound, $g_4(K') \ge |s(K')|/2 = 1 > 0$, so $K'$ is not smoothly slice; by trace-equivalence invariance of smooth sliceness, the Conway knot $C$ is not smoothly slice (while remaining topologically slice, and demonstrating that Rasmussen's $s$-invariant is *not* invariant under zero-trace diffeomorphism since $s(C) = 0 \ne s(K')$).
+3. **Non-sliceness bridge:** By Rasmussen's slice-genus bound, $g_4(K') \ge |s(K')|/2 = 1 > 0$, so $K'$ is not smoothly slice; applying the trace embedding lemma then deduces [The Conway knot is not smoothly slice (Piccirillo)](../slice-knots/conway-knot-not-smoothly-slice.md) (demonstrating also that Rasmussen's $s$-invariant is not invariant under zero-trace diffeomorphism, since $s(C) = 0 \ne s(K')$).
 
 ## Depends on
 

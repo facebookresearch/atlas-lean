@@ -33,5 +33,5 @@ with graded Euler characteristic $q^{-5} - q^{-1} + q^{-1} + q - q + q^5 = q^{-5
 
 ## Sources
 
-- D. Bar-Natan, *On Khovanov's categorification of the Jones polynomial*, Algebr. Geom. Topol. 2 (2002), 337-370, Section 3.6 and Table 1, [doi:10.2140/agt.2002.2.337](https://doi.org/10.2140/agt.2002.2.337).
+- D. Bar-Natan, *On Khovanov's categorification of the Jones polynomial*, Algebr. Geom. Topol. 2 (2002), 337-370, Section 4.3, [doi:10.2140/agt.2002.2.337](https://doi.org/10.2140/agt.2002.2.337).
 - W. B. R. Lickorish, *An Introduction to Knot Theory*, Springer (1997), Chapter 1 and Chapter 3, [doi:10.1007/978-1-4612-0691-0](https://doi.org/10.1007/978-1-4612-0691-0).
