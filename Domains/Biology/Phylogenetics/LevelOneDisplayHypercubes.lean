@@ -111,9 +111,10 @@ after suppression.
 Sources: Döcker, Linz and Semple, arXiv:2211.06549, §3 (ordered binary assignments). -/
 theorem card_switching : Nat.card N.Switching = 2 ^ Nat.card N.Reticulation := by
   classical
-  letI := Fintype.ofFinite N.Reticulation
+  let _ := Fintype.ofFinite N.Reticulation
+  have two (r : N.Reticulation) : Nat.card {e // N.tgt e = r.1} = 2 := r.2
   rw [Nat.card_pi]
-  simp only [Subtype.property, Finset.prod_const, Finset.card_univ, Nat.card_eq_fintype_card]
+  simp only [two, Finset.prod_const, Finset.card_univ, Nat.card_eq_fintype_card]
 
 /-- In a finite rooted binary network with `k` reticulations the number of distinct displayed
 cluster families is at most `2 ^ k`, even if different switchings display the same tree.
@@ -132,5 +133,135 @@ theorem maximum_displayedClusters_iff : (Set.range N.displayedClusters).ncard =
     2 ^ Nat.card N.Reticulation ↔ Function.Injective N.displayedClusters := by
   rw [← N.card_switching, ← Set.ncard_univ (α := N.Switching), ← Set.image_univ,
     Set.ncard_image_iff, Set.injOn_univ]
+
+/-- Pruning the pendant cluster `A` from a rooted tree with cluster family `H` removes `A` from
+all clusters, discards empty results and identifies equal results. This set formula is defined
+for any family of subsets, without requiring that `A` is a cluster.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 (tree restriction) and proof of Theorem 6.8. -/
+def prunedClusters {X : Type*} (H : Set (Set X)) (A : Set X) : Set (Set X) :=
+  {B | B.Nonempty ∧ ∃ C ∈ H, C \ A = B}
+
+/-- The one-prune-and-regraft graph on a set `P` of rooted trees represented by cluster families.
+Two distinct families are joined if they contain a common pendant cluster `A`, agree on all its
+subclusters, and give the same remaining tree after pruning `A`. On arbitrary families the same
+formula simply defines a simple graph.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 and proof of Theorem 6.8 (line 6). -/
+def clusterSPRGraph {X : Type*} (P : Set (Set (Set X))) : SimpleGraph P where
+  Adj H K := H ≠ K ∧ ∃ A, A ∈ H.1 ∧ A ∈ K.1 ∧
+    (∀ B ⊆ A, B ∈ H.1 ↔ B ∈ K.1) ∧ prunedClusters H.1 A = prunedClusters K.1 A
+  symm.symm := fun _ _ ⟨hne, A, hH, hK, hsub, hprune⟩ =>
+    ⟨hne.symm, A, hK, hH, fun B hB => (hsub B hB).symm, hprune.symm⟩
+  loopless.irrefl := fun _ h => h.1 rfl
+
+private abbrev Reach (s : N.Switching) := Relation.ReflTransGen (N.switchedDigraph s).Adj
+
+private abbrev AgreeOff (s t : N.Switching) (r : V) :=
+  ∀ u v, v ≠ r → ((N.switchedDigraph s).Adj u v ↔ (N.switchedDigraph t).Adj u v)
+
+private theorem agreeOff_symm {s t : N.Switching} {r : V} (h : N.AgreeOff s t r) :
+    N.AgreeOff t s r := fun u v hv => (h u v hv).symm
+
+-- Replaying a path below the cut is possible: it cannot cross the cut from above again.
+private theorem replay_below {s t : N.Switching} {r u v : V} (h : N.AgreeOff s t r)
+    (hru : N.Reach s r u) (huv : N.Reach s u v) : N.Reach t u v := by
+  induction huv with
+  | refl => exact .refl
+  | @tail a b hua hab ih =>
+    refine ih.tail ((h a b ?_).mp hab)
+    rintro rfl
+    exact N.isAcyclic b (Relation.TransGen.mono (fun _ _ e => N.switched_le s e) _ _
+      (Relation.TransGen.tail' (hru.trans hua) hab))
+
+private theorem below_eq {s t : N.Switching} {r u : V} (h : N.AgreeOff s t r)
+    (hru : N.Reach s r u) : N.switchedCluster s u = N.switchedCluster t u := by
+  have hru' := N.replay_below h .refl hru
+  exact Set.ext fun _ => ⟨N.replay_below h hru, N.replay_below (N.agreeOff_symm h) hru'⟩
+
+private theorem replay_or_through {s t : N.Switching} {r u v : V} (h : N.AgreeOff s t r)
+    (p : N.Reach s u v) : N.Reach t u v ∨ N.Reach s r v := by
+  induction p with
+  | refl => exact Or.inl .refl
+  | @tail a b _ hab ih =>
+    by_cases hb : b = r
+    · exact Or.inr (hb ▸ .refl)
+    · exact ih.elim (fun q => Or.inl (q.tail ((h a b hb).mp hab))) (fun q => Or.inr (q.tail hab))
+
+private theorem outside_eq {s t : N.Switching} {r : V} (h : N.AgreeOff s t r) (u : V) :
+    N.switchedCluster s u \ N.switchedCluster s r =
+      N.switchedCluster t u \ N.switchedCluster s r := by
+  have hr := N.below_eq h (.refl : N.Reach s r r)
+  ext x
+  constructor
+  · rintro ⟨hx, ha⟩
+    exact ⟨(N.replay_or_through h hx).resolve_right ha, ha⟩
+  · rintro ⟨hx, ha⟩
+    exact ⟨(N.replay_or_through (N.agreeOff_symm h) hx).resolve_right (hr ▸ ha), ha⟩
+
+private theorem ancestors_comparable (s : N.Switching) {a b z : V}
+    (ha : N.Reach s a z) (hb : N.Reach s b z) : N.Reach s a b ∨ N.Reach s b a := by
+  have hu : Relator.RightUnique (Function.swap (N.switchedDigraph s).Adj) := by
+    intro u p q hp hq
+    have hnr : u ≠ N.root := fun he => N.not_transGen_root p (he ▸ .single (N.switched_le s hp))
+    obtain ⟨w, _, hw⟩ := N.unique_parent s hnr
+    exact (hw p hp).trans (hw q hq).symm
+  rcases Relation.ReflTransGen.total_of_right_unique hu (Relation.reflTransGen_swap.mpr ha)
+    (Relation.reflTransGen_swap.mpr hb) with h | h
+  · exact Or.inr (Relation.reflTransGen_swap.mp h)
+  · exact Or.inl (Relation.reflTransGen_swap.mp h)
+
+private theorem subcluster_retained {s t : N.Switching} {r : V} (h : N.AgreeOff s t r)
+    {B : Set X} (hB : B ⊆ N.switchedCluster s r) (hm : B ∈ N.displayedClusters s) :
+    B ∈ N.displayedClusters t := by
+  obtain ⟨hne, u, rfl⟩ := hm
+  obtain ⟨x, hx⟩ := hne
+  refine ⟨⟨x, hx⟩, ?_⟩
+  rcases N.ancestors_comparable s hx (hB hx) with hur | hru
+  · refine ⟨r, (N.below_eq h (.refl : N.Reach s r r)).symm.trans ?_⟩
+    exact Set.Subset.antisymm (fun _ hy => hur.trans hy) hB
+  · exact ⟨u, (N.below_eq h hru).symm⟩
+
+private theorem prune_subset {s t : N.Switching} {r : V} (h : N.AgreeOff s t r) :
+    prunedClusters (N.displayedClusters s) (N.switchedCluster s r) ⊆
+      prunedClusters (N.displayedClusters t) (N.switchedCluster s r) := by
+  rintro B ⟨hne, _, ⟨_, v, rfl⟩, rfl⟩
+  have he := N.outside_eq h v
+  obtain ⟨x, hx⟩ := hne
+  have hx' : x ∈ N.switchedCluster t v \ N.switchedCluster s r := he ▸ hx
+  exact ⟨⟨x, hx⟩, _, ⟨⟨x, hx'.1⟩, v, rfl⟩, he.symm⟩
+
+private theorem spr_of_agreeOff {s t : N.Switching} {r : V} (h : N.AgreeOff s t r)
+    (hne : N.displayedClusters s ≠ N.displayedClusters t) :
+    (clusterSPRGraph (Set.range N.displayedClusters)).Adj
+      ⟨_, Set.mem_range_self s⟩ ⟨_, Set.mem_range_self t⟩ := by
+  let A := N.switchedCluster s r
+  have hr : A = N.switchedCluster t r := N.below_eq h .refl
+  have hA : A.Nonempty := by
+    by_contra hempty
+    have h0 : N.switchedCluster s r = ∅ := Set.not_nonempty_iff_eq_empty.mp hempty
+    have hall (u : V) : N.switchedCluster s u = N.switchedCluster t u := by
+      simpa only [h0, Set.diff_empty] using N.outside_eq h u
+    exact hne (Set.ext fun B => by simp only [displayedClusters, Set.mem_setOf_eq, hall])
+  refine ⟨fun e => hne (congrArg Subtype.val e), A, ⟨hA, r, rfl⟩, ⟨hA, r, hr.symm⟩,
+    fun _ hB => ⟨N.subcluster_retained h hB, N.subcluster_retained (N.agreeOff_symm h) (hr ▸ hB)⟩,
+    Set.Subset.antisymm (N.prune_subset h) ?_⟩
+  simpa only [hr] using N.prune_subset (N.agreeOff_symm h)
+
+/-- In a finite rooted binary network let `s` and `t` be switchings whose chosen arcs agree away
+from one reticulation `r`. If their displayed cluster families differ, they are adjacent in the
+prune-and-regraft graph on all displayed families. This does not require a maximum display set.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Lemma 3.1. -/
+theorem displayedClusters_adj_of_switch {s t : N.Switching} (r : N.Reticulation)
+    (hoff : ∀ j, j ≠ r → s j = t j) (hne : N.displayedClusters s ≠ N.displayedClusters t) :
+    (clusterSPRGraph (Set.range N.displayedClusters)).Adj
+      ⟨_, Set.mem_range_self s⟩ ⟨_, Set.mem_range_self t⟩ := by
+  apply N.spr_of_agreeOff (r := r.1) _ hne
+  intro u v hv
+  have he (hr : Nat.card {e // N.tgt e = v} = 2) : s ⟨v, hr⟩ = t ⟨v, hr⟩ :=
+    hoff _ (fun h => hv (congrArg Subtype.val h))
+  change (∃ e, _ ∧ _ ∧ ∀ h, e = (s ⟨v, h⟩).1) ↔ ∃ e, _ ∧ _ ∧ ∀ h, e = (t ⟨v, h⟩).1
+  simp only [he]
 
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork

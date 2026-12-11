@@ -16,7 +16,7 @@ variable {X V E : Type*} [Finite V] [Finite E] (N : RootedBinaryNetwork X V E)
 
 -- With no reticulation there is a unique switching; its range consists of just one topology.
 example (h : IsEmpty N.Reticulation) : (Set.range N.displayedClusters).ncard = 1 := by
-  letI := h
+  let _ := h
   simpa using (N.maximum_displayedClusters_iff.mpr (fun _ _ _ => Subsingleton.elim _ _))
 
 -- Unlabelled dead ends do not give a spurious empty cluster.
