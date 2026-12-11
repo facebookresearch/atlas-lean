@@ -11,6 +11,8 @@ module
 public import Mathlib.Analysis.Convex.StrictConvexBetween
 public import Mathlib.Combinatorics.SimpleGraph.Star
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.InnerProductSpace.Convex
 import all CSLibExt.Algorithms.Lean.Graph.Prim.Exchange
 import Mathlib.Tactic.Linarith
 
@@ -30,14 +32,18 @@ open SimpleGraph
 
 /-- **Attachment cost.** For real balancing factor `b`, wire length `w`, and existing parent
 path length `l`, the score is `w + b * (l + w)`. The biological model uses nonnegative inputs.
-Sources: Cuntz, Forstner, Borst & Häusser (2010), doi:10.1371/journal.pcbi.1000877,
+
+Sources:
+Cuntz, Forstner, Borst & Häusser (2010), doi:10.1371/journal.pcbi.1000877,
 Results, “Optimized graphs for implementing Cajal's laws”, Fig. 2A. -/
 def attachmentCost (b w l : ℝ) : ℝ := w + b * (l + w)
 
 /-- **Root-path length.** For positions `x` of labeled points in a pseudometric space, a root `r`,
 an endpoint `p`, and a list of intermediate labels in order from `p` back toward `r`, sum the edge
 distances on this route. The empty list denotes a direct connection, of length `dist (x r) (x p)`.
-Sources: Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A (path length cost). -/
+
+Sources:
+Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A (path length cost). -/
 noncomputable def pathLength {ι E : Type*} [PseudoMetricSpace E] (x : ι → E) (r : ι) :
     List ι → ι → ℝ
   | [], p => dist (x r) (x p)
@@ -47,7 +53,9 @@ noncomputable def pathLength {ι E : Type*} [PseudoMetricSpace E] (x : ι → E)
 labels listed from the endpoint back to the root, the direct route is straight. A longer route
 is straight if its last parent is on the closed root-to-endpoint segment and the route to that
 parent is itself straight. This permits coincident positions but not backtracking.
-Sources: Geometric characterization derived here for the path length of Cuntz et al. (2010),
+
+Sources:
+Geometric characterization derived here for the path length of Cuntz et al. (2010),
 doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
 def Straight {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (x : ι → E) (r : ι) :
     List ι → ι → Prop
@@ -60,7 +68,9 @@ visited, no edges, and empty routes. At each step select a visited `v` and an un
 minimizing the attachment cost among *all* such pairs. Add `p` and edge `{v,p}`, and store `v`
 followed by its old route as the parent list of `p`. Unvisited lists are never scored. A state
 with every label visited is a completed run; ties are unrestricted.
-Sources: Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Results, Fig. 2A and Methods,
+
+Sources:
+Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Results, Fig. 2A and Methods,
 “Extended minimum spanning tree”. -/
 inductive Growth {n : ℕ} {E : Type*} [PseudoMetricSpace E] (x : Fin n → E) (r : Fin n) (b : ℝ) :
     Finset (Fin n) → SimpleGraph (Fin n) → (Fin n → List (Fin n)) → Prop
@@ -79,7 +89,9 @@ variable {n : ℕ} {E : Type*} [PseudoMetricSpace E] {x : Fin n → E} {r : Fin 
 /-- **Distance bounds conduction length.** For any labeled positions in a pseudometric space,
 any root, any endpoint and any finite list of intermediate labels, root-to-endpoint distance
 is at most the sum of the distances on the route, including the direct and zero-length cases.
-Sources: Derived here by the triangle inequality for Cuntz et al. (2010),
+
+Sources:
+Derived here by the triangle inequality for Cuntz et al. (2010),
 doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
 theorem dist_le_pathLength {ι : Type*} (y : ι → E) (root : ι) (vs : List ι) (p : ι) :
     dist (y root) (y p) ≤ pathLength y root vs p := by
@@ -122,7 +134,9 @@ private theorem topology (h : Growth x r b S G routes) :
 /-- **The completed arbor is a tree.** For a finite labeled point cloud in a pseudometric space,
 with root `r`, any completed balanced growth run (at its nonnegative factor) gives a connected,
 acyclic graph. This includes the one-vertex cloud and arbitrary ties.
-Sources: Derived here for Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
+
+Sources:
+Derived here for Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
 theorem Growth.isTree (h : Growth x r b Finset.univ G routes) : G.IsTree := by
   let : Nonempty (Fin n) := ⟨r⟩
   obtain ⟨ha, hc⟩ := topology h
@@ -130,7 +144,9 @@ theorem Growth.isTree (h : Growth x r b Finset.univ G routes) : G.IsTree := by
 
 /-- **A completed run exists.** Given finitely many labeled positions in a pseudometric space,
 a root label and a nonnegative real factor, some sequence of greedy attachments visits all labels.
-Sources: Finite minimization argument derived here for Cuntz et al. (2010),
+
+Sources:
+Finite minimization argument derived here for Cuntz et al. (2010),
 doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
 theorem exists_completedGrowth (x : Fin n → E) (r : Fin n) {b : ℝ} (hb : 0 ≤ b) :
     ∃ G routes, Growth x r b Finset.univ G routes := by
@@ -161,7 +177,9 @@ theorem exists_completedGrowth (x : Fin n → E) (r : Fin n) {b : ℝ} (hb : 0 �
 /-- **Cable weight of an edge.** Given positions in a pseudometric space for `n` labeled points,
 the cable weight of the unordered pair `{u,v}` is their distance; a repeated endpoint has weight
 zero. Summing this over the edges of a tree gives its total cable length.
-Sources: Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A (wiring cost). -/
+
+Sources:
+Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A (wiring cost). -/
 noncomputable def cableWeight (x : Fin n → E) : Sym2 (Fin n) → ℝ :=
   Sym2.lift ⟨fun u v => dist (x u) (x v), fun _ _ => dist_comm ..⟩
 
@@ -186,7 +204,9 @@ open Classical in
 /-- **Zero balancing factor minimizes cable.** For finite labeled positions in a pseudometric
 space, any completed growth run from `r` at factor zero gives a tree whose sum of edge distances
 is at most that of every other spanning tree on the same labels, with arbitrary tie breaking.
-Sources: Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2; R. C. Prim (1957),
+
+Sources:
+Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2; R. C. Prim (1957),
 “Shortest connection networks and some generalizations”, doi:10.1002/j.1538-7305.1957.tb01515.x.
 The zero-factor score is exactly the light-edge rule; minimality follows by cut exchange. -/
 theorem Growth.minimumCable (h : Growth x r 0 Finset.univ G routes) (H : SimpleGraph (Fin n))
@@ -207,7 +227,9 @@ variable {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [StrictConvex
 normed space, any root, endpoint and list of intermediates, the path length equals endpoint
 distance exactly when each parent lies on the closed segment from the root to its child along
 the route. In particular, this holds in every Euclidean dimension.
-Sources: Derived here from equality in the triangle inequality for Cuntz et al. (2010),
+
+Sources:
+Derived here from equality in the triangle inequality for Cuntz et al. (2010),
 doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
 theorem pathLength_eq_iff_straight (x : ι → E) (r : ι) (vs : List ι) (p : ι) :
     pathLength x r vs p = dist (x r) (x p) ↔ Straight x r vs p := by
@@ -220,7 +242,7 @@ theorem pathLength_eq_iff_straight (x : ι → E) (r : ι) (vs : List ι) (p : �
     have h₂ := dist_triangle (x r) (x v) (x p)
     exact ⟨fun h => ⟨by linarith, by linarith⟩, fun ⟨h, h'⟩ => by linarith⟩
 
-private theorem starTrace {n : ℕ} {x : Fin n → E} {r : Fin n} {b : ℝ}
+private theorem starTrace {M : Type*} [PseudoMetricSpace M] {n : ℕ} {x : Fin n → M} {r : Fin n} {b : ℝ}
     (win : ∀ v p, v ≠ r → p ≠ r → v ≠ p → ∀ l, dist (x r) (x v) ≤ l →
       attachmentCost b (dist (x r) (x p)) 0 < attachmentCost b (dist (x v) (x p)) l)
     {S G routes} (h : Growth x r b S G routes) :
@@ -251,7 +273,9 @@ convex real normed space, fix a root `r`, and suppose no nonroot label lies on t
 `r` to another distinct nonroot label. There is a nonnegative finite threshold such that every
 completed run above it produces the star, and its summed root-path lengths are at most those of
 any choice of intermediate lists for the same endpoints (in particular, any competing tree).
-Sources: Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2B describes increasingly
+
+Sources:
+Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2B describes increasingly
 stellate examples; the uniform finite threshold, exact star and sum inequality are derived here. -/
 theorem exists_star_threshold {n : ℕ} (x : Fin n → E) (r : Fin n)
     (hpos : ∀ v p, v ≠ r → p ≠ r → v ≠ p → x v ∉ segment ℝ (x r) (x p)) :
@@ -293,7 +317,9 @@ end Geometry
 path lengths `l₁,l₂`. Suppose the first is no more expensive at `b₁` and the second no more
 expensive at `b₂`, with `0 ≤ b₁ < b₂`. Then the second uses no less wire and has no greater new
 root-path length. This compares choices on the same frontier, not two whole greedy trees.
-Sources: Derived here from Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
+
+Sources:
+Derived here from Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
 theorem fixedFrontier_tradeoff {b₁ b₂ w₁ w₂ l₁ l₂ : ℝ} (hb : 0 ≤ b₁) (hlt : b₁ < b₂)
     (h₁ : attachmentCost b₁ w₁ l₁ ≤ attachmentCost b₁ w₂ l₂)
     (h₂ : attachmentCost b₂ w₂ l₂ ≤ attachmentCost b₂ w₁ l₁) :
@@ -307,12 +333,45 @@ theorem fixedFrontier_tradeoff {b₁ b₂ w₁ w₂ l₁ l₂ : ℝ} (hb : 0 ≤
 /-- **Pareto comparison at one growth step.** For two candidate attachments, suppose the first
 has no longer wire and no longer complete root path, with at least one strict improvement. At
 any positive balancing factor its cost is strictly lower, so a minimizing pair is undominated.
-Sources: Derived here from Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
+
+Sources:
+Derived here from Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
 theorem attachmentCost_lt_of_dominates {b w₁ w₂ l₁ l₂ : ℝ} (hb : 0 < b) (hw : w₁ ≤ w₂)
     (hl : l₁ + w₁ ≤ l₂ + w₂) (hs : w₁ < w₂ ∨ l₁ + w₁ < l₂ + w₂) :
     attachmentCost b w₁ l₁ < attachmentCost b w₂ l₂ := by
   rcases hs with h | h
   · exact add_lt_add_of_lt_of_le h (mul_le_mul_of_nonneg_left hl hb.le)
   · exact add_lt_add_of_le_of_lt hw (mul_lt_mul_of_pos_left h hb)
+
+open Classical in
+/-- **Balanced minimum spanning tree model of dendritic branching.**
+Fix finitely many distinct points in Euclidean `d`-space, indexed by `Fin n`, and a soma `r`.
+At factor zero, every completed run gives a spanning tree of least total Euclidean edge length.
+For every endpoint and route, its length is at least the distance from the soma, with equality
+exactly for a straight route (each parent lies between the soma and its child).
+Suppose additionally that no carrier lies on the segment from the soma to a different carrier.
+Then some finite nonnegative threshold makes every run at a larger factor a star; it minimizes
+the sum of root-path lengths even among arbitrary choices of routes for the endpoints.
+
+Sources:
+- Cuntz, Forstner, Borst & Häusser, “One rule to grow them all”, PLoS Computational Biology 6
+  (2010), e1000877, Fig. 2A–B and Methods, doi:10.1371/journal.pcbi.1000877 (growth rule).
+- R. C. Prim, “Shortest connection networks and some generalizations”, Bell System Technical
+  Journal 36 (1957), 1389–1401, doi:10.1002/j.1538-7305.1957.tb01515.x (minimum cable).
+  The straightness criterion and the finite star threshold are derived here. -/
+theorem balancedMinimumSpanningTreeModel {n d : ℕ} (x : Fin n ↪ EuclideanSpace ℝ (Fin d))
+    (r : Fin n) :
+    (∀ G paths, Growth x r 0 Finset.univ G paths → G.IsTree ∧
+      ∀ H : SimpleGraph (Fin n), H.IsTree →
+        ∑ e ∈ G.edgeFinset, cableWeight x e ≤ ∑ e ∈ H.edgeFinset, cableWeight x e) ∧
+    (∀ (p : Fin n) vs, dist (x r) (x p) ≤ pathLength x r vs p ∧
+      (pathLength x r vs p = dist (x r) (x p) ↔ Straight x r vs p)) ∧
+    ((∀ v p, v ≠ r → p ≠ r → v ≠ p → x v ∉ segment ℝ (x r) (x p)) →
+      ∃ B : ℝ, 0 ≤ B ∧ ∀ b > B, ∀ G paths, Growth x r b Finset.univ G paths →
+        G = starGraph r ∧ ∀ other : Fin n → List (Fin n),
+          ∑ p, pathLength x r (paths p) p ≤ ∑ p, pathLength x r (other p) p) := by
+  exact ⟨fun _ _ h => ⟨h.isTree, fun H hH => (h.minimumCable H hH).2⟩,
+    fun p vs => ⟨dist_le_pathLength x r vs p, pathLength_eq_iff_straight x r vs p⟩,
+    exists_star_threshold x r⟩
 
 end DendriticBranching

@@ -9,12 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.BalancedMSTDendriticBranching
-import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.Convex
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! # Tests of balanced dendritic growth -/
+
+@[expose] public section
 
 open DendriticBranching
 
@@ -49,5 +50,5 @@ example (b : ℝ) (hb : 0 ≤ b) (x : Fin 2 → EuclideanSpace ℝ (Fin 2)) :
       intro a ha q hq
       obtain rfl : a = 0 := Finset.mem_singleton.mp ha
       fin_cases q <;> simp_all)
-  refine ⟨_, ?_, Function.update_self ..⟩
+  refine ⟨Function.update (fun _ => []) 1 [0], ?_, Function.update_self ..⟩
   simpa only [bot_sup_eq, show insert (1 : Fin 2) {0} = Finset.univ by decide] using h
