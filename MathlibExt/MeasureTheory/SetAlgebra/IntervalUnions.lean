@@ -10,9 +10,10 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.MeasureTheory.SetAlgebra
+public import Mathlib.Order.CountableSupClosed
 public import Mathlib.Order.Interval.Set.OrdConnected
 import Mathlib.Analysis.Real.Cardinality
-import Mathlib.Order.UpperLower.Basic
+import Mathlib.Order.UpperLower.Closure
 
 /-!
 # Finite and countable unions of intervals on the line
@@ -36,8 +37,7 @@ singletons, and the empty interval are allowed.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5A, Example 5.11,
 p. 120, https://measure.axler.net/. -/
-def IsFiniteIntervalUnion (S : Set ℝ) : Prop :=
-  ∃ F : Set (Set ℝ), F.Finite ∧ (∀ t ∈ F, t.OrdConnected) ∧ ⋃₀ F = S
+abbrev IsFiniteIntervalUnion (S : Set ℝ) : Prop := S ∈ supClosure {s : Set ℝ | s.OrdConnected}
 
 /-- **Countable interval unions on the real line.**
 A set $S\subseteq\mathbb R$ is a countable interval union when it is the union of at most
@@ -46,48 +46,52 @@ intervals may be unbounded or have only one point.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5A, Examples
 5.11–5.12, p. 120, https://measure.axler.net/. -/
-def IsCountableIntervalUnion (S : Set ℝ) : Prop :=
-  ∃ F : Set (Set ℝ), F.Countable ∧ (∀ t ∈ F, t.OrdConnected) ∧ ⋃₀ F = S
+abbrev IsCountableIntervalUnion (S : Set ℝ) : Prop :=
+  S ∈ countableSupClosure {s : Set ℝ | s.OrdConnected}
+
+private lemma finite_witness {S : Set ℝ} : IsFiniteIntervalUnion S ↔
+    ∃ F : Set (Set ℝ), F.Finite ∧ (∀ t ∈ F, t.OrdConnected) ∧ ⋃₀ F = S := by
+  constructor
+  · rintro ⟨F, hF, hI, he⟩
+    exact ⟨(F : Set (Set ℝ)), F.finite_toSet, hI, by
+      rw [← Finset.sup_id_set_eq_sUnion, ← Finset.sup'_eq_sup hF]; exact he⟩
+  · rintro ⟨F, hf, hI, rfl⟩
+    exact supClosed_supClosure.sSup_mem hf (subset_supClosure ordConnected_empty)
+      (fun t ht ↦ subset_supClosure (hI t ht))
+
+private lemma countable_witness {S : Set ℝ} : IsCountableIntervalUnion S ↔
+    ∃ F : Set (Set ℝ), F.Countable ∧ (∀ t ∈ F, t.OrdConnected) ∧ ⋃₀ F = S := by
+  constructor
+  · intro h
+    obtain ⟨F, hI, _, hc, hL⟩ := mem_countableSupClosure_iff.mp h
+    exact ⟨F, hc, hI, (isLUB_sSup F).unique hL⟩
+  · rintro ⟨F, hc, hI, rfl⟩
+    rcases F.eq_empty_or_nonempty with rfl | hF
+    · simpa only [sUnion_empty] using
+        (subset_countableSupClosure (s := {s : Set ℝ | s.OrdConnected}) ordConnected_empty)
+    · exact mem_countableSupClosure_iff.mpr ⟨F, hI, hF, hc, isLUB_sSup F⟩
 
 private lemma finite_of_interval {s : Set ℝ} (hs : s.OrdConnected) : IsFiniteIntervalUnion s :=
-  ⟨{s}, finite_singleton _, by simpa using hs, sUnion_singleton s⟩
+  subset_supClosure hs
 
 private lemma union_finite {s t : Set ℝ} (hs : IsFiniteIntervalUnion s)
-    (ht : IsFiniteIntervalUnion t) : IsFiniteIntervalUnion (s ∪ t) := by
-  obtain ⟨F, hF, hFi, rfl⟩ := hs
-  obtain ⟨G, hG, hGi, rfl⟩ := ht
-  exact ⟨F ∪ G, hF.union hG, fun I h ↦ h.elim (hFi I) (hGi I), sUnion_union F G⟩
+    (ht : IsFiniteIntervalUnion t) : IsFiniteIntervalUnion (s ∪ t) := supClosed_supClosure hs ht
 
 private lemma inter_finite {s t : Set ℝ} (hs : IsFiniteIntervalUnion s)
     (ht : IsFiniteIntervalUnion t) : IsFiniteIntervalUnion (s ∩ t) := by
-  obtain ⟨F, hF, hFi, rfl⟩ := hs
-  obtain ⟨G, hG, hGi, rfl⟩ := ht
+  obtain ⟨F, hF, hFi, rfl⟩ := finite_witness.mp hs
+  obtain ⟨G, hG, hGi, rfl⟩ := finite_witness.mp ht
   let level (p : Set ℝ × Set ℝ) := p.1 ∩ p.2
+  apply finite_witness.mpr
   refine ⟨level '' (F ×ˢ G), (hF.prod hG).image _, ?_, ?_⟩
   · rintro _ ⟨⟨A, B⟩, h, rfl⟩
     exact (hFi A h.1).inter (hGi B h.2)
   · rw [sUnion_image, sUnion_inter_sUnion]
 
 private lemma compl_interval {I : Set ℝ} (hI : I.OrdConnected) : IsFiniteIntervalUnion Iᶜ := by
-  let L := {x : ℝ | ∀ y ∈ I, x < y}
-  let R := {x : ℝ | ∀ y ∈ I, y < x}
-  have hL : IsLowerSet L := fun _ _ h hx y hy ↦ h.trans_lt (hx y hy)
-  have hR : IsUpperSet R := fun _ _ h hx y hy ↦ (hx y hy).trans_le h
-  have he : Iᶜ = L ∪ R := by
-    ext x
-    constructor
-    · intro hx
-      by_cases hl : x ∈ L
-      · exact Or.inl hl
-      · right
-        change ¬∀ y ∈ I, x < y at hl
-        push Not at hl
-        obtain ⟨y, hy, hyx⟩ := hl
-        intro z hz
-        exact lt_of_not_ge fun hxz ↦ hx (hI.out hy hz ⟨hyx, hxz⟩)
-    · rintro (h | h) hx <;> exact (lt_irrefl x) (h x hx)
-  rw [he]
-  exact union_finite (finite_of_interval hL.ordConnected) (finite_of_interval hR.ordConnected)
+  rw [← hI.upperClosure_inter_lowerClosure, compl_inter]
+  exact union_finite (finite_of_interval (upperClosure I).upper.compl.ordConnected)
+    (finite_of_interval (lowerClosure I).lower.compl.ordConnected)
 
 /-- **The complement of a finite interval union is a finite interval union.**
 If $S\subseteq\mathbb R$ is a finite union of intervals, then $\mathbb R\setminus S$ is also
@@ -97,7 +101,8 @@ Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5A, Ex
 p. 128, referring to Example 5.11, p. 120, https://measure.axler.net/. -/
 theorem IsFiniteIntervalUnion.compl {S : Set ℝ} (hS : IsFiniteIntervalUnion S) :
     IsFiniteIntervalUnion Sᶜ := by
-  obtain ⟨F, hF, hI, rfl⟩ := hS
+  obtain ⟨F, hF, hI, rfl⟩ := finite_witness.mp hS
+  clear hS
   induction F, hF using Set.Finite.induction_on with
   | empty => simpa using finite_of_interval (s := (univ : Set ℝ)) ordConnected_univ
   | @insert a s _ _ ih =>
@@ -124,21 +129,8 @@ then $\bigcup_n S_n$ is a countable union of intervals.
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5A, Example 5.12,
 p. 120, https://measure.axler.net/. -/
 theorem IsCountableIntervalUnion.iUnion {S : ℕ → Set ℝ} (h : ∀ n, IsCountableIntervalUnion (S n)) :
-    IsCountableIntervalUnion (⋃ n, S n) := by
-  choose F hc hI he using h
-  refine ⟨⋃ n, F n, countable_iUnion hc, ?_, ?_⟩
-  · intro t ht
-    obtain ⟨n, hn⟩ := mem_iUnion.mp ht
-    exact hI n t hn
-  · ext x
-    simp only [mem_sUnion, mem_iUnion]
-    constructor
-    · rintro ⟨t, ⟨n, hn⟩, hx⟩
-      exact ⟨n, he n ▸ mem_sUnion.mpr ⟨t, hn, hx⟩⟩
-    · rintro ⟨n, hx⟩
-      rw [← he n] at hx
-      obtain ⟨t, ht, hxt⟩ := mem_sUnion.mp hx
-      exact ⟨t, ⟨n, ht⟩, hxt⟩
+    IsCountableIntervalUnion (⋃ n, S n) :=
+  countableSupClosed_countableSupClosure.iSup_mem h
 
 /-- **Countable unions of real intervals need not be closed under complementation.**
 Some countable interval union in $\mathbb R$ has a complement which is not a countable union
@@ -150,10 +142,11 @@ theorem exists_countableIntervalUnion_not_compl :
     ∃ s : Set ℝ, IsCountableIntervalUnion s ∧ ¬IsCountableIntervalUnion sᶜ := by
   let Q := range ((↑) : ℚ → ℝ)
   have hQ : Q.Countable := countable_range _
-  refine ⟨Q, ⟨(fun x : ℝ ↦ {x}) '' Q, hQ.image _, ?_, ?_⟩, ?_⟩
+  refine ⟨Q, countable_witness.mpr ⟨(fun x : ℝ ↦ {x}) '' Q, hQ.image _, ?_, ?_⟩, ?_⟩
   · rintro _ ⟨x, _, rfl⟩; exact ordConnected_singleton
   · rw [sUnion_image, biUnion_of_singleton]
-  · rintro ⟨F, hc, hI, hu⟩
+  · intro h
+    obtain ⟨F, hc, hI, hu⟩ := countable_witness.mp h
     have hsub (t : Set ℝ) (ht : t ∈ F) : t ⊆ Qᶜ := hu ▸ subset_sUnion_of_mem ht
     have hcount (t : Set ℝ) (ht : t ∈ F) : t.Countable := by
       apply Subsingleton.countable
