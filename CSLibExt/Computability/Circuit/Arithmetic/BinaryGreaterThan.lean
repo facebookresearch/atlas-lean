@@ -49,9 +49,9 @@ right word on the next $n$, with each leading bit first. At positive widths the 
 at the least significant pair and uses only AND, OR and NOT. With no input bits it instead
 supplies its output from a single false gate.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.2, p. 155, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The wiring and the empty-width convention are specific to this construction. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The circuit for strict comparison,
+including its zero-width case, is defined here. -/
 public def binaryGreaterThan : (n : ℕ) → Circuit signature (n + n) 1
   | 0 => ⟨.gate .empty ⟨.const false, Fin.elim0⟩, fun _ => newest⟩
   | k + 1 => positiveComparator k (Fin.castAdd (k + 1)) (Fin.natAdd (k + 1))
@@ -69,9 +69,9 @@ private theorem size_positiveComparator (k : ℕ) (a b : Fin (k + 1) → Fin m) 
 size is $5n-3$: the first pair costs two gates, and each of the remaining pairs costs five.
 In particular $c=5$ suffices for a bound of $cn$ at positive widths.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.2, p. 155, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exercise asks for a linear bound; the coefficient and exact count are derived here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact positive-width gate count and
+the separate zero-width count are proved here. -/
 public theorem size_binaryGreaterThan (n : ℕ) :
     (binaryGreaterThan n).size = if n = 0 then 1 else 5 * n - 3 := by
   cases n with
@@ -89,9 +89,9 @@ private theorem positiveComparator_noConstantGates (k : ℕ) (a b : Fin (k + 1) 
 all gates in the comparator read at least one wire, and their total number is at most $5n$.
 In this Boolean basis that leaves only unary NOT and binary AND and OR.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.2, p. 155, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-Five is a valid coefficient supplied by this construction, not an optimality claim. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The bound without truth-value literals
+at positive width is proved here. -/
 public theorem binaryGreaterThan_positive {n : ℕ} (hn : 0 < n) :
     (binaryGreaterThan n).program.NoConstantGates ∧ (binaryGreaterThan n).size ≤ 5 * n := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
@@ -141,8 +141,9 @@ Read each block as an unsigned binary numeral with its highest place first. The 
 precisely when the left value exceeds the right one; equality, including two empty words,
 gives false.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.2, p. 155, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness of the comparator for strict
+unsigned order is proved here. -/
 public theorem binaryGreaterThan_computes (n : ℕ) :
     (binaryGreaterThan n).Computes interpretation (single fun x => decide
       ((BitVec.ofBoolListBE (List.ofFn (x ∘ Fin.castAdd n))).toNat >
