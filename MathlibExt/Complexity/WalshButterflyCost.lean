@@ -27,7 +27,9 @@ subtraction per pair, counting each half transform only once. The zero-bit case 
 sole entry and performs no arithmetic.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 1.5, p. 24; Exercise 1.12(a–d), pp. 36–37. -/
+May 2021 edition, Exercise 1.12, pp. 36–37, defines the recursive Walsh matrices and asks for
+fast multiplication. The integer transform together with its explicit operation counter is
+defined here. -/
 def walshButterflies : (n : ℕ) → ((Fin n → Bool) → ℤ) → (((Fin n → Bool) → ℤ) × ℕ)
   | 0,f => (f,0)
   | n+1,f =>
@@ -45,7 +47,9 @@ both the input and mask are true. Dividing each returned sum by $2^n$ yields its
 Fourier coefficient. The count does not model indexing, storage or elapsed time.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 1.5, p. 24; Exercise 1.12(a–d), pp. 36–37. -/
+May 2021 edition, Exercise 1.12(a–d), pp. 36–37, asks for the coefficient interpretation and
+an algorithm using $n2^n$ additions and subtractions. The correctness and exact operation
+count of the given integer implementation are proved here. -/
 theorem walsh_butterfly_cost (n : ℕ) (f : (Fin n → Bool) → ℤ) :
     (walshButterflies n f).2 = n*2^n ∧ ∀ s, (walshButterflies n f).1 s =
       ∑ x : Fin n → Bool, f x * ∏ i, if s i && x i then (-1:ℤ) else 1 := by
