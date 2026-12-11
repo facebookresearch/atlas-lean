@@ -64,50 +64,38 @@ theorem curveIntegral_fderiv_eq_sub (F : Type*) [NormedAddCommGroup F] [NormedSp
     (φ : F → ℝ) (U : Set F) (a b : F) (γ : Path a b) (hU : IsOpen U)
     (hφ : ContDiffOn ℝ 1 φ U) (hγ : ContDiffOn ℝ 1 γ.extend I) (hγU : range γ ⊆ U) :
     ∫ᶜ x in γ, fderiv ℝ φ x = φ b - φ a := by
-  have hmem : ∀ t : ℝ, t ∈ Ioo (0 : ℝ) 1 → γ.extend t ∈ U := by
-    intro t ht
-    have htI : t ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self ht
-    rw [Path.extend_apply γ htI]
-    exact hγU (mem_range_self _)
+  have hmem : ∀ t : ℝ, γ.extend t ∈ U :=
+    range_subset_iff.1 (γ.extend_range.trans_subset hγU)
   have hcomp : ∀ t : ℝ, t ∈ Ioo (0 : ℝ) 1 →
       HasDerivAt (φ ∘ γ.extend) ((fderiv ℝ φ (γ.extend t)) (deriv γ.extend t)) t := by
     intro t ht
     have htI : t ∈ I := Ioo_subset_Icc_self ht
     have hnhds : I ∈ nhds t := Icc_mem_nhds ht.1 ht.2
     have hφd : DifferentiableAt ℝ φ (γ.extend t) :=
-      (hφ.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds (hmem t ht))
+      (hφ.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds (hmem t))
     have hγd : DifferentiableAt ℝ γ.extend t :=
       ((hγ.differentiableOn one_ne_zero) t htI).differentiableAt hnhds
     exact HasFDerivAt.comp_hasDerivAt t hφd.hasFDerivAt hγd.hasDerivAt
-  have hae : ∀ t : ℝ, t ∈ Ioo (0 : ℝ) 1 →
-      curveIntegralFun (fun x => fderiv ℝ φ x) γ t = deriv (φ ∘ γ.extend) t := by
-    intro t ht
+  have hae : curveIntegralFun (fun x => fderiv ℝ φ x) γ
+      =ᵐ[MeasureTheory.volume.restrict (uIoc 0 1)] deriv (φ ∘ γ.extend) := by
+    rw [uIoc_of_le zero_le_one, ← MeasureTheory.restrict_Ioo_eq_restrict_Ioc]
+    filter_upwards [MeasureTheory.ae_restrict_mem (by measurability)] with t ht
     have hdw : derivWithin γ.extend I t = deriv γ.extend t :=
       derivWithin_of_mem_nhds (Icc_mem_nhds ht.1 ht.2)
     rw [curveIntegralFun_def, hdw]
     exact (hcomp t ht).deriv.symm
   have hcongr : (∫ t in (0 : ℝ)..1, curveIntegralFun (fun x => fderiv ℝ φ x) γ t)
-      = ∫ t in (0 : ℝ)..1, deriv (φ ∘ γ.extend) t := by
-    refine intervalIntegral.integral_congr_ae_restrict ?_
-    rw [uIoc_of_le zero_le_one, ← MeasureTheory.restrict_Ioo_eq_restrict_Ioc]
-    filter_upwards [MeasureTheory.ae_restrict_mem (by measurability)] with t ht
-    exact hae t ht
+      = ∫ t in (0 : ℝ)..1, deriv (φ ∘ γ.extend) t :=
+    intervalIntegral.integral_congr_ae_restrict hae
   have hCI : CurveIntegrable (fun x => fderiv ℝ φ x) γ :=
     (hφ.continuousOn_fderiv_of_isOpen hU le_rfl).curveIntegrable_of_contDiffOn hγ
       (fun t => hγU (mem_range_self t))
   have hI : IntervalIntegrable (curveIntegralFun (fun x => fderiv ℝ φ x) γ)
       MeasureTheory.volume 0 1 := hCI
-  have hint : IntervalIntegrable (deriv (φ ∘ γ.extend)) MeasureTheory.volume 0 1 := by
-    refine hI.congr_ae ?_
-    rw [uIoc_of_le zero_le_one, ← MeasureTheory.restrict_Ioo_eq_restrict_Ioc]
-    filter_upwards [MeasureTheory.ae_restrict_mem (by measurability)] with t ht
-    exact hae t ht
-  have hmaps : ∀ t : ℝ, t ∈ Icc (0 : ℝ) 1 → γ.extend t ∈ U := by
-    intro t ht
-    rw [Path.extend_apply γ ht]
-    exact hγU (mem_range_self _)
+  have hint : IntervalIntegrable (deriv (φ ∘ γ.extend)) MeasureTheory.volume 0 1 :=
+    hI.congr_ae hae
   have hcont : ContinuousOn (φ ∘ γ.extend) (Icc (0 : ℝ) 1) :=
-    hφ.continuousOn.comp (Path.continuous_extend γ).continuousOn hmaps
+    hφ.continuousOn.comp (Path.continuous_extend γ).continuousOn fun t _ => hmem t
   have hderiv : ∀ x ∈ Ioo (0 : ℝ) 1,
       HasDerivAt (φ ∘ γ.extend) (deriv (φ ∘ γ.extend) x) x := by
     intro x hx
@@ -143,27 +131,17 @@ private theorem curveIntegral_innerSL_neg_gradient_eq_sub_aux (n : ℕ)
     (hU : IsOpen U) (hφ : ContDiffOn ℝ 1 φ U) (hE : ∀ x ∈ U, E x = -∇ φ x)
     (hγ : ContDiffOn ℝ 1 γ.extend I) (hγU : range γ ⊆ U) :
     ∫ᶜ x in γ, innerSL ℝ (E x) = φ a - φ b := by
-  have hpt : ∀ t : ℝ, t ∈ Ioo (0 : ℝ) 1 →
-      curveIntegralFun (fun x => innerSL ℝ (E x)) γ t
-        = curveIntegralFun (fun x => -(fderiv ℝ φ x)) γ t := by
-    intro t ht
-    have htI : t ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self ht
-    have hmem : γ.extend t ∈ U := by
-      rw [Path.extend_apply γ htI]
-      exact hγU (mem_range_self _)
+  have hmem : ∀ t : ℝ, γ.extend t ∈ U :=
+    range_subset_iff.1 (γ.extend_range.trans_subset hγU)
+  have hfun : curveIntegralFun (fun x => innerSL ℝ (E x)) γ
+      = curveIntegralFun (fun x => -(fderiv ℝ φ x)) γ := by
+    funext t
     simp only [curveIntegralFun_def,
-      innerSL_eq_neg_fderiv n φ E U (γ.extend t) hE hmem]
-  have hcongr : (∫ t in (0 : ℝ)..1, curveIntegralFun (fun x => innerSL ℝ (E x)) γ t)
-      = ∫ t in (0 : ℝ)..1, curveIntegralFun (fun x => -(fderiv ℝ φ x)) γ t := by
-    refine intervalIntegral.integral_congr_ae_restrict ?_
-    rw [uIoc_of_le zero_le_one, ← MeasureTheory.restrict_Ioo_eq_restrict_Ioc]
-    filter_upwards [MeasureTheory.ae_restrict_mem (by measurability)] with t ht
-    exact hpt t ht
+      innerSL_eq_neg_fderiv n φ E U (γ.extend t) hE (hmem t)]
   have hmain := curveIntegral_fderiv_eq_sub _ φ U a b γ hU hφ hγ hγU
   calc ∫ᶜ x in γ, innerSL ℝ (E x)
         = ∫ᶜ x in γ, -(fderiv ℝ φ x) := by
-          rw [curveIntegral_def, curveIntegral_def]
-          exact hcongr
+          rw [curveIntegral_def, curveIntegral_def, hfun]
       _ = -(∫ᶜ x in γ, fderiv ℝ φ x) := curveIntegral_fun_neg
       _ = -(φ b - φ a) := by rw [hmain]
       _ = φ a - φ b := by ring
@@ -253,105 +231,48 @@ noncomputable def triangleLoop :
     ((Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)) !₂[0, 1]).trans
       (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)) !₂[0, 0]))
 
+/-- Along the segment from `p` to `q`, the rotational 1-form `x ↦ ⟪rotationalField x, ·⟫` is
+curve integrable, and its integral is `p 0 * q 1 - p 1 * q 0`. -/
+private theorem curveIntegral_rotationalField_segment (p q : EuclideanSpace ℝ (Fin 2)) :
+    CurveIntegrable (fun x => innerSL ℝ (rotationalField x)) (Path.segment p q) ∧
+      ∫ᶜ x in Path.segment p q, innerSL ℝ (rotationalField x) = p 0 * q 1 - p 1 * q 0 := by
+  have hfun : (fun t : ℝ => innerSL ℝ (rotationalField (AffineMap.lineMap p q t)) (q - p))
+      = fun _ => p 0 * q 1 - p 1 * q 0 := by
+    funext t
+    simp only [innerSL_apply_apply, rotationalField, AffineMap.lineMap_apply_module,
+      PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, PiLp.inner_apply, Fin.sum_univ_two,
+      RCLike.inner_apply, RCLike.conj_to_real, Matrix.cons_val_zero,
+      Matrix.cons_val_one, smul_eq_mul]
+    ring
+  constructor
+  · rw [curveIntegrable_segment, hfun]
+    exact continuous_const.intervalIntegrable _ _
+  · rw [curveIntegral_segment, hfun]
+    simp
+
+/-- The integral of the rotational 1-form around `triangleLoop` is the sum of its integrals
+along the three sides `(0,0) → (1,0)`, `(1,0) → (0,1)` and `(0,1) → (0,0)`. -/
+private theorem curveIntegral_rotationalField_triangleLoop_eq_add :
+    ∫ᶜ x in triangleLoop, innerSL ℝ (rotationalField x)
+      = (∫ᶜ x in Path.segment (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)) !₂[1, 0],
+          innerSL ℝ (rotationalField x))
+        + ((∫ᶜ x in Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)) !₂[0, 1],
+            innerSL ℝ (rotationalField x))
+          + ∫ᶜ x in Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)) !₂[0, 0],
+            innerSL ℝ (rotationalField x)) := by
+  have hCI1 := (curveIntegral_rotationalField_segment !₂[0, 0] !₂[1, 0]).1
+  have hCI2 := (curveIntegral_rotationalField_segment !₂[1, 0] !₂[0, 1]).1
+  have hCI3 := (curveIntegral_rotationalField_segment !₂[0, 1] !₂[0, 0]).1
+  simp only [triangleLoop]
+  rw [curveIntegral_trans hCI1 (hCI2.trans hCI3), curveIntegral_trans hCI2 hCI3]
+
 /-- Around the triangle the rotational field integrates to `1` (twice the enclosed area). -/
 theorem curveIntegral_rotationalField_triangleLoop :
     ∫ᶜ x in triangleLoop, innerSL ℝ (rotationalField x) = 1 := by
-  have hfun1 : (fun t : ℝ => innerSL ℝ
-        (rotationalField (AffineMap.lineMap (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))
-          (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)) t))
-        ((!₂[1, 0] : EuclideanSpace ℝ (Fin 2)) - (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))))
-      = fun _ => (0 : ℝ) := by
-    funext t
-    simp only [innerSL_apply_apply, rotationalField, AffineMap.lineMap_apply_module,
-      PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, PiLp.inner_apply, Fin.sum_univ_two,
-      RCLike.inner_apply, RCLike.conj_to_real, Matrix.cons_val_zero,
-      Matrix.cons_val_one, smul_eq_mul]
-    ring
-  have hCI1 : CurveIntegrable (fun x => innerSL ℝ (rotationalField x))
-      (Path.segment (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))
-        (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) := by
-    rw [curveIntegrable_segment]
-    simp only [hfun1]
-    exact continuous_const.intervalIntegrable _ _
-  have hv1 : (∫ᶜ x in Path.segment (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))
-      (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x)) = 0 := by
-    rw [curveIntegral_segment]
-    simp only [hfun1, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_zero]
-  have hfun2 : (fun t : ℝ => innerSL ℝ
-        (rotationalField (AffineMap.lineMap (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)) t))
-        ((!₂[0, 1] : EuclideanSpace ℝ (Fin 2)) - (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))))
-      = fun _ => (1 : ℝ) := by
-    funext t
-    simp only [innerSL_apply_apply, rotationalField, AffineMap.lineMap_apply_module,
-      PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, PiLp.inner_apply, Fin.sum_univ_two,
-      RCLike.inner_apply, RCLike.conj_to_real, Matrix.cons_val_zero,
-      Matrix.cons_val_one, smul_eq_mul]
-    ring
-  have hCI2 : CurveIntegrable (fun x => innerSL ℝ (rotationalField x))
-      (Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-        (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) := by
-    rw [curveIntegrable_segment]
-    simp only [hfun2]
-    exact continuous_const.intervalIntegrable _ _
-  have hv2 : (∫ᶜ x in Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-      (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x)) = 1 := by
-    rw [curveIntegral_segment]
-    simp only [hfun2, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one]
-  have hfun3 : (fun t : ℝ => innerSL ℝ
-        (rotationalField (AffineMap.lineMap (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)) t))
-        ((!₂[0, 0] : EuclideanSpace ℝ (Fin 2)) - (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))))
-      = fun _ => (0 : ℝ) := by
-    funext t
-    simp only [innerSL_apply_apply, rotationalField, AffineMap.lineMap_apply_module,
-      PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, PiLp.inner_apply, Fin.sum_univ_two,
-      RCLike.inner_apply, RCLike.conj_to_real, Matrix.cons_val_zero,
-      Matrix.cons_val_one, smul_eq_mul]
-    ring
-  have hCI3 : CurveIntegrable (fun x => innerSL ℝ (rotationalField x))
-      (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-        (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))) := by
-    rw [curveIntegrable_segment]
-    simp only [hfun3]
-    exact continuous_const.intervalIntegrable _ _
-  have hv3 : (∫ᶜ x in Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-      (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x)) = 0 := by
-    rw [curveIntegral_segment]
-    simp only [hfun3, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_zero]
-  have hCI23 : CurveIntegrable (fun x => innerSL ℝ (rotationalField x))
-      ((Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))).trans
-        (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)))) :=
-    hCI2.trans hCI3
-  have e1 : (∫ᶜ x in (Path.segment (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))
-        (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))).trans
-          ((Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-            (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))).trans
-            (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-              (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)))),
-        innerSL ℝ (rotationalField x))
-      = (∫ᶜ x in Path.segment (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))
-          (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x))
-        + ∫ᶜ x in (Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))).trans
-          (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-            (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))),
-          innerSL ℝ (rotationalField x) :=
-    curveIntegral_trans hCI1 hCI23
-  have e2 : (∫ᶜ x in (Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-        (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))).trans
-        (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))),
-        innerSL ℝ (rotationalField x))
-      = (∫ᶜ x in Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x))
-        + ∫ᶜ x in Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x) :=
-    curveIntegral_trans hCI2 hCI3
-  simp only [triangleLoop]
-  rw [e1, e2, hv1, hv2, hv3]
+  rw [curveIntegral_rotationalField_triangleLoop_eq_add,
+    (curveIntegral_rotationalField_segment !₂[0, 0] !₂[1, 0]).2,
+    (curveIntegral_rotationalField_segment !₂[1, 0] !₂[0, 1]).2,
+    (curveIntegral_rotationalField_segment !₂[0, 1] !₂[0, 0]).2]
   norm_num
 
 /-- The rotational field is not assigned the potential-difference result: its integral around
@@ -394,66 +315,13 @@ theorem not_exists_potential_rotationalField :
       = φ (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)) - φ (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)) :=
     curveIntegral_innerSL_neg_gradient_eq_sub 2 φ rotationalField U _ _ _
       hU hφ hE (contDiffOn_extend_segment _ _) hseg3U
-  have hform : ∀ x ∈ U, innerSL ℝ (rotationalField x) = -(fderiv ℝ φ x) :=
-    fun x hx => innerSL_eq_neg_fderiv 2 φ rotationalField U x hE hx
-  have hfd : ContinuousOn (fderiv ℝ φ) U := hφ.continuousOn_fderiv_of_isOpen hU le_rfl
-  have hneg : ContinuousOn (fun x => -(fderiv ℝ φ x)) U := hfd.neg
-  have hωcont : ContinuousOn (fun x => innerSL ℝ (rotationalField x)) U :=
-    hneg.congr (fun x hx => hform x hx)
-  have hCI1 : CurveIntegrable (fun x => innerSL ℝ (rotationalField x))
-      (Path.segment (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))
-        (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) :=
-    hωcont.curveIntegrable_of_contDiffOn (contDiffOn_extend_segment _ _)
-      (fun t => hseg1U (mem_range_self t))
-  have hCI2 : CurveIntegrable (fun x => innerSL ℝ (rotationalField x))
-      (Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-        (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) :=
-    hωcont.curveIntegrable_of_contDiffOn (contDiffOn_extend_segment _ _)
-      (fun t => hseg2U (mem_range_self t))
-  have hCI3 : CurveIntegrable (fun x => innerSL ℝ (rotationalField x))
-      (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-        (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))) :=
-    hωcont.curveIntegrable_of_contDiffOn (contDiffOn_extend_segment _ _)
-      (fun t => hseg3U (mem_range_self t))
-  have hCI23 : CurveIntegrable (fun x => innerSL ℝ (rotationalField x))
-      ((Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))).trans
-        (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)))) :=
-    hCI2.trans hCI3
-  have e1 : (∫ᶜ x in (Path.segment (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))
-        (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))).trans
-          ((Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-            (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))).trans
-            (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-              (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)))),
-        innerSL ℝ (rotationalField x))
-      = (∫ᶜ x in Path.segment (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))
-          (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x))
-        + ∫ᶜ x in (Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))).trans
-          (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-            (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))),
-          innerSL ℝ (rotationalField x) :=
-    curveIntegral_trans hCI1 hCI23
-  have e2 : (∫ᶜ x in (Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-        (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))).trans
-        (Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))),
-        innerSL ℝ (rotationalField x))
-      = (∫ᶜ x in Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x))
-        + ∫ᶜ x in Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
-          (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x) :=
-    curveIntegral_trans hCI2 hCI3
   have hsum : (∫ᶜ x in triangleLoop, innerSL ℝ (rotationalField x))
       = (φ (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)) - φ (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)))
         + ((φ (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
           - φ (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)))
           + (φ (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
             - φ (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)))) := by
-    simp only [triangleLoop]
-    rw [e1, e2, h1, h2, h3]
+    rw [curveIntegral_rotationalField_triangleLoop_eq_add, h1, h2, h3]
   rw [curveIntegral_rotationalField_triangleLoop] at hsum
   have hzero : (φ (!₂[0, 0] : EuclideanSpace ℝ (Fin 2))
       - φ (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)))
