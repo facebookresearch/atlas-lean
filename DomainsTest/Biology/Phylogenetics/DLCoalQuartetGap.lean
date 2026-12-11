@@ -44,5 +44,22 @@ example : (∑ j : Fin 2, ((![2, 2] j : ℕ) : ℝ) ^ 2) / (∑ j : Fin 2, ((![2
 example : (∑ j : Fin 2, ((![0, 3] j : ℕ) : ℝ) ^ 2) / (∑ j : Fin 2, ((![0, 3] j : ℕ) : ℝ)) ^ 2 =
     1 := by norm_num [Fin.sum_univ_two]
 
+open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent
+open scoped ENNReal
+
+-- With no duplication, a terminal branch survives exactly when its loss clock has not rung.
+example (m : Model) (t : ℝ) (p : List Bool) (k : ℕ) (h : m.birth = 0) :
+    forward m (k + 1) (.leaf ()) p t (fun | .tip _ => 1 | _ => 0) =
+      ENNReal.ofReal (Real.exp (-(m.loss : ℝ) * t)) := by
+  simp [forward, h]
+
+-- Two lineages arriving from tips must merge on a daughter edge. Keeping all histories
+-- would give weight one instead of the Kingman two-to-one transition.
+example (chosen : Fin 4 → List Bool) (t : ℝ) :
+    coal chosen [] true (.fork t (some []) (.tip [false]) (.tip [true])) (fun _ _ => 1) =
+      1 - Real.exp (-t) := by
+  have h : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
+  simp [coal, branchStep, h, tavareProb_two_one]
+
 example (m : Model) (h : m.birth = m.loss) : m.maxExpectedCopies ≤ 1 := by
   simpa [h] using maxExpectedCopies_le m
