@@ -24,7 +24,8 @@ open scoped BigOperators
 next height gives an input for each of its two children.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.7, Exercise 8.40(d–f), p. 242. -/
+May 2021 edition, Exercise 8.40, p. 242, asks about the iterated binary NAND function. The
+representation of an input by child pairs, starting from a single bit, is defined here. -/
 def NandInput : ℕ → Type
   | 0 => Bool
   | d+1 => NandInput d × NandInput d
@@ -57,7 +58,8 @@ its value is $\mathrm{NAND}_{d+1}(x, y) = \neg(\mathrm{NAND}_d(x) \wedge \mathrm
 which is False precisely when both children evaluate to True.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.7, Exercise 8.40(d–f), p. 242. -/
+May 2021 edition, Exercise 8.40, p. 242, defines binary NAND and asks about its iterates. The
+recursive evaluator, including the height-zero convention, is defined here. -/
 def nandValue : (d : ℕ) → NandInput d → Bool
   | 0, b => b
   | d+1,x => !(nandValue d x.1 && nandValue d x.2)
