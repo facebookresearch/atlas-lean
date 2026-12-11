@@ -26,7 +26,10 @@ comparisons give the same success. The error is at most the expectation of the s
 and $k(1-\Phi((a+Z)/\sqrt v))$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §21.1, (21.4)–(21.6), p. 413, with $k$ competing coordinates.
+of August 16, 2024, §21.1, (21.4)–(21.6), p. 413, gives the positive-pulse decoding formula with
+$M-1$ competitors and an error bound using $M$ times a Gaussian tail. This formalization treats
+the largest-coordinate event for any real amplitude, accounts for ties, and proves the bound
+using the actual number of competitors.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem orthogonal_pulse_error (k : ℕ) (a : ℝ) (v : ℝ≥0) (hv : 0 < v) :
     let μ := gaussianReal 0 v
