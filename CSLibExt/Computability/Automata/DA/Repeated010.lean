@@ -15,8 +15,12 @@ public import Mathlib.Computability.DFA
 
 A binary word is represented by a list of Booleans, with `false` for $0$ and `true` for $1$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Solved Exercise 6.2, pp. 224–225, and Figure 6.4.
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction
+to Theory of Computation*, 29 August 2024, Definitions 2.2.1–2.2.2, pp. 24–25,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The authors specify a
+finite transition table and acceptance by the last state. The specific four-state machine for
+repetitions of $010$ is constructed and verified here.
 -/
 
 @[expose] public section
@@ -30,9 +34,12 @@ and sole accepting state is $0$. The transitions $0 \xrightarrow{0} 1$,
 $1 \xrightarrow{1} 2$, and $2 \xrightarrow{0} 0$ trace one block. Every other transition
 goes to state $3$, including both transitions from $3$ itself.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Solved Exercise 6.2, pp. 224–225, and Figure 6.4. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction
+to Theory of Computation*, 29 August 2024, Definitions 2.2.1–2.2.2, pp. 24–25,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The authors specify a
+finite transition table and acceptance by the last state. The cycle and the transitions into the
+rejecting sink are specified here. -/
 def repeated010 : DFA Bool (Fin 4) where
   start := 0
   accept := {0}
@@ -65,9 +72,9 @@ starts and accepts only at state $0$, follows the cycle labelled $010$, and send
 to a rejecting sink accepts exactly the concatenations $(010)^n$ for $n \ge 0$, including
 the empty word when $n=0$.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Solved Exercise 6.2, pp. 224–225, and Figure 6.4. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact language of this four-state
+machine, including the empty word, is proved here. -/
 theorem accepts_repeated010 : repeated010.accepts = ({[false, true, false]} : Language Bool)∗ := by
   apply Language.ext
   intro w
