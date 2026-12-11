@@ -18,6 +18,14 @@ open Phylogenetics.KimuraQuartet
 example : line 0 (1,0) = ![0,(1,0),(1,0)] ∧ line 1 (1,0) = ![(1,0),0,(1,0)] ∧
     line 2 (1,0) = ![(1,0),(1,0),0] := by decide
 
+example (m : Base → ℝ) : interior 0 m (0, ![0,(1,0),(1,0)]) = m (1,0) / 4 := by
+  rw [interior_apply]
+  exact ite_eq_left (by decide)
+
+example (m : Base → ℝ) : interior 0 m (0, ![(1,0),0,(1,0)]) = 0 := by
+  rw [interior_apply]
+  exact ite_eq_right (by decide)
+
 example (k : Base) : IsPermutationRow (fun j => if k = j then 1 else 0) := by
   refine ⟨Equiv.addRight k, fun i j => ?_⟩
   change (if k = j-i then (1:ℝ) else 0) = if i+k = j then 1 else 0

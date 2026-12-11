@@ -33,39 +33,46 @@ namespace Phylogenetics.KimuraQuartet
 open Finset Set Metric
 
 /-- The four nucleotide states, in the order `(0,0), (0,1), (1,0), (1,1)` for A, C, G, T.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §2.3. -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §2.3. -/
 abbrev Base := Fin 2 × Fin 2
 
 /-- Euclidean coordinates indexed by a leaf state `r` and the three differences from that state:
 `(r,d)` stands for the observed pattern `(r,r+d₀,r+d₁,r+d₂)`.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.3
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.3
 (natural coordinates reindexed here). -/
 abbrev Tensor := EuclideanSpace ℝ (Base × (Fin 3 → Base))
 
 /-- The three leaf differences from leaf zero, one for each of the remaining leaves.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §2.3 (reindexing). -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §2.3 (reindexing). -/
 abbrev Contrast := Fin 3 → Base
 
 /-- A list of five nucleotide increments, interior first and then pendant in leaf order.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.3. -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.3. -/
 abbrev Config := Fin 5 → Base
 private abbrev Row := Convexity.StdSimplex ℝ Base
 
 /-- An interior substitution by `x` leaves the difference for the leaf paired with zero at zero
 and adds `x` at the other two positions.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1. -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1. -/
 def line (t : Fin 3) (x : Base) : Contrast := fun i => if i = t then 0 else x
 
 /-- The change in the three leaf differences caused by an increment `x` on edge `e` of tree `t`:
 edge zero contributes on the opposite cherry; a pendant increment at leaf zero is subtracted
 from all differences, and each other pendant increment changes only its own difference.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.3. -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.3. -/
 def direction (t : Fin 3) (e : Fin 5) (x : Base) : Contrast :=
   Fin.cases (line t x) (fun j i => if j = 0 then -x else if i.succ = j then x else 0) e
 
 /-- The three observed leaf differences on topology `t` are the sum of the contributions
 of the five edge increments in `c`.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.3. -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.3. -/
 def position (t : Fin 3) (c : Config) : Contrast := ∑ e, direction t e (c e)
 
 private def weight (w : Fin 5 → Base → ℝ) (c : Config) : ℝ := ∏ e, w e (c e)
@@ -75,13 +82,15 @@ transition entries `w e (j-i)`; edge zero is interior, followed by the four pend
 With a uniform root, every edge-increment configuration contributes a quarter of the product of
 its five weights to each compatible leaf pattern. Signed weights define the same polynomial;
 its probability interpretation requires all five rows to be nonnegative and sum to one.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.3. -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.3. -/
 noncomputable def quartet (t : Fin 3) (w : Fin 5 → Base → ℝ) : Tensor :=
   WithLp.toLp 2 fun z => (∑ c, if position t c = z.2 then ∏ e, w e (c e) else 0) / 4
 
 /-- The stochastic region of topology `t` is the image of all five independently varying
 nonnegative, mass-one K81 rows under the uniform-root quartet parametrization.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.2. -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.2. -/
 noncomputable def region (t : Fin 3) : Set Tensor :=
   range fun w : Fin 5 → Convexity.StdSimplex ℝ Base => quartet t (fun e => (w e).weights)
 
@@ -95,7 +104,8 @@ private lemma atom_weights (a : Base) :
 /-- With four identity pendant transitions, `interior t m` is the quartet tensor whose interior
 transition from state `i` to `j` has weight `m (j-i)`. The K81 row condition is `∑ k, m k = 1`;
 the definition also accepts arbitrary signed weights.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1. -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1. -/
 noncomputable def interior (t : Fin 3) (m : Base → ℝ) : Tensor :=
   quartet t (Fin.cons m fun _ b => if 0 = b then 1 else 0)
 
@@ -134,7 +144,12 @@ private lemma position_zero_pendants (t : Fin 3) (s : Base) :
   funext i
   simp [direction]
 
-private lemma interior_apply (t : Fin 3) (m : Base → ℝ) (z : Base × Contrast) :
+/-- In the natural leaf pattern `(r,d)`, the identity-pendant tensor has entry `m k / 4` if
+`d` vanishes at `t` and equals `k` on both remaining leaves, and zero otherwise. Here `k` is
+read at `t+1` modulo three. The formula holds for arbitrary real interior weights.
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1(a). -/
+theorem interior_apply (t : Fin 3) (m : Base → ℝ) (z : Base × Contrast) :
     interior t m z = if line t (z.2 (t+1)) = z.2 then m (z.2 (t+1)) / 4 else 0 := by
   change quartet t (Fin.cons m (fun _ => atom 0)) z = _
   rw [fixed_pendants]
@@ -255,7 +270,7 @@ private lemma coordinate_pos (t : Fin 3) (w : Fin 5 → Row) (c : Config)
   have hb (d : Config) : 0 ≤ (if position t d = position t c then
       weight (fun e => (w e).weights) d else 0) :=
     ite_nonneg (prod_nonneg fun e _ => (w e).weights_nonneg _) le_rfl
-  simpa only [ite_true, eq_self] using single_le_sum (fun d _ => hb d) (mem_univ c)
+  simpa only [ite_true, eq_self, weight] using single_le_sum (fun d _ => hb d) (mem_univ c)
 
 private lemma cross_mem_iff {t u : Fin 3} (htu : t ≠ u) (m : Row) :
     interior t m.weights ∈ region u ↔ ∃ k, (m.weights : Base → ℝ) = atom k := by
@@ -303,61 +318,56 @@ private lemma cross_mem_iff {t u : Fin 3} (htu : t ≠ u) (m : Row) :
         simp [hr, hne]
       · simp [hr]
 
-/-- A nonnegative clipping threshold for a signed mass-one K81 row, chosen so that the
-positive parts of its entries minus this threshold sum to one.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §3
-(threshold formulation derived here). -/
-noncomputable def cutoff (m : Base → ℝ) (hm : ∑ k, m k = 1) : ℝ :=
-  (EuclideanSpace.exists_simplex_threshold m hm).choose
-
-private lemma cutoff_spec (m : Base → ℝ) (hm : ∑ k, m k = 1) :
-    0 ≤ cutoff m hm ∧ ∑ k, max (m k - cutoff m hm) 0 = 1 :=
-  (EuclideanSpace.exists_simplex_threshold m hm).choose_spec
-
 /-- For a signed K81 row `m` of total mass one, its projected row has entries
-`max (m k - c) 0`, where the common nonnegative threshold `c` makes these entries sum to one.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Definition 3.1 and
+`max (m k - c) 0`, where `c` is the maximum of `(∑ k ∈ S, m k - 1) / |S|` over subsets `S`
+(the empty subset contributes zero).
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Definition 3.1 and
 Lemma 3.2 (threshold characterization derived here). -/
 noncomputable def projectedRow (m : Base → ℝ) (hm : ∑ k, m k = 1) :
     Convexity.StdSimplex ℝ Base where
-  weights := Finsupp.equivFunOnFinite.symm (fun k => max (m k - cutoff m hm) 0)
+  weights := Finsupp.equivFunOnFinite.symm
+    (fun k => max (m k - EuclideanSpace.simplexThreshold m) 0)
   nonneg k := by simp
-  total := by simpa [Finsupp.sum_fintype] using (cutoff_spec m hm).2
+  total := by simpa [Finsupp.sum_fintype] using (EuclideanSpace.simplexThreshold_spec m hm).2
 
 private lemma projected_apply (m : Base → ℝ) (hm : ∑ k, m k = 1) (k : Base) :
-    (projectedRow m hm).weights k = max (m k - cutoff m hm) 0 := rfl
+    (projectedRow m hm).weights k = max (m k - EuclideanSpace.simplexThreshold m) 0 := rfl
 
 /-- For any signed K81 row `m` of mass one and any starting nucleotide `i`, the row of the
 projected transition matrix minimizes Euclidean distance over all probability rows `z`.
 The squared-distance remainder bounds the squared distance from the projected row to `z`,
 so the minimizer is unique. Summing over rows gives Frobenius optimality for the matrix.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §3,
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §3,
 Definition 3.1 and Lemma 3.4. -/
 theorem projectedRow_dist_sq (m : Base → ℝ) (hm : ∑ k, m k = 1) (i : Base)
     (z : EuclideanSpace ℝ Base) (hz : (∀ j, 0 ≤ z j) ∧ ∑ j, z j = 1) :
     let x := WithLp.toLp 2 (fun j => m (j-i))
     let y := WithLp.toLp 2 (fun j => (projectedRow m hm).weights (j-i))
     dist x y ^ 2 + dist y z ^ 2 ≤ dist x z ^ 2 := by
-  apply EuclideanSpace.dist_sq_add_le_of_simplex_threshold _ _ _ (cutoff m hm)
+  apply EuclideanSpace.dist_sq_add_le_of_simplex_threshold _ _ _ (EuclideanSpace.simplexThreshold m)
   · exact fun k => projected_apply m hm (k-i)
   · have h := (Equiv.subRight i).sum_comp (fun k => (projectedRow m hm).weights k)
     exact h.trans (projectedRow m hm).total_of_fintype
   · exact hz
 
 private lemma lifted_clip (t : Fin 3) (m : Base → ℝ) (hm : ∑ k, m k = 1) (z : Base × Contrast) :
-    interior t (projectedRow m hm).weights z = max (interior t m z - cutoff m hm / 4) 0 := by
+    interior t (projectedRow m hm).weights z =
+      max (interior t m z - EuclideanSpace.simplexThreshold m / 4) 0 := by
   simp only [interior_apply, projected_apply]
   split_ifs
   · rw [← sub_div, ← zero_div (4 : ℝ), max_div_div_right (by norm_num : (0 : ℝ) ≤ 4), zero_div]
-  · have := (cutoff_spec m hm).1
+  · have := (EuclideanSpace.simplexThreshold_spec m hm).1
     exact (max_eq_right (by linarith)).symm
 
 /-- With a mass-one signed K81 interior row and four identity pendant transitions, substituting
 the projected interior row gives a point of the same stochastic region. It uniquely minimizes
 Euclidean distance from the original tensor even over the entire probability simplex: every
 probability tensor satisfies the displayed squared-distance bound.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1(a).
-The proof also includes the case of a stochastic input row. -/
+The proof also includes the case of a stochastic input row.
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1(a). -/
 theorem closest_stochastic_point (t : Fin 3) (m : Base → ℝ) (hm : ∑ k, m k = 1) :
     let p := interior t m
     let q := interior t (projectedRow m hm).weights
@@ -377,7 +387,8 @@ theorem closest_stochastic_point (t : Fin 3) (m : Base → ℝ) (hm : ∑ k, m k
 
 /-- The K81 matrix of a row `m` is a permutation matrix when some nucleotide permutation `σ`
 has matrix entries `m (j-i) = 1` for `j = σ i` and zero otherwise.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Lemma 3.6. -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Lemma 3.6. -/
 def IsPermutationRow (m : Base → ℝ) : Prop :=
   ∃ σ : Equiv.Perm Base, ∀ i j, m (j-i) = if σ i = j then 1 else 0
 
@@ -397,7 +408,8 @@ non-stochastic K81 interior row `m` (mass one, some negative entry), and let `q`
 by its projected row. The distance to `t` is positive and no greater than that to `u`.
 Equality holds exactly when `q` lies in both stochastic regions, equivalently when the
 projected matrix is a permutation matrix.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1(b,c). -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1(b,c). -/
 theorem compare_stochastic_regions {t u : Fin 3} (htu : t ≠ u) (m : Base → ℝ)
     (hm : ∑ k, m k = 1) (hneg : ∃ k, m k < 0) :
     let p := interior t m
@@ -429,7 +441,7 @@ theorem compare_stochastic_regions {t u : Fin 3} (htu : t ≠ u) (m : Base → �
     change dist p q ^ 2 + dist q r ^ 2 ≤ dist p r ^ 2 at hh
     rw [hd] at hh
     have hqr : q = r := dist_eq_zero.mp (by nlinarith [sq_nonneg (dist q r)])
-    exact ⟨hqt, hqr ▸ hr⟩
+    exact ⟨hqt, show q ∈ region u by rwa [hqr]⟩
   · intro h
     exact le_antisymm hle (he ▸ infDist_le_dist_of_mem h.2)
   · exact (and_iff_right hqt).trans ((cross_mem_iff htu _).trans (atom_iff_permutation _))
@@ -438,7 +450,8 @@ theorem compare_stochastic_regions {t u : Fin 3} (htu : t ≠ u) (m : Base → �
 non-stochastic K81 row `m` of mass one whose projected matrix is not a permutation. The gap
 between the wrong-tree and own-tree distances is positive. Every real tensor `p` at Euclidean
 distance strictly less than half this gap from `p₀` is strictly closer to `t` than to `u`.
-Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Theorem 4.3. -/
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Theorem 4.3. -/
 theorem robust_tree_preference {t u : Fin 3} (htu : t ≠ u) (m : Base → ℝ)
     (hm : ∑ k, m k = 1) (hneg : ∃ k, m k < 0)
     (hn : ¬ IsPermutationRow (projectedRow m hm).weights) :
