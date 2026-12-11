@@ -182,11 +182,16 @@ Source: introduced here, for the assignment economy of J. Eeckhout and P. Kirche
 matching with large firms*, Econometrica 86 (2018), pp. 88–92 (the agents, the output function
 with constant returns and its assumptions, with the Inada conditions for $x, y, r > 0$ in
 footnote 3 on p. 89, $f$ (2), the firm's problem (3), feasibility (4), Definition 1 and the
-definitions of assortative matching), which is stated there with $F$ twice differentiable, the
-type distributions and each firm's allocation described by distribution functions, feasibility
-imposed on intervals of worker types, market clearing on intervals where wages are positive
-almost everywhere, and assortative matching defined through the supports of the firms' labor
-demands. -/
+definitions of assortative matching), which is stated there with
+$F \colon [0, \infty)^4 \to (0, \infty)$ twice differentiable and strictly concave in each
+quantity in the interior, the type distributions and each firm's allocation described by
+distribution functions, optimality required of each firm's whole allocation through (3) (the
+problem per unit of resource is (6) in Lemma 1, p. 93), feasibility imposed on intervals of
+worker types, market clearing on intervals where wages are positive almost everywhere, and
+assortative matching defined through the supports of the firms' labor demands. Pages 88–92
+state neither the condition $F_{33} < 0$ nor differentially assortative matching as defined
+here; the simpler notion on p. 92 asks that almost every active firm type $y$ hire a single
+worker type $\nu(y)$, with $\nu$ strictly monotone. -/
 noncomputable def assignmentEconomy (E : LargeFirmEconomy) : AssignmentNotions E where
   f x y θ := E.F (x, y, θ, 1)
   F_eq x y l r hr := by
