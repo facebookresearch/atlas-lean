@@ -7,12 +7,14 @@ Let $F$ be finite, and let a monic square-free $f\in F[X]$ of positive degree ha
 - [The Berlekamp subalgebra](fixed-subalgebra.md)
 - [Chinese remainder coordinates of the Berlekamp subalgebra](chinese-remainder-coordinates.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
 
 ## Proof depends on
 
 - [Chinese remainder coordinates of the Berlekamp subalgebra](chinese-remainder-coordinates.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../../RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md)
+- [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
 
 ## Sources

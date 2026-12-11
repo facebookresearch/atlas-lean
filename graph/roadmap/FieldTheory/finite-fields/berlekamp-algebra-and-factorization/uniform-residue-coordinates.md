@@ -16,10 +16,11 @@ Let $F$ have $q$ elements, let $f\in F[X]$ be monic and square-free of positive 
 - [A basis of the fixed algebra counts irreducible factors](dimension-counts-the-factors.md)
 - [Uniform distribution on a finite type](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
 - [Joint law of a finite independent family of random variables](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [A tuple with product law has independent coordinates](../../../Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/sample-mean-sample-variance-and-sampling-distrib/i-indep-fun-and-has-law-of-has-law-tuple.md)
 
 ## Expansion
 
-The passage from a uniform basis-coordinate vector to uniform product coordinates uses a bijection of finite sets. The proof still needs the counting step that a uniform vector in the product has independent uniform coordinates.
+It remains to identify the law after the change from basis coordinates to Chinese remainder coordinates: the bijection of finite sets must carry the uniform product law on the input tuples to the uniform product law on the output tuples. The product-law criterion then gives independence and the uniform marginal laws.
 
 ## Sources
 
