@@ -4,15 +4,6 @@ Take a linear program with feasible region $P=\{x\in\mathbb R^n:Ax\le b,\ x\ge0\
 
 The **LP relaxation** drops those integrality requirements while keeping the objective and all linear constraints. Feasibility in the relaxation therefore need not provide a feasible integer assignment.
 
-## Depends on
-
-- [Linear program](../../linear-programming/linear-program.md)
-- [Feasible region of a linear program](../../linear-programming/feasible.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. P. Bradley, A. C. Hax and T. L. Magnanti, [*Applied Mathematical Programming*, chapter 9](https://web.mit.edu/15.053/www/AMP-Chapter-09.pdf), Addison-Wesley (1977), opening formulation and §9.5, “Basic Procedure”; §9.6 applies the same construction with continuous variables present.
