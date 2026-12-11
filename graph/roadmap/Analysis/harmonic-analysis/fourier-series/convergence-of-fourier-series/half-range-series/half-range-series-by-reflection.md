@@ -1,6 +1,6 @@
 # Half-range Fourier series by odd and even reflection
 
-Let $L>0$, let $f:[0,L]\to\mathbb R$ be piecewise smooth, and put $q_n=n\pi/L$. Reflect $f$ onto $(-L,0)$ using $f(-t)$ for the even reflection or $-f(-t)$ for the odd reflection, retain $f$ on $[0,L]$, and repeat with period $2L$. In the odd case assume $f(0)=f(L)=0$ so that the periodic function is odd at the endpoints as well.
+Let $L>0$, let $f:[0,L]\to\mathbb R$ be piecewise smooth, and put $q_n=n\pi/L$. On $0<t<L$ both reflections agree with $f(t)$; on $-L<t<0$ the even reflection is $f(-t)$ and the odd reflection is $-f(-t)$. Repeat with period $2L$. For the even reflection retain the endpoint values of $f$; for the pointwise odd representative set its values at $0$ and $L$ to zero. This odd representative agrees with the prescribed endpoint values exactly when $f(0)=f(L)=0$; these equalities are not needed for the coefficient formulas.
 
 **Even reflection.** All sine coefficients vanish. The Fourier series of the reflected function is
 
@@ -22,11 +22,14 @@ For either reflection $F$, these partial sums converge to $F(t)$ at a continuity
 
 - [Integral of an odd function over a symmetric interval](../../../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/odd-integral-eq-zero.md): the unwanted coefficients integrate an odd product.
 - [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): reflection carries the negative half of the integral to the positive half with absolute Jacobian one; for an even product the contributions add.
-- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../dirichlet-pointwise-convergence.md): its midpoint rule applies to the reflected data after rescaling the period to $2\pi$ and verifying bounded variation.
 
 ## Expansion
 
-Connect the piecewise smooth hypothesis in Lebl’s Theorems 4.3.1 and 4.4.1 (pp. 211 and 220) to bounded variation of the rescaled reflections, so the available Dirichlet–Jordan theorem can supply the midpoint limit.
+Supply the full-period midpoint convergence result of Lebl’s Theorem 4.3.1 (p. 211) for the piecewise smooth periodic reflections used in Theorem 4.4.1 (p. 220).
+
+## Related topics
+
+- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../dirichlet-pointwise-convergence.md): a bounded-variation result for complex symmetric partial sums, related to Lebl’s piecewise smooth midpoint theorem.
 
 ## Sources
 

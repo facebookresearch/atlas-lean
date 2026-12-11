@@ -4,6 +4,8 @@ In the Fourier-series convention, a real function $f$ on $[a,b]$, $a<b$, is piec
 
 ## Depends on
 
+- [Is Piecewise Continuous](../../../../../Biology/systems-biology/cell-and-tissue-dynamics/cellular-and-biochemical-dynamics/optimal-enzyme-allocation-in-metabolic-pathways/is-piecewise-continuous.md): after translating the interval and taking a single real component, this is the finite-partition, one-sided-limit condition that Lebl requires for the function and its piecewise derivative.
+
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): first-order continuous differentiability is required on the open pieces, not across their joins.
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the derivative here is in one real variable.
 
