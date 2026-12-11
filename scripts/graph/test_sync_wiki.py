@@ -3833,6 +3833,59 @@ class UnindexedDeclarations(Vault):
         self.assertTrue(described["upper_bound_holds"].startswith("**Explicit bound.**"))
         self.assertTrue(described["plain_fact"].startswith("**Plain fact.**"))
 
+    def test_square_brackets_in_a_title_from_a_docstrings_first_words_show_as_written(self) -> None:
+        # A docstring that opens with no bold title, of a declaration whose name gives none (written with a universe,
+        # as `CountableSubsets.{u}`), titles its page by its first words (first_words): their square brackets, in prose
+        # or in a formula, are the title's, in its page's heading and in its folder page's item.
+        from autoform_cli import markdown as site
+
+        docstrings = {"CountableSubsets": "[α]^ω or P_{ω₁}(α) is the set of countable subsets of α",
+                      "TopologicalCone": "Let X be a topological space and give\n    [0,1]⊆ℝ the subspace topology. "
+                                         "Form the cone.",
+                      "UnitMap": "The map on $[0, 1]$ is continuous. It holds."}
+        text = "namespace MetaMathlibExt\n" + "".join(
+            f"/-- {doc} -/\ndef {name}.{{u}} (α : Type u) : Type u := α\n" for name, doc in docstrings.items()) \
+            + "end MetaMathlibExt\n"
+        source = self.tmp / "MathlibExt" / "Algebra" / "Fallback.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(text)
+        path = Path("MathlibExt/Algebra/Fallback.lean")
+        lines = {name: number for number, line in enumerate(text.splitlines(), 1) for name in docstrings
+                 if line.startswith(f"def {name}.")}
+        index = SimpleNamespace(declarations={
+            f"MetaMathlibExt.{name}": SimpleNamespace(path=path, line=line, keyword="def",
+                                                      name=f"MetaMathlibExt.{name}")
+            for name, line in lines.items()})
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        titles = {"CountableSubsets": "[α]^ω or P_{ω₁}(α) is the set of countable subsets of α",
+                  "TopologicalCone": "Let X be a topological space and give [0,1]⊆ℝ the subspace...",
+                  "UnitMap": "The map on $[0, 1]$ is continuous"}
+        self.assertEqual({target.lean.removeprefix("MetaMathlibExt."): target.title for target in targets}, titles)
+        shown = {**titles, "UnitMap": r"The map on \([0, 1]\) is continuous"}
+        pages = {}
+        for target in targets:
+            name = target.lean.removeprefix("MetaMathlibExt.")
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+            pages[target.path] = wiki.render_target(target, None)
+            heading = re.search(r"(?m)^# (.+)$", pages[target.path]).group(1)
+            with self.subTest(name=name):
+                self.assertEqual(heading, titles[name])
+                self.assertEqual(site.page_title(f"# {heading}\n\nIt holds.\n"), shown[name])
+        folder = wiki.Container("Algebra", "Algebra", targets)
+        folder.path = wiki.ROADMAP / "Algebra" / "README.md"
+        written = sync.folder_page(folder.path, wiki.render_container(folder, None).split("---\n\n")[-1],
+                                   lambda page: sync.page_heading(pages[page]) if page in pages else None)
+        for readme in (wiki.render_container(folder, None), written):
+            items = [line for line in readme.splitlines() if line.startswith("- ")]
+            self.assertEqual(len(items), len(titles))
+            for item, target in zip(items, targets):
+                with self.subTest(item=item):
+                    tree = site.render_tree(item + "\n")
+                    links = list(tree.iter("a"))
+                    self.assertEqual([link.get("href") for link in links], [target.path.name])
+                    self.assertEqual("".join(links[0].itertext()), shown[target.lean.removeprefix("MetaMathlibExt.")])
+                    self.assertEqual(sync.own_page(item), target.path.name)
+
     def test_square_brackets_in_a_title_show_as_written_in_its_heading_and_its_labels(self) -> None:
         # A bold title's square brackets are the title's: "[a, b]" is not "(a, b)", in prose, in code and in a formula,
         # a half-open "[0, n)" included. Its page's heading shows them as written, escaped only where they could open a
