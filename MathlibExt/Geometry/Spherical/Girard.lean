@@ -11,9 +11,12 @@ module
 public import MathlibExt.Geometry.Spherical.Trigonometry
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 import Mathlib.Analysis.Analytic.Order
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
 
@@ -31,6 +34,9 @@ linear isometry, which preserves the area. The three lunes bounded by pairs of s
 together with their antipodal lunes, cover the sphere once, and the triangle and its antipodal
 triangle three times, up to the null set of the three great circles; comparing areas gives the
 result.
+
+The final section computes the height distribution of the same surface measure and the planar
+projection of normalized area. In contrast to a lune, a zone is cut out by parallel planes.
 
 ## Main results
 
@@ -1143,5 +1149,223 @@ theorem toSphere_region (T : SphericalTriangle) :
   exact congrArg ENNReal.ofReal (sphericalArea_triangleRegion T)
 
 end SphericalTriangle
+
+/-! ### Heights and zones on the unit sphere -/
+
+open Set Real
+
+private abbrev S2 := sphere (0 : V3) 1
+
+private noncomputable abbrev pole := EuclideanSpace.basisFun (Fin 3) ℝ 0
+
+private def heightRegion (u : V3) (s : Set ℝ) : Set V3 :=
+  {x | ‖x‖ = 1 ∧ inner ℝ x u ∈ s}
+
+private theorem heightRegion_measurable (u : V3) {s : Set ℝ} (hs : MeasurableSet s) :
+    MeasurableSet (heightRegion u s) :=
+  (isClosed_eq continuous_norm continuous_const).measurableSet.inter
+    ((continuous_id.inner continuous_const).measurable hs)
+
+open Classical in
+private theorem cosIndicator (s : Set ℝ) (hs : MeasurableSet s) :
+    (∫ t in (0 : ℝ)..π, if cos t ∈ s then sin t else 0) =
+      (volume.restrict (Icc (-1 : ℝ) 1)).real s := by
+  classical
+  let g := s.indicator (fun _ => (1 : ℝ))
+  have h := intervalIntegral.integral_comp_mul_deriv_of_deriv_nonpos (a := 0) (b := π) (g := g)
+    continuous_cos.continuousOn (fun t _ => hasDerivAt_cos t) (fun t ht => by
+      have hmem : t ∈ Ioo 0 π := by simpa [min_eq_left pi_pos.le, max_eq_right pi_pos.le] using ht
+      exact neg_nonpos.mpr (sin_nonneg_of_nonneg_of_le_pi hmem.1.le hmem.2.le))
+  have he t : (g ∘ cos) t * -sin t = -(if cos t ∈ s then sin t else 0) := by
+    by_cases ht : cos t ∈ s <;> simp [g, ht]
+  simp only [he, intervalIntegral.integral_neg, cos_zero, cos_pi] at h
+  have rev : (∫ t in (1 : ℝ)..(-1), g t) = -(∫ t in (-1 : ℝ)..1, g t) :=
+    intervalIntegral.integral_symm (-1) 1
+  rw [rev] at h
+  have val := neg_injective h
+  rw [intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at val
+  rw [Measure.restrict_congr_set Ioc_ae_eq_Icc] at val
+  refine val.trans ?_
+  change (∫ t, s.indicator (fun _ => (1 : ℝ)) t ∂volume.restrict (Icc (-1 : ℝ) 1)) = _
+  exact integral_indicator_one hs
+
+private theorem axis_area (s : Set ℝ) (hs : MeasurableSet s) :
+    sphericalArea (heightRegion pole s) = (2 * π) * (volume.restrict (Icc (-1 : ℝ) 1)).real s := by
+  classical
+  have h (t θ : ℝ) : sphereCoordinates t θ ∈ heightRegion pole s ↔ cos t ∈ s := by
+    change (‖sphereCoordinates t θ‖ = 1 ∧ inner ℝ (sphereCoordinates t θ) pole ∈ s) ↔ _
+    rw [sphereCoordinates_unit, EuclideanSpace.inner_basisFun_real]; simp [sphereCoordinates]
+  simp only [sphericalArea, h, cosIndicator s hs, intervalIntegral.integral_const,
+    sub_zero, smul_eq_mul]
+
+private theorem area_height (u : V3) (hu : ‖u‖ = 1) (s : Set ℝ) (hs : MeasurableSet s) :
+    sphericalArea (heightRegion u s) = (2 * π) * (volume.restrict (Icc (-1 : ℝ) 1)).real s := by
+  let e := (ℝ ∙ (u - pole))ᗮ.reflection
+  have eu : e u = pole := Submodule.reflection_sub (hu.trans
+    ((EuclideanSpace.basisFun (Fin 3) ℝ).norm_eq_one 0).symm)
+  have transport (x : V3) : e x ∈ heightRegion pole s ↔ x ∈ heightRegion u s := by
+    change (‖e x‖ = 1 ∧ inner ℝ (e x) pole ∈ s) ↔ _
+    rw [← eu, e.norm_map, e.inner_map_map]; rfl
+  have im : e '' heightRegion u s = heightRegion pole s := by
+    ext x; constructor
+    · rintro ⟨y, hy, rfl⟩; exact (transport y).mpr hy
+    · intro hx; refine ⟨e.symm x, (transport _).mp ?_, e.apply_symm_apply x⟩
+      simpa using hx
+  rw [← sphericalArea_isometry e _ (heightRegion_measurable u hs), im, axis_area _ hs]
+
+/-- **Surface area projected onto any diameter of the unit sphere.**
+Let $u$ be any unit vector in real Euclidean three-space. The height $x\mapsto\langle x,u\rangle$
+transports ordinary surface area on the unit sphere to $2\pi$ times Lebesgue measure restricted
+to $[-1,1]$. In particular the identity concerns every Borel set of heights, not merely intervals;
+single height levels, including the two poles, have zero area.
+
+Source: Karlin and Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+Exercise 3.12, p. 72, attributes proportionality of spherical-zone area to Archimedes. The
+measure identity for Borel height sets and its unit-sphere constant are derived here. -/
+theorem sphere_height_area_map (u : V3) (hu : ‖u‖ = 1) :
+    Measure.map (fun x : sphere (0 : V3) 1 => inner ℝ (x : V3) u) (volume : Measure V3).toSphere =
+      ENNReal.ofReal (2 * π) • volume.restrict (Icc (-1 : ℝ) 1) := by
+  ext s hs
+  have mh : Measurable (fun x : S2 => inner ℝ (x : V3) u) :=
+    (continuous_subtype_val.inner continuous_const).measurable
+  rw [Measure.map_apply mh hs, toSphere_eq_ofReal_sphericalArea (mh hs)]
+  change ENNReal.ofReal (sphericalArea ((↑) '' {x : S2 | inner ℝ (x : V3) u ∈ s})) = _
+  rw [image_coe_setOf (P := fun v : V3 => inner ℝ v u ∈ s),
+    show {v : V3 | ‖v‖ = 1 ∧ inner ℝ v u ∈ s} = heightRegion u s from rfl,
+    area_height u hu s hs, ENNReal.ofReal_mul (by positivity)]
+  change _ * ENNReal.ofReal ((volume.restrict (Icc (-1 : ℝ) 1)) s).toReal =
+    _ * (volume.restrict (Icc (-1 : ℝ) 1)) s
+  rw [ENNReal.ofReal_toReal (measure_ne_top _ _)]
+
+/-- **Archimedes' zone area between two parallel planes.**
+Fix a unit normal $u$ in real Euclidean three-space and real heights $a\ge-1$ and $b\le1$.
+The region $a\le\langle x,u\rangle\le b$ on the unit sphere has ordinary surface area
+$2\pi(b-a)$ when $a\le b$, and zero if $b<a$. The planes may coincide or touch the poles.
+
+Source: Karlin and Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+Exercise 3.12, p. 72, cites Archimedes' area proportionality for parallel planes. Its explicit
+unit-sphere normalization and the closed endpoints are verified here. -/
+theorem toSphere_zone (u : V3) (hu : ‖u‖ = 1) {a b : ℝ} (ha : -1 ≤ a) (hb : b ≤ 1)
+    : (volume : Measure V3).toSphere {x : sphere (0 : V3) 1 |
+      inner ℝ (x : V3) u ∈ Icc a b} = ENNReal.ofReal (2 * π * (b-a)) := by
+  have h := congrArg (fun m : Measure ℝ => m (Icc a b)) (sphere_height_area_map u hu)
+  have mh : Measurable (fun x : S2 => inner ℝ (x : V3) u) :=
+    (continuous_subtype_val.inner continuous_const).measurable
+  rw [Measure.map_apply mh measurableSet_Icc,
+    smul_apply, smul_eq_mul, Measure.restrict_apply measurableSet_Icc,
+    inter_eq_left.mpr (Icc_subset_Icc ha hb), Real.volume_Icc] at h
+  rw [ENNReal.ofReal_mul (by positivity : 0 ≤ 2 * π)]
+  exact h
+
+local notation "V2" => EuclideanSpace ℝ (Fin 2)
+
+private noncomputable def flatten (x : S2) : V2 := !₂[(x : V3) 0, (x : V3) 1]
+
+private theorem flatten_meas : Measurable flatten := by unfold flatten; fun_prop
+
+private theorem flatten_disk (x : S2) : flatten x ∈ closedBall (0 : V2) 1 := by
+  have h := norm_eq_of_mem_sphere x
+  have h3 := EuclideanSpace.real_norm_sq_eq (x : V3)
+  rw [h, Fin.sum_univ_three] at h3
+  have h2 := EuclideanSpace.real_norm_sq_eq (flatten x)
+  rw [Fin.sum_univ_two] at h2
+  change ‖flatten x‖ ^ 2 = (x : V3) 0 ^ 2 + (x : V3) 1 ^ 2 at h2
+  rw [mem_closedBall_zero_iff]; nlinarith [sq_nonneg ((x : V3) 2), norm_nonneg (flatten x)]
+
+/-- **Orthogonal projection of normalized unit-sphere area to the plane.**
+In real Euclidean three-space, divide ordinary surface area on the unit sphere by $4\pi$ and
+retain the first two coordinates of each sphere point. The resulting Borel measure on the
+plane is the projected sphere law, not uniform planar area.
+
+Source: Karlin and Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+Exercise 3.12, p. 72, recalls Archimedes' spherical-zone formula. This normalized pushforward
+is the measure used here to state the geometric projection law. -/
+noncomputable def projectedSphereLaw : Measure V2 :=
+  Measure.map (fun x : sphere (0 : V3) 1 => (!₂[(x : V3) 0, (x : V3) 1] : V2))
+    (ENNReal.ofReal ((4 * π)⁻¹) • (volume : Measure V3).toSphere)
+
+/-- **The planar projection of uniform sphere area has uniform linear marginals.**
+Project the unit sphere in real Euclidean three-space orthogonally to its first two
+coordinates. Push forward surface area divided by $4\pi$ under that projection. The resulting
+probability measure is concentrated on the closed unit disk. For every planar unit vector $v$,
+the scalar projection $y\mapsto\langle y,v\rangle$ has law $\tfrac12$ times Lebesgue measure
+on $[-1,1]$. The disk law is not assumed to be planar Lebesgue measure.
+
+Source: Karlin and Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+Exercise 3.12, p. 72, cites the spherical-zone area theorem. The disk probability and its
+Borel pushforward identities in all planar directions are geometric consequences derived here. -/
+theorem projected_disk_marginals :
+    let μ := projectedSphereLaw
+    IsProbabilityMeasure μ ∧ (∀ᵐ y ∂μ, y ∈ closedBall 0 1) ∧
+      ∀ v : V2, ‖v‖ = 1 → Measure.map (fun y => inner ℝ y v) μ =
+        ENNReal.ofReal (1/2) • volume.restrict (Icc (-1 : ℝ) 1) := by
+  intro μ
+  have hm (v : V2) (hv : ‖v‖ = 1) : Measure.map (fun y => inner ℝ y v) μ =
+      ENNReal.ofReal (1/2) • volume.restrict (Icc (-1 : ℝ) 1) := by
+    let u : V3 := !₂[v 0, v 1, 0]
+    have h2 := EuclideanSpace.real_norm_sq_eq v
+    rw [hv, Fin.sum_univ_two] at h2
+    have hu : ‖u‖ = 1 := by
+      apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp
+      simpa [u, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three] using h2.symm
+    have dot (x : S2) : inner ℝ (flatten x) v = inner ℝ (x : V3) u := by
+      simp [flatten, u, PiLp.inner_apply, Fin.sum_univ_two, Fin.sum_univ_three]
+    have im : Measurable (fun y : V2 => inner ℝ y v) :=
+      (continuous_id.inner continuous_const).measurable
+    change Measure.map _ (Measure.map flatten _) = _
+    rw [Measure.map_map im flatten_meas, show (fun y : V2 => inner ℝ y v) ∘ flatten =
+        (fun x : S2 => inner ℝ (x : V3) u) from funext dot,
+      Measure.map_smul _ (continuous_subtype_val.inner continuous_const).measurable.aemeasurable,
+      sphere_height_area_map u hu, smul_smul, ← ENNReal.ofReal_mul (by positivity)]
+    congr 2; field_simp [pi_ne_zero]; ring
+  refine ⟨?_, (ae_map_iff flatten_meas.aemeasurable isClosed_closedBall.measurableSet).mpr
+    (Filter.Eventually.of_forall flatten_disk), hm⟩
+  constructor
+  let v := EuclideanSpace.basisFun (Fin 2) ℝ 0
+  have mass := congrArg (fun m : Measure ℝ => m univ)
+    (hm v ((EuclideanSpace.basisFun (Fin 2) ℝ).norm_eq_one 0))
+  have measurableHeight : Measurable (fun y : V2 => inner ℝ y v) :=
+    (continuous_id.inner continuous_const).measurable
+  rw [Measure.map_apply measurableHeight MeasurableSet.univ,
+    preimage_univ, smul_apply, smul_eq_mul, Measure.restrict_apply_univ, Real.volume_Icc,
+    ← ENNReal.ofReal_mul (by norm_num)] at mass
+  simpa only [show (1/2 : ℝ)*(1 - -1) = 1 by norm_num, ENNReal.ofReal_one] using mass
+
+/-- **All scalar marginals after an affine transformation of the disk law.**
+Let $Y$ have the planar law obtained by projecting normalized area from the unit sphere in
+three-space. For any real linear map $A$ of the plane, translation $b$, and planar vector $v$,
+the scalar $\langle b+AY,v\rangle$ has the law of $\langle b,v\rangle+\|A^*v\|U$, where
+$U$ is uniform on $[-1,1]$ and $A^*$ is the Euclidean adjoint. No invertibility or unit-length
+assumption is needed; if $A^*v=0$ this is a point mass.
+
+Source: Karlin and Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+Exercise 3.12, p. 72, cites the spherical-zone proportionality. The marginal formula for
+affine images, including singular ones, is derived here from the planar projection law. -/
+theorem projectedSphereLaw_affine_marginal (A : V2 →L[ℝ] V2) (b v : V2) :
+    Measure.map (fun y : V2 => inner ℝ (b + A y) v) projectedSphereLaw =
+      Measure.map (fun t : ℝ => inner ℝ b v + ‖A.adjoint v‖ * t)
+        (ENNReal.ofReal (1/2) • volume.restrict (Icc (-1 : ℝ) 1)) := by
+  let w := A.adjoint v
+  obtain ⟨u, hu, repr⟩ : ∃ u : V2, ‖u‖ = 1 ∧ ‖w‖ • u = w := by
+    by_cases hw : w = 0
+    · exact ⟨EuclideanSpace.basisFun (Fin 2) ℝ 0,
+        (EuclideanSpace.basisFun (Fin 2) ℝ).norm_eq_one 0, by simp [hw]⟩
+    · exact ⟨NormedSpace.normalize w, NormedSpace.norm_normalize hw,
+        NormedSpace.norm_smul_normalize w⟩
+  let scale (t : ℝ) := inner ℝ b v + ‖w‖ * t
+  have comp : (fun y : V2 => inner ℝ (b + A y) v) = scale ∘ (fun y => inner ℝ y u) := by
+    funext y
+    rw [inner_add_left, ← A.adjoint_inner_right]
+    change inner ℝ b v + inner ℝ y w = inner ℝ b v + ‖w‖ * inner ℝ y u
+    rw [← real_inner_smul_right, repr]
+  have height_meas : Measurable (fun y : V2 => inner ℝ y u) :=
+    (continuous_id.inner continuous_const).measurable
+  rw [comp, ← Measure.map_map (show Measurable scale by dsimp [scale]; fun_prop) height_meas,
+    projected_disk_marginals.2.2 u hu]
 
 end InnerProductGeometry
