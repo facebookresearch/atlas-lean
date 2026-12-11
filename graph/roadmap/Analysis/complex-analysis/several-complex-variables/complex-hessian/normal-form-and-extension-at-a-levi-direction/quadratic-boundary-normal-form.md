@@ -1,0 +1,27 @@
+# Quadratic normal form of a smooth real hypersurface
+
+Let $M\subset\mathbb C^n$ be a smooth real hypersurface and $p\in M$. There are local biholomorphic coordinates $(z,w)\in\mathbb C^{n-1}\times\mathbb C$ carrying $p$ to $0$ in which $M$ has equation
+
+$$\operatorname{Im}w=\sum_{j=1}^{a}|z_j|^2-\sum_{j=a+1}^{a+b}|z_j|^2+E(z,\bar z,\operatorname{Re}w).$$
+
+The smooth real remainder and all of its derivatives of orders one and two vanish at $0$. If $M$ bounds an open set, choose the coordinates with the interior on the side where $\operatorname{Im}w$ exceeds the right-hand side. Then $a,b$ count the positive and negative eigenvalues of the Levi form on the complex tangent space, respectively, and $a+b\le n-1$. A null Levi direction contributes no quadratic term; its higher-order terms are not being discarded from the hypersurface.
+
+## Depends on
+
+- [Is Local Defining Function](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md): use a smooth real defining function with nonzero differential.
+- [Complex Hessian](../complex-hessian.md): for this side use a defining function $r<0$ inside. The Levi form is its Hermitian Hessian restricted to $\sum_j r_{z_j}(p)v_j=0$; Lebl uses entries $r_{\bar z_j z_k}$, the transpose of the indexed entries on the linked page.
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+
+## Proof depends on
+
+- [Implicit function theorem](../../../../real-functions/multivariable-calculus/implicit-function-theorem.md): after translating and aligning the real normal with the imaginary normal coordinate, solve the defining equation as a graph with zero linear part. Reapply the implicit function theorem after correcting the normal coordinate.
+- [Taylor's theorem with little-o remainder in several variables](../../../../real-functions/multivariable-calculus/taylor-is-little-o-multivariable.md): expand this smooth graph to second order. Holomorphic changes in the normal coordinate remove the terms involving its real part to this order, and a holomorphic quadratic correction removes the pure holomorphic terms and their conjugates. Diagonalize the remaining Hermitian form and rescale each nonzero direction.
+
+## Expansion
+
+Attach the real quadratic coefficient decomposition of Exercise 2.3.14 on p. 75 and the corresponding holomorphic coordinate corrections in (2.2)–(2.3), pp. 73–74.
+
+## Sources
+
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.3, Lemma 2.3.9 and proof, pp. 73–74; Proposition 2.3.3, pp. 65–66, for the initial graph; Definition 2.3.5, pp. 66–67 for the oriented Levi form. Pinned Mathlib gives [unitary diagonalization of a Hermitian matrix](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/Spectrum.lean#L143 "Matrix.IsHermitian.spectral_theorem").
