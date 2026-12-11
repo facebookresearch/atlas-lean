@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.OperatorTheory.PositiveKernelProducts
+import MathlibExt.Analysis.SpecificLimits.RootTest
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -146,5 +147,68 @@ theorem two_stage_geometric_bound (K₁ K₂ : C(X × X, ℝ)) (h₁ : 0 ≤ K�
          _ = _ := by ring
   have h := (mul_le_mul_iff_left₀ (norm_pos_iff.mpr hu)).mp bound
   exact ⟨h, Real.sqrt_le_sqrt h⟩
+
+/-- On a compact habitat with a finite measure and measurable opens, suppose the continuous
+kernels and the low-density multipliers are nonnegative. In each environment continuous
+growth is zero at zero, is nonnegative on positive inputs, and its per-capita value decreases
+weakly to the right and tends to the multiplier at zero from above. Along any sequence of
+environments whose linearized norm roots tend to `r < 1`, the nonlinear population converges
+to zero in the uniform norm from every nonnegative continuous initial profile.
+
+Sources: Jacobsen, Jin and Lewis, J. Math. Biol. 70 (2015), Theorem 1 and Appendix A.3,
+(H9) and Theorem 5.3(i), https://doi.org/10.1007/s00285-014-0774-y; pathwise form derived here. -/
+theorem extinction_of_subcritical (K : A → C(X × X, ℝ)) (f : A → C(ℝ, ℝ)) (R : A → ℝ)
+    (e : ℕ → A) (hK : ∀ i, 0 ≤ K i) (hR : ∀ i, 0 ≤ R i) (hzero : ∀ i, f i 0 = 0)
+    (hpos : ∀ i z, 0 < z → 0 ≤ f i z)
+    (hdec : ∀ i, AntitoneOn (fun z => f i z / z) (Ioi 0))
+    (hslope : ∀ i, Tendsto (fun z => f i z / z) (𝓝[>] 0) (𝓝 (R i)))
+    {r : ℝ} (hr : r < 1) (h : Tendsto (fun n =>
+      ‖forwardProduct (fun t => R (e t) • integralOperator μ (K (e t))) n‖ ^ (n : ℝ)⁻¹)
+      atTop (𝓝 r)) {u : C(X, ℝ)} (hu : 0 ≤ u) :
+    Tendsto (population μ K f e u) atTop (𝓝 0) := by
+  let T := fun t => R (e t) • integralOperator μ (K (e t))
+  let P := forwardProduct T
+  let N := population μ K f e u
+  have growth (i : A) {z : ℝ} (hz : 0 ≤ z) : f i z ∈ Icc 0 (R i * z) := by
+    rcases hz.eq_or_lt with he | hp
+    · simp [← he, hzero]
+    have hcap : f i z / z ≤ R i := by
+      apply ge_of_tendsto (hslope i)
+      filter_upwards [Ioo_mem_nhdsGT hp] with y hy
+      exact hdec i hy.1 hp hy.2.le
+    exact ⟨hpos i z hp, (div_le_iff₀ hp).mp hcap⟩
+  have positive (i : A) {v : C(X, ℝ)} (hv : 0 ≤ v) : 0 ≤ integralOperator μ (K i) v := by
+    intro x
+    change 0 ≤ integralOperator μ (K i) v x
+    rw [integralOperator_apply]
+    exact integral_nonneg fun y => mul_nonneg (hK i _) (hv y)
+  have monotoneK (i : A) : Monotone (integralOperator μ (K i)) := by
+    intro v w hvw x
+    have h' := positive i (v := w - v) (fun y => sub_nonneg.mpr (hvw y)) x
+    rw [map_sub] at h'
+    exact sub_nonneg.mp h'
+  have bounds (n : ℕ) : 0 ≤ N n ∧ N n ≤ P n u := by
+    induction n with
+    | zero => exact ⟨hu, le_rfl⟩
+    | succ n ih =>
+      let i := e n
+      have hb : (f i).comp (N n) ≤ R i • P n u := fun y =>
+        (growth i (ih.1 y)).2.trans (mul_le_mul_of_nonneg_left (ih.2 y) (hR i))
+      refine ⟨positive i (fun y => (growth i (ih.1 y)).1), ?_⟩
+      change integralOperator μ (K i) ((f i).comp (N n)) ≤ R i • integralOperator μ (K i) (P n u)
+      rw [← map_smul]
+      exact monotoneK i hb
+  have root : Tendsto (fun n => ‖P n‖ ^ (1 / (n : ℝ))) atTop (𝓝 r) := by
+    simpa only [one_div] using h
+  have decay := (summable_norm_of_root_test_tendsto_lt_one hr root).tendsto_atTop_zero
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (by simpa using decay.mul_const ‖u‖) (fun _ => norm_nonneg _) ?_
+  intro n
+  apply (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg (P n)) (norm_nonneg u))).2
+  intro x
+  change ‖N n x‖ ≤ _
+  rw [Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ N n x from (bounds n).1 x)]
+  exact ((bounds n).2 x).trans (((P n u).apply_le_norm x).trans ((P n).le_opNorm u))
 
 end Integrodifference

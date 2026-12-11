@@ -39,9 +39,10 @@ private noncomputable def integrateColumn (K : C(X × X, ℝ)) (u : C(X, ℝ)) :
 
 private theorem integrateColumn_apply (K : C(X × X, ℝ)) (u : C(X, ℝ)) (x : X) :
     integrateColumn μ K u x = ∫ y, K (x, y) * u y ∂μ := by
-  rw [integrateColumn, ContinuousMap.integral_apply
-    (integrable_compact μ (u.continuous.smul (column K).continuous))]
-  exact integral_congr_ae (.of_forall fun y => mul_comm (u y) (K (x, y)))
+  calc (∫ y, u y • column K y ∂μ) x = ∫ y, (u y • column K y) x ∂μ :=
+         ContinuousMap.integral_apply (f := fun y => u y • column K y)
+           (integrable_compact μ (u.continuous.smul (column K).continuous)) x
+       _ = _ := integral_congr_ae (.of_forall fun y => mul_comm (u y) (K (x, y)))
 
 /-- On a compact space with a finite measure for which opens are measurable, a continuous
 real kernel defines the bounded linear map `u ↦ (x ↦ ∫ y, K (x,y) * u y ∂μ)` on `C(X, ℝ)`.
@@ -50,18 +51,21 @@ Sources: Jacobsen, Jin and Lewis, J. Math. Biol. 70 (2015), equation (46),
 https://doi.org/10.1007/s00285-014-0774-y; the finite-measure version is derived here. -/
 noncomputable def integralOperator (K : C(X × X, ℝ)) : C(X, ℝ) →L[ℝ] C(X, ℝ) :=
   LinearMap.mkContinuous
-    { toFun := integrateColumn μ K
+    { toFun := fun u => ∫ y, u y • (K.comp ⟨Prod.swap, continuous_swap⟩).curry y ∂μ
       map_add' := fun u v => by
         ext x
+        change integrateColumn μ K (u + v) x = integrateColumn μ K u x + integrateColumn μ K v x
         simp only [integrateColumn_apply, ContinuousMap.add_apply, mul_add]
         exact integral_add (integrable_compact μ ((K.curry x).continuous.mul u.continuous))
           (integrable_compact μ ((K.curry x).continuous.mul v.continuous))
       map_smul' := fun c u => by
         ext x
-        simp only [integrateColumn_apply, ContinuousMap.smul_apply, smul_eq_mul, RingHom.id_apply]
+        change integrateColumn μ K (c • u) x = c * integrateColumn μ K u x
+        simp only [integrateColumn_apply, ContinuousMap.smul_apply, smul_eq_mul]
         simpa only [mul_left_comm] using
           (integral_const_mul (μ := μ) c (fun y => K (x, y) * u y)) }
     (‖K‖ * μ.real univ) fun u => by
+      change ‖integrateColumn μ K u‖ ≤ (‖K‖ * μ.real univ) * ‖u‖
       apply (ContinuousMap.norm_le _ (by positivity)).2
       intro x
       rw [integrateColumn_apply]
@@ -107,6 +111,7 @@ noncomputable def forwardProduct {E : Type*} [NormedAddCommGroup E] [NormedSpace
   | 0 => .id ℝ E
   | n + 1 => (T n).comp (forwardProduct T n)
 
+omit [MeasurableSpace X] [OpensMeasurableSpace X] in
 private theorem opNorm_le_image_one (P : C(X, ℝ) →L[ℝ] C(X, ℝ)) (hP : Monotone P) :
     ‖P‖ ≤ ‖P 1‖ := by
   apply P.opNorm_le_bound (norm_nonneg _)
