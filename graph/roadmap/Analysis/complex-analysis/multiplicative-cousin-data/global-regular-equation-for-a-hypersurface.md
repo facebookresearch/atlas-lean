@@ -11,8 +11,8 @@ Let $U\subseteq\mathbb C^n$ be a domain on which the multiplicative Cousin probl
 
 ## Proof depends on
 
-- [Weierstrass preparation theorem](../several-complex-variables/weierstrass-preparation.md): near a point of $M$, choose a common transverse direction for two regular local equations $g_i,g_j$. In that coordinate their prepared polynomials have degree one and define the same graph; the quotient extends across $M$ as a unit. Away from $M$ the quotient is already holomorphic and nonzero.
-- [Is Unit iff eval At Zero ne zero](../several-complex-variables/rings-of-convergent-power-series/is-unit-iff-eval-at-zero-ne-zero.md): the overlap ratios are thus nowhere zero, and the ratio identities give the multiplicative data. Take a splitting $g_i/g_j=a_i/a_j$. The functions $g_i/a_i$ agree and glue to $F$; at a point of $M$, $dF=dg_i/a_i$ is nonzero.
+- [Is Unit iff eval At Zero ne zero](../several-complex-variables/rings-of-convergent-power-series/is-unit-iff-eval-at-zero-ne-zero.md): after translating the point, this identifies a holomorphic unit germ by its nonzero value. It does not prove that a quotient initially given off the hypersurface extends across it.
+- [Holomorphic coefficient sheaf condition](../../../AlgebraicGeometry/not-yet-classified/harmonic-holomorphic-modules/holomorphic-coefficient-sheaf-condition.md): once the overlap ratios are holomorphic units, take a splitting $g_i/g_j=a_i/a_j$. The local holomorphic functions $g_i/a_i$ agree on overlaps, so they glue to $F$. Their zero sets are unchanged, and at a zero one has $dF=dg_i/a_i\ne0$.
 
 ## Expansion
 
