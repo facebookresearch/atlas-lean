@@ -23,7 +23,7 @@ Use the fixed numeric table and decoder, verify array offsets and earlier-child 
 
 ## Sources
 
-- [Comparator statement: `OAI.SnakyCertificate.certificate_correct`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SnakyCertificate.lean#L1387-L1395)
+- [Claimed statement: `OAI.SnakyCertificate.certificate_correct`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SnakyCertificate.lean#L1387-L1395)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/187.md)
 - [Verified table outputs and assembly in the source model](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SnakyCertificate/Main.lean)
 - [Shape, exact numbered symmetries and digit decoder](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SnakyCertificate.lean#L13-L45)

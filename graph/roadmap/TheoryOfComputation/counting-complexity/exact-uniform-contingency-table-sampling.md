@@ -17,7 +17,7 @@ State the exact distribution and expected-time lemmas separately. Connect summab
 
 ## Sources
 
-- [Comparator statement: `OAI.ContingencyTables.exactSampling`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContingencyTables.lean#L213-L215)
+- [Claimed statement: `OAI.ContingencyTables.exactSampling`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContingencyTables.lean#L213-L215)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/115.md)
 - [Sampling input, halt masses, and the expected-time statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContingencyTables.lean#L103-L174)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ContingencyTables/UnconditionalMain.lean)

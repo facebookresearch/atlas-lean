@@ -19,5 +19,5 @@ Separate the row-rank linear algebra from the Ramsey direction and handle dimens
 
 ## Sources
 
-- [Comparator statement: `OAI.EuclideanRamsey.spherical_quadraticIndependent_ramsey_all`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseyQuadratic.lean#L31-L39)
+- [Claimed statement: `OAI.EuclideanRamsey.spherical_quadraticIndependent_ramsey_all`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseyQuadratic.lean#L31-L39)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md)
