@@ -2,7 +2,7 @@
 
 The polyol pathway turns glucose into fructose through sorbitol: aldose reductase reduces glucose to sorbitol with NADPH, and sorbitol dehydrogenase oxidizes sorbitol to fructose with NAD⁺. Sorbitol cancels in the sum, so the net reaction is glucose $+$ NADPH $+$ NAD⁺ $\to$ fructose $+$ NADP⁺ $+$ NADH, with no ATP.
 
-**Setting.** As for the [net reaction of glycolysis](../metabolism-and-bioenergetics/net-reaction-of-glycolysis.md): reactants are biochemical reactants at specified pH, written without hydrogen ions or charge. Sorbitol is D-glucitol. NAD⁺, NADH, NADP⁺ and NADPH name four distinct reactants; the superscript is part of the name. Each step is taken once. Step 1 is the case of glucose and NADPH of the reaction that the enzyme list prints for aldose reductase in general; step 2 is the reaction of sorbitol dehydrogenase on D-glucitol that the cited reviews print (see Context).
+**Setting.** As for the [net reaction of glycolysis](../bioenergetics-and-carbohydrate-metabolism/net-reaction-of-glycolysis.md): reactants are biochemical reactants at specified pH, written without hydrogen ions or charge. Sorbitol is D-glucitol. NAD⁺, NADH, NADP⁺ and NADPH name four distinct reactants; the superscript is part of the name. Each step is taken once. Step 1 is the case of glucose and NADPH of the reaction that the enzyme list prints for aldose reductase in general; step 2 is the reaction of sorbitol dehydrogenase on D-glucitol that the cited reviews print (see Context).
 
 | Step | Enzyme | Reaction |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 Dietary triacylglycerol is split in the intestine into 2-monoacylglycerol and two free fatty acids, which intestinal cells take up and join again into triacylglycerol. Rebuilding one triacylglycerol from 2-monoacylglycerol and two fatty acids costs four ATP equivalents, against six from glycerol 3-phosphate and three fatty acids.
 
-**Setting.** As for the [triacylglycerol page](net-reaction-of-triacylglycerol-synthesis.md): biochemical reactants at specified pH, written without hydrogen ions or charge, compartments merged; FA denotes a long-chain fatty acid and 2-MAG a 2-monoacylglycerol. Costs are in ATP equivalents ([ATP-equivalent bookkeeping](../metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md)). Step L is the luminal hydrolysis described by the second source, written as one reaction; steps A, M and 4 are printed by the IUBMB enzyme list.
+**Setting.** As for the [triacylglycerol page](net-reaction-of-triacylglycerol-synthesis.md): biochemical reactants at specified pH, written without hydrogen ions or charge, compartments merged; FA denotes a long-chain fatty acid and 2-MAG a 2-monoacylglycerol. Costs are in ATP equivalents ([ATP-equivalent bookkeeping](../bioenergetics-and-carbohydrate-metabolism/atp-equivalent-count-of-a-reaction.md)). Step L is the luminal hydrolysis described by the second source, written as one reaction; steps A, M and 4 are printed by the IUBMB enzyme list.
 
 | Step | Enzyme | Reaction | Count |
 | --- | --- | --- | --- |
@@ -32,12 +32,12 @@ Fat absorption. The second source states that dietary triacylglycerol is too hyd
 ## Depends on
 
 - [Net reaction of triacylglycerol synthesis from glycerol 3-phosphate](net-reaction-of-triacylglycerol-synthesis.md)
-- [ATP-equivalent bookkeeping](../metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md)
+- [ATP-equivalent bookkeeping](../bioenergetics-and-carbohydrate-metabolism/atp-equivalent-count-of-a-reaction.md)
 
 ## Proof depends on
 
 - [Net reaction of triacylglycerol synthesis from glycerol 3-phosphate](net-reaction-of-triacylglycerol-synthesis.md)
-- [ATP-equivalent bookkeeping](../metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md)
+- [ATP-equivalent bookkeeping](../bioenergetics-and-carbohydrate-metabolism/atp-equivalent-count-of-a-reaction.md)
 
 ## Expansion
 

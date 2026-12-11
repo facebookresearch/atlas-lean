@@ -16,12 +16,12 @@ These cases test the two **differences**, not all four readings. For example, ad
 
 ## Depends on
 
-- [Beer–Lambert law](../../biochemistry/molecular-foundations/biomolecular-measurement/beer-lambert-law.md)
+- [Beer–Lambert law](../../biochemistry/further-topics/biomolecular-measurement/beer-lambert-law.md)
 - [Exponential relaxation of the two-reservoir contrast](exponential-relaxation-of-two-reservoir-contrast.md)
 
 ## Proof depends on
 
-- [Beer–Lambert law](../../biochemistry/molecular-foundations/biomolecular-measurement/beer-lambert-law.md)
+- [Beer–Lambert law](../../biochemistry/further-topics/biomolecular-measurement/beer-lambert-law.md)
 - [Exponential relaxation of the two-reservoir contrast](exponential-relaxation-of-two-reservoir-contrast.md)
 
 ## Sources

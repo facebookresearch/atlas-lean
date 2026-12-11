@@ -7,5 +7,5 @@ The stoichiometry of two conversions that move an amino group or reducing equiva
 
 ## Existing foundations to reuse
 
-- [Net reaction of the urea cycle](../metabolism-and-bioenergetics/net-reaction-of-the-urea-cycle.md), where aspartate gives its amino group.
-- [Net reaction of glycolysis](../metabolism-and-bioenergetics/net-reaction-of-glycolysis.md), for the setting of biochemical reactants and for glucose.
+- [Net reaction of the urea cycle](../nitrogen-metabolism/net-reaction-of-the-urea-cycle.md), where aspartate gives its amino group.
+- [Net reaction of glycolysis](../bioenergetics-and-carbohydrate-metabolism/net-reaction-of-glycolysis.md), for the setting of biochemical reactants and for glucose.

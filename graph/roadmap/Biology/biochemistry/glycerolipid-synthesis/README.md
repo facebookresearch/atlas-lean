@@ -8,5 +8,5 @@ Net reactions for building lipids on a glycerol backbone: triacylglycerol, the s
 
 ## Existing foundations to reuse
 
-- [ATP-equivalent bookkeeping](../metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md), for the counting conventions.
-- [Net reaction of squalene synthesis from acetyl-CoA](../metabolism-and-bioenergetics/net-reaction-of-squalene-synthesis-from-acetyl-coa.md), for another lipid built from activated units.
+- [ATP-equivalent bookkeeping](../bioenergetics-and-carbohydrate-metabolism/atp-equivalent-count-of-a-reaction.md), for the counting conventions.
+- [Net reaction of squalene synthesis from acetyl-CoA](../lipid-metabolism/net-reaction-of-squalene-synthesis-from-acetyl-coa.md), for another lipid built from activated units.
