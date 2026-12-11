@@ -2,7 +2,7 @@
 
 At an independent exponential time $\mathbf{e}_q$, the supremum $\overline{X}_{\mathbf{e}_q}$ of a real Lévy process is independent of its distance $\overline{X}_{\mathbf{e}_q} - X_{\mathbf{e}_q}$ from the supremum, and that distance has the law of $-\underline{X}_{\mathbf{e}_q}$.
 
-Let $X = (X_t)_{t \ge 0}$ be a real-valued [Lévy process](levy-process-definition.md), write $\overline{X}_t = \sup_{0 \le s \le t} X_s$ and $\underline{X}_t = \inf_{0 \le s \le t} X_s$, and let $\mathbf{e}_q$ be an exponential random variable of rate $q > 0$, with density $q e^{-qx}$ on $(0, \infty)$, independent of $X$. Then:
+Let $X = (X_t)_{t \ge 0}$ be a real-valued [Lévy process](levy-process-definition.md), write $\overline{X}_t = \sup_{0 \le s \le t} X_s$ and $\underline{X}_t = \inf_{0 \le s \le t} X_s$, and let $\mathbf{e}_q$ be an exponential random variable of rate $q > 0$, with density $q e^{-qx}$ on $(0, \infty)$. Assume that $\sigma(\mathbf{e}_q)$ is independent of $\sigma(X_t : t \ge 0)$. Then:
 
 1. $\overline{X}_{\mathbf{e}_q}$ and $\overline{X}_{\mathbf{e}_q} - X_{\mathbf{e}_q}$ are independent;
 2. $\overline{X}_{\mathbf{e}_q} - X_{\mathbf{e}_q}$ has the same law as $-\underline{X}_{\mathbf{e}_q}$.
@@ -10,10 +10,15 @@ Let $X = (X_t)_{t \ge 0}$ be a real-valued [Lévy process](levy-process-definiti
 ## Depends on
 
 - [Lévy process and characteristic exponent](levy-process-definition.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Exponential Law](../../stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md)
 
 ## Proof depends on
 
 - [Duality of a Lévy process under time reversal](duality-of-levy-processes-under-time-reversal.md)
+- [Law of a Lévy process started at $x$](../../foundations/laws-of-random-variables-and-identical-distribut/levy-process-law.md)
+- [Evaluation events are measurable](../../stochastic-calculus/markov-property-of-processes-with-independent-in/measurable-set-pi-eval-preimage.md)
+- [Joint law of a finite independent family of random variables](../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 - [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
 
 ## Expansion
