@@ -111,14 +111,25 @@ local notation "plane" => (fun x y : ℝ => (WithLp.toLp 2 ![x, y] : Plane))
 /-- The coordinates of a tree on the selected two splits, without changing the tree.
 Inputs: the Boolean selects the orthant and `T` is an arbitrary five-leaf tree.
 Sources: Billera, Holmes and Vogtmann (2001), §3.2, orthant coordinates. -/
-noncomputable def coords (s : Bool) (T : TreeSpace 4) : Plane := WithLp.toLp 2 (fun i => T.val (edge s i))
+noncomputable def coords (s : Bool) (T : TreeSpace 4) : Plane :=
+  WithLp.toLp 2 (fun i => T.val (edge s i))
 
 private lemma coords_chart (b s : Bool) (x y : ℝ≥0) :
     coords b (onOrthant s x y) = if b = s then plane x y else 0 := by
-  have hft : ∀ i j, edge false i ≠ edge true j := by decide
-  have htf : ∀ i j, edge true i ≠ edge false j := fun i j => (hft j i).symm
-  cases b <;> cases s <;> ext i <;> fin_cases i <;>
-    simp [coords, onOrthant_eval, hft, htf, edge_ne, (edge_ne true).symm, (edge_ne false).symm]
+  by_cases h : b = s
+  · subst b
+    simp only [ite_true, ↓reduceIte]
+    ext i; fin_cases i
+    · change (onOrthant s x y).val (edge s 0) = x.val
+      simp [onOrthant_eval]
+    · change (onOrthant s x y).val (edge s 1) = y.val
+      simp [onOrthant_eval, (edge_ne s).symm]
+  · have hn : ∀ i j, edge b i ≠ edge s j := by
+      cases b <;> cases s <;> first | contradiction | decide
+    simp only [h, ↓reduceIte]
+    ext i
+    change (onOrthant s x y).val (edge b i) = 0
+    simp [onOrthant_eval, hn]
 
 /-- Modified log coordinates for the three atoms seen from a positive base `x` in orthant
 `12,34`: keep a same-orthant atom's coordinates; for the other atom use `−‖t‖ x/‖x‖`.
@@ -138,9 +149,12 @@ private lemma norm_diag (c : ℝ) (hc : 0 ≤ c) : ‖plane c c‖ = c * √2 :=
 
 private lemma projected_base (k : Fin 3) : projected (plane 1 1) k =
     ![plane (1000 / 499) (1999 / 499), plane 1000 1, plane (-2) (-2)] k := by
-  fin_cases k <;> simp [projected, tree, coords_chart, norm_diag 1 (by norm_num),
-    norm_diag 2 (by norm_num)] <;>
-    ext i <;> fin_cases i <;> norm_num <;> field_simp
+  fin_cases k
+  · simp [projected, tree, coords_chart]
+  · simp [projected, tree, coords_chart]
+  · have hc : -(2 * √(2:ℝ)) / √2 = -2 := by field_simp
+    ext i; fin_cases i <;> simp [projected, tree, coords_chart, norm_diag 1 (by norm_num),
+      norm_diag 2 (by norm_num), hc]
 
 /-- The population average of the three modified log images at `(1,1)` equals the base.
 Inputs: `j` selects either coordinate.
@@ -229,7 +243,8 @@ theorem gaussian_undercoverage :
       apply NNReal.eq
       simp [hσ, Real.toNNReal_of_nonneg hv.le, hv.ne']
     exact hS.fun_comp he
-  have h := GaussianWald.coverage_le_interval (Q := fun z : Plane => GaussianWald.statistic logCov z)
+  have h := GaussianWald.coverage_le_interval
+    (Q := fun z : Plane => GaussianWald.statistic logCov z)
     hY (k := 373 / 48) (r := 22 / 25) (c := chiSquareCriticalValue 2 (5 / 100))
     (by norm_num) (by norm_num) (by linarith [chiSquareCriticalValue_two_five_percent.2]) (by
       intro z
@@ -240,7 +255,7 @@ theorem gaussian_undercoverage :
       rw [div_pow, hσ]
       dsimp [v]
       rw [second_variance_ratio, logCov_eq]
-      norm_num <;> ring_nf <;> exact le_rfl)
+      norm_num; ring_nf; exact le_rfl)
   refine h.trans_lt ((GaussianWald.std_normal_interval_upper (r := 22 / 25)
     (by norm_num)).trans_lt ?_)
   rw [div_lt_iff₀ (by positivity)]
@@ -396,7 +411,8 @@ private lemma chart_dist_exact (x y a b : ℝ≥0) (hx : plane x y ≠ 0) (s : B
     simp only [fold_chart, ↓reduceIte, dist_radial hx _ (norm_nonneg _)]
     convert h using 1
     rw [show segmentLength (onOrthant false x y) starTree = ‖plane x y‖ by
-      rw [star_eq false, segment_chart, NNReal.coe_zero, norm_plane_zero, dist_zero_right], star_eq true,
+      rw [star_eq false, segment_chart, NNReal.coe_zero, norm_plane_zero, dist_zero_right],
+      star_eq true,
       segment_chart, NNReal.coe_zero, norm_plane_zero, dist_zero_left]
 
 
@@ -424,7 +440,10 @@ Inputs: `T` is any five-leaf tree.
 Sources: the minimization criterion is Willis, arXiv:1607.08288v2, §3, Theorem 1;
 the metric comparison for this example is derived directly from segmented paths. -/
 theorem baseTree_is_frechet_mean (T : TreeSpace 4) : frechet baseTree ≤ frechet T := by
-  have hx : plane 1 1 ≠ 0 := by intro h; have h' := congrArg (fun p : Plane => p 0) h; norm_num [WithLp.toLp] at h'
+  have hx : plane 1 1 ≠ 0 := by
+    intro h
+    have h' := congrArg (fun p : Plane => p 0) h
+    norm_num at h'
   let t := fold (direction (plane 1 1)) T
   have hlow (k : Fin 3) : dist t (projected (plane 1 1) k) ≤ bhvDist T (tree k) := by
     rw [← fold_atom]; exact fold_lower _ (norm_direction hx) _ _
@@ -440,8 +459,9 @@ theorem baseTree_is_frechet_mean (T : TreeSpace 4) : frechet baseTree ≤ freche
 /-- For each support tree its modified log coordinates are continuous as the positive base
 converges to `(1,1)`. In particular the assertion applies path by path to convergent random bases.
 Inputs: `k` is any of the three atoms.
-Sources: Willis, arXiv:1607.08288v2, Proposition 1; this finite-support chart case is derived here. -/
-theorem projected_continuousAt (k : Fin 3) : ContinuousAt (fun x => projected x k) (plane 1 1) := by
+Sources: Willis, arXiv:1607.08288v2, Proposition 1; the finite-support case is derived here. -/
+theorem projected_continuousAt (k : Fin 3) :
+    ContinuousAt (fun x => projected x k) (plane 1 1) := by
   by_cases h : k = 2
   · simp only [projected, h, ↓reduceIte]
     have hne : ‖plane 1 1‖ ≠ 0 := by rw [norm_diag 1 (by norm_num)]; positivity
