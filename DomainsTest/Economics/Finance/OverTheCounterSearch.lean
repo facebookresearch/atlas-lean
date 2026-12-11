@@ -56,7 +56,7 @@ private noncomputable def m₃ : InvestorType → ℝ
   | lo => 0
   | ln => 1 / 2
 
--- Both mass constraints hold, but low-type owners switch to the high type and none arrive.
+-- Both mass constraints hold, but high-type owners switch down, so the low-type owner mass grows.
 example : ¬ IsSteadyState p₁ m₃ := by
   intro h
   have h4 := (h 1 zero_le_one).2.2.2
