@@ -91,7 +91,9 @@ private theorem ratio_spec {θ : ℝ} (h : ∃ t, p.Root θ t) : p.Root θ (p.ra
 private def poly (θ t : ℝ) : ℝ := t ^ 2 * (p.b θ + p.m * t) - p.a θ * t - p.d
 
 private theorem exists_root {θ : ℝ}
-    (hw : 0 < p.d * (p.a θ + p.m) + p.m * (p.b θ + p.d)) : ∃ t, p.Root θ t := by
+    (hw : 0 < p.d * (p.a θ + p.m) + p.m * (p.b θ + p.d) ∨
+      0 ≤ p.d * (p.a θ + p.m) + p.m * (p.b θ + p.d) ∧ p.a θ + p.m ≠ 0) :
+    ∃ t, p.Root θ t := by
   let T := 1 + (|p.a θ| + |p.b θ| + p.d + 1) / p.m
   have hm := p.m_pos
   have hd := p.d_pos
@@ -117,8 +119,17 @@ private theorem exists_root {θ : ℝ}
     by_contra! h
     have hneg := mul_nonpos_of_nonneg_of_nonpos
       (show 0 ≤ t * (p.d * t + p.m) by positivity) h
-    nlinarith only [hneg, mul_pos ht' hw, sq_nonneg (p.d - p.m * t),
-      congrArg (p.d * ·) he]
+    have halg : t * (p.d * (p.a θ + p.m) + p.m * (p.b θ + p.d)) + (p.d - p.m * t) ^ 2 =
+        t * (p.d * t + p.m) * (p.b θ + p.m * t) := by linear_combination -p.d * he
+    rcases hw with hw | ⟨hw, hne⟩
+    · linarith [mul_pos ht' hw, sq_nonneg (p.d - p.m * t)]
+    · have hn := mul_nonneg ht'.le hw
+      have hz : p.d - p.m * t = 0 := by nlinarith only [hneg, hn, halg, sq_nonneg (p.d - p.m * t)]
+      have hz' : t * (p.d * t + p.m) * (p.b θ + p.m * t) = 0 := by
+        linarith [sq_nonneg (p.d - p.m * t)]
+      have hb := (mul_eq_zero.mp hz').resolve_left (mul_pos ht' (add_pos (mul_pos hd ht') hm)).ne'
+      rw [hb, mul_zero] at he
+      exact hne ((mul_eq_zero.mp (show t * (p.a θ + p.m) = 0 by linarith)).resolve_left ht'.ne')
   refine ⟨t, ht', hy, ?_⟩
   rw [sub_eq_zero]
   apply (eq_div_iff ht'.ne').2
@@ -126,7 +137,7 @@ private theorem exists_root {θ : ℝ}
 
 private theorem feasible {θ : ℝ} (hθ : θ ∈ Icc 0 1)
     (hp : p.H * p.m < p.d * p.r₁ + p.m * p.r₂) : ∃ t, p.Root θ t := by
-  apply p.exists_root
+  apply p.exists_root (Or.inl ?_)
   have := mul_nonneg (mul_nonneg hθ.1 p.H_pos.le) p.q_pos.le
   dsimp [a, b, m] at hp ⊢; linarith
 
@@ -332,20 +343,30 @@ private theorem reflected_residual {v : ℝ} (h : p.Root 1 v) (hr : p.r₂ = p.r
   ring
 
 /-- For positive dispersal, downstream drift, competition and harvest budget, equal patch growth
-rates `r₁ = r₂ = r`, and persistence `H(d+q) < (2d+q)r`, every split in `[0,1]` is dominated in
+rates `r₁ = r₂ = r`, and persistence `H(d+q) ≤ (2d+q)r`, every split in `[0,1]` is dominated in
 biomass by downstream-only harvest above `r = 2d+q+H/2`, and by upstream-only harvest below it.
 At equality both endpoints attain the same maximum.
 Sources: Nguyen et al. (2026), §3.2, Theorem 3.6 (Theorem 3.5 in arXiv:2602.05071v1). -/
 theorem biomass_maximizing_allocation (hr : p.r₂ = p.r₁)
-    (hp : p.H * (p.d + p.q) < (2 * p.d + p.q) * p.r₁) {θ : ℝ} (hθ : θ ∈ Icc 0 1) :
+    (hp : p.H * (p.d + p.q) ≤ (2 * p.d + p.q) * p.r₁) {θ : ℝ} (hθ : θ ∈ Icc 0 1) :
     (2 * p.d + p.q + p.H / 2 < p.r₁ → p.biomass θ ≤ p.biomass 0) ∧
     (p.r₁ < 2 * p.d + p.q + p.H / 2 → p.biomass θ ≤ p.biomass 1) ∧
     (p.r₁ = 2 * p.d + p.q + p.H / 2 → p.biomass θ ≤ p.biomass 0 ∧
       p.biomass 0 = p.biomass 1) := by
-  have hw : p.H * p.m < p.d * p.r₁ + p.m * p.r₂ := by rw [hr]; dsimp only [m]; linarith
-  obtain ⟨u, h₀⟩ := p.feasible (left_mem_Icc.mpr zero_le_one) hw
-  obtain ⟨v, h₁⟩ := p.feasible (right_mem_Icc.mpr zero_le_one) hw
-  obtain ⟨t, ht⟩ := p.feasible hθ hw
+  have feasible' {k : ℝ} (hk : k ∈ Icc 0 1) : ∃ t, p.Root k t := by
+    apply p.exists_root
+    rcases hk.1.eq_or_lt with he | he
+    · subst k
+      have hpos : 0 < p.r₁ := by
+        by_contra! hnon
+        linarith [mul_pos p.H_pos p.m_pos,
+          mul_nonpos_of_nonneg_of_nonpos (add_pos (mul_pos (by norm_num) p.d_pos) p.q_pos).le hnon]
+      right; dsimp only [a, b, m]; rw [hr]; constructor <;> linarith
+    · left; dsimp only [a, b, m]; rw [hr]
+      linarith [mul_pos (mul_pos he p.H_pos) p.q_pos]
+  obtain ⟨u, h₀⟩ := feasible' (left_mem_Icc.mpr zero_le_one)
+  obtain ⟨v, h₁⟩ := feasible' (right_mem_Icc.mpr zero_le_one)
+  obtain ⟨t, ht⟩ := feasible' hθ
   have hc := p.corner hθ ht h₀ h₁
   have huv := p.root_antitone h₀ h₁ zero_le_one
   have hs := p.probe_sign h₀ (div_pos p.d_pos (mul_pos p.m_pos h₁.1))
@@ -645,9 +666,19 @@ private theorem yield_negative {θ t : ℝ} (h : p.Root θ t) (hθ : θ ∈ Icc 
     field_simp [h.1.ne']; ring
   have hscaled : p.yieldRate θ t * (p.c * D / p.H) =
       (p.H * (1 - 2 * θ) - p.q) * D + p.H * (1 - 2 * θ) * B - Z * (t * D + p.H * L) := by
-    linear_combination (norm := skip) D * hbalance
-    dsimp only [yieldRate, changeRate, slopeDen, B, D, Z, L, harvestFactor] at *
-    field_simp [hD.ne', h.1.ne', hc.ne', hh.ne']; ring
+    have alg (a b z den rate c H q k v : ℝ) (hc : c ≠ 0) (hh : H ≠ 0)
+        (he : (v - 1) * b = H * (1 - 2 * k) - q - v * z)
+        (hs : den + z = b + a * (1 + v)) (hd : rate * den = -((1 + v) * H)) :
+        H / c * ((v - 1 + k * rate) * b + harvestFactor k v * (H + a * rate)) *
+          (c * den / H) = (H * (1 - 2 * k) - q) * den + H * (1 - 2 * k) * b -
+          z * (v * den + H * harvestFactor k v) := by
+      dsimp only [harvestFactor]
+      linear_combination (norm := skip) den * he + (k * b + (k * v + (1 - k)) * a) * hd +
+        H * (k * v + (1 - k)) * hs
+      field_simp [hc, hh]; ring
+    apply alg p.m B Z D (p.changeRate θ t) p.c p.H p.q θ t hc.ne' hh.ne' hbalance
+    · dsimp only [D, B, Z, slopeDen]; ring
+    · exact div_mul_cancel₀ _ hD.ne'
   have hcost : 0 ≤ 2 * θ * p.H := mul_nonneg (by linarith [hθ.1]) hh.le
   have hbase : (p.H * (1 - 2 * θ) - p.q) * D + p.H * (1 - 2 * θ) * B ≤ 0 := by
     rcases hcond with hq | hk
