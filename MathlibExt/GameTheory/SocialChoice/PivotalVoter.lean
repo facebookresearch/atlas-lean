@@ -28,8 +28,10 @@ private abbrev Last (r : StrictTotalOrder A) (b : A) := ∀ a, a ≠ b → r.lt 
 Only voter $v$ changes their ballot, moving $b$ from last to first without changing the order
 of any two other candidates. The social order also moves $b$ from last to first.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §13.7, Definition 13.7.2, p. 224, for strict rankings. -/
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors’ version of 13 December 2016, §13.7, Definition 13.7.2, p. 224, for the extremal ballots and
+the social reversal when one voter moves the candidate from last to first. This strict-order
+predicate is defined here without cardinality restrictions on voters or candidates. -/
 def IsPivotal (F : SocialWelfareFunction A V) (v : V) (b : A) : Prop :=
   ∃ p q : Profile A V,
     (∀ i, (GibbardSatterthwaiteWanted.IsTopRanked (p i) b ∨ ∀ a, a ≠ b → (p i).lt a b) ∧
