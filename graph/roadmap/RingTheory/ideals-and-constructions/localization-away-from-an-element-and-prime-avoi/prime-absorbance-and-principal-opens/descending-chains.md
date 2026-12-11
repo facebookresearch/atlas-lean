@@ -8,12 +8,10 @@ In a commutative ring with $1\ne0$ and prime absorbance, each descending chain o
 - [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md), for chains ordered by inclusion of prime ideals.
 
 ## Proof depends on
 
 - [Two topological tests for prime absorbance](open-sets-and-flat-topology.md)
-- [When the primes below each prime form a principal open](principal-open-generizations.md)
 - [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
 
 ## Expansion

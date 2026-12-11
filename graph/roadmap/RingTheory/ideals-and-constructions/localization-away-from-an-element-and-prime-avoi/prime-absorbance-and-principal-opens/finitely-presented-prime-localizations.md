@@ -12,6 +12,7 @@ For a commutative ring $R$ with $1\ne0$, prime absorbance is equivalent to this 
 ## Proof depends on
 
 - [One denominator for each prime localization](one-denominator.md)
+- [Reading route: core graduate commutative algebra](../../core-commutative-algebra-reading-route.md), §3, for flatness of a localization over the base ring.
 - [When the primes below each prime form a principal open](principal-open-generizations.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)

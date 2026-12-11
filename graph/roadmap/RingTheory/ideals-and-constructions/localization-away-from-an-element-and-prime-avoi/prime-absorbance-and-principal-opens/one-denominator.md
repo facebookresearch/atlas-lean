@@ -16,12 +16,12 @@ is an isomorphism. The target inverts all elements outside $\mathfrak p$; the ma
 
 - [When the primes below each prime form a principal open](principal-open-generizations.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-ideals-and-submodules/localization-prime-correspondence.md)
-- [Induced map on localizations away from an element](../exists-ring-hom-away-comp-eq.md)
+- [Undergraduate ring theory: a reading guide](../../../commutative-rings/undergraduate-ring-theory-reading-guide.md), §3, for the fact that every proper ideal lies in a maximal ideal and every maximal ideal is prime.
 - [Avoiding a prime and its contraction](../prime-spectrum-not-mem-comap-as-ideal-if.md)
 
 ## Expansion
 
-Use the equality $D(f)=\Lambda(\mathfrak p)$ to show that denominators outside $\mathfrak p$ already act as units in $R[1/f]$, and apply the universal property. For the converse the image on spectra of each localization must be identified in the spectrum of the original ring. The canonical maps, not arbitrary identifications of prime sets, are needed.
+The forward direction needs the unit criterion in $R[1/f]$ and the universal property of localization at $R\setminus\mathfrak p$: once the images of all those denominators are units, obtain a map $R_{\mathfrak p}\to R[1/f]$ and use uniqueness to identify it as the inverse of the canonical map. For the converse, identify the two images on prime spectra by contraction.
 
 ## Sources
 
