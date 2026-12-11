@@ -42,9 +42,9 @@ conditionally complete linear order, with range bounded below and above. Write
 $A_j=\{x_k:k\ge j\}$. If $\sup A_l$ does not belong to $A_l$ at some index $l$, then
 $\sup A_j=\sup A_l$ for every $j\ge l$, and the limit superior of the sequence is $\sup A_l$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.16, p. 82,
-https://www.jirka.org/ra/. The exercise is for bounded real sequences; the formulation
-for conditionally complete linear orders is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.16, p. 82, https://www.jirka.org/ra/. The exercise is for bounded real
+sequences; the formulation for conditionally complete linear orders is derived here. -/
 theorem tail_sSup_and_limsup_eq_of_notMem {α : Type*} [ConditionallyCompleteLinearOrder α]
     (x : ℕ → α) (lo : BddBelow (range x)) (hi : BddAbove (range x)) (l : ℕ)
     (hn : sSup (x '' Ici l) ∉ x '' Ici l) :
@@ -93,9 +93,9 @@ suprema and the limit superior in the extended real line. If the supremum of $\{
 is $+\infty$ for one index $l$, then the supremum of every tail is $+\infty$ and
 $\limsup_n x_n=+\infty$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.17(a), p. 82,
-https://www.jirka.org/ra/. The exercise asks for the limit superior; the assertion about
-every tail is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.17(a), p. 82, https://www.jirka.org/ra/. The exercise asks for the limit
+superior; the assertion about every tail is derived here. -/
 theorem real_tail_sSup_and_limsup_eq_top (x : ℕ → ℝ) (l : ℕ)
     (h : sSup ((fun n ↦ (x n : EReal)) '' Ici l) = ⊤) :
     (∀ j, sSup ((fun n ↦ (x n : EReal)) '' Ici j) = ⊤) ∧
@@ -107,9 +107,9 @@ infima and the limit inferior in the extended real line. If the infimum of $\{x_
 is $-\infty$ for one index $l$, then the infimum of every tail is $-\infty$ and
 $\liminf_n x_n=-\infty$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.17(b), p. 82,
-https://www.jirka.org/ra/. The exercise asks for the limit inferior; the assertion about
-every tail is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.17(b), p. 82, https://www.jirka.org/ra/. The exercise asks for the limit
+inferior; the assertion about every tail is derived here. -/
 theorem real_tail_sInf_and_liminf_eq_bot (x : ℕ → ℝ) (l : ℕ)
     (h : sInf ((fun n ↦ (x n : EReal)) '' Ici l) = ⊥) :
     (∀ j, sInf ((fun n ↦ (x n : EReal)) '' Ici j) = ⊥) ∧
