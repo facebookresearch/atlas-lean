@@ -17,4 +17,4 @@ where $R_k(3)$ is the multicolor triangle Ramsey number, $\log$ is natural, and 
 ## Sources
 
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 9, "Super-exponential lower bounds for $R(3,\dots,3)$" (version of 6 August 2026; a preprint): Theorem 1.1 (3), p. 230.
-- [Claimed statement: the first clause of the pinned statement](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/I_MulticolorTriangleRamsey.lean#L25-L33)
+- [Claimed statement: the first clause of the pinned statement](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/I_MulticolorTriangleRamsey.lean)
