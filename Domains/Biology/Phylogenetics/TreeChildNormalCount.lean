@@ -9,6 +9,8 @@ module
 
 public import Domains.Biology.Phylogenetics.TreeOfBlobs
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Tactic.FieldSimp
@@ -48,7 +50,7 @@ theorem vertex_card_add_one {X V E : Type*} [Finite V] [Finite E]
     (N : RootedBinaryNetwork X V E) :
     Nat.card V + 1 = 2 * (Nat.card X + Nat.card {v // Nat.card {e // N.tgt e = v} = 2}) := by
   classical
-  letI := Fintype.ofFinite V
+  let _ := Fintype.ofFinite V
   let i (v : V) := Nat.card {e // N.tgt e = v}
   let o (v : V) := Nat.card {e // N.src e = v}
   let L (v : V) : ℕ := if v ∈ Set.range N.leaf then 1 else 0
@@ -69,8 +71,8 @@ theorem vertex_card_add_one {X V E : Type*} [Finite V] [Finite E]
       (Nat.card_congr (Equiv.ofInjective N.leaf N.leaf_injective)).symm
   have hR := sum_indicator (fun v => i v = 2)
   change ∑ v, R v = _ at hR
-  have hIn := Finset.sum_congr (s := Finset.univ) rfl (fun v _ => hi v)
-  have hOut := Finset.sum_congr (s := Finset.univ) rfl (fun v _ => ho v)
+  have hIn := Finset.sum_congr (s₁ := Finset.univ) rfl (fun v _ => hi v)
+  have hOut := Finset.sum_congr (s₁ := Finset.univ) rfl (fun v _ => ho v)
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hL, hR] at hIn hOut
   have hsi : ∑ v, i v = Nat.card E := sum_fibers N.tgt
   have hso : ∑ v, o v = Nat.card E := sum_fibers N.src
