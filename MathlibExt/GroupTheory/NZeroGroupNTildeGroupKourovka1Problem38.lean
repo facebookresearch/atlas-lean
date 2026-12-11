@@ -36,6 +36,11 @@ subgroup. Elements whose first coordinate is divisible by three form a nonnormal
   a Klein bottle group instead.
 * M. I. Kargapolov and Ju. I. Merzljakov, *Fundamentals of the Theory of Groups*, Graduate Texts
   in Mathematics 62, Springer (1979), §22.1, for the definition of an `Ñ`-group.
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.38 (Sh. S.
+Kemkhadze). UnsolvedMath record UM-00700033 (`KOU-1.38`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose] public section
@@ -492,11 +497,14 @@ private theorem kleinBottle_isNZeroGroup :
       exact Or.inr (Or.inl rfl)
 
 /--
-**Not every `N⁰`-group is an `Ñ`-group (Kourovka 1.38).** There is a group in which every cyclic
-subgroup belongs to some normal system but not every subgroup does. The negative answer of
-Yu. I. Merzlyakov (1973) is recorded under Sh. S. Kemkhadze's Problem 1.38 in the Archive of Solved
-Problems, https://arxiv.org/html/1401.0300v49#p1402. Here the counterexample is the Klein bottle
-group. For the `Ñ`-group convention, see Kargapolov and Merzljakov,
+**Negation of Kourovka 1.38 on `N⁰`-groups being `Ñ`-groups, as a statement.** There is a group in
+which every cyclic subgroup belongs to some normal system but not every subgroup does. A normal
+system of a group $G$ is a set of subgroups of $G$ that is a chain under inclusion, contains the
+join and the intersection of each of its subsets (in particular $1$ and $G$), and in which, for
+every jump $A < B$ of members with no member strictly between, $A$ is normal in $B$. The negative
+answer of Yu. I. Merzlyakov (1973) is recorded under Sh. S. Kemkhadze's Problem 1.38 in the Archive
+of Solved Problems, https://arxiv.org/html/1401.0300v49#p1402. Here the counterexample is the Klein
+bottle group. For the `Ñ`-group convention, see Kargapolov and Merzljakov,
 *Fundamentals of the Theory of Groups*, §22.1 (the Notebook's reference for `Ñ` in Problem 8.15).
 -/
 theorem nZeroGroupIsNTildeGroup_refuted : ¬ nZeroGroupIsNTildeGroup := by

@@ -108,6 +108,10 @@ private theorem char_deriv (a : ℝ) (M : ℂ) :
   apply (hc.mul_const M).congr_deriv
   simp [Complex.real_smul, mul_comm, mul_left_comm]
 
+private theorem fourier_shift (u : ℂ → ℂ) (z ξ : ℂ) :
+    𝓕 (fun w ↦ u (w + z)) ξ = (fourierChar (inner ℝ z ξ) : ℂ) * 𝓕 u ξ :=
+  congrFun (VectorFourier.fourierIntegral_comp_add_right fourierChar volume (innerₗ ℂ) u z) ξ
+
 private theorem fourier_direction {U D : ℂ → ℂ} {C : ℝ≥0}
     (hU : HasCompactSupport U) (hL : LipschitzWith C U)
     (v ξ : ℂ) (hm : AEStronglyMeasurable D volume)
@@ -159,12 +163,8 @@ private theorem fourier_direction {U D : ℂ → ℂ} {C : ℝ≥0}
     · filter_upwards [hd] with x hx using hx.const_mul (e x)
   have hFourier (t : ℝ) : (∫ x, F t x) =
       (fourierChar (t * inner ℝ v ξ) : ℂ) * 𝓕 U ξ := by
-    change 𝓕 (U ∘ (fun x ↦ x + t • v)) ξ = _
-    calc
-      _ = fourierChar (inner ℝ (t • v) ξ) • 𝓕 U ξ :=
-        congrFun (VectorFourier.fourierIntegral_comp_add_right fourierChar volume
-          (innerₗ ℂ) U (t • v)) ξ
-      _ = _ := by rw [real_inner_smul_left]; rfl
+    change 𝓕 (fun x ↦ U (x + t • v)) ξ = _
+    rw [fourier_shift, real_inner_smul_left]
   exact hdiff.unique <| (char_deriv (inner ℝ v ξ) (𝓕 U ξ)).congr_of_eventuallyEq
     (.of_forall hFourier)
 
@@ -366,10 +366,6 @@ private theorem inner_pair {b k : ℂ → ℂ} (bi : Integrable b) (ki : Integra
   simp only [map_mul, Complex.conj_conj] at hc
   field_simp [hξ]
   linear_combination (𝓕 F) ξ * hc
-
-private theorem fourier_shift (u : ℂ → ℂ) (z ξ : ℂ) :
-    𝓕 (fun w ↦ u (w + z)) ξ = (fourierChar (inner ℝ z ξ) : ℂ) * 𝓕 u ξ :=
-  congrFun (VectorFourier.fourierIntegral_comp_add_right fourierChar volume (innerₗ ℂ) u z) ξ
 
 private theorem annulus_pair {r R : ℝ} (hr : 0 < r) (hR : 0 < R) (z : ℂ)
     (F : H) :

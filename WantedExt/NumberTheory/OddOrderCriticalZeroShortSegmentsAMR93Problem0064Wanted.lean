@@ -30,7 +30,7 @@ Source: Wikipedia, Hardy–Littlewood zeta function conjectures, conjecture 1 (r
 as listed in Wikipedia's List of unsolved problems in mathematics; the statement is Theorem 4.41 of
 G. H. Hardy and J. E. Littlewood, Contributions to the theory of the Riemann zeta-function and the
 theory of the distribution of primes, Acta Math. 41 (1916), 119-196. UnsolvedMath record UM-09400064
-(`AMR-093-0064`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-093-0064`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A zero of odd order of ζ(1/2 + it) at `t` is a point where the order of vanishing of `riemannZeta`
 at `s = 1/2 + it` (`analyticOrderNatAt`; ζ is analytic away from `s = 1`) is odd. An odd natural

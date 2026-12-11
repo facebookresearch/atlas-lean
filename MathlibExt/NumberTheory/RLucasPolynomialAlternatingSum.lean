@@ -36,8 +36,8 @@ from the initial values.
   $r$-Fibonacci sequence: algebraic and combinatorial properties*, Turkish Journal of
   Mathematics 43 (2019), pp. 1095–1114, Theorem 5 (the unweighted sum cited in Corollary 4).
   https://journals.tubitak.gov.tr/math/vol43/iss3/4/
-- The weighted proof uses `sum_rLucasPolynomial` from `MathlibExt.NumberTheory.RLucasPolynomial`
-  and the same scaling and empty-sum argument as `sum_neg_one_pow_mul_rLucasPolynomial`.
+- The weighted proof uses `sum_rLucasPolynomial` from `MathlibExt.NumberTheory.RLucasPolynomial`;
+  `sum_neg_one_pow_mul_rLucasPolynomial` is its case $m = -1$.
 -/
 
 namespace MetaMathlibExt
@@ -58,43 +58,6 @@ private theorem rLucasPolynomial_mul_mul_pow {R : Type*} [CommSemiring R] (r s :
       obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
       rw [Nat.add_sub_cancel_left]
       ring
-
-/-- **Alternating sum of $r$-Lucas polynomials.** Let $K$ be a field, let $r \ge 1$ and $s$ be
-natural numbers, let $x, y \in K$ with $1 + x + (-1)^r y \ne 0$, and write $V_j$ for the
-$r$-Lucas polynomial of type $s$, $V_j = V^{(r,s)}_j(x, y)$. Then for every natural number
-$n \ge r - 1$,
-$$
-\sum_{j=1}^{n} (-1)^j V_j =
-\frac{1 - (-1)^r s y + (-1)^n V_{n+1} + (-1)^r y \sum_{j=1}^{r} (-1)^{n-r+j} V_{n-r+j}}
-{1 + x + (-1)^r y} - 1.
-$$
-
-For $n < r - 1$ the right side involves $V$ at negative indices.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Corollary 5 (`integers-2025-A38-cor-5`). -/
-public theorem sum_neg_one_pow_mul_rLucasPolynomial {K : Type*} [Field K] {r n : ℕ}
-    (hr : 1 ≤ r) (hn : r ≤ n + 1) (s : ℕ) (x y : K) (hP : 1 + x + (-1) ^ r * y ≠ 0) :
-    ∑ j ∈ Finset.Icc 1 n, (-1) ^ j * rLucasPolynomial r s x y j
-      = (1 - (-1) ^ r * s * y + (-1) ^ n * rLucasPolynomial r s x y (n + 1)
-          + (-1) ^ r * y * ∑ j ∈ Finset.Icc 1 r,
-              (-1) ^ (n + j - r) * rLucasPolynomial r s x y (n + j - r))
-        / (1 + x + (-1) ^ r * y) - 1 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn1
-  · -- For `n = 0` the sum is empty, `r = 1`, and the numerator equals the denominator.
-    obtain rfl : r = 1 := by omega
-    rw [Finset.Icc_eq_empty (by omega), Finset.sum_empty, eq_sub_iff_add_eq, zero_add, eq_comm,
-      div_eq_one_iff_eq hP]
-    norm_num [rLucasPolynomial_zero, rLucasPolynomial_succ_of_lt (r := 1) (n := 0)]
-    ring
-  · -- The terms `(-1) ^ j * V j` are the `r`-Lucas polynomials at `(-x, (-1) ^ (r + 1) * y)`.
-    have hden : 1 - (-1) * x - (-1) ^ (r + 1) * y = 1 + x + (-1) ^ r * y := by ring
-    have h := sum_rLucasPolynomial hr hn1 hn s ((-1) * x) ((-1) ^ (r + 1) * y) (hden ▸ hP)
-    simp only [rLucasPolynomial_mul_mul_pow, hden] at h
-    rw [h]
-    congr 2
-    ring
 
 /-- **Geometrically weighted sum of $r$-Lucas polynomials.** Let $K$ be a field, let $r \ge 1$ and
 $s$ be natural numbers, let $x, y, m \in K$ with $1 - m x - m^{r+1} y \ne 0$, and write $V_j$ for
@@ -127,5 +90,33 @@ public theorem sum_pow_mul_rLucasPolynomial {K : Type*} [Field K] {r n : ℕ}
     ring
   · simpa only [rLucasPolynomial_mul_mul_pow, mul_assoc] using
       sum_rLucasPolynomial hr hn1 hn s (m * x) (m ^ (r + 1) * y) hP
+
+/-- **Alternating sum of $r$-Lucas polynomials.** Let $K$ be a field, let $r \ge 1$ and $s$ be
+natural numbers, let $x, y \in K$ with $1 + x + (-1)^r y \ne 0$, and write $V_j$ for the
+$r$-Lucas polynomial of type $s$, $V_j = V^{(r,s)}_j(x, y)$. Then for every natural number
+$n \ge r - 1$,
+$$
+\sum_{j=1}^{n} (-1)^j V_j =
+\frac{1 - (-1)^r s y + (-1)^n V_{n+1} + (-1)^r y \sum_{j=1}^{r} (-1)^{n-r+j} V_{n-r+j}}
+{1 + x + (-1)^r y} - 1.
+$$
+
+For $n < r - 1$ the right side involves $V$ at negative indices.
+
+Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
+Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
+Article A38, Corollary 5 (`integers-2025-A38-cor-5`). -/
+public theorem sum_neg_one_pow_mul_rLucasPolynomial {K : Type*} [Field K] {r n : ℕ}
+    (hr : 1 ≤ r) (hn : r ≤ n + 1) (s : ℕ) (x y : K) (hP : 1 + x + (-1) ^ r * y ≠ 0) :
+    ∑ j ∈ Finset.Icc 1 n, (-1) ^ j * rLucasPolynomial r s x y j
+      = (1 - (-1) ^ r * s * y + (-1) ^ n * rLucasPolynomial r s x y (n + 1)
+          + (-1) ^ r * y * ∑ j ∈ Finset.Icc 1 r,
+              (-1) ^ (n + j - r) * rLucasPolynomial r s x y (n + j - r))
+        / (1 + x + (-1) ^ r * y) - 1 := by
+  -- This is the case `m = -1` of `sum_pow_mul_rLucasPolynomial`.
+  have hden : 1 - (-1) * x - (-1) ^ (r + 1) * y = 1 + x + (-1) ^ r * y := by ring
+  rw [sum_pow_mul_rLucasPolynomial hr hn s x y (-1) (hden ▸ hP), hden]
+  congr 2
+  ring
 
 end MetaMathlibExt

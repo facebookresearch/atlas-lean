@@ -473,6 +473,22 @@ private theorem erase_of_insert {A B : Finset ℚ} {a : ℚ}
   · intro hx
     exact ⟨fun he ↦ ha (he ▸ hx), Or.inr hx⟩
 
+/-- Let `e` be the increasing enumeration of a four-point set `A`, and let `i < j` be ranks.
+If an affine map `x ↦ k * x + t` with `0 < k` sends the three points `e p` with `p ≠ j` onto
+the three points `e p` with `p ≠ i`, then `A` is symmetric. -/
+private theorem symmetric_of_rank_images {A : Finset ℚ} (hA : A.card = 4) {i j : Fin 4}
+    (hij : i < j) {k t : ℚ} (hk : 0 < k)
+    (h : (univ.erase i).image (A.orderEmbOfFin hA) =
+      (univ.erase j).image fun p ↦ k * A.orderEmbOfFin hA p + t) :
+    IsSymmetric A := by
+  let e := A.orderEmbOfFin hA
+  have he (p : Fin 4) : A.erase (e p) = (univ.erase p).image e := by
+    rw [image_erase e.injective, A.image_orderEmbOfFin_univ hA]
+  apply symmetry_of_rank_erases hA hij
+  refine ⟨k, t, hk, ?_⟩
+  rw [he i, he j, image_image]
+  exact h
+
 -- A four-point geometric progression about the least point gives a symmetry.
 private theorem symmetric_at_least {A : Finset ℚ} (hA : A.card = 4)
     (hg : let e := A.orderEmbOfFin hA; (e 1 - e 0) * (e 3 - e 0) = (e 2 - e 0) ^ 2) :
@@ -484,28 +500,7 @@ private theorem symmetric_at_least {A : Finset ℚ} (hA : A.card = 4)
   let d := e 3
   have hab : a < b := e.strictMono (by decide : (0 : Fin 4) < 1)
   have hbc : b < c := e.strictMono (by decide : (1 : Fin 4) < 2)
-  have hcd : c < d := e.strictMono (by decide : (2 : Fin 4) < 3)
   have hac := hab.trans hbc
-  have hbd := hbc.trans hcd
-  have had := hac.trans hcd
-  have hpoints : A = {a, b, c, d} := cardFour_points A hA
-  have hsrc : A.erase d = {a, b, c} := by
-    apply erase_of_insert
-    · rw [hpoints]
-      ext x
-      simp only [Finset.mem_insert, Finset.mem_singleton]
-      tauto
-    · simp [had.ne', hbd.ne', hcd.ne']
-  have htgt : A.erase b = {a, c, d} := by
-    apply erase_of_insert
-    · rw [hpoints]
-      ext x
-      simp only [Finset.mem_insert, Finset.mem_singleton]
-      tauto
-    · simp [hab.ne', hbc.ne, hbd.ne]
-  apply symmetry_of_rank_erases hA (i := 1) (j := 3) (by decide)
-  change IsRatCopy (A.erase d) (A.erase b)
-  rw [hsrc, htgt]
   let k := (c - a) / (b - a)
   have hk : 0 < k := div_pos (sub_pos.mpr hac) (sub_pos.mpr hab)
   have hne : b - a ≠ 0 := (sub_pos.mpr hab).ne'
@@ -519,8 +514,11 @@ private theorem symmetric_at_least {A : Finset ℚ} (hA : A.card = 4)
     field_simp [hne]
     change (b - a) * (d - a) = (c - a) ^ 2 at hg
     nlinarith only [hg]
-  exact ⟨k, a - k * a, hk, by
-    simp only [Finset.image_insert, Finset.image_singleton, he₀, he₁, he₂]⟩
+  apply symmetric_of_rank_images hA (i := 1) (j := 3) (by decide) (t := a - k * a) hk
+  have hsrc : (univ.erase 3 : Finset (Fin 4)) = {0, 1, 2} := by decide
+  have htgt : (univ.erase 1 : Finset (Fin 4)) = {0, 2, 3} := by decide
+  simp only [hsrc, htgt, Finset.image_insert, Finset.image_singleton]
+  rw [he₀, he₁, he₂]
 
 -- In the reflected geometric case use the inverse affine map, so the erased
 -- ranks remain in increasing order as required by `IsSymmetricOfType`.
@@ -532,26 +530,9 @@ private theorem symmetric_at_greatest {A : Finset ℚ} (hA : A.card = 4)
   let b := e 1
   let c := e 2
   let d := e 3
-  have hab : a < b := e.strictMono (by decide : (0 : Fin 4) < 1)
   have hbc : b < c := e.strictMono (by decide : (1 : Fin 4) < 2)
   have hcd : c < d := e.strictMono (by decide : (2 : Fin 4) < 3)
-  have hac := hab.trans hbc
   have hbd := hbc.trans hcd
-  have had := hac.trans hcd
-  have hpoints : A = {a, b, c, d} := cardFour_points A hA
-  have hsrc : A.erase c = {a, b, d} := by
-    apply erase_of_insert
-    · rw [hpoints]
-      ext x
-      simp only [Finset.mem_insert, Finset.mem_singleton]
-      tauto
-    · simp [hac.ne', hbc.ne', hcd.ne]
-  have htgt : A.erase a = {b, c, d} := by
-    apply erase_of_insert hpoints
-    simp [hab.ne, hac.ne, had.ne]
-  apply symmetry_of_rank_erases hA (i := 0) (j := 2) (by decide)
-  change IsRatCopy (A.erase c) (A.erase a)
-  rw [hsrc, htgt]
   let k := (d - c) / (d - b)
   have hk : 0 < k := div_pos (sub_pos.mpr hcd) (sub_pos.mpr hbd)
   have hne : d - b ≠ 0 := (sub_pos.mpr hbd).ne'
@@ -565,8 +546,11 @@ private theorem symmetric_at_greatest {A : Finset ℚ} (hA : A.card = 4)
     field_simp [hne]
     ring
   have he₂ : k * d + (d - k * d) = d := by ring
-  exact ⟨k, d - k * d, hk, by
-    simp only [Finset.image_insert, Finset.image_singleton, he₀, he₁, he₂]⟩
+  apply symmetric_of_rank_images hA (i := 0) (j := 2) (by decide) (t := d - k * d) hk
+  have hsrc : (univ.erase 2 : Finset (Fin 4)) = {0, 1, 3} := by decide
+  have htgt : (univ.erase 0 : Finset (Fin 4)) = {1, 2, 3} := by decide
+  simp only [hsrc, htgt, Finset.image_insert, Finset.image_singleton]
+  rw [he₀, he₁, he₂]
 
 end MetaMathlibExt.FastVanDerWaerdenGame.FiveMoveStrategy
 
@@ -785,11 +769,10 @@ private theorem collision11 {x z : ℚ} (hx : 0 < x) (hz : 0 < z)
   subst z
   have root : x ^ 4 - x ^ 3 - 3 * x ^ 2 - 3 * x - 1 = 0 := by
     linear_combination -h₁
-  let p : ℤ[X] := X ^ 4 - X ^ 3 - C 3 * X ^ 2 - C 3 * X - 1
+  let p : ℤ[X] := X ^ 4 - X ^ 3 - 3 * X ^ 2 - 3 * X - 1
   obtain ⟨n, hn, hn₁, hn₂⟩ := monicRootInterval (p := p) (c := 1)
     (by dsimp [p]; monicity!) (by decide) (Or.inr (by norm_num [p])) hx
-    (by simpa only [p, map_add, map_sub, map_mul, map_pow, map_one, aeval_X,
-      aeval_C, algebraMap_int_eq, Int.coe_castRingHom, Int.cast_ofNat] using root)
+    (by simpa [p, map_ofNat] using root)
   have hn_one : n = 1 := by omega
   norm_num [hn, hn_one] at root
 
@@ -828,11 +811,10 @@ private theorem collision13 {x z : ℚ} (hx : 0 < x) (hz : 0 < z)
     linear_combination -(2 * z ^ 3 + z ^ 2 - z - 1) * hₗ +
       (z ^ 4 + 3 * z ^ 3 - z - 1) * hᵣ
   have root := (mul_eq_zero.mp hr).resolve_left (pow_pos hz 3).ne'
-  let p : ℤ[X] := X ^ 5 + C 6 * X ^ 4 + C 7 * X ^ 3 - C 5 * X - C 2
+  let p : ℤ[X] := X ^ 5 + 6 * X ^ 4 + 7 * X ^ 3 - 5 * X - 2
   obtain ⟨a, ha, ha₁, ha₂⟩ := monicRootInterval (p := p) (c := 2)
     (by dsimp [p]; monicity!) (by decide) (Or.inr (by norm_num [p])) hz
-    (by simpa only [p, map_add, map_sub, map_mul, map_pow, map_one, aeval_X,
-      aeval_C, algebraMap_int_eq, Int.coe_castRingHom, Int.cast_ofNat] using root)
+    (by simpa [p, map_ofNat] using root)
   interval_cases a <;> norm_num [ha] at root
 
 private theorem collision22 {x z : ℚ} (hx : 0 < x) (hz : 0 < z)
@@ -842,11 +824,10 @@ private theorem collision22 {x z : ℚ} (hx : 0 < x) (hz : 0 < z)
   have he : z = x := sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_right (mul_pos hx hz).ne')
   subst z
   have root : x ^ 3 - x ^ 2 - 2 * x - 1 = 0 := by linear_combination -h₁
-  let p : ℤ[X] := X ^ 3 - X ^ 2 - C 2 * X - 1
+  let p : ℤ[X] := X ^ 3 - X ^ 2 - 2 * X - 1
   obtain ⟨n, hn, hn₁, hn₂⟩ := monicRootInterval (p := p) (c := 1)
     (by dsimp [p]; monicity!) (by decide) (Or.inr (by norm_num [p])) hx
-    (by simpa only [p, map_add, map_sub, map_mul, map_pow, map_one, aeval_X,
-      aeval_C, algebraMap_int_eq, Int.coe_castRingHom, Int.cast_ofNat] using root)
+    (by simpa [p, map_ofNat] using root)
   have hn_one : n = 1 := by omega
   norm_num [hn, hn_one] at root
 
@@ -861,11 +842,10 @@ private theorem collision23 {x z : ℚ} (hx : 0 < x)
         4 * x ^ 2 * z - x * z ^ 2 + 5 * x ^ 2 - x * z + 4 * x + 1) * h₂
   have hp : 0 < x ^ 2 * (x + 1) ^ 2 := by positivity
   have root := (mul_eq_zero.mp h).resolve_left hp.ne'
-  let p : ℤ[X] := X ^ 4 - C 3 * X ^ 3 - X ^ 2 + C 3 * X + C 2
+  let p : ℤ[X] := X ^ 4 - 3 * X ^ 3 - X ^ 2 + 3 * X + 2
   obtain ⟨n, hn, hn₁, hn₂⟩ := monicRootInterval (p := p) (c := 2)
     (by dsimp [p]; monicity!) (by decide) (Or.inl (by norm_num [p])) hx
-    (by simpa only [p, map_add, map_sub, map_mul, map_pow, map_one, aeval_X,
-      aeval_C, algebraMap_int_eq, Int.coe_castRingHom, Int.cast_ofNat] using root)
+    (by simpa [p, map_ofNat] using root)
   interval_cases n <;> norm_num [hn] at root
 
 private theorem collision33 {x z : ℚ} (hx : 0 < x) (hz : 0 < z)
@@ -881,11 +861,10 @@ private theorem collision33 {x z : ℚ} (hx : 0 < x) (hz : 0 < z)
   have root : y ^ 4 + 2 * y ^ 3 - 6 * y ^ 2 - 27 * y - 27 = 0 := by
     dsimp [y]
     linear_combination -27 * h₁
-  let p : ℤ[X] := X ^ 4 + C 2 * X ^ 3 - C 6 * X ^ 2 - C 27 * X - C 27
+  let p : ℤ[X] := X ^ 4 + 2 * X ^ 3 - 6 * X ^ 2 - 27 * X - 27
   obtain ⟨n, hn, hn₁, hn₂⟩ := monicRootInterval (p := p) (c := 27)
     (by dsimp [p]; monicity!) (by decide) (Or.inr (by norm_num [p])) hy
-    (by simpa only [p, map_add, map_sub, map_mul, map_pow, map_one, aeval_X,
-      aeval_C, algebraMap_int_eq, Int.coe_castRingHom, Int.cast_ofNat] using root)
+    (by simpa [p, map_ofNat] using root)
   interval_cases n <;> norm_num [hn] at root
 
 end MetaMathlibExt.FastVanDerWaerdenGame.FiveMoveStrategy

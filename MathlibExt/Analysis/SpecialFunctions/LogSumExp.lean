@@ -14,6 +14,9 @@ public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import MathlibExt.Analysis.Calculus.DotProductGradient
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Log-sum-exp, softmax and softplus
@@ -40,11 +43,14 @@ is the softplus `log (1 + exp z)`, whose derivative is the logistic function `Re
   `MathlibExt/Analysis/Calculus/DotProductGradient.lean`).
 * `logSumExp_add_const`, `softmax_add_const`: on a nonempty index type, adding a constant to all
   scores shifts log-sum-exp by that constant, and it always leaves the softmax unchanged.
-* `hasDerivAt_softplus` (from `Softplus.lean`): the derivative of the softplus is the logistic function;
-  `softmax_pair`: the softmax of two scores is the logistic function of their difference;
+* `hasDerivAt_softplus` (from `Softplus.lean`): the derivative of the softplus is the logistic
+  function; `softmax_pair`: the softmax of two scores is the logistic function of their difference;
   `softplus_neg`, `neg_log_sigmoid`: `softplus (-z) = softplus z - z` and
   `-log (sigmoid z) = softplus (-z)`; `unitInterval.coe_sigmoid`: Mathlib's
   `unitInterval.sigmoid` coerces to `Real.sigmoid`.
+* `hasDerivAt_dotProduct_softmax`, `exists_lipschitz_softmax`: along a line `q ↦ (q β + p₀) / μ`
+  of scores, the derivative of the softmax mean `β ⬝ᵥ softmax ((q β + p₀) / μ)` (the variance of
+  `β` under the softmax, over `μ`), and a local Lipschitz bound for the softmax.
 
 These are the log-partition calculus of categorical and Bernoulli models used by logistic and
 softmax regression (`CSLibExt/MachineLearning/Discriminative/`). Everything is in the `Real`
@@ -205,6 +211,82 @@ theorem softplus_neg (z : ℝ) : softplus (-z) = softplus z - z := by
 
 theorem neg_log_sigmoid (z : ℝ) : -log (sigmoid z) = softplus (-z) := by
   rw [sigmoid_def, log_inv, neg_neg, softplus]
+
+/-- **Derivative of a softmax mean along a line of scores.** For a nonempty finite type `ι`,
+vectors `β p₀ : ι → ℝ` and `μ ≠ 0`, the function `q ↦ β ⬝ᵥ softmax ((q β + p₀) / μ)` has
+derivative `(∑ i, βᵢ² sᵢ - (∑ i, βᵢ sᵢ)²) / μ` at every `q`, where `s = softmax ((q β + p₀) / μ)`.
+
+Source: derived here (the quotient rule). S. Park, J. Certório, N. C. Martins and R. J. La,
+*Epidemic population games and perturbed best response dynamics*, IEEE Trans. Automat. Control 70
+(2025); arXiv:2401.15475, Appendix C, use this derivative at the equilibrium planner state `q̄`, as
+`β⃗' d` with `dᵢ = x̄ᵢ (β⃗ᵢ - β̄) / μ`, in the linearization of their closed loop; the formula at
+every `q` is not stated there. -/
+theorem hasDerivAt_dotProduct_softmax [Nonempty ι] (β p₀ : ι → ℝ) {μ : ℝ} (hμ : μ ≠ 0)
+    (q : ℝ) :
+    HasDerivAt (fun q' : ℝ => β ⬝ᵥ softmax (fun i => (q' * β i + p₀ i) / μ))
+      ((∑ i, β i ^ 2 * softmax (fun i => (q * β i + p₀ i) / μ) i -
+        (∑ i, β i * softmax (fun i => (q * β i + p₀ i) / μ) i) ^ 2) / μ) q := by
+  set e : ℝ → ι → ℝ := fun q' i => exp ((q' * β i + p₀ i) / μ) with he
+  have hD : ∀ q', 0 < ∑ j, e q' j := fun q' =>
+    Finset.sum_pos (fun j _ => exp_pos _) Finset.univ_nonempty
+  have hei : ∀ i, HasDerivAt (fun q' => e q' i) (β i / μ * e q i) q := by
+    intro i
+    have h1 : HasDerivAt (fun q' : ℝ => (q' * β i + p₀ i) / μ) (β i / μ) q := by
+      have := (((hasDerivAt_id q).mul_const (β i)).add_const (p₀ i)).div_const μ
+      simpa using this
+    have := h1.exp
+    convert this using 1
+    simp only [e]; ring
+  have hN : HasDerivAt (fun q' => ∑ i, β i * e q' i) (∑ i, β i * (β i / μ * e q i)) q :=
+    HasDerivAt.fun_sum fun i _ => (hei i).const_mul (β i)
+  have hDd : HasDerivAt (fun q' => ∑ j, e q' j) (∑ j, β j / μ * e q j) q :=
+    HasDerivAt.fun_sum fun j _ => hei j
+  have hquot := hN.div hDd (hD q).ne'
+  have hfun : (fun q' : ℝ => β ⬝ᵥ softmax (fun i => (q' * β i + p₀ i) / μ)) =
+      fun q' => (∑ i, β i * e q' i) / ∑ j, e q' j := by
+    ext q'
+    simp only [dotProduct, softmax, e, Finset.sum_div, mul_div_assoc]
+  rw [hfun]
+  convert hquot using 1
+  have hD0 := (hD q).ne'
+  simp only [softmax]
+  set D := ∑ j, e q j with hDdef
+  have s1 : ∑ x, β x ^ 2 * (e q x / D) = (∑ x, β x ^ 2 * e q x) / D := by
+    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
+  have s2 : ∑ x, β x * (e q x / D) = (∑ x, β x * e q x) / D := by
+    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
+  have s3 : ∑ x, β x * (β x / μ * e q x) = (∑ x, β x ^ 2 * e q x) / μ := by
+    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
+  have s4 : ∑ x, β x / μ * e q x = (∑ x, β x * e q x) / μ := by
+    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
+  change (∑ x, β x ^ 2 * (e q x / D) - (∑ x, β x * (e q x / D)) ^ 2) / μ =
+    ((∑ x, β x * (β x / μ * e q x)) * D - (∑ x, β x * e q x) * ∑ x, β x / μ * e q x) / D ^ 2
+  rw [s1, s2, s3, s4]
+  field_simp
+
+/-- **The softmax along a line of scores is locally Lipschitz.** For a nonempty finite type `ι`,
+vectors `β p₀ : ι → ℝ` and reals `μ, q₀`, there are `K ≥ 0` and `ρ > 0` such that
+`s(q) = softmax ((q β + p₀) / μ)` satisfies `‖s(q) - s(q₀)‖ ≤ K |q - q₀|` (sup norm) whenever
+`|q - q₀| < ρ`.
+
+Source: derived here (the map `q ↦ s(q)` is continuously differentiable). -/
+theorem exists_lipschitz_softmax [Nonempty ι] (β p₀ : ι → ℝ) (μ q₀ : ℝ) :
+    ∃ K ρ : ℝ, 0 ≤ K ∧ 0 < ρ ∧ ∀ q, |q - q₀| < ρ →
+      ‖softmax (fun i => (q * β i + p₀ i) / μ) -
+        softmax (fun i => (q₀ * β i + p₀ i) / μ)‖ ≤ K * |q - q₀| := by
+  have hc : ContDiff ℝ 1 fun q : ℝ => softmax (fun i => (q * β i + p₀ i) / μ) := by
+    refine contDiff_pi.2 fun i => ?_
+    simp only [softmax]
+    refine (contDiff_exp.comp (by fun_prop)).div
+      (ContDiff.sum fun j _ => contDiff_exp.comp (by fun_prop)) fun q => ?_
+    exact (Finset.sum_pos (fun j _ => exp_pos _) Finset.univ_nonempty).ne'
+  obtain ⟨K, U, hU, hK⟩ := hc.contDiffAt.exists_lipschitzOnWith (x := q₀)
+  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 hU
+  refine ⟨K, ρ, K.2, hρ, fun q hq => ?_⟩
+  have h1 : q ∈ U := hball (by rwa [Metric.mem_ball, Real.dist_eq])
+  have h2 : q₀ ∈ U := hball (Metric.mem_ball_self hρ)
+  have := hK.dist_le_mul q h1 q₀ h2
+  rwa [dist_eq_norm, Real.dist_eq] at this
 
 end Real
 

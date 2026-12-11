@@ -24,7 +24,7 @@ namespace MathlibExt.Geometry.ConnectingLinesLowerBoundErdosProblem211Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #211, https://www.erdosproblems.com/211 (status
-PROVED). UnsolvedMath record UM-30006768 (`EP-211`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006768 (`EP-211`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Lines are affine subspaces with one-dimensional direction; the determined lines are `line[ℝ, p, q]`
 for distinct points `p, q`. `≫ k n` is an absolute constant `c > 0`, uniform in `k` and `n`.
