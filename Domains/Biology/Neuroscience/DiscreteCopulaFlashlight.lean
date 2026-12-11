@@ -233,6 +233,33 @@ theorem countPMF_marginal [Finite ι] (C : CopulaLaw ι) (F : ι → CountMargin
     unitInterval.volume_Iic,
     ENNReal.toReal_ofReal ((F i).value n).2.1]
 
+/-- For finitely many neurons with nondecreasing count CDFs cofinal below one and any copula
+law, projecting the joint PMF onto neuron `i` gives mass `Fᵢ(n)-Fᵢ(n-1)` at count `n`.
+The predecessor CDF is zero when `n = 0`. Thus marginalization recovers the prescribed masses,
+not just their cumulative sums.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1 and Eq. (2); the
+projection identity is derived here, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem countPMF_marginal_mass [Finite ι] (C : CopulaLaw ι) (F : ι → CountMargin) (i : ι) (n : ℕ) :
+    (((C.countPMF F).map (fun x => x i)) n).toReal = ((F i).value n : ℝ) - (F i).lower n := by
+  let e := fun x : ι → ℕ => x i
+  have hm : Measurable e := measurable_pi_apply i
+  rw [← PMF.toMeasure_apply_singleton _ n (measurableSet_singleton n),
+    PMF.toMeasure_map_apply e _ {n} hm (measurableSet_singleton n),
+    prob_counts C F (hm (measurableSet_singleton n))]
+  change (C.law {z | (F i).quantile (z i) = n}).toReal = _
+  have h : C.law {z | (F i).quantile (z i) = n} =
+      C.law ((fun z => z i) ⁻¹' Ioc ((F i).lower n) ((F i).value n)) := by
+    apply measure_congr
+    filter_upwards [avoid_faces C (fun _ => 0), avoid_faces C (fun _ => 1)] with z h₀ h₁
+    exact quantile_eq _ (h₀ i) (h₁ i) n
+  have hle : (F i).lower n ≤ (F i).value n := by
+    cases n with
+    | zero => exact bot_le
+    | succ k => exact (F i).mono (Nat.le_succ k)
+  rw [h, (C.uniform i).measure_preimage measurableSet_Ioc.nullMeasurableSet,
+    unitInterval.volume_Ioc, ENNReal.toReal_ofReal (sub_nonneg.2 hle)]
+
 /-- For a copula law and finitely many nondecreasing, cofinal count CDFs, the mass at every
 natural count vector `n` is the alternating sum over subsets of neurons. Coordinates in the
 subset use the CDF one count earlier (zero before count zero), all others the CDF at `n`.

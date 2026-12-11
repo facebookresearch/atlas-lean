@@ -85,8 +85,8 @@ example : ((diagonalLaw.flashlight {true}).countPMF (fun _ => twoCounts)).toMeas
     · intro ht
       apply le_antisymm
       · simpa [reflect, d] using ht false
-      · have := ht true
-        simpa [reflect, d, unitInterval.symm_le_comm, hs] using this
+      · have hσ : unitInterval.symm t ≤ half := by simpa [reflect, d] using ht true
+        simpa only [hs] using unitInterval.symm_le_comm.1 hσ
     · rintro rfl i
       cases i <;> simp [reflect, d, hs]
   simp [h, measureReal_def]
