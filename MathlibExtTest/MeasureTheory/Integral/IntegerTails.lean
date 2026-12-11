@@ -16,8 +16,13 @@ open scoped ENNReal NNReal
 -- With a single atom of height two, the second threshold counts and the full series sums to two.
 example : (∑' n : ℕ, Measure.dirac true {x : Bool | ((n + 1 : ℕ) : ℝ≥0) ≤
     (fun _ ↦ (2 : ℝ≥0)) x}) = 2 := by
-  rw [← lintegral_floor_eq_tsum_integer_tails (μ := Measure.dirac true) measurable_const]
-  norm_num
+  have hlo := (integer_tail_sum_integral_bounds (μ := Measure.dirac true)
+    (f := fun _ ↦ (2 : ℝ≥0)) measurable_const).1
+  apply le_antisymm (by simpa using hlo)
+  calc
+    2 = ∑ n ∈ Finset.range 2, Measure.dirac true {x : Bool | ((n + 1 : ℕ) : ℝ≥0) ≤ 2} := by
+      norm_num [Finset.sum_range_succ]
+    _ ≤ _ := sum_le_tsum _
 
 -- Below the first integer, the upper estimate permits the contribution from rounding down.
 example (f : Bool → ℝ≥0) (μ : Measure Bool) :
