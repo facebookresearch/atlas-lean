@@ -1,6 +1,6 @@
 # Four-point crossing probability for critical isoradial FK-Ising
 
-On a $\delta$-isoradial graph satisfying a uniform bounded-angles condition, take a simply connected discrete quadrilateral with marked boundary points $a_\delta,b_\delta,c_\delta,d_\delta$ in cyclic order. Use the critical FK-Ising law with the alternating wired/free/wired/free boundary conditions of §6, with $a_\delta b_\delta$ and $c_\delta d_\delta$ wired. Let $P_\delta$ be the probability of the interface pairing $a_\delta\leftrightarrow b_\delta$, $c_\delta\leftrightarrow d_\delta$ in the medial loop representation of Figure 9.
+On a $\delta$-isoradial graph satisfying a uniform bounded-angles condition, take a simply connected discrete quadrilateral with marked boundary points $a_\delta,b_\delta,c_\delta,d_\delta$ in cyclic order. Use the critical FK-Ising law with the alternating wired/free/wired/free boundary conditions of §6. The boundary-wiring graph connects the vertices within $a_\delta b_\delta$ and within $c_\delta d_\delta$ separately, without a boundary identification between the two wired arcs. Let $P_\delta$ be the probability of the interface pairing $a_\delta\leftrightarrow b_\delta$, $c_\delta\leftrightarrow d_\delta$ in the medial loop representation of Figure 9.
 
 Fix $r,R,t>0$. Suppose the corresponding planar domain $\Omega_\delta$ contains $B(0,r)$ and is contained in $B(0,R)$. Require that both of the wired arcs, or both of the free arcs, have harmonic measure from $0$ strictly larger than $t$. Then $|P_\delta-p(\Omega_\delta;a_\delta,b_\delta,c_\delta,d_\delta)|\le\varepsilon(\delta,r,R,t)$, with $\varepsilon\to0$ as $\delta\downarrow0$ uniformly in the graph and domain at fixed angle bound. The function $p$ depends only on the conformal modulus. In the upper half-plane normalization $(a,b,c,d)=(0,1-u,1,\infty)$, with $0<u<1$, it is
 
@@ -12,11 +12,11 @@ $$
 ## Depends on
 
 - [Isoradial graph and rhombic lattice](isoradial-graph-and-rhombic-lattice.md)
-- [Smirnov's fermionic Ising observables](smirnov-fermionic-ising-observable.md)
-- [Finite random-cluster probability mass](../../../StatisticalMechanics/random-cluster-model/random-cluster-measures-on-finite-graphs/fk-pmf.md)
+- [Random-cluster probability with a boundary wiring](../../../StatisticalMechanics/random-cluster-model/fkg-inequality-and-monotonicity-of-random-cluste/bc-prob.md)
 
 ## Proof depends on
 
+- [Smirnov's fermionic Ising observables](smirnov-fermionic-ising-observable.md)
 - [S-holomorphicity and discrete Riemann–Hilbert boundary values of the fermionic Ising observables](smirnov-fermionic-observable-s-holomorphicity.md)
 - [Discrete primitive of an s-holomorphic function](s-holomorphic-primitive-and-superharmonicity.md)
 - [Harmonicity and uniform regularity of discrete holomorphic functions on isoradial graphs](discrete-holomorphic-harmonicity-and-beurling-regularity.md)

@@ -2,13 +2,13 @@
 
 Let $\Omega$ be a bounded simply connected planar domain with distinct marked boundary points $a,b$ that are degenerate prime ends, meaning their impressions are singletons. Let $(\Omega_\delta;a_\delta,b_\delta)$ be simply connected approximations on the square grids $\delta\mathbb Z^2$, with $a_\delta,b_\delta$ near $a,b$. Use polygonal domains associated to the grids, with the marked conformal maps to the disk sending the marks to $-1,+1$ and converging locally uniformly in $\Omega$ to a conformal map with the same marking.
 
-Use the Fortuin–Kasteleyn random-cluster law at $q=2$ and $p_c=\sqrt2/(1+\sqrt2)$. Wire the counterclockwise arc from $b_\delta$ to $a_\delta$ and leave the complementary arc free. The dual law has the opposite wiring. Draw the unique exploration path from $a_\delta$ to $b_\delta$ separating the primal cluster joined to its wired arc from the dual cluster joined to the other arc, with the square-octagon resolution of medial self-touchings.
+Use the Fortuin–Kasteleyn random-cluster law at $q=2$ and $p_c=\sqrt2/(1+\sqrt2)$. The primal boundary-wiring graph connects the vertices along the counterclockwise arc from $b_\delta$ to $a_\delta$ and leaves the complementary arc free. The dual law has the opposite wiring. Draw the unique exploration path from $a_\delta$ to $b_\delta$ separating the primal cluster joined to its wired arc from the dual cluster joined to the other arc, with the square-octagon resolution of medial self-touchings.
 
 As $\delta\downarrow0$, the exploration law converges weakly to chordal $\mathrm{SLE}_{16/3}$ from $a$ to $b$ in $\Omega$. The topology uses the infimum of the uniform distance between two oriented curves over their orientation-preserving reparametrizations. The simplicity of the modified discrete path does not impose simplicity on the limiting trace.
 
 ## Depends on
 
-- [Finite random-cluster probability mass](../../../StatisticalMechanics/random-cluster-model/random-cluster-measures-on-finite-graphs/fk-pmf.md)
+- [Random-cluster probability with a boundary wiring](../../../StatisticalMechanics/random-cluster-model/fkg-inequality-and-monotonicity-of-random-cluste/bc-prob.md)
 - [Ordinary chordal SLE trace](../../stochastic-calculus/capacity-two-chordal-loewner-trace-and-hausdorff/is-ordinary-chordal-sle.md)
 
 ## Proof depends on
