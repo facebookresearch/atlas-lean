@@ -22,4 +22,4 @@ $$
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, Theorem 11.18, p. 65 (summands indexed in the opposite order).
+- J. S. Milne, [*Lie Algebras, Algebraic Groups, and Lie Groups*](https://www.jmilne.org/math/CourseNotes/LAG.pdf), v2.00 (2013), Chapter I, §9.6, the example $\mathfrak g = \mathfrak{sl}_2$ and its displayed tensor decomposition, p. 102 (there $V(n)$ has highest weight $\tfrac n2\alpha$, that is, $H$-eigenvalue $n$, and the two indices are ordered with $n \le m$).
