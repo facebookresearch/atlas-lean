@@ -81,8 +81,8 @@ the ground intensity in the denominator is the sum of all mark intensities.
 
 Sources: Mukherjee and Babadi (2024), Eq. (1); S1 Appendix Eqs. (1)–(3). -/
 theorem log_markIntensity_odds (u : M → ℝ) {Δ : ℝ} (hΔ : 0 < Δ) (m : M) :
-    let λm := fun j => binMass u (some j) / Δ
-    Real.log ((λm m * Δ) / (1 - (∑ j, λm j) * Δ)) = u m := by
+    let intensity := fun j => binMass u (some j) / Δ
+    Real.log ((intensity m * Δ) / (1 - (∑ j, intensity j) * Δ)) = u m := by
   dsimp only
   rw [← Finset.sum_div, div_mul_cancel₀ _ hΔ.ne', div_mul_cancel₀ _ hΔ.ne']
   have h := binMass_normalized u
@@ -124,6 +124,21 @@ Sources: Mukherjee and Babadi (2024), Eq. (3); S1 Appendix Eqs. (6)–(7). -/
 def adaptiveLogLikelihood {k W : ℕ} (β : Set.Ico (0 : ℝ) 1) (y : Fin k → Fin W → Option M)
     (x : Fin k → Fin W → H → ℝ) (θ : M × Option H → ℝ) : ℝ :=
   (1 - β.val) * ∑ i, β.val ^ (k - 1 - i.val) * Real.log (windowLikelihood (y i) (x i) θ)
+
+/-- With a fixed finite history of `k` windows of `W` marked bins, fixed covariates and
+fixed coefficients, the adaptive log-likelihood tends to zero along every sequence of
+forgetting factors in `[0,1)` tending to one. This is a finite-history calculation, not a
+claim about the distribution of the rescaled deviance in an increasing-history experiment.
+
+Sources: Mukherjee and Babadi (2024), Eq. (3); finite-history consequence derived here. -/
+theorem tendsto_adaptiveLogLikelihood_fixed_history {k W : ℕ} (β : ℕ → Set.Ico (0 : ℝ) 1)
+    (hβ : Tendsto (fun n => (β n).val) atTop (nhds 1)) (y : Fin k → Fin W → Option M)
+    (x : Fin k → Fin W → H → ℝ) (θ : M × Option H → ℝ) :
+    Tendsto (fun n => adaptiveLogLikelihood (β n) y x θ) atTop (nhds 0) := by
+  let f := fun b : ℝ => (1 - b) * ∑ i : Fin k,
+    b ^ (k - 1 - i.val) * Real.log (windowLikelihood (y i) (x i) θ)
+  have hf : Continuous f := by unfold f; fun_prop
+  simpa [adaptiveLogLikelihood, Function.comp_def, f] using (hf.tendsto 1).comp hβ
 
 /-- At fixed history, the mass of exactly the subset `s` of `C` spiking neurons under
 conditional independence is the product of `p c` over firing neurons and `1-p c` over the
@@ -172,7 +187,32 @@ theorem card_restrictedBaselines (C : ℕ) (H : Type*) (r : ℕ) :
   classical
   simp [restrictedBaselines]
 
-/-- For a positive window length `W`, fitted coefficients `θ` and observed history vectors
+/-- The marginal probability that neuron `c` spikes in a bin with real logits for all
+nonempty ensemble patterns is the sum of the probabilities of the marks containing `c`.
+
+Sources: Mukherjee and Babadi (2024), S1 Appendix §A.1 following Eq. (1). -/
+def neuronMass {C : ℕ} (u : Mark C → ℝ) (c : Fin C) : ℝ :=
+  ∑ m : Mark C with c ∈ m.val, binMass u (some m)
+
+/-- For finite real logits on all nonempty firing patterns and any neuron `c`, the marginal
+spike probability is strictly between zero and one: the singleton mark and silence each
+have positive probability. Thus the independent-null log-odds are defined at these marginals.
+
+Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (3), (15)–(16); derived here. -/
+theorem neuronMass_mem_Ioo {C : ℕ} (u : Mark C → ℝ) (c : Fin C) :
+    neuronMass u c ∈ Set.Ioo 0 1 := by
+  classical
+  let m : Mark C := ⟨{c}, by simp⟩
+  have hm : m ∈ univ.filter (fun a : Mark C => c ∈ a.val) := by simp [m]
+  have h := binMass_normalized u
+  constructor
+  · exact (h.1 (some m)).trans_le (Finset.single_le_sum (fun a _ => (h.1 (some a)).le) hm)
+  · have hle : neuronMass u c ≤ ∑ a, binMass u (some a) :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        (fun a _ _ => (h.1 (some a)).le)
+    linarith [h.1 none, h.2]
+
+/-- For `W+1` bins, fitted coefficients `θ` and observed history vectors
 `x`, subtract from the fitted intercept the window mean of the fitted logit minus its
 independent-spiking logit. The latter sums the marginal log-odds over the neurons in `m`;
 each marginal is obtained by summing the fitted masses of the marks containing that neuron.
@@ -182,7 +222,7 @@ Sources: Mukherjee and Babadi (2024), Eqs. (7)–(8); S1 Appendix Eqs. (13)–(1
 def nullBaseline {C W : ℕ} (x : Fin (W + 1) → H → ℝ)
     (θ : Mark C × Option H → ℝ) (m : Mark C) : ℝ :=
   θ (m, none) - (∑ t : Fin (W + 1), let u := markLogit θ (x t)
-    let p := fun c : Fin C => ∑ a : Mark C with c ∈ a.val, binMass u (some a)
+    let p := neuronMass u
     u m - ∑ c ∈ m.val, Real.log (p c / (1 - p c))) / ((W : ℝ) + 1)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
