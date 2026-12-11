@@ -23,11 +23,11 @@ import Mathlib.Tactic.Ring
 Replicability analysis asks which features are non-null in both of two primary studies. Each
 feature $i$ has p-values $p_{1i}, p_{2i}$ in the two studies and an auxiliary covariate $x_i$, a
 p-value from a related study. Hidden states $\theta_{1i}, \theta_{2i}, \zeta_i \in \{0, 1\}$ mark
-non-null effects; the joint state $s_i = (\theta_{1i}, \theta_{2i}, \zeta_i)$ has prior weights
-$\xi_{klr}$ on $S = \{0, 1\}^3$, and given the states the three p-values are independent, uniform
-under the null and with densities $f_{11}, f_{21}, f_{31}$ under the alternative. The replicability
-null is $s_i \in \mathcal H = S \setminus \{(1, 1, 0), (1, 1, 1)\}$, and its local false discovery
-rate is `covariateLfdr`.
+non-null effects. In the source's model, the joint state $s_i = (\theta_{1i}, \theta_{2i}, \zeta_i)$
+has prior weights $\xi_{klr}$ on $S = \{0, 1\}^3$, and given the states the three p-values are
+independent, uniform under the null and with densities $f_{11}, f_{21}, f_{31}$ under the
+alternative. The replicability null is $s_i \in \mathcal H = S \setminus \{(1, 1, 0), (1, 1, 1)\}$,
+and its local false discovery rate is `covariateLfdr`.
 
 ## Main definitions
 
@@ -37,26 +37,30 @@ rate is `covariateLfdr`.
 
 ## Main results
 
-* `posterior_eq_covariateLfdr`: $\mathrm{Lfdr}$ is the posterior probability of $\mathcal H$
-  given the three p-values, and $1 - \mathrm{Lfdr}$ that of the replicable states, for almost
+* `posterior_eq_covariateLfdr`: for weights $\xi_{klr} \ge 0$ summing to $1$, measurable
+  non-null densities positive on $(0, 1)$ and the finite measures $\kappa(s)$ on $(0, 1)^3$ with the
+  product densities, $\mathrm{Lfdr}$ is the posterior probability of $\mathcal H$ given the three
+  p-values, and $1 - \mathrm{Lfdr}$ that of the replicable states, for $\kappa \circ \pi$-almost
   every observation.
 * `covariateLfdr_monotoneOn_p₁` and `covariateLfdr_monotoneOn_p₂`: for non-increasing positive
   alternative densities, $\mathrm{Lfdr}$ is non-decreasing in $p_1$ and in $p_2$.
 * `covariateLfdr_monotoneOn_x`: it is non-decreasing in $x$ when, in addition,
   $\xi_{kl1} \xi_{110} \le \xi_{kl0} \xi_{111}$ for every $(k, l) \ne (1, 1)$;
   `covariateLfdr_not_monotone_x` gives weights without this condition for which it decreases.
-* `covariateLfdr_eq_fourGroup`: $\mathrm{Lfdr}$ is the local false discovery rate of the
-  four-group replicability mixture of $(p_1, p_2)$ whose prior weights $\eta_{kl}(x)$ depend on
-  the covariate.
-* `stepUp_threshold`: the step-up rule on increasing local false discovery rates rejects at least
-  as many features as any threshold set with estimated false discovery rate at most $\alpha$, and
-  exactly a threshold set when no rate ties with the last rejected one.
+* `covariateLfdr_eq_fourGroup`: when the weighted covariate term $m(x)$ is nonzero, $\mathrm{Lfdr}$
+  is the local false discovery rate of the four-group replicability mixture of $(p_1, p_2)$ whose
+  weights $\eta_{kl}(x)$ depend on the covariate.
+* `stepUp_threshold`: for $\alpha \ge 0$, the step-up rule on increasing local false discovery
+  rates rejects at least as many features as any threshold set with estimated false discovery rate
+  at most $\alpha$, and exactly a threshold set when no later rate ties with the last rejected one.
 
 ## Implementation notes
 
 * States are triples in `Fin 2 × Fin 2 × Fin 2`, and the weights are a function
-  `ξ : Fin 2 → Fin 2 → Fin 2 → ℝ`. The null densities are the constant `1`, the uniform density
-  on $(0, 1)$, through the helper `stateDensity`.
+  `ξ : Fin 2 → Fin 2 → Fin 2 → ℝ`. The null densities are the constant function `1`, whose value
+  on $(0, 1)$ is that of the uniform density, through the helper `stateDensity`.
+* In `stepUp_threshold` the features are indexed by `Fin m` from $0$, the rates $\ell$ enter
+  `bayesFDRCount` through its argument $1 - \ell$, and $\hat k$ is `bayesFDRCount (1 - ℓ) α`.
 * Not stated here: the asymptotic control of the false discovery rate by the step-up rule, the
   estimation of the weights and densities, and the Cauchy combination of several covariates.
 
@@ -79,20 +83,22 @@ open scoped ENNReal
 @[nolint docBlame]
 noncomputable def stateDensity (f : ℝ → ℝ) (k : Fin 2) (u : ℝ) : ℝ := if k = 1 then f u else 1
 
-/-- **Covariate-assisted local false discovery rate for replicability.** Let a feature have
-p-values $p_1, p_2$ in two primary studies and an auxiliary covariate $x$, with hidden states
-$(k, l, r) \in S = \{0, 1\}^3$ (non-null in study 1, in study 2, in the auxiliary study) of prior
-weights $\xi_{klr}$. Given the state, the p-values are independent with densities $f_{1k}$,
-$f_{2l}$ and $f_{3r}$, where $f_{10} = f_{20} = f_{30} = 1$ is the uniform density on $(0, 1)$
-and $f_{11}, f_{21}, f_{31}$ are the non-null densities. With the replicability null
-$\mathcal H = S \setminus \{(1, 1, 0), (1, 1, 1)\}$ (not non-null in both primary studies), the
-local false discovery rate is
+/-- **Covariate-assisted local false discovery rate for replicability.** For weights $\xi_{klr}$
+indexed by the states $(k, l, r) \in S = \{0, 1\}^3$, functions $f_{11}, f_{21}, f_{31}$ and points
+$p_1, p_2, x$, let $f_{10} = f_{20} = f_{30} = 1$ be the constant function $1$, and let
+$\mathcal H = S \setminus \{(1, 1, 0), (1, 1, 1)\}$. The covariate-assisted local false discovery
+rate is
 
 $$\mathrm{Lfdr}(p_1, p_2, x) = \frac{\sum_{(k, l, r) \in \mathcal H} \xi_{klr}\, f_{1k}(p_1)\,
 f_{2l}(p_2)\, f_{3r}(x)}{\sum_{(k, l, r) \in S} \xi_{klr}\, f_{1k}(p_1)\, f_{2l}(p_2)\,
 f_{3r}(x)},$$
 
-which is $0$ when the denominator is $0$.
+which is $0$ when the denominator is $0$. In the source's model, $p_1$ and $p_2$ are a feature's
+p-values in two primary studies and $x$ is an auxiliary covariate; the state $(k, l, r)$ marks a
+non-null effect in study 1, in study 2 and in the auxiliary study, with prior weight $\xi_{klr}$;
+given the state, the p-values are independent with densities $f_{1k}$, $f_{2l}$ and $f_{3r}$, the
+constant $1$ being the uniform density on $(0, 1)$; and $\mathcal H$ is the replicability null,
+the states that are not non-null in both primary studies.
 
 Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
 "The oracle procedure", the eight-group model and Equation (1), which is stated there for
@@ -275,15 +281,25 @@ theorem covariateLfdr_monotoneOn_x {p₁ p₂ : ℝ} (hξ : ∀ k l r, 0 ≤ ξ 
     have e3 := mul_le_mul_of_nonneg_right h10 (mul_nonneg hf₁ hg)
     nlinarith
 
-/-- **Without its condition, the local false discovery rate can decrease in the covariate.** Take
-the weights $\xi_{000} = 0.3$, $\xi_{001} = 0.4$, $\xi_{110} = 0.29$, $\xi_{111} = 0.01$ and
-$\xi_{klr} = 0$ otherwise, the non-null densities $f_{11}(u) = f_{21}(u) = f_{31}(u) = 2 (1 - u)$
-(non-increasing densities on $(0, 1)$), and the primary p-values $p_1 = p_2 = 0.05$. Then the
-covariate-assisted local false discovery rate $\mathrm{Lfdr}(p_1, p_2, x)$ (`covariateLfdr`) of
-the replicability null, for these prior weights $\xi_{klr}$ on the hidden states
-$(k, l, r) \in \{0, 1\}^3$ and these non-null densities, is in $(0.4935, 0.4945)$ at the
-covariate $x = 0.01$ and in $(0.2265, 0.2275)$ at $x = 0.99$. Here
-$\xi_{001}\, \xi_{110} = 0.116$ exceeds $\xi_{000}\, \xi_{111} = 0.003$. -/
+/-- **The covariate-assisted local false discovery rate can decrease in the covariate.** Take the
+weights $\xi_{000} = 0.3$, $\xi_{001} = 0.4$, $\xi_{110} = 0.29$, $\xi_{111} = 0.01$ and
+$\xi_{klr} = 0$ for the other states $(k, l, r) \in S = \{0, 1\}^3$, the functions
+$f_{11}(u) = f_{21}(u) = f_{31}(u) = 2 (1 - u)$ (non-increasing densities on $(0, 1)$) and
+$f_{10} = f_{20} = f_{30} = 1$, the replicability null
+$\mathcal H = S \setminus \{(1, 1, 0), (1, 1, 1)\}$, and the primary p-values
+$p_1 = p_2 = 0.05$. Then the covariate-assisted local false discovery rate $\mathrm{Lfdr}$
+(`covariateLfdr`), the ratio
+
+$$\mathrm{Lfdr}(p_1, p_2, x) = \frac{\sum_{(k, l, r) \in \mathcal H} \xi_{klr}\, f_{1k}(p_1)\,
+f_{2l}(p_2)\, f_{3r}(x)}{\sum_{(k, l, r) \in S} \xi_{klr}\, f_{1k}(p_1)\, f_{2l}(p_2)\,
+f_{3r}(x)}$$
+
+is in $(0.4935, 0.4945)$ at the covariate $x = 0.01$ and in $(0.2265, 0.2275)$ at $x = 0.99$.
+
+Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
+"The oracle procedure", the eight-group model and Equation (1), which are stated there for
+weights of a prior on $S$ and densities on $(0, 1)$; the weights, densities and values here are
+derived here. -/
 theorem covariateLfdr_not_monotone_x :
     0.4935 < covariateLfdr ![![![3 / 10, 2 / 5], ![0, 0]], ![![0, 0], ![29 / 100, 1 / 100]]]
       (fun u => 2 * (1 - u)) (fun u => 2 * (1 - u)) (fun u => 2 * (1 - u)) (1 / 20) (1 / 20)
@@ -306,19 +322,22 @@ non-null densities $f_{11}, f_{21}, f_{31}$ (the null densities being $f_{j0} = 
 $m(x) = \sum_{k, l, r} \xi_{klr} f_{3r}(x)$ and
 $\eta_{kl}(x) = \sum_r \xi_{klr} f_{3r}(x) / m(x)$. Then:
 
-1. the mixture density of $(p_1, p_2, x)$ divided by $m(x)$ is
-   $\sum_{k, l} \eta_{kl}(x)\, f_{1k}(p_1)\, f_{2l}(p_2)$, a four-group mixture of $(p_1, p_2)$
-   with weights $\eta_{kl}(x)$;
-2. if $m(x) \ne 0$, the covariate-assisted local false discovery rate (`covariateLfdr`) is the
-   local false discovery rate of that four-group mixture for the replicability null:
+1. the eight-group sum $\sum_{k, l, r} \xi_{klr} f_{1k}(p_1) f_{2l}(p_2) f_{3r}(x)$ divided by
+   $m(x)$ is $\sum_{k, l} \eta_{kl}(x)\, f_{1k}(p_1)\, f_{2l}(p_2)$, a four-group mixture of
+   $(p_1, p_2)$ with weights $\eta_{kl}(x)$; when $m(x) = 0$ both sides are $0$, with division by
+   $0$ read as $0$;
+2. if $m(x) \ne 0$, the covariate-assisted local false discovery rate (`covariateLfdr`) of the
+   replicability null $\{(k, l, r) : (k, l) \ne (1, 1)\}$ is the local false discovery rate of that
+   four-group mixture for the null $(k, l) \ne (1, 1)$:
    $\mathrm{Lfdr}(p_1, p_2, x) = \sum_{(k, l) \ne (1, 1)} \eta_{kl}(x) f_{1k}(p_1) f_{2l}(p_2) /
    \sum_{k, l} \eta_{kl}(x) f_{1k}(p_1) f_{2l}(p_2)$.
 
 Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
 "Motivation to incorporate auxiliary information", the derivation of $\eta_{kl}$ from
 Equation (3), which writes the conditional density of $(p_1, p_2)$ given $x$ as the four-group
-mixture of item 1, for a prior $\xi$ on the states and densities on $(0, 1)$; here the weights and
-the densities are any real numbers and real functions, and item 2 is derived here. -/
+mixture of item 1, for a prior $\xi$ on the states and densities on $(0, 1)$ (where the eight-group
+sum is the density of $(p_1, p_2, x)$ and $m$ that of $x$); here the weights and the densities are
+any real numbers and real functions, and item 2 is derived here. -/
 theorem covariateLfdr_eq_fourGroup (ξ : Fin 2 → Fin 2 → Fin 2 → ℝ) (f₁₁ f₂₁ f₃₁ : ℝ → ℝ)
     (p₁ p₂ x : ℝ) :
     (∑ k, ∑ l, ∑ r, ξ k l r * stateDensity f₁₁ k p₁ * stateDensity f₂₁ l p₂ *
@@ -382,29 +401,35 @@ private theorem stateDensity_pos {f : ℝ → ℝ} (hf : ∀ u ∈ Ioo (0 : ℝ)
   · exact hf u hu
   · exact one_pos
 
-/-- **The covariate-assisted local false discovery rate is a posterior probability.** Let the
-hidden state $s = (\theta_1, \theta_2, \zeta) \in \{0, 1\}^3$ of a feature mark a non-null effect
-in primary study 1, in primary study 2 and in the auxiliary study, with the prior $\pi$ given by
-$\pi\{(k, l, r)\} = \xi_{klr}$ for weights $\xi_{klr} \ge 0$ summing to $1$. Let
-$f_{11}, f_{21}, f_{31}$ be measurable functions positive on $(0, 1)$ (the non-null densities),
-let $f_{10} = f_{20} = f_{30} = 1$, and given $s = (k, l, r)$ let the p-values $(p_1, p_2, x)$
-have the law $\kappa(s)$, the finite measure on $(0, 1)^3$ with density
-$f_{1k}(p_1)\, f_{2l}(p_2)\, f_{3r}(x)$ with respect to Lebesgue measure: the three p-values are
-independent given the state. Then for almost every observation $(p_1, p_2, x)$ under its marginal
-law:
+/-- **The covariate-assisted local false discovery rate is a posterior probability.** Let $\pi$ be
+the measure on the states $s = (k, l, r) \in S = \{0, 1\}^3$ with $\pi\{(k, l, r)\} = \xi_{klr}$,
+for weights $\xi_{klr} \ge 0$ summing to $1$; the state marks a non-null effect in primary study 1,
+in primary study 2 and in the auxiliary study. Let $f_{11}, f_{21}, f_{31}$ be measurable functions
+positive on $(0, 1)$, let $f_{10} = f_{20} = f_{30} = 1$, and for each state $s = (k, l, r)$ let
+$\kappa(s)$ be the finite measure on $(0, 1)^3$ with density
+$f_{1k}(p_1)\, f_{2l}(p_2)\, f_{3r}(x)$ with respect to Lebesgue measure. When $f_{11}$, $f_{21}$
+and $f_{31}$ integrate to $1$ on $(0, 1)$, $\kappa(s)$ is the law of the p-values $(p_1, p_2, x)$
+given the state, with independent coordinates. Let $\mathcal H = S \setminus \{(1, 1, 0),
+(1, 1, 1)\}$ be the replicability null, let $\kappa^\dagger\pi$ be the posterior kernel of $\kappa$
+with respect to $\pi$ (Bayes' rule), and let $\mathrm{Lfdr}$ (`covariateLfdr`) be the ratio
 
-1. the posterior probability of the replicability null
-   $\mathcal H = \{(k, l, r) : (k, l) \ne (1, 1)\}$ given $(p_1, p_2, x)$ is
-   $\mathrm{Lfdr}(p_1, p_2, x)$ (`covariateLfdr`);
-2. the posterior probability of $\theta_1 = \theta_2 = 1$ given $(p_1, p_2, x)$ is
-   $1 - \mathrm{Lfdr}(p_1, p_2, x)$.
+$$\mathrm{Lfdr}(p_1, p_2, x) = \frac{\sum_{(k, l, r) \in \mathcal H} \xi_{klr}\, f_{1k}(p_1)\,
+f_{2l}(p_2)\, f_{3r}(x)}{\sum_{(k, l, r) \in S} \xi_{klr}\, f_{1k}(p_1)\, f_{2l}(p_2)\,
+f_{3r}(x)}$$
+
+Then for $\kappa \circ \pi$-almost every $(p_1, p_2, x)$:
+
+1. the posterior probability $\kappa^\dagger\pi(p_1, p_2, x)(\mathcal H)$ of the replicability
+   null is $\mathrm{Lfdr}(p_1, p_2, x)$;
+2. the posterior probability of the states with $k = l = 1$ is $1 - \mathrm{Lfdr}(p_1, p_2, x)$.
 
 Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
-"The oracle procedure", Equation (1), and "Motivation to incorporate auxiliary information",
-Equation (3), which state these identities for a prior on the states and densities on $(0, 1)$,
-with the three p-values independent given the states; here the non-null densities are any
-measurable functions positive on $(0, 1)$ whose laws $\kappa(s)$ are finite, the posterior is
-Mathlib's posterior kernel, and the proof is derived here. -/
+"The oracle procedure", Equation (1), which defines the local false discovery rate as one
+minus the posterior probability of $\theta_1 = \theta_2 = 1$ and states that it equals this ratio,
+for a prior on the states and densities on $(0, 1)$, with the three p-values independent given the
+states, which Equation (3) assumes; here the measures $\kappa(s)$ are any finite measures with these
+densities, the non-null functions are measurable and positive on $(0, 1)$, and the proof is derived
+here. -/
 theorem posterior_eq_covariateLfdr {ξ : Fin 2 → Fin 2 → Fin 2 → ℝ} {f₁₁ f₂₁ f₃₁ : ℝ → ℝ}
     (hξ : ∀ k l r, 0 ≤ ξ k l r) (hξ1 : ∑ k, ∑ l, ∑ r, ξ k l r = 1)
     (hm₁ : Measurable f₁₁) (hm₂ : Measurable f₂₁) (hm₃ : Measurable f₃₁)
@@ -441,7 +466,7 @@ theorem posterior_eq_covariateLfdr {ξ : Fin 2 → Fin 2 → Fin 2 → ℝ} {f�
   set G : ℝ × ℝ × ℝ → ℝ≥0∞ := fun y => ∑ s, π {s} * ENNReal.ofReal (g s y) with hGdef
   have hGm : Measurable G :=
     Finset.measurable_sum _ fun s _ => measurable_const.mul (hgm s)
-  -- The marginal law of the observation has density `G` with respect to `ν`.
+  -- The measure `κ ∘ₘ π` has density `G` with respect to `ν`.
   have hcomp : κ ∘ₘ π = ν.withDensity G := by
     rw [Measure.comp_eq_sum_of_countable]
     have hGt : G = ∑' s, fun y => π {s} * ENNReal.ofReal (g s y) := by
@@ -470,7 +495,7 @@ theorem posterior_eq_covariateLfdr {ξ : Fin 2 → Fin 2 → Fin 2 → ℝ} {f�
     refine Filter.Eventually.of_forall fun y => ?_
     exact ENNReal.sum_ne_top.2 fun s _ => ENNReal.mul_ne_top (measure_ne_top _ _)
       ENNReal.ofReal_ne_top
-  -- The Radon–Nikodym derivatives of the state laws with respect to the marginal law.
+  -- The Radon–Nikodym derivatives of the measures `κ s` with respect to `κ ∘ₘ π`.
   have hrn : ∀ s, (κ s).rnDeriv (κ ∘ₘ π) =ᵐ[ν] fun y => (G y)⁻¹ * ENNReal.ofReal (g s y) := by
     intro s
     rw [hcomp]
@@ -547,7 +572,7 @@ open MathlibExt.Probability.Statistics.MultipleTesting
 
 /-- **The step-up rule on local false discovery rates and its threshold sets.** Let the local
 false discovery rates $\ell_1 \le \dots \le \ell_m$ of $m$ features be listed in increasing order,
-let $\alpha \ge 0$, and let $\hat k$ be the largest $i \le m$ with
+let $\alpha \ge 0$, and let $\hat k$ be the largest $i$ with $1 \le i \le m$ and
 $\frac1i \sum_{j \le i} \ell_j \le \alpha$ ($\hat k = 0$ if there is none): the step-up rule
 rejects the first $\hat k$ features. For a threshold $\lambda$, let $R_\lambda$ be the set of
 features with $\ell_j \le \lambda$ and let
@@ -559,15 +584,12 @@ be its estimated false discovery rate. Then:
 2. if $\hat k \ge 1$ and $\ell_{\hat k} < \ell_j$ for every $j > \hat k$, the step-up rule rejects
    exactly the threshold set $R_\lambda$ for $\lambda = \ell_{\hat k}$.
 
-In Lean the features are indexed by `Fin m` from $0$, the rates are $1 - p_i$ for the posterior
-probabilities $p_i$ of `bayesFDRCount`, and $\hat k$ is `bayesFDRCount (1 - ℓ) α`.
-
 Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
-"Optimal FDR control procedure", which states that rejecting the features with estimated local
-false discovery rate at most $\hat\lambda_m = \sup\{\lambda \in [0, 1] :
-\widehat{\mathrm{FDR}}(\lambda) \le \alpha\}$ is equivalent to the step-up procedure that rejects
-the first $\hat k$; here the two items above are proved for any real rates in increasing order and
-any $\alpha \ge 0$, and the proof is derived here. -/
+"Optimal FDR control procedure", which states that rejecting the features whose estimated local
+false discovery rate is at most the supremum $\hat\lambda_m$ of the thresholds
+$\lambda \in [0, 1]$ with estimated false discovery rate at most $\alpha$ is equivalent to the
+step-up procedure that rejects the first $\hat k$; here the two items above are proved for any real
+rates in increasing order and any $\alpha \ge 0$, and the proof is derived here. -/
 theorem stepUp_threshold {m : ℕ} {ℓ : Fin m → ℝ} (hℓ : Monotone ℓ) {α : ℝ} (hα : 0 ≤ α) :
     (∀ t : ℝ,
       posteriorExpectedFDR (fun i => 1 - ℓ i) (Finset.univ.filter fun i => ℓ i ≤ t) ≤ α →

@@ -18,7 +18,9 @@ most its value at $(1/4, 1/2, 3/4)$, by the monotonicity in the covariate (equal
 condition with equality). The weights of the counterexample violate the condition at
 $(k, l) = (0, 0)$. For the increasing rates $1/10$ and $1/2$ and $\alpha = 1/5$, the step-up rule
 rejects one feature, the threshold set at $1/10$; every threshold below $1/2$ has estimated false
-discovery rate at most $1/5$, while the threshold set at $1/2$ has estimated rate $3/10$. -/
+discovery rate at most $1/5$, while the threshold set at $1/2$ has estimated rate $3/10$. For the
+increasing rates $0$, $3/10$, $3/10$ and $\alpha = 3/20$, the step-up rule rejects the first two
+features, and no threshold set holds exactly those two. -/
 
 @[expose] public section
 
@@ -177,5 +179,59 @@ example :
     rw [this]
     simp [posteriorExpectedFDR, Fin.sum_univ_two]
     norm_num
+
+/-- For the rates $0 \le 3/10 \le 3/10$ and $\alpha = 3/20$, the step-up rule rejects the first
+two features, and no threshold set holds exactly those two. -/
+example :
+    bayesFDRCount (fun i => 1 - (![0, 3 / 10, 3 / 10] : Fin 3 → ℝ) i) (3 / 20) = 2 ∧
+    ∀ t : ℝ, (Finset.univ.filter fun j : Fin 3 => (![0, 3 / 10, 3 / 10] : Fin 3 → ℝ) j ≤ t) ≠
+      firstCalls 3 2 := by
+  have hanti : Antitone fun i => 1 - (![0, 3 / 10, 3 / 10] : Fin 3 → ℝ) i := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp at hij ⊢
+    all_goals norm_num
+  have hspec := bayesFDRCount_spec hanti (γ := 3 / 20) (by norm_num)
+  have h2 : firstCalls 3 2 = {0, 1} := by
+    ext j
+    fin_cases j <;> simp [firstCalls]
+  have h3 : firstCalls 3 3 = Finset.univ := by
+    ext j
+    simp only [firstCalls, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+    exact j.isLt
+  have hle2 : posteriorExpectedFDR (fun i => 1 - (![0, 3 / 10, 3 / 10] : Fin 3 → ℝ) i)
+      (firstCalls 3 2) ≤ 3 / 20 := by
+    rw [h2]
+    simp [posteriorExpectedFDR]
+    norm_num
+  have hgt3 : ¬ posteriorExpectedFDR (fun i => 1 - (![0, 3 / 10, 3 / 10] : Fin 3 → ℝ) i)
+      (firstCalls 3 3) ≤ 3 / 20 := by
+    rw [h3]
+    simp [posteriorExpectedFDR, Fin.sum_univ_three]
+    norm_num
+  have hk : bayesFDRCount (fun i => 1 - (![0, 3 / 10, 3 / 10] : Fin 3 → ℝ) i) (3 / 20) = 2 := by
+    have hle : bayesFDRCount (fun i => 1 - (![0, 3 / 10, 3 / 10] : Fin 3 → ℝ) i) (3 / 20) ≤ 3 :=
+      Nat.findGreatest_le 3
+    rcases Nat.lt_or_ge (bayesFDRCount (fun i => 1 - (![0, 3 / 10, 3 / 10] : Fin 3 → ℝ) i)
+      (3 / 20)) 2 with h | h
+    · exact absurd (hspec.2.2.2 2 h (by norm_num)) (not_lt.2 hle2)
+    · rcases Nat.eq_or_lt_of_le h with h | h
+      · exact h.symm
+      · have h33 : bayesFDRCount (fun i => 1 - (![0, 3 / 10, 3 / 10] : Fin 3 → ℝ) i)
+            (3 / 20) = 3 := by omega
+        have h' := hspec.1
+        rw [h33] at h'
+        exact absurd h' hgt3
+  refine ⟨hk, fun t ht => ?_⟩
+  rw [h2] at ht
+  by_cases h : (3 / 10 : ℝ) ≤ t
+  · have hmem : (2 : Fin 3) ∈
+        (Finset.univ.filter fun j : Fin 3 => (![0, 3 / 10, 3 / 10] : Fin 3 → ℝ) j ≤ t) := by
+      simpa using h
+    rw [ht] at hmem
+    simp at hmem
+  · have hmem : (1 : Fin 3) ∈ ({0, 1} : Finset (Fin 3)) := by simp
+    rw [← ht] at hmem
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hmem
+    exact h (by simpa using hmem)
 
 end DomainsTest.Biology.StatisticalGenetics.AssociationTests.CovariateAssistedReplicability
