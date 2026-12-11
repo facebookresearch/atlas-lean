@@ -33,3 +33,9 @@ example : 1 < fiveTaxonBlockScore 1 0 1 2 3 4 ∧ 3 / 2 < fiveTaxonBlockScore 2 
   obtain ⟨h₁, h₂, _, _⟩ := fiveTaxonPairScore_witness
   rw [h₁, h₂]
   norm_num
+
+-- All four alphabet-size/block-length combinations from Theorems 2 and 3 are interior cases.
+example (r k : ℕ) (hr : r = 2 ∨ r = 4) (hk : k = 2 ∨ k = 3) :
+    ∃ p q : ℝ, 0 < q ∧ q < p ∧ p < 1 / (r : ℝ) ∧
+      fiveExpected r k p q 0 3 4 1 2 < fiveExpected r k p q 0 1 2 3 4 :=
+  fiveTaxon_inconsistent (by omega) (by omega)

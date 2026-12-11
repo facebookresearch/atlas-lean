@@ -224,7 +224,8 @@ private theorem short_weight {r : ℕ} (hr : 0 < (r : ℝ)) {p : ℝ} (hp : 0 < 
     (ShortEqual s → 0 < fiveSiteWeight r p 0 s) ∧ (¬ShortEqual s → fiveSiteWeight r p 0 s = 0) := by
   constructor
   · rintro ⟨h₁, h₂, h₃, h₄, h₅⟩
-    simp only [fiveSiteWeight, h₁, h₂, h₃, h₄, h₅, mul_zero, sub_zero, mul_one]
+    simp only [fiveSiteWeight, ite_eq_left h₁, ite_eq_left h₂, ite_eq_left h₃, ite_eq_left h₄,
+      ite_eq_left h₅, mul_zero, sub_zero, mul_one]
     split_ifs <;> positivity
   · intro h
     unfold ShortEqual at h
@@ -236,7 +237,8 @@ private theorem short_cost {A : Type*} [DecidableEq A] (s : Fin 5 → A)
     (fiveLeafCost 0 1 2 3 4 s : ℝ) - fiveLeafCost 0 3 4 1 2 s =
       (if s 0 = s 3 ∧ s 0 ≠ s 1 then 1 else 0) := by
   by_cases h₁ : s 0 = s 1 <;> by_cases h₂ : s 0 = s 3 <;> by_cases h₃ : s 1 = s 3 <;>
-    simp_all [fiveLeafCost, fitch, Finset.Nonempty, eq_comm] <;> norm_num
+    simp_all [fiveLeafCost, fitch, Finset.Nonempty, eq_comm]
+  all_goals norm_num
 
 private theorem five_gap_at_zero {r k : ℕ} (hr : 2 ≤ r) (hk : 0 < k) {p : ℝ} (hp : 0 < p)
     (hs : 0 < 1 - (r - 1 : ℝ) * p) :
@@ -326,10 +328,7 @@ def fiveTaxonBlockScore (k : ℕ) (a b c d e : Fin 5) : ℚ :=
       let (s, u) ← sites
       let (t, v) ← bs
       return (fun i => s i :: t i, u * v)) k
-  let tree : Tree (Fin 5) (List Bool) Cost :=
-    node unitCost (node unitCost (leaf a) unitCost (leaf b)) unitCost
-      (node unitCost (leaf c) unitCost (node unitCost (leaf d) unitCost (leaf e)))
-  let num := (blocks.map fun (s, n) => n * (fitch s tree).2).sum
+  let num := (blocks.map fun (s, n) => n * fiveLeafCost a b c d e s).sum
   (num : ℚ) / (2 * 256 ^ 2 * 10 ^ 5) ^ k
 
 set_option maxRecDepth 16000 in
