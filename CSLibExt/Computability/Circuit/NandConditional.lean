@@ -30,9 +30,9 @@ variable {n : ℕ}
 inputs give a one-output circuit on $n+1$ inputs. Its last bit selects the first circuit at $0$
 and the second at $1$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 4.4(2), printed p. 181, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exercise asks for overhead $+10$; the construction here uses $+4$. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The two-branch NAND selector and its
+input order are defined here. -/
 def nandConditional (c d : Circuit Nand n 1) : Circuit Nand (n + 1) 1 :=
   let branches := (c.append d).mapInputs Fin.castSucc
   let selector : Circuit Nand (n + 1) 1 := wiring Nand (fun _ => Fin.last n)
@@ -47,9 +47,9 @@ def nandConditional (c d : Circuit Nand n 1) : Circuit Nand (n + 1) 1 :=
 /-- **Gate count of conditional composition.** For two one-output NAND circuits of sizes $s$
 and $t$ on the same $n$ inputs, the conditional circuit has exactly $s+t+4$ gates.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 4.4(2), printed p. 181, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exercise asks for overhead $+10$; the overhead $+4$ is proved here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact four-gate overhead of this
+selector is proved here. -/
 @[simp] theorem size_nandConditional (c d : Circuit Nand n 1) :
     (c.nandConditional d).size = c.size + d.size + 4 := rfl
 
@@ -57,9 +57,9 @@ The exercise asks for overhead $+10$; the overhead $+4$ is proved here. -/
 one-output NAND circuits returns the first branch's value if the last bit is $0$, and the second
 branch's value if it is $1$. Both branch values are taken on the first $n$ bits.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 4.4(2), printed p. 181, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exercise asks for overhead $+10$; the construction here uses $+4$. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The conditional's value on both settings
+of the last input is proved here. -/
 theorem eval_nandConditional (c d : Circuit Nand n 1) (x : Fin (n + 1) → Bool) (i : Fin 1) :
     (c.nandConditional d).eval evalNand x i =
       if x (Fin.last n) then d.eval evalNand (x ∘ Fin.castSucc) 0
@@ -74,9 +74,9 @@ circuits of sizes at most $s$ and $t$, a one-output NAND circuit of size at most
 $n+1$ bits returns $f$ of the first $n$ bits when the last bit is $0$ and $g$ of those bits
 when it is $1$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 4.4(2), printed p. 181, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exercise asks for overhead $+10$; the stronger overhead $+4$ is proved here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The stated conditional circuit-size
+bound is proved here. -/
 theorem exists_nandConditional_le {s t : ℕ} {f g : (Fin n → Bool) → Bool}
     (hf : ∃ c : Circuit Nand n 1, c.Computes evalNand (single f) ∧ c.size ≤ s)
     (hg : ∃ d : Circuit Nand n 1, d.Computes evalNand (single g) ∧ d.size ≤ t) :
