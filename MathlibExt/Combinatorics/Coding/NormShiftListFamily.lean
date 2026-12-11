@@ -200,10 +200,10 @@ theorem exists_zero_error_words (F E : Type*) [Field F] [Fintype F] [Field E] [F
     obtain ⟨b, hb⟩ := (hL f hf).2 x
     exact mem_image.mpr ⟨b, mem_univ _, hb⟩
 
-/-- **List size at the threshold.**
-For $r\ge2$ and extension degree $m>0$, put $n=r^m$ and use the inclusive degree limit
-$k=\max\{n-1,0\}/\max\{r-1,0\}$. Then $k>0$ and $\lceil n/k\rceil=r$, exactly the size of the
-subfield list. Both natural subtractions here agree with ordinary subtraction.
+/-- **List size at the threshold.** For integers $r\ge2$ and $m>0$, put $n=r^m$ and use the
+inclusive degree limit $k=\max\{n-1,0\}/\max\{r-1,0\}$. Then $k>0$ and $\lceil n/k\rceil=r$. When
+$r$ is a prime power, this is the size of the constant subfield list in the construction over
+$\mathbb F_{r^m}$. Both natural subtractions here agree with ordinary subtraction.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
