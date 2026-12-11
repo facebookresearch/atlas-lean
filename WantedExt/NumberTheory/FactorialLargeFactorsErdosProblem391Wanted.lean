@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.FactorialLargeFactorsErdosProblem391Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #391, https://www.erdosproblems.com/391 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006849 (`EP-391`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006849 (`EP-391`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `t(n)` is the largest `t` such that `n!` is a product of `n` factors that are all at least `t` (the
 order of the factors is irrelevant). The two yes/no questions are separate targets; the request to

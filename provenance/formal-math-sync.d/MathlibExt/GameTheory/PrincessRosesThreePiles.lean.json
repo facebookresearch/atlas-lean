@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/PrincessRosesThreePiles.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "492e00800d980cb2bd66fdbabc1648aca06953a25cf57bfbba48a44e0cce37b8", "rationale": "Move and prove princessRoses_three_piles_equiv_nimHeap from WantedExt/GameTheory/PrincessAndRosesWanted.lean, preserving its name, statement and docstring. Also: Reuse the generalized simultaneous sorting lemma from MathlibExt/GameTheory/PrincessAndRosesSimplification.lean. Also: Reuse the shared sorted-option transport without changing the three-pile result."}
-  ]
-}

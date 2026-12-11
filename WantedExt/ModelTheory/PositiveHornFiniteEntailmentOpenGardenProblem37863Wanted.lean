@@ -29,7 +29,7 @@ namespace MathlibExt.ModelTheory.PositiveHornFiniteEntailmentOpenGardenProblem37
 Source: Open Problem Garden, Finite entailment of Positive Horn logic (node 37863; B. Martin, posted
 by L. Segoufin),
 http://www.openproblemgarden.org/op/finite_satisfiability_of_positive_horn_logic_entailment.
-UnsolvedMath record UM-00003342 (`OPG-37863`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00003342 (`OPG-37863`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reading: stated for relational languages (the setting of Chen, Madelaine and Martin, cited by the
 page) and for equality-free positive Horn sentences, built from relational atoms by `⊓`, `∀` and

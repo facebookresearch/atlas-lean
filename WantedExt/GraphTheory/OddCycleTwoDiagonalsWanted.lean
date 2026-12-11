@@ -30,7 +30,8 @@ universe u
 
 namespace MathlibExt.GraphTheory.OddCycleTwoDiagonalsWanted
 
-/-! Source record `EP-1091`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-1091`), CC BY 4.0. -/
 
 /-- An odd cycle with two diagonals: an injective cyclic adjacency map from
 `ZMod m` (`m` odd, `≥ 3`) plus two distinct nonconsecutive adjacent pairs. -/

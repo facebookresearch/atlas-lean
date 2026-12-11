@@ -18,7 +18,7 @@ coordinates.lean`
 `adicEval` construction of `Definitions/Def_MvFormalGroup_PointsV2.lean`:
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -78,9 +78,9 @@ variable {R : Type*} [CommRing R] {S : Type*} [CommRing S] [Algebra R S]
 
 namespace MvPowerSeries
 
-/-- Evaluation of a multivariate power series `f` over `R` at `x : σ → S`, computed in the
-`J`-adic topology of `S` (with the discrete topology on `R`). It agrees with polynomial
-evaluation on polynomials (`MvPowerSeries.adicEval_coe`). -/
+/-- **Adic evaluation of a power series.** Evaluation of a multivariate power series `f` over `R`
+at `x : σ → S`, computed in the `J`-adic topology of `S` (with the discrete topology on `R`). It
+agrees with polynomial evaluation on polynomials (`MvPowerSeries.adicEval_coe`). -/
 noncomputable def adicEval (J : Ideal S) (x : σ → S) (f : MvPowerSeries σ R) : S :=
   letI : UniformSpace R := ⊥
   letI : WithIdeal S := ⟨J⟩
@@ -109,8 +109,10 @@ end Ideal
 
 namespace MvPowerSeries
 
-/-- Coordinates in the radical of `J` can be substituted into power series over finitely many
-variables, for the `J`-adic topology. -/
+/-- **Radical coordinates satisfy the adic evaluation criterion.** Let `S` be a commutative ring,
+`J` an ideal of `S`, `σ` a finite type, and `x : σ → S` with each `x s` in the radical of `J`. Then,
+in the `J`-adic topology on `S`, each `x s` is topologically nilpotent and `x` tends to zero along
+the cofinite filter. -/
 theorem hasEval_of_mem_radical [Finite σ] (J : Ideal S) {x : σ → S}
     (hx : ∀ s, x s ∈ J.radical) :
     letI : TopologicalSpace S := J.adicTopology
@@ -133,8 +135,10 @@ theorem adicEval_X (J : Ideal S) (x : σ → S) (s : σ) :
   let : WithIdeal S := ⟨J⟩
   exact MvPowerSeries.eval₂_X (algebraMap R S) x s
 
-/-- For a `J`-adically complete `S` and coordinates in the radical of `J`, `adicEval J x` is
-an `R`-algebra homomorphism (`MvPowerSeries.coe_adicEvalAlgHom`). -/
+/-- **Adic evaluation as an algebra homomorphism.** Let `R` and `S` be commutative rings, `S` an
+`R`-algebra, `σ` a finite set of variables, and `J` an ideal of `S` such that `S` is `J`-adically
+complete (and Hausdorff). For coordinates `x : σ → S` lying in the radical of `J`, the `J`-adic
+evaluation `f ↦ f(x)` is an `R`-algebra homomorphism from the power series ring `R⟦X_σ⟧` to `S`. -/
 noncomputable def adicEvalAlgHom [Finite σ] (J : Ideal S) [IsAdicComplete J S] {x : σ → S}
     (hx : ∀ s, x s ∈ J.radical) : MvPowerSeries σ R →ₐ[R] S :=
   letI : UniformSpace R := ⊥

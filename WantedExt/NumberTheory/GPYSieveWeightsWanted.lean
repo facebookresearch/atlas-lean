@@ -1,0 +1,71 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.HardyLittlewoodPrimeTuple
+public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.Floor.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+open scoped BigOperators
+
+@[expose] public section
+
+namespace MetaMathlibExt
+
+def gpyTupleProduct (H : Finset ℤ) (n : ℤ) : ℤ :=
+  ∏ h ∈ H, (n + h)
+
+/-- **Goldston–Pintz–Yıldırım one-dimensional Selberg sieve weights.** Let
+$\mathcal{H} \subset \mathbb{Z}$ be an admissible finite set of $k \ge 2$ distinct integers,
+let $R \ge 2$ be a real truncation level, and let $\ell \in \mathbb{Z}_{\ge 0}$ (a natural
+number) be an integer smoothing parameter. For $n \in \mathbb{Z}$ write
+$P_{\mathcal{H}}(n) := \prod_{i=1}^k (n + h_i)$ (`gpyTupleProduct`). The GPY one-dimensional
+Selberg sieve divisor weights are, for $d \in \mathbb{Z}_{\ge 1}$ (a positive natural number),
+$$\lambda_d := \begin{cases} \dfrac{\mu(d)}{(k + \ell)!}
+\left(\log \dfrac{R}{d}\right)^{k + \ell} & \text{if } d \le R, \\ 0 & \text{if } d > R,
+\end{cases}$$
+where $\mu$ is the Möbius function, and the corresponding nonnegative GPY detection weights
+are
+$$\Lambda_R(n; \mathcal{H}, \ell) := \sum_{d \mid P_{\mathcal{H}}(n)} \lambda_d,
+\qquad w_n := \bigl(\Lambda_R(n; \mathcal{H}, \ell)\bigr)^2 \ge 0.$$
+The bundled data is the triple $d \mapsto \lambda_d$, $n \mapsto \Lambda_R(n)$,
+$n \mapsto w_n$; nonnegativity of $w_n$ follows from the square. The coefficient equation is
+stated only for $0 < d$; the bundled coefficient function is indexed by $\mathbb{N}$ with the
+extension $\lambda_0 := 0$, without evaluating the logarithmic formula at $0$. The detector
+sum ranges over $1 \le d \le \lfloor R \rfloor_+$ with $d \mid P_{\mathcal{H}}(n)$, which
+equals the displayed sum since $\lambda_d = 0$ for $d > R$. The source's distribution-level
+threshold results (Goldston–Pintz–Yıldırım, Ann. of Math. 170 (2009), Section 1: Theorem 1,
+if the primes have level of distribution $\theta > 1/2$, every admissible $k$-tuple with
+$k \ge C(\theta)$, for an explicit constant $C(\theta)$, contains at least two primes
+infinitely often; Theorem 2, unconditionally
+$\liminf_{n \to \infty} (p_{n+1} - p_n) / \log p_n = 0$) are contextual applications of
+these weights, not defining conditions, and are not part of this definition.
+
+Source: D. A. Goldston, J. Pintz, and C. Y. Yıldırım, *Primes in tuples I*,
+Ann. of Math. (2) 170 (2009), no. 2, 819–862, Section 2, (2.1), (2.8) and (2.13); Section 3,
+(3.1)–(3.3), <https://doi.org/10.4007/annals.2009.170.819>. -/
+public def_wanted gpySieveWeights (H : Finset ℤ) (k : ℕ) (hk : H.card = k)
+    (hadm : IsAdmissibleFinset H) (hk2 : 2 ≤ k)
+    (R : ℝ) (hR : 2 ≤ R) (l : ℕ) :
+    { data : (ℕ → ℝ) × (ℤ → ℝ) × (ℤ → ℝ) //
+      (data.1 0 = 0) ∧
+      (∀ d : ℕ, 0 < d → data.1 d = if (d : ℝ) ≤ R then
+        ((ArithmeticFunction.moebius d : ℤ) : ℝ) / ((k + l).factorial : ℝ) *
+          (Real.log (R / (d : ℝ))) ^ (k + l) else 0) ∧
+      (∀ n : ℤ, data.2.1 n =
+        ∑ d ∈ (Finset.Icc (1 : ℕ) ⌊R⌋₊).filter
+          (fun (d : ℕ) => (d : ℤ) ∣ gpyTupleProduct H n), data.1 d) ∧
+      (∀ n : ℤ, data.2.2 n = (data.2.1 n) ^ 2) }
+
+end MetaMathlibExt
+
+end

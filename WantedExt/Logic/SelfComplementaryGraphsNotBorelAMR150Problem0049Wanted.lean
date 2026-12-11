@@ -26,7 +26,7 @@ namespace MathlibExt.Logic.SelfComplementaryGraphsNotBorelAMR150Problem0049Wante
 /-!
 Source: G. Barmpalias, S. Gao et al., Open problems in mathematical logic (2026), arXiv:2608.26628,
 Su Gao's section, The graph complement problem (M. Foreman, 2021). UnsolvedMath record UM-00801037
-(`AMR-150-0049`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-150-0049`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `2^{ω × ω}` is the Cantor space `ℕ × ℕ → Bool` with the product topology, and Borel means measurable
 for the Borel σ-algebra of that topology. A graph on `ω` is a symmetric irreflexive `G ⊆ ω × ω`,

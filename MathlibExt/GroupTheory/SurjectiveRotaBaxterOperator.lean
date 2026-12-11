@@ -69,7 +69,7 @@ namespace MathlibExt.GroupTheory.SurjectiveRotaBaxterOperatorKourovka20Problem12
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.125 (V. G. Bardakov). UnsolvedMath
-record UM-00701783 (`KOU-20.125`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701783 (`KOU-20.125`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A Rota-Baxter operator (of weight `1`) satisfies `B(g) B(h) = B(g B(g) h B(g)⁻¹)`, the definition of
 Guo-Lang-Sheng and Bardakov-Gubarev used in the resolving preprints.

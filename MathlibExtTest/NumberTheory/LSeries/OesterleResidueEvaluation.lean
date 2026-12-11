@@ -16,4 +16,6 @@ namespace OesterleResidueEvaluationTest
 
 #check @MetaMathlibExt.OesterleFundamentalIdentity.oesterleIntegral_partialEuler_eq
 
+#check @MetaMathlibExt.OesterleFundamentalIdentity.oesterleIntegral_partialEuler_eq_of_fundamental
+
 end OesterleResidueEvaluationTest

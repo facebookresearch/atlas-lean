@@ -369,9 +369,9 @@ private lemma abs_cos_or_abs_sin (z : ℝ) : 1 / 2 ≤ |Real.cos z| ∨ 1 / 2 �
 public section
 
 /--
-**Mazur's Problem 66 has a negative answer.** Mazur's mixed partial derivatives claim is false:
-there is a function $f : \mathbb{R}^2 \to \mathbb{R}$ such that, at every point $(x, y)$ of the
-open unit square $Q = (0, 1) \times (0, 1)$, the functions $s \mapsto f(s, y)$ and
+**Negation of Mazur's Problem 66, as a statement.** Mazur's mixed partial derivatives claim is
+false: there is a function $f : \mathbb{R}^2 \to \mathbb{R}$ such that, at every point $(x, y)$ of
+the open unit square $Q = (0, 1) \times (0, 1)$, the functions $s \mapsto f(s, y)$ and
 $s \mapsto f(x, s)$ are differentiable at $x$ and at $y$ respectively, and their derivatives
 $\partial_x f(\cdot, y)$ and $\partial_y f(x, \cdot)$ are again differentiable at $x$ and at $y$
 respectively, but the set of points $(x, y) \in Q$ at which $s \mapsto \partial_y f(s, y)$ is not

@@ -25,7 +25,8 @@ namespace MathlibExt.NumberTheory.DyadicDivisorClassesErdosProblem448Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #448, https://www.erdosproblems.com/448 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006878 (`EP-448`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006878 (`EP-448`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `τ⁺(n)` is the number of distinct values `⌊log₂ d⌋` over the divisors `d` of `n`. "Almost all" means
 natural density `1` (`Set.HasDensity`, MathlibExt). Compared with the formal-conjectures statement

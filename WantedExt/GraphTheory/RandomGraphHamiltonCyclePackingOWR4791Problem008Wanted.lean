@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.RandomGraphHamiltonCyclePackingOWR4791Problem00
 /-!
 Source: M. Krivelevich, problem session, in Combinatorics, Oberwolfach Reports 8 (2011), no. 1, p.
 75, DOI 10.4171/OWR/2011/01. UnsolvedMath record UM-30001652 (`OWR-4791-008`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G(n, p)` is Mathlib's binomial random graph `SimpleGraph.binomialRandom (Fin n) p`, for every `p :
 ℕ → [0, 1]`. Hamilton cycles are `SimpleGraph.Walk.IsHamiltonianCycle` and edge-disjointness

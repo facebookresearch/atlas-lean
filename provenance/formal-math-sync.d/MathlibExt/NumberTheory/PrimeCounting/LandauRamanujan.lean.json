@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/PrimeCounting/LandauRamanujan.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e5a36db24c317069a583f2494ef83985fbc00c714ebbbc43bf0ffce971e04e63", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0) Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also adapted to the v4.36.0 toolchain bump. Also: Apply the shared mean-value theorem for multiplicative weights to the indicator excluding primes congruent to three modulo four. Use the new public name of the shared modulo-four mean-value theorem. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e53b33584ce6a9a9b3dab68fa7791b87d26bd0db8ebcb864062cfa3ac259b446"}
-  ]
-}

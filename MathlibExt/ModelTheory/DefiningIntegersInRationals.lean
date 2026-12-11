@@ -74,6 +74,11 @@ theorem mem_range_intCast_iff_robinson (N : ℚ) :
   · rintro ⟨n, rfl⟩ A B ⟨h0, hs⟩
     exact exists_of_intCast h0 hs n
   · intro h
+    -- Under `h`, if `φ(A, B, M) ↔ P M.den` for all `M` and `P 1`, then `P N.den`.
+    have den_predicate_of_one (P : ℕ → Prop) {A B : ℚ}
+        (key : ∀ M : ℚ, (∃ X Y Z : ℚ, 2 + A * B * M ^ 2 + B * Z ^ 2 = X ^ 2 + A * Y ^ 2) ↔ P M.den)
+        (hOne : P 1) : P N.den :=
+      (key N).mp (h A B ⟨by simpa using (key 0).mpr hOne, fun M hM => by simpa [key] using hM⟩)
     -- the denominator of `N` is odd and prime to every prime `p ≡ 3 (mod 4)`
     have h3 : ∀ p : ℕ, p.Prime → p % 4 = 3 → Odd N.den ∧ N.den.Coprime p := by
       intro p hp hp4
@@ -82,11 +87,7 @@ theorem mem_range_intCast_iff_robinson (N : ℚ) :
       have key : ∀ M : ℚ, (∃ X Y Z : ℚ, 2 + 1 * p * M ^ 2 + p * Z ^ 2 = X ^ 2 + 1 * Y ^ 2) ↔
           Odd M.den ∧ M.den.Coprime p := fun M => by
         simpa only [one_mul] using hL M
-      refine (key N).mp (h 1 p ⟨?_, fun M hM => ?_⟩)
-      · obtain ⟨X, Y, Z, hXYZ⟩ := (key 0).mpr (by simp)
-        exact ⟨X, Y, Z, by simpa using hXYZ⟩
-      · rw [key, Rat.add_ofNat_den] at *
-        exact hM
+      exact den_predicate_of_one (fun d => Odd d ∧ d.Coprime p) key (by simp)
     -- the denominator of `N` is prime to every prime `p ≡ 1 (mod 4)`
     have h1 : ∀ p : ℕ, p.Prime → p % 4 = 1 → N.den.Coprime p := by
       intro p hp hp4
@@ -97,11 +98,7 @@ theorem mem_range_intCast_iff_robinson (N : ℚ) :
       have key : ∀ M : ℚ, (∃ X Y Z : ℚ, 2 + q * p * M ^ 2 + p * Z ^ 2 = X ^ 2 + q * Y ^ 2) ↔
           M.den.Coprime p ∧ M.den.Coprime q := fun M => by
         rw [← Rat.Robinson.lemma_four hp4 hq2 hqp M, mul_comm (q : ℚ) p]
-      refine ((key N).mp (h q p ⟨?_, fun M hM => ?_⟩)).1
-      · obtain ⟨X, Y, Z, hXYZ⟩ := (key 0).mpr (by simp)
-        exact ⟨X, Y, Z, by simpa using hXYZ⟩
-      · rw [key, Rat.add_ofNat_den] at *
-        exact hM
+      exact (den_predicate_of_one (fun d => d.Coprime p ∧ d.Coprime q) key (by simp)).1
     -- so the denominator of `N` is `1`
     have hden : N.den = 1 := by
       by_contra hne

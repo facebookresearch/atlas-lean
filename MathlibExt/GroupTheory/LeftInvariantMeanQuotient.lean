@@ -79,6 +79,21 @@ theorem nonempty_leftInvariantMean_of_surjective (φ : G →* Q) (hφ : Function
   obtain ⟨m⟩ := hm
   exact ⟨m.mapOfSurjective φ hφ⟩
 
+/-- **Invariant means pass to quotients.** For a surjective homomorphism `π : G →* Q` and a
+left-invariant mean `m` on `G`, there is a left-invariant mean `M` on `Q` with
+`M f = m (f ∘ π)` for every bounded real function `f` on the discrete copy of `Q`.
+
+Source: Clara Löh, *Group Cohomology*, Universität Regensburg, July 30, 2019,
+Proposition 2.1.16(2), p. 74,
+https://loeh.app.uni-regensburg.de/teaching/grouphom_ss19/lecture_notes.pdf.
+The source uses right translations; `LeftInvariantMean` uses left translations. -/
+theorem exists_leftInvariantMean_of_surjective (m : LeftInvariantMean G) (π : G →* Q)
+    (hπ : Function.Surjective π) :
+    ∃ M : LeftInvariantMean Q, ∀ f : WithDiscreteTopology Q →ᵇ ℝ,
+      M.toPositiveLinearMap f = m.toPositiveLinearMap (f.compContinuous
+        ⟨fun x ↦ toTopology _ (π (ofTopology x)), continuous_of_discreteTopology⟩) :=
+  ⟨m.mapOfSurjective π hπ, fun f ↦ m.mapOfSurjective_apply π hπ f⟩
+
 end MetaMathlibExt
 
 end

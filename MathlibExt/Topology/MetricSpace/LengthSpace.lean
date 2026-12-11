@@ -157,12 +157,13 @@ namespace Metric
 
 variable {X : Type*} [PseudoEMetricSpace X]
 
-/-- The induced length metric of AKP, *Alexandrov geometry: foundations*, AMS GSM 236,
-2024 (arXiv:1903.08539v6), Section "Length spaces": the infimum of the lengths
-`eVariationOn γ Set.univ` over all paths `γ : Path x y`. The length is Mathlib's
-`eVariationOn`, the supremum over finite monotone sequences of sums of `edist`. It is
-`⊤` when no path joins `x` to `y`. For `A ⊆ X`, the length metric of `A` induced by
-the inherited metric is `inducedLengthEdist` on the subtype `A`. -/
+/-- **Induced length distance.** For points `x` and `y` of a pseudo-extended-metric space `X`,
+`inducedLengthEdist x y ∈ [0, ∞]` is the infimum, over all continuous paths `γ : [0, 1] → X` from
+`x` to `y`, of the length of `γ`, defined as its total variation: the supremum over finite monotone
+sequences of parameters of the sums of extended distances between consecutive points. This is the
+induced length metric of Alexander, Kapovitch and Petrunin, *Alexandrov geometry: foundations* (AMS
+GSM 236, 2024; arXiv:1903.08539v6, Section "Length spaces"). For points joined by no path, see
+`Metric.inducedLengthEdist_eq_top_of_isEmpty`. -/
 def inducedLengthEdist (x y : X) : ℝ≥0∞ :=
   ⨅ γ : Path x y, eVariationOn (⇑γ) Set.univ
 
@@ -172,7 +173,15 @@ pairs; see AKP, *Alexandrov geometry: foundations*, AMS GSM 236, 2024
 def IsLengthSpace (X : Type*) [PseudoEMetricSpace X] : Prop :=
   ∀ x y : X, inducedLengthEdist x y = edist x y
 
-/-- Every path's length is at least the distance of its endpoints. -/
+/-- **The length distance dominates the distance.** For all points `x` and `y` of a
+pseudo-extended-metric space, `edist x y ≤ inducedLengthEdist x y`: every path from `x` to `y` has
+length at least the distance between its endpoints.
+
+Here `X` is a pseudo-extended-metric space, the length of a path is its total variation (the
+supremum over finite monotone sequences of parameters of the sums of extended distances between
+consecutive points), and the induced length distance `inducedLengthEdist x y` is the infimum of the
+lengths of all paths from `x` to `y`. For points joined by no path, see
+`Metric.inducedLengthEdist_eq_top_of_isEmpty`. -/
 theorem edist_le_inducedLengthEdist (x y : X) :
     edist x y ≤ inducedLengthEdist x y := by
   unfold inducedLengthEdist
@@ -183,14 +192,28 @@ theorem edist_le_inducedLengthEdist (x y : X) :
   rw [Path.source γ, Path.target γ] at hle
   exact hle
 
-/-- The induced length distance is at most the length of any joining path; it is the
-infimum of the lengths of all such paths. -/
+/-- **The length distance is at most the length of any path.** For every path `γ` from `x` to `y` in
+a pseudo-extended-metric space, `inducedLengthEdist x y` is at most the length (total variation) of
+`γ`.
+
+Here `X` is a pseudo-extended-metric space, the length of a path is its total variation (the
+supremum over finite monotone sequences of parameters of the sums of extended distances between
+consecutive points), and the induced length distance `inducedLengthEdist x y` is the infimum of the
+lengths of all paths from `x` to `y`. For points joined by no path, see
+`Metric.inducedLengthEdist_eq_top_of_isEmpty`. -/
 theorem inducedLengthEdist_le_eVariationOn {x y : X} (γ : Path x y) :
     inducedLengthEdist x y ≤ eVariationOn γ Set.univ := by
   unfold inducedLengthEdist
   exact iInf_le _ γ
 
-/-- The constant path has length `0`. -/
+/-- **Length distance from a point to itself.** For every point `x` of a pseudo-extended-metric
+space, `inducedLengthEdist x x = 0`.
+
+Here `X` is a pseudo-extended-metric space, the length of a path is its total variation (the
+supremum over finite monotone sequences of parameters of the sums of extended distances between
+consecutive points), and the induced length distance `inducedLengthEdist x y` is the infimum of the
+lengths of all paths from `x` to `y`. For points joined by no path, see
+`Metric.inducedLengthEdist_eq_top_of_isEmpty`. -/
 theorem inducedLengthEdist_self (x : X) : inducedLengthEdist x x = 0 := by
   have hsub : Set.Subsingleton (⇑(Path.refl x) '' Set.univ) := by
     intro a ha b hb
@@ -206,7 +229,14 @@ theorem inducedLengthEdist_self (x : X) : inducedLengthEdist x x = 0 := by
       _ = 0 := h0
   exact le_antisymm hle bot_le
 
-/-- Reversing paths preserves length, so the induced length metric is symmetric. -/
+/-- **Symmetry of the induced length distance.** For all points `x` and `y` of a
+pseudo-extended-metric space, `inducedLengthEdist x y = inducedLengthEdist y x`.
+
+Here `X` is a pseudo-extended-metric space, the length of a path is its total variation (the
+supremum over finite monotone sequences of parameters of the sums of extended distances between
+consecutive points), and the induced length distance `inducedLengthEdist x y` is the infimum of the
+lengths of all paths from `x` to `y`. For points joined by no path, see
+`Metric.inducedLengthEdist_eq_top_of_isEmpty`. -/
 theorem inducedLengthEdist_comm (x y : X) :
     inducedLengthEdist x y = inducedLengthEdist y x := by
   have hanti : AntitoneOn σ (Set.univ : Set ↥I) := by
@@ -249,8 +279,14 @@ theorem inducedLengthEdist_eq_top_of_isEmpty {x y : X} (h : IsEmpty (Path x y)) 
   intro γ
   exact (h.false γ).elim
 
-/-- `X` is a length space iff the induced length distance is everywhere at most
-`edist`. -/
+/-- **Criterion for a length space.** A pseudo-extended-metric space `X` is a length space if and
+only if `inducedLengthEdist x y ≤ edist x y` for all `x, y ∈ X`.
+
+Here `X` is a pseudo-extended-metric space, the length of a path is its total variation (the
+supremum over finite monotone sequences of parameters of the sums of extended distances between
+consecutive points), and the induced length distance `inducedLengthEdist x y` is the infimum of the
+lengths of all paths from `x` to `y`. For points joined by no path, see
+`Metric.inducedLengthEdist_eq_top_of_isEmpty`. -/
 theorem isLengthSpace_iff_le :
     IsLengthSpace X ↔ ∀ x y : X, inducedLengthEdist x y ≤ edist x y := by
   constructor
@@ -259,7 +295,15 @@ theorem isLengthSpace_iff_le :
   · intro h x y
     exact le_antisymm (h x y) (edist_le_inducedLengthEdist x y)
 
-/-- The induced length metric satisfies the triangle inequality. -/
+/-- **Triangle inequality for the induced length distance.** For all points `x`, `y`, `z` of a
+pseudo-extended-metric space,
+`inducedLengthEdist x z ≤ inducedLengthEdist x y + inducedLengthEdist y z`.
+
+Here `X` is a pseudo-extended-metric space, the length of a path is its total variation (the
+supremum over finite monotone sequences of parameters of the sums of extended distances between
+consecutive points), and the induced length distance `inducedLengthEdist x y` is the infimum of the
+lengths of all paths from `x` to `y`. For points joined by no path, see
+`Metric.inducedLengthEdist_eq_top_of_isEmpty`. -/
 theorem inducedLengthEdist_triangle (x y z : X) :
     inducedLengthEdist x z ≤ inducedLengthEdist x y + inducedLengthEdist y z := by
   unfold inducedLengthEdist

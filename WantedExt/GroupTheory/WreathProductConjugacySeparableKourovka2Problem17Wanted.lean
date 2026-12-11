@@ -17,7 +17,7 @@ if either `A` is abelian or `B` is finite?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -26,14 +26,15 @@ namespace MathlibExt.GroupTheory.WreathProductConjugacySeparableKourovka2Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.17 (M. I.
-Kargapolov). UnsolvedMath record UM-00700093 (`KOU-2.17`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700093 (`KOU-2.17`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Conjugacy separable: elements whose images are conjugate in every finite quotient `G / N` (`N`
 normal of finite index, written as `g x g⁻¹ y⁻¹ ∈ N` for some `g`) are conjugate in `G`. The wreath
 product is the restricted (standard) one, the finitely supported part of Mathlib's regular wreath
 product `A ≀ᵣ B = (B → A) ⋊ B`, written as a generated subgroup; for finite `B` it is all of `A ≀ᵣ
 B`. `IsConjugacySeparable` and `restrictedWreath` are the shared definitions in
-`WantedExt/GroupTheory/KourovkaNotebookShared.lean`.
+`MathlibExt/GroupTheory/KourovkaNotebookShared.lean`.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared
