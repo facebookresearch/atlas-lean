@@ -20,13 +20,15 @@ meaning that $M_t - x_0 = \sqrt{t_0 - t}\,\Sigma$ evolves homothetically as a se
 
 ## Depends on
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [Evolution of metric, mean curvature, and second fundamental form along MCF](mcf-curvature-evolution.md)
 - [Riemannian volume](../../../../../differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 
 ## Proof depends on
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [Evolution of metric, mean curvature, and second fundamental form along MCF](mcf-curvature-evolution.md)
 - [Laplace–Beltrami operator](../../../../../differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 

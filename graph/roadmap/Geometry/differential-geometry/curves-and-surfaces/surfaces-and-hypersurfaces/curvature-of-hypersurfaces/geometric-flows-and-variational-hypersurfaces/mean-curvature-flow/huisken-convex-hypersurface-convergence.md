@@ -15,14 +15,16 @@ In dimension $n = 1$, the Gage–Hamilton theorem (1986) establishes the analogo
 
 ## Depends on
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [Evolution of metric, mean curvature, and second fundamental form along MCF](mcf-curvature-evolution.md)
 - [Hamilton's tensor and invariant-cone maximum principles](../../../../../differentiable-manifolds/riemannian-geometry/ricci-solitons/ricci-flow-curvature-and-kahler/hamilton-tensor-maximum-principle.md)
 - [Convex sets](../../../../../../convex-geometry/convex-set.md)
 
 ## Proof depends on
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [Evolution of metric, mean curvature, and second fundamental form along MCF](mcf-curvature-evolution.md)
 - [Hamilton's tensor and invariant-cone maximum principles](../../../../../differentiable-manifolds/riemannian-geometry/ricci-solitons/ricci-flow-curvature-and-kahler/hamilton-tensor-maximum-principle.md)
 

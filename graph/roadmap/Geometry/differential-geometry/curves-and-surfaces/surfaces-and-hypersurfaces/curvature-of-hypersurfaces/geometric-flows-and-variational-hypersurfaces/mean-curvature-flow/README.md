@@ -2,7 +2,8 @@
 
 Mean curvature flow of smooth hypersurfaces, first and second variation of area and the Jacobi operator, evolution of $H$ and $|A|^2$, Huisken's backward-heat-kernel monotonicity formula and convex-hypersurface convergence theorem, Type I and Type II singularities and self-shrinkers, Brakke and viscosity level-set weak flows, the worked $S^n(R_0)$ Ricci and mean curvature flow capstone, and the Angenent dumbbell neckpinch hypothesis-removal check.
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [First and second variation of hypersurface area and the Jacobi operator](first-and-second-variation-of-hypersurface-area.md)
 - [Evolution of metric, mean curvature, and second fundamental form along MCF](mcf-curvature-evolution.md)
 - [Huisken's backward-heat-kernel monotonicity formula for MCF](huisken-monotonicity-formula.md)

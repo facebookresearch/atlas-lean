@@ -20,7 +20,8 @@ By Huisken's Type-I blow-up theorem (1990), parabolic rescalings around a Type I
 
 ## Depends on
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [Evolution of metric, mean curvature, and second fundamental form along MCF](mcf-curvature-evolution.md)
 - [Huisken's backward-heat-kernel monotonicity formula for MCF](huisken-monotonicity-formula.md)
 
