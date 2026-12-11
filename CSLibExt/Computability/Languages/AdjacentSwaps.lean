@@ -108,8 +108,9 @@ private theorem split_at_pair (u : List α) (i : ℕ) (hi : i + 1 < u.length) :
   refine ⟨u.take i, u[i], u[i + 1], u.drop (i + 2), ?_, List.length_take_of_le hi'.le⟩
   rw [List.getElem_cons_drop hi, List.getElem_cons_drop hi', List.take_append_drop]
 
-/-- **A word belongs to the one-swap image exactly when it has the form $xbay$ with $xaby$ in
-the original language.** Here $a,b$ are letters and $x,y$ are words, possibly empty.
+/-- **Membership in the one-swap image.** A word belongs to the one-swap image exactly when it has
+the form $xbay$ with $xaby$ in the original language. Here $a,b$ are letters and $x,y$ are words,
+possibly empty.
 
 Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
