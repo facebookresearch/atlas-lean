@@ -62,9 +62,40 @@ example (B n : ℕ) (x : List Bool) (t : Tm 0) (env : Fin n → ℕ)
     (h : Bounded B x t Fin.elim0) : Bounded B x (closed t) env :=
   (bounded_closed t x env).2 h
 
+/-! Derived forms. -/
+
+#guard eval (accV 1 : Tm (1 + 2)) [] ![5, 6, 7] = 7
+#guard eval (letT (const 4) (add (v 0) (v 1)) : Tm 1) [] ![3] = 7
+#guard eval (isSomeAt (v 0) : Tm 1) [] ![0] = 0
+#guard eval (isSomeAt (v 0) : Tm 1) [] ![3] = 1
+#guard eval bitT [true, false] ![0] = 1
+#guard eval bitT [true, false] ![1] = 0
+#guard eval bitT [true, false] ![5] = 0
+
+example : eval (ltb (v 0) (v 1) : Tm 2) [] ![2, 3] = (decide (2 < 3)).toNat := by
+  rw [eval_ltb_bool]; decide
+
+example (x : List Bool) : Bounded 5 x (letT (const 4) (v 0) : Tm 0) ![] :=
+  bounded_letT (by simp) (by simp)
+
+example (x : List Bool) : Bounded 5 x (isSomeAt (const 4) : Tm 0) ![] :=
+  bounded_isSomeAt (by simp) (by decide)
+
+example : Bounded 3 [true] bitT ![0] := bounded_bitT (by simp) (by decide)
+
+/-- The branch on `1 < 2` takes its first branch, so the other one may be unbounded. -/
+example (x : List Bool) :
+    Bounded 4 x (ite (ltb (const 1) (const 2)) (const 3) (const 9) : Tm 0) ![] :=
+  bounded_ite_ltb (by simp) (by simp) (by decide) (fun _ => by simp)
+    (fun h => absurd (by simp) h)
+
 end Cslib.Complexity.LogReg.Tests
 
 #print axioms Cslib.Complexity.LogReg.Tm.eval_lt
 #print axioms Cslib.Complexity.LogReg.Tm.bounded_rename
 #print axioms Cslib.Complexity.LogReg.Tm.bounded_app
 #print axioms Cslib.Complexity.LogReg.Tm.bounded_closed
+#print axioms Cslib.Complexity.LogReg.Tm.bounded_letT
+#print axioms Cslib.Complexity.LogReg.Tm.bounded_ite_ltb
+#print axioms Cslib.Complexity.LogReg.Tm.eval_bitT
+#print axioms Cslib.Complexity.LogReg.Tm.bounded_bitT

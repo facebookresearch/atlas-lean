@@ -17,7 +17,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # The dart graph as terms
 
-Terms of `Cslib.Complexity.USTCON.Program.Tm` for the dart graph of an instance
+Terms of `Cslib.Complexity.LogReg.Tm` for the dart graph of an instance
 (`Cslib.Complexity.USTCON.dartStep`): dart `k` is end `k mod 2` of edge `⌊k / 2⌋`, its value is
 the numeral in the span `endpointSpan x ⌊k / 2⌋ (k mod 2 ≠ 0)`, and the tests on darts compare
 spans bit by bit. On a decodable input these terms compute the functions of

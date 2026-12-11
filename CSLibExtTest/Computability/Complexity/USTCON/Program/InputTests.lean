@@ -59,10 +59,15 @@ private def x₂ : List Bool := delimit [false] ++ delimit [] ++ delimit [] ++ [
 #guard !fieldLt x₂ (targetSpan x₂) (vertexCountSpan x₂)
 #guard fieldEq x₂ (vertexCountSpan x₂) (targetSpan x₂)
 
+/-- On the sample instance, which decodes to an instance with two edges, the edge count term has
+the value `2`. -/
+example : eval edgeCountT x₀ ![] = 2 := eval_edgeCountT_of_bitDecode (bitDecode_bitEncode _) _
+
 end Cslib.Complexity.USTCON.Program.InputTests
 
 #print axioms Cslib.Complexity.USTCON.Program.eval_wellFormedT
 #print axioms Cslib.Complexity.USTCON.Program.eval_edgeCountT
+#print axioms Cslib.Complexity.USTCON.Program.eval_edgeCountT_of_bitDecode
 #print axioms Cslib.Complexity.USTCON.Program.eval_srcLtT_of_bitDecode
 #print axioms Cslib.Complexity.USTCON.Program.eval_tgtLtT_of_bitDecode
 #print axioms Cslib.Complexity.USTCON.Program.eval_srcEqTgtT_of_bitDecode

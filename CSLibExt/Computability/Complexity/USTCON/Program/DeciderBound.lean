@@ -64,10 +64,10 @@ theorem bounded_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
   have hargs : (fun i : Fin 2 => eval ((![levelsT d, app (walkLenT d) ![levelsT d]] :
       Fin 2 → Tm 0) i) x Fin.elim0) = ![ℓ, M] := by
     funext i; fin_cases i <;> simp [← hMeq, hℓ, numLevels]
-  refine bounded_app_of h0 (fun j => ?_) ?_
+  refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, ?_⟩
   · fin_cases j
     · exact bounded_levelsT hd1 (by omega)
-    · refine bounded_app_of h0 (fun j => ?_) (bounded_walkLenT _ ?_)
+    · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_walkLenT _ ?_⟩
       · fin_cases j; exact bounded_levelsT hd1 (by omega)
       · simp only [Fin.isValue, Matrix.cons_val_zero, eval_levelsT]
         have : 4 * Nat.clog 2 (2 * d ^ 2 * (2 * x.length) ^ 2) = ℓ := rfl
@@ -129,7 +129,7 @@ theorem bounded_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
         · have := (findUp_eq_some_iff.1
             (show findUp _ 0 (2 * E.length) = some c from hf)).2.1
           simp; omega
-      refine bounded_app_of h0 (fun j => ?_) ?_
+      refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, ?_⟩
       · fin_cases j
         · simp; omega
         · simp; omega
@@ -141,14 +141,14 @@ theorem bounded_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
         exact hsearch _ hc
   have bO : Bounded B x (app orT ![closed srcEq, ite (closed fd) (app (searchT d tg rot)
       ![v 0, v 1, sub (closed fd) (const 1)]) (const 0)] : Tm 2) ![ℓ, M] :=
-    bounded_app_of h0 (fun j => by fin_cases j; exacts [bE, bI])
-      (bounded_orT h1 (by simpa using eval_lt bE) (by simpa using eval_lt bI))
+    (bounded_app _ _ _ _).2 ⟨h0, fun j => (by fin_cases j; exacts [bE, bI]),
+      bounded_orT h1 (by simpa using eval_lt bE) (by simpa using eval_lt bI)⟩
   have bA : Bounded B x (app andT ![closed tgtLt, app orT ![closed srcEq,
       ite (closed fd) (app (searchT d tg rot) ![v 0, v 1, sub (closed fd) (const 1)])
         (const 0)]] : Tm 2) ![ℓ, M] :=
-    bounded_app_of h0 (fun j => by fin_cases j; exacts [bT, bO])
-      (bounded_andT h1 (by simpa using eval_lt bT) (by simpa using eval_lt bO))
-  exact bounded_app_of h0 (fun j => by fin_cases j; exacts [bS, bA])
-    (bounded_andT h1 (by simpa using eval_lt bS) (by simpa using eval_lt bA))
+    (bounded_app _ _ _ _).2 ⟨h0, fun j => (by fin_cases j; exacts [bT, bO]),
+      bounded_andT h1 (by simpa using eval_lt bT) (by simpa using eval_lt bO)⟩
+  exact (bounded_app _ _ _ _).2 ⟨h0, fun j => (by fin_cases j; exacts [bS, bA]),
+    bounded_andT h1 (by simpa using eval_lt bS) (by simpa using eval_lt bA)⟩
 
 end Cslib.Complexity.USTCON.Program

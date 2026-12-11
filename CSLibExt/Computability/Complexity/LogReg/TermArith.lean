@@ -31,6 +31,13 @@ sufficient condition for its evaluation to stay below a bound (`bounded_*`).
 * `Tm.mulT`, `Tm.divT`, `Tm.modT`, `Tm.powT`, `Tm.clogT`.
 * `Tm.mul`, `Tm.div`, `Tm.mod`: products, quotients and remainders of two terms.
 * `Tm.table f N`: the value `f r` for an argument `r < N`, by `N` nested branches.
+* `Tm.andAt`, `Tm.orAt`, `Tm.eqAt`, `Tm.notAt`: the tests applied to terms.
+
+## Main results
+
+* `Tm.eval_app1`, `Tm.eval_app2`, `Tm.bounded_app1`, `Tm.bounded_app2`: applications to one and
+  two arguments.
+* The `eval_*` and `bounded_*` lemmas of the terms above.
 -/
 
 @[expose] public section
@@ -40,6 +47,52 @@ namespace Cslib.Complexity.LogReg
 namespace Tm
 
 variable {B : ℕ} {x : List Bool}
+
+/-! ### Applications to one and two arguments -/
+
+/-- **Values of unary applications.** The value of `app t ![a]` is the value of `t` at
+`![a]` for the value `a` of the argument. -/
+theorem eval_app1 {n : ℕ} (t : Tm 1) (a : Tm n) (env : Fin n → ℕ) :
+    eval (app t ![a]) x env = eval t x ![eval a x env] := by
+  rw [eval_app]
+  congr 1
+  funext j
+  fin_cases j
+  rfl
+
+/-- **Values of binary applications.** The value of `app t ![a, c]` is the value of `t` at
+`![a, c]` for the values `a` and `c` of the arguments. -/
+theorem eval_app2 {n : ℕ} (t : Tm 2) (a c : Tm n) (env : Fin n → ℕ) :
+    eval (app t ![a, c]) x env = eval t x ![eval a x env, eval c x env] := by
+  rw [eval_app]
+  congr 1
+  funext j
+  fin_cases j <;> rfl
+
+/-- **Bounds of unary applications.** If `a` is bounded and `t` is bounded at its value, then
+`app t ![a]` is bounded. -/
+theorem bounded_app1 {n : ℕ} {t : Tm 1} {a : Tm n} {env : Fin n → ℕ}
+    (ha : Bounded B x a env) (ht : Bounded B x t ![eval a x env]) :
+    Bounded B x (app t ![a]) env := by
+  have e : (fun j => eval (![a] j) x env) = ![eval a x env] := by
+    funext j; fin_cases j; rfl
+  rw [bounded_app, e]
+  refine ⟨Nat.zero_lt_of_lt (eval_lt ha), fun j => ?_, ht⟩
+  fin_cases j
+  exact ha
+
+/-- **Bounds of binary applications.** If `a` and `c` are bounded and `t` is bounded at their
+values, then `app t ![a, c]` is bounded. -/
+theorem bounded_app2 {n : ℕ} {t : Tm 2} {a c : Tm n} {env : Fin n → ℕ}
+    (ha : Bounded B x a env) (hc : Bounded B x c env)
+    (ht : Bounded B x t ![eval a x env, eval c x env]) : Bounded B x (app t ![a, c]) env := by
+  have e : (fun j => eval (![a, c] j) x env) = ![eval a x env, eval c x env] := by
+    funext j; fin_cases j <;> rfl
+  rw [bounded_app, e]
+  refine ⟨Nat.zero_lt_of_lt (eval_lt ha), fun j => ?_, ht⟩
+  fin_cases j
+  · exact ha
+  · exact hc
 
 /-! ### Tests -/
 
@@ -98,6 +151,107 @@ theorem bounded_eqT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : en
   have h0 : 0 < B := by omega
   by_cases h : env 0 < env 1 <;> by_cases h' : env 1 < env 0 <;>
     simp [eqT, h, h', ha, hb, h1, h0]
+
+/-! ### Connectives of terms -/
+
+/-- **Conjunctions as Booleans.** On values `p.toNat` and `q.toNat`, the value of `andT` is
+`(p && q).toNat`. -/
+theorem toNat_and (p q : Bool) :
+    (if p.toNat ≠ 0 ∧ q.toNat ≠ 0 then 1 else 0) = (p && q).toNat := by
+  cases p <;> cases q <;> rfl
+
+/-- **Disjunctions as Booleans.** On values `p.toNat` and `q.toNat`, the value of `orT` is
+`(p || q).toNat`. -/
+theorem toNat_or (p q : Bool) :
+    (if p.toNat = 0 ∧ q.toNat = 0 then 0 else 1) = (p || q).toNat := by
+  cases p <;> cases q <;> rfl
+
+/-- **Conjunction of terms.** `andAt a b = app andT ![a, b]`: `1` if both values are nonzero,
+else `0`. -/
+def andAt {n : ℕ} (a b : Tm n) : Tm n := app andT ![a, b]
+
+/-- **Values of conjunctions.** If `a` and `b` have the values `p.toNat` and `q.toNat`, then
+`andAt a b` has the value `(p && q).toNat`. -/
+theorem eval_andAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} {p q : Bool}
+    (ha : eval a x env = p.toNat) (hb : eval b x env = q.toNat) :
+    eval (andAt a b) x env = (p && q).toNat := by
+  simp only [andAt, eval_app, eval_andT]
+  change (if eval a x env ≠ 0 ∧ eval b x env ≠ 0 then 1 else 0) = _
+  rw [ha, hb]; cases p <;> cases q <;> simp
+
+/-- **Bounds of conjunctions.** If `a` and `b` are bounded and `1 < B`, then `andAt a b` is
+bounded. -/
+theorem bounded_andAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
+    (hb : Bounded B x b env) (h1 : 1 < B) : Bounded B x (andAt a b) env := by
+  rw [andAt, bounded_app]
+  refine ⟨by omega, fun j => ?_, bounded_andT h1 (eval_lt ha) (eval_lt hb)⟩
+  fin_cases j
+  · exact ha
+  · exact hb
+
+/-- **Disjunction of terms.** `orAt a b = app orT ![a, b]`: `0` if both values are `0`, else
+`1`. -/
+def orAt {n : ℕ} (a b : Tm n) : Tm n := app orT ![a, b]
+
+/-- **Values of disjunctions.** If `a` and `b` have the values `p.toNat` and `q.toNat`, then
+`orAt a b` has the value `(p || q).toNat`. -/
+theorem eval_orAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} {p q : Bool}
+    (ha : eval a x env = p.toNat) (hb : eval b x env = q.toNat) :
+    eval (orAt a b) x env = (p || q).toNat := by
+  simp only [orAt, eval_app, eval_orT]
+  change (if eval a x env = 0 ∧ eval b x env = 0 then 0 else 1) = _
+  rw [ha, hb]; cases p <;> cases q <;> simp
+
+/-- **Bounds of disjunctions.** If `a` and `b` are bounded and `1 < B`, then `orAt a b` is
+bounded. -/
+theorem bounded_orAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
+    (hb : Bounded B x b env) (h1 : 1 < B) : Bounded B x (orAt a b) env := by
+  rw [orAt, bounded_app]
+  refine ⟨by omega, fun j => ?_, bounded_orT h1 (eval_lt ha) (eval_lt hb)⟩
+  fin_cases j
+  · exact ha
+  · exact hb
+
+/-- **Equality test of terms.** `eqAt a b = app eqT ![a, b]`: `1` if the two values are equal,
+else `0`. -/
+def eqAt {n : ℕ} (a b : Tm n) : Tm n := app eqT ![a, b]
+
+/-- **Values of equality tests.** The value of `eqAt a b` is `(decide (a = b)).toNat` for the
+values `a` and `b` of the two terms. -/
+@[simp] theorem eval_eqAt {n : ℕ} (a b : Tm n) (x : List Bool) (env : Fin n → ℕ) :
+    eval (eqAt a b) x env = (decide (eval a x env = eval b x env)).toNat := by
+  simp only [eqAt, eval_app, eval_eqT]
+  change (if eval a x env = eval b x env then 1 else 0) = _
+  by_cases h : eval a x env = eval b x env <;> simp [h]
+
+/-- **Bounds of equality tests.** If `a` and `b` are bounded and `1 < B`, then `eqAt a b` is
+bounded. -/
+theorem bounded_eqAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
+    (hb : Bounded B x b env) (h1 : 1 < B) : Bounded B x (eqAt a b) env := by
+  rw [eqAt, bounded_app]
+  refine ⟨by omega, fun j => ?_, bounded_eqT h1 (eval_lt ha) (eval_lt hb)⟩
+  fin_cases j
+  · exact ha
+  · exact hb
+
+/-- **Negation of a term.** `notAt a = app notT ![a]`: `1` if the value is `0`, else `0`. -/
+def notAt {n : ℕ} (a : Tm n) : Tm n := app notT ![a]
+
+/-- **Values of negations.** If `a` has the value `p.toNat`, then `notAt a` has the value
+`(!p).toNat`. -/
+theorem eval_notAt {n : ℕ} {a : Tm n} {env : Fin n → ℕ} {p : Bool}
+    (ha : eval a x env = p.toNat) : eval (notAt a) x env = (!p).toNat := by
+  simp only [notAt, eval_app, eval_notT]
+  change (if eval a x env = 0 then 1 else 0) = _
+  rw [ha]; cases p <;> simp
+
+/-- **Bounds of negations.** If `a` is bounded and `1 < B`, then `notAt a` is bounded. -/
+theorem bounded_notAt {n : ℕ} {a : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
+    (h1 : 1 < B) : Bounded B x (notAt a) env := by
+  rw [notAt, bounded_app]
+  refine ⟨by omega, fun j => ?_, bounded_notT h1 (eval_lt ha)⟩
+  fin_cases j
+  exact ha
 
 /-! ### Multiplication -/
 
@@ -449,19 +603,6 @@ that unification does not unfold it. -/
     eval (mod a b) x env = eval a x env % eval b x env := by
   simp [mod]
 
-/-- **Bounds of binary applications.** If `a` and `c` are bounded and `t` is bounded at their
-values, then `app t ![a, c]` is bounded. -/
-private theorem bounded_app_two {n : ℕ} {t : Tm 2} {a c : Tm n} {env : Fin n → ℕ}
-    (ha : Bounded B x a env) (hc : Bounded B x c env)
-    (ht : Bounded B x t ![eval a x env, eval c x env]) : Bounded B x (app t ![a, c]) env := by
-  have e : (fun j => eval (![a, c] j) x env) = ![eval a x env, eval c x env] := by
-    funext j; fin_cases j <;> rfl
-  rw [bounded_app, e]
-  refine ⟨Nat.zero_lt_of_lt (eval_lt ha), fun j => ?_, ht⟩
-  fin_cases j
-  · exact ha
-  · exact hc
-
 /-- **Bounds of products.** `mul a b` is bounded iff `a` and `b` are and `a * b < B`. -/
 @[simp] theorem bounded_mul {n : ℕ} (a b : Tm n) (env : Fin n → ℕ) :
     Bounded B x (mul a b) env ↔
@@ -473,7 +614,7 @@ private theorem bounded_app_two {n : ℕ} {t : Tm 2} {a c : Tm n} {env : Fin n �
     rw [bounded_app] at h
     exact ⟨h.2.1 0, h.2.1 1, this⟩
   · unfold mul
-    exact bounded_app_two ha hb (bounded_mulT (by simpa using eval_lt ha)
+    exact bounded_app2 ha hb (bounded_mulT (by simpa using eval_lt ha)
       (by simpa using eval_lt hb) (by simpa using h))
 
 /-- **Bounds of quotients.** If `a` and `b` are bounded and `1 < B`, then `div a b` is
@@ -481,7 +622,7 @@ bounded. -/
 theorem bounded_div {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
     (hb : Bounded B x b env) (h1 : 1 < B) : Bounded B x (div a b) env := by
   unfold div
-  exact bounded_app_two ha hb (bounded_divT h1 (by simpa using eval_lt ha)
+  exact bounded_app2 ha hb (bounded_divT h1 (by simpa using eval_lt ha)
     (by simpa using eval_lt hb))
 
 /-- **Bounds of remainders.** If `a` and `b` are bounded and `1 < B`, then `mod a b` is
@@ -489,7 +630,7 @@ bounded. -/
 theorem bounded_mod {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
     (hb : Bounded B x b env) (h1 : 1 < B) : Bounded B x (mod a b) env := by
   unfold mod
-  exact bounded_app_two ha hb (bounded_modT h1 (by simpa using eval_lt ha)
+  exact bounded_app2 ha hb (bounded_modT h1 (by simpa using eval_lt ha)
     (by simpa using eval_lt hb))
 
 end Tm

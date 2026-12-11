@@ -30,11 +30,11 @@ example : PolynomiallyBounded fun n => Nat.log 2 (n + 1) + 5 :=
 
 /-- The identity has a polynomial bound `2 ^ (k (⌊log₂ (n + 1)⌋ + 1))`. -/
 example : ∃ k, ∀ n, n ≤ 2 ^ (k * (Nat.log 2 (n + 1) + 1)) :=
-  polynomiallyBounded_iff_le_two_pow.1 PolynomiallyBounded.id
+  PolynomiallyBounded.iff_le_two_pow.1 PolynomiallyBounded.id
 
 end Cslib.Complexity.LogReg.Tests
 
-#print axioms Cslib.Complexity.LogReg.polynomiallyBounded_iff_le_two_pow
+#print axioms Cslib.PolynomiallyBounded.iff_le_two_pow
 #print axioms Cslib.Complexity.LogReg.LogBound.clog
 #print axioms Cslib.Complexity.LogReg.LogBound.pow
 #print axioms Cslib.PolynomiallyBounded.exists_le_two_pow_log

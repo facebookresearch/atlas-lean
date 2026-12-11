@@ -124,16 +124,10 @@ structure DeciderSpec {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
     bitDecode (α := ℕ × List (ℕ × ℕ) × ℕ × ℕ) x = some (n, E, s, t) →
     DecodedSpec hd H srcLt tgtLt srcEq fd tg rot x B n E s t
 
-theorem toNat_and (p q : Bool) : (if p.toNat ≠ 0 ∧ q.toNat ≠ 0 then 1 else 0) = (p && q).toNat := by
-  cases p <;> cases q <;> rfl
-
-theorem toNat_or (p q : Bool) : (if p.toNat = 0 ∧ q.toNat = 0 then 0 else 1) = (p || q).toNat := by
-  cases p <;> cases q <;> rfl
-
 /-- **Walks through vertex numbers.** If `R` computes the rotation of `G` on the vertex numbers
 `enc` and the label numbers `num`, folding `R` over the label numbers of `ls` from `enc w` gives
 `enc` of the end of the walk from `w` along `ls`. -/
-theorem foldl_enc {V L : Type*} (G : RotationMap V L) (enc : V → ℕ) (R : ℕ → ℕ → ℕ)
+private theorem foldl_enc {V L : Type*} (G : RotationMap V L) (enc : V → ℕ) (R : ℕ → ℕ → ℕ)
     (num : L → ℕ) (hR : ∀ w l, R (enc w) (num l) = enc (G.rot (w, l)).1) :
     ∀ (ls : List L) (w : V), (ls.map num).foldl R (enc w) = enc (G.walkEnd w ls)
   | [], _ => rfl

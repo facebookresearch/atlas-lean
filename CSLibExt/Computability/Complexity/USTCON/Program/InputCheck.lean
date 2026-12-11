@@ -15,7 +15,7 @@ import Mathlib.Data.Fintype.Basic
 /-!
 # The checks of an instance as terms
 
-Terms of `Cslib.Complexity.USTCON.Program.Tm`, built from the spans of `Program.Input`, that
+Terms of `Cslib.Complexity.LogReg.Tm`, built from the spans of `Program.Input`, that
 compare numerals bit by bit (`BitstringSpan.fieldEq`, `BitstringSpan.fieldLt`), count the edges
 (`edgeCount`), check well-formedness (`wellFormed`), and compare the source and target with the
 vertex count and with each other.
@@ -460,16 +460,11 @@ theorem all_range_eq_findUp (Q : ℕ → Bool) (c : ℕ) :
   rw [Bool.eq_iff_iff, decide_eq_true_iff, findUp_eq_none_iff]
   simp [List.all_eq_true]
 
-/-- **Success of a scan as a term.** `1` if the value is nonzero (`optEnc` of `some`). -/
-def isSomeAt {n : ℕ} (a : Tm n) : Tm n := ltb (const 0) a
-
-theorem eval_isSomeAt {n : ℕ} {a : Tm n} {env : Fin n → ℕ} {o : Option ℕ}
+/-- **Nonzero tests of coded options.** If `a` has the value `optEnc o`, then `isSomeAt a` has
+the value `o.isSome.toNat`. -/
+theorem eval_isSomeAt_optEnc {n : ℕ} {a : Tm n} {env : Fin n → ℕ} {o : Option ℕ}
     (h : eval a x env = optEnc o) : eval (isSomeAt a) x env = o.isSome.toNat := by
-  rw [isSomeAt, eval_ltb_bool, eval_const, h]; cases o <;> simp
-
-theorem bounded_isSomeAt {n : ℕ} {a : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
-    (h1 : 1 < B) : Bounded B x (isSomeAt a) env := by
-  rw [isSomeAt, bounded_ltb, bounded_const]; exact ⟨by omega, ha, h1⟩
+  rw [eval_isSomeAt, h]; cases o <;> simp
 
 /-- **Failure of the per-edge test.** `1` if the edge remainder or the edge block at the edge
 index in variable `n` is not a self-delimiting block (the negated per-edge test of
@@ -483,8 +478,8 @@ theorem eval_notEdgeOkT {n : ℕ} (env : Fin n → ℕ) (acc : Fin 2 → ℕ) :
       (!((blockLen? x (edgeRest x (acc 0))).isSome &&
         (blockLen? x (edgeBlock x (acc 0))).isSome)).toNat :=
   eval_notAt (eval_andAt
-    (eval_isSomeAt (by rw [eval_blockLenAt, evalSpan_edgeRestT, eval_accV]))
-    (eval_isSomeAt (by rw [eval_blockLenAt, evalSpan_edgeBlockT, eval_accV])))
+    (eval_isSomeAt_optEnc (by rw [eval_blockLenAt, evalSpan_edgeRestT, eval_accV]))
+    (eval_isSomeAt_optEnc (by rw [eval_blockLenAt, evalSpan_edgeBlockT, eval_accV])))
 
 /-- **Well-formedness as a term.** -/
 def wellFormedT : Tm 0 :=
@@ -497,8 +492,8 @@ def wellFormedT : Tm 0 :=
 theorem eval_wellFormedT (env : Fin 0 → ℕ) :
     eval wellFormedT x env = (wellFormed x).toNat := by
   rw [wellFormed, all_range_eq_findUp]
-  refine eval_andAt (eval_andAt (eval_andAt (eval_isSomeAt ?_) (eval_isSomeAt ?_))
-    (eval_isSomeAt ?_)) ?_
+  refine eval_andAt (eval_andAt (eval_andAt (eval_isSomeAt_optEnc ?_) (eval_isSomeAt_optEnc ?_))
+    (eval_isSomeAt_optEnc ?_)) ?_
   · rw [eval_blockLenAt, evalSpan_wholeT]
   · rw [eval_blockLenAt, evalSpan_afterVertexCountT]
   · rw [eval_blockLenAt, evalSpan_afterEdgesT]

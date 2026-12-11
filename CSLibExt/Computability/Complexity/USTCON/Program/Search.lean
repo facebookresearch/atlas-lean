@@ -190,11 +190,6 @@ theorem orbit_searchT (d : ℕ) (tg : Tm 1) (rot : Tm 3) (x : List Bool) (env : 
 
 /-! ### Bounds -/
 
-theorem bounded_app_of {B n k : ℕ} {x : List Bool} {t : Tm k} {args : Fin k → Tm n}
-    {env : Fin n → ℕ} (h0 : 0 < B) (ha : ∀ j, Bounded B x (args j) env)
-    (ht : Bounded B x t fun j => eval (args j) x env) : Bounded B x (app t args) env :=
-  (bounded_app t args x env).2 ⟨h0, ha, ht⟩
-
 /-- **Bound for the number of levels.** -/
 theorem bounded_levelsT {d B : ℕ} {x : List Bool} (hd : 1 ≤ d)
     (hB : 8 * (2 * d ^ 2 * (2 * x.length) ^ 2) + 8 * x.length + 8 * d ^ 2 + 16 < B) :
@@ -208,17 +203,17 @@ theorem bounded_levelsT {d B : ℕ} {x : List Bool} (hd : 1 ≤ d)
   have h0 : 0 < B := by omega
   have h1 : 1 < B := by omega
   unfold levelsT
-  refine bounded_app_of h0 (fun j => ?_) (bounded_mulT ?_ ?_ ?_)
+  refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_mulT ?_ ?_ ?_⟩
   · fin_cases j
     · simp; omega
-    · refine bounded_app_of h0 (fun j => ?_) (bounded_clogT h1 ?_)
+    · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_clogT h1 ?_⟩
       · fin_cases j
-        refine bounded_app_of h0 (fun j => ?_) (bounded_mulT ?_ ?_ ?_)
+        refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_mulT ?_ ?_ ?_⟩
         · fin_cases j
           · simp; omega
-          · refine bounded_app_of h0 (fun j => ?_) (bounded_powT h1 ?_ ?_ ?_)
+          · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_powT h1 ?_ ?_ ?_⟩
             · fin_cases j
-              · refine bounded_app_of h0 (fun j => ?_) (bounded_mulT ?_ ?_ ?_)
+              · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_mulT ?_ ?_ ?_⟩
                 · fin_cases j <;> simp <;> omega
                 all_goals simp; omega
               · simp; omega
@@ -238,14 +233,14 @@ theorem bounded_walkLenT {d B : ℕ} {x : List Bool} (env : Fin 1 → ℕ)
   have h1 : 1 < B := by omega
   unfold walkLenT
   refine (bounded_add _ _ _).2 ⟨?_, by simp; omega, by simp; omega⟩
-  refine bounded_app_of h0 (fun j => ?_) (bounded_clogT h1 ?_)
+  refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_clogT h1 ?_⟩
   · fin_cases j
-    refine bounded_app_of h0 (fun j => ?_) (bounded_mulT ?_ ?_ ?_)
+    refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_mulT ?_ ?_ ?_⟩
     · fin_cases j
-      · refine bounded_app_of h0 (fun j => ?_) (bounded_mulT ?_ ?_ ?_)
+      · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_mulT ?_ ?_ ?_⟩
         · fin_cases j <;> simp <;> omega
         all_goals simp; omega
-      · refine bounded_app_of h0 (fun j => ?_) (bounded_powT h1 ?_ ?_ ?_)
+      · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_powT h1 ?_ ?_ ?_⟩
         · fin_cases j <;> simp <;> omega
         all_goals simp; omega
     all_goals simp; omega
@@ -274,10 +269,10 @@ theorem bounded_walkT {d B : ℕ} {x : List Bool} (rot : Tm 3) (env : Fin 4 → 
   · fin_cases j
     · simp [walkInit]; omega
     · simp only [walkInit]
-      refine bounded_app_of h0 (fun j => ?_) (bounded_mulT ?_ ?_ ?_)
+      refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_mulT ?_ ?_ ?_⟩
       · fin_cases j
         · simp; omega
-        · refine bounded_app_of h0 (fun j => ?_) (bounded_powT h1 ?_ ?_ ?_)
+        · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_powT h1 ?_ ?_ ?_⟩
           · fin_cases j <;> simp <;> omega
           all_goals simp; omega
       all_goals simp; omega
@@ -288,19 +283,19 @@ theorem bounded_walkT {d B : ℕ} {x : List Bool} (rot : Tm 3) (env : Fin 4 → 
     fin_cases j
     · have hps1' : (d * d) ^ s * (d * d) < B := by rw [← pow_succ]; omega
       simp only [walkStep]
-      refine bounded_app_of h0 (fun j => ?_) (bounded_mulT ?_ ?_ ?_)
+      refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_mulT ?_ ?_ ?_⟩
       · fin_cases j <;> simp <;> omega
       all_goals simp; omega
     · simp only [walkStep]
       have hq : env 3 / (d * d) ^ s ≤ env 3 := Nat.div_le_self _ _
       have hr : env 3 / (d * d) ^ s % (d * d) < d * d := Nat.mod_lt _ (by omega)
-      refine bounded_app_of h0 (fun j => ?_) ?_
+      refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, ?_⟩
       · fin_cases j
         · simp; omega
         · simp; omega
-        · refine bounded_app_of h0 (fun j => ?_) (bounded_modT h1 ?_ ?_)
+        · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_modT h1 ?_ ?_⟩
           · fin_cases j
-            · refine bounded_app_of h0 (fun j => ?_) (bounded_divT h1 ?_ ?_)
+            · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_divT h1 ?_ ?_⟩
               · fin_cases j <;> simp <;> omega
               all_goals simp; omega
             · simp; omega
@@ -336,16 +331,16 @@ theorem bounded_checkT {d B : ℕ} {x : List Bool} (tg : Tm 1) (rot : Tm 3) (env
   have hw := bounded_walkT rot env hd hB hR hV
   have hwv := hV (env 1) le_rfl
   unfold checkT
-  refine bounded_app_of h0 (fun j => ?_) ?_
+  refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, ?_⟩
   · fin_cases j
-    refine bounded_app_of h0 (fun j => ?_) (bounded_divT h1 ?_ ?_)
+    refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_divT h1 ?_ ?_⟩
     · fin_cases j
-      · refine bounded_app_of h0 (fun j => ?_) ?_
+      · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, ?_⟩
         · fin_cases j <;> simp <;> omega
         · have e : (fun j => eval ((![v 0, v 1, v 2, v 3] : Fin 4 → Tm 4) j) x env) = env := by
             funext j; fin_cases j <;> rfl
           rw [e]; exact hw
-      · refine bounded_app_of h0 (fun j => ?_) (bounded_powT h1 ?_ ?_ ?_)
+      · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_powT h1 ?_ ?_ ?_⟩
         · fin_cases j <;> simp <;> omega
         all_goals simp; omega
     · simp only [Fin.isValue, Matrix.cons_val_zero, eval_app, eval_walkT, eval_v, Fin.zero_eta,
@@ -378,7 +373,7 @@ theorem bounded_searchT {d B : ℕ} {x : List Bool} (tg : Tm 1) (rot : Tm 3) (en
     unfold searchFound; split <;> omega
   simp only [searchT, bounded_iter, orbit_searchT]
   refine ⟨?_, fun j => by fin_cases j <;> simp <;> omega, fun s hs j => ?_, ?_⟩
-  · refine bounded_app_of h0 (fun j => ?_) (bounded_powT h1 ?_ ?_ ?_)
+  · refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_powT h1 ?_ ?_ ?_⟩
     · fin_cases j <;> simp <;> omega
     all_goals simp; omega
   · have hs' : s < (d * d) ^ env 1 := by simpa using hs
@@ -387,11 +382,11 @@ theorem bounded_searchT {d B : ℕ} {x : List Bool} (tg : Tm 1) (rot : Tm 3) (en
     fin_cases j
     · simp [searchStep]; omega
     · simp only [searchStep]
-      refine bounded_app_of h0 (fun j => ?_) (bounded_orT h1 ?_ ?_)
+      refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, bounded_orT h1 ?_ ?_⟩
       · fin_cases j
         · simp; have := hF (fun u => eval (checkT d tg rot) x ![env 0, env 1, env 2, u]) s; omega
         · simp only [Fin.mk_one, Matrix.cons_val_one]
-          refine bounded_app_of h0 (fun j => ?_) ?_
+          refine (bounded_app _ _ _ _).2 ⟨h0, fun j => ?_, ?_⟩
           · fin_cases j <;> simp <;> omega
           · rw [args_searchStep]; exact hcs
       · simp; have := hF (fun u => eval (checkT d tg rot) x ![env 0, env 1, env 2, u]) s; omega
