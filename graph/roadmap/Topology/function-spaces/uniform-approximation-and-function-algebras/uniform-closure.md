@@ -15,4 +15,4 @@ None.
 
 ## Sources
 
-- Jiří Lebl, *Basic Analysis II: Introduction to Real Analysis, Volume II*, v6.3, §11.7, Proposition 11.7.6 and the paragraph preceding it, p. 184. <https://www.jirka.org/ra/>.
+- Jiří Lebl, *Basic Analysis II: Introduction to Real Analysis, Volume II*, v6.3, §11.7, Proposition 11.7.6, p. 184; its proof is posed as an exercise in the preceding paragraph. <https://www.jirka.org/ra/>.
