@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import MathlibExt.LinearAlgebra.Matrix.RealJordanForm
+public import MathlibExt.LinearAlgebra.Matrix.RealSimilarity
 
 /-! # Real Jordan canonical form -/
 
@@ -95,16 +96,5 @@ public theorem_wanted real_jordan_form {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ
             multiplicity blocks (.pair a b k) ∧
           complexMultiplicity size root ((a : ℂ) - b * Complex.I) k =
             multiplicity blocks (.pair a b k)
-
-/-- **Real descent of similarity.** Two real square matrices that are similar after
-extending scalars to `ℂ` are already similar over `ℝ`.
-
-Source: J. Labute, *The real Jordan canonical form and the rational canonical form*,
-MATH 251, Corollary 1. -/
-public theorem_wanted real_similarity_of_complex_similarity {n : ℕ}
-    (A B : Matrix (Fin n) (Fin n) ℝ)
-    (h : ∃ P : (Matrix (Fin n) (Fin n) ℂ)ˣ,
-      A.map Complex.ofRealHom * P.val = P.val * B.map Complex.ofRealHom) :
-    ∃ P : (Matrix (Fin n) (Fin n) ℝ)ˣ, A * P.val = P.val * B
 
 end WantedExt.LinearAlgebra.RealJordanFormWanted

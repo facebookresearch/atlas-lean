@@ -14,4 +14,4 @@ Statement prerequisites:
 
 ## Sources
 
-- Conrad J. Burden and Robert C. Griffiths, "The stationary and quasi-stationary properties of neutral multi-type branching process diffusions", *Stochastic Models* 39 (2023), 185–218, <https://doi.org/10.1080/15326349.2022.2083167>. Numbering as in the preprint arXiv:2107.13197v3, <https://arxiv.org/abs/2107.13197v3>: Remark 1 (Section 5).
+- Conrad J. Burden and Robert C. Griffiths, "The stationary and quasi-stationary properties of neutral multi-type branching process diffusions", *Stochastic Models* 39 (2023), 185–218, <https://doi.org/10.1080/15326349.2022.2083167>. Numbering as in the preprint arXiv:2107.13197v3, <https://arxiv.org/abs/2107.13197v3>: Theorem 1, Eqs. (30)–(31) (the leading term $\zeta_0$ of the expansion of $\zeta$ as $\theta \to 0$), and Remark 1 (Section 5) (the inverse Laplace transform of $\zeta_0$, an exponential law on each axis).
