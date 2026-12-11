@@ -99,8 +99,10 @@ private theorem even_factorization (m : ℕ) :
     rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega]
     exact h.trans (Nat.mul_comm _ _)
 
-/-- For `n = m+1` leaves and `k ≤ m` prescribed reticulation labels, the fixed-label weight is
-`(2m)! / (2^m (m−k)!)`. The natural quotient is exact.
+/-- For `n = m+1` leaves, multiplying the component count for `k` prescribed reticulation
+labels by `2^m (m−k)!` gives `(2m)!`, so the natural quotient is exact.
+
+Hypothesis: `k ≤ m`.
 
 Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, (6) and Prop. 17(i),
 https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
@@ -117,8 +119,10 @@ Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, (6),
 https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
 def oneComponentCount (n k : ℕ) : ℕ := n.choose k * fixedLabelCount n k
 
-/-- For `n = m+1` and `k ≤ m`, the one-component count is the binomial choice of `k` labels
-times `(2m)! / (2^m (m−k)!)`.
+/-- For `n = m+1` leaves, the one-component count is the binomial choice of `k` labels times
+`(2m)! / (2^m (m−k)!)`.
+
+Hypothesis: `k ≤ m`.
 
 Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, Proposition 17(i),
 https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
