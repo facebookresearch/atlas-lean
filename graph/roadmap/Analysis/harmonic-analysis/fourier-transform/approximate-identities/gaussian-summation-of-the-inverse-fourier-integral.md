@@ -34,7 +34,7 @@ The function on the right is continuous, tends to zero as $|x|\to\infty$, and eq
 
 ## Expansion
 
-Attach the Euclidean Riemann–Lebesgue lemma and the $L^1$ approximate-identity limit for Gaussian convolution used to identify the continuous limit with $f$ almost everywhere in Driver’s proof of Theorem 32.12 (p. 689; Theorem 11.21(1), p. 269, and Lemma 11.28, p. 271).
+Attach the Euclidean Riemann–Lebesgue lemma, convergence of Gaussian convolution in $L^1(\mathbb R^n)$, and extraction of a subsequence converging almost everywhere to the $L^1$ limit (Driver, Lemma 11.28, Theorem 11.21(1), and Lemma 10.14 with Theorem 10.16, used for the identification in Theorem 32.12).
 
 ## Sources
 
