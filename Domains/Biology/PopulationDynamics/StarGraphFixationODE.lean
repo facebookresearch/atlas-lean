@@ -56,7 +56,7 @@ fitnesses and `W=1-z+xzψ₁(t)`. The centre-flip coefficients are `zD/(W+zD)` f
 and `zB/(DW+zB)` for a resident centre. These are conditional probabilities on nonabsorbing rows
 with `z=1/N`, `N≥2`, and positive fitnesses. Division by zero elsewhere is totalized to zero.
 Sources: da Silva and Souza, arXiv:2209.04572v2, §2.2, equations (1), (3). -/
-def flip (ψ₁ ψ₂ : ℝ → ℝ) (z : ℝ) (b : Bool) (k : ℕ) : ℝ :=
+def centerFlip (ψ₁ ψ₂ : ℝ → ℝ) (z : ℝ) (b : Bool) (k : ℕ) : ℝ :=
   let x := (k : ℝ) * z
   let t := ((if b then k + 1 else k : ℕ) : ℝ) * z
   let B := 1 + z * ψ₁ t
@@ -66,7 +66,7 @@ def flip (ψ₁ ψ₂ : ℝ → ℝ) (z : ℝ) (b : Bool) (k : ℕ) : ℝ :=
 
 /-- The index of the state with `k` mutant leaves on a grid with `m` leaves is `min(k,m)`.
 Sources: derived here to extend the finite grid of da Silva and Souza, arXiv:2209.04572v2, §2.2. -/
-def ix (m k : ℕ) : Fin (m + 1) := ⟨min k m, by omega⟩
+def leafIndex (m k : ℕ) : Fin (m + 1) := ⟨min k m, by omega⟩
 
 private def atom {X : Type*} [DecidableEq X] (a t : X) : ℝ := if t = a then 1 else 0
 
@@ -75,7 +75,7 @@ private def mix {X : Type*} [DecidableEq X] (q : ℝ) (a b t : X) : ℝ :=
 
 /-- For `m` leaves, the jump kernel on centre type and leaf count has two absorbing rows: resident
 centre with zero mutant leaves and mutant centre with `m` mutant leaves. Else it flips the centre
-with coefficient `flip` and, with complementary coefficient, increases the count for a mutant
+with coefficient `centerFlip` and, with complementary coefficient, increases the count for a mutant
 centre or decreases it for a resident centre. It is a transition matrix when `m≥1` and the
 relative birth and death fitnesses are positive on the frequency grid.
 Sources: da Silva and Souza, arXiv:2209.04572v2, §2.2, matrix following equation (3). -/
@@ -84,10 +84,10 @@ def jumpMatrix (ψ₁ ψ₂ : ℝ → ℝ) (m : ℕ) : Matrix (Bool × Fin (m + 
   let mix (q : ℝ) (a b t : Bool × Fin (m + 1)) := q * atom a t + (1 - q) * atom b t
   fun s t => if s.1 then
     if s.2.val < m then
-      mix (flip ψ₁ ψ₂ (mesh m) true s.2.val) (false, s.2) (true, ix m (s.2.val + 1)) t
+      mix (centerFlip ψ₁ ψ₂ (mesh m) true s.2.val) (false, s.2) (true, leafIndex m (s.2.val + 1)) t
     else atom (true, s.2) t
   else if 0 < s.2.val then
-    mix (flip ψ₁ ψ₂ (mesh m) false s.2.val) (true, s.2) (false, ix m (s.2.val - 1)) t
+    mix (centerFlip ψ₁ ψ₂ (mesh m) false s.2.val) (true, s.2) (false, leafIndex m (s.2.val - 1)) t
   else atom (false, s.2) t
 
 /-- For a star with `m` leaves, from centre type `b` (`true` = mutant) and `k≤m` mutant leaves,
@@ -95,7 +95,7 @@ take the limit of the all-mutant entry of the powers of the jump matrix. For pos
 and `m≥1` this is the fixation probability. Indices `k>m` are truncated to `m`.
 Sources: da Silva and Souza, arXiv:2209.04572v2, §2.2; the all-mutant state is absorbing. -/
 def fixation (ψ₁ ψ₂ : ℝ → ℝ) (m : ℕ) (b : Bool) (k : ℕ) : ℝ :=
-  limUnder atTop fun n : ℕ => (jumpMatrix ψ₁ ψ₂ m ^ n) (b, ix m k) (true, ix m m)
+  limUnder atTop fun n : ℕ => (jumpMatrix ψ₁ ψ₂ m ^ n) (b, leafIndex m k) (true, leafIndex m m)
 
 private theorem sum_mix {X : Type*} [Fintype X] [DecidableEq X] (q : ℝ) (a b : X) (f : X → ℝ) :
     ∑ t, mix q a b t * f t = q * f a + (1 - q) * f b := by
@@ -104,10 +104,11 @@ private theorem sum_mix {X : Type*} [Fintype X] [DecidableEq X] (q : ℝ) (a b :
 private theorem jump_apply (ψ₁ ψ₂ : ℝ → ℝ) (m : ℕ) (s t : Bool × Fin (m + 1)) :
     jumpMatrix ψ₁ ψ₂ m s t = if s.1 then
       if s.2.val < m then
-        mix (flip ψ₁ ψ₂ (mesh m) true s.2.val) (false, s.2) (true, ix m (s.2.val + 1)) t
+        mix (centerFlip ψ₁ ψ₂ (mesh m) true s.2.val) (false, s.2)
+          (true, leafIndex m (s.2.val + 1)) t
       else atom (true, s.2) t
     else if 0 < s.2.val then
-      mix (flip ψ₁ ψ₂ (mesh m) false s.2.val) (true, s.2) (false, ix m (s.2.val - 1)) t
+      mix (centerFlip ψ₁ ψ₂ (mesh m) false s.2.val) (true, s.2) (false, leafIndex m (s.2.val - 1)) t
     else atom (false, s.2) t := rfl
 
 private theorem mesh_pos (m : ℕ) : 0 < mesh m := by unfold mesh; positivity
@@ -123,18 +124,18 @@ fitnesses `B=1+zψ₁((k+1)z)`, `D=1+zψ₂((k+1)z)`. Both states on this edge h
 so the total death weight is `T=jD+m-k`. With a mutant centre the two change probabilities are
 `(D/T)(m-k)/S` and `(m-k)/T`, where `S=m-k+kB` is the leaves' total birth weight. With a resident
 centre they are `(1/T)jB/R` and `jD/T`, where `R=m-j+jB`. In each case dividing the centre-flip
-probability by the sum of the two change probabilities gives the grid coefficient `flip`.
+probability by the sum of the two change probabilities gives the grid coefficient `centerFlip`.
 Sources: da Silva and Souza, arXiv:2209.04572v2, §2.2, death-birth update rule and equation (3).
 -/
-theorem flip_eq_conditional {ψ₁ ψ₂ : ℝ → ℝ} {m k : ℕ} (hk : k < m)
+theorem centerFlip_eq_conditional {ψ₁ ψ₂ : ℝ → ℝ} {m k : ℕ} (hk : k < m)
     (hB : 0 < 1 + mesh m * ψ₁ (((k + 1 : ℕ) : ℝ) * mesh m))
     (hD : 0 < 1 + mesh m * ψ₂ (((k + 1 : ℕ) : ℝ) * mesh m)) :
     let z := mesh m; let j := ((k + 1 : ℕ) : ℝ); let B := 1 + z * ψ₁ (j * z)
     let D := 1 + z * ψ₂ (j * z); let r := (m : ℝ) - k; let T := j * D + r
     let S := r + k * B; let R := (m - j) + j * B
     let c := D / T * (r / S); let d := 1 / T * (j * B / R)
-    flip ψ₁ ψ₂ z true k = c / (c + r / T) ∧
-      flip ψ₁ ψ₂ z false (k + 1) = d / (d + j * D / T) := by
+    centerFlip ψ₁ ψ₂ z true k = c / (c + r / T) ∧
+      centerFlip ψ₁ ψ₂ z false (k + 1) = d / (d + j * D / T) := by
   let z := mesh m
   let j := ((k + 1 : ℕ) : ℝ)
   let B := 1 + z * ψ₁ (j * z)
@@ -171,7 +172,7 @@ private theorem frac_mem {z s w : ℝ} (hz : 0 < z) (hs : 0 < s) (hw : 0 ≤ w) 
 
 private theorem flip_mem {ψ₁ ψ₂ : ℝ → ℝ} {m k : ℕ} (hk : k ≤ m)
     (h : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < 1 + mesh m * ψ₁ t ∧ 0 < 1 + mesh m * ψ₂ t)
-    (b : Bool) : flip ψ₁ ψ₂ (mesh m) b k ∈ Set.Icc (0 : ℝ) 1 := by
+    (b : Bool) : centerFlip ψ₁ ψ₂ (mesh m) b k ∈ Set.Icc (0 : ℝ) 1 := by
   let z := mesh m
   let x := (k : ℝ) * z
   let t := ((if b then k + 1 else k : ℕ) : ℝ) * z
@@ -213,9 +214,9 @@ private theorem stochastic {ψ₁ ψ₂ : ℝ → ℝ} {m : ℕ}
     all_goals first | exact hs .. | simp [atom]
 
 private theorem ends (ψ₁ ψ₂ : ℝ → ℝ) (m : ℕ) :
-    jumpMatrix ψ₁ ψ₂ m (false, ix m 0) (false, ix m 0) = 1 ∧
-    jumpMatrix ψ₁ ψ₂ m (true, ix m m) (true, ix m m) = 1 := by
-  simp [jump_apply, ix, atom]
+    jumpMatrix ψ₁ ψ₂ m (false, leafIndex m 0) (false, leafIndex m 0) = 1 ∧
+    jumpMatrix ψ₁ ψ₂ m (true, leafIndex m m) (true, leafIndex m m) = 1 := by
+  simp [jump_apply, leafIndex, atom]
 
 /-- **Exact backward equations and boundary values for the death-birth star.**
 Assume the relative birth and death fitnesses `1+zψ₁(t),1+zψ₂(t)` are positive on `[0,1]`,
@@ -229,7 +230,8 @@ theorem exact_system {ψ₁ ψ₂ : ℝ → ℝ} {m : ℕ}
     (h : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < 1 + mesh m * ψ₁ t ∧ 0 < 1 + mesh m * ψ₂ t) :
     let p := fixation ψ₁ ψ₂ m
     p false 0 = 0 ∧ p true m = 1 ∧ (∀ b k, p b k ∈ Set.Icc (0 : ℝ) 1) ∧
-    ∀ k < m, let a := flip ψ₁ ψ₂ (mesh m) true k; let d := flip ψ₁ ψ₂ (mesh m) false (k + 1)
+    ∀ k < m, let a := centerFlip ψ₁ ψ₂ (mesh m) true k
+             let d := centerFlip ψ₁ ψ₂ (mesh m) false (k + 1)
              p true k = a * p false k + (1 - a) * p true (k + 1) ∧
              p false (k + 1) = d * p true (k + 1) + (1 - d) * p false k := by
   dsimp only
@@ -237,15 +239,16 @@ theorem exact_system {ψ₁ ψ₂ : ℝ → ℝ} {m : ℕ}
   obtain ⟨he, hf⟩ := ends ψ₁ ψ₂ m
   refine ⟨limUnder_pow_apply_eq_zero_of_absorbing hP he (by simp),
     limUnder_pow_apply_self_of_absorbing hP hf, fun b k =>
-    ⟨limUnder_pow_apply_nonneg hP hf (b, ix m k), limUnder_pow_apply_le_one hP hf (b, ix m k)⟩, ?_⟩
+    ⟨limUnder_pow_apply_nonneg hP hf (b, leafIndex m k),
+      limUnder_pow_apply_le_one hP hf (b, leafIndex m k)⟩, ?_⟩
   intro k hk
-  have hi : (ix m k).val = k := min_eq_left hk.le
-  have hj : (ix m (k + 1)).val = k + 1 := min_eq_left hk
+  have hi : (leafIndex m k).val = k := min_eq_left hk.le
+  have hj : (leafIndex m (k + 1)).val = k + 1 := min_eq_left hk
   constructor
-  · have row := limUnder_pow_apply_eq_sum_of_absorbing hP hf (true, ix m k)
+  · have row := limUnder_pow_apply_eq_sum_of_absorbing hP hf (true, leafIndex m k)
     simp only [jump_apply, ↓reduceIte, hi, ite_eq_left hk, sum_mix] at row
     exact row
-  · have row := limUnder_pow_apply_eq_sum_of_absorbing hP hf (false, ix m (k + 1))
+  · have row := limUnder_pow_apply_eq_sum_of_absorbing hP hf (false, leafIndex m (k + 1))
     simp only [jump_apply, Bool.false_eq_true, ↓reduceIte, hj, Nat.zero_lt_succ,
       Nat.add_sub_cancel, sum_mix] at row
     exact row
@@ -460,8 +463,8 @@ private theorem eventual_approximation {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : Conti
   have he (i : ℕ) (hi : i < m) :
       |p true (i + 1) - p true i - z * (p true i - p false i)| ≤ E ∧
       |p false (i + 1) - p false i - z * (p true (i + 1) - p false (i + 1))| ≤ E := by
-    let a := flip ψ₁ ψ₂ z true i
-    let d := flip ψ₁ ψ₂ z false (i + 1)
+    let a := centerFlip ψ₁ ψ₂ z true i
+    let d := centerFlip ψ₁ ψ₂ z false (i + 1)
     obtain ⟨hC, hR⟩ := hstep i hi
     change p true i = a * p false i + (1 - a) * p true (i + 1) at hC
     change p false (i + 1) = d * p true (i + 1) + (1 - d) * p false i at hR
