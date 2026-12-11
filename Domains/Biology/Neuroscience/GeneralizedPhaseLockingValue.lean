@@ -322,7 +322,9 @@ theorem leadingMode_bestRankOne [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ)
 /-- For a finite coupling matrix with at least one unit, the complex gPLV is the raw gPLV
 multiplied by `exp(-i Φ)`, where `Φ` is the argument of the sum of LFP-vector entries minus
 the argument of the sum of spike-vector entries. `arg 0 = 0` totalizes a vanishing sum;
-such a sum carries no defined physical phase.
+such a sum carries no defined physical phase. When the largest singular value is repeated,
+the phase can depend on the chosen leading singular vector: for `diag(1, -1)` the two
+coordinate choices give complex gPLVs `1` and `-1`. Only the modulus is choice-independent.
 
 Sources: Safavi et al. (2023), Eqs. (21)–(25) and the paragraph following Eq. (25).
 <https://doi.org/10.1371/journal.pcbi.1010983>. -/
@@ -341,10 +343,10 @@ theorem norm_complexGeneralizedPLV [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ
   rw [complexGeneralizedPLV, norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one,
     Complex.norm_of_nonneg h]
 
-/-- For effective channel rank `r` and unit count `n`, the Marchenko–Pastur upper edge for
-squared singular values is `(1 + √(r/n))²`. Its statistical use assumes `n > 0`, whitened LFP
-signals, the analytic-signal scaling and the no-coupling null. At `n = 0` real division is
-zero and the displayed expression is one, not a statistical cutoff.
+/-- For effective channel rank `r` and positive unit count `n`, the Marchenko–Pastur upper
+edge `(1 + √(r/n))²` applies to `d² / n`, not to the raw squared singular value `d²`.
+Its statistical use assumes whitened LFP signals, the analytic-signal scaling and the
+no-coupling null. At `n = 0` real division is zero and the expression is one, not a cutoff.
 
 Sources: Safavi et al. (2023), Eqs. (29)–(33).
 <https://doi.org/10.1371/journal.pcbi.1010983>. -/

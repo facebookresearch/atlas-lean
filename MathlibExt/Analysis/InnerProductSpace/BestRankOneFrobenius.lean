@@ -69,7 +69,7 @@ the Frobenius distance to `A` among **all** matrices of rank at most one. This i
 zero matrix and makes no uniqueness assertion.
 
 Sources: B. N. Datta, *Numerical Linear Algebra and Applications*, 2nd ed. (2010),
-Theorem 7.29 (rank-one case); norm-attainment formulation derived here. -/
+Theorem 7.34 (Frobenius norm, rank-one case); complex norm-attainment formulation derived here. -/
 theorem bestRankOne_frobenius_of_norm_eq_opNorm (A : Matrix (Fin m) (Fin n) ℂ)
     (v : EuclideanSpace ℂ (Fin n)) (hv : ‖v‖ = 1)
     (hmax : ‖A.toEuclideanLin v‖ = ‖A.toEuclideanLin.toContinuousLinearMap‖) :
