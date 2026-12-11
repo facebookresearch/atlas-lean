@@ -160149,6 +160149,7 @@
 "MetaMathlibExt.OesterleFundamentalIdentity.exists_closingAlphaSix_mul_le_norm_oesterleIntegral_of_fundamental": "aed83a9b7c667e40",
 "MetaMathlibExt.OesterleFundamentalIdentity.exists_closingConstants_ratio_le": "6bee7fd100e2d255",
 "MetaMathlibExt.OesterleFundamentalIdentity.exists_closingConstants_ratio_le_of_kappa": "cf1c77c63bdef922",
+"MetaMathlibExt.OesterleFundamentalIdentity.exists_closingErrorTerms_le_of_fundamental_of_pos": "b4678c0740c6b803",
 "MetaMathlibExt.OesterleFundamentalIdentity.exists_closingPrimes_bounds": "5f2594d5cd3473f1",
 "MetaMathlibExt.OesterleFundamentalIdentity.exists_norm_oesterleIntegral_le_closingAlphaFive_of_oesterleU": "8d2efcb7e00dbcc0",
 "MetaMathlibExt.OesterleFundamentalIdentity.exists_params_localShapeBelow": "867651b75cd77755",
