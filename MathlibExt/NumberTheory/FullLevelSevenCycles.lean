@@ -27,7 +27,7 @@ open Matrix Matrix.SpecialLinearGroup
 open scoped MatrixGroups
 namespace Matrix.ProjectiveSpecialLinearGroup
 
-private instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+private instance flscInst1 : Fact (Nat.Prime 7) := ⟨by decide⟩
 private abbrev G := SL(2,ZMod 7)
 private abbrev P := PSL(2,ZMod 7)
 private abbrev s : G := ⟨!![0,-1;1,0],by decide +kernel⟩
