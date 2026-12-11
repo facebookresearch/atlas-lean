@@ -47,7 +47,10 @@ private theorem leftBoundaryShuffle_leftHom_eq {p q : ℕ} (t : Shuffle p q)
       t.leftHom ≫ SimplexCategory.δ a := by
   ext k
   change Fin (p + q + 1) at k
-  simp [SimplexCategory.δ]
+  simp only [SimplexCategory.comp_toOrderHom, SimplexCategory.δ, SimplexCategory.mkHom,
+    SimplexCategory.Hom.toOrderHom_mk, SimplexCategory.eqToHom_toOrderHom, SimplexCategory.len_mk,
+    OrderHom.comp_coe, Function.comp_apply, OrderEmbedding.toOrderHom_coe,
+    OrderIso.coe_toOrderEmbedding, Fin.castOrderIso_apply, Fin.succAboveOrderEmb_apply]
   rw [leftBoundaryIndex_succAbove_cast]
   exact congrArg Fin.val (Shuffle.leftHom_leftBoundaryShuffle_succAbove t a k)
 
@@ -69,7 +72,10 @@ private theorem leftBoundaryShuffle_rightHom_eq {p q : ℕ} (t : Shuffle p q)
       t.rightHom := by
   ext k
   change Fin (p + q + 1) at k
-  simp [SimplexCategory.δ]
+  simp only [SimplexCategory.comp_toOrderHom, SimplexCategory.δ, SimplexCategory.mkHom,
+    SimplexCategory.Hom.toOrderHom_mk, SimplexCategory.eqToHom_toOrderHom, SimplexCategory.len_mk,
+    OrderHom.comp_coe, Function.comp_apply, OrderEmbedding.toOrderHom_coe,
+    OrderIso.coe_toOrderEmbedding, Fin.castOrderIso_apply, Fin.succAboveOrderEmb_apply]
   rw [leftBoundaryIndex_succAbove_cast]
   exact congrArg Fin.val (Shuffle.rightHom_leftBoundaryShuffle_succAbove t a k)
 
@@ -98,7 +104,11 @@ private theorem rightBoundaryShuffle_rightHom_eq {p q : ℕ} (t : Shuffle p q)
       t.rightHom ≫ SimplexCategory.δ b := by
   ext k
   change Fin (p + q + 1) at k
-  simp [SimplexCategory.δ]
+  simp only [SimplexCategory.comp_toOrderHom, SimplexCategory.δ, SimplexCategory.mkHom,
+    SimplexCategory.Hom.toOrderHom_mk, SimplexCategory.len_mk,
+    OrderHom.comp_coe, Function.comp_apply, OrderEmbedding.toOrderHom_coe,
+    Fin.succAboveOrderEmb_apply]
+  rw [rightBoundaryIndex_succAbove_cast]
   exact congrArg Fin.val (Shuffle.rightHom_rightBoundaryShuffle_succAbove t b k)
 
 theorem rightBoundaryShuffle_right_map {C : Type*} [CategoryTheory.Category C]
@@ -116,7 +126,11 @@ private theorem rightBoundaryShuffle_leftHom_eq {p q : ℕ} (t : Shuffle p q)
       t.leftHom := by
   ext k
   change Fin (p + q + 1) at k
-  simp [SimplexCategory.δ]
+  simp only [SimplexCategory.comp_toOrderHom, SimplexCategory.δ, SimplexCategory.mkHom,
+    SimplexCategory.Hom.toOrderHom_mk, SimplexCategory.len_mk,
+    OrderHom.comp_coe, Function.comp_apply, OrderEmbedding.toOrderHom_coe,
+    Fin.succAboveOrderEmb_apply]
+  rw [rightBoundaryIndex_succAbove_cast]
   exact congrArg Fin.val (Shuffle.leftHom_rightBoundaryShuffle_succAbove t b k)
 
 theorem rightBoundaryShuffle_left_map {C : Type*} [CategoryTheory.Category C]
@@ -132,7 +146,9 @@ private theorem mixedFace_leftHom_eq {p q : ℕ} (x : Shuffle.MixedFace (p + 1) 
       SimplexCategory.δ (n := (p + 1) + q) (Fin.cast (by omega) x.partner.faceIndex) ≫
         x.partner.shuffle.leftHom := by
   ext k
-  simp [SimplexCategory.δ]
+  simp only [SimplexCategory.comp_toOrderHom, SimplexCategory.δ, SimplexCategory.mkHom,
+    SimplexCategory.Hom.toOrderHom_mk, SimplexCategory.len_mk, OrderHom.comp_coe,
+    Function.comp_apply, OrderEmbedding.toOrderHom_coe, Fin.succAboveOrderEmb_apply]
   exact congrArg Fin.val (x.leftHom_partner_succAbove k)
 
 private theorem mixedFace_rightHom_eq {p q : ℕ} (x : Shuffle.MixedFace (p + 1) (q + 1)) :
@@ -140,7 +156,9 @@ private theorem mixedFace_rightHom_eq {p q : ℕ} (x : Shuffle.MixedFace (p + 1)
       SimplexCategory.δ (n := (p + 1) + q) (Fin.cast (by omega) x.partner.faceIndex) ≫
         x.partner.shuffle.rightHom := by
   ext k
-  simp [SimplexCategory.δ]
+  simp only [SimplexCategory.comp_toOrderHom, SimplexCategory.δ, SimplexCategory.mkHom,
+    SimplexCategory.Hom.toOrderHom_mk, SimplexCategory.len_mk, OrderHom.comp_coe,
+    Function.comp_apply, OrderEmbedding.toOrderHom_coe, Fin.succAboveOrderEmb_apply]
   exact congrArg Fin.val (x.rightHom_partner_succAbove k)
 
 private theorem mixedFace_left_map_eq {C : Type*} [Category C]
