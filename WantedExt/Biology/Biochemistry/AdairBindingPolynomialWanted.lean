@@ -37,6 +37,10 @@ association constant is `Kᵢ = βᵢ / βᵢ₋₁`; no value is specified at a
 The six components are the aggregate concentrations, polynomial, species fractions, mean
 occupancy, fractional saturation, and stepwise constants, in that order.
 
+The source hypotheses `N ≥ 1` and `β_N > 0` are retained as `_hN` and `_hβ_last`, although
+no component requires them. If `N = 0`, Lean's convention `x / 0 = 0` makes both saturation
+formulas zero. If `β_N = 0` and the other hypotheses hold, all clauses remain valid.
+
 Sources: M. I. Stefan and N. Le Novère, “Cooperative binding”, *PLoS Computational Biology*
 9(6) (2013), e1003106, https://doi.org/10.1371/journal.pcbi.1003106, “The Adair Equation”
 and “The Klotz Equation”; H. Abeliovich, “An empirical extremum principle for the Hill
@@ -46,7 +50,7 @@ N. Kaihnsa, Y. Ren, M. Safey El Din and J. W. R. Martini, “Cooperativity, abso
 and algebraic optimization”, *Journal of Mathematical Biology* 81(4–5) (2020), 1169–1191,
 https://doi.org/10.1007/s00285-020-01540-8, §2, Definitions 2.1–2.2. -/
 public def_wanted adairBindingPolynomial (N : ℕ) (_hN : 1 ≤ N) (β : Fin (N + 1) → ℝ)
-    (_hβ_nonneg : ∀ i, 0 ≤ β i) (_hβ_zero : β 0 = 1) (_hβ_last : 0 < β (Fin.last N)) :
+    (hβ_nonneg : ∀ i, 0 ≤ β i) (hβ_zero : β 0 = 1) (_hβ_last : 0 < β (Fin.last N)) :
     let Positive := {x : ℝ // 0 < x}
     let Nonnegative := {x : ℝ // 0 ≤ x}
     { model : (Positive → Positive → Fin (N + 1) → ℝ) × Polynomial ℝ ×
