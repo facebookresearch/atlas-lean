@@ -1,0 +1,30 @@
+# The Pólya condition on the coefficients of a rational series
+
+Let $K$ be a field and write $S(x)=\sum_{n\ge 0}s_n x^n$. Assume $S$ is rational over $K$: it is the expansion at zero of $P(x)/Q(x)$ for polynomials over $K$ with $Q(0)\ne 0$. Such an $S$ is a **Pólya series** if there is one finitely generated subgroup $G$ of $K^\times$ such that
+
+$$s_n\ne 0\quad\Longrightarrow\quad s_n\in G\qquad(n\ge 0).$$
+
+The generators are fixed for the whole sequence. Zero coefficients are allowed and are not elements of the multiplicative group.
+
+## Depends on
+
+- [Field](../../../rings-and-fields/field.md)
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), here with one letter and coefficients in the field.
+- [Finitely generated group](../../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
+
+## Proof depends on
+
+None; this is a definition.
+
+## Expansion
+
+Define the coefficient condition for a rational function regular at zero, separating the zero coefficients from membership in the group (Bell–Smertnig, §1, p. 1).
+
+## Related results
+
+- [Rationality of power series descends from field extensions](../exists-polynomial-quotient-of-extension.md)
+
+## Sources
+
+- J. Bell and D. Smertnig, [*Noncommutative rational Pólya series*](https://arxiv.org/pdf/1906.07271v3), arXiv:1906.07271v3 (29 January 2021), §1, p. 1, definition immediately before Theorem 1.1. Published in *Selecta Mathematica* 27 (2021), article 34.
