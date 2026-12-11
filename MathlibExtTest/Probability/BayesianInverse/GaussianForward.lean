@@ -28,5 +28,5 @@ example : IsProbabilityMeasure (posterior (Measure.dirac (0 : ℝ)) (fun _ ↦ �
 -- With identity covariance the exponent is half the Euclidean squared residual.
 example (x : EuclideanSpace ℝ (Fin 2)) :
     ‖gaussianPrecisionFactor (1 : Matrix (Fin 2) (Fin 2) ℝ) x‖ ^ 2 = ‖x‖ ^ 2 / 2 := by
-  rw [norm_gaussianPrecisionFactor_sq Matrix.PosDef.one]
-  simp [EuclideanSpace.real_norm_sq_eq, dotProduct, pow_two]
+  rw [norm_gaussianPrecisionFactor_sq Matrix.PosDef.one, EuclideanSpace.real_norm_sq_eq]
+  simp [dotProduct, pow_two]

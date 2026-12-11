@@ -50,9 +50,11 @@ theorem hellingerDist_map_le_of_ac {X Y : Type*} [MeasurableSpace X] [m : Measur
   let d := fun x ↦ (μ.rnDeriv ν x).toReal
   have hd : Integrable d ν := Measure.integrable_toReal_rnDeriv
   have hi : Integrable (fun x ↦ f (d x)) ν := by
-    refine (hd.add (integrable_const (1 : ℝ))).mono' (by dsimp [f, d]; fun_prop) ?_
+    have hm : Measurable d := (Measure.measurable_rnDeriv μ ν).ennreal_toReal
+    refine (hd.add (integrable_const (1 : ℝ))).mono' (hf.measurable.comp hm).aestronglyMeasurable ?_
     refine .of_forall fun x ↦ ?_
-    simp only [f, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    change ‖(√(d x) - 1) ^ 2‖ ≤ d x + 1
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
     have hn : 0 ≤ d x := ENNReal.toReal_nonneg
     nlinarith [Real.sq_sqrt hn, Real.sqrt_nonneg (d x)]
   have H := hc.comp_rnDeriv_map_le h hg hf.stronglyMeasurable hf.continuousWithinAt hi
@@ -61,7 +63,7 @@ theorem hellingerDist_map_le_of_ac {X Y : Type*} [MeasurableSpace X] [m : Measur
   apply Real.sqrt_le_sqrt
   apply mul_le_mul_of_nonneg_left _ (by norm_num)
   change (∫ y, f (((μ.map g).rnDeriv (ν.map g) y).toReal) ∂(ν.map g)) ≤ ∫ x, f (d x) ∂ν
-  rw [integral_map hg.aemeasurable (by dsimp [f]; fun_prop)]
+  rw [integral_map hg.aemeasurable I.aestronglyMeasurable]
   exact (integral_mono_ae (I.comp_measurable hg) integrable_condExp H).trans_eq
     (integral_condExp hg.comap_le)
 

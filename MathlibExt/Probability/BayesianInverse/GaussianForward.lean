@@ -195,7 +195,7 @@ normalization is the one in `MetaMathlibExt.multivariateGaussian_eq_withDensity`
 theorem norm_gaussianPrecisionFactor_sq {ι : Type*} [Fintype ι] [DecidableEq ι]
     {S : Matrix ι ι ℝ} (hS : S.PosDef) (z : EuclideanSpace ℝ ι) :
     ‖gaussianPrecisionFactor S z‖ ^ 2 = (ofLp z ⬝ᵥ S⁻¹ *ᵥ ofLp z) / 2 := by
-  rw [gaussianPrecisionFactor, ContinuousLinearMap.smul_apply, norm_smul, mul_pow,
+  rw [gaussianPrecisionFactor, smul_apply, norm_smul, mul_pow,
     norm_sq_sqrt_inv_apply hS, Real.norm_eq_abs, abs_of_pos (by positivity), inv_pow,
     Real.sq_sqrt (by norm_num)]
   ring
