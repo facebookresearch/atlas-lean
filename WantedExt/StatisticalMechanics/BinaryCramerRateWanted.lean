@@ -18,6 +18,7 @@ public section
 
 open Set Filter
 open scoped Topology ENNReal
+open scoped ContDiff
 
 namespace WantedExt.StatisticalMechanics
 
@@ -61,7 +62,7 @@ theorem_wanted binaryCramerRate_properties_and_shell_bounds :
         ENNReal.ofReal (binaryCramerRate m)) ∧
     (∀ (m : ℝ), m ∈ Icc (-1) 1 → binaryCramerRate (-m) = binaryCramerRate m) ∧
     ContinuousOn binaryCramerRate (Icc (-1) 1) ∧
-    ContDiffOn ℝ ⊤ binaryCramerRate (Ioo (-1) 1) ∧
+    ContDiffOn ℝ ∞ binaryCramerRate (Ioo (-1) 1) ∧
     StrictConvexOn ℝ (Icc (-1) 1) binaryCramerRate ∧
     StrictConvexOn ℝ (Ioo (-1) 1) binaryCramerRate ∧
     binaryCramerRate 0 = 0 ∧
