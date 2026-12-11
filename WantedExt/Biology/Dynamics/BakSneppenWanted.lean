@@ -27,8 +27,7 @@ open scoped BigOperators
 
 /-- On a cycle of four sites, the state is a vector in $[0,1]^4$. Update a minimum-fitness site
 and its two neighbours with independent draws from the uniform probability measure on $[0,1]$,
-leaving the opposite site unchanged. The Lean model breaks ties by the least index; the source
-does not fix a rule on ties, which have probability zero under absolutely continuous laws.
+leaving the opposite site unchanged. The Lean model breaks ties by the least index.
 
 The transition kernel has a unique invariant probability measure. With respect to Lebesgue
 measure on $[0,1]^4$, its joint density is $\sum_{i=1}^4 q(x_i)$, and the marginal at any fixed
@@ -37,6 +36,12 @@ zero outside the indicated cube or interval. Here
 $q(x) = \frac{3}{2}\frac{x(3-x(3-x))}{(3-x(3-x(3-x)))^2}$ for $0 \le x \le 1$.
 Starting from any probability law on the cube, the law at each fixed site converges to that
 marginal on every Borel set.
+
+The source leaves ties unspecified and assumes an absolutely continuous initial law, under which
+ties have probability zero; the source does not prove the uniqueness or the convergence for this
+tie rule, or from initial laws that give ties positive probability. The source also omits the
+technical details of its proof of Proposition 1, the uniform ergodicity from which it obtains
+the uniqueness and the convergence.
 
 Source: E. Schlemm, *Asymptotic fitness distribution in the Bak–Sneppen model of biological
 evolution with four species*, J. Stat. Phys. 148 (2012), 191–203,
