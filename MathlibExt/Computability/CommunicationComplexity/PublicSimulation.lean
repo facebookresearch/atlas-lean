@@ -32,10 +32,12 @@ independently and uniformly from nonempty finite sets $A,B$. A public-coin proto
 uniform seed in $A\times B$ has the same communication cost and, for any Boolean function and
 input, exactly the same error probability as the given private-coin protocol.
 
-Source: Rao and Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft of 2016-02-22, Chapter 3, p. 48
-(public simulation of private randomness); the formulation here uses finite uniform seeds. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+T. Roughgarden, [*Communication Complexity (for Algorithm
+Designers)*](https://arxiv.org/abs/1509.06257v1), September 2015, §2.2, p. 21, states that
+public random bits simulate independent private coins without loss. The finite seed-pair
+construction and exact inputwise error identity are proved here. -/
 theorem exists_public_simulation_private {X Y A B : Type*} [Fintype A] [Fintype B]
     [Nonempty A] [Nonempty B] (p : Protocol (X × A) (Y × B)) :
     ∃ P : PublicCoinProtocol X Y (A × B), P.cost = p.depth ∧
