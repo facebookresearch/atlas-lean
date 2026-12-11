@@ -221,19 +221,12 @@ public theorem slowANim_generalReduction (n : ℕ) (A : Finset ℕ)
   let a := A.min' hAne
   let M := Finset.univ.sup p
   let q := slowANimAfter p S
-  have ha : a ∈ A := Finset.min'_mem _ _
-  have ha_pos : 0 < a := (Finset.mem_Icc.mp (hA ha)).1
   have haS : a ≤ S.card := Finset.min'_le _ _ hS
-  obtain ⟨i, hi⟩ := Finset.card_pos.mp (show 0 < S.card by omega)
+  obtain ⟨i, hi⟩ := Finset.card_pos.mp (Finset.mem_Icc.mp (hA hS)).1
   have hM : 1 ≤ M := (hSp i hi).trans (Finset.le_sup (Finset.mem_univ i))
-  obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ ⟨i, Finset.mem_univ i⟩ p
-  obtain ⟨t, hpt, -, ht⟩ := hp j
-  have hbefore : a * M ≤ ∑ i, p i := by
-    change a * Finset.univ.sup p ≤ _
-    rw [hj]
-    exact slowANim_generalReduction.tokens_needed_to_empty hAne j hpt ht
+  have hbefore : a * M ≤ ∑ i, p i := (slowANimReduced_iff_nirb n A hA hAne p).mp hp
   have hafter : (∑ i, q i) < a * Finset.univ.sup q :=
-    lt_of_not_ge fun h => hnot (slowANim_generalReduction.reduced_of_total ha ha_pos h)
+    lt_of_not_ge fun h => hnot ((slowANimReduced_iff_nirb n A hA hAne q).mpr h)
   have hsum : (∑ i, q i) + S.card = ∑ i, p i :=
     sum_slowANimAfter_add_card p S hSp
   have hstack (i : Fin n) : q i ≤ p i := by
