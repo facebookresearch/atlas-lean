@@ -7,6 +7,7 @@ These are the methods of C. Fefferman and E. M. Stein (*Some maximal inequalitie
 - [Dyadic maximal function](dyadic-maximal-function/README.md)
 - [Multilinear singular integral forms](multilinear-singular-integral-forms/README.md)
 - [Bounded mean oscillation](bounded-mean-oscillation/README.md)
+- [Lipschitz approximation with small disagreement in $W^{1,1}$](lipschitz-approximation-with-small-disagreement-in-w11.md)
 
 ## Related topics
 
