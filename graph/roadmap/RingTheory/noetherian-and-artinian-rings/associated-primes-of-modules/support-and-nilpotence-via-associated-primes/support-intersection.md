@@ -18,10 +18,11 @@ Here the support consists of primes at which $M$ localizes to a nonzero module. 
 ## Proof depends on
 
 - [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](../minimal-primes-associated.md), for the separate finite-module identity $\operatorname{Supp}_R(M)=V(\operatorname{Ann}_R(M))$, which does not require $R$ to be Noetherian.
 
 ## Expansion
 
-The proof also needs the support formula for a finitely generated module: $M_{\mathfrak p}\ne0$ exactly when $\operatorname{Ann}_R(M)\subseteq\mathfrak p$ (13.27)(3).
+Apply the radical-intersection formula to $\operatorname{Ann}_R(M)$. By (13.27)(3), finite generation identifies the primes containing this ideal with the primes in the support of $M$, so the two intersections have the same index set.
 
 ## Sources
 
