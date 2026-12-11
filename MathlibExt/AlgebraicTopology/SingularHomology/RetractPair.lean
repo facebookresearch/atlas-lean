@@ -36,9 +36,10 @@ namespace AlgebraicTopology
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasCoproducts.{w} C]
 variable (R : C) (P : TopPair.{w}) (r : P.fst ⟶ P.snd)
 
-/-- **A retraction splits the singular chain sequence of a pair.** If $r:X\to A$ retracts the
-inclusion $i:A\hookrightarrow X$, the sequence of singular chain complexes
-$C_*(A)\to C_*(X)\to C_*(X,A)$ splits, with $r_*$ as its retraction on chains.
+/-- **A retraction splits the singular chain sequence of a pair.**
+Let $R$ be an object of an abelian category admitting coproducts indexed by sets of singular
+simplices. If $r:X\to A$ retracts the inclusion $i:A\hookrightarrow X$, the sequence of singular
+chain complexes $C_*(A;R)\to C_*(X;R)\to C_*(X,A;R)$ splits, with $r_*$ as its retraction.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.2, pp. 147–148, for the integral homology splitting. The chain-level
@@ -66,8 +67,10 @@ private theorem homology_leftInverse (n : ℕ) :
   exact (H.map_comp P.map r).symm.trans
     ((h.congr_homologyMap_singularChainComplexFunctor R n).trans (H.map_id P.snd))
 
-/-- **The relative boundary vanishes for a homotopy retract.** If the inclusion $A\to X$ has
-a left inverse up to homotopy, then $H_{n+1}(X,A)\to H_n(A)$ is zero in every degree $n\ge0$.
+/-- **The relative boundary vanishes for a homotopy retract.**
+Let $R$ be an object of an abelian category admitting coproducts indexed by sets of singular
+simplices. If the inclusion $A\hookrightarrow X$ has a left inverse up to homotopy, then the
+boundary $H_{n+1}(X,A;R)\to H_n(A;R)$ is zero for every $n\ge0$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.2, p. 147, for a retraction with integral coefficients. The homotopy
@@ -91,8 +94,10 @@ private theorem quotient_epi (n : ℕ) : Epi (singularHomologyPairQuotientMap C 
       (relativeSingularBoundary_eq_zero_of_homotopyRetraction R P r h n)
 
 /-- **The homology sequence of a homotopy retract breaks into split short exact sequences.**
-If $i:A\hookrightarrow X$ has a homotopy left inverse $r$, then in each degree $n\ge0$ the
-sequence $0\to H_n(A)\to H_n(X)\to H_n(X,A)\to0$ splits with retraction $r_*$.
+Let $R$ be an object of an abelian category admitting coproducts indexed by sets of singular
+simplices. If $i:A\hookrightarrow X$ has a homotopy left inverse $r$, then in each degree
+$n\ge0$ the short exact sequence $0\to H_n(A;R)\to H_n(X;R)\to H_n(X,A;R)\to0$ splits
+with retraction $r_*$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.2, pp. 147–148, for integral homology of a retract pair. The statement
@@ -104,10 +109,11 @@ def singularPairHomologySplitting (n : ℕ) :
     (((singularHomologyFunctor C n).obj R).map r) (homology_leftInverse R P r h n)
     (quotient_epi R P r h n)
 
-/-- **Ambient homology splits into subspace and relative homology.** Under a retraction
-$r:X\to A$, or a homotopy left inverse to the inclusion, the isomorphism
-$H_n(X)\cong H_n(A)\oplus H_n(X,A)$ sends a class to its image under $r_*$ and its relative
-class, respectively.
+/-- **Ambient homology splits into subspace and relative homology.**
+Let $R$ be an object of an abelian category admitting coproducts indexed by sets of singular
+simplices. Let $r:X\to A$ be a left inverse up to homotopy to the inclusion $A\hookrightarrow X$.
+For every $n\ge0$ there is an isomorphism $H_n(X;R)\cong H_n(A;R)\oplus H_n(X,A;R)$ whose
+two projections are $r_*$ and the map $j_*$ induced by passage to relative chains.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.2, Splitting Lemma and its application, pp. 147–148, for a retraction and
