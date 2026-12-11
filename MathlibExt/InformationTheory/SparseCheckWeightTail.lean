@@ -17,9 +17,11 @@ import Mathlib.Tactic
 /-!
 # Linear-weight kernel tails for sparse random binary checks
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(3), pp. 230–231.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15(3), pp. 230–231, asks for exponential
+suppression at each fixed linear weight. Here the whole linear-weight window and row sparsity
+are bounded separately; no full GV existence result follows here.
 -/
 
 public section
@@ -35,9 +37,10 @@ variable {m n : ℕ}
 independently true with probability $p\in[0,1]$. Rows are independent Bernoulli product laws;
 there is no fixed row-weight constraint.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(2)–(3), pp. 230–231 (matrix law). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15(2)–(3), pp. 230–231, uses independent entries
+at $p=c\ln(n)/n$. Here the independent matrix law is defined at every $p\in[0,1]$. -/
 noncomputable def law (m n : ℕ) (p : unitInterval) : Measure (Fin m → Fin n → Bool) :=
   Measure.pi fun _ ↦ randomSubsetLaw fun _ ↦ p
 
@@ -119,9 +122,10 @@ columns, count supports passing every row whose size belongs to the real interva
 $[\gamma n,\delta n]$. Endpoints are inclusive; if the interval misses all admissible integer
 weights the count is zero. The all-zero word is counted only if the interval contains zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(3), p. 231 (weight window). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15(3), p. 231, asks about $N_w$ at each weight
+in the interval. The random count of all supports in the closed window is defined here. -/
 noncomputable def windowCount (γ δ : ℝ) (H : Fin m → Fin n → Bool) : ℕ := by
   classical exact ((band n γ δ).filter fun S ↦ passes H S).card
 
@@ -131,9 +135,11 @@ For $0<\gamma\le\delta\le1/2$, let $X$ count the kernel supports having between 
 $\delta n$ entries, including both endpoints. The chance of even one such support is at most
 $\mathbb E X$, bounded by $\exp(nh(\delta)+m(\exp(-2p\gamma n)-\ln2))$; entropy $h$ is in nats.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(3), p. 231 (linear weight window). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15(3), p. 231, asks for a large-length
+per-weight estimate. The finite expectation and probability bound for the entire interval, with
+entropy in nats, is derived here. -/
 theorem band_bound (n m : ℕ) (p : unitInterval) (hp : (p : ℝ) ≤ 1 / 2) {γ δ : ℝ}
     (hγ : 0 < γ) (hγδ : γ ≤ δ) (hδ : δ ≤ 1 / 2) :
     (law m n p).real {H | 0 < windowCount γ δ H} ≤
@@ -197,9 +203,12 @@ every row count $m\ge Rn$, the probability of a kernel word anywhere in the clos
 interval $[\gamma n,\delta n]$ and the expected number there are each at most $\exp(-an)$,
 where $a=(R\ln2-h(\delta))/2>0$ is independent of $n$. No lower-weight exclusion is asserted.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(3), p. 231 (linear weights only). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15(3), p. 231, asks for $2^{-\Omega(\varepsilon
+n)}$ at each linear weight with the exercise’s check density. Here an explicit exponent
+controls the whole window uniformly for $m\ge Rn$ and every fixed $c>0$; sublinear weights are
+excluded from the claim. -/
 theorem eventually_sparse_band {c γ δ R : ℝ} (hc : 0 < c) (hγ : 0 < γ) (hγδ : γ ≤ δ)
     (hδ : δ ≤ 1 / 2) (hR : binEntropy δ / log 2 < R) :
     let a := (R * log 2 - binEntropy δ) / 2
@@ -239,9 +248,11 @@ probability $p=c\ln(n)/n$. With $m\le n$ independent Bernoulli rows, the probabi
 one row has at least $(c+3)\ln(n)/\ln2$ ones is at most $1/n^2$. This controls sparsity of the
 matrix only; it does not rule out kernel words of sublinear weight.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(6), p. 232 (logarithmic row weight only). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15(6), p. 232, asks for a code on the GV bound
+with logarithmic row weight. This result controls row weights alone, with explicit threshold
+and $1/n^2$ failure bound; it does not prove GV distance. -/
 theorem heavy_row_probability {m n : ℕ} (hn : 0 < n) (hm : m ≤ n) {c : ℝ} (_hc : 0 < c)
     (p : unitInterval) (hp : (p : ℝ) = c * log n / n) :
     (law m n p).real {H | ∃ i, (c + 3) * log n / log 2 ≤
