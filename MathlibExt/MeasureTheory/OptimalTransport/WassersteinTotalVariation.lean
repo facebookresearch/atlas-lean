@@ -46,17 +46,21 @@ private lemma toReal_sub_le_totalVariationDist {Ω : Type*} [MeasurableSpace Ω]
     (μ s).toReal - (ν s).toReal ≤ totalVariationDist μ ν := by
   have hbdd : BddAbove (Set.range fun s : {s : Set Ω // MeasurableSet s} =>
       |(μ s.1).toReal - (ν s.1).toReal|) := by
-    refine ⟨2, ?_⟩
+    refine ⟨1, ?_⟩
     rintro _ ⟨t, rfl⟩
-    have h1 : (μ t.1).toReal ≤ 1 := by
-      simpa using ENNReal.toReal_mono (measure_ne_top μ univ) (measure_mono (subset_univ t.1))
-    have h2 : (ν t.1).toReal ≤ 1 := by
-      simpa using ENNReal.toReal_mono (measure_ne_top ν univ) (measure_mono (subset_univ t.1))
-    have h3 : 0 ≤ (μ t.1).toReal := ENNReal.toReal_nonneg
-    have h4 : 0 ≤ (ν t.1).toReal := ENNReal.toReal_nonneg
-    rw [abs_le]; constructor <;> linarith
+    exact abs_sub_le_of_nonneg_of_le ENNReal.toReal_nonneg measureReal_le_one
+      ENNReal.toReal_nonneg measureReal_le_one
   exact (le_abs_self _).trans
     (le_ciSup hbdd (⟨s, hs⟩ : {s : Set Ω // MeasurableSet s}))
+
+/-- A finite measure `ρ` is unchanged by scaling with `(ρ univ)⁻¹ * ρ univ` (this holds also
+when `ρ = 0`). -/
+private lemma inv_mul_measure_univ_smul {X : Type*} [MeasurableSpace X] (ρ : Measure X)
+    [IsFiniteMeasure ρ] : ((ρ univ)⁻¹ * ρ univ) • ρ = ρ := by
+  ext s hs
+  rw [smul_apply, smul_eq_mul, mul_assoc]
+  exact ENNReal.inv_mul_cancel_left' (fun h => by rw [Measure.measure_univ_eq_zero.mp h]; rfl)
+    (fun h => (measure_ne_top ρ univ h).elim)
 
 /-- **Wasserstein distance controlled by total variation.** On a pseudo-extended metric space of
 diameter at most `D` (second countable, with a σ-algebra containing the open sets), for all
@@ -86,31 +90,19 @@ theorem wasserstein_one_le_mul_totalVariationDist {X : Type*} [PseudoEMetricSpac
     rw [add_comm (ν'.restrict S), ← add_assoc, Measure.sub_add_cancel_of_le hS.ge_on_compl,
       add_comm, Measure.restrict_add_restrict_compl hSm]
   set a : ℝ≥0∞ := α univ
-  have hm_fin : m univ ≠ ∞ := by
-    have : m univ ≤ μ' univ := by rw [← hμ]; simp
-    exact ne_top_of_le_ne_top (measure_ne_top μ' univ) this
+  have hm_fin : m univ ≠ ∞ := measure_ne_top m univ
   have hab : β univ = a := by
     have h1 : α univ + m univ = 1 := by
       rw [← add_apply, hμ]; exact measure_univ
     have h2 : β univ + m univ = 1 := by
       rw [← add_apply, hν]; exact measure_univ
     exact (ENNReal.add_left_inj hm_fin).1 (h2.trans h1.symm)
-  have ha_fin : a ≠ ∞ := by
-    have : a ≤ μ' univ := by rw [← hμ]; simp [a]
-    exact ne_top_of_le_ne_top (measure_ne_top μ' univ) this
+  have ha_fin : a ≠ ∞ := measure_ne_top α univ
   -- The transference plan.
   have hdiag : Measurable (fun x : X => (x, x)) := by fun_prop
   set π : Measure (X × X) := m.map (fun x => (x, x)) + a⁻¹ • α.prod β
-  have hscale : (a⁻¹ * a) • α = α := by
-    by_cases ha : a = 0
-    · have : α = 0 := Measure.measure_univ_eq_zero.1 ha
-      rw [this]; simp
-    · rw [ENNReal.inv_mul_cancel ha ha_fin, one_smul]
-  have hscale' : (a⁻¹ * a) • β = β := by
-    by_cases ha : a = 0
-    · have : β = 0 := Measure.measure_univ_eq_zero.1 (hab.trans ha)
-      rw [this]; simp
-    · rw [ENNReal.inv_mul_cancel ha ha_fin, one_smul]
+  have hscale : (a⁻¹ * a) • α = α := inv_mul_measure_univ_smul α
+  have hscale' : (a⁻¹ * a) • β = β := by rw [← hab]; exact inv_mul_measure_univ_smul β
   have h1 : π.map Prod.fst = μ' := by
     simp only [π]
     rw [Measure.map_add _ _ measurable_fst, Measure.map_smul,
@@ -142,11 +134,10 @@ theorem wasserstein_one_le_mul_totalVariationDist {X : Type*} [PseudoEMetricSpac
         ≤ a⁻¹ * ∫⁻ _, (D : ℝ≥0∞) ∂(α.prod β) := by
           gcongr with z; exact hD z.1 z.2
       _ = D * a := by
-          rw [lintegral_const, ← Set.univ_prod_univ, Measure.prod_prod, hab]
-          by_cases ha : a = 0
-          · simp [ha]
-          · rw [mul_comm (D : ℝ≥0∞), ← mul_assoc, ← mul_assoc, ENNReal.inv_mul_cancel ha ha_fin,
-              one_mul, mul_comm]
+          rw [lintegral_const, ← Set.univ_prod_univ, Measure.prod_prod, hab,
+            mul_left_comm (D : ℝ≥0∞) a a]
+          exact ENNReal.inv_mul_cancel_left' (fun ha => by rw [ha, mul_zero])
+            (fun ha => (ha_fin ha).elim)
   have hW : wasserstein 1 μ ν ≤ D * a := by
     calc wasserstein 1 μ ν
         ≤ (∫⁻ z, edist z.1 z.2 ^ (1 : ℝ) ∂π) ^ (1 / (1 : ℝ)) :=
