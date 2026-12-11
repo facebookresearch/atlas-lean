@@ -1,6 +1,8 @@
 # Isoperimetric inequality for plane curves
 
-Let $\gamma$ be a regular piecewise $C^1$ Jordan curve in the Euclidean plane, let $L$ be its length, the integral of its speed, and let $A$ be the area of the bounded region it encloses. Then $4\pi A\le L^2$, with equality exactly when $\gamma$ traces a circle.
+Let $\gamma$ be a simple closed $C^3$ curve in the plane, let $L$ be its length and let $A$ be the area it encloses. Then $4\pi A\le L^2$, and equality holds if and only if $\gamma$ is a circle.
+
+Treibergs states the inequality for regions bounded by a piecewise $C^1$ curve (p. 2).
 
 ## Idea
 
@@ -15,5 +17,5 @@ Of all closed curves of a given length, the circle encloses the most area. Trave
 
 ## Sources
 
-- T. Shifrin, *Differential Geometry: A First Course in Curves and Surfaces*, lecture notes, University of Georgia, version of April 2021, [Chapter 1, §3.3, pp. 30–31](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=32).
-- A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, [p. 2](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=2) and [§6, pp. 11–14](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=11).
+- T. Shifrin, *Differential Geometry: A First Course in Curves and Surfaces*, lecture notes, University of Georgia, version of April 2021, [Chapter 1, §3.3, Theorem 3.10, pp. 30–31](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=32), for simple closed curves in the chapter’s $C^3$ setting.
+- A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, [p. 2](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=2), for the inequality for regions bounded by a piecewise $C^1$ curve, and [§6, pp. 11–14](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=11).
