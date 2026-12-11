@@ -17,4 +17,4 @@ Measurability of $f$ and the Borel condition on $D$ are the setting of the cited
 ## Sources
 
 - D. Penneys, [Ohio State Math 6211, *Products and Differentiation*](https://people.math.osu.edu/penneys.2/archive/6211/ProductsAndDifferentiation.pdf) (archived PDF of 10 December 2020), Definitions 3.9.1 and 3.9.5 and the proof of Corollary 3.9.6, p. 70.
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
