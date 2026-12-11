@@ -133,7 +133,7 @@ private theorem active_card {k : ℕ} (h : History k) {s : Finset (Fin (k + 1))}
       rcases List.mem_cons.mp hs with rfl | hs
       · change (nextTips p).card = 3
         have hab : p.1 ≠ p.2 := of_decide_eq_true hp
-        simp [nextTips, hab, Fin.castSucc_ne_last, Fin.last_ne_castSucc]
+        simp [nextTips, hab, Fin.castSucc_ne_last]
       · exact hold _ hs
     · exact hold _ hs
 
@@ -209,8 +209,7 @@ theorem tridentMean_succ (k : ℕ) : tridentMean (k + 1) =
     expect_comm]
   simp_rw [step_average]
   rw [expect_add_distrib, ← mul_expect, Fintype.expect_const]
-  simp only [Fin.val_last]
-  ring
+  exact (add_sub_assoc _ _ _).symm
 
 /-- For every `n ≥ 4`, the uniform trident mean with `n` leaves is
 `(15n³ - 85n² + 144n - 71)n / (105(n-1)(n-2)(n-3))`.
@@ -313,12 +312,14 @@ private theorem live_bounds {k : ℕ} (h : History k) (p : Fin (k + 1) × Fin (k
   have he : (survivors p xs).length = (miss p.2 (miss p.1 xs)).length := by
     simp [survivors, miss, List.filter_filter, Bool.and_comm]
   rw [live_advance]
-  change _ ≤ xs.length + 1 ∧ xs.length ≤ _
+  let b := if p.1 ≠ p.2 then 1 else 0
+  change (survivors p xs).length + b ≤ xs.length + 1 ∧
+    xs.length ≤ (survivors p xs).length + b + 1
   by_cases hp : p.1 = p.2
   · have hsame : (survivors p xs).length = (miss p.1 xs).length := by simp [survivors, miss, hp]
-    simp only [hp, ne_eq, not_true_eq_false, ↓reduceIte, Nat.add_zero] at *
+    have hb0 : b = 0 := by simp [b, hp]
     omega
-  · simp only [hp, ↓reduceIte]
+  · have hb1 : b = 1 := ite_eq_left hp
     omega
 
 private theorem up_iff {k : ℕ} (h : History k) (p : Fin (k + 1) × Fin (k + 1)) :
@@ -327,14 +328,17 @@ private theorem up_iff {k : ℕ} (h : History k) (p : Fin (k + 1) × Fin (k + 1)
   let xs := active true k h
   have hu := List.length_filter_le (fun s => decide (p.1 ∉ s ∧ p.2 ∉ s)) xs
   rw [live_advance, Finset.mem_offDiag]
-  change (survivors p xs).length + _ = xs.length + 1 ↔ _
-  simp only [survivors, List.length_map, Finset.mem_compl, mem_covered]
-  by_cases hp : p.1 = p.2
-  · simp [hp]
-    omega
-  · simp only [hp, not_false_eq_true, ↓reduceIte, Nat.add_right_cancel_iff,
-      List.length_filter_eq_length_iff, decide_eq_true_eq, and_true]
+  change (survivors p xs).length + (if p.1 ≠ p.2 then 1 else 0) = xs.length + 1 ↔
+    p.1 ∈ (covered xs)ᶜ ∧ p.2 ∈ (covered xs)ᶜ ∧ p.1 ≠ p.2
+  by_cases hp : p.1 ≠ p.2
+  · rw [ite_eq_left hp, Nat.add_right_cancel_iff]
+    simp only [survivors, List.length_map, List.length_filter_eq_length_iff,
+      decide_eq_true_eq, Finset.mem_compl, mem_covered, hp, and_true]
     grind
+  · rw [ite_eq_right hp, Nat.add_zero]
+    have hlt : (survivors p xs).length < xs.length + 1 := by
+      simpa [survivors] using Nat.lt_succ_of_le hu
+    exact iff_of_false hlt.ne (fun q => hp q.2.2)
 
 private theorem up_average {k : ℕ} (h : History k) :
     let n : ℝ := k + 1
@@ -352,9 +356,10 @@ private theorem up_average {k : ℕ} (h : History k) :
   rw [Fintype.expect_eq_sum_div_card, ← sum_filter]
   change (∑ _p ∈ univ.filter (· ∈ s.offDiag), (1 : ℝ)) / _ = _
   rw [Finset.filter_mem_eq_inter, Finset.univ_inter]
-  simp only [sum_const, nsmul_eq_mul, mul_one, offDiag_card, Nat.cast_sub hd, Nat.cast_mul,
-    hn, Nat.cast_sub hb, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, Fintype.card_prod,
+  simp only [sum_const, nsmul_eq_mul, mul_one, offDiag_card, Fintype.card_prod,
     Fintype.card_fin]
+  rw [Nat.cast_sub hd, Nat.cast_mul, hn, Nat.cast_sub hb]
+  push_cast
   ring
 
 /-- For a fixed history with `n = k+1` leaves and `j` tridents, one uniform ordered choice
