@@ -1,0 +1,24 @@
+# A sufficient uniform decay regime in Perron’s example
+
+If $\alpha>1/\sqrt2$, the zero solution of Perron’s full system is asymptotically stable: sufficiently small initial data at a positive starting time stay small and tend to zero. This is a sufficient condition, not a classification of all values of $\alpha$.
+
+Here the bound $|h(t)-h(s)|\le\sqrt2\,|t-s|$ controls the linear propagator for **all** $t\ge s>0$: its diagonal entries are bounded by $e^{-\alpha(t-s)}$ and $e^{-(2\alpha-\sqrt2)(t-s)}$, respectively.
+
+## Depends on
+
+- [Perron’s triangular system](perrons-triangular-system.md)
+
+## Proof depends on
+
+- [Linear propagator and decay from a fixed time](linear-propagator-and-decay-from-a-fixed-time.md)
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): the derivative of $h$ is the sum of the sine and cosine of $\log t$, bounded in absolute value by $\sqrt2$.
+- [Variation of constants for time-varying linear systems](../../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md)
+- [Gronwall inequality in integral form](../../gronwall-inequality/gronwall-inequality-integral-form.md)
+
+## Expansion
+
+Attach the bootstrap in Theorem 3.26, (3.166)–(3.168), using $|u|^2\le\delta\|(u,v)\|$ on the ball of radius $\delta$ and the uniform two-time bound to control small solutions, pp. 101–102.
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, §3.7, p. 102, first paragraph of the Perron example continuation, using the sufficient estimate in Theorem 3.26, p. 101, (3.165)–(3.168).
