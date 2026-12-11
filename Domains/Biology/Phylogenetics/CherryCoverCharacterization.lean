@@ -565,7 +565,12 @@ private theorem acyclic_of_timed {ρ : V} {G T : Finset (V × V)} {F : V × V �
     have hr := head_ne_root hN hm'.1
     have ht : m.1 ≠ ρ := by
       intro H
-      have hne : m.2 ≠ F m := fun h => hm'.2 (h ▸ hfree)
+      have hne : m.2 ≠ F m := by
+        intro heq
+        apply hm'.2
+        change (m.1, m.2) ∈ T
+        rw [heq]
+        exact hfree
       have hlt := Finset.one_lt_card.mpr
         ⟨m.2, mem_child.mpr hm'.1, F m, mem_child.mpr (s.sub hfree), hne⟩
       rw [H, hN.2.2.1] at hlt
@@ -682,12 +687,19 @@ private theorem network_erase_multifurcation_leaf {ρ t x : V} {G : Finset (V ×
       · obtain ⟨e, he, heq⟩ := Finset.mem_image.mp h
         exact tail_ne_leaf (hs he) hl heq
       · exact hpar h
-    rw [par_erase, ite_eq_right hvx, child_erase]
     by_cases hvt : v = t
     · subst v
-      simp only [ite_eq_left rfl, Finset.card_erase_of_mem (mem_child.mpr hx)]
-      rcases hcase with h | h <;> omega
-    · simpa only [ite_eq_right hvt] using hcase
+      have hp : (parents G t).card = 1 := by
+        rcases hcase with h | h
+        · exact h.1
+        · have := h.2
+          omega
+      left
+      constructor
+      · simpa only [par_erase, ite_eq_right hvx] using hp
+      · rw [child_erase, ite_eq_left rfl, Finset.card_erase_of_mem (mem_child.mpr hx)]
+        omega
+    · simpa only [par_erase, child_erase, ite_eq_right hvx, ite_eq_right hvt] using hcase
 
 private theorem lower_leaf_time {ρ y : V} {G T : Finset (V × V)} {F : V × V → V}
     {time : V → ℕ} (hN : IsNetwork ρ G) (s : TimedSupport ρ G T F time)
