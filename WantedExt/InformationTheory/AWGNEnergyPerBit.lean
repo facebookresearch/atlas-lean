@@ -73,11 +73,10 @@ energy budget enforced on each codeword and no limit on duration. Taking first t
 $k\to\infty$ and then the limit as $\epsilon\downarrow0$, the energy per bit divided by $N_0$
 is $\ln 2$.
 
-Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
-Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, Definition 21.1, Theorem 21.2; [MIT 6.441 notes, Spring
-2016](https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/pages/lecture-notes/),
-§19.1, Theorem 19.1. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §21.1, Definition 21.1 and Theorem 21.2, (21.2), p. 411. This is the operational
+energy-per-bit target, with noise variance N₀/2 and energy normalized by N₀.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem_wanted awgn_min_energy_per_bit (N : ℝ≥0) (hN : 0 < N) :
     Tendsto (fun ε : ℝ => limsup (fun k : ℕ => leastEnergy N k ε / (k * (2 * (N : ℝ≥0∞)))) atTop)
       (𝓝[>] 0) (𝓝 (ENNReal.ofReal (Real.log 2)))
@@ -98,11 +97,11 @@ supremum of $D(W_x\Vert W_{x_0})/c(x)$ over $x\ne x_0$. Capacity is operational:
 positive error tolerance take the liminf of the best log message size divided by the available
 cost as the budget tends to infinity, and then send the error tolerance to zero.
 
-Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
-Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, Definition 21.3 and Theorem 21.4; [MIT 6.441 notes, Spring
-2016](https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/pages/lecture-notes/),
-§19.5, Theorem 19.4. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §21.2, Definition 21.3, (21.8)–(21.9), and Theorem 21.4, p. 414. This is the
+capacity-per-unit-cost target for a stationary memoryless channel with a zero-cost symbol; the
+logarithm and divergence here are in nats.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem_wanted capacity_per_unit_cost (W : Kernel X Y) [IsMarkovKernel W] (cost : X → ℝ≥0)
     (x₀ : X) (free : cost x₀ = 0) :
     Tendsto (fun ε : ℝ => liminf (fun E : ℝ≥0 => bestLogSize W cost E ε / E) atTop)
