@@ -2,7 +2,7 @@
 
 For a nonconstant rational function $u=P(t)/Q(t)$ written in lowest terms, the larger
 of the numerator and denominator degrees measures how far $K(u)$ is from $K(t)$:
-it equals $[K(t):K(u)]$. [Lüroth's theorem](https://github.com/facebookresearch/atlas-lean/blob/090b4e71bbd43ced45bd1f3905af022527640905/graph/roadmap/FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/luroth-theorem.md) supplies a generator for every intermediate field strictly larger than $K$. Milne’s proof (pp. 119–120) takes a nonconstant coefficient of the minimal polynomial of $t$ over that field. The [formal choice of generator](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/RatFunc/Luroth.lean#L83 "RatFunc.Luroth.generator") is zero for the constant field. Bergman’s minimum-height criterion describes other choices.
+it equals $[K(t):K(u)]$. Lüroth's theorem supplies a generator for every intermediate field strictly larger than $K$. Milne’s proof (pp. 119–120) takes a nonconstant coefficient of the minimal polynomial of $t$ over that field. The [formal choice of generator](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/RatFunc/Luroth.lean#L83 "RatFunc.Luroth.generator") is zero for the constant field. Bergman’s minimum-height criterion describes other choices.
 
 ## From a rational function to an extension degree
 
