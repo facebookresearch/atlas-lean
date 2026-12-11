@@ -19,8 +19,12 @@ space $X\times Y$ is a rectangle exactly when, for every two points of $S$, the 
 obtained by exchanging their second coordinates belong to $S$ as well. This includes the empty
 rectangle.
 
-Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft of 2016-02-22,
-<https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf>, Chapter 1, Lemma 1.5, pp. 18–19. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+T. Roughgarden, [*Communication Complexity (for Algorithm
+Designers)*](https://arxiv.org/abs/1509.06257v1), September 2015, §4.2.4, p. 56, characterizes
+rectangles by closure under exchanging coordinates. The set-theoretic equivalence, including
+the empty set, is proved here. -/
 theorem exists_rectangle_iff_crossing {X Y : Type*} (S : Set (X × Y)) :
     (∃ R : Rectangle X Y, R.points = S) ↔
       ∀ p ∈ S, ∀ q ∈ S, (p.1, q.2) ∈ S ∧ (q.1, p.2) ∈ S := by
