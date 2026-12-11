@@ -32,6 +32,8 @@ private lemma unit_birth (v : List Bool) :
 
 example : population (fun _ (_ : Unit) => (1 : ℝ)) 0 () = 1 := by
   simp [population, Set.indicator_apply, unit_birth]
+  intro i
+  positivity
 
 -- A deterministic root of lifetime two followed by a residual time three gives birth at five;
 -- equality belongs to the birth event, while time four is too early.
