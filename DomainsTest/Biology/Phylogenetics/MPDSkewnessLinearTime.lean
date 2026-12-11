@@ -45,6 +45,20 @@ example :
     (∑ e : Fin 4, w e * ∑ v ∈ Finset.univ.erase e,
       ∑ x ∈ (Finset.univ.erase e).erase v, d e x * d x v) = 1500 := by decide
 
+-- Class F in the source consists of three distinct edges forming a path on four tips.
+-- On the same four-tip star, direct path enumeration and the aggregate display for F
+-- differ even when the correct (unoriented) triangle sum is inserted.
+example :
+    let w := fun i : Fin 4 => i.val + 1
+    let d := fun i j : Fin 4 => if i = j then 0 else w i + w j
+    let tc := fun i => ∑ j : Fin 4, d i j
+    let sumPairs := fun (f : Fin 4 → Fin 4 → ℕ) =>
+      (∑ i : Fin 4, ∑ j ∈ Finset.univ.erase i, f i j) / 2
+    (∑ u : Fin 4, ∑ v ∈ Finset.univ.erase u, ∑ x ∈ (Finset.univ.erase u).erase v,
+      ∑ y ∈ ((Finset.univ.erase u).erase v).erase x, d u v * d v x * d x y) / 2 = 1400 ∧
+    sumPairs (fun i j => d i j * tc i * tc j) - sumPairs (fun i j => d i j ^ 3) -
+      3 * 500 = 4600 := by decide
+
 -- Check the sample statistic itself, not just the combinatorial coefficient.
 example : meanPairwiseDistance
     (Sym2.lift ⟨fun i j : Fin 3 => ((length i + length j : ℕ) : ℝ),
