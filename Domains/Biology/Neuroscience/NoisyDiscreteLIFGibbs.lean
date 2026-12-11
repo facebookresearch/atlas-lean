@@ -38,11 +38,12 @@ https://doi.org/10.1007/s00285-010-0358-4. -/
 noncomputable def oneNeuronStep (θ γ w i σ v z : ℝ) : ℝ :=
   (if θ ≤ v then w else γ * v) + i + σ * z
 
-local notation "G" => gaussianReal 0 1
-local notation "P" => G.prod G
+private noncomputable abbrev G : Measure ℝ := gaussianReal 0 1
+
+private noncomputable abbrev P : Measure (ℝ × ℝ) := G.prod G
 
 private lemma openMassPos {U : Set ℝ} (hU : IsOpen U) (hne : U.Nonempty) : 0 < G.real U := by
-  letI : Measure.IsOpenPosMeasure G :=
+  let : Measure.IsOpenPosMeasure G :=
     (gaussianReal_absolutelyContinuous' 0 one_ne_zero).isOpenPosMeasure
   exact ENNReal.toReal_pos (hU.measure_ne_zero G hne) (measure_ne_top _ _)
 
@@ -90,11 +91,12 @@ theorem firingProb_afterSpikeAndSilence_lt_half :
     let step := oneNeuronStep 1 (1 / 2) (1 / 2) (1 / 2) 1
     let silent := {p : ℝ × ℝ | step 1 p.1 < 1}
     let fires := {p : ℝ × ℝ | 1 ≤ step (step 1 p.1) p.2}
-    (cond P silent).real fires < 1 / 2 := by
+    let ν := gaussianReal 0 1
+    (ProbabilityTheory.cond (ν.prod ν) silent).real fires < 1 / 2 := by
   let step := oneNeuronStep 1 (1 / 2) (1 / 2) (1 / 2) 1
   let S := {p : ℝ × ℝ | step 1 p.1 < 1}
   let F := {p : ℝ × ℝ | 1 ≤ step (step 1 p.1) p.2}
-  change (cond P S).real F < 1 / 2
+  change (ProbabilityTheory.cond P S).real F < 1 / 2
   have hreset (x : ℝ) : step 1 x = 1 + x := by norm_num [step, oneNeuronStep]
   have hs : S = Iio (0 : ℝ) ×ˢ (univ : Set ℝ) := by
     ext p
@@ -104,13 +106,13 @@ theorem firingProb_afterSpikeAndSilence_lt_half :
   have hsf : S ∩ F = {p : ℝ × ℝ | p.1 < 0 ∧ 0 ≤ p.1 / 2 + p.2} := by
     ext p
     change (step 1 p.1 < 1 ∧ 1 ≤ step (step 1 p.1) p.2) ↔ _
-    simp only [hreset, mem_setOf_eq]
+    simp only [hreset, mem_ofPred_eq]
     by_cases h : 1 ≤ 1 + p.1
     · have hx : ¬p.1 < 0 := by linarith
       simp [not_lt.mpr h, hx]
     · have hx : 1 + p.1 < 1 := lt_of_not_ge h
       have hx' : p.1 < 0 := by linarith
-      simp only [hx, hx', true_and, step, oneNeuronStep, if_neg h, one_mul]
+      simp only [hx, hx', true_and, step, oneNeuronStep, ite_eq_right h, one_mul]
       constructor <;> intro h' <;> linarith
   have hms : MeasurableSet S := hs ▸ measurableSet_Iio.prod MeasurableSet.univ
   have hmass : P.real S = G.real (Iio 0) := by rw [hs, measureReal_prod_prod]; simp
