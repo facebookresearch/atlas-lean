@@ -48,7 +48,8 @@ Sources:
 Fernández-Sánchez, Sumner, Jarvis & Woodhams,
 [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2), §2, equation (1), for `ℝ` and `ℂ`;
 the zero-column-sum definition is extended here to semirings. -/
-def generalRateSpace (R : Type*) (ι : Type*) [Semiring R] [Fintype ι] : Submodule R (Matrix ι ι R) where
+def generalRateSpace (R : Type*) (ι : Type*) [Semiring R] [Fintype ι] :
+    Submodule R (Matrix ι ι R) where
   carrier := {Q | ∀ j, ∑ i, Q i j = 0}
   zero_mem' := by
     intro j
@@ -209,7 +210,9 @@ private theorem span_finrank_complexify [Finite ι] (s : Set (Matrix ι ι ℝ))
     ext y
     exact ⟨fun ⟨k, hk⟩ => ⟨k, k.property, hk⟩, fun ⟨k, hk, e⟩ => ⟨⟨k, hk⟩, e⟩⟩
   rw [he] at hc
-  simpa only [Subtype.range_val] using hr.trans hc.symm
+  change finrank ℝ (span ℝ (Set.range (Subtype.val : b → Matrix ι ι ℝ))) = Fintype.card b at hr
+  rw [Subtype.range_val (s := b)] at hr
+  exact hr.trans hc.symm
 
 /-- On a finite state set a complex matrix subspace `L` has a stochastic basis if and only
 if it is generated over `ℂ` by its real stochastic rate matrices, embedded entrywise. No
@@ -247,7 +250,8 @@ Fernández-Sánchez, Sumner, Jarvis & Woodhams,
 theorem stochasticCone_theorem (L : Submodule ℂ (Matrix ι ι ℂ)) :
     (stochasticCone L).toConvexCone.Salient ∧ (stochasticCone L).DualFG .id ∧
     finrank ℝ (span ℝ (stochasticCone L : Set (Matrix ι ι ℝ))) ≤ finrank ℂ L ∧
-    (finrank ℝ (span ℝ (stochasticCone L : Set (Matrix ι ι ℝ))) = finrank ℂ L ↔ HasStochasticBasis L) := by
+    (finrank ℝ (span ℝ (stochasticCone L : Set (Matrix ι ι ℝ))) = finrank ℂ L ↔
+      HasStochasticBasis L) := by
   classical
   let s := complexify '' (stochasticCone L : Set (Matrix ι ι ℝ))
   have hle : span ℂ s ≤ L := span_le.mpr fun _ ⟨_, hQ, e⟩ => e ▸ (mem_stochasticCone.mp hQ).1
@@ -256,6 +260,37 @@ theorem stochasticCone_theorem (L : Submodule ℂ (Matrix ι ι ℂ)) :
   refine ⟨cone_salient L, (subspace_dualFG _).inf (PointedCone.DualFG.dual_of_finite _
     (Set.finite_range _)), hd.trans_le (Submodule.finrank_mono hle), ?_⟩
   rw [hd, hasStochasticBasis_iff_span]
-  exact ⟨Submodule.eq_of_le_of_finrank_eq hle, congrArg (fun U => finrank ℂ U)⟩
+  exact ⟨Submodule.eq_of_le_of_finrank_eq hle,
+    congrArg (fun U : Submodule ℂ (Matrix ι ι ℂ) => finrank ℂ U)⟩
+
+/-- For every complex matrix subspace `L` on a finite state set, the complex linear span
+of its real stochastic rate matrices has the same stochastic cone as `L`. It is a strict
+subspace if and only if `L` has no stochastic basis. This is a statement about linear span,
+not Lie span.
+
+Sources:
+Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+[arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2), §2, Remark 2 (linear-span clauses). -/
+theorem stochasticCone_span (L : Submodule ℂ (Matrix ι ι ℂ)) :
+    let S := span ℂ ((fun Q : Matrix ι ι ℝ => Q.map Complex.ofReal) ''
+      (stochasticCone L : Set (Matrix ι ι ℝ)))
+    stochasticCone S = stochasticCone L ∧ (S < L ↔ ¬ HasStochasticBasis L) := by
+  dsimp only
+  let S := span ℂ (complexify '' (stochasticCone L : Set (Matrix ι ι ℝ)))
+  have hle : S ≤ L := by
+    apply span_le.mpr
+    rintro _ ⟨Q, hQ, rfl⟩
+    exact (mem_stochasticCone.mp hQ).1
+  constructor
+  · apply PointedCone.ext
+    intro Q
+    constructor
+    · intro h
+      obtain ⟨hs, hp⟩ := mem_stochasticCone.mp h
+      exact mem_stochasticCone.mpr ⟨hle hs, hp⟩
+    · intro h
+      exact mem_stochasticCone.mpr ⟨subset_span ⟨Q, h, rfl⟩, (mem_stochasticCone.mp h).2⟩
+  · rw [hasStochasticBasis_iff_span]
+    exact ⟨ne_of_lt, lt_of_le_of_ne hle⟩
 
 end Phylogenetics.LieMarkov
