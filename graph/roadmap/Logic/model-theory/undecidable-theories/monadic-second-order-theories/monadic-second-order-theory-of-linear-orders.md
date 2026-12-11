@@ -1,19 +1,10 @@
 # Monadic second-order theory of linear orders
 
-The monadic theory of a linear order, or of a class of linear orders, is the set of sentences of monadic second-order logic, first-order logic over the order with added variables and quantifiers ranging over subsets, that are true in it.
+The monadic theory of a nonempty linear order, or of a class of nonempty linear orders, each interpreting every unary predicate of the fixed signature, is the set of sentences of monadic second-order logic, first-order logic over the order with added variables and quantifiers ranging over subsets, that are true in it.
 
 **Monadic logic.** For a signature with the binary symbol $<$ (and possibly unary predicates), monadic second-order formulas are built from atomic formulas $x < y$, $x = y$, $P(x)$ and $x \in X$, with $x, y$ individual variables, $P$ a unary predicate and $X$ a set variable, using Boolean connectives, quantifiers $\exists x, \forall x$ over elements and quantifiers $\exists X, \forall X$ over subsets of the domain. In the *weak* monadic logic set quantifiers range over finite sets only; other variants restrict them to countable, closed or Borel sets.
 
-**Monadic theories.** For a class $K$ of linear orders, the *monadic theory* of $K$ is the set of monadic sentences true in every member of $K$. The *monadic theory of order* is the monadic theory of the class of all linear orders, and the *monadic theory of the real order* is the set of monadic sentences true in $(\mathbb{R}, <)$. Such a theory is *decidable* if membership of a given sentence is decidable.
-
-## Depends on
-
-- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-None.
+**Monadic theories.** For a class $K$ of nonempty linear orders, each interpreting every unary predicate of the fixed signature, the *monadic theory* of $K$ is the set of monadic sentences true in every member of $K$. The *monadic theory of order* is the monadic theory of the class of all nonempty linear orders, with no unary predicates in the signature, and the *monadic theory of the real order* is the set of monadic sentences true in $(\mathbb{R}, <)$. Such a theory is *decidable* if membership of a given sentence is decidable.
 
 ## Expansion
 
