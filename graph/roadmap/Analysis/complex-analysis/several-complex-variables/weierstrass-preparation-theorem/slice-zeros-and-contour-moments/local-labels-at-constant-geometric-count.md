@@ -19,8 +19,8 @@ The labels and indexing are local in the parameter.
 
 ## Expansion
 
-Attach the assembly in Proposition 6.3.2 (p. 177): the constant geometric count leaves one distinct zero in each disc and none outside, and local preparation extends the quotient across the labeled graphs as a holomorphic unit.
+Attach a proof of the local factorization in Proposition 6.3.2; its proof is posed as an exercise in Exercise 6.3.2, p. 177, which points to Exercise 6.3.1 and the unique-zero Proposition 6.3.1.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.3, Proposition 6.3.2 and the discussion and Exercise 6.3.2 on p. 177.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*, v4.5, §6.3, Proposition 6.3.2, p. 177](https://www.jirka.org/scv/scv.pdf#page=177), states the factorization locally in the parameter. Its proof is posed as an exercise in Exercise 6.3.2 on the same page.
