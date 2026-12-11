@@ -40,7 +40,7 @@ https://doi.org/10.1007/s11538-022-01081-9. -/
 def IsSink (D : Digraph V) (v : V) : Prop := ∀ w, ¬ D.Adj v w
 
 /-- A hybrid vertex has at least two distinct parents; in a semi-binary network it has exactly
- two parents and exactly one child.
+two parents and exactly one child.
 Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), §2,
 https://doi.org/10.1007/s11538-022-01081-9. -/
 def IsHybrid (D : Digraph V) (v : V) : Prop :=
@@ -52,12 +52,21 @@ parents and exactly one child. Adjacency is a relation, so there are no parallel
 Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), §2,
 https://doi.org/10.1007/s11538-022-01081-9. -/
 structure IsNetwork (N : Digraph V) : Prop where
+  finite : Finite V
   acyclic : N.IsAcyclic
   connected : (fromRel N.Adj).Connected
   root : ∃ r, IsRoot N r
   rootBranches : ∀ r, IsRoot N r → ∃ a b, a ≠ b ∧ N.Adj r a ∧ N.Adj r b
   semiBinary : ∀ v, IsHybrid N v →
     (∃ a b, a ≠ b ∧ ∀ u, N.Adj u v ↔ u = a ∨ u = b) ∧ ∃! w, N.Adj v w
+
+/-- A phylogenetic network on a specified leaf set `X` is a finite network whose sinks are
+exactly the members of `X`; isolated singletons can occur in its subdivision forests.
+Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), §2,
+https://doi.org/10.1007/s11538-022-01081-9. -/
+structure NetworkOn (X : Set V) extends Digraph V where
+  valid : IsNetwork toDigraph
+  leafSet : ∀ v, IsSink toDigraph v ↔ v ∈ X
 
 /-- In a binary network, each non-hybrid non-leaf (root or tree vertex) has exactly two children.
 The semi-binary conditions are included, not inferred from this degree condition.
@@ -112,13 +121,7 @@ private theorem leaves_iff {F N : Digraph V} (h : F ≤ N) :
     exact ⟨fun hf => Classical.byContradiction fun hn => (not_sink_iff.mpr (hs v hn)) hf,
       fun hn w hw => hn w (h hw)⟩
 
-/-- **Contact-arc criterion.** For a network on at least two leaves, forest-basedness is
-equivalent to the existence of a set of arcs `I` whose deletion leaves a directed forest, with
-each deleted arc crossing components and each original non-leaf retaining a child. The argument
-works for any digraph on its sink set, without using the network or leaf-count restrictions.
-Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), Lemma 1,
-https://doi.org/10.1007/s11538-022-01081-9. -/
-theorem forestBased_iff_contactArcs (N : Digraph V) :
+private theorem contact_criterion (N : Digraph V) :
     IsForestBased N ↔ ∃ I ≤ N, IsDirectedForest (N \ I) ∧
       (∀ ⦃u v⦄, I.Adj u v → ¬ (fromRel (N \ I).Adj).Reachable u v) ∧
       ∀ v, ¬ IsSink N v → ∃ w, (N \ I).Adj v w := by
@@ -217,16 +220,7 @@ private theorem unique_sink_in_component [Finite V] {P N : Digraph V}
   rintro x ⟨hx, hs⟩
   exact ((reflTransGen_iff_eq hs).mp (hr x)).symm.trans (const hx).symm
 
-/-- **Trivial-forest characterization.** On a finite vertex set, the following conditions on a
-network `N` are equivalent: (i) `N` is forest-based; (ii) some subdivision forest has exactly one
-leaf per component (its base forest consists of singleton leaves); (iii) it has a spanning forest
-of directed paths, including paths of length zero, ending at precisely the leaves of `N`, with no
-arc between nonconsecutive vertices of a path. In (iii) the forest bounds indegrees by one,
-`IsBranching` bounds outdegrees by one, and the subdivision forest's contact condition forbids
-chords. No network degree hypothesis is needed for these equivalences.
-Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), Theorem 1,
-https://doi.org/10.1007/s11538-022-01081-9. -/
-theorem trivialForest_iff [Finite V] (N : Digraph V) :
+private theorem trivial_criterion [Finite V] (N : Digraph V) :
     (IsForestBased N ↔ ∃ F, IsSubdivisionForest N F ∧
       ∀ u, ∃! x, (fromRel F.Adj).Reachable u x ∧ IsSink F x) ∧
     (IsForestBased N ↔ ∃ P, IsSubdivisionForest N P ∧ N.IsBranching P) := by
@@ -236,13 +230,7 @@ theorem trivialForest_iff [Finite V] (N : Digraph V) :
   obtain ⟨P, hf, hb⟩ := paths.mp h
   exact ⟨P, hf, hb |> unique_sink_in_component hf⟩
 
-/-- **Forest-based implies tree-based.** A binary phylogenetic network on at least two leaves with
-unique root `r` and a subdivision forest has a spanning directed tree rooted at `r` with exactly
-its original leaves. Only acyclicity and the unique root are needed: the binary and leaf-count
-restrictions of the source can be dropped.
-Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), Proposition 1,
-https://doi.org/10.1007/s11538-022-01081-9. -/
-theorem exists_supportTree [Finite V] {N : Digraph V} (hN : N.IsAcyclic) {r : V}
+private theorem support_tree [Finite V] {N : Digraph V} (hN : N.IsAcyclic) {r : V}
     (hroot : ∀ v, IsRoot N v ↔ v = r) (h : IsForestBased N) :
     ∃ T ≤ N, T.IsRootedTree r ∧ ∀ v, IsSink T v ↔ IsSink N v := by
   classical
@@ -294,8 +282,14 @@ private theorem cut_pair_iff {N I : Digraph V} (hb : IsBinaryNetwork N) (hi : I 
     have ncd := hi hcd
     have hns : ¬ IsSink N v := by
       intro hs
-      have hbv : b = v := by rcases h₁ with rfl | rfl; exact (hs _ nab).elim; rfl
-      have hdv : d = v := by rcases h₂ with rfl | rfl; exact (hs _ ncd).elim; rfl
+      have hbv : b = v := by
+        rcases h₁ with rfl | rfl
+        · exact (hs _ nab).elim
+        · rfl
+      have hdv : d = v := by
+        rcases h₂ with rfl | rfl
+        · exact (hs _ ncd).elim
+        · rfl
       subst b; subst d
       obtain ⟨w, hw, _⟩ := (hb.semiBinary v ⟨a, c, hne.resolve_right (not_not_intro rfl),
         nab, ncd⟩).2
@@ -345,22 +339,65 @@ private theorem cut_pair_iff {N I : Digraph V} (hb : IsBinaryNetwork N) (hi : I 
       exact (pairs v a v b v (cut a ((hs' a).mpr (Or.inl rfl)))
         (cut b ((hs' b).mpr (Or.inr rfl))) (Or.inr hab) (Or.inl rfl) (Or.inl rfl)).2 hk
 
-/-- **Binary contact-arc criterion.** In a binary network on at least two leaves, forest-basedness
+/-- **Contact-arc criterion.** For a finite network on a leaf set `X` with at least two elements,
+forest-basedness is equivalent to deleting a set of arcs `I` to obtain a directed forest in which
+all deleted arcs cross between trees and every vertex outside `X` retains an outgoing arc.
+Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), Lemma 1,
+https://doi.org/10.1007/s11538-022-01081-9. -/
+theorem forestBased_iff_contactArcs {X : {s : Set V // s.Nontrivial}} (N : NetworkOn X.val) :
+    IsForestBased N.toDigraph ↔ ∃ I ≤ N.toDigraph, IsDirectedForest (N.toDigraph \ I) ∧
+      (∀ ⦃u v⦄, I.Adj u v → ¬ (fromRel (N.toDigraph \ I).Adj).Reachable u v) ∧
+      ∀ v, v ∉ X.val → ∃ w, (N.toDigraph \ I).Adj v w := by
+  simpa only [N.leafSet] using contact_criterion N.toDigraph
+
+/-- **Binary contact-arc criterion.** For a binary network on at least two leaves, forest-basedness
 is equivalent to deleting arcs `I` to obtain a directed forest, every deleted arc crossing
-components, such that the common endpoint of any two distinct deleted arcs is a root of a
-non-singleton component in the remaining forest. The criterion also works without the source's
-leaf-count bound: a root is in a non-singleton component precisely when it has a child.
+components, such that the common endpoint of any two distinct deleted arcs is a root in a
+non-singleton component of the remaining forest (a root with a child).
 Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), Lemma 1, binary case,
 https://doi.org/10.1007/s11538-022-01081-9. -/
-theorem binary_forestBased_iff_contactArcs {N : Digraph V} (h : IsBinaryNetwork N) :
-    IsForestBased N ↔ ∃ I ≤ N, IsDirectedForest (N \ I) ∧
-      (∀ ⦃u v⦄, I.Adj u v → ¬ (fromRel (N \ I).Adj).Reachable u v) ∧
+theorem binary_forestBased_iff_contactArcs {X : {s : Set V // s.Nontrivial}} (N : NetworkOn X.val)
+    (hb : IsBinaryNetwork N.toDigraph) :
+    IsForestBased N.toDigraph ↔ ∃ I ≤ N.toDigraph, IsDirectedForest (N.toDigraph \ I) ∧
+      (∀ ⦃u v⦄, I.Adj u v → ¬ (fromRel (N.toDigraph \ I).Adj).Reachable u v) ∧
       ∀ a b c d v, I.Adj a b → I.Adj c d → (a ≠ c ∨ b ≠ d) →
-        (v = a ∨ v = b) → (v = c ∨ v = d) → IsRoot (N \ I) v ∧ ¬ IsSink (N \ I) v := by
-  rw [forestBased_iff_contactArcs]
+        (v = a ∨ v = b) → (v = c ∨ v = d) →
+          IsRoot (N.toDigraph \ I) v ∧ ¬ IsSink (N.toDigraph \ I) v := by
+  rw [contact_criterion]
   constructor <;> rintro ⟨I, hi, hf, hc, hl⟩
-  · exact ⟨I, hi, hf, hc, (cut_pair_iff h hi hf).mp hl⟩
-  · exact ⟨I, hi, hf, hc, (cut_pair_iff h hi hf).mpr hl⟩
+  · exact ⟨I, hi, hf, hc, (cut_pair_iff hb hi hf).mp hl⟩
+  · exact ⟨I, hi, hf, hc, (cut_pair_iff hb hi hf).mpr hl⟩
+
+/-- **Trivial-forest characterization.** For a finite network `N` on `X`, the following are
+equivalent: (i) `N` is forest-based; (ii) some subdivision forest has exactly one taxon per
+component, hence its base forest is the singleton forest on `X`; (iii) `N` has a spanning
+subdivision forest of chordless directed paths, including paths of length zero, ending at exactly
+`X`. In (iii) the forest bounds indegrees by one, `IsBranching` bounds outdegrees by one, and
+the subdivision forest's contact condition forbids arcs between nonconsecutive vertices.
+Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), Theorem 1,
+https://doi.org/10.1007/s11538-022-01081-9. -/
+theorem trivialForest_iff {X : Set V} (N : NetworkOn X) :
+    (IsForestBased N.toDigraph ↔ ∃ F, IsSubdivisionForest N.toDigraph F ∧
+      ∀ u, ∃! x, (fromRel F.Adj).Reachable u x ∧ x ∈ X) ∧
+    (IsForestBased N.toDigraph ↔ ∃ P, IsSubdivisionForest N.toDigraph P ∧
+      N.toDigraph.IsBranching P) := by
+  let := N.valid.finite
+  obtain ⟨h₁, h₂⟩ := trivial_criterion N.toDigraph
+  refine ⟨h₁.trans ⟨?_, ?_⟩, h₂⟩ <;> rintro ⟨F, hf, h⟩ <;> refine ⟨F, hf, ?_⟩
+  · simpa only [hf.leaves, N.leafSet] using h
+  · simpa only [hf.leaves, N.leafSet] using h
+
+/-- **Forest-based implies tree-based.** A binary phylogenetic network on a leaf set `X` of size
+at least two with unique root `r` and a subdivision forest has a spanning directed tree rooted at
+`r` whose leaves are exactly `X`, i.e. a support tree for the network.
+Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), Proposition 1,
+https://doi.org/10.1007/s11538-022-01081-9. -/
+theorem exists_supportTree {X : {s : Set V // s.Nontrivial}} (N : NetworkOn X.val)
+    (hb : IsBinaryNetwork N.toDigraph) {r : V} (hr : ∀ v, IsRoot N.toDigraph v ↔ v = r)
+    (h : IsForestBased N.toDigraph) :
+    ∃ T ≤ N.toDigraph, T.IsRootedTree r ∧ ∀ v, IsSink T v ↔ v ∈ X.val := by
+  let := N.valid.finite
+  simpa only [N.leafSet] using support_tree hb.acyclic hr h
 
 /-- The cluster system on taxa `X` with designated leaf vertices `leaf` is the set of sets of taxa
 reachable by a directed path from a vertex, including paths of length zero. Repetitions are lost.

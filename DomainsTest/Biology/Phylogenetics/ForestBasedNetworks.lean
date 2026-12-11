@@ -59,9 +59,10 @@ private theorem cherry_tree : (fromRel cherry.Adj).IsTree := by
   · rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]; decide
 
 private theorem cherry_network : IsNetwork cherry where
+  finite := inferInstance
   acyclic := acyclic_of_forward (by decide)
   connected := cherry_tree.connected
-  root := ⟨0, by decide⟩
+  root := ⟨0, by unfold IsRoot; decide⟩
   rootBranches := by unfold IsRoot; decide
   semiBinary := by unfold IsHybrid ExistsUnique; decide
 
@@ -70,10 +71,12 @@ private abbrev cherryPath : Digraph (Fin 3) :=
 
 private theorem cherry_forest : IsSubdivisionForest cherry cherryPath where
   acyclic := acyclic_of_forward (by decide)
-  undirected := cherry_tree.isAcyclic.anti (by decide)
+  undirected := cherry_tree.isAcyclic.anti (by
+    change ∀ ⦃u v⦄, (fromRel cherryPath.Adj).Adj u v → (fromRel cherry.Adj).Adj u v
+    decide)
   parent := by decide
   separated := ⟨0, 2, by decide⟩
-  sub := by decide
+  sub := by change ∀ ⦃u v⦄, cherryPath.Adj u v → cherry.Adj u v; decide
   leaves := by unfold IsSink; decide
   contact := by decide
 
@@ -107,9 +110,10 @@ private theorem doubleUnary_tree : (fromRel doubleUnary.Adj).IsTree := by
   · rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]; decide
 
 private theorem doubleUnary_network : IsNetwork doubleUnary where
+  finite := inferInstance
   acyclic := acyclic_of_forward (by decide)
   connected := doubleUnary_tree.connected
-  root := ⟨0, by decide⟩
+  root := ⟨0, by unfold IsRoot; decide⟩
   rootBranches := by unfold IsRoot; decide
   semiBinary := by unfold IsHybrid ExistsUnique; decide
 
@@ -154,9 +158,10 @@ private theorem subdivided_tree : (fromRel subdividedCherry.Adj).IsTree := by
   · rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]; decide
 
 private theorem subdivided_network : IsNetwork subdividedCherry where
+  finite := inferInstance
   acyclic := acyclic_of_forward (by decide)
   connected := subdivided_tree.connected
-  root := ⟨0, by decide⟩
+  root := ⟨0, by unfold IsRoot; decide⟩
   rootBranches := by unfold IsRoot; decide
   semiBinary := by unfold IsHybrid ExistsUnique; decide
 
@@ -166,19 +171,26 @@ private theorem certify_cluster {n : ℕ} {X : Type*} (D : Digraph (Fin n)) (lea
     ReflTransGen D.Adj v (leaf x) ↔ C v x := by
   induction v using (measure (fun v : Fin n => n - v.val)).wf.induction with
   | h v ih =>
-    have rec {w} (e : D.Adj v w) : ReflTransGen D.Adj w (leaf x) ↔ C w x := by
+    have step_ih {w} (e : D.Adj v w) : ReflTransGen D.Adj w (leaf x) ↔ C w x := by
       apply ih w
       change n - w.val < n - v.val
       have hw := w.isLt
       have hwv : v.val < w.val := forward _ _ e
       omega
     rw [ReflTransGen.cases_head_iff, step v x]
-    exact or_congr_right fun _ => exists_congr fun w => and_congr_right fun e => rec e
+    exact or_congr_right fun _ => exists_congr fun w => and_congr_right fun e => step_ih e
 
-private abbrev leaf₁ : Bool → Fin 3 := fun x => if x then 2 else 1
-private abbrev leaf₂ : Bool → Fin 4 := fun x => if x then 3 else 2
-private abbrev C₁ (v : Fin 3) (x : Bool) : Prop := v = 0 ∨ v = leaf₁ x
-private abbrev C₂ (v : Fin 4) (x : Bool) : Prop := v = 0 ∨ v = leaf₂ x ∨ (v = 1 ∧ x = false)
+/-- The two taxa of the cherry label vertices 1 and 2, respectively.
+Sources: example derived here using Huber, Moulton & Scholz, *Forest-Based Networks* (2022), §2,
+https://doi.org/10.1007/s11538-022-01081-9. -/
+abbrev cherryLeaf : Bool → Fin 3 := fun x => if x then 2 else 1
+
+/-- The same two taxa of the subdivided cherry label vertices 2 and 3, respectively.
+Sources: example derived here using Huber, Moulton & Scholz, *Forest-Based Networks* (2022), §2,
+https://doi.org/10.1007/s11538-022-01081-9. -/
+abbrev subdividedLeaf : Bool → Fin 4 := fun x => if x then 3 else 2
+private abbrev C₁ (v : Fin 3) (x : Bool) : Prop := v = 0 ∨ v = cherryLeaf x
+private abbrev C₂ (v : Fin 4) (x : Bool) : Prop := v = 0 ∨ v = subdividedLeaf x ∨ (v = 1 ∧ x = false)
 
 /-- The cherry and its one-edge subdivision are arboreal networks on the same two labeled leaves.
 Neither has a bad (hybrid-to-hybrid) arc; their leaf cluster systems agree. There is no vertex
@@ -187,17 +199,17 @@ Sources: counterexample derived here using Huber, Moulton & Scholz, *Forest-Base
 (2022), §§2, 6 and Proposition 2, https://doi.org/10.1007/s11538-022-01081-9. -/
 theorem subdivision_same_clusters : IsNetwork cherry ∧ IsNetwork subdividedCherry ∧
     (fromRel cherry.Adj).IsTree ∧ (fromRel subdividedCherry.Adj).IsTree ∧
-    (∀ v, IsSink cherry v ↔ v ∈ Set.range leaf₁) ∧
-    (∀ v, IsSink subdividedCherry v ↔ v ∈ Set.range leaf₂) ∧
+    (∀ v, IsSink cherry v ↔ v ∈ Set.range cherryLeaf) ∧
+    (∀ v, IsSink subdividedCherry v ↔ v ∈ Set.range subdividedLeaf) ∧
     (∀ v, ¬ IsHybrid cherry v) ∧ (∀ v, ¬ IsHybrid subdividedCherry v) ∧
-    clusterSystem cherry leaf₁ = clusterSystem subdividedCherry leaf₂ ∧
+    clusterSystem cherry cherryLeaf = clusterSystem subdividedCherry subdividedLeaf ∧
     IsEmpty (Fin 3 ≃ Fin 4) := by
   refine ⟨cherry_network, subdivided_network, cherry_tree, subdivided_tree,
-    by change ∀ v, (∀ w, ¬ cherry.Adj v w) ↔ ∃ b, leaf₁ b = v; decide,
-    by change ∀ v, (∀ w, ¬ subdividedCherry.Adj v w) ↔ ∃ b, leaf₂ b = v; decide,
+    by change ∀ v, (∀ w, ¬ cherry.Adj v w) ↔ ∃ b, cherryLeaf b = v; decide,
+    by change ∀ v, (∀ w, ¬ subdividedCherry.Adj v w) ↔ ∃ b, subdividedLeaf b = v; decide,
     by unfold IsHybrid; decide, by unfold IsHybrid; decide, ?_, ?_⟩
-  · have h₁ := certify_cluster cherry leaf₁ C₁ (by decide) (by decide)
-    have h₂ := certify_cluster subdividedCherry leaf₂ C₂ (by decide) (by decide)
+  · have h₁ := certify_cluster cherry cherryLeaf C₁ (by decide) (by decide)
+    have h₂ := certify_cluster subdividedCherry subdividedLeaf C₂ (by decide) (by decide)
     let f : Fin 3 → Fin 4 := ![0, 2, 3]
     let g : Fin 4 → Fin 3 := ![0, 1, 1, 2]
     have hf : ∀ v x, C₂ (f v) x ↔ C₁ v x := by decide
