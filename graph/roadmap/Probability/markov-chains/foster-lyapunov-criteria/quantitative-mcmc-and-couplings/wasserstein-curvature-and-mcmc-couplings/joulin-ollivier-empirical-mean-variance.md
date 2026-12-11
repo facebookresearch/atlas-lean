@@ -11,13 +11,14 @@ $$
 \end{cases}
 $$
 
-Here $\operatorname{Var}_x Y=\mathbb E_x[(Y-\mathbb E_xY)^2]$, under the law started at $x$, not under the invariant law. There is no Lipschitz assumption on the local variance proxy and no granularity bound in this statement.
+Here $\operatorname{Var}_x Y=\int^-(Y-\mathbb E_xY)^2\,d\mathbb P_x$ is the lower Lebesgue integral under the law started at $x$, possibly $+\infty$, not the variance under the invariant law. There is no Lipschitz assumption on the local variance proxy and no granularity bound in this statement.
 
 ## Depends on
 
 - [Ollivier–Ricci coarse curvature of a Markov kernel](ollivier-ricci-coarse-curvature.md)
 - [Local diffusion and dimension of a Markov kernel](ollivier-local-diffusion-and-dimension.md)
 - [Empirical mean of a Markov chain after burn-in](joulin-ollivier-empirical-mean-with-burn-in.md)
+- [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
@@ -28,4 +29,4 @@ Here $\operatorname{Var}_x Y=\mathbb E_x[(Y-\mathbb E_xY)^2]$, under the law sta
 
 ## Sources
 
-- A. Joulin and Y. Ollivier, *Curvature, concentration and error estimates for Markov chain Monte Carlo*, Ann. Probab. 38 (2010), 2418–2442 ([DOI:10.1214/10-AOP541](https://doi.org/10.1214/10-AOP541)); [electronic reprint, arXiv:0904.1312v2](https://arxiv.org/pdf/0904.1312v2), §1.2, Theorem 2, Eq. (6), p. 7; §3.2, pp. 21–23, for the conditional-expectation argument and the distinct burn-in cases.
+- A. Joulin and Y. Ollivier, *Curvature, concentration and error estimates for Markov chain Monte Carlo*, Ann. Probab. 38 (2010), 2418–2442 ([DOI:10.1214/10-AOP541](https://doi.org/10.1214/10-AOP541)); [electronic reprint, arXiv:0904.1312v2](https://arxiv.org/pdf/0904.1312v2), §1.2, p. 6, for the variance under the law started at $x$, and Theorem 2, Eq. (6), p. 7; §3.2, pp. 21–23, for the conditional-expectation argument and the distinct burn-in cases.

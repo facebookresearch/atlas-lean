@@ -5,7 +5,7 @@ Let $P$ be a Markov kernel on a nonempty Polish metric space $(E,d)$ with finite
 In the nondegenerate range of the displayed parameters, put $b=\max(\sigma_\infty,2C/3)>0$ and $t_{\max}=D^2/b$ with $D^2>0$. For any $1$-Lipschitz $f:E\to\mathbb R$ and $t>0$, with $\pi(f)=\int_E f\,d\pi$,
 
 $$
-\pi\{x:f(x)>\pi(f)+t\}\le
+\pi\{x:f(x)\ge\pi(f)+t\}\le
 \begin{cases}
 \exp\!\bigl(-t^2/(6D^2)\bigr), & 0<t\le t_{\max},\\
 \exp\!\bigl(-t_{\max}^2/(6D^2)-(t-t_{\max})/(3b)\bigr), & t>t_{\max}.
@@ -17,6 +17,7 @@ $$
 - [Ollivier–Ricci coarse curvature of a Markov kernel](ollivier-ricci-coarse-curvature.md)
 - [Local diffusion and dimension of a Markov kernel](ollivier-local-diffusion-and-dimension.md)
 - [Granularity of a Markov kernel](ollivier-markov-kernel-granularity.md)
+- [Positive Ollivier–Ricci curvature implies spectral gap and ergodicity](ollivier-ricci-spectral-gap-and-uniqueness.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on

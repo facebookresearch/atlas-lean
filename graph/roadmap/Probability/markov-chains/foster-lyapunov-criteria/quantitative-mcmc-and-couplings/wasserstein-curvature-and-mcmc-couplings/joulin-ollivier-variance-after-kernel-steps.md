@@ -6,13 +6,15 @@ $$
 P^n(f^2)(x)-(P^n f(x))^2\le\|f\|_{\mathrm{Lip}}^2\sum_{k=0}^{n-1}(1-\kappa)^{2(n-1-k)}P^k A(x).
 $$
 
-Here $P^k h(x)$ is the integral of $h$ against the $k$-step transition probability from $x$, with $P^0h(x)=h(x)$. No bound on the support diameters is needed for this variance estimate.
+Here $P^k h(x)$ is the integral of $h$ against the $k$-step transition probability from $x$, with $P^0h(x)=h(x)$: a lower Lebesgue integral, possibly $+\infty$, for the nonnegative functions $f^2$ and $A$, and a real Bochner integral for $f$. No bound on the support diameters is needed for this variance estimate.
 
 ## Depends on
 
 - [Ollivier–Ricci coarse curvature of a Markov kernel](ollivier-ricci-coarse-curvature.md)
 - [Local diffusion and dimension of a Markov kernel](ollivier-local-diffusion-and-dimension.md)
 - [Expectation under the chain started from a point](../../../construction-of-markov-chains/markov-expectation.md)
+- [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Sum over a finite set](../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on

@@ -13,6 +13,7 @@ The displayed cutoff uses positive granularity. No curvature lower bound appears
 - [Local diffusion and dimension of a Markov kernel](ollivier-local-diffusion-and-dimension.md)
 - [Granularity of a Markov kernel](ollivier-markov-kernel-granularity.md)
 - [Expectation under the chain started from a point](../../../construction-of-markov-chains/markov-expectation.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

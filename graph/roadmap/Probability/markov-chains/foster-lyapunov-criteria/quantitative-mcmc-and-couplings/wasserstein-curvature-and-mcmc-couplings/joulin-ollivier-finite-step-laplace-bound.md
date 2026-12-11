@@ -16,6 +16,7 @@ for all $x\in E$. For $C=0$ the cutoff is $\kappa T/(6\sigma_\infty)$.
 - [Local diffusion and dimension of a Markov kernel](ollivier-local-diffusion-and-dimension.md)
 - [Granularity of a Markov kernel](ollivier-markov-kernel-granularity.md)
 - [Expectation under the chain started from a point](../../../construction-of-markov-chains/markov-expectation.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Sum over a finite set](../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on

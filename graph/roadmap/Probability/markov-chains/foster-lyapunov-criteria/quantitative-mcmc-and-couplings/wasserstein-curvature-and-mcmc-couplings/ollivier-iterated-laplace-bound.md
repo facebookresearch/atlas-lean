@@ -16,6 +16,7 @@ Then for every integer $k\ge0$, $f_k$ is $(1-\kappa/2)^k$-Lipschitz, and $P^k(e^
 - [Local diffusion and dimension of a Markov kernel](ollivier-local-diffusion-and-dimension.md)
 - [Granularity of a Markov kernel](ollivier-markov-kernel-granularity.md)
 - [Expectation under the chain started from a point](../../../construction-of-markov-chains/markov-expectation.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
