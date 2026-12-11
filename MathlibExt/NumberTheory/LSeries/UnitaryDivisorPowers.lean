@@ -71,7 +71,9 @@ For complex $s$ with $\Re(s)>k+1$, the Dirichlet series with coefficients
 $\sum_{d\parallel n}d^k$ converges absolutely to $\zeta(s)\zeta(s-k)/\zeta(2s-k)$.
 Here $d\parallel n$ means that $d$ divides $n$ and is coprime to $n/d$.
 
-Source: R. J. Mathar, [*Survey of Dirichlet series of multiplicative arithmetic functions*](https://arxiv.org/pdf/1106.4038v2), §4.2.3, (4.14)–(4.17), p. 20. -/
+Source: R. J. Mathar, [*Survey of Dirichlet series of multiplicative arithmetic functions*](https://arxiv.org/pdf/1106.4038v2),
+§4.2.3, (4.14)–(4.17), p. 20 (states the identity of Dirichlet generating functions; the
+half-plane of absolute convergence is proved here). -/
 public theorem LSeriesHasSum_unitaryDivisorPow (k : ℕ) {s : ℂ} (hs : (k : ℝ) + 1 < s.re) :
     LSeriesHasSum (fun n : ℕ => ∑ d ∈ n.unitaryDivisors, (d : ℂ) ^ k) s
       (riemannZeta s * riemannZeta (s - k) / riemannZeta (2 * s - k)) := by
@@ -126,7 +128,10 @@ public theorem LSeriesHasSum_unitaryDivisorPow (k : ℕ) {s : ℂ} (hs : (k : �
 /-- **Dirichlet series of two to the number of distinct prime factors.** For $\Re(s)>1$, the
 series with coefficients $2^{\omega(n)}$ converges absolutely to $\zeta(s)^2/\zeta(2s)$.
 
-Source: R. J. Mathar, [*Survey of Dirichlet series of multiplicative arithmetic functions*](https://arxiv.org/pdf/1106.4038v2), §4.2.3, (4.17) at $k=0$ and Remark 42, pp. 20–21. -/
+Source: R. J. Mathar, [*Survey of Dirichlet series of multiplicative arithmetic functions*](https://arxiv.org/pdf/1106.4038v2),
+§4.2.3, (4.17) at $k=0$ and Remark 42, pp. 20–21 (states the identity for the number of unitary
+divisors of $n$; that this number is $2^{\omega(n)}$, and the half-plane of absolute convergence,
+are proved here). -/
 public theorem LSeriesHasSum_two_pow_omega {s : ℂ} (hs : 1 < s.re) :
     LSeriesHasSum (fun n : ℕ => (2 : ℂ) ^ n.primeFactors.card) s
       (riemannZeta s ^ 2 / riemannZeta (2 * s)) := by
