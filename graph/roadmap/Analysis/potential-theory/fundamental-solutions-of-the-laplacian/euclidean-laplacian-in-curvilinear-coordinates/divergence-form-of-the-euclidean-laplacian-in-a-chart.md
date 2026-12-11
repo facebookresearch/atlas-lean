@@ -12,12 +12,14 @@ The derivative acts on the density and inverse metric as well as the derivative 
 - [Coordinate expression of a Riemannian metric](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates.md)
 - [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 - [Partial derivative on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): here the Cartesian data have order two on an open set.
 
 ## Proof depends on
 
 - [Gradient pairing and volume in Euclidean chart coordinates](gradient-pairing-and-volume-in-euclidean-chart-coordinates.md): transform the volume element and the two gradient factors in the compactly supported test identity.
-- [Green's first identity](../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): choose a test supported inside a ball in the chart image. The boundary term vanishes, giving $\int (\Delta_xu)v=-\int\nabla_xu\cdot\nabla_xv$.
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate each coordinate derivative of the product against the compactly supported test by parts. No edge term survives; the minus sign from Green’s identity is canceled by this second integration by parts.
+- [Green's first identity](../../green-s-identities-and-green-s-functions/first-green-identity.md): choose a test supported inside a ball in the chart image. The boundary term vanishes, giving $\int (\Delta_xu)v=-\int\nabla_xu\cdot\nabla_xv$.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): work locally in a coordinate box. The integrands with a compactly supported test are integrable, so each coordinate integral can be taken first.
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): on each line integrate the derivative of the product of the test with the weighted flux. Its endpoint terms vanish. The resulting integration-by-parts sign cancels the minus sign in Green’s first identity.
 - [Extension lemma for smooth functions](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): if the two continuous expressions differed at an interior point, they would differ with fixed sign on a small ball. Test by the square of a smooth cutoff supported there and equal to one near the point.
 
 ## Sources
