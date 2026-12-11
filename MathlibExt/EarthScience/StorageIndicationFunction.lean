@@ -21,7 +21,7 @@ stage interval onto its working range `[0, S h₁ / Δt + O h₁ / 2]`.
 
 ## Main results
 
-* `WantedExt.EarthScience.storage_indication_function`: the working-range equality above.
+* `MathlibExt.EarthScience.storage_indication_function`: the working-range equality above.
 
 Sources: USDA NRCS, *National Engineering Handbook*, Part 630 Hydrology, Chapter 17
 “Flood Routing” (210–VI–NEH, Amendment 69, April 2014), §630.1702(a)–(b), pp. 17–5–17–6,
