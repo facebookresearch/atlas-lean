@@ -20,8 +20,8 @@ There is no such orbit for $0\le\mu<\mu_*$. At $\mu=\mu_*$ there is a point $x$ 
 
 ## Expansion
 
-Attach the real-parameter root calculation following (11.7), p. 295: exclude fixed roots of the third iterate, locate the neutral three-cycle, and track the existence of a three-cycle up to parameter four.
+Attach a verification of Teschl’s reported threshold on $0\le\mu\le4$: discard the fixed-point roots, identify the neutral three-cycle and show persistence up to four. The text after (11.7) reports a computer-algebra result, not the real-root elimination.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=306), AMS Graduate Studies in Mathematics 140, §11.2, p. 295, calculation following (11.7) of the first nonfixed solution of the simultaneous return and unit-derivative conditions, and the ensuing parameter range; §11.1, p. 292, local root continuation at (11.1)–(11.2). The interval self-map parameter convention is in §10.1, p. 280, after (10.8).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=306), AMS GSM 140, §11.2, p. 295, discussion after (11.7): the simultaneous return and unit-derivative test, the reported Mathematica threshold, and existence at and above it. For local root continuation see §11.1, (11.1)–(11.2), p. 292; the interval family here is restricted as in §10.1 after (10.8), p. 280.
