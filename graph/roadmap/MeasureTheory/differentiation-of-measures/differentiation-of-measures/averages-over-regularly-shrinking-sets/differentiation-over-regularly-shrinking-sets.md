@@ -1,6 +1,6 @@
 # Differentiation over regularly shrinking sets
 
-Let $f$ be a real locally Lebesgue-integrable function on $\mathbb R^n$, $n\ge1$. Let $x$ be a Lebesgue point in the following sense: for some real $a_x$, the averages of $|f-a_x|$ over the open balls $B(x,r)$ tend to zero as $r\downarrow0$. For every sequence of measurable sets $A_i$ shrinking regularly to $x$,
+Let $f$ be a real function integrable in absolute value on each compact subset of $\mathbb R^n$, $n\ge1$. Let $x$ be a Lebesgue point in the following sense: for some real $a_x$, the averages of $|f-a_x|$ over the open balls $B(x,r)$ tend to zero as $r\downarrow0$. For every sequence of measurable sets $A_i$ shrinking regularly to $x$,
 
 $$
 \lim_{i\to\infty}\frac{1}{|A_i|}\int_{A_i}|f(y)-a_x|\,dy=0,
@@ -13,7 +13,6 @@ The second limit equals the limit of the centered ball averages of $f$; it need 
 ## Depends on
 
 - [Regular shrinking to a point](regular-shrinking-to-a-point.md): use one bound for the ratio of enclosing-ball volume to set volume throughout the sequence.
-- [The space $L^p$ of a measure](../../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): local integrability requires absolute integrability on compact subsets.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): all enclosing balls are open Euclidean balls centered at the specified point.
 
 ## Proof depends on
