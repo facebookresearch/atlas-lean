@@ -1,0 +1,40 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Neuroscience.EffectiveInfoGaussianMap
+import Mathlib.Analysis.Calculus.FDeriv.Basic
+
+@[expose] public section
+
+open GaussianMapInformation MeasureTheory
+open scoped NNReal Classical
+
+-- A nonzero output offset with unequal deviations: constancy is needed only inside the cube.
+example (L : Set.Ioi (0 : ℝ)) (c : Fin 2 → ℝ) :
+    let Q := Metric.closedBall (0 : Fin 2 → ℝ) (L : ℝ)
+    let f := Q.piecewise (fun _ => c) id
+    effectiveInformation L f (Measurable.piecewise measurableSet_closedBall measurable_const
+      measurable_id) ![1, 2] = 0 := by
+  dsimp only
+  apply effectiveInformation_eq_zero_of_constantOn _ _ _ _ c
+  intro x hx
+  exact Set.piecewise_eq_of_mem _ _ _ hx
+
+-- The noiseless identity channel sends uniform density to itself in dimension two.
+example (L : Set.Ioi (0 : ℝ)) (x : Fin 2 → ℝ) (hx : x ∈ Metric.closedBall 0 (L : ℝ)) :
+    signalDensity L id x = ((2 * (L : ℝ)) ^ 2)⁻¹ := by
+  simp [signalDensity, hx, fderiv_id]
+
+-- For the identity map with unit deviations, only the width and Gaussian constant remain.
+example (L : Set.Ioi (0 : ℝ)) :
+    entropyEstimate L (id : (Fin 2 → ℝ) → Fin 2 → ℝ) (fun _ => 1) (by simp) =
+      2 * Real.log (2 * (L : ℝ)) - (1 + Real.log (2 * Real.pi)) := by
+  rw [entropyEstimate_eq L id contDiff_id Function.injective_id.injOn (by simp [fderiv_id])]
+  norm_num [fderiv_id]
