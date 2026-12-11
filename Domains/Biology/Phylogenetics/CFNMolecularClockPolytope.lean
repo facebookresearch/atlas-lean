@@ -16,6 +16,7 @@ public import Mathlib.Data.Set.Card
 public import MathlibExt.RingTheory.ToricIdeal
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Option
+import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
@@ -52,12 +53,25 @@ def Internal : BinaryTree Unit → Type
   | .nil => Empty
   | .node _ l r => Option (Internal l ⊕ Internal r)
 
+/-- Enumerate the internal nodes of a finite rooted binary tree, including the root at a fork.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, §2. -/
 instance instFintypeInternal : (t : BinaryTree Unit) → Fintype (Internal t)
   | .nil => inferInstanceAs (Fintype Empty)
-  | .node _ l r => by
-    letI := instFintypeInternal l
-    letI := instFintypeInternal r
-    exact inferInstanceAs (Fintype (Option (Internal l ⊕ Internal r)))
+  | .node _ l r =>
+    let _ := instFintypeInternal l
+    let _ := instFintypeInternal r
+    inferInstanceAs (Fintype (Option (Internal l ⊕ Internal r)))
+
+/-- Decide equality of internal positions in a finite rooted binary tree by child and position.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, §2; positional representation used here. -/
+instance instDecidableEqInternal : (t : BinaryTree Unit) → DecidableEq (Internal t)
+  | .nil => inferInstanceAs (DecidableEq Empty)
+  | .node _ l r =>
+    let _ := instDecidableEqInternal l
+    let _ := instDecidableEqInternal r
+    inferInstanceAs (DecidableEq (Option (Internal l ⊕ Internal r)))
 
 /-- A bit vector `x` on internal nodes of a rooted binary subtree `t` is realized with outgoing
 edge bit `p` if a path system marks exactly `x` and sends a strand to the parent iff `p`.
@@ -132,12 +146,40 @@ theorem extremePoints_polytope (t : BinaryTree Unit) :
   have hv1 : v i ≤ 1 := hv'.2 i
   have e : a * u i + b * v i = indicator x i := congrFun he i
   cases h : x i <;> simp only [indicator, h, Bool.false_eq_true, ↓reduceIte] at e ⊢
-  · by_contra! hne
-    have := mul_pos ha (lt_of_le_of_ne hu0 (Ne.symm hne))
-    linarith [mul_nonneg hb.le hv0]
-  · by_contra! hne
-    have := mul_pos ha (sub_pos.mpr (lt_of_le_of_ne hu1 hne))
-    nlinarith [mul_nonneg hb.le (sub_nonneg.mpr hv1)]
+  · apply le_antisymm _ hu0
+    by_contra! hpos
+    linarith [mul_pos ha hpos, mul_nonneg hb.le hv0]
+  · apply le_antisymm hu1
+    by_contra! hlt
+    nlinarith [mul_pos ha (sub_pos.mpr hlt), mul_nonneg hb.le (sub_nonneg.mpr hv1)]
+
+/-- On the tree with two leaves the CFN molecular clock polytope is the entire unit interval
+in its single root coordinate; there is no internal neighbour to supply the upper bound.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Proposition 4.3, two-leaf base case. -/
+theorem polytope_cherry : polytope (.node () .nil .nil) = Set.Icc 0 1 := by
+  refine Set.Subset.antisymm (polytope_subset_unitCube _) ?_
+  let t : BinaryTree Unit := .node () .nil .nil
+  have hb (b : Bool) : Realizes t (fun _ => b) false := by
+    cases b
+    · exact ⟨false, false, rfl, rfl, trivial, trivial⟩
+    · exact ⟨true, true, rfl, rfl, trivial, trivial⟩
+  have gen (b : Bool) : indicator (fun _ : Internal t => b) ∈ polytope t :=
+    subset_convexHull ℝ _ ⟨_, hb b, rfl⟩
+  intro x hx
+  have h0 : 0 ≤ x none := hx.1 none
+  have h1 : x none ≤ 1 := hx.2 none
+  have h := convex_convexHull ℝ _ (gen false) (gen true) (sub_nonneg.mpr h1) h0
+    (sub_add_cancel 1 (x none))
+  convert h using 1
+  funext i
+  have ei : i = none := by
+    rcases i with _ | (i | i)
+    · rfl
+    · exact i.elim
+    · exact i.elim
+  subst i
+  simp [indicator]
 
 -- `none`: impossible; `some false`: closed only; `some true`: closed or open.
 private def joinState (top : Bool) : Option Bool → Option Bool → Option Bool
@@ -167,7 +209,7 @@ private lemma realizes_iff (t : BinaryTree Unit) (x : Internal t → Bool) (p : 
     | some a =>
       cases b with
       | none => cases a <;> cases c <;> cases p <;> simp [joinState, allows]
-      | some b => cases a <;> cases b <;> cases c <;> cases p <;> decide
+      | some b => cases a <;> cases b <;> cases c <;> cases p <;> simp [joinState, allows]
 
 private def forkEquiv (l r : BinaryTree Unit) :
     ((Internal l → Bool) × (Internal r → Bool) × Bool) ≃ (Internal (.node () l r) → Bool) where
@@ -185,7 +227,7 @@ private lemma weighted_count (t : BinaryTree Unit) (f : Option Bool → ℕ) (hf
   classical
   induction t generalizing f with
   | nil =>
-    letI : Unique (Internal (BinaryTree.nil : BinaryTree Unit) → Bool) :=
+    let _ : Unique (Internal (BinaryTree.nil : BinaryTree Unit) → Bool) :=
       inferInstanceAs (Unique (Empty → Bool))
     simp [state]
   | node v l r hl hr =>
