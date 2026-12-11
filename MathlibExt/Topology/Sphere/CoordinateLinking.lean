@@ -132,11 +132,7 @@ online edition, §2.B, p. 176, for the Euclidean subspheres in the question pose
 exercise in Exercise 4(b). The normed-space formulation is derived here. -/
 @[expose] def leftBoundary (F : Type*) [NormedAddCommGroup F] (x : sphere (0 : E) 1) :
     closedBall (0 : WithLp 2 (E × F)) 1 :=
-  ⟨toLp 2 (x.val, 0), mem_closedBall_zero_iff.mpr (by
-    have h := prod_norm_sq_eq_of_L2 (toLp 2 (x.val, (0 : F)))
-    simp only [toLp_fst, toLp_snd, norm_zero, zero_pow (by decide : 2 ≠ 0), add_zero,
-      norm_eq_of_mem_sphere, one_pow] at h
-    nlinarith [norm_nonneg (toLp 2 (x.val, (0 : F)))])⟩
+  ⟨toLp 2 (x.val, 0), mem_closedBall_zero_iff.mpr (by simp [norm_eq_of_mem_sphere])⟩
 
 /-- **Second coordinate sphere in the closed product ball.** For real normed spaces $E,F$,
 a unit vector $y\in F$ is sent to $(0,y)$ in the closed unit ball of $E\oplus_2 F$.
@@ -146,11 +142,7 @@ online edition, §2.B, p. 176, for the Euclidean subspheres in the question pose
 exercise in Exercise 4(b). The normed-space formulation is derived here. -/
 @[expose] def rightBoundary (E : Type*) [NormedAddCommGroup E] (y : sphere (0 : F) 1) :
     closedBall (0 : WithLp 2 (E × F)) 1 :=
-  ⟨toLp 2 (0, y.val), mem_closedBall_zero_iff.mpr (by
-    have h := prod_norm_sq_eq_of_L2 (toLp 2 ((0 : E), y.val))
-    simp only [toLp_fst, toLp_snd, norm_zero, zero_pow (by decide : 2 ≠ 0), zero_add,
-      norm_eq_of_mem_sphere, one_pow] at h
-    nlinarith [norm_nonneg (toLp 2 ((0 : E), y.val))])⟩
+  ⟨toLp 2 (0, y.val), mem_closedBall_zero_iff.mpr (by simp [norm_eq_of_mem_sphere])⟩
 
 private abbrev bdry : S E → D E := Set.inclusion sphere_subset_closedBall
 
