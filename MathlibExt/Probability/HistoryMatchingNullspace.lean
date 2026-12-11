@@ -24,7 +24,7 @@ observation laws agree after adding any fixed Borel probability noise law.
 
 ## Main results
 
-* `historyMatchingNullspaceAmbiguity`
+* `WantedExt.Probability.HistoryMatchingNullspace.historyMatchingNullspaceAmbiguity`
   characterizes the kernel,
   exhibits inventory ambiguity, proves noiseless contrast identifiability, and equates
   the two observation laws.
@@ -35,7 +35,8 @@ observation laws agree after adding any fixed Borel probability noise law.
   *Notes on Diffy Qs: Differential Equations for Engineers*, edition 6
   (version 6.11), Appendix A.4.2, the kernel of a matrix, https://www.jirka.org/diffyqs/.
   The inventory ambiguity, noiseless contrast reconstruction, and equality of noisy observation laws
-  are derived here.
+  are derived here. The source attribution in the theorem documentation refers only to
+  the kernel computation.
 -/
 
 public section
