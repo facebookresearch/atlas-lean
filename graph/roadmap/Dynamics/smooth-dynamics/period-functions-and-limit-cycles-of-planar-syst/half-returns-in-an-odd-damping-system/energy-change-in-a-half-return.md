@@ -16,6 +16,7 @@ The excursion belongs to a periodic orbit precisely when $P(h)=-h$, or equivalen
 
 - [Finite axis hits of a right-half-plane excursion](finite-axis-hits-of-a-right-half-plane-excursion.md)
 - [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate the derivative of $(x^2+y^2)/2$ up to the first opposite-axis hit.
+- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): on a compact neighborhood where the field is Lipschitz, solutions meeting at a point coincide by applying the zero-initial-difference estimate in either time direction.
 
 ## Expansion
 

@@ -19,7 +19,7 @@ The two forward assertions use only the sign and regularity conditions, not oddn
 
 ## Expansion
 
-Attach the shifted-circle confinement and monotone-coordinate alternative used in Lemma 7.7 to force a finite hit instead of convergence to the origin, pp. 211, 216–217.
+Attach the shifted-circle confinement and monotone-coordinate alternative (Lemma 7.2) for the forward hits; for the p. 218 reference arc, in reverse time from $(\beta,0)$ the height becomes positive and increases while $x$ decreases, excluding approach to $(0,0)$ (pp. 211, 216–218).
 
 ## Sources
 
