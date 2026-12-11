@@ -20,7 +20,9 @@ Positive constant enthalpy with zero entropy has no positive midpoint, and the g
 constant-heat-capacity-change specialization allows a negative change.
 -/
 
-namespace TwoStateUnfoldingModelTest
+namespace DomainsTest.Biology.Biochemistry.TwoStateUnfoldingModel
+
+open Domains.Biology.Biochemistry
 
 private noncomputable def constantModel (H S : ℝ) : TwoStateUnfoldingModel where
   gasConstant := 1
@@ -65,4 +67,4 @@ example : negativeChange.HasConstantHeatCapacityChange (-1) := by
   rw [neg_div, one_div]
   exact (Real.hasDerivAt_log hT.ne').neg
 
-end TwoStateUnfoldingModelTest
+end DomainsTest.Biology.Biochemistry.TwoStateUnfoldingModel

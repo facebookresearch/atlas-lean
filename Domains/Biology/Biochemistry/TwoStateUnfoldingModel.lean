@@ -39,6 +39,8 @@ noncomputable section
 
 open Set
 
+namespace Domains.Biology.Biochemistry
+
 /-- The ideal dilute-solution two-state unimolecular unfolding equilibrium $N\rightleftharpoons U$
 has a positive molar gas constant $R$ and standard unfolding enthalpy and entropy functions
 $\Delta H^\circ$ and $\Delta S^\circ$, each continuously differentiable for $T>0$. The functions are
@@ -152,3 +154,5 @@ $\Theta_U(T)\Delta H^\circ(T)$. Source: Seelig and Seelig (2023), Eq. (12). -/
 def excessHeatCapacity (T : ℝ) : ℝ := deriv M.excessEnthalpy T
 
 end TwoStateUnfoldingModel
+
+end Domains.Biology.Biochemistry
