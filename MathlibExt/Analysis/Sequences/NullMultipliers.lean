@@ -31,10 +31,10 @@ If a real sequence $(a_n)_{n\ge0}$ has unbounded range, there exists a positive
 nonincreasing real sequence $(b_n)_{n\ge0}$ tending to zero such that the range of
 $(a_n b_n)_{n\ge0}$ is unbounded.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.12(b), p. 71,
-https://www.jirka.org/ra/. The exercise asks for an example with nonconvergent product;
-the witness for every unbounded input, with monotone positive weights and unbounded
-product, is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.12(b), p. 71, https://www.jirka.org/ra/. The exercise asks for an example
+with nonconvergent product; the witness for every unbounded input, with monotone positive
+weights and unbounded product, is derived here. -/
 theorem exists_antitone_null_multiplier_of_unbounded {a : ℕ → ℝ} (ha : ¬ IsBounded (range a)) :
     ∃ b : ℕ → ℝ, Antitone b ∧ (∀ n, 0 < b n) ∧ Tendsto b atTop (𝓝 0) ∧
       ¬ IsBounded (range (fun n ↦ a n * b n)) := by
@@ -78,9 +78,9 @@ A real sequence $(a_n)_{n\ge0}$ has bounded range if and only if, for every posi
 nonincreasing real sequence $(b_n)_{n\ge0}$ tending to zero, the product sequence
 $(a_n b_n)_{n\ge0}$ has a finite real limit.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.12(a,b), p. 71,
-https://www.jirka.org/ra/. Part (a) gives limit zero even without positivity or monotonicity
-of the multiplier. The converse with this restricted family of tests is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.12(a,b), p. 71, https://www.jirka.org/ra/. Part (a) asks for a null product
+with a bounded factor. The converse using a restricted test family is derived here. -/
 theorem bounded_range_iff_convergent_products_antitone_null (a : ℕ → ℝ) :
     IsBounded (range a) ↔ ∀ b : ℕ → ℝ, Antitone b → (∀ n, 0 < b n) → Tendsto b atTop (𝓝 0) →
       ∃ c : ℝ, Tendsto (fun n ↦ a n * b n) atTop (𝓝 c) := by
@@ -99,9 +99,10 @@ theorem bounded_range_iff_convergent_products_antitone_null (a : ℕ → ℝ) :
 For any real sequence $(b_n)_{n\ge0}$ converging to $L\ne0$, there exists a bounded
 real sequence $(a_n)_{n\ge0}$ such that $(a_n b_n)_{n\ge0}$ has no finite real limit.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.12(c), p. 71,
-https://www.jirka.org/ra/. The exercise asks for one example. The choice of a bounded
-factor for each sequence with a prescribed nonzero limit is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.12(c), p. 71, https://www.jirka.org/ra/. The exercise asks for one example.
+The choice of a bounded factor for each sequence with a prescribed nonzero limit is derived
+here. -/
 theorem exists_bounded_multiplier_of_nonzero_limit {b : ℕ → ℝ} {L : ℝ}
     (hb : Tendsto b atTop (𝓝 L)) (hL : L ≠ 0) :
     ∃ a : ℕ → ℝ, IsBounded (range a) ∧ ¬ ∃ c : ℝ, Tendsto (fun n ↦ a n * b n) atTop (𝓝 c) := by
@@ -122,8 +123,9 @@ theorem exists_bounded_multiplier_of_nonzero_limit {b : ℕ → ℝ} {L : ℝ}
 There exist real sequences $(a_n)$ and $(b_n)$ with $a$ unbounded and $b_n\to0$ such
 that $(a_n b_n)$ has no finite real limit.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.12(b), p. 71,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.12(b), p. 71, https://www.jirka.org/ra/. The choice of counterexample is
+derived here. -/
 theorem exists_unbounded_mul_null_not_convergent :
     ∃ a b : ℕ → ℝ, ¬ IsBounded (range a) ∧ Tendsto b atTop (𝓝 0) ∧
       ¬ ∃ c : ℝ, Tendsto (fun n ↦ a n * b n) atTop (𝓝 c) := by
@@ -139,8 +141,9 @@ theorem exists_unbounded_mul_null_not_convergent :
 There exist real sequences $(a_n)$ and $(b_n)$ and a nonzero real number $L$ such that
 $a$ is bounded, $b_n\to L$, and $(a_n b_n)$ has no finite real limit.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.12(c), p. 71,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.12(c), p. 71, https://www.jirka.org/ra/. The choice of counterexample is
+derived here. -/
 theorem exists_bounded_mul_nonzero_limit_not_convergent :
     ∃ (a b : ℕ → ℝ) (L : ℝ), IsBounded (range a) ∧ L ≠ 0 ∧ Tendsto b atTop (𝓝 L) ∧
       ¬ ∃ c : ℝ, Tendsto (fun n ↦ a n * b n) atTop (𝓝 c) := by
