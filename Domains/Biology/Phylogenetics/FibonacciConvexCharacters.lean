@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Data.Tree.Basic
 public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Multiset.Filter
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Polynomial.Coeff
@@ -204,7 +205,7 @@ private lemma realize_tables (t : BinaryTree Unit) :
     (∀ p ∈ (tables true t).2, ∃ d ∈ characters.drawings t, cutComponents d = (p.1, some p.2)) := by
   induction t with
   | nil =>
-    constructor <;> intro p hp <;> obtain rfl := mem_singleton.mp hp <;> exact ⟨.nil, by decide, rfl⟩
+    constructor <;> intro p hp <;> obtain rfl := mem_singleton.mp hp <;> exact ⟨.nil, Finset.mem_singleton_self _, rfl⟩
   | node u l r hl hr =>
     cases u
     constructor
@@ -253,7 +254,7 @@ private def Good (p : Parts) : Prop := ∀ b ∈ p, 2 ≤ b.numTaxa
 private instance (p : Parts) : Decidable (Good p) := inferInstanceAs (Decidable (∀ b ∈ p, _))
 
 private lemma taxa_pos (b : Block) : 0 < b.numTaxa := by
-  induction b <;> simp_all [Block.numTaxa] <;> omega
+  induction b <;> simp_all [Block.numTaxa]
 
 private lemma good_apart (a b : Parts) : Good (apart (a, b)) ↔ Good a ∧ Good b := by
   simp [Good, apart, Multiset.mem_map, Block.numTaxa, or_imp, forall_and]
@@ -295,7 +296,7 @@ private lemma restrict_combine (l r : Tables) : restrict (combine l r) =
   have h₄ := pairs_filter rightMark l.1 r.2 Good (fun p => Good p.1) (fun p => Good p.1)
     (fun a b => good_apart a b.1)
   have h₅ := pairs_filter bothMark l.2 r.2 (fun p => Good p.1) (fun p => Good p.1)
-    (fun a b => good_apart a.1 b.1)
+    (fun p => Good p.1) (fun a b => good_apart a.1 b.1)
   simp only [restrict, combine, Finset.filter_union, h₁, h₂, h₃, h₄, h₅]
 
 private lemma tables_false (t : BinaryTree Unit) : restrict (tables true t) = tables false t := by
@@ -309,6 +310,7 @@ private lemma characters_eq (t : BinaryTree Unit) (s : Bool) :
   | true => simp [characters, raw_eq_tables]
   | false =>
     rw [characters, raw_eq_tables, ← tables_false]
+    ext p
     simp [restrict, Good]
 
 private def projL : Block → Option Block
@@ -513,7 +515,8 @@ private lemma byStates (s : Bool) (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves)
   rw [show (powers (n+2)).1 = X * (powers (n+1)).2 from rfl, Polynomial.coeff_X_mul,
     coeff_powers] at h
   have heq : n + 2 - (j + 1) - 1 = n-j := by omega
-  simpa [mass, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow, eq_comm, heq] using h
+  rw [heq]
+  simpa [mass, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow, eq_comm] using h
 
 /-- On an edge-rooted drawing `t` of a binary phylogenetic tree, the number of all convex
 leaf partitions is `F(2n − 1)`, where `n` is its number of leaves. The formula also holds
