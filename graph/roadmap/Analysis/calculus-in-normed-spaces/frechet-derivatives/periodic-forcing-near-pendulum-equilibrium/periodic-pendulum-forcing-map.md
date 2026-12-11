@@ -11,7 +11,7 @@ $$
 - [Continuous differentiability on a set](../../smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): for each continuous function or derivative here, the supremum on $[0,T]$ is finite.
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): the norms on $X_T$ and $Y_T$ are suprema over one period.
 
 ## Sources
 
