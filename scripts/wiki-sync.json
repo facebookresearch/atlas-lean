@@ -63737,6 +63737,7 @@
 "Digraph.SecondNeighborhood.secondOutDegree": "f5176adba847cc75",
 "Digraph.SecondNeighborhood.secondOutNeighborhood": "cc05caa7373d404f",
 "Digraph.TDominates": "70b8422f90ebc436",
+"Digraph.acyclic_expander_partition": "70c5e119d8ac632e",
 "Digraph.adjMatrix": "77cb2e29be99d43a",
 "Digraph.adjMatrix_apply": "3e383b3192560776",
 "Digraph.adjOperator": "731d1efc2a9a175e",
