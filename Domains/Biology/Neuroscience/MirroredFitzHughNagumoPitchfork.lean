@@ -91,7 +91,7 @@ theorem jacobian_eq (b c I ε V n : ℝ) :
   · exact hv.trans (by dsimp; ring)
   · exact hn.trans (by dsimp; ring)
   · exact hx.trans (by rw [(hasDerivAt_activation _).deriv]; dsimp; ring)
-  · exact hy.trans (by ring)
+  · exact hy.trans (by change ε * -1 = -ε; ring)
 
 /-- For `ε > 0` and all real `b,c,I,V,n`, the product of the two cross partials is negative
 exactly when `0 < n` (competitive) and positive exactly when `n < 0` (cooperative).
@@ -107,8 +107,7 @@ theorem cross_partials_sign (b c I ε V n : ℝ) (hε : 0 < ε) :
   dsimp at h₁ h₂ ⊢
   rw [h₁, h₂]
   have hpos := mul_pos hε (slope_pos (V - b))
-  rw [mul_neg_iff_of_pos_right hpos, mul_pos_iff_of_pos_right hpos]
-  constructor <;> constructor <;> intro h <;> linarith
+  norm_num [mul_neg_iff, mul_pos_iff, hpos, not_lt.mpr hpos.le]
 
 /-- For half-activation voltage `b` and displacement `x=V+1`, the recovery increment is
 `N(x-1-b) - N(-1-b)`, measured from the crossing voltage `V=-1`.
@@ -133,7 +132,7 @@ theorem equilibrium_iff (b d i ε x n : ℝ) (hε : ε ≠ 0) :
     field b (d - activation (-1 - b)) (i + 2 / 3) ε (x - 1) n = 0 ↔
       n = increment b x + d ∧ reduced b d i x = 0 := by
   change ((_, _) = ((0 : ℝ), (0 : ℝ))) ↔ _
-  simp only [field, Prod.mk.injEq, mul_eq_zero, hε, false_or, reduced, increment]
+  simp only [Prod.mk.injEq, mul_eq_zero, hε, false_or, reduced, increment]
   constructor
   · rintro ⟨hf, hs⟩
     have he : n = activation (x - 1 - b) - activation (-1 - b) + d := by linarith
@@ -159,7 +158,9 @@ theorem affine_field (b d i ε v u : ℝ) :
   dsimp [field, increment]
   apply Prod.ext
   · dsimp; ring
-  · dsimp; field_simp [hk] <;> ring
+  · dsimp
+    field_simp [hk]
+    ring
 
 /-- For every `b,d` and real `x ≤ 3`, the exact critical-current equilibria in reduced
 voltage are the union of the two offset graphs `d = ±x √(1-x/3) - (N(x-1-b)-N(-1-b))`.
@@ -200,7 +201,8 @@ private theorem critical_value : activation (-1 - criticalVoltage) = 1 - Real.sq
   have hs := Real.sq_sqrt (by norm_num : 0 ≤ (15 : ℝ))
   have hp : 0 < (4 : ℝ) + Real.sqrt 15 := by positivity
   rw [activation, Real.sigmoid_def,
-    show -(5 * (-1 - criticalVoltage)) = Real.log (4 + Real.sqrt 15) by unfold criticalVoltage; ring,
+    show -(5 * (-1 - criticalVoltage)) = Real.log (4 + Real.sqrt 15) by
+      unfold criticalVoltage; ring,
     Real.exp_log hp]
   field_simp
   nlinarith
@@ -222,14 +224,14 @@ private theorem inc_second : iteratedDeriv 2 (increment criticalVoltage) 0 = Rea
   have h₀ : HasDerivAt (fun x : ℝ => activation (x - 1 - criticalVoltage)) 1 0 := by
     have hs := (hasDerivAt_activation s).congr_deriv ((hasDerivAt_activation s).deriv.symm.trans hD)
     have hs₀ : HasDerivAt activation 1 ((0 : ℝ) - 1 - criticalVoltage) := by simpa [s] using hs
-    exact (hs₀.comp 0 (((hasDerivAt_id (0 : ℝ)).sub_const 1).sub_const criticalVoltage)).congr_deriv
-      (by ring)
+    simpa only [one_mul] using
+      hs₀.comp 0 (((hasDerivAt_id (0 : ℝ)).sub_const 1).sub_const criticalVoltage)
   have h' : deriv (increment criticalVoltage) = fun x =>
       5 * activation (x - 1 - criticalVoltage) * (1 - activation (x - 1 - criticalVoltage) / 2) :=
     funext fun x => (inc_hasDerivAt _ x).deriv.trans (hasDerivAt_activation _).deriv
   rw [show 2 = 1 + 1 by rfl, iteratedDeriv_succ, iteratedDeriv_one, h']
   have h := ((h₀.const_mul 5).mul ((h₀.div_const 2).const_sub 1)).deriv
-  exact h.trans (by dsimp; simp only [zero_sub]; rw [hval]; ring)
+  exact h.trans (by simp only [zero_sub, hval]; ring)
 
 /-- At the selected half-activation voltage, the slope of `N` at `-1-b` is one. At critical
 current and offset the exact reduced equation `G(d,x)=reduced b d 0 x` satisfies
@@ -247,25 +249,28 @@ theorem pitchfork_derivatives :
   let f := fun x : ℝ => x ^ 2 - x ^ 3 / 3
   let g := increment criticalVoltage
   have hg : ContDiffAt ℝ 3 g 0 := by
-    apply (show AnalyticAt ℝ g 0 by dsimp [g, increment, activation]; fun_prop).contDiffAt.of_le
-    exact le_top
+    change ContDiffAt ℝ 3 (fun x : ℝ => 2 * Real.sigmoid (5 * (x - 1 - criticalVoltage)) -
+      activation (-1 - criticalVoltage)) 0
+    exact (show AnalyticAt ℝ _ _ by fun_prop).contDiffAt
   have hi : g 0 = 0 := by simp [g, increment]
   have hk : deriv g 0 = 1 := by simpa [g, slope_one] using (inc_hasDerivAt criticalVoltage 0).deriv
   have h := SquaredOffset.derivatives_at_zero (f := f) (by dsimp [f]; fun_prop) hg hi
   have hf (m : ℕ) : iteratedDeriv m f 0 =
       (if m = 2 then (2 : ℕ).factorial else 0 : ℝ) -
         (if m = 3 then (3 : ℕ).factorial else 0 : ℝ) * (3 : ℝ)⁻¹ := by
-    dsimp [f, div_eq_mul_inv]
+    simp only [f, div_eq_mul_inv]
     rw [iteratedDeriv_fun_sub (by fun_prop) (by fun_prop), iteratedDeriv_mul_const_field,
       iteratedDeriv_fun_pow_zero, iteratedDeriv_fun_pow_zero]
     norm_cast
   have hf₁ := hf 1
   norm_num at hf₁
-  dsimp only at h ⊢
-  simp only [reduced, add_zero]
-  simp only [f, g, add_zero] at h
+  have hr (d : ℝ) : reduced criticalVoltage d 0 = fun x => f x - (g x + d) ^ 2 := by
+    funext x
+    exact add_zero _
+  dsimp only
+  simp_rw [hr]
   obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := h
-  refine ⟨slope_one, by norm_num [increment], h₁.trans hf₁, ?_, ?_, h₄, ?_⟩
+  refine ⟨slope_one, by norm_num [f, hi], h₁.trans hf₁, ?_, ?_, h₄, ?_⟩
   · rw [h₂, show iteratedDeriv 2 f 0 = 2 by norm_num [hf, Nat.factorial], hk]
     norm_num
   · rw [h₃, show iteratedDeriv 3 f 0 = -2 by norm_num [hf, Nat.factorial], hk, inc_second]
@@ -279,7 +284,8 @@ theorem pitchfork_derivatives :
 This is an identity of polynomials, not a replacement of the nonlinear recovery nullcline.
 
 Sources: Derived from Franci, Drion and Sepulchre, §3, Eq. (7),
-https://doi.org/10.1137/120875016. -/
+https://doi.org/10.1137/120875016. Compare their winged-cusp unfolding in *Modeling the
+modulation of neuronal bursting*, §2, Eqs. (4)–(5), https://arxiv.org/abs/1305.7364. -/
 theorem tangent_polynomial_translation (k i z l : ℝ) :
     let a := 1 - k ^ 2
     (z + a) ^ 2 - (z + a) ^ 3 / 3 - (k * (z + a) + (l - k * a)) ^ 2 + i =
