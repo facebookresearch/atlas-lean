@@ -58,5 +58,21 @@ example : extremaMiss 1 (by decide) ∧ extremaMiss 2 (by decide) ∧ extremaMis
 -- Four aligned single letters survive, but only two windows of width three survive.
 example : (matchingStarts x y 0 1).card = 4 ∧ (matchingStarts x y 0 3).card = 2 := by decide
 
+-- A shared random order is not two independent choices of a minimum. These two reads have
+-- two distinct letters each and one common letter: the collision probability is 1/3, not 1/4.
+private def letterCode : (Fin 1 → Fin 3) ↪ Fin 3 :=
+  ⟨fun f => f 0, fun _ _ h => funext fun i => by simpa only [Subsingleton.elim i 0] using h⟩
+
+private def ab (i : Fin 2) : Fin 3 := if i = 0 then 0 else 1
+private def ac (i : Fin 2) : Fin 3 := if i = 0 then 0 else 2
+
+example [MeasurableSpace (Equiv.Perm (Fin 3))] [MeasurableSingletonClass (Equiv.Perm (Fin 3))] :
+    ProbabilityTheory.uniformOn Set.univ {π | bucketKey letterCode π (by decide) ab =
+      bucketKey letterCode π (by decide) ac} = (1 : ENNReal) / 3 := by
+  rw [uniform_shared_minimizer]
+  rw [show (readKeys letterCode ab ∩ readKeys letterCode ac).card = 1 by decide,
+    show (readKeys letterCode ab ∪ readKeys letterCode ac).card = 3 by decide]
+  norm_num
+
 -- Independent rounds with minimum hit probability 0.15 give more than 0.961 after 20 rounds.
 example : (961 / 1000 : ℝ) < 1 - (1 - 15 / 100) ^ 20 := by norm_num

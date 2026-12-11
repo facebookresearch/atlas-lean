@@ -12,7 +12,9 @@ public import CSLibExt.Bioinformatics.Filtering.QGramLemma
 public import CSLibExt.Bioinformatics.Sketching.MinHashSignature
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Hamming-shifting graphs and multi-minimizer edge detection
@@ -180,7 +182,8 @@ def matchingStarts [DecidableEq α] (x y : Fin L → α) (s : Fin L) (k : ℕ) :
 /-- For reads of length `L` over an alphabet with decidable equality and a fixed offset `s < L`,
 the fraction of all length-`k` windows of one read that survive unchanged at aligned positions
 is `|matchingStarts| / (L+1-k)`. The fraction is zero for an oversized width (zero denominator).
-Sources: Liu and Li (2021), common-window count before Corollary 1, doi:10.1371/journal.pcbi.1009229. -/
+Sources: Liu and Li (2021), common-window count before Corollary 1,
+doi:10.1371/journal.pcbi.1009229. -/
 noncomputable def alignedFraction [DecidableEq α] (x y : Fin L → α) (s : Fin L) (k : ℕ) : ℝ :=
   ((matchingStarts x y s k).card : ℝ) / (L + 1 - k : ℕ)
 
@@ -274,12 +277,55 @@ the random-order law uses Broder (1997), *On the resemblance and containment of 
 theorem uniform_shared_minimizer [LinearOrder U] [Finite U] [MeasurableSpace (Equiv.Perm U)]
     [MeasurableSingletonClass (Equiv.Perm U)] (code : (Fin k → α) ↪ U) (hk : k ≤ L)
     (x y : Fin L → α) : uniformOn Set.univ {π | bucketKey code π hk x = bucketKey code π hk y} =
-      ((readKeys code x ∩ readKeys code y).card : ENNReal) / (readKeys code x ∪ readKeys code y).card := by
+      ((readKeys code x ∩ readKeys code y).card : ENNReal) /
+        (readKeys code x ∪ readKeys code y).card := by
   have hset : {π | bucketKey code π hk x = bucketKey code π hk y} =
       {π | minHash π (readKeys code x) = minHash π (readKeys code y)} :=
     Set.ext fun π => minHashElem_eq_minHashElem_iff π _ _
   rw [hset]
   exact uniformOn_minHash_collision _ _ ((keys_nonempty code x hk).mono subset_union_left)
+
+private theorem collision_ratios {C N : ℝ} (hC : 0 ≤ C) (hN : 0 < N) (hle : C ≤ N) :
+    (C / N) ^ 2 ≤ C / (2 * N - C) ∧
+      (C / (2 * N - C) = (C / N) ^ 2 ↔ C = 0 ∨ C = N) := by
+  have hd : 0 < 2 * N - C := by linarith
+  have hgap : C / (2 * N - C) - (C / N) ^ 2 = C * (N - C) ^ 2 / ((2 * N - C) * N ^ 2) := by
+    field_simp
+    ring
+  constructor
+  · apply sub_nonneg.mp
+    rw [hgap]
+    positivity
+  · rw [← sub_eq_zero, hgap]
+    simp [div_eq_zero_iff, hd.ne', hN.ne', sub_eq_zero, eq_comm (a := N) (b := C)]
+
+/-- For two equal-length reads, a fitting width, injective word codes into a finite linearly
+ordered universe with measurable singletons on its permutations, suppose each read has `N`
+distinct keys and `C` are common. Under a uniformly random shared order, the hit probability
+is `C/(2N-C) ≥ (C/N)²`; equality holds exactly when `C=0` or `C=N`.
+Sources: Liu and Li (2021), Hypothesis 1 and Corollary 1, doi:10.1371/journal.pcbi.1009229;
+the comparison under one random order is derived from the MinHash collision law. -/
+theorem uniform_shared_minimizer_comparison [LinearOrder U] [Finite U]
+    [MeasurableSpace (Equiv.Perm U)] [MeasurableSingletonClass (Equiv.Perm U)]
+    (code : (Fin k → α) ↪ U) (hk : k ≤ L) (x y : Fin L → α)
+    (he : (readKeys code x).card = (readKeys code y).card) :
+    let N : ℝ := (readKeys code x).card
+    let C : ℝ := (readKeys code x ∩ readKeys code y).card
+    let p := (uniformOn Set.univ).real {π | bucketKey code π hk x = bucketKey code π hk y}
+    p = C / (2 * N - C) ∧ (C / N) ^ 2 ≤ p ∧ (p = (C / N) ^ 2 ↔ C = 0 ∨ C = N) := by
+  dsimp only
+  rw [measureReal_def, uniform_shared_minimizer, ENNReal.toReal_div, ENNReal.toReal_natCast,
+    ENNReal.toReal_natCast]
+  let A := readKeys code x
+  let B := readKeys code y
+  have he' : (A.card : ℝ) = B.card := by exact_mod_cast he
+  have hc : ((A ∪ B).card : ℝ) + (A ∩ B).card = A.card + B.card := by
+    exact_mod_cast card_union_add_card_inter A B
+  have hd : ((A ∪ B).card : ℝ) = 2 * A.card - (A ∩ B).card := by linarith
+  rw [hd]
+  refine ⟨rfl, collision_ratios (by positivity) ?_ ?_⟩
+  · exact_mod_cast card_pos.mpr (keys_nonempty code x hk)
+  · exact_mod_cast card_le_card (show A ∩ B ⊆ A from inter_subset_left)
 
 /-- For two equal-length reads and `n` fitting widths `w i`, injective encodings into a linearly
 ordered key type and a common random order per round, round `i` is a hit if the reads receive the
@@ -360,7 +406,8 @@ theorem largest_width_bound [DecidableEq α] [LinearOrder U] [MeasurableSpace Ω
     (hj : ∀ i, w i ≤ w j) (hm : ∀ i, MeasurableSet (roundHit w hw code π x y i))
     (hi : iIndepSet (roundHit w hw code π x y) μ) (hp : ∀ i,
       μ.real (roundHit w hw code π x y i) = alignedFraction x y s (w i) ^ 2) :
-    1 - (1 - μ.real (roundHit w hw code π x y j)) ^ n ≤ μ.real (⋃ i, roundHit w hw code π x y i) := by
+    1 - (1 - μ.real (roundHit w hw code π x y j)) ^ n ≤
+      μ.real (⋃ i, roundHit w hw code π x y i) := by
   apply (multi_minimizer_detection w hw code π x y _ hm hi ?_).2.1
   intro i
   rw [hp j, hp i]
