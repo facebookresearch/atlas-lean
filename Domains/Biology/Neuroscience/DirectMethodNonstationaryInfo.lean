@@ -34,40 +34,47 @@ open Filter MeasureTheory Real Finset
 open scoped Topology
 
 open scoped Classical in
-/-- **Word frequency at one time.** Given trials `x`, a time `t` and a word `r`, the mass is
-`(1/m) ∑_{k < m} 1{xₖ(t) = r}` for a positive trial count `m`; the empty sample gives zero.
+/-- **Word frequency at one time.**
+Let `x` be a sequence of trials on any word alphabet, `t` an observation time, and `r` a word.
+For a positive trial count `m`, the mass is `(1/m) ∑_{k < m} 1{xₖ(t) = r}`.
+The empty sample gives zero.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §2, eq. (2). -/
 noncomputable def wordFrequency {T W : Type*} (x : ℕ → T → W) (m : ℕ) (t : T) (r : W) : ℝ :=
   (m : ℝ)⁻¹ * ∑ k ∈ range m, if x k t = r then 1 else 0
 
-/-- **Time average.** For real values `a` on a finite set of times, this is `∑ₜ aₜ / |T|`.
+/-- **Time average.**
+Let `T` be a finite set of times and `a` a real value at each time. The mean is `∑ₜ aₜ / |T|`.
 For an empty time set the value is zero. Averaging word masses gives the pooled word law.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §2, eq. (1), and §3, eq. (11). -/
 noncomputable def timeMean {T : Type*} [Fintype T] (a : T → ℝ) : ℝ :=
   (Fintype.card T : ℝ)⁻¹ * ∑ t, a t
 
-/-- **Word entropy in nats.** The series `∑ᵣ −p(r) log p(r)` for real word masses, with zero
-terms at zero mass. It is the Shannon entropy for a probability law of finite entropy; the
-real series operation returns zero for a nonsummable family.
+/-- **Word entropy in nats.**
+Let `p` assign a real mass to each word. Sum `−p(r) log p(r)` over the words, using zero at
+zero mass.
+For a probability law of finite entropy this is Shannon entropy in nats.
+For a nonsummable family the real series operation returns zero.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §2, eqs. (3)–(4), and §3.1. -/
 noncomputable def wordEntropy {W : Type*} (p : W → ℝ) : ℝ := ∑' r, negMulLog (p r)
 
-/-- **Divergence to the pooled word law.** For a family `p` of real word masses on finitely
-many times, sum `pₜ(r) log (pₜ(r) / meanᵤ pᵤ(r))` over words. A zero numerator contributes zero.
-For probability rows and a nonempty time set the denominator is positive wherever the numerator
-is positive. Real division, log at zero, and nonsummable real sums are totalized by zero.
+/-- **Divergence to the pooled word law.**
+Let `T` be finite and let `p` assign real word masses at each time.
+For `t ∈ T`, sum `pₜ(r) log (pₜ(r) / meanᵤ pᵤ(r))` over words; a zero numerator contributes zero.
+For probability rows on nonempty `T`, the denominator is positive wherever the numerator is
+positive. Real division by zero, log at zero, and nonsummable real sums return zero.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §3, eq. (9), and §3.1. -/
 noncomputable def divergenceToPool {T W : Type*} [Fintype T] (p : T → W → ℝ) (t : T) : ℝ :=
   ∑' r, p t r * log (p t r / timeMean fun u => p u r)
 
-/-- **Direct-method information.** For real word masses on finitely many times this is the
-entropy of the time-averaged masses minus the mean of the individual entropies. With nonempty
-times and finite-entropy probability rows the units are nats; empty means and nonsummable
-real entropy series use the zero conventions of `timeMean` and `wordEntropy`.
+/-- **Direct-method information.**
+Let `T` be finite and let `p` assign real word masses at each time. Subtract the mean of the
+individual entropies from the entropy of the time-averaged masses.
+For nonempty times and finite-entropy probability rows the units are nats. Empty means and
+nonsummable entropy series use the zero conventions of `timeMean` and `wordEntropy`.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §2, eq. (5). -/
 noncomputable def directInformation {T W : Type*} [Fintype T] (p : T → W → ℝ) : ℝ :=
@@ -170,10 +177,12 @@ private theorem information_identity {T W : Type*} [Fintype T] [Nonempty T] {p :
   rw [directInformation, hpool]
   simp only [timeMean, hdiv, sum_sub_distrib, mul_sub]
 
-/-- **Empirical divergence identity.** For a finite nonempty set of times, any word alphabet,
-any sequence of trials and any sample size, the pooled entropy minus mean noise entropy equals
-the average divergence of the empirical time-specific laws to their pool. The empty sample
-gives zero on both sides; no probabilistic or stationarity hypothesis is needed.
+/-- **Empirical divergence identity.**
+Let the observation times form a finite nonempty set.
+Let `x` be any sequence of response trials on any alphabet and `m` any sample size.
+The pooled entropy minus mean noise entropy equals the average divergence of the empirical
+time-specific laws to their pool. The empty sample gives zero on both sides; no independence
+or stationarity assumption is needed.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §3, Proposition 1 and eqs. (6)–(12). -/
 theorem empirical_information_eq_mean_divergence {T W : Type*} [Fintype T] [Nonempty T]
@@ -320,13 +329,17 @@ private theorem uniform_of_finite {T : Type*} [Finite T] {f : ℕ → T → ℝ}
   exact eventually_all.2 fun t => (Metric.tendsto_nhds.1 (h t) ε hε).mono fun _ h' => by
     simpa [dist_comm] using h'
 
-/-- **Limit of the direct-method information estimate under non-stationarity.** Fix a stimulus,
-a finite nonempty set of observation times, and a countable word alphabet with measurable
-singletons. Let `μ` be any conditional probability law of a whole trial's response vector.
-Suppose every time marginal `pₜ` has finite entropy. Under the repeated-trial law `μ^ℕ`,
-almost surely the empirical information converges to the entropy of the pooled law minus mean
-noise entropy, equal to the mean divergence to the pool. Pooled entropy also converges, and
-both local noise entropy and local divergence converge uniformly over the observation times.
+/-- **Limit of the direct-method information estimate under non-stationarity.**
+Fix the presented stimulus.
+Let the observation times form a finite nonempty set.
+Let the word alphabet be countable with measurable singletons.
+Let `μ` be the conditional probability law of a whole trial's response vector.
+Assume the repeated trials are independent and identically distributed under this conditional
+law, so the law of the sequence of trials is `μ^ℕ`.
+Assume every time marginal `pₜ` has finite entropy.
+Almost surely the empirical information converges to the pooled entropy minus mean noise
+entropy, equal to the mean divergence to the pool. Pooled entropy also converges, and both
+local noise entropy and local divergence converge uniformly over the observation times.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §3.1, Theorem 1, and Appendix A.2. -/
 theorem direct_information_limit {T W : Type*} [Fintype T] [Nonempty T] [MeasurableSpace W]
