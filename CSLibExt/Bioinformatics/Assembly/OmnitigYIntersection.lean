@@ -44,17 +44,20 @@ keeps both end arcs: when `W` is a join-free path, no other arc `g'` with the ta
 
   `isOmnitig_yIntersection` keeps the source's conditions on `W` and its standing assumption that
   `G` is not a single closed path, which the proof does not use.
-* The source's graphs are finite; nothing here needs finiteness.
+* The source's graphs are finite, and its Section 4, where Corollary 17 is stated, also assumes
+  them compressed: no node or arc is biunivocal, that is, both join-free and split-free. Nothing
+  here needs either assumption.
 
 ## References
 
 * M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice to
-  theory: safe, complete and linear-time*, ICALP 2021, LIPIcs 198, 43:1–43:18;
-  arXiv:2002.10498v3, whose numbering is used here: Section 3 (paths, the reverse graph, and the
-  exclusion of a graph that is a closed path), Theorem 6 (the Extension Property), and Lemma 16
-  and Corollary 17 (Section 4). The source derives Corollary 17 from Lemma 16, a weak form of
-  Theorem 6 for a join-free path `W`; here part 2 of `isOmnitig_extension_property` takes its
-  place, which is why no condition on `W` is needed.
+  theory: safe, complete and linear-time*, arXiv:2002.10498v3, whose numbering is used here
+  (published in ICALP 2021, LIPIcs 198, 43:1–43:18, whose numbering differs): Section 3 (paths,
+  the reverse graph, and the exclusion of a graph that is a closed path), Theorem 6 (the
+  Extension Property), and Lemma 16 and Corollary 17 (Section 4, which assumes the graph
+  compressed). The source derives Corollary 17 from Lemma 16, a weak
+  form of Theorem 6 for a join-free path `W`; here part 2 of `isOmnitig_extension_property` takes
+  its place, which is why no condition on `W` is needed.
 -/
 
 @[expose] public section
@@ -214,9 +217,9 @@ join arc is never a single closed path.
 
 Source: derived here, for Corollary 17 (the Y-intersection Property, Section 4) of M. Cairo,
 R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice to theory: safe,
-complete and linear-time*, ICALP 2021, LIPIcs 198, 43:1–43:18, numbering of arXiv:2002.10498v3
-(the version read), which is stated there for finite strongly connected graphs that are not a
-closed path (Section 3). -/
+complete and linear-time*, arXiv:2002.10498v3 (the version read; published in ICALP 2021,
+LIPIcs 198, 43:1–43:18), which is stated there for finite strongly connected graphs that are not
+a closed path (Section 3) and have no biunivocal nodes or arcs (Section 4). -/
 theorem isOmnitig_yIntersection (hG : ∀ u v : V, ∃ p, WalkFrom G u v p)
     (_hcycle : ¬ ∃ C, IsPath G C ∧ IsCircularCovering G C) {f g : E} {W : List E}
     (hf : ∃ f', f' ≠ f ∧ G.tgt f' = G.tgt f) (hg : ∃ g', g' ≠ g ∧ G.src g' = G.src g)
