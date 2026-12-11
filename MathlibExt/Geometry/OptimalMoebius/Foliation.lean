@@ -48,25 +48,20 @@ Ann. of Math. 201 (2025), Section 2.
 namespace MathlibExt.Geometry.OptimalMoebius
 
 open Set Filter Topology
+open MathlibExt.Geometry.OptimalMoebiusWanted.OptimalMoebius
 
 local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
 /-! ### Coordinates in the plane -/
 
-private theorem eq_vec2 (p : ℝ²) : p = !₂[p 0, p 1] := by
-  ext i; fin_cases i <;> simp
-
 private theorem lineMap_coord (p q : ℝ²) (t : ℝ) (i : Fin 2) :
     AffineMap.lineMap p q t i = (1 - t) * p i + t * q i := by
   simp [AffineMap.lineMap_apply_module]
 
-private theorem lineMap_vec2 (y₀ y₁ t : ℝ) :
+private theorem lineMap_vec' (y₀ y₁ t : ℝ) :
     AffineMap.lineMap (!₂[0, y₀] : ℝ²) !₂[1, y₁] t = !₂[t, (1 - t) * y₀ + t * y₁] := by
   ext i; fin_cases i <;> simp [lineMap_coord]
-
-private theorem glide_vec2 (a x y : ℝ) : glide a !₂[x, y] = !₂[1 - x, y + a] := by
-  simp [glide]
 
 /-- A point lies on the segment from $(0, y_0)$ to $(1, y_1)$ iff its first coordinate is in
 $[0, 1]$ and its second coordinate is the matching convex combination. -/
@@ -75,10 +70,10 @@ private theorem mem_segment_vec2_iff (p : ℝ²) (y₀ y₁ : ℝ) :
   rw [segment_eq_image_lineMap]
   constructor
   · rintro ⟨t, ht, rfl⟩
-    simp [lineMap_vec2, ht]
+    simp [lineMap_vec', ht]
   · rintro ⟨h0, h1⟩
     refine ⟨p 0, h0, ?_⟩
-    rw [lineMap_vec2, ← h1, ← eq_vec2]
+    rw [lineMap_vec', ← h1, ← eq_vec]
 
 private theorem mid_mem_segment (c s : ℝ) :
     (!₂[1 / 2, c] : ℝ²) ∈ segment ℝ !₂[0, c - s / 2] !₂[1, c + s / 2] := by
@@ -111,40 +106,32 @@ private theorem exists_cross {y₀ y₁ z₀ z₁ : ℝ} (hs : y₀ + y₁ < z�
 
 variable {f : ℝ² → ℝ³}
 
-private theorem lineMap_mem_strip (y₀ y₁ : ℝ) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
-    AffineMap.lineMap (!₂[0, y₀] : ℝ²) !₂[1, y₁] t ∈ strip := by
-  simpa [strip, lineMap_vec2] using ht
-
-private theorem vec2_mem_strip {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (y : ℝ) :
-    (!₂[x, y] : ℝ²) ∈ strip := by
-  simpa [strip] using hx
-
 /-- The glide reflection maps the ruling $(y_0, y_1)$ to the ruling $(y_1 + a, y_0 + a)$. -/
-theorem IsRuling.reflect {a : ℝ} (hfg : ∀ p ∈ strip, f (glide a p) = f p) {y₀ y₁ : ℝ}
+theorem IsRuling.reflect {a : ℝ} (hfg : ∀ p ∈ unitStrip, f (period a p) = f p) {y₀ y₁ : ℝ}
     (h : IsRuling f y₀ y₁) : IsRuling f (y₁ + a) (y₀ + a) := by
   intro t ht
   have ht' : 1 - t ∈ Icc (0 : ℝ) 1 := ⟨by linarith [ht.2], by linarith [ht.1]⟩
   have hg : AffineMap.lineMap (!₂[0, y₁ + a] : ℝ²) !₂[1, y₀ + a] t =
-      glide a (AffineMap.lineMap (!₂[0, y₀] : ℝ²) !₂[1, y₁] (1 - t)) := by
-    rw [lineMap_vec2, lineMap_vec2, glide_vec2]
+      period a (AffineMap.lineMap (!₂[0, y₀] : ℝ²) !₂[1, y₁] (1 - t)) := by
+    rw [lineMap_vec', lineMap_vec', period_vec]
     congr 2 <;> ring_nf
   have h0 : f !₂[0, y₁ + a] = f !₂[1, y₁] := by
-    rw [← hfg _ (vec2_mem_strip (by norm_num) y₁), glide_vec2, sub_self]
+    rw [← hfg _ (vec_mem_unitStrip y₁ (by norm_num)), period_vec, sub_self]
   have h1 : f !₂[1, y₀ + a] = f !₂[0, y₀] := by
-    rw [← hfg _ (vec2_mem_strip (by norm_num) y₀), glide_vec2, sub_zero]
-  rw [hg, hfg _ (lineMap_mem_strip y₀ y₁ ht'), h (1 - t) ht', h0, h1,
+    rw [← hfg _ (vec_mem_unitStrip y₀ (by norm_num)), period_vec, sub_zero]
+  rw [hg, hfg _ (lineMap_ruling_mem_unitStrip (y₀ := y₀) (y₁ := y₁) ht'), h (1 - t) ht', h0, h1,
     AffineMap.lineMap_apply_one_sub]
 
 /-- Rulings along continuous endpoint functions form a closed set of parameters. -/
-theorem isClosed_setOf_isRuling (hfc : ContinuousOn f strip) {g₀ g₁ : ℝ → ℝ}
+theorem isClosed_setOf_isRuling (hfc : ContinuousOn f unitStrip) {g₀ g₁ : ℝ → ℝ}
     (h₀ : Continuous g₀) (h₁ : Continuous g₁) : IsClosed {c | IsRuling f (g₀ c) (g₁ c)} := by
   have hend : ∀ x ∈ Icc (0 : ℝ) 1, ∀ g : ℝ → ℝ, Continuous g →
       Continuous fun c => f !₂[x, g c] := fun x hx g hg =>
-    hfc.comp_continuous (by fun_prop) fun c => vec2_mem_strip hx (g c)
+    hfc.comp_continuous (by fun_prop) fun c => vec_mem_unitStrip (g c) hx
   simp only [IsRuling, ofPred_forall]
   refine isClosed_iInter fun t => isClosed_iInter fun ht => isClosed_eq ?_ ?_
-  · refine hfc.comp_continuous ?_ fun c => lineMap_mem_strip _ _ ht
-    simp only [lineMap_vec2]
+  · refine hfc.comp_continuous ?_ fun c => lineMap_ruling_mem_unitStrip ht
+    simp only [lineMap_vec']
     fun_prop
   · simp only [AffineMap.lineMap_apply_module]
     exact ((continuous_const (y := 1 - t)).smul (hend 0 (by norm_num) g₀ h₀)).add
@@ -380,7 +367,7 @@ private theorem endpoints_le_of_lt
   linarith [heq'.1, heq'.2]
 
 /-- A nonempty relatively open subset of the strip meets the open strip. -/
-private theorem exists_mem_of_relOpen (hUo : ∃ O : Set ℝ², IsOpen O ∧ U = O ∩ strip)
+private theorem exists_mem_of_relOpen (hUo : ∃ O : Set ℝ², IsOpen O ∧ U = O ∩ unitStrip)
     (hUne : U.Nonempty) : ∃ q ∈ U, 0 < q 0 ∧ q 0 < 1 := by
   obtain ⟨p, hp⟩ := hUne
   obtain ⟨O, hO, rfl⟩ := hUo
@@ -403,7 +390,7 @@ end Slopes
 /-! ### The foliation -/
 
 /-- **The bend foliation.** Let `f` be continuous and glide-invariant on the strip and let
-`U ⊆ strip` satisfy:
+`U ⊆ unitStrip` satisfy:
 
 * `H1`: through every point of `U` in the open strip passes a ruling contained in `U`;
 * `H2`: two different rulings never meet in a point of `U`;
@@ -413,8 +400,8 @@ end Slopes
 
 Then there is a `2`-Lipschitz slope function `s` with `s (c + a) = -s c` such that, for
 every `c`, the segment from $(0, c - s(c)/2)$ to $(1, c + s(c)/2)$ is a ruling. -/
-theorem exists_lipschitz_ruling_family {a : ℝ} (ha : 0 < a) (hfc : ContinuousOn f strip)
-    (hfg : ∀ p ∈ strip, f (glide a p) = f p) {U : Set ℝ²}
+theorem exists_lipschitz_ruling_family {a : ℝ} (ha : 0 < a) (hfc : ContinuousOn f unitStrip)
+    (hfg : ∀ p ∈ unitStrip, f (period a p) = f p) {U : Set ℝ²}
     (H1 : ∀ p ∈ U, 0 < p 0 → p 0 < 1 → ∃ y₀ y₁, IsRuling f y₀ y₁ ∧
       p ∈ segment ℝ !₂[0, y₀] !₂[1, y₁] ∧ segment ℝ !₂[0, y₀] !₂[1, y₁] ⊆ U)
     (H2 : ∀ (y₀ y₁ z₀ z₁ : ℝ) (p : ℝ²), IsRuling f y₀ y₁ → IsRuling f z₀ z₁ →
@@ -423,7 +410,7 @@ theorem exists_lipschitz_ruling_family {a : ℝ} (ha : 0 < a) (hfc : ContinuousO
     (H3 : ∀ V : Set ℝ², IsOpen V → Convex ℝ V → (∀ p ∈ V, 0 < p 0 ∧ p 0 < 1) → Disjoint V U →
       ∀ p ∈ closure V, ∀ q ∈ closure V, ∀ t ∈ Icc (0 : ℝ) 1,
         f (AffineMap.lineMap p q t) = AffineMap.lineMap (f p) (f q) t)
-    (hUo : ∃ O : Set ℝ², IsOpen O ∧ U = O ∩ strip) (hUg : ∀ p, glide a p ∈ U ↔ p ∈ U)
+    (hUo : ∃ O : Set ℝ², IsOpen O ∧ U = O ∩ unitStrip) (hUg : ∀ p, period a p ∈ U ↔ p ∈ U)
     (hUne : U.Nonempty) :
     ∃ s : ℝ → ℝ, LipschitzWith 2 s ∧ (∀ c, s (c + a) = -s c) ∧
       ∀ c, IsRuling f (c - s c / 2) (c + s c / 2) := by
@@ -431,13 +418,13 @@ theorem exists_lipschitz_ruling_family {a : ℝ} (ha : 0 < a) (hfc : ContinuousO
   have hex : ∀ c ∈ C, ∃ σ : ℝ, IsRuling f (c - σ / 2) (c + σ / 2) ∧
       segment ℝ !₂[0, c - σ / 2] !₂[1, c + σ / 2] ⊆ U := fun c hc => exists_slope_of_mem H1 hc
   choose! σ hσR hσU using hex
-  have hglide : ∀ c, glide a (!₂[1 / 2, c] : ℝ²) = !₂[1 / 2, c + a] := by
-    intro c; rw [glide_vec2]; norm_num
+  have hglide : ∀ c, period a (!₂[1 / 2, c] : ℝ²) = !₂[1 / 2, c + a] := by
+    intro c; rw [period_vec]; norm_num
   have hCa : ∀ c ∈ C, c + a ∈ C := fun c hc => by
     simp only [hCdef, mem_ofPred_eq, ← hglide]
     exact (hUg _).2 hc
   have hCa' : ∀ c ∈ C, c - a ∈ C := fun c hc => by
-    have : (!₂[1 / 2, c] : ℝ²) = glide a !₂[1 / 2, c - a] := by rw [hglide, sub_add_cancel]
+    have : (!₂[1 / 2, c] : ℝ²) = period a !₂[1 / 2, c - a] := by rw [hglide, sub_add_cancel]
     simp only [hCdef, mem_ofPred_eq] at hc ⊢
     rw [this] at hc
     exact (hUg _).1 hc

@@ -14,7 +14,7 @@ public import MathlibExt.Geometry.OptimalMoebius.DGHessian
 /-!
 # Paper Moebius bands: every non-flat point lies on a ruling
 
-Let $f$ be a Moebius band map (`MoebiusHyp`). This file proves Schwartz's Lemma 2.2: every
+Let $f$ be a Moebius band map (`IsMoebiusEmbedding`). This file proves Schwartz's Lemma 2.2: every
 non-flat point $p$ of the open strip lies on a ruling, a segment from $(0, y_0)$ to $(1, y_1)$ on
 which $f$ is affine, and every point of that ruling, endpoints included, is non-flat
 (`exists_ruling_of_mem_nonflatSet`).
@@ -36,6 +36,7 @@ and an affine map constant on two points of a vertical line has a non-injective 
 namespace MathlibExt.Geometry.OptimalMoebius
 
 open ContDiff Topology Set Filter
+open MathlibExt.Geometry.OptimalMoebiusWanted.OptimalMoebius
 
 local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
@@ -46,7 +47,7 @@ variable {f : ℝ² → ℝ³}
 
 /-- Continuous induction: a property that holds at `0`, propagates to the right from every
 point, and passes to limits from the left holds on `[0, T]`. -/
-lemma forall_Icc_of_continuous_induction {P : ℝ → Prop} {T : ℝ} (h0 : P 0)
+private lemma forall_Icc_of_continuous_induction {P : ℝ → Prop} {T : ℝ} (h0 : P 0)
     (hopen : ∀ t ∈ Ico 0 T, P t → ∀ᶠ s in 𝓝[>] t, P s)
     (hlim : ∀ t ∈ Ioc 0 T, (∀ s ∈ Ico 0 t, P s) → P t) : ∀ t ∈ Icc 0 T, P t := by
   set S : Set ℝ := {t | ∀ s ∈ Icc 0 t, P s}
@@ -82,18 +83,18 @@ lemma forall_Icc_of_continuous_induction {P : ℝ → Prop} {T : ℝ} (h0 : P 0)
 
 /-! ### Scalar second fundamental forms -/
 
-lemma contDiffOn_inner_openStrip (hs : ContDiffOn ℝ ∞ f strip) (m : ℝ³) :
+lemma contDiffOn_inner_openStrip (hs : ContDiffOn ℝ ∞ f unitStrip) (m : ℝ³) :
     ContDiffOn ℝ ∞ (fun q => inner ℝ m (f q)) openStrip :=
-  contDiffOn_const.inner ℝ (hs.mono openStrip_subset_strip)
+  contDiffOn_const.inner ℝ (hs.mono openStrip_subset_unitStrip)
 
-lemma fderiv_inner_apply (hs : ContDiffOn ℝ ∞ f strip) {q : ℝ²} (hq : q ∈ openStrip)
+lemma fderiv_inner_apply (hs : ContDiffOn ℝ ∞ f unitStrip) {q : ℝ²} (hq : q ∈ openStrip)
     (m : ℝ³) (Y : ℝ²) :
     fderiv ℝ (fun q => inner ℝ m (f q)) q Y = inner ℝ m (fderiv ℝ f q Y) := by
   rw [((hasFDerivAt_const m q).inner ℝ (hasFDerivAt_fderiv hs hq)).fderiv]
   simp [fderivInnerCLM_apply]
 
 /-- The Hessian of $\langle m, f \rangle$ in the interior is $\langle m, D^2 f \rangle$. -/
-lemma fderiv_fderiv_inner (hs : ContDiffOn ℝ ∞ f strip) {x : ℝ²} (hx : x ∈ openStrip)
+lemma fderiv_fderiv_inner (hs : ContDiffOn ℝ ∞ f unitStrip) {x : ℝ²} (hx : x ∈ openStrip)
     (m : ℝ³) (X Y : ℝ²) :
     fderiv ℝ (fderiv ℝ fun q => inner ℝ m (f q)) x X Y = inner ℝ m (stripHess f x X Y) := by
   have hφ : ContDiffAt ℝ ∞ (fun q => inner ℝ m (f q)) x :=
@@ -101,9 +102,10 @@ lemma fderiv_fderiv_inner (hs : ContDiffOn ℝ ∞ f strip) {x : ℝ²} (hx : x 
   have hD : HasFDerivAt (fderiv ℝ fun q => inner ℝ m (f q))
       (fderiv ℝ (fderiv ℝ fun q => inner ℝ m (f q)) x) x :=
     ((hφ.fderiv_right (m := 1) (by simp)).differentiableAt one_ne_zero).hasFDerivAt
-  have h1 := hasFDerivAt_apply₁ hD Y
+  have h1 := (ContinuousLinearMap.apply ℝ _ Y).hasFDerivAt.comp x hD
   have h2 := ((hasFDerivAt_const m x).inner ℝ
-    (hasFDerivAt_apply₁ (hasFDerivAt_fderiv_fderiv hs hx) Y)).congr_of_eventuallyEq
+    ((ContinuousLinearMap.apply ℝ _ Y).hasFDerivAt.comp x
+      (hasFDerivAt_fderiv_fderiv hs hx))).congr_of_eventuallyEq
     (f₁ := fun q => fderiv ℝ (fun q => inner ℝ m (f q)) q Y) (by
       filter_upwards [mem_openStrip_nhds hx] with q hq using fderiv_inner_apply hs hq m Y)
   have := congrArg (fun L => L X) (h1.unique h2)
@@ -116,8 +118,8 @@ lemma fderiv_fderiv_inner (hs : ContDiffOn ℝ ∞ f strip) {x : ℝ²} (hx : x 
 
 section Kernel
 
-variable (hs : ContDiffOn ℝ ∞ f strip)
-  (hi : ∀ x ∈ strip, Isometry (fderivWithin ℝ f strip x))
+variable (hs : ContDiffOn ℝ ∞ f unitStrip)
+  (hi : ∀ x ∈ unitStrip, Isometry (fderivWithin ℝ f unitStrip x))
 include hs hi
 
 /-- At a non-flat point the scalar second fundamental form `⟪m, D²f⟫` for a suitable `m` has a
@@ -146,7 +148,10 @@ lemma exists_kernel_of_mem_nonflatSet {p : ℝ²} (hp : p ∈ nonflatSet f) :
     rintro ⟨h00, h01, h11⟩
     have h10 : inner ℝ m (stripHess f p e₁ e₀) = 0 := by rw [hsym, h01]
     apply hXYne
-    rw [eq_smul_add_smul_of_det_ne_zero hdet01 X, eq_smul_add_smul_of_det_ne_zero hdet01 Y]
+    have hbasis : ∀ Z : ℝ², Z = Z 0 • e₀ + Z 1 • e₁ := fun Z => by
+      ext i
+      fin_cases i <;> simp [e₀, e₁]
+    rw [hbasis X, hbasis Y]
     simp only [map_add, map_smul, add_apply, smul_apply,
       inner_add_right, inner_smul_right, h00, h01, h10, h11, mul_zero, add_zero]
   by_cases h00 : inner ℝ m (stripHess f p e₀ e₀) = 0
@@ -171,8 +176,8 @@ end Kernel
 
 section Propagation
 
-variable (hs : ContDiffOn ℝ ∞ f strip)
-  (hi : ∀ x ∈ strip, Isometry (fderivWithin ℝ f strip x))
+variable (hs : ContDiffOn ℝ ∞ f unitStrip)
+  (hi : ∀ x ∈ unitStrip, Isometry (fderivWithin ℝ f unitStrip x))
 include hs hi
 
 lemma hessian_inner_det_openStrip (m : ℝ³) (v w : ℝ²) :
@@ -180,11 +185,11 @@ lemma hessian_inner_det_openStrip (m : ℝ³) (v w : ℝ²) :
       fderiv ℝ (fderiv ℝ fun q => inner ℝ m (f q)) q w w =
       fderiv ℝ (fderiv ℝ fun q => inner ℝ m (f q)) q v w ^ 2 := fun q hq => by
   simp only [fderiv_fderiv_inner hs hq]
-  exact inner_stripHess_det hs hi (openStrip_subset_strip hq) m v w
+  exact inner_stripHess_det hs hi (openStrip_subset_unitStrip hq) m v w
 
 omit hi in
 lemma continuousOn_inner_stripHess_line (m : ℝ³) (p v X Y : ℝ²) {I : Set ℝ}
-    (hI : ∀ t ∈ I, p + t • v ∈ strip) :
+    (hI : ∀ t ∈ I, p + t • v ∈ unitStrip) :
     ContinuousOn (fun t : ℝ => inner ℝ m (stripHess f (p + t • v) X Y)) I :=
   (continuousOn_const.inner (continuousOn_stripHess_apply₂ hs X Y)).comp
     (continuous_const.add (continuous_id.smul continuous_const)).continuousOn hI
@@ -193,15 +198,15 @@ lemma continuousOn_inner_stripHess_line (m : ℝ³) (p v X Y : ℝ²) {I : Set �
 open strip, the kernel conditions at `t = 0` hold for every `t ∈ [0, T]`, including the endpoint
 `T` where the line may reach the boundary. -/
 lemma kernel_forward {m : ℝ³} {p v w : ℝ²} {T : ℝ}
-    (hint : ∀ t ∈ Ico 0 T, p + t • v ∈ openStrip) (hT : p + T • v ∈ strip)
+    (hint : ∀ t ∈ Ico 0 T, p + t • v ∈ openStrip) (hT : p + T • v ∈ unitStrip)
     (h0 : inner ℝ m (stripHess f p v v) = 0 ∧ inner ℝ m (stripHess f p v w) = 0 ∧
       inner ℝ m (stripHess f p w w) ≠ 0) :
     ∀ t ∈ Icc 0 T, inner ℝ m (stripHess f (p + t • v) v v) = 0 ∧
       inner ℝ m (stripHess f (p + t • v) v w) = 0 ∧
       inner ℝ m (stripHess f (p + t • v) w w) ≠ 0 := by
-  have hstrip : ∀ s ∈ Icc 0 T, p + s • v ∈ strip := fun s hs' => by
+  have hstrip : ∀ s ∈ Icc 0 T, p + s • v ∈ unitStrip := fun s hs' => by
     rcases hs'.2.lt_or_eq with h | h
-    · exact openStrip_subset_strip (hint s ⟨hs'.1, h⟩)
+    · exact openStrip_subset_unitStrip (hint s ⟨hs'.1, h⟩)
     · rw [h]
       exact hT
   have hMA := hessian_inner_det_openStrip hs hi m v w
@@ -209,7 +214,6 @@ lemma kernel_forward {m : ℝ³} {p v w : ℝ²} {T : ℝ}
     (fun t ht hbelow => ?_)
   · have hq := hint t ht
     have hk := hessian_kernel_line isOpen_openStrip (contDiffOn_inner_openStrip hs m) hMA hq
-      (by rw [fderiv_fderiv_inner hs hq]; exact hPt.1)
       (by rw [fderiv_fderiv_inner hs hq]; exact hPt.2.1)
       (by rw [fderiv_fderiv_inner hs hq]; exact hPt.2.2)
     have htend : Tendsto (fun s : ℝ => s - t) (𝓝 t) (𝓝 0) := by
@@ -221,7 +225,7 @@ lemma kernel_forward {m : ℝ³} {p v w : ℝ²} {T : ℝ}
     have hcont : ContinuousAt (fun s : ℝ => inner ℝ m (stripHess f (p + s • v) w w)) t := by
       have h1 : ContinuousAt (fun q => inner ℝ m (stripHess f q w w)) (p + t • v) :=
         (continuousOn_const.inner (continuousOn_stripHess_apply₂ hs w w)).continuousAt
-          (strip_mem_nhds hq)
+          (unitStrip_mem_nhds hq)
       exact ContinuousAt.comp (f := fun s : ℝ => p + s • v) h1 hline.continuousAt
     apply eventually_nhdsWithin_of_eventually_nhds
     filter_upwards [htend.eventually hk, hopen', hcont.eventually_ne hPt.2.2]
@@ -271,11 +275,16 @@ lemma kernel_forward {m : ℝ³} {p v w : ℝ²} {T : ℝ}
     simp only [mem_ofPred_eq, h, abs_zero] at h3
     linarith
 
-/-- **Propagation of the kernel in both directions.** -/
+/-- **Propagation of the kernel in both directions.** Let $f$ be smooth on the strip with
+isometric derivative, let $p$ be in the open strip and let $t_a \le 0 \le t_b$ be such that
+$p + t v$ lies in the open strip for $t_a < t < t_b$ and in the strip for $t = t_a, t_b$. If
+$\langle m, D^2 f(p)(v, v) \rangle = \langle m, D^2 f(p)(v, w) \rangle = 0$ and
+$\langle m, D^2 f(p)(w, w) \rangle \ne 0$, then the same holds at $p + t v$ for every
+$t \in [t_a, t_b]$. -/
 lemma kernel_interval {m : ℝ³} {p v w : ℝ²} {ta tb : ℝ} (hp : p ∈ openStrip)
     (hta : ta ≤ 0) (htb : 0 ≤ tb) (hint : ∀ t ∈ Ioo ta tb, p + t • v ∈ openStrip)
-    (hA : p + ta • v ∈ strip)
-    (hB : p + tb • v ∈ strip)
+    (hA : p + ta • v ∈ unitStrip)
+    (hB : p + tb • v ∈ unitStrip)
     (h0 : inner ℝ m (stripHess f p v v) = 0 ∧ inner ℝ m (stripHess f p v w) = 0 ∧
       inner ℝ m (stripHess f p w w) ≠ 0) :
     ∀ t ∈ Icc ta tb, inner ℝ m (stripHess f (p + t • v) v v) = 0 ∧
@@ -306,20 +315,21 @@ end Propagation
 
 /-- If the second derivative vanishes in the direction of a segment whose interior lies in the
 open strip, then `f` is affine on the closed segment. -/
-lemma lineMap_of_stripHess_dir (hs : ContDiffOn ℝ ∞ f strip) {P Q : ℝ²} (hP : P ∈ strip)
-    (hQ : Q ∈ strip) (hint : ∀ s ∈ Ioo (0 : ℝ) 1, AffineMap.lineMap P Q s ∈ openStrip)
+lemma lineMap_of_stripHess_dir (hs : ContDiffOn ℝ ∞ f unitStrip) {P Q : ℝ²} (hP : P ∈ unitStrip)
+    (hQ : Q ∈ unitStrip) (hint : ∀ s ∈ Ioo (0 : ℝ) 1, AffineMap.lineMap P Q s ∈ openStrip)
     (hzero : ∀ s ∈ Ioo (0 : ℝ) 1, stripHess f (AffineMap.lineMap P Q s) (Q - P) (Q - P) = 0) :
     ∀ s ∈ Icc (0 : ℝ) 1, f (AffineMap.lineMap P Q s) = AffineMap.lineMap (f P) (f Q) s := by
   set ℓ : ℝ → ℝ² := fun s => AffineMap.lineMap P Q s with hℓdef
-  have hℓ : ∀ s, HasDerivAt ℓ (Q - P) s := fun s => hasDerivAt_lineMap' P Q s
+  have hℓ : ∀ s, HasDerivAt ℓ (Q - P) s := fun s =>
+    AffineMap.hasDerivAt_lineMap (a := P) (b := Q) (x := s)
   have hℓc : Continuous ℓ := AffineMap.lineMap_continuous
-  have hℓS : ∀ s ∈ Icc (0 : ℝ) 1, ℓ s ∈ strip := fun s hs' =>
-    convex_strip.segment_subset hP hQ (by rw [segment_eq_image_lineMap]; exact ⟨s, hs', rfl⟩)
+  have hℓS : ∀ s ∈ Icc (0 : ℝ) 1, ℓ s ∈ unitStrip := fun s hs' =>
+    convex_unitStrip.segment_subset hP hQ (by rw [segment_eq_image_lineMap]; exact ⟨s, hs', rfl⟩)
   -- the derivative of `f ∘ ℓ` is constant on the open interval
   have hk : ∀ s ∈ Ioo (0 : ℝ) 1, HasDerivAt (fun r => fderiv ℝ f (ℓ r) (Q - P)) 0 s := by
     intro s hs'
-    have h1 := (hasFDerivAt_apply₁ (hasFDerivAt_fderiv_fderiv hs (hint s hs'))
-      (Q - P)).comp_hasDerivAt s (hℓ s)
+    have h1 := ((ContinuousLinearMap.apply ℝ _ (Q - P)).hasFDerivAt.comp _
+      (hasFDerivAt_fderiv_fderiv hs (hint s hs'))).comp_hasDerivAt s (hℓ s)
     have h2 := hzero s hs'
     rw [stripHess_eq (hint s hs')] at h2
     rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply, h2] at h1
@@ -368,8 +378,8 @@ lemma line_apply_one (p v : ℝ²) (t : ℝ) : (p + t • v) 1 = p 1 + t * v 1 :
 
 section Ruling
 
-variable (hs : ContDiffOn ℝ ∞ f strip)
-  (hi : ∀ x ∈ strip, Isometry (fderivWithin ℝ f strip x))
+variable (hs : ContDiffOn ℝ ∞ f unitStrip)
+  (hi : ∀ x ∈ unitStrip, Isometry (fderivWithin ℝ f unitStrip x))
 include hs hi
 
 /-- A non-flat point whose kernel direction is not vertical lies on a non-flat ruling. -/
@@ -391,17 +401,17 @@ lemma exists_ruling_of_kernel {m : ℝ³} {p v w : ℝ²} (hp : p ∈ openStrip)
     constructor
     · nlinarith [ht.1]
     · nlinarith [ht.2]
-  have hA : p + ta • v ∈ strip := by
-    simp only [strip, mem_ofPred_eq, line_apply_zero, hxA]; norm_num
-  have hB : p + tb • v ∈ strip := by
-    simp only [strip, mem_ofPred_eq, line_apply_zero, hxB]; norm_num
+  have hA : p + ta • v ∈ unitStrip := by
+    simp only [unitStrip, mem_ofPred_eq, line_apply_zero, hxA]; norm_num
+  have hB : p + tb • v ∈ unitStrip := by
+    simp only [unitStrip, mem_ofPred_eq, line_apply_zero, hxB]; norm_num
   have hK := kernel_interval hs hi ⟨hp0, hp1⟩ hlta.le hltb.le hint hA hB h0
-  have hstrip : ∀ t ∈ Icc ta tb, p + t • v ∈ strip := fun t ht => by
+  have hstrip : ∀ t ∈ Icc ta tb, p + t • v ∈ unitStrip := fun t ht => by
     rcases ht.1.eq_or_lt with h | h
     · rw [← h]; exact hA
     rcases ht.2.eq_or_lt with h' | h'
     · rw [h']; exact hB
-    exact openStrip_subset_strip (hint t ⟨h, h'⟩)
+    exact openStrip_subset_unitStrip (hint t ⟨h, h'⟩)
   have hvv : ∀ t ∈ Icc ta tb, stripHess f (p + t • v) v v = 0 := fun t ht =>
     stripHess_eq_zero_of_inner hs hi (hstrip t ht) (hK t ht).2.2 (hK t ht).1
   have hU : ∀ t ∈ Icc ta tb, p + t • v ∈ nonflatSet f := fun t ht =>
@@ -447,9 +457,11 @@ lemma exists_ruling_of_kernel {m : ℝ³} {p v w : ℝ²} (hp : p ∈ openStrip)
 
 end Ruling
 
-/-- A vertical kernel direction is impossible on a Moebius band: the line through the point would
-be a ruling, and $f$ would identify the points $p$ and $p + (0, 2a)$ along it. -/
-lemma kernel_not_vertical {a : ℝ} (hf : MoebiusHyp a f) (ha : 0 < a) {m : ℝ³} {p v w : ℝ²}
+/-- **No vertical kernel direction.** Let $f$ be a Moebius embedding of aspect ratio $a > 0$ and
+let $p$ be in the open strip. There are no $m$ and independent $v, w$ with $v$ vertical
+($v_0 = 0$), $\langle m, D^2 f(p)(v, v) \rangle = \langle m, D^2 f(p)(v, w) \rangle = 0$ and
+$\langle m, D^2 f(p)(w, w) \rangle \ne 0$. -/
+lemma kernel_not_vertical {a : ℝ} (hf : IsMoebiusEmbedding a f) (ha : 0 < a) {m : ℝ³} {p v w : ℝ²}
     (hp : p ∈ openStrip) (hv0 : v 0 = 0) (hdet : v 0 * w 1 - v 1 * w 0 ≠ 0)
     (h0 : inner ℝ m (stripHess f p v v) = 0 ∧ inner ℝ m (stripHess f p v w) = 0 ∧
       inner ℝ m (stripHess f p w w) ≠ 0) : False := by
@@ -466,17 +478,17 @@ lemma kernel_not_vertical {a : ℝ} (hf : MoebiusHyp a f) (ha : 0 < a) {m : ℝ�
     simpa only [openStrip, mem_ofPred_eq, line_apply_zero, hv0, mul_zero, add_zero] using hp
   have hK := kernel_interval hs hi (ta := min 0 c) (tb := max 0 c) hp (min_le_left _ _)
     (le_max_left _ _) (fun t _ => hline t)
-    (openStrip_subset_strip (hline _)) (openStrip_subset_strip (hline _)) h0
+    (openStrip_subset_unitStrip (hline _)) (openStrip_subset_unitStrip (hline _)) h0
   set q := p + c • v
-  have hq : q = glide a (glide a p) := by
+  have hq : q = period a (period a p) := by
     ext i; fin_cases i
-    · simp [q, glide, hv0]
-    · simp only [q, glide, Fin.mk_one, Fin.isValue, PiLp.add_apply, PiLp.smul_apply,
+    · simp [q, period, hv0]
+    · simp only [q, period, Fin.mk_one, Fin.isValue, PiLp.add_apply, PiLp.smul_apply,
         smul_eq_mul, PiLp.toLp_apply, Matrix.cons_val_one, Matrix.cons_val_zero]
       linarith
-  have hpS : p ∈ strip := openStrip_subset_strip hp
+  have hpS : p ∈ unitStrip := openStrip_subset_unitStrip hp
   have hfq : f q = f p := by
-    rw [hq, hf.periodic _ (glide_mem_strip hpS), hf.periodic _ hpS]
+    rw [hq, hf.periodic _ (period_mem_unitStrip hpS), hf.periodic _ hpS]
   have hlm : ∀ s : ℝ, AffineMap.lineMap p q s = p + (s * c) • v := fun s => by
     rw [AffineMap.lineMap_apply_module]
     simp only [q]
@@ -488,25 +500,26 @@ lemma kernel_not_vertical {a : ℝ} (hf : MoebiusHyp a f) (ha : 0 < a) {m : ℝ�
     · rw [min_eq_right h, max_eq_left h]
       exact ⟨by nlinarith [hs'.2], by nlinarith [hs'.1]⟩
   have hdiff : q - p = c • v := by simp only [q]; abel
-  have haff := lineMap_of_stripHess_dir hs hpS (openStrip_subset_strip (hline c))
+  have haff := lineMap_of_stripHess_dir hs hpS (openStrip_subset_unitStrip (hline c))
     (fun s _ => by rw [hlm]; exact hline _) (fun s hs' => by
       have hm := hsc s (Ioo_subset_Icc_self hs')
-      have h := stripHess_eq_zero_of_inner hs hi (openStrip_subset_strip (hline _)) (hK _ hm).2.2
-        (hK _ hm).1
+      have h := stripHess_eq_zero_of_inner hs hi (openStrip_subset_unitStrip (hline _))
+        (hK _ hm).2.2 (hK _ hm).1
       rw [hlm, hdiff]
       simp only [map_smul, smul_apply, h, smul_zero])
   rw [hfq, AffineMap.lineMap_same] at haff
   -- the derivative of `f` along the segment vanishes at its midpoint
   have hmid : AffineMap.lineMap p q (1 / 2 : ℝ) ∈ openStrip := by rw [hlm]; exact hline _
-  have h1 := (hasFDerivAt_fderiv hs hmid).comp_hasDerivAt (1 / 2 : ℝ) (hasDerivAt_lineMap' p q _)
+  have h1 := (hasFDerivAt_fderiv hs hmid).comp_hasDerivAt (1 / 2 : ℝ)
+    (AffineMap.hasDerivAt_lineMap (a := p) (b := q))
   have h2 : HasDerivAt (f ∘ fun s : ℝ => AffineMap.lineMap p q s) 0 (1 / 2 : ℝ) := by
     apply (hasDerivAt_const (1 / 2 : ℝ) (f p)).congr_of_eventuallyEq
     filter_upwards [Ioo_mem_nhds (show (0 : ℝ) < 1 / 2 by norm_num)
       (show (1 / 2 : ℝ) < 1 by norm_num)] with s hs'
     simpa using haff s (Ioo_subset_Icc_self hs')
   have h3 := h1.unique h2
-  have hiso := hi _ (openStrip_subset_strip hmid)
-  rw [fderivWithin_strip_eq hmid] at hiso
+  have hiso := hi _ (openStrip_subset_unitStrip hmid)
+  rw [fderivWithin_unitStrip_eq hmid] at hiso
   have h4 : q - p = 0 := hiso.injective (by rw [h3, map_zero])
   have h5 := congrArg (fun z : ℝ² => z 1) h4
   simp only [hdiff, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply, hcv] at h5
@@ -514,7 +527,7 @@ lemma kernel_not_vertical {a : ℝ} (hf : MoebiusHyp a f) (ha : 0 < a) {m : ℝ�
 
 /-- **Lemma 2.2 (Schwartz).** Every non-flat point of the open strip lies on a ruling, and every
 point of that ruling, endpoints included, is non-flat. -/
-theorem exists_ruling_of_mem_nonflatSet {a : ℝ} (hf : MoebiusHyp a f) (ha : 0 < a) {p : ℝ²}
+theorem exists_ruling_of_mem_nonflatSet {a : ℝ} (hf : IsMoebiusEmbedding a f) (ha : 0 < a) {p : ℝ²}
     (hp0 : 0 < p 0) (hp1 : p 0 < 1) (hpU : p ∈ nonflatSet f) :
     ∃ y₀ y₁ : ℝ, IsRuling f y₀ y₁ ∧ p ∈ segment ℝ !₂[0, y₀] !₂[1, y₁] ∧
       segment ℝ !₂[0, y₀] !₂[1, y₁] ⊆ nonflatSet f := by

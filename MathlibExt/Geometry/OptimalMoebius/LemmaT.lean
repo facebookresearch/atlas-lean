@@ -41,6 +41,7 @@ Ann. of Math. 201 (2025), Section 2.
 namespace MathlibExt.Geometry.OptimalMoebius
 
 open Set RealInnerProductSpace
+open MathlibExt.Geometry.OptimalMoebiusWanted.OptimalMoebius
 
 local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
@@ -119,30 +120,30 @@ section Family
 
 variable {f : ℝ² → ℝ³} {s : ℝ → ℝ} {a : ℝ}
 
-private theorem bendVec_add (hfg : ∀ p ∈ strip, f (glide a p) = f p) (hsa : ∀ c, s (c + a) = -s c)
-    (c : ℝ) : bendVec f s (c + a) = -bendVec f s c := by
+private theorem bendVec_add (hfg : ∀ p ∈ unitStrip, f (period a p) = f p)
+    (hsa : ∀ c, s (c + a) = -s c) (c : ℝ) : bendVec f s (c + a) = -bendVec f s c := by
   have h0 : f !₂[1, c + a + s (c + a) / 2] = f !₂[0, c - s c / 2] := by
-    rw [← hfg !₂[0, c - s c / 2] (by simp [strip]), hsa]
-    simp only [glide]
+    rw [← hfg !₂[0, c - s c / 2] (by simp [unitStrip]), hsa]
+    simp only [period]
     congr 1
     ext i; fin_cases i <;> simp
     ring
   have h1 : f !₂[0, c + a - s (c + a) / 2] = f !₂[1, c + s c / 2] := by
-    rw [← hfg !₂[1, c + s c / 2] (by simp [strip]), hsa]
-    simp only [glide]
+    rw [← hfg !₂[1, c + s c / 2] (by simp [unitStrip]), hsa]
+    simp only [period]
     congr 1
     ext i; fin_cases i <;> simp
     ring
   simp only [bendVec, h0, h1, neg_sub]
 
-private theorem bendDir_add (hfg : ∀ p ∈ strip, f (glide a p) = f p) (hsa : ∀ c, s (c + a) = -s c)
-    (c : ℝ) : bendDir f s (c + a) = -bendDir f s c := by
+private theorem bendDir_add (hfg : ∀ p ∈ unitStrip, f (period a p) = f p)
+    (hsa : ∀ c, s (c + a) = -s c) (c : ℝ) : bendDir f s (c + a) = -bendDir f s c := by
   simp only [bendDir, bendVec_add hfg hsa, norm_neg, smul_neg]
 
-private theorem bendMid_add (hfg : ∀ p ∈ strip, f (glide a p) = f p) (c : ℝ) :
+private theorem bendMid_add (hfg : ∀ p ∈ unitStrip, f (period a p) = f p) (c : ℝ) :
     bendMid f (c + a) = bendMid f c := by
-  rw [bendMid, bendMid, ← hfg !₂[1 / 2, c] (by simp [strip]; norm_num)]
-  simp only [glide]
+  rw [bendMid, bendMid, ← hfg !₂[1 / 2, c] (by simp [unitStrip]; norm_num)]
+  simp only [period]
   congr 1
   ext i; fin_cases i <;> simp
   norm_num
@@ -151,22 +152,22 @@ private theorem norm_bendDir (hv : ∀ c, bendVec f s c ≠ 0) (c : ℝ) : ‖be
   simp only [bendDir]
   exact norm_smul_inv_norm (hv c)
 
-private theorem continuous_bendVec (hfc : ContinuousOn f strip) (hs : Continuous s) :
+private theorem continuous_bendVec (hfc : ContinuousOn f unitStrip) (hs : Continuous s) :
     Continuous (bendVec f s) := by
   have hend : ∀ x ∈ Icc (0 : ℝ) 1, ∀ g : ℝ → ℝ, Continuous g →
       Continuous fun c => f !₂[x, g c] := fun x hx g hg =>
-    hfc.comp_continuous (by fun_prop) fun c => by simpa [strip] using hx
+    hfc.comp_continuous (by fun_prop) fun c => by simpa [unitStrip] using hx
   exact (hend 1 (by norm_num) _ (by fun_prop)).sub (hend 0 (by norm_num) _ (by fun_prop))
 
-private theorem continuous_bendDir (hfc : ContinuousOn f strip) (hs : Continuous s)
+private theorem continuous_bendDir (hfc : ContinuousOn f unitStrip) (hs : Continuous s)
     (hv : ∀ c, bendVec f s c ≠ 0) : Continuous (bendDir f s) := by
   have h := continuous_bendVec hfc hs
   exact (h.norm.inv₀ fun c => norm_ne_zero_iff.2 (hv c)).smul h
 
-private theorem continuous_bendMid (hfc : ContinuousOn f strip) : Continuous (bendMid f) :=
-  hfc.comp_continuous (by fun_prop) fun c => by simp [strip]; norm_num
+private theorem continuous_bendMid (hfc : ContinuousOn f unitStrip) : Continuous (bendMid f) :=
+  hfc.comp_continuous (by fun_prop) fun c => by simp [unitStrip]; norm_num
 
-private theorem continuous_bendPairMap (hfc : ContinuousOn f strip) (hs : Continuous s)
+private theorem continuous_bendPairMap (hfc : ContinuousOn f unitStrip) (hs : Continuous s)
     (hv : ∀ c, bendVec f s c ≠ 0) : Continuous (bendPairMap f s a) := by
   have he := continuous_bendDir hfc hs hv
   have hm := continuous_bendMid hfc
@@ -186,7 +187,7 @@ private theorem bendPairMap_zero (hv : ∀ c, bendVec f s c ≠ 0) (c : ℝ) :
   rw [real_inner_self_eq_norm_sq, norm_bendDir hv]
   norm_num
 
-private theorem bendPairMap_one (hfg : ∀ p ∈ strip, f (glide a p) = f p)
+private theorem bendPairMap_one (hfg : ∀ p ∈ unitStrip, f (period a p) = f p)
     (hsa : ∀ c, s (c + a) = -s c)
     (hv : ∀ c, bendVec f s c ≠ 0) (c : ℝ) : bendPairMap f s a (c, 1) = !₂[-1, 0] := by
   simp only [bendPairMap, one_mul, bendDir_add hfg hsa, bendMid_add hfg, sub_self,
@@ -194,7 +195,7 @@ private theorem bendPairMap_one (hfg : ∀ p ∈ strip, f (glide a p) = f p)
   rw [real_inner_self_eq_norm_sq, norm_bendDir hv]
   norm_num
 
-private theorem bendPairMap_symm (hfg : ∀ p ∈ strip, f (glide a p) = f p)
+private theorem bendPairMap_symm (hfg : ∀ p ∈ unitStrip, f (period a p) = f p)
     (hsa : ∀ c, s (c + a) = -s c)
     (c d : ℝ) : bendPairMap f s a (c + d * a, 1 - d) = -bendPairMap f s a (c, d) := by
   have e : c + d * a + (1 - d) * a = c + a := by ring
@@ -202,13 +203,16 @@ private theorem bendPairMap_symm (hfg : ∀ p ∈ strip, f (glide a p) = f p)
   rw [real_inner_comm, ← neg_sub, triple_neg_swap]
   ext i; fin_cases i <;> simp
 
-/-- **The two bends `T` and `B`.** Given a continuous family of rulings $P_c$ with
-anti-periodic $2$-Lipschitz slope $s$ and nondegenerate bends, a zero of `bendPairMap` with
-$0 < d < 1$ yields rulings $T = (y_0, y_1)$ and
-$B = (z_0, z_1)$ with $B$ weakly between $T$ and its glide image, $B$ distinct from both,
-perpendicular images, and image lines that meet. -/
-theorem exists_perpendicular_meeting_rulings (ha : 0 < a) (hfc : ContinuousOn f strip)
-    (hfg : ∀ p ∈ strip, f (glide a p) = f p) (hs : LipschitzWith 2 s)
+/-- **The two bends `T` and `B`.** Let $a > 0$ and let $f$ be continuous on the unit strip and
+invariant under the glide reflection $(x, y) \mapsto (1 - x, y + a)$. Let $s$ be a $2$-Lipschitz
+function with $s(c + a) = -s(c)$ such that for every $c$ the segment from $(0, c - s(c)/2)$ to
+$(1, c + s(c)/2)$ is a ruling whose image endpoints differ. Then there are rulings
+$T = (y_0, y_1)$ and $B = (z_0, z_1)$ with $y_0 \le z_0 \le y_1 + a$ and
+$y_1 \le z_1 \le y_0 + a$ (so $B$ lies weakly between $T$ and its glide image
+$(y_1 + a, y_0 + a)$), $B$ different from $T$ and from its glide image, perpendicular image
+segments, and image lines that meet. -/
+theorem exists_perpendicular_meeting_rulings (ha : 0 < a) (hfc : ContinuousOn f unitStrip)
+    (hfg : ∀ p ∈ unitStrip, f (period a p) = f p) (hs : LipschitzWith 2 s)
     (hsa : ∀ c, s (c + a) = -s c) (hR : ∀ c, IsRuling f (c - s c / 2) (c + s c / 2))
     (hv : ∀ c, f !₂[1, c + s c / 2] ≠ f !₂[0, c - s c / 2]) :
     ∃ y₀ y₁ z₀ z₁ : ℝ, IsRuling f y₀ y₁ ∧ IsRuling f z₀ z₁ ∧

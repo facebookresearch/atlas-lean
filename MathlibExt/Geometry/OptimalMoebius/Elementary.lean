@@ -23,15 +23,15 @@ import Mathlib.Tactic.Module
 /-!
 # Paper Moebius bands: elementary estimates
 
-Elementary consequences of the hypotheses `MoebiusHyp a f` used in Lemma G of Schwartz's proof
-that a smooth embedded paper Moebius band has aspect ratio greater than $\sqrt{3}$
-(R. E. Schwartz, *The optimal paper Moebius band*, Ann. of Math. 201 (2025)):
+Elementary consequences of the hypotheses `IsMoebiusEmbedding a f` used in Lemma G of
+Schwartz's proof that a smooth embedded paper Moebius band has aspect ratio greater than
+$\sqrt{3}$ (R. E. Schwartz, *The optimal paper Moebius band*, Ann. of Math. 201 (2025)):
 
-* `MoebiusHyp.norm_sub_le`: the map is `1`-Lipschitz on the strip;
-* `MoebiusHyp.norm_ruling_sq`: the image of the ruling from $(0, y_0)$ to $(1, y_1)$ has length
-  $\sqrt{1 + (y_1 - y_0)^2}$;
-* `MoebiusHyp.exists_int_of_apply_eq`: two points of the strip with the same image differ by a
-  power of the glide reflection;
+* `IsMoebiusEmbedding.norm_sub_le`: the map is `1`-Lipschitz on the strip;
+* `IsMoebiusEmbedding.norm_ruling_sq`: the image of the ruling from $(0, y_0)$ to $(1, y_1)$ has
+  length $\sqrt{1 + (y_1 - y_0)^2}$;
+* `IsMoebiusEmbedding.exists_int_of_apply_eq`: two points of the strip with the same image differ
+  by a power of the glide reflection;
 * `norm_add_norm_sq_ge`: Lemma 2.3 of the paper, with its strict case;
 * `sqrt_three_lt_of_far`: the final estimate of Lemma G.
 -/
@@ -40,97 +40,69 @@ that a smooth embedded paper Moebius band has aspect ratio greater than $\sqrt{3
 
 namespace MathlibExt.Geometry.OptimalMoebius
 
-open ContDiff Topology
+open ContDiff Topology MathlibExt.Geometry.OptimalMoebiusWanted.OptimalMoebius
 
 local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
 /-! ### Coordinates in the plane -/
 
-namespace Coord
+private lemma vec_zero (x y : ℝ) : (!₂[x, y] : ℝ²) 0 = x := by simp
 
-@[simp] lemma vec_zero (x y : ℝ) : (!₂[x, y] : ℝ²) 0 = x := by simp
+private lemma vec_one (x y : ℝ) : (!₂[x, y] : ℝ²) 1 = y := by simp
 
-@[simp] lemma vec_one (x y : ℝ) : (!₂[x, y] : ℝ²) 1 = y := by simp
-
-lemma eq_vec (p : ℝ²) : p = !₂[p 0, p 1] := by
-  ext i
-  fin_cases i <;> simp
-
-lemma vec_mem_strip {x : ℝ} (y : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) : (!₂[x, y] : ℝ²) ∈ strip := by
-  simpa [strip] using hx
-
-lemma vec_mem_fundDomain {a x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Ico 0 a) :
-    (!₂[x, y] : ℝ²) ∈ fundDomain a := by
+private lemma vec_mem_fundamentalDomain {a x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
+    (hy : y ∈ Set.Ico 0 a) : (!₂[x, y] : ℝ²) ∈ fundamentalDomain a := by
   exact ⟨by simpa using hx, by simpa using hy⟩
 
-lemma glide_vec (a x y : ℝ) : glide a !₂[x, y] = !₂[1 - x, y + a] := by
-  simp [glide]
-
-lemma lineMap_vec (y₀ y₁ t : ℝ) :
-    AffineMap.lineMap (!₂[0, y₀] : ℝ²) !₂[1, y₁] t = !₂[t, y₀ + t * (y₁ - y₀)] := by
-  ext i
-  fin_cases i
-  · simp [AffineMap.lineMap_apply_module']
-  · simp [AffineMap.lineMap_apply_module']
-    ring
-
-lemma norm_vec_sub_vec_sq (x y x' y' : ℝ) :
+private lemma norm_vec_sub_vec_sq (x y x' y' : ℝ) :
     ‖(!₂[x, y] : ℝ²) - !₂[x', y']‖ ^ 2 = (x - x') ^ 2 + (y - y') ^ 2 := by
   simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
 
-lemma norm_vec_sub_vec_same (x y y' : ℝ) : ‖(!₂[x, y] : ℝ²) - !₂[x, y']‖ = |y - y'| := by
+private lemma norm_vec_sub_vec_same (x y y' : ℝ) : ‖(!₂[x, y] : ℝ²) - !₂[x, y']‖ = |y - y'| := by
   rw [← Real.sqrt_sq (norm_nonneg _), norm_vec_sub_vec_sq, sub_self, sq, zero_mul, zero_add,
     Real.sqrt_sq_eq_abs]
 
-lemma convex_strip : Convex ℝ strip := by
-  intro p hp q hq s t hs ht hst
-  have hp' : p 0 ∈ Set.Icc (0 : ℝ) 1 := hp
-  have hq' : q 0 ∈ Set.Icc (0 : ℝ) 1 := hq
-  change (s • p + t • q) 0 ∈ Set.Icc (0 : ℝ) 1
-  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Set.mem_Icc] at hp' hq' ⊢
-  constructor <;> nlinarith [hp'.1, hp'.2, hq'.1, hq'.2]
-
-lemma strip_mem_nhds {x y : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) : strip ∈ 𝓝 (!₂[x, y] : ℝ²) := by
-  have ho : IsOpen {p : ℝ² | p 0 ∈ Set.Ioo (0 : ℝ) 1} := isOpen_Ioo.preimage (by fun_prop)
-  exact Filter.mem_of_superset (ho.mem_nhds (by simpa using hx))
-    fun p hp => Set.Ioo_subset_Icc_self hp
-
-end Coord
-
-open Coord
+end MathlibExt.Geometry.OptimalMoebius
 
 /-! ### Consequences of the Moebius hypotheses -/
 
-section Moebius
+namespace MathlibExt.Geometry.OptimalMoebiusWanted.OptimalMoebius
+
+open ContDiff Topology MathlibExt.Geometry.OptimalMoebius
+
+local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
+local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
 variable {a : ℝ} {f : ℝ² → ℝ³}
 
-lemma MoebiusHyp.norm_fderivWithin_le (hf : MoebiusHyp a f) {p : ℝ²} (hp : p ∈ strip) :
-    ‖fderivWithin ℝ f strip p‖ ≤ 1 :=
+lemma IsMoebiusEmbedding.norm_fderivWithin_le (hf : IsMoebiusEmbedding a f) {p : ℝ²}
+    (hp : p ∈ unitStrip) :
+    ‖fderivWithin ℝ f unitStrip p‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
     rw [(AddMonoidHomClass.isometry_iff_norm _).1 (hf.isometry p hp) v, one_mul]
 
 /-- The map is `1`-Lipschitz on the strip. -/
-lemma MoebiusHyp.norm_sub_le (hf : MoebiusHyp a f) {p q : ℝ²} (hp : p ∈ strip)
-    (hq : q ∈ strip) : ‖f q - f p‖ ≤ ‖q - p‖ := by
-  simpa using convex_strip.norm_image_sub_le_of_norm_fderivWithin_le (𝕜 := ℝ)
+lemma IsMoebiusEmbedding.norm_sub_le (hf : IsMoebiusEmbedding a f) {p q : ℝ²} (hp : p ∈ unitStrip)
+    (hq : q ∈ unitStrip) : ‖f q - f p‖ ≤ ‖q - p‖ := by
+  simpa using convex_unitStrip.norm_image_sub_le_of_norm_fderivWithin_le (𝕜 := ℝ)
     (hf.smooth.differentiableOn (by simp)) (fun x hx => hf.norm_fderivWithin_le hx) hp hq
 
-lemma MoebiusHyp.norm_sub_vert (hf : MoebiusHyp a f) {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
-    (y y' : ℝ) : ‖f !₂[x, y] - f !₂[x, y']‖ ≤ |y - y'| := by
-  have := hf.norm_sub_le (vec_mem_strip y' hx) (vec_mem_strip y hx)
+lemma IsMoebiusEmbedding.norm_sub_vert (hf : IsMoebiusEmbedding a f) {x : ℝ}
+    (hx : x ∈ Set.Icc (0 : ℝ) 1) (y y' : ℝ) : ‖f !₂[x, y] - f !₂[x, y']‖ ≤ |y - y'| := by
+  have := hf.norm_sub_le (vec_mem_unitStrip y' hx) (vec_mem_unitStrip y hx)
   rwa [norm_vec_sub_vec_same] at this
 
 /-- The image of a ruling from `(0, y₀)` to `(1, y₁)` has length `√(1 + (y₁ - y₀)²)`. -/
-lemma MoebiusHyp.norm_ruling_sq (hf : MoebiusHyp a f) {y₀ y₁ : ℝ} (hT : IsRuling f y₀ y₁) :
+lemma IsMoebiusEmbedding.norm_ruling_sq (hf : IsMoebiusEmbedding a f) {y₀ y₁ : ℝ}
+    (hT : IsRuling f y₀ y₁) :
     ‖f !₂[1, y₁] - f !₂[0, y₀]‖ ^ 2 = 1 + (y₁ - y₀) ^ 2 := by
   set A : ℝ² := !₂[0, y₀] with hA
   set B : ℝ² := !₂[1, y₁] with hB
   set γ : ℝ → ℝ² := ⇑(AffineMap.lineMap (k := ℝ) A B) with hγ
-  have hN : strip ∈ 𝓝 (γ (1 / 2)) := by
+  have hN : unitStrip ∈ 𝓝 (γ (1 / 2)) := by
     rw [hγ, hA, hB, lineMap_vec]
-    exact strip_mem_nhds (by norm_num)
+    exact unitStrip_mem_nhds (by norm_num [openStrip])
   have hdiff : DifferentiableAt ℝ f (γ (1 / 2)) :=
     (hf.smooth.contDiffAt hN).differentiableAt (by simp)
   have h₁ : HasDerivAt (f ∘ γ)
@@ -146,20 +118,20 @@ lemma MoebiusHyp.norm_ruling_sq (hf : MoebiusHyp a f) {y₀ y₁ : ℝ} (hT : Is
   rw [h₂.unique h₁, hiso, hA, hB, norm_vec_sub_vec_sq]
   ring
 
-lemma MoebiusHyp.apply_vec_add_int_mul (hf : MoebiusHyp a f) {x : ℝ}
+lemma IsMoebiusEmbedding.apply_vec_add_int_mul (hf : IsMoebiusEmbedding a f) {x : ℝ}
     (hx : x ∈ Set.Icc (0 : ℝ) 1) (y : ℝ) (n : ℤ) : f !₂[x, y + n * (2 * a)] = f !₂[x, y] := by
   have hper : Function.Periodic (fun y : ℝ => f !₂[x, y]) (2 * a) := fun y => by
     have hx' : 1 - x ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith [hx.2], by linarith [hx.1]⟩
-    have h₁ := hf.periodic _ (vec_mem_strip y hx)
-    have h₂ := hf.periodic _ (vec_mem_strip (y + a) hx')
-    rw [glide_vec] at h₁ h₂
+    have h₁ := hf.periodic _ (vec_mem_unitStrip y hx)
+    have h₂ := hf.periodic _ (vec_mem_unitStrip (y + a) hx')
+    rw [period_vec] at h₁ h₂
     rw [sub_sub_cancel, add_assoc, ← two_mul] at h₂
     exact h₂.trans h₁
   exact hper.int_mul n y
 
-lemma MoebiusHyp.exists_mem_fundDomain (hf : MoebiusHyp a f) (ha : 0 < a) {p : ℝ²}
-    (hp : p ∈ strip) :
-    ∃ q ∈ fundDomain a, f q = f p ∧ ∃ m : ℤ,
+lemma IsMoebiusEmbedding.exists_mem_fundamentalDomain (hf : IsMoebiusEmbedding a f) (ha : 0 < a)
+    {p : ℝ²} (hp : p ∈ unitStrip) :
+    ∃ q ∈ fundamentalDomain a, f q = f p ∧ ∃ m : ℤ,
       (q 0 = p 0 ∧ q 1 = p 1 + m * (2 * a)) ∨ (q 0 = 1 - p 0 ∧ q 1 = p 1 + m * (2 * a) + a) := by
   have hx : p 0 ∈ Set.Icc (0 : ℝ) 1 := hp
   have h2a : 0 < 2 * a := by linarith
@@ -170,30 +142,30 @@ lemma MoebiusHyp.exists_mem_fundDomain (hf : MoebiusHyp a f) (ha : 0 < a) {p : �
     rw [hf.apply_vec_add_int_mul hx]
     conv_rhs => rw [eq_vec p]
   by_cases hlt : p 1 + ((-n : ℤ) : ℝ) * (2 * a) < a
-  · refine ⟨_, vec_mem_fundDomain hx ⟨?_, hlt⟩, hfy, -n, Or.inl ⟨vec_zero _ _, vec_one _ _⟩⟩
+  · refine ⟨_, vec_mem_fundamentalDomain hx ⟨?_, hlt⟩, hfy, -n, Or.inl ⟨vec_zero _ _, vec_one _ _⟩⟩
     push_cast
     linarith
   · have hx' : 1 - p 0 ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith [hx.2], by linarith [hx.1]⟩
-    refine ⟨!₂[1 - p 0, p 1 + ((-n : ℤ) : ℝ) * (2 * a) - a], vec_mem_fundDomain hx' ⟨?_, ?_⟩,
+    refine ⟨!₂[1 - p 0, p 1 + ((-n : ℤ) : ℝ) * (2 * a) - a], vec_mem_fundamentalDomain hx' ⟨?_, ?_⟩,
       ?_, -n - 1, Or.inr ⟨vec_zero _ _, ?_⟩⟩
     · linarith
     · push_cast at hlt ⊢
       linarith
-    · have := hf.periodic _ (vec_mem_strip (p 1 + ((-n : ℤ) : ℝ) * (2 * a) - a) hx')
-      rw [glide_vec, sub_sub_cancel, sub_add_cancel, hfy] at this
+    · have := hf.periodic _ (vec_mem_unitStrip (p 1 + ((-n : ℤ) : ℝ) * (2 * a) - a) hx')
+      rw [period_vec, sub_sub_cancel, sub_add_cancel, hfy] at this
       exact this.symm
     · rw [vec_one]
       push_cast
       ring
 
 /-- Two points of the strip with the same image differ by a power of the glide reflection. -/
-theorem MoebiusHyp.exists_int_of_apply_eq (hf : MoebiusHyp a f) (ha : 0 < a) {p q : ℝ²}
-    (hp : p ∈ strip) (hq : q ∈ strip) (h : f p = f q) :
+theorem IsMoebiusEmbedding.exists_int_of_apply_eq (hf : IsMoebiusEmbedding a f) (ha : 0 < a)
+    {p q : ℝ²} (hp : p ∈ unitStrip) (hq : q ∈ unitStrip) (h : f p = f q) :
     ∃ m : ℤ,
       (q 0 = p 0 ∧ q 1 = p 1 + m * (2 * a)) ∨ (q 0 = 1 - p 0 ∧ q 1 = p 1 + m * (2 * a) + a) := by
-  obtain ⟨p', hp', hfp, mp, hmp⟩ := hf.exists_mem_fundDomain ha hp
-  obtain ⟨q', hq', hfq, mq, hmq⟩ := hf.exists_mem_fundDomain ha hq
-  have hpq : p' = q' := hf.injOn hp' hq' (by rw [hfp, hfq, h])
+  obtain ⟨p', hp', hfp, mp, hmp⟩ := hf.exists_mem_fundamentalDomain ha hp
+  obtain ⟨q', hq', hfq, mq, hmq⟩ := hf.exists_mem_fundamentalDomain ha hq
+  have hpq : p' = q' := hf.embedding hp' hq' (by rw [hfp, hfq, h])
   subst hpq
   rcases hmp with ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩ <;> rcases hmq with ⟨h₀', h₁'⟩ | ⟨h₀', h₁'⟩
   · exact ⟨mp - mq, Or.inl ⟨by linarith, by push_cast; linarith⟩⟩
@@ -201,13 +173,16 @@ theorem MoebiusHyp.exists_int_of_apply_eq (hf : MoebiusHyp a f) (ha : 0 < a) {p 
   · exact ⟨mp - mq, Or.inr ⟨by linarith, by push_cast; linarith⟩⟩
   · exact ⟨mp - mq, Or.inl ⟨by linarith, by push_cast; linarith⟩⟩
 
-lemma MoebiusHyp.coord_zero_of_apply_eq (hf : MoebiusHyp a f) (ha : 0 < a) {p q : ℝ²}
-    (hp : p ∈ strip) (hq : q ∈ strip) (h : f p = f q) : q 0 = p 0 ∨ q 0 = 1 - p 0 := by
+lemma IsMoebiusEmbedding.coord_zero_of_apply_eq (hf : IsMoebiusEmbedding a f) (ha : 0 < a)
+    {p q : ℝ²} (hp : p ∈ unitStrip) (hq : q ∈ unitStrip) (h : f p = f q) :
+    q 0 = p 0 ∨ q 0 = 1 - p 0 := by
   obtain ⟨m, ⟨h₀, -⟩ | ⟨h₀, -⟩⟩ := hf.exists_int_of_apply_eq ha hp hq h
   · exact Or.inl h₀
   · exact Or.inr h₀
 
-end Moebius
+end MathlibExt.Geometry.OptimalMoebiusWanted.OptimalMoebius
+
+namespace MathlibExt.Geometry.OptimalMoebius
 
 /-! ### Lemma 2.3 and the final inequality -/
 

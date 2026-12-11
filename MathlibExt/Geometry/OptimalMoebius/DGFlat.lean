@@ -18,7 +18,7 @@ For $f$ smooth on the strip with isometric derivative:
 * `affine_of_flat`: on an open convex region of the interior free of non-flat points, $f$ is
   affine, also on the closure of the region;
 * `nonflatSet_eq_inter`: the non-flat set is relatively open in the strip;
-* `glide_mem_nonflatSet_iff`: the non-flat set of a Moebius band is invariant under the glide
+* `period_mem_nonflatSet_iff`: the non-flat set of a Moebius band is invariant under the glide
   reflection;
 * `nonflatSet_nonempty`: a Moebius band has non-flat points.
 -/
@@ -28,6 +28,7 @@ For $f$ smooth on the strip with isometric derivative:
 namespace MathlibExt.Geometry.OptimalMoebius
 
 open ContDiff Topology Set
+open MathlibExt.Geometry.OptimalMoebiusWanted.OptimalMoebius
 
 local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
@@ -38,17 +39,17 @@ variable {f : ℝ² → ℝ³}
 
 /-- **Flat regions are affine.** If $V$ is an open convex subset of the interior of the strip
 containing no non-flat point, then $f$ agrees with an affine map on the closure of $V$. -/
-theorem affine_of_flat (hs : ContDiffOn ℝ ∞ f strip) {V : Set ℝ²} (hVo : IsOpen V)
-    (hVc : Convex ℝ V) (hVs : V ⊆ interior strip) (hVU : V ∩ nonflatSet f = ∅) :
+theorem affine_of_flat (hs : ContDiffOn ℝ ∞ f unitStrip) {V : Set ℝ²} (hVo : IsOpen V)
+    (hVc : Convex ℝ V) (hVs : V ⊆ interior unitStrip) (hVU : V ∩ nonflatSet f = ∅) :
     ∃ (L : ℝ² →L[ℝ] ℝ³) (c : ℝ³), ∀ x ∈ closure V, f x = L x + c := by
-  rw [interior_strip] at hVs
+  rw [interior_unitStrip] at hVs
   rcases V.eq_empty_or_nonempty with rfl | ⟨x₀, hx₀⟩
   · exact ⟨0, 0, fun x hx => by simp at hx⟩
   have hflat : ∀ q ∈ V, fderiv ℝ (fderiv ℝ f) q = 0 := by
     intro q hq
     rw [← stripHess_eq (hVs hq)]
     by_contra h
-    exact (Set.eq_empty_iff_forall_notMem.1 hVU) q ⟨hq, openStrip_subset_strip (hVs hq), h⟩
+    exact (Set.eq_empty_iff_forall_notMem.1 hVU) q ⟨hq, openStrip_subset_unitStrip (hVs hq), h⟩
   have hdiff1 : DifferentiableOn ℝ (fderiv ℝ f) V := fun q hq =>
     (hasFDerivAt_fderiv_fderiv hs (hVs hq)).differentiableAt.differentiableWithinAt
   have hconst1 : ∀ q ∈ V, fderiv ℝ f q = fderiv ℝ f x₀ := fun q hq =>
@@ -64,8 +65,8 @@ theorem affine_of_flat (hs : ContDiffOn ℝ ∞ f strip) {V : Set ℝ²} (hVo : 
     hVo.is_const_of_fderiv_eq_zero hVc.isPreconnected hdiff2
       (fun y hy => (hderiv y hy).fderiv) hq hx₀
   refine ⟨L, f x₀ - L x₀, fun x hx => ?_⟩
-  have hcl : closure V ⊆ strip :=
-    closure_minimal (hVs.trans openStrip_subset_strip) isClosed_strip
+  have hcl : closure V ⊆ unitStrip :=
+    closure_minimal (hVs.trans openStrip_subset_unitStrip) isClosed_unitStrip
   refine EqOn.of_subset_closure (g := fun y => L y + (f x₀ - L x₀)) (fun q hq => ?_)
     (hs.continuousOn.mono hcl) (L.continuous.add continuous_const).continuousOn subset_closure
     le_rfl hx
@@ -76,8 +77,8 @@ theorem affine_of_flat (hs : ContDiffOn ℝ ∞ f strip) {V : Set ℝ²} (hVo : 
 
 /-- **Flat regions are affine**, chord form: $f$ maps segments in the closure of a flat open
 convex region of the interior affinely. -/
-theorem lineMap_of_flat (hs : ContDiffOn ℝ ∞ f strip) {V : Set ℝ²} (hVo : IsOpen V)
-    (hVc : Convex ℝ V) (hVs : V ⊆ interior strip) (hVU : V ∩ nonflatSet f = ∅)
+theorem lineMap_of_flat (hs : ContDiffOn ℝ ∞ f unitStrip) {V : Set ℝ²} (hVo : IsOpen V)
+    (hVc : Convex ℝ V) (hVs : V ⊆ interior unitStrip) (hVU : V ∩ nonflatSet f = ∅)
     {p q : ℝ²} (hp : p ∈ closure V) (hq : q ∈ closure V) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     f (AffineMap.lineMap p q t) = AffineMap.lineMap (f p) (f q) t := by
   obtain ⟨L, c, hL⟩ := affine_of_flat hs hVo hVc hVs hVU
@@ -94,8 +95,8 @@ theorem lineMap_of_flat (hs : ContDiffOn ℝ ∞ f strip) {V : Set ℝ²} (hVo :
 set_option synthInstance.maxHeartbeats 400000 in
 -- Finding the `T2Space` instance on iterated continuous linear maps needs a longer search.
 /-- The non-flat set is the trace on the strip of an open set. -/
-theorem nonflatSet_eq_inter (hs : ContDiffOn ℝ ∞ f strip) :
-    ∃ W : Set ℝ², IsOpen W ∧ nonflatSet f = W ∩ strip := by
+theorem nonflatSet_eq_inter (hs : ContDiffOn ℝ ∞ f unitStrip) :
+    ∃ W : Set ℝ², IsOpen W ∧ nonflatSet f = W ∩ unitStrip := by
   have : T2Space (ℝ² →L[ℝ] ℝ² →L[ℝ] ℝ³) := inferInstance
   obtain ⟨W, hW, hWeq⟩ := continuousOn_iff'.1 (continuousOn_stripHess hs) {0}ᶜ
     isOpen_compl_singleton
@@ -107,11 +108,11 @@ theorem nonflatSet_eq_inter (hs : ContDiffOn ℝ ∞ f strip) :
   tauto
 
 /-- Non-flat points have relative neighborhoods of non-flat points. -/
-theorem eventually_mem_nonflatSet (hs : ContDiffOn ℝ ∞ f strip) {p : ℝ²}
-    (hp : p ∈ nonflatSet f) : ∀ᶠ q in 𝓝[strip] p, q ∈ nonflatSet f := by
+theorem eventually_mem_nonflatSet (hs : ContDiffOn ℝ ∞ f unitStrip) {p : ℝ²}
+    (hp : p ∈ nonflatSet f) : ∀ᶠ q in 𝓝[unitStrip] p, q ∈ nonflatSet f := by
   obtain ⟨W, hW, hWeq⟩ := nonflatSet_eq_inter hs
   rw [hWeq] at hp ⊢
-  filter_upwards [inter_mem_nhdsWithin strip (hW.mem_nhds hp.1), self_mem_nhdsWithin]
+  filter_upwards [inter_mem_nhdsWithin unitStrip (hW.mem_nhds hp.1), self_mem_nhdsWithin]
     with q hq hq' using ⟨hq.2, hq'⟩
 
 /-! ### Glide invariance -/
@@ -133,76 +134,78 @@ lemma glideLin_apply (x : ℝ²) : glideLin x = !₂[-x 0, x 1] := rfl
 lemma glideLin_glideLin (x : ℝ²) : glideLin (glideLin x) = x := by
   ext i; fin_cases i <;> simp [glideLin_apply]
 
-lemma glide_eq (a : ℝ) (x : ℝ²) : glide a x = glideLin x + !₂[1, a] := by
-  ext i; fin_cases i <;> simp [glide, glideLin_apply, sub_eq_neg_add]
+lemma period_eq (a : ℝ) (x : ℝ²) : period a x = glideLin x + !₂[1, a] := by
+  ext i; fin_cases i <;> simp [period, glideLin_apply, sub_eq_neg_add]
 
-lemma hasFDerivAt_glide (a : ℝ) (x : ℝ²) : HasFDerivAt (glide a) glideLin x := by
-  have : glide a = fun y => glideLin y + !₂[1, a] := funext (glide_eq a)
+lemma hasFDerivAt_period (a : ℝ) (x : ℝ²) : HasFDerivAt (period a) glideLin x := by
+  have : period a = fun y => glideLin y + !₂[1, a] := funext (period_eq a)
   rw [this]
   exact glideLin.hasFDerivAt.add_const _
 
-lemma continuous_glide (a : ℝ) : Continuous (glide a) := by
-  have : glide a = fun y => glideLin y + !₂[1, a] := funext (glide_eq a)
+lemma continuous_period (a : ℝ) : Continuous (period a) := by
+  have : period a = fun y => glideLin y + !₂[1, a] := funext (period_eq a)
   rw [this]
   exact glideLin.continuous.add continuous_const
 
-lemma glide_mem_strip {a : ℝ} {x : ℝ²} (hx : x ∈ strip) : glide a x ∈ strip := by
-  simp only [strip, mem_ofPred_eq, mem_Icc, glide] at hx ⊢
+lemma period_mem_unitStrip {a : ℝ} {x : ℝ²} (hx : x ∈ unitStrip) : period a x ∈ unitStrip := by
+  simp only [unitStrip, mem_ofPred_eq, mem_Icc, period] at hx ⊢
   simp only [Fin.isValue, Matrix.cons_val_zero]
   constructor <;> linarith [hx.1, hx.2]
 
-lemma glide_mem_openStrip {a : ℝ} {x : ℝ²} (hx : x ∈ openStrip) : glide a x ∈ openStrip := by
-  simp only [openStrip, mem_ofPred_eq, glide] at hx ⊢
+lemma period_mem_openStrip {a : ℝ} {x : ℝ²} (hx : x ∈ openStrip) : period a x ∈ openStrip := by
+  simp only [openStrip, mem_ofPred_eq, period] at hx ⊢
   simp only [Fin.isValue, Matrix.cons_val_zero]
   constructor <;> linarith [hx.1, hx.2]
 
 section Glide
 
-variable {a : ℝ} (hs : ContDiffOn ℝ ∞ f strip) (hp : ∀ x ∈ strip, f (glide a x) = f x)
+variable {a : ℝ} (hs : ContDiffOn ℝ ∞ f unitStrip) (hp : ∀ x ∈ unitStrip, f (period a x) = f x)
 include hs hp
 
-lemma fderiv_eq_glide {x : ℝ²} (hx : x ∈ openStrip) :
-    fderiv ℝ f x = (fderiv ℝ f (glide a x)).comp glideLin := by
-  have heq : f =ᶠ[𝓝 x] f ∘ glide a := by
+lemma fderiv_eq_period {x : ℝ²} (hx : x ∈ openStrip) :
+    fderiv ℝ f x = (fderiv ℝ f (period a x)).comp glideLin := by
+  have heq : f =ᶠ[𝓝 x] f ∘ period a := by
     filter_upwards [mem_openStrip_nhds hx] with q hq
-    exact (hp q (openStrip_subset_strip hq)).symm
+    exact (hp q (openStrip_subset_unitStrip hq)).symm
   rw [heq.fderiv_eq]
-  exact ((hasFDerivAt_fderiv hs (glide_mem_openStrip hx)).comp x (hasFDerivAt_glide a x)).fderiv
+  exact ((hasFDerivAt_fderiv hs (period_mem_openStrip hx)).comp x (hasFDerivAt_period a x)).fderiv
 
-lemma fderiv_fderiv_glide {x : ℝ²} (hx : x ∈ openStrip) (X Y : ℝ²) :
+lemma fderiv_fderiv_period {x : ℝ²} (hx : x ∈ openStrip) (X Y : ℝ²) :
     fderiv ℝ (fderiv ℝ f) x X Y =
-      fderiv ℝ (fderiv ℝ f) (glide a x) (glideLin X) (glideLin Y) := by
-  have heq : fderiv ℝ f =ᶠ[𝓝 x] fun q => (fderiv ℝ f (glide a q)).comp glideLin := by
+      fderiv ℝ (fderiv ℝ f) (period a x) (glideLin X) (glideLin Y) := by
+  have heq : fderiv ℝ f =ᶠ[𝓝 x] fun q => (fderiv ℝ f (period a q)).comp glideLin := by
     filter_upwards [mem_openStrip_nhds hx] with q hq
-    exact fderiv_eq_glide hs hp hq
-  have hc := (hasFDerivAt_fderiv_fderiv hs (glide_mem_openStrip hx)).comp x
-    (hasFDerivAt_glide a x)
+    exact fderiv_eq_period hs hp hq
+  have hc := (hasFDerivAt_fderiv_fderiv hs (period_mem_openStrip hx)).comp x
+    (hasFDerivAt_period a x)
   have h := hc.clm_comp (hasFDerivAt_const glideLin x)
-  rw [heq.fderiv_eq, show (fun q => (fderiv ℝ f (glide a q)).comp glideLin) =
-    fun y => (fderiv ℝ f ∘ glide a) y ∘SL glideLin from rfl, h.fderiv]
+  rw [heq.fderiv_eq, show (fun q => (fderiv ℝ f (period a q)).comp glideLin) =
+    fun y => (fderiv ℝ f ∘ period a) y ∘SL glideLin from rfl, h.fderiv]
   simp
 
-lemma stripHess_glide {x : ℝ²} (hx : x ∈ strip) (X Y : ℝ²) :
-    stripHess f x X Y = stripHess f (glide a x) (glideLin X) (glideLin Y) := by
-  refine eqOn_strip_of_openStrip (continuousOn_stripHess_apply₂ hs X Y)
+lemma stripHess_period {x : ℝ²} (hx : x ∈ unitStrip) (X Y : ℝ²) :
+    stripHess f x X Y = stripHess f (period a x) (glideLin X) (glideLin Y) := by
+  refine eqOn_unitStrip_of_openStrip (continuousOn_stripHess_apply₂ hs X Y)
     ((continuousOn_stripHess_apply₂ hs (glideLin X) (glideLin Y)).comp
-      (continuous_glide a).continuousOn (fun q hq => glide_mem_strip hq)) (fun q hq => ?_) hx
-  simp only [Function.comp_apply, stripHess_eq hq, stripHess_eq (glide_mem_openStrip hq)]
-  exact fderiv_fderiv_glide hs hp hq X Y
+      (continuous_period a).continuousOn (fun q hq => period_mem_unitStrip hq)) (fun q hq => ?_) hx
+  simp only [Function.comp_apply, stripHess_eq hq, stripHess_eq (period_mem_openStrip hq)]
+  exact fderiv_fderiv_period hs hp hq X Y
 
 /-- **Glide invariance.** The glide reflection preserves the non-flat set. -/
-theorem glide_mem_nonflatSet_iff {x : ℝ²} (hx : x ∈ strip) :
-    glide a x ∈ nonflatSet f ↔ x ∈ nonflatSet f := by
-  have hgx := glide_mem_strip (a := a) hx
-  simp only [nonflatSet, mem_ofPred_eq, hx, hgx, true_and, ne_eq, not_iff_not]
+theorem period_mem_nonflatSet_iff {x : ℝ²} (hx : x ∈ unitStrip) :
+    period a x ∈ nonflatSet f ↔ x ∈ nonflatSet f := by
+  have hgx := period_mem_unitStrip (a := a) hx
+  change (period a x ∈ unitStrip ∧ stripHess f (period a x) ≠ 0) ↔
+    (x ∈ unitStrip ∧ stripHess f x ≠ 0)
+  rw [and_iff_right hgx, and_iff_right hx, ne_eq, ne_eq, not_iff_not]
   constructor
   · intro h
     refine ContinuousLinearMap.ext fun X => ContinuousLinearMap.ext fun Y => ?_
-    rw [stripHess_glide hs hp hx, h]
+    rw [stripHess_period hs hp hx, h]
     rfl
   · intro h
     refine ContinuousLinearMap.ext fun X => ContinuousLinearMap.ext fun Y => ?_
-    rw [← glideLin_glideLin X, ← glideLin_glideLin Y, ← stripHess_glide hs hp hx, h]
+    rw [← glideLin_glideLin X, ← glideLin_glideLin Y, ← stripHess_period hs hp hx, h]
     rfl
 
 end Glide
@@ -210,28 +213,28 @@ end Glide
 /-! ### Non-emptiness -/
 
 /-- **A Moebius band is not flat.** Some point of the strip is non-flat. -/
-theorem nonflatSet_nonempty {a : ℝ} (hf : MoebiusHyp a f) : (nonflatSet f).Nonempty := by
+theorem nonflatSet_nonempty {a : ℝ} (hf : IsMoebiusEmbedding a f) : (nonflatSet f).Nonempty := by
   by_contra hne
   rw [not_nonempty_iff_eq_empty] at hne
   obtain ⟨L, c, hL⟩ := affine_of_flat hf.smooth isOpen_openStrip convex_openStrip
-    interior_strip.ge (by rw [hne, inter_empty])
+    interior_unitStrip.ge (by rw [hne, inter_empty])
   rw [closure_openStrip] at hL
   set x₀ : ℝ² := !₂[1 / 2, 0]
   have hx₀ : x₀ ∈ openStrip := by norm_num [x₀, openStrip]
   have hderiv : fderiv ℝ f x₀ = L := by
     have heq : f =ᶠ[𝓝 x₀] fun y => L y + c := by
       filter_upwards [mem_openStrip_nhds hx₀] with q hq
-      exact hL q (openStrip_subset_strip hq)
+      exact hL q (openStrip_subset_unitStrip hq)
     rw [heq.fderiv_eq]
     exact (L.hasFDerivAt.add_const c).fderiv
   have hiso : Isometry L := by
-    rw [← hderiv, ← fderivWithin_strip_eq hx₀]
-    exact hf.isometry x₀ (openStrip_subset_strip hx₀)
+    rw [← hderiv, ← fderivWithin_unitStrip_eq hx₀]
+    exact hf.isometry x₀ (openStrip_subset_unitStrip hx₀)
   set p : ℝ² := !₂[0, 0]
-  have hp : p ∈ strip := by norm_num [p, strip]
+  have hp : p ∈ unitStrip := by norm_num [p, unitStrip]
   have hgp := hf.periodic p hp
-  rw [hL _ (glide_mem_strip hp), hL _ hp, add_left_inj] at hgp
+  rw [hL _ (period_mem_unitStrip hp), hL _ hp, add_left_inj] at hgp
   have := congrArg (fun q : ℝ² => q 0) (hiso.injective hgp)
-  norm_num [p, glide] at this
+  norm_num [p, period] at this
 
 end MathlibExt.Geometry.OptimalMoebius

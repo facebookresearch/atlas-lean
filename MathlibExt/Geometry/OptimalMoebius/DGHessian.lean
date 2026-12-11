@@ -24,8 +24,8 @@ is degenerate everywhere on $O$:
 $D^2\varphi(v, v) \, D^2\varphi(w, w) = D^2\varphi(v, w)^2$.
 
 * `hessian_kernel_line`: if at a point $q$ the vector $v$ spans the kernel
-  ($D^2\varphi(v, v) = D^2\varphi(v, w) = 0$ and $D^2\varphi(w, w) \ne 0$), then it stays in the
-  kernel along the line $q + t v$ for all small $t$.
+  ($D^2\varphi(v, w) = 0$ and $D^2\varphi(w, w) \ne 0$, which force $D^2\varphi(v, v) = 0$), then
+  it stays in the kernel along the line $q + t v$ for all small $t$.
 * `hessian_inv_affine`: along a kernel segment, $1 / D^2\varphi(w, w)$ is an affine function of
   the parameter.
 * `hessian_bounded_below`: hence $|D^2\varphi(w, w)|$ is bounded away from zero on a bounded kernel
@@ -295,13 +295,16 @@ private lemma second_order (hO : IsOpen O) (hφ : ContDiffOn ℝ ∞ φ O) {v w 
 end Smooth
 
 set_option maxSynthPendingDepth 2 in
-/-- Kernel lines of a degenerate Hessian. -/
+/-- **Kernel lines of a degenerate Hessian.** Let $\varphi$ be smooth on an open set $O$ with
+$D^2\varphi(v, v) \, D^2\varphi(w, w) = D^2\varphi(v, w)^2$ on $O$. If $q \in O$,
+$D^2\varphi(q)(v, w) = 0$ and $D^2\varphi(q)(w, w) \ne 0$, then for all $t$ near $0$ both
+$D^2\varphi(q + t v)(v, v)$ and $D^2\varphi(q + t v)(v, w)$ vanish. -/
 theorem hessian_kernel_line {φ : E → ℝ} {O : Set E} {v w : E} (hO : IsOpen O)
     (hφ : ContDiffOn ℝ ∞ φ O)
     (hMA : ∀ q ∈ O, fderiv ℝ (fderiv ℝ φ) q v v * fderiv ℝ (fderiv ℝ φ) q w w =
       fderiv ℝ (fderiv ℝ φ) q v w ^ 2)
     {q : E} (hq : q ∈ O)
-    (_ha : fderiv ℝ (fderiv ℝ φ) q v v = 0) (hb : fderiv ℝ (fderiv ℝ φ) q v w = 0)
+    (hb : fderiv ℝ (fderiv ℝ φ) q v w = 0)
     (hc : fderiv ℝ (fderiv ℝ φ) q w w ≠ 0) :
     ∀ᶠ t in 𝓝 (0 : ℝ), fderiv ℝ (fderiv ℝ φ) (q + t • v) v v = 0 ∧
       fderiv ℝ (fderiv ℝ φ) (q + t • v) v w = 0 := by
@@ -358,7 +361,11 @@ theorem hessian_kernel_line {φ : E → ℝ} {O : Set E} {v w : E} (hO : IsOpen 
   simpa [hCt] using h2
 
 set_option maxSynthPendingDepth 2 in
-/-- Along a kernel line the reciprocal of the transverse Hessian entry is affine. -/
+/-- **The transverse entry along a kernel line.** Let $\varphi$ be smooth on an open set $O$ with
+$D^2\varphi(v, v) \, D^2\varphi(w, w) = D^2\varphi(v, w)^2$ on $O$. If for $s_0 < t < s_1$ the
+point $q + t v$ lies in $O$, $D^2\varphi(q + t v)(v, v) = D^2\varphi(q + t v)(v, w) = 0$ and
+$D^2\varphi(q + t v)(w, w) \ne 0$, then $t \mapsto D^2\varphi(q + t v)(w, w)^{-1}$ is affine on
+$(s_0, s_1)$. -/
 theorem hessian_inv_affine {φ : E → ℝ} {O : Set E} {v w : E} (hO : IsOpen O)
     (hφ : ContDiffOn ℝ ∞ φ O)
     (hMA : ∀ q ∈ O, fderiv ℝ (fderiv ℝ φ) q v v * fderiv ℝ (fderiv ℝ φ) q w w =
@@ -409,7 +416,10 @@ theorem hessian_inv_affine {φ : E → ℝ} {O : Set E} {v w : E} (hO : IsOpen O
   simp only [Pi.add_apply, Pi.inv_apply, id] at this
   linarith
 
-/-- Corollary: the transverse entry stays away from zero on a bounded kernel segment. -/
+/-- **The transverse entry is bounded below.** Under the hypotheses of `hessian_inv_affine`
+($\varphi$ smooth on an open set $O$ with degenerate Hessian on $\operatorname{span}(v, w)$, and
+$v$ in the kernel with $D^2\varphi(q + t v)(w, w) \ne 0$ for $s_0 < t < s_1$), there is
+$\delta > 0$ with $\delta \le |D^2\varphi(q + t v)(w, w)|$ for every $t \in (s_0, s_1)$. -/
 theorem hessian_bounded_below {φ : E → ℝ} {O : Set E} {v w : E} (hO : IsOpen O)
     (hφ : ContDiffOn ℝ ∞ φ O)
     (hMA : ∀ q ∈ O, fderiv ℝ (fderiv ℝ φ) q v v * fderiv ℝ (fderiv ℝ φ) q w w =

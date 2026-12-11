@@ -33,7 +33,8 @@ fundamental domain would force $B = T$ or $B = gT$, contradicting perpendiculari
 
 namespace MathlibExt.Geometry.OptimalMoebius
 
-open ContDiff Coord
+open ContDiff
+open MathlibExt.Geometry.OptimalMoebiusWanted.OptimalMoebius
 
 local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
@@ -42,9 +43,11 @@ section Euclidean
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Perpendicular segments `[w, x]` and `[u, v]` whose lines meet at a point `P` outside the open
-segment `(u, v)`: the endpoint of `[u, v]` farther from `P` is at distance at least `‖v - u‖ ≥ 1`
-from the line through `w` and `x`, and `sqrt_three_lt_of_far` applies to it. -/
+/-- **Perpendicular segments meeting outside one of them.** Let `[w, x]` and `[u, v]` be
+perpendicular segments with `‖x - w‖² = 1 + s²` and `‖v - u‖ ≥ 1`, and assume
+`‖w - u‖ + ‖u - x‖ ≤ a + s` and `‖x - v‖ + ‖v - w‖ ≤ a - s`. If their lines meet at the point
+`lineMap w x ρ = lineMap u v τ` with `τ ≤ 0` or `1 ≤ τ`, and `ρ ≠ 1 / 2` when `τ = 0` or
+`τ = 1`, then `a > √3`. -/
 theorem sqrt_three_lt_of_perp {w x u v : E} {a s ρ τ : ℝ}
     (hL : ‖x - w‖ ^ 2 = 1 + s ^ 2) (hB : 1 ≤ ‖v - u‖)
     (h₁ : ‖w - u‖ + ‖u - x‖ ≤ a + s) (h₂ : ‖x - v‖ + ‖v - w‖ ≤ a - s)
@@ -171,7 +174,7 @@ private lemma interior_eq {a y₀ y₁ z₀ z₁ ρ τ : ℝ} {m : ℤ} (ha : 0 
 /-- **Lemma G** (Schwartz). Let `T` be the ruling from `(0, y₀)` to `(1, y₁)` and `B` the ruling
 from `(0, z₀)` to `(1, z₁)`, with `B` weakly between `T` and its glide image. If the images of
 `T` and `B` lie on perpendicular intersecting lines, then the aspect ratio satisfies `a > √3`. -/
-theorem lemmaG {a : ℝ} {f : ℝ² → ℝ³} (ha : 0 < a) (hf : MoebiusHyp a f) {y₀ y₁ z₀ z₁ : ℝ}
+theorem lemmaG {a : ℝ} {f : ℝ² → ℝ³} (ha : 0 < a) (hf : IsMoebiusEmbedding a f) {y₀ y₁ z₀ z₁ : ℝ}
     (hT : IsRuling f y₀ y₁) (hB : IsRuling f z₀ z₁)
     (hz₀ : y₀ ≤ z₀) (hz₀' : z₀ ≤ y₁ + a) (hz₁ : y₁ ≤ z₁) (hz₁' : z₁ ≤ y₀ + a)
     (hperp : inner ℝ (f !₂[1, y₁] - f !₂[0, y₀]) (f !₂[1, z₁] - f !₂[0, z₀]) = 0)
@@ -183,11 +186,11 @@ theorem lemmaG {a : ℝ} {f : ℝ² → ℝ³} (ha : 0 < a) (hf : MoebiusHyp a f
   have hI : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
   -- The glide identifies the two ends of the quadrilateral between `T` and its glide image.
   have hx' : f !₂[0, y₁ + a] = f !₂[1, y₁] := by
-    have := hf.periodic _ (vec_mem_strip y₁ hI₁)
-    rwa [glide_vec, sub_self] at this
+    have := hf.periodic _ (vec_mem_unitStrip y₁ hI₁)
+    rwa [period_vec, sub_self] at this
   have hw' : f !₂[1, y₀ + a] = f !₂[0, y₀] := by
-    have := hf.periodic _ (vec_mem_strip y₀ hI₀)
-    rwa [glide_vec, sub_zero] at this
+    have := hf.periodic _ (vec_mem_unitStrip y₀ hI₀)
+    rwa [period_vec, sub_zero] at this
   -- Lengths of the four boundary arcs (the map is `1`-Lipschitz).
   have b₁ : ‖f !₂[0, y₀] - f !₂[0, z₀]‖ ≤ z₀ - y₀ :=
     (hf.norm_sub_vert hI₀ _ _).trans (le_of_eq (by rw [abs_of_nonpos (by linarith)]; ring))
@@ -225,11 +228,11 @@ theorem lemmaG {a : ℝ} {f : ℝ² → ℝ³} (ha : 0 < a) (hf : MoebiusHyp a f
     refine sqrt_three_lt_of_perp hLT hB₁ (by linarith) (by linarith) hperp hPP hτ₀₁ ?_
     rintro (rfl | rfl) rfl
     · rw [AffineMap.lineMap_apply_zero, ← hmidT] at hPP
-      rcases hf.coord_zero_of_apply_eq ha (vec_mem_strip _ hI) (vec_mem_strip _ hI₀) hPP with
-        h | h <;> norm_num at h
+      rcases hf.coord_zero_of_apply_eq ha (vec_mem_unitStrip _ hI)
+        (vec_mem_unitStrip _ hI₀) hPP with h | h <;> norm_num at h
     · rw [AffineMap.lineMap_apply_one, ← hmidT] at hPP
-      rcases hf.coord_zero_of_apply_eq ha (vec_mem_strip _ hI) (vec_mem_strip _ hI₁) hPP with
-        h | h <;> norm_num at h
+      rcases hf.coord_zero_of_apply_eq ha (vec_mem_unitStrip _ hI)
+        (vec_mem_unitStrip _ hI₁) hPP with h | h <;> norm_num at h
   by_cases hρ₀₁ : ρ ≤ 0 ∨ 1 ≤ ρ
   · -- Cut along `B`: the point `P` is not inside the image of `T`, and the glide image of `T`
     -- lies weakly between `B` and the glide image of `B`.
@@ -245,11 +248,11 @@ theorem lemmaG {a : ℝ} {f : ℝ² → ℝ³} (ha : 0 < a) (hf : MoebiusHyp a f
         linarith
     · rintro (h | h) rfl
       · rw [show ρ = 1 by linarith, AffineMap.lineMap_apply_one, ← hmidB] at hPP
-        rcases hf.coord_zero_of_apply_eq ha (vec_mem_strip _ hI₁) (vec_mem_strip _ hI) hPP with
-          h | h <;> norm_num at h
+        rcases hf.coord_zero_of_apply_eq ha (vec_mem_unitStrip _ hI₁)
+          (vec_mem_unitStrip _ hI) hPP with h | h <;> norm_num at h
       · rw [show ρ = 0 by linarith, AffineMap.lineMap_apply_zero, ← hmidB] at hPP
-        rcases hf.coord_zero_of_apply_eq ha (vec_mem_strip _ hI₀) (vec_mem_strip _ hI) hPP with
-          h | h <;> norm_num at h
+        rcases hf.coord_zero_of_apply_eq ha (vec_mem_unitStrip _ hI₀)
+          (vec_mem_unitStrip _ hI) hPP with h | h <;> norm_num at h
   -- Both parameters are interior: `P` is inside both bends, so injectivity on the fundamental
   -- domain forces `B = T` or `B = gT`, contradicting perpendicularity.
   push Not at hτ₀₁ hρ₀₁
@@ -260,8 +263,8 @@ theorem lemmaG {a : ℝ} {f : ℝ² → ℝ³} (ha : 0 < a) (hf : MoebiusHyp a f
   rw [lineMap_vec] at hp hq
   have hfeq : f !₂[ρ, y₀ + ρ * (y₁ - y₀)] = f !₂[τ, z₀ + τ * (z₁ - z₀)] := by
     rw [hp, hq, hPP]
-  obtain ⟨m, hm⟩ := hf.exists_int_of_apply_eq ha (vec_mem_strip _ ⟨hρ₀.le, hρ₁.le⟩)
-    (vec_mem_strip _ ⟨hτ₀.le, hτ₁.le⟩) hfeq
+  obtain ⟨m, hm⟩ := hf.exists_int_of_apply_eq ha (vec_mem_unitStrip _ ⟨hρ₀.le, hρ₁.le⟩)
+    (vec_mem_unitStrip _ ⟨hτ₀.le, hτ₁.le⟩) hfeq
   have hm' : (τ = ρ ∧ z₀ + τ * (z₁ - z₀) = y₀ + ρ * (y₁ - y₀) + m * (2 * a)) ∨
       (τ = 1 - ρ ∧ z₀ + τ * (z₁ - z₀) = y₀ + ρ * (y₁ - y₀) + m * (2 * a) + a) := by
     simpa using hm
