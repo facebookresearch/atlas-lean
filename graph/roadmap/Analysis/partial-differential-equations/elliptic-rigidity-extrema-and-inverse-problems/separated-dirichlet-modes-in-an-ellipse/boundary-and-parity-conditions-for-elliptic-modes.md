@@ -1,6 +1,6 @@
 # Boundary and parity conditions for elliptic modes
 
-For separated Dirichlet modes of an ellipse of semimajor axis $a$ and focal parameter $c$, the outer boundary imposes $S(\sigma_0)=0$ where $\cosh\sigma_0=a/c$. At the focal segment $\sigma=0$, an even radial factor has $S'(0)=0$ and an odd radial factor has $S(0)=0$. The angular factors are taken with periodic or antiperiodic half-turn condition $T(\tau+\pi)=T(\tau)$ or $T(\tau+\pi)=-T(\tau)$. For an individual separated eigenfunction, zeros of its radial and angular factors produce coordinate nodal lines on confocal ellipses and hyperbolas, with the usual degeneracies of the coordinates.
+For separated Dirichlet modes of an ellipse of semimajor axis $a$ and focal parameter $c$, the outer boundary imposes $S(\sigma_0)=0$ where $\cosh\sigma_0=a/c$. At the focal segment use the extension of $S$ to signed $\sigma$: in the even case $S(-\sigma)=S(\sigma)$ and $S'(0)=0$; in the odd case $S(-\sigma)=-S(\sigma)$ and $S(0)=0$. The angular factors are taken with periodic or antiperiodic half-turn condition $T(\tau+\pi)=T(\tau)$ or $T(\tau+\pi)=-T(\tau)$. For an individual separated eigenfunction, zeros of its radial and angular factors produce coordinate nodal lines on confocal ellipses and hyperbolas, with the usual degeneracies of the coordinates.
 
 ## Depends on
 
@@ -9,7 +9,7 @@ For separated Dirichlet modes of an ellipse of semimajor axis $a$ and focal para
 
 ## Proof depends on
 
-- [Separated equations for the elliptic drum](separated-equations-for-the-elliptic-drum.md): use the two separated factors before imposing the outer value, the regularity parity at the focal segment and the angular periodicity.
+- [Separated equations for the elliptic drum](separated-equations-for-the-elliptic-drum.md): For a nonzero product, vanishing on the outer ellipse forces the radial value there to be zero. At the focal segment differentiate the even extension at zero or evaluate the odd extension there. These are separate from the angular half-turn condition.
 
 ## Sources
 

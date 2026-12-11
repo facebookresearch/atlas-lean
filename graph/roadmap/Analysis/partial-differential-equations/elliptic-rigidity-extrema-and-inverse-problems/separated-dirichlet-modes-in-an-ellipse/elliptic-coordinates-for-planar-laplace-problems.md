@@ -4,7 +4,7 @@ With focal distance parameter $c>0$, elliptic coordinates for the plane have the
 
 $$x=c\cosh\sigma\cos\tau,\qquad y=c\sinh\sigma\sin\tau.$$
 
-Here $\tau$ is an angle modulo $2\pi$. A level $\sigma=\sigma_0>0$ traces an ellipse with foci $(\pm c,0)$; the nondegenerate $\tau$-coordinate curves lie on hyperbolas with the same foci. For an ellipse with semimajor axis $a>c$, the outer level is specified by $\cosh\sigma_0=a/c$.
+Take $\sigma\ge0$ on the physical ellipse and $\tau$ modulo $2\pi$. The level $\sigma=0$ maps to the focal segment from $(-c,0)$ to $(c,0)$. A level $\sigma=\sigma_0>0$ traces an ellipse with foci $(\pm c,0)$; the nondegenerate $\tau$-coordinate curves lie on hyperbolas with the same foci. For an ellipse with semimajor axis $a>c$, the outer level is specified by $\cosh\sigma_0=a/c$.
 
 ## Depends on
 

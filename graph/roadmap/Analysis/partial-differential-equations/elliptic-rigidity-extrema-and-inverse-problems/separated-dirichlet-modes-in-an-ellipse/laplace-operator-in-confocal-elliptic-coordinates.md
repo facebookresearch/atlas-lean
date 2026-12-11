@@ -15,11 +15,11 @@ The formula is a coordinate expression only where the denominator is nonzero.
 
 ## Proof depends on
 
-- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): differentiate the elliptic coordinate map at a regular point to obtain its two orthogonal coordinate directions.
+- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): the Jacobian columns of (6.3.10) are the coordinate vectors. Their Euclidean inner product is zero and each squared length is $c^2(\sinh^2\sigma+\sin^2\tau)$.
 
 ## Expansion
 
-Attach the coordinate expression (6.3.9) for the Laplacian and its conformal specialization (6.3.12), pp. 223–224.
+Attach the general metric-coordinate Laplacian formula (6.3.9), p. 223, used on p. 224 with the two orthogonal coordinate vectors of equal length.
 
 ## Sources
 
