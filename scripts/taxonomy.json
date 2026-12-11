@@ -29820,6 +29820,7 @@
   "Domains/Biology/Omics/CopurificationSampling": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Interaction scoring from affinity purification"},
   "Domains/Biology/Omics/CovarianceBridge": {"to": "Probability/linear-models-multivariate", "title": "Centring and covariance before PCA"},
   "Domains/Biology/Omics/CovarianceShift": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Normalization of gene expression covariances"},
+  "Domains/Biology/Omics/DeconvolutionMonteCarloNull": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "Domains/Biology/Omics/DifferentialVariability": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "Domains/Biology/Omics/FunctionalImpactScore": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Functional scores, enrichment and networks"},
   "Domains/Biology/Omics/HaploidGenomeReconstruction": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
