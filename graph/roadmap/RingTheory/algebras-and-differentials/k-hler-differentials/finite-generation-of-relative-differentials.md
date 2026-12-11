@@ -4,6 +4,6 @@ Let $S$ be an algebra over a commutative ring $R$ with identity, with $S$ also c
 
 ## Sources
 
-- The CRing Project, [*The CRing Project*](https://math.uchicago.edu/~amathew/CRing.pdf), PDF of 8 October 2011, Chapter 12, Proposition 2.12 and the paragraph immediately following it, p. 326, including the extension to essentially finite type.
+- The CRing Project, [*The CRing Project*](https://math.uchicago.edu/~amathew/CRing.pdf), 2011 edition, Chapter 12, Proposition 2.12 and the paragraph immediately following it, p. 326, including the extension to essentially finite type.
 - The Stacks Project, *Commutative Algebra*, [Lemma 10.131.16 (Tag 00RZ)](https://stacks.math.columbia.edu/tag/00RZ), revision 58aa52616ac4dd2abbe09658e4f090f126371076, for finite type rather than essentially finite type.
 - Pinned Mathlib: [KaehlerDifferential.finite](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Kaehler/Basic.lean#L461 "KaehlerDifferential.finite").
