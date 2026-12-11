@@ -15,7 +15,7 @@ Let $f:X\to X$ be continuous on a nonempty compact metric space $(X,d)$. In Beno
 
 An open cover $\mathcal U$ is a *generator* if the mesh (the supremum of the diameters of its members) of the join $\bigvee_{i=0}^n f^{-i}\mathcal U$ tends to zero; for a homeomorphism the joins from $-n$ to $n$ also suffice. A join takes intersections, one member from each cover. Theorem 10.9 says that the entropy of a generator already equals $h_{\rm top}(f)$: use the exponential growth rate of the least number of members needed to cover $X$ in the joins from $0$ to $n-1$.
 
-Expansivity is equivalent to the existence of a radius $\rho>0$ for which the cover by open $d$-balls of radius $\rho$ is a generator. Corollary 10.10 gives finite entropy and the following fixed-scale formula for every such $\rho$ and every $0<\epsilon<\rho$. For $n\ge1$, let $d_n(x,y)=\max_{0\le j<n} d(f^j(x),f^j(y))$. Let $r_n(\epsilon)$ be the least number of open $d_n$-balls of radius $\epsilon$ that cover $X$, and $s_n(\epsilon)$ the largest size of a set with all distinct pairs at $d_n$-distance at least $\epsilon$. Then
+Expansivity is equivalent to the existence of a radius $\rho>0$ for which the cover by open $d$-balls of radius $\rho$ is a generator. Corollary 10.10 gives finite entropy and the following fixed-scale formula for every such $\rho$ and every $0<\epsilon<\rho$. For $n\ge1$, let $d_n(x,y)=\max_{0\le j\le n-1} d(f^j(x),f^j(y))$. Let $r_n(\epsilon)$ be the least number of open $d_n$-balls of radius $\epsilon$ that cover $X$, and $s_n(\epsilon)$ the largest size of a set with all distinct pairs at $d_n$-distance at least $\epsilon$. Then
 
 $$
 h_{\rm top}(f)=\lim_{n\to\infty}\frac{\log r_n(\epsilon)}{n}=\limsup_{n\to\infty}\frac{\log s_n(\epsilon)}{n}.
@@ -25,5 +25,6 @@ The direction of time matters for finiteness. In exercise E.10.50 the map is a h
 
 ## Sources
 
-- Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf#page=95), 2010 PDF, §§10.1–10.3: covers, joins and metric counts, pp. 95–97; generators, Theorem 10.9 and the remark on ball covers, p. 98; Corollary 10.10, p. 99. [E.10.50](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf#page=102) is on p. 102, with indications on pp. 103–104.
-- E. M. Coven and M. Keane, [arXiv:math/0608257v1](https://arxiv.org/pdf/math/0608257v1), *IMS Lecture Notes–Monograph Series* **48** (2006), pp. 304–305: positive expansivity and the theorem on p. 304; proof on p. 305.
+Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf#page=95), 2010 PDF, §§10.1–10.3: covers, joins and metric counts, pp. 95–97; generators, Theorem 10.9 and the remark on ball covers, p. 98; Corollary 10.10, p. 99. [E.10.50](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf#page=102) is on p. 102, with indications on pp. 103–104.
+
+E. M. Coven and M. Keane, [arXiv:math/0608257v1](https://arxiv.org/pdf/math/0608257v1), *IMS Lecture Notes–Monograph Series* **48** (2006), pp. 304–305: positive expansivity and the theorem on p. 304; proof on p. 305.
