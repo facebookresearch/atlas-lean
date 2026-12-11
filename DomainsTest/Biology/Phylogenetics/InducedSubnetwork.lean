@@ -101,7 +101,7 @@ example : restrict (restrict sample {4, 5}) {4} = restrict sample {4} :=
 private inductive Taxon | A | B deriving DecidableEq
 
 private def spoke (n : ℕ) (x : Taxon) : Route :=
-  ⟨match x with | .A => n + 1 | .B => n + 2, ∅, by cases x <;> omega, by simp⟩
+  ⟨(match x with | .A => n | .B => n + 1) + 1, ∅, Nat.zero_lt_succ _, by simp⟩
 
 private def starPaths (n : ℕ) : Finset Route := {spoke n .A, spoke n .B}
 

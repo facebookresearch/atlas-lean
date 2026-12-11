@@ -19,12 +19,10 @@ import Mathlib.Tactic.Tauto
 /-!
 # Induced subnetworks of phylogenetic networks
 
-We record a finite rooted DAG by its root-to-leaf paths in topological coordinates.
-The root is `0`, the taxon is the last vertex, and the remaining vertices are listed in
-increasing order. Thus a finite set records the internal vertices of **one** path, not
-just the ancestors of its leaf. Different paths to a reticulate leaf are kept separate.
-When rerooting, the new root always takes coordinate `0`. Using sets for both paths and
-arcs coalesces parallel arcs when a degree-two vertex is suppressed.
+A finite rooted DAG is represented by all its root-to-leaf paths in topological coordinates:
+`0` is the root, the maximum is the leaf coordinate, and internal vertices form a finite set.
+Leaf coordinates are distinct from taxon names. Different paths to a reticulate leaf are retained;
+suppressing a degree-two vertex identifies coincident arcs. Rerooting reuses coordinate `0`.
 
 The primary source is Huber, van Iersel, Moulton and Wu, *How much information is needed to
 infer reticulate evolutionary histories?*, Syst. Biol. 64 (2015), 102–111, Mathematical
@@ -777,7 +775,7 @@ private theorem matches_vertices {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches 
   rw [show e v = 0 ↔ v = 0 from
     ⟨fun hv => e.injective (hv.trans h.root.symm), fun hv => hv ▸ h.root⟩]
 
-private theorem matches_symm {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) : q.Matches e.symm p := by
+private theorem match_symm {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) : q.Matches e.symm p := by
   refine ⟨by simpa only [h.root] using e.symm_apply_apply 0, by simp [h.tip], ?_, ?_⟩
   · intro v; obtain ⟨t, rfl⟩ := e.surjective v; simpa using (h.inside t).symm
   · intro a ha b hb
@@ -808,8 +806,8 @@ private structure Tracks (e : ℕ ≃ ℕ) (F G : Family) : Prop where
 private theorem Tracks.reverse {F G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G) :
     Tracks e.symm G F := by
   refine ⟨by simpa only [h.root] using e.symm_apply_apply 0, ?_, ?_⟩
-  · intro q hq; obtain ⟨p, hp, hm⟩ := h.back q hq; exact ⟨p, hp, matches_symm hm⟩
-  · intro p hp; obtain ⟨q, hq, hm⟩ := h.forth p hp; exact ⟨q, hq, matches_symm hm⟩
+  · intro q hq; obtain ⟨p, hp, hm⟩ := h.back q hq; exact ⟨p, hp, match_symm hm⟩
+  · intro p hp; obtain ⟨q, hq, hm⟩ := h.forth p hp; exact ⟨q, hq, match_symm hm⟩
 
 private theorem Tracks.project {F G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G) (s t : ℕ → Bool)
     (hm : ∀ p ∈ F, ∀ v ∈ p.inside, s v = t (e v)) : Tracks e (project F s) (project G t) := by
