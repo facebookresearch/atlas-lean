@@ -36,6 +36,11 @@ subgroup. Elements whose first coordinate is divisible by three form a nonnormal
   a Klein bottle group instead.
 * M. I. Kargapolov and Ju. I. Merzljakov, *Fundamentals of the Theory of Groups*, Graduate Texts
   in Mathematics 62, Springer (1979), §22.1, for the definition of an `Ñ`-group.
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.38 (Sh. S.
+Kemkhadze). UnsolvedMath record UM-00700033 (`KOU-1.38`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose] public section

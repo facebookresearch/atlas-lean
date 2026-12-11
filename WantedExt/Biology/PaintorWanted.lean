@@ -18,7 +18,8 @@ public import Domains.Biology.StatisticalGenetics.Paintor
 
 namespace WantedExt.Biology.PaintorWanted
 
-/-- An exact EM update maximizes the posterior-weighted log-prior. -/
+/-- **Exact EM update of the PAINTOR annotation coefficients.**
+An exact EM update maximizes the posterior-weighted log-prior. -/
 def EMStep {J K : ℕ} {m : Fin J → ℕ}
     (a : ∀ j, Fin (m j) → Fin K → Bool)
     (f : ∀ j, (Fin (m j) → Bool) → EuclideanSpace ℝ (Fin (m j)) → ℝ)

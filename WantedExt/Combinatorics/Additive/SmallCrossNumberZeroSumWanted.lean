@@ -51,12 +51,11 @@ Abelian Groups*, INTEGERS 24 (2024), Article A93, characteristic lemma of the Se
 definition. -/
 theorem goodSequenceProb_zero (Γ : Type*) [AddCommGroup Γ] [Finite Γ] :
     goodSequenceProb Γ 0 = 0 := by
-  have h : {g : Fin 0 → Γ | IsGoodSequence g} = ∅ := by
-    ext g
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    rintro ⟨s, ⟨i, -⟩, -⟩
-    exact i.elim0
-  simp [goodSequenceProb, h]
+  have h : {g : Fin 0 → Γ | IsGoodSequence g} = ∅ :=
+    Set.eq_empty_of_subset_empty fun g (hg : IsGoodSequence g) =>
+      Exists.elim hg fun _ hs => Exists.elim hs.1 fun i _ => i.elim0
+  unfold goodSequenceProb
+  rw [h, Set.ncard_empty, Nat.cast_zero, zero_div]
 
 /-- **Half-good threshold of a group of order at most two.** If $\Gamma$ is a finite abelian
 group with at most two elements, then its half-good threshold $P_{1/2}(\Gamma)$ equals $1$.
@@ -191,8 +190,10 @@ Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cro
 Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 2.1 (grids and cubes). -/
 def gridGraph (d k : ℕ) : SimpleGraph (Fin d → Fin k) where
   Adj x y := ∃ i, (∀ j, j ≠ i → x j = y j) ∧ ((x i : ℕ) + 1 = y i ∨ (y i : ℕ) + 1 = x i)
-  symm := ⟨fun _ _ ⟨i, h1, h2⟩ => ⟨i, fun j hj => (h1 j hj).symm, h2.symm⟩⟩
-  loopless := ⟨fun _ ⟨_, _, h2⟩ => by omega⟩
+  symm := ⟨fun _ _ hxy =>
+    Exists.elim hxy fun i h => ⟨i, fun j hj => (h.1 j hj).symm, h.2.symm⟩⟩
+  loopless := ⟨fun _ hxx =>
+    Exists.elim hxx fun _ h => h.2.elim (Nat.succ_ne_self _) (Nat.succ_ne_self _)⟩
 
 /-- **Grid edge costs.** Let $d$ and $k$ be natural numbers and let $w_0, \dots, w_{d-1}$ be
 natural numbers. The grid cost with cost $w_i$ in coordinate $i$ assigns to each unordered pair
@@ -203,8 +204,8 @@ $i$ costs $w_i$.
 Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
 Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 3.2 (cost `wᵢ` in coordinate `i`). -/
 def gridCost {d k : ℕ} (w : Fin d → ℕ) : Sym2 (Fin d → Fin k) → ℕ :=
-  Sym2.lift ⟨fun x y => ∑ i, if x i = y i then 0 else w i, fun x y =>
-    Finset.sum_congr rfl fun i _ => by simp only [eq_comm]⟩
+  Sym2.lift ⟨fun x y => ∑ i, if x i = y i then 0 else w i, fun _ _ =>
+    Finset.sum_congr rfl fun _ _ => if_congr eq_comm rfl rfl⟩
 
 /-- **Grid cost of a pair differing in one coordinate.** Let $d$ and $k$ be natural numbers, let
 $w_0, \dots, w_{d-1}$ be natural numbers, let $x, y \in \{0, \dots, k-1\}^d$, and let

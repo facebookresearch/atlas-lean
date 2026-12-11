@@ -244,6 +244,14 @@ def embedCTL : CTL.Formula Atom → StateFormula Atom
   | .existsGlobally φ => .exists (.alwaysPath (.state (embedCTL φ)))
   | .forallUntil φ ψ => .forall (.until (.state (embedCTL φ)) (.state (embedCTL ψ)))
 
+/-- For an arbitrary state sequence `run`, `state φ U state ψ` holds on `run` iff
+`ψ` holds at some position `k` of `run` and `φ` holds at every position `j < k`. -/
+private theorem pathSat_until_state (φ ψ : StateFormula Atom) (run : ℕ → State) :
+    PathSat lts valuation (.until (.state φ) (.state ψ)) run ↔
+      ∃ k, StateSat lts valuation ψ (run k) ∧
+        ∀ j, j < k → StateSat lts valuation φ (run j) := by
+  simp only [PathSat, shiftSeq_apply_zero]
+
 /-- The CTL embedding preserves semantics on serial systems. -/
 theorem embedCTL_sat (hser : CTL.Serial lts) (φ : CTL.Formula Atom) :
     ∀ {s : State}, StateSat lts valuation (embedCTL φ) s ↔
@@ -284,66 +292,44 @@ theorem embedCTL_sat (hser : CTL.Serial lts) (φ : CTL.Formula Atom) :
   | existsUntil φ ψ ihφ ihψ =>
       intro s
       constructor
-      · rintro ⟨run, h0, hrun, k, hsat, hbefore⟩
-        rw [pathSat_state_shift] at hsat
-        refine ⟨run, k, h0, LTS.omegaRun_finiteRun hrun, ?_, ?_⟩
-        · exact (ihψ (s := run k)).mp hsat
-        · intro j hj
-          have hb := hbefore j hj
-          rw [pathSat_state_shift] at hb
-          exact (ihφ (s := run j)).mp hb
+      · rintro ⟨run, h0, hrun, hpath⟩
+        obtain ⟨k, hsat, hbefore⟩ :=
+          (pathSat_until_state (embedCTL φ) (embedCTL ψ) run).mp hpath
+        exact ⟨run, k, h0, LTS.omegaRun_finiteRun hrun, (ihψ (s := run k)).mp hsat,
+          fun j hj => (ihφ (s := run j)).mp (hbefore j hj)⟩
       · rintro ⟨ss, k, h0, hfin, hsat, hbefore⟩
         obtain ⟨run, hagree, hrun⟩ :=
           CTL.exists_omegaRun_extending_of_serial hser hfin
-        refine ⟨run, ?_, hrun, k, ?_, ?_⟩
+        refine ⟨run, ?_, hrun,
+          (pathSat_until_state (embedCTL φ) (embedCTL ψ) run).mpr ⟨k, ?_, ?_⟩⟩
         · show run 0 = s
           rw [hagree 0 (by omega)]
           exact h0
-        · rw [pathSat_state_shift, hagree k (by omega)]
+        · rw [hagree k (by omega)]
           exact (ihψ (s := ss k)).mpr hsat
         · intro j hj
-          rw [pathSat_state_shift, hagree j (by omega)]
+          rw [hagree j (by omega)]
           exact (ihφ (s := ss j)).mpr (hbefore j hj)
   | existsGlobally φ ih =>
       intro s
-      constructor
-      · rintro ⟨run, h0, hrun, hpath⟩
-        refine ⟨run, h0, hrun, fun i => ?_⟩
-        have hall := (pathSat_always (lts := lts) (valuation := valuation)
-          (π := .state (embedCTL φ)) (run := run)).mp hpath i
-        rw [pathSat_state_shift] at hall
-        exact (ih (s := run i)).mp hall
-      · rintro ⟨ss, h0, hrun, hall⟩
-        refine ⟨ss, h0, hrun, ?_⟩
-        rw [pathSat_always]
-        intro i
-        rw [pathSat_state_shift]
-        exact (ih (s := ss i)).mpr (hall i)
+      simp [embedCTL, StateSat, pathSat_always, pathSat_state_shift, ih]
   | forallUntil φ ψ ihφ ihψ =>
       intro s
       constructor
       · intro hall
         refine ⟨?_, ?_⟩
         · intro ss h0 hrun
-          obtain ⟨k, hsat, hbefore⟩ := hall ss h0 hrun
-          refine ⟨k, ?_, ?_⟩
-          · rw [pathSat_state_shift] at hsat
-            exact (ihψ (s := ss k)).mp hsat
-          · intro j hj
-            have hb := hbefore j hj
-            rw [pathSat_state_shift] at hb
-            exact (ihφ (s := ss j)).mp hb
+          obtain ⟨k, hsat, hbefore⟩ :=
+            (pathSat_until_state (embedCTL φ) (embedCTL ψ) ss).mp (hall ss h0 hrun)
+          exact ⟨k, (ihψ (s := ss k)).mp hsat,
+            fun j hj => (ihφ (s := ss j)).mp (hbefore j hj)⟩
         · intro ss k _ _ hdead
           obtain ⟨label, t, hstep⟩ := hser (ss k)
           exact (hdead label t hstep).elim
       · intro hall run h0 hrun
         obtain ⟨k, hsat, hbefore⟩ := (hall.1 run h0 hrun)
-        refine ⟨k, ?_, ?_⟩
-        · rw [pathSat_state_shift]
-          exact (ihψ (s := run k)).mpr hsat
-        · intro j hj
-          rw [pathSat_state_shift]
-          exact (ihφ (s := run j)).mpr (hbefore j hj)
+        exact (pathSat_until_state (embedCTL φ) (embedCTL ψ) run).mpr ⟨k,
+          (ihψ (s := run k)).mpr hsat, fun j hj => (ihφ (s := run j)).mpr (hbefore j hj)⟩
 
 /-- The toggle system: every transition flips the state. -/
 def toggleLTS : _root_.Cslib.LTS Bool Unit where
