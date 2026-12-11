@@ -1,0 +1,22 @@
+# The Hurwitz series algebra on sequences
+
+For a commutative ring $R$ with identity, the **Hurwitz series algebra** $H(R)$ has as elements all sequences $(a_0,a_1,\ldots)$ in $R$, with no finite-support requirement. Its addition is coordinatewise, and its multiplication is the binomial product, denoted by $\star$. The zero is the all-zero sequence, the identity is $(1,0,0,\ldots)$, and the structure map from $R$ sends $r$ to $(r,0,0,\ldots)$.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Binomial (Hurwitz) product of power series](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/binomial-product.md)
+- [Module over a semiring](../../../Algebra/modules/module.md)
+
+## Proof depends on
+
+- [Coefficients of the binomial product](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/coeff-binomial-product.md)
+
+## Expansion
+
+The remaining construction packages coordinatewise addition and the binomial product as a unital algebra on the full sequence module (Barbero–Cerruti–Murru, §1, pp. 1–2).
+
+## Sources
+
+- S. Barbero, U. Cerruti and N. Murru, [*Some combinatorial properties of the Hurwitz series ring*](https://arxiv.org/pdf/1710.05665v1), arXiv:1710.05665v1, §1, Remark 1 on p. 1 and the structure map at the top of p. 2.
+- S. Zheng, [*Interlacing, integrals of Hurwitz series and differential equations*](https://arxiv.org/pdf/2208.07697v1), arXiv:2208.07697v1, §2, p. 3, equation (1) and the description of the zero and identity.

@@ -1,0 +1,35 @@
+# Solving a monic linear differential equation in Hurwitz coefficients
+
+Let $A$ be a commutative ring with identity and $n\geq1$. Choose coefficients $h_0,\ldots,h_{n-1}\in H(A)$ and initial values $c_0,\ldots,c_{n-1}\in A$. With $D$ the left shift, there is a unique $y\in H(A)$ satisfying
+
+$$
+D^n y+\sum_{i=0}^{n-1}h_i\star D^i y=0,\qquad y_i=c_i\quad(0\leq i<n).
+$$
+
+Its subsequent entries are prescribed, for $m\geq0$, by
+
+$$
+y_{n+m}=-\sum_{i=0}^{n-1}\sum_{j=0}^{m}\binom mj (h_i)_j\,y_{m-j+i}.
+$$
+
+Here $(h_i)_j$ is the $j$th entry of $h_i$.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [The Hurwitz series algebra on sequences](the-sequence-algebra.md)
+- [The left shift is a derivation for Hurwitz multiplication](the-shift-derivation.md)
+- [Coefficients of the binomial product](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/coeff-binomial-product.md)
+
+## Proof depends on
+
+- [Coefficients of the binomial product](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/coeff-binomial-product.md)
+- [The left shift is a derivation for Hurwitz multiplication](the-shift-derivation.md)
+
+## Expansion
+
+The proof builds the sequence from its initial segment by recursion on the coefficient index, then checks the equation at each index (Keigher–Srinivasan, proof of Proposition 2.2, pp. 3–4).
+
+## Sources
+
+- W. F. Keigher and V. R. Srinivasan, [*Linear Differential Equations and Hurwitz Series*](https://arxiv.org/pdf/1103.0170v1), arXiv:1103.0170v1, §2, Proposition 2.2 and proof, pp. 3–4, equations (1)–(2).

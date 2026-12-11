@@ -1,0 +1,28 @@
+# The left shift is a derivation for Hurwitz multiplication
+
+Let $k$ be a commutative ring with identity, $A$ a commutative $k$-algebra, and $H(A)$ its Hurwitz series algebra. Define $D$ by $(Da)_n=a_{n+1}$ for $n\geq0$. Then $D$ is $k$-linear and satisfies
+
+$$
+D(a\star b)=D(a)\star b+a\star D(b)\qquad (a,b\in H(A)).
+$$
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Module over a semiring](../../../Algebra/modules/module.md)
+- [Linear map](../../../Algebra/modules/linear-map.md)
+- [The Hurwitz series algebra on sequences](the-sequence-algebra.md)
+
+## Proof depends on
+
+- [Coefficients of the binomial product](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/coeff-binomial-product.md)
+- [Pascal's rule for binomial coefficients](../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/choose-succ-int.md)
+
+## Expansion
+
+The coefficient proof must collect the two shifted finite sums in the Leibniz identity for the shift specified by Zheng, §2, p. 3. Ordinary derivations and the product rule are described by Ng, §2, p. 3.
+
+## Sources
+
+- S. Zheng, [*Interlacing, integrals of Hurwitz series and differential equations*](https://arxiv.org/pdf/2208.07697v1), arXiv:2208.07697v1, §2, p. 3, immediately after equation (1), for the differential algebra over $k$.
+- W. F. Keigher and V. R. Srinivasan, [*Linear Differential Equations and Hurwitz Series*](https://arxiv.org/pdf/1103.0170v1), arXiv:1103.0170v1, §1, p. 2, for the ordinary shift derivation.
