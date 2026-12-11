@@ -5,7 +5,7 @@ The statement that `B_Bre = 4`, the endpoint equality
 
 Optimization Problems record 67a (at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`, 26 September
 2026) calls `B_Bre = 4` "the conjectural endpoint". OpenAI's unrefereed preprint (2026) claims a
-proof of Brennan's conjecture. For the Koebe function the integral diverges when `q ≥ 4`, as
+proof of the statement above. For the Koebe function the integral diverges when `q ≥ 4`, as
 Bertilsson's thesis notes.
 
 ## Sources
