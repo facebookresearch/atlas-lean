@@ -393,10 +393,11 @@ private lemma finiteMass_meas (p : Rates) (n : ℕ) : EvalMeas p n := by
           finiteMass p n z.2 (fun g => F z.1 (SampledTree.mark z.2 g)) + ENNReal.ofReal p.birth *
           finiteMass p n z.2 (fun l =>
             finiteMass p n z.2 (fun r => F z.1 (SampledTree.join z.2 l r)))))
-      have h0' := h0.comp (measurable_fst (α := X) (β := ℝ))
-      have hh' := hh.comp (measurable_fst (α := X) (β := ℝ))
-      dsimp only [Function.comp_def, id_eq, Prod.fst, Prod.snd] at h0' hh' mk sp
-      fun_prop
+      have h0' : Measurable (fun z : X × ℝ => F z.1 none) := h0.comp measurable_fst
+      apply Measurable.mul
+      · fun_prop
+      · exact ((measurable_const.mul h0').add (measurable_const.mul mk)).add
+          (measurable_const.mul sp)
 
 /-- For a nonnegative constant event rate `a` and age `h ≥ 0`, integrating the density
 `a exp(−a(h−t))` over `0 < t < h` gives `1−exp(−ah)`, also for `a = 0`.
