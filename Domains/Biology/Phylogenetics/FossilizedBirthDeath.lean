@@ -387,7 +387,12 @@ private lemma finiteMass_meas (p : Rates) (n : ℕ) : EvalMeas p n := by
     apply Measurable.add
     · dsimp only [id_eq] at h0 h1
       fun_prop
-    · apply measurable_integral_age hh
+    · apply measurable_integral_age hh (f := fun z : X × ℝ =>
+        ENNReal.ofReal (Real.exp (-(p.birth + p.death + p.fossil) * (h z.1 - z.2))) *
+        (ENNReal.ofReal p.death * F z.1 none + ENNReal.ofReal p.fossil *
+          finiteMass p n z.2 (fun g => F z.1 (SampledTree.mark z.2 g)) + ENNReal.ofReal p.birth *
+          finiteMass p n z.2 (fun l =>
+            finiteMass p n z.2 (fun r => F z.1 (SampledTree.join z.2 l r)))))
       have h0' := h0.comp (measurable_fst (α := X) (β := ℝ))
       have hh' := hh.comp (measurable_fst (α := X) (β := ℝ))
       dsimp only [Function.comp_def, id_eq, Prod.fst, Prod.snd] at h0' hh' mk sp
@@ -484,7 +489,7 @@ theorem extantMass_univ_bounds (p : Rates) (h : Ioi (0 : ℝ)) :
       (ENNReal.ofReal_pos.mpr p.present.property.1).ne')) le_self_add
   · refine iSup_le fun n => finiteMass_le_one p n h.property.le ?_
     rintro (_ | g)
-    · exact zero_le _
+    · simp [extantPayoff]
     · simp [extantPayoff]; split <;> simp
 
 private theorem finiteMass_tsum (p : Rates) (n : ℕ) {X : Type} [MeasurableSpace X]
