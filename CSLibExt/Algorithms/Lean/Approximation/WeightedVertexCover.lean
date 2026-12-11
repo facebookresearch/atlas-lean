@@ -88,6 +88,17 @@ def pricingVertexCover [Fintype V] (w : V → ℚ) (edges : List (V × V)) : Tim
 
 /-! ## The scan -/
 
+/-- One pricing step keeps residual weights nonnegative: if $r(v) \ge 0$ for every vertex $v$,
+then subtracting $\min(r(a), r(b))$ from the residual weights of $a$ and $b$ (once if $a = b$)
+leaves every residual weight nonnegative. -/
+private lemma pricingStep_nonneg {r : V → ℚ} (hr : ∀ v, 0 ≤ r v) (a b : V) (x : V) :
+    0 ≤ if x = a ∨ x = b then r x - min (r a) (r b) else r x := by
+  split_ifs with hx
+  · rcases hx with rfl | rfl
+    · have := min_le_left (r x) (r b); linarith
+    · have := min_le_right (r a) (r x); linarith
+  · exact hr x
+
 /-- **Pricing scan: residual weights stay between $0$ and their start.** Let $r$ be rational
 residual weights with $r(v) \ge 0$ for every vertex $v$, let $P$ be a rational number and
 let $L$ be a list of edges. If the pricing scan of $L$ from residual weights $r$ and total
@@ -97,13 +108,7 @@ theorem pricingScan_residual : ∀ (es : List (V × V)) (r : V → ℚ) (P : ℚ
   | [], r, P, hr, v => by simp [pricingScan, hr v]
   | (a, b) :: es, r, P, hr, v => by
       simp only [pricingScan, ret_bind]
-      have hr' : ∀ x, 0 ≤ (if x = a ∨ x = b then r x - min (r a) (r b) else r x) := by
-        intro x
-        split_ifs with hx
-        · rcases hx with rfl | rfl
-          · have := min_le_left (r x) (r b); linarith
-          · have := min_le_right (r a) (r x); linarith
-        · exact hr x
+      have hr' := pricingStep_nonneg hr a b
       obtain ⟨h1, h2⟩ := pricingScan_residual es _ (P + min (r a) (r b)) hr' v
       refine ⟨h1, h2.trans ?_⟩
       split_ifs
@@ -121,14 +126,7 @@ theorem pricingScan_covers : ∀ (es : List (V × V)) (r : V → ℚ) (P : ℚ),
   | (a, b) :: es, r, P, hr, e, he => by
       simp only [pricingScan, ret_bind]
       set r' : V → ℚ := fun x => if x = a ∨ x = b then r x - min (r a) (r b) else r x with hr'def
-      have hr' : ∀ x, 0 ≤ r' x := by
-        intro x
-        simp only [hr'def]
-        split_ifs with hx
-        · rcases hx with rfl | rfl
-          · have := min_le_left (r x) (r b); linarith
-          · have := min_le_right (r a) (r x); linarith
-        · exact hr x
+      have hr' : ∀ x, 0 ≤ r' x := pricingStep_nonneg hr a b
       rcases List.mem_cons.1 he with heq | he
       · -- the edge just paid: its cheaper endpoint has nothing left, and stays so
         subst heq
@@ -159,14 +157,7 @@ theorem sum_drop_le_two_mul_price [Fintype V] : ∀ (es : List (V × V)) (r : V 
       set δ := min (r a) (r b)
       set r' : V → ℚ := fun x => if x = a ∨ x = b then r x - δ else r x with hr'def
       have hδ0 : 0 ≤ δ := le_min (hr a) (hr b)
-      have hr' : ∀ x, 0 ≤ r' x := by
-        intro x
-        simp only [hr'def]
-        split_ifs with hx
-        · rcases hx with rfl | rfl
-          · have := min_le_left (r x) (r b); linarith
-          · have := min_le_right (r a) (r x); linarith
-        · exact hr x
+      have hr' : ∀ x, 0 ≤ r' x := pricingStep_nonneg hr a b
       have ih := sum_drop_le_two_mul_price es r' (P + δ) hr'
       -- the drop of this step: `δ` at `a` and at `b` (once if `a = b`)
       have hstep : ∑ v, (r v - r' v) ≤ 2 * δ := by
@@ -181,11 +172,7 @@ theorem sum_drop_le_two_mul_price [Fintype V] : ∀ (es : List (V × V)) (r : V 
         have : ((Finset.univ.filter fun v => v = a ∨ v = b).card : ℚ) ≤ 2 := by
           exact_mod_cast hcard
         nlinarith
-      have hsplit : ∑ v, (r v - (pricingScan r' (P + δ) es).ret.1 v) =
-          ∑ v, (r v - r' v) + ∑ v, (r' v - (pricingScan r' (P + δ) es).ret.1 v) := by
-        rw [← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun v _ => by ring
-      rw [hsplit]
+      simp only [Finset.sum_sub_distrib] at ih hstep ⊢
       linarith
 
 /-- **Pricing scan: the total price is at most what a cover pays.** Let $C$ be a finite
@@ -205,14 +192,7 @@ theorem price_le_sum_drop (C : Finset V) : ∀ (es : List (V × V)) (r : V → �
       set δ := min (r a) (r b)
       set r' : V → ℚ := fun x => if x = a ∨ x = b then r x - δ else r x with hr'def
       have hδ0 : 0 ≤ δ := le_min (hr a) (hr b)
-      have hr' : ∀ x, 0 ≤ r' x := by
-        intro x
-        simp only [hr'def]
-        split_ifs with hx
-        · rcases hx with rfl | rfl
-          · have := min_le_left (r x) (r b); linarith
-          · have := min_le_right (r a) (r x); linarith
-        · exact hr x
+      have hr' : ∀ x, 0 ≤ r' x := pricingStep_nonneg hr a b
       have ih := price_le_sum_drop C es r' (P + δ) hr'
         (fun e he => hC e (List.mem_cons_of_mem _ he))
       -- this step's drops on `C` add up to at least `δ`
@@ -224,11 +204,7 @@ theorem price_le_sum_drop (C : Finset V) : ∀ (es : List (V × V)) (r : V → �
           simpa [hr'def] using this
         · have := Finset.single_le_sum (f := fun v => r v - r' v) (fun v _ => hdrop v) h
           simpa [hr'def] using this
-      have hsplit : ∑ v ∈ C, (r v - (pricingScan r' (P + δ) es).ret.1 v) =
-          ∑ v ∈ C, (r v - r' v) + ∑ v ∈ C, (r' v - (pricingScan r' (P + δ) es).ret.1 v) := by
-        rw [← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun v _ => by ring
-      rw [hsplit]
+      simp only [Finset.sum_sub_distrib] at ih hstep ⊢
       linarith
 
 /-! ## The pricing method -/

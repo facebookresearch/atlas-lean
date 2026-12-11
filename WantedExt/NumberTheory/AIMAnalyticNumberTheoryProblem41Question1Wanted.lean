@@ -10,8 +10,9 @@ LICENSE file in the root directory of this source tree.
 # Elliott's conjecture along a subsequence, two-point case (AimPL Sarnak's conjecture, Problem 7.4)
 
 AimPL: Sarnak's conjecture, Section 7 "Generalizations", Problem 7.4, first question,
-<https://aimpl.org/sarnakconjecture/7/> (UnsolvedMath record AIM-ANALYTIC_NUMBER_THEORY-0041; its
-second question is the entry `AIMAnalyticNumberTheoryProblem41`): suppose that `f : ℕ → ℂ` is
+<https://aimpl.org/sarnakconjecture/7/> (UnsolvedMath record `AIM-ANALYTIC_NUMBER_THEORY-0041`,
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0; its second question is the entry
+`AIMAnalyticNumberTheoryProblem41`): suppose that `f : ℕ → ℂ` is
 multiplicative and, for all fixed Dirichlet characters `χ mod q` and `t ∈ ℝ`,
 `∑_p (1 - Re f(p) χ̄(p) p^{it}) / p = ∞`. Does there exist a sequence `X_j → ∞` with
 `∑_{n ≤ X_j} f(n) \overline{f(n+1)} = o(X_j)`?

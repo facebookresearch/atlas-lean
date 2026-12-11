@@ -22,10 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DisjointConnectingPathsWanted
+public import CSLibExt.Complexity.NPComplete.EdgeDisjointPathsPlanarDefs
 
 @[expose] public section
 
@@ -64,30 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the edge list is simple (endpoints in range, no self-loops,
-no repeated or reversed edges), every terminal pair consists of two distinct vertices, and the
-graph is planar. -/
-def WellFormed (i : DisjointConnectingPathsInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (∀ p ∈ i.2.2, p.1 < i.1 ∧ p.2 < i.1 ∧ p.1 ≠ p.2) ∧ (Graph i).IsPlanar
-
-/-- There are paths `pⱼ`, one for each terminal pair `(sⱼ, tⱼ)`, where `pⱼ` is a path in `G` from
-`sⱼ` to `tⱼ`, and the paths of different pairs have no edge in common. -/
-def EdgeDisjointPathsPlanarFeasible (i : DisjointConnectingPathsInstance) : Prop :=
-  ∃ paths : Fin i.2.2.length → (u : Fin i.1) × (v : Fin i.1) × (Graph i).Walk u v,
-    (∀ j, ((paths j).1 : ℕ) = (i.2.2.get j).1 ∧ ((paths j).2.1 : ℕ) = (i.2.2.get j).2 ∧
-      (paths j).2.2.IsPath) ∧
-    ∀ j l, j ≠ l → (paths j).2.2.edges.Disjoint (paths l).2.2.edges
-
-open Classical in
-/-- EDGE-DISJOINT PATHS in planar graphs as a decision problem over bitstrings. -/
-noncomputable def edgeDisjointPathsPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DisjointConnectingPathsInstance) x with
-  | some i => decide (WellFormed i ∧ EdgeDisjointPathsPlanarFeasible i)
-  | none => false
 
 /-- **EDGE-DISJOINT PATHS in planar graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

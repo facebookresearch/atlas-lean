@@ -285,3 +285,11 @@ theorem sampleZScore_eq_mul_groupAdvantage_zero (r : ι → ℝ) (i : ι) :
 end Group
 
 end Cslib.MachineLearning.GroupRelativeAdvantage
+
+namespace Cslib.MachineLearning
+
+/-- In outcome supervision, every token receives the advantage of its response. -/
+def outcomeTokenAdvantage {Y : Type*} (length : Y → ℕ) (y : Y) (advantage : ℝ)
+    (_t : Fin (length y)) : ℝ := advantage
+
+end Cslib.MachineLearning

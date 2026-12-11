@@ -56,6 +56,7 @@ public import MathlibExt.GameTheory.SnortBishopGraph
 public import MathlibExt.GameTheory.SnortFirework
 public import MathlibExt.GameTheory.SnortKnightGraph
 public import MathlibExt.GameTheory.SnortOppositionStrategy
+public import MathlibExt.GameTheory.SnortQueenGraph
 public import MathlibExt.GraphTheory.SnortOppositionsExistsLargeTreeSnortSecondPlayerWins
 
 namespace MetaMathlibExt
@@ -75,20 +76,6 @@ def kingGraph (n m : ℕ) : SimpleGraph (Fin n × Fin m) :=
   SimpleGraph.fromRel fun x y => |(x.1 : ℤ) - y.1| ≤ 1 ∧ |(x.2 : ℤ) - y.2| ≤ 1
 
 instance (n m : ℕ) : DecidableRel (kingGraph n m).Adj := fun x y =>
-  inferInstanceAs (Decidable (x ≠ y ∧ _))
-
-/-- **Queen's graph.** For natural numbers $n$ and $m$, the queen's graph of the $n \times m$
-board is the simple graph whose vertices are the pairs $(i, j)$ with $0 \le i < n$ and
-$0 \le j < m$, in which two distinct pairs $(i, j)$ and $(i', j')$ are adjacent when $i = i'$,
-or $j = j'$, or $|i - i'| = |j - j'|$; that is, when they share a row, a column or a diagonal.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Section 5. -/
-def queenGraph (n m : ℕ) : SimpleGraph (Fin n × Fin m) :=
-  SimpleGraph.fromRel fun x y =>
-    x.1 = y.1 ∨ x.2 = y.2 ∨ |(x.1 : ℤ) - y.1| = |(x.2 : ℤ) - y.2|
-
-instance (n m : ℕ) : DecidableRel (queenGraph n m).Adj := fun x y =>
   inferInstanceAs (Decidable (x ≠ y ∧ _))
 
 /-- **Snort on two vertices.** The first player wins Snort on the complete graph $K_2$, and
@@ -120,15 +107,6 @@ Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
 Related to SNORT*, INTEGERS 26 (2026), Article G2, Theorem 8. -/
 public theorem_wanted snortFirstPlayerWins_kingGraph (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m) :
     SnortFirstPlayerWins (kingGraph n m)
-
-/-- **First player wins Peaceable Queens on boards with an odd side.** Let $n \ge 1$ and
-$m \ge 1$ be natural numbers such that $n$ or $m$ is odd. Then the first player wins Snort on the
-queen's graph of the $n \times m$ board (the Peaceable Queens game).
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Theorem 12. -/
-public theorem_wanted snortFirstPlayerWins_queenGraph (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m)
-    (h : Odd n ∨ Odd m) : SnortFirstPlayerWins (queenGraph n m)
 
 end
 

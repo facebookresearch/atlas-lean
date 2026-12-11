@@ -136,7 +136,8 @@ structure Params where
   /-- The constant number `N_m^*` of sexually active males. -/
   Nm : ℝ
 
-/-- **Admissible parameters.** Positive exit rates and population sizes, vaccine effectiveness in
+/-- **Admissible parameters of the two-sex STI vaccination model.**
+Positive exit rates and population sizes, vaccine effectiveness in
 `[0, 1]`, and nonnegative waning, recovery and transmission rates.
 
 Source: Saldaña, Steindorf, Srivastav, Stollenwerk and Aguiar, J. Math. Biol. 86 (2023), 75,
@@ -393,7 +394,8 @@ private theorem dfe_effective_m (p : Params) (uf um : ℝ) :
 
 /-! ### The disease-free equilibrium is the equilibrium without infection -/
 
-/-- **The disease-free state is an equilibrium.** For admissible parameters and `u_f, u_m ≥ 0`,
+/-- **Disease-free equilibrium of the two-sex STI vaccination model, as a statement.**
+For admissible parameters and `u_f, u_m ≥ 0`,
 the vector field vanishes at `E₀`.
 
 Source: Saldaña, Steindorf, Srivastav, Stollenwerk and Aguiar, J. Math. Biol. 86 (2023), 75,
