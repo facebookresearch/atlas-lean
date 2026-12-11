@@ -26,9 +26,11 @@ variable {F E : Type*} [Field F] [Field E] [Algebra F E] {N n : ℕ}
 and an $F$-linear bijection $e$ from $E$ to a length-$n$ inner code, the output at $(i,j)$
 on input $x\in A$ is $e(x_i)_j$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-draft dated August 26, 2025, §10.1. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.1, p. 189, defines concatenation by applying the inner encoder
+to each outer symbol under an alphabet/message bijection. Here the block encoder is an
+$F$-linear map using a field extension and a linear bijection onto the inner code. -/
 def concatMap (outer : LinearCode E (Fin N)) {inner : LinearCode F (Fin n)}
     (e : E ≃ₗ[F] inner) : outer →ₗ[F] (Fin N × Fin n → F) where
   toFun x ij := (e (x.val ij.1)).val ij.2
@@ -47,9 +49,11 @@ private theorem concatMap_injective (outer : LinearCode E (Fin N)) {inner : Line
 $A$ over $E$, and an $F$-linear bijection $e$ from $E$ onto a length-$n$ inner code over $F$,
 the concatenation consists of the words with coordinates $e(x_i)_j$ for $x\in A$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-draft dated August 26, 2025, §10.1. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.1, p. 189, defines a concatenated encoding for general
+finite-alphabet codes. Here its image is defined as a linear subspace using an $F$-linear
+identification of the extension alphabet with the inner code. -/
 def concatenate (outer : LinearCode E (Fin N)) {inner : LinearCode F (Fin n)}
     (e : E ≃ₗ[F] inner) : LinearCode F (Fin N × Fin n) :=
   LinearMap.range (concatMap outer e)
@@ -68,9 +72,11 @@ an $F$-linear code of length $Nn$, dimension $Kk$ and minimum distance $\Delta\g
 Its rate is $(K/N)(k/n)$ and its relative distance is at least $(D/N)(d/n)$.
 The bound does not require finiteness of $F$, which is retained in this formulation.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-draft dated August 26, 2025, Theorem 10.1.1 and the paragraph after its proof. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.1, Theorem 10.1.1 and its proof, pp. 189–190, give length and
+rate products and prove distance at least $Dd$. Here dimension and rate are exact for the
+linear image with the stated field identifications; minimum distance need not equal $Dd$. -/
 theorem concatenate_parameters [_hF : Finite F] [DecidableEq F] [DecidableEq E]
     {K : ℕ} {k D d : ℕ+} (outer : LinearCode E (Fin N)) (inner : LinearCode F (Fin n))
     (φ : E ≃ₗ[F] (Fin k → F)) (enc : (Fin k → F) ≃ₗ[F] inner)
