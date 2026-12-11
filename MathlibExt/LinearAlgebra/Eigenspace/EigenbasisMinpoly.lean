@@ -36,8 +36,9 @@ is $1$.
 
 Source: Sheldon Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, 5.62, p. 169](https://linear.axler.net/LADR4e.pdf#page=183), with diagonalizability in the
-form of a basis of eigenvectors from [5.55(a)–(b), p. 165](https://linear.axler.net/LADR4e.pdf#page=179),
-for real or complex vector spaces. The extension to arbitrary fields is derived here. -/
+form of a basis of eigenvectors from
+[5.55(a)–(b), p. 165](https://linear.axler.net/LADR4e.pdf#page=179), for finite-dimensional real
+or complex vector spaces. The extension to arbitrary fields is derived here. -/
 theorem exists_eigenbasis_iff_minpoly_eq_prod_X_sub_C (T : End K V) :
     (∃ (b : Basis (Fin (finrank K V)) K V) (μ : Fin (finrank K V) → K),
       ∀ i, T.HasEigenvector (μ i) (b i)) ↔
