@@ -38,9 +38,9 @@ open scoped TensorProduct QuadraticAlgebra
 local notation "K" => QuadraticAlgebra ℚ (-6) 0
 local notation "J" => QuadraticAlgebra ℚ (-3) 0
 local notation "L" => QuadraticAlgebra K 2 0
-public instance : Fact (¬IsSquare (-6:ℚ)) := ⟨not_isSquare_of_neg (by norm_num)⟩
-public instance : Fact (¬IsSquare (-3:ℚ)) := ⟨not_isSquare_of_neg (by norm_num)⟩
-public instance : Fact (¬IsSquare (2:K)) := by
+public instance bmsnInst1 : Fact (¬IsSquare (-6:ℚ)) := ⟨not_isSquare_of_neg (by norm_num)⟩
+public instance bmsnInst2 : Fact (¬IsSquare (-3:ℚ)) := ⟨not_isSquare_of_neg (by norm_num)⟩
+public instance bmsnInst3 : Fact (¬IsSquare (2:K)) := by
   constructor; rintro ⟨x,h⟩
   have r := congrArg QuadraticAlgebra.re h; have i := congrArg QuadraticAlgebra.im h
   norm_num at r i
@@ -51,9 +51,9 @@ public instance : Fact (¬IsSquare (2:K)) := by
     obtain ⟨n,hn⟩ := Rat.isSquare_natCast_iff.mp (show IsSquare ((2:ℕ):ℚ) from sq)
     have small : n≤1 := by nlinarith
     interval_cases n <;> contradiction
-private instance : NumberField K := NumberField.of_module_finite ℚ K
-private instance : NumberField J := NumberField.of_module_finite ℚ J
-private instance : NumberField L := NumberField.of_module_finite K L
+private instance bmsnInst4 : NumberField K := NumberField.of_module_finite ℚ K
+private instance bmsnInst5 : NumberField J := NumberField.of_module_finite ℚ J
+private instance bmsnInst6 : NumberField L := NumberField.of_module_finite K L
 private lemma thetaSq : (ω : K)^2 = -6 := by rw [sq,omega_mul_omega_eq_mk]; ext <;> norm_num
 private lemma coords (x : K) (hx : IsIntegral ℤ x) : ∃ a b : ℤ, x.re=a ∧ x.im=b := by
   have sf' : Squarefree (-6:ℤ) := by
