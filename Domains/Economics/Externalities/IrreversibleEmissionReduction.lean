@@ -32,7 +32,8 @@ flow of social benefit is `-θ M²`. Emissions are `E₀` until a policy is adop
 fall to zero at the sunk cost `K = k E₀`. The value functions before and after adoption solve two
 Bellman equations, with value matching and smooth pasting at the adoption boundary `θ*(M)`. When
 the pollutant does not decay, `δ = 0`, both equations have explicit solutions; those before
-adoption hold exactly when their exponents solve a characteristic equation.
+adoption solve it exactly when their coefficient is zero or their exponents solve a characteristic
+equation.
 
 ## Main definitions
 
@@ -129,8 +130,7 @@ where the subscripts denote partial derivatives.
 Source: introduced here, for the Bellman equation (31) of R. S. Pindyck, "Optimal timing problems
 in environmental economics", Journal of Economic Dynamics and Control 26(9–10) (2002), 1677–1697
 (the version read: the published version on the author's site): Section 3 (p. 1689), which is
-stated there for the value function of the no-adopt region, with no domain or regularity
-stated. -/
+stated there for the value function in the no-adopt region, where $\theta < \theta^*(M)$. -/
 def SolvesNoAdoptBellman (W : ℝ → ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 (Function.uncurry W) (Ioi 0 ×ˢ univ) ∧
   ∀ θ, 0 < θ → ∀ M, P.r * W θ M = socialBenefit θ M +
@@ -148,7 +148,7 @@ where the subscripts denote partial derivatives.
 Source: introduced here, for the Bellman equation (32) of R. S. Pindyck, "Optimal timing problems
 in environmental economics", Journal of Economic Dynamics and Control 26(9–10) (2002), 1677–1697
 (the version read: the published version on the author's site): Section 3 (p. 1689), which is
-stated there for the value function of the adopt region, with no domain or regularity stated. -/
+stated there for the value function in the adopt region, where $\theta \ge \theta^*(M)$. -/
 def SolvesAdoptBellman (W : ℝ → ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 (Function.uncurry W) (Ioi 0 ×ˢ univ) ∧
   ∀ θ, 0 < θ → ∀ M, P.r * W θ M = socialBenefit θ M -
@@ -159,8 +159,9 @@ def SolvesAdoptBellman (W : ℝ → ℝ → ℝ) : Prop :=
 /-- **Bellman system of the adoption problem.** In the model of the optimal timing of an
 irreversible emission reduction, functions $W^N$ and $W^A$ and a boundary $\theta^*(M)$ solve the
 Bellman system of the adoption problem if $W^N$ solves the Bellman equation of the no-adopt region,
-$W^A$ that of the adopt region, $W^A(0, M) = W^N(0, M) = 0$ for every $M$, and, for every $M$,
-$\theta^*(M) > 0$ and
+$W^A$ that of the adopt region, $W^A(0, M) = W^N(0, M) = 0$ and $W^A(\theta, M) \to 0$ and
+$W^N(\theta, M) \to 0$ as $\theta \to 0^+$ for every $M$, and, for every $M$, $\theta^*(M) > 0$
+and
 $$W^N(\theta^*(M), M) = W^A(\theta^*(M), M) - K, \qquad
 W^N_\theta(\theta^*(M), M) = W^A_\theta(\theta^*(M), M), \qquad
 W^N_M(\theta^*(M), M) = W^A_M(\theta^*(M), M),$$
@@ -169,11 +170,15 @@ where $K = k E_0$ is the sunk cost and the subscripts denote partial derivatives
 Source: introduced here, for the Bellman system (31)–(37) of R. S. Pindyck, "Optimal timing
 problems in environmental economics", Journal of Economic Dynamics and Control 26(9–10) (2002),
 1677–1697 (the version read: the published version on the author's site): Section 3
-(pp. 1689–1690), which is stated there for the value functions of the stopping problem, with
-$\theta^*(M)$ the free boundary above which the policy is adopted. -/
+(pp. 1689–1690), which is stated there for the value functions of the stopping problem, each
+equation in its region, split at the free boundary $\theta^*(M)$ above which the policy is
+adopted, with derivatives continuous at $\theta^*(M)$; here both equations are required at every
+$\theta > 0$, a stronger, global form, and the boundary conditions (33) and (34) are required as
+limits as $\theta \to 0^+$ as well as values at $\theta = 0$. -/
 def IsBellmanSolution (WN WA : ℝ → ℝ → ℝ) (θstar : ℝ → ℝ) : Prop :=
-  P.SolvesNoAdoptBellman WN ∧ P.SolvesAdoptBellman WA ∧ (∀ M, WA 0 M = 0) ∧
-    (∀ M, WN 0 M = 0) ∧ ∀ M, 0 < θstar M ∧
+  P.SolvesNoAdoptBellman WN ∧ P.SolvesAdoptBellman WA ∧
+    (∀ M, WA 0 M = 0 ∧ Tendsto (fun θ => WA θ M) (𝓝[>] 0) (𝓝 0)) ∧
+    (∀ M, WN 0 M = 0 ∧ Tendsto (fun θ => WN θ M) (𝓝[>] 0) (𝓝 0)) ∧ ∀ M, 0 < θstar M ∧
       WN (θstar M) M = WA (θstar M) M - P.k * P.E₀ ∧
       deriv (fun t => WN t M) (θstar M) = deriv (fun t => WA t M) (θstar M) ∧
       deriv (fun m => WN (θstar M) m) M = deriv (fun m => WA (θstar M) m) M
@@ -288,25 +293,26 @@ end Shape
 
 /-- **Bellman solutions for adopting emission reduction when the pollutant does not decay.** In the
 model of the optimal timing of an irreversible emission reduction with no natural decay of the
-pollutant, $\delta = 0$:
-1. the function
-   $$W^A(\theta, M) = -\frac{\theta M^2}{r - \alpha} - \frac{\sigma_2^2\theta}{(r - \alpha)^2}$$
-   solves the Bellman equation of the adopt region;
-2. for constants $a$, $\gamma$ and $\eta$, the function
-   $$W^N(\theta, M) = a\,\theta^\gamma e^{\eta M} - \frac{\theta M^2}{r - \alpha}
-   - \frac{2\beta^2 E_0^2\theta}{(r - \alpha)^3} - \frac{2\beta E_0\theta M}{(r - \alpha)^2}
-   - \frac{\sigma_2^2\theta}{(r - \alpha)^2}$$
-   solves the Bellman equation of the no-adopt region if and only if $a = 0$ or
-   $$r = \alpha\gamma + \tfrac12\sigma_1^2\gamma(\gamma - 1) + \tfrac12\sigma_2^2\eta^2
-   + \beta E_0\eta.$$
+pollutant, $\delta = 0$, let
+$$W^A(\theta, M) = -\frac{\theta M^2}{r - \alpha} - \frac{\sigma_2^2\theta}{(r - \alpha)^2}$$
+and, for constants $a$, $\gamma$ and $\eta$,
+$$W^N(\theta, M) = a\,\theta^\gamma e^{\eta M} - \frac{\theta M^2}{r - \alpha}
+- \frac{2\beta^2 E_0^2\theta}{(r - \alpha)^3} - \frac{2\beta E_0\theta M}{(r - \alpha)^2}
+- \frac{\sigma_2^2\theta}{(r - \alpha)^2}.$$
+Then:
+1. $W^A$ solves the Bellman equation of the adopt region;
+2. $W^N$ solves the Bellman equation of the no-adopt region if and only if $a = 0$ or
+
+$$r = \alpha\gamma + \tfrac12\sigma_1^2\gamma(\gamma - 1) + \tfrac12\sigma_2^2\eta^2
++ \beta E_0\eta.$$
 
 Source: derived here, for equations (38)–(40) of R. S. Pindyck, "Optimal timing problems in
 environmental economics", Journal of Economic Dynamics and Control 26(9–10) (2002), 1677–1697 (the
 version read: the published version on the author's site): Section 3.1 (pp. 1690–1691), which are
 stated there with $W^N = \theta^\gamma G(M) - \cdots$ for an unknown $G$, the homogeneous solution
 $a\theta^\gamma e^{\eta M}$ and the characteristic equation (40) obtained by substituting it, and
-with the third term of (39) printed over $(r - \alpha)^2$, where the source's (41) and (42) carry
-$(r - \alpha)^3$, the denominator with which $W^N$ solves the equation. -/
+with $(r - \alpha)^2$ in the third term of (39) and $(r - \alpha)^3$ in the corresponding terms of
+(41) and (42). -/
 theorem Model.bellmanSolutions_noDecay (P : Model) (hδ : P.δ = 0) :
     P.SolvesAdoptBellman
         (fun θ M => -(θ * M ^ 2) / (P.r - P.α) - P.σ₂ ^ 2 * θ / (P.r - P.α) ^ 2) ∧
