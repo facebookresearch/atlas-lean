@@ -134,14 +134,15 @@ theorem card_vertices_grow {n : ℕ} {net g : Arcs} {e : ℕ × ℕ} (hg : canGr
     (vertices n (e :: g)).toFinset.card = (vertices n g).toFinset.card + 1 := by
   have ht : e.1 ∉ vertices n g := by
     intro hmem
-    have hn := (Bool.and_eq_true.mp (Bool.and_eq_true.mp (Bool.and_eq_true.mp hg).1).1).2
-    simpa only [List.contains_iff_mem.mpr hmem, Bool.not_true, Bool.false_eq_true] using hn
+    have hn := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp hg).1).1).2
+    rw [List.contains_iff_mem.mpr hmem] at hn
+    exact Bool.noConfusion hn
   have hh : e.2 ∈ vertices n g := by
-    simpa only [List.contains_iff_mem] using (Bool.and_eq_true.mp (Bool.and_eq_true.mp hg).1).2
+    exact List.contains_iff_mem.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp hg).1).2
   have hs : (vertices n (e :: g)).toFinset = insert e.1 (vertices n g).toFinset := by
     ext v
     have hv : v ∈ vertices n (e :: g) ↔ v = e.1 ∨ v = e.2 ∨ v ∈ vertices n g := by
-      simp [vertices, or_comm, or_left_comm, or_assoc]
+      simp [vertices, or_comm, or_left_comm]
     simp only [List.mem_toFinset, Finset.mem_insert, hv]
     aesop
   rw [hs, Finset.card_insert_of_notMem (by simpa using ht)]
@@ -263,6 +264,35 @@ def agreementAtCuts (n : ℕ) (g h : Arcs) (strict : Bool) (a b : ℕ) : Bool :=
   (displayedAtCut n g a).any fun d => treeChild (vertices n d) d &&
     (!strict || uniqueRootSource d) && right.any (labelledIso n d)
 
+/-- A specified leaf-labelled digraph `d` is an agreement digraph of binary networks `g,h`
+on `n` taxa if a root- and label-preserving copy of its entire disjoint union occurs as a
+phylogenetic digraph of each. The two embeddings and their cut sizes are independent.
+
+Sources: Kelk, Linz and Semple, §§3–5, https://doi.org/10.37236/13976. -/
+def IsAgreementDigraph (n : ℕ) (g h d : Arcs) : Prop :=
+  (∃ a, (displayedAtCut n g a).any (labelledIso n d) = true) ∧
+  (∃ b, (displayedAtCut n h b).any (labelledIso n d) = true)
+
+/-- For rooted binary networks on `n` taxa, a specified agreement digraph is tree-child if
+in the smoothed digraph itself every non-leaf has a tree or leaf child. The presence of a
+unary subdivision in an embedding does not make its suppressed parent tree-child.
+
+Sources: Kelk, Linz and Semple, §§3 and 5, https://doi.org/10.37236/13976. -/
+def IsAgreementTreeChildDigraph (n : ℕ) (g h d : Arcs) : Prop :=
+  IsAgreementDigraph n g h d ∧ treeChild (vertices n d) d = true
+
+/-- A successful comparison at cut sizes `a,b` yields an actual tree-child agreement digraph
+on the same `n` taxa, even when the additional unique-source restriction was imposed.
+
+Sources: Kelk, Linz and Semple, §§3 and 5, https://doi.org/10.37236/13976; derived here. -/
+theorem exists_agreement_of_agreementAtCuts {n a b : ℕ} {g h : Arcs} {strict : Bool}
+    (hw : agreementAtCuts n g h strict a b = true) : ∃ d, IsAgreementTreeChildDigraph n g h d := by
+  obtain ⟨d, hd, hw⟩ := List.any_eq_true.mp hw
+  obtain ⟨hc, hr⟩ := Bool.and_eq_true_iff.mp hw
+  have hi : d.isPerm d = true := List.isPerm_iff.mpr (List.Perm.refl _)
+  have hrefl : labelledIso n d d = true := by simp [labelledIso, hi]
+  exact ⟨d, ⟨⟨a, List.any_eq_true.mpr ⟨d, hd, hrefl⟩⟩, b, hr⟩, (Bool.and_eq_true_iff.mp hc).1⟩
+
 /-- For two rooted binary tree-child networks on `n` taxa, every agreement tree-child digraph
 with cut sizes `a,b` and a unique source in its root component is admitted with the same cut
 sizes when only the published root condition is imposed.
@@ -273,8 +303,8 @@ theorem agreementAtCuts_of_uniqueRootSource {n a b : ℕ} {g h : Arcs}
   unfold agreementAtCuts at hw ⊢
   obtain ⟨d, hd, hw⟩ := List.any_eq_true.mp hw
   refine List.any_eq_true.mpr ⟨d, hd, ?_⟩
-  exact Bool.and_eq_true.mpr ⟨Bool.and_eq_true.mpr
-    ⟨(Bool.and_eq_true.mp (Bool.and_eq_true.mp hw).1).1, rfl⟩, (Bool.and_eq_true.mp hw).2⟩
+  exact Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr
+    ⟨(Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp hw).1).1, rfl⟩, (Bool.and_eq_true_iff.mp hw).2⟩
 
 /-- For two binary tree-child networks on `n` taxa, test whether some agreement tree-child
 digraph has total cut size `w`, by considering every split `a + b = w`. Set `strict` only
@@ -364,6 +394,7 @@ def fiveLeafNetwork (above : Bool) : Arcs :=
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 0 in
+-- The kernel checks finite edge cuts and all smaller feasible weights by reduction.
 /-- Both five-leaf presentations are binary tree-child networks. Over the published agreement
 tree-child digraphs their minimum cut-size sum is two; imposing a unique source in the root
 component changes it to four. This distinguishes the definitions, not the truth of Theorem 1.
@@ -376,12 +407,12 @@ theorem fiveLeaf_separation :
     agreementMinimum 5 (fiveLeafNetwork false) (fiveLeafNetwork true) true = 4 := by
   refine ⟨by decide, by decide, ?_, ?_⟩
   · apply agreementMinimum_eq (w := 2)
-    · decide +kernel
+    · exact List.any_eq_true.mpr ⟨1, by decide, by decide +kernel⟩
     · intro j hj
       have h : j = 0 ∨ j = 1 := by omega
       rcases h with rfl | rfl <;> decide +kernel
   · apply agreementMinimum_eq (w := 4)
-    · decide +kernel
+    · exact List.any_eq_true.mpr ⟨2, by decide, by decide +kernel⟩
     · intro j hj
       have h : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
       rcases h with rfl | rfl | rfl | rfl <;> decide +kernel

@@ -40,4 +40,17 @@ example : (displayedAtCut 5 (fiveLeafNetwork false) 1).any (labelledIso 5 shared
     (displayedAtCut 5 (fiveLeafNetwork true) 1).any (labelledIso 5 sharedPiece) = true := by
   constructor <;> decide +kernel
 
+-- Move the incoming arc of source 9 from the edge 7 → 8 to the edge 0 → 6.
+example : Sequence 5 (fiveLeafNetwork false) (fiveLeafNetwork true) 2 := by
+  apply Sequence.regraft (h := fiveLeafNetwork false) (w := 0)
+  · exact Sequence.nil (by decide) (by decide)
+  · decide
+  · exact ⟨(11, 9), by decide, by decide, by decide, (0, 6), by decide, 11,
+      by decide, by decide, by decide⟩
+
+-- A triangle above two leaves loses its reticulation by deleting one arc.
+example : DeletesReticulation 2 [(0, 3), (3, 4), (3, 5), (4, 1), (4, 5), (5, 2)]
+    [(0, 3), (3, 1), (3, 2)] := ⟨(4, 5), by decide, by decide, by decide, by decide,
+      by decide, by decide⟩
+
 end Phylogenetics.SNPR
