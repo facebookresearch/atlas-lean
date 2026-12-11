@@ -9,3 +9,4 @@
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](mem-sobolev-wk.md)
 - [Hölder space $C^{r,\alpha}(\mathbb{R}^n)$](mem-holder.md)
 - [Sobolev embedding theorem (Morrey regime)](sobolev-embedding.md)
+- [Smooth representative from all local Sobolev orders](smooth-representative-from-all-local-sobolev-orders.md)
