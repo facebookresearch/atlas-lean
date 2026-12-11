@@ -83,11 +83,12 @@ $\alpha|S|$ distinct checks. Every nonzero $x\in C$ has weight strictly larger t
 least $\alpha\Delta\lfloor B\rfloor/c$. Consequently $d(C)$ is at least the ceiling of the
 second bound, with infinite distance allowed for the zero code.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.4, Theorem 11.4.4, pp. 216–217, and §11.7, Exercise 11.13(1),
-p. 230. Finite subset selection uses the integer cutoff; the strengthened bound admits
-equality. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.4, Theorem 11.4.4, pp. 216–217, proves the binary bound >γn.
+Section 11.7, Exercise 11.13(1), p. 230, asks for the strict improvement >αγnΔ/c. Here the
+finite arbitrary-field bound is >B and ≥αΔ⌊B⌋/c, not a strict improvement at the second
+threshold. -/
 theorem leftTannerCode_distance_of_expansion (port : R → Fin d ↪ L) (D : LinearCode F (Fin d))
     {c Δ : ℕ} (hc : 0 < c) (hΔ : 0 < Δ) (hD : (Δ : ℕ∞) ≤ D.minDist)
     (hreg : ∀ i : L, #{p : R × Fin d | port p.1 p.2 = i} = c) {B α : ℝ} (hB : 0 ≤ B)
