@@ -39,9 +39,8 @@ $2\sum_b m_b\sum_i D_{bi}^2\le-\sum_b m_b\log m_b$. Logs are natural and zero-ma
 messages contribute zero.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Corollary 6.8, p. 81, with Fact 6.4, p. 79.
-The squared-distance and per-message forms imply the source's mean-distance bound. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem message_posterior_drift {A B : Type*} [Fintype A] [DecidableEq A]
     [Fintype B] (n : ℕ) (p : Fin n → A → ℝ) (p0 : ∀ i a, 0 ≤ p i a)
     (p1 : ∀ i, ∑ a, p i a = 1) (m : B → ℝ) (m0 : ∀ b, 0 ≤ m b)
