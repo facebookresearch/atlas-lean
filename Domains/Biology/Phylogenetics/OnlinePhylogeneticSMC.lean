@@ -186,11 +186,12 @@ theorem inverseEssFraction_tendsto_of_moments {I : Type*} {l : Filter I} {K : I 
     Tendsto (fun m ↦ (K m : ℝ) / effectiveSampleSize (w m)) l (𝓝 (b / a ^ 2)) := by
   apply (h₂.div (h₁.pow 2) (pow_ne_zero _ ha)).congr
   intro m
+  change ((∑ i, w m i ^ 2) / (K m : ℝ)) / (((∑ i, w m i) / (K m : ℝ)) ^ 2) = _
   simp only [effectiveSampleSize, div_pow, div_div_eq_mul_div]
   congr 1
   by_cases hk : (K m : ℝ) = 0
   · simp [hk]
-  · rw [sq, ← mul_assoc, div_mul_cancel₀ _ hk, mul_comm]
+  · rw [sq (K m : ℝ), ← mul_assoc, div_mul_cancel₀ _ hk, mul_comm]
 
 /-- For parent and child reference measures `μ,ν`, assume that the raw child target vanishes
 `ν`-almost everywhere where the raw parent/proposal product does. Integrating the weight
