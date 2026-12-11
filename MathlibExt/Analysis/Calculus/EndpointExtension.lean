@@ -7,10 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Extend
-public import Mathlib.Topology.Order.ExtendFrom
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.UniformSpace.HeineCantor
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Extend
+import Mathlib.Topology.Order.ExtendFrom
 
 /-!
 # Extending real functions to interval endpoints
