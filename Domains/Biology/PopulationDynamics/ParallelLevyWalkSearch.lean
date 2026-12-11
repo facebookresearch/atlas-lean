@@ -33,14 +33,7 @@ open scoped ENNReal
 
 namespace ParallelLevyWalk
 
-private abbrev Site := ℤ × ℤ
-
-private def rotate (q : Fin 4) (x y : ℤ) : Site :=
-  match q.val with
-  | 0 => (x, y)
-  | 1 => (-y, x)
-  | 2 => (-x, -y)
-  | _ => (y, -x)
+local notation "Site" => ℤ × ℤ
 
 /-- **Positive jump-phase trace.** For distance `d = n + 1`, quarter turn `q`, second endpoint
 coordinate `j < d` before rotation, and one Boolean tie breaker per step, return the `d`
@@ -56,7 +49,12 @@ def directTrace (n : ℕ) (q : Fin 4) (j : Fin (n + 1)) (bits : Fin (n + 1) → 
     let m := i * j.val
     let r := 2 * (m % (n + 1))
     let y := m / (n + 1) + if n + 1 < r ∨ (r = n + 1 ∧ bits h = true) then 1 else 0
-    rotate q ((i : ℤ) - y) y
+    let x := (i : ℤ) - y
+    match q.val with
+    | 0 => (x, y)
+    | 1 => (-(y : ℤ), x)
+    | 2 => (-x, -(y : ℤ))
+    | _ => (y, -x)
 
 /-- Every positive phase with arbitrary quarter turn, endpoint index and tie bits lasts exactly
 `n + 1` time steps, counting intermediate sites and the endpoint but not the starting site.
@@ -66,24 +64,38 @@ Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004
     (bits : Fin (n + 1) → Bool) : (directTrace n q j bits).length = n + 1 := by
   simp [directTrace]
 
-private noncomputable def fairCode (A : Type*) [Fintype A] [Nonempty A] : PMF A :=
-  PMF.ofFintype (fun _ => (Fintype.card A : ℝ≥0∞)⁻¹) (by
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    exact ENNReal.mul_inv_cancel (by exact_mod_cast Fintype.card_ne_zero) (by simp))
+/-- **Law of one relative phase.** For `a > 1`, sample the lazy power-law distance. A zero draw
+produces `[0]`; at positive distance `d`, sample the quarter turn, endpoint index, and `d` bits
+uniformly and return the corresponding direct trace. At `a ≤ 1` always return `[0]`.
 
-private noncomputable def phase (a : ℝ) : PMF (List Site) :=
-  if ha : 1 < a then (lazyPowerLaw a ha).bind fun
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Def. 3.4. -/
+noncomputable def phase (a : ℝ) : PMF (List Site) := by
+  let fair (A : Type) [Fintype A] [Nonempty A] : PMF A :=
+    PMF.ofFintype (fun _ => (Fintype.card A : ℝ≥0∞)⁻¹) (by
+      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      exact ENNReal.mul_inv_cancel (by exact_mod_cast Fintype.card_ne_zero) (by simp))
+  exact if ha : 1 < a then (lazyPowerLaw a ha).bind fun
     | 0 => PMF.pure [0]
-    | n + 1 => (fairCode (Fin 4 × Fin (n + 1) × (Fin (n + 1) → Bool))).map
+    | n + 1 => (fair (Fin 4 × Fin (n + 1) × (Fin (n + 1) → Bool))).map
         fun c => directTrace n c.1 c.2.1 c.2.2
   else PMF.pure [0]
 
-private noncomputable def history (a : ℝ) : ℕ → PMF (List Site)
+/-- For real `a` and natural `n`, the law of the time-ordered positions after the successive
+unit steps in the first `n` independent phases from the origin. The origin at time zero is not
+listed. Each later phase is translated by the previous endpoint. For `a ≤ 1` all positions are zero.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Def. 3.4. -/
+noncomputable def history (a : ℝ) : ℕ → PMF (List Site)
   | 0 => PMF.pure []
   | n + 1 => (phase a).bind fun p => (history a n).map fun rest =>
       p ++ rest.map (fun x => p.getLastD 0 + x)
 
-private noncomputable def trial (a : ℝ) (z : Site) (t : ℕ) : PMF Bool :=
+/-- For real `a`, lattice target `z` and natural `t`, the Boolean observation of whether `z`
+appears among the origin and the first `t` unit steps. Sampling `t` phases suffices since even
+a zero jump consumes one step. For `a ≤ 1` the walk stays at zero.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Def. 3.7. -/
+noncomputable def trial (a : ℝ) (z : Site) (t : ℕ) : PMF Bool :=
   (history a t).map fun xs => decide (z ∈ (0 :: xs.take t))
 
 /-- **Single-walker hit probability by a deadline.** For real exponent `a > 1`, lattice target

@@ -28,30 +28,30 @@ open Filter ParallelLevyWalk
 
 namespace ParallelLevyWalk
 
-private abbrev Shell (n : ℕ) (z : ℤ × ℤ) := z.1.natAbs + z.2.natAbs = n
+local notation "Shell" => fun (n : ℕ) (z : ℤ × ℤ) => z.1.natAbs + z.2.natAbs = n
 
-private abbrev Lower (a : ℝ) (time denom : ℕ → ℝ) : Prop :=
+local notation "Lower" => fun (a : ℝ) (time denom : ℕ → ℝ) =>
   ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ᶠ n in atTop, ∀ z, Shell n z →
     c / denom n ≤ hitBy a z ⌊C * time n⌋₊
 
-private abbrev Early (a : ℝ) (time : ℕ → ℝ) (bound : ℕ → ℕ → ℝ) : Prop :=
+local notation "Early" => fun (a : ℝ) (time : ℕ → ℝ) (bound : ℕ → ℕ → ℝ) =>
   ∀ B > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ z, Shell n z → ∀ t : ℕ,
     n ≤ t → (t : ℝ) ≤ B * time n → hitBy a z t ≤ C * bound n t
 
-private abbrev Ever (a : ℝ) (bound : ℕ → ℝ) : Prop :=
+local notation "Ever" => fun (a : ℝ) (bound : ℕ → ℝ) =>
   ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ z, Shell n z → ∀ t : ℕ, hitBy a z t ≤ C * bound n
 
-private abbrev Fast (a : ℝ) (k : ℕ → ℕ) (time : ℕ → ℝ) : Prop :=
+local notation "Fast" => fun (a : ℝ) (k : ℕ → ℕ) (time : ℕ → ℝ) =>
   ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ n in atTop, ∀ z, Shell n z →
     parallelMiss a z ⌊C * time n⌋₊ (k n) ≤ Real.exp (-(A * Real.log n))
 
-private abbrev Dominates (k : ℕ → ℕ) (scale : ℕ → ℝ) : Prop :=
+local notation "Dominates" => fun (k : ℕ → ℕ) (scale : ℕ → ℝ) =>
   ∀ B > (0 : ℝ), ∀ᶠ n in atTop, B * scale n ≤ k n
 
-private abbrev Admissible (n k : ℕ) : Prop :=
+local notation "Admissible" => fun (n k : ℕ) =>
   Real.log n ^ 6 ≤ (k : ℝ) ∧ (k : ℝ) ≤ n * Real.log n ^ 4
 
-private abbrev balance (n k : ℕ) : ℝ := 3 - Real.log k / Real.log n
+local notation "balance" => fun (n k : ℕ) => 3 - Real.log k / Real.log n
 
 /-- **Superdiffusive single walker.** Fix `2 < a < 3`. Uniformly over targets at Manhattan
 radius `ℓ → ∞`, hit probability is at least `c/(ℓ^(3-a) log² ℓ)` by `C ℓ^(a-1)` steps,

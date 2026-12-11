@@ -24,30 +24,25 @@ open scoped ENNReal
 
 namespace ProbabilityTheory
 
-private noncomputable def weight (a : ℝ) (n : ℕ) : ℝ≥0∞ :=
-  ENNReal.ofReal ((((n + 1 : ℕ) : ℝ) ^ a)⁻¹)
-
-private noncomputable def positivePart (a : ℝ) (ha : 1 < a) : PMF ℕ :=
-  PMF.normalize (weight a) (by
-    intro h
-    have h₀ := (ENNReal.tsum_eq_zero.mp h) 0
-    simp [weight] at h₀) (by
-    have hs := (summable_nat_add_iff 1).2 (Real.summable_nat_rpow_inv.mpr ha)
-    exact hs.tsum_ofReal_ne_top)
-
 /-- **Lazy power-law distribution.** For real exponent `a > 1`, the mass at zero is `1/2` and the
 mass at each positive integer `d` is `d⁻ᵃ / (2 ∑_{j≥1} j⁻ᵃ)`.
 
 Sources: Clementi, d'Amore, Giakkoupis and Natale, *Search via Parallel Lévy Walks on ℤ²*,
 arXiv:2004.01562v6, Definition 3.3, equation (3). -/
-noncomputable def lazyPowerLaw (a : ℝ) (ha : 1 < a) : PMF ℕ :=
-  ⟨fun | 0 => 2⁻¹ | n + 1 => (2 : ℝ≥0∞)⁻¹ * positivePart a ha n,
-    by
-      apply CompleteLattice.summable.hasSum_iff.mpr
-      rw [tsum_eq_zero_add' CompleteLattice.summable]
-      change (2 : ℝ≥0∞)⁻¹ + (∑' n, (2 : ℝ≥0∞)⁻¹ * positivePart a ha n) = 1
-      rw [ENNReal.tsum_mul_left, PMF.tsum_coe, mul_one]
-      norm_num⟩
+noncomputable def lazyPowerLaw (a : ℝ) (ha : 1 < a) : PMF ℕ := by
+  let w (n : ℕ) := ENNReal.ofReal ((((n + 1 : ℕ) : ℝ) ^ a)⁻¹)
+  let p := PMF.normalize w (by
+    intro h
+    have h₀ := (tsum_eq_zero_iff.mp h) 0
+    simp [w] at h₀) (by
+      have hs := (summable_nat_add_iff 1).2 (Real.summable_nat_rpow_inv.mpr ha)
+      exact hs.tsum_ofReal_ne_top)
+  refine ⟨fun | 0 => 2⁻¹ | n + 1 => (2 : ℝ≥0∞)⁻¹ * p n, ?_⟩
+  apply CompleteLattice.summable.hasSum_iff.mpr
+  rw [tsum_eq_zero_add' CompleteLattice.summable]
+  change (2 : ℝ≥0∞)⁻¹ + (∑' n, (2 : ℝ≥0∞)⁻¹ * p n) = 1
+  rw [ENNReal.tsum_mul_left, PMF.tsum_coe, mul_one]
+  norm_num
 
 /-- For every real exponent `a > 1`, the probability of a zero draw is exactly `1/2`.
 
