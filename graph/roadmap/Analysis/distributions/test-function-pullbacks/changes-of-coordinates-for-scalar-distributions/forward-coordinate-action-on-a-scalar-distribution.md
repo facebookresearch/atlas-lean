@@ -15,6 +15,7 @@ The Jacobian is evaluated in the source coordinates and multiplies the test befo
 
 ## Proof depends on
 
+- [Inverse function theorem](../../../calculus-in-normed-spaces/inverse-function-theorem.md): a smooth bijection with nowhere vanishing Jacobian has a smooth inverse, so compact sets in the target pull back to compact sets in the source.
 - [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md): the inverse function theorem gives a smooth inverse, so tests supported in a fixed compact $K\subset V$ pull back to the compact $\Phi^{-1}(K)\subset U$. On this compact set the derivatives of the Jacobian weight and the coordinate map through any fixed order are bounded. The product and chain rules give continuity in the corresponding fixed-support seminorms.
 
 ## Sources
