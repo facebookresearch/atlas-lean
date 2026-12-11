@@ -39,7 +39,7 @@ open StatMech.Lattice
 private theorem lattice_ne_zero {d : ℕ} {v : Site d} (hv : v ∈ candFinset d 0) : v ≠ 0 := by
   rintro rfl
   rw [← neighborFinset_eq_candFinset, SimpleGraph.mem_neighborFinset] at hv
-  exact (hypercubicLattice d).loopless _ hv
+  exact hv.ne rfl
 
 private theorem lattice_neg_mem {d : ℕ} {v : Site d} (hv : v ∈ candFinset d 0) :
     -v ∈ candFinset d 0 := by
@@ -450,7 +450,7 @@ private theorem interfaces_nonempty {d : ℕ} (hd : 0 < d) {A : Finset (Site d)}
   refine ⟨(x, y), mem_interfaces.mpr ⟨hx, mem_candFinset_of_adj d x y (adj_candMap d x _), ?_⟩⟩
   intro hy
   have h := hmax y hy
-  simpa [y, candMap, shift] using h
+  simp [y, candMap, shift] at h
 
 /-- Rate-weighted sum of gain and loss payoffs for the biased voter model on `ℤᵈ`. Each unlike
 edge `(x,y)` contributes `r/(2d)` times the gain payoff at `A ∪ {y}` and `1/(2d)` times the
@@ -460,7 +460,8 @@ Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §§2.1, 2.4.
 -/
 noncomputable def voterJumpScore {d : ℕ} (r : ℝ) (A : Finset (Site d))
     (gain loss : Finset (Site d) → ℝ) : ℝ :=
-  ∑ e ∈ voterInterfaces A, r / (2 * d) * gain (insert e.2 A) + 1 / (2 * d) * loss (A.erase e.1)
+  ∑ e ∈ voterInterfaces A,
+    (r / (2 * d) * gain (insert e.2 A) + 1 / (2 * d) * loss (A.erase e.1))
 
 private theorem voterScore_card {d : ℕ} (r : ℝ) (A : Finset (Site d)) (g l : ℕ → ℝ) :
     voterJumpScore r A (fun S => g S.card) (fun S => l S.card) =
@@ -468,7 +469,7 @@ private theorem voterScore_card {d : ℕ} (r : ℝ) (A : Finset (Site d)) (g l :
   unfold voterJumpScore
   calc
     _ = ∑ _e ∈ voterInterfaces A,
-        r / (2 * d) * g (A.card + 1) + 1 / (2 * d) * l (A.card - 1) := by
+        (r / (2 * d) * g (A.card + 1) + 1 / (2 * d) * l (A.card - 1)) := by
       apply sum_congr rfl
       rintro ⟨x, y⟩ he
       obtain ⟨hx, _, hy⟩ := mem_interfaces.mp he
