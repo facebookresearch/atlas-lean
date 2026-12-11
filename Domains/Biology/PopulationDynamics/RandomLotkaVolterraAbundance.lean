@@ -83,18 +83,17 @@ Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, §3.3, Propositio
 the fixed-point proof is derived here and does not require growth to be nonnegative. -/
 theorem existsUnique_equilibrium (A : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
     (hA : ‖A‖ < 1) : ∃! x, IsEquilibrium A r x := by
-  let F (u : EuclideanSpace ℝ (Fin n)) := (WithLp.toLp 2 r + Matrix.toEuclideanCLM A u)⁺
+  let L := Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) A
+  let F (u : EuclideanSpace ℝ (Fin n)) := (WithLp.toLp 2 r + L u)⁺
   have hF : ContractingWith ‖A‖₊ F := by
     refine ⟨hA, LipschitzWith.of_dist_le_mul fun u v => ?_⟩
     calc
-      dist (F u) (F v) ≤ dist (WithLp.toLp 2 r + Matrix.toEuclideanCLM A u)
-          (WithLp.toLp 2 r + Matrix.toEuclideanCLM A v) := by
+      dist (F u) (F v) ≤ dist (WithLp.toLp 2 r + L u) (WithLp.toLp 2 r + L v) := by
         simpa only [NNReal.coe_one, one_mul] using lipschitzWith_posPart.dist_le_mul
-          (WithLp.toLp 2 r + Matrix.toEuclideanCLM A u)
-          (WithLp.toLp 2 r + Matrix.toEuclideanCLM A v)
+          (WithLp.toLp 2 r + L u) (WithLp.toLp 2 r + L v)
       _ ≤ _ := by
         rw [dist_add_left]
-        exact (Matrix.toEuclideanCLM A).lipschitz.dist_le_mul u v
+        exact L.lipschitz.dist_le_mul u v
   have hfix (x : Fin n → ℝ) : IsEquilibrium A r x ↔ Function.IsFixedPt F (WithLp.toLp 2 x) := by
     rw [isEquilibrium_iff_fixedPoint]
     constructor
@@ -117,7 +116,7 @@ if and only if it equals the equilibrium selected for that matrix and growth vec
 Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, §3.3, Proposition 3. -/
 theorem isEquilibrium_iff_eq {A : Matrix (Fin n) (Fin n) ℝ} {r x : Fin n → ℝ}
     (hA : ‖A‖ < 1) : IsEquilibrium A r x ↔ x = equilibrium A r := by
-  rw [equilibrium, dif_pos hA]
+  rw [equilibrium, dite_eq_left hA]
   have h := existsUnique_equilibrium A r hA
   exact ⟨fun hx => h.unique hx h.exists.choose_spec, fun hx => hx ▸ h.exists.choose_spec⟩
 
@@ -133,13 +132,14 @@ Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, (5)–(6); derive
 by conditioning on the growth rate. -/
 theorem inputLaw_apply (μ : ProbabilityMeasure ℝ) (s : ℝ) {S : Set ℝ} (hS : MeasurableSet S) :
     (inputLaw μ s : Measure ℝ) S =
-      ∫⁻ r, gaussianReal r ⟨s ^ 2, sq_nonneg s⟩ S ∂(μ : Measure ℝ) := by
+      ∫⁻ r, gaussianReal r (NNReal.mk (s ^ 2) (sq_nonneg s)) S ∂(μ : Measure ℝ) := by
   change (((μ : Measure ℝ).prod (gaussianReal 0 1)).map (fun p : ℝ × ℝ => s * p.2 + p.1)) S = _
   have hm : Measurable (fun p : ℝ × ℝ => s * p.2 + p.1) := by fun_prop
   rw [Measure.map_apply hm hS, Measure.prod_apply (hm hS)]
   apply lintegral_congr
   intro r
-  have h : (gaussianReal 0 1).map (fun z => s * z + r) = gaussianReal r ⟨s ^ 2, sq_nonneg s⟩ := by
+  have h : (gaussianReal 0 1).map (fun z => s * z + r) =
+      gaussianReal r (NNReal.mk (s ^ 2) (sq_nonneg s)) := by
     rw [show (fun z : ℝ => s * z + r) = (· + r) ∘ (s * ·) from rfl,
       ← Measure.map_map (by fun_prop) (by fun_prop), gaussianReal_map_const_mul,
       gaussianReal_map_add_const, mul_zero, zero_add, mul_one]
