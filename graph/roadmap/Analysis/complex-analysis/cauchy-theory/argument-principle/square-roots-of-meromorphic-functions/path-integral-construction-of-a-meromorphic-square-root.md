@@ -23,7 +23,8 @@ It defines a holomorphic function on $U$ satisfying $g(z)^2=f(z)$ there. The log
 
 ## Proof depends on
 
-- [The exponential product law](../../../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): for one-by-one complex matrices, adding a period of $2\pi i$ to the exponent does not affect the exponential once its exponential is one.
+- [Exponential sheaf sequence and the first Chern class](../../../../../AlgebraicGeometry/hodge-theory/algebraic-cycles-and-lefschetz/exponential-sheaf-sequence-and-first-chern-class.md): the scalar exponential has kernel $2\pi i\mathbb Z$, so changes of the half-integral by these periods leave $g$ unchanged; this does not require a logarithm of $f$ on all of $U$.
+- [Winding numbers vanish near infinity](../../winding-numbers-of-closed-piecewise-c1-paths/eventually-winding-number-eq-zero.md): the nonzero winding region of a comparison loop is bounded; simple connectivity of $D$ makes the winding zero off $D$.
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): on a small closed disc in the complement the logarithmic derivative has a convergent power series.
 - [Fundamental theorem of contour integration](../../contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): a local primitive computes the integral over the final straight segment.
 - [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiate the exponential of the local primitive.
@@ -31,7 +32,7 @@ It defines a holomorphic function on $U$ satisfying $g(z)^2=f(z)$ there. The log
 
 ## Expansion
 
-Attach path connectivity after removing the discrete zeros and poles, the $4\pi i\mathbb Z$ period calculation on their complement, and the $2\pi i$ period of the exponential used in §9.5, proof of Theorem 9.14, printed p. 101 (argument principle, §7.8, Theorem 7.12).
+Attach piecewise smooth path connectivity after deletion of the locally finite divisor, the signed-order argument principle for arbitrary comparison loops giving $4\pi i\mathbb Z$ periods (pp. 79–80, 101), and the termwise local primitive of $f'/f$ on the small disc used on p. 102.
 
 ## Sources
 
