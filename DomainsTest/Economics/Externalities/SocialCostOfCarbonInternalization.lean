@@ -19,8 +19,8 @@ import Mathlib.Tactic.NormNum
 marginal damages `α = (1, 2)`, so that the global social cost of carbon is `3`, the efficient
 emissions are `(2, 4)` and the Nash equilibrium is `(6, 6)`. The conjectures `γ = (2, 1/2)` make
 both countries choose their efficient emissions, while `γ₁ = 1` does not; the gains from moving to
-the efficient emissions add up to a positive total; and for two identical countries with benefit
-`6 log x` and damage `1` each country gains. -/
+the efficient emissions add up to a positive total, while without transfers the first country
+loses; and for two identical countries with benefit `6 log x` and damage `1` each country gains. -/
 
 open Set MathlibExt.GameTheory MathlibExt.Economics.SocialCostOfCarbon
 
@@ -102,11 +102,14 @@ example : IsMaxOn (fun y => benefit 0 y - damage 0 * y - damage 0 * (1 * y + 0))
 private def nash : ∀ _ : Fin 2, Ioi (0 : ℝ) := fun _ => ⟨6, by norm_num⟩
 
 -- Moving from the Nash equilibrium `(6, 6)` to the efficient emissions `(2, 4)`, the countries'
--- gains add up to a positive total, and balanced transfers make both countries gain.
-example : 0 < ∑ i, (netBenefit benefit damage i ![2, 4] -
+-- gains add up to a positive total, balanced transfers make both countries gain, and without them
+-- the first country loses while the second gains.
+example : (0 < ∑ i, (netBenefit benefit damage i ![2, 4] -
       netBenefit benefit damage i (fun j => nash j)) ∧
     ∃ τ : Fin 2 → ℝ, ∑ i, τ i = 0 ∧ ∀ i, 0 < netBenefit benefit damage i ![2, 4] -
-      netBenefit benefit damage i (fun j => nash j) + τ i := by
+      netBenefit benefit damage i (fun j => nash j) + τ i) ∧
+    netBenefit benefit damage 0 ![2, 4] - netBenefit benefit damage 0 ![6, 6] < 0 ∧
+    0 < netBenefit benefit damage 1 ![2, 4] - netBenefit benefit damage 1 ![6, 6] := by
   have hmain := efficient_and_nash_emissions (B := benefit) (α := damage) (U := fun _ => Ioi 0)
     (fun _ => isOpen_Ioi) (fun _ => convex_Ioi 0) (fun _ => nonempty_Ioi)
     differentiableOn_benefit strictAntiOn_deriv_benefit
@@ -121,9 +124,10 @@ example : 0 < ∑ i, (netBenefit benefit damage i ![2, 4] -
     (hmain.2.2.1.1 nash).2 fun i => by
       rw [deriv_benefit i (by norm_num [nash])]
       fin_cases i <;> norm_num [nash, damage]
-  exact (netBenefit_efficient_sub_nash (fun _ => isOpen_Ioi) (fun _ => convex_Ioi 0)
+  have h := (netBenefit_efficient_sub_nash (fun _ => isOpen_Ioi) (fun _ => convex_Ioi 0)
     (fun _ => nonempty_Ioi) differentiableOn_benefit strictAntiOn_deriv_benefit damage_pos hx heff
     hnash).2.2
+  exact ⟨h.1, h.2.2.2.1.trans_lt h.2.2.2.2.1, h.2.2.2.2.2.2.trans_eq h.2.2.2.2.2.1.symm⟩
 
 /-- The benefit `6 log x` of each of two identical countries. -/
 private noncomputable def benefit₀ (_ : Fin 2) (x : ℝ) : ℝ := 6 * Real.log x
