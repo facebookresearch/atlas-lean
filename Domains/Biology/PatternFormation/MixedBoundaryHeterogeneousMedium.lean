@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.LinearCombination
 
 /-! # Eliminating the exterior layer of an activator–inhibitor system
@@ -214,5 +215,137 @@ theorem mixedBoundaryLimit {k L x : ℕ → ℝ} {u p v q : ℕ → ℝ → ℝ}
   apply (deviation_le (hk n) (h n) hn (hx n)).trans_lt
   apply (div_lt_iff₀ (hk n)).2
   linarith [(div_lt_iff₀ hε).mp hkn]
+
+/-- Classical interior steady equations on a physical interval ending at the interface `0`.
+`a < 0` is its left endpoint; no boundary condition there is needed for interface elimination.
+`D > 0` is the inhibitor diffusivity, while the activator diffusivity is one.
+The two reaction terms along the profiles are continuous on `[a,0]`.
+On `[a,0]`, `u' = p`, `p' = -f(u,v)`, `v' = q`, and `q' = -g(u,v)/D`, with derivatives
+one-sided at the endpoints. Thus `p` and `D q` are the two diffusive normal derivatives
+weighted by their diffusivities, in the same increasing coordinate on both sides.
+Sources: Krause et al., *Isolating Patterns in Open Reaction–Diffusion Systems*, §2.1,
+Eq. (12), doi:10.1007/s11538-021-00913-4; classical interval formulation. -/
+def IsInteriorSteady (a D : ℝ) (f g : ℝ → ℝ → ℝ) (u p v q : ℝ → ℝ) : Prop :=
+  a < 0 ∧ 0 < D ∧ ContinuousOn (fun x => f (u x) (v x)) (Icc a 0) ∧
+    ContinuousOn (fun x => g (u x) (v x)) (Icc a 0) ∧ ∀ x ∈ Icc a 0,
+      HasDerivWithinAt u (p x) (Icc a 0) x ∧
+      HasDerivWithinAt p (-f (u x) (v x)) (Icc a 0) x ∧
+      HasDerivWithinAt v (q x) (Icc a 0) x ∧
+      HasDerivWithinAt q (-g (u x) (v x) / D) (Icc a 0) x
+
+/-- Integral balance across the two layers, written without any interface trace equality.
+For the inner profiles `u,v`, outer profiles `U,V` and their increasing-coordinate slopes
+`p,q,P,Q`, the net concentration increments from `a` to `L` equal the integrals of the slopes
+on the two pieces. The net increments of `p` and `D q` equal the integrated negative reactions:
+`-f(u,v)` and `-g(u,v)` inside, `ρ(U-R)` and zero outside. These are the four balances in the
+absence of a point source or a jump in concentration. The interval application has `a < 0 < L`.
+Sources: Krause et al., *Isolating Patterns in Open Reaction–Diffusion Systems*, §2.1,
+Eqs. (6)–(8), (12), doi:10.1007/s11538-021-00913-4; one-dimensional integral balance. -/
+def HasLayerBalance (a L D ρ R : ℝ) (f g : ℝ → ℝ → ℝ) (u p v q U P V Q : ℝ → ℝ) : Prop :=
+  U L - u a = (∫ x in a..0, p x) + (∫ x in 0..L, P x) ∧
+  P L - p a = (∫ x in a..0, -f (u x) (v x)) + (∫ x in 0..L, ρ * (U x - R)) ∧
+  V L - v a = (∫ x in a..0, q x) + (∫ x in 0..L, Q x) ∧
+  D * Q L - D * q a = ∫ x in a..0, -g (u x) (v x)
+
+private theorem integrate_slope {a b : ℝ} {F J : ℝ → ℝ} (hab : a ≤ b)
+    (hF : ∀ x ∈ Icc a b, HasDerivWithinAt F (J x) (Icc a b) x)
+    (hJ : ContinuousOn J (Icc a b)) : (∫ x in a..b, J x) = F b - F a :=
+  intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab
+    (fun x hx => (hF x hx).continuousWithinAt)
+    (fun x hx => (hF x ⟨hx.1.le, hx.2.le⟩).hasDerivAt (Icc_mem_nhds hx.1 hx.2))
+    (hJ.intervalIntegrable_of_Icc hab)
+
+/-- On piecewise classical steady profiles, the whole-interval balances are equivalent to
+continuity of both concentrations and both normal fluxes across the interface at `0`.
+The interior on `[a,0]` has `a < 0`, `D > 0`, continuous reactions along the profiles,
+`u' = p`, `p' = -f(u,v)`, `v' = q`, `D q' = -g(u,v)`.
+The exterior on `[0,L]` has `L > 0`, `U' = P`, `P' = ρ(U-R)`, `V' = Q`, `Q' = 0`, and
+`P(L) = Q(L) = 0`. Endpoint derivatives on either interval are one-sided.
+Fluxes are compared in the same orientation, with weights one and `D`, respectively.
+Sources: Krause et al., *Isolating Patterns in Open Reaction–Diffusion Systems*, §2.1,
+flux matching around (7), doi:10.1007/s11538-021-00913-4;
+the interval equivalence is derived here. -/
+theorem layerBalance_iff_traces {a L D ρ R : ℝ} {f g : ℝ → ℝ → ℝ} {u p v q U P V Q : ℝ → ℝ}
+    (hi : IsInteriorSteady a D f g u p v q) (he : IsSteadyLayer ρ R L U P V Q) :
+    HasLayerBalance a L D ρ R f g u p v q U P V Q ↔
+      U 0 = u 0 ∧ P 0 = p 0 ∧ V 0 = v 0 ∧ D * Q 0 = D * q 0 := by
+  obtain ⟨ha, hD, hf, hg, di⟩ := hi
+  obtain ⟨hL, _, _, de⟩ := he
+  have iU := integrate_slope ha.le (fun x hx => (di x hx).1)
+    (fun x hx => (di x hx).2.1.continuousWithinAt)
+  have iP := integrate_slope ha.le (fun x hx => (di x hx).2.1) hf.neg
+  have iV := integrate_slope ha.le (fun x hx => (di x hx).2.2.1)
+    (fun x hx => (di x hx).2.2.2.continuousWithinAt)
+  have dflux (x : ℝ) (hx : x ∈ Icc a 0) :
+      HasDerivWithinAt (fun y => D * q y) (-g (u x) (v x)) (Icc a 0) x := by
+    apply ((di x hx).2.2.2.const_mul D).congr_deriv
+    field_simp
+  have iQ := integrate_slope ha.le dflux hg.neg
+  have eU := integrate_slope hL.le (fun x hx => (de x hx).1)
+    (fun x hx => (de x hx).2.1.continuousWithinAt)
+  have cU : ContinuousOn U (Icc 0 L) := fun x hx => (de x hx).1.continuousWithinAt
+  have eP := integrate_slope hL.le (fun x hx => (de x hx).2.1)
+    (continuousOn_const.mul (cU.sub continuousOn_const))
+  have eV := integrate_slope hL.le (fun x hx => (de x hx).2.2.1)
+    (fun x hx => (de x hx).2.2.2.continuousWithinAt)
+  have eQ := eq_of_zero_slope (fun x hx => (de x hx).2.2.2)
+    (right_mem_Icc.mpr hL.le) (left_mem_Icc.mpr hL.le)
+  unfold HasLayerBalance
+  rw [iU, iP, iV, iQ, eU, eP, eV, eQ]
+  constructor <;> rintro ⟨h₁, h₂, h₃, h₄⟩ <;> exact ⟨by linarith, by linarith,
+    by linarith, by linarith⟩
+
+/-- An interior steady solution extends across the interface to a reflecting exterior satisfying
+all four integral balances if and only if it satisfies the Robin–Neumann boundary conditions.
+The interior on `[a,0]` has `a < 0`, `D > 0`, continuous reactions along the profiles,
+`u' = p`, `p' = -f(u,v)`, `v' = q`, `D q' = -g(u,v)`.
+`k > 0` is the square root of the exterior relaxation rate.
+`L > 0` is the exterior width.
+Then an exterior with `U'' = k²(U-R)`, `V'' = 0` and a reflecting wall matches the interior
+precisely when `p(0) = -k tanh(kL)(u(0)-R)` and `q(0) = 0`. No inhibitor value is prescribed.
+Sources: Krause et al., *Isolating Patterns in Open Reaction–Diffusion Systems*, §2.1,
+Eqs. (7)–(12), doi:10.1007/s11538-021-00913-4; the finite-width equivalence is derived here. -/
+theorem exists_balancedExtension_iff {a L D k R : ℝ} {f g : ℝ → ℝ → ℝ} {u p v q : ℝ → ℝ}
+    (hi : IsInteriorSteady a D f g u p v q) (hk : 0 < k) (hL : 0 < L) :
+    (∃ U P V Q : ℝ → ℝ, IsSteadyLayer (k ^ 2) R L U P V Q ∧
+      HasLayerBalance a L D (k ^ 2) R f g u p v q U P V Q) ↔
+      p 0 = -k * Real.tanh (k * L) * (u 0 - R) ∧ q 0 = 0 := by
+  rw [← exists_steadyLayer_iff (b := v 0) hk hL]
+  constructor
+  · rintro ⟨U, P, V, Q, he, hb⟩
+    obtain ⟨hu, hp, hv, hq⟩ := (layerBalance_iff_traces hi he).mp hb
+    exact ⟨U, P, V, Q, he, hu, hp, hv, mul_left_cancel₀ hi.2.1.ne' hq⟩
+  · rintro ⟨U, P, V, Q, he, hu, hp, hv, hq⟩
+    exact ⟨U, P, V, Q, he, (layerBalance_iff_traces hi he).mpr
+      ⟨hu, hp, hv, congrArg (D * ·) hq⟩⟩
+
+/-- Mixed boundary limit for the *interior* traces of balanced two-layer solutions.
+For every `n`, the interior profile on `[a,0]` satisfies the classical steady equations with
+`a < 0`, `D > 0` and continuous reaction terms along the profile.
+`kₙ > 0` for every `n`.
+Each interior solution has a reflecting exterior of positive width `Lₙ`, relaxation `kₙ²`
+toward the same `R`, and zero inhibitor curvature, satisfying all four whole-interval balances.
+`kₙ → ∞` as `n → ∞`.
+`kₙ Lₙ ≥ 1` eventually.
+The interior slopes obey `|pₙ(0)| ≤ M` eventually, for a fixed real `M`.
+Then the interior activator values at the interface tend to `R`, and every interior inhibitor
+slope there is zero. This asserts a trace limit, not convergence of the interior profiles.
+Sources: Krause et al., *Isolating Patterns in Open Reaction–Diffusion Systems*, §2.1,
+Eqs. (7)–(12), doi:10.1007/s11538-021-00913-4; interval trace formulation derived here. -/
+theorem interiorMixedBoundaryLimit {a D R M : ℝ} {f g : ℝ → ℝ → ℝ} {k L : ℕ → ℝ}
+    {u p v q : ℕ → ℝ → ℝ} (hi : ∀ n, IsInteriorSteady a D f g (u n) (p n) (v n) (q n))
+    (hk : ∀ n, 0 < k n)
+    (hext : ∀ n, ∃ U P V Q : ℝ → ℝ, IsSteadyLayer (k n ^ 2) R (L n) U P V Q ∧
+      HasLayerBalance a (L n) D (k n ^ 2) R f g (u n) (p n) (v n) (q n) U P V Q)
+    (hk_top : Tendsto k atTop atTop) (hL : ∀ᶠ n in atTop, 1 ≤ k n * L n)
+    (hM : ∀ᶠ n in atTop, |p n 0| ≤ M) :
+    Tendsto (fun n => u n 0) atTop (𝓝 R) ∧ ∀ n, q n 0 = 0 := by
+  choose U P V Q he hb using hext
+  have tr n := (layerBalance_iff_traces (hi n) (he n)).mp (hb n)
+  have hP : ∀ᶠ n in atTop, |P n 0| ≤ M := hM.mono fun n hn => (tr n).2.1 ▸ hn
+  obtain ⟨hu, hq⟩ := mixedBoundaryLimit (x := fun _ => 0) hk he hk_top hL hP
+    (fun n => left_mem_Icc.mpr (he n).1.le)
+  exact ⟨hu.congr (fun n => (tr n).1), fun n =>
+    (mul_left_cancel₀ (hi n).2.1.ne' (tr n).2.2.2).symm.trans (hq n)⟩
 
 end Biology.HeterogeneousBoundaryLayer
