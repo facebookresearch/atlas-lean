@@ -27,7 +27,7 @@ State the obstruction for the tree/torus construction before coding. Prove the c
 
 ## Sources
 
-- [Comparator statement: `OAI.TreeEdit.binary_lower_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinaryEditLower.lean#L49-L57)
+- [Claimed statement: `OAI.TreeEdit.binary_lower_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinaryEditLower.lean#L49-L57)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/099.md)
 - [Equivalent tree-based comparator endpoint (length-zero excluded by cardinality)](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TreeEdit.lean)
 - [Equivalent binary-torus statement on equal-length lists](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TreeEdit.lean#L46-L48).

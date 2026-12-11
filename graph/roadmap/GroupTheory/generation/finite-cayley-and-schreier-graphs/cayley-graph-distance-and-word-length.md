@@ -11,12 +11,12 @@ $$\mathrm{diam}\bigl(\mathrm{Cay}(G, S)\bigr) = \max_{x \in G} d_S(1, x) = \min\
 ## Depends on
 
 - [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
-- [Word distance of a finite subset of a group](../../geometric-group-theory/hilbert-space-compression/word-dist.md)
+- [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/hilbert-space-compression/word-dist.md)
 
 ## Proof depends on
 
 - [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
-- [Word distance of a finite subset of a group](../../geometric-group-theory/hilbert-space-compression/word-dist.md)
+- [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/hilbert-space-compression/word-dist.md)
 - [Finite Cayley graphs are vertex-transitive](cayley-graph-vertex-transitivity.md)
 - [Connected components and connectedness criterion for finite Cayley graphs](cayley-graph-connectedness-criterion.md)
 

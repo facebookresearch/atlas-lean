@@ -115,47 +115,9 @@ private lemma aux_hasFPowerSeries_f (A : ℕ → ℝ) (R : ℝ) (f : ℝ → ℝ
     (hf : ∀ x : ℝ, |x| < R → HasSum (fun n : ℕ => A (n + 1) * x ^ (n + 1) / (↑(n + 1) : ℝ)) (f x))
     (rNN : NNReal) (hr : (rNN : ℝ) = R / 2) :
     HasFPowerSeriesOnBall f (FormalMultilinearSeries.ofScalars ℝ
-      (fun m => if m = 0 then 0 else A m / (m : ℝ))) 0 ((rNN : NNReal) : ENNReal) := by
-  have hpos2 : (0:ℝ) < R / 2 := by linarith
-  have hy0 : |R / 2| < R := by
-    rw [abs_of_pos hpos2]; linarith
-  have hsum := (hf (R / 2) hy0).summable
-  obtain ⟨C, hC⟩ := aux_summable_bounded _ hsum
-  have hnorm : ‖(R / 2 : ℝ)‖ = R / 2 := by
-    rw [Real.norm_eq_abs, abs_of_pos hpos2]
-  have hrNNle : (rNN : NNReal) ≤ (FormalMultilinearSeries.ofScalars ℝ
-      (fun m => if m = 0 then 0 else A m / (m : ℝ))).radius := by
-    apply FormalMultilinearSeries.le_radius_of_bound _ (max C 0)
-    intro m
-    rw [FormalMultilinearSeries.ofScalars_norm]
-    by_cases hm : m = 0
-    · subst hm
-      simp only [ite_true, norm_zero, zero_mul]
-      exact le_max_right _ _
-    · obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
-      have hne : n + 1 ≠ 0 := by omega
-      have hif : (if n + 1 = 0 then (0:ℝ) else A (n + 1) / ((n + 1 : ℕ):ℝ)) =
-          A (n + 1) / ((n + 1 : ℕ):ℝ) := by
-        simp only [hne, ↓reduceIte]
-      have hN : ‖(((n + 1 : ℕ)):ℝ)‖ = ((n + 1 : ℕ):ℝ) := by
-        rw [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
-      rw [hif, hr]
-      have e : ‖A (n + 1) / ((n + 1 : ℕ):ℝ)‖ * (R / 2) ^ (n + 1) =
-          ‖A (n + 1) * (R / 2) ^ (n + 1) / ((n + 1 : ℕ):ℝ)‖ := by
-        simp only [norm_div, norm_mul, norm_pow, hnorm, hN]
-        ring
-      rw [e]
-      exact le_trans (hC n) (le_max_left _ _)
-  apply HasFPowerSeriesOnBall.mk hrNNle _ _
-  · rw [ENNReal.coe_pos]
-    have hposNN : (0:ℝ) < (rNN : ℝ) := by rw [hr]; linarith
-    exact_mod_cast hposNN
-  · intro y hy
-    have hyR : |y| < R := aux_eball_abs R hR y rNN hr hy
-    have hfy := aux_hasSum_shift A y (f y) (hf y hyR)
-    rw [zero_add]
-    refine hfy.congr_fun fun n => ?_
-    rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul]
+      (fun m => if m = 0 then 0 else A m / (m : ℝ))) 0 ((rNN : NNReal) : ENNReal) :=
+  aux_hasFPowerSeries_p (fun m => if m = 0 then 0 else A m / (m : ℝ)) R f hR
+    (fun x hx => aux_hasSum_shift A x (f x) (hf x hx)) rNN hr
 
 private lemma aux_coeff (c : ℕ → ℝ) (F : ℝ → ℝ) (rNN : NNReal)
     (hP : HasFPowerSeriesOnBall F (FormalMultilinearSeries.ofScalars ℝ c) 0
