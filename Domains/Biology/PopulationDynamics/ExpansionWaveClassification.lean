@@ -239,7 +239,7 @@ theorem cubicProfile_velocity {D g : ℝ} (hD : 0 < D) (hg : 0 < g) (θ z : ℝ)
   rw [hd', hdd, hs, hrel]
   ring
 
-local notation "β(" a "," b ")" => (Complex.betaIntegral ((a : ℝ) : ℂ) ((b : ℝ) : ℂ)).re
+private noncomputable abbrev betaMoment (a b : ℝ) : ℝ := (Complex.betaIntegral a b).re
 
 /-- The cubic front diffusion and rate of heterozygosity loss, in that order, in the
 first-order perturbation formula with constant noise amplitudes `γn, γf` and no migration
@@ -254,12 +254,12 @@ https://doi.org/10.1073/pnas.1715737115. -/
 noncomputable def cubicFluctuations (D g N γn γf θ : ℝ) : ℝ × ℝ :=
   let k := √(g / (2 * D))
   let x := -2 * θ
-  (γn / (2 * N * k) * β(1 - 2 * x, 2 * x + 4) / β(1 - x, x + 3) ^ 2,
-   γf * k / N * β(1 - 2 * x, 2 * x + 2) / β(1 - x, x + 1) ^ 2)
+  (γn / (2 * N * k) * betaMoment (1 - 2 * x) (2 * x + 4) / betaMoment (1 - x) (x + 3) ^ 2,
+   γf * k / N * betaMoment (1 - 2 * x) (2 * x + 2) / betaMoment (1 - x) (x + 1) ^ 2)
 
 private lemma beta_gamma {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    β(a,b) = Gamma a * Gamma b / Gamma (a + b) := by
-  rw [Complex.betaIntegral_eq_Gamma_mul_div _ _ ha hb, ← Complex.ofReal_add,
+    betaMoment a b = Gamma a * Gamma b / Gamma (a + b) := by
+  rw [betaMoment, Complex.betaIntegral_eq_Gamma_mul_div _ _ ha hb, ← Complex.ofReal_add,
     Complex.Gamma_ofReal, Complex.Gamma_ofReal, Complex.Gamma_ofReal,
     ← Complex.ofReal_mul, ← Complex.ofReal_div, Complex.ofReal_re]
 
@@ -267,10 +267,10 @@ private lemma beta_gamma {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 -- used only for x > −1; its doubled argument may lie below −1 in the strong Allee case.
 private lemma beta_values {x : ℝ} (hl : -2 < x) (hu : x < 1) (hx : x ≠ 0) (h1 : x + 1 ≠ 0) :
     let m := x * π / sin (π * x)
-    (0 < x + 1 → β(1-x,x+1) = m) ∧
-    β(1-x,x+2) = (x + 1) / 2 * m ∧
-    β(1-x,x+3) = (x + 2) * (x + 1) / 6 * m ∧
-    β(1-x,x+4) = (x + 3) * (x + 2) * (x + 1) / 24 * m := by
+    (0 < x + 1 → betaMoment (1-x) (x+1) = m) ∧
+    betaMoment (1-x) (x+2) = (x + 1) / 2 * m ∧
+    betaMoment (1-x) (x+3) = (x + 2) * (x + 1) / 6 * m ∧
+    betaMoment (1-x) (x+4) = (x + 3) * (x + 2) * (x + 1) / 24 * m := by
   dsimp only
   have hm : Gamma (1 - x) * Gamma (x + 1) = x * π / sin (π * x) := by
     rw [Gamma_add_one hx, mul_left_comm, mul_comm (Gamma (1 - x)), Gamma_mul_Gamma_one_sub]
@@ -281,14 +281,15 @@ private lemma beta_values {x : ℝ} (hl : -2 < x) (hu : x < 1) (hx : x ≠ 0) (h
     convert Gamma_add_one (by linarith : x + 2 ≠ 0) using 1 <;> ring_nf
   have g4 : Gamma (x + 4) = (x + 3) * Gamma (x + 3) := by
     convert Gamma_add_one (by linarith : x + 3 ≠ 0) using 1 <;> ring_nf
+  have hp0 : 0 < 1 - x := by linarith
   refine ⟨fun hp => ?_, ?_, ?_, ?_⟩
-  · rw [beta_gamma (by linarith) hp, show 1 - x + (x + 1) = 2 by ring]
+  · rw [beta_gamma hp0 hp, show 1 - x + (x + 1) = 2 by ring]
     norm_num [Real.Gamma_ofNat_eq_factorial, hm]
-  · rw [beta_gamma (by linarith) (by linarith), show 1 - x + (x + 2) = 3 by ring, g2, ← hm]
+  · rw [beta_gamma hp0 (by linarith : 0 < x + 2), show 1 - x + (x + 2) = 3 by ring, g2, ← hm]
     norm_num [Real.Gamma_ofNat_eq_factorial] <;> ring
-  · rw [beta_gamma (by linarith) (by linarith), show 1 - x + (x + 3) = 4 by ring, g3, g2, ← hm]
+  · rw [beta_gamma hp0 (by linarith : 0 < x + 3), show 1 - x + (x + 3) = 4 by ring, g3, g2, ← hm]
     norm_num [Real.Gamma_ofNat_eq_factorial] <;> ring
-  · rw [beta_gamma (by linarith) (by linarith), show 1 - x + (x + 4) = 5 by ring,
+  · rw [beta_gamma hp0 (by linarith : 0 < x + 4), show 1 - x + (x + 4) = 5 by ring,
       g4, g3, g2, ← hm]
     norm_num [Real.Gamma_ofNat_eq_factorial] <;> ring
 
@@ -325,12 +326,16 @@ theorem cubicFluctuations_eq {D g N θ : ℝ} (hD : 0 < D) (hg : 0 < g) (hN : 0 
   have hx : x ≠ 0 := mul_ne_zero (by norm_num) hz
   have hl' : -1 < x := by dsimp [x]; linarith
   have hu' : x < 1 / 2 := by dsimp [x]; linarith
-  have hm : x ≠ -(1 / 2) := by dsimp [x]; contrapose! hq; linarith
+  have hm : x ≠ -(1 / 2) := by
+    intro h
+    apply hq
+    dsimp [x] at h
+    linarith
   obtain ⟨hs, hc⟩ := trig_regular hl' hu' hx hm
   obtain ⟨h1, -, h3, -⟩ := beta_values (by linarith only [hl'] : -2 < x) (by linarith) hx
     (by linarith)
   obtain ⟨-, h2, -, h4⟩ := beta_values (by linarith only [hl'] : -2 < 2 * x) (by linarith)
-    (mul_ne_zero (by norm_num) hx) (by contrapose! hm; linarith)
+    (mul_ne_zero (by norm_num) hx) (fun h => hm (by linarith))
   have hs2 : sin (π * (2 * x)) = 2 * sin (π * x) * cos (π * x) := by
     rw [show π * (2 * x) = 2 * (π * x) by ring, sin_two_mul]
   have ht : tan (2 * π * θ) = -(sin (π * x) / cos (π * x)) := by
@@ -341,7 +346,8 @@ theorem cubicFluctuations_eq {D g N θ : ℝ} (hD : 0 < D) (hg : 0 < g) (hN : 0 
   have hb : x + 2 ≠ 0 := by linarith
   have ha' : 1 - θ ≠ 0 := by linarith
   have hb' : 1 - 2 * θ ≠ 0 := by linarith
-  change (_ * β(1-2*x,2*x+4) / β(1-x,x+3) ^ 2, _ * β(1-2*x,2*x+2) / β(1-x,x+1) ^ 2) = _
+  change (_ * betaMoment (1 - 2*x) (2*x + 4) / betaMoment (1-x) (x+3) ^ 2,
+    _ * betaMoment (1 - 2*x) (2*x + 2) / betaMoment (1-x) (x+1) ^ 2) = _
   rw [h1 (by linarith), h3, h2, h4, hs2, ht, hinv]
   apply Prod.ext <;> dsimp only <;>
     field_simp [hs, hc, hx, ha, hb, ha', hb', hz, hk.ne', pi_pos.ne', hN.ne'] <;>
