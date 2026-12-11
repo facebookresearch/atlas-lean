@@ -2021,9 +2021,8 @@ theorem driveTap_state {m k : ℕ} {lo hi η : ℚ} (h₀ : 0 < lo) (h₁ : hi <
   unfold driveTap
   apply hold
   rw [tappedChain_fst, chain_eval h₀ h₁ _ _ _ (bounded _).1 (bounded _).2]
-  change (⟨0, 0, stateTrain lo hi η (decide (r.src < r.dst))
-    (trainLength m r.src r.dst) (lo + r.src.val * η)⟩ : StateCells) = target
-  rw [stateTrain_spec (Nat.le_of_lt_succ r.src.isLt) (Nat.le_of_lt_succ r.dst.isLt) hη hh]
+  exact congrArg (fun w => (⟨0, 0, w⟩ : StateCells))
+    (stateTrain_spec (Nat.le_of_lt_succ r.src.isLt) (Nat.le_of_lt_succ r.dst.isLt) hη hh)
 
 /-- From a physical padding boundary with any residual upper signal `u`, inject any first
 pulse (quiet, regular, or ε). The entire subsequent probe frame, including all registered
