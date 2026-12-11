@@ -4,6 +4,7 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
+- [Reflected profiles for a Robin half-line wave](reflected-profiles-for-a-robin-half-line-wave.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
