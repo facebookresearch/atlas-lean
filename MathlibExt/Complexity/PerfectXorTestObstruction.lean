@@ -24,10 +24,12 @@ open scoped BigOperators
 chooses three query strings and a target sign from a finite uniform seed space, then asks
 whether the product of the three answers is the target. If each coordinate projection passes
 on every seed, every product of an odd number of distinct coordinate signs also
-passes on every seed, even if query positions coincide. At noise correlation
-$0\le\rho<1$, a parity on $k$ coordinates has stable influence $\rho^{\max\{k-1,0\}}$ on
-those coordinates and zero elsewhere. Here stable influence weights each squared Fourier
-coefficient containing the coordinate by $\rho$ to the power one less than its degree.
+passes on every seed, even if query positions coincide. For every real number $\rho$, each
+such product of $k$ coordinate signs has $\rho$-stable influence $\rho^{k-1}$ on each of its
+$k$ coordinates and $0$ on every other coordinate; here the $\rho$-stable influence of a
+coordinate $i$ on a function $f$ is the sum of $\rho^{|T|-1} \hat f(T)^2$ over the sets $T$
+of coordinates containing $i$, where $\hat f(T)$ is the Fourier coefficient of $f$ at $T$
+and $0^0 = 1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §7.4, Theorem 7.42 and its completeness discussion, pp. 192–195; §7.5,
