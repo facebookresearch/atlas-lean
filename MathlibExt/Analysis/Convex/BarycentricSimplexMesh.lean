@@ -24,7 +24,12 @@ Each ordering of the parent vertices gives one child. Its vertices are the centr
 successive nonempty prefixes. We treat the cells as closed geometric simplices and iterate
 this construction; no orientation or chain coefficients are involved.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.4, Lemma 5.4.5, pp. 109–111 (construction and geometric mesh bound). The real normed-space formulation is proved here.
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Lemma 5.4.5 and proof, pp. 109–111. For a geometric $n$-simplex of diameter $D$ the
+proof bounds the mesh after $m$ subdivisions by $(n/(n+1))^mD$. The permutation-indexed
+closed-cell cover and diameter estimate in a real normed space are proved here; the full
+face-intersection property is not asserted.
 -/
 
 @[expose] public section
@@ -86,7 +91,11 @@ private theorem sum_coeff (w : Idx n → ℝ) : ∑ j, coeff w j = ∑ i, w i :=
 /-- **Prefix centroids preserve affine independence.** If the ordered vertices $v_0,\ldots,v_n$
 are affinely independent, so are the means of the first $1,\ldots,n+1$ of them.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.4, Exercise 5.c(1), p. 110 (affine independence in the subdivision for Lemma 5.4.5); the real normed-space formulation is proved here. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Exercise 5.c(1), p. 110, asks the reader to verify affine independence of the prefix
+barycenters in a geometric subdivision. The independence proof for an affinely independent
+family in a real normed space is supplied here. -/
 theorem affineIndependent_prefix_centroids {v : Fin (n + 1) → E} (hv : AffineIndependent ℝ v) :
     AffineIndependent ℝ (fun j => (Finset.Iic j).centroid ℝ v) := by
   change AffineIndependent ℝ (prefixCenter v)
@@ -108,7 +117,11 @@ theorem affineIndependent_prefix_centroids {v : Fin (n + 1) → E} (hv : AffineI
 vertex indices of $S$, child vertex $j$ is the centroid of the face on indices
 $p(0),\ldots,p(j)$. The child has the same dimension as its parent.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.4, construction for Lemma 5.4.5 and Exercise 5.c, pp. 109–110 (prefix centroids and affine independence). -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, construction for Lemma 5.4.5, p. 109, indexes Euclidean child cells by permutations.
+Exercise 5.c, p. 110, asks for the independence and convex-hull verifications. The child
+simplex with its independence witness in a real normed space is constructed here. -/
 noncomputable def child (S : Simplex ℝ E n) (p : Equiv.Perm (Fin (n + 1))) : Simplex ℝ E n where
   points j := (Finset.Iic j).centroid ℝ (S.points ∘ p)
   independent := affineIndependent_prefix_centroids ((affineIndependent_equiv p).mpr S.independent)
@@ -196,7 +209,12 @@ exactly $S$. Every such cell has diameter at most $(n/(n+1))^m D$. Thus for each
 mesh tolerance, a single finite depth suffices for all cells. No face-intersection axiom is
 part of this assertion.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.4, Lemma 5.4.5 and proof, pp. 109–111 (arbitrarily fine barycentric subdivision and the geometric factor). The real normed-space version with explicit closed-cell coverage at each depth is proved here. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Lemma 5.4.5 and proof, pp. 109–111, give arbitrarily fine geometric subdivisions and the
+explicit mesh bound $(n/(n+1))^mD$. Exact coverage by these permutation-indexed closed cells
+at each depth, together with the estimate in a real normed space, is proved here without a
+face-intersection conclusion. -/
 theorem barycentric_mesh (S : Simplex ℝ E n) :
     (∀ m, (⋃ p, (descendant S m p).closedInterior) = S.closedInterior ∧
       ∀ p, Metric.diam (descendant S m p).closedInterior ≤
