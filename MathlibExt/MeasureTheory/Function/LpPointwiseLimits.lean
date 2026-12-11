@@ -14,7 +14,7 @@ import Mathlib.Data.Nat.Pairing
 import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
 
 /-!
-# Pointwise limits and convergence in the scalar $L^p$ spaces
+# Pointwise limits and convergence in $L^p$
 
 The subsequence principle identifies a pointwise limit when it exists almost everywhere.
 For $p=\infty$ the entire sequence converges uniformly away from a single null set. The
@@ -22,7 +22,7 @@ corresponding assertion for $L^1$ fails even for a sequence of nonnegative inter
 
 ## Further reading
 
-See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
 public section
@@ -35,11 +35,14 @@ open scoped ENNReal Topology
 variable {X E : Type*} [MeasurableSpace X] [NormedAddCommGroup E] {μ : Measure X}
 
 /-- **Identification of a pointwise limit from convergence in $L^p$.** Let $0<p\le\infty$ and
-let $f_n,f$ be $L^p$ functions on a measure space with values in a normed abelian group.
+let $f_n,f$ be $L^p$ functions from a measure space into a normed abelian group. Let $g$ be
+any function from that space into the same group.
 If $\|f_n-f\|_p\to0$ and $f_n(x)\to g(x)$ almost everywhere, then $g=f$ almost everywhere.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. For the scalar subsequence argument when $1\le p<\infty$, see
+Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, Propositions 10.2(2) and 10.5, pp.
+84–85.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem ae_eq_of_tendsto_lpNorm_sub_of_tendsto_ae {p : ℝ≥0∞} (hp : p ≠ 0)
     {F : ℕ → X → E} {f g : X → E} (hF : ∀ n, MemLp (F n) p μ) (hf : MemLp f p μ)
     (h : Tendsto (fun n ↦ lpNorm (F n - f) p μ) atTop (𝓝 0))
@@ -51,13 +54,14 @@ theorem ae_eq_of_tendsto_lpNorm_sub_of_tendsto_ae {p : ℝ≥0∞} (hp : p ≠ 0
   filter_upwards [hg, hk] with x hx hx'
   exact tendsto_nhds_unique (hx.comp hmono.tendsto_atTop) hx'
 
-/-- **Uniform convergence off one null set at the infinite exponent.** Suppose $f_n,f$ are
-functions into a normed abelian group on a measure space, and each $f_n-f$ is essentially
+/-- **Uniform convergence off one null set at the infinite exponent.**
+Let $(f_n)_{n\in\mathbb N}$ be a
+sequence of functions and $f$ a function on the same measure space, all with values in a normed
+abelian group. Suppose each $f_n-f$ is essentially
 bounded and almost everywhere strongly measurable. If $\|f_n-f\|_\infty\to0$, there is
 a measurable null set outside which $f_n$ tends uniformly to $f$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_null_tendstoUniformlyOn_of_tendsto_lpNorm_top {F : ℕ → X → E} {f : X → E}
     (hF : ∀ n, MemLp (F n - f) ∞ μ)
     (h : Tendsto (fun n ↦ lpNorm (F n - f) ∞ μ) atTop (𝓝 0)) :
@@ -98,13 +102,12 @@ private theorem spike_bound (n j : ℕ) :
       _ = _ := by field_simp; ring
   · simp [spike, hj, hn.le]
 
-/-- **A null sequence in $L^1[0,1]$ unbounded at every point.** For Lebesgue measure
-restricted to $[0,1]$ there is a sequence of integrable real functions whose $L^1$ norms
-converge to zero although at every $x\in[0,1]$ their values are unbounded above. The
+/-- **An $L^1$-null sequence unbounded above at every point of the closed unit interval.**
+For Lebesgue measure restricted to $[0,1]$ there is a sequence of integrable real functions whose
+$L^1$ norms converge to zero although at every $x\in[0,1]$ their values are unbounded above. The
 functions are represented on the real line with the restricted measure.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_integrable_tendsto_lpNorm_zero_unbounded_everywhere :
     ∃ F : ℕ → ℝ → ℝ, (∀ n, Integrable (F n) (volume.restrict (Icc (0 : ℝ) 1))) ∧
       Tendsto (fun n ↦ lpNorm (F n) 1 (volume.restrict (Icc (0 : ℝ) 1))) atTop (𝓝 0) ∧
