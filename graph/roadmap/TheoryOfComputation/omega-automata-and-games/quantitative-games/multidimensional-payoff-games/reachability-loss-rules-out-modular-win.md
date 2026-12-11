@@ -4,7 +4,7 @@ Let $G$ be an integer-vector reachability game with a starting vertex and an ini
 
 ## Proof sketch
 
-Chatterjee and Velner fix a player-2 strategy that avoids the reachability target and use it afresh on the local history of every invocation of $A_2$. A play stuck in $A_1$, or one that stays in the copy of $G$, loses a clock coordinate. If the calls keep returning, both players repeat the same local choices on each invocation. At the jump to $v^*$ the reachability vector is nonzero, so one of the first $2k$ coordinates (the vector and its negative, for a $k$-dimensional input) has negative total weight in the repeated period. Its mean payoff is negative.
+Chatterjee and Velner fix a player-2 strategy that avoids the reachability target and use it afresh on the local history of every invocation of $A_2$. A play stuck in $A_1$, or one that stays in the copy of $G$, loses a clock coordinate. If the play exits $A_1$, reaches $v^*$ and loops there forever, its mean payoff in coordinate $2k+1$ is $-1$, the weight of the self-loop in that coordinate in Figure 11. If the calls keep returning, both players repeat the same local choices on each invocation. At the jump to $v^*$ the reachability vector is nonzero, so one of the first $2k$ coordinates (the vector and its negative, for a $k$-dimensional input) has negative total weight in the repeated period. Its mean payoff is negative.
 
 ## Depends on
 
