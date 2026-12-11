@@ -37,9 +37,10 @@ private theorem hasDerivAt_exp_two_pi_I (t : ℝ) :
 $f:\mathbb R\to\mathbb C$, differentiable everywhere, with $f(0)=f(1)=0$ and $f'(t)\ne0$ for all
 $t\in[0,1]$; in particular $f(1)-f(0)=f'(\xi)(1-0)$ holds for no $\xi\in[0,1]$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.1.8(a), p. 143,
-https://www.jirka.org/ra/; the witness is differentiable on the whole line, which is stronger
-than differentiability on $[0,1]$. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
+11.1.8(a), p. 143, https://www.jirka.org/ra/; the witness is differentiable on the whole line,
+which is stronger than differentiability on $[0,1]$. The explicit exponential witness and its
+derivative formula are derived here. -/
 theorem exists_differentiable_eq_zero_eq_zero_deriv_ne_zero :
     ∃ f : ℝ → ℂ, Differentiable ℝ f ∧ f 0 = 0 ∧ f 1 = 0 ∧ ∀ t ∈ Icc (0 : ℝ) 1, deriv f t ≠ 0 := by
   refine ⟨fun t ↦ Complex.exp (2 * π * I * t) - 1, fun t ↦ ((hasDerivAt_exp_two_pi_I t).sub_const 1)
@@ -51,8 +52,9 @@ theorem exists_differentiable_eq_zero_eq_zero_deriv_ne_zero :
 /-- **No mean value theorem for integrals of complex-valued functions.** There is a continuous
 function $f:\mathbb R\to\mathbb C$ with $\int_0^1 f(t)\,dt=0$ and $f(t)\ne0$ for all $t\in[0,1]$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.1.9, p. 143,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
+11.1.9, p. 143, https://www.jirka.org/ra/. The whole-line continuous exponential witness and its
+integral computation are derived here. -/
 theorem exists_continuous_integral_eq_zero_ne_zero :
     ∃ f : ℝ → ℂ, Continuous f ∧ ∫ t in (0 : ℝ)..1, f t = 0 ∧ ∀ t ∈ Icc (0 : ℝ) 1, f t ≠ 0 := by
   refine ⟨fun t ↦ Complex.exp (2 * π * I * t), by fun_prop, ?_, fun t _ ↦ Complex.exp_ne_zero _⟩
