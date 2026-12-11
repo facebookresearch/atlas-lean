@@ -309,6 +309,26 @@ theorem two_le_rsprDist_of_restrictions_differ {ρ : Y} {T U : UnrootedBinaryTre
   two_le_reachIn_of_restrictions_differ hB hin hout
     (Nat.sInf_mem (show ({k | RSPRReachIn ρ k T U} : Set ℕ).Nonempty from hreach))
 
+/-- Two finite rooted binary trees with an auxiliary root leaf `ρ` have rSPR distance zero if
+all the clusters seen from `ρ` are the same. Equality here is up to label-preserving isomorphism,
+not equality of the chosen vertex types.
+
+Sources: Bordewich and Semple (2005), §2 (rooted distance); Semple and Steel (2003), §3.1
+(a labelled rooted tree is determined by its hierarchy). -/
+theorem rsprDist_zero_of_rootedClusterFamily_eq {ρ : Y} {T U : UnrootedBinaryTree Y}
+    (h : rootedClusterFamily ρ T = rootedClusterFamily ρ U) : rsprDist ρ T U = 0 := by
+  have mem (S : UnrootedBinaryTree Y) (C : Finset Y) :
+      (C : Set Y) ∈ rootedClusterFamily ρ S ↔ C ∈ clusterSet S ρ := by
+    refine ⟨?_, fun hm => ⟨C, hm, rfl⟩⟩
+    rintro ⟨D, hD, he⟩
+    exact Finset.coe_injective he ▸ hD
+  have eq : clusterSet T ρ = clusterSet U ρ := by
+    ext C
+    rw [← mem T, ← mem U, h]
+  have hzero : RSPRReachIn ρ 0 T U :=
+    ⟨fun _ => T, rfl, iso_of_clusterSet_eq ρ eq, fun i => Fin.elim0 i⟩
+  exact Nat.le_zero.mp (Nat.sInf_le (show 0 ∈ {k | RSPRReachIn ρ k T U} from hzero))
+
 end RootedDistance
 
 section AugmentedTrees
@@ -404,15 +424,29 @@ theorem exists_rootAugmentedTree (H : Set (Set X))
     · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa using hB⟩
     · simp [Finset.coe_map]
 
+/-- If two distinct vertices of a cluster graph are adjacent, then any augmented rooted trees on
+a finite taxon type representing them have ordinary rSPR distance one. Intermediate trees are
+not constrained to the display set in the definition of distance.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 and proof of Theorem 6.8; Bordewich and
+Semple (2005), §2. -/
+theorem rsprDist_eq_one_of_adj_augmented {P : Set (Set (Set X))} {H K : P}
+    {T U : UnrootedBinaryTree (Option X)}
+    (hT : rootedClusterFamily none T = rootAugmentedClusters H.1)
+    (hU : rootedClusterFamily none U = rootAugmentedClusters K.1)
+    (h : (clusterSPRGraph P).Adj H K) :
+    rsprDist none T U = 1 := by
+  have h' : (clusterSPRGraph Set.univ).Adj ⟨rootedClusterFamily none T, trivial⟩
+      ⟨rootedClusterFamily none U, trivial⟩ := by simpa only [hT, hU] using adj_augmented h
+  exact rsprDist_eq_one_of_clusterSPRGraph_adj h'
+
 private theorem step_of_adj_augmented {P : Set (Set (Set X))} {H K : P}
     {T U : UnrootedBinaryTree (Option X)}
     (hT : rootedClusterFamily none T = rootAugmentedClusters H.1)
     (hU : rootedClusterFamily none U = rootAugmentedClusters K.1)
     (h : (clusterSPRGraph P).Adj H K) :
     IsRSPRStep none T U := by
-  have h' : (clusterSPRGraph Set.univ).Adj ⟨rootedClusterFamily none T, trivial⟩
-      ⟨rootedClusterFamily none U, trivial⟩ := by simpa only [hT, hU] using adj_augmented h
-  have hd := rsprDist_eq_one_of_clusterSPRGraph_adj h'
+  have hd := rsprDist_eq_one_of_adj_augmented hT hU h
   let D : Set ℕ := {k | RSPRReachIn none k T U}
   change sInf D = 1 at hd
   have hD : D.Nonempty := by

@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.RootedClusterSPR
+import Mathlib.Data.Finset.Disjoint
+import Mathlib.Data.Fintype.Powerset
 
 open Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
@@ -29,7 +31,7 @@ private def H (b : Bool) : Set (Set X) := {A | ∃ C ∈ tree b, (C : Set X) = A
 
 -- Two rooted binary tree topologies, not just arbitrary set families.
 private theorem binary (b : Bool) : IsBinaryHierarchy Finset.univ (tree b) := by
-  cases b <;> unfold IsBinaryHierarchy <;> decide
+  cases b <;> simp only [IsBinaryHierarchy, Finset.nonempty_iff_ne_empty] <;> decide
 
 private theorem laminar (b : Bool) :
     ∀ C ∈ H b, ∀ D ∈ H b, C ⊆ D ∨ D ⊆ C ∨ Disjoint C D := by

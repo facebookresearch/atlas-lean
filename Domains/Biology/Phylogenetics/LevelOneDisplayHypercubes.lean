@@ -864,4 +864,52 @@ theorem IsLevelOne.two_le_rsprDist_of_two_nontrivial {X : Type} [Fintype X] [Dec
   simpa only [ha, hb] using
     two_le_augmented_rsprDist_of_crossings rep correct walk hC h₁ h₂
 
+open WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted in
+/-- For a finite rooted binary level-1 network on a finite nonempty taxon type, the ordinary
+rSPR distance between rooted binary representatives of two displayed trees is one **if and only
+if** the two switchings differ at exactly one non-trivial reticulation. Choices on triangles
+may differ arbitrarily. The artificial root is `none`, with every ordinary taxon labelled by
+`some`; representatives are otherwise arbitrary.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Lemma 5.5 (the cube adjacency relation). -/
+theorem IsLevelOne.rsprDist_eq_one_iff {X : Type} [Fintype X] [DecidableEq X] [Nonempty X]
+    {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOne) (s t : N.Switching)
+    (A B : UnrootedBinaryTree (Option X))
+    (hA : rootedClusterFamily none A = rootAugmentedClusters (N.displayedClusters s))
+    (hB : rootedClusterFamily none B = rootAugmentedClusters (N.displayedClusters t)) :
+    rsprDist none A B = 1 ↔ ∃! i : {r : N.Reticulation // N.IsNontrivialReticulation r},
+      s i.1 ≠ t i.1 := by
+  classical
+  constructor
+  · intro hd
+    by_cases noneDiff : ∀ i, N.IsNontrivialReticulation i → s i = t i
+    · have he := (hN.displayedClusters_eq_iff s t).mpr noneDiff
+      have h0 := rsprDist_zero_of_rootedClusterFamily_eq (hA.trans
+        ((congrArg rootAugmentedClusters he).trans hB.symm))
+      omega
+    push_neg at noneDiff
+    obtain ⟨r, hr, hne⟩ := noneDiff
+    refine ⟨⟨r, hr⟩, hne, fun i hi => ?_⟩
+    apply Subtype.ext
+    by_contra hneq
+    have hh := hN.two_le_rsprDist_of_two_nontrivial s t hneq i.2 hr hi hne A B hA hB
+    omega
+  · rintro ⟨i, hi, huniq⟩
+    let m := Function.update s i.1 (t i.1)
+    have hm : N.displayedClusters m = N.displayedClusters t := by
+      apply (hN.displayedClusters_eq_iff m t).mpr
+      intro r hr
+      by_cases he : r = i.1
+      · subst r; simp [m]
+      · simp only [m, Function.update_of_ne he]
+        exact not_ne_iff.mp (fun h => he (congrArg Subtype.val (huniq ⟨r, hr⟩ h)))
+    have ds : s i.1 ≠ m i.1 := by simpa [m] using hi
+    have adj := N.displayedClusters_adj_of_switch (s := s) (t := m) i.1
+      (fun j hj => by simp [m, Function.update_of_ne hj])
+      (hN.displayedClusters_ne_of_nontrivial s m i.1 i.2 ds)
+    let P := Set.range N.displayedClusters
+    have hv : (⟨_, Set.mem_range_self m⟩ : P) = ⟨_, Set.mem_range_self t⟩ := Subtype.ext hm
+    rw [hv] at adj
+    exact rsprDist_eq_one_of_adj_augmented hA hB adj
+
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
