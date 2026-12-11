@@ -1,0 +1,23 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import MathlibExt.Probability.Statistics.GaussianWaldCoverage
+import Mathlib.Tactic
+
+open ProbabilityTheory Matrix
+open scoped Matrix
+
+-- The coordinate bound is tight on the line d x = b y, including non-diagonal covariance.
+example : GaussianWald.statistic !![(2 : ℝ), 1; 1, 1] ![3, 3] = 9 := by
+  norm_num [GaussianWald.statistic, Matrix.inv_def, Matrix.det_fin_two_of,
+    Matrix.adjugate_fin_two_of, Ring.inverse_eq_inv, dotProduct, Matrix.mulVec, Fin.sum_univ_two]
+
+-- The interval theorem also covers the boundary case of zero radius.
+example : (gaussianReal 0 1).real (Set.Ioo 0 0) ≤ 0 := by
+  simpa using GaussianWald.std_normal_interval_upper (r := 0) le_rfl
