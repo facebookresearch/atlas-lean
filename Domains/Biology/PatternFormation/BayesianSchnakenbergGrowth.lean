@@ -91,7 +91,9 @@ theorem material_balance_iff {m : ℕ} {ρ : ℝ → ℝ} {t s v : ℝ} (hρ : H
   have hd := hρ.fun_pow m
   have hlog := relativeVolumeRate m hρ hpos
   rw [hd.deriv, div_eq_iff hJ] at hlog
-  rw [(hd.mul htime).deriv, hlog, laplacian_dilation hspace hpos x]
+  have hmass : deriv (fun τ ↦ ρ τ ^ m * u τ (ρ τ • x)) t =
+      (m * ρ t ^ (m - 1) * s) * u t (ρ t • x) + J * v := (hd.mul htime).deriv
+  rw [hmass, hlog, laplacian_dilation hspace hpos x]
   change _ * J * _ + J * v = J * _ ↔ _
   constructor <;> intro h
   · apply (mul_left_cancel₀ hJ)
