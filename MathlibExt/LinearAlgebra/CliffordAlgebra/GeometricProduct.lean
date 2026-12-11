@@ -276,9 +276,12 @@ Source: D. Hestenes, H. Li and A. Rockwood, *New Algebraic Tools for Classical G
 pp. 3–7](https://davidhestenes.net/geocalc/pdf/CompGeom-ch1.pdf), for finite-dimensional real
 geometric algebra. See (1.4)–(1.13) for the decomposition and grade projections, (1.26) and
 (1.29) for the parity signs, and the paragraph after Fig. 1.1 for the exterior product and
-linear dependence. The formulas over any field with two invertible and no dimension bound, their
-identification with transported exterior multiplication and contraction, and the two
-equivalences for vectors in this generality are derived here. -/
+linear dependence.
+The formulas over any field with two invertible and no dimension bound, their
+identification with transported exterior multiplication and contraction, the expansion
+$aX=a\lrcorner X+a\wedge X$ for a vector $a$ and homogeneous $X$ with no components in other
+grades (hence the symmetric halves of the parity formulas), and the two equivalences for
+vectors in this generality are derived here. -/
 theorem inner_outer_decomposition {K V : Type*} [Field K] [Invertible (2 : K)]
     [AddCommGroup V] [Module K V] (Q : QuadraticForm K V) :
     let Φ := equivExterior Q
