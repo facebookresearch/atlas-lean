@@ -45,7 +45,7 @@ nonnegative rates and times of the linear birth–death transition law.
 
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorem 2. -/
 def lengthMoments (p : ℕ → ℝ) : ℝ × ℝ × ℝ :=
-  (∑' n, (n : ℝ) * p n, ∑' n, (n : ℝ) ^ 2 * p n, ∑' n, (n : ℝ) ^ 3 * p n)
+  (∑' n : ℕ, (n : ℝ) * p n, ∑' n : ℕ, (n : ℝ) ^ 2 * p n, ∑' n : ℕ, (n : ℝ) ^ 3 * p n)
 
 /-- Decode a moment triple `(a,s,c)` to `(M,μt,λt)`. The normalized second and third
 factorial cumulants are `u = (s-a-a²)/a` and `v = (c-3s+2a-3a(s-a)+2a³)/a`. Put
@@ -216,7 +216,8 @@ theorem decodeLength_lengthMoments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (
     decodeLength (lengthMoments (transitionProb b d t M)) = ((M : ℝ), d * t, b * t) := by
   obtain ⟨s₂, s₃⟩ := transition_moments hb hd ht M
   rw [lengthMoments, (hasSum_mul_transitionProb hb hd ht M).tsum_eq, s₂.tsum_eq, s₃.tsum_eq,
-    decode_moments (by exact_mod_cast hM) (exp_pos _), log_exp]
+    decode_moments (m := (M : ℝ)) (by exact_mod_cast hM) (exp_pos _)]
+  simp only [log_exp]
   by_cases h : b = d
   · subst d
     simp [balanced_odds hb ht]
@@ -300,8 +301,8 @@ theorem pairLengthProb_probability {b d w u v : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ 
   simpa using mixedMoment (M := M) (f := fun _ => 1) (g := fun _ => 1)
     (A := fun _ => 1) (C := fun _ => 1) hb hd hw hu hv (fun _ => zero_le_one)
     (fun _ => zero_le_one) (fun k => by simpa using hasSum_transitionProb hb hd hu k)
-    (fun k => by simpa using hasSum_transitionProb hb hd hv k) (by simpa using
-      hasSum_transitionProb hb hd hw M)
+    (fun k => by simpa using hasSum_transitionProb hb hd hv k)
+    (by simpa using hasSum_transitionProb hb hd hw M)
 
 private lemma covariance_eq {b d w u v : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (hw : 0 ≤ w)
     (hu : 0 ≤ u) (hv : 0 ≤ v) (M : ℕ) :
@@ -361,9 +362,12 @@ theorem pairwise_distance {b d w u v : ℝ} (hb : 0 < b) (hd : 0 < d) (hne : b �
       M * B * (b + d) / (d - b) * (1 - B) := by
     have h := odds_mul_diff hb.le hw hne
     change tailOdds b d w * (b - d) = b * (B - 1) at h
-    unfold m₂
-    field_simp [sub_ne_zero.mpr hne.symm]
-    linear_combination -2 * (M : ℝ) * B * h
+    have hvar : 1 + 2 * tailOdds b d w - B = (b + d) * (1 - B) / (d - b) := by
+      rw [eq_div_iff (sub_ne_zero.mpr hne.symm)]
+      linear_combination -2 * h
+    calc m₂ M B (tailOdds b d w) - (M * B) ^ 2 = M * B * (1 + 2 * tailOdds b d w - B) := by
+          unfold m₂; ring
+      _ = _ := by rw [hvar]; ring
   have hGF : exp ((b - d) * (u + v)) * B = G * F := by
     dsimp [B, G, F, S]; rw [← exp_add, ← exp_add]; congr 1; ring
   have hGG : exp ((b - d) * (u + v)) * B * B = G * G := by
@@ -514,8 +518,8 @@ private lemma founder_memory_le {b d ν t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (
   let F (s : ℝ) := exp (d * s) * (1 - A s)
   have der (s : ℝ) (hs : 0 ≤ s) : HasDerivAt F (exp (d * s) * b * A s * (1 - A s)) s := by
     have ha := hasDerivAt_extinctionProb hb hd hs
-    convert (((hasDerivAt_id' s).const_mul d).exp.mul (ha.const_sub 1)) using 1 <;>
-      first | rfl | (dsimp [A]; ring)
+    convert (((hasDerivAt_id' s).const_mul d).exp.mul (ha.const_sub 1)) using 1
+    dsimp [A]; ring
   have mono : MonotoneOn F (Set.Ici 0) := monotoneOn_of_deriv_nonneg (convex_Ici _)
     (fun s hs => (der s hs).continuousAt.continuousWithinAt)
     (fun s hs => (der s (interior_subset hs)).differentiableAt.differentiableWithinAt)
