@@ -43,9 +43,9 @@ at least as often, and every ordinary proof can be replicated without changing i
 An empty verifier seed set has mean acceptance zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.4, Remark 7.38 and Theorem 7.40, pp. 191–192; §7.5, Exercises
-7.30–7.31, pp. 202–203.
-The equality is for injective scopes; no claim is made for repeated probe addresses. -/
+May 2021 edition, Exercise 7.31(a), pp. 202–203, asks about preserving the optimum after
+duplicating variables in the Boolean reduction of Exercise 7.30. The independent-copy equality
+and rounding argument for arbitrary answer types under distinct addresses are proved here. -/
 theorem round_independent_proof_copies {P Γ R Q M : Type*} [Fintype P] [Fintype Q]
     [Fintype R] [Fintype M] [Nonempty M] (T : LocalTest P Γ R Q)
     (distinct : ∀ r, Function.Injective (fun i => T.query (r, i))) :
