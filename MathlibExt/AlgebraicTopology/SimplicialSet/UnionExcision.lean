@@ -12,6 +12,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexColimits
 public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import MathlibExt.AlgebraicTopology.SimplicialSet.ChainComplexColimits
+import MathlibExt.Algebra.Homology.SignedPushoutSequence
 import Mathlib.CategoryTheory.Abelian.CommSq
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Kernels
@@ -137,13 +138,9 @@ private abbrev mR := SSet.chainComplexMap (jB A B) R
 private lemma chainSquare : IsPushout (mI A B R) (mJ A B R) (mL A B R) (mR A B R) :=
   (chains R).map_isPushout (square A B)
 private abbrev seq := (chainSquare A B R).shortComplex
-private lemma ses : (seq A B R).ShortExact where
-  exact := (chainSquare A B R).exact_shortComplex
-  epi_g := (chainSquare A B R).epi_shortComplex_g
-  mono_f := by
-    have hm : Mono (mI A B R) :=
-      inferInstanceAs (Mono (SSet.chainComplexMap (SSetPair.of (iA A B)).hom R))
-    exact @biprod.mono_lift_of_mono_left _ _ _ _ _ _ _ (mI A B R) (-(mJ A B R)) hm
+private lemma ses : (seq A B R).ShortExact :=
+  (chainSquare A B R).signedSequence_shortExact
+    (inferInstanceAs (Mono (SSet.chainComplexMap (SSetPair.of (iA A B)).hom R)))
 
 /-- **The signed Mayer–Vietoris boundary for two simplicial subcomplexes.** For subcomplexes
 $A,B$ of a simplicial set and an object $R$ of an abelian category admitting the coproducts
@@ -160,22 +157,6 @@ def unionBoundary (n : ℕ) : ((A ⊔ B : X.Subcomplex).toSSet).homology R (n + 
 attribute [local instance] preservesBinaryBiproducts_of_preservesBiproducts
 
 private abbrev HF (k : ℕ) := HomologicalComplex.homologyFunctor C (ComplexShape.down ℕ) k
-private abbrev piecesIso (k : ℕ) := (HF (C := C) k).mapBiprod ((chains R).obj A.toSSet)
-  ((chains R).obj B.toSSet)
-private abbrev first (k : ℕ) := biprod.lift (SSet.homologyMap (iA A B) R k)
-  (-(SSet.homologyMap (iB A B) R k))
-private abbrev second (k : ℕ) := biprod.desc (SSet.homologyMap (jA A B) R k)
-  (SSet.homologyMap (jB A B) R k)
-
-private lemma first_eq (k : ℕ) : homologyMap (seq A B R).f k ≫ (piecesIso A B R k).hom =
-    first A B R k :=
-  (biprod.map_lift_mapBiprod (HF k) _ _ (mI A B R) (-(mJ A B R))).trans
-    (congrArg (biprod.lift (SSet.homologyMap (iA A B) R k)) ((HF k).map_neg (f := mJ A B R)))
-
-private lemma second_eq (k : ℕ) : homologyMap (seq A B R).g k =
-    (piecesIso A B R k).hom ≫ second A B R k :=
-  (biprod.mapBiprod_hom_desc (HF k) _ _ (mL A B R) (mR A B R)).symm
-
 /-- **Mayer–Vietoris exactness for a union of simplicial subcomplexes.** Let $A,B$ be
 subcomplexes of a simplicial set and $R$ a coefficient object of an abelian category with
 the required coproducts. For every $n\ge0$, the six terms from $H_{n+1}(A\cap B;R)$ through
@@ -193,22 +174,11 @@ theorem unionMayerVietoris_exact (n : ℕ) :
       (SSet.homologyMap (homOfLE (le_sup_right : B ≤ A ⊔ B)) R k)
     (ComposableArrows.mk₅ (a (n + 1)) (b (n + 1)) (unionBoundary A B R n) (a n) (b n)).Exact ∧
       Epi (b 0) := by
-  let h := ses A B R
-  let e : HomologySequence.composableArrows₅ h (n + 1) n rfl ≅
-      ComposableArrows.mk₅ (first A B R (n + 1)) (second A B R (n + 1)) (unionBoundary A B R n)
-        (first A B R n) (second A B R n) := by
-    refine ComposableArrows.isoMk₅ (Iso.refl _) (piecesIso A B R (n + 1)) (Iso.refl _)
-      (Iso.refl _) (piecesIso A B R n) (Iso.refl _) ?_ ?_ ?_ ?_ ?_
-    · exact (first_eq A B R _).trans (Category.id_comp _).symm
-    · exact (Category.comp_id _).trans (second_eq A B R _)
-    · exact (Category.comp_id _).trans (Category.id_comp _).symm
-    · exact (first_eq A B R _).trans (Category.id_comp _).symm
-    · exact (Category.comp_id _).trans (second_eq A B R _)
-  refine ⟨ComposableArrows.exact_of_iso e (HomologySequence.composableArrows₅_exact h _ _ rfl), ?_⟩
-  have : Epi (seq A B R).g := h.epi_g
-  have he := epi_homologyMap_of_epi_of_not_rel (seq A B R).g 0 (by simp)
-  have hep : Epi ((piecesIso A B R 0).hom ≫ second A B R 0) := second_eq A B R 0 ▸ he
-  exact @epi_of_epi _ _ _ _ _ (piecesIso A B R 0).hom (second A B R 0) hep
+  have h := (chainSquare A B R).signedSequence_exact (ses A B R)
+      (fun k => Iso.refl (((A ⊔ B : X.Subcomplex).toSSet.chainComplex R).homology k)) n
+  simp only [Iso.refl_hom, Iso.refl_inv, Category.comp_id] at h
+  erw [Category.id_comp] at h
+  exact h
 
 private abbrev PB := SSetPair.of (iB A B)
 private abbrev PU := SSetPair.of (jA A B)
@@ -285,7 +255,7 @@ theorem unionExcision_boundary (n : ℕ) :
 /-- **The Mayer–Vietoris boundary on a split simplicial cycle.** Let $A,B$ be subcomplexes
 of a simplicial set, and take coefficients in an object of an abelian category with the
 required coproducts. Let a union cycle $z$ in degree $n+1$ be the sum of chains from the two
-pieces. If the boundary of the second chain is the image of an intersection cycle $w$, then
+pieces. The second chain’s boundary comes from a unique intersection chain $w$. It is a cycle, and
 $\partial[z]=-[w]$ for the ordering $(A,B)$. The formula also holds for families of chains
 parametrized by any object of the coefficient category.
 
@@ -293,34 +263,39 @@ Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatch
 online edition, §2.2, p. 150, for the integral singular cycle formula with opposite signs on
 the two pieces. The simplicial formula for coefficient objects and families is derived here. -/
 theorem unionBoundary_split (n : ℕ) {T : C}
-    (a : T ⟶ (A.toSSet.chainComplex R).X (n + 1)) (b : T ⟶ (B.toSSet.chainComplex R).X (n + 1))
-    (w : T ⟶ ((A ⊓ B : X.Subcomplex).toSSet.chainComplex R).X n) :
+    (a : T ⟶ (A.toSSet.chainComplex R).X (n + 1)) (b : T ⟶ (B.toSSet.chainComplex R).X (n + 1)) :
     let U := (A ⊔ B : X.Subcomplex).toSSet.chainComplex R
     let I := (A ⊓ B : X.Subcomplex).toSSet.chainComplex R
     let z := a ≫ (SSet.chainComplexMap (homOfLE (le_sup_left : A ≤ A ⊔ B)) R).f (n + 1) +
       b ≫ (SSet.chainComplexMap (homOfLE (le_sup_right : B ≤ A ⊔ B)) R).f (n + 1)
-    ∀ (hz : z ≫ U.d (n + 1) n = 0) (hw : w ≫ I.d n ((ComplexShape.down ℕ).next n) = 0),
-      w ≫ (SSet.chainComplexMap (homOfLE (inf_le_right : A ⊓ B ≤ B)) R).f n =
-        b ≫ (B.toSSet.chainComplex R).d (n + 1) n →
-      U.liftCycles z n (by simp) hz ≫ U.homologyπ (n + 1) ≫ unionBoundary A B R n =
-        -(I.liftCycles w _ rfl hw ≫ I.homologyπ n) := by
-  intro U I z hz hw hb
+    ∀ hz : z ≫ U.d (n + 1) n = 0,
+      ∃! w : T ⟶ I.X n, ∃ hw : w ≫ I.d n ((ComplexShape.down ℕ).next n) = 0,
+        w ≫ (SSet.chainComplexMap (homOfLE (inf_le_right : A ⊓ B ≤ B)) R).f n =
+          b ≫ (B.toSSet.chainComplex R).d (n + 1) n ∧
+        U.liftCycles z n (by simp) hz ≫ U.homologyπ (n + 1) ≫ unionBoundary A B R n =
+          -(I.liftCycles w _ rfl hw ≫ I.homologyπ n) := by
+  intro U I z hz
+  let S := (PB A B).chainComplexShortComplex R
+  let hs := (PB A B).shortExact_chainComplexShortComplex R
   let k := n + 1
   let F := restore A B R
-  have hj : z ≫ F.f k = b ≫ ((PB A B).chainComplexπ R).f k := by
+  have hj : z ≫ F.f k = b ≫ S.g.f k := by
     dsimp only [z]
     erw [Preadditive.add_comp, Category.assoc, Category.assoc, ← HomologicalComplex.comp_f,
       ← HomologicalComplex.comp_f, restore_left, restore_right, zero_f, comp_zero, zero_add]
   have hc : (z ≫ F.f k) ≫ ((PB A B).chainComplex R).d k n = 0 := by
     rw [Category.assoc, F.comm, ← Category.assoc, hz, zero_comp]
-  have hd := ((PB A B).shortExact_chainComplexShortComplex R).δ_eq k n rfl (z ≫ F.f k) hc
-    b hj.symm w hb _ rfl
+  obtain ⟨w, ⟨hw, ew, hc'⟩, _⟩ := hs.existsUnique_boundary_of_lift n (z ≫ F.f k) hc b hj.symm
   have he : U.liftCycles z n (by simp) hz ≫ U.homologyπ k ≫ homologyMap F k ≫
       (PB A B).homologyδ R k n = I.liftCycles w _ rfl hw ≫ I.homologyπ n := by
     erw [homologyπ_naturality_assoc, ← Category.assoc, liftCycles_comp_cyclesMap]
-    exact hd
-  apply neg_injective
-  rw [neg_neg, ← Preadditive.comp_neg, ← Preadditive.comp_neg, ← restore_boundary]
-  exact he
+    exact hc'
+  have hsign : U.liftCycles z n (by simp) hz ≫ U.homologyπ k ≫ unionBoundary A B R n =
+      -(I.liftCycles w _ rfl hw ≫ I.homologyπ n) := by
+    apply neg_injective
+    rw [neg_neg, ← Preadditive.comp_neg, ← Preadditive.comp_neg, ← restore_boundary]
+    exact he
+  have : Mono S.f := hs.mono_f
+  exact ⟨w, ⟨hw, ew, hsign⟩, fun _ ⟨_, h', _⟩ => (cancel_mono (S.f.f n)).mp (h'.trans ew.symm)⟩
 
 end SSet.Subcomplex

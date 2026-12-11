@@ -78,8 +78,12 @@ private abbrev diffClass := (I.chainComplex R).liftCycles w 0 (by simp) (by simp
   (I.chainComplex R).homologyπ 0
 
 -- The union is the three-edge circuit. With the chord first, the answer is v0 - v2.
-private lemma loop_delta : loopClass ≫ Subcomplex.unionBoundary A B R 0 = -diffClass :=
-  (Category.assoc _ _ _).trans (Subcomplex.unionBoundary_split A B R 0 a b w hz (by simp) hb)
+private lemma loop_delta : loopClass ≫ Subcomplex.unionBoundary A B R 0 = -diffClass := by
+  obtain ⟨w', ⟨hw', hb', hh⟩, _⟩ := Subcomplex.unionBoundary_split A B R 0 a b hz
+  have : Mono ((SSet.chainComplexMap iB R).f 0) :=
+    inferInstanceAs (Mono ((SSet.chainComplexMap (SSetPair.of iB).hom R).f 0))
+  have e : w' = w := (cancel_mono ((SSet.chainComplexMap iB R).f 0)).mp (hb'.trans hb.symm)
+  subst w'; exact (Category.assoc _ _ _).trans hh
 
 -- The endpoints lie in different components of the intersection. Read the coefficient at 0.
 private def readVertex : (I.chainComplex R).X 0 ⟶ R :=
