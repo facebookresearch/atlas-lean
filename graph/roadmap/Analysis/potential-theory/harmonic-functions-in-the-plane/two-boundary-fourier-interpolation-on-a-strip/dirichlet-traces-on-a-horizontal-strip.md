@@ -1,10 +1,10 @@
 # Dirichlet traces on a horizontal strip
 
-Fix $b>0$. The strip is the planar domain $S_b=\{(x,y):x\in\mathbb R,\ 0<y<b\}$. Its Dirichlet problem prescribes a harmonic function in $S_b$ by boundary values $g$ on the lower line and $h$ on the upper line:
+Fix $b>0$. The strip is the planar domain $S_b=\{(x,y):x\in\mathbb R,\ 0<y<b\}$. Its Dirichlet problem asks for a harmonic function in $S_b$ with prescribed boundary values $g$ on the lower line and $h$ on the upper line:
 
 $$u_{xx}+u_{yy}=0,\qquad u(x,0)=g(x),\quad u(x,b)=h(x).$$
 
-These values are traces from inside the strip. The tangential transform acts in $x$, leaving $y$ unchanged. For an integrable slice the convention is $U(\xi,y)=(2\pi)^{-1}\int_{\mathbb R}u(x,y)e^{-ix\xi}\,dx$; write $G(\xi)$ and $H(\xi)$ for the lower and upper transforms in the same convention. In the transformed boundary problem $U(\xi,0)=G(\xi)$ and $U(\xi,b)=H(\xi)$.
+These values are traces from inside the strip. The tangential transform acts in $x$, leaving $y$ unchanged. For an integrable slice the convention is $U(\xi,y)=(2\pi)^{-1}\int_{\mathbb R}u(x,y)e^{-ix\xi}\,dx$; write $G(\xi)$ and $H(\xi)$ for the lower and upper transforms in the same convention. When the tangential transforms and boundary traces are defined and commute, the transformed boundary conditions are $U(\xi,0)=G(\xi)$ and $U(\xi,b)=H(\xi)$.
 
 ## Depends on
 
