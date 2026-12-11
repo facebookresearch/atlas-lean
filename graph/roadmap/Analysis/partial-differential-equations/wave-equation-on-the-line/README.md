@@ -1,0 +1,20 @@
+# Wave equation on the line
+
+The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\mathbb{R}$: classical solutions, d'Alembert's formula with its existence and uniqueness, Duhamel's formula for the forced equation $u_{tt} = u_{xx} + h$, and the variable-speed equation $u_{tt} = c\, \partial_x (c\, u_x)$ solved along the flow of $c(x)\, \partial_x$.
+
+- [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
+- [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
+- [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
+- [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
+
+## Related topics
+
+- [Finite speed of propagation and domain of dependence for the wave equation](../riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/finite-speed-of-propagation-for-wave-equation.md): the domain of dependence in every dimension, by the energy method.
+- [Wave Energy](../riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-energy.md)
+- [Duhamel's formula (variation of constants)](../../ordinary-differential-equations/duhamel-variation-of-constants.md): the same principle for linear ordinary differential equations.
+- [The travelling wave $A \cos(kx - ckt)$ solves the wave equation](../../../Physics/waves-and-acoustics/travelling-wave-solutions-of-the-wave-equation/wave-travelling-solves.md)
+
+## Sources
+
+- B. K. Driver, *Analysis Tools with Applications*, lecture notes, University of California San Diego (file dated June 9, 2003), §37.1 and §37.1.1, pp. 791–796, in the [author's copy of Parts XI and after](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf).
+- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California Davis (revised June 18, 2014), §7.1, p. 211, on the general solution $f(x - t) + g(x + t)$ and how the wave equation differs from the heat equation, in the [author's copy](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf).
