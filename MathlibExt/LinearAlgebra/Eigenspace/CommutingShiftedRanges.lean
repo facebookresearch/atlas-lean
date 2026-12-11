@@ -36,7 +36,7 @@ a nonzero finite-dimensional vector space $V$ over an algebraically closed field
 scalars $a,b\in K$ such that the sum of the ranges of $S-aI$ and $T-bI$ is a proper subspace
 of $V$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5E, Exercise 6, p. 180](https://linear.axler.net/LADR4e.pdf#page=194), for complex vector spaces.
 The extension to other algebraically closed fields is derived here. -/
 theorem exists_sup_range_sub_smul_ne_top {K V : Type*} [Field K] [IsAlgClosed K]
