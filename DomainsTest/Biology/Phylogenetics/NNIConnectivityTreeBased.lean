@@ -34,8 +34,8 @@ example : ∀ a b : Fin 6, twoLeafDiamond.graph.Adj (0 : Fin 6) a →
 example : IsNNI twoLeafDiamond twoLeafDiamond := by
   let p : Fin 4 ↪ Fin 6 :=
     ⟨fun i => if i = 3 then 4 else ⟨i.val, by omega⟩, by decide⟩
-  refine ⟨p, Equiv.swap (1 : Fin 6) 2, ?_⟩
-  unfold twoLeafDiamond
+  dsimp only [IsNNI, twoLeafDiamond]
+  refine ⟨p, Equiv.swap (1 : Fin 6) (2 : Fin 6), ?_⟩
   dsimp only [p]
   decide
 
@@ -65,11 +65,10 @@ private theorem expands : IsExpansion twoLeafDiamond expandedDiamond := by
       split
       · omega
       · split <;> omega⟩
-  refine ⟨(2 : Fin 6), ?_, t, q, ?_⟩
-  · decide
-  · unfold twoLeafDiamond expandedDiamond
-    dsimp only [t, q, ExistsUnique]
-    decide
+  dsimp only [IsExpansion, twoLeafDiamond, expandedDiamond]
+  refine ⟨(2 : Fin 6), by decide, t, q, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [t, q, ExistsUnique, expandedGraph, SimpleGraph.sup_adj,
+      SimpleGraph.pathGraph_adj, SimpleGraph.fromEdgeSet_adj] <;> decide
 
 example : Move twoLeafDiamond expandedDiamond ∧ Move expandedDiamond twoLeafDiamond :=
   ⟨Or.inr (Or.inl expands), Or.inr (Or.inr expands)⟩

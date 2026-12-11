@@ -207,7 +207,8 @@ theorem twoLeafDiamond_tier : twoLeafDiamond.tier = 2 := by
   rw [Network.tier, edges]
   change (↑E : Set (Sym2 (Fin 6))).ncard + 1 - 6 = 2
   rw [Set.ncard_coe_finset]
-  dsimp only [E] <;> decide
+  dsimp only [E]
+  decide
 
 /-- From the single edge on two labelled leaves there is no NNI, triangle expansion, or
 triangle contraction to any unrooted binary tree-based network `M` on those leaves.
