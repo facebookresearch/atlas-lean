@@ -57,5 +57,6 @@ example : let F : Matrix (Fin 1) (Fin 1) ℝ := 1
       (spectralRadius ℂ ((F * (1 - U)⁻¹).map (algebraMap ℝ ℂ))).toReal
     fderiv ℝ (fderiv ℝ R₀) 0 (Matrix.single 0 0 1) (Matrix.single 0 0 1) = 2 := by
   have h := PopulationGrowth.single_offspring_reproductive_hessian (n := 0) 1 0
-    (fun i _ hi => (hi (Subsingleton.elim i 0)).elim) (by simp) (by simp)
-  simpa using h.2 0 0 0 0
+    (by intro i j hi; fin_cases i; exact (hi rfl).elim) (by simp) (by simp)
+  refine (h.2 0 0 0 0).trans ?_
+  norm_num
