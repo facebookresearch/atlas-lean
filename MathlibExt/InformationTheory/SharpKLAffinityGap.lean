@@ -24,7 +24,9 @@ strictly between zero and one attains the lower bound already on two outcomes. L
 are natural, and zero target masses make zero contributions.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.6, (7.33) and its sharpness statement, pp. 132–133.
+of August 16, 2024, §7.1, (7.5), p. 117, and §7.6, (7.33), p. 132, give the affinity bound and
+its binary sharpness. This formalization proves the exact divergence remainder and characterizes
+all equality cases under the stated positivity assumption.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem sharp_kl_affinity_gap {X : Type*} [Fintype X] (P Q : X → ℝ)
     (hp : ∀ i, 0 ≤ P i) (hq : ∀ i, 0 < Q i) (pn : ∑ i, P i = 1) (qn : ∑ i, Q i = 1) :
