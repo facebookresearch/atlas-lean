@@ -115337,6 +115337,7 @@
 "MathlibExt.Computability.CommunicationComplexity.eval_eqHashProtocol": "2e6f1ff0f03290f3",
 "MathlibExt.Computability.CommunicationComplexity.eval_prefixHashBranch": "49355b37ccfdd449",
 "MathlibExt.Computability.CommunicationComplexity.exists_depth_eq_commComplexity": "0c46f46fde2d9de1",
+"MathlibExt.Computability.CommunicationComplexity.exists_partition_average_bias": "08030b0230f3686b",
 "MathlibExt.Computability.CommunicationComplexity.greaterThan": "b596d5a72b6bed0f",
 "MathlibExt.Computability.CommunicationComplexity.greaterThanBits": "8466846099b493b6",
 "MathlibExt.Computability.CommunicationComplexity.greaterThanBits_injective": "3d62b03c8dadd3ea",
