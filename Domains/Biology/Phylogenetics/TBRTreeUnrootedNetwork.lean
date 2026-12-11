@@ -168,12 +168,18 @@ def Step {X : Type} (k : Kind) (N M : Network X) : Prop :=
 private theorem attaches_surplus {X : Type} {D F : Diagram X} (h : D.Attaches F) :
     F.surplus = D.surplus + 1 := by
   obtain ⟨a, b, h⟩ := h
-  simpa using h.surplus_eq.symm
+  calc
+    F.surplus = _ := h.surplus_eq.symm
+    _ = ((D.subdivide a).subdivide b).surplus + 1 := Diagram.surplus_insertEdge _ _ _
+    _ = D.surplus + 1 := by rw [Diagram.surplus_subdivide, Diagram.surplus_subdivide]
 
 private theorem attachesLeaf_surplus {X : Type} {D F : Diagram X} {x : X}
     (h : D.AttachesLeaf F x) : F.surplus = D.surplus + 1 := by
   obtain ⟨_, a, h⟩ := h
-  simpa using h.surplus_eq.symm
+  calc
+    F.surplus = _ := h.surplus_eq.symm
+    _ = (D.subdivide a).surplus + 1 := Diagram.surplus_insertEdge _ _ _
+    _ = D.surplus + 1 := by rw [Diagram.surplus_subdivide]
 
 /-- A TBR between two proper networks changes reticulation number by `+1`, `0`, or `−1`,
 respectively for addition, relocation, or deletion.
@@ -282,5 +288,108 @@ Sources: Janssen and Klawitter, arXiv:1906.04468v2, §2 (embedding and displayin
 def Displays {X : Type} (N M : Network X) : Prop :=
   ∃ D : Diagram X, Relation.ReflTransGen (fun F H : Diagram X => ∃ a, H = F.subdivide a)
     M.val D ∧ D.SubgraphEmbedding N.val
+
+private theorem emb_trans {X : Type} {A B C : Diagram X}
+    (h : A.SubgraphEmbedding B) (j : B.SubgraphEmbedding C) : A.SubgraphEmbedding C := by
+  obtain ⟨v, e, hl, he⟩ := h
+  obtain ⟨w, f, hm, hf⟩ := j
+  refine ⟨v.trans w, e.trans f, fun x => (congrArg w (hl x)).trans (hm x), fun a => ?_⟩
+  change (_ ∧ _) ∨ (_ ∧ _)
+  rcases he a with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rcases hf (e a) with ⟨g₁, g₂⟩ | ⟨g₁, g₂⟩
+  · exact Or.inl ⟨(congrArg w h₁).trans g₁, (congrArg w h₂).trans g₂⟩
+  · exact Or.inr ⟨(congrArg w h₁).trans g₁, (congrArg w h₂).trans g₂⟩
+  · exact Or.inr ⟨(congrArg w h₁).trans g₂, (congrArg w h₂).trans g₁⟩
+  · exact Or.inl ⟨(congrArg w h₁).trans g₂, (congrArg w h₂).trans g₁⟩
+
+private theorem emb_of_iso {X : Type} {A B : Diagram X} (h : A.Iso B) : A.SubgraphEmbedding B := by
+  obtain ⟨v, e, hl, he⟩ := h
+  exact ⟨v.toEmbedding, e.toEmbedding, hl, he⟩
+
+private theorem emb_of_iso_rev {X : Type} {A B : Diagram X} (h : A.Iso B) :
+    B.SubgraphEmbedding A := by
+  obtain ⟨v, e, hl, he⟩ := h
+  refine ⟨v.symm.toEmbedding, e.symm.toEmbedding, fun x => ?_, fun b => ?_⟩
+  · exact v.symm_apply_eq.mpr (hl x).symm
+  · obtain ⟨a, rfl⟩ := e.surjective b
+    simp only [Equiv.toEmbedding_apply, Equiv.symm_apply_apply]
+    rcases he a with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · exact Or.inl ⟨v.symm_apply_eq.mpr h₁.symm, v.symm_apply_eq.mpr h₂.symm⟩
+    · exact Or.inr ⟨v.symm_apply_eq.mpr h₂.symm, v.symm_apply_eq.mpr h₁.symm⟩
+
+private theorem emb_insert {X : Type} (A : Diagram X) (u v : A.graph.Vertex) :
+    A.SubgraphEmbedding (A.insertEdge u v) := by
+  exact ⟨Function.Embedding.refl _, Function.Embedding.some, fun _ => rfl,
+    fun _ => Or.inl ⟨rfl, rfl⟩⟩
+
+-- Subdividing an edge outside the embedded image needs no change in the source. If the edge is
+-- in the image, subdivide its preimage once. The two segment names are interchanged if the
+-- embedding reverses the chosen edge.
+private theorem emb_subdivide {X : Type} {A B : Diagram X} (h : A.SubgraphEmbedding B)
+    (b : B.graph.Edge) : ∃ A',
+    (A' = A ∨ ∃ a, A' = A.subdivide a) ∧ A'.SubgraphEmbedding (B.subdivide b) := by
+  classical
+  obtain ⟨v, e, hl, he⟩ := h
+  by_cases hb : ∃ a, e a = b
+  · obtain ⟨a, rfl⟩ := hb
+    refine ⟨A.subdivide a, Or.inr ⟨a, rfl⟩, ?_⟩
+    have labs : ∀ x, v.optionMap ((A.subdivide a).label x) = (B.subdivide (e a)).label x :=
+      fun x => congrArg some (hl x)
+    rcases he a with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · refine ⟨v.optionMap, e.optionMap, labs, ?_⟩
+      intro t
+      cases t with
+      | none => exact Or.inl ⟨rfl, congrArg some h₂⟩
+      | some t =>
+        by_cases ht : t = a
+        · subst t
+          left
+          simpa [Diagram.subdivide, Function.Embedding.optionMap] using h₁
+        · have ht' : e t ≠ e a := fun hg => ht (e.injective hg)
+          simpa [Diagram.subdivide, Function.Embedding.optionMap, ht, ht'] using he t
+    · let perm := Equiv.swap (none : Option B.graph.Edge) (some (e a))
+      refine ⟨v.optionMap, e.optionMap.trans perm.toEmbedding, labs, ?_⟩
+      intro t
+      cases t with
+      | none =>
+        right
+        simpa [Diagram.subdivide, Function.Embedding.optionMap, perm] using h₂
+      | some t =>
+        by_cases ht : t = a
+        · subst t
+          right
+          simpa [Diagram.subdivide, Function.Embedding.optionMap, perm] using h₁
+        · have ht' : e t ≠ e a := fun hg => ht (e.injective hg)
+          have hs : perm (some (e t)) = some (e t) :=
+            Equiv.swap_apply_of_ne_of_ne (by simp) (by simpa using ht')
+          simpa [Diagram.subdivide, Function.Embedding.optionMap, ht, ht', hs] using he t
+  · refine ⟨A, Or.inl rfl, v.trans Function.Embedding.some, e.trans Function.Embedding.some,
+      fun x => congrArg some (hl x), fun a => ?_⟩
+    have ha : e a ≠ b := fun hh => hb ⟨a, hh⟩
+    simpa [Diagram.subdivide, ha] using he a
+
+private theorem display_into_attachment {X : Type} {M N T : Network X}
+    (hd : Displays M T) (ha : M.val.Attaches N.val) : Displays N T := by
+  obtain ⟨A, path, emb⟩ := hd
+  obtain ⟨a, b, iso⟩ := ha
+  obtain ⟨A₁, h₁, e₁⟩ := emb_subdivide emb a
+  obtain ⟨A₂, h₂, e₂⟩ := emb_subdivide e₁ b
+  refine ⟨A₂, ?_, emb_trans (emb_trans e₂ (emb_insert _ _ _)) (emb_of_iso iso)⟩
+  have append {A B C : Diagram X} (p : Relation.ReflTransGen
+      (fun F H : Diagram X => ∃ a, H = F.subdivide a) A B)
+      (q : C = B ∨ ∃ a, C = B.subdivide a) :
+      Relation.ReflTransGen (fun F H : Diagram X => ∃ a, H = F.subdivide a) A C := by
+    rcases q with rfl | h
+    · exact p
+    · exact p.tail h
+  exact append (append path h₁) h₂
+
+/-- If a sequence of legal edge deletions joins proper networks `N` and `M` on the same taxa,
+`N` contains a subdivision of `M` as a label-preserving subgraph.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Lemma 4.5 and Corollary 4.6. -/
+theorem displays_of_deletions {X : Type} {k : ℕ} {N M : Network X}
+    (h : Sequence (· = .delete) k N M) : Displays N M := by
+  induction h with
+  | nil h => exact ⟨_, .refl, emb_of_iso_rev h⟩
+  | cons hk step _ ih => subst_vars; exact display_into_attachment ih step
 
 end Phylogenetics.UnrootedTBR
