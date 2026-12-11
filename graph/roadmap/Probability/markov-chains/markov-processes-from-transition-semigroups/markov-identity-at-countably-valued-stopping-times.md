@@ -1,6 +1,12 @@
 # The Markov identity at a countably valued stopping time
 
-Let $X$ be a progressively measurable process on a filtered probability space $(\Omega,\mathcal A,\mathbb P,(\mathcal G_s)_{s\ge0})$, with values in a metric space $E$ with its Borel σ-algebra. Suppose $X$ is time-homogeneous Markov for this filtration with transition kernels $K_t$: for every $s,t\ge0$ and bounded Borel $f:E\to\mathbb R$, the conditional expectation of $f(X_{s+t})$ given $\mathcal G_s$ is $K_tf(X_s)$ almost surely, where $K_tf(x)=\int_E f(y)\,K_t(x,dy)$.
+Let $X$ be a progressively measurable process on a filtered probability space $(\Omega,\mathcal A,\mathbb P,(\mathcal G_s)_{s\ge0})$, with values in a metric space $E$ with its Borel σ-algebra. Let $(K_t)_{t\ge0}$ be a time-homogeneous transition function: for every $t\ge0$ and $x\in E$, $K_t(x,\cdot)$ is a probability measure and $K_0(x,\cdot)=\delta_x$. For each Borel set $B\subseteq E$, the map $(t,x)\mapsto K_t(x,B)$ is jointly Borel measurable, and for all $s,t\ge0$ and all $x\in E$ the Chapman–Kolmogorov equation holds:
+
+$$
+K_{s+t}(x,B)=\int_E K_t(y,B)\,K_s(x,dy).
+$$
+
+Suppose $X$ is Markov for $\mathcal G$ with this transition function. That is, for every $s,t\ge0$ and bounded Borel $f:E\to\mathbb R$, the conditional expectation of $f(X_{s+t})$ given $\mathcal G_s$ is $K_tf(X_s)$ almost surely, where $K_tf(x)=\int_E f(y)\,K_t(x,dy)$.
 
 Let $\sigma$ be a $[0,\infty]$-valued stopping time whose finite values lie in a countable set and for which $\mathbb P(\sigma<\infty)=1$. Write $\mathcal G_\sigma$ for the events $A\in\mathcal A$ with $A\cap\{\sigma\le s\}\in\mathcal G_s$ for all $s\ge0$. Then for every $t\ge0$ and bounded Borel $f$,
 
@@ -25,4 +31,4 @@ For $A\in\mathcal G_\sigma$ and each finite value $r$, the event $A_r=A\cap\{\si
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986), Ch. 4, Proposition 1.3 and its proof (discrete stopping times), with equations (1.16)–(1.17).
+- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986), Ch. 4, equations (1.3)–(1.6) (time-homogeneous transition function), Proposition 1.3 and its proof (discrete stopping times), and equations (1.16)–(1.17).

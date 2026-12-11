@@ -26,7 +26,7 @@ $$
 =\mathbb E[\mathbf 1_A T_{t-h}f(X_{s+h})].
 $$
 
-As $h\downarrow0$, $T_{t-h}f\to T_tf$ uniformly. Right continuity of $X$ and continuity of $T_tf$ give convergence of the evaluations to $T_tf(X_s)$. They are bounded by $\|f\|_\infty$. Thus the two finite measures $B\mapsto\mathbb P(A\cap\{X_{s+t}\in B\})$ and $B\mapsto\mathbb E[\mathbf 1_A K_t(X_s,B)]$ agree on continuous tests. Both have mass $\mathbb P(A)$: if it is positive, normalize and apply determination by continuous functions; otherwise both vanish. Integrating bounded Borel tests now gives the conditional identity, since $K_tf(X_s)$ is $\mathcal G_s$-measurable. At $t=0$ it follows directly from $K_0(x,\cdot)=\delta_x$.
+As $h\downarrow0$, $T_{t-h}f\to T_tf$ uniformly. Right continuity of $X$ and continuity of $T_tf$ give convergence of the evaluations to $T_tf(X_s)$. They are bounded by $\|f\|_\infty$, so the limit gives the identity for continuous tests. This is the constant-time limit in equation (2.32) of the proof of Theorem 2.7. Equations (1.16)–(1.17) express the strong Markov identity using events and bounded Borel tests, respectively. At $t=0$ the identity follows from $K_0(x,\cdot)=\delta_x$.
 
 ## Sources
 
