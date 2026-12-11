@@ -1,4 +1,4 @@
-# Comparison principle for the Dirichlet problem on $(0, 1)$
+# Comparison principle for the Dirichlet problem on $[0, 1]$
 
 Let $J \subseteq \mathbb{R}$
 be an open set containing $[0, 1]$, and let $u, v : \mathbb{R} \to \mathbb{R}$ be functions
