@@ -22,14 +22,16 @@ import Mathlib.Basic.ENNReal.Real
 
 The defect of a real-valued function on a group measures its failure to be a homomorphism,
 and the quasimorphisms, the functions of finite defect, form the real vector space `Q(G)`.
-The defect is subadditive and scales by the absolute value of a scalar, which shows that the
-quasimorphisms form a submodule of `G → ℝ`.
+The defect is subadditive, and the defect of `c • f` is at most `|c|` times the defect of `f`;
+these bounds show that the quasimorphisms form a submodule of `G → ℝ`.
 
 Sources: D. Calegari, *scl*, MSJ Memoirs, vol. 20, Mathematical Society of Japan (2009),
 https://math.uchicago.edu/~dannyc/books/scl/scl.pdf, Chapter 2, Definition 2.15;
 R. Frigerio, *Bounded Cohomology of Discrete Groups*, Mathematical Surveys and Monographs,
 vol. 227, American Mathematical Society (2017), https://doi.org/10.1090/surv/227,
-Chapter 2, Definition 2.7 (see also https://arxiv.org/abs/1610.08339v2).
+Chapter 2, Definition 2.7 (see also https://arxiv.org/abs/1610.08339v2), for the defect, the
+quasimorphisms and the real vector space `Q(G)`; the subadditivity and scaling bounds are derived
+here.
 -/
 
 @[expose] public section
