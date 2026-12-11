@@ -39,54 +39,24 @@ lemma thresholdOpportunitySum_mono_opportunities {ι : Type*}
     (T : NNReal) (ho : ∀ i ∈ s, o₁ i ≤ o₂ i) :
     thresholdOpportunitySum s o₁ t T
       ≤ thresholdOpportunitySum s o₂ t T := by
-  unfold thresholdOpportunitySum
-  apply Finset.sum_le_sum
-  intro i hi
-  cases hti : t i
-  case none =>
-    rw [thresholdContribution_eq_zero_of_eq_none o₁ t T hti,
-      thresholdContribution_eq_zero_of_eq_none o₂ t T hti]
-  case some τ =>
-    by_cases hle : τ ≤ T
-    · rw [thresholdContribution_of_le o₁ t T hti hle,
-        thresholdContribution_of_le o₂ t T hti hle]
-      exact ho i hi
-    · rw [thresholdContribution_eq_zero_of_gt o₁ t T hti (lt_of_not_ge hle),
-        thresholdContribution_eq_zero_of_gt o₂ t T hti (lt_of_not_ge hle)]
+  rw [thresholdOpportunitySum_eq_filter_sum, thresholdOpportunitySum_eq_filter_sum]
+  exact Finset.sum_le_sum fun i hi => ho i (Finset.mem_of_mem_filter i hi)
 
 /-- Accessibility is bounded by the total opportunities when the opportunities are nonnegative. -/
 lemma thresholdOpportunitySum_le_total {ι : Type*} (s : Finset ι)
     (o : ι → ℝ) (t : ι → Option NNReal) (T : NNReal)
     (ho : ∀ i ∈ s, 0 ≤ o i) :
     thresholdOpportunitySum s o t T ≤ ∑ i ∈ s, o i := by
-  unfold thresholdOpportunitySum
-  apply Finset.sum_le_sum
-  intro i hi
-  cases hti : t i
-  case none =>
-    rw [thresholdContribution_eq_zero_of_eq_none o t T hti]
-    exact ho i hi
-  case some τ =>
-    by_cases hle : τ ≤ T
-    · rw [thresholdContribution_of_le o t T hti hle]
-    · rw [thresholdContribution_eq_zero_of_gt o t T hti (lt_of_not_ge hle)]
-      exact ho i hi
+  rw [thresholdOpportunitySum_eq_filter_sum]
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ s)
+    fun i hi _ => ho i hi
 
 /-- Accessibility is nonnegative for nonnegative opportunities. -/
 lemma thresholdOpportunitySum_nonneg {ι : Type*} (s : Finset ι)
     (o : ι → ℝ) (t : ι → Option NNReal) (T : NNReal)
     (ho : ∀ i ∈ s, 0 ≤ o i) :
     0 ≤ thresholdOpportunitySum s o t T := by
-  unfold thresholdOpportunitySum
-  apply Finset.sum_nonneg
-  intro i hi
-  cases hti : t i
-  case none =>
-    rw [thresholdContribution_eq_zero_of_eq_none o t T hti]
-  case some τ =>
-    by_cases hle : τ ≤ T
-    · rw [thresholdContribution_of_le o t T hti hle]
-      exact ho i hi
-    · rw [thresholdContribution_eq_zero_of_gt o t T hti (lt_of_not_ge hle)]
+  rw [thresholdOpportunitySum_eq_filter_sum]
+  exact Finset.sum_nonneg fun i hi => ho i (Finset.mem_of_mem_filter i hi)
 
 end TransportAccessibility

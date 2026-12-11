@@ -17,10 +17,10 @@ inductive type's constructors, are part of what it states; a theorem's proof, a 
 included (it compiles to a theorem), and an `opaque` body give proof edges only; uses reach through constants
 that are not nodes (through what a hidden constant states, for statement edges); and statement edges inside a
 mutual group are left out and the group is listed. `bridge` adds the edges from ATLAS's articles (the Lean names
-that blueprint/links annotations link, as Autoform reads them) to the Mathlib nodes they use, from a dump of the
+that graph/links annotations link, as Autoform reads them) to the Mathlib nodes they use, from a dump of the
 v2 modules that keeps Mathlib constants. `join` gives every node the topic of its module in the taxonomy's
 `placements` (its own key, else its nearest placed directory), or the reason in `mathlib_exclusions`. `stats`
-summarises the outputs in stats.json. docs/mathlib-layer.md describes the rules and the files; the build
+summarises the outputs in stats.json. docs/graph/mathlib-layer.md describes the rules and the files; the build
 produces them and they are never committed.
 """
 
@@ -42,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "graph"))  # scripts/graph/, for the v2 extraction
 import extract_v2_lean_dependencies as v2  # noqa: E402  (the shared collapse semantics)
+import graph_folder  # noqa: E402  (the wiki's folder)
 
 ROOT = Path(__file__).resolve().parents[2]
 DUMP_SCRIPT = ROOT / "scripts" / "website" / "dump_mathlib_dependencies.lean"
@@ -521,11 +522,20 @@ def compare_with_v2(edges: list[dict], articles: set[str], v2_output: Path) -> d
 def command_bridge(args: argparse.Namespace) -> int:
     started = time.time()
     out = Path(args.outdir)
+    if args.articles is None:
+        # The articles are then the wiki's: a checkout whose folder cannot be told, or whose files and commit are in
+        # two layouts, stops here, before the Mathlib dump is read, as it stops the v2 extraction, never read as a
+        # wiki with no article (graph_folder.consistent).
+        try:
+            graph_folder.consistent(ROOT)
+        except graph_folder.FolderError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return graph_folder.REFUSED
     rows, rule_of, full, _ = load_classified(Path(args.mathlib_dump))
     mathlib_nodes = frozenset(full)
     del full
     if args.aliases is not None and args.articles is None:
-        raise SystemExit("--aliases goes with --articles: without them, both are read from blueprint/")
+        raise SystemExit("--aliases goes with --articles: without them, both are read from the wiki's folder")
     # The annotations' problems stop the bridge before it writes, as they stop the v2 extraction.
     try:
         manifest = v2.article_manifest() if args.articles is None else set(
@@ -935,10 +945,10 @@ def main(argv: list[str] | None = None) -> int:
     bridge.add_argument("v2_dump", help="the dump of the v2 modules, with --keep " + V2_KEEP)
     bridge.add_argument("outdir")
     bridge.add_argument("--mathlib-dump", required=True, help="the merged Mathlib dump")
-    bridge.add_argument("--articles", help="file of article Lean names (default: read by Autoform from blueprint/)")
+    bridge.add_argument("--articles", help="file of article Lean names (default: read by Autoform from the wiki's folder)")
     bridge.add_argument("--aliases", help="with --articles, file of duplicates and their articles, one "
                                           "`name<TAB>article` a line (default: none; without --articles, read by "
-                                          "Autoform from blueprint/)")
+                                          "Autoform from the wiki's folder)")
     bridge.add_argument("--check-v2", help="extract_v2_lean_dependencies.py output to compare ATLAS edges with")
     bridge.set_defaults(run=command_bridge)
 

@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.SemidirectProduct
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -33,7 +33,7 @@ Conjugacy separable: elements whose images are conjugate in every finite quotien
 normal of finite index, written as `g x g⁻¹ y⁻¹ ∈ N` for some `g`) are conjugate in `G`. `Fₙ ⋊_φ ℤ`
 is Mathlib's semidirect product of `FreeGroup (Fin n)` by `Multiplicative ℤ` acting through the
 powers of `φ`. `IsConjugacySeparable` is the shared definition in
-`WantedExt/GroupTheory/KourovkaNotebookShared.lean`.
+`MathlibExt/GroupTheory/KourovkaNotebookShared.lean`.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared

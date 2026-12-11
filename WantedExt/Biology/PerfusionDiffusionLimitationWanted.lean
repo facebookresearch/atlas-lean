@@ -15,7 +15,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Set.Function
 public import Mathlib.Order.Interval.Set.Basic
 public import Mathlib.Topology.Basic
-public import WantedExt.Biology.FickAlveolarCapillaryDiffusionWanted
+public import Domains.Biology.Physiology.FickAlveolarCapillaryDiffusion
 
 /-! # Perfusion-versus-diffusion limitation criterion -/
 

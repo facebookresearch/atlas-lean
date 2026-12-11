@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep the ATLAS wiki's committed pages and the Lean in step.
 
-    python scripts/graph/sync_wiki.py import TITLES.jsonl DEPENDENCIES.json   seed blueprint/ once from the Lean docstrings
+    python scripts/graph/sync_wiki.py import TITLES.jsonl DEPENDENCIES.json   seed graph/ once from the Lean docstrings
     python scripts/graph/sync_wiki.py lean-facts DEPENDENCIES.json [--registry REGISTRY.json]
                                                                         the Lean's facts, at build; never committed
     python scripts/graph/sync_wiki.py mathlib-names OUTPUT.txt                the Mathlib declarations pages credit, for the dump
@@ -10,7 +10,7 @@
     python scripts/graph/sync_wiki.py ids                                     an article id for each annotation without one
 
 The wiki owns every page's text: titles, statements, sources, prose and the page
-tree under blueprint/roadmap/. Each article's annotation in blueprint/links/
+tree under graph/roadmap/. Each article's annotation in graph/links/
 (literature-links, read by Autoform) ties it to its Lean declaration and holds its
 article id and origin. The Lean owns what lean-facts adds on the build's checkout:
 an article's `## Depends on` and `## Proof depends on`, from the dependency dump,
@@ -21,7 +21,7 @@ unlinked_kind), so that no topic reads fully proved while it remains.
 
 Every command reads a row as Autoform's loader reads it (read_subject and
 page_owner, with Autoform's own helpers): merged over the folder defaults of
-blueprint/links/ (`_defaults.json`), so that a link with no uri is a Lean link to
+graph/links/ (`_defaults.json`), so that a link with no uri is a Lean link to
 this project, while one with a uri and no type is no Lean link at all; about the
 one page its subject names whole, percent-decoded; and crediting its Lean link to
 this project with role `states`, or its only one when none has a role, unless a
@@ -30,7 +30,7 @@ Autoform does not know, states the page. A link of another type (PDF, HTML, ...)
 is a reference, whatever its role. A row Autoform would read otherwise, or not at
 all (one about part of a page, several pages or none, a second row for a page, a
 flagged row as below that is ambiguous, or an annotation file other than
-blueprint/links/*.jsonl), stops mathlib-names, lean-facts and declarations before
+graph/links/*.jsonl), stops mathlib-names, lean-facts and declarations before
 they write anything (credit_problems); so does a declaration two pages stand
 for, a row an earlier sync wrote with a module and a name only counting as the
 declaration the Lean index gives it (owner_problems, in lean-facts and
@@ -164,10 +164,12 @@ if __package__:
     from . import card_moves
     from . import extract_v2_lean_dependencies as extract
     from . import generate_wiki as wiki
+    from . import graph_folder
 else:
     import card_moves
     import extract_v2_lean_dependencies as extract
     import generate_wiki as wiki
+    import graph_folder
 
 LINKS = wiki.VAULT / "links"
 NAMESPACE = "org.autoform"
@@ -241,6 +243,38 @@ def plain_title(text: str) -> str:
     return " ".join(text.split()).rstrip(".:").casefold()
 
 
+# A docstring's citation key: the internal id, in a code span, under which the cited result was logged when it was
+# formalized, such as `integers-2025-A18-thm-6` (the journal Integers, 2025, article A18, Theorem 6),
+# `jis-2026-26.4.4-prop-7` (the Journal of Integer Sequences, article 26.4.4) or `fq-2024-florez11012023-cor-5.1`
+# (The Fibonacci Quarterly). It names no work a reader can find, and the citation around it names the work in words,
+# so a page leaves it out (without_citation_keys); the docstring keeps it, and so does its digest (docstring_digest).
+CITATION_KEY = r"`(?:integers|jis|fq)-\d{4}-[0-9A-Za-z.]+(?:-[0-9A-Za-z.]+)+`"
+# Keys in a row, as "`k1`, `k2`", "`k1` and `k2`", "`k1`, `k2`, and `k3`" or "`k1`; `k2`".
+KEY_SEPARATOR = r"\s*(?:[,;]\s*(?:and\s+)?|and\s+)"
+CITATION_KEYS = rf"{CITATION_KEY}(?:{KEY_SEPARATOR}{CITATION_KEY})*"
+# Parentheses that hold citation keys and nothing else, with the spaces before them and, when they open a line of a
+# paragraph, the line break: "Lemma 7 (`k`)." is "Lemma 7.". A blank line before them stays. Those that open a
+# paragraph, at the start of the text or after a blank line, go with the spaces after them, so that the paragraph
+# starts with its first word: "(`k`) Lemma 7." is "Lemma 7.".
+ONLY_KEYS = re.compile(rf"(?:\A|(?<=\n\n))(?:[ \t]*\({CITATION_KEYS}\))+[ \t]*"
+                       rf"|(?:(?<=\S)[ \t]*\n[ \t]*|[ \t]*)\({CITATION_KEYS}\)")
+# Keys that parentheses hold beside other text, with their separator: "(`k`; arXiv:1)" is "(arXiv:1)", and
+# "(Theorem 2; `k`)" is "(Theorem 2)".
+KEY_FIRST = re.compile(rf"(?<=\(){CITATION_KEYS}\s*[;,]\s*")
+KEY_LAST = re.compile(rf"\s*[;,]\s*{CITATION_KEYS}(?=\))")
+
+
+def without_citation_keys(text: str) -> str:
+    """*text* without the docstring citation keys it shows (CITATION_KEY): parentheses that hold only keys go, with
+    the spaces before them, and a key that parentheses hold beside other text goes with its separator. Any other
+    parentheses, and a key outside parentheses, stay as written."""
+    while True:
+        stripped = KEY_LAST.sub("", KEY_FIRST.sub("", ONLY_KEYS.sub("", text)))
+        if stripped == text:
+            return text
+        text = stripped
+
+
 def without_title_lead(title: str, body: str) -> str:
     """*body* without the bold run it opens with when that restates *title* and ends a sentence or a label, as
     most docstrings open ("**Title.** The statement", "**Title**: the statement"), since the heading already says
@@ -288,8 +322,8 @@ def links_file(path: Path) -> Path:
 
 
 def reader():
-    """Autoform's annotation reader (autoform_cli.annotations, at the commit .github/autoform-ref pins): a row's page,
-    its ends and their credit are read with its own helpers, so that they cannot drift from it."""
+    """Autoform's annotation reader (autoform_cli.annotations, as autoform/ has it): a row's page, its ends and their
+    credit are read with its own helpers, so that they cannot drift from it."""
     from autoform_cli import annotations
 
     return annotations
@@ -608,13 +642,13 @@ def mathlib_name(annotation: dict) -> str | None:
 
 
 def links_problems() -> list[str]:
-    """What blueprint/links/ holds that Autoform and the sync would read differently: a defaults file Autoform cannot
+    """What graph/links/ holds that Autoform and the sync would read differently: a defaults file Autoform cannot
     use, as it then reads no row of the folder, or one that sets a page's `kind` or `status`, which lean-facts derives
     from the Lean and would not mask; an annotation file Autoform reads that the sync does not (in a
     subfolder, or named `.json`, `.ndjson` or in capitals), or one the sync reads that Autoform does not (hidden, a
     symbolic link or not a regular file); and what Autoform's reader leaves out as it reads the files (reader_warnings),
     such as a line literature-links does not read as one JSON object, which the sync would read. The sync reads
-    blueprint/links/*.jsonl; Autoform, as its reader walks the folder (autoform_cli.annotations._walk)."""
+    graph/links/*.jsonl; Autoform, as its reader walks the folder (autoform_cli.annotations._walk)."""
     autoform = reader()
     if not LINKS.is_dir():
         return []
@@ -808,19 +842,21 @@ def mathlib_module(module: str | None) -> str | None:
 
 
 def checkout_problem() -> str | None:
-    """Why lean-facts may not write into this checkout: its blueprint/ is not as committed at HEAD (a file changed,
-    staged, deleted or untracked there, an earlier lean-facts run's output among them), or it is no Git checkout."""
+    """Why lean-facts may not write into this checkout: its wiki folder (graph/ or blueprint/, see graph_folder) is not
+    as committed at HEAD (a file changed, staged, deleted or untracked there, an earlier lean-facts run's output among
+    them), or it is no Git checkout."""
+    name = wiki_folder()
     try:
         changed = subprocess.run(["git", "-C", str(wiki.ROOT), "status", "--porcelain", "--untracked-files=all", "--",
-                                  "blueprint"], check=True, capture_output=True, text=True).stdout.splitlines()
+                                  name], check=True, capture_output=True, text=True).stdout.splitlines()
     except (OSError, subprocess.CalledProcessError):
-        return (f"{wiki.ROOT} is not a Git checkout; lean-facts runs on a clean checkout of the wiki, whose blueprint/ "
+        return (f"{wiki.ROOT} is not a Git checkout; lean-facts runs on a clean checkout of the wiki, whose {name}/ "
                 "is as committed")
     if changed:
-        return (f"blueprint/ is not as committed ({len(changed)} paths differ, first {changed[0][3:]}); lean-facts "
+        return (f"{name}/ is not as committed ({len(changed)} paths differ, first {changed[0][3:]}); lean-facts "
                 "runs on a clean checkout, never on its own output: run the build in a fresh disposable checkout or "
                 "worktree (save or stash your own work first); in a disposable checkout, `git restore --source=HEAD "
-                "--staged --worktree -- blueprint` restores it, once you have reviewed any untracked files there")
+                f"--staged --worktree -- {name}` restores it, once you have reviewed any untracked files there")
     return None
 
 
@@ -838,7 +874,7 @@ def synced_rows() -> list[str]:
             if isinstance(row, dict) and {"kind", "status"} & row.keys():
                 found.append(f"{path.name}, line {number}: the row carries `kind` or `status`, which lean-facts writes "
                              "at build time, so lean-facts has run on this checkout; run this on one it has not (in a "
-                             "disposable checkout, `git restore --source=HEAD --staged --worktree -- blueprint`)")
+                             f"disposable checkout, `git restore --source=HEAD --staged --worktree -- {wiki_folder()}`)")
     return found
 
 
@@ -852,7 +888,7 @@ def run_mathlib_names(output: Path) -> int:
             print(f"error: {problem}", file=sys.stderr)
         return 1
     files = {"OUTPUT": output, **{f"the links file {path.name}": path for path in sorted(LINKS.glob("*.jsonl"))}}
-    problem = extract.file_problem(files, ("OUTPUT",), {"blueprint/": wiki.VAULT})
+    problem = extract.file_problem(files, ("OUTPUT",), {f"{wiki.VAULT.name}/": wiki.VAULT})
     if problem:
         print(f"error: {problem}", file=sys.stderr)
         return 2
@@ -1553,7 +1589,7 @@ def run_lean_facts(dependency_file: Path, registry_file: Path | None = None) -> 
         # Without it every page would build with no dependencies, which looks like a site and isn't one.
         print(f"error: {dependency_file} is missing; the Pages build's dependency dump writes it", file=sys.stderr)
         return 1
-    # Its writes are derived from the authored rows and pages: it runs on blueprint/ as committed, never on its own
+    # Its writes are derived from the authored rows and pages: it runs on graph/ as committed, never on its own
     # output, whose derived links, sections and unlinked rows would read as authored.
     problem = checkout_problem()
     if problem:
@@ -1572,7 +1608,7 @@ def run_lean_facts(dependency_file: Path, registry_file: Path | None = None) -> 
         print(f"error: {len(stray)} roadmap pages have no annotation row in {LINKS.relative_to(wiki.ROOT)}",
               file=sys.stderr)
         return 1
-    index = index_project(wiki.ROOT, exclude_roots=("v1",))
+    index = index_project(wiki.ROOT, exclude_roots=EXCLUDED)
     # With the index, a row an earlier sync wrote with a module and a name stands for a declaration too; no credit
     # overrides a held marker; and every kind a page records is one lean-facts takes.
     problems = (owner_problems(read_annotations(), index) + held_conflicts(read_annotations(), index)
@@ -1721,11 +1757,17 @@ def digest(text: str) -> str:
 
 
 def docstring_digest(target) -> str:
-    """The digest of everything a page takes from its declaration's docstring: the statement and the sources.
-    A docstring without sources keeps the digest of its statement alone, as earlier baselines have it."""
-    if not target.citations:
-        return digest(target.description)
-    return digest(target.description + "\n\nSource: " + "\n".join(target.citations))
+    """The digest of everything a page takes from its declaration's docstring: the statement, what the source claims
+    beyond it (its Remarks) and the sources. A docstring without sources keeps the digest of its statement alone, and
+    one without `Source claims:` that of its statement and sources, as earlier baselines have them; the sources are
+    read as earlier runs joined them (generate_wiki.Target.digest_citations)."""
+    citations = target.citations if getattr(target, "digest_citations", None) is None else target.digest_citations
+    text = target.description
+    if remarks := getattr(target, "remarks", None):
+        text += "\n\nSource claims: " + "\n\n".join(remarks)
+    if not citations:
+        return digest(text)
+    return digest(text + "\n\nSource: " + "\n".join(citations))
 
 
 def documented(key: str, index) -> bool | None:
@@ -1742,11 +1784,13 @@ def documented(key: str, index) -> bool | None:
 
 
 def page_text(target) -> tuple[str, dict[str, str]]:
-    """A page from a declaration's docstring, as import wrote one, and its frontmatter facts."""
+    """A page from a declaration's docstring, as import wrote one, and its frontmatter facts. Its statement and its
+    sources leave out the docstring's citation keys (without_citation_keys); its title is the docstring's."""
     target.depends, target.proof_depends = [], []
     fields, body = split_frontmatter(wiki.render_target(target, None))
     heading, _, rest = body.partition("\n\n")
-    return without_sections(f"{heading}\n\n{without_title_lead(target.title, rest)}", LEAN_SECTIONS), fields
+    rest = without_citation_keys(without_title_lead(target.title, rest))
+    return without_sections(f"{heading}\n\n{rest}", LEAN_SECTIONS), fields
 
 
 def listed_links(readme: Path) -> list[str]:
@@ -2305,6 +2349,14 @@ def deprecated(target) -> bool:
     return re.search(r"@\[[^\]]*\bdeprecated\b", "\n".join(lines[top:number + 1])) is not None
 
 
+def folder_title(readme: Path) -> str | None:
+    """The title a folder page gives, its first `# ` heading as the site shows it (heading_title), or None."""
+    for line in readme.read_text(encoding="utf-8").splitlines():
+        if line.startswith("# "):
+            return heading_title(line)
+    return None
+
+
 def parts(folder: Path) -> list[Path]:
     """A folder, and its parts and theirs, in order: a folder that is not split into parts alone."""
     return [folder, *(part for page in sorted(folder.glob("part-*/README.md")) if PART.fullmatch(page.parent.name)
@@ -2373,7 +2425,7 @@ def missing_named_folders(taxonomy: dict, cards: set[Path] | None = None) -> lis
         page = wiki.ROADMAP / folder / "README.md"
         if not page.is_file() or page.is_symlink():
             return False
-        if wiki.ROADMAP != wiki.ROOT / "blueprint" / "roadmap":
+        if wiki.ROADMAP not in {wiki.ROOT / name / graph_folder.ROADMAP for name in graph_folder.NAMES}:
             # A revision's tree written out for a check (sync_output, relocated), wherever it is: every file in it is
             # the revision's.
             return True
@@ -2843,6 +2895,36 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         folder = named.get((placed[1]["to"], placed[1]["title"])) if placed else None
         return wiki.ROADMAP / placed[1]["to"] / folder if folder else None
 
+    subject_folders = {wiki.ROADMAP / subject / path for subject, entry in (taxonomy.get("subjects") or {}).items()
+                       if isinstance(entry, dict) for path, _ in wiki.taxonomy_folders(entry.get("fields", []))}
+    titled: dict[tuple[str, str], Path | None] = {}
+
+    def titled_home(module: tuple[str, ...]) -> Path | None:
+        """For a topic whose placements name no folder and whose title's slug names no folder of its field, nor of
+        the field's parts however deeply they nest: the one folder whose page carries the topic's title, a part that
+        holds the topic or a folder an editor named, in the field or within its parts, which takes the topic's new
+        pages as a folder a placement names does (named_home); None when there is no such folder, or more than one.
+        A field's or a subfield's folder, and a card, which holds only the statements its editors place in it, are no
+        such folder."""
+        placed = wiki.placement(module, taxonomy.get("placements") or {})
+        if not placed or named.get((placed[1]["to"], placed[1]["title"])):
+            return None
+        spot = (placed[1]["to"], placed[1]["title"])
+        if spot not in titled:
+            field, title = wiki.ROADMAP / spot[0], spot[1]
+            home = None
+            if (field / "README.md").is_file():
+                holders = parts(field)
+                if not any((holder / wiki.slugify(title) / "README.md").is_file() for holder in holders):
+                    found = [folder for folder in [*holders[1:], *(child for holder in holders
+                                                                   for child in sorted(holder.iterdir())
+                                                                   if child.is_dir() and not PART.fullmatch(child.name))]
+                             if folder not in subject_folders and folder not in cards
+                             and (folder / "README.md").is_file() and folder_title(folder / "README.md") == title]
+                    home = found[0] if len(found) == 1 else None
+            titled[spot] = home
+        return titled[spot]
+
     def card_above(path: Path) -> Path | None:
         for up in (path, *path.parents):
             if up in cards:
@@ -2932,6 +3014,10 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
                 base = base.parent
             order = parts(base)
             folder = max((held for held in folders[target.module] if held in order), key=order.index)
+        elif (home := titled_home(target.module)) is not None:
+            # A topic whose folder is a part, or a folder an editor named, that carries its title: in that folder, as
+            # in the one a placement names, rather than in a new folder of the title's slug beside it.
+            folder, laid_out = home, {}
         else:
             folder, laid_out = kept_layout(target.path.parent, created, flat=scope is not None)
             layouts.update(laid_out)
@@ -3205,14 +3291,16 @@ def run_declarations() -> int:
     return 1 if report["unlisted"] else 0
 
 
-# What the Lean index leaves out (see run_declarations): the archived release.
-EXCLUDED = ("v1",)
-# The graph's files outside blueprint/ (docs/graph/rules.md), and the folders of them: the move ledger's
-# fragments, each of which a pull request adds (docs/graph/cards.md#move-ledger).
+# What the Lean index leaves out (see run_declarations): the archived release, and AutoformBot's own tree, whose
+# Lean files are test fixtures and probe templates.
+EXCLUDED = ("v1", "autoform")
+# The graph's files outside its folder, graph/ or blueprint/ (docs/graph/rules.md), and the folders of them: the move
+# ledger's fragments, each of which a pull request adds (docs/graph/cards.md#move-ledger).
 GRAPH_FILES = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/card-moves.jsonl",
                "scripts/mathgraph-map.jsonl")
 GRAPH_FOLDERS = ("scripts/card-moves.d/",)
-LINKS_FILE = re.compile(r"blueprint/links/[^/]+\.jsonl")
+# A links file, in either folder (graph_folder).
+LINKS_FILE = graph_folder.either(r"{folder}/links/[^/]+\.jsonl")
 UPSTREAM = "https://github.com/facebookresearch/atlas-lean.git"
 
 
@@ -3228,11 +3316,29 @@ def git(*args: str, data: bytes | None = None) -> bytes:
     return result.stdout
 
 
+def wiki_folder() -> str:
+    """The wiki's folder of the checkout at the repository's root (wiki.ROOT), graph or blueprint (graph_folder): the
+    folder a scoped run reads and writes, and in which it reads the base commit (see seen)."""
+    return graph_folder.checkout(wiki.ROOT)
+
+
+def seen(base: str, name: str | None = None) -> str:
+    """Commit *base* as a tree-ish whose wiki is in the folder *name* (the checkout's by default), for every read of
+    the base: *base* itself when its folder is that one, and else its tree with its folder renamed
+    (graph_folder.laid_out), so that a base from before the move to graph/ and a working tree after it name each file
+    by the same path, and the move itself is no change."""
+    try:
+        # A base with neither roadmap is refused, never read as an empty wiki (graph_folder.at, through laid_out).
+        return graph_folder.laid_out(base, name or wiki_folder(), run=git)
+    except graph_folder.FolderError as error:
+        raise GitError(str(error)) from None
+
+
 def index_entries() -> dict[str, tuple[str, str]]:
     """The mode and object the index gives each file the sync may write (see written_by_sync), by its path from the
     repository's root, as the file system names it."""
     entries = {}
-    for record in git("ls-files", "-s", "-z", "--", "blueprint", "scripts").split(b"\0"):
+    for record in git("ls-files", "-s", "-z", "--", *graph_folder.NAMES, "scripts").split(b"\0"):
         if record:
             meta, raw = record.split(b"\t", 1)
             mode, name = meta.decode("ascii").split(" ")[:2]
@@ -3315,15 +3421,16 @@ def lean_source(path: str) -> bool:
 
 
 def graph_file(path: str) -> bool:
-    """Whether *path* is one of the wiki's files: anything under blueprint/, or a graph file outside it, a fragment of
-    the move ledger among them, at any depth of its folder (an entry there that is no fragment is still the wiki's,
-    and refused by the card checks)."""
-    return path.startswith(("blueprint/", *GRAPH_FOLDERS)) or path in GRAPH_FILES
+    """Whether *path* is one of the wiki's files: anything under its folder, graph/ or blueprint/, or a graph file
+    outside it, a fragment of the move ledger among them, at any depth of its folder (an entry there that is no
+    fragment is still the wiki's, and refused by the card checks)."""
+    return graph_folder.under(path) and path not in graph_folder.NAMES or path.startswith(GRAPH_FOLDERS) \
+        or path in GRAPH_FILES
 
 
 def written_by_sync(path: str) -> bool:
     """Whether a run of declarations may write *path*: a page or a folder page, a links file, or the baseline."""
-    return (path.startswith("blueprint/roadmap/") or LINKS_FILE.fullmatch(path) is not None
+    return (graph_folder.is_roadmap(path) or LINKS_FILE.fullmatch(path) is not None
             or path == "scripts/wiki-sync.json")
 
 
@@ -3357,8 +3464,8 @@ def extract_tree(base: str, into: Path, wanted) -> dict[str, str]:
 
 @contextmanager
 def relocated(root: Path | None = None, vault: Path | None = None, state: Path | None = None):
-    """For a while, read the Lean under *root*, the wiki under *vault* (blueprint/) and the baseline at *state*, each
-    given; the taxonomy, the card move ledger and the site configuration stay the working tree's."""
+    """For a while, read the Lean under *root*, the wiki under *vault* (graph/ or blueprint/) and the baseline at
+    *state*, each given; the taxonomy, the card move ledger and the site configuration stay the working tree's."""
     global LINKS, STATE
     saved = wiki.ROOT, wiki.VAULT, wiki.ROADMAP, wiki.PAGE_MAP, LINKS, STATE
     try:
@@ -3507,9 +3614,10 @@ def link_view(index) -> dict:
             # Named as the working tree's file, which a copy of the wiki (see sync_output) stands for.
             where = location(wiki.ROOT / path.relative_to(LINKS.parent.parent), number)
             stale[(row.get("id") or page_name(row), name)].append(f"{where} ({page_name(row)})")
-    # Named as the working tree's links folder, which a copy of the wiki stands for.
+    # Named as the working tree's links folder, which a copy of the wiki, in a folder of the same name, stands for.
     def stable(problem: str) -> str:
-        return problem.replace(os.fspath(LINKS), "blueprint/links").replace(os.fspath(wiki.VAULT), "blueprint")
+        name = wiki.VAULT.name
+        return problem.replace(os.fspath(LINKS), f"{name}/links").replace(os.fspath(wiki.VAULT), name)
 
     # A row Autoform cannot read on its own goes by its article id, else its page, and the words credit_problems gives
     # it, so that a row the changes break is theirs though they fix another broken the same way. A page's rows and a
@@ -3594,19 +3702,20 @@ def load_targets(index, taxonomy: dict) -> tuple[list, list[str]]:
 
 
 def base_view(base: str, taxonomy: dict, changed: frozenset[str]) -> dict:
-    """lean_view and link_view of commit *base*, its Lean read with the working tree's tools and *taxonomy*, the folder
-    pages its wiki has, and its docstring baseline."""
+    """lean_view and link_view of commit *base* (as seen gives it, in the checkout's folder), its Lean read with the
+    working tree's tools and *taxonomy*, the folder pages its wiki has, and its docstring baseline."""
     from autoform_cli.lean import index_project
 
-    with tempfile.TemporaryDirectory(prefix="atlas-base-") as folder:
+    name = wiki_folder()
+    with tempfile.TemporaryDirectory(prefix="atlas-base-") as scratch:
         # Resolved, as the paths the tools compare with it are.
-        root = Path(folder).resolve()
+        root = Path(scratch).resolve()
         # The links folder whole, its defaults among its files, which Autoform merges every row over.
-        extract_tree(base, root, lambda path: lean_source(path) or path.startswith("blueprint/links/"))
+        extract_tree(base, root, lambda path: lean_source(path) or path.startswith(f"{name}/links/"))
         index = index_project(root, exclude_roots=EXCLUDED)
-        with relocated(root=root, vault=root / "blueprint"):
+        with relocated(root=root, vault=root / name):
             view = {**lean_view(index, *load_targets(index, taxonomy), changed), **link_view(index)}
-    return {**view, "folders": base_folders(base), "baseline": base_baseline(base)}
+    return {**view, "folders": base_folders(base, name), "baseline": base_baseline(base)}
 
 
 def base_baseline(base: str) -> dict[str, str]:
@@ -3617,10 +3726,12 @@ def base_baseline(base: str) -> dict[str, str]:
     return json.loads(git("cat-file", "blob", ":".join((base, path))))["docstrings"]
 
 
-def base_folders(base: str) -> set[str]:
-    """The folder pages of commit *base*'s wiki, by their path in the roadmap."""
-    listing = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", base, "--", "blueprint/roadmap").split(b"\0")
-    return {os.fsdecode(path).removeprefix("blueprint/roadmap/") for path in listing if path.endswith(b"README.md")}
+def base_folders(base: str, name: str | None = None) -> set[str]:
+    """The folder pages of *base*'s wiki (a commit, or a tree as seen gives it), by their path in the roadmap: the
+    roadmap of the folder *name*, the checkout's by default."""
+    roadmap = f"{name or wiki_folder()}/{graph_folder.ROADMAP}"
+    listing = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", base, "--", roadmap).split(b"\0")
+    return {os.fsdecode(path).removeprefix(f"{roadmap}/") for path in listing if path.endswith(b"README.md")}
 
 
 def in_background(function, *args):
@@ -3845,14 +3956,14 @@ def read_by_sync(path: str) -> bool:
     """Whether a run reads the file at *path*, from the repository's root: the Lean (see lean_source), the wiki, the
     taxonomy, the card move ledger and its fragments, the baseline, and the site configuration, theme and hooks its
     renderer reads."""
-    return bool(lean_source(path) or path.startswith(("blueprint/", "website/theme/", "website/hooks/",
-                                                      *GRAPH_FOLDERS))
+    return bool(lean_source(path) or path.startswith((*(f"{name}/" for name in graph_folder.NAMES), "website/theme/",
+                                                      "website/hooks/", *GRAPH_FOLDERS))
                 or path in GRAPH_FILES or path == "website/mkdocs.yml")
 
 
 def links_in_wiki(changed: list[str] = ()) -> list[str]:
     """The links the sync could read or write through, by their path in the repository, as the working tree has
-    them: among the wiki's files (all of blueprint/: pages, links files, sources and the rest), at the baseline, the
+    them: among the wiki's files (all of graph/: pages, links files, sources and the rest), at the baseline, the
     taxonomy, the card move ledger, its folder of fragments and every entry of it, and the site configuration, in the
     theme, the hooks and the Lean libraries the pages are generated from (see wiki.LIBRARIES), or the folders they are
     reached through; and the files of *changed*, the changes' own, that a run reads (see read_by_sync). A read through
@@ -3949,8 +4060,11 @@ def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, a
     with tempfile.TemporaryDirectory(prefix="atlas-sync-") as folder:
         # Resolved, as the paths the tools compare with it are.
         scratch = Path(folder).resolve()
-        vault, state = scratch / "blueprint", scratch / "scripts" / "wiki-sync.json"
-        modes = extract_tree(base, scratch, lambda path: written_by_sync(path) or path.startswith("blueprint/links/"))
+        # The base's wiki in the working tree's folder (*base* as seen gives it), so that each file compares with the
+        # working tree's of the same path.
+        name = wiki_folder()
+        vault, state = scratch / name, scratch / "scripts" / "wiki-sync.json"
+        modes = extract_tree(base, scratch, lambda path: written_by_sync(path) or path.startswith(f"{name}/links/"))
         for made in (vault / "roadmap", vault / "links", state.parent):
             made.mkdir(parents=True, exist_ok=True)
         done, problems = None, []
@@ -4038,7 +4152,10 @@ def run_scoped(argv: list[str]) -> int:
             stream.reconfigure(errors="backslashreplace")
     try:
         base = git("rev-parse", "--verify", "--end-of-options", f"{options.base}^{{commit}}").decode().strip()
-        paths = changed_paths(base)
+        # Every read of the base is made through its tree as the checkout's folder names it (see seen): a base from
+        # before the move to graph/ shows the move as no change. *base* stays the commit the messages name.
+        tree = seen(base)
+        paths = changed_paths(tree)
         restaged = staged_paths()
     except GitError as error:
         print(f"error: {error}", file=sys.stderr)
@@ -4064,7 +4181,7 @@ def run_scoped(argv: list[str]) -> int:
             return 2
         try:
             unusual = {path: "the sync writes no link or other kind of file"
-                       for path, mode in staged_from(base).items()
+                       for path, mode in staged_from(tree).items()
                        if graph_file(path) and mode not in ("100644", "100755", "000000")}
         except GitError as error:
             print(f"error: {error}", file=sys.stderr)
@@ -4081,7 +4198,7 @@ def run_scoped(argv: list[str]) -> int:
         # The wiki changes from Git's records alone: the working tree's; what the index changes from the base and
         # was staged by hand, changed from HEAD; and any link or submodule the index changes from the base.
         try:
-            staged_graph = [path for path, mode in staged_from(base).items() if graph_file(path) and (
+            staged_graph = [path for path, mode in staged_from(tree).items() if graph_file(path) and (
                 path in restaged or mode not in ("100644", "100755", "000000"))]
         except GitError as error:
             print(f"error: {error}", file=sys.stderr)
@@ -4114,7 +4231,7 @@ def run_scoped(argv: list[str]) -> int:
             # The base's Lean is read in the background while the working tree's is; it is laid out only for a run
             # that may write pages, here or on a copy of the base's wiki (see sync_output).
             taxonomy = wiki.load_taxonomy()
-            waiting = in_background(base_view, base, taxonomy, lean)
+            waiting = in_background(base_view, tree, taxonomy, lean)
             index = index_project(wiki.ROOT, exclude_roots=EXCLUDED)
             if options.check and not graph:
                 targets, unindexed = load_targets(index, taxonomy)
@@ -4126,10 +4243,12 @@ def run_scoped(argv: list[str]) -> int:
             # Only the wiki changed: one index serves both sides, and no declaration is the changes' own.
             index = index_project(wiki.ROOT, exclude_roots=EXCLUDED)
             head = lean_view(index, [], [], lean)
-            with tempfile.TemporaryDirectory(prefix="atlas-base-") as folder:
-                extract_tree(base, Path(folder).resolve(), lambda path: path.startswith("blueprint/links/"))
-                with relocated(vault=Path(folder).resolve() / "blueprint"):
-                    old = {**head, **link_view(index), "folders": base_folders(base), "baseline": base_baseline(base)}
+            name = wiki_folder()
+            with tempfile.TemporaryDirectory(prefix="atlas-base-") as scratch:
+                extract_tree(tree, Path(scratch).resolve(), lambda path: path.startswith(f"{name}/links/"))
+                with relocated(vault=Path(scratch).resolve() / name):
+                    old = {**head, **link_view(index), "folders": base_folders(tree, name),
+                           "baseline": base_baseline(tree)}
             plan = scoped_plan(old, head, index, targets, lean, withheld)
         else:
             # Nothing the sync reads changed, as in a pull request of documentation or tooling alone.
@@ -4159,7 +4278,7 @@ def run_scoped(argv: list[str]) -> int:
             changes, differences = "other", [f"{path}: {disagree.get(path, 'the sync writes nothing when no Lean changes')}"
                                              for path in graph]
         else:
-            changes, differences = sync_output(base, graph, frozenset(paths),
+            changes, differences = sync_output(tree, graph, frozenset(paths),
                                                lambda: scoped_plan(old, head, index, targets, lean, withheld), apply)
             differences += [f"{path}: {what}" for path, what in disagree.items()
                             if graph_file(path) and f"{path}: {what}" not in differences]
@@ -4216,6 +4335,18 @@ def run_ids() -> int:
 def main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[0] == "import":
         return run_import(Path(argv[1]), Path(argv[2]))
+    # The commands that read the wiki, its pages or only its annotations: a checkout with no roadmap, an empty one,
+    # both folders, or its files in one folder and its commit in the other, stops them here, never reads as "in step"
+    # or as a wiki with no row (graph_folder.consistent).
+    if argv[:1] in (["lean-facts"], ["declarations"], ["mathlib-names"], ["ids"]):
+        try:
+            graph_folder.consistent(wiki.ROOT, run=git)
+        except graph_folder.FolderError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 2
+    if argv[:1] in (["mathlib-names"], ["ids"]) and not LINKS.is_dir():
+        print(f"error: there is no annotations folder {LINKS}: no row to read", file=sys.stderr)
+        return 2
     if len(argv) == 2 and argv[0] == "lean-facts":
         return run_lean_facts(Path(argv[1]))
     if len(argv) == 4 and argv[0] == "lean-facts" and argv[2] == "--registry":

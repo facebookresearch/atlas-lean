@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
@@ -428,6 +429,28 @@ class Bridge(unittest.TestCase):
         self.assertEqual(meta["v2_agreement"]["articles_differing"], 0)
 
 
+    def test_a_checkout_with_no_wiki_folder_stops_the_bridge_before_it_reads_the_articles(self) -> None:
+        # Without --articles, the articles are the wiki's: a checkout with neither roadmap is refused (exit 2), as the
+        # v2 extraction refuses it, never read as a wiki with no article.
+        mathlib = [row("Group", "inductive", **{"class": True})]
+        atlas = [row("MathlibExt.D", "def", ["Group"], [], module="MathlibExt.A")]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "checkout"
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "README.md").write_text("A checkout with no wiki folder.\n")
+            for argv in (["add", "-A"], ["commit", "-q", "-m", "No wiki"]):
+                subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *argv], check=True)
+            stderr = io.StringIO()
+            with patch.object(graph, "ROOT", root), patch.object(graph.v2, "article_aliases", lambda: {}), \
+                    patch.object(graph.v2, "article_manifest", lambda: {"MathlibExt.D"}), patch("sys.stdout"), \
+                    redirect_stderr(stderr):
+                status = graph.main(["bridge", str(write_dump(Path(directory), atlas, "v2.jsonl.gz")),
+                                     str(Path(directory) / "out"), "--mathlib-dump",
+                                     str(write_dump(Path(directory), mathlib, "mathlib.jsonl.gz"))])
+            self.assertEqual(status, 2)
+            self.assertIn(f"the checkout {root} has neither graph/roadmap nor blueprint/roadmap", stderr.getvalue())
+            self.assertFalse((Path(directory) / "out").exists())
+
     def test_a_duplicate_counts_as_its_article_as_in_the_v2_extraction(self) -> None:
         # The annotations list MathlibExt.d as a duplicate of MathlibExt.D: T, whose statement names d, depends on D, as
         # in the v2 extraction, and reaches through d no Mathlib node of its own; the check against that extraction
@@ -772,13 +795,16 @@ class QuotedArticles(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
             root = Path(directory)
             (root / "lean-toolchain").write_text(toolchain + "\n", encoding="utf-8")
+            # The checkout's wiki, whose folder the v2 extraction checks first (graph_folder.consistent).
+            (root / "graph" / "roadmap").mkdir(parents=True)
+            (root / "graph" / "roadmap" / "README.md").write_text("# Roadmap\n", encoding="utf-8")
             for path, source in (self.SOURCE if lean_sources is None else lean_sources).items():
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text(source, encoding="utf-8")
             project = {r["name"] for r in atlas}
             for module in (v2, graph.v2):  # the test's import of the v2 extractor, and the bridge's own
                 stack.enter_context(patch.object(module, "ROOT", root))
-                stack.enter_context(patch.object(module, "BLUEPRINT", root / "blueprint"))
+                stack.enter_context(patch.object(module, "BLUEPRINT", root / "graph"))
                 stack.enter_context(patch.object(module, "article_manifest", lambda: set(articles)))
                 stack.enter_context(patch.object(module, "article_aliases", lambda: dict(aliases)))
             if explicit:

@@ -24,6 +24,12 @@ namespace Cslib.SessionTypes.Endpoint
 
 open PiCalculus
 
+/-- An injectivity hypothesis on the keys of `Δ.insert e c` restricts to the
+key `e` together with the keys of `Δ`. -/
+private theorem injOn_of_insert {g : Key → Key} {Δ : Context} {e : Key} {c : Capability}
+    (hi : Set.InjOn g {d | d ∈ Δ.insert e c}) : Set.InjOn g {d | d = e ∨ d ∈ Δ} :=
+  hi.mono fun _ => Finmap.mem_insert.mpr
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem rename_outName {n m : Nat} {Δ : Context} {e : Key}
     {c : Capability} {b : Name} {s : Protocol} {p : Proc} {f : Name → Name}
@@ -36,15 +42,12 @@ private theorem rename_outName {n m : Nat} {Δ : Context} {e : Key}
       (mapProc f p)) :
     HasType m (Context.rekey (Key.mapName f) Δ hf)
       (mapProc f (.out e.name b p)) := by
-  have hU : Set.InjOn (Key.mapName f) {d | d = e ∨ d ∈ Δ} := by
-    intro x hx y hy hxy
-    exact hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
   apply HasType.outName (e := Key.mapName f e) (c := c) (s := s)
   · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
   · exact hs
   · exact hscope e.name ha
   · exact hscope b hb
-  · rw [← Context.rekey_insert hf hi hU]
+  · rw [← Context.rekey_insert hf hi (injOn_of_insert hi)]
     exact hp
 
 set_option backward.isDefEq.respectTransparency false in
@@ -62,14 +65,12 @@ private theorem rename_inpName {n m : Nat} {Δ : Context} {e : Key}
         (Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)) hu) (mapProc (under f) p)) :
     HasType m (Context.rekey (Key.mapName f) Δ hf)
       (mapProc f (.inp e.name p)) := by
-  have hU : Set.InjOn (Key.mapName f) {d | d = e ∨ d ∈ Δ} := by
-    intro x hx y hy hxy
-    exact hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
   apply HasType.inpName (e := Key.mapName f e) (c := c) (s := s)
   · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
   · exact hs
   · exact hscope e.name ha
-  · rw [← Context.rekey_insert hf hi hU, ← Context.rekey_under_lift hi hu]
+  · rw [← Context.rekey_insert hf hi (injOn_of_insert hi),
+      ← Context.rekey_under_lift hi hu]
     exact hp
 
 set_option backward.isDefEq.respectTransparency false in
@@ -88,9 +89,6 @@ private theorem rename_outEndpoint {n m k : Nat} {Δ : Context} {e d : Key}
     HasType m (Context.rekey (Key.mapName f) Δ hf)
       (mapProc f (.out e.name d.name p)) := by
   have hm := Finmap.mem_of_lookup_eq_some hd
-  have hU : Set.InjOn (Key.mapName f) {a | a = e ∨ a ∈ Δ.erase d} := by
-    intro x hx y hy hxy
-    exact hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
   apply HasType.outEndpoint (e := Key.mapName f e) (d := Key.mapName f d)
     (c := c) (k := k) (t := t) (s := s)
   · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
@@ -100,7 +98,8 @@ private theorem rename_outEndpoint {n m k : Nat} {Δ : Context} {e d : Key}
     exact hne (hf (Finmap.mem_of_lookup_eq_some hc) hm he)
   · exact hscope e.name ha
   · exact hscope d.name hb
-  · rw [← Context.rekey_erase hm hf hE, ← Context.rekey_insert hE hi hU]
+  · rw [← Context.rekey_erase hm hf hE,
+      ← Context.rekey_insert hE hi (injOn_of_insert hi)]
     exact hp
 
 set_option backward.isDefEq.respectTransparency false in
@@ -120,20 +119,14 @@ private theorem rename_inpEndpoint {n m k : Nat} {Δ : Context} {e : Key}
       (mapProc (under f) p)) :
     HasType m (Context.rekey (Key.mapName f) Δ hf)
       (mapProc f (.inp e.name p)) := by
-  have hU : Set.InjOn (Key.mapName f) {a | a = e ∨ a ∈ Δ} := by
-    intro x hx y hy hxy
-    exact hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
-  have hUR : Set.InjOn (Key.mapName (under f))
-      {a | a = ⟨.var 0, r⟩ ∨ a ∈ Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)} := by
-    intro x hx y hy hxy
-    exact hR (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
   apply HasType.inpEndpoint (e := Key.mapName f e) (c := c) (r := r)
     (k := k) (t := t) (s := s)
   · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
   · exact hs
   · exact hscope e.name ha
-  · rw [← Context.rekey_insert hf hi hU, ← Context.rekey_under_lift hi hu]
-    have heq := Context.rekey_insert hu hR hUR
+  · rw [← Context.rekey_insert hf hi (injOn_of_insert hi),
+      ← Context.rekey_under_lift hi hu]
+    have heq := Context.rekey_insert hu hR (injOn_of_insert hR)
     have hfix : Key.mapName (under f) (⟨.var 0, r⟩ : Key) = ⟨.var 0, r⟩ := rfl
     rw [hfix] at heq
     rw [← heq]
@@ -151,8 +144,7 @@ private theorem rename_par {m : Nat} {Δ Θ : Context} {p q : Proc} {f : Name �
   rw [Context.rekey_union hf hg hu hd]
   apply HasType.par ?_ hp hq
   apply Context.disjoint_rekey hf hg
-  · intro x hx y hy hxy
-    exact hu (Finmap.mem_union.mpr hx) (Finmap.mem_union.mpr hy) hxy
+  · exact hu.mono fun _ => Finmap.mem_union.mpr
   · exact hd
 
 private theorem rename_nu {m : Nat} {Δ : Context} {p : Proc}
@@ -210,14 +202,10 @@ theorem HasType.rename {n m : Nat} {Δ : Context} {p : Proc} {f : Name → Name}
     exact rename_inpEndpoint hc hs ha hscope hf hi hu hR
       (ih (fun _ h => under_scoped hscope h) hR)
   | @par n Δ Θ p q hd hp hq ihp ihq =>
-    have hΔ : Set.InjOn (Key.mapName f) {e | e ∈ Δ} := by
-      intro x hx y hy hxy
-      exact hf (Finmap.mem_union.mpr (Or.inl hx))
-        (Finmap.mem_union.mpr (Or.inl hy)) hxy
-    have hΘ : Set.InjOn (Key.mapName f) {e | e ∈ Θ} := by
-      intro x hx y hy hxy
-      exact hf (Finmap.mem_union.mpr (Or.inr hx))
-        (Finmap.mem_union.mpr (Or.inr hy)) hxy
+    have hΔ : Set.InjOn (Key.mapName f) {e | e ∈ Δ} :=
+      hf.mono fun _ h => Finmap.mem_union.mpr (Or.inl h)
+    have hΘ : Set.InjOn (Key.mapName f) {e | e ∈ Θ} :=
+      hf.mono fun _ h => Finmap.mem_union.mpr (Or.inr h)
     exact rename_par hd hΔ hΘ hf (ihp hscope hΔ) (ihq hscope hΘ)
   | @nu n Δ c p hp ih =>
     have hu := Context.injOn_under_bind hf c

@@ -886,7 +886,7 @@ class LeftoverFolderPageTests(unittest.TestCase):
             nodes["nodes"] = [entry for entry in nodes["nodes"] if entry["id"] not in absent]
             files = {"site-src/dependencies/index.json": json.dumps(nodes).encode(),
                      "scripts/card-moves.jsonl": text.encode(), "build/card-moves.json": json.dumps(made).encode(),
-                     **{f"blueprint/links/{name}": data for name, data in self.LINKS.items()},
+                     **{f"graph/links/{name}": data for name, data in self.LINKS.items()},
                      **{f"site-src/roadmap/{folder}/README.md": b"# Left\n" for folder in sources}}
             for path, content in files.items():
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
@@ -1060,7 +1060,7 @@ class ReceiptTests(unittest.TestCase):
                      *((f"scripts/card-moves.d/{name}", text.encode())
                        for name, text in sorted((fragments or {}).items()))]
             files = {"site-src/dependencies/index.json": json.dumps(index(*self.ENTRIES)).encode(), **dict(parts),
-                     **{f"blueprint/links/{name}": data for name, data in self.LINKS.items()}}
+                     **{f"graph/links/{name}": data for name, data in self.LINKS.items()}}
             if data is not None:
                 files["build/cards.json"] = json.dumps(data(commit)).encode()
             for path, content in files.items():
@@ -1205,10 +1205,10 @@ class ReceiptTests(unittest.TestCase):
             ("a malformed ledger digest", lambda made, root: {**made, "ledger_sha256": made["ledger_sha256"].upper()},
              "build/card-moves.json is the check of another move ledger than the one being built"),
             ("annotations changed since",
-             lambda made, root: ((root / "blueprint/links/A.jsonl").write_bytes(b"\n"), made)[1],
-             "build/card-moves.json is the check of other annotations than blueprint/links/ as it is now"),
-            ("defaults changed since", lambda made, root: (root / "blueprint/links/_defaults.json").unlink() or made,
-             "build/card-moves.json is the check of other annotations than blueprint/links/ as it is now"),
+             lambda made, root: ((root / "graph/links/A.jsonl").write_bytes(b"\n"), made)[1],
+             "build/card-moves.json is the check of other annotations than graph/links/ as it is now"),
+            ("defaults changed since", lambda made, root: (root / "graph/links/_defaults.json").unlink() or made,
+             "build/card-moves.json is the check of other annotations than graph/links/ as it is now"),
             ("cards that are no table", lambda made, root: {**made, "cards": [af(1)]},
              "build/card-moves.json's cards are not a list of card ids and their folders, one card a folder"),
             ("a card that is no article id", lambda made, root: {**made, "cards": {"af_1": f"{T}/a"}},

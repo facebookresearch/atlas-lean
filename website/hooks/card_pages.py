@@ -84,7 +84,7 @@ STAMP = "%Y%m%dT%H%M%SZ"
 RECEIPT = "build/card-moves.json"
 RECEIPT_SCHEMA = "atlas-card-moves/v3"
 RECEIPT_KEYS = {"schema", "commit", "ledger_sha256", "annotations_sha256", "cards", "cards_complete", "replacements"}
-LINKS = "blueprint/links"
+LINKS = "graph/links"
 LINKS_DEFAULTS = "_defaults.json"
 SHA256 = re.compile(r"[0-9a-f]{64}")
 # In the site source: render's search index, which gives every published page's route and title.

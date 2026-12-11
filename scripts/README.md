@@ -60,8 +60,14 @@ diagnostics workflow; and `check_public_references.py`, the advisory Public refe
   move ledger.
 - `extract_v2_lean_dependencies.py`, with `dump_v2_dependencies.lean`, extracts the Lean facts the wiki is built from.
 - `check_mathgraph_map.py` checks the map of the pages imported from mathgraph
-  ([mathgraph-import.md](../docs/mathgraph-import.md)).
-- `next_task.py` is the task picker, AutoformBot's too (`.autoform/work.toml`).
+  ([The map](../docs/graph/maintaining.md#the-map)).
+- `next_task.py` is the task picker, AutoformBot's too (`.agents/worker/work.toml`).
+- `graph_folder.py` decides the wiki's folder, `graph/` or, before the move, `blueprint/`, of a commit (`at`, and
+  `laid_out` to read one commit in another's folder) or of a checkout (`checkout`, and `consistent`, which also holds it
+  to the checkout's commit); a tree with both folders, neither roadmap or an empty one is a `FolderError`, never a
+  default. The workflows run its command line and keep the answer in their environment variable `GRAPH_DIR`; no
+  script defines a constant of that name. By design, the scripts that read the wiki fail closed when run from an
+  archive of `scripts/` alone, with no wiki beside it: run them from a full worktree of main.
 
 Rules: [the graph rules](../docs/graph/rules.md), [maintaining the graph](../docs/graph/maintaining.md),
 [cards](../docs/graph/cards.md) and [the graph in pull requests](../docs/contributing/graph-in-pull-requests.md). The
@@ -73,7 +79,7 @@ graph's data stays at the root of `scripts/` (below).
 `extract_mathlib_graph.py` and `dump_mathlib_dependencies.lean` extract; `check_blueprint_site.py` checks the built
 site; `pack_pages_site.py` and `pages_packing.js` pack it for GitHub Pages, and `pages_size.sh` checks its size. Blueprint
 Pages runs them. Rules: [the website](../docs/infra/website.md), [Mathlib pages](../docs/graph/mathlib-pages.md) and
-[the Mathlib layer](../docs/mathlib-layer.md).
+[the Mathlib layer](../docs/graph/mathlib-layer.md).
 
 ## `landing/`: landing pull requests
 
@@ -82,7 +88,7 @@ Pages runs them. Rules: [the website](../docs/infra/website.md), [Mathlib pages]
 [merging](../docs/infra/merging.md).
 
 For a pull request that conflicts with `main` only in bookkeeping files, `remerge_bookkeeping.py` merges `main` into
-its head in a temporary worktree and resolves those files mechanically. It merges `blueprint/links/*.jsonl` row by row,
+its head in a temporary worktree and resolves those files mechanically. It merges `graph/links/*.jsonl` row by row,
 keyed by article id, and the placements of `scripts/taxonomy.json` keyed by module; it regenerates
 `scripts/wiki-sync.json` with the scoped sync and lists the head's items on conflicting folder pages, each in its own
 section, with the sync's own helpers (these two need Autoform). It refuses any other conflict, and does nothing when the
@@ -137,7 +143,8 @@ a maintainer runs to merge `main` into a bump branch. Rules: [version bumps](../
 ## At the root of `scripts/`
 
 - `check.sh` and `test_scripts.sh`: the checks' and the tests' entry points, which CI runs by these paths.
-- `worker`: AutoformBot's worker loop on this checkout ([scaling](../docs/infra/scaling.md)).
+- `worker`: AutoformBot's worker loop on this checkout, with the engine in `autoform/` as upstream `main` has it
+  ([scaling](../docs/infra/scaling.md)).
 - The graph's data, which the tools, CI and the maintainers' batch tools read and write by path: `taxonomy.json`,
   `wiki-sync.json`, `card-moves.jsonl`, `card-moves.d/`, `mathlib-moves.d/`, `mathgraph-map.jsonl` and
   `graph-batch-resolved.txt`; and `requirements-blueprint.txt`, the site's Python packages for a local build.
@@ -185,9 +192,14 @@ shim.
 ## Tests
 
 `bash scripts/test_scripts.sh` runs the repository's suite (`scripts/check.sh preflight` runs it too); the graph and
-website tests run in Blueprint Pages' "Test the wiki scripts" step, with AutoformBot installed, as
+website tests run in Blueprint Pages' "Test the wiki scripts" step, with AutoformBot installed from `autoform/`, as
 `python -m unittest scripts.graph.test_sync_wiki` and so on from the root. One file:
 `python3 -m unittest discover -s scripts/<folder> -p test_<name>.py`.
+
+The scripts that use AutoformBot import its package, `autoform_cli`, from the checkout's `autoform/`, which
+`graph/generate_wiki.py` puts first on `sys.path`; its dependencies come from its locked environment, as the workflows
+run the scripts (`uv run --locked --project autoform`), with the site's packages beside it
+([Local environment and tests](../docs/infra/website.md#local-environment-and-tests) sets one up).
 
 A module imports its neighbours by name when run as a script or from its folder, and relatively when imported from the
 root as `scripts.<folder>.<name>`. One that uses another folder puts that folder on `sys.path` (as

@@ -397,9 +397,7 @@ private theorem one_add_squareDivisorWeight_prime_of_dvd (r : ℤ) {N p : ℕ}
     (hs : Squarefree (Int.gcd r N)) (hp : p.Prime) (hpN : p ∣ N) :
     1 + squareDivisorWeight r N p = if p ∣ N / Int.gcd r N then 1 else 1 - (p : ℝ)⁻¹ := by
   have hgdef : Int.gcd r N = Nat.gcd r.natAbs N := rfl
-  have hgN : Int.gcd r N ∣ N := by
-    rw [hgdef]
-    exact Nat.gcd_dvd_right _ _
+  have hgN : Int.gcd r N ∣ N := Int.gcd_dvd_natAbs_right r N
   have hNgM : Int.gcd r N * (N / Int.gcd r N) = N := Nat.mul_div_cancel' hgN
   have hgr : ((Int.gcd r N : ℕ) : ℤ) ∣ r := Int.gcd_dvd_left r N
   have hsq : ¬p * p ∣ Int.gcd r N := fun h ↦ hp.one_lt.ne' (Nat.isUnit_iff.mp (hs p h))
@@ -457,14 +455,9 @@ primes `p ∣ N` with `p ∤ N / g`. -/
 private theorem totient_eq_gcd_mul_totient_mul_prod (r : ℤ) {N : ℕ} (hN : 0 < N) :
     (N.totient : ℝ) = (Int.gcd r N : ℝ) * ((N / Int.gcd r N).totient : ℝ) *
       ∏ p ∈ N.primeFactors with ¬p ∣ N / Int.gcd r N, (1 - (p : ℝ)⁻¹) := by
-  have hgN : Int.gcd r N ∣ N := by
-    rw [show Int.gcd r N = Nat.gcd r.natAbs N from rfl]
-    exact Nat.gcd_dvd_right _ _
+  have hgN : Int.gcd r N ∣ N := Int.gcd_dvd_natAbs_right r N
   have hNgM : Int.gcd r N * (N / Int.gcd r N) = N := Nat.mul_div_cancel' hgN
-  have hM0 : N / Int.gcd r N ≠ 0 := by
-    intro h
-    rw [h, mul_zero] at hNgM
-    exact hN.ne hNgM
+  have hM0 : N / Int.gcd r N ≠ 0 := (Nat.div_gcd_pos_of_pos_right r.natAbs hN).ne'
   have hfilter : {p ∈ N.primeFactors | p ∣ N / Int.gcd r N} =
       (N / Int.gcd r N).primeFactors := by
     ext p
@@ -508,16 +501,21 @@ private theorem squareDivisorWeight_tsum_div (r : ℤ) (N : ℕ) (hN : 0 < N)
       (f := fun n : ℕ ↦ (1 : ℝ) / (n : ℝ) ^ 2) (by simp) (fun {m n} _ ↦ by push_cast; ring)
       summable_norm_one_div_sq (by simp)
     rwa [hasSum_zeta_two.tsum_eq] at h
+  -- At a prime, the product of the two local factors is explicit.
+  have hEulerFactorProductAtPrime : ∀ p, p.Prime →
+      A p * B p = (1 + squareDivisorWeight r N p) * (1 - 1 / (p : ℝ) ^ 2)⁻¹ := by
+    intro p hpp
+    rw [hA, hB, Set.mulIndicator_of_mem (show p ∈ {p | Nat.Prime p} from hpp),
+      Set.mulIndicator_of_mem (show p ∈ {p | Nat.Prime p} from hpp),
+      tsum_squareDivisorWeight_prime_pow r N hpp, tsum_one_div_sq_prime_pow hpp]
   -- Away from the prime factors of `N`, the two local factors cancel.
   have hsupp : ∀ p ∉ N.primeFactors, A p * B p = 1 := by
     intro p hp
     by_cases hpp : p.Prime
     · have hpN : ¬p ∣ N := fun h ↦ hp (Nat.mem_primeFactors.2 ⟨hpp, h, hN.ne'⟩)
       have hne : (1 : ℝ) - 1 / (p : ℝ) ^ 2 ≠ 0 := sub_ne_zero.2 (one_div_sq_lt_one hpp).ne'
-      rw [hA, hB, Set.mulIndicator_of_mem (show p ∈ {p | Nat.Prime p} from hpp),
-        Set.mulIndicator_of_mem (show p ∈ {p | Nat.Prime p} from hpp),
-        tsum_squareDivisorWeight_prime_pow r N hpp, tsum_one_div_sq_prime_pow hpp,
-        squareDivisorWeight_prime_of_not_dvd r hpp hpN, neg_div, ← sub_eq_add_neg]
+      rw [hEulerFactorProductAtPrime p hpp, squareDivisorWeight_prime_of_not_dvd r hpp hpN,
+        neg_div, ← sub_eq_add_neg]
       exact mul_inv_cancel₀ hne
     · rw [hA, hB, Set.mulIndicator_of_notMem (show p ∉ {p | Nat.Prime p} from hpp),
         Set.mulIndicator_of_notMem (show p ∉ {p | Nat.Prime p} from hpp), mul_one]
@@ -526,9 +524,7 @@ private theorem squareDivisorWeight_tsum_div (r : ℤ) (N : ℕ) (hN : 0 < N)
       (if p ∣ N / Int.gcd r N then 1 else 1 - (p : ℝ)⁻¹) * (1 - 1 / (p : ℝ) ^ 2)⁻¹ := by
     intro p hp
     have hpp := Nat.prime_of_mem_primeFactors hp
-    rw [hA, hB, Set.mulIndicator_of_mem (show p ∈ {p | Nat.Prime p} from hpp),
-      Set.mulIndicator_of_mem (show p ∈ {p | Nat.Prime p} from hpp),
-      tsum_squareDivisorWeight_prime_pow r N hpp, tsum_one_div_sq_prime_pow hpp,
+    rw [hEulerFactorProductAtPrime p hpp,
       one_add_squareDivisorWeight_prime_of_dvd r hs hpp (Nat.dvd_of_mem_primeFactors hp)]
   have hite : (∏ p ∈ N.primeFactors, if p ∣ N / Int.gcd r N then (1 : ℝ) else 1 - (p : ℝ)⁻¹) =
       ∏ p ∈ N.primeFactors with ¬p ∣ N / Int.gcd r N, (1 - (p : ℝ)⁻¹) := by
@@ -538,14 +534,10 @@ private theorem squareDivisorWeight_tsum_div (r : ℤ) (N : ℕ) (hN : 0 < N)
   have heq := (Hf.mul Hz).unique (hasProd_prod_of_ne_finset_one hsupp)
   rw [Finset.prod_congr rfl hfac, Finset.prod_mul_distrib, hite] at heq
   -- The factors divided by are nonzero.
-  have hgN : Int.gcd r N ∣ N := by
-    rw [show Int.gcd r N = Nat.gcd r.natAbs N from rfl]
-    exact Nat.gcd_dvd_right _ _
   have hgpos : 0 < Int.gcd r N := Int.gcd_pos_of_ne_zero_right r (by exact_mod_cast hN.ne')
   have hg0 : (Int.gcd r N : ℝ) ≠ 0 := by exact_mod_cast hgpos.ne'
   have hT0 : ((N / Int.gcd r N).totient : ℝ) ≠ 0 := by
-    have hM : 0 < N / Int.gcd r N := Nat.div_pos (Nat.le_of_dvd hN hgN) hgpos
-    exact_mod_cast (Nat.totient_pos.2 hM).ne'
+    exact_mod_cast (Nat.totient_pos.2 (Nat.div_gcd_pos_of_pos_right r.natAbs hN)).ne'
   have hpi : Real.pi ^ 2 / 6 * (6 / Real.pi ^ 2) = 1 := by
     rw [div_mul_div_cancel₀ (by norm_num : (6 : ℝ) ≠ 0), div_self (by positivity)]
   have hS : ∑' d : ℕ, squareDivisorWeight r N d =
@@ -578,18 +570,13 @@ private noncomputable def densityConstant (r : ℤ) (N : ℕ) : ℝ :=
 
 private lemma densityConstant_pos (r : ℤ) {N : ℕ} (hN : 0 < N) :
     0 < densityConstant r N := by
-  have hg : 0 < Int.gcd r N := by
-    simpa [Int.gcd] using Nat.gcd_pos_of_pos_right r.natAbs hN
-  have hgN : Int.gcd r N ≤ N := by
-    simpa [Int.gcd] using Nat.gcd_le_right r.natAbs hN
-  have htot : 0 < (N / Int.gcd r N).totient := Nat.totient_pos.mpr (Nat.div_pos hgN hg)
+  have htot : 0 < (N / Int.gcd r N).totient :=
+    Nat.totient_pos.mpr (Nat.div_gcd_pos_of_pos_right r.natAbs hN)
   have htotN : 0 < N.totient := Nat.totient_pos.mpr hN
   have hprod : 0 < ∏ q ∈ N.primeFactors, (1 - 1 / (q : ℝ) ^ 2)⁻¹ := by
     apply Finset.prod_pos
     intro q hq
-    have hq₂ : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (Nat.mem_primeFactors.mp hq).1.two_le
-    have hsq : (1 : ℝ) < (q : ℝ) ^ 2 := by nlinarith [sq_nonneg ((q : ℝ) - 2)]
-    exact inv_pos.mpr (sub_pos.mpr ((div_lt_one (zero_lt_one.trans hsq)).mpr hsq))
+    exact inv_pos.mpr (sub_pos.mpr (one_div_sq_lt_one (Nat.prime_of_mem_primeFactors hq)))
   unfold densityConstant
   exact mul_pos (mul_pos (div_pos (by exact_mod_cast htotN) (by positivity)) hprod)
     (by positivity)

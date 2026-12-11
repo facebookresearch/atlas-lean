@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
@@ -115,21 +116,21 @@ class ReleaseBase(unittest.TestCase):
 
         release = batch.Release(article, 9, "Ext.b", ("Ext.a",))
         with patch.object(batch, "article_rows", return_value={}), \
-                patch.object(batch, "files_holding", return_value={"blueprint/links/Broken.jsonl"}), \
+                patch.object(batch, "files_holding", return_value={"graph/links/Broken.jsonl"}), \
                 patch.object(batch, "merged_numbers", return_value=frozenset()):
             with self.assertRaises(batch.BatchError) as raised:
                 batch.release_plan(plan(), [release], "b" * 40, "c" * 40)
         self.assertEqual(str(raised.exception), f"--release releases {article} (`{page}`), which no row the batch can "
-                                                f"read has at its base {'b' * 40}, though blueprint/links/Broken.jsonl "
+                                                f"read has at its base {'b' * 40}, though graph/links/Broken.jsonl "
                                                 "holds its article id there: fix that file, or release the page in a "
                                                 "later batch")
-        holding = {"blueprint/links/A.jsonl", "blueprint/links/B.jsonl"}
+        holding = {"graph/links/A.jsonl", "graph/links/B.jsonl"}
         with patch.object(batch, "article_rows", return_value={}), \
                 patch.object(batch, "files_holding", return_value=holding), \
                 patch.object(batch, "merged_numbers", return_value=frozenset()):
             with self.assertRaises(batch.BatchError) as raised:
                 batch.release_plan(plan(), [release], "b" * 40, "c" * 40)
-        self.assertIn("though blueprint/links/A.jsonl, blueprint/links/B.jsonl hold its article id there: fix those "
+        self.assertIn("though graph/links/A.jsonl, graph/links/B.jsonl hold its article id there: fix those "
                       "files, or release the page in a later batch", str(raised.exception))
         # With no file holding its id at the base, the page was created after it.
         with patch.object(batch, "article_rows", return_value={}), \
@@ -441,6 +442,103 @@ class InTopic(unittest.TestCase):
                                ("Algebra/not-yet-classified/sylow/sylow.md", False)):
             with self.subTest(page=page):
                 self.assertEqual(batch.in_topic(page, "Algebra/groups", "Sylow theorems"), expected)
+
+    def test_parts_within_parts_are_passed_over_as_one_part_is(self) -> None:
+        for page, expected in (("Algebra/groups/part-02/part-04/sylow-theorems/sylow.md", True),
+                               ("Algebra/groups/part-02/part-04/part-01/sylow-theorems/x/sylow.md", True),
+                               ("Algebra/groups/part-02/part-04/sylow.md", True),
+                               ("Algebra/groups/part-02/part-04/group-basics/sylow.md", False)):
+            with self.subTest(page=page):
+                self.assertEqual(batch.in_topic(page, "Algebra/groups", "Sylow theorems"), expected)
+                self.assertEqual(batch.in_topic_folder(page, "Algebra/groups", "Sylow theorems"),
+                                 expected and not page.endswith("part-04/sylow.md"))
+
+    def test_a_folder_whose_page_carries_the_topic_s_title_is_its_folder(self) -> None:
+        field, title = "Biology/mathematical-neuroscience", "Neural coding, decision making and brain networks"
+        headings = {f"{field}/part-02": "Information, causation and spike-train statistics",
+                    f"{field}/part-02/part-04": title, f"{field}/part-02/part-04/brain-and-cognitive-science":
+                    "Brain and cognitive science", f"{field}/coding": title, f"{field}/other": "Other"}
+        heading = headings.get
+        for page, by_title in ((f"{field}/part-02/part-04/brain-and-cognitive-science/memory/recognition.md", True),
+                               (f"{field}/part-02/part-04/x.md", True),
+                               (f"{field}/coding/x.md", True), (f"{field}/part-02/coding/x.md", False),
+                               (f"{field}/other/x.md", False),
+                               (f"{field}/part-02/actual-causation/x.md", False)):
+            with self.subTest(page=page):
+                # Without the folder pages' titles, only the title's slug names the topic's folder, as before: a page
+                # right in the field's parts is where a topic of one page goes, in no topic's folder.
+                self.assertFalse(batch.in_topic_folder(page, field, title))
+                self.assertEqual(batch.in_topic(page, field, title), page.endswith("/part-02/part-04/x.md"))
+                self.assertEqual(batch.in_topic(page, field, title, heading=heading), by_title)
+                self.assertEqual(batch.in_topic_folder(page, field, title, heading=heading), by_title)
+        # A folder a placement names stays the one folder, whatever the titles say.
+        self.assertFalse(batch.in_topic(f"{field}/coding/x.md", field, title, "named", heading))
+        self.assertTrue(batch.in_topic(f"{field}/named/x.md", field, title, "named", heading))
+        # The slug still names the topic's folder, and a page right in the field or its parts is still in a topic of
+        # one page.
+        slug = batch.wiki.slugify(title)
+        self.assertTrue(batch.in_topic(f"{field}/part-02/{slug}/x.md", field, title, heading=heading))
+        self.assertTrue(batch.in_topic(f"{field}/part-02/x.md", field, title, heading=heading))
+        self.assertFalse(batch.in_topic_folder(f"{field}/part-02/x.md", field, title, heading=heading))
+
+    def test_a_page_is_in_the_innermost_topic_folder_on_its_path_only(self) -> None:
+        # A part whose page carries one topic's title holds a folder of another topic: a page in that folder is in
+        # the inner topic, not in both; a page elsewhere in the part is in the outer one.
+        field = "Biology/mathematical-neuroscience"
+        outer, inner = "Neural coding, decision making and brain networks", "Brain and cognitive science"
+        heading = {f"{field}/part-02": "Information, causation and spike-train statistics",
+                   f"{field}/part-02/part-04": outer,
+                   f"{field}/part-02/part-04/brain-and-cognitive-science": inner}.get
+        topics = {(outer, None), (inner, None)}
+        for page, home in ((f"{field}/part-02/part-04/brain-and-cognitive-science/perception/x.md", inner),
+                           (f"{field}/part-02/part-04/brain-and-cognitive-science/x.md", inner),
+                           (f"{field}/part-02/part-04/copula-models-of-spike-counts/x.md", outer),
+                           (f"{field}/part-02/part-04/x.md", outer)):
+            for title in (outer, inner):
+                with self.subTest(page=page, title=title):
+                    self.assertEqual(batch.in_topic(page, field, title, None, heading, topics), title == home)
+                    self.assertEqual(batch.in_topic_folder(page, field, title, None, heading, topics), title == home)
+            self.assertEqual(batch.topic_of_page(page, field, heading, topics), (frozenset({home}), None))
+        # Outside the part, and in a part that carries no topic's title, a page is in a topic's folder or right in
+        # the field, as before.
+        self.assertIsNone(batch.topic_of_page(f"{field}/part-02/x.md", field, heading, topics))
+        self.assertTrue(batch.in_topic(f"{field}/part-02/x.md", field, inner, None, heading, topics))
+        self.assertFalse(batch.in_topic(f"{field}/part-02/actual-causation/x.md", field, inner, None, heading, topics))
+
+    def test_the_title_a_named_folder_s_page_carries_is_that_topic_s_too(self) -> None:
+        # littles-law/ is the slug of one topic's title and carries another's: the two are one topic, so that a page
+        # the sync gives the second (titled_home) is in its topic.
+        field = "Probability/queueing-theory"
+        slugged, carried = "Littles Law", "Little's law"
+        heading = {f"{field}/littles-law": carried}.get
+        topics = {(slugged, None), (carried, None)}
+        page = f"{field}/littles-law/x.md"
+        for title in (slugged, carried):
+            with self.subTest(title=title):
+                self.assertTrue(batch.in_topic(page, field, title, None, heading, topics))
+                self.assertTrue(batch.in_topic_folder(page, field, title, None, heading, topics))
+        self.assertEqual(batch.topic_of_page(page, field, heading, topics), (frozenset({slugged, carried}), None))
+        # Without the page's title, the slug alone names the folder, as before.
+        self.assertFalse(batch.in_topic(page, field, carried, None, None, topics))
+        # A folder a key names: the title its page carries is that topic's too.
+        keyed, other = ("Cohomology of profinite groups", "profinite-group-cohomology"), "Profinite group cohomology"
+        heading = {f"{field}/profinite-group-cohomology": other}.get
+        topics = {keyed, (other, None)}
+        page = f"{field}/profinite-group-cohomology/x.md"
+        self.assertTrue(batch.in_topic(page, field, keyed[0], keyed[1], heading, topics))
+        self.assertTrue(batch.in_topic(page, field, other, None, heading, topics))
+        self.assertEqual(batch.topic_of_page(page, field, heading, topics),
+                         (frozenset({keyed[0], other}), "profinite-group-cohomology"))
+
+    def test_titles_whose_slugs_name_one_folder_are_one_topic(self) -> None:
+        field = "Biology/population-genetics/selection-migration-and-transmission"
+        one, other = "Selection drives and polygenic adaptation", "Selection, drives, and polygenic adaptation"
+        self.assertEqual(batch.wiki.slugify(one), batch.wiki.slugify(other))
+        page = f"{field}/{batch.wiki.slugify(one)}/x.md"
+        topics = {(one, None), (other, None)}
+        for title in (one, other):
+            self.assertTrue(batch.in_topic_folder(page, field, title, None, None, topics))
+        self.assertEqual(batch.topic_of_page(page, field, None, topics), (frozenset({one, other}), None))
 
 
 class TopicFolder(unittest.TestCase):
@@ -861,7 +959,7 @@ class Describe(unittest.TestCase):
         # editor give way; once the description fits, the planned pages linked take back their lines, while the
         # placements dropped, too long, stay counted.
         links = batch.LinkPlan(links=[batch.Link(f"af_{number:024x}", f"Algebra/page-{number}.md",
-                                                 f"Ext.declaration_{number}", number, "blueprint/links/Algebra.jsonl", {},
+                                                 f"Ext.declaration_{number}", number, "graph/links/Algebra.jsonl", {},
                                                  "theorem", "theorem") for number in range(5)],
                                left=[(f"af_{page + 100:024x}", f"Algebra/groups/topic-{page}/p{page}.md",
                                       f"#{page} adds 40 documented declarations in its topic that could state it",
@@ -876,7 +974,7 @@ class Describe(unittest.TestCase):
     def test_a_form_that_keeps_every_entry_goes_first(self) -> None:
         # The folders give way to a short line each before any list loses an entry, even one that would save more.
         links = batch.LinkPlan(links=[batch.Link(f"af_{number:024x}", f"Algebra/page-{number}.md",
-                                                 f"Ext.declaration_{number}", number, "blueprint/links/Algebra.jsonl", {},
+                                                 f"Ext.declaration_{number}", number, "graph/links/Algebra.jsonl", {},
                                                  "theorem", "theorem") for number in range(40)])
         folders = [batch.Folder(f"Algebra/folder-{number}/README.md", 30, 24, 0) for number in range(10)]
         whole = self.describe(links=links, folders=folders, full=True)
@@ -898,7 +996,7 @@ class Describe(unittest.TestCase):
             self.assertIsNone(batch.body_problem("x" * 99 + "\n"))
 
     def test_the_validation_line_names_the_links_and_the_withheld(self) -> None:
-        link = batch.Link("af_" + "1" * 24, "Algebra/a.md", "Ext.a", 7, "blueprint/links/Algebra.jsonl", {}, "theorem",
+        link = batch.Link("af_" + "1" * 24, "Algebra/a.md", "Ext.a", 7, "graph/links/Algebra.jsonl", {}, "theorem",
                           "theorem")
         text = self.describe(links=batch.LinkPlan(links=[link], left=[("af_" + "2" * 24, "Algebra/b.md", "why",
                                                                       ["Ext.b", "Ext.c"])]))
@@ -1221,7 +1319,7 @@ class TrailMerges(unittest.TestCase):
         return "".join(json.dumps(row) + "\n" for row in rows).encode()
 
     def test_links_rows_merge_by_article_id_line_for_line(self) -> None:
-        path = "blueprint/links/Algebra.jsonl"
+        path = "graph/links/Algebra.jsonl"
         a, b, c = ({"subject": [{"type": "generic", "uri": f"../roadmap/{name}.md"}], "id": f"af_{name * 24}"}
                    for name in "abc")
         linked, other = ({**b, "object": [{"location": {"declaration": name}}]} for name in ("Ext.b", "Ext.other"))
@@ -1258,7 +1356,7 @@ class TrailMerges(unittest.TestCase):
                                               self.rows(linked, a)))
 
     def test_folder_page_entries_merge_counted_and_in_order(self) -> None:
-        path = "blueprint/roadmap/Algebra/README.md"
+        path = "graph/roadmap/Algebra/README.md"
         was, ours, theirs = (b"---\nkind: folder\n---\n# A\n\n- [X](x.md)\n- [Y](y.md)\n",
                              b"---\nkind: folder\n---\n# A\n\n- [X](x.md)\n- [Y](y.md)\n- [Z](z.md)\n",
                              b"---\nkind: folder\n---\n# A\n\n- [Y](y.md)\n- [W](w.md)\n")
@@ -1440,6 +1538,67 @@ class MathFindings(unittest.TestCase):
                 self.assertEqual(batch.math_findings(text), ([], []))
 
 
+class FolderHeadings(unittest.TestCase):
+    TAXONOMY = json.dumps({"subjects": {"Analysis": {"title": "Analysis", "fields": [
+        {"slug": "complex-analysis", "title": "Complex analysis", "subfields": [
+            {"slug": "analytic-function-spaces", "title": "Spaces of analytic functions"}]}]}}, "placements": {}})
+    PAGES = {"roadmap/Analysis/complex-analysis/README.md": "# Complex analysis\n",
+             "roadmap/Analysis/complex-analysis/analytic-function-spaces/README.md": "# Spaces of analytic functions\n",
+             "roadmap/Analysis/complex-analysis/part-01/README.md": "# Bergman spaces\n",
+             "roadmap/Analysis/complex-analysis/riemann-mapping/README.md": "---\nx: y\n---\n\n# Riemann **mapping**\n"}
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        subprocess.run(["git", "-C", str(self.root), "init", "-q", "-b", "main"], check=True)
+
+    def commit(self, folders: tuple[str, ...]) -> str:
+        """A commit whose wiki is in each of *folders*, and only there; the checkout is left at it."""
+        for folder in ("blueprint", "graph"):
+            shutil.rmtree(self.root / folder, ignore_errors=True)
+        files = {"scripts/taxonomy.json": self.TAXONOMY,
+                 **{f"{folder}/{path}": text for folder in folders for path, text in self.PAGES.items()}}
+        for path, text in files.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        for args in (["add", "-A"], ["commit", "-q", "--allow-empty", "-m", "files"]):
+            subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                           check=True)
+        return subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def assert_headings(self, commit: str) -> None:
+        heading = batch.folder_headings(commit)
+        self.assertIsNone(heading("Analysis/complex-analysis/analytic-function-spaces"))
+        self.assertIsNone(heading("Analysis/complex-analysis"))
+        self.assertEqual(heading("Analysis/complex-analysis/part-01"), "Bergman spaces")
+        self.assertEqual(heading("Analysis/complex-analysis/riemann-mapping"), "Riemann mapping")
+        self.assertIsNone(heading("Analysis/complex-analysis/none"))
+
+    def test_a_field_s_or_a_subfield_s_folder_carries_no_topic_s_title(self) -> None:
+        # The wiki's folder is blueprint/, or graph/ once the wiki has moved there.
+        for folder in ("blueprint", "graph"):
+            with self.subTest(folder=folder):
+                commit = self.commit((folder,))
+                with sync.relocated(root=self.root):
+                    self.assertEqual(batch.vault(), folder)
+                    self.assert_headings(commit)
+
+    def test_a_commit_from_before_the_move_is_read_in_the_checkout_s_folder(self) -> None:
+        old = self.commit(("blueprint",))
+        self.commit(("graph",))
+        with sync.relocated(root=self.root):
+            self.assertEqual(batch.vault(), "graph")
+            self.assert_headings(old)
+
+    def test_a_commit_with_both_folders_is_refused(self) -> None:
+        both = self.commit(("blueprint", "graph"))
+        self.commit(("graph",))
+        with sync.relocated(root=self.root):
+            with self.assertRaises(sync.GitError):
+                batch.folder_headings(both)("Analysis/complex-analysis/part-01")
+
+
 class FolderSizes(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp()).resolve()
@@ -1462,12 +1621,12 @@ class FolderSizes(unittest.TestCase):
         from autoform_cli import audit
         from autoform_cli.graph import load_graph
 
-        graph = load_graph(self.root / "blueprint")
+        graph = load_graph(self.root / "graph")
         contained: dict[str, list[str]] = {}
         for node in graph.nodes.values():
             if node.parent is not None:
                 contained.setdefault(node.parent, []).append(node.id)
-        roadmap = (self.root / "blueprint" / "roadmap").resolve()
+        roadmap = (self.root / "graph" / "roadmap").resolve()
         sizes = {}
         for node_id, kids in contained.items():
             node = graph.nodes[node_id]
@@ -1480,7 +1639,7 @@ class FolderSizes(unittest.TestCase):
         return sizes
 
     def test_navigation_as_autoform_reads_it(self) -> None:
-        roadmap = "blueprint/roadmap"
+        roadmap = "graph/roadmap"
 
         def row(page: str, number: int, extensions: dict | None = None, **more) -> str:
             return json.dumps({"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}],
@@ -1492,13 +1651,13 @@ class FolderSizes(unittest.TestCase):
         for name in names:
             files[f"{roadmap}/Algebra/{name}/README.md"] = f"# {name.capitalize()}\n"
             files[f"{roadmap}/Algebra/{name}/x.md"] = "# X\n"
+        # Front matter holds no facts, with or without an annotation: one page says `module` in its front matter and
+        # has no annotation, one says it in its front matter beside an annotation, the other in its annotation only.
         files[f"{roadmap}/Algebra/front/README.md"] = "---\nnavigation: Module\n---\n\n# Front\n"
-        # A page with an annotation, whose front matter does not count: one says `module` in its front matter only, the
-        # other in its annotation only.
         files[f"{roadmap}/Algebra/annotated/README.md"] = "---\nnavigation: module\n---\n\n# Annotated\n"
         files[f"{roadmap}/Algebra/flipped/README.md"] = "---\nnavigation: topic\n---\n\n# Flipped\n"
         # In another case; on a second row of the page; beside a declaration's kind, which voids it.
-        files["blueprint/links/Algebra.jsonl"] = (
+        files["graph/links/Algebra.jsonl"] = (
             row("Algebra/cased/README.md", 1, {"org.autoform": {"navigation": "Module"}})
             + row("Algebra/second/README.md", 2) + row("Algebra/second/README.md", 3,
                                                        {"org.autoform": {"navigation": "module"}})
@@ -1509,10 +1668,10 @@ class FolderSizes(unittest.TestCase):
         with sync.relocated(root=self.root):
             sizes = batch.folder_sizes(commit)
         self.assertEqual(sizes, self.autoform_sizes())
-        self.assertEqual([sizes[f"Algebra/{name}/README.md"][1] for name in names], [120, 120, 24, 120, 24, 120])
+        self.assertEqual([sizes[f"Algebra/{name}/README.md"][1] for name in names], [120, 120, 24, 24, 24, 120])
 
     def test_counted_as_autoform_counts(self) -> None:
-        roadmap, module = "blueprint/roadmap", {"org.autoform": {"navigation": "module"}}
+        roadmap, module = "graph/roadmap", {"org.autoform": {"navigation": "module"}}
         first = self.commit({
             f"{roadmap}/README.md": "# Roadmap\n", f"{roadmap}/Algebra/README.md": "# Algebra\n",
             f"{roadmap}/Biology/README.md": "# Biology\n",
@@ -1523,17 +1682,17 @@ class FolderSizes(unittest.TestCase):
             f"{roadmap}/Algebra/groups/sub/c.md": "# C\n", f"{roadmap}/Algebra/groups/loose/d.md": "# D\n",
             f"{roadmap}/Algebra/groups/loose/e.md": "# E\n", f"{roadmap}/Algebra/groups/.hidden.md": "# Hidden\n",
             f"{roadmap}/Algebra/groups/notes.txt": "Notes.\n",
-            # A module's folder page, by its annotation, and by its frontmatter for one with no annotation.
+            # A module's folder page, by its annotation; front matter, which holds no facts, makes none.
             f"{roadmap}/Algebra/mod/README.md": "# Mod\n", f"{roadmap}/Algebra/mod/x.md": "# X\n",
             f"{roadmap}/Biology/front/README.md": "---\nnavigation: module\n---\n\n# Front\n",
             f"{roadmap}/Biology/front/y.md": "# Y\n",
-            "blueprint/links/Algebra.jsonl": json.dumps({"subject": [{"type": "generic", "uri": (
+            "graph/links/Algebra.jsonl": json.dumps({"subject": [{"type": "generic", "uri": (
                 "../roadmap/Algebra/mod/README.md")}], "id": "af_" + "1" * 24, "extensions": module}) + "\n"})
         with sync.relocated(root=self.root):
             self.assertEqual(batch.folder_sizes(first), {
                 "README.md": (2, 64), "Algebra/README.md": (2, 24), "Algebra/groups/README.md": (5, 24),
                 "Algebra/groups/sub/README.md": (1, 24), "Algebra/mod/README.md": (1, 120),
-                "Biology/README.md": (1, 24), "Biology/front/README.md": (1, 120)})
+                "Biology/README.md": (1, 24), "Biology/front/README.md": (1, 24)})
             self.assertEqual(batch.folder_sizes(first), self.autoform_sizes())
         # Twenty more pages take the topic's folder past its limit; a page right in the roadmap makes its folder page
         # no subject index, with the limit any other page has; the module's folder stays within its own.
@@ -1631,6 +1790,176 @@ LEAN = {"MathlibExt/Algebra/Groups.lean": "namespace Ext\n\n/-- The order of a s
 
 
 @unittest.skipUnless(shutil.which("git"), "git is not installed")
+class GraphFolderReads(unittest.TestCase):
+    """Every read of a commit's files is made in the checkout's folder, graph/ or blueprint/ (graph_batch.seen): a
+    batch base from before the wiki's move to graph/ and a head after it name each page by the same path."""
+
+    FILES = {"roadmap/README.md": "# Roadmap\n\n- [A](A/README.md)\n",
+             "roadmap/A/README.md": "# A\n\n- [p](p.md)\n- [q](q.md)\n",
+             "roadmap/A/p.md": "# p\n\nThe text $x$.\n",
+             "roadmap/A/q.md": "# q\n",
+             "links/_defaults.json": '{"object": {"type": "lean", "uri": "../.."}}\n',
+             "links/A.jsonl": '{"subject": [{"type": "generic", "uri": "../roadmap/A/p.md"}], "id": "af_%s"}\n' % ("1" * 24)}
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.git("init", "-q", "-b", "main")
+        for path, text in self.FILES.items():
+            self.write(f"blueprint/{path}", text)
+        self.write("scripts/taxonomy.json", "{}\n")
+        self.base = self.commit("base")
+        self.git("mv", "blueprint", "graph")
+        self.write("graph/roadmap/A/q.md", "# q, edited\n")
+        self.head = self.commit("move")
+        relocated = sync.relocated(root=self.root)
+        relocated.__enter__()
+        self.addCleanup(relocated.__exit__, None, None, None)
+
+    def write(self, path: str, text: str) -> None:
+        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / path).write_text(text)
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, message: str) -> str:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def test_a_base_before_the_move_is_read_in_graph(self) -> None:
+        self.assertEqual((batch.vault(), batch.roadmap_path("A/p.md"), batch.links_folder()),
+                         ("graph", "graph/roadmap/A/p.md", "graph/links"))
+        self.assertNotEqual(batch.seen(self.base), self.base)
+        self.assertEqual(batch.seen(self.head), self.head)
+        self.assertEqual(batch.blob(self.base, "graph/roadmap/A/q.md"), b"# q\n")
+        self.assertEqual(batch.blob(self.head, "graph/roadmap/A/q.md"), b"# q, edited\n")
+        self.assertIsNone(batch.blob(self.base, "blueprint/roadmap/A/q.md"))
+        self.assertEqual(batch.tree_files(self.base, batch.links_folder()), {"graph/links/_defaults.json",
+                                                                             "graph/links/A.jsonl"})
+        self.assertEqual(batch.files_holding(self.base, "$x$", batch.roadmap_path()), {"graph/roadmap/A/p.md"})
+        spec = f"{self.base}:graph/roadmap/A/p.md"
+        self.assertEqual(batch.blobs([spec]), {spec: b"# p\n\nThe text $x$.\n"})
+        # The move changes no file: what changed between the two is the edit alone.
+        self.assertEqual(batch.changed_between(self.base, self.head), ["graph/roadmap/A/q.md"])
+        self.assertEqual(batch.card_folders(self.base), batch.card_folders(self.head))
+        self.assertEqual(batch.folder_sizes(self.base), batch.folder_sizes(self.head))
+
+    def test_a_checkout_before_the_move_reads_a_later_commit_in_blueprint(self) -> None:
+        self.git("checkout", "-q", self.base)
+        self.assertEqual(batch.vault(), "blueprint")
+        self.assertEqual(batch.blob(self.head, "blueprint/roadmap/A/q.md"), b"# q, edited\n")
+        self.assertEqual(batch.changed_between(self.base, self.head), ["blueprint/roadmap/A/q.md"])
+        self.assertEqual(batch.tree_files(self.head, batch.links_folder()), {"blueprint/links/_defaults.json",
+                                                                             "blueprint/links/A.jsonl"})
+
+    def test_the_trail_paths_are_matched_in_either_folder(self) -> None:
+        for folder in ("graph", "blueprint"):
+            self.assertTrue(batch.TRAIL_PATHS.fullmatch(f"{folder}/roadmap/A/README.md"))
+            self.assertTrue(batch.TRAIL_PATHS.fullmatch(f"{folder}/links/A.jsonl"))
+        self.assertIsNone(batch.TRAIL_PATHS.fullmatch("other/links/A.jsonl"))
+
+    def row(self, name: str) -> str:
+        return json.dumps({"subject": [{"type": "generic", "uri": f"../roadmap/A/{name}.md"}],
+                           "id": f"af_{name * 24}"}) + "\n"
+
+    def before_the_move(self, branch: str, edit: str, message: str) -> str:
+        """A commit on *branch*, made from the base, from before the move: blueprint/links/A.jsonl with *edit* appended."""
+        self.git("checkout", "-q", "-B", branch, self.base)
+        self.write("blueprint/links/A.jsonl", self.FILES["links/A.jsonl"] + edit)
+        return self.commit(message)
+
+    def trailing_merge(self, rows: str) -> tuple[str, str, str]:
+        """A batch from before the move, a commit of main beside it, and a trailing merge of that commit into the batch
+        that resolves blueprint/links/A.jsonl, which git cannot merge, as *rows*; then the checkout back after the
+        move, in graph/. The batch, the commit of main, the trailing merge."""
+        trailers = "\n\nGraph-sync-through: " + self.base + "\n"
+        commit = self.before_the_move("batch", self.row("b"), "Sync the graph" + trailers)
+        onto = self.before_the_move("mainline", self.row("c"), "A change to main")
+        self.git("checkout", "-q", "batch")
+        merged = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", "merge",
+                                 "-q", "--no-ff", "--no-commit", onto], capture_output=True, text=True)
+        self.assertEqual(merged.returncode, 1, merged.stdout + merged.stderr)  # git cannot merge the links file
+        self.write("blueprint/links/A.jsonl", rows)
+        link = self.commit(f"Merge main at {onto[:12]} into the batch {commit[:12]}" + trailers)
+        self.git("checkout", "-q", "main")
+        return commit, onto, link
+
+    def test_a_trailing_merge_from_before_the_move_is_checked_from_after_it(self) -> None:
+        # git names the file it cannot merge as the commits have it, blueprint/links/A.jsonl: check_trail reads it
+        # there, never in the checkout's graph/ (blob, raw).
+        commit, onto, link = self.trailing_merge(self.FILES["links/A.jsonl"] + self.row("b") + self.row("c"))
+        self.assertEqual(batch.vault(), "graph")
+        self.assertEqual(batch.merge_tree(commit, onto)[2], ["blueprint/links/A.jsonl"])
+        self.assertIsNone(batch.check_trail(commit, [(link, onto)]))
+        # A resolution that drops main's row is still found, named as git names it.
+        commit, onto, link = self.trailing_merge(self.FILES["links/A.jsonl"] + self.row("b"))
+        with self.assertRaisesRegex(batch.BatchError, f"{link} does not resolve blueprint/links/A.jsonl as the "
+                                                      "three-way merge"):
+            batch.check_trail(commit, [(link, onto)])
+
+    def test_a_trailing_merge_across_the_move_is_refused_as_one(self) -> None:
+        # A batch from before the move, and main's merge of the move into it, made with git: refused as a trailing merge
+        # across the move, which a refresh replaces, whatever git's merge left.
+        commit = self.before_the_move("batch", self.row("b"), "Sync the graph\n\nGraph-sync-through: " + self.base)
+        merged = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", "merge",
+                                 "-q", "--no-ff", "-m", "Merge main into the batch\n\nGraph-sync-through: " + self.base,
+                                 self.head], capture_output=True, text=True)
+        self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)  # clean: git renames into graph/
+        link = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "main")
+        refused = (f"{link} is a trailing merge across the move: it merges {self.head}, whose wiki is in graph/, "
+                   f"into {commit}, whose wiki is in blueprint/; replace that trailing merge with a refresh of the "
+                   "batch onto main")
+        with self.assertRaisesRegex(batch.BatchError, refused):
+            batch.check_trail(commit, [(link, self.head)])
+        self.assertRegex(batch.trail_problem(commit, ((link, self.head),)), refused)  # the advice, as base reports it
+
+    def test_a_merge_across_the_move_with_several_merge_bases_is_refused(self) -> None:
+        # Two branches that each merged the other's first commit (a criss-cross) have two merge bases; one of them then
+        # moves the wiki. Their merge, laid out across the move, has no one base to be read from.
+        left = self.before_the_move("left", self.row("l"), "left")
+        right = self.before_the_move("right", self.row("r"), "right")
+        self.git("checkout", "-q", "left")
+        self.git("merge", "-q", "--no-ff", "-s", "ours", "-m", "left takes right", right)
+        crossed = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "right")
+        self.git("merge", "-q", "--no-ff", "-s", "ours", "-m", "right takes left", left)
+        self.git("mv", "blueprint", "graph")
+        moved = self.commit("the move, on right")
+        self.git("checkout", "-q", "main")
+        self.assertEqual(len(self.git("merge-base", "--all", moved, crossed).split()), 2)
+        with self.assertRaisesRegex(batch.BatchError, f"{moved}, whose wiki is in graph/, and {crossed}, whose wiki is "
+                                                      "in blueprint/, have 2 merge bases, not one"):
+            batch.merge_tree(moved, crossed)
+
+    def test_a_path_git_gives_for_a_commit_is_read_there_and_others_need_no_folder(self) -> None:
+        self.assertEqual(batch.blob(self.base, "blueprint/links/A.jsonl", raw=True), self.FILES["links/A.jsonl"].encode())
+        self.assertIsNone(batch.blob(self.base, "graph/links/A.jsonl", raw=True))
+        spec = f"{self.base}:blueprint/roadmap/A/q.md"
+        self.assertEqual(batch.blobs([spec], raw=True), {spec: b"# q\n"})
+        # A file outside the wiki is read from the commit itself: a tree with both folders, such as git's merge of a
+        # pull request from before the move into main after it, still gives its taxonomy.
+        self.git("checkout", "-q", "-b", "mixed", self.head)
+        self.write("blueprint/roadmap/A/new.md", "# new\n")
+        both = self.commit("a page under blueprint/ after the move")
+        self.git("checkout", "-q", "main")
+        self.assertEqual(batch.blob(both, "scripts/taxonomy.json"), b"{}\n")
+        with self.assertRaises(sync.GitError):
+            batch.blob(both, "graph/roadmap/A/q.md")
+
+    def test_a_row_split_from_before_the_move_is_tried_in_its_own_folder(self) -> None:
+        # split_conflicts edits the released page's row in *head*'s own links file, blueprint/ for a batch made before
+        # the move and verified after it: the trial conflicts with the batch's row written beside it.
+        commit = self.before_the_move("batch", self.row("b"), "Sync the graph")
+        self.git("checkout", "-q", "main")
+        released = [SimpleNamespace(article=f"af_{'1' * 24}")]
+        self.assertEqual(batch.split_conflicts(self.base, commit, released), [f"af_{'1' * 24}"])
+
+
+@unittest.skipUnless(shutil.which("git"), "git is not installed")
 class Batches(unittest.TestCase):
     """make, verify and base on a repository whose main merges pull requests as the merge queue does."""
 
@@ -1638,7 +1967,8 @@ class Batches(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.root, True)
         for name in ("graph/graph_batch.py", "graph/sync_wiki.py", "graph/card_moves.py", "graph/generate_wiki.py",
-                     "graph/extract_v2_lean_dependencies.py", "website/check_blueprint_site.py", "landing/merged_list.py"):
+                     "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py", "website/check_blueprint_site.py",
+                     "landing/merged_list.py"):
             self.write(f"scripts/{name}", (SCRIPTS.parent / name).read_text())
         self.write("website/mkdocs.yml", (ROOT / "website" / "mkdocs.yml").read_text())
         self.write(".gitignore", "__pycache__/\n")
@@ -1647,14 +1977,14 @@ class Batches(unittest.TestCase):
             self.write(path, text)
         rows = []
         for number, (page, text) in enumerate(PAGES.items(), 1):
-            self.write(f"blueprint/roadmap/{page}", text)
+            self.write(f"graph/roadmap/{page}", text)
             row = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": f"af_{number:024x}"}
             if page in DECLARATIONS:
                 row["object"] = [{"location": {"declaration": DECLARATIONS[page]}}]
             rows.append(row)
-        self.write("blueprint/links/roadmap.jsonl", json.dumps(rows[0]) + "\n")
-        self.write("blueprint/links/Algebra.jsonl", "".join(json.dumps(row) + "\n" for row in rows[1:]))
-        self.write("blueprint/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
+        self.write("graph/links/roadmap.jsonl", json.dumps(rows[0]) + "\n")
+        self.write("graph/links/Algebra.jsonl", "".join(json.dumps(row) + "\n" for row in rows[1:]))
+        self.write("graph/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
         self.write("scripts/wiki-sync.json", json.dumps({"docstrings": {
             "Ext.lagrange": sync.digest("The order of a subgroup divides the order of the group."),
             "Ext.sylow": sync.digest("Sylow subgroups exist.")}}, indent=0) + "\n")
@@ -1764,7 +2094,7 @@ class Batches(unittest.TestCase):
 
     def credited(self) -> set[str]:
         """The declarations that rows of the links files credit."""
-        return {row["object"][0]["location"]["declaration"] for path in (self.root / "blueprint/links").glob("*.jsonl")
+        return {row["object"][0]["location"]["declaration"] for path in (self.root / "graph/links").glob("*.jsonl")
                 for row in map(json.loads, path.read_text().splitlines()) if row.get("object")}
 
     def remove(self, path: str, name: str) -> None:
@@ -1780,21 +2110,21 @@ class Batches(unittest.TestCase):
         folder, name = page.rsplit("/", 1)
         title = name.removesuffix(".md").replace("-", " ").capitalize()
         target = depends if isinstance(depends, str) else "../sylow-theorems/sylow.md"
-        self.write(f"blueprint/roadmap/{page}", f"# {title}\n\n{title} holds.\n"
+        self.write(f"graph/roadmap/{page}", f"# {title}\n\n{title} holds.\n"
                    + (f"\n## Depends on\n\n- [Prerequisite]({target})\n" if depends else "")
                    + (f"\n## Proof depends on\n\n- [Proof prerequisite]({proof})\n" if proof else "")
                    + "\n## Sources\n\n- A book.\n")
-        readme = self.root / "blueprint/roadmap" / folder / "README.md"
+        readme = self.root / "graph/roadmap" / folder / "README.md"
         if listed:
             readme.write_text(readme.read_text() + f"- [{title}]({name})\n")
         row = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": article,
                "extensions": extensions if extensions is not None else {"org.atlas-wiki": {"kind": "theorem"}}}
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text() + json.dumps(row) + "\n")
 
     def rows(self) -> dict[str, dict]:
         """The rows of the Algebra links file, by article id."""
-        return {row["id"]: row for row in map(json.loads, (self.root / "blueprint/links/Algebra.jsonl").read_text()
+        return {row["id"]: row for row in map(json.loads, (self.root / "graph/links/Algebra.jsonl").read_text()
                                                 .splitlines())}
 
     def description(self, *args: str) -> str:
@@ -1854,7 +2184,7 @@ class Batches(unittest.TestCase):
         self.assertNotIn("WantedExt/Algebra/SylowWanted", placements)
         self.assertEqual(placements["MathlibExt/Algebra/Units"], {"to": "Algebra/rings", "title": "Units of a ring"})
         self.assertNotIn("MathlibExt/Algebra/Fields", placements)
-        roadmap = self.root / "blueprint/roadmap"
+        roadmap = self.root / "graph/roadmap"
         self.assertEqual(sorted(path.name for path in (roadmap / "Algebra/groups/sylow-theorems").iterdir()),
                          ["README.md", "sylow-conj-sylow.md", "sylow-count.md", "sylow.md"])
         self.assertIn("sylow-count.md", (roadmap / "Algebra/groups/sylow-theorems/README.md").read_text())
@@ -1905,9 +2235,9 @@ class Batches(unittest.TestCase):
         message = self.git("log", "-1", "--format=%B")
         self.assertIn(f"Graph-sync-base: {self.git('rev-parse', first + '^')}", message)
         changed = self.git("diff", "--name-only", "HEAD^", "HEAD").splitlines()
-        self.assertEqual(sorted(changed), ["blueprint/links/Algebra.jsonl",
-                                           "blueprint/roadmap/Algebra/groups/group-basics/README.md",
-                                           "blueprint/roadmap/Algebra/groups/group-basics/cosets.md",
+        self.assertEqual(sorted(changed), ["graph/links/Algebra.jsonl",
+                                           "graph/roadmap/Algebra/groups/group-basics/README.md",
+                                           "graph/roadmap/Algebra/groups/group-basics/cosets.md",
                                            "scripts/wiki-sync.json"])
         # Nothing more to do on a main the batch has caught up with.
         self.git("switch", "-q", "-c", "batch-2")
@@ -1925,7 +2255,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
         message = self.git("log", "-1", "--format=%B")
         # A page edited by hand after the run.
-        page = self.root / "blueprint/roadmap/Algebra/not-yet-classified/fields/fields.md"
+        page = self.root / "graph/roadmap/Algebra/not-yet-classified/fields/fields.md"
         page.write_text(page.read_text() + "\nMore prose.\n")
         self.git("commit", "-q", "-a", "--amend", "-m", message)
         result = self.tool("verify")
@@ -1970,11 +2300,11 @@ class Batches(unittest.TestCase):
         # A graph pull request that gave one of the batch's declarations a page of its own: two pages for one
         # declaration once both merge, which the check finds though the files merge cleanly.
         def hand_page() -> None:
-            self.write("blueprint/roadmap/Algebra/groups/group-basics/fields-by-hand.md", "# Fields\n\nFields are rings.\n")
-            readme = self.root / "blueprint/roadmap/Algebra/groups/group-basics/README.md"
+            self.write("graph/roadmap/Algebra/groups/group-basics/fields-by-hand.md", "# Fields\n\nFields are rings.\n")
+            readme = self.root / "graph/roadmap/Algebra/groups/group-basics/README.md"
             readme.write_text(readme.read_text() + "- [Fields](fields-by-hand.md)\n")
             # Its row among the others in path order, as the sync puts one, away from the rows the batch adds.
-            links = self.root / "blueprint/links/Algebra.jsonl"
+            links = self.root / "graph/links/Algebra.jsonl"
             lines = links.read_text().splitlines(keepends=True)
             lines.insert(3, json.dumps({
                 "subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/fields-by-hand.md"}],
@@ -1988,7 +2318,7 @@ class Batches(unittest.TestCase):
         self.assertIn("Ext.fields", result.stderr)
 
         # A change to a folder page the batch also extends: no clean merge.
-        main_merges(11, lambda: self.write("blueprint/roadmap/Algebra/README.md",
+        main_merges(11, lambda: self.write("graph/roadmap/Algebra/README.md",
                                            PAGES["Algebra/README.md"] + "- [Fields](fields/README.md)\n"))
         result = self.tool("verify", commit)
         self.assertEqual(result.returncode, 1, result.stdout)
@@ -2019,6 +2349,66 @@ class Batches(unittest.TestCase):
         result = self.tool("verify", commit)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("the batch could not be checked: the scoped check stopped (exit 2)", result.stderr)
+
+    def test_verify_of_a_batch_from_before_the_move_runs_from_main_after_it(self) -> None:
+        # A batch made and merged while the wiki was in one folder, re-verified from a main that has since moved it to
+        # the other (blueprint/ to graph/; the reverse once the fixtures are in graph/): its scoped check is rebuilt
+        # in the batch's own layout (synthetic_base, tree_with), and base still finds it the last batch.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+        self.lean_only_merges()
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        commit = self.git("rev-parse", "HEAD")
+        self.land(8, "batch")
+        self.merge(9, lambda: self.git("mv", old, new), body="The wiki's move\n")
+        self.assertTrue((self.root / new / "roadmap").is_dir())
+        self.assertFalse((self.root / old).exists())
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}", result.stdout)
+        # The synthetic base of that batch, built from the checkout after the move, is in the batch's folder.
+        through = self.git("rev-parse", f"{commit}^")
+        with sync.relocated(root=self.root):
+            synthetic = batch.synthetic_base(self.base, through, {
+                f"{new}/links/Algebra.jsonl": self.git("rev-parse", f"{commit}:{old}/links/Algebra.jsonl")})
+            self.assertEqual(batch.graph_folder.at(synthetic, run=batch.git), old)
+            self.assertEqual(self.git("rev-parse", f"{synthetic}:{old}/links/Algebra.jsonl"),
+                             self.git("rev-parse", f"{commit}:{old}/links/Algebra.jsonl"))
+
+    def test_make_after_the_move_starts_from_a_batch_from_before_it(self) -> None:
+        # The last batch, and its base, are from before the wiki's move from one folder to the other (graph/ to
+        # graph/; the reverse once the fixtures are in graph/), and main merged Lean both before the move and after it:
+        # make on main after the move starts where that batch ended and writes every page in the new folder, none in
+        # the old, and verify passes on the batch it makes.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+        self.lean_only_merges()
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        through = self.git("rev-parse", "HEAD^")
+        self.land(5, "batch-1")
+        self.merge(6, self.cosets)
+        self.merge(7, lambda: self.git("mv", old, new), body="The wiki's move\n")
+        self.merge(8, lambda: self.add("MathlibExt/Algebra/Units.lean", "units_inv"))
+        head = self.git("rev-parse", "HEAD")
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to {head}.", result.stdout)
+        made = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.git("rev-parse", "HEAD^"), head)
+        self.assertIn(f"Graph-sync-base: {through}\nGraph-sync-through: {head}", self.git("log", "-1", "--format=%B"))
+        # The pages of the Lean merged on both sides of the move, and their rows and digests, all in the new folder.
+        self.assertEqual(sorted(self.git("diff", "--name-only", head, made).splitlines()),
+                         [f"{new}/links/Algebra.jsonl", f"{new}/roadmap/Algebra/groups/group-basics/README.md",
+                          f"{new}/roadmap/Algebra/groups/group-basics/cosets.md",
+                          f"{new}/roadmap/Algebra/rings/units-of-a-ring/README.md",
+                          f"{new}/roadmap/Algebra/rings/units-of-a-ring/units-inv.md", "scripts/wiki-sync.json"])
+        self.assertEqual(batch.graph_folder.at(made, repo=self.root), new)
+        self.assertFalse((self.root / old).exists())
+        result = self.tool("verify", made)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{made} is the batch from {through} up to {head}", result.stdout)
 
     def test_verify_prints_what_the_reviewer_reads(self) -> None:
         # A Lean pull request edits the docstring of a declaration that has a page, and adds one more declaration:
@@ -2133,7 +2523,7 @@ class Batches(unittest.TestCase):
         # base stops on it, naming its merge, rather than pass it over unseen, until a reviewed pull request lists that
         # merge as resolved; the next batch then still starts where the last one ended.
         self.git("switch", "-q", "-c", "topic-8")
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/lagrange.md"
         page.write_text(page.read_text() + "\nA remark.\n")
         self.git("commit", "-q", "-am", f"Edit a page\n\nGraph-sync-base: {self.base}\n"
                                         f"Graph-sync-through: {self.git('rev-parse', 'main')}\n")
@@ -2160,8 +2550,8 @@ class Batches(unittest.TestCase):
         self.git("reset", "-q", "--hard", "HEAD^")
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
         self.assertEqual(sorted(self.git("diff", "--name-only", "HEAD^", "HEAD").splitlines()),
-                         ["blueprint/links/Algebra.jsonl", "blueprint/roadmap/Algebra/groups/group-basics/README.md",
-                          "blueprint/roadmap/Algebra/groups/group-basics/cosets.md", "scripts/wiki-sync.json"])
+                         ["graph/links/Algebra.jsonl", "graph/roadmap/Algebra/groups/group-basics/README.md",
+                          "graph/roadmap/Algebra/groups/group-basics/cosets.md", "scripts/wiki-sync.json"])
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -2170,10 +2560,10 @@ class Batches(unittest.TestCase):
         taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "group-basics-home"
         self.merge(1, lambda: (self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy)),
                                self.write(".gitignore",
-                                          "__pycache__/\nblueprint/roadmap/Algebra/groups/group-basics-home/\n")),
+                                          "__pycache__/\ngraph/roadmap/Algebra/groups/group-basics-home/\n")),
                    "Graph: none\n")
         # A folder page Git ignores is no folder page: make stops before it writes anything.
-        self.write("blueprint/roadmap/Algebra/groups/group-basics-home/README.md", "# Group basics\n")
+        self.write("graph/roadmap/Algebra/groups/group-basics-home/README.md", "# Group basics\n")
         result = self.tool("make", "--base", self.base)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("names the folder 'group-basics-home', which is no folder right in Algebra/groups",
@@ -2182,7 +2572,7 @@ class Batches(unittest.TestCase):
         # The sync reads it so too, in the checkout: the page is on the disk, but Git does not track it.
         taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
         with patch.object(sync.wiki, "ROOT", self.root), \
-                patch.object(sync.wiki, "ROADMAP", self.root / "blueprint/roadmap"):
+                patch.object(sync.wiki, "ROADMAP", self.root / "graph/roadmap"):
             self.assertEqual(len(sync.missing_named_folders(taxonomy)), 1)
         # The folder the topic's pages are in already: make goes on, with nothing to sync.
         taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "group-basics"
@@ -2191,7 +2581,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Nothing to sync", result.stdout)
         # A folder page a sparse checkout leaves out is none here either: make stops before it writes.
-        readme = "blueprint/roadmap/Algebra/groups/group-basics/README.md"
+        readme = "graph/roadmap/Algebra/groups/group-basics/README.md"
         self.git("update-index", "--skip-worktree", readme)
         (self.root / readme).unlink()
         self.merge(3, self.cosets, "Graph: none\n")
@@ -2205,17 +2595,17 @@ class Batches(unittest.TestCase):
         # With it, the batch writes the new page in the named folder, and verify agrees.
         result = self.tool("make", "--base", self.base)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/group-basics/cosets.md").is_file())
+        self.assertTrue((self.root / "graph/roadmap/Algebra/groups/group-basics/cosets.md").is_file())
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_card_is_no_folder_a_placement_names(self) -> None:
         # The batch reads from Git at its head whether a named folder is a card, as the sync reads it on the disk.
-        self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Editor home\n")
-        rows = (self.root / "blueprint/links/Algebra.jsonl").read_text()
+        self.write("graph/roadmap/Algebra/groups/editor-home/README.md", "# Editor home\n")
+        rows = (self.root / "graph/links/Algebra.jsonl").read_text()
         card = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/editor-home/README.md"}],
                 "id": "af_" + "e" * 24, "extensions": {sync.OWN: {"card": {"main": "af_" + "1" * 24}}}}
-        self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+        self.write("graph/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
         head = self.commit("a card")
         named = {("Algebra/groups", "Group basics"): "editor-home"}
         with patch.object(batch.wiki, "ROOT", self.root):
@@ -2224,11 +2614,11 @@ class Batches(unittest.TestCase):
         # The rows are read as the sync reads them: over the links folder's defaults, which are no row, and with the
         # subject as Autoform finds it, however its path is spelt.
         defaults = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/README.md"}]}
-        self.write("blueprint/links/_defaults.json", json.dumps(defaults, indent=2) + "\n")
+        self.write("graph/links/_defaults.json", json.dumps(defaults, indent=2) + "\n")
         for uri in ("../roadmap/Algebra/groups/./editor-home/README.md",
                     "../roadmap/Algebra/groups/editor%2Dhome/README.md"):
             card["subject"][0]["uri"] = uri
-            self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+            self.write("graph/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
             head = self.commit(f"a card at {uri}")
             with patch.object(batch.wiki, "ROOT", self.root):
                 self.assertIn("which is a card", batch.missing_folders(head, named)[0], uri)
@@ -2237,7 +2627,7 @@ class Batches(unittest.TestCase):
         card["subject"][0]["uri"] = "../roadmap/Algebra/groups/editor-home/README.md"
         card["title"] = "Editor\u2028home"
         written = json.dumps(card, ensure_ascii=False).replace('"card"', '"c\\u0061rd"')
-        self.write("blueprint/links/Algebra.jsonl", rows + written + "\n")
+        self.write("graph/links/Algebra.jsonl", rows + written + "\n")
         head = self.commit("a card spelt otherwise")
         with patch.object(batch.wiki, "ROOT", self.root):
             self.assertIn("which is a card", batch.missing_folders(head, named)[0])
@@ -2245,8 +2635,8 @@ class Batches(unittest.TestCase):
         del card["extensions"]
         card["label"] = "card"
         defaults["extensions"] = {sync.OWN: {"card": {"main": "af_" + "1" * 24}}}
-        self.write("blueprint/links/_defaults.json", json.dumps(defaults) + "\n")
-        self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+        self.write("graph/links/_defaults.json", json.dumps(defaults) + "\n")
+        self.write("graph/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
         head = self.commit("no card")
         with patch.object(batch.wiki, "ROOT", self.root):
             self.assertEqual(batch.missing_folders(head, named), [])
@@ -2254,15 +2644,15 @@ class Batches(unittest.TestCase):
     def test_new_pages_of_a_topic_go_in_the_folder_its_placements_name(self) -> None:
         taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
         taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "editor-home"
-        groups = self.root / "blueprint/roadmap/Algebra/groups/README.md"
+        groups = self.root / "graph/roadmap/Algebra/groups/README.md"
 
         def name_the_folder() -> None:
-            self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Editor home\n")
+            self.write("graph/roadmap/Algebra/groups/editor-home/README.md", "# Editor home\n")
             groups.write_text(groups.read_text() + "- [Editor home](editor-home/README.md)\n")
             self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy))
             self.write(".gitignore", "__pycache__/\n.scratch/\n")
         named = self.merge(1, name_the_folder, "Graph: none\n")
-        lagrange = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        lagrange = self.root / "graph/roadmap/Algebra/groups/group-basics/lagrange.md"
         self.merge(2, lambda: (self.cosets(), lagrange.write_text(lagrange.read_text() + "\nA remark.\n")),
                    "Graph: none\n")
         # A pull request's check reads the named folder in its base's own tree, wherever the scratch folder is.
@@ -2276,8 +2666,8 @@ class Batches(unittest.TestCase):
         # The module's first page stays where it is; its new one goes in the named folder.
         result = self.tool("make", "--base", self.base, env={**os.environ, "TMPDIR": str(scratch)})
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/editor-home/cosets.md").is_file())
-        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md").is_file())
+        self.assertTrue((self.root / "graph/roadmap/Algebra/groups/editor-home/cosets.md").is_file())
+        self.assertTrue((self.root / "graph/roadmap/Algebra/groups/group-basics/lagrange.md").is_file())
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -2287,10 +2677,10 @@ class Batches(unittest.TestCase):
         taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
         taxonomy["placements"]["MathlibExt/Algebra/Rings"] = {"to": "Algebra/groups", "title": "Ring facts",
                                                               "folder": "editor-home"}
-        groups = self.root / "blueprint/roadmap/Algebra/groups/README.md"
+        groups = self.root / "graph/roadmap/Algebra/groups/README.md"
 
         def name_the_folder() -> None:
-            self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Ring facts\n")
+            self.write("graph/roadmap/Algebra/groups/editor-home/README.md", "# Ring facts\n")
             groups.write_text(groups.read_text() + "- [Ring facts](editor-home/README.md)\n")
             self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy))
         self.merge(1, name_the_folder, "Graph: none\n")
@@ -2299,7 +2689,7 @@ class Batches(unittest.TestCase):
                    "Graph: new\n")
         result = self.tool("make", "--base", self.base)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        home = self.root / "blueprint/roadmap/Algebra/groups/editor-home"
+        home = self.root / "graph/roadmap/Algebra/groups/editor-home"
         written = sorted(path.relative_to(home).as_posix() for path in home.rglob("*.md") if path.name != "README.md")
         self.assertEqual(len(written), 4, written)
         self.assertTrue(all("/" in path for path in written), written)
@@ -2317,7 +2707,7 @@ class Batches(unittest.TestCase):
                    "Graph: new\nPlace: MathlibExt/Algebra/Fields -> Algebra/rings\n")
         text = self.description()
         self.assertNotIn("MathlibExt/Algebra/Fields", self.placements())
-        self.assertTrue((self.root / "blueprint/roadmap/Algebra/not-yet-classified/fields/fields-comm.md").is_file())
+        self.assertTrue((self.root / "graph/roadmap/Algebra/not-yet-classified/fields/fields-comm.md").is_file())
         self.assertIn("`MathlibExt/Algebra/Fields` is left unplaced: it already has pages outside the topic `Fields` of "
                       "`Algebra/rings`", text)
         result = self.tool("verify")
@@ -2386,7 +2776,7 @@ class Batches(unittest.TestCase):
         # A graph pull request of two commits, the first carrying make's whole message.
         parent = self.git("rev-parse", "HEAD")
         self.git("switch", "-q", "-c", "topic-7")
-        page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        page = self.root / "graph/roadmap/Algebra/groups/group-basics/lagrange.md"
         page.write_text(page.read_text() + "\nA remark.\n")
         self.git("commit", "-q", "-am", f"{batch.SUBJECT}{parent[:12]}\n\nGraph-sync-base: {through}\n"
                                         f"Graph-sync-through: {parent}\n")
@@ -2397,7 +2787,7 @@ class Batches(unittest.TestCase):
         self.bodies["7"] = "Graph: af_x\n"
         self.assertIn(f"The next batch starts from {through}.", self.tool("base").stdout)
         self.assertEqual(self.tool("make").returncode, 0)
-        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/group-basics/cosets.md").is_file())
+        self.assertTrue((self.root / "graph/roadmap/Algebra/groups/group-basics/cosets.md").is_file())
 
     def test_the_placement_rules(self) -> None:
         # To start from: a placed folder, a placed module, an unplaced one, and an entry for Mathlib.
@@ -2526,10 +2916,10 @@ class Batches(unittest.TestCase):
             "declaration": "Ext.held_decl", "reason": "false", "issue": 1}}})
         self.planned(f"{sylow}/kindless.md", a["kindless"], {})
         self.planned("Algebra/groups/in-field.md", a["field"])
-        self.write(f"blueprint/roadmap/{sylow}/part-01/README.md", "# Part 1\n\n")
-        readme = self.root / "blueprint/roadmap" / sylow / "README.md"
+        self.write(f"graph/roadmap/{sylow}/part-01/README.md", "# Part 1\n\n")
+        readme = self.root / "graph/roadmap" / sylow / "README.md"
         readme.write_text(readme.read_text() + "- [Part 1](part-01/README.md)\n")
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text() + json.dumps({"subject": [{"type": "generic", "uri": (
             f"../roadmap/{sylow}/part-01/README.md")}], "id": "af_" + "c0" * 12}) + "\n")
         self.planned(f"{sylow}/part-01/in-part.md", a["part"])
@@ -2540,9 +2930,9 @@ class Batches(unittest.TestCase):
         self.planned(f"{sylow}/gapped.md", a["gapped"], depends="sylow-several.md")
         self.planned(f"{sylow}/renamed.md", a["renamed"])
         # A page linked to a wanted statement, which records no proof, and a page whose proof needs it.
-        self.write(f"blueprint/roadmap/{sylow}/pre-wanted.md", "# Pre wanted\n\nPre holds.\n")
-        (self.root / "blueprint/roadmap" / sylow / "README.md").write_text(
-            (self.root / "blueprint/roadmap" / sylow / "README.md").read_text() + "- [Pre wanted](pre-wanted.md)\n")
+        self.write(f"graph/roadmap/{sylow}/pre-wanted.md", "# Pre wanted\n\nPre holds.\n")
+        (self.root / "graph/roadmap" / sylow / "README.md").write_text(
+            (self.root / "graph/roadmap" / sylow / "README.md").read_text() + "- [Pre wanted](pre-wanted.md)\n")
         links.write_text(links.read_text() + json.dumps({
             "subject": [{"type": "generic", "uri": f"../roadmap/{sylow}/pre-wanted.md"}], "id": a["pre"],
             "object": [{"location": {"declaration": "Ext.pre_wanted"}}]}) + "\n")
@@ -2555,10 +2945,10 @@ class Batches(unittest.TestCase):
         self.planned(f"{sylow}/kept.md", a["kept"], {})
         # Dependency sections the sync's exact match would miss, or cut from inside a code block.
         self.planned(f"{sylow}/shouty.md", a["shouty"], depends=True)
-        shouty = self.root / "blueprint/roadmap" / sylow / "shouty.md"
+        shouty = self.root / "graph/roadmap" / sylow / "shouty.md"
         shouty.write_text(shouty.read_text().replace("## Depends on", "## DEPENDS ON"))
         self.planned(f"{sylow}/fenced.md", a["fenced"])
-        fenced = self.root / "blueprint/roadmap" / sylow / "fenced.md"
+        fenced = self.root / "graph/roadmap" / sylow / "fenced.md"
         fenced.write_text(fenced.read_text().replace("Fenced holds.\n", "Fenced holds.\n\n```\n## Depends on\n```\n\n"
                                                                           "More prose.\n"))
         self.planned(f"{sylow}/inst.md", a["inst"], {"org.atlas-wiki": {"kind": "instance"}})
@@ -2673,7 +3063,7 @@ class Batches(unittest.TestCase):
             self.assertEqual(rows[article]["object"], [{"location": {"declaration": name}}])
         self.assertEqual({article: row for article, row in rows.items() if article in before and article not in linked},
                          {article: row for article, row in before.items() if article not in linked})
-        roadmap = self.root / "blueprint/roadmap"
+        roadmap = self.root / "graph/roadmap"
         page = (roadmap / sylow / "sylow-counting.md").read_text()
         self.assertEqual(page, "# Sylow counting\n\nSylow counting holds.\n\n## Sources\n\n- A book.\n")
         pages = {path.name for path in roadmap.rglob("*.md")}
@@ -2803,7 +3193,7 @@ class Batches(unittest.TestCase):
         self.merge(6, lambda: (self.add(wanted, "ar_1"), self.add(wanted, "ar_2")), f"Graph: {several}\n")
         self.merge(7, lambda: (self.remove(wanted, "ar_1"), self.add(wanted, "ar_3")))
         text = self.description("--base", self.base)
-        pages = {path.name for path in (self.root / "blueprint/roadmap").rglob("*.md")}
+        pages = {path.name for path in (self.root / "graph/roadmap").rglob("*.md")}
         for name in ("kr-b.md", "mr-a2.md", "mr-c.md", "ar-2.md", "ar-3.md"):
             self.assertNotIn(name, pages)
         for line in (f"- `{kept}` (`{sylow}/kept-renamed.md`): #1 names it; its own dependency sections link 1 page(s), "
@@ -2849,7 +3239,7 @@ class Batches(unittest.TestCase):
         self.merge(10, lambda: (self.remove(wanted, "cy_c"), self.add(wanted, "cy_b")))
         self.merge(11, lambda: (self.remove(wanted, "cy_b"), self.add(wanted, "cy_d")))
         text = self.description("--base", self.base)
-        pages = {path.name for path in (self.root / "blueprint/roadmap").rglob("*.md")}
+        pages = {path.name for path in (self.root / "graph/roadmap").rglob("*.md")}
         for name in ("mv-a.md", "mv-b.md", "mv-c.md", "far-a.md", "far-b.md", "cy-d.md"):
             self.assertNotIn(name, pages)
         self.assertIn("ring-fact.md", pages)
@@ -2918,7 +3308,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "HEAD"), head)
         # verify refuses such a batch too, as made without the check.
         self.git("reset", "-q", "--hard")
-        self.git("clean", "-q", "-fd", "blueprint")
+        self.git("clean", "-q", "-fd", "graph")
         result = self.tool("make", "--base", self.base, setup="batch.math_issues = lambda *args: ([], [])")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         result = self.tool("verify")
@@ -2945,11 +3335,11 @@ class Batches(unittest.TestCase):
         # A folder page and a planned page that main has with math the site refuses, or shows as typed; the batch
         # extends the one and links the other, cutting its dependency sections, and is made all the same.
         basics, sylow = "Algebra/groups/group-basics", "Algebra/groups/sylow-theorems"
-        readme = self.root / "blueprint/roadmap" / basics / "README.md"
+        readme = self.root / "graph/roadmap" / basics / "README.md"
         readme.write_text(readme.read_text() + "\nHere $\\Psi = $ `x` and $G = $ `y`.\n")
         article = "af_" + "e1" * 12
         self.planned(f"{sylow}/with-math.md", article)
-        (self.root / "blueprint/roadmap" / sylow / "with-math.md").write_text(
+        (self.root / "graph/roadmap" / sylow / "with-math.md").write_text(
             "# With math\n\nHere $H = $ `z` holds.\n\n## Depends on\n\nNothing yet.\n")
         self.base = self.commit("pages with math")
         self.merge(1, lambda: self.add("WantedExt/Algebra/SylowWanted.lean", "with_math"), f"Graph: {article}\n")
@@ -3002,7 +3392,7 @@ class Batches(unittest.TestCase):
         self.merge(15, lambda: (self.remove(wanted, "mo_a"), self.add(groups, "mo_a")))
         self.merge(16, lambda: (self.remove(groups, "mo_a"), self.add(groups, "mo_b")))
         text = self.description("--base", self.base)
-        pages = {path.name for path in (self.root / "blueprint/roadmap").rglob("*.md")}
+        pages = {path.name for path in (self.root / "graph/roadmap").rglob("*.md")}
         for name in ("br-b.md", "u-b.md", "in-b.md", "s-b.md", "s-far2.md", "s-near.md", "mo-b.md"):
             self.assertNotIn(name, pages)
         self.assertIn("br-y.md", pages)
@@ -3090,11 +3480,29 @@ class Batches(unittest.TestCase):
         self.assertIn("merges cleanly into", result.stdout)
         self.assertEqual(written.read_text(), made)
 
+    def test_a_linking_batch_from_before_the_move_verifies_from_main_after_it(self) -> None:
+        # The batch links a planned page while the wiki is in one folder; main then moves it to the other. verify, run
+        # from that main, rebuilds the batch's synthetic base with the link's edits in the batch's own folder.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+        article = "af_" + "a" * 24
+        self.planned("Algebra/groups/sylow-theorems/sylow-counting.md", article)
+        self.base = self.commit("a planned page")
+        self.merge(1, lambda: self.add("WantedExt/Algebra/SylowWanted.lean", "count_one"), f"Graph: {article}\n")
+        self.description("--base", self.base)
+        commit = self.git("rev-parse", "HEAD")
+        self.land(8, "batch")
+        self.merge(9, lambda: self.git("mv", old, new), "The wiki's move\n")
+        self.assertTrue((self.root / new / "roadmap").is_dir())
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("once the 1 planned pages of the link plan are linked", result.stdout)
+
     def test_verify_refuses_a_link_that_is_not_the_plans(self) -> None:
         article = "af_" + "a" * 24
         self.planned("Algebra/groups/sylow-theorems/sylow-counting.md", article)
         # A `## Depends on` that links nothing, which a linked page loses.
-        page = self.root / "blueprint/roadmap/Algebra/groups/sylow-theorems/sylow-counting.md"
+        page = self.root / "graph/roadmap/Algebra/groups/sylow-theorems/sylow-counting.md"
         page.write_text(page.read_text().replace("\n## Sources", "\n## Depends on\n\nNothing named yet.\n\n## Sources"))
         self.base = self.commit("a planned page")
         self.merge(1, lambda: self.add("WantedExt/Algebra/SylowWanted.lean", "count_one"), f"Graph: {article}\n")
@@ -3102,7 +3510,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(self.rows()[article]["object"], [{"location": {"declaration": "Ext.count_one"}}])
         message = self.git("log", "-1", "--format=%B")
         # The page keeps its own dependency sections: not what the batch writes.
-        self.git("checkout", "HEAD^", "--", "blueprint/roadmap/Algebra/groups/sylow-theorems/sylow-counting.md")
+        self.git("checkout", "HEAD^", "--", "graph/roadmap/Algebra/groups/sylow-theorems/sylow-counting.md")
         self.git("commit", "-q", "--amend", "-m", message)
         result = self.tool("verify")
         self.assertEqual(result.returncode, 1, result.stdout)
@@ -3111,7 +3519,7 @@ class Batches(unittest.TestCase):
         self.git("reset", "-q", "--hard", "HEAD^")
         self.bodies["1"] = "Graph: new\n"
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
-        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/sylow-theorems/count-one.md").is_file())
+        self.assertTrue((self.root / "graph/roadmap/Algebra/groups/sylow-theorems/count-one.md").is_file())
         self.bodies["1"] = f"Graph: {article}\n"
         result = self.tool("verify")
         self.assertEqual(result.returncode, 1, result.stdout)
@@ -3129,7 +3537,7 @@ class Batches(unittest.TestCase):
 
         # An editor links the page to the declaration that states it, in a graph pull request.
         def link() -> None:
-            links = self.root / "blueprint/links/Algebra.jsonl"
+            links = self.root / "graph/links/Algebra.jsonl"
             links.write_text(links.read_text().replace(
                 f'"id": "{article}", "extensions": {{"org.atlas-wiki": {{"kind": "theorem"}}}}',
                 f'"id": "{article}", "object": [{{"location": {{"declaration": "Ext.several_a"}}}}]'))
@@ -3138,7 +3546,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(self.rows()[article]["object"], [{"location": {"declaration": "Ext.several_a"}}])
         # A batch from the same base gives the other its page, beside the linked one.
         text = self.description("--base", self.base)
-        roadmap = self.root / "blueprint/roadmap/Algebra/groups/sylow-theorems"
+        roadmap = self.root / "graph/roadmap/Algebra/groups/sylow-theorems"
         self.assertTrue((roadmap / "several-b.md").is_file())
         self.assertFalse((roadmap / "several-a.md").exists())
         self.assertIn(f"```text\n#1: {article}\n#3: {article}\n```", text)
@@ -3224,7 +3632,7 @@ class Batches(unittest.TestCase):
 
         # The split pull request narrows the page and links it to the declaration still withheld.
         def split() -> None:
-            links = self.root / "blueprint/links/Algebra.jsonl"
+            links = self.root / "graph/links/Algebra.jsonl"
             links.write_text(links.read_text().replace(
                 f'"id": "{article}", "extensions": {{"org.atlas-wiki": {{"kind": "theorem"}}}}',
                 f'"id": "{article}", "object": [{{"location": {{"declaration": "Ext.awgn_value"}}}}]'))
@@ -3242,7 +3650,7 @@ class Batches(unittest.TestCase):
         for name, article in (("one", one), ("shared-a", shared_a), ("shared-b", shared_b), ("lone", lone),
                               ("renamed", renamed), ("relinked", relinked)):
             self.planned(f"{sylow}/{name}.md", article)
-        rows = self.root / "blueprint/links/Algebra.jsonl"
+        rows = self.root / "graph/links/Algebra.jsonl"
         planned_row = '"id": "{}", "extensions": {{"org.atlas-wiki": {{"kind": "theorem"}}}}'
         linked_row = '"id": "{}", "object": [{{"location": {{"declaration": "Ext.rl_old"}}}}]'
         # A page linked at the base, which a later graph pull request unlinks.
@@ -3538,7 +3946,7 @@ class Batches(unittest.TestCase):
         # Each split pull request is open, made on main before the batch, and links its page.
         def split(number: int, article: str, declaration: str) -> None:
             self.git("switch", "-q", "-c", f"topic-{number}")
-            links = self.root / "blueprint/links/Algebra.jsonl"
+            links = self.root / "graph/links/Algebra.jsonl"
             links.write_text(links.read_text().replace(
                 f'"id": "{article}", "extensions": {{"org.atlas-wiki": {{"kind": "theorem"}}}}',
                 f'"id": "{article}", "object": [{{"location": {{"declaration": "{declaration}"}}}}]'))
@@ -3576,7 +3984,7 @@ class Batches(unittest.TestCase):
                                    "-q", "--no-ff", "-m", "Merge pull request #3 from someone/topic-3", "topic-3"],
                                   capture_output=True, text=True)
         self.assertNotEqual(conflict.returncode, 0, conflict.stdout + conflict.stderr)
-        self.assertIn("blueprint/links/Algebra.jsonl", conflict.stdout + conflict.stderr)
+        self.assertIn("graph/links/Algebra.jsonl", conflict.stdout + conflict.stderr)
         self.git("merge", "--abort")
         # The next batch from the same base finds the split that merged in step with the release.
         result = self.tool("make", "--base", self.base)
@@ -3589,7 +3997,7 @@ class Batches(unittest.TestCase):
         sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
         article = "af_" + "f1" * 12
         self.planned(f"{sylow}/awgn-capacity.md", article)
-        links = self.root / "blueprint/links/Algebra.jsonl"
+        links = self.root / "graph/links/Algebra.jsonl"
         links.write_bytes(links.read_bytes().replace(b"\n", b"\r"))
         self.base = self.commit("planned page, rows ending in CR")
         self.merge(1, lambda: (self.add(wanted, "awgn_value"), self.add(wanted, "awgn_gaussian")), f"Graph: {article}\n")
@@ -3710,7 +4118,7 @@ class Batches(unittest.TestCase):
         credited = self.credited()
         self.assertTrue({"Ext.fields", "Ext.units"} <= credited, credited)
         self.assertFalse({"Ext.fields_domain", "Ext.units_ne_zero"} & credited)
-        roadmap = self.root / "blueprint/roadmap/Algebra"
+        roadmap = self.root / "graph/roadmap/Algebra"
         self.assertFalse((roadmap / "not-yet-classified/fields/fields-domain.md").exists())
         self.assertFalse((roadmap / "rings/units-of-a-ring/units-ne-zero.md").exists())
         message = self.git("log", "-1", "--format=%B")
@@ -3759,7 +4167,7 @@ class Batches(unittest.TestCase):
                     self.assertEqual(self.git("rev-parse", "HEAD"), head)
                 finally:
                     self.git("reset", "-q", "--hard", head)
-                    self.git("clean", "-q", "-fd", "blueprint")
+                    self.git("clean", "-q", "-fd", "graph")
 
     def test_verify_refuses_withheld_trailers_make_would_not_write(self) -> None:
         # verify takes the declarations withheld by request from the trailers alone, and refuses trailers make would
@@ -3847,7 +4255,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("The declarations withheld by request, so with no page: Ext.fields_domain", result.stdout)
         self.assertNotIn("Ext.fields_domain", {row["object"][0]["location"]["declaration"]
-                                               for row in map(json.loads, self.shown(refreshed, "blueprint/links/"
+                                               for row in map(json.loads, self.shown(refreshed, "graph/links/"
                                                                                                 "Algebra.jsonl")
                                                               .decode().splitlines()) if row.get("object")})
 
@@ -3866,8 +4274,8 @@ class Batches(unittest.TestCase):
         self.assertNotIn("object", rows[held])
         self.assertEqual(rows[other]["object"], [{"location": {"declaration": "Ext.ot_a"}}])
         self.assertNotIn("Ext.hd_a", credited)
-        self.assertFalse((self.root / "blueprint/roadmap/Algebra/not-yet-classified").exists()
-                         and "hd_a" in "".join(path.name for path in (self.root / "blueprint/roadmap").rglob("*.md")))
+        self.assertFalse((self.root / "graph/roadmap/Algebra/not-yet-classified").exists()
+                         and "hd_a" in "".join(path.name for path in (self.root / "graph/roadmap").rglob("*.md")))
         body = self.root.parent / f"{self.root.name}-verified.md"
         self.addCleanup(body.unlink, True)
         result = self.tool("verify", "--body", str(body))
@@ -3898,7 +4306,7 @@ class Batches(unittest.TestCase):
         # The trees are the same, the fresh article ids of the new pages' rows aside.
         for path in self.git("diff", "--name-only", first, second).split():
             with self.subTest(path=path):
-                self.assertTrue(path.startswith("blueprint/links/") and path.endswith(".jsonl"), path)
+                self.assertTrue(path.startswith("graph/links/") and path.endswith(".jsonl"), path)
                 rows = [[{key: value for key, value in json.loads(line).items() if key != "id"}
                          for line in self.git("show", f"{commit}:{path}").splitlines()] for commit in (first, second)]
                 self.assertEqual(rows[0], rows[1])
@@ -4184,6 +4592,119 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"Batch from {through} up to ", result.stdout)
 
+    def test_a_batch_from_before_the_move_is_refreshed_after_it(self) -> None:
+        # A batch made while the wiki was in one folder (blueprint/; graph/ once the fixtures are there) is refreshed
+        # once main has moved the wiki to the other and a graph pull request has written a digest beside the batch's:
+        # refresh merges main into the batch, so that the refresh has the batch's pages, rows and digests in the new
+        # folder and no entry in the old, and verify of the refresh passes from that main. So for a batch whose new
+        # pages are in folders main moved, which git's own merge finds in conflict, and for one whose new pages are all
+        # in a folder the batch creates, which git's own merge leaves in the old folder beside the new.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+
+        def created_folder_only() -> tuple[str, str]:
+            """A batch of one new module that nothing places, made and left aside: (the batch, the commit it was made
+            on)."""
+            self.merge(11, lambda: self.write("MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are "
+                                              "rings. -/\ntheorem fields : True := trivial\n\nend Ext\n"))
+            through = self.git("rev-parse", "HEAD")
+            self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+            commit = self.git("rev-parse", "HEAD")
+            self.git("reset", "-q", "--hard", through)
+            return commit, through
+
+        for name, made, number in (("new pages in folders main moves", self.batch_on_main, 20),
+                                   ("new pages only in a folder the batch creates", created_folder_only, 30)):
+            with self.subTest(case=name):
+                self.git("reset", "-q", "--hard", self.base)
+                commit, through = made()
+                added = self.git("diff", "--name-only", "--diff-filter=A", through, commit).splitlines()
+                self.assertTrue(added and all(path.startswith(f"{old}/roadmap/") for path in added), added)
+                self.merge(number, lambda: self.git("mv", old, new), body="The wiki's move\n")
+                main = self.graph_pr(number + 1, self.cosets)
+                self.assertIn("scripts/wiki-sync.json", self.conflicted(main, commit))
+                refreshed, _ = self.refresh(commit)
+                self.assertEqual(self.git("rev-list", "--parents", "-n", "1", refreshed).split(),
+                                 [refreshed, commit, main])
+                self.assertNotIn(old, self.git("ls-tree", "--name-only", refreshed).splitlines())
+                self.assertEqual(batch.graph_folder.at(refreshed, repo=self.root), new)
+                files = self.git("ls-tree", "-r", "--name-only", refreshed).splitlines()
+                # Each file the batch changes is in the refresh, in the new folder: as the batch writes it when main
+                # has not changed it since the batch was made, and else with every line the batch adds, or for the
+                # digests every digest the batch writes, beside main's.
+                changed = self.git("diff", "--name-only", batch.graph_folder.laid_out(through, new, self.root),
+                                   main).splitlines()
+                for path in self.git("diff", "--name-only", through, commit).splitlines():
+                    moved = batch.graph_folder.rebase(path, new)
+                    self.assertIn(moved, files)
+                    ours, merged = self.shown(commit, path), self.shown(refreshed, moved)
+                    if moved not in changed:
+                        self.assertEqual(merged, ours, path)
+                    elif path == "scripts/wiki-sync.json":
+                        before, mine, both = (json.loads(data)["docstrings"]
+                                              for data in (self.shown(through, path), ours, merged))
+                        written = {key: value for key, value in mine.items() if before.get(key) != value}
+                        self.assertEqual({key: both.get(key) for key in written}, written)
+                        self.assertIn("Ext.cosets", both)
+                    else:
+                        lines, kept = self.shown(through, path).decode().splitlines(), merged.decode().splitlines()
+                        self.assertEqual([line for line in ours.decode().splitlines()
+                                          if line not in lines and line not in kept], [], path)
+                result = self.tool("verify", refreshed)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"{commit} is the batch from {self.base} up to {through}", result.stdout)
+                self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each.",
+                              result.stdout)
+
+    def test_a_batch_from_before_the_move_lands_only_once_refreshed(self) -> None:
+        # A batch made before the move and a main that has only moved the wiki since: their merge laid out in main's
+        # folder is clean, but it is not git's merge of the two, which is what lands (a conflict of file location on a
+        # page the batch adds in a folder main moved, or a page it adds in a new folder left in the old one). So verify
+        # never says the batch merges cleanly, refresh refreshes it, and the refresh, in main's folder alone, is what
+        # git's own merge into main gives.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+
+        def created_folder_only() -> tuple[str, str]:
+            """A batch of one new module that nothing places, made and left aside: (the batch, its base)."""
+            self.merge(11, lambda: self.write("MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are "
+                                              "rings. -/\ntheorem fields : True := trivial\n\nend Ext\n"))
+            through = self.git("rev-parse", "HEAD")
+            self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+            commit = self.git("rev-parse", "HEAD")
+            self.git("reset", "-q", "--hard", through)
+            return commit, through
+
+        for name, made, number in (("new pages in folders main moves", self.batch_on_main, 20),
+                                   ("new pages only in a folder the batch creates", created_folder_only, 30)):
+            with self.subTest(case=name):
+                self.git("reset", "-q", "--hard", self.base)
+                commit, through = made()
+                main = self.merge(number, lambda: self.git("mv", old, new), body="The wiki's move\n")
+                if name.startswith("new pages only"):
+                    # git's own merge is clean, and leaves the batch's new folder in the old folder beside the new.
+                    self.assertEqual(self.conflicted(main, commit), [])
+                    merged = subprocess.run(["git", "-C", str(self.root), "merge-tree", "--write-tree", main, commit],
+                                            capture_output=True, text=True, check=True).stdout.split()[0]
+                    self.assertEqual(sorted({old, new} & set(self.git("ls-tree", "--name-only", merged).split())),
+                                     sorted({old, new}))
+                result = self.tool("verify", commit)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn("merges cleanly", result.stdout)
+                self.assertIn(f"It does not merge cleanly into {main}", result.stdout)
+                self.assertIn(f"its pull request merges once refreshed (`python3 scripts/graph/graph_batch.py refresh "
+                              f"{commit}`)", result.stdout)
+                refreshed, _ = self.refresh(commit)
+                self.assertEqual(self.git("rev-list", "--parents", "-n", "1", refreshed).split(),
+                                 [refreshed, commit, main])
+                self.assertNotIn(old, self.git("ls-tree", "--name-only", refreshed).split())
+                self.assertEqual(batch.graph_folder.at(refreshed, repo=self.root), new)
+                self.assertEqual(self.conflicted(main, refreshed), [])
+                result = self.tool("verify", refreshed)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each.",
+                              result.stdout)
+
     def test_a_refreshed_batch_is_refreshed_again_on_its_head(self) -> None:
         commit, _ = self.batch_on_main()
         self.graph_pr(9, self.cosets)
@@ -4219,16 +4740,16 @@ class Batches(unittest.TestCase):
         # A digest beside the batch's, and a folder page the batch extends: no refresh.
         def digest_and_page() -> None:
             self.cosets()
-            self.write("blueprint/roadmap/Algebra/README.md", PAGES["Algebra/README.md"] + "- [Fields](fields/README.md)\n")
+            self.write("graph/roadmap/Algebra/README.md", PAGES["Algebra/README.md"] + "- [Fields](fields/README.md)\n")
 
         self.graph_pr(9, digest_and_page)
-        self.assertEqual(self.conflicted("main", commit), ["blueprint/roadmap/Algebra/README.md",
+        self.assertEqual(self.conflicted("main", commit), ["graph/roadmap/Algebra/README.md",
                                                            "scripts/wiki-sync.json"])
         for command in ("verify", "refresh"):
             result = self.tool(command, commit)
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("no longer merges cleanly into", result.stderr)
-            self.assertIn("git cannot merge blueprint/roadmap/Algebra/README.md;", result.stderr)
+            self.assertIn("git cannot merge graph/roadmap/Algebra/README.md;", result.stderr)
 
         # A digest that the batch writes too, otherwise: no refresh either.
         def other_digest() -> None:
@@ -4351,13 +4872,13 @@ class Batches(unittest.TestCase):
                                   f"{module}; make a new batch from a fresh main", result.stderr)
         self.git("reset", "-q", "--hard", through)
         self.merge(12, lambda: (self.place({"MathlibExt/Algebra/Quotients": elsewhere}), self.write(
-            "blueprint/roadmap/Algebra/README.md", PAGES["Algebra/README.md"] + "- [Fields](fields/README.md)\n")))
-        self.assertEqual(self.conflicted("main", commit), ["blueprint/roadmap/Algebra/README.md",
+            "graph/roadmap/Algebra/README.md", PAGES["Algebra/README.md"] + "- [Fields](fields/README.md)\n")))
+        self.assertEqual(self.conflicted("main", commit), ["graph/roadmap/Algebra/README.md",
                                                            "scripts/taxonomy.json"])
         for command in ("verify", "refresh"):
             result = self.tool(command, commit)
             self.assertEqual(result.returncode, 1, result.stdout)
-            self.assertIn("git cannot merge blueprint/roadmap/Algebra/README.md; make a new batch", result.stderr)
+            self.assertIn("git cannot merge graph/roadmap/Algebra/README.md; make a new batch", result.stderr)
     def test_verify_refuses_a_refresh_that_is_not_exactly_the_tools(self) -> None:
         commit, _ = self.batch_on_main()
         main = self.graph_pr(9, self.cosets)
@@ -4387,7 +4908,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(self.merged_batch(refreshed), commit)
         # The batch under a refresh is checked as any batch: one edited by hand is refused, refreshed or not.
         self.git("switch", "-q", "--detach", commit)
-        page = self.root / "blueprint/roadmap/Algebra/not-yet-classified/fields/fields.md"
+        page = self.root / "graph/roadmap/Algebra/not-yet-classified/fields/fields.md"
         page.write_text(page.read_text() + "\nMore prose.\n")
         self.git("commit", "-q", "-a", "--amend", "-m", self.git("log", "-1", "--format=%B", commit))
         edited = self.git("rev-parse", "HEAD")
@@ -4613,7 +5134,7 @@ class Batches(unittest.TestCase):
         # then removes the renamed page and writes a new one at its first path: the head no longer merges in that page,
         # though the batch alone does, so verify and refresh both refuse.
         commit, _ = self.batch_on_main()
-        folder = "blueprint/roadmap/Algebra/groups/sylow-theorems"
+        folder = "graph/roadmap/Algebra/groups/sylow-theorems"
         self.assertIn(f"{folder}/README.md", self.git("diff", "--name-only", f"{commit}^", commit).split())
 
         def rename() -> None:
@@ -4647,7 +5168,7 @@ class Batches(unittest.TestCase):
         # rewrites the batch's lines. The head merges that cleanly, but the batch, from which the refresh is computed,
         # does not, so verify and refresh both refuse.
         commit, _ = self.batch_on_main()
-        page = "blueprint/roadmap/Algebra/groups/sylow-theorems/README.md"
+        page = "graph/roadmap/Algebra/groups/sylow-theorems/README.md"
         made = self.git("show", f"{commit}:{page}")
         self.assertIn("- [Sylow count](sylow-count.md)", made)
         self.graph_pr(9, lambda: (self.write(page, made + "\n"), self.cosets()))
@@ -4668,7 +5189,7 @@ class Batches(unittest.TestCase):
         # puts the page back as it was. The head's merge drops the batch's lines, which the batch's own merge would
         # bring back, so verify and refresh both refuse.
         commit, through = self.batch_on_main()
-        page = "blueprint/roadmap/Algebra/groups/sylow-theorems/README.md"
+        page = "graph/roadmap/Algebra/groups/sylow-theorems/README.md"
         made, before = self.git("show", f"{commit}:{page}"), self.git("show", f"{through}:{page}")
         self.assertNotEqual(made, before)
         self.graph_pr(9, lambda: (self.write(page, made + "\n"), self.cosets()))
@@ -5086,7 +5607,7 @@ class Batches(unittest.TestCase):
         # whose git configuration turns rename detection off, counts copies or caps it gets the same refresh, and the
         # same verify and base once it lands.
         commit, _ = self.batch_on_main()
-        folder = "blueprint/roadmap/Algebra/groups/sylow-theorems"
+        folder = "graph/roadmap/Algebra/groups/sylow-theorems"
 
         def rename() -> None:
             self.git("mv", f"{folder}/README.md", f"{folder}/index.md")
@@ -5195,7 +5716,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(self.tool("base").returncode, 0)
         # A driver the tree's own attributes name is one a merge would run: refused too, while merge.unused stays
         # harmless.
-        self.merge(12, lambda: self.write("blueprint/.gitattributes", "*.md merge=custom\n"), "Graph: none\n")
+        self.merge(12, lambda: self.write("graph/.gitattributes", "*.md merge=custom\n"), "Graph: none\n")
         self.git("config", "merge.custom.driver", "true")
         check = "batch.merge_outside(batch.commit_of('HEAD')); print('outside: nothing')"
         result = self.tool("base", setup=check)
@@ -5252,7 +5773,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(self.tool("verify", commit).returncode, 0)
         info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
         info.parent.mkdir(parents=True, exist_ok=True)
-        page = "blueprint/roadmap/Algebra/README.md"
+        page = "graph/roadmap/Algebra/README.md"
         for name in ("linguist-documentation", "whitespace"):
             with self.subTest(name=name):
                 info.write_text(f"*.md {name}\n")
@@ -5269,7 +5790,7 @@ class Batches(unittest.TestCase):
         # The review's case: with no tracked attributes, `*.md -diff` in $GIT_DIR/info/attributes turns merge-tree's
         # detection of a page renamed with its line ends normalised into a deletion and an addition, so refresh and
         # verify refused a valid refresh. Both now refuse the line first, and once it is gone they give the same tree.
-        folder = "blueprint/roadmap/Algebra/groups/sylow-theorems"
+        folder = "graph/roadmap/Algebra/groups/sylow-theorems"
         page = self.root / folder / "README.md"
         first, rest = page.read_bytes().split(b"\n", 1)
         notes = b"".join(f"Documentation line {at:03d}: topic {at * at:05d}, with editorial notes.".encode()
@@ -5618,8 +6139,8 @@ class Batches(unittest.TestCase):
         # the last batch, ending where the batch ends, and the next batch starts there.
         commit, through = self.batch_on_main()
         main = self.graph_pr(9, self.trailing_change)
-        self.assertEqual(self.conflicted(main, commit), ["blueprint/links/Algebra.jsonl",
-                                                         "blueprint/roadmap/Algebra/groups/sylow-theorems/README.md",
+        self.assertEqual(self.conflicted(main, commit), ["graph/links/Algebra.jsonl",
+                                                         "graph/roadmap/Algebra/groups/sylow-theorems/README.md",
                                                          "scripts/taxonomy.json", "scripts/wiki-sync.json"])
         head = self.trailing(commit, main, commit)
         self.assertEqual(self.git("rev-list", "--parents", "-n", "1", head).split()[1:], [commit, main])
@@ -5676,6 +6197,69 @@ class Batches(unittest.TestCase):
                       result.stdout)
         self.assertEqual(self.merged_batches(), [[11, commit, self.base, through]])
 
+    def test_a_trailing_merge_from_before_the_move_is_rechecked_after_it(self) -> None:
+        # GraphFolderReads' trailing merge, end to end: a batch's pull request trails main, each file git cannot merge
+        # resolved by hand, and lands before the wiki's move from one folder to the other (blueprint/ to graph/; the
+        # reverse once the fixtures are in graph/); main then moves the wiki and merges more Lean. From main after the
+        # move, the trailing merge is re-checked in its commits' own folder, as git names their files (check_trail):
+        # base finds the batch, verify passes on it, make starts where it ended and writes in the new folder, and verify
+        # passes on that batch. A resolution that drops main's row stops base after the move, which names the links
+        # file as git names it, in the old folder.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+        links = f"{old}/links/Algebra.jsonl"
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.trailing_change)
+        self.assertIn(links, self.conflicted(main, commit))
+        later_row = next(line for line in self.shown(main, links).decode().splitlines() if "e1" * 12 in line)
+
+        def landed_then_moved(head: str, number: int) -> str:
+            """Land *head* as pull request *number* on main at the graph pull request, then the wiki's move and a Lean
+            pull request after it: the merge that landed *head*."""
+            self.git("reset", "-q", "--hard", main)
+            self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/batch-1", head)
+            self.bodies[str(number)] = "Graph: batch\n"
+            landed = self.git("rev-parse", "HEAD")
+            self.merge(number + 1, lambda: self.git("mv", old, new), body="The wiki's move\n")
+            self.merge(number + 2, lambda: self.add("MathlibExt/Algebra/Groups.lean", f"after_move_{number}"))
+            self.assertFalse((self.root / old).exists())
+            return landed
+
+        head = self.trailing(commit, main, commit)
+        self.assertEqual(self.merged_batch(head), commit)
+        landed_then_moved(head, 10)
+        following = self.git("rev-parse", "HEAD")
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.\nThe next batch starts from {through}.",
+                      result.stdout)
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{commit} is the batch from {self.base} up to {through}", result.stdout)
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to {following}", result.stdout)
+        made = self.git("rev-parse", "HEAD")
+        changed = self.git("diff", "--name-only", following, made).splitlines()
+        self.assertIn(f"{new}/roadmap/Algebra/groups/group-basics/after-move-10.md", changed)
+        self.assertEqual([path for path in changed if path.startswith(f"{old}/")], [])
+        result = self.tool("verify", made)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        def drop_later_row() -> None:
+            target = self.root / links
+            self.assertEqual(target.read_text().count(later_row + "\n"), 1)
+            target.write_text(target.read_text().replace(later_row + "\n", ""))
+
+        bad = self.trailing(commit, main, commit, change=drop_later_row)
+        landed = landed_then_moved(bad, 20)
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{landed} merged {bad}, whose message is a trailing merge's, but its re-check fails: {bad} does "
+                      f"not resolve {links} as the three-way merge of {commit} and {main} from {through}: its lines "
+                      "are not the three-way merge of its parents' from their merge base, each as many times: it lacks "
+                      "1 and has 0 more", result.stderr)
+
     def test_a_trailing_merge_its_recheck_refuses_stops_base_unless_resolved(self) -> None:
         # A merged head whose first line is a trailing merge's but that is no such merge, or whose re-check fails, stops
         # base, naming its merge, rather than let the next batch restart from the batch before; once a reviewed pull
@@ -5691,9 +6275,9 @@ class Batches(unittest.TestCase):
         commit, through = self.batch_on_main()
         main = self.graph_pr(9, self.trailing_change)
         topic = self.git("rev-parse", f"{main}^2")
-        readme, links, digests, taxonomy = (f"blueprint/roadmap/{sylow}/README.md", "blueprint/links/Algebra.jsonl",
+        readme, links, digests, taxonomy = (f"graph/roadmap/{sylow}/README.md", "graph/links/Algebra.jsonl",
                                             "scripts/wiki-sync.json", "scripts/taxonomy.json")
-        page, wanted = "blueprint/roadmap/Algebra/rings/units-of-a-ring/units.md", "WantedExt/Algebra/SylowWanted"
+        page, wanted = "graph/roadmap/Algebra/rings/units-of-a-ring/units.md", "WantedExt/Algebra/SylowWanted"
         cosets = json.loads(self.shown(main, digests))["docstrings"]["Ext.cosets"]
         row = json.dumps({"subject": [{"type": "generic", "uri": f"../roadmap/{sylow}/stray.md"}],
                           "id": "af_" + "f0" * 12})
@@ -5721,7 +6305,7 @@ class Batches(unittest.TestCase):
                                         indent=0, ensure_ascii=False) + "\n")
 
         def remove_gone() -> None:
-            (self.root / "blueprint/roadmap" / gone[0]).unlink()
+            (self.root / "graph/roadmap" / gone[0]).unlink()
             edit(readme, "- [Gone](gone.md)\n", "")
             edit(links, gone_row + "\n", "")
 

@@ -2,7 +2,7 @@
 
 The full website, kept as the workflow's `blueprint-site-full` artifact for
 hosting outside GitHub Pages, has a page for every Mathlib module of the graph's
-[Mathlib layer](../mathlib-layer.md), grouped by the topics of
+[Mathlib layer](mathlib-layer.md), grouped by the topics of
 `scripts/taxonomy.json`, and links the ATLAS statements to the Mathlib
 declarations they use. `scripts/website/build_mathlib_pages.py` writes it from the built
 website and the layer's `mathlib-graph` artifact of the same revision. These
@@ -73,7 +73,7 @@ pin.
   per Mathlib page.
 
 The build reads ATLAS only from the built website, through its catalog
-`dependencies/index.json`, never from `blueprint/`: a page the website does not
+`dependencies/index.json`, never from `graph/`: a page the website does not
 publish is never named, credited or counted. `check` requires each changed ATLAS
 page to restore to its original bytes, and every link the Mathlib pages hold or
 the build adds to lead to an existing file and anchor.

@@ -46,7 +46,7 @@ TOKEN = {"GH_TOKEN": "secret"}
 def item(number: int, phase: str, declaration: str) -> dict:
     """A task as `autoform work list --json` writes one."""
     return {
-        "article_id": f"af_{number:024x}", "article_path": f"blueprint/roadmap/Algebra/t{number}.md",
+        "article_id": f"af_{number:024x}", "article_path": f"graph/roadmap/Algebra/t{number}.md",
         "article_revision": "0" * 64, "assumes": [], "blockers": [], "claim_target": f"af_{number:024x}",
         "dependencies": [], "lean_targets": [{"declaration": declaration, "source_file": None}],
         "node_id": f"Algebra/t{number}", "open_statements": False, "phase": phase, "ready": True,
@@ -66,7 +66,7 @@ ITEMS = [
     item(8, "proof", "Ext.p3"),        # an open pull request's title names it, with a stop after it
 ]
 TASKS = {"schema": "autoform-work/v2", "open_statements": False, "source_revision": "f" * 64, "items": ITEMS,
-         "commit": "c" * 40, "commit_date": "2026-11-20T12:00:00+00:00", "autoform_ref": "a" * 40}
+         "commit": "c" * 40, "commit_date": "2026-11-20T12:00:00+00:00"}
 
 
 def pull(number: int, title: str = "", body: str | None = "", branch: str = "topic", merged_at: str | None = None,
@@ -249,7 +249,8 @@ class Picking(unittest.TestCase):
                                               {"node_id": "Algebra/t6", "pull_requests": [4]},
                                               {"node_id": "Algebra/t8", "pull_requests": [3]}])
         self.assertEqual((result["ready"], result["taken"], result["free"]), (8, 4, 4))
-        self.assertEqual((result["commit"], result["autoform_ref"]), ("c" * 40, "a" * 40))
+        self.assertEqual(result["commit"], "c" * 40)
+        self.assertNotIn("autoform_ref", result)  # the task list names no AutoformBot commit: autoform/ is in the tree
         # Read open PRs, the recent merged tail, the merge search, and then the matching merged PR.
         read = [(SEARCH if url.startswith(SEARCH) else url, token) for url, token in site.read]
         self.assertEqual(read, [(next_task.TASKS, None), (next_task.GRAPH_TASKS, None),
@@ -265,7 +266,7 @@ class Picking(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn(f"8 ready tasks at {'c' * 12}; pull requests take 4 of them, so 4 are free.", out)
         self.assertIn("statement: Task 2\n  article id   af_000000000000000000000002\n  node         Algebra/t2\n"
-                      "  Lean         Ext.s1\n  article      blueprint/roadmap/Algebra/t2.md", out)
+                      "  Lean         Ext.s1\n  article      graph/roadmap/Algebra/t2.md", out)
         self.assertIn("proof: Task 1", out)
         self.assertNotIn("Task 4", out)
         self.assertIn("open a draft pull request that names its article id", out)
@@ -274,7 +275,7 @@ class Picking(unittest.TestCase):
         # A list is a download or a file: control characters in it must not steer the terminal or forge lines.
         evil = "\x1b]0;owned\x07\nforged: line\x9b2J"
         task = {**item(1, "statement", "Ext.e" + evil), "title": "T" + evil, "node_id": "Algebra/n" + evil,
-                "article_path": "blueprint/roadmap/a" + evil + ".md"}
+                "article_path": "graph/roadmap/a" + evil + ".md"}
         tasks = {**TASKS, "items": [task], "commit": "c" + evil}
         code, out, _ = run(Site(tasks=tasks, open_pages=([],), merged={}), "-n", "1", env=TOKEN)
         self.assertEqual(code, 0)
@@ -641,7 +642,7 @@ class Picking(unittest.TestCase):
             self.assertIn(message, err)
 
     def test_a_list_without_a_commit_date_is_checked_against_open_pull_requests_only(self) -> None:
-        plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date", "autoform_ref")}
+        plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date")}
         site = Site(tasks=plain)
         code, out, _ = run(site, "--type", "formalization")
         self.assertEqual(code, 0)
@@ -870,7 +871,7 @@ class Priorities(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn(f"Priorities from {path}.", out)
         self.assertIn("proof: Task 7\n  article id   af_000000000000000000000007\n  node         Algebra/t7\n"
-                      "  Lean         Ext.p5\n  article      blueprint/roadmap/Algebra/t7.md\n  priority     2", out)
+                      "  Lean         Ext.p5\n  article      graph/roadmap/Algebra/t7.md\n  priority     2", out)
         self.assertNotIn("Task 4", out)
 
     def test_the_checkouts_file_is_the_default_and_without_it_all_weigh_the_same(self) -> None:
@@ -1066,7 +1067,7 @@ class Requests(unittest.TestCase):
 
     def test_without_a_token_too_little_of_the_limit_left_stops_before_the_other_pages(self) -> None:
         # A list without a commit date needs no token; GitHub's own spelling of the headers is read whatever its case.
-        plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date", "autoform_ref")}
+        plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date")}
         headers = Message()
         headers["Link"] = f'<{OPEN}2>; rel="next", <{OPEN}55>; rel="last"'
         headers["X-RateLimit-Remaining"] = "54"
@@ -1139,7 +1140,7 @@ GRAPH = {"schema": "atlas-graph-tasks/v1", "commit": TASKS["commit"], "commit_da
     node("Combinatorics/turan", page="http://[x"),  # nor does one that is no address
 ]}
 GRAPH_PULLS = [
-    pull(20, "Expand the Sylow theorems", "Expands `blueprint/roadmap/Algebra/groups/sylow.md` into its parts."),
+    pull(20, "Expand the Sylow theorems", "Expands `graph/roadmap/Algebra/groups/sylow.md` into its parts."),
     pull(21, "Graph work", "", branch="expand/Algebra/expansion-t1"),
 ]
 
@@ -1171,7 +1172,8 @@ class Graph(unittest.TestCase):
         self.assertEqual((graph["to_expand"], graph["taken"], graph["free"]), (6, 2, 4))
         self.assertEqual(graph["next"][0], {
             "node_id": "Algebra/groups/sylow-applications", "title": "Node Algebra/groups/sylow-applications",
-            "article_path": "blueprint/roadmap/Algebra/groups/sylow-applications.md",
+            # In the checkout's wiki folder: graph/ once the wiki has moved there, blueprint/ before.
+            "article_path": f"{next_task.VAULT}/roadmap/Algebra/groups/sylow-applications.md",
             "page": "https://facebookresearch.github.io/atlas-lean/roadmap/Algebra/groups/index.html",
             "priority": 1})
         self.assertEqual([graph["next"][2]["page"], graph["next"][3]["page"]], [None, None])
@@ -1264,7 +1266,7 @@ class Graph(unittest.TestCase):
 
 def placed(number: int, phase: str, declaration: str, node_id: str) -> dict:
     """A task at *node_id*, elsewhere in the graph than Algebra."""
-    return dict(item(number, phase, declaration), node_id=node_id, article_path=f"blueprint/roadmap/{node_id}.md")
+    return dict(item(number, phase, declaration), node_id=node_id, article_path=f"graph/roadmap/{node_id}.md")
 
 
 # Tasks in three areas. #31 and #32 end with one name, in two areas and two phases; #33 is held by its article id;
@@ -1960,7 +1962,7 @@ class Allocation(unittest.TestCase):
                  pull(3, body="Nodes: Algebra/a, b"),
                  pull(4, body="Nodes: Algebra/x, `Topology/y`\nNodes: Algebra/part"),
                  pull(5, title="Expand Topology/z"),
-                 pull(6, body="See blueprint/roadmap/Algebra/x.md")]
+                 pull(6, body="See graph/roadmap/Algebra/x.md")]
         self.assertEqual(next_task.graph_taken(items, pulls), {
             "Algebra/part": [4], "Algebra/part.v2": [1], "Algebra/part.v20": [2], "Algebra/a, b": [3],
             "Algebra/x": [4, 6], "Topology/y": [4], "Topology/z": [5]})
@@ -2034,11 +2036,11 @@ class Allocation(unittest.TestCase):
 
 
 class WorkerProfile(unittest.TestCase):
-    """AutoformBot's worker loop (.autoform/work.toml) is assigned proofs only, so it must not take the default
+    """AutoformBot's worker loop (.agents/worker/work.toml) is assigned proofs only, so it must not take the default
     allocation, whose next can hold graph rows the worker cannot map."""
 
     def test_the_worker_profile_asks_the_picker_for_proofs_only(self) -> None:
-        profile = tomllib.loads((Path(__file__).resolve().parents[2] / ".autoform" / "work.toml").read_text())
+        profile = tomllib.loads((Path(__file__).resolve().parents[2] / ".agents" / "worker" / "work.toml").read_text())
         tasks = profile["tasks"]
         self.assertEqual(tasks["phases"], ["proof"])
         self.assertEqual(tasks["tasks_option"], "--tasks")
