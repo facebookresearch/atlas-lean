@@ -18,33 +18,34 @@ import Mathlib.Tactic.Linarith
 /-!
 # Individual sufficiency of information structures
 
-Bergemann and Morris order information structures by individual sufficiency: `S` is individually
-sufficient for `S'` when some combination of the two, an information structure whose signals are
-pairs of signals of `S` and `S'` with the signal distributions of `S` and `S'` as marginals, makes
-each player's probability of her signal in `S'`, conditional on the whole signal profile of `S` and
-the state, depend on her own signal in `S` alone.
+Bergemann and Morris order information structures by individual sufficiency: $S$ is individually
+sufficient for $S'$ when some combination of the two, an information structure whose signals are
+pairs of signals of $S$ and $S'$ with the signal distributions of $S$ and $S'$ as marginals, makes
+each player's probability of her signal in $S'$, conditional on the whole signal profile of $S$ and
+the state, depend on her own signal in $S$ alone.
 
 ## Main results
 
 * `IsIndividuallySufficient`: individual sufficiency.
 * `isIndividuallySufficient_iff_exists_kernel`: individual sufficiency holds exactly when, in some
-  combination, the joint probability of a player's signal in `S'` with the signal profile of `S`
-  is a fixed garbling of her own signal in `S` times the probability of that profile.
+  combination, the joint probability of a player's signal in $S'$ with the signal profile of $S$
+  is a fixed garbling of her own signal in $S$ times the probability of that profile.
 * `isIndividuallySufficient_iff_blackwell`: with one player, individual sufficiency is
-  Blackwell's sufficiency of experiments, the existence of a garbling `g` with
-  `π'(y | θ) = ∑_x π(x | θ) g(x, y)`.
+  Blackwell's sufficiency of experiments, the existence of a garbling $g$ with
+  $\pi'(y \mid \theta) = \sum_x \pi(x \mid \theta) \, g(x)(y)$.
 
 ## Implementation notes
 
 * As in `BayesCorrelatedEquilibrium`, signal profiles are dependent functions on the players, and
   the signal profiles of a combination are the functions `fun i => (t i, t' i)` for a pair of
-  signal profiles `t` of `S` and `t'` of `S'`. The sum over the others' signals `t'_{-i}` in the
-  numerator of the conditional probability is the sum over the signal profiles `t'` with
-  `t' i = t'_i`; the denominator is the sum over all `t'`, which the marginal condition makes
-  `π(t | θ)`.
-* The garbling of the characterization is a family of real functions `g i tᵢ` on the signals of
-  player `i` in `S'`, nonnegative and summing to `1`. The characterization needs some state, so
-  that the signal sets of `S'` are nonempty and carry a probability vector.
+  signal profiles `t` of `S` and `t'` of `S'`. The sum over the others' signals $t'_{-i}$ in the
+  numerator of the conditional probability is the sum over the signal profiles $t'$ whose $i$-th
+  signal is $t'_i$; the denominator is the sum over all $t'$, which the marginal condition makes
+  $\pi(t \mid \theta)$.
+* The garbling of the characterization is a family of probability vectors $g_i(t_i)$ on the
+  signals of player $i$ in $S'$. The characterization needs some state: with no states every $S$
+  is individually sufficient for every $S'$, while a garbling needs the signal sets of $S'$ to be
+  nonempty.
 * With one player, the signal sets are a single type each, and the player is the only element of
   `Unit`.
 
@@ -54,6 +55,14 @@ the state, depend on her own signal in `S` alone.
   structures in games*, Theoretical Economics 11(2) (2016) 487–522, Section 2.2 (p. 494),
   Definition 4, and Section 3 (pp. 497–498), Definition 6 and the discussion following it. Read in
   the published version, open access under CC BY-NC 3.0.
+* D. Bergemann and S. Morris, *The comparison of information structures in games: Bayes
+  correlated equilibrium and individual sufficiency*, Cowles Foundation Discussion Paper 1909R,
+  Yale University (2014) (not read).
+* D. Blackwell, *Comparison of experiments*, Proceedings of the Second Berkeley Symposium on
+  Mathematical Statistics and Probability, University of California Press (1951) 93–102
+  (not read).
+* D. Blackwell, *Equivalent comparisons of experiments*, Annals of Mathematical Statistics 24
+  (1953) 265–272 (not read).
 -/
 
 @[expose] public section
@@ -83,7 +92,9 @@ $$\Pr(t'_i \mid t_i, t_{-i}, \theta) =
 is independent of $t_{-i}$ and $\theta$ whenever the denominator is nonzero: any two signal
 profiles of $S$ with the same signal of player $i$, in any two states, with nonzero denominators,
 give the same conditional probability of each signal $t'_i$ of player $i$ in $S'$. Here $(t, t')$
-is the signal profile of $S^*$ that gives each player $j$ the pair $(t_j, t'_j)$.
+is the signal profile of $S^*$ that gives each player $j$ the pair $(t_j, t'_j)$, $t_{-i}$ and
+$t'_{-i}$ are the signals of the players other than $i$ in $S$ and in $S'$, and $\tilde t'_i$
+ranges over the signals of player $i$ in $S'$.
 
 Source: D. Bergemann and S. Morris, *Bayes correlated equilibrium and the comparison of
 information structures in games*, Theoretical Economics 11(2) (2016) 487–522, Definition 4
@@ -136,8 +147,11 @@ omit [∀ i, DecidableEq (T i)] in
 /-- **Individual sufficiency as a garbling.** Let $S$ and $S'$ be information structures for a
 finite set of players and a nonempty set of states, with finite signal sets $T_i$ and $T'_i$ and
 signal distributions $\pi$ and $\pi'$, where $\pi(t \mid \theta)$ is the probability of the signal
-profile $t$ in the state $\theta$. Then $S$ is individually sufficient for $S'$ if and only if
-there are an information structure $S^*$ with signal sets $T_i \times T'_i$ and signal
+profile $t$ in the state $\theta$. Then $S$ is individually sufficient for $S'$ (some
+combination of $S$ and $S'$ makes each player's conditional probability of her signal in $S'$,
+given the signal profile of $S$ and the state, independent of the other players' signals in $S$
+and of the state, wherever it is defined) if and only if there are an information structure
+$S^*$ with signal sets $T_i \times T'_i$ and signal
 distribution $\pi^*$ that is a combination of $S$ and $S'$, that is
 $\sum_{t'} \pi^*((t, t') \mid \theta) = \pi(t \mid \theta)$ and
 $\sum_t \pi^*((t, t') \mid \theta) = \pi'(t' \mid \theta)$ for all signal profiles and states,
@@ -150,13 +164,18 @@ $$\sum_{t'_{-i}} \pi^*((t_i, t_{-i}), (t'_i, t'_{-i}) \mid \theta) =
 
 In words, each player's signal in $S'$ is a garbling of her own signal in $S$ that carries no
 further information about the state or about the others' signals in $S$. Here $(t, t')$ is the
-signal profile of $S^*$ that gives each player $j$ the pair $(t_j, t'_j)$.
+signal profile of $S^*$ that gives each player $j$ the pair $(t_j, t'_j)$, the profile
+$t = (t_i, t_{-i})$ consists of the signal $t_i$ of player $i$ and the signals $t_{-i}$ of the
+other players in $S$, and the sum runs over the signals $t'_{-i}$ of the other players in $S'$.
 
 Source: derived here, for the discussion following Definition 6 (p. 497) of D. Bergemann and
 S. Morris, *Bayes correlated equilibrium and the comparison of information structures in games*,
 Theoretical Economics 11(2) (2016) 487–522, which says there, for finitely many players with
 finite signal sets and a finite set of states, that a player's signal in the combination tells
-nothing new about the state beyond her own signal, and nothing new about the others' signals. -/
+nothing new about the state beyond her own signal, and nothing new about the others' signals. Its
+footnote 6 cites D. Bergemann and S. Morris, *The comparison of information structures in games:
+Bayes correlated equilibrium and individual sufficiency*, Cowles Foundation Discussion Paper
+1909R (2014) (not read), for a third equivalent definition. -/
 theorem isIndividuallySufficient_iff_exists_kernel [Nonempty Θ] (S : InformationStructure ι T Θ)
     (S' : InformationStructure ι T' Θ) :
     IsIndividuallySufficient S S' ↔ ∃ C : InformationStructure ι (fun i => T i × T' i) Θ,
@@ -229,7 +248,9 @@ private theorem sum_unit {X : Type*} [Fintype X] (f : (Unit → X) → ℝ) :
 player and a nonempty set of states. Let $S$ and $S'$ be information structures for that player,
 with finite signal sets $X$ and $Y$ and signal distributions $\pi$ and $\pi'$, where
 $\pi(x \mid \theta)$ is the probability of the signal $x$ in the state $\theta$. Then $S$ is
-individually sufficient for $S'$ if and only if $S$ is sufficient for $S'$ in Blackwell's sense:
+individually sufficient for $S'$ (some combination of $S$ and $S'$ makes the conditional
+probability of the signal in $S'$, given the signal in $S$ and the state, independent of the
+state, wherever it is defined) if and only if $S$ is sufficient for $S'$ in Blackwell's sense:
 there is a garbling $g$, a probability vector $g(x)$ on $Y$ for each signal $x \in X$, such that
 $\pi'(y \mid \theta) = \sum_{x \in X} \pi(x \mid \theta) \, g(x)(y)$ for every state $\theta$
 and signal $y \in Y$.
@@ -237,8 +258,10 @@ and signal $y \in Y$.
 Source: derived here, for the discussion following Definition 6 (p. 497) of D. Bergemann and
 S. Morris, *Bayes correlated equilibrium and the comparison of information structures in games*,
 Theoretical Economics 11(2) (2016) 487–522, which says there, for a finite set of states, that
-with a single player individual sufficiency is the sufficiency order of Blackwell (1951, 1953)
-(not read) on experiments. -/
+with a single player individual sufficiency is the sufficiency order on experiments of
+D. Blackwell, *Comparison of experiments*, Proceedings of the Second Berkeley Symposium on
+Mathematical Statistics and Probability (1951) 93–102 (not read), and *Equivalent comparisons of
+experiments*, Annals of Mathematical Statistics 24 (1953) 265–272 (not read). -/
 theorem isIndividuallySufficient_iff_blackwell {X Y : Type*} [Fintype X] [Fintype Y]
     [DecidableEq Y] [Nonempty Θ] (S : InformationStructure Unit (fun _ => X) Θ)
     (S' : InformationStructure Unit (fun _ => Y) Θ) :
