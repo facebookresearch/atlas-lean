@@ -2,7 +2,7 @@
 
 Making one triacylglycerol from glycerol 3-phosphate and three fatty acids takes three activations to acyl-CoA, three acyl transfers and one phosphate removal. The sum is glycerol 3-phosphate $+\ 3$ fatty acids $+\ 3$ ATP $+\ \mathrm{H_2O}\to$ triacylglycerol $+\ 3$ AMP $+\ 3\,\mathrm{PP_i}+\mathrm P_{\mathrm i}$, a cost of six ATP equivalents, or seven when glycerol 3-phosphate is made from glycerol by glycerol kinase.
 
-**Setting.** As for the [net reaction of glycolysis](../metabolism-and-bioenergetics/net-reaction-of-glycolysis.md): biochemical reactants at specified pH, written without hydrogen ions or charge, compartments merged. FA denotes a long-chain fatty acid and acyl-CoA its thioester; the three fatty acids may differ, and the count does not depend on which goes to which position. Costs are in ATP equivalents ([ATP-equivalent bookkeeping](../metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md)): ATP converted to AMP and pyrophosphate costs two, and pyrophosphate hydrolysis counts zero. Each listed step is printed by the IUBMB enzyme list.
+**Setting.** As for the [net reaction of glycolysis](../bioenergetics-and-carbohydrate-metabolism/net-reaction-of-glycolysis.md): biochemical reactants at specified pH, written without hydrogen ions or charge, compartments merged. FA denotes a long-chain fatty acid and acyl-CoA its thioester; the three fatty acids may differ, and the count does not depend on which goes to which position. Costs are in ATP equivalents ([ATP-equivalent bookkeeping](../bioenergetics-and-carbohydrate-metabolism/atp-equivalent-count-of-a-reaction.md)): ATP converted to AMP and pyrophosphate costs two, and pyrophosphate hydrolysis counts zero. Each listed step is printed by the IUBMB enzyme list.
 
 | Step | Enzyme | Reaction | Count |
 | --- | --- | --- | --- |
@@ -33,12 +33,12 @@ Lipid storage. The second source describes the same sequence: acyl transfer from
 
 ## Depends on
 
-- [ATP-equivalent bookkeeping](../metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md)
+- [ATP-equivalent bookkeeping](../bioenergetics-and-carbohydrate-metabolism/atp-equivalent-count-of-a-reaction.md)
 - [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 
 ## Proof depends on
 
-- [ATP-equivalent bookkeeping](../metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md)
+- [ATP-equivalent bookkeeping](../bioenergetics-and-carbohydrate-metabolism/atp-equivalent-count-of-a-reaction.md)
 
 ## Expansion
 

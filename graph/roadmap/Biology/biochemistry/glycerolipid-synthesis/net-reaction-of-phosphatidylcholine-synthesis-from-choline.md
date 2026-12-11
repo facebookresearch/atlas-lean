@@ -2,7 +2,7 @@
 
 In the CDP-choline (Kennedy) pathway, choline is phosphorylated by ATP, joined to CTP to make CDP-choline, and transferred to diacylglycerol. The sum is choline $+$ ATP $+$ CTP $+$ diacylglycerol $\to$ phosphatidylcholine $+$ ADP $+$ CMP $+\ \mathrm{PP_i}$, a cost of three ATP equivalents; counting the diacylglycerol made from glycerol 3-phosphate and two fatty acids, the cost is seven.
 
-**Setting.** As for the [triacylglycerol page](net-reaction-of-triacylglycerol-synthesis.md): biochemical reactants at specified pH, written without hydrogen ions or charge, compartments merged; diacylglycerol is 1,2-diacyl-sn-glycerol. Costs are in ATP equivalents ([ATP-equivalent bookkeeping](../metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md)): other nucleoside triphosphates count as ATP, a triphosphate made into a monophosphate and pyrophosphate counts two, and pyrophosphate hydrolysis counts zero. Each listed step is printed by the IUBMB enzyme list.
+**Setting.** As for the [triacylglycerol page](net-reaction-of-triacylglycerol-synthesis.md): biochemical reactants at specified pH, written without hydrogen ions or charge, compartments merged; diacylglycerol is 1,2-diacyl-sn-glycerol. Costs are in ATP equivalents ([ATP-equivalent bookkeeping](../bioenergetics-and-carbohydrate-metabolism/atp-equivalent-count-of-a-reaction.md)): other nucleoside triphosphates count as ATP, a triphosphate made into a monophosphate and pyrophosphate counts two, and pyrophosphate hydrolysis counts zero. Each listed step is printed by the IUBMB enzyme list.
 
 | Step | Enzyme | Reaction |
 | --- | --- | --- |
@@ -36,12 +36,12 @@ Membrane lipids. The second source describes the Kennedy pathway in the same thr
 ## Depends on
 
 - [Net reaction of triacylglycerol synthesis from glycerol 3-phosphate](net-reaction-of-triacylglycerol-synthesis.md)
-- [ATP-equivalent bookkeeping](../metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md)
+- [ATP-equivalent bookkeeping](../bioenergetics-and-carbohydrate-metabolism/atp-equivalent-count-of-a-reaction.md)
 
 ## Proof depends on
 
 - [Net reaction of triacylglycerol synthesis from glycerol 3-phosphate](net-reaction-of-triacylglycerol-synthesis.md)
-- [ATP-equivalent bookkeeping](../metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md)
+- [ATP-equivalent bookkeeping](../bioenergetics-and-carbohydrate-metabolism/atp-equivalent-count-of-a-reaction.md)
 
 ## Expansion
 

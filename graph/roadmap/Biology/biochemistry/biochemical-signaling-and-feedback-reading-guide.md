@@ -1,12 +1,12 @@
 # Biochemical signals: occupancy, event histories and information
 
-At constant free ligand concentration $c$ and dissociation constant $K_d>0$, one ideal independent binding site has equilibrium occupancy $c/(K_d+c)$. An observation of the mean occupancy compresses a time series to a single number. It cannot retain both the ordering of transitions and their waiting times. The [Equilibrium occupancy of one class of independent binding sites](molecular-foundations/ligand-binding-equilibria/single-class-binding-isotherm.md) describes that mean, not an estimator from a finite trace.
+At constant free ligand concentration $c$ and dissociation constant $K_d>0$, one ideal independent binding site has equilibrium occupancy $c/(K_d+c)$. An observation of the mean occupancy compresses a time series to a single number. It cannot retain both the ordering of transitions and their waiting times. The [Equilibrium occupancy of one class of independent binding sites](protein-structure-and-function/ligand-binding-equilibria/single-class-binding-isotherm.md) describes that mean, not an estimator from a finite trace.
 
 Endres and Wingreen estimate a constant concentration from binding histories: in their single-receptor model, the unoccupied intervals carry the concentration information, while bound durations do not. Tostevin and ten Wolde instead compare a time-varying input and an output trajectory using mutual information in a Gaussian model. An estimator's variance for a fixed parameter and the information transmitted between two random trajectories are not interchangeable measures of sensing.
 
 ## Depends on
 
-- [Equilibrium occupancy of one class of independent binding sites](molecular-foundations/ligand-binding-equilibria/single-class-binding-isotherm.md)
+- [Equilibrium occupancy of one class of independent binding sites](protein-structure-and-function/ligand-binding-equilibria/single-class-binding-isotherm.md)
 
 ## Sources
 

@@ -14,11 +14,11 @@ $$
 
 Statement prerequisites:
 
-- [Henderson–Hasselbalch equation](../../biochemistry/molecular-foundations/amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md)
+- [Henderson–Hasselbalch equation](../../biochemistry/protein-structure-and-function/amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md)
 
 Proof prerequisites:
 
-- [Henderson–Hasselbalch equation](../../biochemistry/molecular-foundations/amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md)
+- [Henderson–Hasselbalch equation](../../biochemistry/protein-structure-and-function/amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md)
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 Alanine transaminase and aspartate transaminase each move the amino group of an amino acid onto 2-oxoglutarate, giving glutamate and the 2-oxo acid of the original amino acid. Both reactions are balanced with no other reactant, and adding one to the reverse of the other moves an amino group between pyruvate and oxaloacetate, with glutamate and 2-oxoglutarate cancelling.
 
-**Setting.** As for the [net reaction of glycolysis](../metabolism-and-bioenergetics/net-reaction-of-glycolysis.md): reactants are biochemical reactants at specified pH, written without hydrogen ions or charge. All amino acids are the L-forms. 2-Oxoglutarate is the α-ketoglutarate of the [citric acid cycle page](../metabolism-and-bioenergetics/net-reaction-of-the-citric-acid-cycle.md). The two reactions are those printed under EC 2.6.1.2 and EC 2.6.1.1, each taken once. The enzyme list writes them with an equals sign, and the page reads that as reversible, so a reaction may be added in either direction in the bookkeeping below.
+**Setting.** As for the [net reaction of glycolysis](../bioenergetics-and-carbohydrate-metabolism/net-reaction-of-glycolysis.md): reactants are biochemical reactants at specified pH, written without hydrogen ions or charge. All amino acids are the L-forms. 2-Oxoglutarate is the α-ketoglutarate of the [citric acid cycle page](../bioenergetics-and-carbohydrate-metabolism/net-reaction-of-the-citric-acid-cycle.md). The two reactions are those printed under EC 2.6.1.2 and EC 2.6.1.1, each taken once. The enzyme list writes them with an equals sign, and the page reads that as reversible, so a reaction may be added in either direction in the bookkeeping below.
 
 | Label | Enzyme | Reaction |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Alanine transaminase and aspartate transaminase each move the amino group of an 
 
 ## Context
 
-Amino-acid catabolism. The enzyme list prints both reactions and says that each enzyme is a pyridoxal-phosphate protein. A free online biochemistry book describes transamination as a hand-off of nitrogen from one molecule to another and says that 2-oxoglutarate is readily converted to glutamate in transamination reactions. The page records the stoichiometry only. It does not say in which direction either reaction runs in a cell, gives no equilibrium constants, and does not describe the enzyme mechanism, the tissues that hold the enzymes or the use of their activities as markers. Aspartate is the amino donor at the argininosuccinate step of the [urea cycle](../metabolism-and-bioenergetics/net-reaction-of-the-urea-cycle.md). Items 1–4 are computed here from the printed reactions; they are not quoted from the sources.
+Amino-acid catabolism. The enzyme list prints both reactions and says that each enzyme is a pyridoxal-phosphate protein. A free online biochemistry book describes transamination as a hand-off of nitrogen from one molecule to another and says that 2-oxoglutarate is readily converted to glutamate in transamination reactions. The page records the stoichiometry only. It does not say in which direction either reaction runs in a cell, gives no equilibrium constants, and does not describe the enzyme mechanism, the tissues that hold the enzymes or the use of their activities as markers. Aspartate is the amino donor at the argininosuccinate step of the [urea cycle](../nitrogen-metabolism/net-reaction-of-the-urea-cycle.md). Items 1–4 are computed here from the printed reactions; they are not quoted from the sources.
 
 ## Depends on
 

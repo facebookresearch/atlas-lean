@@ -6,7 +6,7 @@ Ditlevsen, Yip and Holstein-Rathlou work in the opposite direction: they estimat
 
 ## Depends on
 
-- [Van 't Hoff osmotic pressure of dilute solutions](../biochemistry/molecular-foundations/membrane-equilibria-and-permeation/van-t-hoff-osmotic-pressure.md)
+- [Van 't Hoff osmotic pressure of dilute solutions](../biochemistry/further-topics/membrane-equilibria-and-permeation/van-t-hoff-osmotic-pressure.md)
 
 ## Sources
 

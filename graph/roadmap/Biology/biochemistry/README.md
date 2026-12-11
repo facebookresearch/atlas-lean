@@ -1,25 +1,30 @@
 # Biochemistry
 
-Molecular biochemistry connects amino-acid chemistry, binding, folding and membrane equilibria with metabolism, cellular energy budgets, biomaterials, drug delivery and local immune modulation. Mathematical model results are distinguished from empirical findings and research questions, with source-qualified examples from Natalie Artzi and collaborators.
+Molecular biochemistry connects amino-acid chemistry, binding, folding and membrane equilibria with metabolism, cellular energy budgets, gene expression, biomaterials, drug delivery and local immune modulation. Mathematical model results are distinguished from empirical findings and research questions, with source-qualified examples from Natalie Artzi and collaborators.
 
 ## Reading order
 
-- [Molecular foundations](molecular-foundations/README.md): amino-acid charge and titration, binding equilibria, membrane partitioning and laboratory measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.
-- [Amino acid products](amino-acid-products/README.md): enzyme steps for making heme, the catecholamines, serotonin and creatine from amino acids.
-- [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
-- [Amino acid and sugar conversions](amino-acid-and-sugar-conversions/README.md): transamination of alanine and aspartate with 2-oxoglutarate, and the conversion of glucose to fructose through sorbitol.
-- [Food energy accounting](food-energy-accounting/README.md): the Atwater general factors for the energy of a food.
+The subfields run in course order: protein structure and function, then bioenergetics and carbohydrate metabolism, lipid metabolism, nitrogen metabolism, the integration of metabolism, nutrition, and the storage and expression of genetic information; further topics come last, followed by the research subfields.
+
+- [Protein structure and function](protein-structure-and-function/README.md): amino-acid and drug ionization, secondary structure, folding thermodynamics, ligand binding, cooperativity and allostery.
+- [Bioenergetics and carbohydrate metabolism](bioenergetics-and-carbohydrate-metabolism/README.md): the energy state of the cell, oxidative phosphorylation, glycolysis, the citric acid cycle, gluconeogenesis, glycogen and the pentose phosphate pathway.
+- [Lipid metabolism](lipid-metabolism/README.md): fatty acid oxidation, cholesterol synthesis, ketone bodies, bile salts and lipoproteins.
+- [Nitrogen metabolism](nitrogen-metabolism/README.md): the urea cycle, compounds made from amino acids, and purine and pyrimidine synthesis.
+- [Integration of metabolism](integration-of-metabolism/README.md): static energy balance and the 3,500 kcal per pound rule.
+- [Medical nutrition](medical-nutrition/README.md): the respiratory quotient and nitrogen balance.
+- [Storage and expression of genetic information](storage-and-expression-of-genetic-information/README.md): duplex stability, sequence recognition, kinetic proofreading, the genetic code, translation energetics and laboratory techniques.
+- [Further topics](further-topics/README.md): membrane equilibria, biomolecular measurement and cytoskeletal fiber order.
 - [Molecular biophysics](molecular-biophysics/README.md): reduced aggregation kinetics and irreversibility inferred from semi-Markov waiting-time statistics.
-- [Nitrogen balance](nitrogen-balance/README.md): nitrogen intake against losses, the intake that gives zero balance, and the nitrogen-to-protein factor.
 - [Spatial biochemistry](spatial-biochemistry/README.md): narrow escape and surface capture, diffusion across a semi-permeable barrier and reaction-controlled droplet exchange.
 - [Biomaterials and transport](biomaterials-and-transport/README.md): polymer networks and swelling, diffusion and release models, responsive materials, and tissue adhesion.
-- [Purine synthesis](purine-synthesis/README.md): enzyme steps of making IMP de novo and by salvage of hypoxanthine.
 - [Immune and nucleic-acid engineering](immune-and-nucleic-acid-engineering/README.md): non-procedural pathway concepts, model-qualified therapeutic findings and structural-nanomedicine research questions.
 - [Glycerolipid synthesis](glycerolipid-synthesis/README.md): net reactions and ATP-equivalent costs of making triacylglycerol and phosphatidylcholine.
+- [Amino acid and sugar conversions](amino-acid-and-sugar-conversions/README.md): transamination of alanine and aspartate with 2-oxoglutarate, and the conversion of glucose to fructose through sorbitol.
+- [Food energy accounting](food-energy-accounting/README.md): the Atwater general factors for the energy of a food.
 
 ## Routes from foundations to research
 
-**Molecular recognition and RNA delivery.** Start with [single-class binding](molecular-foundations/ligand-binding-equilibria/single-class-binding-isotherm.md), then [binding polynomials](molecular-foundations/cooperativity-and-allostery/adair-binding-polynomial.md) and [duplex stability](molecular-foundations/folding-and-hybridization-thermodynamics/nearest-neighbor-model-of-duplex-stability.md). [Base-pairing motifs](immune-and-nucleic-acid-engineering/nucleic-acid-therapeutics/watson-crick-and-hoogsteen-pairing.md) lead to the [RNA triple-helix delivery construct](immune-and-nucleic-acid-engineering/nucleic-acid-therapeutics/rna-triple-helix-delivery-construct.md) and its [breast-cancer model study](immune-and-nucleic-acid-engineering/nucleic-acid-therapeutics/dual-microrna-modulation-breast-cancer-model.md). DNA duplex parameters do not transfer unchanged to RNA triplexes.
+**Molecular recognition and RNA delivery.** Start with [single-class binding](protein-structure-and-function/ligand-binding-equilibria/single-class-binding-isotherm.md), then [binding polynomials](protein-structure-and-function/cooperativity-and-allostery/adair-binding-polynomial.md) and [duplex stability](storage-and-expression-of-genetic-information/nearest-neighbor-model-of-duplex-stability.md). [Base-pairing motifs](immune-and-nucleic-acid-engineering/nucleic-acid-therapeutics/watson-crick-and-hoogsteen-pairing.md) lead to the [RNA triple-helix delivery construct](immune-and-nucleic-acid-engineering/nucleic-acid-therapeutics/rna-triple-helix-delivery-construct.md) and its [breast-cancer model study](immune-and-nucleic-acid-engineering/nucleic-acid-therapeutics/dual-microrna-modulation-breast-cancer-model.md). DNA duplex parameters do not transfer unchanged to RNA triplexes.
 
 **Networks, swelling and release.** Follow [mixing free energy](biomaterials-and-transport/network-formation-and-swelling/flory-huggins-mixing-free-energy-of-a-swollen-network.md) and [network elasticity](biomaterials-and-transport/network-formation-and-swelling/gaussian-network-stretching-free-energy.md) to [neutral-gel equilibrium](biomaterials-and-transport/network-formation-and-swelling/free-swelling-equilibrium-of-a-neutral-gel.md), [slab diffusion](biomaterials-and-transport/drug-release-kinetics/fickian-release-from-a-slab.md) and [degradation-controlled release](biomaterials-and-transport/degradable-and-responsive-release/degradation-controlled-release-from-hydrogels.md). Ideal model assumptions are not claims that a particular material obeys them.
 
