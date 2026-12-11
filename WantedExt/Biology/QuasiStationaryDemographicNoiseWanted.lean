@@ -55,14 +55,14 @@ theorem_wanted logisticQsdConcentration (r κ γ s : ℝ)
     let interior := (volume : Measure ℝ).restrict (Ioi 0)
     let gibbs := fun x : ℝ =>
       Real.exp (∫ y in (1 : ℝ)..x, 2 * (y * (r - κ * y)) / (s * y) ^ 2) / (s * x) ^ 2
-    ∃ (μ : ℝ → ProbabilityMeasure (orthant 1)) (u : ℝ → ℝ → ℝ) (λ₁ : ℝ → ℝ),
+    ∃ (μ : ℝ → ProbabilityMeasure (orthant 1)) (u : ℝ → ℝ → ℝ) (rate : ℝ → ℝ),
       (∀ᶠ ε in 𝓝[>] (0 : ℝ),
         (∀ x, ∀ᵐ ω ∂P ε x, extinctionTime 1 ω < ⊤) ∧
         IsQSD 1 (P ε) (μ ε) ∧ (∀ ν, IsQSD 1 (P ε) ν → ν = (μ ε : Measure (orthant 1))) ∧
         ContDiffOn ℝ 2 (u ε) (Ioi 0) ∧ (∀ x > 0, 0 < u ε x) ∧
         (μ ε : Measure (orthant 1)).map coord = interior.withDensity (fun x => .ofReal (u ε x)) ∧
-        0 < λ₁ ε ∧ ∀ t, killedLaw 1 (P ε) (μ ε) t univ = .ofReal (Real.exp (-λ₁ ε * t))) ∧
-      Tendsto λ₁ (𝓝[>] 0) (𝓝 0) ∧
+        0 < rate ε ∧ ∀ t, killedLaw 1 (P ε) (μ ε) t univ = .ofReal (Real.exp (-rate ε * t))) ∧
+      Tendsto rate (𝓝[>] 0) (𝓝 0) ∧
       (r - |s| ^ 2 / 2 < 0 → ∀ f : ℝ≥0 →ᵇ ℝ, f 0 = 0 →
         Tendsto (fun ε => ∫ z, f (coord z).toNNReal ∂(μ ε : Measure (orthant 1)))
           (𝓝[>] 0) (𝓝 0)) ∧

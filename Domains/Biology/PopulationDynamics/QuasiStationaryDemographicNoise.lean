@@ -58,7 +58,8 @@ theorem generator_log (b σ a : ℝ → ℝ) (ε : ℝ) {x : ℝ} (hx : 0 < x) :
     rw [Real.deriv_log']
     exact (hasDerivAt_inv hx.ne').deriv
   rw [generator, localVariance, h₂, Real.deriv_log]
-  field_simp [hx.ne'] <;> ring
+  field_simp [hx.ne']
+  ring
 
 private theorem tendsto_ratio_right {f : ℝ → ℝ} {d : ℝ} (h₀ : f 0 = 0)
     (hd : HasDerivWithinAt f d (Ici 0) 0) :
@@ -107,16 +108,17 @@ theorem tendsto_extinction_iff (μ : ℝ → ProbabilityMeasure ℝ≥0) :
     simp only [BoundedContinuousFunction.integral_add_const, probReal_univ, one_smul] at hc
     simpa [diracProba] using hc.add_const (f 0)
 
-/-- Assume the QSD survival probabilities `S ε t` equal `exp (−λ(ε) t)` for every finite
-nonnegative `t` at every positive intensity, and `λ(ε) → 0` as `ε ↓ 0`. Then survival tends
-to one at each fixed finite nonnegative time (not uniformly over unbounded times).
+/-- Assume the QSD survival probabilities `S ε t` equal `exp (−rate(ε) t)` for every finite
+nonnegative `t` at all sufficiently small positive intensities, and `rate(ε) → 0` as `ε ↓ 0`.
+Then survival tends to one at each fixed finite nonnegative time, not necessarily uniformly
+in time.
 Sources: Derived from Hening, Qi, Shen and Yi, arXiv:2207.08883v2, (2.2) and Theorem B. -/
-theorem tendsto_qsdSurvival {S : ℝ → ℝ≥0 → ℝ} {λ₁ : ℝ → ℝ}
-    (hS : ∀ ε > 0, ∀ t, S ε t = Real.exp (-λ₁ ε * t))
-    (hλ : Tendsto λ₁ (𝓝[>] 0) (𝓝 0)) (t : ℝ≥0) :
+theorem tendsto_qsdSurvival {S : ℝ → ℝ≥0 → ℝ} {rate : ℝ → ℝ}
+    (hS : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ t, S ε t = Real.exp (-rate ε * t))
+    (hrate : Tendsto rate (𝓝[>] 0) (𝓝 0)) (t : ℝ≥0) :
     Tendsto (fun ε => S ε t) (𝓝[>] 0) (𝓝 1) := by
-  have h := Real.continuous_exp.continuousAt.tendsto.comp (hλ.neg.mul_const (t : ℝ))
-  apply (show Tendsto (fun ε => Real.exp (-λ₁ ε * t)) (𝓝[>] 0) (𝓝 1) by simpa using h).congr'
-  filter_upwards [self_mem_nhdsWithin] with ε hε using (hS ε hε t).symm
+  have h := Real.continuous_exp.continuousAt.tendsto.comp (hrate.neg.mul_const (t : ℝ))
+  apply (show Tendsto (fun ε => Real.exp (-rate ε * t)) (𝓝[>] 0) (𝓝 1) by simpa using h).congr'
+  filter_upwards [hS] with ε hε using (hε t).symm
 
 end PopulationDiffusion

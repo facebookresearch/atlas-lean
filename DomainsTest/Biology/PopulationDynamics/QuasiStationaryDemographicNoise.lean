@@ -13,7 +13,7 @@ import Mathlib.Tactic.NormNum
 @[expose] public section
 
 open Filter MeasureTheory PopulationDiffusion Topology
-open scoped NNReal
+open scoped BoundedContinuousFunction NNReal
 
 -- At the interior common zero, the demographic term acts on the log for ε > 0, but the
 -- environmental-only generator annihilates every observable there.
