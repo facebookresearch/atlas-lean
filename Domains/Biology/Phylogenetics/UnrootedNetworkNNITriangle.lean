@@ -183,7 +183,12 @@ theorem reticulation_expand {X : Type}
 
 open WantedExt.Biology.NNIDiameterWanted
 
-private noncomputable def numbering {X : Type} (N : UnrootedNetwork X) :
+/-- A finite network's vertices biject with `Fin |V|`. The choice of numbering only selects
+one representative, not another state of the network space.
+
+Sources: Francis, Huber, Moulton and Wu, doi:10.1007/s00285-017-1171-0 (network space);
+finite numbering is a representation convention. -/
+noncomputable def numbering {X : Type} (N : UnrootedNetwork X) :
     N.Vertex ≃ Fin (Nat.card N.Vertex) := by
   let := Fintype.ofFinite N.Vertex
   exact Fintype.equivFinOfCardEq (Nat.card_eq_fintype_card.symm)
@@ -325,8 +330,12 @@ private theorem collapse_adj {V : Type} (G : SimpleGraph V) (v x y : V) :
     · exact ⟨.inl ⟨x, hx⟩, .inl ⟨y, hy⟩, rfl, rfl, h⟩
   · rintro ⟨hne, a | j, b | k, rfl, rfl, hab⟩
     · exact hab
-    · exact (show a.val = k.val from hab) ▸ G.adj_symm k.property
-    · exact (show j.val = b.val from hab) ▸ j.property
+    · change G.Adj a.val v
+      rw [show a.val = k.val from hab]
+      exact G.adj_symm k.property
+    · change G.Adj v b.val
+      rw [← show j.val = b.val from hab]
+      exact j.property
     · exact (hne rfl).elim
 
 /-- Expanding any unlabelled vertex is one positive triangle step of the numbered-network model:

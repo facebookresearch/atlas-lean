@@ -94,8 +94,8 @@ theorem card_neighborSet_expandToClique_inl {V : Type*}
     Nat.card ((G.expandToClique v).neighborSet (.inl x)) = Nat.card (G.neighborSet x.val) :=
   Nat.card_congr (G.neighborEquiv_expandToClique_inl v x)
 
-/-- Each tip of the clique replacing `v` has a neighbor set in bijection with the neighbors of `v`: one old vertex and
-all tips except itself.
+/-- Each tip of the clique replacing `v` has a neighbor set in bijection with the neighbors of `v`:
+one old vertex and all tips except itself.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, Figure 3; derived here for any degree. -/
 noncomputable def neighborEquiv_expandToClique_inr {V : Type*}
