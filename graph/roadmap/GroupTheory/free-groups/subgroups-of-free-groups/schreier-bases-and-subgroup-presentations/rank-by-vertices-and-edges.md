@@ -10,4 +10,4 @@ Let $X$ be a finite connected graph with at least one vertex, and choose a verte
 
 ## Sources
 
-Source: A. Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.A, Exercise 3, p. 86.
+Source: posed as an exercise in A. Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.A, Exercise 3, p. 86, for a finite connected graph (rank part).
