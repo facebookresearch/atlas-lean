@@ -25,4 +25,4 @@ Attach the quadratic formula identifying the actual roots, rather than just coun
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §1.6, p. 53, displayed equilibrium quadratic and formulas for $A$ and $B$ immediately before Exercise 1.6.2; the note in that exercise distinguishes the distinct, coincident and nonreal cases. The notation $h_*$ rewrites the sign of that discriminant; Lebl does not introduce a separate threshold symbol.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11, §1.6, p. 53: the two roots are displayed in the text, and the note in Exercise 1.6.2 lists the three discriminant cases. Sketching the corresponding phase diagrams is posed as an exercise in Exercise 1.6.2. Here $h_*=kM^2/4$ expresses the sign of the displayed discriminant.
