@@ -17,6 +17,13 @@ example (a : ℝ) : survival a a = 1 := by simp [survival]
 example : (∫ s : ℝ in Ioi 0, cohort (exp (-s)) s s) = 1 := by
   simpa [cohort, survival] using integral_exp_neg_Ioi_zero
 
+example : ∃ b : BoundedContinuousFunction ℝ ℝ,
+    ¬ Tendsto (fun t : ℝ => ∫ a in Ioi (0 : ℝ), density b a t) atTop (𝓝 0) := by
+  obtain ⟨_, _, _, hpos, b, _, hb⟩ := infinite_lifespan_counterexample
+  refine ⟨b, fun h => hpos.not_ge ?_⟩
+  apply le_of_tendsto_of_tendsto tendsto_const_nhds h
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht using (hb t ht).2.2.2
+
 example : ¬ Tendsto (fun t : ℝ => ∫ s : ℝ in Ioi 0, cohort (exp (-s)) s (s + t))
     atTop (𝓝 0) := by
   intro h

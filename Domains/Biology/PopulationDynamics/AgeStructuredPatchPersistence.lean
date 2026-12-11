@@ -36,7 +36,7 @@ noncomputable section
 namespace AgeStructuredPatch
 
 open Real MeasureTheory Set Filter
-open scoped Topology
+open scoped Topology BoundedContinuousFunction NNReal
 
 /-- Linear survival from age `s` to age `a` is `exp (2 (exp (-a) - exp (-s)))`.
 Hypotheses: mortality at age `v` is `2 exp (-v)`; the biological range is `0 ≤ s ≤ a`.
@@ -223,14 +223,14 @@ private lemma renewal_cont (b : ℝ →ᵇ ℝ) : Continuous (renewalValue b) :=
     have hm : Continuous (fun x : ℝ => max x 0) := by fun_prop
     rcases lt_or_gt_of_ne ha with h | h
     · have he := hm.continuousAt.eventually (Ioi_mem_nhds h)
-      apply ContinuousAt.congr_of_eventuallyEq _ (f := fun x =>
-        cohort |b (max x 0 - a)| 0 a)
+      refine ContinuousAt.congr_of_eventuallyEq (f := fun x =>
+        cohort |b (max x 0 - a)| 0 a) ?_ ?_
       · unfold cohort survival
         fun_prop (disch := exact (den_pos (abs_nonneg _) (le_of_lt hpos)).ne')
       · filter_upwards [he] with x hx using if_pos (le_of_lt hx)
     · have he := hm.continuousAt.eventually (Iio_mem_nhds h)
-      apply ContinuousAt.congr_of_eventuallyEq _ (f := fun x =>
-        cohort (exp (-(a - max x 0))) (a - max x 0) a)
+      refine ContinuousAt.congr_of_eventuallyEq (f := fun x =>
+        cohort (exp (-(a - max x 0))) (a - max x 0) a) ?_ ?_
       · unfold cohort survival
         fun_prop (disch := exact (den_pos (exp_pos _).le (sub_le_self _ (le_max_right t 0))).ne')
       · filter_upwards [he] with x hx using if_neg (not_le.mpr hx)
