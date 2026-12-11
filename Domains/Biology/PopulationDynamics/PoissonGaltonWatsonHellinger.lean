@@ -122,7 +122,8 @@ private theorem common_ratio (c βA βH : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (n 
       unfold q
       calc _ = (((c : ℝ) + x) ^ (t : ℝ) * ((c : ℝ) + x) ^ (1 - (t : ℝ))) * _ := by ring
            _ = _ := by rw [← Real.rpow_add_of_nonneg (by positivity) t.2.1.le
-                            (sub_nonneg.mpr t.2.2.le), add_sub_cancel, Real.rpow_one]
+                            (sub_nonneg.mpr t.2.2.le), show (t : ℝ) + (1 - (t : ℝ)) = 1 by ring,
+                            Real.rpow_one]
     have h := hasSum_poissonMeasure_hellinger_exp r u t (a n) (c * ∑ k ∈ Finset.range n, a (k+1))
     have hstep := first_step (c * βA) βA (c * βH) βH t n x
     simp_rw [ih] at hstep

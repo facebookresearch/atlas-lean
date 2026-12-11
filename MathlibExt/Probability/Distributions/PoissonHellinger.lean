@@ -52,7 +52,8 @@ theorem hasSum_poissonMeasure_hellinger_exp (r u : ℝ≥0) (t : Set.Ioo (0 : �
       Real.mul_rpow (by positivity) (by positivity), ← exp_mul,
       ← Real.rpow_natCast_mul v.coe_nonneg, mul_comm (k : ℝ) w, Real.rpow_mul_natCast v.coe_nonneg]
   rw [mass, mass, div_mul_div_comm, ← Real.rpow_add (by positivity : 0 < (k.factorial : ℝ)),
-    show (t : ℝ) + (1 - (t : ℝ)) = 1 by ring, Real.rpow_one, exp_add, exp_mul, Real.rpow_natCast]
+    show (t : ℝ) + (1 - (t : ℝ)) = 1 by ring, Real.rpow_one, exp_add (s * k) d,
+    exp_mul s (k : ℝ), Real.rpow_natCast]
   simp only [b, z, exp_add, mul_pow]
   ring
 
