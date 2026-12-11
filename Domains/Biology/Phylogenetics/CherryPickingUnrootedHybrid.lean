@@ -494,4 +494,32 @@ theorem hybridNumber_eq_zero_of_tree_display {X : Type*} {F G : Drawing X} (N : 
   unfold Network.reticulation at h
   omega
 
+
+/-- The one-taxon forest has one component, no reduction steps, and a displaying one-vertex
+network of reticulation number zero. Consequently its minimum sequence weight and hybrid
+number coincide. The label type `X` is inhabited and has exactly one element, `x`.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–4 (singleton case). -/
+theorem singleton_characterization {X : Type} [Unique X] [DecidableEq X] (x : X) :
+    hybridNumber ({.leaf x} : Drawing X) {.leaf x} = 0 ∧
+      minimumWeight {x} ({.leaf x} : Drawing X) {.leaf x} = 0 := by
+  let N : Network X := {
+    V := X
+    graph := ⊥
+    connected := SimpleGraph.Connected.of_subsingleton
+    label := {
+      toFun := fun v => ⟨v, by simp⟩
+      invFun := Subtype.val
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+    binary := by simp }
+  have hi : N.ForestImage ({.leaf x} : Drawing X) ({(N.label x).val} ∪ ∅) :=
+    .cons (t := .leaf x) rfl .empty (by simp)
+  constructor
+  · exact hybridNumber_eq_zero_of_tree_display N
+      (show (⊥ : SimpleGraph X).IsTree from SimpleGraph.IsTree.of_subsingleton) hi hi
+  · apply Nat.eq_zero_of_le_zero
+    apply Nat.sInf_le
+    exact ⟨[], x, Picking.last x, rfl⟩
+
 end Phylogenetics.CherryPicking
