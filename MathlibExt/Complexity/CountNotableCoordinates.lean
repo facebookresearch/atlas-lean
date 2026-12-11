@@ -27,7 +27,8 @@ $0<\delta\le1$ and $\varepsilon>0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §2.4, Proposition 2.54, p. 57; see also §6.1, Definition 6.9, p. 145.
-The source takes the threshold at most one. -/
+The proposition states the bound for $0<\varepsilon\le1$; the case $\varepsilon>1$ is proved
+here. -/
 theorem notable_coordinates_bound {n : ℕ} (f : BoolCube n → ℝ) (hv : boolVariance f ≤ 1)
     {δ ε : ℝ} (hd : 0 < δ) (hd' : δ ≤ 1) (he : 0 < ε) :
     let inf := fun i => ∑ S : Finset (Fin n) with i ∈ S,
