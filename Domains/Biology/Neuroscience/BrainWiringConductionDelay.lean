@@ -86,8 +86,8 @@ theorem existsUnique_fraction {vₛ d : ℝ} (hv : 0 < vₛ) (hd : 0 < d) :
   have hanti : StrictAntiOn F (Icc 0 1) := by
     intro p hp q hq hpq
     have h := pow_le_pow_left₀ (sub_nonneg.mpr hq.2) (sub_le_sub_left hpq.le 1) 2
-    exact sub_lt_sub_of_le_of_lt (mul_le_mul_of_nonneg_left h hv.le)
-      (mul_lt_mul_of_pos_left hpq hd₃)
+    dsimp [F]
+    linarith only [mul_le_mul_of_nonneg_left h hv.le, mul_lt_mul_of_pos_left hpq hd₃]
   have hcont : Continuous F := by dsimp [F]; fun_prop
   obtain ⟨p, hp, hz⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1) hcont.continuousOn
     (show 0 ∈ Icc (F 1) (F 0) by simpa [F] using And.intro hd₃.le hv.le)
@@ -224,8 +224,8 @@ theorem delay_limits {n : ℕ} (hn : 0 < n) {vₛ β θ : ℝ} (hv : 0 < vₛ) (
       Tendsto (fun p => t p / d p ^ (1 - θ)) (𝓝[>] 0) (𝓝 ((n : ℝ) ^ (2 / 3 : ℝ) / β)) ∧
       Tendsto t (𝓝[>] 0) atTop := by
   dsimp only
-  have he₁ : Ioo (0 : ℝ) 1 ∈ 𝓝[<] 1 := Ioo_mem_nhdsLT zero_lt_one
-  have he₀ : Ioo (0 : ℝ) 1 ∈ 𝓝[>] 0 := Ioo_mem_nhdsGT zero_lt_one
+  have he₁ : ∀ᶠ p in 𝓝[<] (1 : ℝ), p ∈ Ioo 0 1 := Ioo_mem_nhdsLT zero_lt_one
+  have he₀ : ∀ᶠ p in 𝓝[>] (0 : ℝ), p ∈ Ioo 0 1 := Ioo_mem_nhdsGT zero_lt_one
   have hd (p : ℝ) (hp : p ∈ Ioo 0 1) : 0 < localDiameter vₛ p :=
     mul_pos (Real.rpow_pos_of_pos (div_pos hv hp.1) _) (Real.rpow_pos_of_pos (sub_pos.mpr hp.2) _)
   have hc : ContinuousAt (localDiameter vₛ) 1 := by
