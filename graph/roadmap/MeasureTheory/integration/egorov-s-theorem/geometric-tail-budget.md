@@ -4,5 +4,5 @@ Let $\mu$ be a measure on $X$. Suppose $S$ is measurable for its completion and 
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2E, proof of 2.85, (2.87), p. 64, for a real sequence and a strict geometric error bound. The non-strict estimate and the general hypotheses here are Mathlib’s.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 - [Mathlib, `MeasureTheory.Egorov.exists_notConvergentSeq_lt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Egorov.lean#L96-L100).

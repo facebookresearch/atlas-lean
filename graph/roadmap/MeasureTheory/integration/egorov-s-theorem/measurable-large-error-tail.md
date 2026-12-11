@@ -4,5 +4,5 @@ Let $X$ be a measurable space and $I$ a countable preordered set. Let $f_i:X\to 
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2E, proof of 2.85, after (2.86), p. 64, for real sequences and good tails defined by strict closeness; the strict large-error sets and general index order here are Mathlib’s.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 - [Mathlib, `MeasureTheory.Egorov.measurableSet_notConvergentSeq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Egorov.lean#L69-L72).

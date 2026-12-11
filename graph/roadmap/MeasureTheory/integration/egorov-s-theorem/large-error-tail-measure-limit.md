@@ -4,5 +4,5 @@ Let $\mu$ be a measure on $X$ and let $S$ be measurable for its completion, with
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2E, proof of 2.85, between (2.86) and (2.87), p. 64, for the increasing good tails in a finite measure space. The completion-measurable finite region and strict large-error tails are from Mathlib.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 - [Mathlib, `MeasureTheory.Egorov.measure_notConvergentSeq_tendsto_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Egorov.lean#L82-L85).

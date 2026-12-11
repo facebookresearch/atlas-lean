@@ -31,4 +31,5 @@ $\varepsilon 2^{-k}$, gives the result.
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2E, 2.85 and its proof, pp. 63–64 (open-access PDF dated 12 June 2026), for the finite-measure part of the argument.
+- For the real-line statement, see [Egorov's theorem on the real line under integrable domination](exists-measure-lt-tendsto-uniformly-on-c.md). The [finite-measure theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Egorov.lean#L264-L271) is from Mathlib.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
