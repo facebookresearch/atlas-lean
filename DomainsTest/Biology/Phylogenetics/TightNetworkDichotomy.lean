@@ -116,9 +116,9 @@ example : IsLeafRestriction tipNetwork cherryNetwork := by
     rw [hP]
     exact .single ⟨0, 1, 2, by decide, by decide, by decide⟩
   · intro i
-    rw [hlabel i]
-    rfl
-  · decide
+    exact (hlabel i).symm
+  · change ∀ a b : Fin 4, B a b ↔ ∃ u w : Fin 2, (u, w) ∈ singleLeaf.edges ∧ e u = a ∧ e w = b
+    decide
 
 -- Suppressing the middle of a directed triangle coalesces the two copies of its shortcut.
 example : Suppresses (fun a b : Fin 3 => (a, b) ∈ ({(0, 1), (1, 2), (0, 2)} : Finset _))
