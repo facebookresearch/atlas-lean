@@ -40,7 +40,7 @@ private theorem graph_limit_mem {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measu
     {ψ : Ω → ℝ} {c : ℝ} (hT : ∀ t, MeasurePreserving (T t) μ μ)
     (hI : ∀ᵐ θ ∂μ, IsClosed (I θ))
     (hg : ∀ᶠ b in 𝓝[<] c, IsInvariantGraphIn μ T (f b) I (φ b))
-    (hc : ∀ t, ∀ᵐ θ ∂μ, Continuous (fun p : ℝ × ℝ ↦ f p.1 t θ p.2))
+    (hc : ∀ t, ∀ᵐ θ ∂μ, ∀ x ∈ I θ, ContinuousAt (fun p : ℝ × ℝ ↦ f p.1 t θ p.2) (c, x))
     (hlim : ∀ᵐ θ ∂μ, Tendsto (fun b ↦ φ b θ) (𝓝[<] c) (𝓝 (ψ θ))) :
     IsInvariantGraphIn μ T (f c) I ψ := by
   obtain ⟨s, hs⟩ := (𝓝[<] c).exists_seq_tendsto
@@ -49,15 +49,16 @@ private theorem graph_limit_mem {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measu
   have hv : Tendsto v atTop (𝓝[<] c) := hs.comp (tendsto_add_atTop_nat N)
   have hg' (n : ℕ) := hN (n + N) (Nat.le_add_left N n)
   have hlim' := hlim.mono fun _ h ↦ h.comp hv
-  refine ⟨aemeasurable_of_tendsto_metrizable_ae' (fun n ↦ (hg' n).1) hlim', ?_, ?_⟩
-  · filter_upwards [hI, hlim', ae_all_iff.mpr (fun n ↦ (hg' n).2.1)] with θ hIθ hθ hmem
-    exact hIθ.mem_of_tendsto hθ (Eventually.of_forall hmem)
-  · intro t
-    filter_upwards [hlim', (hT t).quasiMeasurePreserving.ae hlim', hc t,
-      ae_all_iff.mpr (fun n ↦ (hg' n).2.2 t)] with θ hθ hTθ hcθ heq
-    have hp : Tendsto (fun n ↦ (v n, φ (v n) θ)) atTop (𝓝 (c, ψ θ)) :=
-      (hv.mono_right nhdsWithin_le_nhds).prodMk_nhds hθ
-    exact tendsto_nhds_unique ((hcθ.tendsto _).comp hp) (hTθ.congr (fun n ↦ (heq n).symm))
+  have hmem : ∀ᵐ θ ∂μ, ψ θ ∈ I θ := by
+    filter_upwards [hI, hlim', ae_all_iff.mpr (fun n ↦ (hg' n).2.1)] with θ hIθ hθ hval
+    exact hIθ.mem_of_tendsto hθ (Eventually.of_forall hval)
+  refine ⟨aemeasurable_of_tendsto_metrizable_ae' (fun n ↦ (hg' n).1) hlim', hmem, ?_⟩
+  intro t
+  filter_upwards [hlim', (hT t).quasiMeasurePreserving.ae hlim', hc t, hmem,
+    ae_all_iff.mpr (fun n ↦ (hg' n).2.2 t)] with θ hθ hTθ hcθ hmemθ heq
+  have hp : Tendsto (fun n ↦ (v n, φ (v n) θ)) atTop (𝓝 (c, ψ θ)) :=
+    (hv.mono_right nhdsWithin_le_nhds).prodMk_nhds hθ
+  exact tendsto_nhds_unique ((hcθ _ hmemθ).tendsto.comp hp) (hTθ.congr (fun n ↦ (heq n).symm))
 
 /-- Lower and upper monotone extremal branches converge pointwise a.e. from the left. The base
  maps preserve `μ`, the fibre sets are closed a.e., and for each time the fibre maps are jointly
@@ -72,7 +73,7 @@ theorem tendsto_extremal_graphs {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measu
     {c : ℝ} (hT : ∀ t, MeasurePreserving (T t) μ μ) (hI : ∀ᵐ θ ∂μ, IsClosed (I θ))
     (hg : ∀ᶠ b in 𝓝[<] c, IsInvariantGraphIn μ T (f b) I (lo b) ∧
       IsInvariantGraphIn μ T (f b) I (hi b))
-    (hc : ∀ t, ∀ᵐ θ ∂μ, Continuous (fun p : ℝ × ℝ ↦ f p.1 t θ p.2))
+    (hc : ∀ t, ∀ᵐ θ ∂μ, ∀ x ∈ I θ, ContinuousAt (fun p : ℝ × ℝ ↦ f p.1 t θ p.2) (c, x))
     (hm : ∀ᵐ θ ∂μ, Monotone (fun b ↦ lo b θ) ∧ Antitone (fun b ↦ hi b θ))
     (hext : ∀ ψ, IsInvariantGraphIn μ T (f c) I ψ →
       ∀ᵐ θ ∂μ, lo c θ ≤ ψ θ ∧ ψ θ ≤ hi c θ) :

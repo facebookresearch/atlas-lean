@@ -41,7 +41,8 @@ structure FoldBranches {Ω τ : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (T
     (f : ℝ → τ → Ω → ℝ → ℝ) (t₁ : τ) (I : Ω → Set ℝ) (c : ℝ) (lo hi : ℝ → Ω → ℝ) : Prop where
   preserves : ∀ t, MeasurePreserving (T t) μ μ
   closedStrip : ∀ᵐ θ ∂μ, IsClosed (I θ)
-  continuousFibre : ∀ t, ∀ᵐ θ ∂μ, Continuous (fun p : ℝ × ℝ ↦ f p.1 t θ p.2)
+  continuousFibre : ∀ t, ∀ᵐ θ ∂μ, ∀ x ∈ I θ,
+    ContinuousAt (fun p : ℝ × ℝ ↦ f p.1 t θ p.2) (c, x)
   monotoneBranches : ∀ᵐ θ ∂μ, Monotone (fun b ↦ lo b θ) ∧ Antitone (fun b ↦ hi b θ)
   extremal : ∀ ψ, IsInvariantGraphIn μ T (f c) I ψ → ∀ᵐ θ ∂μ, lo c θ ≤ ψ θ ∧ ψ θ ≤ hi c θ
   separatedBefore : ∀ᶠ b in 𝓝[<] c, ∀ᵐ θ ∂μ, lo b θ < hi b θ

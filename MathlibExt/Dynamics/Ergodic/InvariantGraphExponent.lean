@@ -71,7 +71,8 @@ private theorem integral_coboundary {Ω : Type*} [MeasurableSpace Ω] {μ : Meas
     filter_upwards with x
     simp only [clip, Real.norm_eq_abs, abs_le]
     constructor <;> grind
-  have hmT (n : ℕ) := hT.integrable_comp_of_integrable (hi n)
+  have hmT (n : ℕ) : Integrable (fun x ↦ clip n (g (T x))) μ :=
+    hT.integrable_comp_of_integrable (hi n)
   have hz (n : ℕ) : ∫ x, (clip n (g (T x)) - clip n (g x)) ∂μ = 0 := by
     rw [integral_sub (hmT n) (hi n), ← integral_map hT.measurable.aemeasurable
       ((hm n).aestronglyMeasurable (μ := μ.map T)), hT.map_eq, sub_self]
