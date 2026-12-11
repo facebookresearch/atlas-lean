@@ -187,8 +187,9 @@ SITE = wiki.ROOT / "website" / "mkdocs.yml"
 LEAN_SECTIONS = ("Depends on", "Proof depends on")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n\n?", re.S)
 SECTION = re.compile(r"(?m)^## (.+)$")
-# A bold run opening a body, and a stop just after it: "**Title.**", "**Title**." or "**Title**:".
-BOLD_LEAD = re.compile(r"\*\*(?P<lead>[^*\n]+)\*\*(?P<stop>[.:]?)")
+# A bold run opening a body, read as generate_wiki reads a bold title (BOLD_RUN), over the lines of its paragraph, and
+# a stop just after it: "**Title.**", "**Title**." or "**Title**:".
+BOLD_LEAD = re.compile(rf"\*\*(?P<lead>{wiki.BOLD_RUN})\*\*(?P<stop>[.:]?)")
 # A folder page's list item, and a heading that links a part, as generate_wiki writes them.
 LIST_LINK = re.compile(r"^- \[.*\]\(([^()\s]+)\)$")
 HEADING_LINK = re.compile(r"^#{2,6} \[.*\]\(([^()\s]+)\)$")
