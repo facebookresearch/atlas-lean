@@ -49,9 +49,11 @@ private abbrev Book (A : Type*) (M n : ℕ) := Fin M → Word A n
 decidable equality and a natural radius $e$, count pairs of labels $i<j$ whose assigned words
 have Hamming distance at most $e$. In particular an encoding collision counts once per pair.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.5(1)–(2), p. 88 (bad-pair variable). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.5(1)–(2), p. 88. The exercise samples one
+independent uniform word per message and asks about minimum distance. Here unordered pairs of
+distinct labels within a closed radius are counted, including collisions. -/
 def closePairs (e : ℕ) (C : Fin M → Fin n → A) : ℕ :=
   (univ.filter fun u : {ij : Fin M × Fin M // ij.1 < ij.2} ↦
     hammingDist (C u.val.1) (C u.val.2) ≤ e).card
@@ -60,9 +62,11 @@ def closePairs (e : ℕ) (C : Fin M → Fin n → A) : ℕ :=
 that two independent uniform length-$n$ words differ in at most $e$ positions. The numerator
 counts every weight through $e$, not just the shell; the count uses $\max\{q-1,0\}$ other symbols.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.5(1)–(2), p. 88 (one-pair probability). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.5, p. 88. For its independent uniform codeword
+model, the probability of a single close pair is expressed here using the full closed-ball
+volume. -/
 noncomputable def ballRatio (q n e : ℕ) : ℝ :=
   ((∑ i ∈ range (e + 1), n.choose i * (q - 1) ^ i : ℕ) : ℝ) / (q : ℝ) ^ n
 
@@ -179,9 +183,11 @@ $\mu$ and variance $\mu(1-P)$.
 No linearity or injectivity is assumed. Distinct edge indicators are pairwise independent,
 including pairs sharing one message; this does not assert joint independence of all edges.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.5(1)–(2), p. 88 (finite moment calculation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.5(1)–(2), p. 88. The exercise asks for typical
+distance and suggests Chebyshev. The exact mean μ and variance μ(1−P), including pairs that
+share a message label, are proved here. -/
 theorem closePair_moments (A : Type*) [Fintype A] [Nonempty A] [DecidableEq A] (M n e : ℕ) :
     let P := ballRatio (Fintype.card A) n e
     let μ := M.choose 2 * P
@@ -215,10 +221,11 @@ probability of no close pair is at most $1/(1+\mu)$. Thus along any sequence the
 becomes rare if $\mu$ tends to zero, and the second if $\mu$ tends to infinity. The count
 includes collisions and does not condition the table on injectivity.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.5(1)–(2), p. 88 (finite two-sided probability
-bounds). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.5(1)–(2), p. 88. The exercise asks for asymptotic
+high-probability distance bounds. Here the finite close-pair and no-close-pair bounds μ and
+1/(1+μ) are proved. -/
 theorem closePair_thresholds (A : Type*) [Fintype A] [Nonempty A] [DecidableEq A] (M n e : ℕ) :
     let μ := M.choose 2 * ballRatio (Fintype.card A) n e
     avg (fun C : Fin M → Fin n → A ↦ if 0 < closePairs e C then 1 else 0) ≤ μ ∧
@@ -258,9 +265,11 @@ and $H=H_q(\rho)$ in base $q$, if $2R\le1-H-\gamma$, the probability of a pair w
 $\lfloor\rho n\rfloor$ is at most $q^{-\gamma n}$. If $2R\ge1-H+\gamma$, the probability that
 there is no such pair is at most $4q^{-\gamma n/2}$. Here $H_q$ is entropy normalized to base $q$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.5(1)–(2), p. 88 (two strict rate regimes). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.5(1)–(2), p. 88. It asks for inverse-entropy
+bounds with slack. The floored radius and bounds q^(−γn) and 4q^(−γn/2) on the two failure
+probabilities are obtained here. -/
 theorem entropy_thresholds (A : Type*) [Fintype A] [Nonempty A] [DecidableEq A]
     (hq : 2 ≤ Fintype.card A) {ρ γ : ℝ} (hρ : ρ ∈ Set.Icc 0 (1 - 1 / (Fintype.card A : ℝ)))
     (hγ : 0 < γ) : ∃ N : ℕ, ∀ n ≥ N, ∀ M : ℕ, 2 ≤ M →
