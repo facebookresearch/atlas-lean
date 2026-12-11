@@ -121,7 +121,8 @@ private lemma reproductive_integral :
     (∫ a : ℝ in Ioi 0, 2 * exp (-a) * survival 0 a) = 1 - exp (-2) := by
   have hd (x : ℝ) (_ : x ∈ Ici (0 : ℝ)) : HasDerivAt (fun a => -survival 0 a)
       (2 * exp (-x) * survival 0 x) x := by
-    convert (survival_deriv 0 x).neg using 1 <;> ring
+    convert (survival_deriv 0 x).neg using 1
+    ring
   have hi := integral_Ioi_of_hasDerivAt_of_nonneg' hd
     (fun x _ => mul_nonneg (by positivity) (exp_pos _).le) survival_limit.neg
   rw [show (1 : ℝ) - exp (-2) = -exp (-2) + 1 by ring]
