@@ -29,7 +29,7 @@ namespace AlgebraicTopology.CrosscapPolygon
 variable (g : ℕ) [NeZero g]
 
 @[expose] def triangleCup (u v : Edge g → F) (t : Triangle g) : F :=
-  u (face (n := 1) 2 t) * v (face (n := 1) 0 t)
+  OrderedPolygonCochains.frontBack (fun t k => face (n := 1) k t) u v t
 
 private lemma cup_total (u v : Cocycles g) :
     orientationCoordinate g (classTwo g (triangleCup g u.val v.val)) =
@@ -51,16 +51,11 @@ two inputs, with coefficients in $\mathbb Z/2$.
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.2, pp. 206–208, Example 3.8. -/
 def cup (a b : HOne g) : HTwo g :=
-  Quotient.liftOn₂' a b (fun u v : Cocycles g => classTwo g (triangleCup g u.val v.val)) (by
-    intro u v u' v' hu hv
-    have eu := congrArg (firstCoordinate g)
-      (show classOne g u = classOne g u' from Quotient.sound' hu)
-    have ev := congrArg (firstCoordinate g)
-      (show classOne g v = classOne g v' from Quotient.sound' hv)
-    apply (orientationCoordinate g).injective
-    refine (cup_total g u v).trans <|
-      (Finset.sum_congr rfl (fun j _ => ?_)).trans (cup_total g u' v').symm
-    exact congrArg₂ (· * ·) (congrFun eu j) (congrFun ev j))
+  OrderedPolygonCochains.descend (cochains g).abToCycles.range
+    (fun u v => classTwo g (triangleCup g u.val v.val)) (orientationCoordinate g)
+    (orientationCoordinate g).injective
+    (fun a b : HOne g => ∑ j, firstCoordinate g a j * firstCoordinate g b j)
+    (fun u v => cup_total g u v) a b
 
 lemma cup_class (u v : Cocycles g) :
     cup g (classOne g u) (classOne g v) = classTwo g (triangleCup g u.val v.val) := by rfl
