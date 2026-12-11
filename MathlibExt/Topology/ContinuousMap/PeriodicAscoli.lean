@@ -42,8 +42,8 @@ are $T$-periodic. Then $F_n\to g$ uniformly on the real line if and only if it d
 $[0,T)$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.8, p. 177, asks for a uniformly convergent subsequence on the line. This criterion
-for any positive period is derived here. -/
+Exercise 11.6.8 (posed as an exercise), p. 177, asks for a uniformly convergent subsequence on the
+line. This criterion for any positive period is derived here. -/
 theorem tendstoUniformly_periodic_iff_on_Ico {T : ℝ} (hT : 0 < T) {F : ℕ → ℝ → Y} {g : ℝ → Y}
     (hF : ∀ n, Periodic (F n) T) (hg : Periodic g T) :
     TendstoUniformly F g atTop ↔ TendstoUniformlyOn F g atTop (Ico 0 T) := by
@@ -57,8 +57,8 @@ period $T>0$. If all values on $[0,T]$ lie in one compact subset of $Y$, some su
 converges uniformly on the whole line to a continuous $T$-periodic map.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.8, p. 177, treats bounded real functions of period $2\pi$; the compact-range
-metric target and the assertions about the limit are derived here. -/
+Exercise 11.6.8 (posed as an exercise), p. 177, treats bounded real functions of period $2\pi$;
+the compact-range metric target and the assertions about the limit are derived here. -/
 theorem exists_uniform_subsequence_of_periodic_compact_range {T : ℝ} (hT : 0 < T)
     (F : ℕ → ℝ → Y) (hF : ∀ n, Periodic (F n) T) (he : UniformEquicontinuous F)
     {K : Set Y} (hK : IsCompact K) (hb : ∀ n x, x ∈ Icc 0 T → F n x ∈ K) :
@@ -97,8 +97,8 @@ theorem exists_uniform_subsequence_of_periodic_compact_range {T : ℝ} (hT : 0 <
 Every uniformly bounded, uniformly equicontinuous sequence of $2\pi$-periodic real functions on
 $\mathbb R$ has a subsequence that converges uniformly on $\mathbb R$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.8, p. 177. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6, Exercise 11.6.8, p. 177. -/
 theorem exists_uniform_subsequence_of_two_pi_periodic (F : ℕ → ℝ → ℝ)
     (hp : ∀ n, Periodic (F n) (2 * π)) (he : UniformEquicontinuous F)
     (hb : ∃ B : ℝ, ∀ n x, |F n x| ≤ B) :
