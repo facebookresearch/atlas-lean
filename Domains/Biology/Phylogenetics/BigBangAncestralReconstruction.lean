@@ -25,7 +25,13 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Range correction for ancestral-state reconstruction
+# The big bang criterion for ancestral-state reconstruction
+
+`LineageTree.reconstructible_iff_bigBang` characterizes reconstruction from increasingly
+many tips of a bounded nested tree. A finite cut gives a common positive-mass part of two
+root-conditioned laws that remains common after downstream randomization. In the opposite
+direction, selecting one tip per distinct early lineage makes the variance of the corrected
+score average tend to zero. The functions used by the estimator do not know the root.
 
 An affine-corrected mean of transformed leaf states need not belong to the range
 of the transformation. A measurable approximate nearest point suffices even when
@@ -129,7 +135,9 @@ theorem boundedBrownian_cosine_image :
   · intro hx
     refine ⟨Real.arccos x / Real.pi, ⟨div_nonneg (Real.arccos_nonneg _) Real.pi_pos.le,
       (div_le_one Real.pi_pos).mpr (Real.arccos_le_pi _)⟩, ?_⟩
-    rw [mul_div_cancel₀ _ Real.pi_ne_zero, Real.cos_arccos hx.1 hx.2]
+    change Real.cos (Real.pi * (Real.arccos x / Real.pi)) = x
+    rw [show Real.pi * (Real.arccos x / Real.pi) = Real.arccos x by field_simp,
+      Real.cos_arccos hx.1 hx.2]
 
 /-- For a nonempty sample of `k+1` leaf states in `[0,1/3)`, the arithmetic mean of their
 corrected bounded Brownian scores `cos(πy)/(1/2)` is strictly greater than one. Thus it is
@@ -193,29 +201,52 @@ open scoped ProbabilityTheory ENNReal
 
 /-- A bounded nested rooted phylogeny in lineage coordinates. Tree `n` contains the first `n`
 leaves. `path i s` is the point on lineage `i` at depth `min s (height i)` and is the leaf
-itself past its tip. Distinct lineages agree up to and including their last common depth
+itself past its tip. A leaf splits from itself at its tip. Distinct lineages agree up to and including their last common depth
 `split i j`, which is nonnegative and strictly below both tips. Heights are bounded by `H`.
 
 Sources: Vu et al., Section 2 and Definition 2.1, doi:10.1007/s00285-023-01922-8. -/
 structure LineageTree (V : Type*) where
-  /-- Uniform upper bound on root-to-tip distances. -/
+  /-- The height of every tip is at most `H`.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   H : ℝ
-  /-- Distance from the common root to a labelled leaf. -/
+  /-- The root-to-tip distance of each numbered leaf.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   height : ℕ → ℝ
-  /-- Distance from the root to the last common point of two lineages. -/
+  /-- The last common depth of two lineages, equal to tip depth on the diagonal.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   split : ℕ → ℕ → ℝ
-  /-- Points of the root-to-tip path, held at the tip after reaching it. -/
+  /-- The point on lineage `i` reached by time `s`, stopped at that leaf.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   path : ℕ → ℝ → V
-  /-- Depth of each point in the geometric tree. -/
+  /-- Distance of a path point from the root.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   depth : V → ℝ
+  /-- Every leaf has strictly positive root-to-tip distance.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   height_pos : ∀ i, 0 < height i
+  /-- Every leaf lies at depth at most the common bound `H`.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   height_le : ∀ i, height i ≤ H
+  /-- The last common depth of any two leaves is nonnegative.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   split_nonneg : ∀ i j, 0 ≤ split i j
+  /-- The last common point of a leaf with itself is its tip.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   split_self : ∀ i, split i i = height i
+  /-- The last common depth is unchanged on swapping the two leaves.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   split_comm : ∀ i j, split i j = split j i
+  /-- Distinct leaves diverge strictly before the first tip.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   split_lt : ∀ {i j}, i ≠ j → split i j < height i
+  /-- At nonnegative time `s`, a truncated lineage has depth `min s (height i)`.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   depth_path : ∀ i s, 0 ≤ s → depth (path i s) = min s (height i)
+  /-- Past its tip height the lineage stays at that tip.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   stopped : ∀ i s, height i ≤ s → path i s = path i (height i)
+  /-- At nonnegative time, distinct lineages agree exactly up to their last common depth.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   same_path : ∀ {i j}, i ≠ j → ∀ s, 0 ≤ s → (path i s = path j s ↔ s ≤ split i j)
 
 variable {V S Ω : Type*}
@@ -249,7 +280,7 @@ private theorem cut_growth_iff (f : ℕ → V) [DecidableEq V] :
     let pick (v : V) : ℕ := if hv : v ∈ range f then hv.choose else 0
     have hp {v} (hv : v ∈ a) : f (pick v) = v := by
       have hvf : v ∈ range f := ha hv
-      simpa only [pick, dif_pos hvf] using hvf.choose_spec
+      simpa only [pick, dite_eq_left hvf] using hvf.choose_spec
     obtain ⟨N, hN⟩ := (a.image pick).exists_nat_subset_range
     filter_upwards [eventually_ge_atTop N] with n hn
     rw [← hk]
@@ -353,8 +384,8 @@ private theorem reconstructible_of_samples [MeasurableSpace Ω] [MetricSpace S]
     if hi : a (k n) i < n then z ⟨_, hi⟩ else Classical.arbitrary S
   refine ⟨fun n z ↦ g (k n) (select n z), fun n ↦ (hg _).comp (Measurable.of_eval fun i ↦ ?_), ?_⟩
   · by_cases hi : a (k n) i < n
-    · simpa only [select, dif_pos hi] using (measurable_pi_apply (⟨a (k n) i, hi⟩ : Fin n))
-    · simp only [select, dif_neg hi]; exact measurable_const
+    · simpa only [select, dite_eq_left hi] using (measurable_pi_apply (⟨a (k n) i, hi⟩ : Fin n))
+    · simp only [select, dite_eq_right hi]; exact measurable_const
   · intro ρ
     apply ((h ρ).comp hk).congr' _ EventuallyEq.rfl
     filter_upwards [hok] with n hn
@@ -416,24 +447,47 @@ on the starting state but not on time.
 
 Sources: Vu et al., Section 2, condition (A1), doi:10.1007/s00285-023-01922-8. -/
 structure AffineTrait (S : Type*) [MetricSpace S] [MeasurableSpace S] (H : ℝ) where
-  /-- Time-homogeneous transition law, indexed by elapsed branch length. -/
+  /-- The transition kernel at elapsed time `t`; only nonnegative times up to `H` are used.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   K : ℝ → Kernel S S
+  /-- Every transition kernel maps each starting state to a probability measure.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   markov : ∀ t, IsMarkovKernel (K t)
-  /-- Score with continuous inverse on its image. -/
+  /-- The real-valued score on the state space.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   φ : S → ℝ
+  /-- The score is injective, continuous, and has a continuous inverse on its range.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   embedding : Topology.IsEmbedding φ
-  /-- Multiplicative coefficient of the conditional score mean. -/
+  /-- The coefficient multiplying the initial score in its conditional mean.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   u : ℝ → ℝ
-  /-- Additive coefficient of the conditional score mean. -/
+  /-- The additive term in the conditional score mean.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   v : ℝ → ℝ
-  /-- Root-dependent bound on the variance per unit time. -/
+  /-- The starting-state-dependent variance bound per unit time.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   C : S → ℝ
+  /-- The variance coefficient at each starting state is nonnegative.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   C_nonneg : ∀ ρ, 0 ≤ C ρ
+  /-- The slope of the affine conditional mean is continuous on `[0,H]`.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   continuous_u : ContinuousOn u (Icc 0 H)
+  /-- The intercept of the affine conditional mean is continuous on `[0,H]`.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   continuous_v : ContinuousOn v (Icc 0 H)
+  /-- The conditional mean slope is positive at all times in `[0,H]`.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   u_pos : ∀ t ∈ Icc 0 H, 0 < u t
+  /-- At every time in `[0,H]` and every starting state the score has a second moment.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   square_integrable : ∀ t ∈ Icc 0 H, ∀ ρ, MemLp φ 2 (K t ρ)
+  /-- From state `ρ` at time `t ∈ [0,H]`, the mean score is `u t * φ ρ + v t`.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   mean : ∀ t ∈ Icc 0 H, ∀ ρ, ∫ y, φ y ∂K t ρ = u t * φ ρ + v t
+  /-- From state `ρ` at time `t ∈ [0,H]`, the score variance is at most `C ρ * t`.
+  Sources: Vu et al., Section 2, doi:10.1007/s00285-023-01922-8. -/
   var_bound : ∀ t ∈ Icc 0 H, ∀ ρ, variance φ (K t ρ) ≤ C ρ * t
 
 attribute [local instance] AffineTrait.markov
