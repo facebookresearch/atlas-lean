@@ -26,8 +26,8 @@ example (I : AffineConstraints n) (P : AffineSubspace ℝ E) (hP : P ∈ I.space
   have h := I.isLeast_carrier (I.inhabited_space P hP)
   exact le_antisymm (h.2 ⟨hP, Set.Subset.rfl⟩) h.1.2
 
--- At a translated singleton the constant field q takes its value *in* the singleton but is not
--- tangent to it. Testing membership in the affine space itself would admit this perturbation.
+-- At q ≠ 0 the constant field q takes its value in {q}, but the singleton's direction is {0}.
+-- The field therefore fails the tangency clause at q.
 example (q : E) (hq : q ≠ 0) (I : AffineConstraints n)
     (hP : AffineSubspace.mk' q (⊥ : Submodule ℝ E) ∈ I.spaces) :
     ¬ I.Admits (fun _ ↦ q) := by

@@ -28,12 +28,15 @@ open Set
 /-- Let a `C¹` field on real `n`-space have a bounded global attractor and preserve a finite
 family of nonempty affine spaces containing the whole space and closed under nonempty
 intersections. Take a nonempty cyclic sequence of hyperbolic equilibria and nonconstant
-connecting orbits. If this cycle persists, with the same minimal carriers, under small admissible
-`C¹` perturbations, then on each carrier the source unstable and target stable indices sum to at
-least the carrier dimension plus one. Conversely, if all these inequalities hold, in every
-`C¹` neighborhood of the field there is an admissible field for which the *same geometric cycle*
-is robust with this scheme. Neither attraction of the cycle nor robustness of the original field
-in the converse is asserted.
+connecting orbits. Use compact-open `C¹` neighborhoods on real `n`-space: the fields and their
+first derivatives are uniformly close on a compact test set. Persistence means that for every
+`ε > 0` there is such a neighborhood in which every admissible field has a cycle with the same
+ordered minimal carriers: corresponding vertices are less than `ε` apart, and corresponding
+orbit images are less than `ε` apart in Hausdorff distance. If the cycle persists, then on each
+carrier the source unstable and target stable indices sum to at least the carrier dimension plus
+one. Conversely, if all these inequalities hold, in every `C¹` neighborhood of the field there
+is an admissible field for which the *same geometric cycle* is robust with this scheme. Neither
+attraction of the cycle nor robustness of the original field in the converse is asserted.
 Sources: P. Ashwin, Ö. Karabacak and T. Nowotny, *Criteria for robustness of heteroclinic cycles
 in neural microcircuits* (2011), §2.1, Eqs. (6)–(11), Theorem 1,
 <https://doi.org/10.1186/2190-8567-1-13>. -/

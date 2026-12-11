@@ -199,8 +199,10 @@ theorem CycleData.endpoints_mem_carrier {C : CycleData n p} {f : E(n) → E(n)}
 /-- The restricted unstable index of the source plus the restricted stable index of the target
 is at least one more than the carrier dimension, on every cyclic edge. Indices count complex
 roots of the compressed Jacobians with strictly positive or strictly negative real part, with
-algebraic multiplicities. These are the manifold dimensions at hyperbolic equilibria of a `C¹`
-field tangent to the prescribed spaces; no assertion of transversality is built into this test.
+algebraic multiplicities. If both endpoints lie in the edge's carrier and are hyperbolic equilibria
+of a `C¹` field tangent to that carrier, the counts give the dimensions of the source's unstable
+manifold and the target's stable manifold for the restricted field. The test does not assert
+transversality.
 Sources: Ashwin, Karabacak & Nowotny (2011), §2.1, Eq. (8) and proof of Theorem 1. -/
 noncomputable def CycleData.MeetsIndexBound (C : CycleData n p) (I : AffineConstraints n)
     (f : E(n) → E(n)) : Prop :=
