@@ -1,6 +1,6 @@
-# Decision problems for automaton groups
+# Decision problems for rooted-tree actions
 
-The pages describe conjugacy, order, Engel and word problems for groups specified by finite-state or recursive actions.
+The pages cover conjugacy for finitely generated groups of finite-state tree automorphisms, order and Engel problems for automaton groups, and the word problem for functionally recursive groups.
 
 - [Automorphism of the regular rooted tree](is-tree-aut.md)
 - [Section of a map of the regular rooted tree at a vertex](tree-section.md)
