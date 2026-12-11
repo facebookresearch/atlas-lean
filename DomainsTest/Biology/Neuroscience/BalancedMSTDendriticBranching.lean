@@ -51,4 +51,5 @@ example (b : ℝ) (hb : 0 ≤ b) (x : Fin 2 → EuclideanSpace ℝ (Fin 2)) :
       obtain rfl : a = 0 := Finset.mem_singleton.mp ha
       fin_cases q <;> simp_all)
   refine ⟨Function.update (fun _ => []) 1 [0], ?_, Function.update_self ..⟩
-  simpa only [bot_sup_eq, show insert (1 : Fin 2) {0} = Finset.univ by decide] using h
+  have hall : ({1, 0} : Finset (Fin 2)) = Finset.univ := by decide
+  simpa only [bot_sup_eq, hall] using h

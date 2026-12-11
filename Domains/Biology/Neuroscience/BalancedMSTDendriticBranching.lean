@@ -30,17 +30,20 @@ namespace DendriticBranching
 
 open SimpleGraph
 
-/-- **Attachment cost.** For real balancing factor `b`, wire length `w`, and existing parent
-path length `l`, the score is `w + b * (l + w)`. The biological model uses nonnegative inputs.
+/-- **Attachment cost.**
+Let `b` be a real balancing factor, `w` the proposed edge length, and `l` the parent's path length.
+The new path length is `l + w`, so the score is `w + b * (l + w)`. The formula is defined for
+all real inputs; the growth model uses nonnegative ones.
 
 Sources:
 Cuntz, Forstner, Borst & Häusser (2010), doi:10.1371/journal.pcbi.1000877,
 Results, “Optimized graphs for implementing Cajal's laws”, Fig. 2A. -/
 def attachmentCost (b w l : ℝ) : ℝ := w + b * (l + w)
 
-/-- **Root-path length.** For positions `x` of labeled points in a pseudometric space, a root `r`,
-an endpoint `p`, and a list of intermediate labels in order from `p` back toward `r`, sum the edge
-distances on this route. The empty list denotes a direct connection, of length `dist (x r) (x p)`.
+/-- **Root-path length.**
+Let `x` assign positions in a pseudometric space to labels, with root `r` and endpoint `p`.
+List the intermediate labels in order from `p` back toward `r`. Sum the edge distances along
+that route; an empty list denotes a direct connection of length `dist (x r) (x p)`.
 
 Sources:
 Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A (path length cost). -/
@@ -49,10 +52,11 @@ noncomputable def pathLength {ι E : Type*} [PseudoMetricSpace E] (x : ι → E)
   | [], p => dist (x r) (x p)
   | v :: vs, p => pathLength x r vs v + dist (x v) (x p)
 
-/-- **Straight root path.** For labels in a real normed space, a root, endpoint and intermediate
-labels listed from the endpoint back to the root, the direct route is straight. A longer route
-is straight if its last parent is on the closed root-to-endpoint segment and the route to that
-parent is itself straight. This permits coincident positions but not backtracking.
+/-- **Straight root path.**
+Let `x` assign positions in a real normed space to labels, with root `r` and endpoint `p`.
+List the intermediate labels from `p` back toward `r`. The direct route is straight. A longer
+route is straight if its last parent lies on the closed root-to-endpoint segment and the route
+to that parent is itself straight. Coincident positions are allowed, but backtracking is not.
 
 Sources:
 Geometric characterization derived here for the path length of Cuntz et al. (2010),
@@ -62,12 +66,13 @@ def Straight {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (x : ι �
   | [], _ => True
   | v :: vs, p => x v ∈ segment ℝ (x r) (x p) ∧ Straight x r vs v
 
-/-- **Growth by balanced attachment.** Number the root and carriers by `Fin n` and give their
-positions `x` in a pseudometric space. With nonnegative real factor `b`, start with only `r`
-visited, no edges, and empty routes. At each step select a visited `v` and an unvisited `p`
-minimizing the attachment cost among *all* such pairs. Add `p` and edge `{v,p}`, and store `v`
-followed by its old route as the parent list of `p`. Unvisited lists are never scored. A state
-with every label visited is a completed run; ties are unrestricted.
+/-- **Growth by balanced attachment.**
+Number the root and carriers by `Fin n` and give their positions `x` in a pseudometric space.
+Fix a root `r` and a nonnegative real factor `b`.
+Start with only `r` visited, no edges, and empty routes. At each step choose a visited `v` and an
+unvisited `p` minimizing the attachment cost among *all* such pairs. Add `p` and edge `{v,p}`;
+store `v` followed by its old route as the parent list of `p`. Unvisited lists are never scored.
+A state with every label visited is a completed run; ties are unrestricted.
 
 Sources:
 Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Results, Fig. 2A and Methods,
@@ -86,9 +91,10 @@ section Metric
 variable {n : ℕ} {E : Type*} [PseudoMetricSpace E] {x : Fin n → E} {r : Fin n} {b : ℝ}
     {S : Finset (Fin n)} {G : SimpleGraph (Fin n)} {routes : Fin n → List (Fin n)}
 
-/-- **Distance bounds conduction length.** For any labeled positions in a pseudometric space,
-any root, any endpoint and any finite list of intermediate labels, root-to-endpoint distance
-is at most the sum of the distances on the route, including the direct and zero-length cases.
+/-- **Distance bounds conduction length.**
+Give labeled points positions in a pseudometric space and choose a root and an endpoint.
+For every finite list of intermediate labels, root-to-endpoint distance is at most the sum of
+distances on the route, including the direct and zero-length cases.
 
 Sources:
 Derived here by the triangle inequality for Cuntz et al. (2010),
@@ -131,9 +137,10 @@ private theorem topology (h : Growth x r b S G routes) :
       exact ((ih.2 v hv).mono le_sup_left).trans ((sup_adj ..).mpr (Or.inr h)).reachable
     · exact (ih.2 u hu).mono le_sup_left
 
-/-- **The completed arbor is a tree.** For a finite labeled point cloud in a pseudometric space,
-with root `r`, any completed balanced growth run (at its nonnegative factor) gives a connected,
-acyclic graph. This includes the one-vertex cloud and arbitrary ties.
+/-- **The completed arbor is a tree.**
+Give a finite labeled point cloud in a pseudometric space and choose a root `r`.
+Suppose a balanced growth run at its nonnegative factor has visited all labels.
+Its graph is connected and acyclic, including the one-vertex case and arbitrary ties.
 
 Sources:
 Derived here for Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
@@ -142,8 +149,10 @@ theorem Growth.isTree (h : Growth x r b Finset.univ G routes) : G.IsTree := by
   obtain ⟨ha, hc⟩ := topology h
   exact ⟨⟨fun u v => ((hc u (Finset.mem_univ _)).symm).trans (hc v (Finset.mem_univ _))⟩, ha⟩
 
-/-- **A completed run exists.** Given finitely many labeled positions in a pseudometric space,
-a root label and a nonnegative real factor, some sequence of greedy attachments visits all labels.
+/-- **A completed run exists.**
+Give finitely many labeled positions in a pseudometric space and choose a root label.
+Assume the real balancing factor is nonnegative.
+Some sequence of greedy attachments visits all labels.
 
 Sources:
 Finite minimization argument derived here for Cuntz et al. (2010),
@@ -174,9 +183,10 @@ theorem exists_completedGrowth (x : Fin n → E) (r : Fin n) {b : ℝ} (hb : 0 �
     rw [Finset.card_insert_of_notMem hp]
     omega
 
-/-- **Cable weight of an edge.** Given positions in a pseudometric space for `n` labeled points,
-the cable weight of the unordered pair `{u,v}` is their distance; a repeated endpoint has weight
-zero. Summing this over the edges of a tree gives its total cable length.
+/-- **Cable weight of an edge.**
+Give `n` labeled points positions in a pseudometric space.
+The cable weight of an unordered pair is the distance between its endpoints. A repeated endpoint
+has weight zero. The sum of these weights over a tree's edges is its total cable length.
 
 Sources:
 Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A (wiring cost). -/
@@ -201,9 +211,11 @@ private theorem extendAtZero (h : Growth x r 0 S G routes) (H : SimpleGraph (Fin
     exact ⟨K, hK, hGK, hcost.trans hc⟩
 
 open Classical in
-/-- **Zero balancing factor minimizes cable.** For finite labeled positions in a pseudometric
-space, any completed growth run from `r` at factor zero gives a tree whose sum of edge distances
-is at most that of every other spanning tree on the same labels, with arbitrary tie breaking.
+/-- **Zero balancing factor minimizes cable.**
+Give finitely many labeled positions in a pseudometric space and choose a root `r`.
+Suppose growth from `r` at factor zero has visited all labels, with arbitrary tie breaking.
+Let `H` be any spanning tree on the same labels.
+The resulting graph is a tree and its sum of edge distances is at most that of `H`.
 
 Sources:
 Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2; R. C. Prim (1957),
@@ -223,10 +235,11 @@ section Geometry
 
 variable {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [StrictConvexSpace ℝ E]
 
-/-- **Equality characterizes straight paths.** For labeled positions in a strictly convex real
-normed space, any root, endpoint and list of intermediates, the path length equals endpoint
-distance exactly when each parent lies on the closed segment from the root to its child along
-the route. In particular, this holds in every Euclidean dimension.
+/-- **Equality characterizes straight paths.**
+Give labeled points positions in a strictly convex real normed space and fix a root and endpoint.
+For every list of intermediates, path length equals endpoint distance exactly when each parent
+lies on the closed segment from the root to its child along the route. This includes Euclidean
+spaces of every dimension.
 
 Sources:
 Derived here from equality in the triangle inequality for Cuntz et al. (2010),
@@ -242,7 +255,8 @@ theorem pathLength_eq_iff_straight (x : ι → E) (r : ι) (vs : List ι) (p : �
     have h₂ := dist_triangle (x r) (x v) (x p)
     exact ⟨fun h => ⟨by linarith, by linarith⟩, fun ⟨h, h'⟩ => by linarith⟩
 
-private theorem starTrace {M : Type*} [PseudoMetricSpace M] {n : ℕ} {x : Fin n → M} {r : Fin n} {b : ℝ}
+private theorem starTrace {M : Type*} [PseudoMetricSpace M] {n : ℕ}
+    {x : Fin n → M} {r : Fin n} {b : ℝ}
     (win : ∀ v p, v ≠ r → p ≠ r → v ≠ p → ∀ l, dist (x r) (x v) ≤ l →
       attachmentCost b (dist (x r) (x p)) 0 < attachmentCost b (dist (x v) (x p)) l)
     {S G routes} (h : Growth x r b S G routes) :
@@ -268,11 +282,12 @@ private theorem starTrace {M : Type*} [PseudoMetricSpace M] {n : ℕ} {x : Fin n
     · rw [Function.update_of_ne (ne_of_mem_of_not_mem hu hp)]
       exact ih.2 u hu hn
 
-/-- **Stellate limit and minimum conduction distance.** Number a finite point cloud in a strictly
-convex real normed space, fix a root `r`, and suppose no nonroot label lies on the segment from
-`r` to another distinct nonroot label. There is a nonnegative finite threshold such that every
-completed run above it produces the star, and its summed root-path lengths are at most those of
-any choice of intermediate lists for the same endpoints (in particular, any competing tree).
+/-- **Stellate limit and minimum conduction distance.**
+Number a finite point cloud in a strictly convex real normed space and fix a root `r`.
+Assume no nonroot label lies on the segment from `r` to another distinct nonroot label.
+There is a nonnegative finite threshold such that every completed run above it gives the star;
+its summed root-path lengths are at most those of any other choice of intermediate lists for
+the same endpoints, in particular those of any competing tree.
 
 Sources:
 Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2B describes increasingly
@@ -313,10 +328,13 @@ theorem exists_star_threshold {n : ℕ} (x : Fin n → E) (r : Fin n)
 
 end Geometry
 
-/-- **Fixed-frontier tradeoff.** Consider two attachments with wire lengths `w₁,w₂` and parent
-path lengths `l₁,l₂`. Suppose the first is no more expensive at `b₁` and the second no more
-expensive at `b₂`, with `0 ≤ b₁ < b₂`. Then the second uses no less wire and has no greater new
-root-path length. This compares choices on the same frontier, not two whole greedy trees.
+/-- **Fixed-frontier tradeoff.**
+Let the two attachments have wire lengths `w₁,w₂` and parent path lengths `l₁,l₂`.
+Assume the real factors satisfy `0 ≤ b₁ < b₂`.
+Suppose the first attachment costs no more than the second at `b₁`.
+Suppose the second costs no more than the first at `b₂`.
+Then the second uses no less wire and has no greater new root-path length. This compares choices
+on the same frontier, not two whole greedy trees.
 
 Sources:
 Derived here from Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
@@ -330,9 +348,12 @@ theorem fixedFrontier_tradeoff {b₁ b₂ w₁ w₂ l₁ l₂ : ℝ} (hb : 0 ≤
     nlinarith [mul_pos (sub_pos.mpr hlt) (sub_pos.mpr h)]
   exact ⟨by linarith [mul_le_mul_of_nonneg_left hpath hb], hpath⟩
 
-/-- **Pareto comparison at one growth step.** For two candidate attachments, suppose the first
-has no longer wire and no longer complete root path, with at least one strict improvement. At
-any positive balancing factor its cost is strictly lower, so a minimizing pair is undominated.
+/-- **Pareto comparison at one growth step.**
+Fix a positive balancing factor and two attachments with real wire and parent-path lengths.
+Suppose the first uses no more wire than the second.
+Suppose its complete root path is no longer than the second's.
+Assume at least one of those comparisons is strict.
+Then the first costs strictly less; thus a cost-minimizing pair is undominated.
 
 Sources:
 Derived here from Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
