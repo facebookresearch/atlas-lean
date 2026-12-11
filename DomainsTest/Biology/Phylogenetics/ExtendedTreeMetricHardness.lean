@@ -35,7 +35,7 @@ example : pairCost sourceStar targetStar (Equiv.refl _) Finset.univ.offDiag 1 = 
 example (e : Equiv.Perm (Fin 12)) (q : ℕ) :
     132 ≤ pairCost sourceStar targetStar e Finset.univ.offDiag q := by
   rw [pairCost_eq _ _ _ _ (fun _ hp => (Finset.mem_offDiag.mp hp).2.2)]
-  simpa [Finset.offDiag_card] using Nat.le_add_right 132 _
+  simp [Finset.offDiag_card]
 
 -- The pair (0,1) has length 20 in the source and 23 if the assignment splits it.
 example : Nat.dist (pathLength 20 sourceStar 0 1) (pathLength 21 targetStar 0 6) = 3 := by decide

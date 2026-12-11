@@ -20,6 +20,6 @@ example : ¬ ∃ e : Bool ≃ Bool, (id ∘ e).FactorsThrough (fun _ : Bool => (
 
 -- Two singleton blocks can be sent to one block, and the packing criterion gives its capacities.
 example : ∃ f : Bool → Unit, ∀ j, Fintype.card {x : Bool // f x = j} =
-    Fintype.card {y : Bool // () = j} := by
+    Fintype.card {_ : Bool // () = j} := by
   apply (Function.exists_equiv_factorsThrough_iff_fiber_card id (fun _ : Bool => ())).mp
   exact ⟨Equiv.refl _, fun _ _ _ => rfl⟩
