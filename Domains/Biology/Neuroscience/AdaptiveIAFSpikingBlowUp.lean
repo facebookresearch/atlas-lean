@@ -141,8 +141,8 @@ theorem voltage_derivatives {v w F I : ℝ → ℝ} {a b I₀ s t x : ℝ} (hb :
 /-- Suppose `F` is continuous, `b ≥ 0`, `s ≤ t` and the initial state is in the strict spiking
 zone at input `I₀`. On `[s,t]`, let the current stay above `I₀` and let `v,w` solve the voltage
 and adaptation ODEs. If eventually `F(z) ≥ α z^p` with `α > 0` and `p > 1`, elapsed
-time is bounded by the finite integral of `1/(F(z)-bz+I₀)` over `(v s,∞)`. This bounds every such interval, not a
-prediction of a spike after the lower bound on the current ceases to hold.
+time is bounded by the finite integral of `1/(F(z)-bz+I₀)` over `(v s,∞)`. The bound applies to
+this interval; it does not predict a spike after the lower bound on the current ceases to hold.
 
 Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
 arXiv:1008.1954, Appendix A, Theorem 5(ii); the explicit integral bound is derived here. -/
@@ -161,6 +161,69 @@ theorem spikingZone_elapsed_le {v w F I : ℝ → ℝ} {a b I₀ s t : ℝ} (hst
   exact MathlibExt.Analysis.ODE.elapsed_le_integral_inv_speed hst (by fun_prop) h0.2 hi
     (fun x hx ↦ hm.monotoneOn (left_mem_Icc.mpr hst) hx hx.1) hv
     (fun x hx ↦ by linarith [(hz x hx).1.1, hI x hx])
+
+/-- Let an inverse time `T` be continuous on the full voltage ray `[c,∞)` and satisfy
+`T'(x) = 1/(F(x)-W(x)+I(T(x)))` for `x > c`. Assume `F` continuous, `F(x)-bx+I₀ > 0` for
+`x ≥ c`, `W(x) ≤ bx` and `I(T(x)) ≥ I₀` for `x > c`. If eventually `F(x) ≥ α x^p` with
+`α > 0` and `p > 1`, `T` has a finite limit at infinity.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, Theorems 2(ii) and 5(ii), equation (6). -/
+theorem spikeTime_limit {T W F I : ℝ → ℝ} {c b I₀ α p : ℝ} (hF : Continuous F)
+    (hG : ∀ x, c ≤ x → 0 < F x - b * x + I₀) (hw : ∀ x, c < x → W x ≤ b * x)
+    (hI : ∀ x, c < x → I₀ ≤ I (T x)) (hc : ContinuousOn T (Ici c))
+    (hd : ∀ x, c < x → HasDerivAt T (1 / (F x - W x + I (T x))) x)
+    (hα : 0 < α) (hp : 1 < p) (hg : ∀ᶠ x in atTop, α * x ^ p ≤ F x) :
+    ∃ L : ℝ, Tendsto T atTop (𝓝 L) := by
+  have hi := MathlibExt.Analysis.ODE.integrableOn_pow_div_affinePerturbation 0 hF hG hα
+    (by simpa using hp) hg
+  have hk : MeasureTheory.IntegrableOn (fun x ↦ (F x - b * x + I₀)⁻¹) (Ici c) := by
+    simpa only [pow_zero, one_div] using hi
+  obtain ⟨L, hL, _⟩ := MathlibExt.Analysis.ODE.exists_tendsto_of_deriv_le_integrable hc hd
+    (k := fun x ↦ (F x - b * x + I₀)⁻¹) (fun x hx ↦ by
+      have hle : F x - b * x + I₀ ≤ F x - W x + I (T x) := by linarith [hw x hx, hI x hx]
+      rw [one_div]
+      exact ⟨inv_nonneg.mpr ((hG x hx.le).le.trans hle), inv_anti₀ (hG x hx.le) hle⟩) hk
+  exact ⟨L, hL⟩
+
+/-- Let adaptation `W` be continuous on the full voltage ray `[c,∞)` and satisfy
+`W'(x) = a(bx-W(x))/(F(x)-W(x)+I(T(x)))` for `x > c`. Suppose `a ≥ 0`, `F` continuous,
+`F(x)-bx+I₀ > 0` for `x ≥ c`, and `W(x) ≤ bx`, `I(T(x)) ≥ I₀` for `x > c`. If eventually
+`F(x) ≥ α x^p` with `α > 0` and `p > 2`, the adaptation has a finite limit at infinite voltage.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, assumption (A2), §3, equation (6); derivative comparison derived here. -/
+theorem adaptation_limit {T W F I : ℝ → ℝ} {c a b I₀ α p : ℝ} (ha : 0 ≤ a) (hF : Continuous F)
+    (hG : ∀ x, c ≤ x → 0 < F x - b * x + I₀) (hw : ∀ x, c < x → W x ≤ b * x)
+    (hI : ∀ x, c < x → I₀ ≤ I (T x)) (hc : ContinuousOn W (Ici c))
+    (hd : ∀ x, c < x → HasDerivAt W (a * (b * x - W x) / (F x - W x + I (T x))) x)
+    (hα : 0 < α) (hp : 2 < p) (hg : ∀ᶠ x in atTop, α * x ^ p ≤ F x) :
+    ∃ L : ℝ, Tendsto W atTop (𝓝 L) := by
+  let q (x : ℝ) := F x - b * x + I₀
+  have hden (x : ℝ) (hx : c < x) : q x ≤ F x - W x + I (T x) := by
+    dsimp [q]; linarith [hw x hx, hI x hx]
+  have hn (x : ℝ) (hx : c < x) := mul_nonneg ha (sub_nonneg.mpr (hw x hx))
+  have hpos (x : ℝ) (hx : c < x) := div_nonneg (hn x hx) ((hG x hx.le).le.trans (hden x hx))
+  have hm : MonotoneOn W (Ici c) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Ici c) hc
+    · rw [interior_Ici]; exact fun x hx ↦ (hd x hx).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici]; intro x hx; rw [(hd x hx).deriv]; exact hpos x hx
+  have h0 := MathlibExt.Analysis.ODE.integrableOn_pow_div_affinePerturbation 0 hF hG hα
+    (by norm_num; linarith) hg
+  have h1 := MathlibExt.Analysis.ODE.integrableOn_pow_div_affinePerturbation 1 hF hG hα
+    (by norm_num; exact hp) hg
+  have hk : MeasureTheory.IntegrableOn (fun x ↦ a * b * (x / q x) - a * W c * (1 / q x))
+      (Ici c) := by
+    simpa only [q, pow_zero, pow_one] using (h1.const_mul (a * b)).sub (h0.const_mul (a * W c))
+  obtain ⟨L, hL, _⟩ := MathlibExt.Analysis.ODE.exists_tendsto_of_deriv_le_integrable hc hd
+    (k := fun x ↦ a * b * (x / q x) - a * W c * (1 / q x)) (fun x hx ↦ ⟨hpos x hx, by
+      calc
+        _ ≤ a * (b * x - W x) / q x := div_le_div_of_nonneg_left (hn x hx) (hG x hx.le) (hden x hx)
+        _ ≤ a * (b * x - W c) / q x := by
+          apply div_le_div_of_nonneg_right _ (hG x hx.le).le
+          exact mul_le_mul_of_nonneg_left (sub_le_sub_left (hm le_rfl hx.le hx.le) _) ha
+        _ = _ := by ring⟩) hk
+  exact ⟨L, hL⟩
 
 private theorem euler_step {F : ℝ → ℝ} {a b I₀ i h v w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hh : 0 < h) (hha : h * a ≤ 1) (hi : I₀ ≤ i) (hz : InSpikingZone F b I₀ v w) :

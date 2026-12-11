@@ -161,7 +161,8 @@ theorem integrableOn_pow_div_affinePerturbation {F : ℝ → ℝ} {c b k α p : 
   have hmaj : IntegrableOn (fun x : ℝ ↦ (α / 2)⁻¹ * x ^ ((j : ℝ) - p)) (Ioi R) :=
     (integrableOn_Ioi_rpow_of_lt (by linarith : (j : ℝ) - p < -1) hR₀).const_mul _
   refine ⟨Ioi R, Ioi_mem_atTop R, hmaj.mono_nonneg
-    ((hc.mono (fun x hx ↦ (hR x hx.le).2.1)).aestronglyMeasurable measurableSet_Ioi)
+    ((hc.mono (show Ioi R ⊆ Ici c from fun x hx ↦ (hR x hx.le).2.1)).aestronglyMeasurable
+      measurableSet_Ioi)
     (ae_restrict_of_forall_mem measurableSet_Ioi fun x hx ↦ div_nonneg
       (pow_nonneg (hR₀.trans hx).le _) (hpos x (hR x hx.le).2.1).le) ?_⟩
   apply ae_restrict_of_forall_mem measurableSet_Ioi
