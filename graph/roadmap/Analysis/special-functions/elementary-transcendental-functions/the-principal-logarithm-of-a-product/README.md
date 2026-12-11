@@ -13,4 +13,5 @@ The product formula compares the sum of the principal arguments of the two facto
 - [Branch values and the principal logarithm](branch-values-and-the-principal-logarithm.md)
 - [When the principal logarithm inverts the exponential](principal-logarithm-of-an-exponential.md)
 - [Derivative of a logarithm branch](derivative-of-a-logarithm-branch.md)
+- [The logarithmic increment along a path avoiding a point](the-logarithmic-increment-along-a-path-avoiding-a-point.md)
 - [Principal value of a complex power](principal-value-of-a-complex-power.md)
