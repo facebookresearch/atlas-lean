@@ -46,10 +46,10 @@ private abbrev Z := singularIntegralCoefficients.{u}
 private abbrev p := SSet.π₀.fromChainComplexXZero (T X) Z.{u}
 private abbrev fold := Sigma.desc (fun _ : (T X).π₀ => 𝟙 Z.{u})
 
-/-- **Reduced singular cochains from the augmented chain complex.** For an abelian group $G$,
-dualizing the augmented integral singular chains of $X$ with target $G$ gives the reduced
-cochain complex. Here index zero is $\operatorname{Hom}(\mathbb Z,G)$, in topological degree
-$-1$, and index $n+1$ is the group of ordinary singular $n$-cochains.
+/-- **Reduced singular cochains from the augmented chain complex.** Let $X$ be a topological
+space and $G$ an abelian group. Dualizing the augmented integral singular chains of $X$ with
+values in $G$ gives the reduced cochain complex. Index zero is $\operatorname{Hom}(\mathbb Z,G)$,
+in topological degree $-1$, and index $n+1$ is the group of ordinary singular $n$-cochains.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, p. 199. -/
@@ -64,8 +64,9 @@ online edition, §3.1, p. 199. -/
     rw [← Category.assoc, SSet.π₀.d_fromChainComplexXZero, zero_comp])
   (homCochainComplexFunctor AddCommGrpCat G).obj (op A)
 
-/-- **Reduced and ordinary singular cohomology agree in positive degrees.** For every abelian
-coefficient group $G$ and $n>0$, there is an isomorphism $\widetilde H^n(X;G)\cong H^n(X;G)$.
+/-- **Reduced and ordinary singular cohomology agree in positive degrees.** For every topological
+space $X$, abelian group $G$, and integer $n>0$, there is an isomorphism
+$\widetilde H^n(X;G)\cong H^n(X;G)$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, p. 199. -/
@@ -108,9 +109,9 @@ private theorem cocycle_ext {a b : (row G X).g.hom.ker}
   obtain ⟨x, rfl⟩ := TopCat.toSSetObj₀Equiv.symm.surjective s
   exact (ev G).injective (h x)
 
-/-- **Closed singular zero-cochains are functions on path components.** Taking the value of a
-closed $G$-valued zero-cochain at each point of $X$ induces an additive bijection with the
-functions $\pi_0(X)\to G$.
+/-- **Closed singular zero-cochains are functions on path components.** Let $X$ be a topological
+space and $G$ an abelian group. Evaluating a closed $G$-valued singular zero-cochain at points
+of $X$ gives an additive bijection with all functions $\pi_0(X)\to G$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, pp. 198–199. -/
