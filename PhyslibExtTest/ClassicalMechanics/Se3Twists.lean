@@ -19,10 +19,16 @@ namespace PhyslibExtTest.ClassicalMechanics.Se3Twists
 open ClassicalMechanics.RobotKinematics Matrix
 open scoped Matrix Matrix.Norms.Elementwise
 
--- Vee recovers both the angular and linear parts, including the last translation entry.
-example : twistVee (twistHatEquiv (Sum.elim ![1, 2, 3] ![4, 5, 6])) =
-    Sum.elim ![1, 2, 3] ![4, 5, 6] :=
-  twistHatEquiv.symm_apply_apply _
+-- Check the hat equivalence against the explicit angular matrix and all translation entries.
+example : (twistHatEquiv (Sum.elim ![1, 2, 3] ![4, 5, 6])).val =
+    fromBlocks (!![0, -3, 2; 3, 0, -1; -2, 1, 0] : Matrix (Fin 3) (Fin 3) ℝ)
+      (replicateCol Unit ![4, 5, 6]) 0 0 := by
+  change twistHat _ = _
+  ext (i | i) (j | j)
+  · fin_cases i <;> fin_cases j <;> norm_num [twistHat, velocityMatrix, crossProductMatrix]
+  · fin_cases i <;> norm_num [twistHat, velocityMatrix]
+  · simp [twistHat, velocityMatrix]
+  · simp [twistHat, velocityMatrix]
 
 -- A z-axis angular twist acting on an x-axis translation produces a y-axis translation.
 example : adMatrix (Sum.elim ![0, 0, 1] 0) *ᵥ (Sum.elim 0 ![1, 0, 0] : Twist) =

@@ -13,6 +13,8 @@ public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.RowCol
+public import MathlibExt.ControlTheory.Homogeneous
+public import Physlib.ClassicalMechanics.RigidBody.AngularVelocity
 public import PhyslibExt.ClassicalMechanics.So3CrossProduct
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Tactic.FinCases
@@ -57,6 +59,7 @@ by multiplying by the inverse on the right and left, respectively.
 
 namespace ClassicalMechanics.RobotKinematics
 
+open ControlTheory (homogeneousMatrix)
 open Matrix
 open scoped Matrix Matrix.Norms.Elementwise
 
@@ -99,8 +102,8 @@ def twistBracket (V W : Twist) : Twist :=
 
 /-- The twist hat maps the Lie bracket of twists to the commutator of their matrices.
 Source: Murray, Li and Sastry, *A Mathematical Introduction to Robotic Manipulation*,
-Appendix A, pp. 416–417, for the commutator; the coordinate identity is derived here
-using Lynch and Park, *Modern Robotics*, §8.2.2, (8.37)–(8.38). -/
+Appendix A, pp. 416–417, for the commutator; Lynch and Park, *Modern Robotics*, §8.2.2,
+p. 289, the calculation before Definition 8.3, for the coordinate identity. -/
 lemma twistHat_bracket (V W : Twist) :
     twistHat (twistBracket V W) = twistHat V * twistHat W - twistHat W * twistHat V := by
   have hso := MathlibExt.Physics.so3_crossProduct
@@ -124,18 +127,10 @@ lemma twistHat_bracket (V W : Twist) :
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- **Lie algebra se(3), spatial twists, and the twist Lie bracket.** The Lie algebra of
-rigid motions is the six-dimensional real Lie subalgebra of matrices `[[[ω], v], [0, 0]]`,
-where `[ω]` is the skew matrix of `ω`. The linear hat and vee bijection identifies these
-matrices with angular-first twists `(ω, v)`. For a `C¹` motion `T = [[R, p], [0, 1]]`, the
-space twist has matrix `T' * T⁻¹`, with blocks `R' * Rᵀ` and `p' - (R' * Rᵀ) *ᵥ p`, and
-the body twist has matrix `T⁻¹ * T'`, with blocks `Rᵀ * R'` and `Rᵀ *ᵥ p'`. The twist
-bracket is represented by the matrix commutator. For `(ω₁, v₁)`, its adjoint-algebra
-matrix is `[[[ω₁], 0], [[v₁], [ω₁]]]`, acting on `(ω₂, v₂)` by
-`(ω₁ × ω₂, ω₁ × v₂ + v₁ × ω₂)`.
-
-Source: Lynch and Park, *Modern Robotics*, §3.3.2, (3.68)–(3.72), and §8.2.2, Definition 8.3,
-(8.37)–(8.38). -/
+/-- **The Lie algebra se(3).** The real Lie subalgebra of `4 × 4` matrices `[[[ω], v], [0, 0]]`
+under the matrix commutator, given by the range of `twistHat`.
+Source: Murray, Li and Sastry, *A Mathematical Introduction to Robotic Manipulation*,
+Appendix A, §3.1, pp. 416–417. -/
 def se3 : LieSubalgebra ℝ Mat₄ where
   toSubmodule := LinearMap.range twistHat
   lie_mem' := by
@@ -180,7 +175,8 @@ def twistHatEquiv : Twist ≃ₗ[ℝ] se3 where
 /-- The vee map is the inverse linear bijection from `se3` to angular-first twists. -/
 def twistVee : se3 ≃ₗ[ℝ] Twist := twistHatEquiv.symm
 
-/-- The dimension of `se3` is six. Derived here from the hat bijection. -/
+/-- The dimension of `se3` is six. Source: Murray, Li and Sastry,
+*A Mathematical Introduction to Robotic Manipulation*, Appendix A, §3.1, p. 417. -/
 lemma finrank_se3 : Module.finrank ℝ se3 = 6 := by
   rw [← twistHatEquiv.finrank_eq]
   simp [Twist]
@@ -191,17 +187,16 @@ def adMatrix (V : Twist) : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) ℝ :=
   fromBlocks (crossProductMatrix (V ∘ Sum.inl)) 0
     (crossProductMatrix (V ∘ Sum.inr)) (crossProductMatrix (V ∘ Sum.inl))
 
-/-- The adjoint-algebra matrix acts on a twist by taking the Lie bracket with it. -/
+/-- The adjoint-algebra matrix acts on a twist by taking the Lie bracket with it.
+Source: Lynch and Park, *Modern Robotics*, §8.2.2, Definition 8.3, (8.37), and the
+vector calculation on p. 289. -/
 lemma adMatrix_mulVec (V W : Twist) : adMatrix V *ᵥ W = twistBracket V W := by
   simp [adMatrix, twistBracket, fromBlocks_mulVec, add_comm]
 
 /-! ## B. Space and body velocities -/
 
-/-- The homogeneous matrix `[[R, p], [0, 1]]`. It represents a rigid motion when `R` is a proper
-rotation. The ambient-matrix argument permits taking derivatives along rotation curves.
-Source: Lynch and Park, *Modern Robotics*, §3.3.2, (3.68). -/
-def homogeneousMatrix (R : Mat₃) (p : Vec₃) : Mat₄ :=
-  fromBlocks R (replicateCol Unit p) 0 1
+private lemma homogeneousMatrix_eq_blocks (R : Mat₃) (p : Vec₃) :
+    homogeneousMatrix R p = fromBlocks R (replicateCol Unit p) 0 1 := rfl
 
 private lemma homogeneousMatrix_inv (R : Rot₃) (p : Vec₃) :
     (homogeneousMatrix R.val p)⁻¹ = homogeneousMatrix R.valᵀ (-(R.valᵀ *ᵥ p)) := by
@@ -210,8 +205,8 @@ private lemma homogeneousMatrix_inv (R : Rot₃) (p : Vec₃) :
     (Matrix.mem_specialOrthogonalGroup_iff.mp R.property).1
   symm at h
   have ht : R.valᵀ * R.val = 1 := mul_eq_one_comm.mp h.symm
-  simp [homogeneousMatrix, fromBlocks_multiply, ← replicateCol_mulVec, ← replicateCol_add, ht,
-    fromBlocks_one]
+  simp [homogeneousMatrix_eq_blocks, fromBlocks_multiply, ← replicateCol_mulVec,
+    ← replicateCol_add, ht, fromBlocks_one]
 
 private lemma hasDerivAt_homogeneousMatrix {R : ℝ → Mat₃} {p : ℝ → Vec₃} {D : Mat₃}
     {v : Vec₃} {t : ℝ} (hR : HasDerivAt R D t) (hp : HasDerivAt p v t) :
@@ -238,6 +233,56 @@ See `bodyTwist_spec` for the rigid-motion identity.
 Source: Lynch and Park, *Modern Robotics*, §3.3.2, (3.69)–(3.71). -/
 noncomputable def bodyTwist (R : ℝ → Mat₃) (p : ℝ → Vec₃) (t : ℝ) : Twist :=
   Sum.elim (crossProductVee ((R t)ᵀ * deriv R t)) ((R t)ᵀ *ᵥ deriv p t)
+
+section RigidBodyBridge
+
+open Time
+
+attribute [local instance] Matrix.linftyOpNormedAddCommGroup Matrix.linftyOpNormedSpace
+
+/-- The ambient real-time matrix curve of a rigid body's orientation. -/
+private noncomputable def rigidBodyOrientationCurve (M : RigidBodyMotion 3) : ℝ → Mat₃ :=
+  fun τ => (M.orientation (toRealCLE.symm τ)).1
+
+private lemma deriv_rigidBodyOrientation (M : RigidBodyMotion 3) (t : Time)
+    (hR : DifferentiableAt ℝ (rigidBodyOrientationCurve M) (toRealCLE t)) :
+    ∂ₜ (fun s => (M.orientation s).1) t = deriv (rigidBodyOrientationCurve M) (toRealCLE t) := by
+  have hfun : (fun s => (M.orientation s).1) =
+      fun s => rigidBodyOrientationCurve M (toRealCLE s) := by
+    funext s
+    simp [rigidBodyOrientationCurve]
+  rw [hfun]
+  exact Time.deriv_comp_toRealCLE_of_hasDerivAt _ t _ hR.hasDerivAt
+
+private lemma rigidBodyOrientationCurve_at_time (M : RigidBodyMotion 3) (t : Time) :
+    rigidBodyOrientationCurve M (toRealCLE t) = (M.orientation t).1 := by
+  simp [rigidBodyOrientationCurve]
+
+/-- The angular coordinates of the space twist agree with Physlib's spatial angular velocity
+on the differentiable orientation curve of a rigid body. -/
+lemma spaceTwist_inl_eq_angularVelocity (M : RigidBodyMotion 3) (p : ℝ → Vec₃) (t : Time)
+    (hR : DifferentiableAt ℝ (fun τ => (M.orientation (toRealCLE.symm τ)).1) (toRealCLE t)) :
+    spaceTwist (fun τ => (M.orientation (toRealCLE.symm τ)).1) p (toRealCLE t) ∘ Sum.inl =
+      M.angularVelocity t := by
+  change spaceTwist (rigidBodyOrientationCurve M) p (toRealCLE t) ∘ Sum.inl = _
+  have hd := deriv_rigidBodyOrientation M t hR
+  funext i
+  simp only [Function.comp_apply, spaceTwist, Sum.elim_inl, RigidBodyMotion.angularVelocity_eq,
+    RigidBodyMotion.angularVelocityTensor_eq, hd, rigidBodyOrientationCurve_at_time]
+
+/-- The angular coordinates of the body twist agree with Physlib's body angular velocity
+on the differentiable orientation curve of a rigid body. -/
+lemma bodyTwist_inl_eq_bodyAngularVelocity (M : RigidBodyMotion 3) (p : ℝ → Vec₃) (t : Time)
+    (hR : DifferentiableAt ℝ (fun τ => (M.orientation (toRealCLE.symm τ)).1) (toRealCLE t)) :
+    bodyTwist (fun τ => (M.orientation (toRealCLE.symm τ)).1) p (toRealCLE t) ∘ Sum.inl =
+      M.bodyAngularVelocity t := by
+  change bodyTwist (rigidBodyOrientationCurve M) p (toRealCLE t) ∘ Sum.inl = _
+  have hd := deriv_rigidBodyOrientation M t hR
+  funext i
+  simp only [Function.comp_apply, bodyTwist, Sum.elim_inl, RigidBodyMotion.bodyAngularVelocity_eq,
+    RigidBodyMotion.bodyAngularVelocityTensor_eq, hd, rigidBodyOrientationCurve_at_time]
+
+end RigidBodyBridge
 
 section Curves
 
@@ -279,7 +324,7 @@ lemma spaceTwist_spec (hU : IsOpen U) (hR : ContDiffOn ℝ 1 R U)
   have hinv := homogeneousMatrix_inv (⟨R t, hSO t ht⟩ : Rot₃) (p t)
   change (homogeneousMatrix (R t) (p t))⁻¹ = _ at hinv
   rw [hhat, deriv_motion hU hR hp ht, hinv]
-  simp [velocityMatrix, homogeneousMatrix, fromBlocks_multiply, ← replicateCol_mulVec,
+  simp [velocityMatrix, homogeneousMatrix_eq_blocks, fromBlocks_multiply, ← replicateCol_mulVec,
     ← replicateCol_add, mulVec_neg, mulVec_mulVec, sub_eq_add_neg, add_comm]
 
 /-- On the open time domain of a `C¹` rigid motion, the body twist hat is `T⁻¹ * T'` and
@@ -300,7 +345,7 @@ lemma bodyTwist_spec (hU : IsOpen U) (hR : ContDiffOn ℝ 1 R U)
   have hinv := homogeneousMatrix_inv (⟨R t, hSO t ht⟩ : Rot₃) (p t)
   change (homogeneousMatrix (R t) (p t))⁻¹ = _ at hinv
   rw [hhat, deriv_motion hU hR hp ht, hinv]
-  simp [velocityMatrix, homogeneousMatrix, fromBlocks_multiply, ← replicateCol_mulVec]
+  simp [velocityMatrix, homogeneousMatrix_eq_blocks, fromBlocks_multiply, ← replicateCol_mulVec]
 
 end Curves
 
