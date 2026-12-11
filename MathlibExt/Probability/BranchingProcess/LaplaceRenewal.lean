@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Probability.Moments.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -144,8 +145,8 @@ theorem tendsto_binary_renewal_residue {A L : ℝ → ℝ} {ν d : ℝ} (hν : 0
   let D (h : ℝ) := h⁻¹ * (L (ν + h) - L ν)
   have hD : Tendsto D (𝓝[>] 0) (𝓝 d) := hL.tendsto_slope_zero_right
   have hshift : Tendsto (fun h : ℝ => ν + h) (𝓝[>] 0) (𝓝 ν) := by
-    simpa only [add_zero] using tendsto_const_nhds.add
-      (nhdsWithin_le_nhds : Tendsto (fun h : ℝ => h) (𝓝[>] 0) (𝓝 0))
+    have hi : Tendsto (fun h : ℝ => h) (𝓝[>] 0) (𝓝 0) := continuousWithinAt_id
+    simpa only [add_zero] using hi.const_add ν
   have hquot := ((hA.tendsto.comp hshift).mul (hL.continuousAt.tendsto.comp hshift)).neg.div
     (hshift.mul (tendsto_const_nhds.mul hD)) (mul_ne_zero hν.ne' (mul_ne_zero two_ne_zero hd.ne))
   have hval : -(A ν * L ν) / (ν * (2 * d)) = -A ν / (4 * ν * d) := by
