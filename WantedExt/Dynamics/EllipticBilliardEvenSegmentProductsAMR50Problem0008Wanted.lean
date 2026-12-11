@@ -19,7 +19,7 @@ caustic contact point `P''_i` of the side `P_i P_{i+1}` cuts it into `l_i = |P''
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Dynamics.EllipticBilliardPonceletShared
+public import MathlibExt.Dynamics.EllipticBilliardPonceletShared
 
 @[expose] public section
 
@@ -28,12 +28,12 @@ namespace MathlibExt.Dynamics.EllipticBilliardEvenSegmentProductsAMR50Problem000
 /-!
 Source: D. Reznik, R. Garcia and J. Koiller, Eighty New Invariants of N-Periodics in the Elliptic
 Billiard, arXiv:2004.12497v11 (2020; Arnold Math. J. 7 (2021), 341-355), Table 2, invariant k₁₁₇.
-UnsolvedMath record UM-05100008 (`AMR-050-0008`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-05100008 (`AMR-050-0008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The table is the ellipse `x²/a² + y²/b² = 1`, `0 < b < a`, in standard position (the invariant is
 unchanged by isometries); the caustic is the confocal ellipse `x²/(a² - λ) + y²/(b² - λ) = 1`, `0 <
 λ < b²`; the Poncelet family is the set of `N`-periodic orbits with turning number one
-(`PonceletOrbit a b λ N` of `WantedExt/Dynamics/EllipticBilliardPonceletShared.lean`: vertices `(a
+(`PonceletOrbit a b λ N` of `MathlibExt/Dynamics/EllipticBilliardPonceletShared.lean`: vertices `(a
 cos tᵢ, b sin tᵢ)` with `t` strictly increasing and `t (i + N) = t i + 2π`, every side touching the
 caustic at an interior point `P''_i`). `l_i = |P''_i - P_i|`, `r_i = |P_{i+1} - P''_i|`, sums and
 products over one period `i < N`. `N ≥ 3` excludes the degenerate two-periodic orbits along the

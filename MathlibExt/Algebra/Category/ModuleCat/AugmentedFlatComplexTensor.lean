@@ -33,7 +33,7 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct
 
-universe u v w
+universe u v w t
 
 namespace ModuleCat
 
@@ -68,27 +68,27 @@ section Augmentation
 variable (Q : ChainComplex (ModuleCat.{v} R) ℕ) (X : ModuleCat.{v} R)
   (π : Q ⟶ (ChainComplex.single₀ (ModuleCat.{v} R)).obj X) [QuasiIso π]
 
+/-- For a commutative ring `R`, a chain map `φ : C ⟶ single₀ Y` from an `ℕ`-indexed
+(nonnegative) chain complex `C` of `R`-modules to an `R`-module `Y` placed in degree `0` is a
+quasi-isomorphism in degree `0` exactly when `C.X 1 ⟶ C.X 0 ⟶ Y`, given by `C.d 1 0` and
+`φ.f 0`, is exact and `φ.f 0` is surjective. -/
+private theorem quasiIsoAt_zero_single₀_iff {C : ChainComplex (ModuleCat.{t} R) ℕ}
+    {Y : ModuleCat.{t} R} (φ : C ⟶ (ChainComplex.single₀ (ModuleCat.{t} R)).obj Y) :
+    QuasiIsoAt φ 0 ↔
+      Function.Exact (C.d 1 0).hom (φ.f 0).hom ∧ Function.Surjective (φ.f 0).hom := by
+  rw [ChainComplex.quasiIsoAt₀_iff, ShortComplex.quasiIso_iff_of_zeros' _
+    (C.shape 0 0 (by simp [ComplexShape.down_Rel]))
+    (HomologicalComplex.single_obj_d (ComplexShape.down ℕ) 0 Y 1 0)
+    (HomologicalComplex.single_obj_d (ComplexShape.down ℕ) 0 Y 0 0),
+    ShortComplex.ShortExact.moduleCat_exact_iff_function_exact, ModuleCat.epi_iff_surjective]
+  rfl
 
 private theorem augmentation_exact :
-    Function.Exact (Q.d 1 0).hom (π.f 0).hom := by
-  have h := (ShortComplex.quasiIso_iff_of_zeros'
-    ((HomologicalComplex.shortComplexFunctor' (ModuleCat.{v} R)
-      (ComplexShape.down ℕ) 1 0 0).map π)
-    (Q.shape 0 0 (by simp [ComplexShape.down_Rel]))
-    (HomologicalComplex.single_obj_d (ComplexShape.down ℕ) 0 X 1 0)
-    (HomologicalComplex.single_obj_d (ComplexShape.down ℕ) 0 X 0 0)).mp
-      ((ChainComplex.quasiIsoAt₀_iff π).mp inferInstance)
-  exact (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp h.1
+    Function.Exact (Q.d 1 0).hom (π.f 0).hom :=
+  ((quasiIsoAt_zero_single₀_iff R π).mp inferInstance).1
 
-private theorem augmentation_surjective : Function.Surjective (π.f 0).hom := by
-  have h := (ShortComplex.quasiIso_iff_of_zeros'
-    ((HomologicalComplex.shortComplexFunctor' (ModuleCat.{v} R)
-      (ComplexShape.down ℕ) 1 0 0).map π)
-    (Q.shape 0 0 (by simp [ComplexShape.down_Rel]))
-    (HomologicalComplex.single_obj_d (ComplexShape.down ℕ) 0 X 1 0)
-    (HomologicalComplex.single_obj_d (ComplexShape.down ℕ) 0 X 0 0)).mp
-      ((ChainComplex.quasiIsoAt₀_iff π).mp inferInstance)
-  exact (ModuleCat.epi_iff_surjective _).mp h.2
+private theorem augmentation_surjective : Function.Surjective (π.f 0).hom :=
+  ((quasiIsoAt_zero_single₀_iff R π).mp inferInstance).2
 
 include X π in
 private theorem positive_exact (n : ℕ) :
@@ -109,11 +109,8 @@ private theorem differential_range_flat (n : ℕ) :
     Module.Flat R (LinearMap.range (Q.d (n + 1) n).hom) := by
   induction n with
   | zero =>
-      let : Module.Flat R (((ChainComplex.single₀ (ModuleCat.{v} R)).obj X).X 0) := by
-        exact Module.Flat.of_linearEquiv
-          (HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ) 0 X).toLinearEquiv
       have : Module.Flat R (LinearMap.ker (π.f 0).hom) :=
-        Module.Flat.kernel_of_surjective (π.f 0).hom
+        Module.Flat.kernel_of_surjective (show Q.X 0 →ₗ[R] X from (π.f 0).hom)
           (augmentation_surjective R Q X π)
       exact Module.Flat.of_linearEquiv
         (LinearEquiv.ofEq _ _ (augmentation_exact R Q X π).linearMap_ker_eq.symm)
@@ -171,34 +168,18 @@ private theorem positive_tensor_exact (n : ℕ) :
   have hι : Function.Injective ((LinearMap.range g).subtype.lTensor M) := by
     cases n with
     | zero =>
-        let : Module.Flat R (((ChainComplex.single₀ (ModuleCat.{v} R)).obj X).X 0) := by
-          exact Module.Flat.of_linearEquiv
-            (HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ) 0 X).toLinearEquiv
-        have he := (augmentation_exact R Q X π).linearMap_ker_eq
-        let e := LinearEquiv.ofEq (LinearMap.range g) (LinearMap.ker (π.f 0).hom) he.symm
-        have hi := LinearMap.lTensor_injective_of_exact_of_flat
-          (π.f 0).hom (augmentation_surjective R Q X π)
-          (LinearMap.ker (π.f 0).hom).subtype
-          (LinearMap.ker (π.f 0).hom).subtype_injective
-          (LinearMap.exact_subtype_ker_map (π.f 0).hom) M
-        have hsub : (LinearMap.ker (π.f 0).hom).subtype.comp e.toLinearMap =
-            (LinearMap.range g).subtype := by ext x; rfl
-        rw [← hsub, LinearMap.lTensor_comp]
-        exact hi.comp (e.lTensor M).injective
+        let k : Q.X 0 →ₗ[R] X := (π.f 0).hom
+        refine LinearMap.lTensor_injective_of_exact_of_flat k (augmentation_surjective R Q X π)
+          (LinearMap.range g).subtype (LinearMap.range g).subtype_injective ?_ M
+        rw [LinearMap.exact_iff, Submodule.range_subtype]
+        exact (augmentation_exact R Q X π).linearMap_ker_eq
     | succ n =>
         let h := (Q.d (n + 1) n).hom
         let : Module.Flat R (LinearMap.range h) := differential_range_flat R Q X π n
-        have he := (positive_exact R Q X π n).linearMap_ker_eq
-        let e := LinearEquiv.ofEq (LinearMap.range g) (LinearMap.ker h.rangeRestrict)
-          (he.symm.trans h.ker_rangeRestrict.symm)
-        have hi := LinearMap.lTensor_injective_of_exact_of_flat h.rangeRestrict
-          h.surjective_rangeRestrict (LinearMap.ker h.rangeRestrict).subtype
-          (LinearMap.ker h.rangeRestrict).subtype_injective
-          (LinearMap.exact_subtype_ker_map h.rangeRestrict) M
-        have hsub : (LinearMap.ker h.rangeRestrict).subtype.comp e.toLinearMap =
-            (LinearMap.range g).subtype := by ext x; rfl
-        rw [← hsub, LinearMap.lTensor_comp]
-        exact hi.comp (e.lTensor M).injective
+        exact LinearMap.lTensor_injective_of_exact_of_flat h.rangeRestrict
+          h.surjective_rangeRestrict (LinearMap.range g).subtype
+          (LinearMap.range g).subtype_injective
+          (positive_exact R Q X π n).linearMap_rangeRestrict M
   exact tensor_exact_of_flat_kernel_quotient R
     (Q.d (n + 2) (n + 1)).hom g (positive_exact R Q X π n) M hι
 
@@ -212,27 +193,13 @@ theorem augmentedFlatComplexTensorAugmentation_quasiIso :
   refine ⟨fun n => ?_⟩
   cases n with
   | zero =>
-      rw [ChainComplex.quasiIsoAt₀_iff]
-      apply (ShortComplex.quasiIso_iff_of_zeros'
-        ((HomologicalComplex.shortComplexFunctor' (ModuleCat.{max v w} R)
-          (ComplexShape.down ℕ) 1 0 0).map τ)
-        ((TQ).shape 0 0 (by simp [ComplexShape.down_Rel]))
-        (HomologicalComplex.single_obj_d (ComplexShape.down ℕ) 0 ((F).obj X) 1 0)
-        (HomologicalComplex.single_obj_d (ComplexShape.down ℕ) 0 ((F).obj X) 0 0)).mpr
-      constructor
-      · rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
-        change Function.Exact ((TQ).d 1 0).hom (τ.f 0).hom
-        change Function.Exact ((TQ).d 1 0).hom
-          ((augmentedFlatComplexTensorAugmentation R Q X π M).f 0).hom
-        rw [augmentedFlatComplexTensorAugmentation_f_zero]
+      refine (quasiIsoAt_zero_single₀_iff R
+        (augmentedFlatComplexTensorAugmentation R Q X π M)).mpr ⟨?_, ?_⟩
+      · rw [augmentedFlatComplexTensorAugmentation_f_zero]
         change Function.Exact ((Q.d 1 0).hom.lTensor M) ((π.f 0).hom.lTensor M)
         exact lTensor_exact M (augmentation_exact R Q X π)
           (augmentation_surjective R Q X π)
-      · rw [ModuleCat.epi_iff_surjective]
-        change Function.Surjective (τ.f 0).hom
-        change Function.Surjective
-          ((augmentedFlatComplexTensorAugmentation R Q X π M).f 0).hom
-        rw [augmentedFlatComplexTensorAugmentation_f_zero]
+      · rw [augmentedFlatComplexTensorAugmentation_f_zero]
         change Function.Surjective ((π.f 0).hom.lTensor M)
         exact LinearMap.lTensor_surjective M (augmentation_surjective R Q X π)
   | succ n =>

@@ -76,6 +76,34 @@ def HasAntitoneLikelihoodRatioOn (L : ℕ → ℝ → ℝ) (S : Set ℝ) : Prop 
     ∀ ⦃n m : ℕ⦄, n ≤ m → ∀ ⦃θ θ' : ℝ⦄, θ ∈ S → θ' ∈ S → θ ≤ θ' →
       L n θ * L m θ' ≤ L m θ * L n θ'
 
+/-- Cross-multiplied tail comparison behind the posterior orderings. Let `a b : ℝ → ℝ` be
+`μ`-integrable, with `μ` carried by `S` (`μ Sᶜ = 0`), and suppose `b y * a x ≤ a y * b x`
+whenever `y ≤ x` lie in `S`. Then for every threshold `t`,
+`(∫_{θ > t} a dμ) (∫ b dμ) ≤ (∫_{θ > t} b dμ) (∫ a dμ)`. -/
+private lemma setIntegral_Ioi_mul_integral_le_of_mul_le {μ : Measure ℝ} {S : Set ℝ}
+    (hμS : μ Sᶜ = 0) {a b : ℝ → ℝ} (ha : Integrable a μ) (hb : Integrable b μ)
+    (h : ∀ y ∈ S, ∀ x ∈ S, y ≤ x → b y * a x ≤ a y * b x) (t : ℝ) :
+    (∫ θ in Ioi t, a θ ∂μ) * ∫ θ, b θ ∂μ ≤ (∫ θ in Ioi t, b θ ∂μ) * ∫ θ, a θ ∂μ := by
+  have hS : ∀ᵐ θ ∂μ, θ ∈ S := mem_ae_iff.mpr hμS
+  set A : Set ℝ := Ioi t
+  -- for a.e. `y ≤ t`: `b y ∫_A a ≤ a y ∫_A b`
+  have hy : ∀ᵐ y ∂μ.restrict Aᶜ,
+      (∫ θ in A, a θ ∂μ) * b y ≤ (∫ θ in A, b θ ∂μ) * a y := by
+    filter_upwards [ae_restrict_mem₀ measurableSet_Ioi.compl.nullMeasurableSet,
+      ae_restrict_of_ae hS] with y hyA hyS
+    rw [mul_comm, mul_comm _ (a y), ← integral_const_mul, ← integral_const_mul]
+    refine setIntegral_mono_ae_restrict (ha.integrableOn.const_mul _)
+      (hb.integrableOn.const_mul _) ?_
+    filter_upwards [ae_restrict_mem₀ measurableSet_Ioi.nullMeasurableSet,
+      ae_restrict_of_ae hS] with x hxA hxS
+    have hyx : y ≤ x := (not_lt.mp hyA).trans (le_of_lt hxA)
+    exact h y hyS x hxS hyx
+  have hint2 := setIntegral_mono_ae_restrict (hb.integrableOn.const_mul _)
+    (ha.integrableOn.const_mul _) hy
+  rw [integral_const_mul, integral_const_mul] at hint2
+  rw [← integral_add_compl measurableSet_Ioi ha, ← integral_add_compl measurableSet_Ioi hb]
+  nlinarith [hint2]
+
 /-- **Posterior stochastic ordering, cross-multiplied form** (Milgrom 1981, Prop. 1). If the
 family `L` has a monotone likelihood ratio on a set `S` carrying the prior `μ`
 (`μ Sᶜ = 0`), and every `L n` is `μ`-integrable, then for `n ≤ m` and every threshold `t`,
@@ -84,28 +112,9 @@ theorem setIntegral_Ioi_mul_integral_le_of_hasMLR {μ : Measure ℝ}
     {L : ℕ → ℝ → ℝ} {S : Set ℝ} (hμS : μ Sᶜ = 0)
     (hL : HasMonotoneLikelihoodRatioOn L S) (hint : ∀ n, Integrable (L n) μ)
     {n m : ℕ} (hnm : n ≤ m) (t : ℝ) :
-    (∫ θ in Ioi t, L n θ ∂μ) * ∫ θ, L m θ ∂μ ≤ (∫ θ in Ioi t, L m θ ∂μ) * ∫ θ, L n θ ∂μ := by
-  have hS : ∀ᵐ θ ∂μ, θ ∈ S := mem_ae_iff.mpr hμS
-  set A : Set ℝ := Ioi t
-  have hsplit : ∀ k, ∫ θ, L k θ ∂μ = (∫ θ in A, L k θ ∂μ) + ∫ θ in Aᶜ, L k θ ∂μ := fun k =>
-    (integral_add_compl measurableSet_Ioi (hint k)).symm
-  -- for a.e. `y ≤ t`: `L m y ∫_A L n ≤ L n y ∫_A L m`
-  have hy : ∀ᵐ y ∂μ.restrict Aᶜ,
-      (∫ θ in A, L n θ ∂μ) * L m y ≤ (∫ θ in A, L m θ ∂μ) * L n y := by
-    filter_upwards [ae_restrict_mem₀ measurableSet_Ioi.compl.nullMeasurableSet,
-      ae_restrict_of_ae hS] with y hyA hyS
-    rw [mul_comm, mul_comm _ (L n y), ← integral_const_mul, ← integral_const_mul]
-    refine setIntegral_mono_ae_restrict ((hint n).integrableOn.const_mul _)
-      ((hint m).integrableOn.const_mul _) ?_
-    filter_upwards [ae_restrict_mem₀ measurableSet_Ioi.nullMeasurableSet,
-      ae_restrict_of_ae hS] with x hxA hxS
-    have hyx : y ≤ x := (not_lt.mp hyA).trans (le_of_lt hxA)
-    exact hL.2 hnm hyS hxS hyx
-  have hint2 := setIntegral_mono_ae_restrict ((hint m).integrableOn.const_mul _)
-    ((hint n).integrableOn.const_mul _) hy
-  rw [integral_const_mul, integral_const_mul] at hint2
-  rw [hsplit m, hsplit n]
-  nlinarith [hint2]
+    (∫ θ in Ioi t, L n θ ∂μ) * ∫ θ, L m θ ∂μ ≤ (∫ θ in Ioi t, L m θ ∂μ) * ∫ θ, L n θ ∂μ :=
+  setIntegral_Ioi_mul_integral_le_of_mul_le hμS (hint n) (hint m)
+    (fun _ hy _ hx hyx => hL.2 hnm hy hx hyx) t
 
 /-- **Posterior stochastic ordering for an antitone likelihood ratio, cross-multiplied form.**
 Under the hypotheses of `setIntegral_Ioi_mul_integral_le_of_hasMLR` with the reversed ratio
@@ -115,27 +124,9 @@ theorem setIntegral_Ioi_mul_integral_le_of_hasAntitoneLR {μ : Measure ℝ}
     {L : ℕ → ℝ → ℝ} {S : Set ℝ} (hμS : μ Sᶜ = 0)
     (hL : HasAntitoneLikelihoodRatioOn L S) (hint : ∀ n, Integrable (L n) μ)
     {n m : ℕ} (hnm : n ≤ m) (t : ℝ) :
-    (∫ θ in Ioi t, L m θ ∂μ) * ∫ θ, L n θ ∂μ ≤ (∫ θ in Ioi t, L n θ ∂μ) * ∫ θ, L m θ ∂μ := by
-  have hS : ∀ᵐ θ ∂μ, θ ∈ S := mem_ae_iff.mpr hμS
-  set A : Set ℝ := Ioi t
-  have hsplit : ∀ k, ∫ θ, L k θ ∂μ = (∫ θ in A, L k θ ∂μ) + ∫ θ in Aᶜ, L k θ ∂μ := fun k =>
-    (integral_add_compl measurableSet_Ioi (hint k)).symm
-  have hy : ∀ᵐ y ∂μ.restrict Aᶜ,
-      (∫ θ in A, L m θ ∂μ) * L n y ≤ (∫ θ in A, L n θ ∂μ) * L m y := by
-    filter_upwards [ae_restrict_mem₀ measurableSet_Ioi.compl.nullMeasurableSet,
-      ae_restrict_of_ae hS] with y hyA hyS
-    rw [mul_comm, mul_comm _ (L m y), ← integral_const_mul, ← integral_const_mul]
-    refine setIntegral_mono_ae_restrict ((hint m).integrableOn.const_mul _)
-      ((hint n).integrableOn.const_mul _) ?_
-    filter_upwards [ae_restrict_mem₀ measurableSet_Ioi.nullMeasurableSet,
-      ae_restrict_of_ae hS] with x hxA hxS
-    have hyx : y ≤ x := (not_lt.mp hyA).trans (le_of_lt hxA)
-    exact hL.2 hnm hyS hxS hyx
-  have hint2 := setIntegral_mono_ae_restrict ((hint n).integrableOn.const_mul _)
-    ((hint m).integrableOn.const_mul _) hy
-  rw [integral_const_mul, integral_const_mul] at hint2
-  rw [hsplit m, hsplit n]
-  nlinarith [hint2]
+    (∫ θ in Ioi t, L m θ ∂μ) * ∫ θ, L n θ ∂μ ≤ (∫ θ in Ioi t, L n θ ∂μ) * ∫ θ, L m θ ∂μ :=
+  setIntegral_Ioi_mul_integral_le_of_mul_le hμS (hint m) (hint n)
+    (fun _ hy _ hx hyx => hL.2 hnm hy hx hyx) t
 
 /-- Posterior probability of `{θ > t}` after observing `n`, by Bayes' formula for the prior
 `μ` and likelihood `L`: `(∫_{θ > t} L n θ dμ) / ∫ L n θ dμ`. Meaningful when the marginal
@@ -203,26 +194,17 @@ theorem poissonLik_hasMLR {lam : ℝ → ℝ} {S : Set ℝ} (hmono : MonotoneOn 
 ratio on `S`. -/
 theorem poissonLik_hasAntitoneLR {lam : ℝ → ℝ} {S : Set ℝ} (hanti : AntitoneOn lam S)
     (hnn : ∀ θ ∈ S, 0 ≤ lam θ) : HasAntitoneLikelihoodRatioOn (poissonLik lam) S := by
-  have hnn' : ∀ n θ, θ ∈ S → 0 ≤ poissonLik lam n θ := fun n θ hθ => by
-    have hlam := hnn θ hθ
-    unfold poissonLik
-    exact div_nonneg (mul_nonneg (exp_nonneg _) (pow_nonneg hlam _)) (Nat.cast_nonneg _)
-  refine ⟨hnn', ?_⟩
-  intro n m hnm θ θ' hθ hθ' hle
-  have hb := hnn θ' hθ'
-  have hba := hanti hθ hθ' hle
-  have key : lam θ ^ n * lam θ' ^ m ≤ lam θ ^ m * lam θ' ^ n := by
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hnm
-    rw [pow_add, pow_add]
-    have h1 := pow_le_pow_left₀ hb hba k
-    have h2 : 0 ≤ lam θ ^ n * lam θ' ^ n := by have := hb.trans hba; positivity
-    nlinarith
-  unfold poissonLik
-  calc exp (-lam θ) * lam θ ^ n / n ! * (exp (-lam θ') * lam θ' ^ m / m !)
-      = exp (-lam θ) * exp (-lam θ') / (m ! * n !) * (lam θ ^ n * lam θ' ^ m) := by ring
-    _ ≤ exp (-lam θ) * exp (-lam θ') / (m ! * n !) * (lam θ ^ m * lam θ' ^ n) :=
-        mul_le_mul_of_nonneg_left key (by positivity)
-    _ = exp (-lam θ) * lam θ ^ m / m ! * (exp (-lam θ') * lam θ' ^ n / n !) := by ring
+  -- reflect the parameter: `θ ↦ lam (-θ)` is nonnegative and monotone on `{θ | -θ ∈ S}`
+  have h := poissonLik_hasMLR (lam := fun θ => lam (-θ)) (S := {θ | -θ ∈ S})
+    (fun x hx y hy hxy => hanti hy hx (neg_le_neg hxy)) (fun θ hθ => hnn (-θ) hθ)
+  have hrefl : ∀ n θ, poissonLik (fun θ => lam (-θ)) n (-θ) = poissonLik lam n θ := by
+    simp [poissonLik]
+  refine ⟨fun n θ hθ => ?_, fun n m hnm θ θ' hθ hθ' hle => ?_⟩
+  · simpa [hrefl] using h.1 n (-θ) (by simpa using hθ)
+  · have h' := h.2 hnm (θ := -θ') (θ' := -θ) (by simpa using hθ') (by simpa using hθ)
+      (neg_le_neg hle)
+    rw [hrefl, hrefl, hrefl, hrefl] at h'
+    rwa [mul_comm (poissonLik lam n θ), mul_comm (poissonLik lam m θ)]
 
 /-- Binomial likelihood with `N` trials and parameter-dependent success probability `p θ`:
 `L n θ = C(N, n) p θ ^ n (1 - p θ) ^ (N - n)` (zero for `n > N`, since `C(N, n) = 0`). -/

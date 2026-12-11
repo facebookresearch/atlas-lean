@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.PeriodicGroupSimpleEmbeddingKourovka11Problem10
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.106 (R.
-Phillips). UnsolvedMath record UM-00700798 (`KOU-11.106`), dataset ulamai/UnsolvedMath v1.8.0.
+Phillips). UnsolvedMath record UM-00700798 (`KOU-11.106`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Periodic means that every element has finite order; the given group and the simple periodic group
 are taken in `Type`, and an embedding is an injective homomorphism.

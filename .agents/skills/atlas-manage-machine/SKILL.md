@@ -1,6 +1,6 @@
 ---
 name: atlas-manage-machine
-description: Run one machine of an ATLAS agent fleet. Start one agent per task or pull request, wake it when its pull request changes, keep the machine within its limits, clean up after merges, and hand over before your memory fills. Use when an orchestrator puts you in charge of a machine.
+description: Use when an orchestrator puts you in charge of one machine of an ATLAS agent fleet.
 ---
 
 # Manage one machine
@@ -15,10 +15,10 @@ finishing a turn, a message, your timer); never wait in a loop.
 
 1. Read your status files, not your memory.
 2. Wake the agent that owns each pull request that changed (a review, a new
-   commit, a failed check, a removal from the merge queue). When a pull
-   request merges or closes, note the result, keep any work that was never
-   pushed, then delete the agent's working copy and stop the processes it
-   started (check that each one is still the agent's before stopping it).
+   commit, a failed check, a drop from a batch). When a pull request merges or
+   closes, note the result, keep any work that was never pushed, then delete the
+   agent's working copy and stop the processes it started (check that each one
+   is still the agent's before stopping it).
 3. Fill free slots: first what the orchestrator asked for; then pull
    requests just marked ready, which reviewers should pick up within minutes;
    then new work from your share.
@@ -27,7 +27,9 @@ finishing a turn, a message, your timer); never wait in a loop.
 ## Agents
 
 - One author per task and one reviewer per pull request; each keeps it until
-  it merges. Never start a second agent on the same thing.
+  it merges. Never start a second agent on the same thing, except a second
+  reviewer where step 1 of [atlas-review-pr](../atlas-review-pr/SKILL.md)
+  allows one; never a second author on a task.
 - Give each agent a short prompt: the skill to follow, the task or pull
   request, and the commit you saw.
 - Agents don't start helpers of their own: model quotas and session limits
@@ -61,7 +63,7 @@ successor; agents keep their tasks.
 
 ## Don't
 
-Don't push, close, label or dequeue pull requests yourself unless your
+Don't push, close or label pull requests yourself unless your
 instructions say so, and never work around a tool that refuses. Contact the
 orchestrator only for real problems: setup, access, limits, a tool bug, an
 agent posting something wrong, or a policy question.

@@ -259,30 +259,6 @@ lemma activeBCWeight_configSplit_symm
   rw [activeGraphRestrict_configSplit_symm]
   ring
 
-lemma activeBCZ_eq_of_le_sup_boundaryClique
-    (hGH : G <= H)
-    (habsorb : H <= G ⊔ boundaryCliqueGraph boundary)
-    (p q : Real) :
-    activeBCZ H (boundaryCliqueGraph boundary) (fun _ => p) q =
-      activeBCZ G (boundaryCliqueGraph boundary) (fun _ => p) q := by
-  unfold activeBCZ
-  rw [← Equiv.sum_comp (activeGraphConfigSplitEquiv G H hGH).symm,
-    Fintype.sum_prod_type]
-  simp_rw [activeBCWeight_configSplit_symm G H boundary hGH habsorb]
-  calc
-    (∑ rho : ConfigSpace G.edgeSet,
-      ∑ xi : ConfigSpace (AddedEdge G H),
-        (∏ e : AddedEdge G H, if xi e then p else 1 - p) *
-          activeBCWeight G (boundaryCliqueGraph boundary) (fun _ => p) q rho) =
-      ∑ rho : ConfigSpace G.edgeSet,
-        (∑ xi : ConfigSpace (AddedEdge G H),
-          ∏ e : AddedEdge G H, if xi e then p else 1 - p) *
-          activeBCWeight G (boundaryCliqueGraph boundary) (fun _ => p) q rho := by
-        apply Finset.sum_congr rfl
-        intro rho _
-        rw [Finset.sum_mul]
-    _ = _ := by rw [addedBernoulliWeight_sum G H]; simp
-
 lemma activeBCNumer_eq_of_le_sup_boundaryClique
     (hGH : G <= H)
     (habsorb : H <= G ⊔ boundaryCliqueGraph boundary)
@@ -312,6 +288,15 @@ lemma activeBCNumer_eq_of_le_sup_boundaryClique
         intro xi _
         ring
     _ = _ := by rw [addedBernoulliWeight_sum G H]; simp
+
+lemma activeBCZ_eq_of_le_sup_boundaryClique
+    (hGH : G <= H)
+    (habsorb : H <= G ⊔ boundaryCliqueGraph boundary)
+    (p q : Real) :
+    activeBCZ H (boundaryCliqueGraph boundary) (fun _ => p) q =
+      activeBCZ G (boundaryCliqueGraph boundary) (fun _ => p) q := by
+  rw [← activeBCNumer_one H, ← activeBCNumer_one G]
+  exact activeBCNumer_eq_of_le_sup_boundaryClique G H boundary hGH habsorb p q (fun _ => 1)
 
 /-- If `G ≤ H ≤ G ⊔ K_∂`, the boundary-wired expectation of a function of `E(G)` is the same on `H`
 as on `G`. -/
