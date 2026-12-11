@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Norms of bounded linear functionals on Hilbert spaces
 
 Through the Riesz representation a bounded linear functional on a Hilbert space behaves like a
-vector. Two exercises from Axler's §8B use this:
+vector. Two consequences:
 
 * every functional on a nonzero Hilbert space attains its norm on some nonzero vector, while on
   $\ell^1$ the functional $f\mapsto\sum_k(1-1/(k+2))f_k$ never does;
@@ -105,8 +105,8 @@ private theorem norm_wtFunctional : ‖wtFunctional‖ = 1 := by
 real summable sequences, the bounded linear functional $\varphi(f)=\sum_{k\ge0}(1-1/(k+2))f_k$
 satisfies $|\varphi(f)|<\|\varphi\|\,\|f\|$ for every nonzero $f$; here $\|\varphi\|=1$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §8B, Exercise 23(a),
-p. 236, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem exists_l1_functional_norm_apply_lt :
     ∃ φ : StrongDual ℝ (lp (fun _ : ℕ ↦ ℝ) 1), ∀ f, f ≠ 0 → ‖φ f‖ < ‖φ‖ * ‖f‖ := by
   refine ⟨wtFunctional, fun f hf ↦ ?_⟩
@@ -127,9 +127,8 @@ theorem exists_l1_functional_norm_apply_lt :
 Hilbert space over $\mathbb R$ or $\mathbb C$ and $\varphi$ a bounded linear functional on $V$.
 Then it is not the case that $|\varphi(f)|<\|\varphi\|\,\|f\|$ for every nonzero $f\in V$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §8B, Exercise 23(b),
-p. 236, https://measure.axler.net/; the exercise leaves implicit that $V\ne\{0\}$, without which
-the strict inequality holds vacuously. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem not_forall_norm_apply_lt [Nontrivial V] (φ : StrongDual 𝕜 V) :
     ¬ ∀ f : V, f ≠ 0 → ‖φ f‖ < ‖φ‖ * ‖f‖ := by
   intro h
@@ -170,8 +169,8 @@ Hilbert space over $\mathbb R$ or $\mathbb C$ and $\varphi,\psi$ bounded linear 
 with $\|\varphi+\psi\|=\|\varphi\|+\|\psi\|$. Then one of $\varphi,\psi$ is a scalar multiple of
 the other.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §8B, Exercise 24(a),
-p. 236, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem exists_smul_of_norm_add_eq {φ ψ : StrongDual 𝕜 V} (h : ‖φ + ψ‖ = ‖φ‖ + ‖ψ‖) :
     (∃ c : 𝕜, φ = c • ψ) ∨ ∃ c : 𝕜, ψ = c • φ := by
   set x := (toDual 𝕜 V).symm φ with hx
@@ -202,8 +201,8 @@ On the Banach space $\mathbb R^2$ with $\|(x,y)\|=\max\{|x|,|y|\}$, the coordina
 functionals $\varphi(x,y)=x$ and $\psi(x,y)=y$ satisfy $\|\varphi+\psi\|=\|\varphi\|+\|\psi\|=2$,
 yet neither is a scalar multiple of the other.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §8B, Exercise 24(b),
-p. 236, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem exists_norm_add_eq_not_smul :
     ∃ φ ψ : StrongDual ℝ (ℝ × ℝ), ‖φ + ψ‖ = ‖φ‖ + ‖ψ‖ ∧ (¬ ∃ c : ℝ, φ = c • ψ) ∧
       ¬ ∃ c : ℝ, ψ = c • φ := by
