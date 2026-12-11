@@ -8,5 +8,5 @@ The element $c$ is given in the source and is not replaced by another lift. Both
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://arxiv.org/pdf/0901.0827v5), arXiv:0901.0827v5, §7.2, Corollary 7.5 and its proof, p. 107, for passing to the complementary corner after choosing an idempotent in the quotient-by-a-nilpotent-ideal setting. The pinned statement fixes the source idempotent and allows any nil kernel.
+- J. Lambek, [*On the Ring of Quotients of a Noetherian Ring*](https://doi.org/10.4153/CMB-1965-019-6), *Canadian Mathematical Bulletin* 8 (1965), Part I, Lemma 1, p. 280, for a quotient by an ideal in the Jacobson radical modulo which idempotents lift. The lemma keeps a prescribed source idempotent fixed and imposes both orders of orthogonality. The pinned result uses a nil kernel and an idempotent in the image of the given map.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [exists_isIdempotentElem_mul_eq_zero_of_ker_isNilpotent](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Idempotents.lean#L235 "exists_isIdempotentElem_mul_eq_zero_of_ker_isNilpotent").

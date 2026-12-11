@@ -8,5 +8,5 @@ In particular the sum requirement is imposed in $R$, not just after applying $f$
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://arxiv.org/pdf/0901.0827v5), arXiv:0901.0827v5, §7.2, Definition 7.4 and Corollary 7.5, p. 107, for the finite complete system when the map is a quotient by a nilpotent ideal. The pinned theorem assumes instead that each kernel element is nilpotent and each target idempotent has a preimage.
+- J. Thévenaz, [*Lifting idempotents and Clifford theory*](https://infoscience.epfl.ch/server/api/core/bitstreams/bb2cf789-de90-45f8-83ac-9040919e8edd/content), *Commentarii Mathematici Helvetici* 58 (1983), §1, Theorem 1, pp. 86–87, for complete orthogonal lifts under the stated completeness and equivariance hypotheses. The proof on p. 87 explicitly uses ordinary orthogonal lifts summing to one in the nilpotent induction step before arranging equivariance. The pinned result requires only a nil kernel and imposes no group action.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [CompleteOrthogonalIdempotents.lift_of_isNilpotent_ker](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Idempotents.lean#L325 "CompleteOrthogonalIdempotents.lift_of_isNilpotent_ker").
