@@ -10,6 +10,10 @@ $$
 
 as measures on $E^t$. The same $Q$ is used at every coordinate. This boundary law assumes that the sampling subspace is all of $E$; it does not assert a product law for arbitrary proper sampling subspaces. The case $t=0$ is included.
 
+## Expansion
+
+State the result the pinned proof uses that is still to be stated on a page: the normalized sphere law is carried to the normalized sphere law along any linear isometry between finite-dimensional real inner-product spaces, [`ambientSphereLaw_transport`, `Mixture/Domination.lean`, lines 296–306](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Subsphere/Mixture/Domination.lean#L296-L306), which rests on [`Polar.sphereMap_preserving`, `Geometry/Integration.lean`, lines 153–185](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Subsphere/Geometry/Integration.lean#L153-L185). The rest of the pinned proof uses Mathlib's `measurePreserving_pi`, for products of measure-preserving maps, and `lintegral_prod`, for a lower integral against a product measure.
+
 ## Depends on
 
 - [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md)
@@ -20,7 +24,7 @@ as measures on $E^t$. The same $Q$ is used at every coordinate. This boundary la
 
 ## Proof depends on
 
-None listed.
+The result still to be stated on a page is named under Expansion.
 
 ## Sources
 

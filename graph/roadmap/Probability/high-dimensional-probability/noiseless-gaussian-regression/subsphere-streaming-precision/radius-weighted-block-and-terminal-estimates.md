@@ -45,6 +45,9 @@ State the Gaussian reconstruction on a single affine test, the polynomial mass b
 - [Unit Sphere](../unit-sphere.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
+- [Standard Gaussian measure via its density](../../../distributions/continuous/multivariate-normal-distribution/gaussian-density/std-gaussian-density-measure.md)
+- [Cardinality of a finite set](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
 
 ## Proof depends on
 
