@@ -19,16 +19,17 @@ as an **extended nonnegative Lebesgue integral**. Thus no finite convolution int
 
 - [Euclidean space $\mathbb{R}^n$](../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [The space $L^p$ of a measure](../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [The space $L^p$ of a measure](../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): for this measurable real input, $f\in L^1$ gives a finite first absolute integral, whereas $f\notin L^2$ means $\int |f|^2=+\infty$.
+- [Measurable function](../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): on the source use the Lebesgue σ-algebra and on the real target use its Borel σ-algebra.
 - [Lower Lebesgue integral](../nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Almost everywhere](../../measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof depends on
 
-- [Measurable sets are $G_\delta$ sets up to null sets](../../lebesgue-measure/lebesgue-measurability/null-measurable-set-iff-exists-is-g.md): to use the original representatives, write a Lebesgue-measurable sublevel set as a Borel set minus a null error. Subtraction $(x,y)\mapsto x-y$ and projection $(x,y)\mapsto y$ have Borel preimages of Borel sets. For a null error covered by an open set $U$, each lifted error in $Q_k\times Q_k$, with $Q_k=[-k,k]^n$, has outer measure at most $|Q_k||U|$: for subtraction, integrate the translated sections in $x$ first. Let $|U|$ tend to zero, then take the countable union of boxes. Both factors and hence their product are measurable for completed Lebesgue measure.
+- [Measurable sets are $G_\delta$ sets up to null sets](../../lebesgue-measure/lebesgue-measurability/null-measurable-set-iff-exists-is-g.md): take a Borel superset of each Lebesgue-measurable sublevel set with null difference. The lifted null error is null in the product, by localization and integration of the translated sections as in Remarks 3.3(1)–(3).
+- [Lebesgue measure under an invertible affine map](../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): for each fixed $y$, translation $x\mapsto x-y$ preserves volume. Thus $\int |f(x-y)|\,dx=\|f\|_1$; the same fact for indicator functions controls translated sections of the open null-set covers.
 - [Integrability of the convolution integrand](integrability-of-the-convolution-integrand/integrable-comp-sub-mul-of-integrable-fi.md): the map $(x,y)\mapsto f(y)f(x-y)$ is integrable on the product for integrable input, also when $f$ is only Lebesgue measurable.
 - [Tonelli's theorem for iterated integrals](../iterated-integrals/lintegral-lintegral-swap.md): apply Tonelli to the magnitude. For fixed $y$, translation invariance gives $\int |f(x-y)|\,dx=\|f\|_1$, so the double integral is $\|f\|_1^2$. The inner integral in $y$ is therefore finite for almost every $x$.
-- [The space $L^p$ of a measure](../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): evenness turns the origin section into the square of the input. Its integral is infinite precisely because the input is not square integrable.
 
 ## Sources
 
