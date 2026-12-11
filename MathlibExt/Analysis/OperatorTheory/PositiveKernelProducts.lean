@@ -117,7 +117,9 @@ private theorem opNorm_le_image_one (P : C(X, ℝ) →L[ℝ] C(X, ℝ)) (hP : Mo
   have hhi : u ≤ ‖u‖ • (1 : C(X, ℝ)) := fun y => by simpa using u.apply_le_norm y
   have h₁ := hP hlo x
   have h₂ := hP hhi x
-  simp only [map_smul, ContinuousMap.smul_apply, smul_eq_mul] at h₁ h₂
+  simp only [map_smul] at h₁ h₂
+  change -‖u‖ * P 1 x ≤ P u x at h₁
+  change P u x ≤ ‖u‖ * P 1 x at h₂
   rw [Real.norm_eq_abs, abs_le]
   constructor <;> nlinarith [mul_le_mul_of_nonneg_left ((P 1).apply_le_norm x) (norm_nonneg u)]
 
@@ -134,7 +136,7 @@ and those of the integrals divided by the initial integral tend to that same `r`
 
 Sources: Jacobsen, Jin and Lewis, J. Math. Biol. 70 (2015), Theorem 2 and Appendix A.4,
 https://doi.org/10.1007/s00285-014-0774-y; the pathwise comparison is derived here. -/
-theorem tendsto_integral_forwardProduct [Nonempty X] (hV : 0 < μ.real univ)
+theorem tendsto_integral_forwardProduct (hV : 0 < μ.real univ)
     (T : ℕ → C(X, ℝ) →L[ℝ] C(X, ℝ)) {a b r : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hT : ∀ n (v : C(X, ℝ)), 0 ≤ v → ∀ x, T n v x ∈ Icc (a * ∫ y, v y ∂μ) (b * ∫ y, v y ∂μ))
     (hr : Tendsto (fun n => ‖forwardProduct T n‖ ^ (n : ℝ)⁻¹) atTop (𝓝 r))
@@ -171,13 +173,16 @@ theorem tendsto_integral_forwardProduct [Nonempty X] (hV : 0 < μ.real univ)
       calc s * T 0 1 x ≤ s * (b * V) := mul_le_mul_of_nonneg_left hB hs.le
            _ = a * I := div_mul_cancel₀ _ (mul_pos hb hV).ne'
            _ ≤ T 0 u x := (hT 0 u hu x).1
-    | succ n ih => simpa only [map_smul] using mono (n + 1) ih
+    | succ n ih =>
+      change s • T (n + 1) (P (n + 1) 1) ≤ T (n + 1) (P (n + 1) u)
+      rw [← map_smul]
+      exact mono _ ih
   have lower (n : ℕ) (x : X) : (a / b) * ‖P (n + 1)‖ ≤ P (n + 1) 1 x := by
     let J := ∫ y, P n 1 y ∂μ
     have hn : ‖P (n + 1) 1‖ ≤ b * J := by
       apply (ContinuousMap.norm_le _ (mul_nonneg hb.le (integral_nonneg fun y => pone n y))).2
       intro y
-      rw [Real.norm_eq_abs, abs_of_nonneg (pone (n + 1) y)]
+      rw [Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ P (n + 1) 1 y from pone (n + 1) y)]
       exact (hT n _ (pone n) y).2
     calc (a / b) * ‖P (n + 1)‖ ≤ (a / b) * (b * J) :=
            mul_le_mul_of_nonneg_left ((opNorm_le_image_one _ (monP _)).trans hn) (div_pos ha hb).le
@@ -215,6 +220,6 @@ theorem tendsto_integral_forwardProduct [Nonempty X] (hV : 0 < μ.real univ)
   refine ⟨hm, ?_⟩
   change Tendsto (fun n => (m n / ∫ y, u y ∂μ) ^ (n : ℝ)⁻¹) atTop (𝓝 r)
   simp_rw [Real.div_rpow (hmn _) hI.le]
-  simpa only [div_one] using hm.div (const_root hI) one_ne_zero
+  simpa only [Pi.div_def, div_one] using hm.div (const_root hI) one_ne_zero
 
 end ContinuousKernel
