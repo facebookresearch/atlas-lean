@@ -5,4 +5,4 @@
 ## Interior tangent balls
 
 - [Interior sphere condition at a boundary point](interior-sphere-condition-at-a-boundary-point.md)
-- [Interior tangent balls for bounded domains with smooth boundary](interior-tangent-balls-at-a-twice-continuously-differentiable-boundary.md)
+- [Uniform interior tangent balls for bounded $C^{1,1}$ domains](uniform-interior-tangent-balls-for-bounded-c11-domains.md)
