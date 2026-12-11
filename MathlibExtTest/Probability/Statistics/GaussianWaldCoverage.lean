@@ -27,4 +27,5 @@ example : GaussianWald.statistic (!![(1 : ℝ), 1; 0, 1] * !![1, 0; 1, 1])
     (!![1, 1; 0, 1] *ᵥ ![1, -2]) = 5 := by
   have h := GaussianWald.statistic_covariance_factor !![(1 : ℝ), 1; 0, 1]
     (by norm_num [Matrix.det_fin_two_of]) ![1, -2]
-  simpa [Fin.sum_univ_two] using h
+  change GaussianWald.statistic (!![(1 : ℝ), 1; 0, 1] * !![(1 : ℝ), 1; 0, 1].transpose) _ = 5
+  convert h using 1; norm_num [Fin.sum_univ_two]

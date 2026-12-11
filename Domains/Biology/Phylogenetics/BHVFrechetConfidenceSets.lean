@@ -952,8 +952,8 @@ private lemma log_chart (x : Plane) (hx : ∀ i, 0 < x i) (s : Bool) (a b : ℝ�
     apply eventually_all.mpr; intro i
     have hh : ContinuousAt (fun t => y t i) 0 :=
       (PiLp.continuous_apply 2 _ i).continuousAt.comp hy.continuousAt
-    apply hh.eventually (isOpen_lt' (0:ℝ)).mem_nhds
-    simpa [y] using hx i
+    have hy0 : 0 < y 0 i := by simpa [y] using hx i
+    exact hh.eventually (isOpen_Ioi.mem_nhds hy0)
   have hsq : (fun t : ℝ => bhvDist (onOrthant false
       (x 0+t*(if j=0 then 1 else 0)).toNNReal (x 1+t*(if j=1 then 1 else 0)).toNNReal)
       (onOrthant s a b)^2/2) =ᶠ[𝓝 0]
@@ -962,8 +962,11 @@ private lemma log_chart (x : Plane) (hx : ∀ i, 0 < x i) (s : Bool) (a b : ℝ�
     have he : plane (y t 0).toNNReal (y t 1).toNNReal = y t := by
       ext i; fin_cases i <;> simp [Real.toNNReal_of_nonneg (ht _).le]
     have hz : y t ≠ 0 := by intro e; have hh := ht 0; rw [e] at hh; exact lt_irrefl _ hh
-    rw [← hcoord t 0, ← hcoord t 1, chart_dist_exact _ _ _ _ (he ▸ hz), he, fold_chart]
-    cases s <;> simp [dist_eq_norm, dist_radial hz _ (norm_nonneg _)]
+    have hz' : plane (y t 0).toNNReal (y t 1).toNNReal ≠ 0 := he.trans_ne hz
+    rw [← hcoord t 0, ← hcoord t 1, chart_dist_exact _ _ _ _ hz', he, fold_chart]
+    cases s
+    · simp [dist_eq_norm]
+    · simp only [↓reduceIte, dist_radial hz _ (norm_nonneg _)]
   change x j - deriv _ 0 = _
   rw [hsq.deriv_eq]
   have hnx : ‖x‖ ≠ 0 := by
@@ -973,13 +976,14 @@ private lemma log_chart (x : Plane) (hx : ∀ i, 0 < x i) (s : Bool) (a b : ℝ�
   cases s
   · have hd := ((hy.sub_const (plane a b)).norm_sq.div_const 2).deriv
     simp only [Bool.false_eq_true, ↓reduceIte]
-    rw [hd]; simp [y, inner_v, real_inner_comm]; ring
+    rw [hd]; simp [y, inner_v, real_inner_comm]
   · have hd : HasDerivAt (fun t => ‖y t‖) (x j / ‖x‖) 0 := by
       have hh := hy.norm_sq.sqrt (show ‖y 0‖^2 ≠ 0 by simp [y, hnx])
       convert hh using 1 <;> simp [y, inner_v, Real.sqrt_sq (norm_nonneg _), real_inner_comm]
       <;> field_simp
     have hD := (((hd.add_const ‖plane a b‖).pow 2).div_const 2).deriv
     simp only [↓reduceIte]
+    simp only [Pi.pow_apply] at hD
     rw [hD]; simp [y, smul_eq_mul]; field_simp; ring
 
 /-- For any interior base in the original orthant, the intrinsic modified log of each of the
@@ -1012,10 +1016,12 @@ private lemma data_meas {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] 
   have h := (measurable_of_finite (f ∘ freq)).comp_aemeasurable hm
   convert h using 1
   funext ω; congr 1; funext k
-  simp [frequencies, freq, sample, Fin.sum_univ_eq_sum_range]
+  change (∑ i ∈ Finset.range n, if X i ω = k then (1:ℝ) else 0) / n =
+    (∑ i : Fin n, if X i.val ω = k then (1:ℝ) else 0) / n
+  rw [Fin.sum_univ_eq_sum_range (fun i => if X i ω = k then (1:ℝ) else 0) n]
 
 private lemma scale_statistic (V : Matrix (Fin 2) (Fin 2) ℝ) (r : ℝ) (x : Plane) :
-    GaussianWald.statistic V (r • x) = r^2 * GaussianWald.statistic V x := by
+    GaussianWald.statistic V ((r • x : Plane).ofLp) = r^2 * GaussianWald.statistic V x := by
   simp [GaussianWald.statistic, Matrix.mulVec, dotProduct, Fin.sum_univ_two, smul_eq_mul]; ring
 
 /-- The nominal 95% tree set for the three-point distribution has an actual limiting coverage:
@@ -1070,7 +1076,7 @@ private lemma recover_tree {x y : ℝ≥0} (hx : 0 < x) (hy : 0 < y) {T : TreeSp
   have hp (j : Fin 2) : 0 < T.val (edge false j) := by
     have h' : 0 < (plane x y) j := by fin_cases j <;> assumption
     linarith [hh j, mul_nonneg (norm_nonneg (coords true T))
-      (mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) h'.le)]
+      (mul_nonneg (inv_nonneg.mpr (norm_nonneg (plane x y))) h'.le)]
   have hzero : coords true T = 0 := by
     ext j; apply le_antisymm _ (T.property.1 _)
     exact le_of_not_gt fun hj => incompat_edge 0 j (T.property.2.2 _ _ (hp 0) hj)
@@ -1093,7 +1099,7 @@ private lemma unique_from_center (p : Fin 3 → ℝ) (hp : ∀ k, 0 ≤ p k) (hs
   let t := fold (direction u) T
   have hu : u ≠ 0 := by
     intro e; have he := congrArg (fun z : Plane => z 0) e
-    exact hx.ne' (show (x:ℝ) = 0 from he)
+    exact (ne_of_gt (show 0 < (x:ℝ) from hx)) (show (x:ℝ) = 0 from he)
   have hc (j : Fin 2) : ∑ k, p k * projected u k j = u j := by
     simpa [Fin.sum_univ_succ, smul_eq_mul, u] using congrArg (fun z : Plane => z j) hm
   have hv := coord_mean_min p (projected u) u t hs hc
@@ -1124,7 +1130,9 @@ theorem eventually_unique_sample_mean {Ω : Type*} [MeasurableSpace Ω] {P : Mea
   let G := fun v : Fin 3 → ℝ => 1-v 2*‖plane 2 2‖/‖raw v‖
   have hraw : raw mass ≠ 0 := by rw [raw, same_weighted]; intro he; have hh := congrArg (fun u : Plane => u 0) he; norm_num at hh
   have hG : ContinuousAt G mass := by unfold G raw; fun_prop (disch := exact norm_ne_zero_iff.mpr hraw)
-  have hG0 : 0 < G mass := by unfold G raw; rw [same_weighted, mul_div_cancel_right₀ _ (norm_ne_zero_iff.mpr hraw)]; norm_num [mass]
+  have hG0 : 0 < G mass := by
+    have hh : ‖plane 2 2‖ ≠ 0 := by rw [norm_diag 2 (by norm_num)]; positivity
+    unfold G raw; rw [same_weighted, mul_div_cancel_right₀ _ hh]; norm_num [mass]
   have hf := continuousAt_fitted.tendsto.comp hω; rw [fitted_mass] at hf
   have hpos (j : Fin 2) : ∀ᶠ n in atTop, 0 < fitted (p n) j :=
     ((PiLp.continuous_apply 2 _ j).continuousAt.tendsto.comp hf).eventually (isOpen_Ioi.mem_nhds (by fin_cases j <;> norm_num))
@@ -1132,15 +1140,47 @@ theorem eventually_unique_sample_mean {Ω : Type*} [MeasurableSpace Ω] {P : Mea
   filter_upwards [eventually_all.mpr hpos, (hG.tendsto.comp hω).eventually (isOpen_Ioi.mem_nhds hG0),
     (hr.continuousAt.tendsto.comp hω).eventually (isOpen_ne.mem_nhds hraw), eventually_ne_atTop 0] with n hx hc ha hn
   let x := fitted (p n)
+  have hx' (j : Fin 2) : 0 < x j := hx j
   have he : x = plane (x 0).toNNReal (x 1).toNNReal := by
-    ext i; fin_cases i <;> simp [Real.toNNReal_of_nonneg (hx _).le]
+    ext i; fin_cases i <;> simp [Real.toNNReal_of_nonneg (hx' _).le]
   have hx0 : 0 < (x 0).toNNReal := Real.toNNReal_pos.mpr (hx 0)
   have hx1 : 0 < (x 1).toNNReal := Real.toNNReal_pos.mpr (hx 1)
   have hne : x ≠ 0 := by intro e; have hh := hx 0; change 0 < x 0 at hh; rw [e] at hh; exact lt_irrefl _ hh
   have hm := raw_fitted_mean_eq (p n) hc ha
   refine ⟨hx, ?_, fitted_is_frechet_mean (p n) (frequency_nonneg _ _) (frequency_sum _ hn) ha hc he (he ▸ hne), ?_⟩
-  · simpa only [modifiedLog_atom _ hx] using hm
+  · change ∑ k, p n k • modifiedLog x (tree k) = x
+    simp_rw [modifiedLog_atom x hx']; exact hm
   · apply unique_from_center (p n) (frequency_nonneg _ _) (frequency_sum _ hn) _ _ hx0 hx1
     simpa only [← he] using hm
+
+
+/-- The finite Fréchet objective is the expectation of squared intrinsic BHV distance under
+the three-atom probability law.
+Inputs: `T` is an arbitrary five-leaf candidate tree.
+Sources: Willis, arXiv:1607.08288v2, §3, Theorem 1, definition of the Fréchet function. -/
+theorem frechet_eq_integral (T : TreeSpace 4) :
+    frechet T = ∫ k, bhvDist T (tree k) ^ 2 ∂atomLaw := by
+  rw [int_atoms]; rfl
+
+/-- The computed log-image matrix is the probabilistic covariance under the three-atom law.
+Inputs: `i` and `j` are any two chart coordinates.
+Sources: Barden, Le and Owen, arXiv:1409.7602, Theorem 2, definition of `V`. -/
+theorem covariance_projected_atomLaw (i j : Fin 2) :
+    covariance (fun k => projected (plane 1 1) k i) (fun k => projected (plane 1 1) k j) atomLaw =
+      logCov i j := by
+  rw [covariance, int_atoms, int_atoms, int_atoms]
+  simp only [smul_eq_mul, projected_mean, logCov]
+  apply Finset.sum_congr rfl; intro k _; ring
+
+/-- The interior population minimizer is unique over the full five-leaf BHV tree space.
+Hypothesis: the candidate's expected squared intrinsic distance is no larger than the base's.
+Sources: Willis, arXiv:1607.08288v2, §3, Theorem 1; the uniqueness proof for these three atoms
+uses the defining BHV path metric and split compatibility directly. -/
+theorem unique_population_mean {T : TreeSpace 4} (h : frechet T ≤ frechet baseTree) : T = baseTree := by
+  apply unique_from_center mass (fun k => (probability_weights.1 k).le) probability_weights.2
+    1 1 (by norm_num) (by norm_num) _ T h
+  ext j
+  have hj := projected_mean j
+  fin_cases j <;> simpa [Fin.sum_univ_succ, smul_eq_mul] using hj
 
 end BHVFrechetConfidence
