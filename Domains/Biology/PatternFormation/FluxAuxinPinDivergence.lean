@@ -235,8 +235,8 @@ theorem quadratic_ring_blowup (n : ℕ) {α β lambda αp βp μ u v : ℝ}
       · filter_upwards [self_mem_nhdsWithin] with t ht
         exact hpos t ht
     have hg : Tendsto g (𝓝[<] δ) atTop := by
-      simpa only [g, div_eq_mul_inv] using
-        tendsto_const_nhds.pos_mul_atTop hq hz'.inv_tendsto_nhdsGT_zero
+      simpa only [g, div_eq_mul_inv, Function.comp_def] using
+        tendsto_const_nhds.pos_mul_atTop hq (tendsto_inv_nhdsGT_zero.comp hz')
     apply tendsto_atTop_mono (g := fun t => b t + g t) _ hg
     intro t
     exact le_add_of_nonneg_left (mul_nonneg hv (exp_pos _).le)
