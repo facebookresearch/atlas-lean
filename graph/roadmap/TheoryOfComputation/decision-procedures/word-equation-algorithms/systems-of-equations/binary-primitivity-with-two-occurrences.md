@@ -1,4 +1,4 @@
-# Primitive binary words with two occurrences of each letter have primitive images
+# Nonperiodic morphisms preserve primitive binary words with at least two occurrences of each letter
 
 Let $a,b$ be distinct letters, let $W\in\{a,b\}^*$ be primitive, and suppose that $a$ occurs at least twice in $W$ and $b$ occurs at least twice in $W$. Let $h:\{a,b\}^*\to\Sigma^*$ be a monoid morphism into the words over an alphabet $\Sigma$. If $h(ab)\ne h(ba)$, then $h(W)$ is primitive.
 

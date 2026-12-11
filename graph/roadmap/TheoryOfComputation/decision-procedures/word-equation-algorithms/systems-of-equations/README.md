@@ -4,7 +4,7 @@ Independence and compactness of systems of constant-free word equations, and the
 
 - [Periodicity lemma of Fine and Wilf](fine-and-wilf-periodicity-lemma.md)
 - [Unique primitive root of a word](unique-primitive-root.md)
-- [Primitive binary words with two occurrences of each letter have primitive images](binary-primitivity-with-two-occurrences.md)
+- [Nonperiodic morphisms preserve primitive binary words with at least two occurrences of each letter](binary-primitivity-with-two-occurrences.md)
 - [An imprimitive concatenation with the longer codeword occurring twice](longer-codeword-occurs-twice.md)
 - [A rotation of a word power is a power of a rotation](rotations-of-word-powers.md)
 - [The two-block power equation with the longer word repeated](longer-block-power-exponents.md)

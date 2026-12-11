@@ -1,6 +1,6 @@
 # An imprimitive concatenation with the longer codeword occurring twice
 
-Let $x,y\in\Sigma^*$ be noncommuting words, with $|y|\le |x|$. Let $L$ be a primitive list over the two-element alphabet $\{x,y\}$ in which the entry $x$ occurs at least twice. If the word obtained by concatenating the entries of $L$ is imprimitive, then $L$ is a cyclic rotation of $[x,x,y]$, and both $x$ and $y$ are primitive words. Primitivity of the list is taken over the alphabet of codewords; primitivity of its concatenation is taken over $\Sigma$.
+Let $x,y\in\Sigma^*$ be noncommuting words, with $|y|\le |x|$. Let $L$ be a primitive list over the two-element alphabet $\{x,y\}$ in which the entry $x$ occurs at least twice. If the word obtained by concatenating the entries of $L$ is imprimitive, then $L$ is a cyclic rotation of $[x,x,y]$. Primitivity of the list is taken over the alphabet of codewords; primitivity of its concatenation is taken over $\Sigma$.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ Holub, Raška and Starosta induct on the number of entries of $L$. For the list-
 
 ## Sources
 
-- Štěpán Holub, Martin Raška and Štěpán Starosta, [“Binary Codes that do not Preserve Primitivity”](https://doi.org/10.1007/s10817-023-09674-2), *Journal of Automated Reasoning* 67, article 25 (2023), §2.2.2 (binary codes), §7, Theorem 25 (`bin-imprim-longer-twice`) and its proof in §7.3.
+- Štěpán Holub, Martin Raška and Štěpán Starosta, [“Binary Codes that do not Preserve Primitivity”](https://doi.org/10.1007/s10817-023-09674-2), *Journal of Automated Reasoning* 67, article 25 (2023), §2.2.2 (binary codes), §7, list-shape conclusion of Theorem 25 (`bin-imprim-longer-twice`) and its proof in §7.3.

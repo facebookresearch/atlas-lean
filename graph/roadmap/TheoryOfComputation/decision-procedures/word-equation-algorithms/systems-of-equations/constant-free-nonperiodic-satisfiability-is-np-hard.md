@@ -17,7 +17,7 @@ Constant-free equations always have periodic solutions, such as the morphism sen
 - [NP-hardness transfers along reductions](../../../np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 - [Commuting words are powers of a common word](../../word-equations-with-length/commuting-words-are-powers-of-a-common-word.md)
 - [Unique primitive root of a word](unique-primitive-root.md)
-- [Primitive binary words with two occurrences of each letter have primitive images](binary-primitivity-with-two-occurrences.md)
+- [Nonperiodic morphisms preserve primitive binary words with at least two occurrences of each letter](binary-primitivity-with-two-occurrences.md)
 
 ## Expansion
 

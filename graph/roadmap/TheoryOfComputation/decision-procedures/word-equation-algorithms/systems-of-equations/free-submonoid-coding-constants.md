@@ -29,7 +29,7 @@ Here a submonoid of $\Sigma^*$ is free if there is a set $B_M \subseteq M \setmi
 
 ## Proof depends on
 
-- [Primitive binary words with two occurrences of each letter have primitive images](binary-primitivity-with-two-occurrences.md)
+- [Nonperiodic morphisms preserve primitive binary words with at least two occurrences of each letter](binary-primitivity-with-two-occurrences.md)
 - [Stable submonoids of a free monoid are free](free-submonoids-and-stability.md)
 - [Commuting words are powers of a common word](../../word-equations-with-length/commuting-words-are-powers-of-a-common-word.md)
 - [Unique primitive root of a word](unique-primitive-root.md)
