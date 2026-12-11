@@ -222,12 +222,12 @@ wavenumber $k = m \pi / L$ of $[0, L]$ with $m \ge 1$ has this property.
 The proof does not use the bound $\alpha \ge 2$: the source imposes it to keep the constant term
 $\alpha - 2$ of $f$ nonnegative, for nonnegative kinetics near the origin.
 
-Source: derived here, for the kinetics (23)–(24), the systems (25)–(28) and the bound (29) of
-T. E. Woolley, A. L. Krause and E. A. Gaffney, *Bespoke Turing systems*, Bull. Math. Biol. 83
-(2021), 41, https://doi.org/10.1007/s11538-021-00870-y, Section 2.2, with the region bounded by the
-level set $S = 0$ and (22) with $\eta = 1$ of Section 2.1, where the bound (29) is stated with the
-supremum over the closure $\{p : S(p) \ge 0\}$ of $\Omega$, assumed bounded, and a domain length
-(30) is given for each fixed parameter. -/
+Source: derived here, for the bound (29) on the system (27)–(28) of T. E. Woolley, A. L. Krause and
+E. A. Gaffney, *Bespoke Turing systems*, Bull. Math. Biol. 83 (2021), 41,
+https://doi.org/10.1007/s11538-021-00870-y, Section 2.2 (with the kinetics (23)–(24), and (22) with
+$\eta = 1$ for the region of Section 2.1 bounded by the level set $S = 0$), which is stated there
+with the supremum over the closure $\{p : S(p) \ge 0\}$ of $\Omega$, assumed bounded, and with a
+domain length (30) for each fixed parameter. -/
 theorem bespokeKinetics_turingUnstable {n : ℕ} (α F G : ℝ) (_hα : 2 ≤ α)
     (S : EuclideanSpace ℝ (Fin n) → ℝ) (D : ℝ) :
     bespokeF α 1 1 = 0 ∧ bespokeG F G 1 1 = 0 ∧
