@@ -29,7 +29,8 @@ open Domains.Biology.Dynamics.DivisionLabelStructuredPopulation
 
 namespace DomainsTest.Biology.Dynamics.DivisionLabelStructuredPopulation
 
-/-- At time $0$, generation $1$ with dilution factor $2$ has label density $2\,n_0(2x)$. -/
+/-- At time $0$, generation $1$ with dilution factor $2$ has label density
+$2\,n_{0,\mathrm{init}}(2x)$, for any initial profile $n_{0,\mathrm{init}}$. -/
 example (k n₀ : ℝ → ℝ) (x : ℝ) : labelDensity 2 k n₀ 1 0 x = 2 * n₀ (2 * x) := by
   simp [labelDensity]
 

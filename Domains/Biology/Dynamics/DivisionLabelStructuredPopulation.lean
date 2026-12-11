@@ -25,10 +25,11 @@ decays at the rate $\nu(t, x) = -k(t)\,x$ and is divided by $\gamma$ at each div
 $\partial_t N_0 + \partial_x(\nu N_0) = -(\alpha_0 + \beta_0) N_0$ and
 $\partial_t N_i + \partial_x(\nu N_i) = -(\alpha_i + \beta_i) N_i + 2\gamma\,\alpha_{i-1}(t)\,
 N_{i-1}(t, \gamma x)$ for $i \ge 1$, with $N_0(0, \cdot) = N_{0,\mathrm{init}}$ and
-$N_i(0, \cdot) = 0$ for $i \ge 1$. When the initial profile has a nonzero integral, the product
-of functions that solve a lower-triangular chain of linear ODEs (the subpopulation sizes) and of
-label densities obtained from the normalized initial profile by the label decay and one dilation
-by $\gamma$ per division is a solution.
+$N_i(0, \cdot) = 0$ for $i \ge 1$. When $\gamma > 0$, $k$ is continuous and the initial profile
+is differentiable on $(0, \infty)$ with a nonzero integral, the product of functions that solve
+a lower-triangular chain of linear ODEs (the subpopulation sizes) and of label densities obtained
+from the normalized initial profile by the label decay and one dilation by $\gamma$ per division
+is a solution for $t \ge 0$ and $x > 0$.
 
 ## Main definitions
 
