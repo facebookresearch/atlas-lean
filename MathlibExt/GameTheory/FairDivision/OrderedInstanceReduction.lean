@@ -11,6 +11,7 @@ public import MathlibExt.GameTheory.FairDivision.Indivisible
 public import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
+import Mathlib.Data.List.MinMax
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Order.Interval.Finset.Fin
 
@@ -77,6 +78,7 @@ namespace OrderedInstance
 
 -- Agent `i`'s goods listed by her values, largest first: `Tuple.sortDesc` applied to her values
 -- in the order of `Fintype.equivFin γ`.
+@[nolint docBlame]
 noncomputable def sortingEquiv (v : ι → γ → ℝ) (i : ι) : Fin (Fintype.card γ) ≃ γ :=
   (Tuple.sortDesc fun k => v i ((Fintype.equivFin γ).symm k)).trans (Fintype.equivFin γ).symm
 
@@ -193,74 +195,32 @@ variable [DecidableEq γ]
 
 namespace ChoosingSequence
 
--- The first good of greatest value to `u` among `b` and the goods of `gs`: scanning `gs` in
--- order, the current good gives way only to a good worth strictly more.
-noncomputable def bestOf (u : γ → ℝ) : γ → List γ → γ
-  | b, [] => b
-  | b, g :: gs => bestOf u (if u b < u g then g else b) gs
-
--- The good `bestOf` returns is `b` or a good of `gs`.
-omit [Fintype γ] [DecidableEq γ] in
-private theorem bestOf_mem (u : γ → ℝ) : ∀ (b : γ) (gs : List γ), bestOf u b gs ∈ b :: gs
-  | b, [] => List.mem_singleton_self b
-  | b, g :: gs => by
-      have ih := bestOf_mem u (if u b < u g then g else b) gs
-      simp only [bestOf]
-      split_ifs at ih ⊢ with hlt
-      · rcases List.mem_cons.mp ih with h | h
-        · rw [h]; exact List.mem_cons_of_mem _ (List.mem_cons_self ..)
-        · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h)
-      · rcases List.mem_cons.mp ih with h | h
-        · rw [h]; exact List.mem_cons_self ..
-        · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h)
-
--- No good of `b :: gs` is worth more to `u` than the one `bestOf` returns.
-omit [Fintype γ] [DecidableEq γ] in
-private theorem le_bestOf (u : γ → ℝ) :
-    ∀ (b : γ) (gs : List γ) (x : γ), x ∈ b :: gs → u x ≤ u (bestOf u b gs)
-  | b, [], x, hx => by
-      rw [List.mem_singleton.mp hx]
-      exact le_rfl
-  | b, g :: gs, x, hx => by
-      have ih := le_bestOf u (if u b < u g then g else b) gs
-      simp only [bestOf]
-      rcases List.mem_cons.mp hx with hxb | hx
-      · rw [hxb]
-        split_ifs at ih ⊢ with hlt
-        · exact hlt.le.trans (ih g (List.mem_cons_self ..))
-        · exact ih b (List.mem_cons_self ..)
-      · rcases List.mem_cons.mp hx with hxg | hx
-        · rw [hxg]
-          split_ifs at ih ⊢ with hlt
-          · exact ih g (List.mem_cons_self ..)
-          · exact (not_lt.mp hlt).trans (ih b (List.mem_cons_self ..))
-        · split_ifs at ih ⊢ with hlt
-          · exact ih x (List.mem_cons_of_mem _ hx)
-          · exact ih x (List.mem_cons_of_mem _ hx)
-
 -- One of the goods of greatest value to `u` among those not in `T`, the first of them in the
--- list `(univ \ T).toList`; or `d`, if every good is in `T`.
+-- list `(univ \ T).toList`, by Mathlib's `List.argmax`; or `d`, if every good is in `T`.
+@[nolint docBlame]
 noncomputable def pickFrom (u : γ → ℝ) (T : Finset γ) (d : γ) : γ :=
-  match (univ \ T).toList with
-  | [] => d
-  | b :: gs => bestOf u b gs
+  ((univ \ T).toList.argmax u).getD d
 
 -- If some good is not in `T`, `pickFrom` returns a good not in `T` of greatest value among them.
 private theorem pickFrom_spec (u : γ → ℝ) (T : Finset γ) (d : γ) (h : (univ \ T).Nonempty) :
     pickFrom u T d ∉ T ∧ ∀ g ∉ T, u g ≤ u (pickFrom u T d) := by
-  unfold pickFrom
-  split
-  next hnil =>
-    rw [Finset.toList_eq_nil] at hnil
-    exact absurd hnil h.ne_empty
-  next b gs hbg =>
-    have hmem : ∀ x, x ∈ b :: gs ↔ x ∉ T := fun x => by
-      rw [← hbg, Finset.mem_toList, mem_sdiff]
-      simp
-    exact ⟨(hmem _).mp (bestOf_mem u b gs), fun g hg => le_bestOf u b gs g ((hmem g).mpr hg)⟩
+  have hmem : ∀ x, x ∈ (univ \ T).toList ↔ x ∉ T := fun x => by
+    rw [Finset.mem_toList, mem_sdiff]
+    simp
+  obtain ⟨m, hm⟩ : ∃ m, (univ \ T).toList.argmax u = some m := by
+    rcases hc : (univ \ T).toList.argmax u with _ | m
+    · rw [List.argmax_eq_none, Finset.toList_eq_nil] at hc
+      exact absurd hc h.ne_empty
+    · exact ⟨m, rfl⟩
+  have hpick : pickFrom u T d = m := by
+    simp [pickFrom, hm]
+  rw [hpick]
+  exact ⟨(hmem m).mp (List.argmax_mem hm),
+    fun g hg => List.le_of_mem_argmax ((hmem g).mpr hg) hm⟩
 
 -- The goods taken in the first `k` rounds of the choosing sequence of `A'`: in round `k`, the
 -- agent `A' k` takes `pickFrom` of her values among the goods not yet taken.
+@[nolint docBlame]
 noncomputable def takenAfter (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) : ℕ → Finset γ
   | 0 => ∅
   | k + 1 =>
@@ -270,6 +230,7 @@ noncomputable def takenAfter (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ)
       else takenAfter v A' k
 
 -- The good taken in round `k` of the choosing sequence of `A'`.
+@[nolint docBlame]
 noncomputable def pickAt (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
     (k : Fin (Fintype.card γ)) : γ :=
   pickFrom (v (A' k)) (takenAfter v A' k) ((Fintype.equivFin γ).symm k)
@@ -357,6 +318,7 @@ theorem pickAt_injective (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) →
     exact (pickAt_spec v A' j).1 hm
 
 -- The rounds take every good exactly once.
+@[nolint docBlame]
 noncomputable def pickEquiv (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) :
     Fin (Fintype.card γ) ≃ γ :=
   Equiv.ofBijective (pickAt v A')
