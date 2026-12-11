@@ -18,15 +18,12 @@ These relations give the exact stationary means in order of increasing populatio
 
 ## Proof depends on
 
-- [The arrival theorem for closed product-form networks](the-arrival-theorem-for-closed-product-form-networks.md): remove the arriving customer before counting the customers observed at its destination.
-- [Little's law](../littles-law/littles-law.md): the sample-path relation underlying the stationwise stationary identity.
-
-## Expansion
-
-- State and link the stationary visit form of Little's law for a single station of this closed network, using stationary visit intensity and the mean duration at a visit arrival, including self-routed visits. Relate it to the sample-path identity without assuming a single long-run average represents the chosen stationary law when routing is reducible.
-- Record the corresponding whole-network identity as the sum over stations, using the fixed total population and the visit-throughput ratios from the same product-form law.
+- [Mean visit time at a single-server station of a closed queueing network](mean-value-identities/mean-visit-time-at-a-single-server-station.md): the first relation.
+- [Population identity for a closed queueing network](mean-value-identities/population-identity-for-a-closed-network.md): the second relation.
+- [Little's law at a station of a closed queueing network](mean-value-identities/station-littles-law-in-a-closed-network.md): the third relation.
 
 ## Sources
 
+- M. Reiser and S. S. Lavenberg, [*Mean-value analysis of closed multichain queuing networks*](https://doi.org/10.1145/322186.322195), *Journal of the ACM* 27(2) (1980), 313–322: §3, equations (3.1) and (3.3)–(3.5), p. 318, give the three relations for a single-server FCFS center in the chain notation of §2 and start the recursion from zero customers. Algorithm 1, pp. 318–319, is the recursion, and p. 319 bounds its cost by $4RL$ operations per recursive step for $R$ chains and $L$ centers. Equation (3.1) is Corollary 1, equation (2.17), p. 317.
 - O. J. Boxma, *Stochastic Performance Modelling*, Eindhoven University of Technology, January 5, 2017, [§7.6, equations (7.11)–(7.12), and §7.8, equations (7.18)–(7.21), pp. 61–63](https://www.win.tue.nl/~iadan/2WB60/lecturenotes.pdf): product form, traffic ratios, the stationary mean relations and the one-customer initialization. The network and traffic solution are paired explicitly here.
 - E. D. Lazowska, J. Zahorjan, G. S. Graham and K. C. Sevcik, *Quantitative System Performance: Computer System Analysis Using Queueing Network Models*, Prentice-Hall, 1984, [Chapter 6, §6.4.2, equations (6.1)–(6.3), p. 112, and §6.4.2.1, equation (6.4) and Algorithm 6.2, pp. 114–116](https://homes.cs.washington.edu/~lazowska/qsp/Images/Chap_06.pdf): the exact iteration from zero customers, with one common throughput denominator per population, and its operation count.
