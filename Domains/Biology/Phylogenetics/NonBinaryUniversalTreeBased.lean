@@ -28,13 +28,14 @@ any later branching vertex or any leaf. A port separates multiple parents from m
 the first branching vertex after the root needs no port. A target with fewer branches uses the
 spare vertices in series on the edge leading to taxon zero. Thus its subdivision covers *every*
 vertex, not merely the vertices needed to display the tree.
+
+The source is M. Fischer, M. Galla and K. Wicke, *Non-binary universal tree-based networks*,
+<https://arxiv.org/abs/2001.06093>, §1, Theorem 1 and Corollary 1.
 -/
 
 @[expose] public section
 
 namespace Phylogenetics.UniversalNetwork
-
-open scoped Classical
 
 /-- A finite graph in vertex coordinates `0, …, size - 1`, with one named vertex for each taxon
 in `Fin n`. `arc` is directed adjacency; symmetric adjacency describes an undirected graph.
@@ -42,8 +43,17 @@ Validity conditions on adjacency and the labels are imposed by the network predi
 Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
 arXiv:2001.06093. -/
 structure Diagram (n : ℕ) where
+  /-- The number of vertices, including taxa, in the diagram on `Fin n`.
+  Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+  arXiv:2001.06093. -/
   size : ℕ
+  /-- Adjacency in vertex coordinates; the network predicates impose degree and range conditions.
+  Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+  arXiv:2001.06093. -/
   arc : ℕ → ℕ → Prop
+  /-- The vertex carrying each taxon label in `Fin n`.
+  Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+  arXiv:2001.06093. -/
   label : Fin n → ℕ
 
 /-- A rooted phylogenetic tree on `Fin n`, in topological order on its `forks` internal vertices
@@ -53,10 +63,25 @@ the isolated labelled root is allowed when `n = 1`. The children have no specifi
 Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
 arXiv:2001.06093. -/
 structure Tree (n : ℕ) where
+  /-- The number of internal branching vertices of this rooted tree, before the `n` leaves.
+  Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+  arXiv:2001.06093. -/
   forks : ℕ
+  /-- The tree contains at least one vertex, including in the singleton case.
+  Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+  arXiv:2001.06093. -/
   nonempty : 0 < forks + n
+  /-- The unique internal parent of each non-root vertex, indexed by its vertex number minus one.
+  Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+  arXiv:2001.06093. -/
   parent : Fin (forks + n - 1) → Fin forks
+  /-- For each non-root vertex the parent precedes it in the topological numbering.
+  Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+  arXiv:2001.06093. -/
   earlier : ∀ i, (parent i).val < i.val + 1
+  /-- Every internal vertex has at least two distinct children.
+  Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+  arXiv:2001.06093. -/
   branching : ∀ p, ∃ i j, i ≠ j ∧ parent i = p ∧ parent j = p
 
 /-- The graph of a rooted tree in parent coordinates: the arc into `i + 1` starts at its parent,
@@ -91,7 +116,13 @@ removed leaf, whose remaining degree is at least two unless the original tree wa
 Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1 and Corollary 1,
 arXiv:2001.06093. -/
 inductive UnrootedTree : ℕ → Type where
+  /-- The single isolated vertex, labelled by the only taxon.
+  Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+  arXiv:2001.06093. -/
   | singleton : UnrootedTree 1
+  /-- An unrooted tree on `m + 2` taxa specified by its rooted remainder after removing taxon zero.
+  Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+  arXiv:2001.06093. -/
   | outgroup {m : ℕ} (tree : Tree (m + 1)) : UnrootedTree (m + 2)
 
 /-- The undirected diagram of an unrooted phylogenetic tree, restoring the outgroup edge or,
@@ -99,12 +130,12 @@ for the singleton tree, taking the isolated labelled vertex.
 Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
 arXiv:2001.06093. -/
 def UnrootedTree.diagram {n : ℕ} : UnrootedTree n → Diagram n
-  | .singleton => single
+  | .singleton => ⟨1, fun _ _ => False, fun _ => 0⟩
   | .outgroup T => T.diagram.withOutgroup
 
 private def two (P : ℕ → Prop) : Prop := ∃ a b, a ≠ b ∧ P a ∧ P b
-private def three (P : ℕ → Prop) : Prop := ∃ a b c, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ P a ∧ P b ∧ P c
 
+open Classical in
 /-- A rooted network has a nonempty finite vertex interval with all arcs directed forward, and
 injectively labelled leaves in that interval. The root has at least two children; every other
 vertex is either a labelled leaf (one parent, no children), a tree vertex (one parent, at least
@@ -114,12 +145,14 @@ condition forces reachability from zero. The adjacency relation disallows parall
 Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
 arXiv:2001.06093. -/
 def IsRootedNetwork {n : ℕ} (D : Diagram n) : Prop :=
+  let two (P : ℕ → Prop) := ∃ a b, a ≠ b ∧ P a ∧ P b
   0 < D.size ∧ (∀ u v, D.arc u v → u < v ∧ v < D.size) ∧ Function.Injective D.label ∧
   (∀ x, D.label x < D.size) ∧ ((D.size = 1 ∧ n = 1) ∨
     (two (D.arc 0) ∧ (∀ x, D.label x ≠ 0) ∧ ∀ v, 0 < v → v < D.size →
       if v ∈ Set.range D.label then (∃! u, D.arc u v) ∧ (∀ w, ¬ D.arc v w)
       else ((∃! u, D.arc u v) ∧ two (D.arc v)) ∨ (two (D.arc · v) ∧ ∃! w, D.arc v w)))
 
+open Classical in
 /-- An unrooted network has bounded, loopless, symmetric adjacency and every vertex is reachable
 from vertex zero. The labels are injective and in range. A labelled vertex has degree one and
 an unlabelled vertex has at least three neighbors, except that the one-vertex graph on one taxon
@@ -127,19 +160,26 @@ is allowed. Degrees are not required to be binary.
 Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
 arXiv:2001.06093. -/
 def IsUnrootedNetwork {n : ℕ} (D : Diagram n) : Prop :=
+  let three (P : ℕ → Prop) := ∃ a b c, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ P a ∧ P b ∧ P c
   0 < D.size ∧ (∀ u v, D.arc u v → u < D.size ∧ v < D.size ∧ u ≠ v) ∧
   (∀ u v, D.arc u v → D.arc v u) ∧ (∀ v, v < D.size → Relation.ReflTransGen D.arc 0 v) ∧
   Function.Injective D.label ∧ (∀ x, D.label x < D.size) ∧ ((D.size = 1 ∧ n = 1) ∨
     ∀ v, v < D.size → if v ∈ Set.range D.label then ∃! u, D.arc v u else three (D.arc v))
 
-private def blocks {n : ℕ} (T N : Diagram n) (s e : ℕ → ℕ) : Prop :=
+/-- For tree and network diagrams with the same taxa, `s` lists network vertices and `e` marks
+the last vertex of each incoming edge path. The endpoints increase strictly from zero to the
+last network position, labels agree, and all entering and consecutive edges of each path occur
+in the network. Bijection of `s` is imposed separately by `HasSpanningSubdivision`.
+Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1 (spanning
+subdivisions), arXiv:2001.06093; the block coordinates are used here. -/
+def SubdivisionBlocks {n : ℕ} (T N : Diagram n) (s e : ℕ → ℕ) : Prop :=
   StrictMono e ∧ e 0 = 0 ∧ e (T.size - 1) + 1 = N.size ∧
   (∀ x, s (e (T.label x)) = N.label x) ∧
   ∀ p i, p < i + 1 → T.arc p (i + 1) →
     N.arc (s (e p)) (s (e i + 1)) ∧ ∀ j, e i < j → j < e (i + 1) → N.arc (s j) (s (j + 1))
 
 /-- A spanning, label-preserving subdivision of the tree diagram `T` in `N`. Number the support
-vertices by a permutation `s` of the vertex interval fixing zero. The increasing endpoints `e`
+vertices by a permutation `s` of the vertex interval. The increasing endpoints `e`
 start at zero and end at the last vertex. For every outward-oriented tree edge `p → i + 1`,
 there is an edge from the image of `p` to the first vertex of the block `(e i, e (i+1)]`, then
 edges between all successive vertices in that block. These disjoint nonempty blocks exhaust
@@ -148,7 +188,7 @@ orientation is read. Thus deleting unused edges gives a support tree whose base 
 Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
 arXiv:2001.06093. -/
 def HasSpanningSubdivision {n : ℕ} (T N : Diagram n) : Prop :=
-  ∃ s e : ℕ → ℕ, Set.BijOn s (Set.Iio N.size) (Set.Iio N.size) ∧ s 0 = 0 ∧ blocks T N s e
+  ∃ s e : ℕ → ℕ, Set.BijOn s (Set.Iio N.size) (Set.Iio N.size) ∧ SubdivisionBlocks T N s e
 
 /-- A rooted network on `Fin n` is universal tree-based if at least one rooted phylogenetic tree
 is its base tree and every rooted phylogenetic tree on these labels is its base tree.
@@ -190,8 +230,8 @@ private def singletonTree : Tree 1 where
   forks := 0
   nonempty := by decide
   parent := Fin.elim0
-  earlier := Fin.elim0
-  branching := Fin.elim0
+  earlier i := i.elim0
+  branching i := i.elim0
 
 private def star (n : ℕ) (hn : 2 ≤ n) : Tree n where
   forks := 1
@@ -199,32 +239,35 @@ private def star (n : ℕ) (hn : 2 ≤ n) : Tree n where
   parent := fun _ => 0
   earlier i := by simp
   branching p := by
-    exact ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by decide +revert, Subsingleton.elim ..,
-      Subsingleton.elim ..⟩
+    refine ⟨⟨0, by omega⟩, ⟨1, by omega⟩, ?_, Subsingleton.elim .., Subsingleton.elim ..⟩
+    intro h
+    have := congrArg Fin.val h
+    contradiction
 
 private theorem single_rooted : IsRootedNetwork single := by
-  exact ⟨by decide, fun _ _ => False.elim, fun _ _ _ => Subsingleton.elim .., fun _ => by decide,
-    Or.inl ⟨rfl, rfl⟩⟩
+  exact ⟨by decide, fun _ _ => False.elim, fun _ _ _ => Subsingleton.elim ..,
+    fun _ => Nat.zero_lt_one, Or.inl ⟨rfl, rfl⟩⟩
 
 private theorem single_unrooted : IsUnrootedNetwork single := by
   refine ⟨by decide, fun _ _ => False.elim, fun _ _ => False.elim, ?_,
-    fun _ _ _ => Subsingleton.elim .., fun _ => by decide, Or.inl ⟨rfl, rfl⟩⟩
+    fun _ _ _ => Subsingleton.elim .., fun _ => Nat.zero_lt_one, Or.inl ⟨rfl, rfl⟩⟩
   intro v hv
   change v < 1 at hv
   obtain rfl : v = 0 := by omega
   exact .refl
 
-private theorem single_blocks (T : Tree 1) : blocks T.diagram single id id := by
+private theorem single_blocks (T : Tree 1) : SubdivisionBlocks T.diagram single id id := by
   have hk := forks_bound T
   have hz : T.forks = 0 := by omega
   refine ⟨strictMono_id, rfl, by simp [Tree.diagram, single, hz], ?_, ?_⟩
   · intro x
-    have : x.val = 0 := by omega
-    simp [Tree.diagram, single, hz, this]
+    simp [Tree.diagram, single, hz]
   · rintro p i _ ⟨j, _, _⟩
     have := (T.parent j).isLt
     omega
 
+-- Vertex 0 is the root. Odd vertices below 2n branch; later odd vertices are labelled leaves.
+-- Even positive vertices are input ports. Vertex 1 has only one possible parent and needs no port.
 private def row (n : ℕ) : Diagram n where
   size := 4 * n
   label x := 2 * n + 2 * x.val + 1
@@ -264,15 +307,19 @@ private theorem row_rooted (n : ℕ) (hn : 2 ≤ n) : IsRootedNetwork (row n) :=
         · dsimp [row]; omega
         · intro w hw; dsimp [row] at hw; omega
 
+-- The incoming block for the first leaf (i = k) absorbs every unused branch slot in the row.
 private def lastVertex (n k i : ℕ) : ℕ :=
   if i = 0 then 0 else if i < k then 2 * i - 1 else 2 * n + 2 * (i - k) + 1
 
 private theorem row_blocks {n : ℕ} (hn : 2 ≤ n) (T : Tree n) :
-    blocks T.diagram (row n) id (lastVertex n T.forks) := by
+    SubdivisionBlocks T.diagram (row n) id (lastVertex n T.forks) := by
   have hk := forks_bound T
   have hk0 := pos_forks T hn
   refine ⟨strictMono_nat_of_lt_succ (fun i => ?_), by simp [lastVertex], ?_, ?_, ?_⟩
-  · simp only [lastVertex]; split_ifs <;> omega
+  · change lastVertex n T.forks i < lastVertex n T.forks (i + 1)
+    by_cases h0 : i = 0 <;> by_cases h1 : i < T.forks <;> by_cases h2 : i + 1 < T.forks <;>
+      simp only [lastVertex, h0, h1, h2, Nat.add_one_ne_zero, ite_true, ite_false] <;>
+      first | omega | split <;> omega
   · dsimp [Tree.diagram, row, lastVertex]; split_ifs <;> omega
   · intro x; dsimp [Tree.diagram, row, lastVertex]; split_ifs <;> omega
   · rintro p i h ⟨c, hp, hc⟩
@@ -288,8 +335,9 @@ private theorem row_blocks {n : ℕ} (hn : 2 ≤ n) (T : Tree n) :
       split_ifs at hj hj' <;> omega
 
 private theorem lift_blocks {n : ℕ} {T N : Diagram n} {e : ℕ → ℕ}
-    (h : blocks T N id e) (forward : ∀ u v, T.arc u v → u < v) (hT : 0 < T.size) :
-    blocks T.withOutgroup N.withOutgroup id (fun i => Nat.casesOn i 0 fun j => e j + 1) := by
+    (h : SubdivisionBlocks T N id e) (forward : ∀ u v, T.arc u v → u < v) (hT : 0 < T.size) :
+    SubdivisionBlocks T.withOutgroup N.withOutgroup id
+      (fun i => Nat.casesOn i 0 fun j => e j + 1) := by
   obtain ⟨hs, hz, hend, hleaf, hpath⟩ := h
   refine ⟨strictMono_nat_of_lt_succ ?_, rfl, ?_, ?_, ?_⟩
   · intro i; cases i with
@@ -307,7 +355,11 @@ private theorem lift_blocks {n : ℕ} {T N : Diagram n} {e : ℕ → ℕ}
     cases i with
     | zero =>
       obtain rfl : p = 0 := by omega
-      simp [Diagram.withOutgroup, hz]
+      refine ⟨rfl, ?_⟩
+      intro j hj hj'
+      change j < e 0 + 1 at hj'
+      change 0 < j at hj
+      omega
     | succ i =>
       cases p with
       | zero => exact False.elim (Nat.succ_ne_zero _ ha)
@@ -343,9 +395,9 @@ private theorem outgroup_network {n : ℕ} {D : Diagram n} (h : IsRootedNetwork 
       · rcases hd with h | h
         · exact h.1.exists
         · obtain ⟨a, _, _, ha, _⟩ := h.1; exact ⟨a, ha⟩
-  have reach (v : ℕ) (hv : v < D.size) : Relation.ReflTransGen D.withOutgroup.arc 0 (v+1) := by
+  have reach (v : ℕ) (hv : v < D.size) : Relation.ReflTransGen D.withOutgroup.arc 0 (v + 1) := by
     induction v using Nat.strong_induction_on with
-    | h v ih =>
+    | ind v ih =>
       by_cases hzero : v = 0
       · subst v; exact .single rfl
       · obtain ⟨u, hu⟩ := parent v (by omega) hv
@@ -354,7 +406,6 @@ private theorem outgroup_network {n : ℕ} {D : Diagram n} (h : IsRootedNetwork 
   refine ⟨by dsimp [Diagram.withOutgroup]; omega, ?_, ?_, ?_, ?_, ?_, Or.inr ?_⟩
   · intro u v ha
     cases u <;> cases v <;> simp only [Diagram.withOutgroup] at ha ⊢
-    · contradiction
     · subst_vars; omega
     · subst_vars; omega
     · rcases ha with ha | ha <;> obtain ⟨_, _⟩ := hf _ _ ha <;> omega
@@ -375,7 +426,7 @@ private theorem outgroup_network {n : ℕ} {D : Diagram n} (h : IsRootedNetwork 
   · intro v hv
     cases v with
     | zero =>
-      rw [if_pos (show 0 ∈ Set.range D.withOutgroup.label from ⟨0, rfl⟩)]
+      rw [ite_eq_left (show 0 ∈ Set.range D.withOutgroup.label from ⟨0, rfl⟩)]
       refine ⟨1, rfl, ?_⟩
       intro w hw; cases w with
       | zero => contradiction
@@ -385,32 +436,34 @@ private theorem outgroup_network {n : ℕ} {D : Diagram n} (h : IsRootedNetwork 
       rcases hcases with ⟨hs, _⟩ | ⟨hsplit, hnonzero, hd⟩
       · obtain rfl : v = 0 := by omega
         have hl0 := hl ⟨0, hn⟩
-        rw [if_pos ((hlab 0).2 ⟨⟨0, hn⟩, by omega⟩)]
+        rw [ite_eq_left ((hlab 0).2 ⟨⟨0, hn⟩, by omega⟩)]
         refine ⟨0, rfl, ?_⟩
         intro w hw; cases w with
         | zero => rfl
         | succ w => rcases hw with hw | hw <;> obtain ⟨_, _⟩ := hf _ _ hw <;> omega
       · by_cases hv0 : v = 0
         · subst v
-          rw [if_neg (fun h => by obtain ⟨x, hx⟩ := (hlab 0).1 h; exact hnonzero x hx)]
+          rw [ite_eq_right (fun h => by obtain ⟨x, hx⟩ := (hlab 0).1 h; exact hnonzero x hx)]
           obtain ⟨a, b, hab, ha, hb⟩ := hsplit
-          exact ⟨0, a+1, b+1, by omega, by omega, by omega, rfl, Or.inl ha, Or.inl hb⟩
+          exact ⟨0, a + 1, b + 1, by omega, by omega, by omega, rfl, Or.inl ha, Or.inl hb⟩
         · specialize hd v (by omega) hm
           by_cases hlabel : v ∈ Set.range D.label
-          · rw [if_pos ((hlab v).2 hlabel)]
-            rw [if_pos hlabel] at hd
+          · rw [ite_eq_left ((hlab v).2 hlabel)]
+            rw [ite_eq_left hlabel] at hd
             obtain ⟨⟨p, hp, hu⟩, hsink⟩ := hd
-            refine ⟨p+1, Or.inr hp, ?_⟩
+            refine ⟨p + 1, Or.inr hp, ?_⟩
             intro w hw; cases w with
             | zero => exact (hv0 hw).elim
             | succ w => exact congrArg Nat.succ (hu w (hw.resolve_left (hsink w)))
-          · rw [if_neg (fun h => hlabel ((hlab v).1 h))]
-            rw [if_neg hlabel] at hd
+          · rw [ite_eq_right (fun h => hlabel ((hlab v).1 h))]
+            rw [ite_eq_right hlabel] at hd
             rcases hd with ⟨⟨p, hp, _⟩, a, b, hab, ha, hb⟩ | ⟨⟨a, b, hab, ha, hb⟩, c, hc, _⟩
             · have := (hf _ _ hp).1; have := (hf _ _ ha).1; have := (hf _ _ hb).1
-              exact ⟨p+1, a+1, b+1, by omega, by omega, by omega, Or.inr hp, Or.inl ha, Or.inl hb⟩
+              exact ⟨p + 1, a + 1, b + 1, by omega, by omega, by omega,
+                Or.inr hp, Or.inl ha, Or.inl hb⟩
             · have := (hf _ _ ha).1; have := (hf _ _ hb).1; have := (hf _ _ hc).1
-              exact ⟨a+1, b+1, c+1, by omega, by omega, by omega, Or.inr ha, Or.inr hb, Or.inl hc⟩
+              exact ⟨a + 1, b + 1, c + 1, by omega, by omega, by omega,
+                Or.inr ha, Or.inr hb, Or.inl hc⟩
 
 private def canopy : (n : ℕ) → Diagram n
   | 0 => row 0
@@ -424,7 +477,8 @@ private theorem canopy_network {n : ℕ} (hn : 0 < n) : IsRootedNetwork (canopy 
     | zero => exact single_rooted
     | succ j => exact row_rooted _ (by omega)
 
-private theorem canopy_blocks {n : ℕ} (T : Tree n) : ∃ e, blocks T.diagram (canopy n) id e := by
+private theorem canopy_blocks {n : ℕ} (T : Tree n) :
+    ∃ e, SubdivisionBlocks T.diagram (canopy n) id e := by
   cases n with
   | zero => have := forks_bound T; omega
   | succ m => cases m with
@@ -438,8 +492,8 @@ private theorem some_tree {n : ℕ} (hn : 0 < n) : Nonempty (Tree n) := by
     | zero => exact ⟨singletonTree⟩
     | succ j => exact ⟨star _ (by omega)⟩
 
-private theorem of_blocks {n : ℕ} {T N : Diagram n} {e : ℕ → ℕ} (h : blocks T N id e) :
-    HasSpanningSubdivision T N := ⟨id, e, Set.bijOn_id _, rfl, h⟩
+private theorem of_blocks {n : ℕ} {T N : Diagram n} {e : ℕ → ℕ} (h : SubdivisionBlocks T N id e) :
+    HasSpanningSubdivision T N := ⟨id, e, Set.bijOn_id _, h⟩
 
 /-- **Existence of rooted non-binary universal tree-based networks.** For every positive integer
 `n`, there is a rooted phylogenetic network on `Fin n` having every rooted phylogenetic tree on
@@ -467,11 +521,11 @@ theorem exists_unrooted_universal (n : ℕ) (hn : 0 < n) : ∃ N : Diagram n, Un
     | zero =>
       have h : HasSpanningSubdivision UnrootedTree.singleton.diagram single := by
         apply of_blocks (e := id)
-        exact ⟨strictMono_id, rfl, rfl, fun _ => rfl, fun _ _ _ h => h.elim⟩
+        exact ⟨strictMono_id, rfl, rfl, fun _ => rfl, fun _ _ _ h => False.elim h⟩
       exact ⟨single, single_unrooted, ⟨.singleton, h⟩, fun | .singleton => h⟩
     | succ j =>
-      have all (T : Tree (j+1)) : HasSpanningSubdivision T.diagram.withOutgroup
-          (canopy (j+1)).withOutgroup := by
+      have all (T : Tree (j + 1)) : HasSpanningSubdivision T.diagram.withOutgroup
+          (canopy (j + 1)).withOutgroup := by
         obtain ⟨e, he⟩ := canopy_blocks T
         apply of_blocks (lift_blocks he ?_ T.nonempty)
         rintro u v ⟨i, rfl, rfl⟩
@@ -479,7 +533,8 @@ theorem exists_unrooted_universal (n : ℕ) (hn : 0 < n) : ∃ N : Diagram n, Un
       obtain ⟨T⟩ := some_tree (Nat.zero_lt_succ j)
       refine ⟨_, outgroup_network (canopy_network (Nat.zero_lt_succ j)) (by omega),
         ⟨.outgroup T, all T⟩, ?_⟩
-      rintro ⟨T⟩
-      exact all T
+      intro U
+      cases U with
+      | outgroup Q => exact all Q
 
 end Phylogenetics.UniversalNetwork

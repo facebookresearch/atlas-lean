@@ -32,7 +32,7 @@ example {V : Type*} [Fintype V] [Nontrivial V] (G : SimpleGraph V) [DecidableRel
 -- An isolated base tree cannot be displayed as a *spanning* subdivision on two vertices.
 example (N : Diagram 1) (hN : N.size = 2) :
     ¬ HasSpanningSubdivision UnrootedTree.singleton.diagram N := by
-  rintro ⟨_, e, _, _, _, hz, hend, _⟩
+  rintro ⟨_, e, _, _, hz, hend, _⟩
   change e 0 + 1 = N.size at hend
   omega
 
@@ -41,10 +41,24 @@ private def oneTaxon : Tree 1 where
   forks := 0
   nonempty := by decide
   parent := Fin.elim0
-  earlier := Fin.elim0
-  branching := Fin.elim0
+  earlier i := i.elim0
+  branching i := i.elim0
+
+-- The rooted target family includes the non-binary three-leaf star, not just binary trees.
+private def ternaryStar : Tree 3 where
+  forks := 1
+  nonempty := by decide
+  parent := fun _ => 0
+  earlier i := by simp
+  branching p := ⟨0, 1, by decide, Subsingleton.elim .., Subsingleton.elim ..⟩
+
+example : HasSpanningSubdivision ternaryStar.diagram ternaryStar.diagram := by
+  refine ⟨id, id, Set.bijOn_id _, strictMono_id, rfl, rfl, fun _ => rfl, ?_⟩
+  intro p i _ h
+  exact ⟨h, fun j h₁ h₂ => by change i < j at h₁; change j < i + 1 at h₂; omega⟩
 
 example : (UnrootedTree.outgroup oneTaxon).diagram.arc 0 1 ∧
     (UnrootedTree.outgroup oneTaxon).diagram.arc 1 0 ∧
     (UnrootedTree.outgroup oneTaxon).diagram.label 0 ≠
-      (UnrootedTree.outgroup oneTaxon).diagram.label 1 := by decide
+      (UnrootedTree.outgroup oneTaxon).diagram.label 1 := by
+  exact ⟨rfl, rfl, Nat.zero_ne_one⟩
