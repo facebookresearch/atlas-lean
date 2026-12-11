@@ -1,5 +1,6 @@
 # Spectral theorem for compact self-adjoint operators
 
+- [Compact symmetric operators before completion](compact-symmetric-operators-before-completion/README.md)
 - [Eigenvalues are bounded by the operator norm](norm-has-eigenvalue-le.md)
 - [Finiteness of large eigenvalues of a compact self-adjoint operator](finite-eigenvalues-of-ge.md)
 - [A nonzero compact self-adjoint operator has an eigenvalue of modulus equal to its norm](exists-has-eigenvalue-norm-eq.md)
