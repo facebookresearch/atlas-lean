@@ -21,7 +21,7 @@ In particular, for the attractive hydrogen potential this holds for each normali
 
 ## Expansion
 
-Attach the strong difference quotient in (10.12) on the free domain and strict positivity of the kinetic expectation of a nonzero vector from the Fourier multiplier (7.32), pp. 198, 259.
+Attach the strong limit of $(H-H(s))/s$ on the free domain: (10.10) gives $2H_0+V$, with the opposite sign to the last expectation printed in (10.12), p. 259. Its expectation vanishes either way. For the strict positivity of $T_\psi$ for a nonzero vector use the free Fourier multiplier (7.32), p. 198.
 
 ## Sources
 
