@@ -6,7 +6,7 @@ Let $M\subseteq\mathbb C^n$ be a smooth real hypersurface and suppose its Levi f
 
 - [Is Local Defining Function](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Bar Deriv Along](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)
+- [Bar Deriv Along](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md): for hypersurface data use the tangential differential: $d_Mf(X)+i\,d_Mf(iX)=0$ whenever both real vectors $X,iX$ are tangent. The linked ambient formula describes these directions in local coordinates; no extension of $f$ is assumed.
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Complex Hessian](../../complex-hessian/complex-hessian.md)
 
