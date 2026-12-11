@@ -48,4 +48,15 @@ example (X : Scheme.{u}) :
     (Scheme.Etale.forget X).IsContinuous X.smallEtaleTopology (Scheme.etaleTopology.over X) :=
   inferInstance
 
+/-- The page's statement in one theorem: its second part is the small étale site being
+subcanonical. -/
+example (X : Scheme.{u}) : X.smallEtaleTopology.Subcanonical :=
+  (Scheme.smallEtaleSite_subcanonical X).2.1
+
+/-- Its last part gives the sheaf `U ↦ Hom(U, T)` for every scheme `T`. -/
+example (X T : Scheme.{u}) :
+    Presheaf.IsSheaf X.smallEtaleTopology
+      ((Scheme.Etale.forget X ⋙ Over.forget X).op ⋙ yoneda.obj T) :=
+  (Scheme.smallEtaleSite_subcanonical X).2.2.2 T
+
 end MathlibExtTest.AlgebraicGeometry.SmallEtaleSubcanonical
