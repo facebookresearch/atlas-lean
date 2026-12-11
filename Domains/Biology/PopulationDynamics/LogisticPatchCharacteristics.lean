@@ -83,7 +83,7 @@ structure LogisticWindow (ι : Type*) [Fintype ι] where
   flow_nonneg : ∀ x, 0 ≤ x → ∀ a ∈ Icc 0 B, 0 ≤ Φ a x
   flow_cont : ∀ x, 0 ≤ x → ∀ i, ContinuousOn (fun a => Φ a x i) (Icc 0 B)
   flow_deriv : ∀ x, 0 ≤ x → ∀ a ∈ Ioc 0 B, ∀ i, HasDerivAt (fun s => Φ s x i)
-    ((G a).mulVec (Φ a x) i - q a i * (Φ a x i)^2) a
+    ((G a).mulVec (Φ a x) i - q a i * (Φ a x i) ^ 2) a
 
 namespace LogisticWindow
 
@@ -112,8 +112,8 @@ private lemma nonlinear_compare (u v du dv : ℝ → ι → ℝ)
     (hdv : ∀ a ∈ Ioc 0 P.B, ∀ i, HasDerivAt (fun s => v s i) (dv a i) a)
     (hun : ∀ a ∈ Icc 0 P.B, 0 ≤ u a) (hvn : ∀ a ∈ Icc 0 P.B, 0 ≤ v a)
     (h0 : u 0 ≤ v 0)
-    (hlo : ∀ a ∈ Ioc 0 P.B, ∀ i, du a i ≤ (P.G a).mulVec (u a) i - P.q a i * (u a i)^2)
-    (hhi : ∀ a ∈ Ioc 0 P.B, ∀ i, (P.G a).mulVec (v a) i - P.q a i * (v a i)^2 ≤ dv a i) :
+    (hlo : ∀ a ∈ Ioc 0 P.B, ∀ i, du a i ≤ (P.G a).mulVec (u a) i - P.q a i * (u a i) ^ 2)
+    (hhi : ∀ a ∈ Ioc 0 P.B, ∀ i, (P.G a).mulVec (v a) i - P.q a i * (v a i) ^ 2 ≤ dv a i) :
     ∀ a ∈ Icc 0 P.B, u a ≤ v a := by
   classical
   let d (a : ℝ) (i : ι) := P.q a i * (u a i + v a i)
@@ -140,7 +140,7 @@ private lemma nonlinear_compare (u v du dv : ℝ → ι → ℝ)
            _ ≤ _ := P.row_le a ⟨ha.1.le, ha.2⟩ i)
   exact fun a ha => sub_nonneg.mp (H a ha)
 
-private def vel (a : ℝ) (v : ι → ℝ) (i : ι) := (P.G a).mulVec v i - P.q a i * (v i)^2
+private def vel (a : ℝ) (v : ι → ℝ) (i : ι) := (P.G a).mulVec v i - P.q a i * (v i) ^ 2
 
 private lemma flow_le_linear (x : ι → ℝ) (hx : 0 ≤ x) :
     ∀ a ∈ Icc 0 P.B, P.Φ a x ≤ (P.Y a).mulVec x := by
@@ -149,7 +149,7 @@ private lemma flow_le_linear (x : ι → ℝ) (hx : 0 ≤ x) :
     (P.flow_cont x hx) (P.linear_cont x) (P.flow_deriv x hx) (P.linear_deriv x)
     (by rw [P.flow_zero x hx, P.linear_zero])
   intro a ha i; rw [Matrix.mulVec_sub]
-  change _ - _ ≤ _ - (_ - P.q a i * (P.Φ a x i)^2)
+  change _ - _ ≤ _ - (_ - P.q a i * (P.Φ a x i) ^ 2)
   linarith [mul_nonneg (P.q_nonneg ⟨ha.1.le, ha.2⟩ i) (sq_nonneg (P.Φ a x i))]
 
 private lemma flow_mono {x y : ι → ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hxy : x ≤ y) :
@@ -177,7 +177,7 @@ private lemma flow_cap (x : ι → ℝ) (hx : 0 ≤ x) {a : ℝ} (ha : a ∈ Icc
     have hh : HasDerivAt D (P.δ * R) s := by
       simpa [D] using (((hasDerivAt_id s).const_mul (P.δ * R)).const_add 1)
     convert ((he s).const_mul R).div hh (hD hs).ne' using 1
-    dsimp [db, b]; field_simp [(hD hs).ne']; ring
+    dsimp [db, b]; field_simp [(hD hs).ne']
   have H := P.nonlinear_compare (fun s => P.Φ s x) (fun s _ => b s)
     (fun s => P.vel s (P.Φ s x)) (fun s _ => db s) (P.flow_cont x hx)
     (fun _ s hs => (hd s hs.1).continuousAt.continuousWithinAt) (P.flow_deriv x hx)
@@ -251,7 +251,7 @@ private lemma flow_sandwich (x : ι → ℝ) (hx : 0 ≤ x) :
                ((P.crowd_bounds s hs' i).2.trans (le_max_left _ _)) hl hl0 (le_max_right _ _)
              _ = z * M := by dsimp [M]; ring
       have hqq := mul_le_mul_of_nonneg_right hq hl0
-      change dl s i ≤ (P.G s).mulVec (E s • y s) i - P.q s i * (l s i)^2
+      change dl s i ≤ (P.G s).mulVec (E s • y s) i - P.q s i * (l s i) ^ 2
       rw [Matrix.mulVec_smul]; dsimp [dl, l, Pi.smul_apply, smul_eq_mul] at *
       nlinarith only [hqq]) (fun _ _ _ => le_rfl)
   intro a ha i
@@ -265,8 +265,9 @@ private lemma lin_int (x : ι → ℝ) (i : ι) :
   have hy (j : ι) : ContinuousOn (fun a => P.Y a i j) (Icc 0 P.B) := by
     simpa [Matrix.mulVec_single_one] using P.linear_cont (Pi.single j 1) i
   simp only [Matrix.mulVec, dotProduct, Finset.mul_sum, ← mul_assoc, nextGeneration]
-  rw [integral_finsetSum _ fun j _ => (((P.fertility_cont i).mul (hy j)).integrableOn_Icc.mono_set
-    Ioo_subset_Icc_self).mul_const (x j)]
+  have hg (j : ι) : IntegrableOn (fun a => P.m a i * P.Y a i j * x j) (Ioo 0 P.B) :=
+    (((P.fertility_cont i).mul (hy j)).integrableOn_Icc.mono_set Ioo_subset_Icc_self).mul_const _
+  rw [integral_finsetSum Finset.univ (fun j _ => hg j)]
   simp only [integral_mul_const]
 
 private lemma int_fun {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 P.B)) :
@@ -377,7 +378,8 @@ private lemma fertile_pos {x : ι → ℝ} (hx : 0 ≤ x) (hx0 : x ≠ 0)
     calc _ = ∫ _ : ℝ in Ioo 0 P.B, (0 : ℝ) := by
            apply setIntegral_congr_fun measurableSet_Ioo; intro a ha
            change P.m a i * (P.Y a).mulVec x i = 0
-           rcases (show (0 : ℝ) ≤ P.m a i from P.fertility_nonneg a (Ioo_subset_Icc_self ha) i).eq_or_lt with h | h
+           have hmi : 0 ≤ P.m a i := P.fertility_nonneg a (Ioo_subset_Icc_self ha) i
+           rcases hmi.eq_or_lt with h | h
            · rw [← h, zero_mul]
            · have hφ := hf a ha h
              have hlow := (hM 1 zero_lt_one a (Ioo_subset_Icc_self ha) i).1
@@ -428,10 +430,11 @@ private lemma return_scale [Nonempty ι] (hK : ∀ i j, 0 < nextGeneration P.B P
   change newbornReturn P.B P.m P.Φ (t • x) i / t < newbornReturn P.B P.m P.Φ v i / s
   rw [div_lt_div_iff₀ ht hs]
   have HH := mul_lt_mul_of_pos_right H hs
-  have hc (z : ℝ) : k * z * s = z * t := by dsimp [k]; field_simp; ring
+  have hc (z : ℝ) : k * z * s = z * t := by dsimp [k]; field_simp
   simpa only [hc, newbornReturn] using HH
 
-private lemma threshold_of_positive_matrix [Nonempty ι] (hK : ∀ i j, 0 < nextGeneration P.B P.m P.Y i j) :
+private lemma threshold_of_positive_matrix [Nonempty ι]
+    (hK : ∀ i j, 0 < nextGeneration P.B P.m P.Y i j) :
     let F := newbornReturn P.B P.m P.Φ
     let r := spectralRadius ℂ ((nextGeneration P.B P.m P.Y).map Complex.ofReal)
     F 0 = 0 ∧ (r ≤ 1 → ∀ x, 0 ≤ x → F x = x → x = 0) ∧
@@ -519,7 +522,9 @@ private lemma positive_entry (i j : ι) {β z : ℝ} (hβ : β ∈ Ioo 0 P.B)
       (hst : s ≤ t) (hp : 0 < y s l) : 0 < y t l := by
     have h := P.linear_weight_mono hx l hs ht hst
     exact pos_of_mul_pos_right ((mul_pos (exp_pos _) hp).trans_le h) (exp_pos _).le
-  have hj : 0 < y β j := hkeep ⟨le_rfl, hB.le⟩ hβ' hβ.1.le (by simp [y, P.linear_zero, x])
+  have hj : 0 < y β j := hkeep ⟨le_rfl, hB.le⟩ hβ' hβ.1.le (by
+    change 0 < (P.Y 0).mulVec x j
+    rw [P.linear_zero]; simp [x])
   have hi : 0 < y β i := by
     apply lt_of_le_of_ne (hnn β hβ' i)
     intro hzero
