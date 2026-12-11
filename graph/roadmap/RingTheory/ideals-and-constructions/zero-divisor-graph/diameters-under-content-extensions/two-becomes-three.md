@@ -26,7 +26,7 @@ Condition 3 concerns two elements at a time. Condition 2 means there is a finite
 
 ## Expansion
 
-Separate the pairwise condition giving diameter two downstairs from the obstruction to diameter two upstairs. The proof needs the classification of the diameter-two cases and surjectivity of content for the reverse transfer to the base.
+For the direction from the ring conditions to the diameter jump, first exclude $Z(R)^2=0$ using failure of Property (A); the pairwise-annihilator condition is not enough by itself to give diameter two. To rule out diameter two upstairs, the proof on p. 10 uses the one- or two-prime alternatives for a diameter-two graph and the onto-content implication of Theorem 18(3). For the converse use the single-ring diameter-two criterion and Theorem 26(1) to exclude the reduced alternative and then Property (A).
 
 ## Related results
 
@@ -34,4 +34,4 @@ Separate the pairwise condition giving diameter two downstairs from the obstruct
 
 ## Sources
 
-- P. Nasehpour, [*Zero-divisors of content algebras*](https://arxiv.org/pdf/1006.4290v2), Archivum Mathematicum (Brno) 46 (2010), 237–249; locators in arXiv:1006.4290v2, §5, Theorem 26(2), p. 10, and the end of its proof on p. 11; §4, Definition 11, p. 5.
+- P. Nasehpour, [*Zero-divisors of content algebras*](https://arxiv.org/pdf/1006.4290v2), Archivum Mathematicum (Brno) 46 (2010), 237–249; locators in arXiv:1006.4290v2, §5, Theorem 26(2), p. 10, and the end of its proof on p. 11; §4, Definition 11, p. 5. The auxiliary onto-content result used in the proof is Theorem 18(3), pp. 6–7.

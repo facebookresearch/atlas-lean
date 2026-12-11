@@ -23,11 +23,10 @@ The lower bound of three nonzero zero-divisors is a standing assumption on $R$, 
 - [When zero divisors form an ideal in a content extension](primal-transfer.md)
 - [Vanishing of products of zero divisors transfers to a content algebra](zero-products.md)
 - [Diameter cannot decrease in a content extension](diameter-monotonicity.md)
-- [Every element of a minimal prime ideal is a zero divisor](../../../local-rings/krull-dimension/minimal-prime-consists-of-zero-divisors.md), for the definition of minimal prime.
 
 ## Expansion
 
-For the reduced case the proof needs the behavior of the nilradical and minimal primes in a content extension. For the primal case it uses Theorem 22, including the onto-content hypothesis when recovering Property (A) downstairs.
+For the reduced alternative, the transfer inputs are Corollary 6 (p. 4), giving the correspondence of minimal primes, and Lemma 23(1) (pp. 8–9), identifying the nilradical upstairs. For the primal alternative, use Theorem 22(2) to pass Property (A) upward, Lemma 23(3) for the nonzero square, and Theorem 22(3) with surjectivity of content to recover Property (A) downstairs.
 
 ## Sources
 

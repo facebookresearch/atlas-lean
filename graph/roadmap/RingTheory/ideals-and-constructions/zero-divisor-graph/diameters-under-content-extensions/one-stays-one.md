@@ -14,11 +14,10 @@ Let $R$ be a commutative ring with identity and at least one nonzero zero-diviso
 - [Vanishing of products of zero divisors transfers to a content algebra](zero-products.md)
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
-- [Product decompositions and idempotents](../../products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)
 
 ## Expansion
 
-The proof needs the complete-graph characterization for commutative rings, including the reduced exceptional ring. Use vanishing of products upstairs rather than allowing loops at square-zero elements.
+Use the complete-graph classification cited in the proof of Theorem 25(2)–(3): its reduced exception is the product of two fields of order two. In the square-zero case, Lemma 23(2)–(3) supplies at least two vertices upstairs and transfers vanishing of all two-fold products. To exclude the reduced exception when both diameters are one, the joint proof also needs the count of vertices in a nonisomorphic content extension of that product ring (p. 10).
 
 ## Related results
 

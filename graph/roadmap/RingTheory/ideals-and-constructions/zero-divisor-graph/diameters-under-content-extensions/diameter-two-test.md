@@ -20,7 +20,6 @@ The second condition allows the annihilator to depend on the pair.
 - [The zero-divisor graph](../zero-divisor-graph.md)
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
-- [Every element of a minimal prime ideal is a zero divisor](../../../local-rings/krull-dimension/minimal-prime-consists-of-zero-divisors.md), for the definition of minimal prime.
 
 ## Expansion
 
