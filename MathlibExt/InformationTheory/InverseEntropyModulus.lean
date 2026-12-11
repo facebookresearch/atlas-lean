@@ -13,9 +13,11 @@ public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 /-!
 # A modulus of continuity for inverse $q$-ary entropy
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §3.3.2, Lemma 3.3.9, p. 67.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §3.3.2, Lemma 3.3.9, p. 67, gives a small-perturbation inverse
+bound with a constant depending on $q$. The global finite-difference modulus and explicit
+constant are proved here.
 -/
 
 public section
@@ -48,10 +50,11 @@ private theorem correctedSlope_antitone (q : ℕ) :
 $h(p)=p\ln(q-1)-p\ln p-(1-p)\ln(1-p)$, with $0\ln0=0$. When $0\le a\le b\le1-1/q$, the entropy
 difference in nats satisfies $2(b-a)^2\le h(b)-h(a)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §3.3, Lemma 3.3.9, p. 67 (global finite-difference estimate for
-its inverse bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §3.3.2, Lemma 3.3.9, p. 67, bounds inverse entropy for sufficiently
+small perturbations. The direct global inequality $2(b-a)^2\le h(b)-h(a)$ in nats on the
+increasing branch is proved here. -/
 theorem sq_le_qaryEntropy_sub {q : ℕ} (hq : 2 ≤ q) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
     (hb : b ≤ 1 - 1 / (q : ℝ)) : (b - a)^2 ≤ (qaryEntropy q b - qaryEntropy q a) / 2 := by
   rcases hab.eq_or_lt with rfl | hab
@@ -90,9 +93,11 @@ p-(1-p)\ln(1-p)$, with $0\ln0=0$ and $H=h/\ln q$. Suppose $a,b\in[0,1-1/q]$ have
 entropies $H(a)=u$, $H(b)=v$ with $u\le v$. Then $b-a\le\sqrt{(v-u)\ln(q)/2}$, including the
 endpoint $v=1$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §3.3, Lemma 3.3.9, p. 67 (global modulus in normalized units). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §3.3.2, Lemma 3.3.9, p. 67, states a local lower bound for
+$0<y\le1-1/q$ and sufficiently small positive $\varepsilon$. The normalized global modulus
+$b-a\le\sqrt{(v-u)\ln(q)/2}$, including $v=1$, is derived here. -/
 theorem preimage_sub_le_sqrt {q : ℕ} (hq : 2 ≤ q) {a b u v : ℝ}
     (ha : a ∈ Icc 0 (1 - 1 / (q : ℝ))) (hb : b ∈ Icc 0 (1 - 1 / (q : ℝ)))
     (hu : qaryEntropy q a / log q = u) (hv : qaryEntropy q b / log q = v) (huv : u ≤ v) :
@@ -111,10 +116,11 @@ p-(1-p)\ln(1-p)$, with $0\ln0=0$, the normalized entropy $H=h/\ln q$, and $c=\ma
 q)/2\}$. Let $\varepsilon\ge0$ and $y\in\mathbb R$. If $a,b\in[0,1-1/q]$ satisfy
 $H(a)=y-\varepsilon^2/c$ and $H(b)=y$, respectively, then $a\ge b-\varepsilon$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §3.3, Lemma 3.3.9, p. 67 (preimage formulation with an explicit
-constant). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §3.3.2, Lemma 3.3.9, p. 67, uses a $q$-dependent constant for
+sufficiently small positive perturbations. Here $c=\max(1,\ln(q)/2)$ is explicit and no
+smallness assumption is needed when both stipulated preimages exist on the increasing branch. -/
 theorem sub_le_preimage_of_qaryEntropy {q : ℕ} (hq : 2 ≤ q) {a b ε y : ℝ} (hε : 0 ≤ ε)
     (ha : a ∈ Icc 0 (1 - 1 / (q : ℝ))) (hb : b ∈ Icc 0 (1 - 1 / (q : ℝ)))
     (hA : qaryEntropy q a / log q = y - ε ^ 2 / max 1 (log q / 2))
