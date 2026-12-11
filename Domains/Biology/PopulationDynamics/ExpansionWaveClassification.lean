@@ -10,8 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -154,18 +153,6 @@ theorem edgeBalance_iff {D f v : ℝ} (hD : 0 < D) (hf : 0 < f) (hv : f ≤ v) :
     have := (mul_eq_zero.mp hs').resolve_right (pow_ne_zero 2 hp.ne')
     nlinarith
 
-/-- If `D,r > 0`, `v ≥ 0` and `k` is a real decay exponent of the linearized equation,
-i.e. `Dk² − vk + r = 0`, then `2 √(Dr) ≤ v`.
-
-Sources: Birzu, Hallatschek and Korolev (2018), Eqs. 2 and 6,
-https://doi.org/10.1073/pnas.1715737115. -/
-theorem fisherSpeed_le_of_characteristic {D r v k : ℝ} (hD : 0 < D) (hr : 0 < r) (hv : 0 ≤ v)
-    (hk : D * k ^ 2 - v * k + r = 0) : fisherSpeed D r ≤ v := by
-  have hf : 0 ≤ fisherSpeed D r := by unfold fisherSpeed; positivity
-  rw [← sq_le_sq₀ hf hv, fisherSpeed, mul_pow, Real.sq_sqrt (mul_nonneg hD.le hr.le)]
-  have h : D * (D * k ^ 2 - v * k + r) = 0 := by rw [hk, mul_zero]
-  nlinarith [sq_nonneg (2 * D * k - v)]
-
 /-- For `D > 0` and `v ≥ f > 0`, the exponential leading-edge weight
 `exp((2v/D − 3k)z)` is integrable on the positive half-line exactly when `v/f > 3/(2√2)`.
 In particular, equality is not in the integrable range.
@@ -264,17 +251,19 @@ width is `k = √(g₀/(2D))` for positive growth scale `g₀` and diffusion `D`
 
 Sources: Birzu, Hallatschek and Korolev (2018), SI Eq. S15,
 https://doi.org/10.1073/pnas.1715737115. -/
-noncomputable def cubicProfile (k z : ℝ) : ℝ := (1 + exp (k * z))⁻¹
+noncomputable def cubicProfile (k z : ℝ) : ℝ := Real.sigmoid (-(k * z))
 
 private lemma profile_deriv (k z : ℝ) : HasDerivAt (cubicProfile k)
     (-k * cubicProfile k z * (1 - cubicProfile k z)) z := by
-  have h := ((((hasDerivAt_id z).const_mul k).exp).const_add 1).inv
-    (by simpa using (show 1 + exp (k * z) ≠ 0 by positivity))
-  convert h using 1
-  · rfl
-  · simp [cubicProfile]
-    field_simp
-    ring
+  have hlin : HasDerivAt (fun t : ℝ => -(k * t)) (-k) z := by
+    simpa using ((hasDerivAt_id z).const_mul k).neg
+  simpa only [cubicProfile, Function.comp_def, mul_assoc, mul_comm, mul_left_comm] using
+    (Real.hasDerivAt_sigmoid (-(k * z))).comp z hlin
+
+private lemma cubic_speedFactor {D : ℝ} (hD : 0 < D) (g : ℝ) :
+    √(g * D / 2) = D * √(g / (2 * D)) := by
+  rw [show g * D / 2 = D ^ 2 * (g / (2 * D)) by field_simp; ring,
+    sqrt_mul (sq_nonneg D), sqrt_sq hD.le]
 
 /-- With `D,g > 0` and any relative Allee threshold `θ = n∗/N`, the cubic profile
 `u = 1/(1+exp(kz))`, `k = √(g/(2D))`, solves `D u'' + v u' + g u(1−u)(u−θ) = 0` at
@@ -289,12 +278,9 @@ theorem cubicProfile_velocity {D g : ℝ} (hD : 0 < D) (hg : 0 < g) (θ z : ℝ)
       g * u z * (1 - u z) * (u z - θ) = 0 := by
   let k := √(g / (2 * D))
   let u := cubicProfile k
-  have hk : 0 ≤ k := Real.sqrt_nonneg _
   have hk2 : k ^ 2 = g / (2 * D) := Real.sq_sqrt (by positivity)
   have hrel : g = 2 * D * k ^ 2 := by field_simp at hk2; linarith
-  have hs : √(g * D / 2) = D * k := by
-    apply (Real.sqrt_eq_iff_eq_sq (by positivity) (mul_nonneg hD.le hk)).2
-    rw [hrel]; ring
+  have hs : √(g * D / 2) = D * k := cubic_speedFactor hD g
   have hd (x : ℝ) := profile_deriv k x
   have hd' : deriv u = fun x => -k * u x * (1 - u x) := funext fun x => (hd x).deriv
   have hdd : deriv (fun x => -k * u x * (1 - u x)) z =
@@ -305,6 +291,45 @@ theorem cubicProfile_velocity {D g : ℝ} (hD : 0 < D) (hg : 0 < g) (θ z : ℝ)
     g * u z * (1 - u z) * (u z - θ) = 0
   rw [hd', hdd, hs, hrel]
   ring
+
+/-- Classify the right-moving cubic Allee expansion with diffusion `D`, growth scale `g`
+and relative Allee threshold `θ`. Return no class unless `D,g > 0` and `θ < 1/2`.
+The selected branch is pulled for `θ ≤ −1/2`. Otherwise let `k = √(g/(2D))` and
+`v = √(gD/2)(1−2θ)`; classify it as semipushed for `2v > 3Dk` and fully pushed otherwise.
+This test uses the profile rather than a Fisher ratio, including at `θ = 0`.
+
+Sources: Birzu, Hallatschek and Korolev (2018), Eqs. 6–7, SI Eq. S15, Table 1 and section XII,
+https://doi.org/10.1073/pnas.1715737115. -/
+noncomputable def classifyCubic (D g θ : ℝ) : Option Regime :=
+  if 0 < D ∧ 0 < g ∧ θ < 1 / 2 then
+    if θ ≤ -(1 / 2) then some .pulled else
+      let k := √(g / (2 * D))
+      let v := √(g * D / 2) * (1 - 2 * θ)
+      if 3 * D * k < 2 * v then some .semipushed else some .fullyPushed
+  else none
+
+/-- For `D,g > 0` and `θ < 1/2`, the cubic expansion is pulled for `θ ≤ −1/2`, semipushed
+for `−1/2 < θ < −1/4`, and fully pushed for `−1/4 ≤ θ < 1/2`. This last interval includes
+zero edge growth (`θ = 0`), where the generic positive-growth ratio does not apply.
+
+Sources: Birzu, Hallatschek and Korolev (2018), SI Eq. S15, Table 1 and section XII;
+the boundary convention is Eq. 7 of the main text, https://doi.org/10.1073/pnas.1715737115. -/
+theorem classifyCubic_eq {D g θ : ℝ} (hD : 0 < D) (hg : 0 < g) (hθ : θ < 1 / 2) :
+    classifyCubic D g θ =
+      some (if θ ≤ -(1 / 2) then .pulled
+        else if θ < -(1 / 4) then .semipushed else .fullyPushed) := by
+  let k := √(g / (2 * D))
+  have hk : 0 < k := by dsimp [k]; positivity
+  have hcut : 3 * D * k < 2 * (√(g * D / 2) * (1 - 2 * θ)) ↔ θ < -(1 / 4) := by
+    rw [show √(g * D / 2) = D * k from cubic_speedFactor hD g,
+      show 3 * D * k = (D * k) * 3 by ring,
+      show 2 * (D * k * (1 - 2 * θ)) = (D * k) * (2 * (1 - 2 * θ)) by ring,
+      mul_lt_mul_iff_right₀ (mul_pos hD hk)]
+    constructor <;> intro h <;> linarith
+  by_cases hp : θ ≤ -(1 / 2)
+  · simp [classifyCubic, hD, hg, hθ, hp]
+  · simp only [classifyCubic, hD, hg, hθ, hp, true_and, ↓reduceIte, ← hcut]
+    split <;> rfl
 
 private noncomputable abbrev betaMoment (a b : ℝ) : ℝ := (Complex.betaIntegral a b).re
 
@@ -383,10 +408,14 @@ private lemma trig_regular {x : ℝ} (hl : -1 < x) (hu : x < 1 / 2) (hx : x ≠ 
     · apply (cos_pos_of_mem_Ioo ⟨?_, hhi⟩).ne'
       nlinarith [mul_pos hp (sub_pos.mpr h)]
 
-/-- For `D,g,N > 0` and `−1/4 < θ < 1/2` apart from `θ = 0, 1/4`, the constant-noise cubic
-front integrals give the closed forms S82 (front diffusion, no migration noise) and S120
-(heterozygosity loss). The strict lower bound excludes the logarithmically divergent
-threshold. `γn` and `γf` are arbitrary real multipliers, physically nonnegative.
+/-- For `D,g,N > 0`, `−1/4 < θ < 1/2`, `θ ≠ 0`, and `θ ≠ 1/4`, let `k = √(g/(2D))`.
+With constant noise multipliers `γn, γf` (physically nonnegative) and no migration noise,
+the cubic front diffusion and heterozygosity-loss rate are, respectively,
+
+* `Df = [3γn/(16πNk)] [(1−4θ)(3−4θ)/(θ(1−2θ)(1−θ)²)] tan(2πθ)` (S82);
+* `Λ = [γf k/(4πN)] [(1−4θ)/θ] tan(2πθ)` (S120).
+
+The strict lower bound excludes the logarithmically divergent threshold.
 
 Sources: Birzu, Hallatschek and Korolev (2018), SI Eqs. S82 and S120,
 https://doi.org/10.1073/pnas.1715737115. -/
@@ -427,10 +456,14 @@ theorem cubicFluctuations_eq {D g N θ : ℝ} (hD : 0 < D) (hg : 0 < g) (hN : 0 
     field_simp [hs, hc, hx, ha, hb, ha', hb', hz, hk.ne', pi_pos.ne', hN.ne'] <;>
     dsimp only [x] <;> ring
 
-/-- In the cooperative parametrization `g = rB`, `θ = −1/B`, the constant-noise cubic
-coefficients have the S85 and S122 closed forms. The hypotheses are `D,r,N > 0` and `B > 4`;
-the equality case is classified as fully pushed but its perturbation integrals diverge.
-The real noise multipliers `γn, γf` are physically nonnegative, with no migration noise.
+/-- In the cooperative parametrization `g = rB`, `θ = −1/B`, assume `D,r,N > 0` and `B > 4`.
+Let `k = √(rB/(2D))`. With constant noise multipliers `γn, γf` (physically nonnegative)
+and no migration noise, the front diffusion and heterozygosity-loss rate are, respectively,
+
+* `Df = [3γn/(16πNk)] [B²(B+4)(3B+4)/((B+2)(B+1)²)] tan(2π/B)` (S85);
+* `Λ = [γf k/(4πN)] (B+4) tan(2π/B)` (S122).
+
+The case `B = 4` is fully pushed but its perturbation integrals diverge.
 
 Sources: Birzu, Hallatschek and Korolev (2018), SI Eqs. S16, S85, S122,
 https://doi.org/10.1073/pnas.1715737115. -/
