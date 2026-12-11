@@ -86,8 +86,8 @@ example [MeasurableSpace (Equiv.Perm (Fin 3))] [MeasurableSingletonClass (Equiv.
   constructor
   · rw [uniform_shared_minimizer]
     rw [show (readKeys letterCode ac ∩ readKeys letterCode ca).card = 2 by decide,
-      show (readKeys letterCode ac ∪ readKeys letterCode ca).card = 2 by decide]
-    norm_num
+      show (readKeys letterCode ac ∪ readKeys letterCode ca).card = 2 by decide,
+      ENNReal.div_eq_inv_mul, ENNReal.inv_mul_cancel (by norm_num) (by finiteness)]
   · unfold alignedFraction
     rw [show (matchingStarts ac ca 1 1).card = 1 by decide]
     norm_num
