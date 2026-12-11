@@ -20,7 +20,7 @@ open scoped NNReal ENNReal
 example (z : State 1 1) : invasionRate
     (logGrowth (fun _ _ => 1) (fun _ _ => 2) (fun _ _ => 1)) (Measure.dirac z) 0 = -1 := by
   simp [invasionRate, logGrowth]
-  <;> norm_num
+  norm_num
 
 -- In a PDMP, the covariance has no effect on the invasion rate.
 example (f : Fin 2 → State 2 2 → ℝ) (σ : Matrix (Fin 2) (Fin 2) ℝ) (i) (z) :

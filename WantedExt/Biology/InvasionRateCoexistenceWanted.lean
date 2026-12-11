@@ -11,7 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationDynamics.InvasionRateCoexistence
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import Mathlib.Data.Matrix.Notation
+public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
@@ -201,7 +201,7 @@ theorem_wanted switching_competitors_coexist
     (d : EcologicalCoefficients 2 2)
     (hf : ∀ i z, d.f i z = ℓ i z.2 - ∑ j, a i j z.2 * (z.1 j : ℝ))
     (hg : ∀ i z, d.g i z = 0)
-    (hq : ∀ x, d.q x = !![-r, r; s, -s])
+    (hq : ∀ x, d.q x 0 0 = -r ∧ d.q x 0 1 = r ∧ d.q x 1 0 = s ∧ d.q x 1 1 = -s)
     {Ω : Type*} [MeasurableSpace Ω] (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›)
     (P : State 2 2 → Measure Ω) (Z : ℝ≥0 → Ω → State 2 2)
     (K : ℝ≥0 → Kernel (State 2 2) (State 2 2)) (hmodel : d.Realizes ℱ P Z K)
