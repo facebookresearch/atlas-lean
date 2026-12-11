@@ -101,6 +101,47 @@ example (k : ℝ) : ¬ MathlibExt.Biology.Dynamics.TuringPatterns.IsUnstableMode
   simp [MathlibExt.Biology.Dynamics.TuringPatterns.dispersionDet, Matrix.det_fin_two]
   nlinarith [sq_nonneg k]
 
+-- With f(u,v)=u+v and g(u,v)=-3u-2v the background has trace -1 and determinant 1.
+-- At the zero background l'=l: the full equilibrium exists, but none is linearly stable.
+example :
+    let W := fun p : Fin 2 → ℝ => ![p 0 + p 1, -3 * p 0 - 2 * p 1]
+    let F := scalarField (· + ·) (fun u v => -3 * u - 2 * v)
+    let E := {x | F x = 0}
+    let S := {x | x ∈ E ∧ (jacobianMatrix F x).IsHurwitz}
+    let U := {x | x ∈ E ∧ ∃ z ∈ spectrum ℂ ((jacobianMatrix F x).map (algebraMap ℝ ℂ)), 0 < z.re}
+    (jacobianMatrix W 0).IsHurwitz ∧ (0 : Fin 3 → ℝ) ∈ E ∧
+      S = ∅ ∧ ¬ OnlyGlobalStable S ∧ AllGlobalUnstable E U := by
+  intro W F E S U
+  let J : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; -3, -2]
+  have hW : W = fun x => J *ᵥ x := by
+    funext x i
+    fin_cases i <;> simp [W, J, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+  have hF : F = fun x => pulseBlock J 1 1 *ᵥ x := by
+    funext x i
+    fin_cases i <;>
+      simp [F, scalarField, vectorField, pulseBlock, J, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+      <;> ring
+  have hJ : J.IsHurwitz := by
+    rw [isHurwitz_iff_trace_neg_and_det_pos]
+    norm_num [J, Matrix.trace_fin_two, Matrix.det_fin_two]
+  have hDF (x) : jacobianMatrix F x = pulseBlock J 1 1 := by
+    rw [hF, MetaMathlibExt.jacobianMatrix_fun_mulVec]
+  have hS : S = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    intro x hx
+    have hs : (jacobianMatrix F x).IsHurwitz := hx.2
+    rw [hDF, isHurwitz_pulseBlock_iff] at hs
+    exact (not_lt_of_ge zero_le_one) hs.2
+  refine ⟨?_, ?_, hS, ?_, ?_⟩
+  · rwa [hW, MetaMathlibExt.jacobianMatrix_fun_mulVec]
+  · change F 0 = 0
+    rw [hF, Matrix.mulVec_zero]
+  · simp [hS, OnlyGlobalStable]
+  · intro x hx _
+    refine ⟨hx, ?_⟩
+    rw [hDF, growing_pulse_iff hJ]
+    exact zero_lt_one
+
 -- A zero local slope is neither strictly stable nor strictly growing.
 example (b : ℝ) : ¬ (pulseBlock !![-2, 1; 0, -1] 0 b).IsHurwitz ∧
     ¬ ∃ z ∈ spectrum ℂ ((pulseBlock !![-2, 1; 0, -1] 0 b).map (algebraMap ℝ ℂ)), 0 < z.re := by

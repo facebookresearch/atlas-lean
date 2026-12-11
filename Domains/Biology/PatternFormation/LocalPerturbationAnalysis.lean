@@ -107,12 +107,14 @@ theorem scalarField_eq_zero_iff (f g : ℝ → ℝ → ℝ) (u v l : ℝ) :
     fin_cases i <;> simp [scalarField, vectorField, hu, hv, hl]
 
 /-- At fixed parameters, given the set `A` of stable LPA equilibria in `(u,v,l)` coordinates,
-the stable regime means that every member is global (`l=u`). This universal condition alone
-does not assert that `A` is nonempty. Stability is supplied for the state space being studied.
+the stable regime means that `A` contains a global equilibrium (`l=u`) and that every member
+is global. In particular an empty set of stable equilibria is not classified as stable.
+Stability is supplied for the state space being studied.
 
 Sources: Liu, Rens and Edelstein-Keshet, J. Math. Biol. 82 (2021), 28, §3.2 and Table 1,
 https://doi.org/10.1007/s00285-021-01550-0. -/
-def OnlyGlobalStable (A : Set (Fin 3 → ℝ)) : Prop := ∀ x ∈ A, x 2 = x 0
+def OnlyGlobalStable (A : Set (Fin 3 → ℝ)) : Prop :=
+  (∃ x ∈ A, x 2 = x 0) ∧ ∀ x ∈ A, x 2 = x 0
 
 /-- At fixed parameters, given the set `A` of stable LPA equilibria, the polarizable regime
 means that `A` contains both a global state (`l=u`) and a local state (`l≠u`). This definition
@@ -133,8 +135,8 @@ https://doi.org/10.1007/s00285-021-01550-0. -/
 def AllGlobalUnstable (E U : Set (Fin 3 → ℝ)) : Prop := ∀ x ∈ E, x 2 = x 0 → x ∈ U
 
 /-- On `[a,b]` let `(u,v,l)` solve the scalar LPA equations at every instant and let `l(a)=u(a)`.
-Suppose both slow trajectories lie in a set `s` and, for each `t ∈ [a,b)`, the slow rate at
-`v(t)` is Lipschitz on `s` with the same constant `K`. Then `l=u` throughout `[a,b]`.
+For each `t ∈ [a,b)`, suppose `u(t)` and `l(t)` both lie in `s` and the slow rate at `v(t)`
+is Lipschitz on `s` with the same constant `K`. Then `l=u` throughout the closed interval `[a,b]`.
 
 Sources: derived here by ODE uniqueness from the homogeneous branch in Liu, Rens and
 Edelstein-Keshet, J. Math. Biol. 82 (2021), 28, §3.2, https://doi.org/10.1007/s00285-021-01550-0. -/
