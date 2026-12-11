@@ -24,14 +24,8 @@ open Set Metric Topology
 
 namespace Real
 
-/-- **Coefficient bounds for a quadratic uniformly bounded by one.**
-Suppose $a,b,c$ are real and $|a+bx+cx^2|\le1$ throughout $[0,1]$. Then
-$|a|\le1$, $|b|\le8$ and $|c|\le8$.
-
-Source: Compactness of the bounded family is posed as an exercise in Jiří Lebl,
-*Basic Analysis I*, v6.3, §7.4, Exercise 7.4.11, p. 286, https://www.jirka.org/ra/.
-The individual coefficient estimates and their constants are derived here. -/
-theorem abs_coeff_le_of_quadratic_bounded {a b c : ℝ}
+-- Sample at zero, one half and one to enclose the coefficient vectors in a compact box.
+private theorem abs_coeff_le_of_quadratic_bounded {a b c : ℝ}
     (h : ∀ x ∈ Icc (0 : ℝ) 1, |a + b * x + c * x ^ 2| ≤ 1) :
     |a| ≤ 1 ∧ |b| ≤ 8 ∧ |c| ≤ 8 := by
   have h₀ := abs_le.mp (h 0 (by norm_num))
@@ -40,23 +34,6 @@ theorem abs_coeff_le_of_quadratic_bounded {a b c : ℝ}
   norm_num at h₀ h₁ hh
   refine ⟨abs_le.mpr ⟨?_, ?_⟩, abs_le.mpr ⟨?_, ?_⟩, abs_le.mpr ⟨?_, ?_⟩⟩ <;>
     linarith [h₀.1, h₀.2, h₁.1, h₁.2, hh.1, hh.2]
-
-/-- **Simultaneous attainment of the three quadratic coefficient bounds.**
-There are real $a,b,c$ such that $|a+bx+cx^2|\le1$ for every $x\in[0,1]$ and
-$|a|=1$, $|b|=8$, $|c|=8$.
-
-Source: Compactness is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
-§7.4, Exercise 7.4.11, p. 286, https://www.jirka.org/ra/. The simultaneous
-attainment and the constants are derived here. -/
-theorem exists_quadratic_attaining_coeff_bounds :
-    ∃ a b c : ℝ, (∀ x ∈ Icc (0 : ℝ) 1, |a + b * x + c * x ^ 2| ≤ 1) ∧
-      |a| = 1 ∧ |b| = 8 ∧ |c| = 8 := by
-  refine ⟨1, -8, 8, ?_, by norm_num, by norm_num, by norm_num⟩
-  intro x hx
-  apply abs_le.mpr
-  constructor
-  · nlinarith [sq_nonneg (2 * x - 1)]
-  · nlinarith [mul_nonneg hx.1 (sub_nonneg.mpr hx.2)]
 
 /-- **Compactness of the bounded quadratic functions on the unit interval.**
 Consider $C([0,1],\mathbb R)$ with the uniform metric. Its subset of functions

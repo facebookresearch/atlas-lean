@@ -10,28 +10,40 @@ module
 
 import MathlibExt.Topology.ContinuousMap.CompactQuadratics
 
-/-! # Boundary and sharpness tests for bounded quadratic functions -/
+/-! # Boundary tests for the compact family of bounded quadratic functions -/
 
 open Real Set
 
 namespace CompactQuadraticsTest
 
--- No affine terms can compensate for an oversized quadratic coefficient.
-example (a b : ℝ) : ¬ ∀ x ∈ Icc (0 : ℝ) 1, |a + b * x + 9 * x ^ 2| ≤ 1 := by
-  intro h
-  have hc := (abs_coeff_le_of_quadratic_bounded h).2.2
-  norm_num at hc
-
--- A universal improvement of the linear coefficient fails already at seven.
-example : ¬ ∀ a b c : ℝ, (∀ x ∈ Icc (0 : ℝ) 1, |a + b * x + c * x ^ 2| ≤ 1) → |b| ≤ 7 := by
-  obtain ⟨a, b, c, h, _, hb, _⟩ := exists_quadratic_attaining_coeff_bounds
-  intro hu
-  linarith [hu a b c h]
-
 private abbrev U := Icc (0 : ℝ) 1
 
 private def family : Set C(U, ℝ) := {f | (∃ a b c : ℝ,
   ∀ x, f x = a + b * (x : ℝ) + c * (x : ℝ) ^ 2) ∧ ∀ x, |f x| ≤ 1}
+
+private lemma bounded_shifted_chebyshev (x : ℝ) (hx : x ∈ Icc 0 1) :
+    |1 + (-8) * x + 8 * x ^ 2| ≤ 1 := by
+  apply abs_le.mpr
+  constructor
+  · nlinarith [sq_nonneg (2 * x - 1)]
+  · nlinarith [mul_nonneg hx.1 (sub_nonneg.mpr hx.2)]
+
+-- Source: Compactness is posed as an exercise in Jiří Lebl, Basic Analysis I, v6.3, §7.4,
+-- Exercise 7.4.11, p. 286, https://www.jirka.org/ra/. The sharpness test is derived here;
+-- the witness is the second Chebyshev polynomial evaluated at 1 − 2x.
+example : ∃ a b c : ℝ, (∀ x ∈ Icc (0 : ℝ) 1, |a + b * x + c * x ^ 2| ≤ 1) ∧
+    |a| = 1 ∧ |b| = 8 ∧ |c| = 8 :=
+  ⟨1, -8, 8, bounded_shifted_chebyshev, by norm_num, by norm_num, by norm_num⟩
+
+-- A genuine quadratic in the family, on the boundary of the uniform unit ball.
+example : ∃ f ∈ family, ‖f‖ = 1 ∧ f ⟨1 / 2, by norm_num⟩ = -1 := by
+  let f : C(U, ℝ) := ⟨fun x ↦ 1 + (-8) * (x : ℝ) + 8 * (x : ℝ) ^ 2, by fun_prop⟩
+  have hb (x : U) : |f x| ≤ 1 := bounded_shifted_chebyshev x x.2
+  refine ⟨f, ⟨⟨1, -8, 8, fun _ ↦ rfl⟩, hb⟩, le_antisymm ?_ ?_, ?_⟩
+  · exact (f.norm_le zero_le_one).mpr fun x ↦ by simpa only [Real.norm_eq_abs] using hb x
+  · have h := f.norm_coe_le_norm (⟨0, by norm_num⟩ : U)
+    simpa [f] using h
+  · norm_num [f]
 
 -- Lower-degree members are included, while constants outside the unit ball are not.
 example : IsClosed family ∧ ContinuousMap.const U (-1 : ℝ) ∈ family ∧
