@@ -11,6 +11,10 @@ $$
 
 Only the support enters the maximum. This definition imposes no sign condition on $c$ or on $v$, and it does not assert the norm axioms.
 
+## Remarks
+
+For formal series, see [The weighted coefficient supremum of a formal series](https://github.com/facebookresearch/atlas-lean/blob/41d18fe58fe1771f8119f1bfee724062bb7dc0d4/graph/roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/gauss-norms-of-formal-power-series/weighted-supremum.md).
+
 ## Sources
 
 - William Cherry, [*Lectures on Non-Archimedean Function Theory*](https://arxiv.org/pdf/0909.4509v1), arXiv:0909.4509v1 (24 September 2009), §2.2, pp. 13–14, for the coefficient formula with a nonnegative radius and a non-Archimedean absolute value, restricted here to polynomials. Arbitrary real weights and arbitrary coefficient functions are the pinned definition.
