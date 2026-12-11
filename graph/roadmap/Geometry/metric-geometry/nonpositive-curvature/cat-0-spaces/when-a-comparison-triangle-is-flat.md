@@ -35,12 +35,12 @@ In a tripod with three unit arms, the two sides leaving a leaf coincide at first
 ## Depends on
 
 - [CAT(0) metric spaces](is-catzero.md)
-- [Distance-realising segments](../geodesics-in-metric-spaces/is-geodesic-segment.md)
-- [The finite comparison angle](../../discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/comparison-angle.md), at curvature zero.
+- [Distance-realising segments](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
+- [The finite comparison angle](../../../discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/comparison-angle.md), at curvature zero.
 
 ## Proof depends on
 
-- [Identification of the zero-curvature model angle with the Euclidean angle](../../discrete-geometry/part-02/euclidean-affine-spaces-are-alexandrov-of-curvat/comparison-angle-zero-eq-angle.md)
+- [Identification of the zero-curvature model angle with the Euclidean angle](../../../discrete-geometry/part-02/euclidean-affine-spaces-are-alexandrov-of-curvat/comparison-angle-zero-eq-angle.md)
 
 ## Sources
 
