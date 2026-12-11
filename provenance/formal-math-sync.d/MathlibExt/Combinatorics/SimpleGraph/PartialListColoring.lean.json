@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/PartialListColoring.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8435f9cee684e799ee7f19e51dd28595a6c1a3105ac4ef6b3305838438d4a065", "rationale": "Moved from WantedExt/GraphTheory/PartialListColoringWanted.lean (retired row) when its theorem_wanted conjecture_refuted was proved (#1079): same declaration names and statements for IsListColoring, lambdaMax, lambdaMin, conjecture and conjecture_refuted, narrower imports, and Noel's counterexample with the proof; upstream_sha256 is that of the old path Also: the docstring of conjecture_refuted opens with a neutral title instead of a verdict, attributes the status to its sources and reports the claimed counterexample as an unrefereed preprint. Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0).", "upstream_sha256": "f3dcc68f6872621856edc5e86e5263131b20376c41fd51a9f693fb40fd78eefa"}
-  ]
-}

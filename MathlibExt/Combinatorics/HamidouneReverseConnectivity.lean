@@ -398,13 +398,13 @@ private theorem double_degrees {r : ℕ} (G : Rooted r r) (x : G.V ⊕ G.V) :
     exact ⟨(G.degree x).trans (degree_of_embedding Sum.inl Sum.inl_injective (fun _ _ ↦ trivial)),
       (G.degree x).trans (degree_of_embedding Sum.inr Sum.inr_injective (fun _ h ↦ h))⟩
 
-/-- **Hamidoune's reverse-connectivity conjecture fails for every $r \ge 3$.** For no natural
-number $r \ge 3$ does the following hold: every digraph $D$ without loops or parallel arcs on a
-finite nonempty vertex set, in which every vertex has at least $r$ out-neighbours and at least
-$r$ in-neighbours, has an arc $(x, y)$ from $x$ to $y$ with $\kappa(y, x) \ge r$, that is, with
-$r$ pairwise distinct directed paths from $y$ to $x$, no two of which share an internal vertex.
-Here a directed path is a sequence of distinct vertices in which each vertex is joined to the
-next by an arc, and its internal vertices are all its vertices except the first and the last.
+/-- **Negation of Hamidoune's reverse-connectivity conjecture for some r ≥ 3, as a statement.** For
+no natural number $r \ge 3$ does the following hold: every digraph $D$ without loops or parallel
+arcs on a finite nonempty vertex set, in which every vertex has at least $r$ out-neighbours and at
+least $r$ in-neighbours, has an arc $(x, y)$ from $x$ to $y$ with $\kappa(y, x) \ge r$, that is,
+with $r$ pairwise distinct directed paths from $y$ to $x$, no two of which share an internal vertex.
+Here a directed path is a sequence of distinct vertices in which each vertex is joined to the next
+by an arc, and its internal vertices are all its vertices except the first and the last.
 
 Thomassen constructed, for every positive integer $r$, a digraph without digons with minimum
 out-degree and minimum in-degree at least $r$ in which no arc $(x, y)$ has $\kappa(y, x) \ge 3$;

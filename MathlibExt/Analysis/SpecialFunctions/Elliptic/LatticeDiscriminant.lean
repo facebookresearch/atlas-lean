@@ -102,18 +102,12 @@ private theorem half_period_relations :
   have r₁ : 4 * e₁ ^ 3 - L.g₂ * e₁ - L.g₃ = 0 := (L.half_period_values _ (by simp)).2.2
   have r₂ : 4 * e₂ ^ 3 - L.g₂ * e₂ - L.g₃ = 0 := (L.half_period_values _ (by simp)).2.2
   have r₃ : 4 * e₃ ^ 3 - L.g₂ * e₃ - L.g₃ = 0 := (L.half_period_values _ (by simp)).2.2
-  have s₁₂ : L.g₂ = 4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) := by
-    have : (e₁ - e₂) * (4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) - L.g₂) = 0 := by
-      linear_combination r₁ - r₂
-    linear_combination -((mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 h12))
-  have s₁₃ : L.g₂ = 4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) := by
-    have : (e₁ - e₃) * (4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) - L.g₂) = 0 := by
-      linear_combination r₁ - r₃
-    linear_combination -((mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 h13))
-  have hs : e₁ + e₂ + e₃ = 0 := by
-    have : (e₂ - e₃) * (4 * (e₁ + e₂ + e₃)) = 0 := by linear_combination s₁₃ - s₁₂
-    have := (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 h23)
-    linear_combination this / 4
+  have s₁₂ : L.g₂ = 4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) :=
+    mul_left_cancel₀ (sub_ne_zero.2 h12) (by linear_combination r₂ - r₁)
+  have s₁₃ : L.g₂ = 4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) :=
+    mul_left_cancel₀ (sub_ne_zero.2 h13) (by linear_combination r₃ - r₁)
+  have hs : e₁ + e₂ + e₃ = 0 :=
+    mul_left_cancel₀ (sub_ne_zero.2 h23) (by linear_combination (s₁₃ - s₁₂) / 4)
   have he₃ : e₃ = -e₁ - e₂ := by linear_combination hs
   refine ⟨hs, ?_, ?_⟩
   · rw [s₁₂, he₃]; ring

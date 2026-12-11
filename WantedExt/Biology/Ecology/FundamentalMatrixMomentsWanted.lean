@@ -45,21 +45,13 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 public import MathlibExt.Analysis.SpectralRadiusSummable
 public import MathlibExt.Analysis.SpectralRadiusSummableReal
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
+public import Domains.Biology.Ecology.LifeCyclePathWeight
 
 @[expose] public section
 
 namespace WantedExt.Biology.Ecology.FundamentalMatrixMomentsWanted
 
 open scoped Topology
-
-/-- **Weight of a chain path.** For the transient matrix `U`, `pathWeight U j l` is the weight
-of the path from stage `j` through the living stages `l = [x_1, …, x_{k-1}]` followed by
-absorption: the product of the entries `U x_{t+1} x_t` along the path times
-`1 - ∑ i, U i x_{k-1}` at its last stage (`1 - ∑ i, U i j` when `l = []`). -/
-def pathWeight {S : Type*} [Fintype S] [DecidableEq S] (U : Matrix S S ℝ) (j : S) :
-    List S → ℝ
-  | [] => 1 - ∑ i, U i j
-  | x :: l => U x j * pathWeight U x l
 
 /-- **Occupancy count along a path.** `occCount j l i` is the number of time steps the path
 `l` from the starting stage `j` spends in stage `i`: the count of `i` in `j :: l` (the

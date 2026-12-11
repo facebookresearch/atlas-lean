@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/SparseModuliUncoveredCountErdosProblem280Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c1223e982eddc0ce4475d663fc653761189500088ae2b3863f67dd300cecd2d5", "rationale": "Move the proved `uncoveredCountNotLittleO_refuted`, and the definitions it uses, to MathlibExt/NumberTheory/SparseModuliUncoveredCountErdosProblem280Wanted.lean and re-export them here.", "upstream_sha256": "2987cc65aa974670849de7061fc39c007194d485261523a0d8cc093c6b5c88ea"}
-  ]
-}

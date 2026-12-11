@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.InertSubgroupDecidableKourovka19Problem104Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.104 (E. Ventura). UnsolvedMath record
-UM-00701652 (`KOU-19.104`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701652 (`KOU-19.104`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `F` is a free group of finite rank, `FreeGroup (Fin n)`; the rank `r(H) ∈ ℕ∞` is the least size of a
 finite generating set (`⊤` when `H` is not finitely generated). In `Fₙ` every compressed or inert

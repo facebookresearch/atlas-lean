@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -641,10 +641,9 @@ theorem flexForm_deuringCurve (τ ν η : F) :
     (deuringCurve τ ν).flexForm ν η =
       -(τ ^ 2 + 12 * ν) * (deuringCurve τ ν).toAffine.polynomial.evalEval ν η
         - ν ^ 3 * (3 * ν + τ ^ 2 + 3 * τ + 3) := by
-  rw [Affine.evalEval_polynomial, flexForm_def, tangentSlopeNum_def, deuringA₃_def]
-  simp only [deuringCurve_a₁, deuringCurve_a₂, deuringCurve_a₃, deuringCurve_a₄, deuringCurve_a₆]
-  change _ = -(τ ^ 2 + 12 * ν) * (η ^ 2 + τ * ν * η + ν * η - (ν ^ 3 + 0 * ν ^ 2 + 0 * ν + 0)) - _
-  ring
+  have h := flexForm_add_eval_Ψ₃ (W := deuringCurve τ ν) ν η
+  rw [eval_Ψ₃, deuringCurve_b₂, deuringCurve_b₄, deuringCurve_b₆, deuringCurve_b₈] at h
+  linear_combination h
 
 end field
 

@@ -480,12 +480,10 @@ lemma le_sum_mul_div_inf'_of_mem_reachableSlice {ι κ : Type*} [Fintype ι] [No
   rintro n ⟨hn, hnonneg⟩ i
   have hmin : 0 < Finset.univ.inf' Finset.univ_nonempty w :=
     (Finset.lt_inf'_iff Finset.univ_nonempty).2 fun j _ => hpos j
-  rw [le_div_iff₀ hmin, ← sum_mul_eq_of_mem_reachableSlice hw n hn]
-  calc n i * Finset.univ.inf' Finset.univ_nonempty w ≤ n i * w i :=
-        mul_le_mul_of_nonneg_left (Finset.inf'_le _ (Finset.mem_univ i)) (hnonneg i)
-    _ = w i * n i := mul_comm _ _
-    _ ≤ ∑ j, w j * n j :=
-        Finset.single_le_sum (fun j _ => mul_nonneg (hpos j).le (hnonneg j)) (Finset.mem_univ i)
+  have hi := le_sum_mul_div_of_mem_reachableSlice hw hpos n ⟨hn, hnonneg⟩ i
+  have hT : 0 ≤ ∑ j, w j * n₀ j := by
+    simpa using (le_div_iff₀ (hpos i)).1 ((hnonneg i).trans hi)
+  exact hi.trans (div_le_div_of_nonneg_left hT hmin (Finset.inf'_le _ (Finset.mem_univ i)))
 
 /-- **Boundedness.** If some strictly positive weight lies in the left kernel of `N`, the
 nonnegative part of the reachable slice is bounded. Being convex and the intersection of an

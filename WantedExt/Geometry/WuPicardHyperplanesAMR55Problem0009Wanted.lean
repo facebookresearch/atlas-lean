@@ -30,7 +30,7 @@ namespace MathlibExt.Geometry.WuPicardHyperplanesAMR55Problem0009Wanted
 /-!
 Source: S.-S. Chern, Differential geometry; its past and its future, Actes Congrès Intern. Math.
 (Nice, 1970), Tome 1, 41-53, Problem and Conjecture IX, pp. 50-51. UnsolvedMath record UM-05600009
-(`AMR-055-0009`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-055-0009`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Maps `ℂⁿ → ℙⁿ(ℂ)` are written in homogeneous coordinates as entire maps `F : ℂⁿ → ℂⁿ⁺¹` (every
 holomorphic map `ℂⁿ → ℙⁿ(ℂ)` has such a lift, since holomorphic line bundles on `ℂⁿ` are trivial);

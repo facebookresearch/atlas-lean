@@ -30,8 +30,9 @@ namespace MathlibExt.GroupTheory.AmenableHilbertCompressionOWR3477Problem016Want
 /-!
 Source: G. N. Arzhantseva, Uniform embeddings of groups into a Hilbert space, in Manifold
 Perspectives, Oberwolfach Reports 6 (2009), no. 27, pp. 1527-1529, open problem (ii), p. 1529, DOI
-10.4171/OWR/2009/27. UnsolvedMath record UM-30001267 (`OWR-3477-016`), dataset ulamai/UnsolvedMath
-v1.8.0.
+10.4171/OWR/2009/27. UnsolvedMath record UM-30001267 (`OWR-3477-016`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Groups are finitely generated with the word metric of a finite generating set `S` (graph distance in
 `SimpleGraph.mulCayley S`); the source defines the compression `R(G)` as the supremum of the `α`

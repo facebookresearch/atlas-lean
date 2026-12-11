@@ -19,7 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.GroupTheory.Nilpotent
-public import WantedExt.GroupTheory.HallSubgroupPrimeSetIntersectionKourovka18Problem38Wanted
+public import MathlibExt.GroupTheory.HallSubgroupPrimeSetIntersectionPiNumber
 
 @[expose] public section
 
@@ -28,10 +28,11 @@ namespace MathlibExt.GroupTheory.LennoxPiIndexNilpotentKourovka8Problem32Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.32 (J. C.
-Lennox). UnsolvedMath record UM-00700484 (`KOU-8.32`), dataset ulamai/UnsolvedMath v1.8.0.
+Lennox). UnsolvedMath record UM-00700484 (`KOU-8.32`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `π` ranges over all sets of natural numbers (only primes matter). A `π`-number is `IsPiNumber` from
-`WantedExt/GroupTheory/HallSubgroupPrimeSetIntersectionKourovka18Problem38Wanted.lean` (every prime
+`MathlibExt/GroupTheory/HallSubgroupPrimeSetIntersectionPiNumber.lean` (every prime
 divisor lies in `π`); a finite `π`-group is a finite group whose order is one; `|G : H|` is
 `Subgroup.index`, which is `0` for infinite index, so a finite `π`-number index is `index ≠ 0` and
 `IsPiNumber`; `⟨H^G⟩` is the normal closure. The empty `π` is allowed, as printed.
