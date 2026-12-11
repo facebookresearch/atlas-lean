@@ -916,7 +916,8 @@ lemma card_le_fcard {α : Type*} (g : α → G.Dart) {A : G.Dart → Prop}
     Quotient.exact (congrArg Subtype.val e)
   exact hinj a b (cface_iff_eqvGen.mpr h')
 
-/-- In a minimal counterexample, a face has at least as many neighbouring faces as darts. -/
+/-- In a minimal counterexample satisfying `BirkhoffProperty`, a face has at least as many
+neighbouring faces as darts. -/
 lemma MinimalCounterExample.arity_le_fcard_adj (hG : G.MinimalCounterExample)
     (hB : G.BirkhoffProperty) (y : G.Dart) : G.arity y ≤ G.fcard (G.adj y) := by
   have := card_le_fcard (α := Fin (G.arity y)) (fun i => G.edge (G.face^[i] y))

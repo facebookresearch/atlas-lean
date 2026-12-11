@@ -28,8 +28,8 @@ Ported from G. Gonthier's formal proof of the four colour theorem (math-comp/fou
 
 Birkhoff's theorem says that in a minimal counterexample `G` every face-simple `rlink` cycle of
 at most five darts is trivial: for at most four darts, one side of it has no face; for five
-darts, one side has at most one face. Its proof is a computation on colour trees, ported in
-`BirkhoffValid.lean` (a later file); here it is the hypothesis `G.BirkhoffProperty`. From it
+darts, one side has at most one face. Its proof is Gonthier's `Birkhoff_check` computation
+(`birkhoff.v`), not formalized here; here it is the hypothesis `G.BirkhoffProperty`. From it
 this file derives the geometry of the spoke ring around a face (the ring of the faces adjacent
 to it), and that a minimal counterexample satisfying it is pentagonal: every face has at least
 five darts.
