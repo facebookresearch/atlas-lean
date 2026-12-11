@@ -115,7 +115,8 @@ noncomputable def exponent (t : BinaryTree Unit) (x : {x // Realizes t x false})
 
 /-- Over a field `K`, the CFN molecular clock ideal of a finite rooted binary tree `t` is the
 kernel of the monomial map sending the variable of a realizable top-vector `x` to the product
-of the `b_(v,x v)` over all internal nodes `v`.
+of the `b_(v,x v)` over all internal nodes `v`. In the auxiliary single-leaf tree the product
+is empty and the lone variable maps to one; the phylogenetic model uses at least two leaves.
 
 Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 3.14. -/
 noncomputable def ideal (K : Type*) [Field K] (t : BinaryTree Unit) :
@@ -330,11 +331,11 @@ Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.9 and Corollary 4.1
 inductive Frontier : BinaryTree Unit → Type where
   /-- Stop at the internal root of a subtree.
 
-  Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.9. -/
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.9. -/
   | stop (l r : BinaryTree Unit) : Frontier (.node () l r)
   /-- Include the current fork and continue into both its internal children.
 
-  Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.9. -/
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.9. -/
   | join {l r : BinaryTree Unit} : Frontier l → Frontier r → Frontier (.node () l r)
 
 /-- Number of lower boundary nodes of a frontier. A stop contributes one and a join adds
