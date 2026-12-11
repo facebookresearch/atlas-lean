@@ -17,13 +17,15 @@ On the right, $M$ averages the absolute value of the weak derivative $D_j u$. Th
 
 ## Proof depends on
 
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md) and [Continuity from below for increasing families of sets](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/tendsto-measure-i-union-at-top.md): for each $r>0$ take positive rationals $q_k\uparrow r$. The open balls $B(x,q_k)$ increase to $B(x,r)$, so the integrals of $|u|$ and the ball volumes converge separately. The numerator is finite by local integrability and the limiting denominator is finite and positive. Thus rational radii give the same supremum, even when it is infinite.
 - [Completeness of Sobolev spaces on open domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md): the finite maxima of rational-radius averages are bounded in the first-order Sobolev space; this gives a weakly convergent subsequence of functions and gradients.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the finite maxima increase to $Mu$ and lie between zero and $Mu\in L^p$ by the strong maximal inequality, so their strong $L^p$ limit identifies the function component.
-- [Mazur's lemma, explicit finite convex combinations](../../../banach-spaces/duality-and-weak-topologies/mazur-s-lemma/exists-finite-convex-combination-norm-su.md): convex combinations of tails of the weakly converging derivatives converge in $L^p$ to $D_j(Mu)$; their pointwise bounds survive the almost everywhere limit of a subsequence.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the finite maxima increase to $Mu$ and lie between zero and $Mu\in L^p$ by the strong maximal inequality, so $|Mu-v_k|^p\le (Mu)^p$ is an integrably dominated error tending to zero almost everywhere. Hence $v_k\to Mu$ in $L^p$, identifying the function component of the weak limit.
+- [Mazur's lemma, explicit finite convex combinations](../../../banach-spaces/duality-and-weak-topologies/mazur-s-lemma/exists-finite-convex-combination-norm-su.md): convex combinations of tails of the weakly converging derivatives converge in $L^p$ to $D_j(Mu)$.
+- [First Borel–Cantelli lemma for outer measures](../../../../Probability/foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md): from the strong $L^p$ convergence select a subsequence whose $p$th-power errors have integrals at most $2^{-k(p+1)}$. The sets where the pointwise error exceeds $2^{-k}$ then have measure at most $2^{-k}$. Outside a null set the subsequence converges pointwise, so the common bound $M(D_j u)$ for all the convex combinations passes to the limit.
 
 ## Expansion
 
-Attach the countable reduction to rational radii, weak differentiation of the normalized ball convolutions, the finite-maximum gradient rule giving $|D_jv_k|\le M(D_ju)$, and the strong maximal bound used in Theorem 5.6, pp. 124–125.
+Attach the weak differentiation of normalized ball convolutions (exercise on p. 124), the absolute-value and finite-maximum weak-gradient rules (§2.2, Theorem 2.3 and Remarks 2.4(1),(3)), and the centered strong maximal inequality (Theorem 5.3(2)) used in Theorem 5.6.
 
 ## Sources
 
