@@ -95,6 +95,23 @@ private lemma ballot_false_card {n p : ℕ} {σ : Fin n → Bool}
   rw [heq] at hadd
   omega
 
+/-- If every index of `Fin n` is `≤ k` and `σ` takes the value `true` exactly `p` times,
+then the prefix up to `k` contains `p` entries equal to `true` and `n - p` equal to
+`false`. -/
+private lemma prefix_counts_of_forall_le {n p : ℕ} (σ : Fin n → Bool) (k : Fin n)
+    (hk : ∀ i : Fin n, i ≤ k)
+    (hcount : (Finset.univ.filter (fun i : Fin n => σ i = true)).card = p) :
+    (Finset.univ.filter (fun i : Fin n => i ≤ k ∧ σ i = true)).card = p ∧
+    (Finset.univ.filter (fun i : Fin n => i ≤ k ∧ σ i = false)).card = n - p := by
+  have hfilter : ∀ c : Bool, Finset.univ.filter (fun i : Fin n => i ≤ k ∧ σ i = c)
+      = Finset.univ.filter (fun i : Fin n => σ i = c) := by
+    intro c
+    apply Finset.filter_congr
+    intro i _
+    simp [hk i]
+  rw [hfilter, hfilter]
+  exact ⟨hcount, ballot_false_card hcount⟩
+
 private lemma ballot_eq_zero_of_le {p q : ℕ} (hle : p ≤ q) (hpos : 0 < p + q) :
     (Finset.univ.filter (fun σ : Fin (p + q) → Bool =>
       (Finset.univ.filter (fun i : Fin (p + q) => σ i = true)).card = p ∧
@@ -110,25 +127,7 @@ private lemma ballot_eq_zero_of_le {p q : ℕ} (hle : p ≤ q) (hpos : 0 < p + q
   set kmax := Finset.univ.max' hne with hkmax
   have hle_max : ∀ i : Fin (p + q), i ≤ kmax :=
     fun i => Finset.le_max' _ _ (Finset.mem_univ i)
-  have hT : (Finset.univ.filter (fun i : Fin (p + q) => i ≤ kmax ∧ σ i = true)).card = p := by
-    have hfilter : Finset.univ.filter (fun i : Fin (p + q) => i ≤ kmax ∧ σ i = true)
-        = Finset.univ.filter (fun i : Fin (p + q) => σ i = true) := by
-      apply Finset.filter_congr
-      intro i _
-      simp [hle_max i]
-    rw [hfilter]
-    exact hcount
-  have hF : (Finset.univ.filter (fun i : Fin (p + q) => i ≤ kmax ∧ σ i = false)).card = q := by
-    have hfilter : Finset.univ.filter (fun i : Fin (p + q) => i ≤ kmax ∧ σ i = false)
-        = Finset.univ.filter (fun i : Fin (p + q) => σ i = false) := by
-      apply Finset.filter_congr
-      intro i _
-      simp [hle_max i]
-    rw [hfilter]
-    have hcard := ballot_false_card (n := p + q) (p := p) (σ := σ) hcount
-    have hnp : p + q - p = q := by omega
-    rw [hnp] at hcard
-    exact hcard
+  obtain ⟨hT, hF⟩ := prefix_counts_of_forall_le σ kmax hle_max hcount
   have hlt := hballot kmax
   rw [hT, hF] at hlt
   omega
@@ -187,57 +186,27 @@ private lemma ballot_one_of_zero {p : ℕ} (_hp : 0 < p) :
     simp [hmem σ]
   rw [hset, Finset.card_singleton]
 
+/-- `Fin.castSucc` maps the indices `i ≤ j` of `Fin m` with `τ i = c` onto the indices
+`i ≤ j.castSucc` of `Fin (m + 1)` with `Fin.snoc τ b i = c`, for any appended value `b`. -/
+private lemma snoc_iic {m : ℕ} (τ : Fin m → Bool) (b c : Bool) (j : Fin m) :
+    Finset.image Fin.castSucc (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = c))
+    = Finset.univ.filter (fun i : Fin (m + 1) =>
+      i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ b i = c) := by
+  rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_ge_eq_Iic,
+    Finset.filter_ge_eq_Iic, ← Fin.finsetImage_castSucc_Iic j, Finset.filter_image]
+  simp [Fin.snoc_castSucc]
+
 private lemma snoc_iic_true {m : ℕ} (τ : Fin m → Bool) (b : Bool) (j : Fin m) :
     Finset.image Fin.castSucc (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = true))
     = Finset.univ.filter (fun i : Fin (m + 1) =>
       i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ b i = true) := by
-  apply Finset.ext
-  intro i
-  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨j', ⟨hle, hτ⟩, rfl⟩
-    refine ⟨?_, ?_⟩
-    · exact (Fin.castSucc_le_castSucc_iff.mpr hle)
-    · exact (Fin.snoc_castSucc (α := fun _ => Bool) b τ j' ▸ hτ)
-  · rintro ⟨hle, hσ⟩
-    by_cases hi : i = Fin.last m
-    · subst hi
-      exfalso
-      have hlt : j.castSucc < Fin.last m := Fin.castSucc_lt_last j
-      omega
-    · obtain ⟨j', rfl⟩ : ∃ j' : Fin m, j'.castSucc = i :=
-        Fin.exists_castSucc_eq.mpr hi
-      refine ⟨j', ⟨?_, ?_⟩, rfl⟩
-      · exact (Fin.castSucc_le_castSucc_iff.mp hle)
-      · have h := Fin.snoc_castSucc (α := fun _ => Bool) b τ j'
-        rw [h] at hσ
-        exact hσ
+  exact snoc_iic τ b true j
 
 private lemma snoc_iic_false {m : ℕ} (τ : Fin m → Bool) (b : Bool) (j : Fin m) :
     Finset.image Fin.castSucc (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = false))
     = Finset.univ.filter (fun i : Fin (m + 1) =>
       i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ b i = false) := by
-  apply Finset.ext
-  intro i
-  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨j', ⟨hle, hτ⟩, rfl⟩
-    refine ⟨?_, ?_⟩
-    · exact (Fin.castSucc_le_castSucc_iff.mpr hle)
-    · exact (Fin.snoc_castSucc (α := fun _ => Bool) b τ j' ▸ hτ)
-  · rintro ⟨hle, hσ⟩
-    by_cases hi : i = Fin.last m
-    · subst hi
-      exfalso
-      have hlt : j.castSucc < Fin.last m := Fin.castSucc_lt_last j
-      omega
-    · obtain ⟨j', rfl⟩ : ∃ j' : Fin m, j'.castSucc = i :=
-        Fin.exists_castSucc_eq.mpr hi
-      refine ⟨j', ⟨?_, ?_⟩, rfl⟩
-      · exact (Fin.castSucc_le_castSucc_iff.mp hle)
-      · have h := Fin.snoc_castSucc (α := fun _ => Bool) b τ j'
-        rw [h] at hσ
-        exact hσ
+  exact snoc_iic τ b false j
 
 private lemma snoc_total_true_add {m : ℕ} (τ : Fin m → Bool) :
     (Finset.univ.filter (fun i : Fin (m + 1) =>
@@ -328,20 +297,11 @@ private lemma ballot_fwd_true {m : ℕ} {τ : Fin m → Bool}
         i ≤ k ∧ Fin.snoc (α := fun _ => Bool) τ true i = false)).card) (j : Fin m) :
     (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = true)).card >
     (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = false)).card := by
-  have hinj : Function.Injective (Fin.castSucc : Fin m → Fin (m + 1)) :=
-    Fin.castSucc_injective m
-  have hT := snoc_iic_true τ true j
-  have hF := snoc_iic_false τ true j
-  have hTcard : (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = true)).card
-      = (Finset.univ.filter (fun i : Fin (m + 1) =>
-        i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ true i = true)).card := by
-    rw [← hT, Finset.card_image_of_injective _ hinj]
-  have hFcard : (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = false)).card
-      = (Finset.univ.filter (fun i : Fin (m + 1) =>
-        i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ true i = false)).card := by
-    rw [← hF, Finset.card_image_of_injective _ hinj]
-  rw [hTcard, hFcard]
-  exact hballot j.castSucc
+  have h := hballot j.castSucc
+  rw [← snoc_iic_true τ true j, ← snoc_iic_false τ true j,
+    Finset.card_image_of_injective _ (Fin.castSucc_injective m),
+    Finset.card_image_of_injective _ (Fin.castSucc_injective m)] at h
+  exact h
 
 private lemma ballot_bwd_true_last {m p q : ℕ} {τ : Fin m → Bool}
     (hm : m + 1 = p + q)
@@ -351,37 +311,11 @@ private lemma ballot_bwd_true_last {m p q : ℕ} {τ : Fin m → Bool}
       i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ true i = true)).card >
     (Finset.univ.filter (fun i : Fin (m + 1) =>
       i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ true i = false)).card := by
-  have hle_max : ∀ i : Fin (m + 1), i ≤ Fin.last m := fun i => Fin.le_last i
-  have hT : (Finset.univ.filter (fun i : Fin (m + 1) =>
-      i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ true i = true)).card = p := by
-    have hfilter : Finset.univ.filter (fun i : Fin (m + 1) =>
-        i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ true i = true)
-        = Finset.univ.filter (fun i : Fin (m + 1) =>
-          Fin.snoc (α := fun _ => Bool) τ true i = true) := by
-      apply Finset.filter_congr
-      intro i _
-      simp [hle_max i]
-    rw [hfilter, snoc_total_true_add]
+  have hTt : (Finset.univ.filter (fun i : Fin (m + 1) =>
+      Fin.snoc (α := fun _ => Bool) τ true i = true)).card = p := by
+    rw [snoc_total_true_add]
     omega
-  have hF : (Finset.univ.filter (fun i : Fin (m + 1) =>
-      i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ true i = false)).card = q := by
-    have hfilter : Finset.univ.filter (fun i : Fin (m + 1) =>
-        i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ true i = false)
-        = Finset.univ.filter (fun i : Fin (m + 1) =>
-          Fin.snoc (α := fun _ => Bool) τ true i = false) := by
-      apply Finset.filter_congr
-      intro i _
-      simp [hle_max i]
-    rw [hfilter]
-    have hTt : (Finset.univ.filter (fun i : Fin (m + 1) =>
-        Fin.snoc (α := fun _ => Bool) τ true i = true)).card = p := by
-      rw [snoc_total_true_add]
-      omega
-    have hcard := ballot_false_card (n := m + 1) (p := p)
-      (σ := Fin.snoc (α := fun _ => Bool) τ true) hTt
-    have hnp : m + 1 - p = q := by omega
-    rw [hnp] at hcard
-    exact hcard
+  obtain ⟨hT, hF⟩ := prefix_counts_of_forall_le _ (Fin.last m) Fin.le_last hTt
   rw [hT, hF]
   omega
 
@@ -394,20 +328,11 @@ private lemma ballot_fwd_false {m : ℕ} {τ : Fin m → Bool}
         i ≤ k ∧ Fin.snoc (α := fun _ => Bool) τ false i = false)).card) (j : Fin m) :
     (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = true)).card >
     (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = false)).card := by
-  have hinj : Function.Injective (Fin.castSucc : Fin m → Fin (m + 1)) :=
-    Fin.castSucc_injective m
-  have hT := snoc_iic_true τ false j
-  have hF := snoc_iic_false τ false j
-  have hTcard : (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = true)).card
-      = (Finset.univ.filter (fun i : Fin (m + 1) =>
-        i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ false i = true)).card := by
-    rw [← hT, Finset.card_image_of_injective _ hinj]
-  have hFcard : (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = false)).card
-      = (Finset.univ.filter (fun i : Fin (m + 1) =>
-        i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ false i = false)).card := by
-    rw [← hF, Finset.card_image_of_injective _ hinj]
-  rw [hTcard, hFcard]
-  exact hballot j.castSucc
+  have h := hballot j.castSucc
+  rw [← snoc_iic_true τ false j, ← snoc_iic_false τ false j,
+    Finset.card_image_of_injective _ (Fin.castSucc_injective m),
+    Finset.card_image_of_injective _ (Fin.castSucc_injective m)] at h
+  exact h
 
 private lemma ballot_bwd_false_last {m p q : ℕ} {τ : Fin m → Bool}
     (hm : m + 1 = p + q)
@@ -417,37 +342,11 @@ private lemma ballot_bwd_false_last {m p q : ℕ} {τ : Fin m → Bool}
       i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ false i = true)).card >
     (Finset.univ.filter (fun i : Fin (m + 1) =>
       i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ false i = false)).card := by
-  have hle_max : ∀ i : Fin (m + 1), i ≤ Fin.last m := fun i => Fin.le_last i
-  have hT : (Finset.univ.filter (fun i : Fin (m + 1) =>
-      i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ false i = true)).card = p := by
-    have hfilter : Finset.univ.filter (fun i : Fin (m + 1) =>
-        i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ false i = true)
-        = Finset.univ.filter (fun i : Fin (m + 1) =>
-          Fin.snoc (α := fun _ => Bool) τ false i = true) := by
-      apply Finset.filter_congr
-      intro i _
-      simp [hle_max i]
-    rw [hfilter, snoc_total_true_eq]
+  have hTt : (Finset.univ.filter (fun i : Fin (m + 1) =>
+      Fin.snoc (α := fun _ => Bool) τ false i = true)).card = p := by
+    rw [snoc_total_true_eq]
     exact hcount
-  have hF : (Finset.univ.filter (fun i : Fin (m + 1) =>
-      i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ false i = false)).card = q := by
-    have hfilter : Finset.univ.filter (fun i : Fin (m + 1) =>
-        i ≤ Fin.last m ∧ Fin.snoc (α := fun _ => Bool) τ false i = false)
-        = Finset.univ.filter (fun i : Fin (m + 1) =>
-          Fin.snoc (α := fun _ => Bool) τ false i = false) := by
-      apply Finset.filter_congr
-      intro i _
-      simp [hle_max i]
-    rw [hfilter]
-    have hTt : (Finset.univ.filter (fun i : Fin (m + 1) =>
-        Fin.snoc (α := fun _ => Bool) τ false i = true)).card = p := by
-      rw [snoc_total_true_eq]
-      exact hcount
-    have hcard := ballot_false_card (n := m + 1) (p := p)
-      (σ := Fin.snoc (α := fun _ => Bool) τ false) hTt
-    have hnp : m + 1 - p = q := by omega
-    rw [hnp] at hcard
-    exact hcard
+  obtain ⟨hT, hF⟩ := prefix_counts_of_forall_le _ (Fin.last m) Fin.le_last hTt
   rw [hT, hF]
   omega
 
@@ -511,17 +410,9 @@ private lemma card_snoc_true {m P Q : ℕ} (hm : m = P + Q) (hlt : Q < P + 1) :
           exact ballot_bwd_true_last hm' hc hlt
         · obtain ⟨j, rfl⟩ : ∃ j : Fin m, j.castSucc = k :=
             Fin.exists_castSucc_eq.mpr hk
-          have hinj : Function.Injective (Fin.castSucc : Fin m → Fin (m + 1)) :=
-            Fin.castSucc_injective m
-          have hT : (Finset.univ.filter (fun i : Fin (m + 1) =>
-              i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ true i = true)).card
-              = (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = true)).card := by
-            rw [← snoc_iic_true τ true j, Finset.card_image_of_injective _ hinj]
-          have hF : (Finset.univ.filter (fun i : Fin (m + 1) =>
-              i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ true i = false)).card
-              = (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = false)).card := by
-            rw [← snoc_iic_false τ true j, Finset.card_image_of_injective _ hinj]
-          rw [hT, hF]
+          rw [← snoc_iic_true τ true j, ← snoc_iic_false τ true j,
+            Finset.card_image_of_injective _ (Fin.castSucc_injective m),
+            Finset.card_image_of_injective _ (Fin.castSucc_injective m)]
           exact hballot j
       · exact Fin.snoc_last (α := fun _ => Bool) true τ
     · exact Fin.init_snoc (α := fun _ => Bool) true τ
@@ -584,17 +475,9 @@ private lemma card_snoc_false {m P Q : ℕ} (hm : m = P + Q) (hlt : Q + 1 < P) :
           exact ballot_bwd_false_last hm' hcount hlt
         · obtain ⟨j, rfl⟩ : ∃ j : Fin m, j.castSucc = k :=
             Fin.exists_castSucc_eq.mpr hk
-          have hinj : Function.Injective (Fin.castSucc : Fin m → Fin (m + 1)) :=
-            Fin.castSucc_injective m
-          have hT : (Finset.univ.filter (fun i : Fin (m + 1) =>
-              i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ false i = true)).card
-              = (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = true)).card := by
-            rw [← snoc_iic_true τ false j, Finset.card_image_of_injective _ hinj]
-          have hF : (Finset.univ.filter (fun i : Fin (m + 1) =>
-              i ≤ j.castSucc ∧ Fin.snoc (α := fun _ => Bool) τ false i = false)).card
-              = (Finset.univ.filter (fun i : Fin m => i ≤ j ∧ τ i = false)).card := by
-            rw [← snoc_iic_false τ false j, Finset.card_image_of_injective _ hinj]
-          rw [hT, hF]
+          rw [← snoc_iic_true τ false j, ← snoc_iic_false τ false j,
+            Finset.card_image_of_injective _ (Fin.castSucc_injective m),
+            Finset.card_image_of_injective _ (Fin.castSucc_injective m)]
           exact hballot j
       · exact Fin.snoc_last (α := fun _ => Bool) false τ
     · exact Fin.init_snoc (α := fun _ => Bool) false τ
