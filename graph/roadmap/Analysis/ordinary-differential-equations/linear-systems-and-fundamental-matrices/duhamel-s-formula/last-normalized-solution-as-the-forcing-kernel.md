@@ -1,6 +1,6 @@
 # The two-time forcing kernel of a variable-coefficient scalar linear equation
 
-Let $n\ge1$, let $I$ be a real time interval, and let $q_0,\ldots,q_{n-1}$ and $g$ be continuous real functions on $I$. Consider the monic equation
+Let $n\ge1$ be an integer, let $I\subseteq\mathbb R$ be an interval with nonempty interior, and let $q_0,\ldots,q_{n-1},g:I\to\mathbb R$ be continuous. At an endpoint belonging to $I$, take time derivatives from within $I$. Consider the monic equation
 
 $$x^{(n)}(t)+\sum_{k=0}^{n-1}q_k(t)x^{(k)}(t)=g(t),\qquad x^{(0)}=x.$$
 
