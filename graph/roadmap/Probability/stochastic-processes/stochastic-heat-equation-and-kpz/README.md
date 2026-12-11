@@ -33,6 +33,6 @@ Gaussian space-time white noise and the Walsh stochastic integral, mild solution
 - [KPZFixed Point](kpzfixed-point.md)
 - [KPZ fixed point](kpz-fixed-point.md)
 - [1:2:3 scaling invariance of the KPZ fixed point](kpz-fixed-point-123-scaling-invariance.md)
-- [Convergence of TASEP to the KPZ fixed point](tasep-converges-to-the-kpz-fixed-point.md)
+- [Convergence of TASEP to the KPZ fixed point](tasep-kpz-convergence/README.md)
 - [Convergence of the KPZ equation to the KPZ fixed point](kpz-equation-converges-to-the-kpz-fixed-point.md)
 - [The KPZ fixed point from narrow-wedge data is the Airy$_2$ process](airy2-process-from-narrow-wedge.md)
