@@ -2,7 +2,7 @@
 
 With the horizon area $A = 16\pi M^2$ and the temperature $T_H = 1/(8\pi M)$ of the Schwarzschild horizon, the entropy $S = A/4$ is the unique function of $M$ vanishing at $M = 0$ that satisfies the first law $dM = T_H\,dS$. The heat capacity $-8\pi M^2$ is negative.
 
-Work in units $G = c = \hbar = k_B = 1$. For a Schwarzschild black hole of mass $M > 0$ let $A(M) = 16\pi M^2$ be its [horizon area](schwarzschild-metric.md), $T_H(M) = 1/(8\pi M)$ its Hawking temperature, the inverse of the [regular Euclidean period](euclidean-schwarzschild-periodicity.md) $8\pi M = 2\pi/\kappa$, where $\kappa = 1/(4M)$ is the surface gravity of the [near-horizon limit](rindler-limit-near-the-schwarzschild-horizon.md), and
+Work in units $G = c = \hbar = k_B = 1$. For a Schwarzschild black hole of mass $M > 0$ let $A(M) = 16\pi M^2$ be its [horizon area](schwarzschild-metric.md), $T_H(M) = 1/(8\pi M)$ its [Hawking temperature](hawking-temperature-of-a-black-hole.md), agreeing with the inverse of the [regular Euclidean period](euclidean-schwarzschild-periodicity.md) $8\pi M = 2\pi/\kappa$, where $\kappa = 1/(4M)$ is the surface gravity of the [near-horizon limit](rindler-limit-near-the-schwarzschild-horizon.md), and
 
 $$
 S_{BH}(M) = \frac{A(M)}{4} = 4\pi M^2 .
@@ -24,13 +24,14 @@ In SI units $S_{BH} = k_B c^3 A / (4 G \hbar)$ with $A = 16\pi G^2 M^2 / c^4$. P
 ## Depends on
 
 - [Schwarzschild metric](schwarzschild-metric.md): the horizon area $A = 16\pi M^2$
-- [Regularity of the Euclidean Schwarzschild metric fixes its period](euclidean-schwarzschild-periodicity.md): the period $8\pi M$ whose inverse defines $T_H$
+- [Regularity of the Euclidean Schwarzschild metric fixes its period](euclidean-schwarzschild-periodicity.md): the period $8\pi M$ whose inverse agrees with $T_H$
 - [Rindler limit near the Schwarzschild horizon](rindler-limit-near-the-schwarzschild-horizon.md): the surface gravity $\kappa = 1/(4M)$
+- [Hawking temperature of a Schwarzschild black hole](hawking-temperature-of-a-black-hole.md): the thermal derivation of $T_H(M) = 1/(8\pi M)$
 
 ## Proof depends on
 
 - [Schwarzschild metric](schwarzschild-metric.md): the area formula
-- [Regularity of the Euclidean Schwarzschild metric fixes its period](euclidean-schwarzschild-periodicity.md): the period that defines the temperature
+- [Regularity of the Euclidean Schwarzschild metric fixes its period](euclidean-schwarzschild-periodicity.md): the regular period
 - [Rindler limit near the Schwarzschild horizon](rindler-limit-near-the-schwarzschild-horizon.md): the value of the surface gravity
 
 ## Expansion

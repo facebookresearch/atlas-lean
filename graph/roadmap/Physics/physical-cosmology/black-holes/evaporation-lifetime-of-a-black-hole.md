@@ -8,7 +8,7 @@ $$
 \frac{dM}{dt} = -\sigma\, A(M)\, T_H(M)^4, \qquad A(M) = 16\pi M^2, \qquad T_H(M) = \frac{1}{8\pi M} ,
 $$
 
-with the [horizon area](schwarzschild-metric.md) and the Hawking temperature $\kappa/(2\pi)$, $\kappa = 1/(4M)$, as defined on the [entropy page](bekenstein-hawking-entropy-and-the-first-law.md). It reads $\dot M = -\alpha / M^2$ with $\alpha = \sigma / (256 \pi^3)$.
+with the [horizon area](schwarzschild-metric.md) and the [Hawking temperature](hawking-temperature-of-a-black-hole.md) $\kappa/(2\pi)$, $\kappa = 1/(4M)$, as also used on the [entropy page](bekenstein-hawking-entropy-and-the-first-law.md). It reads $\dot M = -\alpha / M^2$ with $\alpha = \sigma / (256 \pi^3)$.
 
 1. For every $M_0 > 0$ the solution with $M(0) = M_0$ and $M > 0$ is unique, its maximal forward interval of existence is $[0, t_{ev})$, and on it
 
@@ -25,7 +25,7 @@ The model omits greybody factors and the dependence of the emitted species on th
 ## Depends on
 
 - [Schwarzschild metric](schwarzschild-metric.md): the horizon area
-- [Bekenstein–Hawking entropy and the first law of black-hole mechanics](bekenstein-hawking-entropy-and-the-first-law.md): the definition of the temperature $T_H(M)$ used in the emission law
+- [Hawking temperature of a Schwarzschild black hole](hawking-temperature-of-a-black-hole.md): the temperature $T_H(M) = 1/(8\pi M)$ used in the emission law
 
 ## Proof depends on
 
