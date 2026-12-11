@@ -76,7 +76,8 @@ private theorem slice_formula [Countable ι] [DecidableEq ι] (C : CopulaLaw ι)
   let ν := C.law.restrict (Iic hi)
   let A (i : ι) := (fun z : ι → I => z i) ⁻¹' Iic (lo i)
   have hm (i : ι) : MeasurableSet (A i) := measurable_pi_apply i measurableSet_Iic
-  have hU := MeasurableSet.biUnion S.countable_toSet (fun i _ => hm i)
+  have hU : MeasurableSet (⋃ i ∈ S, A i) :=
+    MeasurableSet.iUnion fun i => MeasurableSet.iUnion fun _ => hm i
   have hcut : C.law.real {z | z ≤ hi ∧ ∀ i ∈ S, lo i < z i} = ν.real (⋃ i ∈ S, A i)ᶜ := by
     rw [show ν = C.law.restrict (Iic hi) from rfl, measureReal_restrict_apply hU.compl]
     congr 1
@@ -103,7 +104,8 @@ private theorem slice_formula [Countable ι] [DecidableEq ι] (C : CopulaLaw ι)
         · have hz : z i ≤ lo i := by simpa [hiT] using h i
           exact hz.trans (hle i (Finset.mem_powerset.1 hT hiT))
         · simpa [hiT] using h i
-  rw [hcut, measureReal_compl hU, measureReal_biUnion_eq_sum_powerset (fun i _ => hm i)]
+  rw [hcut, measureReal_compl hU,
+    measureReal_biUnion_eq_sum_powerset (t := S) (s := A) (μ := ν) (fun i _ => hm i)]
   conv_rhs => rw [← Finset.sum_filter_not_add_sum_filter (s := S.powerset) (p := Finset.Nonempty)]
   have hem : S.powerset.filter (fun T => ¬ T.Nonempty) = {∅} := by ext T; simp
   rw [hem]
@@ -146,7 +148,7 @@ endpoint convention chosen here, <https://doi.org/10.1371/journal.pcbi.1000577>.
 noncomputable def CountMargin.quantile (F : CountMargin) (u : I) : ℕ := Nat.find (reaches F u)
 
 private theorem quantile_measurable (F : CountMargin) : Measurable F.quantile :=
-  measurable_find (reaches F) fun n => (measurableSet_singleton (1 : I)).union measurableSet_Iic
+  measurable_find (reaches F) fun _ => (measurableSet_singleton (1 : I)).union measurableSet_Iic
 
 private theorem quantile_le (F : CountMargin) {u : I} (hu : u ≠ 1) (n : ℕ) :
     F.quantile u ≤ n ↔ u ≤ F.value n := by
@@ -222,6 +224,7 @@ theorem countPMF_marginal [Finite ι] (C : CopulaLaw ι) (F : ι → CountMargin
     apply measure_congr
     filter_upwards [avoid_faces C (fun _ => 1)] with z hz
     exact quantile_le _ (hz i) _
+  change (C.law {z | (F i).quantile (z i) ≤ n}).toReal = _
   rw [he, (C.uniform i).measure_preimage measurableSet_Iic.nullMeasurableSet,
     unitInterval.volume_Iic,
     ENNReal.toReal_ofReal ((F i).value n).2.1]
@@ -251,7 +254,7 @@ theorem countPMF_eq_sum [Fintype ι] [DecidableEq ι] (C : CopulaLaw ι) (F : ι
   apply measure_congr
   filter_upwards [avoid_faces C (fun _ => 0), avoid_faces C (fun _ => 1)] with z h₀ h₁
   change ((fun i => (F i).quantile (z i)) = n) ↔ _
-  simp only [mem_setOf_eq, Finset.mem_univ, forall_true_left, Pi.le_def]
+  simp only [Finset.mem_univ, forall_true_left, Pi.le_def]
   rw [funext_iff]
   constructor
   · intro h
