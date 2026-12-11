@@ -87,14 +87,16 @@ private lemma traceLength_pos {X : Type} [Fintype X] [DecidableEq X] (T : SplitT
     · exact hn A he
     · exact le_rfl
 
-/-- Restrict the weighted tree to `L`: discard splits with an empty side after restriction, and
-sum lengths of all edges inducing the same nontrivial split (suppression of degree-two vertices).
-Hypotheses: `T` is a split tree on finitely many taxa with decidable equality, `L` any leaf set.
-Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2, subtree induced by a leaf subset. -/
-noncomputable def restrict {X : Type} [Fintype X] [DecidableEq X] (T : SplitTree X)
-    (L : Finset X) : SplitTree L := by
+/-- Tracing the sides of weighted splits preserves nonnegativity, zero empty-side length,
+complement symmetry and compatible positive support.
+Hypotheses: any weighted tree on a finite decidable leaf type and any subset of its leaves.
+Sources: split representation of induced trees, Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+theorem traceLength_valid {X : Type} [Fintype X] [DecidableEq X] (T : SplitTree X)
+    (L : Finset X) : (∀ B, 0 ≤ traceLength T L B) ∧ traceLength T L ∅ = 0 ∧
+      (∀ B, traceLength T L Bᶜ = traceLength T L B) ∧ ∀ A B, 0 < traceLength T L A →
+        0 < traceLength T L B → Compatible A B := by
   classical
-  refine ⟨traceLength T L, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro B
     unfold traceLength
     split
@@ -104,7 +106,8 @@ noncomputable def restrict {X : Type} [Fintype X] [DecidableEq X] (T : SplitTree
   · intro B
     by_cases h : B = ∅ ∨ B = univ
     · rcases h with rfl | rfl <;> simp [traceLength]
-    have h' : ¬ (Bᶜ = ∅ ∨ Bᶜ = univ) := by simpa [or_comm] using h
+    have h' : ¬ (Bᶜ = ∅ ∨ Bᶜ = univ) := by
+      simpa only [Finset.compl_eq_empty_iff, Finset.compl_eq_univ_iff, or_comm] using h
     simp only [traceLength, ite_eq_right h, ite_eq_right h']
     let e : Finset X ≃ Finset X := ⟨compl, compl, compl_compl, compl_compl⟩
     calc
@@ -115,6 +118,13 @@ noncomputable def restrict {X : Type} [Fintype X] [DecidableEq X] (T : SplitTree
     obtain ⟨a, rfl, ha⟩ := traceLength_pos T L A hA
     obtain ⟨b, rfl, hb⟩ := traceLength_pos T L B hB
     exact trace_compatible L (T.2.2.2.2 a b ha hb)
+
+/-- Restrict the weighted tree to `L`: discard splits with an empty side after restriction, and
+sum lengths of all edges inducing the same nontrivial split (suppression of degree-two vertices).
+Hypotheses: `T` is a split tree on finitely many taxa with decidable equality, `L` any leaf set.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2, subtree induced by a leaf subset. -/
+noncomputable def restrict {X : Type} [Fintype X] [DecidableEq X] (T : SplitTree X)
+    (L : Finset X) : SplitTree L := ⟨traceLength T L, traceLength_valid T L⟩
 
 /-- The leaf-to-leaf path length is the sum over split sides containing `a` but not `b`, so each
 separating edge contributes exactly once.
@@ -139,12 +149,13 @@ theorem pathLength_restrict {X : Type} [Fintype X] [DecidableEq X] (T : SplitTre
       by_cases h : a ∈ B ∧ b ∉ B
       · have he : B ≠ ∅ := Finset.ne_empty_of_mem h.1
         have hu : B ≠ univ := fun hh => h.2 (hh ▸ mem_univ _)
-        simp [h, traceLength, he, hu]
+        simp only [ite_eq_left h, traceLength, ite_eq_right (not_or.mpr ⟨he, hu⟩)]
       · simp [h]
     _ = _ := by
       rw [Finset.sum_comm]
       apply sum_congr rfl
       intro A _
+      rw [Fintype.sum_ite_eq]
       simp [traceSide]
 
 /-- Pendant-inclusive BHV distance: the infimum of lengths of polygonal paths whose consecutive
