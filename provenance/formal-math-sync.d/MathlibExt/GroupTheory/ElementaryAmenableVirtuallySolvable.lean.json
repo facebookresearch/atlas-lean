@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/ElementaryAmenableVirtuallySolvable.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cf2d2920ed50b59c3496aa61a8d8b0c58b579134eb01b6546eea708f971f8824", "rationale": "Move the declarations from WantedExt/GroupTheory/ElementaryAmenableVirtuallySolvableKourovka16Problem52Wanted.lean when proving the wanted theorem, preserving their names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

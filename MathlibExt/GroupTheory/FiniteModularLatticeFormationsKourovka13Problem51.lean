@@ -551,10 +551,11 @@ private theorem flat_le_top (x : Flat) : x ≤ flat 183 := by
   exact of_decide_eq_true (List.all_eq_true.1 check x.index (List.mem_finRange _))
 
 /--
-**Not every finite modular lattice embeds in the lattice of formations.** There is a finite modular
-lattice $L$ that admits no injective map $f$ from $L$ to the formations of finite groups such that,
-for all $a, b \in L$, $f(a \wedge b) = f(a) \cap f(b)$ and $f(a \vee b)$ is the smallest formation
-containing $f(a) \cup f(b)$. This answers Kourovka Problem 13.51 (Skiba) in the negative.
+**Negation of the embedding of finite modular lattices in formations, as a statement.** There is a
+finite modular lattice $L$ that admits no injective map $f$ from $L$ to the formations of finite
+groups such that, for all $a, b \in L$, $f(a \wedge b) = f(a) \cap f(b)$ and $f(a \vee b)$ is the
+smallest formation containing $f(a) \cup f(b)$. This answers Kourovka Problem 13.51 (Skiba) in the
+negative.
 
 Jayadevan constructs a modular lattice with 184 elements that admits no such map (a six-variable
 Desargues implication holds for formations and fails in the lattice); the Kourovka Notebook (21st

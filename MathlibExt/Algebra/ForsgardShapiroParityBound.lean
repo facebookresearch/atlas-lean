@@ -28,6 +28,10 @@ are thirteen copies of `-1`.
 
 * O. Katkova, B. Shapiro and A. Vishnyakova, *In search of Newton-type inequalities*,
   J. Math. Anal. Appl. 538 (2024), 128349, §5, <https://doi.org/10.1016/j.jmaa.2024.128349>.
+
+Source: B. Shapiro, Problems around polynomials: the good, the bad and the ugly..., Arnold Math. J.
+1 (2015), arXiv:1503.05295, Conjecture 10 (J. Forsgård, B. Shapiro). UnsolvedMath record UM-02200015
+(`AMR-021-0015`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

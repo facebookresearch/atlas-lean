@@ -385,26 +385,31 @@ theorem tendstoInDistribution_two_mul_logLikelihood_sub_of_triangular
     simpa only [mul_comm] using h
   have hη : TendstoInMeasure P η atTop 0 := tendstoInMeasure_add_zero hBI hrem
   -- the good events
-  set G : ℕ → Set Ω := fun n =>
+  set G' : ℕ → Set Ω := fun n =>
     {ω | ∑ i ∈ Finset.range n, score p (θhat n ω) (X n i ω) = 0} ∩
-      {ω | |θhat n ω - θ₀| < δ} ∩ {ω | η n ω ≤ I / 2} with hG_def
-  have hG : Tendsto (fun n => P (G n)ᶜ) atTop (𝓝 0) := by
+      {ω | |θhat n ω - θ₀| < δ} with hG'_def
+  have hG' : Tendsto (fun n => P (G' n)ᶜ) atTop (𝓝 0) := by
     have h1 := (tendstoInMeasure_iff_dist.1 hcons) δ hδ
-    have h2 := (tendstoInMeasure_iff_norm.1 hη) (I / 2) (by positivity)
-    have h3 := (hroot.add h1).add h2
-    simp only [add_zero] at h3
+    have h3 := hroot.add h1
+    rw [add_zero] at h3
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3 (fun _ => zero_le)
-      fun n => ?_
-    refine (measure_mono fun ω hω => ?_).trans
-      ((measure_union_le _ _).trans (add_le_add_left (measure_union_le _ _) _))
+      fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
+    simp only [hG'_def, Set.mem_compl_iff, Set.mem_inter_iff, Set.mem_ofPred_eq, not_and_or,
+      not_lt] at hω
+    simp only [Set.mem_union, Set.mem_ofPred_eq, Real.dist_eq]
+    exact hω
+  set G : ℕ → Set Ω := fun n => G' n ∩ {ω | η n ω ≤ I / 2} with hG_def
+  have hG : Tendsto (fun n => P (G n)ᶜ) atTop (𝓝 0) := by
+    have h2 := (tendstoInMeasure_iff_norm.1 hη) (I / 2) (by positivity)
+    have h3 := hG'.add h2
+    rw [add_zero] at h3
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3 (fun _ => zero_le)
+      fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
     simp only [hG_def, Set.mem_compl_iff, Set.mem_inter_iff, Set.mem_ofPred_eq, not_and_or,
-      not_lt, not_le] at hω
-    simp only [Set.mem_union, Set.mem_ofPred_eq, Real.dist_eq, Pi.zero_apply, sub_zero,
+      not_le] at hω
+    simp only [Set.mem_union, Set.mem_compl_iff, Set.mem_ofPred_eq, Pi.zero_apply, sub_zero,
       Real.norm_eq_abs]
-    rcases hω with (h | h) | h
-    · exact Or.inl (Or.inl h)
-    · exact Or.inl (Or.inr h)
-    · exact Or.inr (h.le.trans (le_abs_self _))
+    exact hω.imp_right fun h => h.le.trans (le_abs_self _)
   -- step 1: `T - A / I → 0` in probability
   have hbound : ∀ n, ∀ ω ∈ G n, |T n ω - A n ω / I| ≤ (2 / I ^ 2 * |A n ω|) * η n ω := by
     intro n ω hω
@@ -487,19 +492,6 @@ theorem tendstoInDistribution_two_mul_logLikelihood_sub_of_triangular
   have hT : TendstoInDistribution T atTop (fun ω => Y ω / I) (fun _ => P) P' :=
     tendstoInDistribution_of_tendstoInMeasure_sub T _ hAJ hdiff hT_meas
   -- step 3: quadratic expansion `2 (ℓₙ(θ̂ₙ) - ℓₙ(θ₀)) - T² I → 0`
-  set G' : ℕ → Set Ω := fun n =>
-    {ω | ∑ i ∈ Finset.range n, score p (θhat n ω) (X n i ω) = 0} ∩
-      {ω | |θhat n ω - θ₀| < δ} with hG'_def
-  have hG' : Tendsto (fun n => P (G' n)ᶜ) atTop (𝓝 0) := by
-    have h1 := (tendstoInMeasure_iff_dist.1 hcons) δ hδ
-    have h3 := hroot.add h1
-    rw [add_zero] at h3
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3 (fun _ => zero_le)
-      fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-    simp only [hG'_def, Set.mem_compl_iff, Set.mem_inter_iff, Set.mem_ofPred_eq, not_and_or,
-      not_lt] at hω
-    simp only [Set.mem_union, Set.mem_ofPred_eq, Real.dist_eq]
-    exact hω
   have hbound' : ∀ n, ∀ ω ∈ G' n,
       |2 * ∑ i ∈ Finset.range n,
           (Real.log (p (θhat n ω) (X n i ω)) - Real.log (p θ₀ (X n i ω))) -
