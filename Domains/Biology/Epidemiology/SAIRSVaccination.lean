@@ -8,18 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
+public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import MathlibExt.Analysis.ODE.MaximalSolution
+import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.Normed.Algebra.Spectrum
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import MathlibExt.Analysis.ODE.MaximalSolution
 import MathlibExt.Analysis.ODE.Nagumo
 
 /-!
@@ -32,7 +38,7 @@ hyperplane, not the ambient interior in four dimensions.
 
 Source: S. Ottaviano, M. Sensi and S. Sottile, *Global stability of SAIRS epidemic models*,
 Nonlinear Analysis: Real World Applications 65 (2022), 103501; arXiv:2109.05122,
-equations (1)–(5), Theorem 1 and Lemma 9.
+equations (1)–(7), Theorem 1 and Lemmas 2 and 9.
 -/
 
 @[expose] public section
@@ -93,6 +99,18 @@ noncomputable def diseaseFree (p : Rates) : State :=
   let d := p.ν + p.γ + p.μ
   ![(p.γ + p.μ) / d, 0, 0, p.ν / d]
 
+/-- The new-infection matrix `F` in coordinates `(A,I)` at the disease-free state. Its first row
+is `(βA S₀, βI S₀)` and its second row is zero: both types of infection enter `A`
+(Ottaviano–Sensi–Sottile, equation (6)). -/
+noncomputable def newInfectionMatrix (p : Rates) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![p.βA * diseaseFree p 0, p.βI * diseaseFree p 0; 0, 0]
+
+/-- The transfer matrix `V` in coordinates `(A,I)`. Its diagonal lists the exit rates
+`α+δA+μ` and `δI+μ`; `V₁₀ = -α` accounts for progression and `V₀₁ = 0`
+(Ottaviano–Sensi–Sottile, equation (7)). -/
+noncomputable def transferMatrix (p : Rates) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![p.α + p.δA + p.μ, 0; -p.α, p.δI + p.μ]
+
 /-- The algebraic endemic branch of Lemma 9. Write `q = α/(δI+μ)`, `k = α+δA+μ`,
 `s = k/(βA+βI q)` and `a = (γ+μ-(ν+γ+μ)s)/(k+γ(1+q))`. The four coordinates are
 `(s,a,qa,1-s-a-qa)`. It is interior precisely when the reproduction number exceeds one. -/
@@ -119,6 +137,39 @@ private theorem rate_bounds (p : Rates) :
   exact ⟨hq, hk, add_pos p.βA_pos (mul_pos p.βI_pos hq),
     add_pos_of_nonneg_of_pos (add_nonneg p.ν_nonneg p.γ_nonneg) p.μ_pos,
     add_pos_of_pos_of_nonneg hk (mul_nonneg p.γ_nonneg (by linarith))⟩
+
+/-- **Next-generation formula** (Ottaviano–Sensi–Sottile, Lemma 2). For positive
+`βA, βI, α, δA, δI, μ` and nonnegative `γ, ν`, the spectral radius of `F V⁻¹` for the infected
+coordinates `(A,I)` at the disease-free equilibrium equals the explicit reproduction number
+`(βA + βI α/(δI+μ))(γ+μ)/((α+δA+μ)(ν+γ+μ))`. -/
+theorem nextGeneration_R0_eq (p : Rates) :
+    MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 (newInfectionMatrix p)
+      (transferMatrix p) = reproductionNumber p := by
+  have hA : 0 < p.α + p.δA + p.μ := (rate_bounds p).2.1
+  have hI := add_pos p.δI_pos p.μ_pos
+  have hS₀ : 0 < p.ν + p.γ + p.μ := (rate_bounds p).2.2.2.1
+  have hdet : IsUnit (transferMatrix p).det := by
+    rw [transferMatrix, Matrix.det_fin_two_of, zero_mul, sub_zero]
+    exact (mul_ne_zero hA.ne' hI.ne').isUnit
+  let r := reproductionNumber p
+  let K : Matrix (Fin 2) (Fin 2) ℝ := !![r, p.βI * diseaseFree p 0 / (p.δI + p.μ); 0, 0]
+  have hKV : K * transferMatrix p = newInfectionMatrix p := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [K, r, newInfectionMatrix, transferMatrix, diseaseFree, reproductionNumber,
+        Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp [hA.ne', hI.ne', hS₀.ne'] <;> ring
+  have hK : newInfectionMatrix p * (transferMatrix p)⁻¹ = K := by
+    rw [← hKV, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hdet, Matrix.mul_one]
+  have hspec : spectrum ℂ (K.map (algebraMap ℝ ℂ)) = {0, (r : ℂ)} := by
+    ext z
+    simp [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two, K,
+      Matrix.algebraMap_matrix_apply, Matrix.sub_apply, mul_eq_zero, sub_eq_zero, or_comm]
+  have hr : 0 ≤ r := div_nonneg
+    (mul_nonneg (rate_bounds p).2.2.1.le (add_nonneg p.γ_nonneg p.μ_pos.le)) (mul_pos hA hS₀).le
+  change (spectralRadius ℂ ((newInfectionMatrix p * (transferMatrix p)⁻¹).map
+    (algebraMap ℝ ℂ))).toReal = r
+  rw [hK, spectralRadius_eq_of_unital, hspec, iSup_insert, iSup_singleton]
+  simp [abs_of_nonneg hr]
 
 /-- With permanent immunity, Lemma 2 specializes to the SAIR reproduction number from §4.1.1. -/
 theorem reproductionNumber_of_no_waning (p : Rates) (h : p.γ = 0) :
@@ -171,7 +222,8 @@ theorem endemic_equilibrium (p : Rates) : field p (endemic p) = 0 := by
   · change p.δA * a + p.δI * (q * a) + p.ν * s - (p.γ + p.μ) * (1 - s - a - q * a) = 0
     linear_combination ha + a * hi
 
-/-- The algebraic endemic branch lies in the relative interior exactly above threshold. -/
+/-- For positive `βA, βI, α, δA, δI, μ` and nonnegative `γ, ν`, the algebraic endemic branch
+lies in the relative interior exactly when the reproduction number exceeds one (Lemma 9). -/
 theorem endemic_mem_iff (p : Rates) :
     endemic p ∈ positiveSimplex ↔ 1 < reproductionNumber p := by
   obtain ⟨hq, hk, hb, hh, hd⟩ := rate_bounds p
@@ -235,8 +287,9 @@ theorem eq_endemic_of_interior_equilibrium (p : Rates) {x : State} (hx : x ∈ p
   · change x 3 = 1 - (sStar p) - (aStar p) - (qI p) * (aStar p)
     rw [hR, hi, hS, hA]
 
-/-- **Endemic equilibrium threshold.** Exactly one interior equilibrium exists if and only if
-`R₀ > 1` (Ottaviano–Sensi–Sottile, Lemma 9). -/
+/-- **Endemic equilibrium threshold** (Ottaviano–Sensi–Sottile, Lemma 9). For positive
+`βA, βI, α, δA, δI, μ` and nonnegative `γ, ν`, exactly one equilibrium with all four
+compartments strictly positive and summing to one exists if and only if `R₀ > 1`. -/
 theorem existsUnique_endemic_iff (p : Rates) :
     (∃! x, x ∈ positiveSimplex ∧ field p x = 0) ↔ 1 < reproductionNumber p := by
   constructor

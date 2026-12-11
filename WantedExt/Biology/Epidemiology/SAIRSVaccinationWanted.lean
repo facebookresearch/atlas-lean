@@ -31,30 +31,34 @@ open scoped Topology
 namespace SAIRSVaccination
 
 /-- **Disease-free stability threshold** (Ottaviano–Sensi–Sottile, Theorems 4, 5 and 16).
-The disease-free state is Lyapunov stable and attracts the whole closed simplex when `R₀ < 1`,
+Assume `βA, βI, α, δA, δI, μ > 0` and `γ, ν ≥ 0`. The disease-free state is Lyapunov stable
+and attracts the whole closed simplex when `R₀ < 1`,
 or when `ν = 0` and `R₀ = 1`. For `R₀ > 1` it is not Lyapunov stable relative to the simplex. -/
 theorem_wanted diseaseFree_stability_threshold (p : Rates) :
     ((reproductionNumber p < 1 ∨ (p.ν = 0 ∧ reproductionNumber p = 1)) →
       StableOn p (diseaseFree p) simplex ∧ AttractsOn p (diseaseFree p) simplex) ∧
     (1 < reproductionNumber p → ¬ StableOn p (diseaseFree p) simplex)
 
-/-- **Uniform persistence** (Ottaviano–Sensi–Sottile, Definition 6 and Theorem 8). For `R₀ > 1`
-there is one `0 < ε < 1` such that each of `S,A,I` has limit inferior at least `ε` along every
-forward solution starting in the relative interior. -/
+/-- **Uniform persistence** (Ottaviano–Sensi–Sottile, Definition 6 and Theorem 8).
+Assume `βA, βI, α, δA, δI, μ > 0` and `γ, ν ≥ 0`. If `R₀ > 1`, there is one `0 < ε < 1` such that
+each of `S,A,I` has limit inferior at least `ε` along every forward solution starting in the
+relative interior. -/
 theorem_wanted uniformPersistence (p : Rates) (h : 1 < reproductionNumber p) :
     ∃ ε ∈ Ioo (0 : ℝ) 1, ∀ x : ℝ → State, x 0 ∈ positiveSimplex →
       IsIntegralCurveOn x (fun _ => field p) (Ici 0) →
       ∀ j : Fin 3, ε ≤ liminf (fun t => x t j.castSucc) atTop
 
 /-- **Local asymptotic stability of the endemic equilibrium** (Ottaviano–Sensi–Sottile,
-Theorem 10). For `R₀ > 1` the endemic state is Lyapunov stable in the relative interior and
+Theorem 10). Assume `βA, βI, α, δA, δI, μ > 0` and `γ, ν ≥ 0`. If `R₀ > 1`, the endemic state
+is Lyapunov stable in the relative interior and
 attracts a neighborhood of itself in that interior. -/
 theorem_wanted endemic_locallyAsymptoticallyStable (p : Rates) (h : 1 < reproductionNumber p) :
     StableOn p (endemic p) positiveSimplex ∧
       ∃ r > 0, AttractsOn p (endemic p) (positiveSimplex ∩ Metric.ball (endemic p) r)
 
 /-- **Global asymptotic stability of the endemic equilibrium** (Ottaviano–Sensi–Sottile,
-Theorems 11, 12 and 14). For `R₀ > 1` the endemic state is Lyapunov stable and attracts the
+Theorems 11, 12 and 14). Assume `βA, βI, α, δA, δI, μ > 0` and `γ, ν ≥ 0`. If `R₀ > 1`,
+the endemic state is Lyapunov stable and attracts the
 relative interior under any of three sufficient conditions: `γ = 0`; both `βA = βI` and
 `δA = δI`; or the strict inequality `βA < δI`. -/
 theorem_wanted endemic_globallyAsymptoticallyStable (p : Rates) (h : 1 < reproductionNumber p)

@@ -26,6 +26,12 @@ example : reproductionNumber vaccinated = 5 / 3 ∧ diseaseFree vaccinated 0 = 2
     diseaseFree vaccinated 3 = 1 / 3 := by
   norm_num [reproductionNumber, diseaseFree, vaccinated]
 
+-- At this DFE the matrices act on the infected coordinates in the order (A,I).
+example : newInfectionMatrix vaccinated = !![4, 2; 0, 0] ∧
+    transferMatrix vaccinated = !![3, 0; -1, 2] := by
+  constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    norm_num [newInfectionMatrix, transferMatrix, diseaseFree, vaccinated]
+
 example : endemic vaccinated = ![2 / 5, 8 / 45, 4 / 45, 1 / 3] := by
   funext j
   fin_cases j <;> norm_num [endemic, vaccinated]
