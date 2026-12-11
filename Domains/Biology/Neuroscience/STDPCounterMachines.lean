@@ -597,4 +597,68 @@ theorem counterTick_push_pop (c : ℕ) :
   norm_num [Function.iterate_succ_apply', counterTick, restingCounter, counterPlasticity,
     a, b, e, u, d, spike, not_le.mpr hmax, not_le.mpr hd, not_le.mpr hp, hmin]
 
+/-- From a resting counter, the Fig. 11 test pulse produces the zero/nonzero response four
+steps later and leaves the original weight and all cells at rest after the fifth step, for every
+natural counter including zero. A nonzero test can transiently potentiate the synapse.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Figs. 11–12, Eq. (3);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `counter_module`. -/
+theorem counterTick_test (c : ℕ) :
+    let z := (counterTick 0 0 0)^[3] (counterTick 0 0 1 (restingCounter (counterWeight c)))
+    z.zeroOut = (if c = 0 then 1 else 0) ∧ z.nonzeroOut = (if c = 0 then 0 else 1) ∧
+      counterTick 0 0 0 z = restingCounter (counterWeight c) := by
+  cases c with
+  | zero => norm_num [Function.iterate_succ_apply', counterWeight, counterTick, restingCounter,
+      counterPlasticity, spike, max_def]
+  | succ c =>
+    let w := counterWeight (c + 1)
+    have h : 1 ≤ w + 1/2 := by
+      dsimp [w]
+      rw [counterWeight_succ]
+      linarith [(weight_bounds c).1]
+    have hw := (weight_bounds (c + 1)).2
+    have u : w + (1 - w) / 2 = counterWeight (c + 2) := by
+      rw [counterWeight_succ (c + 1)]; dsimp [w]; ring
+    have d := (counterPlasticity_spec (c + 2)).2
+    norm_num [counterPlasticity] at d
+    change max (counterWeight (c + 2) - (1 - counterWeight (c + 2))) 0 = w at d
+    change 1 ≤ counterWeight (c + 1) + 1 / 2 at h
+    change counterWeight (c + 1) + (1 - counterWeight (c + 1)) / 2 = _ at u
+    change max (counterWeight (c + 2) - (1 - counterWeight (c + 2))) 0 = counterWeight (c + 1) at d
+    norm_num [Function.iterate_succ_apply', counterTick, restingCounter, counterPlasticity,
+      spike, h, hw.not_ge, u, d, show 1 ≤ counterWeight (c + 1) + 2⁻¹ by simpa using h]
+
+/-- For the finite table of a deterministic machine and a positive state spacing, the active
+detectors on an encoded configuration and the requested label are either absent or exactly the
+single matching row, not a choice of one among several. Duplicate rows are excluded.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 13, Algorithm 1 and Eq. (5);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
+theorem detectors_unique {m k : ℕ} (M : Machine m k) (lo η : ℚ) (hη : 0 < η)
+    (c : Config m k) (a : Option Bool) :
+    M.rows.filter (responds lo η (encode lo η c) a) = (lookup M c a).toList := by
+  let p := responds lo η (encode lo η c) a
+  have hp : ∀ r, p r = decide (r.src = c.state ∧ r.label = a ∧
+      ∀ j, r.flags j = decide (0 < c.counters j)) := responds_encode lo η hη c a
+  have hu : ∀ r ∈ M.rows, ∀ s ∈ M.rows, p r → p s → r = s := by
+    intro r hr s hs h₁ h₂
+    rw [hp, decide_eq_true_eq] at h₁ h₂
+    exact M.uniqueKey r hr s hs (h₁.1.trans h₂.1.symm)
+      (funext fun j => (h₁.2.2 j).trans (h₂.2.2 j).symm) (h₁.2.1.trans h₂.2.1.symm)
+  have key : M.rows.find? p = lookup M c a := by unfold lookup; rw [funext hp]
+  rw [← key, ← List.head?_filter]
+  change M.rows.filter p = (M.rows.filter p).head?.toList
+  have hn := M.distinctRows.filter p
+  generalize hL : M.rows.filter p = l at hn ⊢
+  cases l with
+  | nil => rfl
+  | cons r tail =>
+    cases tail with
+    | nil => rfl
+    | cons s xs =>
+      have hr : r ∈ M.rows.filter p := by rw [hL]; simp
+      have hs : s ∈ M.rows.filter p := by rw [hL]; simp
+      obtain ⟨hr', hpr⟩ := List.mem_filter.mp hr
+      obtain ⟨hs', hps⟩ := List.mem_filter.mp hs
+      have he := hu r hr' s hs' hpr hps
+      exact False.elim ((List.nodup_cons.mp hn).1 (by simp [he]))
+
 end STDPCounterMachine
