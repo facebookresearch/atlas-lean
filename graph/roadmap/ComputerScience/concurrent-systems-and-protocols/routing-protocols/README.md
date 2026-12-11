@@ -7,3 +7,6 @@ In distance-vector routing, neighbors exchange only their estimates of distances
 - [Split horizon and poison reverse in distance-vector routing](split-horizon-and-poison-reverse.md)
 - [Asynchronous distributed iterations](asynchronous-distributed-iterations/README.md)
 - [Stable paths problem](stable-paths-problem/README.md)
+- [Suppressing an index of a dispute wheel](suppress.md)
+- [Minimal dispute wheel](is-minimal.md)
+- [Sub-wheel](is-sub-wheel.md)
