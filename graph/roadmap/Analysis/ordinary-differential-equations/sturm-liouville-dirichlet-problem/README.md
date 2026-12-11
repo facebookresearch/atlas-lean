@@ -6,3 +6,4 @@
 - [Uniqueness for the one-dimensional Dirichlet problem](dirichlet-1d-unique.md)
 - [Single-mode heat-equation solution](single-mode-heat-equation-solution/README.md)
 - [Two-solution Green kernels on the line](two-solution-green-kernels-on-the-line/README.md)
+- [Mean-corrected Dirichlet form approximation](mean-corrected-dirichlet-form-approximation/README.md)
