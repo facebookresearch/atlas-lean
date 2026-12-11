@@ -34,8 +34,10 @@ polynomial. The key solver is the existing choice-based solver, with no runtime 
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §21.3, Lemma 21.3.1, pp. 410–411 (polynomial recovery only;
-missing samples here are treated as potential errors). -/
+version of August 26, 2025, §21.3, Lemma 21.3.1, pp. 410–411. The lemma concerns
+recovery in a finite-field fuzzy vault using errors-and-erasures decoding. This definition accepts
+an arbitrary finite table over a field with decidable equality and fills missing query coordinates
+before errors-only decoding. -/
 noncomputable def decodeOverlap (q : Fin t ≃ Q) (k : ℕ) (T : Finset F) (value : T → F)
     (fill : F → F) : Option F[X] :=
   let α (j : Fin t) : F := q j
@@ -50,8 +52,10 @@ decoder returns $P$. Stored values elsewhere and fills for missing queries may b
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §21.3, Lemma 21.3.1, pp. 410–411 (correctness for overlapping
-sets). -/
+version of August 26, 2025, §21.3, Lemma 21.3.1, pp. 410–411. The lemma recovers the
+coefficient vector in a finite-field fuzzy vault using errors-and-erasures decoding. This theorem
+instead recovers the polynomial over any field with decidable equality, admits zero parameters, and
+allows arbitrary off-sample values and fills; it asserts no running-time bound. -/
 theorem decodeOverlap_eq_some (q : Fin t ≃ Q) {k : ℕ} (hkt : k ≤ t) (T A : Finset F)
     (hA : A.card = t) (hAT : A ⊆ T) (value : T → F) (fill : F → F) (P : F[X])
     (hP : P.degree < k) (hval : ∀ a : A, value ⟨a.val, hAT a.property⟩ = P.eval a.val)
