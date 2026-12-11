@@ -10,7 +10,7 @@ M\text{ halts from every configuration}
 P_M\text{ halts on every positive integer}.
 $$
 
-The construction assumes each transition changes state; when needed, the source replaces each state by two alternating copies. A nonhalting computation of $M$ gives a nonhalting computation on the code of its starting configuration. The converse must also cover numbers that are not configuration codes. Starting at an arbitrary positive integer, the first group of fractions removes pairs until at most one control prime, one state prime and one head prime remain, counted with multiplicity within each group. The proof then treats the move and copy fractions and the transitions that can start a new move. A simulation restricted to initialized inputs is not the reduction used here.
+The construction assumes each transition changes state; when needed, the source replaces each state by two alternating copies. A nonhalting computation of $M$ gives a nonhalting computation on the code of its starting configuration. The opposite implication needs a separate argument: if $M$ halts on every configuration, $P_M$ must halt even on positive integers that do not encode configurations. A simulation restricted to initialized inputs is not enough.
 
 ## Depends on
 
@@ -22,6 +22,7 @@ The construction assumes each transition changes state; when needed, the source 
 - [Uniform halting of unary Turing machines is $\Pi^0_2$-complete](unary-uniform-halting-completeness.md)
 - [The Fractran program of a unary Turing machine](fractran-program-of-a-unary-machine.md)
 - [Fractran simulation of a Turing machine step and of halting](fractran-simulation-of-configurations.md)
+- [The arbitrary positive input in the Fractran reduction](fractran-arbitrary-positive-input.md)
 
 ## Sources
 

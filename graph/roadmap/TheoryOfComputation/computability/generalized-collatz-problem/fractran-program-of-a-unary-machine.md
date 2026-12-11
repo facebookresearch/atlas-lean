@@ -4,7 +4,7 @@ Let $M=(Q,q_0,\delta)$ be a unary Turing machine whose defined transitions chang
 
 For a machine with a transition that keeps its state, the source first adjoins a disjoint copy $Q_\#$ of $Q$. Each transition $\delta(q,x)=(r,s,d)$ gives transitions from $(q,x)$ to $(r_\#,s,d)$ and from $(q_\#,x)$ to $(r,s,d)$ in the enlarged machine.
 
-The following groups give the fractions of $P_M$ in program order. For each displayed fraction with parameters, its instances are consecutive; the order among those instances does not matter.
+The following groups give the fractions of $P_M$ in program order. For each displayed fraction with parameters, its instances are consecutive. Fix any order among the instances of each rule; any such choice works for the uniform-halting reduction.
 
 1. **Remove pairs.** Use $1/(pp')$ for all $p,p'$ in the same one of these sets: the six control primes, the state primes, or $\{h,h'\}$. The two primes in a pair may coincide.
 2. **Move left.** For $x\in\{0,1\}$ the fractions, in order, are
