@@ -132,9 +132,9 @@ $d_{\lfloor\log_q L\rfloor+1}(C)>e$. This also holds when $e$ exceeds the block 
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.15(2), p. 156. This formulation also admits budgets
-exceeding the block length and uses infinite weight when the indicated subcode dimension is
-unavailable. -/
+version of August 26, 2025, §7.6, Exercise 7.15(2), p. 156, which asks to prove this criterion
+for $1\le r\le n$ over $\mathbb F_q$. The version for budgets exceeding the block length, with
+infinite weight when the indicated subcode dimension is unavailable, is proved here. -/
 theorem isErasureListDecodable_iff_lt_generalizedHammingWeight [Fintype F]
     (C : LinearCode F ι) (e L : ℕ) (hL : 1 ≤ L) :
     IsErasureListDecodable C e L ↔
@@ -159,8 +159,9 @@ its minimum Hamming distance.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.15(1), p. 156, for finite fields. The equality here
-holds over any field, with infinity on both sides for the zero code. -/
+version of August 26, 2025, §7.6, Exercise 7.15(1), p. 156, which asks the reader to check this
+over finite fields. The equality over any field, with infinity on both sides for the zero code,
+is proved here. -/
 theorem generalizedHammingWeight_one (C : LinearCode F ι) [DecidableEq F] :
     generalizedHammingWeight C 1 = C.minDist := by
   classical
