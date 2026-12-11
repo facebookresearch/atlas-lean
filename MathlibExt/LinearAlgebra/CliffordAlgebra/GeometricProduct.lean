@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import MathlibExt.LinearAlgebra.ExteriorPower.Contraction
 import MathlibExt.LinearAlgebra.ExteriorPower.PluckerMap
+import MathlibExt.LinearAlgebra.ExteriorPower.Projection
 
 /-! # Inner and outer decomposition of a Clifford product -/
 
@@ -174,17 +175,6 @@ private lemma image_involute (x : CliffordAlgebra Q) : F Q (involute x) = involu
     simp only [map_mul, involute_ι, neg_mul, map_neg, image_left, hx, map_add, Eι,
       ExteriorAlgebra.ι, ctr, involute_contract]; abel
 
-omit [Invertible (2 : K)] in
-private lemma grade_sign {r : ℕ} {x : Ext K V} (hx : x ∈ grade r) :
-    involute x = (-1 : K) ^ r • x := by
-  change x ∈ (ExteriorAlgebra.ι K).range ^ r at hx
-  induction hx using Submodule.pow_induction_on_left' with
-  | algebraMap t => simp only [AlgHom.commutes, pow_zero, one_smul]
-  | add x y i _ _ hx hy => rw [map_add, hx, hy, smul_add]
-  | mem_mul v hv i x _ ih =>
-    obtain ⟨v, rfl⟩ := hv
-    rw [map_mul, involute_ι, ih, neg_mul, mul_smul_comm, pow_succ, mul_neg_one, neg_smul]
-
 private lemma twice_polar (a b : V) : QuadraticMap.polar Q a b = 2 * Q.associated a b := by
   have h := congrArg (fun f : LinearMap.BilinForm K V => f a b) (Q.two_nsmul_associated K)
   simpa only [two_smul, LinearMap.add_apply, two_mul, QuadraticMap.polarBilin_apply_apply]
@@ -219,7 +209,7 @@ private lemma homogeneous_parts (r : ℕ) (a : V) (x : CliffordAlgebra Q) (hx : 
     wedge Q (ι Q a) x = (2 : K)⁻¹ • (ι Q a * x + (-1 : K) ^ r • (x * ι Q a)) ∧
     (r = 0 → innerPart Q a x = 0) ∧ ∀ k, k ≠ r - 1 → k ≠ r + 1 → component Q k (ι Q a * x) = 0 := by
   have hsign : involute x = (-1 : K) ^ r • x := (F Q).injective (by
-    rw [image_involute, map_smul]; exact grade_sign hx)
+    rw [image_involute, map_smul]; exact ExteriorAlgebra.involute_of_mem_exteriorPower hx)
   have hcut : innerPart Q a x = contractLeft (Q.associated a) x :=
     (F Q).symm_apply_eq.mpr (image_contract Q _ x).symm
   have hsub := twisted_commutator Q a x
