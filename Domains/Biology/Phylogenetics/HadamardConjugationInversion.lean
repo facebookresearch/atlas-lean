@@ -163,7 +163,7 @@ Sources: Sumner, Jarvis and Holland, arXiv:1212.3888, §§3, 5; exponent-two for
 -/
 theorem pattern_hadamard_conjugation [DecidableEq G] (htwo : ∀ x : X, x + x = 0)
     (s : E → G →+ X) (q : E → G → ℝ) :
-    let Q := fun x => (patternGenerator s q x : ℂ)
+    let Q := fun x => Complex.ofReal (patternGenerator s q x)
     let p := patternWeight s (fun e i =>
       NormedSpace.exp (Matrix.circulant (fun g => (q e g : ℂ))) i 0)
     (∀ χ, dftFun p χ = (Real.exp (dftFun Q χ).re : ℂ)) ∧
@@ -174,12 +174,13 @@ theorem pattern_hadamard_conjugation [DecidableEq G] (htwo : ∀ x : X, x + x = 
   dsimp only
   rw [pattern_forward]
   have hc : patternGenerator s (fun e g => (q e g : ℂ)) =
-      fun x => (patternGenerator s q x : ℂ) := by
+      fun x => Complex.ofReal (patternGenerator s q x) := by
     funext x
     simp [patternGenerator, apply_ite]
   rw [hc]
   exact hadamard_conjugation htwo (patternGenerator s q)
 
+omit [Fintype X] in
 /-- A substitution has an individually identifiable rate when its pattern increment is
 attained by exactly one edge and increment. For finite abelian groups and arbitrary signed edge
 kernels, the aggregate generator at that increment equals the original edge kernel entry.
@@ -260,7 +261,7 @@ private theorem dft_ternaryKernel (a b : ℝ) (χ : AddChar (ZMod 3) ℂ) :
     dftFun (ternaryKernel a b) χ = -((a : ℂ) + b) + χ 1 * a + χ 1 ^ 2 * b := by
   have hu : (Finset.univ : Finset (ZMod 3)) = {0, 1, 2} := by decide
   have hχ : χ 2 = χ 1 * χ 1 := χ.map_add_eq_mul 1 1
-  rw [dftFun, hu, Finset.sum_insert (by decide : (0 : ZMod 3) ∉ {1, 2}),
+  rw [dftFun, hu, Finset.sum_insert (by decide : (0 : ZMod 3) ∉ {(1 : ZMod 3), (2 : ZMod 3)}),
     Finset.sum_pair (by decide : (1 : ZMod 3) ≠ 2)]
   simp [ternaryKernel, hχ, pow_two, show (2 : ZMod 3) ≠ 0 by decide,
     show (2 : ZMod 3) ≠ 1 by decide, add_assoc]
