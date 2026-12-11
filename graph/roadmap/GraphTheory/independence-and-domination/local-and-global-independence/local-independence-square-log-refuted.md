@@ -1,11 +1,8 @@
 # Resolution of Erdős Problem 804, first question
 
-The [square-logarithmic assertion](local-independence-square-log.md) is false: for some
-$\varepsilon>0$ there are arbitrarily large $n$ and a simple graph on $n$ vertices such that
-every $\lfloor(\ln n)^2\rfloor$-set contains an independent set of size at least $\lceil\ln
-n\rceil$, but all independent sets have size strictly less than $n^{1/2-\varepsilon}$.
+It is not the case that for every real $\varepsilon > 0$ and all sufficiently large $n$, every simple graph on $\{0, \dots, n-1\}$ in which every set of $\lfloor (\log n)^2 \rfloor$ vertices contains an independent set of at least $\lceil \log n \rceil$ vertices (natural logarithm) has an independent set of at least $n^{1/2 - \varepsilon}$ vertices. Equivalently, for some $\varepsilon > 0$ there are infinitely many $n$ with such a graph whose independent sets all have fewer than $n^{1/2 - \varepsilon}$ vertices. That is, the proposition [Erdős Problem 804, first question](local-independence-square-log.md) is false.
 
 ## Sources
 
-- T. F. Bloom, [Erdős Problem 804, first question](https://www.erdosproblems.com/804), for the question of Erdős and Hajnal.
-- N. Alon and B. Sudakov, *On graphs with subgraphs having large independence numbers*, [§1, inequality (1), p. 1](https://web.math.princeton.edu/~nalon/PDFS/erdoshajnal4.pdf#page=1) and [Theorem 2.3 and its proof, pp. 3–5](https://web.math.princeton.edu/~nalon/PDFS/erdoshajnal4.pdf#page=3), for the square-logarithmic upper bound. The explicit rounding and the deduction below every fixed positive power are derived here.
+- T. F. Bloom, Erdős Problems, Problem #804, https://www.erdosproblems.com/804.
+- N. Alon and B. Sudakov, On graphs with subgraphs having large independence numbers, J. Graph Theory 56 (2007), 149–157.
