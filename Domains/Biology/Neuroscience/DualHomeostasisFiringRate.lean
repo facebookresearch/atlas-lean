@@ -90,7 +90,8 @@ private theorem nullclines_iff (a b A B m v : ℝ) (hAB : A ≠ B)
         (B - A) * (v - characteristicVariance (b - a) A B) := by
       rw [hm]
       unfold nullcline characteristicMean characteristicVariance
-      field_simp [hBA] <;> ring
+      field_simp [hBA]
+      ring
     simp only [h, mul_eq_zero, hBA, false_or, sub_eq_zero]
   constructor
   · rintro ⟨ha, hb⟩
@@ -143,7 +144,8 @@ private theorem averaged_zero_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     _ ↔ _ := by
       unfold relativeCurvature nullcline
       constructor <;> intro h
-      · field_simp [hs] <;> linear_combination 2 * h
+      · field_simp [hs]
+        linear_combination 2 * h
       · field_simp [hs] at h
         linear_combination h / 2
 
@@ -199,10 +201,10 @@ theorem characteristicMoments_firstOrder (a A B : ℝ) (hAB : A ≠ B) :
     apply h₁.congr'
     filter_upwards [hd] with d hd
     simp only [characteristicMean, add_sub_cancel_left]
-    field_simp [hd] <;> ring
+    field_simp [hd]
   · apply Tendsto.congr' ?_ (by simpa using h₂.tendsto.mono_left nhdsWithin_le_nhds)
     filter_upwards [hd] with d hd
     unfold characteristicVariance
-    field_simp [hd, sub_ne_zero.mpr hAB.symm] <;> ring
+    field_simp [hd, sub_ne_zero.mpr hAB.symm]
 
 end Domains.Biology.Neuroscience.DualHomeostasis
