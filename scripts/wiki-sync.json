@@ -51100,6 +51100,8 @@
 "Cslib.Language.nonterminal_of_mem_chainForm": "bddff5b9bbd3b123",
 "Cslib.Language.not_forall_isContextFree_compl": "997aa9afde66e7eb",
 "Cslib.Language.not_forall_isContextFree_inf": "1dae55c5d4848407",
+"Cslib.Language.not_isRegular_binaryPrimeWords": "45680fce57db78f6",
+"Cslib.Language.not_isRegular_canonicalBinaryPrimeWords": "8ff334a13aec5327",
 "Cslib.Language.not_isRegular_of_fixed_pump": "013aca37cbbabde4",
 "Cslib.Language.not_isRegular_of_pump_zero": "17c70d6d2e11f70d",
 "Cslib.Language.not_isRegular_of_pumping": "326acb5888342bb3",

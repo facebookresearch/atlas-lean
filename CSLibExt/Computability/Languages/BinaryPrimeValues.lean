@@ -122,7 +122,8 @@ private theorem not_isRegular_between_binaryPrimes {L : Language Bool}
 /-- **Binary prime values are not regular.** No finite automaton recognizes precisely the
 big-endian binary words with prime value when leading $0$ bits are allowed.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, December 28, 2018, Lecture 3,
+Source: posed as an exercise in Jeff Erickson, *Models of Computation*, Spring 2018, December 28,
+2018, Lecture 3,
 Exercise 3(y), p. 23 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise does not prescribe the treatment of leading zeros. -/
@@ -132,7 +133,8 @@ theorem not_isRegular_binaryPrimeWords : ¬binaryPrimeWords.IsRegular :=
 /-- **Canonical binary prime values are not regular.** No finite automaton recognizes precisely
 the shortest big-endian binary spellings of the primes, with no leading $0$ bits.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, December 28, 2018, Lecture 3,
+Source: posed as an exercise in Jeff Erickson, *Models of Computation*, Spring 2018, December 28,
+2018, Lecture 3,
 Exercise 3(y), p. 23 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise does not prescribe the treatment of leading zeros. -/
