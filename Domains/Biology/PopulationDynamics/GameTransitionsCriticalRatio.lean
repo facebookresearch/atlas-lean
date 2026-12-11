@@ -130,8 +130,9 @@ private noncomputable def gradient (r : UpdateRule) (k R S T x : ℝ) : ℝ :=
 `(k-2)(k+1)(1-x)AR + (k²-k-1-(k-2)(k+1)x)BS - (1+(k-2)(k+1)x)BT`, with variance `2B/N²`.
 On mixed edges the cooperator's mean payoff minus the defector's is
 `D=(k-1)(qR+(1-q)S)+S-((k-2)x+1)T`. Birth–death gives `(δBD/N,2B/N²)`, pairwise comparison
-half these rates. The analytic expressions use real division, including division by zero as zero
-outside the model regime.
+half these rates. The diffusion comparison requires `k > 2`: at `k = 2` the mixed-edge frequency
+`B` and both moments vanish, so the drift/variance ratio gives no selection criterion for cycles.
+The formulas use real division, including division by zero as zero outside the model regime.
 
 Sources: Su et al., *Evolutionary dynamics with game transitions*, SI Appendix Eqs. 3, 39,
 44–45, 66–68, 88. The birth–death drift subtracts the payoffs of the two possible parents across
@@ -223,8 +224,9 @@ with states `0,…,n`, `bᵢ > c > 0`, `b₀ ≥ bᵢ`, and one common limiting 
 of each edge chain `P(s)`, compare the cooperator and defector fixation integrals from a single
 mutant (`x=1/N`). For `N ≥ 2`, degree `k > 2`, and `δ > 0` in the reduced weak-selection model,
 `ρ_C > ρ_D` iff `b₀/c > k - ∑ᵢ ξᵢ (b₀-bᵢ)/c` over nonreference states `i=1,…,n`, with
-`ξᵢ = (k-1)uᵢ(1)/2 - (k+1)uᵢ(2)/2`. The finite-network interpretation uses small selection and
-`N ≫ k`; the equivalence concerns the scale integrals, not exact finite-chain probabilities.
+`ξᵢ = (k-1)uᵢ(1)/2 - (k+1)uᵢ(2)/2`. At `k = 2` both moments vanish and the comparison does
+not apply. The finite-network interpretation uses small selection and `N ≫ k`; the equivalence
+concerns the scale integrals, not exact finite-chain probabilities.
 
 Sources: Su, McAvoy, Wang and Nowak, *Evolutionary dynamics with game transitions*, Eq. 4,
 Materials and Methods and SI Appendix §3B, Eqs. 88–90, https://doi.org/10.1073/pnas.1908936116. -/
@@ -250,6 +252,8 @@ with `bᵢ > c > 0`, focal benefit `b₀ ≥ bᵢ`, and a common limiting row `u
 edge chain, take `N ≥ 2`, `k > 2`, `δ > 0` and either indicated update. In the weak-selection,
 large-regular-population diffusion, the single cooperator has a larger fixation integral than
 the single defector iff `∑ᵢ (uᵢ(1)-uᵢ(2))/2 · (b₀-bᵢ)/c > 1`, over all nonreference states.
+Although the threshold expression does not contain `k`, cycles (`k = 2`) require a separate
+argument: the pair approximation used for both update rules has zero variance there.
 
 Sources: Su, McAvoy, Wang and Nowak, *Evolutionary dynamics with game transitions*, Eq. 5,
 Materials and Methods and SI Appendix §3B, Eqs. 93–94, https://doi.org/10.1073/pnas.1908936116. -/
