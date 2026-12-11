@@ -76,8 +76,8 @@ private theorem avoid_faces [Countable ι] (C : CopulaLaw ι) (a : ι → I) :
 /-- Every finite-dimensional copula CDF is continuous on the entire closed cube, including its
 faces, even if the joint law is singular. Only the one-dimensional margins must be uniform.
 
-Sources: R. B. Nelsen, *An Introduction to Copulas*, 2nd ed. (2006), §2.10, Theorem 2.10.7
-(Lipschitz continuity); the indicator proof here uses atomless margins. -/
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Definition 1; continuity is derived
+here from the uniform margins, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
 theorem continuous_cdf [Finite ι] (C : CopulaLaw ι) : Continuous C.cdf := by
   classical
   let g (v : ι → I) := (Iic v).indicator (1 : (ι → I) → ℝ)
@@ -131,10 +131,12 @@ private noncomputable def rank (μ : Measure (ι → ℝ)) [IsProbabilityMeasure
       (ProbabilityTheory.cdf_le_one _ _)⟩
 
 private theorem measurable_rank (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (i : ι) :
-    Measurable (fun q => rank μ q i) :=
-  ((MathlibExt.Probability.measurable_distribTransform _).comp
-    (((measurable_pi_apply i).comp measurable_fst).prodMk
-      (measurable_subtype_coe.comp measurable_snd))).subtype_mk
+    Measurable (fun q => rank μ q i) := by
+  unfold rank
+  apply Measurable.subtype_mk
+  have h : Measurable (fun q : (ι → ℝ) × I => (q.1 i, (q.2 : ℝ))) :=
+    ((measurable_pi_apply i).comp measurable_fst).prodMk (measurable_subtype_coe.comp measurable_snd)
+  exact (MathlibExt.Probability.measurable_distribTransform (μ.map (fun z => z i))).comp h
 
 private theorem uniform_rank (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (i : ι) :
     MeasurePreserving (fun q => rank μ q i) (μ.prod volume) volume := by
@@ -202,8 +204,7 @@ have identical CDFs on the entire closed unit cube, including faces at zero and 
 marginal CDFs need not be strictly increasing or attain their extreme levels at finite points.
 
 Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1,
-<https://doi.org/10.1371/journal.pcbi.1000577>; Nelsen, *An Introduction to Copulas*,
-2nd ed. (2006), §2.10, Theorem 2.10.9. -/
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
 theorem sklar_unique_of_continuous [Finite ι] {μ : Measure (ι → ℝ)} [IsProbabilityMeasure μ]
     (hc : ∀ i, Continuous (ProbabilityTheory.cdf (μ.map (fun z => z i))))
     {C D : CopulaLaw ι} (hC : C.Represents μ) (hD : D.Represents μ) : C.cdf = D.cdf := by
@@ -581,7 +582,7 @@ theorem flashlight_mixedOrthant [Countable ι] [DecidableEq ι] (C : CopulaLaw �
   rw [map_measureReal_apply (measurable_reflect S) hm]
   congr 1
   ext z
-  simp only [mem_preimage, mixedOrthant, mem_pi, mem_univ, forall_true_left, mem_Iic, Pi.le_def]
+  simp only [mem_preimage, mixedOrthant, Set.mem_pi, mem_univ, forall_true_left, mem_Iic, Pi.le_def]
   apply forall_congr' fun i => ?_
   by_cases h : i ∈ S <;> simp [reflect, h, unitInterval.symm_le_symm]
 
