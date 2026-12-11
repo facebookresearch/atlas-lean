@@ -2,7 +2,9 @@
 
 Let $N$ and $P$ be two norms on the same vector space $X$. The norm $P$ is called *stronger than* $N$ if there is a real constant $c>0$ such that $N(v)\le c P(v)$ for every $v\in X$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normed vector space](../normed-space.md)
 
