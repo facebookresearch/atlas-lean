@@ -186,10 +186,9 @@ open Monoid Monoid.CoprodI
 
 variable (G : Bool → Type) [∀ i, Group (G i)]
 
-/-- **Two successive factor moves in the biregular-tree digraph.** Vertices are elements of
+/-- **Two successive factor moves in a free product of two groups.** Vertices are elements of
 the free product of two groups. An arc from $x$ ends at $bax$, using a nonidentity letter
-$a$ of the first group and a nonidentity letter $b$ of the second. In tree coordinates the
-vertices are edges; the two factor moves change the edge first at one end and then at the other.
+$a$ of the first group and a nonidentity letter $b$ of the second.
 
 Source: DeVos, Mohar and Šámal, *Highly arc-transitive digraphs – structure and counterexamples*,
 [arXiv:1110.2945v2, Theorem 2.1, Fig. 2, pp. 4–5](https://arxiv.org/pdf/1110.2945v2#page=5),
