@@ -12,4 +12,4 @@
 - [A barrier on a band above a level](le-of-band-deriv-neg.md)
 - [The derivative at a first hitting time](deriv-nonneg-of-first-hit.md)
 - [A barrier for finitely many functions](forall-lt-of-deriv-neg-at-max.md)
-- [Affine substitution and maximal branches of a quadratic equation](affine-substitution-and-maximal-branches-of-a-quadratic-equation.md)
+- [Affine solutions lost in separating a quadratic equation](affine-solutions-lost-in-separating-a-quadratic-equation.md)
