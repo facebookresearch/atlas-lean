@@ -59,9 +59,10 @@ example (p : GrowingRates) {z : ℝ} (hz : 2 < z) (hz' : z < 4) :
         (2 * p.1.birth * q p 2) * (p.1.fossil * p₀ p 1 / q p 1) := by
   rw [treeDensity_eq_product]
   · norm_num [SampledTree.events, Nat.factorial]
-  · change (0 < z ∧ z < 4) ∧ (0 < (2 : ℝ) ∧ 2 < z) ∧ (0 < (1 : ℝ) ∧ 1 < 2) ∧ 0 < (2 : ℝ)
+  · change (0 < z ∧ z < 4) ∧ (0 < (2 : ℝ) ∧ 2 < z) ∧ (0 < (1 : ℝ) ∧ 1 < 2) ∧
+      0 < (2 : ℝ) ∧ ([1] : List ℝ).Disjoint []
     exact ⟨⟨lt_trans (by norm_num) hz, hz'⟩, ⟨by norm_num, hz⟩,
-      ⟨by norm_num, by norm_num⟩, by norm_num⟩
+      ⟨by norm_num, by norm_num⟩, by norm_num, by simp⟩
   · decide
 
 end DomainsTest.Biology.FossilizedBirthDeath
