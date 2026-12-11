@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Order.Lattice.Nat
+import Mathlib.Data.Fintype.Defs
 import Lean.Elab.Tactic.Omega
 
 /-!
@@ -175,7 +176,8 @@ inductive History (e : Bool) : (t : GeneTree) → t.Labels → SpeciesTree → L
   | cut {t x s p b f n} : e = true → History e t x s p (!b) f n → History e t x s p b false (1 + n)
   | lossSpe {t x s p b f n w m} (i : Bool) : History e t x s p b f n → Extinct e w b m →
       History e t x (.join i s w) (i :: p) b false (n + m)
-  | lossBranch {b u v t x s p f n m} : BranchGenomes e b u v → History e t x s p u f n → Extinct e s v m →
+  | lossBranch {b u v t x s p f n m} : BranchGenomes e b u v →
+      History e t x s p u f n → Extinct e s v m →
       History e t x s p b false (1 + n + m)
   | spe {l a s p b f n r z w q g m} (i : Bool) : History e l a s p b f n → History e r z w q b g m →
       History e (.node (.split i p q) l r) (b, a, z) (.join i s w) [] b true (n + m)
@@ -273,7 +275,8 @@ private theorem arrive {e t a s n} {x b : Bool} (hx : Allowed e x) (hb : Allowed
     have hf : (!b) = x := by cases b <;> cases x <;> simp_all
     have h' : History e t a s [] (!b) true n := hf.symm ▸ h
     have step := History.cut (b := b) he h'
-    simpa [heq, change] using step
+    have hbeq : (b == x) = false := by cases b <;> cases x <;> simp_all
+    simpa [heq, change, hbeq] using step
 
 private theorem branchEntry {e s l r} (k : Routes) (hd : dup k = 1)
     (hs : losses k = k.left.length + k.right.length)
@@ -288,13 +291,14 @@ private theorem branchEntry {e s l r} (k : Routes) (hd : dup k = 1)
     simp only [total, dlTreeCost, extra, hd, hs]
     omega
   rw [eqcost] at step
-  exact arrive hb hc step
+  simpa [root] using arrive hb hc step
 
 private theorem upper {s p t} (h : Fits s p t) (e : Bool) : Entry e s p t := by
   induction h with
-  | leaf =>
+  | @leaf g =>
     rintro ⟨⟩ _ b hb
-    exact arrive (rootOK (t := .leaf _) (a := ()) trivial) hb History.gene
+    simpa [root, total, dlTreeCost, extra] using
+      arrive (rootOK (e := e) (t := .leaf g) (a := ()) trivial) hb (History.gene (g := g))
   | descend i other h ih =>
     intro a ha b hb
     have hh := History.lossSpe i (ih a ha b hb) (Extinct.loss (s := other))
@@ -306,35 +310,47 @@ private theorem upper {s p t} (h : Fits s p t) (e : Bool) : Entry e s p t := by
   | split i hl hr ihl ihr =>
     rintro ⟨b, a, z⟩ ⟨hb, ha, hz⟩ c hc
     have hh := History.spe i (ihl a ha b hb) (ihr z hz b hb)
+    simp only [List.isEmpty_nil, Bool.true_and, List.length_nil, Nat.zero_add, root]
     apply arrive hb hc
     convert hh using 1 <;> simp only [total, dlTreeCost, extra, losses, dup, Nat.sub_zero] <;> omega
+
+/-- A gene family with observed LCA at address `p` in `s` may originate at `s` itself, or in
+any successive child on that path; `q` is the remaining path from the chosen species `u`.
+Sources: Anselmetti et al. (2021), §2.1, Definition 1. -/
+inductive StartsAt : SpeciesTree → List Bool → SpeciesTree → List Bool → Prop where
+  | here {s p} : StartsAt s p s p
+  | below {s p u q} (i : Bool) (other : SpeciesTree) : StartsAt s p u q →
+      StartsAt (.join i s other) (i :: p) u q
 
 /-- A reconciliation starts at an original vertex, either at the species root or in a daughter
 subtree containing all observed species. Skipping a species above the gene root costs nothing;
 grafts are permitted only on gene edges. `e` selects the DL or DLE event alphabet and `n`
 counts non-speciation events. The original root keeps its assigned genome.
 Sources: Anselmetti et al. (2021), §2 (extensions) and Definition 1. -/
-inductive Reconciliation (e : Bool) (t : GeneTree) (a : t.Labels) :
-    SpeciesTree → List Bool → ℕ → Prop where
-  | start {s p n} : History e t a s p (root e t a) true n → Reconciliation e t a s p n
-  | below {s p n} (i : Bool) (other : SpeciesTree) : Reconciliation e t a s p n →
-      Reconciliation e t a (.join i s other) (i :: p) n
+def Reconciliation (e : Bool) (t : GeneTree) (a : t.Labels) (s : SpeciesTree)
+    (p : List Bool) (n : ℕ) : Prop :=
+  ∃ u q, StartsAt s p u q ∧ History e t a u q (root e t a) true n
 
 private theorem recLower {e t a s p n} (h : Reconciliation e t a s p n) : total e t a ≤ n := by
-  induction h with
-  | start h => have := lower h; omega
-  | below i other h ih => exact ih
+  obtain ⟨u, q, _, hh⟩ := h
+  have := lower hh
+  omega
+
+private theorem origin {s p t} (h : Fits s p t) : ∃ u, StartsAt s p u [] ∧ Fits u [] t := by
+  cases p with
+  | nil => exact ⟨s, .here, h⟩
+  | cons i p =>
+    cases h with
+    | descend _ other h =>
+      obtain ⟨u, hh, hf⟩ := origin h
+      exact ⟨u, .below _ other hh, hf⟩
+termination_by p.length
 
 private theorem attains {s p t e} (h : Fits s p t) (a : t.Labels) (ha : Good e t a) :
     Reconciliation e t a s p (total e t a) := by
-  cases p with
-  | nil =>
-    apply Reconciliation.start
-    simpa [change_self] using upper h e a ha (root e t a) (rootOK ha)
-  | cons i p =>
-    cases h with
-    | descend _ other h => exact .below _ other (attains h a ha)
-termination_by p.length
+  obtain ⟨u, hu, hf⟩ := origin h
+  refine ⟨u, [], hu, ?_⟩
+  simpa [change_self] using upper hf e a ha (root e t a) (rootOK ha)
 
 private theorem goodTrue (t : GeneTree) (a : t.Labels) : Good true t a := by
   induction t with
