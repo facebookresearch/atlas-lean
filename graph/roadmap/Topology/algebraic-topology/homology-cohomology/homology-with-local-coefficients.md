@@ -1,15 +1,16 @@
 # Singular homology with local coefficients
 
-For a local system of abelian groups $L$ on
-$X$ and a natural number $n$, take the degree-$n$ homology of a chain complex whose group of
-$m$-chains is the coproduct of the fibres $L(σ(v_0))$ over the singular $m$-simplices $σ$.
-The differential on each summand is the alternating sum of its face maps. Omitting vertex
-zero transports the coefficient from $σ(v_0)$ to $σ(v_1)$ along the image of a path in the
-simplex; omitting any other vertex preserves the coefficient. For a constant system of fibre
-$A$, the complex is isomorphic to the ordinary singular chain complex with coefficients in $A$.
+Let $\mathcal L$ be a local system of abelian groups on $X$. In degree
+$n$, take the direct sum of $\mathcal L_{\sigma(v_0)}$ over the singular
+$n$-simplices $\sigma$. On a coefficient $a$ of $\sigma$, the zeroth
+face uses transport $\tau_{01}a$ along the first edge of $\sigma$.
+Every other face keeps the coefficient $a$ at the unchanged first
+vertex. The boundary is the alternating sum of these face maps.
 
-Here $L$ is a functor from the fundamental groupoid of $X$ to abelian groups.
+The degree-$n$ homology of this complex is $H_n(X;\mathcal L)$. When
+$\mathcal L$ is the constant system with fibre $A$, the complex is
+isomorphic to the ordinary singular chain complex with coefficients in $A$.
 
 ## Sources
 
-- A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §3.H, pp. 330–331, for singular homology with coefficients in a bundle of abelian groups.
+- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §3.H, pp. 330–331, for chains with coefficients in a bundle of abelian groups.
