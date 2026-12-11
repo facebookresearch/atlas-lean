@@ -921,9 +921,9 @@ private lemma spacing_orthant {n : ℕ} (a : Fin n → ℝ) (ha : ∀ i, 0 ≤ a
   rw [chamber_union a ha, measure_iUnion (chamber_disjoint a ha)
     (fun σ => measurable_chamber σ a), tsum_fintype]
   simp_rw [chamber_mass _ a ha]
-  rw [← Finset.mul_sum, ← tsum_fintype (fun σ => thresholdLaw n (chamber σ 0)),
-    ← measure_iUnion (chamber_disjoint 0 (fun _ => le_rfl)) (fun σ => measurable_chamber σ 0),
-    h0, mul_one]
+  rw [measure_iUnion (chamber_disjoint 0 (fun _ => le_rfl)) (fun σ => measurable_chamber σ 0),
+    tsum_fintype] at h0
+  rw [← Finset.mul_sum, h0, mul_one]
 
 private def spanning_tails (μ : Measure ℝ) [IsFiniteMeasure μ] :
     μ.FiniteSpanningSetsIn (Set.range Ioi) where
