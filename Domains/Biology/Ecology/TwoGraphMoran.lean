@@ -79,57 +79,60 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 -- The weight of the pair `(u, v)`: `f_S(u) / ∑_w f_S(w)` times `w^M_{uv}` if `u` is a mutant and
 -- `w^R_{uv}` if it is a resident, with `x / 0` read as `0`.
+@[nolint docBlame]
 noncomputable def weight (WR WM : Matrix V V ℝ) (r : ℝ) (S : Finset V) (u v : V) : ℝ :=
   fitness r S u / (∑ w, fitness r S w) * (if u ∈ S then WM u v else WR u v)
 
-/-- **The Moran process with a resident graph and a mutant graph.** For real matrices `W_R` and
-`W_M` on a finite vertex set `V` and a real `r`, the matrix indexed by the sets of vertices whose
-entry at `(S, T)` is the sum of `f_S(u) / ∑_w f_S(w)` times `w^M_{uv}` if `u ∈ S` and `w^R_{uv}`
-otherwise, over the ordered pairs `(u, v)` of vertices for which the set `S ∪ {v}` if `u ∈ S`, and
-`S \ {v}` otherwise, is `T` (`BdDbMoran.replacementMatrix`). Here `f_S(u)` is `r` for `u ∈ S` and
-`1` otherwise, and `x / 0` is read as `0`, which applies when the total fitness is `0`. When `W_R`
-and `W_M` are row-stochastic, `r > 0` and `V` is nonempty, these entries are the probabilities of
-one step of the Moran process in which the residents use the weights `W_R` and the mutants the
-weights `W_M`: a vertex `u` is chosen with probability proportional to its fitness, and it places
-an offspring of its own type on the vertex `v` with probability `w^M_{uv}` if it is a mutant and
-`w^R_{uv}` if it is a resident.
+/-- **The Moran process with a resident graph and a mutant graph.** For real matrices $W_R$ and
+$W_M$ on a finite vertex set $V$ and a real $r$, the matrix indexed by the sets of vertices whose
+entry at $(S, T)$ is the sum of $f_S(u) / \sum_w f_S(w)$ times $w^M_{uv}$ if $u \in S$ and
+$w^R_{uv}$ otherwise, over the ordered pairs $(u, v)$ of vertices for which the set
+$S \cup \{v\}$ if $u \in S$, and $S \setminus \{v\}$ otherwise, is $T$
+(`BdDbMoran.replacementMatrix`). Here $f_S(u)$ is $r$ for $u \in S$ and $1$ otherwise, and
+$x / 0$ is read as $0$, which applies when the total fitness is $0$. When $W_R$ and $W_M$ are
+row-stochastic, $r > 0$ and $V$ is nonempty, these entries are the probabilities of one step of
+the Moran process in which the residents use the weights $W_R$ and the mutants the weights $W_M$:
+a vertex $u$ is chosen with probability proportional to its fitness, and it places an offspring
+of its own type on the vertex $v$ with probability $w^M_{uv}$ if it is a mutant and $w^R_{uv}$ if
+it is a resident.
 
 Source: introduced here, for the two-graph Moran process of T. Melissourgos, S. E. Nikoletseas,
 C. L. Raptopoulos and P. G. Spirakis, "An extension of the Moran process using type-specific
 connection graphs", J. Comput. System Sci. 124 (2022) 77–96, numbering of arXiv:1710.07365v3 (the
 version read), Section 2 (the process) and Section 5, Eq. (1) (its transition probabilities),
-which is stated there for the row-stochastic weight matrices of directed graphs and `r > 0`. -/
+which is stated there for the row-stochastic weight matrices of directed graphs and $r > 0$. -/
 noncomputable def transitionMatrix (WR WM : Matrix V V ℝ) (r : ℝ) :
     Matrix (Finset V) (Finset V) ℝ :=
   replacementMatrix (weight WR WM r)
 
-/-- **Fixation probability from a set of mutants.** For real matrices `W_R` and `W_M` on a finite
-vertex set `V`, a real `r` and a set `S` of vertices, the limit as `n → ∞` of the entry
-`Pⁿ(S, V)` of the `n`-th power of `P = transitionMatrix W_R W_M r` at the whole vertex set
-(`BdDbMoran.fixationProbFrom`), with an unspecified value where the limit does not exist. When `W_R`
-and `W_M` are row-stochastic, `r > 0` and `V` is nonempty, `P` is a stochastic matrix under which
-`V` is absorbing, `Pⁿ(S, V)` is the probability that every vertex holds a mutant after `n` steps,
-and the limit is the probability that the mutants started from `S` take over.
+/-- **Fixation probability from a set of mutants.** For real matrices $W_R$ and $W_M$ on a finite
+vertex set $V$, a real $r$ and a set $S$ of vertices, the limit as $n \to \infty$ of the entry
+$P^n(S, V)$ of the power $P^n$ of the matrix $P$ (`transitionMatrix WR WM r`) at the whole vertex
+set (`BdDbMoran.fixationProbFrom`), with an unspecified value where the limit does not exist. When
+$W_R$ and $W_M$ are row-stochastic, $r > 0$ and $V$ is nonempty, $P$ is a stochastic matrix under
+which $V$ is absorbing, $P^n(S, V)$ is the probability that every vertex holds a mutant after $n$
+steps, and the limit is the probability that the mutants started from $S$ take over.
 
-Source: introduced here, for the probability `f(S)` of fixation from the mutant set `S` of
+Source: introduced here, for the probability $f(S)$ of fixation from the mutant set $S$ of
 T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
 77–96, numbering of arXiv:1710.07365v3 (the version read), Section 2, which is stated there for
-the row-stochastic weight matrices of strongly connected directed graphs and `r > 0`. -/
+the row-stochastic weight matrices of strongly connected directed graphs and $r > 0$. -/
 noncomputable def fixationFrom (WR WM : Matrix V V ℝ) (r : ℝ) (S : Finset V) : ℝ :=
   fixationProbFrom (transitionMatrix WR WM r) S
 
-/-- **Fixation probability of a single mutant.** For real matrices `W_R` and `W_M` on a finite
-vertex set `V` with `n` vertices and a real `r`, the average `(1/n) ∑_u fixationFrom W_R W_M r {u}`
-over the vertices `u`, with `x / 0` read as `0`, so that an empty vertex set gives `0`. When `W_R`
-and `W_M` are row-stochastic, `r > 0` and `V` is nonempty, it is the probability that the mutants
-take over when the first mutant is placed at a uniformly random vertex.
+/-- **Fixation probability of a single mutant.** For real matrices $W_R$ and $W_M$ on a finite
+vertex set $V$ with $n$ vertices and a real $r$, the average $(1/n) \sum_u \varphi(\{u\})$ over the
+vertices $u$, where $\varphi$ is `fixationFrom WR WM r`, with $x / 0$ read as $0$, so that an empty
+vertex set gives $0$. When $W_R$ and $W_M$ are row-stochastic, $r > 0$ and $V$ is nonempty, it is
+the probability that the mutants take over when the first mutant is placed at a uniformly random
+vertex.
 
-Source: introduced here, for the fixation probability `f` of T. Melissourgos, S. E. Nikoletseas,
+Source: introduced here, for the fixation probability $f$ of T. Melissourgos, S. E. Nikoletseas,
 C. L. Raptopoulos and P. G. Spirakis, "An extension of the Moran process using type-specific
 connection graphs", J. Comput. System Sci. 124 (2022) 77–96, numbering of arXiv:1710.07365v3 (the
 version read), Section 2, which is stated there for the row-stochastic weight matrices of strongly
-connected directed graphs and `r > 0`. -/
+connected directed graphs and $r > 0$. -/
 noncomputable def fixationProb (WR WM : Matrix V V ℝ) (r : ℝ) : ℝ :=
   (∑ u, fixationFrom WR WM r {u}) / Fintype.card V
 
@@ -232,7 +235,7 @@ private theorem sum_replacementMatrix_mul_eq_add {p : Finset V → V → V → �
     add_comm]
 
 -- The cut sum of a function of the number of mutants.
-private theorem cut_sum_card [Nonempty V] (φ : ℕ → ℝ) (S : Finset V) :
+private theorem cut_sum_card (φ : ℕ → ℝ) (S : Finset V) :
     ∑ u ∈ S, ∑ v ∈ univ \ S, (weight WR WM r S u v * (φ #(insert v S) - φ #S) +
       weight WR WM r S v u * (φ #(S.erase u) - φ #S)) =
     (r * (∑ u ∈ S, ∑ v ∈ univ \ S, WM u v) * (φ (#S + 1) - φ #S) +
@@ -326,15 +329,15 @@ private theorem inner_of_sym (hsym : ∀ i j, WR i j + WR j i = WM i j + WM j i)
   linarith
 
 /-- **The two conditions of the generalized isothermal theorem as fluxes.** For row-stochastic
-weight matrices `W_R` and `W_M` on a finite vertex set `V`:
-1. if `W_M` is doubly stochastic and `w^R_{ij} + w^R_{ji} = w^M_{ij} + w^M_{ji}` for all `i, j`,
-   then for every set `S` the resident flux into `S` equals the mutant flux out of it:
-   `∑_{i ∉ S} ∑_{j ∈ S} w^R_{ij} = ∑_{i ∉ S} ∑_{j ∈ S} w^M_{ji}`;
-2. when one of the two matrices has a zero diagonal (`w^R_{ii} = 0` for every `i`, or
-   `w^M_{ii} = 0` for every `i`), this flux condition for every `S` with `∅ ≠ S ≠ V` holds exactly
-   when both conditions of the theorem hold: `W_R` and `W_M` are doubly stochastic,
-   `∑_{j ≠ i} w^R_{ji} = ∑_{j ≠ i} w^M_{ji} = 1` for every `i`, and
-   `w^R_{ij} + w^R_{ji} = w^M_{ij} + w^M_{ji}` for all `i, j`.
+weight matrices $W_R$ and $W_M$ on a finite vertex set $V$:
+1. if $W_M$ is doubly stochastic and $w^R_{ij} + w^R_{ji} = w^M_{ij} + w^M_{ji}$ for all $i, j$,
+   then for every set $S$ the resident flux into $S$ equals the mutant flux out of it:
+   $\sum_{i \notin S} \sum_{j \in S} w^R_{ij} = \sum_{i \notin S} \sum_{j \in S} w^M_{ji}$;
+2. when one of the two matrices has a zero diagonal ($w^R_{ii} = 0$ for every $i$, or
+   $w^M_{ii} = 0$ for every $i$), this flux condition for every $S$ with $\emptyset \ne S \ne V$
+   holds exactly when both conditions of the theorem hold: $W_R$ and $W_M$ are doubly
+   stochastic, $\sum_{j \ne i} w^R_{ji} = \sum_{j \ne i} w^M_{ji} = 1$ for every $i$, and
+   $w^R_{ij} + w^R_{ji} = w^M_{ij} + w^M_{ji}$ for all $i, j$.
 
 Source's version: Melissourgos, Nikoletseas, Raptopoulos and Spirakis state that the two
 conditions are equivalent to the flux condition (Lemma 10).
@@ -473,24 +476,25 @@ theorem flux_iff_isothermal_conditions (hR : WR ∈ Matrix.rowStochastic ℝ V)
     simp only [sum_pair hij, hdR, hdM] at h
     linarith
 
-/-- **Generalized isothermal theorem.** Let `W_R` and `W_M` be row-stochastic weight matrices on
-a finite nonempty vertex set `V` of size `n`, with `W_M` irreducible (for all `i, j` some power has
-`(W_M^k)_{ij} > 0`), and let `r > 0`. If
-1. `W_R` and `W_M` are doubly stochastic and `∑_{j ≠ i} w^R_{ji} = ∑_{j ≠ i} w^M_{ji} = 1` for
-   every `i`, and
-2. `w^R_{ij} + w^R_{ji} = w^M_{ij} + w^M_{ji}` for all `i, j`,
+/-- **Generalized isothermal theorem.** Let $W_R$ and $W_M$ be row-stochastic weight matrices on
+a finite nonempty vertex set $V$ of size $n$, with $W_M$ irreducible (for all $i, j$ some power has
+$(W_M^k)_{ij} > 0$), and let $r > 0$. If
+1. $W_R$ and $W_M$ are doubly stochastic and
+   $\sum_{j \ne i} w^R_{ji} = \sum_{j \ne i} w^M_{ji} = 1$ for every $i$, and
+2. $w^R_{ij} + w^R_{ji} = w^M_{ij} + w^M_{ji}$ for all $i, j$,
 
-or, more generally, if for every set `S` with `∅ ≠ S ≠ V` the resident flux into `S` equals the
-mutant flux out of it, `∑_{i ∉ S} ∑_{j ∈ S} w^R_{ij} = ∑_{i ∉ S} ∑_{j ∈ S} w^M_{ji}`, then the
-fixation probability from every mutant set `S` is the Moran fixation probability from `|S|`
-mutants (`Moran.moranFixation r n |S|`): `(1 - r^{-|S|}) / (1 - r^{-n})` for `r ≠ 1` and
-`|S| / n` for `r = 1`. In particular the fixation probability of a single mutant (`fixationProb`) is
-`(1 - 1/r) / (1 - 1/r^n)` for `r ≠ 1` and `1/n` for `r = 1`.
+or, more generally, if for every set $S$ with $\emptyset \ne S \ne V$ the resident flux into $S$
+equals the mutant flux out of it,
+$\sum_{i \notin S} \sum_{j \in S} w^R_{ij} = \sum_{i \notin S} \sum_{j \in S} w^M_{ji}$, then the
+fixation probability from every mutant set $S$ is the Moran fixation probability from $|S|$
+mutants (`Moran.moranFixation` at $r$, $n$ and $|S|$): $(1 - r^{-|S|}) / (1 - r^{-n})$ for
+$r \ne 1$ and $|S| / n$ for $r = 1$. In particular the fixation probability of a single mutant
+(`fixationProb`) is $(1 - 1/r) / (1 - 1/r^n)$ for $r \ne 1$ and $1/n$ for $r = 1$.
 
 Source's version: Melissourgos, Nikoletseas, Raptopoulos and Spirakis state, under conditions 1
-and 2, that the fixation probability is `(1 - 1/r) / (1 - 1/r^n)` (Theorem 9), and that the two
-conditions are equivalent to the flux condition (Lemma 10). The statement for every mutant set `S`
-and the case `r = 1` are derived here.
+and 2, that the fixation probability is $(1 - 1/r) / (1 - 1/r^n)$ (Theorem 9), and that the two
+conditions are equivalent to the flux condition (Lemma 10). The statement for every mutant set $S$
+and the case $r = 1$ are derived here.
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
@@ -747,15 +751,15 @@ private theorem upperFun_superharmonic [Nonempty V] (hR : WR ∈ Matrix.rowStoch
     nlinarith [mul_nonneg hm0 hd0, mul_nonneg hr.le (mul_nonneg hm0 hd0)]
   nlinarith
 
-/-- **An upper bound on the fixation probability.** Let `W_R` and `W_M` be row-stochastic weight
-matrices on a finite nonempty vertex set `V` of size `n`, with `w^R_{ii} = 0` for every `i`, and
-let `r > 0`. Then the fixation probability from a single mutant at `v` is at most
-`r / (d_v + r)`, where `d_v = ∑_i w^R_{iv}`, and the fixation probability of a single mutant
-(`fixationProb`) is at most `1 - 1/(r + n)`.
+/-- **An upper bound on the fixation probability.** Let $W_R$ and $W_M$ be row-stochastic weight
+matrices on a finite nonempty vertex set $V$ of size $n$, with $w^R_{ii} = 0$ for every $i$, and
+let $r > 0$. Then the fixation probability from a single mutant at $v$ is at most
+$r / (d_v + r)$, where $d_v = \sum_i w^R_{iv}$, and the fixation probability of a single mutant
+(`fixationProb`) is at most $1 - 1/(r + n)$.
 
 Source's version: Melissourgos, Nikoletseas, Raptopoulos and Spirakis state the bound
-`1 - 1/(r + n)` for any pair of directed graphs (Theorem 8). The bound `r / (d_v + r)` from a single
-vertex is derived here.
+$1 - 1/(r + n)$ for any pair of directed graphs (Theorem 8). The bound $r / (d_v + r)$ from a
+single vertex is derived here.
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
@@ -991,11 +995,11 @@ private theorem lazy_step_le (hR : WR ∈ Matrix.rowStochastic ℝ V)
     have hc2 : 0 ≤ 1 - 1 / K := by rw [sub_nonneg, div_le_one hK]; exact hK1
     nlinarith [mul_le_mul_of_nonneg_left h1 hc1, mul_le_mul_of_nonneg_left h2 hc2]
 
-/-- **Monotonicity of the fixation probability.** Let `W_R` and `W_M` be row-stochastic weight
-matrices on a finite nonempty vertex set `V`, with `W_M` irreducible (for all `i, j` some power has
-`(W_M^k)_{ij} > 0`). If `0 < r ≤ r'` and `S ⊆ S'`, then the fixation probability from `S` with
-mutant fitness `r` is at most the fixation probability from `S'` with mutant fitness `r'`. In
-particular the fixation probability of a single mutant (`fixationProb`) is monotone in `r`, and
+/-- **Monotonicity of the fixation probability.** Let $W_R$ and $W_M$ be row-stochastic weight
+matrices on a finite nonempty vertex set $V$, with $W_M$ irreducible (for all $i, j$ some power has
+$(W_M^k)_{ij} > 0$). If $0 < r \le r'$ and $S \subseteq S'$, then the fixation probability from $S$
+with mutant fitness $r$ is at most the fixation probability from $S'$ with mutant fitness $r'$. In
+particular the fixation probability of a single mutant (`fixationProb`) is monotone in $r$, and
 the fixation probability from a set is monotone in the set.
 
 Source's version: Melissourgos, Nikoletseas, Raptopoulos and Spirakis state this for any pair of
@@ -1119,14 +1123,15 @@ private theorem pow_transitionMatrix_compl (hr : 0 < r) (k : ℕ) (S T : Finset 
     change transitionMatrix WM WR r⁻¹ Sᶜ Uᶜ * (transitionMatrix WM WR r⁻¹ ^ k) Uᶜ Tᶜ = _
     rw [transitionMatrix_compl hr, ih]
 
-/-- **Exchanging residents and mutants.** Let `W_R` and `W_M` be row-stochastic weight matrices on
-a finite nonempty vertex set `V`, with `W_M` irreducible (for all `i, j` some power has
-`(W_M^k)_{ij} > 0`), and let `r > 0`. Then:
-1. for every set `S`, the fixation probability from `S` with resident graph `W_R`, mutant graph
-   `W_M` and mutant fitness `r` is `1 - f`, where `f` is the fixation probability from the
-   complement `V \ S` with resident graph `W_M`, mutant graph `W_R` and mutant fitness `1/r`;
-2. if `W_R` is irreducible too and `V` has at least two vertices, the fixation probabilities of
-   a single mutant satisfy `f(W_R, W_M; r) ≤ 1 - f(W_M, W_R; 1/r)`.
+/-- **Exchanging residents and mutants.** Let $W_R$ and $W_M$ be row-stochastic weight matrices on
+a finite nonempty vertex set $V$, with $W_M$ irreducible (for all $i, j$ some power has
+$(W_M^k)_{ij} > 0$), and let $r > 0$. Then:
+1. for every set $S$, the fixation probability from $S$ with resident graph $W_R$, mutant graph
+   $W_M$ and mutant fitness $r$ is $1 - f$, where $f$ is the fixation probability from the
+   complement $V \setminus S$ with resident graph $W_M$, mutant graph $W_R$ and mutant fitness
+   $1/r$;
+2. if $W_R$ is irreducible too and $V$ has at least two vertices, the fixation probabilities of
+   a single mutant satisfy $f(W_R, W_M; r) \le 1 - f(W_M, W_R; 1/r)$.
 
 Source's version: Melissourgos, Nikoletseas, Raptopoulos and Spirakis state both for strongly
 connected directed graphs (Claim 13 and Lemma 12).
