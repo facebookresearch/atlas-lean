@@ -61,16 +61,18 @@ private lemma deficit_bounds {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
   rw [hD]
   linarith only [hterm p hp.1, hterm (1 - p) (sub_nonneg.mpr hp.2)]
 
-/-- **High-entropy XOR deficit.** Let $p,q∈[0,1]$ be the parameters of independent bits,
-write $h(x)=\operatorname{binEntropy}(x)/\log 2$ for entropy in bits, and suppose
-$1-h(p)≤τ$. For $s=p(1-q)+q(1-p)$ one has $1-h(s)≤20τ(1-h(q))$.
+/-- **High-entropy XOR deficit.** Let $h(x)=-x\log_2 x-(1-x)\log_2(1-x)$, with $0\log_2 0=0$,
+be the binary entropy in bits, and call $1-h(x)$ the deficit of $x$. Let $p,q\in[0,1]$, let
+$\tau$ be a real number with $1-h(p)\le\tau$, and let $s=p(1-q)+q(1-p)$, the probability that
+the XOR of two independent bits with success probabilities $p$ and $q$ equals $1$. Then
+$1-h(s)\le 20\tau(1-h(q))$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Lemma 16.5.10(3)–(4), p. 331, and §16.6.2, pp. 340–341.
-Part (4) gives the coefficient 20 for ordered parameters in [0,1/2], both entropies near one,
-and τ≤1−H(1/4). The deficit estimate here allows p,q in [0,1] and assumes only that the first
-bit has deficit at most τ, with entropy measured in bits. -/
+version of August 26, 2025, §16.5.2, Lemma 16.5.10(4), p. 331, and §16.6.2, p. 341.
+Part (4) gives this bound, with the same coefficient $20$, when $0\le p<q\le 1/2$,
+$0<\tau<1/2$, $\tau\le 1-h(1/4)$, $h(p)\ge 1-\tau$ and $h(q)\ge 1-\tau$. The theorem here
+assumes only $p,q\in[0,1]$ and $1-h(p)\le\tau$. -/
 public theorem one_sub_binEntropy_xor_le {p q τ : ℝ} (hp : p ∈ Icc (0 : ℝ) 1)
     (hq : q ∈ Icc (0 : ℝ) 1) (hτ : 1 - binEntropy p / log 2 ≤ τ) :
     1 - binEntropy (p * (1 - q) + q * (1 - p)) / log 2 ≤ 20 * τ * (1 - binEntropy q / log 2) := by
@@ -139,16 +141,17 @@ private lemma rare_lower {x t : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (hxt : x ≤ t
   · exact (mul_le_mul_of_nonneg_left (neg_le_neg (log_le_log hpos hxt)) hx.1).trans
       (by linarith only [(rare_bounds hx).1])
 
-/-- **Near-additivity of low binary entropies under XOR.** Let two independent bits have
-success probabilities $p,q∈[0,1/2]$ and let $h(x)=\operatorname{binEntropy}(x)/\log 2$.
-For $0<τ<1$ with $h(p),h(q)≤τ$, the entropy in bits of their XOR is at least
-$(1-9/\log_2(1/τ))(h(p)+h(q))$.
+/-- **Near-additivity of low binary entropies under XOR.** Let
+$h(x)=-x\log_2 x-(1-x)\log_2(1-x)$, with $0\log_2 0=0$, be the binary entropy in bits. Let
+$p,q\in[0,1/2]$ and $0<\tau<1$ with $h(p)\le\tau$ and $h(q)\le\tau$, and let
+$s=p(1-q)+q(1-p)$, the probability that the XOR of two independent bits with success
+probabilities $p$ and $q$ equals $1$. Then $h(s)\ge(1-9/\log_2(1/\tau))(h(p)+h(q))$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Lemma 16.5.10(3), p. 331; §16.6.2, pp. 340–341. The
-lemma assumes $p_1<p_2$ and $\tau\in(0,1/2)$; coinciding parameters and every threshold in
-$(0,1)$ are covered here. -/
+version of August 26, 2025, §16.5.2, Lemma 16.5.10(3), p. 331; §16.6.2, pp. 340–341.
+Part (3) gives this bound, with the same constant $9$, under the further assumptions $p<q$ and
+$\tau<1/2$, which the theorem here does not make. -/
 public theorem binEntropy_xor_ge_near_sum {p q τ : ℝ} (hp : p ∈ Icc (0 : ℝ) (1 / 2))
     (hq : q ∈ Icc (0 : ℝ) (1 / 2)) (hτ₀ : 0 < τ) (hτ₁ : τ < 1)
     (hHp : binEntropy p / log 2 ≤ τ) (hHq : binEntropy q / log 2 ≤ τ) :
