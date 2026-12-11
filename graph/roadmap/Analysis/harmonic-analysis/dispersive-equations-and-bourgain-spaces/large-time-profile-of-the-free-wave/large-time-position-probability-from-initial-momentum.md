@@ -17,9 +17,12 @@ Here $(2t)^{-1}\Omega=\{x/(2t):x\in\Omega\}$. In particular the rescaling revers
 
 ## Proof depends on
 
-- [Quadratic phase profile for large free evolution times](quadratic-phase-profile-for-large-free-evolution-times.md): use the comparison wave $V_t$ in the same spatial region. The exact evolution preserves the norm. For $V_t$, Plancherel and the normalized dilation together give $\|V_t\|_2=\|\psi\|_2=1$.
-- [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): by $\big||u|-|v|\big|\le|u-v|$, the integral over the region of the absolute difference of squared moduli is at most $(\|u\|_2+\|v\|_2)\|u-v\|_2$. This tends to zero for the two waves.
+- [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): let $V_t$ denote the comparison wave in (7.44). Since $\big||u|-|v|\big|\le|u-v|$, the error in the regional probability is at most $(\|\psi_t\|_2+\|V_t\|_2)\|\psi_t-V_t\|_2$. The first factor is two by unitarity, Plancherel and the normalized dilation.
 - [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the quadratic phase disappears on taking the modulus. The absolute Jacobian turns the integral of $|V_t|^2$ over $\Omega$ into the momentum integral over $(2t)^{-1}\Omega$.
+
+## Expansion
+
+Attach Teschl’s large-time $L^2$ comparison in §7.4, Lemma 7.20, (7.44), p. 200: the norm error between the free evolution and the dilated, phase-modulated initial momentum amplitude tends to zero in both time directions.
 
 ## Sources
 
