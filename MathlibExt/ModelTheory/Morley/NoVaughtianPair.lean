@@ -18,20 +18,23 @@ import MathlibExt.ModelTheory.Morley.TwoCardinalOmegaStable
 # Uncountably categorical theories have no Vaughtian pairs
 
 A theory in a countable language with only infinite models that is categorical in some
-uncountable cardinal `κ` has no Vaughtian pair. This is the second half of one direction of the
-Baldwin–Lachlan theorem.
+uncountable cardinal $\kappa$ has no Vaughtian pair. This is the second half of one direction of
+the Baldwin–Lachlan theorem.
 
-The proof: `T` is `ω`-stable. A Vaughtian pair gives an `(ℵ₁, ℵ₀)`-model (Vaught's two-cardinal
-theorem), which `ω`-stability lifts to a `(κ, ℵ₀)`-model `M`, with a definable set `φ(M, a)` of
-cardinality `ℵ₀`. On the other hand `T` has a model `N` of cardinality `κ` in which every infinite
-definable set has at least `ℵ₁` elements (an `ℵ₁`-saturated model). By categoricity there is an
-isomorphism `e : M ≃ N`, and it maps `φ(M, a)` onto `φ(N, e a)`, an infinite definable set of
-cardinality `ℵ₀ < ℵ₁`: a contradiction.
+The proof: `T` is $\omega$-stable. A Vaughtian pair gives an $(\aleph_1, \aleph_0)$-model
+(Vaught's two-cardinal theorem), which $\omega$-stability lifts to a $(\kappa, \aleph_0)$-model
+$M$, with a definable set $\varphi(M, a)$ of cardinality $\aleph_0$. On the other hand `T` has a
+model $N$ of cardinality $\kappa$ in which every infinite definable set has at least $\aleph_1$
+elements (an $\aleph_1$-saturated model). By categoricity there is an isomorphism
+$e : M \cong N$, and it maps $\varphi(M, a)$ onto $\varphi(N, e a)$, an infinite definable set of
+cardinality $\aleph_0 < \aleph_1$: a contradiction. Completeness of `T` is not needed, since a
+Vaughtian pair already provides a model of `T`.
 
 ## Main results
 
-* `FirstOrder.Language.Theory.not_hasVaughtianPair_of_categorical`: a `κ`-categorical theory, for
-  some `κ > ℵ₀`, has no Vaughtian pair.
+* `FirstOrder.Language.Theory.not_hasVaughtianPair_of_categorical`: a theory in a countable
+  language with only infinite models that is $\kappa$-categorical for some $\kappa > \aleph_0$
+  has no Vaughtian pair.
 
 ## References
 
@@ -49,8 +52,8 @@ variable {L : Language.{0, 0}}
 
 /-- **Uncountable categoricity excludes Vaughtian pairs** (Ramsey, Theorem 5.4, second half): a
 theory in a countable language (`hL`) all of whose models are infinite (`hInf`) that is
-`κ`-categorical for some uncountable `κ` has no Vaughtian pair. Ramsey assumes `T` complete;
-this is not needed, since a Vaughtian pair already provides a model of `T`. -/
+$\kappa$-categorical for some uncountable $\kappa$ has no Vaughtian pair. The source states it
+for complete theories; completeness is not assumed here. -/
 theorem Theory.not_hasVaughtianPair_of_categorical (hL : L.card ≤ ℵ₀) (T : L.Theory)
     (hInf : ∀ M : Theory.ModelType.{0, 0, 0} T, Infinite M) {κ : Cardinal.{0}} (hκ : ℵ₀ < κ)
     (hcat : κ.Categorical T) : ¬ T.HasVaughtianPair := by

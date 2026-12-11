@@ -13,10 +13,10 @@ public import MathlibExt.ModelTheory.Morley.Basic
 # Binary trees of formulas and density of isolated types
 
 A binary tree of formulas with parameters, each node satisfiable, each child implying its parent,
-and the two children of each node contradictory, has `2 ^ ℵ₀` branches, each of which extends to a
-complete type over the countably many parameters of the tree. In an `ω`-stable theory there is
-therefore no such tree, and this yields the density of isolated types over arbitrary parameter
-sets.
+and the two children of each node contradictory, has $2^{\aleph_0}$ branches, each of which extends
+to a complete type over the countably many parameters of the tree. In an $\omega$-stable theory
+there is therefore no such tree, and this yields the density of isolated types over arbitrary
+parameter sets.
 
 ## Main definitions
 
@@ -25,17 +25,18 @@ sets.
 ## Main results
 
 * `FirstOrder.Language.exists_isBinaryFormulaTree_of_split`: if every formula of a family splits
-  into two formulas of the family, the splittings form a binary tree.
+  into two formulas of the family, there is a binary tree of formulas.
 * `FirstOrder.Language.IsBinaryFormulaTree.exists_countable_two_pow_aleph0_le_card_typesOver`:
   the binary-tree lemma (Ramsey, proof of Theorem 3.3).
-* `FirstOrder.Language.Theory.OmegaStable.not_isBinaryFormulaTree`: an `ω`-stable theory has no
-  binary tree of formulas.
+* `FirstOrder.Language.Theory.OmegaStable.not_isBinaryFormulaTree`: an $\omega$-stable theory has
+  no binary tree of formulas in finitely many variables.
 * `FirstOrder.Language.Theory.CompleteType.exists_typesWith_inf_nonempty`: a nonempty basic open
   set without isolated types splits (Ramsey, Lemma 2.6).
 * `FirstOrder.Language.Theory.OmegaStable.exists_isIsolated_mem_typesWith`,
   `FirstOrder.Language.Theory.OmegaStable.dense_setOf_isIsolated`,
-  `FirstOrder.Language.Theory.OmegaStable.exists_realize_isIsolated`: isolated types are dense
-  over any set of parameters in a model of an `ω`-stable theory (Ramsey, Theorem 3.3).
+  `FirstOrder.Language.Theory.OmegaStable.exists_realize_isIsolated`: isolated types in finitely
+  many variables are dense over any set of parameters in a model of an $\omega$-stable theory
+  (Ramsey, Theorem 3.3).
 
 ## References
 
@@ -64,12 +65,14 @@ namespace Theory.CompleteType
 
 variable {T : L.Theory}
 
+/-- A conjunction lies in a complete type iff both conjuncts do. -/
 theorem equivSentence_inf_mem_iff {p : T.CompleteType α} {χ ψ : L.Formula α} :
     Formula.equivSentence (χ ⊓ ψ) ∈ p ↔
       Formula.equivSentence χ ∈ p ∧ Formula.equivSentence ψ ∈ p := by
   rw [Formula.equivSentence_inf, ← mem_typesWith_iff, typesWith_inf]
   rfl
 
+/-- A negation lies in a complete type iff the formula does not. -/
 theorem equivSentence_not_mem_iff {p : T.CompleteType α} {χ : L.Formula α} :
     Formula.equivSentence χ.not ∈ p ↔ Formula.equivSentence χ ∉ p := by
   rw [Formula.equivSentence_not, not_mem_iff]
@@ -109,8 +112,8 @@ theorem nonempty_iInter_typesWith (ψ : ℕ → L[[α]].Sentence)
     exact hanti (Finset.le_sup hx) hp
   exact ⟨p, mem_iInter.2 fun k => hp (mem_range_self k)⟩
 
-/-- **Ramsey, Lemma 2.6**: a nonempty basic open set of a type space containing no isolated type
-splits into two nonempty basic open sets. -/
+/-- **Splitting a basic open set without isolated types** (Ramsey, Lemma 2.6): a nonempty basic
+open set of a type space containing no isolated type splits into two nonempty basic open sets. -/
 theorem exists_typesWith_inf_nonempty {φ : L[[α]].Sentence} (hne : (T.typesWith φ).Nonempty)
     (hiso : ∀ p ∈ T.typesWith φ, ¬ p.IsIsolated) :
     ∃ ψ, (T.typesWith (φ ⊓ ψ)).Nonempty ∧ (T.typesWith (φ ⊓ ∼ψ)).Nonempty := by
@@ -183,7 +186,8 @@ section Transfer
 
 variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {A : Set M} {α : Type*}
 
-/-- Every formula lying in a complete type over `A` is satisfiable in `M`. -/
+/-- Every formula lying in a complete type over `A` in finitely many variables is satisfiable in
+`M`. -/
 theorem exists_realize_of_equivSentence_mem [Finite α] {p : L.TypesOver A α}
     {χ : L[[A]].Formula α} (hp : Formula.equivSentence χ ∈ p) : ∃ v : α → M, χ.Realize v := by
   by_contra h
@@ -199,7 +203,8 @@ theorem exists_realize_of_equivSentence_mem [Finite α] {p : L.TypesOver A α}
   rw [paramSentence_not, Theory.CompleteType.not_mem_iff] at hnot
   exact hnot hx
 
-/-- Two formulas lying in a common complete type over `A` are jointly satisfiable in `M`. -/
+/-- Two formulas lying in a common complete type over `A` in finitely many variables are jointly
+satisfiable in `M`. -/
 theorem exists_realize_and_of_mem [Finite α] {p : L.TypesOver A α} {χ χ' : L[[A]].Formula α}
     (h : Formula.equivSentence χ ∈ p) (h' : Formula.equivSentence χ' ∈ p) :
     ∃ v : α → M, χ.Realize v ∧ χ'.Realize v := by
@@ -207,7 +212,8 @@ theorem exists_realize_and_of_mem [Finite α] {p : L.TypesOver A α} {χ χ' : L
     (Theory.CompleteType.equivSentence_inf_mem_iff.2 ⟨h, h'⟩)
   exact ⟨v, Formula.realize_inf.1 hv⟩
 
-/-- If `χ` implies `χ'` in `M`, then every complete type over `A` containing `χ` contains `χ'`. -/
+/-- If `χ` implies `χ'` in `M`, then every complete type over `A` in finitely many variables
+containing `χ` contains `χ'`. -/
 theorem equivSentence_mem_of_forall_realize_imp [Finite α] {p : L.TypesOver A α}
     {χ χ' : L[[A]].Formula α} (himp : ∀ v : α → M, χ.Realize v → χ'.Realize v)
     (h : Formula.equivSentence χ ∈ p) : Formula.equivSentence χ' ∈ p := by
@@ -245,16 +251,18 @@ section Tree
 variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {A : Set M} {α : Type*}
 
 variable (M) in
-/-- A *binary tree of formulas* with parameters from `A ⊆ M`, indexed by finite binary strings
-(the children of `σ` being `σ ++ [false]` and `σ ++ [true]`): every node is satisfiable in `M`,
-every child implies its parent in `M`, and the two children of a node are contradictory in `M`. -/
+/-- A *binary tree of formulas* with parameters from $A \subseteq M$, indexed by finite binary
+strings (the children of `σ` being `σ ++ [false]` and `σ ++ [true]`): every node is satisfiable in
+`M`, every child implies its parent in `M`, and the two children of a node are contradictory in
+`M`. -/
 structure IsBinaryFormulaTree (t : List Bool → L[[A]].Formula α) : Prop where
   realize : ∀ σ, ∃ v : α → M, (t σ).Realize v
   mono : ∀ σ b (v : α → M), (t (σ ++ [b])).Realize v → (t σ).Realize v
   disjoint : ∀ σ (v : α → M), (t (σ ++ [false])).Realize v → ¬ (t (σ ++ [true])).Realize v
 
-/-- If every formula of a family `Q` of formulas satisfiable in `M` splits into two formulas of
-`Q`, then the successive splittings of a formula of `Q` form a binary tree of formulas. -/
+/-- If `Q` is a nonempty family of formulas satisfiable in `M` and every formula `χ` of `Q` has a
+formula `ψ` with $\chi \land \psi$ and $\chi \land \neg\psi$ both in `Q`, then there is a binary
+tree of formulas. -/
 theorem exists_isBinaryFormulaTree_of_split (Q : L[[A]].Formula α → Prop)
     (hQ : ∀ χ, Q χ → ∃ v : α → M, χ.Realize v) {χ₀ : L[[A]].Formula α} (h₀ : Q χ₀)
     (hsplit : ∀ χ, Q χ → ∃ ψ, Q (χ ⊓ ψ) ∧ Q (χ ⊓ ψ.not)) :
@@ -282,8 +290,8 @@ theorem exists_isBinaryFormulaTree_of_split (Q : L[[A]].Formula α → Prop)
     exact hv.2 hv'.2
 
 /-- **The binary-tree lemma** (Ramsey, proof of Theorem 3.3): if `t` is a binary tree of formulas
-with parameters from `A` in finitely many variables, then some countable `A₀ ⊆ A` (in the proof,
-the set of parameters occurring in the tree) carries at least `2 ^ ℵ₀` complete types. -/
+with parameters from `A` in finitely many variables, then some countable $A_0 \subseteq A$ carries
+at least $2^{\aleph_0}$ complete types. -/
 theorem IsBinaryFormulaTree.exists_countable_two_pow_aleph0_le_card_typesOver [Finite α]
     {t : List Bool → L[[A]].Formula α} (ht : IsBinaryFormulaTree M t) :
     ∃ A₀ ⊆ A, A₀.Countable ∧ 2 ^ ℵ₀ ≤ #(L.TypesOver A₀ α) := by
@@ -327,8 +335,8 @@ variable {L : Language.{0, 0}} {M : Type} [L.Structure M] {T : L.Theory} {α : T
 
 namespace Theory.OmegaStable
 
-/-- An `ω`-stable theory has no binary tree of formulas in finitely many variables in any of its
-models (Ramsey, proof of Theorem 3.3). -/
+/-- An $\omega$-stable theory has no binary tree of formulas in finitely many variables in any of
+its models (Ramsey, proof of Theorem 3.3). -/
 theorem not_isBinaryFormulaTree (hT : T.OmegaStable) [M ⊨ T] {A : Set M} [Finite α]
     (t : List Bool → L[[A]].Formula α) : ¬ IsBinaryFormulaTree M t := by
   intro ht
@@ -344,9 +352,9 @@ theorem not_isBinaryFormulaTree (hT : T.OmegaStable) [M ⊨ T] {A : Set M} [Fini
   obtain ⟨A₀, -, hA₀, hcard⟩ := ht'.exists_countable_two_pow_aleph0_le_card_typesOver
   exact (Cardinal.cantor ℵ₀).not_ge (hcard.trans (hT M A₀ hA₀ n))
 
-/-- **Isolated types are dense** in an `ω`-stable theory, over any set of parameters (Ramsey,
-Theorem 3.3): every nonempty basic open set of the type space over `A` contains an isolated type.
-Otherwise, splitting by Lemma 2.6 gives a binary tree of formulas. -/
+/-- **Isolated types meet every basic open set** in an $\omega$-stable theory, over any set of
+parameters (Ramsey, Theorem 3.3): every nonempty basic open set of the type space over `A` in
+finitely many variables contains an isolated type. -/
 theorem exists_isIsolated_mem_typesWith (hT : T.OmegaStable) [M ⊨ T] {A : Set M} [Finite α]
     {ψ : L[[A]][[α]].Sentence} (hψ : ((L[[A]].completeTheory M).typesWith ψ).Nonempty) :
     ∃ p ∈ (L[[A]].completeTheory M).typesWith ψ, p.IsIsolated := by
@@ -374,10 +382,10 @@ theorem exists_isIsolated_mem_typesWith (hT : T.OmegaStable) [M ⊨ T] {A : Set 
       _root_.Equiv.apply_symm_apply]
     exact ⟨h2, hsub _⟩
 
-/-- **Isolated types are dense**, in the form used for Tarski–Vaught arguments (Ramsey,
-Theorem 3.3): if `T` is `ω`-stable, `M ⊨ T` and `A ⊆ M` is arbitrary, then every formula over `A`
-in finitely many variables that is satisfiable in `M` is satisfied by a tuple whose type over `A`
-is isolated. -/
+/-- **Satisfiable formulas have realizations with isolated types**, the form of the density of
+isolated types used for Tarski–Vaught arguments (Ramsey, Theorem 3.3): if `T` is $\omega$-stable,
+$M \models T$ and $A \subseteq M$ is arbitrary, then every formula over `A` in finitely many
+variables that is satisfiable in `M` is satisfied by a tuple whose type over `A` is isolated. -/
 theorem exists_realize_isIsolated (hT : T.OmegaStable) [M ⊨ T] [Nonempty M] {A : Set M}
     [Finite α] {χ : L[[A]].Formula α} (hχ : ∃ v : α → M, χ.Realize v) :
     ∃ v : α → M, χ.Realize v ∧ (L.tpOver A v).IsIsolated := by
@@ -386,8 +394,8 @@ theorem exists_realize_isIsolated (hT : T.OmegaStable) [M ⊨ T] [Nonempty M] {A
   obtain ⟨v, rfl⟩ := hiso.exists_tpOver_eq
   exact ⟨v, (Theory.CompleteType.formula_mem_typeOf (T := L[[A]].completeTheory M)).1 hp, hiso⟩
 
-/-- **Isolated types are dense** in the type space over any set of parameters, for an `ω`-stable
-theory (Ramsey, Theorem 3.3). -/
+/-- **Isolated types are dense** in the type space over any set of parameters, in finitely many
+variables, for an $\omega$-stable theory (Ramsey, Theorem 3.3). -/
 theorem dense_setOf_isIsolated (hT : T.OmegaStable) [M ⊨ T] {A : Set M} [Finite α] :
     Dense {p : L.TypesOver A α | p.IsIsolated} := by
   refine CompleteType.isTopologicalBasis_range_typesWith.dense_iff.2 ?_

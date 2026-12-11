@@ -13,29 +13,30 @@ import MathlibExt.ModelTheory.Morley.TypeTree
 import Mathlib.ModelTheory.Encoding
 
 /-!
-# Consequences of `ω`-stability
+# Consequences of $\omega$-stability
 
-This file proves four consequences of `ω`-stability used in the proof of Morley's categoricity
-theorem along the Baldwin–Lachlan route.
+This file proves four consequences of $\omega$-stability used in the proof of Morley's
+categoricity theorem along the Baldwin–Lachlan route.
 
 ## Main results
 
-* `FirstOrder.Language.Theory.OmegaStable.mk_typesOver_le_mk`: an `ω`-stable theory in a
-  countable language is `κ`-stable for every infinite `κ`: over an infinite set of parameters `A`
-  there are at most `#A` complete types in finitely many variables (Marker, Ch. 4).
+* `FirstOrder.Language.Theory.OmegaStable.mk_typesOver_le_mk`: an $\omega$-stable theory in a
+  countable language is $\kappa$-stable for every infinite $\kappa$: over an infinite set of
+  parameters `A` there are at most $|A|$ complete types in finitely many variables (Marker, Ch. 4).
 * `FirstOrder.Language.Theory.OmegaStable.exists_isMinimalFormula`: every infinite model of an
-  `ω`-stable theory has a minimal formula (Ramsey, Thm. 6.7; Marker, Ch. 6).
+  $\omega$-stable theory has a minimal formula (Ramsey, Thm. 6.7; Marker, Ch. 6).
 * `FirstOrder.Language.Theory.OmegaStable.exists_isAleph1MinimalFormula`: every model of an
-  `ω`-stable theory of cardinality at least `ℵ₁` has a formula with uncountably many solutions
-  all of whose definable subsets are countable or co-countable in it (Ramsey, Lemma 4.10).
+  $\omega$-stable theory of cardinality at least $\aleph_1$ has a formula with uncountably many
+  solutions all of whose definable subsets are countable or co-countable in it (Ramsey,
+  Lemma 4.10).
 * `FirstOrder.Language.IsAleph1MinimalFormula.exists_typesOver`: the formulas meeting such a
-  formula in an uncountable set form a complete `1`-type over the model, which is not realized in
+  formula in an uncountable set form a complete $1$-type over the model, which is not realized in
   it, and any countably many of whose formulas have uncountably many common solutions (Ramsey,
   proof of Lemma 4.11).
 
 All four rest on the same tree argument: if every formula of some family splits into two
-formulas of the family, then the binary tree of these formulas yields `2 ^ ℵ₀` complete types over
-a countable set of parameters, which `ω`-stability forbids
+formulas of the family, then the binary tree of these formulas yields $2^{\aleph_0}$ complete
+types over a countable set of parameters, which $\omega$-stability forbids
 (`FirstOrder.Language.Theory.OmegaStable.not_isBinaryFormulaTree`).
 
 ## References
@@ -56,8 +57,8 @@ namespace Language
 
 variable {L : Language.{0, 0}} {M : Type} [L.Structure M]
 
-/-- The formula `φ(x, a)` is `ℵ₁`-minimal in `M`: it has uncountably many solutions, and every
-definable subset of its solution set is countable or has countable complement in it. -/
+/-- The formula $\varphi(x, a)$ is $\aleph_1$-minimal in `M`: it has uncountably many solutions, and
+every definable subset of its solution set is countable or has countable complement in it. -/
 def IsAleph1MinimalFormula {n : ℕ} (φ : L.Formula (Unit ⊕ Fin n)) (a : Fin n → M) : Prop :=
   ¬ (defSet φ a).Countable ∧ ∀ (m : ℕ) (ψ : L.Formula (Unit ⊕ Fin m)) (b : Fin m → M),
     (defSet φ a ∩ defSet ψ b).Countable ∨ (defSet φ a \ defSet ψ b).Countable
@@ -153,9 +154,9 @@ namespace Theory.OmegaStable
 
 variable {T : L.Theory}
 
-/-- **`ω`-stability implies `κ`-stability** (Marker, Ch. 4): if `T` is `ω`-stable in a
-countable language, then over every infinite set of parameters `A` in a model of `T` there are at
-most `#A` complete types in finitely many variables. -/
+/-- **$\omega$-stability implies $\kappa$-stability** (Marker, Ch. 4): if `T` is $\omega$-stable
+in a countable language, then over every infinite set of parameters `A` in a model of `T` there
+are at most $|A|$ complete types in finitely many variables. -/
 theorem mk_typesOver_le_mk (hT : T.OmegaStable) (hL : L.card ≤ ℵ₀) [M ⊨ T] {A : Set M}
     (hA : A.Infinite) (α : Type) [Finite α] : #(L.TypesOver A α) ≤ #A :=
   card_typesOver_le_of_forall_not_isBinaryFormulaTree hL hA hT.not_isBinaryFormulaTree
@@ -218,7 +219,7 @@ private theorem exists_not_split (hT : T.OmegaStable) [M ⊨ T] (P : Set M → P
     exact ⟨ψ, by simpa using h1, by simpa using h2⟩
 
 /-- **Existence of minimal formulas** (Ramsey, Thm. 6.7; Marker, Ch. 6): every infinite
-model of an `ω`-stable theory has a minimal formula. -/
+model of an $\omega$-stable theory has a minimal formula. -/
 theorem exists_isMinimalFormula (hT : T.OmegaStable) [M ⊨ T] [Infinite M] :
     ∃ (n : ℕ) (φ : L.Formula (Unit ⊕ Fin n)) (a : Fin n → M), IsMinimalFormula φ a := by
   obtain ⟨χ, hχ, hsplit⟩ :=
@@ -229,9 +230,10 @@ theorem exists_isMinimalFormula (hT : T.OmegaStable) [M ⊨ T] [Infinite M] :
     by_contra! h
     exact hsplit _ h.1 h.2
 
-/-- **Ramsey, Lemma 4.10**: every model of an `ω`-stable theory of cardinality at least `ℵ₁` has
-an `ℵ₁`-minimal formula, one with uncountably many solutions all of whose definable subsets are
-countable or co-countable in it. -/
+/-- **Existence of $\aleph_1$-minimal formulas** (Ramsey, Lemma 4.10): every model of an
+$\omega$-stable theory of cardinality at least $\aleph_1$ has an $\aleph_1$-minimal formula, one
+with uncountably many solutions all of whose definable subsets are countable or co-countable in
+it. -/
 theorem exists_isAleph1MinimalFormula (hT : T.OmegaStable) [M ⊨ T] (hM : ℵ₁ ≤ #M) :
     ∃ (n : ℕ) (φ : L.Formula (Unit ⊕ Fin n)) (a : Fin n → M), IsAleph1MinimalFormula φ a := by
   have huniv : ¬ (Set.univ : Set M).Countable := by
@@ -258,8 +260,9 @@ private theorem countable_or_countable {A : Set M} (h : IsAleph1MinimalFormula �
   rw [← defSet_paramData]
   exact h.2 _ _ _
 
-/-- If `φ(x, a)` is `ℵ₁`-minimal, then any countably many formulas with parameters that each have
-uncountably many solutions in `φ(M, a)` have uncountably many common solutions in `φ(M, a)`. -/
+/-- If $\varphi(x, a)$ is $\aleph_1$-minimal, then any countably many formulas with parameters that
+each have uncountably many solutions in $\varphi(M, a)$ have uncountably many common solutions in
+$\varphi(M, a)$. -/
 theorem not_countable_inter_setOf_forall (h : IsAleph1MinimalFormula φ a)
     {Δ : Set ((m : ℕ) × L.Formula (Unit ⊕ Fin m) × (Fin m → M))} (hΔ : Δ.Countable)
     (hmem : ∀ x ∈ Δ, ¬ (defSet φ a ∩ defSet x.2.1 x.2.2).Countable) :
@@ -271,10 +274,11 @@ theorem not_countable_inter_setOf_forall (h : IsAleph1MinimalFormula φ a)
   intro y hy
   exact ⟨hy.1, fun x hx => mem_iInter.1 hy.2 ⟨x, hx⟩⟩
 
-/-- **The type of an `ℵ₁`-minimal formula** (Ramsey, proof of Lemma 4.11): if `φ(x, a)` is
-`ℵ₁`-minimal, then the formulas with parameters from `M` meeting `φ(M, a)` in an uncountable set
-form a complete `1`-type `p` over `M`. It is not realized in `M`, and any countably many formulas
-of `p` have uncountably many common solutions in `φ(M, a)`. -/
+/-- **The type of an $\aleph_1$-minimal formula** (Ramsey, proof of Lemma 4.11; the source does
+not state the non-realization in `M` explicitly): if $\varphi(x, a)$ is $\aleph_1$-minimal, then
+the formulas with parameters from `M` meeting $\varphi(M, a)$ in an uncountable set form a complete
+$1$-type `p` over `M`. It is not realized in `M`, and any countably many formulas of `p` have
+uncountably many common solutions in $\varphi(M, a)$. -/
 theorem exists_typesOver (h : IsAleph1MinimalFormula φ a) :
     ∃ p : L.TypesOver (Set.univ : Set M) Unit,
       (∀ (m : ℕ) (ψ : L.Formula (Unit ⊕ Fin m)) (b : Fin m → (Set.univ : Set M)),

@@ -16,18 +16,19 @@ import Mathlib.Order.Filter.Cofinite
 # Uniform finiteness without Vaughtian pairs, and strong minimality
 
 If a theory `T` has no Vaughtian pairs, then finite definable families in models of `T` are
-uniformly bounded: for every formula `ψ(x, ȳ)` and every model `M ⊨ T` there is `k : ℕ` such that
-every finite set `ψ(M, b)` has at most `k` elements. As a consequence, every minimal formula in a
-model of `T` is strongly minimal.
+uniformly bounded: for every formula $\psi(x, \bar y)$ and every model $M \models T$ there is
+$k \in \mathbb{N}$ such that every finite set $\psi(M, b)$ has at most $k$ elements. As a
+consequence, every minimal formula in a model of `T` is strongly minimal.
 
 The classical proof (N. Ramsey, *Morley's Categoricity Theorem*, UChicago VIGRE REU 2010,
 Lemma 6.8; cf. D. Marker, *Model Theory: An Introduction*, 2002, §6.1) realizes a type in the
-language of pairs by compactness. We use ultrapowers instead: if the sets `ψ(M, bₖ)` are finite
-with more than `k` elements, then for a non-principal ultrafilter `𝒰` on `ℕ`, the class `b` of
-the sequence `(bₖ)` in `M^𝒰` defines an infinite set, and the elementary embedding
-`M^𝒰 ↪ₑ (M^𝒰)^𝒰` induced by the diagonal embedding `M ↪ₑ M^𝒰` is proper and adds no new solution
-of `ψ(x, b)`, since finite definable sets do not grow along elementary embeddings. This is a
-Vaughtian pair.
+language of pairs by compactness. We use ultrapowers instead: if the sets $\psi(M, b_k)$ are finite
+with more than $k$ elements, then for the non-principal ultrafilter $\mathcal U$ on $\mathbb{N}$
+given by Mathlib's `hyperfilter ℕ`, the class $b$ of the sequence $(b_k)$ in $M^{\mathcal U}$
+defines an infinite set, and the elementary embedding
+$M^{\mathcal U} \hookrightarrow (M^{\mathcal U})^{\mathcal U}$ induced by the diagonal embedding
+$M \hookrightarrow M^{\mathcal U}$ is proper and adds no new solution of $\psi(x, b)$, since finite
+definable sets do not grow along elementary embeddings. This is a Vaughtian pair.
 
 The same ultrapower argument shows that the uniform notion `IsStronglyMinimalFormula` agrees with
 Ramsey's definition of strong minimality (minimality in every elementary extension).
@@ -38,8 +39,8 @@ Ramsey's definition of strong minimality (minimality in every elementary extensi
   if the sets defined in the factors are eventually arbitrarily large.
 * `FirstOrder.Language.Theory.exists_card_bound_of_not_hasVaughtianPair`: Ramsey, Lemma 6.8.
 * `FirstOrder.Language.IsMinimalFormula.isStronglyMinimalFormula`: Ramsey, Theorem 6.9.
-* `FirstOrder.Language.isStronglyMinimalFormula_iff`: `φ(x, a)` is strongly minimal iff it is
-  minimal in every elementary extension (Ramsey, just before Def. 6.2).
+* `FirstOrder.Language.isStronglyMinimalFormula_iff`: $\varphi(x, a)$ is strongly minimal iff it
+  is minimal in every elementary extension (Ramsey, just before Def. 6.2).
 
 ## References
 
@@ -62,9 +63,9 @@ section Ultrapower
 variable {L : Language.{u, v}} {α : Type*} {𝒰 : Ultrafilter α} {M : Type w} [L.Structure M]
   [Nonempty M]
 
-/-- A set defined in an ultrapower with parameters given by families `c i` is infinite if, for
-every `r`, the sets defined in the factors by the coordinates `c i k` eventually have at least `r`
-elements: by Łoś's theorem, "at least `r` solutions" holds in the ultrapower. -/
+/-- A set defined in an ultrapower with parameters given by families $c_i$ is infinite if, for
+every $r$, the sets defined in the factors by the coordinates $c_i(k)$ eventually have at least $r$
+elements: by Łoś's theorem, "at least $r$ solutions" holds in the ultrapower. -/
 theorem infinite_defSet_ultrapower {β : Type*} (θ : L.Formula (Unit ⊕ β)) (c : β → α → M)
     (h : ∀ r : ℕ, ∀ᶠ k in (𝒰 : Filter α), (r : ℕ∞) ≤ (defSet θ fun i => c i k).encard) :
     (defSet θ fun i => ((c i : α → M) : (𝒰 : Filter α).Product fun _ => M)).Infinite := by
@@ -75,16 +76,16 @@ theorem infinite_defSet_ultrapower {β : Type*} (θ : L.Formula (Unit ⊕ β)) (
   exact Formula.realize_cardGe.1 this
 
 variable (L 𝒰 M) in
-/-- The elementary embedding `M^𝒰 ↪ₑ (M^𝒰)^𝒰` induced coordinatewise by the diagonal embedding
-`M ↪ₑ M^𝒰`. -/
+/-- The elementary embedding $M^{\mathcal U} \hookrightarrow (M^{\mathcal U})^{\mathcal U}$ induced
+coordinatewise by the diagonal embedding $M \hookrightarrow M^{\mathcal U}$. -/
 noncomputable abbrev ultrapowerDiagonalMap :
     (𝒰 : Filter α).Product (fun _ => M) ↪ₑ[L]
       (𝒰 : Filter α).Product fun _ => (𝒰 : Filter α).Product fun _ => M :=
   mapElementaryEmbedding fun _ => diagonalEmbedding L 𝒰 M
 
-/-- If the sets `ψ(M, b k)` are all finite, then `ψ(x, J b)` has no solutions outside the range of
-`J : M^𝒰 ↪ₑ (M^𝒰)^𝒰`, where `b` is the class of the sequence `(b k)`: finite definable sets do not
-grow along the diagonal embedding. -/
+/-- If the sets $\psi(M, b_k)$ are all finite, then $\psi(x, J b)$ has no solutions outside the
+range of $J : M^{\mathcal U} \hookrightarrow (M^{\mathcal U})^{\mathcal U}$, where $b$ is the class
+of the sequence $(b_k)$: finite definable sets do not grow along the diagonal embedding. -/
 theorem defSet_subset_range_ultrapowerDiagonalMap {β : Type*} {ψ : L.Formula (Unit ⊕ β)}
     {b : α → β → M} (hfin : ∀ k, (defSet ψ (b k)).Finite) :
     defSet ψ (ultrapowerDiagonalMap L 𝒰 M ∘ fun l =>
@@ -114,8 +115,9 @@ theorem defSet_subset_range_ultrapowerDiagonalMap {β : Type*} {ψ : L.Formula (
   exact (mapElementaryEmbedding_coe _ _).trans
     (coe_eq_coe_iff.2 (hz'.mono fun k hk => Function.invFun_eq hk))
 
-/-- For an infinite structure and a non-principal ultrafilter on `ℕ`, the embedding
-`M^𝒰 ↪ₑ (M^𝒰)^𝒰` induced by the diagonal embedding is not surjective. -/
+/-- For an infinite structure and Mathlib's non-principal ultrafilter `hyperfilter ℕ` on
+$\mathbb{N}$, the embedding $M^{\mathcal U} \hookrightarrow (M^{\mathcal U})^{\mathcal U}$ induced
+by the diagonal embedding is not surjective. -/
 theorem ultrapowerDiagonalMap_not_surjective [Infinite M] :
     ¬ Function.Surjective (ultrapowerDiagonalMap L (hyperfilter ℕ) M) := by
   intro hJ
@@ -141,8 +143,8 @@ namespace Theory
 variable {T : L.Theory}
 
 /-- **Uniform finiteness** (Ramsey, REU 2010, Lemma 6.8): if `T` has no Vaughtian pairs, then for
-every model `M` of `T` and every formula `ψ(x, ȳ)` there is a bound `k` on the sizes of the finite
-sets `ψ(M, b)`. -/
+every model `M` of `T` and every formula $\psi(x, \bar y)$ there is a bound $k$ on the sizes of the
+finite sets $\psi(M, b)$. -/
 theorem exists_card_bound_of_not_hasVaughtianPair (hT : ¬ T.HasVaughtianPair)
     (M : Type) [L.Structure M] [M ⊨ T] {m : ℕ} (ψ : L.Formula (Unit ⊕ Fin m)) :
     ∃ k : ℕ, ∀ b : Fin m → M, (defSet ψ b).Finite → (defSet ψ b).ncard ≤ k := by
@@ -164,8 +166,9 @@ theorem exists_card_bound_of_not_hasVaughtianPair (hT : ¬ T.HasVaughtianPair)
   rw [← (hbfin k).cast_ncard_eq]
   exact_mod_cast hk.trans (hbcard k).le
 
-/-- If `T` has no Vaughtian pairs, then for every model `M` of `T` and every formula `ψ(x, ȳ)`
-there is `k` such that every set `ψ(M, b)` with more than `k` elements is infinite. -/
+/-- If `T` has no Vaughtian pairs, then for every model `M` of `T` and every formula
+$\psi(x, \bar y)$ there is $k$ such that every set $\psi(M, b)$ with more than $k$ elements is
+infinite. -/
 theorem exists_infinite_of_lt_encard_of_not_hasVaughtianPair (hT : ¬ T.HasVaughtianPair)
     (M : Type) [L.Structure M] [M ⊨ T] {m : ℕ} (ψ : L.Formula (Unit ⊕ Fin m)) :
     ∃ k : ℕ, ∀ b : Fin m → M, (k : ℕ∞) < (defSet ψ b).encard → (defSet ψ b).Infinite := by
@@ -222,11 +225,9 @@ private theorem defSet_sdiff_eq {N : Type*} [L.Structure N] (φ : L.Formula (Uni
 
 variable {φ : L.Formula (Unit ⊕ Fin n)} {a : Fin n → M}
 
-/-- **Strong minimality from minimality in an ultrapower.** If `φ(x, a)` is minimal in the
-ultrapower `M^𝒰` of `M` by a non-principal ultrafilter on `ℕ`, then it is strongly minimal in `M`
-(in the uniform sense of `IsStronglyMinimalFormula`). Otherwise, for some formula `ψ(x, z̄)` and
-every `k`, a parameter `b k` splits `φ(M, a)` into two parts with more than `k` elements each, and
-by Łoś's theorem the class of the sequence `(b k)` splits `φ(M^𝒰, a)` into two infinite parts. -/
+/-- **Strong minimality from minimality in an ultrapower.** If $\varphi(x, a)$ is minimal in the
+ultrapower $M^{\mathcal U}$ of `M` by Mathlib's non-principal ultrafilter `hyperfilter ℕ`, then it
+is strongly minimal in `M` (in the uniform sense of `IsStronglyMinimalFormula`). -/
 theorem isStronglyMinimalFormula_of_isMinimalFormula_ultrapower [Nonempty M]
     (h : IsMinimalFormula φ (diagonalEmbedding L (hyperfilter ℕ) M ∘ a)) :
     IsStronglyMinimalFormula φ a := by
@@ -263,7 +264,7 @@ theorem isStronglyMinimalFormula_of_isMinimalFormula_ultrapower [Nonempty M]
   exact (h.2 m ψ B).elim h₁ h₂
 
 /-- **Strong minimality is minimality in every elementary extension** (Ramsey's definition, just
-before Def. 6.2): `φ(x, a)` is strongly minimal in the uniform sense of
+before Def. 6.2): $\varphi(x, a)$ is strongly minimal in the uniform sense of
 `IsStronglyMinimalFormula` iff it is minimal in every elementary extension of `M` in the same
 universe. -/
 theorem isStronglyMinimalFormula_iff :
@@ -277,8 +278,9 @@ theorem isStronglyMinimalFormula_iff :
 end StronglyMinimal
 
 /-- **Minimal formulas are strongly minimal** without Vaughtian pairs (Ramsey, REU 2010,
-Theorem 6.9): if `T` has no Vaughtian pairs and `φ(x, a)` is minimal in a model `M` of `T`, then
-it is strongly minimal, with a uniform bound on the finite sides for each formula `ψ(x, z̄)`. -/
+Theorem 6.9): if `T` has no Vaughtian pairs and $\varphi(x, a)$ is minimal in a model `M` of `T`,
+then it is strongly minimal, with a uniform bound on the finite sides for each formula
+$\psi(x, \bar z)$. -/
 theorem IsMinimalFormula.isStronglyMinimalFormula {L : Language.{0, 0}} {T : L.Theory}
     (hT : ¬ T.HasVaughtianPair) {M : Type} [L.Structure M] [M ⊨ T] {n : ℕ}
     {φ : L.Formula (Unit ⊕ Fin n)} {a : Fin n → M} (h : IsMinimalFormula φ a) :

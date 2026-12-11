@@ -12,41 +12,42 @@ public import MathlibExt.ModelTheory.Morley.ElementaryChain
 public import Mathlib.ModelTheory.Satisfiability
 
 /-!
-# Realizing types and `ℵ₁`-saturated models
+# Realizing types and $\aleph_1$-saturated models
 
 This file builds, for a satisfiable theory `T` with only infinite models in a countable language
-that is stable in every infinite cardinality, `ℵ₁`-saturated models of every cardinality `κ ≥ ℵ₁`,
-and shows that in such a model every infinite definable set is uncountable, so has at least `ℵ₁`
-elements. This is a weaker form of the model used in the proof that a theory categorical in an
-uncountable cardinal has no Vaughtian pair (N. Ramsey, *Morley's Categoricity Theorem*, UChicago
-VIGRE REU 2010, proof of Theorem 5.4), where every infinite definable set has cardinality `κ`; the
-bound `ℵ₁` suffices for that proof. See also D. Marker, *Model Theory: An Introduction*, Springer
-GTM 217 (2002), §4.3 and §6.1.
+that is stable in every infinite cardinality, $\aleph_1$-saturated models of every cardinality
+$\kappa \ge \aleph_1$, and shows that in such a model every infinite definable set is uncountable,
+so has at least $\aleph_1$ elements. This is a weaker form of the model used in the proof that a
+theory categorical in an uncountable cardinal has no Vaughtian pair (N. Ramsey, *Morley's
+Categoricity Theorem*, UChicago VIGRE REU 2010, proof of Theorem 5.4), where every infinite
+definable set has cardinality $\kappa$; the bound $\aleph_1$ suffices for that proof. See also
+D. Marker, *Model Theory: An Introduction*, Springer GTM 217 (2002), §4.3 and §6.1.
 
 ## Main definitions
 
-* `FirstOrder.Language.Theory.CompleteType.IsRealizedAlong`: a complete type over `A ⊆ M` is
-  realized by a tuple of `N` along a map `A → N`.
+* `FirstOrder.Language.Theory.CompleteType.IsRealizedAlong`: a complete type over $A \subseteq M$
+  is realized by a tuple of `N` along a map $A \to N$.
 
 ## Main results
 
 * `FirstOrder.Language.Theory.CompleteType.exists_forall_paramSentence_mem`: compactness for
   types: a finitely satisfiable set of formulas with parameters from `A` extends to a complete
   type over `A`.
-* `FirstOrder.Language.exists_elementaryEmbedding_forall_isRealizedAlong`: for infinite `κ` with
-  `L.card ≤ κ`, a structure `M` with at most `κ` elements and at most `κ` complete `1`-types over
-  itself has an elementary extension of size at most `κ` realizing all these types.
+* `FirstOrder.Language.exists_elementaryEmbedding_forall_isRealizedAlong`: for infinite $\kappa$
+  with `L.card ≤ κ`, a structure `M` with at most $\kappa$ elements and at most $\kappa$ complete
+  $1$-types over itself has an elementary extension of size at most $\kappa$ realizing all these
+  types.
 * `FirstOrder.Language.ElementaryChain.IsUnion.isAleph1Saturated`: the union of a chain of
-  uncountable cofinality in which every `1`-type over a stage is realized at a later stage is
-  `ℵ₁`-saturated.
+  uncountable cofinality in which every $1$-type over a stage is realized at a later stage is
+  $\aleph_1$-saturated.
 * `FirstOrder.Language.exists_isAleph1Saturated_of_stable`: a satisfiable theory with only
   infinite models in a countable language, stable in every infinite cardinality, has an
-  `ℵ₁`-saturated model of every cardinality `κ ≥ ℵ₁`.
-* `FirstOrder.Language.IsAleph1Saturated.not_countable_defSet`: in an `ℵ₁`-saturated structure,
-  every infinite definable set is uncountable.
+  $\aleph_1$-saturated model of every cardinality $\kappa \ge \aleph_1$.
+* `FirstOrder.Language.IsAleph1Saturated.not_countable_defSet`: in an $\aleph_1$-saturated
+  structure, every infinite definable set is uncountable.
 * `FirstOrder.Language.exists_model_card_eq_forall_aleph_one_le_mk_defSet`: the consequence used
-  in the proof of Morley's theorem: such a theory has, in every cardinality `κ ≥ ℵ₁`, a model in
-  which every infinite definable set has at least `ℵ₁` elements.
+  in the proof of Morley's theorem: such a theory has, in every cardinality $\kappa \ge \aleph_1$,
+  a model in which every infinite definable set has at least $\aleph_1$ elements.
 
 ## References
 
@@ -100,8 +101,8 @@ theorem paramSentence_finsetConj_mem (p : L.TypesOver A α)
   rw [hv, ParamFormula.realizeAlong_finsetConj]
   exact fun γ hγ => (hv γ).1 (hs γ hγ)
 
-/-- A formula with parameters in a complete type over `A ⊆ M`, in finitely many variables, is
-realized in `M`. -/
+/-- A formula with parameters in a complete type over $A \subseteq M$, in finitely many variables,
+is realized in `M`. -/
 theorem exists_realizeAlong_of_mem [Finite α] (p : L.TypesOver A α)
     {γ : L.ParamFormula A α} (hγ : paramSentence γ.2.1 γ.2.2 ∈ p) :
     ∃ v : α → M, γ.RealizeAlong Subtype.val v := by
@@ -112,16 +113,16 @@ theorem exists_realizeAlong_of_mem [Finite α] (p : L.TypesOver A α)
   rw [paramSentence_not, Theory.CompleteType.not_mem_iff] at this
   exact this hγ
 
-/-- Finitely many formulas with parameters in a complete type over `A ⊆ M`, in finitely many
-variables, are realized simultaneously in `M`. -/
+/-- Finitely many formulas with parameters in a complete type over $A \subseteq M$, in finitely
+many variables, are realized simultaneously in `M`. -/
 theorem exists_forall_realizeAlong_of_mem [Finite α] (p : L.TypesOver A α)
     {s : Finset (L.ParamFormula A α)} (hs : ∀ γ ∈ s, paramSentence γ.2.1 γ.2.2 ∈ p) :
     ∃ v : α → M, ∀ γ ∈ s, γ.RealizeAlong Subtype.val v := by
   obtain ⟨v, hv⟩ := p.exists_realizeAlong_of_mem (p.paramSentence_finsetConj_mem hs)
   exact ⟨v, (ParamFormula.realizeAlong_finsetConj s _ v).1 hv⟩
 
-/-- A tuple of `M` realizes a complete type over `A ⊆ M` (along the inclusion) iff it has that
-type. -/
+/-- A tuple of `M` realizes a complete type over $A \subseteq M$ (along the inclusion) iff it has
+that type. -/
 theorem isRealizedAlong_val_iff [Nonempty M] {p : L.TypesOver A α} {v : α → M} :
     p.IsRealizedAlong Subtype.val v ↔ L.tpOver A v = p := by
   refine ⟨fun h => Theory.CompleteType.ext_paramSentence fun n φ a => ?_, ?_⟩
@@ -132,8 +133,8 @@ theorem isRealizedAlong_val_iff [Nonempty M] {p : L.TypesOver A α} {v : α → 
   · rintro rfl γ hγ
     rwa [paramSentence_mem_tpOver] at hγ
 
-/-- **Compactness for types.** A set of formulas with parameters from `A ⊆ M`, every finite
-subset of which is realized in `M`, is contained in a complete type over `A`. -/
+/-- **Compactness for types.** A set of formulas with parameters from $A \subseteq M$, every
+finite subset of which is realized in `M`, is contained in a complete type over `A`. -/
 theorem exists_forall_paramSentence_mem [Nonempty M] (Γ : Set (L.ParamFormula A α))
     (h : ∀ s : Finset (L.ParamFormula A α), ↑s ⊆ Γ →
       ∃ v : α → M, ∀ γ ∈ s, γ.RealizeAlong Subtype.val v) :
@@ -180,11 +181,11 @@ variable {L : Language.{0, 0}}
 
 variable {M : Type} [L.Structure M]
 
-/-- **Realizing all types over a model.** Let `κ` be infinite with `L.card ≤ κ`. If `M` has at
-most `κ` elements and at most `κ` complete `1`-types over itself, then `M` has an elementary
-extension of size at most `κ` in which every complete `1`-type over `M` is realized (Marker, §4.3).
-The extension is obtained by compactness, realizing all the types simultaneously, followed by the
-downward Löwenheim–Skolem theorem. -/
+/-- **Realizing all types over a model.** Let $\kappa$ be infinite with `L.card ≤ κ`. If `M` has
+at most $\kappa$ elements and at most $\kappa$ complete $1$-types over itself, then `M` has an
+elementary extension of size at most $\kappa$ in which every complete $1$-type over `M` is realized
+(Marker, §4.3). The extension is obtained by compactness, realizing all the types simultaneously,
+followed by the downward Löwenheim–Skolem theorem. -/
 theorem exists_elementaryEmbedding_forall_isRealizedAlong [Nonempty M] {κ : Cardinal.{0}}
     (hκ : ℵ₀ ≤ κ) (hL : L.card ≤ κ) (hM : #M ≤ κ)
     (htypes : #(L.TypesOver (univ : Set M) Unit) ≤ κ) :
@@ -238,8 +239,9 @@ theorem exists_elementaryEmbedding_forall_isRealizedAlong [Nonempty M] {κ : Car
   convert h using 2
   ext (_ | _) <;> rfl
 
-/-- `exists_elementaryEmbedding_forall_isRealizedAlong` for a structure of cardinality exactly
-`κ`: the extension then has cardinality exactly `κ`. -/
+/-- Let $\kappa$ be infinite with `L.card ≤ κ`. If `M` has exactly $\kappa$ elements and at most
+$\kappa$ complete $1$-types over itself, then `M` has an elementary extension of cardinality exactly
+$\kappa$ in which every complete $1$-type over `M` is realized. -/
 theorem exists_elementaryEmbedding_card_eq_forall_isRealizedAlong [Nonempty M]
     {κ : Cardinal.{0}} (hκ : ℵ₀ ≤ κ) (hL : L.card ≤ κ) (hM : #M = κ)
     (htypes : #(L.TypesOver (univ : Set M) Unit) ≤ κ) :
@@ -251,7 +253,7 @@ theorem exists_elementaryEmbedding_card_eq_forall_isRealizedAlong [Nonempty M]
 
 end Realize
 
-/-! ### `ℵ₁`-saturated models -/
+/-! ### $\aleph_1$-saturated models -/
 
 section Saturated
 
@@ -261,11 +263,10 @@ section Union
 
 variable {L : Language.{u₁, v₁}}
 
-/-- **Unions of `ω₁`-chains are `ℵ₁`-saturated.** Let `P` be the union of an elementary chain
-indexed by a linear order of uncountable cofinality (such as `ω₁`) in which every complete `1`-type
-over a stage is realized at some later stage. Then `P` is `ℵ₁`-saturated: a type over a countable
-subset of `P` is a type over a subset of some stage `i`; it extends to a complete type over that
-stage, which is realized at a later stage, hence in `P`. -/
+/-- **Unions of type-realizing $\omega_1$-chains are $\aleph_1$-saturated.** Let `P` be the union
+of an elementary chain indexed by a linear order of uncountable cofinality (such as $\omega_1$) in
+which every complete $1$-type over a stage is realized at some later stage. Then `P` is
+$\aleph_1$-saturated. -/
 theorem ElementaryChain.IsUnion.isAleph1Saturated {ι : Type*} [LinearOrder ι]
     {C : ElementaryChain L ι} [∀ i, Nonempty (C.obj i)] {P : Type w₂} [L.Structure P] [Nonempty P]
     {g : ∀ i, C.obj i ↪[L] P} (hι : ℵ₀ < Order.cof ι) (hg : C.IsUnion g)
@@ -318,9 +319,9 @@ end Union
 variable {L : Language.{0, 0}}
 
 /-- **One step of the construction of saturated models.** For a theory `T` stable in every infinite
-cardinality, every model `M` of `T` of infinite cardinality `κ ≥ L.card` has an elementary
-extension that is again a model of cardinality `κ` and realizes every complete `1`-type over
-`M`. -/
+cardinality, every model `M` of `T` of infinite cardinality $\kappa$ with `L.card ≤ κ` has an
+elementary extension that is again a model of cardinality $\kappa$ and realizes every complete
+$1$-type over `M`. -/
 theorem Theory.exists_elementaryEmbedding_forall_isRealizedAlong_of_stable {T : L.Theory}
     (hstab : ∀ (M : Type) [L.Structure M] [M ⊨ T] (A : Set M), ℵ₀ ≤ #A →
       #(L.TypesOver A Unit) ≤ #A)
@@ -334,10 +335,10 @@ theorem Theory.exists_elementaryEmbedding_forall_isRealizedAlong_of_stable {T : 
     hM ((hstab M univ (hu ▸ hκ)).trans hu.le)
   exact ⟨N, inferInstance, e, e.elementarilyEquivalent.theory_model, hN, hreal⟩
 
-/-- **Existence of `ℵ₁`-saturated models** of every cardinality `κ ≥ ℵ₁` for a satisfiable theory
-with only infinite models in a countable language that is stable in every infinite cardinality
-(Marker, §4.3 and §6.1): the union of an `ω₁`-chain of models of size `κ`, each realizing every
-`1`-type over the previous one. -/
+/-- **Existence of $\aleph_1$-saturated models** of every cardinality $\kappa \ge \aleph_1$ for a
+satisfiable theory with only infinite models in a countable language that is stable in every
+infinite cardinality (Marker, §4.3 and §6.1): the union of an $\omega_1$-chain of models of size
+$\kappa$, each realizing every $1$-type over the previous one. -/
 theorem exists_isAleph1Saturated_of_stable (hL : L.card ≤ ℵ₀) {T : L.Theory}
     (hT : T.IsSatisfiable) (hInf : ∀ M : T.ModelType.{0, 0, 0}, Infinite M)
     (hstab : ∀ (M : Type) [L.Structure M] [M ⊨ T] (A : Set M), ℵ₀ ≤ #A →
@@ -416,9 +417,7 @@ section DefSet
 
 variable {L : Language.{u₁, v₁}}
 
-/-- In an `ℵ₁`-saturated structure, every infinite definable set is uncountable: if `φ(N, a)`
-were countable, the type `{φ(x, a)} ∪ {x ≠ d : d ∈ φ(N, a)}` over the countable set
-`range a ∪ φ(N, a)` would be finitely satisfiable, hence realized. -/
+/-- In an $\aleph_1$-saturated structure, every infinite definable set is uncountable. -/
 theorem IsAleph1Saturated.not_countable_defSet {N : Type w₁} [L.Structure N] [Nonempty N]
     (hN : L.IsAleph1Saturated N) {n : ℕ} {φ : L.Formula (Unit ⊕ Fin n)} {a : Fin n → N}
     (hinf : (defSet φ a).Infinite) : ¬ (defSet φ a).Countable := by
@@ -457,7 +456,8 @@ section Packaged
 
 variable {L : Language.{0, 0}}
 
-/-- In an `ℵ₁`-saturated structure, every infinite definable set has at least `ℵ₁` elements. -/
+/-- In an $\aleph_1$-saturated structure, every infinite definable set has at least $\aleph_1$
+elements. -/
 theorem IsAleph1Saturated.aleph_one_le_mk_defSet {N : Type} [L.Structure N] [Nonempty N]
     (hN : L.IsAleph1Saturated N) {n : ℕ} {φ : L.Formula (Unit ⊕ Fin n)} {a : Fin n → N}
     (hinf : (defSet φ a).Infinite) : Cardinal.aleph 1 ≤ #(defSet φ a) := by
@@ -466,10 +466,10 @@ theorem IsAleph1Saturated.aleph_one_le_mk_defSet {N : Type} [L.Structure N] [Non
     hN.not_countable_defSet hinf (Cardinal.le_aleph0_iff_set_countable.1 h))
 
 /-- For a satisfiable theory with only infinite models in a countable language that is stable in
-every infinite cardinality, and every `κ ≥ ℵ₁`, there is a model of cardinality `κ` in which every
-infinite definable set has at least `ℵ₁` elements: an `ℵ₁`-saturated model of cardinality `κ`.
-This is a weaker form of the model used in the proof of Ramsey, Theorem 5.4, where every infinite
-definable set has cardinality `κ`; the bound `ℵ₁` suffices there. -/
+every infinite cardinality, and every $\kappa \ge \aleph_1$, there is a model of cardinality
+$\kappa$ in which every infinite definable set has at least $\aleph_1$ elements. This is a weaker
+form of the model used in the proof of Ramsey, Theorem 5.4, where every infinite definable set has
+cardinality $\kappa$; the bound $\aleph_1$ suffices there. -/
 theorem exists_model_card_eq_forall_aleph_one_le_mk_defSet (hL : L.card ≤ ℵ₀) {T : L.Theory}
     (hT : T.IsSatisfiable) (hInf : ∀ M : T.ModelType.{0, 0, 0}, Infinite M)
     (hstab : ∀ (M : Type) [L.Structure M] [M ⊨ T] (A : Set M), ℵ₀ ≤ #A →

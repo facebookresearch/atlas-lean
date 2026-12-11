@@ -22,7 +22,7 @@ import Mathlib.Order.Filter.AtTopBot.Basic
 Small facts about ultraproducts of first-order structures, used in the proof of Morley's
 categoricity theorem: the diagonal elementary embedding of a structure into its ultrapower, the
 elementary embedding of ultraproducts induced by a family of elementary embeddings, and the
-`ℵ₁`-saturation of ultrapowers by a non-principal ultrafilter on `ℕ` in the form needed for
+$\aleph_1$-saturation of ultrapowers by the hyperfilter on $\mathbb{N}$ in the form needed for
 realizing countable types (C. C. Chang and H. J. Keisler, *Model Theory*, §6.1). Elements of an
 ultraproduct are written with the coercion `(x : (𝒰 : Filter α).Product M)` from families
 `x : ∀ a, M a`; Łoś's theorem is Mathlib's `FirstOrder.Language.Ultraproduct.realize_formula_cast`.
@@ -31,18 +31,18 @@ ultraproduct are written with the coercion `(x : (𝒰 : Filter α).Product M)` 
 
 * `Filter.Product.map`: the map of filter products induced by a family of maps.
 * `FirstOrder.Language.Ultraproduct.diagonalEmbedding`: the diagonal elementary embedding
-  `M ↪ₑ[L] M^𝒰`.
+  $M \hookrightarrow M^{\mathcal U}$.
 * `FirstOrder.Language.Ultraproduct.mapElementaryEmbedding`: the elementary embedding of
-  ultraproducts induced by elementary embeddings `M a ↪ₑ[L] N a`.
+  ultraproducts induced by elementary embeddings $M_a \hookrightarrow N_a$.
 
 ## Main results
 
 * `FirstOrder.Language.Ultraproduct.diagonalEmbedding_not_surjective`: the diagonal embedding of
-  an infinite structure into its ultrapower by a non-principal ultrafilter on `ℕ` is proper.
-* `FirstOrder.Language.Ultraproduct.exists_realize_of_forall_exists`: countable ultrapowers are
-  `ℵ₁`-saturated, for countable families of formulas.
+  an infinite structure into its ultrapower by the hyperfilter on $\mathbb{N}$ is proper.
+* `FirstOrder.Language.Ultraproduct.exists_realize_of_forall_exists`: ultrapowers indexed by
+  $\mathbb{N}$ (by the hyperfilter) are $\aleph_1$-saturated, for countable families of formulas.
 * `FirstOrder.Language.Ultraproduct.exists_forall_realize_onFormula_iff`: realizing a type of a
-  countable sublanguage in a countable ultrapower.
+  countable sublanguage in an ultrapower indexed by $\mathbb{N}$ (by the hyperfilter).
 
 ## References
 
@@ -77,6 +77,7 @@ theorem exists_coe_comp_eq {β : Type*} (x : β → l.Product M) :
 def map (f : ∀ a, M a → N a) : l.Product M → l.Product N :=
   Quotient.map (fun x a => f a (x a)) fun _ _ h => h.mono fun a ha => by simp only [ha]
 
+/-- `Filter.Product.map` acts on classes coordinatewise. -/
 @[simp]
 theorem map_coe (f : ∀ a, M a → N a) (x : ∀ a, M a) :
     map f (x : l.Product M) = ((fun a => f a (x a) : ∀ a, N a) : l.Product N) :=
@@ -99,8 +100,8 @@ section Embeddings
 variable {α : Type*} {𝒰 : Ultrafilter α} {M N : α → Type*}
 
 variable (L 𝒰) in
-/-- The diagonal embedding of a structure into its ultrapower, an elementary embedding by Łoś's
-theorem. -/
+/-- The diagonal embedding of a nonempty structure into its ultrapower, an elementary embedding by
+Łoś's theorem. -/
 noncomputable def diagonalEmbedding (M : Type*) [L.Structure M] [Nonempty M] :
     M ↪ₑ[L] (𝒰 : Filter α).Product (fun _ => M) where
   toFun x := ((fun _ => x : α → M) : (𝒰 : Filter α).Product fun _ => M)
@@ -109,6 +110,7 @@ noncomputable def diagonalEmbedding (M : Type*) [L.Structure M] [Nonempty M] :
     simp only [eventually_const] at this
     exact this
 
+/-- The diagonal embedding sends `x` to the class of the constant family. -/
 @[simp]
 theorem diagonalEmbedding_apply (M : Type*) [L.Structure M] [Nonempty M] (x : M) :
     diagonalEmbedding L 𝒰 M x = ((fun _ => x : α → M) : (𝒰 : Filter α).Product fun _ => M) :=
@@ -117,8 +119,8 @@ theorem diagonalEmbedding_apply (M : Type*) [L.Structure M] [Nonempty M] (x : M)
 variable [∀ a, L.Structure (M a)] [∀ a, L.Structure (N a)] [∀ a, Nonempty (M a)]
   [∀ a, Nonempty (N a)]
 
-/-- A family of elementary embeddings `M a ↪ₑ N a` induces an elementary embedding of
-ultraproducts, by Łoś's theorem. -/
+/-- A family of elementary embeddings $M_a \hookrightarrow N_a$ of nonempty structures induces an
+elementary embedding of ultraproducts, by Łoś's theorem. -/
 noncomputable def mapElementaryEmbedding (f : ∀ a, M a ↪ₑ[L] N a) :
     (𝒰 : Filter α).Product M ↪ₑ[L] (𝒰 : Filter α).Product N where
   toFun := map fun a => f a
@@ -128,6 +130,7 @@ noncomputable def mapElementaryEmbedding (f : ∀ a, M a ↪ₑ[L] N a) :
       (Iff.trans ?_ (realize_formula_cast (M := M) φ y).symm)
     exact eventually_congr (Eventually.of_forall fun a => (f a).map_formula φ (fun i => y i a))
 
+/-- `mapElementaryEmbedding` acts on classes coordinatewise. -/
 @[simp]
 theorem mapElementaryEmbedding_coe (f : ∀ a, M a ↪ₑ[L] N a) (x : ∀ a, M a) :
     mapElementaryEmbedding f (x : (𝒰 : Filter α).Product M) =
@@ -138,8 +141,8 @@ end Embeddings
 
 variable {M : Type w} [L.Structure M] [Nonempty M]
 
-/-- The diagonal embedding of an infinite structure into its ultrapower by a non-principal
-ultrafilter on `ℕ` is not surjective. -/
+/-- The diagonal embedding of an infinite structure into its ultrapower by the hyperfilter on
+$\mathbb{N}$ (`Filter.hyperfilter`, a fixed non-principal ultrafilter) is not surjective. -/
 theorem diagonalEmbedding_not_surjective [Infinite M] :
     ¬ Function.Surjective (diagonalEmbedding L (hyperfilter ℕ) M) := by
   intro h
@@ -166,10 +169,11 @@ private theorem realize_sumElim_coe {α β : Type*} (φ : L.Formula (α ⊕ β))
   rw [e] at h
   simpa only [e'] using h
 
-/-- **Countable ultrapowers are `ℵ₁`-saturated**, in the form used here: if every finite part of
-a sequence of formulas `θ j (a, x)` with parameters `a` from the ultrapower `M^𝒰` of `M` by a
-non-principal ultrafilter on `ℕ` is realized in `M^𝒰`, then the whole sequence is realized in
-`M^𝒰` (Chang–Keisler, §6.1). -/
+/-- **Countably indexed ultrapowers are $\aleph_1$-saturated**, in the form used here: let $M$ be a
+nonempty structure and $M^{\mathcal U}$ its ultrapower by the hyperfilter $\mathcal U$ on
+$\mathbb{N}$ (`Filter.hyperfilter`, a fixed non-principal ultrafilter). If every finite part of a
+sequence of formulas $\theta_j(a, x)$ with parameters $a$ from $M^{\mathcal U}$ is realized in
+$M^{\mathcal U}$, then the whole sequence is realized in $M^{\mathcal U}$ (Chang–Keisler, §6.1). -/
 theorem exists_realize_of_forall_exists {α β : Type*} (θ : ℕ → L.Formula (α ⊕ β))
     (a : α → (hyperfilter ℕ : Filter ℕ).Product fun _ => M)
     (h : ∀ k, ∃ x : β → (hyperfilter ℕ : Filter ℕ).Product (fun _ => M),
@@ -203,10 +207,14 @@ theorem exists_realize_of_forall_exists {α β : Type*} (θ : ℕ → L.Formula 
   have h₂ : i ∈ A (K i) := Nat.findGreatest_spec (P := fun k => i ∈ A k) hmi hi
   exact Classical.epsilon_spec h₂ m h₁
 
-/-- **Realizing types in countable ultrapowers.** Let `ϕ : L₀ →ᴸ L` with `L₀` countable. If every
-finite set of `L₀`-formulas satisfied by `(a, c)` in the ultrapower `M^𝒰` (by a non-principal
-ultrafilter on `ℕ`) is satisfied by `(b, d)` for some `d` satisfying `ρ`, then some `d` satisfying
-`ρ` makes `(b, d)` satisfy exactly the `L₀`-formulas satisfied by `(a, c)`. -/
+/-- **Realizing types in countably indexed ultrapowers.** Let $\phi : L_0 \to L$ be a language map
+with $L_0$ countable, $M$ a nonempty $L$-structure and $M^{\mathcal U}$ its ultrapower by the
+hyperfilter $\mathcal U$ on $\mathbb{N}$ (`Filter.hyperfilter`, a fixed non-principal ultrafilter).
+Let $a, b$ be tuples of $M^{\mathcal U}$ indexed by a countable type $\alpha$, $c$ a tuple indexed
+by a countable type $\beta$, and $\rho$ an $L$-formula with variables in $\beta$. If every finite
+set of $L_0$-formulas satisfied (through $\phi$) by $(a, c)$ is satisfied by $(b, d)$ for some
+$\beta$-indexed tuple $d$ satisfying $\rho$, then some $d$ satisfying $\rho$ makes $(b, d)$ satisfy
+exactly the $L_0$-formulas satisfied by $(a, c)$. -/
 theorem exists_forall_realize_onFormula_iff {L₀ : Language.{u, v}} [Countable L₀.Symbols]
     (ϕ : L₀ →ᴸ L) {α β : Type*} [Countable α] [Countable β]
     (a b : α → (hyperfilter ℕ : Filter ℕ).Product fun _ => M)

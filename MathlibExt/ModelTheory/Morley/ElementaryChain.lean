@@ -39,18 +39,19 @@ constructions of models.
   (`TransfiniteSpec.build_isContinuous`, `TransfiniteSpec.buildSuccEquiv_step`,
   `TransfiniteSpec.buildStartEquiv`), together with the union of the whole chain
   (`TransfiniteSpec.isUnion_limit`). All stages are realized as subsets of one ambient type, so the
-  construction needs a cardinal `κ` bounding every stage.
+  construction needs a cardinal $\kappa$ bounding every stage.
 * `FirstOrder.Language.ElementaryChain.InvariantSpec`: the same construction when the step is
-  only given on structures satisfying an invariant, with `InvariantSpec.build_inv`: the invariant
-  holds at every stage.
+  only given on structures satisfying an invariant, with `InvariantSpec.build_inv`: an invariant
+  transported by isomorphisms and surviving the unions at limit stages holds at every stage.
 * Cardinality: `IsUnion.lift_card_le`, `IsUnion.lift_card_le_of_le` and, for chains of proper
   extensions, `IsUnion.lift_card_index_le`.
 * `IsUnion.exists_subset_range_of_countable`: for chains indexed by a linear order of
-  uncountable cofinality (such as `ω₁`, see `Ordinal.aleph0_lt_cof_omega_one_toType`), every
+  uncountable cofinality (such as $\omega_1$, see `Ordinal.aleph0_lt_cof_omega_one_toType`), every
   countable subset of the union lies in a single stage.
 * `IsUnion.mem_range_of_realize` and `IsContinuous.mem_range_of_realize`: a formula with
-  parameters that gets no new solutions at the successor steps gets no new solutions in the
-  union.
+  parameters that gets no new solutions in the later stages of a directed chain gets no new
+  solutions in the union; for a continuous chain over a well-order it suffices that it gets no
+  new solutions at the successor steps.
 
 ## References
 
@@ -88,12 +89,12 @@ end Order
 
 namespace Ordinal
 
-/-- `ω₁` has uncountable cofinality. -/
+/-- $\omega_1$ has uncountable cofinality. -/
 theorem aleph0_lt_cof_omega_one_toType : ℵ₀ < Order.cof (omega 1).ToType := by
   rw [cof_toType, Cardinal.cof_omega_one]
   exact aleph0_lt_aleph_one
 
-/-- `ω₁` has no maximal element. -/
+/-- $\omega_1$ has no maximal element. -/
 theorem noMaxOrder_omega_one_toType : NoMaxOrder (omega 1).ToType :=
   isSuccPrelimit_type_lt_iff.1 (by
     rw [type_toType]
@@ -115,7 +116,9 @@ variable {G : ι → Type*} [∀ i, L.Structure (G i)]
 variable (f : ∀ i j, i ≤ j → G i ↪[L] G j)
 variable {P : Type*} [L.Structure P] (g : ∀ i, G i ↪[L] P)
 
-/-- **Tarski–Vaught elementary chain theorem**, bounded-formula form. -/
+/-- **Tarski–Vaught elementary chain theorem**, bounded-formula form: if `P` is covered by
+compatible embeddings `g i` from a directed system of elementary embeddings `f`, then each `g i`
+preserves and reflects every bounded formula. -/
 theorem realize_boundedFormula_comp_of_cover
     (hf : ∀ i j (h : i ≤ j) {n} (φ : L.Formula (Fin n)) (x : Fin n → G i),
       φ.Realize (f i j h ∘ x) ↔ φ.Realize x)
@@ -153,7 +156,9 @@ theorem realize_boundedFormula_comp_of_cover
         · exact hg j k hjk y
       rwa [h1, h2] at this
 
-/-- **Tarski–Vaught elementary chain theorem**, formula form. -/
+/-- **Tarski–Vaught elementary chain theorem**, formula form: if `P` is covered by compatible
+embeddings `g i` from a directed system of elementary embeddings `f`, then each `g i` preserves
+and reflects every formula. -/
 theorem realize_formula_comp_of_cover
     (hf : ∀ i j (h : i ≤ j) {n} (φ : L.Formula (Fin n)) (x : Fin n → G i),
       φ.Realize (f i j h ∘ x) ↔ φ.Realize x)
@@ -200,7 +205,8 @@ theorem ofElementary_apply
       φ.Realize (f i j h ∘ x) ↔ φ.Realize x) (i : ι) (x : G i) :
     ofElementary f hf i x = DirectLimit.of L ι G f i x := rfl
 
-/-- Every finite tuple of the direct limit comes from a single stage. -/
+/-- Every finite tuple of the direct limit of a system over a nonempty directed order comes from a
+single stage. -/
 theorem exists_comp_eq {α : Type*} [Finite α] (x : α → DirectLimit G f) :
     ∃ i, ∃ y : α → G i, DirectLimit.of L ι G f i ∘ y = x := by
   obtain ⟨i, y, rfl⟩ := DirectLimit.exists_quotient_mk'_sigma_mk'_eq G f x
@@ -228,12 +234,12 @@ end Cocone
 
 variable (L) in
 /-- A chain of elementary embeddings indexed by a preorder `ι`: bundled structures `obj i` with
-elementary embeddings `map i j : obj i ↪ₑ[L] obj j` for `i ≤ j`, satisfying the laws of a
+elementary embeddings `map i j : obj i ↪ₑ[L] obj j` for $i \le j$, satisfying the laws of a
 directed system. -/
 structure ElementaryChain (ι : Type*) [Preorder ι] where
   /-- The structure at stage `i`. -/
   obj : ι → Bundled.{w} L.Structure
-  /-- The elementary embedding from stage `i` to stage `j ≥ i`. -/
+  /-- The elementary embedding from stage `i` to stage $j \ge i$. -/
   map : ∀ i j, i ≤ j → obj i ↪ₑ[L] obj j
   /-- The map from a stage to itself is the identity. -/
   map_self : ∀ i x, map i i le_rfl x = x
@@ -261,7 +267,7 @@ theorem map_injective (i j : ι) (h : i ≤ j) : Function.Injective (C.map i j h
   (C.map i j h).injective
 
 /-- A structure `P` with compatible embeddings `g i : C.obj i ↪[L] P` whose ranges cover `P`:
-`P` is (isomorphic to) the union of the chain. -/
+for a directed index, `P` is isomorphic to the direct limit (`IsUnion.equivLimit`). -/
 structure IsUnion {P : Type*} [L.Structure P] (g : ∀ i, C.obj i ↪[L] P) : Prop where
   /-- The maps into `P` are compatible with the chain. -/
   compat : ∀ i j (h : i ≤ j) x, g j (C.map i j h x) = g i x
@@ -272,8 +278,8 @@ variable {C}
 variable {P : Type*} [L.Structure P] {g : ∀ i, C.obj i ↪[L] P}
 
 /-- **Tarski–Vaught elementary chain theorem** (Chang–Keisler, Thm. 3.1.9; Marker,
-Prop. 2.3.11): the union of an elementary chain is an elementary extension of every stage. This
-is `elementaryEmbeddingOfCover` for the maps of the chain. -/
+Prop. 2.3.11): the union of an elementary chain indexed by a directed order is an elementary
+extension of every stage. This is `elementaryEmbeddingOfCover` for the maps of the chain. -/
 def IsUnion.toElementaryEmbedding [IsDirectedOrder ι] (hg : C.IsUnion g) (i : ι) :
     C.obj i ↪ₑ[L] P :=
   elementaryEmbeddingOfCover C.emb g (fun i j h _ φ x => (C.map i j h).map_formula φ x)
@@ -283,7 +289,8 @@ def IsUnion.toElementaryEmbedding [IsDirectedOrder ι] (hg : C.IsUnion g) (i : �
 theorem IsUnion.toElementaryEmbedding_apply [IsDirectedOrder ι] (hg : C.IsUnion g) (i : ι)
     (x : C.obj i) : hg.toElementaryEmbedding i x = g i x := rfl
 
-/-- Every finite tuple of the union comes from a single stage. -/
+/-- If the chain is indexed by a nonempty directed order, every finite tuple of the union comes
+from a single stage. -/
 theorem IsUnion.exists_comp_eq [IsDirectedOrder ι] [Nonempty ι] (hg : C.IsUnion g) {α : Type*}
     [Finite α] (x : α → P) : ∃ i, ∃ y : α → C.obj i, g i ∘ y = x := by
   choose j y hy using fun a => hg.cover (x a)
@@ -320,8 +327,9 @@ theorem toLimit_map (i j : ι) (h : i ≤ j) (x : C.obj i) :
 variable {C}
 variable {P : Type*} [L.Structure P] {g : ∀ i, C.obj i ↪[L] P}
 
-/-- A union in the sense of `IsUnion` is isomorphic to the direct limit, compatibly with the
-maps from the stages. This is `DirectLimit.equivOfCover` for the maps of the chain. -/
+/-- For a directed index, a union in the sense of `IsUnion` is isomorphic to the direct limit,
+compatibly with the maps from the stages. This is `DirectLimit.equivOfCover` for the maps of the
+chain. -/
 noncomputable def IsUnion.equivLimit (hg : C.IsUnion g) : C.Limit ≃[L] P :=
   DirectLimit.equivOfCover C.emb g hg.compat hg.cover
 
@@ -329,8 +337,8 @@ theorem IsUnion.equivLimit_toLimit (hg : C.IsUnion g) (i : ι) (x : C.obj i) :
     hg.equivLimit (C.toLimit i x) = g i x :=
   DirectLimit.equivOfCover_of C.emb g hg.compat hg.cover i x
 
-/-- Two unions of the same elementary chain are isomorphic, compatibly with the maps from the
-stages. -/
+/-- Two unions of the same elementary chain indexed by a directed order are isomorphic,
+compatibly with the maps from the stages. -/
 noncomputable def IsUnion.equiv {Q : Type*} [L.Structure Q] {g' : ∀ i, C.obj i ↪[L] Q}
     (hg : C.IsUnion g) (hg' : C.IsUnion g') : P ≃[L] Q :=
   hg'.equivLimit.comp hg.equivLimit.symm
@@ -398,7 +406,7 @@ theorem realize_natLERec (m n : ℕ) (h : m ≤ n) {k : ℕ} (φ : L.Formula (Fi
       funext fun y => natLERec_succ M e m n hmn y
     rw [this, Function.comp_assoc, (e n).map_formula, ih]
 
-/-- The elementary chain indexed by `ℕ` whose maps are the composites of the elementary
+/-- The elementary chain indexed by $\mathbb{N}$ whose maps are the composites of the elementary
 embeddings `e n : M n ↪ₑ[L] M (n + 1)`. -/
 noncomputable def ofNat (M : ℕ → Bundled.{w} L.Structure) (e : ∀ n, M n ↪ₑ[L] M (n + 1)) :
     ElementaryChain L ℕ where
@@ -419,7 +427,7 @@ theorem ofNat_map_succ (n : ℕ) (x : M n) : (ofNat M e).map n (n + 1) n.le_succ
   congr 1
   exact (DirectedSystem.natLERec.directedSystem (fun n => (e n).toEmbedding)).map_self x
 
-/-- A chain indexed by `ℕ` has no limit stages, so it is continuous. -/
+/-- The chain `ofNat M e` indexed by $\mathbb{N}$ has no limit stages, so it is continuous. -/
 theorem ofNat_isContinuous : (ofNat M e).IsContinuous := fun _ hi =>
   (Order.not_isSuccLimit_of_isSuccArchimedean hi).elim
 
@@ -430,8 +438,8 @@ section Card
 variable {ι : Type w} [Preorder ι] {C : ElementaryChain.{u, v, w} L ι}
 variable {P : Type w'} [L.Structure P] {g : ∀ i, C.obj i ↪[L] P}
 
-/-- The union of a chain over `ι` of structures of cardinality `≤ κ` has cardinality
-`≤ #ι * κ`. -/
+/-- The union of a chain over `ι` of structures of cardinality $\le \kappa$ has cardinality
+$\le |\iota| \cdot \kappa$. -/
 theorem IsUnion.lift_card_le (hg : C.IsUnion g) {κ : Cardinal.{w}} (hκ : ∀ i, #(C.obj i) ≤ κ) :
     lift.{w} #P ≤ lift.{w'} (#ι * κ) := by
   have hsurj : Function.Surjective fun x : Σ i, C.obj i => g x.1 x.2 := fun x => by
@@ -441,14 +449,15 @@ theorem IsUnion.lift_card_le (hg : C.IsUnion g) {κ : Cardinal.{w}} (hκ : ∀ i
   rw [mk_sigma]
   exact (sum_le_sum _ _ hκ).trans (sum_const' ι κ).le
 
-/-- The union of a chain over `ι` of structures of cardinality `≤ κ`, with `κ` infinite and
-`#ι ≤ κ`, has cardinality `≤ κ`. -/
+/-- The union of a chain over `ι` of structures of cardinality $\le \kappa$, with `κ` infinite and
+$|\iota| \le \kappa$, has cardinality $\le \kappa$. -/
 theorem IsUnion.lift_card_le_of_le (hg : C.IsUnion g) {κ : Cardinal.{w}} (hκ : ℵ₀ ≤ κ)
     (hι : #ι ≤ κ) (hC : ∀ i, #(C.obj i) ≤ κ) : lift.{w} #P ≤ lift.{w'} κ :=
   (hg.lift_card_le hC).trans (lift_le.2 (mul_le_of_le hκ hι le_rfl))
 
-/-- If every successor step `i → succ i` of a chain over a linear order is proper (so the order
-has no maximum), its union has cardinality at least `#ι`. -/
+/-- If every successor step $i \to \operatorname{succ} i$ of a chain over a linear order is
+proper (so the order has no maximum: at a maximum $\operatorname{succ} i = i$ and the step is the
+identity), its union has cardinality at least $|\iota|$. -/
 theorem IsUnion.lift_card_index_le {ι : Type w} [LinearOrder ι] [SuccOrder ι]
     {C : ElementaryChain.{u, v, w} L ι} {g : ∀ i, C.obj i ↪[L] P} (hg : C.IsUnion g)
     (hproper : ∀ i, ¬ Function.Surjective (C.map i (Order.succ i) (Order.le_succ i))) :
@@ -474,7 +483,7 @@ section Countable
 variable {ι : Type*} [LinearOrder ι] {C : ElementaryChain.{u, v, w} L ι}
 variable {P : Type*} [L.Structure P] {g : ∀ i, C.obj i ↪[L] P}
 
-/-- For a chain indexed by a linear order of uncountable cofinality (such as `ω₁`, see
+/-- For a chain indexed by a linear order of uncountable cofinality (such as $\omega_1$, see
 `Ordinal.aleph0_lt_cof_omega_one_toType`), every countable subset of the union lies in the image of
 a single stage. -/
 theorem IsUnion.exists_subset_range_of_countable (hι : ℵ₀ < Order.cof ι) (hg : C.IsUnion g)
@@ -502,8 +511,8 @@ theorem realize_sumElim_map {β : Type*} (φ : L.Formula (Unit ⊕ β)) {j k : �
 
 variable {P : Type*} [L.Structure P] {g : ∀ i, C.obj i ↪[L] P}
 
-/-- If a formula `φ(x, a)` with parameters from stage `i₀` gets no new solutions in any later
-stage, it gets no new solutions in the union. -/
+/-- For a chain indexed by a directed order: if a formula $\varphi(x, a)$ with parameters from
+stage `i₀` gets no new solutions in any later stage, it gets no new solutions in the union. -/
 theorem IsUnion.mem_range_of_realize [IsDirectedOrder ι] (hg : C.IsUnion g) {β : Type*}
     (φ : L.Formula (Unit ⊕ β)) (i₀ : ι) (a : β → C.obj i₀)
     (h : ∀ j (hj : i₀ ≤ j) (z : C.obj j),
@@ -522,9 +531,10 @@ theorem IsUnion.mem_range_of_realize [IsDirectedOrder ι] (hg : C.IsUnion g) {β
   obtain ⟨w, hw⟩ := h k hi₀k _ hz
   exact ⟨w, by rw [← hg.compat i₀ k hi₀k, hw, hg.compat]⟩
 
-/-- In a continuous chain over a well-order, if a formula `φ(x, a)` with parameters from stage
-`i₀` gets no new solutions at any successor step `p ⋖ j` after `i₀` (where the step may use that
-stage `p` has no new solutions), it gets no new solutions at any stage after `i₀`. -/
+/-- In a continuous chain over a well-order, if a formula $\varphi(x, a)$ with parameters from
+stage `i₀` gets no new solutions at any successor step $p \lessdot j$ after `i₀` (where the
+step may use that stage `p` has no new solutions), it gets no new solutions at any stage after
+`i₀`. -/
 theorem IsContinuous.mem_range_of_realize {ι : Type*} [LinearOrder ι] [WellFoundedLT ι]
     {C : ElementaryChain.{u, v, w} L ι} (hC : C.IsContinuous) {β : Type*}
     (φ : L.Formula (Unit ⊕ β)) (i₀ : ι) (a : β → C.obj i₀)
@@ -590,11 +600,11 @@ structure TransfiniteSpec (ι : Type w) where
   card_step_le : ∀ i (N : Bundled.{w} L.Structure), #N ≤ κ → #(step i N).1 ≤ κ
 
 variable (L) in
-/-- The input of a transfinite elementary chain construction whose stages keep an invariant
-`Inv`: as `TransfiniteSpec`, but the successor step need only be given on structures satisfying
-`Inv`, and must produce structures satisfying `Inv`. -/
+/-- The input of a transfinite elementary chain construction with an invariant `Inv`: as
+`TransfiniteSpec`, but the successor step need only be given on structures satisfying `Inv`, and
+must produce structures satisfying `Inv`. -/
 structure InvariantSpec (ι : Type w) where
-  /-- The invariant kept by every stage. -/
+  /-- The invariant: it holds at the start and is preserved by the step. -/
   Inv : Bundled.{w} L.Structure → Prop
   /-- The cardinal bounding every stage. -/
   κ : Cardinal.{w}
@@ -621,7 +631,8 @@ variable {ι : Type w} (I : InvariantSpec L ι)
 
 open scoped Classical in
 /-- The specification of the chain of an `InvariantSpec`: the step is the identity on
-structures that fail the invariant (which, by `InvariantSpec.build_inv`, never occur as stages). -/
+structures that fail the invariant (by `InvariantSpec.build_inv`, no stage fails it when the
+invariant is transported by isomorphisms and survives the unions at limit stages). -/
 noncomputable def toTransfiniteSpec : TransfiniteSpec L ι where
   κ := I.κ
   start := I.start
@@ -1031,8 +1042,8 @@ theorem build_isContinuous : S.build.IsContinuous := by
   obtain ⟨j, hj, hxj⟩ := key x.1 x.2
   exact ⟨j, hj, ⟨x.1, hxj⟩, rfl⟩
 
-/-- At a successor index `i` of `p`, the stage is the result of the step at `p` applied to
-stage `p`. -/
+/-- At a successor index `i` of `p`, the stage is isomorphic to the result of the step at `p`
+applied to stage `p`. -/
 noncomputable def buildSuccEquiv {p i : ι} (h : p ⋖ i) :
     (S.step p (S.build.obj p)).1 ≃[L] S.build.obj i :=
   let := rangeStructure (L := L) (succMap S i p (stage S p))
@@ -1118,8 +1129,8 @@ theorem build_inv (hiso : ∀ {N N' : Bundled.{w} L.Structure}, (N ≃[L] N') �
     exact I.step_inv _ _ _
   · exact hlim i hi fun j hj => ih j hj
 
-/-- At a successor index `i` of `p` whose stage satisfies the invariant, the stage is the result
-of the step at `p`. -/
+/-- At a successor index `i` of `p` whose stage satisfies the invariant, the stage is isomorphic
+to the result of the step at `p` applied to stage `p`. -/
 noncomputable def buildSuccEquiv {p i : ι} (h : p ⋖ i)
     (hp : I.Inv (I.toTransfiniteSpec.build.obj p)) :
     (I.step p _ hp).1 ≃[L] I.toTransfiniteSpec.build.obj i :=

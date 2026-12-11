@@ -26,14 +26,15 @@ Baldwin–Lachlan route, following N. Ramsey, *Morley's Categoricity Theorem* (U
 
 ## Main definitions
 
-* `FirstOrder.Language.defSet φ b`: the subset of `M` defined by a formula `φ(x, ȳ)` with the
-  parameters `b` substituted for `ȳ`.
+* `FirstOrder.Language.defSet φ b`: the subset of `M` defined by a formula $\varphi(x, \bar y)$
+  with the parameters `b` substituted for $\bar y$.
 * `FirstOrder.Language.ParamFormula`, `FirstOrder.Language.paramFormula`,
-  `FirstOrder.Language.paramSentence`: a formula `φ(x̄, ȳ)` of `L` with parameters `a` from `A`,
-  as data, as a formula of `L[[A]]`, and as a sentence of `L[[A]][[α]]`, the form in which it lies
-  in a complete type.
-* `FirstOrder.Language.TypesOver L A α`: the Stone space of complete `α`-types over `A ⊆ M`
-  (Marker, §4.1), and `FirstOrder.Language.tpOver L A v`, the type of `v` over `A`.
+  `FirstOrder.Language.paramSentence`: a formula $\varphi(\bar x, \bar y)$ of `L` with parameters
+  `a` from `A`, as data, as a formula of `L[[A]]`, and as a sentence of `L[[A]][[α]]`, the form in
+  which it lies in a complete type.
+* `FirstOrder.Language.TypesOver L A α`: the Stone space of complete `α`-types over
+  $A \subseteq M$ (Marker, §4.1), and `FirstOrder.Language.tpOver L A v`, the type of `v` over
+  `A`.
 * `FirstOrder.Language.Theory.CompleteType.IsIsolated`: isolated types (Ramsey, Def. 2.4).
 * `FirstOrder.Language.IsPartialElementary L A f`: partial elementary maps (Marker, §4.1), and
   `FirstOrder.Language.IsElementaryRel L G`, their graphs as relations.
@@ -50,10 +51,11 @@ Baldwin–Lachlan route, following N. Ramsey, *Morley's Categoricity Theorem* (U
   `FirstOrder.Language.isTopologicalBasis_typesWith_paramSentence`: types over `A` are determined
   by formulas with parameters from `A`, which give a basis of the Stone space.
 * `FirstOrder.Language.Theory.CompleteType.IsIsolated.exists_tpOver_eq`: isolated types over
-  `A ⊆ M` are realized in `M`.
+  $A \subseteq M$ in finitely many variables are realized in `M`.
 * `FirstOrder.Language.IsPartialElementary.exists_insert_of_isIsolated` and
   `FirstOrder.Language.IsElementaryRel.exists_insert_of_isIsolated`: partial elementary maps
-  extend at points of isolated type (Ramsey, proof of Theorem 3.5).
+  extend at points of isolated type (Ramsey, proof of Theorem 3.5, stated there for
+  $\omega$-stable `T`).
 * `FirstOrder.Language.isStronglyMinimalFormula_comp_iff`: strong minimality transfers along
   elementary embeddings.
 * `FirstOrder.Language.acl_acl`, `FirstOrder.Language.image_acl`, `FirstOrder.Language.mk_acl_le`:
@@ -88,26 +90,30 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {N : Type w'} [L.Str
 
 section DefSet
 
-/-- The subset of `M` defined by the formula `φ(x, ȳ)` with the parameters `b` for `ȳ`. The
-parameters may be indexed by any type `β`; later files mostly use `β = Fin n`. -/
+/-- The subset of `M` defined by the formula $\varphi(x, \bar y)$ with the parameters `b` for
+$\bar y$; the parameters may be indexed by any type `β`. -/
 def defSet {β : Type*} (φ : L.Formula (Unit ⊕ β)) (b : β → M) : Set M :=
   {x | φ.Realize (Sum.elim (fun _ => x) b)}
 
+/-- Membership in `defSet φ b` unfolds to the realization of `φ`. -/
 @[simp]
 theorem mem_defSet {β : Type*} {φ : L.Formula (Unit ⊕ β)} {b : β → M} {x : M} :
     x ∈ defSet φ b ↔ φ.Realize (Sum.elim (fun _ => x) b) :=
   Iff.rfl
 
+/-- The set defined by a negation is the complement. -/
 @[simp]
 theorem defSet_not {β : Type*} (φ : L.Formula (Unit ⊕ β)) (a : β → M) :
     defSet φ.not a = (defSet φ a)ᶜ :=
   Set.ext fun _ => Formula.realize_not
 
+/-- The set defined by a conjunction is the intersection. -/
 @[simp]
 theorem defSet_inf {β : Type*} (φ ψ : L.Formula (Unit ⊕ β)) (a : β → M) :
     defSet (φ ⊓ ψ) a = defSet φ a ∩ defSet ψ a :=
   Set.ext fun _ => Formula.realize_inf
 
+/-- The set defined by a disjunction is the union. -/
 @[simp]
 theorem defSet_sup {β : Type*} (φ ψ : L.Formula (Unit ⊕ β)) (a : β → M) :
     defSet (φ ⊔ ψ) a = defSet φ a ∪ defSet ψ a :=
@@ -122,25 +128,28 @@ section Params
 variable {A : Set M} {α : Type*} {n : ℕ}
 
 variable (L) in
-/-- The data of a formula `φ(x̄, ȳ)` of `L` in the variables `α ⊕ Fin n` together with a tuple of
-parameters from `A` for `ȳ`: the working currency for formulas with parameters. -/
+/-- The data of a formula $\varphi(\bar x, \bar y)$ of `L` in the variables `α ⊕ Fin n` together
+with a tuple of parameters from `A` for $\bar y$: the working currency for formulas with
+parameters. -/
 abbrev ParamFormula (A : Set M) (α : Type*) : Type _ :=
   (n : ℕ) × L.Formula (α ⊕ Fin n) × (Fin n → A)
 
-/-- The `L`-formula `φ(x̄, ȳ)` with constant symbols `a` substituted for `ȳ`, as an
-`L[[γ]]`-formula in the variables `x̄`. Usually `γ = A` is a set of parameters `A ⊆ M`. -/
+/-- The `L`-formula $\varphi(\bar x, \bar y)$ with constant symbols `a` substituted for $\bar y$, as
+an `L[[γ]]`-formula in the variables $\bar x$. Usually `γ` is a set of parameters
+$A \subseteq M$. -/
 def paramFormula {γ : Type*} (φ : L.Formula (α ⊕ Fin n)) (a : Fin n → γ) : L[[γ]].Formula α :=
   BoundedFormula.constantsVarsEquiv.symm (φ.relabel (Sum.elim Sum.inr (Sum.inl ∘ a)))
 
-/-- The `L`-formula `φ(x̄, ȳ)` with constant symbols `a` substituted for `ȳ`, as an
-`L[[γ]][[α]]`-sentence; for `γ = A ⊆ M`, the form in which it belongs to a complete type over
-`A`. -/
+/-- The `L`-formula $\varphi(\bar x, \bar y)$ with constant symbols `a` substituted for $\bar y$, as
+an `L[[γ]][[α]]`-sentence; for a set of parameters $A \subseteq M$ in place of `γ`, the form in
+which it belongs to a complete type over `A`. -/
 def paramSentence {γ : Type*} (φ : L.Formula (α ⊕ Fin n)) (a : Fin n → γ) :
     L[[γ]][[α]].Sentence :=
   Formula.equivSentence (paramFormula φ a)
 
 omit [L.Structure M] in
-/-- Realizing `paramFormula φ a` in any `L[[γ]]`-structure expanding an `L`-structure. -/
+/-- In any `L[[γ]]`-structure expanding an `L`-structure, `paramFormula φ a` holds at `v` iff `φ`
+holds at `v` with the interpretations of the constants `a` for the parameters. -/
 theorem realize_paramFormula' {γ : Type*} {N : Type*} [L.Structure N] [L[[γ]].Structure N]
     [(L.lhomWithConstants γ).IsExpansionOn N] (φ : L.Formula (α ⊕ Fin n)) (a : Fin n → γ)
     (v : α → N) :
@@ -150,6 +159,7 @@ theorem realize_paramFormula' {γ : Type*} {N : Type*} [L.Structure N] [L[[γ]].
   congr! 1
   ext (i | i) <;> rfl
 
+/-- In `M`, `paramFormula φ a` holds at `v` iff `φ` holds at `v` with the parameters `a`. -/
 @[simp]
 theorem realize_paramFormula (φ : L.Formula (α ⊕ Fin n)) (a : Fin n → A) (v : α → M) :
     (paramFormula φ a).Realize v ↔ φ.Realize (Sum.elim v (Subtype.val ∘ a)) := by
@@ -169,6 +179,8 @@ noncomputable def paramData (χ : L[[A]].Formula α) : L.ParamFormula A α :=
     fun i => (S.equivFin.symm i).1⟩
 
 omit [L.Structure M] in
+/-- In any `L[[A]]`-structure expanding an `L`-structure, the parameter formula extracted by
+`paramData` from `χ` holds exactly where `χ` does. -/
 theorem realize_paramFormula_paramData {N : Type*} [L.Structure N] [L[[A]].Structure N]
     [(L.lhomWithConstants A).IsExpansionOn N] (χ : L[[A]].Formula α) (v : α → N) :
     (paramFormula (paramData χ).2.1 (paramData χ).2.2).Realize v ↔ χ.Realize v := by
@@ -183,6 +195,7 @@ theorem realize_paramFormula_paramData {N : Type*} [L.Structure N] [L[[A]].Struc
   rintro ⟨x | x, hx⟩ <;> simp
 
 omit [L.Structure M] in
+/-- `paramSentence` commutes with negation. -/
 @[simp]
 theorem paramSentence_not {γ : Type*} {α : Type*} {n : ℕ} (φ : L.Formula (α ⊕ Fin n))
     (a : Fin n → γ) : paramSentence φ.not a = (paramSentence φ a).not :=
@@ -196,23 +209,26 @@ section Types
 
 variable (L)
 
-/-- The space of complete `α`-types over a set of parameters `A ⊆ M`: complete types of the
+/-- The space of complete `α`-types over a set of parameters $A \subseteq M$: complete types of the
 complete `L[[A]]`-theory of `M`. -/
 abbrev TypesOver (A : Set M) (α : Type*) :=
   (L[[A]].completeTheory M).CompleteType α
 
-/-- The complete type of the tuple `v` over the set of parameters `A`. -/
+/-- The complete type of the tuple `v` over the set of parameters `A`, in a nonempty structure
+`M`. -/
 def tpOver [Nonempty M] (A : Set M) {α : Type*} (v : α → M) : L.TypesOver A α :=
   (L[[A]].completeTheory M).typeOf v
 
 variable {L} {A : Set M} {α : Type*} {n : ℕ}
 
+/-- A formula with parameters lies in the type of `v` over `A` iff `v` satisfies it. -/
 @[simp]
 theorem paramSentence_mem_tpOver [Nonempty M] (φ : L.Formula (α ⊕ Fin n)) (a : Fin n → A)
     (v : α → M) :
     paramSentence φ a ∈ L.tpOver A v ↔ φ.Realize (Sum.elim v (Subtype.val ∘ a)) := by
   rw [paramSentence, tpOver, Theory.CompleteType.formula_mem_typeOf, realize_paramFormula]
 
+/-- The type of a tuple over `A` is realized in `M`. -/
 theorem tpOver_mem_realizedTypes [Nonempty M] (v : α → M) :
     L.tpOver A v ∈ (L[[A]].completeTheory M).realizedTypes M α :=
   ⟨v, rfl⟩
@@ -230,8 +246,8 @@ theorem mem_iff_paramSentence_paramData {T : L[[A]].Theory} (p : T.CompleteType 
     _root_.Equiv.symm_apply_apply, realize_paramFormula_paramData]
 
 omit [L.Structure M] in
-/-- Every sentence of `L[[A]][[α]]` is equivalent, on all complete types, to a formula of `L`
-with finitely many parameters from `A`. -/
+/-- Every sentence of `L[[A]][[α]]` is equivalent, on all complete types, to a formula of `L` with
+finitely many parameters from `A`. -/
 theorem exists_paramSentence_iff (ψ : L[[A]][[α]].Sentence) :
     ∃ (n : ℕ) (φ : L.Formula (α ⊕ Fin n)) (a : Fin n → A),
       ∀ {T : L[[A]].Theory} (p : T.CompleteType α), paramSentence φ a ∈ p ↔ ψ ∈ p :=
@@ -254,8 +270,8 @@ theorem Theory.CompleteType.ext_paramSentence {T : L[[A]].Theory} {p q : T.Compl
     rw [← mem_iff_paramSentence_paramData p, ← mem_iff_paramSentence_paramData q]
     exact h _ _ _
 
-/-- Two tuples have the same type over `A` iff they satisfy the same formulas with parameters
-from `A`. -/
+/-- In a nonempty structure, two tuples have the same type over `A` iff they satisfy the same
+formulas with parameters from `A`. -/
 theorem tpOver_eq_tpOver_iff [Nonempty M] {v w : α → M} :
     L.tpOver A v = L.tpOver A w ↔ ∀ (n : ℕ) (φ : L.Formula (α ⊕ Fin n)) (a : Fin n → A),
       φ.Realize (Sum.elim v (Subtype.val ∘ a)) ↔ φ.Realize (Sum.elim w (Subtype.val ∘ a)) := by
@@ -275,8 +291,9 @@ theorem isTopologicalBasis_typesWith_paramSentence (T : L[[A]].Theory) :
   rintro _ ⟨ψ, rfl⟩
   exact ⟨_, typesWith_paramSentence_paramData T ψ⟩
 
-/-- A complete type is isolated if it is an isolated point of the Stone space (Ramsey, Def. 2.4;
-see `Theory.CompleteType.isIsolated_iff_exists_paramSentence` for the form with an isolating
+/-- A complete type is isolated if it is an isolated point of the Stone space (Ramsey, Def. 2.4, for
+$n$-types over a parameter set in a model; see
+`Theory.CompleteType.isIsolated_iff_exists_paramSentence` for the form with an isolating
 formula). -/
 def Theory.CompleteType.IsIsolated {T : L.Theory} {α : Type*} (p : T.CompleteType α) : Prop :=
   IsOpen ({p} : Set (T.CompleteType α))
@@ -293,8 +310,8 @@ namespace ParamFormula
 
 variable {A : Set M} {α : Type*}
 
-/-- A formula `φ(x̄, ȳ)` with parameters `a` from `A` holds at `v` in a structure `N`, where the
-parameters are sent to `N` by `f : A → N`. -/
+/-- A formula $\varphi(\bar x, \bar y)$ with parameters `a` from `A` holds at `v` in a structure
+`N`, where the parameters are sent to `N` by `f : A → N`. -/
 def RealizeAlong (γ : L.ParamFormula A α) (f : A → N) (v : α → N) :
     Prop :=
   γ.2.1.Realize (Sum.elim v (f ∘ γ.2.2))
@@ -312,17 +329,20 @@ def relabelVars {β : Type*} (σ : α → β) (γ : L.ParamFormula A α) : L.Par
 def verum : L.ParamFormula A α := ⟨0, ⊤, Fin.elim0⟩
 
 
+/-- A conjunction of formulas with parameters holds iff both do. -/
 @[simp]
 theorem realizeAlong_conj (γ δ : L.ParamFormula A α) (f : A → N) (v : α → N) :
     (γ.conj δ).RealizeAlong f v ↔ γ.RealizeAlong f v ∧ δ.RealizeAlong f v := by
   simp only [RealizeAlong, conj, Formula.realize_inf, Formula.realize_relabel]
   refine and_congr ?_ ?_ <;> congr! 1 <;> ext (_ | _) <;> simp
 
+/-- The true formula holds everywhere. -/
 @[simp]
 theorem realizeAlong_verum (f : A → N) (v : α → N) :
     (verum : L.ParamFormula A α).RealizeAlong f v := by
   simp [RealizeAlong, verum]
 
+/-- Renaming the free variables along `σ` corresponds to precomposing the assignment with `σ`. -/
 @[simp]
 theorem realizeAlong_relabelVars {β : Type*} (σ : α → β) (γ : L.ParamFormula A α) (f : A → N)
     (v : β → N) : (γ.relabelVars σ).RealizeAlong f v ↔ γ.RealizeAlong f (v ∘ σ) := by
@@ -334,6 +354,7 @@ def mapParams {M' : Type*} {B : Set M'} (g : A → B) (γ : L.ParamFormula A α)
     L.ParamFormula B α :=
   ⟨γ.1, γ.2.1, g ∘ γ.2.2⟩
 
+/-- Moving the parameters along `g` corresponds to precomposing the parameter map with `g`. -/
 @[simp]
 theorem realizeAlong_mapParams {M' : Type*} {B : Set M'} (g : A → B) (γ : L.ParamFormula A α)
     (f : B → N) (v : α → N) : (γ.mapParams g).RealizeAlong f v ↔ γ.RealizeAlong (f ∘ g) v :=
@@ -345,6 +366,8 @@ theorem realizeAlong_comp_elementaryEmbedding {P : Type*} [L.Structure P] (e : N
     γ.RealizeAlong (e ∘ f) (e ∘ v) ↔ γ.RealizeAlong f v := by
   rw [RealizeAlong, RealizeAlong, ← e.map_formula, Sum.comp_elim, Function.comp_assoc]
 
+/-- A formula with parameters in finitely many variables is satisfiable iff its existential closure
+holds at the parameters. -/
 theorem exists_realizeAlong_iff_realize_iExs [Finite α] (γ : L.ParamFormula A α) (g : A → N) :
     (∃ v : α → N, γ.RealizeAlong g v) ↔
       (Formula.iExs α (γ.2.1.relabel Sum.swap)).Realize (g ∘ γ.2.2) := by
@@ -366,6 +389,7 @@ theorem exists_realizeAlong_comp_elementaryEmbedding_iff [Finite α] {P : Type*}
 noncomputable def finsetConj (s : Finset (L.ParamFormula A α)) : L.ParamFormula A α :=
   s.toList.foldr conj verum
 
+/-- The conjunction of a finite set of formulas with parameters holds iff each of them does. -/
 @[simp]
 theorem realizeAlong_finsetConj (s : Finset (L.ParamFormula A α)) (f : A → N) (v : α → N) :
     (finsetConj s).RealizeAlong f v ↔ ∀ γ ∈ s, γ.RealizeAlong f v := by
@@ -386,8 +410,8 @@ section PartialElementary
 
 variable (L)
 
-/-- A map `f : A → N` from a subset `A ⊆ M` is partial elementary if it preserves the truth of
-every formula at every finite tuple from `A`. -/
+/-- A map `f : A → N` from a subset $A \subseteq M$ is partial elementary if it preserves the truth
+of every formula at every finite tuple from `A`. -/
 def IsPartialElementary (A : Set M) (f : A → N) : Prop :=
   ∀ (n : ℕ) (φ : L.Formula (Fin n)) (a : Fin n → A),
     φ.Realize (Subtype.val ∘ a) ↔ φ.Realize (f ∘ a)
@@ -430,8 +454,8 @@ theorem comp_elementaryEmbedding (hf : L.IsPartialElementary A f) (g : N ↪ₑ[
     L.IsPartialElementary A (g ∘ f) :=
   fun n φ a => (hf n φ a).trans (g.map_formula φ (f ∘ a)).symm
 
-/-- Precomposing a partial elementary map with an elementary embedding gives a partial
-elementary map. -/
+/-- Precomposing a partial elementary map on `A` with an elementary embedding `g`, on a set `B` that
+`g` maps into `A`, gives a partial elementary map. -/
 theorem elementaryEmbedding_comp (hf : L.IsPartialElementary A f) (g : P ↪ₑ[L] M) {B : Set P}
     (hB : ∀ b ∈ B, g b ∈ A) :
     L.IsPartialElementary B (fun b => f ⟨g b, hB b b.2⟩) := by
@@ -439,14 +463,15 @@ theorem elementaryEmbedding_comp (hf : L.IsPartialElementary A f) (g : P ↪ₑ[
   rw [← g.map_formula]
   exact hf n φ (fun i => ⟨g (a i), hB _ (a i).2⟩)
 
-/-- The composition of partial elementary maps is partial elementary. -/
+/-- The composition of partial elementary maps `f` and `g` is partial elementary, when the range of
+`f` lies in the domain of `g`. -/
 theorem comp {C : Set N} {g : C → P} (hf : L.IsPartialElementary A f)
     (hg : L.IsPartialElementary C g) (hfC : ∀ a, f a ∈ C) :
     L.IsPartialElementary A (fun a => g ⟨f a, hfC a⟩) :=
   fun n φ a => (hf n φ a).trans (hg n φ (fun i => ⟨f (a i), hfC (a i)⟩))
 
-/-- The inverse of a partial elementary map, sending each point of the range to a chosen
-preimage, is partial elementary. -/
+/-- The inverse of a partial elementary map, sending each point of the range to a chosen preimage,
+is partial elementary. -/
 theorem symm (hf : L.IsPartialElementary A f) :
     L.IsPartialElementary (Set.range f) (fun y => (Classical.choose y.2 : A).1) := by
   intro n φ b
@@ -464,7 +489,7 @@ theorem of_forall_exists
   obtain ⟨B, hBA, haB, hB⟩ := h n a
   exact hB n φ (fun i => ⟨a i, haB i⟩)
 
-/-- The union of a directed family of partial elementary maps is partial elementary. -/
+/-- The union of a nonempty directed family of partial elementary maps is partial elementary. -/
 theorem iUnion {ι : Type*} [Nonempty ι] {B : ι → Set M} (hB : Directed (· ⊆ ·) B)
     {f : (⋃ i, B i) → N} (hf : ∀ i, L.IsPartialElementary (B i) (f ∘ Set.inclusion
       (Set.subset_iUnion B i))) :
@@ -598,7 +623,8 @@ theorem isIsolated_iff_exists_paramSentence {A : Set M} {T : L[[A]].Theory} {α 
   · rintro ⟨n, φ, a, hp, h⟩
     exact ⟨_, hp, h⟩
 
-/-- An isolated type over `A ⊆ M` in finitely many variables is realized in `M`. -/
+/-- An isolated type over $A \subseteq M$ in finitely many variables is realized in the nonempty
+structure `M`. -/
 theorem IsIsolated.exists_tpOver_eq [Nonempty M] {A : Set M} {α : Type*} [Finite α]
     {p : L.TypesOver A α} (hp : p.IsIsolated) : ∃ v : α → M, L.tpOver A v = p := by
   obtain ⟨n, φ, a, hφ, huniq⟩ := isIsolated_iff_exists_paramSentence.1 hp
@@ -665,9 +691,9 @@ private theorem IsPartialElementary.exists_extendPoint_of_isIsolated [Nonempty M
   ext (_ | _) <;> rfl
 
 
-/-- **Extension at an isolated type** (Ramsey, proof of Theorem 3.5). If `f : A → N` is partial
-elementary and the type of `b` over `A` is isolated, then `f` extends to a partial elementary map
-on `insert b A`. -/
+/-- **Extension at an isolated type** (Ramsey, proof of Theorem 3.5, stated there for
+$\omega$-stable `T`). If `f : A → N` is partial elementary and the type of `b` over `A` is isolated,
+then `f` extends to a partial elementary map on `insert b A`. -/
 theorem IsPartialElementary.exists_insert_of_isIsolated [Nonempty M] {A : Set M}
     {f : A → N} (hf : L.IsPartialElementary A f) {b : M}
     (hb : (L.tpOver A (fun _ : Unit => b)).IsIsolated) :
@@ -676,8 +702,8 @@ theorem IsPartialElementary.exists_insert_of_isIsolated [Nonempty M] {A : Set M}
   obtain ⟨c, hc⟩ := hf.exists_extendPoint_of_isIsolated hb
   exact ⟨_, hc, fun a => extendPoint_of_mem f b c a.2⟩
 
-/-- If `φ(x̄, a)` implies `ψ(x̄, b)` in `M`, then every complete type over `A` containing
-`φ(x̄, a)` contains `ψ(x̄, b)`. -/
+/-- In finitely many variables $\bar x$: if $\varphi(\bar x, a)$ implies $\psi(\bar x, b)$ in `M`,
+then every complete type over `A` containing $\varphi(\bar x, a)$ contains $\psi(\bar x, b)$. -/
 theorem paramSentence_mem_of_forall_imp {A : Set M} {α : Type*} [Finite α]
     {n m : ℕ} (φ : L.Formula (α ⊕ Fin n)) (a : Fin n → A) (ψ : L.Formula (α ⊕ Fin m))
     (b : Fin m → A)
@@ -710,8 +736,9 @@ theorem paramSentence_mem_of_forall_imp {A : Set M} {α : Type*} [Finite α]
   have := hw (by convert hφ using 2; ext (_ | _) <;> simp [c])
   convert this using 2; ext (_ | _) <;> simp [c]
 
-/-- The type of `v` over `A` is isolated iff some formula with parameters from `A` satisfied by
-`v` is satisfied only by tuples of the same type over `A`. -/
+/-- For a tuple `v` in finitely many variables (in a nonempty structure): the type of `v` over `A`
+is isolated iff some formula with parameters from `A` satisfied by `v` is satisfied only by tuples
+of the same type over `A`. -/
 theorem isIsolated_tpOver_iff [Nonempty M] {A : Set M} {α : Type*} [Finite α] (v : α → M) :
     (L.tpOver A v).IsIsolated ↔ ∃ (n : ℕ) (φ : L.Formula (α ⊕ Fin n)) (a : Fin n → A),
       φ.Realize (Sum.elim v (Subtype.val ∘ a)) ∧
@@ -738,8 +765,8 @@ theorem isIsolated_tpOver_iff [Nonempty M] {A : Set M} {α : Type*} [Finite α] 
     rw [paramSentence_not, Theory.CompleteType.not_mem_iff] at h1
     exact h1 hq'
 
-/-- Partial elementary maps preserve and reflect equality of types over subsets of their domain,
-for tuples from the domain in finitely many variables. -/
+/-- Partial elementary maps between nonempty structures preserve and reflect equality of types over
+subsets of their domain, for tuples from the domain in finitely many variables. -/
 theorem IsPartialElementary.tpOver_eq_iff [Nonempty M] [Nonempty N] {B : Set M} {f : B → N}
     (hf : L.IsPartialElementary B f) {A : Set M} (hA : A ⊆ B) {α : Type*} [Finite α]
     (v w : α → B) :
@@ -764,8 +791,8 @@ theorem IsPartialElementary.tpOver_eq_iff [Nonempty M] [Nonempty N] {B : Set M} 
     rw [key, key]
     exact h n φ (fun i => ⟨f (Set.inclusion hA (a i)), Set.mem_range_self _⟩)
 
-/-- Partial elementary maps preserve and reflect isolation of types over subsets of their domain,
-for tuples from the domain in finitely many variables. -/
+/-- Partial elementary maps between nonempty structures preserve and reflect isolation of types over
+subsets of their domain, for tuples from the domain in finitely many variables. -/
 theorem IsPartialElementary.isIsolated_tpOver_iff [Nonempty M] [Nonempty N] {B : Set M}
     {f : B → N} (hf : L.IsPartialElementary B f) {A : Set M} (hA : A ⊆ B) {α : Type*}
     [Finite α] (v : α → B) :
@@ -846,6 +873,7 @@ noncomputable def Embedding.equivOfSurjective (f : M ↪[L] N) (hf : Function.Su
   map_fun' g x := f.map_fun g x
   map_rel' r x := f.map_rel r x
 
+/-- `Embedding.equivOfSurjective` agrees with the embedding. -/
 @[simp]
 theorem Embedding.equivOfSurjective_apply (f : M ↪[L] N) (hf : Function.Surjective f) (x : M) :
     f.equivOfSurjective hf x = f x :=
@@ -856,6 +884,7 @@ noncomputable def ElementaryEmbedding.equivOfSurjective (f : M ↪ₑ[L] N)
     (hf : Function.Surjective f) : M ≃[L] N :=
   f.toEmbedding.equivOfSurjective hf
 
+/-- `ElementaryEmbedding.equivOfSurjective` agrees with the elementary embedding. -/
 @[simp]
 theorem ElementaryEmbedding.equivOfSurjective_apply (f : M ↪ₑ[L] N)
     (hf : Function.Surjective f) (x : M) : f.equivOfSurjective hf x = f x :=
@@ -868,10 +897,10 @@ end EquivOfSurjective
 section ElementaryRel
 
 variable (L) in
-/-- A relation `G ⊆ M × N` is elementary if related finite tuples satisfy the same formulas. Such
-a relation is the graph of a partial elementary map (see
-`IsElementaryRel.exists_isPartialElementary` and `isElementaryRel_range_iff`); the symmetric form
-is convenient for extending maps point by point, for unions of chains and for inverting maps. -/
+/-- A relation $G \subseteq M \times N$ is elementary if related finite tuples satisfy the same
+formulas. Such a relation is the graph of a partial elementary map (see
+`IsElementaryRel.exists_isPartialElementary` and `isElementaryRel_range_iff`); the symmetric form is
+convenient for extending maps point by point, for unions of chains and for inverting maps. -/
 def IsElementaryRel (G : Set (M × N)) : Prop :=
   ∀ (n : ℕ) (φ : L.Formula (Fin n)) (t : Fin n → M × N), (∀ k, t k ∈ G) →
     (φ.Realize (Prod.fst ∘ t) ↔ φ.Realize (Prod.snd ∘ t))
@@ -880,7 +909,8 @@ namespace IsElementaryRel
 
 variable {G G' : Set (M × N)}
 
-/-- Related tuples indexed by any finite type satisfy the same formulas. -/
+/-- Tuples related by an elementary relation, indexed by any finite type, satisfy the same
+formulas. -/
 theorem realize_iff (hG : L.IsElementaryRel G) {β : Type*} [Finite β] (φ : L.Formula β)
     (t : β → M × N) (ht : ∀ j, t j ∈ G) :
     φ.Realize (Prod.fst ∘ t) ↔ φ.Realize (Prod.snd ∘ t) := by
@@ -897,7 +927,7 @@ theorem mono (hG : L.IsElementaryRel G) (h : G' ⊆ G) : L.IsElementaryRel G' :=
 theorem swap (hG : L.IsElementaryRel G) : L.IsElementaryRel (Prod.swap ⁻¹' G) :=
   fun n φ t ht => (hG n φ (Prod.swap ∘ t) ht).symm
 
-/-- The union of a directed family of elementary relations is elementary. -/
+/-- The union of a nonempty directed family of elementary relations is elementary. -/
 theorem iUnion {ι : Type*} [Nonempty ι] {G : ι → Set (M × N)} (hd : Directed (· ⊆ ·) G)
     (hG : ∀ i, L.IsElementaryRel (G i)) : L.IsElementaryRel (⋃ i, G i) := by
   intro n φ t ht
@@ -977,8 +1007,9 @@ theorem insert_of_forall {x : M} {y : N}
   rw [h1, h2, ← Formula.realize_relabel, ← Formula.realize_relabel]
   exact hβ _ t' fun i => i.2
 
-/-- **One-point extension at an isolated type** (Ramsey, proof of Theorem 3.5): an elementary
-relation extends to an element of `M` whose type over the domain of the relation is isolated. -/
+/-- **One-point extension at an isolated type** (Ramsey, proof of Theorem 3.5, stated there for
+$\omega$-stable `T`): an elementary relation extends to an element of `M` whose type over the domain
+of the relation is isolated. -/
 theorem exists_insert_of_isIsolated [Nonempty M] (hG : L.IsElementaryRel G) {m : M}
     (hm : (L.tpOver (Prod.fst '' G) (fun _ : Unit => m)).IsIsolated) :
     ∃ y : N, L.IsElementaryRel (insert (m, y) G) := by
@@ -1037,8 +1068,8 @@ end ElementaryRel
 
 section Diagram
 
-/-- In a model `N` of the complete `L[[A]]`-theory of `M`, the interpretation of the constants
-is a partial elementary map from `A`. -/
+/-- In a model `N` of the complete `L[[A]]`-theory of `M`, the interpretation of the constants is a
+partial elementary map from `A`. -/
 theorem isPartialElementary_con_of_model {A : Set M} {N : Type*} [L.Structure N]
     [L[[A]].Structure N] [(L.lhomWithConstants A).IsExpansionOn N]
     [N ⊨ L[[A]].completeTheory M] : L.IsPartialElementary A (fun a => (L.con a : N)) := by
@@ -1063,6 +1094,7 @@ def IsPartialElementary.toElementaryEmbedding {f : ↥(univ : Set M) → N}
   toFun x := f ⟨x, mem_univ x⟩
   map_formula' {_} φ x := (hf _ φ (fun i => ⟨x i, mem_univ _⟩)).symm
 
+/-- `IsPartialElementary.toElementaryEmbedding` agrees with the map. -/
 @[simp]
 theorem IsPartialElementary.toElementaryEmbedding_apply {f : ↥(univ : Set M) → N}
     (hf : L.IsPartialElementary univ f) (x : M) : hf.toElementaryEmbedding x = f ⟨x, mem_univ x⟩ :=
@@ -1078,25 +1110,28 @@ convention loses nothing for countable languages. -/
 
 namespace Theory
 
-/-- A theory is `ω`-stable if in each of its models in `Type` there are only countably many
-complete `n`-types over each countable set of parameters (Ramsey, Def. 3.2). The language is in
-`Language.{0, 0}`, so models in `Type` are as general as any. -/
+/-- A theory is $\omega$-stable if in each of its models in `Type` there are only countably many
+complete $n$-types over each countable set of parameters (Ramsey, Def. 3.2, for complete theories in
+a countable language). The language is in `Language.{0, 0}`, so models in `Type` are as general as
+any. -/
 def OmegaStable {L : Language.{0, 0}} (T : L.Theory) : Prop :=
   ∀ (M : Type) [L.Structure M] [M ⊨ T] (A : Set M), A.Countable →
     ∀ n : ℕ, #(L.TypesOver A (Fin n)) ≤ ℵ₀
 
-/-- A Vaughtian pair for `T` (Ramsey, Def. 4.2): models `M` and `N` of `T` in `Type`, a proper
-elementary extension `j : M ↪ₑ[L] N`, and an infinite set `φ(M, a)` defined with parameters in
-`M` that does not grow in `N`. The formula has one free variable `x`; by projection this is
-equivalent to the source's form with a tuple of free variables. -/
+/-- A Vaughtian pair for `T` (Ramsey, Def. 4.2, for complete theories in a countable language):
+models `M` and `N` of `T` in `Type`, a proper elementary extension `j : M ↪ₑ[L] N`, and an infinite
+set $\varphi(M, a)$ defined with parameters in `M` that does not grow in `N`. The formula has one
+free variable $x$; by projection this is equivalent to the source's form with a tuple of free
+variables. -/
 def HasVaughtianPair {L : Language.{0, 0}} (T : L.Theory) : Prop :=
   ∃ (M N : Type) (_ : L.Structure M) (_ : L.Structure N) (_ : M ⊨ T) (_ : N ⊨ T)
     (j : M ↪ₑ[L] N) (n : ℕ) (φ : L.Formula (Unit ⊕ Fin n)) (a : Fin n → M),
     ¬ Function.Surjective j ∧ (defSet φ a).Infinite ∧ defSet φ (j ∘ a) ⊆ Set.range j
 
-/-- A `(κ, μ)`-model of `T` (after Ramsey, Def. 4.1): a model of `T` in `Type` of cardinality `κ`
-with a set of cardinality `μ` defined by a formula in one free variable with parameters. Unlike
-the source, the definable set may use parameters, and no inequality `κ > μ ≥ ℵ₀` is imposed. -/
+/-- A $(\kappa, \mu)$-model of `T` (after Ramsey, Def. 4.1): a model of `T` in `Type` of cardinality
+$\kappa$ with a set of cardinality $\mu$ defined by a formula in one free variable with parameters.
+Unlike the source, the definable set may use parameters, the formula has one free variable, and no
+inequality $\kappa > \mu \ge \aleph_0$ is imposed. -/
 def HasTwoCardinalModel {L : Language.{0, 0}} (T : L.Theory) (κ μ : Cardinal.{0}) : Prop :=
   ∃ (M : Type) (_ : L.Structure M) (_ : M ⊨ T) (n : ℕ) (φ : L.Formula (Unit ⊕ Fin n))
     (a : Fin n → M), #M = κ ∧ #(defSet φ a) = μ
@@ -1106,24 +1141,24 @@ end Theory
 /-! ### Saturation, minimality, algebraic closure, primality -/
 
 variable (L) in
-/-- `M` is `ℵ₁`-saturated: every complete `1`-type over a countable set of parameters is
-realized in `M`. One-types suffice: by a standard induction this is equivalent to realizing all
-complete `n`-types over countable sets. -/
+/-- `M` is $\aleph_1$-saturated: every complete $1$-type over a countable set of parameters is
+realized in `M`. -/
 def IsAleph1Saturated (M : Type w) [L.Structure M] [Nonempty M] : Prop :=
   ∀ A : Set M, A.Countable → ∀ p : L.TypesOver A Unit, ∃ b : M, L.tpOver A (fun _ => b) = p
 
-/-- The formula `φ(x, a)` is minimal in `M` (Ramsey, Def. 6.1): it defines an infinite set all of
-whose definable subsets are finite or cofinite in it. The formula has one free variable `x`, as
-in the source. -/
+/-- The formula $\varphi(x, a)$ is minimal in `M` (Ramsey, Def. 6.1): it defines an infinite set all
+of whose definable subsets are finite or cofinite in it. The formula has one free variable $x$; the
+source states the definition for definable subsets of $M^n$. -/
 def IsMinimalFormula {n : ℕ} (φ : L.Formula (Unit ⊕ Fin n)) (a : Fin n → M) : Prop :=
   (defSet φ a).Infinite ∧ ∀ (m : ℕ) (ψ : L.Formula (Unit ⊕ Fin m)) (b : Fin m → M),
     (defSet φ a ∩ defSet ψ b).Finite ∨ (defSet φ a \ defSet ψ b).Finite
 
-/-- The formula `φ(x, a)` is strongly minimal in `M`, in the uniform form: it defines an infinite
-set, and for every formula `ψ(x, z̄)` there is a bound `k` such that for every parameter tuple `b`,
-either `φ(M, a) ∩ ψ(M, b)` or `φ(M, a) \ ψ(M, b)` is finite with at most `k` elements.
+/-- The formula $\varphi(x, a)$ is strongly minimal in `M`, in the uniform form: it defines an
+infinite set, and for every formula $\psi(x, \bar z)$ there is a bound $k$ such that for every
+parameter tuple $b$, either $\varphi(M, a) \cap \psi(M, b)$ or $\varphi(M, a) \setminus \psi(M, b)$
+is finite with at most $k$ elements.
 
-Ramsey (just before Def. 6.2) calls `φ(x, a)` strongly minimal if it is minimal in every
+Ramsey (just before Def. 6.2) calls $\varphi(x, a)$ strongly minimal if it is minimal in every
 elementary extension of `M`. The uniform form implies this
 (`IsStronglyMinimalFormula.isMinimalFormula_comp`); the converse, by an ultrapower argument, is
 proved in `MathlibExt.ModelTheory.Morley.UniformFiniteness`. -/
@@ -1133,15 +1168,15 @@ def IsStronglyMinimalFormula {n : ℕ} (φ : L.Formula (Unit ⊕ Fin n)) (a : Fi
       ((defSet φ a \ defSet ψ b).Finite ∧ (defSet φ a \ defSet ψ b).ncard ≤ k)
 
 variable (L) in
-/-- The algebraic closure of `A ⊆ M` (Ramsey, Def. 6.2): the points of `M` lying in some finite set
-defined with parameters from `A`. -/
+/-- The algebraic closure of $A \subseteq M$ (Ramsey, Def. 6.2): the points of `M` lying in some
+finite set defined with parameters from `A`. -/
 def acl (A : Set M) : Set M :=
   {x | ∃ (n : ℕ) (ψ : L.Formula (Unit ⊕ Fin n)) (a : Fin n → A),
     x ∈ defSet ψ (Subtype.val ∘ a) ∧ (defSet ψ (Subtype.val ∘ a)).Finite}
 
 variable (L) in
-/-- `M` is prime over `A ⊆ M` (Ramsey, Def. 3.1): every partial elementary map from `A` into a
-structure `N` extends to an elementary embedding of `M` into `N`. The targets `N` range over the
+/-- `M` is prime over $A \subseteq M$ (Ramsey, Def. 3.1): every partial elementary map from `A` into
+a structure `N` extends to an elementary embedding of `M` into `N`. The targets `N` range over the
 universe of `M`. -/
 def IsPrimeOver (A : Set M) : Prop :=
   ∀ (N : Type w) [L.Structure N] (f : A → N), L.IsPartialElementary A f →
@@ -1152,9 +1187,10 @@ def IsPrimeOver (A : Set M) : Prop :=
 
 section Counting
 
-/-- The formula `∃≥k x, θ(x, ȳ)`: there are at least `k` distinct elements `x` with `θ(x, ȳ)`.
-It is `∃ x₀ … x_{k-1}, (⋀_{i ≠ j} xᵢ ≠ xⱼ) ∧ ⋀ᵢ θ(xᵢ, ȳ)`, the version of Mathlib's
-`FirstOrder.Language.Sentence.cardGe` relativized to `θ`. -/
+/-- The formula $\exists^{\ge k} x\, \theta(x, \bar y)$: there are at least $k$ distinct elements
+$x$ with $\theta(x, \bar y)$. It says that there are $x_0, \dots, x_{k-1}$ with
+$\bigwedge_{i \neq j} x_i \neq x_j$ and $\bigwedge_i \theta(x_i, \bar y)$; it is the version of
+Mathlib's `FirstOrder.Language.Sentence.cardGe` relativized to `θ`. -/
 noncomputable def Formula.cardGe {β : Type*} (k : ℕ) (θ : L.Formula (Unit ⊕ β)) :
     L.Formula β :=
   Formula.iExs (Fin k)
@@ -1162,7 +1198,8 @@ noncomputable def Formula.cardGe {β : Type*} (k : ℕ) (θ : L.Formula (Unit �
         ∼((Term.var (Sum.inr p.1.1)).equal (Term.var (Sum.inr p.1.2)))) ⊓
       Formula.iInf fun i : Fin k => θ.relabel (Sum.elim (fun _ => Sum.inr i) Sum.inl))
 
-/-- `∃≥k x, θ(x, v)` holds iff the set defined by `θ(x, v)` has at least `k` elements. -/
+/-- $\exists^{\ge k} x\, \theta(x, v)$ holds iff the set defined by $\theta(x, v)$ has at least $k$
+elements. -/
 @[simp]
 theorem Formula.realize_cardGe {β : Type*} {k : ℕ} {θ : L.Formula (Unit ⊕ β)}
     {v : β → M} :
@@ -1192,15 +1229,12 @@ theorem mem_defSet_comp_iff (j : M ↪ₑ[L] N) {x : M} :
   rw [mem_defSet, mem_defSet, ← j.map_formula, Sum.comp_elim]
   rfl
 
-/-- An elementary embedding maps a definable set into the set defined with the image
-parameters. -/
+/-- An elementary embedding maps a definable set into the set defined with the image parameters. -/
 theorem image_defSet_subset (j : M ↪ₑ[L] N) : j '' defSet φ a ⊆ defSet φ (j ∘ a) := by
   rintro _ ⟨x, hx, rfl⟩
   exact (mem_defSet_comp_iff j).2 hx
 
-/-- An elementary embedding preserves the size of a definable set, as an extended natural:
-for each `k`, "there are at least `k` solutions" is a first-order statement in the
-parameters. -/
+/-- An elementary embedding preserves the size of a definable set, as an extended natural. -/
 theorem encard_defSet_comp (j : M ↪ₑ[L] N) : (defSet φ (j ∘ a)).encard = (defSet φ a).encard := by
   have key : ∀ k : ℕ, (k : ℕ∞) ≤ (defSet φ (j ∘ a)).encard ↔ (k : ℕ∞) ≤ (defSet φ a).encard :=
     fun k => by
@@ -1254,7 +1288,7 @@ theorem IsStronglyMinimalFormula.isMinimalFormula (h : IsStronglyMinimalFormula 
     IsMinimalFormula φ a :=
   ⟨h.1, fun m ψ b => (h.2 m ψ).elim fun _ hk => (hk b).imp And.left And.left⟩
 
-/-- Strong minimality with the uniform bound phrased through `Set.encard`. -/
+/-- `IsStronglyMinimalFormula` with each uniform bound stated through `Set.encard`. -/
 theorem isStronglyMinimalFormula_iff_encard :
     IsStronglyMinimalFormula φ a ↔ (defSet φ a).Infinite ∧
       ∀ (m : ℕ) (ψ : L.Formula (Unit ⊕ Fin m)), ∃ k : ℕ, ∀ b : Fin m → M,
@@ -1266,8 +1300,9 @@ private theorem not_natCast_add_one_le_iff {s : Set M} {k : ℕ} :
     ¬ ((k + 1 : ℕ) : ℕ∞) ≤ s.encard ↔ s.encard ≤ k := by
   rw [not_le, Nat.cast_add, Nat.cast_one, ENat.lt_add_one_iff (ENat.natCast_ne_top k)]
 
-/-- The formula in the parameters `ȳ` of `φ(x, ȳ)` saying that for every `z̄`, at most `k`
-elements satisfy `φ(x, ȳ) ∧ ψ(x, z̄)` or at most `k` elements satisfy `φ(x, ȳ) ∧ ¬ψ(x, z̄)`. -/
+/-- The formula in the parameters $\bar y$ of $\varphi(x, \bar y)$ saying that for every $\bar z$,
+at most $k$ elements satisfy $\varphi(x, \bar y) \land \psi(x, \bar z)$ or at most $k$ elements
+satisfy $\varphi(x, \bar y) \land \neg\psi(x, \bar z)$. -/
 noncomputable def uniformBoundFormula (φ : L.Formula (Unit ⊕ Fin n)) {m : ℕ}
     (ψ : L.Formula (Unit ⊕ Fin m)) (k : ℕ) : L.Formula (Fin n) :=
   let φ' : L.Formula (Unit ⊕ (Fin n ⊕ Fin m)) := φ.relabel (Sum.map id Sum.inl)
@@ -1275,8 +1310,9 @@ noncomputable def uniformBoundFormula (φ : L.Formula (Unit ⊕ Fin n)) {m : ℕ
   Formula.iAlls (Fin m)
     (∼((φ' ⊓ ψ').cardGe (k + 1)) ⊔ ∼((φ' ⊓ ∼ψ').cardGe (k + 1)))
 
-/-- `uniformBoundFormula φ ψ k` holds at `ā` iff for every `b̄`, `φ(M, ā) ∩ ψ(M, b̄)` or
-`φ(M, ā) \ ψ(M, b̄)` has at most `k` elements. -/
+/-- `uniformBoundFormula φ ψ k` holds at $\bar a$ iff for every $\bar b$,
+$\varphi(M, \bar a) \cap \psi(M, \bar b)$ or $\varphi(M, \bar a) \setminus \psi(M, \bar b)$ has at
+most $k$ elements. -/
 theorem realize_uniformBoundFormula {m : ℕ} {ψ : L.Formula (Unit ⊕ Fin m)} {k : ℕ} :
     (uniformBoundFormula φ ψ k).Realize a ↔ ∀ b : Fin m → M,
       (defSet φ a ∩ defSet ψ b).encard ≤ k ∨ (defSet φ a \ defSet ψ b).encard ≤ k := by
@@ -1287,8 +1323,9 @@ theorem realize_uniformBoundFormula {m : ℕ} {ψ : L.Formula (Unit ⊕ Fin m)} 
     Formula.realize_inf, Formula.realize_not, Formula.realize_relabel] <;>
     congr! 3 <;> ext (_ | _) <;> rfl
 
-/-- Strong minimality of `φ(x, ā)` transfers along elementary embeddings in both directions:
-the infinitude of `φ(M, ā)` and each uniform bound are first-order properties of `ā`. -/
+/-- Strong minimality of $\varphi(x, \bar a)$ transfers along elementary embeddings in both
+directions: the infinitude of $\varphi(M, \bar a)$ and each uniform bound are determined by the type
+of $\bar a$. -/
 theorem isStronglyMinimalFormula_comp_iff (j : M ↪ₑ[L] N) :
     IsStronglyMinimalFormula φ (j ∘ a) ↔ IsStronglyMinimalFormula φ a := by
   simp only [isStronglyMinimalFormula_iff_encard, infinite_defSet_comp_iff,
@@ -1308,7 +1345,8 @@ section Acl
 
 variable {A B : Set M}
 
-/-- Membership in the algebraic closure, with the parameters indexed by any finite type. -/
+/-- A point lies in the algebraic closure of `A` iff it lies in a finite set defined with parameters
+from `A` indexed by some finite type. -/
 theorem mem_acl_iff_exists_finite_index {x : M} :
     x ∈ L.acl A ↔ ∃ (ι : Type) (_ : Finite ι) (ψ : L.Formula (Unit ⊕ ι)) (a : ι → A),
       ψ.Realize (Sum.elim (fun _ => x) (Subtype.val ∘ a)) ∧
@@ -1338,9 +1376,7 @@ theorem acl_mono (h : A ⊆ B) : L.acl A ⊆ L.acl B := by
   rintro x ⟨n, ψ, a, hx, hfin⟩
   exact ⟨n, ψ, Set.inclusion h ∘ a, hx, hfin⟩
 
-/-- The algebraic closure is idempotent: if `x` lies in a finite set `ψ(M, b̄)` of size `k` and
-each `bᵢ` lies in a finite set `θᵢ(M, āᵢ)` with `āᵢ` from `A`, then `x` lies in the set
-`∃ ȳ, ⋀ᵢ θᵢ(yᵢ, āᵢ) ∧ ψ(x, ȳ) ∧ ¬∃≥(k+1) z, ψ(z, ȳ)`, which is defined over `A` and finite. -/
+/-- The algebraic closure is idempotent. -/
 theorem acl_acl : L.acl (L.acl A) = L.acl A := by
   refine Set.Subset.antisymm ?_ subset_acl
   rintro x ⟨m, ψ, b, hx, hfin⟩
@@ -1409,7 +1445,7 @@ universe u'
 variable {A : Set M} {α : Type u'}
 
 omit [L.Structure M] in
-/-- For a countable language and countably many free variables, there are at most `ℵ₀ + |A|`
+/-- For a countable language and countably many free variables, there are at most $\aleph_0 + |A|$
 formulas with parameters from `A`. -/
 theorem mk_paramFormula_le (hL : L.card ≤ ℵ₀) [Countable α] :
     #(L.ParamFormula A α) ≤ Cardinal.lift.{max u v u'} (ℵ₀ + #A) := by
@@ -1430,8 +1466,8 @@ theorem mk_paramFormula_le (hL : L.card ≤ ℵ₀) [Countable α] :
           exact Cardinal.mk_list_le_max _
     _ = _ := Cardinal.aleph0_mul_eq (by simp)
 
-/-- For a countable language and countably many free variables, there are at most `2 ^ (ℵ₀ + |A|)`
-complete types over `A`: a type is determined by the formulas with parameters it contains. -/
+/-- For a countable language and countably many free variables, there are at most
+$2^{\aleph_0 + |A|}$ complete types over `A`. -/
 theorem mk_typesOver_le (hL : L.card ≤ ℵ₀) [Countable α] :
     #(L.TypesOver A α) ≤ 2 ^ Cardinal.lift.{max u v u'} (ℵ₀ + #A) := by
   let f : L.TypesOver A α → Set (L.ParamFormula A α) :=
@@ -1442,7 +1478,7 @@ theorem mk_typesOver_le (hL : L.card ≤ ℵ₀) [Countable α] :
   rw [Cardinal.mk_set]
   exact Cardinal.power_le_power_left two_ne_zero (mk_paramFormula_le hL)
 
-/-- For a countable language, the algebraic closure of `A` has at most `ℵ₀ + |A|` elements. -/
+/-- For a countable language, the algebraic closure of `A` has at most $\aleph_0 + |A|$ elements. -/
 theorem mk_acl_le (hL : L.card ≤ ℵ₀) : #(L.acl A) ≤ ℵ₀ + #A := by
   let S : L.ParamFormula A Unit → Set M := fun p =>
     {x | x ∈ defSet p.2.1 (Subtype.val ∘ p.2.2) ∧ (defSet p.2.1 (Subtype.val ∘ p.2.2)).Finite}
@@ -1466,8 +1502,7 @@ end Card
 
 /-! ### Type spaces in different variables -/
 
-/-- An injection of variables gives an injection of type spaces: types are realized in models,
-and a realization can be re-indexed. -/
+/-- An injection of variables gives an injection of type spaces. -/
 theorem Theory.CompleteType.exists_injective_of_injective {T : L.Theory} {α : Type*}
     {β : Type*} {g : α → β} (hg : Function.Injective g) :
     ∃ F : T.CompleteType α → T.CompleteType β, Function.Injective F := by
@@ -1492,14 +1527,14 @@ theorem Theory.CompleteType.exists_injective_of_injective {T : L.Theory} {α : T
   simp only at hpq
   rw [hpq]
 
-/-- An injection of variables bounds the number of complete types. -/
+/-- For variables in one universe, an injection of variables bounds the number of complete types. -/
 theorem Theory.CompleteType.mk_le_of_injective {T : L.Theory} {α β : Type w''} {g : α → β}
     (hg : Function.Injective g) : #(T.CompleteType α) ≤ #(T.CompleteType β) :=
   let ⟨_, hF⟩ := exists_injective_of_injective (T := T) hg
   Cardinal.mk_le_of_injective hF
 
-/-- In an `ω`-stable theory there are only countably many types over a countable set in any finite
-set of variables. -/
+/-- In an $\omega$-stable theory there are only countably many types over a countable set in any
+finite set of variables (for a model `M` and variables in `Type`). -/
 theorem Theory.OmegaStable.mk_typesOver_le {L : Language.{0, 0}} {T : L.Theory}
     (h : T.OmegaStable) (M : Type)
     [L.Structure M] [M ⊨ T] (A : Set M) (hA : A.Countable) (α : Type) [Finite α] :
@@ -1509,8 +1544,10 @@ theorem Theory.OmegaStable.mk_typesOver_le {L : Language.{0, 0}} {T : L.Theory}
 
 /-! ### Downward Löwenheim–Skolem -/
 
-/-- **Downward Löwenheim–Skolem** with an upper bound only: a set of size at most `κ` lies in an
-elementary substructure of size at most `κ`. -/
+/-- **Downward Löwenheim–Skolem** with an upper bound only: for an infinite cardinal $\kappa$ at
+least the cardinality of the language, a set of size at most $\kappa$ lies in an elementary
+substructure of size at most $\kappa$ (for a language in `Language.{0, 0}` and a structure in
+`Type`). -/
 theorem exists_elementarySubstructure_card_le_of_subset {L : Language.{0, 0}} {N : Type}
     [L.Structure N] (s : Set N)
     {κ : Cardinal.{0}} (hκ : ℵ₀ ≤ κ) (hs : #s ≤ κ) (hL : L.card ≤ κ) :
@@ -1525,7 +1562,8 @@ theorem exists_elementarySubstructure_card_le_of_subset {L : Language.{0, 0}} {N
 
 /-! ### Prime models over the empty set -/
 
-/-- A model of a complete theory that is prime over `∅` embeds elementarily into every model. -/
+/-- A nonempty model of a complete theory that is prime over $\emptyset$ embeds elementarily into
+every nonempty model in its universe. -/
 theorem IsPrimeOver.nonempty_elementaryEmbedding {T : L.Theory} (hT : T.IsComplete) [M ⊨ T]
     [Nonempty M] (h : L.IsPrimeOver (∅ : Set M)) (N : Type w) [L.Structure N] [N ⊨ T]
     [Nonempty N] : Nonempty (M ↪ₑ[L] N) := by
@@ -1547,13 +1585,14 @@ theorem card_le_aleph0_iff :
   · rintro ⟨_, _⟩
     infer_instance
 
-/-- Infinitude of all bundled models of `T` applies to every model in the same universe. -/
+/-- Infinitude of all bundled models of `T` applies to every nonempty model in the same universe. -/
 theorem Theory.infinite_of_forall_modelType {T : L.Theory}
     (hInf : ∀ M : T.ModelType.{u, v, w}, Infinite M) (M : Type w) [L.Structure M] [M ⊨ T]
     [Nonempty M] : Infinite M :=
   hInf (Theory.ModelType.of T M)
 
-/-- Categoricity in `κ` gives an isomorphism between any two models of cardinality `κ`. -/
+/-- Categoricity in $\kappa$ gives an isomorphism between any two nonempty models of cardinality
+$\kappa$. -/
 theorem _root_.Cardinal.Categorical.nonempty_equiv_of_mk_eq {T : L.Theory} {κ : Cardinal.{w}}
     (h : κ.Categorical T) (M N : Type w) [L.Structure M] [L.Structure N] [M ⊨ T] [N ⊨ T]
     [Nonempty M] [Nonempty N] (hM : #M = κ) (hN : #N = κ) : Nonempty (M ≃[L] N) :=

@@ -15,12 +15,12 @@ import MathlibExt.ModelTheory.Morley.Stability
 import Mathlib.ModelTheory.Skolem
 
 /-!
-# Two-cardinal models of `ω`-stable theories
+# Two-cardinal models of $\omega$-stable theories
 
-This file proves that an `ω`-stable theory in a countable language with an `(ℵ₁, ℵ₀)`-model has a
-`(κ, ℵ₀)`-model for every `κ ≥ ℵ₁`, following N. Ramsey, *Morley's Categoricity Theorem*
-(UChicago VIGRE REU 2010), Lemma 4.11 and Theorem 4.12 (compare D. Marker, *Model Theory: An
-Introduction* (2002), §6.1).
+This file proves that an $\omega$-stable theory in a countable language with an
+$(\aleph_1, \aleph_0)$-model has a $(\kappa, \aleph_0)$-model for every $\kappa \ge \aleph_1$,
+following N. Ramsey, *Morley's Categoricity Theorem* (UChicago VIGRE REU 2010), Lemma 4.11 and
+Theorem 4.12 (compare D. Marker, *Model Theory: An Introduction* (2002), §6.1).
 
 ## Main definitions
 
@@ -35,8 +35,8 @@ Introduction* (2002), §6.1).
 * `FirstOrder.Language.exists_elementaryEmbedding_realize_typesOver`: complete types over a
   structure are realized in elementary extensions.
 * `FirstOrder.Language.Theory.OmegaStable.exists_reflectsCountableTypes` (Ramsey, Lemma 4.11):
-  every model of cardinality at least `ℵ₁` of an `ω`-stable theory has a proper elementary
-  extension reflecting countable types.
+  every model of cardinality at least $\aleph_1$ of an $\omega$-stable theory has a proper
+  elementary extension reflecting countable types in one variable.
 * `FirstOrder.Language.Theory.OmegaStable.exists_reflectsCountableTypes_card_eq`: in a countable
   language, the extension can be taken of the same cardinality (a strengthening of Lemma 4.11).
 * `FirstOrder.Language.Theory.OmegaStable.exists_defSet_comp_subset_range`: such an extension adds
@@ -44,8 +44,8 @@ Introduction* (2002), §6.1).
 * `FirstOrder.Language.Theory.hasTwoCardinalModel_of_forall_exists_reflectsCountableTypes`: the
   elementary chain argument of Theorem 4.12, from any supply of such extensions.
 * `FirstOrder.Language.Theory.OmegaStable.hasTwoCardinalModel_of_aleph_one` (Ramsey,
-  Theorem 4.12): an `ω`-stable theory in a countable language with an `(ℵ₁, ℵ₀)`-model has a
-  `(κ, ℵ₀)`-model for every `κ ≥ ℵ₁`.
+  Theorem 4.12): an $\omega$-stable theory in a countable language with an
+  $(\aleph_1, \aleph_0)$-model has a $(\kappa, \aleph_0)$-model for every $\kappa \ge \aleph_1$.
 
 ## References
 
@@ -68,8 +68,8 @@ universe u v w w' w''
 variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {N : Type w'} [L.Structure N]
 
 /-- An elementary embedding `j : M ↪ₑ[L] N` *reflects countable types* if every countable partial
-type in one variable over `M`, given as a countable set of formulas `ψ(x, b̄)` with parameters `b̄`
-from `M`, that is realized in `N` is already realized in `M`. -/
+type in one variable over `M`, given as a countable set of formulas $\psi(x, \bar b)$ with
+parameters $\bar b$ from `M`, that is realized in `N` is already realized in `M`. -/
 def ElementaryEmbedding.ReflectsCountableTypes (j : M ↪ₑ[L] N) : Prop :=
   ∀ Γ : Set ((m : ℕ) × L.Formula (Unit ⊕ Fin m) × (Fin m → M)), Γ.Countable →
     ∀ y : N, (∀ x ∈ Γ, y ∈ defSet x.2.1 (j ∘ x.2.2)) → ∃ z : M, ∀ x ∈ Γ, z ∈ defSet x.2.1 x.2.2
@@ -78,7 +78,8 @@ namespace ElementaryEmbedding.ReflectsCountableTypes
 
 variable {j : M ↪ₑ[L] N}
 
-/-- If `g ∘ f` reflects countable types, so does `f`. -/
+/-- For elementary embeddings $f : M \to N$ and $g : N \to P$, if $g \circ f$ reflects countable
+types, so does `f`. -/
 theorem of_comp {P : Type w''} [L.Structure P] {f : M ↪ₑ[L] N} {g : N ↪ₑ[L] P}
     (h : (g.comp f).ReflectsCountableTypes) : f.ReflectsCountableTypes := by
   intro Γ hΓ y hy
@@ -86,8 +87,7 @@ theorem of_comp {P : Type w''} [L.Structure P] {f : M ↪ₑ[L] N} {g : N ↪ₑ
   exact (mem_defSet_comp_iff g (φ := x.2.1) (a := f ∘ x.2.2)).2 (hy x hx)
 
 /-- **No new solutions** (Ramsey, proof of Thm. 4.12): along an elementary embedding reflecting
-countable types, a countable definable set gets no new elements. The partial type
-`{φ(x, a)} ∪ {x ≠ m : m ∈ φ(M, a)}` is countable and omitted in `M`, hence in `N`. -/
+countable types, a countable definable set gets no new elements. -/
 theorem defSet_comp_subset_range (hj : j.ReflectsCountableTypes) {n : ℕ}
     {φ : L.Formula (Unit ⊕ Fin n)} {a : Fin n → M} (hφ : (defSet φ a).Countable) :
     defSet φ (j ∘ a) ⊆ range j := by
@@ -130,7 +130,8 @@ end ReflectsCountableTypes
 
 variable {L : Language.{0, 0}} {T : L.Theory} {M : Type} [L.Structure M]
 
-/-- Every complete `1`-type over a structure `M` is realized in an elementary extension of `M`. -/
+/-- Every complete $1$-type over a structure `M` is realized in an elementary extension of
+`M`. -/
 theorem exists_elementaryEmbedding_realize_typesOver (p : L.TypesOver (univ : Set M) Unit) :
     ∃ (M' : Type) (_ : L.Structure M') (j : M ↪ₑ[L] M') (c : M'),
       ∀ (m : ℕ) (ψ : L.Formula (Unit ⊕ Fin m)) (b : Fin m → (univ : Set M)),
@@ -250,13 +251,9 @@ private theorem exists_realize_of_forall_realize {M' : Type} [L.Structure M'] (j
   exact ⟨w₀, fun γ hγ => (realize_forallW θ' γ.2.1 c₀ mm γ.2.2).1
     (hc₀ _ ⟨some ⟨γ, hγ⟩, rfl⟩) w₀ hw₀⟩
 
-/-- **Ramsey, Lemma 4.11**: if `T` is `ω`-stable and `M ⊨ T` has cardinality at least `ℵ₁`, then
-`M` has a proper elementary extension in which every countable partial type over `M` realized in
-it is realized in `M`. Take an `ℵ₁`-minimal formula `φ(x, a)` and the type `p` over `M` of the
-formulas with uncountably many solutions in `φ(M, a)`, realize it by `c` in an elementary
-extension `M'`, and let `S ≼ M'` be prime over `M ∪ {c}` with every element isolated over
-`M ∪ {c}`. If `y ∈ S` realizes a countable type `Γ` over `M` and `θ(w, c)` isolates its type over
-`M ∪ {c}`, then `Γ` is realized in `M` (`exists_realize_of_forall_realize`). -/
+/-- **Ramsey, Lemma 4.11**: if `T` is $\omega$-stable and $M \models T$ has cardinality at least
+$\aleph_1$, then `M` has a proper elementary extension in which every countable partial type in
+one variable over `M` realized in it is realized in `M`. -/
 theorem Theory.OmegaStable.exists_reflectsCountableTypes (hω : T.OmegaStable) [M ⊨ T]
     (hM : ℵ₁ ≤ #M) :
     ∃ (N : Type) (_ : L.Structure N) (f : M ↪ₑ[L] N),
@@ -294,9 +291,9 @@ theorem Theory.OmegaStable.exists_reflectsCountableTypes (hω : T.OmegaStable) [
     exact ((tpOver_eq_tpOver_iff.1 (hθ _ ((hθ' w).1 hw))) x.1 x.2.1 b).2 (hy' x hx)
 
 /-- A strengthening of **Ramsey, Lemma 4.11** that uses a countable language: if `T` is
-`ω`-stable in a countable language and `M ⊨ T` has cardinality at least `ℵ₁`, then `M` has a
-proper elementary extension *of the same cardinality* in which every countable partial type over
-`M` realized in it is realized in `M`. -/
+$\omega$-stable in a countable language and $M \models T$ has cardinality at least $\aleph_1$,
+then `M` has a proper elementary extension *of the same cardinality* in which every countable
+partial type in one variable over `M` realized in it is realized in `M`. -/
 theorem Theory.OmegaStable.exists_reflectsCountableTypes_card_eq (hL : L.card ≤ ℵ₀)
     (hω : T.OmegaStable) [M ⊨ T] (hM : ℵ₁ ≤ #M) :
     ∃ (N : Type) (_ : L.Structure N) (f : M ↪ₑ[L] N),
@@ -329,8 +326,8 @@ end ReflectingExtensions
 section ChainOfReflectingExtensions
 
 /-- The elementary chain of length `κ` in the proof of Ramsey, Theorem 4.12: it starts at a model
-`M₀` of `T` of cardinality `ℵ₁`, and its successor step is a given extension `E` of every model
-of cardinality at least `ℵ₁` that preserves the cardinality. -/
+`M₀` of `T` of cardinality $\aleph_1$, and its successor step is a given extension `E` of every
+model of cardinality at least $\aleph_1$ that preserves the cardinality. -/
 private noncomputable def reflectingSpec {κ : Cardinal.{0}} (hκ : ℵ₁ ≤ κ)
     (M₀ : CategoryTheory.Bundled.{0} L.Structure) (hM₀ : M₀ ⊨ T) (hM₀κ : #M₀ = ℵ₁)
     (E : ∀ N : CategoryTheory.Bundled.{0} L.Structure, N ⊨ T → ℵ₁ ≤ #N →
@@ -348,7 +345,7 @@ private noncomputable def reflectingSpec {κ : Cardinal.{0}} (hκ : ℵ₁ ≤ �
   card_start_le := hM₀κ.le.trans hκ
   card_step_le _ N h hN := (hE N h.1 h.2).trans_le hN
 
-/-- Every stage of the chain is a model of `T` of cardinality at least `ℵ₁`. -/
+/-- Every stage of the chain is a model of `T` of cardinality at least $\aleph_1$. -/
 private theorem reflectingSpec_inv {κ : Cardinal.{0}} (hκ : ℵ₁ ≤ κ)
     (M₀ : CategoryTheory.Bundled.{0} L.Structure) (hM₀ : M₀ ⊨ T) (hM₀κ : #M₀ = ℵ₁)
     (E : ∀ N : CategoryTheory.Bundled.{0} L.Structure, N ⊨ T → ℵ₁ ≤ #N →
@@ -366,12 +363,10 @@ private theorem reflectingSpec_inv {κ : Cardinal.{0}} (hκ : ℵ₁ ≤ κ)
     exact ⟨g.elementarilyEquivalent.theory_model,
       (ih j₀ hj₀).2.trans (mk_le_of_injective g.injective)⟩
 
-/-- **Ramsey, Theorem 4.12**, abstract form: if every model of `T` of cardinality at least `ℵ₁`
-has a proper elementary extension of the same cardinality reflecting countable types, then an
-`(ℵ₁, ℵ₀)`-model of `T` gives a `(κ, ℵ₀)`-model for every `κ ≥ ℵ₁`. Build an elementary chain of
-length `κ` from the `(ℵ₁, ℵ₀)`-model by taking such extensions at successor steps and unions at
-limit steps; the countable definable set gets no new elements, while the union has cardinality
-`κ`. -/
+/-- **Ramsey, Theorem 4.12**, abstract form: for a theory `T`, if every model of `T` of
+cardinality at least $\aleph_1$ has a proper elementary extension of the same cardinality
+reflecting countable types, then an $(\aleph_1, \aleph_0)$-model of `T` gives a
+$(\kappa, \aleph_0)$-model for every $\kappa \ge \aleph_1$. -/
 theorem Theory.hasTwoCardinalModel_of_forall_exists_reflectsCountableTypes
     (hext : ∀ (M : Type) [L.Structure M] [M ⊨ T], ℵ₁ ≤ #M →
       ∃ (N : Type) (_ : L.Structure N) (f : M ↪ₑ[L] N),
@@ -443,9 +438,11 @@ theorem Theory.hasTwoCardinalModel_of_forall_exists_reflectsCountableTypes
 
 end ChainOfReflectingExtensions
 
-/-- **Ramsey, Lemma 4.11 and the first step of Theorem 4.12**: if `T` is `ω`-stable in a
-countable language and `M ⊨ T` has cardinality at least `ℵ₁`, then `M` has a proper elementary
-extension of the same cardinality in which no countable definable set of `M` gets new elements. -/
+/-- **Ramsey, Lemma 4.11 and the first step of the proof of Theorem 4.12**: if `T` is
+$\omega$-stable in a countable language and $M \models T$ has cardinality at least $\aleph_1$, then
+`M` has a proper elementary extension of the same cardinality in which no countable definable set
+of `M` gets new elements. Ramsey states it for one countable definable set; the source does not
+state the cardinality clause. -/
 theorem Theory.OmegaStable.exists_defSet_comp_subset_range (hL : L.card ≤ ℵ₀)
     (hω : T.OmegaStable) [M ⊨ T] (hM : ℵ₁ ≤ #M) :
     ∃ (N : Type) (_ : L.Structure N) (f : M ↪ₑ[L] N), ¬ Function.Surjective f ∧ #N = #M ∧
@@ -454,11 +451,9 @@ theorem Theory.OmegaStable.exists_defSet_comp_subset_range (hL : L.card ≤ ℵ�
   obtain ⟨N, _, f, h1, h2, h3⟩ := hω.exists_reflectsCountableTypes_card_eq hL hM
   exact ⟨N, inferInstance, f, h1, h2, fun _ _ _ h => h3.defSet_comp_subset_range h⟩
 
-/-- **Ramsey, Theorem 4.12**: if `T` is `ω`-stable in a countable language and has an
-`(ℵ₁, ℵ₀)`-model, then it has a `(κ, ℵ₀)`-model for every `κ ≥ ℵ₁`. Ramsey states the theorem
-for a countable language throughout; here the assumption `hL` is used to keep the successor
-extensions of the chain at the cardinality of the current stage
-(`exists_reflectsCountableTypes_card_eq`). -/
+/-- **Ramsey, Theorem 4.12**: if `T` is $\omega$-stable in a countable language and has an
+$(\aleph_1, \aleph_0)$-model, then it has a $(\kappa, \aleph_0)$-model for every
+$\kappa \ge \aleph_1$. Ramsey states the theorem for a countable language throughout. -/
 theorem Theory.OmegaStable.hasTwoCardinalModel_of_aleph_one (hL : L.card ≤ ℵ₀)
     (hω : T.OmegaStable) (h : T.HasTwoCardinalModel ℵ₁ ℵ₀) {κ : Cardinal.{0}} (hκ : ℵ₁ ≤ κ) :
     T.HasTwoCardinalModel κ ℵ₀ :=

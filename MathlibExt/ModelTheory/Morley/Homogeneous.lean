@@ -14,14 +14,14 @@ import Mathlib.Data.Set.Finite.Range
 /-!
 # Homogeneous structures and the back-and-forth method
 
-A structure `M` is `ℵ₀`-homogeneous if every partial elementary map between finite tuples of
-`M` extends by one point: whenever the tuples `a` and `b` of `M` have the same type, for every
-`c` there is `d` such that `(a, c)` and `(b, d)` have the same type (N. Ramsey, *Morley's
-Categoricity Theorem*, UChicago VIGRE REU 2010, Definition 3.6 with `κ = ℵ₀`; D. Marker,
-*Model Theory: An Introduction*, 2002, §4.2). Two countable `ℵ₀`-homogeneous structures
-realizing the same types of finite tuples are isomorphic, by a back-and-forth argument (Ramsey,
-Theorem 3.7; Marker, §4.2); the isomorphism can be chosen to extend any given finite partial
-elementary map.
+A structure `M` is $\aleph_0$-homogeneous if every partial elementary map between finite tuples
+of `M` extends by one point: whenever the tuples `a` and `b` of `M` have the same type, for every
+`c` there is `d` such that $(a, c)$ and $(b, d)$ have the same type (N. Ramsey, *Morley's
+Categoricity Theorem*, UChicago VIGRE REU 2010, Definition 3.6 with $\kappa = \aleph_0$; D. Marker,
+*Model Theory: An Introduction*, 2002, §4.2). Two countable nonempty $\aleph_0$-homogeneous
+structures realizing the same types of finite tuples are isomorphic, by a back-and-forth argument
+(Ramsey, Theorem 3.7; Marker, §4.2). The isomorphism can moreover be chosen to extend any given
+finite partial elementary map; Ramsey's Theorem 3.7 does not state this extension.
 
 We work in an arbitrary language: the results are applied both to models of a theory and to
 pairs of models in the language of pairs. Finite partial elementary maps are handled as finite
@@ -34,7 +34,7 @@ elementary relations (`FirstOrder.Language.IsElementaryRel`).
 * `FirstOrder.Language.formulaType L a`: the set of formulas satisfied by `a`, and
   `FirstOrder.Language.realizedFormulaTypes L M n`: the set of types of `n`-tuples realized in
   `M`.
-* `FirstOrder.Language.IsAleph0Homogeneous L M`: `M` is `ℵ₀`-homogeneous.
+* `FirstOrder.Language.IsAleph0Homogeneous L M`: `M` is $\aleph_0$-homogeneous.
 
 ## Main results
 
@@ -42,18 +42,21 @@ elementary relations (`FirstOrder.Language.IsElementaryRel`).
   type iff they have the same complete type in Mathlib's sense.
 * `FirstOrder.Language.isElementaryRel_iff_sameType`: a relation is elementary iff related tuples
   have the same type.
-* `FirstOrder.Language.IsAleph0Homogeneous.exists_equiv_comp_eq`: two countable
-  `ℵ₀`-homogeneous structures realizing the same types are isomorphic by an isomorphism extending
-  a given finite partial elementary map (Ramsey, Theorem 3.7; Marker, §4.2).
-* `FirstOrder.Language.IsAleph0Homogeneous.nonempty_equiv`: the same without a prescribed map.
+* `FirstOrder.Language.IsAleph0Homogeneous.exists_equiv_comp_eq`: two countable nonempty
+  $\aleph_0$-homogeneous structures realizing the same types are isomorphic by an isomorphism
+  extending a given finite partial elementary map (Ramsey, Theorem 3.7, states the isomorphism
+  only; Marker, §4.2).
+* `FirstOrder.Language.IsAleph0Homogeneous.nonempty_equiv`: the same without a prescribed map
+  (Ramsey, Theorem 3.7).
 * `FirstOrder.Language.ElementaryChain.IsUnion.isAleph0Homogeneous`,
-  `FirstOrder.Language.ElementaryChain.IsUnion.realizedFormulaTypes_eq`: the union of an
-  elementary chain of `ℵ₀`-homogeneous structures is `ℵ₀`-homogeneous and realizes the types
-  realized in the stages.
+  `FirstOrder.Language.ElementaryChain.IsUnion.realizedFormulaTypes_eq`: for an elementary chain
+  indexed by a nonempty directed preorder, the union of $\aleph_0$-homogeneous stages is
+  $\aleph_0$-homogeneous, and if every stage realizes exactly the types realized in a structure
+  `Q`, so does the union.
 
 ## References
 
-* N. Ramsey, *Morley's Categoricity Theorem*, UChicago VIGRE REU 2010, §3.
+* N. Ramsey, *Morley's Categoricity Theorem*, UChicago VIGRE REU 2010, §§3–4.
 * D. Marker, *Model Theory: An Introduction*, Graduate Texts in Mathematics 217, Springer, 2002,
   §4.2.
 -/
@@ -113,7 +116,7 @@ theorem ElementaryEmbedding.sameType_comp_iff (f : M ↪ₑ[L] N) {a b : α → 
   ⟨fun h => ((f.sameType a).trans h).trans (f.sameType b).symm,
     fun h => ((f.sameType a).symm.trans h).trans (f.sameType b)⟩
 
-/-- Tuples `(a, c)` and `(b, d)` of the same type, written with `Sum.elim`, have the same type
+/-- Tuples $(a, c)$ and $(b, d)$ of the same type, written with `Sum.elim`, have the same type
 written with `Fin.snoc`. -/
 theorem SameType.snoc_of_elim {n : ℕ} {a : Fin n → M} {b : Fin n → N} {c : M} {d : N}
     (h : L.SameType (Sum.elim a fun _ : Unit => c) (Sum.elim b fun _ : Unit => d)) :
@@ -125,8 +128,8 @@ theorem SameType.snoc_of_elim {n : ℕ} {a : Fin n → M} {b : Fin n → N} {c :
 theorem Equiv.sameType (f : M ≃[L] N) (a : α → M) : L.SameType a (f ∘ a) :=
   f.toElementaryEmbedding.sameType a
 
-/-- If `a` in `M` and `b` in `N` have the same type, then every finite set of formulas satisfied by
-`(a, c)` in `M` is satisfied by `(b, d)` in `N` for some `d`. -/
+/-- If `a` in `M` and `b` in `N` have the same type, then for a finite tuple `c`, every finite set
+of formulas satisfied by $(a, c)$ in `M` is satisfied by $(b, d)$ in `N` for some `d`. -/
 theorem SameType.exists_forall_realize {L : Language.{u, v}} {M N : Type*} [L.Structure M]
     [L.Structure N] {α β : Type*} [Finite β] {a : α → M} {b : α → N} (h : L.SameType a b)
     (c : β → M) (F : Finset (L.Formula (α ⊕ β))) (hF : ∀ ψ ∈ F, ψ.Realize (Sum.elim a c)) :
@@ -205,15 +208,15 @@ end SameType
 section Homogeneous
 
 variable (L M) in
-/-- `M` is `ℵ₀`-homogeneous: whenever the finite tuples `a` and `b` of `M` have the same type,
-every `c` has a partner `d` such that `(a, c)` and `(b, d)` have the same type. This is Ramsey's
-Definition 3.6 (REU 2010) with `κ = ℵ₀`, the notion of Marker, §4.2; Ramsey's unqualified
-"homogeneous" means `|M|`-homogeneous. -/
+/-- `M` is $\aleph_0$-homogeneous: whenever the finite tuples `a` and `b` of `M` have the same
+type, every `c` has a partner `d` such that $(a, c)$ and $(b, d)$ have the same type. This is
+Ramsey's Definition 3.6 (REU 2010) with $\kappa = \aleph_0$, the notion of Marker, §4.2; Ramsey's
+unqualified "homogeneous" means $|M|$-homogeneous. -/
 def IsAleph0Homogeneous : Prop :=
   ∀ (n : ℕ) (a b : Fin n → M), L.SameType a b → ∀ c : M, ∃ d : M,
     L.SameType (Fin.snoc a c : Fin (n + 1) → M) (Fin.snoc b d : Fin (n + 1) → M)
 
-/-- `ℵ₀`-homogeneity is invariant under isomorphism. -/
+/-- $\aleph_0$-homogeneity is invariant under isomorphism. -/
 theorem IsAleph0Homogeneous.of_equiv (h : L.IsAleph0Homogeneous M) (f : M ≃[L] N) :
     L.IsAleph0Homogeneous N := by
   intro n a b hab c
@@ -249,7 +252,7 @@ theorem isElementaryRel_iff_sameType :
       L.SameType (Prod.fst ∘ t) (Prod.snd ∘ t) :=
   ⟨fun hG _ t ht => hG.sameType t ht, fun h n φ t ht => h n t ht φ⟩
 
-/-- The relation `{(aᵢ, bᵢ)}` given by two tuples of the same type is elementary. -/
+/-- The relation $\{(a_i, b_i)\}$ given by two tuples of the same type is elementary. -/
 theorem SameType.isElementaryRel_range {α : Type*} {a : α → M} {b : α → N}
     (hab : L.SameType a b) : L.IsElementaryRel (Set.range fun i => (a i, b i)) := by
   intro n φ t ht
@@ -257,7 +260,7 @@ theorem SameType.isElementaryRel_range {α : Type*} {a : α → M} {b : α → N
   have h := hab.comp σ φ
   convert h using 2 <;> funext i <;> simp [← hσ i]
 
-/-- Two finite tuples have the same type iff the relation `{(aᵢ, bᵢ)}` is elementary. -/
+/-- Two finite tuples have the same type iff the relation $\{(a_i, b_i)\}$ is elementary. -/
 theorem sameType_iff_isElementaryRel_range {α : Type*} [Finite α] {a : α → M} {b : α → N} :
     L.SameType a b ↔ L.IsElementaryRel (Set.range fun i => (a i, b i)) :=
   ⟨SameType.isElementaryRel_range, fun h => h.sameType (fun i => (a i, b i)) fun i => ⟨i, rfl⟩⟩
@@ -273,8 +276,8 @@ namespace IsElementaryRel
 variable {G : Set (M × N)}
 
 /-- **The forth step** of the back-and-forth method (Ramsey, REU 2010, proof of Theorem 3.7):
-if `N` is `ℵ₀`-homogeneous and realizes every type realized in `M`, a finite elementary relation
-extends to any given point of `M`. -/
+if `N` is $\aleph_0$-homogeneous and realizes every type realized in `M`, a finite elementary
+relation extends to any given point of `M`. -/
 theorem exists_forth (hN : L.IsAleph0Homogeneous N)
     (hMN : ∀ (n : ℕ) (a : Fin n → M), ∃ b : Fin n → N, L.SameType a b)
     (hG : L.IsElementaryRel G) (hfin : G.Finite) (m : M) :
@@ -307,8 +310,8 @@ theorem exists_forth (hN : L.IsAleph0Homogeneous N)
   have := hsnoc.comp σ φ
   convert this using 2 <;> funext i <;> simp [key i]
 
-/-- **The back step** of the back-and-forth method: if `M` is `ℵ₀`-homogeneous and realizes every
-type realized in `N`, a finite elementary relation extends to any given point of `N`. -/
+/-- **The back step** of the back-and-forth method: if `M` is $\aleph_0$-homogeneous and realizes
+every type realized in `N`, a finite elementary relation extends to any given point of `N`. -/
 theorem exists_back (hM : L.IsAleph0Homogeneous M)
     (hNM : ∀ (n : ℕ) (b : Fin n → N), ∃ a : Fin n → M, L.SameType b a)
     (hG : L.IsElementaryRel G) (hfin : G.Finite) (n : N) :
@@ -322,9 +325,10 @@ theorem exists_back (hM : L.IsAleph0Homogeneous M)
 
 end IsElementaryRel
 
-/-- **Back and forth** (Ramsey, REU 2010, Theorem 3.7; Marker, §4.2): two countable
-`ℵ₀`-homogeneous structures realizing the same types of finite tuples are isomorphic, by an
-isomorphism extending any given finite partial elementary map `a ↦ b`. -/
+/-- **Back and forth** (Ramsey, REU 2010, Theorem 3.7, states the isomorphism; the extension of a
+given finite partial elementary map is not stated there; Marker, §4.2): two countable nonempty
+$\aleph_0$-homogeneous structures realizing the same types of finite tuples are isomorphic, by an
+isomorphism extending any given finite partial elementary map $a \mapsto b$. -/
 theorem IsAleph0Homogeneous.exists_equiv_comp_eq [Countable M] [Countable N] [Nonempty M]
     [Nonempty N] (hM : L.IsAleph0Homogeneous M) (hN : L.IsAleph0Homogeneous N)
     (hMN : ∀ n, L.realizedFormulaTypes M n = L.realizedFormulaTypes N n)
@@ -364,8 +368,8 @@ theorem IsAleph0Homogeneous.exists_equiv_comp_eq [Countable M] [Countable N] [No
   obtain ⟨e, he⟩ := hU.exists_equiv htot hsurj
   exact ⟨e, funext fun i => hU.eq_of_mem (he (a i)) (Set.mem_iUnion.2 ⟨0, ⟨i, rfl⟩⟩)⟩
 
-/-- **Back and forth** (Ramsey, REU 2010, Theorem 3.7): two countable `ℵ₀`-homogeneous structures
-realizing the same types of finite tuples are isomorphic. -/
+/-- **Back and forth** (Ramsey, REU 2010, Theorem 3.7): two countable nonempty
+$\aleph_0$-homogeneous structures realizing the same types of finite tuples are isomorphic. -/
 theorem IsAleph0Homogeneous.nonempty_equiv [Countable M] [Countable N] [Nonempty M] [Nonempty N]
     (hM : L.IsAleph0Homogeneous M) (hN : L.IsAleph0Homogeneous N)
     (hMN : ∀ n, L.realizedFormulaTypes M n = L.realizedFormulaTypes N n) :
@@ -383,8 +387,8 @@ namespace ElementaryChain
 variable {ι : Type*} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι]
   {C : ElementaryChain.{u, v, w} L ι} {g : ∀ i, C.obj i ↪[L] P}
 
-/-- The union of an elementary chain of `ℵ₀`-homogeneous structures is `ℵ₀`-homogeneous (Ramsey,
-REU 2010, proof of Theorem 4.9). -/
+/-- The union of an elementary chain, indexed by a directed preorder, of $\aleph_0$-homogeneous
+structures is $\aleph_0$-homogeneous (Ramsey, REU 2010, proof of Theorem 4.9). -/
 theorem IsUnion.isAleph0Homogeneous (hg : C.IsUnion g)
     (h : ∀ i, L.IsAleph0Homogeneous (C.obj i)) : L.IsAleph0Homogeneous P := by
   intro n a b hab c
@@ -401,8 +405,8 @@ theorem IsUnion.isAleph0Homogeneous (hg : C.IsUnion g)
   have := E.sameType_comp_iff.2 hd'
   rwa [Fin.comp_snoc, Fin.comp_snoc, ha, hb, hc] at this
 
-/-- If every stage of an elementary chain realizes only types realized in `Q`, so does the
-union. -/
+/-- If every stage of a nonempty elementary chain, indexed by a directed preorder, realizes only
+types realized in `Q`, so does the union. -/
 theorem IsUnion.realizedFormulaTypes_subset (hg : C.IsUnion g) {Q : Type*} [L.Structure Q]
     {n : ℕ} (h : ∀ i, L.realizedFormulaTypes (C.obj i) n ⊆ L.realizedFormulaTypes Q n) :
     L.realizedFormulaTypes P n ⊆ L.realizedFormulaTypes Q n := by
@@ -411,8 +415,9 @@ theorem IsUnion.realizedFormulaTypes_subset (hg : C.IsUnion g) {Q : Type*} [L.St
   obtain ⟨b, hb⟩ := exists_sameType_of_realizedFormulaTypes_subset (h i) y
   exact ⟨b, ((hg.toElementaryEmbedding i).sameType y).symm.trans hb⟩
 
-/-- If every stage of an elementary chain realizes exactly the types realized in `Q`, so does
-the union (Ramsey, REU 2010, proof of Theorem 4.9). -/
+/-- If every stage of a nonempty elementary chain, indexed by a directed preorder, realizes
+exactly the types realized in `Q`, so does the union (Ramsey, REU 2010, proof of
+Theorem 4.9). -/
 theorem IsUnion.realizedFormulaTypes_eq (hg : C.IsUnion g) {Q : Type*} [L.Structure Q]
     {n : ℕ} (h : ∀ i, L.realizedFormulaTypes (C.obj i) n = L.realizedFormulaTypes Q n) :
     L.realizedFormulaTypes P n = L.realizedFormulaTypes Q n := by

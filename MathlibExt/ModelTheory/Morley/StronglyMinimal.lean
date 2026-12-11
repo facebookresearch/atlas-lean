@@ -15,21 +15,22 @@ import Mathlib.SetTheory.Cardinal.Arithmetic
 /-!
 # Strongly minimal sets: exchange, bases and generic types
 
-Let `φ(x, a)` be a strongly minimal formula in `M` (in the uniform sense of
-`FirstOrder.Language.IsStronglyMinimalFormula`) and `D = φ(M, a)`. This file develops the
-pregeometry of `D` under the algebraic closure relative to `D`, `acl_D(B) = acl(B ∪ a) ∩ D`, and
-proves that strongly minimal sets of the same uncountable cardinality are related by partial
-elementary bijections. The parameters `a` of `D` are always added to the closure, as in Marker,
-§6.1; Ramsey's `acl_D(B)` (§6) is the closure over `B` alone, which agrees with ours when `D` is
-defined without parameters.
+Let $\varphi(x, a)$ be a strongly minimal formula in `M` (in the uniform sense of
+`FirstOrder.Language.IsStronglyMinimalFormula`) and $D = \varphi(M, a)$. This file develops the
+pregeometry of $D$ under the algebraic closure relative to $D$,
+$\mathrm{acl}_D(B) = \mathrm{acl}(B \cup a) \cap D$, and proves that strongly minimal sets of the
+same uncountable cardinality are related by partial elementary bijections. The parameters `a` of
+$D$ are always added to the closure, as in Marker, §6.1; Ramsey's $\mathrm{acl}_D(B)$ (§6) is the
+closure over $B$ alone, which agrees with ours when $D$ is defined without parameters.
 
 ## Main definitions
 
-* `FirstOrder.Language.aclIn φ a B`: the algebraic closure `acl_D(B) = acl(B ∪ a) ∩ D` relative
-  to `D = φ(M, a)`.
+* `FirstOrder.Language.aclIn φ a B`: the algebraic closure
+  $\mathrm{acl}_D(B) = \mathrm{acl}(B \cup a) \cap D$ relative to $D = \varphi(M, a)$.
 * `FirstOrder.Language.IndependentIn φ a B`: `B` is independent over the parameters `a`
-  (Ramsey, Def. 6.3, independence over `C` with `C` the parameters).
-* `FirstOrder.Language.IsBasisIn φ a B`: `B` is a basis of `D` over the parameters
+  (Ramsey, Def. 6.3, independence over $C$ with $C$ the parameters; Ramsey states it for
+  $C \subseteq D$).
+* `FirstOrder.Language.IsBasisIn φ a B`: `B` is a basis of $D$ over the parameters
   (Ramsey, Def. 6.4).
 
 ## Main results
@@ -37,21 +38,23 @@ defined without parameters.
 * `IsStronglyMinimalFormula.mem_aclIn_insert_of_mem_aclIn_insert`: the exchange principle
   (Ramsey, §6; Marker, §6.1).
 * `IsStronglyMinimalFormula.exists_superset_isBasisIn`, `IsStronglyMinimalFormula.exists_isBasisIn`:
-  independent sets extend to bases; `IsBasisIn.mk_eq`: a basis of an uncountable `D` has the
-  cardinality of `D` (countable language).
+  independent sets extend to bases (Marker, §6.1); `IsBasisIn.mk_eq`: for a countable language, a
+  basis of an uncountable $D$ has the cardinality of $D$.
 * `IsStronglyMinimalFormula.of_isPartialElementary`: strong minimality transfers along partial
   elementary maps on the parameters.
 * `IsStronglyMinimalFormula.exists_isPartialElementary_of_independentIn`: generic types
-  (Ramsey, Lemma 6.5): any bijection between independent sets is partial elementary over the
-  parameters.
+  (Ramsey, Lemma 6.5, stated there over a set inside a common elementary submodel): any
+  bijection between independent sets is partial elementary over the parameters.
 * `IsStronglyMinimalFormula.exists_isPartialElementary_bijOn_of_isBasisIn`: Ramsey, Thm. 6.6:
-  a bijection between bases extends to a partial elementary bijection `φ(M, a) → φ(N, g a)`.
+  a bijection between bases extends to a partial elementary bijection
+  $\varphi(M, a) \to \varphi(N, g a)$.
 * `IsStronglyMinimalFormula.exists_isPartialElementary_bijOn_of_lift_mk_eq`: the form used for
-  Morley's theorem: uncountable strongly minimal sets of equal cardinality.
+  Morley's theorem: uncountable strongly minimal sets of equal cardinality, for a countable
+  language.
 
 ## Implementation notes
 
-Partial maps are handled as elementary relations `R ⊆ M × N`
+Partial maps are handled as elementary relations $R \subseteq M \times N$
 (`FirstOrder.Language.IsElementaryRel`), which makes one-point extensions, unions of chains and
 inverses symmetric; the results are stated with `FirstOrder.Language.IsPartialElementary`.
 
@@ -143,9 +146,10 @@ section Exchange
 
 variable {n : ℕ}
 
-/-- The algebraic closure relative to the set `D = φ(M, a)`: `acl_D(B) = acl(B ∪ a) ∩ D`, the
-points of `D` algebraic over `B` together with the parameters `a` of `D`. This follows the
-convention of Marker, §6.1; Ramsey's `acl_D(B)` (§6) omits the parameters. -/
+/-- The algebraic closure relative to the set $D = \varphi(M, a)$:
+$\mathrm{acl}_D(B) = \mathrm{acl}(B \cup a) \cap D$, the points of $D$ algebraic over $B$
+together with the parameters `a` of $D$. This follows the convention of Marker, §6.1; Ramsey's
+$\mathrm{acl}_D(B)$ (§6) omits the parameters; they are added here. -/
 def aclIn (φ : L.Formula (Unit ⊕ Fin n)) (a : Fin n → M) (B : Set M) : Set M :=
   L.acl (B ∪ Set.range a) ∩ defSet φ a
 
@@ -185,16 +189,17 @@ private theorem false_of_forall_finite_sdiff {D U : Set M} {X : M → Set M} {k 
     exact hwU (Set.mem_iUnion.2 ⟨j, hwD, hw⟩)
   exact (hw 0).2 ((Set.le_encard_iff_exists_fin_injective _ _).2 ⟨f, fun j => (hw j).1, hf⟩)
 
-/-- **Exchange** for a strongly minimal set (Ramsey, §6; Marker, §6.1): if `x, y ∈ D = φ(M, a)`
-and `x ∈ acl_D(B ∪ {y}) \ acl_D(B)`, then `y ∈ acl_D(B ∪ {x})`. Write the finite set containing
-`x` as `X y = ρ(M, y, d)` with `|X y| = k`. If `y ∉ acl_D(B ∪ {x})`, the set
-`Θ x = {w | x ∈ X w, |X w| ≤ k}` is cofinite in `D`, of some size `|D \ Θ x| = l`; as
-`x ∉ acl_D(B)`, infinitely many `u ∈ D` have `|D \ Θ u| ≤ l`, and `k + 1` of them contradict
-`|X w| ≤ k` at a common `w`. -/
+/-- **Exchange** for a strongly minimal set (Ramsey, §6; Marker, §6.1): if
+$x, y \in D = \varphi(M, a)$ and $x \in \mathrm{acl}_D(B \cup \{y\}) \setminus \mathrm{acl}_D(B)$,
+then $y \in \mathrm{acl}_D(B \cup \{x\})$. -/
 theorem IsStronglyMinimalFormula.mem_aclIn_insert_of_mem_aclIn_insert
     (hφ : IsStronglyMinimalFormula φ a) {B : Set M} {x y : M} (hx : x ∈ defSet φ a)
     (hy : y ∈ defSet φ a) (hxy : x ∈ aclIn φ a (insert y B)) (hxB : x ∉ aclIn φ a B) :
     y ∈ aclIn φ a (insert x B) := by
+  -- Write the finite set containing `x` as `X y = ρ(M, y, d)` with `|X y| = k`. If
+  -- `y ∉ acl_D(B ∪ {x})`, the set `Θ x = {w | x ∈ X w, |X w| ≤ k}` is cofinite in `D`, of some
+  -- size `|D \ Θ x| = l`; as `x ∉ acl_D(B)`, infinitely many `u ∈ D` have `|D \ Θ u| ≤ l`, and
+  -- `k + 1` of them contradict `|X w| ≤ k` at a common `w`.
   rw [aclIn, Set.insert_union] at hxy ⊢
   obtain ⟨γ, _, ρ, d, hdA, hxX, hXfin⟩ := exists_formula_of_mem_acl_insert hxy.1
   let X : M → Set M := fun w => defSet ρ (Sum.elim (fun _ => w) d)
@@ -262,15 +267,16 @@ section Independence
 variable {n : ℕ} {φ : L.Formula (Unit ⊕ Fin n)} {a : Fin n → M}
 
 variable (φ a) in
-/-- A set `B ⊆ D = φ(M, a)` is independent over the parameters `a` if no `x ∈ B` lies in
-`acl_D(B \ {x}) = acl((B \ {x}) ∪ a) ∩ D`: this is Ramsey's Def. 6.3 of "independent over `C`"
-with `C` the set of parameters. -/
+/-- A set $B \subseteq D = \varphi(M, a)$ is independent over the parameters `a` if no $x \in B$
+lies in $\mathrm{acl}_D(B \setminus \{x\}) = \mathrm{acl}((B \setminus \{x\}) \cup a) \cap D$:
+Ramsey's Def. 6.3 of "independent over $C$" with $C$ the set of parameters (Ramsey states it for
+$C \subseteq D$). -/
 def IndependentIn (B : Set M) : Prop :=
   ∀ x ∈ B, x ∉ aclIn φ a (B \ {x})
 
 variable (φ a) in
-/-- A basis of `D = φ(M, a)` over the parameters `a`: a subset `B ⊆ D` independent over `a` with
-`D ⊆ acl_D(B)` (Ramsey, Def. 6.4, relative to the parameters). -/
+/-- A basis of $D = \varphi(M, a)$ over the parameters `a`: a subset $B \subseteq D$ independent
+over `a` with $D \subseteq \mathrm{acl}_D(B)$ (Ramsey, Def. 6.4, relative to the parameters). -/
 def IsBasisIn (B : Set M) : Prop :=
   B ⊆ defSet φ a ∧ IndependentIn φ a B ∧ defSet φ a ⊆ aclIn φ a B
 
@@ -287,13 +293,13 @@ theorem IndependentIn.mono {B B' : Set M} (hB : IndependentIn φ a B) (h : B' �
     IndependentIn φ a B' :=
   fun x hx hx' => hB x (h hx) (aclIn_mono (Set.sdiff_subset_sdiff_left h) hx')
 
-/-- An independent set is disjoint from the parameters. -/
+/-- The points of `D` in an independent set are not parameters. -/
 theorem IndependentIn.notMem_range {B : Set M} (hB : IndependentIn φ a B) {x : M}
     (hxB : x ∈ B) (hxD : x ∈ defSet φ a) : x ∉ Set.range a :=
   fun hx => hB x hxB ⟨subset_acl (Or.inr hx), hxD⟩
 
-/-- Adding to an independent set `B ⊆ D` a point of `D` outside `acl_D(B)` keeps it
-independent. -/
+/-- If $D = \varphi(M, a)$ is strongly minimal, adding to an independent set $B \subseteq D$ a
+point of $D$ outside $\mathrm{acl}_D(B)$ keeps it independent. -/
 theorem IsStronglyMinimalFormula.independentIn_insert (hφ : IsStronglyMinimalFormula φ a)
     {B : Set M} (hBD : B ⊆ defSet φ a) (hB : IndependentIn φ a B) {x : M}
     (hx : x ∈ defSet φ a) (hxB : x ∉ aclIn φ a B) : IndependentIn φ a (insert x B) := by
@@ -307,8 +313,8 @@ theorem IsStronglyMinimalFormula.independentIn_insert (hφ : IsStronglyMinimalFo
     have h2 := hφ.mem_aclIn_insert_of_mem_aclIn_insert (hBD hy) hx hy' (hB y hy)
     exact hxB (aclIn_mono (by rw [Set.insert_sdiff_singleton, Set.insert_eq_of_mem hy]) h2)
 
-/-- Every independent subset of a strongly minimal set `D` extends to a basis of `D`
-(Ramsey, §6; Marker, §6.1). -/
+/-- Every independent subset of a strongly minimal set $D$ extends to a basis of $D$
+(Marker, §6.1). -/
 theorem IsStronglyMinimalFormula.exists_superset_isBasisIn (hφ : IsStronglyMinimalFormula φ a)
     {B₀ : Set M} (hB₀D : B₀ ⊆ defSet φ a) (hB₀ : IndependentIn φ a B₀) :
     ∃ B, B₀ ⊆ B ∧ IsBasisIn φ a B := by
@@ -354,8 +360,8 @@ section Card
 
 variable {n : ℕ} {φ : L.Formula (Unit ⊕ Fin n)} {a : Fin n → M}
 
-/-- For a countable language, a strongly minimal set has at most `ℵ₀ + #B` elements, for a basis
-`B`. -/
+/-- For a countable language, a strongly minimal set has at most $\aleph_0 + |B|$ elements, for a
+basis `B`. -/
 theorem IsBasisIn.mk_defSet_le (hL : L.card ≤ ℵ₀) {B : Set M} (hB : IsBasisIn φ a B) :
     #(defSet φ a) ≤ ℵ₀ + #B := by
   calc #(defSet φ a) ≤ #(L.acl (B ∪ Set.range a)) :=
@@ -367,7 +373,8 @@ theorem IsBasisIn.mk_defSet_le (hL : L.card ≤ ℵ₀) {B : Set M} (hB : IsBasi
           (by gcongr; exact (Set.finite_range a).countable.le_aleph0)
     _ = ℵ₀ + #B := by rw [add_comm #B, ← add_assoc, Cardinal.aleph0_add_aleph0]
 
-/-- A basis of an uncountable strongly minimal set has the cardinality of the set. -/
+/-- For a countable language, a basis of an uncountable strongly minimal set has the cardinality
+of the set. -/
 theorem IsBasisIn.mk_eq (hL : L.card ≤ ℵ₀) {B : Set M} (hB : IsBasisIn φ a B)
     (hD : ℵ₀ < #(defSet φ a)) :
     #B = #(defSet φ a) := by
@@ -472,9 +479,8 @@ section Transfer
 
 variable {n : ℕ} {φ : L.Formula (Unit ⊕ Fin n)} {a : Fin n → M}
 
-/-- Strong minimality of `φ(x, a)` transfers along a partial elementary map defined on the
-parameters: the infinitude of `φ(M, a)` and each uniform bound are first-order properties
-of `a`. -/
+/-- Strong minimality of $\varphi(x, a)$ transfers along a partial elementary map defined on the
+parameters. -/
 theorem IsStronglyMinimalFormula.of_isPartialElementary (hφ : IsStronglyMinimalFormula φ a)
     {g : Set.range a → N} (hg : L.IsPartialElementary (Set.range a) g) :
     IsStronglyMinimalFormula φ (g ∘ Set.rangeFactorization a) := by
@@ -561,10 +567,12 @@ private theorem isElementaryRel_graph_union (hφ : IsStronglyMinimalFormula φ a
   · exact Or.inl h
   · exact Or.inr ⟨x, ⟨t i, ⟨⟨i, rfl⟩, ⟨x, hx⟩⟩, by rw [← hx]⟩, hx⟩
 
-/-- **Generic types** (Ramsey, Lemma 6.5; Marker, §6.1). Let `φ(x, a)` be strongly minimal
-in `M` and let `g` be a partial elementary map on the parameters `a`. If `B ⊆ φ(M, a)` and
-`C ⊆ φ(N, g a)` are independent, then every bijection `σ : B ≃ C` together with `g` is a partial
-elementary map on `a ∪ B`: all independent tuples realize the same type over the parameters. -/
+/-- **Generic types** (Ramsey, Lemma 6.5 (the source states it over a set inside a common
+elementary submodel of both models); Marker, §6.1). Let $\varphi(x, a)$ be strongly minimal in `M`
+and let `g` be a partial elementary map on the parameters `a`. If $B \subseteq \varphi(M, a)$ and
+$C \subseteq \varphi(N, g a)$ are independent, then every bijection `σ : B ≃ C` together with `g` is
+a partial elementary map on $a \cup B$: all independent tuples realize the same type over the
+parameters. -/
 theorem IsStronglyMinimalFormula.exists_isPartialElementary_of_independentIn
     (hφ : IsStronglyMinimalFormula φ a) {g : Set.range a → N}
     (hg : L.IsPartialElementary (Set.range a) g)
@@ -598,13 +606,11 @@ private theorem IsElementaryRel.mem_defSet_iff {R : Set (M × N)} (hR : IsElemen
   rw [Sum.comp_elim, Sum.comp_elim] at this
   exact this
 
-/-- **Theorem 6.6** of Ramsey (Marker, §6.1). Let `φ(x, a)` be strongly
-minimal in `M`, let `g` be a partial elementary map on the parameters, and let `B`, `C` be bases
-of `φ(M, a)` and `φ(N, g a)` with a bijection `σ : B ≃ C`. Then `g` and `σ` extend to a partial
-elementary map on `φ(M, a) ∪ a` mapping `φ(M, a)` bijectively onto `φ(N, g a)`. The proof is a
-Zorn argument: a maximal elementary relation extending the generic one of
-`exists_isPartialElementary_of_independentIn` contains every point algebraic over its domain or
-over its range, hence all of `φ(M, a)` and of `φ(N, g a)`. -/
+/-- **Partial elementary bijections between strongly minimal sets** (Ramsey, Thm. 6.6; Marker,
+§6.1). Let $\varphi(x, a)$ be strongly minimal in `M`, let `g` be a partial elementary map on the
+parameters, and let `B`, `C` be bases of $\varphi(M, a)$ and $\varphi(N, g a)$ with a bijection
+`σ : B ≃ C`. Then `g` and `σ` extend to a partial elementary map on $\varphi(M, a) \cup a$ mapping
+$\varphi(M, a)$ bijectively onto $\varphi(N, g a)$. The proof is a Zorn argument. -/
 theorem IsStronglyMinimalFormula.exists_isPartialElementary_bijOn_of_isBasisIn
     (hφ : IsStronglyMinimalFormula φ a) {g : Set.range a → N}
     (hg : L.IsPartialElementary (Set.range a) g) {B : Set M} (hB : IsBasisIn φ a B)
@@ -668,9 +674,8 @@ variable {n : ℕ} {φ : L.Formula (Unit ⊕ Fin n)} {a : Fin n → M}
 
 /-- Two uncountable strongly minimal sets of the same cardinality, defined by the same formula
 over parameters related by a partial elementary map `g`, are related by a partial elementary
-bijection extending `g` (Ramsey, Thm. 6.6, as used in the proof of Morley's theorem, §7): take
-bases of both sets, which have the cardinality of the sets, and apply
-`exists_isPartialElementary_bijOn_of_isBasisIn`. The language is countable. -/
+bijection extending `g` (Ramsey, Thm. 6.6, as used in the proof of Morley's theorem, §7). The
+language is countable. -/
 theorem IsStronglyMinimalFormula.exists_isPartialElementary_bijOn_of_lift_mk_eq
     (hL : L.card ≤ ℵ₀) (hφ : IsStronglyMinimalFormula φ a) {g : Set.range a → N}
     (hg : L.IsPartialElementary (Set.range a) g) (hD : ℵ₀ < #(defSet φ a))
