@@ -19,7 +19,7 @@ $$
 
 ## Expansion
 
-Attach the existence of the dilation normal form for two distinct fixed points and the comparison of its multiplier with the trace of a determinant-one representative, as used in chapter 6, “Classification of Möbius Transformations,” items 1 and 3.
+Attach the two-fixed-point normal form from item 1 and a proof relating its multiplier to the trace of a determinant-one representative; item 3 states the trace criterion without deriving that relation.
 
 ## Sources
 

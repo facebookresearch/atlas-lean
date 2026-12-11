@@ -19,7 +19,7 @@ on the finite plane, with the conjugated map fixing $\infty$. Here a Möbius tra
 
 ## Expansion
 
-Attach the affine-coordinate reduction at the unique fixed point in chapter 6, “Classification of Möbius Transformations,” item 2, where the translation normal form is stated without proof.
+Attach a proof of the translation normal form stated in chapter 6, “Classification of Möbius Transformations,” item 2; moving the unique fixed point to infinity and reducing to an affine map is a proof route, not an argument supplied in that item.
 
 ## Sources
 
