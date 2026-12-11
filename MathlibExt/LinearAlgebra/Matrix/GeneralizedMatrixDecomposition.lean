@@ -272,17 +272,18 @@ private theorem weighted_gram {B : Matrix (Fin n) (Fin q) ℝ} (hH : H.PosSemide
   conv_lhs => rw [← CFC.sqrt_mul_sqrt_self H hH.nonneg]
   simp only [Matrix.mul_assoc]
 
+/-- If a real square matrix `B` is positive definite, then the determinant of its square root
+`√B` is a unit. -/
+private theorem isUnit_det_sqrt_of_posDef {m : ℕ} {B : Matrix (Fin m) (Fin m) ℝ}
+    (hb : B.PosDef) : IsUnit (CFC.sqrt B).det :=
+  (isUnit_iff_isUnit_det _).mp ((CFC.isUnit_sqrt_iff _ hb.posSemidef.nonneg).mpr hb.isUnit)
+
 /-- If the real square kernels `H,R` are positive definite, then
 `rank(√H X √R) = rank X` for every real `n × p` data matrix `X`. -/
 theorem rank_whiten_of_posDef (hH : H.PosDef) (hR : R.PosDef) (X : Matrix (Fin n) (Fin p) ℝ) :
     (whiten H R X).rank = X.rank := by
-  have h {m : ℕ} {B : Matrix (Fin m) (Fin m) ℝ} (hb : B.PosDef) : IsUnit (CFC.sqrt B).det := by
-    apply isUnit_iff_ne_zero.mpr
-    intro hz
-    have he := congrArg Matrix.det (CFC.sqrt_mul_sqrt_self B hb.posSemidef.nonneg)
-    rw [det_mul, hz, zero_mul] at he
-    exact hb.det_pos.ne he
-  rw [whiten, rank_mul_eq_left_of_isUnit_det _ _ (h hR), rank_mul_eq_right_of_isUnit_det _ _ (h hH)]
+  rw [whiten, rank_mul_eq_left_of_isUnit_det _ _ (isUnit_det_sqrt_of_posDef hR),
+    rank_mul_eq_right_of_isUnit_det _ _ (isUnit_det_sqrt_of_posDef hH)]
 
 private theorem canonical_feasible (hH : H.PosSemidef) (hR : R.PosSemidef)
     (hq : q ≤ (whiten H R X).rank) :
@@ -870,14 +871,12 @@ private theorem signed_column {F F₀ : Matrix (Fin n) (Fin q) ℝ} {T : Matrix 
 
 private theorem whiten_injective (hH : H.PosDef) (hR : R.PosDef) :
     Function.Injective (whiten H R) := by
-  have unit {m : ℕ} {B : Matrix (Fin m) (Fin m) ℝ} (hb : B.PosDef) : IsUnit (CFC.sqrt B).det :=
-    (isUnit_iff_isUnit_det _).mp ((CFC.isUnit_sqrt_iff _ hb.posSemidef.nonneg).mpr hb.isUnit)
   intro A B h
   change CFC.sqrt H * A * CFC.sqrt R = CFC.sqrt H * B * CFC.sqrt R at h
   have h' := congrArg (· * (CFC.sqrt R)⁻¹) h
-  simp only [mul_nonsing_inv_cancel_right _ _ (unit hR)] at h'
+  simp only [mul_nonsing_inv_cancel_right _ _ (isUnit_det_sqrt_of_posDef hR)] at h'
   have hh := congrArg ((CFC.sqrt H)⁻¹ * ·) h'
-  simpa only [nonsing_inv_mul_cancel_left _ _ (unit hH)] using hh
+  simpa only [nonsing_inv_mul_cancel_left _ _ (isUnit_det_sqrt_of_posDef hH)] using hh
 
 private theorem reconstruction_eq_canonical (hs : IsGMDSolution H R X U S V)
     (hH : H.PosDef) (hR : R.PosDef) (hq : q ≤ (whiten H R X).rank)
