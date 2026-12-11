@@ -3428,6 +3428,7 @@
 "BooleanCube.biasedDerivative": "af144f2d2937140a",
 "BooleanCube.biasedDerivative_empty": "c265982a314f772e",
 "BooleanCube.biasedDerivative_insert": "c51a8557ca0ffada",
+"BooleanCube.binary_degree_le_real_degree": "76d51a22da1abaff",
 "BooleanCube.blrAcceptProb": "3a17988de7655512",
 "BooleanCube.blrAcceptProb_eq": "bfaa6315499780c8",
 "BooleanCube.blr_test": "2ccb6fcf1ca2ffa2",
