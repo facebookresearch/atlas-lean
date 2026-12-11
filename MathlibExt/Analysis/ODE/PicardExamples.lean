@@ -33,7 +33,8 @@ namespace Real
 $f(0)=2$ are $f_0=2$ and $f_{k+1}(x)=2+\int_0^x t\,f_k(t)\,dt$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.3.4, p. 252, https://www.jirka.org/ra/.
--/
+The exercise gives the equation and initial value and requests five iterates. The recursive
+integral formula specializes the Picard iteration to those data. -/
 noncomputable def picardIterate : ℕ → ℝ → ℝ
   | 0 => fun _ ↦ 2
   | k + 1 => fun x ↦ 2 + ∫ t in (0 : ℝ)..x, t * picardIterate k t
@@ -42,8 +43,8 @@ noncomputable def picardIterate : ℕ → ℝ → ℝ
 $f_k(x)=2\sum_{j=0}^{k}\frac{(x^2/2)^j}{j!}$, where $f_0=2$ and
 $f_{k+1}(x)=2+\int_0^x t\,f_k(t)\,dt$ are the Picard iterates of $f'=xf$, $f(0)=2$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.3.4, p. 252, https://www.jirka.org/ra/;
-the closed form for every $k$ is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.3.4, p. 252, https://www.jirka.org/ra/; the closed form for every $k$ is derived here. -/
 theorem picardIterate_eq (k : ℕ) (x : ℝ) :
     picardIterate k x = 2 * ∑ j ∈ range (k + 1), (x ^ 2 / 2) ^ j / (j.factorial : ℝ) := by
   induction k generalizing x with
@@ -71,8 +72,9 @@ theorem picardIterate_eq (k : ℕ) (x : ℝ) :
 Picard iterates are $f_0=2$, $f_1=2+x^2$, $f_2=2+x^2+x^4/4$, $f_3=2+x^2+x^4/4+x^6/24$ and
 $f_4=2+x^2+x^4/4+x^6/24+x^8/192$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.3.4, p. 252, https://www.jirka.org/ra/.
--/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.3.4, p. 252, https://www.jirka.org/ra/. Lebl asks to find these five polynomials; their
+displayed coefficients are derived here. -/
 theorem picardIterate_zero_to_four (x : ℝ) :
     picardIterate 0 x = 2 ∧ picardIterate 1 x = 2 + x ^ 2 ∧
       picardIterate 2 x = 2 + x ^ 2 + x ^ 4 / 4 ∧
@@ -86,8 +88,8 @@ theorem picardIterate_zero_to_four (x : ℝ) :
 /-- **The Picard iterates for f' = x f converge to the solution.** For every real $x$, the
 Picard iterates $f_k(x)$ of $f'=xf$, $f(0)=2$ converge to $2e^{x^2/2}$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.3.4, p. 252, https://www.jirka.org/ra/;
-the limit is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.3.4, p. 252, https://www.jirka.org/ra/; the limit is derived here. -/
 theorem tendsto_picardIterate (x : ℝ) :
     Filter.Tendsto (fun k ↦ picardIterate k x) Filter.atTop
       (nhds (2 * exp (x ^ 2 / 2))) := by
@@ -99,8 +101,8 @@ theorem tendsto_picardIterate (x : ℝ) :
 /-- **Parabolas solve x y' = 2 y.** For every real $C$, the function $y=Cx^2$ satisfies
 $xy'(x)=2y(x)$ for all real $x$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.3.9(a), p. 253,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.3.9(a), p. 253, https://www.jirka.org/ra/. -/
 theorem mul_deriv_const_mul_sq (C x : ℝ) :
     x * deriv (fun x : ℝ ↦ C * x ^ 2) x = 2 * (C * x ^ 2) := by
   have h : HasDerivAt (fun x : ℝ ↦ C * x ^ 2) (C * (2 * x)) x := by
@@ -113,8 +115,9 @@ There is $\alpha>0$ such that on the rectangle
 $[x_0-\alpha,x_0+\alpha]\times[y_0-\alpha,y_0+\alpha]$ the right-hand side $F(x,y)=2y/x$ of
 $y'=2y/x$ is continuous and Lipschitz in $y$ with a constant independent of $x$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.3.9(b), p. 253,
-https://www.jirka.org/ra/; the equation $xy'=2y$ is written as $y'=2y/x$ near $x_0$. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.3.9(b), p. 253, https://www.jirka.org/ra/; the equation $xy'=2y$ is written as $y'=2y/x$ near
+$x_0$. -/
 theorem picard_hypotheses_two_mul_div {x₀ : ℝ} (hx₀ : x₀ ≠ 0) (y₀ : ℝ) :
     ∃ α > 0, ContinuousOn (fun p : ℝ × ℝ ↦ 2 * p.2 / p.1)
         (Set.Icc (x₀ - α) (x₀ + α) ×ˢ Set.Icc (y₀ - α) (y₀ + α)) ∧
@@ -145,8 +148,8 @@ theorem picard_hypotheses_two_mul_div {x₀ : ℝ} (hx₀ : x₀ ≠ 0) (y₀ : 
 $r>0$ and a function $y$, differentiable on $(-r,r)$, with $xy'(x)=2y(x)$ for all $x\in(-r,r)$
 and $y(0)=y_0$ if and only if $y_0=0$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.3.9(c), p. 253,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.3.9(c), p. 253, https://www.jirka.org/ra/. -/
 theorem exists_solution_at_zero_iff (y₀ : ℝ) :
     (∃ (r : ℝ) (y : ℝ → ℝ), 0 < r ∧ y 0 = y₀ ∧
       ∀ x ∈ Set.Ioo (-r) r, ∃ v : ℝ, HasDerivAt y v x ∧ x * v = 2 * y x) ↔ y₀ = 0 := by
