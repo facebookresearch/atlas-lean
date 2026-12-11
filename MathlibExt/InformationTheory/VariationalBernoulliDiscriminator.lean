@@ -30,8 +30,11 @@ $J-2\log2$. It is attained by $h_x=p_x/(p_x+q_x)$ at every positive-mass atom; o
 zero atom the prediction does not matter. Zero-weight terms are counted as zero.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.13, Example 7.5, pp. 149–150, for the variational discriminator score.
-Here the normalization is the sum in (7.8), and supported boundary predictions are allowed.
+of August 16, 2024, §7.13, Example 7.5, pp. 149–150, gives the variational score for
+open-interval predictions. With the sum normalization (7.8), p. 117, substituting $g=\log(2h)$ in
+the first display gives two copies of $\log 2$, not one as in the reparametrized display. This
+formalization proves the exact maximum and exhibits an optimizer allowing supported boundary
+predictions.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem variational_bernoulli_discriminator {X : Type*} [Fintype X] (p q : X → ℝ)
     (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x) (pn : ∑ x, p x = 1) (qn : ∑ x, q x = 1) :
