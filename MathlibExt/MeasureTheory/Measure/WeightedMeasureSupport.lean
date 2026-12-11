@@ -33,9 +33,7 @@ space $(X,\mathcal S,\mu)$. Then $f\,d\mu$ is absolutely continuous with respect
 if and only if $g(x)>0$ at almost every point where $f(x)>0$. No finiteness of the base
 measure or of either integral is required.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 9,
-p. 278, https://measure.axler.net/; the two-weight criterion for extended densities is
-derived here from the description of null sets for a weighted measure. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem withDensity_ac_iff_support_imp (hf : AEMeasurable f μ) (hg : AEMeasurable g μ) :
     μ.withDensity f ≪ μ.withDensity g ↔ ∀ᵐ x ∂μ, f x ≠ 0 → g x ≠ 0 := by
   constructor
@@ -55,9 +53,7 @@ everywhere. The measure obtained by weighting $g\,d\mu$ by $f/g$ equals $f\,d\mu
 when $f\,d\mu\ll g\,d\mu$. The quotient on the zero set of $g$ does not affect the weighted
 measure; extended arithmetic uses $0/0=0$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 9,
-p. 278, https://measure.axler.net/; the quotient identity for two densities, which may
-vanish, is derived here by multiplying densities on the common carrier. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem withDensity_div_eq_iff_ac (hf : AEMeasurable f μ) (hg : AEMeasurable g μ)
     (hfin : ∀ᵐ x ∂μ, g x ≠ ∞) :
     (μ.withDensity g).withDensity (fun x ↦ f x / g x) = μ.withDensity f ↔
@@ -82,8 +78,7 @@ $\int h\,d\mu<\infty$. The measure $\nu=h\,d\mu$ is finite and absolutely contin
 respect to $\mu$. Conversely, $\mu\ll\nu$ holds exactly when $h>0$ almost everywhere for
 $\mu$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 9,
-p. 278, https://measure.axler.net/; finiteness of the weighted measure is made explicit. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem FiniteMeasure.withDensity_reverse_ac_iff_positive (m : FiniteMeasure X) {h : X → ℝ≥0}
     (hh : Measurable h) (hi : (∫⁻ x, h x ∂(m : Measure X)) ≠ ∞) :
     let ν := (m : Measure X).withDensity (fun x ↦ (h x : ℝ≥0∞))
