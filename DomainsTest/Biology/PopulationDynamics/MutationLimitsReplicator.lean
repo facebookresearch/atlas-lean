@@ -16,6 +16,17 @@ open Convexity PopulationDynamics.ReplicatorMutator
 
 private abbrev Profile := Unit → StdSimplex ℝ Bool
 
+-- The last frequency is reconstructed before computing the payoff mean: with two types
+-- and payoffs (1,0), the first coordinate of the reduced field is p(1-p).
+example (v : (Σ _ : Unit, Fin 1) → ℝ) :
+    reducedField (fun _ : Unit => 1) (fun _ _ h => if h = 0 then 1 else 0) v ⟨(), 0⟩ =
+      v ⟨(), 0⟩ * (1 - v ⟨(), 0⟩) := by
+  simp [reducedField, Fin.sum_univ_two]
+
+example (c : Profile) (m : ℝ) : IsForwardOrbit (fun _ _ _ => 0) c m (fun _ => c) := by
+  intro t _ i h
+  simpa [field, meanPayoff] using (hasDerivWithinAt_const t (Set.Ici 0) ((c i).weights h))
+
 -- With zero payoff every state is stationary at zero mutation. With positive mutation the
 -- target is the only rest point, even if it is not an interior profile.
 example (c x : Profile) : ∀ i h, field (fun _ _ _ => 0) c 0 x i h = 0 := by
