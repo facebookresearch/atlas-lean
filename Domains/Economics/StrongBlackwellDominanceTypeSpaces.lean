@@ -367,7 +367,9 @@ A decision problem is any nonempty set of real utility vectors on the states; it
 optimal value is the supremum in the extended reals of expected utility over all
 policies depending only on the observed components. This convention includes
 unbounded action sets and problems whose maximum is not attained. Finite extensions
-have arbitrary cardinality and need not be independent of the original components. -/
+have arbitrary cardinality and need not be independent of the original components.
+The hypotheses `hQ_prior` and `hμ₀_interior` are kept from the source; the proof does
+not use them. -/
 public theorem strongBlackwellDominance_typeSpace_iff
     (Ω T₁ T₂ : Type*) [Fintype Ω] [Nonempty Ω]
     [Fintype T₁] [Nonempty T₁] [Fintype T₂] [Nonempty T₂]
@@ -381,7 +383,6 @@ public theorem strongBlackwellDominance_typeSpace_iff
         {ω : Ω | 0 < ∑ t₂, Q ω t₁ t₂}.Subsingleton ∨
           {t₂ : T₂ | 0 < ∑ ω, Q ω t₁ t₂}.Subsingleton
     := by
-  exact (fun _ _ => dominance_iff_support Ω T₁ T₂ Q hQ_nonneg hQ_total)
-    hQ_prior hμ₀_interior
+  exact dominance_iff_support Ω T₁ T₂ Q hQ_nonneg hQ_total
 
 end MathlibExt.Economics.StrongBlackwellDominanceTypeSpacesWanted
