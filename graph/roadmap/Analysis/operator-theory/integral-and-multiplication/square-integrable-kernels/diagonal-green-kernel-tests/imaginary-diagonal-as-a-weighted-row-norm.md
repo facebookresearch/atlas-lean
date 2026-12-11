@@ -8,14 +8,17 @@ The same quotient applies in either open half-plane.
 
 ## Depends on
 
-- [Canonical Green kernel from endpoint solutions](canonical-green-kernel-from-endpoint-solutions.md)
+- [Canonical Green kernel from endpoint solutions](canonical-green-kernel-from-endpoint-solutions.md): the formula is symmetric in the spatial arguments; conjugation of its endpoint solutions as in (9.30) gives $G(\bar z,t,x)=\overline{G(z,x,t)}$ for the canonical representative.
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Resolvent identity for endpoint Green kernels](resolvent-identity-for-endpoint-green-kernels.md): set $y=x$ and $w=\bar z$.
-- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md): the adjoint resolvent is the resolvent at the conjugate parameter; for this kernel the transposed conjugate gives the conjugate row in (9.36).
+
+## Expansion
+
+Attach the conjugation property of the endpoint solutions from Lemma 9.8, (9.30), p. 226, used with (9.28) in the substitution giving (9.36), p. 229.
 
 ## Sources
 
