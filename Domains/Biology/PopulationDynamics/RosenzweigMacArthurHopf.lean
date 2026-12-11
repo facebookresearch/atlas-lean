@@ -582,11 +582,11 @@ private theorem glue_orbit {F : (Fin 2 → ℝ) → Fin 2 → ℝ} {y w : ℝ �
     (hy : IsForwardSolution (-F) y) (hw : IsForwardSolution F w) (hm : y 0 = w 0) :
     ∃ z : ℝ → Fin 2 → ℝ, (∀ t ≤ 0, z t = y (-t)) ∧ ∀ t, HasDerivAt z (F (z t)) t := by
   let z := fun t : ℝ => if t ≤ 0 then y (-t) else w t
-  have left {t : ℝ} (ht : t ≤ 0) : z t = y (-t) := if_pos ht
+  have left {t : ℝ} (ht : t ≤ 0) : z t = y (-t) := ite_eq_left ht
   have right {t : ℝ} (ht : 0 ≤ t) : z t = w t := by
     rcases ht.eq_or_lt with h | h
     · subst t; simpa [z] using hm
-    · exact if_neg h.not_ge
+    · exact ite_eq_right h.not_ge
   have dl {t : ℝ} (ht : t ≤ 0) : HasDerivAt (fun s => y (-s)) (F (y (-t))) t := by
     simpa [Function.comp_def] using (hy (-t) (neg_nonneg.mpr ht)).scomp t (hasDerivAt_id t).neg
   refine ⟨z, fun _ ht => left ht, fun t => ?_⟩
@@ -662,7 +662,8 @@ private theorem exists_left_of_encircles {S : Set (Fin 2 → ℝ)} {e : Fin 2 �
     rintro _ ⟨t, rfl⟩ ht
     have hx : e 0 ≤ e 0 - |t| := h _ ht
     have ht₀ : t = 0 := abs_eq_zero.mp (by linarith [abs_nonneg t])
-    exact he (ht₀ ▸ h₀ ▸ ht)
+    rw [ht₀, h₀] at ht
+    exact he ht
   have hcomp := (isPreconnected_range hcont).subset_connectedComponentIn ⟨0, h₀⟩ hsub
   obtain ⟨R, hR⟩ := hb.subset_closedBall 0
   let T := |e 0| + |R| + 1
@@ -670,7 +671,7 @@ private theorem exists_left_of_encircles {S : Set (Fin 2 → ℝ)} {e : Fin 2 �
   have hball := hR (hcomp (Set.mem_range_self T))
   rw [Metric.mem_closedBall, dist_zero_right] at hball
   have hn := (norm_le_pi_norm (ray T) 0).trans hball
-  change |e 0 - |T|| ≤ R at hn
+  change abs (e 0 - |T|) ≤ R at hn
   rw [abs_of_nonneg hT] at hn
   have hleft := (abs_le.mp hn).1
   dsimp [T] at hleft
