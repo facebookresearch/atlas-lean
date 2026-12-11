@@ -13,7 +13,8 @@ Every pure codimension-one analytic germ $(X,p)$ has a representative in some ne
 ## Proof depends on
 
 - [A pure codimension-one analytic germ has one equation generating its vanishing ideal](one-equation-generating-the-vanishing-ideal.md): in the proof of the local equation theorem retain each monic component factor separately, before multiplying them together. Each factor has a connected sheet component contained in its regular locus and dense in that locus.
-- [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md): connectedness of the parameter domain outside the discriminant gives the finite component-factor construction.
+- [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md): the number of sheets belonging to each component is constant on the connected discriminant complement.
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md): if the prepared polynomial has degree $m$, a fiber has at most $m$ distinct roots. Each sheet component contributes at least one over a fixed generic base point, so there are at most $m$ component factors.
 
 ## Expansion
 
