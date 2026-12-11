@@ -78,8 +78,8 @@ next batch lands around it.
 
 ## Who may approve
 
-Each pull request needs an independent approval at its exact head (from
-Charles Arnal's agent, or the maintainers' review agents) plus the
+Each pull request needs an independent approval at its exact head (for
+example, Charles Arnal's agent or the maintainers' review agents) plus the
 maintainers' own quality and security gates (the
 [checks on the batch](#checks-on-the-batch) and the
 [required checks](checks.md#required-checks)), besides every other approval
@@ -88,6 +88,10 @@ an account attributable to a named person (their own account, or an app or
 agent account whose approval names the maintainer who runs it; not a
 workflow's or other shared login), by a maintainer, someone with write access,
 an agent one of them runs, or a reviewer the maintainers have vetted for it.
+An approval counts for the merge queue when it is at the exact head and its
+author is a code owner (CODEOWNERS at the PR's base) of every changed path; a
+changed path that no CODEOWNERS line covers counts as owned by the
+repository's maintainers (VivienCabannes).
 
 - Its approver authored and committed none of its commits and is on no side
   that did (a person and the agents acting for them count as one side).
