@@ -1,0 +1,122 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import Domains.Biology.Phylogenetics.TBRTreeUnrootedNetwork
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+
+/-!
+# Distances and shortest paths in unrooted phylogenetic network space
+
+All networks are proper, binary, unrooted and have the same finite label set within each
+comparison. A network of tier zero is a tree. Distances count all three kinds of TBR moves,
+including when both endpoints have the same tier.
+
+Sources: R. Janssen and J. Klawitter, *Rearrangement operations on unrooted phylogenetic networks*,
+arXiv:1906.04468v2, §§4, 6, 7.
+-/
+
+@[expose] public section
+
+namespace Phylogenetics.UnrootedTBR
+
+/-- If a proper network `N` of tier `r` displays a proper network `M` of tier `s` on the same
+`n` taxa, the distance from `M` to `N` is `r − s`, and there is a sequence of `r − s` legal
+deletions from `N` to `M`.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.6. -/
+theorem_wanted displayedNetwork_distance {n r s : ℕ} (N M : Network (Fin n))
+    (hN : N.val.surplus = r) (hM : M.val.surplus = s) (hd : Displays N M) :
+    distance M N = ((r - s : ℕ) : ℕ∞) ∧ Sequence (· = .delete) (r - s) N M
+
+/-- For a tree `T` and proper network `N` of tier `r` on the same `n` taxa, some tree `S`
+displayed by `N` minimizes the distance from `T` among all displayed trees, and the distance
+from `T` to `N` is that attained distance plus `r`.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Theorem 4.13. -/
+theorem_wanted treeNetwork_min_distance {n r : ℕ} (T N : Network (Fin n))
+    (hT : T.val.surplus = 0) (hN : N.val.surplus = r) :
+    ∃ S : Network (Fin n), S.val.surplus = 0 ∧ Displays N S ∧
+      distance T N = distance T S + r ∧
+      ∀ S' : Network (Fin n), S'.val.surplus = 0 → Displays N S' → distance T S ≤ distance T S'
+
+/-- Two trees `T,S` on the same `n` taxa displayed by one proper network `N` of tier `r` have
+TBR distance at most `r`.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.12. -/
+theorem_wanted displayedTrees_distance_le {n r : ℕ} (N T S : Network (Fin n))
+    (hN : N.val.surplus = r) (hT : T.val.surplus = 0) (hS : S.val.surplus = 0)
+    (hdT : Displays N T) (hdS : Displays N S) : distance T S ≤ r
+
+/-- For proper networks `N,M` on `n` taxa in tiers `r ≥ s`, their TBR distance is at most `r`
+plus the distance between any trees `T,S` displayed by `N,M`, respectively. Thus it is bounded
+by `r` plus the minimum over the pairs of displayed trees.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.8. -/
+theorem_wanted network_distance_le_displayedPair {n r s : ℕ} (N M T S : Network (Fin n))
+    (hN : N.val.surplus = r) (hM : M.val.surplus = s) (hrs : s ≤ r)
+    (hT : T.val.surplus = 0) (hS : S.val.surplus = 0) (hdT : Displays N T)
+    (hdS : Displays M S) : distance N M ≤ distance T S + r
+
+/-- If proper networks `N,M` in tiers `r ≥ s` on the same `n` taxa display a common tree `T`,
+their distance is at most `r`.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.9. -/
+theorem_wanted network_distance_le_commonTree {n r s : ℕ} (N M T : Network (Fin n))
+    (hN : N.val.surplus = r) (hM : M.val.surplus = s) (hrs : s ≤ r)
+    (hT : T.val.surplus = 0) (hdN : Displays N T) (hdM : Displays M T) : distance N M ≤ r
+
+/-- In a shortest sequence between any proper networks on `n` taxa, a deletion never precedes an
+addition: any concatenation of a prefix, a deletion, a middle sequence, an addition and a suffix
+is strictly longer than the distance between its endpoints.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Lemma 4.7. -/
+theorem_wanted no_deletion_before_addition {n a b c : ℕ} (N A B C D M : Network (Fin n))
+    (prefixPath : Sequence (fun _ => True) a N A) (del : Step .delete A B)
+    (middlePath : Sequence (fun _ => True) b B C) (add : Step .add C D)
+    (suffixPath : Sequence (fun _ => True) c D M) : distance N M < ((a + b + c + 2 : ℕ) : ℕ∞)
+
+/-- For binary trees `T,S` on the same `n` taxa there is a shortest full-space TBR sequence of
+relocations, and every step in any shortest sequence is a relocation. Thus the intrinsic tree
+distance equals the full-space distance and no shortest sequence leaves tier zero.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Theorem 6.1. -/
+theorem_wanted treeSpace_isometric {n : ℕ} (T S : Network (Fin n))
+    (hT : T.val.surplus = 0) (hS : S.val.surplus = 0) :
+    (∃ k : ℕ, distance T S = k ∧ Sequence (· = .move) k T S) ∧
+    ∀ (a b : ℕ) (A B : Network (Fin n)) (i : Kind), Sequence (fun _ => True) a T A →
+      Step i A B → Sequence (fun _ => True) b B S → distance T S = ((a + b + 1 : ℕ) : ℕ∞) →
+      i = .move
+
+private abbrev Raw := ℕ × List (ℕ × ℕ) × List ℕ
+
+private def presents {n : ℕ} (t : Raw) (N : Network (Fin n)) : Prop :=
+  ∃ (v : N.val.graph.Vertex ≃ Fin t.1) (e : Fin t.2.1.length ≃ N.val.graph.Edge),
+    t.2.2.length = n ∧ (∀ i, t.2.2[i.val]? = some (v (N.val.label i)).val) ∧
+    ∀ j, let p := t.2.1.get j
+         let a := (v (N.val.graph.end₁ (e j))).val
+         let b := (v (N.val.graph.end₂ (e j))).val
+         p = (a, b) ∨ p = (b, a)
+
+/-- For fixed `r`, a bitstring is accepted if it decodes to the common taxon count, two
+vertex counts with edge lists and leaf lists in taxon order, and a bound `k`, presenting proper
+networks of tier `r` at full-space TBR distance at most `k`. Distinct list positions may represent
+parallel edges; malformed inputs are rejected.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Theorem 7.3 (fixed-tier distance problem);
+the bitstring threshold language is the decision formulation used here. -/
+noncomputable def fixedTierDistanceLanguage (r : ℕ) : Cslib.Complexity.DecisionProblem := by
+  classical
+  exact fun bits =>
+    match MetaMathlibExt.BitstringEncoding.bitDecode (α := ℕ × Raw × Raw × ℕ) bits with
+    | none => false
+    | some (n, a, b, k) => decide (∃ N M : Network (Fin n), presents a N ∧ presents b M ∧
+        N.val.surplus = r ∧ M.val.surplus = r ∧ distance N M ≤ k)
+
+/-- For each fixed reticulation number `r`, deciding whether the TBR distance between two proper
+networks in tier `r` on the same variable-sized taxon set is at most the input bound is NP-hard
+under polynomial-time many-one reductions.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Theorem 7.3 and its distance-preserving
+reduction from tree TBR distance. -/
+theorem_wanted fixedTierDistance_npHard (r : ℕ) : Cslib.Complexity.NPHard (fixedTierDistanceLanguage r)
+
+end Phylogenetics.UnrootedTBR

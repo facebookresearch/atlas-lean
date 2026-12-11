@@ -52,15 +52,15 @@ def Iso {X : Type} (D F : Diagram X) : Prop :=
 /-- The signed edge surplus of a finite diagram is `|E| − |V| + 1`. On a connected nonempty
 network this is its reticulation number; the signed value also applies to surgery intermediates.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, §2 (tiers). -/
-def surplus {X : Type} (D : Diagram X) : ℤ :=
-  (Fintype.card D.graph.Edge : ℤ) - Fintype.card D.graph.Vertex + 1
+noncomputable def surplus {X : Type} (D : Diagram X) : ℤ :=
+  (Nat.card D.graph.Edge : ℤ) - Nat.card D.graph.Vertex + 1
 
 /-- A label-preserving diagram isomorphism leaves the signed edge surplus unchanged.
 Sources: Derived here from the edge and vertex bijections and the tier formula in
 Janssen and Klawitter, arXiv:1906.04468v2, §2. -/
 theorem Iso.surplus_eq {X : Type} {D F : Diagram X} (h : D.Iso F) : D.surplus = F.surplus := by
   obtain ⟨v, e, _, _⟩ := h
-  simp only [surplus, Fintype.card_congr v, Fintype.card_congr e]
+  simp only [surplus, Nat.card_congr v, Nat.card_congr e]
 
 /-- Subdividing edge `a` of a finite diagram replaces it, with its ends `p,q`, by `p–u–q` for
 one fresh vertex `u`. The other edge identities and all taxon labels are carried along.
@@ -97,14 +97,18 @@ def insertEdge {X : Type} (D : Diagram X) (u v : D.graph.Vertex) : Diagram X whe
 Sources: Derived here from Janssen and Klawitter, arXiv:1906.04468v2, §2 (tiers, subdivision). -/
 @[simp] theorem surplus_subdivide {X : Type} (D : Diagram X) (a : D.graph.Edge) :
     (D.subdivide a).surplus = D.surplus := by
-  simp only [surplus, subdivide, Fintype.card_option, Nat.cast_add, Nat.cast_one]
+  change (Nat.card (Option D.graph.Edge) : ℤ) - Nat.card (Option D.graph.Vertex) + 1 =
+    (Nat.card D.graph.Edge : ℤ) - Nat.card D.graph.Vertex + 1
+  simp only [Nat.card_eq_fintype_card, Fintype.card_option, Nat.cast_add, Nat.cast_one]
   omega
 
 /-- Inserting an edge between any two vertices increases the signed edge surplus by one.
 Sources: Derived here from Janssen and Klawitter, arXiv:1906.04468v2, §2 (tiers, TBR). -/
 @[simp] theorem surplus_insertEdge {X : Type} (D : Diagram X) (u v : D.graph.Vertex) :
     (D.insertEdge u v).surplus = D.surplus + 1 := by
-  simp [surplus, insertEdge]
+  change (Nat.card (Option D.graph.Edge) : ℤ) - Nat.card D.graph.Vertex + 1 =
+    (Nat.card D.graph.Edge : ℤ) - Nat.card D.graph.Vertex + 1 + 1
+  simp only [Nat.card_eq_fintype_card, Fintype.card_option, Nat.cast_add, Nat.cast_one]
   omega
 
 /-- Attach an internal edge to a diagram by subdividing one edge, subdividing any edge of that
@@ -178,7 +182,10 @@ theorem Step.surplus_eq {X : Type} {k : Kind} {N M : Network X} (h : Step k N M)
     M.val.surplus = N.val.surplus + (match k with | .add => 1 | .move => 0 | .delete => -1) := by
   cases k with
   | add => exact attaches_surplus h
-  | delete => have := attaches_surplus h; omega
+  | delete =>
+    change M.val.surplus = N.val.surplus + (-1)
+    have he := attaches_surplus h
+    omega
   | move =>
     obtain ⟨_, _, (⟨hN, hM⟩ | ⟨_, hN, hM⟩)⟩ := h
     · rw [attaches_surplus hN, attaches_surplus hM, add_zero]
@@ -256,7 +263,7 @@ theorem distance_eq_iff_deletions {X : Type} {N M : Network X} {r : ℕ}
   next h =>
     constructor
     · intro impossible
-      exact (ENat.top_ne_coe impossible).elim
+      exact (ENat.top_ne_natCast r impossible).elim
     · intro hd
       exact (h ⟨r, hd.forget⟩).elim
 
