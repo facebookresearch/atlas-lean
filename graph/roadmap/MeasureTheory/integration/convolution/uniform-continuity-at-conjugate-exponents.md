@@ -22,15 +22,15 @@ At $p=\infty$ the finite-exponent factor is $g\in L^1$; it is this factor that c
 - [The space $L^p$ of a measure](../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Uniform continuity of a function on a subset](../../../Topology/uniform-spaces/uniform-continuity-real.md)
+- [Measurable function](../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): use the Lebesgue σ-algebra on Euclidean space and the Borel σ-algebra on the real target.
+- [Essential supremum of a function](../../lp-spaces/essential-supremum/ess-sup.md): the $L^\infty$ factor is bounded outside a null set, not necessarily at every point of its chosen representative.
 
 ## Proof depends on
 
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): for finite conjugate exponents, apply Hölder first to the product and then to the difference of translates. At either endpoint use the essential bound of the $L^\infty$ factor instead.
-- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): reflection and translation preserve Lebesgue measure, so the norm of a translated difference depends on the displacement, not on the observation point.
-
-## Expansion
-
-Attach continuity of translations in the finite-exponent norm from Kinnunen, Theorem 1.61, used to make the increment estimate uniform in the observation point.
+- [Lebesgue measure under an invertible affine map](../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): translations and $y\mapsto x-y$ preserve Lebesgue measure. For each fixed $x$ this preserves null sets as well as the $L^p$ norms; at $p=\infty$ rewrite $F(x)=\int f(y)g(x-y)\,dy$ and translate $g$ in $L^1$.
+- [Smooth compactly supported functions are dense in $L^p$](../../lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md) and [Triangle inequality for the $L^p$ seminorm](../../lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md): for the factor $f$ of finite exponent, choose a compactly supported smooth $k$ close in $L^p$. Translation invariance bounds $\|\tau_h f-f\|_p$ by $2\|f-k\|_p+\|\tau_h k-k\|_p$.
+- [Dominated convergence theorem along a countably generated filter](../dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for $|h|\le1$, the functions $|k(\cdot+h)-k|^p$ are bounded by $(2\|k\|_\infty)^p$ times the indicator of one fixed bounded ball. They tend pointwise to zero, so $\|\tau_h k-k\|_p\to0$.
 
 ## Related topics
 
@@ -39,4 +39,4 @@ Attach continuity of translations in the finite-exponent norm from Kinnunen, The
 
 ## Sources
 
-- Juha Kinnunen, *Real Analysis*, Aalto University, 2026, [§3.1, Theorem 3.7, p. 61](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=64) and [its translation estimate and proof, p. 62](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=65); [§1.7, Theorem 1.61, pp. 30–31](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=33).
+- Juha Kinnunen, *Real Analysis*, Aalto University, 2026, [§3.1, Theorem 3.7, p. 61](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=64) and [its translation estimate and proof, p. 62](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=65); [§1.7, Theorem 1.61, pp. 30–31](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=33). The increment estimate occurs in the proof of Theorem 3.7. The proof of Theorem 1.61 uses compactly supported approximation and uniform continuity there; dominated convergence for the smooth approximant is an alternative verification.
