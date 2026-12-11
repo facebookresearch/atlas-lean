@@ -118,7 +118,9 @@ the current XOR included in the original observation. In both cases the target i
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §16.5.2, Lemma 16.5.8 and Proposition 16.5.6(5)–(6), pp. 329–330
-(pushforward form). -/
+(pushforward form); the source states them for the variables of the polar transform of
+independent, identically distributed Bernoulli bits (§16.5.1, p. 326), not for an arbitrary law
+of the two columns. -/
 theorem sibling_joint_laws {n : ℕ} (P : PMF ((Fin n → Bool) × (Fin n → Bool))) (i : Fin n) :
     let Z := P.map (completedEquiv n)
     (Z.map fun z ↦ ((fun a : Fin (i.val * 2) ↦ z (a.castLE (by omega))),
@@ -150,13 +152,15 @@ private lemma relabel {A B C : Type*} [Fintype A] [Fintype B] [Fintype C] (q : P
 Let $P$ be any joint law of two length-$n$ binary columns. For row $i<n$, take the actual
 flat output prefix and the next output bit. Its conditional entropy in bits equals that for
 the source histories and the current XOR target at the first slot. At the second slot the
-target is the current second input; the source histories must be augmented by the current XOR.
+target is the current second input; the source histories are augmented by the current XOR.
 No independence or positivity hypothesis on $P$ is needed for these averaged entropies.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §16.5.2, Proposition 16.5.6(5)–(6), second equalities, and Lemma
-16.5.8, pp. 329–330. -/
+16.5.8, pp. 329–330; the source states them for the variables of the polar transform of
+independent, identically distributed Bernoulli bits (§16.5.1, p. 326), not for an arbitrary joint
+law of the two columns. -/
 theorem sibling_conditional_entropies {n : ℕ} (P : PMF ((Fin n → Bool) × (Fin n → Bool)))
     (i : Fin n) :
     let Z := P.map (completedEquiv n)
