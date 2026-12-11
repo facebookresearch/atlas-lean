@@ -14,7 +14,7 @@ $$D=-\ln p_0+O(k)\qquad(k\to0).$$
 
 ## Remarks
 
-The page assumes that $p_0$ is fixed as $k\to0$. Haldane derives (3) "When $k$ is small, taking a generation as a unit of time" (p. 515), and does not say how the $O(k)$ term depends on $p_0$. The page also assumes $0<k\le1$; Haldane gives no range for $k$ in this section and treats $k=1$ on p. 516. He refines the approximation to
+The page assumes that $p_0$ is fixed as $k\to0$. Haldane derives (3) "When $k$ is small, taking a generation as a unit of time" (p. 515); his (4), below, shows that for fixed $p_0$ the $O(k)$ term is $\tfrac12k(1-p_0+\ln p_0)+O(k^2)$, whose coefficient $\tfrac12(1-p_0+\ln p_0)$ is unbounded as $p_0\to0$. The page also assumes $0<k\le1$; Haldane gives no range for $k$ in this section and treats $k=1$ on p. 516. He refines the approximation to
 
 $$D=\bigl(1-\tfrac12k-\tfrac1{12}k^2\bigr)\ln(p_0^{-1})+\tfrac12k-\bigl(\tfrac12k-\tfrac1{12}k^2\bigr)p_0+O(k^3)+O(k^2p_0^2),$$
 
@@ -24,7 +24,7 @@ See also [Closed form for repeated haploid selection](../../haploid-selection-an
 
 ## Proof sketch
 
-Haldane's argument (pp. 515–516). The recursion gives $q_n=[1+(1-k)^{-n}(q_0^{-1}-1)]^{-1}$, which tends to zero with $(1-k)^n$, so $D$ is finite. When $k$ is small, $dq/dt=-kq(1-q)$ approximately, taking a generation as the unit of time, and, approximately, $D=k\int_0^\infty q\,dt=\int_0^{q_0}dq/(1-q)=-\ln p_0+O(k)$, his (3). For greater accuracy he uses
+Haldane's argument (pp. 515–516). For $0<k<1$ the recursion gives $q_n=q_0(1-k)^n/\bigl(p_0+q_0(1-k)^n\bigr)$, which tends to zero with $(1-k)^n$, so $D$ is finite; Haldane writes this as $q_n=[1+(1-k)^{-n}(q_0^{-1}-1)]^{-1}$, which needs $q_0>0$. For $k=1$, selection is complete after one generation: $q_n=0$ for $n\ge1$, so $D=q_0$ (p. 516). When $k$ is small, $dq/dt=-kq(1-q)$ approximately, taking a generation as the unit of time, and, approximately, $D=k\int_0^\infty q\,dt=\int_0^{q_0}dq/(1-q)=-\ln p_0+O(k)$, his (3). For greater accuracy he uses
 
 $$\int_{q_{n+1}}^{q_n}\frac{dq}{1-q}=\ln\Bigl(\frac{1-q_{n+1}}{1-q_n}\Bigr)=-\ln(1-kq_n)=kq_n+\tfrac12k^2q_n^2+\tfrac13k^3q_n^3+\cdots,$$
 
