@@ -20,7 +20,7 @@ Fulek and Pach’s Lemma 2 in [*Thrackles: An Improved Upper Bound*](https://doi
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md).
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md).
 - [Generalized thrackles and parity embeddings](../generalized-thrackles-and-parity-embeddings.md).
-- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-in-parity-embedded-thrackles.md).
+- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md).
 - [First face charge in the thrackle edge bound](../first-face-charge-in-the-thrackle-edge-bound.md).
 - [Adjacent large faces cannot both have first charge seven](../adjacent-large-faces-cannot-both-have-charge-seven.md).
 

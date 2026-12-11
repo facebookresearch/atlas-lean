@@ -12,4 +12,4 @@ This is Bourgain's slicing problem, recorded as a proposition in
 
 ## Sources
 
-- B. Klartag and J. Lehec, Affirmative resolution of Bourgain's slicing problem using Guan's bound, Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168, <https://doi.org/10.1007/s00039-025-00718-w> (proves this as Theorem 1.1, building on Guan's bound, an unrefereed preprint (arXiv:2412.09075v1); Theorem 1.2 states that the isotropic constants are bounded).
+- B. Klartag and J. Lehec, Affirmative resolution of Bourgain's slicing problem using Guan's bound, Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168, <https://doi.org/10.1007/s00039-025-00718-w> (Theorem 1.1, building on Guan's bound).
