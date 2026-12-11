@@ -417,10 +417,13 @@ theorem markov_fixation_system [Nonempty V] (A B : Network V) {r p : ℝ} (hr : 
         _ = f (n + 2) := (next (n + 1)).symm)
   have lim (b : Bool) (S : Finset V) : Tendsto (fun n => f n b S) atTop
       (𝓝 (markovFixationFrom A B r p b S)) := by
-    have l := tendsto_atTop_ciSup (fun m n h => inc h b S)
-      (show BddAbove (Set.range fun n => f n b S) from ⟨1, by rintro _ ⟨n, rfl⟩; exact
-        (bounds n).2 b S⟩)
-    exact l.limUnder_eq ▸ l
+    have upper : BddAbove (Set.range fun n => f n b S) := by
+      refine ⟨1, ?_⟩
+      rintro _ ⟨n, rfl⟩
+      exact (bounds n).2 b S
+    have l := tendsto_atTop_ciSup (fun m n h => inc h b S) upper
+    change Tendsto (fun n => f n b S) atTop (𝓝 (limUnder atTop fun n => f n b S))
+    rwa [l.limUnder_eq]
   have least (u : Bool → Finset V → ℝ) (hu : 0 ≤ u)
       (hb : ∀ b, u b ∅ = 0 ∧ u b univ = 1) (hF : F u = u) (n : ℕ) : f n ≤ u := by
     induction n with
@@ -428,10 +431,12 @@ theorem markov_fixation_system [Nonempty V] (A B : Network V) {r p : ℝ} (hr : 
     | succ n ih => rw [next, ← hF]; exact monoF ih
   refine ⟨⟨fun b S => ge_of_tendsto' (lim b S) (fun n => (bounds n).1 b S), fun b => ⟨?_, ?_⟩,
     ?_⟩, ?_⟩
-  · exact tendsto_nhds_unique (lim b ∅) (by simpa only [(boundary _ _).1] using
-      (tendsto_const_nhds (x := (0 : ℝ)) : Tendsto _ atTop _))
-  · exact tendsto_nhds_unique (lim b univ) (by simpa only [(boundary _ _).2] using
-      (tendsto_const_nhds (x := (1 : ℝ)) : Tendsto _ atTop _))
+  · apply tendsto_nhds_unique (lim b ∅)
+    simpa only [fun n => (boundary n b).1] using
+      (tendsto_const_nhds (x := (0 : ℝ)) : Tendsto _ (atTop : Filter ℕ) _)
+  · apply tendsto_nhds_unique (lim b univ)
+    simpa only [fun n => (boundary n b).2] using
+      (tendsto_const_nhds (x := (1 : ℝ)) : Tendsto _ (atTop : Filter ℕ) _)
   · funext b S
     apply tendsto_nhds_unique _ ((lim b S).comp (tendsto_add_atTop_nat 1))
     change Tendsto (fun n : ℕ => f (n+1) b S) atTop _
