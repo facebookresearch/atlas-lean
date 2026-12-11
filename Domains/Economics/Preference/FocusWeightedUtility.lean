@@ -42,10 +42,11 @@ noncomputable def attributeRange {K : ℕ} (u : Fin K → ℝ → ℝ) (C : Fins
 
 /-- **Focus-weighted utility.** Let `C` be a finite nonempty menu in `ℝ^K`, with real attribute
 utilities `u k`. A strictly increasing focus function `g` assigns a real weight to each
-nonnegative utility range. For an option `c ∈ C`, its focus-weighted utility is the sum of
-`g (Δₖ(C)) * u k (c k)` over the attributes. Welfare instead uses `consumptionUtility`.
-The hypothesis `_hg` is the model's strict increase assumption; evaluating the sum does not
-use its proof.
+nonnegative utility range. For an option `c ∈ C`, its focus-weighted utility is
+`Ũ(c, C) = ∑ₖ g (Δₖ(C)) * u k (c k)`, where `Δₖ(C)` is the range of attribute `k`'s utility over
+the menu: the maximum minus the minimum of `u k (c' k)` for `c' ∈ C`. Welfare is instead the
+consumption utility `U(c) = ∑ₖ u k (c k)`. The hypothesis `_hg` is the model's strict increase
+assumption; evaluating the sum does not use its proof.
 
 Source: B. Kőszegi and A. Szeidl, *A model of focusing in economic choice*, QJE 128(1) (2013),
 §II.A, pp. 57–58, Eq. (1) and Assumptions 1–2, <https://doi.org/10.1093/qje/qjs049>. -/
@@ -54,8 +55,11 @@ noncomputable def focusWeightedUtility {K : ℕ} (u : Fin K → ℝ → ℝ)
     (hC : C.Nonempty) (c : C) : ℝ :=
   ∑ k, g (attributeRange u C hC k) * u k (c.val k)
 
-/-- **Choice by focus-weighted utility.** The chosen options maximize `focusWeightedUtility`
-on `C`. The correspondence retains every maximizer and imposes no tie-breaking rule.
+/-- **Choice by focus-weighted utility.** Let `C` be a finite nonempty menu in `ℝ^K`, with real
+attribute utilities `u k` and a strictly increasing focus function `g` on `[0, ∞)`. The chosen
+set consists of the options `c ∈ C` that maximize `Ũ(c, C) = ∑ₖ g (Δₖ(C)) * u k (c k)` over `C`,
+where `Δₖ(C)` is the maximum minus the minimum of `u k (c' k)` for `c' ∈ C`. Every maximizer is
+kept, and no tie-breaking rule is imposed.
 
 Source: B. Kőszegi and A. Szeidl, *A model of focusing in economic choice*, QJE 128(1) (2013),
 §II.A, p. 57, Eq. (1), <https://doi.org/10.1093/qje/qjs049>, states the maximization criterion.
