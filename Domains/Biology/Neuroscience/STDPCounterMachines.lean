@@ -1078,7 +1078,8 @@ theorem blockAccepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0
       exact ⟨i,c,hc,(block_accept_snapshot M hη hh c b).mp ha⟩
   · rintro ⟨i,c,hc,ha⟩
     obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
-    exact ⟨i,snapshot lo η c b, by simpa only [hc, Option.map_some] using h, (block_accept_snapshot M hη hh c b).mpr ha⟩
+    exact ⟨i,snapshot lo η c b, by simpa only [hc, Option.map_some] using h,
+      (block_accept_snapshot M hη hh c b).mpr ha⟩
 
 /-- State-module interface: Boolean presynaptic activation, analog postsynaptic activation,
 and the rational plastic weight between them.
