@@ -12,4 +12,4 @@ Expand all three terms using the definition of the singular boundary map and of 
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002; [author’s online edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.3, pp. 239–240.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author's online edition, §3.3, pp. 239–240.

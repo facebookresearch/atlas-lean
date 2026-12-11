@@ -36,6 +36,7 @@ public import MathlibExt.NumberTheory.NStepFibonacciSequence
 public import MathlibExt.NumberTheory.NStepLucasSequence
 public import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModOddEq
 public import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModIdEq
+public import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCyclicCompositionCountModEqSumLogSeriesMod
 
 namespace MetaMathlibExt
 
@@ -48,20 +49,6 @@ Following Bowman, a multiset of positive integers is given by its multiplicity f
 `μ : ℕ → ℕ` (the paper's `ℕ_[μ]`; a set `A` is `setMultiplicity A`, the paper's indicator
 `i(A; ·)`). A composition with parts in `ℕ_[μ]` is a composition in which each part `a` carries
 one of `μ a` colors. -/
-
-/-- `d(ℕ_[μ], m, q; n)`: the number of cyclic compositions of `n` with parts in `ℕ_[μ]` whose
-number of parts is congruent to `q` modulo `m`: classes of nonempty colored compositions
-(lists of pairs `(part, color)` with `color < μ part`) under cyclic rotation of the terms.
-The paper's convention `d(A; 0) = 0` holds because the empty composition is excluded.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Section 3 (`jis-2024-24.3.6-thm-3`). -/
-public def cyclicCompositionCountMod (μ : ℕ → ℕ) (m q n : ℕ) : ℕ :=
-  (((Finset.range n).filter fun k => (k + 1) % m = q % m).biUnion fun k =>
-    ((Finset.Nat.antidiagonalTuple (k + 1) n).filter fun c => ∀ i, 0 < c i).biUnion fun c =>
-      (Fintype.piFinset fun i => Finset.range (μ (c i))).image fun col =>
-        ((List.ofFn fun i => (c i, col i) : List (ℕ × ℕ)) : Cycle (ℕ × ℕ))).card
 
 /-- `b(ℕ; 4) = 2³ = 8` compositions of `4`.
 
@@ -127,44 +114,6 @@ Section 5.3 (`jis-2024-24.3.6-thm-22`). -/
 public theorem cyclicCompositionCountMod_id_one_zero_three :
     cyclicCompositionCountMod id 1 0 3 = 6 := by
   decide
-
-/-- The series `L_{m,s}(y) = ∑_{r ≥ 1, r ≡ s (mod m)} yʳ / r` (for any natural `s`; only
-`s % m` matters). For `s = 0` this is the expansion
-`(1/m) log (1/(1 - y^m)) = ∑_{k ≥ 1} y^{km}/(km)`, and for `1 ≤ s ≤ m - 1` the expansion
-`∫₀^y u^{s-1}/(1 - u^m) du = ∑_{k ≥ 0} y^{s+km}/(s+km)`, as recorded in the paper's remark
-after Theorem 3.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 3 (`jis-2024-24.3.6-thm-3`). -/
-public noncomputable def logSeriesMod (m s : ℕ) : PowerSeries ℚ :=
-  PowerSeries.mk fun r => if r ≠ 0 ∧ r % m = s % m then (r : ℚ)⁻¹ else 0
-
-/-- Coefficient of `logSeriesMod`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 3 (`jis-2024-24.3.6-thm-3`). -/
-public theorem coeff_logSeriesMod (m s r : ℕ) :
-    PowerSeries.coeff r (logSeriesMod m s) = if r ≠ 0 ∧ r % m = s % m then (r : ℚ)⁻¹ else 0 := by
-  simp [logSeriesMod]
-
-/-- Theorem 3 (cyclic compositions), coefficient of `xⁿ` in
-`h^A_{m,q}(x) = ∑_{k ≥ 1} ∑_{0 ≤ s < m, ks ≡ q (mod m)} (φ(k)/k) L_{m,s}(j^A(x^k))`:
-since `L_{m,s}(j^A(x^k))` is `L_{m,s}(j^A(x))` with `x` replaced by `x^k`, its `xⁿ`
-coefficient is the `x^{n/k}` coefficient of `L_{m,s}(j^A(x))` when `k ∣ n` and `0` otherwise.
-Holds for every `n` (both sides vanish at `n = 0`).
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 3 (`jis-2024-24.3.6-thm-3`). -/
-public theorem_wanted cyclicCompositionCountMod_eq_sum_logSeriesMod (A : Set ℕ)
-    [DecidablePred (· ∈ A)] {m q : ℕ} (hq : q < m) (n : ℕ) :
-    (cyclicCompositionCountMod (setMultiplicity A) m q n : ℚ)
-      = ∑ k ∈ n.divisors, ∑ s ∈ (Finset.range m).filter (fun s => k * s % m = q),
-          ((Nat.totient k : ℚ) / k)
-            * PowerSeries.coeff (n / k)
-                ((logSeriesMod m s).subst (partSeries (setMultiplicity A)))
 
 /-- Corollary 6 (cyclic part), coefficient of `xⁿ` in
 `h^A_{2,0} = (1/2)∑_{k ≥ 1} (φ(k)/k) log (1/(1 - j^A(x^k)²))

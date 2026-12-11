@@ -14,6 +14,7 @@ Configurations of circles and conics, tangency, chains of circles, lunes, and ma
 - [Miquel's theorem](miquel-theorem.md)
 - [Pizza theorem](pizza-theorem.md)
 - [Radical axes and coaxal circles](radical-axes-and-coaxal-circles/README.md)
+- [Power of a point](power-of-a-point/README.md)
 - [Inversion and chains of circles](inversion-and-circle-chains/README.md)
 - [Homothety and spiral similarity](similarity-and-homothety/README.md)
 - [Foci, directrices and circumscribed hexagons](conics/README.md)
