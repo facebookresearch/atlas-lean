@@ -24,7 +24,10 @@ multiplier is $1/(1+dv)$, yielding worst risk $dv/(1+dv)$. For the average of $n
 observations this value is $d/(n+d)$. Optimality here is among scalar linear shrinkage rules.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §30.4, Theorem 30.4, upper bound and its shrinkage proof, pp. 592–593.
+of August 16, 2024, §30.4, Theorem 30.4, p. 592, uses the multiplier $1/(1+d/n)$ to bound
+minimax risk above by $d/(n+d)$ for noise variance $1/n$. This formalization computes the exact
+worst risk of every scalar multiplier at any variance $v>0$ and proves which multiplier
+minimizes it among those rules.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem bounded_location_shrinkage (d : ℕ) [NeZero d] (v : ℝ≥0) (hv : 0 < v) :
     let μ := Measure.pi (fun _ : Fin d => gaussianReal 0 v)
