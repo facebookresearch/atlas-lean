@@ -25,7 +25,7 @@ namespace MetaMathlibExt
 /-- **Finite simple continued-fraction representation.** The list is nonempty, its first digit
 is integral, all subsequent digits are positive integers, and its value is the rational $x$.
 
-Source: W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=128),
+Source: posed as an exercise in W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=128),
 January 23, 2017, Exercise 5.2, p. 121, using the finite simple fractions of §5.2. -/
 @[expose] public def IsFiniteSimpleExpansion (x : ℚ) (l : List ℤ) : Prop :=
   l ≠ [] ∧ (∀ b ∈ l.tail, 1 ≤ b) ∧ finiteContFrac l = x
@@ -130,7 +130,7 @@ there are a prefix and a final integer $c$ such that the valid representations o
 precisely the prefix followed by $c$, or the same prefix followed by $c-1,1$. These lists have
 different lengths.
 
-Source: W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=128),
+Source: posed as an exercise in W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=128),
 January 23, 2017, Exercise 5.2, p. 121; see also p. 101 after Proposition 5.2.14.
 The exercise asks for nonzero rationals; the case $x=0$ is derived here. -/
 public theorem finite_simple_expansions_eq_two (x : ℚ) : ∃ (pre : List ℤ) (c : ℤ),
