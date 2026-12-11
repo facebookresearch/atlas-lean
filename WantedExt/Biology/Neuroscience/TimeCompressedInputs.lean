@@ -29,11 +29,10 @@ pulse has charge $q$. Time constants $\tau$ are strictly positive.
 The unreset leaky trajectory starts at zero and satisfies $v'=-v/\tau+I_\varepsilon$ on
 $[0,\infty)$, with a right derivative at zero. It scales as
 $v_\varepsilon(t,\tau)=v_1(t/\varepsilon,\tau/\varepsilon)$. Its attained maximum over
-nonnegative times strictly decreases with $\varepsilon$, tending to $q$ from the right at
-zero and to zero at infinity. A spike means the trajectory first reaches $1$, before any
+nonnegative times strictly decreases with $\varepsilon$, tending to $q$ as $\varepsilon\to0^+$
+and to zero as $\varepsilon\to\infty$. A spike means the trajectory first reaches $1$, before any
 reset. When $q>1$ this happens exactly for $0<\varepsilon\le\varepsilon_0$ for a positive
-$\varepsilon_0$; when $q\le1$ it never happens. For two positive compressions that both spike,
-the smaller compression uses strictly less charge up to the first hit.
+$\varepsilon_0$; when $q\le1$ it never happens.
 
 The quadratic trajectory starts at zero and satisfies $v'=-v(1-v)/\tau+I_\varepsilon$ on its
 maximal forward interval, with a right derivative at zero. Its right endpoint is either infinite,
@@ -52,11 +51,7 @@ the charge therefore increases strictly with $\Delta$ on $0<\Delta<\tau$.
 Source: C. Börgers, J. Li and N. Kopell, *Approximate, not perfect synchrony maximizes the
 downstream effectiveness of excitatory neuronal ensembles*, J. Math. Neurosci. 4 (2014), 10,
 [doi:10.1186/2190-8567-4-10](https://doi.org/10.1186/2190-8567-4-10), §§2.1–2.2
-(Eqs. (1)–(2), (6)–(8), (14)–(15)), §§3.1–3.3 (Eqs. (18)–(22), Lemma 2 and Theorems 1–2),
-and §§4.1–4.2 (Theorem 3 and Eq. (26)) for the leaky charge comparison. The source does
-not prove that this charge comparison is strict, or that it holds when the larger compression
-is $\varepsilon_0$: Theorem 3 compares latencies for $0<\varepsilon<\varepsilon_0$, and §4.2
-says that the charge increases with $\varepsilon$. -/
+(Eqs. (1)–(2), (6)–(8), (14)–(15)) and §§3.1–3.3 (Eqs. (18)–(22), Lemma 2 and Theorems 1–2). -/
 public theorem_wanted timeCompressedInputFiringThreshold (I : ℝ → ℝ)
     (hcontinuous : ContinuousOn I (Ici 0)) (hnonneg : ∀ t ≥ 0, 0 ≤ I t)
     (hdecay : Tendsto I atTop (𝓝 0)) (hintegrable : IntegrableOn I (Ioi 0))
@@ -79,10 +74,7 @@ public theorem_wanted timeCompressedInputFiringThreshold (I : ℝ → ℝ)
         Tendsto (fun ε => peak ε τ) atTop (𝓝 0) ∧
         (1 < q → ∃ ε₀ > 0, ∀ ε > 0,
           (∃ T, firstHit (v ε τ) T) ↔ ε ≤ ε₀) ∧
-        (q ≤ 1 → ∀ ε > 0, ¬ ∃ T, firstHit (v ε τ) T) ∧
-        ∀ ε₁ ε₂ T₁ T₂ : ℝ, 0 < ε₁ → ε₁ < ε₂ →
-          firstHit (v ε₁ τ) T₁ → firstHit (v ε₂ τ) T₂ →
-          (∫ t in 0..T₁, compressed ε₁ t) < ∫ t in 0..T₂, compressed ε₂ t) ∧
+        (q ≤ 1 → ∀ ε > 0, ¬ ∃ T, firstHit (v ε τ) T)) ∧
     (∀ τ : ℝ, 0 < τ → ∃ v : ℝ → ℝ → ℝ, ∃ endTime : ℝ → WithTop ℝ,
       let times (ε : ℝ) : Set ℝ := {t | 0 ≤ t ∧ (t : WithTop ℝ) < endTime ε}
       let peak (ε : ℝ) : EReal := sSup ((fun t => (v ε t : EReal)) '' times ε)
