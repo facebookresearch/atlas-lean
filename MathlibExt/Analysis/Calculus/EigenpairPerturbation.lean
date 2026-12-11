@@ -36,7 +36,7 @@ private theorem implicitCorrection (w : V) (v : V →L[ℝ] ℝ) (Z : V →L[ℝ
   have hF : ContDiffAt ℝ 2 F (0, 0) := by dsimp [F]; fun_prop
   have hquad := v.hasFDerivAt.smul (x := (0 : V)) Z.hasFDerivAt
   have hright : HasFDerivAt (fun z => F (0, z)) (.id ℝ V) 0 := by
-    simpa [F] using (hasFDerivAt_id (0 : V)).add hquad
+    simpa [F, Pi.add_def, Pi.smul_def] using (hasFDerivAt_id (0 : V)).add hquad
   have hInv : (fderiv ℝ F (0, 0) ∘L .inr ℝ (V →L[ℝ] V) V).IsInvertible := by
     refine ⟨ContinuousLinearEquiv.refl ℝ V, ?_⟩
     exact hright.unique ((hF.differentiableAt (by simp)).hasFDerivAt.comp 0
@@ -55,7 +55,8 @@ private theorem implicitCorrection (w : V) (v : V →L[ℝ] ℝ) (Z : V →L[ℝ
   have dh := ((hasFDerivAt_id (0 : V →L[ℝ] V)).clm_apply (dZ.const_add w)).sub (dv.smul dZ)
   refine ⟨y, h0, hy, fun H => ?_, eqn⟩
   simpa [h0] using congrArg (fun L : (V →L[ℝ] V) →L[ℝ] V => L H)
-    (eqn.fderiv_eq.trans dh.fderiv)
+    ((Filter.EventuallyEq.fderiv_eq (𝕜 := ℝ) (f₁ := y)
+      (f := fun H => H (w + Z (y H)) - v (y H) • Z (y H)) eqn).trans dh.fderiv)
 
 /-- Given a bounded operator `A`, a right eigenvector `w` at `lam`, and a functional `v` with
 `v w = 1`, suppose the reduced resolvent `Z` satisfies `(lam I - A) Z = I - w v` and `v Z = 0`.
@@ -77,7 +78,7 @@ theorem exists_branch (A Z : V →L[ℝ] V) (lam : ℝ) (w : V) (v : V →L[ℝ]
       ∀ H K, fderiv ℝ (fderiv ℝ l) 0 H K = v (H (Z (K w))) + v (K (Z (H w))) := by
   obtain ⟨y, h0, hy, dy, eqn⟩ := implicitCorrection w v Z
   let W := fun H => w + Z (y H)
-  let l := fun H => lam + v (H (W H))
+  let l := fun H : V →L[ℝ] V => lam + v (H (W H))
   have W0 : W 0 = w := by simp [W, h0]
   have Wreg : ContDiffAt ℝ 2 W 0 := by dsimp [W]; fun_prop
   have lreg : ContDiffAt ℝ 2 l 0 := by dsimp [l]; fun_prop

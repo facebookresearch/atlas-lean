@@ -48,7 +48,8 @@ theorem comp_apply {f : E → F} {g : F → G} {x : E} (hf : ContDiffAt ℝ 2 f 
     filter_upwards [hf.eventually (by simp), df.continuousAt (hg.eventually (by simp))]
       with y hy hz using fderiv_comp y (hz.differentiableAt (by norm_num))
         (hy.differentiableAt (by norm_num))
-  rw [e.fderiv_eq, fderiv_clm_comp (dg'.comp x df) df']
+  rw [e.fderiv_eq]
+  erw [fderiv_clm_comp (c := (fderiv ℝ g) ∘ f) (d := fderiv ℝ f) (dg'.comp x df) df']
   change _ + fderiv ℝ ((fderiv ℝ g) ∘ f) x h (fderiv ℝ f x k) = _
   rw [fderiv_comp x dg' df]
   exact add_comm _ _
@@ -67,7 +68,8 @@ theorem log_apply {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (hx : 0 < 
     filter_upwards [hf.eventually (by simp), df.continuousAt.eventually_ne hx.ne'] with y hy hn
     exact fderiv.log (hy.differentiableAt (by norm_num)) hn
   have di := (hasDerivAt_inv hx.ne').comp_hasFDerivAt x df.hasFDerivAt
-  rw [e.fderiv_eq, (di.smul df'.hasFDerivAt).fderiv]
-  simp [ContinuousLinearMap.smulRight_apply, div_eq_mul_inv, inv_pow] <;> ring
+  rw [e.fderiv_eq]
+  erw [(di.smul df'.hasFDerivAt).fderiv]
+  simp [ContinuousLinearMap.smulRight_apply, div_eq_mul_inv, inv_pow, Function.comp_def] <;> ring
 
 end SecondDifferential
