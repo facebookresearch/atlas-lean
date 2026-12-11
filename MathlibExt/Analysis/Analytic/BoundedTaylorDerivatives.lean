@@ -50,9 +50,10 @@ space on a neighborhood of $a$. If there are real constants $M,A$ with
 $\lVert f^{(n)}(a)\rVert\le M A^n$ for all integers $n\ge0$, then $p$ has infinite
 radius of convergence. The zeroth derivative means $f$ itself.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.6, p. 162, and (11.1),
-p. 156, https://www.jirka.org/ra/. The exercise uses a uniform bound at the origin. The
-geometric bound, arbitrary real center and Banach-valued statement are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.6, p. 162, and (11.1), p. 156, https://www.jirka.org/ra/. The exercise uses
+a uniform bound at the origin. The geometric bound, arbitrary real center and Banach-valued
+statement are derived here. -/
 theorem radius_eq_top_of_geometric_derivative_bound (h : HasFPowerSeriesAt f p a)
     (hb : ∀ n, ‖iteratedDeriv n f a‖ ≤ M * A ^ n) : p.radius = ⊤ := by
   apply p.radius_eq_top_of_summable_norm
@@ -70,9 +71,10 @@ line to a real Banach space at $a$. If $\lVert f^{(n)}(a)\rVert\le M$ for every
 $n\ge0$, then $p$ has infinite radius, and for every real increment $t$ the series
 $\sum_{n\ge0}\lVert t^n c_n\rVert$ converges.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.6, p. 162,
-https://www.jirka.org/ra/. This gives the real-variable convergence conclusion; the Banach
-target, arbitrary center and explicit absolute-summability formulation are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.6, p. 162, https://www.jirka.org/ra/. This gives the real-variable
+convergence conclusion; the Banach target, arbitrary center and explicit absolute-summability
+formulation are derived here. -/
 theorem taylor_absolutely_summable_of_bounded_derivatives (h : HasFPowerSeriesAt f p a)
     (hb : ∀ n, ‖iteratedDeriv n f a‖ ≤ M) :
     p.radius = ⊤ ∧ ∀ t : ℝ, Summable (fun n ↦ ‖t ^ n • p.coeff n‖) := by
@@ -87,9 +89,10 @@ a real Banach space. Suppose $\lVert f^{(n)}(a)\rVert\le M A^n$ for all integers
 There is a function $g:\mathbb R\to E$ represented by $p$ about $a$ on the whole real
 line, and $f=g$ on a neighborhood of $a$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.6, p. 162,
-https://www.jirka.org/ra/. The exercise asks for convergence of the series, not equality
-with $f$ everywhere. The global real Taylor sum with local agreement is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.6, p. 162, https://www.jirka.org/ra/. The exercise asks for convergence of
+the series, not equality with $f$ everywhere. The global real Taylor sum with local agreement is
+derived here. -/
 theorem exists_global_taylor_sum_of_geometric_derivative_bound (h : HasFPowerSeriesAt f p a)
     (hb : ∀ n, ‖iteratedDeriv n f a‖ ≤ M * A ^ n) :
     ∃ g : ℝ → E, HasFPowerSeriesOnBall g p a ⊤ ∧ f =ᶠ[𝓝 a] g := by
@@ -111,8 +114,10 @@ Suppose $p$ is a power series with coefficients $c_n$ representing a complex fun
 near $0$, and there is a real $M$ with $|f^{(n)}(0)|\le M$ for all $n\ge0$. Then $p$ has
 infinite radius and $\sum_{n\ge0}z^n c_n$ converges for every $z\in\mathbb C$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.6, p. 162, and the
-coefficient formula (11.1), p. 156, https://www.jirka.org/ra/. -/
+Source: Global convergence at every complex argument is posed as an exercise in Jiří Lebl,
+*Basic Analysis II*, v6.3, §11.3, Exercise 11.3.6, p. 162, https://www.jirka.org/ra/. Equation
+(11.1), p. 156, relates the coefficients to derivatives; the infinite-radius formulation is
+derived here. -/
 theorem taylor_summable_of_bounded_derivatives {f : ℂ → ℂ} {p : FormalMultilinearSeries ℂ ℂ ℂ}
     {M : ℝ} (h : HasFPowerSeriesAt f p 0) (hb : ∀ n, ‖iteratedDeriv n f 0‖ ≤ M) :
     p.radius = ⊤ ∧ ∀ z : ℂ, Summable (fun n ↦ z ^ n * p.coeff n) := by
