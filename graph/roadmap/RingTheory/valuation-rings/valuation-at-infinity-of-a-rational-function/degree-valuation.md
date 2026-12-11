@@ -7,11 +7,6 @@ w_\infty(0)=0,\qquad
 w_\infty(A/B)=u^{\deg A-\deg B}\quad(A,B\in F[X],\ A\ne0,\ B\ne0).
 $$
 
-## Depends on
-
-- [Field](../../../Algebra/rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
 ## Sources
 
 - Peter Stevenhagen, [*Local Fields*](https://websites.math.leidenuniv.nl/algebra/localfields.pdf), Universiteit Leiden, 2026 edition (PDF of 23 September 2026), Theorem 1.22 and its proof, p. 15, describe the equivalent real-valued normalization with $u=1/c$ for $0<c<1$. The declaration uses a multiplicative copy of the integers with zero rather than positive real values with zero.
