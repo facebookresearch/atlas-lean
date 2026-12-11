@@ -10,12 +10,14 @@ since the lattice is connected this forces $V' = \emptyset$ or all vertices. The
 applies to faces, and products of $X$'s and of $Z$'s are independent of each other. The
 [dimension formula](../stabilizer-codes/finrank-stabilizer-code.md) then gives $4$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Toric code](toric-code.md)
 - [Dimension of a stabilizer code](../stabilizer-codes/finrank-stabilizer-code.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The toric code check operators commute](toric-code-check-operators-commute.md)
 - [Dimension of a stabilizer code](../stabilizer-codes/finrank-stabilizer-code.md)
