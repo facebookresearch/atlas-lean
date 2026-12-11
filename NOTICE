@@ -15,7 +15,7 @@ Files:
   MathlibExtTest/CategoryTheory/Waldhausen/SConstruction/FiniteStageTests.lean
   MathlibExtTest/KTheory/Waldhausen/K0/WaldhausenExactFunctorTests.lean
 
-Author: @toskua, Avocado
+Author: @toskua, Muse Spark (Meta)
 
 Additional source notices
 -------------------------
@@ -242,14 +242,14 @@ Files:
   MathlibExtTest/CategoryTheory/Functor/OriginalArrowBounds.lean
   MathlibExtTest/CategoryTheory/Functor/SmallIndex.lean
 
-Authors: Tsutomu Okano, Avocado
+Authors: Tsutomu Okano, Muse Spark (Meta)
 
 Files:
   MathlibExt/CategoryTheory/Enriched/ScalarCorners.lean
   MathlibExt/CategoryTheory/Enriched/ScalarFreeTensor.lean
   MathlibExt/CategoryTheory/Enriched/ScalarLeibniz.lean
 
-Authors: Tsutomu Okano, Avocado, Tsutomu Okano
+Authors: Tsutomu Okano, Muse Spark (Meta), Tsutomu Okano
 
 Files:
   MathlibExt/AlgebraicTopology/ModelCategory/FramingCoefficientFactory.lean
@@ -339,7 +339,7 @@ Files:
   MathlibExtTest/CategoryTheory/Functor/KanExtension/RightIndexAdjunctionPropertiesTests.lean
   MathlibExtTest/CategoryTheory/MorphismProperty/PushoutProductTests.lean
 
-Authors: Tsutomu Okano, Avocado
+Authors: Tsutomu Okano, Muse Spark (Meta)
 
 Files:
   MathlibExtTest/CategoryTheory/Enriched/PointwiseLimitReflection.lean
@@ -353,13 +353,13 @@ Files:
   MathlibExt/AlgebraicTopology/SimplicialObject/AugmentedWhiskering.lean
   MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ChainMap.lean
 
-Author: @toskua, Avocado
+Author: @toskua, Muse Spark (Meta)
 
 Files:
   MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ShuffleAlternating.lean
   MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ShuffleUnit.lean
 
-Authors: Avocado
+Authors: Muse Spark (Meta)
 
 Homological algebra source notices
 ----------------------------------
@@ -483,7 +483,7 @@ Files:
   MathlibExt/LinearAlgebra/TensorProduct/Balanced.lean
   MathlibExt/LinearAlgebra/TensorProduct/Balanced/Actions.lean
 
-Author: @toskua, Avocado
+Author: @toskua, Muse Spark (Meta)
 
 Files:
   MathlibExt/Algebra/Category/Grp/AddCommGrpProduct.lean
