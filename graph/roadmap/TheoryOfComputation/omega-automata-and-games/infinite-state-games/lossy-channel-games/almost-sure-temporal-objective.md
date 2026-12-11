@@ -12,6 +12,7 @@ $$
 
 - [Path measure of a strategy profile in a lossy channel arena](strategy-profile-path-measure.md)
 - [Formulas of linear temporal logic](../../../../Logic/temporal-logic/linear-temporal-logic/formula.md)
+- [Language of an LTL formula](../../../../Logic/temporal-logic/linear-temporal-logic/language.md)
 
 ## Proof depends on
 

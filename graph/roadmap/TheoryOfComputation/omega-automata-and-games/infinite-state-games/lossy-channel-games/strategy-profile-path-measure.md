@@ -17,7 +17,7 @@ Here $a$ ranges over allowed joint actions and $f$ over operations with positive
 
 ## Proof depends on
 
-None.
+- [Carathéodory extension theorem](../../../../MeasureTheory/measures/carath-odory-s-extension-theorem/caratheodory-extension-theorem.md)
 
 ## Sources
 
