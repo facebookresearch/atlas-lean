@@ -38,8 +38,7 @@ For a real-valued Borel measurable function $f$ on $\mathbb R$ with
 $\int_{\mathbb R}|f|\,d\lambda<\infty$, the function $x\mapsto\int_{(-\infty,x)}f\,d\lambda$
 is uniformly continuous on $\mathbb R$. Here $\lambda$ denotes Lebesgue measure.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, Exercise 3,
-p. 99, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem uniformContinuous_integral_Iio_of_finite_lintegral {f : ℝ → ℝ} (hm : Measurable f)
     (hfin : (∫⁻ x, ‖f x‖ₑ) ≠ ∞) : UniformContinuous (fun x ↦ ∫ t in Iio x, f t) := by
   have hf : Integrable f := ⟨hm.aestronglyMeasurable, hfin.lt_top⟩
@@ -67,8 +66,7 @@ Let $f:\mathbb R\to\mathbb R$ be Lebesgue measurable and write $\lambda$ for Leb
 Suppose $\int_{(-\infty,b)}|f|\,d\lambda<\infty$ for every real $b$. Then the function
 $b\mapsto\int_{(-\infty,b)}f\,d\lambda$ has derivative $f(x)$ at $\lambda$-almost every $x$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §4B, Exercise 4,
-p. 115, referring to 4.19, p. 111, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem ae_hasDerivAt_integral_Iio_of_left_finite {f : ℝ → ℝ} (hm : NullMeasurable f volume)
     (hf : ∀ b : ℝ, (∫⁻ t in Iio b, ‖f t‖ₑ) ≠ ∞) :
     ∀ᵐ x, HasDerivAt (fun b ↦ ∫ t in Iio b, f t) (f x) x :=
@@ -79,10 +77,7 @@ theorem ae_hasDerivAt_integral_Iio_of_left_finite {f : ℝ → ℝ} (hm : NullMe
 Let $h:\mathbb R\to\mathbb R$ be Lebesgue integrable. If $\int_{(-\infty,s)}h\,d\lambda=0$
 for every real $s$, then $h=0$ Lebesgue-almost everywhere, with $\lambda$ Lebesgue measure.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §4B, Exercise 6,
-p. 115, https://measure.axler.net/; Definition 3.40, p. 95, uses measurable real functions.
-The formulation for a function integrable up to an almost-everywhere representative is derived
-here; a change on a null set preserves every left integral and the conclusion. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem ae_eq_zero_of_integral_Iio_eq_zero {h : ℝ → ℝ} (hh : Integrable h)
     (hzero : ∀ s : ℝ, (∫ t in Iio s, h t) = 0) : h =ᵐ[volume] 0 := by
   filter_upwards [ae_hasDerivAt_integral_Iio_of_integrableOn (fun _ ↦ hh.integrableOn)] with x hx
