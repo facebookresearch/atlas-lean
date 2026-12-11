@@ -10,7 +10,7 @@ module
 public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceDefs
 public import MathlibExt.Probability.Statistics.GaussianWaldCoverage
 public import MathlibExt.Probability.Distributions.ChiSquareCriticalValue
-public import MathlibExt.Probability.Distributions.SnedecorF
+public import MathlibExt.Probability.Distributions.SnedecorFTwoQuantile
 public import MathlibExt.Probability.Statistics.MultivariateCLTCovarianceMatrix
 import Mathlib.Probability.StrongLaw
 import MathlibExt.Probability.Statistics.Slutsky
@@ -925,5 +925,132 @@ theorem fitted_is_frechet_mean (p : Fin 3 → ℝ) (hp : ∀ k, 0 ≤ p k) (hs :
   apply pow_le_pow_left₀ dist_nonneg _ 2
   rw [show z k = fold (direction (plane x y)) (tree k) from (fold_atom _ _).symm]
   exact fold_lower _ (norm_direction hpos) _ _
+
+
+/-- The modified log coordinates at a two-split base are its coordinates minus the coordinate
+partials of half the squared BHV distance to the target. The partials are taken along the two
+coordinate lines in the chart, using its nonnegative truncation outside the open orthant.
+Inputs: `x` is a real coordinate pair and `T` an arbitrary five-leaf tree. The log-map
+interpretation is for strictly positive base coordinates; elsewhere the same formula is total.
+Sources: Barden, Le and Owen, arXiv:1409.7602, equations (1), (9) and the first-variation
+argument for Lemma 3. The chart calculations used by the three-point law are proved here. -/
+noncomputable def modifiedLog (x : Plane) (T : TreeSpace 4) : Plane := WithLp.toLp 2 (fun j =>
+  x j - deriv (fun t : ℝ => bhvDist (onOrthant false (x 0 + t * (if j = 0 then 1 else 0)).toNNReal
+    (x 1 + t * (if j = 1 then 1 else 0)).toNNReal) T ^ 2 / 2) 0)
+
+private lemma log_chart (x : Plane) (hx : ∀ i, 0 < x i) (s : Bool) (a b : ℝ≥0) :
+    modifiedLog x (onOrthant s a b) = if s then (-‖plane a b‖ / ‖x‖) • x else plane a b := by
+  ext j
+  let v : Plane := WithLp.toLp 2 (Pi.single j 1)
+  let y := fun t : ℝ => x + t • v
+  have hy : HasDerivAt y v 0 := by simpa [y] using ((hasDerivAt_id (0:ℝ)).smul_const v).const_add x
+  have hcoord (t : ℝ) (i : Fin 2) : y t i = x i + t*(if j=i then 1 else 0) := by
+    simp [y, v, Pi.single_apply, eq_comm, smul_eq_mul]
+  have hpos : ∀ᶠ t in 𝓝 (0:ℝ), ∀ i, 0 < y t i := by
+    apply eventually_all.mpr; intro i
+    have hh : ContinuousAt (fun t => y t i) 0 :=
+      (PiLp.continuous_apply 2 _ i).continuousAt.comp hy.continuousAt
+    apply hh.eventually (isOpen_lt' (0:ℝ)).mem_nhds
+    simpa [y] using hx i
+  have hsq : (fun t : ℝ => bhvDist (onOrthant false
+      (x 0+t*(if j=0 then 1 else 0)).toNNReal (x 1+t*(if j=1 then 1 else 0)).toNNReal)
+      (onOrthant s a b)^2/2) =ᶠ[𝓝 0]
+      (fun t => if s then (‖y t‖ + ‖plane a b‖)^2/2 else ‖y t - plane a b‖^2/2) := by
+    filter_upwards [hpos] with t ht
+    have he : plane (y t 0).toNNReal (y t 1).toNNReal = y t := by
+      ext i; fin_cases i <;> simp [Real.toNNReal_of_nonneg (ht _).le]
+    have hz : y t ≠ 0 := by intro e; have hh := ht 0; rw [e] at hh; exact lt_irrefl _ hh
+    rw [← hcoord t 0, ← hcoord t 1, chart_dist_exact _ _ _ _ (he ▸ hz), he, fold_chart]
+    cases s <;> simp [dist_eq_norm, dist_radial hz _ (norm_nonneg _)]
+  change x j - deriv _ 0 = _
+  rw [hsq.deriv_eq]
+  have hnx : ‖x‖ ≠ 0 := by
+    intro h; have he := norm_eq_zero.mp h; have hh := hx 0; rw [he] at hh; exact lt_irrefl _ hh
+  have inner_v (u : Plane) : inner ℝ u v = u j := by
+    fin_cases j <;> simp [v, PiLp.inner_apply, RCLike.inner_apply, Fin.sum_univ_two, Pi.single_apply]
+  cases s
+  · have hd := ((hy.sub_const (plane a b)).norm_sq.div_const 2).deriv
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    rw [hd]; simp [y, inner_v, real_inner_comm]; ring
+  · have hd : HasDerivAt (fun t => ‖y t‖) (x j / ‖x‖) 0 := by
+      have hh := hy.norm_sq.sqrt (show ‖y 0‖^2 ≠ 0 by simp [y, hnx])
+      convert hh using 1 <;> simp [y, inner_v, Real.sqrt_sq (norm_nonneg _), real_inner_comm]
+      <;> field_simp
+    have hD := (((hd.add_const ‖plane a b‖).pow 2).div_const 2).deriv
+    simp only [↓reduceIte]
+    rw [hD]; simp [y, smul_eq_mul]; field_simp; ring
+
+private lemma modifiedLog_atom (x : Plane) (hx : ∀ i, 0 < x i) (k : Fin 3) :
+    modifiedLog x (tree k) = projected x k := by
+  fin_cases k <;> simp [tree, log_chart _ hx, projected, coords_chart]
+
+private lemma modifiedLog_base (x : Plane) (hx : ∀ i, 0 < x i) :
+    modifiedLog x baseTree = plane 1 1 := by simp [baseTree, log_chart _ hx]
+
+/-- The fitted five-leaf Wald set is the inverse image under the estimated modified log map of
+the open ellipsoid centered at the fitted coordinates, with the empirical unstructured covariance.
+Inputs: `n` is the sample size, `p` its proportions on the three atoms, and `α` the tail level.
+When the fit is outside the original open orthant the same chart formula defines a total
+extension. For the displayed law the fit is interior eventually almost surely.
+Sources: Willis, arXiv:1607.08288v2, §3.3 (3) and §4 (4). -/
+noncomputable def fittedSet (n : ℕ) (p : Fin 3 → ℝ) (α : ℝ) : Set (TreeSpace 4) :=
+  confidenceSet n (modifiedLog (fitted p)) (fitted p) (sampleCov n p) α
+
+private lemma data_meas {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] {P : Measure Ω}
+    {X : ℕ → Ω → Fin 3} (hl : ∀ i, HasLaw (X i) atomLaw P) (n : ℕ) (f : (Fin 3 → ℝ) → E) :
+    AEMeasurable (fun ω => f (frequencies (fun i => X i ω) n)) P := by
+  let sample : Ω → (Fin n → Fin 3) := fun ω i => X i ω
+  have hm : AEMeasurable sample P := aemeasurable_pi_lambda fun i => (hl i).aemeasurable
+  let freq : (Fin n → Fin 3) → (Fin 3 → ℝ) := fun u k => (∑ i, if u i=k then (1:ℝ) else 0)/n
+  have h := (measurable_of_finite (f ∘ freq)).comp_aemeasurable hm
+  convert h using 1
+  funext ω; congr 1; funext k
+  simp [frequencies, freq, sample, Fin.sum_univ_eq_sum_range]
+
+private lemma scale_statistic (V : Matrix (Fin 2) (Fin 2) ℝ) (r : ℝ) (x : Plane) :
+    GaussianWald.statistic V (r • x) = r^2 * GaussianWald.statistic V x := by
+  simp [GaussianWald.statistic, Matrix.mulVec, dotProduct, Fin.sum_univ_two, smul_eq_mul]; ring
+
+/-- The nominal 95% tree set for the three-point distribution has an actual limiting coverage:
+it is exactly the mass of the `V` ellipsoid under `N(0,Aᵀ V A)`, and is strictly below 63%.
+Hypothesis: the sampled atom indices are independent under a probability measure.
+Hypothesis: every atom index has the three-point law `atomLaw`.
+Sources: Willis, arXiv:1607.08288v2, §4 (4), for the proposed set; Barden, Le and Owen,
+arXiv:1409.7602, Theorem 2, for the covariance comparison. The counterexample is derived here. -/
+theorem limiting_undercoverage {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : ℕ → Ω → Fin 3} (hi : iIndepFun X P) (hl : ∀ i, HasLaw (X i) atomLaw P) :
+    let γ := (multivariateGaussian (0 : Plane) transformedCov).real
+      {z | GaussianWald.statistic logCov z < chiSquareCriticalValue 2 (5/100)}
+    Tendsto (fun n => P.real {ω | baseTree ∈ fittedSet n (frequencies (fun i => X i ω) n) (5/100)})
+      atTop (𝓝 γ) ∧ γ < 63/100 := by
+  refine ⟨?_, gaussian_undercoverage⟩
+  let p := fun (n : ℕ) ω => frequencies (fun i => X i ω) n
+  let d := fun (u : Fin 3 → ℝ) => fitted u - modifiedLog (fitted u) baseTree
+  let t := fun (n : ℕ) ω => √(n:ℝ) • d (p n ω)
+  have htm (n : ℕ) : AEMeasurable (t n) P := data_meas hl n (fun u => √(n:ℝ) • d u)
+  have hclt := fitted_clt hi hl
+  have hfit := almostSure_consistency hi hl
+  have ht : TendstoInDistribution t atTop id (fun _ => P) (multivariateGaussian (0 : Plane) transformedCov) := by
+    apply tendstoInDistribution_of_tendstoInMeasure_sub t id hclt _ htm
+    apply tendstoInMeasure_of_tendsto_ae (fun n => ((htm n).sub (hclt.forall_aemeasurable n)).aestronglyMeasurable)
+    filter_upwards [hfit] with ω hω
+    have hf (j : Fin 2) : ∀ᶠ n in atTop, 0 < fitted (p n ω) j := by
+      have hh := (PiLp.continuous_apply 2 _ j).continuousAt.tendsto.comp hω.1
+      have hj : 0 < (plane 1 1) j := by fin_cases j <;> norm_num
+      exact hh.eventually (isOpen_Ioi.mem_nhds hj)
+    apply tendsto_const_nhds.congr'; filter_upwards [eventually_all.mpr hf] with n hn
+    simp [t, d, p, modifiedLog_base _ hn]
+  let α : ℝ := 5/100
+  let cutoff (n : ℕ) := 2*((n:ℝ)-1)/((n:ℝ)*((n:ℝ)-2)) * cdfQuantile (snedecorFMeasure 2 (n-2)) (1-α)
+  have hcov := GaussianWald.coverage_tendsto ht (S := fun n ω => sampleCov n (p n ω))
+    (fun n => data_meas hl n (sampleCov n)) (hfit.mono fun ω h => h.2.2)
+    (by rw [logCov_det]; norm_num) (c := fun n => (n:ℝ)*cutoff n)
+    (SnedecorF.scaled_cutoff_tendsto (α := α) ⟨by norm_num [α], by norm_num [α]⟩)
+    (ne_of_gt (lt_trans (by norm_num) chiSquareCriticalValue_two_five_percent.1))
+  apply hcov.congr'; filter_upwards [eventually_gt_atTop 0] with n hn
+  congr 1; ext ω
+  change GaussianWald.statistic _ (√(n:ℝ) • d (p n ω)) < (n:ℝ)*cutoff n ↔
+    GaussianWald.statistic _ (d (p n ω)) < cutoff n
+  rw [scale_statistic, Real.sq_sqrt (Nat.cast_nonneg n), mul_lt_mul_iff_right₀ (by exact_mod_cast hn : (0:ℝ)<n)]
 
 end BHVFrechetConfidence
