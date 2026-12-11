@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PopulationDynamics.PopulationGrowthSecondDerivatives
+import Domains.Biology.PopulationDynamics.SpectralGrowthHessians
+import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -15,7 +16,7 @@ import Mathlib.Tactic.NormNum
 /-! # A diagonal projection has nonzero mixed off-diagonal sensitivity -/
 
 open Matrix
-open scoped Matrix.Norms.Elementwise
+open scoped Matrix.Norms.Elementwise Topology
 
 noncomputable section
 
@@ -39,3 +40,12 @@ example : ∃ L : Matrix (Fin 2) (Fin 2) ℝ → ℝ, L 0 = 3 ∧
   refine ⟨L, hL, ?_, ?_⟩
   · simpa [e] using first 0 0
   · simpa [Z, e] using second 0 1 1 0
+
+-- The positive branch 1 + t of diag(2, 1 + t) fails local dominance even at t = 0.
+example : ¬ ∀ᶠ t : ℝ in 𝓝 0, ∀ z ∈ spectrum ℂ (Matrix.diagonal ![(2 : ℂ), (1 + t : ℝ)]),
+    ‖z‖ ≤ 1 + t := by
+  intro h
+  have h₀ : ∀ z ∈ spectrum ℂ (Matrix.diagonal ![(2 : ℂ), (1 + (0 : ℝ) : ℝ)]),
+      ‖z‖ ≤ 1 + (0 : ℝ) := mem_of_mem_nhds h
+  have two := h₀ 2 (by rw [Matrix.spectrum_diagonal]; exact ⟨0, rfl⟩)
+  norm_num at two

@@ -30,12 +30,11 @@ private theorem radius_of_max {n : ℕ} {M : Matrix (Fin n) (Fin n) ℂ} {r : �
   have nr : (‖(r : ℂ)‖₊ : ℝ≥0∞) = ENNReal.ofReal r := by
     apply ENNReal.coe_inj.mpr
     apply NNReal.eq
-    simpa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr, Real.coe_toNNReal _ hr]
+    simp [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr, Real.coe_toNNReal _ hr]
   have eq : spectralRadius ℂ M = ENNReal.ofReal r := by
     rw [spectralRadius_eq_of_unital]
     apply le_antisymm
     · refine iSup₂_le fun z hz => ENNReal.coe_le_coe.mpr ?_
-      change ‖z‖₊ ≤ r.toNNReal
       exact_mod_cast (show ‖z‖ ≤ (r.toNNReal : ℝ) by rw [Real.coe_toNNReal _ hr]; exact hd z hz)
     · rw [← nr]
       exact le_iSup_of_le (r : ℂ) (le_iSup_of_le hm le_rfl)
@@ -110,8 +109,9 @@ theorem single_offspring_reproductive_hessian {n : ℕ}
   have cm : ContinuousAt (fun X : Matrix (Fin (n+1)) (Fin (n+1)) ℝ => (1 - X)⁻¹) U := by
     have h := (contDiffAt_ringInverse (𝕜 := ℝ) (n := 2) hu.unit).continuousAt
     rw [hu.unit_spec] at h
-    simpa [Matrix.nonsing_inv_eq_ringInverse, Function.comp_def] using
-      h.comp (continuousAt_const.sub continuousAt_id : ContinuousAt (fun X => 1 - X) U)
+    have hm := h.comp (continuousAt_const.sub continuousAt_id : ContinuousAt (fun X => 1 - X) U)
+    simp only [Function.comp_def] at hm
+    simpa only [Matrix.nonsing_inv_eq_ringInverse] using! hm
   have cr : ContinuousAt R U := continuousAt_const.mul cm
   have ce : ContinuousAt (fun X => R X 0 0) U := by fun_prop
   have eq : R₀ =ᶠ[𝓝 U] fun X => R X 0 0 := by
