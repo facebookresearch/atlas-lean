@@ -5,12 +5,11 @@ In coordinates $(z,w)\in\mathbb C^2$ the hypersurface $w^2-z=0$ has no singular 
 ## Depends on
 
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Zero Set](../../analytic-nullstellensatz/zero-set.md)
 - [Is Weierstrass Polynomial](../../weierstrass-preparation-theorem/is-weierstrass-polynomial.md)
 
 ## Proof depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): near any $z_0\ne0$, apply the logarithm near $1$ to $z/z_0$. Choosing a square root $a$ of $z_0$ gives the two distinct local branches $\pm a\exp(\tfrac12\operatorname{Log}(z/z_0))$. At zero they coalesce, although $z=w^2$ is a graph there.
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md): for fixed $z\ne0$, a complex square root $a$ gives the two distinct roots $a,-a$ of $w^2-z$, hence all of them; over zero there is just the double root $w=0$. In the other coordinate direction the entire set is the holomorphic graph $z=w^2$.
 
 ## Sources
 

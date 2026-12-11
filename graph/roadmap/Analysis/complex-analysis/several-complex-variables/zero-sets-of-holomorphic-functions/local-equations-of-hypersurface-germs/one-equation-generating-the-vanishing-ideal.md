@@ -4,7 +4,7 @@ Let $(X,p)$ be a germ through $p\in\mathbb C^n$ of an analytic subvariety of pur
 
 $$(X,p)=(\{f=0\},p),\qquad I_p(X)=(f).$$
 
-Here $I_p(X)$ consists of all holomorphic germs vanishing on $X$ near $p$, and pure codimension one means that a representative has complex dimension $n-1$ at each of its regular points. Thus the chosen equation divides every vanishing germ. It need not have nonzero differential at a singular point, and an arbitrary equation with the same zero set need not generate $I_p(X)$. This is a local statement, not global principality on the ambient open set.
+Here $I_p(X)$ consists of all holomorphic germs vanishing on $X$ near $p$, and pure codimension one means that a representative has complex dimension $n-1$ at each of its regular points. Thus the chosen equation divides every vanishing germ. It need not have nonzero differential at a singular point, and an arbitrary equation with the same zero set need not generate $I_p(X)$. This is a local statement, not global principality on the ambient open set. An analytic subvariety is locally the common zero set of holomorphic functions; regular points are those where, after reordering coordinates, this set is locally a holomorphic graph. Set germs identify representatives that agree near the base point.
 
 ## Depends on
 
@@ -18,12 +18,12 @@ Here $I_p(X)$ consists of all holomorphic germs vanishing on $X$ near $p$, and p
 
 - [Regularity after a linear change of coordinates](../../rings-of-convergent-power-series/exists-is-regular-in-z1-comap-equiv.md): translate to the origin and choose a regular coordinate for a nonzero germ vanishing on the analytic set.
 - [Weierstrass preparation theorem](../../weierstrass-preparation.md): start from a monic fiber polynomial whose zero set contains the given germ.
-- [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md): off the zero set of the discriminant the base is connected. For each connected sheet component take the monic product over its distinct fiber values; its symmetric coefficients are holomorphic there and bounded locally at the exceptional set.
+- [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md): once the local holomorphic sheets away from the discriminant are known, their number in a given component is locally constant, hence constant on the connected parameter complement.
 - [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): small circles around zeros in the exceptional fibers show that each zero of a continued factor is approached by zeros from the complement of the discriminant.
 
 ## Expansion
 
-Attach the bounded continuation of the component factors across the discriminant, the density step for their product, and divisibility of every vanishing germ requested in Exercise 6.6.3, pp. 188–190.
+Attach the local holomorphic labeling off the discriminant (Theorem 6.3.3 and its preceding local-root results), bounded extension of the symmetric component coefficients across it, the regular-locus density step, and the divisibility step of Theorem 6.6.1 left as Exercise 6.6.3 (pp. 188–190).
 
 ## Related topics
 
