@@ -1,5 +1,6 @@
 # Picard iteration
 
+- [Parameter-dependent nonlinear Volterra equations](parameter-dependent-nonlinear-volterra-equations/README.md)
 - [Stability of one-step methods](stability-of-one-step-methods/README.md)
 - [Time stepping](time-stepping/README.md)
 - [Picard iterates converge](picard-iterates-converge.md)
