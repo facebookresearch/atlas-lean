@@ -74,7 +74,8 @@ The criterion also covers runs of length zero.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(i),
 printed p. 23 (PDF p. 58), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-This slice criterion supplies distinguishing suffixes for the exercise. -/
+The exercise poses only the classification; this slice criterion, which supplies distinguishing
+suffixes for it, is derived here. -/
 theorem two_marked_runs_mem_gappedBorder_iff (i j : ℕ) :
     (List.replicate i false ++ [true]) ++ (List.replicate j false ++ [true]) ∈ gappedBorder ↔
       i < j := by
