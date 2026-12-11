@@ -37,6 +37,8 @@ potential, holding `k`, `T`, `V`, and `Q` fixed. Then `p' = n`, `m = V * p'`, an
 `varN = E[N²] - m² = k * T * m'`. The density is differentiable, and the isothermal
 compressibility is `κT = (1 / n) * (n' / p') = (1 / n²) * n'`. In particular,
 `varN = m * n * k * T * κT`, or equivalently `varN / m² = k * T * κT / V`.
+Moreover, `Ξ` is smooth on `I` and positive at every `μ ∈ I`, the mean is differentiable
+at each such `μ`, and `n`, `varN`, and `κT` are strictly positive there.
 
 For the classical ideal-gas coefficients `Q N = q₁ ^ N / N!` with `q₁ > 0`, the law is
 Poisson with rate `q₁ * exp (β * μ)`. Then `varN = m` and `κT = 1 / (n * k * T)`.
@@ -47,7 +49,9 @@ https://ocw.mit.edu/courses/8-333-statistical-mechanics-i-statistical-mechanics-
 D. Tong, *Statistical Physics*, §§2.2.4 and 5.1.3, https://www.damtp.cam.ac.uk/user/tong/statphys.html.
 The sources give the fluctuation identities. They do not prove, for the general coefficient
 hypotheses here, smoothness and positivity of `Ξ`, moment finiteness, or strict positivity of
-`n`, `varN`, and `κT`. -/
+`n`, `varN`, and `κT`. Tong §2.2.4 gives the ideal-gas grand partition function and
+`varN = m`, but neither source proves the Poisson law or the ideal-gas formula
+`κT = 1 / (n * k * T)`. -/
 public theorem_wanted particleNumberFluctuations (V T k : ℝ) (hV : 0 < V) (hT : 0 < T)
     (hk : 0 < k) (Q : ℕ → ℝ) (hQzero : Q 0 = 1)
     (hQnonneg : ∀ N : ℕ, 0 < N → 0 ≤ Q N) (hQpos : ∃ N : ℕ, 0 < N ∧ 0 < Q N)
