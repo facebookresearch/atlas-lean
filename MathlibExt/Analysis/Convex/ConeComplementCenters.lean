@@ -87,7 +87,9 @@ star-shaped. A point $z$ is a star centre exactly when its imaginary part is zer
 part is positive.
 
 Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§9.3, Exercise 9.3.5, p. 89. The complex plane represents the real Cartesian plane. -/
+§9.3, Exercise 9.3.5, p. 89. The complex plane represents the real Cartesian plane. The exercise
+asks for star-shapedness and all centres: Mathlib proves sufficiency for positive real points,
+while necessity and hence the classification are proved here. -/
 theorem slitPlane_star_centers : IsOpen slitPlane ∧ IsConnected slitPlane ∧
     (∃ z : ℂ, StarConvex ℝ z slitPlane) ∧
     ∀ z : ℂ, StarConvex ℝ z slitPlane ↔ z.im = 0 ∧ 0 < z.re := by
