@@ -22,8 +22,8 @@ public import Mathlib.Algebra.Category.ModuleCat.Abelian
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.3,
-  pp. 239–240 and Theorem 3.43, p. 254. Page numbers here are those of that edition.
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.3, pp. 239–240 for the cap pairings;
+  Theorem 3.43, p. 254, for their use in duality. Page numbers here are those of that edition.
 -/
 
 public noncomputable section
@@ -191,7 +191,8 @@ absolute $p$-cochains with relative $(p+q)$-chains to give relative $q$-chains. 
 simplex in $B$ leaves its back face in $B$. The pairing satisfies the signed boundary law.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, pp. 239–240, for the simplex formula and the first relative cap pairing. -/
+author's online edition, §3.3, pp. 239–240, for the simplex formula and the first relative cap
+pairing. -/
 def absoluteCochainPairing : CochainChainGradedPairing (D(C)) L L :=
   pairing P (absoluteInput P)
 
@@ -203,7 +204,8 @@ in $B$ contributes zero since the cochain vanishes on its front face. The pairin
 the signed boundary law in the absolute target.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, pp. 239–240, for the second relative cap pairing and its boundary law. -/
+author's online edition, §3.3, pp. 239–240, for the second relative cap pairing and its boundary
+law. -/
 def relativeCochainPairing : CochainChainGradedPairing (D(L)) L C :=
   pairing P (relativeInput P)
 
@@ -221,7 +223,7 @@ absolute target it is the absolute back face multiplied by the relative cochain 
 the quotient of the front face. The faces share vertex $p$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, pp. 239–240. -/
+author's online edition, §3.3, pp. 239–240. -/
 theorem on_simplex {p q : ℕ} (a : (D(C)).X p) (b : (D(L)).X p)
     (s : (TopCat.toSSet.obj P.fst) _⦋p + q⦌) :
     let S := TopCat.toSSet.obj P.fst
@@ -263,7 +265,8 @@ capping with a relative $p$-cocycle represents the absolute output class. In bot
 representative is a cycle in degree $q$, even if no absolute cycle lifts $z$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, p. 240, for the relative chain formulas and their descent to classes. -/
+author's online edition, §3.3, p. 240, for the relative chain formulas and their descent to
+classes. -/
 theorem on_cycles {p q : ℕ} (z : (L).cycles (p + q))
     (a : (D(C)).cycles p) (b : (D(L)).cycles p) :
     let c := (L).iCycles (p + q) z
@@ -303,7 +306,7 @@ $H^p(X,B;R)\otimes_R H_m(X,B;R)\to H_{m-p}(X;R)$. They are induced by evaluating
 cochain on the front face and retaining the back face. For $m<p$ both targets are zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, pp. 239–240, for the simplex formula and both relative pairings.
+author's online edition, §3.3, pp. 239–240, for the simplex formula and both relative pairings.
 The negative-degree cases use the zero extension of ordinary homology. -/
 def relativeCapPairings (R : Type u) [CommRing R] (X : TopCat.{u}) (B : Set X) (p m : ℕ) :
     let P := TopPair.ofSubset (X := X) B
@@ -340,7 +343,7 @@ homology groups in integer degree $(p+q)-p$ with those in ordinary degree $q$. B
 pairings then coincide with the maps induced on classes by the corresponding chain pairings.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, p. 240, for the maps induced on classes. The comparison with the
+author's online edition, §3.3, p. 240, for the maps induced on classes. The comparison with the
 zero-extended grading is our indexing convention. -/
 theorem relativeCapPairings_ofNat (R : Type u) [CommRing R] (X : TopCat.{u}) (B : Set X) (p q : ℕ) :
     let P := TopPair.ofSubset (X := X) B
@@ -359,8 +362,8 @@ For a pair $(X,B)$ and a commutative ring $R$ with identity, both cap pairings o
 relative homology with degree-$p$ cohomology are zero when $m<p$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, p. 240, for the relative cap pairings; the vanishing here is derived
-by extending ordinary singular homology by zero below degree zero. -/
+author's online edition, §3.3, p. 240, for the relative cap pairings; the vanishing here is
+derived by extending ordinary singular homology by zero below degree zero. -/
 theorem relativeCapPairings_of_lt (R : Type u) [CommRing R] (X : TopCat.{u}) (B : Set X)
     {m p : ℕ} (h : m < p) : relativeCapPairings R X B p m = (0, 0) := by
   apply Prod.ext
