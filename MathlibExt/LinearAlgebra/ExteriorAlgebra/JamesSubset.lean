@@ -147,8 +147,9 @@ product of the ordered subset sums of lengths $i$ and $j$ equals $\binom{i+j}{i}
 the ordered subset sum of length $i+j$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, Proposition 3.22 and the divided polynomial multiplication following
-its proof, pp. 224–225. The finite-list semiring statement is derived here. -/
+online edition, §3.2, proof of Proposition 3.22, pp. 224–225, for the increasing-subset sums
+in $\mathbb Z[\alpha_1,\ldots,\alpha_m]/(\alpha_1^2,\ldots,\alpha_m^2)$. The binomial product
+law for these sums and its finite-list semiring form are derived here. -/
 theorem commuting_mul {A : Type*} [Semiring A] (l : List A) (hs : ∀ x ∈ l, x * x = 0)
     (hc : l.Pairwise Commute) (i j : ℕ) :
     subsetSum l i * subsetSum l j = (i + j).choose i • subsetSum l (i + j) := by
@@ -162,8 +163,11 @@ the $k$th power of their sum is $k!$ times the sum of the ordered $k$-fold subpr
 No division by $k!$ is involved.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, Proposition 3.22 and its proof, pp. 224–225, for the integral factorial
-formula in even sphere dimension. The finite-list semiring identity is derived here. -/
+online edition, §3.2, proof of Proposition 3.22, p. 225, for
+$(\alpha_1+\cdots+\alpha_m)^m=m!\,\alpha_1\cdots\alpha_m$ in
+$\mathbb Z[\alpha_1,\ldots,\alpha_m]/(\alpha_1^2,\ldots,\alpha_m^2)$, the case $k=m$. The
+identity for every $k$ and every finite list of commuting square-zero elements of a unital
+semiring is derived here. -/
 theorem sum_pow {A : Type*} [Semiring A] (l : List A) (hs : ∀ x ∈ l, x * x = 0)
     (hc : l.Pairwise Commute) (k : ℕ) : l.sum ^ k = k.factorial • subsetSum l k := by
   induction k with
