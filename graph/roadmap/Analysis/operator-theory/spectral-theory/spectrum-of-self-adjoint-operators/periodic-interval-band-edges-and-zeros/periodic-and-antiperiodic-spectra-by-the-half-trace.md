@@ -20,7 +20,7 @@ Each spectrum consists of real eigenvalues without finite accumulation. At such 
 
 ## Expansion
 
-Attach the symmetric-operator and compact-resolvent arguments for the coupled periodic and antiperiodic domains invoked in Theorem 5.28 and assigned in Problem 5.33.
+Attach the coupled-domain symmetry and Green-kernel argument alluded to in the proof of Theorem 5.28. The exercises in Problem 5.33, p. 183, ask for symmetry, the Green function and spectral consequences; the book does not work them out here.
 
 ## Related topics
 
@@ -28,4 +28,4 @@ Attach the symmetric-operator and compact-resolvent arguments for the coupled pe
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=188), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §5.6, Theorem 5.28 and following multiplicity observation, p. 177, (5.112)–(5.114), (5.120)–(5.121); Problem 5.33, p. 183.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=188), AMS GSM 140, §5.6, Theorem 5.28 and its following multiplicity observation, p. 177; (5.112)–(5.114), (5.120)–(5.121). The proof invokes symmetry and compact resolvent. The proof of symmetry and the Green-function computation are posed as an exercise in Problem 5.33(i)–(ii), p. 183; the spectral conclusion is separately stated in Theorem 5.28.
