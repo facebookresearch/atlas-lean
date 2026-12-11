@@ -565,8 +565,8 @@ private theorem renewal_continuous {X : Type*} [TopologicalSpace X] (p : Model)
   apply p.renewal_congr
   intro a ha
   have h : 0 - a ∈ Icc (-p.A₁) 0 := ⟨by linarith [ha.2], by linarith [ha.1, p.age_pos]⟩
-  change F (q.1, _ + (projIcc _ _ _ _ : ℝ)) = _
-  rw [projIcc_of_mem h]; simp
+  change F (q.1, q.2 + (projIcc (-p.A₁) 0 _ (0 - a)).1) = _
+  rw [projIcc_of_mem h]
 
 private noncomputable def start (p : Model) (z : p.State) (t : ℝ) : ℝ :=
   z.1.2 (projIcc _ _ (neg_nonpos.mpr p.maxAge_pos.le) t)
@@ -606,7 +606,7 @@ private theorem slab_stable (p : Model) (n : ℕ) (z : p.State) {t : ℝ} (ht : 
   | succ n ih =>
     by_cases h0 : t ≤ 0
     · rw [p.slab_past _ z h0, p.slab_past _ z h0]
-    · simp only [slab, if_neg h0]
+    · simp [slab, h0]
       apply p.renewal_congr
       intro a ha
       apply ih
@@ -647,11 +647,14 @@ private theorem trajectory_solves (p : Model) (z : p.State) {t : ℝ} (ht : 0 �
   · rw [p.trajectory_past z le_rfl]
     calc p.start z 0 = p.renewal z.1.1 (p.start z) 0 := by
           unfold start; rw [projIcc_right]; exact z.2.2
-         _ = _ := p.renewal_congr fun a ha => (p.trajectory_past z (by linarith [p.age_pos, ha.1])).symm
+         _ = _ := p.renewal_congr fun a ha =>
+           (p.trajectory_past z (by linarith [p.age_pos, ha.1])).symm
   · obtain ⟨n, hn⟩ := exists_nat_ge (t / p.A₀)
     have htn := (div_le_iff₀ p.age_pos).mp hn
-    rw [p.trajectory_eq_slab z (n + 1) (by push_cast; nlinarith [p.age_pos]), slab, if_neg ht.not_ge]
-    exact p.renewal_congr fun a ha => (p.trajectory_eq_slab z n (by linarith [ha.1, p.age_pos])).symm
+    rw [p.trajectory_eq_slab z (n + 1) (by push_cast; nlinarith [p.age_pos]), slab]
+    simp only [show ¬ t ≤ 0 from ht.not_ge, ↓reduceIte]
+    exact p.renewal_congr fun a ha =>
+      (p.trajectory_eq_slab z n (by linarith [ha.1, p.age_pos])).symm
 
 private noncomputable def evolve (p : Model) (s : ℝ≥0) (z : p.State) : p.State := by
   let h : p.Hist := ⟨fun u => p.trajectory z (s + u), p.trajectory_continuous.comp
@@ -665,21 +668,23 @@ private noncomputable def evolve (p : Model) (s : ℝ≥0) (z : p.State) : p.Sta
   apply p.renewal_congr
   intro a ha
   have hmem : 0 - a ∈ Icc (-p.A₁) 0 := ⟨by linarith [ha.2], by linarith [p.age_pos, ha.1]⟩
-  change p.trajectory z _ = p.trajectory z (_ + (projIcc _ _ _ _ : ℝ))
-  rw [projIcc_of_mem hmem]; simp
+  change p.trajectory z _ = p.trajectory z ((s : ℝ) + (projIcc (-p.A₁) 0 _ (0 - a)).1)
+  rw [projIcc_of_mem hmem]
 
 private theorem trajectory_shift (p : Model) (z : p.State) (s : ℝ≥0) {x : ℝ} (hx : -p.A₁ ≤ x) :
     p.trajectory (p.evolve s z) x = p.trajectory z (s + x) := by
-  apply p.methodSteps (P := fun t => p.trajectory (p.evolve s z) t = p.trajectory z (s + t)) _ _ x hx
+  apply p.methodSteps (P := fun t => p.trajectory (p.evolve s z) t = p.trajectory z (s + t))
+    _ _ x hx
   · intro t ht
     rw [p.trajectory_past _ ht.2]
-    change p.trajectory z (_ + (projIcc _ _ _ t : ℝ)) = _
+    change p.trajectory z ((s : ℝ) + (projIcc (-p.A₁) 0 _ t).1) = _
     rw [projIcc_of_mem ht]
   · intro t ht ih
     refine (p.trajectory_solves _ ht).trans ?_
     refine Eq.trans ?_ (p.trajectory_solves z (t := (s : ℝ) + t) (add_nonneg s.2 ht)).symm
     refine Eq.trans ?_ (p.renewal_shift z.1.1 (p.trajectory z) (s : ℝ) t)
-    exact p.renewal_congr ih
+    exact p.renewal_congr (F := p.trajectory (p.evolve s z))
+      (G := fun x => p.trajectory z (s + x)) (t := t) ih
 
 /-- The continuous semiflow on endpoint-compatible nonnegative histories of a renewal model:
 time `s` adds `s` to the year phase and shifts the unique population trajectory, obtained by
@@ -691,9 +696,11 @@ private noncomputable def builtFlow (p : Model) : Flow ℝ≥0 p.State where
   cont' := by
     apply Continuous.subtype_mk
     apply Continuous.prodMk
-    · exact (continuous_fst.comp (continuous_subtype_val.comp continuous_snd)).add
-        ((AddCircle.continuous_mk' (1 : ℝ)).comp (continuous_subtype_val.comp continuous_fst))
+    · change Continuous fun q : ℝ≥0 × p.State => q.2.1.1 + ↑(q.1 : ℝ)
+      fun_prop
     · apply ContinuousMap.continuous_of_continuous_uncurry
+      change Continuous fun q : (ℝ≥0 × p.State) × Icc (-p.A₁) (0 : ℝ) =>
+        p.trajectory q.1.2 ((q.1.1 : ℝ) + q.2)
       apply p.trajectory_continuous.comp
       exact (continuous_snd.comp continuous_fst).prodMk
         ((continuous_subtype_val.comp (continuous_fst.comp continuous_fst)).add
