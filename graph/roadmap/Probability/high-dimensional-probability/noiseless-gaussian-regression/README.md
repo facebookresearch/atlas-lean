@@ -25,7 +25,7 @@
 - [The exact two-point law on Gaussian observation fibers](spherical-fiber-two-point-measure.md)
 - [Coercivity and convexity of a spherical kernel potential](spherical-kernel-potential-coercivity.md)
 - [Subsphere estimates and Gaussian streaming precision lower bounds](subsphere-moments-and-memory-precision.md)
-- [The two-label Gaussian replacement estimate](two-label-row-replacement.md)
+- [The two-label Gaussian replacement estimate](two-label-gaussian-row-replacement/README.md)
 
 - [Conditional information from marginal kernels](conditional-information-from-marginal-kernels.md)
 - [Noiseless Gaussian row and label density models](gaussian-projection-density-model.md)
