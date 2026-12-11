@@ -71,15 +71,15 @@ theorem deathIntegral_identity (hb : IntervalIntegrable b volume s t)
   rw [hInt, intervalIntegral.integral_sub (hd.mul_continuousOn hE.continuousOn)
     (hb.mul_continuousOn hE.continuousOn)] at he
   change deathIntegral b d s t - birthIntegral b d s t = _ at he
-  simpa only [rho, intervalIntegral.integral_same, exp_zero] using (by linarith :
-    1 + deathIntegral b d s t = exp (rho b d s t) + birthIntegral b d s t +
-      (1 - exp (rho b d s s)))
+  rw [show rho b d s s = 0 by simp [rho], exp_zero] at he
+  linarith
 
 private def family (p q : ℝ) : ℕ → ℝ
   | 0 => 1 - p
   | n + 1 => p * (1 - q) * q ^ n
 
-private lemma family_eq (hb : IntervalIntegrable b volume s t) (hd : IntervalIntegrable d volume s t)
+private lemma family_eq (hb : IntervalIntegrable b volume s t)
+    (hd : IntervalIntegrable d volume s t)
     (hφ : 0 ≤ birthIntegral b d s t) :
     prob b d s t = family (1 / (exp (rho b d s t) + birthIntegral b d s t))
       (birthIntegral b d s t / (exp (rho b d s t) + birthIntegral b d s t)) := by
@@ -115,7 +115,9 @@ private lemma hasSum_series_pow {f : PowerSeries ℝ} {u z : ℝ}
     HasSum (fun n ↦ PowerSeries.coeff n (f^y) * z^n) (u^y) := by
   induction y with
   | zero =>
-    simpa [PowerSeries.coeff_one, ite_mul] using (hasSum_ite_eq (0 : ℕ) (1 : ℝ))
+    simp only [pow_zero, PowerSeries.coeff_one]
+    refine (hasSum_ite_eq (0 : ℕ) (1 : ℝ)).congr_fun fun n ↦ ?_
+    by_cases hn : n = 0 <;> simp [hn]
   | succ y ih =>
     rw [pow_succ, pow_succ]
     refine (hasSum_convolution ih hf).congr_fun fun n ↦ ?_
@@ -125,7 +127,7 @@ private lemma hasSum_series_pow {f : PowerSeries ℝ} {u z : ℝ}
     rw [← mem_antidiagonal.mp hij, pow_add]
     ring
 
-/-- For `s ≤ t`, birth and death rates integrable on `[s,t]`, nonnegative birth integral `φ`
+/-- For birth and death rates integrable on the interval `s..t`, nonnegative birth integral `φ`
 (in particular for nonnegative birth rates), `y` natural founders and `0 ≤ z ≤ 1`, the
 transition series sums to `(1 - (1-z)/(ψ+(1-z)φ))^y`, where `ψ = exp(ρ)`. At `z=1` this
 also proves normalization. Nonnegativity of both rates gives nonnegative coefficients.
@@ -146,9 +148,8 @@ theorem hasSum_transitionProb_pgf (hb : IntervalIntegrable b volume s t)
   convert family_pgf (p := 1/(ψ+φ)) hq0 hq hz using 1
   have hz' : 0 ≤ 1-z := sub_nonneg.mpr hz.2
   have h1 : 0 < ψ + (1-z)*φ := by positivity
-  have h2 : 0 < 1 - φ/(ψ+φ)*z := sub_pos.mpr ((mul_le_of_le_one_right hq0 hz.2).trans_lt hq)
-  field_simp
-  ring
+  rw [show 1 - φ/(ψ+φ)*z = (ψ+(1-z)*φ)/(ψ+φ) by field_simp; ring]
+  field_simp [hD.ne', h1.ne']
 
 private structure MomentSums (f : PowerSeries ℝ) (m v : ℝ) : Prop where
   mass : HasSum (fun n ↦ PowerSeries.coeff n f) 1
@@ -170,7 +171,8 @@ private theorem MomentSums.mul {f g : PowerSeries ℝ} {m v a c : ℝ}
       ring
     · ring
   · have h := ((hasSum_convolution hf.second hg.mass).add
-      ((hasSum_convolution hf.first hg.first).mul_left 2)).add (hasSum_convolution hf.mass hg.second)
+      ((hasSum_convolution hf.first hg.first).mul_left 2)).add
+        (hasSum_convolution hf.mass hg.second)
     convert h using 1
     · funext n
       simp only [PowerSeries.coeff_mul, mul_sum, ← sum_add_distrib]
@@ -188,8 +190,11 @@ private theorem MomentSums.pow {f : PowerSeries ℝ} {m v : ℝ} (h : MomentSums
     simp only [pow_zero, Nat.cast_zero, zero_mul]
     constructor
     · simpa [PowerSeries.coeff_one] using (hasSum_ite_eq (0 : ℕ) (1 : ℝ))
-    · simpa [PowerSeries.coeff_one, mul_ite] using (hasSum_zero (α := ℕ) (β := ℝ))
-    · simpa [PowerSeries.coeff_one, mul_ite] using (hasSum_zero (α := ℕ) (β := ℝ))
+    · refine hasSum_zero.congr_fun fun n ↦ ?_
+      by_cases hn : n = 0 <;> simp [PowerSeries.coeff_one, hn]
+    · simp only [zero_pow (by decide : 2 ≠ 0), add_zero]
+      refine hasSum_zero.congr_fun fun n ↦ ?_
+      by_cases hn : n = 0 <;> simp [PowerSeries.coeff_one, hn]
   | succ y ih => simpa [pow_succ, add_mul] using ih.mul h
 
 private theorem family_moments (p : ℝ) {q : ℝ} (hq : 0 ≤ q) (hq' : q < 1) :
@@ -232,7 +237,7 @@ private lemma transition_moments (hb : IntervalIntegrable b volume s t)
   have h := (family_moments (1/(ψ+φ)) (div_nonneg hφ hD.le) hq).pow y
   have hsub : 1-φ/(ψ+φ) = ψ/(ψ+φ) := by field_simp; ring
   rw [hsub] at h
-  convert h using 1 <;> field_simp <;> ring
+  convert h using 1 <;> (field_simp; ring)
 
 /-- For any natural initial count `y`, integrable per-capita rates on the interval `s..t` and
 nonnegative birth integral `φ`, the first moment of the transition masses equals `y/exp(ρ)`.
@@ -277,7 +282,8 @@ theorem transitionProb_nonneg (hb : IntervalIntegrable b volume s t)
   cases l i with
   | zero => exact sub_nonneg.mpr ((div_le_one hden).2 (by linarith))
   | succ n =>
-    apply mul_nonneg (mul_nonneg (by positivity) (sub_nonneg.mpr ((div_le_one hden).2 (by linarith))))
+    apply mul_nonneg (mul_nonneg (by positivity)
+      (sub_nonneg.mpr ((div_le_one hden).2 (by linarith))))
     exact pow_nonneg (div_nonneg hφ hden.le) _
 
 /-- For integrable rates on `s..t`, nonnegative birth integral `φ`, and any natural initial
@@ -287,5 +293,81 @@ theorem transitionProb_extinction (hb : IntervalIntegrable b volume s t)
     (hd : IntervalIntegrable d volume s t) (hφ : 0 ≤ birthIntegral b d s t) (y : ℕ) :
     transitionProb b d s t y 0 = (1 - 1/(exp (rho b d s t) + birthIntegral b d s t))^y := by
   simp [transitionProb, PowerSeries.coeff_zero_eq_constantCoeff_apply, family_eq hb hd hφ, family]
+
+/-- An explicit finite transition formula at natural state `n` from `y` founders, for rates
+integrable on `s..t` with nonnegative birth integral `φ`. Sum over all allocations of `n`
+individuals among the `y` families. With `D = exp(ρ)+φ`, each empty family contributes `1-1/D`,
+and each family of size `k+1` contributes `exp(ρ)/D² (φ/D)^k`. Unlike a formula factoring
+out `φ^n`, this also holds when `φ=0`, in particular at the initial time.
+Sources: Di Crescenzo and Spina, arXiv:1610.09297, Proposition 1, (27)–(31);
+independent-family expansion derived here. -/
+theorem transitionProb_eq_finite_sum (hb : IntervalIntegrable b volume s t)
+    (hd : IntervalIntegrable d volume s t) (hφ : 0 ≤ birthIntegral b d s t) (y n : ℕ) :
+    let ψ := exp (rho b d s t)
+    let φ := birthIntegral b d s t
+    let D := ψ+φ
+    transitionProb b d s t y n = ∑ l ∈ finsuppAntidiag (range y) n, ∏ i ∈ range y,
+      match l i with
+      | 0 => 1-1/D
+      | k+1 => ψ/D^2 * (φ/D)^k := by
+  dsimp only
+  rw [transitionProb, PowerSeries.coeff_pow, family_eq hb hd hφ]
+  refine sum_congr rfl fun l _ ↦ prod_congr rfl fun i _ ↦ ?_
+  rw [PowerSeries.coeff_mk]
+  cases l i with
+  | zero => rfl
+  | succ k =>
+    simp only [family]
+    have hD : 0 < exp (rho b d s t) + birthIntegral b d s t := by positivity
+    congr 1
+    field_simp
+    ring
+
+/-- For locally interval-integrable rates on `[s,∞)` with nonnegative birth rate there,
+if `exp(ρ)+φ` has a finite nonzero limit `L`, extinction from `y` founders tends to
+`(1-1/L)^y`. This also applies when the two summands have finite limits adding to `L`.
+Sources: Di Crescenzo and Spina, arXiv:1610.09297, §4, (33)–(34). -/
+theorem tendsto_transitionProb_extinction (hb : ∀ t, s ≤ t → IntervalIntegrable b volume s t)
+    (hd : ∀ t, s ≤ t → IntervalIntegrable d volume s t) (hp : ∀ u, s ≤ u → 0 ≤ b u)
+    {L : ℝ} (hL : L ≠ 0)
+    (hl : Tendsto (fun t ↦ exp (rho b d s t) + birthIntegral b d s t) atTop (𝓝 L)) (y : ℕ) :
+    Tendsto (fun t ↦ transitionProb b d s t y 0) atTop (𝓝 ((1-1/L)^y)) := by
+  refine ((tendsto_const_nhds.sub (tendsto_const_nhds.div hl hL)).pow y).congr' ?_
+  filter_upwards [eventually_ge_atTop s] with t ht
+  exact (transitionProb_extinction (hb t ht) (hd t ht) (birthIntegral_nonneg hp ht) y).symm
+
+/-- For locally interval-integrable rates on `[s,∞)` with nonnegative birth rate there,
+if `exp(ρ)+φ` tends to infinity, extinction from `y` natural founders tends to one.
+Sources: Di Crescenzo and Spina, arXiv:1610.09297, §4, (34). -/
+theorem tendsto_transitionProb_extinction_of_atTop
+    (hb : ∀ t, s ≤ t → IntervalIntegrable b volume s t)
+    (hd : ∀ t, s ≤ t → IntervalIntegrable d volume s t) (hp : ∀ u, s ≤ u → 0 ≤ b u)
+    (hl : Tendsto (fun t ↦ exp (rho b d s t) + birthIntegral b d s t) atTop atTop) (y : ℕ) :
+    Tendsto (fun t ↦ transitionProb b d s t y 0) atTop (𝓝 1) := by
+  have hh := ((tendsto_const_nhds (x := (1 : ℝ))).sub hl.inv_tendsto_atTop).pow y
+  simp only [sub_zero, one_pow] at hh
+  refine hh.congr' ?_
+  filter_upwards [eventually_ge_atTop s] with t ht
+  simpa only [one_div] using
+    (transitionProb_extinction (hb t ht) (hd t ht) (birthIntegral_nonneg hp ht) y).symm
+
+/-- For birth and death rates continuous on `[s,∞)` with nonnegative birth rate there,
+the mean `m` from `y` founders has derivative `(b(t)-d(t)) m(t)` for every `t>s`.
+Nonnegative death rates give the probabilistic interpretation.
+Sources: Di Crescenzo and Spina, arXiv:1610.09297, (29)–(30). -/
+theorem hasDerivAt_transitionProb_mean (hb : ContinuousOn b (Ici s)) (hd : ContinuousOn d (Ici s))
+    (hp : ∀ u, s ≤ u → 0 ≤ b u) (ht : s < t) (y : ℕ) :
+    let m := fun v ↦ ∑' n : ℕ, n * transitionProb b d s v y n
+    HasDerivAt m ((b t-d t)*m t) t := by
+  dsimp only
+  have hm (u : ℝ) (hu : s ≤ u) : (∑' n : ℕ, n * transitionProb b d s u y n) =
+      y * exp (-rho b d s u) := by
+    rw [(hasSum_transitionProb_mean ((hb.mono Icc_subset_Ici_self).intervalIntegrable_of_Icc hu)
+      ((hd.mono Icc_subset_Ici_self).intervalIntegrable_of_Icc hu) (birthIntegral_nonneg hp hu) y
+      ).tsum_eq, Real.exp_neg, div_eq_mul_inv]
+  rw [hm t ht.le]
+  refine ((((hasDerivAt_rho hb hd ht).neg.exp).const_mul (y : ℝ)).congr_deriv
+    (by ring)).congr_of_eventuallyEq ?_
+  filter_upwards [Ici_mem_nhds ht] with u hu using hm u hu
 
 end MathlibExt.Probability.InhomogeneousLinearBirthDeath
