@@ -96,7 +96,11 @@ theorem fertility_variations (F N H K : Matrix (Fin n) (Fin n) ℝ) :
 
 private theorem sandwich_entry (X Y : Mat n) (i j a b : Fin n) (c : ℝ) :
     (X * Matrix.single i j c * Y) a b = X a i * c * Y j b := by
-  simp [Matrix.mul_apply, Matrix.single, Finset.sum_ite_eq, Finset.sum_ite_eq']
+  rw [Matrix.mul_apply, Finset.sum_eq_single j]
+  · rw [Matrix.mul_single_apply_same]
+  · intro q _ hq
+    simp [hq]
+  · simp
 
 /-- For fixed fertility `F` and an invertible `1 - U`, put `N = (1 - U)⁻¹`. At offspring stage
 `a`, the mixed sensitivity of the diagonal next-generation entry `(F N)ₐₐ` to transition entries
@@ -132,7 +136,7 @@ theorem single_stage_transition_hessian (F U : Matrix (Fin n) (Fin n) ℝ)
   erw [h, map_add]
   have term (i j k l : Fin n) : D (N * Matrix.single i j 1 * N * Matrix.single k l 1 * N) =
       (F * N) a i * N j k * N l a := by
-    change (F * (N * Matrix.single i j 1 * N * Matrix.single k l 1 * N)) a a = _
+    change (F * (N * Matrix.single i j 1 * N * Matrix.single k l 1 * N) : Mat n) a a = _
     simp only [← Matrix.mul_assoc, sandwich_entry, mul_one]
   exact congrArg₂ (· + ·) (term i j k l) (term k l i j)
 

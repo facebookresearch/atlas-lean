@@ -91,7 +91,8 @@ theorem reduced_resolvent {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
   have zm : (B⁻¹ - P) * M = 1 - P := by
     rw [sub_mul, pm, sub_zero, mb, mul_sub, hinvb, ip]
   refine ⟨unit, mz, zm, ?_, ?_, ?_⟩
-  · simp only [vecMul_sub, vi, vp, sub_self]
+  · change v ᵥ* (B⁻¹ - P) = 0
+    rw [vecMul_sub, vi, vp, sub_self]
   · change M * (B⁻¹ - P) * M = M
     rw [mz, sub_mul, one_mul, pm, sub_zero]
   · change (B⁻¹ - P) * M * (B⁻¹ - P) = B⁻¹ - P
