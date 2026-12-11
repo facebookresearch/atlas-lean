@@ -14,6 +14,7 @@ public import WantedExt.AlgebraicGeometry.RelativeCalabiYauFoundationsWanted
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerDgCoherentGridSquare
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyBarCounitSquare
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyNegationNondegeneracy
+public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyNegativeClassMaps
 
 /-!
 # Wanted normalized relative CY cospan integration and composition
@@ -93,12 +94,6 @@ def_wanted relative_cy_cospan_cyclic_data (k : Type u) [Field k] (P : Cospan (k 
 def_wanted relative_cy_cospan_class_maps (k : Type u) [Field k] (P : Cospan (k := k))
     (S : NegativeTraceSystem k) (n : ℤ) (D : ModuleData P S n) (T : CyclicData D)
     (a : CyclicData.Compatible (P := P) (S := S) (n := n)) : CospanClassMaps T a
-
-/-- The native source-to-sum conversion negates every Y relative-class matrix block. -/
-def_wanted relative_cy_negative_class_maps (k : Type u) [Field k] (A B : DGCat k)
-    (S : NegativeTraceSystem k) (f : A ⟶ B) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
-    (F : RelativeCYContext S f DA DB) (n : ℤ) (a : RelativeNegativeClass S f n)
-    (C : RelativeConeContext F n) (M : RelativeCYMapModel F n a C) : NegatedRelativeCYMaps M
 
 /-- Construction data for composing relative Calabi–Yau cospans (Brav–Dyckerhoff, Theorem 6.2). Let
 $k$ be a field and `P` a diagram of DG categories over $k$ consisting of functors $e : A \to X$,
