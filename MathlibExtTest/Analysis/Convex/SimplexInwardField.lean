@@ -20,8 +20,8 @@ example : ∃ x : Unit → StdSimplex ℝ Bool, ∀ b, (x ()).weights b = 1 / 2 
   have hc (i : Unit) (b : Bool) : Continuous fun x => v x i b :=
     continuous_const.sub ((continuous_weights_apply ℝ b).comp (continuous_apply i))
   have hs (x : Unit → StdSimplex ℝ Bool) (i : Unit) : ∑ b, v x i b = 0 := by
-    simp [v, Finset.sum_sub_distrib, total_of_fintype]
-    <;> norm_num
+    simp only [v, Finset.sum_sub_distrib, (x i).total_of_fintype]
+    norm_num
   obtain ⟨x, _, hx⟩ := exists_interior_zero_of_inward v hc hs
     (fun x i b hb => by norm_num [v, hb])
   exact ⟨x, fun b => (sub_eq_zero.mp (hx () b)).symm⟩

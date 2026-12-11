@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Convex.SimplexInwardField
+import Mathlib.Topology.Connected.TotallyDisconnected
 
 /-!
 # Multi-population replicator dynamics with mutation toward a fixed profile
@@ -63,7 +64,8 @@ theorem exists_interior_equilibrium [Finite ι] [∀ i, Nonempty (S i)]
     ∃ x, (∀ i h, 0 < (x i).weights h) ∧ ∀ i h, field f c M x i h = 0 := by
   apply StdSimplex.exists_interior_zero_of_inward
   · intro i h
-    have hw := (StdSimplex.continuous_weights_apply ℝ h).comp (continuous_apply i)
+    have hw : Continuous fun y : ∀ j, StdSimplex ℝ (S j) => (y i).weights h :=
+      (StdSimplex.continuous_weights_apply ℝ h).comp (continuous_apply i)
     exact (hw.mul ((hf i h).sub (continuous_meanPayoff hf i))).add
       (continuous_const.mul (continuous_const.sub hw))
   · intro y i
@@ -127,27 +129,51 @@ theorem nash_of_clusterPt [DecidableEq ι] (hf : ∀ i h, Continuous fun y => f 
     (hc : ∀ i h, 0 < (c i).weights h) {r : ℕ → ℝ} {u : ℕ → ∀ i, StdSimplex ℝ (S i)}
     (hr : ∀ n, 0 < r n) (hr0 : Tendsto r atTop (𝓝 0))
     (hu : ∀ n i h, field f c (r n) (u n) i h = 0) (hx : MapClusterPt x atTop u)
-    (i : ι) (q : StdSimplex ℝ (S i)) : meanPayoff f (Function.update x i q) i ≤ meanPayoff f x i := by
+    (i : ι) (q : StdSimplex ℝ (S i)) :
+    meanPayoff f (Function.update x i q) i ≤ meanPayoff f x i := by
   calc meanPayoff f (Function.update x i q) i = ∑ h, q.weights h * f x i h := by
          simp only [meanPayoff, Function.update_self, hind]
        _ ≤ ∑ h, q.weights h * meanPayoff f x i := by
          apply Finset.sum_le_sum
          intro h _
          exact mul_le_mul_of_nonneg_left
-           (sub_nonpos.mp (advantage_nonpos_of_clusterPt hf hc hr hr0 hu hx i h)) (q.weights_nonneg h)
+           (sub_nonpos.mp (advantage_nonpos_of_clusterPt hf hc hr hr0 hu hx i h))
+           (q.weights_nonneg h)
        _ = meanPayoff f x i := by rw [← Finset.sum_mul, q.total_of_fintype, one_mul]
 
 /-- For finite strategy sets, a set of profiles is a mutation limit when it is minimal under
-inclusion among compact connected sets meeting, for every strictly positive target `c`, some
-limit of rest points for that same `c` at positive rates tending to zero. The sequence, rates,
-and point of the set may each depend on `c`.
+inclusion among compact connected subsets of the componentwise Nash set `E` meeting, for every
+strictly positive target `c`, some limit of rest points for that same `c` at positive rates tending
+to zero. The sequence, rates, and point of the set may each depend on `c`.
 
-Sources: Bauer, Broom and Alonso, arXiv:1905.07839v2, Definitions 3.2 and 4.1. -/
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Definitions 3.2 and 4.1,
+DOI 10.1098/rspa.2019.0355. The published definition explicitly requires containment in `E`. -/
 def IsMutationLimit (f : (∀ i, StdSimplex ℝ (S i)) → ∀ i, S i → ℝ)
     (X : Set (∀ i, StdSimplex ℝ (S i))) : Prop :=
-  Minimal (fun K => IsCompact K ∧ IsConnected K ∧ ∀ c : ∀ i, StdSimplex ℝ (S i),
+  Minimal (fun K => K ⊆ {y | ∀ i h, f y i h ≤ meanPayoff f y i} ∧ IsCompact K ∧ IsConnected K ∧
+    ∀ c : ∀ i, StdSimplex ℝ (S i),
     (∀ i h, 0 < (c i).weights h) → ∃ x ∈ K, ∃ (r : ℕ → ℝ) (u : ℕ → ∀ i, StdSimplex ℝ (S i)),
       (∀ n, 0 < r n) ∧ Tendsto r atTop (𝓝 0) ∧ (∀ n i h, field f c (r n) (u n) i h = 0) ∧
       Tendsto u atTop (𝓝 x)) X
+
+/-- With finite strategy sets, if the componentwise Nash set is finite then every mutation limit
+is a singleton. This statement uses the published definition, in which the whole connected set
+lies in the Nash set, not merely the limits selected for individual targets.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Corollary 4.4
+(singleton assertion), DOI 10.1098/rspa.2019.0355. -/
+theorem eq_singleton_of_finite_nash
+    (hE : {y | ∀ i h, f y i h ≤ meanPayoff f y i}.Finite)
+    {X : Set (∀ i, StdSimplex ℝ (S i))} (hX : IsMutationLimit f X) : ∃ x, X = {x} := by
+  have hconn := hX.1.2.2.1
+  have hfin := hE.subset hX.1.1
+  haveI : ∀ i, T2Space (StdSimplex ℝ (S i)) := fun i =>
+    (StdSimplex.isEmbedding_toFun_comp_weights ℝ (S i)).t2Space
+  haveI : Finite X := hfin.to_subtype
+  haveI : PreconnectedSpace X := hconn.isPreconnected.preconnectedSpace
+  haveI : Subsingleton X := subsingleton_of_preconnected_totallyDisconnected
+  obtain ⟨x, hx⟩ := hconn.nonempty
+  exact ⟨x, (Set.subsingleton_iff_singleton hx).mp
+    (fun y hy z hz => congrArg Subtype.val (Subsingleton.elim (⟨y, hy⟩ : X) ⟨z, hz⟩))⟩
 
 end PopulationDynamics.ReplicatorMutator
