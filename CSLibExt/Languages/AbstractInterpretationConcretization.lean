@@ -18,9 +18,8 @@ Galois connection: if a monotone concretization $\gamma$ from a preordered set o
 properties into a complete lattice of concrete properties satisfies the local soundness condition
 $F(\gamma(a)) \sqsubseteq \gamma(F^\sharp(a))$ for a monotone concrete transformer $F$ and any
 abstract transformer $F^\sharp$, then the concretization of every abstract pre-fixed point is a
-concrete pre-fixed point and lies above the least fixed point of $F$. Main's
-`Cslib.AbstractInterpretation.abs_lfp_sound` is the form of the soundness of abstract
-interpretation with a Galois connection.
+concrete pre-fixed point and lies above the least fixed point of $F$. The soundness of abstract
+interpretation with a Galois connection is `Cslib.AbstractInterpretation.abs_lfp_sound`.
 
 ## Main results
 
@@ -44,7 +43,7 @@ be a complete lattice of concrete properties and $(A, \le)$ a preordered set of 
 Let $\gamma : A \to C$ be a monotone map, let $F : C \to C$ be monotone, and let
 $F^\sharp : A \to A$ be any function such that $F(\gamma(a)) \sqsubseteq \gamma(F^\sharp(a))$ for
 every $a \in A$. Then for every $a \in A$ with $F^\sharp(a) \le a$, the concretization $\gamma(a)$
-is a pre-fixed point of $F$, $F(\gamma(a)) \sqsubseteq \gamma(a)$, and therefore
+is a pre-fixed point of $F$, $F(\gamma(a)) \sqsubseteq \gamma(a)$, and
 $\operatorname{lfp}(F) \sqsubseteq \gamma(a)$, where $\operatorname{lfp}(F)$ is the least fixed
 point of $F$.
 
