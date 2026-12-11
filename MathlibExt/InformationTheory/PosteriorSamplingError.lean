@@ -24,10 +24,14 @@ posterior-draw error between $e$ and $2e$. No factor smaller than two suffices, 
 single binary posterior. The weighted comparison also holds for unnormalized nonnegative
 observation masses.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms* (2003),
-online version 7.2, fourth printing (March 28, 2005), §13.14, (13.50), (13.53)–(13.54),
-p. 225, for the binary posterior comparison. The finite-label extension is proved here.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, §17.3, (17.4), p. 347, states the optimality of
+MAP decoding for equiprobable messages under a given encoder. The finite-label posterior-draw
+error identity, factor of two and sharpness, including the comparison for unnormalized
+observation weights, are proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement and proof here
+are this formalization’s own. -/
 public theorem posterior_sampling_error {Y J : Type*} [Fintype Y] [Fintype J] [Nonempty J]
     [DecidableEq J] (q : Y → ℝ) (p : Y → J → ℝ) (hq : ∀ y, 0 ≤ q y)
     (hp : ∀ y j, 0 ≤ p y j) (pn : ∀ y, ∑ j, p y j = 1) :
