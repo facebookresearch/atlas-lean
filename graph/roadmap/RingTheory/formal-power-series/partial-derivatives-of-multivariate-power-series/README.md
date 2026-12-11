@@ -1,5 +1,17 @@
 # Partial derivatives of multivariate power series
 
+## First-order differentiation
+
+- [Formal differentiation in one chosen variable](first-partial-as-a-derivation.md)
+- [The coefficient shift for one formal partial derivative](coefficient-of-a-first-partial.md)
+- [Polynomial and series partial derivatives agree on polynomials](polynomials-inside-formal-series.md)
+- [Truncating a first partial derivative](truncation-before-differentiation.md)
+- [The power rule for a formal partial derivative](power-rule-for-a-first-partial.md)
+- [The partial derivative of the inverse of a unit series](differentiating-a-unit-inverse.md)
+- [First partial derivatives and the constant coefficient determine a series](uniqueness-from-first-partials.md)
+
+## Iterated derivatives and linear forms
+
 - [Iterated partial derivative of a multivariate power series](iterated-pderiv.md)
 - [Iterated partial derivatives along concatenated lists compose](iterated-pderiv-append.md)
 - [Formal partial derivatives commute](pderiv-pderiv.md)
