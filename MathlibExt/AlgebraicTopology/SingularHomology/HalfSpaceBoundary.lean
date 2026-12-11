@@ -13,7 +13,7 @@ public import Mathlib.Topology.Homotopy.Equiv
 public import MathlibExt.AlgebraicTopology.SingularHomology.IntegerExcision
 public import MathlibExt.AlgebraicTopology.SingularHomology.IntegerExactness
 public import MathlibExt.AlgebraicTopology.SingularHomology.IntegerHomotopy
-import Mathlib.Topology.MetricSpace.HausdorffDistance
+import MathlibExt.Topology.MetricSpace.OpenStepRadius
 import MathlibExt.AlgebraicTopology.EilenbergSteenrod.PairSequenceExact
 import MathlibExt.Topology.Homeomorph.Set
 
@@ -44,23 +44,11 @@ private local instance : MetricSpace (EuclideanHalfSpace n) :=
 private abbrev direction (n : ℕ) [NeZero n] : E n := EuclideanSpace.single 0 1
 
 -- Choose the displacement continuously even when the chart image is not convex.
-private def step {U : Set (EuclideanHalfSpace n)} (y : U) : ℝ := by
-  classical exact if Uᶜ.Nonempty then infDist y.val Uᶜ / 2 else 1
+private def step {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U) :=
+  (Metric.exists_openStepRadius ho).choose
 
-private lemma continuous_step (U : Set (EuclideanHalfSpace n)) : Continuous (step (U := U)) := by
-  classical
-  unfold step
-  by_cases h : Uᶜ.Nonempty
-  · simpa only [h, ↓reduceIte] using
-      (show Continuous (fun y : U => infDist y.val Uᶜ / 2) from
-        ((continuous_infDist_pt Uᶜ).comp continuous_subtype_val).div_const _)
-  · simp only [h, ↓reduceIte]; exact continuous_const
-
-private lemma step_pos {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U) (y : U) : 0 < step y := by
-  classical
-  by_cases h : Uᶜ.Nonempty <;> simp only [step, h, ↓reduceIte]
-  · exact half_pos ((ho.isClosed_compl.notMem_iff_infDist_pos h).mp (not_not_intro y.property))
-  · exact zero_lt_one
+private lemma step_pos {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U) (y : U) :
+    0 < step ho y := (Metric.exists_openStepRadius ho).choose_spec.1 y
 
 private def shift (z : EuclideanHalfSpace n) (a : ℝ) (ha : 0 ≤ a) : EuclideanHalfSpace n :=
   ⟨z.val + a • direction n, by
@@ -78,17 +66,11 @@ private lemma shift_dist (z : EuclideanHalfSpace n) (a : ℝ) (ha : 0 ≤ a) :
 
 private def move {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U)
     (t : unitInterval) (y : U) : U := by
-  let a := t.val * step y
+  let a := t.val * step ho y
   let ha := mul_nonneg t.property.1 (step_pos ho y).le
-  refine ⟨shift y.val a ha, ?_⟩
-  by_contra h
-  have hn : Uᶜ.Nonempty := ⟨_, h⟩
-  have hpos := step_pos ho y
-  have hle := infDist_le_dist_of_mem (x := y.val) (show shift y.val a ha ∈ Uᶜ from h)
-  rw [shift_dist] at hle
-  have ha' : a ≤ step y := mul_le_of_le_one_left hpos.le t.property.2
-  simp only [step, hn, ↓reduceIte] at ha' hpos
-  linarith
+  refine ⟨shift y.val a ha, (Metric.exists_openStepRadius ho).choose_spec.2 y ?_⟩
+  rw [mem_closedBall', shift_dist]
+  exact mul_le_of_le_one_left (step_pos ho y).le t.property.2
 
 private lemma move_zero {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U) (y : U) :
     move ho 0 y = y := by apply Subtype.ext; apply EuclideanHalfSpace.ext; simp [move, shift]
@@ -99,11 +81,11 @@ private lemma continuous_move {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U) :
   apply Continuous.subtype_mk
   exact (continuous_subtype_val.comp (continuous_subtype_val.comp continuous_snd)).add
     (((continuous_subtype_val.comp continuous_fst).mul
-      ((continuous_step U).comp continuous_snd)).smul continuous_const)
+      ((step ho).continuous.comp continuous_snd)).smul continuous_const)
 
 private lemma move_positive {U : Set (EuclideanHalfSpace n)} (ho : IsOpen U) {t : unitInterval}
     (ht : 0 < t.val) (y : U) : 0 < (move ho t y).val.val 0 := by
-  change 0 < (shift y.val (t.val * step y) (mul_nonneg t.property.1 (step_pos ho y).le)).val 0
+  change 0 < (shift y.val (t.val * step ho y) (mul_nonneg t.property.1 (step_pos ho y).le)).val 0
   rw [shift_height]; exact add_pos_of_nonneg_of_pos y.val.property (mul_pos ht (step_pos ho y))
 
 /-- **Removing a subset of the flat face of a half-space chart.**

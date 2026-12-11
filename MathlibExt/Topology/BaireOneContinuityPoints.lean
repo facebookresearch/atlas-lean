@@ -14,7 +14,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Topology.Baire.CompleteMetrizable
 import Mathlib.Topology.GDelta.MetrizableSpace
 import Mathlib.Topology.MetricSpace.Cauchy
-import Mathlib.Topology.MetricSpace.HausdorffDistance
+import MathlibExt.Topology.MetricSpace.OpenStepRadius
 
 /-!
 # Points of continuity of a Baire-one map
@@ -113,23 +113,9 @@ theorem IsBaireOne.isMeagre_setOf_not_continuousAt [BaireSpace X] {f : X → Y}
 private theorem exists_continuous_rightStepBound {s : Set ℝ} (hs : IsOpen s) :
     ∃ r : s → ℝ, Continuous r ∧ (∀ x, 0 < r x) ∧
       ∀ (x : s) (t : ℝ), 0 ≤ t → t ≤ r x → (x : ℝ) + t ∈ s := by
-  by_cases h : sᶜ.Nonempty
-  · have hpos (x : s) : 0 < Metric.infDist (x : ℝ) sᶜ :=
-      (hs.isClosed_compl.notMem_iff_infDist_pos h).mp (fun hx ↦ hx x.property)
-    refine ⟨fun x ↦ Metric.infDist (x : ℝ) sᶜ / 2,
-      ((Metric.continuous_infDist_pt sᶜ).comp continuous_subtype_val).div_const _,
-      fun x ↦ half_pos (hpos x), ?_⟩
-    intro x t ht htr
-    by_contra hxt
-    have hdist := Metric.infDist_le_dist_of_mem (x := (x : ℝ)) (show (x : ℝ) + t ∈ sᶜ from hxt)
-    have hdist_eq : dist (x : ℝ) ((x : ℝ) + t) = t := by
-      rw [Real.dist_eq, show (x : ℝ) - ((x : ℝ) + t) = -t by ring, abs_neg, abs_of_nonneg ht]
-    rw [hdist_eq] at hdist
-    exact (not_le_of_gt (div_lt_self (hpos x) (by norm_num))) (hdist.trans htr)
-  · refine ⟨fun _ ↦ 1, continuous_const, fun _ ↦ one_pos, ?_⟩
-    intro x t _ _
-    by_contra hxt
-    exact h ⟨(x : ℝ) + t, hxt⟩
+  obtain ⟨r, hr, hB⟩ := Metric.exists_openStepRadius hs
+  refine ⟨r, r.continuous, hr, fun x t ht htr => hB x ?_⟩
+  simpa only [Metric.mem_closedBall, Real.dist_eq, add_sub_cancel_left, abs_of_nonneg ht] using htr
 
 private theorem isBaireOne_of_hasDerivAt_on_open {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {s : Set ℝ} (hs : IsOpen s) {g d : ℝ → F}
