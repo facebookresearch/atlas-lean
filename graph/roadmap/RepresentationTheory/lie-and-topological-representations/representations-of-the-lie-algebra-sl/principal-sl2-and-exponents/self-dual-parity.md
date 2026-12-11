@@ -19,4 +19,4 @@ Still to attach: dual highest weights and the multiplicity-one top summand on re
 
 ## Sources
 
-- M. Abu-Hamed and S. Gelaki, [*Frobenius-Schur indicators for semisimple Lie algebras*](https://arxiv.org/pdf/0704.0165v1), arXiv:0704.0165v1, §3, Theorem 3.1, pp. 3–4 (forms); positive-coroot convention before Proposition 3.4 and Lemma 3.5, p. 4; Theorem 3.6 and its proof, p. 5 (self-duality and the parity criterion).
+- M. Abu-Hamed and S. Gelaki, [*Frobenius-Schur indicators for semisimple Lie algebras*](https://arxiv.org/abs/0704.0165v1), arXiv:0704.0165v1, §3, Theorem 3.1, pp. 3–4 (forms); positive-coroot convention before Proposition 3.4 and Lemma 3.5, p. 4; Theorem 3.6 and its proof, p. 5 (self-duality and the parity criterion).

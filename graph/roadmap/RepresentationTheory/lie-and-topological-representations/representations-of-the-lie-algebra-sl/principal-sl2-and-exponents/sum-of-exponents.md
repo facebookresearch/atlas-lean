@@ -21,4 +21,4 @@ Still to attach: the height distribution for the full positive root system and i
 
 ## Sources
 
-- T. Abe, M. Barakat, M. Cuntz, T. Hoge and H. Terao, [*The freeness of ideal subarrangements of Weyl arrangements*](https://arxiv.org/pdf/1304.8033v4), arXiv:1304.8033v4, §1, pp. 1–2, the height distribution and its rank-length dual partition; Corollary 1.2, p. 2, identifying the exponents with that partition for all positive roots.
+- T. Abe, M. Barakat, M. Cuntz, T. Hoge and H. Terao, [*The freeness of ideal subarrangements of Weyl arrangements*](https://arxiv.org/pdf/1304.8033v4), arXiv:1304.8033v4, §1, pp. 1–2, the height distribution and its rank-length dual partition; Corollary 1.2, p. 2, identifying the exponents of the Weyl arrangement $\mathcal A(R^+)$ with that partition for all positive roots.
