@@ -43,7 +43,8 @@ the bucket weight by at most $\delta$ times the squared sum of absolute Fourier 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §6.4, Proposition 6.41, p. 158.
 This bound is for the query estimator with a supplied small-bias list, not the runtime of
-constructing the list. The source states the algorithm for sign-valued targets. -/
+constructing the list. The source states the algorithm for sign-valued targets, and
+Proposition 6.41 does not state this bound. -/
 theorem estimate_fourier_bucket {n : ℕ} {I : Type*} [Fintype I] [Nonempty I] (seed : I → BoolCube n)
     {δ : ℝ} (hδ : 0 ≤ δ) (bias : ∀ A : Finset (Fin n), A.Nonempty → |𝔼 i, cubeChi n A (seed i)| ≤ δ)
     (J S : Finset (Fin n)) (sub : S ⊆ J) (f : BoolCube n → ℝ) :
