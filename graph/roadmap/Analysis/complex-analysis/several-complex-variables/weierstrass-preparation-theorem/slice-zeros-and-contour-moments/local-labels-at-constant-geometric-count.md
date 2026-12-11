@@ -14,11 +14,12 @@ The labels and indexing are local in the parameter.
 
 ## Proof depends on
 
+- [A vertical zero count on one disc for all nearby parameters](constant-count-on-a-small-cylinder.md): use translated, disjoint discs about the distinct zeros at the base parameter and intersect the finitely many parameter neighborhoods; each disc retains its positive count with multiplicity.
 - [A geometrically unique zero varies holomorphically](geometrically-unique-zero.md): once one distinct zero has been isolated in each small disc, the unique-zero result yields each local holomorphic label.
 
 ## Expansion
 
-Attach the simultaneous isolation of all distinct zeros, local constancy of their multiplicities and the nowhere-vanishing quotient assigned in Exercise 6.3.2, p. 177.
+Attach the assembly in Proposition 6.3.2 (p. 177): the constant geometric count leaves one distinct zero in each disc and none outside, and local preparation extends the quotient across the labeled graphs as a holomorphic unit.
 
 ## Sources
 

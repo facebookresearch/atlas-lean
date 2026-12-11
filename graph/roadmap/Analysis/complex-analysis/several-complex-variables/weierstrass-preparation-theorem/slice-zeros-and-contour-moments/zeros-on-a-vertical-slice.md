@@ -1,6 +1,6 @@
 # Geometrically distinct zeros on a vertical slice
 
-For a holomorphic function $f(z',w)$ on a product $U'\times D$, fix $z'$ and regard $w\mapsto f(z',w)$ as a function of one complex variable. Its geometrically distinct zeros are the distinct points of $D$ where this slice vanishes, counted once each. In a list counting multiplicities, a zero of order $d$ occurs $d$ times; here the order is the degree of the first nonzero Taylor term of the slice about the zero. A geometrically unique zero need not be simple.
+For a holomorphic function $f(z',w)$ on a product $U'\times D$, fix $z'$ and regard $w\mapsto f(z',w)$ as a function of one complex variable. Its geometrically distinct zeros are the distinct points of $D$ where this slice vanishes, counted once each. For a zero of finite order $d$, the first nonzero Taylor term of the slice about the zero has degree $d$, and a list counting multiplicities repeats the point $d$ times. If the slice vanishes identically near the point, its order is infinite and there is no such finite multiplicity. A geometrically unique zero need not be simple.
 
 ## Depends on
 

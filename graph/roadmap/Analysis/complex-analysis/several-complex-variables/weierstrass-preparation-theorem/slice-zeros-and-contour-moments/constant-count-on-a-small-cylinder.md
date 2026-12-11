@@ -10,7 +10,7 @@ where the circle is oriented counterclockwise.
 
 - [Geometrically distinct zeros on a vertical slice](zeros-on-a-vertical-slice.md)
 - [Is Regular In Z1](../../weierstrass-division-theorem/is-regular-in-z1.md)
-- [Open unit disc](../../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
+- [Open unit disc](../../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md): $D=a+r\mathbb D$ with $r>0$; a polydisc is a Cartesian product of such discs.
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
