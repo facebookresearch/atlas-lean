@@ -34,7 +34,7 @@ With $Y(x,s)$ denoting the time transform, the first calculation gives $Y_x=-(s+
 
 ## Expansion
 
-Attach the one-sided delay identity used to invert the transformed sine signal in Example 6.5.2: equation (6.1) of §6.2.3, p. 302. A nonnegative time delay multiplies the transform by $e^{-as}$, not by $e^{as}$.
+Attach the one-sided delay identity used to invert the transformed sine signal in Example 6.5.2: equation (6.1) of §6.2.3, p. 302. A nonnegative time delay multiplies the transform by $e^{-as}$, not by $e^{as}$. Also attach the sine transform $\mathcal L[\sin t](s)=1/(s^2+1)$ for $s>0$ (Table 6.1, p. 295).
 
 ## Sources
 
