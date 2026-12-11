@@ -23,4 +23,4 @@ The remaining statement prerequisite is finite presentation of a module over the
 
 ## Sources
 
-- The Stacks Project, *Algebra*, [Tag 05CV](https://stacks.math.columbia.edu/tag/05CV), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), definition of a coherent module.
+- The Stacks Project, *Algebra*, [Tag 05CV](https://stacks.math.columbia.edu/tag/05CV), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, definition of a coherent module.

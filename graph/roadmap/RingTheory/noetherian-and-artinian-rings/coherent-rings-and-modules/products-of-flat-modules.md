@@ -36,7 +36,7 @@ The proof tests flatness on finitely generated ideals and uses the tensor-to-pro
 
 ## Sources
 
-- The Stacks Project, *Algebra*, [Tag 05CZ](https://stacks.math.columbia.edu/tag/05CZ), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), the three equivalent conditions and their proof, attributed there to Chase, Theorem 2.1.
-- The Stacks Project, *Algebra*, [Tag 00HD](https://stacks.math.columbia.edu/tag/00HD), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), flatness test on finitely generated ideals.
-- The Stacks Project, *Algebra*, [Tag 059J](https://stacks.math.columbia.edu/tag/059J), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), comparison of tensor products and products for finite generation.
-- The Stacks Project, *Algebra*, [Tag 059K](https://stacks.math.columbia.edu/tag/059K), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), comparison of tensor products and products for finite presentation.
+- The Stacks Project, *Algebra*, [Tag 05CZ](https://stacks.math.columbia.edu/tag/05CZ), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, the three equivalent conditions and their proof, attributed there to Chase, Theorem 2.1.
+- The Stacks Project, *Algebra*, [Tag 00HD](https://stacks.math.columbia.edu/tag/00HD), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, flatness test on finitely generated ideals.
+- The Stacks Project, *Algebra*, [Tag 059J](https://stacks.math.columbia.edu/tag/059J), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, comparison of tensor products and products for finite generation.
+- The Stacks Project, *Algebra*, [Tag 059K](https://stacks.math.columbia.edu/tag/059K), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, comparison of tensor products and products for finite presentation.

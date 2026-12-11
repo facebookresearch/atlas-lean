@@ -24,5 +24,5 @@ Use the theorem that every finitely generated module over a Noetherian ring is f
 
 ## Sources
 
-- The Stacks Project, *Algebra*, [Tag 05CY](https://stacks.math.columbia.edu/tag/05CY), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), Noetherian example and proof.
-- The Stacks Project, *Algebra*, [Tag 00FP](https://stacks.math.columbia.edu/tag/00FP), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), finite modules over a Noetherian ring have finite presentations.
+- The Stacks Project, *Algebra*, [Tag 05CY](https://stacks.math.columbia.edu/tag/05CY), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, Noetherian example and proof.
+- The Stacks Project, *Algebra*, [Tag 00FP](https://stacks.math.columbia.edu/tag/00FP), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, finite modules over a Noetherian ring have finite presentations.
