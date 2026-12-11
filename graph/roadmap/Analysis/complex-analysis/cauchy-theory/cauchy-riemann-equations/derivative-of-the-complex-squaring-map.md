@@ -5,11 +5,10 @@ The function $q:\mathbb C\to\mathbb C$, $q(z)=z^2$, has complex derivative $q'(z
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the scalar field for the derivative is $\mathbb C$.
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the polynomial has coefficient field $\mathbb C$.
 
 ## Proof depends on
 
-- [Polynomial Map continuous](../../../../AlgebraicGeometry/not-yet-classified/semialgebraic-triviality/polynomial-map-continuous.md): after cancellation the difference quotient $h\mapsto 2z_0+h$ is continuous at zero.
+- [Polynomial Map continuous](../../../../AlgebraicGeometry/not-yet-classified/semialgebraic-triviality/polynomial-map-continuous.md): in real coordinates the canceled quotient $h\mapsto 2z_0+h$ is a pair of affine real polynomials, hence tends to $2z_0$ as $h\to0$.
 
 ## Expansion
 
