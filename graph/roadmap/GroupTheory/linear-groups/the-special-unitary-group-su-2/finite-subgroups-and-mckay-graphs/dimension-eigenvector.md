@@ -16,6 +16,5 @@ Let $G\ne\{1\}$ be a finite subgroup of $\mathrm{SU}(2)$, and let $V=\mathbb C^2
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §6.1, Problem 6.1.6(c,e), pp. 153–154, and the vertex labels in Problem 6.1.3(c–e), pp. 151–152.
 - G. Benkart, [*Poincaré Series for Tensor Invariants and the McKay Correspondence*](https://arxiv.org/pdf/1407.3997v2), arXiv:1407.3997v2, §1, pp. 1–2, the dimension eigenvector following (1.1), and items (iii)–(iv) after (1.3), p. 5.
 - A. Aizenbud and I. Entova-Aizenbud, [*McKay trees*](https://alco.centre-mersenne.org/item/10.5802/alco.270.pdf), Algebraic Combinatorics 6 (2023), §2.3, Corollary 2.14, p. 520.

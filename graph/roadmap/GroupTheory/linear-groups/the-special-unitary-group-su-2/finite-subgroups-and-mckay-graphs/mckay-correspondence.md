@@ -25,11 +25,10 @@ For the cyclic group of order two, $\widetilde A_1$ has two vertices joined by t
 
 ## Expansion
 
-Attach the classification of the connected loopless multigraphs with positive semidefinite, nondefinite adjacency form, as in Etingof et al., Problem 6.1.3(g).
+Proof input to attach: the classification of connected simple graphs whose adjacency matrix has spectral radius two (Aizenbud and Entova-Aizenbud, §3.1, paragraph after Theorem 3.3, p. 523).
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §6.1, Problem 6.1.6(c–d), pp. 153–154; Problem 6.1.3(c–g), pp. 151–152, for the diagrams.
 - A. Aizenbud and I. Entova-Aizenbud, [*McKay trees*](https://alco.centre-mersenne.org/item/10.5802/alco.270.pdf), Algebraic Combinatorics 6 (2023), §3.1, Theorem 3.3 and its table, pp. 522–523.
 - G. Benkart, [*Poincaré Series for Tensor Invariants and the McKay Correspondence*](https://arxiv.org/pdf/1407.3997v2), arXiv:1407.3997v2, §1, equation (1.3) and its preceding paragraph, p. 4 (the affine vertex and the group parameters).
 - R. Suter, [*Quantum affine Cartan matrices, Poincaré series of binary polyhedral groups, and reflection representations*](https://arxiv.org/pdf/math/0503542v1), arXiv:math/0503542v1, §2, Corollary 2.1 and the convention after (2.1), p. 2 (multiplicity two for the group of order two).

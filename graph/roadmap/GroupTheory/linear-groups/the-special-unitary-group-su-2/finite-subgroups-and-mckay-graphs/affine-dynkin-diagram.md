@@ -1,6 +1,12 @@
 # Simply laced affine Dynkin diagrams via the adjacency form
 
-Let $\Gamma$ be a finite connected undirected graph without loops, with parallel edges allowed. Index the vertices by $1,\ldots,s$ and let $R_{ij}$ be the number of edges joining $i$ and $j$. In the simply laced convention, $\Gamma$ is an **affine Dynkin diagram** if the real quadratic form with matrix $2I_s-R$ is positive semidefinite but not positive definite: its value is nonnegative on all vectors and vanishes on some nonzero vector.
+Let $R$ be the adjacency matrix of a finite connected loopless undirected graph on $s$ vertices, with each edge counted with its multiplicity. In the affine $A,D,E$ convention, the graph is an affine Dynkin diagram precisely when the form
+
+$$
+q(x)=\tfrac12 x^{\mathsf T}(2I_s-R)x
+$$
+
+is nonnegative for every $x\in\mathbb Z^s$ and is zero for some $x\ne0$ in $\mathbb Z^s$. Parallel edges are allowed.
 
 ## Depends on
 
@@ -8,4 +14,4 @@ Let $\Gamma$ be a finite connected undirected graph without loops, with parallel
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §6.1, Problem 6.1.3, p. 150 (graph and matrix conventions), and part (g), p. 152 (definition).
+Source: William Crawley-Boevey, [*Lectures on Representations of Quivers*](https://www.math.uni-bielefeld.de/~wcrawley/quivlecs.pdf), Oxford lectures (spring 1992; author’s PDF, SHA-256 `e4d78f7cf0f1075447d1cc438b659797daf07d7247e04d98074753ad911633aa`), §4, “Definitions,” p. 15 (integral quadratic form), and “Classification,” cases (1)–(3), p. 16, with proof on p. 17. The loopless case includes the two-edge diagram on two vertices.

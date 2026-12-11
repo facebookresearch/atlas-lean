@@ -28,6 +28,5 @@ Let $p:\mathrm{SU}(2)\to\mathrm{SO}(3)$ be the double cover with kernel $\{I,-I\
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §4.12, Problems 4.12.7(e–f) and 4.12.8, pp. 86–87 (double cover, rotation groups, and the classification problem for its source).
 - B. P. Zimmermann, [*On finite groups acting on spheres and finite subgroups of orthogonal groups*](https://arxiv.org/pdf/1108.2602v1), arXiv:1108.2602v1, §3.2, pp. 5–6, for the inverse images, the odd-order exception, and classification up to conjugacy.
 - G. Benkart, [*Poincaré Series for Tensor Invariants and the McKay Correspondence*](https://arxiv.org/pdf/1407.3997v2), arXiv:1407.3997v2, §1, pp. 3–4, and (1.3), for the group names and orders.

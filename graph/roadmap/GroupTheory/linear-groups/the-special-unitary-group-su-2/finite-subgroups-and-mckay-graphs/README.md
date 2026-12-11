@@ -14,4 +14,6 @@ The double cover of the rotation group identifies the binary lifts. Tensoring ea
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §4.12, Problems 4.12.7–4.12.8, pp. 85–87; §6.1, Problems 6.1.3 and 6.1.6, pp. 150–154.
+Source: B. P. Zimmermann, [*On finite groups acting on spheres and finite subgroups of orthogonal groups*](https://arxiv.org/pdf/1108.2602v1), §3.2, pp. 5–6, for the rotation double cover and its finite subgroups.
+
+Source: A. Aizenbud and I. Entova-Aizenbud, [*McKay trees*](https://alco.centre-mersenne.org/item/10.5802/alco.270.pdf), *Algebraic Combinatorics* 6 (2023), §2.3, Definition 2.9, p. 518, and §3.1, Theorem 3.3, pp. 522–523, for the graph construction and the defining representation.
