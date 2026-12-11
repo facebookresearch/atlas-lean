@@ -144,15 +144,17 @@ theorem critical_orbit_bounds : ∃ x : ℝ → Fin 3 → ℝ, x 0 = ![99/100, 1
     intro i
     fin_cases i
     · convert ((d 0).mul (d 2)).const_sub 1 using 1
-      dsimp [x, lifted, rescaledField, coeff]
-      ring
+      · rfl
+      · dsimp [x, lifted, rescaledField, coeff]
+        ring
     · convert (d 0).mul (d 1) using 1
       · rfl
       · dsimp [x, lifted, rescaledField, coeff]
         ring
     · convert (d 0).const_sub 1 using 1
-      dsimp [x, lifted, rescaledField, coeff]
-      ring
+      · rfl
+      · dsimp [x, lifted, rescaledField, coeff]
+        ring
   have dr (s : ℝ) (hs : 0 ≤ s) : HasDerivAt (fun τ ↦ z τ 0) (-coeff (z s) * z s 0 ^ 2) s :=
     hasDerivAt_pi.mp (dz s hs) 0
   have hrlo : (100 + 13*t)⁻¹ ≤ z t 0 := by
@@ -235,7 +237,7 @@ theorem critical_orbit_infinite_clock : ∃ x : ℝ → Fin 3 → ℝ, x 0 = ![9
     have hi := ContinuousOn.intervalIntegrable_of_Icc (μ := volume) ht
       (fun s hs ↦ (ha s hs).continuousWithinAt)
     have hj : IntervalIntegrable r volume 0 t := ContinuousOn.intervalIntegrable_of_Icc ht
-      (fun s hs ↦ (((hasDerivAt_pi.mp (h s hs.1).1 2).const_sub 1).continuousAt.continuousWithinAt))
+      (fun s hs ↦ ((hasDerivAt_pi.mp (h s hs.1).1 2).const_sub 1).continuousAt.continuousWithinAt)
     have he := intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun s hs ↦ hder s ((uIcc_of_le ht) ▸ hs).1) hi
     have hle := intervalIntegral.integral_mono_on ht hi hj (fun s hs ↦ (h s hs.1).2.1)
