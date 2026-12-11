@@ -98,9 +98,7 @@ example : let u := (upper 1).app _ (top 1)
 
 -- Off the diagonal this is ordinary, not reduced, homology; the empty boundary of a
 -- zero-simplex leaves two independent summands, whereas a doubled triangle has no H₁.
-example : Nonempty ((D 0).homology R 0 ≅ R ⊞ R) ∧ IsZero ((D 2).homology R 1) := by
-  let : HasBinaryBiproducts (ChainComplex AddCommGrpCat.{0} ℕ) :=
-    HasBinaryBiproducts.of_hasBinaryProducts
-  exact ⟨⟨zeroDoubleHomologyIso R⟩, (remainingHomology R 1).2 0 (by decide)⟩
+example : Nonempty ((D 0).homology R 0 ≅ R ⊞ R) ∧ IsZero ((D 2).homology R 1) :=
+  ⟨⟨zeroDoubleHomologyIso R⟩, (remainingHomology R 1).2 0 (by decide)⟩
 
 end DoubledSimplexTest
