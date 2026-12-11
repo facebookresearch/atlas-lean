@@ -15,7 +15,7 @@
 ## D. Certified analytic-vs-numerical comparison
 
 - [Numeric error bound for explicit Euler on exponential decay](decay-euler-numeric-bound.md)
-- [Euler approximations before and at quadratic blowup](euler-approximations-before-and-at-quadratic-blowup.md)
+- [A finite Euler iterate at the blowup time of a quadratic ODE](euler-approximations-before-and-at-quadratic-blowup.md)
 
 ## E. Defects through the ten-step decay recurrence
 
