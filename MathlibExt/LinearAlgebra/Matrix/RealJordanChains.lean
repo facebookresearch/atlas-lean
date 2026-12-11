@@ -149,8 +149,10 @@ $h_{i,j}=\operatorname{Re}u_{i,j}$. Then $Ag_{i,j}=ag_{i,j}+bh_{i,j}+g_{i,j-1}$ 
 $Ah_{i,j}=-bg_{i,j}+ah_{i,j}+h_{i,j-1}$, with the predecessor terms zero at $j=0$.
 
 Source: J. Labute, *The real Jordan canonical form and the rational canonical form*, MATH 251,
-[construction before the theorem, p. 1](https://math.mcgill.ca/labute/courses/251.04/jordan3.pdf),
-for a single chain. Joint independence for a finite family at the same root is derived here. -/
+[construction before the theorem, p.
+1](https://math.mcgill.ca/labute/courses/251.04/jordan3.pdf), for the single-chain construction
+and the displayed real block. The scalar recurrences used here are derived from the complex
+chain equation. Joint independence and the span identity for the finite family are derived here. -/
 public theorem realify_jordan_chains [Finite κ]
     (A : Matrix ι ι ℝ) (a b : ℝ) (hb : b ≠ 0) (d : κ → ℕ)
     (u : (Σ i, Fin (d i + 1)) → ι → ℂ) (hu : LinearIndependent ℂ u) :
