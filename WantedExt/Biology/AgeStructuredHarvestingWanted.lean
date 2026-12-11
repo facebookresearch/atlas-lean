@@ -87,11 +87,12 @@ Sources: Yu, Wang and Liang, arXiv:2603.09767v3, (15), (18)–(20). -/
 def admissible (D : RateProblem) : Set RateControl := {v ∈ D.box |
   ∀ᵐ z ∂volume.restrict (cylinder D.A), 0 ≤ rateState D.μ D.x₀ v.1 v.2 z}
 
-local notation "stateOf" =>
-  fun (D : RateProblem) (v : RateControl) => rateState D.μ D.x₀ v.1 v.2
-local notation "payoffOf" =>
-  fun (D : RateProblem) (v : RateControl) => ratePayoff D.A D.r D.c D.k v.1 v.2
-local notation "slab" => fun (A T : ℝ) => Ioo (0 : ℝ) T ×ˢ Ioo (0 : ℝ) A
+local notation "stateOf" => fun (D : RateProblem) (v : RateControl) =>
+  rateState (RateProblem.μ D) (RateProblem.x₀ D) (Prod.fst v) (Prod.snd v)
+local notation "payoffOf" => fun (D : RateProblem) (v : RateControl) =>
+  ratePayoff (RateProblem.A D) (RateProblem.r D) (RateProblem.c D) (RateProblem.k D)
+    (Prod.fst v) (Prod.snd v)
+local notation "slab" => fun (A T : ℝ) => Set.prod (Ioo (0 : ℝ) T) (Ioo (0 : ℝ) A)
 local notation "blend" => fun (θ : ℝ) (u v : RateControl) =>
   ((1 - θ) • u + θ • v : RateControl)
 
