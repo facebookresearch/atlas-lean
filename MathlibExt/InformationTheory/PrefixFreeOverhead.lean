@@ -17,10 +17,10 @@ import Mathlib.Data.List.OfFn
 /-!
 # An overhead obstruction for prefix-free encodings
 
-A length-$k$ input layer contains $2^k$ different words. If the code uses at most $k+b(k)$
-bits throughout that layer, its contribution to the Kraft sum is at least $2^{-b(k)}$.
-The contributions over distinct layers are summable. At logarithmic overhead the proposed
-lower bounds on those contributions would instead dominate a multiple of the harmonic series.
+A length-$k$ input layer contains $2^k$ different words. If the code uses at most $k+b(k)$ bits
+throughout that layer, its contribution to the Kraft sum is at least $2^{-b(k)}$. The contributions
+over distinct layers are summable. When $b(k)=\lfloor\log_2(k+1)\rfloor+C$ for a fixed natural
+number $C$, each lower bound is at least $2^{-C}/(k+1)$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
 Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
@@ -73,11 +73,11 @@ theorem summable_of_prefixFree_overhead {E : List Bool → List Bool} (hinj : Fu
   exact Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun k ↦ hlower (k + N) (by omega))
     ((summable_nat_add_iff N).mpr hs)
 
-/-- **No constant slack suffices at logarithmic overhead.** Suppose $E$ is an injective code on
-all finite binary words, including the empty word, and no two different members of its image
-are prefix-related. For any natural numbers $N$ and $C$, some input of length $k\ge N$ has a
-codeword longer than $k+\lfloor\log_2(k+1)\rfloor+C$. The witness is a worst-case input; no
-source probabilities are assumed.
+/-- **No constant slack suffices at logarithmic overhead.** Let $E$ map all finite binary words,
+including the empty word, injectively to finite binary words, with no two distinct output words
+related by prefix. For any natural numbers $N$ and $C$, some input of length $k\ge N$ has a codeword
+longer than $k+\lfloor\log_2(k+1)\rfloor+C$. The witness is a worst-case input; no source
+probabilities are assumed.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
 Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
