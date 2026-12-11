@@ -22,8 +22,8 @@ private lemma action_sum {G S : Type*} [Group G] [Fintype S] [MulAction G S] (f 
 /-- **Averaging an input over channel symmetries.** Let a finite group act on both alphabets
 of a finite channel $W$, preserving every transition probability under simultaneous action on
 input and output. Replace an input law $p$ by the average of its translates. This gives an
-invariant input law and cannot decrease mutual information in nats. Thus averaging any
-capacity-achieving input again achieves capacity. Transitivity of the action is not required.
+invariant input law and cannot decrease mutual information in nats. Transitivity of the action
+is not required.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §19.4, (19.13)–(19.17), pp. 382–383, defines the invariant average and states
