@@ -55,9 +55,11 @@ subtree (possibly a single tip); `split` retains both outgoing branches in the c
 root-containing speciation tree, with independent cuts below the two children.
 Sources: Kapli et al. (2017), §2.1, doi:10.1093/bioinformatics/btx025. -/
 inductive Delimitation : BranchLengthTree α → Type _ where
-  /-- Stop at the root of one species. -/
+  /-- Stop at the root of one species.
+Sources: Kapli et al. (2017), §2.1, doi:10.1093/bioinformatics/btx025. -/
   | stop (t : BranchLengthTree α) : Delimitation t
-  /-- Split both daughter branches into the speciation process. -/
+  /-- Split both daughter branches into the speciation process.
+Sources: Kapli et al. (2017), §2.1, doi:10.1093/bioinformatics/btx025. -/
   | split {a b : ℝ} {l r : BranchLengthTree α} :
       Delimitation l → Delimitation r → Delimitation (.node a l b r)
 
@@ -102,9 +104,11 @@ end Delimitation
 separate block to each delimited species. Both retain a separate speciation block.
 Sources: Kapli et al. (2017), §2.1, Eqs. (1)–(2), doi:10.1093/bioinformatics/btx025. -/
 inductive RateModel where
-  /-- A common within-species rate. -/
+  /-- A common within-species rate.
+Sources: Kapli et al. (2017), §2.1, doi:10.1093/bioinformatics/btx025. -/
   | single
-  /-- A separate within-species rate for each species. -/
+  /-- A separate within-species rate for each species.
+Sources: Kapli et al. (2017), §2.1, doi:10.1093/bioinformatics/btx025. -/
   | multi
 
 /-- **Exponential likelihood blocks.** The first block consists of speciation branch lengths.
@@ -161,8 +165,9 @@ private theorem likelihood_pos (B : Multiset ℝ) {r : ℝ} (hr : 0 < r) :
     simpa only [blockLikelihood, Multiset.map_cons, Multiset.prod_cons] using
       mul_pos (mul_pos hr (Real.exp_pos (-(r * a)))) ih
 
-/-- At any positive rate the log of a block's density product is
-`n log r − r S`, where `n` is its cardinality and `S` the sum of its lengths.
+/-- The log of a block’s density product is `n log r − r S`, where `n` is its
+cardinality and `S` the sum of its lengths.
+Hypothesis: The trial rate `r` is strictly positive.
 Sources: Kapli et al. (2017), §2.1, Eqs. (1)–(2); logarithmic form derived here. -/
 theorem log_blockLikelihood (B : Multiset ℝ) {r : ℝ} (hr : 0 < r) :
     Real.log (blockLikelihood B r) = B.card * Real.log r - r * B.sum := by
@@ -228,9 +233,10 @@ private theorem log_lt_fit {B : Multiset ℝ} {r : ℝ} (h : ∀ x ∈ B, 0 < x)
   rw [← log_fit h, log_blockLikelihood _ hr, log_blockLikelihood _ hf]
   linarith only [mul_lt_mul_of_pos_left hratio hN, hp, hprod]
 
-/-- For a block of positive lengths and any positive trial rate, its log-likelihood is at
-most its profile, with equality exactly for `r = n / S` on a nonempty block, and at every
-positive rate on the empty block.
+/-- The block log-likelihood is at most its profile, with equality exactly at `n / S`
+on a nonempty block, and at every positive rate on the empty block.
+Hypothesis: Every length in the block is strictly positive.
+Hypothesis: The trial rate is strictly positive.
 Sources: Kapli et al. (2017), §2.1, Eqs. (1)–(2); uniqueness and empty cases derived here. -/
 theorem block_mle {B : Multiset ℝ} (h : ∀ x ∈ B, 0 < x) {r : ℝ} (hr : 0 < r) :
     Real.log (blockLikelihood B r) ≤ blockProfile B ∧
@@ -264,10 +270,11 @@ private theorem profile_eq_sum (d : Delimitation T) (m : RateModel) :
     d.profile m = ∑ i : Fin (d.blocks m).length, blockProfile ((d.blocks m)[i.val]) := by
   rw [profile, ← Fin.sum_ofFn, List.ofFn_getElem_eq_map]
 
-/-- **Fixed-delimitation maximum.** On a rooted binary tree with positive lengths, for either
-rate model, every positive rate vector has log-likelihood at most the profile score. Equality
-holds exactly when every nonempty block's rate equals its branch count divided by its length
-sum; rates on empty blocks are unrestricted.
+/-- **Fixed-delimitation maximum.** For either rate model, the log-likelihood is at most
+the profile score. Equality holds exactly when every nonempty block’s rate equals its count
+divided by its length sum; rates on empty blocks are unrestricted among positive values.
+Hypothesis: Every branch of the rooted binary tree has positive length.
+Hypothesis: Every entry of the trial rate vector is strictly positive.
 Sources: Kapli et al. (2017), §2.1, Eqs. (1)–(2); joint optimality and equality derived here. -/
 theorem log_likelihood_mle (d : Delimitation T) (hT : T.LengthsPos) (m : RateModel)
     (r : Fin (d.blocks m).length → ℝ) (hr : ∀ i, 0 < r i) :
@@ -288,14 +295,40 @@ theorem log_likelihood_mle (d : Delimitation T) (hT : T.LengthsPos) (m : RateMod
     intro i _
     exact (h i).2.mpr (or_iff_not_imp_left.mpr (he i))
 
-/-- On a rooted binary tree with positive branch lengths and either rate model, choosing the
-fitted rates actually attains the profile log-likelihood, even if some blocks have no branches.
+/-- In either model choosing the fitted rates attains the profile log-likelihood, even
+if some blocks have no branches.
+Hypothesis: Every branch of the rooted binary tree has positive length.
 Sources: Kapli et al. (2017), §2.1, Eqs. (1)–(2); evaluation derived here. -/
 theorem log_likelihood_fitted (d : Delimitation T) (hT : T.LengthsPos) (m : RateModel) :
     Real.log (d.likelihood m (fun i => fittedRate ((d.blocks m)[i.val]))) = d.profile m := by
   apply (d.log_likelihood_mle hT m _ (fun i => fit_pos (block_pos d hT m
     (List.getElem_mem (l := d.blocks m) i.isLt)))).2.mpr
   exact fun _ _ => rfl
+
+/-- **Maximum likelihood on a fixed delimitation.** The blockwise fitted rates are feasible
+and their product likelihood is greatest among the products at all positive rate vectors,
+under either the pooled or per-species model.
+Hypothesis: Every branch of the rooted binary tree has positive length.
+Sources: Kapli et al. (2017), §2.1, Eqs. (1)–(2); attainment on the rate domain derived here. -/
+theorem isGreatest_likelihood (d : Delimitation T) (hT : T.LengthsPos) (m : RateModel) :
+    IsGreatest (d.likelihood m '' {r | ∀ i, 0 < r i})
+      (d.likelihood m (fun i => fittedRate ((d.blocks m)[i.val]))) := by
+  let f (i : Fin (d.blocks m).length) := fittedRate ((d.blocks m)[i.val])
+  have hf (i) : 0 < f i := fit_pos (block_pos d hT m (List.getElem_mem (l := d.blocks m) i.isLt))
+  refine ⟨⟨f, hf, rfl⟩, ?_⟩
+  rintro _ ⟨r, hr, rfl⟩
+  have pos (v : Fin (d.blocks m).length → ℝ) (hv : ∀ i, 0 < v i) : 0 < d.likelihood m v :=
+    Finset.prod_pos (fun i _ => likelihood_pos _ (hv i))
+  apply (Real.log_le_log_iff (pos r hr) (pos f hf)).mp
+  rw [d.log_likelihood_fitted hT m]
+  exact (d.log_likelihood_mle hT m r hr).1
+
+/-- With no speciation branches (the root stop), the profiled model is a single exponential
+on all the tree's branches in either rate model, including the zero profile for a single tip.
+Sources: Kapli et al. (2017), §2.1, entry zero (null model); equality derived here. -/
+theorem profile_stop (t : BranchLengthTree α) (m : RateModel) :
+    (stop t).profile m = blockProfile (branchLengths t) := by
+  cases m <;> simp [profile, blocks, speciation, species, blockProfile]
 
 private theorem pooled_le {bs : List (Multiset ℝ)} (h : ∀ B ∈ bs, ∀ x ∈ B, 0 < x) :
     blockProfile bs.sum ≤ (bs.map blockProfile).sum := by
@@ -319,9 +352,9 @@ private theorem pooled_le {bs : List (Multiset ℝ)} (h : ∀ B ∈ bs, ∀ x �
       linarith only [h₁, h₂]
   exact (log_fit hp) ▸ bound bs h
 
-/-- On the **same delimitation** of a binary tree with positive lengths, the maximized
-single-rate log-likelihood is no greater than the maximized multi-rate log-likelihood.
-No comparison of unpenalized fits on unrelated cuts is asserted.
+/-- On the **same delimitation**, the maximized single-rate log-likelihood is no greater
+than the maximized multi-rate log-likelihood. The comparison need not hold for unrelated cuts.
+Hypothesis: Every branch of the rooted binary tree has positive length.
 Sources: Kapli et al. (2017), §§2.1, 3–4, nested PTP models; inequality derived here. -/
 theorem single_profile_le_multi (d : Delimitation T) (hT : T.LengthsPos) :
     d.profile .single ≤ d.profile .multi := by
@@ -357,6 +390,30 @@ noncomputable def correction (d : Delimitation T) (m : RateModel) : ℝ :=
   let k : ℝ := d.rateCount m
   k * (k + 1) / ((branchLengths T).card - k - 1)
 
+/-- At the same cut and branch count, adding estimable rates strictly increases the
+small-sample correction while the larger model's score remains admissible.
+Hypothesis: The second model estimates strictly more rate parameters than the first.
+Hypothesis: The number of branches exceeds the larger parameter count plus one.
+Sources: Burnham and Anderson (2002), ch. 2; strict monotonicity of the correction derived here. -/
+theorem correction_lt (d : Delimitation T) {i j : RateModel}
+    (hk : d.rateCount i < d.rateCount j) (hn : d.rateCount j + 1 < (branchLengths T).card) :
+    d.correction i < d.correction j := by
+  let x : ℝ := d.rateCount i
+  let y : ℝ := d.rateCount j
+  let n : ℝ := (branchLengths T).card
+  have hxy : x < y := Nat.cast_lt.mpr hk
+  have hx : 0 ≤ x := Nat.cast_nonneg _
+  have hy : 0 ≤ y := Nat.cast_nonneg _
+  have hn' : y + 1 < n := by exact_mod_cast hn
+  change x * (x + 1) / (n - x - 1) < y * (y + 1) / (n - y - 1)
+  have hp : 0 < n - y - 1 := by linarith
+  calc
+    _ ≤ x * (x + 1) / (n - y - 1) :=
+      div_le_div_of_nonneg_left (mul_nonneg hx (by linarith)) hp (by linarith)
+    _ < _ := div_lt_div_of_pos_right (calc
+      x * (x + 1) < y * (x + 1) := mul_lt_mul_of_pos_right hxy (by linarith)
+      _ ≤ y * (y + 1) := mul_le_mul_of_nonneg_left (by linarith) hy) hp
+
 /-- Small-sample AIC for `n` observed branches and `K` fitted rates: when `n > K+1`,
 return `AIC + 2 K (K+1)/(n−K−1)`; otherwise there is no finite, admissible score.
 Lower admissible scores are preferred.
@@ -364,9 +421,10 @@ Sources: Burnham and Anderson (2002), ch. 2; Kapli et al. (2017), §2.1, root-en
 noncomputable def aicc (d : Delimitation T) (m : RateModel) : Option ℝ :=
   if d.rateCount m + 1 < (branchLengths T).card then some (d.aic m + 2 * d.correction m) else none
 
-/-- On one cut, if both small-sample scores exist, mPTP has lower AICc exactly when the gain
-in maximized log-likelihood exceeds the extra parameter count plus the difference of the
-half-corrections. The score premises exclude singular and undersized samples.
+/-- On one cut, mPTP has lower AICc exactly when its gain in maximized log-likelihood
+exceeds the extra parameter count plus the difference of the half-corrections.
+Hypothesis: The single-rate corrected score is defined and equals `s`.
+Hypothesis: The multi-rate corrected score is defined and equals `m`.
 Sources: Kapli et al. (2017), §2.1; Burnham and Anderson (2002), ch. 2; derived here. -/
 theorem aicc_multi_lt_single_iff (d : Delimitation T) {s m : ℝ}
     (hs : d.aicc .single = some s) (hm : d.aicc .multi = some m) : m < s ↔
@@ -401,13 +459,16 @@ at the root or below already split ancestors, without changing the other daughte
 relation is a merge of two sister coalescent roots.
 Sources: Kapli et al. (2017), §2.2, split and merge proposals. -/
 inductive SplitMove : {t : BranchLengthTree α} → Delimitation t → Delimitation t → Prop where
-  /-- Split one coalescent root into its daughters. -/
+  /-- Split one coalescent root into its daughters.
+Sources: Kapli et al. (2017), §2.2, doi:10.1093/bioinformatics/btx025. -/
   | root {a b : ℝ} {l r : BranchLengthTree α} :
       SplitMove (.stop (.node a l b r)) (.split (.stop l) (.stop r))
-  /-- Keep the right-hand delimitation fixed. -/
+  /-- Keep the right-hand delimitation fixed.
+Sources: Kapli et al. (2017), §2.2, doi:10.1093/bioinformatics/btx025. -/
   | left {a b : ℝ} {l r : BranchLengthTree α} {u v : Delimitation l} (w : Delimitation r) :
       SplitMove u v → SplitMove (split (a := a) (b := b) u w) (.split v w)
-  /-- Keep the left-hand delimitation fixed. -/
+  /-- Keep the left-hand delimitation fixed.
+Sources: Kapli et al. (2017), §2.2, doi:10.1093/bioinformatics/btx025. -/
   | right {a b : ℝ} {l r : BranchLengthTree α} (w : Delimitation l) {u v : Delimitation r} :
       SplitMove u v → SplitMove (split (a := a) (b := b) w u) (.split w v)
 

@@ -70,4 +70,13 @@ example : (Delimitation.stop (cherry 1)).correctedWeight = 0 := by
   norm_num [Delimitation.correctedWeight, cherry, Delimitation.aicc, Delimitation.rateCount,
     Delimitation.blocks, Delimitation.speciation, Delimitation.species, branchLengths]
 
+example : cut.acceptance (fun _ _ => 1) cut = 1 := by
+  have h : 0 < cut.correctedWeight := by
+    have hk : cut.rateCount .multi = 3 := by
+      norm_num [cut, tree, cherry, Delimitation.rateCount, Delimitation.blocks,
+        Delimitation.speciation, Delimitation.species, branchLengths]
+    have hn : (branchLengths tree).card = 6 := by norm_num [tree, cherry, branchLengths]
+    simp [Delimitation.correctedWeight, Delimitation.aicc, hk, hn, Real.exp_pos]
+  simp [Delimitation.acceptance, h.ne']
+
 end MultiRatePoissonTreeProcessTest
