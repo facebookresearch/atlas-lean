@@ -9,6 +9,7 @@ cover the unit sphere $S^{3N-1}=\{\omega:|\omega|=1\}$. At least one coordinate 
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
+- [Subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md): openness is relative to the sphere in $\mathbb R^{3N}$.
 
 ## Sources
 

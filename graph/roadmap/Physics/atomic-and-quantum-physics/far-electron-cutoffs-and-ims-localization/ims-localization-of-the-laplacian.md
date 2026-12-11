@@ -11,11 +11,12 @@ Here $H^2$ means square integrability of the function and its weak derivatives t
 - [Real cutoffs with sum of squares one](real-cutoffs-with-sum-of-squares-one.md)
 - [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
+- [Weak Laplacian on a set](../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-laplacian-on.md): use the distributional Laplacian on $\mathbb R^n$, componentwise for complex functions.
 
 ## Proof depends on
 
 - [Derivative cancellations for a square partition](derivative-cancellations-for-a-square-partition.md)
-- [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
+- [Second-order Leibniz rule](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-pderiv-mul.md): expand the repeated coordinate derivative of each cutoff times a smooth function, componentwise.
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md): sum the coordinate second derivatives; use the real and imaginary parts for a complex test function.
 
 ## Expansion

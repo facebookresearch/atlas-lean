@@ -15,8 +15,7 @@ Here support is the closure of the set on which the function is nonzero. The cut
 ## Proof depends on
 
 - [Directions with a distant electron](directions-with-a-distant-electron.md)
-- [Existence of smooth partitions of unity](../../../Geometry/differential-geometry/differentiable-manifolds/partition-of-unity-existence.md): take a smooth partition on the sphere subordinate to the block-coordinate cover.
-- [Extension lemma for smooth functions](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): a cutoff supported in the unit ball patches the radial extensions near the origin.
+- [Existence of smooth partitions of unity](../../../Geometry/differential-geometry/differentiable-manifolds/partition-of-unity-existence.md): on the sphere use the block-coordinate cover; on Euclidean configuration space use the unit ball and the complement of the closed half-unit ball to obtain a $[0,1]$-valued bump supported in the unit ball and equal to one near zero.
 
 ## Expansion
 
@@ -24,4 +23,4 @@ Attach the construction in Lemma 11.4, p. 280: extend an angular partition radia
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=292), AMS Graduate Studies in Mathematics 157, §11.2, Lemma 11.4, (11.14), p. 279, and the radial extension, interpolation and square normalization in its proof, p. 280; compare §0.1, Lemma 0.17, pp. 12–13.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=292), AMS Graduate Studies in Mathematics 157, §11.2, Lemma 11.4, (11.14), p. 279, and the radial extension, interpolation and square normalization in its proof, p. 280; compare the continuous partition in §0.1, Lemma 0.17, pp. 12–13.
