@@ -6,3 +6,4 @@
 - [Euler–Lagrange equation](euler-lagrange-equation.md)
 - [Horn–Schunck optical flow](horn-schunck-optical-flow.md)
 - [Rank-one convexity and quasiconvexity](rank-one-convexity-and-quasiconvexity/README.md)
+- [Boundary variations of a vector field energy](boundary-variations-of-a-vector-field-energy/README.md)
