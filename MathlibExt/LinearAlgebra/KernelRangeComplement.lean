@@ -25,7 +25,7 @@ finite-dimensional left vector space $V$ over a division ring. The following are
 $V$ is the internal direct sum of $\ker T$ and $\operatorname{im} T$; these subspaces span $V$;
 and their intersection consists only of zero.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 4, p. 172](https://linear.axler.net/LADR4e.pdf#page=186), for real or complex
 vector spaces. The extension to division rings is derived here. -/
 theorem ker_range_isCompl_tfae {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
