@@ -121,9 +121,11 @@ Suppose the root value is within $\lambda$ of zero or one. After $j$ independent
 probability that the terminal value lies strictly between $\gamma^{2j}$ and $1-\gamma^{2j}$ is at
 most $\lambda/\tau+(15/16)^j$. No additional condition is imposed in the middle of the interval.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.3, Lemma 16.5.16, pp. 337–338 (finite-tree second phase). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.5.3, Lemmas 16.5.15–16.5.16, pp. 337–338. The source obtains
+λ/τ+α₂^t for some α₂<1 after t/2 steps. Here t=2j, the contraction divisor (2/γ²)^4 is a
+hypothesis and (15/16)^j is proved for a finite fair tree with no middle-region condition. -/
 theorem endpoint_polarization (X : List Bool → ℝ) {γ τ lam : ℝ}
     (hγ : 0 < γ) (hγ₁ : γ < 1) (hτ : 0 < τ) (hr : ∀ w, X w ∈ Set.Icc 0 1)
     (hm : ∀ w, X (false :: w) + X (true :: w) = 2 * X w)
