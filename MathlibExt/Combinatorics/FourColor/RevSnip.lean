@@ -50,8 +50,8 @@ symmetric to the one of `snip.v`.
 
 namespace MetaMathlibExt.FourColor
 
-/-- Gonthier's `arc s x y`: the part of the cycle `s` from `x` up to, but excluding, `y`:
-rotate `s` to start at the first occurrence of `x`, and take the prefix before the first
+/-- math-comp's `arc s x y` (`path.v`): the part of the cycle `s` from `x` up to, but excluding,
+`y`: rotate `s` to start at the first occurrence of `x`, and take the prefix before the first
 occurrence of `y`. -/
 def arc {α : Type*} [BEq α] (s : List α) (x y : α) : List α :=
   (s.rotate (s.idxOf x)).take ((s.rotate (s.idxOf x)).idxOf y)
@@ -60,7 +60,8 @@ section Arc
 
 variable {α : Type*} [DecidableEq α]
 
-/-- `left_arc` (math-comp): the arc of `x :: s1 ++ y :: s2` from `x` to `y` is `x :: s1`. -/
+/-- math-comp's `left_arc` (`path.v`): the arc of `x :: s1 ++ y :: s2` from `x` to `y` is `x :: s1`.
+-/
 lemma left_arc {x y : α} {s1 s2 : List α} (h : (x :: s1 ++ y :: s2).Nodup) :
     arc (x :: s1 ++ y :: s2) x y = x :: s1 := by
   have hy : y ∉ x :: s1 := fun hm =>
@@ -69,7 +70,8 @@ lemma left_arc {x y : α} {s1 s2 : List α} (h : (x :: s1 ++ y :: s2).Nodup) :
   rw [show List.idxOf x (x :: s1 ++ y :: s2) = 0 from List.idxOf_cons_self, List.rotate_zero,
     List.idxOf_append_of_notMem hy, List.idxOf_cons_self, Nat.add_zero, List.take_left]
 
-/-- `right_arc` (math-comp): the arc of `x :: s1 ++ y :: s2` from `y` to `x` is `y :: s2`. -/
+/-- math-comp's `right_arc` (`path.v`): the arc of `x :: s1 ++ y :: s2` from `y` to `x` is `y ::
+s2`. -/
 lemma right_arc {x y : α} {s1 s2 : List α} (h : (x :: s1 ++ y :: s2).Nodup) :
     arc (x :: s1 ++ y :: s2) y x = y :: s2 := by
   have hy : y ∉ x :: s1 := fun hm =>
@@ -111,7 +113,7 @@ lemma arc_rotate {s : List α} (hs : s.Nodup) {x : α} (hx : x ∈ s) (i : ℕ) 
   unfold arc
   rw [e]
 
-/-- `rot_to_arc` (math-comp): a rotation of a duplicate-free list splits it into the arcs
+/-- math-comp's `rot_to_arc` (`path.v`): a rotation of a duplicate-free list splits it into the arcs
 between two of its distinct elements. -/
 lemma rot_to_arc {s : List α} (hs : s.Nodup) {x y : α} (hx : x ∈ s) (hy : y ∈ s) (hxy : x ≠ y) :
     ∃ i p1 p2, x :: p1 = arc s x y ∧ y :: p2 = arc s y x ∧ s.rotate i = x :: p1 ++ y :: p2 := by

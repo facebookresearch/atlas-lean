@@ -57,7 +57,7 @@ section ListPaths
 
 variable {α : Type*} {R : α → α → Prop}
 
-/-- Removing loops from a chain (Gonthier's `shortenP`). -/
+/-- Removing loops from a chain (math-comp's `shortenP`, `path.v`). -/
 lemma chain_shorten : ∀ (l : List α) (x : α), List.IsChain R (x :: l) →
     ∃ l' : List α, (x :: l').Nodup ∧ List.IsChain R (x :: l') ∧
       (x :: l').getLast (List.cons_ne_nil _ _) = (x :: l).getLast (List.cons_ne_nil _ _) ∧
