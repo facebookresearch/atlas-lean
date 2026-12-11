@@ -17,7 +17,10 @@ import Mathlib.GroupTheory.Coset.Basic
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.14, p. 46.
+version of August 26, 2025, §2.7, Exercise 2.14, p. 46, asks for uniform projections onto
+$d(C^\perp)-1$ coordinates of a finite-field code. The projection and fiber arguments here
+work over arbitrary fields; the uniform law is proved over finite fields for every coordinate
+set below the dual distance, including the zero dual with infinite distance.
 -/
 
 public section
@@ -94,9 +97,9 @@ jointly independent, not just pairwise independent.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.14, p. 46. The exercise states the result at
-strength $d(C^\perp)-1$. It does not state the zero-dual case, included here with the convention
-$d(\{0\})=\infty$. -/
+version of August 26, 2025, §2.7, Exercise 2.14, p. 46. The exercise asks for a proof at
+strength $d(C^\perp)-1$. The statement for every smaller-than-distance coordinate set,
+including the zero-dual convention $d(\{0\})=\infty$, is proved here. -/
 theorem map_uniform_restrict_of_lt_dual_minDist [DecidableEq ι] [Fintype F]
     (C : LinearCode F ι) [Fintype C]
     (I : Finset ι) (hI : (I.card : ℕ∞) < (dual C).minDist) :
