@@ -57,13 +57,13 @@ private theorem incubation_deriv {x : ℝ} (hx : 0 ≤ x) :
   have hn : (1 + x) ^ 3 ≠ 0 := by positivity
   convert (((hasDerivAt_const x (2 : ℝ)).mul (hasDerivAt_id x)).div
     (((hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x)).pow 3) hn) using 1 <;>
-    dsimp [incubation] <;> field_simp <;> ring
+    (try dsimp [incubation]) <;> field_simp [show 1 + x ≠ 0 by positivity] <;> ring
 
 private theorem cumulative_deriv {x : ℝ} (hx : 0 ≤ x) :
     HasDerivAt cumulative (incubation x) x := by
   have hn : 1 + x ≠ 0 := by positivity
   convert (((hasDerivAt_id x).div ((hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x))
-    hn).pow 2) using 1 <;> dsimp [cumulative, incubation] <;> field_simp <;> ring
+    hn).pow 2) using 1 <;> (try dsimp [cumulative, incubation]) <;> field_simp [hn] <;> ring
 
 private theorem prefix_eq {t : ℝ} (ht : 0 ≤ t) : detectionWeight incubation t = cumulative t := by
   have hsub : Icc 0 t ⊆ Ici (0 : ℝ) := fun _ hy => hy.1
@@ -142,8 +142,9 @@ example {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure �
   have hs : Admissible μ (fun _ => 1) (fun _ => incubation) (fun _ => 2) := by
     refine ⟨ae_of_all _ (fun _ => by norm_num), ae_of_all _ (fun _ => ?_),
       integrable_const _, integrable_const _⟩
-    exact ContinuousOn.intervalIntegrable_of_Icc (fun x hx =>
-      (incubation_deriv hx.1).continuousAt.continuousWithinAt) (by norm_num)
+    have hcont : ContinuousOn incubation (Icc 0 2) := fun x hx =>
+      (incubation_deriv hx.1).continuousAt.continuousWithinAt
+    exact hcont.intervalIntegrable_of_Icc (by norm_num)
   have hesc : escape μ (fun _ => incubation) (fun _ => 2) = 5 / 9 := by
     simp [escape, prefix_eq (by norm_num : (0 : ℝ) ≤ 2), cumulative] <;> norm_num
   have hcross : ∀ᵐ _x ∂μ, SupportedCrossing incubation (4 / 27 * 1) 2 :=
