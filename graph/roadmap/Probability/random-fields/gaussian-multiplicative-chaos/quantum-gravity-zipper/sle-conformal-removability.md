@@ -14,7 +14,7 @@ Fix $\kappa \in (0, 4)$ and let $\eta$ be the chordal $\mathrm{SLE}_\kappa$ trac
 
 The proofs in both sources combine two results that a good expansion adds as pages:
 
-1. **Hölder regularity of the $\mathrm{SLE}_\kappa$ maps:** for $\kappa \ne 4$, the inverse Loewner map $\hat f_t = g_t^{-1}(\cdot + W_t)$ is almost surely Hölder continuous on bounded sets (Rohde–Schramm, Theorem 5.2). With the simplicity of $\eta$ for $\kappa \le 4$, this makes the complement of $\eta([0, T]) \cup \overline{\eta([0, T])}$ a Hölder domain with that set as its boundary (Sheffield, p. 16), and the union of an $\mathrm{SLE}_\kappa$ from $0$ to $1$ with its reflection the boundary of a bounded Hölder domain (Duplantier–Miller–Sheffield, p. 65).
+1. **Hölder regularity of the $\mathrm{SLE}_\kappa$ maps:** for $\kappa\ne4$, for each fixed $t>0$ and each fixed bounded subset of $\mathbb H$, the centered inverse Loewner map $\hat f_t=g_t^{-1}(\cdot+W_t)$ is almost surely Hölder continuous there (Rohde–Schramm, Theorem 5.2). With the simplicity of $\eta$ for $\kappa \le 4$, this makes the complement of $\eta([0, T]) \cup \overline{\eta([0, T])}$ a Hölder domain with that set as its boundary (Sheffield, p. 16), and the union of an $\mathrm{SLE}_\kappa$ from $0$ to $1$ with its reflection the boundary of a bounded Hölder domain (Duplantier–Miller–Sheffield, p. 65).
 2. **Jones–Smirnov removability:** boundaries of Hölder domains are removable (Jones–Smirnov, Corollary 2, as Sheffield, p. 17, and Duplantier–Miller–Sheffield, p. 65, cite it).
 
 ## Depends on
