@@ -45,11 +45,12 @@ theorem snd_sq_div_le {a b d : ℝ} (hd : 0 < d) (hdet : 0 < a * d - b ^ 2)
   have hne := hdet.ne'
   rw [statistic, Matrix.inv_def, Matrix.adjugate_fin_two_of, Matrix.det_fin_two_of,
     Ring.inverse_eq_inv]
-  simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, ← sq, smul_eq_mul]
+  simp only [Fin.isValue, smul_of, smul_cons, smul_eq_mul, mul_neg, Matrix.smul_empty, cons_mulVec,
+    cons_dotProduct, neg_mul, dotProduct_of_isEmpty, add_zero, empty_mulVec, dotProduct_cons,
+    ge_iff_le]
   have hdet' : 0 < d * a - b ^ 2 := by simpa only [mul_comm d a] using hdet
-  field_simp [hd, hdet, hdet', hne] <;>
-    first | nlinarith [sq_nonneg (d * z 0 - b * z 1)]
-          | apply (le_div_iff₀ hdet').2; nlinarith [sq_nonneg (d * z 0 - b * z 1)]
+  field_simp [hd, hdet, hdet', hne]
+  nlinarith [sq_nonneg (d * z 0 - b * z 1)]
 
 private theorem exp_neg_quadratic_bound (u : ℝ) (hu : 0 ≤ u) :
     exp (-u) ≤ 1 - u + u ^ 2 / 2 := by

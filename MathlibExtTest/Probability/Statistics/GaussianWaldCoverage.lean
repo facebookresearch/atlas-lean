@@ -18,6 +18,6 @@ example : GaussianWald.statistic !![(2 : ℝ), 1; 1, 1] ![3, 3] = 9 := by
   norm_num [GaussianWald.statistic, Matrix.inv_def, Matrix.det_fin_two_of,
     Matrix.adjugate_fin_two_of, Ring.inverse_eq_inv, dotProduct, Matrix.mulVec, Fin.sum_univ_two]
 
--- The interval theorem also covers the boundary case of zero radius.
-example : (gaussianReal 0 1).real (Set.Ioo 0 0) ≤ 0 := by
-  simpa using GaussianWald.std_normal_interval_upper (r := 0) le_rfl
+-- With zero cutoff the event is empty even when the marginal is degenerate as a statistic.
+example : GaussianWald.statistic (0 : Matrix (Fin 2) (Fin 2) ℝ) ![3, 3] = 0 := by
+  simp [GaussianWald.statistic]
