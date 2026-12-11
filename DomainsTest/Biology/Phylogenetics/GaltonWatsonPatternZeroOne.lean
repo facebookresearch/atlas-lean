@@ -1,0 +1,47 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import Domains.Biology.Phylogenetics.GaltonWatsonPatternZeroOne
+
+/-! # Checks for offspring words, complete fringe subtrees, and child order -/
+
+@[expose] public section
+
+namespace GaltonWatsonPattern
+
+open List
+
+-- A cherry has a unary edge as a subgraph, but not as a complete two-vertex fringe subtree.
+example : IsTreeWord [2, 0, 0] ∧ IsTreeWord [1, 0] ∧ ¬ ([1, 0] <:+: [2, 0, 0]) := by
+  unfold IsTreeWord balance
+  decide
+
+-- Merely summing to n-1 is insufficient: the first leaf exhausts the exploration too early.
+example : balance [0, 2, 0] = -1 ∧ ¬ IsTreeWord [0, 2, 0] := by
+  unfold IsTreeWord balance
+  decide
+
+-- Reuse a labelled binary tree. The complete cherry below its right child starts at position 2.
+example : binaryDegrees (.node (.leaf 8) (.node (.leaf 3) (.leaf 5))) = [2, 0, 2, 0, 0] := rfl
+
+example : Occurs (wordGraph [2, 0, 0]) [2, 0, 2, 0, 0] := by
+  refine ⟨[2, 0, 0], ?_, ⟨SimpleGraph.Iso.refl _⟩, [2, 0], [], rfl⟩
+  unfold IsTreeWord balance
+  decide
+
+-- At a root with two children, the leaves are not joined to each other.
+example : (wordGraph [2, 0, 0]).Adj 0 2 ∧ ¬ (wordGraph [2, 0, 0]).Adj 1 2 := by
+  unfold wordGraph SimpleGraph.fromRel GaltonWatsonPattern.reaches balance
+  decide
+
+-- The ordered atoms for the two five-vertex binary shapes have the same probability.
+example (p : PMF ℕ) : wordWeight p [2, 0, 2, 0, 0] = wordWeight p [2, 2, 0, 0, 0] := by
+  simp [wordWeight, mul_left_comm, mul_comm, mul_assoc]
+
+end GaltonWatsonPattern
