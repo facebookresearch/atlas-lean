@@ -57,6 +57,21 @@ theorem exists_unit_peaks_tendsto_zero :
         with n hn
       rw [indicator_of_notMem (by rw [mem_singleton_iff]; exact fun h ↦ hn h.symm)]
 
+/-- **Unit values at any points prevent uniform convergence to zero.** There are no functions
+$f_n:[0,1]\to\mathbb R$ and points $x_n\in[0,1]$, not necessarily distinct, with $f_n(x_n)=1$
+for all $n$ such that $f_n\to0$ uniformly on $[0,1]$.
+
+Source: proved here. It generalizes Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.1.10(b),
+p. 233, https://www.jirka.org/ra/, by dropping the distinctness of the points. -/
+theorem not_exists_unit_values_tendstoUniformlyOn_zero :
+    ¬ ∃ (f : ℕ → ℝ → ℝ) (x : ℕ → ℝ), (∀ n, x n ∈ Icc (0 : ℝ) 1) ∧
+      (∀ n, f n (x n) = 1) ∧ TendstoUniformlyOn f 0 atTop (Icc (0 : ℝ) 1) := by
+  rintro ⟨f, x, hx, h1, hu⟩
+  obtain ⟨n, hn⟩ := (Metric.tendstoUniformlyOn_iff.mp hu 1 one_pos).exists
+  have := hn (x n) (hx n)
+  rw [Pi.zero_apply, h1, dist_zero_left, norm_one] at this
+  exact lt_irrefl _ this
+
 /-- **Unit peaks at distinct points prevent uniform convergence to zero.** There are no
 functions $f_n:[0,1]\to\mathbb R$ and distinct points $x_n\in[0,1]$ with $f_n(x_n)=1$ for all
 $n$ such that $f_n\to0$ uniformly on $[0,1]$.
@@ -65,12 +80,8 @@ Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.1.10(b), p. 233,
 https://www.jirka.org/ra/. -/
 theorem not_exists_unit_peaks_tendstoUniformlyOn_zero :
     ¬ ∃ (f : ℕ → ℝ → ℝ) (x : ℕ → ℝ), Function.Injective x ∧ (∀ n, x n ∈ Icc (0 : ℝ) 1) ∧
-      (∀ n, f n (x n) = 1) ∧ TendstoUniformlyOn f 0 atTop (Icc (0 : ℝ) 1) := by
-  rintro ⟨f, x, -, hx, h1, hu⟩
-  obtain ⟨n, hn⟩ := (Metric.tendstoUniformlyOn_iff.mp hu 1 one_pos).exists
-  have := hn (x n) (hx n)
-  rw [Pi.zero_apply, h1, dist_zero_left, norm_one] at this
-  exact lt_irrefl _ this
+      (∀ n, f n (x n) = 1) ∧ TendstoUniformlyOn f 0 atTop (Icc (0 : ℝ) 1) :=
+  fun ⟨f, x, _, hx, h1, hu⟩ ↦ not_exists_unit_values_tendstoUniformlyOn_zero ⟨f, x, hx, h1, hu⟩
 
 variable {α : Type*}
 

@@ -22,6 +22,12 @@ example (f : ℕ → ℝ → ℝ) (x : ℕ → ℝ) (hx : Function.Injective x) 
     (h1 : ∀ n, f n (x n) = 1) : ¬ TendstoUniformlyOn f 0 atTop (Icc (0 : ℝ) 1) :=
   fun hu ↦ Real.not_exists_unit_peaks_tendstoUniformlyOn_zero ⟨f, x, hx, hmem, h1, hu⟩
 
+-- Distinctness is not needed: a peak repeated at the single point `1 / 2` also fails.
+example (f : ℕ → ℝ → ℝ) (h1 : ∀ n, f n (1 / 2) = 1) :
+    ¬ TendstoUniformlyOn f 0 atTop (Icc (0 : ℝ) 1) :=
+  fun hu ↦ Real.not_exists_unit_values_tendstoUniformlyOn_zero
+    ⟨f, fun _ ↦ 1 / 2, fun _ ↦ ⟨by norm_num, by norm_num⟩, h1, hu⟩
+
 -- Constant shifts of a bounded function are eventually bounded.
 example (F : ℝ → ℝ) (hF : ∀ x, |F x| ≤ 1) :
     ∃ N : ℕ, ∀ n ≥ N, ∃ B, ∀ x ∈ (univ : Set ℝ), |F x + 1 / ((n : ℝ) + 1)| ≤ B := by
