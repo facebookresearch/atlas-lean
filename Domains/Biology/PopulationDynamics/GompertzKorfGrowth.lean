@@ -37,7 +37,10 @@ uses positive `a,b` and nonnegative time; the formula uses real powers throughou
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §2, (11). -/
 noncomputable def rate (a b t : ℝ) : ℝ := a * (1 + t) ^ (-(b + 1))
 
-private noncomputable def exponent (a b t : ℝ) : ℝ := a / b * (1 - (1 + t) ^ (-b))
+/-- For real `a,b,t`, the curve's exponent is `(a/b)(1-(1+t)^(-b))`; when `b ≠ 0` and
+`t ≥ 0`, it equals the integral of the relative growth rate from zero to `t`.
+Sources: Di Crescenzo and Spina, arXiv:1610.09297, §2, (11)–(13), and (37). -/
+noncomputable def exponent (a b t : ℝ) : ℝ := a / b * (1 - (1 + t) ^ (-b))
 
 /-- For real `a,b,y,t`, the size is `y exp((a/b)(1-(1+t)^(-b)))`. The growth model
 has positive shape parameters `a,b`, positive initial size `y` and nonnegative time.
@@ -53,7 +56,6 @@ private lemma hasDerivAt_exponent (hb : b ≠ 0) (ht : -1 < t) :
   refine ((h.const_sub 1).const_mul (a / b)).congr_deriv ?_
   simp only [rate, show - b - 1 = -(b + 1) by ring]
   field_simp
-  ring
 
 private lemma hasDerivAt_rate (a b : ℝ) (ht : -1 < t) :
     HasDerivAt (rate a b) (-a * (b + 1) * (1 + t) ^ (-(b + 2))) t := by
@@ -222,19 +224,16 @@ theorem mean_eq_growth_iff_ae {birth death : ℝ → ℝ} (hb : b ≠ 0) {y : �
       y * exp (∫ u in 0..t, birth u - death u) := by
     rw [(hasSum_transitionProb_mean (hbirth t ht) (hdeath t ht)
       (birthIntegral_nonneg hpos ht) y).tsum_eq]
-    simp only [rho, div_eq_mul_inv, ← Real.exp_neg, ← intervalIntegral.integral_neg]
-    congr 2
-    ext u
-    ring
+    simp only [rho, div_eq_mul_inv, ← Real.exp_neg, ← intervalIntegral.integral_neg, neg_sub]
   have heq (t : ℝ) (ht : 0 ≤ t) :
       ((∑' n : ℕ, n * transitionProb birth death 0 t y n) = growth a b y t) ↔
         (∫ u in 0..t, birth u - death u) = exponent a b t := by
-    rw [hmean t ht, growth, mul_right_inj' hyR, exp_inj]
+    rw [hmean t ht, growth, mul_right_inj' hyR, Real.exp_eq_exp]
   constructor
   · intro h
     have hd (k : ℕ) := ((hbirth k (Nat.cast_nonneg _)).sub
       (hdeath k (Nat.cast_nonneg _))).ae_hasDerivAt_integral
-    rw [ae_restrict_iff' measurableSet_Ici]
+    apply (ae_restrict_iff' measurableSet_Ici).mpr
     filter_upwards [ae_all_iff.mpr hd, ae_ne (μ := volume) (0 : ℝ)] with x hx hne hx0
     have hxpos : 0 < x := lt_of_le_of_ne hx0 hne.symm
     obtain ⟨k, hk⟩ := exists_nat_gt x
