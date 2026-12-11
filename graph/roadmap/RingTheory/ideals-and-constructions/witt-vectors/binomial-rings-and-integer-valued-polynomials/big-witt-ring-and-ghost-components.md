@@ -22,7 +22,7 @@ The untruncated big Witt ring $W(A)$ uses all positive integers for $S$.
 
 ## Expansion
 
-The proof constructs universal addition, multiplication and negation polynomials from the ghost-image congruences over a torsion-free polynomial ring, and then specializes them to arbitrary rings (Hesselholt, Lemma 1.1 and Proposition 1.2, pp. 5–6).
+The proof needs Dwork’s ghost-image criterion on a divisor-closed set, using a Frobenius lift at each prime, and injectivity of the big ghost map over a torsion-free coefficient ring; these are applied to the universal integer polynomial ring (Hesselholt, §1, Lemma 1.1 and proof of Proposition 1.2, pp. 5–6).
 
 ## Related results
 

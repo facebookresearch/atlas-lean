@@ -31,9 +31,9 @@ $$
 
 ## Expansion
 
-The missing identification is between the common Witt Frobenius fixed points and the elements fixed by all Adams operations in the universal lambda ring; the construction of the binomial right adjoint is recorded in Elliott, §2, Theorem 2.1, p. 3, and Horel, §1, p. 3.
+The missing input is the construction of the binomial right adjoint from simultaneous fixed points of the big Witt Frobenius operations (Horel, §1, p. 3, paragraph describing the right adjoint).
 
 ## Sources
 
 - G. Horel, [*Binomial rings and homotopy theory*](https://arxiv.org/pdf/2211.02349v1), arXiv:2211.02349v1, §1, p. 3, the description of the right adjoint by the fixed points of all big Witt Frobenius operations.
-- J. Elliott, [*Idempotent plethories*](https://arxiv.org/pdf/1505.06493v1), arXiv:1505.06493v1, §2, Theorem 2.1 and the preceding description via the universal lambda ring, p. 3, for the right adjunction.
+- G. Horel, [*Binomial rings and homotopy theory*](https://geoffroy.horel.org/binomial.pdf), J. Reine Angew. Math. 813 (2024), 283–305, [DOI](https://doi.org/10.1515/crelle-2024-0039); §1, paragraph describing the right adjoint, p. 3 of the author's copy.

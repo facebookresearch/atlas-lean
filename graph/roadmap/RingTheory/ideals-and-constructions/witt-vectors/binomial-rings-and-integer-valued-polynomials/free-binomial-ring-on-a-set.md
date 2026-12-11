@@ -27,4 +27,4 @@ The construction uses products of the one-variable binomial polynomials in finit
 ## Sources
 
 - Q. R. Xantcha, [*Binomial Rings: Axiomatisation, Transfer and Classification*](https://arxiv.org/pdf/1104.1931v4), arXiv:1104.1931v4, §3, description by binomial polynomials on p. 9 and Theorem 4 on p. 10.
-- J. Elliott, [*Idempotent plethories*](https://arxiv.org/pdf/1505.06493v1), arXiv:1505.06493v1, §2, p. 3, paragraph following the definition of integer-valued polynomials.
+- Q. Xantcha, [*Polynomiality*](https://www2.math.su.se/reports/2009/2/2009-2.pdf), Stockholm University licentiate thesis, Research Reports in Mathematics 2009:2, Chapter 1, §5, p. 17, and §8, Definition 3 and Theorem 7, pp. 18–19, for the universal property and the integer-valued polynomial model in an arbitrary set of variables.

@@ -22,7 +22,7 @@ natural in the commutative ring $A$ with identity and satisfying $w_d(F_n(a))=w_
 
 ## Expansion
 
-The universal construction uses the ghost-image test on a polynomial ring and specializes its Frobenius polynomials to the coefficient ring (Hesselholt, proof of Lemma 1.4, p. 7); injectivity of ghosts over the particular coefficient ring is not a hypothesis.
+The proof needs Dwork’s ghost-image criterion for the shifted sequence on the truncation set $S/n$ and injectivity of the big ghost map over the universal torsion-free polynomial ring, before specializing to $A$ (Hesselholt, §1, Lemma 1.1 and proof of Lemma 1.4, pp. 5–7).
 
 ## Sources
 
