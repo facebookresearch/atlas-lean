@@ -16,8 +16,8 @@ The factor is positive and does not depend on $t_0$. Rechoosing the base point t
 
 ## Expansion
 
-Attach the orbit-time translation and change of origin in the divergence integral requested in Problem 13.2 for (13.23).
+Attach the change of orbit-time variable proving (13.23). The formula is stated in the text; its proof is posed as an exercise in Problem 13.2, p. 337.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=346), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §13.3, (13.23) and Problem 13.2, p. 337. For translations of finite integration intervals see pinned Mathlib [interval translation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L959 "intervalIntegral.integral_comp_add_right").
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=348), AMS GSM 140, §13.3, p. 337, (13.22)–(13.23), including the stated change of base point. Its proof is posed as an exercise in Problem 13.2. Pinned Mathlib’s [interval translation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L959) covers translation of finite integration intervals only.
