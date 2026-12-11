@@ -4,6 +4,7 @@ Working on a separable complex Hilbert space, these pages define the generator o
 
 - [Infinitesimal generator of a one-parameter unitary group](generator-of-a-one-parameter-unitary-group.md)
 - [The unitary exponential of a self-adjoint operator](unitary-exponential-and-its-domain.md)
+- [Conserved expectation of a strongly commuting observable](conserved-expectation-of-a-strongly-commuting-observable.md)
 - [Uniqueness for the abstract Schrödinger initial value problem](unique-solution-of-the-abstract-schrodinger-equation.md)
 - [Invariant dense subspaces are cores for a unitary group generator](invariant-dense-subspace-is-a-generator-core.md)
 - [Sum of two partial semilinear maps](operator-sum-on-the-common-domain.md)

@@ -7,5 +7,4 @@ Exactly solvable dynamics and structure results of nonrelativistic quantum mecha
 - [Identical particles](identical-particles/README.md)
 - [Lattice hopping models](lattice-hopping-models/README.md)
 - [Schrödinger wave mechanics](schrodinger-wave-mechanics/README.md)
-- [Conserved expectation of a strongly commuting observable](conserved-expectation-of-a-strongly-commuting-observable.md)
 - [Superconducting order parameter](superconducting-order-parameter/README.md)
