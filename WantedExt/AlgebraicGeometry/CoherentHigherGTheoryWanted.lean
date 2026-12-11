@@ -59,10 +59,10 @@ restriction to $U$ is zero is homotopy equivalent to the homotopy fibre, over th
 restriction map from the realization for $X$ to that for $U$, by a homotopy equivalence whose
 composite with the fibre projection is homotopic to the inclusion into the realization for $X$. -/
 public theorem_wanted localization (X : Scheme.{0}) [IsNoetherian X]
-    (U : X.Opens) :
+    (U : X.Opens) (hR : ∀ (Y : Scheme.{0}) (V : Y.Opens), RestrictionFinitePresentation Y V) :
     ∃ e : ContinuousMap.HomotopyEquiv (supportedSpace X U)
-        (homotopyFiber (restriction X U) (fpBase U)),
-      Nonempty ((fiberProjection (restriction X U) (fpBase U)).comp e.toFun |>.Homotopy
+        (homotopyFiber (@restriction X U (hR X U)) (fpBase U)),
+      Nonempty ((fiberProjection (@restriction X U (hR X U)) (fpBase U)).comp e.toFun |>.Homotopy
         (supportedInclusion X U).hom)
 
 /-- Zariski descent for coherent G-theory: let $X$, $U$, $V$, $W$ be Noetherian schemes, with open
@@ -77,12 +77,16 @@ public theorem_wanted zariski_descent (X U V W : Scheme.{0})
     [IsOpenImmersion i] [IsOpenImmersion j]
     [IsOpenImmersion p] [IsOpenImmersion q]
     (square : IsPullback p q i j)
-    (cover : Set.range i.base ∪ Set.range j.base = Set.univ) :
+    (cover : Set.range i.base ∪ Set.range j.base = Set.univ)
+    (hO : ∀ {Y V : Scheme.{0}} (k : V ⟶ Y) [IsOpenImmersion k],
+      OpenRestrictionFinitePresentation k) :
     ∃ e : ContinuousMap.HomotopyEquiv (gSpace X)
-        (homotopyPullback (openRestriction p) (openRestriction q)),
-      Nonempty ((pullbackFirst (openRestriction p) (openRestriction q)).comp e.toFun |>.Homotopy
-        (openRestriction i).hom) ∧
-      Nonempty ((pullbackSecond (openRestriction p) (openRestriction q)).comp e.toFun |>.Homotopy
-        (openRestriction j).hom)
+        (homotopyPullback (@openRestriction _ _ p _ (hO p)) (@openRestriction _ _ q _ (hO q))),
+      Nonempty ((pullbackFirst (@openRestriction _ _ p _ (hO p))
+          (@openRestriction _ _ q _ (hO q))).comp e.toFun |>.Homotopy
+        (@openRestriction _ _ i _ (hO i)).hom) ∧
+      Nonempty ((pullbackSecond (@openRestriction _ _ p _ (hO p))
+          (@openRestriction _ _ q _ (hO q))).comp e.toFun |>.Homotopy
+        (@openRestriction _ _ j _ (hO j)).hom)
 
 end WantedExt.AlgebraicGeometry.CoherentHigherGTheoryWanted

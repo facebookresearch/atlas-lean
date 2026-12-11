@@ -38,6 +38,10 @@ at arbitrarily large orders without optimizing the block sizes.
   Maleki, *A proof and a counterexample for a conjecture of Erdős concerning the minimum
   number of edges on odd cycles*, cited there as in preparation. We use the same edge
   pattern with rational block proportions.
+
+Source: T. F. Bloom, Erdős Problems, Problem #608, https://www.erdosproblems.com/608 (status
+DISPROVED (LEAN)). UnsolvedMath record UM-30006950 (`EP-608`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 namespace MathlibExt.GraphTheory.PentagonEdgesAboveTuranErdosProblem608Wanted

@@ -22,9 +22,10 @@ the expected occupancy times. The variances of the occupancy times are the entri
 `V = (2 N_dg - I) N - N ⊙ N` (`occVarMatrix`), where `N_dg` is the diagonal matrix with
 the diagonal of `N` and `⊙` (`Matrix.hadamard`) is the elementwise product. The longevity
 `η` has mean vector `1ᵀ N` (`longMean`) and variance vector `1ᵀ N (2N - I) - η̄ᵀ ⊙ η̄ᵀ`
-(`longVar`). The definitions `pathWeight`, `longevity`, `fundamentalMatrix` and `longMean`
-are defined in `Domains.Biology.Ecology.FundamentalMatrixMomentsLongMeanLongevityMean`, and
-the theorem `longMean_longevity_mean` is proved there. The Neumann series `N = ∑ t, U ^ t` is
+(`longVar`). The definitions `longevity`, `fundamentalMatrix` and `longMean` are defined in
+`Domains.Biology.Ecology.FundamentalMatrixMomentsLongMeanLongevityMean`, and the theorem
+`longMean_longevity_mean` is proved there; `pathWeight` is defined in
+`Domains.Biology.Ecology.LifeCyclePathWeight`. The Neumann series `N = ∑ t, U ^ t` is
 `Matrix.hasSum_pow_of_spectralRadius_lt_one`, the invertibility of `1 - U` is
 `Matrix.isUnit_one_sub_of_spectralRadius_lt_one`, and that `(1 - U)⁻¹` is entrywise
 nonnegative is `Matrix.inv_one_sub_nonneg`.
@@ -47,6 +48,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 public import MathlibExt.Analysis.SpectralRadiusSummable
 public import MathlibExt.Analysis.SpectralRadiusSummableReal
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
+public import Domains.Biology.Ecology.LifeCyclePathWeight
 public import Domains.Biology.Ecology.FundamentalMatrixMomentsLongMeanLongevityMean
 
 @[expose] public section

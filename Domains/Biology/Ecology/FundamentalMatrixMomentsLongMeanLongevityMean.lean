@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Ecology.LifeCyclePathWeight
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Hadamard
 import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -19,7 +20,8 @@ import MathlibExt.LinearAlgebra.Matrix.MMatrix
 /-!
 # Mean longevity from the fundamental matrix
 
-Defines path weights, longevity, the fundamental matrix and its mean longevity vector.
+Defines longevity, the fundamental matrix and its mean longevity vector, with the path
+weights of `Domains.Biology.Ecology.LifeCyclePathWeight`.
 For a nonnegative column-substochastic matrix with spectral radius below one, finite
 path sums are bounded by the fundamental matrix. Their recursive equations identify
 the expected longevity with its column sums.
@@ -35,15 +37,6 @@ Matrix Population Models, 2nd ed. (2001), H. Caswell, "Applications of Markov ch
 @[expose] public section
 
 namespace WantedExt.Biology.Ecology.FundamentalMatrixMomentsWanted
-
-/-- **Weight of a chain path.** For the transient matrix `U`, `pathWeight U j l` is the weight
-of the path from stage `j` through the living stages `l = [x_1, …, x_{k-1}]` followed by
-absorption: the product of the entries `U x_{t+1} x_t` along the path times
-`1 - ∑ i, U i x_{k-1}` at its last stage (`1 - ∑ i, U i j` when `l = []`). -/
-def pathWeight {S : Type*} [Fintype S] [DecidableEq S] (U : Matrix S S ℝ) (j : S) :
-    List S → ℝ
-  | [] => 1 - ∑ i, U i j
-  | x :: l => U x j * pathWeight U x l
 
 /-- **Longevity along a path.** `longevity l = l.length + 1` is the time to absorption
 along the path `l`: an individual following `l` is alive at times `0, …, l.length` and
