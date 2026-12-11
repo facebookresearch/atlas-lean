@@ -203,8 +203,8 @@ lowest terms with $q\ge1$ (so $f(0)=f(1)=1$), and $f(x)=0$ when $x$ is irrationa
 are continuous functions $f_n:[0,1]\to\mathbb R$ with $f_n(x)\to f(x)$ for every
 $x\in[0,1]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.16, p. 244,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.16, p. 244, https://www.jirka.org/ra/. -/
 theorem isBaireOne_popcorn_Icc (f : ℝ → ℝ)
     (hrat : ∀ r : ℚ, 0 ≤ r → r ≤ 1 → f r = 1 / r.den)
     (hirr : ∀ x ∈ Icc (0 : ℝ) 1, Irrational x → f x = 0) :
@@ -254,9 +254,9 @@ Let $f:\mathbb R\to\mathbb R$ be $1$ at rational and $0$ at irrational points.
 There are functions $g_m:\mathbb R\to\mathbb R$, each a pointwise limit of continuous functions
 on $\mathbb R$, with $g_m(x)\to f(x)$ for every $x$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.17, p. 245,
-https://www.jirka.org/ra/; the exercise is on $[0,1]$, and the version on the whole real line
-is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.17, p. 245, https://www.jirka.org/ra/; the exercise is on $[0,1]$, and the version on the
+whole real line is derived here. -/
 theorem exists_isBaireOne_tendsto_indicator_rat :
     ∃ g : ℕ → ℝ → ℝ, (∀ m, IsBaireOne (g m)) ∧
       ∀ x, Tendsto (fun m ↦ g m x) atTop (𝓝 ((range ((↑) : ℚ → ℝ)).indicator (1 : ℝ → ℝ) x)) := by
@@ -287,8 +287,9 @@ theorem exists_isBaireOne_tendsto_indicator_rat :
 $f:[0,1]\to\mathbb R$ be $1$ at rational and $0$ at irrational points. There is no sequence of
 continuous functions $f_n:[0,1]\to\mathbb R$ with $f_n(x)\to f(x)$ for every $x\in[0,1]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.17, p. 245,
-https://www.jirka.org/ra/, which states this without asking for a proof. -/
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.17, p. 245, https://www.jirka.org/ra/.
+This is stated in the exercise as background, not posed there as a problem to prove. The proof is
+supplied here. -/
 theorem not_isBaireOne_indicator_rat_Icc :
     ¬ IsBaireOne (fun x : Icc (0 : ℝ) 1 ↦ (range ((↑) : ℚ → ℝ)).indicator (1 : ℝ → ℝ) (x : ℝ)) := by
   intro h
