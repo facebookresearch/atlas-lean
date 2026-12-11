@@ -112,7 +112,8 @@ pointwise to zero, but not uniformly on any real interval containing zero and at
 nonzero point.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §6.2,
-Example 6.2.9, p. 239 (index shifted by one). -/
+Example 6.2.9, p. 239 (index shifted by one). Lebl leaves the nonuniformity claim for the reader
+to check; the moving-point proof, including when zero is an endpoint, is derived here. -/
 theorem rationalPeak_pointwise_counterexample :
     (∀ x : ℝ, Tendsto (fun n => rationalPeak n x) atTop (𝓝 (if x = 0 then 1 else 0))) ∧
     (¬ ContinuousAt (fun x : ℝ => if x = 0 then (1 : ℝ) else 0) 0) ∧
