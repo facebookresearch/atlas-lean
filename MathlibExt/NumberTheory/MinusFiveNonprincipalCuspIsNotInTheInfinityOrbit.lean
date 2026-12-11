@@ -52,7 +52,7 @@ private lemma criterion {R : Type*} [CommRing R] [IsDomain R] (x y : R) (ne : x 
 
 private abbrev O := Zsqrtd (-5)
 private abbrev s : O := ⟨0,1⟩
-local instance : IsDomain O := by
+local instance mfncinitioInst1 : IsDomain O := by
   let _ : NoZeroDivisors O := ⟨fun {a b} h ↦ by
     have Z := congrArg Zsqrtd.norm h
     rw [Zsqrtd.norm_mul] at Z
