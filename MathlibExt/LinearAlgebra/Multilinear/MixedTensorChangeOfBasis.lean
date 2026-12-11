@@ -55,11 +55,13 @@ $$\sum_{a,b}\left(\prod_{i\in I}(P_i^{-1})_{a_i,p_i}\right)
 
 Each multi-index in the sum ranges independently over the old basis labels in its slots.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 8, Proposition 6.2, p. 249
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). Treil presents the formula
-for finite-dimensional vector spaces over arbitrary fields (preface, p. vi). Its proof on p. 250
-includes tensors with only vector slots or only covector slots. The commutative-ring version,
-empty bases, and the case with no slots of either kind are derived here. -/
+Source: S. Axler, [*Linear Algebra Done Right*, 4th ed.](https://linear.axler.net/LADR4e.pdf),
+9.7, p. 336, gives the two-vector-slot case on one nonzero finite-dimensional real or complex
+space, with the same basis change in both slots. The mixed-slot formula over commutative rings,
+including empty bases and empty slot families, is proved here.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 8, §6.
+-/
 theorem mixedTensor_changeOfBasis {R I J : Type*} [CommRing R]
     [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
     {V : I → Type*} {W : J → Type*}
