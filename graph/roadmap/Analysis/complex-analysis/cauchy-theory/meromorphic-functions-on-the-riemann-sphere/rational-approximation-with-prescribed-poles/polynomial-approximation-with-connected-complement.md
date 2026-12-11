@@ -1,6 +1,6 @@
 # Polynomial approximation on a compact set with connected complement
 
-Suppose $K\subseteq\mathbb C$ is compact and its complement in the Riemann sphere is connected. If $f$ is complex differentiable on an open neighborhood of $K$, there are complex polynomials $P_n$ converging uniformly to $f$ on $K$.
+Let $K\subset\mathbb C$ be compact with connected complement in the Riemann sphere, and let $f$ be holomorphic on a neighborhood of $K$. For every $\varepsilon>0$ a complex polynomial $P$ satisfies $|f(z)-P(z)|<\varepsilon$ throughout $K$.
 
 ## Depends on
 
@@ -15,12 +15,11 @@ Suppose $K\subseteq\mathbb C$ is compact and its complement in the Riemann spher
 
 ## Proof depends on
 
-- [Runge’s theorem with prescribed pole locations](runge-approximation-with-prescribed-poles.md)
-- [Partial fraction decomposition over $\mathbb{C}$](../../../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-complex.md): separation into principal parts at the finite poles and a polynomial part.
+- [Runge’s theorem with prescribed pole locations](runge-approximation-with-prescribed-poles.md): the point at infinity meets the unique complementary component. Allowing only a pole at infinity gives polynomials.
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 5, §5.2, paragraph immediately following Theorem 5.2.8, p. 13 (the case with only infinity as an allowed pole). [Original chapter on Ash’s Illinois faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=209), version 1.10 (November 5, 2026), §9.1, paragraph before Exercise 9.1.3, p. 209, and §9.2, Theorem 9.2.3, p. 212; the compact-set specialization is also used in the proof of Theorem 9.3.5, p. 215.
 
 ## Related topics
 

@@ -1,6 +1,6 @@
 # Runge’s theorem with prescribed pole locations
 
-Let $K$ be a compact subset of $\mathbb C$. Choose any $S\subseteq\widehat{\mathbb C}\setminus K$ meeting each connected component of $\widehat{\mathbb C}\setminus K$, where $\widehat{\mathbb C}=\mathbb C\cup\{\infty\}$. If $f$ is complex differentiable on an open neighborhood of $K$, then $f|_K\in B_K(S)$. Thus $f$ is the uniform limit on $K$ of a sequence of rational functions, each of whose poles on the sphere belongs to $S$.
+Let $f:U\to\mathbb C$ be holomorphic on an open set $U$, and $K\subset U$ compact. Let $S\subseteq\widehat{\mathbb C}\setminus K$ meet every component of the complement of $K$ in the sphere. For every $\varepsilon>0$ there is a rational $R$ whose poles on the sphere all belong to $S$ and such that $|f(z)-R(z)|<\varepsilon$ for all $z\in K$. The poles need not exhaust $S$.
 
 ## Depends on
 
@@ -14,17 +14,12 @@ Let $K$ be a compact subset of $\mathbb C$. Choose any $S\subseteq\widehat{\math
 
 ## Proof depends on
 
-- [Rational approximation with poles in the given neighborhood](rational-approximation-with-poles-in-the-neighborhood.md)
-- [Relocating the pole of a Cauchy kernel](relocating-the-pole-of-a-cauchy-kernel.md)
-- [Partial fraction decomposition over $\mathbb{C}$](../../../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-complex.md): separation into principal parts at the finite poles and a polynomial part.
-
-## Expansion
-
-Attach closure of $B_K(S)$ under addition and multiplication and the passage to uniform limits used immediately after Lemma 5.2.11 (p. 14) to finish Theorem 5.2.8.
+- [Rational approximation with poles in the given neighborhood](rational-approximation-with-poles-in-the-neighborhood.md): choose a surrounding cycle, then approximate by its Cauchy Riemann sum, a finite sum of simple kernels.
+- [Relocating the pole of a Cauchy kernel](relocating-the-pole-of-a-cauchy-kernel.md): for each kernel pick a permitted pole in the same complementary component. Approximate the kernels separately to sufficiently small errors and sum with their coefficients.
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 5, §5.2, Theorem 5.2.8, p. 13; deduction after Lemma 5.2.11, p. 14. [Original chapter on Ash’s Illinois faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=212), version 1.10 (November 5, 2026), §9.2, Theorem 9.2.3 and its proof, p. 212.
 
 ## Related topics
 

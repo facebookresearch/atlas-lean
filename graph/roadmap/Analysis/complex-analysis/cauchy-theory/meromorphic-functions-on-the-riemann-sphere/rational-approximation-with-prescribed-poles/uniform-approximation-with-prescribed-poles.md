@@ -1,6 +1,6 @@
 # Uniform rational approximation with prescribed pole locations
 
-Let $K\subseteq\mathbb C$ be compact. In the Riemann sphere $\widehat{\mathbb C}=\mathbb C\cup\{\infty\}$, choose $S\subseteq\widehat{\mathbb C}\setminus K$ meeting every connected component of that complement. Write $B_K(S)$ for the following class of functions on $K$: a function $h:K\to\mathbb C$ belongs to it when there are rational functions $R_1,R_2,\ldots$ whose poles on the sphere all belong to $S$ and whose restrictions converge uniformly to $h$. This means that for every $\varepsilon>0$ there is an $N$ such that $|R_n(z)-h(z)|<\varepsilon$ for every $n\ge N$ and every $z\in K$. A pole at infinity here means a pole at zero of $w\mapsto R_n(1/w)$.
+Take a compact $K\subset\mathbb C$ and a set $S\subseteq\widehat{\mathbb C}\setminus K$ meeting every component of the spherical complement. Uniform approximation on $K$ by rational functions with poles in $S$ means that for every $\varepsilon>0$ one can choose a rational $R$ with no pole outside $S$ such that $|R(z)-f(z)|<\varepsilon$ for every $z\in K$. A pole of $R$ at infinity is a pole of $w\mapsto R(1/w)$ at zero.
 
 ## Depends on
 
@@ -16,5 +16,5 @@ Let $K\subseteq\mathbb C$ be compact. In the Riemann sphere $\widehat{\mathbb C}
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 5, §5.2, Theorem 5.2.8, p. 13, definition of the approximation class immediately before the assertion. [Original chapter on Ash’s Illinois faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
-- The same authors, chapter 4, §4.1, Definition 4.1.8, p. 5 (singularities at infinity are read at zero after inversion). [Original chapter](https://faculty.math.illinois.edu/~r-ash/CV/CV4.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003075635id_/https://faculty.math.illinois.edu/~r-ash/CV/CV4.pdf).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=210), version 1.10 (November 5, 2026), §9.2, approximation by a specified class, final paragraph p. 210, and the prescribed pole class in Theorem 9.2.3, p. 212.
+- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=33), May 14, 2020, §9, Definition 10, printed p. 30, for the reciprocal coordinate.

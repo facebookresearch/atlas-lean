@@ -1,6 +1,6 @@
 # Relocating the pole of a Cauchy kernel
 
-Let $K\subseteq\mathbb C$ be compact, and let $S\subseteq\widehat{\mathbb C}\setminus K$ meet every connected component of the complement in the Riemann sphere. For each finite point $\lambda\in\mathbb C\setminus K$, the function $z\mapsto 1/(z-\lambda)$ on $K$ belongs to $B_K(S)$: it is a uniform limit there of rational functions having no pole outside $S$.
+Let $K\subset\mathbb C$ be compact, $p\in\mathbb C\setminus K$, and let $q$ lie in the same component of $\widehat{\mathbb C}\setminus K$ as $p$. For each $\varepsilon>0$ one can approximate $1/(z-p)$ uniformly on $K$ within $\varepsilon$ by a rational function with its only allowed pole at $q$. When $q=\infty$ the approximants are polynomials.
 
 ## Depends on
 
@@ -12,15 +12,13 @@ Let $K\subseteq\mathbb C$ be compact, and let $S\subseteq\widehat{\mathbb C}\set
 
 ## Proof depends on
 
-- [Tail of a geometric series](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): the geometric expansion of the shifted reciprocal kernel.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): uniformity of the geometric expansion on the compact set.
-- [A preconnected set meets the frontier of every set it crosses](../../../../../Topology/general-topology/connectedness/inter-frontier-nonempty-of-inter-compl.md): the component argument of Lemma 5.2.10: a connected component meeting the admissible pole locations cannot cross their frontier inside the open complement.
-- [Partial fraction decomposition over $\mathbb{C}$](../../../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-complex.md): separation into principal parts at the finite poles and a polynomial part.
+- [Tail of a geometric series](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): for a single step, expand in $(p-q)/(z-q)$ and retain finitely many powers. To move the pole to infinity use a distant finite pole and instead expand in $z/q_1$.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): in each step the ratio has a common modulus bound strictly below one on the compact set, so truncation works uniformly.
 
 ## Expansion
 
-Attach the reduction when $\infty\in S$ and the stability of $B_K(S)$ under the uniform limits, sums and products in the pole-moving argument of Lemma 5.2.11 (pp. 15–16).
+Attach the finite chain of overlapping discs along a path in the complementary component and the closure of uniform approximation under powers, finite linear combinations and successive approximations, posed as an exercise in Exercise 9.2.1.
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 5, §5.2, Lemma 5.2.11, p. 14, with the standing condition on the allowed set in 5.2.8, p. 13; proof on pp. 15–16, using Lemma 5.2.10, pp. 13, 15. [Original chapter on Ash’s Illinois faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=211), version 1.10 (November 5, 2026), §9.2, Lemma 9.2.2, pp. 211–212; the algebra-of-approximants facts it uses are posed as an exercise in Exercise 9.2.1(a–c), p. 211.

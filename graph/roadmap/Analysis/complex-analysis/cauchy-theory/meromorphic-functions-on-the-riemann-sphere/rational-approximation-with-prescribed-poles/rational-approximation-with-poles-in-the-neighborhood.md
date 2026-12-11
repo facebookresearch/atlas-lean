@@ -1,6 +1,6 @@
 # Rational approximation with poles in the given neighborhood
 
-Let $U\subseteq\mathbb C$ be open, let $K\subseteq U$ be compact, and let $f:U\to\mathbb C$ be complex differentiable at every point of $U$. There is a sequence of rational functions converging uniformly to $f$ on $K$ such that every pole of each approximant, counted as a point of the Riemann sphere, lies in $U\setminus K$. In particular, infinity is not an allowed pole.
+Let $f$ be holomorphic on an open set $U\subseteq\mathbb C$, and $K\subset U$ compact. Take a cycle $\Gamma$ in $U\setminus K$ homologous to zero in $U$ with winding number one on $K$. Here a cycle is a finite sum of closed piecewise $C^1$ paths, and homology to zero means its winding number vanishes outside $U$. For every $\varepsilon>0$ there is a rational $R$ with poles only on $\Gamma$ and with $|f(z)-R(z)|<\varepsilon$ on $K$. Thus its poles lie in the given neighborhood, off the compact set. A surrounding cycle with these properties exists for nonempty $K$.
 
 ## Depends on
 
@@ -15,16 +15,15 @@ Let $U\subseteq\mathbb C$ be open, let $K\subseteq U$ be compact, and let $f:U\t
 
 ## Proof depends on
 
-- [A compact set has an admissible finite grid inside an open neighborhood](../../../../not-yet-classified/admissible-grid/part-04/exists-is-admissible-for-with-region-sub.md): the compact set can be surrounded by a polygonal cycle in the given neighborhood, with index one on the compact set.
-- [Claim 3 in the proof of Cauchy's integral formula: $h \equiv 0$, so the formula holds](../../the-general-cauchy-theorem-and-integral-formula/curve-integral-dslope-eq-zero-and-cauchy.md): the winding-number Cauchy evaluation applied along the polygonal cycle.
+- [Claim 3 in the proof of Cauchy's integral formula: $h \equiv 0$, so the formula holds](../../the-general-cauchy-theorem-and-integral-formula/curve-integral-dslope-eq-zero-and-cauchy.md): sum the winding-number evaluation over the paths in the cycle. The Riemann sums used to approximate these integrals are linear combinations of reciprocal linear factors whose poles are sampled points on the paths.
 
 ## Expansion
 
-Attach the uniform Riemann-sum approximation to the Cauchy integral on the polygonal cycle separated from $K$, as used in the proof of Lemma 5.2.9 (pp. 14–15).
+Attach the surrounding-cycle construction of Lemma 6.3.7 and the uniform-in-$z$ Riemann-sum estimate on each path from Lemma 9.2.1.
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 5, §5.2, Lemma 5.2.9, p. 13; proof on pp. 14–15. [Original chapter on Ash’s Illinois faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=209), version 1.10 (November 5, 2026), §9.2, Lemma 9.2.1, pp. 209–210, and §6.3.3, Lemma 6.3.7, pp. 160–163.
 
 ## Related topics
 
