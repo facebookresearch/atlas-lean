@@ -6,6 +6,8 @@ Every pull request head must pass these five checks:
 
 - `repository integrity`: quick tests of the repository's layout, its scripts
   and tools, and the copyright header of every Lean file (about five minutes).
+  When a change reaches `autoform/`, it also runs AutoformBot's own lint and
+  tests.
 - `build`: compiles every Lean library, which checks every proof, then checks
   that no proof leaves a `sorry` or uses `native_decide`, that every result
   rests only on the three axioms Lean and Mathlib accept, and that all modules
@@ -41,11 +43,13 @@ A check skips what a pull request cannot affect, and a skipped required check
 counts as passed. `scripts/ci_scope.py` decides:
 
 - `build` is skipped when every changed path is graph data (`graph/` and
-  the graph's data files under `scripts/`) or documentation (Markdown outside
-  `scripts/` and `.github/`, and `.agents/` and `.claude/`).
+  the graph's data files under `scripts/`), documentation (Markdown outside
+  `scripts/`, `.github/` and `autoform/`, and `.agents/` and `.claude/`) or
+  AutoformBot's tree (`autoform/`).
 - `repository integrity` skips the tool test suites of `scripts/test_scripts.sh`
-  (`ATLAS_TOOL_TESTS`) when every changed path is graph data, documentation, or
-  a Lean file of the libraries.
+  (`ATLAS_TOOL_TESTS`) when every changed path is graph data, documentation,
+  `autoform/`, or a Lean file of the libraries, and AutoformBot's tests when no
+  changed path is in `autoform/` or is `.github/workflows/ci.yml`.
 - Pushes to `main` run every check and every test.
 
 Resolve a merge conflict before you expect a pull request's checks. A pull
