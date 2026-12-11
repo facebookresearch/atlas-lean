@@ -19,6 +19,7 @@ In particular if $a_j$ is the coefficient of $X^{q^j}$ in $P_V$, the correspondi
 - [The monic polynomial attached to a finite-field subspace](root-product.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Number of functions agreeing with a given one on a set](../../../Combinatorics/elementary-enumeration/functions-with-prescribed-values/card-filter-univ-eq-on.md), with no coordinates prescribed: $d$ basis coordinates in $\mathbb F_q$ give $q^d$ vectors.
 
 ## Expansion
 
