@@ -28,8 +28,9 @@ where $h$ is that example's Hamming distance from the query and $K_j$ is the bin
 Krawtchouk polynomial for the input dimension. Thus the two scores give the same sign vote.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.41(b), p. 90.
-The identity holds for arbitrary real labels and does not require random sampling. -/
+May 2021 edition, Exercise 3.41(b), p. 90, asks for a distance-weighted vote for the
+shared-sample low-degree learner and a simplification of its weight. The Krawtchouk kernel and
+the pre-sign score identity for arbitrary real labels and fixed samples are proved here. -/
 theorem empirical_score_hamming_kernel {n d : ℕ} {I : Type*} [Fintype I]
     (examples : I → BoolCube n) (label : I → ℝ) (query : BoolCube n) :
     let coef := fun S => 𝔼 i, label i * cubeChi n S (examples i)
