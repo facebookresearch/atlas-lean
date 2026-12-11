@@ -21,8 +21,10 @@ example : membraneFlux 2 3 5 1 4 2 = 62 ∧ membraneFlux 2 3 1 5 2 4 = -62 := by
 example : let x : Fin 3 → ℝ × ℝ × ℝ := fun i => (1, if i = 2 then 2 else 0, 0)
     ringField (n := 0) 1 1 1 1 x 0 = (2, 0, 0) ∧
     ringField (n := 0) 1 1 1 1 x 2 = (-2, 2, 0) := by
-  have hwrap : (-1 : Fin 3) = 2 := by decide
-  norm_num [ringField, membraneFlux, Fin.reduceSub, Fin.reduceAdd, hwrap]
+  norm_num [ringField, membraneFlux, Fin.reduceSub, Fin.reduceAdd]
+  constructor
+  · decide
+  · split <;> norm_num
 
 -- At the threshold (gain 1) the excess is constant, not singular.
 example (t : ℝ) : ringProfile 1 1 2 1 1 t = (1, exp (-t) + 1, exp (-t)) := by
