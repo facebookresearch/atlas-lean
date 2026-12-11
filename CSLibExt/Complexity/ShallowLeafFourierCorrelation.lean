@@ -57,8 +57,11 @@ $b$, some parity of those positions has coefficient of magnitude at least $|b|/2
 real-valued output function.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.30, p. 89.
-The query count here omits repetitions on a path. -/
+May 2021 arXiv edition, §3.6, Exercise 3.30, p. 89 (states, for decision trees in which no
+coordinate repeats on a root-to-leaf path, that a leaf at depth $k$ labeled $b$ gives some
+Fourier coefficient of magnitude at least $|b|/2^k$); the source does not state that this
+coefficient can be taken on a set of the queried positions. The query count here omits
+repetitions on a path. -/
 theorem shallow_leaf_fourier_correlation {n : ℕ} (T : StatMech.OSSS.DecisionTree (Fin n))
     (label : T.RealLeafLabels) (a : BoolCube n) :
     let J := T.queried a
