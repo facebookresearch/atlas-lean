@@ -108,8 +108,7 @@ private theorem weight_mem (x : t.sequenceSet i → ℝ) {s} (hs : s ∈ t.seque
 
 /-- **Sequence-form feasibility.** The empty history has mass one. Every coordinate is
 nonnegative. At an occurring information set $h$ with predecessor sequence $p$, the total on
-its legal one-action extensions equals the mass on $p$. Under perfect recall each $h$ has a
-unique predecessor, even if different information sets share that predecessor.
+its legal one-action extensions equals the mass on $p$.
 
 Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
 Revision 1.1 (2010), §5.2.3, Definition 5.2.9, p. 137, and (5.5)–(5.7), p. 138. -/
@@ -148,8 +147,7 @@ variable [∀ j h, Nonempty (A j h)]
 
 /-- **Feasible flows are exactly behavioral realizations.** Suppose all action sets are finite and
 nonempty and $i$ has perfect recall. A vector on the occurring sequences satisfies the linear
-constraints exactly when some behavioral strategy has that realization vector. At zero
-predecessor mass the local probabilities can be chosen arbitrarily.
+constraints exactly when some behavioral strategy has that realization vector.
 
 Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
 Revision 1.1 (2010), §5.2.3, Definitions 5.2.8–5.2.9 and recovery of behavior, pp. 136–137. -/
