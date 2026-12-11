@@ -219,7 +219,8 @@ private theorem labels_keep (P : α → Prop) [DecidablePred P] (t : PlaneTree �
     labels (asForest (keep P t)) = t.leaves.filter P := by
   induction t with
   | leaf x =>
-    by_cases hx : P x <;> simp [keep, hx, labels, asForest, PlaneTree.leaves, Multiset.filter_singleton]
+    by_cases hx : P x <;>
+      simp [keep, hx, labels, asForest, PlaneTree.leaves, Multiset.filter_singleton]
   | node l r hl hr => simp [keep, labels_glue, hl, hr, PlaneTree.leaves, Multiset.filter_add]
 
 private theorem labels_erase {F : Drawing α} {S : Finset α} (h : labels F = S.val) (x : α) :
@@ -369,6 +370,30 @@ termination_by S.card
 decreasing_by exact Finset.card_erase_lt_of_mem hx
 
 
+
+/-- For two drawings on the taxon set `S` the minimum cherry-picking weight is the infimum
+of the counts of cut steps over exactly the legal sequences. Outside the common nonempty,
+distinctly labeled forest domain the natural-number infimum of an empty set is zero.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§3–4. -/
+noncomputable def minimumWeight (S : Finset α) (F G : Drawing α) : ℕ :=
+  sInf {k | ∃ xs z, Picking S F G xs z ∧ xs.countP Prod.snd = k}
+
+/-- For two forest drawings with the same nonempty finite set of labels, each occurring once,
+a cherry-picking sequence attains the minimum weight, so the infimum is not taken over an
+empty set. Its full length is the number of taxa plus its weight.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, Proposition 3.2 and §4. -/
+theorem minimumWeight_attained (S : Finset α) (F G : Drawing α) (hne : S.Nonempty)
+    (hf : labels F = S.val) (hg : labels G = S.val) :
+    ∃ xs z, Picking S F G xs z ∧ xs.countP Prod.snd = minimumWeight S F G ∧
+      xs.length + 1 = S.card + minimumWeight S F G := by
+  let W : Set ℕ := {k | ∃ xs z, Picking S F G xs z ∧ xs.countP Prod.snd = k}
+  obtain ⟨xs, z, h⟩ := exists_picking S F G hne hf hg
+  have hW : W.Nonempty := ⟨_, xs, z, h, rfl⟩
+  obtain ⟨ys, w, hy, he⟩ := Nat.sInf_mem hW
+  exact ⟨ys, w, hy, he, (length_eq_card_add_weight hy).trans (congrArg (S.card + ·) he)⟩
+
 /-- An unrooted binary phylogenetic network on the taxa `X`: a finite connected simple graph,
 with the taxa bijective to its vertices of degree at most one, all other degrees equal to three.
 In particular the one-vertex graph on one taxon is included. The intended taxon set is nonempty.
@@ -445,7 +470,7 @@ natural-number infimum this is zero if used on data for which no common network 
 
 Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §4. -/
 noncomputable def hybridNumber {X : Type*} (F G : Drawing X) : ℕ :=
-  sInf {k | ∃ (N : Network X) A B, N.ForestImage F A ∧ N.ForestImage G B ∧ N.reticulation = k}
+  sInf {k | ∃ N : Network X, ∃ A B, N.ForestImage F A ∧ N.ForestImage G B ∧ N.reticulation = k}
 
 /-- If one unrooted binary network displays each forest, its reticulation number bounds their
 hybrid number from above. The forest images need not have disjoint vertex sets from one another.
@@ -454,7 +479,7 @@ Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §4 (definition of h
 theorem hybridNumber_le_reticulation {X : Type*} {F G : Drawing X} (N : Network X)
     {A B : Set N.V} (hF : N.ForestImage F A) (hG : N.ForestImage G B) :
     hybridNumber F G ≤ N.reticulation :=
-  csInf_le' (s := {k | ∃ (M : Network X) A B, M.ForestImage F A ∧ M.ForestImage G B ∧
+  csInf_le' (s := {k | ∃ M : Network X, ∃ A B, M.ForestImage F A ∧ M.ForestImage G B ∧
     M.reticulation = k}) ⟨N, A, B, hF, hG, rfl⟩
 
 /-- If a single phylogenetic tree on `X` displays both forests, their unrooted hybrid number
