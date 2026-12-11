@@ -35,7 +35,7 @@ on a sampled grid, and an empty bin is not an observed zero.
 namespace SwarmVelocityCorrelation
 
 open Finset
-open scoped RealInnerProductSpace
+open scoped InnerProductSpace
 
 noncomputable section
 
@@ -226,8 +226,10 @@ theorem susceptibility_peak {P : Type*} [PseudoMetricSpace P] (x : ι → P) (v 
   unfold susceptibility
   simp_rw [cumulative_by_shell]
   constructor
-  · apply div_nonneg _ (Nat.cast_nonneg _)
-    exact Finset.sum_nonneg fun s _ => by split_ifs with h <;> simp [*, hpos]
+  · exact div_nonneg (Finset.sum_nonneg fun s _ => by
+      split_ifs with h
+      · exact hpos s h
+      · exact le_rfl) (Nat.cast_nonneg _)
   · intro r
     apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
     apply Finset.sum_le_sum
@@ -235,6 +237,42 @@ theorem susceptibility_peak {P : Type*} [PseudoMetricSpace P] (x : ι → P) (v 
     by_cases h : s ≤ r₀.val
     · split_ifs <;> simp_all [hpos s h]
     · split_ifs <;> simp_all [hneg s (lt_of_not_ge h)]
+
+/-- For finite positions and residuals, let `r₀` be the least populated zero among the
+nonnegative sampled radii at the specified width and positive RMS. Suppose the total weight
+of every exact shell is nonnegative through `r₀` and nonpositive afterwards. If every
+earlier sampled cutoff misses at least one strictly positive shell included at `r₀`, then
+`r₀` is the first sampled maximizer of `Q` (later sampled radii may tie).
+Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Fig. 3, Text S1 §2, Eq. (10);
+strictness criterion for sampled cutoffs derived here. -/
+theorem susceptibility_first_peak {P : Type*} [PseudoMetricSpace P] (x : ι → P) (v : ι → E)
+    {samples : Set ℝ} {dr : ℝ} (r₀ : {r // IsCorrelationLength x v samples dr r})
+    (hpos : ∀ s ≤ r₀.val, 0 ≤ shellWeight x v s)
+    (hneg : ∀ s > r₀.val, shellWeight x v s ≤ 0)
+    (hstrict : ∀ r ∈ samples, r < r₀.val → ∃ i j, i ≠ j ∧ r < dist (x i) (x j) ∧
+      dist (x i) (x j) ≤ r₀.val ∧ 0 < shellWeight x v (dist (x i) (x j))) :
+    IsLeast {r | r ∈ samples ∧ ∀ t ∈ samples,
+      cumulativeCorrelation x v t ≤ cumulativeCorrelation x v r} r₀.val := by
+  classical
+  have hr₀ := r₀.property.1.1
+  refine ⟨⟨hr₀, fun t _ => (susceptibility_peak x v r₀ hpos hneg).2 t⟩, ?_⟩
+  intro r hr
+  by_contra! hlt
+  obtain ⟨i, j, hij, hlo, hhi, hw⟩ := hstrict r hr.1 hlt
+  letI : Nonempty ι := ⟨i⟩
+  apply (not_lt_of_ge (hr.2 r₀.val hr₀))
+  rw [cumulative_by_shell, cumulative_by_shell]
+  apply div_lt_div_of_pos_right _ (Nat.cast_pos.mpr Fintype.card_pos)
+  apply Finset.sum_lt_sum
+  · intro s _
+    by_cases hs : s ≤ r
+    · simp [hs, hs.trans hlt.le]
+    · by_cases ht : s ≤ r₀.val
+      · simpa [hs, ht] using hpos s ht
+      · simp [hs, ht]
+  · refine ⟨dist (x i) (x j), Finset.mem_image.mpr ⟨(i, j), ?_, rfl⟩, ?_⟩
+    · simpa using hij
+    · simpa [not_le.mpr hlo, hhi] using hw
 
 private theorem dimensionless_rigid (v : ι → E) (T : E ≃ₗᵢ[ℝ] E) (i : ι) :
     dimensionless (fun j => T (v j)) i = T (dimensionless v i) := by
