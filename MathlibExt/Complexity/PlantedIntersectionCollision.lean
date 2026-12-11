@@ -30,10 +30,8 @@ Choose a position uniformly from the resulting set. The chance of choosing $v$ e
 $[1-(1-p)^m]/(mp)$, and is therefore at most $1/(mp)$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 5, Claim 5.11, pp. 70–71.
-The claim states the upper bound; the displayed finite sum in its proof also gives
-the exact value. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem planted_intersection_collision {m : ℕ} (hm : 0 < m) {p : ℝ} (hp : 0 < p) (hq : p ≤ 1) :
     let mass := fun (v : Fin m) (Q : Finset (Fin m)) => if v ∈ Q then
       p^(Q.card-1) * (1-p)^(m-Q.card) else 0
