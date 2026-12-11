@@ -1,10 +1,10 @@
 # Logarithms of multiplicative data have integral discrepancy on triple overlaps
 
-After refining the open cover for multiplicative Cousin data so that its nonempty pairwise overlaps are simply connected, take holomorphic logarithms $b_{ij}$ of $h_{ij}$ with $b_{ji}=-b_{ij}$. On every connected component of a nonempty triple overlap one has
+After refining the open cover for multiplicative Cousin data so that the open sets and their nonempty pairwise intersections are simply connected, take holomorphic logarithms $b_{ij}$ of $h_{ij}$ with $b_{ji}=-b_{ij}$. On every connected component of a nonempty triple overlap one has
 
 $$b_{ij}+b_{jk}+b_{ki}=2\pi i\,m_{ijk}$$
 
-for an integer constant on that component. Thus passing to logarithms need not yield additive Cousin data: all of these triple sums would have to vanish, and one cannot in general arrange this merely by choosing different logarithms.
+for an integer constant on that component. For these logarithms to be additive Cousin data, every such triple sum must be zero.
 
 ## Depends on
 
