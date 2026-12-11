@@ -24,7 +24,7 @@ The limits concern both ends of the line. Neither implication decides the critic
 
 ## Expansion
 
-Attach the unit-cell semibounded form estimate (Lemma 9.33), Kneser comparison at both ends for locally integrable potentials (Theorems 9.39 and 9.42), and the zero-energy oscillation criterion for infinitely many spectral points below zero stated just before Theorem 9.42, §9.7, pp. 250–255.
+Attach the unit-cell form estimate (Lemma 9.33, (9.121), pp. 250–251); Sturm's comparison theorem (Theorem 9.39, p. 253) and Kneser's criterion (Theorem 9.42, (9.128)–(9.129), pp. 254–255), applied at each end of the line; and the correspondence between oscillation at energy zero and infinitely many spectral points below zero (Theorem 9.40 and Corollary 9.41, pp. 253–254, and the paragraph before Theorem 9.42, p. 254).
 
 ## Sources
 
