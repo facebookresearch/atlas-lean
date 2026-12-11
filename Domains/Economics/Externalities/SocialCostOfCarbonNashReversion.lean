@@ -133,9 +133,9 @@ every other history. Then:
 
 Source: derived here, for equations (10)–(12), the result that playing the Nash equilibrium is a
 subgame perfect equilibrium for every discount factor (p. 684), and the results that the emissions
-$\hat x + \varepsilon\mathbf 1$ with $\varepsilon < 0$, along which $v_i$ has derivative
-$\alpha_i(1 - n)$, and the efficient emissions $x^*$ are supported by Nash reversion when the
-discount factor is close enough to $1$ (p. 685), of
+$\hat x + \varepsilon\mathbf 1$ with $\varepsilon < 0$, where $v_i(\hat x + \varepsilon\mathbf 1)$
+has derivative $\alpha_i(1 - n)$ in $\varepsilon$ at $\varepsilon = 0$, and the efficient emissions
+$x^*$ are supported by Nash reversion when the discount factor is close enough to $1$ (p. 685), of
 M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
 Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
 published article, on the author's page): Section 4.2 (pp. 684–685), which are stated there for
