@@ -391,9 +391,9 @@ private lemma exists_m₃_of_modular [IsModularLattice L] {a b c : L}
 the five-element lattice $\{0, a, b, c, 1\}$ in which $a$, $b$, $c$ are pairwise incomparable, with
 $x \wedge y = 0$ and $x \vee y = 1$ for any two distinct $x, y \in \{a, b, c\}$, and let $N_5$ be
 the five-element lattice $\{0, a, b, c, 1\}$ with $0 < a < b < 1$ and $0 < c < 1$, where $c$ is
-incomparable to $a$ and to $b$, so that $a \wedge c = b \wedge c = 0$ and $a \vee c = b \vee c = 1$.
+incomparable to $a$ and to $b$, and $a \wedge c = b \wedge c = 0$ and $a \vee c = b \vee c = 1$.
 A lattice $K$ embeds into a lattice $L$ when some injective map $K \to L$ preserves binary joins and
-meets; its image is then a sublattice of $L$ isomorphic to $K$. For every lattice $L$:
+meets; such an image is a sublattice of $L$ isomorphic to $K$. For every lattice $L$:
 
 1. $x \wedge (y \vee z) \ne (x \wedge y) \vee (x \wedge z)$ for some $x, y, z \in L$ if and only if
    $M_3$ or $N_5$ embeds into $L$;
@@ -405,9 +405,10 @@ meets; its image is then a sublattice of $L$ isomorphic to $K$. For every lattic
 Source: S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra*, the Millennium Edition,
 Chapter I, Section 3, Theorem 3.6 (Birkhoff) for items 1 and 2 and Theorem 3.5 (Dedekind) for
 item 3, which are stated there with $M_5$ for $M_3$, with a lattice called distributive when it
-satisfies either of the two distributive laws of items 1 and 2 (Definition 3.1 and Theorem 3.2), and
+satisfies either of the two distributive laws of items 1 and 2 (Definition 3.1 and Theorem 3.2),
 with the modular law $x \le y \Rightarrow x \vee (y \wedge z) = y \wedge (x \vee z)$
-(Definition 3.3), <https://www.math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra.pdf>. -/
+(Definition 3.3), and with embedding into $L$ meaning isomorphism to a sublattice of $L$
+(Definition 2.5), <https://www.math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra.pdf>. -/
 theorem not_distrib_not_modular_iff_embeds (L : Type*) [Lattice L] :
     ((¬ ∀ x y z : L, x ⊓ (y ⊔ z) = x ⊓ y ⊔ x ⊓ z) ↔
         (∃ f : LatticeHom M₃ L, Function.Injective f) ∨
