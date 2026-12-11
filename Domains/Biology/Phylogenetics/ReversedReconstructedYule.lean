@@ -96,9 +96,11 @@ private theorem inverse_nonneg (p : Parameters) {u : ℝ} (hu : 0 ≤ u) : 0 ≤
 
 private theorem clock_strictMono (p : Parameters) : StrictMonoOn p.clock (Ici 0) := by
   intro s hs t _ hst
-  exact log_lt_log (p.denom_pos hs) (add_lt_add_right
-    (mul_lt_mul_of_pos_left (sub_lt_sub_right (exp_lt_exp.mpr
-      (mul_lt_mul_of_pos_left hst p.hr)) 1) (div_pos p.ha p.hr)) 1)
+  apply log_lt_log (p.denom_pos hs)
+  unfold survivalDenominator
+  have h := mul_lt_mul_of_pos_left (sub_lt_sub_right (exp_lt_exp.mpr
+    (mul_lt_mul_of_pos_left hst p.hr)) 1) (div_pos p.ha p.hr)
+  linarith
 
 /-- For `0 ≤ μ < λ`, `0 < ψ ≤ 1`, the two explicit clocks are mutual inverses on `[0,∞)`.
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Eq. (3.4). -/
@@ -153,7 +155,6 @@ theorem lineage_survival (p : Parameters) {t : ℝ} (ht : 0 ≤ t) :
       1 / (1 + p.sampledBirth / p.growth * (exp (p.growth * t) - 1)) := by
   rw [p.integral_rate le_rfl ht, p.clock_zero, sub_zero, clock, exp_neg,
     exp_log (p.denom_pos ht), one_div]
-  rfl
 
 /-- The complete-sampling parameters have the same `0 ≤ μ < λ` and sampling probability `1`.
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §3.2.1. -/
@@ -251,7 +252,7 @@ theorem reconstructed_path_law (p : Parameters) (n : ℕ) :
     exact congrArg (fun f : Ici (0 : ℝ) → ℕ => (f, w.2))
       (funext fun t => (time_rescaling p w.1 t.property).1)
   rw [h]
-  exact ⟨((Measurable.of_eval fun t => (measurable_survivors n (p.clock t)).comp
+  exact ⟨((Measurable.of_eval fun t : Ici (0 : ℝ) => (measurable_survivors n (p.clock t)).comp
     measurable_fst).prodMk measurable_snd).aemeasurable, rfl⟩
 
 private theorem exp_threshold_cdf (n : ℕ) (i : Fin n) {u : ℝ} (hu : 0 ≤ u) :
@@ -259,7 +260,7 @@ private theorem exp_threshold_cdf (n : ℕ) (i : Fin n) {u : ℝ} (hu : 0 ≤ u)
   change (Measure.pi fun _ : Fin n => expMeasure 1).real (Function.eval i ⁻¹' Iic u) = _
   rw [← map_measureReal_apply (measurable_pi_apply i) measurableSet_Iic,
     (measurePreserving_eval (fun _ : Fin n => expMeasure 1) i).map_eq, ← cdf_eq_real,
-    cdf_expMeasure_eq zero_lt_one, if_pos hu, one_mul]
+    cdf_expMeasure_eq zero_lt_one, ite_eq_left hu, one_mul]
 
 /-- With `n` independent lineages, `0 ≤ μ < λ`, `0 < ψ ≤ 1`, and `t ≥ 0`, the probability that
 at least `k` events have occurred is the binomial upper tail at `1−exp(−g(t))`. The formula
@@ -281,8 +282,8 @@ theorem event_cdf (p : Parameters) (n k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   have hset : {i | z ∈ E i} = ({i : Fin n | p.clock t < z i} : Set (Fin n))ᶜ := by
     ext i
     simp [E]
-  simp only [mem_setOf_eq, (time_rescaling p z ht).1, survivors, hset, Set.ncard_compl,
-    Nat.card_fin]
+  simp only [mem_ofPred_eq, (time_rescaling p z ht).1, survivors, hset]
+  rw [Set.ncard_compl _, Nat.card_fin]
 
 /-- At nonnegative time `t`, the origin has been reached exactly when all `n` lineages have
 died. Its CDF is `(1−exp(−g(t)))ⁿ` for `0 ≤ μ < λ`, `0 < ψ ≤ 1` (also `1` for no lineages).
@@ -294,7 +295,7 @@ theorem origin_cdf (p : Parameters) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     have hb : reconstructed p z t ≤ n := by
       simpa only [reconstructed, survivors, Nat.card_fin] using
         (Set.ncard_le_card (s := {i : Fin n | (∫ x in (0 : ℝ)..t, p.rate x) < z i}))
-    simp only [mem_setOf_eq]
+    simp only [mem_ofPred_eq]
     omega
   rw [h, event_cdf p n n ht]
   simp [binomTail]
@@ -316,8 +317,78 @@ theorem event_density (p : Parameters) {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n
     exact_mod_cast h
   apply (hd.congr_deriv ?_).hasDerivWithinAt.congr_of_mem
     (fun x hx => event_cdf p n k hx) ht
-  rw [hc, pow_succ]
+  simp only [hc, pow_succ, Pi.neg_apply, sub_sub_cancel]
   ring
+
+/-- The next event when the current backward time is `s ≥ 0` and the fresh holding-time draw
+in Yule units is `e ≥ 0` is `h(g(s)+e)`. Negative inputs are clamped to zero, off the support
+of the exponential law. The parameters satisfy `0 ≤ μ < λ` and `0 < ψ ≤ 1`.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §§2.2–2.3 and Algorithm 1. -/
+noncomputable def nextEvent (p : Parameters) (s e : ℝ) : ℝ :=
+  p.inverseClock (p.clock s + max 0 e)
+
+/-- With `j ≥ 1` lineages at `s ≥ 0`, a fresh `Exp(j)` holding draw leaves the next event later
+than `t ≥ s` with probability `exp(−j ∫ₛᵗ m)`: this is the holding kernel of the pure-death
+chain with total rate `j m(t)`. Here `0 ≤ μ < λ` and `0 < ψ ≤ 1`.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §§2.1–2.3 and 3.1.2. -/
+theorem nextEvent_survival (p : Parameters) {j : ℕ} (hj : 0 < j) {s t : ℝ}
+    (hs : 0 ≤ s) (hst : s ≤ t) :
+    (expMeasure j).real {e | t < nextEvent p s e} = exp (-(j * ∫ x in s..t, p.rate x)) := by
+  have hrate : (0 : ℝ) < j := by exact_mod_cast hj
+  letI := isProbabilityMeasure_expMeasure hrate
+  have hd : 0 ≤ p.clock t - p.clock s :=
+    sub_nonneg.mpr (p.clock_strictMono.monotoneOn hs (hs.trans hst) hst)
+  have hset : {e | t < nextEvent p s e} = Ioi (p.clock t - p.clock s) := by
+    ext e
+    have he := add_nonneg (p.clock_nonneg hs) (le_max_left 0 e)
+    change t < p.inverseClock (p.clock s + max 0 e) ↔ _
+    rw [← p.clock_strictMono.lt_iff_lt (hs.trans hst) (p.inverse_nonneg he),
+      p.clock_inverses.2 _ he, mem_Ioi, ← sub_lt_iff_lt_add', lt_max_iff]
+    simp [not_lt.mpr hd]
+  rw [hset, ← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
+    cdf_expMeasure_eq hrate, ite_eq_left hd, sub_sub_cancel, p.integral_rate hs hst]
+
+private theorem fold_event_times (p : Parameters) (l : List ℝ) (hl : ∀ e ∈ l, 0 ≤ e)
+    {s : ℝ} (hs : 0 ≤ s) : l.foldl (nextEvent p) s = p.inverseClock (p.clock s + l.sum) := by
+  induction l generalizing s with
+  | nil => simp [p.clock_inverses.1 s hs]
+  | cons e l ih =>
+    have he := hl e List.mem_cons_self
+    have h := add_nonneg (p.clock_nonneg hs) he
+    have hn : nextEvent p s e = p.inverseClock (p.clock s + e) := by simp [nextEvent, he]
+    rw [List.foldl_cons, hn, ih (fun a ha => hl a (List.mem_cons_of_mem e ha)) (p.inverse_nonneg h),
+      p.clock_inverses.2 _ h, List.sum_cons, add_assoc]
+
+/-- Joint simulation of every event time, including the origin. Start at time zero with `n`
+lineages, `0 ≤ μ < λ`, `0 < ψ ≤ 1`. Take independent holding draws with rates `n,n−1,…,1`;
+iterating the holding kernel gives the same joint law as applying `h` to each prefix sum. Thus
+successive calendar waits are differences of transformed sums, not transforms of single draws.
+`max 0` is immaterial on the support of each exponential; `k = 0` gives the present.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §3.1.2, Algorithm 1. -/
+theorem joint_event_times (p : Parameters) (n : ℕ) :
+    let P := Measure.pi (fun i : Fin n => expMeasure ((n - (i : ℕ) : ℕ) : ℝ))
+    let waits := fun z : Fin n → ℝ => List.ofFn (fun i => max 0 (z i))
+    P.map (fun z (k : Fin (n + 1)) => ((waits z).take k).foldl (nextEvent p) 0) =
+      P.map (fun z (k : Fin (n + 1)) => p.inverseClock (((waits z).take k).sum)) := by
+  dsimp only
+  congr 1
+  funext z k
+  rw [fold_event_times p _ _ (le_refl 0), p.clock_zero, zero_add]
+  intro e he
+  obtain ⟨i, rfl⟩ := List.mem_ofFn.mp (List.mem_of_mem_take he)
+  exact le_max_left _ _
+
+/-- Changing the birth, death, and sampling parameters while preserving both `λ−μ` and `ψλ`
+preserves the entire reversed reconstructed count path under the same thresholds, for every
+sample size and time. Both triples satisfy `0 ≤ μ < λ` and `0 < ψ ≤ 1`.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Eqs. (1.7), (3.6). -/
+theorem parameter_symmetry {p q : Parameters} (hr : p.growth = q.growth)
+    (ha : p.sampledBirth = q.sampledBirth) {n : ℕ} (z : Fin n → ℝ) :
+    reconstructed p z = reconstructed q z := by
+  have h : p.rate = q.rate := by
+    funext x
+    simp only [Parameters.rate, Parameters.survivalDenominator, hr, ha]
+  simp only [reconstructed, h]
 
 end Phylogenetics.Reconstructed
 
