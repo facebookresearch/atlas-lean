@@ -14,7 +14,7 @@ In particular its time derivative is zero. The physical expectation uses a unit 
 ## Proof depends on
 
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../../../harmonic-analysis/dispersive-equations-and-bourgain-spaces/free-schrodinger-propagator-dispersive-decay.md): the free multiplier is $e^{-it|p|^2}$ in angular frequency. It preserves Schwartz data and commutes with multiplication by $p_j$; this realizes the commutation in (8.5) on the stated space.
-- [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): in the Fourier inner product the evolution phases cancel and the integral of $p_j|\widehat\psi_0(p)|^2$ is unchanged.
+- [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): Teschl obtains (8.6) by differentiating the expectation and using $[H_0,P_j]\psi=0$ on the invariant Schwartz space, (8.5). An independent check by Plancherel gives $\langle\psi_t,P_j\psi_t\rangle=\int p_j|\widehat\psi_0(p)|^2\,dp$, since the free phases cancel.
 
 ## Sources
 
