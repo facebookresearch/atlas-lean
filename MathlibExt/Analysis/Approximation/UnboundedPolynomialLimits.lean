@@ -40,8 +40,8 @@ There are an index $N$, real constants $c_n$ and a real number $L$ such that $p_
 polynomials for every $n\ge N$, $c_n\to L$, and $f(x)=p_N(x)+L$ at every $x\in S$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.2, p. 189, asks about approximation of the exponential on the real line; the
-stabilization statement for arbitrary unbounded sets is derived here. -/
+Exercise 11.7.2 (posed as an exercise), p. 189, asks about approximation of the exponential on the
+real line; the stabilization statement for arbitrary unbounded sets is derived here. -/
 theorem eventually_eq_add_C_of_uniform_polynomial_limit {s : Set ℝ} (hs : ¬ IsBounded s)
     {p : ℕ → ℝ[X]} {f : ℝ → ℝ} (hu : TendstoUniformlyOn (fun n => (p n).eval) f atTop s) :
     ∃ (N : ℕ) (c : ℕ → ℝ) (L : ℝ), (∀ n ≥ N, p n = p N + C (c n)) ∧
@@ -74,9 +74,9 @@ On an unbounded subset $S$ of the real line, a real function $f$ can be approxim
 by a sequence of real polynomials if and only if a single real polynomial agrees with $f$
 throughout $S$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.2, p. 189, concerns the exponential on the entire line; this characterization is
-derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.2, p. 189, concerns the
+exponential on the entire line; this characterization is derived here. -/
 theorem uniform_polynomial_limit_iff_eqOn_unbounded {s : Set ℝ} (hs : ¬ IsBounded s) (f : ℝ → ℝ) :
     (∃ p : ℕ → ℝ[X], TendstoUniformlyOn (fun n => (p n).eval) f atTop s) ↔
       ∃ q : ℝ[X], EqOn f q.eval s := by
@@ -91,8 +91,9 @@ theorem uniform_polynomial_limit_iff_eqOn_unbounded {s : Set ℝ} (hs : ¬ IsBou
 /-- **Real-coefficient polynomials cannot approximate the exponential uniformly on the line.**
 No sequence of real polynomials converges uniformly to $x\mapsto e^x$ on $\mathbb R$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.2, p. 189, restricted here to real coefficients. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.2, p. 189, restricted
+here to real coefficients. -/
 theorem not_exists_tendstoUniformly_polynomial_exp :
     ¬ ∃ p : ℕ → ℝ[X], TendstoUniformly (fun n => (p n).eval) Real.exp atTop := by
   rintro ⟨p, hp⟩
@@ -123,8 +124,9 @@ private theorem real_part_poly (p : ℂ[X]) :
 No sequence of polynomials with complex coefficients, evaluated at real $x$, converges uniformly
 on all of $\mathbb R$ to $x\mapsto e^x$, viewed as a complex-valued function.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.2, p. 189; see p. 184 for the complex polynomial algebra on a real interval. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.2, p. 189; see p. 184 for
+the complex polynomial algebra on a real interval. -/
 theorem not_exists_tendstoUniformly_complex_polynomial_exp :
     ¬ ∃ p : ℕ → ℂ[X], TendstoUniformly (fun n (x : ℝ) => (p n).eval (x : ℂ))
       (fun x : ℝ => (Real.exp x : ℂ)) atTop := by
