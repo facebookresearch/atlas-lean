@@ -31,9 +31,7 @@ variable {X : Type*} [MeasurableSpace X]
 space there exist a real signed measure $\nu$ and measurable sets $A,B$ with
 $\nu(A)=\nu(B)=0$ but $\nu(A\cup B)<0$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9A, Exercise 1,
-p. 265, https://measure.axler.net/; the exercise asks about two nonnegative values, and the
-three-point counterexample with both values zero is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_zero_signed_masses_negative_union : ∃ ν : SignedMeasure (Fin 3),
     ∃ A B : Set (Fin 3), MeasurableSet A ∧ MeasurableSet B ∧ ν A = 0 ∧ ν B = 0 ∧ ν (A ∪ B) < 0 := by
   let A : Set (Fin 3) := {0, 1}
@@ -58,8 +56,7 @@ private lemma exists_measure_of_nonneg (ν : SignedMeasure X)
 measure. Some positive measure assigns every measurable $E$ the value $|\nu(E)|$ exactly when
 all the values of $\nu$ on measurable sets are nonnegative or all are nonpositive.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9A, Exercise 2,
-p. 265, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_measure_abs_apply_iff (ν : SignedMeasure X) :
     (∃ μ : Measure X, ∀ E, MeasurableSet E → μ E = ‖ν E‖ₑ) ↔
       (∀ E, MeasurableSet E → 0 ≤ ν E) ∨ (∀ E, MeasurableSet E → ν E ≤ 0) := by
@@ -97,8 +94,7 @@ theorem exists_measure_abs_apply_iff (ν : SignedMeasure X) :
 $v(X)$ equals the total variation $|v|(X)$, regarded as a real number embedded in the complex
 plane, if and only if every measurable $E$ has $v(E)$ on the nonnegative real axis.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9A, Exercise 3,
-p. 265, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem complex_mass_eq_variation_iff_nonneg (v : ComplexMeasure X) :
     v univ = (v.variation.real univ : ℂ) ↔ ∀ E, MeasurableSet E → 0 ≤ v E := by
   let _ := v.isFiniteMeasure_variation
