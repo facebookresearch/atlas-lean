@@ -104,18 +104,12 @@ theorem arcxc_connected_of_reachesExterior {B : Set (Site 2)} {R : ℕ}
   · exact ((ffc_reachable_iff_offSupportWalk hy).mpr ⟨py, hpy⟩).symm
 
 theorem arcxc_mem_exterior_of_col_high (R : ℕ) {z : Site 2} (hz : (R : ℤ) + 1 ≤ z 0) :
-    z ∈ exterior 2 R := by
-  refine ⟨0, ?_⟩
-  have h2 : (R : ℤ) < |z 0| :=
-    lt_of_lt_of_le (by omega : (R : ℤ) < z 0) (le_abs_self _)
-  rw [Int.abs_eq_natAbs] at h2; exact_mod_cast h2
+    z ∈ exterior 2 R :=
+  ⟨0, Int.ofNat_lt.mp (lt_of_lt_of_le (by omega) Int.le_natAbs)⟩
 
 theorem arcxc_mem_exterior_of_row_high (R : ℕ) {z : Site 2} (hz : (R : ℤ) + 1 ≤ z 1) :
-    z ∈ exterior 2 R := by
-  refine ⟨1, ?_⟩
-  have h2 : (R : ℤ) < |z 1| :=
-    lt_of_lt_of_le (by omega : (R : ℤ) < z 1) (le_abs_self _)
-  rw [Int.abs_eq_natAbs] at h2; exact_mod_cast h2
+    z ∈ exterior 2 R :=
+  ⟨1, Int.ofNat_lt.mp (lt_of_lt_of_le (by omega) Int.le_natAbs)⟩
 
 /-- If no site `(t, z 1)` with `t` between `z 0` and `R + 1` lies in `B`, then `z` reaches the
 exterior site `(R + 1, z 1)` along its row avoiding `B`. -/
@@ -140,19 +134,15 @@ theorem arcxc_reachesExterior_of_col_ge {B : Set (Site 2)} {R : ℕ} (hB : B ⊆
     ∃ (e : Site 2) (p : (hypercubicLattice 2).Walk z e),
       (∀ w ∈ p.support, w ∉ B) ∧ e ∈ exterior 2 R := by
   rcases lt_or_ge (R : ℤ) (z 0) with hlt | hge
-  · refine ⟨z, SimpleGraph.Walk.nil, ?_, arcxc_mem_exterior_of_col_high R (by omega)⟩
-    intro w hw
-    rw [SimpleGraph.Walk.support_nil, List.mem_singleton] at hw
-    exact hw ▸ hzoff
+  · exact ⟨z, SimpleGraph.Walk.nil, by simpa using hzoff,
+      arcxc_mem_exterior_of_col_high R (by omega)⟩
   · have hzR : z 0 = R := le_antisymm hge hzcol
     apply arcxc_reachesExterior_of_rowClear
     intro t ht hmem
     rw [Set.mem_uIcc] at ht
     have htbox : (![t, z 1] : Site 2) ∈ box 2 R := hB hmem
     have htabs : t.natAbs ≤ R := by have := htbox 0; simpa using this
-    have htle : t ≤ (R : ℤ) := by
-      have : |t| ≤ (R : ℤ) := by rw [Int.abs_eq_natAbs]; exact_mod_cast htabs
-      exact (abs_le.mp this).2
+    have htle : t ≤ (R : ℤ) := le_trans Int.le_natAbs (Int.ofNat_le.mpr htabs)
     have htR : t = (R : ℤ) := by omega
     subst htR
     have hzeq : (![(R : ℤ), z 1] : Site 2) = z := by
@@ -200,11 +190,8 @@ theorem arcxc_leafRemovable_of_reachesExterior {S : Set (Site 2)} {u' : Site 2} 
 theorem arcxc_exterior_reachesExterior {B : Set (Site 2)} {R : ℕ} (hB : B ⊆ box 2 R) {z : Site 2}
     (hz : z ∈ exterior 2 R) :
     ∃ (e : Site 2) (p : (hypercubicLattice 2).Walk z e),
-      (∀ w ∈ p.support, w ∉ B) ∧ e ∈ exterior 2 R := by
-  refine ⟨z, SimpleGraph.Walk.nil, ?_, hz⟩
-  intro w hw
-  rw [SimpleGraph.Walk.support_nil, List.mem_singleton] at hw
-  exact hw ▸ arcxc_exterior_offSupport hB hz
+      (∀ w ∈ p.support, w ∉ B) ∧ e ∈ exterior 2 R :=
+  ⟨z, SimpleGraph.Walk.nil, by simpa using arcxc_exterior_offSupport hB hz, hz⟩
 
 /-- If every site off `B` has a clear row to column `R + 1`, then `B` satisfies the
 exterior-reachability criterion. -/
