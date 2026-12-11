@@ -48,6 +48,12 @@ example (h : ℝ) :
   intro p F
   simp [finiteMass, p]
 
+-- At depth one extinction can terminate the lineage without a recursive call.
+example : let p : Rates := ⟨0, 1, 0, ⟨1, by norm_num, le_rfl⟩, le_rfl, by norm_num, le_rfl⟩
+    finiteMass p 1 1 (fun g => if g.isNone then 1 else 0) = ENNReal.ofReal (1 - Real.exp (-1)) := by
+  intro p
+  simpa [finiteMass, p] using firstEventIntegral (a := 1) (h := 1) (by norm_num) (by norm_num)
+
 -- A terminal fossil alone cannot satisfy the conditioning on extant sampling.
 example (p : GrowingRates) : treeDensity p (.tip 1) 3 = 0 := by
   simp [treeDensity, SampledTree.events]

@@ -223,9 +223,10 @@ def SampledTree.hasExtant : SampledTree → Bool
 -- At depth zero discard the unfinished history (zero mass, not an extinction event).
 /-- For nonnegative speciation, extinction and fossil rates and present sampling probability in
 (0,1], integrate a nonnegative extended-real payoff on optional reconstructed subtrees from one
-lineage at age h. A budget of n admits histories with fewer than n events along each path.
-Unfinished histories have weight zero. At a split, integrate the two children independently. The
-model uses nonnegative ages and measurable payoffs.
+lineage at age h. Zero budget discards an unfinished lineage. One unit allows either reaching
+the present without another event or terminal extinction. A fossil or split consumes one unit
+before its continuation or children are evaluated, so a path may end in extinction on its nth
+event. Integrate children independently. Use nonnegative ages and measurable payoffs.
 Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”,
 doi:10.1093/sysbio/syw060; finite-depth first-event construction. -/
 def finiteMass (p : Rates) : ℕ → ℝ → (Option SampledTree → ℝ≥0∞) → ℝ≥0∞
@@ -241,6 +242,96 @@ def finiteMass (p : Rates) : ℕ → ℝ → (Option SampledTree → ℝ≥0∞)
         ENNReal.ofReal p.birth * finiteMass p n t
           (fun l => finiteMass p n t (fun r => F (SampledTree.join t l r))))
 
+/-- For a nonnegative constant event rate `a` and age `h ≥ 0`, integrating the density
+`a exp(−a(h−t))` over `0 < t < h` gives `1−exp(−ah)`, also for `a = 0`.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
+first-event integral derived here. -/
+theorem firstEventIntegral {a h : ℝ} (ha : 0 ≤ a) (hh : 0 ≤ h) :
+    (∫⁻ t in Ioo 0 h, ENNReal.ofReal (Real.exp (-a * (h - t))) * ENNReal.ofReal a) =
+      ENNReal.ofReal (1 - Real.exp (-a * h)) := by
+  let f (t : ℝ) := Real.exp (-a * (h - t)) * a
+  have hc : Continuous f := by dsimp [f]; fun_prop
+  have hd (t : ℝ) : HasDerivAt (fun x => Real.exp (-a * (h - x))) (f t) t := by
+    convert (((hasDerivAt_const t h).sub (hasDerivAt_id t)).const_mul (-a)).exp using 1 <;>
+      simp [f]
+  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := h)
+    (fun t _ => hd t) (hc.intervalIntegrable 0 h)
+  rw [intervalIntegral.integral_of_le hh] at he
+  simp only [sub_self, mul_zero, Real.exp_zero, sub_zero] at he
+  simp_rw [← ENNReal.ofReal_mul (Real.exp_nonneg _)]
+  rw [setLIntegral_congr (Ioo_ae_eq_Ioc (μ := volume)),
+    ← ofReal_integral_eq_lintegral_ofReal (hc.integrableOn_Icc.mono_set Ioc_subset_Icc_self)
+      (ae_of_all _ (fun x => mul_nonneg (Real.exp_nonneg _) ha)), he]
+
+/-- With nonnegative rates and `0 < ρ ≤ 1`, the finite-depth evaluator at any nonnegative age
+carries every payoff bounded by one to a mass bounded by one, at every budget including zero.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
+subprobability bound derived here by induction. -/
+theorem finiteMass_le_one (p : Rates) (n : ℕ) {h : ℝ} (hh : 0 ≤ h)
+    {F : Option SampledTree → ℝ≥0∞} (hF : ∀ x, F x ≤ 1) : finiteMass p n h F ≤ 1 := by
+  let a := p.birth + p.death + p.fossil
+  have ha : 0 ≤ a := add_nonneg (add_nonneg p.birth_nonneg p.death_nonneg) p.fossil_nonneg
+  have hr : ENNReal.ofReal (1 - p.present.val) + ENNReal.ofReal p.present.val = 1 := by
+    rw [← ENNReal.ofReal_add (sub_nonneg.mpr p.present.property.2) p.present.property.1.le]
+    simp
+  have hsum : ENNReal.ofReal p.death + ENNReal.ofReal p.fossil + ENNReal.ofReal p.birth =
+      ENNReal.ofReal a := by
+    rw [← ENNReal.ofReal_add p.death_nonneg p.fossil_nonneg,
+      ← ENNReal.ofReal_add (add_nonneg p.death_nonneg p.fossil_nonneg) p.birth_nonneg]
+    congr 1; dsimp [a]; ring
+  induction n generalizing h F with
+  | zero => simp [finiteMass]
+  | succ n ih =>
+    unfold finiteMass
+    calc
+      _ ≤ ENNReal.ofReal (Real.exp (-a * h)) * 1 +
+          ∫⁻ t in Ioo 0 h, ENNReal.ofReal (Real.exp (-a * (h - t))) * ENNReal.ofReal a := by
+        apply add_le_add
+        · apply mul_le_mul_left'; rw [← hr]
+          exact add_le_add (mul_le_of_le_one_right' (hF _)) (mul_le_of_le_one_right' (hF _))
+        · apply setLIntegral_mono' measurableSet_Ioo
+          intro t ht
+          apply mul_le_mul_left'; rw [← hsum]
+          apply add_le_add
+          · exact add_le_add (mul_le_of_le_one_right' (hF _))
+              (mul_le_of_le_one_right' (ih ht.1.le (fun _ => hF _)))
+          · exact mul_le_of_le_one_right' (ih ht.1.le (fun _ => ih ht.1.le (fun _ => hF _)))
+      _ = 1 := by
+        rw [mul_one, firstEventIntegral ha hh, ← ENNReal.ofReal_add (Real.exp_nonneg _)
+          (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg
+            (neg_nonpos.mpr ha) hh)))]
+        simp
+
+/-- For a set `A` of reconstructed traversals, the payoff is one for a tree in `A` with an extant
+tip and zero for all other outcomes, including the absence of a sampled subtree.
+Sources: Gavryushkina et al. (2014), Eq. (2), doi:10.1371/journal.pcbi.1003919. -/
+def extantPayoff (A : Set SampledTree) : Option SampledTree → ℝ≥0∞ := by
+  classical
+  exact fun g => match g with
+    | none => 0
+    | some x => if x.hasExtant = true ∧ x ∈ A then 1 else 0
+
+/-- For nonnegative rates, `0 < ρ ≤ 1`, origin age `h > 0` and tree event `A`, take the supremum
+over the finite-depth masses of `A` intersected with the presence of a sampled extant tip.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060. -/
+def extantMass (p : Rates) (h : Ioi (0 : ℝ)) (A : Set SampledTree) : ℝ≥0∞ :=
+  ⨆ n : ℕ, finiteMass p n h.val (extantPayoff A)
+
+/-- With nonnegative rates, `0 < ρ ≤ 1` and `h > 0`, the conditioning mass is positive and at
+most one: the no-event path already yields an extant sample with weight `ρ exp(−(λ+μ+ψ)h)`.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
+both bounds derived here. -/
+theorem extantMass_univ_bounds (p : Rates) (h : Ioi (0 : ℝ)) :
+    0 < extantMass p h univ ∧ extantMass p h univ ≤ 1 := by
+  constructor
+  · apply lt_of_lt_of_le _ (le_iSup (fun n => finiteMass p n h.val (extantPayoff univ)) 1)
+    simp only [finiteMass, extantPayoff, SampledTree.hasExtant, mem_univ, and_self, ite_true,
+      mul_zero, mul_one, zero_add]
+    exact lt_of_lt_of_le (mul_pos (ENNReal.ofReal_pos.mpr (Real.exp_pos _))
+      (ENNReal.ofReal_pos.mpr p.present.property.1)) le_self_add
+  · refine iSup_le fun n => finiteMass_le_one p n h.property.le ?_
+    rintro (_ | g) <;> simp [extantPayoff] <;> split <;> simp
+
 /-- The origin-conditioned FBD event functional on reconstructed trees (with a traversal order).
 For `λ, μ, ψ ≥ 0`, `0 < ρ ≤ 1`, start a single lineage at `h > 0`. Over a gap `u` its no-event
 factor is `exp(−(λ+μ+ψ)u)`. A split of rate `λ` starts two independent copies; extinction of rate
@@ -251,12 +342,17 @@ to trees with an extant tip and divide by that for all such trees. The probabili
 is for measurable events; no normalization theorem on a space of ranked labeled trees is asserted.
 Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
 first-event recursion for the described process. -/
-def fossilizedBirthDeath (p : Rates) (h : Set.Ioi (0 : ℝ)) (A : Set SampledTree) : ℝ≥0∞ := by
-  classical
-  let mass (S : Set SampledTree) := ⨆ n : ℕ, finiteMass p n h.val fun g => match g with
-    | none => 0
-    | some x => if x.hasExtant = true ∧ x ∈ S then 1 else 0
-  exact mass A / mass univ
+def fossilizedBirthDeath (p : Rates) (h : Set.Ioi (0 : ℝ)) (A : Set SampledTree) : ℝ≥0∞ :=
+  extantMass p h A / extantMass p h univ
+
+/-- At nonnegative rates, positive sampling probability `ρ ≤ 1` and positive origin age, the
+extant-conditioned mass of the whole tree space equals one.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
+normalization derived here. -/
+theorem fossilizedBirthDeath_univ (p : Rates) (h : Ioi (0 : ℝ)) :
+    fossilizedBirthDeath p h univ = 1 :=
+  ENNReal.div_self (extantMass_univ_bounds p h).1.ne'
+    ((extantMass_univ_bounds p h).2.trans_lt ENNReal.one_lt_top).ne
 
 /-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, `c₁ = √((λ−μ−ψ)² + 4λψ)`.
 Sources: Gavryushkina et al. (2014), Eqs. (1)–(2), doi:10.1371/journal.pcbi.1003919. -/
