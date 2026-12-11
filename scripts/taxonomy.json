@@ -5585,6 +5585,7 @@
   "CSLibExt/Logics/FirstOrder/PolyadicCounting": {"to": "Logic/first-order-logic", "title": "Undecidable fragments of first-order logic"},
   "CSLibExt/Logics/FirstOrder/PositiveFO": {"to": "TheoryOfComputation/regular-languages", "title": "Positive first-order definability"},
   "CSLibExt/Logics/FirstOrder/PrefixVocabulary": {"to": "Logic/first-order-logic", "title": "Undecidable prefix classes"},
+  "CSLibExt/Logics/FirstOrder/PresburgerLanguage": {"to": "Logic/first-order-logic", "title": "Decidability of Presburger arithmetic"},
   "CSLibExt/Logics/FirstOrder/PropositionalBridge": {"to": "Logic/first-order-logic", "title": "Embedding propositional logic into first-order logic"},
   "CSLibExt/Logics/FirstOrder/Symbols": {"to": "Logic/first-order-logic", "title": "First-order syntax"},
   "CSLibExt/Logics/FirstOrder/Syntax": {"to": "Logic/first-order-logic", "title": "First-order syntax"},
