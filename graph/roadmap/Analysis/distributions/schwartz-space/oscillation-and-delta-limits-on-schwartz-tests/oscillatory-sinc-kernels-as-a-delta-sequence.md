@@ -19,7 +19,7 @@ $$\lim_{n\to\infty}\int_{\mathbb R}s_n(x)\varphi(x)\,dx=\varphi(0)\qquad(\varphi
 
 ## Expansion
 
-Attach the integration-by-parts estimates for the tail and for the smooth quotient of $arphi(x)-arphi(0)$ by $x$ near zero in the proof of Proposition 11.22, pp. 300–301.
+Attach the integration-by-parts estimates for the tail and for the smooth quotient of $\varphi(x)-\varphi(0)$ by $x$ near zero in the proof of Proposition 11.22, pp. 300–301.
 
 ## Sources
 
