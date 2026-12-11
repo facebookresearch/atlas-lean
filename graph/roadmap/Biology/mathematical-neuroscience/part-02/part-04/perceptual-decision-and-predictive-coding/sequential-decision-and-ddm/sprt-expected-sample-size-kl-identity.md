@@ -14,10 +14,10 @@ $$
 \mathbb{E}_1[N] = \frac{\mathbb{E}_1[\Lambda_N]}{D_{\mathrm{KL}}(P_1 \,\|\, P_0)}, \qquad \mathbb{E}_0[N] = \frac{-\mathbb{E}_0[\Lambda_N]}{D_{\mathrm{KL}}(P_0 \,\|\, P_1)}.
 $$
 
-In the zero-overshoot approximation where $\Lambda_N \in \{a, b\}$ with error rates $(\alpha, \beta)$, these specialize to
+Let $\alpha$ be the probability under $P_0$ of accepting $P_1$, and $\beta$ the probability under $P_1$ of accepting $P_0$. If $\Lambda_N\in\{a,b\}$ almost surely under $P_1$, the first equality below holds. If it does so almost surely under $P_0$, the second holds.
 
 $$
-\mathbb{E}_1[N] \approx \frac{(1 - \beta)b + \beta a}{D_{\mathrm{KL}}(P_1 \,\|\, P_0)}, \qquad \mathbb{E}_0[N] \approx \frac{-(1 - \alpha)a - \alpha b}{D_{\mathrm{KL}}(P_0 \,\|\, P_1)}.
+\mathbb{E}_1[N] = \frac{(1 - \beta)b + \beta a}{D_{\mathrm{KL}}(P_1 \,\|\, P_0)}, \qquad \mathbb{E}_0[N] = \frac{-(1 - \alpha)a - \alpha b}{D_{\mathrm{KL}}(P_0 \,\|\, P_1)}.
 $$
 
 **Derivation.** Under $P_j^{\otimes \mathbb{N}}$, the increments $Z_i$ are i.i.d., integrable, and $Z_k$ is independent of $\mathcal{F}_{k-1}$. Because $N$ is an $\mathbb{N}$-valued stopping time with finite mean, Wald's equation gives $\mathbb{E}_j[\Lambda_N] = \mathbb{E}_j[Z_1]\,\mathbb{E}_j[N]$. Since $P_0 \ne P_1$, both Kullback–Leibler divergences are strictly positive, allowing exact division.
