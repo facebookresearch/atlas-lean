@@ -194,8 +194,19 @@ theorem singleEdge_tier : singleEdge.tier = 0 := by
 Sources: M. Fischer and A. Francis, *The space of tree-based phylogenetic networks*,
 arXiv:1910.05679, §2 (tier); calculation derived here. -/
 theorem twoLeafDiamond_tier : twoLeafDiamond.tier = 2 := by
-  dsimp only [Network.tier, twoLeafDiamond]
-  rw [Set.ncard_eq_toFinset_card']
+  let E : Finset (Sym2 (Fin 6)) :=
+    {s(0, 1), s(1, 2), s(2, 3), s(3, 4), s(4, 5), s(1, 3), s(2, 4)}
+  have pairs : ∀ a b : Fin 6, twoLeafDiamond.graph.Adj a b ↔ s(a, b) ∈ E := by
+    unfold twoLeafDiamond
+    dsimp only [E]
+    decide
+  have edges : twoLeafDiamond.graph.edgeSet = (E : Set _) := by
+    apply Set.ext
+    rintro ⟨a, b⟩
+    exact pairs a b
+  rw [Network.tier, edges, Set.ncard_coe_finset]
+  change E.card + 1 - 6 = 2
+  dsimp only [E]
   decide
 
 /-- From the single edge on two labelled leaves there is no NNI, triangle expansion, or
