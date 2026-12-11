@@ -60,10 +60,8 @@ those five rectangles. A rectangle means a product of a row set and a column set
 transcript records all the bits exchanged, not merely the output bit.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, Figure 1.5 and the discussion following Theorem 1.7,
-pp. 19–20.
-The explicit five-tile partition witnesses the nonconverse discussed in the source. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem nonslicing_protocol_partition :
     ∃ label : Fin 3 → Fin 3 → Fin 5,
       (∀ c, ∃ (A B : Finset (Fin 3)), A.Nonempty ∧ B.Nonempty ∧
