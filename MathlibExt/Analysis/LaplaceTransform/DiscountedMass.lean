@@ -16,8 +16,10 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Positive roots of discounted integrals
 
-A positive waiting time need not be bounded or have a density. Discounting any nonzero,
-nonnegative integrable weight gives a strictly decreasing transform on the nonnegative axis.
+Suppose the waiting time is almost everywhere measurable and almost everywhere strictly positive.
+For an integrable, almost everywhere nonnegative weight with positive integral, the discounted
+mass is strictly decreasing on the nonnegative axis. The waiting time need not be bounded or
+have a density.
 -/
 
 @[expose] public section

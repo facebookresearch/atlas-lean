@@ -12,6 +12,8 @@ public import MathlibExt.Analysis.LaplaceTransform.DiscountedMass
 public import MathlibExt.Analysis.LaplaceTransform.SpeedConcavity
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Probability.ConditionalProbability
+import MathlibExt.Probability.Distributions.Uniform
 import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -29,7 +31,6 @@ renewal equations. No claim is made about regularity of eigenvectors of the tran
 @[expose] public section
 
 open MeasureTheory Real Set Filter Topology EulerLotka
-open scoped ENNReal
 
 namespace CellAging
 
@@ -210,28 +211,30 @@ does not change Lebesgue measure.
 
 Sources: Constructed here for specification (7) of Olivier, arXiv:1602.06970v2, p. 8. -/
 noncomputable def uniformSpeed : Measure ℝ :=
-  (2 : ℝ≥0∞) • volume.restrict (Ioc (3 / 4 : ℝ) (5 / 4))
+  ProbabilityTheory.cond volume (Icc (3 / 4 : ℝ) (5 / 4))
 
 /-- The constant density two on the interval `[3/4, 5/4]` defines a probability measure.
 
 Sources: Normalization of specification (7) of Olivier, arXiv:1602.06970v2, p. 8. -/
 instance instIsProbabilityMeasureUniformSpeed : IsProbabilityMeasure uniformSpeed := by
-  constructor
-  norm_num [uniformSpeed, smul_apply, Measure.restrict_apply, Real.volume_Ioc,
-    ENNReal.ofReal_div_of_pos]
-  exact ENNReal.mul_inv_cancel (by norm_num) (by finiteness)
+  apply ProbabilityTheory.cond_isProbabilityMeasure_of_finite
+  · rw [Real.volume_Icc]
+    exact (ENNReal.ofReal_pos.mpr (by norm_num)).ne'
+  · rw [Real.volume_Icc]
+    exact ENNReal.ofReal_lt_top.ne
 
 private theorem speed_mem : ∀ᵐ v ∂uniformSpeed, v ∈ Icc (3 / 4 : ℝ) (5 / 4) :=
-  Measure.ae_smul_measure ((ae_restrict_mem (μ := volume) measurableSet_Ioc).mono
-    fun _ h => Ioc_subset_Icc_self h) (2 : ℝ≥0∞)
+  ProbabilityTheory.ae_cond_mem measurableSet_Icc
 
 /-- The mean of the uniform speed law on `[3/4, 5/4]` equals one.
 
 Sources: Derived here from equation (8) of Olivier, arXiv:1602.06970v2, p. 8. -/
 theorem uniformSpeed_mean : (∫ v, v ∂uniformSpeed) = 1 := by
-  rw [uniformSpeed, integral_smul_measure, ← intervalIntegral.integral_of_le
-    (by norm_num : (3 / 4 : ℝ) ≤ 5 / 4), integral_id]
-  norm_num
+  have hu : MeasureTheory.pdf.IsUniform id (Icc (3 / 4 : ℝ) (5 / 4)) uniformSpeed :=
+    ProbabilityTheory.HasLaw.id
+  calc
+    _ = (3 / 4 + 5 / 4 : ℝ) / 2 := hu.integral_of_Icc (by norm_num)
+    _ = 1 := by norm_num
 
 private theorem exp_recip_concave {c : ℝ} (hc : 0 < c) (hc' : c < 3 / 2) :
     StrictConcaveOn ℝ (Icc (3/4 : ℝ) (5/4)) (fun x : ℝ => exp (-c / x)) := by
@@ -343,7 +346,7 @@ theorem finiteAge_counterexample :
     rw [uniformSpeed_mean]
     intro he
     have hn : ∀ᵐ v ∂uniformSpeed, v ≠ 1 :=
-      Measure.ae_smul_measure (ae_restrict_of_ae (volume.ae_ne (1 : ℝ))) (2 : ℝ≥0∞)
+      ProbabilityTheory.cond_absolutelyContinuous.ae_le (volume.ae_ne (1 : ℝ))
     obtain ⟨v, heq, hne⟩ := (he.and hn).exists
     exact hne heq
   have atR : renewal μ w uniformSpeed r < renewal μ w (Measure.dirac 1) r := by
