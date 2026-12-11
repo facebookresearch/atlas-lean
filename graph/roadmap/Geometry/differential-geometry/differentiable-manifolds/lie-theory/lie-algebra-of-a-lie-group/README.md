@@ -4,6 +4,12 @@ Let $G$ be a group with a topology and charts in a topological space $H$, and le
 
 To form the bracket of two vectors $v,w\in T_1G$, first extend each to a vector field using left translations: for $L_g(h)=gh$, put $X_v(g)=D(L_g)_1(v)$. Then $[v,w]=[X_v,X_w](1)$. Suppose $E$ is complete and $G$ is a Lie group of class $C^3$ when $\mathbb{k}$ is isometrically isomorphic as a field to $\mathbb{R}$ or $\mathbb{C}$, and analytic otherwise. Under these hypotheses, this bracket makes $T_1G$ a Lie algebra over $\mathbb{k}$.
 
+## Idea
+
+The bracket can be pictured as one arrow at the identity or as a field of arrows on the group. Under the Lie algebra hypotheses above, the arrow at $1$ determines the whole bracket field: the derivative of left translation by $g$ carries it to the arrow at $g$.
+
+Source: Mathlib, [the bracket of the two translated fields](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/GroupLieAlgebra.lean#L214 "mulInvariantVector_mlieBracket").
+
 ## Statements
 
 - [The Lie algebra as the tangent space at the identity](tangent-space-at-the-identity.md)
