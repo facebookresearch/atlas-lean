@@ -22,10 +22,11 @@ In particular, for every open ball $B_r(0)$ of positive radius centered at the o
 - [Solutions trapped in an interval](../../../smooth-dynamics/stability-of-equilibria/exists-forall-has-deriv-at-mem-icc.md)
 - [Forward uniqueness](../../../smooth-dynamics/stability-of-equilibria/eq-on-ici-of-is-integral-curve-on.md)
 - [Scalar exponential solution](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
+- [Decaying exponential tends to zero](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): $e^{-t}\to0$.
 
 ## Expansion
 
-Attach the signs of the scalar cubic between and beyond its three zeros, and the decay of the independent second coordinate, used in the example (8.3)–(8.5), pp. 229–230.
+Attach the sign and trapping argument for the scalar cubic on the intervals cut out by its three zeros, as used in (8.3)–(8.5), §8.1, pp. 229–230.
 
 ## Sources
 

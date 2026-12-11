@@ -18,6 +18,7 @@ This is strictly larger than $\bigcup_{p\in B_r(0)}\omega_+(\{p\})$. Allowing th
 
 - [Limits from fixed initial points in the cubic flow](limits-from-fixed-initial-points-in-the-cubic-flow.md)
 - [Scalar exponential solution](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
+- [Decaying exponential tends to zero](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): $e^{-t}\to0$. For $(a,b)\in B_r(0)$ this controls the vertical coordinate uniformly, since $|b e^{-t}|\le r e^{-t}$.
 
 ## Expansion
 

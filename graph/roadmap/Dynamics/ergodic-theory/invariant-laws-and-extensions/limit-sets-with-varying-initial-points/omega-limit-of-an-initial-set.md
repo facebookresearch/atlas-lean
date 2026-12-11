@@ -6,7 +6,7 @@ $$
 \omega_F(\Phi,X)=\bigcap_{U\in F}\overline{\{\Phi(t,x):t\in U,\ x\in X\}}.
 $$
 
-The closure is in $B$. For a forward-complete Euclidean flow and the filter $t\to+\infty$, this is the forward limit set $\omega_+(X)$: a point belongs to it when $\Phi(t_j,x_j)$ tends to that point for some $t_j\to+\infty$ and $x_j\in X$. The initial point can change with $j$.
+The closure is taken in $B$. In forward time, $\omega_+(X)$ denotes this construction with the filter $t\to+\infty$.
 
 ## Sources
 
