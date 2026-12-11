@@ -20,7 +20,7 @@ $$
 
 ## Expansion
 
-Attach absolute continuity of each scalar spectral measure of $H_0$ (§7.3, Theorem 7.17, p. 198) and the decay theorem for relatively compact observations on such vectors (§5.2, Theorem 5.7, p. 152).
+Attach the absolute continuity of the free scalar spectral measures (Teschl, §7.3, Theorem 7.17, p. 198) and the pointwise decay on absolutely continuous vectors for a bounded, relatively compact observation (§5.2, Theorem 5.7, (5.18), p. 152). Here the observation is multiplication by the indicator of the bounded set; its relative compactness is (7.46), p. 201.
 
 ## Sources
 

@@ -46,7 +46,7 @@ Attach the bounded invertibility of $H_0-z$ for every $z\notin[0,\infty)$, obtai
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §7.5, (7.49)–(7.53), p. 202, and (7.56)–(7.59) with the continuation argument, pp. 202–203.
+- G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS, 2014, §7.5, (7.49)–(7.53), p. 202 (heat kernel for positive time, resolvent integral for $\operatorname{Re}z<0$, and modified Bessel kernel); (7.55)–(7.59), pp. 202–203 (kernel asymptotics, continuation of the Schwartz pairings in (7.57), the resulting operator formula (7.50) for all $z\notin[0,\infty)$, and the one- and three-dimensional constants). For the $L^1$-kernel convolution bound on $L^2$, see S. Dyatlov, [*Lecture notes for 18.155*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=144), 1 December 2026, §12.1.4, Lemma 12.10 and Remark 12.11; the extra $L^2$ assumption on the kernel in the lemma is for convergence at every point, not for the almost-everywhere formulation.
 
 ## Related topics
 
