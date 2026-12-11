@@ -1,0 +1,86 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Tactic
+
+@[expose] public section
+
+namespace MathlibExt.Complexity
+
+open Finset
+open scoped BigOperators
+
+private def chooseSymbol {A : Type*} (b : Bool) (u v : A) := if b then u else v
+private noncomputable def coin (p : ℝ) (b c : Bool) := (if b=c then p else 1-p)/2
+private lemma local_law {A : Type*} [Fintype A] [DecidableEq A] (π : A → ℝ) (mass : ∑ a, π a = 1)
+    (p : ℝ) (x y : A) :
+    (∑ z : (Bool × Bool) × A × A,coin p z.1.1 z.1.2 * (π z.2.1*π z.2.2) *
+      (if chooseSymbol z.1.1 z.2.1 z.2.2=x then 1 else 0) *
+      (if chooseSymbol z.1.2 z.2.1 z.2.2=y then 1 else 0)) =
+        π x*((if x=y then p else 0)+(1-p)*π y) := by
+  classical
+  have kernel b c : (∑ u : A,∑ v : A,π u*π v*(if chooseSymbol b u v=x then 1 else 0)*
+      (if chooseSymbol c u v=y then 1 else 0)) =
+      if b=c then (if x=y then π x else 0) else π x*π y := by
+    cases b <;> cases c <;> by_cases eq : x=y <;>
+      simp [chooseSymbol,mul_ite, ← mul_sum, ← sum_mul,mass,eq,eq_comm]
+    ring
+  rw [Fintype.sum_prod_type]; simp_rw [Fintype.sum_prod_type]
+  have group (b c : Bool) (u v : A) : coin p b c*(π u*π v)*
+      (if chooseSymbol b u v=x then 1 else 0)*(if chooseSymbol c u v=y then 1 else 0) =
+        coin p b c*(π u*π v*(if chooseSymbol b u v=x then 1 else 0)*
+          (if chooseSymbol c u v=y then 1 else 0)) := by ring
+  simp_rw [group, ← mul_sum,kernel,Fintype.sum_bool]; by_cases eq : x=y <;> simp [coin,eq] <;> ring
+
+/-- **Two sampled symbols per coordinate realize a product noise test.**
+At each of $n$ positions sample two independent candidates with law $\pi_i$ on a finite
+alphabet. Independently across positions, choose two fair selector bits that agree with
+probability $p_i\in[0,1]$, independently of the candidates. Each bit selects one of the
+two symbols. The joint output law is exactly that of a product word and its noisy copy:
+retain coordinate $i$ with probability $p_i$, otherwise redraw it. On fixed candidate
+pairs any sum of single-coordinate real scores plus an offset becomes an affine score
+on the selector signs, so thresholding it gives a Boolean linear threshold rule.
+
+Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
+2021 arXiv edition, Definition 8.26, p. 214, and Exercise 8.34(a–b), p. 241. The definition
+gives the retain-or-redraw coupling and the exercise asks about a common alphabet law, one
+correlation and threshold restrictions. The coordinate-dependent laws and retention
+probabilities, parameterized by selector agreement rather than sign correlation, are proved
+here. -/
+theorem product_noise_selector {A : Type*} [Fintype A] [DecidableEq A] (n : ℕ)
+    (π : Fin n → A → ℝ) (non : ∀ i a, 0 ≤ π i a) (mass : ∀ i, ∑ a, π i a = 1)
+    (p : Fin n → ℝ) (hp : ∀ i, p i ∈ Set.Icc 0 1) :
+    let law := fun (x y : Fin n → A) => ∏ i,π i (x i)*
+      ((if x i=y i then p i else 0)+(1-p i)*π i (y i))
+    (∀ x y : Fin n → A, 0 ≤ law x y ∧
+      (∑ z : Fin n → (Bool × Bool) × A × A, ∏ i,
+        ((if (z i).1.1=(z i).1.2 then p i else 1-p i)/2)*
+        (π i (z i).2.1*π i (z i).2.2)*
+        (if (if (z i).1.1 then (z i).2.1 else (z i).2.2)=x i then 1 else 0)*
+        (if (if (z i).1.2 then (z i).2.1 else (z i).2.2)=y i then 1 else 0)) = law x y) ∧
+      ∀ (u v : Fin n → A) (w : Fin n → A → ℝ) (t : ℝ), ∃ t' : ℝ, ∃ a : Fin n → ℝ,
+        ∀ b : Fin n → Bool, t+(∑ i,w i (if b i then u i else v i))=
+          t'+∑ i,a i*(if b i then 1 else -1) := by
+  classical
+  intro law; constructor
+  · intro x y; refine ⟨prod_nonneg (fun i _ => mul_nonneg (non i _) (add_nonneg
+      (by split <;> linarith [(hp i).1]) (mul_nonneg (sub_nonneg.mpr (hp i).2) (non i _)))),?_⟩
+    let K (i : Fin n) (z : (Bool × Bool) × A × A) := coin (p i) z.1.1 z.1.2*(π i z.2.1*π i z.2.2)*
+      (if chooseSymbol z.1.1 z.2.1 z.2.2=x i then 1 else 0)*
+      (if chooseSymbol z.1.2 z.2.1 z.2.2=y i then 1 else 0)
+    change (∑ z : Fin n → (Bool × Bool) × A × A,∏ i,K i (z i))=_
+    rw [← Fintype.prod_sum K]; apply prod_congr rfl; intro i _; exact local_law (π i) (mass i) ..
+  · intro u v w t; refine ⟨t+∑ i,(w i (u i)+w i (v i))/2,fun i => (w i (u i)-w i (v i))/2,?_⟩
+    intro b; rw [add_assoc, ← sum_add_distrib]; congr 1; apply sum_congr rfl; intro i _
+    cases h : b i <;> simp <;> ring
+
+end MathlibExt.Complexity
