@@ -21,10 +21,11 @@ The mixed conditions apply to the eigenfunctions. No value or slope condition on
 ## Proof depends on
 
 - [Odd-square eigenvalues for mixed endpoint conditions](odd-square-eigenvalues.md): these are all the eigenfunctions required in Lebl’s expansion, one representative for each eigenvalue.
+- [Singular system of Volterra integration on an interval](../../../operator-theory/integral-and-multiplication/volterra-operator/on-l2/singular-system-on-an-interval.md): for $a=0$, $b=\pi/2$ and index $n-1$, its normalized output sine is $(2/\sqrt{\pi})y_n$. Its unit squared norm gives $\int_0^{\pi/2}y_n(s)^2\,ds=\pi/4$; orthonormality alone does not give the asserted pointwise convergence.
 
 ## Expansion
 
-Attach the weighted coefficient formula (5.4), the interior convergence theorem for continuous piecewise smooth data (Theorem 5.1.4, p. 279), and the sine-square integral evaluated in Example 5.1.4, p. 280.
+Attach the weighted coefficient formula (5.4) and the interior pointwise convergence result of Theorem 5.1.4, p. 279, specialized to unit weight and the mixed endpoint conditions of Example 5.1.4.
 
 ## Sources
 
