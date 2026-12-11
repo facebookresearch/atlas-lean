@@ -31,8 +31,8 @@ set of points where $f$ differs from its left limit is countable. At a point wit
 left-neighborhood filter, the left-limit modification takes the original value.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.6,
-Exercise 3.6.9, p. 153, asks for a representative on a real interval; this result identifying
-its exceptional set in an arbitrary linearly ordered domain is derived here. -/
+Exercise 3.6.9 (posed as an exercise), p. 153, asks for a representative on a real interval; this
+result identifying its exceptional set in an arbitrary linearly ordered domain is derived here. -/
 theorem countable_leftLim_ne_of_monotone_or_antitone {A : Type*} [LinearOrder A]
     [TopologicalSpace A] [OrderTopology A] {f : A → ℝ} (h : Monotone f ∨ Antitone f) :
     {x | leftLim f x ≠ f x}.Countable := by
@@ -48,8 +48,9 @@ $g$ on $I$ that differs from $f$ at only countably many points and whose limit f
 $c$ equals $g(c)$ whenever $I$ contains a point less than $c$. This also holds for empty and
 singleton intervals.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.6,
-Exercise 3.6.9, p. 153; including the empty and singleton cases is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.6, Exercise 3.6.9, p. 153; including the
+empty and singleton cases is derived here. -/
 theorem exists_leftContinuous_representative {I : Set ℝ} [I.OrdConnected] {f : I → ℝ}
     (hf : Monotone f ∨ Antitone f) :
     ∃ g : I → ℝ, {x | g x ≠ f x}.Countable ∧
@@ -63,8 +64,8 @@ functions on $\mathbb R$ are left-continuous at every point and disagree at only
 points, then they are equal.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.6,
-Exercise 3.6.9, p. 153, requests existence for monotone functions; this uniqueness principle
-on the whole line is derived here. -/
+Exercise 3.6.9 (posed as an exercise), p. 153, requests existence for monotone functions; this
+uniqueness principle on the whole line is derived here. -/
 theorem eq_of_leftContinuous_of_countable_ne {f g : ℝ → ℝ}
     (hf : ∀ x, Tendsto f (𝓝[<] x) (𝓝 (f x))) (hg : ∀ x, Tendsto g (𝓝[<] x) (𝓝 (g x)))
     (he : {x | f x ≠ g x}.Countable) : f = g := by
