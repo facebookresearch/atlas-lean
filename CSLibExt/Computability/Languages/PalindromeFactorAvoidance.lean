@@ -27,10 +27,10 @@ variable {α : Type*}
 /-- **Palindromic factor avoidance at selected lengths.** A word belongs when none of its
 contiguous palindromes has length in `S`. The empty list counts as a factor of every word.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 3,
-Exercise 4(u,w), p. 23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(u,w), p. 23,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exercise uses two binary languages; here the alphabet and the length set are parameters. -/
+The questions ask to classify two binary avoidance languages: lengths at least three and positive
+even lengths. Avoidance for a set of lengths and an arbitrary alphabet is defined here. -/
 def avoidPalindromicFactors (S : Set ℕ) : Language α :=
   {w | ∀ p : List α, p <:+: w → p.Palindrome → p.length ∉ S}
 
@@ -56,10 +56,10 @@ private theorem palindrome_infix_at_length {p : List α} (hp : p.Palindrome) {n 
 /-- **One window size for a fixed parity.** On any alphabet, forbidding palindromes of
 length `k` already excludes those of lengths `k + 2, k + 4, …` as contiguous factors.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 3,
-Exercise 4(w), p. 23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(w), p. 23,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The binary positive-even case motivates this reduction for arbitrary `k` and either parity. -/
+The exercise asks to classify avoidance of positive even binary palindromic factors. The exact
+single-window criterion for either parity and arbitrary starting length is proved here. -/
 theorem avoidPalindromicFactors_parity (k : ℕ) :
     avoidPalindromicFactors {n | k ≤ n ∧ n % 2 = k % 2} =
       (avoidPalindromicFactors {k} : Language α) := by
@@ -75,10 +75,10 @@ theorem avoidPalindromicFactors_parity (k : ℕ) :
 excluding palindromic factors at lengths `k` and `k + 1` excludes them at every length from
 `k` onwards. At `k = 0` neither language contains any word.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 3,
-Exercise 4(u), p. 23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(u), p. 23,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The binary cutoff in the exercise is three; this equivalence allows any alphabet and cutoff. -/
+The exercise asks to classify the binary language with cutoff three. The equivalence with two
+consecutive window sizes for every cutoff, including zero, is proved here. -/
 theorem avoidPalindromicFactors_Ici (k : ℕ) :
     avoidPalindromicFactors (Set.Ici k) = (avoidPalindromicFactors {k, k + 1} : Language α) := by
   ext w
