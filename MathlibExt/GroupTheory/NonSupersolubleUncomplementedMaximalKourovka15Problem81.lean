@@ -277,10 +277,9 @@ private theorem largest_sylow_normal {G : Type u} [Group G] [Finite G]
       let R : Sylow q H := default
       have hRn := ih (Nat.card H) (hall_card_lt P hp hH) (complemented_maximals_subgroup h H hi)
         R rfl hqH (fun r hr hrd => hmax r hr (hrd.trans (card_subgroup_dvd_card H)))
-      let S := (R.isPGroup.map H.subtype).toSylow (by
-        rw [index_map_subtype]
-        exact (Fact.out : q.Prime).not_dvd_mul R.not_dvd_index (hi q Fact.out hqH))
-      exact ⟨R, R.characteristic_of_normal hRn, S, rfl⟩
+      obtain ⟨S, hSH, hS⟩ := sylow_le_of_index H (hi q Fact.out hqH) R
+      refine ⟨R, R.characteristic_of_normal hRn, S, ?_⟩
+      rw [← hS, Sylow.coe_subtype, map_subgroupOf_eq_of_le hSH]
     let P : Sylow p G := default
     by_cases hPc : IsCyclic P
     · let H := (MonoidHom.transferSylow P (hPc.normalizer_le_centralizer rfl)).ker
@@ -306,7 +305,6 @@ private theorem largest_sylow_normal {G : Type u} [Group G] [Finite G]
         change e (f (e.symm (e x))) ∈ R.1 at he'
         change e (f x) ∈ R.1
         simpa only [e.symm_apply_apply] using he'
-      have hV : (U.map H.subtype).Normal := inferInstance
       have hVeq : (U.map H.subtype).map K.subtype = S.1 := by
         rw [hS, map_map]
         conv_rhs =>
@@ -314,8 +312,9 @@ private theorem largest_sylow_normal {G : Type u} [Group G] [Finite G]
         rfl
       have hKS : K ≤ normalizer (S : Set G) := by
         change K ≤ normalizer (S.1 : Set G)
-        rw [← hVeq, ← normal_subgroupOf_iff_le_normalizer (map_subtype_le _)]
-        simpa only [subgroupOf, comap_map_eq_self_of_injective K.subtype_injective] using hV
+        rw [← hVeq]
+        simpa only [normalizer_eq_top (U.map H.subtype), Subgroup.map_top, range_subtype] using
+          (Subgroup.le_normalizer_map (H := U.map H.subtype) K.subtype)
       obtain ⟨x, hxK, hxM⟩ := exists_mem_complement_outside_coatom P hM hK
       exact ⟨S, x, hxM, hKS hxK, H.map K.subtype, hH, (map_subtype_le H).trans hKS⟩
     have : Nontrivial P := not_subsingleton_iff_nontrivial.mp
@@ -451,8 +450,8 @@ private theorem invariant_prime_subgroup {G : Type u} [Group G] [Finite G]
     rw [hT, subgroupOf_map_subtype]
     exact inf_le_left
   have hKA : K ≤ normalizer (A : Set G) := by
-    rw [← normal_subgroupOf_iff_le_normalizer (show A ≤ K from map_subtype_le T.1)]
-    simpa only [A, subgroupOf, comap_map_eq_self_of_injective K.subtype_injective] using hTn
+    simpa only [A, normalizer_eq_top T.1, Subgroup.map_top, range_subtype] using
+      (Subgroup.le_normalizer_map (H := T.1) K.subtype)
   let c := (MulAut.conj g).toMonoidHom
   refine ⟨A.map c, ?_, ?_, ?_, ?_⟩
   · rw [map_le_iff_le_comap]
@@ -568,6 +567,14 @@ private theorem normal_prime_of_action {G : Type u} [Group G] [Finite G]
   have hNnorm := hN.prop.2.1
   have hNP := hN.prop.1.trans hZP
   have hNnt : Nontrivial N := (nontrivial_iff_ne_bot N).mpr hN.prop.2.2
+  -- By minimality of N, a nontrivial subgroup of N that is normal in G is all of N.
+  have minimal_top (B : Subgroup N) (hBn : (B.map N.subtype).Normal) (hB : B ≠ ⊥) : B = ⊤ := by
+    have hBne : B.map N.subtype ≠ ⊥ :=
+      (map_eq_bot_iff_of_injective B N.subtype_injective).not.mpr hB
+    apply map_injective N.subtype_injective
+    rw [Subgroup.map_top, range_subtype]
+    exact (map_subtype_le B).antisymm
+      (hN.le_of_le ⟨(map_subtype_le B).trans hN.prop.1, hBn, hBne⟩ (map_subtype_le B))
   have hcentral (x : N) (y : P) : Commute (x : G) (y : G) := by
     obtain ⟨z, hz, he⟩ := hN.prop.1 x.2
     have hh := mem_center_iff.mp hz y
@@ -591,23 +598,16 @@ private theorem normal_prime_of_action {G : Type u} [Group G] [Finite G]
     change e x ^ p = 1
     rw [← map_pow, hx, map_one]
   have hpow : ∀ x : N, x ^ p = 1 := by
-    have hEM : E.map N.subtype = N := by
-      have hEn : (E.map N.subtype).Normal := inferInstance
-      have hEne : E.map N.subtype ≠ ⊥ := by
-        obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hpcard
-        have hxE : x ∈ E := by
-          change x ^ p = 1
-          rw [← hx, pow_orderOf_eq_one]
-        intro he
-        have hx1 : x = 1 := Subtype.ext (show (x : G) ∈ (⊥ : Subgroup G) from
-          he ▸ E.apply_coe_mem_map N.subtype ⟨x, hxE⟩)
-        exact (Fact.out : p.Prime).ne_one (hx ▸ (hx1 ▸ orderOf_one))
-      exact (map_subtype_le E).antisymm
-        (hN.le_of_le ⟨(map_subtype_le E).trans hN.prop.1, hEn, hEne⟩ (map_subtype_le E))
+    have hEne : E ≠ ⊥ := by
+      obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hpcard
+      have hxE : x ∈ E := by
+        change x ^ p = 1
+        rw [← hx, pow_orderOf_eq_one]
+      intro he
+      have hx1 : x = 1 := mem_bot.mp (he ▸ hxE)
+      exact (Fact.out : p.Prime).ne_one (hx ▸ (hx1 ▸ orderOf_one))
     intro x
-    have htop : E = ⊤ := map_injective N.subtype_injective
-      (hEM.trans (by rw [Subgroup.map_top, range_subtype]))
-    exact show x ∈ E by rw [htop]; trivial
+    exact show x ∈ E by rw [minimal_top E inferInstance hEne]; trivial
   rcases haction with hcyc | ⟨hc, hp⟩
   · have : IsCyclic P := hcyc
     have hNc : IsCyclic N := isCyclic_of_le hNP
@@ -693,23 +693,16 @@ private theorem normal_prime_of_action {G : Type u} [Group G] [Finite G]
       intro y a ha
       change action y (Additive.ofMul a) ∈ U
       exact Module.End.mapsTo_genEigenspace_of_comm (haction_comm x y) k 1 ha)
-    have hAne : A.map N.subtype ≠ ⊥ := by
-      intro he
-      have hAb : A = ⊥ := map_injective N.subtype_injective
-        (he.trans (map_bot N.subtype).symm)
+    have hAne : A ≠ ⊥ := by
+      intro hAb
       apply hk
       apply (U.eq_bot_iff).mpr
       intro a ha
       have hm : a.toMul ∈ A := ha
       rw [hAb, mem_bot] at hm
       exact hm
-    have hAt : A = ⊤ := by
-      apply map_injective N.subtype_injective
-      rw [Subgroup.map_top, range_subtype]
-      exact (map_subtype_le A).antisymm
-        (hN.le_of_le ⟨(map_subtype_le A).trans hN.prop.1, hAnorm, hAne⟩ (map_subtype_le A))
     refine ⟨k, fun a => Module.End.mem_eigenspace_iff.mp ?_⟩
-    exact show a.toMul ∈ A by rw [hAt]; trivial
+    exact show a.toMul ∈ A by rw [minimal_top A hAnorm hAne]; trivial
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' p hpcard
   let B := zpowers a
   have hBn : (B.map N.subtype).Normal := invariant_normal B (by
