@@ -1,6 +1,6 @@
 # The weighted recurrence over exceptional prime sets
 
-Let $Y(n,A)$ and its maximum $\mathcal Y(n)$ be as in [The signed square-difference functional](signed-square-difference-functional.md), with $d$, $\tau$, $\sigma_0$ and the exceptional masses $\eta_p$ as there. Let $M_0$ be as in [Positive proportion of good cycle residues](good-square-residue-assignments.md), and let $\rho$ be the probability that the uniform residue assignment there is good, as in the claimed preprint, (8.1) (p. 39). For $J\subseteq\mathcal P_N$ put $q_J=\prod_{p\in J}p$, $\eta_J=\prod_{p\in J}\eta_p$ and $n_J=\lceil N/(M_0q_J)^2\rceil$, as defined in the claimed preprint, (9.3) (p. 44); empty products have value $1$, so $q_\varnothing=\eta_\varnothing=1$ and $n_\varnothing=\lceil N/M_0^2\rceil$.
+Let $Y(n,A)$ and its maximum $\mathcal Y(n)$ be as in [The signed square-difference functional](signed-square-difference-functional.md), with $d$, $\tau$, $\sigma_0$ and the exceptional masses $\eta_p$ as there. Let $M_0$ be as in [Positive proportion of good cycle residues](good-square-residue-assignments.md), and let $\rho$ be the probability that the uniform residue assignment there is good, as in the claimed preprint. For $J\subseteq\mathcal P_N$ put $q_J=\prod_{p\in J}p$, $\eta_J=\prod_{p\in J}\eta_p$ and $n_J=\lceil N/(M_0q_J)^2\rceil$, as defined in the claimed preprint; empty products have value $1$, so $q_\varnothing=\eta_\varnothing=1$ and $n_\varnothing=\lceil N/M_0^2\rceil$.
 
 There are absolute constants $K\lt \infty$ and $N_1\ge2$ such that, for every integer $N\ge N_1$,
 
