@@ -14,8 +14,8 @@ For the quaternion group $Q_8=\{\pm1,\pm i,\pm j,\pm k\}$, the four one-dimensio
 
 ## Expansion
 
-Prerequisites to attach: the quaternion group of order eight (Etingof et al., §4.3(3), pp. 65–66) and its character table (Example 4.8.1, p. 75).
+Attach the quaternion group of order eight and its character table from Davighi, Gripaios and Lohitsiri, §4.2, pp. 12–13, Table 3.
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.1, Example 5.1.3, p. 94; §4.3(3), pp. 65–66, and §4.8, Example 4.8.1, p. 75 (the irreducibles of $Q_8$).
+Source: J. Davighi, B. Gripaios and N. Lohitsiri, [*Anomalies of non-Abelian finite groups via cobordism*](https://arxiv.org/pdf/2207.10700v2), arXiv:2207.10700v2, §4.2, pp. 12–13, Table 3 and the indicator classification immediately after it on p. 13; equation (2.6), p. 7, specifies the signs.

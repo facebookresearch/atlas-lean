@@ -14,4 +14,4 @@ If an irreducible finite-dimensional complex representation $V$ of a finite grou
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.1, observation immediately following Definition 5.1.1, p. 93.
+Source: J. W. Robbin, [*Real, Complex, and Quarternionic Representations*](https://people.math.wisc.edu/~jwrobbin/angelic/RCH-G.pdf), 10 March 2006, §1, Theorem 3(4–6), p. 2, and §3, nos. 11–12, p. 6: a quaternionic structure of quaternionic dimension $n$ is represented on a complex space of dimension $2n$.

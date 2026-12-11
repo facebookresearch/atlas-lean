@@ -13,8 +13,10 @@ $$
 
 ## Expansion
 
-Prerequisites to attach: conjugate representations and their identification with dual representations for finite groups over $\mathbb C$ (Etingof et al., §4.6, pp. 71–72).
+Attach the scalar-extension decomposition with the conjugate representation in Conrad, §2, p. 3, and the dual formulation of Robbin, §2, Lemma 7, p. 4.
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.1, hint to Problem 5.1.2(a), p. 93; §4.6, paragraph following Theorem 4.6.2, pp. 71–72 (the conjugate representation and the dual).
+Source: J. W. Robbin, [*Real, Complex, and Quarternionic Representations*](https://people.math.wisc.edu/~jwrobbin/angelic/RCH-G.pdf), 10 March 2006, §1, no. 2, p. 1, and §2, Lemma 7, p. 4: the complexification of a restriction of scalars is the sum of the original representation and its complex dual. The notes treat compact groups, including finite groups.
+
+Source: B. Conrad, [*Frobenius-Schur indicator*](https://math.stanford.edu/~conrad/210BPage/handouts/realrep.pdf), Math 210B, §2, proof of Theorem 2.1(i), p. 3, for the decomposition with the conjugate representation.

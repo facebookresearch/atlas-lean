@@ -18,5 +18,4 @@ Let $G$ be a finite group of odd order. Every irreducible complex representation
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.3, Exercise 5.3.3, p. 100; §5.1, Definition 5.1.1, p. 93.
-- V. Serganova, [*Representation Theory*, week 5](https://math.berkeley.edu/~serganov/math252/notes5.pdf), 29 September 2005, §1, final exercise, p. 2.
+Source: V. Serganova, [*Representation Theory*, week 5](https://math.berkeley.edu/~serganov/math252/notes5.pdf), 29 September 2005, §1, final exercise, p. 2.
